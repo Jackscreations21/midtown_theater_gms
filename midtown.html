@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Midtown House · Hamilton Set</title>
+<title>Midtown House</title>
 <!--
   A PREVIEW of the second game's venue, not the game: the Midtown scan (assets/midtown-auditorium.glb)
   with the Hamilton set (assets/hamilton-set.glb) seated on its stage, and the show's lighting rig
@@ -247,6 +247,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 #build:not([hidden]) ~ #show { right: 274px; }
 #show h2 { font-size: 12px; font-weight: 600; margin: 4px 0 0; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
 #show .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#show.none > :not(.sh-head):not(.sh-now):not(.sh-data) { display: none; }   /* no production: its name for it and nothing to press */
 #show button { padding: 4px 8px; font-size: 12px; }
 #show label { color: var(--muted); display: flex; align-items: center; gap: 4px; }
 #show .note { color: var(--muted); font-size: 11px; }
@@ -304,7 +305,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 <body>
 
 <header>
-  <h1>Midtown House <span>· the Hamilton set on its stage · preview</span></h1>
+  <h1>Midtown House <span id="h1-sub">· four houses on Broadway · preview</span></h1>
   <div class="views" role="group" aria-label="Viewpoints">
     <button id="v-back">Back of house</button>
     <button id="v-front">Front row</button>
@@ -344,10 +345,10 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   <button id="l-toggle" aria-pressed="false">Lights</button>
 </header>
 <div id="stage">
-  <canvas id="c" aria-label="3D model of the venue: two auditoriums side by side behind one lobby, the Hamilton set on the first stage, the second stage empty"></canvas>
+  <canvas id="c" aria-label="3D model of the venue: two auditoriums side by side behind one lobby, two more halls beside them, the street outside"></canvas>
   <div class="hint" id="hint">Drag to look around · scroll or pinch to zoom · right-drag to pan</div>
   <div id="xhair" hidden></div>
-  <div class="credit">House: “<a href="https://sketchfab.com/3d-models/midtown-atlanta-auditorium-photogrammetry-hd-b5736d651f6347d8a1e146b1ce0ca1eb" target="_blank" rel="noopener">Midtown Atlanta Auditorium – Photogrammetry (HD)</a>” by Cody Setchfield, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, edited. Set: Rod Lemmond's model of David Korins' design, from ETC's <em>Hamilton Programming Project</em> (non-commercial).</div>
+  <div class="credit">House: “<a href="https://sketchfab.com/3d-models/midtown-atlanta-auditorium-photogrammetry-hd-b5736d651f6347d8a1e146b1ce0ca1eb" target="_blank" rel="noopener">Midtown Atlanta Auditorium – Photogrammetry (HD)</a>” by Cody Setchfield, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, edited.<span id="credit-set"></span></div>
   <div id="dropglow"></div>
   <div id="build" hidden>
     <h2>Add</h2>
@@ -401,6 +402,42 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // the rigging structures merge into one mesh each
 
+/* ---------------------------------------------------------------- THE PRODUCTION SWITCH
+   Jack (2026-12-19): "can you get rid of all the hamilton stuff and decorations. dont delete them fully save them somewhere";
+   asked how far: "Everywhere in the game". Nothing was deleted: the production's files are in assets/archive/hamilton/ (its
+   docs in docs/archive/hamilton/; ARCHIVE.md there lists every one and how to bring it back) and its code is all still below,
+   behind this one switch.
+   A PRODUCTION is a table of data files; the engines read their files from it and from nowhere else:
+     set (a GLB seated on house 1's deck), rig (THE RIG), eos + show (THE SHOW: the clock, the cue list, the music), blocking,
+     costumes, beats (THE AUTOMATIC ACTORS), follow (THE FOLLOWSPOTS), rumble; and what goes with it about the building:
+     title (the marquee, the desk screens, the report), vwDress (the Van Wezel's auditorium dressed for it), vwPit (the
+     orchestra lift's level at load), vwFrame (the Van Wezel's proscenium closed to house 1's opening), band (the pit band),
+     cast (who has which dressing room: CO_HOMES).
+   With NO production (the page as it ships) no set, rig, cue list, blocking, costume plot or follow plot is fetched: both
+   stages are bare, the engines (MIDTOWN.show, .lx, .actors, .costumes, .follow, .sm) are there and idle, and every panel says
+   "No production loaded". TO RESTORE HAMILTON: set PRODUCTION_KEY to 'hamilton' (or open midtown.html?production=hamilton,
+   which is how the checks prove it still runs; ?production=none is the bare page whatever the key says). */
+const PRODUCTIONS = {
+  hamilton: (d => ({
+    key: 'hamilton', title: 'HAMILTON', name: 'Hamilton',
+    set: d + 'hamilton-set.glb', rig: d + 'hamilton-rig.json', eos: d + 'hamilton-eos.json', show: d + 'hamilton-show.json',
+    blocking: d + 'hamilton-blocking.json', costumes: d + 'hamilton-costumes.json', beats: d + 'hamilton-beats.json',
+    follow: d + 'hamilton-follow.json', rumble: d + 'hamilton-rumble.json',
+    setTextures: ['ham_brick', 'ham_plank', 'ham_post', 'ham_rail', 'ham_iron'],
+    credit: "Set: Rod Lemmond's model of David Korins' design, from ETC's <em>Hamilton Programming Project</em> (non-commercial).",
+    vwDress: true, vwPit: 'ORCHESTRA', vwFrame: true, band: true, cast: true,
+  }))('assets/archive/hamilton/'),
+};
+const PRODUCTION_KEY = null;                                 // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('hamilton')
+const PRODUCTION = PRODUCTIONS[(/[?&]production=([a-z0-9-]+)/.exec(location.search) || [])[1] || PRODUCTION_KEY] || null;
+const NO_PRODUCTION = 'No production loaded';                // what every idle engine says
+if (PRODUCTION) {                                            // the page's own words for it (the HTML above is the bare page's)
+  document.title = `Midtown House · ${PRODUCTION.name} Set`;
+  document.getElementById('h1-sub').textContent = `· the ${PRODUCTION.name} set on its stage · preview`;
+  document.getElementById('c').setAttribute('aria-label', `3D model of the venue: two auditoriums side by side behind one lobby, the ${PRODUCTION.name} set on the first stage, the second stage empty`);
+  if (PRODUCTION.credit) document.getElementById('credit-set').innerHTML = ' ' + PRODUCTION.credit;
+} else document.querySelector('header [aria-label="Set size"]').style.display = 'none';   // no set to size
+
 // The house, measured off the GLB's fill geometry (tools/blender/midtown_theatre.py, exported Y up).
 // ARCH_Z is where the proscenium is PUT, not where the GLB has it (2.30, with 2.65 m of apron in
 // front): Jack wants it at the front of the stage with only a little room before the edge (deck_fill
@@ -412,7 +449,10 @@ const HOUSE = { deckY: 0.80, glbArchZ: 2.30, archZ: 0.20, backZ: 8.90, openW: 8.
 const HOUSE2 = { dx: 20.0 };
 // The set, in its own frame (the game's: upstage is -z). Turntable centre z +0.95; the game seats
 // that 2.96 m upstage of the arch (p5i HAM_MODEL), so the group lands at archZ + 3.91·s once turned.
-const SET = { ttZ: 0.95, upstageOfArch: 2.96, fit: 0.62 };
+const SET = { ttZ: 0.95, upstageOfArch: 2.96, fit: 0.62,
+  // NO PRODUCTION: the set's frame still stands (an empty group seated where a set is: the actors' and the rig's frame), and
+  // house 1's proscenium frame is built round the opening its walls were cut for (the last set's: 17.31 m wide, 9.37 m high)
+  bare: { halfW: 8.656149864196777, h: 9.37259960174561, halfD: 5.035 } };
 
 const canvas = document.getElementById('c');
 // PERFORMANCE (Jack: "the page lags"). Measured on the Intel UHD the browser picked, 1920×1200 at
@@ -912,7 +952,7 @@ document.getElementById('s-real').addEventListener('click', () => placeSet(1));
    shadows; each lens is dark glass until THE LIGHTING ENGINE (below) drives the unit — its level, colour,
    aim, gobo and zoom live there, on unit.userData.lx.
    The file missing, or a fixture file missing, is a console warning, never an error. */
-const RIG_URL = 'assets/hamilton-rig.json';
+const RIG_URL = PRODUCTION ? PRODUCTION.rig : null;     // THE PRODUCTION SWITCH: no production, no rig
 let rig = null;
 // Rosco (R) and Lee (L) numbers to an approximate colour; R00 clear and the frosts (R119, R132, L114…) are not
 // listed, so they read as open white. "R001" / "R1" both mean R01.
@@ -955,6 +995,7 @@ const lodOf = m => m.replace(/^(.*\/)?([^/]+\.glb)$/, (s, dir, f) => (dir || '')
 // Fetch the rig file and every model it names, each model once. Never rejects: a missing file is no rig.
 async function loadRig() {
   let data;
+  if (!RIG_URL) return null;                                 // no production: nothing to hang, and nothing to warn of
   try {
     const r = await fetch(RIG_URL, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
@@ -3613,6 +3654,7 @@ function lxjScale(recs) {
   return { fails, notes, other: sn(other) };
 }
 function lxCheck(opts = {}) {
+  if (LX.ready && !rig && !RIG_URL) return { ok: true, pass: true, none: true, summary: `lx: no production loaded — the engine is running with no rig (${LX.recs.length} units, ${LX.real.length} real lights parked, work light ${LX.work.level}); nothing to check` };
   if (!LX.ready || !rig) return { ok: false, summary: 'the lighting engine is not running' };
   if (opts.show) return lxjShow(opts);
   const t0 = performance.now();
@@ -4076,7 +4118,7 @@ function lxdCmRestore(S) {
   lxFlush();
 }
 function lxdPlay(i) {
-  if (!LX.ready || !LXP.built) return false;
+  if (!LX.ready || !LXP.built || !rig) return false;         // (no rig: nothing to preview)
   if (LXD.on) { if (i !== undefined) lxdEnter(i); if (LXD.paused) lxdPause(false); return true; }
   if (walking) setMode(false);                               // as a view button does
   if (LXJ.show) lxjShowEnd(false);
@@ -4175,6 +4217,13 @@ function lxdPanel() {
   next.addEventListener('click', () => lxdGoto(LXD.on ? LXD.i + 1 : 0));
   prev.addEventListener('click', () => lxdGoto(LXD.on ? LXD.i - 1 : LXD_SCENES.length - 1));
   LXD.btn.disabled = false; LXD.btn.title = 'Play a scripted preview of the lights (again to stop)';
+  if (!rig) {                                                // no rig (no production): the panel says so, the preview waits for one
+    LXD.btn.disabled = true; LXD.btn.title = `No rig to preview: ${NO_PRODUCTION.toLowerCase()}`;
+    for (const b of [prev, play, next, stop]) b.disabled = true;
+    const n = document.createElement('div'); n.className = 'note lp-none';
+    n.textContent = `${NO_PRODUCTION}: no rig is hung, so there is nothing to select, drive or preview. The work light and the haze (Master) still answer.`;
+    lxPanelEl.querySelector('.lp-head').after(n);
+  }
   lxdShow();
   if (window.MIDTOWN) window.MIDTOWN.lxDemo = {
     play: i => lxdPlay(i), stop: () => lxdStop(), pause: () => lxdPause(true), resume: () => lxdPause(false), goto: i => lxdGoto(i),
@@ -4239,7 +4288,7 @@ lxPanelTick = dt => { const a = lxDemoTick(dt), b = lxPanelTickJ(dt); return a |
      no number. One HTMLAudioElement, object URLs only: nothing is uploaded, stored or committed.
    MIDTOWN.show: load, play, pause, stop, seek(trackId, sec), gotoCue(q), next/prev (tracks), advance(sec) (the show and the engine
    by hand, silent clock, for testing with the pane hidden), state, cues, tracks, check(), perf. */
-const SHW_URLS = { eos: 'assets/hamilton-eos.json', show: 'assets/hamilton-show.json' };
+const SHW_URLS = { eos: PRODUCTION ? PRODUCTION.eos : null, show: PRODUCTION ? PRODUCTION.show : null };   // THE PRODUCTION SWITCH: no production, no cue list (MIDTOWN.show.load({ eos, show }) still takes any)
 const SHW_DT = 1 / 60;
 const SHW_TIME = 5;                                          // s: a cue with no up time (Eos's default cue time)
 // THE LEAD-INS AND TAILS (RULING FQ, Jack: "give me 10 seconds before the first song starts at the start of the first and second
@@ -4266,6 +4315,7 @@ async function showLoad(urls = {}) {
   const u = { eos: urls.eos || SHW_URLS.eos, show: urls.show || SHW_URLS.show };
   const get = async url => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); };
   SHW.err = null;
+  if (!u.eos || !u.show) { showUI(true); return { none: true, note: NO_PRODUCTION }; }   // no production: the clock and the cue list stay idle, and say so
   SHW.loading = (async () => {
     const [eos, show] = await Promise.all([get(u.eos), get(u.show)]);
     if (SHW.on) showStop();
@@ -5241,10 +5291,13 @@ function showUI(force) {
   const sec = Math.floor(SHW.lt), S = SHW.shown;
   if (!force && S.cue === SHW.cue && S.ti === SHW.ti && S.sec === sec) return;
   if (!D) {
-    E.now.textContent = SHW.loading ? 'Loading the cues…' : SHW.err ? 'No cue data' : '';
-    E.next.textContent = ''; E.data.textContent = SHW.err ? `Could not load the cues: ${SHW.err.message || SHW.err}` : '';
+    const none = !SHW.loading && !SHW.err && !SHW_URLS.show;   // no production: the panel says so and shows nothing else
+    if (SHW.el) SHW.el.classList.toggle('none', none);
+    E.now.textContent = SHW.loading ? 'Loading the cues…' : SHW.err ? 'No cue data' : none ? NO_PRODUCTION : '';
+    E.next.textContent = ''; E.data.textContent = SHW.err ? `Could not load the cues: ${SHW.err.message || SHW.err}` : none ? 'The show clock, the cue list and the music are idle. They start when a production is loaded.' : '';
     E.audio.textContent = ''; return;
   }
+  if (SHW.el) SHW.el.classList.remove('none');
   const tr = D.tracks[SHW.ti], c = D.cues[SHW.cue], nx = D.cues[SHW.cue + 1];
   E.now.textContent = SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play for ${D.tracks[SHW.ti + 1].title}` : c ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''} · ${tr.title} ${showFmt(SHW.lt)}` : `${tr.id} ${tr.title} ${showFmt(SHW.lt)} · before the first cue`;
   if (ANN.on) E.now.textContent = `The announcement — then Burr walks on and ${tr.title} starts`;
@@ -5256,7 +5309,7 @@ function showUI(force) {
   if (E.slow) E.slow.setAttribute('aria-pressed', String(SHW.rate !== 1));
   const f = SHW.files.get(SHW.ti);
   if (E.local) { E.local.hidden = !SHW.st || !!SHW.sound; E.local.textContent = SHW.localHandle ? 'Use your soundtrack file (one click to allow)' : 'Use your soundtrack file…'; }
-  E.audio.textContent = SHW.audioNote || (!f && SHW.sound ? (SHW.sound.note || (SHW.sound.local ? `the album: your soundtrack file (${SHW.sound.name}, from this computer)` : 'the album: your soundtrack file (assets/audio/hamilton-soundtrack.mp3)')) : !f && SHW.audioOn && SHW.A === SHW.yt ? `the album from YouTube${SHW.yt.ready ? '' : ' (loading the player…)'}` : !SHW.files.size ? (SHW.ytOn ? 'the album from YouTube when the show plays' : 'no audio — silent clock') : f ? `${SHW.files.size} / ${D.tracks.length} tracks have audio · ${SHW.audioOn ? 'playing' : 'ready'}: ${f.name}` : `${SHW.files.size} / ${D.tracks.length} tracks have audio · this one none — silent clock`);
+  E.audio.textContent = SHW.audioNote || (!f && SHW.sound ? (SHW.sound.note || (SHW.sound.local ? `the album: your soundtrack file (${SHW.sound.name}, from this computer)` : `the album: your soundtrack file (${SHW.sound.url})`)) : !f && SHW.audioOn && SHW.A === SHW.yt ? `the album from YouTube${SHW.yt.ready ? '' : ' (loading the player…)'}` : !SHW.files.size ? (SHW.ytOn ? 'the album from YouTube when the show plays' : 'no audio — silent clock') : f ? `${SHW.files.size} / ${D.tracks.length} tracks have audio · ${SHW.audioOn ? 'playing' : 'ready'}: ${f.name}` : `${SHW.files.size} / ${D.tracks.length} tracks have audio · this one none — silent clock`);
   if (SHW.rate !== 1) E.audio.textContent += SHW.audioOn && SHW.A === SHW.yt && SHW.yt.ready && SHW.yt.state === 1 && SHW.yt.rate !== SHW.rate ? ` · this video will not play at ¼× — the show runs at its ${SHW.yt.rate}×` : ' · slow motion: ¼×';
   if (S.cue !== SHW.cue || force) {
     if (E.cueRows[S.cue]) E.cueRows[S.cue].classList.remove('on');
@@ -5324,7 +5377,9 @@ function showEquiv(T, from, step = 0.1) {
   return Object.assign({ T: +at.toFixed(3), from: +from.toFixed(3) }, showDiff(P, showSnap()));
 }
 function showCheck(opts = {}) {
-  const D = SHW.d; if (!D) return { error: 'not loaded — MIDTOWN.show.load() first' };
+  const D = SHW.d;
+  if (!D && !SHW_URLS.show && !SHW.loading) return { pass: true, none: true, summary: 'show: no production loaded — the clock and the cue list are idle, nothing to check (MIDTOWN.show.load({ eos, show }) loads one)' };
+  if (!D) return { error: 'not loaded — MIDTOWN.show.load() first' };
   const t0 = performance.now(), wasOn = SHW.on, wasT = showT(), wasPlaying = SHW.playing;
   // 1. references, groups, content, order
   const rep = D.rep;
@@ -5387,7 +5442,7 @@ const buildLightsPanelK = buildLightsPanel;
 buildLightsPanel = () => {
   buildLightsPanelK();
   try {
-    SHW.btn.disabled = false; SHW.btn.title = 'The whole show, auto-timed against the cast album (again to hide the panel)';
+    SHW.btn.disabled = false; SHW.btn.title = PRODUCTION ? 'The whole show, auto-timed against the cast album (again to hide the panel)' : `The show clock and the cue list: ${NO_PRODUCTION.toLowerCase()} (again to hide the panel)`;
     if (window.MIDTOWN) window.MIDTOWN.show = {
       load: urls => showLoad(urls), useLocalFile: (file, handle) => showUseLocalFile(file, handle || null), pickLocalFile: () => showLocalSound(true), play: () => showStart(true), pause: () => showPause(true), resume: () => showPause(false), stop: () => showStop(),
       seek: (trackId, sec) => showSeek(trackId, sec), gotoCue: q => showGotoCue(q), next: () => showStep(1), prev: () => showStep(-1),
@@ -5396,7 +5451,7 @@ buildLightsPanel = () => {
       get state() { return showState(); }, get cues() { return SHW.d ? SHW.d.cues.map(c => ({ q: c.q, label: c.label, track: c.track, at: c.at, real: c.real, n: c.n })) : []; },
       get tracks() { return SHW.d ? SHW.d.tracks.map(t => ({ id: t.id, title: t.title, len: t.len, start: t.start, pre: t.pre, post: Number.isFinite(t.post) ? t.post : 'open', hold: t.hold, audio: SHW.files.has(t.i) ? SHW.files.get(t.i).name : null })) : []; },
       check: opts => showCheck(opts), matchFiles: files => showMatchFiles(files), parseName: name => { const p = showParseFile({ name, webkitRelativePath: name }); return { disc: p.disc, n: p.n, rest: p.rest }; },
-      get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS,
+      get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS, production: PRODUCTION ? PRODUCTION.key : null,
       beatAt: (id, t) => beatAt(id, t), beatTime: (id, b) => beatTime(id, b), get beats() { return BEAT.d; },   // FV: the beat grid
       get announce() { return ANN.d ? { url: ANN.d.url, gap: ANN.d.gap, on: ANN.on, t: ANN.el ? ANN.el.currentTime : null, len: ANN.el ? ANN.el.duration : null, paused: ANN.el ? ANN.el.paused : null } : null; },   // THE ANNOUNCEMENT, for the console
       get exit() { return EXM.d ? { url: EXM.d.url, track: SHW.d.tracks[EXM.d.ti].id, at: EXM.d.at, t: EXM.el ? EXM.el.currentTime : null, paused: EXM.el ? EXM.el.paused : null } : null; },   // THE EXIT MUSIC, for the console
@@ -5451,11 +5506,11 @@ function deskScreenDraw(s) {
   const state = !SHW.on ? 'STOPPED' : SHW.playing ? 'PLAYING' : 'PAUSED';
   const stateCol = !SHW.on ? C.dim : SHW.playing ? C.real : C.gold;
   g.font = '600 22px system-ui, sans-serif'; g.fillStyle = C.text; g.textAlign = 'left';
-  g.fillText(s.side === 'songs' ? 'HAMILTON · SONGS' : 'CUE LIST 1', 16, 23);
+  g.fillText(s.side === 'songs' ? (PRODUCTION ? PRODUCTION.title + ' · SONGS' : 'SONGS') : 'CUE LIST 1', 16, 23);
   g.textAlign = 'right'; g.fillStyle = stateCol; g.fillText(state, DSK_W - 16, 23);
   if (!D) {
     g.textAlign = 'center'; g.fillStyle = C.dim; g.font = '22px system-ui, sans-serif';
-    g.fillText(SHW.loading ? 'Loading the show…' : SHW.err ? 'The cues did not load' : 'Click to load the show', DSK_W / 2, DSK_H / 2);
+    g.fillText(SHW.loading ? 'Loading the show…' : SHW.err ? 'The cues did not load' : SHW_URLS.show ? 'Click to load the show' : NO_PRODUCTION, DSK_W / 2, DSK_H / 2);
     s.hits.push({ x0: 0, y0: 0, x1: DSK_W, y1: DSK_H, act: 'load' });
     s.tex.needsUpdate = true; return;
   }
@@ -5596,7 +5651,8 @@ showUI = force => { showUIDesk(force); deskScreensDraw(force); };
      actor's waypoints (a list, a form, markers and the path in the view): "Click to place" drops a waypoint at the CURRENT show
      time where the view is clicked; drag a marker to move one. Download / Load… / Copy the JSON; a draft is kept in this browser.
    MIDTOWN.actors: list, data(), load(obj|url), pose(id, T), select(i), place(x, z, y), check(), panel(on). */
-const ACT_URL = { model: 'assets/mannequin-woman.glb', blocking: 'assets/hamilton-blocking.json' };
+const ACT_URL = { model: 'assets/mannequin-woman.glb', blocking: PRODUCTION ? PRODUCTION.blocking : null };   // THE PRODUCTION SWITCH: no production, no blocking (an empty stage)
+const ACT_FILE = ACT_URL.blocking ? ACT_URL.blocking.replace(/^.*\//, '') : 'blocking.json';   // what a download of the blocking is called
 const ACT_H = 1.65;                        // m: the mannequin as built (tools/mannequin-glb.py HEIGHT)
 const ACT_STEP = 0.6;                      // m: the floor ray starts this far above the path's own height (the set's stairs rise 0.17)
 const ACT_WALK = 1.3;                      // m/s: an auto-dwell leg's walking pace
@@ -6014,7 +6070,7 @@ function rigAnimate(p, g) {
 // per album track { bpm, firstBeat, meter, changes?: [{ at, bpm }] } on the track's own clock. A track's grid is segments, each
 // from a time a with beat number b and period p; a change starts a new segment at its time, the beat count carried on (rounded
 // to the beat it lands on). Before firstBeat the first segment runs backwards (negative beats). beatAt and beatTime are inverses.
-const BEAT = { url: 'assets/hamilton-beats.json', d: null, g: new Map(), v: 0, err: null };
+const BEAT = { url: PRODUCTION ? PRODUCTION.beats : null, d: null, g: new Map(), v: 0, err: null };
 function beatCompile(d) {
   BEAT.d = d; BEAT.g.clear(); BEAT.v++;
   for (const [id, t] of Object.entries(d && d.tracks || {})) {
@@ -7024,7 +7080,7 @@ const actR = (v, d = 3) => +(+v).toFixed(d);
 function actData() {                      // → the JSON object, waypoints in time order, numbers rounded (mm, ms)
   return {
     format: 'hamilton-blocking 1',
-    frame: 'set-local metres: the frame of assets/hamilton-set.glb (upstage -z, the house +z, the deck y 0, stage right -x); times on the show clock (album track, seconds into it)',
+    frame: 'set-local metres: the frame of the set (upstage -z, the house +z, the deck y 0, stage right -x); times on the show clock (album track, seconds into it)',
     model: ACT_URL.model,
     note: (ACT.file && ACT.file.note) || '',
     actors: ACT.actors.map(a => Object.assign({ id: a.id, name: a.name }, a.label ? { label: a.label } : {}, { color: a.color,
@@ -7439,7 +7495,7 @@ function actBuildPanel() {
 <div class="row"><button class="bk-wnow" title="This waypoint's time becomes the show's current time">Time = now</button><button class="bk-wgo" title="Take the show to this waypoint's time">Go to</button><button class="bk-wdel danger">Delete</button></div>
 <div class="note">Dwell blank: she stands until she must leave to walk the next leg. 0: she walks through without stopping (and the path curves). Facing: 0 the house, 90 stage left, −90 stage right, 180 upstage.</div>
 <h2>File</h2>
-<div class="row"><button class="bk-dl">Download</button><button class="bk-load">Load…</button><input class="bk-fin" type="file" accept=".json,application/json" hidden><button class="bk-copy">Copy JSON</button><button class="bk-revert" title="Reload assets/hamilton-blocking.json">Revert</button><button class="bk-draft" hidden>Restore draft</button></div>
+<div class="row"><button class="bk-dl">Download</button><button class="bk-load">Load…</button><input class="bk-fin" type="file" accept=".json,application/json" hidden><button class="bk-copy">Copy JSON</button><button class="bk-revert" title="Reload the production's blocking file">Revert</button><button class="bk-draft" hidden>Restore draft</button></div>
 <div class="note bk-status"></div>`;
   document.getElementById('stage').appendChild(el);
   const q = s => el.querySelector(s), E = ACT.E;
@@ -7486,8 +7542,8 @@ function actBuildPanel() {
   q('.bk-wdel').addEventListener('click', () => actDeleteWp());
   q('.bk-dl').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(actData(), null, 1) + '\n'], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hamilton-blocking.json'; a.click(); URL.revokeObjectURL(a.href);
-    ACT.note = 'Downloaded hamilton-blocking.json — put it in assets/ (or hand it over) to make it the page\'s blocking.'; actUI(true);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ACT_FILE; a.click(); URL.revokeObjectURL(a.href);
+    ACT.note = `Downloaded ${ACT_FILE} — put it where the production names its blocking (or hand it over) to make it the page's blocking.`; actUI(true);
   });
   const fin = q('.bk-fin');
   q('.bk-load').addEventListener('click', () => fin.click());
@@ -7502,7 +7558,7 @@ function actBuildPanel() {
     catch (e) { ACT.note = 'The clipboard refused; use Download.'; }
     actUI(true);
   });
-  q('.bk-revert').addEventListener('click', () => { if (confirm('Throw away the edits and reload assets/hamilton-blocking.json?')) actLoadFile(); });
+  q('.bk-revert').addEventListener('click', () => { if (confirm(ACT_URL.blocking ? `Throw away the edits and reload ${ACT_URL.blocking}?` : 'Throw away the edits? (No production is loaded: the stage will be empty.)')) actLoadFile(); });
   E.draft.addEventListener('click', () => { try { actSetData(JSON.parse(localStorage.getItem(ACT_DRAFT)), 'this browser\'s draft'); } catch (e) { ACT.note = 'The draft could not be read: ' + e.message; } E.draft.hidden = true; actUI(true); });
 }
 function actGoWp(k) {
@@ -7580,6 +7636,7 @@ const el_q = (el, s) => el.querySelector(s);
 // ---- loading: the mannequin, then the blocking file (a missing file is an empty stage, never an error)
 async function actLoadFile(url = ACT_URL.blocking) {
   ACT.err = null;
+  if (!url) { actSetData({ actors: [] }, 'nothing'); ACT.note = `${NO_PRODUCTION}: no blocking, nobody on the stage.`; actUI(true); return; }   // no production
   try {
     const r = await fetch(url, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
@@ -7603,7 +7660,7 @@ async function actInit() {
     catch (e) { RIG.parts = null; RIG.err = String(e.message || e); console.warn('actors: no jointed body, the whole mannequin instead —', RIG.err); }
   }
   if (RIG.parts) await cosLoadFile();                       // THE COSTUMES: worn on the jointed body only
-  try { const r = await fetch(BEAT.url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${BEAT.url}: HTTP ${r.status}`); beatCompile(await r.json()); }
+  try { if (BEAT.url) { const r = await fetch(BEAT.url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${BEAT.url}: HTTP ${r.status}`); beatCompile(await r.json()); } }   // (no production: no beat grid, and no warning)
   catch (e) { BEAT.err = String(e.message || e); console.warn('actors: no beat grid (moves run at 120 BPM from their times) —', BEAT.err); }   // FV
   ACT.root = root;
   ACT.group = new THREE.Group(); ACT.group.name = 'actors'; ACT.group.userData.rig = true; root.add(ACT.group);
@@ -7613,13 +7670,14 @@ async function actInit() {
   await actLoadFile();
   warmLate();
   ACT.btn.disabled = false; ACT.btn.title = 'Automatic actors: their paths through the show (again to hide the panel)';
-  console.info(`actors: ${ACT.actors.length} from ${ACT_URL.blocking}, the mannequin ${ACT.geo.index ? ACT.geo.index.count / 3 : ACT.geo.attributes.position.count / 3} triangles`
+  console.info(`actors: ${ACT.actors.length} from ${ACT_URL.blocking || 'no production'}, the mannequin ${ACT.geo.index ? ACT.geo.index.count / 3 : ACT.geo.attributes.position.count / 3} triangles`
     + (RIG.parts ? `, jointed (${RIG.url}: ${RIG.parts.length} parts, ${RIG.parts.reduce((n, d) => n + d.geo.index.count / 3, 0)} triangles)` : ', not jointed'));
 }
 // MIDTOWN.actors.check(): the file (tracks, times, dwells, speeds) and SEEK EQUIVALENCE — each actor at a spread of moments,
 // reached by seeking straight there and by playing the show's clock up to it from `span` s before (the frame's own path: the
 // show's tick, then this one), must stand in the same place, facing the same way, seen or not alike.
 function actCheck(opts = {}) {
+  if (!SHW.d && !SHW_URLS.show && !SHW.loading) return { pass: true, none: true, summary: `actors: no production loaded — the engine is up (${ACT.ready ? 'the body loaded' : 'no body'}, ${ACT.actors.length} actors, ${ACT.props.length} props), no show clock to check them against` };
   if (!SHW.d) return { error: 'the show is not loaded yet' };
   const t0 = performance.now(), wasOn = SHW.on, wasT = showT(), wasPlaying = SHW.playing;
   const coWas = CO.on; CO.on = false;                     // the blocking alone: the company's backstage walk (THE STAGE MANAGER, GP) waits
@@ -7740,7 +7798,7 @@ buildLightsPanel = () => {
      (the old look a little longer); else — never off in either, or `onstage: true` — at that time itself, in view (Hamilton gets his officer's coat in Right Hand Man; check() lists every change made in
      view). Before her first entry she wears the first look; after the last, the last.
    MIDTOWN.costumes: on (get / set), data, load(obj|url), at(id, T), plot(id), looks, check(). ?costumes=0 starts with them off. */
-const COS_URL = 'assets/hamilton-costumes.json';
+const COS_URL = PRODUCTION ? PRODUCTION.costumes : null;   // THE PRODUCTION SWITCH: no production, no costume plot
 const COS_SLOTS = ['pelvis', 'spine', 'head'];            // the parts a look's pieces ride on
 const COS_TUNE = {
   margin: 0.022,         // m: a skirt this far outside her widest at every height above it (at rest)
@@ -8030,12 +8088,14 @@ function cosSet(d, from) {
   COS.d = d; COS.err = null; cosForget();
 }
 async function cosLoadFile(url = COS_URL) {
+  if (!url) return;                                          // no production: no looks, the bodies bare (cosCheck says so)
   try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); cosSet(await r.json(), url); COS.url = url; }
   catch (e) { COS.err = String(e.message || e); console.warn('actors: no costumes —', COS.err); }
 }
 // MIDTOWN.costumes.check(): the file against the company and the album (every look named exists and builds, every track exists,
 // every body has a plot), each body's changes with their moments, and the changes made in view.
 function cosCheck() {
+  if (!COS.d && !COS_URL && !COS.err) return { pass: true, none: true, summary: 'costumes: no production loaded — no looks, no plot; nothing to check' };
   if (!COS.d) return { error: COS.err || 'no costume file' };
   const problems = [], tr = SHW.d ? SHW.d.byTrack : null, used = new Set();
   for (const a of ACT.actors) {
@@ -8095,7 +8155,7 @@ const COS_API = {
      lx.set('lycian-2', …) drives them by hand as before, and lx.check() (show stopped) is as it was. Theatre 2's three
      Lycians are THE SECOND HOUSE's props and are not here.
    MIDTOWN.follow: state(T?), check(opts), load(obj | url), data(), spots, perf, problems. */
-const FOL_URL = 'assets/hamilton-follow.json';
+const FOL_URL = PRODUCTION ? PRODUCTION.follow : null;     // THE PRODUCTION SWITCH: no production, no follow plot
 const FOL_IDS = ['lycian-1', 'lycian-2', 'lycian-3'];        // spots 1, 2, 3 (follow.py: centre, house left, house right)
 const FOL_SIZES = { full: 2.2, half: 1.3, head: 0.7 };       // the pool's diameter at her, m — follow.py's SIZES (the same table: keep them alike)
 const FOL_GELS = ['R3314', 'R33', 'R302', 'R362', 'R54', 'R02'];   // follow.py's GELS, the boomerang in LX_CMODEL 'lycian''s order: frame 1..6 (0 open)
@@ -8105,6 +8165,7 @@ const folRamp = (u, d) => d > 0 ? Math.min(1, Math.max(0, u / d)) : 1;
 const folEase = k => k * k * (3 - 2 * k);                    // the operator's swing: away slow, across, settle
 async function folLoad(src) {
   FOL.err = null;
+  if (!src) return { none: true, note: NO_PRODUCTION };      // no production: no plot, the spots dark in their booth
   FOL.loading = (async () => {
     const d = typeof src === 'string' ? await fetch(src, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(`${src}: HTTP ${r.status}`); return r.json(); }) : src;
     if (!d || typeof d !== 'object' || !d.spots) throw new Error('not a followspot file (no "spots")');
@@ -8230,7 +8291,7 @@ function folTick(force) {
     if (did) { lxFlush(); folHud(); }
     return did;
   }
-  if (!FOL.d && !FOL.loading && !FOL.err) folLoad(FOL_URL);
+  if (!FOL.d && !FOL.loading && !FOL.err && FOL_URL) folLoad(FOL_URL);
   if (!FOL.d) return false;
   if (FOL.compiled !== `${FOL.v}|${SHW.d.tracks.length + ':' + SHW.d.end}`) folCompile();
   const t0 = performance.now(), T = showT(), sig = `${T}|${rig && rig.userData.placedFor}|${FOL.v}|${ACT.mv}`;
@@ -8277,6 +8338,7 @@ function folState(T) {
 // from far away against the spots after playing up to the same moment from `span` s before, in the frame's own order. And the
 // light on her: for every lit moment with a pool meant to hold her whole (2 m or more), her feet and her crown inside the cone.
 function folCheck(opts = {}) {
+  if (!SHW.d && !FOL.d && !FOL_URL && !SHW_URLS.show) return { pass: true, none: true, summary: 'follow: no production loaded — no plot, the followspots are fixtures only; nothing to check' };
   if (!SHW.d) return { error: 'the show is not loaded yet' };
   if (!ACT.ready || !LX.ready) return { error: 'the actors or the lights are not ready' };
   if (!FOL.d) return { error: FOL.err ? `no followspot plot: ${FOL.err.message || FOL.err}` : 'the followspot plot is not loaded yet (MIDTOWN.follow.load())' };
@@ -8594,9 +8656,9 @@ function actNames(on = !ACT.names) {
 // While the show plays, a hit shakes the view a little — the camera nudged and rolled by a few millimetres and a fraction of a
 // degree, fading over RUMBLE.decay s — for the one drawn frame only (the camera is put back after it, so the walk, the orbit
 // and the pools' pass never see it). A pure function of the show's time. The header's "Rumble" turns it off (remembered).
-const RUMBLE = { url: 'assets/hamilton-rumble.json', d: null, on: true, amp: 0.035, roll: 0.006, decay: 0.45, k: 0, keep: null, perf: 0 };
+const RUMBLE = { url: PRODUCTION ? PRODUCTION.rumble : null, d: null, on: true, amp: 0.035, roll: 0.006, decay: 0.45, k: 0, keep: null, perf: 0 };
 RUMBLE.on = (() => { try { return localStorage.getItem('midtown-rumble') !== '0'; } catch (e) { return true; } })();
-fetch(RUMBLE.url).then(r => r.ok ? r.json() : null).then(d => { RUMBLE.d = d; }, () => { RUMBLE.d = null; });
+if (RUMBLE.url) fetch(RUMBLE.url).then(r => r.ok ? r.json() : null).then(d => { RUMBLE.d = d; }, () => { RUMBLE.d = null; });
 function rumbleSet(on = !RUMBLE.on) {
   RUMBLE.on = !!on;
   try { localStorage.setItem('midtown-rumble', RUMBLE.on ? '1' : '0'); } catch (e) { /* not remembered */ }
@@ -8965,7 +9027,7 @@ function smUI(force) {
   E.clock.textContent = `${smClock(smNow())}${D ? ` · ${D.tracks[SHW.ti].id} ${showFmt(SHW.lt)}${SHW.hold ? ' HOLD' : SHW.on && SHW.playing ? '' : ' paused'}` : ''}`;
   for (const b of E.modes) b.setAttribute('aria-pressed', String(b.dataset.m === SM.mode));
   const n = smNext();
-  E.next.textContent = SM.pending ? 'Front of house is speaking — the house goes out after' : n ? `Next: ${n.track.id} ${n.track.title}${SM_BACKSTAGE.has(SM.state) ? ` (the top of Act ${n.track.act === 2 ? 'Two' : 'One'})` : ''}${SM.standby && SM.standby.i === n.i ? ' · standing by' : ''}` : 'Next: — nothing held';
+  E.next.textContent = SM.pending ? 'Front of house is speaking — the house goes out after' : n ? `Next: ${n.track.id} ${n.track.title}${SM_BACKSTAGE.has(SM.state) ? ` (the top of Act ${n.track.act === 2 ? 'Two' : 'One'})` : ''}${SM.standby && SM.standby.i === n.i ? ' · standing by' : ''}` : !D && !SHW_URLS.show ? `${NO_PRODUCTION}: nothing to stand by or GO on (the calls still go out)` : 'Next: — nothing held';
   E.sb.setAttribute('aria-pressed', String(!!SM.standby));
   E.go.disabled = !n || SM.state === 'CURTAIN';
   E.any.hidden = !SM.refused;
@@ -8992,7 +9054,7 @@ function smUI(force) {
 // ---- THE SHOW REPORT
 function smReportText(R = SM.report) {
   const d = x => x ? smClock(new Date(x)) : '—', L = [];
-  L.push('MIDTOWN — HAMILTON · SHOW REPORT', `Date: ${new Date(R.started).toDateString()}`, `Calling: ${R.mode === 'songs' ? 'every number held for its GO' : 'the two act tops (the album runs on between)'}`, '');
+  L.push(`MIDTOWN — ${PRODUCTION ? PRODUCTION.title : 'NO PRODUCTION'} · SHOW REPORT`, `Date: ${new Date(R.started).toDateString()}`, `Calling: ${R.mode === 'songs' ? 'every number held for its GO' : 'the two act tops (the album runs on between)'}`, '');
   L.push('CALLS'); for (const c of R.calls) L.push(`  ${d(c.t)}  ${c.kind}`); if (!R.calls.length) L.push('  none');
   L.push('', 'GOs'); for (const g of R.gos) L.push(`  ${d(g.t)}  ${g.track}${g.standby ? '' : '  [no standby]'}${g.anyway ? `  [GO anyway — missing: ${g.missing.join(', ') || 'nobody listed'}]` : ''}`); if (!R.gos.length) L.push('  none');
   const run = a => a && a.start && a.end ? `${smDur(new Date(a.end) - new Date(a.start))} (${d(a.start)} – ${d(a.end)})` : a && a.start ? `from ${d(a.start)}, not ended` : '—';
@@ -9174,6 +9236,7 @@ function opsBuild() {
   if (OPS_S.built || OPS_S.tried) return OPS_S.built;
   if (!ready || !ACT.ready || !RIG.parts || !LX.ready || !houseRoot) return false;
   OPS_S.tried = true;
+  if (!PRODUCTION) { OPS_S.none = true; return false; }     // no production: nobody is called to the booth or the desk, the cue lamps are not hung
   try {
     const t0 = performance.now(), S = boothSpec;
     const group = new THREE.Group(); group.name = 'the booth\'s operators'; group.userData.rig = true;
@@ -9451,7 +9514,7 @@ function opsHands() {
 // THE CHECK: through the plot's pans (the show seeked to mid-pan moments and to lit, still moments), each spot's palms against
 // its grips, and the pose a seek gives against the pose playing up to the same moment gives (it is a pure function: equal).
 function opsCheck(opts = {}) {
-  if (!OPS_S.built && !opsBuild()) return { error: 'the operators are not built yet (the actors, the lights or the house not in)' };
+  if (!OPS_S.built && !opsBuild()) return OPS_S.none ? { pass: true, none: true, summary: 'booth operators: no production loaded — nobody called to the booth or the desk; nothing to check' } : { error: 'the operators are not built yet (the actors, the lights or the house not in)' };
   if (!SHW.d || !FOL.d) return { error: 'the show or the followspot plot is not loaded yet' };
   const t0 = performance.now(), wasOn = SHW.on, wasT = showT(), wasPlaying = SHW.playing;
   if (!wasOn) showStart(false);
@@ -9533,7 +9596,7 @@ buildLightsPanel = () => {
      body reaches it and shut again CO_TUNE.doorLag s after the last — only if the company opened it: found open, left open.
    MIDTOWN.company.debug: step(dt) (the clock by hand, for a hidden pane), routes() (every route walked with the walk's own
    rays), handover() (each body's pose now against actPose at the act's top), homes, plans. */
-const CO_HOMES = {                         // room key (BACKSTAGE.rooms) → its bodies (tools/hamilton-cast.json ids)
+const CO_HOMES = !(PRODUCTION && PRODUCTION.cast) ? {} : {   // room key (BACKSTAGE.rooms) → its bodies (tools/hamilton-cast.json ids); no production: nobody has a room
   dr1: ['hamilton', 'burr', 'washington'],
   dr2: ['eliza', 'angelica', 'peggy'],
   dr3: ['lafayette', 'mulligan', 'laurens'],
@@ -11521,7 +11584,8 @@ function wallCheck() {
       else { st.z1 = Math.max(st.z1, v.z); st.x = Math.max(st.x, Math.abs(v.x)); st.top = Math.max(st.top, v.y); }
     }
   });
-  const off = [['front z0', fr.z0, S.front.z0], ['front x', fr.x, S.front.x], ['front top', fr.top, S.front.top], ['stage z1', st.z1, S.stage.z1], ['stage x', st.x, S.stage.x], ['stage top', st.top, S.stage.top]]
+  const bare = !pts.length;                                   // no set on the stage (no production): nothing to measure against the cuts, which stay as they are
+  const off = bare ? [] : [['front z0', fr.z0, S.front.z0], ['front x', fr.x, S.front.x], ['front top', fr.top, S.front.top], ['stage z1', st.z1, S.stage.z1], ['stage x', st.x, S.stage.x], ['stage top', st.top, S.stage.top]]
     .filter(([, got, want]) => Math.abs(got - want) > 0.05).map(([k, got, want]) => `${k} measured ${f2(got)}, the cuts are made for ${want}`);
   // 2. the house left
   const boxes = WALL_CUTS.filter(k => k.only === 'house').map(cutAABB);
@@ -11580,7 +11644,8 @@ function wallCheck() {
   if (was !== 1) { seatSet(was); scene.updateMatrixWorld(true); }
   const list = o => Object.entries(o).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(', ');
   const res = { set: { box: all, front: fr, stage: st }, left, frame, baked: bakedHits, rig: rigOut, ms: performance.now() - t0 };
-  console.info(`walls: check at 1:1 — the set x ${f2(all.min.x)}…${f2(all.max.x)} (${f2(all.max.x - all.min.x)} m) y ${f2(all.min.y)}…${f2(all.max.y)} z ${f2(all.min.z)}…${f2(all.max.z)} (${f2(all.max.z - all.min.z)} m deep, its back ${f2(all.max.z - HOUSE.backZ)} m past the back brick)`
+  if (bare) { res.none = true; res.pass = !left.inCuts; res.summary = `walls: ${res.pass ? 'PASS' : 'FAIL'} — no set on the stage (${NO_PRODUCTION.toLowerCase()}): the house stays cut for a set at 1:1 (WALL_SET) · house triangles left inside the cut boxes: ${left.inCuts}`; }
+  console.info(bare ? res.summary + ` · ${res.ms.toFixed(0)} ms` : `walls: check at 1:1 — the set x ${f2(all.min.x)}…${f2(all.max.x)} (${f2(all.max.x - all.min.x)} m) y ${f2(all.min.y)}…${f2(all.max.y)} z ${f2(all.min.z)}…${f2(all.max.z)} (${f2(all.max.z - all.min.z)} m deep, its back ${f2(all.max.z - HOUSE.backZ)} m past the back brick)`
     + ` · house triangles left inside the cut boxes: ${left.inCuts}; touching the set's own volume: ${left.touch}${left.touch ? ' (' + list(left.touchBy) + ')' : ''}`
     + `; in the plain bounding box + margins (to the fly roof) but outside the stepped cuts — the house's front corners beyond x ±${f2(S.front.x + m.x)} and the arch wall over y ${f2(S.front.top + m.y)}, downstage of the set's galleries, kept on purpose: ${left.corners}${left.corners ? ' (' + list(left.cornersBy) + ')' : ''}`
     + ` · the frame: ${frame.map(k => `${k.name} — the set passes through it (${k.set} vertices), ${k.left} triangles left`).join('; ') || 'none'}`
@@ -11590,13 +11655,14 @@ function wallCheck() {
     + ` · ${res.ms.toFixed(0)} ms`);
   for (const w of off) console.warn('walls: the set at 1:1 ' + w + ' — check WALL_SET');
   if (left.inCuts) console.warn(`walls: ${left.inCuts} house triangles are still inside the wall cuts — the cut did not apply`);
-  if (frame.some(k => !k.set && k.left === 0)) console.warn('walls: a frame piece the set does not pass through was cut — check the proscenium frame cut');
+  if (!bare && frame.some(k => !k.set && k.left === 0)) console.warn('walls: a frame piece the set does not pass through was cut — check the proscenium frame cut');
   return res;
 }
 
 // Loading, with one bar across both files.
 const bar = document.querySelector('#bar i'), loadtxt = document.getElementById('loadtxt');
-const SIZES = { 'assets/midtown-auditorium.glb': 13.6e6, 'assets/hamilton-set.glb': 7.1e6 };
+const SIZES = { 'assets/midtown-auditorium.glb': 13.6e6 };
+if (PRODUCTION && PRODUCTION.set) SIZES[PRODUCTION.set] = 7.1e6;
 const got = {};
 function progress() {
   const total = Object.values(SIZES).reduce((a, b) => a + b, 0);
@@ -13051,7 +13117,7 @@ function wlCheck() {
     }
     const clearSet = setBoxes.length ? Math.min(...setBoxes.map(sb => Math.max(sb.min.x - lampB.max.x, lampB.min.x - sb.max.x, lampB.min.y - sb.max.y, sb.min.y - lampB.max.y, sb.min.z - lampB.max.z, lampB.min.z - sb.max.z))) : Infinity;
     const clearRig = rigBoxes.length ? Math.min(...rigBoxes.map(([, rb]) => Math.max(rb.min.x - lampB.max.x, lampB.min.x - rb.max.x, lampB.min.y - rb.max.y, rb.min.y - lampB.max.y, rb.min.z - lampB.max.z, lampB.min.z - rb.max.z))) : Infinity;
-    out.push(`lamp x ${f3(lampB.min.x)}…${f3(lampB.max.x)} y ${f3(lampB.min.y)}…${f3(lampB.max.y)} z ${f3(lampB.min.z)}…${f3(lampB.max.z)}, ${(lampB.min.y - deck).toFixed(2)} m over the deck, ${clearSet === Infinity ? 'no set' : f3(clearSet) + ' m off the set\'s bounds'}, ${f3(clearRig)} m off the rig`);
+    out.push(`lamp x ${f3(lampB.min.x)}…${f3(lampB.max.x)} y ${f3(lampB.min.y)}…${f3(lampB.max.y)} z ${f3(lampB.min.z)}…${f3(lampB.max.z)}, ${(lampB.min.y - deck).toFixed(2)} m over the deck, ${clearSet === Infinity ? 'no set' : f3(clearSet) + ' m off the set\'s bounds'}, ${clearRig === Infinity ? 'no rig' : f3(clearRig) + ' m off the rig'}`);
     // the light's reach against the backstage: its rooms and corridor start at the stage-side wall behind this house
     const zWall = r.house === 1 ? Bk.stageZ.h1 : Bk.stageZ.h2;
     const u0 = WL_U.uWlBox0.value[r.i], u1 = WL_U.uWlBox1.value[r.i];   // the box the shader clips with — r.box is only its record
@@ -14631,7 +14697,7 @@ function pitUnder(p) {
 function pitTick(dt, force = false) {
   const B = pitBuilt; if (!B) return false;
   let changed = false;
-  if (!B.band && RIG.parts && ready) { pitBandBuild(); changed = true; }
+  if (!B.band && RIG.parts && ready && PRODUCTION && PRODUCTION.band) { pitBandBuild(); changed = true; }   // (no production: no band in the pit)
   camera.updateMatrixWorld();
   _pf.setFromProjectionMatrix(_pfm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const O = PIT.opening, under = pitUnder(camera.position);
@@ -14764,7 +14830,8 @@ function pitCheck() {
       const diff = Math.max(...h1.map((v, i) => Math.abs(v - h2[i]))), moved = Math.max(...h1.map((v, i) => Math.abs(v - hm[i])));
       line(diff < 1e-9 && moved > 0.01, `a pure function of the show's time: the hands at ${SHW.d.tracks[0].id} +60 s, again after posing 37 s later — ${diff.toExponential(1)} m apart (and ${f2(moved)} m from the later pose)`);
     }
-  } else line(false, 'the band: not built yet (it waits for the actors\' rig)');
+  } else if (!(PRODUCTION && PRODUCTION.band)) line(true, `the band: none (${NO_PRODUCTION.toLowerCase()}); the pit, its stair and its door stand as built`);
+  else line(false, 'the band: not built yet (it waits for the actors\' rig)');
   // 8. the lights' pools: every pit material is black to them; none takes the worklights
   const pm = Object.entries(pitMats).filter(([k, m]) => m.onBeforeCompile === pitPatch);
   const lit = pm.filter(([k, m]) => !m.userData.base && !/^md/.test(k)).map(([k]) => k), wl = pm.filter(([, m]) => !m.userData.noWorklight).map(([k]) => k);
@@ -14812,7 +14879,7 @@ function buildHouse2(src) {
 }
 
 (async () => {
-  const [house, set, rigSrc] = await Promise.all([load('assets/midtown-auditorium.glb'), load('assets/hamilton-set.glb'), loadRig()]);
+  const [house, set, rigSrc] = await Promise.all([load('assets/midtown-auditorium.glb'), PRODUCTION && PRODUCTION.set ? load(PRODUCTION.set) : null, loadRig()]);   // THE PRODUCTION SWITCH: no production, no set and no rig
   const vwP = vwLoad();                                       // the Van Wezel's model, fetched while the houses are measured (THE THIRD HOUSE; null if missing)
   const cmhP = cmhLoad();                                     // Carol Morsani Hall's, the same (THE FOURTH HOUSE)
   // Theatre 2 first, off the scan as it came (THE SECOND HOUSE)
@@ -14834,9 +14901,10 @@ function buildHouse2(src) {
   scene.add(house.scene);
   // Set: seated like the game does (p5i hamApplyModel) — centred on x, its lowest point on the deck —
   // then turned to face the house, because this house's upstage is +z.
-  const root = set.scene;
+  const root = set ? set.scene : new THREE.Group();
+  if (!set) root.name = 'no set: the stage frame';           // bare: the frame a set, a rig and the actors stand in, nothing in it
   root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
+  const box = set ? new THREE.Box3().setFromObject(root) : new THREE.Box3(new THREE.Vector3(-SET.bare.halfW, 0, -SET.bare.halfD), new THREE.Vector3(SET.bare.halfW, SET.bare.h, SET.bare.halfD));
   const c = box.getCenter(new THREE.Vector3());
   root.position.set(-c.x, -box.min.y, 0);
   frameArch((box.max.x - box.min.x) / 2 * SET.fit + 0.25, HOUSE.deckY + (box.max.y - box.min.y) * SET.fit + 0.3);
@@ -14851,7 +14919,7 @@ function buildHouse2(src) {
     const w = rig.userData.worstAim;
     console.info(rig.userData.summary + (w.id ? ` · worst aim against the file's beam: ${w.id} (${w.type}) dot ${w.dot.toFixed(4)}` : ''));
     rigBtn.disabled = false; rigBtn.title = rig.userData.summary.replace(/^rig: /, '');
-  } else rigBtn.title = `No rig: ${RIG_URL} was not found`;
+  } else rigBtn.title = RIG_URL ? `No rig: ${RIG_URL} was not found` : `No rig: ${NO_PRODUCTION.toLowerCase()}`;
   const turned = new THREE.Group(); turned.rotation.y = Math.PI; turned.add(root);
   setGroup.add(turned);
   // Fitted while the booth, the desk and the lobby measure the uncut house and the baked copy is taken: they were all
@@ -14886,8 +14954,7 @@ function buildHouse2(src) {
   if (cmhModel) try { buildCarolMorsani(cmhModel); } catch (e) { console.error('carol morsani: building the fourth house failed —', e); }   // its street doors, the curtain flown, the spot booth (THE FOURTH HOUSE)
   try { buildVwEntrances(); } catch (e) { console.error('van wezel entrances: building the security failed —', e); }   // the scanners and the metal detectors inside its three street doors (THE THIRD HOUSE: THE ENTRANCES' SECURITY)
   houseRoot = house.scene;
-  gradeSetBrick(root);
-  registerModelTextures(root, 'set: ', ['ham_brick', 'ham_plank', 'ham_post', 'ham_rail', 'ham_iron']);
+  if (set) { gradeSetBrick(root); registerModelTextures(root, 'set: ', PRODUCTION.setTextures || []); }
   registerModelTextures(house.scene, 'house: ', ['deck_fill', 'pros_outer_l', 'back_brick_lo', 'house_ceiling', 'house_floor']);
   // The baked pieces first (a baked copy is taken off the pristine geometry), then the saved build, then
   // the cuts exactly once: restore() of a saved build already ends in reapplyAll(), so it runs here only
@@ -14899,7 +14966,7 @@ function buildHouse2(src) {
   rigPlaceable = true; placeSet(1);                          // the rig trimmed and rigged for real size, against the house as cut
   const wallChecked = wallCheck();
   try { lxInit(); } catch (e) { console.error('lx: the lighting engine failed to start —', e); }   // never stops the page
-  try { vwHamBuild(); } catch (e) { console.error('van wezel hamilton: mirroring the production onto its stage failed —', e); }   // the set, rig and light on the Van Wezel's stage (THE THIRD HOUSE: HAMILTON ON ITS STAGE)
+  try { vwHamBuild(); } catch (e) { console.error('van wezel production: mirroring the production onto its stage failed —', e); }   // the set, rig and light on the Van Wezel's stage (THE THIRD HOUSE: HAMILTON ON ITS STAGE)
   if (vwBuilt && vwBuilt.model && !VW.missing && VW_HAM_DRESS) try { vwDressBuild(vwBuilt.model); } catch (e) { console.error('van wezel dress: dressing the house for Hamilton failed —', e); }   // brick, timber and rope in the auditorium, after the opening is fitted (THE THIRD HOUSE: THE HAMILTON HOUSE)
   window.MIDTOWN = { scene, house: house.scene, house2: house2Root, house2Spec: HOUSE2, house2Mesh,
     house2Works: { ...house2Works, spots: boothPropGroup, cuts: HOUSE2_CUTS, cut: () => house2Cut },   // Theatre 2's booth, desk and followspot props; its cut boxes and what they took
@@ -19020,7 +19087,7 @@ VAN_WEZEL_API.house = VW_HOUSE_API;                           // MIDTOWN.vanWeze
    (house_tex_31, what the cut leaves of the fan of panels) hidden while the dressing is on (Jack: "remove the oval"). Seven meshes: wood, rope, plain (iron,
    blocks, sandbags, candles, the lit panes), flags, wall brick, bunting, halos.
    MIDTOWN.vanWezel.dress: .spec, .built, .on, set(on), check(), view(); the header's "VW dress" toggle. */
-const VW_HAM_DRESS = true;                                      // built at load and shown (false: not built)
+const VW_HAM_DRESS = !!(PRODUCTION && PRODUCTION.vwDress);     // built at load and shown (false: not built) — THE PRODUCTION SWITCH: the house is dressed for its production only
 const VWHD = {
   brick: { w: 0.90, h: 0.60 },                                  // the brick map's repeat in metres: 4 bricks × 8 courses
   post: { w: 0.42, d: 0.30, out: 0.04 },                        // across the wall, out from it; its back this far in front of the panels' faces
@@ -21496,7 +21563,7 @@ const VWHAM = {
   // the MD on a podium; the way in from the orchestra-level door (VW_BACK.orch, in the lip's wall), walked at `walk` m/s, one
   // player every `gap` s from the Five call; the calls the band is in the pit for
   band: { dz: -0.152 - 0.30 - 3.50, podium: 0.18, walk: 1.0, gap: 1.1, sit: 0.6, inFor: ['FIVE', 'PLACES', 'ACT ONE', 'ACT TWO', 'CURTAIN'] },
-  pit: 'ORCHESTRA',                                             // the orchestra lift at load: Hamilton's pit, its wall up (null: as THE ORCHESTRA LIFT leaves it)
+  pit: PRODUCTION ? PRODUCTION.vwPit || null : null,            // the orchestra lift at load: Hamilton's pit ('ORCHESTRA'), its wall up (null, and with no production: as THE ORCHESTRA LIFT leaves it)
   empty1: true,                                                 // HOUSE 1 EMPTY: the production seen in the Van Wezel only (false: in both houses, as before)
 };
 let vwHam = null;
@@ -21540,7 +21607,7 @@ function vwHamCopy(s, d) {
 function vwHamFrame(b) {
   const P = VWHAM.pros, F = VWHAM.frame, src = VW.root.getObjectByName('vw: house_tex_35');
   const fr = scene.children.filter(o => o.name === 'proscenium').map(o => new THREE.Box3().setFromObject(o));
-  if (!src || fr.length < 3) { console.info("van wezel hamilton: no frame (house 1's proscenium or the wall's finish missing)"); return; }
+  if (!src || fr.length < 3) { console.info("van wezel production: no frame (house 1's proscenium or the wall's finish missing)"); return; }
   fr.sort((p, q) => (p.max.x - p.min.x) - (q.max.x - q.min.x));     // the two piers, then the header
   const [pa, pb, hd] = fr, L = pa.min.x < pb.min.x ? pa : pb, R = L === pa ? pb : pa;
   const x0 = L.max.x + b.off.x, x1 = R.min.x + b.off.x, top = hd.min.y + b.off.y, M = VWH.pros, y0 = M.deck - 0.02, y1 = M.top + 0.03;
@@ -21604,7 +21671,7 @@ function vwHamMirror(b) {
   if (setRoot) for (const o of setRoot.children) if (o.isMesh && /^ham_/.test(o.name) && map.get(o)) b.solid.push(map.get(o));
   b.setMeshes = b.solid.slice();                                // the set's own five
   // Jack's baked pieces that stand on the set (VWHAM.onSet): the light lands on them, so they come too (in the walk's grid as there)
-  b.extra = vwHamOnSet().map(s => { const d = vwHamClone(s, map); b.root.add(d); d.traverse(o => { if (o.isMesh) b.solid.push(o); }); return [s, d]; });
+  b.extra = (PRODUCTION ? vwHamOnSet() : []).map(s => { const d = vwHamClone(s, map); b.root.add(d); d.traverse(o => { if (o.isMesh) b.solid.push(o); }); return [s, d]; });
   if (b.frame) b.solid.push(b.frame.mesh);                      // THE OPENING FITTED: its piers and header in the walk's grid
   if (rig) for (const id of FOL_IDS) { const u = rig.children.find(c => c.userData.id === id); if (u && map.get(u)) b.spots.push(map.get(u)); }
   // house 1's two box booms (Boom 1, its pipes and their units) stand inside the Van Wezel's proscenium wall here: left out
@@ -21840,7 +21907,7 @@ function vwHamSync(b) {
     return same;
   };
   walk(setGroup, b.copy);
-  const on = vwHamOnSet();
+  const on = PRODUCTION ? vwHamOnSet() : [];
   if (on.length !== b.extra.length || on.some((s, k) => b.extra[k][0] !== s)) same = false;
   else for (const [s, d] of b.extra) { if (!same) break; walk(s, d); }
   for (const u of b.spots) u.visible = false;
@@ -21849,7 +21916,7 @@ function vwHamSync(b) {
   return same;
 }
 function vwHamBuild() {
-  if (!vwStage || !VW.root) { console.info('van wezel hamilton: no stage house — not built'); return null; }
+  if (!vwStage || !VW.root) { console.info('van wezel production: no stage house — not built'); return null; }
   const t0 = performance.now(), off = new THREE.Vector3(...VWHAM.off);
   const root = new THREE.Group(); root.name = 'vw hamilton'; root.position.copy(off); root.visible = false; scene.add(root);
   // the real lights and the work light's spots: a group of their own, moved with the light while the camera is in the Van Wezel
@@ -21857,7 +21924,7 @@ function vwHamBuild() {
   const moved = [...LX.real, ...lxWorkLights.filter(l => l.isSpotLight)];
   for (const l of moved) { lights.add(l); lights.add(l.target); }
   const b = vwHam = { root, lights, off, on: false, copy: null, map: null, solid: [], setMeshes: [], extra: [], spots: [], inWall: [], nodes: 0, rebuilds: 0, syncMs: 0, house: 1, dims: [], fs: [], screens: [], ms: 0, h1: new Map(), h1Keep: false };
-  vwHamFrame(b);
+  if (PRODUCTION && PRODUCTION.vwFrame) vwHamFrame(b);          // (no production: the hall's own opening)
   vwHamMirror(b);
   // the followspots: house 1's three (by their x in house 1), each to the Van Wezel's spot in the same place across its booth
   const S = VWG.spot, eye = x => { const f = Math.asin((x - S.c[0]) / S.portR) + (x < S.c[0] ? -1 : x > S.c[0] ? 1 : 0) * S.nose / S.rF; return new THREE.Vector3(S.c[0] + S.rF * Math.sin(f), S.floor + VWHAM.spotY, S.c[1] - S.rF * Math.cos(f)); };
@@ -21899,7 +21966,7 @@ function vwHamBuild() {
   }
   vwHamUI();
   b.ms = performance.now() - t0;
-  console.info(`van wezel hamilton: the production mirrored onto the Van Wezel's stage, moved (${VWHAM.off.map(v => v.toFixed(3)).join(', ')}) — ${b.nodes} parts (the set's ${b.solid.length} meshes in the walk's grid; ${b.spots.length} followspot bodies left in house 1's booth, their beams from the Van Wezel's spots), ${moved.length} lights moved with the light, ${b.dims.length} of its looks go down with the house, ${b.screens.length} desk screens on the grandMA3 · ${b.ms.toFixed(0)} ms`);
+  console.info(`van wezel production (${PRODUCTION ? PRODUCTION.key : 'none'}): the production mirrored onto the Van Wezel's stage, moved (${VWHAM.off.map(v => v.toFixed(3)).join(', ')}) — ${b.nodes} parts (the set's ${b.solid.length} meshes in the walk's grid; ${b.spots.length} followspot bodies left in house 1's booth, their beams from the Van Wezel's spots), ${moved.length} lights moved with the light, ${b.dims.length} of its looks go down with the house, ${b.screens.length} desk screens on the grandMA3 · ${b.ms.toFixed(0)} ms`);
   return b;
 }
 // Before every drawn frame (lxDrawn): the camera in the Van Wezel or not; there, the mirror synced, the followspots' beams from
@@ -21973,6 +22040,7 @@ function vwHamGate() {
 // light shown or hidden recompiles every material); with nothing lit on the stage they light little. The walk's grid is the
 // same shown or hidden (colliderMeshes counts b.h1 as shown). b.h1Keep: the proof (compare) draws house 1 too.
 function vwHamHouse1(b, show) {
+  if (!PRODUCTION) show = false;                                // no production: Jack's pieces that stood on the last set and the pit's kit stay hidden in every house (nothing is deleted)
   if (show || !VWHAM.empty1) { if (b.h1.size) { for (const [o] of b.h1) o.visible = true; b.h1.clear(); } return; }
   const B = pitBuilt, list = [setGroup, ...vwHamOnSet(), LX.group];
   if (B) list.push(B.kit, ...(B.band ? [B.band.group, B.band.md] : []));
@@ -21987,14 +22055,15 @@ if (vwBrightEl) vwBrightEl.addEventListener('input', () => requestRender());
 // The header: "VW Hamilton" after "VW Stage"
 function vwHamUI() {
   const after = document.getElementById('v-vwstage') || document.getElementById('v-vanwezel');
-  if (!after || document.getElementById('v-vwham')) return;
+  if (!after || document.getElementById('v-vwham') || !PRODUCTION) return;   // (no production: 'VW Stage' is the view of a bare stage)
   VIEWS['v-vwham'] = VWHAM.view;
-  const b = document.createElement('button'); b.id = 'v-vwham'; b.textContent = 'VW Hamilton'; b.title = "The Hamilton set and rig on the Van Wezel's stage, from its stalls";
+  const b = document.createElement('button'); b.id = 'v-vwham'; b.textContent = 'VW ' + PRODUCTION.name; b.title = `The ${PRODUCTION.name} set and rig on the Van Wezel's stage, from its stalls`;
   b.addEventListener('click', () => go('v-vwham')); after.after(b);
 }
 // THE CHECK. → the text
 function vwHamCheck() {
-  const b = vwHam; if (!b) return 'van wezel hamilton: not built';
+  const b = vwHam; if (!b) return 'van wezel production: not built';
+  if (!PRODUCTION) return `van wezel production: PASS — no production loaded: nothing mirrored onto the stage (${b.nodes} parts, ${b.solid.length} in the walk's grid, ${b.fs.length} followspots), the proscenium's opening the hall's own, the lift as THE ORCHESTRA LIFT leaves it; the stage is bare`;
   const out = []; let fails = 0; const line = (ok, s) => { if (!ok) fails++; out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
   const keep = { p: camera.position.clone() };
   camera.position.set(77, 5, -10); vwHamGate();                 // stand in the Van Wezel: synced, moved
@@ -22139,7 +22208,7 @@ function vwHamCheck() {
     line(off1 === hid.length && on2 === 2 && col.ghosts > 0 && at && gp !== null && gp < HOUSE.deckY + 0.1, `house 1 empty: from its stalls ${off1} / ${hid.length} hidden (the set, rig and company; the light; ${B && B.band ? "the pit's band, MD and kit" : 'no pit band yet'}); in the Van Wezel the set and the light shown again (${on2} / 2); ${col.ghosts} ghost triangles in the walk's grid; ${at ? `at (${at.join(', ')}) the set's floor ${ga.toFixed(3)} for the actors, the walk's ${gp === null ? '—' : gp.toFixed(3)}` : 'no floor of the set found'}`);
   }
   camera.position.copy(keep.p); vwHamGate(); scene.updateMatrixWorld(true);
-  const s = `van wezel hamilton: ${out.length - fails} / ${out.length} PASS\n` + out.join('\n');
+  const s = `van wezel production (${PRODUCTION.key}): ${out.length - fails} / ${out.length} PASS\n` + out.join('\n');
   console.info(s); return s;
 }
 // THE PROOF: every cue's look, rendered in both houses from the same place on each stage, compared where the production is seen
@@ -22150,7 +22219,7 @@ function vwHamCheck() {
 function vwHamYield(f) { const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); f(); }; ch.port2.postMessage(0); }
 const VWHAM_VIEWS = { stalls: [[0, 2.6, -9.0], [0, 3.6, 5.0]], side: [[-5.5, 3.2, -4.5], [1.0, 3.0, 5.0]], high: [[0, 7.6, -12.0], [0, 2.0, 4.5]] };
 function vwHamCompare(opts = {}) {
-  const b = vwHam; if (!b || !SHW.d) return Promise.resolve({ error: !b ? 'not built' : 'the show is not loaded' });
+  const b = vwHam; if (!b || !SHW.d) return Promise.resolve(b && !PRODUCTION ? { pass: true, none: true, summary: 'no production loaded: no cues to compare' } : { error: !b ? 'not built' : 'the show is not loaded' });
   const cues = SHW.d.cues, from = opts.from || 0, to = Math.min(cues.length, opts.to ?? cues.length), step = opts.step || 1;
   // the drawing buffer's size: the pools read the depth pass at the canvas's pixels (LXDEP), so the pictures are taken at it
   const views = (opts.views || Object.keys(VWHAM_VIEWS)).map(k => [k, VWHAM_VIEWS[k]]), DB = renderer.getDrawingBufferSize(new THREE.Vector2()), W = DB.x, H = DB.y;
@@ -22257,7 +22326,7 @@ function vwHamThrows(opts = {}) {
 const VW_HAM_API = { spec: VWHAM, get built() { return vwHam; }, check: vwHamCheck, compare: vwHamCompare, throws: vwHamThrows, views: VWHAM_VIEWS, last: null, view: () => go('v-vwham'),
   tick: dt => vwHamBandTick(dt),                                // the band's walk, dt at a time (a hidden pane has no frames)
   get band() { const W = vwHam && vwHam.band; return W ? { want: W.want, t: W.t, full: W.full, players: W.VB.stations.length } : null; } };
-VAN_WEZEL_API.hamilton = VW_HAM_API;                          // MIDTOWN.vanWezel.hamilton
+VAN_WEZEL_API.production = VAN_WEZEL_API.hamilton = VW_HAM_API;   // MIDTOWN.vanWezel.production (.hamilton is its old name, kept for the archived checks)
 
 /* ---------------------------------------------------------------- THEATRE 2: THE UNDERGROUND AND THE LIFTS
    RULING GI (2026-10-16), Jack: "make it so there is a stage lift that is used to bring on and off big sets like the ship.
@@ -25370,7 +25439,8 @@ const ST_HOUSES = [
   ['LYCEUM', 'OH, MARY!', 'LYCEUM'], ['MARQUIS', 'STRANGER THINGS: THE FIRST SHADOW', 'MARQUIS'], ['WINTER GARDEN', 'MAMMA MIA!', 'GARDEN'],
   ['GERALD SCHOENFELD', 'BUENA VISTA SOCIAL CLUB', 'SCHOENFELD'], ['CIRCLE IN THE SQUARE', 'JUST IN TIME', 'CIRCLE'],
 ];
-const ST_OURS = [['MIDTOWN', 'HAMILTON', 'MIDTOWN'], ['MIDTOWN THEATER', 'JOHNNY TREMAIN', 'MIDTOWN THEATER'], ['PERFORMING ARTS HALL', 'VAN WEZEL HALL', 'VAN WEZEL'],
+const ST_OURS = [['MIDTOWN', PRODUCTION ? PRODUCTION.title : 'MIDTOWN HOUSE', 'MIDTOWN'],   // (no production: the house's own name on its marquee, as the Van Wezel's)
+   ['MIDTOWN THEATER', 'JOHNNY TREMAIN', 'MIDTOWN THEATER'], ['PERFORMING ARTS HALL', 'VAN WEZEL HALL', 'VAN WEZEL'],
   ['STRAZ CENTER', 'CAROL MORSANI HALL', 'MORSANI']];   // the last: THE FOURTH HOUSE
 const ST_SHOPS = ['DELI', 'PIZZA', 'HOTEL', 'GIFTS', 'PHARMACY', 'BAR & GRILL', 'SHOES', 'COFFEE', 'TICKETS', 'DINER'];
 let stBuilt = null;
