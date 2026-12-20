@@ -5583,8 +5583,11 @@ function undFocusClear(L, cues) {
   const units = new Map();
   for (const u of (L && L.rig && L.rig.units) || []) for (const ch of u.channels || []) units.set(String(ch), u);
   let n = 0;
-  for (const c of cues) for (const [k, v] of Object.entries(c.ch || {})) {
+  for (const c of cues) for (let [k, v] of Object.entries(c.ch || {})) {
     const u = units.get(k); if (!u || !v || !Array.isArray(v.focus) || !Array.isArray(u.pos)) continue;
+    if (/FOH pros/i.test(u.position || '') && u.type === 'source-four' && (v.focus[1] < 1.2 || v.focus[2] < 1.5)) {   // THE FRONT LIGHT ON FACES: the pros pipe's key light focused at face height, downstage enough to reach the bodies (the file aims it at the deck 4.9 m up, over their heads)
+      v = Object.assign({}, v, { focus: [v.focus[0], Math.max(v.focus[1], 1.6), Math.max(v.focus[2], 1.5)] }); c.ch = Object.assign({}, c.ch, { [k]: v }); UNDL.faces = (UNDL.faces || 0) + 1;
+    }
     const [, yu, zu] = u.pos, [, yf, zf] = v.focus, head = UND_PROS.top - UND_PROS.clear;
     if (!(zu > UND_PROS.face && zf < UND_PROS.face)) continue;
     const max = yu + (head - yu) * (zu - zf) / (zu - UND_PROS.face);
@@ -5807,7 +5810,7 @@ async function undCheck() {
      where the cue put it, and Act One has none of it: that contrast is the design's.
    Everything here is a function of the show clock and the cue the clock is in; a seek lands in the right look and the motion
    picks up in phase. MIDTOWN.show.light: state, auto(on), beat(id). */
-const UND_LX = { out: 0.035, hazeRate: 0.12, hazeAct2: 0.62, hazeAct1: 0.2 };   // the house at "out" (a share of as-built); haze a second; the haze the rock layer wants at least / Act One's floor
+const UND_LX = { out: 0.035, hazeRate: 0.12, hazeAct2: 0.62, hazeAct1: 0.2, fill: 0.12 };   // the house at "out" (a share of as-built); haze a second; the haze the rock layer wants at least / Act One's floor
 // Tempo (beats a minute) and the first beat (s) of each item's recording, ESTIMATED from the recordings' loudness (onset autocorrelation, 70…180, in the page; nobody has tapped along): a score's own grid replaces an entry.
 const UND_BEAT = { 'und-01': [150, 0.24], 'und-02': [116, 0.19], 'und-03': [150, 0.11], 'und-04': [96, 0.15], 'und-05': [126.25, 0.32], 'und-06': [120, 0.17], 'und-07': [150, 0.11], 'und-08': [136.25, 0.35], 'und-09': [88.25, 0.46], 'und-10': [138, 0.17],
   'und-11': [111.25, 0.53], 'und-12': [96, 0.05], 'und-13': [129, 0.13], 'und-14': [152, 0.17], 'und-15': [150, 0.11], 'und-16': [160, 0.04], 'und-17': [139.5, 0.13], 'und-18': [98.25, 0.27], 'und-19': [139.5, 0.1] };
@@ -5867,7 +5870,7 @@ function undFxClear(fade = 0) {
 function undLightTick(dt) {
   if (!UNDL.cues.length) return;
   undUnitsShown();
-  if (!SHW.on || !SHW.d) { if (UNDL.on.size) UNDL.on.clear(); UNDL.cur = -2; return; }
+  if (!SHW.on || !SHW.d) { if (UNDL.on.size) UNDL.on.clear(); UNDL.cur = -2; undFill(); return; }
   const t0 = performance.now(), D = SHW.d, ci = SHW.cue, C = UNDL.cues[ci] || null, T = showT(), tr = D.tracks[SHW.ti];
   // the house and the haze
   const hT = C ? C.house : 1, hStep = dt / Math.max(0.4, C ? C.up : 1);
@@ -5922,7 +5925,20 @@ function undLightTick(dt) {
     }
     lxFlush();
   }
+  undFill();
   UNDL.ms = performance.now() - t0;
+}
+// THE FILL: the light that bounces off a lit stage and the front of house onto the bodies (the engine's pools light only what
+// their cones reach, and a body at the lip under the steep pros pipe stood black against a lit stage): each body material's
+// emissive is its own colour × the stage's wash level now (the front, the washes) × UND_LX.fill. Off with the show.
+function undFill() {
+  let s = 0, n = 0;
+  if (SHW.on) for (const g of [1, 4, 6]) for (const r of undGroupRecs(g)) { s += r.st.level || 0; n++; }
+  const k = n ? UND_LX.fill * Math.min(1, s / n * 1.6) : 0;
+  if (Math.abs(k - (UNDL.fill ?? -1)) < 0.004) return;
+  UNDL.fill = k;
+  for (const m of ACT.mats.values()) if (m.emissive) m.emissive.copy(m.color).multiplyScalar(k);
+  requestRender();
 }
 // A practical channel's level now, 0…1 (the scenery's lamps read this each frame; 0 with the show off).
 function undPractical(ch) { const p = SHW.on ? SHW.ch.get(showKey(ch)) : null; return p ? THREE.MathUtils.clamp((+p.i || 0) / 100, 0, 1) : 0; }
@@ -7599,31 +7615,86 @@ Object.assign(DANCE, {
 function undBeatGrid() {
   const tracks = {}, g = UNDC.grid || {};
   for (const id of Object.keys(UND_BEAT)) tracks[id] = { bpm: UND_BEAT[id][0], firstBeat: UND_BEAT[id][1], meter: 4 };
-  if (UND.d) for (const it of UND.d.items) if (!tracks[it.id]) tracks[it.id] = { bpm: 96, firstBeat: 0, meter: 4 };   // a spoken scene: a slow pulse for its gestures
   for (const [id, t] of Object.entries(g)) if (t && t.bpm > 0) tracks[id] = { bpm: +t.bpm, firstBeat: +(t.firstBeat ?? t.first ?? 0) || 0, meter: +t.meter || 4, changes: t.changes };
   const sig = JSON.stringify(tracks); if (sig === UNDC.gridSig) return;   // (beatCompile re-times every actor: only when it changed)
   UNDC.gridSig = sig; beatCompile({ tracks });
 }
-// ---- the choreography file: whatever shape of the three it is in, each actor's routines as THE MOVES' entries
+// ---- the choreographer's file (assets/understudy-choreo.json, format "understudy-choreo 1"): its keyframed move library
+// registered as THE MOVES, its beat grid, every number's cast (waypoint windows and moves), the scenes' gestures and the bows'
+const undKF = (o, f, d = 0) => o && Number.isFinite(+o[f]) ? +o[f] : d, undK3 = v => Array.isArray(v) ? [+v[0] || 0, +v[1] || 0, +v[2] || 0] : [0, 0, 0];
+function undKeyFlat(k) {                                        // a key → 34 numbers: legs (dz dy pitch dx) ×2, arms (fwd abd elbow twist hand) ×2, spine, head, pelvis, pel (x drop z), body (x y z yaw)
+  const L = k.legL, R = k.legR, AL = k.armL, AR = k.armR, P = k.pel, B = k.body;
+  return [undKF(L, 'dz'), undKF(L, 'dy'), undKF(L, 'pitch'), undKF(L, 'dx'), undKF(R, 'dz'), undKF(R, 'dy'), undKF(R, 'pitch'), undKF(R, 'dx'),
+    undKF(AL, 'fwd'), undKF(AL, 'abd'), undKF(AL, 'elbow', 0.12), undKF(AL, 'twist'), undKF(AL, 'hand'), undKF(AR, 'fwd'), undKF(AR, 'abd'), undKF(AR, 'elbow', 0.12), undKF(AR, 'twist'), undKF(AR, 'hand'),
+    ...undK3(k.spine), ...undK3(k.head), ...undK3(k.pelvis), undKF(P, 'x'), undKF(P, 'drop'), undKF(P, 'z'), undKF(B, 'x'), undKF(B, 'y'), undKF(B, 'z'), undKF(B, 'yaw')];
+}
+const undKA = new Float64Array(34);
+function undKeyMove(id, m) {
+  const keys = (m.keys || []).filter(k => Number.isFinite(+k.c)).sort((a, b) => a.c - b.c).map(k => ({ c: +k.c, v: undKeyFlat(k), lin: k.ease === 'linear' }));
+  const counts = +m.counts > 0 ? +m.counts : keys.length ? Math.max(1, keys[keys.length - 1].c) : 1;
+  if (!keys.length) return null;
+  return { counts, once: !m.loop, body: true, bin: 0.2, bout: 0.25, desc: m.name || id, und: true, f(V, k, u) {
+    const b = u * counts; let i = 0; while (i + 1 < keys.length && keys[i + 1].c <= b) i++;
+    const A = keys[i], B = keys[Math.min(i + 1, keys.length - 1)], span = B.c - A.c, t0 = span > 1e-6 ? THREE.MathUtils.clamp((b - A.c) / span, 0, 1) : 0, t = B.lin ? t0 : dEase(t0);
+    for (let j = 0; j < 34; j++) undKA[j] = A.v[j] + (B.v[j] - A.v[j]) * t;
+    const F = undKA, drop = F[28];
+    dvPel(V, F[27], drop, F[29]); dvRot(V, 'pelvis', F[24], F[25], F[26]);
+    dvLeg(V, 'L', F[0], F[1], F[2], drop, F[3]); dvLeg(V, 'R', F[4], F[5], F[6], drop, F[7]);
+    dvArm(V, 'L', F[8], F[9], F[10], F[11], F[12]); dvArm(V, 'R', F[13], F[14], F[15], F[16], F[17]);
+    dvRot(V, 'spine', F[18], F[19], F[20]); dvRot(V, 'head', F[21], F[22], F[23]); dvBody(V, F[30], F[31], F[32], F[33]);
+  } };
+}
 function undChoreoRead(d) {
   const by = new Map(), add = (who, m) => { if (!who || !m || !m.move) return; const id = String(who); if (!by.has(id)) by.set(id, []); by.get(id).push(actCleanMove(m)); };
-  if (d && typeof d === 'object') {
-    UNDC.grid = d.beats || d.grid || null;
-    if (UNDC.grid && UNDC.grid.tracks) UNDC.grid = UNDC.grid.tracks;
-    if (Array.isArray(d.actors)) for (const a of d.actors) for (const m of a.moves || []) add(a.id, m);   // { actors: [{ id, moves }] }
-    else if (d.actors && typeof d.actors === 'object') for (const [id, L] of Object.entries(d.actors)) for (const m of L || []) add(id, m);   // { actors: { id: [moves] } }
-    const lib = d.library || d.moves;                        // a move library of its own: phrases of existing moves under a new name
-    const routines = d.routines || d.numbers || [];
-    for (const r of Array.isArray(routines) ? routines : []) {
-      const track = r.track || r.item || r.id;
-      for (const s of r.steps || r.moves || []) {             // { who: [ids] | id | "all", at, move, counts, mirror?, canon? (per dancer), ... }
-        const who = s.who === 'all' || s.who === '*' ? (r.who || r.dancers || []) : Array.isArray(s.who) ? s.who : [s.who || r.who];
-        (Array.isArray(who) ? who : [who]).forEach((id, i) => add(id, Object.assign({ track }, s, { track: s.track || track, canon: (s.canon || 0) * (s.ripple ? i : 1) || (s.ripple ? s.ripple * i : undefined) })));
-      }
-    }
-    if (lib && !Array.isArray(lib) && typeof lib === 'object') for (const [name, def] of Object.entries(lib)) undPhraseMove(name, def);
+  UNDC.cast = new Map(); UNDC.moveIds = [];
+  if (!d || typeof d !== 'object') return by;
+  if (d.moves && !Array.isArray(d.moves)) for (const [id, m] of Object.entries(d.moves)) {
+    if (m && Array.isArray(m.keys)) { const def = undKeyMove(id, m); if (def) { DANCE[id] = def; UNDC.moveIds.push(id); } }
+    else if (m && Array.isArray(m.seq)) undPhraseMove(id, m);
   }
+  UNDC.grid = d.beats || d.grid || null; if (UNDC.grid && UNDC.grid.tracks) UNDC.grid = UNDC.grid.tracks;
+  if (d.tempoTable && d.tempoTable.table) for (const [id, v] of Object.entries(d.tempoTable.table)) if (Array.isArray(v) && v[0] > 0) UND_BEAT[id] = [+v[0], +v[1] || 0];   // the lighting's rock layer on the scores' tempi
+  // every number: per body, its waypoint windows (applied to the paths by undChoreoPaths) and its moves
+  for (const [id, n] of Object.entries(d.numbers || {})) for (const [who, c] of Object.entries((n && n.cast) || {})) {
+    if (Array.isArray(c.windows) && Array.isArray(c.waypoints)) { if (!UNDC.cast.has(who)) UNDC.cast.set(who, []); UNDC.cast.get(who).push({ track: id, windows: c.windows, waypoints: c.waypoints }); }
+    for (const m of c.moves || []) add(who, Object.assign({}, m, { track: id }));
+  }
+  for (const [id, L] of Object.entries(d.scenes || {})) for (const m of L || []) add(m.who, Object.assign({}, m, { track: id }));
+  if (d.bows && Array.isArray(d.bows.order)) for (const o of d.bows.order) for (const m of o.moves || []) add(m.who, Object.assign({}, m, { track: d.bows.track }));
+  // the older shapes (a list of actors, or routines of steps)
+  if (Array.isArray(d.actors)) for (const a of d.actors) for (const m of a.moves || []) add(a.id, m);
+  for (const r of Array.isArray(d.routines) ? d.routines : []) for (const s of r.steps || []) for (const id of [].concat(s.who || r.who || [])) add(id, Object.assign({ track: r.track }, s));
+  UNDC.principals = d.principals || null;
   return by;
+}
+// The numbers' waypoint windows onto the paths: in each window the blocking's own waypoints of that body give way to the
+// choreographer's (the file's own rule: engine.numbers). The file's paths are kept (a.pathRaw) so a reload starts clean.
+function undChoreoPaths() {
+  if (!UNDC.cast) return 0;
+  let n = 0;
+  for (const a of ACT.actors) {
+    if (!a.pathRaw) a.pathRaw = a.path.slice();
+    let P = a.pathRaw.slice();
+    for (const c of UNDC.cast.get(a.id) || []) {
+      for (const w of c.windows) P = P.filter(p => !(String(p.track) === c.track && +p.at > +w.from && +p.at < +w.to));
+      for (const w of c.waypoints) { const q = actCleanWp(Object.assign({}, w, { track: c.track })); q.ch = true; P.push(q); n++; }
+    }
+    a.path = P; a.c = null;
+  }
+  ACT.compiledFor = undefined; ACT.dirty = true; ACT.mv++; UNDC.fixedFor = null;
+  return n;
+}
+// Where a choreographed waypoint and the blocking's next (or last) one leave a leg faster than a run (ACT_FAST), the
+// choreographed one gives way (the file's windows and the blocking's marks do not always meet in time). Once per clock.
+function undChoreoFix() {
+  if (!UNDC.cast || UNDC.fixedFor === SHW.d) return; UNDC.fixedFor = SHW.d; UNDC.dropped = [];
+  for (const a of ACT.actors) for (let pass = 0; pass < 40; pass++) {
+    a.c = actCompile(a);
+    const bad = a.c.probs.map(s => /^waypoint (\d+) → (\d+): /.exec(s)).find(Boolean); if (!bad) break;
+    const i = +bad[1] - 1, j = +bad[2] - 1, wi = a.path[i], wj = a.path[j], drop = wj && wj.ch ? wj : wi && wi.ch ? wi : null;
+    if (!drop) break;
+    a.path.splice(a.path.indexOf(drop), 1); UNDC.dropped.push(`${a.id} ${drop.track} ${drop.at}`);
+  }
 }
 // A move the choreographer defined as a sequence of library moves ({ seq: [[move, counts, mirror?], …] }): played in turn.
 function undPhraseMove(name, def) {
@@ -7638,7 +7709,7 @@ function undPhraseMove(name, def) {
 }
 async function undChoreoLoad() {
   if (!UND_CHOREO_URL) return;
-  try { const r = await fetch(UND_CHOREO_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UNDC.choreo = undChoreoRead(await r.json()); UNDC.err = null; }
+  try { const r = await fetch(UND_CHOREO_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UNDC.choreo = undChoreoRead(await r.json()); UNDC.err = null; UNDC.waypoints = undChoreoPaths(); console.info(`company: the choreography — ${UNDC.moveIds.length} moves, ${[...UNDC.choreo.values()].reduce((s, L) => s + L.length, 0)} entries for ${UNDC.choreo.size} bodies, ${UNDC.waypoints} waypoints`); }
   catch (e) { UNDC.choreo = null; UNDC.err = String(e.message || e); console.info(`company: no choreography file yet (${UND_CHOREO_URL}: ${UNDC.err}) — the business only`); }
 }
 function undCarriesGuitar(id, T) {                            // a guitar (or the bass) in her hands at T (the blocking's props)
@@ -7657,7 +7728,7 @@ const UND_GUITAR = /guitar|solo|plays|play along|the riff|strum/i, UND_SIT = /\b
   UND_CROUCH = /crouch|crawls?|kneel|on (her|his) knees|ducks/i, UND_BOW = /\bbows?\b|curtain call/i, UND_HIT = /final chord|crash|the big|DUM|hit/i;
 function undBusiness() {
   if (!VW_NATIVE || !SHW.d || !UND.d) return;
-  undBeatGrid();
+  undBeatGrid(); undChoreoFix();
   const items = new Map(UND.d.items.map(it => [it.id, it])), freeze = new Map();
   const B = ACT.raw;
   if (B && Array.isArray(B.items)) for (const it of B.items) if (Array.isArray(it.freeze)) freeze.set(it.id, it.freeze);
@@ -8438,7 +8509,7 @@ buildLightsPanel = () => {
     M.actors = {
       get list() { return ACT.actors.map(a => ({ id: a.id, name: a.name, color: a.color, waypoints: a.path.length, pose: a.obj.userData.pose || null, visible: a.obj.visible })); },
       data: () => actData(), load: x => typeof x === 'string' ? actLoadFile(x) : actSetData(x, 'the console'),
-      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }) },   // THE UNDERSTUDY'S COMPANY ON STAGE
+      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get dropped() { return UNDC.dropped || []; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }) },   // THE UNDERSTUDY'S COMPANY ON STAGE
       pose: (id, T = actNow()) => { const a = ACT.actors.find(x => x.id === id) || ACT.actors[id]; if (!a) return null; if (!a.c) a.c = actCompile(a); ACT.root.updateWorldMatrix(true, false); return actPose(a, T); },
       select: i => actSelect(typeof i === 'number' ? i : ACT.actors.findIndex(a => a.id === i)), place: (x, z, y) => actPlace(x, z, y ?? actFloor(x, z, 0)),
       floor: (x, z, ref = 0) => actFloor(x, z, ref), check: opts => actCheck(opts), panel: on => actPanel(on !== false), drop: on => actSetDrop(on !== false),

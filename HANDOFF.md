@@ -262,6 +262,23 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-19: The Understudy, phase 2 part D (second pass): the choreographer's file played (branch `understudy-van-wezel`; builder)
+
+- **`assets/understudy-choreo.json` ("understudy-choreo 1") is read** (`undChoreoRead`, THE UNDERSTUDY'S COMPANY ON STAGE): its
+  97 keyframed moves registered as THE MOVES (`undKeyMove`: legs dz/dy/pitch/dx, arms fwd/abd/elbow/twist/hand, spine, head,
+  pelvis, pel x/drop/z, body x/y/z/yaw, eased or linear between keys); its beat grid (tempo changes included) replaces UND_BEAT
+  for the moves and its `tempoTable` for the lighting's rock layer; every number's cast `windows` + `waypoints` replace the
+  blocking's waypoints of that body in that window (`undChoreoPaths`, the file's paths kept in `a.pathRaw`); 1,825 move entries
+  (numbers, scenes' gestures, bows). Where a choreographed waypoint and the blocking's next one met too fast for a run, the
+  choreographed one gives way (`undChoreoFix`; 13 dropped, `MIDTOWN.actors.und.dropped`). The business fills only what the
+  choreography leaves free (79 entries now). `actors.check()` PASS, seek-equivalent, 0 problems, 24 warnings (snaps, and
+  `with` on two non-pair tango moves).
+- **The front light on faces:** the pros pipe's Source Fours (FOH front) were focused at the deck 4.9 m upstage of the lip, over
+  the heads of anyone downstage; `undFocusClear` now brings their focus to face height (1.6 m) and at least 1.5 m downstage.
+  **THE FILL** (`undFill`): body materials' emissive = their colour × 0.12 × the washes' level while the show is on (a lit
+  stage's bounce): the bodies at the lip were black silhouettes against the lit stage.
+- **Not judged:** motion (stills only); the file's own pairs/overrides and principals' posture are not used yet.
+
 ## DONE — 2026-12-19: The Understudy, phase 2 part C: the stage door and the day (branch `understudy-van-wezel`; builder)
 
 - **THE STAGE DOOR** (`undDoorBuild`, THE UNDERSTUDY'S DAY, before THE CREW): the third back doorway of the basement
