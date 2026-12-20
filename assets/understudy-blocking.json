@@ -10602,8 +10602,10 @@
     {
      "track": "und-spoken-act2-scene1",
      "at": 36.72,
-     "carriedBy": "dot",
-     "note": "WORN by Dot, to her ankles (costume, not a hand prop)"
+     "x": 0.9,
+     "z": 1.4,
+     "off": true,
+     "note": "WORN by Dot, to her ankles (costume, not a hand prop): her costume dot-a2 IS the coat, so the prop is not drawn while she wears it (code review 2026-12-20: carried by her, the coat on its rolling stand stood in front of her through und-12 to und-14)"
     },
     {
      "track": "und-14",

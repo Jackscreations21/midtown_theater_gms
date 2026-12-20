@@ -41893,17 +41893,17 @@
     ],
     "key": [
      "#fff0e0",
-     0.18
+     0.11
     ],
     "rim": [
      "#ffffff",
-     0.5
+     0.2
     ],
     "haze": [
      "#5a40ff",
      0.04
     ],
-    "hazeAuto": 0.55,
+    "hazeAuto": 0.2,
     "hazeH": [
      "#7a5cff",
      0.03
@@ -41921,12 +41921,14 @@
     },
     "dress": 0.1,
     "festoon": 0.1,
-    "bloom": 0.75,
-    "beamGain": 1.2,
+    "bloom": 0.338,
+    "beamGain": 0.85,
     "beamSat": 1.25,
     "beamDrift": 0.85,
     "exposure": 1.0,
-    "led": 1
+    "led": 0.8,
+    "body": 0.45,
+    "note": "2026-12-20, the code review's re-trim WITH THE HAZE ON (its shader first compiled that day, UAIR_HAZE_K 0.5): body 0.45 (the air's light on the bodies, x gain.body), rim 0.2 and key 0.11 (the looks' own scaled with them), every Act Two look's special x0.45, bloom x0.45, sources x0.8, hazeAuto 0.2 (the looks' own x0.55), beamGain 0.85, the LED walls 0.8: performers in a followspot held detail (blown pixels on the bodies 23-28% -> about 6%) and the header and backdrop read in the encore (blown 33% -> 16%, its white letters). Measured with bodym.py / abm.py (the review's scratch tools) at und-12 30, und-14 60/90, und-16 40/100, und-18 60, und-19 84, the bows"
    }
   },
   "preshow": "pre",
@@ -42848,21 +42850,21 @@
     ],
     "rim": [
      "#6a80ff",
-     0.2
+     0.08
     ],
     "sources": {
-     "runSR": 0.7,
-     "runSL": 0.7,
-     "runUS": 0.4,
-     "houseSpill": 0.4
+     "runSR": 0.56,
+     "runSL": 0.56,
+     "runUS": 0.32,
+     "houseSpill": 0.32
     },
     "haze": [
      "#4a5cff",
      0.08
     ],
-    "hazeAuto": 0.2,
+    "hazeAuto": 0.109,
     "spec": {
-     "k": 1.2,
+     "k": 0.54,
      "who": [
       "dot",
       "glenda",
@@ -42870,7 +42872,7 @@
      ],
      "col": "warm"
     },
-    "bloom": 0.45
+    "bloom": 0.203
    },
    "a2-places": {
     "amb": [
@@ -42883,56 +42885,56 @@
     ],
     "rim": [
      "#5a70ff",
-     0.2
+     0.08
     ],
     "sources": {
-     "runSR": 0.6,
-     "runSL": 0.6,
-     "back": 0.3,
-     "houseSpill": 0.3
+     "runSR": 0.48,
+     "runSL": 0.48,
+     "back": 0.24,
+     "houseSpill": 0.24
     },
     "haze": [
      "#2a3cff",
      0.1
     ],
-    "hazeAuto": 0.3,
+    "hazeAuto": 0.164,
     "spec": {
-     "k": 1.4,
+     "k": 0.63,
      "who": [
       "dot"
      ],
      "col": "warm"
     },
-    "bloom": 0.45
+    "bloom": 0.203
    },
    "a2-curtain": {
     "sources": {
-     "back": 1.2,
-     "sideA": 0.5,
-     "sideB": 0.5,
-     "frontA2": 0.6,
-     "houseSpill": 1.1
+     "back": 0.96,
+     "sideA": 0.4,
+     "sideB": 0.4,
+     "frontA2": 0.48,
+     "houseSpill": 0.88
     },
     "spec": {
-     "k": 1.6,
+     "k": 0.72,
      "who": [
       "vivienne",
       "dot"
      ],
      "col": "white"
     },
-    "bloom": 0.5
+    "bloom": 0.225
    },
    "a2-rock": {
     "sources": {
-     "back": 1.3,
-     "sideA": 0.9,
-     "sideB": 0.9,
-     "frontA2": 0.5,
-     "houseSpill": 1.2
+     "back": 1.04,
+     "sideA": 0.72,
+     "sideB": 0.72,
+     "frontA2": 0.4,
+     "houseSpill": 0.96
     },
     "spec": {
-     "k": 1.5,
+     "k": 0.675,
      "who": [
       "vivienne",
       "lars",
@@ -42940,19 +42942,19 @@
      ],
      "col": "#fff2e4"
     },
-    "bloom": 0.55
+    "bloom": 0.248
    },
    "a2-fog": {
     "sources": {
-     "back": 1.6,
-     "sideA": 0.9,
-     "sideB": 0.9,
-     "houseSpill": 1.3
+     "back": 1.28,
+     "sideA": 0.72,
+     "sideB": 0.72,
+     "houseSpill": 1.04
     },
-    "hazeAuto": 0.8,
-    "bloom": 0.9,
+    "hazeAuto": 0.436,
+    "bloom": 0.405,
     "spec": {
-     "k": 1.2,
+     "k": 0.54,
      "who": [
       "vivienne",
       "dot"
@@ -42967,33 +42969,33 @@
     ],
     "rim": [
      "#a8d0ff",
-     0.4
+     0.16
     ],
     "key": [
      "#d8e8ff",
-     0.1
+     0.061
     ],
     "sources": {
-     "coldBack": 1.2,
-     "frontCold": 0.5,
-     "houseSpill": 0.6
+     "coldBack": 0.96,
+     "frontCold": 0.4,
+     "houseSpill": 0.48
     },
     "haze": [
      "#8ab8ff",
      0.1
     ],
-    "hazeAuto": 0.2,
+    "hazeAuto": 0.109,
     "beamDrift": 0.0,
     "beamSat": 0.8,
     "spec": {
-     "k": 1.8,
+     "k": 0.81,
      "who": [
       "dot",
       "vivienne"
      ],
      "col": "cold"
     },
-    "bloom": 0.6,
+    "bloom": 0.27,
     "led": 0.4
    },
    "a2-colder": {
@@ -43003,26 +43005,26 @@
     ],
     "rim": [
      "#a8d0ff",
-     0.34
+     0.136
     ],
     "key": [
      "#d8e8ff",
-     0.06
+     0.037
     ],
     "sources": {
-     "coldBack": 0.9,
-     "frontCold": 0.3,
-     "houseSpill": 0.4
+     "coldBack": 0.72,
+     "frontCold": 0.24,
+     "houseSpill": 0.32
     },
     "haze": [
      "#7aa8ff",
      0.1
     ],
-    "hazeAuto": 0.1,
+    "hazeAuto": 0.055,
     "beamDrift": 0.0,
     "beamSat": 0.7,
     "spec": {
-     "k": 1.8,
+     "k": 0.81,
      "who": [
       "dot"
      ],
@@ -43037,29 +43039,29 @@
     ],
     "rim": [
      "#5a70ff",
-     0.2
+     0.08
     ],
     "key": [
      "#d8e8ff",
-     0.02
+     0.012
     ],
     "sources": {
-     "coldBack": 0.3
+     "coldBack": 0.24
     },
     "haze": [
      "#3a50ff",
      0.05
     ],
-    "hazeAuto": 0,
+    "hazeAuto": 0.0,
     "beamDrift": 0.0,
     "spec": {
-     "k": 1.6,
+     "k": 0.72,
      "who": [
       "dot"
      ],
      "col": "cold"
     },
-    "bloom": 0.4,
+    "bloom": 0.18,
     "led": 0.1
    },
    "a2-warming": {
@@ -43069,16 +43071,16 @@
     ],
     "rim": [
      "#ffc080",
-     0.3
+     0.12
     ],
     "sources": {
-     "back": 0.8,
-     "frontA2": 0.4,
-     "houseSpill": 0.6
+     "back": 0.64,
+     "frontA2": 0.32,
+     "houseSpill": 0.48
     },
     "beamDrift": 0.3,
     "spec": {
-     "k": 1.8,
+     "k": 0.81,
      "who": [
       "dot",
       "vivienne"
@@ -43089,15 +43091,15 @@
    },
    "a2-crash": {
     "sources": {
-     "back": 1.6,
-     "sideA": 1.1,
-     "sideB": 1.1,
-     "frontA2": 0.8,
-     "houseSpill": 1.4
+     "back": 1.28,
+     "sideA": 0.88,
+     "sideB": 0.88,
+     "frontA2": 0.64,
+     "houseSpill": 1.12
     },
-    "bloom": 1.0,
+    "bloom": 0.45,
     "spec": {
-     "k": 1.5,
+     "k": 0.675,
      "who": [
       "vivienne",
       "dot",
@@ -43112,12 +43114,12 @@
      0.04
     ],
     "sources": {
-     "back": 0.6,
-     "frontA2": 0.7,
-     "houseSpill": 0.6
+     "back": 0.48,
+     "frontA2": 0.56,
+     "houseSpill": 0.48
     },
     "spec": {
-     "k": 2.0,
+     "k": 0.9,
      "who": [
       "bev",
       "glenda",
@@ -43125,7 +43127,7 @@
      ],
      "col": "warm"
     },
-    "bloom": 0.55
+    "bloom": 0.248
    },
    "a2-reprise": {
     "amb": [
@@ -43134,18 +43136,18 @@
     ],
     "rim": [
      "#ffc070",
-     0.4
+     0.16
     ],
     "sources": {
-     "back": 1.0,
-     "sideA": 0.6,
-     "sideB": 0.6,
-     "frontA2": 0.5,
-     "concertGold": 0.6,
-     "houseSpill": 0.9
+     "back": 0.8,
+     "sideA": 0.48,
+     "sideB": 0.48,
+     "frontA2": 0.4,
+     "concertGold": 0.48,
+     "houseSpill": 0.72
     },
     "spec": {
-     "k": 1.8,
+     "k": 0.81,
      "who": [
       "reginald"
      ],
@@ -43158,14 +43160,14 @@
      0.05
     ],
     "sources": {
-     "back": 1.1,
-     "sideA": 0.7,
-     "sideB": 0.7,
-     "frontA2": 0.4,
-     "houseSpill": 1.0
+     "back": 0.88,
+     "sideA": 0.56,
+     "sideB": 0.56,
+     "frontA2": 0.32,
+     "houseSpill": 0.8
     },
     "spec": {
-     "k": 1.8,
+     "k": 0.81,
      "who": [
       "vivienne",
       "dot"
@@ -43175,14 +43177,14 @@
    },
    "a2-shred-full": {
     "sources": {
-     "back": 1.6,
-     "sideA": 1.2,
-     "sideB": 1.2,
-     "frontA2": 0.6,
-     "houseSpill": 1.4
+     "back": 1.28,
+     "sideA": 0.96,
+     "sideB": 0.96,
+     "frontA2": 0.48,
+     "houseSpill": 1.12
     },
     "spec": {
-     "k": 1.6,
+     "k": 0.72,
      "who": [
       "vivienne",
       "dot",
@@ -43190,7 +43192,7 @@
      ],
      "col": "white"
     },
-    "bloom": 1.0
+    "bloom": 0.45
    },
    "a2-dot": {
     "amb": [
@@ -43198,17 +43200,17 @@
      0.03
     ],
     "sources": {
-     "back": 0.6,
-     "houseSpill": 0.6
+     "back": 0.48,
+     "houseSpill": 0.48
     },
     "spec": {
-     "k": 2.6,
+     "k": 1.17,
      "who": [
       "dot"
      ],
      "col": "white"
     },
-    "bloom": 0.7
+    "bloom": 0.315
    },
    "a2-headlight": {
     "amb": [
@@ -43217,46 +43219,46 @@
     ],
     "rim": [
      "#e8f0ff",
-     0.45
+     0.18
     ],
     "key": [
      "#e8f0ff",
-     0.05
+     0.031
     ],
     "sources": {
-     "headlight": 1.0,
-     "coldBack": 1.0,
-     "houseSpill": 0.5
+     "headlight": 0.8,
+     "coldBack": 0.8,
+     "houseSpill": 0.4
     },
     "haze": [
      "#c0d0ff",
      0.12
     ],
-    "hazeAuto": 0.4,
+    "hazeAuto": 0.218,
     "spec": {
-     "k": 1.4,
+     "k": 0.63,
      "who": [
       "lars",
       "dot"
      ],
      "col": "cold"
     },
-    "bloom": 0.9
+    "bloom": 0.405
    },
    "a2-lightning": {
     "rim": [
      "#e8f0ff",
-     0.4
+     0.16
     ],
     "sources": {
-     "back": 1.3,
-     "coldBack": 0.6,
-     "sideA": 0.8,
-     "sideB": 0.8,
-     "houseSpill": 1.0
+     "back": 1.04,
+     "coldBack": 0.48,
+     "sideA": 0.64,
+     "sideB": 0.64,
+     "houseSpill": 0.8
     },
     "spec": {
-     "k": 1.7,
+     "k": 0.765,
      "who": [
       "lars",
       "dot",
@@ -43271,13 +43273,13 @@
      0.05
     ],
     "sources": {
-     "headlight": 0.6,
-     "back": 0.6,
-     "frontA2": 0.5,
-     "houseSpill": 0.6
+     "headlight": 0.48,
+     "back": 0.48,
+     "frontA2": 0.4,
+     "houseSpill": 0.48
     },
     "spec": {
-     "k": 1.4,
+     "k": 0.63,
      "who": [
       "dot",
       "glenda",
@@ -43290,35 +43292,35 @@
    "a2-duel": {
     "rim": [
      "#ffffff",
-     0.36
+     0.144
     ],
     "sources": {
-     "redSR": 1.0,
-     "blueSL": 1.0,
-     "back": 0.9,
-     "frontA2": 0.35,
-     "houseSpill": 1.0
+     "redSR": 0.8,
+     "blueSL": 0.8,
+     "back": 0.72,
+     "frontA2": 0.28,
+     "houseSpill": 0.8
     },
     "spec": {
-     "k": 1.9,
+     "k": 0.855,
      "who": [
       "lars",
       "dot"
      ],
      "col": "white"
     },
-    "bloom": 0.9
+    "bloom": 0.405
    },
    "a2-keychange": {
     "sources": {
-     "back": 1.5,
-     "sideA": 1.2,
-     "sideB": 1.2,
-     "frontA2": 0.6,
-     "houseSpill": 1.4
+     "back": 1.2,
+     "sideA": 0.96,
+     "sideB": 0.96,
+     "frontA2": 0.48,
+     "houseSpill": 1.12
     },
     "spec": {
-     "k": 1.5,
+     "k": 0.675,
      "who": [
       "sparky",
       "dot",
@@ -43327,7 +43329,7 @@
      ],
      "col": "white"
     },
-    "bloom": 1.0
+    "bloom": 0.45
    },
    "a2-ballad": {
     "amb": [
@@ -43336,25 +43338,25 @@
     ],
     "rim": [
      "#ffc080",
-     0.42
+     0.168
     ],
     "key": [
      "#ffe8d0",
-     0.12
+     0.073
     ],
     "sources": {
-     "back": 0.9,
-     "concertGold": 0.6,
-     "frontA2": 0.5,
-     "houseSpill": 0.8
+     "back": 0.72,
+     "concertGold": 0.48,
+     "frontA2": 0.4,
+     "houseSpill": 0.64
     },
-    "hazeAuto": 0.5,
+    "hazeAuto": 0.273,
     "haze": [
      "#ffb070",
      0.04
     ],
     "spec": {
-     "k": 2.2,
+     "k": 0.99,
      "who": [
       "dot",
       "vivienne"
@@ -43362,7 +43364,7 @@
      "col": "warm"
     },
     "ball": 0.9,
-    "bloom": 0.8,
+    "bloom": 0.36,
     "beamDrift": 0.6
    },
    "a2-ballad-town": {
@@ -43376,16 +43378,16 @@
     ],
     "rim": [
      "#ffc080",
-     0.42
+     0.168
     ],
     "sources": {
-     "back": 1.0,
-     "concertGold": 0.7,
-     "frontA2": 0.6,
-     "houseSpill": 1.1
+     "back": 0.8,
+     "concertGold": 0.56,
+     "frontA2": 0.48,
+     "houseSpill": 0.88
     },
     "spec": {
-     "k": 2.0,
+     "k": 0.9,
      "who": [
       "dot",
       "vivienne"
@@ -43393,7 +43395,7 @@
      "col": "warm"
     },
     "ball": 1.0,
-    "bloom": 0.85,
+    "bloom": 0.383,
     "dress": 0.3,
     "festoon": 0.3
    },
@@ -43403,14 +43405,14 @@
      0.04
     ],
     "sources": {
-     "back": 1.7,
-     "sideA": 1.3,
-     "sideB": 1.3,
-     "frontA2": 0.7,
-     "houseSpill": 1.5
+     "back": 1.36,
+     "sideA": 1.04,
+     "sideB": 1.04,
+     "frontA2": 0.56,
+     "houseSpill": 1.2
     },
     "spec": {
-     "k": 1.5,
+     "k": 0.675,
      "who": [
       "dot",
       "vivienne",
@@ -43420,7 +43422,7 @@
      "col": "white"
     },
     "ball": 0.7,
-    "bloom": 1.05,
+    "bloom": 0.473,
     "dress": 0.24,
     "festoon": 0.25
    },
@@ -43430,12 +43432,12 @@
      0.04
     ],
     "sources": {
-     "back": 0.8,
-     "frontA2": 0.7,
-     "houseSpill": 0.8
+     "back": 0.64,
+     "frontA2": 0.56,
+     "houseSpill": 0.64
     },
     "spec": {
-     "k": 2.0,
+     "k": 0.9,
      "who": [
       "critic",
       "dot"
@@ -43454,27 +43456,27 @@
     ],
     "rim": [
      "#ffd8a0",
-     0.6
+     0.24
     ],
     "key": [
      "#fff0dc",
-     0.22
+     0.134
     ],
     "haze": [
      "#ffb060",
      0.08
     ],
-    "hazeAuto": 0.2,
+    "hazeAuto": 0.109,
     "sources": {
-     "bowsBack": 1.0,
-     "bowsWarm": 1.0,
-     "frontA2": 0.6,
-     "houseSpill": 1.0
+     "bowsBack": 0.8,
+     "bowsWarm": 0.8,
+     "frontA2": 0.48,
+     "houseSpill": 0.8
     },
     "spec": {
-     "k": 0
+     "k": 0.0
     },
-    "bloom": 0.5,
+    "bloom": 0.225,
     "dress": 0.2,
     "festoon": 0.3,
     "ball": 0.5
