@@ -262,6 +262,21 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-19: The Understudy, phase 2 part D (first pass): the company on stage, its moves and its business (branch `understudy-van-wezel`; builder)
+
+- **The blocking plays:** `PRODUCTIONS.understudy.blocking` = `assets/understudy-blocking.json` (THE AUTOMATIC ACTORS' own format, same stage
+  frame as the rig; item-id tracks resolve through `SHW.d.byTrack`). 25 bodies, 24 props; entrances from the file's doors; `actors.check()`
+  PASS, seek-equivalent, 0 warnings. `actCleanWp` now carries a waypoint's `do`, `on`, `door` (not exported).
+- **THE UNDERSTUDY'S COMPANY ON STAGE** (new block before `actSlug`): new moves in DANCE (guitar, bass, keys, drums seated, violin,
+  accordion, headbang, guitar-bang, fist-pump, talk, crouch); a beat grid per item (`undBeatGrid`: UND_BEAT, or the choreographer's
+  grid); the choreography file (`PRODUCTIONS.understudy.choreo` = `assets/understudy-choreo.json`, read by `undChoreoRead` in any of three
+  shapes; NOT THERE YET — it 404s once at load); the Stage Fright freeze from the blocking's `items[].freeze`; the bows from its `bows`;
+  and THE BUSINESS (`undBusiness`): at every stop, item by item, the band play their instruments through songs, a guitar in Lars's or
+  Dot's hands is played, `do` text asks for sit / crouch / bow / talk, and Act Two's songs put the rest on the beat. ~340 moves.
+  `MIDTOWN.actors.und` { business(on), stats, choreo, err, reloadChoreo() }; `?business=0` turns the business off.
+- **Not right yet:** no set, so the drummer sits on air and wagons (`on`) do not carry anyone (part B); props are the engine's boxes;
+  Lars and the Bassist overlap in the encore (the file's marks); nobody has watched it move in real time (stills only).
+
 ## DONE — 2026-12-19: The Understudy, phase 2 part A: its rig and cues on the Van Wezel's stage (branch `understudy-van-wezel`, not merged; builder)
 
 - **The rig is native:** with `VW_NATIVE` (a production with `house: 'vanWezel'`) `seatSet` seats the stage frame (`setGroup`)

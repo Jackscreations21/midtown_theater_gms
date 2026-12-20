@@ -449,6 +449,8 @@ const PRODUCTIONS = {
     key: 'understudy', title: 'THE UNDERSTUDY', name: 'The Understudy', house: 'vanWezel',
     playlist: 'assets/understudy-show.json',
     lighting: 'assets/understudy-lighting.json',               // one file: rig.units (THE RIG), eos + show.cues (THE SHOW), follow — all in the stage frame (THE UNDERSTUDY'S LIGHT)
+    blocking: 'assets/understudy-blocking.json',
+    choreo: 'assets/understudy-choreo.json',                   // the choreographer's routines and beat grid (THE UNDERSTUDY'S COMPANY ON STAGE); missing: the business only               // THE AUTOMATIC ACTORS' own format, in the same stage frame; tracks are item ids (THE UNDERSTUDY'S COMPANY)
   },
 };
 const PRODUCTION_KEY = 'understudy';                         // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton')
@@ -7508,6 +7510,217 @@ function handProps() {
     HP.M.multiplyMatrices(inv, P.hand_R.matrixWorld).multiply(HP.R).decompose(o.position, o.quaternion, HP.s);
   }
 }
+/* ---------------------------------------------------------------- THE UNDERSTUDY'S COMPANY ON STAGE (its moves and its business)
+   Jack (2026-12-19): "i want the dancing and movements to look real" and "by blocking i didnt just mean making the movement look
+   better i also meant the actual choreo for the show". THE AUTOMATIC ACTORS play assets/understudy-blocking.json (PRODUCTIONS.
+   understudy.blocking: their own format in the same stage frame; its tracks are the playlist's item ids, which undLoaded adds to
+   the clock's lookup). On top of the paths, every body's MOVES come from three places, in this order of precedence:
+   1. THE CHOREOGRAPHY (PRODUCTION.choreo, assets/understudy-choreo.json, when it is there): routines the choreographer wrote,
+      read by undChoreoRead into each actor's own `moves` in THE MOVES' shape { track, at, move, counts, mirror?, canon?, speed?,
+      with? } (docs/understudy-choreo-format.md). Its beat grid (`beats` / `grid`) replaces UND_BEAT's estimates.
+   2. THE FREEZE: an item's `freeze` [from, to] (fractions of its length; Stage Fright 0…0.97) holds every body but the one the
+      file names as moving (Dot) in the 'freeze' move: the pose she had as time stopped.
+   3. THE BUSINESS (undBusiness, written here, only where 1 and 2 leave her free): wherever she STANDS on stage (a stop of her
+      path), what she does there, from who she is and the waypoint's `do`: the band play their instruments through every song
+      (the bass, the drums seated, the keys; the violin; Lars and Dot a guitar when the `do` says so), a sit or a crouch where the
+      `do` says so, a bow at the bows, gestures while she speaks in a scene, and in Act Two's songs the rest of the company move on
+      the beat (head-bob, bounce, a fist on the big hits). All on the item's beat grid, all pure functions of the show clock (THE
+      MOVES), so a seek lands in the same pose.
+   New moves for this show (UND_MOVES, merged into DANCE): guitar, bass, keys, drums, violin, accordion, headbang, fist-pump,
+   talk, crouch. MIDTOWN.actors.und: { business(on), choreo, stats }. */
+const UND_CHOREO_URL = PRODUCTION && PRODUCTION.choreo || null;
+const UNDC = { gridSig: '', business: !/[?&]business=0\b/.test(location.search), choreo: null, err: null, stats: null, grid: null };
+// ---- the instruments and the rest of this show's moves (her frame: x her left, y up from her feet, z forward)
+const dStrum = (V, u, k) => { const s = Math.cos(2 * Math.PI * u); dvReach(V, 'R', dPt(-0.04, 0.93 + 0.06 * s, 0.2), { hand: 0.2 }); };
+Object.assign(DANCE, {
+  'guitar': { counts: 1, desc: 'playing an electric guitar slung at the hip: the left hand up the neck, the right strumming down on the beat and up on the "and", the knees and the head giving with it', f(V, k, u, o) {
+    const b = 0.5 + 0.5 * Math.cos(2 * Math.PI * u), slide = 0.05 * Math.sin(Math.PI * Math.floor(k / 8) / 2);
+    dStance(V, 0.03 * b, 0.15, 0.04, -0.03); dvRot(V, 'spine', 0.06 + 0.03 * b, 0.18, 0.03); dvRot(V, 'head', 0.1 + 0.14 * b, -0.25, 0.05);
+    dvReach(V, 'L', dPt(0.38 + slide, 1.06, 0.24), { hand: 0.4, pole: [0.5, -1, -0.3] }); dStrum(V, u, k);
+  } },
+  'bass': { counts: 2, desc: 'playing the bass low on the hip: the left hand far up the long neck, the right fingers plucking, a slow nod every two beats', f(V, k, u) {
+    const b = 0.5 + 0.5 * Math.cos(2 * Math.PI * u), p = 0.5 + 0.5 * Math.cos(4 * Math.PI * u);
+    dStance(V, 0.04 * b, 0.2, 0.05, -0.05); dvRot(V, 'spine', 0.08, 0.22, 0.02); dvRot(V, 'head', 0.08 + 0.18 * b, -0.3, 0.08);
+    dvReach(V, 'L', dPt(0.46, 1.02, 0.2), { hand: 0.4, pole: [0.5, -1, -0.3] }); dvReach(V, 'R', dPt(-0.03, 0.88 + 0.025 * p, 0.17), { hand: 0.35 });
+  } },
+  'keys': { counts: 2, desc: 'at the keyboard: both hands on the keys at waist height, the fingers working in turn, the shoulders and head with the beat', f(V, k, u) {
+    const b = 0.5 + 0.5 * Math.cos(4 * Math.PI * u), l = Math.max(0, Math.sin(4 * Math.PI * u)), r = Math.max(0, -Math.sin(4 * Math.PI * u));
+    dStance(V, 0.02 * b, 0.16); dvRot(V, 'spine', 0.14, 0.04 * Math.sin(2 * Math.PI * u), 0); dvRot(V, 'head', 0.2 + 0.12 * b, 0, 0.04 * Math.sin(2 * Math.PI * u));
+    dvReach(V, 'L', dPt(0.2, 0.98 + 0.03 * l, 0.42), { hand: -0.1 }); dvReach(V, 'R', dPt(-0.2, 0.98 + 0.03 * r, 0.42), { hand: -0.1 });
+  } },
+  'drums': { counts: 2, once: false, body: true, seat: true, bin: 0.5, bout: 0.5, desc: 'at the kit, seated on the throne: the right stick on the hi-hat every half beat, the left on the snare on 2, the right foot on the kick on 1', f(V, k, u, o) {
+    const h = o.seat ? o.seat.h : 0.55, drop = Math.max(0, Math.min(0.6, RIG.J.thigh_L.y - h - danceUnder())), y = RIG.J.thigh_L.y - drop;
+    const hh = Math.pow(Math.cos(4 * Math.PI * u), 8), sn = Math.pow(Math.max(0, Math.cos(2 * Math.PI * (u - 0.5))), 10), kick = Math.pow(Math.max(0, Math.cos(2 * Math.PI * u)), 12);
+    dvPel(V, 0, drop); dvLeg(V, 'L', 0.47, 0, 0, drop, 0.12); dvLeg(V, 'R', 0.47, 0.06 * (1 - kick), 0, drop, 0.12);
+    dvRot(V, 'spine', 0.1 + 0.04 * sn, 0.06 * Math.sin(2 * Math.PI * u), 0); dvRot(V, 'head', 0.15 + 0.2 * sn, 0, 0);
+    dvReach(V, 'R', dPt(-0.24, y + 0.38 + 0.1 * (1 - hh), 0.36), { hand: 0.6 }); dvReach(V, 'L', dPt(0.12, y + 0.28 + 0.16 * (1 - sn), 0.38), { hand: 0.6 });
+  } },
+  'violin': { counts: 2, desc: 'playing the violin: the instrument under her chin, the left hand out at the scroll, the right drawing the bow across it, down then up', f(V, k, u) {
+    const s = Math.sin(Math.PI * u), sw = Math.sin(2 * Math.PI * u);
+    dStance(V, 0.02, 0.12, 0.08, -0.04); dvRot(V, 'spine', 0.03, 0.15, 0.04 * sw); dvRot(V, 'head', 0.18, 0.35, 0.28);
+    dvReach(V, 'L', dPt(0.32, 1.36, 0.42), { hand: 0.3, pole: [0.4, -1, -0.2] }); dvReach(V, 'R', dPt(-0.08 - 0.3 * s, 1.3 - 0.05 * s, 0.24 + 0.1 * s), { hand: 0.1 });
+  } },
+  'accordion': { counts: 4, desc: 'playing the accordion: the bellows drawn open and pushed shut over two beats each, the body rocking with them', f(V, k, u) {
+    const s = 0.5 - 0.5 * Math.cos(2 * Math.PI * u), r = Math.sin(2 * Math.PI * u);
+    dStance(V, 0.03, 0.14); dvRot(V, 'spine', 0.05, 0.08 * r, 0.05 * r); dvRot(V, 'head', 0.1, 0.12 * r, 0);
+    dvReach(V, 'L', dPt(0.2 + 0.16 * s, 1.06, 0.26), { hand: 0.2 }); dvReach(V, 'R', dPt(-0.18, 1.08, 0.27), { hand: 0.3 });
+  } },
+  'headbang': { counts: 1, desc: 'the rock nod: the head and shoulders driven down on every beat from the knees, the arms loose', f(V, k, u) {
+    const h = Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * u), 2);
+    dStance(V, 0.05 * h + 0.02, 0.2); dvRot(V, 'spine', 0.12 + 0.18 * h, 0, 0); dvRot(V, 'head', 0.55 * h - 0.15, 0, 0);
+    dvArm(V, 'L', 0.2 + 0.1 * h, 0.15, 0.5); dvArm(V, 'R', 0.2 + 0.1 * h, 0.15, 0.5);
+  } },
+  'guitar-bang': { counts: 1, desc: 'the guitar played hard with the rock nod: strumming on the beat, the head and shoulders driven down with it', f(V, k, u) {
+    const h = Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * u), 2);
+    dStance(V, 0.06 * h + 0.03, 0.22, 0.06, -0.05); dvRot(V, 'spine', 0.12 + 0.16 * h, 0.15, 0.03); dvRot(V, 'head', 0.5 * h - 0.1, -0.2, 0.05);
+    dvReach(V, 'L', dPt(0.38, 1.04 - 0.04 * h, 0.26), { hand: 0.4, pole: [0.5, -1, -0.3] }); dStrum(V, u, k);
+  } },
+  'fist-pump': { counts: 2, desc: 'the right fist punched up on 1, down to the shoulder on 2, the knees with it', f(V, k, u) {
+    const p = Math.pow(Math.max(0, Math.cos(2 * Math.PI * u)), 3), d = 0.05 * (1 - p);
+    dStance(V, d, 0.18); dvArm(V, 'R', 2.4 * p + 1.0 * (1 - p), 0.25, 0.25 + 1.6 * (1 - p)); dvArm(V, 'L', 0.2, 0.15, 0.6);
+    dvRot(V, 'spine', -0.05 * p + 0.04, 0, 0); dvRot(V, 'head', -0.25 * p + 0.05, 0, 0);
+  } },
+  'talk': { counts: 8, desc: 'speaking: the hands come up and open on the stressed words, one then both, the head nodding to them, the weight shifting', f(V, k, u, o) {
+    const b = u * 8, sd = (o.seed || 0) * 7, w = (n, a) => Math.max(0, Math.sin(Math.PI * dSeg(b, n, n + a)));
+    const r = w(0.5, 2.2) + 0.7 * w(5, 2.5), l = 0.8 * w(2.5, 2) + 0.7 * w(5, 2.5), sh = Math.sin(2 * Math.PI * (u + sd));
+    dvPel(V, 0.025 * sh, 0.01); dvLeg(V, 'L', 0, 0, 0, 0.01, 0.05 + 0.03 * sh); dvLeg(V, 'R', 0.05, 0, 0, 0.01, 0.06 - 0.03 * sh);
+    dvRot(V, 'spine', 0.03, 0.08 * (r - l), 0.03 * sh); dvRot(V, 'head', 0.08 * Math.sin(Math.PI * b), 0.12 * (r - l), 0.04 * sh);
+    dvReach(V, 'R', dMix(D_SIDE.R, dPt(-0.24, 1.08, 0.32), r), { hand: -0.3 * r }); dvReach(V, 'L', dMix(D_SIDE.L, dPt(0.22, 1.04, 0.3), l), { hand: -0.3 * l });
+  } },
+  'crouch': { counts: 2, once: true, bin: 0.2, desc: 'down into a low crouch on the balls of the feet, the forearms on the knees, and stay there', f(V, k, u) {
+    const e = dEase(u), drop = 0.5 * e;
+    dvPel(V, 0, drop, -0.1 * e); dvLeg(V, 'L', 0.12 * e, 0, 0.25 * e, drop, 0.14 * e); dvLeg(V, 'R', 0.08 * e, 0, 0.25 * e, drop, 0.14 * e);
+    dvRot(V, 'spine', 0.45 * e, 0, 0); dvRot(V, 'head', -0.25 * e, 0, 0);
+    dvArm(V, 'L', 0.9 * e, 0.15, 1.1 * e + 0.12); dvArm(V, 'R', 0.9 * e, 0.15, 1.1 * e + 0.12);
+  } },
+});
+// ---- the beat grid: the choreographer's when there is one, else UND_BEAT's estimates, keyed by item id (the moves' tracks)
+function undBeatGrid() {
+  const tracks = {}, g = UNDC.grid || {};
+  for (const id of Object.keys(UND_BEAT)) tracks[id] = { bpm: UND_BEAT[id][0], firstBeat: UND_BEAT[id][1], meter: 4 };
+  if (UND.d) for (const it of UND.d.items) if (!tracks[it.id]) tracks[it.id] = { bpm: 96, firstBeat: 0, meter: 4 };   // a spoken scene: a slow pulse for its gestures
+  for (const [id, t] of Object.entries(g)) if (t && t.bpm > 0) tracks[id] = { bpm: +t.bpm, firstBeat: +(t.firstBeat ?? t.first ?? 0) || 0, meter: +t.meter || 4, changes: t.changes };
+  const sig = JSON.stringify(tracks); if (sig === UNDC.gridSig) return;   // (beatCompile re-times every actor: only when it changed)
+  UNDC.gridSig = sig; beatCompile({ tracks });
+}
+// ---- the choreography file: whatever shape of the three it is in, each actor's routines as THE MOVES' entries
+function undChoreoRead(d) {
+  const by = new Map(), add = (who, m) => { if (!who || !m || !m.move) return; const id = String(who); if (!by.has(id)) by.set(id, []); by.get(id).push(actCleanMove(m)); };
+  if (d && typeof d === 'object') {
+    UNDC.grid = d.beats || d.grid || null;
+    if (UNDC.grid && UNDC.grid.tracks) UNDC.grid = UNDC.grid.tracks;
+    if (Array.isArray(d.actors)) for (const a of d.actors) for (const m of a.moves || []) add(a.id, m);   // { actors: [{ id, moves }] }
+    else if (d.actors && typeof d.actors === 'object') for (const [id, L] of Object.entries(d.actors)) for (const m of L || []) add(id, m);   // { actors: { id: [moves] } }
+    const lib = d.library || d.moves;                        // a move library of its own: phrases of existing moves under a new name
+    const routines = d.routines || d.numbers || [];
+    for (const r of Array.isArray(routines) ? routines : []) {
+      const track = r.track || r.item || r.id;
+      for (const s of r.steps || r.moves || []) {             // { who: [ids] | id | "all", at, move, counts, mirror?, canon? (per dancer), ... }
+        const who = s.who === 'all' || s.who === '*' ? (r.who || r.dancers || []) : Array.isArray(s.who) ? s.who : [s.who || r.who];
+        (Array.isArray(who) ? who : [who]).forEach((id, i) => add(id, Object.assign({ track }, s, { track: s.track || track, canon: (s.canon || 0) * (s.ripple ? i : 1) || (s.ripple ? s.ripple * i : undefined) })));
+      }
+    }
+    if (lib && !Array.isArray(lib) && typeof lib === 'object') for (const [name, def] of Object.entries(lib)) undPhraseMove(name, def);
+  }
+  return by;
+}
+// A move the choreographer defined as a sequence of library moves ({ seq: [[move, counts, mirror?], …] }): played in turn.
+function undPhraseMove(name, def) {
+  if (DANCE[name] || !def || !Array.isArray(def.seq) || !def.seq.length) return;
+  const seq = def.seq.map(s => Array.isArray(s) ? { move: s[0], counts: +s[1] || 1, mirror: !!s[2] } : { move: s.move, counts: +s.counts || 1, mirror: !!s.mirror }).filter(s => DANCE[s.move]);
+  const n = seq.reduce((t, s) => t + s.counts, 0); if (!n) return;
+  DANCE[name] = { counts: n, desc: def.desc || `the choreographer's phrase: ${seq.map(s => s.move).join(', ')}`, f(V, k, u, o) {
+    let b = u * n, i = 0; while (i + 1 < seq.length && b >= seq[i].counts) { b -= seq[i].counts; i++; }
+    const s = seq[i], d = DANCE[s.move], uu = d.once ? Math.min(1, b / d.counts) : rigFrac(b / d.counts);
+    d.f(V, b, uu, o); if (s.mirror) danceMirror(V);
+  } };
+}
+async function undChoreoLoad() {
+  if (!UND_CHOREO_URL) return;
+  try { const r = await fetch(UND_CHOREO_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UNDC.choreo = undChoreoRead(await r.json()); UNDC.err = null; }
+  catch (e) { UNDC.choreo = null; UNDC.err = String(e.message || e); console.info(`company: no choreography file yet (${UND_CHOREO_URL}: ${UNDC.err}) — the business only`); }
+}
+function undCarriesGuitar(id, T) {                            // a guitar (or the bass) in her hands at T (the blocking's props)
+  for (const p of ACT.props) {
+    if (!/guitar|\bbass\b/i.test(`${p.label || ''} ${p.id}`)) continue;
+    if (!p.c) p.c = propCompile(p);
+    const c = propPose(p, T).carrier;
+    if (c === id || (Array.isArray(c) && c.includes(id))) return true;
+  }
+  return false;
+}
+const undOnBeat = (id, at) => { const b = beatAt(id, at); return b ? beatTime(id, Math.round(b.beat)) : at; };   // a time snapped to its item's nearest beat
+// ---- THE BUSINESS: from the compiled paths, each stop's move. Re-made whenever the clock's tracks are (actUpdate's compile).
+const UND_PLAYS = { bassist: 'bass', tiny: 'drums', keys1: 'keys', keys2: 'keys', vivienne: 'violin', lindqvist: 'accordion' };
+const UND_GUITAR = /guitar|solo|plays|play along|the riff|strum/i, UND_SIT = /\bsits?\b|sitting|seated|on (a|the) (road case|milk crate|crate|box|bench|chair|stool)|sits down/i,
+  UND_CROUCH = /crouch|crawls?|kneel|on (her|his) knees|ducks/i, UND_BOW = /\bbows?\b|curtain call/i, UND_HIT = /final chord|crash|the big|DUM|hit/i;
+function undBusiness() {
+  if (!VW_NATIVE || !SHW.d || !UND.d) return;
+  undBeatGrid();
+  const items = new Map(UND.d.items.map(it => [it.id, it])), freeze = new Map();
+  const B = ACT.raw;
+  if (B && Array.isArray(B.items)) for (const it of B.items) if (Array.isArray(it.freeze)) freeze.set(it.id, it.freeze);
+  const stats = { choreo: 0, freeze: 0, business: 0, by: {} };
+  for (const a of ACT.actors) {
+    a.moves = (a.moves || []).filter(m => !m.auto);
+    const own = UNDC.choreo && UNDC.choreo.get(a.id) || [];
+    for (const m of own) a.moves.push(Object.assign({}, m, { auto: 'choreo' }));
+    stats.choreo += own.length;
+    if (!a.c) a.c = actCompile(a);
+    const P = a.c.P, busy = own.map(m => { const t = SHW.d.byTrack.get(m.track); if (!t) return null; const bt = beatAt(m.track, m.at); const sec = bt ? 60 / bt.bpm : 0.5; return [t.start + m.at, t.start + m.at + m.counts * sec * (1 / (m.speed || 1)) + 0.3]; }).filter(Boolean);
+    const free = (t0, t1) => !busy.some(([a0, a1]) => a0 < t1 && a1 > t0);
+    // the freeze: everyone on the stage but the one who sings through it (the file's Dot)
+    for (const [id, [f0, f1]] of freeze) {
+      const tr = SHW.d.byTrack.get(id), it = items.get(id); if (!tr || !it || a.id === 'dot') continue;
+      const t0 = tr.start + f0 * tr.len, t1 = tr.start + f1 * tr.len;
+      if (!actPose(a, t0 + 0.05).visible) continue;
+      const fb = (beatAt(id, f0 * tr.len) || { bpm: 120 }).bpm;
+      a.moves.push({ track: id, at: undOnBeat(id, f0 * tr.len), move: 'freeze', counts: Math.max(1, (t1 - t0) * fb / 60), auto: 'freeze' }); busy.push([t0, t1]); stats.freeze++;
+    }
+    // THE BOWS (the blocking's `bows`): each her own bow at its time, and the full company's together, all on the bow track
+    const bows = B && B.bows, bt = bows && SHW.d.byTrack.get(String(bows.track));
+    if (bt && UNDC.business) {
+      const at = [...(bows.order || []).filter(o => (o.who || []).includes(a.id)).map(o => +o.at + 0.6), +bows.company + 0.3].filter(Number.isFinite);
+      for (const s of at) if (actPose(a, bt.start + s + 0.5).visible && free(bt.start + s, bt.start + s + 3)) { a.moves.push({ track: String(bows.track), at: undOnBeat(String(bows.track), s), move: 'bow', counts: 4, auto: 'bows' }); busy.push([bt.start + s, bt.start + s + 3]); stats.business++; }
+    }
+    if (!UNDC.business) continue;
+    const D = SHW.d;
+    const push = (id, tr, s0, s1, move) => {                 // a move from s0 to s1 (global), on its item's beat
+      const d = DANCE[move], b0 = beatAt(id, s0 - tr.start), at = b0 ? beatTime(id, Math.ceil(b0.beat)) : s0 - tr.start;
+      const bpm = b0 ? b0.bpm : 120, beats = (s1 - tr.start - at) * bpm / 60;
+      if (beats < 1) return;
+      const counts = move === 'bow' ? 4 : d.once ? Math.min(d.counts, Math.max(1, beats)) : Math.max(d.counts, Math.floor(beats / d.counts) * d.counts);
+      a.moves.push({ track: id, at, move, counts, auto: 'business' }); busy.push([s0, s1]);
+      stats.business++; stats.by[move] = (stats.by[move] || 0) + 1;
+    };
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i]; if (p.off || !p.stop) continue;
+      const own = D.byTrack.get(String(p.w.track)); if (!own) continue;
+      const S0 = p.T + 0.35, S1 = Math.min(i === P.length - 1 ? D.max : p.leave, D.max) - 0.35;   // after her last waypoint she stands there to the end
+      if (S1 - S0 < 1.2) continue;
+      const doTxt = String(p.w.do || ''), ownIt = items.get(String(p.w.track)) || UND.d.items.find(x => x.track === own.id);
+      // a pose the `do` asks for holds for the whole stop: sitting, crouching (a bow on the bow track is the bows' own)
+      const pose = UND_SIT.test(doTxt) ? 'sit' : UND_CROUCH.test(doTxt) ? 'crouch' : UND_BOW.test(doTxt) && !(bt && own === bt) ? 'bow' : null;
+      if (pose) { if (free(S0, S1) && ownIt) push(ownIt.id, own, S0, pose === 'bow' ? Math.min(S1, S0 + 3) : S1, pose); continue; }
+      // else item by item through the stop: she may stand through several numbers
+      for (const tr of D.tracks) {
+        const tail = Number.isFinite(tr.post) ? Math.max(0, Math.min(tr.post, 10)) : 1e6;
+        const s0 = Math.max(S0, tr.start), s1 = Math.min(S1, tr.start + tr.len + tail);
+        if (s1 - s0 < 1.2 || !free(s0, s1)) continue;
+        const it = UND.d.items.find(x => x.track === tr.id); if (!it) continue;
+        const first = tr === own, txt = first ? doTxt : '', song = it.kind === 'song', act2 = tr.act === 2;
+        let move = null;
+        if (song && UND_PLAYS[a.id] && (a.id !== 'vivienne' || /violin|plays|solo|bow/i.test(txt) || act2)) move = UND_PLAYS[a.id];
+        else if (song && /lars/.test(a.id) && (act2 || UND_GUITAR.test(txt))) move = act2 ? 'guitar-bang' : 'guitar';
+        else if (song && (/dot/.test(a.id) && UND_GUITAR.test(txt) || undCarriesGuitar(a.id, (s0 + s1) / 2))) move = act2 ? 'guitar-bang' : 'guitar';
+        else if (song && act2) move = /crew|town/.test(a.id) ? (i % 2 ? 'bounce' : 'head-bob') : UND_HIT.test(txt) ? 'fist-pump' : 'head-bob';
+        else if (!song && txt && a.id !== 'tiny') move = 'talk';
+        if (move) push(it.id, tr, s0, s1, move);
+      }
+    }
+  }
+  ACT.mv++; ACT.dirty = true; UNDC.stats = stats;
+}
 function actSlug(name) {
   const base = String(name || 'actor').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'actor';
   let id = base, n = 2; while (ACT.actors.some(x => x.id === id)) id = `${base}-${n++}`;
@@ -7529,7 +7742,7 @@ function actSetData(d, from) {
     ACT.actors.push(a); actBuild(a);
   }
   propSetData(d.props);                                      // FR: after the actors (a prop names its carrier by id)
-  ACT.file = { format: d.format || 'hamilton-blocking 1', note: d.note || '' };
+  ACT.file = { format: d.format || 'hamilton-blocking 1', note: d.note || '' }; ACT.raw = d;
   ACT.sel = ACT.actors.length ? 0 : -1;
   ACT.compiledFor = undefined; ACT.dirty = true; ACT.mv++;
   ACT.note = `${ACT.actors.length} actor${ACT.actors.length === 1 ? '' : 's'}${ACT.props.length ? ` and ${ACT.props.length} prop${ACT.props.length === 1 ? '' : 's'}` : ''} from ${from}`;
@@ -7542,6 +7755,7 @@ function actCleanWp(w) {
   if (actF(w.facing) !== null) o.facing = actF(w.facing);
   if (w.off) o.off = true;
   if (typeof w.label === 'string' && w.label.trim()) o.label = w.label.trim();
+  for (const k of ['do', 'on', 'door']) if (typeof w[k] === 'string' && w[k]) o[k] = w[k];   // THE UNDERSTUDY'S COMPANY: the business, the piece she rides, her door (carried, not exported)
   return o;
 }
 const actR = (v, d = 3) => +(+v).toFixed(d);
@@ -7555,7 +7769,7 @@ function actData() {                      // → the JSON object, waypoints in t
       path: actSorted(a).map(w => { const o = { track: w.track, at: actR(w.at, 2), x: actR(w.x), z: actR(w.z) };
         if (w.y !== undefined) o.y = actR(w.y); if (w.dwell !== undefined) o.dwell = actR(w.dwell, 2); if (w.facing !== undefined) o.facing = actR(w.facing, 1); if (w.off) o.off = true;
         if (w.label) o.label = w.label; return o; }) },
-      a.moves && a.moves.length ? { moves: a.moves.map(m => Object.assign({}, m, { at: actR(m.at, 2) })).sort((x, y) => actGT(x) - actGT(y)) } : {})),
+      a.moves && a.moves.some(m => !m.auto) ? { moves: a.moves.filter(m => !m.auto).map(m => Object.assign({}, m, { at: actR(m.at, 2) })).sort((x, y) => actGT(x) - actGT(y)) } : {})),
     ...(ACT.props.length ? { props: ACT.props.map(propData) } : {}),
   };
 }
@@ -7572,7 +7786,7 @@ function actEdited(a) {                   // after any edit: re-sorted, recompil
 // ---- the frame: every actor posed at the show's time; the pools' bands round them; the editor's markers
 const actNow = () => SHW.d ? showT() : 0;
 function actUpdate(T) {
-  if (SHW.d !== ACT.compiledFor) { for (const a of ACT.actors) a.c = actCompile(a); for (const p of ACT.props) p.c = propCompile(p); ACT.compiledFor = SHW.d; ACT.helpDirty = true; }
+  if (SHW.d !== ACT.compiledFor) { for (const a of ACT.actors) a.c = actCompile(a); for (const p of ACT.props) p.c = propCompile(p); ACT.compiledFor = SHW.d; ACT.helpDirty = true; if (VW_NATIVE) undBusiness(); }   // THE UNDERSTUDY'S COMPANY: its moves on the new clock
   ACT.root.updateWorldMatrix(true, false);
   const held = RIG.parts ? propHeld(T) : null;
   for (const a of ACT.actors) {
@@ -8136,6 +8350,7 @@ async function actInit() {
   ACT.ready = true;
   actBuildPanel();
   await actLoadFile();
+  if (VW_NATIVE) undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; });   // THE UNDERSTUDY'S COMPANY ON STAGE
   warmLate();
   ACT.btn.disabled = false; ACT.btn.title = 'Automatic actors: their paths through the show (again to hide the panel)';
   console.info(`actors: ${ACT.actors.length} from ${ACT_URL.blocking || 'no production'}, the mannequin ${ACT.geo.index ? ACT.geo.index.count / 3 : ACT.geo.attributes.position.count / 3} triangles`
@@ -8222,6 +8437,7 @@ buildLightsPanel = () => {
     M.actors = {
       get list() { return ACT.actors.map(a => ({ id: a.id, name: a.name, color: a.color, waypoints: a.path.length, pose: a.obj.userData.pose || null, visible: a.obj.visible })); },
       data: () => actData(), load: x => typeof x === 'string' ? actLoadFile(x) : actSetData(x, 'the console'),
+      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }) },   // THE UNDERSTUDY'S COMPANY ON STAGE
       pose: (id, T = actNow()) => { const a = ACT.actors.find(x => x.id === id) || ACT.actors[id]; if (!a) return null; if (!a.c) a.c = actCompile(a); ACT.root.updateWorldMatrix(true, false); return actPose(a, T); },
       select: i => actSelect(typeof i === 'number' ? i : ACT.actors.findIndex(a => a.id === i)), place: (x, z, y) => actPlace(x, z, y ?? actFloor(x, z, 0)),
       floor: (x, z, ref = 0) => actFloor(x, z, ref), check: opts => actCheck(opts), panel: on => actPanel(on !== false), drop: on => actSetDrop(on !== false),
