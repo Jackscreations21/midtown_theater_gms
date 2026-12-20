@@ -6087,7 +6087,7 @@ void main(){
   vec3 m = o + dir * (max(s.x, 0.0) + 0.5 * a);           // the haze's drift at the middle of the chord
   float nz = 0.65 + 0.7 * vn(m * 0.35 + vec3(uTime * 0.05, -uTime * 0.03, uTime * 0.04));
   // the air glows where the light is: the light on what is behind it (LXACC, four taps wide), plus the look's own haze colour
-  vec2 o = 24.0 / uRes; vec3 acc = (texture2D(uAcc, sv + vec2(o.x, o.y)).rgb + texture2D(uAcc, sv + vec2(-o.x, o.y)).rgb + texture2D(uAcc, sv + vec2(o.x, -o.y)).rgb + texture2D(uAcc, sv - o).rgb) * 0.25;
+  vec2 tp = 24.0 / uRes; vec3 acc = (texture2D(uAcc, sv + vec2(tp.x, tp.y)).rgb + texture2D(uAcc, sv + vec2(-tp.x, tp.y)).rgb + texture2D(uAcc, sv + vec2(tp.x, -tp.y)).rgb + texture2D(uAcc, sv - tp).rgb) * 0.25;   // (tp: it was a second o, and the haze's shader never compiled)
   vec3 c = (uHz + min(acc, vec3(0.6)) * uAccK) * (1.0 - exp(-a * 0.06)) * nz + uHzH * (1.0 - exp(-b * 0.03));
   if (max(c.r, max(c.g, c.b)) < 0.002) discard;
   gl_FragColor = linearToOutputTexel(vec4(c, 1.0));
@@ -6618,6 +6618,10 @@ function actCompile(a) {
     p.arrive = !b ? null : tan1 === null ? b.yawOut : actYawLerp(b.yawOut, tan1, actSmooth((before.t1 - before.t0) / ACT_TURN));
     p.yaw = p.facing !== null && p.stop ? p.facing * Math.PI / 180 : !p.stop && p.arrive !== null ? p.arrive
       : tan1 ?? (after && after.yaw0 !== null ? after.yaw0 : (b ? b.yaw : 0));
+    // THE UNDERSTUDY (the movement programmer's watch): a performer who walks upstage to a mark the file gives no facing, and stands
+    // there more than 3 s, turns out to the house (a little toward the side she came from) instead of playing the number to the back
+    // wall — not the crew at their work, not the conductor at his band, not in the wings
+    if (VW_NATIVE && p.stop && p.facing === null && !p.off && b && !/^crew|^reginald$/.test(a.id) && Math.abs(p.x) < 8.4 && (P[i + 1] ? P[i + 1].T - p.T : 99) > 3 && Math.cos(p.yaw) < -0.2) p.yaw = (Math.sin(p.yaw) < 0 ? -1 : 1) * 0.45;
     const k = p.arrive !== null ? actSmooth((p.leave - p.T) / ACT_TURN) : 1;
     p.yawOut = k < 1 ? actYawLerp(p.arrive, p.yaw, k) : p.yaw;
     p.kOut = k; p.turnAll = p.arrive !== null ? actYawLerp(p.arrive, p.yaw, 1) - p.arrive : 0;   // a turn she leaves unfinished (FS's feet)
@@ -6872,15 +6876,15 @@ function rigIK(a, b, dz, dy, bend) {
 }
 const rigBump = (x, w) => (Math.abs(x) < w ? 0.5 + 0.5 * Math.cos(Math.PI * x / w) : 0);
 const rigFrac = x => x - Math.floor(x);
-function rigLeg(P, s, u, wk, lift, step, drop) {            // one leg at gait phase u (0 heel strike … 0.5 toe off … 1)
+function rigLeg(P, s, u, wk, lift, step, drop, reach = RIG_GAIT.reach) {   // one leg at gait phase u (0 heel strike … 0.5 toe off … 1)
   const G = RIG_GAIT, J = RIG.J, th = RIG.len['thigh_' + s], sh = RIG.len['shin_' + s];
   let z, y, pitch;                                          // the ankle's target from its rest place (m), the foot's pitch (toes up < 0)
   if (u < 0.5) {                                            // stance: planted, sliding back under her as she goes
-    z = G.reach * (1 - 4 * u); const heel = actSmooth((u - 0.3) / 0.2);
+    z = reach * (1 - 4 * u); const heel = actSmooth((u - 0.3) / 0.2);
     y = 0.06 * heel + 0.012 * rigBump(u, 0.12); pitch = -0.22 * rigBump(u, 0.14) + 0.55 * heel;
   } else {                                                  // swing: lifted, carried forward
     const v = (u - 0.5) * 2;
-    z = -G.reach * Math.cos(Math.PI * v); y = Math.max(lift * Math.sin(Math.PI * v), 0.06 * (1 - v) * (1 - v));
+    z = -reach * Math.cos(Math.PI * v); y = Math.max(lift * Math.sin(Math.PI * v), 0.06 * (1 - v) * (1 - v));
     pitch = 0.55 * (1 - actSmooth(v * 1.6)) - 0.22 * actSmooth((v - 0.6) / 0.4);
   }
   z *= wk; y = y * wk + step; pitch *= wk;
@@ -6936,7 +6940,10 @@ function rigAnimate(p, g) {
   const B = g.userData.body, P = B.userData.parts; if (!P || !g.visible) return;   // unseen: posed afresh when she is seen
   const G = RIG_GAIT, seed = B.userData.seed, T = p.T || 0;
   const wk = actSmooth(p.speed / G.full), idle = 1 - wk;
-  const uL = rigFrac(p.dist / G.cycle), uR = rigFrac(uL + 0.5);
+  // THE UNDERSTUDY: her own walk (the choreographer's gaits[who]: stride, arm swing, the arm that does not swing, lean, head, bounce,
+  // shoulders); the phase is still the distance walked, so the feet stay planted at any stride
+  const gt = p.gait || null, cyc = gt ? 2 * gt.stride : G.cycle;
+  const uL = rigFrac(p.dist / cyc), uR = rigFrac(uL + 0.5);
   const breath = Math.sin(2 * Math.PI * (T / 4.6 + seed)), shift = Math.sin(2 * Math.PI * (T / 11.3 + seed * 1.7));
   // the turn on the spot: the feet step round (one step per ~50°, the turning side first), the head and shoulders lead it
   let stepL = 0, stepR = 0, lead = 0;
@@ -6944,27 +6951,38 @@ function rigAnimate(p, g) {
     const n = Math.min(3, Math.max(1, Math.ceil(Math.abs(p.turn) / 0.9))), sp = p.turnK * n, k = Math.min(n - 1, Math.floor(sp));
     const first = p.turn > 0 ? 'L' : 'R', foot = k % 2 === 0 ? first : (first === 'L' ? 'R' : 'L'), up = 0.05 * Math.sin(Math.PI * (sp - k)) * idle;
     if (foot === 'L') stepL = up; else stepR = up;
-    lead = p.turn * (1 - p.turnK);                          // turnK is already eased (actPose)
+    lead = p.turn * (1 - p.turnK) * actSmooth(p.turnK / 0.12);   // turnK is already eased (actPose); the lead comes in over the turn's first moments (it snapped in one frame: the second pass's sweep)
   }
   const lift = G.lift + Math.min(G.stair, Math.abs(p.rise || 0) * 0.9);
   // the pelvis: down at double support, over the stance foot, its hip dropped on the swing side, turned with the stride
-  const drop = G.bob * wk * (0.5 + 0.5 * Math.cos(4 * Math.PI * uL));
+  const drop = (gt ? gt.bounce : G.bob) * wk * (0.5 + 0.5 * Math.cos(4 * Math.PI * uL)), reach = G.reach * cyc / G.cycle;
   const pel = P.pelvis, rest = RIG.parts[0].pos;
   pel.position.set(rest.x + G.sway * wk * Math.sin(2 * Math.PI * uL) + 0.012 * idle * shift, rest.y - drop + 0.002 * idle * breath, rest.z);
   pel.rotation.set(0, -G.twist * wk * Math.cos(2 * Math.PI * uL), -G.roll * wk * Math.sin(2 * Math.PI * uL) - 0.02 * idle * shift);
-  rigLeg(P, 'L', uL, wk, lift, stepL, drop); rigLeg(P, 'R', uR, wk, lift, stepR, drop);
+  rigLeg(P, 'L', uL, wk, lift, stepL, drop, reach); rigLeg(P, 'R', uR, wk, lift, stepR, drop, reach);
   P.thigh_L.rotation.z = -pel.rotation.z; P.thigh_R.rotation.z = -pel.rotation.z;   // the legs stay under her as the hips roll
   // the spine: a lean walking, a breath standing, the shoulders turned against the hips, leading a turn; the head kept level
-  const twistS = G.twist * 1.6 * wk * Math.cos(2 * Math.PI * uL), leadS = Math.max(-0.35, Math.min(0.35, lead * 0.35));
+  const twistS = (gt ? gt.shoulderTurn * 1.4 : G.twist * 1.6) * wk * Math.cos(2 * Math.PI * uL), leadS = Math.max(-0.35, Math.min(0.35, lead * 0.35));
   const C = p.carry;                                        // FU: carrying in front she leans back a little, not forward
-  P.spine.rotation.set((C ? C.lean : G.lean * wk) + 0.012 * idle * breath, (C && !C.free ? 0.3 : 1) * twistS + leadS, -pel.rotation.z * 0.7);
-  P.head.rotation.set(-0.6 * P.spine.rotation.x, -(pel.rotation.y + twistS) + Math.max(-0.6, Math.min(0.6, lead * 0.5)), -P.spine.rotation.z * 0.5 - pel.rotation.z * 0.3);
+  P.spine.rotation.set((C ? C.lean : (gt ? 0.03 + gt.lean : G.lean) * wk) + 0.012 * idle * breath, (C && !C.free ? 0.3 : 1) * twistS + leadS, -pel.rotation.z * 0.7);
+  P.head.rotation.set(-0.6 * P.spine.rotation.x + (gt && !C ? gt.headPitch * wk : 0), -(pel.rotation.y + twistS) + Math.max(-0.6, Math.min(0.6, lead * 0.5)), -P.spine.rotation.z * 0.5 - pel.rotation.z * 0.3);
   // the arms: opposite the legs, from the shoulder; or holding what she carries
   const legL = Math.cos(2 * Math.PI * uL);
   for (const [s, f] of [['L', -legL], ['R', legL]]) {
     const tg = C ? C[s] : null;
-    if (tg) { rigArmTo(P, s, tg); continue; }                // FU: a hand on what she carries
-    const sw = G.arm * wk * f * (C ? C.free : 1);            // the free arm of a one-hand carry swings less
+    if (tg) {
+      rigArmTo(P, s, tg);
+      if (C.k < 1) {                                         // part way to the prop: from the arm hanging free
+        const u = P['upperarm_' + s].rotation, f = P['forearm_' + s].rotation, hd = P['hand_' + s].rotation, k = C.k, c = [u.x, u.y, u.z, f.x, hd.x];
+        rigArm(P, s, 0, 0.12, null); u.set(u.x + (c[0] - u.x) * k, u.y + (c[1] - u.y) * k, u.z + (c[2] - u.z) * k); f.x += (c[3] - f.x) * k; hd.x += (c[4] - hd.x) * k;
+      }
+      continue;
+    }                // FU: a hand on what she carries
+    if (gt && gt.armSwingSide && gt.armSwingSide !== s && !C) {   // THE UNDERSTUDY: the arm that holds something (a clipboard, an instrument) or rests in the small of the back
+      const back = gt.holdBack, k = 1;   /* (held standing as walking: tied to her pace it swung through 0.8 rad in a frame as she stopped) */ P['upperarm_' + s].rotation.set(-(back ? -0.35 : 0.22) * k, 0, (s === 'L' ? 1 : -1) * (back ? 0.12 : 0.05) * k); P['forearm_' + s].rotation.set(-(0.12 + (back ? 1.6 : 1.35) * k), 0, 0); P['hand_' + s].rotation.set(-0.1 * k, 0, 0);
+      continue;
+    }
+    const sw = (gt ? gt.armSwing : G.arm) * wk * f * (C ? C.free : 1);   // the free arm of a one-hand carry swings less
     rigArm(P, s, sw, G.elbow * wk * (0.6 + 0.4 * Math.max(0, f)) + 0.12 * idle, null);
   }
 }
@@ -7803,6 +7821,11 @@ function actCleanMove(m) {
   if (m.mirror) o.mirror = true; if (actF(m.canon)) o.canon = actF(m.canon); if (actF(m.speed) !== null && actF(m.speed) > 0 && actF(m.speed) !== 1) o.speed = actF(m.speed);
   if (m.reverse) o.reverse = true; if (typeof m.with === 'string' && m.with) o.with = m.with;   // GF: the pair move's mate
   if (typeof m.note === 'string' && m.note) o.note = m.note;
+  // THE UNDERSTUDY'S SECOND PASS (docs/understudy-choreo-format.md "what the page must add"): the entry's own blends, a walk
+  // cycle played while the path moves her, a listening idle, a truss crossing, and where she looks
+  if (actF(m.blendIn) !== null) o.blendIn = Math.max(0.05, actF(m.blendIn)); if (actF(m.blendOut) !== null) o.blendOut = Math.max(0.05, actF(m.blendOut));
+  if (m.gait) o.gait = true; if (m.idle) o.idle = true; if (actF(m.truss) !== null) o.truss = actF(m.truss);
+  if (typeof m.look === 'string' && m.look) o.look = m.look; else if (Array.isArray(m.look) && m.look.length === 2 && m.look.every(v => Number.isFinite(+v))) o.look = [+m.look[0], +m.look[1]];
   return o;
 }
 // Her entries, and (RULING GF) every other actor's pair entry naming her as the mate (`with`): the same entry, role 'with'. A pair
@@ -7821,7 +7844,8 @@ function danceCompile(a) {
     let b0 = null, t0 = m.at + canon, t1 = t0 + m.counts * 0.5;    // no grid for the track: 120 BPM from `at`
     if (bt) { b0 = Math.round(bt.beat); t0 = beatTime(m.track, b0) + canon; t1 = beatTime(m.track, b0 + m.counts) + canon; if (Math.abs(t0 - canon - m.at) > 0.1) W.push(`move ${i + 1}: ${m.move} at ${m.at.toFixed(2)} s is ${(t0 - canon - m.at).toFixed(2)} s off the beat (snapped)`); }
     const e = { m, def, i, track: m.track, b0, t0, canon, T0: t.start + t0, T1: t.start + t1, start: t.start, speed: m.speed || 1,
-      bin: def.bin ?? (def.pair ? 0.5 : 0.25), bout: def.bout ?? (def.pair ? 0.5 : 0.3), sign: m.reverse || def.reverse ? -1 : 1, lift: def.lift || null, role: role, mate: mate };
+      bin: m.blendIn ?? def.bin ?? (def.pair ? 0.5 : 0.25), bout: m.blendOut ?? def.bout ?? (def.pair ? 0.5 : 0.3), sign: m.reverse || def.reverse ? -1 : 1, lift: def.lift || null, role: role, mate: mate,
+      walk: !!(m.gait && def.gait && !def.crossing) };   // THE UNDERSTUDY: a walk cycle — its upper body on the procedural legs, phased by the distance walked
     if (!role && m.with) {
       const b = ACT.actors.find(x => x.id === m.with);
       if (!def.pair) W.push(`move ${i + 1}: ${m.move} is not a pair move — its with "${m.with}" does nothing`);
@@ -7858,7 +7882,7 @@ function danceK(e, T, clampEnd) {
 }
 function danceEval(e, T, o, V) {
   V.set(danceNeutral());
-  const k = Math.max(0, danceK(e, T, true)), def = e.def, ks = k * e.speed;
+  const k = Math.max(0, danceK(e, T, true)), def = e.def, ks = e.walk ? undWalkCount(e, o.p) : k * e.speed;   // (a walk cycle counts her steps, not the beats)
   const u = def.once ? Math.min(1, ks / def.counts) : rigFrac(ks / def.counts);
   // GF: where a pair stands and the seat she sits on, worked out first (pure: the path poses and the props at T) and put on the body
   // after the move and its mirror; o.mate is the other one in her turned frame (mirrored with her), o.n the entry's length in counts
@@ -7883,15 +7907,27 @@ function danceApply(a, p, g) {
   const { cur, prev } = d;
   danceEval(cur, T, o, DV_B);
   let w = cur.bin > 0 ? actSmooth((T - cur.T0) / cur.bin) : 1;
-  if (prev && w < 1) {                                       // out of the move before, not out of the walk
+  // THE UNDERSTUDY: a walk-cycle entry gives only her upper body (the legs stay the walk's, whose phase is the distance walked: no
+  // sliding), and only as much as she is walking (standing, the idle's)
+  const wk = cur.walk || (prev && prev.walk) ? actSmooth((p.speed || 0) / RIG_GAIT.full) : 1;
+  if (prev && (w < 1 || cur.walk)) {                         // out of the move before, not out of the walk (a walk-cycle entry covers only her upper body, and only as she walks: the move before fades on its own blend-out)
     danceEval(prev, T, o, DV_C);
-    const wp = T > prev.T1 ? 1 - actSmooth((T - prev.T1) / prev.bout) : 1;
-    for (let i = 0; i < DV_N; i++) DV_C[i] = DV_A[i] + (DV_C[i] - DV_A[i]) * wp;
+    const wp = (T > prev.T1 ? 1 - actSmooth((T - prev.T1) / prev.bout) : 1) * (prev.bin > 0 ? actSmooth((T - prev.T0) / prev.bin) : 1);   // (and only as far as it had come in: a move cut short in its blend-in jumped to all of it)
+    for (let i = 0; i < DV_N; i++) DV_C[i] = DV_A[i] + (DV_C[i] - DV_A[i]) * wp * (prev.walk ? UND_UPPER[i] * wk : 1);
     DV_A.set(DV_C);
   }
   if (T > cur.T1) w = Math.min(w, 1 - actSmooth((T - cur.T1) / cur.bout));
-  for (let i = 0; i < DV_N; i++) DV_B[i] = DV_A[i] + (DV_B[i] - DV_A[i]) * w;
+  if (cur.walk) for (let i = 0; i < DV_N; i++) DV_B[i] = DV_A[i] + (DV_B[i] - DV_A[i]) * w * UND_UPPER[i] * wk;
+  else for (let i = 0; i < DV_N; i++) DV_B[i] = DV_A[i] + (DV_B[i] - DV_A[i]) * w;
   rigWrite(B, DV_B);
+}
+// the pose vector's upper body (the spine, the head, both arms): what a walk-cycle entry may change
+const UND_UPPER = (() => { const m = new Float64Array(DV_N); for (const n of ['spine', 'head', 'upperarm_L', 'forearm_L', 'hand_L', 'upperarm_R', 'forearm_R', 'hand_R']) for (let c = 0; c < 3; c++) m[DJ[n] + c] = 1; return m; })();
+// a walk cycle's count: one a step of her own stride (gaits[who].stride), from the distance she has walked; a move written with
+// its right heel down on count 0 is a step on (the legs' left heel is down at distance 0)
+function undWalkCount(e, p) {
+  const stride = (p.gait && p.gait.stride) || RIG_GAIT.cycle / 2, off = e.def.stepOff || 0;
+  return Math.max(0, (p.dist || 0) / stride + (e.m.mirror ? 1 - off : off));
 }
 // A prop in the hands of a dancer whose move lifts it (hoist: overhead; upside-down: overhead and turned over) is carried there
 // instead of in front of her — after the props are posed, from her move at the same T. Pure, like the rest.
@@ -8048,7 +8084,9 @@ function undKeyMove(id, m) {
   const keys = (m.keys || []).filter(k => Number.isFinite(+k.c)).sort((a, b) => a.c - b.c).map(k => ({ c: +k.c, v: undKeyFlat(k), lin: k.ease === 'linear' }));
   const counts = +m.counts > 0 ? +m.counts : keys.length ? Math.max(1, keys[keys.length - 1].c) : 1;
   if (!keys.length) return null;
-  return { counts, once: !m.loop, body: true, bin: 0.35, bout: 0.4, desc: m.name || id, und: true, f(V, k, u) {   // (a 0.35 s cross-fade in from the walk or the move before, 0.4 s out)
+  const k0 = keys[0].v, gait = !!m.gait, crossing = !!m.crossing, prop = typeof m.prop === 'string' ? m.prop : null;
+  const stepOff = gait && k0[0] < k0[4] ? 1 : 0;              // (its right foot forward on count 0: a step after the legs' left heel)
+  return { counts, once: !m.loop, body: true, bin: +m.blendIn > 0 ? +m.blendIn : 0.35, bout: +m.blendOut > 0 ? +m.blendOut : 0.4, desc: m.name || id, und: true, gait, crossing, stepOff, prop, f(V, k, u) {   // (the move's own blends; else a 0.35 s cross-fade in from the walk or the move before, 0.4 s out)
     const b = u * counts; let i = 0; while (i + 1 < keys.length && keys[i + 1].c <= b) i++;
     // a Catmull-Rom spline through the keys (velocity carried through each key, no stop at every count; a loop wraps round:
     // its last key is its first): the file's own "linear" keys too — straight lines between poses read as a robot's
@@ -8091,6 +8129,7 @@ function undChoreoRead(d) {
   if (Array.isArray(d.actors)) for (const a of d.actors) for (const m of a.moves || []) add(a.id, m);
   for (const r of Array.isArray(d.routines) ? d.routines : []) for (const s of r.steps || []) for (const id of [].concat(s.who || r.who || [])) add(id, Object.assign({ track: r.track }, s));
   UNDC.principals = d.principals || null;
+  und2Read(d);                                                    // THE SECOND PASS: gaits, the tango's links, the kits
   return by;
 }
 // The numbers' waypoint windows onto the paths: in each window the blocking's own waypoints of that body give way to the
@@ -8179,6 +8218,331 @@ function undAvoid() {
   }
   for (const [a, v] of uavP) { a.obj.position.x += v[0]; a.obj.position.z += v[1]; }
   UNDC.avoided = n;
+}
+/* ---- THE SECOND PASS (2026-12-20, the movement programmer; docs/understudy-choreo-format.md "Second pass: what the page must
+   add", A–F). Jack: "improve choreo and danceses and movment in the charecotrs". All pure functions of the show clock (the poses,
+   the moves, T), so a seek still lands where playing does:
+   A. LOOK — an entry's `look` (a body id or a stage point) turns her head (0.7) and chest (0.3) toward it, eased in and out;
+   B. the entry's own blendIn / blendOut (danceCompile), else its move's;
+   C. GAITS — gaits[who] drives the procedural walk (rigAnimate: stride, arm swing, the arm that holds, lean, head, bounce,
+      shoulders; phase = distance walked, so the feet never slide); a `gait: true` walk-cycle entry gives her UPPER body only,
+      counted in her steps (undWalkCount); a truss crossing (`crossing`) plays whole;
+   D. PARTNERING — the tango's links place and turn the follow from the lead (closed, promenade, giro: she circles and faces him,
+      dip), eased over 0.4 s at the ends of a run of links and between frames;
+   E. PROPS IN HAND — each body's kit for the number (props.kits), in her hand while a move that uses it plays, slung (on its
+      strap, in the other hand, on the belt) otherwise, from her entrance to her exit; the blocking's guitars, clipboard, notebook,
+      hockey stick and accordion are drawn by the kit when their own carrier holds them (and leave her arms free);
+   F. BREATH — a held pose and a listening idle breathe. */
+const U2 = { gaitBy: new Map(), thenAt: null, links: null, kits: null, itemOf: null, byId: null, trT: NaN, tr: null };
+function und2Read(d) {
+  U2.gaitBy = new Map(); U2.links = d && d.partnering || null; U2.kits = d && d.props && d.props.kits || null; U2.byId = null;
+  const norm = (g, key) => ({ stride: THREE.MathUtils.clamp(+g.stride || 0.65, 0.4, 0.95), armSwing: THREE.MathUtils.clamp(Number.isFinite(+g.armSwing) ? +g.armSwing : 0.3, 0, 0.6),
+    armSwingSide: g.armSwingSide === 'L' || g.armSwingSide === 'R' ? g.armSwingSide : null, lean: THREE.MathUtils.clamp(+g.lean || 0, -0.15, 0.2),
+    headPitch: THREE.MathUtils.clamp(+g.headPitch || 0, -0.2, 0.25), bounce: THREE.MathUtils.clamp(Number.isFinite(+g.bounce) ? +g.bounce : 0.022, 0, 0.06),
+    shoulderTurn: THREE.MathUtils.clamp(Number.isFinite(+g.shoulderTurn) ? +g.shoulderTurn : 0.08, 0, 0.2), holdBack: key === 'reginald' });
+  for (const [key, g] of Object.entries(d && d.gaits || {})) {
+    if (!g || typeof g !== 'object') continue;
+    const base = norm(g, key), then = g.then ? Object.assign({}, base, norm(Object.assign({}, g, g.then), key)) : null;
+    for (const id of Array.isArray(g.who) ? g.who : [key]) U2.gaitBy.set(String(id), { base, then, from: g.then && g.then.from ? String(g.then.from) : null });
+  }
+}
+const undActor = id => { if (!U2.byId || U2.byId.size !== ACT.actors.length) U2.byId = new Map(ACT.actors.map(a => [a.id, a])); return U2.byId.get(id) || null; };
+function undTrackAt(T) {                                      // the show's track (item) at T: the last one started by T
+  if (U2.trT === T && U2.trD === SHW.d) return U2.tr;
+  let tr = null; if (SHW.d) for (const t of SHW.d.tracks) if (t.start - (t.pre || 0) <= T) tr = t; else break;
+  U2.trT = T; U2.trD = SHW.d; U2.tr = tr; return tr;
+}
+function undItemOf(tr) {
+  if (!tr || !UND.d) return null;
+  if (!U2.itemOf || U2.itemFor !== UND.d) { U2.itemOf = new Map(UND.d.items.map(it => [it.track, it.id])); U2.itemFor = UND.d; }
+  return U2.itemOf.get(tr.id) || null;
+}
+function undGaitFor(id, T) {                                  // C: her walk at T (Dot's second walk from the item her `then` names)
+  const g = U2.gaitBy.get(id); if (!g) return null;
+  if (g.then && g.from && SHW.d) { const at = SHW.d.byTrack.get(g.from), tr = undTrackAt(T); if (at && tr && tr.start >= at.start) return g.then; }
+  return g.base;
+}
+// A: the look of an entry (and of the one before it while it blends out), on top of whatever the move did with her head
+function undLook(a, o, p, T) {
+  const d = p.dance; if (!d) return;
+  const B = o.userData.body, P = B.userData.parts; let turn = 0, any = false;
+  for (const e of [d.prev, d.cur]) {
+    if (!e || !e.m.look) continue;
+    const kin = actSmooth((T - e.T0) / 0.35), kout = T > e.T1 ? 1 - actSmooth((T - e.T1) / Math.max(0.3, e.bout)) : 1, k = Math.min(kin, kout);
+    if (k <= 0) continue;
+    let tx, tz;
+    if (Array.isArray(e.m.look)) [tx, tz] = e.m.look;
+    else { const b = undActor(e.m.look); if (!b || b === a) continue; if (!b.c) b.c = actCompile(b); const q = actPose(b, T); if (!q.visible) continue; tx = q.x; tz = q.z; }
+    const yaw = o.rotation.y + B.rotation.y, want = Math.atan2(tx - o.position.x, tz - o.position.z);
+    // as far as 1.25 rad each way; past it (the target going round behind her) the turn eases back to none rather than flip sides
+    const raw = THREE.MathUtils.euclideanModulo(want - yaw + Math.PI, 2 * Math.PI) - Math.PI, ab = Math.abs(raw);
+    const dd = Math.sign(raw) * (ab <= 1.25 ? ab : 1.25 * (1 - actSmooth((ab - 1.6) / (Math.PI - 1.6))));
+    turn = turn + (dd - turn) * k; any = true;
+  }
+  if (!any) return;
+  P.head.rotation.y += 0.7 * turn; P.spine.rotation.y += 0.3 * turn;
+}
+// F: a held once-move, or a listening idle, breathes (her own phase)
+function undBreath(a, o, p, T) {
+  const d = p.dance; if (!d) return;
+  const e = d.cur, P = o.userData.body.userData.parts; let k = 0;
+  if (e.m.idle) k = 1;
+  else if (e.def.once) { const ks = Math.max(0, danceK(e, T, true)) * e.speed; k = actSmooth((ks - e.def.counts) / 1.5); }
+  if (T < e.T0 + e.bin) k *= actSmooth((T - e.T0) / Math.max(0.05, e.bin));
+  if (T > e.T1) k *= 1 - actSmooth((T - e.T1) / e.bout);
+  if (k <= 0) return;
+  const s = Math.sin(2 * Math.PI * (T / 3.6 + o.userData.body.userData.seed));
+  P.spine.rotation.x += 0.014 * s * k; P.head.rotation.x -= 0.008 * s * k;
+  P.upperarm_L.rotation.z += 0.012 * s * k; P.upperarm_R.rotation.z -= 0.012 * s * k;   // the shoulders rise with the breath in
+}
+// D: the tango's links (after every body is posed): the follow placed and turned from the lead
+function undPartner(T) {
+  if (!U2.links || !SHW.d) return;
+  const tr = undTrackAt(T), item = undItemOf(tr), P = item && U2.links[item]; if (!P || !Array.isArray(P.links)) return;
+  const L = P.links, t = T - tr.start, i = L.findIndex(l => t >= l.from && t <= l.to); if (i < 0) return;
+  const l = L[i], same = q => q && q.lead === l.lead && q.follow === l.follow, pr = same(L[i - 1]) && Math.abs(L[i - 1].to - l.from) < 0.05 ? L[i - 1] : null, nx = same(L[i + 1]) && Math.abs(L[i + 1].from - l.to) < 0.05 ? L[i + 1] : null;
+  const Ld = undActor(l.lead), F = undActor(l.follow); if (!Ld || !F || !Ld.obj.visible || !F.obj.visible) return;
+  const k = Math.min(pr ? 1 : actSmooth((t - l.from) / 0.4), nx ? 1 : actSmooth((l.to - t) / 0.4)), f = pr ? actSmooth((t - l.from) / 0.4) : 1;
+  const lp = Ld.obj.position, ly = Ld.obj.rotation.y, c = Math.cos(ly), s = Math.sin(ly), fp = F.obj.position;
+  const place = o => o.orbit ? [fp.x, fp.z] : [lp.x + o.x * c + o.z * s, lp.z - o.x * s + o.z * c];
+  const face = (o, x, z) => o.orbit ? Math.atan2(lp.x - x, lp.z - z) : ly + (+o.yaw || 0) * Math.PI / 180;
+  const o1 = l.offset || { x: 0, z: 0.4, yaw: 180 }, o0 = pr ? pr.offset || o1 : o1;
+  const a1 = place(o1), a0 = place(o0), x = a0[0] + (a1[0] - a0[0]) * f, z = a0[1] + (a1[1] - a0[1]) * f;
+  fp.x += (x - fp.x) * k; fp.z += (z - fp.z) * k;
+  const yaw = actYawLerp(face(o0, fp.x, fp.z), face(o1, fp.x, fp.z), f);
+  F.obj.rotation.y = actYawLerp(F.obj.rotation.y, yaw, k);
+  U2.linked = `${l.frame} ${l.lead}→${l.follow}`;
+}
+// ---- E: the kits. Materials from the CC0 maps in assets/understudy/textures (ambientCG and Poly Haven), one per surface, shared
+// by every prop that wears it, lit like the bodies (lxBodyMat). A map arrives a moment after the material is made.
+const UTEX = { dir: 'assets/understudy/textures/', cache: new Map(), mats: new Map() };
+function utexMap(path, srgb, rep = 1) {
+  const key = path + rep; let t = UTEX.cache.get(key); if (t) return t;
+  t = new THREE.TextureLoader().load(UTEX.dir + path, () => requestRender()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace; UTEX.cache.set(key, t); return t;
+}
+const UTEX_SETS = {
+  metal: { map: 'acg_Metal009/Metal009_1K-JPG_Color.jpg', normal: 'acg_Metal009/Metal009_1K-JPG_NormalGL.jpg', rough: 'acg_Metal009/Metal009_1K-JPG_Roughness.jpg', metalness: 0.85, roughness: 0.55 },
+  rubber: { map: 'acg_Rubber004/Rubber004_1K-JPG_Color.jpg', normal: 'acg_Rubber004/Rubber004_1K-JPG_NormalGL.jpg', rough: 'acg_Rubber004/Rubber004_1K-JPG_Roughness.jpg', metalness: 0, roughness: 0.9 },
+  wood: { map: 'plywood/plywood_diff_1k.jpg', normal: 'plywood/plywood_nor_gl_1k.jpg', metalness: 0, roughness: 0.7 },
+  oak: { map: 'wood_floor_worn/wood_floor_worn_diff_2k.jpg', normal: 'wood_floor_worn/wood_floor_worn_nor_gl_2k.jpg', metalness: 0, roughness: 0.6 },
+  blackwood: { map: 'black_painted_planks/black_painted_planks_diff_2k.jpg', normal: 'black_painted_planks/black_painted_planks_nor_gl_2k.jpg', metalness: 0, roughness: 0.7 },
+  fabric: { map: 'hessian_230/hessian_230_diff_1k.jpg', normal: 'hessian_230/hessian_230_nor_gl_1k.jpg', metalness: 0, roughness: 0.95 },
+  velvet: { map: 'velour_velvet/velour_velvet_diff_1k.jpg', normal: 'velour_velvet/velour_velvet_nor_gl_1k.jpg', metalness: 0, roughness: 0.9 },
+  plate: { map: 'metal_plate/metal_plate_diff_1k.jpg', normal: 'metal_plate/metal_plate_nor_gl_1k.jpg', metalness: 0.7, roughness: 0.5 },
+};
+// a textured material: a surface's maps tinted by `col` (white: the map's own colour); rep: the map's repeats over a 1 m UV span
+function utexMat(set, col = '#ffffff', rep = 1, o = {}) {
+  const key = `${set}|${col}|${rep}|${JSON.stringify(o)}`; let m = UTEX.mats.get(key); if (m) return m;
+  const S = UTEX_SETS[set];
+  m = new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(col), metalness: S.metalness, roughness: S.roughness, map: utexMap(S.map, true, rep), normalMap: utexMap(S.normal, false, rep) }, S.rough ? { roughnessMap: utexMap(S.rough, false, rep) } : {}, o));
+  m.normalScale.set(0.6, 0.6); lxBodyMat(m); UTEX.mats.set(key, m); return m;
+}
+// FUR: a long-pile texture drawn once on a canvas (no fur among the CC0 maps): strands combed down with darker roots, and a
+// normal map from the same strands, so the coat reads as pile from the house rather than as a painted cone
+const UFUR = { map: null, normal: null };
+function ufurMaps() {
+  if (UFUR.map) return UFUR;
+  const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#8a8070'; g.fillRect(0, 0, N, N);
+  const H = document.createElement('canvas'); H.width = H.height = N; const h = H.getContext('2d'); h.fillStyle = '#000'; h.fillRect(0, 0, N, N);
+  for (let i = 0; i < 9000; i++) {
+    const x = rnd() * N, y = rnd() * N, L = 14 + rnd() * 30, sway = (rnd() - 0.5) * 10, v = 150 + rnd() * 105 | 0, w = 1 + rnd() * 1.6;
+    for (const [c, col] of [[g, `rgba(${v},${v - 8},${v - 26},0.55)`], [h, `rgba(255,255,255,${0.25 + rnd() * 0.3})`]]) {
+      c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+      for (const dx of [0, -N, N]) for (const dy of [0, -N, N]) { c.moveTo(x + dx, y + dy); c.quadraticCurveTo(x + dx + sway, y + dy + L * 0.5, x + dx + sway * 1.6, y + dy + L); }
+      c.stroke();
+    }
+  }
+  // the normal map: the height's gradient
+  const hd = h.getImageData(0, 0, N, N).data, nc = document.createElement('canvas'); nc.width = nc.height = N; const nx = nc.getContext('2d'), out = nx.createImageData(N, N);
+  const at = (x, y) => hd[(((y + N) % N) * N + ((x + N) % N)) * 4] / 255;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (at(x + 1, y) - at(x - 1, y)) * 2.2, dy = (at(x, y + 1) - at(x, y - 1)) * 2.2, l = Math.hypot(dx, dy, 1), j = (y * N + x) * 4;
+    out.data[j] = 128 + 127 * (-dx / l); out.data[j + 1] = 128 + 127 * (dy / l); out.data[j + 2] = 255 / l; out.data[j + 3] = 255; }
+  nx.putImageData(out, 0, 0);
+  UFUR.map = new THREE.CanvasTexture(cv); UFUR.map.colorSpace = THREE.SRGBColorSpace; UFUR.normal = new THREE.CanvasTexture(nc);
+  for (const t of [UFUR.map, UFUR.normal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.anisotropy = 4; }
+  return UFUR;
+}
+function ufurMat(col) {
+  const key = 'fur|' + col; let m = UTEX.mats.get(key); if (m) return m;
+  const F = ufurMaps(); m = new THREE.MeshStandardMaterial({ color: new THREE.Color(col), map: F.map, normalMap: F.normal, roughness: 1, metalness: 0 });
+  m.normalScale.set(1.4, 1.4); lxBodyMat(m); UTEX.mats.set(key, m); return m;
+}
+// THE KIT MODELS, each in its own frame with its origin where it is held (noted per kind)
+function ukitModel(kind, col) {
+  const g = new THREE.Group(); g.name = 'kit: ' + kind;
+  const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
+  const cyl = (r0, r1, len, m, x, y, z, rx = 0, ry = 0, rz = 0, seg = 12) => add(new THREE.CylinderGeometry(r0, r1, len, seg), m, x, y, z, rx, ry, rz);
+  const box = (sx, sy, sz, m, x, y, z, rx = 0, ry = 0, rz = 0) => add(new THREE.BoxGeometry(sx, sy, sz), m, x, y, z, rx, ry, rz);
+  const metal = utexMat('metal', '#b8bcc2'), dark = utexMat('rubber', '#3a3a3e'), wood = utexMat('oak', '#c89a68', 2), black = upmMat('#151517', { roughness: 0.45 });
+  const chrome = upmMat('#d8dce0', { metalness: 1, roughness: 0.18 });
+  switch (kind) {
+    case 'guitar': case 'bass': {                             // an electric: its body's centre at the origin, the neck out along +x, its face +z
+      const B = kind === 'bass', s = B ? 1.1 : 1, sh = new THREE.Shape();
+      // a double-cutaway body outline (x along the neck), drawn as a curve
+      sh.moveTo(-0.23 * s, 0); sh.bezierCurveTo(-0.23 * s, 0.17 * s, -0.06 * s, 0.2 * s, 0.02 * s, 0.13 * s); sh.bezierCurveTo(0.08 * s, 0.1 * s, 0.13 * s, 0.17 * s, 0.17 * s, 0.13 * s);
+      sh.bezierCurveTo(0.14 * s, 0.08 * s, 0.1 * s, 0.04 * s, 0.12 * s, -0.02 * s); sh.bezierCurveTo(0.14 * s, -0.08 * s, 0.12 * s, -0.12 * s, 0.07 * s, -0.12 * s);
+      sh.bezierCurveTo(0.0, -0.13 * s, -0.04 * s, -0.08 * s, -0.08 * s, -0.15 * s); sh.bezierCurveTo(-0.2 * s, -0.2 * s, -0.23 * s, -0.12 * s, -0.23 * s, 0);
+      const bm = upmMat(col || (B ? '#20232a' : '#8b1d1d'), { roughness: 0.22, metalness: 0.15 });
+      add(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 10 }), bm, 0, 0, -0.025);
+      const nl = B ? 0.78 : 0.5; box(nl, 0.05, 0.022, wood, 0.12 + nl / 2, 0, 0.022);
+      box(0.17, 0.075, 0.018, black, 0.12 + nl + 0.08, 0.008, 0.02, 0, 0, 0.08);
+      for (let k = 0; k < (B ? 4 : 6); k++) cyl(0.005, 0.005, 0.03, chrome, 0.14 + nl + 0.02 + k * 0.025, (k % 2 ? 0.045 : -0.03), 0.03, Math.PI / 2);
+      for (let k = 0; k < 2; k++) box(0.025, 0.075, 0.01, black, -0.03 + k * 0.08, 0, 0.022);
+      box(0.03, 0.07, 0.012, chrome, -0.13, 0, 0.022);
+      for (let k = 0; k < 3; k++) cyl(0.011, 0.011, 0.012, chrome, -0.16 + k * 0.03, -0.09, 0.022, Math.PI / 2);
+      for (let k = 0; k < (B ? 4 : 6); k++) box(nl + 0.32, 0.0015, 0.0015, chrome, (0.12 + nl / 2) - 0.12, -0.02 + k * 0.04 / (B ? 3 : 5), 0.036);
+      break;
+    }
+    case 'violin': {                                          // its chin end at the origin, the scroll out along +x, its face +y
+      const vm = upmMat('#7a3a16', { roughness: 0.25, metalness: 0.05 });
+      const b1 = add(new THREE.SphereGeometry(0.1, 16, 10), vm, 0.08, 0, 0); b1.scale.set(1.05, 0.2, 0.8);
+      const b2 = add(new THREE.SphereGeometry(0.085, 16, 10), vm, 0.24, 0, 0); b2.scale.set(1.0, 0.2, 0.72);
+      box(0.06, 0.03, 0.05, vm, 0.16, 0, 0);
+      box(0.24, 0.02, 0.028, black, 0.33, 0.025, 0); cyl(0.018, 0.018, 0.03, vm, 0.47, 0.025, 0, 0, 0, 0, 10);
+      box(0.06, 0.012, 0.03, black, 0.03, 0.026, 0.02);
+      break;
+    }
+    case 'bow': {                                             // the frog at the origin, the stick out along +x
+      cyl(0.004, 0.003, 0.72, wood, 0.36, 0, 0, 0, 0, Math.PI / 2, 6); box(0.7, 0.002, 0.008, upmMat('#ece6d6'), 0.36, -0.012, 0); box(0.04, 0.02, 0.012, black, 0.01, -0.008, 0);
+      break;
+    }
+    case 'stick': cyl(0.007, 0.0045, 0.4, wood, 0, 0.16, 0, 0, 0, 0, 8); break;   // held 0.04 from its butt, the tip along +y
+    case 'beater': cyl(0.003, 0.003, 0.18, metal, 0, 0.07, 0, 0, 0, 0, 6); break;
+    case 'triangle': {                                        // hung from the left hand by its clip: the triangle under it
+      const tm = chrome, s = 0.16;
+      for (let k = 0; k < 3; k++) { const a = k * 2.094, ca = Math.cos(a - Math.PI / 2), sa = Math.sin(a - Math.PI / 2); cyl(0.004, 0.004, s, tm, ca * s * 0.29, -0.12 + sa * s * 0.29, 0, 0, 0, a, 6); }
+      cyl(0.002, 0.002, 0.05, upmMat('#e8e0c8'), 0, -0.02, 0, 0, 0, 0, 4); break;
+    }
+    case 'kazoo': cyl(0.012, 0.009, 0.11, metal, 0, 0, 0.05, Math.PI / 2); cyl(0.009, 0.009, 0.012, chrome, 0, 0.012, 0.05); break;
+    case 'clipboard': {                                       // gripped at the middle of its long edge, the board out along −y (down from the fist), its face +x
+      box(0.006, 0.32, 0.23, utexMat('wood', '#d9b88a', 1.5), 0, -0.16, 0); box(0.002, 0.27, 0.2, upmMat('#f4f2ec', { roughness: 0.9 }), 0.004, -0.17, 0);
+      box(0.012, 0.03, 0.09, chrome, 0.006, -0.01, 0); break;
+    }
+    case 'notebook': box(0.016, 0.2, 0.14, upmMat('#1e1e22', { roughness: 0.6 }), 0, -0.1, 0); box(0.018, 0.19, 0.13, upmMat('#efe9dc', { roughness: 0.9 }), 0.002, -0.1, 0.004); break;
+    case 'pen': cyl(0.005, 0.004, 0.14, upmMat('#1a2a6a', { roughness: 0.3 }), 0, 0.03, 0, 0, 0, 0, 6); break;
+    case 'hockey-stick': {                                    // gripped 0.25 m down from the butt: the shaft out along −y, the blade forward (+z) at its foot
+      const sm = utexMat('wood', '#c9a56a', 2); cyl(0.016, 0.016, 1.42, sm, 0, -0.46, 0, 0, 0, 0, 8);
+      box(0.012, 0.075, 0.3, black, 0, -1.17, 0.11, 0.2); box(0.02, 0.18, 0.02, black, 0, 0.12, 0); break;
+    }
+    case 'headset': {                                         // on the head part: a band over the crown, the cups at the ears, the boom to the mouth (head frame: up +y, forward +z)
+      add(new THREE.TorusGeometry(0.1, 0.007, 6, 20, Math.PI), black, 0, 0.075, -0.005, 0, 0, 0);
+      for (const sx of [-1, 1]) cyl(0.035, 0.035, 0.025, dark, sx * 0.1, 0.07, -0.005, 0, 0, Math.PI / 2, 14);
+      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.105, 0.06, 0], [0.09, 0.02, 0.07], [0.04, 0.0, 0.11]].map(q => new THREE.Vector3(...q))), 10, 0.004, 5, false), black);
+      add(new THREE.SphereGeometry(0.01, 8, 6), dark, 0.035, 0.0, 0.112); break;
+    }
+    case 'case': {                                            // a road case, its middle at the origin: black ply, aluminium edges, ball corners, a handle each end
+      const w = 0.62, h = 0.4, d = 0.38, ply = utexMat('blackwood', '#5a5a5a', 1.5), al = utexMat('metal', '#d4d8dc', 1);
+      box(w, h, d, ply, 0, 0, 0);
+      for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { box(0.02, 0.02, d + 0.01, al, sx * w / 2, sy * h / 2, 0); box(w + 0.01, 0.02, 0.02, al, 0, sy * h / 2, sx * d / 2); box(0.02, h + 0.01, 0.02, al, sx * w / 2, 0, sy * d / 2); }
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.SphereGeometry(0.022, 8, 6), chrome, sx * w / 2, sy * h / 2, sz * d / 2);
+      for (const sx of [-1, 1]) box(0.012, 0.03, 0.12, black, sx * (w / 2 + 0.008), 0.08, 0);
+      box(0.12, 0.002, 0.08, upmMat('#e9e3cf', { roughness: 0.9 }), -0.12, h / 2 + 0.002, 0.05);
+      break;
+    }
+    case 'cable': {                                           // a coil, its top at the origin (hung over a shoulder or from a hand): loops round −y
+      const cm = utexMat('rubber', '#202024', 2);
+      for (let k = 0; k < 5; k++) add(new THREE.TorusGeometry(0.15 - k * 0.006, 0.008, 6, 24), cm, 0, -0.15, k * 0.008 - 0.016, 0, (k - 2) * 0.05, (k - 2) * 0.06);
+      cyl(0.006, 0.006, 0.3, cm, 0.05, -0.4, 0, 0, 0, 0.15, 6); break;
+    }
+    case 'hammer': {                                          // gripped near the handle's end: the handle along +y, the head across it, its face +z
+      cyl(0.013, 0.015, 0.3, utexMat('wood', '#b98a52', 2), 0, 0.1, 0, 0, 0, 0, 8); box(0.03, 0.03, 0.12, metal, 0, 0.24, 0.015); box(0.035, 0.034, 0.03, metal, 0, 0.24, 0.07); break;
+    }
+    case 'tape': add(new THREE.TorusGeometry(0.045, 0.02, 8, 18), utexMat('fabric', '#8f9296', 2), 0, 0, 0, 0, Math.PI / 2, 0); break;   // a roll of gaffer, its hole on the wrist or in the fingers
+    case 'accordion': {                                       // on the chest by its straps: its middle at the origin, the keys to her right (−x), its face +z
+      const red = upmMat(col || '#8a1f24', { roughness: 0.25, metalness: 0.1 });
+      for (const sx of [-1, 1]) box(0.09, 0.36, 0.22, red, sx * 0.17, 0, 0);
+      for (let k = 0; k < 9; k++) box(0.028, 0.34, 0.21, k % 2 ? black : upmMat('#e8e0d0'), -0.11 + k * 0.0275, 0, 0);
+      box(0.02, 0.3, 0.06, upmMat('#f4f0e6'), -0.22, 0, 0.06); for (let k = 0; k < 6; k++) box(0.022, 0.018, 0.03, black, -0.226, -0.12 + k * 0.05, 0.08);
+      break;
+    }
+    default: return null;
+  }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.userData.rig = true; o.userData.kit = kind; o.userData.piece = true; } });   // (piece: a recolour leaves it be)
+  return g;
+}
+// WHERE EACH KIT PROP SITS — per prop, `play` (a move that uses it is on) and `slung` (the rest of her time on stage): a part of
+// the body, the prop's origin in that part's frame and its turn [x, y, z]. A part's frame at rest is hers (x her left, y up, z
+// forward), its origin the joint; `at` points given in her standing frame are made part-local by subtracting the joint (UKAT).
+// The hands hang palm to the thigh, the fingers down (−y): a fist's grip is 0.08 down the hand, a handle in it runs along z.
+const UKIT_FIST = [0, -0.085, 0.01];
+const UKIT = {
+  guitar: { play: { part: 'spine', at: [0.0, 0.93, 0.16], rot: [0, 0, 0.42] } },
+  bass: { play: { part: 'spine', at: [0.0, 0.88, 0.17], rot: [0, 0, 0.46] } },
+  accordion: { play: { part: 'spine', at: [0.0, 1.08, 0.24], rot: [0, 0, 0] } },
+  violin: { play: { part: 'spine', at: [0.07, 1.43, 0.14], rot: [0, -0.95, -0.35], with: { bow: { part: 'hand_R', pos: UKIT_FIST, rot: [-Math.PI / 2, 0, -0.2] } } },
+    slung: { part: 'hand_L', pos: [0.0, -0.085, 0.02], rot: [0, 0, -1.45], with: { bow: { part: 'hand_R', pos: UKIT_FIST, rot: [-1.2, 0, Math.PI / 2] } } } },
+  sticks: { play: { part: 'hand_R', pos: [0, -0.08, 0.01], rot: [Math.PI / 2 + 0.25, 0, 0], kind: 'stick', with: { stick: { part: 'hand_L', pos: [0, -0.08, 0.01], rot: [Math.PI / 2 + 0.25, 0, 0] } } },
+    slung: { part: 'hand_R', pos: [0, -0.08, 0.01], rot: [Math.PI / 2 + 0.25, 0, 0], kind: 'stick', with: { stick: { part: 'hand_R', pos: [0.012, -0.08, 0.01], rot: [Math.PI / 2 + 0.3, 0, 0] } } } },
+  triangle: { play: { part: 'hand_L', pos: [0, -0.09, 0.02], rot: [0, 0, 0], with: { beater: { part: 'hand_R', pos: UKIT_FIST, rot: [Math.PI / 2, 0, 0] } } } },
+  kazoo: { play: { part: 'hand_R', pos: [0, -0.07, 0.02], rot: [0, 0, 0] }, slung: null },
+  clipboard: { play: { part: 'hand_L', pos: [-0.02, -0.06, 0.03], rot: [0, 0, 0] } },
+  notebook: { play: { part: 'hand_L', pos: [-0.02, -0.06, 0.03], rot: [0, 0, 0], with: { pen: { part: 'hand_R', pos: UKIT_FIST, rot: [Math.PI / 2, 0, 0] } } },
+    slung: { part: 'hand_L', pos: [-0.02, -0.06, 0.03], rot: [0, 0, 0] } },
+  'hockey-stick': { play: { part: 'hand_R', pos: [0, -0.085, 0.01], rot: [-0.12, 0, 0] } },
+  headset: { play: { part: 'head', pos: [0, 0.03, 0.0], rot: [0, 0, 0] } },
+  case: { play: { part: 'hands', pos: [0, -0.12, 0.08], rot: [0, 0, 0] }, slung: null },
+  cable: { play: { part: 'hand_L', pos: [0, -0.07, 0.02], rot: [0, Math.PI / 2, 0] }, slung: { part: 'spine', at: [0.17, 1.42, 0.0], rot: [0, Math.PI / 2, 0.25] } },
+  hammer: { play: { part: 'hand_R', pos: [0, -0.085, 0.01], rot: [Math.PI / 2, 0, 0] }, slung: { part: 'pelvis', at: [-0.19, 0.86, 0.02], rot: [Math.PI, 0, 0.1] } },
+  tape: { play: { part: 'hand_R', pos: [0, -0.08, 0.04], rot: [0, 0, 0] }, slung: { part: 'forearm_L', atJ: 'hand_L', pos: [0, 0.03, 0], rot: [0, 0, Math.PI / 2] } },
+};
+// the page's own instrument moves (in DANCE, not in the file) and the props they play; who plays what when the kit says "instrument"
+const UKIT_MOVE = { guitar: 'guitar', 'guitar-bang': 'guitar', bass: 'bass', violin: 'violin', accordion: 'accordion', drums: 'sticks' };
+const UKIT_PLAYS = { bassist: 'bass', tiny: 'sticks', vivienne: 'violin', lindqvist: 'accordion' };
+// the blocking's own hand props the kit draws while their carrier holds them (then not as a carried box, and her arms are free)
+const UKIT_TAKE = { celeste: ['guitar', ['lars', 'dot']], 'dot-guitar': ['guitar', ['dot']], clipboard: ['clipboard', ['glenda']], 'critic-notebook': ['notebook', ['critic']], 'hockey-stick': ['hockey-stick', ['bev']], accordion: ['accordion', ['lindqvist']] };
+function ukitTaken(p, T) {                                    // → [kit, carrier id, colour] when the kit draws this blocking prop at T
+  const t = UKIT_TAKE[p.id]; if (!t || !VW_NATIVE) return null;
+  const P = p.c && p.c.P; if (!P || !P.length || T < P[0].T) return null;
+  let lo = 0, hi = P.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P[m].T <= T) lo = m; else hi = m - 1; }
+  const w = P[lo]; if (!w.byId || w.off || !t[1].includes(w.byId)) return null;
+  return [t[0], w.byId, p.color];
+}
+const UKV = new THREE.Vector3(), UKV2 = new THREE.Vector3(), UKM = new THREE.Matrix4();
+function ukitPlace(a, o, name, spec, kind, col) {
+  const B = o.userData.body, P = B.userData.parts; a.kit = a.kit || new Map();
+  let r = a.kit.get(name);
+  if (!r) { const m = ukitModel(kind, col); if (!m) return; r = { obj: m, col }; a.kit.set(name, r); }
+  const ob = r.obj, part = spec.part === 'hands' ? B : P[spec.part]; if (!part) return;
+  if (ob.parent !== part) part.add(ob);
+  if (spec.part === 'hands') {                                // between her hands (a road case), in her body's frame
+    P.hand_L.updateWorldMatrix(true, false); P.hand_R.updateWorldMatrix(true, false); UKM.copy(B.matrixWorld).invert();
+    UKV.setFromMatrixPosition(P.hand_L.matrixWorld).applyMatrix4(UKM); UKV2.setFromMatrixPosition(P.hand_R.matrixWorld).applyMatrix4(UKM);
+    ob.position.set((UKV.x + UKV2.x) / 2 + spec.pos[0], (UKV.y + UKV2.y) / 2 + spec.pos[1], (UKV.z + UKV2.z) / 2 + spec.pos[2]); ob.rotation.set(0, 0, 0);
+  } else if (spec.at) { const J = RIG.J[spec.part]; ob.position.set(spec.at[0] - J.x, spec.at[1] - J.y, spec.at[2] - J.z); ob.rotation.set(...spec.rot); }
+  else if (spec.atJ) { const J = RIG.J[spec.atJ], J0 = RIG.J[spec.part]; ob.position.set(J.x - J0.x + spec.pos[0], J.y - J0.y + spec.pos[1], J.z - J0.z + spec.pos[2]); ob.rotation.set(...spec.rot); }
+  else { ob.position.set(...spec.pos); ob.rotation.set(...spec.rot); }
+  ob.visible = true; r.seen = true;
+}
+// each frame, per body seen: her kit for the number she is in, plus the blocking's hand props the kit draws for her
+function undKits(a, o, p, T) {
+  if (a.kit) for (const r of a.kit.values()) r.seen = false;
+  if (o.visible && RIG.parts && o.userData.body.userData.parts) {
+    const tr = undTrackAt(T), item = undItemOf(tr), list = new Map();
+    for (let n of (U2.kits && item && U2.kits[item] && U2.kits[item][a.id]) || []) { if (n === 'instrument') n = UKIT_PLAYS[a.id]; if (n && UKIT[n] && n !== 'headset') list.set(n, null); }
+    if (a.headset === undefined) a.headset = !!U2.kits && Object.values(U2.kits).some(k => (k[a.id] || []).includes('headset'));
+    if (a.headset) list.set('headset', null);
+    for (const pr of ACT.props) { const t = ukitTaken(pr, T); if (t && t[1] === a.id) list.set(t[0], t[2]); }
+    const kt = UNDC.kitTest && UNDC.kitTest.who === a.id ? UNDC.kitTest : null;   // (a test: every kit prop on one body, played or slung)
+    if (kt) { list.clear(); for (const n of kt.props) list.set(n, null); }
+    if (list.size) {
+      const d = p.dance, playing = new Set(kt && kt.play ? kt.props : []);
+      for (const e of d && !kt ? [d.cur, d.prev] : []) {
+        if (!e) continue; const live = T <= e.T1 + e.bout * 0.5 && T >= e.T0 - 0.05; if (!live) continue;
+        const pr = e.def.prop || UKIT_MOVE[e.m.move]; if (pr) playing.add(pr === 'instrument' ? UKIT_PLAYS[a.id] : pr);
+      }
+      for (const [n, col] of list) {
+        const K = UKIT[n], on = playing.has(n), spec = on ? K.play : K.slung === undefined ? K.play : K.slung;
+        if (!spec) continue;
+        if (n === 'case' && !on) continue;
+        ukitPlace(a, o, n, spec, spec.kind || n, col || (n === 'guitar' ? (a.id === 'lars' ? '#e8e6ee' : a.id === 'dot' ? '#7a4a2a' : null) : null));
+        for (const [w, s2] of Object.entries(spec.with || {})) ukitPlace(a, o, n + ':' + w + (s2.part || ''), s2, w, null);
+      }
+    }
+  }
+  if (a.kit) for (const r of a.kit.values()) if (!r.seen && r.obj.visible) r.obj.visible = false;
 }
 // The overrides (the choreographer's record of where a formation moved someone off the blocking's mark): each one's body at
 // its moment, where the file says it now is → { n, near, far: [...] } (MIDTOWN.actors.und.overrides())
@@ -8350,15 +8714,19 @@ function actUpdate(T) {
       p.rise = p.speed > 0.05 ? actGround(p.x + Math.sin(p.yaw) * 0.35, p.z + Math.cos(p.yaw) * 0.35, p.y, p.ey, p.ey2, T) - p.y : 0;   // the floor ahead (stairs; a prop's top she stands on)
       const h = held.get(a.id);
       p.carry = h ? propCarryPose(h.p, h.q, p) : null;
+      if (p.carry) p.carry.k = actSmooth(Math.min(T - h.t0, h.t1 - T) / 0.4);   // the hands go to it (and leave it) over 0.4 s: a pick-up snapped the arms in one frame
     }
     if (held && o.visible && !p.co) p.dance = danceAt(a, T); // FV: the move she is in (pure: the moves, the beat grid, T)
+    if (VW_NATIVE && o.visible && !p.co) p.gait = undGaitFor(a.id, T);   // THE UNDERSTUDY (C): her own walk
     if (typeof o.userData.animate === 'function') { try { o.userData.animate(p, o); } catch (e) { /* a limb rig's own failure never stops the show */ } }
     if (RIG.parts && o.visible && o.userData.body.userData.parts) { try { danceApply(a, p, o); } catch (e) { console.warn('dance:', e); } }
     if (VW_NATIVE && o.visible && UNDC.principals) undPosture(a, o, T);   // THE UNDERSTUDY: her own carriage (the choreographer's principals)
+    if (VW_NATIVE && o.visible && RIG.parts && o.userData.body.userData.parts && p.dance) { undLook(a, o, p, T); undBreath(a, o, p, T); }   // THE SECOND PASS: A (eyeline), F (breath)
+    if (VW_NATIVE) undKits(a, o, p, T);                      // THE SECOND PASS: E (her props in hand)
     cosDress(a, T);                                          // THE COSTUMES: the look she wears at T (after the limbs: a gown's arms)
     if (CO.on) coBubble(a);                                  // THE STAGE MANAGER: an answer's bubble over her head
   }
-  if (VW_NATIVE) undAvoid();                                 // THE UNDERSTUDY: two passing too close step round each other
+  if (VW_NATIVE) { undPartner(T); undAvoid(); }             // THE UNDERSTUDY: the tango's follow placed from the lead (D); two passing too close step round each other
   propUpdate(T);
   if (RIG.parts) { danceProps(T); handProps(); }             // FV: a prop hoisted or turned over by the dancer carrying it; GF: one in her hand                                             // after the actors: a carried prop rides with her pose
 }
@@ -8691,8 +9059,10 @@ function propHeld(T) {
     let lo = 0, hi = P.length - 1;
     while (lo < hi) { const k = (lo + hi + 1) >> 1; if (P[k].T <= T) lo = k; else hi = k - 1; }
     const w = P[lo]; if (!w.by || w.off || w.by.some(a => !a)) continue;
+    if (ukitTaken(p, T)) continue;                           // THE UNDERSTUDY: the kit draws it in her hand (her arms are her moves')
     const q = propPose(p, T);
-    for (const a of w.by) if (!m.has(a.id)) m.set(a.id, { p, q });   // FU: each carrier, with the prop's pose (pure, at T)
+    const t1 = P[lo + 1] ? P[lo + 1].T : Infinity;
+    for (const a of w.by) if (!m.has(a.id)) m.set(a.id, { p, q, t0: w.T, t1 });   // FU: each carrier, with the prop's pose (pure, at T)
   }
   return m;
 }
@@ -8701,7 +9071,7 @@ function propUpdate(T) {
     if (!p.c) p.c = propCompile(p);
     const q = propPose(p, T), o = p.obj;
     o.position.set(q.x, q.y, q.z); o.rotation.set(0, q.yaw, 0);
-    o.visible = ACT.shown && q.visible && !(VW_NATIVE && undNightOn() && UDAY.am >= UND_NIGHT.reset[0] + 0.5); o.userData.pose = q; p.tag.visible = ACT.names && o.visible;   // (THE UNDERSTUDY'S NIGHT: the props back to their tables in the reset)
+    o.visible = ACT.shown && q.visible && !(VW_NATIVE && undNightOn() && UDAY.am >= UND_NIGHT.reset[0] + 0.5) && !ukitTaken(p, T); o.userData.pose = q; p.tag.visible = ACT.names && o.visible;   // (THE UNDERSTUDY'S NIGHT: the props back to their tables in the reset)
   }
 }
 function propSetData(list) {
@@ -9134,7 +9504,8 @@ buildLightsPanel = () => {
     M.actors = {
       get list() { return ACT.actors.map(a => ({ id: a.id, name: a.name, color: a.color, waypoints: a.path.length, pose: a.obj.userData.pose || null, visible: a.obj.visible })); },
       data: () => actData(), load: x => typeof x === 'string' ? actLoadFile(x) : actSetData(x, 'the console'),
-      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get dropped() { return UNDC.dropped || []; }, get moved() { return UNDC.moved || 0; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, overrides: tol => undOverridesCheck(tol), get avoided() { return UNDC.avoided || 0; }, get retimed() { return UNDC.retimed || 0; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }) },   // THE UNDERSTUDY'S COMPANY ON STAGE
+      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get dropped() { return UNDC.dropped || []; }, get moved() { return UNDC.moved || 0; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, overrides: tol => undOverridesCheck(tol), get avoided() { return UNDC.avoided || 0; }, get retimed() { return UNDC.retimed || 0; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }),
+        kitTest: v => { UNDC.kitTest = v || null; ACT.dirty = true; }, at: T => { actUpdate(T); ACT.T = T; return T; }, keyMove: (id, m) => { const d = undKeyMove(id, m); if (d) { DANCE[id] = d; ACT.mv++; ACT.dirty = true; } return !!d; }, get second() { return { gaits: U2.gaitBy.size, links: U2.links ? Object.keys(U2.links) : [], kits: U2.kits ? Object.keys(U2.kits).length : 0, linked: U2.linked || null }; } },   // THE UNDERSTUDY'S COMPANY ON STAGE (keyMove: a keyed move by the file's format, for tests)
       pose: (id, T = actNow()) => { const a = ACT.actors.find(x => x.id === id) || ACT.actors[id]; if (!a) return null; if (!a.c) a.c = actCompile(a); ACT.root.updateWorldMatrix(true, false); return actPose(a, T); },
       select: i => actSelect(typeof i === 'number' ? i : ACT.actors.findIndex(a => a.id === i)), place: (x, z, y) => actPlace(x, z, y ?? actFloor(x, z, 0)),
       floor: (x, z, ref = 0) => actFloor(x, z, ref), check: opts => actCheck(opts), panel: on => actPanel(on !== false), drop: on => actSetDrop(on !== false),
