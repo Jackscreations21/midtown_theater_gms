@@ -2479,3 +2479,25 @@ include the place a failure would show — the corridor behind the house, not on
   the load. Halve the interval instead (8 rays).
 - **A street of lots that run back in z cannot take a building square to a slanted street** without a wedge each side (the
   street is at −16°: 89 m deep drifts 25 m east). The wedges are plain blocks of their own plan (`b.poly`).
+
+## From the Hamilton-archive round (2026-12-19)
+
+- **The set's model was also Build mode's palette.** `registerModelTextures` made the `set:` looks from the set's meshes, and
+  Jack's own pieces in house 1 (his proscenium's posts and header, the apron's front) wear `set: post` and `set: rail`. With no
+  set, `applyTexture` returns on a name it does not know and the pieces go plain, with no warning. The maps are now also in
+  `assets/build-textures/` (`registerBuildTextures`). Before taking a model out, grep `BAKED` for the looks it supplies.
+- **The show's data is fetched at the end of `buildLightsPanel`, not when the Show panel opens** (the region's comment says
+  "lazily"). A check run the moment the loader hides says "not loaded"; wait for `MIDTOWN.show.state.loaded` and for
+  `MIDTOWN.actors` / `MIDTOWN.follow` to exist. With no production, `MIDTOWN.show.production === null` is the sign instead.
+- **`ghost.check()` fails in headless Chrome on main** ("Theatre 2 on changed Stage 1's view"). It was recorded as PASS from
+  the hidden Browser pane, where no frame is drawn. Compare against main in the same browser before calling a failure yours:
+  serve `git archive <main>` from a scratch folder on a second port and run both side by side.
+- **A check's result on the old page turns up in the next page's console capture.** `Runtime.enable` replays the console
+  messages the tab already holds, so a "warning at load" can be the last page's `check()`. Clear the list at `Page.navigate`.
+- **A `//` comment added after an opening `{` on a one-line arrow body comments out the rest of the body.** The page then stops
+  at "Loading the house…" with one SyntaxError and no line you would look at. `node --check` on the module script (cut out of
+  the HTML, with as many blank lines before it as the HTML has) names the line in a second.
+- **Writing `midtown.html` can fail once with "Invalid argument"** while OneDrive or the Browser pane has it open. Test that
+  the file opens for update before opening it for writing (which empties it), and retry.
+- **`python -I` hides the user's site-packages** (Pillow lives there on this machine): run a script that needs it without
+  `-I`, and only on files you made.

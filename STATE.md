@@ -1,4 +1,4 @@
-# STATE — 2026-10-26 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#57 merged; nothing open; the picks sessions stopped)
+# STATE — 2026-12-19 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#58 merged; branch `understudy-van-wezel` open, no PR yet: Hamilton archived, no production loaded)
 
 **Do not trust this file for what is next without fetching first.** `git fetch`, compare `origin/main`, then read
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
@@ -6,6 +6,41 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: branch `understudy-van-wezel` (2026-12-19; NOT merged, no PR yet: the lead opens one PR for the whole Understudy
+  effort; HANDOFF's DONE block; no ruling, GW next): Hamilton archived, every stage bare.** Jack: *"can you get rid of all the
+  hamilton stuff and decorations. dont delete them fully save them somewhere. dont build anything yet i just want you to start
+  by getting rid of the hamilton stuff."* Asked how far: **"Everywhere in the game"**. He is replacing it with his own musical,
+  "The Understudy", on the Van Wezel's stage; other sessions build that.
+  - **The switch:** `PRODUCTION_KEY` in `midtown.html` (banner THE PRODUCTION SWITCH, top of the module). `null` as shipped:
+    no production. `'hamilton'` (or `midtown.html?production=hamilton`) brings the whole production back as it was. A new
+    production is a new entry in `PRODUCTIONS` beside it.
+  - **The files:** `assets/hamilton-*`, the King George announcement and the exit music → `assets/archive/hamilton/`; the
+    Hamilton docs → `docs/archive/hamilton/` (the cue, blocking and costume FORMAT docs are there too, and still the engines'
+    specs). `assets/archive/hamilton/ARCHIVE.md` lists every file and the steps back.
+  - **The page with no production:** both stages bare; the Van Wezel's opening, lift and auditorium the hall's own (no fitted
+    frame, no pit at load, no brick and timber); MIDTOWN HOUSE on house 1's marquee; the Show, Lights, Blocking and Prompt desk
+    panels and every production check say "No production loaded" and pass; nothing of the production is fetched.
+  - **Checks (headless Chrome, the bare page):** show, lx, actors, follow, costumes, booth: "no production loaded", pass; walls
+    PASS (no set); vanWezel PASS; `vanWezel.production` (the old `.hamilton`) PASS; street PASS; pit 9/9; doors 86/86; worklight,
+    carolMorsani 34, under 16/16, jt, jtLights, backstage fittings pass; the Van Wezel's own (lift 26/26, stage house 8/8, booths
+    16/16, crew 6/6, crew way 3/3, audience 14/14, entrances 21/21, house 5/5, backstage 5/5, booth lights 4/4, side doors,
+    foyer, patches) pass; console clean. **With the switch on:** every one the same as main beside it (show seek-equivalent,
+    lx 301/313, pit 11/11, `vanWezel.hamilton` 13/13) and five views the same to the pixel.
+  - **`ghost.check()` FAILS in headless Chrome on main as well** ("Theatre 2 on changed Stage 1's view"), switch on or off.
+    Not touched here. It passed in the hidden Browser pane, where no frame is drawn: look at it before trusting either.
+  - **His eye on it, then his to decide:**
+    - house 1's marquee reads MIDTOWN HOUSE (the house's own name, as the Van Wezel's does);
+    - the Van Wezel's lift is at the seating level at load and its pit wall is down (it was Hamilton's pit, wall up);
+    - the Van Wezel's borders and electrics still hang at the trims raised for the Hamilton set (12.25 and up);
+    - house 1's walls stay cut for a set at 1:1 and its proscenium frame stays where the set put it;
+    - Jack's three built pieces that stood on the set (box 4, box 22, copy 24) are hidden with it, in every house;
+    - house 1's desk and booth have nobody at them and no followspots (they were the rig's); the cue lamps are gone with them;
+    - `blocking.html` (the Hamilton blocking editor) is still at the root, reading the archive; nothing links to it;
+    - the generators in `tools/` still name the old `assets/hamilton-*` paths.
+  - **Owed by whoever may:** `CLAUDE.md` still names the old paths (its read-order item 6, the soundtrack line, the opening
+    paragraph). This session was not allowed to edit it.
+  - **Not this session's:** `assets/understudy-show.json` and `docs/understudy-show-format.md` appeared untracked in the
+    checkout while it worked (another helper's); left alone, not committed.
 - **NEWEST: PR #57 (MERGED `9310e98`) `carol-morsani` (2026-10-26; HANDOFF's DONE block; no ruling, GW next): Carol Morsani Hall, the fourth
   house.** Jack: *"can you put this theater into the game … go to every door way and make sure it goes all the wy trought if
   not fix it. also just look if anything else is wrong. also there is a spot marked out for a spot booth so add that."*

@@ -229,6 +229,82 @@ compare the *same* production across stages instead.
 
 ---
 
+## NEXT SESSION: **THE UNDERSTUDY GOES ON THE VAN WEZEL'S STAGE** (2026-12-19; branch `understudy-van-wezel`, no PR yet; main `b724148`)
+
+Rulings at **GV** (GW next; none made). Hamilton is archived and no production is loaded (the DONE block below). Jack's own
+musical, "The Understudy", is to be staged in the Van Wezel; the lead opens ONE pull request for the whole effort.
+- **A production is a table of files:** a new entry in `PRODUCTIONS` (midtown.html, THE PRODUCTION SWITCH) and
+  `PRODUCTION_KEY` set to its key. The engines read their files from it and nowhere else. What each key feeds is in the DONE
+  block below ("For whoever builds the next production").
+- **One show, two stages:** a production stands in house 1's frame and the Van Wezel shows its mirror, moved by `VWHAM.off`
+  (THE THIRD HOUSE: HAMILTON ON ITS STAGE). House 1 itself stays empty to the eye (`VWHAM.empty1`).
+- **His eye on the bare page first**, and his to decide: the list in STATE.md.
+- **Still open from before:** his feature picks where they stopped (STATE.md); the applause loops while the page is hidden;
+  `ghost.check()` fails in headless Chrome on main ("Theatre 2 on changed Stage 1's view").
+
+## DONE — 2026-12-19: Hamilton archived, every stage bare (branch `understudy-van-wezel`, not merged, no PR yet; one session)
+
+Jack: *"can you get rid of all the hamilton stuff and decorations. dont delete them fully save them somewhere. dont build
+anything yet i just want you to start by getting rid of the hamilton stuff."* Asked how far, he chose **"Everywhere in the
+game"**. No ruling.
+- **How:** one switch, `PRODUCTION_KEY` (THE PRODUCTION SWITCH, the top of midtown.html's module), `null` as shipped. The
+  production's code is all still in the file; `PRODUCTIONS.hamilton` is its table of files. With no production nothing of it is
+  fetched: the set is an empty group seated where a set is (the frame the rig and the actors stand in; `SET.bare` keeps house
+  1's proscenium frame where the set put it), `loadRig` returns no rig, and the show, blocking, costume, follow, beat and
+  rumble loaders return without a fetch. `'hamilton'`, or `?production=hamilton`, brings it all back.
+- **Archived, nothing deleted** (`git mv`): `assets/hamilton-*`, the King George announcement and the exit music to
+  `assets/archive/hamilton/`; the ten Hamilton docs to `docs/archive/hamilton/`. `hamilton-show.json`'s three URLs follow.
+  `assets/archive/hamilton/ARCHIVE.md` lists every file, where it was, and the steps back.
+- **The bare page:**
+  - both stages empty; the Van Wezel's opening the hall's own (no fitted piers and header), its lift as THE ORCHESTRA LIFT
+    leaves it and the pit wall down, its auditorium undressed (the lilac oval back), no "VW Hamilton" or "VW dress" button;
+  - house 1's marquee MIDTOWN HOUSE; the title, header line, credit and the desk screens name no show;
+  - the Show panel, the Lights panel and Preview, the Blocking panel, the prompt desk's panel and the desk screens say "No
+    production loaded"; `MIDTOWN.show`, `.lx`, `.actors`, `.costumes`, `.follow`, `.booth` checks say it and pass; `walls.check`
+    and `vanWezel.production.check` (the old `.hamilton`, kept as a name) pass with no set;
+  - no pit band, no operators at house 1's desk and booth, nobody with a dressing room (`CO_HOMES` empty);
+  - Jack's three pieces that stood on the set (box 4, box 22, copy 24) hidden in every house (`vwHamHouse1`).
+- **House 1 kept its looks:** Build mode's `set:` looks came off the set's model, and Jack's proscenium posts, header and
+  apron front wear `set: post` and `set: rail`. The four maps are copied to `assets/build-textures/` and fetched when there
+  is no set (`registerBuildTextures`).
+- **`blocking.html`** reads the archive. The generators in `tools/` are untouched (they still name the old paths).
+- **Checks (headless Chrome, `tools/cdp-eval.py`'s way):**
+  - bare: show, lx, actors, follow, costumes, booth "no production loaded" and pass; walls PASS; vanWezel PASS;
+    `vanWezel.production` PASS; street PASS; pit 9/9; doors 86/86; worklight; carolMorsani 34; under 16/16; jt; jtLights;
+    backstage fittings; the Van Wezel's lift 26/26, stage house 8/8, booths 16/16, crew 6/6, crew way 3/3, audience 14/14,
+    entrances 21/21, house 5/5, backstage 5/5, booth lights 4/4, side doors, foyer, patches; console clean; no request for
+    any archived file after every panel was opened and every header button pressed;
+  - the fixture show (`tools/show-fixture/`) loaded into the bare page by `MIDTOWN.show.load` played, advanced and stopped;
+  - switch on, beside main (b724148) in a second Chrome: every check the same (show seek-equivalent, lx 301/313, actors,
+    follow, costumes, pit 11/11, `vanWezel.hamilton` 13/13, the rest), and VW Hamilton, Van Wezel, VW Stage, Broadway and Pit
+    the same picture to the pixel.
+  - `ghost.check()` FAILS in headless Chrome ("Theatre 2 on changed Stage 1's view") on main too, switch on or off: not
+    this round's, not touched.
+  - Seen: house 1 from the back, the front row, the stage, the gallery and the wing (as on main with Hamilton hidden, less
+    the two operators at the desk); the Van Wezel from its stalls, its stage and its booth; the lobby; Broadway by night and
+    by day.
+- **For whoever builds the next production** (the engines, and what each reads):
+  - `set`: a GLB, seated on house 1's deck centred on x, turned 180° (upstage is +z in the house, −z in the set's own frame).
+    The rig, the actors and every `focus` in the cue list are in that frame. `setTextures`: mesh names offered to Build mode.
+  - `rig`: THE RIG (`docs/archive/hamilton/HAMILTON-RIG.md`): units with a model from `assets/fixtures/`, a position and a
+    quaternion in the set's frame, channels, gels. `MIDTOWN.lx` drives it; ids `lycian-1…3` are the followspots (`FOL_IDS`).
+  - `eos` + `show`: THE SHOW (`docs/archive/hamilton/hamilton-cues-format.md`): the vocabulary (groups, presets, palettes)
+    and the timed cue list with `tracks` (each a length; `yt` or a `soundtrack` file for the music; `hold` for an act break),
+    `announce` and `exit` recordings. `MIDTOWN.show` is the clock; the desk screens and the prompt desk read it.
+  - `blocking`: THE AUTOMATIC ACTORS (`hamilton-blocking-format.md`): actors, waypoints on the show clock, props, moves.
+    `beats`: the beat grid per track. `costumes`: looks and each body's plot (`hamilton-costumes-format.md`).
+  - `follow`: THE FOLLOWSPOTS (the contract is `tools/blocking/follow.py`'s docstring). `rumble`: the bass hits.
+  - `title`, `name`, `credit`: the marquee, the desk screens, the report, the page's title and credit line.
+  - `vwDress`, `vwFrame`, `vwPit`, `band`, `cast`: the Hamilton house's dressing, the fitted opening, the lift as a pit at
+    load, the pit band, the dressing rooms' table (`CO_HOMES`, ids from the blocking). All Hamilton's own shapes: a new
+    production wants its own, or none.
+  - Hard-wired to Hamilton still, in code the switch leaves alone: `VWS_HANG` (the Van Wezel's trims, raised for its set),
+    `WALL_SET` and `WALL_CUTS` (house 1 cut for its set), `VWHAM.inWall` / `.foh` (rig positions by name), the show-specific
+    dance moves in `DANCE`, the blocking format's id `hamilton-blocking 1`, `MIDTOWN.vanWezel.hamilton` (an alias of
+    `.production`).
+- **His to decide:** the list in STATE.md.
+- Traps (TRAPS.md "From the Hamilton-archive round").
+
 ## DONE — 2026-10-26: Carol Morsani Hall, the fourth house (PR #57 `carol-morsani`, merged `9310e98`; one session)
 
 Jack, with the model (another Claude session made it): *"can you put this theater into the game … go to every door way and
