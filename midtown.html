@@ -451,6 +451,7 @@ const PRODUCTIONS = {
     lighting: 'assets/understudy-lighting.json',               // one file: rig.units (THE RIG), eos + show.cues (THE SHOW), follow — all in the stage frame (THE UNDERSTUDY'S LIGHT)
     blocking: 'assets/understudy-blocking.json',
     choreo: 'assets/understudy-choreo.json',
+    costumes: 'assets/understudy-costumes.json',               // THE COSTUMES' engine with THE UNDERSTUDY'S WARDROBE's pieces; bodies' builds; the day's looks
     crewCast: 'assets/understudy-crew-cast.json',              // who works the evening, when each comes in and what they do (THE UNDERSTUDY'S DAY)                   // the choreographer's routines and beat grid (THE UNDERSTUDY'S COMPANY ON STAGE); missing: the business only               // THE AUTOMATIC ACTORS' own format, in the same stage frame; tracks are item ids (THE UNDERSTUDY'S COMPANY)
   },
 };
@@ -7633,10 +7634,14 @@ function undKeyMove(id, m) {
   const keys = (m.keys || []).filter(k => Number.isFinite(+k.c)).sort((a, b) => a.c - b.c).map(k => ({ c: +k.c, v: undKeyFlat(k), lin: k.ease === 'linear' }));
   const counts = +m.counts > 0 ? +m.counts : keys.length ? Math.max(1, keys[keys.length - 1].c) : 1;
   if (!keys.length) return null;
-  return { counts, once: !m.loop, body: true, bin: 0.2, bout: 0.25, desc: m.name || id, und: true, f(V, k, u) {
+  return { counts, once: !m.loop, body: true, bin: 0.35, bout: 0.4, desc: m.name || id, und: true, f(V, k, u) {   // (a 0.35 s cross-fade in from the walk or the move before, 0.4 s out)
     const b = u * counts; let i = 0; while (i + 1 < keys.length && keys[i + 1].c <= b) i++;
-    const A = keys[i], B = keys[Math.min(i + 1, keys.length - 1)], span = B.c - A.c, t0 = span > 1e-6 ? THREE.MathUtils.clamp((b - A.c) / span, 0, 1) : 0, t = B.lin ? t0 : dEase(t0);
-    for (let j = 0; j < 34; j++) undKA[j] = A.v[j] + (B.v[j] - A.v[j]) * t;
+    // a Catmull-Rom spline through the keys (velocity carried through each key, no stop at every count; a loop wraps round:
+    // its last key is its first): the file's own "linear" keys too — straight lines between poses read as a robot's
+    const n = keys.length, A = keys[i], B = keys[Math.min(i + 1, n - 1)], span = B.c - A.c, t = span > 1e-6 ? THREE.MathUtils.clamp((b - A.c) / span, 0, 1) : 0;
+    const P0 = i > 0 ? keys[i - 1] : m.loop && n > 2 ? keys[n - 2] : A, P3 = i + 2 < n ? keys[i + 2] : m.loop && n > 2 ? keys[1] : B;
+    const t2 = t * t, t3 = t2 * t;
+    for (let j = 0; j < 34; j++) { const p0 = P0.v[j], p1 = A.v[j], p2 = B.v[j], p3 = P3.v[j]; undKA[j] = 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (3 * p1 - p0 - 3 * p2 + p3) * t3); }
     const F = undKA, drop = F[28];
     dvPel(V, F[27], drop, F[29]); dvRot(V, 'pelvis', F[24], F[25], F[26]);
     dvLeg(V, 'L', F[0], F[1], F[2], drop, F[3]); dvLeg(V, 'R', F[4], F[5], F[6], drop, F[7]);
@@ -7688,12 +7693,17 @@ function undChoreoPaths() {
 // choreographed one gives way (the file's windows and the blocking's marks do not always meet in time). Once per clock.
 function undChoreoFix() {
   if (!UNDC.cast || UNDC.fixedFor === SHW.d) return; UNDC.fixedFor = SHW.d; UNDC.dropped = [];
-  for (const a of ACT.actors) for (let pass = 0; pass < 40; pass++) {
+  UNDC.moved = 0;
+  for (const a of ACT.actors) for (let pass = 0; pass < 80; pass++) {
     a.c = actCompile(a);
     const bad = a.c.probs.map(s => /^waypoint (\d+) → (\d+): /.exec(s)).find(Boolean); if (!bad) break;
-    const i = +bad[1] - 1, j = +bad[2] - 1, wi = a.path[i], wj = a.path[j], drop = wj && wj.ch ? wj : wi && wi.ch ? wi : null;
-    if (!drop) break;
-    a.path.splice(a.path.indexOf(drop), 1); UNDC.dropped.push(`${a.id} ${drop.track} ${drop.at}`);
+    const i = +bad[1] - 1, j = +bad[2] - 1, wi = a.path[i], wj = a.path[j], mv = wj && wj.ch ? wj : wi && wi.ch ? wi : null, other = mv === wj ? wi : wj;
+    if (!mv) break;
+    // the formation brought in: the choreographed mark moved half way toward the other end of the leg (its timing kept), up to
+    // four times; only then does it give way
+    mv.fix = (mv.fix || 0) + 1;
+    if (mv.fix <= 4 && other) { mv.x = (mv.x + other.x) / 2; mv.z = (mv.z + other.z) / 2; UNDC.moved = (UNDC.moved || 0) + (mv.fix === 1 ? 1 : 0); }
+    else { a.path.splice(a.path.indexOf(mv), 1); UNDC.dropped.push(`${a.id} ${mv.track} ${mv.at}`); }
   }
 }
 // A move the choreographer defined as a sequence of library moves ({ seq: [[move, counts, mirror?], …] }): played in turn.
@@ -8509,7 +8519,7 @@ buildLightsPanel = () => {
     M.actors = {
       get list() { return ACT.actors.map(a => ({ id: a.id, name: a.name, color: a.color, waypoints: a.path.length, pose: a.obj.userData.pose || null, visible: a.obj.visible })); },
       data: () => actData(), load: x => typeof x === 'string' ? actLoadFile(x) : actSetData(x, 'the console'),
-      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get dropped() { return UNDC.dropped || []; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }) },   // THE UNDERSTUDY'S COMPANY ON STAGE
+      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get dropped() { return UNDC.dropped || []; }, get moved() { return UNDC.moved || 0; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }) },   // THE UNDERSTUDY'S COMPANY ON STAGE
       pose: (id, T = actNow()) => { const a = ACT.actors.find(x => x.id === id) || ACT.actors[id]; if (!a) return null; if (!a.c) a.c = actCompile(a); ACT.root.updateWorldMatrix(true, false); return actPose(a, T); },
       select: i => actSelect(typeof i === 'number' ? i : ACT.actors.findIndex(a => a.id === i)), place: (x, z, y) => actPlace(x, z, y ?? actFloor(x, z, 0)),
       floor: (x, z, ref = 0) => actFloor(x, z, ref), check: opts => actCheck(opts), panel: on => actPanel(on !== false), drop: on => actSetDrop(on !== false),
@@ -8665,6 +8675,7 @@ function cosZone(name, x, y, z, nz, L) {
       return breeches;
     case 'thigh': return L.skirt ? L.stockings : breeches;
     case 'shin':
+      if (L.legs === 'trousers' && !L.skirt) return y < 0.1 ? L.shoes : breeches;   // THE UNDERSTUDY: trousers to the shoe
       if (L.legs === 'boots' && !L.skirt) return y < COS_TUNE.boot ? (L.cuff && y > COS_TUNE.boot - 0.045 ? L.cuff : L.boots) : breeches;
       return y < COS_TUNE.hose || L.skirt ? L.stockings : breeches;
     case 'foot': return L.legs === 'boots' ? L.boots : L.shoes;
@@ -8747,7 +8758,70 @@ function cosPieces(L) {
     cosSolid(hd, new THREE.SphereGeometry(0.018, 8, 6).translate(0, 1.715, 0.012), gold);
     for (let k = 0; k < 4; k++) { const th = k / 4 * Math.PI * 2; cosSolid(hd, new THREE.SphereGeometry(0.009, 6, 4).translate(Math.sin(th) * 0.1, 1.62, Math.cos(th) * 0.105 + 0.012), k % 2 ? '#1f4fa8' : '#b0122a'); }
   }
+  cosModern(L, ex, pel, sp, hd);
   return { pelvis: cosGeo(pel, RIG.J.pelvis), spine: cosGeo(sp, RIG.J.spine), head: cosGeo(hd, RIG.J.head) };
+}
+// THE UNDERSTUDY'S WARDROBE (2026-12-19, Jack: "make the actors have ... real costumes"): today's things on the same body —
+// a headset, a tool belt, a lanyard and pass, a scarf, goggles, a chain of office, a toque, a tie, a bow tie, glasses, a hood,
+// a puffer's quilting, sequinned lapels. Each is a solid in her rest frame on the part it rides (head, spine, pelvis), sized off
+// her own profile (cosProfile: her front at each height) so it sits on her and not in her.
+function cosModern(L, ex, pel, sp, hd) {
+  const F = cosProfile(), at = y => { const s = cosClamp(Math.floor(y / F.S), 0, F.n - 1); return { rx: F.rx[s], zf: F.zf[s], zb: F.zb[s] }; };
+  const G = THREE, dark = '#1a1b1e', acc = L.accent || '#c9a227';
+  if (ex.has('headset')) {
+    cosSolid(hd, new G.TorusGeometry(0.106, 0.006, 6, 18, Math.PI).translate(0, 1.555, -0.005), dark);
+    for (const s of [1, -1]) cosSolid(hd, new G.CylinderGeometry(0.036, 0.036, 0.03, 12).rotateZ(Math.PI / 2).translate(s * 0.104, 1.548, 0.0), dark);
+    const a = new G.Vector3(0.11, 1.535, 0.02), b = new G.Vector3(0.04, 1.49, 0.105), m = a.clone().add(b).multiplyScalar(0.5), d = b.clone().sub(a);
+    cosSolid(hd, new G.CylinderGeometry(0.004, 0.004, d.length(), 6).applyQuaternion(new G.Quaternion().setFromUnitVectors(new G.Vector3(0, 1, 0), d.normalize())).translate(m.x, m.y, m.z), dark);
+    cosSolid(hd, new G.SphereGeometry(0.011, 8, 6).translate(b.x, b.y, b.z), '#333');
+  }
+  if (ex.has('toolbelt')) {
+    const y = 0.93, e = at(y);
+    cosGrid(pel, 28, 1, (u, v) => { const [x, z] = cosRound(u * 2 * Math.PI, { rx: e.rx + 0.014, zf: e.zf + 0.014, zb: e.zb + 0.014 }); return [x, y - 0.025 + v * 0.05, z]; }, () => '#3a2a1c');
+    for (const [x, z, w, hh] of [[0.15, 0.03, 0.07, 0.11], [-0.15, 0.03, 0.06, 0.09], [-0.12, -0.08, 0.05, 0.08]]) {
+      cosSolid(pel, new G.BoxGeometry(w, hh, 0.05).translate(Math.sign(x) * (e.rx + 0.02), y - 0.055, z), '#4a3524');
+    }
+    cosSolid(pel, new G.TorusGeometry(0.035, 0.014, 6, 12).translate(-(e.rx + 0.025), y - 0.03, -0.03).rotateY(0), '#b5b2a8');   // a roll of tape
+    cosSolid(pel, new G.CylinderGeometry(0.008, 0.008, 0.16, 6).translate(e.rx + 0.03, y - 0.08, 0.06), '#8a1d1d');               // a screwdriver
+  }
+  if (ex.has('lanyard')) {
+    const f = at(1.2).zf;
+    for (const s of [1, -1]) { const a = new G.Vector3(s * 0.07, 1.42, 0.03), b = new G.Vector3(s * 0.012, 1.2, f + 0.006), m = a.clone().add(b).multiplyScalar(0.5), d = b.clone().sub(a);
+      cosSolid(sp, new G.BoxGeometry(0.012, d.length(), 0.002).applyQuaternion(new G.Quaternion().setFromUnitVectors(new G.Vector3(0, 1, 0), d.normalize())).translate(m.x, m.y, m.z), L.lanyard || acc); }
+    cosSolid(sp, new G.BoxGeometry(0.06, 0.085, 0.004).translate(0, 1.15, f + 0.012), '#f1efe8');
+  }
+  if (ex.has('scarf')) {
+    cosSolid(sp, new G.TorusGeometry(0.075, 0.028, 8, 18).rotateX(Math.PI / 2).scale(1.05, 1, 1.0).translate(0, 1.415, 0.0), L.scarf || '#8a2b2b');
+    const f = at(1.25).zf;
+    cosSolid(sp, new G.BoxGeometry(0.075, 0.36, 0.02).rotateZ(0.06).translate(0.045, 1.22, f + 0.03), L.scarf || '#8a2b2b');
+    cosSolid(sp, new G.BoxGeometry(0.07, 0.25, 0.02).rotateZ(-0.05).translate(-0.04, 1.27, f + 0.026), L.scarf || '#8a2b2b');
+  }
+  if (ex.has('goggles')) {
+    cosSolid(hd, new G.CylinderGeometry(0.103, 0.103, 0.03, 20, 1, true).translate(0, 1.625, 0.008), '#222');
+    for (const s of [1, -1]) cosSolid(hd, new G.CylinderGeometry(0.028, 0.028, 0.03, 14).rotateX(Math.PI / 2).translate(s * 0.036, 1.625, 0.104), '#8fd0d8');
+  }
+  if (ex.has('chain')) {
+    const f = at(1.28).zf;
+    cosSolid(sp, new G.TorusGeometry(0.13, 0.009, 6, 28).rotateX(-1.25).translate(0, 1.34, f * 0.55), '#d4af37');
+    cosSolid(sp, new G.CylinderGeometry(0.035, 0.035, 0.008, 16).rotateX(Math.PI / 2).translate(0, 1.225, f + 0.012), '#e6c24a');
+  }
+  if (ex.has('toque')) {
+    const c = L.hat || '#7a2230';
+    cosSolid(hd, new G.SphereGeometry(0.108, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.95, 1.06).translate(0, 1.585, 0.008), c);
+    cosSolid(hd, new G.CylinderGeometry(0.112, 0.112, 0.045, 20, 1, true).scale(1, 1, 1.06).translate(0, 1.595, 0.008), L.trim || '#e8e2d4');
+    cosSolid(hd, new G.SphereGeometry(0.03, 10, 8).translate(0, 1.7, 0.0), L.trim || '#e8e2d4');
+  }
+  if (ex.has('beanie')) cosSolid(hd, new G.SphereGeometry(0.108, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.8, 1.06).translate(0, 1.59, 0.008), L.hat || '#222');
+  if (ex.has('tie')) { const f = at(1.2).zf; cosSolid(sp, new G.BoxGeometry(0.05, 0.3, 0.008).translate(0, 1.23, f + 0.004), L.tie || '#5a1a1a'); }
+  if (ex.has('bowtie')) for (const s of [1, -1]) cosSolid(sp, new G.ConeGeometry(0.025, 0.05, 4).rotateZ(s * Math.PI / 2).translate(s * 0.024, 1.395, at(1.36).zf + 0.015), L.tie || '#111');
+  if (ex.has('glasses')) for (const s of [1, -1]) cosSolid(hd, new G.TorusGeometry(0.022, 0.004, 6, 14).translate(s * 0.034, 1.56, 0.101), '#222');
+  if (ex.has('hood')) cosSolid(sp, new G.TorusGeometry(0.105, 0.042, 8, 16, Math.PI).rotateX(-Math.PI / 2).translate(0, 1.405, -0.015), L.coat || '#444');   // a hood down: rolled round the back of the neck
+  if (ex.has('puffer') && L.coat) for (let k = 0; k < 5; k++) {                // the quilting: ridges round the body
+    const y = 1.0 + k * 0.08, e = at(y);
+    cosGrid(sp, 24, 1, (u, v) => { const [x, z] = cosRound(u * 2 * Math.PI, { rx: e.rx + 0.022, zf: e.zf + 0.022, zb: e.zb + 0.022 }); return [x, y - 0.012 + v * 0.024, z]; }, () => L.coat);
+  }
+  if (ex.has('ponytail')) cosSolid(hd, new G.CylinderGeometry(0.02, 0.012, 0.2, 8).rotateX(0.25).translate(0, 1.5, -0.11), L.hair);
+  if (ex.has('beard')) cosSolid(hd, new G.SphereGeometry(0.075, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.9, 0.7).translate(0, 1.5, 0.05), L.hair);
 }
 // a look's id → { id, L (its fields, the defaults filled in), geo: part → geometry, pieces: slot → geometry | null }; made once
 function cosLook(id) {
@@ -8825,6 +8899,8 @@ function cosDress(a, T) {
     for (const d of RIG.parts) { const m = P[d.name]; m.geometry = k ? k.geo[d.name] : d.geo; m.material = k ? cosMat() : actMat(a.color); }
     for (const s of COS_SLOTS) { const m = B.userData.pieces[s], g = k && k.pieces[s]; m.geometry = g || cosEmpty(); m.visible = !!g; }
   }
+  const bd = COS.d && COS.d.bodies && COS.d.bodies[a.id];   // THE UNDERSTUDY: her own height and build (a scale on her body)
+  if (bd && Array.isArray(bd.build)) B.scale.set(+bd.build[0] || 1, +bd.build[1] || 1, +bd.build[0] || 1);
   if (id && o.visible && COS.looks.get(id).gown) {        // her hands clear of the skirt (every joint was set outright this pose)
     const [u, f] = COS_TUNE.gownArms;
     P.upperarm_L.rotation.z += u; P.upperarm_R.rotation.z -= u; P.forearm_L.rotation.z += f; P.forearm_R.rotation.z -= f;
@@ -21223,7 +21299,7 @@ function undDayBuild() {
     const c = undPersonCompile(p, i), m = actMat('#' + new THREE.Color(c.color).getHexString()), skin = actMat('#8a6e5c');
     const g = new THREE.Group(), body = new THREE.Group(), P = {};
     for (const d of RIG.parts) { const o = new THREE.Mesh(d.geo, /^(head|hand_)/.test(d.name) ? skin : m); o.name = d.name; o.position.copy(d.pos); o.userData.rig = true; P[d.name] = o; (d.parent ? P[d.parent] : body).add(o); }
-    body.userData.parts = P; body.userData.seed = (i * 0.137) % 1; g.add(body); g.userData.body = body; g.name = `vw company: ${p.id}`; g.visible = false; G.add(g);
+    body.userData.parts = P; body.userData.seed = (i * 0.137) % 1; cosBodyPieces({ id: p.id }, body, P); g.add(body); g.userData.body = body; g.name = `vw company: ${p.id}`; g.visible = false; G.add(g);
     return Object.assign(c, { g, body });
   });
   console.info(`the day: ${UDAY.people.length} people (${UDAY.people.filter(c => c.p.kind === 'crew').length} crew, ${UDAY.people.filter(c => c.p.kind === 'foh').length} front of house, ${UDAY.people.filter(c => c.p.kind === 'cast').length} cast), ${UDAY.people.reduce((n, c) => n + c.segs.filter(s => s.pts).length, 0)} walks`);
@@ -21231,12 +21307,26 @@ function undDayBuild() {
 }
 const UND_DEFS = {};   // the moves without a seat to look for (a day body is not an actor)
 const UDV_A = new Float64Array(DV_N), UDV_B = new Float64Array(DV_N);
+// the day's people in the costume file's looks (its `day`: the crew's blacks by turn, front of house's waistcoat, the cast in
+// their first look of the plot) and their builds — once the file is in
+function undDayDress(c) {
+  const D = COS.d; if (!D || !COS.on || c.look !== undefined) return;
+  const day = D.day || {}, k = c.p.kind, pick = v => Array.isArray(v) ? v[c.i % v.length] : v;
+  let id = k === 'cast' ? ((D.plot[c.p.id] || [])[0] || {}).costume : pick(day[k] || null);
+  const L = id ? cosLook(id) : null; c.look = L ? id : null; if (!L) return;
+  const B = c.body, P = B.userData.parts;
+  for (const d of RIG.parts) { P[d.name].geometry = L.geo[d.name]; P[d.name].material = cosMat(); }
+  for (const s of COS_SLOTS) { const m = B.userData.pieces[s], g = L.pieces[s]; m.geometry = g || cosEmpty(); m.visible = !!g; }
+  const bd = D.bodies && D.bodies[c.p.id], j = 0.94 + 0.12 * ((c.i * 0.618) % 1);
+  B.scale.set(bd ? bd.build[0] : 0.96 + 0.08 * ((c.i * 0.371) % 1), bd ? bd.build[1] : j, bd ? bd.build[0] : 1);
+}
 function undDayPose() {
   const d = -UDAY.mb * 60, showOn = !!SHW.on, near = new THREE.Vector3(77, 0, 0), cam = camera.position;
   for (const c of UDAY.people) {
     const o = undPersonPose(c, showOn ? Math.max(d, 0) : d), g = c.g;
     const vis = o.visible && UDAY.shown && !(showOn && c.p.kind === 'cast') && cam.distanceToSquared(near.set(o.x, o.y, o.z)) < 90 * 90;
     g.visible = vis; if (!vis) continue;
+    undDayDress(c);
     g.position.set(o.x, o.y, o.z); g.rotation.set(0, o.yaw, 0);
     const p = { speed: o.speed, dist: o.dist, T: d, turn: 0, turnK: 1, rise: o.rise || 0, carry: null };
     rigAnimate(p, g);

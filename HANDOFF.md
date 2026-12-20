@@ -262,6 +262,26 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-19: The Understudy, phase 2 part E: smoother movement and real costumes (branch `understudy-van-wezel`; builder)
+
+- **Movement:** the choreographer's keyframed moves are a Catmull-Rom spline through their keys (wrapping round a loop) instead of
+  straight lines between poses; their cross-fades in and out are 0.35 / 0.4 s (were 0.2 / 0.25). The choreographed marks that met
+  the blocking's too fast are now MOVED half way toward the other end of the leg (timing kept, up to four times) instead of
+  dropped: 0 dropped (`MIDTOWN.actors.und.moved`, `.dropped`). The gait, breathing, weight shift and head lead are rigAnimate's.
+  Judged from a 2 s, 8-frame strip of the tango only (the walk strip was too dark to read); not watched in real time.
+- **Costumes:** `assets/understudy-costumes.json` (36 looks, THE COSTUMES' own format, `PRODUCTIONS.understudy.costumes`) on the
+  costume engine, with THE UNDERSTUDY'S WARDROBE (`cosModern`): headset, tool belt, lanyard and pass, scarf, goggles, chain of
+  office, toque, beanie, tie, bow tie, glasses, hood, puffer quilting, ponytail, beard; `legs: "trousers"`; `bodies[id].build`
+  (width, height) per body. Crew in blacks (headsets, belts, passes, some gloves and beanies); Glenda cardigan, headset, glasses;
+  Dot a red flannel over blacks with cap and headset → Lars's fur coat from Act Two scene 1 → blacks again from Lightning
+  Strikes Twice (und-15); Lars leather, gold scarf, long coat, wig → bald in view at the duel's hair moment → crew blacks and a
+  woollen hat (Act Two scene 5); Reginald tails and a velvet cloak; the band and Vivienne black tie with sequinned lapels; Sparky a
+  silver fire suit and goggles; Mist grey layers; Bev a red parka, toque and chain of office; Lindqvist cardigan and scarf; the
+  Critic a trench coat, tie and glasses; Kyle a hockey jersey and toque; the townspeople (and the crew in the encore) winter coats,
+  toques and scarves in eight colourways; skin tones and hair varied. The day's people wear the file's `day` looks (crew blacks by
+  turn, ushers' waistcoats, the cast their first look) and builds. `costumes.check()` PASS (2 changes in view, on purpose);
+  hamilton's costumes and actors still pass. The CC0 fabric textures are not used (vertex colours only).
+
 ## DONE — 2026-12-19: The Understudy, phase 2 part D (second pass): the choreographer's file played (branch `understudy-van-wezel`; builder)
 
 - **`assets/understudy-choreo.json` ("understudy-choreo 1") is read** (`undChoreoRead`, THE UNDERSTUDY'S COMPANY ON STAGE): its
