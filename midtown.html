@@ -5812,7 +5812,7 @@ async function undCheck() {
      where the cue put it, and Act One has none of it: that contrast is the design's.
    Everything here is a function of the show clock and the cue the clock is in; a seek lands in the right look and the motion
    picks up in phase. MIDTOWN.show.light: state, auto(on), beat(id). */
-const UND_LX = { out: 0.035, hazeRate: 0.12, hazeAct2: 0.62, hazeAct1: 0.2, fill: 0.12, fillMin: 0.5, setMin: 0.34 };   // (fillMin, setMin: the watch-through, Jack: Act One "moody but clearly visible" — the bodies' bounce and the set's own level never below these while the show is on)   // the house at "out" (a share of as-built); haze a second; the haze the rock layer wants at least / Act One's floor
+const UND_LX = { out: 0.035, hazeRate: 0.12, hazeAct2: 0.62, hazeAct1: 0.2, fill: 0.12, fillMin: 0.5, setMin: 0.34, work: 0.22, workInt: 0.6, workRate: 0.6 };   // (fillMin, setMin: the watch-through, Jack: Act One "moody but clearly visible" — the bodies' bounce and the set's own level never below these while the show is on)   // the house at "out" (a share of as-built); haze a second; the haze the rock layer wants at least / Act One's floor
 // Tempo (beats a minute) and the first beat (s) of each item's recording, ESTIMATED from the recordings' loudness (onset autocorrelation, 70…180, in the page; nobody has tapped along): a score's own grid replaces an entry.
 const UND_BEAT = { 'und-01': [150, 0.24], 'und-02': [116, 0.19], 'und-03': [150, 0.11], 'und-04': [96, 0.15], 'und-05': [126.25, 0.32], 'und-06': [120, 0.17], 'und-07': [150, 0.11], 'und-08': [136.25, 0.35], 'und-09': [88.25, 0.46], 'und-10': [138, 0.17],
   'und-11': [111.25, 0.53], 'und-12': [96, 0.05], 'und-13': [129, 0.13], 'und-14': [152, 0.17], 'und-15': [150, 0.11], 'und-16': [160, 0.04], 'und-17': [139.5, 0.13], 'und-18': [98.25, 0.27], 'und-19': [139.5, 0.1] };
@@ -5930,8 +5930,21 @@ function undLightTick(dt) {
     }
     lxFlush();
   }
-  undFill();
+  undFill(); undWorkFloor(dt);
   UNDL.ms = performance.now() - t0;
+}
+// THE STAGE'S OWN AIR (the watch-through: Act One read nearly black from the stalls). The show takes the work light (the scene's
+// hemisphere: the only light the set's lit materials have besides the engine's pools) to 0 at Play, so a dim cue left the set
+// black. While the show is on it keeps a floor that follows the cue: UND_LX.work × (a quarter, rising with the washes' mean);
+// nothing lit at all (a blackout) → 0. Eased at UND_LX.workRate a second.
+function undWorkFloor(dt) {
+  if (!VW_NATIVE || !SHW.on || (LX.work && LX.work.dur)) return;
+  let s = 0, n = 0, any = false; for (const g of [1, 3, 4, 5, 6]) for (const r of undGroupRecs(g)) { s += r.st.level || 0; n++; }
+  for (const r of LX.recs) if ((r.st.level || 0) > 0.02) { any = true; break; }
+  const want = undInInt() ? UND_LX.workInt : any ? UND_LX.work * THREE.MathUtils.clamp(0.25 + 2.5 * (n ? s / n : 0), 0, 1) : 0, cur = LX.work.level;   // (the interval: the changeover under working light, seen from the house)
+  if (Math.abs(want - cur) < 0.003) return;
+  const st = Math.max(dt, 1 / 60);   // (the show clock's dt is 0 while paused: a paused look still settles)
+  lxWorkApply(want > cur ? Math.min(want, cur + st * UND_LX.workRate) : Math.max(want, cur - st * UND_LX.workRate * 2));
 }
 // THE FILL: the light that bounces off a lit stage and the front of house onto the bodies (the engine's pools light only what
 // their cones reach, and a body at the lip under the steep pros pipe stood black against a lit stage): each body material's
@@ -5943,6 +5956,7 @@ function undFill() {
   if (Math.abs(k - (UNDL.fill ?? -1)) < 0.004) return;
   UNDL.fill = k;
   for (const m of ACT.mats.values()) if (m.emissive) m.emissive.copy(m.color).multiplyScalar(k);
+  COS_FILL.value = k;   // (the costumes: the watch-through found every dressed body black at the lip — the fill reached only the plain bodies)
   requestRender();
 }
 // A practical channel's level now, 0…1 (the scenery's lamps read this each frame; 0 with the show off).
@@ -7666,6 +7680,13 @@ function undChoreoRead(d) {
   // every number: per body, its waypoint windows (applied to the paths by undChoreoPaths) and its moves
   for (const [id, n] of Object.entries(d.numbers || {})) for (const [who, c] of Object.entries((n && n.cast) || {})) {
     if (Array.isArray(c.windows) && Array.isArray(c.waypoints)) { if (!UNDC.cast.has(who)) UNDC.cast.set(who, []); UNDC.cast.get(who).push({ track: id, windows: c.windows, waypoints: c.waypoints }); }
+  }
+  UNDC.pairs = new Map(); UNDC.overrides = [];                     // (the watch-through: the file's pairs and overrides were read by nothing)
+  for (const [id, n] of Object.entries(d.numbers || {})) {
+    if (n && Array.isArray(n.pairs)) UNDC.pairs.set(id, n.pairs.filter(q => Array.isArray(q) && q.length === 2).map(q => q.map(String)));
+    if (n && Array.isArray(n.overrides)) for (const o of n.overrides) if (o && o.who && Array.isArray(o.now)) UNDC.overrides.push(Object.assign({ track: id }, o));
+  }
+  for (const [id, n] of Object.entries(d.numbers || {})) for (const [who, c] of Object.entries((n && n.cast) || {})) {
     for (const m of c.moves || []) add(who, Object.assign({}, m, { track: id }));
   }
   for (const [id, L] of Object.entries(d.scenes || {})) for (const m of L || []) add(m.who, Object.assign({}, m, { track: id }));
@@ -7683,8 +7704,10 @@ function undChoreoPaths() {
   let n = 0;
   for (const a of ACT.actors) {
     if (!a.pathRaw) a.pathRaw = a.path.slice();
-    let P = a.pathRaw.slice();
+    let P = a.pathRaw.map(p => Object.assign({}, p));
     for (const c of UNDC.cast.get(a.id) || []) {
+      for (const w of c.windows) if (w.retimeExit && Number.isFinite(+w.retimeExit.was) && Number.isFinite(+w.retimeExit.shift))   // the file's rule 1: her exit moved later first (und-08's town1: the kazoo in the kazoo bars)
+        for (const p of P) if (String(p.track) === c.track && +p.at >= +w.retimeExit.was - 0.01 && +p.at <= +w.retimeExit.was + 3) { p.at = +(+p.at + +w.retimeExit.shift).toFixed(3); UNDC.retimed = (UNDC.retimed || 0) + 1; }
       for (const w of c.windows) P = P.filter(p => !(String(p.track) === c.track && +p.at > +w.from && +p.at < +w.to));
       for (const w of c.waypoints) { const q = actCleanWp(Object.assign({}, w, { track: c.track })); q.ch = true; P.push(q); n++; }
     }
@@ -7730,6 +7753,47 @@ async function undChoreoLoad() {
   if (!UND_CHOREO_URL) return;
   try { const r = await fetch(UND_CHOREO_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UNDC.choreo = undChoreoRead(await r.json()); UNDC.err = null; UNDC.waypoints = undChoreoPaths(); console.info(`company: the choreography — ${UNDC.moveIds.length} moves, ${[...UNDC.choreo.values()].reduce((s, L) => s + L.length, 0)} entries for ${UNDC.choreo.size} bodies, ${UNDC.waypoints} waypoints`); }
   catch (e) { UNDC.choreo = null; UNDC.err = String(e.message || e); console.info(`company: no choreography file yet (${UND_CHOREO_URL}: ${UNDC.err}) — the business only`); }
+}
+// A principal's carriage (principals[id].posture: spine, head [rx, ry, rz], pel.drop) on whatever her body is doing; Dot's
+// releases through Act Two (her arc: frozen in Beethoven's Fifth, free by Shred)
+function undPosture(a, o, T) {
+  const pr = UNDC.principals[a.id], q = pr && pr.posture; if (!q) return;
+  const P = o.userData.body.userData.parts; if (!P || !P.spine) return;
+  let k = 1;
+  if (a.id === 'dot' && SHW.d && UND.d) { const it = UND.d.items[SHW.ti], ord = it ? UND.d.items.indexOf(it) : 0, i10 = UND.d.items.findIndex(x => x.id === 'und-10'), i14 = UND.d.items.findIndex(x => x.id === 'und-14'); if (i10 >= 0 && i14 > i10 && ord >= i10) k = THREE.MathUtils.clamp(1 - (ord - i10) / (i14 - i10), 0, 1); }
+  if (!k) return;
+  const add = (part, v) => { if (P[part] && Array.isArray(v)) { P[part].rotation.x += k * (+v[0] || 0); P[part].rotation.y += k * (+v[1] || 0); P[part].rotation.z += k * (+v[2] || 0); } };
+  add('spine', q.spine); add('head', q.head);
+  if (q.pel && P.pelvis) P.pelvis.position.y -= k * (+q.pel.drop || 0);
+}
+// Two bodies passing closer than UND_AVOID m (the choreographer's own count: 174 half-beat samples at 53 moments, 0.25–0.6 m)
+// each give half the difference, sideways, on the drawn body only (the pose and its time stay: pure, seek-safe). Not the
+// number's own `pairs` (the tango), not two in one partner move.
+const UND_AVOID = 0.6, uavP = new Map();
+function undAvoid() {
+  const L = ACT.actors.filter(a => a.obj.visible); if (L.length < 2) return;
+  const it = SHW.d && UND.d ? UND.d.items[SHW.ti] : null, pairs = (UNDC.pairs && it && UNDC.pairs.get(it.id)) || [];
+  const paired = (a, b) => pairs.some(([x, y]) => (x === a.id && y === b.id) || (x === b.id && y === a.id)) || ((a.obj.userData.pose || {}).dance || {}).mate === b || ((b.obj.userData.pose || {}).dance || {}).mate === a;
+  uavP.clear(); let n = 0;
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const A = L[i].obj.position, B = L[j].obj.position, dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
+    if (d >= UND_AVOID || d < 1e-4 || Math.abs(B.y - A.y) > 0.5 || paired(L[i], L[j])) continue;
+    const k = (UND_AVOID - d) / 2 / d, pa = uavP.get(L[i]) || [0, 0], pb = uavP.get(L[j]) || [0, 0];
+    pa[0] -= dx * k; pa[1] -= dz * k; pb[0] += dx * k; pb[1] += dz * k; uavP.set(L[i], pa); uavP.set(L[j], pb); n++;
+  }
+  for (const [a, v] of uavP) { a.obj.position.x += v[0]; a.obj.position.z += v[1]; }
+  UNDC.avoided = n;
+}
+// The overrides (the choreographer's record of where a formation moved someone off the blocking's mark): each one's body at
+// its moment, where the file says it now is → { n, near, far: [...] } (MIDTOWN.actors.und.overrides())
+function undOverridesCheck(tol = 0.6) {
+  const far = []; let n = 0;
+  for (const o of UNDC.overrides || []) {
+    const tr = SHW.d && SHW.d.byTrack.get(String(o.track)), a = ACT.actors.find(q => q.id === o.who); if (!tr || !a || !Number.isFinite(+o.blockingAt)) continue;
+    const p = actPose(a, tr.start + +o.blockingAt); if (!p || !p.visible) continue; n++;
+    const d = Math.hypot(p.x - o.now[0], p.z - o.now[1]); if (d > tol) far.push(`${o.who} ${o.track} @${o.blockingAt}: ${d.toFixed(2)} m off`);
+  }
+  return { n, near: n - far.length, far: far.slice(0, 30), farN: far.length };
 }
 function undCarriesGuitar(id, T) {                            // a guitar (or the bass) in her hands at T (the blocking's props)
   for (const p of ACT.props) {
@@ -7894,9 +7958,11 @@ function actUpdate(T) {
     if (held && o.visible && !p.co) p.dance = danceAt(a, T); // FV: the move she is in (pure: the moves, the beat grid, T)
     if (typeof o.userData.animate === 'function') { try { o.userData.animate(p, o); } catch (e) { /* a limb rig's own failure never stops the show */ } }
     if (RIG.parts && o.visible && o.userData.body.userData.parts) { try { danceApply(a, p, o); } catch (e) { console.warn('dance:', e); } }
+    if (VW_NATIVE && o.visible && UNDC.principals) undPosture(a, o, T);   // THE UNDERSTUDY: her own carriage (the choreographer's principals)
     cosDress(a, T);                                          // THE COSTUMES: the look she wears at T (after the limbs: a gown's arms)
     if (CO.on) coBubble(a);                                  // THE STAGE MANAGER: an answer's bubble over her head
   }
+  if (VW_NATIVE) undAvoid();                                 // THE UNDERSTUDY: two passing too close step round each other
   propUpdate(T);
   if (RIG.parts) { danceProps(T); handProps(); }             // FV: a prop hoisted or turned over by the dancer carrying it; GF: one in her hand                                             // after the actors: a carried prop rides with her pose
 }
@@ -8528,7 +8594,7 @@ buildLightsPanel = () => {
     M.actors = {
       get list() { return ACT.actors.map(a => ({ id: a.id, name: a.name, color: a.color, waypoints: a.path.length, pose: a.obj.userData.pose || null, visible: a.obj.visible })); },
       data: () => actData(), load: x => typeof x === 'string' ? actLoadFile(x) : actSetData(x, 'the console'),
-      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get dropped() { return UNDC.dropped || []; }, get moved() { return UNDC.moved || 0; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }) },   // THE UNDERSTUDY'S COMPANY ON STAGE
+      und: { business: on => { UNDC.business = on === undefined ? !UNDC.business : !!on; ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.business; }, get stats() { return UNDC.stats; }, get dropped() { return UNDC.dropped || []; }, get moved() { return UNDC.moved || 0; }, get choreo() { return UNDC.choreo ? Object.fromEntries(UNDC.choreo) : null; }, get err() { return UNDC.err; }, overrides: tol => undOverridesCheck(tol), get avoided() { return UNDC.avoided || 0; }, get retimed() { return UNDC.retimed || 0; }, reloadChoreo: () => undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; return UNDC.choreo ? UNDC.choreo.size : 0; }) },   // THE UNDERSTUDY'S COMPANY ON STAGE
       pose: (id, T = actNow()) => { const a = ACT.actors.find(x => x.id === id) || ACT.actors[id]; if (!a) return null; if (!a.c) a.c = actCompile(a); ACT.root.updateWorldMatrix(true, false); return actPose(a, T); },
       select: i => actSelect(typeof i === 'number' ? i : ACT.actors.findIndex(a => a.id === i)), place: (x, z, y) => actPlace(x, z, y ?? actFloor(x, z, 0)),
       floor: (x, z, ref = 0) => actFloor(x, z, ref), check: opts => actCheck(opts), panel: on => actPanel(on !== false), drop: on => actSetDrop(on !== false),
@@ -8600,8 +8666,11 @@ const COS = { on: !/[?&]costumes=0\b/.test(location.search), d: null, err: null,
   looks: new Map(), rgb: new Map(), v: 0 };
 
 const cosRGB = hex => { let c = COS.rgb.get(hex); if (!c) { c = new THREE.Color(hex); COS.rgb.set(hex, c); } return c; };   // linear (the page's colour management)
+const COS_FILL = { value: 0 };
 function cosMat() {
-  if (!COS.mat) { COS.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, side: THREE.DoubleSide }); COS.mat.name = 'costumes'; lxBodyMat(COS.mat); }
+  if (!COS.mat) { COS.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, side: THREE.DoubleSide }); COS.mat.name = 'costumes'; lxBodyMat(COS.mat);
+    const ob = COS.mat.onBeforeCompile;                     // THE FILL on a costume (its colours are per vertex, so not the emissive the plain bodies take: THE UNDERSTUDY'S LIGHT, undFill)
+    COS.mat.onBeforeCompile = sh => { ob(sh); sh.uniforms.uCosFill = COS_FILL; sh.fragmentShader = 'uniform float uCosFill;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uCosFill;\n#include <opaque_fragment>'); }; }
   return COS.mat;
 }
 function cosEmpty() {
@@ -21468,7 +21537,7 @@ function undDayPose(dt = 0) {
 function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
-    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get state() { return USC.state; }, check: undScenCheck, get ms() { return USC.ms; } }; }
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err)) undDayMarks();   // PLACES: once the blocking is in
   undNightPhase();                                                 // THE UNDERSTUDY'S NIGHT: from the end of the bows the day runs on past the show
@@ -21891,7 +21960,7 @@ function undWalkSeg(pts, t0, spd, task) {
    - DIMMED: the stage's materials go with the light on the stage (the washes, the house), the house's dressing with the house
      lights (undHouseK); a lamp's own glow is not dimmed. Lights of its own (realLights) are none: the engine lights it.
    MIDTOWN.vanWezel.scenery: { api, state, check(), stats } */
-const UND_SCEN = { snap: 20.9, fall: 1.2, reCollide: 0.02, lead: 8, walk: 1.4, wing: { sr: [88.6, 2.557, 7.0], sl: [65.4, 2.557, 7.0] }, rail: [61.4, 2.557, 8.5] };
+const UND_SCEN = { snap: 20.9, fall: 1.2, reCollide: 0.02, lead: 8, walk: 1.4, catch: 2.2, wing: { sr: [88.6, 2.557, 7.0], sl: [65.4, 2.557, 7.0] }, rail: [61.4, 2.557, 8.5] };
 const USC = { api: null, loading: false, err: null, state: null, ip: -1, lastCol: -1, mats: null, kS: -1, kH: -1, crew: [], ms: 0, built: false };
 function undScenLoad() {
   if (USC.loading || !PRODUCTION || !PRODUCTION.scenery) return;
@@ -21910,7 +21979,9 @@ function undScenBuild() {
   // the materials, by zone, their colours as built (a lamp's are its own)
   USC.mats = { stage: new Map(), house: new Map() };
   const zoneOf = o => { for (let p = o; p; p = p.parent) { if (p.name === 'understudy: house') return 'house'; if (p.name === 'understudy: stage') return 'stage'; } return 'stage'; };
-  const collect = () => A.group.traverse(o => { if (!o.isMesh || o.userData.lamp) return; const z = zoneOf(o); for (const m of [].concat(o.material)) if (m && m.color && !USC.mats.house.has(m) && !USC.mats.stage.has(m) && !m.blending) USC.mats[z].set(m, m.color.clone()); });
+  // (the watch-through: `!m.blending` was true of no material — NormalBlending is 1 — so nothing was ever dimmed. Only the UNLIT
+  // materials want it: the printed banners, screens and signs glowed at full through a blackout; a lit one takes the engine's light)
+  const collect = () => A.group.traverse(o => { if (!(o.isMesh || o.isInstancedMesh) || o.userData.lamp) return; const z = zoneOf(o); for (const m of [].concat(o.material)) if (m && m.color && m.isMeshBasicMaterial && m.blending !== THREE.AdditiveBlending && !USC.mats.house.has(m) && !USC.mats.stage.has(m)) USC.mats[z].set(m, m.color.clone()); });
   collect();
   if (A.ready) A.ready.then(() => { collect(); USC.kS = USC.kH = -1; colliderStale(); }, () => {});
   for (const e of A.lights) e.level0 = e.level;
@@ -21967,18 +22038,19 @@ function undScenTick(dt) {
 const uscV = new THREE.Vector3(), uscQ = { speed: 0, dist: 0, T: 0, turn: 0, turnK: 1, rise: 0, carry: null };
 // When each mover really moves (its window is from the interval's top): sampled once, 5 s apart, its piece's world position
 function undScenSample() {
-  const A = USC.api, keep = A.intermissionProgress, N = 180, P = A.movers.map(() => []);
+  const A = USC.api, keep = A.intermissionProgress, N = USC.N = 900, P = A.movers.map(() => []);   // (1 s apart: at 5 s a fast piece left its crew 19 m behind in one step — the watch-through)
   for (let k = 0; k <= N; k++) { A.intermissionProgress = k / N; A.group.updateMatrixWorld(true); A.movers.forEach((m, i) => { m.piece.getWorldPosition(uscV); P[i].push([uscV.x, uscV.y, uscV.z]); }); }
   A.intermissionProgress = keep;
   USC.moves = A.movers.map((m, i) => {
     const s = P[i]; let a = -1, b = -1;
     for (let k = 1; k <= N; k++) if (Math.hypot(s[k][0] - s[k - 1][0], s[k][1] - s[k - 1][1], s[k][2] - s[k - 1][2]) > 0.02) { if (a < 0) a = k - 1; b = k; }
-    return { m, i, pos: s, t0: a < 0 ? null : a * 900 / N, t1: b < 0 ? null : b * 900 / N, fly: (m.who || []).some(w => /^fly/.test(w)) || /flown|batten/i.test(m.how || ''), who: (m.who || []).length ? m.who : ['deck'] };
+    let jump = 0; for (let k = 1; k <= N; k++) jump = Math.max(jump, Math.hypot(s[k][0] - s[k - 1][0], s[k][2] - s[k - 1][2]));   // a piece that travels faster than anyone walks (snapped, or flown across) is worked from the wing
+    return { m, i, pos: s, t0: a < 0 ? null : a * 900 / N, t1: b < 0 ? null : b * 900 / N, fly: (m.who || []).some(w => /^fly/.test(w)) || /flown|batten/i.test(m.how || '') || jump > 2.2 * 900 / N, who: (m.who || []).length ? m.who : ['deck'] };
   }).filter(x => x.t0 !== null);
   const roles = [...new Set(USC.moves.flatMap(x => x.who))].sort();
   USC.roles = roles;
 }
-const uscAt = (x, T) => { const k = THREE.MathUtils.clamp(T / 5, 0, 180), k0 = Math.floor(k), k1 = Math.min(180, k0 + 1), u = k - k0, a = x.pos[k0], b = x.pos[k1]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
+const uscAt = (x, T) => { const N = USC.N || 180, k = THREE.MathUtils.clamp(T * N / 900, 0, N), k0 = Math.floor(k), k1 = Math.min(N, k0 + 1), u = k - k0, a = x.pos[k0], b = x.pos[k1]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
 // The changeover's crew: each role of the movers' `who` is one of the day's crew; a pure function of the interval's progress
 function undScenCrew(W) {
   const on = W.s === 'intermission' && UDAY.built;
@@ -21988,18 +22060,31 @@ function undScenCrew(W) {
   const T = W.ip * 900, lead = UND_SCEN.lead, vis = !!(vwBack && vwBack.shown);
   USC.roles.forEach((role, ri) => {
     const c = crew[ri % crew.length]; if (!c) return;
-    const mine = USC.moves.filter(x => x.who.includes(role)), cur = mine.find(x => T >= x.t0 && T <= x.t1), next = mine.find(x => x.t0 > T), last = [...mine].reverse().find(x => x.t1 < T);
+    // her movers in TIME order (the file's order let `next` and `last` pick a later piece over an earlier one: 8–20 m jumps in
+    // the watch-through); a flown or snapped piece in a deck role's list is not walked with
+    const all = USC.moves.filter(x => x.who.includes(role)).sort((a, b) => a.t0 - b.t0), mine = all.every(x => x.fly) ? all : all.filter(x => !x.fly);
+    const cur = mine.find(x => T >= x.t0 && T <= x.t1), next = mine.find(x => x.t0 > T), last = mine.filter(x => x.t1 < T).sort((a, b) => b.t1 - a.t1)[0];
     const fly = mine.length && mine.every(x => x.fly), side = ri % 2 ? 1 : -1, wing = UND_SCEN.wing[ri % 2 ? 'sr' : 'sl'];
+    const floorY = q => q[1] < VWS.deck - 0.25 ? q[1] : VWS.deck;   // a piece's own floor (the lift, the house), else the deck
+    const ox = side * (0.55 + 0.55 * ((ri >> 1) % 3)), oz = -0.45 - 0.5 * ((ri >> 1) % 2);   // her own side of the piece (several roles on one piece stood in one body: the watch-through)
     let at, face = null, speed = 0, work = false;
     if (fly) { at = [UND_SCEN.rail[0], VWS.deck, UND_SCEN.rail[2] + ri * 0.7 - 1]; face = -Math.PI / 2; work = !!cur; }
-    else if (cur) { const q = uscAt(cur, T), q2 = uscAt(cur, T + 0.5); at = [q[0] + side * 0.55, VWS.deck, q[2] - 0.45]; face = Math.atan2(q[0] - at[0], q[2] - at[2]); speed = Math.min(1.8, Math.hypot(q2[0] - q[0], q2[2] - q[2]) / 0.5); work = speed < 0.15; }
+    else if (cur) { const q = uscAt(cur, T), q2 = uscAt(cur, T + 0.5); at = [q[0] + ox, floorY(q), q[2] + oz]; face = Math.atan2(q[0] - at[0], q[2] - at[2]); speed = Math.min(1.8, Math.hypot(q2[0] - q[0], q2[2] - q[2]) / 0.5); work = speed < 0.15; }
     else {
+      // between pieces: from the last one's end (or the wing) to the next one's start (or back to the wing), at a walk (UND_SCEN.walk), arriving as it starts
       const from = last ? uscAt(last, last.t1) : wing, to = next ? uscAt(next, next.t0) : wing, t0 = last ? last.t1 : 0, t1 = next ? next.t0 : 900;
-      const go = Math.min(lead, (t1 - t0) / 2), u = THREE.MathUtils.clamp((T - (t1 - go)) / Math.max(0.1, go), 0, 1), u2 = next ? u : THREE.MathUtils.clamp((T - t0) / Math.max(0.1, go), 0, 1);
-      const A0 = [from[0] + side * 0.55, from[2] - 0.45], B0 = [to[0] + side * 0.55, to[2] - 0.45], k = next ? u : u2;
-      at = [A0[0] + (B0[0] - A0[0]) * k, VWS.deck, A0[1] + (B0[1] - A0[1]) * k]; speed = k > 0 && k < 1 ? Math.hypot(B0[0] - A0[0], B0[1] - A0[1]) / Math.max(0.1, go) : 0;
+      const A0 = [from[0] + ox, from[2] + oz], B0 = [to[0] + ox, to[2] + oz], dist = Math.hypot(B0[0] - A0[0], B0[1] - A0[1]);
+      const go = Math.min(Math.max(1, dist / UND_SCEN.walk), Math.max(0.1, t1 - t0)), s0 = next ? t1 - go : t0, k = THREE.MathUtils.clamp((T - s0) / go, 0, 1);
+      const yA = floorY(from), yB = floorY(to);
+      at = [A0[0] + (B0[0] - A0[0]) * k, yA + (yB - yA) * k, A0[1] + (B0[1] - A0[1]) * k]; speed = k > 0 && k < 1 ? dist / go : 0;
       face = speed > 0 ? Math.atan2(B0[0] - A0[0], B0[1] - A0[1]) : Math.PI;
     }
+    // never a step faster than a quick walk (UND_SCEN.catch m/s): where the piece she works jumps (a snapped wagon, a store
+    // reset) or her next piece is far, she walks there; a seek (the interval's clock jumping) lands her at once
+    const sp = c.scen && Math.abs(T - c.scen.T) < 2 ? c.scen : null;
+    if (sp) { const dT = Math.abs(T - sp.T), dx = at[0] - sp.p[0], dy = at[1] - sp.p[1], dz = at[2] - sp.p[2], d = Math.hypot(dx, dz), mx = UND_SCEN.catch * Math.max(dT, 1e-3);
+      if (d > mx) { const f = mx / d; at = [sp.p[0] + dx * f, sp.p[1] + dy * Math.min(1, f * 1.5), sp.p[2] + dz * f]; face = Math.atan2(dx, dz); speed = Math.max(speed, UND_SCEN.walk); work = false; } }
+    c.scen = { T, p: at.slice() };
     c.change = true; const g = c.g; g.visible = vis; if (!vis) return;
     undDayDress(c); g.position.set(at[0], at[1], at[2]); g.rotation.set(0, face ?? 0, 0);
     uscQ.speed = speed; uscQ.dist = T * Math.min(1.4, speed); uscQ.T = T;
