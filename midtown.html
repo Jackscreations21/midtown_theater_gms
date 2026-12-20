@@ -1375,9 +1375,9 @@ const LX_OFF = { value: new THREE.Vector3() };
 // and uK, the lens's radius over R, narrows the lens end in the vertex shader, so frustum culling still sees the true size.
 const LX_BEAM_VS = `
 uniform float uK;
-varying vec3 vWpos; varying vec3 vWnorm; varying vec2 vUv;
+varying vec3 vWpos; varying vec3 vWnorm; varying vec2 vUv; varying vec3 vAxis;
 void main(){
-  vUv = uv;
+  vUv = uv; vAxis = normalize(modelMatrix[2].xyz);
   vec3 p = vec3(position.xy * mix(uK, 1.0, position.z), position.z);
   vec4 wp = modelMatrix * vec4(p, 1.0);
   vWpos = wp.xyz;
@@ -1401,7 +1401,11 @@ const LX_BEAM_FILL = { core: 0.6, rim: 0.35, far: 0.3, end: 0.85, gobo: 0.4 };
 const LX_BEAM_FS = `
 uniform vec3 uColor; uniform float uInt; uniform float uHaze; uniform float uTime;
 uniform sampler2D uGobo; uniform float uUseGobo; uniform float uGoboRot; uniform vec3 uOff;
-varying vec3 vWpos; varying vec3 vWnorm; varying vec2 vUv;
+uniform vec4 uX; uniform sampler2D uDepth; uniform mat4 uInvPV; uniform vec2 uRes;   // THE UNDERSTUDY'S AIR (LX_BEAM_X): soft edges, drift, gain, saturation
+varying vec3 vWpos; varying vec3 vWnorm; varying vec2 vUv; varying vec3 vAxis;
+float bvn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 o = vec2(1.0, 0.0);
+  #define BH(q) fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453)
+  return mix(mix(mix(BH(i), BH(i + o.xyy), f.x), mix(BH(i + o.yxy), BH(i + o.xxy), f.x), f.y), mix(mix(BH(i + o.yyx), BH(i + o.xyx), f.x), mix(BH(i + o.yxx), BH(i + o.xxx), f.x), f.y), f.z); }
 void main(){
   float along = vUv.y;                       // 0 = lens, 1 = far end
   // under house 1's stage floor (THE ORCHESTRA PIT): a cone that lands on the deck at a slant dips its far rim below it, which
@@ -1414,7 +1418,15 @@ void main(){
     * mix(1.0, ${LX_BEAM_FILL.far.toFixed(3)}, along * sqrt(along))    // dimmer away from the lens
     * smoothstep(0.0, 0.07, along)           // hide the hard apex
     * (1.0 - smoothstep(${LX_BEAM_FILL.end.toFixed(3)}, 1.0, along));  // and the hard end
+  i *= uX.z;
+  if (uX.x > 0.5) i *= mix(1.0, 0.3, smoothstep(0.55, 0.95, dot(vAxis, normalize(cameraPosition - vWpos))));   // looking up the beam into the lens: the shaft's chord runs long and burns white; the glare says it
   if (i < 0.006) discard;
+  if (uX.x > 0.5) {                          // soft where it meets the scenery: no hard line where a cone passes into a piece
+    vec2 sv = gl_FragCoord.xy / uRes; float dS = texture2D(uDepth, sv).r;
+    if (dS < 1.0) { vec4 hh = uInvPV * vec4(vec3(sv, dS) * 2.0 - 1.0, 1.0); float gap = length(hh.xyz / hh.w - cameraPosition) - length(vWpos - cameraPosition); i *= smoothstep(0.0, 1.2, gap); }
+  }
+  if (uX.y > 0.0) i *= mix(1.0, 0.45 + 1.1 * bvn(vWpos * 0.9 + vec3(uTime * 0.11, -uTime * 0.07, uTime * 0.09)), uX.y);   // the haze drifting through it
+  if (i < 0.004) discard;
   vec2 c = floor(vUv * vec2(60.0, 140.0)) + floor(uTime * 7.0);
   i *= 0.85 + 0.15 * fract(sin(dot(c, vec2(41.3, 289.1))) * 43758.5453);   // dust drifting through it
   if (uUseGobo > 0.5) {                      // the gobo's shafts (agent H): a shaft keeps its bearing all down the cone, so the wall at
@@ -1423,7 +1435,8 @@ void main(){
     float g = texture2D(uGobo, 0.5 + gd * 0.16).r + texture2D(uGobo, 0.5 + gd * 0.28).r + texture2D(uGobo, 0.5 + gd * 0.38).r;
     i *= mix(1.0, 0.25 + g * 0.42, ${LX_BEAM_FILL.gobo.toFixed(3)});
   }
-  gl_FragColor = linearToOutputTexel(vec4(uColor * i, i));
+  vec3 bc = mix(vec3(dot(uColor, vec3(0.2126, 0.7152, 0.0722))), uColor, uX.w);
+  gl_FragColor = linearToOutputTexel(vec4(max(bc, 0.0) * i, i));
 }`;
 const LX_BEAM_GEO = new THREE.CylinderGeometry(1, 1, 1, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5);   // uv.y 0 at the lens (z 0), 1 at the far end
 // The pool: the gobo PROJECTED from the lens onto whatever surface is there — a deferred decal. Each frame that shows a pool
@@ -1503,9 +1516,11 @@ const LX_BODY_ON = { get value() { return LXACC.quad && LXACC.quad.visible ? 1 :
 function lxBodyMat(m) {
   m.userData.lxBody = true;
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uLxAcc: LXACC.uAcc, uLxRes: LXDEP.uRes, uLxOn: LX_BODY_ON });
-    sh.fragmentShader = 'uniform sampler2D uLxAcc; uniform vec2 uLxRes; uniform float uLxOn;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+    Object.assign(sh.uniforms, { uLxAcc: LXACC.uAcc, uLxRes: LXDEP.uRes, uLxOn: LX_BODY_ON, uAirKey: UAIR_BODY.key, uAirKeyDir: UAIR_BODY.keyDir, uAirRim: UAIR_BODY.rim });
+    sh.fragmentShader = 'uniform sampler2D uLxAcc; uniform vec2 uLxRes; uniform float uLxOn; uniform vec3 uAirKey; uniform vec3 uAirKeyDir; uniform vec3 uAirRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
       `if (uLxOn > 0.5) outgoingLight += ${LX_BODY.k.toFixed(3)} * texture2D(uLxAcc, gl_FragCoord.xy / uLxRes).rgb;   // the pools (LX_BODY)
+{ vec3 aN = normalize(normal); float aV = clamp(dot(aN, normalize(vViewPosition)), 0.0, 1.0); float aUp = (vec4(aN, 0.0) * viewMatrix).y;   // THE UNDERSTUDY'S AIR: a key from the front, a rim from behind
+  outgoingLight += diffuseColor.rgb * uAirKey * (0.25 + 0.75 * max(dot(aN, uAirKeyDir), 0.0)) + uAirRim * pow(1.0 - aV, 3.0) * (0.35 + 0.65 * clamp(aUp + 0.3, 0.0, 1.0)); }
 #include <opaque_fragment>`);
   };
   return m;
@@ -1525,21 +1540,22 @@ void main(){
 // its beam's direction — a lens seen from behind does not glare.
 const LX_HALO_VS = `
 attribute vec3 aColor; attribute vec3 aDir;
-uniform float uScale; uniform float uSize;
+uniform float uScale; uniform float uSize; uniform float uStar2;
 varying vec3 vC;
 void main(){
   float k = smoothstep(-0.05, 0.5, dot(aDir, normalize(cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz)));   // world: the group may stand moved off (LX_OFF)
   vC = aColor * k;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   if (max(max(vC.r, vC.g), vC.b) < 0.002) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; return; }   // dark: off screen
-  gl_PointSize = max(1.5, uSize * uScale / -mv.z);
+  gl_PointSize = max(1.5, uSize * uScale / -mv.z) * (1.0 + 0.7 * uStar2);
   gl_Position = projectionMatrix * mv;
 }`;
 const LX_HALO_FS = `
-varying vec3 vC;
+varying vec3 vC; uniform float uStar;
 void main(){
-  float r = length(gl_PointCoord - 0.5) * 2.0;
+  vec2 q = gl_PointCoord - 0.5; float r = length(q) * 2.0;
   float a = 1.0 - smoothstep(0.0, 1.0, r); a *= a;
+  if (uStar > 0.0) a += uStar * (exp(-abs(q.y) * 80.0) * (1.0 - smoothstep(0.0, 0.5, abs(q.x))) * 0.45 + exp(-abs(q.x) * 90.0) * (1.0 - smoothstep(0.0, 0.5, abs(q.y))) * 0.2);   // THE UNDERSTUDY'S AIR: the lens's star
   if (a < 0.004) discard;
   gl_FragColor = linearToOutputTexel(vec4(vC * a, 1.0));
 }`;
@@ -1581,7 +1597,7 @@ function lxInit() {
   hg.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   hg.setAttribute('aDir', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   LX.halo = new THREE.Points(hg, new THREE.ShaderMaterial({ vertexShader: LX_HALO_VS, fragmentShader: LX_HALO_FS,
-    uniforms: { uScale: { value: 600 }, uSize: { value: LX_HALO.size } }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    uniforms: { uScale: { value: 600 }, uSize: { value: LX_HALO.size }, uStar: LX_HALO_STAR, uStar2: LX_HALO_STAR }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   LX.halo.name = 'lx glare'; LX.halo.frustumCulled = false; LX.halo.raycast = () => {};
   LX.group.add(LX.halo);
   // the pools' sum, added once over the frame (LXACC): one triangle covering the screen, shown only when lxDepthPass filled it
@@ -1602,7 +1618,7 @@ function lxInit() {
     if (lens && lens.geometry) { lens.geometry.computeBoundingBox(); const b = lens.geometry.boundingBox; lensR = Math.max(b.max.x - b.min.x, b.max.y - b.min.y) / 2; }
     const beam = new THREE.Mesh(LX_BEAM_GEO, new THREE.ShaderMaterial({ vertexShader: LX_BEAM_VS, fragmentShader: LX_BEAM_FS,
       uniforms: { uColor: { value: new THREE.Color() }, uInt: { value: 0 }, uHaze: LX_HAZE_U, uTime: LX_TIME,
-        uGobo: { value: lxGoboTexture(0) }, uUseGobo: { value: 0 }, uK: { value: 0.1 }, uOff: LX_OFF },
+        uGobo: { value: lxGoboTexture(0) }, uUseGobo: { value: 0 }, uK: { value: 0.1 }, uOff: LX_OFF, uX: LX_BEAM_X, uDepth: LXDEP.uDepth, uInvPV: LXDEP.uInvPV, uRes: LXDEP.uRes },
       // BackSide: the cone's far half only — one layer of blending a beam instead of two (p4 drew both), and it still draws
       // with the eye inside the cone. Its strength is made up in LX_BEAM_GAIN.
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide }));
@@ -1855,6 +1871,7 @@ function lxAlbedoOf(m) {
 function lxDepthPass() {
   let any = false;
   for (const r of LX.recs) if (r.pool.visible) { any = true; break; }
+  if (UAIR.on && UAIR.light) any = true;                     // THE UNDERSTUDY'S AIR lights through this pass too
   if (LXACC.quad) LXACC.quad.visible = false;
   if (!any || !LX.group.visible) return;
   const t0 = performance.now();
@@ -5509,7 +5526,7 @@ buildLightsPanel = () => {
       get tracks() { return SHW.d ? SHW.d.tracks.map(t => ({ id: t.id, title: t.title, len: t.len, start: t.start, pre: t.pre, post: Number.isFinite(t.post) ? t.post : 'open', hold: t.hold, audio: SHW.files.has(t.i) ? SHW.files.get(t.i).name : null })) : []; },
       check: opts => showCheck(opts), matchFiles: files => showMatchFiles(files), parseName: name => { const p = showParseFile({ name, webkitRelativePath: name }); return { disc: p.disc, n: p.n, rest: p.rest }; },
       get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS, production: PRODUCTION ? PRODUCTION.key : null,
-      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); return undState().houseMusic; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX },   // THE UNDERSTUDY'S EVENING
+      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); return undState().houseMusic; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR },   // THE UNDERSTUDY'S EVENING
       beatAt: (id, t) => beatAt(id, t), beatTime: (id, b) => beatTime(id, b), get beats() { return BEAT.d; },   // FV: the beat grid
       get announce() { return ANN.d ? { url: ANN.d.url, gap: ANN.d.gap, on: ANN.on, t: ANN.el ? ANN.el.currentTime : null, len: ANN.el ? ANN.el.duration : null, paused: ANN.el ? ANN.el.paused : null } : null; },   // THE ANNOUNCEMENT, for the console
       get exit() { return EXM.d ? { url: EXM.d.url, track: SHW.d.tracks[EXM.d.ti].id, at: EXM.d.at, t: EXM.el ? EXM.el.currentTime : null, paused: EXM.el ? EXM.el.paused : null } : null; },   // THE EXIT MUSIC, for the console
@@ -5573,6 +5590,7 @@ function undShow(pl, L) {
   // the lighting file's cues onto these tracks (each names an item id), its vocabulary as the eos file (THE UNDERSTUDY'S LIGHT)
   const cues = L && L.show && Array.isArray(L.show.cues) ? L.show.cues.map(c => Object.assign({}, c, { track: ids[c.track] || c.track })) : [];
   undFocusClear(L, cues);
+  UAIR.d = L && L.atmos && typeof L.atmos === 'object' ? L.atmos : null; UAIR.colours = L && L.colours || {}; UAIR_FC.clear(); UAIR.key = '';   // THE UNDERSTUDY'S AIR
   const eos = L && L.eos ? Object.assign({}, L.eos, { cues: [], practicals: L.practicals || {} }) : { channels: {}, groups: {}, cues: [] };
   return [eos, { album: (pl && pl.title) || '', tracks, cues, playlist: pl, follow: (L && L.follow) || null, ids }];
 }
@@ -5875,6 +5893,7 @@ function undFxClear(fade = 0) {
 function undLightTick(dt) {
   if (!UNDL.cues.length) return;
   undUnitsShown();
+  undAir(dt);                                                // THE UNDERSTUDY'S AIR (on and off with the show)
   if (!SHW.on || !SHW.d) { if (UNDL.on.size) UNDL.on.clear(); UNDL.cur = -2; undFill(); return; }
   const t0 = performance.now(), D = SHW.d, ci = SHW.cue, C = UNDL.cues[ci] || null, T = showT(), tr = D.tracks[SHW.ti];
   // the house and the haze
@@ -5965,7 +5984,383 @@ function undPractical(ch) { const p = SHW.on ? SHW.ch.get(showKey(ch)) : null; r
 function undLightState() {
   const C = UNDL.cues[SHW.cue] || null, it = UND.d && UND.d.items[SHW.ti];
   return { cues: UNDL.cues.length, units: LX.recs.length, native: VW_NATIVE, house: +UNDL.house.toFixed(3), houseK: undHouseK(), haze: +LX.hazeBase.toFixed(3), hazeWanted: C ? C.haze : null, fx: C ? C.fx : null, frozen: UNDL.frozen,
-    rock: UNDL.auto, beat: it ? undBeat(it.id) : null, moving: UNDL.on.size, act: UNDL.act, ms: +UNDL.ms.toFixed(2), lit: LX.recs.filter(r => r.st.level > 0.01).length };
+    rock: UNDL.auto, beat: it ? undBeat(it.id) : null, moving: UNDL.on.size, act: UNDL.act, ms: +UNDL.ms.toFixed(2), lit: LX.recs.filter(r => r.st.level > 0.01).length, air: undAirState() };
+}
+
+/* ---- THE UNDERSTUDY'S AIR (the lighting designer's pass, 2026-12-20; Jack: "make the lighting and stage look better")
+   What the 73 units cannot do by themselves on this stage, drawn by the engine's own deferred machinery (THE LIGHTING ENGINE's
+   depth and albedo pass, LXDEP / LXACC) and a few frame-wide terms, all a pure function of the show clock (seek-safe):
+   - THE SOURCES (UAIR_LIGHT_FS): up to UAIR_N lights a frame, each a point or a soft spot with a range, that light whatever
+     surface is there (the depth's own normal, × its albedo; no shadows) — summed into LXACC with the pools, so the set and the
+     bodies take them alike: (1) the scenery's PRACTICALS (work lights, the SM desk lamp, the scaffold lamps, the dock bulkhead,
+     the locker tube, the truss PARs…) at their lamps' own levels: a lamp now lights what is near it; (2) the LOOK's designed
+     sources (assets/understudy-lighting.json `atmos.sources`, in the scenery's frame: x stage right +, y over the deck, z
+     upstage +): the blue running lights in the wings, side light from the booms, the concert's spill through the set, the night
+     through the dock door, the stage's spill onto the front rows; (3) SPECIALS: a soft front special on each singer the look
+     names (`who`), following her body every frame. Plus a soft AMBIENT over the stage (the backstage running light) and one
+     over the house, and the MIRROR BALL's dots turning round the room (practical 115).
+   - THE AIR (UAIR_HAZE_FS, the main pass): the haze lit by the look — the length of each view ray inside the stage's box
+     (and, fainter, the house's), clipped at the scene's depth, × the look's haze colour: depth, glow, the room full of light.
+   - THE BODIES (lxBodyMat): a key from the front and a rim from behind (the look's `key` and `rim`), so a performer stands out
+     of a bright backdrop.
+   - THE BEAMS (LX_BEAM_X): soft where they meet scenery (the depth), drifting haze through them, a gain and saturation per act.
+   - THE GLOW (undBloom): a cheap bloom over the finished frame (bright → quarter size → blurred → added) and star glare on
+     the lenses (LX_HALO's uStar). MIDTOWN.show.light.quality(0|1|2): 0 none of the extras' cost (no bloom), 1 the default.
+   - THE HITS (`atmos.hits`): strobes, blinders, pyro and confetti on the accents, each a pure function of the seconds since it.
+   The LOOK of a moment: `atmos.items[item id]` is a list of keyframes { at, look, fade }; a look is `atmos.looks[name]`
+   over its act's base (`atmos.base.act1` / `act2`). Every number in a look blends over the keyframe's fade. */
+const UAIR_N = 28;
+const UAIR = { d: null, on: false, q: 1, light: null, haze: null, src: [], look: null, key: '', ms: 0, n: 0, hitK: 0, pyro: null, conf: null, bloomMs: 0,
+  P: [...Array(UAIR_N)].map(() => new THREE.Vector4()), C: [...Array(UAIR_N)].map(() => new THREE.Vector4()), D: [...Array(UAIR_N)].map(() => new THREE.Vector4()),
+  U: null, HU: null };
+const UAIR_OFF = new THREE.Vector3(77.0, 2.557, 0);           // the scenery's frame → world (THE UNDERSTUDY'S SCENERY places its group here)
+// the body terms (lxBodyMat): key colour, key direction (view space, set each frame), rim colour; zero off the Van Wezel's show
+const UAIR_BODY = { key: { value: new THREE.Color(0, 0, 0) }, keyDir: { value: new THREE.Vector3(0, 0, 1) }, rim: { value: new THREE.Color(0, 0, 0) } };
+// the beams' extras: x soft edges (1 on), y haze drift, z gain, w saturation — (0, 0, 1, 1) is the engine as it was
+const LX_BEAM_X = { value: new THREE.Vector4(0, 0, 1, 1) };
+const LX_HALO_STAR = { value: 0 };
+const UAIR_LIGHT_FS = `
+uniform sampler2D uDepth; uniform sampler2D uAlbedo; uniform mat4 uInvPV; uniform vec2 uRes;
+uniform vec4 uP[${UAIR_N}]; uniform vec4 uC[${UAIR_N}]; uniform vec4 uD[${UAIR_N}]; uniform int uN;
+uniform vec3 uAmb; uniform vec3 uAmbH; uniform vec3 uBoxA; uniform vec3 uBoxB; uniform vec3 uHouseA; uniform vec3 uHouseB;
+uniform vec4 uBall; uniform vec3 uBallC; uniform float uBallT; uniform float uBodyK; uniform vec3 uFlash; uniform float uLip;
+vec3 at(vec2 sv){ float d = texture2D(uDepth, sv).r; vec4 h = uInvPV * vec4(vec3(sv, d) * 2.0 - 1.0, 1.0); return h.xyz / h.w; }
+float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float boxK(vec3 p, vec3 a, vec3 b, float soft){ vec3 q = min(p - a, b - p); return smoothstep(0.0, soft, min(q.x, min(q.y, q.z))); }
+void main(){
+  vec2 sv = gl_FragCoord.xy / uRes;
+  float dep = texture2D(uDepth, sv).r;
+  if (dep >= 1.0) discard;
+  vec3 W = at(sv);
+  vec2 px = 1.0 / uRes;
+  vec3 l = at(sv - vec2(px.x, 0.0)) - W, r = at(sv + vec2(px.x, 0.0)) - W, d = at(sv - vec2(0.0, px.y)) - W, u = at(sv + vec2(0.0, px.y)) - W;
+  vec3 ex = dot(l, l) < dot(r, r) ? -l : r, ey = dot(d, d) < dot(u, u) ? -d : u;
+  vec3 n = normalize(cross(ex, ey)); if (dot(n, cameraPosition - W) < 0.0) n = -n;
+  vec3 L = uAmb * boxK(W, uBoxA, uBoxB, 1.5) * (0.55 + 0.45 * max(n.y, 0.0)) + uAmbH * boxK(W, uHouseA, uHouseB, 2.0) * (0.6 + 0.4 * max(n.y, 0.0));
+  L += uFlash * boxK(W, uBoxA - vec3(6.0, 2.0, 22.0), uBoxB + vec3(6.0, 4.0, 0.0), 3.0) * (0.35 + 0.65 * max(dot(n, normalize(vec3(0.0, 0.6, -1.0))), 0.0));
+  for (int i = 0; i < ${UAIR_N}; i++) {
+    if (i >= uN) break;
+    vec3 dv = uP[i].xyz - W; float dist = length(dv), R = abs(uP[i].w);
+    if (dist >= R) continue;
+    if (uP[i].w < 0.0 && W.z < uLip) continue;               // a stage-only source: nothing on the house side of the lip (the pit's boards)
+    vec3 ld = dv / max(dist, 1e-3);
+    float c = (dot(n, ld) + 0.15) / 1.15;                  // a little wrap: a soft source
+    if (c <= 0.0) continue;
+    float w = dist / R; w *= w; w = 1.0 - w * w; w *= w;     // a soft window to 0 at the range
+    float att = w / (1.0 + dist * dist * uC[i].w);
+    float sp = 1.0;
+    if (uD[i].w > -1.5) { float cs = dot(-ld, uD[i].xyz); sp = smoothstep(uD[i].w, mix(uD[i].w, 1.0, 0.55), cs); }
+    L += uC[i].rgb * c * att * sp;
+  }
+  if (uBall.w > 0.0) {                                     // the mirror ball's dots, turning
+    vec3 v = W - uBall.xyz; float dd = length(v); v /= dd;
+    float cs = cos(uBallT), sn = sin(uBallT); v = vec3(cs * v.x - sn * v.z, v.y, sn * v.x + cs * v.z);
+    vec2 g = vec2(atan(v.z, v.x) * 15.28, asin(clamp(v.y, -1.0, 1.0)) * 15.28);
+    vec2 cell = floor(g), f = fract(g) - 0.5;
+    float spot = step(0.42, hash2(cell)) * smoothstep(0.30, 0.12, length(f)) * step(v.y, 0.35);
+    L += uBallC * uBall.w * spot * clamp(dot(n, -v) + 0.2, 0.0, 1.0) * 18.0 / (10.0 + dd * dd * 0.12);
+  }
+  vec4 A = texture2D(uAlbedo, sv);
+  vec3 alb = A.rgb; float al = dot(alb, vec3(0.2126, 0.7152, 0.0722));
+  bool body = A.a <= ${((1 + LX_BODY.flag) / 2).toFixed(3)};
+  if (!body) alb *= mix(2.0, 1.0, smoothstep(0.004, 0.06, al));   // (half the pools' lift of a black texture: a soft source over the whole deck read as a lit floor)
+  vec3 col = L * alb * (body ? uBodyK : 1.0);
+  gl_FragColor = linearToOutputTexel(vec4(col, 1.0));
+}`;
+const UAIR_HAZE_FS = `
+uniform sampler2D uDepth; uniform mat4 uInvPV; uniform vec2 uRes; uniform vec3 uBoxA; uniform vec3 uBoxB; uniform vec3 uHouseA; uniform vec3 uHouseB;
+uniform vec3 uHz; uniform vec3 uHzH; uniform float uTime; uniform sampler2D uAcc; uniform float uAccK;
+vec2 slab(vec3 o, vec3 dir, vec3 a, vec3 b){ vec3 inv = 1.0 / dir; vec3 t0 = (a - o) * inv, t1 = (b - o) * inv; vec3 lo = min(t0, t1), hi = max(t0, t1); return vec2(max(lo.x, max(lo.y, lo.z)), min(hi.x, min(hi.y, hi.z))); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = fract(sin(dot(i, vec3(12.9898, 78.233, 37.719))) * 43758.5453), b = fract(sin(dot(i + vec3(1,0,0), vec3(12.9898, 78.233, 37.719))) * 43758.5453),
+        c = fract(sin(dot(i + vec3(0,1,0), vec3(12.9898, 78.233, 37.719))) * 43758.5453), d = fract(sin(dot(i + vec3(1,1,0), vec3(12.9898, 78.233, 37.719))) * 43758.5453),
+        e = fract(sin(dot(i + vec3(0,0,1), vec3(12.9898, 78.233, 37.719))) * 43758.5453), g = fract(sin(dot(i + vec3(1,0,1), vec3(12.9898, 78.233, 37.719))) * 43758.5453),
+        h = fract(sin(dot(i + vec3(0,1,1), vec3(12.9898, 78.233, 37.719))) * 43758.5453), k = fract(sin(dot(i + vec3(1,1,1), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), mix(mix(e, g, f.x), mix(h, k, f.x), f.y), f.z); }
+void main(){
+  vec2 sv = gl_FragCoord.xy / uRes;
+  float dep = min(texture2D(uDepth, sv).r, 0.99999);
+  vec4 h = uInvPV * vec4(vec3(sv, dep) * 2.0 - 1.0, 1.0); vec3 W = h.xyz / h.w;
+  vec3 o = cameraPosition, dir = W - o; float len = length(dir); dir /= len;
+  vec2 s = slab(o, dir, uBoxA, uBoxB); float a = clamp(min(s.y, len) - max(s.x, 0.0), 0.0, 60.0);
+  vec2 s2 = slab(o, dir, uHouseA, uHouseB); float b = clamp(min(s2.y, len) - max(s2.x, 0.0), 0.0, 80.0);
+  vec3 m = o + dir * (max(s.x, 0.0) + 0.5 * a);           // the haze's drift at the middle of the chord
+  float nz = 0.65 + 0.7 * vn(m * 0.35 + vec3(uTime * 0.05, -uTime * 0.03, uTime * 0.04));
+  // the air glows where the light is: the light on what is behind it (LXACC, four taps wide), plus the look's own haze colour
+  vec2 o = 24.0 / uRes; vec3 acc = (texture2D(uAcc, sv + vec2(o.x, o.y)).rgb + texture2D(uAcc, sv + vec2(-o.x, o.y)).rgb + texture2D(uAcc, sv + vec2(o.x, -o.y)).rgb + texture2D(uAcc, sv - o).rgb) * 0.25;
+  vec3 c = (uHz + min(acc, vec3(0.6)) * uAccK) * (1.0 - exp(-a * 0.06)) * nz + uHzH * (1.0 - exp(-b * 0.03));
+  if (max(c.r, max(c.g, c.b)) < 0.002) discard;
+  gl_FragColor = linearToOutputTexel(vec4(c, 1.0));
+}`;
+const UAIR_FULL_VS = `void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+function undAirBuild() {
+  if (UAIR.light || !LX.group) return;
+  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+  const v3 = (x, y, z) => ({ value: new THREE.Vector3(x, y, z) });
+  UAIR.U = { uDepth: LXDEP.uDepth, uAlbedo: LXDEP.uAlbedo, uInvPV: LXDEP.uInvPV, uRes: LXDEP.uRes, uP: { value: UAIR.P }, uC: { value: UAIR.C }, uD: { value: UAIR.D }, uN: { value: 0 },
+    uAmb: v3(0, 0, 0), uAmbH: v3(0, 0, 0), uBoxA: v3(0, 0, 0), uBoxB: v3(1, 1, 1), uHouseA: v3(0, 0, 0), uHouseB: v3(1, 1, 1), uBall: { value: new THREE.Vector4() }, uBallC: v3(1, 1, 1), uBallT: { value: 0 }, uBodyK: { value: 3 }, uFlash: v3(0, 0, 0), uLip: { value: -0.8 } };
+  UAIR.light = new THREE.Mesh(tri, new THREE.ShaderMaterial({ vertexShader: UAIR_FULL_VS, fragmentShader: UAIR_LIGHT_FS, uniforms: UAIR.U, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+  UAIR.HU = { uDepth: LXDEP.uDepth, uInvPV: LXDEP.uInvPV, uRes: LXDEP.uRes, uBoxA: UAIR.U.uBoxA, uBoxB: UAIR.U.uBoxB, uHouseA: UAIR.U.uHouseA, uHouseB: UAIR.U.uHouseB, uHz: v3(0, 0, 0), uHzH: v3(0, 0, 0), uTime: LX_TIME, uAcc: LXACC.uAcc, uAccK: { value: 0 } };
+  UAIR.haze = new THREE.Mesh(tri, new THREE.ShaderMaterial({ vertexShader: UAIR_FULL_VS, fragmentShader: UAIR_HAZE_FS, uniforms: UAIR.HU, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+  for (const m of [UAIR.light, UAIR.haze]) { m.frustumCulled = false; m.visible = false; m.raycast = () => {}; LX.group.add(m); }
+  UAIR.light.name = 'understudy: the air (sources)'; UAIR.light.layers.set(LX_POOL_LAYER);
+  UAIR.haze.name = 'understudy: the air (haze)'; UAIR.haze.renderOrder = 11;
+}
+// a colour from the file: '#rrggbb', a name of the file's `colours`, or [r, g, b] 0…1 → linear THREE.Color
+const uairCol = (c, out = new THREE.Color()) => {
+  if (Array.isArray(c)) return out.setRGB(+c[0] || 0, +c[1] || 0, +c[2] || 0, THREE.SRGBColorSpace);
+  const nm = typeof c === 'string' && UAIR.colours ? UAIR.colours[c] : null;
+  if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) return out.set(c);
+  if (nm && Array.isArray(nm.rgb)) return out.setRGB(nm.rgb[0] / 100, nm.rgb[1] / 100, nm.rgb[2] / 100, THREE.SRGBColorSpace);   // the file's own colours (rgb 0…100)
+  if (nm) return uairCol(nm, out);
+  return out.set(0xffffff);
+};
+// A look as flat numbers: { amb [3], ambH [3], key [3], rim [3], hz [3], hzH [3], hzAuto, house, dress, ball, bloom, beam [gain, sat, drift], spec { k, col [3], who [] }, src { name: k } }
+function uairFlat(name, act) {
+  const D = UAIR.d, L = Object.assign({}, D.base && D.base['act' + act] || {}, name && D.looks && D.looks[name] || {});
+  const ck = (v, def = [0, 0, 0]) => { if (!v) return def.slice(); const c = uairCol(v[0]); const k = +v[1] || 0; return [c.r * k, c.g * k, c.b * k]; };
+  const sp = L.spec || {};
+  return { amb: ck(L.amb), ambH: ck(L.ambH), key: ck(L.key), rim: ck(L.rim), hz: ck(L.haze), hzH: ck(L.hazeH), hzAuto: +L.hazeAuto || 0, house: L.house ?? null, dress: +(L.dress ?? 0.12), festoon: +(L.festoon ?? 0.12),
+    ball: +L.ball || 0, bloom: +(L.bloom ?? 0.5), beam: [+(L.beamGain ?? 1), +(L.beamSat ?? 1), +(L.beamDrift ?? 0.5)], prac: +(L.practicals ?? 1), exposure: +(L.exposure ?? 1),
+    spec: { k: +sp.k || 0, col: ck([sp.col || 'warm', 1]), who: Array.isArray(sp.who) ? sp.who : [] }, src: Object.assign({}, L.sources || {}), led: +(L.led ?? 1) };
+}
+function uairMix(a, b, k) {
+  if (k >= 1) return b; if (k <= 0) return a;
+  const m = (x, y) => Array.isArray(x) ? x.map((v, i) => v + (y[i] - v) * k) : x + (y - x) * k;
+  const o = {};
+  for (const key of ['amb', 'ambH', 'key', 'rim', 'hz', 'hzH', 'hzAuto', 'dress', 'festoon', 'ball', 'bloom', 'beam', 'prac', 'exposure', 'led']) o[key] = m(a[key], b[key]);
+  o.house = b.house ?? a.house;
+  o.spec = { k: m(a.spec.k, b.spec.k), col: m(a.spec.col, b.spec.col), who: k < 0.5 ? a.spec.who : b.spec.who, whoA: a.spec.who, whoB: b.spec.who, kA: a.spec.k * (1 - k), kB: b.spec.k * k };
+  o.src = {}; for (const s of new Set([...Object.keys(a.src), ...Object.keys(b.src)])) o.src[s] = (a.src[s] || 0) * (1 - k) + (b.src[s] || 0) * k;
+  return o;
+}
+// The look now: the item's keyframes (or its act's base), blended over each keyframe's fade
+function uairLookNow() {
+  const D = UAIR.d, it = UND.d && UND.d.items[SHW.ti], tr = SHW.d.tracks[SHW.ti], act = undInInt() ? 0 : tr.act, t = SHW.lt;
+  if (act === 0) { const key = 'int'; if (UAIR.key !== key) { UAIR.key = key; UAIR.look = uairFlat(D.interval || null, 1); } return UAIR.look; }
+  const ks = (it && D.items && D.items[it.id]) || [];
+  let i = -1; for (let k = 0; k < ks.length; k++) if (t >= ks[k].at) i = k;
+  if (i < 0) { const key = 'base' + act + (ks.length ? ':' + ks[0].look : ''); if (UAIR.key !== key) { UAIR.key = key; UAIR.look = uairFlat(ks.length && SHW.ti > 0 ? ks[0].look : null, act); } return UAIR.look; }
+  const K = ks[i], prev = i > 0 ? ks[i - 1].look : (uairPrevItemLook(act) || null), u = THREE.MathUtils.clamp((t - K.at) / Math.max(0.01, K.fade ?? 2), 0, 1);
+  const key = `${it.id}:${i}:${u < 1 ? u.toFixed(3) : 1}`;
+  if (UAIR.key === key) return UAIR.look;
+  UAIR.key = key;
+  const fa = uairFlatC(prev, act), fb = uairFlatC(K.look, act);
+  return (UAIR.look = uairMix(fa, fb, u * u * (3 - 2 * u)));
+}
+const UAIR_FC = new Map();
+function uairFlatC(name, act) { const k = act + ':' + name; let f = UAIR_FC.get(k); if (!f) { f = uairFlat(name, act); UAIR_FC.set(k, f); } return f; }
+function uairPrevItemLook(act) {                                 // the look the previous item of this act ended in
+  for (let j = SHW.ti - 1; j >= 0; j--) { const it = UND.d.items[j]; if (SHW.d.tracks[j].act !== act) return null; const ks = UAIR.d.items && UAIR.d.items[it.id]; if (ks && ks.length) return ks[ks.length - 1].look; }
+  return null;
+}
+// The beat now in the item (the choreographer's grid with its tempo changes, else UND_BEAT): → beats since the first
+function uairBeat(id, t) {
+  const g = UNDC.grid && UNDC.grid[id];
+  if (g && g.bpm) {
+    let b = 0, t0 = +g.firstBeat || 0, bpm = +g.bpm;
+    for (const c of g.changes || []) { if (t < c.at) break; b += (c.at - t0) * bpm / 60; t0 = c.at; bpm = +c.bpm; }
+    return b + (t - t0) * bpm / 60;
+  }
+  const [bpm, b0] = undBeat(id); return (t - b0) * bpm / 60;
+}
+// The hits (strobe / blinder / pyro / confetti) → the strongest one's envelope now and the pyro's / confetti's seconds since
+function uairHits(id, t) {
+  const H = (UAIR.d.hits && UAIR.d.hits[id]) || [], o = { flash: 0, col: [1, 1, 1], pyro: -1, conf: -1, strobe: 0 };
+  for (const h of H) {
+    const s = t - h.at; if (s < 0) continue;
+    if (h.kind === 'strobe') { const len = h.len || 1.2; if (s < len) o.strobe = Math.max(o.strobe, (Math.floor(s * 12) % 2 === 0 ? 1 : 0) * (h.k ?? 1)); }
+    else if (h.kind === 'blinder') { const e = Math.exp(-s * 2.2) * (h.k ?? 1); if (e > o.flash) { o.flash = e; o.col = [1, 0.85, 0.6]; } }
+    else if (h.kind === 'pyro') { if (s < 3) o.pyro = s; const e = Math.exp(-s * 3) * (h.k ?? 1); if (e > o.flash) { o.flash = e; o.col = [1, 0.55, 0.2]; } }
+    else if (h.kind === 'confetti') { if (s < 9) o.conf = s; }
+  }
+  return o;
+}
+const uairShown = o => { if (!o) return true; for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+const uairV = new THREE.Vector3(), uairW = new THREE.Vector3(), uairCc = new THREE.Color();
+// Each frame the show is on (from undLightTick): the look now → the passes' uniforms, the sources, the bodies, the beams
+function undAir(dt) {
+  if (!UAIR.d) return;
+  const want = VW_NATIVE && SHW.on && !!SHW.d && UAIR.q > 0 && (!vwBack || vwBack.shown) && !!LX.group;
+  if (!want) { if (UAIR.on) undAirOff(); return; }
+  if (!UAIR.light) undAirBuild();
+  const t0 = performance.now(), D = UAIR.d, U = UAIR.U, tr = SHW.d.tracks[SHW.ti], it = UND.d && UND.d.items[SHW.ti], id = it ? it.id : '';
+  const pre = !SHW.playing && !SHW.hold && SHW.ti === 0 && SHW.lt < -8 + 1e-3;
+  const Lk = pre ? uairFlatC(D.preshow || null, 1) : uairLookNow(), act = undInInt() || pre ? 0 : tr.act;
+  UAIR.on = true; UAIR.light.visible = UAIR.haze.visible = true;
+  const off = UAIR_OFF, B = D.box || {}, bA = B.stage ? B.stage[0] : [-16, -0.5, -3], bB = B.stage ? B.stage[1] : [16, 16, 17], hA = B.house ? B.house[0] : [-24, -6, -42], hB = B.house ? B.house[1] : [24, 18, -2];
+  U.uBoxA.value.set(bA[0] + off.x, bA[1] + off.y, bA[2] + off.z); U.uBoxB.value.set(bB[0] + off.x, bB[1] + off.y, bB[2] + off.z);
+  U.uHouseA.value.set(hA[0] + off.x, hA[1] + off.y, hA[2] + off.z); U.uHouseB.value.set(hB[0] + off.x, hB[1] + off.y, hB[2] + off.z);
+  // the whole stage's light now (the units' mean colour × level): the air's own colour when the look asks for it
+  let wr = 0, wg = 0, wb = 0, wn = 0;
+  for (const r of LX.recs) { const lv = r.st.level; if (lv <= 0.02 || !r.lens || r.T.hazer) continue; const c = lxColourOf(r.unit, r.st), w = lv * (r.T.power || 1); wr += c.r * w; wg += c.g * w; wb += c.b * w; wn++; }
+  // a blackout stays black: nothing of the rig lit and no practical on → the air goes out with it (eased; a seek lands at once)
+  const anyLit = wn > 0 || (!!USC.api && USC.api.lights.some(e => e.channel && (e.lastSet || 0) > 0.02));
+  const bkT = anyLit || pre || act === 0 ? 1 : 0, bst = Math.max(dt, 1 / 60) * 4; UAIR.bk = UAIR.bk === undefined || !SHW.playing ? bkT : bkT > UAIR.bk ? Math.min(1, UAIR.bk + bst) : Math.max(0, UAIR.bk - bst * 2);
+  const stageLit = Math.min(1, wn / 18), wl = Math.max(1e-3, Math.max(wr, wg, wb)), auto = [wr / wl * stageLit, wg / wl * stageLit, wb / wl * stageLit];
+  // hits
+  const H = act === 2 && it ? uairHits(id, SHW.lt) : { flash: 0, col: [1, 1, 1], pyro: -1, conf: -1, strobe: 0 };
+  const fl = Math.max(H.flash, H.strobe) * 1.4;
+  U.uFlash.value.set(H.col[0] * fl, H.col[1] * fl, H.col[2] * fl);
+  const G = D.gain || {};
+  U.uAmb.value.set(...Lk.amb).multiplyScalar(G.amb ?? 1); U.uAmbH.value.set(...Lk.ambH).multiplyScalar(G.ambH ?? 1);
+  // the haze's light
+  const hz = LX.hazeNow, hk = Lk.hzAuto;
+  const gh = G.haze ?? 1, ghh = G.hazeH ?? 1;
+  UAIR.HU.uHz.value.set(((Lk.hz[0] + auto[0] * hk) * hz + fl * 0.15) * gh, ((Lk.hz[1] + auto[1] * hk) * hz + fl * 0.12) * gh, ((Lk.hz[2] + auto[2] * hk) * hz + fl * 0.1) * gh);
+  UAIR.HU.uHzH.value.set(Lk.hzH[0] * hz * ghh, Lk.hzH[1] * hz * ghh, Lk.hzH[2] * hz * ghh);
+  UAIR.HU.uAccK.value = (G.hazeAcc ?? 0.3) * hz;
+  // the sources: practicals, the look's own, the specials — the strongest UAIR_N
+  const S = UAIR.src; S.length = 0;
+  const A = USC.api, PK = D.practicalKinds || {};
+  U.uBodyK.value = G.body ?? 6;
+  if (A && USC.state !== 'bare') for (const e of A.lights) {
+    const pk = PK[e.id] || PK[e.kind]; if (!pk) continue;
+    const lv = (e.lastSet ?? e.level ?? 0) * Lk.prac; if (lv <= 0.02 || !uairShown(e.mesh)) continue;   // (a lamp of the other act, flown out or struck, is not drawn)
+    const p = e.position(); if (!p || p.lengthSq() < 0.01) continue;   // (a string or a set of lamps reports the group's origin: not one place)
+    uairCol(pk.col || ('#' + (e.colour && e.colour.getHexString ? e.colour.getHexString() : 'ffffff')), uairCc);
+    const k = (pk.k || 1) * lv * (G.prac ?? 1) * (/^hd-/.test(e.id) ? G.pracHouse ?? 1 : 1);
+    S.push({ id: e.id, p: [p.x + off.x, p.y + off.y + (pk.dy || 0), p.z + off.z], r: pk.r || 5, c: [uairCc.r * k, uairCc.g * k, uairCc.b * k], fall: pk.fall ?? 0.3, d: null, w: k });
+  }
+  for (const [name, k0] of Object.entries(Lk.src)) {
+    const s = D.sources && D.sources[name]; if (!s || k0 <= 0.01) continue;
+    let k = k0 * (s.k ?? 1) * (G.src ?? 1);
+    if (s.beat && act === 2 && it) { const b = uairBeat(id, SHW.lt), f = b - Math.floor(b); k *= 1 - s.beat + s.beat * Math.exp(-f * 4); }
+    uairCol(s.col === 'auto' ? [auto[0] / Math.max(1e-3, stageLit) , auto[1] / Math.max(1e-3, stageLit), auto[2] / Math.max(1e-3, stageLit)] : s.col, uairCc);
+    if (s.col === 'auto') { const m = Math.max(uairCc.r, uairCc.g, uairCc.b, 1e-3); uairCc.multiplyScalar(stageLit / m); }
+    let d = null;
+    if (s.aim) { uairV.set(s.aim[0] - s.pos[0], s.aim[1] - s.pos[1], s.aim[2] - s.pos[2]).normalize(); d = [uairV.x, uairV.y, uairV.z, Math.cos((s.cone || 30) * Math.PI / 180)]; }
+    S.push({ id: name, p: [s.pos[0] + off.x, s.pos[1] + off.y, s.pos[2] + off.z], r: (s.r || 12) * (s.stageOnly ? -1 : 1), c: [uairCc.r * k, uairCc.g * k, uairCc.b * k], fall: s.fall ?? 0.02, d, w: k * 2 });
+  }
+  // the specials: a soft front light on each named singer who is on and visible
+  const SP = Lk.spec, who = new Map();
+  if (SP.whoA) { for (const w of SP.whoA) who.set(w, (who.get(w) || 0) + SP.kA); for (const w of SP.whoB) who.set(w, (who.get(w) || 0) + SP.kB); }
+  else for (const w of SP.who) who.set(w, SP.k);
+  const sd = D.special || { from: [0, 7.5, -9], cone: 11, r: 22 };
+  for (const a of ACT.actors) {
+    const k = who.get(a.id); if (!k || k < 0.02 || !a.obj || !a.obj.visible) continue;
+    a.obj.getWorldPosition(uairW); const hx = uairW.x, hy = uairW.y + 1.45, hz2 = uairW.z;
+    if (Math.abs(hx - off.x) > 13 || hz2 - off.z > 14 || hz2 - off.z < -3) continue;
+    const p = [hx + sd.from[0], hy + sd.from[1], hz2 + sd.from[2]]; uairV.set(hx - p[0], hy - 0.6 - p[1], hz2 - p[2]).normalize();
+    const ks = G.spec ?? 1; S.push({ id: 'spec:' + a.id, p, r: -sd.r, c: [SP.col[0] * k * ks, SP.col[1] * k * ks, SP.col[2] * k * ks], fall: 0.0, d: [uairV.x, uairV.y, uairV.z, Math.cos(sd.cone * Math.PI / 180)], w: k * 3 });
+  }
+  // the pyro: hot points at the pots while it burns
+  if (H.pyro >= 0 && D.pyro) { const e = Math.exp(-H.pyro * 1.6) * 6; for (const q of D.pyro) S.push({ p: [q[0] + off.x, q[1] + off.y + 1.2, q[2] + off.z], r: 9, c: [e, e * 0.5, e * 0.15], fall: 0.1, d: null, w: e * 3 }); }
+  S.sort((a, b) => b.w - a.w);
+  const n = Math.min(UAIR_N, S.length);
+  for (let i = 0; i < n; i++) { const s = S[i]; UAIR.P[i].set(s.p[0], s.p[1], s.p[2], s.r); UAIR.C[i].set(s.c[0], s.c[1], s.c[2], s.fall); if (s.d) UAIR.D[i].set(s.d[0], s.d[1], s.d[2], s.d[3]); else UAIR.D[i].set(0, -1, 0, -2); }
+  U.uN.value = n; UAIR.n = n; UAIR.dropped = S.length - n;
+  // the mirror ball (practical 115, or the look's own)
+  const ballLv = Math.max(Lk.ball, act === 2 ? undPractical(115) : 0), ball = A && A.light ? A.light('disco-ball') : null;
+  if (ballLv > 0.02 && ball) { const p = ball.position(); U.uBall.value.set(p.x + off.x, p.y + off.y, p.z + off.z, ballLv); U.uBallT.value = SHW.lt * 0.42; } else U.uBall.value.w = 0;
+  // the bodies
+  UAIR_BODY.key.value.setRGB(...Lk.key); UAIR_BODY.rim.value.setRGB(Lk.rim[0] + auto[0] * 0.25 * (act === 2 ? 1 : 0), Lk.rim[1] + auto[1] * 0.25 * (act === 2 ? 1 : 0), Lk.rim[2] + auto[2] * 0.25 * (act === 2 ? 1 : 0));
+  UAIR_BODY.keyDir.value.set(0, 0.55, -1).normalize().transformDirection(camera.matrixWorldInverse);
+  // the beams, the glare, the glow
+  const drift = Lk.beam[2];
+  LX_BEAM_X.value.set(1, drift, Lk.beam[0], Lk.beam[1]);
+  LX_HALO_STAR.value = act === 2 ? 1 : 0.35;
+  if (UAIR.bk < 1) { const b = UAIR.bk; UAIR.HU.uAccK.value *= b; U.uAmb.value.multiplyScalar(b); U.uAmbH.value.multiplyScalar(b); UAIR.HU.uHz.value.multiplyScalar(b); UAIR.HU.uHzH.value.multiplyScalar(b); for (let i = 0; i < n; i++) UAIR.C[i].set(UAIR.C[i].x * b, UAIR.C[i].y * b, UAIR.C[i].z * b, UAIR.C[i].w); UAIR_BODY.key.value.multiplyScalar(b); UAIR_BODY.rim.value.multiplyScalar(b); U.uBall.value.w *= b; }
+  UAIR.bloomK = (Lk.bloom + fl * 0.6) * (G.bloom ?? 1); UAIR.exposure = Lk.exposure;
+  renderer.toneMappingExposure = Lk.exposure;
+  UAIR.dress = Lk.dress; UAIR.festoon = Lk.festoon; UAIR.led = Lk.led; UAIR.hits = H;
+  undPyroConf(H);
+  if (SHW.playing || U.uBall.value.w > 0 || fl > 0) requestRender();
+  UAIR.ms = performance.now() - t0;
+}
+function undAirOff() {
+  UAIR.on = false; UAIR.key = '';
+  if (UAIR.light) UAIR.light.visible = UAIR.haze.visible = false;
+  UAIR_BODY.key.value.setRGB(0, 0, 0); UAIR_BODY.rim.value.setRGB(0, 0, 0);
+  LX_BEAM_X.value.set(0, 0, 1, 1); LX_HALO_STAR.value = 0; renderer.toneMappingExposure = 1; UAIR.bloomK = 0;
+  if (UAIR.pyro) UAIR.pyro.visible = false; if (UAIR.conf) UAIR.conf.visible = false;
+  requestRender();
+}
+// ---- the pyro's sparks and the confetti: point clouds whose every particle is a pure function of the seconds since the hit
+function undPyroConf(H) {
+  const D = UAIR.d;
+  if (H.pyro >= 0 && D.pyro && D.pyro.length) {
+    if (!UAIR.pyro) {
+      const N = 90 * D.pyro.length, g = new THREE.BufferGeometry(), seed = new Float32Array(N * 4);
+      for (let i = 0; i < N; i++) { seed[i * 4] = Math.floor(i / 90); seed[i * 4 + 1] = undHash(i * 1.37); seed[i * 4 + 2] = undHash(i * 2.11 + 5); seed[i * 4 + 3] = undHash(i * 3.7 + 9); }
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
+      const pots = D.pyro.map(q => new THREE.Vector3(q[0] + UAIR_OFF.x, q[1] + UAIR_OFF.y, q[2] + UAIR_OFF.z));
+      UAIR.pyroU = { uT: { value: 0 }, uPots: { value: pots.concat([...Array(Math.max(0, 8 - pots.length))].map(() => new THREE.Vector3())) }, uScale: { value: 600 } };
+      UAIR.pyro = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: UAIR.pyroU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: `attribute vec4 aSeed; uniform float uT; uniform vec3 uPots[8]; uniform float uScale; varying float vA;
+void main(){ int k = int(aSeed.x); vec3 o = uPots[0]; for (int i = 0; i < 8; i++) if (i == k) o = uPots[i];
+  float t = uT * (0.7 + 0.6 * aSeed.y); float a = aSeed.z * 6.2831853; float sp = 1.0 + 2.5 * aSeed.w;
+  vec3 p = o + vec3(cos(a) * sp * 0.35 * t, (9.0 + 5.0 * aSeed.y) * t - 4.9 * t * t, sin(a) * sp * 0.35 * t);
+  vA = clamp(1.0 - uT / (1.2 + 1.6 * aSeed.w), 0.0, 1.0); vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_PointSize = max(1.5, 0.09 * uScale / -mv.z); gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - r) * vA; if (a < 0.01) discard; gl_FragColor = linearToOutputTexel(vec4(vec3(1.0, 0.62, 0.25) * a * 2.5, 1.0)); }` }));
+      UAIR.pyro.frustumCulled = false; UAIR.pyro.name = 'understudy: pyro sparks'; UAIR.pyro.raycast = () => {}; LX.group.add(UAIR.pyro);
+    }
+    UAIR.pyro.visible = true; UAIR.pyroU.uT.value = H.pyro; UAIR.pyroU.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov / 2 * LX_DEG));
+  } else if (UAIR.pyro) UAIR.pyro.visible = false;
+  if (H.conf >= 0) {
+    if (!UAIR.conf) {
+      const N = 2400, g = new THREE.BufferGeometry(), seed = new Float32Array(N * 4);
+      for (let i = 0; i < N; i++) { seed[i * 4] = undHash(i * 0.913); seed[i * 4 + 1] = undHash(i * 1.77 + 3); seed[i * 4 + 2] = undHash(i * 2.9 + 7); seed[i * 4 + 3] = undHash(i * 4.1 + 1); }
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
+      UAIR.confU = { uT: { value: 0 }, uO: { value: UAIR_OFF.clone() }, uScale: { value: 600 } };
+      UAIR.conf = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: UAIR.confU, transparent: true, depthWrite: false,
+        vertexShader: `attribute vec4 aSeed; uniform float uT; uniform vec3 uO; uniform float uScale; varying vec3 vC; varying float vA;
+void main(){ float t = uT; float x = (aSeed.x - 0.5) * 30.0, z = -2.0 - aSeed.y * 22.0;
+  float up = min(t, 0.6); float y = 16.0 + up * 4.0 - max(0.0, t - 0.6) * (1.1 + 0.6 * aSeed.z);
+  vec3 p = uO + vec3(x + sin(t * 2.3 + aSeed.w * 40.0) * 0.5, y, z + cos(t * 1.9 + aSeed.z * 30.0) * 0.4);
+  vC = aSeed.w < 0.33 ? vec3(1.0, 0.85, 0.2) : aSeed.w < 0.66 ? vec3(0.9, 0.9, 1.0) : vec3(1.0, 0.25, 0.5);
+  vA = smoothstep(0.0, 0.2, t) * clamp((9.0 - t) / 1.5, 0.0, 1.0) * (0.55 + 0.45 * abs(sin(t * 6.0 + aSeed.x * 50.0)));
+  vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = max(1.0, 0.07 * uScale / -mv.z); gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `varying vec3 vC; varying float vA; void main(){ if (vA < 0.02) discard; gl_FragColor = linearToOutputTexel(vec4(vC * vA, 1.0)); }` }));
+      UAIR.conf.frustumCulled = false; UAIR.conf.name = 'understudy: confetti'; UAIR.conf.raycast = () => {}; LX.group.add(UAIR.conf);
+    }
+    UAIR.conf.visible = true; UAIR.confU.uT.value = H.conf; UAIR.confU.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov / 2 * LX_DEG));
+  } else if (UAIR.conf) UAIR.conf.visible = false;
+}
+// ---- THE GLOW: the finished frame's bright parts, quarter size, blurred twice, added back (display space; ~0.3 ms on the RTX)
+const UBLOOM = { tex: null, a: null, b: null, scene: null, cam: null, mat: {}, quad: null, w: 0, h: 0 };
+function undBloom() {
+  const k = UAIR.on && UAIR.q >= 1 ? (UAIR.bloomK || 0) : 0;
+  if (k <= 0.01) return;
+  const t0 = performance.now();
+  renderer.getDrawingBufferSize(lxDV);
+  const W = lxDV.x, Hh = lxDV.y, w = Math.max(1, W >> 2), h = Math.max(1, Hh >> 2);
+  if (!UBLOOM.scene) {
+    UBLOOM.scene = new THREE.Scene(); UBLOOM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    const VS = `varying vec2 vU; void main(){ vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+    const mk = (fs, u, add) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, transparent: !!add, blending: add ? THREE.AdditiveBlending : THREE.NoBlending, toneMapped: false });
+    UBLOOM.mat.pick = mk(`uniform sampler2D uT; uniform vec2 uPx; varying vec2 vU;
+vec3 s(vec2 o){ vec3 c = texture2D(uT, vU + o * uPx).rgb; float m = max(c.r, max(c.g, c.b)); return c * smoothstep(0.72, 1.0, m); }
+void main(){ gl_FragColor = vec4((s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uT: { value: null }, uPx: { value: new THREE.Vector2() } });
+    UBLOOM.mat.blur = mk(`uniform sampler2D uT; uniform vec2 uD; varying vec2 vU;
+void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + uD * 1.3846).rgb + texture2D(uT, vU - uD * 1.3846).rgb) * 0.3162; c += (texture2D(uT, vU + uD * 3.2308).rgb + texture2D(uT, vU - uD * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uD: { value: new THREE.Vector2() } });
+    UBLOOM.mat.add = mk(`uniform sampler2D uT; uniform float uK; varying vec2 vU; void main(){ gl_FragColor = vec4(texture2D(uT, vU).rgb * uK, 1.0); }`, { uT: { value: null }, uK: { value: 0 } }, true);
+    UBLOOM.quad = new THREE.Mesh(tri, UBLOOM.mat.pick); UBLOOM.quad.frustumCulled = false; UBLOOM.scene.add(UBLOOM.quad);
+  }
+  if (UBLOOM.w !== W || UBLOOM.h !== Hh) {
+    for (const x of ['tex', 'a', 'b']) if (UBLOOM[x]) UBLOOM[x].dispose();
+    UBLOOM.tex = new THREE.FramebufferTexture(W, Hh); UBLOOM.tex.minFilter = UBLOOM.tex.magFilter = THREE.LinearFilter;
+    const o = { depthBuffer: false, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+    UBLOOM.a = new THREE.WebGLRenderTarget(w, h, o); UBLOOM.b = new THREE.WebGLRenderTarget(w, h, o); UBLOOM.w = W; UBLOOM.h = Hh;
+  }
+  const prevT = renderer.getRenderTarget(), prevAC = renderer.autoClear, prevTM = renderer.toneMapping;
+  renderer.setRenderTarget(null); renderer.copyFramebufferToTexture(UBLOOM.v0 || (UBLOOM.v0 = new THREE.Vector2(0, 0)), UBLOOM.tex);   // (r160's order: position, texture)
+  renderer.toneMapping = THREE.NoToneMapping;
+  const run = (m, target) => { UBLOOM.quad.material = m; renderer.setRenderTarget(target); renderer.render(UBLOOM.scene, UBLOOM.cam); };
+  UBLOOM.mat.pick.uniforms.uT.value = UBLOOM.tex; UBLOOM.mat.pick.uniforms.uPx.value.set(1.5 / W, 1.5 / Hh); run(UBLOOM.mat.pick, UBLOOM.a);
+  for (let i = 0; i < 2; i++) {
+    const s = 1 + i * 1.5;
+    UBLOOM.mat.blur.uniforms.uT.value = UBLOOM.a.texture; UBLOOM.mat.blur.uniforms.uD.value.set(s / w, 0); run(UBLOOM.mat.blur, UBLOOM.b);
+    UBLOOM.mat.blur.uniforms.uT.value = UBLOOM.b.texture; UBLOOM.mat.blur.uniforms.uD.value.set(0, s / h); run(UBLOOM.mat.blur, UBLOOM.a);
+  }
+  renderer.autoClear = false; UBLOOM.mat.add.uniforms.uT.value = UBLOOM.a.texture; UBLOOM.mat.add.uniforms.uK.value = k; run(UBLOOM.mat.add, null);
+  renderer.autoClear = prevAC; renderer.toneMapping = prevTM; renderer.setRenderTarget(prevT);
+  UAIR.bloomMs = performance.now() - t0;
+}
+function undAirState() {
+  return { list: UAIR.src.slice(0, UAIR_N).map(x => `${x.id || '?'} ${x.c.map(v => v.toFixed(2)).join(',')} r${x.r}`), on: UAIR.on, quality: UAIR.q, look: UAIR.key, sources: UAIR.n, dropped: UAIR.dropped || 0, ms: +UAIR.ms.toFixed(2), bloomMs: +UAIR.bloomMs.toFixed(2), bloom: +(UAIR.bloomK || 0).toFixed(2), exposure: UAIR.exposure, hits: UAIR.hits || null };
 }
 
 /* ---- THE DESK SCREENS
@@ -8049,10 +8444,154 @@ function propParts(kind, [w, h, d]) {            // → [[sx, sy, sz, x, y, z], 
   if (kind === 'bench') return [[w, t, d, 0, h - t / 2, 0], ...[-1, 1].map(a => [0.05, h - t, d * 0.9, a * (w / 2 - 0.1), (h - t) / 2, 0])];
   return [[w, h, d, 0, h / 2, 0]];
 }
+// THE UNDERSTUDY'S PROPS MODELLED (2026-12-20, the lead for Jack: "nothing blockey and dull"): the blocking's hand and stage props
+// were drawn as one flat box each (a white "panel" at centre — the work light on its stand and Lars's coat —, gold slabs — the
+// gong and the harp —, grey slabs — the wind machines —, a red cube — the snowmobile). Each is built here from turned, bent and
+// bevelled parts in its own frame (its feet at y 0, its front +z), sized to the file's `size`, lit as the bodies are (lxBodyMat).
+const UPM = new Map();
+function upmMat(col, o = {}) {
+  const key = col + JSON.stringify(o); let m = UPM.get(key);
+  if (!m) { m = o.glow ? new THREE.MeshBasicMaterial({ color: col, toneMapped: false }) : lxBodyMat(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.6, metalness: 0 }, o))); UPM.set(key, m); }
+  return m;
+}
+function undPropModel(p) {
+  const [w, h, d] = p.size, g = new THREE.Group(), id = p.id;
+  const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
+  const cyl = (r0, r1, len, m, x, y, z, rx = 0, ry = 0, rz = 0, seg = 14) => add(new THREE.CylinderGeometry(r0, r1, len, seg), m, x, y, z, rx, ry, rz);
+  const box = (sx, sy, sz, m, x, y, z, rx = 0, ry = 0, rz = 0) => add(new THREE.BoxGeometry(sx, sy, sz), m, x, y, z, rx, ry, rz);
+  const sph = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = add(new THREE.SphereGeometry(r, 16, 12), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+  const tor = (R, r, m, x, y, z, rx = 0, ry = 0, arc = Math.PI * 2) => add(new THREE.TorusGeometry(R, r, 8, 28, arc), m, x, y, z, rx, ry);
+  const tube = (pts, r, m) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q))), 24, r, 8, false), m);
+  const steel = upmMat('#8d9399', { metalness: 0.8, roughness: 0.35 }), black = upmMat('#1b1c1f', { roughness: 0.75 }), wood = upmMat('#5a3a22', { roughness: 0.7 });
+  const brass = upmMat('#c9a04a', { metalness: 0.9, roughness: 0.3 }), col = upmMat(p.color, { roughness: 0.55 });
+  const guitar = (bodyCol, x, y, z, ry = 0, s = 1, upright = false) => {           // a guitar along +z (neck), its body round the origin
+    const G = new THREE.Group(), bm = upmMat(bodyCol, { roughness: 0.35, metalness: 0.1 });
+    const lo = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * s, 0.17 * s, 0.07 * s, 20), bm); lo.scale.set(1, 1, 1.15); lo.position.set(0, 0, -0.12 * s);
+    const up = new THREE.Mesh(new THREE.CylinderGeometry(0.13 * s, 0.13 * s, 0.07 * s, 20), bm); up.position.set(0, 0, 0.1 * s);
+    const guard = new THREE.Mesh(new THREE.CylinderGeometry(0.07 * s, 0.07 * s, 0.075 * s, 12), black); guard.position.set(0.06 * s, 0, -0.02 * s);
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.055 * s, 0.03 * s, 0.5 * s), wood); neck.position.set(0, 0.03 * s, 0.42 * s);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.08 * s, 0.025 * s, 0.16 * s), black); head.position.set(0, 0.03 * s, 0.74 * s);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.1 * s, 0.02 * s, 0.03 * s), steel); bridge.position.set(0, 0.045 * s, -0.15 * s);
+    G.add(lo, up, guard, neck, head, bridge); G.position.set(x, y, z); G.rotation.y = ry; if (upright) G.rotation.x = -Math.PI / 2 + 0.12; g.add(G); return G;
+  };
+  switch (id) {
+    case 'work-light': {                                     // the bare work light: a tripod, a pole, a caged bulb
+      for (let k = 0; k < 3; k++) { const a = k * 2.094; cyl(0.015, 0.015, 0.75, black, Math.sin(a) * 0.16, 0.32, Math.cos(a) * 0.16, Math.cos(a) * 0.45, 0, -Math.sin(a) * 0.45); }
+      cyl(0.02, 0.02, h - 0.3, steel, 0, (h - 0.3) / 2 + 0.25, 0);
+      sph(0.07, upmMat('#fff1c8', { glow: true }), 0, h - 0.1, 0.02);
+      for (let k = 0; k < 4; k++) tor(0.11, 0.006, black, 0, h - 0.1, 0.02, 0, k * Math.PI / 4);
+      cyl(0.05, 0.06, 0.08, black, 0, h - 0.22, 0.02); break;
+    }
+    case 'gong': case 'gong-larger': {                       // a brass gong hung on cords in a dark timber frame
+      const R = Math.min(w, h) * 0.38, cy = h * 0.55;
+      for (const s of [-1, 1]) { box(0.08, h, 0.08, wood, s * (w / 2 - 0.04), h / 2, 0); box(0.08, 0.06, d, wood, s * (w / 2 - 0.04), 0.03, 0); }
+      box(w, 0.09, 0.09, wood, 0, h - 0.045, 0);
+      cyl(R, R, 0.025, brass, 0, cy, 0, Math.PI / 2); tor(R * 0.98, 0.018, upmMat('#9c7a32', { metalness: 0.9, roughness: 0.4 }), 0, cy, 0);
+      cyl(R * 0.22, R * 0.22, 0.035, upmMat('#e0bd6a', { metalness: 0.9, roughness: 0.2 }), 0, cy, 0.01, Math.PI / 2);
+      for (const s of [-1, 1]) cyl(0.006, 0.006, h - 0.1 - (cy + R * 0.7), upmMat('#7a1f1f'), s * R * 0.5, (h - 0.1 + cy + R * 0.7) / 2, 0); break;
+    }
+    case 'harp': {                                           // a concert harp: column, neck, soundboard, base and strings
+      box(w * 0.7, 0.08, d * 0.6, brass, 0, 0.04, 0);
+      cyl(0.04, 0.045, h - 0.15, brass, -w * 0.38, h / 2, 0);
+      tube([[-w * 0.38, h - 0.08, 0], [-w * 0.1, h - 0.02, 0], [w * 0.15, h - 0.22, 0], [w * 0.32, h - 0.4, 0], [w * 0.42, h - 0.32, 0]], 0.04, brass);
+      const sb = box(0.12, h * 0.95, 0.14, upmMat('#d9b25a', { roughness: 0.4 }), w * 0.2, h * 0.5, 0, 0, 0, -0.42);
+      const sm = upmMat('#efe6cf', { roughness: 0.3 });
+      for (let k = 0; k < 14; k++) { const u = k / 13, xt = -w * 0.3 + u * w * 0.62, yt = h - 0.12 - u * 0.25, xb = -w * 0.3 + u * (w * 0.18 + 0.1), yb = 0.15 + u * 0.12;
+        const L = Math.hypot(xt - xb, yt - yb); cyl(0.003, 0.003, L, sm, (xt + xb) / 2, (yt + yb) / 2, 0, 0, 0, Math.atan2(xb - xt, yt - yb), 4); }
+      void sb; break;
+    }
+    case 'wind-machine': case 'wind-machine-2': {            // a slatted drum on an A-frame with a crank, a canvas over its top
+      const R = Math.min(h * 0.32, d * 0.9), cy = h * 0.55;
+      for (const s of [-1, 1]) { box(0.05, h * 0.75, 0.05, wood, s * (w / 2 - 0.04), cy / 2 + 0.05, -d / 3, -0.25); box(0.05, h * 0.75, 0.05, wood, s * (w / 2 - 0.04), cy / 2 + 0.05, d / 3, 0.25); box(0.06, 0.06, d, wood, s * (w / 2 - 0.04), 0.03, 0); }
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; box(w * 0.8, 0.02, 0.06, upmMat('#7d6a52'), 0, cy + Math.sin(a) * R, Math.cos(a) * R, a); }
+      for (const s of [-1, 1]) cyl(R, R, 0.03, wood, s * w * 0.4, cy, 0, 0, 0, Math.PI / 2, 18);
+      cyl(0.02, 0.02, w + 0.2, steel, 0, cy, 0, 0, 0, Math.PI / 2); box(0.03, 0.22, 0.03, steel, w / 2 + 0.1, cy - 0.1, 0); cyl(0.02, 0.02, 0.12, black, w / 2 + 0.16, cy - 0.2, 0, 0, 0, Math.PI / 2);
+      add(new THREE.CylinderGeometry(R * 1.05, R * 1.05, w * 0.78, 18, 1, true, -1.2, 2.4), upmMat('#c8bfa8', { roughness: 1, side: THREE.DoubleSide }), 0, cy, 0, 0, 0, Math.PI / 2); break;
+    }
+    case 'celeste': guitar('#e8e6ee', 0, h / 2, -d * 0.05); break;
+    case 'dot-guitar': guitar('#7a4a2a', 0, h / 2, -d * 0.05); break;
+    case 'triangle': {                                       // a small triangle on a velvet cushion with tassels
+      const cu = sph(w * 0.5, upmMat('#7a1f2b', { roughness: 0.95 }), 0, h * 0.3, 0, 1, 0.22, 1);
+      void cu; const s = w * 0.32, tm = upmMat('#d8dce0', { metalness: 0.9, roughness: 0.2 });
+      for (let k = 0; k < 3; k++) { const a = k * 2.094; cyl(0.004, 0.004, s * 1.6, tm, Math.sin(a + 1.047) * s * 0.46, h * 0.62, Math.cos(a + 1.047) * s * 0.46, Math.PI / 2, 0, 0, 6).rotation.set(Math.PI / 2, 0, a + Math.PI / 2); }
+      for (const s2 of [-1, 1]) sph(0.02, upmMat('#d8b65a'), s2 * w * 0.45, h * 0.25, w * 0.45); break;
+    }
+    case 'cable-coil': case 'xmas-strings': {                // loops of cable (the strings with their bulbs)
+      const R = w * 0.4, cm = id === 'cable-coil' ? black : upmMat('#1f3a1f');
+      for (let k = 0; k < 5; k++) tor(R - k * 0.01, 0.012, cm, k * 0.008, 0.02 + k * 0.016, 0, Math.PI / 2 + (k % 2 ? 0.08 : -0.06));
+      if (id === 'xmas-strings') for (let k = 0; k < 26; k++) { const a = k * 0.73, c = ['#ff3030', '#3aff60', '#4a7aff', '#ffd040', '#ff60e0'][k % 5]; sph(0.022, upmMat(c, { glow: true }), Math.cos(a) * R, 0.03 + (k % 5) * 0.02, Math.sin(a) * R); }
+      tube([[R, 0.05, 0], [R + 0.15, 0.02, 0.1], [R + 0.3, 0.01, 0.05]], 0.01, cm); break;
+    }
+    case 'guitar-rack': {                                    // a rack of nine identical guitars
+      box(w, 0.04, d, black, 0, 0.04, 0); box(w, 0.04, 0.05, black, 0, h * 0.55, -d * 0.3);
+      for (const s of [-1, 1]) box(0.04, h * 0.6, 0.04, black, s * (w / 2 - 0.02), h * 0.3, -d * 0.3);
+      for (let k = 0; k < 9; k++) guitar('#2f5fbf', -w / 2 + 0.1 + k * (w - 0.2) / 8, 0.25, 0, 0, 0.85, true); break;
+    }
+    case 'cannon': {                                         // a stage cannon: a bronze barrel on a two-wheeled carriage
+      box(w * 0.6, 0.25, d * 0.7, wood, 0, 0.35, -d * 0.1);
+      for (const s of [-1, 1]) { cyl(0.3, 0.3, 0.06, wood, s * w * 0.42, 0.3, d * 0.05, 0, 0, Math.PI / 2, 18); tor(0.29, 0.025, black, s * w * 0.44, 0.3, d * 0.05, 0, Math.PI / 2); }
+      cyl(0.03, 0.03, w * 0.95, steel, 0, 0.3, d * 0.05, 0, 0, Math.PI / 2);
+      const b = add(new THREE.LatheGeometry([[0, 0], [0.13, 0], [0.15, 0.05], [0.13, 0.12], [0.11, 0.7], [0.09, 1.1], [0.11, 1.15], [0.1, 1.2], [0.06, 1.2]].map(q => new THREE.Vector2(q[0], q[1] * d / 1.4)), 20), upmMat('#6a4a2a', { metalness: 0.8, roughness: 0.4 }), 0, 0.55, -d * 0.45, Math.PI / 2 - 0.12);
+      void b; break;
+    }
+    case 'fish-tray': {                                      // a steel tray of silver fish on ice
+      box(w, 0.025, d, steel, 0, 0.0125, 0); box(w * 0.92, 0.012, d * 0.9, upmMat('#e8f2f8', { roughness: 0.2 }), 0, 0.03, 0);
+      const fm = upmMat('#b9c2c9', { metalness: 0.6, roughness: 0.3 });
+      for (let k = 0; k < 5; k++) { sph(0.04, fm, -w * 0.32 + k * w * 0.16, 0.05, 0, 0.45, 0.35, 3.2).rotation.y = (k % 2 ? 0.15 : -0.12); }
+      break;
+    }
+    case 'accordion': {                                      // red ends, pleated bellows, a keyboard
+      for (const s of [-1, 1]) box(w * 0.22, h, d, upmMat('#8a1f24', { roughness: 0.3, metalness: 0.1 }), s * w * 0.39, h / 2, 0);
+      for (let k = 0; k < 9; k++) box(w * 0.06, h * 0.92, d * 0.92, k % 2 ? black : upmMat('#e8e0d0'), -w * 0.24 + k * w * 0.06, h / 2, 0);
+      box(w * 0.18, h * 0.8, 0.02, upmMat('#f4f0e6'), w * 0.39, h / 2, d / 2 + 0.01); break;
+    }
+    case 'audition-amp': {                                   // a small combo amp: tolex, grille, control panel, handle
+      box(w, h, d, black, 0, h / 2, 0); box(w * 0.88, h * 0.62, 0.01, upmMat('#3a3632', { roughness: 1 }), 0, h * 0.38, d / 2 + 0.005);
+      box(w * 0.88, h * 0.16, 0.012, upmMat('#c8c0a8', { metalness: 0.4, roughness: 0.4 }), 0, h * 0.83, d / 2 + 0.006);
+      for (let k = 0; k < 5; k++) cyl(0.013, 0.013, 0.02, black, -w * 0.32 + k * w * 0.13, h * 0.83, d / 2 + 0.015, Math.PI / 2);
+      box(w * 0.35, 0.025, 0.04, black, 0, h + 0.012, 0); break;
+    }
+    case 'kyle-headlight': {                                 // a snowmobile headlight on a pole: a base, the pole, the lamp
+      cyl(0.14, 0.16, 0.05, black, 0, 0.025, 0); cyl(0.022, 0.022, h - 0.1, steel, 0, h / 2, 0);
+      cyl(0.11, 0.09, 0.14, upmMat('#2a2c30', { metalness: 0.5, roughness: 0.4 }), 0, h - 0.08, 0.02, Math.PI / 2);
+      cyl(0.095, 0.095, 0.01, upmMat('#fffbe8', { glow: true }), 0, h - 0.08, 0.095, Math.PI / 2); break;
+    }
+    case 'lars-coat': {                                      // the ankle-length fur stage coat on a hanger and stand
+      cyl(0.2, 0.24, 0.04, black, 0, 0.02, 0); cyl(0.015, 0.015, h, steel, 0, h / 2, -0.12); tor(0.12, 0.01, steel, 0, h - 0.06, -0.1, 0, 0, Math.PI);
+      const prof = [[0, h - 0.12], [0.1, h - 0.12], [0.22, h - 0.18], [0.25, h - 0.35], [0.24, h * 0.55], [0.3, h * 0.2], [0.34, 0.12], [0.33, 0.1]].map(q => new THREE.Vector2(q[0], q[1]));
+      const c = add(new THREE.LatheGeometry(prof, 22), upmMat('#d8d0bd', { roughness: 1 })); c.scale.set(1, 1, 0.62);
+      tor(0.18, 0.06, upmMat('#efe8d8', { roughness: 1 }), 0, h - 0.16, 0, Math.PI / 2); break;
+    }
+    case 'snowmobile': {                                     // a red snowmobile: hull, cowl, windshield, seat, skis, track
+      const red = upmMat('#b3262b', { roughness: 0.35, metalness: 0.2 }), L = d;
+      const sh = new THREE.Shape(); sh.moveTo(-L / 2, 0.18); sh.lineTo(L * 0.2, 0.18); sh.lineTo(L * 0.42, 0.3); sh.lineTo(L / 2, 0.5); sh.lineTo(L * 0.38, 0.7); sh.lineTo(L * 0.12, 0.78); sh.lineTo(-L * 0.05, 0.62); sh.lineTo(-L / 2, 0.58); sh.lineTo(-L / 2, 0.18);
+      const hull = add(new THREE.ExtrudeGeometry(sh, { depth: w * 0.72, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }), red, w * 0.36, 0, 0, 0, -Math.PI / 2); void hull;   // (the shape's x is the length: turned −90° its extrusion runs to −x, so it starts at +w·0.36)
+      box(w * 0.5, 0.14, L * 0.42, black, 0, 0.68, -L * 0.25);
+      box(w * 0.6, 0.32, 0.02, upmMat('#3a4a5a', { roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.7 }), 0, 0.92, L * 0.12, -0.5);
+      cyl(0.015, 0.015, w * 0.7, black, 0, 0.86, L * 0.06, 0, 0, Math.PI / 2);
+      box(w * 0.45, 0.16, L * 0.5, upmMat('#232326', { roughness: 0.9 }), 0, 0.12, -L * 0.2);
+      for (const s of [-1, 1]) { box(0.08, 0.03, L * 0.45, steel, s * w * 0.42, 0.03, L * 0.3); tube([[s * w * 0.42, 0.03, L * 0.52], [s * w * 0.42, 0.1, L * 0.58], [s * w * 0.42, 0.18, L * 0.56]], 0.02, steel); cyl(0.02, 0.02, 0.22, black, s * w * 0.42, 0.15, L * 0.28); }
+      sph(0.06, upmMat('#fff6d8', { glow: true }), 0, 0.6, L * 0.47, 1.6, 0.7, 0.5); box(w * 0.3, 0.05, 0.02, upmMat('#ffe6c0'), 0, 0.45, L * 0.495); break;
+    }
+    case 'lars-wig': {                                       // a great blond rock mane
+      const hm = upmMat('#e8d9a0', { roughness: 0.9 });
+      for (let k = 0; k < 14; k++) { const a = k * 2.4, r = 0.08 + (k % 3) * 0.04; sph(0.09, hm, Math.cos(a) * r, h * 0.45 + Math.sin(k) * 0.05, Math.sin(a) * r * 0.8 - 0.04, 1, 1.4, 1); } break;
+    }
+    case 'critic-notebook': box(w, h, d, black, 0, h / 2, 0); box(w * 0.94, h * 0.5, d * 0.96, upmMat('#f2efe6'), 0.004, h / 2, 0); break;
+    case 'clipboard': box(w, h * 0.5, d, wood, 0, h * 0.25, 0); box(w * 0.86, 0.004, d * 0.8, upmMat('#f4f2ec'), 0, h * 0.55, -0.01); box(w * 0.4, 0.012, 0.04, steel, 0, h * 0.6, d / 2 - 0.03); break;
+    case 'hockey-stick': cyl(0.016, 0.016, h - 0.06, upmMat('#c9a56a', { roughness: 0.5 }), 0, h / 2 + 0.03, 0); box(0.012, 0.07, d * 0.95, upmMat('#1b1c1f'), 0, 0.035, d * 0.42); box(0.02, 0.18, 0.02, upmMat('#1b1c1f'), 0, h - 0.1, 0); break;
+    case 'goal-light-carried': cyl(w * 0.45, w * 0.5, h * 0.3, black, 0, h * 0.15, 0); add(new THREE.SphereGeometry(w * 0.4, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), upmMat('#ff2020', { glow: true }), 0, h * 0.3, 0); break;
+    default: return null;
+  }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.userData.rig = true; o.userData.prop = p.id; } });
+  return g;
+}
 function propBuild(p) {
   const g = new THREE.Group(); g.name = 'prop: ' + p.label; g.userData.rig = true; g.userData.prop = p.id; g.visible = false;
   const m = actMat(p.color);
-  for (const [sx, sy, sz, x, y, z] of propParts(p.kind, p.size)) {
+  const um = VW_NATIVE && !p.model ? undPropModel(p) : null;    // THE UNDERSTUDY'S PROPS MODELLED
+  if (um) { um.name = 'model'; g.add(um); }
+  for (const [sx, sy, sz, x, y, z] of um ? [] : propParts(p.kind, p.size)) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z);
     b.castShadow = false; b.receiveShadow = true; b.userData.rig = true; b.userData.prop = p.id; g.add(b);
   }
@@ -15889,7 +16428,7 @@ function buildHouse2(src) {
   window.MIDTOWN = { scene, house: house.scene, house2: house2Root, house2Spec: HOUSE2, house2Mesh,
     house2Works: { ...house2Works, spots: boothPropGroup, cuts: HOUSE2_CUTS, cut: () => house2Cut },   // Theatre 2's booth, desk and followspot props; its cut boxes and what they took
     set: setGroup, houseMesh, camera, orbit, THREE, built, rig, renderer, requestRender, shadowsDirty, lx: LX_API,
-    frame: () => { lxDrawn(clock.elapsedTime); renderer.render(scene, camera); },   // one full frame now (the pools' depth pass included): captures from a hidden tab, where no animation frame comes
+    frame: () => { lxDrawn(clock.elapsedTime); renderer.render(scene, camera); undBloom(); },   // one full frame now (the pools' depth pass included): captures from a hidden tab, where no animation frame comes
     rigTrim: { table: RIG_TRIM, fitDrop: RIG_FIT_DROP, place: rigPlace, report: () => rigPlacedReport },
     walls: { cuts: WALL_CUTS, set: WALL_SET, margin: WALL_MARGIN, split: wallSplitInfo, report: wallReport, check: wallCheck, checked: wallChecked, placeSet },
     lobby: { group: lobby, spec: LOBBY, measured: lobby.userData.measured, lights: lobby.userData.lights, triangles: lobby.userData.triangles },
@@ -22067,11 +22606,16 @@ function undScenTick(dt) {
   // the practicals
   // (104: the fallen truss's flickering lamps and sparks kept alive in Act Two — the scenery's note, 2026-12-20)
   const act2 = SHW.on && SHW.d && SHW.d.tracks[SHW.ti] && SHW.d.tracks[SHW.ti].act === 2 && !undInInt();
-  for (const e of A.lights) if (e.channel) { const v = SHW.on ? (act2 && +e.channel === 104 ? Math.max(0.3, undPractical(104)) : undPractical(e.channel)) : e.level0; if (Math.abs((e.lastSet ?? -1) - v) > 0.003) { e.set(null, v); e.lastSet = v; } }
+  for (const e of A.lights) if (e.channel) { let v = SHW.on ? (act2 && +e.channel === 104 ? Math.max(0.3, undPractical(104)) : undPractical(e.channel)) : e.level0; if (UAIR.on && /^hd-(festoon|hanging)/.test(e.id)) v = Math.max(v, UAIR.festoon || 0);   /* THE UNDERSTUDY'S AIR: the house's strings never quite out in a show */ if (Math.abs((e.lastSet ?? -1) - v) > 0.003) { e.set(null, v); e.lastSet = v; } }
   // gated, dimmed
   const inside = !vwBack || vwBack.shown;
   if (A.group.visible !== (inside && W.s !== 'bare')) A.group.visible = inside && W.s !== 'bare';
-  const hk = undHouseK(), H = hk === null ? 1 : Math.max(0.06, hk);
+  // THE UNDERSTUDY'S AIR: the LED towers and header with the music in Act Two's songs
+  const ledOn = UAIR.on && act2 && UND.d && UND.d.items[SHW.ti] && UND.d.items[SHW.ti].kind === 'song' && SHW.lt >= 0;
+  for (const id of ['led-sr', 'led-sl', 'led-header']) { const e = A.light(id); if (!e) continue; let v = e.level0;
+    if (ledOn) { const b = uairBeat(UND.d.items[SHW.ti].id, SHW.lt), f = b - Math.floor(b); v = (UAIR.led ?? 1) * (0.5 + 0.5 * Math.exp(-f * 3.5)) * (id === 'led-header' ? 1 : (Math.floor(b) % 2 === (id === 'led-sr' ? 0 : 1) ? 1 : 0.75)); }
+    if (Math.abs((e.lastSet ?? -1) - v) > 0.01) { e.set(null, v); e.lastSet = v; } }
+  const hk = undHouseK(), H = hk === null ? 1 : Math.max(UAIR.on ? UAIR.dress || 0.06 : 0.06, hk);
   let wash = 0, n = 0; if (SHW.on) for (const g of [1, 3, 4, 5, 6]) for (const r of undGroupRecs(g)) { wash += r.st.level || 0; n++; }
   let S = !SHW.on ? 1 : Math.max(UND_LX.setMin, Math.min(1, 0.08 + (n ? wash / n : 0) * 1.4 + 0.5 * (hk || 0)));   // (setMin: the watch-through found Act One's set near black at 0.05–0.1; the engine's pools light on top)
   if (W.s === 'intermission') S = Math.max(S, 0.6);                            // the changeover under the work lights, in the audience's sight (Jack: the transition seen, smooth)
@@ -28809,7 +29353,7 @@ renderer.setAnimationLoop(() => {
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
   drewLast = ready && (needsRender || moving);               // render on demand: an idle page draws nothing
-  if (drewLast) { needsRender = false; rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); renderer.render(scene, camera); rumbleOff(); vwMonDraw(clock.elapsedTime); }   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
+  if (drewLast) { needsRender = false; rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); renderer.render(scene, camera); undBloom(); rumbleOff(); vwMonDraw(clock.elapsedTime); }   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
 });
 </script>
 </body>

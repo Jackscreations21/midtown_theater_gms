@@ -262,6 +262,65 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-20: The Understudy, the lighting designer's pass: THE UNDERSTUDY'S AIR and the props modelled (branch `understudy-van-wezel`; lighting agent)
+
+Jack (away): *"make the lighting and stage look better"*, *"i want the sets to look realistic and not super blockey and dull"*.
+The lead's read of the watch sheets: Act One near black, Act Two thin pale beams, flat colour, small dark performers, the house a
+void. No ruling (decisions recorded below). Pictures: `.claude/progress-shots/lighting/` (00 before, 01–03 the first pass, 04–06 the
+last pass).
+
+- **THE UNDERSTUDY'S AIR** (midtown.html, after THE UNDERSTUDY'S LIGHT; data `atmos` in `assets/understudy-lighting.json`, all
+  of it a pure function of the show clock): (1) a deferred light pass on the engine's own depth/albedo targets (`UAIR_LIGHT_FS`,
+  summed into LXACC with the pools, so set and bodies take it): up to 28 point / soft-spot sources a frame — the scenery's
+  PRACTICALS at their lamps' own levels (a work light now lights what is near it; lamps of the other act, flown or struck, are
+  skipped by visibility), the look's designed sources (wing running lights, booms, the concert's spill, the dock door's night,
+  FOH fill, under-stage, the imagined light, the duel's red/blue, Act Two's back light and beat-pulsed side light in the rig's
+  own colour, a headlight from the back of the house), a SPECIAL on each singer the look names following her body, a stage
+  and a house ambient, the mirror ball's turning dots (practical 115 / the look's `ball`), a strobe/blinder/pyro flash;
+  (2) the HAZE lit by the look (`UAIR_HAZE_FS`, main pass): the view ray's chord through the stage box (and fainter the house),
+  clipped by depth, × the look's haze colour + the light on what is behind it, drifting noise; (3) a KEY from the front and a
+  RIM from behind on every body (`lxBodyMat`, the look's `key` / `rim`; Act Two's rim takes the rig's colour); (4) BEAMS soft
+  where they meet scenery (depth), drifting haze in them, a gain and saturation per act, dimmed when seen end-on into the lens
+  (`LX_BEAM_X`); lens stars in Act Two (`LX_HALO_STAR`); (5) a cheap BLOOM over the finished frame (`undBloom`: copy, quarter
+  size, two blurs, added; measured 0.1 ms); (6) PYRO sparks and CONFETTI as point clouds that are functions of the seconds since
+  their hit (`atmos.hits`); (7) the house: its dressing never under the look's `dress` (0.1–0.35) in a show, the festoons and
+  hanging lamps never under `festoon`, the LED towers and header pulsing on the choreographer's beat grid (`UNDC.grid`, tempo
+  changes honoured); exposure per look. Blackouts stay black (no unit and no practical lit → the air goes out with them).
+- **The file's `atmos`:** `sources` (scenery frame: x stage right, y over the deck, z upstage; `stageOnly` lights nothing on the
+  house side of world z −0.8), `practicalKinds` (by lamp id first, then kind), `base.act1/act2`, `preshow`, `interval`, 49
+  `looks`, `items` (keyframes {at, look, fade} per item; before the first, the previous item's last look holds), `hits`, `pyro`
+  (the pots' Act Two places), `gain` (global trims: amb, ambH, haze, hazeH, hazeAcc, src, prac, pracHouse, spec, body, bloom).
+  The moods by number: the overture's work light and creeping blue; Load-In's full working light with the dock's night; Lars's
+  entrance in the concert's magenta; Under the Stage cold teal with the planks' light, then her imagined gold; the locker room's
+  fluorescent; The Story So Far's warm booms and amber; the tango's magenta side light; the open door's cold; Artistic
+  Differences harsh white; the auditions' white front, despair in blue; Not Me deep blue with her warm special, warming as she
+  stands; the truss's amber, then BLACKOUT. Act Two: places in blue; Beethoven's Fifth with blinders on the four notes, strobe
+  on "Without her" and MORE FOG, pyro on the final crash; Stage Fright frozen cold, colder, almost nothing, warming, crash;
+  Shred purple, full speed with strobe and pyro; the headlight in the fog and three lightning strobes; the duel red against
+  blue; Key Change's ten blinders and pyro; Under the Lights warm with the mirror ball and the town; the encore with pyro,
+  confetti twice and the ball; the bows warm and bright.
+- **THE UNDERSTUDY'S PROPS MODELLED** (`undPropModel`, in PROPS before `propBuild`): the blocking's props were one flat box
+  each — the lead's "blank boxes": the tall white panel was the work light on its stand (Act One) and Lars's fur coat (Act Two
+  places), the gold slabs the gong, the larger gong and the harp, the grey slabs the two wind machines, the red cube the
+  snowmobile. Each of the 24 is built from turned, bent and bevelled parts (gongs on cords in a timber frame, a harp with
+  strings, slatted wind drums with a crank, guitars, a cannon, an accordion, an amp, a headlight on a pole, the coat on its
+  stand, a snowmobile with cowl, seat, skis and track, a cable coil, strings of bulbs…), lit as the bodies are. A prop with a
+  `model` is untouched.
+- **Checks (headless Chrome, default page):** show PASS, lx 73/73 (show stopped), actors PASS, walls PASS, vanWezel PASS (the
+  scenery's stair-landing fix holds), production PASS, evenCheck 11/11, day PASS (71 people, 274 walks), costumes PASS,
+  scenery PASS, console clean. `?production=hamilton`: show `pass:false` with 0 problems and lx 301/313, actors and costumes
+  PASS (as before); `?production=none`: every check "no production loaded". The engine's extras are neutral off the Van Wezel's
+  show (beam (0,0,1,1), stars 0, key/rim 0, no bloom).
+- **Frame rate** (headless, RTX 5060, 1382×804, `perf.js`), before → after: Act One stalls 69 → 62, Act Two 64 → 58, interval
+  107 → 57 (the air forces the depth/albedo pass, and the changeover draws ~1,300 meshes twice), the day in the stalls 82 → 73
+  (day unchanged code; noise), corridor 165 → 112 (noise: nothing of this draws there). The encore at 1:02 from the stalls 45.5
+  with the air, 46.2 with `show.light.quality(0)`: the air itself costs ~0.1 ms of script and the bloom ~0.1 ms.
+  `MIDTOWN.show.light.quality(0|1)` turns it all off/on; `show.light.air` its state (look, sources, dropped, ms).
+- **His eye on it, then his to decide:** everything is judged from stills at a few moments; nobody has watched a song through
+  with it, so the beat pulses, strobes, pyro and confetti are unseen in motion; the specials' cast lists per look are my
+  reading of the cue names (no singing data exists); the haze can read milky over the upper frame in the hottest Act Two
+  looks; the pit's boards still take the rig's own FOH spill in Act One; the props are modelled in code, not textured.
+
 ## DONE — 2026-12-20: The Understudy, the stage manager's watch-through (branch `understudy-van-wezel`; one session)
 
 Jack: *"watch throught the whole thing. from the tech workers coming in in the morning ... to the actors leaving and finallt the

@@ -41191,5 +41191,2939 @@
    "und-19": 12,
    "und-spoken-act2-scene6": 8
   }
+ },
+ "atmos": {
+  "what": "THE UNDERSTUDY'S AIR (midtown.html): what the lighting designer adds round the 73 units - lights that are not units (the practicals lighting what is near them, the wings' running lights, side light, the concert's spill, the night through the dock door, the spill onto the front rows), a special on each singer, the haze lit by the look, a key and a rim on every body, the beams' softness and drift, a glow, the mirror ball's dots, strobes / blinders / pyro / confetti. Positions are in the SCENERY's frame (assets/understudy/scenery.js: x stage right +, y over the deck, z upstage +; world = it + (77, 2.557, 0)). Colours: '#rrggbb' or a name of `colours`. A look's colour terms are [colour, strength]; `sources` names a source and its strength. items[item id] = keyframes { at (s into the item), look, fade (s) }; before the first keyframe the previous item's last look holds. A source with stageOnly lights nothing on the house side of the lip (world z -0.8).",
+  "box": {
+   "stage": [
+    [
+     -16,
+     -0.5,
+     -0.8
+    ],
+    [
+     16,
+     16,
+     17
+    ]
+   ],
+   "house": [
+    [
+     -24,
+     -6,
+     -42
+    ],
+    [
+     24,
+     18,
+     -3
+    ]
+   ]
+  },
+  "special": {
+   "from": [
+    0,
+    7.0,
+    -8.5
+   ],
+   "cone": 10,
+   "r": 22,
+   "what": "each singer's special: from this offset (m) from her head, a soft spot of this half-angle"
+  },
+  "pyro": [
+   [
+    5.3,
+    0,
+    9.56
+   ],
+   [
+    2,
+    0,
+    9.56
+   ],
+   [
+    -2,
+    0,
+    9.56
+   ],
+   [
+    -5.3,
+    0,
+    9.56
+   ]
+  ],
+  "practicalKinds": {
+   "worklight": {
+    "k": 2.6,
+    "r": 7,
+    "fall": 0.25
+   },
+   "desk": {
+    "k": 2.2,
+    "r": 3.2,
+    "fall": 0.6
+   },
+   "fluorescent": {
+    "k": 2.0,
+    "r": 6,
+    "fall": 0.25
+   },
+   "bulbs": {
+    "k": 1.6,
+    "r": 4,
+    "fall": 0.4
+   },
+   "headlight": {
+    "k": 1.6,
+    "r": 6,
+    "fall": 0.3
+   },
+   "beacon": {
+    "k": 1.0,
+    "r": 6,
+    "fall": 0.3
+   },
+   "bars": {
+    "k": 1.8,
+    "r": 5,
+    "fall": 0.3
+   },
+   "par": {
+    "k": 3.0,
+    "r": 9,
+    "fall": 0.12,
+    "dy": -0.4
+   },
+   "screen": {
+    "k": 0.7,
+    "r": 8,
+    "fall": 0.1
+   },
+   "button": {
+    "k": 0.5,
+    "r": 1.6,
+    "fall": 1.0
+   },
+   "dock-bulkhead": {
+    "k": 1.2,
+    "r": 4.5,
+    "fall": 0.5
+   }
+  },
+  "sources": {
+   "runSR": {
+    "pos": [
+     10.3,
+     3.6,
+     6.0
+    ],
+    "r": 18,
+    "col": "#3355ff",
+    "k": 0.42,
+    "fall": 0.03,
+    "what": "the blue running lights of the stage-right wing",
+    "aim": [
+     0,
+     0.5,
+     6.0
+    ],
+    "cone": 75,
+    "stageOnly": true
+   },
+   "runSL": {
+    "pos": [
+     -10.3,
+     3.6,
+     6.0
+    ],
+    "r": 18,
+    "col": "#3355ff",
+    "k": 0.42,
+    "fall": 0.03,
+    "aim": [
+     0,
+     0.5,
+     6.0
+    ],
+    "cone": 75,
+    "stageOnly": true
+   },
+   "runUS": {
+    "pos": [
+     0,
+     5.5,
+     15.5
+    ],
+    "r": 16,
+    "col": "#2f48ff",
+    "k": 0.45,
+    "fall": 0.02,
+    "what": "behind the set: the crossover's blue",
+    "stageOnly": true
+   },
+   "boomSR": {
+    "pos": [
+     10.2,
+     2.4,
+     3.0
+    ],
+    "aim": [
+     0,
+     1.4,
+     4.0
+    ],
+    "cone": 38,
+    "r": 26,
+    "col": "cold",
+    "k": 1.0,
+    "fall": 0.004,
+    "what": "the booms' side light at head height: bodies modelled from the wings",
+    "stageOnly": true
+   },
+   "boomSL": {
+    "pos": [
+     -10.2,
+     2.4,
+     3.0
+    ],
+    "aim": [
+     0,
+     1.4,
+     4.0
+    ],
+    "cone": 38,
+    "r": 26,
+    "col": "cold",
+    "k": 1.0,
+    "fall": 0.004,
+    "stageOnly": true
+   },
+   "boomSRw": {
+    "pos": [
+     10.2,
+     2.4,
+     6.5
+    ],
+    "aim": [
+     0,
+     1.4,
+     6.5
+    ],
+    "cone": 38,
+    "r": 26,
+    "col": "warm",
+    "k": 1.0,
+    "fall": 0.004,
+    "stageOnly": true
+   },
+   "boomSLw": {
+    "pos": [
+     -10.2,
+     2.4,
+     6.5
+    ],
+    "aim": [
+     0,
+     1.4,
+     6.5
+    ],
+    "cone": 38,
+    "r": 26,
+    "col": "warm",
+    "k": 1.0,
+    "fall": 0.004,
+    "stageOnly": true
+   },
+   "concert": {
+    "pos": [
+     0,
+     10,
+     19
+    ],
+    "aim": [
+     0,
+     1.0,
+     5
+    ],
+    "cone": 42,
+    "r": 32,
+    "col": "#ff3a8c",
+    "k": 1.4,
+    "fall": 0.002,
+    "what": "the concert beyond the set, spilling through the scaffold and the amps",
+    "stageOnly": true
+   },
+   "concertGold": {
+    "pos": [
+     0,
+     10,
+     19
+    ],
+    "aim": [
+     0,
+     1.0,
+     5
+    ],
+    "cone": 42,
+    "r": 32,
+    "col": "amber",
+    "k": 1.4,
+    "fall": 0.002,
+    "stageOnly": true
+   },
+   "dock": {
+    "pos": [
+     14.5,
+     3.2,
+     6.3
+    ],
+    "aim": [
+     3,
+     0.2,
+     5.5
+    ],
+    "cone": 34,
+    "r": 20,
+    "col": "#a8c4ff",
+    "k": 1.8,
+    "fall": 0.004,
+    "what": "the night and the snow through the open dock door",
+    "stageOnly": true
+   },
+   "front": {
+    "pos": [
+     0,
+     9.5,
+     -13
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 34,
+    "r": 34,
+    "col": "warm",
+    "k": 1.0,
+    "fall": 0.0008,
+    "what": "a general front fill from the FOH positions",
+    "stageOnly": true
+   },
+   "frontCold": {
+    "pos": [
+     0,
+     9.5,
+     -13
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 34,
+    "r": 34,
+    "col": "cold",
+    "k": 1.0,
+    "fall": 0.0008,
+    "stageOnly": true
+   },
+   "under": {
+    "pos": [
+     0.8,
+     2.2,
+     8.6
+    ],
+    "r": 8,
+    "col": "#2fd8c0",
+    "k": 1.2,
+    "fall": 0.15,
+    "what": "under the stage: light through the planks, cold",
+    "stageOnly": true
+   },
+   "dream": {
+    "pos": [
+     0,
+     11,
+     4.5
+    ],
+    "aim": [
+     0,
+     0,
+     4.5
+    ],
+    "cone": 26,
+    "r": 18,
+    "col": "gold",
+    "k": 2.6,
+    "fall": 0.004,
+    "what": "the light she imagines",
+    "stageOnly": true
+   },
+   "locker": {
+    "pos": [
+     -11,
+     2.7,
+     4.4
+    ],
+    "r": 8,
+    "col": "#d8ffe8",
+    "k": 1.4,
+    "fall": 0.1,
+    "stageOnly": true
+   },
+   "truck": {
+    "pos": [
+     -11.3,
+     2.6,
+     2.5
+    ],
+    "r": 8,
+    "col": "#e6f0ff",
+    "k": 1.4,
+    "fall": 0.1,
+    "stageOnly": true
+   },
+   "trussWarm": {
+    "pos": [
+     1.5,
+     6.4,
+     3.0
+    ],
+    "r": 12,
+    "col": "amber",
+    "k": 2.2,
+    "fall": 0.04,
+    "what": "the work truss's PARs in scene 9",
+    "stageOnly": true
+   },
+   "houseSpill": {
+    "pos": [
+     0,
+     8,
+     2
+    ],
+    "aim": [
+     0,
+     2.5,
+     -25
+    ],
+    "cone": 62,
+    "r": 34,
+    "col": "auto",
+    "k": 0.16,
+    "fall": 0.006,
+    "what": "the stage's own light on the front rows: the colour of the look"
+   },
+   "back": {
+    "pos": [
+     0,
+     13,
+     15
+    ],
+    "aim": [
+     0,
+     0.5,
+     3.5
+    ],
+    "cone": 46,
+    "r": 30,
+    "col": "auto",
+    "k": 0.4,
+    "fall": 0.0015,
+    "what": "Act Two's back light through the haze (the look's colour)",
+    "stageOnly": true
+   },
+   "sideA": {
+    "pos": [
+     13.5,
+     5.5,
+     4.0
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 36,
+    "r": 26,
+    "col": "auto",
+    "k": 0.45,
+    "fall": 0.002,
+    "beat": 0.45,
+    "stageOnly": true
+   },
+   "sideB": {
+    "pos": [
+     -13.5,
+     5.5,
+     4.0
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 36,
+    "r": 26,
+    "col": "auto",
+    "k": 0.45,
+    "fall": 0.002,
+    "beat": 0.45,
+    "stageOnly": true
+   },
+   "frontA2": {
+    "pos": [
+     0,
+     11,
+     -14
+    ],
+    "aim": [
+     0,
+     1.4,
+     3.0
+    ],
+    "cone": 30,
+    "r": 36,
+    "col": "#fff1e0",
+    "k": 0.45,
+    "fall": 0.0008,
+    "stageOnly": true
+   },
+   "redSR": {
+    "pos": [
+     13.5,
+     5.5,
+     4.0
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 26,
+    "r": 26,
+    "col": "red",
+    "k": 1.08,
+    "fall": 0.002,
+    "stageOnly": true
+   },
+   "blueSL": {
+    "pos": [
+     -13.5,
+     5.5,
+     4.0
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 26,
+    "r": 26,
+    "col": "blue",
+    "k": 1.32,
+    "fall": 0.002,
+    "stageOnly": true
+   },
+   "magSR": {
+    "pos": [
+     13.5,
+     5.5,
+     4.0
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 26,
+    "r": 26,
+    "col": "magenta",
+    "k": 0.72,
+    "fall": 0.002,
+    "stageOnly": true
+   },
+   "magSL": {
+    "pos": [
+     -13.5,
+     5.5,
+     4.0
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 26,
+    "r": 26,
+    "col": "magenta",
+    "k": 0.72,
+    "fall": 0.002,
+    "stageOnly": true
+   },
+   "coldBack": {
+    "pos": [
+     0,
+     13,
+     15
+    ],
+    "aim": [
+     0,
+     0.5,
+     3.5
+    ],
+    "cone": 46,
+    "r": 30,
+    "col": "cold",
+    "k": 0.96,
+    "fall": 0.0015,
+    "stageOnly": true
+   },
+   "headlight": {
+    "pos": [
+     0,
+     4,
+     -36
+    ],
+    "aim": [
+     0,
+     1.5,
+     4
+    ],
+    "cone": 16,
+    "r": 60,
+    "col": "#f6f3ff",
+    "k": 3.0,
+    "fall": 0.0002,
+    "what": "und-15: a headlight in the fog, from the back of the house"
+   },
+   "bowsWarm": {
+    "pos": [
+     0,
+     10,
+     -13
+    ],
+    "aim": [
+     0,
+     1.2,
+     4.5
+    ],
+    "cone": 36,
+    "r": 36,
+    "col": "amber",
+    "k": 1.2,
+    "fall": 0.0008,
+    "what": "the bows' warm front wash",
+    "stageOnly": true
+   },
+   "bowsBack": {
+    "pos": [
+     0,
+     13,
+     15
+    ],
+    "aim": [
+     0,
+     0.5,
+     3.5
+    ],
+    "cone": 46,
+    "r": 30,
+    "col": "gold",
+    "k": 0.9,
+    "fall": 0.0015,
+    "stageOnly": true
+   }
+  },
+  "base": {
+   "act1": {
+    "amb": [
+     "#2f4cff",
+     0.11
+    ],
+    "ambH": [
+     "#ffb070",
+     0.014
+    ],
+    "key": [
+     "#ffe8cc",
+     0.07
+    ],
+    "rim": [
+     "#6c88ff",
+     0.22
+    ],
+    "haze": [
+     "#4a66ff",
+     0.11
+    ],
+    "hazeAuto": 0.25,
+    "hazeH": [
+     "#3550ff",
+     0.02
+    ],
+    "sources": {
+     "runSR": 1,
+     "runSL": 1,
+     "runUS": 0.7,
+     "boomSR": 0.35,
+     "boomSL": 0.35,
+     "houseSpill": 0.35
+    },
+    "spec": {
+     "k": 0,
+     "col": "warm"
+    },
+    "dress": 0.14,
+    "festoon": 0.12,
+    "bloom": 0.35,
+    "beamGain": 1.15,
+    "beamSat": 1.1,
+    "beamDrift": 0.6,
+    "exposure": 1.0
+   },
+   "act2": {
+    "amb": [
+     "#3a2cff",
+     0.03
+    ],
+    "ambH": [
+     "#5a46ff",
+     0.01
+    ],
+    "key": [
+     "#fff0e0",
+     0.18
+    ],
+    "rim": [
+     "#ffffff",
+     0.5
+    ],
+    "haze": [
+     "#5a40ff",
+     0.04
+    ],
+    "hazeAuto": 0.55,
+    "hazeH": [
+     "#7a5cff",
+     0.03
+    ],
+    "sources": {
+     "back": 1,
+     "houseSpill": 1,
+     "sideA": 0.6,
+     "sideB": 0.6,
+     "frontA2": 0.55
+    },
+    "spec": {
+     "k": 0,
+     "col": "#fff2e4"
+    },
+    "dress": 0.1,
+    "festoon": 0.1,
+    "bloom": 0.75,
+    "beamGain": 1.2,
+    "beamSat": 1.25,
+    "beamDrift": 0.85,
+    "exposure": 1.0,
+    "led": 1
+   }
+  },
+  "preshow": "pre",
+  "interval": "int",
+  "looks": {
+   "pre": {
+    "amb": [
+     "#ffd9a8",
+     0.06
+    ],
+    "ambH": [
+     "#ffb070",
+     0.03
+    ],
+    "sources": {
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "runUS": 0.4
+    },
+    "haze": [
+     "#ffcf90",
+     0.03
+    ],
+    "hazeAuto": 0,
+    "bloom": 0.3,
+    "exposure": 1.0,
+    "dress": 0.4,
+    "festoon": 0.6
+   },
+   "int": {
+    "amb": [
+     "#ffe7c4",
+     0.12
+    ],
+    "ambH": [
+     "#ffb070",
+     0.03
+    ],
+    "sources": {
+     "runSR": 0.5,
+     "runSL": 0.5,
+     "front": 0.6
+    },
+    "haze": [
+     "#ffd9a0",
+     0.05
+    ],
+    "hazeAuto": 0,
+    "key": [
+     "#fff0d8",
+     0.06
+    ],
+    "rim": [
+     "#ffffff",
+     0.1
+    ],
+    "bloom": 0.3,
+    "exposure": 1.0,
+    "dress": 0.4,
+    "festoon": 0.6
+   },
+   "dark": {
+    "amb": [
+     "#2f4cff",
+     0.04
+    ],
+    "sources": {
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "runUS": 0.3
+    },
+    "haze": [
+     "#3a55ff",
+     0.05
+    ],
+    "rim": [
+     "#5a78ff",
+     0.12
+    ],
+    "key": [
+     "#ffe8cc",
+     0.02
+    ]
+   },
+   "a1-worklight": {
+    "amb": [
+     "#2f4cff",
+     0.08
+    ],
+    "sources": {
+     "runSR": 0.8,
+     "runSL": 0.8,
+     "runUS": 0.5,
+     "boomSRw": 0.4
+    },
+    "haze": [
+     "#ffd49a",
+     0.08
+    ],
+    "spec": {
+     "k": 1.2,
+     "who": [
+      "dot"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-running": {
+    "spec": {
+     "k": 0.9,
+     "who": [
+      "dot",
+      "glenda"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-fast": {
+    "amb": [
+     "#3a58ff",
+     0.13
+    ],
+    "sources": {
+     "runSR": 1,
+     "runSL": 1,
+     "runUS": 0.8,
+     "boomSR": 0.7,
+     "boomSL": 0.7,
+     "front": 0.25,
+     "houseSpill": 0.4
+    },
+    "spec": {
+     "k": 0.8,
+     "who": [
+      "dot",
+      "glenda",
+      "bev"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-dotedge": {
+    "amb": [
+     "#2f4cff",
+     0.07
+    ],
+    "sources": {
+     "runSR": 0.7,
+     "runSL": 0.7,
+     "runUS": 0.4,
+     "boomSRw": 0.5
+    },
+    "spec": {
+     "k": 1.8,
+     "who": [
+      "dot"
+     ],
+     "col": "warm"
+    },
+    "haze": [
+     "#ffcf90",
+     0.07
+    ]
+   },
+   "a1-loadin": {
+    "amb": [
+     "#5a70ff",
+     0.13
+    ],
+    "sources": {
+     "runSR": 0.8,
+     "runSL": 0.8,
+     "runUS": 0.5,
+     "boomSRw": 0.7,
+     "boomSLw": 0.7,
+     "front": 0.6,
+     "dock": 0.8,
+     "houseSpill": 0.5
+    },
+    "key": [
+     "#fff0dc",
+     0.1
+    ],
+    "haze": [
+     "#d8e2ff",
+     0.1
+    ],
+    "spec": {
+     "k": 0.6,
+     "who": [
+      "glenda",
+      "dot"
+     ],
+     "col": "white"
+    }
+   },
+   "a1-loadin-dot": {
+    "amb": [
+     "#4a62ff",
+     0.11
+    ],
+    "sources": {
+     "runSR": 0.8,
+     "runSL": 0.8,
+     "runUS": 0.5,
+     "boomSRw": 0.6,
+     "front": 0.35,
+     "dock": 0.5,
+     "houseSpill": 0.4
+    },
+    "spec": {
+     "k": 1.9,
+     "who": [
+      "dot"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-scene": {
+    "amb": [
+     "#3a55ff",
+     0.11
+    ],
+    "sources": {
+     "runSR": 0.9,
+     "runSL": 0.9,
+     "runUS": 0.6,
+     "boomSRw": 0.45,
+     "boomSLw": 0.45,
+     "front": 0.3,
+     "houseSpill": 0.35
+    },
+    "spec": {
+     "k": 1.2,
+     "who": [
+      "dot",
+      "glenda",
+      "bev",
+      "critic"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-scene-dock": {
+    "amb": [
+     "#3a55ff",
+     0.11
+    ],
+    "sources": {
+     "runSR": 0.9,
+     "runSL": 0.9,
+     "runUS": 0.6,
+     "boomSRw": 0.4,
+     "front": 0.25,
+     "dock": 1.0,
+     "houseSpill": 0.35
+    },
+    "spec": {
+     "k": 1.2,
+     "who": [
+      "dot",
+      "glenda",
+      "critic"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-lightning": {
+    "amb": [
+     "#5a2cff",
+     0.08
+    ],
+    "rim": [
+     "#ff5ad0",
+     0.4
+    ],
+    "sources": {
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "concert": 1,
+     "boomSR": 0.4,
+     "boomSL": 0.4,
+     "front": 0.25,
+     "houseSpill": 0.6
+    },
+    "haze": [
+     "#ff40b0",
+     0.16
+    ],
+    "hazeAuto": 0.3,
+    "spec": {
+     "k": 2.0,
+     "who": [
+      "lars"
+     ],
+     "col": "#fff4e8"
+    },
+    "bloom": 0.6,
+    "beamGain": 1.4
+   },
+   "a1-under": {
+    "amb": [
+     "#1a7f8a",
+     0.08
+    ],
+    "rim": [
+     "#38e0d0",
+     0.22
+    ],
+    "key": [
+     "#bfe8ff",
+     0.11
+    ],
+    "sources": {
+     "under": 1,
+     "runSR": 0.4,
+     "runSL": 0.4,
+     "runUS": 0.3
+    },
+    "haze": [
+     "#30c8c0",
+     0.09
+    ],
+    "hazeAuto": 0.1,
+    "spec": {
+     "k": 2.4,
+     "who": [
+      "dot"
+     ],
+     "col": "cold"
+    }
+   },
+   "a1-under-dream": {
+    "amb": [
+     "#2a3cff",
+     0.06
+    ],
+    "rim": [
+     "#ffd070",
+     0.38
+    ],
+    "sources": {
+     "under": 0.5,
+     "dream": 1,
+     "runSR": 0.35,
+     "runSL": 0.35
+    },
+    "haze": [
+     "#ffc060",
+     0.16
+    ],
+    "spec": {
+     "k": 2.2,
+     "who": [
+      "dot"
+     ],
+     "col": "gold"
+    },
+    "bloom": 0.6
+   },
+   "a1-under-last": {
+    "amb": [
+     "#1a6f8a",
+     0.05
+    ],
+    "rim": [
+     "#38e0d0",
+     0.18
+    ],
+    "sources": {
+     "under": 0.7,
+     "runSR": 0.3,
+     "runSL": 0.3
+    },
+    "haze": [
+     "#30c8c0",
+     0.07
+    ],
+    "spec": {
+     "k": 2.4,
+     "who": [
+      "dot"
+     ],
+     "col": "warm"
+    },
+    "key": [
+     "#ffe8cc",
+     0.09
+    ]
+   },
+   "a1-locker": {
+    "amb": [
+     "#2f5c70",
+     0.08
+    ],
+    "rim": [
+     "#b0ffe0",
+     0.16
+    ],
+    "sources": {
+     "locker": 1,
+     "runSR": 0.6,
+     "runSL": 0.8,
+     "boomSL": 0.4,
+     "houseSpill": 0.3
+    },
+    "haze": [
+     "#c0ffe0",
+     0.06
+    ],
+    "spec": {
+     "k": 1.2,
+     "who": [
+      "vivienne",
+      "dot",
+      "bev",
+      "reginald"
+     ],
+     "col": "white"
+    }
+   },
+   "a1-story": {
+    "amb": [
+     "#3a48ff",
+     0.08
+    ],
+    "rim": [
+     "#ffb060",
+     0.3
+    ],
+    "sources": {
+     "runSR": 0.7,
+     "runSL": 0.7,
+     "runUS": 0.4,
+     "boomSRw": 1.0,
+     "boomSLw": 1.0,
+     "concertGold": 0.5,
+     "houseSpill": 0.5
+    },
+    "haze": [
+     "#ffb060",
+     0.12
+    ],
+    "spec": {
+     "k": 1.6,
+     "who": [
+      "vivienne",
+      "reginald",
+      "bev"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-story-triumph": {
+    "amb": [
+     "#5a58ff",
+     0.1
+    ],
+    "rim": [
+     "#ffc070",
+     0.4
+    ],
+    "sources": {
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "boomSRw": 1.2,
+     "boomSLw": 1.2,
+     "concertGold": 1.0,
+     "front": 0.5,
+     "houseSpill": 0.7
+    },
+    "haze": [
+     "#ffc070",
+     0.16
+    ],
+    "spec": {
+     "k": 1.8,
+     "who": [
+      "vivienne",
+      "reginald"
+     ],
+     "col": "gold"
+    },
+    "bloom": 0.55
+   },
+   "a1-fx": {
+    "amb": [
+     "#2a4cff",
+     0.09
+    ],
+    "sources": {
+     "runSR": 0.8,
+     "runSL": 0.8,
+     "runUS": 0.5,
+     "boomSR": 0.5,
+     "houseSpill": 0.3
+    },
+    "spec": {
+     "k": 1.3,
+     "who": [
+      "sparky",
+      "mist",
+      "dot",
+      "vivienne"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-tango": {
+    "amb": [
+     "#5a1050",
+     0.08
+    ],
+    "rim": [
+     "#ff3060",
+     0.42
+    ],
+    "key": [
+     "#ffd0c0",
+     0.06
+    ],
+    "sources": {
+     "magSR": 0.9,
+     "magSL": 0.9,
+     "runUS": 0.4,
+     "concert": 0.5,
+     "houseSpill": 0.5
+    },
+    "haze": [
+     "#ff3070",
+     0.18
+    ],
+    "hazeAuto": 0.3,
+    "spec": {
+     "k": 1.8,
+     "who": [
+      "lars",
+      "vivienne"
+     ],
+     "col": "#ffe0d0"
+    },
+    "bloom": 0.55
+   },
+   "a1-door": {
+    "amb": [
+     "#3a5cff",
+     0.12
+    ],
+    "rim": [
+     "#a8c8ff",
+     0.3
+    ],
+    "sources": {
+     "dock": 1.4,
+     "runSR": 0.8,
+     "runSL": 0.8,
+     "runUS": 0.5,
+     "boomSL": 0.4,
+     "houseSpill": 0.35
+    },
+    "haze": [
+     "#a0b8ff",
+     0.14
+    ],
+    "spec": {
+     "k": 1.2,
+     "who": [
+      "dot",
+      "glenda",
+      "vivienne",
+      "lars"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-harsh": {
+    "amb": [
+     "#5060ff",
+     0.1
+    ],
+    "rim": [
+     "#e0e8ff",
+     0.28
+    ],
+    "key": [
+     "#ffffff",
+     0.1
+    ],
+    "sources": {
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "boomSR": 1.0,
+     "boomSL": 1.0,
+     "front": 0.7,
+     "houseSpill": 0.6
+    },
+    "haze": [
+     "#e0e8ff",
+     0.1
+    ],
+    "spec": {
+     "k": 1.5,
+     "who": [
+      "lars",
+      "glenda",
+      "vivienne",
+      "dot"
+     ],
+     "col": "white"
+    }
+   },
+   "a1-stop": {
+    "amb": [
+     "#2a40ff",
+     0.06
+    ],
+    "rim": [
+     "#8aa0ff",
+     0.2
+    ],
+    "sources": {
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "boomSR": 0.4
+    },
+    "spec": {
+     "k": 2.0,
+     "who": [
+      "lars"
+     ],
+     "col": "white"
+    }
+   },
+   "a1-locker-harsh": {
+    "amb": [
+     "#3a6c70",
+     0.1
+    ],
+    "rim": [
+     "#d0ffe8",
+     0.22
+    ],
+    "sources": {
+     "locker": 1.4,
+     "runSL": 0.8,
+     "boomSL": 0.8,
+     "front": 0.4,
+     "houseSpill": 0.35
+    },
+    "haze": [
+     "#d0ffe8",
+     0.08
+    ],
+    "spec": {
+     "k": 1.4,
+     "who": [
+      "dot",
+      "glenda",
+      "vivienne",
+      "lars",
+      "reginald"
+     ],
+     "col": "white"
+    }
+   },
+   "a1-audition": {
+    "amb": [
+     "#4a5cff",
+     0.1
+    ],
+    "rim": [
+     "#ffffff",
+     0.25
+    ],
+    "key": [
+     "#ffffff",
+     0.12
+    ],
+    "sources": {
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "front": 1.0,
+     "boomSRw": 0.6,
+     "boomSLw": 0.6,
+     "houseSpill": 0.6
+    },
+    "haze": [
+     "#f0f0ff",
+     0.08
+    ],
+    "spec": {
+     "k": 1.6,
+     "who": [
+      "glenda",
+      "lindqvist",
+      "kyle",
+      "reginald"
+     ],
+     "col": "white"
+    }
+   },
+   "a1-despair": {
+    "amb": [
+     "#1a2cff",
+     0.07
+    ],
+    "rim": [
+     "#5a70ff",
+     0.24
+    ],
+    "sources": {
+     "runSR": 0.8,
+     "runSL": 0.8,
+     "runUS": 0.5,
+     "frontCold": 0.3
+    },
+    "haze": [
+     "#3a50ff",
+     0.1
+    ],
+    "spec": {
+     "k": 1.6,
+     "who": [
+      "glenda"
+     ],
+     "col": "cold"
+    }
+   },
+   "a1-truck": {
+    "amb": [
+     "#2a48ff",
+     0.1
+    ],
+    "sources": {
+     "truck": 1.2,
+     "runSR": 0.7,
+     "runSL": 0.7,
+     "boomSL": 0.5,
+     "houseSpill": 0.3
+    },
+    "spec": {
+     "k": 1.3,
+     "who": [
+      "dot",
+      "glenda",
+      "vivienne",
+      "lindqvist"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-notme": {
+    "amb": [
+     "#1830ff",
+     0.09
+    ],
+    "rim": [
+     "#5a78ff",
+     0.3
+    ],
+    "key": [
+     "#c8d8ff",
+     0.12
+    ],
+    "sources": {
+     "runSR": 0.9,
+     "runSL": 0.9,
+     "runUS": 0.8,
+     "boomSR": 0.6,
+     "boomSL": 0.6,
+     "houseSpill": 0.3
+    },
+    "haze": [
+     "#2a48ff",
+     0.14
+    ],
+    "spec": {
+     "k": 2.7,
+     "who": [
+      "dot"
+     ],
+     "col": "warm"
+    }
+   },
+   "a1-notme-viv": {
+    "amb": [
+     "#1830ff",
+     0.09
+    ],
+    "rim": [
+     "#7a90ff",
+     0.32
+    ],
+    "sources": {
+     "runSR": 0.9,
+     "runSL": 0.9,
+     "runUS": 0.8,
+     "boomSR": 0.6,
+     "boomSL": 0.6,
+     "houseSpill": 0.3
+    },
+    "haze": [
+     "#2a48ff",
+     0.14
+    ],
+    "spec": {
+     "k": 2.7,
+     "who": [
+      "vivienne",
+      "dot"
+     ],
+     "col": "warm"
+    },
+    "key": [
+     "#c8d8ff",
+     0.12
+    ]
+   },
+   "a1-notme-stand": {
+    "amb": [
+     "#2a40ff",
+     0.1
+    ],
+    "rim": [
+     "#ffc080",
+     0.36
+    ],
+    "sources": {
+     "runSR": 0.8,
+     "runSL": 0.8,
+     "runUS": 0.6,
+     "boomSRw": 0.9,
+     "boomSLw": 0.9,
+     "front": 0.4,
+     "houseSpill": 0.5
+    },
+    "haze": [
+     "#ffb070",
+     0.12
+    ],
+    "spec": {
+     "k": 2.2,
+     "who": [
+      "dot",
+      "vivienne"
+     ],
+     "col": "gold"
+    },
+    "bloom": 0.5
+   },
+   "a1-truss": {
+    "amb": [
+     "#2a40ff",
+     0.07
+    ],
+    "rim": [
+     "#ffb050",
+     0.3
+    ],
+    "sources": {
+     "trussWarm": 1,
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "houseSpill": 0.3
+    },
+    "haze": [
+     "#ffa040",
+     0.14
+    ],
+    "spec": {
+     "k": 1.6,
+     "who": [
+      "dot",
+      "vivienne"
+     ],
+     "col": "warm"
+    }
+   },
+   "blackout": {
+    "amb": [
+     "#000000",
+     0
+    ],
+    "ambH": [
+     "#000000",
+     0
+    ],
+    "key": [
+     "#000000",
+     0
+    ],
+    "rim": [
+     "#000000",
+     0
+    ],
+    "haze": [
+     "#000000",
+     0
+    ],
+    "hazeAuto": 0,
+    "hazeH": [
+     "#000000",
+     0
+    ],
+    "sources": {},
+    "practicals": 0,
+    "bloom": 0.2,
+    "dress": 0.06,
+    "festoon": 0.05
+   },
+   "a2-preconcert": {
+    "amb": [
+     "#2a3cff",
+     0.08
+    ],
+    "ambH": [
+     "#ffb070",
+     0.05
+    ],
+    "rim": [
+     "#6a80ff",
+     0.2
+    ],
+    "sources": {
+     "runSR": 0.7,
+     "runSL": 0.7,
+     "runUS": 0.4,
+     "houseSpill": 0.4
+    },
+    "haze": [
+     "#4a5cff",
+     0.08
+    ],
+    "hazeAuto": 0.2,
+    "spec": {
+     "k": 1.2,
+     "who": [
+      "dot",
+      "glenda",
+      "critic"
+     ],
+     "col": "warm"
+    },
+    "bloom": 0.45
+   },
+   "a2-places": {
+    "amb": [
+     "#1a2cff",
+     0.05
+    ],
+    "ambH": [
+     "#3a40ff",
+     0.02
+    ],
+    "rim": [
+     "#5a70ff",
+     0.2
+    ],
+    "sources": {
+     "runSR": 0.6,
+     "runSL": 0.6,
+     "back": 0.3,
+     "houseSpill": 0.3
+    },
+    "haze": [
+     "#2a3cff",
+     0.1
+    ],
+    "hazeAuto": 0.3,
+    "spec": {
+     "k": 1.4,
+     "who": [
+      "dot"
+     ],
+     "col": "warm"
+    },
+    "bloom": 0.45
+   },
+   "a2-curtain": {
+    "sources": {
+     "back": 1.2,
+     "sideA": 0.5,
+     "sideB": 0.5,
+     "frontA2": 0.6,
+     "houseSpill": 1.1
+    },
+    "spec": {
+     "k": 1.6,
+     "who": [
+      "vivienne",
+      "dot"
+     ],
+     "col": "white"
+    },
+    "bloom": 0.5
+   },
+   "a2-rock": {
+    "sources": {
+     "back": 1.3,
+     "sideA": 0.9,
+     "sideB": 0.9,
+     "frontA2": 0.5,
+     "houseSpill": 1.2
+    },
+    "spec": {
+     "k": 1.5,
+     "who": [
+      "vivienne",
+      "lars",
+      "dot"
+     ],
+     "col": "#fff2e4"
+    },
+    "bloom": 0.55
+   },
+   "a2-fog": {
+    "sources": {
+     "back": 1.6,
+     "sideA": 0.9,
+     "sideB": 0.9,
+     "houseSpill": 1.3
+    },
+    "hazeAuto": 0.8,
+    "bloom": 0.9,
+    "spec": {
+     "k": 1.2,
+     "who": [
+      "vivienne",
+      "dot"
+     ],
+     "col": "white"
+    }
+   },
+   "a2-frozen": {
+    "amb": [
+     "#5a8cff",
+     0.06
+    ],
+    "rim": [
+     "#a8d0ff",
+     0.4
+    ],
+    "key": [
+     "#d8e8ff",
+     0.1
+    ],
+    "sources": {
+     "coldBack": 1.2,
+     "frontCold": 0.5,
+     "houseSpill": 0.6
+    },
+    "haze": [
+     "#8ab8ff",
+     0.1
+    ],
+    "hazeAuto": 0.2,
+    "beamDrift": 0.0,
+    "beamSat": 0.8,
+    "spec": {
+     "k": 1.8,
+     "who": [
+      "dot",
+      "vivienne"
+     ],
+     "col": "cold"
+    },
+    "bloom": 0.6,
+    "led": 0.4
+   },
+   "a2-colder": {
+    "amb": [
+     "#3a6cff",
+     0.05
+    ],
+    "rim": [
+     "#a8d0ff",
+     0.34
+    ],
+    "key": [
+     "#d8e8ff",
+     0.06
+    ],
+    "sources": {
+     "coldBack": 0.9,
+     "frontCold": 0.3,
+     "houseSpill": 0.4
+    },
+    "haze": [
+     "#7aa8ff",
+     0.1
+    ],
+    "hazeAuto": 0.1,
+    "beamDrift": 0.0,
+    "beamSat": 0.7,
+    "spec": {
+     "k": 1.8,
+     "who": [
+      "dot"
+     ],
+     "col": "cold"
+    },
+    "led": 0.25
+   },
+   "a2-nothing": {
+    "amb": [
+     "#1a2cff",
+     0.02
+    ],
+    "rim": [
+     "#5a70ff",
+     0.2
+    ],
+    "key": [
+     "#d8e8ff",
+     0.02
+    ],
+    "sources": {
+     "coldBack": 0.3
+    },
+    "haze": [
+     "#3a50ff",
+     0.05
+    ],
+    "hazeAuto": 0,
+    "beamDrift": 0.0,
+    "spec": {
+     "k": 1.6,
+     "who": [
+      "dot"
+     ],
+     "col": "cold"
+    },
+    "bloom": 0.4,
+    "led": 0.1
+   },
+   "a2-warming": {
+    "amb": [
+     "#5a3cff",
+     0.04
+    ],
+    "rim": [
+     "#ffc080",
+     0.3
+    ],
+    "sources": {
+     "back": 0.8,
+     "frontA2": 0.4,
+     "houseSpill": 0.6
+    },
+    "beamDrift": 0.3,
+    "spec": {
+     "k": 1.8,
+     "who": [
+      "dot",
+      "vivienne"
+     ],
+     "col": "warm"
+    },
+    "led": 0.5
+   },
+   "a2-crash": {
+    "sources": {
+     "back": 1.6,
+     "sideA": 1.1,
+     "sideB": 1.1,
+     "frontA2": 0.8,
+     "houseSpill": 1.4
+    },
+    "bloom": 1.0,
+    "spec": {
+     "k": 1.5,
+     "who": [
+      "vivienne",
+      "dot",
+      "lars"
+     ],
+     "col": "white"
+    }
+   },
+   "a2-speech": {
+    "amb": [
+     "#3a2cff",
+     0.04
+    ],
+    "sources": {
+     "back": 0.6,
+     "frontA2": 0.7,
+     "houseSpill": 0.6
+    },
+    "spec": {
+     "k": 2.0,
+     "who": [
+      "bev",
+      "glenda",
+      "critic"
+     ],
+     "col": "warm"
+    },
+    "bloom": 0.55
+   },
+   "a2-reprise": {
+    "amb": [
+     "#5a3cff",
+     0.05
+    ],
+    "rim": [
+     "#ffc070",
+     0.4
+    ],
+    "sources": {
+     "back": 1.0,
+     "sideA": 0.6,
+     "sideB": 0.6,
+     "frontA2": 0.5,
+     "concertGold": 0.6,
+     "houseSpill": 0.9
+    },
+    "spec": {
+     "k": 1.8,
+     "who": [
+      "reginald"
+     ],
+     "col": "gold"
+    }
+   },
+   "a2-shred": {
+    "amb": [
+     "#3a10ff",
+     0.05
+    ],
+    "sources": {
+     "back": 1.1,
+     "sideA": 0.7,
+     "sideB": 0.7,
+     "frontA2": 0.4,
+     "houseSpill": 1.0
+    },
+    "spec": {
+     "k": 1.8,
+     "who": [
+      "vivienne",
+      "dot"
+     ],
+     "col": "white"
+    }
+   },
+   "a2-shred-full": {
+    "sources": {
+     "back": 1.6,
+     "sideA": 1.2,
+     "sideB": 1.2,
+     "frontA2": 0.6,
+     "houseSpill": 1.4
+    },
+    "spec": {
+     "k": 1.6,
+     "who": [
+      "vivienne",
+      "dot",
+      "critic"
+     ],
+     "col": "white"
+    },
+    "bloom": 1.0
+   },
+   "a2-dot": {
+    "amb": [
+     "#1a1cff",
+     0.03
+    ],
+    "sources": {
+     "back": 0.6,
+     "houseSpill": 0.6
+    },
+    "spec": {
+     "k": 2.6,
+     "who": [
+      "dot"
+     ],
+     "col": "white"
+    },
+    "bloom": 0.7
+   },
+   "a2-headlight": {
+    "amb": [
+     "#6080ff",
+     0.04
+    ],
+    "rim": [
+     "#e8f0ff",
+     0.45
+    ],
+    "key": [
+     "#e8f0ff",
+     0.05
+    ],
+    "sources": {
+     "headlight": 1.0,
+     "coldBack": 1.0,
+     "houseSpill": 0.5
+    },
+    "haze": [
+     "#c0d0ff",
+     0.12
+    ],
+    "hazeAuto": 0.4,
+    "spec": {
+     "k": 1.4,
+     "who": [
+      "lars",
+      "dot"
+     ],
+     "col": "cold"
+    },
+    "bloom": 0.9
+   },
+   "a2-lightning": {
+    "rim": [
+     "#e8f0ff",
+     0.4
+    ],
+    "sources": {
+     "back": 1.3,
+     "coldBack": 0.6,
+     "sideA": 0.8,
+     "sideB": 0.8,
+     "houseSpill": 1.0
+    },
+    "spec": {
+     "k": 1.7,
+     "who": [
+      "lars",
+      "dot",
+      "vivienne"
+     ],
+     "col": "white"
+    }
+   },
+   "a2-plow": {
+    "amb": [
+     "#3a50ff",
+     0.05
+    ],
+    "sources": {
+     "headlight": 0.6,
+     "back": 0.6,
+     "frontA2": 0.5,
+     "houseSpill": 0.6
+    },
+    "spec": {
+     "k": 1.4,
+     "who": [
+      "dot",
+      "glenda",
+      "bev",
+      "critic"
+     ],
+     "col": "warm"
+    }
+   },
+   "a2-duel": {
+    "rim": [
+     "#ffffff",
+     0.36
+    ],
+    "sources": {
+     "redSR": 1.0,
+     "blueSL": 1.0,
+     "back": 0.9,
+     "frontA2": 0.35,
+     "houseSpill": 1.0
+    },
+    "spec": {
+     "k": 1.9,
+     "who": [
+      "lars",
+      "dot"
+     ],
+     "col": "white"
+    },
+    "bloom": 0.9
+   },
+   "a2-keychange": {
+    "sources": {
+     "back": 1.5,
+     "sideA": 1.2,
+     "sideB": 1.2,
+     "frontA2": 0.6,
+     "houseSpill": 1.4
+    },
+    "spec": {
+     "k": 1.5,
+     "who": [
+      "sparky",
+      "dot",
+      "vivienne",
+      "lars"
+     ],
+     "col": "white"
+    },
+    "bloom": 1.0
+   },
+   "a2-ballad": {
+    "amb": [
+     "#4a2cff",
+     0.05
+    ],
+    "rim": [
+     "#ffc080",
+     0.42
+    ],
+    "key": [
+     "#ffe8d0",
+     0.12
+    ],
+    "sources": {
+     "back": 0.9,
+     "concertGold": 0.6,
+     "frontA2": 0.5,
+     "houseSpill": 0.8
+    },
+    "hazeAuto": 0.5,
+    "haze": [
+     "#ffb070",
+     0.04
+    ],
+    "spec": {
+     "k": 2.2,
+     "who": [
+      "dot",
+      "vivienne"
+     ],
+     "col": "warm"
+    },
+    "ball": 0.9,
+    "bloom": 0.8,
+    "beamDrift": 0.6
+   },
+   "a2-ballad-town": {
+    "amb": [
+     "#4a2cff",
+     0.05
+    ],
+    "ambH": [
+     "#ffb070",
+     0.06
+    ],
+    "rim": [
+     "#ffc080",
+     0.42
+    ],
+    "sources": {
+     "back": 1.0,
+     "concertGold": 0.7,
+     "frontA2": 0.6,
+     "houseSpill": 1.1
+    },
+    "spec": {
+     "k": 2.0,
+     "who": [
+      "dot",
+      "vivienne"
+     ],
+     "col": "warm"
+    },
+    "ball": 1.0,
+    "bloom": 0.85,
+    "dress": 0.3,
+    "festoon": 0.3
+   },
+   "a2-encore": {
+    "ambH": [
+     "#7a5cff",
+     0.04
+    ],
+    "sources": {
+     "back": 1.7,
+     "sideA": 1.3,
+     "sideB": 1.3,
+     "frontA2": 0.7,
+     "houseSpill": 1.5
+    },
+    "spec": {
+     "k": 1.5,
+     "who": [
+      "dot",
+      "vivienne",
+      "lars",
+      "glenda"
+     ],
+     "col": "white"
+    },
+    "ball": 0.7,
+    "bloom": 1.05,
+    "dress": 0.24,
+    "festoon": 0.25
+   },
+   "a2-end": {
+    "amb": [
+     "#3a2cff",
+     0.04
+    ],
+    "sources": {
+     "back": 0.8,
+     "frontA2": 0.7,
+     "houseSpill": 0.8
+    },
+    "spec": {
+     "k": 2.0,
+     "who": [
+      "critic",
+      "dot"
+     ],
+     "col": "warm"
+    }
+   },
+   "a2-bows": {
+    "amb": [
+     "#ffc890",
+     0.12
+    ],
+    "ambH": [
+     "#ffb070",
+     0.06
+    ],
+    "rim": [
+     "#ffd8a0",
+     0.6
+    ],
+    "key": [
+     "#fff0dc",
+     0.22
+    ],
+    "haze": [
+     "#ffb060",
+     0.08
+    ],
+    "hazeAuto": 0.2,
+    "sources": {
+     "bowsBack": 1.0,
+     "bowsWarm": 1.0,
+     "frontA2": 0.6,
+     "houseSpill": 1.0
+    },
+    "spec": {
+     "k": 0
+    },
+    "bloom": 0.5,
+    "dress": 0.2,
+    "festoon": 0.3,
+    "ball": 0.5
+   }
+  },
+  "items": {
+   "und-01": [
+    {
+     "at": 0,
+     "look": "dark",
+     "fade": 0
+    },
+    {
+     "at": 9.73,
+     "look": "a1-worklight",
+     "fade": 3
+    },
+    {
+     "at": 25.95,
+     "look": "a1-running",
+     "fade": 20
+    },
+    {
+     "at": 58.39,
+     "look": "a1-fast",
+     "fade": 2
+    },
+    {
+     "at": 89.21,
+     "look": "a1-dotedge",
+     "fade": 4
+    },
+    {
+     "at": 105.43,
+     "look": "a1-fast",
+     "fade": 2
+    }
+   ],
+   "und-02": [
+    {
+     "at": 0,
+     "look": "a1-loadin",
+     "fade": 2
+    },
+    {
+     "at": 74.03,
+     "look": "a1-loadin-dot",
+     "fade": 3
+    },
+    {
+     "at": 100.95,
+     "look": "a1-loadin",
+     "fade": 2
+    },
+    {
+     "at": 121.14,
+     "look": "a1-scene",
+     "fade": 3
+    }
+   ],
+   "und-spoken-act1-scene1": [
+    {
+     "at": 0,
+     "look": "a1-scene",
+     "fade": 2
+    },
+    {
+     "at": 47.23,
+     "look": "a1-scene-dock",
+     "fade": 2
+    },
+    {
+     "at": 56.42,
+     "look": "a1-scene",
+     "fade": 3
+    }
+   ],
+   "und-03": [
+    {
+     "at": 0,
+     "look": "a1-scene",
+     "fade": 1
+    },
+    {
+     "at": 3.26,
+     "look": "a1-lightning",
+     "fade": 3
+    }
+   ],
+   "und-spoken-act1-scene2": [
+    {
+     "at": 0,
+     "look": "a1-scene",
+     "fade": 2
+    }
+   ],
+   "und-04": [
+    {
+     "at": 0,
+     "look": "a1-under",
+     "fade": 3
+    },
+    {
+     "at": 116.38,
+     "look": "a1-under-dream",
+     "fade": 6
+    },
+    {
+     "at": 152.35,
+     "look": "a1-under",
+     "fade": 1
+    },
+    {
+     "at": 190.44,
+     "look": "a1-under-last",
+     "fade": 5
+    }
+   ],
+   "und-spoken-act1-scene3": [
+    {
+     "at": 0,
+     "look": "a1-under-last",
+     "fade": 1
+    },
+    {
+     "at": 17.28,
+     "look": "dark",
+     "fade": 2
+    }
+   ],
+   "und-spoken-act1-scene4": [
+    {
+     "at": 1.7,
+     "look": "a1-locker",
+     "fade": 2
+    }
+   ],
+   "und-05": [
+    {
+     "at": 0,
+     "look": "a1-story",
+     "fade": 3
+    },
+    {
+     "at": 113.65,
+     "look": "a1-story-triumph",
+     "fade": 2
+    }
+   ],
+   "und-spoken-act1-scene5": [
+    {
+     "at": 0,
+     "look": "a1-fx",
+     "fade": 2
+    }
+   ],
+   "und-06": [
+    {
+     "at": 0,
+     "look": "a1-tango",
+     "fade": 3
+    },
+    {
+     "at": 121.35,
+     "look": "dark",
+     "fade": 2
+    }
+   ],
+   "und-spoken-act1-scene6": [
+    {
+     "at": 0,
+     "look": "a1-door",
+     "fade": 2
+    }
+   ],
+   "und-07": [
+    {
+     "at": 0,
+     "look": "a1-harsh",
+     "fade": 1.5
+    },
+    {
+     "at": 68.89,
+     "look": "a1-stop",
+     "fade": 0.3
+    }
+   ],
+   "und-spoken-act1-scene7": [
+    {
+     "at": 5.87,
+     "look": "a1-locker-harsh",
+     "fade": 1.5
+    }
+   ],
+   "und-08": [
+    {
+     "at": 0,
+     "look": "a1-audition",
+     "fade": 2
+    },
+    {
+     "at": 90.81,
+     "look": "a1-despair",
+     "fade": 5
+    }
+   ],
+   "und-spoken-act1-scene8": [
+    {
+     "at": 9.95,
+     "look": "a1-truck",
+     "fade": 2
+    }
+   ],
+   "und-09": [
+    {
+     "at": 0,
+     "look": "a1-notme",
+     "fade": 4
+    },
+    {
+     "at": 80.55,
+     "look": "a1-notme-viv",
+     "fade": 4
+    },
+    {
+     "at": 161.1,
+     "look": "a1-notme-stand",
+     "fade": 3
+    }
+   ],
+   "und-spoken-act1-scene9": [
+    {
+     "at": 0,
+     "look": "a1-truss",
+     "fade": 3
+    },
+    {
+     "at": 21.87,
+     "look": "blackout",
+     "fade": 0
+    }
+   ],
+   "und-spoken-act2-scene1": [
+    {
+     "at": 0,
+     "look": "a2-preconcert",
+     "fade": 2
+    }
+   ],
+   "und-10": [
+    {
+     "at": 0,
+     "look": "a2-places",
+     "fade": 3
+    }
+   ],
+   "und-11": [
+    {
+     "at": 0,
+     "look": "a2-curtain",
+     "fade": 1
+    },
+    {
+     "at": 40.68,
+     "look": "a2-rock",
+     "fade": 1
+    },
+    {
+     "at": 76.28,
+     "look": "a2-fog",
+     "fade": 2
+    },
+    {
+     "at": 100.17,
+     "look": "a2-crash",
+     "fade": 0.2
+    }
+   ],
+   "und-12": [
+    {
+     "at": 0,
+     "look": "a2-frozen",
+     "fade": 0.5
+    },
+    {
+     "at": 60.34,
+     "look": "a2-colder",
+     "fade": 8
+    },
+    {
+     "at": 103.44,
+     "look": "a2-nothing",
+     "fade": 8
+    },
+    {
+     "at": 137.92,
+     "look": "a2-warming",
+     "fade": 10
+    },
+    {
+     "at": 167.23,
+     "look": "a2-crash",
+     "fade": 0.2
+    },
+    {
+     "at": 169.81,
+     "look": "a2-speech",
+     "fade": 2
+    }
+   ],
+   "und-spoken-act2-scene2": [
+    {
+     "at": 0,
+     "look": "a2-speech",
+     "fade": 1
+    }
+   ],
+   "und-13": [
+    {
+     "at": 0,
+     "look": "a2-reprise",
+     "fade": 2
+    }
+   ],
+   "und-14": [
+    {
+     "at": 0,
+     "look": "a2-shred",
+     "fade": 1
+    },
+    {
+     "at": 68.16,
+     "look": "a2-shred-full",
+     "fade": 0.5
+    },
+    {
+     "at": 113.26,
+     "look": "a2-dot",
+     "fade": 0.3
+    }
+   ],
+   "und-spoken-act2-scene3": [
+    {
+     "at": 0,
+     "look": "a2-speech",
+     "fade": 1
+    }
+   ],
+   "und-15": [
+    {
+     "at": 0,
+     "look": "a2-headlight",
+     "fade": 2
+    },
+    {
+     "at": 20.81,
+     "look": "a2-lightning",
+     "fade": 1
+    }
+   ],
+   "und-spoken-act2-scene4": [
+    {
+     "at": 0,
+     "look": "a2-plow",
+     "fade": 2
+    }
+   ],
+   "und-16": [
+    {
+     "at": 0,
+     "look": "a2-duel",
+     "fade": 1
+    },
+    {
+     "at": 67.97,
+     "look": "a2-fog",
+     "fade": 1
+    },
+    {
+     "at": 72.1,
+     "look": "a2-duel",
+     "fade": 3
+    }
+   ],
+   "und-17": [
+    {
+     "at": 0,
+     "look": "a2-keychange",
+     "fade": 0.5
+    }
+   ],
+   "und-18": [
+    {
+     "at": 0,
+     "look": "a2-ballad",
+     "fade": 3
+    },
+    {
+     "at": 85.86,
+     "look": "a2-ballad-town",
+     "fade": 4
+    }
+   ],
+   "und-spoken-act2-scene5": [
+    {
+     "at": 0,
+     "look": "a2-speech",
+     "fade": 2
+    }
+   ],
+   "und-19": [
+    {
+     "at": 0,
+     "look": "a2-encore",
+     "fade": 0.5
+    }
+   ],
+   "und-spoken-act2-scene6": [
+    {
+     "at": 0,
+     "look": "a2-end",
+     "fade": 2
+    },
+    {
+     "at": 15.2,
+     "look": "a2-encore",
+     "fade": 0.3
+    },
+    {
+     "at": 17.9,
+     "look": "blackout",
+     "fade": 0
+    },
+    {
+     "at": 22.9,
+     "look": "a2-bows",
+     "fade": 2
+    }
+   ]
+  },
+  "hits": {
+   "und-11": [
+    {
+     "at": 5.09,
+     "kind": "blinder"
+    },
+    {
+     "at": 22.37,
+     "kind": "blinder"
+    },
+    {
+     "at": 30.51,
+     "kind": "blinder",
+     "k": 0.7
+    },
+    {
+     "at": 40.68,
+     "kind": "strobe",
+     "len": 0.8
+    },
+    {
+     "at": 76.28,
+     "kind": "strobe",
+     "len": 1.5
+    },
+    {
+     "at": 100.17,
+     "kind": "pyro"
+    }
+   ],
+   "und-12": [
+    {
+     "at": 167.23,
+     "kind": "strobe",
+     "len": 2.0
+    },
+    {
+     "at": 167.23,
+     "kind": "blinder"
+    }
+   ],
+   "und-14": [
+    {
+     "at": 68.16,
+     "kind": "strobe",
+     "len": 1.2
+    },
+    {
+     "at": 68.16,
+     "kind": "pyro"
+    },
+    {
+     "at": 111.9,
+     "kind": "blinder"
+    },
+    {
+     "at": 111.9,
+     "kind": "pyro"
+    }
+   ],
+   "und-15": [
+    {
+     "at": 23.26,
+     "kind": "strobe",
+     "len": 0.7
+    },
+    {
+     "at": 28.15,
+     "kind": "strobe",
+     "len": 0.7
+    },
+    {
+     "at": 33.05,
+     "kind": "strobe",
+     "len": 0.7
+    }
+   ],
+   "und-16": [
+    {
+     "at": 55.57,
+     "kind": "blinder",
+     "k": 0.8
+    },
+    {
+     "at": 67.97,
+     "kind": "strobe",
+     "len": 2.5
+    }
+   ],
+   "und-17": [
+    {
+     "at": 7.03,
+     "kind": "blinder",
+     "k": 0.5
+    },
+    {
+     "at": 14.06,
+     "kind": "blinder",
+     "k": 0.55
+    },
+    {
+     "at": 21.1,
+     "kind": "blinder",
+     "k": 0.6
+    },
+    {
+     "at": 28.13,
+     "kind": "blinder",
+     "k": 0.65
+    },
+    {
+     "at": 35.16,
+     "kind": "blinder",
+     "k": 0.7
+    },
+    {
+     "at": 42.19,
+     "kind": "blinder",
+     "k": 0.75
+    },
+    {
+     "at": 49.22,
+     "kind": "blinder",
+     "k": 0.8
+    },
+    {
+     "at": 56.26,
+     "kind": "blinder",
+     "k": 0.85
+    },
+    {
+     "at": 61.53,
+     "kind": "blinder",
+     "k": 0.9
+    },
+    {
+     "at": 66.8,
+     "kind": "blinder",
+     "k": 1.0
+    },
+    {
+     "at": 66.8,
+     "kind": "pyro"
+    }
+   ],
+   "und-19": [
+    {
+     "at": 0.0,
+     "kind": "pyro"
+    },
+    {
+     "at": 0.0,
+     "kind": "blinder"
+    },
+    {
+     "at": 38.55,
+     "kind": "confetti"
+    },
+    {
+     "at": 46.26,
+     "kind": "strobe",
+     "len": 1.0
+    },
+    {
+     "at": 115.65,
+     "kind": "pyro"
+    },
+    {
+     "at": 115.65,
+     "kind": "confetti"
+    },
+    {
+     "at": 119.51,
+     "kind": "pyro"
+    },
+    {
+     "at": 122.07,
+     "kind": "pyro"
+    },
+    {
+     "at": 124.64,
+     "kind": "pyro"
+    },
+    {
+     "at": 124.64,
+     "kind": "blinder"
+    }
+   ],
+   "und-spoken-act2-scene6": [
+    {
+     "at": 15.2,
+     "kind": "strobe",
+     "len": 2.5
+    }
+   ]
+  },
+  "gain": {
+   "what": "global trims over every look: the stage's ambient, the house's, the look's haze colour, the house's haze, the air lit by the light behind it, the sources",
+   "amb": 0.55,
+   "ambH": 0.6,
+   "haze": 0.5,
+   "hazeH": 0.3,
+   "hazeAcc": 0.14,
+   "src": 2.5,
+   "prac": 1.3,
+   "spec": 1.6,
+   "body": 6,
+   "bloom": 0.55,
+   "pracHouse": 0.15
+  }
  }
 }

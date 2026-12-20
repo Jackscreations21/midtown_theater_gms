@@ -6,6 +6,15 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: The Understudy, the lighting designer's pass (2026-12-20; same branch; HANDOFF's DONE block "the lighting designer's
+  pass"; pictures `.claude/progress-shots/lighting/`, 00 before, 04–08 after).** THE UNDERSTUDY'S AIR (midtown.html; `atmos` in
+  `assets/understudy-lighting.json`): deferred practical / designed / special sources, lit haze, key and rim on bodies, soft
+  drifting beams, bloom, mirror-ball dots, strobes / blinders / pyro / confetti, the house dressing and festoons never dark in a
+  show, LED towers on the beat; 49 looks keyed per item. The blocking's 24 props modelled (`undPropModel`: they were the "blank
+  boxes"). Checks all PASS (vanWezel too). Frame rate: Act One 69 → 62, Act Two 64 → 58, the interval 107 → 57 headless;
+  `show.light.quality(0)` turns it off. **Open:** judged from stills only (no song watched in motion: beat pulses, strobes,
+  pyro, confetti unseen moving); the specials' cast per look is read off cue names; the hottest Act Two looks can read milky at
+  the top of frame; the props are modelled, not textured.
 - **NEWEST: The Understudy, the stage manager's watch-through (2026-12-20; same branch; HANDOFF's DONE block "the watch-through";
   the log `.claude/watch-log.md`, pictures `.claude/progress-shots/watch/`).** Jack: watch the whole day from the crew coming in to
   the ghost light and fix what is wrong. Built: the yard and street at the stage door, the ghost light struck and set, the rig's

@@ -2574,3 +2574,27 @@ include the place a failure would show — the corridor behind the house, not on
   pattern), not with stills.
 - **People on one node**: a place in a task list is a POINT; 11 crew "on the stage" stood in one body. Any shared place wants
   a spot per person (`undSpot`), and a spot on the deck wants clearing of the set's pieces for the state the set is in.
+
+## From the Understudy lighting designer's pass (2026-12-20, THE UNDERSTUDY'S AIR)
+
+- **A `// note` appended to a replaced statement inside a one-line `for (…) { …; … }` comments out its closing brace** — again.
+  node --check then reports "Identifier 'B' has already been declared" twenty thousand lines later (the function never closed, so
+  its `const`s are top level). Never append a comment to a replaced fragment; put it on its own line.
+- **Python on Windows writes `\r\n`**: `open(p, 'w')` turned every line of `midtown.html` into CRLF (git normalised the diff, the
+  file on disk was not). Write with `newline='\n'`.
+- **The deferred light has no shadows.** A source in the wing behind the dock wall lit the wall's onstage face as brightly as if it
+  stood in front of it. Put wing sources onstage of the walls as spots aimed away from them, and keep ranges short.
+- **The pools lift a very dark texture ×4** (a stage deck reads ~7 %): a soft source over the whole deck lit through that lift
+  flooded the floor in the look's colour. The air pass lifts by ×2 at most.
+- **A scenery lamp that is a string or an instanced set reports the group's ORIGIN as its position** (hd-hanging-lamps, the
+  festoons, the Christmas strings: 0, 0, 0 = downstage centre). Skip a lamp at the origin; skip a lamp whose mesh (or a parent) is
+  hidden — the other act's lamps keep their level while flown out or struck.
+- **The lighting file's colour names are at its root (`colours`, rgb 0…100), not in `atmos`**: a name that was not found fell back
+  to white and every coloured source drew white.
+- **Testing a pass by hiding its mesh from the console proves nothing**: the per-frame tick shows it again before the next drawn
+  frame. Zero its gain (`show.light._air.d.gain`) instead.
+- **three 0.160's `copyFramebufferToTexture` takes (position, texture)**; later versions swapped them.
+- **The interval's frame rate halves with the air on** (107 → 57 headless): the air forces the depth/albedo pass, and the
+  changeover draws ~1,300 meshes, so the scene is drawn twice. `show.light.quality(0)` is the escape.
+- **The blocking's props are boxes unless the production models them** (`undPropModel`): a 0.7 × 1.5 m coat or a work light on its
+  stand read from the house as a blank white panel once the rest was lit.
