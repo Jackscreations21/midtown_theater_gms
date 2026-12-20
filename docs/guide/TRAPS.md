@@ -2541,3 +2541,7 @@ include the place a failure would show — the corridor behind the house, not on
   mid-session; keep scripts in a subfolder of your own.
 - **Adding a THREE light to the scene recompiles every lit material's shader** (the light count is part of the program):
   the stage door's lamp is an unlit box, not a PointLight.
+- **Seeking to the end of Act One's last item lands in Act Two's lead-in, not in the interval** (`showSeekT` gives the lead-in
+  to the next track, and the hold only happens when the clock RUNS out). To reach the interval: seek half a second before the
+  end and play.
+- **`python -I` ignores PYTHONIOENCODING**: a cp1252 console dies on a "→" in the output; reconfigure stdout in the script.

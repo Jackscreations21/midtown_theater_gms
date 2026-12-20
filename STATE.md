@@ -14,6 +14,8 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   gate; 71 crew, front of house and cast walk in from outside on a day clock (the header's Day button) to their tasks.
   Part D second pass: the choreographer's file plays (97 moves, 1,825 entries, its beat grid); front light on faces, a fill.
   Part E: spline-smoothed moves, longer cross-fades, no choreography dropped; 36 costume looks with modern pieces, builds.
+  Part B: the scenery wired to the clock (truss fall, interval changeover with crew, practicals, collision, dimming). OPEN: it
+  halves the frame rate (2,256 meshes) — asked of its builder; load ~22 s.
 - **NEWEST: The Understudy, phase 1 (2026-12-19; branch `understudy-van-wezel`, NOT merged, no PR: the lead opens one for the
   whole effort; HANDOFF's NEXT SESSION and DONE blocks; no ruling, GW next).** `PRODUCTION_KEY = 'understudy'`: Jack's own
   musical is the shipped production, on the Van Wezel's stage only (`house: 'vanWezel'`; house 1 as with no production).

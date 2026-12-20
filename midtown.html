@@ -451,6 +451,7 @@ const PRODUCTIONS = {
     lighting: 'assets/understudy-lighting.json',               // one file: rig.units (THE RIG), eos + show.cues (THE SHOW), follow — all in the stage frame (THE UNDERSTUDY'S LIGHT)
     blocking: 'assets/understudy-blocking.json',
     choreo: 'assets/understudy-choreo.json',
+    scenery: 'assets/understudy/scenery.js',                    // the set and the house's dressing, another session's script (THE UNDERSTUDY'S SCENERY)
     costumes: 'assets/understudy-costumes.json',               // THE COSTUMES' engine with THE UNDERSTUDY'S WARDROBE's pieces; bodies' builds; the day's looks
     crewCast: 'assets/understudy-crew-cast.json',              // who works the evening, when each comes in and what they do (THE UNDERSTUDY'S DAY)                   // the choreographer's routines and beat grid (THE UNDERSTUDY'S COMPANY ON STAGE); missing: the business only               // THE AUTOMATIC ACTORS' own format, in the same stage frame; tracks are item ids (THE UNDERSTUDY'S COMPANY)
   },
@@ -692,7 +693,7 @@ function colliderMeshes() {
   if (house2Root) house2Root.traverse(take);                 // Theatre 2, the same scan uncut
   setGroup.traverse(o => { if (!o.userData.rig) takeG(o); });  // the set; not the rig's 313 units (they hang overhead)
   if (rig) for (const o of rig.children) if (o.isMesh) takeG(o);   // the rig's structures: booms, trusses, the grid, the wing towers
-  for (const o of scene.children) if (/^(proscenium|pros_wall|followspot booth|lighting desk|lobby|backstage|backstage fittings|hallway|understage|jt set|prompt desk|orchestra pit|van wezel|vw works|vw side doors|vw foyer|vw backstage|vw booths|vw booth gear|vw stage house|vw crew way|vw entrances|carol morsani|cmh works|vw stage door)$/.test(o.name)) o.traverse(take);   // prompt desk: THE STAGE MANAGER; orchestra pit: THE ORCHESTRA PIT (its structure; the band and kit are not); van wezel, vw works, vw foyer: THE THIRD HOUSE; vw side doors: THE THIRD HOUSE: THE SIDE DOORS; vw backstage: THE THIRD HOUSE: BACKSTAGE; vw booths: THE THIRD HOUSE: THE BOOTHS' WAY UP; vw booth gear: THE THIRD HOUSE: THE BOOTHS' GEAR; vw stage house: THE THIRD HOUSE: THE STAGE HOUSE AS IT IS (not 'vw flies': what hangs); vw crew way: THE THIRD HOUSE: THE CREW WAY; vw entrances: THE THIRD HOUSE: THE ENTRANCES' SECURITY (its arches and podiums)
+  for (const o of scene.children) if (/^(proscenium|pros_wall|followspot booth|lighting desk|lobby|backstage|backstage fittings|hallway|understage|jt set|prompt desk|orchestra pit|van wezel|vw works|vw side doors|vw foyer|vw backstage|vw booths|vw booth gear|vw stage house|vw crew way|vw entrances|carol morsani|cmh works|vw stage door|understudy: scenery)$/.test(o.name)) o.traverse(take);   // prompt desk: THE STAGE MANAGER; orchestra pit: THE ORCHESTRA PIT (its structure; the band and kit are not); van wezel, vw works, vw foyer: THE THIRD HOUSE; vw side doors: THE THIRD HOUSE: THE SIDE DOORS; vw backstage: THE THIRD HOUSE: BACKSTAGE; vw booths: THE THIRD HOUSE: THE BOOTHS' WAY UP; vw booth gear: THE THIRD HOUSE: THE BOOTHS' GEAR; vw stage house: THE THIRD HOUSE: THE STAGE HOUSE AS IT IS (not 'vw flies': what hangs); vw crew way: THE THIRD HOUSE: THE CREW WAY; vw entrances: THE THIRD HOUSE: THE ENTRANCES' SECURITY (its arches and podiums)
   for (const o of scene.children) if (o.name === 'street') o.traverse(m => { if (m.isMesh && m.userData.collide) list.push(m); });   // THE STREET: drawn or not (stTick hides it indoors)
   for (const o of scene.children) if (o.name === 'street trim') o.traverse(take);   // THE STREET: the street doors' frames
   for (const o of baked.children) (onSet && onSet.has(o) ? o.traverse(takeG) : o.traverse(take));
@@ -7693,6 +7694,11 @@ function undChoreoPaths() {
 // choreographed one gives way (the file's windows and the blocking's marks do not always meet in time). Once per clock.
 function undChoreoFix() {
   if (!UNDC.cast || UNDC.fixedFor === SHW.d) return; UNDC.fixedFor = SHW.d; UNDC.dropped = [];
+  for (const a of ACT.actors) for (const w of a.path) if (w.ch) {          // a choreographed mark past its own item's end is held at the end
+    const t = SHW.d.byTrack.get(String(w.track)); if (!t) continue;
+    const hi = t.len + (Number.isFinite(t.post) ? t.post : 1e6), lo = -(t.pre || 0);
+    if (w.at > hi) w.at = +(hi - 0.001).toFixed(3); else if (w.at < lo) w.at = +(lo + 0.001).toFixed(3);
+  }
   UNDC.moved = 0;
   for (const a of ACT.actors) for (let pass = 0; pass < 80; pass++) {
     a.c = actCompile(a);
@@ -21341,7 +21347,7 @@ function undDayPose() {
 function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
-    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS }; }
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get state() { return USC.state; }, check: undScenCheck, get ms() { return USC.ms; } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (UDAY.mode === 'schedule') undSchedTick();
   else if (!SHW.on && UDAY.rate > 0) UDAY.mb = Math.max(0, UDAY.mb - dt * UDAY.rate / 60);
@@ -21432,6 +21438,146 @@ function undDayCheck() {
   }
   const pass = !fails.length;
   return { pass, people: UDAY.people.length, walks, unknownPlaces: [...unknown], fails: fails.slice(0, 20), summary: `day: ${pass ? 'PASS' : 'FAIL'} — ${UDAY.people.length} people, ${walks} walks, every one from outside${unknown.size ? `; places the ways do not know (she stays put): ${[...unknown].join(', ')}` : ''}` };
+}
+/* ---------------------------------------------------------------- THE UNDERSTUDY'S SCENERY (the set and the house's dressing)
+   assets/understudy/scenery.js (another session's; docs/understudy-scenery.md, understudy-preview.html) is loaded as a plain script
+   when the production names it (PRODUCTION.scenery) and built once the Van Wezel is: window.UNDERSTUDY_SCENERY.build(THREE, opts)
+   → api; api.group at (77, 2.557, 0) (its frame: the proscenium line on the deck, +x stage right, +z upstage). The hall's own seats
+   and stage are the hall's; nothing of the preview's stand-in is built. Wired here (undScenTick, each frame on lxPanelTick):
+   - STATE from the evening's clock, a pure function of where the clock is (seek-safe): show off → preshow; Act One → act1; from
+     "It snaps" (cue 81, und-spoken-act1-scene9 at UND_SCEN.snap s) → trussFall with the fall's progress set from the clock
+     (api.setTrussFall(u) over UND_SCEN.fall s; never left to run by itself); the interval → intermission with
+     api.intermissionProgress = 1 − the countdown's time left / its length; Act Two → act2; from the bows cue → bows.
+   - THE PRACTICALS: every api.lights lamp with a channel takes MIDTOWN.show.practical(ch) while the show is on, its own level off.
+   - THE CHANGEOVER: each of api.movers (a piece, its window in the interval's seconds, who and how) has a crew body from THE
+     UNDERSTUDY'S DAY's crew: in the wing before its window, walking to the piece, with it through the window (pushing or carrying:
+     beside it, the speed its own; flying: at the fly rail, hauling), and back to the wing after. Pure functions of the progress.
+   - COLLISION: the group's name is in colliderMeshes' regex; the grid is rebuilt on a state change, at the fall's end and every
+     UND_SCEN.reCollide of the interval's progress (the movers move), so feet, the walk and the pools land on the set.
+   - GATED: drawn only while the camera is inside the Van Wezel (vwBack.shown).
+   - DIMMED: the stage's materials go with the light on the stage (the washes, the house), the house's dressing with the house
+     lights (undHouseK); a lamp's own glow is not dimmed. Lights of its own (realLights) are none: the engine lights it.
+   MIDTOWN.vanWezel.scenery: { api, state, check(), stats } */
+const UND_SCEN = { snap: 20.9, fall: 1.2, reCollide: 0.02, lead: 8, walk: 1.4, wing: { sr: [88.6, 2.557, 7.0], sl: [65.4, 2.557, 7.0] }, rail: [61.4, 2.557, 8.5] };
+const USC = { api: null, loading: false, err: null, state: null, ip: -1, lastCol: -1, mats: null, kS: -1, kH: -1, crew: [], ms: 0, built: false };
+function undScenLoad() {
+  if (USC.loading || !PRODUCTION || !PRODUCTION.scenery) return;
+  USC.loading = true;
+  const s = document.createElement('script'); s.src = PRODUCTION.scenery;
+  s.onload = () => { USC.loaded = true; }; s.onerror = () => { USC.err = `${PRODUCTION.scenery}: not loaded`; console.warn('scenery:', USC.err); };
+  document.head.append(s);
+}
+function undScenBuild() {
+  const t0 = performance.now();
+  try {
+    USC.api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), renderer, realLights: 0, base: 'assets/understudy/' });
+  } catch (e) { USC.err = String(e.message || e); console.warn('scenery: build failed —', e); return; }
+  const A = USC.api; A.group.position.set(77.0, VWS.deck, 0); A.group.name = 'understudy: scenery'; scene.add(A.group);
+  USC.built = true; USC.buildMs = performance.now() - t0;
+  // the materials, by zone, their colours as built (a lamp's are its own)
+  USC.mats = { stage: new Map(), house: new Map() };
+  const zoneOf = o => { for (let p = o; p; p = p.parent) { if (p.name === 'understudy: house') return 'house'; if (p.name === 'understudy: stage') return 'stage'; } return 'stage'; };
+  const collect = () => A.group.traverse(o => { if (!o.isMesh || o.userData.lamp) return; const z = zoneOf(o); for (const m of [].concat(o.material)) if (m && m.color && !USC.mats.house.has(m) && !USC.mats.stage.has(m) && !m.blending) USC.mats[z].set(m, m.color.clone()); });
+  collect();
+  if (A.ready) A.ready.then(() => { collect(); USC.kS = USC.kH = -1; colliderStale(); }, () => {});
+  for (const e of A.lights) e.level0 = e.level;
+  colliderStale();
+  console.info(`scenery: built in ${USC.buildMs.toFixed(0)} ms — ${A.lights.length} lamps, ${A.movers.length} movers, ${Object.keys(A.pieces).length} pieces`);
+}
+// the state the clock asks for, and the extra it carries (the fall's u, the interval's progress)
+function undScenWant() {
+  if (!SHW.on || !SHW.d || !UND.d) return { s: 'preshow' };
+  if (undInInt()) return { s: 'intermission', ip: THREE.MathUtils.clamp(1 - UND.left / Math.max(1, UND.d.int.seconds), 0, 1) };
+  const tr = SHW.d.tracks[SHW.ti], it = UND.d.items[SHW.ti], id = it ? it.id : '', lt = SHW.lt;
+  if (tr.act === 1) {
+    if (id === 'und-spoken-act1-scene9' && lt >= UND_SCEN.snap) return { s: 'trussFall', u: THREE.MathUtils.clamp((lt - UND_SCEN.snap) / UND_SCEN.fall, 0, 1) };
+    return { s: SHW.ti === 0 && lt < 0 ? 'preshow' : 'act1' };
+  }
+  if (id === 'und-spoken-act2-scene6' && lt >= 22.9) return { s: 'bows' };
+  if (SHW.ti > 0 && SHW.d.tracks[SHW.ti].hold && lt < 0) return { s: 'intermission', ip: 1 };   // Act Two's lead-in: the changeover done
+  return { s: 'act2' };
+}
+function undScenTick(dt) {
+  if (!VW_NATIVE || !PRODUCTION.scenery) return false;
+  if (!USC.loading) undScenLoad();
+  if (!USC.built) { if (USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) undScenBuild(); return false; }
+  const A = USC.api, t0 = performance.now(), W = undScenWant();
+  let moved = false;
+  if (W.s !== USC.state) { A.setState(W.s); USC.state = W.s; moved = true; USC.ip = -1; }
+  if (W.s === 'trussFall') { A._falling = false; A.setTrussFall(W.u); if (W.u >= 1 && USC.fallen !== true) { USC.fallen = true; moved = true; } else if (W.u < 1) USC.fallen = false; }
+  if (W.s === 'intermission' && Math.abs(W.ip - USC.ip) > 1e-5) { A.intermissionProgress = W.ip; USC.ip = W.ip; if (Math.abs(W.ip - USC.lastCol) > UND_SCEN.reCollide) moved = true; }
+  if (moved) { USC.lastCol = USC.ip; colliderStale(); }
+  A.tick(showDt(dt));
+  // the practicals
+  for (const e of A.lights) if (e.channel) { const v = SHW.on ? undPractical(e.channel) : e.level0; if (Math.abs((e.lastSet ?? -1) - v) > 0.003) { e.set(null, v); e.lastSet = v; } }
+  // gated, dimmed
+  const inside = !vwBack || vwBack.shown;
+  if (A.group.visible !== (inside && W.s !== 'bare')) A.group.visible = inside && W.s !== 'bare';
+  const hk = undHouseK(), H = hk === null ? 1 : Math.max(0.06, hk);
+  let wash = 0, n = 0; if (SHW.on) for (const g of [1, 3, 4, 5, 6]) for (const r of undGroupRecs(g)) { wash += r.st.level || 0; n++; }
+  let S = !SHW.on ? 1 : Math.max(0.05, Math.min(1, 0.08 + (n ? wash / n : 0) * 1.4 + 0.5 * (hk || 0)));
+  if (W.s === 'intermission') S = Math.max(S, 0.6);                            // the changeover under the work lights, in the audience's sight (Jack: the transition seen, smooth)
+  if (Math.abs(S - USC.kS) > 0.01) { USC.kS = S; for (const [m, c] of USC.mats.stage) m.color.copy(c).multiplyScalar(S); }
+  if (Math.abs(H - USC.kH) > 0.01) { USC.kH = H; for (const [m, c] of USC.mats.house) m.color.copy(c).multiplyScalar(H); }
+  undScenCrew(W);
+  USC.ms = performance.now() - t0;
+  return true;
+}
+{ const lxPanelTickSC = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickSC(dt); let b = false; try { b = undScenTick(dt); } catch (e) { if (!USC.failed) console.warn('scenery:', e); USC.failed = true; } return b || a; }; }
+// ---- THE CHANGEOVER's crew: a day body for each mover, walking on to it, with it through its window, and off again
+const uscV = new THREE.Vector3(), uscQ = { speed: 0, dist: 0, T: 0, turn: 0, turnK: 1, rise: 0, carry: null };
+// When each mover really moves (its window is from the interval's top): sampled once, 5 s apart, its piece's world position
+function undScenSample() {
+  const A = USC.api, keep = A.intermissionProgress, N = 180, P = A.movers.map(() => []);
+  for (let k = 0; k <= N; k++) { A.intermissionProgress = k / N; A.group.updateMatrixWorld(true); A.movers.forEach((m, i) => { m.piece.getWorldPosition(uscV); P[i].push([uscV.x, uscV.y, uscV.z]); }); }
+  A.intermissionProgress = keep;
+  USC.moves = A.movers.map((m, i) => {
+    const s = P[i]; let a = -1, b = -1;
+    for (let k = 1; k <= N; k++) if (Math.hypot(s[k][0] - s[k - 1][0], s[k][1] - s[k - 1][1], s[k][2] - s[k - 1][2]) > 0.02) { if (a < 0) a = k - 1; b = k; }
+    return { m, i, pos: s, t0: a < 0 ? null : a * 900 / N, t1: b < 0 ? null : b * 900 / N, fly: (m.who || []).some(w => /^fly/.test(w)) || /flown|batten/i.test(m.how || ''), who: (m.who || []).length ? m.who : ['deck'] };
+  }).filter(x => x.t0 !== null);
+  const roles = [...new Set(USC.moves.flatMap(x => x.who))].sort();
+  USC.roles = roles;
+}
+const uscAt = (x, T) => { const k = THREE.MathUtils.clamp(T / 5, 0, 180), k0 = Math.floor(k), k1 = Math.min(180, k0 + 1), u = k - k0, a = x.pos[k0], b = x.pos[k1]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
+// The changeover's crew: each role of the movers' `who` is one of the day's crew; a pure function of the interval's progress
+function undScenCrew(W) {
+  const on = W.s === 'intermission' && UDAY.built;
+  const crew = UDAY.built ? UDAY.people.filter(c => c.p.kind === 'crew') : [];
+  if (!on) { for (const c of crew) c.change = false; return; }
+  if (!USC.moves) undScenSample();
+  const T = W.ip * 900, lead = UND_SCEN.lead, vis = !!(vwBack && vwBack.shown);
+  USC.roles.forEach((role, ri) => {
+    const c = crew[ri % crew.length]; if (!c) return;
+    const mine = USC.moves.filter(x => x.who.includes(role)), cur = mine.find(x => T >= x.t0 && T <= x.t1), next = mine.find(x => x.t0 > T), last = [...mine].reverse().find(x => x.t1 < T);
+    const fly = mine.length && mine.every(x => x.fly), side = ri % 2 ? 1 : -1, wing = UND_SCEN.wing[ri % 2 ? 'sr' : 'sl'];
+    let at, face = null, speed = 0, work = false;
+    if (fly) { at = [UND_SCEN.rail[0], VWS.deck, UND_SCEN.rail[2] + ri * 0.7 - 1]; face = -Math.PI / 2; work = !!cur; }
+    else if (cur) { const q = uscAt(cur, T), q2 = uscAt(cur, T + 0.5); at = [q[0] + side * 0.55, VWS.deck, q[2] - 0.45]; face = Math.atan2(q[0] - at[0], q[2] - at[2]); speed = Math.min(1.8, Math.hypot(q2[0] - q[0], q2[2] - q[2]) / 0.5); work = speed < 0.15; }
+    else {
+      const from = last ? uscAt(last, last.t1) : wing, to = next ? uscAt(next, next.t0) : wing, t0 = last ? last.t1 : 0, t1 = next ? next.t0 : 900;
+      const go = Math.min(lead, (t1 - t0) / 2), u = THREE.MathUtils.clamp((T - (t1 - go)) / Math.max(0.1, go), 0, 1), u2 = next ? u : THREE.MathUtils.clamp((T - t0) / Math.max(0.1, go), 0, 1);
+      const A0 = [from[0] + side * 0.55, from[2] - 0.45], B0 = [to[0] + side * 0.55, to[2] - 0.45], k = next ? u : u2;
+      at = [A0[0] + (B0[0] - A0[0]) * k, VWS.deck, A0[1] + (B0[1] - A0[1]) * k]; speed = k > 0 && k < 1 ? Math.hypot(B0[0] - A0[0], B0[1] - A0[1]) / Math.max(0.1, go) : 0;
+      face = speed > 0 ? Math.atan2(B0[0] - A0[0], B0[1] - A0[1]) : Math.PI;
+    }
+    c.change = true; const g = c.g; g.visible = vis; if (!vis) return;
+    undDayDress(c); g.position.set(at[0], at[1], at[2]); g.rotation.set(0, face ?? 0, 0);
+    uscQ.speed = speed; uscQ.dist = T * Math.min(1.4, speed); uscQ.T = T;
+    rigAnimate(uscQ, g);
+    if (work) {                                                              // hands on it: a line hauled, a piece unclamped
+      const B = c.body, def = UND_DEFS.work || (UND_DEFS.work = Object.assign({}, DANCE.work, { seat: false })), e = { def, m: { counts: def.counts, mirror: false }, b0: null, t0: 0, canon: 0, start: 0, T0: 0, T1: 1e9, speed: 0.5, sign: 1, mate: null, role: null, lift: null };
+      try { rigRead(B, UDV_A); danceEval(e, T + ri, { a: null, p: uscQ, g, seed: B.userData.seed }, UDV_B); rigWrite(B, UDV_B); } catch (err) { /* the walk stands */ }
+    }
+  });
+}
+function undScenCheck() {
+  if (!VW_NATIVE || !PRODUCTION.scenery) return { pass: true, none: true, summary: 'scenery: none for this production' };
+  if (!USC.built) return { pass: false, summary: `scenery: not built (${USC.err || 'loading'})` };
+  let own = null; try { own = USC.api.check(); } catch (e) { own = { pass: false, errors: [String(e.message || e)] }; }
+  const st = USC.api.stats();
+  return { pass: own.pass !== false, own: { pass: own.pass, errors: (own.errors || []).slice(0, 8), warnings: (own.warnings || []).slice(0, 8) }, stats: st, state: USC.state, ms: +USC.ms.toFixed(2),
+    summary: `scenery: ${own.pass !== false ? 'PASS' : 'FAIL'} — ${st.triangles} triangles, ${st.meshes} meshes, ${st.textureMB} MB of textures, state ${USC.state}` };
 }
 /* ---------------------------------------------------------------- THE THIRD HOUSE: THE CREW
    Jack (2026-10-25): "make it so when you call 5 minuets thew people walk from backastage to the lgithing booth and the spot

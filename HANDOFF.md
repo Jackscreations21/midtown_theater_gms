@@ -262,6 +262,27 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-19: The Understudy, phase 2 part B: the scenery wired (branch `understudy-van-wezel`; builder)
+
+- **THE UNDERSTUDY'S SCENERY** (new block before THE CREW): `PRODUCTIONS.understudy.scenery` = `assets/understudy/scenery.js`
+  (another session's; not edited here) loaded as a script and built once the Van Wezel is (`realLights: 0`: the engine lights
+  it), its group at (77, 2.557, 0). State from the evening's clock, pure (seek-safe): preshow / act1 / trussFall from "It snaps"
+  (und-spoken-act1-scene9 at 20.9 s, the fall's progress set from the clock over 1.2 s) / intermission (progress = 1 − the
+  countdown's time left / 900) / act2 / bows (from 22.9 s of the last item). Practical lamps follow `show.practical(ch)`.
+  Collides (`colliderMeshes` regex; rebuilt on state changes, at the fall's end and every 2 % of the interval), so the pools and
+  the actors' floors land on it; drawn only inside the hall (`vwBack.shown`); the stage's materials dim with the stage's light
+  (the washes and the house; at least 0.6 in the interval so the changeover is seen), the house dressing with the house lights.
+- **The changeover's crew:** each role named in the movers' `who` (fly, carpenters, deck crew) is one of the day's crew, a pure
+  function of the interval's progress: walking from the wing to each piece before it moves, with it while it moves (beside it,
+  at its speed), working when it stands, the fly crew hauling at the rail; when each mover really moves is sampled once
+  (`undScenSample`, 5 s steps).
+- **Choreography marks past their item's end** (the choreographer's new file) are held at the end (`undChoreoFix`).
+- **Checks:** show, lx 73/73, actors (0 problems), walls, vanWezel, production, evenCheck, scenery (its own check: PASS, 396k
+  triangles), day, costumes pass; no 404 from its models or textures. **Frame rate:** same view, show running, headless: ~61
+  fps without the scenery, ~33 with it (2,256 meshes, 140 MB textures; asked of its builder: merge static meshes, fewer
+  textures). The page's load is ~22 s now (was ~9).
+- **Pictures:** `.claude/progress-shots/phase2/B-01…B-11`. Not judged: the changeover in motion (stills at 25/50/75 %).
+
 ## DONE — 2026-12-19: The Understudy, phase 2 part E: smoother movement and real costumes (branch `understudy-van-wezel`; builder)
 
 - **Movement:** the choreographer's keyframed moves are a Catmull-Rom spline through their keys (wrapping round a loop) instead of
