@@ -262,6 +262,40 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-20: The Understudy, the full code review (branch `understudy-van-wezel`; one agent, not pushed)
+
+Jack: **"full code review"**. The branch's code read in three parts in parallel (the evening / light / air; the company, the day,
+the scenery's wiring, Build and Blocking; `assets/understudy/scenery.js`, repository hygiene and the test555 schedule site), each
+finding checked against the code, the important ones reproduced in headless Chrome. The findings table, with what was fixed and
+what was not and why, is **`.claude/code-review.md`** (not committed: `.claude/` is ignored); pictures
+`.claude/progress-shots/review/` (01 before, 02 after the re-trim, 04–05 the kick line, 06 the rope and strap).
+
+- **Fixed (commit 1, the bugs):** a show started after the board closed it stayed in the night (actors hidden, the audience
+  walking out); the Van Wezel's house went black after the show with the show off (a negative day level used as a level); a gone
+  person took the last walker's segment (the ghost light carried to the street); the interval's and the reset's crew were the
+  wrong people (the SM pushing wagons); schedule mode never left the night, started the show with "start at the curtain"
+  unticked, and lost the interval's countdown on a late join; the sound check played on in a hidden tab; a reload pinned another
+  44 MB of recording Blobs (now revoked, and only the items about the clock held); the Blocking editor's ray skips layer 30 no
+  more and a held prop names its actor; Revert / Load / a draft dropped the choreographer's marks; **Download wrote a broken
+  Understudy blocking** (no items, bows, doors, business, groups; the choreographer's marks baked in) — now it writes the file
+  back; the truss flies in on events.truss instead of jumping 4 m at the snap; the desk's stand-in could never be hidden; the
+  scenery check always said PASS (it read `pass`, the scenery returns `ok`); 22 MB of unused textures removed; records.
+- **Fixed (commit 2, the briefed leftovers):** Act Two re-trimmed with the haze on (a per-look `body` trim in THE UNDERSTUDY'S AIR;
+  `atmos.base.act2.note` has every number); the kick line waist-high, all sixteen kickers in it (a second row); Lars's coat not
+  drawn while Dot wears it; the tango follow's steps phased by her own placed travel in promenade; a rope, a ratchet strap and a
+  broom modelled (`ukitLine`).
+- **Not fixed, recorded:** the interval countdown and the act break run on drawn frames (a hidden tab stalls the evening; the
+  house rule); a stalled fetch freezes the clock; per-frame allocations; scenery `check()` does not restore mid-interval state;
+  Hamilton's `loose` hair and two blend tweaks differ from main frame for frame (engine improvements, deliberate); the follow's
+  feet still skate (0.42 m/s at 0.57: the gait's stride, not its phase); the mic stand stays mimed (the choreographer's joke).
+- **Checks after each batch (headless Chrome):** show, lx (73/73), actors, walls, vanWezel, production, day (71 people, 274
+  walks), scenery (PASS, now measured over both acts: 349,196 triangles, 438 meshes, 78 MB), evenCheck 11/11, costumes, follow,
+  street, pit 9/9, doors 86/86, worklight, carolMorsani, under, jtLights, audience 14/14, backstage fittings: PASS; console clean
+  but `ghost.check()`'s known failure (as on main). `?production=hamilton` and `?production=none`: the same as at ac98da1 (show
+  seek-equivalent, lx 301/313, pit 11/11, `vanWezel.hamilton` 13/13; none: all "no production loaded").
+- **For Jack:** who made the 41 recordings and on what terms (assets/README.md says it is not recorded); CLAUDE.md still describes
+  Hamilton as the show (replacement text in the review's report; not edited, by the brief).
+
 ## DONE — 2026-12-20: The Understudy, the movement programmer's pass: the choreography's second pass played and watched (branch `understudy-van-wezel`; one agent)
 
 Jack: *"improve choreo and danceses and movment in the charecotrs"*. No ruling. Pictures `.claude/progress-shots/choreo/`.

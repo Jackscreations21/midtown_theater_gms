@@ -2617,3 +2617,23 @@ include the place a failure would show — the corridor behind the house, not on
 - **Parts hidden by layer, not by `visible`:** a part made invisible hides what hangs on it (a prop in her hand); the camera's
   layer test is per object, so a part on another layer is skipped and its children still drawn.
 
+## From the Understudy code review (2026-12-20)
+
+- **A check that reads the wrong field passes for ever.** `vanWezel.scenery.check()` read `own.pass`; scenery.js's `check()`
+  returns `ok`. `undefined !== false` is true, so it printed PASS whatever it found. When wrapping another module's check, test the
+  wrapper with a deliberately failing case once.
+- **three 0.160 culls and raycasts a SkinnedMesh by ITS OWN `boundingSphere`** (computed once, from the first pose it is seen in),
+  not the geometry's. Setting `geometry.boundingSphere` does nothing for it; set `mesh.boundingSphere`.
+- **A shared scratch object returned from a function leaks fields between callers** (`udP` in `undPersonPose`): an early return
+  that skips a field's assignment hands the next reader the previous person's value. Reset every field at the top.
+- **An index into one list used for another** (`crew[ri % n]` for a list of role ids) reads plausibly and is wrong for every
+  entry. Look the id up.
+- **A Blob per recording is 44 MB over the evening**, and `showMatchAll` does not revoke the ones with `src`; revoke on reload and
+  hold only the items about the clock.
+- **"Download" of an edited production file must write back what the editor does not edit** (its top-level keys, each actor's
+  extra keys, the business fields) — and not what another layer added at run time (the choreographer's waypoints).
+- **Stills of a fast move miss its peak.** A kick at 144 bpm is at the top for under 0.1 s; frames 0.2 s apart showed only knees.
+  Measure the peak (the ankle's height swept at 100 Hz) before judging from a strip, and hold a kick's peak over two keys.
+- **The air's look trims and the global `gain` act on the same light:** body light is `gain.body × look.body` (the look field is
+  new: `body`, default 1). Trim an act's looks there, not with `gain`, or Act One moves too.
+

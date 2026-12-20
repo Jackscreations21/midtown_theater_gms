@@ -1,4 +1,4 @@
-# STATE — 2026-12-19 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#58 merged; branch `understudy-van-wezel` open, no PR yet: Hamilton archived, The Understudy the shipped production, phase 1 = its evening as sound)
+# STATE — 2026-12-20 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#58 merged; branch `understudy-van-wezel` open, no PR yet: Hamilton archived, The Understudy the shipped production, phase 1 = its evening as sound)
 
 **Do not trust this file for what is next without fetching first.** `git fetch`, compare `origin/main`, then read
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
@@ -6,6 +6,13 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: The Understudy, the full code review (2026-12-20; same branch, two commits, NOT pushed; HANDOFF's DONE block "the full
+  code review"; the table `.claude/code-review.md`; pictures `.claude/progress-shots/review/`).** 19 bugs fixed (the night after a
+  restart, the house black after the show, the wrong crew in the changeover, the Blocking editor's Download breaking the file, the
+  truss's 4 m jump, the scenery check that always passed, 44 MB of Blobs per reload, …); Act Two re-trimmed with the haze on; the
+  kick line waist-high in two rows; the coat; rope / strap / broom modelled. **Open:** the evening stalls in a hidden tab (frames
+  drive the interval: a ruling for Jack); who made the recordings (assets/README.md); CLAUDE.md out of date (text proposed in the
+  review's report); the tango follow's feet still skate; per-frame allocations; scenery `check()` mid-interval side effects.
 - **NEWEST: The Understudy, the movement programmer's pass (2026-12-20; same branch; HANDOFF's DONE block "the movement
   programmer's pass"; pictures `.claude/progress-shots/choreo/`).** The choreographer's second pass plays (look, blends, gaits,
   the tango's links, props in hand, breath); a 30 Hz sweep of every number found and fixed pops, head snaps, arm snaps at
