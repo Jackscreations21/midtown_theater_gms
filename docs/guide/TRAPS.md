@@ -2636,4 +2636,17 @@ include the place a failure would show — the corridor behind the house, not on
   Measure the peak (the ankle's height swept at 100 Hz) before judging from a strip, and hold a kick's peak over two keys.
 - **The air's look trims and the global `gain` act on the same light:** body light is `gain.body × look.body` (the look field is
   new: `body`, default 1). Trim an act's looks there, not with `gain`, or Act One moves too.
+- **A hidden tab runs the audio but not the frames.** Recordings play on and their `ended` events still move the evening item to
+  item, but every stretch counted off `dt` (a lead-in, Act One's tail, the intermission, a silent item) stops dead, so the
+  evening came back held at the interval with the hall's clock long past; at 1.5 fps (the pane behind) `dt` is clamped at 0.1
+  and the interval took ~100 minutes. Don't reach for `setTimeout`: the frame that comes back measures the wall time `dt` did
+  not cover and walks the evening forward through the same steps (`undCatchUp`), owing time only from the later of the last
+  frame and the last audio event — while a recording plays, the recording is the clock and nothing is owed. Test by stalling
+  `requestAnimationFrame` from the console, not by sleeping the main thread (that delays the audio events too).
+- **Pause in a lead-in is not the preshow.** "At the top" was `lt ≤ 0`, which is the whole 10 s lead-in: Pause there brought
+  the house music back. The top is `lt ≤ −pre`. A fetch with no timeout freezes a clock that waits for it: abort on a stall
+  counted from the tick, retry, then let the item run its known length silent.
 
+
+- **Light layers added after tone mapping clip to flat white (2026-12-20).** Every Understudy light layer (pools quad, air, haze, beams, glare, bloom) is added in display space; on the 8-bit canvas their sums stopped at 1.0 and whole surfaces went white. Fixed by THE HEADROOM (`undRender`): a half-float target flagged `isXRRenderTarget` so r160 still applies ACES + sRGB into it, auto-exposure, then a hue-keeping Reinhard shoulder. Any sprite that hides itself in render targets must allow that target (`!t.isXRRenderTarget`).
+- **A "watch it" button that plays the interval fast makes people sprint (2026-12-20).** The header's Set buttons play the changeover by hand (`USC.man`); at 90 s for a 15-minute interval the crew ran at ten times speed. Offer real speed, and name the speed on the button.

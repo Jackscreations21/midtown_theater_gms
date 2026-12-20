@@ -1415,6 +1415,27 @@ function build(THREE, opts) {
     return out;
   }
   var curT = 0;
+  /* THE PIT LIFT IN THE CHANGEOVER (2026-12-20, the owner: "make it so they move the pit elevator down then change the stuff on it
+     then move it back up"). The Van Wezel's orchestra lift (its top at the stalls floor all evening: the "pit" this dressing
+     stands in) goes down to its orchestra level (LIFTX.drop under the stalls) at the interval's top, everything standing on it
+     riding down with it; the Act One pit is struck and Act Two's set while it is down, through the orchestra-level door under the
+     lip (behind the pit door, DOOR_UNDER, the same level); then it comes back up. api.liftK(T): 0 up … 1 down, a pure function
+     of the interval's seconds; the page drives the real lift to it (its stair wagon rolled in first). */
+  var LIFTX = { x0: -10.2, x1: 10.2, z0: -5.6, z1: 1.0, drop: 1.633, down: [mm('0:14'), mm('0:38')], up: [mm('5:12'), mm('5:36')] };
+  api.lift = LIFTX;
+  api.liftK = function (T) { return smooth((T - LIFTX.down[0]) / (LIFTX.down[1] - LIFTX.down[0])) * (1 - smooth((T - LIFTX.up[0]) / (LIFTX.up[1] - LIFTX.up[0]))); };
+  var LIFT_RIDERS = null, LIFT_BASE = {};
+  function liftRide(T) {
+    if (!MOVES) return;                                                        // (during the build: nothing rides yet)
+    if (!LIFT_RIDERS) { LIFT_RIDERS = []; for (var id in api.pieces) { var pc = api.pieces[id]; if ((pc.zone === 'house' && pc.track) || MOVES[id]) LIFT_RIDERS.push(pc); } }   // (the house's movers; the pit's own furniture, the penalty box among it)
+    var dy = LIFTX.drop * (api.state === 'intermission' ? api.liftK(T) : 0);
+    for (var i = 0; i < LIFT_RIDERS.length; i++) {
+      var pc = LIFT_RIDERS[i], g = pc.group;
+      if (!pc.track) { if (LIFT_BASE[pc.id] === undefined) LIFT_BASE[pc.id] = g.position.y; g.position.y = LIFT_BASE[pc.id]; }   // (a static one: from where it stands)
+      var p = g.position, ax = pc.zone === 'house' ? p.x : -p.x, az = pc.zone === 'house' ? p.z : 5.71 - p.z;   // (a stage piece: the set's frame, turned and 5.71 m upstage)
+      if (p.y < -0.02 && ax > LIFTX.x0 && ax < LIFTX.x1 && az > LIFTX.z0 && az < LIFTX.z1) p.y -= dy;
+    }
+  }
   function applyT(T) {
     curT = T;
     for (var i = 0; i < TRACKS.length; i++) {
@@ -1424,6 +1445,7 @@ function build(THREE, opts) {
       if (tr.fn) tr.fn(T, tr.pc, s);
     }
     for (var k = 0; k < TIMED.length; k++) TIMED[k](T);
+    liftRide(T);
   }
   var TIMED = [];                                           // functions of T for things that are not pieces (lamp warm-ups)
   function atT(fn) { TIMED.push(fn); }
@@ -1846,9 +1868,41 @@ function build(THREE, opts) {
   api.setPassDoor = function (u) { u = Math.max(0, Math.min(1, +u || 0)); api.passDoor = u; DOCK.pc.passDoor.rotation.y = -smooth(u) * 100 * DEG; return api; };   // the dock wall's hinged pass door: 0 shut .. 1 open into the wing
   api.setPlow = function (u) { DOCK.plow = u; var p = DOCK.pc.plow; p.position.x = 0.9 + (1 - u) * 4.5; p.visible = u > 0.02; };   // u 1 parked .. 0 driven away (slides out along the wall)
 
+  // ---- THE WING STORE (2026-12-20, the owner: "nothing pops in or out"; the walk-around sees the wings): what is struck to
+  //      stage left is not hidden when it gets there. It is parked, in a slot of its own, upstage of the wing's walkway (world
+  //      x 65.6..67.4, z 9.5..13.5: clear of the stored wagons, the stair hole, the prop table and the fly rail), reached by the
+  //      lane just offstage of the leg line (set x STORE_LANE), never through a stored piece. Carried things are set down there.
+  var STORE_LANE = 8.3, STORE_SL = { 'road-case-1': [10.0, -4.2], 'road-case-2': [11.0, -4.2], 'road-case-3': [10.0, -5.0], 'road-case-4': [11.0, -5.0],
+    'road-case-5': [10.0, -5.8], 'road-case-5b': [11.0, -5.8], 'a1-worklight': [10.0, -6.6], 'a1-hand-truck': [11.0, -6.7], 'carpet': [10.4, -7.45], 'a1-mat-2': [10.4, -7.85] };
+  // the lane (set frame [x, z] points): offstage of the leg line but onstage of the parked wagons (their stores reach in to set
+  // x 8.9 between z -1.4 and 5.1), up to the walkway, then a step out to pass the Zamboni's stage-left side (x 6.9..8.9, z -3.0
+  // ..-6.6) at x 9.3, up beside the slots and in
+  function laneTo(x, z, s) { return [[STORE_LANE, z], [STORE_LANE, -2.2], [9.3, -2.7], [9.3, s[1]], [s[0], s[1]]]; }
+  // from [x, y, z, ry] at t0 → the keys to its slot by t0 + dur: across to the lane, up the lane, into the slot (each leg's time
+  // by its length, a smooth start and stop at each corner: pushed, not slid), set down (y → y1) in the slot
+  function storeKeys(id, from, t0, dur, ry1, y1) {
+    var s = STORE_SL[id], pts = [[from[0], from[2]]].concat(laneTo(from[0], from[2], s)), L = [0], i;
+    for (i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.max(0.6, Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])));
+    var set = 3, travel = dur - set, keys = [], ry = from[3] || 0;
+    for (i = 1; i < pts.length; i++) keys.push([t0 + travel * L[i] / L[L.length - 1], pts[i][0], from[1], pts[i][1], 0, i >= 2 ? ry1 : ry, 0]);
+    keys.push([t0 + dur, s[0], y1 === undefined ? 0 : y1, s[1], 0, ry1, 0]);
+    return keys;
+  }
+  // carried down a wing's stair to the basement (sx: the stair's x, set frame: 14.6 stage left, -14.6 stage right; its top at
+  // set z 0.46, falling 0.69 m a metre upstage): to its head, onto the flight, down until it is a metre and a half under the deck
+  // (out of sight from anywhere on the stage) — only then is it hidden. → { keys, gone (s) }
+  function downStair(sx, from, t0, dur) {
+    var y = from[1], a = [sx, 1.11], d1 = Math.max(1, Math.hypot(a[0] - from[0], a[1] - from[2])), tA = t0 + (dur - 6) * 0.9 * d1 / (d1 + 0.65);
+    var keys = [[tA, a[0], y, a[1], 0, 180, 0], [t0 + dur - 6, sx, y, 0.46, 0, 180, 0], [t0 + dur, sx, y - 2.2, 0.46 - 3.2, 0, 180, 0]];
+    return { keys: keys, gone: t0 + dur + 0.01 };
+  }
   // ---- the cases, cables, coils, carpet on the ice
   function struckToWing(id, p, t0, dur, wing, who, how, o) {
     o = o || {};
+    if (STORE_SL[id]) {                                                         // parked in the wing store, never hidden
+      var sk = [[0, p[0], p[1], p[2], 0, p[3] || 0, 0], [t0, p[0], p[1], p[2], 0, p[3] || 0, 0]].concat(storeKeys(id, [p[0], p[1], p[2], p[3] || 0], t0, dur, 90, p[1]));
+      return track(id, sk, { who: who, how: how + ', parked upstage in the wing' });
+    }
     var w = wing || WING_SL, mid = [p[0], p[1], o.laneZ !== undefined ? o.laneZ : p[2]];
     var keys = [[0, p[0], p[1], p[2], 0, p[3] || 0, 0], [t0, p[0], p[1], p[2], 0, p[3] || 0, 0]];
     if (o.laneZ !== undefined) keys.push([t0 + dur * 0.3, p[0], p[1], o.laneZ, 0, p[3] || 0, 0]);
@@ -1865,7 +1919,7 @@ function build(THREE, opts) {
     var pc = piece('road-case-5b', P(9.0, 0.75, 5.05), null);
     roadCase(pc.group, 0.9, 0.64, 0.6, { casters: false, stencil: 'WINTER THUNDER TOUR\nTRUCK 6 · WIGS', label: 'WARDROBE', tape: '#e070c0', shadow: false });
     // lifted down off road-case-5, then it rides on its own dolly to the wing
-    track('road-case-5b', [[0, 9.0, 0.75, 5.05], [mm('0:50'), 9.0, 0.75, 5.05], [mm('1:00'), 9.0, 0.0, 4.1], [mm('1:40'), 12.5, 0.0, 4.5]], { who: ['deck-3', 'deck-4'], how: 'lifted down by two, rolled off stage left', show: [0, mm('1:40') + 0.01] });
+    track('road-case-5b', [[0, 9.0, 0.75, 5.05], [mm('0:50'), 9.0, 0.75, 5.05], [mm('1:00'), 9.0, 0.0, 4.1]].concat(storeKeys('road-case-5b', [9.0, 0, 4.1, 0], mm('1:00'), 40, 90, 0)), { who: ['deck-3', 'deck-4'], how: 'lifted down by two, rolled up the lane and parked upstage in the stage-left wing' });
   })();
   (function () {                                                               // road-case-6: on from the wing, under the truss's end
     var pc = piece('road-case-6', null, P(-6.3, 0, 1.25, 0, -28, 0));
@@ -1898,7 +1952,45 @@ function build(THREE, opts) {
     [[-6.0, 2.05, 0.4], [3.6, 2.6, -0.2], [-2.1, -1.35, 1.1]].forEach(function (b) { mesh(g, rbox(0.42, 0.1, 0.22, 0.05, 2), 'carpetBlack', b[0], 0.06, b[1], 0, b[2], 0); });
     mesh(g, torus(0.045, 0.022, 6, 14), 'tapeBlack', 1.4, 0.022, 0.9, Math.PI / 2); mesh(g, torus(0.045, 0.022, 6, 14), 'paintWhite', -4.4, 0.022, 2.7, Math.PI / 2);
     // the strike: pulled and coiled to the stage-left wing (the bundle slides off as they are pulled)
-    track('cables-a1', [[0, 0, 0, 0], [mm('0:30'), 0, 0, 0], [mm('2:00'), 16.0, 0, 0.2]], { who: ['props', 'props-2'], how: 'pulled up, coiled and carried into the stage-left wing', show: [0, mm('2:00') + 0.01] });
+    // (2026-12-20, the owner: nothing pops; the whole bundle slid 16 m through the set and vanished in the wing.) Now the props
+    // crew work across the stage from stage right to stage left (0:30..1:40): as they reach a thing it goes — a run of cable or
+    // a coil is pulled in from its far end (shorter each moment, its draw range), a strip of tape peeled up, and the solid
+    // things (the ramp, the stage box, the sandbags, the gaffer rolls) carried at hand height up the wing's lane to a pile in
+    // the stage-left store. A pure function of T; the group itself never moves.
+    var kids = [], PILE = [11.3, -7.35];
+    g.children.slice().forEach(function (m, i) {
+      if (!m.isMesh && !m.isGroup) return;
+      m.userData.live = m.userData.freeze = true;                                                // (not baked into one: each goes its own way; an act's look still merges them)
+      m.updateMatrix(); var bb = new THREE.Box3();                                              // (in the group's own frame: the set's)
+      if (m.isMesh) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrix); } else bb.setFromCenterAndSize(m.position, new V3(0.3, 0.1, 0.3));
+      var c = bb.getCenter(new V3()), sz = bb.getSize(new V3()), tube_ = m.isMesh && m.geometry && m.geometry.type === 'TubeGeometry';
+      var tk = mm('0:30') + 70 * Math.max(0, Math.min(1, (c.x + 9.8) / 20));                   // when the sweep reaches it
+      var k = { m: m, tk: tk, kind: tube_ ? 'pull' : sz.y < 0.012 ? 'peel' : 'carry', p0: m.position.clone(), s0: m.scale.clone(), n: tube_ && m.geometry.index ? m.geometry.index.count : 0, c: c };
+      if (k.kind === 'carry') { var j = kids.filter(function (q) { return q.kind === 'carry'; }).length; k.to = [PILE[0] + (j % 3 - 1) * 0.28, 0.0 + Math.floor(j / 3) * 0.12, PILE[1] + (j % 2) * 0.2]; }
+      kids.push(k);
+    });
+    function cablesAt(T) {
+      kids.forEach(function (k) {
+        var m = k.m;
+        if (k.kind === 'pull') { var u = smooth((T - k.tk) / 12); m.geometry.setDrawRange(0, u >= 1 ? 0 : Math.max(0, Math.round(k.n * (1 - u) / 3) * 3)); m.visible = u < 1; return; }
+        if (k.kind === 'peel') { var v = smooth((T - k.tk) / 2); m.scale.set(k.s0.x, k.s0.y, k.s0.z * Math.max(0.001, 1 - v)); m.visible = v < 1; return; }
+        // carried: up to hand height, across to the lane, up it, into the pile (offsets from where it lay: the group stays at 0)
+        var pts = [[k.c.x, 0, k.c.z], [k.c.x, 0.9, k.c.z]].concat(laneTo(k.c.x, k.c.z, k.to.length ? [k.to[0], k.to[2]] : PILE).map(function (q) { return [q[0], 0.9, q[1]]; }), [[k.to[0], k.to[1] + 0.06, k.to[2]]]), Ls = [0], ii;
+        for (ii = 1; ii < pts.length; ii++) Ls.push(Ls[ii - 1] + Math.max(0.3, Math.hypot(pts[ii][0] - pts[ii - 1][0], pts[ii][1] - pts[ii - 1][1], pts[ii][2] - pts[ii - 1][2])));
+        var dur = 4 + Ls[Ls.length - 1] / 0.9, at = Math.max(0, Math.min(1, (T - k.tk) / dur)) * Ls[Ls.length - 1], a = pts[0], b = pts[0], f = 0;
+        for (ii = 1; ii < pts.length; ii++) if (at <= Ls[ii] + 1e-9) { a = pts[ii - 1]; b = pts[ii]; f = smooth((at - Ls[ii - 1]) / (Ls[ii] - Ls[ii - 1])); break; }
+        if (at >= Ls[Ls.length - 1]) { a = b = pts[pts.length - 1]; f = 0; }
+        m.position.set(k.p0.x + (a[0] + (b[0] - a[0]) * f) - k.c.x, k.p0.y + (a[1] + (b[1] - a[1]) * f), k.p0.z + (a[2] + (b[2] - a[2]) * f) - k.c.z);
+      });
+    }
+    track('cables-a1', [[0, 0, 0, 0], [mm('0:30'), 0, 0, 0], [mm('3:00'), 0, 0, 0]], { who: ['props', 'props-2'], how: 'pulled up and coiled from stage right to stage left, the ramp, box and sandbags carried to a pile in the stage-left store', fn: function (T) { cablesAt(T); } });
+    api.pieces['cables-a1'].cableKids = kids;
+    // where the crew's hands are (the group never moves, so its position says nothing): the thing being carried, else the sweep
+    api.movers[api.movers.length - 1].focus = function (T) {
+      var cur = null; kids.forEach(function (k) { if (k.kind === 'carry' && T >= k.tk && T < k.tk + 25 && (!cur || k.tk > cur.tk)) cur = k; });
+      if (cur) { var w = cur.m.position; return [w.x - cur.p0.x + cur.c.x, 0, w.z - cur.p0.z + cur.c.z]; }
+      var u = Math.max(0, Math.min(1, (T - mm('0:30')) / 70)); return [-9.8 + 20 * u, 0, 1.2];
+    };
   })();
   // Lars's little carpet: rolled up and carried off
   (function () {
@@ -1908,8 +2000,8 @@ function build(THREE, opts) {
     pc.fn = function (u) { var w = Math.max(0.02, 2.0 * (1 - u)); flat.scale.x = w / 2.0; flat.position.x = 1.0 - w / 2 - 1.0 + (2.0 - w); roll.position.x = -1.0 + 2.0 * u; roll.scale.set(0.6 + 1.4 * u, 1, 0.6 + 1.4 * u); flat.visible = u < 0.99; };
     pc.fn(0);
     track('carpet', [K(0, [0, 0, 2.3], [0, 0, 0], { u: 0 }), K(mm('0:30'), [0, 0, 2.3], [0, 0, 0], { u: 0 }), K(mm('0:55'), [0, 0, 2.3], [0, 0, 0], { u: 1 }),
-      K(mm('1:00'), [0, 0.9, 2.3], [0, 0, 0], { u: 1 }), K(mm('1:45'), [12.5, 0.9, 1.5], [0, 0, 0], { u: 1 })],
-      { who: ['props'], how: 'rolled up and carried into the stage-left wing on a shoulder', show: [0, mm('1:45') + 0.01], fn: function (T, p, s) { p.fn(s.u); } });
+      K(mm('1:00'), [0, 0.9, 2.3], [0, 0, 0], { u: 1 })].concat(storeKeys('carpet', [0, 0.9, 2.3, 0], mm('1:00'), 45, 0, 0).map(function (k) { return K(k[0], [k[1], k[2], k[3]], [0, k[5], 0], { u: 1 }); })),
+      { who: ['props'], how: 'rolled up, carried into the stage-left wing on a shoulder and laid down in the store', fn: function (T, p, s) { p.fn(s.u); } });
   })();
 
   // ---- behind the scaffold: the costume rack, the prop table, crates and a tool cart (struck to the wings)
@@ -1957,13 +2049,13 @@ function build(THREE, opts) {
     (function (g) { [-0.2, 0.2].forEach(function (sx) { mesh(g, tube([[sx, 0.05, 0.05], [sx, 1.2, -0.05], [sx * 0.8, 1.35, -0.12]], 0.014, 6, 10), 'paintRed'); mesh(g, cyl(0.12, 0.12, 0.06, 14), 'rubberBlack', sx * 1.25, 0.12, -0.08, 0, 0, Math.PI / 2); });
       mesh(g, rbox(0.42, 0.012, 0.22, 0.003, 1), 'paintRed', 0, 0.02, 0.12); for (var r = 0; r < 4; r++) mesh(g, cyl(0.009, 0.009, 0.4, 6), 'paintRed', 0, 0.35 + r * 0.25, -0.01 + r * -0.02, 0, 0, Math.PI / 2); g.rotation.x = -0.08; })(grp(ht.group, 'hand truck'));
     blob(ht.group, 0.6, 0.6, 0, 0, 0, 0, 0.5);
-    track('a1-hand-truck', [[0, -2.5, 0, 0.6, 0, 35, 0], [mm('1:00'), -2.5, 0, 0.6, 0, 35, 0], [mm('1:50'), 12.0, 0, 2.2, 0, 90, 0]], { who: ['deck-4'], how: 'wheeled off stage left', show: [0, mm('1:50') + 0.01] });
+    track('a1-hand-truck', [[0, -2.5, 0, 0.6, 0, 35, 0], [mm('1:00'), -2.5, 0, 0.6, 0, 35, 0]].concat(storeKeys('a1-hand-truck', [-2.5, 0, 0.6, 35], mm('1:00'), 50, 90, 0)), { who: ['deck-4'], how: 'wheeled off stage left and parked in the wing store' });
   })();
   // a work light on a stand by the scaffold (dims with the act; struck in the interval)
   (function () {
     var pc = piece('a1-worklight', P(5.6, 0, -1.2, 0, 200, 0), null);
     var e = workLight(pc.group, 'a1-worklight', 0, 0, 0, 0, 2.2, { level: 0.7, lightI: 120, tilt: -0.2, beamLen: 5 });
-    track('a1-worklight', [[0, 5.6, 0, -1.2, 0, 200, 0], [mm('0:35'), 5.6, 0, -1.2, 0, 200, 0], [mm('1:25'), 12.0, 0, 0.9, 0, 270, 0]], { who: ['lx-deck'], how: 'unplugged and walked into the stage-left wing', show: [0, mm('1:25') + 0.01] });
+    track('a1-worklight', [[0, 5.6, 0, -1.2, 0, 200, 0], [mm('0:35'), 5.6, 0, -1.2, 0, 200, 0]].concat(storeKeys('a1-worklight', [5.6, 0, -1.2, 200], mm('0:35'), 50, 270, 0)), { who: ['lx-deck'], how: 'unplugged and walked into the stage-left wing, stood in the store' });
     atT(function (T) { e.set(null, T < mm('0:35') ? 0.7 : 0); });
   })();
 
@@ -2716,9 +2808,14 @@ function build(THREE, opts) {
     pc.setRoll = set;
     if (a1) {                                                                 // rolled up from its far end, then carried away
       set(0);
-      track(id, [K(0, [x, 0, z], [0, ry, 0], { u: 0 }), K(t0, [x, 0, z], [0, ry, 0], { u: 0 }), K(t0 + dur * 0.5, [x, 0, z], [0, ry, 0], { u: 1 }),
-        K(t0 + dur * 0.55, [x, 0.6, z], [0, ry, 0], { u: 1 }), K(t0 + dur, [toWing[0], 0.6, toWing[1]], [0, ry, 0], { u: 1 })],
-        { who: ['local-3', 'props-2'], how: 'rolled up and carried off on a shoulder', show: [0, t0 + dur + 0.01], fn: function (T, p, s) { set(s.u); } });
+      var head = [K(0, [x, 0, z], [0, ry, 0], { u: 0 }), K(t0, [x, 0, z], [0, ry, 0], { u: 0 }), K(t0 + dur * 0.5, [x, 0, z], [0, ry, 0], { u: 1 }), K(t0 + dur * 0.55, [x, 0.6, z], [0, ry, 0], { u: 1 })];
+      var asK = function (k) { return K(k[0], [k[1], k[2], k[3]], [0, k[5], 0], { u: 1 }); };
+      if (STORE_SL[id])                                                       // (the owner: nothing pops) laid down in the stage-left wing store
+        track(id, head.concat(storeKeys(id, [x, 0.6, z, ry], t0 + dur * 0.55, dur * 0.45 + 20, 90, 0).map(asK)), { who: ['local-3', 'props-2'], how: 'rolled up, carried off on a shoulder and laid in the stage-left wing store', fn: function (T, p, s) { set(s.u); } });
+      else {                                                                  // carried down the stage-right stair to the basement: out of sight under the deck before it goes
+        var dk = downStair(-14.6, [x, 0.6, z, ry], t0 + dur * 0.55, dur * 0.45 + 12);
+        track(id, head.concat(dk.keys.map(asK)), { who: ['local-3', 'props-2'], how: 'rolled up and carried down the stage-right stair to the basement on a shoulder', show: [0, dk.gone], fn: function (T, p, s) { set(s.u); } });
+      }
     } else {                                                                  // carried on rolled, laid out across its place
       set(1);
       track(id, [K(0, [toWing[0], 0.6, toWing[1]], [0, ry, 0], { u: 1 }), K(t0, [toWing[0], 0.6, toWing[1]], [0, ry, 0], { u: 1 }), K(t0 + dur * 0.45, [x, 0.6, z], [0, ry, 0], { u: 1 }),
@@ -2939,7 +3036,10 @@ function build(THREE, opts) {
   // a house track in [t, x, z, ry, dy] keys: y follows the floor (+dy)
   function htrack(id, keys, who, how, o) {
     o = o || {};
-    return track(id, keys.map(function (k) { return [k[0], k[1], floorY(k[1], k[2]) + (k[4] || 0), k[2], 0, k[3] || 0, 0]; }), { who: who, how: how, fn: o.fn, show: o.show });
+    // (behind the pit door is UNDER the stage, on the pit's floor: floorY gave the deck there, so a piece waiting for its window
+    // stood — and popped in — on the deck behind the curtain, in sight from the wings: the owner's walk-around, 2026-12-20)
+    var under = function (k) { return k[1] === DOOR_UNDER[0] && k[2] === DOOR_UNDER[1]; };
+    return track(id, keys.map(function (k) { return [k[0], k[1], (under(k) ? PF : floorY(k[1], k[2])) + (k[4] || 0), k[2], 0, k[3] || 0, 0]; }), { who: who, how: how, fn: o.fn, show: o.show });
   }
   var DOOR_UNDER = [-4.1, 0.9];                                            // under the stage, behind the pit door (out of sight)
 
@@ -3166,7 +3266,7 @@ function build(THREE, opts) {
     for (var R = 19.6; R <= 32.6; R += 1.3) route.push(polar(R, 30.7));
     for (var a = 30.7; a >= 0; a -= 5.1) route.push(polar(32.65, a));
     route.push([s.x, s.z]);
-    var t0 = mm('4:00'), t1 = mm('7:30'), keys = [[0, DOOR_UNDER[0], DOOR_UNDER[1], 0, 0.6], [t0, DOOR_UNDER[0], DOOR_UNDER[1], 0, 0.6]];
+    var t0 = mm('5:45'), t1 = mm('9:15'), keys = [[0, DOOR_UNDER[0], DOOR_UNDER[1], 0, 0.6], [t0, DOOR_UNDER[0], DOOR_UNDER[1], 0, 0.6]];
     var lens = [0], tot = 0; for (var ri = 1; ri < route.length; ri++) { tot += Math.hypot(route[ri][0] - route[ri - 1][0], route[ri][1] - route[ri - 1][1]); lens.push(tot); }
     route.forEach(function (p, i) { if (!i) return; var last = i === route.length - 1; keys.push([t0 + 4 + (t1 - t0 - 4) * lens[i] / tot, p[0], p[1], last ? s.ry : (i > 3 ? faceStage(p[0], p[1]) + 90 : 0), last ? 0 : 0.6]); });
     htrack('hd-foh', keys, ['local-1', 'local-2'], 'out through the pit door, across the pit, carried up the house-left side aisle and set against the riser at the middle of the first cross aisle',
@@ -3623,9 +3723,10 @@ function build(THREE, opts) {
 
   // ---- one more merge: every piece that never moves joins one group a zone (stage, house), so its meshes merge across
   //      pieces by material (the draw-call budget).  The house's rules are checked on them first and kept.
-  var MOVES = { zamboni: 1, 'truss-a': 1, 'truss-b': 1, lectern: 1 }, staticIds = [];
+  var MOVES = { zamboni: 1, 'truss-a': 1, 'truss-b': 1, lectern: 1, 'hd-proptable': 1, 'hd-pit-tape': 1, 'hd-bakesale': 1, 'penalty-box': 1 }, staticIds = [];   // (the pit's own furniture rides the lift: LIFTX)
   for (var sid in api.pieces) { var spc = api.pieces[sid]; if (!spc.track && !MOVES[sid]) staticIds.push(sid); }
   applyT(0);
+  Object.keys(MOVES).forEach(function (k) { if (/^(hd-proptable|hd-pit-tape|hd-bakesale|penalty-box)$/.test(k) && api.pieces[k]) api.pieces[k].liftRider = true; });
   var STATIC_ISSUES = houseRules(staticIds, [0]);
   /* ---- keep-clear floor (the game's walks, 2026-12-20; api-local metres = world minus (77, 2.557, 0)): the landing at the top
      of the house-right stage stair (world x 68.6-70.4, z 0-2; there is no stair on the other side), the stage-left crossover
@@ -3665,13 +3766,13 @@ function build(THREE, opts) {
      shows the originals.  Live parts (lamps, heads, doors, platform tops, wagons...) are never frozen. */
   var NOFREEZE = { 'wagon-crawl': 1, 'wagon-locker': 1, 'wagon-truck': 1 }, FROZEN = {}, CUR = null;
   function inFreeze(o, top) { for (var a = o; a && a !== top; a = a.parent) if (a.userData.freeze) return true; return false; }
-  function freezeMeshes() {
+  function freezeMeshes(key) {
     var out = [], list = TRACKS.map(function (tr) { return tr.pc; });
-    for (var fid in api.pieces) if (api.pieces[fid].freezeExtra && !api.pieces[fid].track) list.push(api.pieces[fid]);   // static pieces whose live parts settle in each act
+    for (var fid in api.pieces) if ((api.pieces[fid].freezeExtra || api.pieces[fid].liftRider) && !api.pieces[fid].track) list.push(api.pieces[fid]);   // static pieces whose live parts settle in each act; the pit's furniture that rides the lift (still in each act)
     list.forEach(function (pc) {
-      if (NOFREEZE[pc.id] || !pc.group.visible) return;
+      if ((NOFREEZE[pc.id] && key !== 'a2') || !pc.group.visible) return;   // (Act Two never rolls a wagon: parked in the wing, they merge with the rest)
       (function walk(o) { for (var i = 0; i < o.children.length; i++) { var c = o.children[i]; if ((c.userData.live && !c.userData.freeze) || !c.visible) continue;
-        if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp && (!pc.freezeExtra || pc.track || c.userData.freeze || inFreeze(c, pc.group))) out.push(c); if (c.children.length) walk(c); } })(pc.group);
+        if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp && (!pc.freezeExtra || pc.track || pc.liftRider || c.userData.freeze || inFreeze(c, pc.group))) out.push(c); if (c.children.length) walk(c); } })(pc.group);
     });
     return out;
   }
@@ -3679,7 +3780,7 @@ function build(THREE, opts) {
     unfreeze();
     if (!FROZEN[key]) {
       ROOT.updateMatrixWorld(true);
-      var list = freezeMeshes(), zones = [[J, grp(J, 'understudy: frozen ' + key)], [HOUSE, grp(HOUSE, 'understudy: frozen house ' + key)]], made = [];
+      var list = freezeMeshes(key), zones = [[J, grp(J, 'understudy: frozen ' + key)], [HOUSE, grp(HOUSE, 'understudy: frozen house ' + key)]], made = [];
       zones.forEach(function (z) {
         var inv = new THREE.Matrix4().copy(z[0].matrixWorld).invert(), buckets = {};
         list.forEach(function (m) {
@@ -3698,10 +3799,67 @@ function build(THREE, opts) {
     CUR = FROZEN[key]; CUR.list.forEach(function (m) { m.visible = false; }); CUR.groups.forEach(function (g) { g.visible = true; });
     // what is out of sight in this look (flown out, or a wagon in Act Two) is not drawn at all
     CUR.away = [];
-    TRACKS.forEach(function (tr) { var g = tr.pc.group; if (g.visible && (g.position.y >= FLY - 0.6 || (key === 'a2' && WAGONS[tr.id]))) { g.visible = false; CUR.away.push(g); } });
+    // (2026-12-20, the owner's walk-around: a wagon parked in the wing is in sight from backstage, and the house's flown trusses
+    // hang in the house's own sight: neither is hidden by an act's look any more — only the stage's pieces up in its flies)
+    TRACKS.forEach(function (tr) { var g = tr.pc.group; if (g.visible && tr.pc.zone !== 'house' && g.position.y >= FLY - 0.6) { g.visible = false; CUR.away.push(g); } });
   }
   function unfreeze() { if (!CUR) return; CUR.list.forEach(function (m) { m.visible = true; }); CUR.groups.forEach(function (g) { g.visible = false; }); (CUR.away || []).forEach(function (g) { g.visible = true; }); CUR = null; }
   api.freezing = opts.freeze !== false;
+
+  /* ---- THE SHOW CURTAIN (2026-12-20, the owner: "give the show its own curtain"). The production's own front curtain, hung in
+     the proscenium just upstage of the hall's house curtain line (api-local z SHOWC.z; the hall's curtain stays flown out): a
+     deep oxblood velvet in real folds (the cloth itself pleated, not painted — a fold's hollow darker in its vertex colour, the
+     velvet's sheen on its crowns), a gold bullion fringe on its hem over a weighted pipe pocket, a gold braid above it, and the
+     show's title appliquéd on it in gold: THE UNDERSTUDY over TRANS-SASKATCHEWAN ORCHESTRA. It flies (a guillotine: straight up
+     behind the header, never hidden — out of sight up there), api.setShowCurtain(u): 0 out … 1 in. The page drives it on the
+     show's curtain cues and the Curtain button. Its letters are decals in the shared atlas (no texture of its own). */
+  var SHOWC = { z: 1.02, w: 17.3, h: 8.15, fly: 8.7, pitch: 0.34, depth: 0.075 };
+  (function () {
+    var g = grp(STAGE, 'understudy: show curtain'), W = SHOWC.w, H = SHOWC.h, nx = Math.round(W / 0.085), ny = 10;
+    g.position.set(0, SHOWC.fly, SHOWC.z); g.rotation.y = Math.PI;               // (turned: its own +z, the face with the title and the fringe, toward the house at -z)
+    var fold = function (x) { return SHOWC.depth * Math.sin(2 * Math.PI * x / SHOWC.pitch) + 0.018 * Math.sin(2 * Math.PI * x / 1.37 + 1.1); };
+    // the cloth: a grid pleated in z; the bottom 0.4 m gathers a little tighter into the pipe pocket
+    var pos = [], col = [], idx = [], i, j;
+    for (j = 0; j <= ny; j++) for (i = 0; i <= nx; i++) {
+      var x = -W / 2 + W * i / nx, y = H * j / ny, f = fold(x) * (j === 0 ? 0.8 : 1), crown = 0.5 + 0.5 * Math.sin(2 * Math.PI * x / SHOWC.pitch);
+      pos.push(x, y, f); var c = 0.42 + 0.58 * Math.pow(crown, 0.8); col.push(c, c, c);
+    }
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var a = j * (nx + 1) + i, b = a + 1, c2 = a + nx + 1, d = c2 + 1; idx.push(a, b, d, a, d, c2); }
+    var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals(); keep(geo);
+    var velvet = keep(new THREE.MeshPhysicalMaterial({ color: 0x7a0d14, roughness: 0.82, metalness: 0, vertexColors: true, sheen: 1.0, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xd8606a), emissive: new THREE.Color(0x1c0204), side: THREE.DoubleSide }));
+    velvet.name = 'understudy: show curtain velvet';
+    var cloth = mesh(g, geo, velvet, 0, 0, 0); cloth.name = 'show curtain: velvet';
+    var gold = keep(new THREE.MeshStandardMaterial({ color: 0xc89a3a, roughness: 0.45, metalness: 0.55, emissive: new THREE.Color(0x221505) })); gold.name = 'understudy: show curtain gold';
+    // a strip following the folds (the braid, the fringe's heading), y0..y1, standing proud by `out`
+    var strip = function (y0, y1, out, m) {
+      var p = [], q = [], n = nx; for (var k = 0; k <= n; k++) { var x = -W / 2 + W * k / n, f = fold(x) * 0.8 + out; p.push(x, y0, f, x, y1, f); }
+      for (k = 0; k < n; k++) { var a0 = 2 * k; q.push(a0, a0 + 2, a0 + 3, a0, a0 + 3, a0 + 1); }
+      var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); sg.setIndex(q); sg.computeVertexNormals(); keep(sg);
+      return mesh(g, sg, m, 0, 0, 0);
+    };
+    strip(0.38, 0.47, 0.012, gold);                                              // the braid
+    strip(0.0, 0.2, 0.016, gold);                                               // the fringe's gimp heading
+    // the bullion fringe: twisted cords hanging off the heading, one instanced mesh (a cord every 4 cm)
+    var nf = Math.round(W / 0.04), cord = keep(new THREE.CylinderGeometry(0.008, 0.006, 0.2, 5, 1)), fr = new THREE.InstancedMesh(cord, gold, nf), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion();
+    for (i = 0; i < nf; i++) { var fx = -W / 2 + (i + 0.5) * W / nf, sw = 0.05 * Math.sin(i * 1.7); M4.compose(new V3(fx, -0.04, fold(fx) * 0.8 + 0.02), Q4.setFromAxisAngle(new V3(0, 0, 1), sw), new V3(1, 1, 1)); fr.setMatrixAt(i, M4); }
+    fr.name = 'show curtain: fringe'; g.add(fr);
+    // the title, appliquéd in gold on a darker band (decals in the atlas)
+    var title = function (text, px, colr, sub) { return function (x, w, h) {
+      x.fillStyle = 'rgba(0,0,0,0)'; x.clearRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = (sub ? '700 ' : '900 ') + Math.round(h * px) + 'px Georgia, "Times New Roman", serif';
+      x.lineWidth = Math.max(1, h * 0.05); x.strokeStyle = 'rgba(40,14,0,0.9)'; x.strokeText(text, w / 2, h / 2 + 1, w * 0.96);
+      var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f6dc8e'); gr.addColorStop(0.5, colr); gr.addColorStop(1, '#8a5d1a'); x.fillStyle = gr; x.fillText(text, w / 2, h / 2 + 1, w * 0.96);
+    }; };
+    var zf = SHOWC.depth + 0.03;
+    decal(g, 8.2, 1.25, title('THE UNDERSTUDY', 0.78, '#d9a944'), 0, 5.35, zf, 0, 0, 0, { hero: true, res: 400 });
+    decal(g, 7.2, 0.42, title('TRANS-SASKATCHEWAN ORCHESTRA', 0.7, '#cfa04a', true), 0, 4.45, zf, 0, 0, 0, { hero: true, res: 400 });
+    decal(g, 2.4, 0.16, function (x, w, h) { var gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(201,154,58,0)'); gr.addColorStop(0.5, 'rgba(232,196,110,1)'); gr.addColorStop(1, 'rgba(201,154,58,0)'); x.fillStyle = gr; x.fillRect(0, h * 0.35, w, h * 0.3); x.beginPath(); x.arc(w / 2, h / 2, h * 0.32, 0, 7); x.fill(); }, 0, 4.9, zf, 0, 0, 0, { res: 120 });
+    g.userData.live = true;                                                     // (never baked into another piece; it moves)
+    api.showCurtain = 1;
+    api.setShowCurtain = function (u) { u = Math.max(0, Math.min(1, +u || 0)); api.showCurtain = u; g.position.y = SHOWC.fly * (1 - u); return api; };
+    api.setShowCurtain(1);
+    api.showCurtainGroup = g;
+  })();
 
   // ---- states.  preshow/act1: T 0, truss hanging; trussFall: T 0, the fall runs (1.2 s); intermission: T from the
   //      progress; act2/bows: T 900; bare: nothing shown.
@@ -3757,6 +3915,7 @@ function build(THREE, opts) {
   /* ---- check(): the timeline never pops a piece in sight or jumps it; the house's rules; ids; budgets */
   var PRACTICALS = [103, 104, 105, 106, 107, 108, 109, 110, 112, 113, 114, 115, 116, 117, 118, 131, 133, 134];      // 132: the 131 lamps answer to it from 12:30 of the interval
   function inViewStage(p) { return Math.abs(p.x) < 9.37 && p.z > -8.31 && p.z < 5.86 && p.y < 8.5; }       // set frame
+  function inStageHouse(p) { return p.x > -19.8 && p.x < 16.8 && p.z > -8.4 && p.z < 5.9 && p.y > -0.3 && p.y < FLY - 0.6; }   // set frame: wings included
   api.check = function (o) {
     o = o || {};
     var out = { ok: true, errors: [], warnings: warnings.slice(), stats: countScene() }, err = function (s) { out.errors.push(s); out.ok = false; };
@@ -3776,7 +3935,10 @@ function build(THREE, opts) {
         var tr = TRACKS[i], g = tr.pc.group, house = tr.pc.zone === 'house';
         if (!isFinite(g.position.x + g.position.y + g.position.z)) { err('NaN position: ' + tr.id + ' at ' + T); continue; }
         v.copy(g.position);
-        var seen_ = house ? (v.z < -0.15) : inViewStage(v), vis = g.visible && (!g.parent || g.parent.visible !== false);
+        // in sight: from the house (the stage's opening; the house itself) AND from anywhere a walker can stand backstage (the
+        // owner, 2026-12-20: the wings are seen from the walk-around) — the whole stage house on or over the deck, short of the
+        // flies; not under the deck (the basement stairs, behind the pit door)
+        var seen_ = house ? (v.z < -0.15 || (v.y > -0.3 && v.x > -16.8 && v.x < 19.8 && v.z < 14.1)) : (inViewStage(v) || inStageHouse(v)), vis = g.visible && (!g.parent || g.parent.visible !== false);
         var p = prev[tr.id];
         if (p) {
           if (p.vis !== vis && (seen_ || p.seen)) { pops++; if (pops < 12) err('pops ' + (vis ? 'in' : 'out') + ' in sight: ' + tr.id + ' at ' + Math.round(T) + ' s'); }
@@ -3786,6 +3948,16 @@ function build(THREE, opts) {
       }
     }
     Object.keys(jumpBy).forEach(function (id) { err('moves too fast (' + (jumpBy[id][0] / step).toFixed(2) + ' m/s): ' + id + ' near ' + Math.round(jumpBy[id][1]) + ' s'); });
+    // the act boundaries (2026-12-20): what the interval's top and end show is what Act One and Act Two show — a piece the act's
+    // look hides (freeze's `away`) where it stands in sight is a pop at the curtain, seen from the wings
+    [['act1', 0], ['act2', INTERVAL]].forEach(function (b) {
+      unfreeze(); api.state = 'intermission'; trussPose(TRUSS.trim, 1); applyT(b[1]); var was = {};
+      TRACKS.forEach(function (tr) { was[tr.id] = tr.pc.group.visible; });
+      api.setState(b[0]);
+      TRACKS.forEach(function (tr) { var g = tr.pc.group, house = tr.pc.zone === 'house', p_ = g.position, seenB = house ? (p_.z < -0.15 || (p_.y > -0.3 && p_.z < 14.1)) : (inViewStage(p_) || inStageHouse(p_));
+        if (was[tr.id] !== g.visible && seenB) { pops++; err('pops ' + (g.visible ? 'in' : 'out') + ' at the ' + b[0] + ' boundary: ' + tr.id); } });
+    });
+    unfreeze(); api.state = 'intermission';
     out.timeline = { steps: Math.round(INTERVAL / step) + 1, tracks: TRACKS.length, pops: pops, jumps: jumps };
     // pieces present in one act only must have a track
     for (var id in api.pieces) { var pc = api.pieces[id]; if ((!pc.a1) !== (!pc.a2) && !pc.track) err('one-act piece without a track: ' + id); }

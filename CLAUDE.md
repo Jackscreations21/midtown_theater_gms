@@ -1,12 +1,24 @@
 # MIDTOWN — agent entry point
 
-The Midtown theatre: a scanned auditorium (`assets/midtown-auditorium.glb`, CC BY 4.0) with the real
-Hamilton set and rig on its stage, the whole show auto-timed to the album, automatic actors with the
-show's own choreography, a second house beside the first, a lobby and backstage behind both, a
-first-person walk, a Build mode, and a lighting engine — in ONE HTML file, `midtown.html` (three.js
-r128, no framework, no build step). `blocking.html` is the blocking editor. This repository was split
-out of `gms-theater` (the Palace / "THE HOUSE" game) on 2026-10-15 with its history; the Palace stays
-there. GitHub Pages serves this repository's root, so the page is `/midtown.html`.
+The Midtown theatre and its neighbours on Broadway, in ONE HTML file, `midtown.html` (three.js 0.160 as
+ES modules through an importmap from the jsDelivr CDN, no framework, no build step): house 1 (a scanned
+auditorium, `assets/midtown-auditorium.glb`, CC BY 4.0), Theatre 2 beside it (Johnny Tremain), a lobby
+and backstage behind both, **Van Wezel Hall** (`assets/van-wezel-hall.glb`) and **Carol Morsani Hall**
+(`assets/carol-morsani-hall.glb`) east along the street, a first-person walk, a Build mode, and a
+lighting engine. This repository was split out of `gms-theater` (the Palace / "THE HOUSE" game) on
+2026-10-15 with its history; the Palace stays there. GitHub Pages serves this repository's root, so the
+page is `/midtown.html`.
+
+**The production.** One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
+top of the module), overridden by the URL's `?production=`. As shipped it is **`'understudy'`: "The
+Understudy", the owner's own musical, on the Van Wezel's stage** — its evening as sound (house music, two
+acts, an interval; `assets/understudy-show.json`), its lighting and air, its company and choreography,
+costumes, the day and the night around the show, and its set and house dressing
+(`assets/understudy/scenery.js`); house 1 stands empty with it. `?production=hamilton` restores Hamilton
+exactly as it was, from the archive (`assets/archive/hamilton/`; `ARCHIVE.md` there lists every file and
+the steps back); `?production=none` is the bare page, every stage empty. `blocking.html` at the root is the
+archived Hamilton blocking editor (it reads the archive); the Understudy's blocking is edited in the
+page's own Blocking panel.
 
 ## Read order — do this before touching anything
 
@@ -18,27 +30,37 @@ there. GitHub Pages serves this repository's root, so the page is `/midtown.html
 4. **docs/guide/TRAPS.md** — bugs this page has actually had, by round. Read the Midtown rounds
    (2026-10-11 onward) before any change; add to it when you hit a new one.
 5. **docs/guide/VISION.md** — the video capture pipeline, when touching `tools/vision/`.
-6. The reference docs: `docs/HAMILTON-RIG.md` (the rig, the patch), `docs/hamilton-cues-format.md`
-   (`assets/hamilton-show.json`), `docs/hamilton-blocking-format.md` (`assets/hamilton-blocking.json`), `docs/hamilton-costumes-format.md`
-   (`assets/hamilton-costumes.json`),
-   `docs/hamilton-dance-moves.md`, `docs/HAMILTON-LIGHTING-STYLE.md`, `assets/README.md` (licences —
-   ETC's set and rig are non-commercial).
+6. The Understudy's docs (the shipped production): the spec
+   `docs/superpowers/specs/2026-12-19-the-understudy-design.md`, `docs/understudy-show-format.md`
+   (`assets/understudy-show.json`, and how the game plays it), `docs/understudy-scenery.md`
+   (`assets/understudy/scenery.js`), `docs/understudy-choreo-format.md` (`assets/understudy-choreo.json`),
+   and `assets/README.md` (licences — the recordings, the CC0 models and textures in
+   `assets/understudy/CREDITS.md`, ETC's set and rig non-commercial).
+7. Hamilton's docs are ARCHIVED in `docs/archive/hamilton/` (`HAMILTON-RIG.md`, `hamilton-cues-format.md`,
+   `hamilton-blocking-format.md`, `hamilton-costumes-format.md`, `hamilton-dance-moves.md`,
+   `HAMILTON-LIGHTING-STYLE.md`, …); its data in `assets/archive/hamilton/`. The cue, blocking and costume
+   FORMAT docs there are still the engines' specs.
 
 ## The page itself
 
 `midtown.html` is sectioned by banner comments (`HOUSE WORKS: …`, `THE SECOND HOUSE`, `THE DOORS`,
-`BACKSTAGE`, `THE AUTOMATIC ACTORS`, …) and its header comment is the map. Everything reachable from the
-console hangs off `window.MIDTOWN` (`show`, `lx`, `actors`, `doors`, `walk`, `house2Works`, `backstage`,
-`frame()`…). Checks after any change: `MIDTOWN.show.check()`, `MIDTOWN.lx.check()` (show STOPPED),
-`MIDTOWN.actors.check()`, `MIDTOWN.walls.check()`, console clean. Render what you changed and look at it.
+`BACKSTAGE`, `THE AUTOMATIC ACTORS`, `THE PRODUCTION SWITCH`, `THE UNDERSTUDY'S …`, …) and its header comment
+is the map. Everything reachable from the console hangs off `window.MIDTOWN` (`show`, `lx`, `actors`,
+`doors`, `walk`, `house2Works`, `backstage`, `vanWezel`, `carolMorsani`, `frame()`…). Checks after any
+change: `MIDTOWN.show.check()`, `MIDTOWN.lx.check()` (show STOPPED), `MIDTOWN.actors.check()`,
+`MIDTOWN.walls.check()`, and for The Understudy `MIDTOWN.show.evenCheck()` (a Promise),
+`MIDTOWN.vanWezel.check()`, `MIDTOWN.vanWezel.production.check()`, `MIDTOWN.vanWezel.day.check()`,
+`MIDTOWN.vanWezel.scenery.check()` (show STOPPED); console clean. Render what you changed and look at it.
 
 ## Serving it
 
 Any static server over the repository root: `python -m http.server 8080` then
-`http://localhost:8080/midtown.html`. The GLBs are fetched, so `file://` will not do. Jack's soundtrack
-(`assets/audio/hamilton-soundtrack.mp3`) is local only and never committed; Pages falls back to the
-official YouTube uploads. The Claude app's Browser pane runs the page at ~1.5 fps when the app window is
-behind — timings there are 6× slow; count `requestAnimationFrame` before trusting any (TRAPS).
+`http://localhost:8080/midtown.html`. The GLBs are fetched, so `file://` will not do. The Understudy's
+41 recordings (`assets/audio/understudy/`) are the owner's own and ARE committed. Jack's Hamilton
+soundtrack (`assets/audio/hamilton-soundtrack.mp3`) is local only and never committed; with
+`?production=hamilton`, Pages falls back to the official YouTube uploads. The Claude app's Browser pane
+runs the page at ~1.5 fps when the app window is behind — timings there are 6× slow; count
+`requestAnimationFrame` before trusting any (TRAPS).
 
 ## Hard rules (Jack's, or learned the hard way)
 

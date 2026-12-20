@@ -405,6 +405,18 @@ NEXT below, plus `actor-whiteout`, `crew-walks`, `record-40`, `theatre2-sign`, `
 
 ## Open, in the order it will bite
 
+0000. **In progress by helpers (2026-12-20; not committed, the lead finalises):** from the code review's open list —
+   - CLAUDE.md brought up to date (The Understudy shipped on the Van Wezel, `PRODUCTION_KEY` / `?production=hamilton|none`,
+     three.js 0.160 by importmap, the four houses, the Understudy docs in the read order, Hamilton's under
+     `docs/archive/hamilton/`, the Understudy checks); its Hard rules, PR recipe and "Update the record" unchanged.
+   - `assets/README.md`: who made the 41 recordings and with what (the owner with Claude; GeneralUser GS, ACE-Step 1.5,
+     Kokoro TTS; no Trans-Siberian Orchestra recording or arrangement); the CC0 list matched to `understudy/CREDITS.md`.
+     **Not confirmed:** ACE-Step's and Kokoro's licence terms for generated output.
+   - The schedule's validation: test555's `app.js` / `SCHEMA.md` now refuse a bad `note` / `example` and say so (impossible
+     dates were already refused there); the game's `undSchedParse` still takes `2027-02-30` (rolled to 2 March): its patch
+     is with the helper who owns `midtown.html`. test555's edits are not committed.
+   - `midtown.html` and `assets/understudy/scenery.js`: other helpers' fixes this round (the lead lists them).
+
 000. **His first real QLC+ run (PR #10 MERGED 2026-10-16, `main` `8aded0b`; it also landed #9; post-merge done — `jt-models`,
    `t2-artnet`, `record-8` deleted both sides, the worktree removed):** run `python tools/artnet-relay.py`, in QLC+
    tick Art-Net output on 127.0.0.1 for universes 1 and 2, open localhost:8080/midtown.html, press "T2 rig" — the panel
