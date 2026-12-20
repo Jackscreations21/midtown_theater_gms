@@ -5878,7 +5878,8 @@ function undLightTick(dt) {
   if (!SHW.on || !SHW.d) { if (UNDL.on.size) UNDL.on.clear(); UNDL.cur = -2; undFill(); return; }
   const t0 = performance.now(), D = SHW.d, ci = SHW.cue, C = UNDL.cues[ci] || null, T = showT(), tr = D.tracks[SHW.ti];
   // the house and the haze
-  const hT = C ? C.house : 1, hStep = dt / Math.max(0.4, C ? C.up : 1);
+  const pre = !SHW.playing && !SHW.hold && SHW.ti === 0 && SHW.lt < -8 + 1e-3;   // the preshow (the top, paused): the engine's cue there is the overture's first (house 0) — the watch-through found the house dark through the whole house opening
+  const hT = pre ? (UNDL.cues[0] ? UNDL.cues[0].house : 1) : C ? C.house : 1, hStep = Math.max(dt, pre ? 1 / 60 : 0) / Math.max(0.4, C ? C.up : 1);
   if (UNDL.house !== hT) { UNDL.house = hT > UNDL.house ? Math.min(hT, UNDL.house + hStep) : Math.max(hT, UNDL.house - hStep); requestRender(); }
   const it = UND.d && UND.d.items[SHW.ti], rock = UNDL.auto && tr.act === 2 && it && it.kind === 'song' && !SHW.hold && SHW.lt >= 0 && SHW.lt < tr.len;
   let zT = C && C.haze !== null ? C.haze : null;
@@ -21265,9 +21266,13 @@ function undWaysBuild() {
   const SS = VW_BACK.stairs, foot = SS.zt + (SS.n - 1) * SS.going;
   for (const [x, top] of [[91.6, 'stair-sr'], [62.4, 'stair-sl']]) chain(`c-${x}`, node(`st-${x}-a`, x, BF, foot + 0.55), node(`st-${x}-b`, x, BF, foot + 0.12), node(`st-${x}-c`, x, Dk, SS.zt - 0.05), node(top, x, Dk, 4.6));
   // the deck (stage right is +x: the dock, the prompt desk and the stair the crew climbs are there)
-  chain('stair-sr', node('wing-sr', 88.6, Dk, 6.0), node('stage', 77.0, Dk, 4.5), node('wing-sl', 65.4, Dk, 6.0), 'stair-sl');
-  chain('wing-sr', node('dock-wing', 88.5, Dk, 6.7)); chain('wing-sr', node('sr-up', 88.6, Dk, 9.4), node('prop-table-sr', 89.4, Dk, 10.6));
-  chain('stair-sr', node('prompt-desk', 87.95, Dk, 2.6)); chain('wing-sl', node('quick-change', 65.2, Dk, 1.6));
+  // (the watch-through: stage left's wing is full of the set's wagons in their stores — the locker x 62.7…68.1, z 3.9…7.1, truck six
+  // x 62.7…67.5, z 0.6…4.1 — and the wing, the quick change and the way from the stair stood inside them: round them, upstage)
+  chain('stair-sr', node('wing-sr', 88.6, Dk, 6.0), node('stage', 77.0, Dk, 4.5), node('sl-mid', 72.0, Dk, 5.2), node('sl-round', 68.6, Dk, 7.4), node('wing-sl', 65.4, Dk, 7.9), node('sl-pass', 62.2, Dk, 7.6), 'stair-sl');
+  // (the stage-right wing stores Act Two's risers and cases: the dock wing at 88.5, 6.7 was inside the strings' riser)
+  chain('wing-sr', node('dock-wing', 87.8, Dk, 5.7)); chain('wing-sr', node('sr-up', 88.6, Dk, 9.4), node('prop-table-sr', 89.4, Dk, 10.6));
+  chain('stair-sr', node('prompt-desk', 89.25, Dk, 2.6)); UND_FACE['prompt-desk'] = -Math.PI / 2;   // behind the desk (x 87.64…88.74: she stood inside it), facing the stage over it
+  chain('sl-round', node('sl-qc', 69.0, Dk, 3.0), node('quick-change', 68.45, Dk, 1.0));
   { const r = GHOST.list[2], back = (P, from) => { const dx = P.x - from[0], dz = P.z - from[2], l = Math.hypot(dx, dz) || 1; return [P.x - dx / l * 0.45, Dk, P.z - dz / l * 0.45]; };   // the ghost light's stand: where it is set and where it is struck (he stands behind it)
     if (r && r.on && r.off) { chain('wing-sr', node('ghost-wing', ...back(r.off, N.get('wing-sr')))); chain('stage', node('ghost-on', ...back(r.on, N.get('stage')))); } }
   chain('wing-sl', node('sl-up', 64.6, Dk, 9.4), node('prop-table-sl', 64.6, Dk, 10.6)); chain('sl-up', node('fly-in', 61.13, Dk, 10.0), node('fly-rail', 61.13, Dk, 8.0));
@@ -21279,7 +21284,14 @@ function undWaysBuild() {
     chain(node(`${k}-out`, x, g, out(z)), node(`${k}-sill`, x, FY, z - 0.35), node(k, x, FY, z + 0.6), node(`${k}-in`, x, FY, -41.2));
     edge(`${k}-in`, 'foyer');
   }
-  for (const [k, x, z] of [['scanner-1', 69.02, -41.68], ['scanner-2', 77.75, -42.25], ['scanner-3', 86.46, -41.45], ['merch-foyer', 84.0, -40.0], ['box-office', 62.0, -36.5], ['bar-hr', 56.0, -30.0], ['bar-hl', 98.0, -30.0]]) chain('foyer', node(k, x, FY, z));
+  // the posts on the foyer's floor: each reached along the ring (the straight lines to the bars and the box office went through the
+  // auditorium's back wall), a scanner's operator a step inside its podium (she stood in it)
+  const ringTo = (k, x, z) => { if (typeof vwAudPhi !== 'function' || typeof VWA === 'undefined' || !VWA.route) { chain('foyer', node(k, x, FY, z)); return; }
+    const p1 = vwAudPhi(x, z), pts = vwAudArc(VWA.route.ringR, 0, p1, FY); let prev = node(`${k}-r0`, ...vwAudRingPt(0).slice(0, 3)); edge('foyer', prev);
+    pts.forEach((q, j) => { if (j % 4 && j < pts.length - 1) return; const kk = `${k}-r${j + 1}`; node(kk, q[0], FY, q[2]); edge(prev, kk); prev = kk; });
+    chain(prev, node(k, x, FY, z)); };
+  for (const [k, x, z] of [['scanner-1', 69.02, -41.68], ['scanner-2', 77.75, -42.25], ['scanner-3', 86.46, -41.45]]) { const dx = 77 - x, dz = -40.3 - z, l = Math.hypot(dx, dz) || 1; chain('foyer', node(k, x + dx / l * 0.75, FY, z + dz / l * 0.75)); }
+  for (const [k, x, z] of [['merch-foyer', 84.0, -40.0], ['box-office', 62.0, -36.5], ['bar-hr', 56.0, -30.0], ['bar-hl', 98.0, -30.0]]) ringTo(k, x, z);
   // the side doors: each usher walks THE AUDIENCE's own way to her portal (the ring to the side foyer's corner, its lead, up its
   // gallery) and stands on the gallery beside her stalls door (the watch-through: they stood out on the foyer's ring)
   const P = PROD_PLACES(), A = typeof vwAudBuild === 'function' ? vwAudBuild() : null;
@@ -21288,7 +21300,8 @@ function undWaysBuild() {
     if (!G || !port) { const ring = A ? vwAudRingPt(vwAudPhi(x, z)) : null; chain(hl ? 'bar-hl' : 'bar-hr', node(k, ...(ring ? [ring[0], FY, ring[2]] : [hl ? 92 : 62, FY, -33]))); continue; }
     const thin = (pts, step) => pts.filter((q, j) => j === pts.length - 1 || j % step === 0).map(q => [q[0], q[1], q[2]]);
     const r0 = vwAudRingPt(G.cornerPhi), way = [[r0[0], FY, r0[2]], ...thin(G.lead, 4), ...thin(G.gal.slice(0, Math.min(G.gal.length - 1, port.audGal + 3) + 1), 3)];
-    let prev = node(`${k}-w0`, ...way[0]); edge(hl ? 'bar-hl' : 'bar-hr', prev);
+    const ck = hl ? 'corner-hl' : 'corner-hr'; if (!N.has(ck)) ringTo(ck, r0[0], r0[2]);   // (along the ring to the side foyer's corner: from the bar it went through the wall)
+    let prev = node(`${k}-w0`, ...way[0]); edge(ck, prev);
     for (let j = 1; j < way.length; j++) { const kk = j === way.length - 1 ? k : `${k}-w${j}`; node(kk, ...way[j]); edge(prev, kk); prev = kk; }
     UND_FACE[k] = Math.atan2(port.audIn[0][0] - way[way.length - 1][0], port.audIn[0][2] - way[way.length - 1][2]);   // facing her door
   }
@@ -21357,7 +21370,7 @@ function undPersonCompile(p, i) {
     if (room) { const pitch = (room.x1 - room.x0 - 0.6) / 3; pts.push([(room.x0 + room.x1) / 2 + ((i % 3) - 1) * pitch, VW_BACK.floor, room.z1 - 0.95]); }   // her place at the counter, before its mirror
     else if (p.kind === 'cast' && /^places/i.test(k.what) && (k.mark = undPlacesMark({ i, p }))) { pts.push([k.mark[0], VWS.deck, k.mark[1]]); k.face = k.mark[2]; }   // PLACES: at her actor's first mark
     else if (k.where === 'stage' && /sound check/i.test(k.what) && UND_BAND_LINE.includes(p.id)) { const e = pts[pts.length - 1], j = UND_BAND_LINE.indexOf(p.id); pts.push([77 + (j - (UND_BAND_LINE.length - 1) / 2) * 1.5, e[1], 6.4]); k.face = Math.PI; }   // THE SOUND CHECK: the band in a line, facing the house
-    else { const o = undSpot(k.where, p.id); if (o) { const e = pts[pts.length - 1]; pts.push([e[0] + o[0], e[1], e[2] + o[1]]); } }   // her own spot of a shared place (they all stood on one point: the watch-through)
+    else { const o = undSpot(k.where, p.id); if (o) { const e = pts[pts.length - 1], q = Math.abs(e[1] - VWS.deck) < 0.3 ? undFree(e[0] + o[0], e[2] + o[1]) : [e[0] + o[0], e[2] + o[1]]; pts.push([q[0], e[1], q[1]]); } }   // her own spot of a shared place (on the deck: clear of the set) (they all stood on one point: the watch-through)
     const cum = [0]; for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1], pts[j][2] - pts[j - 1][2]));
     const len = cum[cum.length - 1], t1 = dep + len / spd;
     segs.push({ t0: dep, t1, pts, cum, len, spd, task: k, carry: !!k.carry });
@@ -21478,6 +21491,8 @@ function undWingPose(c) {
 const VW_WING_X = 8.9;
 function undDayMarks() {
   UDAY.marked = true;
+  UND_SLOTS = null; UDAY.freeFor = null;
+  for (const c of UDAY.people) if (c.p.kind !== 'cast') Object.assign(c, undPersonCompile(c.p, c.i));
   for (const c of UDAY.people) if (c.p.kind === 'cast') {
     Object.assign(c, undPersonCompile(c.p, c.i));
     const e = c.segs[c.segs.length - 1]; c.roomAtCurtain = !/wing|dock|stage|prompt|quick/.test(e.task && e.task.where || '');
@@ -21485,9 +21500,26 @@ function undDayMarks() {
   }
   UDAY.ghostT = null;
 }
-function undWingSpot(c, X, Z) {   // her place by an offstage mark (world X, Z): [x, z, yaw]
+function undWingSpot(c, X, Z) {   // her place by an offstage mark (world X, Z): [x, z, yaw], out of the set's stored pieces
   const side = X >= 77 ? 1 : -1, u = (c.i * 0.618) % 1, v = (c.i * 0.377) % 1, wing = Math.abs(X - 77) > VW_WING_X;
-  return [X + (wing ? side * (0.25 + 0.7 * u) : (u - 0.5) * 1.2), Z + (v - 0.5) * 1.3, wing ? -side * Math.PI / 2 : Math.PI];
+  const [x, z] = undFree(X + (wing ? side * (0.25 + 0.7 * u) : (u - 0.5) * 1.2), Z + (v - 0.5) * 1.3);
+  return [x, z, wing ? -side * Math.PI / 2 : Math.PI];
+}
+// A standing spot clear of the scenery's pieces (their boxes, for the state the set is in): out by the nearest side, 0.3 m off
+// (the watch-through: the company waited inside Act Two's riser stored in the stage-right wing, on the blocking's dock-door mark)
+function undFree(x, z) {
+  const A = USC.api; if (!A) return [x, z];
+  if (UDAY.freeFor !== USC.state) {
+    UDAY.freeFor = USC.state; UDAY.free = []; const b = new THREE.Box3();
+    for (const [k, v] of Object.entries(A.pieces || {})) { const o = v && v.isObject3D ? v : v && v.group && v.group.isObject3D ? v.group : null; if (!o || !o.visible || /^(dock|cables|ice|floor|tape|carpet)/i.test(k)) continue;
+      b.setFromObject(o); if (b.isEmpty() || b.max.y < VWS.deck + 0.3 || b.min.y > VWS.deck + 1.6 || b.max.x - b.min.x > 9 || b.max.z - b.min.z > 9) continue; UDAY.free.push([b.min.x, b.max.x, b.min.z, b.max.z]); }
+  }
+  for (let n = 0; n < 4; n++) {
+    const B = UDAY.free.find(q => x > q[0] - 0.25 && x < q[1] + 0.25 && z > q[2] - 0.25 && z < q[3] + 0.25); if (!B) break;
+    const opts = [[B[0] - 0.3, z], [B[1] + 0.3, z], [x, B[2] - 0.3], [x, B[3] + 0.3]].sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z));
+    [x, z] = opts[0];
+  }
+  return [x, z];
 }
 // PLACES: the company's last walk ends where IN THE WINGS will hold her at the curtain (her actor's first offstage mark), so
 // nobody steps when the show starts
@@ -21539,7 +21571,7 @@ function undDayTick(dt) {
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
     if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; } }; }
   const t0 = performance.now(), was = UDAY.mb;
-  if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err)) undDayMarks();   // PLACES: once the blocking is in
+  if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
   undNightPhase();                                                 // THE UNDERSTUDY'S NIGHT: from the end of the bows the day runs on past the show
   if (UDAY.phase === 'after') { if (UDAY.rate > 0) UDAY.am = Math.min(UND_NIGHT.end, UDAY.am + dt * UDAY.rate / 60); undNightTick(); }
   else if (UDAY.mode === 'schedule') undSchedTick();
@@ -21735,7 +21767,7 @@ const UND_DAYLX = { work: 0.42, preshow: 35, checks: [
 const UND_DAYSND = { line: [165, 161], band: [60, 54], bandFile: 'und-03', bandFrom: 8, gain: 0.16, noise: 0.05, speakers: 6 };
 const UND_PLAYS_DAY = Object.assign({}, typeof UND_PLAYS !== 'undefined' ? UND_PLAYS : {}, { dot: 'guitar', tiny: 'clap' });   // (the drummer's move wants a throne: none in the day, so she keeps time with her sticks)
 const UND_HOUSE_DAY = { lineUp: 45, ushers: 40, street: 30, shut: 3 };
-const UND_NIGHT = { end: 36, stop: 12, work: 14, ghost: 30, up: 0.4, reset: [13, 28] };   // minutes after: the end of the night's clock, the board closes the show, the working light, the ghost light (about), the house up over; the reset (the interval's changeover run backwards: Act Two's stage back to Act One's for tomorrow)
+const UND_NIGHT = { end: 36, stop: 12, work: 14, ghost: 30, up: 0.4, reset: [13, 28], shut: 22 };   // minutes after: the end of the night's clock, the board closes the show, the working light, the ghost light (about), the house up over; the reset (the interval's changeover run backwards: Act Two's stage back to Act One's for tomorrow)
 const UDSC = { band: false, el: null, ctx: null, noise: null, ng: null, on: '', want: 0 };
 const UDLX = { touched: new Set(), key: '' };
 function undNightOn() { try { return !!(UDAY && UDAY.phase === 'after'); } catch (e) { return false; } }
@@ -21841,6 +21873,7 @@ function undDayHouseAt(m) {
   DOORS_API.all(/^Van Wezel stalls/, m > H.shut && m <= H.ushers); DOORS_API.all(/^Van Wezel street doors/, m > H.shut && m <= H.street);
   if (m > H.lineUp) { if (vwAud) A.clear(); } else if (m <= 5) { A.fill(); UDAY.linedUp = true; } else { A.clear(); if (A.lineUp()) UDAY.linedUp = true; }
   if (SHW.on && !undShowRunning() && m > UND_DAYLX.preshow) showStop(false);   // back before the preshow: the show off again
+  else if (!SHW.on && m <= UND_DAYLX.preshow && m > 0 && SHW.d && LX.ready) { showStart(false); UND.music = true; }   // past it: the preshow look up and the house music on (a jump skipped its moment)
 }
 function undDaySound(m, ok) {
   const S = UND_DAYSND, line = ok && m <= S.line[0] && m > S.line[1], band = ok && m <= S.band[0] && m > S.band[1], place = undPlace(), vol = (SHW.vol ?? 1) * place;
@@ -21871,9 +21904,11 @@ function undNightPhase() {
 function undNightStart(am = 0) {
   UDAY.phase = 'after'; UDAY.am = am; UDAY.stopped = false; UDAY.ghostWant = undefined; UDAY.ghostT = null; UDAY.mb = 0;
   for (const c of UDAY.people) undNightCompile(c);
-  ACT.dirty = true; requestRender();
+  DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true);   // the ushers open the house's doors: they leave (THE AUDIENCE goes home only through an open stalls door; they stayed seated)
+  UDAY.shutDone = false; ACT.dirty = true; requestRender();
 }
 function undNightTick() {
+  if (UDAY.am >= UND_NIGHT.shut && !UDAY.shutDone && (!vwAud || !vwAud.people.some(p => p.state !== 'home' && p.state !== 'left'))) { UDAY.shutDone = true; DOORS_API.all(/^Van Wezel stalls/, false); DOORS_API.all(/^Van Wezel street doors/, false); }   // the house manager shuts the house once it is empty
   if (UDAY.am >= UND_NIGHT.stop && SHW.on && !UDAY.stopped) { UDAY.stopped = true; showStop(false); for (const r of LX.recs) lxSet(r.unit, { level: 0 }, 3); lxFlush(); }   // the board closes the show: the rig out, the working light
   if (UDAY.am >= UND_NIGHT.reset[0] && UDAY.am < UND_NIGHT.reset[0] + 1) ACT.dirty = true;   // (the props go)
 }
