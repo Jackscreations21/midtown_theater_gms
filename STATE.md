@@ -1,4 +1,4 @@
-# STATE — 2026-10-26 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#57 merged; nothing open; the picks sessions stopped)
+# STATE — 2026-12-20 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#59 merged: The Understudy is the shipped production on `main`, Hamilton archived; next is THREE SHOWS AT ONCE, HANDOFF's NEXT SESSION block)
 
 **Do not trust this file for what is next without fetching first.** `git fetch`, compare `origin/main`, then read
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
@@ -6,6 +6,154 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: PR #59 merged (2026-12-20; HANDOFF's DONE block "the looks, the lag pass and the owner's controls").** In at the
+  end: the Skip to box, audience or practice, no automatic start (holds at places when Jack is in the page), and the booth lag
+  fix (TRAPS "From the booth pass"). **Open from that round:** the booth in Act Two is 84–85% of the stalls' rate (the monitors'
+  depth pass, the booth's wide view); the wall cull runs only in the booth; materials made after load can still compile in a
+  frame (only faces, hands, the day's people and costumes are pre-patched); a really hidden tab untested (simulated);
+  `walls.check()` after a practice run not read; the front-of-house manager in a practice unverified; the schedule editor's
+  save to GitHub untested; `?production=hamilton` not re-run since 9970cd4; audio and real-time motion unjudged. The bullets
+  below marked "uncommitted" or "NOT pushed" are all in #59 now. **Not started, by Jack's word:** the three shows at once
+  (HANDOFF's NEXT SESSION); Unity paused.
+- **NEWEST: The Understudy, polish round 2 (2026-12-20; same branch, uncommitted; TRAPS "polish round 2"; pictures
+  `.claude/progress-shots/polish2/`; `.claude/handoffs/looks-people.md`).** Hair and loose clothes swing (THE SWING: four sway
+  bones in each dressed body's skeleton, a damped spring on her pure travel — no new draws, seek-safe, `MIDTOWN.actors.swing`);
+  Dot's Act Two coat is fur and ankle-length (THE FUR, in the costumes' own shader; `fur` / `hemAt` in the costume file); the
+  tango's promenade pivot at 32.0–32.9 s steps round (foot blips 15 m/s → 1.4); a body's shadow laid on the deck from her key
+  (special or FOH) in the out pass; `lx.check()` 34 / 73 FOUND and fixed (the stage's set was missing from the collision grid when
+  the page loaded outside the hall; the show curtain kept out of the grid). Checks: show, lx 73/73 (also after scenery.check and
+  after the camera in the stalls), actors (seek-eq), walls, evenCheck, vanWezel, production, day, scenery, audience 14/14,
+  costumes — all PASS, console clean. Act Two ~53 fps at the lag pass's view (swing + fur cost ~3 fps). **Open:** the coat tails
+  read as a pale flat panel side-on; the fur barely reads from the stalls; other tango blips at link starts (30.1–30.4, 42.3,
+  82.4, 98.3 s: up to 30 m/s, there before this round); load time (item 6) not started; `?production=hamilton` not re-run;
+  motion judged from strips only.
+- **The Understudy, the clean-up round and the lag pass (2026-12-20; same branch, uncommitted; TRAPS "the lag pass";
+  pictures `.claude/progress-shots/polish/`).** Measured on the RTX 5060 (headless D3D11, 1920 × 1080, vsync off): the show was
+  CPU-bound on draw calls (3,500 a frame). Now ~2,100: the day's people one skinned mesh each (were 16–19 draws), the stage door's
+  boxes merged, no second matrix walk, a cast budget for the rock layer's heads, no program churn from shared/two-sided materials,
+  shaders warmed in the background (the first Play froze ~5 s, now ~0.9 s). Act Two ~38 → ~52 fps, Act One ~49 → ~58, preshow
+  53 → 69. An automatic step-down under 40 fps (`MIDTOWN.perf`, the readout bottom right). Polish: the lobby bar (bottles, mirror,
+  pendant pools, glass that reads), faces (features only over the head: no patches; pale skin's eyes), the encore's last hit
+  coloured (sat 0.25 → 0.44), the merch slatwall and coat rails moved (audience 14 / 14). **Open:** ~~`lx.check()` reads 34 / 73
+  depending on the camera's zone~~ (fixed in polish round 2); the idle clip under the choreography still off (0.67 rad);
+  the interval ~49 fps (the set frame's 326 draws and the rig's 216 are next); the first Play still ~0.9 s (the bloom/gloss passes
+  and some albedo variants); load time unchanged (~8.5 s to the show loaded); nothing here was seen by Jack yet.
+- **NEWEST: The Understudy, the full code review (2026-12-20; same branch, two commits, NOT pushed; HANDOFF's DONE block "the full
+  code review"; the table `.claude/code-review.md`; pictures `.claude/progress-shots/review/`).** 19 bugs fixed (the night after a
+  restart, the house black after the show, the wrong crew in the changeover, the Blocking editor's Download breaking the file, the
+  truss's 4 m jump, the scenery check that always passed, 44 MB of Blobs per reload, …); Act Two re-trimmed with the haze on; the
+  kick line waist-high in two rows; the coat; rope / strap / broom modelled. **Open:** the evening stalls in a hidden tab (frames
+  drive the interval: a ruling for Jack); who made the recordings (assets/README.md); CLAUDE.md out of date (text proposed in the
+  review's report); the tango follow's feet still skate; per-frame allocations; scenery `check()` mid-interval side effects.
+- **NEWEST: The Understudy, the movement programmer's pass (2026-12-20; same branch; HANDOFF's DONE block "the movement
+  programmer's pass"; pictures `.claude/progress-shots/choreo/`).** The choreographer's second pass plays (look, blends, gaits,
+  the tango's links, props in hand, breath); a 30 Hz sweep of every number found and fixed pops, head snaps, arm snaps at
+  pick-ups, upstage-facing stands; the haze shader compiles now (half trims); Lars's coat furred, props textured; one draw a
+  dressed body (encore ~47 → ~51 fps headless). **Open:** judged from strips and the sweep, not real-time play; the tango
+  follow's legs; snapped stops from runs; cases pop in and out with their moves; rope / strap / broom not drawn; costume coats
+  not furry; the hottest Act Two followspots still burn bodies white (lighting trims).
+- **NEWEST: The Understudy, the lighting designer's pass (2026-12-20; same branch; HANDOFF's DONE block "the lighting designer's
+  pass"; pictures `.claude/progress-shots/lighting/`, 00 before, 04–08 after).** THE UNDERSTUDY'S AIR (midtown.html; `atmos` in
+  `assets/understudy-lighting.json`): deferred practical / designed / special sources, lit haze, key and rim on bodies, soft
+  drifting beams, bloom, mirror-ball dots, strobes / blinders / pyro / confetti, the house dressing and festoons never dark in a
+  show, LED towers on the beat; 49 looks keyed per item. The blocking's 24 props modelled (`undPropModel`: they were the "blank
+  boxes"). Checks all PASS (vanWezel too). Frame rate: Act One 69 → 62, Act Two 64 → 58, the interval 107 → 57 headless;
+  `show.light.quality(0)` turns it off. **Open:** judged from stills only (no song watched in motion: beat pulses, strobes,
+  pyro, confetti unseen moving); the specials' cast per look is read off cue names; the hottest Act Two looks can read milky at
+  the top of frame; the props are modelled, not textured.
+- **NEWEST: The Understudy, the stage manager's watch-through (2026-12-20; same branch; HANDOFF's DONE block "the watch-through";
+  the log `.claude/watch-log.md`, pictures `.claude/progress-shots/watch/`).** Jack: watch the whole day from the crew coming in to
+  the ghost light and fix what is wrong. Built: the yard and street at the stage door, the ghost light struck and set, the rig's
+  channel / focus / dimmer checks, the line check and the band's sound check, street clothes and changes in the rooms, everyone
+  signing in, a spot each at a shared place, the backstage doors opening for them, the house opening on the day clock (line up,
+  doors, preshow look and music, the curtain by itself once the house is in), the company waiting in the wings at their actors'
+  marks, and THE NIGHT after the bows (the house home, the company out of costume and home a few at a time, the board closing the
+  show, the reset as the changeover backwards, the strike, the ghost light, the stage door shut behind the last;
+  `MIDTOWN.vanWezel.day.night(am, rate)`, the Day panel's "After the show" and "Lights out"). Fixed: Act One near black (the work
+  light out and an empty dimming list), costumed bodies unfilled, the preshow house dark, the interval crew's jumps, routes
+  through the wagons, the bars and the back wall, schedule mode to the letter of test555's SCHEMA.md (tested on the live file:
+  3 example performances, ignored), the choreography file's retimeExit / pairs / overrides / posture. **Open:** routes are still
+  straight lines between nodes (the SR crossing passes the closed dock door; bars reached through their counters); no interval
+  crowd; props in hands and walk gaits not used; 76 of the choreographer's 527 overrides more than 0.6 m off (listed by
+  `actors.und.overrides()`); scenery requests sent to the lead (the SR wing's stored risers over the dock-door mark). Nobody has
+  heard any of it; judged mostly from stills, a few motion strips.
+  **`vanWezel.check()` FAILS since the scenery's `3ec4712`:** road-case-5 (x 69.25–70.15, z 0.56–1.16) on the walk's route at the
+  house-left stage stair's top (asked of the scenery's owner).
+- **NEWEST: The Understudy, phase 2 (2026-12-19; same branch; HANDOFF's DONE blocks "phase 2 part …").** Part A: its 73-unit rig
+  and 187 cues light the Van Wezel's stage natively (house level, haze, effects, Act Two's beat-driven rock layer). Open: Act
+  One is near black until the scenery's practicals are wired; nobody has heard or watched it in real time.
+  Part D (first pass): the blocking's 25 bodies play with instrument playing, sits, bows, the freeze and Act Two's rock moves on
+  the beat (`undBusiness`); the choreographer's file is wired but not landed. Part C: a stage door with an areaway and a staff
+  gate; 71 crew, front of house and cast walk in from outside on a day clock (the header's Day button) to their tasks.
+  Part D second pass: the choreographer's file plays (97 moves, 1,825 entries, its beat grid); front light on faces, a fill.
+  Part E: spline-smoothed moves, longer cross-fades, no choreography dropped; 36 costume looks with modern pieces, builds.
+  Part B: the scenery wired to the clock (truss fall, interval changeover with crew, practicals, collision, dimming). OPEN: it
+  halves the frame rate (2,256 meshes) — asked of its builder; load ~22 s.
+- **NEWEST: The Understudy, phase 1 (2026-12-19; branch `understudy-van-wezel`, NOT merged, no PR: the lead opens one for the
+  whole effort; HANDOFF's NEXT SESSION and DONE blocks; no ruling, GW next).** `PRODUCTION_KEY = 'understudy'`: Jack's own
+  musical is the shipped production, on the Van Wezel's stage only (`house: 'vanWezel'`; house 1 as with no production).
+  - **Built:** its evening as SOUND on the show clock: house music (7 pieces, looped, gain 0.35) → Act One's 18 items back to
+    back → a 15 minute intermission with the house music, then Act Two by itself → Act Two's 16 items → the end (the closing
+    recordings are not in the repository: `undClosingCues()` plays nothing). Play / Pause / Stop / Prev / Next / scrub / seek
+    by track or item id, the desk screens and the prompt desk are the show engine's own. Heard in the Van Wezel only. THE
+    UNDERSTUDY on the Van Wezel's marquee, the page title, the desk screens, a "VW The Understudy" view.
+    `docs/understudy-show-format.md` ("How the game plays it").
+  - **NOT built yet (the next phases):** no set, no lights (the stage is dark in a show: the house goes out and nothing comes
+    up), no cues, no company, no crew or cast walking in, no house dressing. The design files (`assets/understudy-set.json`,
+    `-lighting.json`, `-blocking.json`, …) are another session's and are not wired in.
+  - **Checks (headless Chrome, default page):** show PASS (34 tracks, 0 cues), lx PASS (no rig), actors PASS, walls PASS,
+    vanWezel PASS, `vanWezel.production` PASS, `show.evenCheck()` 11/11, follow / costumes / booth pass, street PASS, doors
+    86/86, pit 9/9, console clean, nothing fetched from the archive. `?production=none`: as the archive round's bare page.
+    `?production=hamilton`: show seek-equivalent, lx 301/313, actors, follow, costumes pass, pit 11/11, `vanWezel.hamilton`
+    13/13, its soundtrack plays. `ghost.check()` fails as on main (not touched).
+  - **Not verified:** nobody has HEARD any of it (playback was proven by the elements' clocks and files); GitHub Pages; the
+    prompt desk calling this show; a full real-time run of an act or of the 15 minutes (ends and the countdown were reached by
+    seeking and by `show.intermission(2)`).
+  - **His eye and ear on it, then his to decide:**
+    - the camera goes to the Van Wezel's stalls when the Show panel opens (the show is silent from house 1);
+    - the levels: house music 0.35, the foyer 0.3, under the stage 0.45, silence 20 m outside;
+    - 10 s of silence before each act and after Act One (the engine's lead-ins);
+    - after the last item the clock runs on (the audience's applause and leaving hang on it) until Stop;
+    - the intermission's countdown stops while the tab is hidden (it runs on drawn frames; the music plays on);
+    - house 1's desk screens also read THE UNDERSTUDY (they are the same canvases as the Van Wezel's grandMA3);
+    - the stage manager's preshow words still say "welcome to the Midtown".
+- **Before it, the same branch (the block below): Hamilton archived.** What it says of "no production" is now
+  `?production=none`; the shipped page is The Understudy.
+- **NEWEST: branch `understudy-van-wezel` (2026-12-19; NOT merged, no PR yet: the lead opens one PR for the whole Understudy
+  effort; HANDOFF's DONE block; no ruling, GW next): Hamilton archived, every stage bare.** Jack: *"can you get rid of all the
+  hamilton stuff and decorations. dont delete them fully save them somewhere. dont build anything yet i just want you to start
+  by getting rid of the hamilton stuff."* Asked how far: **"Everywhere in the game"**. He is replacing it with his own musical,
+  "The Understudy", on the Van Wezel's stage; other sessions build that.
+  - **The switch:** `PRODUCTION_KEY` in `midtown.html` (banner THE PRODUCTION SWITCH, top of the module). `null` as shipped:
+    no production. `'hamilton'` (or `midtown.html?production=hamilton`) brings the whole production back as it was. A new
+    production is a new entry in `PRODUCTIONS` beside it.
+  - **The files:** `assets/hamilton-*`, the King George announcement and the exit music → `assets/archive/hamilton/`; the
+    Hamilton docs → `docs/archive/hamilton/` (the cue, blocking and costume FORMAT docs are there too, and still the engines'
+    specs). `assets/archive/hamilton/ARCHIVE.md` lists every file and the steps back.
+  - **The page with no production:** both stages bare; the Van Wezel's opening, lift and auditorium the hall's own (no fitted
+    frame, no pit at load, no brick and timber); MIDTOWN HOUSE on house 1's marquee; the Show, Lights, Blocking and Prompt desk
+    panels and every production check say "No production loaded" and pass; nothing of the production is fetched.
+  - **Checks (headless Chrome, the bare page):** show, lx, actors, follow, costumes, booth: "no production loaded", pass; walls
+    PASS (no set); vanWezel PASS; `vanWezel.production` (the old `.hamilton`) PASS; street PASS; pit 9/9; doors 86/86; worklight,
+    carolMorsani 34, under 16/16, jt, jtLights, backstage fittings pass; the Van Wezel's own (lift 26/26, stage house 8/8, booths
+    16/16, crew 6/6, crew way 3/3, audience 14/14, entrances 21/21, house 5/5, backstage 5/5, booth lights 4/4, side doors,
+    foyer, patches) pass; console clean. **With the switch on:** every one the same as main beside it (show seek-equivalent,
+    lx 301/313, pit 11/11, `vanWezel.hamilton` 13/13) and five views the same to the pixel.
+  - **`ghost.check()` FAILS in headless Chrome on main as well** ("Theatre 2 on changed Stage 1's view"), switch on or off.
+    Not touched here. It passed in the hidden Browser pane, where no frame is drawn: look at it before trusting either.
+  - **His eye on it, then his to decide:**
+    - house 1's marquee reads MIDTOWN HOUSE (the house's own name, as the Van Wezel's does);
+    - the Van Wezel's lift is at the seating level at load and its pit wall is down (it was Hamilton's pit, wall up);
+    - the Van Wezel's borders and electrics still hang at the trims raised for the Hamilton set (12.25 and up);
+    - house 1's walls stay cut for a set at 1:1 and its proscenium frame stays where the set put it;
+    - Jack's three built pieces that stood on the set (box 4, box 22, copy 24) are hidden with it, in every house;
+    - house 1's desk and booth have nobody at them and no followspots (they were the rig's); the cue lamps are gone with them;
+    - `blocking.html` (the Hamilton blocking editor) is still at the root, reading the archive; nothing links to it;
+    - the generators in `tools/` still name the old `assets/hamilton-*` paths.
+  - **Owed by whoever may:** `CLAUDE.md` still names the old paths (its read-order item 6, the soundtrack line, the opening
+    paragraph). This session was not allowed to edit it.
+  - **Not this session's:** `assets/understudy-show.json` and `docs/understudy-show-format.md` appeared untracked in the
+    checkout while it worked (another helper's); left alone, not committed.
 - **NEWEST: PR #57 (MERGED `9310e98`) `carol-morsani` (2026-10-26; HANDOFF's DONE block; no ruling, GW next): Carol Morsani Hall, the fourth
   house.** Jack: *"can you put this theater into the game … go to every door way and make sure it goes all the wy trought if
   not fix it. also just look if anything else is wrong. also there is a spot marked out for a spot booth so add that."*
@@ -288,6 +436,18 @@ NEXT below, plus `actor-whiteout`, `crew-walks`, `record-40`, `theatre2-sign`, `
   `http://localhost:8080/midtown.html` (Jack's Chrome for pointer lock; the Claude Browser pane for checks only).
 
 ## Open, in the order it will bite
+
+0000. **In progress by helpers (2026-12-20; not committed, the lead finalises):** from the code review's open list —
+   - CLAUDE.md brought up to date (The Understudy shipped on the Van Wezel, `PRODUCTION_KEY` / `?production=hamilton|none`,
+     three.js 0.160 by importmap, the four houses, the Understudy docs in the read order, Hamilton's under
+     `docs/archive/hamilton/`, the Understudy checks); its Hard rules, PR recipe and "Update the record" unchanged.
+   - `assets/README.md`: who made the 41 recordings and with what (the owner with Claude; GeneralUser GS, ACE-Step 1.5,
+     Kokoro TTS; no Trans-Siberian Orchestra recording or arrangement); the CC0 list matched to `understudy/CREDITS.md`.
+     **Not confirmed:** ACE-Step's and Kokoro's licence terms for generated output.
+   - The schedule's validation: test555's `app.js` / `SCHEMA.md` now refuse a bad `note` / `example` and say so (impossible
+     dates were already refused there); the game's `undSchedParse` still takes `2027-02-30` (rolled to 2 March): its patch
+     is with the helper who owns `midtown.html`. test555's edits are not committed.
+   - `midtown.html` and `assets/understudy/scenery.js`: other helpers' fixes this round (the lead lists them).
 
 000. **His first real QLC+ run (PR #10 MERGED 2026-10-16, `main` `8aded0b`; it also landed #9; post-merge done — `jt-models`,
    `t2-artnet`, `record-8` deleted both sides, the worktree removed):** run `python tools/artnet-relay.py`, in QLC+

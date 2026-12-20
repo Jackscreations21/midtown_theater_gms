@@ -1,0 +1,6586 @@
+{
+ "format": "understudy-set 1",
+ "what": "The set of The Understudy on the Van Wezel's stage: the Moose Elbow Community Arena, a hockey rink with a concert stage built over the ice at one end. Act One (a1): behind that stage, looking at its back. Act Two (a2): the same stage turned to face us. Every piece is a three.js primitive; no models.",
+ "frame": {
+  "name": "stage",
+  "what": "Stage-local metres, the convention of the automatic actors and the rig (the archived blocking's 'set-local'): x: stage left +, stage right -. z: the house +, upstage -. y: metres over the Van Wezel's deck. Its origin is placed so the same numbers are right whether the page puts a body on the Van Wezel's stage directly or runs it in house 1's frame and mirrors it (VWHAM.off).",
+  "toWorld": "X = 77.0 - x;  Z = 5.71 - z;  Y = 2.557 + y   (a yaw turns with it: world yaw = stage yaw + 180 deg)",
+  "derivation": "midtown.html (2026-12-19 working tree): the set frame sits at z = HOUSE.archZ 0.20 + SET.upstageOfArch 2.96 + SET.ttZ 0.95 = 4.11 in house 1, turned 180 deg (const SET ~482, setGroup ~963); VWHAM.off = [77.0, VWS.deck - 0.845, 1.60] (~21839) carries house 1 onto the Van Wezel; VWS.deck 2.557 (~19797). 4.11 + 1.60 = 5.71.",
+  "engineY": "The actors' engine's own y is 0.045 higher (house 1's slab top 0.845 over the set's 0.80 origin): engine y = y + 0.045. Every y in these files is over the deck; add 0.045 when a waypoint's y is handed to the engine.",
+  "landmarks": {
+   "lip": {
+    "z": 5.86,
+    "world": "z -0.152"
+   },
+   "prosceniumOpening": {
+    "x": [
+     -8.42,
+     8.42
+    ],
+    "top": 7.74,
+    "world": "x 68.58..85.42, header 10.30 (VWH.pros)"
+   },
+   "prosceniumWallStageFace": {
+    "z": 5.19,
+    "world": "z 0.52 (VWHAM.pros.z)"
+   },
+   "legLine": {
+    "x": [
+     -9.37,
+     9.37
+    ],
+    "world": "x 67.63..86.37 (VWS.open)"
+   },
+   "legs": {
+    "z": [
+     4.33,
+     1.57,
+     -1.19,
+     -3.95
+    ],
+    "world": "linesets 1, 13, 25, 37 at z 1.15 + 0.23 n"
+   },
+   "backWall": {
+    "z": -8.31,
+    "world": "z 14.02 (VWS.z1)"
+   },
+   "danceFloor": {
+    "x": [
+     -12.6,
+     12.6
+    ],
+    "z": [
+     -7.64,
+     5.86
+    ],
+    "world": "VWS.dance"
+   },
+   "stageRightWing": {
+    "x": [
+     -19.76,
+     -9.37
+    ],
+    "world": "x 86.37..96.76 (widened 3 m)"
+   },
+   "stageLeftWing": {
+    "x": [
+     9.37,
+     16.76
+    ],
+    "world": "x 60.24..67.63 (the fly wall at 60.24, its rail 60.58)"
+   },
+   "stairHoleKeepOut": {
+    "x": [
+     13.7,
+     15.5
+    ],
+    "z": [
+     -3.49,
+     3.21
+    ],
+    "bothSides": true,
+    "world": "VWS.keepOut"
+   },
+   "stairTops": {
+    "stageRight": [
+     -14.6,
+     1.11
+    ],
+    "stageLeft": [
+     14.6,
+     1.11
+    ],
+    "world": "(91.6, 4.6) and (62.4, 4.6)"
+   }
+  }
+ },
+ "trackNote": "`track` everywhere in this file is an item id of assets/understudy-show.json. THE UNDERSTUDY'S EVENING (midtown.html, undShow) names its compiled tracks act-NN ('1-01' ... '2-16') and adds the item ids to the lookup only after the compile, so a file read by showCompile or the actors' loader needs these ids mapped first: trackIds is that map.",
+ "trackIds": {
+  "und-01": "1-01",
+  "und-02": "1-02",
+  "und-spoken-act1-scene1": "1-03",
+  "und-03": "1-04",
+  "und-spoken-act1-scene2": "1-05",
+  "und-04": "1-06",
+  "und-spoken-act1-scene3": "1-07",
+  "und-spoken-act1-scene4": "1-08",
+  "und-05": "1-09",
+  "und-spoken-act1-scene5": "1-10",
+  "und-06": "1-11",
+  "und-spoken-act1-scene6": "1-12",
+  "und-07": "1-13",
+  "und-spoken-act1-scene7": "1-14",
+  "und-08": "1-15",
+  "und-spoken-act1-scene8": "1-16",
+  "und-09": "1-17",
+  "und-spoken-act1-scene9": "1-18",
+  "und-spoken-act2-scene1": "2-01",
+  "und-10": "2-02",
+  "und-11": "2-03",
+  "und-12": "2-04",
+  "und-spoken-act2-scene2": "2-05",
+  "und-13": "2-06",
+  "und-14": "2-07",
+  "und-spoken-act2-scene3": "2-08",
+  "und-15": "2-09",
+  "und-spoken-act2-scene4": "2-10",
+  "und-16": "2-11",
+  "und-17": "2-12",
+  "und-18": "2-13",
+  "und-spoken-act2-scene5": "2-14",
+  "und-19": "2-15",
+  "und-spoken-act2-scene6": "2-16"
+ },
+ "conventions": {
+  "states": "a1 / a2: the piece's transform in each act, or null (absent; struck to the wings). p = [x, y, z] its CENTRE (y over the deck); r = [rx, ry, rz] degrees, three.js Euler order XYZ, in the stage frame (the page adds the frame's 180 deg about y). shownFrom / shownTo: the item ids it is on stage between, inside that act.",
+  "prims": {
+   "box": "size [w, h, d]",
+   "cylinder": "size {r, h}, its axis y",
+   "cone": "size {r, h}, point up",
+   "sphere": "size {r}",
+   "torus": "size {R, r}, lying flat (axis y)",
+   "plane": "size [w, h], facing +z",
+   "text": "size {w, h, text, bg}: a plane facing +z with the words drawn on a canvas (bg its ground, null for none); mirror: true draws them reversed",
+   "string": "size {points, bulbs}: a line through the points with that many small glowing bulbs (one InstancedMesh)",
+   "line": "size {points}: a thin tube through the points",
+   "group": "no geometry: its children (parent / local) move with it"
+  },
+  "children": "parent + local: a transform in its group's own frame (local +z the group's front).",
+  "channel": "the lighting channel (assets/understudy-lighting.json practicals) that lights an emissive piece.",
+  "wagon": "a group with a store transform (a1.store) and a play transform (play); events.wagons moves it, linearly, between them."
+ },
+ "pieces": [
+  {
+   "id": "ice",
+   "prim": "box",
+   "size": [
+    22.0,
+    0.012,
+    13.2
+   ],
+   "color": "#dfeaf0",
+   "a1": {
+    "p": [
+     0,
+     0.006,
+     -1.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0,
+     0.006,
+     -1.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The rink underfoot: a pale sheet over the dance floor (x -11..11, z -7.6..5.6). Not solid; the deck under it is."
+  },
+  {
+   "id": "ice-blue-line",
+   "prim": "box",
+   "size": [
+    22.0,
+    0.014,
+    0.3
+   ],
+   "color": "#2a5db0",
+   "a1": {
+    "p": [
+     0,
+     0.007,
+     -1.2
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0,
+     0.007,
+     -1.2
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A painted blue line"
+  },
+  {
+   "id": "ice-faceoff",
+   "prim": "torus",
+   "size": {
+    "R": 2.25,
+    "r": 0.04
+   },
+   "color": "#c8201e",
+   "a1": {
+    "p": [
+     4.2,
+     0.016,
+     1.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     4.2,
+     0.016,
+     1.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Part of a face-off circle (a flat ring) under the cables"
+  },
+  {
+   "id": "boards-1",
+   "prim": "box",
+   "size": [
+    4.4,
+    1.07,
+    0.12
+   ],
+   "color": "#f1f1ee",
+   "a1": {
+    "p": [
+     -8.8,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -8.8,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Rink boards along the back"
+  },
+  {
+   "id": "boards-2",
+   "prim": "box",
+   "size": [
+    4.4,
+    1.07,
+    0.12
+   ],
+   "color": "#f1f1ee",
+   "a1": {
+    "p": [
+     -4.4,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.4,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "boards-3",
+   "prim": "box",
+   "size": [
+    4.4,
+    1.07,
+    0.12
+   ],
+   "color": "#f1f1ee",
+   "a1": {
+    "p": [
+     0,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "boards-4",
+   "prim": "box",
+   "size": [
+    4.4,
+    1.07,
+    0.12
+   ],
+   "color": "#f1f1ee",
+   "a1": {
+    "p": [
+     4.4,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     4.4,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "boards-5",
+   "prim": "box",
+   "size": [
+    4.4,
+    1.07,
+    0.12
+   ],
+   "color": "#f1f1ee",
+   "a1": {
+    "p": [
+     8.8,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     8.8,
+     0.535,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "boards-kick",
+   "prim": "box",
+   "size": [
+    22.0,
+    0.2,
+    0.02
+   ],
+   "color": "#e2b21c",
+   "a1": {
+    "p": [
+     0,
+     0.1,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0,
+     0.1,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The yellow kick plate"
+  },
+  {
+   "id": "boards-cap",
+   "prim": "box",
+   "size": [
+    22.0,
+    0.05,
+    0.16
+   ],
+   "color": "#c8201e",
+   "a1": {
+    "p": [
+     0,
+     1.095,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0,
+     1.095,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The cap rail"
+  },
+  {
+   "id": "boards-glass",
+   "prim": "plane",
+   "size": [
+    22.0,
+    1.2
+   ],
+   "color": "#cfe6f2",
+   "a1": {
+    "p": [
+     0,
+     1.72,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0,
+     1.72,
+     -7.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "opacity": 0.12,
+   "what": "The glass over the boards"
+  },
+  {
+   "id": "ad-1",
+   "prim": "text",
+   "size": {
+    "w": 5.6,
+    "h": 0.8,
+    "text": "BEV'S BAIT AND BRIDAL",
+    "bg": "#f6f4ec"
+   },
+   "color": "#b3262b",
+   "a1": {
+    "p": [
+     0.0,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0.0,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A rink-board advertisement, the largest (the script's)"
+  },
+  {
+   "id": "ad-2",
+   "prim": "text",
+   "size": {
+    "w": 3.6,
+    "h": 0.55,
+    "text": "LINDQVIST'S HARDWARE",
+    "bg": "#f6f4ec"
+   },
+   "color": "#1f4a3a",
+   "a1": {
+    "p": [
+     -6.3,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -6.3,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A rink-board advertisement, named in the script"
+  },
+  {
+   "id": "ad-3",
+   "prim": "text",
+   "size": {
+    "w": 3.8,
+    "h": 0.5,
+    "text": "HENDRICKSON MOTORS · HIGH BEAMS A SPECIALTY",
+    "bg": "#f6f4ec"
+   },
+   "color": "#24304a",
+   "a1": {
+    "p": [
+     6.3,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     6.3,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A rink-board advertisement, invented from the script's \"Hendrickson's high beams\""
+  },
+  {
+   "id": "ad-4",
+   "prim": "text",
+   "size": {
+    "w": 2.2,
+    "h": 0.4,
+    "text": "MOOSE ELBOW · POP. 212",
+    "bg": "#f6f4ec"
+   },
+   "color": "#3a3a40",
+   "a1": {
+    "p": [
+     -9.7,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -9.7,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A rink-board advertisement, invented"
+  },
+  {
+   "id": "ad-5",
+   "prim": "text",
+   "size": {
+    "w": 2.0,
+    "h": 0.45,
+    "text": "GO ELBOWS GO",
+    "bg": "#f6f4ec"
+   },
+   "color": "#2a5db0",
+   "a1": {
+    "p": [
+     9.7,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     9.7,
+     0.62,
+     -7.43
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A rink-board advertisement, invented"
+  },
+  {
+   "id": "scoreboard",
+   "prim": "box",
+   "size": [
+    4.6,
+    1.8,
+    0.45
+   ],
+   "color": "#14161a",
+   "a1": {
+    "p": [
+     0,
+     6.4,
+     -6.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0,
+     6.4,
+     -6.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The scoreboard overhead, on two chains to the grid (lineset 52 or so, world z 12.1)"
+  },
+  {
+   "id": "scoreboard-face",
+   "prim": "text",
+   "size": {
+    "w": 4.3,
+    "h": 1.55,
+    "text": "HOME 0     VISITORS 0",
+    "bg": "#0b0c0e",
+    "lines": [
+     "HOME 0     VISITORS 0",
+     "{clock}",
+     "{period}"
+    ]
+   },
+   "color": "#ffb347",
+   "a1": {
+    "p": [
+     0,
+     6.4,
+     -6.165
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0,
+     6.4,
+     -6.165
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 105,
+   "what": "Its face, toward the house. Three lines: HOME 0  VISITORS 0; the clock ({clock}: events.scoreboard); {period}: blank in Act One, PERIOD 2 in Act Two"
+  },
+  {
+   "id": "scoreboard-chain-1",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.015,
+    "h": 16.0
+   },
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -1.9,
+     15.3,
+     -6.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -1.9,
+     15.3,
+     -6.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scoreboard-chain-2",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.015,
+    "h": 16.0
+   },
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     1.9,
+     15.3,
+     -6.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     1.9,
+     15.3,
+     -6.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "zamboni",
+   "prim": "group",
+   "what": "The Zamboni, parked in the upstage-left corner, its nose to the house. Driven off stage left with Lars at the end of The Duel and back for the Encore (events).",
+   "a1": {
+    "p": [
+     7.9,
+     0,
+     -4.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     7.9,
+     0,
+     -4.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "drives": true
+  },
+  {
+   "id": "zam-body",
+   "prim": "box",
+   "size": [
+    2.0,
+    1.1,
+    3.6
+   ],
+   "color": "#2f6fb5",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     0,
+     0.95,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "zam-hopper",
+   "prim": "box",
+   "size": [
+    1.9,
+    0.75,
+    1.5
+   ],
+   "color": "#f1f1ee",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     0,
+     1.85,
+     0.95
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "zam-seat",
+   "prim": "box",
+   "size": [
+    0.6,
+    0.5,
+    0.6
+   ],
+   "color": "#22242a",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     -0.4,
+     1.75,
+     -0.9
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The driver sits here (y 0.9 over the deck for the body's feet: blocking)"
+  },
+  {
+   "id": "zam-seat-2",
+   "prim": "box",
+   "size": [
+    0.6,
+    0.4,
+    0.6
+   ],
+   "color": "#22242a",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     0.45,
+     1.7,
+     -0.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Lars sits here"
+  },
+  {
+   "id": "zam-wheel-1",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.4,
+    "h": 0.3
+   },
+   "color": "#111214",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     -1.0,
+     0.4,
+     1.2
+    ],
+    "r": [
+     0,
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "id": "zam-wheel-2",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.4,
+    "h": 0.3
+   },
+   "color": "#111214",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     1.0,
+     0.4,
+     1.2
+    ],
+    "r": [
+     0,
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "id": "zam-wheel-3",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.4,
+    "h": 0.3
+   },
+   "color": "#111214",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     -1.0,
+     0.4,
+     -1.2
+    ],
+    "r": [
+     0,
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "id": "zam-wheel-4",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.4,
+    "h": 0.3
+   },
+   "color": "#111214",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     1.0,
+     0.4,
+     -1.2
+    ],
+    "r": [
+     0,
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "id": "zam-light-1",
+   "prim": "sphere",
+   "size": {
+    "r": 0.1
+   },
+   "color": "#fff6d8",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     -0.7,
+     1.3,
+     1.82
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 117
+  },
+  {
+   "id": "zam-light-2",
+   "prim": "sphere",
+   "size": {
+    "r": 0.1
+   },
+   "color": "#fff6d8",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     0.7,
+     1.3,
+     1.82
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 117
+  },
+  {
+   "id": "zam-name",
+   "prim": "text",
+   "size": {
+    "w": 1.8,
+    "h": 0.3,
+    "text": "MOOSE ELBOW ARENA"
+   },
+   "color": "#f1f1ee",
+   "parent": "zamboni",
+   "local": {
+    "p": [
+     0,
+     1.0,
+     1.81
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "penalty-box",
+   "prim": "group",
+   "what": "The penalty box: the press seats, on the pit floor (the orchestra lift at its SEATING stop) on the house-left side, world x 79.5..83.5, z -3.0..-1.2. The Critic sits here in Act Two. NEEDS the lift down at the stalls and clear of the seating wagon.",
+   "a1": {
+    "p": [
+     -4.5,
+     -1.067,
+     7.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.5,
+     -1.067,
+     7.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "frame": "y is the pit floor, 1.067 under the deck (world 1.4896)"
+  },
+  {
+   "id": "pen-back",
+   "prim": "box",
+   "size": [
+    4.0,
+    1.07,
+    0.1
+   ],
+   "color": "#f1f1ee",
+   "parent": "penalty-box",
+   "local": {
+    "p": [
+     0,
+     0.535,
+     -0.9
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pen-side-1",
+   "prim": "box",
+   "size": [
+    0.1,
+    1.07,
+    1.8
+   ],
+   "color": "#f1f1ee",
+   "parent": "penalty-box",
+   "local": {
+    "p": [
+     -2.0,
+     0.535,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pen-side-2",
+   "prim": "box",
+   "size": [
+    0.1,
+    1.07,
+    1.8
+   ],
+   "color": "#f1f1ee",
+   "parent": "penalty-box",
+   "local": {
+    "p": [
+     2.0,
+     0.535,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pen-bench",
+   "prim": "box",
+   "size": [
+    3.4,
+    0.45,
+    0.4
+   ],
+   "color": "#6b5335",
+   "parent": "penalty-box",
+   "local": {
+    "p": [
+     0,
+     0.225,
+     -0.2
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pen-sign",
+   "prim": "text",
+   "size": {
+    "w": 2.2,
+    "h": 0.3,
+    "text": "PENALTY BOX · PRESS",
+    "bg": "#f6f4ec"
+   },
+   "color": "#c8201e",
+   "parent": "penalty-box",
+   "local": {
+    "p": [
+     0,
+     0.8,
+     -0.84
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-post-1",
+   "prim": "box",
+   "size": [
+    0.06,
+    2.8,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -6.2,
+     1.4,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Scaffolding standards under the concert stage (a tube, r 0.03)"
+  },
+  {
+   "id": "scaf-post-2",
+   "prim": "box",
+   "size": [
+    0.06,
+    2.8,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -2.0,
+     1.4,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-post-3",
+   "prim": "box",
+   "size": [
+    0.06,
+    2.8,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     2.0,
+     1.4,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-post-4",
+   "prim": "box",
+   "size": [
+    0.06,
+    2.8,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     6.2,
+     1.4,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-post-5",
+   "prim": "box",
+   "size": [
+    0.06,
+    2.8,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -6.2,
+     1.4,
+     -5.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-post-6",
+   "prim": "box",
+   "size": [
+    0.06,
+    2.8,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -2.0,
+     1.4,
+     -5.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-post-7",
+   "prim": "box",
+   "size": [
+    0.06,
+    2.8,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     2.0,
+     1.4,
+     -5.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-post-8",
+   "prim": "box",
+   "size": [
+    0.06,
+    2.8,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     6.2,
+     1.4,
+     -5.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-ledger-1",
+   "prim": "box",
+   "size": [
+    12.5,
+    0.05,
+    0.05
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     0,
+     1.4,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-ledger-2",
+   "prim": "box",
+   "size": [
+    12.5,
+    0.05,
+    0.05
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     0,
+     2.7,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-ledger-3",
+   "prim": "box",
+   "size": [
+    12.5,
+    0.05,
+    0.05
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     0,
+     2.7,
+     -5.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-transom-1",
+   "prim": "box",
+   "size": [
+    0.05,
+    0.05,
+    3.0
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -6.2,
+     2.7,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-transom-2",
+   "prim": "box",
+   "size": [
+    0.05,
+    0.05,
+    3.0
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -2.0,
+     2.7,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-transom-3",
+   "prim": "box",
+   "size": [
+    0.05,
+    0.05,
+    3.0
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     2.0,
+     2.7,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-transom-4",
+   "prim": "box",
+   "size": [
+    0.05,
+    0.05,
+    3.0
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     6.2,
+     2.7,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scaf-brace-1",
+   "prim": "box",
+   "size": [
+    5.0,
+    0.05,
+    0.05
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -4.1,
+     1.4,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     33
+    ]
+   },
+   "what": "A diagonal brace across a side bay (the centre bay is open: the crawl space rolls out of it)"
+  },
+  {
+   "id": "scaf-brace-2",
+   "prim": "box",
+   "size": [
+    5.0,
+    0.05,
+    0.05
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     4.1,
+     1.4,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     -33
+    ]
+   },
+   "what": "A diagonal brace across a side bay (the centre bay is open: the crawl space rolls out of it)"
+  },
+  {
+   "id": "stage-deck",
+   "prim": "box",
+   "size": [
+    12.6,
+    0.12,
+    3.2
+   ],
+   "color": "#6b5335",
+   "a1": {
+    "p": [
+     0,
+     2.86,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The underside of the concert stage: planks with gaps (a striped map), 2.8 m up. In Act One its front faces UPSTAGE, away from us."
+  },
+  {
+   "id": "cable-drape-1",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.02,
+    "h": 1.6
+   },
+   "color": "#101012",
+   "a1": {
+    "p": [
+     -3.4,
+     2.0,
+     -2.02
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Cable hanging off the back of the stage"
+  },
+  {
+   "id": "cable-drape-2",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.02,
+    "h": 2.3
+   },
+   "color": "#101012",
+   "a1": {
+    "p": [
+     -0.9,
+     1.65,
+     -2.02
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-drape-3",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.02,
+    "h": 1.9
+   },
+   "color": "#101012",
+   "a1": {
+    "p": [
+     1.3,
+     1.85,
+     -2.02
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-drape-4",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.02,
+    "h": 2.6
+   },
+   "color": "#101012",
+   "a1": {
+    "p": [
+     3.6,
+     1.5,
+     -2.02
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-run-1",
+   "prim": "box",
+   "size": [
+    6.0,
+    0.04,
+    0.07
+   ],
+   "color": "#101012",
+   "a1": {
+    "p": [
+     -2.0,
+     0.03,
+     1.0
+    ],
+    "r": [
+     0,
+     20,
+     0
+    ]
+   },
+   "what": "Cable runs taped down across the ice"
+  },
+  {
+   "id": "cable-run-2",
+   "prim": "box",
+   "size": [
+    5.0,
+    0.04,
+    0.07
+   ],
+   "color": "#101012",
+   "a1": {
+    "p": [
+     3.0,
+     0.03,
+     0.2
+    ],
+    "r": [
+     0,
+     -35,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-run-3",
+   "prim": "box",
+   "size": [
+    4.0,
+    0.04,
+    0.07
+   ],
+   "color": "#101012",
+   "a1": {
+    "p": [
+     0.5,
+     0.03,
+     -1.2
+    ],
+    "r": [
+     0,
+     80,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-run-4",
+   "prim": "box",
+   "size": [
+    3.5,
+    0.04,
+    0.07
+   ],
+   "color": "#101012",
+   "a1": {
+    "p": [
+     -4.5,
+     0.03,
+     -1.0
+    ],
+    "r": [
+     0,
+     -10,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-run-5",
+   "prim": "box",
+   "size": [
+    3.0,
+    0.04,
+    0.07
+   ],
+   "color": "#101012",
+   "a1": {
+    "p": [
+     5.6,
+     0.03,
+     2.6
+    ],
+    "r": [
+     0,
+     60,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-coil-1",
+   "prim": "torus",
+   "size": {
+    "R": 0.3,
+    "r": 0.05
+   },
+   "color": "#101012",
+   "a1": {
+    "p": [
+     2.6,
+     0.06,
+     1.7
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-coil-2",
+   "prim": "torus",
+   "size": {
+    "R": 0.3,
+    "r": 0.05
+   },
+   "color": "#101012",
+   "a1": {
+    "p": [
+     -3.2,
+     0.06,
+     0.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cable-coil-3",
+   "prim": "torus",
+   "size": {
+    "R": 0.3,
+    "r": 0.05
+   },
+   "color": "#101012",
+   "a1": {
+    "p": [
+     6.0,
+     0.06,
+     -1.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "road-case-1",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "a1": {
+    "p": [
+     1.5,
+     0.375,
+     2.2
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "edge": "#9a9ea3",
+   "what": "Road cases: black, silver edges and corners"
+  },
+  {
+   "id": "road-case-2",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "a1": {
+    "p": [
+     5.2,
+     0.375,
+     -0.3
+    ],
+    "r": [
+     0,
+     10,
+     0
+    ]
+   },
+   "edge": "#9a9ea3"
+  },
+  {
+   "id": "road-case-3",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "a1": {
+    "p": [
+     -4.0,
+     0.375,
+     -0.6
+    ],
+    "r": [
+     0,
+     -8,
+     0
+    ]
+   },
+   "edge": "#9a9ea3"
+  },
+  {
+   "id": "road-case-4",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "a1": {
+    "p": [
+     -1.6,
+     0.375,
+     -1.4
+    ],
+    "r": [
+     0,
+     4,
+     0
+    ]
+   },
+   "edge": "#9a9ea3"
+  },
+  {
+   "id": "road-case-5",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "a1": {
+    "p": [
+     7.3,
+     0.375,
+     4.85
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "edge": "#9a9ea3"
+  },
+  {
+   "id": "road-case-6",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "a2": {
+    "p": [
+     -6.3,
+     0.375,
+     1.25
+    ],
+    "r": [
+     0,
+     -28,
+     0
+    ]
+   },
+   "edge": "#9a9ea3",
+   "what": "A road case under the fallen truss's stage-right end (Act Two)"
+  },
+  {
+   "id": "road-case-5b",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "a1": {
+    "p": [
+     7.3,
+     1.125,
+     4.85
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "edge": "#9a9ea3",
+   "what": "Stacked on road-case-5, down left: Vivienne leans here"
+  },
+  {
+   "id": "plat-sr",
+   "prim": "box",
+   "size": [
+    2.6,
+    0.2,
+    2.2
+   ],
+   "color": "#5a5f66",
+   "a1": {
+    "p": [
+     4.1,
+     2.7,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.1,
+     0.5,
+     -0.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rises": true,
+   "top": {
+    "a1": 2.8,
+    "a2": 0.6
+   },
+   "what": "A rising platform, Vivienne's in Act Two. Its top is `top` over the deck at rest; events.platforms move it. A body on it rides it (blocking: on)."
+  },
+  {
+   "id": "plat-sr-gear",
+   "prim": "box",
+   "size": [
+    1.0,
+    0.2,
+    1.0
+   ],
+   "color": "#2b2d31",
+   "a1": {
+    "p": [
+     4.1,
+     0.1,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.1,
+     0.1,
+     -0.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Its lifting gear's base; a scissor (two crossed bars) from it to the platform, stretched as it rises",
+   "scissor": "plat-sr"
+  },
+  {
+   "id": "plat-c",
+   "prim": "box",
+   "size": [
+    2.6,
+    0.2,
+    2.2
+   ],
+   "color": "#5a5f66",
+   "a1": {
+    "p": [
+     -0.0,
+     2.7,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0.0,
+     0.8,
+     -0.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rises": true,
+   "top": {
+    "a1": 2.8,
+    "a2": 0.9
+   },
+   "what": "A rising platform, the lead guitar's: Lars, then Dot. Its top is `top` over the deck at rest; events.platforms move it. A body on it rides it (blocking: on)."
+  },
+  {
+   "id": "plat-sl",
+   "prim": "box",
+   "size": [
+    2.6,
+    0.2,
+    2.2
+   ],
+   "color": "#5a5f66",
+   "a1": {
+    "p": [
+     -4.1,
+     2.7,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     4.1,
+     0.5,
+     -0.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rises": true,
+   "top": {
+    "a1": 2.8,
+    "a2": 0.6
+   },
+   "what": "A rising platform, Lars's in The Duel. Its top is `top` over the deck at rest; events.platforms move it. A body on it rides it (blocking: on)."
+  },
+  {
+   "id": "plat-sl-gear",
+   "prim": "box",
+   "size": [
+    1.0,
+    0.2,
+    1.0
+   ],
+   "color": "#2b2d31",
+   "a1": {
+    "p": [
+     -4.1,
+     0.1,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     4.1,
+     0.1,
+     -0.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Its lifting gear's base; a scissor (two crossed bars) from it to the platform, stretched as it rises",
+   "scissor": "plat-sl"
+  },
+  {
+   "id": "plat-c-gear",
+   "prim": "box",
+   "size": [
+    1.0,
+    0.2,
+    1.0
+   ],
+   "color": "#2b2d31",
+   "a2": {
+    "p": [
+     0,
+     0.1,
+     -0.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "scissor": "plat-c",
+   "what": "The centre platform's gear in Act Two (in Act One it is the crawl space's: wagon-crawl)"
+  },
+  {
+   "id": "plat-c-pin",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.04,
+    "h": 0.6
+   },
+   "color": "#c8201e",
+   "a2": {
+    "p": [
+     0.62,
+     0.35,
+     -0.6
+    ],
+    "r": [
+     0,
+     0,
+     90
+    ]
+   },
+   "what": "The large steel pin: Lars pulls it in the finale"
+  },
+  {
+   "id": "amp-01",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     4.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52",
+   "what": "The wall of amplifiers (its local +z face the grille, the other bare plywood)"
+  },
+  {
+   "id": "amp-02",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     3.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -3.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-03",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     2.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -2.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-04",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     1.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -1.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-05",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     0.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -0.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-06",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     -0.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     0.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-07",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     -1.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     1.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-08",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     -2.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     2.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-09",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     -3.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     3.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-10",
+   "prim": "box",
+   "size": [
+    0.98,
+    2.2,
+    0.6
+   ],
+   "color": "#17181b",
+   "a1": {
+    "p": [
+     -4.5,
+     4.02,
+     -2.35
+    ],
+    "r": [
+     0,
+     180,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     4.5,
+     1.1,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "front": "a dark grille with four cones",
+   "back": "#b98a52"
+  },
+  {
+   "id": "amp-stencil",
+   "prim": "text",
+   "size": {
+    "w": 5.2,
+    "h": 0.42,
+    "text": "WINTER THUNDER TOUR  ·  TRUCK 31  ·  THIS SIDE AWAY FROM AUDIENCE"
+   },
+   "color": "#1b1b1d",
+   "a1": {
+    "p": [
+     0,
+     3.5,
+     -2.04
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Stencilled across the amplifiers' plywood backs"
+  },
+  {
+   "id": "banner",
+   "prim": "text",
+   "size": {
+    "w": 9.5,
+    "h": 1.0,
+    "text": "MOOSE ELBOW WELCOMES THE TRANS-SASKATCHEWAN ORCHESTRA",
+    "bg": "#e8e2cf"
+   },
+   "color": "#2a5db0",
+   "a1": {
+    "p": [
+     0,
+     5.0,
+     -2.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   "a2": {
+    "p": [
+     0,
+     3.9,
+     -4.95
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The welcome banner. Act One: hung facing AWAY from us over the amplifiers' backs, so it reads backwards (mirror: draw the text mirrored, as seen through the cloth). Act Two: over the amplifier wall, the right way round."
+  },
+  {
+   "id": "dock",
+   "prim": "group",
+   "what": "The loading dock: a wall 4.9 m wide across the stage-right side, turned 58.2 deg so its face is to centre and the house (its ends at (-9.19, 2.58) and (-6.61, -1.58)); a roll-up door 3.2 x 3.2 m in it. Local x along the wall, local +z out of its face.",
+   "a1": {
+    "p": [
+     -7.9,
+     0,
+     0.5
+    ],
+    "r": [
+     0,
+     58.2,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dock-header",
+   "prim": "box",
+   "size": [
+    4.9,
+    1.2,
+    0.3
+   ],
+   "color": "#3b3d42",
+   "parent": "dock",
+   "local": {
+    "p": [
+     0,
+     3.8,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dock-jamb-1",
+   "prim": "box",
+   "size": [
+    0.85,
+    3.2,
+    0.3
+   ],
+   "color": "#3b3d42",
+   "parent": "dock",
+   "local": {
+    "p": [
+     -2.025,
+     1.6,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dock-jamb-2",
+   "prim": "box",
+   "size": [
+    0.85,
+    3.2,
+    0.3
+   ],
+   "color": "#3b3d42",
+   "parent": "dock",
+   "local": {
+    "p": [
+     2.025,
+     1.6,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dock-door",
+   "prim": "box",
+   "size": [
+    3.2,
+    3.2,
+    0.06
+   ],
+   "color": "#8b8f94",
+   "parent": "dock",
+   "local": {
+    "p": [
+     0,
+     1.6,
+     0.05
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The roll-up door (a ribbed map). Open: raised 3.1 m behind the header (events.dock)",
+   "rolls": {
+    "openY": 4.7,
+    "seconds": 2.5
+   }
+  },
+  {
+   "id": "dock-sign",
+   "prim": "text",
+   "size": {
+    "w": 2.6,
+    "h": 0.3,
+    "text": "LOADING DOCK · KEEP CLEAR",
+    "bg": "#e2b21c"
+   },
+   "color": "#17181b",
+   "parent": "dock",
+   "local": {
+    "p": [
+     0,
+     3.75,
+     0.16
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dock-night",
+   "prim": "box",
+   "size": [
+    4.9,
+    4.4,
+    0.1
+   ],
+   "color": "#06070a",
+   "parent": "dock",
+   "local": {
+    "p": [
+     0,
+     2.2,
+     -2.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The night outside: a black backing 2.6 m behind the wall, masking the wing"
+  },
+  {
+   "id": "dock-snow-floor",
+   "prim": "box",
+   "size": [
+    3.2,
+    0.03,
+    2.5
+   ],
+   "color": "#f1f1ee",
+   "parent": "dock",
+   "local": {
+    "p": [
+     0,
+     0.015,
+     -1.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dock-headlight-1",
+   "prim": "sphere",
+   "size": {
+    "r": 0.14
+   },
+   "color": "#fff6d8",
+   "parent": "dock",
+   "local": {
+    "p": [
+     -0.7,
+     1.0,
+     -2.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 103,
+   "what": "Truck headlights outside (with blowing snow: events.snow)"
+  },
+  {
+   "id": "dock-headlight-2",
+   "prim": "sphere",
+   "size": {
+    "r": 0.14
+   },
+   "color": "#fff6d8",
+   "parent": "dock",
+   "local": {
+    "p": [
+     0.7,
+     1.0,
+     -2.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 103
+  },
+  {
+   "id": "dock-plow",
+   "prim": "box",
+   "size": [
+    2.2,
+    1.6,
+    0.5
+   ],
+   "color": "#e2731c",
+   "parent": "dock",
+   "local": {
+    "p": [
+     0.9,
+     1.0,
+     -1.7
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "shownFrom": "und-spoken-act1-scene6",
+   "what": "The back end of the town snowplow, parked just outside, from spoken scene 6 on; gone (driven away) at the truss fall"
+  },
+  {
+   "id": "dock-clock",
+   "prim": "text",
+   "size": {
+    "w": 0.9,
+    "h": 0.3,
+    "text": "{clock}",
+    "bg": "#0b0c0e"
+   },
+   "color": "#ffb347",
+   "parent": "dock",
+   "local": {
+    "p": [
+     -1.0,
+     2.6,
+     -2.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "shownFrom": "und-spoken-act1-scene9",
+   "emissive": true,
+   "what": "Through the dock door the arena's clock reads 7:31 (scene 9)"
+  },
+  {
+   "id": "fx-post-1",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a1": {
+    "p": [
+     -7.8,
+     0.5,
+     3.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -7.8,
+     0.5,
+     3.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The effects station: a corner fenced with caution tape (x -7.8..-4.6, z 3.0..4.6)"
+  },
+  {
+   "id": "fx-post-2",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a1": {
+    "p": [
+     -4.6,
+     0.5,
+     3.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.6,
+     0.5,
+     3.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "fx-post-3",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a1": {
+    "p": [
+     -4.6,
+     0.5,
+     4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.6,
+     0.5,
+     4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "fx-post-4",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a1": {
+    "p": [
+     -7.8,
+     0.5,
+     4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -7.8,
+     0.5,
+     4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "fx-tape-1",
+   "prim": "box",
+   "size": [
+    3.2,
+    0.07,
+    0.01
+   ],
+   "color": "#e2b21c",
+   "a1": {
+    "p": [
+     -6.2,
+     0.9,
+     3.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -6.2,
+     0.9,
+     3.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "stripes": "#17181b"
+  },
+  {
+   "id": "fx-tape-2",
+   "prim": "box",
+   "size": [
+    0.01,
+    0.07,
+    1.6
+   ],
+   "color": "#e2b21c",
+   "a1": {
+    "p": [
+     -4.6,
+     0.9,
+     3.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.6,
+     0.9,
+     3.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "stripes": "#17181b"
+  },
+  {
+   "id": "fx-fog-1",
+   "prim": "box",
+   "size": [
+    0.6,
+    0.45,
+    0.4
+   ],
+   "color": "#3a3d44",
+   "a1": {
+    "p": [
+     -5.2,
+     0.225,
+     3.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -5.2,
+     0.225,
+     3.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Mist's side: fog machines on wheels (six in the script; three here). fx-fog-1 is her tango partner (it follows her in number 6)",
+   "fog": true
+  },
+  {
+   "id": "fx-fog-2",
+   "prim": "box",
+   "size": [
+    0.6,
+    0.45,
+    0.4
+   ],
+   "color": "#3a3d44",
+   "a1": {
+    "p": [
+     -5.2,
+     0.225,
+     4.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -5.2,
+     0.225,
+     4.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "fog": true
+  },
+  {
+   "id": "fx-fog-3",
+   "prim": "box",
+   "size": [
+    0.6,
+    0.45,
+    0.4
+   ],
+   "color": "#3a3d44",
+   "a1": {
+    "p": [
+     -5.7,
+     0.225,
+     4.35
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -5.7,
+     0.225,
+     4.35
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "fog": true
+  },
+  {
+   "id": "fx-drum-1",
+   "prim": "box",
+   "size": [
+    0.58,
+    0.88,
+    0.58
+   ],
+   "color": "#2a5db0",
+   "a1": {
+    "p": [
+     -4.9,
+     0.44,
+     4.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.9,
+     0.44,
+     4.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "prim2": "cylinder",
+   "what": "Drums of fog fluid (draw as cylinders r 0.29)"
+  },
+  {
+   "id": "fx-drum-2",
+   "prim": "box",
+   "size": [
+    0.58,
+    0.88,
+    0.58
+   ],
+   "color": "#2a5db0",
+   "a1": {
+    "p": [
+     -4.95,
+     0.44,
+     3.75
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.95,
+     0.44,
+     3.75
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "prim2": "cylinder"
+  },
+  {
+   "id": "fx-snow",
+   "prim": "box",
+   "size": [
+    0.6,
+    0.5,
+    0.5
+   ],
+   "color": "#f1f1ee",
+   "a1": {
+    "p": [
+     -5.9,
+     0.25,
+     3.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -5.9,
+     0.25,
+     3.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The snow machine"
+  },
+  {
+   "id": "fx-flame-1",
+   "prim": "box",
+   "size": [
+    0.24,
+    0.5,
+    0.24
+   ],
+   "color": "#2b2d31",
+   "a1": {
+    "p": [
+     -7.4,
+     0.25,
+     3.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -7.4,
+     0.25,
+     3.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "flame": true,
+   "what": "Sparky's side: flame projectors. fx-flame-1 is his tango partner. A jet is events.pyro"
+  },
+  {
+   "id": "fx-flame-2",
+   "prim": "box",
+   "size": [
+    0.24,
+    0.5,
+    0.24
+   ],
+   "color": "#2b2d31",
+   "a1": {
+    "p": [
+     -7.0,
+     0.25,
+     3.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -7.0,
+     0.25,
+     3.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "flame": true
+  },
+  {
+   "id": "fx-desk",
+   "prim": "box",
+   "size": [
+    1.0,
+    0.9,
+    0.5
+   ],
+   "color": "#22242a",
+   "a1": {
+    "p": [
+     -6.6,
+     0.45,
+     4.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -6.6,
+     0.45,
+     4.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Sparky's control desk, many buttons; one large GREEN (fog), one large RED (fire). The platform controls in The Duel are here too"
+  },
+  {
+   "id": "fx-button-green",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.06,
+    "h": 0.04
+   },
+   "color": "#2f9e4a",
+   "a1": {
+    "p": [
+     -6.35,
+     0.92,
+     4.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -6.35,
+     0.92,
+     4.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 108
+  },
+  {
+   "id": "fx-button-red",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.06,
+    "h": 0.04
+   },
+   "color": "#c8201e",
+   "a1": {
+    "p": [
+     -6.85,
+     0.92,
+     4.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -6.85,
+     0.92,
+     4.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 109
+  },
+  {
+   "id": "fx-extinguishers",
+   "prim": "text",
+   "size": {
+    "w": 2.4,
+    "h": 1.2,
+    "text": "12 extinguishers, 4 outlines",
+    "bg": "#d9d6cf"
+   },
+   "color": "#c8201e",
+   "a1": {
+    "p": [
+     -7.85,
+     1.5,
+     3.8
+    ],
+    "r": [
+     0,
+     90,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -7.85,
+     1.5,
+     3.8
+    ],
+    "r": [
+     0,
+     90,
+     0
+    ]
+   },
+   "what": "A board on the station's stage-right side: twelve red extinguishers (cylinders r 0.07, h 0.45) and the painted outlines where four more used to be"
+  },
+  {
+   "id": "carpet",
+   "prim": "box",
+   "size": [
+    2.0,
+    0.02,
+    1.4
+   ],
+   "color": "#7a1f2b",
+   "a1": {
+    "p": [
+     0,
+     0.022,
+     2.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ],
+    "shownFrom": "und-01",
+    "shownTo": "und-spoken-act1-scene7"
+   },
+   "what": "Lars's small carpet at centre (the wind machine on it is a blocking prop). Struck with the machine at spoken scene 7"
+  },
+  {
+   "id": "truss-a",
+   "prim": "box",
+   "size": [
+    4.74,
+    0.4,
+    0.4
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     -2.12,
+     7.4,
+     2.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -4.3,
+     0.575,
+     2.3
+    ],
+    "r": [
+     0,
+     -27.6,
+     -9.1
+    ]
+   },
+   "lattice": true,
+   "lamps": 16,
+   "channel": 104,
+   "what": "The lighting truss, stage-right length (a lattice box; 16 of its 30 lamps under it, their lenses emissive on channel 104). Act One: hung on two chains at z 2.8, trimmed high (y 7.4) until it comes in low (y 3.4) for scene 9. Act Two: where it fell, its stage-right end propped on road-case-6."
+  },
+  {
+   "id": "truss-b",
+   "prim": "box",
+   "size": [
+    4.24,
+    0.4,
+    0.4
+   ],
+   "color": "#b9bdc2",
+   "a1": {
+    "p": [
+     2.37,
+     7.4,
+     2.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "a2": {
+    "p": [
+     -0.1,
+     0.2,
+     3.7
+    ],
+    "r": [
+     0,
+     -8.1,
+     0
+    ]
+   },
+   "lattice": true,
+   "lamps": 14,
+   "channel": 104,
+   "what": "Its stage-left length, bent from the other at (-2.2, 3.4) when it lands"
+  },
+  {
+   "id": "truss-chain-sl",
+   "prim": "line",
+   "size": {
+    "points": [
+     [
+      4.49,
+      7.6,
+      2.8
+     ],
+     [
+      4.49,
+      23.0,
+      2.8
+     ]
+    ]
+   },
+   "color": "#b9bdc2",
+   "a1": true,
+   "what": "The stage-left chain, up to the grid"
+  },
+  {
+   "id": "truss-chain-sr",
+   "prim": "line",
+   "size": {
+    "points": [
+     [
+      -4.49,
+      7.6,
+      2.8
+     ],
+     [
+      -4.49,
+      9.4,
+      2.8
+     ],
+     [
+      -7.2,
+      4.3,
+      1.0
+     ],
+     [
+      -9.2,
+      1.4,
+      -0.4
+     ]
+    ]
+   },
+   "color": "#b9bdc2",
+   "a1": true,
+   "what": "The stage-right chain: over a block and down, off through the loading dock door to the town plow. Its last two points follow the truss's trim. It goes tight and hums, then snaps (events.trussFall)"
+  },
+  {
+   "id": "truss-post-1",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a2": {
+    "p": [
+     -6.9,
+     0.5,
+     0.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Act Two: the fallen truss ringed with caution tape (a tape at y 0.9 from post to post, round the ring)"
+  },
+  {
+   "id": "truss-post-2",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a2": {
+    "p": [
+     -4.6,
+     0.5,
+     1.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truss-post-3",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a2": {
+    "p": [
+     -2.0,
+     0.5,
+     2.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truss-post-4",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a2": {
+    "p": [
+     2.5,
+     0.5,
+     3.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truss-post-5",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a2": {
+    "p": [
+     2.4,
+     0.5,
+     4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truss-post-6",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a2": {
+    "p": [
+     -2.6,
+     0.5,
+     4.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truss-post-7",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a2": {
+    "p": [
+     -5.2,
+     0.5,
+     3.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truss-post-8",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.0,
+    0.06
+   ],
+   "color": "#e2b21c",
+   "a2": {
+    "p": [
+     -7.2,
+     0.5,
+     1.9
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "traffic-cone",
+   "prim": "cone",
+   "size": {
+    "r": 0.18,
+    "h": 0.5
+   },
+   "color": "#e2731c",
+   "a2": {
+    "p": [
+     -2.2,
+     0.65,
+     3.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "One orange traffic cone on top of the truss at its bend. Kyle's headlight finds it in the Entr'acte"
+  },
+  {
+   "id": "xmas-truss",
+   "prim": "string",
+   "size": {
+    "points": [
+     [
+      -6.4,
+      1.2,
+      1.2
+     ],
+     [
+      -4.3,
+      0.85,
+      2.3
+     ],
+     [
+      -2.2,
+      0.45,
+      3.4
+     ],
+     [
+      -0.1,
+      0.45,
+      3.7
+     ],
+     [
+      2.0,
+      0.45,
+      4.0
+     ]
+    ],
+    "bulbs": 60,
+    "wind": true
+   },
+   "color": "#ffe9b0",
+   "a2": {
+    "p": [
+     0,
+     0,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ],
+    "shownFrom": "und-19"
+   },
+   "emissive": true,
+   "channel": 113,
+   "what": "The truss wound in Christmas lights like a tree, for the Encore (chases in sequence)"
+  },
+  {
+   "id": "drum-riser",
+   "prim": "box",
+   "size": [
+    2.6,
+    0.6,
+    2.2
+   ],
+   "color": "#1f2024",
+   "a2": {
+    "p": [
+     0,
+     0.3,
+     -3.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The drum riser"
+  },
+  {
+   "id": "drum-kick",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.28,
+    "h": 0.42
+   },
+   "color": "#7a1f2b",
+   "a2": {
+    "p": [
+     0,
+     0.9,
+     -2.35
+    ],
+    "r": [
+     90,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "drum-snare",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.18,
+    "h": 0.14
+   },
+   "color": "#7a1f2b",
+   "a2": {
+    "p": [
+     -0.45,
+     1.25,
+     -2.7
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "drum-tom-1",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.15,
+    "h": 0.2
+   },
+   "color": "#7a1f2b",
+   "a2": {
+    "p": [
+     -0.2,
+     1.45,
+     -2.45
+    ],
+    "r": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "drum-tom-2",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.17,
+    "h": 0.22
+   },
+   "color": "#7a1f2b",
+   "a2": {
+    "p": [
+     0.25,
+     1.45,
+     -2.45
+    ],
+    "r": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "drum-floor-tom",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.2,
+    "h": 0.4
+   },
+   "color": "#7a1f2b",
+   "a2": {
+    "p": [
+     0.6,
+     1.0,
+     -2.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "drum-cymbal-1",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.23,
+    "h": 0.01
+   },
+   "color": "#b9bdc2",
+   "a2": {
+    "p": [
+     -0.75,
+     1.75,
+     -2.5
+    ],
+    "r": [
+     10,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "drum-cymbal-2",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.26,
+    "h": 0.01
+   },
+   "color": "#b9bdc2",
+   "a2": {
+    "p": [
+     0.8,
+     1.8,
+     -2.5
+    ],
+    "r": [
+     -10,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "drum-stool",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.17,
+    "h": 0.5
+   },
+   "color": "#7a1f2b",
+   "a2": {
+    "p": [
+     0,
+     0.85,
+     -3.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "keys-riser-sr",
+   "prim": "box",
+   "size": [
+    1.8,
+    0.3,
+    1.2
+   ],
+   "color": "#1f2024",
+   "a2": {
+    "p": [
+     -3.4,
+     0.15,
+     -2.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A keyboard riser"
+  },
+  {
+   "id": "keys-sr",
+   "prim": "box",
+   "size": [
+    1.3,
+    0.12,
+    0.4
+   ],
+   "color": "#101012",
+   "a2": {
+    "p": [
+     -3.4,
+     1.25,
+     -2.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "keys-stand-sr",
+   "prim": "box",
+   "size": [
+    1.0,
+    0.9,
+    0.3
+   ],
+   "color": "#2b2d31",
+   "a2": {
+    "p": [
+     -3.4,
+     0.75,
+     -2.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "open": true
+  },
+  {
+   "id": "keys-stool-sr",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.17,
+    "h": 0.45
+   },
+   "color": "#22242a",
+   "a2": {
+    "p": [
+     -3.4,
+     0.525,
+     -2.75
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "They stand on these in Key Change"
+  },
+  {
+   "id": "keys-riser-sl",
+   "prim": "box",
+   "size": [
+    1.8,
+    0.3,
+    1.2
+   ],
+   "color": "#1f2024",
+   "a2": {
+    "p": [
+     3.4,
+     0.15,
+     -2.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A keyboard riser"
+  },
+  {
+   "id": "keys-sl",
+   "prim": "box",
+   "size": [
+    1.3,
+    0.12,
+    0.4
+   ],
+   "color": "#101012",
+   "a2": {
+    "p": [
+     3.4,
+     1.25,
+     -2.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "keys-stand-sl",
+   "prim": "box",
+   "size": [
+    1.0,
+    0.9,
+    0.3
+   ],
+   "color": "#2b2d31",
+   "a2": {
+    "p": [
+     3.4,
+     0.75,
+     -2.25
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "open": true
+  },
+  {
+   "id": "keys-stool-sl",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.17,
+    "h": 0.45
+   },
+   "color": "#22242a",
+   "a2": {
+    "p": [
+     3.4,
+     0.525,
+     -2.75
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "They stand on these in Key Change"
+  },
+  {
+   "id": "xmas-amps",
+   "prim": "string",
+   "size": {
+    "points": [
+     [
+      -5.0,
+      2.25,
+      -4.28
+     ],
+     [
+      -2.5,
+      2.05,
+      -4.28
+     ],
+     [
+      0,
+      2.25,
+      -4.28
+     ],
+     [
+      2.5,
+      2.05,
+      -4.28
+     ],
+     [
+      5.0,
+      2.25,
+      -4.28
+     ]
+    ],
+    "bulbs": 80
+   },
+   "color": "#ffe9b0",
+   "a2": {
+    "p": [
+     0,
+     0,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 112,
+   "what": "Forty strings of Christmas lights from Lindqvist's Hardware along the amplifiers (warm white: \"beige\")"
+  },
+  {
+   "id": "goal-light",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.12,
+    "h": 0.25
+   },
+   "color": "#c8201e",
+   "a2": {
+    "p": [
+     -4.5,
+     2.33,
+     -4.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 114,
+   "spins": true,
+   "what": "The goal light off the home net, on the amplifier wall: red, spinning"
+  },
+  {
+   "id": "disco-ball",
+   "prim": "sphere",
+   "size": {
+    "r": 0.35
+   },
+   "color": "#d9dde2",
+   "a2": {
+    "p": [
+     0,
+     5.4,
+     0.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mirrors": true,
+   "channel": 115,
+   "turns": true,
+   "what": "A disco ball from the bridal side of Bev's shop, on a line from the grid (lineset 20 or so). Lars's hair hangs on it from The Duel"
+  },
+  {
+   "id": "lectern",
+   "prim": "box",
+   "size": [
+    0.6,
+    1.15,
+    0.5
+   ],
+   "color": "#4a2f1c",
+   "a2": {
+    "p": [
+     6.2,
+     0.575,
+     4.45
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ],
+    "shownFrom": "und-13"
+   },
+   "what": "Sir Reginald's carved lectern, down left, as far from the fallen truss as he could get it (set in the dark at the end of Stage Fright)"
+  },
+  {
+   "id": "mic-stand",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.015,
+    "h": 1.5
+   },
+   "color": "#22242a",
+   "a2": {
+    "p": [
+     4.0,
+     0.75,
+     5.55
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ],
+    "shownFrom": "und-spoken-act2-scene1",
+    "shownTo": "und-10"
+   },
+   "what": "A microphone on a stand in front of the curtain, a hockey puck taped to its base as a weight (a black disc r 0.038, h 0.025)"
+  },
+  {
+   "id": "ramp",
+   "prim": "box",
+   "size": [
+    1.8,
+    0.1,
+    4.87
+   ],
+   "color": "#b98a52",
+   "a2": {
+    "p": [
+     5.8,
+     -0.535,
+     8.235
+    ],
+    "r": [
+     12.7,
+     0,
+     0
+    ]
+   },
+   "walk": true,
+   "what": "A ramp from the pit floor (the lowered lift) up to the lip, house right of centre (world x 70.3..72.1, z -4.9..-0.15): the snowmobile's way onto the stage. Set in the interval. Its length and foot want fitting to the lift's real edge."
+  },
+  {
+   "id": "wagon-crawl",
+   "prim": "group",
+   "what": "UNDER THE STAGE: the crawl space beneath the centre platform, four feet high. It lives under the scaffold's open centre bay and rolls straight forward to (0, 0.4) for number 4.",
+   "a1": {
+    "p": [
+     0,
+     0,
+     -3.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ],
+    "store": true
+   },
+   "play": {
+    "p": [
+     0,
+     0,
+     0.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "wagon": true
+  },
+  {
+   "id": "crawl-ceiling",
+   "prim": "box",
+   "size": [
+    3.0,
+    0.1,
+    2.4
+   ],
+   "color": "#6b5335",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     0,
+     1.27,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The underside of the stage floor: planks with gaps (bars of light through them: channel 118)"
+  },
+  {
+   "id": "crawl-post-1",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.22,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     -1.45,
+     0.61,
+     -1.15
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "crawl-post-2",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.22,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     1.45,
+     0.61,
+     -1.15
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "crawl-post-3",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.22,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     -1.45,
+     0.61,
+     1.15
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "crawl-post-4",
+   "prim": "box",
+   "size": [
+    0.06,
+    1.22,
+    0.06
+   ],
+   "color": "#b9bdc2",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     1.45,
+     0.61,
+     1.15
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "crawl-gear",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.9,
+    0.5
+   ],
+   "color": "#2b2d31",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     -0.3,
+     0.45,
+     -0.8
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The platform's lifting gear"
+  },
+  {
+   "id": "crawl-pin",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.04,
+    "h": 0.7
+   },
+   "color": "#c8201e",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     -0.3,
+     0.6,
+     -0.5
+    ],
+    "r": [
+     90,
+     0,
+     0
+    ]
+   },
+   "what": "A large steel pin through it"
+  },
+  {
+   "id": "crawl-crate",
+   "prim": "box",
+   "size": [
+    0.36,
+    0.3,
+    0.36
+   ],
+   "color": "#2a5db0",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     0.0,
+     0.15,
+     0.1
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "An upturned milk crate: she sits here"
+  },
+  {
+   "id": "crawl-case",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.5,
+    0.5
+   ],
+   "color": "#1d1e20",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     0.9,
+     0.25,
+     -0.3
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "label": "SPARE GAFFER TAPE",
+   "what": "A road case stencilled SPARE GAFFER TAPE: her guitar lives in it"
+  },
+  {
+   "id": "crawl-floor",
+   "prim": "box",
+   "size": [
+    3.0,
+    0.03,
+    2.4
+   ],
+   "color": "#dfeaf0",
+   "parent": "wagon-crawl",
+   "local": {
+    "p": [
+     0,
+     0.015,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Ice, with a strip of the blue line across it"
+  },
+  {
+   "id": "wagon-locker",
+   "prim": "group",
+   "what": "THE LOCKER ROOM: the home team's, as a green room. A wagon 4.0 x 2.4 m; stored in the stage-left second wing, plays at (4.2, 1.6).",
+   "a1": {
+    "p": [
+     11.6,
+     0,
+     0.2
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ],
+    "store": true
+   },
+   "play": {
+    "p": [
+     4.2,
+     0,
+     1.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "wagon": true
+  },
+  {
+   "id": "locker-floor",
+   "prim": "box",
+   "size": [
+    4.0,
+    0.15,
+    2.4
+   ],
+   "color": "#5d6a73",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     0,
+     0.075,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "walk": true
+  },
+  {
+   "id": "locker-bench-1",
+   "prim": "box",
+   "size": [
+    0.4,
+    0.45,
+    1.6
+   ],
+   "color": "#6b5335",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     1.3,
+     0.375,
+     0.1
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "locker-bench-2",
+   "prim": "box",
+   "size": [
+    0.4,
+    0.45,
+    1.6
+   ],
+   "color": "#6b5335",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     -1.1,
+     0.375,
+     0.1
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "locker-chair",
+   "prim": "box",
+   "size": [
+    0.7,
+    1.5,
+    0.7
+   ],
+   "color": "#4a2f1c",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     0,
+     0.9,
+     -0.45
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The high-backed carved chair the tour carries in its own truck"
+  },
+  {
+   "id": "locker-humidifier",
+   "prim": "cylinder",
+   "size": {
+    "r": 0.14,
+    "h": 0.4
+   },
+   "color": "#f1f1ee",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     0.6,
+     0.35,
+     -0.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "fog": "a puff"
+  },
+  {
+   "id": "locker-whiteboard",
+   "prim": "text",
+   "size": {
+    "w": 1.2,
+    "h": 0.9,
+    "text": "a hockey play in arrows",
+    "bg": "#fbfbf8",
+    "states": {
+     "und-05": "an unreadable web of arrows, an angel, a snow globe and a hockey net, drawn through number 5 (.30 to .93)"
+    }
+   },
+   "color": "#1b1b1d",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     -1.3,
+     1.4,
+     -1.15
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "locker-mirror",
+   "prim": "plane",
+   "size": [
+    0.7,
+    0.9
+   ],
+   "color": "#9fb4c2",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     0.0,
+     1.5,
+     -1.16
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "bulbs": 14,
+   "channel": 107,
+   "what": "A mirror with a string of bulbs gaffer-taped round it"
+  },
+  {
+   "id": "locker-hooks",
+   "prim": "box",
+   "size": [
+    1.2,
+    0.9,
+    0.12
+   ],
+   "color": "#b3262b",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     1.1,
+     1.45,
+     -1.14
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A row of hooks hung with hockey sweaters (four coloured panels)"
+  },
+  {
+   "id": "locker-sticks",
+   "prim": "box",
+   "size": [
+    0.3,
+    1.5,
+    0.3
+   ],
+   "color": "#b98a52",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     1.85,
+     0.9,
+     -1.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A rack of sticks"
+  },
+  {
+   "id": "locker-tube",
+   "prim": "box",
+   "size": [
+    1.4,
+    0.05,
+    0.1
+   ],
+   "color": "#eef6ff",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     0,
+     2.5,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 106,
+   "what": "Fluorescent tubes on a goalpost frame over it, one flickering"
+  },
+  {
+   "id": "locker-clock",
+   "prim": "text",
+   "size": {
+    "w": 0.35,
+    "h": 0.35,
+    "text": "{clock}",
+    "bg": "#fbfbf8"
+   },
+   "color": "#1b1b1d",
+   "parent": "wagon-locker",
+   "local": {
+    "p": [
+     -0.65,
+     2.1,
+     -1.16
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "The wall clock: 7:05 in spoken scene 7"
+  },
+  {
+   "id": "wagon-truck",
+   "prim": "group",
+   "what": "TRUCK SIX: the inside of an equipment truck, 2.6 x 3.6 m, its open back to the house, its roll-down door at the upstage end. Stored in the stage-left first wing turned 90 deg; plays at (3.4, 2.4).",
+   "a1": {
+    "p": [
+     11.9,
+     0,
+     3.4
+    ],
+    "r": [
+     0,
+     90,
+     0
+    ],
+    "store": true
+   },
+   "play": {
+    "p": [
+     3.4,
+     0,
+     2.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "wagon": true
+  },
+  {
+   "id": "truck-floor",
+   "prim": "box",
+   "size": [
+    2.6,
+    0.2,
+    3.6
+   ],
+   "color": "#3b3d42",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     0,
+     0.1,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "walk": true
+  },
+  {
+   "id": "truck-wall-1",
+   "prim": "box",
+   "size": [
+    0.05,
+    2.4,
+    3.6
+   ],
+   "color": "#8b8f94",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     -1.3,
+     1.4,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truck-wall-2",
+   "prim": "box",
+   "size": [
+    0.05,
+    2.4,
+    3.6
+   ],
+   "color": "#8b8f94",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     1.3,
+     1.4,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truck-roof",
+   "prim": "box",
+   "size": [
+    2.6,
+    0.05,
+    3.6
+   ],
+   "color": "#8b8f94",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     0,
+     2.6,
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truck-door",
+   "prim": "box",
+   "size": [
+    2.5,
+    2.4,
+    0.05
+   ],
+   "color": "#8b8f94",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     0,
+     1.4,
+     -1.78
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rolls": {
+    "openY": 3.7,
+    "seconds": 0.6
+   },
+   "what": "The roll-down door: flies up on the eight of them (spoken scene 8, .40). Snow sifts in through a gap in it"
+  },
+  {
+   "id": "truck-case-1",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     -0.85,
+     0.575,
+     -1.0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truck-case-2",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     0.85,
+     0.575,
+     -0.9
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "truck-case-3",
+   "prim": "box",
+   "size": [
+    0.9,
+    0.5,
+    0.6
+   ],
+   "color": "#1d1e20",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     0.0,
+     0.45,
+     0.5
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "She sits on this one"
+  },
+  {
+   "id": "truck-blankets",
+   "prim": "box",
+   "size": [
+    0.8,
+    0.5,
+    1.0
+   ],
+   "color": "#8b8f94",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     -0.85,
+     0.45,
+     0.6
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "Grey moving blankets"
+  },
+  {
+   "id": "truck-amp",
+   "prim": "box",
+   "size": [
+    0.4,
+    0.35,
+    0.25
+   ],
+   "color": "#1f1f22",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     0.85,
+     1.125,
+     -0.9
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "what": "A small practice amp on a case, its volume knob at 1"
+  },
+  {
+   "id": "truck-light",
+   "prim": "sphere",
+   "size": {
+    "r": 0.08
+   },
+   "color": "#eef6ff",
+   "parent": "wagon-truck",
+   "local": {
+    "p": [
+     0,
+     2.45,
+     -0.4
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "emissive": true,
+   "channel": 110,
+   "what": "One caged work light"
+  }
+ ],
+ "events": {
+  "curtain": [
+   {
+    "track": "und-01",
+    "at": -10,
+    "state": "in",
+    "note": "Preshow: the house curtain in"
+   },
+   {
+    "track": "und-01",
+    "at": 2.0,
+    "state": "out",
+    "seconds": 6,
+    "note": "Out in the dark, on the first low chord"
+   },
+   {
+    "track": "und-spoken-act1-scene9",
+    "at": 23.57,
+    "state": "in",
+    "seconds": 3,
+    "note": "After the blackout and the Bassist's line"
+   },
+   {
+    "track": "und-11",
+    "at": 0,
+    "state": "out",
+    "seconds": 5,
+    "note": "The curtain rises on the concert"
+   },
+   {
+    "track": "und-spoken-act2-scene6",
+    "at": 110.9,
+    "state": "in",
+    "seconds": 6,
+    "note": "Down on the company still waving, dancing and playing; fog comes out underneath it"
+   }
+  ],
+  "dock": [
+   {
+    "track": "und-01",
+    "at": 9.73,
+    "door": "open",
+    "note": "The first fanfare: headlights and blowing snow pour in"
+   },
+   {
+    "track": "und-02",
+    "at": 121.14,
+    "door": "shut"
+   },
+   {
+    "track": "und-spoken-act1-scene1",
+    "at": 47.23,
+    "door": "open",
+    "note": "The Critic, stamping off snow"
+   },
+   {
+    "track": "und-spoken-act1-scene1",
+    "at": 56.42,
+    "door": "shut"
+   },
+   {
+    "track": "und-03",
+    "at": 3.26,
+    "door": "open",
+    "note": "Lars, framed"
+   },
+   {
+    "track": "und-spoken-act1-scene2",
+    "at": 35.43,
+    "door": "shut"
+   },
+   {
+    "track": "und-spoken-act1-scene6",
+    "at": 0,
+    "door": "open",
+    "note": "Stands open on the night from here: the plow's back end outside, its chain up into the rigging"
+   },
+   {
+    "track": "und-spoken-act1-scene9",
+    "at": 18.95,
+    "plow": "gone",
+    "note": "Far off, the plow drives away: dock-plow slides out of sight along the wall (local +x) in 2 s as the chain goes tight"
+   }
+  ],
+  "wagons": [
+   {
+    "wagon": "wagon-crawl",
+    "start": {
+     "track": "und-04",
+     "at": 0.0
+    },
+    "arrive": {
+     "track": "und-04",
+     "at": 10.58
+    },
+    "to": "play"
+   },
+   {
+    "wagon": "wagon-crawl",
+    "start": {
+     "track": "und-spoken-act1-scene4",
+     "at": 1.07
+    },
+    "arrive": {
+     "track": "und-spoken-act1-scene4",
+     "at": 5.33
+    },
+    "to": "store"
+   },
+   {
+    "wagon": "wagon-locker",
+    "start": {
+     "track": "und-spoken-act1-scene3",
+     "at": 13.44
+    },
+    "arrive": {
+     "track": "und-spoken-act1-scene4",
+     "at": 2.13
+    },
+    "to": "play",
+    "note": "Sir Reginald, the Bassist and Tiny ride it on"
+   },
+   {
+    "wagon": "wagon-locker",
+    "start": {
+     "track": "und-spoken-act1-scene5",
+     "at": 3.4
+    },
+    "arrive": {
+     "track": "und-spoken-act1-scene5",
+     "at": 15.3
+    },
+    "to": "store"
+   },
+   {
+    "wagon": "wagon-locker",
+    "start": {
+     "track": "und-07",
+     "at": 76.09
+    },
+    "arrive": {
+     "track": "und-spoken-act1-scene7",
+     "at": 6.7
+    },
+    "to": "play",
+    "note": "Sir Reginald rides it on; the amplifier and a guitar on its downstage edge"
+   },
+   {
+    "wagon": "wagon-locker",
+    "start": {
+     "track": "und-spoken-act1-scene8",
+     "at": 0.0
+    },
+    "arrive": {
+     "track": "und-spoken-act1-scene8",
+     "at": 3.73
+    },
+    "to": "store",
+    "note": "Mrs. Lindqvist rides it off, on the floor"
+   },
+   {
+    "wagon": "wagon-truck",
+    "start": {
+     "track": "und-spoken-act1-scene8",
+     "at": 3.73
+    },
+    "arrive": {
+     "track": "und-spoken-act1-scene8",
+     "at": 10.57
+    },
+    "to": "play",
+    "note": "Dot rides it on, playing; it turns 90 deg as it comes (its open back to the house)"
+   },
+   {
+    "wagon": "wagon-truck",
+    "start": {
+     "track": "und-09",
+     "at": 170.94
+    },
+    "arrive": {
+     "track": "und-09",
+     "at": 179.0
+    },
+    "to": "store"
+   }
+  ],
+  "truckDoor": [
+   {
+    "track": "und-spoken-act1-scene8",
+    "at": 12.44,
+    "door": "open"
+   }
+  ],
+  "truss": [
+   {
+    "track": "und-09",
+    "at": 171.84,
+    "trim": 3.4,
+    "seconds": 7,
+    "note": "In low for scene 9: y 7.4 to 3.4 (both lengths and the chains' ends); its lamps on, pointing upstage"
+   }
+  ],
+  "trussFall": {
+   "track": "und-spoken-act1-scene9",
+   "keys": [
+    {
+     "at": 18.95,
+     "what": "The chain through the dock door goes TIGHT and HUMS: truss-chain-sr straight, a 60 Hz shiver of 1 cm; everyone looks at it, then up"
+    },
+    {
+     "at": 20.9,
+     "what": "It SNAPS: truss-chain-sr's lower points whip away through the dock door (0.3 s)"
+    },
+    {
+     "at": 21.02,
+     "what": "The stage-right end drops: truss-a swings about its stage-left end from y 3.4 to the floor (0.45 s, accelerating)"
+    },
+    {
+     "at": 21.51,
+     "what": "The whole beam swings down and downstage on the stage-left chain: both lengths to their Act Two transforms (0.4 s), bending at (-2.2, 3.4)"
+    },
+    {
+     "at": 21.87,
+     "what": "It lands between Dot and Glenda and the house: a burst of sparks (about 80 points, 0.6 s, warm white to orange) and breaking glass (sound); channel 104 flashes full and dies; EVERY light out at once (lighting cue)"
+    },
+    {
+     "at": 22.84,
+     "what": "In the dark: one drum fill; the Bassist's line"
+    },
+    {
+     "at": 23.57,
+     "what": "The curtain"
+    }
+   ],
+   "rest": "After it the truss is in its Act Two place (pieces truss-a, truss-b: a2); the interval adds road-case-6 under its end, the tape and the cone."
+  },
+  "platforms": [
+   {
+    "platform": "plat-c",
+    "track": "und-11",
+    "at": 5.09,
+    "top": 4.6,
+    "seconds": 9.0,
+    "note": "Rises on the DUM with Dot on it, goes much higher than it should, and STICKS"
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-14",
+    "at": 34.08,
+    "top": 2.0,
+    "seconds": 8.0,
+    "note": "Shudders, and glides down to its proper height"
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-15",
+    "at": 34.27,
+    "top": 0.9,
+    "seconds": 6.0
+   },
+   {
+    "platform": "plat-sl",
+    "track": "und-16",
+    "at": 16.52,
+    "top": 1.8,
+    "seconds": 2.5,
+    "note": "The Duel, round 2: Lars's rises to put him above her"
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-16",
+    "at": 20.28,
+    "top": 2.2,
+    "seconds": 2.5,
+    "note": "Mist raises Dot's higher"
+   },
+   {
+    "platform": "plat-sl",
+    "track": "und-16",
+    "at": 24.78,
+    "top": 3.0,
+    "seconds": 2.5
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-16",
+    "at": 29.29,
+    "top": 3.6,
+    "seconds": 2.5
+   },
+   {
+    "platform": "plat-sl",
+    "track": "und-16",
+    "at": 34.55,
+    "top": 4.4,
+    "seconds": 3.0
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-16",
+    "at": 39.05,
+    "top": 5.0,
+    "seconds": 3.0,
+    "note": "Both near the scoreboard"
+   },
+   {
+    "platform": "plat-sl",
+    "track": "und-16",
+    "at": 67.59,
+    "top": 0.6,
+    "seconds": 3.5,
+    "note": "Down in the fog"
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-16",
+    "at": 69.84,
+    "top": 1.2,
+    "seconds": 3.5
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-19",
+    "at": 2.57,
+    "top": 0.9,
+    "seconds": 4.0
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-spoken-act2-scene6",
+    "at": 15.4,
+    "top": 2.4,
+    "seconds": 2.0,
+    "note": "The finale: Lars pulls the pin and it rises exactly on cue"
+   },
+   {
+    "platform": "plat-c",
+    "track": "und-spoken-act2-scene6",
+    "at": 19.9,
+    "top": 0.9,
+    "seconds": 4.0,
+    "note": "Down in the blackout, for the bows"
+   }
+  ],
+  "zamboni": [
+   {
+    "start": {
+     "track": "und-16",
+     "at": 73.22
+    },
+    "arrive": {
+     "track": "und-17",
+     "at": 12.31
+    },
+    "path": [
+     [
+      7.9,
+      -4.8
+     ],
+     [
+      9.6,
+      -5.4
+     ],
+     [
+      11.8,
+      -5.6
+     ]
+    ],
+    "hidden": true,
+    "note": "Lars driven slowly into the wings by Mayor Bev, when the fog clears"
+   },
+   {
+    "start": {
+     "track": "und-19",
+     "at": 10.92
+    },
+    "arrive": {
+     "track": "und-19",
+     "at": 19.92
+    },
+    "path": [
+     [
+      11.8,
+      -5.6
+     ],
+     [
+      9.6,
+      -5.4
+     ],
+     [
+      7.9,
+      -4.8
+     ]
+    ],
+    "lights": true,
+    "note": "Back for the Encore, parked proudly at the back with its lights on (channel 117). Bev bows from it"
+   }
+  ],
+  "pyro": [
+   {
+    "track": "und-01",
+    "at": 72.99,
+    "height": 1.2,
+    "seconds": 0.5,
+    "note": "One test flame; Sparky pats out his sleeve",
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-06",
+    "at": 119.5,
+    "height": 3.0,
+    "seconds": 1.2,
+    "note": "His hand on the desk: a jet behind them",
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-11",
+    "at": 43.73,
+    "height": 3.5,
+    "seconds": 0.5,
+    "note": "Doubled, and at RANDOM",
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-11",
+    "at": 48.82,
+    "height": 3.5,
+    "seconds": 0.5,
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-11",
+    "at": 55.94,
+    "height": 3.5,
+    "seconds": 0.5,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-11",
+    "at": 60.0,
+    "height": 3.5,
+    "seconds": 0.5,
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-11",
+    "at": 67.12,
+    "height": 3.5,
+    "seconds": 0.5,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-11",
+    "at": 73.22,
+    "height": 3.5,
+    "seconds": 0.5,
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-11",
+    "at": 84.41,
+    "height": 3.5,
+    "seconds": 0.5,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-11",
+    "at": 92.55,
+    "height": 3.5,
+    "seconds": 0.5,
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-11",
+    "at": 100.17,
+    "height": 3.5,
+    "seconds": 0.5,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-12",
+    "at": 0,
+    "height": 3.5,
+    "seconds": 167.2,
+    "frozen": true,
+    "note": "TIME FROZEN: one jet of flame stands motionless until .97, then finishes",
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-14",
+    "at": 59.07,
+    "height": 4.0,
+    "seconds": 0.6,
+    "note": "His first correctly timed flame",
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-14",
+    "at": 111.9,
+    "height": 4.5,
+    "seconds": 1.0,
+    "note": "The final chord: flame, fog, a roar",
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-19",
+    "at": 77.1,
+    "height": 3.5,
+    "seconds": 0.4,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-19",
+    "at": 87.38,
+    "height": 3.5,
+    "seconds": 0.4,
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-19",
+    "at": 97.66,
+    "height": 3.5,
+    "seconds": 0.4,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-19",
+    "at": 107.94,
+    "height": 3.5,
+    "seconds": 0.4,
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-19",
+    "at": 115.65,
+    "height": 3.5,
+    "seconds": 0.4,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-19",
+    "at": 120.79,
+    "height": 3.5,
+    "seconds": 0.4,
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-19",
+    "at": 124.64,
+    "height": 3.5,
+    "seconds": 0.4,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-spoken-act2-scene6",
+    "at": 15.9,
+    "height": 4.0,
+    "seconds": 0.3,
+    "note": "The last of his flames on every accent of the last chord",
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-spoken-act2-scene6",
+    "at": 16.4,
+    "height": 4.0,
+    "seconds": 0.3,
+    "from": "fx-flame-2"
+   },
+   {
+    "track": "und-spoken-act2-scene6",
+    "at": 16.9,
+    "height": 4.0,
+    "seconds": 0.3,
+    "from": "fx-flame-1"
+   },
+   {
+    "track": "und-spoken-act2-scene6",
+    "at": 17.4,
+    "height": 4.0,
+    "seconds": 0.3,
+    "from": "fx-flame-2"
+   }
+  ],
+  "fog": {
+   "note": "A ground fog, 0 (none) to 1 (the stage gone), a little more of it in every scene; from the effects station on it never quite leaves. The level at each item's start, eased over 4 s; and the moments below.",
+   "levels": [
+    {
+     "track": "und-01",
+     "level": 0.05
+    },
+    {
+     "track": "und-02",
+     "level": 0.06
+    },
+    {
+     "track": "und-spoken-act1-scene1",
+     "level": 0.06
+    },
+    {
+     "track": "und-03",
+     "level": 0.08
+    },
+    {
+     "track": "und-spoken-act1-scene2",
+     "level": 0.08
+    },
+    {
+     "track": "und-04",
+     "level": 0.08
+    },
+    {
+     "track": "und-spoken-act1-scene3",
+     "level": 0.08
+    },
+    {
+     "track": "und-spoken-act1-scene4",
+     "level": 0.1
+    },
+    {
+     "track": "und-05",
+     "level": 0.1
+    },
+    {
+     "track": "und-spoken-act1-scene5",
+     "level": 0.14
+    },
+    {
+     "track": "und-06",
+     "level": 0.18
+    },
+    {
+     "track": "und-spoken-act1-scene6",
+     "level": 0.18
+    },
+    {
+     "track": "und-07",
+     "level": 0.18
+    },
+    {
+     "track": "und-spoken-act1-scene7",
+     "level": 0.2
+    },
+    {
+     "track": "und-08",
+     "level": 0.2
+    },
+    {
+     "track": "und-spoken-act1-scene8",
+     "level": 0.2
+    },
+    {
+     "track": "und-09",
+     "level": 0.22
+    },
+    {
+     "track": "und-spoken-act1-scene9",
+     "level": 0.24
+    },
+    {
+     "track": "und-spoken-act2-scene1",
+     "level": 0.1
+    },
+    {
+     "track": "und-10",
+     "level": 0.12
+    },
+    {
+     "track": "und-11",
+     "level": 0.35
+    },
+    {
+     "track": "und-12",
+     "level": 0.9
+    },
+    {
+     "track": "und-spoken-act2-scene2",
+     "level": 0.9
+    },
+    {
+     "track": "und-13",
+     "level": 0.6
+    },
+    {
+     "track": "und-14",
+     "level": 0.45
+    },
+    {
+     "track": "und-spoken-act2-scene3",
+     "level": 0.5
+    },
+    {
+     "track": "und-15",
+     "level": 0.5
+    },
+    {
+     "track": "und-spoken-act2-scene4",
+     "level": 0.4
+    },
+    {
+     "track": "und-16",
+     "level": 0.45
+    },
+    {
+     "track": "und-17",
+     "level": 0.35
+    },
+    {
+     "track": "und-18",
+     "level": 0.25
+    },
+    {
+     "track": "und-spoken-act2-scene5",
+     "level": 0.25
+    },
+    {
+     "track": "und-19",
+     "level": 0.4
+    },
+    {
+     "track": "und-spoken-act2-scene6",
+     "level": 0.4
+    }
+   ],
+   "moments": [
+    {
+     "track": "und-01",
+     "at": 74.61,
+     "level": 0.12,
+     "seconds": 3,
+     "note": "Mist's small experimental cloud"
+    },
+    {
+     "track": "und-11",
+     "at": 5.09,
+     "level": 0.5,
+     "seconds": 2,
+     "note": "Pours in on the DUM"
+    },
+    {
+     "track": "und-11",
+     "at": 76.28,
+     "level": 0.9,
+     "seconds": 8,
+     "note": "MORE FOG: the stage begins to disappear"
+    },
+    {
+     "track": "und-12",
+     "at": 167.23,
+     "level": 0.6,
+     "seconds": 1.5,
+     "note": "Rolls again as time crashes back"
+    },
+    {
+     "track": "und-16",
+     "at": 67.59,
+     "level": 1.0,
+     "seconds": 2,
+     "note": "Mist releases ALL the fog: the stage vanishes"
+    },
+    {
+     "track": "und-16",
+     "at": 72.1,
+     "level": 0.35,
+     "seconds": 4,
+     "note": "It clears on the Zamboni"
+    },
+    {
+     "track": "und-spoken-act2-scene6",
+     "at": 114.9,
+     "level": 0.6,
+     "seconds": 3,
+     "note": "One last cloud; it comes out under the curtain (a strip of fog on the lip and down into the pit)"
+    }
+   ]
+  },
+  "snow": [
+   {
+    "track": "und-01",
+    "at": 9.73,
+    "where": "dock",
+    "on": true,
+    "note": "Blowing in at the dock door whenever it is open (events.dock)"
+   },
+   {
+    "track": "und-spoken-act1-scene8",
+    "at": 10.57,
+    "where": "wagon-truck",
+    "on": true,
+    "note": "Sifting through the gap in the roll-down door"
+   },
+   {
+    "track": "und-09",
+    "at": 179.0,
+    "where": "wagon-truck",
+    "on": false
+   },
+   {
+    "track": "und-19",
+    "at": 0,
+    "where": "stage",
+    "on": true,
+    "note": "The snow machine: falling over the whole stage through the Encore and the bows"
+   }
+  ],
+  "scoreboard": {
+   "note": "The clock and the period line by item (the script's readings; the arena clock shows the real time until the concert starts). {clock} on the scoreboard, in the dock door and on the locker room's wall.",
+   "clock": [
+    {
+     "track": "und-01",
+     "text": "6:00"
+    },
+    {
+     "track": "und-02",
+     "text": "6:05",
+     "end": "6:15"
+    },
+    {
+     "track": "und-spoken-act1-scene1",
+     "text": "6:15"
+    },
+    {
+     "track": "und-03",
+     "text": "6:20"
+    },
+    {
+     "track": "und-04",
+     "text": "6:30"
+    },
+    {
+     "track": "und-spoken-act1-scene4",
+     "text": "6:40"
+    },
+    {
+     "track": "und-spoken-act1-scene5",
+     "text": "6:45"
+    },
+    {
+     "track": "und-spoken-act1-scene6",
+     "text": "6:50",
+     "end": "6:58"
+    },
+    {
+     "track": "und-07",
+     "text": "6:58"
+    },
+    {
+     "track": "und-spoken-act1-scene7",
+     "text": "7:05"
+    },
+    {
+     "track": "und-08",
+     "text": "7:09"
+    },
+    {
+     "track": "und-spoken-act1-scene8",
+     "text": "7:20"
+    },
+    {
+     "track": "und-09",
+     "text": "7:25"
+    },
+    {
+     "track": "und-spoken-act1-scene9",
+     "text": "7:31"
+    },
+    {
+     "track": "und-spoken-act2-scene1",
+     "text": "8:00",
+     "note": "then the game clock: 20:00, not running"
+    }
+   ],
+   "period": [
+    {
+     "act": 1,
+     "text": ""
+    },
+    {
+     "act": 2,
+     "text": "PERIOD 2"
+    }
+   ]
+  },
+  "wig": {
+   "track": "und-16",
+   "at": 66.84,
+   "note": "Lars's hair (blocking prop lars-wig) from his head across to the disco ball, 1.2 s; it turns with the ball for the rest of the show"
+  }
+ },
+ "changeover": {
+  "note": "The interval, behind the house curtain: 15 minutes. `who` are crew ids of assets/understudy-crew-cast.json. A piece moves from its a1 transform to its a2 transform over its step (straight line and shortest turn unless a step says how); a piece with a2 null goes to the wing named and is hidden; one with a1 null comes from the stage-left wing (11.5, 0.2). Nothing pops: the curtain is in, but the walker can be on stage.",
+  "steps": [
+   {
+    "at": "0:10",
+    "seconds": 40,
+    "who": [
+     "lx-deck",
+     "lx-head"
+    ],
+    "what": "Make the fallen truss safe: kill its feed, sweep the glass, coil its chains",
+    "pieces": [
+     "truss-a",
+     "truss-b",
+     "truss-chain-sl",
+     "truss-chain-sr"
+    ]
+   },
+   {
+    "at": "0:30",
+    "seconds": 120,
+    "who": [
+     "carp",
+     "deck-1",
+     "deck-2"
+    ],
+    "what": "Strike the loading dock: its wall wheels off into the stage-right wing (to stage (-14.5, -6.0), world (91.5, 11.7))",
+    "pieces": [
+     "dock"
+    ],
+    "to": [
+     -14.5,
+     0,
+     -6.0
+    ]
+   },
+   {
+    "at": "0:30",
+    "seconds": 90,
+    "who": [
+     "props",
+     "props-2"
+    ],
+    "what": "Strike the carpet, the work light, the overture's load (gongs, harp, cannon, guitar rack), cable runs and coils to the stage-left wing",
+    "pieces": [
+     "carpet",
+     "cable-run-1",
+     "cable-run-2",
+     "cable-run-3",
+     "cable-run-4",
+     "cable-run-5",
+     "cable-coil-1",
+     "cable-coil-2",
+     "cable-coil-3"
+    ]
+   },
+   {
+    "at": "1:00",
+    "seconds": 180,
+    "who": [
+     "deck-3",
+     "deck-4",
+     "asm-sl"
+    ],
+    "what": "Road cases 1 to 5 off stage left; road-case-6 under the truss's stage-right end",
+    "pieces": [
+     "road-case-1",
+     "road-case-2",
+     "road-case-3",
+     "road-case-4",
+     "road-case-5",
+     "road-case-5b",
+     "road-case-6"
+    ]
+   },
+   {
+    "at": "2:30",
+    "seconds": 150,
+    "who": [
+     "fly-1",
+     "fly-2"
+    ],
+    "what": "The amplifiers and the banner fly: hooked to two battens (linesets 14 and 16), up off the stage deck, the scaffold cleared from under them",
+    "pieces": [
+     "amp-01..amp-10",
+     "amp-stencil",
+     "banner"
+    ]
+   },
+   {
+    "at": "3:00",
+    "seconds": 240,
+    "who": [
+     "carp",
+     "deck-1",
+     "deck-2",
+     "deck-3",
+     "deck-4"
+    ],
+    "what": "Strike the scaffold and the stage deck in three sections (each bay a rolling unit) to the upstage-right wing; the platforms lower on their gear to the ice and travel 2.9 m downstage and across (their Act Two places: left and right swap as the stage turns to face us)",
+    "pieces": [
+     "scaf-post-1..8",
+     "scaf-ledger-1..3",
+     "scaf-transom-1..4",
+     "scaf-brace-1..2",
+     "stage-deck",
+     "cable-drape-1..4",
+     "plat-sr",
+     "plat-c",
+     "plat-sl"
+    ]
+   },
+   {
+    "at": "7:00",
+    "seconds": 90,
+    "who": [
+     "fly-1",
+     "fly-2"
+    ],
+    "what": "The amplifiers in on the ice upstage (turned to face the house as they come down), the banner in over them the right way round",
+    "pieces": [
+     "amp-01..amp-10",
+     "banner"
+    ]
+   },
+   {
+    "at": "7:30",
+    "seconds": 150,
+    "who": [
+     "deck-1",
+     "deck-2",
+     "snd-a2"
+    ],
+    "what": "Drum riser, kit and the two keyboard risers on from stage left; lines run",
+    "pieces": [
+     "drum-riser",
+     "drum-*",
+     "keys-*"
+    ]
+   },
+   {
+    "at": "8:30",
+    "seconds": 120,
+    "who": [
+     "lx-deck",
+     "lx-head",
+     "props-2"
+    ],
+    "what": "The town's lights: Christmas strings along the amplifiers, the goal light on the wall, the disco ball in on its line; the floor units and blinders (lighting channels 61 to 78) set",
+    "pieces": [
+     "xmas-amps",
+     "goal-light",
+     "disco-ball"
+    ]
+   },
+   {
+    "at": "9:00",
+    "seconds": 90,
+    "who": [
+     "props",
+     "asm-sr"
+    ],
+    "what": "Caution tape round the truss on eight posts, the traffic cone on top; the microphone and its puck in front of the curtain",
+    "pieces": [
+     "truss-post-1..8",
+     "traffic-cone",
+     "mic-stand"
+    ]
+   },
+   {
+    "at": "9:30",
+    "seconds": 120,
+    "who": [
+     "carp",
+     "deck-3",
+     "deck-4"
+    ],
+    "what": "The ramp from the pit floor to the lip (carried out through the pass door and set from the house side)",
+    "pieces": [
+     "ramp"
+    ]
+   },
+   {
+    "at": "11:00",
+    "seconds": 60,
+    "who": [
+     "sm"
+    ],
+    "what": "Scoreboard to PERIOD 2; walk the stage; platforms tested up and down",
+    "pieces": [
+     "scoreboard-face",
+     "plat-sr",
+     "plat-c",
+     "plat-sl"
+    ]
+   },
+   {
+    "at": "12:00",
+    "seconds": 60,
+    "who": [
+     "asm-sl",
+     "asm-sr"
+    ],
+    "what": "Sweep; the lectern pre-set in the stage-left wing",
+    "pieces": [
+     "lectern"
+    ]
+   }
+  ]
+ }
+}

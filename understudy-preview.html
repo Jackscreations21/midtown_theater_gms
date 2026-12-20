@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Understudy — scenery preview</title>
+<!-- A stand-alone look at assets/understudy/scenery.js on the real Van Wezel hall (assets/van-wezel-hall.glb, placed as
+     midtown.html places it). three.js 0.160 through the same importmap as the game. Serve the repository root over
+     http (python -m http.server) and open /understudy-preview.html. window.PREVIEW drives it from a console. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 13px system-ui, sans-serif; color: #ddd; }
+  #ui { position: absolute; left: 8px; top: 8px; background: rgba(10,12,16,0.78); padding: 8px 10px; border-radius: 6px; max-width: 540px; }
+  #ui button { margin: 2px; padding: 3px 8px; background: #23262d; color: #eee; border: 1px solid #3a3f48; border-radius: 4px; cursor: pointer; }
+  #ui button.on { background: #6b4a12; border-color: #c08a2a; }
+  #ui .row { margin: 3px 0; }
+  #ui input[type=range] { width: 300px; vertical-align: middle; }
+  #stat { color: #9ab; font-size: 11px; margin-top: 4px; white-space: pre; }
+  body.clean #ui { display: none; }
+</style>
+<script src="assets/understudy/scenery.js"></script>
+</head><body>
+<div id="ui">
+  <div class="row" id="states"></div>
+  <div class="row">intermission <input id="ip" type="range" min="0" max="1" step="0.001" value="0"> <span id="ipv">0:00</span> <button id="play">play ×20</button></div>
+  <div class="row" id="cams"></div>
+  <div class="row"><button id="fall">truss fall</button> <button id="dock">dock door</button> <label><input id="beams" type="checkbox" checked> beams</label> <label><input id="hall" type="checkbox" checked> hall</label></div>
+  <div id="stat"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const q = new URLSearchParams(location.search);
+if (q.has('clean')) document.body.classList.add('clean');
+const W = +(q.get('w') || innerWidth), H = +(q.get('h') || innerHeight);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(q.has('w') ? 1 : Math.min(2, devicePixelRatio));
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020203);
+scene.fog = new THREE.FogExp2(0x07080c, 0.006);
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 400);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+/* ---- the hall: the game's own model, where the game puts it (unlit, light baked in) ---- */
+const VW_AT = new THREE.Vector3(77.0, 1.4896, 0), DECK = 2.557;
+const loader = new GLTFLoader();
+let hall = null;
+const hallDim = +(q.get('hallDim') || 0.55);
+const hallReady = new Promise(res => loader.load('assets/van-wezel-hall.glb', g => {
+  hall = g.scene; hall.position.copy(VW_AT); scene.add(hall); hall.updateMatrixWorld(true);
+  hall.traverse(o => { if (o.name === 'stage_tex_47') o.visible = false; if (o.isMesh && o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.color) m.color.multiplyScalar(hallDim); }); } });
+  // the model's shell carries a quad across the proscenium (z 0.61) that the game cuts away: drop it here too
+  const sh = hall.getObjectByName('exterior_tex_25');
+  if (sh) {
+    let g = sh.geometry; if (g.index) g = g.toNonIndexed();
+    const P = g.attributes.position, keep = [], v = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let t = 0; t < P.count; t += 3) {
+      c.set(0, 0, 0); for (let k = 0; k < 3; k++) { v.fromBufferAttribute(P, t + k).applyMatrix4(sh.matrixWorld); c.add(v); } c.multiplyScalar(1 / 3);
+      if (!(c.z > 0.3 && c.z < 0.9 && c.x > 66 && c.x < 88 && c.y > 1 && c.y < 12)) keep.push(t);
+    }
+    const ng = new THREE.BufferGeometry();
+    for (const name in g.attributes) { const a = g.attributes[name], arr = new a.array.constructor(keep.length * 3 * a.itemSize); keep.forEach((t, i) => arr.set(a.array.subarray(t * a.itemSize, (t + 3) * a.itemSize), i * 3 * a.itemSize)); ng.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); }
+    sh.geometry = ng;
+  }
+  // the game lowers the orchestra lift to the stalls at load (VW_LIFT): do the same, so the pit is a pit
+  const lift = hall.getObjectByName('lift_lit'); if (lift) lift.position.y -= (2.557 - 1.4896);
+  res(hall);
+}, undefined, () => { console.warn('no hall GLB'); res(null); }));
+
+/* ---- the scenery, wired as midtown.html would ---- */
+const api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: loader, renderer, realLights: +(q.get('real') || 10), shadows: q.has('shadows'), verbose: true });
+api.group.position.set(77.0, DECK, 0);
+scene.add(api.group);
+
+/* ---- preview lighting: FOH key and fill, upstage back light, top light, a house wash; changes with the act ---- */
+const L = {};
+function spot(name, col, I, pos, tgt, ang, shadow) {
+  const s = new THREE.SpotLight(col, I, 0, ang || 0.5, 0.55, 1.6);
+  s.position.copy(pos); s.target.position.copy(tgt); scene.add(s); scene.add(s.target);
+  if (shadow) { s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -0.0002; s.shadow.normalBias = 0.02; s.shadow.camera.near = 2; s.shadow.camera.far = 70; }
+  L[name] = s; return s;
+}
+const hemi = new THREE.HemisphereLight(0x9aa8c8, 0x2a2420, 0.35); scene.add(hemi);
+spot('keyL', 0xffd9a8, 2600, new THREE.Vector3(66, 14.5, -14), new THREE.Vector3(78, DECK, 6), 0.45, true);
+spot('keyR', 0xbfd4ff, 1700, new THREE.Vector3(89, 14.0, -13), new THREE.Vector3(76, DECK, 6), 0.45, false);
+spot('back', 0x7fa0ff, 1900, new THREE.Vector3(77, 13.5, 14), new THREE.Vector3(77, DECK, 2), 0.7, true);
+spot('top', 0xfff0d8, 1200, new THREE.Vector3(77, 12, 5), new THREE.Vector3(77, DECK, 5), 0.85, false);
+spot('houseL', 0xffe2b8, 1400, new THREE.Vector3(77, 17, -6), new THREE.Vector3(77, 3, -24), 0.9, false);
+const LOOKS = {
+  // (2026-12-19, detail pass: the stage looks about 40% cooler than at first, so dark surfaces read dark under the keys)
+  preshow: { keyL: [0xffd9a8, 1100], keyR: [0x9fb8ff, 520], back: [0x5f7cff, 1200], top: [0xfff0d8, 700], houseL: [0xffe6c0, 2200], hemi: 0.45, exp: 1.0 },
+  act1: { keyL: [0xffd9a8, 1350], keyR: [0x9fb8ff, 640], back: [0x5f7cff, 1700], top: [0xfff0d8, 850], houseL: [0xffe2b8, 380], hemi: 0.2, exp: 1.0 },
+  act2: { keyL: [0xff7ad0, 1600], keyR: [0x4f8bff, 1450], back: [0xffa040, 2200], top: [0xffffff, 800], houseL: [0x8050ff, 520], hemi: 0.16, exp: 1.05 },
+};
+function look(name) {
+  const lk = LOOKS[name]; for (const k in lk) { if (L[k]) { L[k].color.set(lk[k][0]); L[k].intensity = lk[k][1]; } }
+  hemi.intensity = lk.hemi; renderer.toneMappingExposure = lk.exp;
+}
+
+/* ---- cameras (world) ---- */
+const CAMS = {
+  stalls:   { p: [77, 4.75, -15.0], t: [77, 4.2, 6], f: 50 },
+  balcony:  { p: [77, 9.4, -34.0], t: [77, 4.2, 6], f: 38 },
+  close:    { p: [81.0, 4.3, -2.6], t: [75.5, 3.6, 6], f: 55 },
+  fallen:   { p: [80.5, 4.6, -3.8], t: [78.5, 2.8, 3.5], f: 50 },
+  houseA:   { p: [69.2, 6.4, 0.6], t: [82.5, 2.6, -11.5], f: 66 },
+  housePit: { p: [84.5, 5.2, -9.5], t: [74.5, 1.6, -1.0], f: 60 },
+  houseFromStage: { p: [77, 4.5, 4.0], t: [77, 6.0, -24], f: 70 },
+  houseSide:{ p: [96.0, 13.5, -30], t: [74, 3.5, -6], f: 55 },
+};
+function cam(name) {
+  const c = CAMS[name]; camera.position.set(...c.p); controls.target.set(...c.t); camera.fov = c.f; camera.updateProjectionMatrix(); controls.update();
+  document.querySelectorAll('#cams button').forEach(b => b.classList.toggle('on', b.textContent === name));
+}
+
+/* ---- UI ---- */
+const STATES = ['preshow', 'act1', 'trussFall', 'intermission', 'act2', 'bows', 'bare'];
+const st = document.getElementById('states');
+STATES.forEach(s => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => setState(s); st.appendChild(b); });
+const cs = document.getElementById('cams');
+Object.keys(CAMS).forEach(n => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => cam(n); cs.appendChild(b); });
+const ip = document.getElementById('ip'), ipv = document.getElementById('ipv');
+let playing = false;
+ip.oninput = () => { if (api.state !== 'intermission') setState('intermission'); api.intermissionProgress = +ip.value; showIp(); };
+document.getElementById('play').onclick = () => { if (api.state !== 'intermission') setState('intermission'); playing = !playing; };
+function showIp() { const s = Math.round(api.intermissionProgress * 900); ipv.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); ip.value = api.intermissionProgress; look(api.intermissionProgress > 0.8 ? 'act2' : 'act1'); }
+document.getElementById('fall').onclick = () => { setState('act1'); api.trussFall(); };
+document.getElementById('dock').onclick = () => { if (api.setDock) api.setDock(api.dock > 0.5 ? 0 : 1); };
+document.getElementById('beams').onchange = e => { api.beams = e.target.checked; api.lights.forEach(l => l.set()); };
+document.getElementById('hall').onchange = e => { if (hall) hall.visible = e.target.checked; };
+function setState(s) {
+  if (api.setState) api.setState(s);
+  look(s === 'act2' || s === 'bows' || (s === 'intermission' && api.intermissionProgress > 0.8) ? 'act2' : s === 'preshow' ? 'preshow' : 'act1');
+  document.querySelectorAll('#states button').forEach(b => b.classList.toggle('on', b.textContent === s));
+}
+
+/* ---- loop ---- */
+let last = performance.now(), frames = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; frames++;
+  if (playing) { api.intermissionProgress = Math.min(1, api.intermissionProgress + dt * 20 / 900); showIp(); if (api.intermissionProgress >= 1) playing = false; }
+  if (api.tick) api.tick(dt);
+  controls.update(); renderer.render(scene, camera);
+  if (frames % 30 === 0) { const s = api.stats(); document.getElementById('stat').textContent = `tris ${s.triangles}  meshes ${s.meshes}  textures ${s.textures} (~${s.textureMB} MB)  draw calls ${renderer.info.render.calls}`; }
+  requestAnimationFrame(loop);
+}
+cam('stalls'); setState('act1'); requestAnimationFrame(loop);
+
+/* ---- for scripts: a deterministic picture ---- */
+window.PREVIEW = {
+  THREE, scene, renderer, camera, api, hallReady, cam, setState, look, CAMS, LOOKS, L, controls,
+  ready: Promise.all([hallReady, api.ready]),
+  shot(camName, opt = {}) {
+    if (camName) cam(camName);
+    if (opt.cam) { camera.position.set(...opt.cam.p); controls.target.set(...opt.cam.t); camera.fov = opt.cam.f || 50; camera.updateProjectionMatrix(); controls.update(); }
+    if (opt.state) setState(opt.state);
+    if (opt.ip !== undefined) { api.intermissionProgress = opt.ip; showIp(); }
+    if (opt.look) look(opt.look);
+    for (let i = 0; i < (opt.steps || 3); i++) { if (api.tick) api.tick(opt.dt || 0.05); }
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/png');
+  },
+};
+</script></body></html>

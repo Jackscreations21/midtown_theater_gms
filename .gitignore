@@ -16,10 +16,14 @@ assets/audio/*
 !assets/audio/preshow.mp3
 !assets/audio/act1.m4a
 !assets/audio/act2.m4a
-# the King George announcement played before 1-01 (Jack, 2026-10-24: "put the audio on github also")
-!assets/audio/king-george-announcement.mp3
-# the exit music after the bows (Jack, 2026-10-24)
-!assets/audio/exit-music.mp3
+# The Understudy (2026-12-19): the production's own original recordings, made for this
+# game, 41 files / 55 MB at 128 kbps. Named as a folder on purpose.
+!assets/audio/understudy/
+!assets/audio/understudy/**
+# (2026-12-19: both recordings below moved, with the Hamilton production, to assets/archive/hamilton/audio/, which this
+# file does not ignore; Jack's soundtrack, if he has it, is still assets/audio/hamilton-soundtrack.mp3 and still ignored)
+# (their two exceptions here, !assets/audio/king-george-announcement.mp3 and !assets/audio/exit-music.mp3, were taken out
+# on 2026-12-20: nothing is at those paths now, and a stray file there would have been committed)
 
 # the blocking generators' output (tools/blocking/*.py write it; tools/blocking-merge.py reads it) and their bytecode
 tools/blocking/segments/

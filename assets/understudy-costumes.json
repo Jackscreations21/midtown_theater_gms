@@ -1,0 +1,1053 @@
+{
+ "format": "hamilton-costumes 1 (the Understudy's; the engine: midtown.html AUTOMATIC ACTORS: THE COSTUMES and THE UNDERSTUDY'S WARDROBE)",
+ "what": "The Understudy's costumes: who wears what and from when (item ids). Added fields: legs \"trousers\"; extras headset, toolbelt, lanyard, scarf, goggles, chain, toque, beanie, tie, bowtie, glasses, hood, puffer, ponytail, beard; colours scarf, tie, lanyard, accent; bodies[id].build = [width, height] scale; day = the looks the day's people wear by kind.",
+ "defaults": {
+  "legs": "trousers",
+  "shoes": "#111111",
+  "hairdo": "short"
+ },
+ "costumes": {
+  "crew-blacks-0": {
+   "label": "Crew: show blacks, tool belt, headset, gloves",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "gloves": "#2a2a2a",
+   "skin": "#f1c7a8",
+   "hair": "#1b1512",
+   "hairdo": "short",
+   "extras": [
+    "headset",
+    "toolbelt",
+    "lanyard",
+    "beanie"
+   ],
+   "hat": "#1d1d1d",
+   "lanyard": "#c9a227"
+  },
+  "crew-blacks-1": {
+   "label": "Crew: show blacks, tool belt, headset, gloves",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "skin": "#a86b48",
+   "hair": "#3a2618",
+   "hairdo": "bun",
+   "extras": [
+    "headset",
+    "toolbelt",
+    "lanyard"
+   ],
+   "hat": "#1d1d1d",
+   "lanyard": "#c9a227"
+  },
+  "crew-blacks-2": {
+   "label": "Crew: show blacks, tool belt, headset, gloves",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "gloves": "#2a2a2a",
+   "skin": "#6b3f26",
+   "hair": "#151515",
+   "hairdo": "short",
+   "extras": [
+    "headset",
+    "toolbelt",
+    "lanyard"
+   ],
+   "hat": "#1d1d1d",
+   "lanyard": "#c9a227"
+  },
+  "crew-blacks-3": {
+   "label": "Crew: show blacks, tool belt, headset, gloves",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "skin": "#e0ac8a",
+   "hair": "#a07a4a",
+   "hairdo": "loose",
+   "extras": [
+    "headset",
+    "toolbelt",
+    "lanyard",
+    "beanie",
+    "ponytail"
+   ],
+   "hat": "#1d1d1d",
+   "lanyard": "#c9a227"
+  },
+  "crew-blacks-4": {
+   "label": "Crew: show blacks, tool belt, headset, gloves",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "gloves": "#2a2a2a",
+   "skin": "#d9a382",
+   "hair": "#2a1c14",
+   "hairdo": "short",
+   "extras": [
+    "headset",
+    "toolbelt",
+    "lanyard"
+   ],
+   "hat": "#1d1d1d",
+   "lanyard": "#c9a227"
+  },
+  "crew-blacks-5": {
+   "label": "Crew: show blacks, tool belt, headset, gloves",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "skin": "#8a5536",
+   "hair": "#6b4a2a",
+   "hairdo": "bun",
+   "extras": [
+    "headset",
+    "toolbelt",
+    "lanyard"
+   ],
+   "hat": "#1d1d1d",
+   "lanyard": "#c9a227"
+  },
+  "crew-blacks-6": {
+   "label": "Crew: show blacks, tool belt, headset, gloves",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "gloves": "#2a2a2a",
+   "skin": "#c68863",
+   "hair": "#d8c08a",
+   "hairdo": "short",
+   "extras": [
+    "headset",
+    "toolbelt",
+    "lanyard",
+    "beanie"
+   ],
+   "hat": "#1d1d1d",
+   "lanyard": "#c9a227"
+  },
+  "crew-blacks-7": {
+   "label": "Crew: show blacks, tool belt, headset, gloves",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "skin": "#b97c57",
+   "hair": "#1b1512",
+   "hairdo": "loose",
+   "extras": [
+    "headset",
+    "toolbelt",
+    "lanyard",
+    "ponytail"
+   ],
+   "hat": "#1d1d1d",
+   "lanyard": "#c9a227"
+  },
+  "town-0": {
+   "label": "A person of Moose Elbow: winter coat, toque, scarf",
+   "coat": "#7a2230",
+   "tails": "short",
+   "facing": "#8a5a2a",
+   "shirt": "#d8d0c0",
+   "breeches": "#2a3040",
+   "legs": "boots",
+   "boots": "#2a1c12",
+   "skin": "#f1c7a8",
+   "hair": "#1b1512",
+   "hairdo": "short",
+   "hat": "#6a6a6a",
+   "trim": "#e8e2d4",
+   "scarf": "#3e5a32",
+   "extras": [
+    "toque",
+    "scarf"
+   ]
+  },
+  "town-1": {
+   "label": "A person of Moose Elbow: winter coat, toque, scarf",
+   "coat": "#2c4a6e",
+   "tails": "short",
+   "facing": "#4a3a5a",
+   "shirt": "#d8d0c0",
+   "breeches": "#3a2e24",
+   "legs": "boots",
+   "boots": "#2a1c12",
+   "skin": "#a86b48",
+   "hair": "#6b4a2a",
+   "hairdo": "loose",
+   "hat": "#9a3a1a",
+   "trim": "#e8e2d4",
+   "scarf": "#8a5a2a",
+   "extras": [
+    "toque",
+    "scarf",
+    "puffer"
+   ]
+  },
+  "town-2": {
+   "label": "A person of Moose Elbow: winter coat, toque, scarf",
+   "coat": "#3e5a32",
+   "tails": "short",
+   "facing": "#6a6a6a",
+   "shirt": "#d8d0c0",
+   "breeches": "#20242a",
+   "legs": "boots",
+   "boots": "#2a1c12",
+   "skin": "#4e2c1b",
+   "hair": "#d8c08a",
+   "hairdo": "bun",
+   "hat": "#22405a",
+   "trim": "#e8e2d4",
+   "scarf": "#4a3a5a",
+   "extras": [
+    "toque",
+    "scarf"
+   ]
+  },
+  "town-3": {
+   "label": "A person of Moose Elbow: winter coat, toque, scarf",
+   "coat": "#8a5a2a",
+   "tails": "short",
+   "facing": "#9a3a1a",
+   "shirt": "#d8d0c0",
+   "breeches": "#4a4036",
+   "legs": "boots",
+   "boots": "#2a1c12",
+   "skin": "#7c4a2e",
+   "hair": "#2a1c14",
+   "hairdo": "short",
+   "hat": "#7a2230",
+   "trim": "#e8e2d4",
+   "scarf": "#6a6a6a",
+   "extras": [
+    "toque",
+    "scarf",
+    "puffer",
+    "beard"
+   ]
+  },
+  "town-4": {
+   "label": "A person of Moose Elbow: winter coat, toque, scarf",
+   "coat": "#4a3a5a",
+   "tails": "short",
+   "facing": "#22405a",
+   "shirt": "#d8d0c0",
+   "breeches": "#2a3040",
+   "legs": "boots",
+   "boots": "#2a1c12",
+   "skin": "#c68863",
+   "hair": "#c9b07a",
+   "hairdo": "short",
+   "hat": "#2c4a6e",
+   "trim": "#e8e2d4",
+   "scarf": "#9a3a1a",
+   "extras": [
+    "toque",
+    "scarf"
+   ]
+  },
+  "town-5": {
+   "label": "A person of Moose Elbow: winter coat, toque, scarf",
+   "coat": "#6a6a6a",
+   "tails": "short",
+   "facing": "#7a2230",
+   "shirt": "#d8d0c0",
+   "breeches": "#3a2e24",
+   "legs": "boots",
+   "boots": "#2a1c12",
+   "skin": "#6b3f26",
+   "hair": "#1b1512",
+   "hairdo": "loose",
+   "hat": "#3e5a32",
+   "trim": "#e8e2d4",
+   "scarf": "#22405a",
+   "extras": [
+    "toque",
+    "scarf",
+    "puffer"
+   ]
+  },
+  "town-6": {
+   "label": "A person of Moose Elbow: winter coat, toque, scarf",
+   "coat": "#9a3a1a",
+   "tails": "short",
+   "facing": "#2c4a6e",
+   "shirt": "#d8d0c0",
+   "breeches": "#20242a",
+   "legs": "boots",
+   "boots": "#2a1c12",
+   "skin": "#b97c57",
+   "hair": "#6b4a2a",
+   "hairdo": "bun",
+   "hat": "#8a5a2a",
+   "trim": "#e8e2d4",
+   "scarf": "#7a2230",
+   "extras": [
+    "toque",
+    "scarf"
+   ]
+  },
+  "town-7": {
+   "label": "A person of Moose Elbow: winter coat, toque, scarf",
+   "coat": "#22405a",
+   "tails": "short",
+   "facing": "#3e5a32",
+   "shirt": "#d8d0c0",
+   "breeches": "#4a4036",
+   "legs": "boots",
+   "boots": "#2a1c12",
+   "skin": "#e0ac8a",
+   "hair": "#d8c08a",
+   "hairdo": "short",
+   "hat": "#4a3a5a",
+   "trim": "#e8e2d4",
+   "scarf": "#2c4a6e",
+   "extras": [
+    "toque",
+    "scarf",
+    "puffer",
+    "beard"
+   ]
+  },
+  "dot-a1": {
+   "label": "Dot, Act One: crew blacks under a red flannel shirt, a cap, the headset",
+   "coat": "#8a2a24",
+   "tails": "none",
+   "facing": "#5a1a16",
+   "vest": "#18191b",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0d0d0d",
+   "skin": "#e0ac8a",
+   "hair": "#6b4a2a",
+   "hairdo": "bun",
+   "hat": "#202020",
+   "extras": [
+    "cap",
+    "headset",
+    "toolbelt"
+   ]
+  },
+  "dot-a2": {
+   "label": "Dot, Act Two: Lars's borrowed stage coat, far too big (ankle-length fur)",
+   "coat": "#6b4a30",
+   "tails": "long",
+   "hemAt": 0.14,
+   "fur": true,
+   "facing": "#9a7a56",
+   "cuffs": "#9a7a56",
+   "vest": "#18191b",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0d0d0d",
+   "skin": "#e0ac8a",
+   "hair": "#6b4a2a",
+   "hairdo": "loose",
+   "extras": [
+    "scarf"
+   ],
+   "scarf": "#c9a227"
+  },
+  "dot-a2b": {
+   "label": "Dot after Shred: blacks and her flannel, the coat gone",
+   "coat": "#8a2a24",
+   "tails": "none",
+   "facing": "#5a1a16",
+   "vest": "#18191b",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0d0d0d",
+   "skin": "#e0ac8a",
+   "hair": "#6b4a2a",
+   "hairdo": "loose",
+   "extras": []
+  },
+  "glenda": {
+   "label": "Glenda: cardigan, headset, the clipboard",
+   "coat": "#6a5a7a",
+   "tails": "short",
+   "facing": "#4a3e58",
+   "vest": "#d8d0c0",
+   "shirt": "#efe8dc",
+   "breeches": "#2a2a34",
+   "legs": "trousers",
+   "shoes": "#2a1a12",
+   "skin": "#f1c7a8",
+   "hair": "#c9b07a",
+   "hairdo": "bun",
+   "extras": [
+    "headset",
+    "lanyard",
+    "glasses"
+   ],
+   "lanyard": "#2c6aa8"
+  },
+  "vivienne": {
+   "label": "Vivienne, lead violin: black tie, sequinned lapels",
+   "coat": "#0e0e10",
+   "tails": "none",
+   "facing": "#c8c8d8",
+   "vest": "#0e0e10",
+   "shirt": "#f4f2ee",
+   "breeches": "#0e0e10",
+   "legs": "trousers",
+   "shoes": "#080808",
+   "skin": "#4e2c1b",
+   "hair": "#1b1512",
+   "hairdo": "bun",
+   "extras": [
+    "bowtie"
+   ]
+  },
+  "bev": {
+   "label": "Mayor Bev: a red parka, the chain of office, a toque",
+   "coat": "#b0262a",
+   "tails": "short",
+   "facing": "#e8e2d4",
+   "shirt": "#d8d0c0",
+   "breeches": "#24283a",
+   "legs": "boots",
+   "boots": "#3a2416",
+   "skin": "#c68863",
+   "hair": "#8a8a86",
+   "hairdo": "short",
+   "hat": "#1f3a6a",
+   "trim": "#e8e2d4",
+   "extras": [
+    "chain",
+    "toque",
+    "puffer",
+    "hood"
+   ]
+  },
+  "lindqvist": {
+   "label": "Mrs. Lindqvist: a cardigan, a long scarf",
+   "coat": "#6a7a4a",
+   "tails": "short",
+   "facing": "#4a5a32",
+   "vest": "#e0d6c0",
+   "shirt": "#efe8dc",
+   "breeches": "#3a3028",
+   "legs": "trousers",
+   "shoes": "#2a1a12",
+   "skin": "#f1c7a8",
+   "hair": "#8a8a86",
+   "hairdo": "bun",
+   "scarf": "#a83a3a",
+   "extras": [
+    "scarf",
+    "glasses"
+   ]
+  },
+  "lars-a1": {
+   "label": "Lars, the Lightning: leather, a scarf, the long coat, the wig",
+   "coat": "#1a1412",
+   "tails": "long",
+   "facing": "#3a2a20",
+   "vest": "#2a1c16",
+   "shirt": "#0e0e0e",
+   "breeches": "#141010",
+   "legs": "boots",
+   "boots": "#0a0808",
+   "skin": "#f1c7a8",
+   "hair": "#e8d8a8",
+   "wig": "#e8d8a8",
+   "hairdo": "loose",
+   "scarf": "#c9a227",
+   "extras": [
+    "scarf"
+   ]
+  },
+  "lars-bald": {
+   "label": "Lars after The Duel: the wig gone",
+   "coat": "#1a1412",
+   "tails": "long",
+   "facing": "#3a2a20",
+   "vest": "#2a1c16",
+   "shirt": "#0e0e0e",
+   "breeches": "#141010",
+   "legs": "boots",
+   "boots": "#0a0808",
+   "skin": "#f1c7a8",
+   "hair": "#f1c7a8",
+   "hairdo": "none",
+   "scarf": "#c9a227",
+   "extras": [
+    "scarf"
+   ]
+  },
+  "lars-crew": {
+   "label": "Lars in crew blacks and a woollen hat",
+   "shirt": "#18191b",
+   "breeches": "#141518",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "skin": "#f1c7a8",
+   "hair": "#f1c7a8",
+   "hairdo": "none",
+   "hat": "#3a3a3a",
+   "extras": [
+    "beanie",
+    "toolbelt"
+   ]
+  },
+  "reginald": {
+   "label": "Sir Reginald, the narrator: tails, a velvet cloak",
+   "coat": "#101014",
+   "tails": "long",
+   "facing": "#2a2a30",
+   "vest": "#e8e4dc",
+   "shirt": "#f4f2ee",
+   "stock": "#f4f2ee",
+   "breeches": "#101014",
+   "legs": "trousers",
+   "shoes": "#080808",
+   "cape": "#4a1a3a",
+   "capeHem": 0.3,
+   "skin": "#f1c7a8",
+   "hair": "#8a8a86",
+   "hairdo": "short",
+   "extras": [
+    "bowtie",
+    "beard"
+   ],
+   "tie": "#f4f2ee"
+  },
+  "sparky": {
+   "label": "Sparky: a silver fire-retardant suit, goggles",
+   "coat": "#a8a8a0",
+   "tails": "none",
+   "facing": "#d8c040",
+   "vest": "#a8a8a0",
+   "shirt": "#a8a8a0",
+   "breeches": "#a8a8a0",
+   "legs": "boots",
+   "boots": "#2a2a2a",
+   "gloves": "#2a2a2a",
+   "skin": "#8a5536",
+   "hair": "#3a2618",
+   "hairdo": "short",
+   "extras": [
+    "goggles",
+    "toolbelt"
+   ]
+  },
+  "mist": {
+   "label": "Mist: grey layers, a hood",
+   "coat": "#6a6e72",
+   "tails": "long",
+   "facing": "#8a8e92",
+   "vest": "#4a4e52",
+   "shirt": "#9a9ea2",
+   "breeches": "#3a3e42",
+   "legs": "trousers",
+   "shoes": "#1a1a1a",
+   "skin": "#7c4a2e",
+   "hair": "#d8c08a",
+   "hairdo": "loose",
+   "extras": [
+    "hood",
+    "scarf"
+   ],
+   "scarf": "#9a9ea2"
+  },
+  "band": {
+   "label": "The band: black tie, sequinned lapels",
+   "coat": "#0e0e10",
+   "tails": "none",
+   "facing": "#d8b84a",
+   "vest": "#0e0e10",
+   "shirt": "#f4f2ee",
+   "breeches": "#0e0e10",
+   "legs": "trousers",
+   "shoes": "#080808",
+   "skin": "#6b3f26",
+   "hair": "#1b1512",
+   "hairdo": "short",
+   "extras": [
+    "bowtie"
+   ]
+  },
+  "tiny": {
+   "label": "Tiny, drums: black tie, sequinned lapels, a beanie",
+   "coat": "#0e0e10",
+   "tails": "none",
+   "facing": "#d8b84a",
+   "vest": "#0e0e10",
+   "shirt": "#f4f2ee",
+   "breeches": "#0e0e10",
+   "legs": "trousers",
+   "shoes": "#080808",
+   "skin": "#d9a382",
+   "hair": "#2a1c14",
+   "hairdo": "short",
+   "extras": [
+    "bowtie",
+    "beanie",
+    "beard"
+   ],
+   "hat": "#101010"
+  },
+  "keys1": {
+   "label": "The band: black tie, sequinned lapels",
+   "coat": "#0e0e10",
+   "tails": "none",
+   "facing": "#c8c8e8",
+   "vest": "#0e0e10",
+   "shirt": "#f4f2ee",
+   "breeches": "#0e0e10",
+   "legs": "trousers",
+   "shoes": "#080808",
+   "skin": "#a86b48",
+   "hair": "#a07a4a",
+   "hairdo": "loose",
+   "extras": [
+    "bowtie"
+   ]
+  },
+  "keys2": {
+   "label": "The band: black tie, sequinned lapels",
+   "coat": "#0e0e10",
+   "tails": "none",
+   "facing": "#e88ab8",
+   "vest": "#0e0e10",
+   "shirt": "#f4f2ee",
+   "breeches": "#0e0e10",
+   "legs": "trousers",
+   "shoes": "#080808",
+   "skin": "#e0ac8a",
+   "hair": "#3a2618",
+   "hairdo": "bun",
+   "extras": [
+    "bowtie"
+   ]
+  },
+  "critic": {
+   "label": "The Critic: a trench coat, a notebook",
+   "coat": "#a08a62",
+   "tails": "long",
+   "facing": "#8a7450",
+   "vest": "#3a3a3a",
+   "shirt": "#e8e4dc",
+   "breeches": "#2a2a2e",
+   "legs": "trousers",
+   "shoes": "#1a1410",
+   "skin": "#f1c7a8",
+   "hair": "#151515",
+   "hairdo": "short",
+   "tie": "#2a2a4a",
+   "extras": [
+    "tie",
+    "glasses"
+   ]
+  },
+  "kyle": {
+   "label": "Kyle: a hockey jersey",
+   "vest": "#1f4a8a",
+   "shirt": "#e8e4dc",
+   "breeches": "#2a3448",
+   "legs": "trousers",
+   "shoes": "#e8e8e8",
+   "skin": "#c68863",
+   "hair": "#a07a4a",
+   "hairdo": "short",
+   "hat": "#c9302c",
+   "extras": [
+    "beanie"
+   ],
+   "sleeves": "bodice",
+   "bodice": "#1f4a8a"
+  },
+  "usher": {
+   "label": "Front of house: an usher's waistcoat",
+   "vest": "#6a1a24",
+   "shirt": "#f2eee6",
+   "breeches": "#141416",
+   "legs": "trousers",
+   "shoes": "#0c0c0c",
+   "skin": "#8a5536",
+   "hair": "#1b1512",
+   "hairdo": "short",
+   "tie": "#c9a227",
+   "extras": [
+    "tie",
+    "lanyard"
+   ],
+   "lanyard": "#6a1a24"
+  }
+ },
+ "plot": {
+  "dot": [
+   {
+    "from": "und-01",
+    "costume": "dot-a1"
+   },
+   {
+    "from": "und-spoken-act2-scene1",
+    "costume": "dot-a2"
+   },
+   {
+    "from": "und-15",
+    "costume": "dot-a2b"
+   }
+  ],
+  "glenda": [
+   {
+    "from": "und-01",
+    "costume": "glenda"
+   }
+  ],
+  "vivienne": [
+   {
+    "from": "und-01",
+    "costume": "vivienne"
+   }
+  ],
+  "bev": [
+   {
+    "from": "und-01",
+    "costume": "bev"
+   }
+  ],
+  "lindqvist": [
+   {
+    "from": "und-01",
+    "costume": "lindqvist"
+   }
+  ],
+  "lars": [
+   {
+    "from": "und-01",
+    "costume": "lars-a1"
+   },
+   {
+    "from": "und-16",
+    "at": 66.8,
+    "costume": "lars-bald",
+    "onstage": true
+   },
+   {
+    "from": "und-spoken-act2-scene5",
+    "costume": "lars-crew"
+   }
+  ],
+  "reginald": [
+   {
+    "from": "und-01",
+    "costume": "reginald"
+   }
+  ],
+  "sparky": [
+   {
+    "from": "und-01",
+    "costume": "sparky"
+   }
+  ],
+  "mist": [
+   {
+    "from": "und-01",
+    "costume": "mist"
+   }
+  ],
+  "bassist": [
+   {
+    "from": "und-01",
+    "costume": "band"
+   }
+  ],
+  "tiny": [
+   {
+    "from": "und-01",
+    "costume": "tiny"
+   }
+  ],
+  "critic": [
+   {
+    "from": "und-01",
+    "costume": "critic"
+   }
+  ],
+  "kyle": [
+   {
+    "from": "und-01",
+    "costume": "kyle"
+   }
+  ],
+  "keys1": [
+   {
+    "from": "und-01",
+    "costume": "keys1"
+   }
+  ],
+  "keys2": [
+   {
+    "from": "und-01",
+    "costume": "keys2"
+   }
+  ],
+  "crew1": [
+   {
+    "from": "und-01",
+    "costume": "crew-blacks-1"
+   },
+   {
+    "from": "und-19",
+    "costume": "town-4"
+   }
+  ],
+  "crew2": [
+   {
+    "from": "und-01",
+    "costume": "crew-blacks-2"
+   },
+   {
+    "from": "und-19",
+    "costume": "town-5"
+   }
+  ],
+  "crew3": [
+   {
+    "from": "und-01",
+    "costume": "crew-blacks-3"
+   },
+   {
+    "from": "und-19",
+    "costume": "town-6"
+   }
+  ],
+  "crew4": [
+   {
+    "from": "und-01",
+    "costume": "crew-blacks-4"
+   },
+   {
+    "from": "und-19",
+    "costume": "town-7"
+   }
+  ],
+  "crew5": [
+   {
+    "from": "und-01",
+    "costume": "crew-blacks-5"
+   },
+   {
+    "from": "und-19",
+    "costume": "town-0"
+   }
+  ],
+  "crew6": [
+   {
+    "from": "und-01",
+    "costume": "crew-blacks-6"
+   },
+   {
+    "from": "und-19",
+    "costume": "town-1"
+   }
+  ],
+  "town1": [
+   {
+    "from": "und-01",
+    "costume": "town-0"
+   }
+  ],
+  "town2": [
+   {
+    "from": "und-01",
+    "costume": "town-1"
+   }
+  ],
+  "town3": [
+   {
+    "from": "und-01",
+    "costume": "town-2"
+   }
+  ],
+  "town4": [
+   {
+    "from": "und-01",
+    "costume": "town-3"
+   }
+  ]
+ },
+ "bodies": {
+  "dot": {
+   "build": [
+    0.95,
+    0.97
+   ]
+  },
+  "glenda": {
+   "build": [
+    1.02,
+    1.0
+   ]
+  },
+  "vivienne": {
+   "build": [
+    0.97,
+    1.01
+   ]
+  },
+  "bev": {
+   "build": [
+    1.1,
+    0.98
+   ]
+  },
+  "lindqvist": {
+   "build": [
+    1.04,
+    0.95
+   ]
+  },
+  "lars": {
+   "build": [
+    1.02,
+    1.08
+   ]
+  },
+  "reginald": {
+   "build": [
+    1.06,
+    1.05
+   ]
+  },
+  "sparky": {
+   "build": [
+    0.98,
+    0.99
+   ]
+  },
+  "mist": {
+   "build": [
+    0.95,
+    1.03
+   ]
+  },
+  "bassist": {
+   "build": [
+    1.03,
+    1.06
+   ]
+  },
+  "tiny": {
+   "build": [
+    1.15,
+    1.07
+   ]
+  },
+  "critic": {
+   "build": [
+    0.96,
+    1.02
+   ]
+  },
+  "kyle": {
+   "build": [
+    0.94,
+    0.98
+   ]
+  },
+  "keys1": {
+   "build": [
+    1.0,
+    1.02
+   ]
+  },
+  "keys2": {
+   "build": [
+    0.96,
+    0.98
+   ]
+  },
+  "crew1": {
+   "build": [
+    1.04,
+    1.04
+   ]
+  },
+  "crew2": {
+   "build": [
+    0.98,
+    0.99
+   ]
+  },
+  "crew3": {
+   "build": [
+    1.06,
+    1.06
+   ]
+  },
+  "crew4": {
+   "build": [
+    0.97,
+    0.97
+   ]
+  },
+  "crew5": {
+   "build": [
+    1.02,
+    1.03
+   ]
+  },
+  "crew6": {
+   "build": [
+    0.99,
+    1.01
+   ]
+  },
+  "town1": {
+   "build": [
+    1.08,
+    1.03
+   ]
+  },
+  "town2": {
+   "build": [
+    0.96,
+    0.98
+   ]
+  },
+  "town3": {
+   "build": [
+    1.03,
+    1.05
+   ]
+  },
+  "town4": {
+   "build": [
+    0.95,
+    0.96
+   ]
+  }
+ },
+ "day": {
+  "crew": [
+   "crew-blacks-0",
+   "crew-blacks-1",
+   "crew-blacks-2",
+   "crew-blacks-3",
+   "crew-blacks-4",
+   "crew-blacks-5",
+   "crew-blacks-6",
+   "crew-blacks-7"
+  ],
+  "foh": [
+   "usher"
+  ],
+  "cast": "plot"
+ }
+}

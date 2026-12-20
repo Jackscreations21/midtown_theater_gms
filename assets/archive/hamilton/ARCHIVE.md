@@ -1,0 +1,115 @@
+# The Hamilton production, archived (2026-12-19)
+
+Jack: *"can you get rid of all the hamilton stuff and decorations. dont delete them fully save them somewhere. dont build
+anything yet i just want you to start by getting rid of the hamilton stuff."* Asked how far: **"Everywhere in the game"**.
+
+Nothing was deleted. The production's data files are in this folder, its documents are in `docs/archive/hamilton/`, and all of
+its code is still in `midtown.html`, behind one switch that is off.
+
+## Bring it back
+
+1. In `midtown.html`, near the top of the module script (the banner `THE PRODUCTION SWITCH`), change
+
+   ```js
+   const PRODUCTION_KEY = null;
+   ```
+
+   to
+
+   ```js
+   const PRODUCTION_KEY = 'hamilton';
+   ```
+
+2. That is all. No file has to move back: the production's table (`PRODUCTIONS.hamilton`, just above the switch) reads every
+   file from `assets/archive/hamilton/`.
+
+To look at it without editing anything, open `midtown.html?production=hamilton`. With the key set, `?production=none` shows
+the bare page.
+
+Checked on 2026-12-19 in headless Chrome, the page with the switch on beside `main` (b724148): every check gave the same
+result (show seek-equivalent, lx 301/313, actors, follow, costumes, pit 11/11, `vanWezel.hamilton` 13/13, and the houses'
+own), and five views (VW Hamilton, Van Wezel, VW Stage, Broadway, Pit) were the same picture to the pixel.
+
+Jack's own soundtrack is not in git and was not moved: the show file still looks for it at
+`assets/audio/hamilton-soundtrack.mp3` (git-ignored there), then falls back to the YouTube uploads, as before.
+
+## What the switch turns off
+
+With `PRODUCTION_KEY = null` none of these is fetched, built, shown, played or named:
+
+| What | Where it is in `midtown.html` |
+|---|---|
+| The set on house 1's stage and its mirror on the Van Wezel's | the loader; `THE THIRD HOUSE: HAMILTON ON ITS STAGE` |
+| The lighting rig (313 units, booms, trusses, grid, towers) | `THE RIG`, `RIGGING: …` |
+| The cue list, the show clock's tracks, the music (his file, YouTube), the King George announcement, the exit music | `THE SHOW` region (`SHW_URLS`, `showLoad`) |
+| The company: blocking, props, dance, costumes | `AUTOMATIC ACTORS: …` (`ACT_URL`, `COS_URL`, `BEAT`) |
+| The follow-spot plot | `THE FOLLOWSPOTS` (`FOL_URL`) |
+| The rumble on the album's bass hits | `RUMBLE` |
+| The pit band (house 1's, and its walk into the Van Wezel's pit) | `pitTick`, `vwHamBand` |
+| The booth's operators and the cue lamps in house 1 | `THE STAGE MANAGER: THE BOOTH'S OPERATORS` (`opsBuild`) |
+| The company's dressing rooms | `CO_HOMES` |
+| The Van Wezel dressed as a Hamilton house (brick, timber, rope, lanterns, flags; the lilac oval hidden) and its "VW dress" button | `THE THIRD HOUSE: THE HAMILTON HOUSE` (`VW_HAM_DRESS`) |
+| The Van Wezel's proscenium closed to the set's opening, the lift down as a pit with its wall up at load, the "VW Hamilton" view | `vwHamFrame`, `VWHAM.pit`, `vwHamUI` |
+| Jack's three built pieces that stood on the set (box 4, box 22, copy 24 of bake 3) | `vwHamOnSet`, `vwHamHouse1` (hidden, still in `BAKED`) |
+| HAMILTON on the Midtown marquee, the page title, the header line, the set's credit, "HAMILTON · SONGS" on the desk screens, the show report's title | `ST_OURS`, the `if (PRODUCTION)` block under the switch, `deskScreenDraw`, `smReportText` |
+
+What stays with no production: every house and its works, the show clock and Show panel, the lighting engine, the actors'
+engine and Blocking panel, the stage manager's desks and calls, the Van Wezel's crew and audience. They are idle and say
+"No production loaded".
+
+## What was moved, and from where
+
+All with `git mv`, so `git log --follow` reaches their history.
+
+| Now | Was |
+|---|---|
+| `assets/archive/hamilton/hamilton-set.glb` | `assets/hamilton-set.glb` |
+| `assets/archive/hamilton/hamilton-rig.json` | `assets/hamilton-rig.json` |
+| `assets/archive/hamilton/hamilton-eos.json` | `assets/hamilton-eos.json` |
+| `assets/archive/hamilton/hamilton-show.json` | `assets/hamilton-show.json` |
+| `assets/archive/hamilton/hamilton-blocking.json` | `assets/hamilton-blocking.json` |
+| `assets/archive/hamilton/hamilton-costumes.json` | `assets/hamilton-costumes.json` |
+| `assets/archive/hamilton/hamilton-follow.json` | `assets/hamilton-follow.json` |
+| `assets/archive/hamilton/hamilton-beats.json` | `assets/hamilton-beats.json` |
+| `assets/archive/hamilton/hamilton-rumble.json` | `assets/hamilton-rumble.json` |
+| `assets/archive/hamilton/hamilton-pools.json` | `assets/hamilton-pools.json` |
+| `assets/archive/hamilton/hamilton-soundtrack-env.u8` | `assets/hamilton-soundtrack-env.u8` |
+| `assets/archive/hamilton/audio/king-george-announcement.mp3` | `assets/audio/king-george-announcement.mp3` |
+| `assets/archive/hamilton/audio/exit-music.mp3` | `assets/audio/exit-music.mp3` |
+| `docs/archive/hamilton/HAMILTON-RIG.md` | `docs/HAMILTON-RIG.md` |
+| `docs/archive/hamilton/HAMILTON-LIGHTING-STYLE.md` | `docs/HAMILTON-LIGHTING-STYLE.md` |
+| `docs/archive/hamilton/hamilton-cues-format.md` | `docs/hamilton-cues-format.md` |
+| `docs/archive/hamilton/hamilton-blocking-format.md` | `docs/hamilton-blocking-format.md` |
+| `docs/archive/hamilton/hamilton-blocking-cue-notes.md` | `docs/hamilton-blocking-cue-notes.md` |
+| `docs/archive/hamilton/hamilton-costumes-format.md` | `docs/hamilton-costumes-format.md` |
+| `docs/archive/hamilton/hamilton-dance-moves.md` | `docs/hamilton-dance-moves.md` |
+| `docs/archive/hamilton/hamilton-equipment-list.txt` | `docs/hamilton-equipment-list.txt` |
+| `docs/archive/hamilton/hamilton-game-dependency-survey.md` | `docs/hamilton-game-dependency-survey.md` |
+| `docs/archive/hamilton/hamilton-spot-audit.md` | `docs/hamilton-spot-audit.md` |
+
+One file changed as it moved: `hamilton-show.json` names the announcement, the exit music and the loudness envelope by URL,
+and those three URLs now point into this folder.
+
+The four documents with "format" in their names are still the specifications of the engines' file formats (the cue list, the
+blocking, the costumes) and the rig document is the rig file's. A new production's files follow them.
+
+## What was not moved, and why
+
+- **The code.** It is all in `midtown.html` behind the switch.
+- **`blocking.html`**, the blocking editor. It is the archived production's editor and nothing in the game links to it. It
+  stays at the repository's root (its paths are relative) and reads the files here.
+- **The generators in `tools/`** (`hamilton-rig.py`, `hamilton-cues.py`, `tools/blocking/`, `blocking-merge.py`,
+  `blocking-pools.py`, `spot-audit.py`, `pool-dump*`, `beats.html`, `rumble.html`, `hamilton-cast.json`, `hamilton-floor.json`,
+  `hamilton-moves.json`). They are untouched and still name the old `assets/hamilton-*` paths in their text. To run one
+  again, point its paths at this folder first.
+- **Jack's soundtrack** (`assets/audio/hamilton-soundtrack.mp3`): local only, never in git, left where it is.
+- **`assets/fixtures/`** (the lighting units' models), **`assets/mannequin-woman*.glb`** (the actors' body) and
+  **`assets/props/`**: the engines' own, for any production.
+- **`assets/build-textures/`** is new and is a copy, not a move: the four maps (brick, plank, post, rail) that Build mode's
+  `set:` looks took from the set's model. Jack's own pieces in house 1 (his proscenium's posts and header, the apron's
+  front) wear two of them, so the bare page fetches them from there.
+
+## Licence
+
+As before (`assets/README.md`): the set, the rig file, the Eos export and the show file derive from ETC's *Hamilton
+Programming Project*, released for **non-commercial use only**.

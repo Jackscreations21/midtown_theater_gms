@@ -2479,3 +2479,273 @@ include the place a failure would show — the corridor behind the house, not on
   the load. Halve the interval instead (8 rays).
 - **A street of lots that run back in z cannot take a building square to a slanted street** without a wedge each side (the
   street is at −16°: 89 m deep drifts 25 m east). The wedges are plain blocks of their own plan (`b.poly`).
+
+## From the Hamilton-archive round (2026-12-19)
+
+- **The set's model was also Build mode's palette.** `registerModelTextures` made the `set:` looks from the set's meshes, and
+  Jack's own pieces in house 1 (his proscenium's posts and header, the apron's front) wear `set: post` and `set: rail`. With no
+  set, `applyTexture` returns on a name it does not know and the pieces go plain, with no warning. The maps are now also in
+  `assets/build-textures/` (`registerBuildTextures`). Before taking a model out, grep `BAKED` for the looks it supplies.
+- **The show's data is fetched at the end of `buildLightsPanel`, not when the Show panel opens** (the region's comment says
+  "lazily"). A check run the moment the loader hides says "not loaded"; wait for `MIDTOWN.show.state.loaded` and for
+  `MIDTOWN.actors` / `MIDTOWN.follow` to exist. With no production, `MIDTOWN.show.production === null` is the sign instead.
+- **`ghost.check()` fails in headless Chrome on main** ("Theatre 2 on changed Stage 1's view"). It was recorded as PASS from
+  the hidden Browser pane, where no frame is drawn. Compare against main in the same browser before calling a failure yours:
+  serve `git archive <main>` from a scratch folder on a second port and run both side by side.
+- **A check's result on the old page turns up in the next page's console capture.** `Runtime.enable` replays the console
+  messages the tab already holds, so a "warning at load" can be the last page's `check()`. Clear the list at `Page.navigate`.
+- **A `//` comment added after an opening `{` on a one-line arrow body comments out the rest of the body.** The page then stops
+  at "Loading the house…" with one SyntaxError and no line you would look at. `node --check` on the module script (cut out of
+  the HTML, with as many blank lines before it as the HTML has) names the line in a second.
+- **Writing `midtown.html` can fail once with "Invalid argument"** while OneDrive or the Browser pane has it open. Test that
+  the file opens for update before opening it for writing (which empties it), and retry.
+- **`python -I` hides the user's site-packages** (Pillow lives there on this machine): run a script that needs it without
+  `-I`, and only on files you made.
+
+## From the Understudy phase-1 round (2026-12-19)
+
+- **"Is there a production?" was asked three ways:** `PRODUCTION` (truthy), a field of it (`PRODUCTION.rig`), and
+  `SHW_URLS.show`. A production with no set and no rig (The Understudy, phase 1) is truthy with every field missing:
+  `PRODUCTION ? PRODUCTION.rig : null` gives `undefined`, not `null`, and the bare `PRODUCTION` tests would have called house
+  1's operators and shown Jack's set pieces. What is house 1's or the mirror's asks for `PROD_H1`; a file asks `PRODUCTION &&
+  PRODUCTION.x || null`.
+- **`showMatchAll` clears `SHW.files` and revokes every URL in it.** Files put there by code (a playlist's own) vanish on the
+  next "Load album audio…" unless they are re-seeded inside it (`undFiles`), and a non-blob URL must not be revoked.
+- **`showUI(false)` redraws only when the show's second changes.** With the clock held (the intermission's countdown) nothing
+  on the panel moves unless the caller forces it once a second.
+- **With `PROD_H1` null `vwHamHouse1` hides `LX.group` on every frame, in the Van Wezel too,** and `lxDepthPass` returns early
+  when it is hidden: no beam, pool or glare of the engine is drawn anywhere. The Van Wezel's own lights must be exempted there
+  before anything of the engine can be seen on its stage.
+- **`VW_BACK.stairs.SR` is at x 61.8–63.0, which is stage LEFT** (stage right is +x in the Van Wezel); `.SL` (91.0–92.2) is the
+  stage-right stair, the one the crew climbs. The labels are the model's.
+- **node is on this machine now** (`C:\Program Files\nodejs`): cut the module script out of the HTML (as many blank lines
+  before it as the HTML has) and `node --check` it after every edit.
+- **A fresh headless profile asks for `/favicon.ico`** and logs its 404: the browser's, not the page's.
+
+## From the Understudy phase-2 round (2026-12-19)
+
+- **A FOH unit aimed at a point high over the deck hits the wall above the proscenium opening.** The lighting file hangs the
+  FOH mover pipe at world y 11.45, 1.2 m in front of the Van Wezel's proscenium face (opening head y 10.30), and focuses its
+  movers at points 5.4 m over the deck: every beam landed on the plaster a metre from its lens and the audience saw two big
+  flat lilac discs (the lenses' glare, facing them). `undFocusClear` (THE UNDERSTUDY'S LIGHT) brings such a focus down at
+  load until the beam clears the head by 0.3 m. Look for it with `lx.beam(id).hit` and its `dist`: a lit unit landing
+  within 2 m of its lens is aimed into the building.
+- **`MIDTOWN.lx.all()` with no argument sets every lamp's level to `undefined`.** Do not call it to list units; use
+  `lx.units`.
+- **`show.evenCheck()` returns a Promise**: a checks script that does not await it reports `{}`.
+- **Headless Chrome via `tools/cdp-eval.py`-style clients: `Log.enable` replays the profile's earlier entries** (the favicon
+  404) on every new connection; it is one old entry, not a new error each time.
+- **A `// comment` spliced into the middle of a one-line `for` header comments out the rest of the line.** node --check finds it
+  as an unmatched brace many lines later. Put such notes at the end of the line.
+- **The scratchpad is shared with the other agents of the session.** Another helper wrote its own `cdp.py` over the builder's
+  mid-session; keep scripts in a subfolder of your own.
+- **Adding a THREE light to the scene recompiles every lit material's shader** (the light count is part of the program):
+  the stage door's lamp is an unlit box, not a PointLight.
+- **Seeking to the end of Act One's last item lands in Act Two's lead-in, not in the interval** (`showSeekT` gives the lead-in
+  to the next track, and the hold only happens when the clock RUNS out). To reach the interval: seek half a second before the
+  end and play.
+- **`python -I` ignores PYTHONIOENCODING**: a cp1252 console dies on a "→" in the output; reconfigure stdout in the script.
+
+## From the Understudy watch-through (2026-12-19/20, the stage manager)
+
+- **Appending a `// comment` to a REPLACED part of a one-line statement comments out the rest of that line.** Three times in
+  one round (a `chain(…)` of the stage door's ways lost its second half and `prop-table-sr` vanished from the graph; a
+  `const …, cur = …` lost `cur`): `node --check` catches only the cases that break the syntax. Put the note on its own line
+  above, and let `vanWezel.day.check()` (it lists places the ways do not know) run after any edit of the ways.
+- **`!m.blending` is false for every three.js material** (NormalBlending is 1). The scenery's dimming list filtered on it and
+  collected nothing, so "the stage dims with its light" never ran and nobody noticed. Test the list's size, not the look.
+- **The show takes the WORK LIGHT to 0 at Play** (`LX_API.work(0)`): it is the scene's hemisphere, the only light a lit
+  (Standard) material has besides the engine's pools. A set built of lit materials goes black in any dim cue. The
+  Understudy keeps a floor that follows the cue (`undWorkFloor`).
+- **The costumes share ONE vertex-coloured material** (`cosMat`): an emissive fill (`m.emissive = colour × k`) reaches only the
+  plain per-colour bodies, and on a vertex-coloured material it would add one flat colour. The fill is a shader term
+  (`COS_FILL`) over `diffuseColor` (which carries the vertex colour).
+- **The show at its top, paused, is on the OVERTURE's first cue** (the preshow cues sit in the lead-in): a cue-carried house
+  level there is 0. The preshow's house has to be read from the first cue explicitly.
+- **The Van Wezel's audience leaves only through an open stalls door**; with them shut after the curtain the house sat on
+  through the exit forever.
+- **Checks straight after `show.stop()`**: the scenery's state (and the walk's grid) follow on the next frame, so
+  `vanWezel.check()`'s route can meet Act One's set on the deck and fail. Wait a second of frames first.
+- **A Raycaster over the whole scene throws on a Sprite unless `raycaster.camera` is set.** (And the page's three.js is the
+  CDN's 0.160 module now, not r128: `Box3.setFromObject` wants a real Object3D.)
+- **"Pure function of the clock" crowds still need a speed limit.** The changeover's crew followed pieces sampled 5 s apart, in
+  the file's order: 7–31 m jumps. Sort by time, sample at 1 s, and cap the drawn body's speed (`UND_SCEN.catch`) with a snap on
+  a seek. Find these with a sweep of the clock in small steps measuring each body's step (the watch-through's `jumps2.js`
+  pattern), not with stills.
+- **People on one node**: a place in a task list is a POINT; 11 crew "on the stage" stood in one body. Any shared place wants
+  a spot per person (`undSpot`), and a spot on the deck wants clearing of the set's pieces for the state the set is in.
+
+## From the Understudy lighting designer's pass (2026-12-20, THE UNDERSTUDY'S AIR)
+
+- **A `// note` appended to a replaced statement inside a one-line `for (…) { …; … }` comments out its closing brace** — again.
+  node --check then reports "Identifier 'B' has already been declared" twenty thousand lines later (the function never closed, so
+  its `const`s are top level). Never append a comment to a replaced fragment; put it on its own line.
+- **Python on Windows writes `\r\n`**: `open(p, 'w')` turned every line of `midtown.html` into CRLF (git normalised the diff, the
+  file on disk was not). Write with `newline='\n'`.
+- **The deferred light has no shadows.** A source in the wing behind the dock wall lit the wall's onstage face as brightly as if it
+  stood in front of it. Put wing sources onstage of the walls as spots aimed away from them, and keep ranges short.
+- **The pools lift a very dark texture ×4** (a stage deck reads ~7 %): a soft source over the whole deck lit through that lift
+  flooded the floor in the look's colour. The air pass lifts by ×2 at most.
+- **A scenery lamp that is a string or an instanced set reports the group's ORIGIN as its position** (hd-hanging-lamps, the
+  festoons, the Christmas strings: 0, 0, 0 = downstage centre). Skip a lamp at the origin; skip a lamp whose mesh (or a parent) is
+  hidden — the other act's lamps keep their level while flown out or struck.
+- **The lighting file's colour names are at its root (`colours`, rgb 0…100), not in `atmos`**: a name that was not found fell back
+  to white and every coloured source drew white.
+- **Testing a pass by hiding its mesh from the console proves nothing**: the per-frame tick shows it again before the next drawn
+  frame. Zero its gain (`show.light._air.d.gain`) instead.
+- **three 0.160's `copyFramebufferToTexture` takes (position, texture)**; later versions swapped them.
+- **The interval's frame rate halves with the air on** (107 → 57 headless): the air forces the depth/albedo pass, and the
+  changeover draws ~1,300 meshes, so the scene is drawn twice. `show.light.quality(0)` is the escape.
+- **The blocking's props are boxes unless the production models them** (`undPropModel`): a 0.7 × 1.5 m coat or a work light on its
+  stand read from the house as a blank white panel once the rest was lit.
+
+## From the Understudy movement programmer's pass (2026-12-20)
+
+- **A backtick in a comment inside a GLSL template literal ends the template.** The page then dies with "Unexpected identifier"
+  at the shader's line. Never write `x` (backticked) in a shader comment.
+- **A shader that never compiles logs one error and the pass silently draws nothing.** The air's haze had a second `o` and
+  never ran; everything after it was tuned without it. Read the console of a fresh load for `VALIDATE_STATUS false`.
+- **A masked blend needs the move before to fade on its own clock.** A walk-cycle entry that gives only the upper body (and only
+  as she walks) dropped the move before it in one frame; and a move cut short in its blend-in jumped to all of it when the next
+  began. Weigh the previous move by its own blend-in and blend-out, not by the current one's.
+- **Anything tied to walking speed jumps when she stops** (the speed falls to 0 in a frame or two): a held arm scaled by it
+  swung 0.8 rad in a frame. Hold poses outright.
+- **Measure motion with a sweep, not stills:** `MIDTOWN.actors.und.at(T)` poses every body without rendering; 30 Hz over the
+  whole show takes seconds and finds pops (joint speed > 30 rad/s), head snaps and sliding feet that no still shows.
+- **The actors' update is cheap (0.6 ms); their draw calls are not.** 25 bodies were 614 meshes, drawn twice (the air's depth
+  pass). Count `renderer.info.render.calls` with the group hidden before optimising the update.
+- **Parts hidden by layer, not by `visible`:** a part made invisible hides what hangs on it (a prop in her hand); the camera's
+  layer test is per object, so a part on another layer is skipped and its children still drawn.
+
+## From the Understudy code review (2026-12-20)
+
+- **A check that reads the wrong field passes for ever.** `vanWezel.scenery.check()` read `own.pass`; scenery.js's `check()`
+  returns `ok`. `undefined !== false` is true, so it printed PASS whatever it found. When wrapping another module's check, test the
+  wrapper with a deliberately failing case once.
+- **three 0.160 culls and raycasts a SkinnedMesh by ITS OWN `boundingSphere`** (computed once, from the first pose it is seen in),
+  not the geometry's. Setting `geometry.boundingSphere` does nothing for it; set `mesh.boundingSphere`.
+- **A shared scratch object returned from a function leaks fields between callers** (`udP` in `undPersonPose`): an early return
+  that skips a field's assignment hands the next reader the previous person's value. Reset every field at the top.
+- **An index into one list used for another** (`crew[ri % n]` for a list of role ids) reads plausibly and is wrong for every
+  entry. Look the id up.
+- **A Blob per recording is 44 MB over the evening**, and `showMatchAll` does not revoke the ones with `src`; revoke on reload and
+  hold only the items about the clock.
+- **"Download" of an edited production file must write back what the editor does not edit** (its top-level keys, each actor's
+  extra keys, the business fields) — and not what another layer added at run time (the choreographer's waypoints).
+- **Stills of a fast move miss its peak.** A kick at 144 bpm is at the top for under 0.1 s; frames 0.2 s apart showed only knees.
+  Measure the peak (the ankle's height swept at 100 Hz) before judging from a strip, and hold a kick's peak over two keys.
+- **The air's look trims and the global `gain` act on the same light:** body light is `gain.body × look.body` (the look field is
+  new: `body`, default 1). Trim an act's looks there, not with `gain`, or Act One moves too.
+- **A hidden tab runs the audio but not the frames.** Recordings play on and their `ended` events still move the evening item to
+  item, but every stretch counted off `dt` (a lead-in, Act One's tail, the intermission, a silent item) stops dead, so the
+  evening came back held at the interval with the hall's clock long past; at 1.5 fps (the pane behind) `dt` is clamped at 0.1
+  and the interval took ~100 minutes. Don't reach for `setTimeout`: the frame that comes back measures the wall time `dt` did
+  not cover and walks the evening forward through the same steps (`undCatchUp`), owing time only from the later of the last
+  frame and the last audio event — while a recording plays, the recording is the clock and nothing is owed. Test by stalling
+  `requestAnimationFrame` from the console, not by sleeping the main thread (that delays the audio events too).
+- **Pause in a lead-in is not the preshow.** "At the top" was `lt ≤ 0`, which is the whole 10 s lead-in: Pause there brought
+  the house music back. The top is `lt ≤ −pre`. A fetch with no timeout freezes a clock that waits for it: abort on a stall
+  counted from the tick, retry, then let the item run its known length silent.
+
+
+- **Light layers added after tone mapping clip to flat white (2026-12-20).** Every Understudy light layer (pools quad, air, haze, beams, glare, bloom) is added in display space; on the 8-bit canvas their sums stopped at 1.0 and whole surfaces went white. Fixed by THE HEADROOM (`undRender`): a half-float target flagged `isXRRenderTarget` so r160 still applies ACES + sRGB into it, auto-exposure, then a hue-keeping Reinhard shoulder. Any sprite that hides itself in render targets must allow that target (`!t.isXRRenderTarget`).
+- **A "watch it" button that plays the interval fast makes people sprint (2026-12-20).** The header's Set buttons play the changeover by hand (`USC.man`); at 90 s for a 15-minute interval the crew ran at ten times speed. Offer real speed, and name the speed on the button.
+- **Extra shadow passes that render `scene` re-link every lit material (2026-12-20, the looks pass).** Three keys a render state by the SCENE, not the camera: a depth pass of `scene` through a camera on its own layer collects no lights, the light-state version bumps, and the next main pass rebuilds every lit material's program state. Put every light on the pass's layer too (`USH.lightScan`). Also: hide the branches with no casters for the pass (the traversal was most of a map's cost), set `scene.matrixWorldAutoUpdate = false` for it, and hold `shadowMap.needsUpdate` so the pass does not eat the real shadow update.
+- **r160 `ivec2` uniforms want an Int32Array, and loops want `textureLod` (2026-12-20).** An `ivec2` uniform given a `THREE.Vector2` uploads nothing (the int setters index `v[0]`). On ANGLE/D3D a `texture2D` inside a loop with a `break` logs "gradient instruction used in a loop" — a console warning: sample with `textureLod(…, 0.0)` there.
+- **A setting changed between two `MIDTOWN.frame()` calls may not show in the second (2026-12-20).** `frame()` only draws; the air's per-frame state (`undAir`: gloss, effects, looks) is set by the page tick. An A/B capture must wait a `requestAnimationFrame` after the toggle, or both pictures are the same.
+
+## From the lag pass and the polish round (2026-12-20)
+
+- **Measure on the real GPU, and read where the time goes before guessing.** Headless Chrome with `--use-angle=d3d11 --enable-gpu
+  --ignore-gpu-blocklist --disable-gpu-vsync --disable-frame-rate-limit` renders on the laptop's RTX 5060 (check
+  `WEBGL_debug_renderer_info`); a CDP `Profiler` run over 10 s of frames gives ms/frame per function. The show was **CPU-bound on
+  draw calls** (3,500 a frame; three's per-draw work — setProgram, uniform uploads, projectObject — ~2 µs each), not the GPU.
+- **The pools' depth pass draws the scene a second time.** Every draw you add costs twice in the Understudy (the albedo/depth pass and
+  the main pass), three or four times on a stage pool's shadow map. Count `renderer.info.render.calls` with `autoReset = false`
+  around one `MIDTOWN.frame()`, and per pass by wrapping `renderer.render`.
+- **A part-built body is ~19 draws.** The day's people were 16 rigid part meshes + 3 costume pieces each (557 draws for 31 of them);
+  `cosSkin` makes a dressed body one SkinnedMesh with its parts as the bones (parts on UND_HIDE: layers do not inherit, so what
+  hangs on a part still draws). Use it for any new body.
+- **A material shared by a Mesh and an InstancedMesh or a SkinnedMesh re-chooses its program at every switch** (getProgram →
+  getParameters, ~5 µs each). So does a transparent DoubleSide material (three draws it twice, back then front, and bumps
+  `material.version` both times: `needsUpdate` from inside `renderObject`). Find them by wrapping `renderer.renderBufferDirect` and
+  comparing `renderer.properties.get(material)` with the object. Fixes: the albedo pass keys its materials by kind; thin/glass/additive
+  two-sided materials get `forceSinglePass` (THE LAG PASS scans now and then).
+- **`renderer.render(scene)` walks every matrix (9,000 objects, ~1.1 ms) each call.** Two full passes a frame walked it twice; the
+  main pass now skips it when the depth pass of the same frame already did (`LXDEP.fresh`, `undMainPass`). Anything that moves an
+  object between the two passes must call its own `updateMatrixWorld`.
+- **Per-frame `scene.getObjectByName` is a whole-scene search** (0.3 ms): cache the object while it still has a parent.
+- **A head re-aimed by snapping every frame is "not moving" to the engine:** the rock layer sets pan = panTo, so each head re-cast its
+  12-ray depth band every frame (3.4 ms in Act Two) and its landing ray (more). `lxDrawRec` now treats a head aimed again this
+  frame as moving (the plane estimate) and casts the band once it holds still (`LX_CASTB.settle`); past 0.8 ms of casts a frame a
+  moving head lands on the plane of its last real landing for up to 6 frames (`LX_CASTB`).
+- **The first Play compiled 28 programs in the frame (~5 s frozen on D3D)** — what is not visible at load is not in the load's
+  `compileAsync` (it takes only visible objects): the day's people, fingers and faces (made on first need), the air's passes, the
+  depth pass's albedo variants. `perfWarm` compiles every mesh's program, seen or not, through a stand-in of its own kind in a scratch
+  scene (`compileAsync(scratch, camera, scene)`: the real scene's lights, so the keys match), with the render target set as the pass
+  that draws it (a linear target for the albedo pass: `outputColorSpace` is in the key). Left: ~0.9 s at the first Play.
+- **A face shell is part of the head for the light.** Its skin drawn over the head showed the triangle cut as patches under coloured
+  light (the shell lit a hair differently), and in the depth pass the shell's albedo became what the light landed on (a pale head went
+  salmon). The shell now draws only its features (`discard` elsewhere) and is hidden from the albedo pass (`userData.faceShell`).
+- **actUpdate runs only when the show's time changes**, and faces and fingers are made there by the camera's distance: with the show
+  paused (photo mode) a camera walked up to a performer found her faceless. A camera 2 m from the last pose re-poses.
+- **Glow planes behind a box face are never seen:** the back bar's two warm glows sat at db + 0.083, inside the page's own dark panel
+  (db + 0.08 … 0.10). Put a dressing plane in front of the face it dresses, and look at it.
+- **`MIDTOWN.lx.check()` depends on what has been shown before it** (73 / 73 on a fresh load; 34 / 73 after the camera has been in
+  the Van Wezel's stalls or after `scenery.check()` has run — the same at ea358a2 and 75db326): the FOH pros-pipe units then land
+  ~2.6 m from the lens on something at y ≈ 8 over the proscenium. Not a regression of the lag pass. **Found in polish round 2**: the
+  collision grid built without the stage's set (see that round below).
+
+## From the Understudy's polish round 2 (2026-12-20)
+
+- **A gate that hides a group by `.visible` takes it out of the collision grid at the next rebuild — and puts nothing back until
+  one.** The Understudy's scenery root is hidden while the camera is outside the hall; the page loads outside, so the grid was
+  built without the stage's set (1.07 M triangles instead of 1.42 M) and the pools landed through the dock and the risers until
+  something else rebuilt it. `lx.check()`'s scale step rebuilds it (placeSet), so the check read 34 / 73 "back at real size it lands
+  2.6 m from where it did" — that was the before/after of two different grids, not a scale fault. A gate-hidden group is now
+  `userData.gateHidden` (colliderMeshes treats the stage under it as shown). Do NOT let the house dressing in the same way: the
+  audience finds its rows' walkway floors on the grid at load (14 → 12 / 14 with it in).
+- **Moving scenery is not a fixed surface.** The show curtain flown out at 8 m stood in the FOH pros pipe's beams in the grid;
+  `userData.noCollide` (on the piece or a parent) keeps a flown / travelling piece out.
+- **To find what a beam lands on, raycast the scene from the lens** (`lens.matrixWorld`: origin col 3, beam −col 2) with a
+  `Raycaster` whose `camera` is set (Sprites throw without it) and print each hit's parent chain. The grid stores triangles only.
+- **`MIDTOWN.show.pause()` toggles.** A capture helper that calls it unconditionally resumes a paused show every other call — A/B
+  pictures taken "at the same moment" then differ in pose. Pause only `if (MIDTOWN.show.state.playing)`.
+- **Extra bones in a dressed body's skeleton are free** (one bone texture per skeleton; the shader is unchanged): THE SWING adds four
+  sway bones, children of the part a loose thing hangs from, with their own boneInverse at the pivot; loose vertices share their weight
+  between their part and the sway bone. `actors.check()` compares only RIG_NAMES parts, but keep anything on a bone a pure function
+  of T anyway (sample the pure pose at T − jΔ, never last frame).
+- **A turn on the spot is walking too, for the foot lock.** The tango follow turned 1.2 rad/s with 0.1 m/s of travel: her distance
+  walked barely moved, her planted feet twisted under her, and her speed hovering round the gait's fade made the lock jump 1–15 m/s.
+  Count radians × a foot's arc (UND_PIVOT.r) into the distance and the speed.
+- **A shader attribute a geometry may lack needs a default** (`material.defaultAttributeValues.aFur = [0]`): a disabled attribute
+  array reads whatever generic value the slot last had from another program.
+
+## From the booth pass (2026-12-20; the owner: "it lags out when i try to go in the booth")
+
+- **In three 0.160 a render target is a second set of programs.** `getParameters` keys every program by its target: any target that
+  is not `isXRRenderTarget` is "linear, no tone mapping", whatever its texture's `colorSpace`. The Van Wezel booth's seven show
+  cameras drew into plain targets, so the first step into the booth compiled the whole visible scene again in one frame (111
+  programs: 12 s on a warm page, 76 s on the first run). Flag such a target XR as THE HEADROOM's is (`rt.isXRRenderTarget = true`,
+  texture `SRGBColorSpace`) and the canvas's own programs draw it; with 8-bit storage give it `internalFormat = 'RGBA8'` (an sRGB8
+  target would encode the encoded picture again) and show it with a material that skips `colorspace_fragment`.
+- **A texture is uploaded the first time a drawn thing uses it.** Stepping into the booth uploaded 175 (its gear, and everything the
+  window and the monitors see — the basement, the crew way's 1024×3840 sign, Carol Morsani's): two frames of ~0.8 and ~1 s.
+  `compileAsync` does not upload textures; `perfWarm` now queues every unsent texture and `perfTick` sends them ≤ 3 ms a frame.
+- **A chained `onBeforeCompile` puts its patch in the key, in the order it was applied.** THE WORKLIGHTS' and Theatre 2's scans patch
+  each lit material when they find it, in either order and sometimes a frame apart, so a face or a hand made in front of the camera
+  compiled up to four programs (bare, one patch, both in either order) — and the warm-up's stand-ins, never in the scene, were never
+  patched, so they warmed nothing. `perfWarm` warms faces and hands under all five patch states, pre-patches the day's and the
+  costumes' shared materials (worklight first, so their order is fixed), and warms those on a plain mesh as well as a skinned one.
+- **A second view of the scene repeats everything that is the camera's, and only that.** A booth monitor's picture ran the pools'
+  depth pass for its camera (needed: the pools are screen-space) but also the stage pools' shadow maps (the lights' own, already made
+  this frame) and the 9,000-object matrix walk twice; `LXDEP.mon` skips the shadow pass, the scene's matrices are not walked again.
+  Seven monitors drawn in the frame you enter was ~100 ms: they now come fresh one at a time, never two within `VWM.gap` frames, not
+  while the row is out of view, at `VWM.hz` a second shared round them (half at 'lite', stopped at 'lighter' — each keeps its last
+  picture). `MIDTOWN.vanWezel.showCam.set({hz, gap})` for measuring.
+- **Frustum culling does not know about walls.** From the booth the camera's frustum takes in Theatre 2's set and rig, house 2, the
+  understage, Midtown's doors and lobby, Carol Morsani — ~900 draws a pass, twice a frame, none of it visible. THE BOOTH'S CULL
+  (`vwMonCull`) hides every top-level group (or a child of a big mixed one such as `doors`) whose box misses `VWM.hall` for the
+  drawing only, and shows it again straight after, so the collision grid and the scans never see it hidden. Its box test skips
+  lights, skinned bodies (a skinned mesh's box is its bind pose at the origin: `vw crew`'s box is 0.4 m wide at x 0), instanced
+  meshes and points — and the Van Wezel GLB's own box runs from x 30 to 136, so the hall's box is written out.

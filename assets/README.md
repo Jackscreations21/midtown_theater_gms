@@ -4,6 +4,64 @@ Delivered set models go here: `bj-<set>.glb` (and `bj-dress-<dressing>.glb`), mo
 A missing file is a NORMAL state — the game falls back silently and the built stand-in keeps playing.
 Each delivered model lands via its own PR: scaled, placed, walkables wired, budgets verified, suites green.
 
+## Archived: the Hamilton production (2026-12-19)
+
+Jack: "can you get rid of all the hamilton stuff and decorations. dont delete them fully save them somewhere"; "Everywhere in
+the game". Every `hamilton-*` file described below, the King George announcement and the exit music are now in
+**`assets/archive/hamilton/`** (the two recordings in its `audio/`), moved with `git mv`; `midtown.html` ships with no
+production and fetches none of them. `assets/archive/hamilton/ARCHIVE.md` lists every file, where it was, and the one-line
+switch that brings the production back. The entries below are kept as they were written: read `assets/hamilton-…` as
+`assets/archive/hamilton/hamilton-…`.
+
+`build-textures/` (`brick.png`, `plank.png`, `post.png`, `rail.png`) — the four maps of Build mode's `set:` looks, copied out
+of the archived `hamilton-set.glb` (this project's own generated brick and wood, `tools/blender/hamilton_set.py`; not ETC's
+geometry). Fetched only when no production is loaded: Jack's own pieces in house 1 wear `set: post` and `set: rail`.
+
+## The Understudy (2026-12-19 on: the shipped production)
+
+- `understudy-*.json` — Jack's own musical as data (running order, set, lighting, blocking, choreography, crew and cast,
+  costumes, house dressing). The project's own work; no lyric is in any file (`docs/superpowers/specs/2026-12-19-the-understudy-design.md`).
+- `understudy/scenery.js` — the set and the house dressing, built in code (the project's own). Its textures and models are
+  third-party, all **CC0 1.0** (Poly Haven and ambientCG): two models (`metal_office_desk`, `plastic_monobloc_chair_01`, both
+  Poly Haven) and 14 texture sets (`acg_Bricks088`, `acg_Metal009`, `acg_Rubber004`, `acg_SheetMetal001`, `acg_Snow014`,
+  `black_painted_planks`, `dirty_carpet`, `hessian_230`, `metal_plate`, `painted_metal_shutter`, `plywood`, `rubber_tiles`,
+  `velour_velvet`, `wood_floor_worn`). Every one, with its source and author, is in **`understudy/CREDITS.md`** (and
+  `understudy/models/manifest.json`); CREDITS also keeps the rows of the models and the seven texture sets evaluated and then
+  removed, which are not in the repository.
+- `audio/understudy/*.mp3` (41 files) — the production's recordings; see "The Understudy's recordings" below.
+
+## The Understudy's recordings (`audio/understudy/`, 41 files)
+
+**Made for this project by the owner (Jackscreations21) with Claude**, and COMMITTED (`.gitignore` excepts this folder; his
+Hamilton soundtrack still never is). What they are:
+
+- `und-01` … `und-19` (19 files) — the musical numbers;
+- `und-spoken-act1-scene1…9`, `und-spoken-act2-scene1…6` (15 files) — the spoken scenes between them;
+- `und-pre-01` … `und-pre-07` (7 files) — the house music before the show and in the interval.
+
+How they were made:
+
+- **Instrumental parts** were rendered from MIDI with the **GeneralUser GS** SoundFont by S. Christian Collins (the copy used carries v2.0.3, licence v2.0)
+  (http://www.schristiancollins.com). Its licence (v2.0) allows use "without restriction for your own music creation,
+  private or commercial", and says the samples it contains allow full use in music production, recordings sold for profit
+  included. The author also notes he cannot be fully certain where every sample came from (see the licence's own text,
+  shipped beside the SoundFont). The SoundFont itself is not in this repository; only the rendered audio is.
+- **Sung vocals** were generated with **ACE-Step 1.5**.
+- **Spoken scenes** were voiced with **Kokoro TTS**.
+- **Not confirmed here:** the licence terms of ACE-Step 1.5 and of Kokoro (its model and voices) for generated output were
+  not checked when this section was written (2026-12-20) — read each project's own licence before anything here is sold or
+  distributed beyond this repository.
+
+What is in them:
+
+- Every number is an **original composition** for *The Understudy*, or a **public-domain tune** in a new arrangement: the
+  house music is carols and classics (Carol of the Bells, God Rest Ye Merry Gentlemen, Pachelbel's Canon in D, Ode to Joy,
+  Für Elise, O Come O Come Emmanuel, What Child Is This), and `und-11` is built on Beethoven's Fifth.
+- **No Trans-Siberian Orchestra recordings or arrangements are included.** The script cues two real recordings after the
+  show; they are another band's, are deliberately NOT in the repository, and the game plays nothing there
+  (`undClosingCues()`; `docs/understudy-show-format.md`, `closing.note`).
+- No lyric text is in any data file (the spec, `docs/superpowers/specs/2026-12-19-the-understudy-design.md`).
+
 ## Third-party models
 
 `midtown-auditorium.glb` — NOT yet wired into the game. Built from `source/midtown/scene.gltf` by

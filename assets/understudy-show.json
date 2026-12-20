@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "title": "The Understudy",
+  "preshow": {
+    "tracks": [
+      {
+        "file": "assets/audio/understudy/und-pre-01-carol-of-the-bells.mp3",
+        "seconds": 120.0
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-02-god-rest-ye-merry.mp3",
+        "seconds": 128.0
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-03-canon-in-d.mp3",
+        "seconds": 113.7
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-04-ode-to-joy.mp3",
+        "seconds": 120.0
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-05-fur-elise.mp3",
+        "seconds": 103.6
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-06-o-come-emmanuel.mp3",
+        "seconds": 114.3
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-07-what-child-is-this.mp3",
+        "seconds": 130.9
+      }
+    ],
+    "loop": true,
+    "gain": 0.35,
+    "seconds": 830.5
+  },
+  "intermission": {
+    "minutes": 15,
+    "tracks": [
+      {
+        "file": "assets/audio/understudy/und-pre-01-carol-of-the-bells.mp3",
+        "seconds": 120.0
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-02-god-rest-ye-merry.mp3",
+        "seconds": 128.0
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-03-canon-in-d.mp3",
+        "seconds": 113.7
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-04-ode-to-joy.mp3",
+        "seconds": 120.0
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-05-fur-elise.mp3",
+        "seconds": 103.6
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-06-o-come-emmanuel.mp3",
+        "seconds": 114.3
+      },
+      {
+        "file": "assets/audio/understudy/und-pre-07-what-child-is-this.mp3",
+        "seconds": 130.9
+      }
+    ],
+    "loop": true,
+    "gain": 0.35
+  },
+  "acts": [
+    {
+      "act": 1,
+      "seconds": 1526.4,
+      "items": [
+        {
+          "id": "und-01",
+          "kind": "song",
+          "title": "Overture: Forty-Seven Trucks",
+          "file": "assets/audio/understudy/und-01-overture.mp3",
+          "seconds": 162.2,
+          "order": 10,
+          "instrumental": true
+        },
+        {
+          "id": "und-02",
+          "kind": "song",
+          "title": "Load-In",
+          "file": "assets/audio/understudy/und-02-load-in.mp3",
+          "seconds": 134.6,
+          "order": 20
+        },
+        {
+          "id": "und-spoken-act1-scene1",
+          "kind": "scene",
+          "title": "Act One, Scene 1",
+          "file": "assets/audio/understudy/und-spoken-act1-scene1.mp3",
+          "seconds": 65.6,
+          "order": 25
+        },
+        {
+          "id": "und-03",
+          "kind": "song",
+          "title": "I Am the Lightning",
+          "file": "assets/audio/understudy/und-03-i-am-the-lightning.mp3",
+          "seconds": 108.7,
+          "order": 30
+        },
+        {
+          "id": "und-spoken-act1-scene2",
+          "kind": "scene",
+          "title": "Act One, Scene 2",
+          "file": "assets/audio/understudy/und-spoken-act1-scene2.mp3",
+          "seconds": 37.3,
+          "order": 35
+        },
+        {
+          "id": "und-04",
+          "kind": "song",
+          "title": "Under the Stage",
+          "file": "assets/audio/understudy/und-04-under-the-stage.mp3",
+          "seconds": 211.6,
+          "order": 40
+        },
+        {
+          "id": "und-spoken-act1-scene3",
+          "kind": "scene",
+          "title": "Act One, Scene 3",
+          "file": "assets/audio/understudy/und-spoken-act1-scene3.mp3",
+          "seconds": 19.2,
+          "order": 45
+        },
+        {
+          "id": "und-spoken-act1-scene4",
+          "kind": "scene",
+          "title": "Act One, Scene 4",
+          "file": "assets/audio/understudy/und-spoken-act1-scene4.mp3",
+          "seconds": 21.3,
+          "order": 48
+        },
+        {
+          "id": "und-05",
+          "kind": "song",
+          "title": "The Story So Far",
+          "file": "assets/audio/understudy/und-05-the-story-so-far.mp3",
+          "seconds": 122.2,
+          "order": 50
+        },
+        {
+          "id": "und-spoken-act1-scene5",
+          "kind": "scene",
+          "title": "Act One, Scene 5",
+          "file": "assets/audio/understudy/und-spoken-act1-scene5.mp3",
+          "seconds": 17.0,
+          "order": 58
+        },
+        {
+          "id": "und-06",
+          "kind": "song",
+          "title": "More Fog",
+          "file": "assets/audio/understudy/und-06-more-fog.mp3",
+          "seconds": 123.2,
+          "order": 60
+        },
+        {
+          "id": "und-spoken-act1-scene6",
+          "kind": "scene",
+          "title": "Act One, Scene 6",
+          "file": "assets/audio/understudy/und-spoken-act1-scene6.mp3",
+          "seconds": 46.2,
+          "order": 68
+        },
+        {
+          "id": "und-07",
+          "kind": "song",
+          "title": "Artistic Differences",
+          "file": "assets/audio/understudy/und-07-artistic-differences.mp3",
+          "seconds": 80.1,
+          "order": 70
+        },
+        {
+          "id": "und-spoken-act1-scene7",
+          "kind": "scene",
+          "title": "Act One, Scene 7",
+          "file": "assets/audio/understudy/und-spoken-act1-scene7.mp3",
+          "seconds": 41.9,
+          "order": 78
+        },
+        {
+          "id": "und-08",
+          "kind": "song",
+          "title": "Somebody Who Knows the Part",
+          "file": "assets/audio/understudy/und-08-somebody-who-knows-the-part.mp3",
+          "seconds": 100.9,
+          "order": 80
+        },
+        {
+          "id": "und-spoken-act1-scene8",
+          "kind": "scene",
+          "title": "Act One, Scene 8",
+          "file": "assets/audio/understudy/und-spoken-act1-scene8.mp3",
+          "seconds": 31.1,
+          "order": 88
+        },
+        {
+          "id": "und-09",
+          "kind": "song",
+          "title": "Not Me",
+          "file": "assets/audio/understudy/und-09-not-me.mp3",
+          "seconds": 179.0,
+          "order": 90
+        },
+        {
+          "id": "und-spoken-act1-scene9",
+          "kind": "scene",
+          "title": "Act One, Scene 9",
+          "file": "assets/audio/understudy/und-spoken-act1-scene9.mp3",
+          "seconds": 24.3,
+          "order": 95
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "seconds": 1213.4,
+      "items": [
+        {
+          "id": "und-spoken-act2-scene1",
+          "kind": "scene",
+          "title": "Act Two, Scene 1",
+          "file": "assets/audio/understudy/und-spoken-act2-scene1.mp3",
+          "seconds": 40.8,
+          "order": 98
+        },
+        {
+          "id": "und-10",
+          "kind": "song",
+          "title": "Places",
+          "file": "assets/audio/understudy/und-10-places.mp3",
+          "seconds": 107.0,
+          "order": 100
+        },
+        {
+          "id": "und-11",
+          "kind": "song",
+          "title": "Beethoven's Fifth",
+          "file": "assets/audio/understudy/und-11-beethovens-fifth.mp3",
+          "seconds": 101.7,
+          "order": 110,
+          "instrumental": true
+        },
+        {
+          "id": "und-12",
+          "kind": "song",
+          "title": "Stage Fright",
+          "file": "assets/audio/understudy/und-12-stage-fright.mp3",
+          "seconds": 172.4,
+          "order": 120
+        },
+        {
+          "id": "und-spoken-act2-scene2",
+          "kind": "scene",
+          "title": "Act Two, Scene 2",
+          "file": "assets/audio/understudy/und-spoken-act2-scene2.mp3",
+          "seconds": 1.6,
+          "order": 121
+        },
+        {
+          "id": "und-13",
+          "kind": "song",
+          "title": "The Story So Far (Reprise)",
+          "file": "assets/audio/understudy/und-13-the-story-so-far-reprise.mp3",
+          "seconds": 104.6,
+          "order": 130
+        },
+        {
+          "id": "und-14",
+          "kind": "song",
+          "title": "Shred",
+          "file": "assets/audio/understudy/und-14-shred.mp3",
+          "seconds": 113.6,
+          "order": 140,
+          "instrumental": true
+        },
+        {
+          "id": "und-spoken-act2-scene3",
+          "kind": "scene",
+          "title": "Act Two, Scene 3",
+          "file": "assets/audio/understudy/und-spoken-act2-scene3.mp3",
+          "seconds": 1.4,
+          "order": 145
+        },
+        {
+          "id": "und-15",
+          "kind": "song",
+          "title": "I Am the Lightning (Reprise)",
+          "file": "assets/audio/understudy/und-15-i-am-the-lightning-reprise.mp3",
+          "seconds": 61.2,
+          "order": 150
+        },
+        {
+          "id": "und-spoken-act2-scene4",
+          "kind": "scene",
+          "title": "Act Two, Scene 4",
+          "file": "assets/audio/understudy/und-spoken-act2-scene4.mp3",
+          "seconds": 23.4,
+          "order": 155
+        },
+        {
+          "id": "und-16",
+          "kind": "song",
+          "title": "The Duel",
+          "file": "assets/audio/understudy/und-16-the-duel.mp3",
+          "seconds": 75.1,
+          "order": 160,
+          "instrumental": true
+        },
+        {
+          "id": "und-17",
+          "kind": "song",
+          "title": "Key Change",
+          "file": "assets/audio/understudy/und-17-key-change.mp3",
+          "seconds": 87.9,
+          "order": 170
+        },
+        {
+          "id": "und-18",
+          "kind": "song",
+          "title": "Under the Lights",
+          "file": "assets/audio/understudy/und-18-under-the-lights.mp3",
+          "seconds": 156.1,
+          "order": 180
+        },
+        {
+          "id": "und-spoken-act2-scene5",
+          "kind": "scene",
+          "title": "Act Two, Scene 5",
+          "file": "assets/audio/understudy/und-spoken-act2-scene5.mp3",
+          "seconds": 23.2,
+          "order": 185
+        },
+        {
+          "id": "und-19",
+          "kind": "song",
+          "title": "One More Encore",
+          "file": "assets/audio/understudy/und-19-one-more-encore.mp3",
+          "seconds": 128.5,
+          "order": 190
+        },
+        {
+          "id": "und-spoken-act2-scene6",
+          "kind": "scene",
+          "title": "Act Two, Scene 6",
+          "file": "assets/audio/understudy/und-spoken-act2-scene6.mp3",
+          "seconds": 14.9,
+          "order": 195
+        }
+      ]
+    }
+  ],
+  "runningTime": {
+    "act1Seconds": 1526.4,
+    "intermissionSeconds": 900,
+    "act2Seconds": 1213.4,
+    "performanceSeconds": 2739.8,
+    "totalSeconds": 3639.8
+  },
+  "closing": {
+    "note": "Real-recording cues (Christmas Eve/Sarajevo 12/24, then Wizards in Winter after bows) are NOT included: copyrighted recordings, not in this repo"
+  }
+}

@@ -1,0 +1,4744 @@
+{
+ "note": "All assets CC0 1.0 (public domain). Models are glTF 2.0, Y-up, metres; open with THREE.GLTFLoader (r128). Bounds computed from accessor min/max through node transforms. Pruned 2026-12-19: models the scenery does not use were removed from the repository; see CREDITS.md. 2026-12-20: added Poly Haven + Kenney lobby/backstage/winter dressing models and ten ambientCG + seven Poly Haven texture sets (instrument, fabric, case and lacquer surfaces); see CREDITS.md. 2026-12-20 (second pass): 17 CC0 poly.pizza models (instruments, PA/amp cabinets, make-up, wardrobe; folders pp_*) and the Quaternius Universal Animation Library clips (anim/); see CREDITS.md.",
+ "assets": [
+  {
+   "id": "metal_office_desk",
+   "file": "models/metal_office_desk/metal_office_desk.gltf",
+   "kind": "model-gltf",
+   "name": "Metal Office Desk",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "source": "https://polyhaven.com/a/metal_office_desk",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 6898,
+   "bytes": 1606530,
+   "bounds_m": {
+    "min": [
+     -1.0,
+     0.0,
+     -0.469
+    ],
+    "max": [
+     1.0,
+     0.788,
+     0.478
+    ],
+    "size": [
+     2.0,
+     0.788,
+     0.947
+    ]
+   },
+   "upAxis": "Y-up (glTF standard), metres",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/metal_office_desk_nor_gl_1k.jpg",
+    "textures/metal_office_desk_diff_1k.jpg",
+    "textures/metal_office_desk_arm_1k.jpg"
+   ],
+   "suggested_use": "A1 production desk / folding-table stand-in"
+  },
+  {
+   "id": "plastic_monobloc_chair_01",
+   "file": "models/plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf",
+   "kind": "model-gltf",
+   "name": "Plastic Monobloc Chair 01",
+   "authors": [
+    "Kuutti Siitonen"
+   ],
+   "source": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 3356,
+   "bytes": 1952867,
+   "bounds_m": {
+    "min": [
+     -0.321,
+     -0.0,
+     -0.336
+    ],
+    "max": [
+     0.321,
+     0.88,
+     0.292
+    ],
+    "size": [
+     0.642,
+     0.88,
+     0.628
+    ]
+   },
+   "upAxis": "Y-up (glTF standard), metres",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/plastic_monobloc_chair_01_nor_gl_1k.jpg",
+    "textures/plastic_monobloc_chair_01_diff_1k.jpg",
+    "textures/plastic_monobloc_chair_01_arm_1k.jpg"
+   ],
+   "suggested_use": "A1 backstage chairs"
+  },
+  {
+   "id": "acg_Bricks088",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Bricks088",
+   "files": [
+    "Bricks088_1K-JPG_AmbientOcclusion.jpg",
+    "Bricks088_1K-JPG_Color.jpg",
+    "Bricks088_1K-JPG_NormalGL.jpg",
+    "Bricks088_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 5139162,
+   "source": "https://ambientcg.com/view?id=Bricks088",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AO/Opacity greyscale",
+   "suggested_use": "concrete/cinder block wall (paint by tint)"
+  },
+  {
+   "id": "acg_DiamondPlate008A",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_DiamondPlate008A",
+   "files": [
+    "DiamondPlate008A_1K-JPG_AmbientOcclusion.jpg",
+    "DiamondPlate008A_1K-JPG_Color.jpg",
+    "DiamondPlate008A_1K-JPG_Metalness.jpg",
+    "DiamondPlate008A_1K-JPG_NormalGL.jpg",
+    "DiamondPlate008A_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 4294192,
+   "source": "https://ambientcg.com/view?id=DiamondPlate008A",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AO/Opacity greyscale",
+   "suggested_use": "clean aluminium diamond plate tread (case trim, ramps)",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
+  },
+  {
+   "id": "acg_Metal009",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Metal009",
+   "files": [
+    "Metal009_1K-JPG_Color.jpg",
+    "Metal009_1K-JPG_Metalness.jpg",
+    "Metal009_1K-JPG_NormalGL.jpg",
+    "Metal009_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1921740,
+   "source": "https://ambientcg.com/view?id=Metal009",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AO/Opacity greyscale",
+   "suggested_use": "brushed steel"
+  },
+  {
+   "id": "acg_Rubber004",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Rubber004",
+   "files": [
+    "Rubber004_1K-JPG_Color.jpg",
+    "Rubber004_1K-JPG_NormalGL.jpg",
+    "Rubber004_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 4056025,
+   "source": "https://ambientcg.com/view?id=Rubber004",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AO/Opacity greyscale",
+   "suggested_use": "black rubber: cable jackets, mats, flooring"
+  },
+  {
+   "id": "acg_SheetMetal001",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_SheetMetal001",
+   "files": [
+    "SheetMetal001_1K-JPG_Color.jpg",
+    "SheetMetal001_1K-JPG_Metalness.jpg",
+    "SheetMetal001_1K-JPG_NormalGL.jpg",
+    "SheetMetal001_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 3298215,
+   "source": "https://ambientcg.com/view?id=SheetMetal001",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AO/Opacity greyscale",
+   "suggested_use": "perforated metal: speaker grilles, truss-cover panels (has Opacity map)"
+  },
+  {
+   "id": "acg_Snow014",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Snow014",
+   "files": [
+    "Snow014_1K-JPG_AmbientOcclusion.jpg",
+    "Snow014_1K-JPG_Color.jpg",
+    "Snow014_1K-JPG_NormalGL.jpg",
+    "Snow014_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 3597823,
+   "source": "https://ambientcg.com/view?id=Snow014",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AO/Opacity greyscale",
+   "suggested_use": "frosted white surface: rink ice stand-in"
+  },
+  {
+   "id": "black_painted_planks",
+   "kind": "texture-pbr",
+   "dir": "textures/black_painted_planks",
+   "files": [
+    "black_painted_planks_arm_2k.jpg",
+    "black_painted_planks_diff_2k.jpg",
+    "black_painted_planks_nor_gl_2k.jpg"
+   ],
+   "resolution": "2048x2048",
+   "bytes": 7728557,
+   "source": "https://polyhaven.com/a/black_painted_planks",
+   "authors": "Dimitrios Savva",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "scuffed black-painted stage deck / risers (hero, 2K)"
+  },
+  {
+   "id": "blue_metal_plate",
+   "kind": "texture-pbr",
+   "dir": "textures/blue_metal_plate",
+   "files": [
+    "blue_metal_plate_arm_1k.jpg",
+    "blue_metal_plate_diff_1k.jpg",
+    "blue_metal_plate_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1053858,
+   "source": "https://polyhaven.com/a/blue_metal_plate",
+   "authors": "Rob Tuytel",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "painted steel panels (tintable)",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
+  },
+  {
+   "id": "corrugated_iron",
+   "kind": "texture-pbr",
+   "dir": "textures/corrugated_iron",
+   "files": [
+    "corrugated_iron_arm_1k.jpg",
+    "corrugated_iron_diff_1k.jpg",
+    "corrugated_iron_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1988227,
+   "source": "https://polyhaven.com/a/corrugated_iron",
+   "authors": "Jenelle van Heerden, Dimitrios Savva",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "galvanised corrugated steel",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
+  },
+  {
+   "id": "dirty_carpet",
+   "kind": "texture-pbr",
+   "dir": "textures/dirty_carpet",
+   "files": [
+    "dirty_carpet_arm_1k.jpg",
+    "dirty_carpet_diff_1k.jpg",
+    "dirty_carpet_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 3121998,
+   "source": "https://polyhaven.com/a/dirty_carpet",
+   "authors": "Rohit Seervi",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "dressing-room carpet"
+  },
+  {
+   "id": "garage_floor",
+   "kind": "texture-pbr",
+   "dir": "textures/garage_floor",
+   "files": [
+    "garage_floor_arm_2k.jpg",
+    "garage_floor_diff_2k.jpg",
+    "garage_floor_nor_gl_2k.jpg"
+   ],
+   "resolution": "2048x2048",
+   "bytes": 8158877,
+   "source": "https://polyhaven.com/a/garage_floor",
+   "authors": "Jenelle van Heerden",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "arena concrete floor (hero, 2K)",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
+  },
+  {
+   "id": "hangar_concrete_floor",
+   "kind": "texture-pbr",
+   "dir": "textures/hangar_concrete_floor",
+   "files": [
+    "hangar_concrete_floor_arm_1k.jpg",
+    "hangar_concrete_floor_diff_1k.jpg",
+    "hangar_concrete_floor_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 2094003,
+   "source": "https://polyhaven.com/a/hangar_concrete_floor",
+   "authors": "Dimitrios Savva",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "concrete floor alt",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
+  },
+  {
+   "id": "hessian_230",
+   "kind": "texture-pbr",
+   "dir": "textures/hessian_230",
+   "files": [
+    "hessian_230_arm_1k.jpg",
+    "hessian_230_diff_1k.jpg",
+    "hessian_230_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1018",
+   "bytes": 3232421,
+   "source": "https://polyhaven.com/a/hessian_230",
+   "authors": "colormass, Rico Cilliers",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "canvas/burlap banners, scenic cloth"
+  },
+  {
+   "id": "metal_plate",
+   "kind": "texture-pbr",
+   "dir": "textures/metal_plate",
+   "files": [
+    "metal_plate_arm_1k.jpg",
+    "metal_plate_diff_1k.jpg",
+    "metal_plate_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 2466584,
+   "source": "https://polyhaven.com/a/metal_plate",
+   "authors": "Rob Tuytel",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "diamond plate, worn green paint"
+  },
+  {
+   "id": "oriented_strand_board",
+   "kind": "texture-pbr",
+   "dir": "textures/oriented_strand_board",
+   "files": [
+    "oriented_strand_board_arm_1k.jpg",
+    "oriented_strand_board_diff_1k.jpg",
+    "oriented_strand_board_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 3048326,
+   "source": "https://polyhaven.com/a/oriented_strand_board",
+   "authors": "Dimitrios Savva",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "OSB backstage walls, crate lids",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
+  },
+  {
+   "id": "painted_metal_shutter",
+   "kind": "texture-pbr",
+   "dir": "textures/painted_metal_shutter",
+   "files": [
+    "painted_metal_shutter_arm_1k.jpg",
+    "painted_metal_shutter_diff_1k.jpg",
+    "painted_metal_shutter_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1964868,
+   "source": "https://polyhaven.com/a/painted_metal_shutter",
+   "authors": "Dario Barresi, Rico Cilliers, Charlotte Baglioni",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "roll-up door / shutter surface"
+  },
+  {
+   "id": "plywood",
+   "kind": "texture-pbr",
+   "dir": "textures/plywood",
+   "files": [
+    "plywood_arm_1k.jpg",
+    "plywood_diff_1k.jpg",
+    "plywood_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 2431749,
+   "source": "https://polyhaven.com/a/plywood",
+   "authors": "Rob Tuytel",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "flats backs, cases, platforms"
+  },
+  {
+   "id": "red_brick",
+   "kind": "texture-pbr",
+   "dir": "textures/red_brick",
+   "files": [
+    "red_brick_arm_1k.jpg",
+    "red_brick_diff_1k.jpg",
+    "red_brick_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 2519113,
+   "source": "https://polyhaven.com/a/red_brick",
+   "authors": "Rob Tuytel",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "brick walls",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
+  },
+  {
+   "id": "rubber_tiles",
+   "kind": "texture-pbr",
+   "dir": "textures/rubber_tiles",
+   "files": [
+    "rubber_tiles_arm_1k.jpg",
+    "rubber_tiles_diff_1k.jpg",
+    "rubber_tiles_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1467931,
+   "source": "https://polyhaven.com/a/rubber_tiles",
+   "authors": "Amal Kumar",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "rubber matting (rink-side walkways)"
+  },
+  {
+   "id": "velour_velvet",
+   "kind": "texture-pbr",
+   "dir": "textures/velour_velvet",
+   "files": [
+    "velour_velvet_arm_1k.jpg",
+    "velour_velvet_diff_1k.jpg",
+    "velour_velvet_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x985",
+   "bytes": 2560502,
+   "source": "https://polyhaven.com/a/velour_velvet",
+   "authors": "colormass, Rico Cilliers",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "curtain / velour (red - multiply to black for masking)"
+  },
+  {
+   "id": "wood_floor_worn",
+   "kind": "texture-pbr",
+   "dir": "textures/wood_floor_worn",
+   "files": [
+    "wood_floor_worn_arm_2k.jpg",
+    "wood_floor_worn_diff_2k.jpg",
+    "wood_floor_worn_nor_gl_2k.jpg"
+   ],
+   "resolution": "2048x2048",
+   "bytes": 8368547,
+   "source": "https://polyhaven.com/a/wood_floor_worn",
+   "authors": "Dimitrios Savva",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
+   "suggested_use": "stage floor (hero, 2K)"
+  },
+  {
+   "id": "BarberShopChair_01",
+   "file": "models/BarberShopChair_01/BarberShopChair_01.gltf",
+   "kind": "model-gltf",
+   "name": "Barber Shop Chair 01",
+   "authors": [
+    "Fernando Quinn"
+   ],
+   "source": "https://polyhaven.com/a/BarberShopChair_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 4280,
+   "bytes": 879179,
+   "bounds_m": {
+    "min": [
+     -0.394,
+     -0.0,
+     -0.442
+    ],
+    "max": [
+     0.363,
+     1.489,
+     0.886
+    ],
+    "size": [
+     0.757,
+     1.489,
+     1.328
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/BarberShopChair_01_nor_gl_1k.jpg",
+    "textures/BarberShopChair_01_diff_1k.jpg",
+    "textures/BarberShopChair_01_arm_1k.jpg"
+   ],
+   "suggested_use": "dressing-room make-up chair"
+  },
+  {
+   "id": "CashRegister_01",
+   "file": "models/CashRegister_01/CashRegister_01.gltf",
+   "kind": "model-gltf",
+   "name": "Cash Register 01",
+   "authors": [
+    "Joe Seabuhr"
+   ],
+   "source": "https://polyhaven.com/a/CashRegister_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 9927,
+   "bytes": 1039472,
+   "bounds_m": {
+    "min": [
+     -0.225,
+     0.002,
+     -0.173
+    ],
+    "max": [
+     0.375,
+     0.624,
+     0.451
+    ],
+    "size": [
+     0.6,
+     0.621,
+     0.624
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [
+    "textures/CashRegister_01_nor_gl_1k.jpg",
+    "textures/CashRegister_01_diff_1k.jpg",
+    "textures/CashRegister_01_arm_1k.jpg",
+    "textures/CashRegister_01_glass_nor_gl_1k.jpg",
+    "textures/CashRegister_01_glass_diff_1k.jpg",
+    "textures/CashRegister_01_glass_arm_1k.jpg"
+   ],
+   "suggested_use": "lobby bar / box office till"
+  },
+  {
+   "id": "Chandelier_02",
+   "file": "models/Chandelier_02/Chandelier_02.gltf",
+   "kind": "model-gltf",
+   "name": "Chandelier 02",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "source": "https://polyhaven.com/a/Chandelier_02",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 21514,
+   "bytes": 1182054,
+   "bounds_m": {
+    "min": [
+     -0.34,
+     0.06,
+     -0.306
+    ],
+    "max": [
+     0.339,
+     0.908,
+     0.313
+    ],
+    "size": [
+     0.679,
+     0.848,
+     0.619
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [
+    "textures/Chandelier_02_nor_gl_1k.jpg",
+    "textures/Chandelier_02_diff_1k.jpg",
+    "textures/Chandelier_02_arm_1k.jpg"
+   ],
+   "suggested_use": "lobby chandelier (21.5k tris: one or two only)"
+  },
+  {
+   "id": "Sofa_01",
+   "file": "models/Sofa_01/Sofa_01.gltf",
+   "kind": "model-gltf",
+   "name": "Sofa 01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "source": "https://polyhaven.com/a/Sofa_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 4101,
+   "bytes": 517935,
+   "bounds_m": {
+    "min": [
+     -0.778,
+     -0.001,
+     -0.361
+    ],
+    "max": [
+     0.793,
+     0.796,
+     0.297
+    ],
+    "size": [
+     1.571,
+     0.797,
+     0.658
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/Sofa_01_nor_gl_1k.jpg",
+    "textures/Sofa_01_diff_1k.jpg",
+    "textures/Sofa_01_arm_1k.jpg"
+   ],
+   "suggested_use": "green room sofa"
+  },
+  {
+   "id": "Television_01",
+   "file": "models/Television_01/Television_01.gltf",
+   "kind": "model-gltf",
+   "name": "Television 01",
+   "authors": [
+    "Gabriel Radić"
+   ],
+   "source": "https://polyhaven.com/a/Television_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 1918,
+   "bytes": 531294,
+   "bounds_m": {
+    "min": [
+     -0.3,
+     -0.0,
+     -0.258
+    ],
+    "max": [
+     0.3,
+     0.457,
+     0.212
+    ],
+    "size": [
+     0.6,
+     0.457,
+     0.471
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/Television_01_nor_gl_1k.jpg",
+    "textures/Television_01_diff_1k.jpg",
+    "textures/Television_01_arm_1k.jpg"
+   ],
+   "suggested_use": "backstage show-relay monitor (CRT)"
+  },
+  {
+   "id": "Ukulele_01",
+   "file": "models/Ukulele_01/Ukulele_01.gltf",
+   "kind": "model-gltf",
+   "name": "Ukulele 01",
+   "authors": [
+    "Joseph Burgan"
+   ],
+   "source": "https://polyhaven.com/a/Ukulele_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 8912,
+   "bytes": 807270,
+   "bounds_m": {
+    "min": [
+     -0.089,
+     0.0,
+     -0.022
+    ],
+    "max": [
+     0.089,
+     0.527,
+     0.029
+    ],
+    "size": [
+     0.178,
+     0.527,
+     0.051
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/Ukulele_01_nor_gl_1k.jpg",
+    "textures/Ukulele_01_diff_1k.jpg",
+    "textures/Ukulele_01_arm_1k.jpg"
+   ],
+   "suggested_use": "only stringed instrument on Poly Haven; band dressing / prop"
+  },
+  {
+   "id": "bar_chair_round_01",
+   "file": "models/bar_chair_round_01/bar_chair_round_01.gltf",
+   "kind": "model-gltf",
+   "name": "Bar Chair Round 01",
+   "authors": [
+    "Dairon Sanchez"
+   ],
+   "source": "https://polyhaven.com/a/bar_chair_round_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 14373,
+   "bytes": 2812333,
+   "bounds_m": {
+    "min": [
+     -0.229,
+     0.0,
+     -0.244
+    ],
+    "max": [
+     0.254,
+     0.751,
+     0.242
+    ],
+    "size": [
+     0.483,
+     0.751,
+     0.486
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/bar_chair_round_01_nor_gl_1k.jpg",
+    "textures/bar_chair_round_01_diff_1k.jpg",
+    "textures/bar_chair_round_01_arm_1k.jpg"
+   ],
+   "suggested_use": "lobby bar stool"
+  },
+  {
+   "id": "brass_goblets",
+   "file": "models/brass_goblets/brass_goblets.gltf",
+   "kind": "model-gltf",
+   "name": "Brass Goblets",
+   "authors": [
+    "Tina"
+   ],
+   "source": "https://polyhaven.com/a/brass_goblets",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 9600,
+   "bytes": 4776478,
+   "bounds_m": {
+    "min": [
+     -0.22,
+     0.005,
+     -0.103
+    ],
+    "max": [
+     0.233,
+     0.278,
+     0.195
+    ],
+    "size": [
+     0.453,
+     0.273,
+     0.298
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [
+    "textures/brass_goblet_01_nor_gl_1k.jpg",
+    "textures/brass_goblet_01_diff_1k.jpg",
+    "textures/brass_goblet_01_arm_1k.jpg",
+    "textures/brass_goblet_02_nor_gl_1k.jpg",
+    "textures/brass_goblet_02_diff_1k.jpg",
+    "textures/brass_goblet_02_arm_1k.jpg",
+    "textures/brass_goblet_03_nor_gl_1k.jpg",
+    "textures/brass_goblet_03_diff_1k.jpg",
+    "textures/brass_goblet_03_arm_1k.jpg"
+   ],
+   "suggested_use": "lobby bar / prop table goblets"
+  },
+  {
+   "id": "desk_lamp_arm_01",
+   "file": "models/desk_lamp_arm_01/desk_lamp_arm_01.gltf",
+   "kind": "model-gltf",
+   "name": "Desk Lamp Arm 01",
+   "authors": [
+    "Yann Kervran",
+    "Kuutti Siitonen"
+   ],
+   "source": "https://polyhaven.com/a/desk_lamp_arm_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 24102,
+   "bytes": 2875984,
+   "bounds_m": {
+    "min": [
+     -0.118,
+     -0.088,
+     -0.297
+    ],
+    "max": [
+     0.083,
+     0.805,
+     0.317
+    ],
+    "size": [
+     0.202,
+     0.893,
+     0.614
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [
+    "textures/desk_lamp_arm_01_nor_gl_1k.jpg",
+    "textures/desk_lamp_arm_01_diff_1k.jpg",
+    "textures/desk_lamp_arm_01_arm_1k.jpg"
+   ],
+   "suggested_use": "stage-manager desk / prop table lamp"
+  },
+  {
+   "id": "hanging_picture_frame_01",
+   "file": "models/hanging_picture_frame_01/hanging_picture_frame_01.gltf",
+   "kind": "model-gltf",
+   "name": "Hanging Picture Frame 01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "source": "https://polyhaven.com/a/hanging_picture_frame_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 2586,
+   "bytes": 485829,
+   "bounds_m": {
+    "min": [
+     -0.297,
+     -0.42,
+     0.0
+    ],
+    "max": [
+     0.297,
+     0.42,
+     0.016
+    ],
+    "size": [
+     0.594,
+     0.841,
+     0.016
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [
+    "textures/hanging_picture_frame_01_artwork_nor_gl_1k.jpg",
+    "textures/hanging_picture_frame_01_diff_1k.jpg",
+    "textures/hanging_picture_frame_01_arm_1k.jpg",
+    "textures/hanging_picture_frame_01_artwork_diff_1k.jpg",
+    "textures/hanging_picture_frame_01_artwork_roughness_1k.jpg",
+    "textures/hanging_picture_frame_01_nor_gl_1k.jpg",
+    "textures/hanging_picture_frame_01_diff_1k.jpg"
+   ],
+   "suggested_use": "lobby poster frame (portrait; swap the picture texture)"
+  },
+  {
+   "id": "hanging_picture_frame_02",
+   "file": "models/hanging_picture_frame_02/hanging_picture_frame_02.gltf",
+   "kind": "model-gltf",
+   "name": "Hanging Picture Frame 02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 3678,
+   "bytes": 696031,
+   "bounds_m": {
+    "min": [
+     -0.376,
+     -0.279,
+     0.002
+    ],
+    "max": [
+     0.376,
+     0.221,
+     0.035
+    ],
+    "size": [
+     0.752,
+     0.5,
+     0.033
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [
+    "textures/hanging_picture_frame_02_artwork_nor_gl_1k.jpg",
+    "textures/hanging_picture_frame_02_artwork_diff_1k.jpg",
+    "textures/hanging_picture_frame_02_artwork_roughness_1k.jpg",
+    "textures/hanging_picture_frame_02_nor_gl_1k.jpg",
+    "textures/hanging_picture_frame_02_diff_1k.jpg",
+    "textures/hanging_picture_frame_02_arm_1k.jpg"
+   ],
+   "suggested_use": "lobby poster frame (landscape)"
+  },
+  {
+   "id": "kenney_food/bottle-oil",
+   "file": "models/kenney_food/bottle-oil.glb",
+   "kind": "model-glb",
+   "name": "bottle-oil",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 96,
+   "bytes": 21215,
+   "bounds_m": {
+    "min": [
+     -0.07,
+     0.0,
+     -0.07
+    ],
+    "max": [
+     0.07,
+     0.622,
+     0.07
+    ],
+    "size": [
+     0.14,
+     0.622,
+     0.14
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/candy-bar",
+   "file": "models/kenney_food/candy-bar.glb",
+   "kind": "model-glb",
+   "name": "candy-bar",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 72,
+   "bytes": 18219,
+   "bounds_m": {
+    "min": [
+     -0.146,
+     0.0,
+     -0.037
+    ],
+    "max": [
+     0.146,
+     0.065,
+     0.037
+    ],
+    "size": [
+     0.292,
+     0.065,
+     0.075
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/chocolate",
+   "file": "models/kenney_food/chocolate.glb",
+   "kind": "model-glb",
+   "name": "chocolate",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 140,
+   "bytes": 23367,
+   "bounds_m": {
+    "min": [
+     -0.146,
+     0.0,
+     -0.073
+    ],
+    "max": [
+     0.146,
+     0.034,
+     0.073
+    ],
+    "size": [
+     0.292,
+     0.034,
+     0.146
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/cocktail",
+   "file": "models/kenney_food/cocktail.glb",
+   "kind": "model-glb",
+   "name": "cocktail",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 144,
+   "bytes": 24843,
+   "bounds_m": {
+    "min": [
+     -0.13,
+     0.0,
+     -0.211
+    ],
+    "max": [
+     0.13,
+     0.506,
+     0.151
+    ],
+    "size": [
+     0.261,
+     0.506,
+     0.361
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/cup-coffee",
+   "file": "models/kenney_food/cup-coffee.glb",
+   "kind": "model-glb",
+   "name": "cup-coffee",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 108,
+   "bytes": 18587,
+   "bounds_m": {
+    "min": [
+     -0.108,
+     -0.0,
+     -0.164
+    ],
+    "max": [
+     0.108,
+     0.14,
+     0.122
+    ],
+    "size": [
+     0.216,
+     0.14,
+     0.287
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/cup-saucer",
+   "file": "models/kenney_food/cup-saucer.glb",
+   "kind": "model-glb",
+   "name": "cup-saucer",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 116,
+   "bytes": 18563,
+   "bounds_m": {
+    "min": [
+     -0.178,
+     0.0,
+     -0.178
+    ],
+    "max": [
+     0.178,
+     0.038,
+     0.178
+    ],
+    "size": [
+     0.357,
+     0.038,
+     0.357
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/frappe",
+   "file": "models/kenney_food/frappe.glb",
+   "kind": "model-glb",
+   "name": "frappe",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 320,
+   "bytes": 33263,
+   "bounds_m": {
+    "min": [
+     -0.127,
+     0.0,
+     -0.127
+    ],
+    "max": [
+     0.127,
+     0.499,
+     0.127
+    ],
+    "size": [
+     0.254,
+     0.499,
+     0.254
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/glass-wine",
+   "file": "models/kenney_food/glass-wine.glb",
+   "kind": "model-glb",
+   "name": "glass-wine",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 232,
+   "bytes": 34699,
+   "bounds_m": {
+    "min": [
+     -0.113,
+     0.0,
+     -0.098
+    ],
+    "max": [
+     0.113,
+     0.5,
+     0.098
+    ],
+    "size": [
+     0.227,
+     0.5,
+     0.197
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/glass",
+   "file": "models/kenney_food/glass.glb",
+   "kind": "model-glb",
+   "name": "glass",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 44,
+   "bytes": 14931,
+   "bounds_m": {
+    "min": [
+     -0.08,
+     0.0,
+     -0.092
+    ],
+    "max": [
+     0.08,
+     0.285,
+     0.092
+    ],
+    "size": [
+     0.16,
+     0.285,
+     0.184
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/ice-cream-cup",
+   "file": "models/kenney_food/ice-cream-cup.glb",
+   "kind": "model-glb",
+   "name": "ice-cream-cup",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 68,
+   "bytes": 18511,
+   "bounds_m": {
+    "min": [
+     -0.101,
+     0.0,
+     -0.116
+    ],
+    "max": [
+     0.101,
+     0.18,
+     0.116
+    ],
+    "size": [
+     0.201,
+     0.18,
+     0.232
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/mug",
+   "file": "models/kenney_food/mug.glb",
+   "kind": "model-glb",
+   "name": "mug",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 232,
+   "bytes": 30951,
+   "bounds_m": {
+    "min": [
+     -0.123,
+     0.0,
+     -0.143
+    ],
+    "max": [
+     0.22,
+     0.273,
+     0.143
+    ],
+    "size": [
+     0.344,
+     0.273,
+     0.285
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/plate",
+   "file": "models/kenney_food/plate.glb",
+   "kind": "model-glb",
+   "name": "plate",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 140,
+   "bytes": 19195,
+   "bounds_m": {
+    "min": [
+     -0.446,
+     0.0,
+     -0.446
+    ],
+    "max": [
+     0.446,
+     0.09,
+     0.446
+    ],
+    "size": [
+     0.892,
+     0.09,
+     0.892
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/soda-bottle",
+   "file": "models/kenney_food/soda-bottle.glb",
+   "kind": "model-glb",
+   "name": "soda-bottle",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 100,
+   "bytes": 22039,
+   "bounds_m": {
+    "min": [
+     -0.09,
+     0.0,
+     -0.078
+    ],
+    "max": [
+     0.09,
+     0.58,
+     0.078
+    ],
+    "size": [
+     0.18,
+     0.58,
+     0.156
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/soda-can",
+   "file": "models/kenney_food/soda-can.glb",
+   "kind": "model-glb",
+   "name": "soda-can",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 164,
+   "bytes": 27099,
+   "bounds_m": {
+    "min": [
+     -0.112,
+     0.0,
+     -0.112
+    ],
+    "max": [
+     0.112,
+     0.351,
+     0.112
+    ],
+    "size": [
+     0.225,
+     0.351,
+     0.225
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_food/soda-glass",
+   "file": "models/kenney_food/soda-glass.glb",
+   "kind": "model-glb",
+   "name": "soda-glass",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/food-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 124,
+   "bytes": 23603,
+   "bounds_m": {
+    "min": [
+     -0.131,
+     0.0,
+     -0.183
+    ],
+    "max": [
+     0.131,
+     0.413,
+     0.113
+    ],
+    "size": [
+     0.262,
+     0.413,
+     0.297
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Oversized for real props: scale about x0.4 (glass-wine 0.50 -> 0.20 m)."
+  },
+  {
+   "id": "kenney_furniture/bathroomMirror",
+   "file": "models/kenney_furniture/bathroomMirror.glb",
+   "kind": "model-glb",
+   "name": "bathroomMirror",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 72,
+   "bytes": 6792,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.049
+    ],
+    "max": [
+     0.301,
+     0.435,
+     0.096
+    ],
+    "size": [
+     0.301,
+     0.435,
+     0.144
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/bookcaseOpen",
+   "file": "models/kenney_furniture/bookcaseOpen.glb",
+   "kind": "model-glb",
+   "name": "bookcaseOpen",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 320,
+   "bytes": 18020,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.25
+    ],
+    "max": [
+     0.4,
+     0.88,
+     0.0
+    ],
+    "size": [
+     0.4,
+     0.88,
+     0.25
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/books",
+   "file": "models/kenney_furniture/books.glb",
+   "kind": "model-glb",
+   "name": "books",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 62,
+   "bytes": 6864,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.094
+    ],
+    "max": [
+     0.15,
+     0.104,
+     0.0
+    ],
+    "size": [
+     0.15,
+     0.104,
+     0.094
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 4,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/chairDesk",
+   "file": "models/kenney_furniture/chairDesk.glb",
+   "kind": "model-glb",
+   "name": "chairDesk",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 588,
+   "bytes": 39016,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.314
+    ],
+    "max": [
+     0.335,
+     0.608,
+     0.0
+    ],
+    "size": [
+     0.335,
+     0.608,
+     0.314
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/coatRack",
+   "file": "models/kenney_furniture/coatRack.glb",
+   "kind": "model-glb",
+   "name": "coatRack",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 132,
+   "bytes": 9948,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.134
+    ],
+    "max": [
+     0.448,
+     0.28,
+     0.0
+    ],
+    "size": [
+     0.448,
+     0.28,
+     0.134
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/coatRackStanding",
+   "file": "models/kenney_furniture/coatRackStanding.glb",
+   "kind": "model-glb",
+   "name": "coatRackStanding",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 190,
+   "bytes": 13288,
+   "bounds_m": {
+    "min": [
+     -0.136,
+     0.0,
+     -0.136
+    ],
+    "max": [
+     0.136,
+     0.77,
+     0.136
+    ],
+    "size": [
+     0.273,
+     0.77,
+     0.273
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/computerKeyboard",
+   "file": "models/kenney_furniture/computerKeyboard.glb",
+   "kind": "model-glb",
+   "name": "computerKeyboard",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 32,
+   "bytes": 3476,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.118
+    ],
+    "max": [
+     0.282,
+     0.028,
+     -0.0
+    ],
+    "size": [
+     0.282,
+     0.028,
+     0.118
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/computerScreen",
+   "file": "models/kenney_furniture/computerScreen.glb",
+   "kind": "model-glb",
+   "name": "computerScreen",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 72,
+   "bytes": 6404,
+   "bounds_m": {
+    "min": [
+     -0.0,
+     -0.0,
+     -0.104
+    ],
+    "max": [
+     0.393,
+     0.294,
+     -0.0
+    ],
+    "size": [
+     0.393,
+     0.294,
+     0.104
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/kitchenBar",
+   "file": "models/kenney_furniture/kitchenBar.glb",
+   "kind": "model-glb",
+   "name": "kitchenBar",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 76,
+   "bytes": 6004,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.21
+    ],
+    "max": [
+     0.43,
+     0.42,
+     0.0
+    ],
+    "size": [
+     0.43,
+     0.42,
+     0.21
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/kitchenBarEnd",
+   "file": "models/kenney_furniture/kitchenBarEnd.glb",
+   "kind": "model-glb",
+   "name": "kitchenBarEnd",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 152,
+   "bytes": 11084,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.21
+    ],
+    "max": [
+     0.102,
+     0.42,
+     0.0
+    ],
+    "size": [
+     0.102,
+     0.42,
+     0.21
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/kitchenCoffeeMachine",
+   "file": "models/kenney_furniture/kitchenCoffeeMachine.glb",
+   "kind": "model-glb",
+   "name": "kitchenCoffeeMachine",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 166,
+   "bytes": 13332,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.24
+    ],
+    "max": [
+     0.19,
+     0.177,
+     0.0
+    ],
+    "size": [
+     0.19,
+     0.177,
+     0.24
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/lampRoundTable",
+   "file": "models/kenney_furniture/lampRoundTable.glb",
+   "kind": "model-glb",
+   "name": "lampRoundTable",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 76,
+   "bytes": 6604,
+   "bounds_m": {
+    "min": [
+     -0.016,
+     0.0,
+     -0.148
+    ],
+    "max": [
+     0.136,
+     0.314,
+     0.028
+    ],
+    "size": [
+     0.152,
+     0.314,
+     0.176
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/lampSquareFloor",
+   "file": "models/kenney_furniture/lampSquareFloor.glb",
+   "kind": "model-glb",
+   "name": "lampSquareFloor",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 60,
+   "bytes": 5624,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.12
+    ],
+    "max": [
+     0.12,
+     0.86,
+     0.0
+    ],
+    "size": [
+     0.12,
+     0.86,
+     0.12
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/lampSquareTable",
+   "file": "models/kenney_furniture/lampSquareTable.glb",
+   "kind": "model-glb",
+   "name": "lampSquareTable",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 60,
+   "bytes": 5624,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.12
+    ],
+    "max": [
+     0.12,
+     0.29,
+     0.0
+    ],
+    "size": [
+     0.12,
+     0.29,
+     0.12
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/loungeSofa",
+   "file": "models/kenney_furniture/loungeSofa.glb",
+   "kind": "model-glb",
+   "name": "loungeSofa",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 128,
+   "bytes": 9644,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.41
+    ],
+    "max": [
+     0.98,
+     0.46,
+     0.0
+    ],
+    "size": [
+     0.98,
+     0.46,
+     0.41
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/pottedPlant",
+   "file": "models/kenney_furniture/pottedPlant.glb",
+   "kind": "model-glb",
+   "name": "pottedPlant",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 60,
+   "bytes": 7576,
+   "bounds_m": {
+    "min": [
+     -0.106,
+     0.0,
+     -0.121
+    ],
+    "max": [
+     0.106,
+     0.654,
+     0.121
+    ],
+    "size": [
+     0.212,
+     0.654,
+     0.241
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/radio",
+   "file": "models/kenney_furniture/radio.glb",
+   "kind": "model-glb",
+   "name": "radio",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 432,
+   "bytes": 25020,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.098
+    ],
+    "max": [
+     0.315,
+     0.228,
+     0.0
+    ],
+    "size": [
+     0.315,
+     0.228,
+     0.098
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/rugRectangle",
+   "file": "models/kenney_furniture/rugRectangle.glb",
+   "kind": "model-glb",
+   "name": "rugRectangle",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 28,
+   "bytes": 3188,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.92
+    ],
+    "max": [
+     1.57,
+     0.01,
+     0.0
+    ],
+    "size": [
+     1.57,
+     0.01,
+     0.92
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/sideTable",
+   "file": "models/kenney_furniture/sideTable.glb",
+   "kind": "model-glb",
+   "name": "sideTable",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 118,
+   "bytes": 8800,
+   "bounds_m": {
+    "min": [
+     -0.01,
+     0.0,
+     -0.21
+    ],
+    "max": [
+     0.524,
+     0.384,
+     0.01
+    ],
+    "size": [
+     0.534,
+     0.384,
+     0.22
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/speaker",
+   "file": "models/kenney_furniture/speaker.glb",
+   "kind": "model-glb",
+   "name": "speaker",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 228,
+   "bytes": 15744,
+   "bounds_m": {
+    "min": [
+     -0.0,
+     0.0,
+     -0.148
+    ],
+    "max": [
+     0.148,
+     0.636,
+     -0.0
+    ],
+    "size": [
+     0.148,
+     0.636,
+     0.148
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/speakerSmall",
+   "file": "models/kenney_furniture/speakerSmall.glb",
+   "kind": "model-glb",
+   "name": "speakerSmall",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 220,
+   "bytes": 15244,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.133
+    ],
+    "max": [
+     0.148,
+     0.298,
+     0.0
+    ],
+    "size": [
+     0.148,
+     0.298,
+     0.133
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/stoolBar",
+   "file": "models/kenney_furniture/stoolBar.glb",
+   "kind": "model-glb",
+   "name": "stoolBar",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 176,
+   "bytes": 11816,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.23
+    ],
+    "max": [
+     0.265,
+     0.435,
+     0.0
+    ],
+    "size": [
+     0.265,
+     0.435,
+     0.23
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/tableCloth",
+   "file": "models/kenney_furniture/tableCloth.glb",
+   "kind": "model-glb",
+   "name": "tableCloth",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 144,
+   "bytes": 9920,
+   "bounds_m": {
+    "min": [
+     0.0,
+     0.0,
+     -0.447
+    ],
+    "max": [
+     0.841,
+     0.327,
+     0.0
+    ],
+    "size": [
+     0.841,
+     0.327,
+     0.447
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/televisionModern",
+   "file": "models/kenney_furniture/televisionModern.glb",
+   "kind": "model-glb",
+   "name": "televisionModern",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 72,
+   "bytes": 6368,
+   "bounds_m": {
+    "min": [
+     -0.342,
+     0.0,
+     -0.064
+    ],
+    "max": [
+     0.342,
+     0.455,
+     0.064
+    ],
+    "size": [
+     0.685,
+     0.455,
+     0.128
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_furniture/trashcan",
+   "file": "models/kenney_furniture/trashcan.glb",
+   "kind": "model-glb",
+   "name": "trashcan",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/furniture-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 68,
+   "bytes": 6452,
+   "bounds_m": {
+    "min": [
+     -0.104,
+     -0.0,
+     -0.112
+    ],
+    "max": [
+     0.104,
+     0.428,
+     0.122
+    ],
+    "size": [
+     0.208,
+     0.428,
+     0.234
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_unlit"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [],
+   "notes": "Flat colours, KHR_materials_unlit (renders unlit/flat in three.js: replace materials with MeshStandardMaterial of the same colour). Kenney units: scale about x2.2 for real size (e.g. coatRackStanding 0.77 -> ~1.75 m)."
+  },
+  {
+   "id": "kenney_holiday/candy-cane-red",
+   "file": "models/kenney_holiday/candy-cane-red.glb",
+   "kind": "model-glb",
+   "name": "candy-cane-red",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 84,
+   "bytes": 20733,
+   "bounds_m": {
+    "min": [
+     -0.149,
+     0.0,
+     -0.05
+    ],
+    "max": [
+     0.149,
+     0.452,
+     0.05
+    ],
+    "size": [
+     0.298,
+     0.452,
+     0.1
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/lantern-hanging",
+   "file": "models/kenney_holiday/lantern-hanging.glb",
+   "kind": "model-glb",
+   "name": "lantern-hanging",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 152,
+   "bytes": 28729,
+   "bounds_m": {
+    "min": [
+     -0.213,
+     -0.567,
+     0.0
+    ],
+    "max": [
+     0.213,
+     0.1,
+     0.416
+    ],
+    "size": [
+     0.425,
+     0.667,
+     0.416
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/lights-colored",
+   "file": "models/kenney_holiday/lights-colored.glb",
+   "kind": "model-glb",
+   "name": "lights-colored",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 760,
+   "bytes": 90949,
+   "bounds_m": {
+    "min": [
+     -0.505,
+     0.0,
+     -0.032
+    ],
+    "max": [
+     0.505,
+     0.316,
+     0.032
+    ],
+    "size": [
+     1.01,
+     0.316,
+     0.064
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/lights-green",
+   "file": "models/kenney_holiday/lights-green.glb",
+   "kind": "model-glb",
+   "name": "lights-green",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 760,
+   "bytes": 90941,
+   "bounds_m": {
+    "min": [
+     -0.505,
+     0.0,
+     -0.032
+    ],
+    "max": [
+     0.505,
+     0.316,
+     0.032
+    ],
+    "size": [
+     1.01,
+     0.316,
+     0.064
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/lights-red",
+   "file": "models/kenney_holiday/lights-red.glb",
+   "kind": "model-glb",
+   "name": "lights-red",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 760,
+   "bytes": 90937,
+   "bounds_m": {
+    "min": [
+     -0.505,
+     0.0,
+     -0.032
+    ],
+    "max": [
+     0.505,
+     0.316,
+     0.032
+    ],
+    "size": [
+     1.01,
+     0.316,
+     0.064
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/nutcracker",
+   "file": "models/kenney_holiday/nutcracker.glb",
+   "kind": "model-glb",
+   "name": "nutcracker",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 812,
+   "bytes": 87305,
+   "bounds_m": {
+    "min": [
+     -0.274,
+     0.0,
+     -0.16
+    ],
+    "max": [
+     0.274,
+     1.078,
+     0.187
+    ],
+    "size": [
+     0.548,
+     1.078,
+     0.347
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/present-a-cube",
+   "file": "models/kenney_holiday/present-a-cube.glb",
+   "kind": "model-glb",
+   "name": "present-a-cube",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 238,
+   "bytes": 31721,
+   "bounds_m": {
+    "min": [
+     -0.225,
+     0.0,
+     -0.225
+    ],
+    "max": [
+     0.225,
+     0.571,
+     0.225
+    ],
+    "size": [
+     0.45,
+     0.571,
+     0.45
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/present-a-rectangle",
+   "file": "models/kenney_holiday/present-a-rectangle.glb",
+   "kind": "model-glb",
+   "name": "present-a-rectangle",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 238,
+   "bytes": 31737,
+   "bounds_m": {
+    "min": [
+     -0.325,
+     0.0,
+     -0.225
+    ],
+    "max": [
+     0.325,
+     0.421,
+     0.225
+    ],
+    "size": [
+     0.65,
+     0.421,
+     0.45
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/present-a-round",
+   "file": "models/kenney_holiday/present-a-round.glb",
+   "kind": "model-glb",
+   "name": "present-a-round",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 238,
+   "bytes": 31737,
+   "bounds_m": {
+    "min": [
+     -0.274,
+     0.0,
+     -0.274
+    ],
+    "max": [
+     0.274,
+     0.571,
+     0.274
+    ],
+    "size": [
+     0.549,
+     0.571,
+     0.549
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/present-b-cube",
+   "file": "models/kenney_holiday/present-b-cube.glb",
+   "kind": "model-glb",
+   "name": "present-b-cube",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 238,
+   "bytes": 34025,
+   "bounds_m": {
+    "min": [
+     -0.225,
+     0.0,
+     -0.225
+    ],
+    "max": [
+     0.225,
+     0.471,
+     0.225
+    ],
+    "size": [
+     0.45,
+     0.471,
+     0.45
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/present-b-rectangle",
+   "file": "models/kenney_holiday/present-b-rectangle.glb",
+   "kind": "model-glb",
+   "name": "present-b-rectangle",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 238,
+   "bytes": 34041,
+   "bounds_m": {
+    "min": [
+     -0.325,
+     0.0,
+     -0.225
+    ],
+    "max": [
+     0.325,
+     0.471,
+     0.225
+    ],
+    "size": [
+     0.65,
+     0.471,
+     0.45
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/snowflake-a",
+   "file": "models/kenney_holiday/snowflake-a.glb",
+   "kind": "model-glb",
+   "name": "snowflake-a",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 284,
+   "bytes": 36981,
+   "bounds_m": {
+    "min": [
+     -0.346,
+     0.0,
+     -0.038
+    ],
+    "max": [
+     0.0,
+     0.4,
+     0.05
+    ],
+    "size": [
+     0.346,
+     0.4,
+     0.088
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/snowflake-b",
+   "file": "models/kenney_holiday/snowflake-b.glb",
+   "kind": "model-glb",
+   "name": "snowflake-b",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 212,
+   "bytes": 31333,
+   "bounds_m": {
+    "min": [
+     -0.371,
+     0.0,
+     -0.038
+    ],
+    "max": [
+     0.0,
+     0.4,
+     0.05
+    ],
+    "size": [
+     0.371,
+     0.4,
+     0.088
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/snowflake-c",
+   "file": "models/kenney_holiday/snowflake-c.glb",
+   "kind": "model-glb",
+   "name": "snowflake-c",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 164,
+   "bytes": 27129,
+   "bounds_m": {
+    "min": [
+     -0.346,
+     0.0,
+     -0.038
+    ],
+    "max": [
+     0.0,
+     0.4,
+     0.05
+    ],
+    "size": [
+     0.346,
+     0.4,
+     0.088
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/snowman",
+   "file": "models/kenney_holiday/snowman.glb",
+   "kind": "model-glb",
+   "name": "snowman",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 446,
+   "bytes": 59269,
+   "bounds_m": {
+    "min": [
+     -0.552,
+     0.0,
+     -0.344
+    ],
+    "max": [
+     0.552,
+     1.064,
+     0.344
+    ],
+    "size": [
+     1.103,
+     1.064,
+     0.688
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/sock-red",
+   "file": "models/kenney_holiday/sock-red.glb",
+   "kind": "model-glb",
+   "name": "sock-red",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 168,
+   "bytes": 26713,
+   "bounds_m": {
+    "min": [
+     -0.152,
+     0.022,
+     -0.1
+    ],
+    "max": [
+     0.154,
+     0.645,
+     0.1
+    ],
+    "size": [
+     0.306,
+     0.623,
+     0.2
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/tree-decorated-snow",
+   "file": "models/kenney_holiday/tree-decorated-snow.glb",
+   "kind": "model-glb",
+   "name": "tree-decorated-snow",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 810,
+   "bytes": 97981,
+   "bounds_m": {
+    "min": [
+     -0.625,
+     0.0,
+     -0.625
+    ],
+    "max": [
+     0.625,
+     2.29,
+     0.625
+    ],
+    "size": [
+     1.249,
+     2.29,
+     1.249
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/tree-decorated",
+   "file": "models/kenney_holiday/tree-decorated.glb",
+   "kind": "model-glb",
+   "name": "tree-decorated",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 670,
+   "bytes": 84069,
+   "bounds_m": {
+    "min": [
+     -0.595,
+     0.0,
+     -0.595
+    ],
+    "max": [
+     0.595,
+     2.29,
+     0.595
+    ],
+    "size": [
+     1.19,
+     2.29,
+     1.19
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/wreath-decorated",
+   "file": "models/kenney_holiday/wreath-decorated.glb",
+   "kind": "model-glb",
+   "name": "wreath-decorated",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 828,
+   "bytes": 106193,
+   "bounds_m": {
+    "min": [
+     -0.232,
+     -0.004,
+     -0.135
+    ],
+    "max": [
+     0.439,
+     0.758,
+     0.125
+    ],
+    "size": [
+     0.671,
+     0.762,
+     0.259
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "kenney_holiday/wreath",
+   "file": "models/kenney_holiday/wreath.glb",
+   "kind": "model-glb",
+   "name": "wreath",
+   "authors": [
+    "Kenney"
+   ],
+   "source": "https://kenney.nl/assets/holiday-kit",
+   "license": "CC0-1.0 (stated on the kenney.nl asset page and in the pack License.txt)",
+   "triangles": 288,
+   "bytes": 42433,
+   "bounds_m": {
+    "min": [
+     -0.232,
+     -0.004,
+     -0.135
+    ],
+    "max": [
+     0.439,
+     0.758,
+     0.125
+    ],
+    "size": [
+     0.671,
+     0.762,
+     0.259
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "Textures/colormap.png"
+   ],
+   "notes": "Low-poly, shares Textures/colormap.png (palette atlas). Roughly real scale (tree-decorated 2.29 m)."
+  },
+  {
+   "id": "lightbulb_01",
+   "file": "models/lightbulb_01/lightbulb_01.gltf",
+   "kind": "model-gltf",
+   "name": "Lightbulb 01",
+   "authors": [
+    "Josh Dean"
+   ],
+   "source": "https://polyhaven.com/a/lightbulb_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 4372,
+   "bytes": 1941896,
+   "bounds_m": {
+    "min": [
+     -0.03,
+     -0.017,
+     -0.03
+    ],
+    "max": [
+     0.03,
+     0.083,
+     0.03
+    ],
+    "size": [
+     0.06,
+     0.1,
+     0.06
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_transmission",
+    "KHR_materials_ior",
+    "KHR_materials_emissive_strength"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [
+    "textures/lightbulb_01_nor_gl_1k.jpg",
+    "textures/lightbulb_01_diff_1k.jpg",
+    "textures/lightbulb_01_arm_1k.jpg",
+    "textures/lightbulb_01_emissive_1k.jpg",
+    "textures/lightbulb_01_nor_gl_1k.jpg",
+    "textures/lightbulb_01_diff_1k.jpg",
+    "textures/lightbulb_01_arm_1k.jpg"
+   ],
+   "suggested_use": "make-up mirror bulbs (4.4k tris each: instance or use a sphere stand-in beyond 4-6)"
+  },
+  {
+   "id": "office_notepads",
+   "file": "models/office_notepads/office_notepads.gltf",
+   "kind": "model-gltf",
+   "name": "Office Notepads",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "source": "https://polyhaven.com/a/office_notepads",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 666,
+   "bytes": 1332895,
+   "bounds_m": {
+    "min": [
+     -0.555,
+     0.0,
+     -0.331
+    ],
+    "max": [
+     0.548,
+     0.022,
+     0.329
+    ],
+    "size": [
+     1.103,
+     0.022,
+     0.66
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/office_notepads_nor_gl_1k.jpg",
+    "textures/office_notepads_diff_1k.jpg",
+    "textures/office_notepads_arm_1k.jpg"
+   ],
+   "suggested_use": "stage-manager desk paperwork"
+  },
+  {
+   "id": "ornate_mirror_01",
+   "file": "models/ornate_mirror_01/ornate_mirror_01.gltf",
+   "kind": "model-gltf",
+   "name": "Ornate Mirror 01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "source": "https://polyhaven.com/a/ornate_mirror_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 14246,
+   "bytes": 677241,
+   "bounds_m": {
+    "min": [
+     -0.243,
+     -0.411,
+     0.0
+    ],
+    "max": [
+     0.243,
+     0.333,
+     0.026
+    ],
+    "size": [
+     0.486,
+     0.744,
+     0.026
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/ornate_mirror_01_nor_gl_1k.jpg",
+    "textures/ornate_mirror_01_diff_1k.jpg",
+    "textures/ornate_mirror_01_arm_1k.jpg"
+   ],
+   "suggested_use": "dressing-room mirror (ring with lightbulb_01 for a bulb mirror)"
+  },
+  {
+   "id": "painted_wooden_cabinet",
+   "file": "models/painted_wooden_cabinet/painted_wooden_cabinet.gltf",
+   "kind": "model-gltf",
+   "name": "Painted Wooden Cabinet",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "source": "https://polyhaven.com/a/painted_wooden_cabinet",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 2227,
+   "bytes": 1861779,
+   "bounds_m": {
+    "min": [
+     -0.595,
+     -0.0,
+     -0.282
+    ],
+    "max": [
+     0.6,
+     1.181,
+     0.334
+    ],
+    "size": [
+     1.195,
+     1.182,
+     0.617
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/painted_wooden_cabinet_nor_gl_1k.jpg",
+    "textures/painted_wooden_cabinet_diff_1k.jpg",
+    "textures/painted_wooden_cabinet_arm_1k.jpg"
+   ],
+   "suggested_use": "dressing-room cabinet"
+  },
+  {
+   "id": "side_table_01",
+   "file": "models/side_table_01/side_table_01.gltf",
+   "kind": "model-gltf",
+   "name": "Side Table 01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "source": "https://polyhaven.com/a/side_table_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 2756,
+   "bytes": 505268,
+   "bounds_m": {
+    "min": [
+     -0.275,
+     -0.002,
+     -0.225
+    ],
+    "max": [
+     0.275,
+     0.548,
+     0.225
+    ],
+    "size": [
+     0.55,
+     0.551,
+     0.45
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/side_table_01_nor_gl_1k.jpg",
+    "textures/side_table_01_diff_1k.jpg",
+    "textures/side_table_01_arm_1k.jpg"
+   ],
+   "suggested_use": "dressing-room side table"
+  },
+  {
+   "id": "standing_chalkboard_01",
+   "file": "models/standing_chalkboard_01/standing_chalkboard_01.gltf",
+   "kind": "model-gltf",
+   "name": "Standing Chalkboard 01",
+   "authors": [
+    "ParzivalCG"
+   ],
+   "source": "https://polyhaven.com/a/standing_chalkboard_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 2372,
+   "bytes": 2617256,
+   "bounds_m": {
+    "min": [
+     -0.446,
+     -0.0,
+     -0.379
+    ],
+    "max": [
+     0.473,
+     1.509,
+     0.379
+    ],
+    "size": [
+     0.92,
+     1.509,
+     0.759
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [
+    "textures/standing_chalkboard_01_frame_nor_gl_1k.jpg",
+    "textures/standing_chalkboard_01_frame_diff_1k.jpg",
+    "textures/standing_chalkboard_01_frame_arm_1k.jpg",
+    "textures/standing_chalkboard_01_board_nor_gl_1k.jpg",
+    "textures/standing_chalkboard_01_board_diff_1k.jpg",
+    "textures/standing_chalkboard_01_board_arm_1k.jpg"
+   ],
+   "suggested_use": "lobby A-frame sign"
+  },
+  {
+   "id": "standing_picture_frame_01",
+   "file": "models/standing_picture_frame_01/standing_picture_frame_01.gltf",
+   "kind": "model-gltf",
+   "name": "Standing Picture Frame 01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "source": "https://polyhaven.com/a/standing_picture_frame_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 1634,
+   "bytes": 686042,
+   "bounds_m": {
+    "min": [
+     -0.062,
+     -0.0,
+     -0.1
+    ],
+    "max": [
+     0.039,
+     0.249,
+     0.1
+    ],
+    "size": [
+     0.1,
+     0.25,
+     0.201
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 3,
+   "images": [
+    "textures/standing_picture_frame_01_nor_gl_1k.jpg",
+    "textures/standing_picture_frame_01_diff_1k.jpg",
+    "textures/standing_picture_frame_01_arm_1k.jpg",
+    "textures/standing_picture_frame_01_artwork_nor_gl_1k.jpg",
+    "textures/standing_picture_frame_01_artwork_diff_1k.jpg",
+    "textures/standing_picture_frame_01_artwork_rough_1k.jpg",
+    "textures/standing_picture_frame_01_nor_gl_1k.jpg",
+    "textures/standing_picture_frame_01_diff_1k.jpg",
+    "textures/standing_picture_frame_01_arm_1k.jpg"
+   ],
+   "suggested_use": "dressing-room photo frame"
+  },
+  {
+   "id": "stationery_supplies",
+   "file": "models/stationery_supplies/stationery_supplies.gltf",
+   "kind": "model-gltf",
+   "name": "Stationery Supplies",
+   "authors": [
+    "Mateusz Sadek"
+   ],
+   "source": "https://polyhaven.com/a/stationery_supplies",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 4412,
+   "bytes": 1986813,
+   "bounds_m": {
+    "min": [
+     -0.163,
+     -0.074,
+     -0.042
+    ],
+    "max": [
+     0.139,
+     0.091,
+     0.042
+    ],
+    "size": [
+     0.302,
+     0.164,
+     0.084
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/stationery_supplies_nor_gl_1k.jpg",
+    "textures/stationery_supplies_diff_1k.jpg",
+    "textures/stationery_supplies_arm_1k.jpg"
+   ],
+   "suggested_use": "prop table / SM desk"
+  },
+  {
+   "id": "vintage_suitcase",
+   "file": "models/vintage_suitcase/vintage_suitcase.gltf",
+   "kind": "model-gltf",
+   "name": "Vintage Suitcase",
+   "authors": [
+    "Maximilian Schuster"
+   ],
+   "source": "https://polyhaven.com/a/vintage_suitcase",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 16474,
+   "bytes": 4294734,
+   "bounds_m": {
+    "min": [
+     -0.803,
+     -0.0,
+     -0.129
+    ],
+    "max": [
+     0.805,
+     0.568,
+     0.11
+    ],
+    "size": [
+     1.608,
+     0.568,
+     0.239
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [
+    "textures/vintage_suitcase_01_nor_gl_1k.jpg",
+    "textures/vintage_suitcase_01_diff_1k.jpg",
+    "textures/vintage_suitcase_01_arm_1k.jpg",
+    "textures/vintage_suitcase_02_nor_gl_1k.jpg",
+    "textures/vintage_suitcase_02_diff_1k.jpg",
+    "textures/vintage_suitcase_02_arm_1k.jpg"
+   ],
+   "suggested_use": "costume trunk / prop table"
+  },
+  {
+   "id": "wall_clock",
+   "file": "models/wall_clock/wall_clock.gltf",
+   "kind": "model-gltf",
+   "name": "Wall Clock",
+   "authors": [
+    "PierreB3D"
+   ],
+   "source": "https://polyhaven.com/a/wall_clock",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 3658,
+   "bytes": 1564880,
+   "bounds_m": {
+    "min": [
+     -0.16,
+     -0.16,
+     -0.0
+    ],
+    "max": [
+     0.16,
+     0.16,
+     0.047
+    ],
+    "size": [
+     0.32,
+     0.32,
+     0.047
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_transmission"
+   ],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images": [
+    "textures/wall_clock_nor_gl_1k.jpg",
+    "textures/wall_clock_diff_1k.jpg",
+    "textures/wall_clock_arm_1k.jpg",
+    "textures/wall_clock_glass_arm_1k.jpg"
+   ],
+   "suggested_use": "backstage wall clock"
+  },
+  {
+   "id": "wine_bottles_01",
+   "file": "models/wine_bottles_01/wine_bottles_01.gltf",
+   "kind": "model-gltf",
+   "name": "Wine Bottles 01",
+   "authors": [
+    "Rico Cilliers",
+    "Jurita Burger"
+   ],
+   "source": "https://polyhaven.com/a/wine_bottles_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 28848,
+   "bytes": 4019547,
+   "bounds_m": {
+    "min": [
+     -0.036,
+     -0.0,
+     -0.04
+    ],
+    "max": [
+     0.64,
+     0.331,
+     0.04
+    ],
+    "size": [
+     0.676,
+     0.331,
+     0.081
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [
+    "KHR_materials_transmission"
+   ],
+   "extensionsRequired": [],
+   "materials": 12,
+   "images": [
+    "textures/wine_bottles_01_nor_gl_1k.jpg",
+    "textures/wine_bottles_01_diff_1k.jpg",
+    "textures/wine_bottles_01_arm_1k.jpg",
+    "textures/wine_bottles_01_diff_1k.jpg",
+    "textures/wine_bottles_01_paper_nor_gl_1k.jpg",
+    "textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg",
+    "textures/wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg",
+    "textures/wine_bottles_01_label_intertwine_01_diff_1k.jpg",
+    "textures/wine_bottles_01_label_intertwine_01_arm_1k.jpg",
+    "textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg",
+    "textures/wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg"
+   ],
+   "suggested_use": "lobby bar bottles (4 labelled bottles lying, 28.8k tris)"
+  },
+  {
+   "id": "wooden_display_shelves_01",
+   "file": "models/wooden_display_shelves_01/wooden_display_shelves_01.gltf",
+   "kind": "model-gltf",
+   "name": "Wooden Display Shelves 01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "source": "https://polyhaven.com/a/wooden_display_shelves_01",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "triangles": 3174,
+   "bytes": 471129,
+   "bounds_m": {
+    "min": [
+     -0.186,
+     0.0,
+     -0.539
+    ],
+    "max": [
+     0.186,
+     1.557,
+     0.539
+    ],
+    "size": [
+     0.372,
+     1.556,
+     1.078
+    ]
+   },
+   "upAxis": "Y-up (glTF standard)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images": [
+    "textures/wooden_display_shelves_01_nor_gl_1k.jpg",
+    "textures/wooden_display_shelves_01_diff_1k.jpg",
+    "textures/wooden_display_shelves_01_arm_1k.jpg"
+   ],
+   "suggested_use": "lobby merch shelves"
+  },
+  {
+   "id": "acg_PaintedWood006B",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_PaintedWood006B",
+   "files": [
+    "PaintedWood006B_1K-JPG_AmbientOcclusion.jpg",
+    "PaintedWood006B_1K-JPG_Color.jpg",
+    "PaintedWood006B_1K-JPG_NormalGL.jpg",
+    "PaintedWood006B_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 4086497,
+   "source": "https://ambientcg.com/view?id=PaintedWood006B",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "scuffed/scratched painted wood: flats, prop tables, crates (tint by colour)",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_PaintedWood008C",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_PaintedWood008C",
+   "files": [
+    "PaintedWood008C_1K-JPG_AmbientOcclusion.jpg",
+    "PaintedWood008C_1K-JPG_Color.jpg",
+    "PaintedWood008C_1K-JPG_NormalGL.jpg",
+    "PaintedWood008C_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 4122194,
+   "source": "https://ambientcg.com/view?id=PaintedWood008C",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "dark painted wood: masking flats, black-painted scenery",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_Metal049C",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Metal049C",
+   "files": [
+    "Metal049C_1K-JPG_Color.jpg",
+    "Metal049C_1K-JPG_Metalness.jpg",
+    "Metal049C_1K-JPG_NormalGL.jpg",
+    "Metal049C_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1290090,
+   "source": "https://ambientcg.com/view?id=Metal049C",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "dented rough metal: road-case corners, old cymbal stand bases, bins",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_Fabric019",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Fabric019",
+   "files": [
+    "Fabric019_1K-JPG_Color.jpg",
+    "Fabric019_1K-JPG_NormalGL.jpg",
+    "Fabric019_1K-JPG_Opacity.jpg",
+    "Fabric019_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 3400947,
+   "source": "https://ambientcg.com/view?id=Fabric019",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "open fabric weave (has Opacity map): speaker-cabinet grille cloth, scrim",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_Fabric079",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Fabric079",
+   "files": [
+    "Fabric079_1K-JPG_Color.jpg",
+    "Fabric079_1K-JPG_NormalGL.jpg",
+    "Fabric079_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 3625437,
+   "source": "https://ambientcg.com/view?id=Fabric079",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "black/grey woven fabric: blacks, costume, drum-riser skirts",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_Fabric034",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Fabric034",
+   "files": [
+    "Fabric034_1K-JPG_Color.jpg",
+    "Fabric034_1K-JPG_NormalGL.jpg",
+    "Fabric034_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 3935910,
+   "source": "https://ambientcg.com/view?id=Fabric034",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "grey felt: tables, drum rug, pin boards",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_Leather027",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Leather027",
+   "files": [
+    "Leather027_1K-JPG_Color.jpg",
+    "Leather027_1K-JPG_NormalGL.jpg",
+    "Leather027_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 2786585,
+   "source": "https://ambientcg.com/view?id=Leather027",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "black leather grain: amp/cabinet tolex, keyboard bench, road-case vinyl",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_Plastic012B",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Plastic012B",
+   "files": [
+    "Plastic012B_1K-JPG_Color.jpg",
+    "Plastic012B_1K-JPG_NormalGL.jpg",
+    "Plastic012B_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 2700600,
+   "source": "https://ambientcg.com/view?id=Plastic012B",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "black scratched plastic: road-case laminate, keyboard bodies, mic stands",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_Plastic006",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Plastic006",
+   "files": [
+    "Plastic006_1K-JPG_Color.jpg",
+    "Plastic006_1K-JPG_NormalGL.jpg",
+    "Plastic006_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1708642,
+   "source": "https://ambientcg.com/view?id=Plastic006",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "black glossy plastic: glossy lacquer stand-in (piano / synth / guitar body; tint)",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "acg_Carpet015",
+   "kind": "texture-pbr",
+   "dir": "textures/acg_Carpet015",
+   "files": [
+    "Carpet015_1K-JPG_AmbientOcclusion.jpg",
+    "Carpet015_1K-JPG_Color.jpg",
+    "Carpet015_1K-JPG_NormalGL.jpg",
+    "Carpet015_1K-JPG_Roughness.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 5348233,
+   "source": "https://ambientcg.com/view?id=Carpet015",
+   "authors": "ambientCG (Lennart Demes)",
+   "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+   "suggested_use": "red carpet: lobby / house aisles",
+   "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AmbientOcclusion/Opacity = linear greyscale"
+  },
+  {
+   "id": "lacquered_cherry_wood",
+   "kind": "texture-pbr",
+   "dir": "textures/lacquered_cherry_wood",
+   "files": [
+    "lacquered_cherry_wood_arm_1k.jpg",
+    "lacquered_cherry_wood_diff_1k.jpg",
+    "lacquered_cherry_wood_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1317822,
+   "source": "https://polyhaven.com/a/lacquered_cherry_wood",
+   "authors": "Jenelle van Heerden, Rico Cilliers",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "suggested_use": "glossy lacquered wood: guitar/bass bodies, piano, bar top",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal, arm=AO(R)/Roughness(G)/Metal(B)"
+  },
+  {
+   "id": "rosewood_veneer1",
+   "kind": "texture-pbr",
+   "dir": "textures/rosewood_veneer1",
+   "files": [
+    "rosewood_veneer1_arm_1k.jpg",
+    "rosewood_veneer1_diff_1k.jpg",
+    "rosewood_veneer1_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1523531,
+   "source": "https://polyhaven.com/a/rosewood_veneer1",
+   "authors": "Jenelle van Heerden",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "suggested_use": "rosewood: fretboards, instrument trim",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal, arm=AO(R)/Roughness(G)/Metal(B)"
+  },
+  {
+   "id": "distressed_painted_planks",
+   "kind": "texture-pbr",
+   "dir": "textures/distressed_painted_planks",
+   "files": [
+    "distressed_painted_planks_arm_1k.jpg",
+    "distressed_painted_planks_diff_1k.jpg",
+    "distressed_painted_planks_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1159821,
+   "source": "https://polyhaven.com/a/distressed_painted_planks",
+   "authors": "Rob Tuytel",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "suggested_use": "scuffed painted planks: backstage walls, flats",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal, arm=AO(R)/Roughness(G)/Metal(B)"
+  },
+  {
+   "id": "crepe_satin",
+   "kind": "texture-pbr",
+   "dir": "textures/crepe_satin",
+   "files": [
+    "crepe_satin_arm_1k.jpg",
+    "crepe_satin_diff_1k.jpg",
+    "crepe_satin_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1042",
+   "bytes": 2185642,
+   "source": "https://polyhaven.com/a/crepe_satin",
+   "authors": "colormass, Rico Cilliers",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "suggested_use": "satin: costumes, curtain lining, tablecloths",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal, arm=AO(R)/Roughness(G)/Metal(B)"
+  },
+  {
+   "id": "poly_wool_herringbone",
+   "kind": "texture-pbr",
+   "dir": "textures/poly_wool_herringbone",
+   "files": [
+    "poly_wool_herringbone_arm_1k.jpg",
+    "poly_wool_herringbone_diff_1k.jpg",
+    "poly_wool_herringbone_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1045",
+   "bytes": 3211639,
+   "source": "https://polyhaven.com/a/poly_wool_herringbone",
+   "authors": "colormass, Rico Cilliers",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "suggested_use": "wool herringbone: coats on the coat racks, costumes",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal, arm=AO(R)/Roughness(G)/Metal(B)"
+  },
+  {
+   "id": "herringbone_parquet",
+   "kind": "texture-pbr",
+   "dir": "textures/herringbone_parquet",
+   "files": [
+    "herringbone_parquet_arm_1k.jpg",
+    "herringbone_parquet_diff_1k.jpg",
+    "herringbone_parquet_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1757394,
+   "source": "https://polyhaven.com/a/herringbone_parquet",
+   "authors": "Jenelle van Heerden, Sergej Majboroda",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "suggested_use": "lobby parquet floor",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal, arm=AO(R)/Roughness(G)/Metal(B)"
+  },
+  {
+   "id": "flamed_black_veneer",
+   "kind": "texture-pbr",
+   "dir": "textures/flamed_black_veneer",
+   "files": [
+    "flamed_black_veneer_arm_1k.jpg",
+    "flamed_black_veneer_diff_1k.jpg",
+    "flamed_black_veneer_nor_gl_1k.jpg"
+   ],
+   "resolution": "1024x1024",
+   "bytes": 1276715,
+   "source": "https://polyhaven.com/a/flamed_black_veneer",
+   "authors": "Jenelle van Heerden",
+   "license": "CC0-1.0 (https://polyhaven.com/license)",
+   "suggested_use": "black figured veneer: instrument bodies / piano with a clear-coat (low roughness)",
+   "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal, arm=AO(R)/Roughness(G)/Metal(B)"
+  },
+  {
+   "id": "pp_guitar_electric",
+   "file": "models/pp_guitar_electric/pp_guitar_electric.glb",
+   "kind": "model-glb",
+   "name": "Guitar",
+   "authors": [
+    "Quaternius"
+   ],
+   "source": "https://poly.pizza/m/5Fp8gpomrb",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 2325,
+   "bytes": 131612,
+   "bounds_m": {
+    "min": [
+     -0.3126,
+     -0.0504,
+     -0.3607
+    ],
+    "max": [
+     0.4083,
+     0.0787,
+     1.4363
+    ],
+    "size": [
+     0.7209,
+     0.1291,
+     1.7971
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "electric guitar (solid body, black/white)",
+   "suggested_scale": 0.5565,
+   "suggested_scale_note": "scale 0.556 -> 1.00 m long (lies along +Z, neck toward +Z; body ~0.72 m wide as modelled includes the headstock offset). Band dressing, guitarist prop."
+  },
+  {
+   "id": "pp_mic_stand",
+   "file": "models/pp_mic_stand/pp_mic_stand.glb",
+   "kind": "model-glb",
+   "name": "Mic",
+   "authors": [
+    "iPoly3D"
+   ],
+   "source": "https://poly.pizza/m/yqbacXdPsg",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 1426,
+   "bytes": 62580,
+   "bounds_m": {
+    "min": [
+     -0.1254,
+     0.0,
+     -0.1803
+    ],
+    "max": [
+     0.1254,
+     1.6247,
+     0.1254
+    ],
+    "size": [
+     0.2508,
+     1.6247,
+     0.3057
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 4,
+   "images_embedded": 0,
+   "what": "microphone on a round-base straight stand",
+   "suggested_scale": 1.0,
+   "suggested_scale_note": "as modelled (metres): 1.62 m tall with the mic at the top. Scale 0.9-1.0. No textures, 4 flat materials."
+  },
+  {
+   "id": "pp_speaker_tall",
+   "file": "models/pp_speaker_tall/pp_speaker_tall.glb",
+   "kind": "model-glb",
+   "name": "Speaker",
+   "authors": [
+    "iPoly3D"
+   ],
+   "source": "https://poly.pizza/m/hG0jIuHdCh",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 990,
+   "bytes": 40188,
+   "bounds_m": {
+    "min": [
+     -0.6421,
+     -0.0,
+     -0.4468
+    ],
+    "max": [
+     0.646,
+     1.6858,
+     0.4597
+    ],
+    "size": [
+     1.2881,
+     1.6858,
+     0.9065
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images_embedded": 0,
+   "what": "large floor speaker / PA cabinet (one 15in driver + horn)",
+   "suggested_scale": 1.0,
+   "suggested_scale_note": "as modelled 1.29 x 1.69 x 0.91 m (a big PA stack). Scale 0.45 for a 0.76 m guitar 4x12 cabinet look, 0.6-0.7 for a side-fill."
+  },
+  {
+   "id": "pp_speaker_cab",
+   "file": "models/pp_speaker_cab/pp_speaker_cab.glb",
+   "kind": "model-glb",
+   "name": "Speaker",
+   "authors": [
+    "iPoly3D"
+   ],
+   "source": "https://poly.pizza/m/zOQOThSpuo",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 794,
+   "bytes": 37136,
+   "bounds_m": {
+    "min": [
+     -0.2758,
+     -0.0,
+     -0.1897
+    ],
+    "max": [
+     0.2759,
+     0.7159,
+     0.2015
+    ],
+    "size": [
+     0.5517,
+     0.7159,
+     0.3912
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 4,
+   "images_embedded": 0,
+   "what": "speaker cabinet with horn (black, grille)",
+   "suggested_scale": 1.0,
+   "suggested_scale_note": "as modelled 0.55 x 0.72 x 0.39 m: right for a guitar/bass amp cabinet or a stage monitor stood upright. Scale 1.0."
+  },
+  {
+   "id": "pp_headphones",
+   "file": "models/pp_headphones/pp_headphones.glb",
+   "kind": "model-glb",
+   "name": "Headphones",
+   "authors": [
+    "CreativeTrio"
+   ],
+   "source": "https://poly.pizza/m/PSsWSIAYIL",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 472,
+   "bytes": 42780,
+   "bounds_m": {
+    "min": [
+     -0.0665,
+     0.0,
+     -0.0232
+    ],
+    "max": [
+     0.0666,
+     0.1214,
+     0.0233
+    ],
+    "size": [
+     0.1331,
+     0.1214,
+     0.0465
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "over-ear headphones (orange/black)",
+   "suggested_scale": 1.4275,
+   "suggested_scale_note": "scale 1.4 -> 0.19 m wide (sound desk, band in-ears stand-in, stage manager)."
+  },
+  {
+   "id": "pp_makeup_palette_open",
+   "file": "models/pp_makeup_palette_open/pp_makeup_palette_open.glb",
+   "kind": "model-glb",
+   "name": "Make Up Pallete Open",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/IBi3fqkxYR",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 1761,
+   "bytes": 71304,
+   "bounds_m": {
+    "min": [
+     -23.4207,
+     -0.7094,
+     -12.1309
+    ],
+    "max": [
+     23.0076,
+     23.6276,
+     11.3485
+    ],
+    "size": [
+     46.4283,
+     24.337,
+     23.4795
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images_embedded": 1,
+   "what": "open eyeshadow palette with a mirror lid, many colours",
+   "suggested_scale": 0.0043,
+   "suggested_scale_note": "authored ~46 units wide: scale 0.0043 -> 0.20 m. Dressing-room make-up table."
+  },
+  {
+   "id": "pp_makeup_palette_small",
+   "file": "models/pp_makeup_palette_small/pp_makeup_palette_small.glb",
+   "kind": "model-glb",
+   "name": "Make Up Pallete Open",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/uM4MFsAaw4",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 248,
+   "bytes": 15944,
+   "bounds_m": {
+    "min": [
+     -12.1785,
+     -2.4049,
+     -11.5092
+    ],
+    "max": [
+     12.2266,
+     13.3327,
+     4.7267
+    ],
+    "size": [
+     24.4051,
+     15.7375,
+     16.2359
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images_embedded": 1,
+   "what": "small open palette (6 pans) with a mirror lid",
+   "suggested_scale": 0.0061,
+   "suggested_scale_note": "authored ~24 units: scale 0.0061 -> 0.15 m."
+  },
+  {
+   "id": "pp_makeup_powder",
+   "file": "models/pp_makeup_powder/pp_makeup_powder.glb",
+   "kind": "model-glb",
+   "name": "Make Up Powder Open",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/ej5fsdkZqN",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 192,
+   "bytes": 11356,
+   "bounds_m": {
+    "min": [
+     -8.412,
+     -8.0112,
+     -11.8563
+    ],
+    "max": [
+     8.412,
+     8.0112,
+     11.8563
+    ],
+    "size": [
+     16.824,
+     16.0225,
+     23.7127
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "open powder compact (octagonal, pink)",
+   "suggested_scale": 0.0034,
+   "suggested_scale_note": "authored ~24 units: scale 0.0034 -> 0.08 m."
+  },
+  {
+   "id": "pp_lip_gloss",
+   "file": "models/pp_lip_gloss/pp_lip_gloss.glb",
+   "kind": "model-glb",
+   "name": "Bottle Lip Gloss",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/ovDqsJt3xw",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 264,
+   "bytes": 13884,
+   "bounds_m": {
+    "min": [
+     -1.7671,
+     -5.9299,
+     -2.0405
+    ],
+    "max": [
+     1.7671,
+     10.0411,
+     2.0405
+    ],
+    "size": [
+     3.5342,
+     15.971,
+     4.0809
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 2,
+   "images_embedded": 1,
+   "what": "lip-gloss bottle (red, grey cap)",
+   "suggested_scale": 0.0063,
+   "suggested_scale_note": "authored ~16 units tall: scale 0.0063 -> 0.10 m."
+  },
+  {
+   "id": "pp_lipstick",
+   "file": "models/pp_lipstick/pp_lipstick.glb",
+   "kind": "model-glb",
+   "name": "Bottle Lipstick",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/fHdBheWmuN",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 208,
+   "bytes": 12704,
+   "bounds_m": {
+    "min": [
+     -2.2162,
+     -7.5697,
+     -2.2162
+    ],
+    "max": [
+     2.2162,
+     8.2279,
+     2.2162
+    ],
+    "size": [
+     4.4323,
+     15.7976,
+     4.4323
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "lipstick tube (black, yellow band, closed)",
+   "suggested_scale": 0.0051,
+   "suggested_scale_note": "authored ~16 units tall: scale 0.0051 -> 0.08 m."
+  },
+  {
+   "id": "pp_brush_concealer",
+   "file": "models/pp_brush_concealer/pp_brush_concealer.glb",
+   "kind": "model-glb",
+   "name": "Brush Concealer",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/pti1wuOSOf",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 180,
+   "bytes": 9356,
+   "bounds_m": {
+    "min": [
+     -1.2592,
+     -13.0129,
+     -0.8605
+    ],
+    "max": [
+     1.2592,
+     13.0129,
+     0.8605
+    ],
+    "size": [
+     2.5184,
+     26.0259,
+     1.721
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "make-up brush",
+   "suggested_scale": 0.0065,
+   "suggested_scale_note": "authored ~26 units long: scale 0.0065 -> 0.17 m."
+  },
+  {
+   "id": "pp_lotion_tube",
+   "file": "models/pp_lotion_tube/pp_lotion_tube.glb",
+   "kind": "model-glb",
+   "name": "Lotion Tube",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/tacHJc7TlK",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 264,
+   "bytes": 11500,
+   "bounds_m": {
+    "min": [
+     -3.0671,
+     -12.4711,
+     -1.714
+    ],
+    "max": [
+     3.0671,
+     14.1866,
+     1.714
+    ],
+    "size": [
+     6.1341,
+     26.6576,
+     3.428
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "lotion / cream tube (blue)",
+   "suggested_scale": 0.0056,
+   "suggested_scale_note": "authored ~27 units: scale 0.0056 -> 0.15 m."
+  },
+  {
+   "id": "pp_hand_mirror",
+   "file": "models/pp_hand_mirror/pp_hand_mirror.glb",
+   "kind": "model-glb",
+   "name": "Mirror",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/HIeVDCNgbA",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 192,
+   "bytes": 9032,
+   "bounds_m": {
+    "min": [
+     -6.5065,
+     -20.585,
+     -1.295
+    ],
+    "max": [
+     6.5065,
+     20.585,
+     1.295
+    ],
+    "size": [
+     13.013,
+     41.1701,
+     2.59
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "hand mirror (oval, blue glass)",
+   "suggested_scale": 0.0061,
+   "suggested_scale_note": "authored ~41 units tall: scale 0.0061 -> 0.25 m."
+  },
+  {
+   "id": "pp_hook_rail",
+   "file": "models/pp_hook_rail/pp_hook_rail.glb",
+   "kind": "model-glb",
+   "name": "Misc Hanger",
+   "authors": [
+    "MilkAndBanana"
+   ],
+   "source": "https://poly.pizza/m/hTpVcqXq4i",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 934,
+   "bytes": 25292,
+   "bounds_m": {
+    "min": [
+     -5.0,
+     -1.1939,
+     -0.7362
+    ],
+    "max": [
+     5.0,
+     1.1939,
+     0.7362
+    ],
+    "size": [
+     10.0,
+     2.3877,
+     1.4724
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "wall hook rail (5 hooks, white)",
+   "suggested_scale": 0.05,
+   "suggested_scale_note": "authored 10 units wide: scale 0.05 -> 0.50 m. Dressing-room / quick-change wall hooks."
+  },
+  {
+   "id": "pp_dress_form",
+   "file": "models/pp_dress_form/pp_dress_form.glb",
+   "kind": "model-glb",
+   "name": "Mannequin",
+   "authors": [
+    "reyshapes"
+   ],
+   "source": "https://poly.pizza/m/tYwjQJvcFX",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 462,
+   "bytes": 14808,
+   "bounds_m": {
+    "min": [
+     -1.254,
+     0.0002,
+     -0.9053
+    ],
+    "max": [
+     1.2555,
+     9.0148,
+     0.9053
+    ],
+    "size": [
+     2.5095,
+     9.0146,
+     1.8105
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 0,
+   "what": "dress form on a tripod stand (white)",
+   "suggested_scale": 0.1775,
+   "suggested_scale_note": "authored 9 units tall: scale 0.178 -> 1.60 m. Wardrobe room."
+  },
+  {
+   "id": "pp_jacket",
+   "file": "models/pp_jacket/pp_jacket.glb",
+   "kind": "model-glb",
+   "name": "Jacket",
+   "authors": [
+    "Polygonal Mind"
+   ],
+   "source": "https://poly.pizza/m/eeKk3ObCbf",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 592,
+   "bytes": 370168,
+   "bounds_m": {
+    "min": [
+     -0.3355,
+     2.4402,
+     -0.925
+    ],
+    "max": [
+     0.1771,
+     3.3195,
+     0.9235
+    ],
+    "size": [
+     0.5126,
+     0.8793,
+     1.8485
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "jacket laid flat, arms out (navy, yellow trim)",
+   "suggested_scale": 0.8,
+   "suggested_scale_note": "floats at y 2.44-3.32 as authored and spreads its sleeves along Z (1.85 units): recentre, then scale 0.8 -> 0.70 m tall. Merch table / costume rail. Its 370 KB is mostly a texture."
+  },
+  {
+   "id": "pp_coat_rack",
+   "file": "models/pp_coat_rack/pp_coat_rack.glb",
+   "kind": "model-glb",
+   "name": "Coat Rack",
+   "authors": [
+    "CreativeTrio"
+   ],
+   "source": "https://poly.pizza/m/uTZAW98YBS",
+   "license": "CC0-1.0 (stated on the poly.pizza model page: \"Public Domain (CC0)\", licence \"CC0 1.0\"; fetched 2026-12-20)",
+   "triangles": 378,
+   "bytes": 35552,
+   "bounds_m": {
+    "min": [
+     -0.1504,
+     -0.0,
+     -0.1504
+    ],
+    "max": [
+     0.1504,
+     1.2465,
+     0.1504
+    ],
+    "size": [
+     0.3009,
+     1.2465,
+     0.3009
+    ]
+   },
+   "upAxis": "Y-up (glTF standard); units as authored (see suggested_scale)",
+   "extensionsUsed": [],
+   "extensionsRequired": [],
+   "materials": 1,
+   "images_embedded": 1,
+   "what": "standing coat rack (thin, grey)",
+   "suggested_scale": 1.444,
+   "suggested_scale_note": "as modelled 1.25 m: scale 1.44 -> 1.80 m. Green room / stage door."
+  },
+  {
+   "id": "anim/ual-show-clips",
+   "file": "anim/ual-show-clips.glb",
+   "kind": "anim-glb",
+   "name": "Universal Animation Library 1 + 2 (Standard): 27 show clips",
+   "authors": [
+    "Quaternius"
+   ],
+   "source": "https://quaternius.itch.io/universal-animation-library and https://quaternius.itch.io/universal-animation-library-2",
+   "license": "CC0-1.0 (stated on both itch.io pages, \"(CC0 License)\", and in each pack License.txt; copy: anim/QUATERNIUS-UAL-License.txt)",
+   "bytes": 6095272,
+   "notes": "Skinned UE5-style mannequin (65 joints) + 27 clips, in-place versions; baked for the game rig in anim/clips.json by tools/retarget-anim.py. See anim/README.md."
+  },
+  {
+   "id": "anim/clips",
+   "file": "anim/clips.json",
+   "kind": "anim-json",
+   "name": "The 27 clips baked onto the game rig (15 parts, Euler XYZ, 30 fps)",
+   "authors": [
+    "Quaternius (motion)",
+    "tools/retarget-anim.py (retarget)"
+   ],
+   "source": "derived from anim/ual-show-clips.glb",
+   "license": "CC0-1.0",
+   "bytes": 550325
+  }
+ ]
+}
