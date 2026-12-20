@@ -59,3 +59,28 @@ of each act in array order, one after the other. All audio it names is original 
 - Timing in the game comes off the frame `dt` and the audio element's clock; `seconds` is for
   scheduling and progress display, not a substitute for the `ended` event.
 - If audio is re-encoded or replaced, re-measure `seconds` and the act / running-time totals.
+
+## How the game plays it (`midtown.html`, THE UNDERSTUDY'S EVENING)
+
+`PRODUCTIONS.understudy` names this file as its `playlist`. At load each item becomes a track of the show clock
+(`MIDTOWN.show`): `1-01` … `1-18` for Act One, `2-01` … `2-16` for Act Two (act, then place in the act), its length the
+item's `seconds`. The first item of Act Two carries the engine's act break ("Intermission").
+
+- **Transport:** the Show panel, the desk screens and the prompt desk work as for any production. `MIDTOWN.show.seek('1-06', 30)`
+  or by the item's own id, `MIDTOWN.show.seek('und-04', 30)` / `.item('und-04', 30)`. The clock adds a silent 10 s before each
+  act and 10 s after Act One (the engine's lead-ins and tail).
+- **Recordings:** each item's MP3 is fetched whole into memory the first time it is wanted (the one playing and the next), so a
+  seek inside an item works on a server without Range requests. The audio element's time is the clock; its `ended` event
+  starts the next item.
+- **House music:** `preshow.tracks` loops at `preshow.gain` while the show is on, not playing and at its top (opening the Show
+  panel does that); `intermission.tracks` the same through the act break. Play fades it out over 2.5 s.
+  `MIDTOWN.show.houseMusic(false)` silences it; `.houseMusicNext()` skips a piece.
+- **Intermission:** `intermission.minutes` counts down off the frame clock; at 0 Act Two starts by itself (unless the prompt
+  desk is calling the show). Play starts it early; `MIDTOWN.show.intermission(seconds)` sets what is left.
+- **Where it is heard:** in the Van Wezel only: full in the auditorium and on stage, 0.45 under the stage, 0.3 in the foyer,
+  fading to nothing 20 m outside the building.
+- **Closing:** `undClosingCues()` is called once when the last item ends and plays nothing (the recordings are not here).
+- **Checks:** `await MIDTOWN.show.evenCheck()` (items against tracks, sums, every file answers); `MIDTOWN.show.evening` is the
+  live state (phase, item, recording time, house music, intermission, place).
+- **Lighting cues** are not part of this file. A cue list in THE SHOW's format (`docs/archive/hamilton/hamilton-cues-format.md`)
+  can name these track ids.

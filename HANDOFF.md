@@ -229,7 +229,61 @@ compare the *same* production across stages instead.
 
 ---
 
-## NEXT SESSION: **THE UNDERSTUDY GOES ON THE VAN WEZEL'S STAGE** (2026-12-19; branch `understudy-van-wezel`, no PR yet; main `b724148`)
+## NEXT SESSION: **THE UNDERSTUDY, PHASE 2: ITS SET, LIGHTS AND PEOPLE IN THE VAN WEZEL** (2026-12-19; branch `understudy-van-wezel`, no PR yet; main `b724148`)
+
+Rulings at **GV** (GW next; none made). Phase 1 is in (the DONE block below): the evening plays as sound. Nothing is on the
+stage yet. A design session is writing `assets/understudy-set.json`, `-lighting.json`, `-blocking.json`, `-crew-cast.json`,
+`-house-dressing.json` and `docs/superpowers/specs/2026-12-19-the-understudy-design.md`; wire them in when they are done.
+What the builder found for it (line numbers as of this commit; they move):
+- **The stage** (`VWS`, THE STAGE HOUSE AS IT IS): deck y 2.557; inside x 60.24…96.76, z 0.46…14.02; the opening x 68.58…85.42,
+  top 10.30, lip z −0.152 (`VWH.pros`); STAGE RIGHT IS +x. Linesets at z 1.15 + 0.23·i; hang nothing under 12.23
+  (`VWS_HANG`). The lift: x 67…87, z −5.5…−0.15, stops BOTTOM / ORCHESTRA (−0.143) / SEATING (1.49, as loaded) / STAGE
+  (`MIDTOWN.vanWezel.lift.go`). The prompt desk's place: (87.95, 2.60).
+- **Backstage** (`VW_BACK`): the basement, floor −2.778; nine dressing rooms along z 15.9…20.0 (STAR 1 x 91.3…95.2 down to DR9
+  58.8…62.7; each door at x0 + 0.70, z 15.926), green room, chorus A / B, wardrobe on the lower corridor (z 22.0); two stairs
+  to the deck, x 61.8…63.0 and 91.0…92.2, top z 5.30, foot z 12.84. **The Van Wezel has NO stage door**: the basement's three
+  back doorways (z 29.794, `VW_BACK.exits`) are fixed shut. A stage door has to be made (one of those, or the yard past the
+  stage-right wall), or people start in the basement.
+- **Front of house:** foyer floor 0.875, back wall r 52.2 about (77, 13.5), glass r 57.09; three street doors at −9° / 0° /
+  +9° (`VW_ENTRANCES`); the portals `VW_SIDE` (13 a side, lowest first); the audience's routes `vwAudToSeat` / `vwAudAisle`.
+  Booths: tech floor 8.56 (x 71.6…82.4, z −42.3…−38.8), spots floor 13.96; the crew way `VWC`.
+- **People:** THE CREW is the pattern to copy for crew and cast (a world polyline with y per person, `pitSkeleton` bodies,
+  `vwCrewFolkPose` at 1.3 m/s, `vwCrewFolkTick` on `lxPanelTick`, triggered by `SM.state` or `SHW.on`); stairs are written out
+  tread by tread; `vwAudFloor` follows a floor; the band's `vwHamBandDoor` opens a door on the way. No avoidance, no costumes.
+  The audience is instanced boxes (1,600), for crowds only.
+- **Lights:** the Van Wezel's own fixtures (22 ellipsoidals, 24 movers, 22 pars, 8 cyc lights over the stage; the FOH pipes)
+  are merged props, NOT engine units, and the engine has no add-unit call (`lxInit` runs once on `rig`'s LODs, in house 1's
+  frame). The clean way: build the production's units in Van Wezel world coordinates before `lxInit`, keep `LX_OFF` at 0 and
+  `LX.group` unmoved and UNHIDDEN when `!PROD_H1` (`vwHamGate`, `vwHamHouse1` — today that hides every beam and pool, TRAPS),
+  and teach `lxCheck` a rig that is not house 1's. Beams then land on the Van Wezel's own grid.
+- **Set:** a top-level group whose name is added to `colliderMeshes`' regex (then `colliderStale()`), its meshes pushed onto
+  `vwBack.gated` (hidden outside the hall), unlit vertex-colour MeshBasic as the hall's own, its materials given
+  `userData.base` and pushed to `vwHam.dims` (or its name added to the dims regex) so it goes down with the house.
+- **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
+- **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
+
+## DONE — 2026-12-19: The Understudy, phase 1: the production and its evening as sound (branch `understudy-van-wezel`, not merged, no PR yet; one builder)
+
+The lead's brief (Jack's musical on the Van Wezel's stage; the recordings and running order were committed before). No ruling.
+- **The production:** `PRODUCTIONS.understudy` (`house: 'vanWezel'`, `playlist: 'assets/understudy-show.json'`) and
+  `PRODUCTION_KEY = 'understudy'`. `PROD_H1` is "a production standing in house 1's frame" (Hamilton): house 1's marquee, its
+  booth's operators, Jack's pieces on the set and the mirror's check ask for it, so with The Understudy house 1 is as bare.
+  The Van Wezel's marquee carries the title.
+- **The evening** (THE UNDERSTUDY'S EVENING, after THE SHOW's hooks; `docs/understudy-show-format.md`): `undShow` turns the
+  running order into the show engine's tracks (34, the first of Act Two holding as "Intermission") with no cues, so the whole
+  transport, the desk screens and the prompt desk are the engine's own. The recordings ride its per-track files, each
+  fetched into a Blob (no Range requests locally). A second element plays the house music at the top and in the act break;
+  the intermission counts 15 minutes off the frame and starts Act Two; `undClosingCues` is the no-op for the two recordings
+  that are not here. Heard by where the camera stands (`undPlace`).
+- **Checked in headless Chrome** (autoplay allowed, muted; the clocks read, nothing heard): preshow music playing and fading
+  at Play; the Overture's element time equal to the clock; seek forward, back and by scrub inside an item; a 1.6 s item
+  running into the next; Act One's end → tail → hold → the music from the top → `intermission(2)` → Act Two's lead-in →
+  its first item; the last item's end → the hook called once; Stop. In a second Chrome with autoplay refused: the house music
+  waits, says so, and plays after one real click. The checks: STATE.md. Seen: the stage from the stalls with the panel, the
+  marquee from Broadway.
+- **Not done / not verified:** STATE.md's block. Traps: TRAPS.md "From the Understudy phase-1 round".
+
+## SUPERSEDED — NEXT SESSION: **THE UNDERSTUDY GOES ON THE VAN WEZEL'S STAGE** (2026-12-19; branch `understudy-van-wezel`, no PR yet; main `b724148`)
 
 Rulings at **GV** (GW next; none made). Hamilton is archived and no production is loaded (the DONE block below). Jack's own
 musical, "The Understudy", is to be staged in the Van Wezel; the lead opens ONE pull request for the whole effort.

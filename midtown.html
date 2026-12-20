@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midtown House</title>
 <!--
-  NO PRODUCTION IS LOADED (Jack, 2026-12-19: "can you get rid of all the hamilton stuff and decorations. dont delete them fully
+  THE UNDERSTUDY IS THE PRODUCTION (2026-12-19; PRODUCTION_KEY = 'understudy'): Jack's own musical, on the Van Wezel's stage
+  only — house 1 is as with no production. Phase 1 is its evening as sound: house music, Act One's items back to back, a 15
+  minute intermission, Act Two ("THE UNDERSTUDY'S EVENING", after THE SHOW's hooks; assets/understudy-show.json). No set, rig,
+  cues or company yet. ?production=none is the bare page described next; ?production=hamilton is Hamilton as it was.
+  NO PRODUCTION (Jack, 2026-12-19: "can you get rid of all the hamilton stuff and decorations. dont delete them fully
   save them somewhere"; asked how far: "Everywhere in the game"; "THE PRODUCTION SWITCH" below). The page ships with every stage
   bare: no set, no rig, no cue list, no company, no band, no dressing, and nothing on a marquee but the houses' own names. The
   engines are all here and idle (MIDTOWN.show, .lx, .actors, .costumes, .follow, .sm) and say "No production loaded". Nothing
@@ -437,11 +441,27 @@ const PRODUCTIONS = {
     credit: "Set: Rod Lemmond's model of David Korins' design, from ETC's <em>Hamilton Programming Project</em> (non-commercial).",
     vwDress: true, vwPit: 'ORCHESTRA', vwFrame: true, band: true, cast: true,
   }))('assets/archive/hamilton/'),
+  // THE UNDERSTUDY (Jack's own musical, 2026-12-19): on the Van Wezel's stage and nowhere else (house: 'vanWezel' — nothing of it
+  // stands in house 1's frame, nothing is mirrored; house 1 is as with no production). Its evening is a PLAYLIST
+  // (assets/understudy-show.json, docs/understudy-show-format.md), not a cue list against one album: THE UNDERSTUDY'S EVENING,
+  // after THE SHOW's hooks, turns it into the show clock's tracks.
+  understudy: {
+    key: 'understudy', title: 'THE UNDERSTUDY', name: 'The Understudy', house: 'vanWezel',
+    playlist: 'assets/understudy-show.json',
+  },
 };
-const PRODUCTION_KEY = null;                                 // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('hamilton')
+const PRODUCTION_KEY = 'understudy';                         // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton')
 const PRODUCTION = PRODUCTIONS[(/[?&]production=([a-z0-9-]+)/.exec(location.search) || [])[1] || PRODUCTION_KEY] || null;
 const NO_PRODUCTION = 'No production loaded';                // what every idle engine says
-if (PRODUCTION) {                                            // the page's own words for it (the HTML above is the bare page's)
+// A production that stands in HOUSE 1's frame (its set on house 1's deck, the Van Wezel showing the mirror: Hamilton). A
+// production with house: 'vanWezel' is the Van Wezel's own and leaves house 1 as with no production: everything that is house
+// 1's or the mirror's (its marquee, its booth's operators, Jack's pieces on the set, the mirror's check) asks for PROD_H1.
+const PROD_H1 = PRODUCTION && PRODUCTION.house !== 'vanWezel' ? PRODUCTION : null;
+if (PRODUCTION && !PROD_H1) {                                // the Van Wezel's own production: no set on house 1's stage to name or size
+  document.title = `Midtown House · ${PRODUCTION.name}`;
+  document.getElementById('h1-sub').textContent = `· ${PRODUCTION.name} at the Van Wezel · preview`;
+  document.querySelector('header [aria-label="Set size"]').style.display = 'none';
+} else if (PRODUCTION) {                                     // the page's own words for it (the HTML above is the bare page's)
   document.title = `Midtown House · ${PRODUCTION.name} Set`;
   document.getElementById('h1-sub').textContent = `· the ${PRODUCTION.name} set on its stage · preview`;
   document.getElementById('c').setAttribute('aria-label', `3D model of the venue: two auditoriums side by side behind one lobby, the ${PRODUCTION.name} set on the first stage, the second stage empty`);
@@ -962,7 +982,7 @@ document.getElementById('s-real').addEventListener('click', () => placeSet(1));
    shadows; each lens is dark glass until THE LIGHTING ENGINE (below) drives the unit — its level, colour,
    aim, gobo and zoom live there, on unit.userData.lx.
    The file missing, or a fixture file missing, is a console warning, never an error. */
-const RIG_URL = PRODUCTION ? PRODUCTION.rig : null;     // THE PRODUCTION SWITCH: no production, no rig
+const RIG_URL = PRODUCTION && PRODUCTION.rig || null;     // THE PRODUCTION SWITCH: no production, no rig
 let rig = null;
 // Rosco (R) and Lee (L) numbers to an approximate colour; R00 clear and the frosts (R119, R132, L114…) are not
 // listed, so they read as open white. "R001" / "R1" both mean R01.
@@ -3664,7 +3684,7 @@ function lxjScale(recs) {
   return { fails, notes, other: sn(other) };
 }
 function lxCheck(opts = {}) {
-  if (LX.ready && !rig && !RIG_URL) return { ok: true, pass: true, none: true, summary: `lx: no production loaded — the engine is running with no rig (${LX.recs.length} units, ${LX.real.length} real lights parked, work light ${LX.work.level}); nothing to check` };
+  if (LX.ready && !rig && !RIG_URL) return { ok: true, pass: true, none: true, summary: `lx: ${PRODUCTION ? PRODUCTION.name + ' has no rig hung yet' : 'no production loaded'} — the engine is running with no rig (${LX.recs.length} units, ${LX.real.length} real lights parked, work light ${LX.work.level}); nothing to check` };
   if (!LX.ready || !rig) return { ok: false, summary: 'the lighting engine is not running' };
   if (opts.show) return lxjShow(opts);
   const t0 = performance.now();
@@ -4228,10 +4248,10 @@ function lxdPanel() {
   prev.addEventListener('click', () => lxdGoto(LXD.on ? LXD.i - 1 : LXD_SCENES.length - 1));
   LXD.btn.disabled = false; LXD.btn.title = 'Play a scripted preview of the lights (again to stop)';
   if (!rig) {                                                // no rig (no production): the panel says so, the preview waits for one
-    LXD.btn.disabled = true; LXD.btn.title = `No rig to preview: ${NO_PRODUCTION.toLowerCase()}`;
+    LXD.btn.disabled = true; LXD.btn.title = `No rig to preview: ${PRODUCTION ? PRODUCTION.name + ' has none hung yet' : NO_PRODUCTION.toLowerCase()}`;
     for (const b of [prev, play, next, stop]) b.disabled = true;
     const n = document.createElement('div'); n.className = 'note lp-none';
-    n.textContent = `${NO_PRODUCTION}: no rig is hung, so there is nothing to select, drive or preview. The work light and the haze (Master) still answer.`;
+    n.textContent = `${PRODUCTION ? PRODUCTION.name : NO_PRODUCTION}: no rig is hung, so there is nothing to select, drive or preview. The work light and the haze (Master) still answer.`;
     lxPanelEl.querySelector('.lp-head').after(n);
   }
   lxdShow();
@@ -4298,7 +4318,8 @@ lxPanelTick = dt => { const a = lxDemoTick(dt), b = lxPanelTickJ(dt); return a |
      no number. One HTMLAudioElement, object URLs only: nothing is uploaded, stored or committed.
    MIDTOWN.show: load, play, pause, stop, seek(trackId, sec), gotoCue(q), next/prev (tracks), advance(sec) (the show and the engine
    by hand, silent clock, for testing with the pane hidden), state, cues, tracks, check(), perf. */
-const SHW_URLS = { eos: PRODUCTION ? PRODUCTION.eos : null, show: PRODUCTION ? PRODUCTION.show : null };   // THE PRODUCTION SWITCH: no production, no cue list (MIDTOWN.show.load({ eos, show }) still takes any)
+const SHW_URLS = { eos: PRODUCTION && PRODUCTION.eos || null, show: PRODUCTION && (PRODUCTION.show || PRODUCTION.playlist) || null, playlist: !!(PRODUCTION && PRODUCTION.playlist && !PRODUCTION.show) };   // (playlist: `show` is a running order, THE UNDERSTUDY'S EVENING, and there is no eos file)
+//   // THE PRODUCTION SWITCH: no production, no cue list (MIDTOWN.show.load({ eos, show }) still takes any)
 const SHW_DT = 1 / 60;
 const SHW_TIME = 5;                                          // s: a cue with no up time (Eos's default cue time)
 // THE LEAD-INS AND TAILS (RULING FQ, Jack: "give me 10 seconds before the first song starts at the start of the first and second
@@ -4325,11 +4346,13 @@ async function showLoad(urls = {}) {
   const u = { eos: urls.eos || SHW_URLS.eos, show: urls.show || SHW_URLS.show };
   const get = async url => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); };
   SHW.err = null;
-  if (!u.eos || !u.show) { showUI(true); return { none: true, note: NO_PRODUCTION }; }   // no production: the clock and the cue list stay idle, and say so
+  const pl = SHW_URLS.playlist && !urls.eos && !urls.show;   // a running order, not a cue list (THE UNDERSTUDY'S EVENING)
+  if (!pl && (!u.eos || !u.show)) { showUI(true); return { none: true, note: NO_PRODUCTION }; }   // no production: the clock and the cue list stay idle, and say so
   SHW.loading = (async () => {
-    const [eos, show] = await Promise.all([get(u.eos), get(u.show)]);
+    const [eos, show] = pl ? undShow(await get(u.show)) : await Promise.all([get(u.eos), get(u.show)]);
     if (SHW.on) showStop();
     SHW.d = showCompile(eos, show); SHW.urls = u;
+    undLoaded(pl ? show : null);                             // its items' recordings, the house music, the interval's length (null: not a playlist)
     SHW.sound = null;                                        // Jack's one-file album, if it is on this machine (git-ignored: absent on Pages)
     annStop(); ANN.d = show.announce && show.announce.url ? { url: show.announce.url, gap: THREE.MathUtils.clamp(+show.announce.gap || 0, 0, SHW.d.tracks[0].pre) } : null;
     const ex = show.exit, exTr = ex && ex.url && SHW.d.byTrack.get(String(ex.track));
@@ -4651,7 +4674,7 @@ function showPause(on = SHW.playing) {
 function showStop(camBack = true) {
   if (!SHW.on) return false;
   SHW.on = false; SHW.playing = false; SHW.hold = false; SHW.houseUp = true; SHW.haze = null; SHW.house = null;
-  annStop(); exmStop();
+  annStop(); exmStop(); undStop();
   applyBright();                                            // the house lights back to the slider
   if (SHW.A) SHW.A.pause();
   SND.bins.length = 0; SND.check = null; SND.note = '';
@@ -5126,6 +5149,11 @@ function showTrackAudio() {
   const El = showAudioEl();
   SHW.A = El;
   SHW.audioOn = true;
+  if (f.src && !f.url) {                                     // a playlist item whose recording is not in yet (undFetch): the clock waits at its place (audioWant) and this runs again when it lands
+    if (!El.paused) El.pause();
+    if (f.failed) { SHW.audioOn = false; SHW.audioWant = null; return; }   // it could not be fetched: the silent clock
+    SHW.audioWant = SHW.lt; undFetch(f); return;
+  }
   if (El.dataset.ti !== String(SHW.ti) || El.dataset.url !== f.url) { El.src = f.url; El.dataset.ti = String(SHW.ti); El.dataset.url = f.url; SHW.audioWant = SHW.lt; }
   else if (El.readyState >= 1) { try { El.currentTime = SHW.lt; } catch (e) { SHW.audioWant = SHW.lt; } }
   else SHW.audioWant = SHW.lt;
@@ -5153,7 +5181,7 @@ function showParseFile(f) {
 // files → SHW.files (track index → { file, url, name, score }); each track takes its best file, each file one track.
 function showMatchFiles(list) {
   const audio = [...list].filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|webm|aif|aiff)$/i.test(f.name));
-  for (const f of SHW.files.values()) URL.revokeObjectURL(f.url);
+  for (const f of SHW.files.values()) if (!f.src) URL.revokeObjectURL(f.url);
   SHW.files.clear();
   SHW.pending = audio.map(showParseFile);
   showMatchAll();
@@ -5161,8 +5189,9 @@ function showMatchFiles(list) {
 }
 function showMatchAll() {
   const D = SHW.d, P = SHW.pending || [];
-  for (const f of SHW.files.values()) URL.revokeObjectURL(f.url);
+  for (const f of SHW.files.values()) if (!f.src) URL.revokeObjectURL(f.url);
   SHW.files.clear();
+  undFiles();                                                // a playlist's own recordings (THE UNDERSTUDY'S EVENING); his files, matched below, win
   if (!D || !P.length) { SHW.audioOn = false; showUI(true); return; }
   const cand = [];
   P.forEach((p, fi) => D.tracks.forEach(t => {
@@ -5176,7 +5205,7 @@ function showMatchAll() {
   cand.sort((a, b) => b.s - a.s);
   const usedF = new Set();
   for (const c of cand) {
-    if (usedF.has(c.fi) || SHW.files.has(c.ti)) continue;
+    if (usedF.has(c.fi) || (SHW.files.has(c.ti) && !SHW.files.get(c.ti).src)) continue;   // (a playlist's own recording gives way to his file)
     usedF.add(c.fi); const p = P[c.fi];
     SHW.files.set(c.ti, { file: p.file, name: p.path, url: URL.createObjectURL(p.file), score: +c.s.toFixed(2) });
   }
@@ -5240,6 +5269,10 @@ function showBuildPanel() {
   q('.sh-ytin').addEventListener('change', e => { SHW.ytOn = e.target.checked; if (SHW.on) showTrackAudio(); showUI(true); });
   E.tracks.addEventListener('click', e => { const d = e.target.closest('[data-t]'); if (d) showSeek(+d.dataset.t, 0); });
   E.cues.addEventListener('click', e => { const d = e.target.closest('[data-c]'); if (d && SHW.d) showGotoCue(SHW.d.cues[+d.dataset.c]); });
+  if (SHW_URLS.playlist) {                                   // a playlist has its own recordings: no album to load, no YouTube, no cues yet
+    q('.sh-files').closest('.row').hidden = true; q('.sh-ytin').closest('label').hidden = true;
+    el.querySelectorAll('.note')[1].textContent = 'Click an item to go to its top. The lighting cues for this production are not written yet.';
+  }
   SHW.built = true;
   showBuildLists();
 }
@@ -5282,16 +5315,16 @@ function showHud() {
   const D = SHW.d;
   if (!SHW.on || !D) { if (!H.el.hidden) { H.el.hidden = true; H.key = ''; } return; }
   const t = Math.max(0, SHW.lt), t10 = Math.floor(t * 10), tr = D.tracks[SHW.ti], c = D.cues[SHW.cue];
-  const key = `${SHW.ti}|${SHW.cue}|${t10}|${SHW.playing}|${SHW.hold}|${SND.note}|${SHW.rate}`;
+  const key = `${SHW.ti}|${SHW.cue}|${t10}|${SHW.playing}|${SHW.hold}|${SND.note}|${SHW.rate}|${undNow()}`;
   if (key === H.key) return;
   H.key = key; H.el.hidden = false;
   const m = Math.floor(t / 60), s = t - m * 60;
-  H.track.innerHTML = `<b>${tr.id}</b> · act ${tr.act} · song ${tr.n}`;
+  H.track.innerHTML = `<b>${tr.id}</b> · act ${tr.act} · ${UND.d ? 'item' : 'song'} ${tr.n}`;
   H.title.textContent = tr.title;
   H.time.textContent = `${m}:${s.toFixed(1).padStart(4, '0')}`;
   H.sec.textContent = `${t.toFixed(1)} s in · of ${showFmt(tr.len)}`;
-  H.cue.textContent = c && c.ti === SHW.ti ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''}` : c ? `Q ${c.q} (from ${D.tracks[c.ti].id})` : 'before the first cue';
-  H.state.textContent = [SHW.rate !== 1 ? 'slow motion ¼×' : '', SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play` : SHW.playing ? '' : 'paused', SND.note && SHW.A === SHW.stA ? SND.note : ''].filter(Boolean).join(' · ');
+  H.cue.textContent = c && c.ti === SHW.ti ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''}` : c ? `Q ${c.q} (from ${D.tracks[c.ti].id})` : D.cues.length ? 'before the first cue' : '';
+  H.state.textContent = undNow() ? undNow() : [SHW.rate !== 1 ? 'slow motion ¼×' : '', SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play` : SHW.playing ? '' : 'paused', SND.note && SHW.A === SHW.stA ? SND.note : ''].filter(Boolean).join(' · ');
 }
 function showUI(force) {
   const E = SHW.E, D = SHW.d;
@@ -5309,9 +5342,9 @@ function showUI(force) {
   }
   if (SHW.el) SHW.el.classList.remove('none');
   const tr = D.tracks[SHW.ti], c = D.cues[SHW.cue], nx = D.cues[SHW.cue + 1];
-  E.now.textContent = SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play for ${D.tracks[SHW.ti + 1].title}` : c ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''} · ${tr.title} ${showFmt(SHW.lt)}` : `${tr.id} ${tr.title} ${showFmt(SHW.lt)} · before the first cue`;
+  E.now.textContent = undNow() || (SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play for ${D.tracks[SHW.ti + 1].title}` : c ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''} · ${tr.title} ${showFmt(SHW.lt)}` : `${tr.id} ${tr.title} ${showFmt(SHW.lt)}${D.cues.length ? ' · before the first cue' : ''}`);
   if (ANN.on) E.now.textContent = `The announcement — then Burr walks on and ${tr.title} starts`;
-  E.next.textContent = nx ? `Next: ${showCueLine(nx)}${nx.ti === SHW.ti || nx.T - showT() < 600 ? ` · in ${showFmt(nx.T - showT())}` : ''}` : 'Next: — (the last cue)';
+  E.next.textContent = nx ? `Next: ${showCueLine(nx)}${nx.ti === SHW.ti || nx.T - showT() < 600 ? ` · in ${showFmt(nx.T - showT())}` : ''}` : D.cues.length ? 'Next: — (the last cue)' : D.tracks[SHW.ti + 1] ? `Next: ${D.tracks[SHW.ti + 1].id} ${D.tracks[SHW.ti + 1].title}` : 'Next: — (the last item)';
   E.clock.textContent = `${tr.id} ${showFmt(SHW.lt)} / ${showFmt(tr.len)}`;
   if (!SHW.scrubbing) { E.scrub.min = String(-tr.pre); E.scrub.max = String(showScrubMax(tr)); E.scrub.value = String(SHW.lt); }
   E.play.textContent = SHW.on && SHW.playing ? 'Pause' : 'Play'; E.play.setAttribute('aria-pressed', String(SHW.on && SHW.playing));
@@ -5320,6 +5353,7 @@ function showUI(force) {
   const f = SHW.files.get(SHW.ti);
   if (E.local) { E.local.hidden = !SHW.st || !!SHW.sound; E.local.textContent = SHW.localHandle ? 'Use your soundtrack file (one click to allow)' : 'Use your soundtrack file…'; }
   E.audio.textContent = SHW.audioNote || (!f && SHW.sound ? (SHW.sound.note || (SHW.sound.local ? `the album: your soundtrack file (${SHW.sound.name}, from this computer)` : `the album: your soundtrack file (${SHW.sound.url})`)) : !f && SHW.audioOn && SHW.A === SHW.yt ? `the album from YouTube${SHW.yt.ready ? '' : ' (loading the player…)'}` : !SHW.files.size ? (SHW.ytOn ? 'the album from YouTube when the show plays' : 'no audio — silent clock') : f ? `${SHW.files.size} / ${D.tracks.length} tracks have audio · ${SHW.audioOn ? 'playing' : 'ready'}: ${f.name}` : `${SHW.files.size} / ${D.tracks.length} tracks have audio · this one none — silent clock`);
+  if (UND.d) E.audio.textContent = SHW.audioNote || undAudioNote(f);
   if (SHW.rate !== 1) E.audio.textContent += SHW.audioOn && SHW.A === SHW.yt && SHW.yt.ready && SHW.yt.state === 1 && SHW.yt.rate !== SHW.rate ? ` · this video will not play at ¼× — the show runs at its ${SHW.yt.rate}×` : ' · slow motion: ¼×';
   if (S.cue !== SHW.cue || force) {
     if (E.cueRows[S.cue]) E.cueRows[S.cue].classList.remove('on');
@@ -5337,7 +5371,7 @@ function showPanel(on) {
   showBuildPanel();
   SHW.el.hidden = !on;
   if (on && !SHW.d && !SHW.loading) showLoad();
-  if (on && SHW.d && !SHW.on) showStart(false);           // the panel opening puts the preshow look up (the rig at the top of the show, house lights up), paused until Play
+  if (on && SHW.d && !SHW.on) { showStart(false); undView(); }   // the panel opening puts the preshow look up (the rig at the top of the show, house lights up), paused until Play
   showUI(true);
 }
 
@@ -5447,12 +5481,12 @@ placeSet = s => {                                            // a set-size chang
   if (SHW.on) for (const [r, N] of SHW.ut) if (N && N.focus) { const P = showWorld(N.focus); if (P) showAim(r.unit, P, 0, true); }
 };
 const lxPanelTickK = lxPanelTick;
-lxPanelTick = dt => { const a = showTick(showDt(dt)), b = lxPanelTickK(dt); return a || b; };   // SLOW MOTION: the show's dt
+lxPanelTick = dt => { const a = showTick(showDt(dt)), b = lxPanelTickK(dt), c = undTick(dt); return a || b || c; };   // SLOW MOTION: the show's dt
 const buildLightsPanelK = buildLightsPanel;
 buildLightsPanel = () => {
   buildLightsPanelK();
   try {
-    SHW.btn.disabled = false; SHW.btn.title = PRODUCTION ? 'The whole show, auto-timed against the cast album (again to hide the panel)' : `The show clock and the cue list: ${NO_PRODUCTION.toLowerCase()} (again to hide the panel)`;
+    SHW.btn.disabled = false; SHW.btn.title = PRODUCTION && SHW_URLS.playlist ? `${PRODUCTION.name}: the whole evening, item by item, on the Van Wezel's stage (again to hide the panel)` : PRODUCTION ? 'The whole show, auto-timed against the cast album (again to hide the panel)' : `The show clock and the cue list: ${NO_PRODUCTION.toLowerCase()} (again to hide the panel)`;
     if (window.MIDTOWN) window.MIDTOWN.show = {
       load: urls => showLoad(urls), useLocalFile: (file, handle) => showUseLocalFile(file, handle || null), pickLocalFile: () => showLocalSound(true), play: () => showStart(true), pause: () => showPause(true), resume: () => showPause(false), stop: () => showStop(),
       seek: (trackId, sec) => showSeek(trackId, sec), gotoCue: q => showGotoCue(q), next: () => showStep(1), prev: () => showStep(-1),
@@ -5462,6 +5496,7 @@ buildLightsPanel = () => {
       get tracks() { return SHW.d ? SHW.d.tracks.map(t => ({ id: t.id, title: t.title, len: t.len, start: t.start, pre: t.pre, post: Number.isFinite(t.post) ? t.post : 'open', hold: t.hold, audio: SHW.files.has(t.i) ? SHW.files.get(t.i).name : null })) : []; },
       check: opts => showCheck(opts), matchFiles: files => showMatchFiles(files), parseName: name => { const p = showParseFile({ name, webkitRelativePath: name }); return { disc: p.disc, n: p.n, rest: p.rest }; },
       get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS, production: PRODUCTION ? PRODUCTION.key : null,
+      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); return undState().houseMusic; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(),   // THE UNDERSTUDY'S EVENING
       beatAt: (id, t) => beatAt(id, t), beatTime: (id, b) => beatTime(id, b), get beats() { return BEAT.d; },   // FV: the beat grid
       get announce() { return ANN.d ? { url: ANN.d.url, gap: ANN.d.gap, on: ANN.on, t: ANN.el ? ANN.el.currentTime : null, len: ANN.el ? ANN.el.duration : null, paused: ANN.el ? ANN.el.paused : null } : null; },   // THE ANNOUNCEMENT, for the console
       get exit() { return EXM.d ? { url: EXM.d.url, track: SHW.d.tracks[EXM.d.ti].id, at: EXM.d.at, t: EXM.el ? EXM.el.currentTime : null, paused: EXM.el ? EXM.el.paused : null } : null; },   // THE EXIT MUSIC, for the console
@@ -5470,6 +5505,249 @@ buildLightsPanel = () => {
   } catch (e) { console.error('show: its controls failed —', e); }
   if (!SHW.d && !SHW.loading) showLoad().then(() => deskScreensDraw(true), () => deskScreensDraw(true));   // the desk's screens list the songs from the start
 };
+
+/* ---------------------------------------------------------------- THE UNDERSTUDY'S EVENING (a production that is a PLAYLIST)
+   Jack's own musical, "The Understudy", on the Van Wezel's stage (2026-12-19). Its evening is not a cue list against one album
+   but a RUNNING ORDER of its own recordings: assets/understudy-show.json (docs/understudy-show-format.md) — house music before
+   the show, Act One's items (songs and spoken scenes, one MP3 each) back to back, a 15 minute intermission with the house music
+   again, Act Two's items, the end. A production names it as `playlist` (THE PRODUCTION SWITCH) in place of `eos` + `show`.
+   HOW IT RIDES THE SHOW ENGINE (nothing of the transport is written twice):
+   - undShow turns the running order into the two files THE SHOW compiles: every item a TRACK ("1-01" … "1-18", "2-01" … "2-16":
+     act, then its place in the act; its length the item's `seconds`), the first item of Act Two carrying `hold: "Intermission"`
+     — the engine's own act break — with no cues and an empty vocabulary (the lighting is not written yet: a cue list for these
+     tracks, in THE SHOW's format, drops in beside them). So Play / Pause / Stop / Prev / Next / the scrub / seek(track, s), the
+     10 s lead-in before each act and the 10 s tail after Act One (FQ), the prompt desk's STANDBY / GO and its `songs` holds, the
+     desk screens' song list, the HUD, slow motion and show.check() all work as they are. An item is also found by its OWN id:
+     MIDTOWN.show.seek('und-04', 12) or .item('und-spoken-act2-scene1').
+   - THE RECORDINGS are the engine's per-track files (SHW.files, the path "Load album audio…" feeds), seeded here with the
+     items' own (undFiles). Each is fetched whole into a Blob the first time it is wanted and played from that (undFetch):
+     python's http.server, how the page is served on Jack's machine, has no Range requests, and without them a seek inside a
+     streamed file plays from its top (TRAPS, the slow-motion round). The item playing and the one after it are fetched ahead
+     (undWarm); the clock waits at its place while one is still on its way, so the music and the clock start together. The
+     audio element's own clock IS the show's clock (showTick) and its `ended` event moves on to the next item — no timer.
+   - THE HOUSE MUSIC (preshow.tracks / intermission.tracks, the same seven pieces, looped, at their `gain`): a second audio
+     element. Every frame asks whether it should be playing (undWant): the show ON, not playing, and either at the top of the
+     show before its first note (the Show panel opening puts it there: the preshow) or held at the act break (the
+     intermission). Play fades it out over UND_FADE s under the lead-in; Stop, a seek away or MIDTOWN.show.houseMusic(false)
+     silences it. A browser that refuses to play without a gesture (autoplay) is not fought: it is tried again on the next
+     click or key (UND.blocked).
+   - THE INTERMISSION: intermission.minutes (15) counted down off the frame's dt while the show holds at the act break; at 0
+     Act Two starts by itself (showPause(false), exactly the Play button's own step), unless the prompt desk is calling the
+     show (SM.engaged: his GO starts it). Play before then starts it at once. MIDTOWN.show.intermission(sec) sets what is left.
+   - WHERE IT IS HEARD: in the Van Wezel (undPlace, by the camera, as the applause there is): full in the auditorium and on its
+     stage, muffled under the stage and in the foyer, fading to nothing over UND_HALL.fade m outside the building. The Show
+     panel opening takes an orbiting camera to the Van Wezel's stalls (undView); the panel's audio line says when you stand
+     where it cannot be heard.
+   - THE CLOSING CUES: the two commercial recordings that close the real evening are NOT in the repository (copyright;
+     the running order's `closing.note`). undClosingCues is their hook, called once as the last item ends: it plays nothing.
+   MIDTOWN.show.evening (the state), .item(id, sec), .houseMusic(on), .houseMusicNext() (skip a piece), .intermission(sec), .evenCheck() → Promise (the running
+   order against the tracks, every file answered by the server). */
+const UND = { d: null, el: null, li: 0, mode: null, music: true, lvl: 0, left: 0, wasInt: false, sec: -1, closed: false, place: 1, blocked: false, fails: 0, failed: false, closing: 0 };
+const UND_FADE = 2.5;                                        // s: the house music in and out
+const UND_HALL = { x0: 50.5, x1: 104.0, z0: -52, z1: 34, fade: 20, foyer: 0.3, under: 0.45, wall: 52.2 };   // the Van Wezel's footprint (vwBackGate's box); m outside it to silence; the level in its foyer and under its stage; the auditorium's back wall, a radius about VWA.c
+// The running order → the two files showCompile reads: [eos (an empty vocabulary), show (tracks, no cues)].
+function undShow(pl) {
+  const tracks = [];
+  for (const A of (pl && pl.acts) || []) {
+    const act = +A.act || 1;
+    (A.items || []).forEach((it, k) => {
+      const t = { id: `${act}-${String(k + 1).padStart(2, '0')}`, act, n: k + 1, title: it.title || it.id, len: +it.seconds || 1 };
+      if (act > 1 && k === 0) t.hold = 'Intermission';
+      t.und = { id: String(it.id), kind: it.kind || 'song', file: it.file || null, seconds: +it.seconds || 0, order: it.order, instrumental: !!it.instrumental };
+      tracks.push(t);
+    });
+  }
+  return [{ channels: {}, groups: {}, cues: [] }, { album: (pl && pl.title) || '', tracks, cues: [], playlist: pl }];
+}
+// Called by showLoad once SHW.d is compiled (show: undShow's second file; null: an ordinary show file — no playlist).
+function undLoaded(show) {
+  undStop(); UND.d = null;
+  if (!show || !show.playlist || !SHW.d) return;
+  const pl = show.playlist, D = SHW.d;
+  const items = show.tracks.map((t, i) => Object.assign({ i, track: t.id, f: null }, t.und));
+  for (const it of items) if (!D.byTrack.has(it.id)) D.byTrack.set(it.id, D.tracks[it.i]);   // seek by the item's own id too
+  const list = o => ((o && o.tracks) || []).filter(t => t && t.file).map(t => ({ file: String(t.file), seconds: +t.seconds || 0 }));
+  const gain = o => THREE.MathUtils.clamp(o && Number.isFinite(+o.gain) ? +o.gain : 0.35, 0, 1);
+  const pre = { tracks: list(pl.preshow), loop: !pl.preshow || pl.preshow.loop !== false, gain: gain(pl.preshow) };
+  const it = pl.intermission || {}, int = { tracks: list(it).length ? list(it) : pre.tracks, loop: it.loop !== false, gain: gain(it.gain === undefined ? pl.preshow : it), seconds: Math.max(0, (Number.isFinite(+it.minutes) ? +it.minutes : 15) * 60) };
+  UND.d = { title: pl.title || '', items, pre, int, closing: pl.closing || null };
+  UND.li = 0; UND.left = int.seconds; UND.wasInt = false; UND.closed = false; UND.failed = false; UND.fails = 0;
+}
+// The items' recordings into the engine's per-track files (showMatchAll calls this after clearing them).
+function undFiles() {
+  if (!UND.d || !SHW.d) return;
+  for (const it of UND.d.items) {
+    if (!it.file) continue;
+    if (!it.f) it.f = { name: it.file, src: it.file, url: null, wait: null, failed: false, item: it.id };
+    SHW.files.set(it.i, it.f);
+  }
+}
+// One recording, whole, into a Blob (see the banner: no Range requests on the local server). → its promise.
+function undFetch(f) {
+  if (f.url || f.failed) return null;
+  if (f.wait) return f.wait;
+  f.wait = fetch(f.src).then(r => { if (!r.ok) throw new Error(`${f.src}: HTTP ${r.status}`); return r.blob(); }).then(b => {
+    f.url = URL.createObjectURL(b); f.wait = null;
+    if (SHW.on && SHW.files.get(SHW.ti) === f) showTrackAudio();   // it was being waited for: the clock goes on with it
+    else showUI(true);
+  }, e => {
+    f.wait = null; f.failed = true;
+    console.warn('understudy: a recording could not be fetched —', e.message || e);
+    if (SHW.on && SHW.files.get(SHW.ti) === f) { SHW.audioWant = null; showAudioFail({ message: `${f.name} could not be fetched` }); }
+  });
+  return f.wait;
+}
+function undWarm() {                                         // this item's recording and the next one's, ahead of need
+  if (!UND.d || !SHW.on) return;
+  for (const i of [SHW.ti, SHW.ti + 1]) { const f = SHW.files.get(i); if (f && f.src && !f.url && !f.wait && !f.failed) undFetch(f); }
+}
+// How loud the Van Wezel's show is where the camera stands, 0…1 (1 for a production that is not the Van Wezel's own).
+function undPlace() {
+  if (!PRODUCTION || PRODUCTION.house !== 'vanWezel') return 1;
+  const p = camera.position, B = UND_HALL;
+  const out = Math.hypot(Math.max(B.x0 - p.x, 0, p.x - B.x1), Math.max(B.z0 - p.z, 0, p.z - B.z1));
+  if (out > 0) return B.foyer * THREE.MathUtils.clamp(1 - out / B.fade, 0, 1);
+  if (Math.hypot(p.x - VWA.c[0], p.z - VWA.c[1]) > B.wall) return B.foyer;   // behind the auditorium's back wall: the foyer
+  if (p.y < 0.7 && p.z > -6) return B.under;                 // under the stage: the basement, the dressing rooms
+  return 1;
+}
+// The Show panel opening: an orbiting camera that cannot hear the Van Wezel goes to its stalls.
+function undView() {
+  if (!UND.d || walking || undPlace() >= 1) return;
+  const id = VIEWS['v-vwham'] ? 'v-vwham' : 'v-vanwezel';
+  if (VIEWS[id]) go(id);
+}
+// THE CLOSING CUES — a deliberate NO-OP. After the last item the real evening plays two commercial recordings (the first as the
+// show's close, the second after the bows; the running order's closing.note names them). They are copyrighted and are not in
+// this repository, so nothing is fetched and nothing plays. To add a licensed recording later: give the running order a
+// `closing.tracks` list and play it from here as the house music is played (undMusic).
+function undClosingCues() {
+  UND.closing++;
+  return null;
+}
+const undInInt = () => !!(UND.d && SHW.on && SHW.d && SHW.hold && SHW.d.tracks[SHW.ti + 1] && SHW.d.tracks[SHW.ti + 1].hold);
+const undAtEnd = () => !!(UND.d && SHW.on && SHW.d && SHW.ti === SHW.d.tracks.length - 1 && SHW.lt >= SHW.d.tracks[SHW.ti].len - 1e-3);
+// Which house music should be playing now: 'pre', 'int' or null.
+function undWant() {
+  if (!UND.d || !SHW.on || !SHW.d || SHW.playing || !UND.music || UND.failed) return null;
+  if (undInInt()) return 'int';
+  if (SHW.ti === 0 && SHW.lt <= 1e-6 && !SHW.hold) return 'pre';
+  return null;
+}
+function undEl() {
+  if (UND.el) return UND.el;
+  const A = UND.el = new Audio(); A.preload = 'auto'; A.volume = 0;
+  A.addEventListener('ended', () => { UND.fails = 0; undNext(); });
+  A.addEventListener('error', () => {
+    const n = UND.d && UND.mode ? UND.d[UND.mode].tracks.length : 0;
+    if (++UND.fails >= Math.max(1, n)) { UND.failed = true; console.warn('understudy: the house music could not be played —', (A.error && A.error.message) || 'error'); showUI(true); return; }
+    undNext();
+  });
+  return A;
+}
+function undNext() {                                         // the piece that ended (or failed) → the next one; the last → the first again when it loops
+  const M = UND.d && UND.mode ? UND.d[UND.mode] : null, A = UND.el;
+  if (!M || !A || !M.tracks.length) return;
+  UND.li++;
+  if (UND.li >= M.tracks.length) { if (!M.loop) { UND.li = M.tracks.length - 1; return; } UND.li = 0; }
+  undMusic(M, true);
+}
+function undMusic(M, restart) {                              // the current piece into the element, playing
+  const A = undEl(), T = M.tracks[UND.li % M.tracks.length];
+  if (A.dataset.file !== T.file) { A.src = T.file; A.dataset.file = T.file; }
+  else if (restart) { try { A.currentTime = 0; } catch (e) { /* not seekable: it plays on */ } }
+  if (A.paused && !UND.blocked) A.play().catch(e => {
+    if (!e || e.name === 'AbortError') return;
+    if (e.name === 'NotAllowedError') { UND.blocked = true; showUI(true); }   // autoplay: wait for a gesture (the listeners below)
+    else console.warn('understudy: the house music could not play —', e.message || e.name);
+  });
+}
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (UND.blocked) { UND.blocked = false; showUI(true); } }, true);
+function undStop() { UND.mode = null; UND.lvl = 0; UND.wasInt = false; if (UND.el) { UND.el.volume = 0; if (!UND.el.paused) UND.el.pause(); } }
+// ---- the frame's call (beside showTick; real time, not the show's slow-motion dt). → false: nothing here needs a drawn frame
+function undTick(dt) {
+  const d = UND.d; if (!d) return false;
+  undWarm();
+  const place = UND.place = undPlace();
+  if (SHW.fileA) { const v = THREE.MathUtils.clamp(SHW.vol * place, 0, 1); if (Math.abs(SHW.fileA.volume - v) > 0.004) SHW.fileA.volume = v; }   // the show's own recording, from where you stand
+  // the intermission's clock
+  const inInt = undInInt();
+  if (inInt && !UND.wasInt) { UND.left = d.int.seconds; UND.sec = -1; }
+  UND.wasInt = inInt;
+  if (inInt) {
+    UND.left = Math.max(0, UND.left - dt);
+    const s = Math.ceil(UND.left);
+    if (s !== UND.sec) { UND.sec = s; showUI(true); }
+    if (UND.left <= 0 && !SM.engaged) { showPause(false); return true; }   // Act Two, by itself (the desk in use: his GO)
+  }
+  // the closing cues' hook, once, as the last item ends
+  const end = undAtEnd();
+  if (end && !UND.closed) { UND.closed = true; undClosingCues(); showUI(true); } else if (!end && UND.closed) UND.closed = false;
+  // the house music
+  const want = undWant();
+  if (want !== UND.mode) {
+    if (want === 'int') { UND.li = 0; if (UND.el) UND.el.dataset.file = ''; }   // the intermission starts the seven from the top
+    if (want) UND.mode = want;
+    else if (UND.lvl <= 0) UND.mode = null;
+    showUI(true);
+  }
+  const M = UND.mode ? d[UND.mode] : null, tgt = want && M && M.tracks.length ? 1 : 0, step = dt / UND_FADE;
+  UND.lvl = tgt > UND.lvl ? Math.min(tgt, UND.lvl + step) : Math.max(tgt, UND.lvl - step);
+  if (tgt) undMusic(M, false);
+  else if (UND.el && UND.lvl <= 0) { if (!UND.el.paused) UND.el.pause(); UND.mode = null; }
+  if (UND.el) { const v = THREE.MathUtils.clamp(UND.lvl * (M ? M.gain : 0) * SHW.vol * place, 0, 1); if (Math.abs(UND.el.volume - v) > 0.002) UND.el.volume = v; }
+  return false;
+}
+// ---- what the panel and the HUD say ('' : nothing of this section's to say)
+function undNow() {
+  const d = UND.d; if (!d || !SHW.on || !SHW.d) return '';
+  if (undInInt()) {
+    const nx = SHW.d.tracks[SHW.ti + 1];
+    return `Intermission ${showFmt(UND.left)} — ${SM.engaged ? `the prompt desk's GO starts Act Two (${nx.title})` : UND.left > 0 ? `Act Two (${nx.title}) starts by itself; Play starts it now` : 'Act Two'}`;
+  }
+  if (undAtEnd()) return `The end of ${d.title || 'the show'} — the closing recordings are not in this repository: nothing plays`;
+  if (!SHW.playing && SHW.ti === 0 && SHW.lt <= 1e-6 && !SHW.hold) return `Preshow — ${!UND.music ? 'house music off' : UND.failed ? 'the house music could not be played' : UND.blocked ? 'house music (click anywhere to let it play)' : 'house music in the Van Wezel'}; press Play for ${SHW.d.tracks[0].title}`;
+  return '';
+}
+function undAudioNote(f) {
+  const where = UND.place <= 0.001 ? ' · it is in the Van Wezel: silent from here (the Van Wezel view, or walk in)' : UND.place < 1 ? ' · heard from outside the auditorium: muffled' : '';
+  const it = UND.d.items[SHW.ti];
+  return `${f ? (f.src ? f.name.split('/').pop() : `your file: ${f.name}`) : 'no recording for this item — silent clock'}${f && f.wait ? ' (loading…)' : f && f.failed ? ' (could not be fetched — silent clock)' : ''}${it && it.instrumental ? ' · instrumental' : ''}${where}`;
+}
+function undHouseMusic(on) { UND.music = on === undefined ? !UND.music : !!on; if (UND.music) { UND.failed = false; UND.fails = 0; } showUI(true); return UND.music; }
+function undInterval(sec) { if (Number.isFinite(+sec) && sec !== undefined && sec !== null) { UND.left = Math.max(0, +sec); UND.sec = -1; } return { on: undInInt(), left: +UND.left.toFixed(2), seconds: UND.d ? UND.d.int.seconds : null }; }
+function undState() {
+  const d = UND.d; if (!d) return null;
+  const it = d.items[SHW.ti] || null, f = SHW.files.get(SHW.ti), A = UND.el, M = UND.mode ? d[UND.mode] : null, A2 = SHW.fileA;
+  return { title: d.title, on: SHW.on, playing: SHW.playing, phase: !SHW.on ? 'stopped' : undInInt() ? 'intermission' : undAtEnd() ? 'end' : SHW.playing ? `act ${SHW.d.tracks[SHW.ti].act}` : SHW.ti === 0 && SHW.lt <= 1e-6 ? 'preshow' : 'paused',
+    item: it ? { id: it.id, track: it.track, kind: it.kind, title: SHW.d.tracks[it.i].title, file: it.file, seconds: it.seconds, t: +SHW.lt.toFixed(3) } : null,
+    recording: f ? { name: f.name, own: !!f.src, fetched: !!f.url, loading: !!f.wait, failed: !!f.failed, currentTime: A2 && SHW.A === A2 ? +A2.currentTime.toFixed(3) : null, duration: A2 && SHW.A === A2 && Number.isFinite(A2.duration) ? +A2.duration.toFixed(2) : null, paused: A2 ? A2.paused : null, volume: A2 ? +A2.volume.toFixed(3) : null } : null,
+    houseMusic: { on: UND.music, mode: UND.mode, want: undWant(), index: UND.li, file: A && A.dataset.file ? A.dataset.file : null, currentTime: A ? +A.currentTime.toFixed(3) : null, paused: A ? A.paused : null, volume: A ? +A.volume.toFixed(3) : null, level: +UND.lvl.toFixed(3), gain: M ? M.gain : null, blocked: UND.blocked, failed: UND.failed, tracks: d.pre.tracks.length },
+    intermission: { on: undInInt(), left: +UND.left.toFixed(2), seconds: d.int.seconds }, place: +UND.place.toFixed(3), closingCues: { played: 0, hookCalls: UND.closing, note: d.closing && d.closing.note || null },
+    fetched: d.items.filter(x => x.f && x.f.url).length, items: d.items.length };
+}
+// MIDTOWN.show.evenCheck(): the running order against the clock's tracks, and every file it names answered by the server.
+async function undCheck() {
+  const d = UND.d, D = SHW.d;
+  if (!d || !D) return { pass: !SHW_URLS.playlist, none: true, summary: SHW_URLS.playlist ? 'evening: the running order is not loaded yet' : 'evening: this production is not a playlist; nothing to check' };
+  const out = []; let fails = 0; const line = (ok, s) => { if (!ok) fails++; out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  const pl = D.show.playlist, acts = pl.acts || [];
+  line(d.items.length === D.tracks.length && d.items.length === acts.reduce((n, a) => n + a.items.length, 0), `every item a track: ${d.items.length} items, ${D.tracks.length} tracks`);
+  line(new Set(d.items.map(i => i.id)).size === d.items.length, 'item ids unique');
+  line(d.items.every(i => D.byTrack.get(i.id) === D.tracks[i.i]), 'every item found by its own id');
+  for (const a of acts) { const sum = a.items.reduce((s, i) => s + (+i.seconds || 0), 0); line(Math.abs(sum - a.seconds) < 0.25, `act ${a.act}: its items add up to ${sum.toFixed(1)} s (the file says ${a.seconds})`); }
+  line(acts.every(a => a.items.every((i, k) => k === 0 || i.order > a.items[k - 1].order)), 'each act in running order');
+  const holds = D.tracks.filter(t => t.hold);
+  line(holds.length === Math.max(0, acts.length - 1) && holds.every(t => t.n === 1 && t.act > 1), `the act break: ${holds.map(t => `${t.id} holds for "${t.hold}"`).join(', ') || 'none'}`);
+  line(d.items.every(i => SHW.files.get(i.i) && (SHW.files.get(i.i) === i.f || !SHW.files.get(i.i).src)), 'every item has its recording in the show clock');
+  line(d.pre.tracks.length > 0 && d.int.tracks.length > 0 && d.int.seconds > 0, `house music: ${d.pre.tracks.length} pieces before the show (gain ${d.pre.gain}, ${d.pre.loop ? 'looped' : 'once'}), ${d.int.tracks.length} in a ${d.int.seconds / 60} minute intermission`);
+  const urls = [...new Set([...d.items.map(i => i.file), ...d.pre.tracks.map(t => t.file), ...d.int.tracks.map(t => t.file)].filter(Boolean))];
+  const res = await Promise.all(urls.map(u => fetch(u, { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok ? null : `${u}: HTTP ${r.status}`, e => `${u}: ${e.message || e}`)));
+  const bad = res.filter(Boolean);
+  line(!bad.length, `every file answers: ${urls.length - bad.length} / ${urls.length}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
+  line(UND.closing === 0 || undClosingCues.length === 0, 'the closing cues: a no-op hook (nothing fetched, nothing played)');
+  return { pass: !fails, lines: out, summary: `evening (${d.title}): ${out.length - fails} / ${out.length} PASS\n` + out.join('\n') };
+}
 
 /* ---- THE DESK SCREENS
    Jack: "make it so on the lighting console i can skip to songs and it brings the cues to the right place." The two monitors
@@ -5661,7 +5939,7 @@ showUI = force => { showUIDesk(force); deskScreensDraw(force); };
      actor's waypoints (a list, a form, markers and the path in the view): "Click to place" drops a waypoint at the CURRENT show
      time where the view is clicked; drag a marker to move one. Download / Load… / Copy the JSON; a draft is kept in this browser.
    MIDTOWN.actors: list, data(), load(obj|url), pose(id, T), select(i), place(x, z, y), check(), panel(on). */
-const ACT_URL = { model: 'assets/mannequin-woman.glb', blocking: PRODUCTION ? PRODUCTION.blocking : null };   // THE PRODUCTION SWITCH: no production, no blocking (an empty stage)
+const ACT_URL = { model: 'assets/mannequin-woman.glb', blocking: PRODUCTION && PRODUCTION.blocking || null };   // THE PRODUCTION SWITCH: no production, no blocking (an empty stage)
 const ACT_FILE = ACT_URL.blocking ? ACT_URL.blocking.replace(/^.*\//, '') : 'blocking.json';   // what a download of the blocking is called
 const ACT_H = 1.65;                        // m: the mannequin as built (tools/mannequin-glb.py HEIGHT)
 const ACT_STEP = 0.6;                      // m: the floor ray starts this far above the path's own height (the set's stairs rise 0.17)
@@ -6080,7 +6358,7 @@ function rigAnimate(p, g) {
 // per album track { bpm, firstBeat, meter, changes?: [{ at, bpm }] } on the track's own clock. A track's grid is segments, each
 // from a time a with beat number b and period p; a change starts a new segment at its time, the beat count carried on (rounded
 // to the beat it lands on). Before firstBeat the first segment runs backwards (negative beats). beatAt and beatTime are inverses.
-const BEAT = { url: PRODUCTION ? PRODUCTION.beats : null, d: null, g: new Map(), v: 0, err: null };
+const BEAT = { url: PRODUCTION && PRODUCTION.beats || null, d: null, g: new Map(), v: 0, err: null };
 function beatCompile(d) {
   BEAT.d = d; BEAT.g.clear(); BEAT.v++;
   for (const [id, t] of Object.entries(d && d.tracks || {})) {
@@ -7646,7 +7924,7 @@ const el_q = (el, s) => el.querySelector(s);
 // ---- loading: the mannequin, then the blocking file (a missing file is an empty stage, never an error)
 async function actLoadFile(url = ACT_URL.blocking) {
   ACT.err = null;
-  if (!url) { actSetData({ actors: [] }, 'nothing'); ACT.note = `${NO_PRODUCTION}: no blocking, nobody on the stage.`; actUI(true); return; }   // no production
+  if (!url) { actSetData({ actors: [] }, 'nothing'); ACT.note = `${PRODUCTION ? PRODUCTION.name + ' has no blocking file yet' : NO_PRODUCTION}: no blocking, nobody on the stage.`; actUI(true); return; }   // no production
   try {
     const r = await fetch(url, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
@@ -7808,7 +8086,7 @@ buildLightsPanel = () => {
      (the old look a little longer); else — never off in either, or `onstage: true` — at that time itself, in view (Hamilton gets his officer's coat in Right Hand Man; check() lists every change made in
      view). Before her first entry she wears the first look; after the last, the last.
    MIDTOWN.costumes: on (get / set), data, load(obj|url), at(id, T), plot(id), looks, check(). ?costumes=0 starts with them off. */
-const COS_URL = PRODUCTION ? PRODUCTION.costumes : null;   // THE PRODUCTION SWITCH: no production, no costume plot
+const COS_URL = PRODUCTION && PRODUCTION.costumes || null;   // THE PRODUCTION SWITCH: no production, no costume plot
 const COS_SLOTS = ['pelvis', 'spine', 'head'];            // the parts a look's pieces ride on
 const COS_TUNE = {
   margin: 0.022,         // m: a skirt this far outside her widest at every height above it (at rest)
@@ -8165,7 +8443,7 @@ const COS_API = {
      lx.set('lycian-2', …) drives them by hand as before, and lx.check() (show stopped) is as it was. Theatre 2's three
      Lycians are THE SECOND HOUSE's props and are not here.
    MIDTOWN.follow: state(T?), check(opts), load(obj | url), data(), spots, perf, problems. */
-const FOL_URL = PRODUCTION ? PRODUCTION.follow : null;     // THE PRODUCTION SWITCH: no production, no follow plot
+const FOL_URL = PRODUCTION && PRODUCTION.follow || null;     // THE PRODUCTION SWITCH: no production, no follow plot
 const FOL_IDS = ['lycian-1', 'lycian-2', 'lycian-3'];        // spots 1, 2, 3 (follow.py: centre, house left, house right)
 const FOL_SIZES = { full: 2.2, half: 1.3, head: 0.7 };       // the pool's diameter at her, m — follow.py's SIZES (the same table: keep them alike)
 const FOL_GELS = ['R3314', 'R33', 'R302', 'R362', 'R54', 'R02'];   // follow.py's GELS, the boomerang in LX_CMODEL 'lycian''s order: frame 1..6 (0 open)
@@ -8351,6 +8629,7 @@ function folCheck(opts = {}) {
   if (!SHW.d && !FOL.d && !FOL_URL && !SHW_URLS.show) return { pass: true, none: true, summary: 'follow: no production loaded — no plot, the followspots are fixtures only; nothing to check' };
   if (!SHW.d) return { error: 'the show is not loaded yet' };
   if (!ACT.ready || !LX.ready) return { error: 'the actors or the lights are not ready' };
+  if (!FOL.d && !FOL_URL) return { pass: true, none: true, summary: 'follow: this production has no followspot plot; nothing to check' };
   if (!FOL.d) return { error: FOL.err ? `no followspot plot: ${FOL.err.message || FOL.err}` : 'the followspot plot is not loaded yet (MIDTOWN.follow.load())' };
   const t0 = performance.now(), wasOn = SHW.on, wasT = showT(), wasPlaying = SHW.playing;
   folCompile();
@@ -8666,7 +8945,7 @@ function actNames(on = !ACT.names) {
 // While the show plays, a hit shakes the view a little — the camera nudged and rolled by a few millimetres and a fraction of a
 // degree, fading over RUMBLE.decay s — for the one drawn frame only (the camera is put back after it, so the walk, the orbit
 // and the pools' pass never see it). A pure function of the show's time. The header's "Rumble" turns it off (remembered).
-const RUMBLE = { url: PRODUCTION ? PRODUCTION.rumble : null, d: null, on: true, amp: 0.035, roll: 0.006, decay: 0.45, k: 0, keep: null, perf: 0 };
+const RUMBLE = { url: PRODUCTION && PRODUCTION.rumble || null, d: null, on: true, amp: 0.035, roll: 0.006, decay: 0.45, k: 0, keep: null, perf: 0 };
 RUMBLE.on = (() => { try { return localStorage.getItem('midtown-rumble') !== '0'; } catch (e) { return true; } })();
 if (RUMBLE.url) fetch(RUMBLE.url).then(r => r.ok ? r.json() : null).then(d => { RUMBLE.d = d; }, () => { RUMBLE.d = null; });
 function rumbleSet(on = !RUMBLE.on) {
@@ -9246,7 +9525,7 @@ function opsBuild() {
   if (OPS_S.built || OPS_S.tried) return OPS_S.built;
   if (!ready || !ACT.ready || !RIG.parts || !LX.ready || !houseRoot) return false;
   OPS_S.tried = true;
-  if (!PRODUCTION) { OPS_S.none = true; return false; }     // no production: nobody is called to the booth or the desk, the cue lamps are not hung
+  if (!PROD_H1) { OPS_S.none = true; return false; }     // no production: nobody is called to the booth or the desk, the cue lamps are not hung
   try {
     const t0 = performance.now(), S = boothSpec;
     const group = new THREE.Group(); group.name = 'the booth\'s operators'; group.userData.rig = true;
@@ -11659,7 +11938,7 @@ function wallCheck() {
   if (was !== 1) { seatSet(was); scene.updateMatrixWorld(true); }
   const list = o => Object.entries(o).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(', ');
   const res = { set: { box: all, front: fr, stage: st }, left, frame, baked: bakedHits, rig: rigOut, ms: performance.now() - t0 };
-  if (bare) { res.none = true; res.pass = !left.inCuts; res.summary = `walls: ${res.pass ? 'PASS' : 'FAIL'} — no set on the stage (${NO_PRODUCTION.toLowerCase()}): the house stays cut for a set at 1:1 (WALL_SET) · house triangles left inside the cut boxes: ${left.inCuts}`; }
+  if (bare) { res.none = true; res.pass = !left.inCuts; res.summary = `walls: ${res.pass ? 'PASS' : 'FAIL'} — no set on the stage (${PROD_H1 ? 'its set did not load' : PRODUCTION ? PRODUCTION.name + " is the Van Wezel's own" : NO_PRODUCTION.toLowerCase()}): the house stays cut for a set at 1:1 (WALL_SET) · house triangles left inside the cut boxes: ${left.inCuts}`; }
   console.info(bare ? res.summary + ` · ${res.ms.toFixed(0)} ms` : `walls: check at 1:1 — the set x ${f2(all.min.x)}…${f2(all.max.x)} (${f2(all.max.x - all.min.x)} m) y ${f2(all.min.y)}…${f2(all.max.y)} z ${f2(all.min.z)}…${f2(all.max.z)} (${f2(all.max.z - all.min.z)} m deep, its back ${f2(all.max.z - HOUSE.backZ)} m past the back brick)`
     + ` · house triangles left inside the cut boxes: ${left.inCuts}; touching the set's own volume: ${left.touch}${left.touch ? ' (' + list(left.touchBy) + ')' : ''}`
     + `; in the plain bounding box + margins (to the fly roof) but outside the stepped cuts — the house's front corners beyond x ±${f2(S.front.x + m.x)} and the arch wall over y ${f2(S.front.top + m.y)}, downstage of the set's galleries, kept on purpose: ${left.corners}${left.corners ? ' (' + list(left.cornersBy) + ')' : ''}`
@@ -14934,7 +15213,7 @@ function buildHouse2(src) {
     const w = rig.userData.worstAim;
     console.info(rig.userData.summary + (w.id ? ` · worst aim against the file's beam: ${w.id} (${w.type}) dot ${w.dot.toFixed(4)}` : ''));
     rigBtn.disabled = false; rigBtn.title = rig.userData.summary.replace(/^rig: /, '');
-  } else rigBtn.title = RIG_URL ? `No rig: ${RIG_URL} was not found` : `No rig: ${NO_PRODUCTION.toLowerCase()}`;
+  } else rigBtn.title = RIG_URL ? `No rig: ${RIG_URL} was not found` : `No rig: ${PRODUCTION ? PRODUCTION.name + ' has none hung yet' : NO_PRODUCTION.toLowerCase()}`;
   const turned = new THREE.Group(); turned.rotation.y = Math.PI; turned.add(root);
   setGroup.add(turned);
   // Fitted while the booth, the desk and the lobby measure the uncut house and the baked copy is taken: they were all
@@ -21687,7 +21966,7 @@ function vwHamMirror(b) {
   if (setRoot) for (const o of setRoot.children) if (o.isMesh && /^ham_/.test(o.name) && map.get(o)) b.solid.push(map.get(o));
   b.setMeshes = b.solid.slice();                                // the set's own five
   // Jack's baked pieces that stand on the set (VWHAM.onSet): the light lands on them, so they come too (in the walk's grid as there)
-  b.extra = (PRODUCTION ? vwHamOnSet() : []).map(s => { const d = vwHamClone(s, map); b.root.add(d); d.traverse(o => { if (o.isMesh) b.solid.push(o); }); return [s, d]; });
+  b.extra = (PROD_H1 ? vwHamOnSet() : []).map(s => { const d = vwHamClone(s, map); b.root.add(d); d.traverse(o => { if (o.isMesh) b.solid.push(o); }); return [s, d]; });
   if (b.frame) b.solid.push(b.frame.mesh);                      // THE OPENING FITTED: its piers and header in the walk's grid
   if (rig) for (const id of FOL_IDS) { const u = rig.children.find(c => c.userData.id === id); if (u && map.get(u)) b.spots.push(map.get(u)); }
   // house 1's two box booms (Boom 1, its pipes and their units) stand inside the Van Wezel's proscenium wall here: left out
@@ -21923,7 +22202,7 @@ function vwHamSync(b) {
     return same;
   };
   walk(setGroup, b.copy);
-  const on = PRODUCTION ? vwHamOnSet() : [];
+  const on = PROD_H1 ? vwHamOnSet() : [];
   if (on.length !== b.extra.length || on.some((s, k) => b.extra[k][0] !== s)) same = false;
   else for (const [s, d] of b.extra) { if (!same) break; walk(s, d); }
   for (const u of b.spots) u.visible = false;
@@ -22056,7 +22335,7 @@ function vwHamGate() {
 // light shown or hidden recompiles every material); with nothing lit on the stage they light little. The walk's grid is the
 // same shown or hidden (colliderMeshes counts b.h1 as shown). b.h1Keep: the proof (compare) draws house 1 too.
 function vwHamHouse1(b, show) {
-  if (!PRODUCTION) show = false;                                // no production: Jack's pieces that stood on the last set and the pit's kit stay hidden in every house (nothing is deleted)
+  if (!PROD_H1) show = false;                                   // no production in house 1's frame: Jack's pieces that stood on the last set and the pit's kit stay hidden in every house (nothing is deleted)
   if (show || !VWHAM.empty1) { if (b.h1.size) { for (const [o] of b.h1) o.visible = true; b.h1.clear(); } return; }
   const B = pitBuilt, list = [setGroup, ...vwHamOnSet(), LX.group];
   if (B) list.push(B.kit, ...(B.band ? [B.band.group, B.band.md] : []));
@@ -22073,13 +22352,13 @@ function vwHamUI() {
   const after = document.getElementById('v-vwstage') || document.getElementById('v-vanwezel');
   if (!after || document.getElementById('v-vwham') || !PRODUCTION) return;   // (no production: 'VW Stage' is the view of a bare stage)
   VIEWS['v-vwham'] = VWHAM.view;
-  const b = document.createElement('button'); b.id = 'v-vwham'; b.textContent = 'VW ' + PRODUCTION.name; b.title = `The ${PRODUCTION.name} set and rig on the Van Wezel's stage, from its stalls`;
+  const b = document.createElement('button'); b.id = 'v-vwham'; b.textContent = 'VW ' + PRODUCTION.name; b.title = PROD_H1 ? `The ${PRODUCTION.name} set and rig on the Van Wezel's stage, from its stalls` : `${PRODUCTION.name} on the Van Wezel's stage, from its stalls`;
   b.addEventListener('click', () => go('v-vwham')); after.after(b);
 }
 // THE CHECK. → the text
 function vwHamCheck() {
   const b = vwHam; if (!b) return 'van wezel production: not built';
-  if (!PRODUCTION) return `van wezel production: PASS — no production loaded: nothing mirrored onto the stage (${b.nodes} parts, ${b.solid.length} in the walk's grid, ${b.fs.length} followspots), the proscenium's opening the hall's own, the lift as THE ORCHESTRA LIFT leaves it; the stage is bare`;
+  if (!PROD_H1) return `van wezel production: PASS — ${PRODUCTION ? `${PRODUCTION.name} is the Van Wezel's own (nothing stands in house 1's frame)` : 'no production loaded'}: nothing mirrored onto the stage (${b.nodes} parts, ${b.solid.length} in the walk's grid, ${b.fs.length} followspots), the proscenium's opening the hall's own, the lift as THE ORCHESTRA LIFT leaves it; the stage is bare`;
   const out = []; let fails = 0; const line = (ok, s) => { if (!ok) fails++; out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
   const keep = { p: camera.position.clone() };
   camera.position.set(77, 5, -10); vwHamGate();                 // stand in the Van Wezel: synced, moved
@@ -22235,7 +22514,7 @@ function vwHamCheck() {
 function vwHamYield(f) { const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); f(); }; ch.port2.postMessage(0); }
 const VWHAM_VIEWS = { stalls: [[0, 2.6, -9.0], [0, 3.6, 5.0]], side: [[-5.5, 3.2, -4.5], [1.0, 3.0, 5.0]], high: [[0, 7.6, -12.0], [0, 2.0, 4.5]] };
 function vwHamCompare(opts = {}) {
-  const b = vwHam; if (!b || !SHW.d) return Promise.resolve(b && !PRODUCTION ? { pass: true, none: true, summary: 'no production loaded: no cues to compare' } : { error: !b ? 'not built' : 'the show is not loaded' });
+  const b = vwHam; if (!b || !SHW.d) return Promise.resolve(b && !PROD_H1 ? { pass: true, none: true, summary: 'no production in house 1 to mirror: no cues to compare' } : { error: !b ? 'not built' : 'the show is not loaded' });
   const cues = SHW.d.cues, from = opts.from || 0, to = Math.min(cues.length, opts.to ?? cues.length), step = opts.step || 1;
   // the drawing buffer's size: the pools read the depth pass at the canvas's pixels (LXDEP), so the pictures are taken at it
   const views = (opts.views || Object.keys(VWHAM_VIEWS)).map(k => [k, VWHAM_VIEWS[k]]), DB = renderer.getDrawingBufferSize(new THREE.Vector2()), W = DB.x, H = DB.y;
@@ -25455,8 +25734,9 @@ const ST_HOUSES = [
   ['LYCEUM', 'OH, MARY!', 'LYCEUM'], ['MARQUIS', 'STRANGER THINGS: THE FIRST SHADOW', 'MARQUIS'], ['WINTER GARDEN', 'MAMMA MIA!', 'GARDEN'],
   ['GERALD SCHOENFELD', 'BUENA VISTA SOCIAL CLUB', 'SCHOENFELD'], ['CIRCLE IN THE SQUARE', 'JUST IN TIME', 'CIRCLE'],
 ];
-const ST_OURS = [['MIDTOWN', PRODUCTION ? PRODUCTION.title : 'MIDTOWN HOUSE', 'MIDTOWN'],   // (no production: the house's own name on its marquee, as the Van Wezel's)
-   ['MIDTOWN THEATER', 'JOHNNY TREMAIN', 'MIDTOWN THEATER'], ['PERFORMING ARTS HALL', 'VAN WEZEL HALL', 'VAN WEZEL'],
+const ST_OURS = [['MIDTOWN', PROD_H1 ? PROD_H1.title : 'MIDTOWN HOUSE', 'MIDTOWN'],   // (no production: the house's own name on its marquee, as the Van Wezel's)
+   ['MIDTOWN THEATER', 'JOHNNY TREMAIN', 'MIDTOWN THEATER'], ['PERFORMING ARTS HALL', PRODUCTION && !PROD_H1 ? PRODUCTION.title : 'VAN WEZEL HALL', 'VAN WEZEL'],   // (the Van Wezel's own production on its marquee)
+  
   ['STRAZ CENTER', 'CAROL MORSANI HALL', 'MORSANI']];   // the last: THE FOURTH HOUSE
 const ST_SHOPS = ['DELI', 'PIZZA', 'HOTEL', 'GIFTS', 'PHARMACY', 'BAR & GRILL', 'SHOES', 'COFFEE', 'TICKETS', 'DINER'];
 let stBuilt = null;

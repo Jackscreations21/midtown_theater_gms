@@ -2501,3 +2501,23 @@ include the place a failure would show — the corridor behind the house, not on
   the file opens for update before opening it for writing (which empties it), and retry.
 - **`python -I` hides the user's site-packages** (Pillow lives there on this machine): run a script that needs it without
   `-I`, and only on files you made.
+
+## From the Understudy phase-1 round (2026-12-19)
+
+- **"Is there a production?" was asked three ways:** `PRODUCTION` (truthy), a field of it (`PRODUCTION.rig`), and
+  `SHW_URLS.show`. A production with no set and no rig (The Understudy, phase 1) is truthy with every field missing:
+  `PRODUCTION ? PRODUCTION.rig : null` gives `undefined`, not `null`, and the bare `PRODUCTION` tests would have called house
+  1's operators and shown Jack's set pieces. What is house 1's or the mirror's asks for `PROD_H1`; a file asks `PRODUCTION &&
+  PRODUCTION.x || null`.
+- **`showMatchAll` clears `SHW.files` and revokes every URL in it.** Files put there by code (a playlist's own) vanish on the
+  next "Load album audio…" unless they are re-seeded inside it (`undFiles`), and a non-blob URL must not be revoked.
+- **`showUI(false)` redraws only when the show's second changes.** With the clock held (the intermission's countdown) nothing
+  on the panel moves unless the caller forces it once a second.
+- **With `PROD_H1` null `vwHamHouse1` hides `LX.group` on every frame, in the Van Wezel too,** and `lxDepthPass` returns early
+  when it is hidden: no beam, pool or glare of the engine is drawn anywhere. The Van Wezel's own lights must be exempted there
+  before anything of the engine can be seen on its stage.
+- **`VW_BACK.stairs.SR` is at x 61.8–63.0, which is stage LEFT** (stage right is +x in the Van Wezel); `.SL` (91.0–92.2) is the
+  stage-right stair, the one the crew climbs. The labels are the model's.
+- **node is on this machine now** (`C:\Program Files\nodejs`): cut the module script out of the HTML (as many blank lines
+  before it as the HTML has) and `node --check` it after every edit.
+- **A fresh headless profile asks for `/favicon.ico`** and logs its 404: the browser's, not the page's.

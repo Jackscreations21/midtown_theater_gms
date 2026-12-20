@@ -1,4 +1,4 @@
-# STATE — 2026-12-19 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#58 merged; branch `understudy-van-wezel` open, no PR yet: Hamilton archived, no production loaded)
+# STATE — 2026-12-19 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#58 merged; branch `understudy-van-wezel` open, no PR yet: Hamilton archived, The Understudy the shipped production, phase 1 = its evening as sound)
 
 **Do not trust this file for what is next without fetching first.** `git fetch`, compare `origin/main`, then read
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
@@ -6,6 +6,36 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: The Understudy, phase 1 (2026-12-19; branch `understudy-van-wezel`, NOT merged, no PR: the lead opens one for the
+  whole effort; HANDOFF's NEXT SESSION and DONE blocks; no ruling, GW next).** `PRODUCTION_KEY = 'understudy'`: Jack's own
+  musical is the shipped production, on the Van Wezel's stage only (`house: 'vanWezel'`; house 1 as with no production).
+  - **Built:** its evening as SOUND on the show clock: house music (7 pieces, looped, gain 0.35) → Act One's 18 items back to
+    back → a 15 minute intermission with the house music, then Act Two by itself → Act Two's 16 items → the end (the closing
+    recordings are not in the repository: `undClosingCues()` plays nothing). Play / Pause / Stop / Prev / Next / scrub / seek
+    by track or item id, the desk screens and the prompt desk are the show engine's own. Heard in the Van Wezel only. THE
+    UNDERSTUDY on the Van Wezel's marquee, the page title, the desk screens, a "VW The Understudy" view.
+    `docs/understudy-show-format.md` ("How the game plays it").
+  - **NOT built yet (the next phases):** no set, no lights (the stage is dark in a show: the house goes out and nothing comes
+    up), no cues, no company, no crew or cast walking in, no house dressing. The design files (`assets/understudy-set.json`,
+    `-lighting.json`, `-blocking.json`, …) are another session's and are not wired in.
+  - **Checks (headless Chrome, default page):** show PASS (34 tracks, 0 cues), lx PASS (no rig), actors PASS, walls PASS,
+    vanWezel PASS, `vanWezel.production` PASS, `show.evenCheck()` 11/11, follow / costumes / booth pass, street PASS, doors
+    86/86, pit 9/9, console clean, nothing fetched from the archive. `?production=none`: as the archive round's bare page.
+    `?production=hamilton`: show seek-equivalent, lx 301/313, actors, follow, costumes pass, pit 11/11, `vanWezel.hamilton`
+    13/13, its soundtrack plays. `ghost.check()` fails as on main (not touched).
+  - **Not verified:** nobody has HEARD any of it (playback was proven by the elements' clocks and files); GitHub Pages; the
+    prompt desk calling this show; a full real-time run of an act or of the 15 minutes (ends and the countdown were reached by
+    seeking and by `show.intermission(2)`).
+  - **His eye and ear on it, then his to decide:**
+    - the camera goes to the Van Wezel's stalls when the Show panel opens (the show is silent from house 1);
+    - the levels: house music 0.35, the foyer 0.3, under the stage 0.45, silence 20 m outside;
+    - 10 s of silence before each act and after Act One (the engine's lead-ins);
+    - after the last item the clock runs on (the audience's applause and leaving hang on it) until Stop;
+    - the intermission's countdown stops while the tab is hidden (it runs on drawn frames; the music plays on);
+    - house 1's desk screens also read THE UNDERSTUDY (they are the same canvases as the Van Wezel's grandMA3);
+    - the stage manager's preshow words still say "welcome to the Midtown".
+- **Before it, the same branch (the block below): Hamilton archived.** What it says of "no production" is now
+  `?production=none`; the shipped page is The Understudy.
 - **NEWEST: branch `understudy-van-wezel` (2026-12-19; NOT merged, no PR yet: the lead opens one PR for the whole Understudy
   effort; HANDOFF's DONE block; no ruling, GW next): Hamilton archived, every stage bare.** Jack: *"can you get rid of all the
   hamilton stuff and decorations. dont delete them fully save them somewhere. dont build anything yet i just want you to start
