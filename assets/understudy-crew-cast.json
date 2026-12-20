@@ -1,0 +1,3517 @@
+{
+ "format": "understudy-crew-cast 1",
+ "what": "Who works The Understudy at the Van Wezel, where each comes in, when, where they go and what they do before the curtain. Times are minutes before curtain; they follow the calls of https://jackscreations21.github.io/test555/schedule.json.",
+ "frame": "world metres (midtown.html's own: the Van Wezel at x 77, its proscenium at z 0, upstage +z, stage right +x; the deck 2.557, the basement floor -2.778, the foyer 0.875)",
+ "calls": {
+  "source": "https://jackscreations21.github.io/test555/schedule.json (read 2026-12-19)",
+  "crew_call": 180,
+  "cast_first": 90,
+  "cast_last": 35,
+  "half_hour": 30,
+  "house_opens": 30,
+  "places": 5,
+  "fifteen": 15,
+  "five": 5,
+  "note": "Crew arrive 180 to 150 staggered, by the stage door. The company 90 to 35, a few at a time, by the stage door. Front of house 90 to 58, by the street doors (my choice: the schedule gives no front-of-house call; the house opens at 30). fifteen and five are the stage manager's own calls, not in the schedule."
+ },
+ "walk": {
+  "speed": 1.3,
+  "note": "An arrival walks: door, sign-in, destination, then task to task. Routes are not given as polylines: the page has the ways already (the corridor, the two stairs to the stage, THE CREW WAY to the booths, the foyer ring and galleries); only the stage door's approach is new.",
+  "ways": {
+   "to the rooms": [
+    "stage-door",
+    "sign-in",
+    "lower-corridor",
+    "corridor",
+    "<room>"
+   ],
+   "to the stage": [
+    "corridor",
+    "stair-sr or stair-sl",
+    "wing"
+   ],
+   "to the booths": [
+    "corridor",
+    "stair-sr",
+    "crew-way",
+    "spot-N or tech-booth-*"
+   ],
+   "front of house": [
+    "street-doors",
+    "foyer",
+    "<post>"
+   ]
+  }
+ },
+ "places": {
+  "stage-door": {
+   "name": "The stage door",
+   "world": [
+    75.33,
+    -2.778,
+    29.79
+   ],
+   "exists": false,
+   "source": "VW_BACK.exits[2] (midtown.html ~17451): the back wall's doorway x 74.70..75.95 at z 29.794, basement floor -2.778, now a FIXED exit leaf onto nothing",
+   "note": "TO BUILD. The Van Wezel has no stage door. Proposed: make this leaf a working E door, give it an areaway outside (a stair up to the ground at y 0.88, a STAGE DOOR sign and a lamp), and a sign-in board just inside. People arriving walk in from the yard north of the back block. The other two fixed exits (x 59.15..60.40 and 67.55..68.80) are the alternatives; which room each opens into has not been walked."
+  },
+  "sign-in": {
+   "name": "The sign-in board, inside the stage door",
+   "world": [
+    75.33,
+    -2.778,
+    28.9
+   ],
+   "exists": false,
+   "source": "new",
+   "note": "TO BUILD with the stage door: a call board and a sign-in sheet."
+  },
+  "lower-corridor": {
+   "name": "The lower corridor",
+   "world": [
+    75.3,
+    -2.778,
+    21.03
+   ],
+   "exists": true,
+   "source": "VW_BACK.lower: z 20.193..21.869"
+  },
+  "corridor": {
+   "name": "The dressing-room corridor",
+   "world": [
+    75.3,
+    -2.778,
+    14.94
+   ],
+   "exists": true,
+   "source": "VW_BACK.corridor: x 54.216..99.784, z 14.097..15.773"
+  },
+  "star1": {
+   "name": "Star dressing room 1",
+   "world": [
+    93.26,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 91.300..95.212, z 15.926..20.041; its door at x 92.00 on the corridor"
+  },
+  "star2": {
+   "name": "Star dressing room 2",
+   "world": [
+    89.19,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 87.236..91.148, z 15.926..20.041; its door at x 87.94 on the corridor"
+  },
+  "dr3": {
+   "name": "Dressing room 3",
+   "world": [
+    85.13,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 83.172..87.084, z 15.926..20.041; its door at x 83.87 on the corridor"
+  },
+  "dr4": {
+   "name": "Dressing room 4",
+   "world": [
+    81.06,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 79.108..83.020, z 15.926..20.041; its door at x 79.81 on the corridor"
+  },
+  "dr5": {
+   "name": "Dressing room 5",
+   "world": [
+    77.0,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 75.044..78.956, z 15.926..20.041; its door at x 75.74 on the corridor"
+  },
+  "dr6": {
+   "name": "Dressing room 6",
+   "world": [
+    72.94,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 70.980..74.892, z 15.926..20.041; its door at x 71.68 on the corridor"
+  },
+  "dr7": {
+   "name": "Dressing room 7",
+   "world": [
+    68.87,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 66.916..70.828, z 15.926..20.041; its door at x 67.62 on the corridor"
+  },
+  "dr8": {
+   "name": "Dressing room 8",
+   "world": [
+    64.81,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 62.852..66.764, z 15.926..20.041; its door at x 63.55 on the corridor"
+  },
+  "dr9": {
+   "name": "Dressing room 9",
+   "world": [
+    60.74,
+    -2.778,
+    17.98
+   ],
+   "exists": true,
+   "source": "VW_BACK.rooms: x 58.788..62.700, z 15.926..20.041; its door at x 59.49 on the corridor"
+  },
+  "chorus-a": {
+   "name": "Chorus room A",
+   "world": [
+    90.9,
+    -2.778,
+    25.5
+   ],
+   "exists": true,
+   "source": "VW_BACK.doors: its door at (90.90, 22.022)",
+   "note": "The room's extent is the model's (not measured here): the point is 3.5 m inside its door."
+  },
+  "chorus-b": {
+   "name": "Chorus room B",
+   "world": [
+    80.8,
+    -2.778,
+    25.5
+   ],
+   "exists": true,
+   "source": "VW_BACK.doors: its door at (80.80, 22.022)",
+   "note": "As chorus A."
+  },
+  "green-room": {
+   "name": "The green room",
+   "world": [
+    75.3,
+    -2.778,
+    24.5
+   ],
+   "exists": true,
+   "source": "VW_BACK.doors: its door at (75.30, 22.022)",
+   "note": "As chorus A. The proposed stage door may open into this room."
+  },
+  "production-office": {
+   "name": "The production office",
+   "world": [
+    66.6,
+    -2.778,
+    24.5
+   ],
+   "exists": true,
+   "source": "VW_BACK.doors: its door at (66.60, 22.022)"
+  },
+  "wardrobe": {
+   "name": "Wardrobe and laundry",
+   "world": [
+    64.4,
+    -2.778,
+    24.5
+   ],
+   "exists": true,
+   "source": "VW_BACK.doors: its door at (64.40, 22.022)"
+  },
+  "catering": {
+   "name": "Catering",
+   "world": [
+    72.3,
+    -2.778,
+    27.5
+   ],
+   "exists": true,
+   "source": "VW_BACK.doors: its door at (70.828, 27.5), facing -x",
+   "note": "The point is a guess 1.5 m inside the door."
+  },
+  "musicians-lounge": {
+   "name": "The musicians' lounge",
+   "world": [
+    59.93,
+    -2.778,
+    12.2
+   ],
+   "exists": true,
+   "source": "VW_BACK.doors: its door at (59.93, 13.945)"
+  },
+  "trap-room": {
+   "name": "The trap room",
+   "world": [
+    77.0,
+    -2.778,
+    10.0
+   ],
+   "exists": true,
+   "source": "VW_BACK.doors: its door at (77.0, 13.945)"
+  },
+  "stair-sr": {
+   "name": "The stair to the stage, stage right (+x)",
+   "world": [
+    91.6,
+    2.557,
+    4.6
+   ],
+   "exists": true,
+   "source": "VW_BACK.stairs.SL: x 91.00..92.20, its top at z 5.30; its door on the corridor at (91.6, 14.097). The code calls it SL after the model's label; it comes up in the STAGE-RIGHT wing (VWS: stage right is +x)."
+  },
+  "stair-sl": {
+   "name": "The stair to the stage, stage left (-x)",
+   "world": [
+    62.4,
+    2.557,
+    4.6
+   ],
+   "exists": true,
+   "source": "VW_BACK.stairs.SR: x 61.80..63.00 (the code's SR; it comes up in the stage-left wing)"
+  },
+  "wing-sr": {
+   "name": "The stage-right wing",
+   "world": [
+    88.6,
+    2.557,
+    6.0
+   ],
+   "exists": true,
+   "source": "VWS: x 86.37..96.76; keep out of x 90.70..92.50, z 2.50..9.20 (the stair hole)"
+  },
+  "wing-sl": {
+   "name": "The stage-left wing",
+   "world": [
+    65.4,
+    2.557,
+    6.0
+   ],
+   "exists": true,
+   "source": "VWS: x 60.24..67.63; keep out of x 61.50..63.30, z 2.50..9.20"
+  },
+  "dock-wing": {
+   "name": "Behind the loading-dock wall (the set's), stage right",
+   "world": [
+    88.5,
+    2.557,
+    6.7
+   ],
+   "exists": true,
+   "source": "set piece `dock`: stage (-11.5, -1.0)"
+  },
+  "stage": {
+   "name": "The stage, centre",
+   "world": [
+    77.0,
+    2.557,
+    4.5
+   ],
+   "exists": true,
+   "source": "VWS.deck 2.557"
+  },
+  "prompt-desk": {
+   "name": "The prompt desk, stage right",
+   "world": [
+    87.95,
+    2.557,
+    2.6
+   ],
+   "exists": "partly",
+   "source": "VWHAM.desk.at (midtown.html ~21565)",
+   "note": "The desk is built only with a production loaded (vwHam.desk mirrors house 1's). THE STAGE HOUSE's own production desk (two tables, a monitor, chairs) stands against the stage-right wall and exists always."
+  },
+  "fly-rail": {
+   "name": "The locking rail, stage left",
+   "world": [
+    61.13,
+    2.557,
+    8.0
+   ],
+   "exists": true,
+   "source": "VWS.wall.aisle 61.13, z 3.6..12.9 walked (vwStageCheck)"
+  },
+  "prop-table-sr": {
+   "name": "The stage-right prop table",
+   "world": [
+    89.4,
+    2.557,
+    10.6
+   ],
+   "exists": false,
+   "source": "new",
+   "note": "TO BUILD: a table 2.4 x 0.8 m with taped outlines, upstage in the wing, clear of the stair hole."
+  },
+  "prop-table-sl": {
+   "name": "The stage-left prop table",
+   "world": [
+    64.6,
+    2.557,
+    10.6
+   ],
+   "exists": false,
+   "source": "new",
+   "note": "TO BUILD, as stage right."
+  },
+  "quick-change": {
+   "name": "The quick-change booth, stage left",
+   "world": [
+    65.2,
+    2.557,
+    1.6
+   ],
+   "exists": false,
+   "source": "new",
+   "note": "TO BUILD: three black flats and a rail, downstage in the wing (Dot into the fur coat; Lars into crew blacks)."
+  },
+  "tech-booth-lighting": {
+   "name": "The tech booth: the lighting console",
+   "world": [
+    81.27,
+    8.56,
+    -40.2
+   ],
+   "exists": true,
+   "source": "VWCF.seats.lighting; VWG.tech floor 8.56"
+  },
+  "tech-booth-sound": {
+   "name": "The tech booth: the sound console",
+   "world": [
+    75.0,
+    8.56,
+    -40.25
+   ],
+   "exists": true,
+   "source": "VWCF.seats.sound"
+  },
+  "spot-1": {
+   "name": "The spot booth: followspot 1 (centre)",
+   "world": [
+    77.0,
+    13.96,
+    -23.2
+   ],
+   "exists": true,
+   "source": "VWG.spot.xs, floor VWB.f3.y0 13.96; behind the spot on radius 36.33 about (77, 13.13) (VWCF.op)"
+  },
+  "spot-2": {
+   "name": "The spot booth: followspot 2 (house left)",
+   "world": [
+    84.2,
+    13.96,
+    -22.48
+   ],
+   "exists": true,
+   "source": "VWG.spot.xs, floor VWB.f3.y0 13.96; behind the spot on radius 36.33 about (77, 13.13) (VWCF.op)"
+  },
+  "spot-3": {
+   "name": "The spot booth: followspot 3 (house right)",
+   "world": [
+    69.8,
+    13.96,
+    -22.48
+   ],
+   "exists": true,
+   "source": "VWG.spot.xs, floor VWB.f3.y0 13.96; behind the spot on radius 36.33 about (77, 13.13) (VWCF.op)"
+  },
+  "crew-way": {
+   "name": "The crew way to the booths",
+   "world": [
+    94.5,
+    22.468,
+    -3.4
+   ],
+   "exists": true,
+   "source": "VWC: the stage-right spiral (95.85, 1.60) up to the hallway over the roof (floor 22.468), its ladder down to the spot platform; VWB ladders on to the tech booth"
+  },
+  "street-doors": {
+   "name": "The Van Wezel street doors, centre (the lobby entrance)",
+   "world": [
+    77.0,
+    0.875,
+    -43.59
+   ],
+   "exists": true,
+   "source": "VW_ENTRANCES.list[1], STREET.vwDoor: on the glass circle about (77, 13.5), radius 57.086"
+  },
+  "street-doors-hr": {
+   "name": "The street doors, house right",
+   "world": [
+    68.07,
+    0.875,
+    -42.88
+   ],
+   "exists": true,
+   "source": "VW_ENTRANCES.list[0], phi -9"
+  },
+  "street-doors-hl": {
+   "name": "The street doors, house left",
+   "world": [
+    85.93,
+    0.875,
+    -42.88
+   ],
+   "exists": true,
+   "source": "VW_ENTRANCES.list[2], phi +9"
+  },
+  "scanner-1": {
+   "name": "The ticket scanner's podium inside the house-right doors",
+   "world": [
+    69.02,
+    0.875,
+    -41.68
+   ],
+   "exists": true,
+   "source": "VW_ENTRANCES: stopR 55.75, the podium 0.75 to the way's house-left side",
+   "note": "An usher prop already stands at each podium (THE ENTRANCES' SECURITY)."
+  },
+  "scanner-2": {
+   "name": "The ticket scanner's podium inside the centre doors",
+   "world": [
+    77.75,
+    0.875,
+    -42.25
+   ],
+   "exists": true,
+   "source": "VW_ENTRANCES: stopR 55.75, the podium 0.75 to the way's house-left side",
+   "note": "An usher prop already stands at each podium (THE ENTRANCES' SECURITY)."
+  },
+  "scanner-3": {
+   "name": "The ticket scanner's podium inside the house-left doors",
+   "world": [
+    86.46,
+    0.875,
+    -41.45
+   ],
+   "exists": true,
+   "source": "VW_ENTRANCES: stopR 55.75, the podium 0.75 to the way's house-left side",
+   "note": "An usher prop already stands at each podium (THE ENTRANCES' SECURITY)."
+  },
+  "foyer": {
+   "name": "The foyer, inside the centre doors",
+   "world": [
+    77.0,
+    0.875,
+    -40.3
+   ],
+   "exists": true,
+   "source": "VWF: floor 0.875; the ring between the back wall (R 52.2) and the glass (57.09)"
+  },
+  "box-office": {
+   "name": "The box office (house right of the foyer)",
+   "world": [
+    62.0,
+    0.875,
+    -36.5
+   ],
+   "exists": "position unverified",
+   "source": "buildVwFoyer: the box office is house right only (STATE.md)",
+   "note": "The point is a guess on the ring at phi -17; read its real place from buildVwFoyer."
+  },
+  "bar-hr": {
+   "name": "The foyer bar, house right",
+   "world": [
+    56.0,
+    0.875,
+    -30.0
+   ],
+   "exists": "position unverified",
+   "source": "buildVwFoyer: a bar each side",
+   "note": "A guess; read it from buildVwFoyer."
+  },
+  "bar-hl": {
+   "name": "The foyer bar, house left",
+   "world": [
+    98.0,
+    0.875,
+    -30.0
+   ],
+   "exists": "position unverified",
+   "source": "buildVwFoyer",
+   "note": "A guess."
+  },
+  "merch-foyer": {
+   "name": "The merchandise table in the foyer",
+   "world": [
+    84.0,
+    0.875,
+    -40.0
+   ],
+   "exists": false,
+   "source": "new",
+   "note": "TO BUILD: a table and a WINTER THUNDER TOUR banner."
+  },
+  "door-hr-1": {
+   "name": "Side door 1, house right (an usher's post, on the gallery outside it)",
+   "world": [
+    66.31,
+    1.57,
+    -3.63
+   ],
+   "exists": true,
+   "source": "VW_SIDE: c0 (66.314, -3.633) + k (-1.295, -2.066), house left mirrored about x 77"
+  },
+  "door-hr-4": {
+   "name": "Side door 4, house right (an usher's post, on the gallery outside it)",
+   "world": [
+    62.43,
+    2.747,
+    -9.83
+   ],
+   "exists": true,
+   "source": "VW_SIDE: c0 (66.314, -3.633) + k (-1.295, -2.066), house left mirrored about x 77"
+  },
+  "door-hr-7": {
+   "name": "Side door 7, house right (an usher's post, on the gallery outside it)",
+   "world": [
+    58.54,
+    4.275,
+    -16.03
+   ],
+   "exists": true,
+   "source": "VW_SIDE: c0 (66.314, -3.633) + k (-1.295, -2.066), house left mirrored about x 77"
+  },
+  "door-hr-10": {
+   "name": "Side door 10, house right (an usher's post, on the gallery outside it)",
+   "world": [
+    54.66,
+    null,
+    -22.23
+   ],
+   "exists": true,
+   "source": "VW_SIDE: c0 (66.314, -3.633) + k (-1.295, -2.066), house left mirrored about x 77; its floor is not in VW_SIDE.feet (sample it)"
+  },
+  "door-hl-1": {
+   "name": "Side door 1, house left (an usher's post, on the gallery outside it)",
+   "world": [
+    87.69,
+    1.57,
+    -3.63
+   ],
+   "exists": true,
+   "source": "VW_SIDE: c0 (66.314, -3.633) + k (-1.295, -2.066), house left mirrored about x 77"
+  },
+  "door-hl-4": {
+   "name": "Side door 4, house left (an usher's post, on the gallery outside it)",
+   "world": [
+    91.57,
+    2.747,
+    -9.83
+   ],
+   "exists": true,
+   "source": "VW_SIDE: c0 (66.314, -3.633) + k (-1.295, -2.066), house left mirrored about x 77"
+  },
+  "door-hl-7": {
+   "name": "Side door 7, house left (an usher's post, on the gallery outside it)",
+   "world": [
+    95.46,
+    4.275,
+    -16.03
+   ],
+   "exists": true,
+   "source": "VW_SIDE: c0 (66.314, -3.633) + k (-1.295, -2.066), house left mirrored about x 77"
+  },
+  "door-hl-10": {
+   "name": "Side door 10, house left (an usher's post, on the gallery outside it)",
+   "world": [
+    99.34,
+    null,
+    -22.23
+   ],
+   "exists": true,
+   "source": "VW_SIDE: c0 (66.314, -3.633) + k (-1.295, -2.066), house left mirrored about x 77; its floor is not in VW_SIDE.feet (sample it)"
+  }
+ },
+ "people": [
+  {
+   "id": "sm",
+   "role": "Production stage manager",
+   "kind": "crew",
+   "dept": "stage management",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 180
+   },
+   "destination": "prompt-desk",
+   "tasks": [
+    {
+     "at": 180,
+     "where": "stage-door",
+     "what": "Unlocks; puts up the sign-in sheet and the running order"
+    },
+    {
+     "at": 172,
+     "where": "production-office",
+     "what": "Schedule, show report from last night"
+    },
+    {
+     "at": 150,
+     "where": "stage",
+     "what": "Walks the stage with the head carpenter: platforms, pin, truss chains"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Sound check and platform call (Dot, Vivienne; Lars is not in yet)"
+    },
+    {
+     "at": 32,
+     "where": "stage",
+     "what": "Clears the stage; curtain in; hands the house to the house manager"
+    },
+    {
+     "at": 30,
+     "where": "prompt-desk",
+     "what": "Calls the half; house open"
+    },
+    {
+     "at": 15,
+     "where": "prompt-desk",
+     "what": "Calls fifteen"
+    },
+    {
+     "at": 5,
+     "where": "prompt-desk",
+     "what": "Calls five, then places; checks everyone at their entrance"
+    }
+   ],
+   "show": "At the prompt desk, stage right, calling the show.",
+   "interval": "Calls the changeover; scoreboard to PERIOD 2; walks the stage at 11:00; calls places."
+  },
+  {
+   "id": "asm-sl",
+   "role": "Assistant stage manager, stage left",
+   "kind": "crew",
+   "dept": "stage management",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 172
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 170,
+     "where": "wing-sl",
+     "what": "Checks the locker-room wagon and truck six: brakes, contents, the roll-down door"
+    },
+    {
+     "at": 120,
+     "where": "prop-table-sl",
+     "what": "Checks the stage-left props with props"
+    },
+    {
+     "at": 45,
+     "where": "quick-change",
+     "what": "Sets the fur coat and the crew blacks"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: counts in stage left"
+    }
+   ],
+   "show": "Stage left: cues the wagons, the Zamboni, the snowmobile's arrival.",
+   "interval": "Road cases off; sweeps; pre-sets the lectern."
+  },
+  {
+   "id": "asm-sr",
+   "role": "Assistant stage manager, stage right",
+   "kind": "crew",
+   "dept": "stage management",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 170
+   },
+   "destination": "wing-sr",
+   "tasks": [
+    {
+     "at": 168,
+     "where": "dock-wing",
+     "what": "Checks the dock door, the snow, the headlights"
+    },
+    {
+     "at": 120,
+     "where": "prop-table-sr",
+     "what": "Checks the overture's load is in order: gongs, guitars, harp, wind machine, cannon, triangle"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the overture's procession lined up behind the dock door"
+    }
+   ],
+   "show": "Stage right: cues the dock door, the overture's entrances, Mist and Sparky.",
+   "interval": "Tape and cone round the truss; the microphone and its puck."
+  },
+  {
+   "id": "carp",
+   "role": "Head carpenter",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 180
+   },
+   "destination": "stage",
+   "tasks": [
+    {
+     "at": 178,
+     "where": "stage",
+     "what": "Work lights on; sweeps and mops the ice sheet"
+    },
+    {
+     "at": 165,
+     "where": "stage",
+     "what": "Tests the three platforms up and down; pins in"
+    },
+    {
+     "at": 150,
+     "where": "stage",
+     "what": "Walks the stage with the stage manager"
+    },
+    {
+     "at": 40,
+     "where": "wing-sr",
+     "what": "Checks the scaffold's braces"
+    },
+    {
+     "at": 5,
+     "where": "wing-sr",
+     "what": "Places"
+    }
+   ],
+   "show": "Stage right; runs the deck.",
+   "interval": "Strikes the dock wall and the scaffold; sets the ramp."
+  },
+  {
+   "id": "deck-1",
+   "role": "Deck crew 1",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 168
+   },
+   "destination": "wing-sr",
+   "tasks": [
+    {
+     "at": 168,
+     "where": "stage",
+     "what": "Sweeps the wings; tapes the cable runs"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Stands by for the platform call"
+    },
+    {
+     "at": 32,
+     "where": "stage",
+     "what": "Clears the stage"
+    },
+    {
+     "at": 5,
+     "where": "wing-sr",
+     "what": "Places"
+    }
+   ],
+   "show": "On the deck: wagons, cases, the Zamboni's way off.",
+   "interval": "Strikes the dock wall; scaffold; drum and keyboard risers on"
+  },
+  {
+   "id": "deck-2",
+   "role": "Deck crew 2",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 167
+   },
+   "destination": "wing-sr",
+   "tasks": [
+    {
+     "at": 167,
+     "where": "stage",
+     "what": "Sets the road cases and the coils to their marks"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Stands by for the platform call"
+    },
+    {
+     "at": 32,
+     "where": "stage",
+     "what": "Clears the stage"
+    },
+    {
+     "at": 5,
+     "where": "wing-sr",
+     "what": "Places"
+    }
+   ],
+   "show": "On the deck: wagons, cases, the Zamboni's way off.",
+   "interval": "As deck crew 1"
+  },
+  {
+   "id": "deck-3",
+   "role": "Deck crew 3",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 166
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 166,
+     "where": "stage",
+     "what": "Checks the crawl-space wagon's track and the scaffold bay"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Stands by for the platform call"
+    },
+    {
+     "at": 32,
+     "where": "stage",
+     "what": "Clears the stage"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places"
+    }
+   ],
+   "show": "On the deck: wagons, cases, the Zamboni's way off.",
+   "interval": "Road cases; scaffold; the ramp"
+  },
+  {
+   "id": "deck-4",
+   "role": "Deck crew 4",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 165
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 165,
+     "where": "stage",
+     "what": "Checks the Zamboni: charged, lights, brake"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Stands by for the platform call"
+    },
+    {
+     "at": 32,
+     "where": "stage",
+     "what": "Clears the stage"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places"
+    }
+   ],
+   "show": "On the deck: wagons, cases, the Zamboni's way off.",
+   "interval": "As deck crew 3"
+  },
+  {
+   "id": "fly-1",
+   "role": "Head flyman",
+   "kind": "crew",
+   "dept": "fly",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 178
+   },
+   "destination": "fly-rail",
+   "tasks": [
+    {
+     "at": 176,
+     "where": "fly-rail",
+     "what": "Checks the house curtain, the scoreboard's lineset, the truss's two sets, the banner"
+    },
+    {
+     "at": 160,
+     "where": "fly-rail",
+     "what": "Truss to its high trim; marks its low trim for scene 9"
+    },
+    {
+     "at": 32,
+     "where": "fly-rail",
+     "what": "Curtain in"
+    },
+    {
+     "at": 5,
+     "where": "fly-rail",
+     "what": "Places: curtain warned"
+    }
+   ],
+   "show": "At the locking rail, stage left: the curtain, the truss in for scene 9 and its fall.",
+   "interval": "Flies the amplifiers and the banner off the scaffold and back in upstage."
+  },
+  {
+   "id": "fly-2",
+   "role": "Flyman",
+   "kind": "crew",
+   "dept": "fly",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 164
+   },
+   "destination": "fly-rail",
+   "tasks": [
+    {
+     "at": 162,
+     "where": "fly-rail",
+     "what": "Weights for the amplifier battens"
+    },
+    {
+     "at": 32,
+     "where": "fly-rail",
+     "what": "Stands by the curtain"
+    },
+    {
+     "at": 5,
+     "where": "fly-rail",
+     "what": "Places"
+    }
+   ],
+   "show": "At the rail with the head flyman.",
+   "interval": "As the head flyman."
+  },
+  {
+   "id": "lx-head",
+   "role": "Head electrician",
+   "kind": "crew",
+   "dept": "lighting",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 180
+   },
+   "destination": "stage",
+   "tasks": [
+    {
+     "at": 178,
+     "where": "stage",
+     "what": "Rig check: every channel, the practicals, the truss's thirty lamps"
+    },
+    {
+     "at": 150,
+     "where": "stage",
+     "what": "Focus: the carpet special, the locker room, truck six"
+    },
+    {
+     "at": 90,
+     "where": "tech-booth-lighting",
+     "what": "Dimmer check with the board operator"
+    },
+    {
+     "at": 32,
+     "where": "wing-sr",
+     "what": "Haze on"
+    },
+    {
+     "at": 5,
+     "where": "wing-sr",
+     "what": "Places"
+    }
+   ],
+   "show": "On the deck, stage right.",
+   "interval": "Makes the fallen truss safe; then lowers the two house trusses over the seats (5:00 to 7:30); the town's lights on stage."
+  },
+  {
+   "id": "lx-board",
+   "role": "Lighting board operator",
+   "kind": "crew",
+   "dept": "lighting",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 162
+   },
+   "destination": "tech-booth-lighting",
+   "tasks": [
+    {
+     "at": 160,
+     "where": "crew-way",
+     "what": "Up the crew way to the tech booth"
+    },
+    {
+     "at": 150,
+     "where": "tech-booth-lighting",
+     "what": "Board on; channel check with the head electrician"
+    },
+    {
+     "at": 35,
+     "where": "tech-booth-lighting",
+     "what": "Preshow look up"
+    },
+    {
+     "at": 5,
+     "where": "tech-booth-lighting",
+     "what": "Standing by"
+    }
+   ],
+   "show": "In the tech booth at the lighting console.",
+   "interval": "Stays in the booth; interval state."
+  },
+  {
+   "id": "lx-deck",
+   "role": "Deck electrician",
+   "kind": "crew",
+   "dept": "lighting",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 161
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 159,
+     "where": "stage",
+     "what": "Practicals: work light, scoreboard, dock headlights, the fluorescent tube, the mirror bulbs, the caged light"
+    },
+    {
+     "at": 120,
+     "where": "stage",
+     "what": "Fog and snow machines filled with Mist"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places"
+    }
+   ],
+   "show": "Stage left: plugs the wagons' practicals.",
+   "interval": "Truss safe; Christmas strings, goal light, disco ball."
+  },
+  {
+   "id": "snd-a1",
+   "role": "Sound operator (A1)",
+   "kind": "crew",
+   "dept": "sound",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 176
+   },
+   "destination": "tech-booth-sound",
+   "tasks": [
+    {
+     "at": 174,
+     "where": "crew-way",
+     "what": "Up to the tech booth"
+    },
+    {
+     "at": 165,
+     "where": "tech-booth-sound",
+     "what": "System on; line check"
+    },
+    {
+     "at": 60,
+     "where": "tech-booth-sound",
+     "what": "Sound check with the band"
+    },
+    {
+     "at": 35,
+     "where": "tech-booth-sound",
+     "what": "House music: the seven instrumentals"
+    },
+    {
+     "at": 5,
+     "where": "tech-booth-sound",
+     "what": "Standing by"
+    }
+   ],
+   "show": "In the tech booth at the sound console.",
+   "interval": "House music again."
+  },
+  {
+   "id": "snd-a2",
+   "role": "Sound, deck (A2)",
+   "kind": "crew",
+   "dept": "sound",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 160
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 158,
+     "where": "stage",
+     "what": "Sets the band's lines and monitors (struck after sound check: Act One is backstage)"
+    },
+    {
+     "at": 75,
+     "where": "corridor",
+     "what": "Mic fit as the company arrive, room by room"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Sound check"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: spare packs"
+    }
+   ],
+   "show": "Stage left: microphones.",
+   "interval": "Runs the band's lines to the risers."
+  },
+  {
+   "id": "spot-1",
+   "role": "Followspot operator 1",
+   "kind": "crew",
+   "dept": "lighting",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 152
+   },
+   "destination": "spot-1",
+   "tasks": [
+    {
+     "at": 150,
+     "where": "crew-way",
+     "what": "Up the spiral, along the hallway over the roof, down the ladder to the spot platform"
+    },
+    {
+     "at": 140,
+     "where": "spot-1",
+     "what": "Lamp on; iris, dowser and colour check"
+    },
+    {
+     "at": 5,
+     "where": "spot-1",
+     "what": "Standing by. Dark for the whole of Act One"
+    }
+   ],
+   "show": "In the spot booth. Act Two: plays the car headlights from the back of the auditorium.",
+   "interval": "Stays in the booth."
+  },
+  {
+   "id": "spot-2",
+   "role": "Followspot operator 2",
+   "kind": "crew",
+   "dept": "lighting",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 151
+   },
+   "destination": "spot-2",
+   "tasks": [
+    {
+     "at": 149,
+     "where": "crew-way",
+     "what": "Up the spiral, along the hallway over the roof, down the ladder to the spot platform"
+    },
+    {
+     "at": 140,
+     "where": "spot-2",
+     "what": "Lamp on; iris, dowser and colour check"
+    },
+    {
+     "at": 5,
+     "where": "spot-2",
+     "what": "Standing by. Dark for the whole of Act One"
+    }
+   ],
+   "show": "In the spot booth. Act Two: plays the car headlights from the back of the auditorium.",
+   "interval": "Stays in the booth."
+  },
+  {
+   "id": "spot-3",
+   "role": "Followspot operator 3",
+   "kind": "crew",
+   "dept": "lighting",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 150
+   },
+   "destination": "spot-3",
+   "tasks": [
+    {
+     "at": 148,
+     "where": "crew-way",
+     "what": "Up the spiral, along the hallway over the roof, down the ladder to the spot platform"
+    },
+    {
+     "at": 140,
+     "where": "spot-3",
+     "what": "Lamp on; iris, dowser and colour check"
+    },
+    {
+     "at": 5,
+     "where": "spot-3",
+     "what": "Standing by. Dark for the whole of Act One"
+    }
+   ],
+   "show": "In the spot booth. Act Two: plays the car headlights from the back of the auditorium.",
+   "interval": "Stays in the booth."
+  },
+  {
+   "id": "wardrobe",
+   "role": "Wardrobe supervisor",
+   "kind": "crew",
+   "dept": "wardrobe",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 158
+   },
+   "destination": "wardrobe",
+   "tasks": [
+    {
+     "at": 156,
+     "where": "wardrobe",
+     "what": "Steams the velvet cloak and the fur coats (two: Lars's and its double for Dot)"
+    },
+    {
+     "at": 95,
+     "where": "corridor",
+     "what": "Costumes to every room"
+    },
+    {
+     "at": 30,
+     "where": "corridor",
+     "what": "Half-hour check: hats, crew blacks, the wig"
+    },
+    {
+     "at": 5,
+     "where": "quick-change",
+     "what": "Places"
+    }
+   ],
+   "show": "The quick-change booth, stage left.",
+   "interval": "Dot into the fur coat; Lars's wig re-set."
+  },
+  {
+   "id": "dresser-1",
+   "role": "Dresser 1",
+   "kind": "crew",
+   "dept": "wardrobe",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 150
+   },
+   "destination": "wardrobe",
+   "tasks": [
+    {
+     "at": 148,
+     "where": "wardrobe",
+     "what": "Laundry out; pre-sets"
+    },
+    {
+     "at": 90,
+     "where": "corridor",
+     "what": "Dresses the principals as they arrive"
+    },
+    {
+     "at": 5,
+     "where": "quick-change",
+     "what": "Places"
+    }
+   ],
+   "show": "Backstage: changes.",
+   "interval": "IN THE HOUSE: rolls costume rack 1 round to be a merch stand, flips two signs, lays a ladder down, turns a work light into an uplight (assets/understudy-house-dressing.json)."
+  },
+  {
+   "id": "dresser-2",
+   "role": "Dresser 2",
+   "kind": "crew",
+   "dept": "wardrobe",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 150
+   },
+   "destination": "wardrobe",
+   "tasks": [
+    {
+     "at": 148,
+     "where": "wardrobe",
+     "what": "Laundry out; pre-sets"
+    },
+    {
+     "at": 90,
+     "where": "corridor",
+     "what": "Dresses the principals as they arrive"
+    },
+    {
+     "at": 5,
+     "where": "corridor",
+     "what": "Places"
+    }
+   ],
+   "show": "Backstage: changes.",
+   "interval": "IN THE HOUSE: rolls costume rack 2 round to be a merch stand, flips two signs, lays a ladder down, turns a work light into an uplight (assets/understudy-house-dressing.json)."
+  },
+  {
+   "id": "props",
+   "role": "Prop master",
+   "kind": "crew",
+   "dept": "props",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 175
+   },
+   "destination": "prop-table-sr",
+   "tasks": [
+    {
+     "at": 173,
+     "where": "prop-table-sr",
+     "what": "Lays out both prop tables"
+    },
+    {
+     "at": 120,
+     "where": "prop-table-sr",
+     "what": "Checks with the assistant stage managers: the triangle on its cushion, the clipboard, the hockey stick, nine guitars"
+    },
+    {
+     "at": 45,
+     "where": "catering",
+     "what": "Collects the fish"
+    },
+    {
+     "at": 5,
+     "where": "prop-table-sr",
+     "what": "Places"
+    }
+   ],
+   "show": "At the stage-right prop table.",
+   "interval": "Strikes the carpet, the work light and the overture's load; tape and cone."
+  },
+  {
+   "id": "props-2",
+   "role": "Props assistant",
+   "kind": "crew",
+   "dept": "props",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 157
+   },
+   "destination": "prop-table-sl",
+   "tasks": [
+    {
+     "at": 155,
+     "where": "prop-table-sl",
+     "what": "Stage-left table: accordion, kazoo, fish tray, amplifier, the lectern"
+    },
+    {
+     "at": 5,
+     "where": "prop-table-sl",
+     "what": "Places"
+    }
+   ],
+   "show": "At the stage-left prop table.",
+   "interval": "Strikes cable; the town's lights with the electricians."
+  },
+  {
+   "id": "local-1",
+   "role": "Stagehand 1 (local crew)",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 156
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 154,
+     "where": "stage",
+     "what": "Load-in: dresses the HOUSE as backstage (road cases, coils, work lights, ladders, racks, the prop table, signs) to its preshow marks"
+    },
+    {
+     "at": 40,
+     "where": "wing-sl",
+     "what": "Checks the house dressing against its marks before the house opens"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stands by for the interval"
+    }
+   ],
+   "show": "Stage left, standing by.",
+   "interval": "IN THE HOUSE: the pit's road cases into sub stacks; the proscenium banner's cord"
+  },
+  {
+   "id": "local-2",
+   "role": "Stagehand 2 (local crew)",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 155
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 153,
+     "where": "stage",
+     "what": "Load-in: dresses the HOUSE as backstage (road cases, coils, work lights, ladders, racks, the prop table, signs) to its preshow marks"
+    },
+    {
+     "at": 40,
+     "where": "wing-sl",
+     "what": "Checks the house dressing against its marks before the house opens"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stands by for the interval"
+    }
+   ],
+   "show": "Stage left, standing by.",
+   "interval": "IN THE HOUSE: the pit's road cases, with stagehand 1"
+  },
+  {
+   "id": "local-3",
+   "role": "Stagehand 3 (local crew)",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 154
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 152,
+     "where": "stage",
+     "what": "Load-in: dresses the HOUSE as backstage (road cases, coils, work lights, ladders, racks, the prop table, signs) to its preshow marks"
+    },
+    {
+     "at": 40,
+     "where": "wing-sl",
+     "what": "Checks the house dressing against its marks before the house opens"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stands by for the interval"
+    }
+   ],
+   "show": "Stage left, standing by.",
+   "interval": "IN THE HOUSE: the prop table and the pit's coils; the Christmas string along the stage front"
+  },
+  {
+   "id": "local-4",
+   "role": "Stagehand 4 (local crew)",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 153
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 151,
+     "where": "stage",
+     "what": "Load-in: dresses the HOUSE as backstage (road cases, coils, work lights, ladders, racks, the prop table, signs) to its preshow marks"
+    },
+    {
+     "at": 40,
+     "where": "wing-sl",
+     "what": "Checks the house dressing against its marks before the house opens"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stands by for the interval"
+    }
+   ],
+   "show": "Stage left, standing by.",
+   "interval": "IN THE HOUSE: the prop table, the pit sign, the Christmas string"
+  },
+  {
+   "id": "local-5",
+   "role": "Stagehand 5 (local crew)",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 152
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 150,
+     "where": "stage",
+     "what": "Load-in: dresses the HOUSE as backstage (road cases, coils, work lights, ladders, racks, the prop table, signs) to its preshow marks"
+    },
+    {
+     "at": 40,
+     "where": "wing-sl",
+     "what": "Checks the house dressing against its marks before the house opens"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stands by for the interval"
+    }
+   ],
+   "show": "Stage left, standing by.",
+   "interval": "IN THE HOUSE: carries a pit work light to the back; stacks the rear road cases into the house-left speaker tower"
+  },
+  {
+   "id": "local-6",
+   "role": "Stagehand 6 (local crew)",
+   "kind": "crew",
+   "dept": "deck",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 151
+   },
+   "destination": "wing-sl",
+   "tasks": [
+    {
+     "at": 149,
+     "where": "stage",
+     "what": "Load-in: dresses the HOUSE as backstage (road cases, coils, work lights, ladders, racks, the prop table, signs) to its preshow marks"
+    },
+    {
+     "at": 40,
+     "where": "wing-sl",
+     "what": "Checks the house dressing against its marks before the house opens"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stands by for the interval"
+    }
+   ],
+   "show": "Stage left, standing by.",
+   "interval": "IN THE HOUSE: carries the other work light; the house-right tower"
+  },
+  {
+   "id": "hm",
+   "role": "House manager",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 90
+   },
+   "destination": "foyer",
+   "tasks": [
+    {
+     "at": 88,
+     "where": "foyer",
+     "what": "Lights on; walks the house: every side door, the dressing in the aisles clear of the ways"
+    },
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefs the ushers"
+    },
+    {
+     "at": 32,
+     "where": "foyer",
+     "what": "Takes the house from the stage manager"
+    },
+    {
+     "at": 30,
+     "where": "street-doors",
+     "what": "Opens the house"
+    },
+    {
+     "at": 5,
+     "where": "foyer",
+     "what": "Gives clearance to the stage manager"
+    }
+   ],
+   "show": "The foyer; the back of the house.",
+   "interval": "Holds the interval to fifteen minutes; the chimes."
+  },
+  {
+   "id": "bo-1",
+   "role": "Box office 1",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 88
+   },
+   "destination": "box-office",
+   "tasks": [
+    {
+     "at": 86,
+     "where": "box-office",
+     "what": "Opens the window; will call; 212 sold, standing included"
+    },
+    {
+     "at": 30,
+     "where": "box-office",
+     "what": "Doors"
+    }
+   ],
+   "show": "The box office."
+  },
+  {
+   "id": "bo-2",
+   "role": "Box office 2",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 86
+   },
+   "destination": "box-office",
+   "tasks": [
+    {
+     "at": 84,
+     "where": "box-office",
+     "what": "Opens the window; will call; 212 sold, standing included"
+    },
+    {
+     "at": 30,
+     "where": "box-office",
+     "what": "Doors"
+    }
+   ],
+   "show": "The box office."
+  },
+  {
+   "id": "scan-1",
+   "role": "Ticket scanner 1",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 75
+   },
+   "destination": "scanner-1",
+   "tasks": [
+    {
+     "at": 73,
+     "where": "scanner-1",
+     "what": "Scanner and metal detector on"
+    },
+    {
+     "at": 30,
+     "where": "scanner-1",
+     "what": "Doors: scanning"
+    }
+   ],
+   "show": "At the podium inside the street doors."
+  },
+  {
+   "id": "scan-2",
+   "role": "Ticket scanner 2",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 74
+   },
+   "destination": "scanner-2",
+   "tasks": [
+    {
+     "at": 72,
+     "where": "scanner-2",
+     "what": "Scanner and metal detector on"
+    },
+    {
+     "at": 30,
+     "where": "scanner-2",
+     "what": "Doors: scanning"
+    }
+   ],
+   "show": "At the podium inside the street doors."
+  },
+  {
+   "id": "scan-3",
+   "role": "Ticket scanner 3",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 73
+   },
+   "destination": "scanner-3",
+   "tasks": [
+    {
+     "at": 71,
+     "where": "scanner-3",
+     "what": "Scanner and metal detector on"
+    },
+    {
+     "at": 30,
+     "where": "scanner-3",
+     "what": "Doors: scanning"
+    }
+   ],
+   "show": "At the podium inside the street doors."
+  },
+  {
+   "id": "bar-1",
+   "role": "Bar 1",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 72
+   },
+   "destination": "bar-hr",
+   "tasks": [
+    {
+     "at": 70,
+     "where": "bar-hr",
+     "what": "Stocks the bar"
+    },
+    {
+     "at": 30,
+     "where": "bar-hr",
+     "what": "Open"
+    },
+    {
+     "at": 0,
+     "where": "bar-hr",
+     "what": "Shut for the act; interval orders out"
+    }
+   ],
+   "show": "The foyer bar.",
+   "interval": "Open."
+  },
+  {
+   "id": "bar-2",
+   "role": "Bar 2",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 71
+   },
+   "destination": "bar-hl",
+   "tasks": [
+    {
+     "at": 69,
+     "where": "bar-hl",
+     "what": "Stocks the bar"
+    },
+    {
+     "at": 30,
+     "where": "bar-hl",
+     "what": "Open"
+    },
+    {
+     "at": 0,
+     "where": "bar-hl",
+     "what": "Shut for the act; interval orders out"
+    }
+   ],
+   "show": "The foyer bar.",
+   "interval": "Open."
+  },
+  {
+   "id": "merch",
+   "role": "Merchandise",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 70
+   },
+   "destination": "merch-foyer",
+   "tasks": [
+    {
+     "at": 68,
+     "where": "merch-foyer",
+     "what": "Sets the table: WINTER THUNDER TOUR, and a wolf"
+    },
+    {
+     "at": 30,
+     "where": "merch-foyer",
+     "what": "Open"
+    }
+   ],
+   "show": "The foyer.",
+   "interval": "Open; the house's two merch stands appear behind the back row."
+  },
+  {
+   "id": "usher-1",
+   "role": "Usher 1",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 65
+   },
+   "destination": "door-hr-1",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefing"
+    },
+    {
+     "at": 40,
+     "where": "door-hr-1",
+     "what": "Opens the side door; programmes"
+    },
+    {
+     "at": 30,
+     "where": "door-hr-1",
+     "what": "House open: seats people"
+    },
+    {
+     "at": 3,
+     "where": "door-hr-1",
+     "what": "Shuts the door on the house manager's word"
+    }
+   ],
+   "show": "Inside the side door.",
+   "interval": "Opens the door; shuts it at the chimes."
+  },
+  {
+   "id": "usher-2",
+   "role": "Usher 2",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 64
+   },
+   "destination": "door-hl-1",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefing"
+    },
+    {
+     "at": 40,
+     "where": "door-hl-1",
+     "what": "Opens the side door; programmes"
+    },
+    {
+     "at": 30,
+     "where": "door-hl-1",
+     "what": "House open: seats people"
+    },
+    {
+     "at": 3,
+     "where": "door-hl-1",
+     "what": "Shuts the door on the house manager's word"
+    }
+   ],
+   "show": "Inside the side door.",
+   "interval": "Opens the door; shuts it at the chimes."
+  },
+  {
+   "id": "usher-3",
+   "role": "Usher 3",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 63
+   },
+   "destination": "door-hr-4",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefing"
+    },
+    {
+     "at": 40,
+     "where": "door-hr-4",
+     "what": "Opens the side door; programmes"
+    },
+    {
+     "at": 30,
+     "where": "door-hr-4",
+     "what": "House open: seats people"
+    },
+    {
+     "at": 3,
+     "where": "door-hr-4",
+     "what": "Shuts the door on the house manager's word"
+    }
+   ],
+   "show": "Inside the side door.",
+   "interval": "Opens the door; shuts it at the chimes."
+  },
+  {
+   "id": "usher-4",
+   "role": "Usher 4",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 62
+   },
+   "destination": "door-hl-4",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefing"
+    },
+    {
+     "at": 40,
+     "where": "door-hl-4",
+     "what": "Opens the side door; programmes"
+    },
+    {
+     "at": 30,
+     "where": "door-hl-4",
+     "what": "House open: seats people"
+    },
+    {
+     "at": 3,
+     "where": "door-hl-4",
+     "what": "Shuts the door on the house manager's word"
+    }
+   ],
+   "show": "Inside the side door.",
+   "interval": "Opens the door; shuts it at the chimes."
+  },
+  {
+   "id": "usher-5",
+   "role": "Usher 5",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 61
+   },
+   "destination": "door-hr-7",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefing"
+    },
+    {
+     "at": 40,
+     "where": "door-hr-7",
+     "what": "Opens the side door; programmes"
+    },
+    {
+     "at": 30,
+     "where": "door-hr-7",
+     "what": "House open: seats people"
+    },
+    {
+     "at": 3,
+     "where": "door-hr-7",
+     "what": "Shuts the door on the house manager's word"
+    }
+   ],
+   "show": "Inside the side door.",
+   "interval": "Opens the door; shuts it at the chimes."
+  },
+  {
+   "id": "usher-6",
+   "role": "Usher 6",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 60
+   },
+   "destination": "door-hl-7",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefing"
+    },
+    {
+     "at": 40,
+     "where": "door-hl-7",
+     "what": "Opens the side door; programmes"
+    },
+    {
+     "at": 30,
+     "where": "door-hl-7",
+     "what": "House open: seats people"
+    },
+    {
+     "at": 3,
+     "where": "door-hl-7",
+     "what": "Shuts the door on the house manager's word"
+    }
+   ],
+   "show": "Inside the side door.",
+   "interval": "Opens the door; shuts it at the chimes."
+  },
+  {
+   "id": "usher-7",
+   "role": "Usher 7",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 59
+   },
+   "destination": "door-hr-10",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefing"
+    },
+    {
+     "at": 40,
+     "where": "door-hr-10",
+     "what": "Opens the side door; programmes"
+    },
+    {
+     "at": 30,
+     "where": "door-hr-10",
+     "what": "House open: seats people"
+    },
+    {
+     "at": 3,
+     "where": "door-hr-10",
+     "what": "Shuts the door on the house manager's word"
+    }
+   ],
+   "show": "Inside the side door.",
+   "interval": "Opens the door; shuts it at the chimes."
+  },
+  {
+   "id": "usher-8",
+   "role": "Usher 8",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 58
+   },
+   "destination": "door-hl-10",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "foyer",
+     "what": "Briefing"
+    },
+    {
+     "at": 40,
+     "where": "door-hl-10",
+     "what": "Opens the side door; programmes"
+    },
+    {
+     "at": 30,
+     "where": "door-hl-10",
+     "what": "House open: seats people"
+    },
+    {
+     "at": 3,
+     "where": "door-hl-10",
+     "what": "Shuts the door on the house manager's word"
+    }
+   ],
+   "show": "Inside the side door.",
+   "interval": "Opens the door; shuts it at the chimes."
+  },
+  {
+   "id": "dot",
+   "role": "Dot",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 90
+   },
+   "destination": "dr3",
+   "tasks": [
+    {
+     "at": 90,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 88,
+     "where": "dr3",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 82,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 76,
+     "where": "green-room",
+     "what": "Guitar warm-up, unplugged, alone"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Sound check on the concert stage, behind the curtain line; platform call: rides the centre platform up and down"
+    },
+    {
+     "at": 30,
+     "where": "dr3",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr3",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "glenda",
+   "role": "Glenda",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 90
+   },
+   "destination": "dr4",
+   "tasks": [
+    {
+     "at": 90,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 88,
+     "where": "dr4",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 82,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 76,
+     "where": "green-room",
+     "what": "Checks the clipboard against the running order"
+    },
+    {
+     "at": 30,
+     "where": "dr4",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr4",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "vivienne",
+   "role": "Vivienne",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 65
+   },
+   "destination": "dr4",
+   "tasks": [
+    {
+     "at": 65,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 63,
+     "where": "dr4",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Sound check on the concert stage, behind the curtain line"
+    },
+    {
+     "at": 57,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 51,
+     "where": "green-room",
+     "what": "Violin: scales, rosin"
+    },
+    {
+     "at": 30,
+     "where": "dr4",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr4",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stage left, second wing"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "SL2",
+    "act2": "SR3"
+   }
+  },
+  {
+   "id": "bev",
+   "role": "Mayor Bev",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 60
+   },
+   "destination": "dr5",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 58,
+     "where": "dr5",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 52,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 46,
+     "where": "green-room",
+     "what": "Hockey stick business with props"
+    },
+    {
+     "at": 30,
+     "where": "dr5",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr5",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stage left, downstage wing"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "SL1",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "lindqvist",
+   "role": "Mrs. Lindqvist",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 60
+   },
+   "destination": "dr5",
+   "tasks": [
+    {
+     "at": 60,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 58,
+     "where": "dr5",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 52,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 46,
+     "where": "green-room",
+     "what": "Accordion; the fall, on a mat"
+    },
+    {
+     "at": 30,
+     "where": "dr5",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr5",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stage left, downstage wing"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "SL1",
+    "act2": "SL1"
+   }
+  },
+  {
+   "id": "lars",
+   "role": "Lars",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 35
+   },
+   "destination": "star1",
+   "tasks": [
+    {
+     "at": 35,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 33,
+     "where": "star1",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 33,
+     "where": "stage",
+     "what": "His own platform and wind-machine call, behind the curtain (the house is open)"
+    },
+    {
+     "at": 32,
+     "where": "star1",
+     "what": "Hair. Then the wind machine check"
+    },
+    {
+     "at": 30,
+     "where": "star1",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "star1",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "HOUSE-RIGHT SIDE DOOR 6 (the aisle)"
+   }
+  },
+  {
+   "id": "reginald",
+   "role": "Sir Reginald",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 40
+   },
+   "destination": "star2",
+   "tasks": [
+    {
+     "at": 40,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 38,
+     "where": "star2",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 37,
+     "where": "star2",
+     "what": "Gargles; throat spray; cloak"
+    },
+    {
+     "at": 32,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 30,
+     "where": "star2",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "star2",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: wagon-locker"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "wagon-locker",
+    "act2": "PSL"
+   }
+  },
+  {
+   "id": "sparky",
+   "role": "Sparky",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 75
+   },
+   "destination": "dr6",
+   "tasks": [
+    {
+     "at": 75,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 73,
+     "where": "dr6",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 67,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 61,
+     "where": "green-room",
+     "what": "Pyro walk-through with the head electrician; eyebrows drawn (one)"
+    },
+    {
+     "at": 30,
+     "where": "dr6",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr6",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "mist",
+   "role": "Mist",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 75
+   },
+   "destination": "dr6",
+   "tasks": [
+    {
+     "at": 75,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 73,
+     "where": "dr6",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 67,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 61,
+     "where": "green-room",
+     "what": "Fills the fog machines with the deck electrician"
+    },
+    {
+     "at": 30,
+     "where": "dr6",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr6",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "SR1"
+   }
+  },
+  {
+   "id": "bassist",
+   "role": "The Bassist",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 70
+   },
+   "destination": "dr7",
+   "tasks": [
+    {
+     "at": 70,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 68,
+     "where": "dr7",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 62,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Sound check on the concert stage, behind the curtain line"
+    },
+    {
+     "at": 56,
+     "where": "green-room",
+     "what": "Bass tuned"
+    },
+    {
+     "at": 30,
+     "where": "dr7",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr7",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "band",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "SL3"
+   }
+  },
+  {
+   "id": "tiny",
+   "role": "Tiny",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 70
+   },
+   "destination": "dr7",
+   "tasks": [
+    {
+     "at": 70,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 68,
+     "where": "dr7",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 62,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Sound check on the concert stage, behind the curtain line"
+    },
+    {
+     "at": 56,
+     "where": "green-room",
+     "what": "Sticks; the triangle"
+    },
+    {
+     "at": 30,
+     "where": "dr7",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr7",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "band",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "SL3"
+   }
+  },
+  {
+   "id": "critic",
+   "role": "The Critic",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 45
+   },
+   "destination": "dr8",
+   "tasks": [
+    {
+     "at": 45,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 43,
+     "where": "dr8",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 42,
+     "where": "green-room",
+     "what": "Coat, notebook"
+    },
+    {
+     "at": 37,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 30,
+     "where": "dr8",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr8",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "HOUSE-RIGHT DOOR"
+   }
+  },
+  {
+   "id": "kyle",
+   "role": "Kyle",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 50
+   },
+   "destination": "dr8",
+   "tasks": [
+    {
+     "at": 50,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 48,
+     "where": "dr8",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 42,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 36,
+     "where": "green-room",
+     "what": "One chord"
+    },
+    {
+     "at": 30,
+     "where": "dr8",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr8",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stage left, downstage wing"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "principal",
+   "firstEntrance": {
+    "act1": "SL1",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "keys1",
+   "role": "Keys",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 65
+   },
+   "destination": "dr9",
+   "tasks": [
+    {
+     "at": 65,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 63,
+     "where": "dr9",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Sound check on the concert stage, behind the curtain line"
+    },
+    {
+     "at": 57,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 51,
+     "where": "green-room",
+     "what": "Patch check"
+    },
+    {
+     "at": 30,
+     "where": "dr9",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr9",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dr9",
+     "what": "Not in Act One: stays in the room; places at the interval's five"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "band",
+   "firstEntrance": {
+    "act1": null,
+    "act2": "SR3"
+   }
+  },
+  {
+   "id": "keys2",
+   "role": "Keys",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 65
+   },
+   "destination": "dr9",
+   "tasks": [
+    {
+     "at": 65,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 63,
+     "where": "dr9",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 60,
+     "where": "stage",
+     "what": "Sound check on the concert stage, behind the curtain line"
+    },
+    {
+     "at": 57,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 51,
+     "where": "green-room",
+     "what": "Patch check"
+    },
+    {
+     "at": 30,
+     "where": "dr9",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "dr9",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dr9",
+     "what": "Not in Act One: stays in the room; places at the interval's five"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "band",
+   "firstEntrance": {
+    "act1": null,
+    "act2": "SL3"
+   }
+  },
+  {
+   "id": "crew1",
+   "role": "Crew",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 85
+   },
+   "destination": "chorus-a",
+   "tasks": [
+    {
+     "at": 85,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 83,
+     "where": "chorus-a",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 77,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 71,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-a",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-a",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "crew",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "crew2",
+   "role": "Crew",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 85
+   },
+   "destination": "chorus-a",
+   "tasks": [
+    {
+     "at": 85,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 83,
+     "where": "chorus-a",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 77,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 71,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-a",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-a",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "crew",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "crew3",
+   "role": "Crew",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 85
+   },
+   "destination": "chorus-a",
+   "tasks": [
+    {
+     "at": 85,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 83,
+     "where": "chorus-a",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 77,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 71,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-a",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-a",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "crew",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "crew4",
+   "role": "Crew",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 80
+   },
+   "destination": "chorus-a",
+   "tasks": [
+    {
+     "at": 80,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 78,
+     "where": "chorus-a",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 72,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 66,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-a",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-a",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "crew",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "crew5",
+   "role": "Crew",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 80
+   },
+   "destination": "chorus-a",
+   "tasks": [
+    {
+     "at": 80,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 78,
+     "where": "chorus-a",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 72,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 66,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-a",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-a",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "crew",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "crew6",
+   "role": "Crew",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 80
+   },
+   "destination": "chorus-a",
+   "tasks": [
+    {
+     "at": 80,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 78,
+     "where": "chorus-a",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 72,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 66,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-a",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-a",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "dock-wing",
+     "what": "Places: the loading dock door (stage right)"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "crew",
+   "firstEntrance": {
+    "act1": "DOCK",
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "town1",
+   "role": "Townsperson",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 55
+   },
+   "destination": "chorus-b",
+   "tasks": [
+    {
+     "at": 55,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 53,
+     "where": "chorus-b",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 47,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 41,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-b",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-b",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "wing-sl",
+     "what": "Places: stage left, downstage wing"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "town",
+   "firstEntrance": {
+    "act1": "SL1",
+    "act2": "SL2"
+   }
+  },
+  {
+   "id": "town2",
+   "role": "Townsperson",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 55
+   },
+   "destination": "chorus-b",
+   "tasks": [
+    {
+     "at": 55,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 53,
+     "where": "chorus-b",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 47,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 41,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-b",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-b",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "chorus-b",
+     "what": "Not in Act One: stays in the room; places at the interval's five"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "town",
+   "firstEntrance": {
+    "act1": null,
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "town3",
+   "role": "Townsperson",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 50
+   },
+   "destination": "chorus-b",
+   "tasks": [
+    {
+     "at": 50,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 48,
+     "where": "chorus-b",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 42,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 36,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-b",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-b",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "chorus-b",
+     "what": "Not in Act One: stays in the room; places at the interval's five"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "town",
+   "firstEntrance": {
+    "act1": null,
+    "act2": "CURT"
+   }
+  },
+  {
+   "id": "town4",
+   "role": "Townsperson",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 50
+   },
+   "destination": "chorus-b",
+   "tasks": [
+    {
+     "at": 50,
+     "where": "sign-in",
+     "what": "Signs in"
+    },
+    {
+     "at": 48,
+     "where": "chorus-b",
+     "what": "To the room; costume"
+    },
+    {
+     "at": 42,
+     "where": "corridor",
+     "what": "Microphone fitted (sound A2, at the door)"
+    },
+    {
+     "at": 36,
+     "where": "green-room",
+     "what": "Company warm-up"
+    },
+    {
+     "at": 30,
+     "where": "chorus-b",
+     "what": "The half: in the room"
+    },
+    {
+     "at": 15,
+     "where": "chorus-b",
+     "what": "Fifteen"
+    },
+    {
+     "at": 5,
+     "where": "chorus-b",
+     "what": "Not in Act One: stays in the room; places at the interval's five"
+    }
+   ],
+   "show": "On stage: assets/understudy-blocking.json.",
+   "group": "town",
+   "firstEntrance": {
+    "act1": null,
+    "act2": "SL3"
+   }
+  }
+ ],
+ "counts": {
+  "crew": 29,
+  "foh": 17,
+  "cast": 25
+ }
+}

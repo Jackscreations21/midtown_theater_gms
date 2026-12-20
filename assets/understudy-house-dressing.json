@@ -1,0 +1,3499 @@
+{
+ "format": "understudy-house-dressing 1",
+ "what": "The Van Wezel's auditorium dressed for The Understudy. Preshow and Act One it looks like BACKSTAGE: road cases, coiled cable, work lights on stands, ladders, costume racks, a prop table, signs. In the 15-minute interval crew walk out and move every piece (paths and timings: nothing pops) into a ROCK CONCERT for Act Two: cases stacked as speaker towers, trusses with moving lights lowered over the seats, banners let down, Christmas lights, haze and colour.",
+ "frame": "world metres (midtown.html's own). `at` = [x, y, z]; y \"floor\" = sample the walk's floor there and add dy (floorEst is what to expect: the pit floor 1.4896 is measured, the back of the house 8.3 is an ESTIMATE). yaw: degrees about y, 0 = the piece's front toward +z (upstage). polar [R, theta]: about the rows' centre (77, 13.41), theta + toward house left (+x), as THE AUDIENCE's rows.",
+ "where": {
+  "why": "The side walls are doorways from end to end (a portal every 2.44 m, VW_SIDE) and the seating is continental (no centre aisle; 31 rows wall to wall, VWA), so nothing can stand along the side aisles without blocking a door or the audience's way. The dressing therefore lives in three places.",
+  "pit": "The orchestra lift at its SEATING stop (the stalls' level, y 1.4896): the floor between the front row (z -5.77) and the stage's front wall (z -0.152). Everything here is under 1.07 m tall, so its top is below the deck (2.557): it hides nothing of the stage. Kept clear: the stage stair (x 68.55..69.95, z -0.15..-1.9), the ramp (x 70.3..72.1, set at 9:30), the pit door (x 72.4..73.4 in the front wall), the penalty box (x 79.5..83.5, z -3.0..-1.2), and a 1.2 m way across the front (z -3.4..-4.6) from the house-right side door to the stair.",
+  "rear": "Behind the back row: between the last row's seat backs (R 48.1) and the back wall (R 52.1). A walkway R 48.6..50.0 stays clear; the dressing stands at R 50.2 and out. Nobody sits behind it, so tall things live here; but nothing over 1.2 m stands at |theta| < 8.5 deg, in front of the tech booth's window (x 71.3..82.7).",
+  "overhead": "Two trusses over the outer seats and a banner on the proscenium wall, all above the lines from the tech booth (eye y 10.2 at z -38.8) and the spot booth (lens y 14.7 at z -22) to the stage."
+ },
+ "routes": {
+  "stage to pit": {
+   "note": "The house team comes from the stage-left wing round the proscenium and down the stage stair, house right",
+   "points": [
+    [
+     67.7,
+     2.557,
+     1.2
+    ],
+    [
+     68.8,
+     2.557,
+     0.3
+    ],
+    [
+     69.25,
+     2.557,
+     -0.1
+    ],
+    [
+     69.25,
+     1.4896,
+     -1.9
+    ]
+   ]
+  },
+  "pit to the back, house left": {
+   "note": "Across the front of the pit, then up the house-left side aisle 0.9 m inside the wall, then along behind the back row at R 49.6. Heights: the walk's floor (sample it)",
+   "points": [
+    [
+     69.25,
+     -1.9
+    ],
+    [
+     70.5,
+     -4.0
+    ],
+    [
+     84.5,
+     -4.2
+    ],
+    [
+     86.8,
+     -4.2
+    ],
+    [
+     87.49,
+     -5.02
+    ],
+    [
+     90.68,
+     -10.1
+    ],
+    [
+     93.86,
+     -15.18
+    ],
+    [
+     97.05,
+     -20.27
+    ],
+    [
+     100.23,
+     -25.35
+    ],
+    [
+     102.62,
+     -29.16
+    ],
+    [
+     97.17,
+     -31.9
+    ]
+   ]
+  },
+  "behind the back row": {
+   "note": "An arc about (77, 13.41) at R 49.6: the walkway kept clear between the last row (seat backs R 48.1) and the dressing (R 50.2 and out)",
+   "points": [
+    [
+     97.17,
+     -31.9
+    ],
+    [
+     90.67,
+     -34.27
+    ],
+    [
+     83.9,
+     -35.71
+    ],
+    [
+     77.0,
+     -36.19
+    ],
+    [
+     70.1,
+     -35.71
+    ],
+    [
+     63.33,
+     -34.27
+    ],
+    [
+     56.83,
+     -31.9
+    ]
+   ]
+  }
+ },
+ "pieces": [
+  {
+   "id": "hd-case-01",
+   "what": "Road case against the stage's front wall (preshow and Act One); half of a sub stack under the lip (Act Two)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     74.2,
+     "floor",
+     -0.55
+    ],
+    "dy": 0.0,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     74.65,
+     "floor",
+     -0.55
+    ],
+    "dy": 0.0,
+    "yaw": 180,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "face": "grille to the house"
+   },
+   "move": {
+    "who": [
+     "local-1",
+     "local-2"
+    ],
+    "at": "0:40",
+    "seconds": 25,
+    "how": "rolled on its casters along the wall and spun to show its grille",
+    "path": [
+     [
+      74.2,
+      -0.55
+     ],
+     [
+      74.2,
+      -1.0
+     ],
+     [
+      74.65,
+      -1.0
+     ],
+     [
+      74.65,
+      -0.55
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hd-case-02",
+   "what": "Road case against the stage's front wall (preshow and Act One); half of a sub stack under the lip (Act Two)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     78.0,
+     "floor",
+     -0.55
+    ],
+    "dy": 0.0,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     75.6,
+     "floor",
+     -0.55
+    ],
+    "dy": 0.0,
+    "yaw": 180,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "face": "grille to the house"
+   },
+   "move": {
+    "who": [
+     "local-1",
+     "local-2"
+    ],
+    "at": "1:15",
+    "seconds": 25,
+    "how": "rolled on its casters along the wall and spun to show its grille",
+    "path": [
+     [
+      78.0,
+      -0.55
+     ],
+     [
+      78.0,
+      -1.0
+     ],
+     [
+      75.6,
+      -1.0
+     ],
+     [
+      75.6,
+      -0.55
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hd-case-03",
+   "what": "Road case against the stage's front wall (preshow and Act One); half of a sub stack under the lip (Act Two)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     79.0,
+     "floor",
+     -0.55
+    ],
+    "dy": 0.0,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     78.45,
+     "floor",
+     -0.55
+    ],
+    "dy": 0.0,
+    "yaw": 180,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "face": "grille to the house"
+   },
+   "move": {
+    "who": [
+     "local-1",
+     "local-2"
+    ],
+    "at": "1:50",
+    "seconds": 25,
+    "how": "rolled on its casters along the wall and spun to show its grille",
+    "path": [
+     [
+      79.0,
+      -0.55
+     ],
+     [
+      79.0,
+      -1.0
+     ],
+     [
+      78.45,
+      -1.0
+     ],
+     [
+      78.45,
+      -0.55
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hd-case-04",
+   "what": "Road case against the stage's front wall (preshow and Act One); half of a sub stack under the lip (Act Two)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     84.7,
+     "floor",
+     -0.55
+    ],
+    "dy": 0.0,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     79.4,
+     "floor",
+     -0.55
+    ],
+    "dy": 0.0,
+    "yaw": 180,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "face": "grille to the house"
+   },
+   "move": {
+    "who": [
+     "local-1",
+     "local-2"
+    ],
+    "at": "2:25",
+    "seconds": 25,
+    "how": "rolled on its casters along the wall and spun to show its grille",
+    "path": [
+     [
+      84.7,
+      -0.55
+     ],
+     [
+      84.7,
+      -1.0
+     ],
+     [
+      79.4,
+      -1.0
+     ],
+     [
+      79.4,
+      -0.55
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hd-proptable",
+   "what": "The prop table: outlined in tape, a dozen small props on it (boxes), a sign. Act Two: monitor world at the pit's house-left end (the same table, a mixer on it)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      2.0,
+      0.06,
+      0.75
+     ],
+     "color": "#b98a52",
+     "y": 0.77
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.06,
+      0.74,
+      0.06
+     ],
+     "color": "#2b2d31",
+     "count": 4,
+     "note": "legs"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.25,
+      0.12,
+      0.2
+     ],
+     "color": "#8a1f24",
+     "count": 9,
+     "note": "props in taped outlines"
+    },
+    {
+     "prim": "text",
+     "size": {
+      "w": 1.6,
+      "h": 0.3,
+      "text": "PROPS · IF IT ISN'T YOURS DON'T TOUCH IT",
+      "bg": "#f6f4ec"
+     },
+     "y": 1.15,
+     "endText": "MONITOR WORLD · DO NOT TOUCH THIS EITHER"
+    }
+   ],
+   "start": {
+    "at": [
+     76.2,
+     "floor",
+     -0.6
+    ],
+    "dy": 0.0,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "end": {
+    "at": [
+     85.5,
+     "floor",
+     -1.7
+    ],
+    "dy": 0.0,
+    "yaw": -90,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "move": {
+    "who": [
+     "local-3",
+     "local-4"
+    ],
+    "at": "1:00",
+    "seconds": 60,
+    "how": "carried, one at each end, round the front of the penalty box",
+    "path": [
+     [
+      76.2,
+      -0.6
+     ],
+     [
+      76.2,
+      -3.7
+     ],
+     [
+      84.6,
+      -3.7
+     ],
+     [
+      85.5,
+      -1.7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hd-coil-01",
+   "what": "A coil of cable on the pit floor; Act Two: stacked tidy in the house-left corner under the lip",
+   "parts": [
+    {
+     "prim": "torus",
+     "size": {
+      "R": 0.35,
+      "r": 0.05
+     },
+     "color": "#101012"
+    }
+   ],
+   "start": {
+    "at": [
+     75.0,
+     "floor",
+     -1.6
+    ],
+    "dy": 0.05,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "end": {
+    "at": [
+     85.9,
+     "floor",
+     -0.5
+    ],
+    "dy": 0.05,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "move": {
+    "who": [
+     "local-3"
+    ],
+    "at": "2:10",
+    "seconds": 18,
+    "how": "picked up, carried, dropped on the pile",
+    "path": [
+     [
+      75.0,
+      -1.6
+     ],
+     [
+      75.0,
+      -3.7
+     ],
+     [
+      84.9,
+      -3.7
+     ],
+     [
+      85.9,
+      -0.5
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hd-coil-02",
+   "what": "A coil of cable on the pit floor; Act Two: stacked tidy in the house-left corner under the lip",
+   "parts": [
+    {
+     "prim": "torus",
+     "size": {
+      "R": 0.35,
+      "r": 0.05
+     },
+     "color": "#101012"
+    }
+   ],
+   "start": {
+    "at": [
+     78.3,
+     "floor",
+     -1.5
+    ],
+    "dy": 0.05,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "end": {
+    "at": [
+     85.9,
+     "floor",
+     -0.5
+    ],
+    "dy": 0.16,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "move": {
+    "who": [
+     "local-3"
+    ],
+    "at": "2:30",
+    "seconds": 18,
+    "how": "picked up, carried, dropped on the pile",
+    "path": [
+     [
+      78.3,
+      -1.5
+     ],
+     [
+      78.3,
+      -3.7
+     ],
+     [
+      84.9,
+      -3.7
+     ],
+     [
+      85.9,
+      -0.5
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hd-coil-03",
+   "what": "A coil of cable on the pit floor; Act Two: stacked tidy in the house-left corner under the lip",
+   "parts": [
+    {
+     "prim": "torus",
+     "size": {
+      "R": 0.35,
+      "r": 0.05
+     },
+     "color": "#101012"
+    }
+   ],
+   "start": {
+    "at": [
+     84.0,
+     "floor",
+     -0.9
+    ],
+    "dy": 0.05,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "end": {
+    "at": [
+     85.9,
+     "floor",
+     -0.5
+    ],
+    "dy": 0.27,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "move": {
+    "who": [
+     "local-3"
+    ],
+    "at": "2:50",
+    "seconds": 18,
+    "how": "picked up, carried, dropped on the pile",
+    "path": [
+     [
+      84.0,
+      -0.9
+     ],
+     [
+      84.0,
+      -0.9
+     ],
+     [
+      85.0,
+      -0.9
+     ],
+     [
+      85.9,
+      -0.5
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hd-work-1",
+   "what": "A work light on a 1.4 m stand in the pit, lighting the stage's front wall (practical 131). Act Two: carried to the back wall, turned round and run in colour as an uplight (practical 132)",
+   "parts": [
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.02,
+      "h": 1.4
+     },
+     "color": "#2b2d31"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.5,
+      0.04,
+      0.5
+     ],
+     "color": "#2b2d31",
+     "note": "its base"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.35,
+      0.25,
+      0.15
+     ],
+     "color": "#c8c2b0",
+     "y": 1.4,
+     "emissive": true,
+     "note": "the lamp head"
+    }
+   ],
+   "start": {
+    "at": [
+     74.3,
+     "floor",
+     -4.4
+    ],
+    "dy": 0.0,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "aim": "the stage front"
+   },
+   "end": {
+    "at": [
+     88.58,
+     "floor",
+     -36.77
+    ],
+    "dy": 0.0,
+    "yaw": 167.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.5,
+     13.0
+    ],
+    "aim": "up the back wall"
+   },
+   "move": {
+    "who": [
+     "local-5"
+    ],
+    "at": "0:40",
+    "seconds": 75,
+    "how": "unplugged, carried up the house-left side aisle and along behind the back row",
+    "path": [
+     [
+      74.3,
+      -4.4
+     ],
+     [
+      84.5,
+      -4.2
+     ],
+     [
+      86.8,
+      -4.2
+     ],
+     [
+      87.49,
+      -5.02
+     ],
+     [
+      90.68,
+      -10.1
+     ],
+     [
+      93.86,
+      -15.18
+     ],
+     [
+      97.05,
+      -20.27
+     ],
+     [
+      100.23,
+      -25.35
+     ],
+     [
+      102.62,
+      -29.16
+     ],
+     [
+      97.17,
+      -31.9
+     ],
+     [
+      92.33,
+      -33.76
+     ],
+     [
+      88.16,
+      -34.92
+     ],
+     [
+      88.58,
+      -36.77
+     ]
+    ]
+   },
+   "channel": {
+    "a1": 131,
+    "a2": 132
+   }
+  },
+  {
+   "id": "hd-work-2",
+   "what": "A work light on a 1.4 m stand in the pit, lighting the stage's front wall (practical 131). Act Two: carried to the back wall, turned round and run in colour as an uplight (practical 132)",
+   "parts": [
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.02,
+      "h": 1.4
+     },
+     "color": "#2b2d31"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.5,
+      0.04,
+      0.5
+     ],
+     "color": "#2b2d31",
+     "note": "its base"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.35,
+      0.25,
+      0.15
+     ],
+     "color": "#c8c2b0",
+     "y": 1.4,
+     "emissive": true,
+     "note": "the lamp head"
+    }
+   ],
+   "start": {
+    "at": [
+     84.6,
+     "floor",
+     -4.4
+    ],
+    "dy": 0.0,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "aim": "the stage front"
+   },
+   "end": {
+    "at": [
+     65.42,
+     "floor",
+     -36.77
+    ],
+    "dy": 0.0,
+    "yaw": 193.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.5,
+     -13.0
+    ],
+    "aim": "up the back wall"
+   },
+   "move": {
+    "who": [
+     "local-6"
+    ],
+    "at": "0:40",
+    "seconds": 75,
+    "how": "unplugged, carried up the house-left side aisle and along behind the back row",
+    "path": [
+     [
+      84.6,
+      -4.4
+     ],
+     [
+      84.5,
+      -4.2
+     ],
+     [
+      86.8,
+      -4.2
+     ],
+     [
+      87.49,
+      -5.02
+     ],
+     [
+      90.68,
+      -10.1
+     ],
+     [
+      93.86,
+      -15.18
+     ],
+     [
+      97.05,
+      -20.27
+     ],
+     [
+      100.23,
+      -25.35
+     ],
+     [
+      102.62,
+      -29.16
+     ],
+     [
+      97.17,
+      -31.9
+     ],
+     [
+      87.31,
+      -35.11
+     ],
+     [
+      77.0,
+      -36.19
+     ],
+     [
+      70.1,
+      -35.71
+     ],
+     [
+      65.84,
+      -34.92
+     ],
+     [
+      65.42,
+      -36.77
+     ]
+    ]
+   },
+   "channel": {
+    "a1": 131,
+    "a2": 132
+   }
+  },
+  {
+   "id": "hd-sign-1",
+   "what": "An A-frame sign at the front of the pit, facing the house. Act Two: its other face",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.7,
+      1.0,
+      0.05
+     ],
+     "color": "#f6f4ec",
+     "note": "two boards hinged at the top, 20 deg apart"
+    },
+    {
+     "prim": "text",
+     "size": {
+      "w": 0.62,
+      "h": 0.9,
+      "text": "QUIET PLEASE · SOUND CHECK",
+      "bg": "#f6f4ec"
+     },
+     "endText": "TONIGHT · THE TRANS-SASKATCHEWAN ORCHESTRA · WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     77.6,
+     "floor",
+     -4.6
+    ],
+    "dy": 0.0,
+    "yaw": 180,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "end": {
+    "at": [
+     77.0,
+     "floor",
+     -4.6
+    ],
+    "dy": 0.0,
+    "yaw": 0,
+    "zone": "pit",
+    "floorEst": 1.4896
+   },
+   "move": {
+    "who": [
+     "local-4"
+    ],
+    "at": "2:10",
+    "seconds": 12,
+    "how": "picked up, turned round, set down centre"
+   }
+  },
+  {
+   "id": "hd-xmas-pit",
+   "what": "A string of Christmas lights: in a box on the prop table until the interval, then strung along the stage's front wall under the lip (practical 133)",
+   "parts": [
+    {
+     "prim": "string",
+     "size": {
+      "points": [
+       [
+        67.6,
+        0.9,
+        -0.2
+       ],
+       [
+        72.2,
+        0.7,
+        -0.2
+       ],
+       [
+        77.0,
+        0.9,
+        -0.2
+       ],
+       [
+        81.8,
+        0.7,
+        -0.2
+       ],
+       [
+        86.4,
+        0.9,
+        -0.2
+       ]
+      ],
+      "bulbs": 70,
+      "yFrom": "pit floor"
+     },
+     "color": "#ffe9b0"
+    }
+   ],
+   "start": {
+    "at": [
+     76.9,
+     "floor",
+     -0.6
+    ],
+    "dy": 0.85,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "drawn": 0.0,
+    "note": "coiled in its box: none of its length drawn"
+   },
+   "end": {
+    "at": [
+     77.0,
+     "floor",
+     -0.2
+    ],
+    "dy": 0.0,
+    "zone": "pit",
+    "floorEst": 1.4896,
+    "drawn": 1.0
+   },
+   "move": {
+    "who": [
+     "local-3",
+     "local-4"
+    ],
+    "at": "6:30",
+    "seconds": 90,
+    "how": "paid out from the middle toward both ends, one walking each way along the wall: `drawn` runs 0 to 1 with them; lit as it goes",
+    "path": [
+     [
+      77.0,
+      -0.5
+     ],
+     [
+      67.8,
+      -0.5
+     ]
+    ]
+   },
+   "path2": [
+    [
+     77.0,
+     -0.5
+    ],
+    [
+     86.2,
+     -0.5
+    ]
+   ],
+   "channel": {
+    "a2": 133
+   }
+  },
+  {
+   "id": "hd-case-05",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-right speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     61.97,
+     "floor",
+     -35.74
+    ],
+    "dy": 0.0,
+    "yaw": 197.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     -17.0
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     66.81,
+     "floor",
+     -36.46
+    ],
+    "dy": 0.0,
+    "yaw": 11.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     -11.55
+    ],
+    "face": "grille to the stage",
+    "level": 0
+   },
+   "move": {
+    "who": [
+     "local-6",
+     "dresser-2"
+    ],
+    "at": "2:15",
+    "seconds": 22,
+    "how": "rolled out from the wall, spun"
+   }
+  },
+  {
+   "id": "hd-case-06",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-right speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     63.26,
+     "floor",
+     -36.12
+    ],
+    "dy": 0.0,
+    "yaw": 195.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     -15.5
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     67.77,
+     "floor",
+     -36.65
+    ],
+    "dy": 0.0,
+    "yaw": 10.4,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     -10.45
+    ],
+    "face": "grille to the stage",
+    "level": 0
+   },
+   "move": {
+    "who": [
+     "local-6",
+     "dresser-2"
+    ],
+    "at": "2:57",
+    "seconds": 22,
+    "how": "rolled out from the wall, spun"
+   }
+  },
+  {
+   "id": "hd-case-07",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-right speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     64.57,
+     "floor",
+     -36.46
+    ],
+    "dy": 0.0,
+    "yaw": 194.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     -14.0
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     66.81,
+     "floor",
+     -36.46
+    ],
+    "dy": 0.75,
+    "yaw": 11.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     -11.55
+    ],
+    "face": "grille to the stage",
+    "level": 1
+   },
+   "move": {
+    "who": [
+     "local-6",
+     "dresser-2"
+    ],
+    "at": "3:45",
+    "seconds": 30,
+    "how": "rolled out from the wall, spun, and lifted onto the stack by two"
+   }
+  },
+  {
+   "id": "hd-case-08",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-right speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     65.88,
+     "floor",
+     -36.77
+    ],
+    "dy": 0.0,
+    "yaw": 192.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     -12.5
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     67.77,
+     "floor",
+     -36.65
+    ],
+    "dy": 0.75,
+    "yaw": 10.4,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     -10.45
+    ],
+    "face": "grille to the stage",
+    "level": 1
+   },
+   "move": {
+    "who": [
+     "local-6",
+     "dresser-2"
+    ],
+    "at": "4:27",
+    "seconds": 30,
+    "how": "rolled out from the wall, spun, and lifted onto the stack by two"
+   }
+  },
+  {
+   "id": "hd-case-09",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-right speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     67.19,
+     "floor",
+     -37.05
+    ],
+    "dy": 0.0,
+    "yaw": 191.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     -11.0
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     66.81,
+     "floor",
+     -36.46
+    ],
+    "dy": 1.5,
+    "yaw": 11.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     -11.55
+    ],
+    "face": "grille to the stage",
+    "level": 2
+   },
+   "move": {
+    "who": [
+     "local-6",
+     "dresser-2"
+    ],
+    "at": "5:09",
+    "seconds": 30,
+    "how": "rolled out from the wall, spun, and lifted onto the stack by two"
+   }
+  },
+  {
+   "id": "hd-case-10",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-right speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     68.52,
+     "floor",
+     -37.29
+    ],
+    "dy": 0.0,
+    "yaw": 189.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     -9.5
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     67.77,
+     "floor",
+     -36.65
+    ],
+    "dy": 1.5,
+    "yaw": 10.4,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     -10.45
+    ],
+    "face": "grille to the stage",
+    "level": 2
+   },
+   "move": {
+    "who": [
+     "local-6",
+     "dresser-2"
+    ],
+    "at": "5:51",
+    "seconds": 30,
+    "how": "rolled out from the wall, spun, and lifted onto the stack by two"
+   }
+  },
+  {
+   "id": "hd-case-11",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-left speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     85.48,
+     "floor",
+     -37.29
+    ],
+    "dy": 0.0,
+    "yaw": 170.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     9.5
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     86.23,
+     "floor",
+     -36.65
+    ],
+    "dy": 0.0,
+    "yaw": -10.4,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     10.45
+    ],
+    "face": "grille to the stage",
+    "level": 0
+   },
+   "move": {
+    "who": [
+     "local-5",
+     "dresser-1"
+    ],
+    "at": "2:15",
+    "seconds": 22,
+    "how": "rolled out from the wall, spun"
+   }
+  },
+  {
+   "id": "hd-case-12",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-left speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     86.81,
+     "floor",
+     -37.05
+    ],
+    "dy": 0.0,
+    "yaw": 169.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     11.0
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     87.19,
+     "floor",
+     -36.46
+    ],
+    "dy": 0.0,
+    "yaw": -11.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     11.55
+    ],
+    "face": "grille to the stage",
+    "level": 0
+   },
+   "move": {
+    "who": [
+     "local-5",
+     "dresser-1"
+    ],
+    "at": "2:57",
+    "seconds": 22,
+    "how": "rolled out from the wall, spun"
+   }
+  },
+  {
+   "id": "hd-case-13",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-left speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     88.12,
+     "floor",
+     -36.77
+    ],
+    "dy": 0.0,
+    "yaw": 167.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     12.5
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     86.23,
+     "floor",
+     -36.65
+    ],
+    "dy": 0.75,
+    "yaw": -10.4,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     10.45
+    ],
+    "face": "grille to the stage",
+    "level": 1
+   },
+   "move": {
+    "who": [
+     "local-5",
+     "dresser-1"
+    ],
+    "at": "3:45",
+    "seconds": 30,
+    "how": "rolled out from the wall, spun, and lifted onto the stack by two"
+   }
+  },
+  {
+   "id": "hd-case-14",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-left speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     89.43,
+     "floor",
+     -36.46
+    ],
+    "dy": 0.0,
+    "yaw": 166.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     14.0
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     87.19,
+     "floor",
+     -36.46
+    ],
+    "dy": 0.75,
+    "yaw": -11.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     11.55
+    ],
+    "face": "grille to the stage",
+    "level": 1
+   },
+   "move": {
+    "who": [
+     "local-5",
+     "dresser-1"
+    ],
+    "at": "4:27",
+    "seconds": 30,
+    "how": "rolled out from the wall, spun, and lifted onto the stack by two"
+   }
+  },
+  {
+   "id": "hd-case-15",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-left speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     90.74,
+     "floor",
+     -36.12
+    ],
+    "dy": 0.0,
+    "yaw": 164.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     15.5
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     86.23,
+     "floor",
+     -36.65
+    ],
+    "dy": 1.5,
+    "yaw": -10.4,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     10.45
+    ],
+    "face": "grille to the stage",
+    "level": 2
+   },
+   "move": {
+    "who": [
+     "local-5",
+     "dresser-1"
+    ],
+    "at": "5:09",
+    "seconds": 30,
+    "how": "rolled out from the wall, spun, and lifted onto the stack by two"
+   }
+  },
+  {
+   "id": "hd-case-16",
+   "what": "Road case along the back wall (preshow and Act One); Act Two: one of six in the house-left speaker tower (2 wide, 3 high, grilles to the stage)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.9,
+      0.75,
+      0.6
+     ],
+     "color": "#1d1e20",
+     "edge": "#9a9ea3",
+     "note": "a road case; its +z face is a speaker grille (dark mesh, two cones), the others plain, stencilled WINTER THUNDER TOUR"
+    }
+   ],
+   "start": {
+    "at": [
+     92.03,
+     "floor",
+     -35.74
+    ],
+    "dy": 0.0,
+    "yaw": 163.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.4,
+     17.0
+    ],
+    "face": "plain side to the house"
+   },
+   "end": {
+    "at": [
+     87.19,
+     "floor",
+     -36.46
+    ],
+    "dy": 1.5,
+    "yaw": -11.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.9,
+     11.55
+    ],
+    "face": "grille to the stage",
+    "level": 2
+   },
+   "move": {
+    "who": [
+     "local-5",
+     "dresser-1"
+    ],
+    "at": "5:51",
+    "seconds": 30,
+    "how": "rolled out from the wall, spun, and lifted onto the stack by two"
+   }
+  },
+  {
+   "id": "hd-coil-04",
+   "what": "A coil of cable behind the back row; Act Two: at the foot of a tower",
+   "parts": [
+    {
+     "prim": "torus",
+     "size": {
+      "R": 0.35,
+      "r": 0.05
+     },
+     "color": "#101012"
+    }
+   ],
+   "start": {
+    "at": [
+     60.62,
+     "floor",
+     -34.15
+    ],
+    "dy": 0.05,
+    "yaw": 19.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.3,
+     -19.0
+    ]
+   },
+   "end": {
+    "at": [
+     66.22,
+     "floor",
+     -35.62
+    ],
+    "dy": 0.05,
+    "yaw": 12.4,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     -12.4
+    ]
+   },
+   "move": {
+    "who": [
+     "local-6"
+    ],
+    "at": "6:40",
+    "seconds": 15,
+    "how": "carried"
+   }
+  },
+  {
+   "id": "hd-coil-05",
+   "what": "A coil of cable behind the back row; Act Two: at the foot of a tower",
+   "parts": [
+    {
+     "prim": "torus",
+     "size": {
+      "R": 0.35,
+      "r": 0.05
+     },
+     "color": "#101012"
+    }
+   ],
+   "start": {
+    "at": [
+     84.17,
+     "floor",
+     -36.38
+    ],
+    "dy": 0.05,
+    "yaw": -8.2,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.3,
+     8.2
+    ]
+   },
+   "end": {
+    "at": [
+     87.78,
+     "floor",
+     -35.62
+    ],
+    "dy": 0.05,
+    "yaw": -12.4,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     12.4
+    ]
+   },
+   "move": {
+    "who": [
+     "local-5"
+    ],
+    "at": "7:00",
+    "seconds": 15,
+    "how": "carried"
+   }
+  },
+  {
+   "id": "hd-coil-06",
+   "what": "A coil of cable behind the back row; Act Two: at the foot of a tower",
+   "parts": [
+    {
+     "prim": "torus",
+     "size": {
+      "R": 0.35,
+      "r": 0.05
+     },
+     "color": "#101012"
+    }
+   ],
+   "start": {
+    "at": [
+     93.38,
+     "floor",
+     -34.15
+    ],
+    "dy": 0.05,
+    "yaw": -19.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.3,
+     19.0
+    ]
+   },
+   "end": {
+    "at": [
+     85.37,
+     "floor",
+     -36.09
+    ],
+    "dy": 0.05,
+    "yaw": -9.6,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     9.6
+    ]
+   },
+   "move": {
+    "who": [
+     "local-5"
+    ],
+    "at": "7:20",
+    "seconds": 15,
+    "how": "carried"
+   }
+  },
+  {
+   "id": "hd-work-3",
+   "what": "A work light on a 2.0 m stand behind the back row (practical 131). Act Two: against the back wall, turned round, an uplight in colour (practical 132)",
+   "parts": [
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.02,
+      "h": 2.0
+     },
+     "color": "#2b2d31"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.5,
+      0.04,
+      0.5
+     ],
+     "color": "#2b2d31",
+     "note": "its base"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.35,
+      0.25,
+      0.15
+     ],
+     "color": "#c8c2b0",
+     "y": 2.0,
+     "emissive": true,
+     "note": "the lamp head"
+    }
+   ],
+   "start": {
+    "at": [
+     59.69,
+     "floor",
+     -34.14
+    ],
+    "dy": 0.0,
+    "yaw": 20.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.6,
+     -20.0
+    ],
+    "aim": "the stage"
+   },
+   "end": {
+    "at": [
+     57.71,
+     "floor",
+     -34.34
+    ],
+    "dy": 0.0,
+    "yaw": 202.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.5,
+     -22.0
+    ],
+    "aim": "up the back wall"
+   },
+   "move": {
+    "who": [
+     "dresser-2"
+    ],
+    "at": "4:40",
+    "seconds": 25,
+    "how": "walked back to the wall and turned"
+   },
+   "channel": {
+    "a1": 131,
+    "a2": 132
+   }
+  },
+  {
+   "id": "hd-work-4",
+   "what": "A work light on a 2.0 m stand behind the back row (practical 131). Act Two: against the back wall, turned round, an uplight in colour (practical 132)",
+   "parts": [
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.02,
+      "h": 2.0
+     },
+     "color": "#2b2d31"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.5,
+      0.04,
+      0.5
+     ],
+     "color": "#2b2d31",
+     "note": "its base"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.35,
+      0.25,
+      0.15
+     ],
+     "color": "#c8c2b0",
+     "y": 2.0,
+     "emissive": true,
+     "note": "the lamp head"
+    }
+   ],
+   "start": {
+    "at": [
+     94.31,
+     "floor",
+     -34.14
+    ],
+    "dy": 0.0,
+    "yaw": -20.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.6,
+     20.0
+    ],
+    "aim": "the stage"
+   },
+   "end": {
+    "at": [
+     96.29,
+     "floor",
+     -34.34
+    ],
+    "dy": 0.0,
+    "yaw": 158.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.5,
+     22.0
+    ],
+    "aim": "up the back wall"
+   },
+   "move": {
+    "who": [
+     "dresser-1"
+    ],
+    "at": "4:40",
+    "seconds": 25,
+    "how": "walked back to the wall and turned"
+   },
+   "channel": {
+    "a1": 131,
+    "a2": 132
+   }
+  },
+  {
+   "id": "hd-ladder-1",
+   "what": "An A-frame ladder, 2.4 m, open behind the back row; Act Two: folded and laid on its side along the foot of the back wall",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.5,
+      2.4,
+      0.06
+     ],
+     "color": "#c9a13a",
+     "count": 2,
+     "note": "two stiles frames, 30 deg apart when open"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.44,
+      0.03,
+      0.08
+     ],
+     "color": "#c9a13a",
+     "count": 7,
+     "note": "rungs"
+    }
+   ],
+   "start": {
+    "at": [
+     62.69,
+     "floor",
+     -34.91
+    ],
+    "dy": 0.0,
+    "yaw": 16.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.4,
+     -16.5
+    ]
+   },
+   "end": {
+    "at": [
+     59.73,
+     "floor",
+     -35.37
+    ],
+    "dy": 0.0,
+    "yaw": 19.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.75,
+     -19.5
+    ],
+    "lying": true,
+    "note": "on its side: rz 90, folded flat (0.15 thick)"
+   },
+   "move": {
+    "who": [
+     "dresser-2"
+    ],
+    "at": "3:30",
+    "seconds": 40,
+    "how": "folded, tipped, carried flat to the wall"
+   }
+  },
+  {
+   "id": "hd-ladder-2",
+   "what": "An extension ladder leaning on the back wall; Act Two: laid along the foot of the wall",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.42,
+      3.2,
+      0.07
+     ],
+     "color": "#b9bdc2",
+     "note": "leaning 15 deg"
+    }
+   ],
+   "start": {
+    "at": [
+     91.22,
+     "floor",
+     -36.19
+    ],
+    "dy": 0.0,
+    "yaw": -16.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.6,
+     16.0
+    ],
+    "leaning": 15
+   },
+   "end": {
+    "at": [
+     94.29,
+     "floor",
+     -35.42
+    ],
+    "dy": 0.0,
+    "yaw": -19.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     51.8,
+     19.5
+    ],
+    "lying": true
+   },
+   "move": {
+    "who": [
+     "dresser-1"
+    ],
+    "at": "3:30",
+    "seconds": 35,
+    "how": "walked down hand over hand and laid flat"
+   }
+  },
+  {
+   "id": "hd-rack-1",
+   "what": "A costume rack behind the back row; Act Two: a merch stand at the end of the back cross aisle, its sign changed and lit (practical 134)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      1.6,
+      0.04,
+      0.5
+     ],
+     "color": "#2b2d31",
+     "note": "its base on casters"
+    },
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.015,
+      "h": 1.7
+     },
+     "color": "#b9bdc2",
+     "count": 2
+    },
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.015,
+      "h": 1.6
+     },
+     "color": "#b9bdc2",
+     "y": 1.7,
+     "note": "the rail (rz 90)"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.12,
+      1.1,
+      0.45
+     ],
+     "color": "mixed",
+     "count": 9,
+     "note": "garments: black, black, black, velvet purple, fur cream, hockey red, hockey blue, black, black"
+    },
+    {
+     "prim": "text",
+     "size": {
+      "w": 1.2,
+      "h": 0.25,
+      "text": "WARDROBE · HANDS OFF",
+      "bg": "#f6f4ec"
+     },
+     "y": 1.9,
+     "endText": "WINTER THUNDER TOUR · MERCH · $20",
+     "emissiveEnd": true
+    }
+   ],
+   "start": {
+    "at": [
+     57.97,
+     "floor",
+     -33.69
+    ],
+    "dy": 0.0,
+    "yaw": 112.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.8,
+     -22.0
+    ]
+   },
+   "end": {
+    "at": [
+     56.1,
+     "floor",
+     -32.45
+    ],
+    "dy": 0.0,
+    "yaw": 24.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.4,
+     -24.5
+    ]
+   },
+   "move": {
+    "who": [
+     "dresser-2"
+    ],
+    "at": "2:00",
+    "seconds": 30,
+    "how": "rolled and turned to face the rows"
+   },
+   "channel": {
+    "a2": 134
+   }
+  },
+  {
+   "id": "hd-rack-2",
+   "what": "A costume rack behind the back row; Act Two: a merch stand at the end of the back cross aisle, its sign changed and lit (practical 134)",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      1.6,
+      0.04,
+      0.5
+     ],
+     "color": "#2b2d31",
+     "note": "its base on casters"
+    },
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.015,
+      "h": 1.7
+     },
+     "color": "#b9bdc2",
+     "count": 2
+    },
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.015,
+      "h": 1.6
+     },
+     "color": "#b9bdc2",
+     "y": 1.7,
+     "note": "the rail (rz 90)"
+    },
+    {
+     "prim": "box",
+     "size": [
+      0.12,
+      1.1,
+      0.45
+     ],
+     "color": "mixed",
+     "count": 9,
+     "note": "garments: black, black, black, velvet purple, fur cream, hockey red, hockey blue, black, black"
+    },
+    {
+     "prim": "text",
+     "size": {
+      "w": 1.2,
+      "h": 0.25,
+      "text": "WARDROBE · HANDS OFF",
+      "bg": "#f6f4ec"
+     },
+     "y": 1.9,
+     "endText": "WINTER THUNDER TOUR · MERCH · $20",
+     "emissiveEnd": true
+    }
+   ],
+   "start": {
+    "at": [
+     96.03,
+     "floor",
+     -33.69
+    ],
+    "dy": 0.0,
+    "yaw": 68.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.8,
+     22.0
+    ]
+   },
+   "end": {
+    "at": [
+     97.9,
+     "floor",
+     -32.45
+    ],
+    "dy": 0.0,
+    "yaw": -24.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.4,
+     24.5
+    ]
+   },
+   "move": {
+    "who": [
+     "dresser-1"
+    ],
+    "at": "2:00",
+    "seconds": 30,
+    "how": "rolled and turned to face the rows"
+   },
+   "channel": {
+    "a2": 134
+   }
+  },
+  {
+   "id": "hd-sign-2",
+   "what": "An A-frame sign behind the back row; Act Two: turned to its other face",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.7,
+      1.0,
+      0.05
+     ],
+     "color": "#f6f4ec",
+     "note": "an A-frame"
+    },
+    {
+     "prim": "text",
+     "size": {
+      "w": 0.62,
+      "h": 0.9,
+      "text": "CREW ONLY BEYOND THIS POINT",
+      "bg": "#f6f4ec"
+     },
+     "endText": "MOOSE ELBOW · STOP 47"
+    }
+   ],
+   "start": {
+    "at": [
+     69.58,
+     "floor",
+     -36.24
+    ],
+    "dy": 0.0,
+    "yaw": 8.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     -8.5
+    ]
+   },
+   "end": {
+    "at": [
+     69.58,
+     "floor",
+     -36.24
+    ],
+    "dy": 0.0,
+    "yaw": 188.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     -8.5
+    ]
+   },
+   "move": {
+    "who": [
+     "dresser-2"
+    ],
+    "at": "3:00",
+    "seconds": 8,
+    "how": "turned round where it stands"
+   }
+  },
+  {
+   "id": "hd-sign-3",
+   "what": "An A-frame sign behind the back row; Act Two: turned to its other face",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.7,
+      1.0,
+      0.05
+     ],
+     "color": "#f6f4ec",
+     "note": "an A-frame"
+    },
+    {
+     "prim": "text",
+     "size": {
+      "w": 0.62,
+      "h": 0.9,
+      "text": "THIS WAY TO THE STAGE →",
+      "bg": "#f6f4ec"
+     },
+     "endText": "← MERCH"
+    }
+   ],
+   "start": {
+    "at": [
+     84.42,
+     "floor",
+     -36.24
+    ],
+    "dy": 0.0,
+    "yaw": -8.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     8.5
+    ]
+   },
+   "end": {
+    "at": [
+     84.42,
+     "floor",
+     -36.24
+    ],
+    "dy": 0.0,
+    "yaw": 171.5,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     8.5
+    ]
+   },
+   "move": {
+    "who": [
+     "dresser-1"
+    ],
+    "at": "3:08",
+    "seconds": 8,
+    "how": "turned round where it stands"
+   }
+  },
+  {
+   "id": "hd-sign-4",
+   "what": "An A-frame sign behind the back row; Act Two: turned to its other face",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.7,
+      1.0,
+      0.05
+     ],
+     "color": "#f6f4ec",
+     "note": "an A-frame"
+    },
+    {
+     "prim": "text",
+     "size": {
+      "w": 0.62,
+      "h": 0.9,
+      "text": "NO PYRO BEYOND THIS POINT · THIS MEANS YOU, SPARKY",
+      "bg": "#f6f4ec"
+     },
+     "endText": "EARPLUGS AT THE BAR"
+    }
+   ],
+   "start": {
+    "at": [
+     98.22,
+     "floor",
+     -32.09
+    ],
+    "dy": 0.0,
+    "yaw": -25.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     25.0
+    ]
+   },
+   "end": {
+    "at": [
+     98.22,
+     "floor",
+     -32.09
+    ],
+    "dy": 0.0,
+    "yaw": 155.0,
+    "zone": "rear",
+    "floorEst": 8.3,
+    "polar": [
+     50.2,
+     25.0
+    ]
+   },
+   "move": {
+    "who": [
+     "dresser-1"
+    ],
+    "at": "3:16",
+    "seconds": 8,
+    "how": "turned round where it stands"
+   }
+  },
+  {
+   "id": "hd-truss-L",
+   "what": "A truss over the outer seats, house left: 8.4 m of box truss running up and down the house, four moving lights under it (lighting channels 121 to 124). Preshow and Act One: trimmed up under the high ceiling, dark. Act Two: lowered over the seats",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.4,
+      0.4,
+      8.4
+     ],
+     "color": "#b9bdc2",
+     "lattice": true
+    },
+    {
+     "prim": "line",
+     "size": {
+      "points": [
+       [
+        0,
+        0.2,
+        -3.6
+       ],
+       [
+        0,
+        "ceiling 19.15",
+        -3.6
+       ]
+      ]
+     },
+     "color": "#b9bdc2",
+     "note": "a chain at each end, lengthening as it comes in"
+    },
+    {
+     "prim": "line",
+     "size": {
+      "points": [
+       [
+        0,
+        0.2,
+        3.6
+       ],
+       [
+        0,
+        "ceiling 19.15",
+        3.6
+       ]
+      ]
+     },
+     "color": "#b9bdc2"
+    }
+   ],
+   "start": {
+    "at": [
+     87.2,
+     18.3,
+     -11.2
+    ],
+    "yaw": 0,
+    "zone": "overhead",
+    "note": "its centre; under the high ceiling's soffit (19.15)"
+   },
+   "end": {
+    "at": [
+     87.2,
+     11.8,
+     -11.2
+    ],
+    "yaw": 0,
+    "zone": "overhead",
+    "note": "the lamps' lenses at 11.1: over the tech booth's line to the proscenium header (10.3) and outside the followspots' fans (x 69.1..84.9 at z -9)"
+   },
+   "move": {
+    "who": [
+     "lx-head"
+    ],
+    "at": "5:00",
+    "seconds": 150,
+    "how": "run in on its two chain motors from a pickle at the pit, steadily (0.043 m/s); the four movers come down with it and wake blue at the end"
+   },
+   "rides": [
+    "ch121..124"
+   ]
+  },
+  {
+   "id": "hd-truss-R",
+   "what": "A truss over the outer seats, house right: 8.4 m of box truss running up and down the house, four moving lights under it (lighting channels 125 to 128). Preshow and Act One: trimmed up under the high ceiling, dark. Act Two: lowered over the seats",
+   "parts": [
+    {
+     "prim": "box",
+     "size": [
+      0.4,
+      0.4,
+      8.4
+     ],
+     "color": "#b9bdc2",
+     "lattice": true
+    },
+    {
+     "prim": "line",
+     "size": {
+      "points": [
+       [
+        0,
+        0.2,
+        -3.6
+       ],
+       [
+        0,
+        "ceiling 19.15",
+        -3.6
+       ]
+      ]
+     },
+     "color": "#b9bdc2",
+     "note": "a chain at each end, lengthening as it comes in"
+    },
+    {
+     "prim": "line",
+     "size": {
+      "points": [
+       [
+        0,
+        0.2,
+        3.6
+       ],
+       [
+        0,
+        "ceiling 19.15",
+        3.6
+       ]
+      ]
+     },
+     "color": "#b9bdc2"
+    }
+   ],
+   "start": {
+    "at": [
+     66.8,
+     18.3,
+     -11.2
+    ],
+    "yaw": 0,
+    "zone": "overhead",
+    "note": "its centre; under the high ceiling's soffit (19.15)"
+   },
+   "end": {
+    "at": [
+     66.8,
+     11.8,
+     -11.2
+    ],
+    "yaw": 0,
+    "zone": "overhead",
+    "note": "the lamps' lenses at 11.1: over the tech booth's line to the proscenium header (10.3) and outside the followspots' fans (x 69.1..84.9 at z -9)"
+   },
+   "move": {
+    "who": [
+     "lx-head"
+    ],
+    "at": "5:00",
+    "seconds": 150,
+    "how": "run in on its two chain motors from a pickle at the pit, steadily (0.043 m/s); the four movers come down with it and wake blue at the end"
+   },
+   "rides": [
+    "ch125..128"
+   ]
+  },
+  {
+   "id": "hd-banner-pros",
+   "what": "The tour banner over the proscenium, on the wall above the front-of-house pipes: rolled up at its top until the interval, then let down",
+   "parts": [
+    {
+     "prim": "text",
+     "size": {
+      "w": 14.0,
+      "h": 2.4,
+      "text": "TRANS-SASKATCHEWAN ORCHESTRA  ·  WINTER THUNDER TOUR",
+      "bg": "#101425"
+     },
+     "color": "#e8e2cf"
+    },
+    {
+     "prim": "cylinder",
+     "size": {
+      "r": 0.09,
+      "h": 14.0
+     },
+     "color": "#101425",
+     "note": "its roll, along x at the top edge (and a batten in its foot)"
+    }
+   ],
+   "start": {
+    "at": [
+     77.0,
+     16.3,
+     -0.27
+    ],
+    "zone": "overhead",
+    "drawn": 0.04,
+    "note": "the roll only: at the wall's face (z -0.155), above the pipes (the highest at y 12.65) and under the soffit"
+   },
+   "end": {
+    "at": [
+     77.0,
+     15.1,
+     -0.27
+    ],
+    "zone": "overhead",
+    "drawn": 1.0,
+    "note": "its centre when down: y 13.9..16.3"
+   },
+   "move": {
+    "who": [
+     "local-1"
+    ],
+    "at": "8:00",
+    "seconds": 20,
+    "how": "a cord at the pit's house-left end: it unrolls downward (its height drawn 0.04 to 1, its foot falling 2.3 m)"
+   }
+  },
+  {
+   "id": "hd-banner-L",
+   "what": "A long banner hanging from the downstage end of hd-truss-L: rolled until the truss is down, then let fall",
+   "parts": [
+    {
+     "prim": "text",
+     "size": {
+      "w": 1.2,
+      "h": 3.6,
+      "text": "WINTER THUNDER",
+      "vertical": true,
+      "bg": "#101425",
+      "picture": "a wolf's head, howling, in silver"
+     },
+     "color": "#e8e2cf"
+    }
+   ],
+   "start": {
+    "at": [
+     87.2,
+     "truss",
+     -6.7
+    ],
+    "zone": "overhead",
+    "drawn": 0.03,
+    "parent": "hd-truss-L"
+   },
+   "end": {
+    "at": [
+     87.2,
+     9.7,
+     -6.7
+    ],
+    "zone": "overhead",
+    "drawn": 1.0,
+    "note": "y 7.9..11.5: over every sightline from the side seats to the stage"
+   },
+   "move": {
+    "who": [
+     "lx-head"
+    ],
+    "at": "7:35",
+    "seconds": 12,
+    "how": "falls open when the truss stops"
+   }
+  },
+  {
+   "id": "hd-banner-R",
+   "what": "A long banner hanging from the downstage end of hd-truss-R: rolled until the truss is down, then let fall",
+   "parts": [
+    {
+     "prim": "text",
+     "size": {
+      "w": 1.2,
+      "h": 3.6,
+      "text": "WINTER THUNDER",
+      "vertical": true,
+      "bg": "#101425",
+      "picture": "a wolf's head, howling, in silver"
+     },
+     "color": "#e8e2cf"
+    }
+   ],
+   "start": {
+    "at": [
+     66.8,
+     "truss",
+     -6.7
+    ],
+    "zone": "overhead",
+    "drawn": 0.03,
+    "parent": "hd-truss-R"
+   },
+   "end": {
+    "at": [
+     66.8,
+     9.7,
+     -6.7
+    ],
+    "zone": "overhead",
+    "drawn": 1.0,
+    "note": "y 7.9..11.5: over every sightline from the side seats to the stage"
+   },
+   "move": {
+    "who": [
+     "lx-head"
+    ],
+    "at": "7:35",
+    "seconds": 12,
+    "how": "falls open when the truss stops"
+   }
+  },
+  {
+   "id": "hd-headlights-1",
+   "what": "A pair of car headlights in the back wall's row of dark window panes: the town's cars pointed at the building (practical 116). No object moves: they are behind the glass from the start and come on in Act Two",
+   "parts": [
+    {
+     "prim": "sphere",
+     "size": {
+      "r": 0.16
+     },
+     "color": "#fff6d8",
+     "count": 2,
+     "spacing": 1.3,
+     "emissive": true
+    }
+   ],
+   "start": {
+    "at": [
+     65.5,
+     10.05,
+     -37.43
+    ],
+    "zone": "back wall",
+    "on": false
+   },
+   "end": {
+    "at": [
+     65.5,
+     10.05,
+     -37.43
+    ],
+    "zone": "back wall",
+    "on": true
+   },
+   "move": null,
+   "channel": {
+    "a2": 116
+   },
+   "source": "VWH.back: the window rows x 63.0..71.2 and 82.8..91.0, y 9.15..10.95, on the arc R 52.11 about (77, 13.4)"
+  },
+  {
+   "id": "hd-headlights-2",
+   "what": "A pair of car headlights in the back wall's row of dark window panes: the town's cars pointed at the building (practical 116). No object moves: they are behind the glass from the start and come on in Act Two",
+   "parts": [
+    {
+     "prim": "sphere",
+     "size": {
+      "r": 0.16
+     },
+     "color": "#fff6d8",
+     "count": 2,
+     "spacing": 1.3,
+     "emissive": true
+    }
+   ],
+   "start": {
+    "at": [
+     69.0,
+     10.05,
+     -38.09
+    ],
+    "zone": "back wall",
+    "on": false
+   },
+   "end": {
+    "at": [
+     69.0,
+     10.05,
+     -38.09
+    ],
+    "zone": "back wall",
+    "on": true
+   },
+   "move": null,
+   "channel": {
+    "a2": 116
+   },
+   "source": "VWH.back: the window rows x 63.0..71.2 and 82.8..91.0, y 9.15..10.95, on the arc R 52.11 about (77, 13.4)"
+  },
+  {
+   "id": "hd-headlights-3",
+   "what": "A pair of car headlights in the back wall's row of dark window panes: the town's cars pointed at the building (practical 116). No object moves: they are behind the glass from the start and come on in Act Two",
+   "parts": [
+    {
+     "prim": "sphere",
+     "size": {
+      "r": 0.16
+     },
+     "color": "#fff6d8",
+     "count": 2,
+     "spacing": 1.3,
+     "emissive": true
+    }
+   ],
+   "start": {
+    "at": [
+     85.0,
+     10.05,
+     -38.09
+    ],
+    "zone": "back wall",
+    "on": false
+   },
+   "end": {
+    "at": [
+     85.0,
+     10.05,
+     -38.09
+    ],
+    "zone": "back wall",
+    "on": true
+   },
+   "move": null,
+   "channel": {
+    "a2": 116
+   },
+   "source": "VWH.back: the window rows x 63.0..71.2 and 82.8..91.0, y 9.15..10.95, on the arc R 52.11 about (77, 13.4)"
+  },
+  {
+   "id": "hd-headlights-4",
+   "what": "A pair of car headlights in the back wall's row of dark window panes: the town's cars pointed at the building (practical 116). No object moves: they are behind the glass from the start and come on in Act Two",
+   "parts": [
+    {
+     "prim": "sphere",
+     "size": {
+      "r": 0.16
+     },
+     "color": "#fff6d8",
+     "count": 2,
+     "spacing": 1.3,
+     "emissive": true
+    }
+   ],
+   "start": {
+    "at": [
+     88.5,
+     10.05,
+     -37.43
+    ],
+    "zone": "back wall",
+    "on": false
+   },
+   "end": {
+    "at": [
+     88.5,
+     10.05,
+     -37.43
+    ],
+    "zone": "back wall",
+    "on": true
+   },
+   "move": null,
+   "channel": {
+    "a2": 116
+   },
+   "source": "VWH.back: the window rows x 63.0..71.2 and 82.8..91.0, y 9.15..10.95, on the arc R 52.11 about (77, 13.4)"
+  }
+ ],
+ "atmosphere": [
+  {
+   "when": "preshow and Act One",
+   "haze": 0.05,
+   "house": "the house lights as the lighting cues set them; practical 131 (the four work lights) 60 % preshow, 8 % through the act",
+   "look": "backstage: warm white work light, no colour"
+  },
+  {
+   "when": "interval 10:00",
+   "haze": 0.2,
+   "seconds": 120,
+   "note": "the hazers come on once the pieces have stopped"
+  },
+  {
+   "when": "interval 12:30",
+   "seconds": 30,
+   "note": "the work lights go out; the same four stands, turned to the back wall, come up as uplights (practical 132: magenta on house right, blue on house left); the pit's string (133) and the merch signs (134) on; the house-truss movers (channels 121 to 128) wake in blue, slowly sweeping the seats"
+  },
+  {
+   "when": "Act Two",
+   "haze": 0.3,
+   "look": "a rock concert: the house-truss movers run with the show (group 10 in the lighting cues), car headlights (116) in the back wall's windows from the curtain's rise"
+  }
+ ],
+ "intervalOrder": [
+  {
+   "at": "0:40",
+   "seconds": 25,
+   "piece": "hd-case-01",
+   "who": [
+    "local-1",
+    "local-2"
+   ]
+  },
+  {
+   "at": "0:40",
+   "seconds": 75,
+   "piece": "hd-work-1",
+   "who": [
+    "local-5"
+   ]
+  },
+  {
+   "at": "0:40",
+   "seconds": 75,
+   "piece": "hd-work-2",
+   "who": [
+    "local-6"
+   ]
+  },
+  {
+   "at": "1:00",
+   "seconds": 60,
+   "piece": "hd-proptable",
+   "who": [
+    "local-3",
+    "local-4"
+   ]
+  },
+  {
+   "at": "1:15",
+   "seconds": 25,
+   "piece": "hd-case-02",
+   "who": [
+    "local-1",
+    "local-2"
+   ]
+  },
+  {
+   "at": "1:50",
+   "seconds": 25,
+   "piece": "hd-case-03",
+   "who": [
+    "local-1",
+    "local-2"
+   ]
+  },
+  {
+   "at": "2:00",
+   "seconds": 30,
+   "piece": "hd-rack-1",
+   "who": [
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "2:00",
+   "seconds": 30,
+   "piece": "hd-rack-2",
+   "who": [
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "2:10",
+   "seconds": 18,
+   "piece": "hd-coil-01",
+   "who": [
+    "local-3"
+   ]
+  },
+  {
+   "at": "2:10",
+   "seconds": 12,
+   "piece": "hd-sign-1",
+   "who": [
+    "local-4"
+   ]
+  },
+  {
+   "at": "2:15",
+   "seconds": 22,
+   "piece": "hd-case-05",
+   "who": [
+    "local-6",
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "2:15",
+   "seconds": 22,
+   "piece": "hd-case-11",
+   "who": [
+    "local-5",
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "2:25",
+   "seconds": 25,
+   "piece": "hd-case-04",
+   "who": [
+    "local-1",
+    "local-2"
+   ]
+  },
+  {
+   "at": "2:30",
+   "seconds": 18,
+   "piece": "hd-coil-02",
+   "who": [
+    "local-3"
+   ]
+  },
+  {
+   "at": "2:50",
+   "seconds": 18,
+   "piece": "hd-coil-03",
+   "who": [
+    "local-3"
+   ]
+  },
+  {
+   "at": "2:57",
+   "seconds": 22,
+   "piece": "hd-case-06",
+   "who": [
+    "local-6",
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "2:57",
+   "seconds": 22,
+   "piece": "hd-case-12",
+   "who": [
+    "local-5",
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "3:00",
+   "seconds": 8,
+   "piece": "hd-sign-2",
+   "who": [
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "3:08",
+   "seconds": 8,
+   "piece": "hd-sign-3",
+   "who": [
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "3:16",
+   "seconds": 8,
+   "piece": "hd-sign-4",
+   "who": [
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "3:30",
+   "seconds": 40,
+   "piece": "hd-ladder-1",
+   "who": [
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "3:30",
+   "seconds": 35,
+   "piece": "hd-ladder-2",
+   "who": [
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "3:45",
+   "seconds": 30,
+   "piece": "hd-case-07",
+   "who": [
+    "local-6",
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "3:45",
+   "seconds": 30,
+   "piece": "hd-case-13",
+   "who": [
+    "local-5",
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "4:27",
+   "seconds": 30,
+   "piece": "hd-case-08",
+   "who": [
+    "local-6",
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "4:27",
+   "seconds": 30,
+   "piece": "hd-case-14",
+   "who": [
+    "local-5",
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "4:40",
+   "seconds": 25,
+   "piece": "hd-work-3",
+   "who": [
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "4:40",
+   "seconds": 25,
+   "piece": "hd-work-4",
+   "who": [
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "5:00",
+   "seconds": 150,
+   "piece": "hd-truss-L",
+   "who": [
+    "lx-head"
+   ]
+  },
+  {
+   "at": "5:00",
+   "seconds": 150,
+   "piece": "hd-truss-R",
+   "who": [
+    "lx-head"
+   ]
+  },
+  {
+   "at": "5:09",
+   "seconds": 30,
+   "piece": "hd-case-09",
+   "who": [
+    "local-6",
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "5:09",
+   "seconds": 30,
+   "piece": "hd-case-15",
+   "who": [
+    "local-5",
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "5:51",
+   "seconds": 30,
+   "piece": "hd-case-10",
+   "who": [
+    "local-6",
+    "dresser-2"
+   ]
+  },
+  {
+   "at": "5:51",
+   "seconds": 30,
+   "piece": "hd-case-16",
+   "who": [
+    "local-5",
+    "dresser-1"
+   ]
+  },
+  {
+   "at": "6:30",
+   "seconds": 90,
+   "piece": "hd-xmas-pit",
+   "who": [
+    "local-3",
+    "local-4"
+   ]
+  },
+  {
+   "at": "6:40",
+   "seconds": 15,
+   "piece": "hd-coil-04",
+   "who": [
+    "local-6"
+   ]
+  },
+  {
+   "at": "7:00",
+   "seconds": 15,
+   "piece": "hd-coil-05",
+   "who": [
+    "local-5"
+   ]
+  },
+  {
+   "at": "7:20",
+   "seconds": 15,
+   "piece": "hd-coil-06",
+   "who": [
+    "local-5"
+   ]
+  },
+  {
+   "at": "7:35",
+   "seconds": 12,
+   "piece": "hd-banner-L",
+   "who": [
+    "lx-head"
+   ]
+  },
+  {
+   "at": "7:35",
+   "seconds": 12,
+   "piece": "hd-banner-R",
+   "who": [
+    "lx-head"
+   ]
+  },
+  {
+   "at": "8:00",
+   "seconds": 20,
+   "piece": "hd-banner-pros",
+   "who": [
+    "local-1"
+   ]
+  }
+ ],
+ "crewIn": {
+  "at": "0:20",
+  "who": [
+   "local-1",
+   "local-2",
+   "local-3",
+   "local-4",
+   "local-5",
+   "local-6",
+   "dresser-1",
+   "dresser-2"
+  ],
+  "route": "stage to pit",
+  "note": "lx-head joins at 5:00 for the trusses. All out the way they came by 11:30 (the back-of-house four down the house-left aisle from 8:30)."
+ },
+ "checks": [
+  "every piece's start and end clear of the side doors' landings and the rows' ends",
+  "pit pieces' tops under y 2.557",
+  "nothing over 1.2 m in front of the tech booth's window",
+  "the trusses' lowest point (lenses, 11.1) above the tech booth's line to the header and outside the followspots' fans",
+  "the walker and the audience can still walk: house-right side door to stage stair; every side aisle; the walkway behind the back row"
+ ]
+}
