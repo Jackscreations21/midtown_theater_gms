@@ -28,6 +28,14 @@ Generated, not hand-written: `gen` scripts live outside the repository (see "Reg
 | `bows` | a move for each bow of `bows.order` in the blocking |
 | `principals` | each named character's movement signature |
 | `engine` | one-line reminders of the extension below |
+| `pass` | `2` from the second pass (the format string is unchanged: everything the page reads is still where it was) |
+| `partnering` | (second pass) the tango's lead/follow links, `und-06` |
+| `gaits` | (second pass) each principal's walk: stride, cadence, arm swing, posture, and the gait move |
+| `props` | (second pass) `attach` (how each prop sits in the hand or on the body), `kits` (who needs what in each number), `setDowns` (the blocking's set-down points checked against the carrier) |
+| `band` | (second pass) who plays what when: play / solo / feature / rest / hit / fill, per song, derived from the routines |
+| `idles` | (second pass) the listening vocabulary and the gap rule |
+| `timing` | (second pass) each body's own lateness in beats (already baked into `canon`) |
+| `gags` | (second pass) the running gags: the truss crossings, the Critic's foot, the false endings, the takes |
 
 ## `beats`
 
@@ -73,7 +81,10 @@ longest and firstBeat is that grid's phase. It replaces the loudness estimates i
 - Channels are the arguments of the engine's pose helpers: `legL/legR` → `dvLeg(V, s, dz, dy, pitch, pel.drop, dx)`
   (metres forward / up / out from the ankle's rest place; pitch radians, + lifts the heel); `armL/armR` →
   `dvArm(V, s, fwd, abd, elbow, twist, hand)` (radians; fwd ≈ 2.9 is overhead, abd raises out to the side);
-  `spine/head/pelvis` → `dvRot` (rx + pitches forward/nods down, ry + turns to her left, rz + tilts to her left);
+  `spine/head/pelvis` → `dvRot` (rx + pitches forward/nods down, ry + turns to her left, **rz + tilts the top to her
+  RIGHT** — the first pass wrote "to her left" and authored its moves that way; the second pass worked the sign out from
+  three.js's Euler rotation on the rig's identity-rest joints (her left is +x, so a positive turn about +z carries +y
+  toward −x) and flipped rz on every first-pass key, so the data now means what its notes say);
   `pel` → `dvPel(V, x, drop, z)` (drop + lowers the pelvis; the legs bend to keep the feet down); `body` →
   `dvBody(V, x, y, z, yaw)` (her own frame; used only inside a move and always back to 0 by its last count).
 - `c` is the count (0 … counts). `ease` belongs to the segment arriving at that key: `smooth` (smoothstep, the
@@ -88,6 +99,9 @@ longest and firstBeat is that grid's phase. It replaces the loudness estimates i
 - `u-lurch-1 … u-lurch-9` are one family (Key Change): each starts at the notch below, jolts past its own and settles.
 - `u-tango-dip` / `u-tango-dipped` are a lead and a follow; they are registered as two **solo** moves and both appear
   in the routine (the engine's `with`/pair mechanism would copy the lead's move onto the follow, so `with` is not used).
+  The second pass keeps them (unused) and adds the tango as a true pair: `u-tango-lead-walk` / `u-tango-follow-walk`,
+  `u-tango-lead-hold` / `u-tango-ocho` / `u-tango-gancho`, `u-tango-dip-lead` / `u-tango-dip-follow` (each names its
+  `partner`), placed by the `partnering` links (below).
 - Ids all start `u-`; none collides with the 96 names already in `DANCE` (checked against midtown.html).
 
 ## `numbers`
@@ -262,3 +276,176 @@ The generator and checks are outside the repository: `build.py` (writes this fil
 `moves.py` (the library), `numbers.py` (the routines), `extra.py` (scenes, bows, principals), `gen.py` (formations,
 routing, timing, flattening), `posmodel.py`, `verify.py`, `movecheck.py`. Run `python build.py`, then `python verify.py`.
 The scores are read from the Understudy's song folder (read only); lyric sheets were read for structure only.
+(By the second pass `numbers.py`, `posmodel.py` and the first `verify.py` were gone: the first pass can no longer be
+regenerated; the second pass starts from its output.)
+
+The second pass is a post-process on the first pass's file, in the scratchpad's `choreo2/` (it imports the first pass's
+`moves.py` and `gen.py` for their key builders and set obstacles): `sim.py` (a line-for-line Python copy of the page's
+`actCompile` / `actPose` / `undChoreoPaths` / `undChoreoFix`, so positions are checked as the game plays them),
+`moves2.py` (rz fix, humanising, the new moves), `tango.py`, `positions2.py` (fast legs, close passes, overrides),
+`manual.py` (the hand fixes), `carry.py` (carriers to their set-down points), `routines2.py` (the routines), `extras2.py` (gaits, props, band, idles, gags),
+`build2.py` (`python build2.py`, about 4 minutes; `--reuse-positions` skips the position search) and `verify.py`.
+It keeps the first pass's file as `first-pass.json` and always starts from it.
+
+## Second pass (2026-12-20)
+
+What changed in the data (all of it still in the shapes above; nothing the page reads was renamed or removed):
+
+- **Positions.** Every close pass and every override is fixed, measured with a copy of the page's own path model
+  (`sim.py`): no two bodies on one level pass within 0.6 m in view (the wings, |x| > 8.42, are not in view and are
+  reported separately), no leg the choreography writes is faster than 2.2 m/s (so `undChoreoFix` moves nothing), and every
+  override is within 0.6 m of what plays. To do it the second pass sometimes **takes over a blocking point** of the item:
+  a new window `{ from, to, fromPoint: null, toPoint: null, owns: "…" }` exactly around that one point (rule 1 removes it)
+  and a copy of it in `waypoints` marked `fromBlocking: true`, re-timed or moved. Door points (`off`, `door`) are copied
+  as they are. Other edits: walk-through detours (`dwell: 0`), re-timed departures, a body stepping aside for two
+  seconds to let someone past (`note: "steps aside…"`), a few hand fixes (`manual.py`: und-08's exit queue to the SL2 door, und-09, und-10, und-19's crossing round Dot), and — where the carrier is the choreography's to move and the walk fits under 2.2 m/s — a stop at the blocking's set-down point so she puts the prop down where it lives (`note: "sets the … down where it lives"`: the work light, the triangle, the fish tray, the celeste in und-07, wind-machine-2).
+- **Overrides** are recomputed from what plays: one per body per section where she stands more than 0.6 m from the
+  blocking's place at that moment. When she is travelling on the downbeat the record is taken where she arrives
+  (`why` says so). `was` is `null` where the blocking has her off stage.
+- **Moves.** 85 new moves (182 in all), every one with `blendIn` / `blendOut` (s) and the first pass's humanised: the
+  rz sign fixed (above), the head 0.15 count and the wrists 0.1 count behind the body (follow-through), a dip and a
+  gather a quarter count before each accent (preparation), and a fixed small asymmetry (the left elbow a little more
+  bent, the right arm a little more forward). New: listening idles (`u-idle-*`), Dot's arc (`u-dot-frozen`,
+  `-breath-hands`, `-thaw`, `-free`, `-spin`, `-knee-slide`, `-catch`), Lars (`u-lars-preen`, `-flex`, `-point`, `-sulk`,
+  `-kneel`), Sir Reginald conducting (`u-conduct`, `-big`, `-cutoff`, `u-orate-wide`), Sparky and Mist (`u-sparky-goal`,
+  `-elbow`, `u-mist-waft`, `-sigh`), the Critic's foot (`u-critic-tap-1` … `-5`, `u-critic-catch`), the takes and false
+  endings (`u-take-snap`, `u-end-tada`, `-fist`, `-point`, `-jazz`, `-kneel`, `-lean`), the truss gag (`u-truss-careful`,
+  `-hop`, `-hurdle`, `-limbo`, `-trip`: `gait: true`, `crossing: true`), work-song labour (`u-haul-rope`, `u-hammer`,
+  `u-ratchet`, `u-pass-swing`, `u-shoulder-case`), the finale (`u-kick-high`, `u-chasse-turn`, `u-shimmy`, `u-clap-high`,
+  `u-arms-wave`, `u-hip-bump`, `u-picture-high` / `-mid` / `-low`), the tango pair, the band (`u-inst-rest`,
+  `u-guitar-bend`, `u-violin-solo`, `u-drum-hit`, `u-keys-gliss`) and a walk per principal (`u-gait-*`).
+- **Routines.** Rebuilt number by number (`numbers[id].sections[].parts` now hold the second pass's readable routine;
+  the first pass's are kept as `parts1`). The flattened `cast[body].moves` are what plays. New fields on an entry:
+  `look`, `blendIn`, `blendOut`, `gait: true` (a walk cycle or a truss crossing, played while the path moves her),
+  `idle: true` (a listening idle that fills a gap), `truss: n` (the show's n-th crossing). Each body's own lateness
+  (`timing.offsetBeats`, 0 … 0.1 beat) is already added into `canon`, except on gaits.
+- **Bodies the blocking places** but who are on stage during a song now have a cast entry with `windows: []`,
+  `waypoints: []` and only `moves` (`note` says so), so nobody visible stands still. Stage Fright (und-12) has moves only
+  for Dot (anything else there would override the freeze).
+- **The page's own moves by name.** Entries may name the page's instrument moves `guitar`, `guitar-bang`, `bass`,
+  `keys`, `drums`, `violin`, `accordion`, `headbang` (they are in `DANCE`, not in `moves`); `speed` gives the feel
+  (0.5 half time, 2 double time; a drum entry at `speed` 2 is a fill).
+- **Scenes.** Rows with `idle: true` (and `look`) are listening idles for bodies standing at a stop with no `do` (the
+  page's `talk` takes the stops with `do`), so nobody is a statue in the spoken scenes either.
+
+## Second pass: what the page must add
+
+In order of how much they change what is seen. Each is optional in the sense that the file still plays without it.
+
+**A. `look`: eyeline.** An entry (or scene row) with `look` turns her head (and a little of her chest) to a body id or
+a stage point `[x, z]` while the entry plays, on top of the move:
+
+```js
+// after danceApply for actor a at show time T (pose P = a.obj.userData.body.userData.parts)
+function undLook(a, m, T) {                       // m: the active entry with m.look
+  let tx, tz;
+  if (Array.isArray(m.look)) [tx, tz] = m.look;
+  else { const o = ACT.actors.find(q => q.id === m.look); if (!o) return; const p = actPose(o, T); if (!p.visible) return; tx = p.x; tz = p.z; }
+  const me = actPose(a, T), want = Math.atan2(tx - me.x, tz - me.z);            // stage frame, 0 = the house
+  let d = THREE.MathUtils.euclideanModulo(want - me.yaw + Math.PI, 2 * Math.PI) - Math.PI;   // her head's turn, + to her left
+  d = THREE.MathUtils.clamp(d, -1.25, 1.25);
+  const k = undLookEase(a, m, T);                 // 0 → 1 over 0.3 s from the entry's start (and back over 0.3 s at its end)
+  P.head.rotation.y += 0.7 * d * k; P.spine.rotation.y += 0.3 * d * k;
+}
+```
+
+**B. `blendIn` / `blendOut`.** Use the entry's (else its move's) seconds instead of the fixed 0.35 / 0.4 in
+`undKeyMove` (`bin`, `bout`): a strike blends in over 0.18 s, a ballad sway over 0.5 s; gaits 0.2 s each way.
+
+**C. Gait entries.** `gait: true` entries cover exactly the stretches the page's path model walks her (the second pass
+computed them from the same model); play them in place of the page's own walk cycle, at the entry's `speed` (worked
+out from her pace so the feet do not slide: one count a step, steps of about 0.62 m). Or, if the page's procedural walk
+is kept, drive it from `gaits[who]`:
+
+```js
+// gaits[who] (crew / town / band entries list their bodies in `who`); dot switches to gaits.dot.then from und-14
+const g = undGait(a.id, itemId);                       // { stride, cadence, armSwing, armSwingSide?, lean, headPitch, bounce, shoulderTurn }
+walk.strideLength = g.stride; walk.stepsPerMinute = g.cadence;    // the cycle's phase still comes from distance walked
+walk.armSwing = g.armSwing;   if (g.armSwingSide) walk.armSwingOnly = g.armSwingSide;   // Glenda's left arm holds the clipboard
+P.spine.rotation.x += g.lean; P.head.rotation.x += g.headPitch; bodyY += g.bounce * heelStrike(phase);
+P.spine.rotation.y += g.shoulderTurn * Math.sin(2 * Math.PI * phase);
+```
+
+Truss crossings are gait entries too (`truss: n`, the move `u-truss-*`): they are short (about a second at their
+`speed`) and centred on the moment her path crosses the fallen truss; the move lifts her (`body.y`) over it or ducks
+her under the propped high end. Nothing else is needed; a page that wants the feet exact can slow the path by a few
+tenths of a second there.
+
+**D. Partnering (the tango, und-06).** `partnering['und-06'].links[]`: `{ from, to (s into the item), lead, follow,
+frame: 'closed' | 'promenade' | 'giro' | 'dip', offset: { x, z, yaw, orbit? }, weight?, note }`. While a link is active
+the follow is placed and turned from the lead (her own waypoints already carry the same places, so without this she is
+in the right spot but faces the way she walks):
+
+```js
+function undPartner(T) {                                       // after every actor's pose is known, before drawing
+  const P = UNDC.partnering && UNDC.partnering[itemId]; if (!P) return;
+  for (const l of P.links) {
+    const t = T - track.start; if (t < l.from || t > l.to) continue;
+    const L = ACT.actors.find(q => q.id === l.lead), F = ACT.actors.find(q => q.id === l.follow);
+    const lp = L.obj.position, ly = L.obj.rotation.y;          // world; convert the offset from his frame
+    const ox = l.offset.x, oz = l.offset.z;                    // x his left, z his front (metres)
+    const k = undLinkEase(l, t);                               // 0 → 1 over 0.4 s at each end of the link
+    if (l.offset.orbit) { /* giro: keep her where her path has her (she circles him); only turn her to face him */ }
+    else { F.obj.position.x += k * (lp.x + ox * Math.cos(ly) + oz * Math.sin(ly) - F.obj.position.x);
+           F.obj.position.z += k * (lp.z - ox * Math.sin(ly) + oz * Math.cos(ly) - F.obj.position.z); }
+    const face = l.offset.orbit ? Math.atan2(lp.x - F.obj.position.x, lp.z - F.obj.position.z) : ly + l.offset.yaw * Math.PI / 180;
+    F.obj.rotation.y = THREE.MathUtils.lerp(F.obj.rotation.y, face, k);   // (wrap the angle)
+  }
+}
+```
+
+Exempt the pair from `undAvoid` while linked (it already exempts `numbers[].pairs`). The dip (`frame: 'dip'`,
+`weight: 'follow'`): the follow's `u-tango-dip-follow` leans her back over his right arm; the page may add a hand
+contact (his `hand_R` to her spine at 0.35 m up the back, her `hand_R` in his `hand_L`) by IK if it has it; the poses
+are built so the hands are within 0.1 m without it.
+
+**E. Props in hand.** `props.attach[prop]`: `{ hand: 'hand_R' | 'hand_L' | 'both' | 'body' | 'head' | 'none', grip,
+rot, at?, slung, note? }` (grip in the hand's frame, metres; `at` in her frame for `body` props: x her left, y up, z
+forward). `props.kits[item][who]`: the props her moves in that number use (from `moves[id].prop` and, for the page's
+instrument moves, guitar/bass/violin/accordion/sticks). Show a kit prop **for her whole time on stage in that item**
+(from her entrance to her exit, or the item's start/end), never popping in and out between moves: in hand while a move
+with that `prop` plays, at its `slung` place otherwise. The blocking's own carried props (`carriedBy`) win over a kit
+prop of the same kind. `props.setDowns[]` lists every place the blocking puts a carried prop down, with where the
+carrier really is then (`carrierAt`) and the gap; where the gap is over 0.8 m `now` is a point at her feet (0.45 m
+toward the blocking's spot). Ten remain (mostly und-01's procession, where the walk would be faster than 2.2 m/s, and
+the cable coil and Lars's coat): keep the blocking's spot, keep the prop in her hands until she is within 0.8 m of it
+or, if she never is, slide it from her hands to the spot over 0.6 s low over the floor, rather than let it appear
+away from her.
+
+```js
+function undKit(a, T, itemId) {                       // each frame, per visible actor
+  const kit = (UNDC.props.kits[itemId] || {})[a.id] || []; const m = activeEntry(a, T), mv = m && UNDC.moves[m.move];
+  for (const p of kit) {
+    const A = UNDC.props.attach[p], o = kitMesh(a, p);    // one mesh per actor and prop, made once
+    if (mv && mv.prop === p) attachTo(o, A.hand === 'body' ? 'spine' : A.hand, A.grip || A.at, A.rot);
+    else attachSlung(o, A.slung);
+    o.visible = true;
+  }
+}
+```
+
+**F. Breath on holds.** A once-move past its last key holds still; add a breath so a held pose is alive:
+`spine.rotation.x += 0.012 * sin(2π t / 3.6)`, `head.rotation.x -= 0.006 * sin(2π t / 3.6)`, phase per actor
+(`hash(a.id)`). Also under every `idle: true` entry.
+
+**G. `ease` is ignored by the page.** The page's evaluator is a Catmull-Rom through the keys (good); the second pass's
+accent keys are placed a quarter count apart so the spline cannot overshoot far. Nothing to do; noted so nobody
+"fixes" the data toward linear segments.
+
+**H. Nothing to change, for the record.** Moves-only cast entries (`windows: []`, `waypoints: []`) already load
+(`undChoreoRead` takes empty arrays). The new windows with `owns` follow rule 1 unchanged. `overrides[].was` may be
+`null`. Scene rows may carry `idle`, `look`. `band`, `idles`, `timing` and `gags` are for people and tools (a
+rehearsal panel could show `band.songs[id]` as a part sheet); nothing in the page needs them.
+
+## Second pass: verification (`choreo2/verify.py`)
+
+Checks, all against the page's own path model: ids (every body, item and move exists; the page's own instrument moves
+exist in `DANCE`; no new id collides); the move library (complete keys, elbows 0 … 2.6, arms forward ≤ 3.15, spine
+≤ 1.0, head ≤ 1.2, every leg's reach ≤ 0.95 m, loops close, `body` home by the last key, no NaN; the fastest channel and
+the median at 120 bpm reported); the beat grid tiles every song; every entry starts on the grid (`at` on a whole beat,
+the fraction in `canon`) and none overlaps the next; nobody visible stands still without a move for more than a second;
+a move in every section of every song; no two bodies on one level within 0.6 m in view; no choreographed leg over
+2.5 m/s and nothing for `undChoreoFix` to move; choreographed marks inside the stage; every override within 0.6 m of
+what plays (as `actors.und.overrides()` measures); the follow at the link's distance from the lead whenever they stand;
+every prop a move uses has an attachment; scene rows inside their items. Reported, not failed: standing pairs between
+0.6 and 0.9 m, traffic in the wings, and the blocking's set-downs that are far from their carriers.
