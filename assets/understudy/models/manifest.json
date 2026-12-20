@@ -116,7 +116,8 @@
    "authors": "ambientCG (Lennart Demes)",
    "license": "CC0-1.0 (https://docs.ambientcg.com/license/)",
    "maps_note": "ambientCG: Color=sRGB, NormalGL=OpenGL normal, Roughness/Metalness/AO/Opacity greyscale",
-   "suggested_use": "clean aluminium diamond plate tread (case trim, ramps)"
+   "suggested_use": "clean aluminium diamond plate tread (case trim, ramps)",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
   },
   {
    "id": "acg_Metal009",
@@ -161,7 +162,6 @@
     "SheetMetal001_1K-JPG_Color.jpg",
     "SheetMetal001_1K-JPG_Metalness.jpg",
     "SheetMetal001_1K-JPG_NormalGL.jpg",
-    "SheetMetal001_1K-JPG_Opacity.jpg",
     "SheetMetal001_1K-JPG_Roughness.jpg"
    ],
    "resolution": "1024x1024",
@@ -222,7 +222,8 @@
    "authors": "Rob Tuytel",
    "license": "CC0-1.0 (https://polyhaven.com/license)",
    "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
-   "suggested_use": "painted steel panels (tintable)"
+   "suggested_use": "painted steel panels (tintable)",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
   },
   {
    "id": "corrugated_iron",
@@ -239,7 +240,8 @@
    "authors": "Jenelle van Heerden, Dimitrios Savva",
    "license": "CC0-1.0 (https://polyhaven.com/license)",
    "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
-   "suggested_use": "galvanised corrugated steel"
+   "suggested_use": "galvanised corrugated steel",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
   },
   {
    "id": "dirty_carpet",
@@ -273,7 +275,8 @@
    "authors": "Jenelle van Heerden",
    "license": "CC0-1.0 (https://polyhaven.com/license)",
    "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
-   "suggested_use": "arena concrete floor (hero, 2K)"
+   "suggested_use": "arena concrete floor (hero, 2K)",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
   },
   {
    "id": "hangar_concrete_floor",
@@ -290,7 +293,8 @@
    "authors": "Dimitrios Savva",
    "license": "CC0-1.0 (https://polyhaven.com/license)",
    "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
-   "suggested_use": "concrete floor alt"
+   "suggested_use": "concrete floor alt",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
   },
   {
    "id": "hessian_230",
@@ -341,7 +345,8 @@
    "authors": "Dimitrios Savva",
    "license": "CC0-1.0 (https://polyhaven.com/license)",
    "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
-   "suggested_use": "OSB backstage walls, crate lids"
+   "suggested_use": "OSB backstage walls, crate lids",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
   },
   {
    "id": "painted_metal_shutter",
@@ -392,7 +397,8 @@
    "authors": "Rob Tuytel",
    "license": "CC0-1.0 (https://polyhaven.com/license)",
    "maps_note": "Poly Haven: diff=sRGB colour, nor_gl=OpenGL normal (three.js convention), arm=AO(R)/Roughness(G)/Metal(B) - feed same texture to aoMap, roughnessMap, metalnessMap (aoMap needs uv2 in r128)",
-   "suggested_use": "brick walls"
+   "suggested_use": "brick walls",
+   "removed": "2026-12-20 (code review: never used; see CREDITS.md)"
   },
   {
    "id": "rubber_tiles",

@@ -17,6 +17,19 @@ switch that brings the production back. The entries below are kept as they were 
 of the archived `hamilton-set.glb` (this project's own generated brick and wood, `tools/blender/hamilton_set.py`; not ETC's
 geometry). Fetched only when no production is loaded: Jack's own pieces in house 1 wear `set: post` and `set: rail`.
 
+## The Understudy (2026-12-19 on: the shipped production)
+
+- `understudy-*.json` — Jack's own musical as data (running order, set, lighting, blocking, choreography, crew and cast,
+  costumes, house dressing). The project's own work; no lyric is in any file (`docs/superpowers/specs/2026-12-19-the-understudy-design.md`).
+- `understudy/scenery.js` — the set and the house dressing, built in code (the project's own). Its textures and its two models
+  are third-party **CC0 1.0**: every one, with its source and author, is in **`understudy/CREDITS.md`** (and
+  `understudy/models/manifest.json`).
+- `audio/understudy/*.mp3` (41 files) — the production's recordings: the 34 items of the evening and 7 pieces of house music.
+  The repository records them as "original recordings, made for this game" (`.gitignore`, `docs/understudy-show-format.md`);
+  the house music pieces are public-domain compositions (carols, Pachelbel, Beethoven). **Not recorded here: who made the
+  recordings, with what, and on what terms** — Jack to fill in (code review, 2026-12-20). The script's two closing recordings
+  are another band's and are deliberately not in the repository.
+
 ## Third-party models
 
 `midtown-auditorium.glb` — NOT yet wired into the game. Built from `source/midtown/scene.gltf` by

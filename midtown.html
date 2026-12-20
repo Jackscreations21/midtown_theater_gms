@@ -6,9 +6,11 @@
 <title>Midtown House</title>
 <!--
   THE UNDERSTUDY IS THE PRODUCTION (2026-12-19; PRODUCTION_KEY = 'understudy'): Jack's own musical, on the Van Wezel's stage
-  only — house 1 is as with no production. Phase 1 is its evening as sound: house music, Act One's items back to back, a 15
-  minute intermission, Act Two ("THE UNDERSTUDY'S EVENING", after THE SHOW's hooks; assets/understudy-show.json). No set, rig,
-  cues or company yet. ?production=none is the bare page described next; ?production=hamilton is Hamilton as it was.
+  only — house 1 is as with no production. Its evening (THE UNDERSTUDY'S EVENING: house music, Act One, a 15 minute
+  intermission, Act Two; assets/understudy-show.json), its light and air (THE UNDERSTUDY'S LIGHT / AIR), its company and
+  choreography (THE UNDERSTUDY'S COMPANY ON STAGE), costumes (THE UNDERSTUDY'S WARDROBE), the day and the night around the
+  show (THE UNDERSTUDY'S DAY) and its set and house dressing (THE UNDERSTUDY'S SCENERY: assets/understudy/scenery.js).
+  ?production=none is the bare page described next; ?production=hamilton is Hamilton as it was.
   NO PRODUCTION (Jack, 2026-12-19: "can you get rid of all the hamilton stuff and decorations. dont delete them fully
   save them somewhere"; asked how far: "Everywhere in the game"; "THE PRODUCTION SWITCH" below). The page ships with every stage
   bare: no set, no rig, no cue list, no company, no band, no dressing, and nothing on a marquee but the houses' own names. The
@@ -5184,6 +5186,7 @@ function showTrackAudio() {
     if (f.failed) { SHW.audioOn = false; SHW.audioWant = null; return; }   // it could not be fetched: the silent clock
     SHW.audioWant = SHW.lt; undFetch(f); return;
   }
+  if (f.src) SHW.audioNote = '';                             // (a recording that plays: an earlier item's failure note goes)
   if (El.dataset.ti !== String(SHW.ti) || El.dataset.url !== f.url) { El.src = f.url; El.dataset.ti = String(SHW.ti); El.dataset.url = f.url; SHW.audioWant = SHW.lt; }
   else if (El.readyState >= 1) { try { El.currentTime = SHW.lt; } catch (e) { SHW.audioWant = SHW.lt; } }
   else SHW.audioWant = SHW.lt;
@@ -5526,7 +5529,7 @@ buildLightsPanel = () => {
       get tracks() { return SHW.d ? SHW.d.tracks.map(t => ({ id: t.id, title: t.title, len: t.len, start: t.start, pre: t.pre, post: Number.isFinite(t.post) ? t.post : 'open', hold: t.hold, audio: SHW.files.has(t.i) ? SHW.files.get(t.i).name : null })) : []; },
       check: opts => showCheck(opts), matchFiles: files => showMatchFiles(files), parseName: name => { const p = showParseFile({ name, webkitRelativePath: name }); return { disc: p.disc, n: p.n, rest: p.rest }; },
       get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS, production: PRODUCTION ? PRODUCTION.key : null,
-      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); return undState().houseMusic; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR },   // THE UNDERSTUDY'S EVENING
+      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); const s = undState(); return s ? s.houseMusic : null; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR },   // THE UNDERSTUDY'S EVENING
       beatAt: (id, t) => beatAt(id, t), beatTime: (id, b) => beatTime(id, b), get beats() { return BEAT.d; },   // FV: the beat grid
       get announce() { return ANN.d ? { url: ANN.d.url, gap: ANN.d.gap, on: ANN.on, t: ANN.el ? ANN.el.currentTime : null, len: ANN.el ? ANN.el.duration : null, paused: ANN.el ? ANN.el.paused : null } : null; },   // THE ANNOUNCEMENT, for the console
       get exit() { return EXM.d ? { url: EXM.d.url, track: SHW.d.tracks[EXM.d.ti].id, at: EXM.d.at, t: EXM.el ? EXM.el.currentTime : null, paused: EXM.el ? EXM.el.paused : null } : null; },   // THE EXIT MUSIC, for the console
@@ -5617,7 +5620,8 @@ function undFocusClear(L, cues) {
 }
 // Called by showLoad once SHW.d is compiled (show: undShow's second file; null: an ordinary show file — no playlist).
 function undLoaded(show) {
-  undStop(); UND.d = null;
+  if (UND.d) for (const it of UND.d.items) if (it.f) { if (it.f.url) URL.revokeObjectURL(it.f.url); it.f.url = null; it.f.dead = true; }   // a reload: the last load's recordings let go (code review: 44 MB a reload)
+  undStop(); UND.d = null; UND.joinLeft = null;
   if (!show || !show.playlist || !SHW.d) return;
   const pl = show.playlist, D = SHW.d;
   const items = show.tracks.map((t, i) => Object.assign({ i, track: t.id, f: null }, t.und));
@@ -5644,7 +5648,8 @@ function undFetch(f) {
   if (f.url || f.failed) return null;
   if (f.wait) return f.wait;
   f.wait = fetch(f.src).then(r => { if (!r.ok) throw new Error(`${f.src}: HTTP ${r.status}`); return r.blob(); }).then(b => {
-    f.url = URL.createObjectURL(b); f.wait = null;
+    f.wait = null; if (f.dead) return;                               // (landed after a reload: nobody holds this item any more)
+    f.url = URL.createObjectURL(b);
     if (SHW.on && SHW.files.get(SHW.ti) === f) showTrackAudio();   // it was being waited for: the clock goes on with it
     else showUI(true);
   }, e => {
@@ -5657,6 +5662,8 @@ function undFetch(f) {
 function undWarm() {                                         // this item's recording and the next one's, ahead of need
   if (!UND.d || !SHW.on) return;
   for (const i of [SHW.ti, SHW.ti + 1]) { const f = SHW.files.get(i); if (f && f.src && !f.url && !f.wait && !f.failed) undFetch(f); }
+  // only the items about the clock are held (a whole evening is 44 MB of Blobs): the rest let go, fetched again on a seek back
+  if (UND.warmTi !== SHW.ti) { UND.warmTi = SHW.ti; for (const it of UND.d.items) { const f = it.f; if (f && f.url && Math.abs(it.i - SHW.ti) > 1 && SHW.A && SHW.A.dataset.url !== f.url) { URL.revokeObjectURL(f.url); f.url = null; } } }
 }
 // How loud the Van Wezel's show is where the camera stands, 0…1 (1 for a production that is not the Van Wezel's own).
 function undPlace() {
@@ -5719,7 +5726,7 @@ function undMusic(M, restart) {                              // the current piec
     else console.warn('understudy: the house music could not play —', e.message || e.name);
   });
 }
-for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (UND.blocked) { UND.blocked = false; showUI(true); } }, true);
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (UND.blocked) { UND.blocked = false; if (UND.el && UND.mode && UND.el.paused) UND.el.play().catch(() => { /* the next frame tries again */ }); showUI(true); } }, true);   // (play inside the gesture: Safari wants it there — code review)
 function undStop() { UND.mode = null; UND.lvl = 0; UND.wasInt = false; if (UND.el) { UND.el.volume = 0; if (!UND.el.paused) UND.el.pause(); } }
 // ---- the frame's call (beside showTick; real time, not the show's slow-motion dt). → false: nothing here needs a drawn frame
 function undTick(dt) {
@@ -5730,7 +5737,7 @@ function undTick(dt) {
   if (SHW.fileA) { const v = THREE.MathUtils.clamp(SHW.vol * place, 0, 1); if (Math.abs(SHW.fileA.volume - v) > 0.004) SHW.fileA.volume = v; }   // the show's own recording, from where you stand
   // the intermission's clock
   const inInt = undInInt();
-  if (inInt && !UND.wasInt) { UND.left = d.int.seconds; UND.sec = -1; }
+  if (inInt && !UND.wasInt) { UND.left = Number.isFinite(UND.joinLeft) ? UND.joinLeft : d.int.seconds; UND.joinLeft = null; UND.sec = -1; }
   UND.wasInt = inInt;
   if (inInt) {
     UND.left = Math.max(0, UND.left - dt);
@@ -5790,10 +5797,10 @@ async function undCheck() {
   if (!d || !D) return { pass: !SHW_URLS.playlist, none: true, summary: SHW_URLS.playlist ? 'evening: the running order is not loaded yet' : 'evening: this production is not a playlist; nothing to check' };
   const out = []; let fails = 0; const line = (ok, s) => { if (!ok) fails++; out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
   const pl = D.show.playlist, acts = pl.acts || [];
-  line(d.items.length === D.tracks.length && d.items.length === acts.reduce((n, a) => n + a.items.length, 0), `every item a track: ${d.items.length} items, ${D.tracks.length} tracks`);
+  line(d.items.length === D.tracks.length && d.items.length === acts.reduce((n, a) => n + (a.items || []).length, 0), `every item a track: ${d.items.length} items, ${D.tracks.length} tracks`);
   line(new Set(d.items.map(i => i.id)).size === d.items.length, 'item ids unique');
   line(d.items.every(i => D.byTrack.get(i.id) === D.tracks[i.i]), 'every item found by its own id');
-  for (const a of acts) { const sum = a.items.reduce((s, i) => s + (+i.seconds || 0), 0); line(Math.abs(sum - a.seconds) < 0.25, `act ${a.act}: its items add up to ${sum.toFixed(1)} s (the file says ${a.seconds})`); }
+  for (const a of acts) { const sum = (a.items || []).reduce((s, i) => s + (+i.seconds || 0), 0); line(Math.abs(sum - a.seconds) < 0.25, `act ${a.act}: its items add up to ${sum.toFixed(1)} s (the file says ${a.seconds})`); }
   line(acts.every(a => a.items.every((i, k) => k === 0 || i.order > a.items[k - 1].order)), 'each act in running order');
   const holds = D.tracks.filter(t => t.hold);
   line(holds.length === Math.max(0, acts.length - 1) && holds.every(t => t.n === 1 && t.act > 1), `the act break: ${holds.map(t => `${t.id} holds for "${t.hold}"`).join(', ') || 'none'}`);
@@ -5853,7 +5860,7 @@ function undLightLoaded(show) {
 function undHouseK() {
   if (!VW_NATIVE) return null;
   const day = typeof undDayHouse === 'function' ? undDayHouse() : null;   // THE UNDERSTUDY'S DAY: the working light before the house opens, the house up after the show (null: not the day's to say)
-  if (!UNDL.cues.length || !SHW.on) return day;
+  if (!UNDL.cues.length || !SHW.on) return day === null ? null : Math.abs(day);   // (a negative day level is a floor under cues; with no show it is the level: code review)
   const k = UND_LX.out + (1 - UND_LX.out) * Math.pow(UNDL.house, 1.6);   // (a house at 15 % reads dark, not half lit)
   return day === null ? k : day < 0 ? Math.max(k, -day) : day;   // (a negative day level is a floor under the cues: the house coming up after the bows)
 }
@@ -8148,14 +8155,14 @@ function undChoreoPaths() {
   let n = 0;
   for (const a of ACT.actors) {
     if (!a.pathRaw) a.pathRaw = a.path.slice();
-    let P = a.pathRaw.map(p => Object.assign({}, p));
+    let P = a.pathRaw.map(p => Object.assign({}, p)); const hid = [];   // (hid: the blocking's own marks inside a window, kept for Download)
     for (const c of UNDC.cast.get(a.id) || []) {
       for (const w of c.windows) if (w.retimeExit && Number.isFinite(+w.retimeExit.was) && Number.isFinite(+w.retimeExit.shift))   // the file's rule 1: her exit moved later first (und-08's town1: the kazoo in the kazoo bars)
-        for (const p of P) if (String(p.track) === c.track && +p.at >= +w.retimeExit.was - 0.01 && +p.at <= +w.retimeExit.was + 3) { p.at = +(+p.at + +w.retimeExit.shift).toFixed(3); UNDC.retimed = (UNDC.retimed || 0) + 1; }
-      for (const w of c.windows) P = P.filter(p => !(String(p.track) === c.track && +p.at > +w.from && +p.at < +w.to));
+        for (const p of P) if (String(p.track) === c.track && +p.at >= +w.retimeExit.was - 0.01 && +p.at <= +w.retimeExit.was + 3) { if (p.at0 === undefined) p.at0 = p.at; p.at = +(+p.at + +w.retimeExit.shift).toFixed(3); p.atS = p.at; UNDC.retimed = (UNDC.retimed || 0) + 1; }
+      for (const w of c.windows) P = P.filter(p => { const inW = String(p.track) === c.track && +p.at > +w.from && +p.at < +w.to; if (inW) hid.push(p); return !inW; });
       for (const w of c.waypoints) { const q = actCleanWp(Object.assign({}, w, { track: c.track })); q.ch = true; P.push(q); n++; }
     }
-    a.path = P; a.c = null;
+    a.pathHid = hid; a.path = P; a.path = actSorted(a); a.c = null;
   }
   ACT.compiledFor = undefined; ACT.dirty = true; ACT.mv++; UNDC.fixedFor = null;
   return n;
@@ -8244,6 +8251,7 @@ function undAvoid() {
    F. BREATH — a held pose and a listening idle breathe. */
 const U2 = { gaitBy: new Map(), thenAt: null, links: null, kits: null, itemOf: null, byId: null, trT: NaN, tr: null };
 function und2Read(d) {
+  for (const a of ACT.actors) a.headset = undefined;           // (decided again from this file's kits)
   U2.gaitBy = new Map(); U2.links = d && d.partnering || null; U2.kits = d && d.props && d.props.kits || null; U2.byId = null;
   const norm = (g, key) => ({ stride: THREE.MathUtils.clamp(+g.stride || 0.65, 0.4, 0.95), armSwing: THREE.MathUtils.clamp(Number.isFinite(+g.armSwing) ? +g.armSwing : 0.3, 0, 0.6),
     armSwingSide: g.armSwingSide === 'L' || g.armSwingSide === 'R' ? g.armSwingSide : null, lean: THREE.MathUtils.clamp(+g.lean || 0, -0.15, 0.2),
@@ -8560,7 +8568,7 @@ function undKits(a, o, p, T) {
   if (o.visible && RIG.parts && o.userData.body.userData.parts) {
     const tr = undTrackAt(T), item = undItemOf(tr), list = new Map();
     for (let n of (U2.kits && item && U2.kits[item] && U2.kits[item][a.id]) || []) { if (n === 'instrument') n = UKIT_PLAYS[a.id]; if (n && UKIT[n] && n !== 'headset') list.set(n, null); }
-    if (a.headset === undefined) a.headset = !!U2.kits && Object.values(U2.kits).some(k => (k[a.id] || []).includes('headset'));
+    if (a.headset === undefined && U2.kits) a.headset = Object.values(U2.kits).some(k => (k[a.id] || []).includes('headset'));
     if (a.headset) list.set('headset', null);
     for (const pr of ACT.props) { const t = ukitTaken(pr, T); if (t && t[1] === a.id) list.set(t[0], t[2]); }
     const kt = UNDC.kitTest && UNDC.kitTest.who === a.id ? UNDC.kitTest : null;   // (a test: every kit prop on one body, played or slung)
@@ -8686,7 +8694,7 @@ function actSlug(name) {
 // The blocking from its JSON (validated, never thrown): every actor rebuilt.
 function actSetData(d, from) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.actors)) throw new Error('not a blocking file (no "actors" list)');
-  for (const a of ACT.actors) ACT.group.remove(a.obj);
+  for (const a of ACT.actors) { ACT.group.remove(a.obj); if (a.kit) for (const r of a.kit.values()) r.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }   // (the kit's own geometries: its materials are shared — code review)
   ACT.actors = []; ACT.sel = -1; ACT.wsel = -1;
   for (const s of d.actors) {
     if (!s || typeof s !== 'object') continue;
@@ -8702,6 +8710,7 @@ function actSetData(d, from) {
   ACT.file = { format: d.format || 'hamilton-blocking 1', note: d.note || '' }; ACT.raw = d;
   ACT.sel = ACT.actors.length ? 0 : -1;
   ACT.compiledFor = undefined; ACT.dirty = true; ACT.mv++;
+  if (VW_NATIVE && UNDC.cast) undChoreoPaths();              // the choreographer's marks on the new data too (Revert, Load, a draft: code review)
   ACT.note = `${ACT.actors.length} actor${ACT.actors.length === 1 ? '' : 's'}${ACT.props.length ? ` and ${ACT.props.length} prop${ACT.props.length === 1 ? '' : 's'}` : ''} from ${from}`;
   actUI(true); requestRender();
 }
@@ -8717,24 +8726,34 @@ function actCleanWp(w) {
 }
 const actR = (v, d = 3) => +(+v).toFixed(d);
 function actData() {                      // → the JSON object, waypoints in time order, numbers rounded (mm, ms)
-  return {
-    format: 'hamilton-blocking 1',
+  // THE UNDERSTUDY (code review 2026-12-20): its file's own keys (items, bows, doors, …) and each actor's (group, note) are
+  // written back; the choreographer's marks are not (they are its file's), the blocking's own marks inside its windows are,
+  // and an exit the choreography moved later is written at the blocking's time
+  const raw = VW_NATIVE && ACT.raw && typeof ACT.raw === 'object' ? ACT.raw : null, top = {};
+  if (raw) for (const k in raw) if (k !== 'actors' && k !== 'props') top[k] = raw[k];
+  const rawA = id => raw && Array.isArray(raw.actors) ? raw.actors.find(q => q && String(q.id) === id) : null;
+  const wpOut = w => { const o = { track: w.track, at: actR(w.at0 !== undefined && w.at === w.atS ? w.at0 : w.at, 2), x: actR(w.x), z: actR(w.z) };
+    if (w.y !== undefined) o.y = actR(w.y); if (w.dwell !== undefined) o.dwell = actR(w.dwell, 2); if (w.facing !== undefined) o.facing = actR(w.facing, 1); if (w.off) o.off = true;
+    if (w.label) o.label = w.label; if (raw) for (const k of ['do', 'on', 'door']) if (w[k]) o[k] = w[k]; return o; };
+  const wpList = a => raw ? a.path.filter(w => !w.ch).concat(a.pathHid || []).map((w, k) => [w, k]).sort((x, y) => actGT(x[0]) - actGT(y[0]) || x[1] - y[1]).map(x => x[0]) : actSorted(a);
+  return Object.assign(top, {
+    format: raw && raw.format || 'hamilton-blocking 1',
     frame: 'set-local metres: the frame of the set (upstage -z, the house +z, the deck y 0, stage right -x); times on the show clock (album track, seconds into it)',
     model: ACT_URL.model,
     note: (ACT.file && ACT.file.note) || '',
-    actors: ACT.actors.map(a => Object.assign({ id: a.id, name: a.name }, a.label ? { label: a.label } : {}, { color: a.color,
-      path: actSorted(a).map(w => { const o = { track: w.track, at: actR(w.at, 2), x: actR(w.x), z: actR(w.z) };
-        if (w.y !== undefined) o.y = actR(w.y); if (w.dwell !== undefined) o.dwell = actR(w.dwell, 2); if (w.facing !== undefined) o.facing = actR(w.facing, 1); if (w.off) o.off = true;
-        if (w.label) o.label = w.label; return o; }) },
+    actors: ACT.actors.map(a => Object.assign({ id: a.id, name: a.name }, a.label ? { label: a.label } : {}, { color: a.color },
+      (() => { const ra = rawA(a.id), x = {}; if (ra) for (const k in ra) if (!['id', 'name', 'label', 'color', 'path', 'moves'].includes(k)) x[k] = ra[k]; return x; })(),
+      { path: wpList(a).map(wpOut) },
       a.moves && a.moves.some(m => !m.auto) ? { moves: a.moves.filter(m => !m.auto).map(m => Object.assign({}, m, { at: actR(m.at, 2) })).sort((x, y) => actGT(x) - actGT(y)) } : {})),
     ...(ACT.props.length ? { props: ACT.props.map(propData) } : {}),
-  };
+  });
 }
 const actGT = w => { const t = SHW.d && SHW.d.byTrack.get(String(w.track)); return t ? t.start + (+w.at || 0) : 0; };
 function actSorted(a) { return a.path.map((w, k) => [w, k]).sort((x, y) => actGT(x[0]) - actGT(y[0]) || x[1] - y[1]).map(x => x[0]); }
 function actEdited(a) {                   // after any edit: re-sorted, recompiled, redrawn, the draft kept
   if (a) { const w = ACT.wsel >= 0 ? a.path[ACT.wsel] : null; a.path = actSorted(a); ACT.wsel = w ? a.path.indexOf(w) : -1; a.c = actCompile(a); }
   ACT.dirty = true; ACT.helpDirty = true; ACT.mv++;
+  if (VW_NATIVE) ACT.compiledFor = undefined;               // THE UNDERSTUDY: its business (talk, guitar, bows) follows the edited stops
   try { localStorage.setItem(ACT_DRAFT, JSON.stringify(actData())); } catch (e) { /* no storage here: Download keeps it */ }
   ACT.note = 'edited — Download to keep it (a draft is kept in this browser)';
   actUI(true); requestRender();
@@ -9210,8 +9229,12 @@ function actPickMarker(e) {                // → the waypoint index of the mark
 }
 function actPickActor(e) {
   actRay.setFromCamera(actNdcOf(e), camera);
+  actRay.layers.enable(30);                // the parts of a dressed body are drawn on UND_HIDE (30): the ray tests them still (code review 2026-12-20)
   const hits = actRay.intersectObjects(ACT.actors.filter(a => a.obj.visible).map(a => a.obj.userData.body), true);   // the jointed body's parts too (FS)
-  return hits.length ? ACT.actors.findIndex(a => a.id === hits[0].object.userData.actor) : -1;
+  actRay.layers.disable(30);
+  let o = hits.length ? hits[0].object : null;
+  while (o && o.userData.actor === undefined) o = o.parent;   // a prop in her hand: its part names her
+  return o ? ACT.actors.findIndex(a => a.id === o.userData.actor) : -1;
 }
 function actPickFloor(e) {                 // → set-local { x, y (the floor there), z } where the view is clicked, or null
   actRay.setFromCamera(actNdcOf(e), camera);
@@ -9965,7 +9988,8 @@ function cosDress(a, T) {
     if (VW_NATIVE) cosSkin(a, B, P, k);                       // THE UNDERSTUDY: the dressed body drawn as ONE skinned mesh (its parts and pieces kept as its bones)
   }
   const bd = COS.d && COS.d.bodies && COS.d.bodies[a.id];   // THE UNDERSTUDY: her own height and build (a scale on her body)
-  if (bd && Array.isArray(bd.build)) B.scale.set(+bd.build[0] || 1, +bd.build[1] || 1, +bd.build[0] || 1);
+  if (bd && Array.isArray(bd.build)) { B.scale.set(+bd.build[0] || 1, +bd.build[1] || 1, +bd.build[0] || 1); B.userData.built = true; }
+  else if (B.userData.built) { B.scale.set(1, 1, 1); B.userData.built = false; }   // (a file without her build: her own height again — code review)
   if (id && o.visible && COS.looks.get(id).gown) {        // her hands clear of the skirt (every joint was set outright this pose)
     const [u, f] = COS_TUNE.gownArms;
     P.upperarm_L.rotation.z += u; P.upperarm_R.rotation.z -= u; P.forearm_L.rotation.z += f; P.forearm_R.rotation.z -= f;
@@ -10016,6 +10040,7 @@ function cosSkin(a, B, P, k) {
     const R = cosRestAt(), sm = new THREE.SkinnedMesh(cosSkinGeo(k), cosMat());
     sm.name = 'body (one draw)'; sm.userData.rig = true; sm.userData.actor = a.id; sm.userData.piece = true; sm.castShadow = false; sm.receiveShadow = true;
     B.add(sm); sm.bind(new THREE.Skeleton(RIG_NAMES.map(n => P[n]), RIG_NAMES.map(n => new THREE.Matrix4().makeTranslation(-R[n].x, -R[n].y, -R[n].z))), new THREE.Matrix4());
+    sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.45);   // (three 0.160 culls a SkinnedMesh by ITS sphere, computed once from the first pose; the geometry's is not read — code review)
     a.skinMesh = sm;
   }
   a.skinMesh.geometry = cosSkinGeo(k); a.skinMesh.visible = true;
@@ -22438,7 +22463,7 @@ function undCastColour(p) { const a = ACT.actors.find(x => x.id === p.id); retur
 // the pose at day time d (seconds): { x, y, z, yaw, speed, dist, visible, move }
 const udP = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, dist: 0, visible: false, move: null, T: 0, turn: 0, turnK: 1 };
 function undPersonPose(c, d) {
-  const S = c.segs, o = udP; o.visible = d >= c.first; o.move = null; o.turn = 0; o.turnK = 1; o.T = d;
+  const S = c.segs, o = udP; o.visible = d >= c.first; o.move = null; o.turn = 0; o.turnK = 1; o.T = d; o.seg = null; o.rise = 0;
   let s = S[S.length - 1]; for (const q of S) if (d < q.t1) { s = q; break; }
   if (s.gone) { o.visible = false; [o.x, o.y, o.z] = s.at; o.speed = 0; o.dist = 0; return o; }   // gone home (THE UNDERSTUDY'S NIGHT)
   o.seg = s;
@@ -22612,7 +22637,9 @@ function undDayTick(dt) {
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
   undNightPhase();                                                 // THE UNDERSTUDY'S NIGHT: from the end of the bows the day runs on past the show
-  if (UDAY.phase === 'after') { if (UDAY.rate > 0) UDAY.am = Math.min(UND_NIGHT.end, UDAY.am + dt * UDAY.rate / 60); undNightTick(); }
+  if (UDAY.phase === 'after') { if (UDAY.rate > 0) UDAY.am = Math.min(UND_NIGHT.end, UDAY.am + dt * UDAY.rate / 60); undNightTick();
+    if (UDAY.mode === 'schedule' && UDAY.am >= UND_NIGHT.end && UDAY.schedFile) {   // schedule mode: the night done, the next performance's day begins (code review: it stayed in the night)
+      const S = undSchedPick(UDAY.schedFile, Date.now()); if (S && S.p.id !== UDAY.schedSync && S.curtain - Date.now() > 0) { UDAY.phase = 'before'; UDAY.ghostWant = undefined; ACT.dirty = true; } } }
   else if (UDAY.mode === 'schedule') undSchedTick();
   else if (!undShowRunning() && UDAY.rate > 0) UDAY.mb = Math.max(0, UDAY.mb - dt * UDAY.rate / 60);
   if (undShowRunning() && UDAY.mb > 0) UDAY.mb = 0;                 // the show is on: everyone is where the show needs them
@@ -22716,12 +22743,12 @@ function undSchedTick() {
   if (mb > 0) { if (!undShowRunning()) UDAY.mb = THREE.MathUtils.clamp(undSchedMb(mb, S.calls), 0, UND_DAY.max); UDAY.schedSync = null; return; }
   // from the curtain: the show where it would be (once, when the page finds itself past it), else it runs by itself
   if (UDAY.schedSync === S.p.id || !SHW.d || !UND.d) return;
-  UDAY.schedSync = S.p.id;
   const w = undSchedShowAt((now - S.curtain) / 1000); if (!w) return;
-  if (w.after) { if (now < S.p.end || w.am < UND_NIGHT.end) undNightStart(Math.min(UND_NIGHT.end, w.am)); return; }
-  if (!UDAY.autoStart && mb < -1) return;                          // (not asked to start it: the stage manager's GO)
+  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) undNightStart(Math.min(UND_NIGHT.end, w.am)); return; }
+  if (!UDAY.autoStart) return;                                     // (not asked to start it: the stage manager's GO; ticked later, it starts where it would be — code review)
+  UDAY.schedSync = S.p.id;
   UDAY.mb = 0; showStart(false);
-  if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(false); UND.left = w.left; }
+  if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(false); UND.joinLeft = w.left; }   // (the interval's own entry takes it: it reset the countdown to the full 15 minutes)
   else { showSeek(w.id, w.sec); showPause(false); }
 }
 // ---- the Day panel (beside the Show panel's button)
@@ -22941,11 +22968,13 @@ function undDaySound(m, ok) {
     UDSC.el.volume = THREE.MathUtils.clamp(S.gain * vol, 0, 1);
   } else if (UDSC.el && !UDSC.el.paused) UDSC.el.pause();
 }
+// (a hidden tab draws no frame, so nothing above runs to stop them: the line check's noise and the band's verse went on — code review)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (UDSC.ng) UDSC.ng.gain.value = 0; if (UDSC.el && !UDSC.el.paused) UDSC.el.pause(); });
 // ---- THE NIGHT: its phase (from the end of the bows), its plan, its clock
 function undNightEnd() { const d = SHW.d; if (!SHW.on || !d) return false; const last = d.tracks.length - 1; return SHW.ti === last && SHW.lt >= d.tracks[last].len + 17; }   // (THE AUDIENCE's own "leaving" moment)
 function undNightPhase() {
   if (UDAY.phase !== 'after' && undNightEnd()) undNightStart();
-  else if (UDAY.phase === 'after' && SHW.on && !undNightEnd() && UDAY.am < UND_NIGHT.stop) { UDAY.phase = 'before'; UDAY.ghostWant = undefined; ACT.dirty = true; }   // the show sought back before its end
+  else if (UDAY.phase === 'after' && SHW.on && !undNightEnd()) { UDAY.phase = 'before'; UDAY.mb = 0; UDAY.ghostWant = undefined; ACT.dirty = true; }   // the show sought back before its end, or started again after the board closed it
 }
 function undNightStart(am = 0) {
   UDAY.phase = 'after'; UDAY.am = am; UDAY.stopped = false; UDAY.ghostWant = undefined; UDAY.ghostT = null; UDAY.mb = 0;
@@ -23047,7 +23076,7 @@ function undScenLoad() {
   if (USC.loading || !PRODUCTION || !PRODUCTION.scenery) return;
   USC.loading = true;
   const s = document.createElement('script'); s.src = PRODUCTION.scenery;
-  s.onload = () => { USC.loaded = true; }; s.onerror = () => { USC.err = `${PRODUCTION.scenery}: not loaded`; console.warn('scenery:', USC.err); };
+  s.onload = () => { USC.loaded = true; if (!window.UNDERSTUDY_SCENERY) { USC.err = `${PRODUCTION.scenery}: loaded, but it built no UNDERSTUDY_SCENERY`; console.warn('scenery:', USC.err); } }; s.onerror = () => { USC.err = `${PRODUCTION.scenery}: not loaded`; console.warn('scenery:', USC.err); };
   document.head.append(s);
 }
 function undScenBuild() {
@@ -23064,7 +23093,7 @@ function undScenBuild() {
   // materials want it: the printed banners, screens and signs glowed at full through a blackout; a lit one takes the engine's light)
   const collect = () => A.group.traverse(o => { if (!(o.isMesh || o.isInstancedMesh) || o.userData.lamp) return; const z = zoneOf(o); for (const m of [].concat(o.material)) if (m && m.color && m.isMeshBasicMaterial && m.blending !== THREE.AdditiveBlending && !USC.mats.house.has(m) && !USC.mats.stage.has(m)) USC.mats[z].set(m, m.color.clone()); });
   collect();
-  if (A.ready) A.ready.then(() => { collect(); USC.kS = USC.kH = -1; colliderStale(); }, () => {});
+  if (A.ready) A.ready.then(() => { collect(); USC.kS = USC.kH = -1; USC.moves = null; colliderStale(); }, () => {});   // (the movers sampled again once the models are in)
   for (const e of A.lights) e.level0 = e.level;
   colliderStale();
   console.info(`scenery: built in ${USC.buildMs.toFixed(0)} ms — ${A.lights.length} lamps, ${A.movers.length} movers, ${Object.keys(A.pieces).length} pieces`);
@@ -23096,6 +23125,11 @@ function undScenTick(dt) {
   let moved = false;
   if (W.s !== USC.state) { if (W.s === 'intermission' && !/^(trussFall|intermission)$/.test(USC.state || '') && !undNightOn()) { A.setState('trussFall'); A._falling = false; A.setTrussFall(1); }   // (a seek into the interval: the truss down first — the scenery's note, 2026-12-20)
     A.setState(W.s); USC.state = W.s; moved = true; USC.ip = -1; }
+  if (W.s === 'act1') {                                            // events.truss: in low for scene 9 (7.4 → 3.4 over its seconds) on the clock (code review: never flown, it jumped 4 m at the snap)
+    const ev = USC.trussEv || (USC.trussEv = (() => { const e = (A.events && A.events.truss && A.events.truss[0]) || { track: 'und-09', at: 171.84, trim: 3.4, seconds: 7 }; return { track: String(e.track), at: +e.at || 0, trim: +e.trim || 3.4, sec: Math.max(0.1, +e.seconds || 7) }; })());
+    const tr = SHW.d.byTrack.get(ev.track), k = tr ? THREE.MathUtils.clamp((showT() - (tr.start + ev.at)) / ev.sec, 0, 1) : 0, y = 7.4 + (ev.trim - 7.4) * k * k * (3 - 2 * k);
+    if (Math.abs(y - (USC.trim ?? -1)) > 1e-4) { USC.trim = y; A.setTrussTrim(y); }
+  } else USC.trim = null;
   if (W.s === 'trussFall') { A._falling = false; A.setTrussFall(W.u); if (W.u >= 1 && USC.fallen !== true) { USC.fallen = true; moved = true; } else if (W.u < 1) USC.fallen = false; }
   if (W.s === 'intermission' && Math.abs(W.ip - USC.ip) > 1e-5) { A.intermissionProgress = W.ip; USC.ip = W.ip; if (Math.abs(W.ip - USC.lastCol) > UND_SCEN.reCollide) moved = true; }
   if (moved) { USC.lastCol = USC.ip; colliderStale(); }
@@ -23148,7 +23182,7 @@ function undScenCrew(W) {
   if (!USC.moves) undScenSample();
   const T = W.ip * 900, lead = UND_SCEN.lead, vis = !!(vwBack && vwBack.shown);
   USC.roles.forEach((role, ri) => {
-    const c = crew[ri % crew.length]; if (!c) return;
+    const c = crew.find(q => q.p.id === role) || crew[ri % crew.length]; if (!c) return;   // the role's own person (the list's index put the SM on the wagons: code review)
     // her movers in TIME order (the file's order let `next` and `last` pick a later piece over an earlier one: 8–20 m jumps in
     // the watch-through); a flown or snapped piece in a deck role's list is not walked with
     const all = USC.moves.filter(x => x.who.includes(role)).sort((a, b) => a.t0 - b.t0), mine = all.every(x => x.fly) ? all : all.filter(x => !x.fly);
@@ -23175,7 +23209,7 @@ function undScenCrew(W) {
       if (d > mx) { const f = mx / d; at = [sp.p[0] + dx * f, sp.p[1] + dy * Math.min(1, f * 1.5), sp.p[2] + dz * f]; face = Math.atan2(dx, dz); speed = Math.max(speed, UND_SCEN.walk); work = false; } }
     c.scen = { T, p: at.slice() };
     c.change = true; const g = c.g; g.visible = vis; if (!vis) return;
-    undDayDress(c); g.position.set(at[0], at[1], at[2]); g.rotation.set(0, face ?? 0, 0);
+    undDayDress(c, undDayD()); c.at = c.at || [0, 0, 0]; c.at[0] = at[0]; c.at[1] = at[1]; c.at[2] = at[2]; c.in = true; g.position.set(at[0], at[1], at[2]); g.rotation.set(0, face ?? 0, 0);   // her clothes for the hour; the pass door sees her
     uscQ.speed = speed; uscQ.dist = T * Math.min(1.4, speed); uscQ.T = T;
     rigAnimate(uscQ, g);
     if (work) {                                                              // hands on it: a line hauled, a piece unclamped
@@ -23188,9 +23222,10 @@ function undScenCheck() {
   if (!VW_NATIVE || !PRODUCTION.scenery) return { pass: true, none: true, summary: 'scenery: none for this production' };
   if (!USC.built) return { pass: false, summary: `scenery: not built (${USC.err || 'loading'})` };
   let own = null; try { own = USC.api.check(); } catch (e) { own = { pass: false, errors: [String(e.message || e)] }; }
-  const st = USC.api.stats();
-  return { pass: own.pass !== false, own: { pass: own.pass, errors: (own.errors || []).slice(0, 8), warnings: (own.warnings || []).slice(0, 8) }, stats: st, state: USC.state, ms: +USC.ms.toFixed(2),
-    summary: `scenery: ${own.pass !== false ? 'PASS' : 'FAIL'} — ${st.triangles} triangles, ${st.meshes} meshes, ${st.textureMB} MB of textures, state ${USC.state}` };
+  USC.trim = null;                                                  // (its check sets states: the truss's trim is put back from the clock on the next frame)
+  const st = own.stats || USC.api.stats();                          // (its own: both acts, the set shown — code review)
+  return { pass: own.ok !== false && own.pass !== false, own: { pass: own.ok !== false && own.pass !== false, errors: (own.errors || []).slice(0, 8), warnings: (own.warnings || []).slice(0, 8) }, stats: st, state: USC.state, ms: +USC.ms.toFixed(2),
+    summary: `scenery: ${own.ok !== false && own.pass !== false ? 'PASS' : 'FAIL'} — ${st.triangles} triangles, ${st.meshes} meshes, ${st.textureMB} MB of textures, state ${USC.state}` };
 }
 /* ---------------------------------------------------------------- THE THIRD HOUSE: THE CREW
    Jack (2026-10-25): "make it so when you call 5 minuets thew people walk from backastage to the lgithing booth and the spot

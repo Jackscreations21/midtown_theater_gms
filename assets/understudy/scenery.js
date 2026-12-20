@@ -106,29 +106,23 @@ function build(THREE, opts) {
   // the texture sets: [folder, diffuse, normal, arm-or-null, roughness-or-null, metalness-or-null, ao-or-null]
   var SETS = {
     plywood: ['plywood', 'plywood_diff_1k.jpg', 'plywood_nor_gl_1k.jpg', 'plywood_arm_1k.jpg'],
-    osb: ['oriented_strand_board', 'oriented_strand_board_diff_1k.jpg', 'oriented_strand_board_nor_gl_1k.jpg', 'oriented_strand_board_arm_1k.jpg'],
     planksBlack: ['black_painted_planks', 'black_painted_planks_diff_2k.jpg', 'black_painted_planks_nor_gl_2k.jpg', 'black_painted_planks_arm_2k.jpg'],
     woodWorn: ['wood_floor_worn', 'wood_floor_worn_diff_2k.jpg', 'wood_floor_worn_nor_gl_2k.jpg', 'wood_floor_worn_arm_2k.jpg'],
-    corrugated: ['corrugated_iron', 'corrugated_iron_diff_1k.jpg', 'corrugated_iron_nor_gl_1k.jpg', 'corrugated_iron_arm_1k.jpg'],
     shutter: ['painted_metal_shutter', 'painted_metal_shutter_diff_1k.jpg', 'painted_metal_shutter_nor_gl_1k.jpg', 'painted_metal_shutter_arm_1k.jpg'],
-    bluePlate: ['blue_metal_plate', 'blue_metal_plate_diff_1k.jpg', 'blue_metal_plate_nor_gl_1k.jpg', 'blue_metal_plate_arm_1k.jpg'],
     greenPlate: ['metal_plate', 'metal_plate_diff_1k.jpg', 'metal_plate_nor_gl_1k.jpg', 'metal_plate_arm_1k.jpg'],
     rubberTiles: ['rubber_tiles', 'rubber_tiles_diff_1k.jpg', 'rubber_tiles_nor_gl_1k.jpg', 'rubber_tiles_arm_1k.jpg'],
-    concrete: ['garage_floor', 'garage_floor_diff_2k.jpg', 'garage_floor_nor_gl_2k.jpg', 'garage_floor_arm_2k.jpg'],
-    hangar: ['hangar_concrete_floor', 'hangar_concrete_floor_diff_1k.jpg', 'hangar_concrete_floor_nor_gl_1k.jpg', 'hangar_concrete_floor_arm_1k.jpg'],
     hessian: ['hessian_230', 'hessian_230_diff_1k.jpg', 'hessian_230_nor_gl_1k.jpg', 'hessian_230_arm_1k.jpg'],
     carpet: ['dirty_carpet', 'dirty_carpet_diff_1k.jpg', 'dirty_carpet_nor_gl_1k.jpg', 'dirty_carpet_arm_1k.jpg'],
     velour: ['velour_velvet', 'velour_velvet_diff_1k.jpg', 'velour_velvet_nor_gl_1k.jpg', 'velour_velvet_arm_1k.jpg'],
-    brick: ['red_brick', 'red_brick_diff_1k.jpg', 'red_brick_nor_gl_1k.jpg', 'red_brick_arm_1k.jpg'],
     block: ['acg_Bricks088', 'Bricks088_1K-JPG_Color.jpg', 'Bricks088_1K-JPG_NormalGL.jpg', null, 'Bricks088_1K-JPG_Roughness.jpg', null, 'Bricks088_1K-JPG_AmbientOcclusion.jpg'],
-    diamond: ['acg_DiamondPlate008A', 'DiamondPlate008A_1K-JPG_Color.jpg', 'DiamondPlate008A_1K-JPG_NormalGL.jpg', null, 'DiamondPlate008A_1K-JPG_Roughness.jpg', 'DiamondPlate008A_1K-JPG_Metalness.jpg', 'DiamondPlate008A_1K-JPG_AmbientOcclusion.jpg'],
     brushed: ['acg_Metal009', 'Metal009_1K-JPG_Color.jpg', 'Metal009_1K-JPG_NormalGL.jpg', null, 'Metal009_1K-JPG_Roughness.jpg', 'Metal009_1K-JPG_Metalness.jpg', null],
     rubber: ['acg_Rubber004', 'Rubber004_1K-JPG_Color.jpg', 'Rubber004_1K-JPG_NormalGL.jpg', null, 'Rubber004_1K-JPG_Roughness.jpg', null, null],
     perforated: ['acg_SheetMetal001', 'SheetMetal001_1K-JPG_Color.jpg', 'SheetMetal001_1K-JPG_NormalGL.jpg', null, 'SheetMetal001_1K-JPG_Roughness.jpg', 'SheetMetal001_1K-JPG_Metalness.jpg', null],
     snow: ['acg_Snow014', 'Snow014_1K-JPG_Color.jpg', 'Snow014_1K-JPG_NormalGL.jpg', null, 'Snow014_1K-JPG_Roughness.jpg', null, 'Snow014_1K-JPG_AmbientOcclusion.jpg'],
   };
   var USE_FILES = opts.textures !== false;
-  // the sets this file uses (only these are fetched): the others in SETS are listed for whoever dresses more
+  // the sets this file uses (only these are fetched). (2026-12-20, code review: seven sets nothing used — osb, corrugated, bluePlate,
+  // concrete, hangar, brick, diamond — were taken out with their 22 MB of files; assets/understudy/CREDITS.md still names their sources)
   var USED_SETS = { plywood: 1, planksBlack: 1, woodWorn: 1, shutter: 1, block: 1, hessian: 1, carpet: 1, velour: 1, rubberTiles: 1, brushed: 1, rubber: 1, perforated: 1, snow: 1 };
   function setMaps(name) {                                         // { map, normalMap, roughnessMap, metalnessMap, aoMap } for a set
     var s = SETS[name], f = 'textures/' + s[0] + '/', r = {}, L = HERO_TEX[name] ? 1024 : 512;
@@ -567,6 +561,7 @@ function build(THREE, opts) {
      stand-in); the stand-in (a group) is hidden when the model lands. */
   function upgrade(id, standIn, parent, fit) {
     var p = model(id); if (!p) return;
+    if (standIn) standIn.userData.live = true;                                 // not baked: a baked stand-in could not be hidden when the model lands (code review)
     p.then(function (sc) {
       if (!sc) return;
       var o = fit(sc); if (!o) return;
@@ -3727,7 +3722,7 @@ function build(THREE, opts) {
     if (s !== api.state && s !== 'bows') Object.keys(PLATS).forEach(function (k) { PLATS[k].override = false; });   // a new state starts from the set's own heights
     api.state = s; ROOT.visible = s !== 'bare';
     unfreeze();
-    if (s === 'preshow' || s === 'act1') { api._falling = false; applyT(0); trussPose(s === 'preshow' ? 7.4 : TRUSS.trim, 0); setDock(s === 'preshow' ? 0 : DOCK.u); act(1); api.setPlow(s === 'preshow' ? 0 : DOCK.plow); }
+    if (s === 'preshow' || s === 'act1') { api._falling = false; applyT(0); trussPose(7.4, 0); setDock(s === 'preshow' ? 0 : DOCK.u); act(1); api.setPlow(s === 'preshow' ? 0 : 1); }   // (Act One from its own top: the truss at its trim, the plow parked — not read back from what the last state left; the page flies the truss in on its clock: setTrussTrim)
     else if (s === 'trussFall') { applyT(0); api._falling = true; api._fallT = 0; if (TRUSS.trim > 6) TRUSS.trim = 3.4; trussPose(TRUSS.trim, 0); act(1); }
     else if (s === 'intermission') { api._falling = false; trussPose(TRUSS.trim, 1); setDock(DOCK.u0 || 0); applyT(api._ip * INTERVAL); act(2); }
     else if (s === 'act2' || s === 'bows') { api._falling = false; trussPose(TRUSS.trim, 1); applyT(INTERVAL); act(2); }
@@ -3816,13 +3811,16 @@ function build(THREE, opts) {
       for (var k in bad) err(bad[k]);
     })();
 
-    var draws = {}; ['act1', 'act2'].forEach(function (st) { api.setState(st); draws[st] = countScene().drawn; }); api.setState('intermission'); api.intermissionProgress = 0.5; draws.intermission = countScene().drawn;
+    // (code review 2026-12-20: measured in each act with the set shown — at the call it may be hidden, e.g. the camera in another house)
+    var draws = {}, rootVis = ROOT.visible; ['act1', 'act2'].forEach(function (st) { api.setState(st); ROOT.visible = true; var cs = countScene(); draws[st] = cs.drawn;
+      out.stats.triangles = Math.max(st === 'act1' ? 0 : out.stats.triangles, cs.triangles); out.stats.textureMB = Math.max(st === 'act1' ? 0 : out.stats.textureMB, cs.textureMB); out.stats.textures = Math.max(st === 'act1' ? 0 : out.stats.textures, cs.textures); });
+    api.setState('intermission'); ROOT.visible = true; api.intermissionProgress = 0.5; draws.intermission = countScene().drawn;
     out.draws = draws; out.stats.meshes = Math.max(draws.act1, draws.act2);
     if (out.stats.triangles > 400000) err('over the triangle budget: ' + out.stats.triangles + ' (400k)');
     if (out.stats.textureMB > 80) err('over the texture budget: ' + out.stats.textureMB + ' MB (80)');
     if (out.stats.meshes > 500) err('over the draw budget: ' + out.stats.meshes + ' meshes drawn in an act (500)');
     // restore
-    api._ip = keepIp; api.setState(keepState); if (keepState === 'trussFall') trussPose(TRUSS.trim, keepFall);
+    api._ip = keepIp; api.setState(keepState); ROOT.visible = rootVis && api.state !== 'bare'; if (keepState === 'trussFall') trussPose(TRUSS.trim, keepFall);
     return out;
   };
 

@@ -1,6 +1,6 @@
 # The Understudy - third-party assets
 
-> **Kept in the repository:** of the models listed below, only `metal_office_desk` and `plastic_monobloc_chair_01` are used by the scenery and kept. The other model entries record what was evaluated and then removed (2026-12-19) to keep the repository small. All texture sets are kept.
+> **Kept in the repository:** of the models listed below, only `metal_office_desk` and `plastic_monobloc_chair_01` are used by the scenery and kept. The other model entries record what was evaluated and then removed (2026-12-19) to keep the repository small. Of the texture sets, seven were never used and were removed on 2026-12-20 (code review): `acg_DiamondPlate008A`, `blue_metal_plate`, `corrugated_iron`, `garage_floor`, `hangar_concrete_floor`, `oriented_strand_board`, `red_brick`, and `acg_SheetMetal001`'s Opacity map; their rows stay below as the record. Every other texture set is kept and used.
 
 Every file under `assets/understudy/models/` and `assets/understudy/textures/` is **CC0 1.0 Universal** (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/). No attribution is legally required; it is given here anyway.
 
