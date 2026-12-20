@@ -342,6 +342,8 @@
    "label": "Dot, Act Two: Lars's borrowed stage coat, far too big (ankle-length fur)",
    "coat": "#6b4a30",
    "tails": "long",
+   "hemAt": 0.14,
+   "fur": true,
    "facing": "#9a7a56",
    "cuffs": "#9a7a56",
    "vest": "#18191b",

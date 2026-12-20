@@ -4283,6 +4283,7 @@ function build(THREE, opts) {
     // the letters move with the cloth they are sewn to: each its own copy of its atlas material (the same page: no new texture)
     dcs.forEach(function (dm) { var U2 = Object.assign({}, CU, { uCOff: { value: dm.position.clone() } }); dm.material = clothPatch(keep(dm.material.clone()), U2); });
     g.userData.live = true;                                                     // (never baked into another piece; it moves)
+    g.userData.noCollide = true;                                                // (nor in the page's fixed collision grid: flown out it stood in the FOH beams — polish round 2)
     api.showCurtain = 1;
     var CM = { u: 1, t: 0, sway: 0, given: false };
     api.setShowCurtain = function (u) { u = Math.max(0, Math.min(1, +u || 0)); api.showCurtain = u; g.position.y = SHOWC.fly * (1 - u); return api; };

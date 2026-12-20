@@ -2693,5 +2693,30 @@ include the place a failure would show — the corridor behind the house, not on
   (db + 0.08 … 0.10). Put a dressing plane in front of the face it dresses, and look at it.
 - **`MIDTOWN.lx.check()` depends on what has been shown before it** (73 / 73 on a fresh load; 34 / 73 after the camera has been in
   the Van Wezel's stalls or after `scenery.check()` has run — the same at ea358a2 and 75db326): the FOH pros-pipe units then land
-  ~2.6 m from the lens on something at y ≈ 8 over the proscenium. Not a regression of the lag pass, not found yet; run it first on a
-  fresh load.
+  ~2.6 m from the lens on something at y ≈ 8 over the proscenium. Not a regression of the lag pass. **Found in polish round 2**: the
+  collision grid built without the stage's set (see that round below).
+
+## From the Understudy's polish round 2 (2026-12-20)
+
+- **A gate that hides a group by `.visible` takes it out of the collision grid at the next rebuild — and puts nothing back until
+  one.** The Understudy's scenery root is hidden while the camera is outside the hall; the page loads outside, so the grid was
+  built without the stage's set (1.07 M triangles instead of 1.42 M) and the pools landed through the dock and the risers until
+  something else rebuilt it. `lx.check()`'s scale step rebuilds it (placeSet), so the check read 34 / 73 "back at real size it lands
+  2.6 m from where it did" — that was the before/after of two different grids, not a scale fault. A gate-hidden group is now
+  `userData.gateHidden` (colliderMeshes treats the stage under it as shown). Do NOT let the house dressing in the same way: the
+  audience finds its rows' walkway floors on the grid at load (14 → 12 / 14 with it in).
+- **Moving scenery is not a fixed surface.** The show curtain flown out at 8 m stood in the FOH pros pipe's beams in the grid;
+  `userData.noCollide` (on the piece or a parent) keeps a flown / travelling piece out.
+- **To find what a beam lands on, raycast the scene from the lens** (`lens.matrixWorld`: origin col 3, beam −col 2) with a
+  `Raycaster` whose `camera` is set (Sprites throw without it) and print each hit's parent chain. The grid stores triangles only.
+- **`MIDTOWN.show.pause()` toggles.** A capture helper that calls it unconditionally resumes a paused show every other call — A/B
+  pictures taken "at the same moment" then differ in pose. Pause only `if (MIDTOWN.show.state.playing)`.
+- **Extra bones in a dressed body's skeleton are free** (one bone texture per skeleton; the shader is unchanged): THE SWING adds four
+  sway bones, children of the part a loose thing hangs from, with their own boneInverse at the pivot; loose vertices share their weight
+  between their part and the sway bone. `actors.check()` compares only RIG_NAMES parts, but keep anything on a bone a pure function
+  of T anyway (sample the pure pose at T − jΔ, never last frame).
+- **A turn on the spot is walking too, for the foot lock.** The tango follow turned 1.2 rad/s with 0.1 m/s of travel: her distance
+  walked barely moved, her planted feet twisted under her, and her speed hovering round the gait's fade made the lock jump 1–15 m/s.
+  Count radians × a foot's arc (UND_PIVOT.r) into the distance and the speed.
+- **A shader attribute a geometry may lack needs a default** (`material.defaultAttributeValues.aFur = [0]`): a disabled attribute
+  array reads whatever generic value the slot last had from another program.

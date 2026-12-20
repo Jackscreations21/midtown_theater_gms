@@ -6,15 +6,27 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
-- **NEWEST: The Understudy, the clean-up round and the lag pass (2026-12-20; same branch, uncommitted; TRAPS "the lag pass";
+- **NEWEST: The Understudy, polish round 2 (2026-12-20; same branch, uncommitted; TRAPS "polish round 2"; pictures
+  `.claude/progress-shots/polish2/`; `.claude/handoffs/looks-people.md`).** Hair and loose clothes swing (THE SWING: four sway
+  bones in each dressed body's skeleton, a damped spring on her pure travel — no new draws, seek-safe, `MIDTOWN.actors.swing`);
+  Dot's Act Two coat is fur and ankle-length (THE FUR, in the costumes' own shader; `fur` / `hemAt` in the costume file); the
+  tango's promenade pivot at 32.0–32.9 s steps round (foot blips 15 m/s → 1.4); a body's shadow laid on the deck from her key
+  (special or FOH) in the out pass; `lx.check()` 34 / 73 FOUND and fixed (the stage's set was missing from the collision grid when
+  the page loaded outside the hall; the show curtain kept out of the grid). Checks: show, lx 73/73 (also after scenery.check and
+  after the camera in the stalls), actors (seek-eq), walls, evenCheck, vanWezel, production, day, scenery, audience 14/14,
+  costumes — all PASS, console clean. Act Two ~53 fps at the lag pass's view (swing + fur cost ~3 fps). **Open:** the coat tails
+  read as a pale flat panel side-on; the fur barely reads from the stalls; other tango blips at link starts (30.1–30.4, 42.3,
+  82.4, 98.3 s: up to 30 m/s, there before this round); load time (item 6) not started; `?production=hamilton` not re-run;
+  motion judged from strips only.
+- **The Understudy, the clean-up round and the lag pass (2026-12-20; same branch, uncommitted; TRAPS "the lag pass";
   pictures `.claude/progress-shots/polish/`).** Measured on the RTX 5060 (headless D3D11, 1920 × 1080, vsync off): the show was
   CPU-bound on draw calls (3,500 a frame). Now ~2,100: the day's people one skinned mesh each (were 16–19 draws), the stage door's
   boxes merged, no second matrix walk, a cast budget for the rock layer's heads, no program churn from shared/two-sided materials,
   shaders warmed in the background (the first Play froze ~5 s, now ~0.9 s). Act Two ~38 → ~52 fps, Act One ~49 → ~58, preshow
   53 → 69. An automatic step-down under 40 fps (`MIDTOWN.perf`, the readout bottom right). Polish: the lobby bar (bottles, mirror,
   pendant pools, glass that reads), faces (features only over the head: no patches; pale skin's eyes), the encore's last hit
-  coloured (sat 0.25 → 0.44), the merch slatwall and coat rails moved (audience 14 / 14). **Open:** `lx.check()` reads 34 / 73
-  depending on the camera's zone, at ea358a2 too (TRAPS) — not found; the idle clip under the choreography still off (0.67 rad);
+  coloured (sat 0.25 → 0.44), the merch slatwall and coat rails moved (audience 14 / 14). **Open:** ~~`lx.check()` reads 34 / 73
+  depending on the camera's zone~~ (fixed in polish round 2); the idle clip under the choreography still off (0.67 rad);
   the interval ~49 fps (the set frame's 326 draws and the rig's 216 are next); the first Play still ~0.9 s (the bloom/gloss passes
   and some albedo variants); load time unchanged (~8.5 s to the show loaded); nothing here was seen by Jack yet.
 - **NEWEST: The Understudy, the full code review (2026-12-20; same branch, two commits, NOT pushed; HANDOFF's DONE block "the full

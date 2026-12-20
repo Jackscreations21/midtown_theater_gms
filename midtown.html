@@ -717,8 +717,12 @@ const col = { n: 0, T: null, Y0: null, Y1: null, x0: 0, z0: 0, nx: 0, nz: 0, sta
 function colliderStale() { col.stale = true; lxStale(); }   // lxStale: the lighting engine's pools land on the same scenery
 function colliderMeshes() {
   // shown: what HOUSE 1 EMPTY hides (vwHam.h1) counts as shown — it is still there for the actors and the light to land on
-  const h1 = vwHam ? vwHam.h1 : null, shown = o => { for (let p = o; p; p = p.parent) if (!p.visible && !(h1 && h1.has(p))) return false; return true; };
-  const list = [], take = o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !o.userData.cutter && shown(o)) list.push(o); };
+  const h1 = vwHam ? vwHam.h1 : null, shown = o => { let st = false; for (let p = o; p; p = p.parent) { if (p.name === 'understudy: stage') st = true; if (!p.visible && !(h1 && h1.has(p)) && !(st && p.userData.gateHidden)) return false; } return true; };   // (gateHidden: the Understudy's stage, hidden only because the camera is outside the hall, is still in the grid — polish round 2; its house dressing is not, as before: the audience's rows are found on the grid at load)
+  // (polish round 2: a piece that flies or travels — the Understudy's show curtain — is not a fixed surface: userData.noCollide on it or
+  // any parent keeps it out. Flown out at 8 m it stood in the FOH pros pipe's beams once the camera had been in the hall, and
+  // lx.check() read 34 / 73 — the beams landing on the curtain's hem 2.6 m from the lens)
+  const free = o => { for (let p = o; p; p = p.parent) if (p.userData.noCollide) return false; return true; };
+  const list = [], take = o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !o.userData.cutter && shown(o) && free(o)) list.push(o); };
   // HOUSE 1 EMPTY (THE THIRD HOUSE: HAMILTON ON ITS STAGE): house 1's set, the rig's structures and Jack's pieces on the set are
   // ghosts — in the grid for the actors and the light, not for the walk (colPlayer)
   const ghost = list.ghost = new Set(), onSet = vwHam && VWHAM.empty1 ? new Set(vwHamOnSet()) : null;
@@ -5610,7 +5614,7 @@ buildLightsPanel = () => {
       get tracks() { return SHW.d ? SHW.d.tracks.map(t => ({ id: t.id, title: t.title, len: t.len, start: t.start, pre: t.pre, post: Number.isFinite(t.post) ? t.post : 'open', hold: t.hold, audio: SHW.files.has(t.i) ? SHW.files.get(t.i).name : null })) : []; },
       check: opts => showCheck(opts), matchFiles: files => showMatchFiles(files), parseName: name => { const p = showParseFile({ name, webkitRelativePath: name }); return { disc: p.disc, n: p.n, rest: p.rest }; },
       get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS, production: PRODUCTION ? PRODUCTION.key : null,
-      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); const s = undState(); return s ? s.houseMusic : null; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR, _hdr: UHDR, _ush: USH, _ssr: USSR, _fx: UFX, headroom: o => { if (o === true || o === false) UHDR.on = o; else if (o && typeof o === 'object') { for (const k of ['knee', 'top', 'key', 'emin', 'tau']) if (+o[k] > 0) UHDR[k] = +o[k]; UHDR.snap = true; } requestRender(); let ex = null; if (UHDR.e[0] && UHDR.on && UAIR.on) { const f = new Uint16Array(4); renderer.readRenderTargetPixels(UHDR.e[1 - UHDR.ei], 0, 0, 1, 1, f); ex = { exposure: +THREE.DataUtils.fromHalfFloat(f[0]).toFixed(3), mean: +THREE.DataUtils.fromHalfFloat(f[1]).toFixed(3) }; } return { on: UHDR.on, knee: UHDR.knee, top: UHDR.top, key: UHDR.key, emin: UHDR.emin, tau: UHDR.tau, ms: +UHDR.ms.toFixed(2), now: ex }; }, /* THE HEADROOM */ airFlush: () => { UAIR_FC.clear(); UAIR.key = ''; requestRender(); return true; } },   // (airFlush: after editing _air.d's looks from the console, the flattened looks again)   // THE UNDERSTUDY'S EVENING
+      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); const s = undState(); return s ? s.houseMusic : null; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR, _hdr: UHDR, _ush: USH, _deckShadow: UND_SHADOW, get _out() { return UHDR.mat && UHDR.mat.out ? UHDR.mat.out.uniforms : null; }, _ssr: USSR, _fx: UFX, headroom: o => { if (o === true || o === false) UHDR.on = o; else if (o && typeof o === 'object') { for (const k of ['knee', 'top', 'key', 'emin', 'tau']) if (+o[k] > 0) UHDR[k] = +o[k]; UHDR.snap = true; } requestRender(); let ex = null; if (UHDR.e[0] && UHDR.on && UAIR.on) { const f = new Uint16Array(4); renderer.readRenderTargetPixels(UHDR.e[1 - UHDR.ei], 0, 0, 1, 1, f); ex = { exposure: +THREE.DataUtils.fromHalfFloat(f[0]).toFixed(3), mean: +THREE.DataUtils.fromHalfFloat(f[1]).toFixed(3) }; } return { on: UHDR.on, knee: UHDR.knee, top: UHDR.top, key: UHDR.key, emin: UHDR.emin, tau: UHDR.tau, ms: +UHDR.ms.toFixed(2), now: ex }; }, /* THE HEADROOM */ airFlush: () => { UAIR_FC.clear(); UAIR.key = ''; requestRender(); return true; } },   // (airFlush: after editing _air.d's looks from the console, the flattened looks again)   // THE UNDERSTUDY'S EVENING
       beatAt: (id, t) => beatAt(id, t), beatTime: (id, b) => beatTime(id, b), get beats() { return BEAT.d; },   // FV: the beat grid
       get announce() { return ANN.d ? { url: ANN.d.url, gap: ANN.d.gap, on: ANN.on, t: ANN.el ? ANN.el.currentTime : null, len: ANN.el ? ANN.el.duration : null, paused: ANN.el ? ANN.el.paused : null } : null; },   // THE ANNOUNCEMENT, for the console
       get exit() { return EXM.d ? { url: EXM.d.url, track: SHW.d.tracks[EXM.d.ti].id, at: EXM.d.at, t: EXM.el ? EXM.el.currentTime : null, paused: EXM.el ? EXM.el.paused : null } : null; },   // THE EXIT MUSIC, for the console
@@ -6599,19 +6603,24 @@ void main(){ gl_FragColor = vec4((s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(v
 void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + uD * 1.3846).rgb + texture2D(uT, vU - uD * 1.3846).rgb) * 0.3162; c += (texture2D(uT, vU + uD * 3.2308).rgb + texture2D(uT, vU - uD * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uD: { value: new THREE.Vector2() } });
   // the frame + its glow, × the exposure, through the shoulder: identity under the knee; over it the brightest channel → knee + s·x / (1 + x), x = (m − knee) / s, s = top − knee (top is never reached: 4× over → ~0.93), the others scaled with it
   UHDR.mat.out = mk(`uniform sampler2D uT; uniform sampler2D uB; uniform sampler2D uE; uniform float uK; uniform float uKnee; uniform float uTop; uniform sampler2D uR; uniform float uRK; varying vec2 vU;
-uniform sampler2D uDepth; uniform mat4 uInvPV; uniform vec4 uCS[${USSR_CN}]; uniform int uCSN; uniform vec2 uCSDir;
+uniform sampler2D uDepth; uniform mat4 uInvPV; uniform vec4 uCS[${USSR_CN}]; uniform vec4 uCD[${USSR_CN}]; uniform int uCSN; uniform vec2 uCSDir;
 void main(){ vec3 c = max(texture2D(uT, vU).rgb + texture2D(uB, vU).rgb * uK + (uRK > 0.0 ? texture2D(uR, vU).rgb * uRK : vec3(0.0)), 0.0) * texture2D(uE, vec2(0.5)).r;   // (uR: THE GLOSS, USSR)
   if (uCSN > 0) {                                           // THE CONTACT SHADOWS (USSR): each performer's feet darken the deck she stands on, a little long away from the front light
   float d = texture2D(uDepth, vU).r;
   if (d < 1.0) { vec4 h = uInvPV * vec4(vec3(vU, d) * 2.0 - 1.0, 1.0); vec3 W = h.xyz / h.w; float k = 1.0;
     for (int i = 0; i < ${USSR_CN}; i++) { if (i >= uCSN) break; vec4 P = uCS[i]; float dy = W.y - P.y; if (dy < -0.05 || dy > 0.14) continue;
-      vec2 q = W.xz - P.xz; float a = dot(q, uCSDir), b = dot(q, vec2(-uCSDir.y, uCSDir.x)); a = a > 0.0 ? a / 1.9 : a / 0.8;   // stretched away from the light
-      k *= 1.0 - P.w * exp(-(a * a + b * b) / 0.22) * (1.0 - smoothstep(0.02, 0.14, dy)); }
+      vec4 D = uCD[i]; vec2 q = W.xz - P.xz; float a = dot(q, D.xy), b = dot(q, vec2(-D.y, D.x));
+      // her shadow on the deck (polish round 2: the cast maps alone read faintly under many overlapping pools): a dark core at her
+      // feet and a body's length laid away from her key light (D: its direction, the length its height throws), narrowing at the head
+      float core = exp(-(a * a / (a > 0.0 ? 0.09 : 0.03) + b * b / 0.05));
+      float t = a / D.z, wd = 0.17 + 0.12 * sin(3.14159 * clamp(t, 0.0, 1.0) * 0.75);
+      float body = t > -0.05 ? (1.0 - smoothstep(0.45, 1.0, t)) * smoothstep(-0.05, 0.08, t) * exp(-b * b / (wd * wd)) : 0.0;
+      k *= 1.0 - P.w * max(core, body * D.w) * (1.0 - smoothstep(0.02, 0.14, dy)); }
     c *= k; } }
   float m = max(c.r, max(c.g, c.b));
   if (m > uKnee) { float s = uTop - uKnee, x = (m - uKnee) / s; c *= (uKnee + s * x / (1.0 + x)) / m; }   // (Reinhard's curve over the knee, not e^−x: it keeps the folds in a costume twice over-range, where e^−x had flattened them)
   gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uB: { value: null }, uE: { value: null }, uK: { value: 0 }, uKnee: { value: UHDR.knee }, uTop: { value: UHDR.top }, uR: { value: null }, uRK: { value: 0 },
-    uDepth: LXDEP.uDepth, uInvPV: LXDEP.uInvPV, uCS: { value: [...Array(USSR_CN)].map(() => new THREE.Vector4()) }, uCSN: { value: 0 }, uCSDir: { value: new THREE.Vector2(0, 1) } });
+    uDepth: LXDEP.uDepth, uInvPV: LXDEP.uInvPV, uCS: { value: [...Array(USSR_CN)].map(() => new THREE.Vector4()) }, uCD: { value: [...Array(USSR_CN)].map(() => new THREE.Vector4(0, 1, 1, 0)) }, uCSN: { value: 0 }, uCSDir: { value: new THREE.Vector2(0, 1) } });
   // the exposure's measure: each of 64 × 32 cells, 4 × 4 taps of the frame's brightest channel (capped at 4), × a centre weight (in g)
   UHDR.mat.lum = mk(`uniform sampler2D uT; varying vec2 vU;
 void main(){ float s = 0.0; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { vec3 c = texture2D(uT, vU + (vec2(float(i), float(j)) - 1.5) / vec2(256.0, 128.0)).rgb; s += min(max(c.r, max(c.g, c.b)), 4.0); }
@@ -6960,6 +6969,10 @@ function undMoverPat(id, t, bpm) {                                // → [patter
 }
 // ---- THE CONTACT SHADOWS: the performers on the stage (up to USSR_CN, nearest the camera first) → the out pass's uCS (x, foot y, z, strength)
 const USSR_CN = 24;
+// THE SHADOWS ON THE DECK (polish round 2): the contact shadow's core, and a body's shadow laid from it — under her own special
+// (specK, from its place) or the front of house's key (fohK, upstage, `foh` m long). The strengths are what the deck keeps: 0.75 →
+// a quarter of its light left in the core.
+const UND_SHADOW = { core: 0.75, specK: 0.85, fohK: 0.6, foh: 1.3 }, UAIR_SHADOW_FOH = [0, 1];
 function undContact(O) {
   let n = 0;
   if (UAIR.on && UAIR.q > 0 && UAIR.x !== false && LXACC.quad && LXACC.quad.visible && O.uCS) {
@@ -6967,13 +6980,23 @@ function undContact(O) {
     for (const a of ACT.actors) {
       if (!a.obj || !uairShown(a.obj)) continue;
       a.obj.getWorldPosition(uairW); if (uairW.x < A.x || uairW.x > B.x || uairW.z < A.z - 1 || uairW.z > B.z) continue;
-      L.push([uairW.distanceToSquared(cp), uairW.x, uairW.y, uairW.z]);
+      L.push([uairW.distanceToSquared(cp), uairW.x, uairW.y, uairW.z, a.id]);
     }
     L.sort((p, q) => p[0] - q[0]);
-    const k = 0.7 * (UAIR.bk ?? 1);
-    for (const p of L) { if (n >= USSR_CN) break; O.uCS.value[n++].set(p[1], p[2], p[3], k); }
+    const k = UND_SHADOW.core * (UAIR.bk ?? 1);
+    for (const p of L) {
+      if (n >= USSR_CN) break;
+      // her key: her own special when the look gives her one (its place: the shadow laid away from it, as long as its height throws a
+      // 1.7 m body, 0.6 … 2.4 m), else the front of house's (from the audience: upstage, a body's length)
+      let dx = UAIR_SHADOW_FOH[0], dz = UAIR_SHADOW_FOH[1], len = UND_SHADOW.foh, w = UND_SHADOW.fohK;
+      for (let i = 0; i < Math.min(UAIR.n, UAIR.src.length); i++) { const s = UAIR.src[i]; if (s.id !== 'spec:' + p[4] || !(s.w > 0.02)) continue;
+        const hx = p[1] - s.p[0], hz = p[3] - s.p[2], hd = Math.hypot(hx, hz), hy = Math.max(0.5, s.p[1] - p[2]);
+        if (hd > 0.05) { dx = hx / hd; dz = hz / hd; len = THREE.MathUtils.clamp(1.7 * hd / hy, 0.6, 2.4); w = UND_SHADOW.specK; } break; }
+      O.uCD.value[n].set(dx, dz, len, w); O.uCS.value[n++].set(p[1], p[2], p[3], k);
+    }
   }
   if (O.uCSN) O.uCSN.value = n;
+  UND_SHADOW.n = n; UND_SHADOW.gate = [UAIR.on, UAIR.q, UAIR.x, !!(LXACC.quad && LXACC.quad.visible), !!O.uCS];   // (what drew: for the console)
 }
 // ---- THE GLOSS: from undRender, after the frame is in UHDR.rt → the reflection's strength (0: none drawn), USSR.a its picture
 const USSR = { a: null, b: null, w: 0, h: 0, mat: null, ms: 0, rect: [-13, 13, -0.9, 14], steps: [0, 24, 32] };
@@ -9564,6 +9587,7 @@ function undFootLocks(p, T, poseAt, tMin = -Infinity) {
   }
 }
 // D: the tango's links (after every body is posed): the follow placed and turned from the lead
+const UND_PIVOT = { r: 0.16 };                                // m of steps a radian of turning on the spot (her promenade pivot)
 function undPartner(T) {
   if (!U2.links || !SHW.d) return;
   const tr = undTrackAt(T), item = undItemOf(tr), P = item && U2.links[item]; if (!P || !Array.isArray(P.links)) return;
@@ -9590,9 +9614,14 @@ function undPartner(T) {
     // left her feet skating), her speed over the last step
     const T0 = tr.start + l.from + (pr ? 0 : 0.2), at = tq => { const q = actPose(Ld, tq), c2 = Math.cos(q.yaw), s2 = Math.sin(q.yaw); return [q.x + o1.x * c2 + o1.z * s2, q.z - o1.x * s2 + o1.z * c2]; };
     let d = actPose(F, T0).dist, a = at(T0), tq = T0; const fyaw = tq2 => actPose(Ld, tq2).yaw + (+o1.yaw || 0) * Math.PI / 180, SM = [[T0, d, a[0], a[1], fyaw(T0)]];
-    while (tq < T - 1e-6) { const t2 = Math.min(T, tq + 0.1), b = at(t2); d += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; tq = t2; SM.push([tq, d, a[0], a[1], fyaw(tq)]); }
-    const b0 = at(Math.max(T0, T - 0.1));
-    fP.speed = T - T0 > 0.02 ? Math.hypot(a[0] - b0[0], a[1] - b0[1]) / Math.min(0.1, T - T0) : lP.speed; fP.dist = d; fP.x = fp.x; fP.z = fp.z; fP.yaw = F.obj.rotation.y; fP.rise = 0;
+    // (polish round 2: in the chorus's promenade, 32.0–32.9 s, he walks round HER — she turns on the spot at ~1.2 rad/s with ~0.1 m/s
+    // of travel, and her feet, locked by distance walked, twisted under her and jumped 1–15 m/s as her speed crossed the gait's fade.
+    // A turn now counts as steps too: each radian is UND_PIVOT.r m of walking (her foot's arc round her own axis), so turning on the
+    // spot she steps round the pivot, her stance feet placed on the circle by the foot lock)
+    let yq = fyaw(T0);
+    while (tq < T - 1e-6) { const t2 = Math.min(T, tq + 0.1), b = at(t2), y2 = fyaw(t2); d += Math.hypot(b[0] - a[0], b[1] - a[1]) + UND_PIVOT.r * Math.abs(THREE.MathUtils.euclideanModulo(y2 - yq + Math.PI, 2 * Math.PI) - Math.PI); a = b; yq = y2; tq = t2; SM.push([tq, d, a[0], a[1], y2]); }
+    const b0 = at(Math.max(T0, T - 0.1)), tb = Math.max(T0, T - 0.1), dyw = Math.abs(THREE.MathUtils.euclideanModulo(fyaw(T) - fyaw(tb) + Math.PI, 2 * Math.PI) - Math.PI);
+    fP.speed = T - T0 > 0.02 ? (Math.hypot(a[0] - b0[0], a[1] - b0[1]) + UND_PIVOT.r * dyw) / Math.min(0.1, T - T0) : lP.speed; fP.dist = d; fP.x = fp.x; fP.z = fp.z; fP.yaw = F.obj.rotation.y; fP.rise = 0;
     // her feet locked on her own placed path (the samples just walked: time, distance, place, facing), before she is posed again
     const smAt = t2 => { let j = 1; while (j < SM.length - 1 && SM[j][0] < t2) j++; const A = SM[j - 1], B = SM[Math.min(j, SM.length - 1)], u = B[0] > A[0] ? THREE.MathUtils.clamp((t2 - A[0]) / (B[0] - A[0]), 0, 1) : 0;
       return { dist: A[1] + (B[1] - A[1]) * u, x: A[2] + (B[2] - A[2]) * u, z: A[3] + (B[3] - A[3]) * u, yaw: A[4] + (B[4] - A[4]) * u }; };
@@ -10084,6 +10113,7 @@ function actUpdate(T) {
     if (CO.on) coBubble(a);                                  // THE STAGE MANAGER: an answer's bubble over her head
   }
   if (VW_NATIVE) { undPartner(T); undAvoid(); }             // THE UNDERSTUDY: the tango's follow placed from the lead (D); two passing too close step round each other
+  if (VW_NATIVE) swingActors(T);                             // THE SWING: hair and loose clothes after her travel (pure in T)
   propUpdate(T);
   if (RIG.parts) { danceProps(T); handProps(); }             // FV: a prop hoisted or turned over by the dancer carrying it; GF: one in her hand                                             // after the actors: a carried prop rides with her pose
 }
@@ -10917,8 +10947,11 @@ buildLightsPanel = () => {
       dance: (id, T = actNow()) => { const a = ACT.actors.find(x => x.id === id) || ACT.actors[id]; if (!a) return null; const d = danceAt(a, T); return d && { move: d.cur.m.move, from: d.cur.T0, to: d.cur.T1, beats: danceK(d.cur, T, false), prev: d.prev && d.prev.m.move }; },
       get props() { return ACT.props.map(p => ({ id: p.id, kind: p.kind, item: p.item, label: p.label, size: p.size, waypoints: p.waypoints.length, pose: p.obj.userData.pose || null, visible: p.obj.visible })); },
       propPose: (id, T = actNow()) => { const p = ACT.props.find(x => x.id === id) || ACT.props[id]; if (!p) return null; if (!p.c) p.c = propCompile(p); ACT.root.updateWorldMatrix(true, false); return propPose(p, T); },
+      swing: { get on() { return SWING.on; }, set on(v) { SWING.on = !!v; ACT.dirty = true; requestRender(); }, tune: SWING, bones: SW_BONES, fur: COS_FUR, pivot: UND_PIVOT,   // THE SWING (polish round 2)
+        state: () => ({ on: SWING.on, bodies: SWING.bodies, ms: +SWING.ms.toFixed(3), lite: PERF.lite }),
+        at: id => { const a = ACT.actors.find(x => x.id === id); return a && a.swb ? a.swb.map((b, k) => [SW_BONES[k][0], +(2 * Math.acos(Math.min(1, Math.abs(b.quaternion.w)))).toFixed(4)]) : null; } },
     };
-    M.costumes = COS_API;                                    // THE COSTUMES
+    M.costumes = COS_API;                                   // THE COSTUMES
     M.follow = FOL_API; folLoad(FOL_URL);                    // THE FOLLOWSPOTS: they follow these bodies (their plot fetched now, small)
   }).catch(e => { console.error('actors: they could not be set up —', e); ACT.btn.title = 'No actors: ' + (e.message || e); });
 };
@@ -10983,8 +11016,41 @@ const COS_FILL = { value: 0 };
 function cosMat() {
   if (!COS.mat) { COS.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, side: THREE.DoubleSide }); COS.mat.name = 'costumes'; lxBodyMat(COS.mat);
     const ob = COS.mat.onBeforeCompile;                     // THE FILL on a costume (its colours are per vertex, so not the emissive the plain bodies take: THE UNDERSTUDY'S LIGHT, undFill)
-    COS.mat.onBeforeCompile = sh => { ob(sh); sh.uniforms.uCosFill = COS_FILL; sh.fragmentShader = 'uniform float uCosFill;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uCosFill;\n#include <opaque_fragment>'); }; }
+    COS.mat.onBeforeCompile = sh => { ob(sh); sh.uniforms.uCosFill = COS_FILL; sh.fragmentShader = 'uniform float uCosFill;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uCosFill;\n#include <opaque_fragment>'); cosFurShader(sh); };
+    COS.mat.defaultAttributeValues = Object.assign({}, COS.mat.defaultAttributeValues, { aFur: [0] });   // (a part's own geometry has no pile: 0, never a value left on the slot by another program)
+  }
   return COS.mat;
+}
+// THE FUR (2026-12-20, polish round 2: "costume coats are flat; give Dot's coat a fur look"): in the costumes' own shader, no new
+// draw. A look with `fur: true` marks its coat's colours (body and tails) aFur. There: the pile puffs the surface out 1.2 cm; long
+// strands combed down (fine across, long down, from her rest-frame place so they ride with her) and clumps (4 cm) shade it, dark at
+// the roots; the clumps bend the normal, so the key and the pools break up on it; and the pile catches the light at the silhouette
+// (a sheen: the lit colour raised toward the edges, the soft halo a fur has). Strands under a pixel fade to their mean (fwidth), so
+// it does not shimmer from the house. uFurK: 1, 0.6 at perf 'lite', 0 at 'lighter'.
+const COS_FUR = { value: 1 };
+function cosFurShader(sh) {
+  sh.uniforms.uFurK = COS_FUR;
+  sh.vertexShader = 'attribute float aFur; varying float vFur; varying vec3 vFurP; uniform float uFurK;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nvFur = aFur * uFurK; vFurP = position; transformed += objectNormal * vFur * 0.012;');
+  sh.fragmentShader = `varying float vFur; varying vec3 vFurP;
+float furH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float furN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(furH(i), furH(i + vec3(1,0,0)), f.x), mix(furH(i + vec3(0,1,0)), furH(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(furH(i + vec3(0,0,1)), furH(i + vec3(1,0,1)), f.x), mix(furH(i + vec3(0,1,1)), furH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+` + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  float furC = 0.5, furS = 0.5;
+  if (vFur > 0.01) {
+    vec3 qc = vFurP * vec3(26.0, 9.0, 26.0), qs = vFurP * vec3(190.0, 34.0, 190.0);
+    float ac = clamp(1.6 - length(fwidth(qc)) * 1.2, 0.0, 1.0), as = clamp(1.6 - length(fwidth(qs)) * 1.2, 0.0, 1.0);
+    furC = mix(0.5, furN(qc), ac); furS = mix(0.5, furN(qs), as);
+    vec3 pb = vec3(furN(qc + 7.3) - 0.5, furN(qc + 13.1) - 0.5, 0.0) * ac;
+    normal = normalize(normal + vFur * 0.55 * (pb + vec3(0.0, 0.0, 0.0)));
+  }`).replace('#include <opaque_fragment>', `if (vFur > 0.01) {
+    float fv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), rim = pow(1.0 - fv, 1.6);
+    float pile = 0.55 + 0.45 * furC + 0.5 * (furS - 0.5);      // the clumps and the strands: dark at the roots
+    outgoingLight *= mix(1.0, pile * (1.0 + 1.25 * rim), vFur);  // the sheen: the pile lit toward the silhouette
+  }
+#include <opaque_fragment>`);
 }
 function cosEmpty() {
   if (!COS.empty) { COS.empty = new THREE.BufferGeometry(); COS.empty.setAttribute('position', new THREE.Float32BufferAttribute([], 3)); COS.empty.boundingSphere = new THREE.Sphere(); }
@@ -11075,17 +11141,22 @@ function cosZone(name, x, y, z, nz, L) {
 }
 
 // ---- THE PIECES: built in her rest frame as plain arrays, then one geometry per part they ride on (its joint taken off)
-function cosBuf() { return { p: [], c: [], i: [] }; }
+function cosBuf() { return { p: [], c: [], i: [], w: [], f: [] }; }
+// THE SWING and THE FUR (2026-12-20, the polish round 2): what is being built hangs loose (COS_SW.fn(x, y, z, u, v) → 0…1, how far
+// it swings, on the sway bone COS_SW.b — SW_BONES) and/or is fur (COS_SW.fur). Set round a piece's build, cleared after it.
+const COS_SW = { fn: null, b: 0, fur: false };
+const cosSwPush = (M, x, y, z, u, v) => { M.w.push(COS_SW.b, COS_SW.fn ? cosClamp(COS_SW.fn(x, y, z, u, v), 0, 1) : 0); M.f.push(COS_SW.fur ? 1 : 0); };
+const cosSwSet = (b, fn, fur = false) => { COS_SW.b = b; COS_SW.fn = fn; COS_SW.fur = fur; };
 function cosGrid(M, nu, nv, at, col) {                     // a grid of (nu+1)×(nv+1): at(u, v) → [x, y, z], col(u, v) → hex
   const o = M.p.length / 3;
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-    const u = i / nu, v = j / nv, q = at(u, v), c = cosRGB(col(u, v)); M.p.push(q[0], q[1], q[2]); M.c.push(c.r, c.g, c.b);
+    const u = i / nu, v = j / nv, q = at(u, v), c = cosRGB(col(u, v)); M.p.push(q[0], q[1], q[2]); M.c.push(c.r, c.g, c.b); cosSwPush(M, q[0], q[1], q[2], u, v);
   }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = o + j * (nu + 1) + i, b = a + 1, d = a + nu + 1, e = d + 1; M.i.push(a, d, b, b, d, e); }
 }
 function cosSolid(M, g, hex) {                             // a three.js geometry (already in her rest frame), one colour
   const o = M.p.length / 3, P = g.attributes.position, c = cosRGB(hex);
-  for (let k = 0; k < P.count; k++) { M.p.push(P.getX(k), P.getY(k), P.getZ(k)); M.c.push(c.r, c.g, c.b); }
+  for (let k = 0; k < P.count; k++) { M.p.push(P.getX(k), P.getY(k), P.getZ(k)); M.c.push(c.r, c.g, c.b); cosSwPush(M, P.getX(k), P.getY(k), P.getZ(k), 0, 0); }
   if (g.index) for (let k = 0; k < g.index.count; k++) M.i.push(o + g.index.getX(k));
   else for (let k = 0; k < P.count; k++) M.i.push(o + k);
   g.dispose();
@@ -11096,6 +11167,8 @@ function cosGeo(M, J) {
   for (let k = 0; k < M.p.length; k += 3) { P[k] = M.p[k] - J.x; P[k + 1] = M.p[k + 1] - J.y; P[k + 2] = M.p[k + 2] - J.z; }
   for (let k = 0; k < M.c.length; k++) C[k] = Math.round(cosClamp(M.c[k], 0, 1) * 65535);
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); g.setIndex(M.i);
+  if (M.w.some((x, k) => k % 2 && x > 0)) g.setAttribute('aSw', new THREE.BufferAttribute(new Float32Array(M.w), 2));   // THE SWING: [sway bone, weight] a vertex
+  if (M.f.some(x => x)) g.setAttribute('aFur', new THREE.BufferAttribute(new Uint8Array(M.f), 1, true));               // THE FUR
   g.computeVertexNormals(); g.computeBoundingSphere();
   return g;
 }
@@ -11103,46 +11176,57 @@ const cosRound = (th, e) => [Math.sin(th) * e.rx, Math.cos(th) * (Math.cos(th) >
 function cosPieces(L) {
   const T = COS_TUNE, top = T.waist, ex = new Set(L.extras || []);
   const pel = cosBuf(), sp = cosBuf(), hd = cosBuf();
+  const swV = (x, y, z, u, v) => Math.pow(v, 1.15);          // THE SWING: a skirt, a coat's tails, a cape, the hair — more the further down
   if (L.skirt) {                                           // a gown: closed, from the waist to the floor, belled
     const y1 = T.gownHem, H = top - y1;
+    cosSwSet(0, swV, !!L.fur);
     cosGrid(pel, 48, 14, (u, v) => {
       const y = top - v * H, e = cosEnv(y), b = T.bell * Math.pow(v, T.bellPow);
       const [x, z] = cosRound(u * 2 * Math.PI, { rx: Math.max(e.rx + T.margin, b), zf: Math.max(e.zf + T.margin, b * 0.92), zb: Math.max(e.zb + T.margin, b) });
       return [x, y, z];
     }, (u, v) => (L.hemband && v > 0.93) ? L.hemband : (L.petticoat && (u < 0.06 || u > 0.94)) ? L.petticoat : L.skirt);
   } else if (L.coat && L.tails !== 'none') {               // a coat's skirts: behind her, waist to hem, flaring
-    const y1 = T.hem[L.tails] ?? T.hem.long, H = top - y1;
+    const y1 = Number.isFinite(+L.hemAt) && L.hemAt !== null ? +L.hemAt : T.hem[L.tails] ?? T.hem.long, H = top - y1;   // (hemAt: a look's own hem, m over the floor — Dot's borrowed coat is ankle-length)
+    cosSwSet(0, swV, !!L.fur);
     cosGrid(pel, 18, 8, (u, v) => {
       const y = top - v * H, e = cosEnv(y), f = T.margin + T.flare * (top - y), lap = T.tailsHem * v;
       const th = T.tails[0] - lap + u * (T.tails[1] - T.tails[0] + 2 * lap);
       const [x, z] = cosRound(th, { rx: e.rx + f, zf: e.zf + f, zb: e.zb + f }); return [x, y, z];
     }, (u, v) => (u < 0.06 || u > 0.94) ? (L.facing || L.coat) : (L.trim && v > 0.94) ? L.trim : L.coat);
   }
+  cosSwSet(0, null);
   if (L.cape) {                                            // a cape from her shoulders to the floor, behind; an ermine collar
+    cosSwSet(2, swV);
     const y0 = 1.415, y1 = L.capeHem ?? T.capeHem, len = (y0 - y1) / (y0 - T.capeHem);   // a look's own hem: a shoulder cape
     cosGrid(sp, 22, 16, (u, v) => {
       const y = y0 - v * (y0 - y1), k = v, th = T.cape[0] + u * (T.cape[1] - T.cape[0]);
       return [Math.sin(th) * (0.25 + 0.20 * k * len), y, Math.cos(th) * (0.15 + 0.27 * k * len) - 0.01];
     }, (u, v) => v < 0.09 ? ((L.ermine && ((Math.round(u * 22) * 7 + Math.round(v * 16 * 3)) % 5 === 0)) ? '#141210' : (L.ermine ? '#f4f1ea' : L.cape)) : L.cape);
   }
+  cosSwSet(0, null);
   if (ex.has('epaulettes')) for (const s of [1, -1]) {
     cosSolid(sp, new THREE.CylinderGeometry(0.045, 0.048, 0.014, 14).scale(1, 1, 0.8).translate(s * 0.15, 1.402, -0.012), L.trim || '#c9a54a');
     cosSolid(sp, new THREE.CylinderGeometry(0.049, 0.052, 0.035, 14, 1, true).scale(1, 1, 0.8).translate(s * 0.15, 1.38, -0.012), L.trim || '#c9a54a');
   }
   const hair = L.wig || L.hair;
   if (L.hairdo === 'queue' || L.wig) {                     // a queue tied at the nape with a black ribbon
+    cosSwSet(3, (x, y) => (1.54 - y) / 0.15);
     cosSolid(hd, new THREE.CylinderGeometry(0.016, 0.012, 0.13, 8).translate(0, 1.47, -0.095), hair);
+    cosSwSet(0, null);
     cosSolid(hd, new THREE.BoxGeometry(0.06, 0.025, 0.012).translate(0, 1.53, -0.098), '#111111');
   }
   if (L.wig) for (const s of [1, -1]) cosSolid(hd, new THREE.CylinderGeometry(0.022, 0.022, 0.07, 10).rotateX(Math.PI / 2).translate(s * 0.085, 1.555, -0.005), hair);   // the curls over his ears
   if (L.hairdo === 'bun') cosSolid(hd, new THREE.SphereGeometry(0.052, 14, 10).translate(0, 1.6, -0.08), hair);
   if (L.hairdo === 'loose' && L.wig) {                    // a rock wig (2026-12-20: it was a flat cap): a crown of volume over the head and a mane to the shoulders, layered
     cosSolid(hd, new THREE.SphereGeometry(0.118, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1.05, 0.85, 1.08).translate(0, 1.585, -0.008), hair);
+    cosSwSet(3, swV);
     for (const [r0, dr, y0, ln, k] of [[0.112, 0.09, 1.64, 0.3, 0], [0.104, 0.06, 1.6, 0.24, 1]]) cosGrid(hd, 16, 7, (u, v) => { const th = 1.45 + u * 3.38, y = y0 - v * ln, rr = r0 + dr * v + 0.012 * Math.sin(u * 37 + k); return [Math.sin(th) * rr, y, Math.cos(th) * rr * 0.95 - 0.01]; }, (u, v) => (Math.round(u * 16) + k) % 3 ? hair : new THREE.Color(hair).multiplyScalar(0.82).getHexString().replace(/^/, '#'));
   } else if (L.hairdo === 'loose') {                       // loose hair (2026-12-20: it was a straight tube round the back of the head, and read as a bucket): a rounded crown, the hair falling from it in two layers, wider at the ends, uneven
     cosSolid(hd, new THREE.SphereGeometry(0.106, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1.0, 0.7, 1.04).translate(0, 1.6, -0.006), hair);
+    cosSwSet(3, swV);
     for (const [r0, dr, y0, ln, k] of [[0.104, 0.045, 1.615, 0.24, 0], [0.098, 0.03, 1.59, 0.19, 1]]) cosGrid(hd, 14, 6, (u, v) => { const th = 1.6 + u * 3.08, y = y0 - v * ln * (1 - 0.18 * Math.sin(u * Math.PI)), rr = r0 + dr * v * v + 0.008 * Math.sin(u * 29 + k); return [Math.sin(th) * rr, y, Math.cos(th) * rr * 0.96 - 0.008]; }, (u, v) => (Math.round(u * 14) + k) % 3 ? hair : new THREE.Color(hair).multiplyScalar(0.85).getHexString().replace(/^/, '#'));
   }
+  cosSwSet(0, null);
   if (ex.has('cap')) {                                     // a cap (Mulligan's)
     cosSolid(hd, new THREE.SphereGeometry(0.104, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1.05).translate(0, 1.6, 0.012), L.hat || '#2a2a2a');
     cosSolid(hd, new THREE.CylinderGeometry(0.075, 0.075, 0.01, 14, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, 0.75).translate(0, 1.6, 0.075), L.hat || '#2a2a2a');
@@ -11155,7 +11239,7 @@ function cosPieces(L) {
     cosSolid(hd, new THREE.SphereGeometry(0.018, 8, 6).translate(0, 1.715, 0.012), gold);
     for (let k = 0; k < 4; k++) { const th = k / 4 * Math.PI * 2; cosSolid(hd, new THREE.SphereGeometry(0.009, 6, 4).translate(Math.sin(th) * 0.1, 1.62, Math.cos(th) * 0.105 + 0.012), k % 2 ? '#1f4fa8' : '#b0122a'); }
   }
-  cosModern(L, ex, pel, sp, hd);
+  cosModern(L, ex, pel, sp, hd); cosSwSet(0, null);
   return { pelvis: cosGeo(pel, RIG.J.pelvis), spine: cosGeo(sp, RIG.J.spine), head: cosGeo(hd, RIG.J.head) };
 }
 // THE UNDERSTUDY'S WARDROBE (2026-12-19, Jack: "make the actors have ... real costumes"): today's things on the same body —
@@ -11190,8 +11274,10 @@ function cosModern(L, ex, pel, sp, hd) {
   if (ex.has('scarf')) {
     cosSolid(sp, new G.TorusGeometry(0.075, 0.028, 8, 18).rotateX(Math.PI / 2).scale(1.05, 1, 1.0).translate(0, 1.415, 0.0), L.scarf || '#8a2b2b');
     const f = at(1.25).zf;
-    cosSolid(sp, new G.BoxGeometry(0.075, 0.36, 0.02).rotateZ(0.06).translate(0.045, 1.22, f + 0.03), L.scarf || '#8a2b2b');
-    cosSolid(sp, new G.BoxGeometry(0.07, 0.25, 0.02).rotateZ(-0.05).translate(-0.04, 1.27, f + 0.026), L.scarf || '#8a2b2b');
+    cosSwSet(1, (x, y) => Math.pow((1.39 - y) / 0.36, 1.2));   // THE SWING: the scarf's ends
+    cosSolid(sp, new G.BoxGeometry(0.075, 0.36, 0.02, 1, 6, 1).rotateZ(0.06).translate(0.045, 1.22, f + 0.03), L.scarf || '#8a2b2b');
+    cosSolid(sp, new G.BoxGeometry(0.07, 0.25, 0.02, 1, 5, 1).rotateZ(-0.05).translate(-0.04, 1.27, f + 0.026), L.scarf || '#8a2b2b');
+    cosSwSet(0, null);
   }
   if (ex.has('goggles')) {
     cosSolid(hd, new G.CylinderGeometry(0.103, 0.103, 0.03, 20, 1, true).translate(0, 1.625, 0.008), '#222');
@@ -11217,7 +11303,7 @@ function cosModern(L, ex, pel, sp, hd) {
     const y = 1.0 + k * 0.08, e = at(y);
     cosGrid(sp, 24, 1, (u, v) => { const [x, z] = cosRound(u * 2 * Math.PI, { rx: e.rx + 0.022, zf: e.zf + 0.022, zb: e.zb + 0.022 }); return [x, y - 0.012 + v * 0.024, z]; }, () => L.coat);
   }
-  if (ex.has('ponytail')) cosSolid(hd, new G.CylinderGeometry(0.02, 0.012, 0.2, 8).rotateX(0.25).translate(0, 1.5, -0.11), L.hair);
+  if (ex.has('ponytail')) { cosSwSet(3, (x, y) => (1.6 - y) / 0.2); cosSolid(hd, new G.CylinderGeometry(0.02, 0.012, 0.2, 8, 4).rotateX(0.25).translate(0, 1.5, -0.11), L.hair); cosSwSet(0, null); }
   if (ex.has('beard')) cosSolid(hd, new G.SphereGeometry(0.075, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.9, 0.7).translate(0, 1.5, 0.05), L.hair);
 }
 // a look's id → { id, L (its fields, the defaults filled in), geo: part → geometry, pieces: slot → geometry | null }; made once
@@ -11228,12 +11314,15 @@ function cosLook(id) {
   const geo = {};
   for (const d of RIG.parts) {
     const J = RIG.J[d.name], P = d.geo.attributes.position, N = d.geo.attributes.normal, C = new Uint16Array(P.count * 3);
+    const furs = L.fur ? [L.coat, L.facing, L.cuffs].filter(Boolean) : null, F = furs ? new Uint8Array(P.count) : null;   // THE FUR: the coat's own colours are its pile
     for (let v = 0; v < P.count; v++) {
-      const c = cosRGB(cosZone(d.name, P.getX(v) + J.x, P.getY(v) + J.y, P.getZ(v) + J.z, N.getZ(v), L));
+      const hex = cosZone(d.name, P.getX(v) + J.x, P.getY(v) + J.y, P.getZ(v) + J.z, N.getZ(v), L), c = cosRGB(hex);
       C[v * 3] = Math.round(c.r * 65535); C[v * 3 + 1] = Math.round(c.g * 65535); C[v * 3 + 2] = Math.round(c.b * 65535);
+      if (F && furs.includes(hex)) F[v] = 255;
     }
     const g = new THREE.BufferGeometry();
     g.setIndex(d.geo.index); g.setAttribute('position', P); g.setAttribute('normal', N); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
+    if (F && F.some(x => x)) g.setAttribute('aFur', new THREE.BufferAttribute(F, 1, true));
     g.boundingSphere = d.geo.boundingSphere; g.name = `${id} ${d.name}`;
     geo[d.name] = g;
   }
@@ -11325,14 +11414,19 @@ function cosSkinGeo(k) {
   for (const s of COS_SLOTS) if (k.pieces[s]) src.push([k.pieces[s], R[s], RIG_NAMES.indexOf(s)]);
   let nv = 0, ni = 0; for (const [g] of src) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
   const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Uint16Array(nv * 3), SI = new Uint16Array(nv * 4), SW = new Float32Array(nv * 4), I = new Uint32Array(ni);
+  const FU = new Uint8Array(nv), NB = RIG_NAMES.length; let anyFur = false;
   let v = 0, i = 0;
   for (const [g, o, bi] of src) {
-    const pa = g.attributes.position, na = g.attributes.normal, ca = g.attributes.color, n = pa.count;
+    const pa = g.attributes.position, na = g.attributes.normal, ca = g.attributes.color, n = pa.count, sw = g.attributes.aSw, fu = g.attributes.aFur;
+    for (let k2 = 0; k2 < n; k2++) {                          // THE SWING: a loose vertex shared with its sway bone (SW_BONES); THE FUR: its pile
+      if (sw) { const w = sw.getY(k2); if (w > 1e-3) { const j = (v + k2) * 4; SI[j + 1] = NB + Math.round(sw.getX(k2)); SW[j] = 1 - w; SW[j + 1] = w; } }
+      if (fu && fu.getX(k2) > 0.5) { FU[v + k2] = 255; anyFur = true; }
+    }
     for (let k2 = 0; k2 < n; k2++) {
       const j = (v + k2) * 3; P[j] = pa.getX(k2) + o.x; P[j + 1] = pa.getY(k2) + o.y; P[j + 2] = pa.getZ(k2) + o.z;
       if (na) { N[j] = na.getX(k2); N[j + 1] = na.getY(k2); N[j + 2] = na.getZ(k2); }
       if (ca) { C[j] = Math.round(ca.getX(k2) * 65535); C[j + 1] = Math.round(ca.getY(k2) * 65535); C[j + 2] = Math.round(ca.getZ(k2) * 65535); } else { C[j] = C[j + 1] = C[j + 2] = 52000; }
-      SI[(v + k2) * 4] = bi; SW[(v + k2) * 4] = 1;
+      SI[(v + k2) * 4] = bi; if (!SW[(v + k2) * 4 + 1]) SW[(v + k2) * 4] = 1;
     }
     if (g.index) for (let k2 = 0; k2 < g.index.count; k2++) I[i++] = g.index.getX(k2) + v; else for (let k2 = 0; k2 < n; k2++) I[i++] = k2 + v;
     v += n;
@@ -11340,6 +11434,7 @@ function cosSkinGeo(k) {
   const G = new THREE.BufferGeometry();
   G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N, 3)); G.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
   G.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4)); G.setIndex(new THREE.BufferAttribute(I, 1));
+  G.setAttribute('aFur', new THREE.BufferAttribute(anyFur ? FU : new Uint8Array(nv), 1, true));
   G.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.45);   // (posed, not at rest: a raised arm stays inside)
   return (k.skin = G);
 }
@@ -11349,12 +11444,85 @@ function cosSkin(a, B, P, k, mat) {                           // (mat: the day's
   if (!a.skinMesh) {
     const R = cosRestAt(), sm = new THREE.SkinnedMesh(cosSkinGeo(k), mat || cosMat());
     sm.name = 'body (one draw)'; sm.userData.rig = true; sm.userData.actor = a.id; sm.userData.piece = true; sm.castShadow = false; sm.receiveShadow = true;
-    B.add(sm); sm.bind(new THREE.Skeleton(RIG_NAMES.map(n => P[n]), RIG_NAMES.map(n => new THREE.Matrix4().makeTranslation(-R[n].x, -R[n].y, -R[n].z))), new THREE.Matrix4());
+    const sb = SW_BONES.map(([, part, piv]) => { const b = new THREE.Bone(); b.name = 'sway: ' + part; b.position.set(piv[0] - R[part].x, piv[1] - R[part].y, piv[2] - R[part].z); P[part].add(b); return b; });   // THE SWING
+    B.add(sm); sm.bind(new THREE.Skeleton(RIG_NAMES.map(n => P[n]).concat(sb), RIG_NAMES.map(n => new THREE.Matrix4().makeTranslation(-R[n].x, -R[n].y, -R[n].z)).concat(SW_BONES.map(([, , piv]) => new THREE.Matrix4().makeTranslation(-piv[0], -piv[1], -piv[2])))), new THREE.Matrix4());
+    a.swb = sb;
     sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.45);   // (three 0.160 culls a SkinnedMesh by ITS sphere, computed once from the first pose; the geometry's is not read — code review)
     a.skinMesh = sm;
   }
   a.skinMesh.geometry = cosSkinGeo(k); a.skinMesh.visible = true;
   for (const o of parts) o.layers.set(UND_HIDE);
+}
+/* THE SWING (2026-12-20, polish round 2; the owner's ticked idea: "make hair and loose clothing move: coats, scarves, skirts and
+   long hair swing with the body instead of staying stiff"). No new draw and no new state: each dressed body's skeleton (cosSkin) has
+   four more bones, one a loose thing hangs from (SW_BONES: a skirt or a coat's tails from the waist, a scarf's ends from the neck, a
+   cape from the shoulders, long hair from the crown), and the loose vertices are shared between their own part and that bone by how
+   far down they hang (COS_SW, built with the look). Each frame a bone is turned by a damped spring driven by her own travel — her
+   place and facing sampled at T, T − Δ … T − (n+1)Δ from the PURE pose (actPose; a day person's undPersonPose), so the swing is a
+   function of the show time and a seek lands on what playing shows: the spring's response is its impulse response convolved with
+   her acceleration (second differences of the samples), plus a drag that trails it behind her speed; her turning twists it the same
+   way; and a part tilted (a nod, a lean, a dip) lets it hang back toward the vertical. Each tilt is held inside its own box (a
+   scarf only away from the chest, hair and tails only a little forward) so nothing swings into her. MIDTOWN.actors.swing { on, tune,
+   state, at(id) }. Steps down with MIDTOWN.perf: lite — only within 20 m; lighter — off. ?swing=0 starts with it off. */
+const SW_BONES = [   // name, the part it hangs from, its pivot (her rest frame), Hz, length m, drag s, hang k, tilt box [x−, x+, z−, z+] (z her front), twist k
+  ['skirt', 'pelvis', [0, 0.985, 0], 1.1, 0.6, 0.06, 0.35, [-0.3, 0.3, -0.42, 0.12], 0.8],
+  ['scarf', 'spine', [0, 1.39, 0.02], 1.4, 0.3, 0.09, 0.6, [-0.45, 0.45, 0, 0.7], 0.3],
+  ['cape', 'spine', [0, 1.415, -0.05], 0.9, 0.9, 0.08, 0.5, [-0.3, 0.3, -0.55, 0.03], 0.6],
+  ['hair', 'head', [0, 1.62, -0.01], 1.6, 0.25, 0.05, 0.45, [-0.35, 0.35, -0.55, 0.06], 0.5],
+];
+const SWING = { on: !/[?&]swing=0\b/.test(location.search), dt: 0.07, n: 7, zeta: 0.38, gain: 1.6, near: 60, liteNear: 20, ms: 0, bodies: 0, K: null, Q: [] };
+function swKernel() {                                         // per bone: x = Σ c_j p(T − jΔ), the spring's response to her travel
+  if (SWING.K && SWING.K.n === SWING.n && SWING.K.dt === SWING.dt && SWING.K.z === SWING.zeta) return SWING.K.c;
+  const n = SWING.n, D = SWING.dt;
+  const c = SW_BONES.map(b => { const w = 2 * Math.PI * b[3], wd = w * Math.sqrt(1 - SWING.zeta ** 2), C = new Float64Array(n + 2);
+    for (let i = 1; i <= n; i++) { const s = i * D, h = Math.exp(-SWING.zeta * w * s) * Math.sin(wd * s) / wd * (1 - (i / (n + 1)) ** 2);   // (tapered: no pop at the window's end)
+      C[i - 1] -= h / D; C[i] += 2 * h / D; C[i + 1] -= h / D; }
+    return C; });
+  SWING.K = { n, dt: D, z: SWING.zeta, c }; return c;
+}
+const swQ = new THREE.Quaternion(), swQr = new THREE.Quaternion(), swQh = new THREE.Quaternion(), swQt = new THREE.Quaternion(), swV = new THREE.Vector3(), swDn = new THREE.Vector3(0, -1, 0), swUp = new THREE.Vector3(0, 1, 0), swI = new THREE.Quaternion();
+const swS = [];
+// o: her placed object (its rotation.y her facing), P her parts, sb her sway bones, poseAt(t) → { x, z, yaw, visible }
+function swingBody(o, P, sb, T, poseAt, off) {
+  if (!sb) return;
+  if (off) { for (const b of sb) if (b.quaternion.w !== 1) b.quaternion.identity(); return; }
+  const n = SWING.n, D = SWING.dt, C = swKernel();
+  let px = 0, pz = 0, py = 0, ok = true;
+  for (let j = 0; j <= n + 1; j++) {                          // her place and facing back in time (held where she was not yet on, or jumped)
+    const q = poseAt(T - j * D), r = swS[j] || (swS[j] = [0, 0, 0]);
+    if (j && (!q || !q.visible || Math.hypot(q.x - px, q.z - pz) > 1.5 * Math.max(1, D / 0.07) || !ok)) { ok = false; r[0] = swS[j - 1][0]; r[1] = swS[j - 1][1]; r[2] = swS[j - 1][2]; continue; }
+    if (!q) { for (const b of sb) b.quaternion.identity(); return; }
+    r[0] = q.x; r[1] = q.z; r[2] = j ? py + THREE.MathUtils.euclideanModulo(q.yaw - py + Math.PI, 2 * Math.PI) - Math.PI : q.yaw;
+    px = q.x; pz = q.z; py = r[2];
+  }
+  const y0 = swS[0][2], cy = Math.cos(y0), sy = Math.sin(y0);
+  const vx = (swS[0][0] - swS[2][0]) / (2 * D), vz = (swS[0][1] - swS[2][1]) / (2 * D), vy = (swS[0][2] - swS[2][2]) / (2 * D);
+  for (let k = 0; k < sb.length; k++) {
+    const [, part, , , len, drag, hang, box, twk] = SW_BONES[k], c = C[k];
+    let X = 0, Z = 0, Y = 0;
+    for (let j = 0; j <= n + 1; j++) { X += c[j] * (swS[j][0] - swS[0][0]); Z += c[j] * (swS[j][1] - swS[0][1]); Y += c[j] * (swS[j][2] - y0); }
+    X = SWING.gain * X - drag * vx; Z = SWING.gain * Z - drag * vz; Y = SWING.gain * Y - drag * vy;
+    const lx = X * cy - Z * sy, lz = X * sy + Z * cy;           // in her own frame (x her left, z her front)
+    const tx = cosClamp(lx / len, box[0], box[1]), tz = cosClamp(lz / len, box[2], box[3]);
+    swQt.setFromUnitVectors(swDn, swV.set(tx, -1, tz).normalize());
+    swQ.setFromAxisAngle(swUp, cosClamp(Y, -0.4, 0.4) * twk); swQt.multiply(swQ);
+    // the part's turn in her frame (up the chain to her placed object): a tilted part lets the loose thing hang back toward the vertical
+    swQr.copy(P[part].quaternion); for (let x = P[part].parent; x && x !== o; x = x.parent) swQr.premultiply(x.quaternion);
+    swV.copy(swDn).applyQuaternion(swQr); swQh.setFromUnitVectors(swV, swDn); swQh.slerp(swI, 1 - hang); swQt.multiply(swQh);
+    sb[k].quaternion.copy(swQr).invert().multiply(swQt).multiply(swQr);   // (the turn in her frame, as the part's own)
+  }
+}
+function swingActors(T) {                                     // from actUpdate, after every body is posed and placed (the tango's too)
+  const t0 = performance.now(), L = PERF.lite, cam = camera.position; let nb = 0;
+  for (const a of ACT.actors) {
+    if (!a.swb) continue;
+    const o = a.obj, vis = o.visible && a.skinMesh && a.skinMesh.visible;
+    const far = vis && o.getWorldPosition(swV).distanceTo(cam) > (L >= 1 ? SWING.liteNear : SWING.near);
+    const off = !SWING.on || !vis || L >= 2 || far;
+    if (!off) nb++;
+    swingBody(o, o.userData.body.userData.parts, a.swb, T, t => actPose(a, t), off);
+  }
+  SWING.bodies = nb; SWING.ms = performance.now() - t0;
 }
 function cosBodyPieces(a, body, P) {                       // from rigBody: the three piece meshes, empty until a look is worn
   const pieces = {};
@@ -24020,6 +24188,7 @@ function undDayPose(dt = 0) {
       rigRead(B, UDV_A);
       try { danceEval(e, d + c.i * 1.7, { a: null, p, g, seed: B.userData.seed }, UDV_B); rigWrite(B, UDV_B); } catch (err) { rigWrite(B, UDV_A); }
     }
+    if (c.swb) swingBody(g, B.userData.parts, c.swb, d, t => undPersonPose(c, t), !SWING.on || PERF.lite >= 2 || (PERF.lite >= 1 && cam.distanceToSquared(near.set(o.x, o.y, o.z)) > SWING.liteNear ** 2));   // THE SWING: her scarf and coat after her walk (pure in the day's clock)
     if (LIFE.on) { const lc = p.lc, talk = lc && lc.stand && lc.stand.some(e => /Talking/.test(e.n) && e.w > 0.5); lifeFace(B, B.userData.parts, B.userData.seed || 0, d, talk ? lifeSpeech(B.userData.seed || 0, d) : 0, c.p.kind === 'foh' ? [0.4, 0.1, 0, 0] : null, o.speed > 0.3, UND_DAY_AMB, null);
       const st = lc && lc.stand ? lc.stand : [], has = re => st.some(e => re.test(e.n) && e.w > 0.4), lk = COS.d && COS.d.costumes[c.look];
       lifeHands(B, B.userData.parts, lc && lc.kneel || has(/Fixing/) ? 'thin' : o.seg && o.seg.carry ? 'thick' : has(/PickUp|Interact/) ? 'open' : null,
@@ -24666,6 +24835,10 @@ function undScenTick(dt) {
   // gated, dimmed
   const inside = !vwBack || vwBack.shown;
   if (A.group.visible !== (inside && W.s !== 'bare')) A.group.visible = inside && W.s !== 'bare';
+  // (polish round 2: hidden only by this gate — the camera outside the hall — the stage's set is still in the collision grid
+  // (colliderMeshes' gateHidden): the page loads outside, the grid was built without the set, the pools landed through it, and lx.check() read 34 / 73
+  // once its scale step rebuilt the grid. The first time the gate decides, the grid is built again; after that a flip changes nothing in it)
+  { const gh = !inside && W.s !== 'bare', first = A.group.userData.gateHidden === undefined; if (A.group.userData.gateHidden !== gh) { A.group.userData.gateHidden = gh; if (first) colliderStale(); } }
   // THE UNDERSTUDY'S AIR: the LED towers and header with the music in Act Two's songs
   const ledOn = UAIR.on && act2 && UND.d && UND.d.items[SHW.ti] && UND.d.items[SHW.ti].kind === 'song' && SHW.lt >= 0;
   for (const id of ['led-sr', 'led-sl', 'led-header', 'led-wall']) { const e = A.light(id); if (!e) continue; let v = e.level0;
@@ -32733,8 +32906,8 @@ new ResizeObserver(resize).observe(canvas.parentElement); resize();
    depth pass and the main pass each drew the scene), not on the GPU. Fixed where they were spent (see TRAPS, the lag pass);
    what is here is the safety net:
    - THE STEP-DOWN (PERF): off the drawn frames' dt (an eased mean). Under ~40 fps for 3 s the heaviest extras go a step:
-     1 'lite' — the Understudy's shadow maps and the deck's gloss off, faces and fingers drawn to 9 m (14 / 16); 2 'lighter' — the
-     glow (bloom) off too. Each step's gain is measured 2 s after it; a step comes back only when the frame time now plus that
+     1 'lite' — the Understudy's shadow maps and the deck's gloss off, faces and fingers drawn to 9 m (14 / 16), the swing of hair and
+     loose clothes only within 20 m, the fur's pile at 0.6; 2 'lighter' — the glow (bloom), the swing and the fur off too. Each step's gain is measured 2 s after it; a step comes back only when the frame time now plus that
      gain stays well under the 40 fps line (hysteresis by prediction), and the gain remembered fades (~a minute) so a lighter
      scene later tries again; a step back that fails at once doubles that wait. MIDTOWN.perf { state, auto(on), step(n) }.
      MIDTOWN.show.light.quality(0) is the low setting by hand: the whole of THE UNDERSTUDY'S AIR off (haze, sources, shadows,
@@ -32748,6 +32921,7 @@ const PERF_SLOW = 1 / 40, PERF_NAMES = ['full', 'lite', 'lighter'];
 function perfApply() {
   const L = PERF.lite;
   LIFE_FACE.near = L >= 1 ? 9 : 14; LIFE_HAND.near = L >= 1 ? 9 : 16;
+  COS_FUR.value = L >= 2 ? 0 : L >= 1 ? 0.6 : 1; ACT.dirty = true;   // (polish round 2: the fur's pile, and THE SWING — within 20 m at 'lite', off at 'lighter' — read PERF.lite when she is posed)
   UAIR.lite = L; requestRender(); perfUI();
 }
 function perfStep(n, why) {
