@@ -2749,3 +2749,16 @@ include the place a failure would show — the corridor behind the house, not on
   drawing only, and shows it again straight after, so the collision grid and the scans never see it hidden. Its box test skips
   lights, skinned bodies (a skinned mesh's box is its bind pose at the origin: `vw crew`'s box is 0.4 m wide at x 0), instanced
   meshes and points — and the Van Wezel GLB's own box runs from x 30 to 136, so the hall's box is written out.
+## From archiving Johnny Tremain (2026-12-20, THE THEATRE 2 SWITCH)
+
+- **`git mv` of a folder carries its git-ignored, local-only files with it — in that checkout only.** Johnny Tremain's ten
+  CGTrader models (`.gitignore`) moved into `assets/archive/johnny-tremain/models/` in the worktree that did the move, but on
+  any other checkout (Jack's own folder) they stay behind at the old path after the merge, and the restored set shows their
+  stand-ins. Move them by hand, update the `.gitignore` lines with the folder, and say so in the ARCHIVE.md.
+- **Switching a production off is not only "don't fetch".** The rig's material patch (`jtlPatchScene`) ran from `warmLate()`
+  on every lit material in the scene whether a rig was hung or not (each one chained a shader with the `uJt*` terms, at 0).
+  With no Theatre 2 production it now returns at once; anything a production adds to every material needs its own gate.
+- **A before/after pixel test of a hall needs everything time-based held or masked:** the fps readout, the Van Wezel's
+  audience counter ("In line N") differ run to run (mask them), and a handful of pixels on the set may differ by a level or
+  two (17 of 750,000 in one view here). Set the camera directly (`camera.position`, `orbit.target`, `orbit.update()`, `MIDTOWN.frame()`), not through
+  `go()` (it tweens over frames).

@@ -20,6 +20,12 @@
   describes what PRODUCTION_KEY = 'hamilton' (or ?production=hamilton) brings back, exactly as it was. Its files are in
   assets/archive/hamilton/ and docs/archive/hamilton/ (the asset and doc paths named below are theirs there); ARCHIVE.md, in
   assets/archive/hamilton/, lists them and the steps.
+  THEATRE 2 EMPTY (Jack, 2026-12-20: "have an agent get rid of all the johnny tremain stuff from the stage"; "THE THEATRE 2
+  SWITCH" below): Theatre 2's stage ships bare — no set, no rig, no "Johnny Tremain" or "T2 rig" button, its marquee its own
+  name — for a show of his own. EVERYTHING BELOW THAT DESCRIBES JOHNNY TREMAIN (the set and its shifts, the T2 rig and its QLC+
+  desk, its Auto and the ghost light after it, its marquee) describes what THEATRE2_KEY = 'johnny-tremain' (or
+  ?theatre2=johnny-tremain) brings back, exactly as it was. Its files are in assets/archive/johnny-tremain/ and
+  docs/archive/johnny-tremain/; ARCHIVE.md there lists them, the steps back, and how a new show goes on that stage.
 
   A PREVIEW of the second game's venue, not the game: the Midtown scan (assets/midtown-auditorium.glb)
   with the Hamilton set (assets/hamilton-set.glb) seated on its stage, and the show's lighting rig
@@ -512,6 +518,31 @@ if (PRODUCTION && !PROD_H1) {                                // the Van Wezel's 
   document.getElementById('c').setAttribute('aria-label', `3D model of the venue: two auditoriums side by side behind one lobby, the ${PRODUCTION.name} set on the first stage, the second stage empty`);
   if (PRODUCTION.credit) document.getElementById('credit-set').innerHTML = ' ' + PRODUCTION.credit;
 } else document.querySelector('header [aria-label="Set size"]').style.display = 'none';   // no set to size
+
+/* ---------------------------------------------------------------- THE THEATRE 2 SWITCH
+   Jack (2026-12-20): "have an agent get rid of all the johnny tremain stuff from the stage" — he wants Theatre 2's stage
+   empty for a show of his own. Nothing was deleted: Johnny Tremain's files are in assets/archive/johnny-tremain/ (its docs in
+   docs/archive/johnny-tremain/; ARCHIVE.md there lists every one and how to bring it back) and its code is all still below
+   (THEATRE 2: JOHNNY TREMAIN — THE SET, — THE LIGHTS), behind this switch, as THE PRODUCTION SWITCH above does for the Van
+   Wezel and house 1.
+   A THEATRE 2 PRODUCTION is a table of data files: set (a ground plan in docs/archive/johnny-tremain/set-format.md's format:
+   the scene-by-scene set, its shifts round the lifts and the "<name>" header button and panel), models (the folder of its
+   manifest.json and GLBs), rig (a rig file in the Theatre 2 rig's format, tools/jt-rig.py: the units, the looks, the QLC+
+   patch; the "T2 rig" button). Either may be left out (a set with no rig stands lit by the house; no set, no button).
+   With NO Theatre 2 production (the page as it ships) none of it is fetched, built, shown or named: the stage is bare — the
+   theatre itself, its seats, booth, desk, followspots, doors, lifts, worklight, ghost light and house lights stay — and
+   MIDTOWN.theatre2.check() says "no production in Theatre 2" (PASS). TO RESTORE JOHNNY TREMAIN: set THEATRE2_KEY to
+   'johnny-tremain' (or open midtown.html?theatre2=johnny-tremain; ?theatre2=none is the bare stage whatever the key says).
+   A NEW SHOW ON THEATRE 2: add its table to THEATRE2_PRODUCTIONS (its own key, title, name, and its files) and set the key. */
+const THEATRE2_PRODUCTIONS = {
+  'johnny-tremain': (d => ({
+    key: 'johnny-tremain', title: 'JOHNNY TREMAIN', name: 'Johnny Tremain',
+    set: d + 'set.json', models: d + 'models/', rig: d + 'rig.json', qlc: d + 'qlc/',
+  }))('assets/archive/johnny-tremain/'),
+};
+const THEATRE2_KEY = null;                                   // ← THE SWITCH: null (Theatre 2's stage bare) or a key of THEATRE2_PRODUCTIONS ('johnny-tremain')
+const THEATRE2 = THEATRE2_PRODUCTIONS[(/[?&]theatre2=([a-z0-9-]+)/.exec(location.search) || [])[1] || THEATRE2_KEY] || null;
+const NO_THEATRE2 = 'no production in Theatre 2';
 
 // The house, measured off the GLB's fill geometry (tools/blender/midtown_theatre.py, exported Y up).
 // ARCH_Z is where the proscenium is PUT, not where the GLB has it (2.30, with 2.65 m of apron in
@@ -18450,7 +18481,8 @@ function buildHouse2(src) {
   MIDTOWN.pit = PIT_API;                                     // the orchestra pit: check(), band, opening, pose(T), view() (THE ORCHESTRA PIT)
   { const frame = MIDTOWN.frame; MIDTOWN.frame = () => { pitTick(0, true); frame(); }; }   // a synchronous frame poses the band first (who is seen, at the show's time)
   MIDTOWN.under = UNDER_API;                                 // Theatre 2's lifts (CONTRACT: .lifts.front/.back, .bays, .tick), check(), report()                         // MIDTOWN.worklight.set(1 | 2, on), .toggle(house), .state(), .check()
-  try { await jtlBuild(); } catch (e) { console.error('jtLights: hanging the Theatre 2 Johnny Tremain rig failed —', e); }   // THEATRE 2: JOHNNY TREMAIN — THE LIGHTS
+  if (THEATRE2 && THEATRE2.rig) try { await jtlBuild(); } catch (e) { console.error(`jtLights: hanging the Theatre 2 ${THEATRE2.name} rig failed —`, e); }   // THEATRE 2: JOHNNY TREMAIN — THE LIGHTS (THE THEATRE 2 SWITCH: no production, no rig)
+  MIDTOWN.theatre2 = THEATRE2_API;                           // THE THEATRE 2 SWITCH: .production, check()
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
   // Compile every shader and draw one frame (texture uploads, the shadow maps) behind the loader, so the
   // first visible frame does not freeze for a second.
@@ -28586,7 +28618,7 @@ VAN_WEZEL_API.production = VAN_WEZEL_API.hamilton = VW_HAM_API;   // MIDTOWN.van
    RULING GI (2026-10-16), Jack: "make it so there is a stage lift that is used to bring on and off big sets like the ship.
    make a front and back one. the front one is used to bring sets on and the back one to take sets off" — "only add the
    stage lifts to the second stage". RULING GJ: "also make an entire underground area for storage and stuff". The numbers
-   are docs/johnny-tremain/CONTRACT.md's (the lifts' footprints, travel, the API); everything else is UNDER, below.
+   are docs/archive/johnny-tremain/CONTRACT.md's (the lifts' footprints, travel, the API); everything else is UNDER, below.
    THE BASEMENT. One floor at y −4.40 under Theatre 2's stage house (x 10.6…29.8) from z 1.0 (behind the apron's scanned
    front face, which reaches z 0.93) back under the backstage block to z 16.95; a ceiling slab 0.20…0.55 (under the scan's
    deck, 0.80, and the backstage's floor slab, 0.60…0.80) with steel joists under it to 0.02, so 4.42 m clear: a 4.4 m set
@@ -29384,15 +29416,15 @@ const UNDER_API = {
 
 /* ---------------------------------------------------------------- THEATRE 2: JOHNNY TREMAIN — THE SET
    Jack: "get the sets ready to be put in" — his play Johnny Tremain (two acts, 26 scenes, 66 segments) on Theatre 2, read
-   from the ground plan assets/johnny-tremain/set.json (format: docs/johnny-tremain/set-format.md; re-laid round the lifts
+   from the ground plan assets/archive/johnny-tremain/set.json (format: docs/archive/johnny-tremain/set-format.md; re-laid round the lifts
    and checked by tools/jt-set-check.py). Every piece stands as a STAND-IN of boxes, cylinders and spheres that reads as
    the thing (a ladder's stiles and rungs, the loft's posts, deck and rails, the press's cheeks and screw), built at its
    real size in a local frame (front to −z, base on y 0) and normalised to set.json's [w, h, d] exactly; each copy one
    mesh (vertex-coloured MeshStandardMaterial, so the lights take it) plus its flames (practicals) and the furnace's mouth.
-   SLOTS: assets/johnny-tremain/models/manifest.json lists the GLBs Jack has dropped in ({"models": {"<id>": {"file",
+   SLOTS: assets/archive/johnny-tremain/models/manifest.json lists the GLBs Jack has dropped in ({"models": {"<id>": {"file",
    "rotY", "fit"}}}, empty now — nothing else is fetched, so a missing model is never a console error); each listed model
    is loaded, turned rotY, scaled uniformly to the piece's largest dimension (or "fit": "w" | "h" | "d"), centred on the
-   footprint with its base on the floor, and the stand-in hidden. assets/johnny-tremain/models/README.md is his recipe.
+   footprint with its base on the floor, and the stand-in hidden. assets/archive/johnny-tremain/models/README.md is his recipe.
    SCENES: the "Johnny Tremain" header button opens the panel. Jack: "make something that i can cycle through the sets and
    it moves them in correct order". Next / Prev (or PageDown / PageUp while the panel is open) run ONE segment's shift in
    show order, sequenced strike → big sets off (back lift → bay) → big sets on (bay → front lift) → set → lights (jtGo's
@@ -29406,7 +29438,7 @@ const UNDER_API = {
    are there. In the walk's collision grid by the group's name ('jt set', colliderMeshes; hidden pieces drop out).
    MIDTOWN.jt = { scene(n, seg), next(), prev(), pieces, set, check(), state, snap(on), practicals(on), panel(on) }. */
 const JT = {
-  url: 'assets/johnny-tremain/set.json', models: 'assets/johnny-tremain/models/',
+  url: THEATRE2 && THEATRE2.set || null, models: THEATRE2 && THEATRE2.models || null,   // THE THEATRE 2 SWITCH: no production, nothing fetched
   o: { x: HOUSE2.dx, y: HOUSE.deckY, z: 2.30 },              // the stage frame's origin in the world (set-format.md)
   glide: 2.4, pop: 0.5, fly: 3.0, fire: 1.5,                  // seconds: a walk-off, a hand prop, a fly, the furnace coming up
   door: { x: 0, z: 6.30 },                                    // where a backstage piece goes out: the centre stage doors
@@ -30117,7 +30149,7 @@ function jtPanelDraw() {
   JT.el.querySelector('.jt-sel').value = n + '.' + seg;
   JT.el.querySelector('.jt-title').textContent = `Act ${s.act} · Scene ${n} · ${s.title} (${k + 1}/${s.segments.length})`;
   JT.el.querySelector('.jt-where').innerHTML = `${g.location}<br><span class="note">look: ${g.look} · furnace ${jtLit(n, seg) ? 'LIT' : 'dark'} · on: ${g.pieces.length ? g.pieces.join(', ') : 'the unit set alone'}</span>`;
-  JT.el.querySelector('.jt-models').textContent = `Models slotted: ${Object.keys(JT.fitted).length} of ${JT.d.pieces.length} (assets/johnny-tremain/models/manifest.json) — the rest are stand-ins.`;
+  JT.el.querySelector('.jt-models').textContent = `Models slotted: ${Object.keys(JT.fitted).length} of ${JT.d.pieces.length} (${JT.models}manifest.json) — the rest are stand-ins.`;
   const i = jtIndex();
   JT.el.querySelector('.jt-prev').disabled = i <= 0; JT.el.querySelector('.jt-next').disabled = i >= JT.order.length - 1;
   JT.el.querySelector('.jt-pos').textContent = `${i + 1} / ${JT.order.length}`;
@@ -30134,7 +30166,7 @@ function jtPanel(on) {
 @media (max-width: 640px) { #jt { width: calc(100% - 24px); } }`;
     document.head.appendChild(css);
     const el = document.createElement('div'); el.id = 'jt'; el.hidden = true;
-    el.innerHTML = `<div class="jt-head"><b>Johnny Tremain · Theatre 2</b><button class="jt-x" title="Hide the panel (the set stays as it is)">Hide</button></div>
+    el.innerHTML = `<div class="jt-head"><b>${THEATRE2.name} · Theatre 2</b><button class="jt-x" title="Hide the panel (the set stays as it is)">Hide</button></div>
 <div class="jt-title"></div>
 <div class="row"><button class="jt-prev" title="Run the shift back to the previous segment (PageUp)">◀ Prev</button><button class="jt-next" title="Run the shift to the next segment, in order (PageDown)">Next ▶</button><button class="jt-skip" title="Finish the running shift at once">Skip</button><button class="jt-auto" aria-pressed="false" title="Play every shift from here to the end of the show">Auto</button><span class="jt-pos"></span></div>
 <div class="row"><span class="note">Speed</span><button class="jt-spd" data-k="1" aria-pressed="true">1×</button><button class="jt-spd" data-k="2" aria-pressed="false">2×</button><button class="jt-spd" data-k="4" aria-pressed="false">4×</button><label title="Every step a snap: no strike, lifts or set"><input type="checkbox" class="jt-snap"> Snap</label></div>
@@ -30170,9 +30202,10 @@ addEventListener('keydown', e => {
 function jtSetPracticals(on) { JT.practicals = !!on; for (const P of Object.values(JT.pieces)) for (const c of P.copies) jtPractical(c, !!(c.state && c.state.on)); requestRender(); }
 VIEWS['jt-stalls'] = [[HOUSE2.dx, 2.3, -8.5], [HOUSE2.dx, 2.0, 5.0]];   // the middle of Theatre 2's stalls, looking at the stage
 
-// ---- the hooks: the header's button, the frame (after the actors), MIDTOWN.jt
+// ---- the hooks: the header's button, the frame (after the actors), MIDTOWN.jt — only with a set on Theatre 2 (THE THEATRE 2 SWITCH)
+if (JT.url) {
 JT.btn = document.createElement('button');
-JT.btn.id = 'jt-toggle'; JT.btn.textContent = 'Johnny Tremain'; JT.btn.setAttribute('aria-pressed', 'false'); JT.btn.disabled = true; JT.btn.title = 'Loading the set…';
+JT.btn.id = 'jt-toggle'; JT.btn.textContent = THEATRE2.name; JT.btn.setAttribute('aria-pressed', 'false'); JT.btn.disabled = true; JT.btn.title = 'Loading the set…';
 ACT.btn.after(JT.btn);
 JT.btn.addEventListener('click', () => jtPanel(!JT.el || JT.el.hidden));
 const lxPanelTickJT = lxPanelTick;
@@ -30193,17 +30226,18 @@ buildLightsPanel = () => {
       group: JT.group, materials: { stand: jtMat, flame: jtFlame, fire: jtFire }, models: JT.fitted, spec: JT,
     };
     jtSnap(1, 1);
-    JT.btn.disabled = false; JT.btn.title = "Johnny Tremain on Theatre 2: the set, scene by scene (again to hide the panel)";
+    JT.btn.disabled = false; JT.btn.title = `${THEATRE2.name} on Theatre 2: the set, scene by scene (again to hide the panel)`;
     jtCheck(true).pass || console.error(jtCheck(true).lines.join('\n'));
     await jtModels();
     warmLate();
   })().catch(e => { console.error('jt set: the set failed to build —', e); JT.btn.title = 'The set failed to load: ' + (e && e.message || e); });
 };
+}
 
 /* ---------------------------------------------------------------- THEATRE 2: JOHNNY TREMAIN — THE LIGHTS
    Jack: "put up lights. then make a file i can put into qlc+ and it will have all the lighting fixtures in there." The rig
-   for Johnny Tremain hung in Theatre 2, from assets/johnny-tremain/rig.json (tools/jt-rig.py; the plot is
-   docs/johnny-tremain/LIGHT-PLOT.md, the QLC+ workspace assets/johnny-tremain/qlc/, tools/jt-qlc.py): 114 units on the
+   for Johnny Tremain hung in Theatre 2, from assets/archive/johnny-tremain/rig.json (tools/jt-rig.py; the plot is
+   docs/archive/johnny-tremain/LIGHT-PLOT.md, the QLC+ workspace assets/archive/johnny-tremain/qlc/, tools/jt-qlc.py): 114 units on the
    scan's own bridge (FOH 1), a pipe behind it (FOH 2), box booms and pros booms, four electrics over the iron (y 8.5, 8.5, 10.1, 11.6),
    six side booms in the wings, a ground row, a floor unit, a unit in the backstage corridor through the stage doors, the
    booth's two followspots, two hazers, and 14 practicals on their own channels.
@@ -30227,7 +30261,7 @@ buildLightsPanel = () => {
    segment's extras (the furnace, candles, lanterns, specials), and crossfades everything over JTL.fade s off the frame's dt
    (never a timer); movers travel to their new focus in the same time. level(id, v), blackout(), off(), check(). */
 const JTL = {
-  url: 'assets/johnny-tremain/rig.json',
+  url: THEATRE2 && THEATRE2.rig || null,                    // THE THEATRE 2 SWITCH: no production, no rig (jtlBuild is not called)
   N: 32,                     // shader terms at once
   fade: 2.0,                 // s, a look's crossfade
   box: { x: [10.20, 30.00], y: [-1.0, 16.5], z: [-3.6, 8.95] },   // the light's reach: Theatre 2's stage house, the apron and the first rows; never the backstage (z ≥ 9.1)
@@ -30361,6 +30395,7 @@ function jtlPatchLit(m) {
 // build and once a second of frame time while the rig is active, so the set's pieces and anything built later take it.
 let jtlScanMats = null;
 function jtlPatchScene() {
+  if (!JTL.url) return 0;                                    // THE THEATRE 2 SWITCH: no rig, no material takes its light
   if (!jtlScanMats) { jtlScanMats = new Set(); if (house2Root) house2Root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) jtlScanMats.add(m); }); }
   let n = 0;
   scene.traverse(o => {
@@ -30420,12 +30455,12 @@ async function jtlBuild() {
   try { const r = await fetch(JTL.url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status + ' ' + r.statusText); data = await r.json(); }
   catch (e) { console.warn(`jtLights: ${JTL.url} not loaded (${e.message || e}) — Theatre 2 has no rig`); return null; }
   let setData = null;
-  try { const r = await fetch('assets/johnny-tremain/set.json', { cache: 'no-cache' }); if (r.ok) setData = await r.json(); } catch (e) { /* the check says so */ }
+  if (THEATRE2.set) try { const r = await fetch(THEATRE2.set, { cache: 'no-cache' }); if (r.ok) setData = await r.json(); } catch (e) { /* the check says so */ }
   const lodUrl = u => u.replace(/^(.*\/)([^/]+\.glb)$/, '$1lod/$2');
   const models = [...new Set(data.units.map(u => u.glb).filter(g => g && !/lycian/.test(g)))];
   const gl = {};
   await Promise.all(models.map(m => load(lodUrl(m)).catch(() => load(m)).then(g => { gl[m] = g; }, e => console.warn(`jtLights: ${m} not loaded (${e && e.message || e}) — its units are not drawn`))));
-  const group = new THREE.Group(); group.name = 'Theatre 2: Johnny Tremain rig'; group.userData.house = 2;
+  const group = new THREE.Group(); group.name = `Theatre 2: ${THEATRE2.name} rig`; group.userData.house = 2;
   const S = { data, setData, group, recs: [], byId: {}, lens: null, live: [], beams: [], sprites: [], structure: null, active: false, fadeT: 1, onTo: 0, onFrom: 0,
     haze: JTL.hazeDefault, hazeMul: 1, tag: null, seg: null, chase: false, animated: false, patchT: 0, ms: 0, tris: 0, draws: 0 };
   JTL.state = S;
@@ -30903,17 +30938,17 @@ function jtlUI() {
     const grp = document.getElementById('r-rig') && document.getElementById('r-rig').parentElement;
     if (!grp) return;
     btn = document.createElement('button'); btn.id = 'jt-l'; btn.textContent = 'T2 rig'; btn.setAttribute('aria-pressed', 'false');
-    btn.title = "Theatre 2's Johnny Tremain rig: hang it, light a look";
+    btn.title = `Theatre 2's ${THEATRE2.name} rig: hang it, light a look`;
     grp.appendChild(btn);
     const p = document.createElement('div'); p.id = 'jt-lp'; p.hidden = true;
     p.style.cssText = 'position:absolute;top:12px;right:12px;z-index:5;width:300px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:13px;display:grid;gap:8px';
-    p.innerHTML = '<div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><b style="font-weight:600">Theatre 2 · Johnny Tremain lights</b></div>'
+    p.innerHTML = '<div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><b style="font-weight:600">Theatre 2 · ' + THEATRE2.name + ' lights</b></div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="jt-hung" aria-pressed="true">Rig hung</button><button id="jt-on" aria-pressed="false">Lights on</button><button id="jt-bo">Blackout</button></div>'
       + '<label style="display:grid;gap:3px;color:var(--muted)">Scene · segment<select id="jt-seg"></select></label>'
       + '<label style="display:grid;gap:3px;color:var(--muted)">Or a look<select id="jt-look"><option value="">—</option></select></label>'
       + '<label style="display:flex;gap:8px;align-items:center;color:var(--muted)">Haze <input id="jt-haze" type="range" min="0" max="2" step="0.05" value="1" style="flex:1"></label>'
       + '<div id="jt-st" style="color:var(--muted);font:12px var(--mono)"></div>'
-      + '<div id="jt-desk" style="color:var(--muted);font:12px var(--mono)" title="QLC+ over Art-Net: run python tools/artnet-relay.py, output both universes to 127.0.0.1 (assets/johnny-tremain/qlc/README.md)"></div>';
+      + '<div id="jt-desk" style="color:var(--muted);font:12px var(--mono)" title="QLC+ over Art-Net: run python tools/artnet-relay.py, output both universes to 127.0.0.1 (' + THEATRE2.qlc + 'README.md)"></div>';
     document.getElementById('stage').appendChild(p);
     btn.addEventListener('click', () => {
       p.hidden = !p.hidden; btn.setAttribute('aria-pressed', String(!p.hidden));
@@ -30946,6 +30981,7 @@ function jtlUI() {
 // ---- the check
 function jtlCheck() {
   const S = JTL.state, rows = [], fails = [], f2 = v => v.toFixed(2);
+  if (!JTL.url) { const s = `jtLights: PASS — ${NO_THEATRE2}: no rig hung, nothing fetched`; console.info(s); return { pass: true, fails: [], summary: s }; }   // THE THEATRE 2 SWITCH
   if (!S) { const s = 'jtLights: FAIL — no rig (rig.json not loaded)'; console.warn(s); return { pass: false, fails: [s] }; }
   scene.updateMatrixWorld(true);
   const D = S.data;
@@ -31198,6 +31234,35 @@ const JTL_API = {
     listen() { JTL_DESK.wanted = true; JTL_DESK.retryT = 0; return jtlDeskText(); },
     feed(u, bytes) { const b = new Uint8Array(513); b[0] = u; b.set(bytes.slice(0, 512), 1); return jtlDeskFrame(b); },
     spec: JTL_DESK,
+  },
+};
+// THE THEATRE 2 SWITCH's handle: MIDTOWN.theatre2 — .production (the table, or null), .productions, check(). With no production
+// the check proves the stage bare: no set or rig group in the scene, no button or panel of theirs, MIDTOWN.jt absent, and none of
+// any Theatre 2 production's files fetched. With one it is the set's check and the rig's, together.
+const THEATRE2_API = {
+  get production() { return THEATRE2; }, productions: THEATRE2_PRODUCTIONS, key: THEATRE2 ? THEATRE2.key : null,
+  check() {
+    const M = window.MIDTOWN, fails = [];
+    if (!THEATRE2) {
+      const groups = []; scene.traverse(o => { if (o.name === 'jt set' || /^Theatre 2: .* rig$/.test(o.name)) groups.push(o.name); });
+      const ui = ['jt-toggle', 'jt', 'jt-l', 'jt-lp'].filter(id => document.getElementById(id));
+      const urls = Object.values(THEATRE2_PRODUCTIONS).flatMap(P => [P.set, P.rig, P.models, P.qlc]).filter(Boolean);
+      const got = performance.getEntriesByType('resource').map(e => e.name).filter(n => urls.some(u => n.includes(u)));
+      if (groups.length) fails.push('in the scene: ' + groups.join(', '));
+      if (ui.length) fails.push('its UI: #' + ui.join(', #'));
+      if (M && M.jt) fails.push('MIDTOWN.jt is there');
+      if (JTL.state) fails.push('a rig is hung');
+      if (got.length) fails.push(`${got.length} of its files fetched (${got[0]}…)`);
+      const s = `theatre 2: ${fails.length ? 'FAIL' : 'PASS'} — ${NO_THEATRE2}: the stage is bare (no set, no rig, no button or panel; nothing of ${Object.keys(THEATRE2_PRODUCTIONS).join(', ')} fetched)${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
+      (fails.length ? console.warn : console.info)(s);
+      return { pass: !fails.length, fails, summary: s };
+    }
+    const set = THEATRE2.set ? (M && M.jt ? M.jt.check(true) : { pass: false, lines: ['the set is not built (MIDTOWN.jt absent)'] }) : { pass: true, lines: ['no set'] };
+    const rig = THEATRE2.rig ? jtlCheck() : { pass: true, fails: [], summary: 'no rig' };
+    if (!set.pass) fails.push(...set.lines.filter(l => /FAIL/.test(l)).slice(0, 6), ...(set.lines.some(l => /FAIL/.test(l)) ? [] : set.lines.slice(0, 2)));
+    if (!rig.pass) fails.push(...rig.fails);
+    const s = `theatre 2: ${fails.length ? 'FAIL' : 'PASS'} — ${THEATRE2.name}: the set ${set.pass ? 'PASS' : 'FAIL'}, the rig ${rig.pass ? 'PASS' : 'FAIL'}${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
+    return { pass: !fails.length, fails, summary: s, set, rig };
   },
 };
 
@@ -31694,7 +31759,7 @@ const ST_HOUSES = [
   ['GERALD SCHOENFELD', 'BUENA VISTA SOCIAL CLUB', 'SCHOENFELD'], ['CIRCLE IN THE SQUARE', 'JUST IN TIME', 'CIRCLE'],
 ];
 const ST_OURS = [['MIDTOWN', PROD_H1 ? PROD_H1.title : 'MIDTOWN HOUSE', 'MIDTOWN'],   // (no production: the house's own name on its marquee, as the Van Wezel's)
-   ['MIDTOWN THEATER', 'JOHNNY TREMAIN', 'MIDTOWN THEATER'], ['PERFORMING ARTS HALL', PRODUCTION && !PROD_H1 ? PRODUCTION.title : 'VAN WEZEL HALL', 'VAN WEZEL'],   // (the Van Wezel's own production on its marquee)
+   ['MIDTOWN THEATER', THEATRE2 ? THEATRE2.title : 'THEATRE 2', 'MIDTOWN THEATER'],   // (THE THEATRE 2 SWITCH: no production, the house's own name) ['PERFORMING ARTS HALL', PRODUCTION && !PROD_H1 ? PRODUCTION.title : 'VAN WEZEL HALL', 'VAN WEZEL'],   // (the Van Wezel's own production on its marquee)
   
   ['STRAZ CENTER', 'CAROL MORSANI HALL', 'MORSANI']];   // the last: THE FOURTH HOUSE
 const ST_SHOPS = ['DELI', 'PIZZA', 'HOTEL', 'GIFTS', 'PHARMACY', 'BAR & GRILL', 'SHOES', 'COFFEE', 'TICKETS', 'DINER'];
