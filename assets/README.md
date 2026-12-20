@@ -4,6 +4,19 @@ Delivered set models go here: `bj-<set>.glb` (and `bj-dress-<dressing>.glb`), mo
 A missing file is a NORMAL state — the game falls back silently and the built stand-in keeps playing.
 Each delivered model lands via its own PR: scaled, placed, walkables wired, budgets verified, suites green.
 
+## Archived: the Hamilton production (2026-12-19)
+
+Jack: "can you get rid of all the hamilton stuff and decorations. dont delete them fully save them somewhere"; "Everywhere in
+the game". Every `hamilton-*` file described below, the King George announcement and the exit music are now in
+**`assets/archive/hamilton/`** (the two recordings in its `audio/`), moved with `git mv`; `midtown.html` ships with no
+production and fetches none of them. `assets/archive/hamilton/ARCHIVE.md` lists every file, where it was, and the one-line
+switch that brings the production back. The entries below are kept as they were written: read `assets/hamilton-…` as
+`assets/archive/hamilton/hamilton-…`.
+
+`build-textures/` (`brick.png`, `plank.png`, `post.png`, `rail.png`) — the four maps of Build mode's `set:` looks, copied out
+of the archived `hamilton-set.glb` (this project's own generated brick and wood, `tools/blender/hamilton_set.py`; not ETC's
+geometry). Fetched only when no production is loaded: Jack's own pieces in house 1 wear `set: post` and `set: rail`.
+
 ## Third-party models
 
 `midtown-auditorium.glb` — NOT yet wired into the game. Built from `source/midtown/scene.gltf` by

@@ -6,6 +6,9 @@
 <title>Blocking editor · Hamilton</title>
 <link rel="icon" href="data:,">
 <!--
+  ARCHIVED WITH THE HAMILTON PRODUCTION (2026-12-19; assets/archive/hamilton/ARCHIVE.md): midtown.html ships with no production
+  and does not link here. This editor still works on the archived production's files, read from assets/archive/hamilton/.
+
   THE BLOCKING EDITOR (RULING FP, docs/superpowers/specs/2026-10-12-automatic-actors-design.md).
   Jack: "make a software that i can make paths for the people. have it so it has all the paths you have made already and i can
   alter them. make this a different html. make it so i can play the music and it shows me where they would be at that time in the
@@ -329,9 +332,11 @@ body.calib #app { grid-template-rows: auto 1fr; }
 <script>
 'use strict';
 // ================================================================ constants
-const URLS = { blocking: 'assets/hamilton-blocking.json', show: 'assets/hamilton-show.json', eos: 'assets/hamilton-eos.json', cast: 'tools/hamilton-cast.json',
-  floor: 'tools/hamilton-floor.json', pools: 'assets/hamilton-pools.json', rig: 'assets/hamilton-rig.json', sound: 'assets/audio/hamilton-soundtrack.mp3',
-  beats: 'assets/hamilton-beats.json', moves: 'tools/hamilton-moves.json' };   // RULING FV: the beat grid and the move library
+// The production's files are archived (assets/archive/hamilton/ARCHIVE.md, 2026-12-19): this editor reads them there.
+const ARCHIVE = 'assets/archive/hamilton/';
+const URLS = { blocking: ARCHIVE + 'hamilton-blocking.json', show: ARCHIVE + 'hamilton-show.json', eos: ARCHIVE + 'hamilton-eos.json', cast: 'tools/hamilton-cast.json',
+  floor: 'tools/hamilton-floor.json', pools: ARCHIVE + 'hamilton-pools.json', rig: ARCHIVE + 'hamilton-rig.json', sound: 'assets/audio/hamilton-soundtrack.mp3',
+  beats: ARCHIVE + 'hamilton-beats.json', moves: 'tools/hamilton-moves.json' };   // RULING FV: the beat grid and the move library
 const LEAD = 10, TAIL = 10;                    // RULING FQ: the lead-in before each act's first track; the tail after Act One
 const ACT_WALK = 1.3, ACT_EASE = 0.6, ACT_TURN = 0.6, ACT_SEG_N = 24;   // midtown.html's own (actPose)
 const GALLERY = 2.743, SNAP = 0.05;

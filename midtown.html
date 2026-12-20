@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midtown House</title>
 <!--
+  NO PRODUCTION IS LOADED (Jack, 2026-12-19: "can you get rid of all the hamilton stuff and decorations. dont delete them fully
+  save them somewhere"; asked how far: "Everywhere in the game"; "THE PRODUCTION SWITCH" below). The page ships with every stage
+  bare: no set, no rig, no cue list, no company, no band, no dressing, and nothing on a marquee but the houses' own names. The
+  engines are all here and idle (MIDTOWN.show, .lx, .actors, .costumes, .follow, .sm) and say "No production loaded". Nothing
+  was deleted: EVERYTHING BELOW THAT DESCRIBES THE HAMILTON PRODUCTION — the set and its rig, the show and its music, the actors,
+  costumes, followspots, the band, the booth's operators, the company backstage, the Van Wezel's Hamilton house, HOUSE 1 EMPTY —
+  describes what PRODUCTION_KEY = 'hamilton' (or ?production=hamilton) brings back, exactly as it was. Its files are in
+  assets/archive/hamilton/ and docs/archive/hamilton/ (the asset and doc paths named below are theirs there); ARCHIVE.md, in
+  assets/archive/hamilton/, lists them and the steps.
+
   A PREVIEW of the second game's venue, not the game: the Midtown scan (assets/midtown-auditorium.glb)
   with the Hamilton set (assets/hamilton-set.glb) seated on its stage, and the show's lighting rig
   hung where the real show hangs it (assets/hamilton-rig.json, one assets/fixtures/*.glb per type —
@@ -4431,7 +4441,7 @@ function showCompile(eos, show) {
   acts.sort((a, b) => a.t - b.t || a.j - b.j);
   for (const [k, n] of rep.refs) problem(`unresolved ${k} for channel${n.size > 1 ? 's' : ''} ${[...n].slice(0, 8).join(', ')}${n.size > 8 ? ` … (${n.size})` : ''}`);
   for (const g of rep.groups) problem(`no group ${g}`);
-  if (rep.noContent.length) problem(`real cue${rep.noContent.length > 1 ? 's' : ''} not in hamilton-eos.json: Q ${rep.noContent.slice(0, 12).join(', ')}${rep.noContent.length > 12 ? ' …' : ''}`);
+  if (rep.noContent.length) problem(`real cue${rep.noContent.length > 1 ? 's' : ''} not in the eos file: Q ${rep.noContent.slice(0, 12).join(', ')}${rep.noContent.length > 12 ? ' …' : ''}`);
   rep.order.forEach(problem); rep.unknownTrack.forEach(s => problem('unknown track: ' + s));
   const last = tracks[tracks.length - 1];
   // end: the album's last note; max: the clock's last moment (Infinity: 2-23's open tail)
@@ -7489,7 +7499,7 @@ function actBuildPanel() {
   <span>track</span><select class="bk-wtrack"></select><span>at s</span><input class="bk-wat" type="number" step="0.1" min="0">
   <span>dwell s</span><input class="bk-wdwell" type="number" step="0.1" min="0" placeholder="auto"><span>facing°</span><input class="bk-wface" type="number" step="15" placeholder="auto">
   <span>x</span><input class="bk-wx" type="number" step="0.1"><span>z</span><input class="bk-wz" type="number" step="0.1">
-  <span>label</span><input class="bk-wlabel" type="text" placeholder="unchanged" title="From this waypoint on, the name over her head (a doubled role: Jefferson, Seabury…)" style="grid-column: span 3">
+  <span>label</span><input class="bk-wlabel" type="text" placeholder="unchanged" title="From this waypoint on, the name over her head (a doubled role)" style="grid-column: span 3">
 </div>
 <div class="row"><label><input class="bk-woff" type="checkbox"> offstage (not seen here)</label></div>
 <div class="row"><button class="bk-wnow" title="This waypoint's time becomes the show's current time">Time = now</button><button class="bk-wgo" title="Take the show to this waypoint's time">Go to</button><button class="bk-wdel danger">Delete</button></div>
@@ -10901,20 +10911,25 @@ function gradeSetBrick(root) {
     if (!o.isMesh) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m || m.name !== 'ham_brick' || !m.map || !m.map.image || m.userData.graded) continue;
-      const img = m.map.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-      const D = g.getImageData(0, 0, c.width, c.height), d = D.data, k = BRICK_GRADE.sat, L = BRICK_GRADE.lift;
-      for (let i = 0; i < d.length; i += 4) {
-        const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        d[i] = Math.min(255, (y + (d[i] - y) * k) * L); d[i + 1] = Math.min(255, (y + (d[i + 1] - y) * k) * L); d[i + 2] = Math.min(255, (y + (d[i + 2] - y) * k) * L);
-      }
-      g.putImageData(D, 0, 0);
-      const t = new THREE.CanvasTexture(c);
-      for (const key of ['wrapS', 'wrapT', 'repeat', 'offset', 'flipY', 'colorSpace', 'anisotropy', 'channel']) if (m.map[key] !== undefined) t[key] = m.map[key] && m.map[key].clone ? m.map[key].clone() : m.map[key];
-      t.needsUpdate = true; m.map = t; m.userData.graded = true; m.needsUpdate = true; done++;
+      m.map = gradeBrickMap(m.map); m.userData.graded = true; m.needsUpdate = true; done++;
     }
   });
   if (!done) console.warn('set: no ham_brick texture to grade');
+}
+// One brick map graded: a canvas copy of its image, the map's own wrapping, flip and colour space kept. → the new texture
+function gradeBrickMap(map) {
+  const img = map.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const D = g.getImageData(0, 0, c.width, c.height), d = D.data, k = BRICK_GRADE.sat, L = BRICK_GRADE.lift;
+  for (let i = 0; i < d.length; i += 4) {
+    const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    d[i] = Math.min(255, (y + (d[i] - y) * k) * L); d[i + 1] = Math.min(255, (y + (d[i + 1] - y) * k) * L); d[i + 2] = Math.min(255, (y + (d[i + 2] - y) * k) * L);
+  }
+  g.putImageData(D, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  for (const key of ['wrapS', 'wrapT', 'repeat', 'offset', 'flipY', 'colorSpace', 'anisotropy', 'channel']) if (map[key] !== undefined) t[key] = map[key] && map[key].clone ? map[key].clone() : map[key];
+  t.needsUpdate = true;
+  return t;
 }
 // The desk position's numbers. The block and the floor plane are the ones DESK_CUTS was made from.
 const DESK = {
@@ -14955,6 +14970,7 @@ function buildHouse2(src) {
   try { buildVwEntrances(); } catch (e) { console.error('van wezel entrances: building the security failed —', e); }   // the scanners and the metal detectors inside its three street doors (THE THIRD HOUSE: THE ENTRANCES' SECURITY)
   houseRoot = house.scene;
   if (set) { gradeSetBrick(root); registerModelTextures(root, 'set: ', PRODUCTION.setTextures || []); }
+  else await registerBuildTextures();                        // no set: Build mode's five 'set:' looks from their own files (Jack's pieces in house 1 wear two of them)
   registerModelTextures(house.scene, 'house: ', ['deck_fill', 'pros_outer_l', 'back_brick_lo', 'house_ceiling', 'house_floor']);
   // The baked pieces first (a baked copy is taken off the pristine geometry), then the saved build, then
   // the cuts exactly once: restore() of a saved build already ends in reapplyAll(), so it runs here only
@@ -26468,6 +26484,23 @@ function stdFrom(src) {                                      // the models' own 
 }
 function registerModelTextures(root, prefix, names) {
   root.traverse(o => { if (o.isMesh && names.includes(o.name)) TEX[prefix + o.name.replace(/^ham_/, '')] = stdFrom(o.material); });
+}
+// THE 'set:' LOOKS WITHOUT A SET (THE PRODUCTION SWITCH). Build mode's palette took five looks from the set's model (brick,
+// plank, post, rail, iron), and Jack's own pieces in house 1 wear two of them: his proscenium's posts ('set: post') and its
+// header and the apron's front ('set: rail'). With no production there is no set model, so the same four maps (this project's
+// own generated wood and brick, assets/build-textures/, copied out of the archived model) are fetched here and the iron's
+// colour is the model's; the brick is graded as the set's was (gradeBrickMap). A missing file is one warning and no look.
+const BUILD_TEX = { dir: 'assets/build-textures/', maps: ['brick', 'plank', 'post', 'rail'], iron: [0.16, 0.17, 0.18] };
+async function registerBuildTextures() {
+  const L = new THREE.TextureLoader();
+  await Promise.all(BUILD_TEX.maps.map(async k => {
+    try {
+      const t = await L.loadAsync(BUILD_TEX.dir + k + '.png');
+      t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;   // as GLTFLoader hands a model's map over
+      TEX['set: ' + k] = stdFrom({ map: k === 'brick' ? gradeBrickMap(t) : t });
+    } catch (e) { console.warn(`build: the '${'set: ' + k}' look did not load (${BUILD_TEX.dir + k}.png) — pieces that wear it keep their plain material`); }
+  }));
+  TEX['set: iron'] = stdFrom({ map: null, userData: {}, color: new THREE.Color().setRGB(...BUILD_TEX.iron) });
 }
 function fillTexSelect() {
   const sel = B('b-tex'); sel.innerHTML = '';

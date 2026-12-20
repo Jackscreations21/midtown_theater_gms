@@ -16,6 +16,8 @@ assets/audio/*
 !assets/audio/preshow.mp3
 !assets/audio/act1.m4a
 !assets/audio/act2.m4a
+# (2026-12-19: both recordings below moved, with the Hamilton production, to assets/archive/hamilton/audio/, which this
+# file does not ignore; Jack's soundtrack, if he has it, is still assets/audio/hamilton-soundtrack.mp3 and still ignored)
 # the King George announcement played before 1-01 (Jack, 2026-10-24: "put the audio on github also")
 !assets/audio/king-george-announcement.mp3
 # the exit music after the bows (Jack, 2026-10-24)
