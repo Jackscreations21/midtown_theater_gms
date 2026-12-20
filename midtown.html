@@ -6191,6 +6191,7 @@ void main(){
   vec3 n = normalize(cross(ex, ey)); if (dot(n, cameraPosition - W) < 0.0) n = -n;
   vec3 L = uAmb * boxK(W, uBoxA, uBoxB, 1.5) * (0.55 + 0.45 * max(n.y, 0.0)) + uAmbH * boxK(W, uHouseA, uHouseB, 2.0) * (0.6 + 0.4 * max(n.y, 0.0));
   L += uFlash * boxK(W, uBoxA - vec3(6.0, 2.0, 22.0), uBoxB + vec3(6.0, 4.0, 0.0), 3.0) * (0.35 + 0.65 * max(dot(n, normalize(vec3(0.0, 0.6, -1.0))), 0.0));
+  float shMin = 1.0;
   for (int i = 0; i < ${UAIR_N}; i++) {
     if (i >= uN) break;
     vec3 dv = uP[i].xyz - W; float dist = length(dv), R = abs(uP[i].w);
@@ -6203,9 +6204,10 @@ void main(){
     float att = w / (1.0 + dist * dist * uC[i].w);
     float sp = 1.0;
     if (uD[i].w > -1.5) { float cs = dot(-ld, uD[i].xyz); sp = smoothstep(uD[i].w, mix(uD[i].w, 1.0, 0.55), cs); }
-    if (sp > 0.0) { if (i == uShI.x) sp *= ushTest(uShM0, uShP0, uShN0, 0.9, W); else if (i == uShI.y) sp *= ushTest(uShM1, uShP1, uShN1, 0.9, W); }   // a singer's special throws her shadow
+    if (sp > 0.0) { float sh = 1.0; if (i == uShI.x) sh = ushTest(uShM0, uShP0, uShN0, 1.0, W); else if (i == uShI.y) sh = ushTest(uShM1, uShP1, uShN1, 1.0, W); sp *= sh; shMin = min(shMin, mix(1.0, sh, sp)); }   // a singer's special throws her shadow
     L += uC[i].rgb * c * att * sp;
   }
+  L -= uAmb * boxK(W, uBoxA, uBoxB, 1.5) * (1.0 - shMin) * 0.6;   // and the stage's soft ambient does not fill it back in
   if (uBall.w > 0.0) {                                     // the mirror ball's dots, turning
     vec3 v = W - uBall.xyz; float dd = length(v); v /= dd;
     float cs = cos(uBallT), sn = sin(uBallT); v = vec3(cs * v.x - sn * v.z, v.y, sn * v.x + cs * v.z);
@@ -6369,8 +6371,8 @@ function undAir(dt) {
   // hits
   const H = act === 2 && it ? uairHits(id, SHW.lt) : { flash: 0, col: [1, 1, 1], pyro: -1, conf: -1, strobe: 0 };
   const FX = UAIR.fx = act === 2 && it && UAIR.q > 0 && UAIR.x !== false ?uairFx(id, SHW.lt) : null;   // THE EFFECTS (UFX)
-  const ff = FX && FX.flame ? FX.flame.f * FX.flame.k * 0.5 : 0;
-  if (ff > H.flash) { H.flash = ff; H.col = [1, 0.6, 0.25]; }    // a flame burst warms the front rows as the pyro does
+  const ff = FX && FX.flame ? FX.flame.f * FX.flame.k * 0.22 : 0;
+  if (ff * 0.35 > H.flash) { H.flash = ff * 0.35; H.col = [1, 0.6, 0.25]; }    // a flame burst warms the front rows a little (more washed the house pale)
   const fl = Math.max(H.flash, H.strobe) * 1.4;
   U.uFlash.value.set(H.col[0] * fl, H.col[1] * fl, H.col[2] * fl);
   const G = D.gain || {};
@@ -6581,7 +6583,7 @@ void main(){ vec3 c = max(texture2D(uT, vU).rgb + texture2D(uB, vU).rgb * uK + (
     if (d < 1.0) { vec4 h = uInvPV * vec4(vec3(vU, d) * 2.0 - 1.0, 1.0); vec3 W = h.xyz / h.w; float k = 1.0;
       for (int i = 0; i < ${USSR_CN}; i++) { if (i >= uCSN) break; vec4 P = uCS[i]; float dy = W.y - P.y; if (dy < -0.05 || dy > 0.14) continue;
         vec2 q = W.xz - P.xz; float a = dot(q, uCSDir), b = dot(q, vec2(-uCSDir.y, uCSDir.x)); a = a > 0.0 ? a / 1.9 : a / 0.8;   // stretched away from the light
-        k *= 1.0 - P.w * exp(-(a * a + b * b) / 0.11) * (1.0 - smoothstep(0.02, 0.14, dy)); }
+        k *= 1.0 - P.w * exp(-(a * a + b * b) / 0.22) * (1.0 - smoothstep(0.02, 0.14, dy)); }
       c *= k; } }
   float m = max(c.r, max(c.g, c.b));
   if (m > uKnee) { float s = uTop - uKnee, x = (m - uKnee) / s; c *= (uKnee + s * x / (1.0 + x)) / m; }   // (Reinhard's curve over the knee, not e^−x: it keeps the folds in a costume twice over-range, where e^−x had flattened them)
@@ -6770,8 +6772,7 @@ function uairFx(id, t) {
       if (!o.flame || f > o.flame.f) o.flame = { s0, s1, on, k: e.k ?? 1, f };
     }
   }
-  if (o.flame) o.house = Math.max(o.house, 0.6 * o.flame.f * o.flame.k);
-  return o;
+  return o;                                                   // (the flames do not swing the movers out: a burst every bar kept the whole house lit — the 'house' entries and the blinders do)
 }
 // the audience swing: the strongest big hit now (a blinder or pyro from atmos.hits, a flame burst, a 'house' entry): 0…1
 function uairHouseSwing(id, t, fx) {
@@ -6803,19 +6804,19 @@ function undFxDraw(fx, auto, act) {
   if (F) {
     if (!UFX.flame) {
       UFX.fu = { uT: { value: 0 }, uPots: { value: [...Array(8)].map((_, i) => D.pyro[i] ? new THREE.Vector3(D.pyro[i][0] + off.x, D.pyro[i][1] + off.y + 0.05, D.pyro[i][2] + off.z) : new THREE.Vector3()) }, uS0: { value: 9 }, uS1: { value: 9 }, uOn: { value: 0.45 }, uScale: { value: 600 }, uK: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) } };
-      UFX.flame = ufxPts(260 * Math.min(8, D.pyro.length), (i, s) => { s[i * 4] = i % Math.min(8, D.pyro.length); s[i * 4 + 1] = undHash(i * 1.91 + 2); s[i * 4 + 2] = undHash(i * 2.73 + 11); s[i * 4 + 3] = undHash(i * 3.37 + 5); }, UFX.fu,
+      UFX.flame = ufxPts(420 * Math.min(8, D.pyro.length), (i, s) => { s[i * 4] = i % Math.min(8, D.pyro.length); s[i * 4 + 1] = undHash(i * 1.91 + 2); s[i * 4 + 2] = undHash(i * 2.73 + 11); s[i * 4 + 3] = undHash(i * 3.37 + 5); }, UFX.fu,
         `attribute vec4 aSeed; uniform float uT; uniform vec3 uPots[8]; uniform float uS0; uniform float uS1; uniform float uOn; uniform float uScale; uniform float uK; uniform vec3 uTint; varying vec3 vC; varying float vA;
 void main(){ int kk = int(aSeed.x + 0.5); vec3 o = uPots[0]; for (int i = 0; i < 8; i++) if (i == kk) o = uPots[i];
   float life = 0.7 + 0.35 * aSeed.y; float a = fract(uT / life + aSeed.z) * life; float u = a / life;
   float e0 = uS0 - a, e1 = uS1 - a; float on = ((e0 >= 0.0 && e0 <= uOn) || (e1 >= 0.0 && e1 <= uOn)) ? 1.0 : 0.0;   // emitted while its pot was open
-  float h = (11.0 * a - 4.0 * a * a) * (0.8 + 0.35 * aSeed.w); float sw = 0.1 + 0.85 * u * u;
+  float h = (17.0 * a - 6.5 * a * a) * (0.85 + 0.3 * aSeed.w); float sw = 0.06 + 0.25 * u + 0.7 * u * u * u;   // a jet: 6–8 m, a tight column that only blooms at the top
   vec3 p = o + vec3(sin(aSeed.w * 6.2831 + uT * 3.1 + a * 9.0) * sw * (0.4 + aSeed.y), h, cos(aSeed.y * 6.2831 + uT * 2.3 + a * 7.0) * sw * 0.6);
   vec3 hot = vec3(1.0, 0.82, 0.45), mid = vec3(1.0, 0.38, 0.07), cool = vec3(0.55, 0.1, 0.03);
   vC = u < 0.3 ? mix(hot, mid, u / 0.3) : mix(mid, cool, (u - 0.3) / 0.7); vC = mix(vC, vC * uTint, 0.2);
-  vA = on * uK * (1.0 - smoothstep(0.5, 1.0, u)) * smoothstep(0.0, 0.06, u);
+  vA = on * uK * (1.0 - smoothstep(0.7, 1.0, u)) * smoothstep(0.0, 0.04, u);
   vec4 mv = viewMatrix * vec4(p, 1.0);
-  gl_PointSize = vA > 0.001 ? clamp((0.3 + 1.2 * u) * uScale / -mv.z, 2.0, 400.0) : 0.0; gl_Position = projectionMatrix * mv; }`,
-        `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - r); a *= a * vA * 0.32; if (a < 0.002) discard; gl_FragColor = linearToOutputTexel(vec4(vC * a, 1.0)); }`, 'flame jets');
+  gl_PointSize = vA > 0.001 ? clamp((0.5 + 1.3 * u * u) * uScale / -mv.z, 2.0, 400.0) : 0.0; gl_Position = projectionMatrix * mv; }`,
+        `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - r); a *= a * vA * 0.2; if (a < 0.002) discard; gl_FragColor = linearToOutputTexel(vec4(vC * a, 1.0)); }`, 'flame jets');
     }
     const U = UFX.fu; U.uT.value = lt; U.uS0.value = F.s0; U.uS1.value = F.s1; U.uOn.value = F.on; U.uScale.value = sc; U.uK.value = F.k; U.uTint.value.copy(tint);
     UFX.flame.visible = true;
@@ -6826,7 +6827,7 @@ void main(){ int kk = int(aSeed.x + 0.5); vec3 o = uPots[0]; for (int i = 0; i <
     if (!UFX.snow) {
       const B = D.box && D.box.house || [[-24, -6, -42], [24, 18, -3]];
       UFX.su = { uT: { value: 0 }, uA: { value: new THREE.Vector3(B[0][0] + off.x, B[0][1] + off.y, B[0][2] + off.z) }, uB: { value: new THREE.Vector3(B[1][0] + off.x, B[1][1] + off.y, B[1][2] + off.z) }, uScale: { value: 600 }, uK: { value: 0 }, uC: { value: new THREE.Color() } };
-      UFX.snow = ufxPts(7000, (i, s) => { s[i * 4] = undHash(i * 0.731 + 1); s[i * 4 + 1] = undHash(i * 1.37 + 3); s[i * 4 + 2] = undHash(i * 2.19 + 7); s[i * 4 + 3] = undHash(i * 3.03 + 9); }, UFX.su,
+      UFX.snow = ufxPts(4500, (i, s) => { s[i * 4] = undHash(i * 0.731 + 1); s[i * 4 + 1] = undHash(i * 1.37 + 3); s[i * 4 + 2] = undHash(i * 2.19 + 7); s[i * 4 + 3] = undHash(i * 3.03 + 9); }, UFX.su,
         `attribute vec4 aSeed; uniform float uT; uniform vec3 uA; uniform vec3 uB; uniform float uScale; uniform float uK; varying float vA;
 void main(){ vec3 sz = uB - uA; float H = sz.y; float sp = 0.35 + 0.35 * aSeed.w;
   float y = uB.y - mod(uT * sp + aSeed.y * H, H);
@@ -6859,16 +6860,16 @@ void main(){ float i = position.x; float hn = uN * 0.5; float second = step(hn, 
   vec3 d = normalize(vec3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch)));
   vec3 P = e + d * (position.y * uLen);
   vec3 toCam = cameraPosition - P; float dist = length(toCam); vec3 sd = normalize(cross(d, toCam / dist));
-  P += sd * position.z * max(0.012, uPx * dist);
+  P += sd * position.z * max(0.004, uPx * dist);   // about two pixels wide at any distance: a laser is a line
   vAlong = position.y; vSide = position.z;
   vOn = uChase > 0.0 ? step(fract(j / hn - uBeat * 0.25), uChase) : 1.0;
   gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.0); }`,
         fragmentShader: `uniform vec3 uC; uniform float uK; varying float vAlong; varying float vSide; varying float vOn;
-void main(){ float a = uK * vOn * exp(-vSide * vSide * 5.0) * (1.0 - 0.7 * vAlong) * smoothstep(0.0, 0.015, vAlong); if (a < 0.002) discard; gl_FragColor = linearToOutputTexel(vec4(uC * a, 1.0)); }` }));
+void main(){ float a = uK * vOn * exp(-vSide * vSide * 3.0) * (1.0 - 0.7 * vAlong) * smoothstep(0.0, 0.015, vAlong); if (a < 0.002) discard; gl_FragColor = linearToOutputTexel(vec4(uC * a, 1.0)); }` }));
       UFX.laser.frustumCulled = false; UFX.laser.name = 'understudy: lasers'; UFX.laser.raycast = () => {}; LX.group.add(UFX.laser);
     }
     const it = UND.d && UND.d.items[SHW.ti], b = uairBeat(it ? it.id : '', lt), U = UFX.lu;
-    U.uBeat.value = b; U.uYaw.value = 0.3 * Math.sin(b * Math.PI / 4); U.uSpread.value = 0.9 + 0.5 * Math.sin(b * Math.PI / 8); U.uPitch.value = -0.07 + 0.05 * Math.sin(b * Math.PI / 16);
+    U.uBeat.value = b; U.uYaw.value = 0.3 * Math.sin(b * Math.PI / 4); U.uSpread.value = 0.9 + 0.5 * Math.sin(b * Math.PI / 8); U.uPitch.value = -0.015 + 0.035 * Math.sin(b * Math.PI / 16);   // (over the heads, under the balcony front: lower, the beams ran through the balcony's eyes as fat bars)
     U.uChase.value = Math.floor(b / 8) % 2 ? 0.5 : 0;   // eight beats of the full fan, eight of a chase through it
     U.uPx.value = 1.3 / sc;
     const lc = (D.lasers && D.lasers.col) ? uairCol(D.lasers.col, uairCc) : null;
@@ -6878,7 +6879,7 @@ void main(){ float a = uK * vOn * exp(-vSide * vSide * 5.0) * (1.0 - 0.7 * vAlon
       if (sat > 0.3) { const m = mn * 0.95; U.uC.value.setRGB((tint.r - m) / (1 - m), (tint.g - m) / (1 - m), (tint.b - m) / (1 - m)); }
       else { const P = [[0.1, 1, 0.2], [0.1, 0.85, 1], [1, 0.1, 0.75], [1, 0.12, 0.08], [0.35, 0.2, 1]], h = P[Math.floor(undHash((it ? it.id.length * 7.3 + +(it.id.replace(/\D/g, '') || 0) : 1)) * P.length)]; U.uC.value.setRGB(h[0], h[1], h[2]); }
     }
-    U.uK.value = lk * (D.lasers && D.lasers.k || 0.55) * (0.55 + 0.45 * Math.min(1, LX.hazeNow / 0.6));
+    U.uK.value = lk * (D.lasers && D.lasers.k || 0.6) * (0.55 + 0.45 * Math.min(1, LX.hazeNow / 0.6));
     UFX.laser.visible = true;
   } else if (UFX.laser) UFX.laser.visible = false;
   // CONFETTI CANNONS: two at the downstage corners, a burst up and out over the stalls, then a slow flutter down
@@ -6937,7 +6938,7 @@ function undContact(O) {
       L.push([uairW.distanceToSquared(cp), uairW.x, uairW.y, uairW.z]);
     }
     L.sort((p, q) => p[0] - q[0]);
-    const k = 0.55 * (UAIR.bk ?? 1);
+    const k = 0.7 * (UAIR.bk ?? 1);
     for (const p of L) { if (n >= USSR_CN) break; O.uCS.value[n++].set(p[1], p[2], p[3], k); }
   }
   if (O.uCSN) O.uCSN.value = n;
@@ -6993,8 +6994,8 @@ void main(){
   U.uDeck.value = off.y + 0.015; U.uRect.value.set(R[0] + off.x, R[1] + off.x, R[2] + off.z, R[3] + off.z); U.uPx.value.set(1 / W, 1 / Hh); U.uSteps.value = USSR.steps[UAIR.q] || 24;
   run(USSR.mat, USSR.a);
   const B = UHDR.mat.blur.uniforms;                          // the paint's roughness: one gaussian each way at half size
-  B.uT.value = USSR.a.texture; B.uD.value.set(1.6 / w, 0); run(UHDR.mat.blur, USSR.b);
-  B.uT.value = USSR.b.texture; B.uD.value.set(0, 1.6 / h); run(UHDR.mat.blur, USSR.a);
+  B.uT.value = USSR.a.texture; B.uD.value.set(0.9 / w, 0); run(UHDR.mat.blur, USSR.b);
+  B.uT.value = USSR.b.texture; B.uD.value.set(0, 1.2 / h); run(UHDR.mat.blur, USSR.a);
   USSR.ms = performance.now() - t0;
   return g;
 }
@@ -7682,7 +7683,24 @@ function lifeCompile(d) {
     out[k] = { name: k, n, len: +c.length, loop: !!c.loop, stride: +c.stride || 0, speed: +c.speed || 0, q, pel, feet: null };
   }
   for (const k of ['Walk_Loop', 'Walk_Formal_Loop', 'Walk_Carry_Loop', 'Push_Loop', 'Jog_Fwd_Loop']) if (out[k]) lifeFeet(out[k]);
+  // THE WALKS RE-CENTRED (the strip: hunched over, knees bent, the hands meeting in front of the hips — the recording's chest is
+  // three bones drawn as one, and its rest is not these parts'): each part's AVERAGE over the loop is swapped for an upright,
+  // arms-at-the-sides average, and the recording's own motion about it kept (the swing, the twist, the bob)
+  const up = { pelvis: [0, 0, 0], spine: [0.05, 0, 0], head: [-0.03, 0, 0], upperarm_L: [0, 0, 0.07], upperarm_R: [0, 0, -0.07], forearm_L: [-0.3, 0, 0], forearm_R: [-0.3, 0, 0], hand_L: [-0.05, 0, 0], hand_R: [-0.05, 0, 0] };
+  for (const [k, parts] of [['Walk_Loop', null], ['Walk_Formal_Loop', null], ['Jog_Fwd_Loop', null], ['Walk_Carry_Loop', ['pelvis', 'spine', 'head']], ['Push_Loop', ['pelvis', 'head']]]) if (out[k]) lifeRecentre(out[k], up, parts);
   return out;
+}
+function lifeRecentre(c, up, only) {
+  const M = new THREE.Quaternion(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), E = new THREE.Euler();
+  for (const [name, e] of Object.entries(up)) {
+    if (only && !only.includes(name)) continue;
+    const i = RIG_NAMES.indexOf(name); let x = 0, y = 0, z = 0, w = 0;
+    for (let f = 0; f < c.n; f++) { const o = (f * 15 + i) * 4; x += c.q[o]; y += c.q[o + 1]; z += c.q[o + 2]; w += c.q[o + 3]; }
+    M.set(x, y, z, w).normalize().invert(); T.setFromEuler(E.set(e[0], e[1], e[2], 'XYZ'));
+    for (let f = 0; f < c.n; f++) { const o = (f * 15 + i) * 4; Q.fromArray(c.q, o).premultiply(M).premultiply(T); Q.toArray(c.q, o); }
+  }
+  let my = 0; for (let f = 0; f < c.n; f++) my += c.pel[f * 3 + 1]; my /= c.n;   // the pelvis's height: its bob about her own standing height
+  for (let f = 0; f < c.n; f++) c.pel[f * 3 + 1] -= my + 0.012;
 }
 // The walk's feet through THESE legs (FK of the clip's own rotations on the rig's parts): per frame and leg the ankle's offset from
 // its rest place in her body's frame, and the foot's pitch in the world; the stance (the foot down and going back) found and made a
@@ -7808,6 +7826,48 @@ function lcWalkLegs(c, f, k, out) {
     LQ1.setFromEuler(LE1.set(g(3) - pp + r1 + r2, 0, 0, 'XYZ')); LQ1.toArray(out, (ti + 2) * 4);
   }
 }
+// THE PLANTED WALK (2026-12-20, second pass: the recording's own legs, IK'd onto these shorter ones, kept a heel skidding 5–8 cm
+// at every strike however the stance was pinned — so the legs are the game's own, written as a person walks, and the recording
+// keeps the pelvis, the spine, the head and the arms). Per foot, its phase u (0 the heel strikes … LIFE_GAIT.stance the toe
+// leaves … 1): in the stance the point it stands on does not move on the ground — the heel as it strikes and the foot comes
+// flat, the ball as the heel rises and it rolls over it — so the ankle is placed from that point and the foot's pitch; in the
+// swing the foot goes from where it left to where it will strike (each end at the ground's pace under her: it lifts and lands
+// without a skid), lifted clear. Both feet's places come out of one cycle of `cyc` m: pure in the distance walked.
+const LIFE_GAIT = { stance: 0.6, strike: -0.24, flat: 0.12, heelUp: 0.34, toeOff: 0.62, lift: 0.07, clear: 0.045 };
+const LIFE_LEGS = RIG_NAMES.map(n => /^(thigh|shin|foot)/.test(n));
+function lifeFootAt(u, cyc, o) {                              // → o = [dz, dy, pitch]: the ankle from its rest place (her frame), the foot's pitch
+  const G = LIFE_GAIT, S = G.stance, sy = LIFE_SOLE[0][1], hz = LIFE_SOLE[0][2], bz = LIFE_SOLE[1][2];
+  const pitchAt = w => w < G.flat ? G.strike * (1 - actSmooth(w / G.flat)) : w < G.heelUp ? 0 : G.toeOff * actSmooth((w - G.heelUp) / (S - G.heelUp));
+  const stance = (w, out) => {
+    const p = pitchAt(w), c = Math.cos(p), s = Math.sin(p), H = 0.5 * S * cyc + hz - w * cyc;   // the heel's place on the ground (her frame now)
+    const pz = p > 0 ? bz : hz, P = p > 0 ? H + (bz - hz) : H;   // standing on the ball once the heel is up
+    out[0] = P - (sy * s + pz * c); out[1] = sy - (sy * c - pz * s); out[2] = p; return out;
+  };
+  if (u <= S) return stance(u, o);
+  const v = (u - S) / (1 - S), A = stance(S, LFA), B = stance(0, LFB), m = -cyc * (1 - S);   // from the toe-off to the next strike
+  const h00 = 2 * v * v * v - 3 * v * v + 1, h10 = v * v * v - 2 * v * v + v, h01 = -2 * v * v * v + 3 * v * v, h11 = v * v * v - v * v;
+  o[0] = h00 * A[0] + h10 * m + h01 * B[0] + h11 * m;
+  o[1] = A[1] * (1 - actSmooth(v / 0.5)) + B[1] * actSmooth((v - 0.5) / 0.5) + G.lift * Math.pow(Math.sin(Math.PI * v), 0.7) +G.clear * Math.sin(Math.PI * v) * (1 - v);
+  o[2] = A[2] * (1 - actSmooth(v / 0.45)) + G.strike * actSmooth((v - 0.45) / 0.55);
+  return o;
+}
+const LFA = [0, 0, 0], LFB = [0, 0, 0], LFO = [0, 0, 0];
+function lifeLegs(uL, cyc, out) {                             // both legs at the left foot's phase uL (the right half a cycle on), IK'd into out
+  const R = lifeRest(), J = RIG.J;
+  const pp = LE1.setFromQuaternion(LQ1.fromArray(out, 0), 'XYZ').x; LQP.fromArray(out, 0).invert();
+  const F = { L: lifeFootAt(uL, cyc, [0, 0, 0]), R: lifeFootAt((uL + 0.5) % 1, cyc, [0, 0, 0]) };
+  const tgt = sd => { const a = R['ank' + sd], f = F[sd]; return LV1.set(a.x - R.pel.x - out[60], a.y + f[1] - R.pel.y - out[61], a.z + f[0] - R.pel.z - out[62]).applyQuaternion(LQP).sub(R['hip' + sd]); };
+  let need = 0; for (const sd of ['L', 'R']) { const v = tgt(sd), Lm = 0.99 * (RIG.len['thigh_' + sd].len + RIG.len['shin_' + sd].len); if (Math.hypot(v.z, v.y) > Lm) need = Math.max(need, -v.y - Math.sqrt(Math.max(0, Lm * Lm - v.z * v.z))); }
+  out[61] -= need;                                            // (out of reach: the hips come down for it, never the foot short of its place)
+  for (const sd of ['L', 'R']) {
+    const th = RIG.len['thigh_' + sd], sh = RIG.len['shin_' + sd], sx = sd === 'L' ? 1 : -1; tgt(sd);
+    const [t1, t2] = rigIK(th.len, sh.len, LV1.z, LV1.y, 1), r1 = t1 - th.rest, r2 = (t2 - sh.rest) - r1;
+    const ab = Math.atan2(sx * (LV1.x - R['off' + sd].x), th.len + sh.len), ti = RIG_NAMES.indexOf('thigh_' + sd);
+    LQ1.setFromEuler(LE1.set(-r1, 0, sx * ab, 'XYZ')); LQ1.toArray(out, ti * 4);
+    LQ1.setFromEuler(LE1.set(-r2, 0, 0, 'XYZ')); LQ1.toArray(out, (ti + 1) * 4);
+    LQ1.setFromEuler(LE1.set(F[sd][2] - pp + r1 + r2, 0, 0, 'XYZ')); LQ1.toArray(out, (ti + 2) * 4);
+  }
+}
 // the stride a walk takes at a cruising pace v (m a cycle) and the phase it is at after dist m: [stride, cycles]
 function lifeStride(c, v) {
   if (!(v > 0)) return LIFE.walkStride * c.stride / 1.107;
@@ -7829,9 +7889,8 @@ function lifeBody(p, g, B, P, wk) {
     const stride = lifeStride(wc, lc.cruise), cyc = p.dist / stride, f = ((cyc + wc.fk.hs) % 1 + 1) % 1 * wc.n;
     lcSample(wc, f / 30, LQW);
     const up = lc.upper && C[lc.upper]; if (up) lcMix(LQW, lcSample(up, f / 30 * up.len / wc.len, LQB), 1, LIFE_UPPER);   // (pushing: its arms and lean over the walk's legs)
-    const kz = stride / Math.max(0.2, wc.fk.stride) * actSmooth(spd / 0.12);
-    lcWalkLegs(wc, f, kz, LQW);
-    if (S) lcMix(LQA, LQW, wk); else LQA.set(LQW);
+    lifeLegs(cyc - Math.floor(cyc), stride, LQW);              // the legs: planted by construction (lifeLegs), the recording's phase
+    if (S) { lcMix(LQA, LQW, wk, LIFE_UPPER); lcMix(LQA, LQW, actSmooth(spd / 0.1), LIFE_LEGS); } else LQA.set(LQW);   // (the legs the walk's as soon as she moves: blended by pace they skated)
   } else if (!S) return;
   lifeWrite(P, LQA, 1, lc.mask || null, false);
 }
@@ -7867,7 +7926,8 @@ const LIFE_API = {
   slide(id, d0, d1, dt = 1 / 60) { const c = UDAY.people.find(q => q.p.id === id); if (!c) return null; const r = lifeSlideRun(t => lifeDayAt(c, t), c.g, d0, d1, dt); ACT.dirty = true; return r; },
   walks(id) { const c = UDAY.people.find(q => q.p.id === id); return c ? c.segs.filter(s => s.pts).map(s => [+s.t0.toFixed(1), +s.t1.toFixed(1), +s.len.toFixed(1), s.task.where]) : null; },
   actorSlide(id, T0, T1, dt = 1 / 60) { const a = ACT.actors.find(q => q.id === id); if (!a) return null; return lifeSlideRun(t => { actUpdate(t); }, a.obj, T0, T1, dt); },
-  get C() { return LIFE.C; }, tune: LIFE,
+  get C() { return LIFE.C; }, tune: LIFE, get live() { return VWA_LIVE; },
+  sing(id, T = showT()) { const tr = SHW.d ? undTrackAt(T) : null, item = tr && undItemOf(tr), G = UNDC.grid && UNDC.grid[item]; return { open: lifeSing(id, T), track: tr && tr.id, item, t: tr ? T - tr.start : null, sections: G && G.sections ? G.sections.length : null, beat: tr ? beatAt(tr.id, T - tr.start) : null }; },
   // fk(clip, stride): the walk alone on a bare rig, half-frame steps through one cycle: [frame, heel y, heel z, ball y, ball z] per
   // leg, z in the GROUND's frame (her body's plus her travel) — a planted point keeps its z
   fk(name = 'Walk_Loop', stride) {
@@ -7876,7 +7936,7 @@ const LIFE_API = {
     for (const d of RIG.parts) { const o = new THREE.Object3D(); o.position.copy(d.pos); O[d.name] = o; (d.parent ? O[d.parent] : root).add(o); }
     const rows = [], v = new THREE.Vector3(), k = stride / c.fk.stride;
     for (let h = 0; h <= c.n * 2; h++) {
-      const f = h / 2; lcSample(c, f / 30, LQW); lcWalkLegs(c, f, k, LQW);
+      const f = h / 2; lcSample(c, f / 30, LQW); lifeLegs(((f / c.n - c.fk.hs) % 1 + 1) % 1, stride, LQW);
       RIG_NAMES.forEach((n, i) => O[n].quaternion.fromArray(LQW, i * 4)); O.pelvis.position.set(by.pelvis.pos.x + LQW[60], by.pelvis.pos.y + LQW[61], by.pelvis.pos.z + LQW[62]);
       root.updateMatrixWorld(true); const r = [f];
       for (const s of ['L', 'R']) for (const pt of LIFE_SOLE) { v.set(...pt); O['foot_' + s].localToWorld(v); r.push(+v.y.toFixed(3), +(v.z + stride * f / c.n).toFixed(3)); }
@@ -7885,6 +7945,241 @@ const LIFE_API = {
     return rows;
   },
 };
+/* ---- THE PEOPLE, LIFELIKE: FACES (2026-12-20; Jack ticked "give everyone real faces: eyes that blink and look where they are
+   going, mouths that move when they sing or speak, and expressions that fit the scene"). The mannequin's head has a nose and a
+   brow but no features: each body gets a FACE — a shell cut from its own head's front (the look's head geometry, its colours
+   kept, 1.5 mm out along the normals) whose shader paints eyes (white, iris, pupil, the upper lid that blinks, a lash line),
+   brows and a mouth (lips; open to a dark inside with a hint of teeth) by uniforms of its own (one material a body, one program
+   for all). Drawn only within LIFE_FACE.near m of the camera. All of it a pure function of the show clock (or the day's):
+   - BLINKS: every body its own schedule (a hash of its seed and the 3.4 s block: one blink a block, sometimes two);
+   - GAZE: saccades about where she faces (a new point each 1.2–2.6 s, half of them straight ahead), a little down walking;
+   - MOUTHS: the SINGERS of each section of each song (UND_VOX: who sings is read off the lyric sheets' section headers — the
+     structure only, no words), syllables on the eighths of the beat grid, a breath at the end of each four-bar phrase, the
+     note before it held; lines traded every two bars where the sheet says they alternate. In the spoken scenes the principals on
+     stage take turns (3.2 s each, by a hash) with syllables at ~4.6 a second. The day's people move their mouths while talking.
+   - EXPRESSION: each item's mood (UND_MOOD: smile, brows up, frown, worry), brows up on held notes. */
+const LIFE_FACE = { near: 14, on: true };   // (past ~14 m a face is a few pixels: not drawn — fps measured, 2026-12-20)
+const UND_VOX = {
+  'und-02': ['', 'crew', 'crew', '', '~glenda,bev', 'dot', 'crew', 'crew', '', ''],
+  'und-03': ['', 'lars', 'lars,crew', '', 'lars', 'lars,crew', '', ''],
+  'und-04': ['', 'dot', 'dot', 'dot', 'dot', '', 'dot', '', '', 'dot', '', ''],
+  'und-05': ['', '', 'reginald', 'reginald', '', '', 'reginald,bev', '*', '', '', ''],
+  'und-06': ['', '~sparky,mist', 'sparky,mist', '~mist,sparky', 'sparky,mist', 'sparky,mist', '', ''],
+  'und-07': ['', '~lars,glenda,vivienne', 'lars,glenda,vivienne', '', '~lars,glenda,vivienne', 'lars,glenda,vivienne', 'lars', '', ''],
+  'und-08': ['', '*', 'kyle', '', '*', '', '', '*', '', '~reginald,sparky,mist', '*', ''],
+  'und-09': ['', 'dot', '~glenda,dot', 'dot', 'dot', 'glenda', '~glenda,vivienne', 'dot', ''],
+  'und-10': ['glenda', '*', '~bev,sparky', 'dot', '*', '', '*', '*', ''],
+  'und-12': ['', 'dot', 'dot', 'dot', '', 'dot', 'dot', ''],
+  'und-13': ['', 'reginald', 'reginald', '', 'reginald', 'reginald', 'reginald', 'reginald', 'reginald', '', ''],
+  'und-15': ['', 'lars', 'lars,crew', '', 'lars', ''],
+  'und-17': ['', '*', '*', '*', 'reginald', 'reginald', 'reginald', '*', '*', '*', '*', '*', ''],
+  'und-18': ['', 'dot', 'dot', 'dot', 'dot', ''],
+  'und-19': ['', '', '*', '*', '*', '', '*', '*', '', '*', '', ''],
+};
+const UND_BAND = new Set(['bassist', 'tiny', 'keys1', 'keys2']);
+// [smile, brows up, frown, worry] by item (the numbers' ideas: work songs determined, comic numbers bright, Act Two's fright and ballad)
+const UND_MOOD = { 'und-01': [0.3, 0.2, 0, 0], 'und-02': [0.35, 0, 0.25, 0], 'und-03': [0.6, 0.5, 0, 0], 'und-04': [0.2, 0.1, 0, 0.6], 'und-05': [0.7, 0.4, 0, 0],
+  'und-06': [0.6, 0.3, 0, 0], 'und-07': [-0.2, 0, 0.7, 0], 'und-08': [0.6, 0.5, 0, 0], 'und-09': [0, 0, 0.6, 0.2], 'und-10': [0.5, 0.4, 0, 0.2], 'und-11': [0.3, 0.2, 0, 0],
+  'und-12': [-0.3, 0.6, 0, 0.9], 'und-13': [0.3, 0.6, 0.2, 0], 'und-14': [0.5, 0.3, 0, 0], 'und-15': [0.7, 0.5, 0, 0], 'und-16': [0.4, 0.4, 0, 0], 'und-17': [0.8, 0.6, 0, 0],
+  'und-18': [0.35, 0.2, 0, 0.4], 'und-19': [1, 0.6, 0, 0] };
+const LIFE_FACE_GEO = new WeakMap();
+function lifeFaceGeo(hg) {                                      // the front of a head geometry as a shell, its colours kept
+  let g = LIFE_FACE_GEO.get(hg); if (g) return g;
+  const src = hg.index ? hg.toNonIndexed() : hg, P = src.attributes.position, N = src.attributes.normal, C = src.attributes.color, pos = [], nor = [], col = [];
+  if (!N) src.computeVertexNormals();
+  const Nn = src.attributes.normal;
+  for (let t = 0; t < P.count; t += 3) {
+    let ok = true; for (let k = 0; k < 3; k++) { const i = t + k, y = P.getY(i); if (Nn.getZ(i) < 0.2 || y < -0.01 || y > 0.15 || P.getZ(i) < 0.03) ok = false; }
+    if (!ok) continue;
+    for (let k = 0; k < 3; k++) { const i = t + k, e = 0.0015; pos.push(P.getX(i) + Nn.getX(i) * e, P.getY(i) + Nn.getY(i) * e, P.getZ(i) + Nn.getZ(i) * e); nor.push(Nn.getX(i), Nn.getY(i), Nn.getZ(i)); if (C) col.push(C.getX(i), C.getY(i), C.getZ(i)); else col.push(0.8, 0.62, 0.5); }
+  }
+  g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeBoundingSphere(); LIFE_FACE_GEO.set(hg, g); return g;
+}
+const LIFE_FACE_FS = `
+{ vec3 fp = vFaceP; float sx = abs(fp.x), sg = fp.x < 0.0 ? -1.0 : 1.0, front = smoothstep(0.03, 0.06, fp.z);
+  vec3 skin = diffuseColor.rgb;
+  // the brows: an arch over each eye, its inner end down with a frown and up with worry, the pair lifted with surprise
+  float bt = clamp((sx - 0.012) / 0.036, 0.0, 1.0), by = 0.127 + uBrow.x * 0.006 + (1.0 - bt) * (-uBrow.y * 0.006 + uBrow.z * 0.006) + 0.0032 * sin(3.14159 * bt);
+  float bw = 0.0024 * (1.0 - 0.6 * bt);
+  float brow = (1.0 - smoothstep(bw * 0.6, bw, abs(fp.y - by))) * step(0.012, sx) * step(sx, 0.05);
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(uHair * 0.5, vec3(0.07, 0.05, 0.04), 0.45), brow * front * 0.9);
+  // the eyes: an almond, the upper lid down by the blink, the iris and pupil where she looks
+  vec2 ec = vec2(0.033, 0.104); float ex = (sx - ec.x) / 0.0128, ey = (fp.y - ec.y) / 0.0064;
+  float lidY = 1.0 - 2.05 * uEye.z, inEye = 1.0 - smoothstep(0.8, 1.0, ex * ex + ey * ey * (ey > 0.0 ? 1.0 : 1.3));
+  float open = inEye * smoothstep(0.0, 0.15, lidY - ey) ;
+  vec2 ic = vec2(sg * ec.x + uEye.x * 0.0052, ec.y + uEye.y * 0.003); float ir = length(fp.xy - ic);
+  vec3 eye = mix(vec3(0.88, 0.86, 0.82), uIris, 1.0 - smoothstep(0.0049, 0.0057, ir));
+  eye = mix(eye, vec3(0.03), 1.0 - smoothstep(0.0021, 0.0027, ir));
+  eye *= 0.75 + 0.25 * smoothstep(-1.0, 0.3, -ey);              // (the lid's shadow on the top of the eye)
+  diffuseColor.rgb = mix(diffuseColor.rgb, eye, open * front);
+  float lash = inEye * (1.0 - smoothstep(0.0, 0.22, abs(ey - min(lidY, 1.0)))) * smoothstep(-0.2, 0.2, lidY + 0.9);
+  float lower = (1.0 - smoothstep(0.0, 0.0009, abs(length(vec2(ex, ey * 1.3)) - 1.0))) * step(ey, 0.0);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.04, 0.035), max(lash * 0.95, lower * 0.55) * front);
+  diffuseColor.rgb *= 1.0 - 0.12 * front * (1.0 - smoothstep(0.0, 0.017, length(vec2(sx - ec.x, (fp.y - ec.y - 0.004) * 1.4)))) * (1.0 - open);   // (the socket)
+  // the mouth: lips about a line that the smile turns up at the corners; open, a dark inside and the top teeth
+  float mw = 0.0185 * (1.0 + 0.18 * uMouth.y + 0.1 * uMouth.x), u = fp.x / mw, uu = clamp(1.0 - u * u, 0.0, 1.0);
+  float ly = 0.035 + uMouth.y * 0.0042 * u * u - uMouth.y * 0.0012, h = uMouth.x * 0.0135 * sqrt(uu);
+  float inside = step(abs(u), 1.0) * (1.0 - smoothstep(h * 0.5 - 0.0004, h * 0.5 + 0.0004, abs(fp.y - (ly - h * 0.5))));
+  float lips = step(abs(u), 1.05) * (1.0 - smoothstep(0.0, 0.0028 * sqrt(uu) + 0.0004, abs(fp.y - (ly - h * 0.5)) - h * 0.5)) * sqrt(uu);
+  vec3 lipC = skin * vec3(0.86, 0.6, 0.58);
+  diffuseColor.rgb = mix(diffuseColor.rgb, lipC, lips * front * 0.85);
+  vec3 mouth = mix(vec3(0.16, 0.05, 0.05), vec3(0.85, 0.82, 0.76), step(ly - 0.0026, fp.y) * step(0.25, uMouth.x));
+  diffuseColor.rgb = mix(diffuseColor.rgb, mouth, inside * front * step(0.04, uMouth.x));
+}`;
+function lifeFaceMat(fill) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); m.name = 'a face'; lxBodyMat(m);
+  const U = { uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, uMouth: { value: new THREE.Vector4(0, 0, 0, 0) }, uBrow: { value: new THREE.Vector4(0, 0, 0, 0) }, uIris: { value: new THREE.Color(0x4a3020) }, uHair: { value: new THREE.Color(0x2a1d14) }, uFaceFill: fill || COS_FILL };
+  const ob = m.onBeforeCompile;
+  m.onBeforeCompile = sh => { ob(sh); Object.assign(sh.uniforms, U);
+    sh.fragmentShader = sh.fragmentShader.replace('texture2D(uLxAcc, gl_FragCoord.xy / uLxRes).rgb;', 'texture2D(uLxAcc, gl_FragCoord.xy / uLxRes).rgb * min(vec3(1.0), diffuseColor.rgb * 1.7);');   // (the pools ADD to a body's colour: on a face they washed the eyes and mouth out — here they take its colours, so a pupil stays dark)
+    sh.vertexShader = 'varying vec3 vFaceP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFaceP = position;');
+    sh.fragmentShader = 'varying vec3 vFaceP; uniform vec4 uEye; uniform vec4 uMouth; uniform vec4 uBrow; uniform vec3 uIris; uniform vec3 uHair; uniform float uFaceFill;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + LIFE_FACE_FS).replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uFaceFill;\n#include <opaque_fragment>'); };
+  m.userData.face = U; return m;
+}
+const LIFE_IRIS = [0x3b2414, 0x4a3020, 0x2c1a10, 0x5a6e7a, 0x4f6b4a, 0x6a5030, 0x2a1a12];
+// her face object (made on first need), on her head part, its shell the head's current geometry
+function lifeFaceOf(B, P, fill, hair) {
+  let f = B.userData.face;
+  if (!f) { f = new THREE.Mesh(lifeFaceGeo(P.head.geometry), lifeFaceMat(fill)); f.name = 'face'; f.userData.rig = true; f.castShadow = false; f.receiveShadow = true; P.head.add(f); B.userData.face = f;
+    f.material.userData.face.uIris.value.setHex(LIFE_IRIS[Math.floor((B.userData.seed || 0) * 977) % LIFE_IRIS.length]); f.userData.head = null; }
+  if (f.userData.head !== P.head.geometry) { f.userData.head = P.head.geometry; f.geometry = lifeFaceGeo(P.head.geometry); }
+  if (hair) f.material.userData.face.uHair.value.copy(hair);
+  return f;
+}
+const LFV = new THREE.Vector3();
+function lifeBlink(seed, T) {                                   // 0 open … 1 shut: one blink a 3.4 s block (sometimes two), 0.16 s each
+  const s = Math.floor(seed * 7919), u = T / 3.4 + seed * 5.3, k = Math.floor(u), f = (u - k) * 3.4, h = lifeHash(s, k), t0 = 0.2 + 2.7 * h;
+  let b = Math.max(0, 1 - Math.abs(f - t0) / 0.08);
+  if (lifeHash(s + 3, k) < 0.18) b = Math.max(b, 1 - Math.abs(f - t0 - 0.32) / 0.08);
+  return Math.min(1, b * 1.25);
+}
+function lifeGaze(seed, T, o) {                                 // → o [gx, gy]: saccades about straight ahead
+  const s = Math.floor(seed * 4253) + 11, u = T / 1.9 + seed * 2.7, k = Math.floor(u), f = (u - k) * 1.9;
+  const pt = j => lifeHash(s, j) < 0.5 ? [0, 0] : [(lifeHash(s + 1, j) - 0.5) * 1.4, (lifeHash(s + 2, j) - 0.5) * 0.7];
+  const a = pt(k - 1), b = pt(k), w = Math.min(1, f / 0.06);    // (a saccade is quick: 60 ms)
+  o[0] = a[0] + (b[0] - a[0]) * w; o[1] = a[1] + (b[1] - a[1]) * w; return o;
+}
+// who sings at T, and how open her mouth is: → 0 … 1 (0: not singing)
+function lifeSing(id, T) {
+  const tr = SHW.d ? undTrackAt(T) : null, item = tr && undItemOf(tr); if (!item) return 0;
+  const t = T - tr.start;
+  if (/^und-spoken/.test(item)) {                               // the spoken scenes: the principals on stage take turns
+    const list = LIFE.speakers && LIFE.speakers.item === item && LIFE.speakers.T === Math.floor(t / 3.2) ? LIFE.speakers.list : null;
+    let L = list; if (!L) { L = ACT.actors.filter(a => a.obj && a.obj.visible && UNDC.principals && UNDC.principals[a.id] && !UND_BAND.has(a.id)).map(a => a.id).sort(); LIFE.speakers = { item, T: Math.floor(t / 3.2), list: L }; }
+    if (!L.length) return 0; const k = Math.floor(t / 3.2), who = L[Math.floor(lifeHash(item.length * 31 + 7, k) * L.length) % L.length];
+    if (who !== id) return 0; const f = t - k * 3.2; if (f > 2.7) return 0;
+    const sy = t * 4.6, e = Math.floor(sy); return (lifeHash(k, e) < 0.15 ? 0 : 0.35 + 0.45 * lifeHash(e, 3)) * Math.pow(Math.sin(Math.PI * (sy - e)), 0.7);
+  }
+  const V = UND_VOX[item], G = UNDC.grid && UNDC.grid[item], S = G && G.sections; if (!V || !S) return 0;
+  let si = -1; for (let i = 0; i < S.length; i++) if (t >= S[i].start && t < S[i].end) { si = i; break; }
+  const w = si >= 0 ? V[si] : ''; if (!w) return 0;
+  const sc = S[si], b = { beat: (+sc.beat0 || 0) + (t - sc.start) * (+sc.bpm || G.bpm || 120) / 60 };   // (the section's own grid: its first beat, its tempo)
+  const alt = w[0] === '~', who = (alt ? w.slice(1) : w).split(',');
+  let mine = who.includes(id) || (who.includes('*') && !UND_BAND.has(id)) || (who.includes('crew') && /^crew/.test(id));
+  if (alt && mine) { const n = who.length, i = who.indexOf(id); mine = i < 0 || Math.floor(b.beat / 8) % n === i; }
+  if (!mine) return 0;
+  const p16 = ((b.beat % 16) + 16) % 16, ih = item.length * 13 + si;
+  if (p16 >= 14.5) return 0;                                    // a breath at the end of the phrase
+  if (p16 >= 13) return 0.7 + 0.05 * Math.sin(t * 30);          // the note before it, held
+  const e = Math.floor(b.beat * 2), ph = b.beat * 2 - e;
+  if (lifeHash(ih, e) < 0.12) return 0.05;
+  return (0.4 + 0.6 * lifeHash(ih + 1, e)) * Math.pow(Math.sin(Math.PI * ph), 0.6);
+}
+// a face set for this moment: blink, gaze, mouth (open), expression ([smile, up, frown, worry]); hidden when far or her body is
+function lifeFace(B, P, seed, T, open, mood, walking, fill, hair) {
+  if (!LIFE_FACE.on || !P.head) return;
+  P.head.getWorldPosition(LFV); const near = LFV.distanceToSquared(camera.position) < LIFE_FACE.near * LIFE_FACE.near;
+  const f = B.userData.face; if (!near) { if (f) f.visible = false; return; }
+  const F = lifeFaceOf(B, P, fill, hair), U = F.material.userData.face; F.visible = true;
+  const g = lifeGaze(seed, T, LFA);
+  U.uEye.value.set(g[0], g[1] - (walking ? 0.25 : 0), Math.max(lifeBlink(seed, T), mood ? mood[3] * 0.15 : 0), 0);
+  U.uMouth.value.set(open, mood ? mood[0] : 0.15, 0, 0);
+  U.uBrow.value.set((mood ? mood[1] : 0) * 0.6 + (open > 0.6 ? 0.25 : 0), mood ? mood[2] : 0, mood ? mood[3] : 0, 0);
+}
+function lifeActorFace(a, o, p, T) {
+  const B = o.userData.body, P = B && B.userData.parts; if (!P || !o.visible) { if (B && B.userData.face) B.userData.face.visible = false; return; }
+  const tr = SHW.d ? undTrackAt(T) : null, item = tr && undItemOf(tr), mood = UND_MOOD[item] || null;
+  let hair = null; if (a.look && COS.d && COS.d.costumes[a.look] && COS.d.costumes[a.look].hair) hair = LFC.set(COS.d.costumes[a.look].hair);
+  lifeFace(B, P, B.userData.seed || 0, T, lifeSing(a.id, T), mood, (p.speed || 0) > 0.3, COS_FILL, hair);
+}
+const LFC = new THREE.Color();
+/* ---- THE PEOPLE, LIFELIKE: HANDS (Jack ticked "give people hands with fingers that actually grip: on guitar necks, drumsticks,
+   mic stands, road-case handles and coffee cups"). The mannequin's hand was a mitten; each hand is now a palm, four fingers of
+   three joints and a thumb of two (capsules, one merged geometry per POSE and side, shared by everyone), on the hand part, in her
+   skin's (or glove's) colour, in one of seven poses chosen by what the hand holds: relaxed, grip-thin (sticks, a bow, a pen, a
+   broom, a stick), grip-thick (a case handle, a cup, a phone, a cable), point, open (pushing a piece), fret (on a neck) and
+   strum. The props are already placed from the hands (the kit), so the grip closes round where the prop is. */
+const LIFE_HAND = { on: true, near: 16 };
+const LIFE_POSES = {   // per finger (index, middle, ring, little) [knuckle, middle, tip] curls; the thumb [base, tip] and its swing in
+  relaxed: { f: [[0.3, 0.4, 0.2], [0.35, 0.45, 0.25], [0.4, 0.5, 0.25], [0.45, 0.5, 0.25]], t: [0.25, 0.2, 0.3] },
+  thin: { f: [[1.45, 1.5, 0.9], [1.5, 1.55, 0.9], [1.5, 1.55, 0.9], [1.5, 1.5, 0.9]], t: [0.8, 0.6, 0.9] },
+  thick: { f: [[1.0, 1.15, 0.6], [1.05, 1.2, 0.65], [1.1, 1.2, 0.65], [1.15, 1.2, 0.6]], t: [0.55, 0.35, 0.8] },
+  point: { f: [[0.05, 0.05, 0.05], [1.5, 1.55, 0.9], [1.5, 1.55, 0.9], [1.5, 1.5, 0.9]], t: [0.7, 0.5, 0.9] },
+  open: { f: [[0.08, 0.08, 0.04], [0.06, 0.06, 0.03], [0.08, 0.08, 0.04], [0.1, 0.1, 0.05]], t: [0.05, 0.05, -0.1] },
+  fret: { f: [[0.75, 1.35, 0.8], [0.7, 1.3, 0.8], [0.8, 1.35, 0.8], [0.9, 1.3, 0.7]], t: [0.35, 0.25, 0.6] },
+  strum: { f: [[0.95, 1.05, 0.55], [1.0, 1.1, 0.6], [1.15, 1.2, 0.6], [1.2, 1.2, 0.55]], t: [0.6, 0.3, 0.7] },
+};
+const LIFE_HAND_GEO = new Map();
+function lifeHandGeo(pose, side) {                             // her left hand built, the right mirrored; the wrist at the origin, the fingers down (−y), the palm in (−x for her left), the thumb forward (+z)
+  const key = pose + side; let g = LIFE_HAND_GEO.get(key); if (g) return g;
+  const P = LIFE_POSES[pose] || LIFE_POSES.relaxed, parts = [], M = new THREE.Matrix4(), R = new THREE.Matrix4(), T = new THREE.Matrix4();
+  parts.push(new THREE.SphereGeometry(1, 10, 8).scale(0.0135, 0.046, 0.037).translate(-0.002, -0.05, 0.002));   // the palm
+  const fz = [0.025, 0.0085, -0.008, -0.0235], len = [0.072, 0.08, 0.075, 0.06], rad = [0.0082, 0.0083, 0.0078, 0.0068], split = [0.46, 0.3, 0.24];
+  for (let i = 0; i < 4; i++) {
+    M.makeTranslation(-0.002, -0.088 + (i === 3 ? 0.006 : 0), fz[i]);
+    for (let j = 0; j < 3; j++) {
+      M.multiply(R.makeRotationZ(-P.f[i][j])); const L = len[i] * split[j], r = rad[i] * (1 - 0.1 * j);
+      parts.push(new THREE.CapsuleGeometry(r, Math.max(0.001, L - r), 2, 6).translate(0, -L / 2, 0).applyMatrix4(M));
+      M.multiply(T.makeTranslation(0, -L, 0));
+    }
+  }
+  // the thumb: from the heel of the palm, forward and down, swung in across the palm as it grips
+  M.makeTranslation(-0.006, -0.03, 0.028).multiply(R.makeRotationX(-0.75)).multiply(T.makeRotationZ(-0.35 - P.t[2] * 0.6));
+  for (let j = 0; j < 2; j++) { M.multiply(R.makeRotationZ(-P.t[j])); const L = j ? 0.03 : 0.036, r = 0.0095 - j * 0.001; parts.push(new THREE.CapsuleGeometry(r, L - r, 2, 6).translate(0, -L / 2, 0).applyMatrix4(M)); M.multiply(T.makeTranslation(0, -L, 0)); }
+  g = mergeGeometries(parts.map(q => q.index ? q.toNonIndexed() : q), false); parts.forEach(q => q.dispose());
+  if (side === 'R') { g.scale(-1, 1, 1); const ix = g.index; if (!ix) { const p = g.attributes.position; for (let t = 0; t < p.count; t += 3) for (const a of [g.attributes.position, g.attributes.normal]) { if (!a) continue; const x = a.getX(t + 1), y = a.getY(t + 1), z = a.getZ(t + 1); a.setXYZ(t + 1, a.getX(t + 2), a.getY(t + 2), a.getZ(t + 2)); a.setXYZ(t + 2, x, y, z); } } }   // (mirrored: the winding turned back)
+  g.computeVertexNormals(); g.computeBoundingSphere(); LIFE_HAND_GEO.set(key, g); return g;
+}
+const LIFE_HAND_MAT = new Map();
+function lifeHandMat(hex, fill) {
+  const key = hex + (fill === UND_DAY_AMB ? 'd' : 'c'); let m = LIFE_HAND_MAT.get(key); if (m) return m;
+  m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.6, metalness: 0 }); m.name = 'hands'; lxBodyMat(m);
+  const ob = m.onBeforeCompile, U = fill || COS_FILL; m.onBeforeCompile = sh => { ob(sh); sh.uniforms.uHandFill = U; sh.fragmentShader = 'uniform float uHandFill;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uHandFill;\n#include <opaque_fragment>'); };
+  LIFE_HAND_MAT.set(key, m); return m;
+}
+// her two hands in their poses (null: as they were) and colour; day bodies' mitten parts hidden (the skinned bodies leave them out)
+function lifeHands(B, P, poseL, poseR, hex, fill, day) {
+  if (!LIFE_HAND.on) return;
+  P.hand_L.getWorldPosition(LFV); const near = !day || LFV.distanceToSquared(camera.position) < LIFE_HAND.near * LIFE_HAND.near;   // (a dressed actor's skin has no mitten: her fingers always)
+  let H = B.userData.hands;
+  if (!H) { if (!near) return; H = B.userData.hands = {}; for (const s of ['L', 'R']) { const m = new THREE.Mesh(lifeHandGeo('relaxed', s), lifeHandMat(hex, fill)); m.name = 'fingers'; m.userData.rig = true; m.castShadow = false; m.receiveShadow = true; P['hand_' + s].add(m); H[s] = m; } }
+  for (const s of ['L', 'R']) {
+    const m = H[s]; m.visible = near;
+    if (day) P['hand_' + s].layers.set(near ? UND_HIDE : 0);    // (far off: the mitten, one draw less)
+    if (!near) continue;
+    m.geometry = lifeHandGeo((s === 'L' ? poseL : poseR) || 'relaxed', s); m.material = lifeHandMat(hex, fill);
+  }
+}
+const LIFE_KIT_GRIP = { case: 'thick', tape: 'thick', cable: 'thick', kazoo: 'thick', clipboard: 'thick', notebook: 'thick', accordion: 'open', triangle: 'thin', sticks: 'thin', violin: 'thin', bow: 'thin', pen: 'thin', beater: 'thin', stick: 'thin', hammer: 'thin', 'hockey-stick': 'thin', broom: 'thin', rope: 'thin', strap: 'thick' };
+function lifeActorHands(a, o, p) {
+  const B = o.userData.body, P = B && B.userData.parts; if (!P || !o.visible) return;
+  let L = null, R = null;
+  if (a.kit) for (const [key, r] of a.kit) {
+    if (!r.obj.visible) continue; const name = key.split(':').pop().replace(/hand_[LR]$|spine|pelvis|forearm_[LR]|head$|#.*$/g, ''), base = key.split(':')[0].replace(/#.*$/, '');
+    if (/^(guitar|bass)/.test(base)) { if (r.obj.parent === B) { L = L || 'fret'; R = R || 'strum'; } continue; }
+    const par = r.obj.parent && r.obj.parent.name, g = LIFE_KIT_GRIP[name] || LIFE_KIT_GRIP[base] || 'thin';
+    if (par === 'hand_L') L = g; else if (par === 'hand_R') R = g; else if (base === 'case' || /^(rope|strap|broom)$/.test(base)) { L = L || g; R = R || g; }
+  }
+  if (p.carry) { L = L || 'thick'; R = R || 'thick'; }
+  const lk = a.look && COS.d && COS.d.costumes[a.look], hex = lk ? (lk.gloves || lk.skin || '#d8a888') : '#d8a888';
+  lifeHands(B, P, L, R, hex, COS_FILL, false);
+}
+function lifeSpeech(seed, t) {                                  // talking: syllables ~4.6 a second, a pause now and then
+  const s = Math.floor(seed * 613), k = Math.floor(t / 2.6); if (lifeHash(s, k) < 0.3 || t - k * 2.6 > 2.1) return 0;
+  const sy = t * 4.6, e = Math.floor(sy); return (lifeHash(s + 1, e) < 0.15 ? 0 : 0.3 + 0.4 * lifeHash(e, s)) * Math.pow(Math.sin(Math.PI * (sy - e)), 0.7);
+}
 // the pose into the parts: by w over what they hold (1: outright), mask: the parts it writes
 function lifeWrite(P, Q, w, mask, soft) {
   for (let i = 0; i < 15; i++) {
@@ -9763,6 +10058,7 @@ function actLimbs(a, p, o, T) {
   if (VW_NATIVE && o.visible && UNDC.principals) undPosture(a, o, T);   // THE UNDERSTUDY: her own carriage (the choreographer's principals)
   if (VW_NATIVE && o.visible && RIG.parts && o.userData.body.userData.parts && p.dance) { undLook(a, o, p, T); undBreath(a, o, p, T); }   // THE SECOND PASS: A (eyeline), F (breath)
   if (VW_NATIVE) undKits(a, o, p, T);                      // THE SECOND PASS: E (her props in hand)
+  if (LIFE.on && RIG.parts) { lifeActorFace(a, o, p, T); lifeActorHands(a, o, p); }   // THE PEOPLE, LIFELIKE: her face (blinks, gaze, singing, the scene's mood) and her fingers on what she holds
 }
 function actTick(dt, force = false) {
   if (!ACT.ready) return false;
@@ -10985,7 +11281,7 @@ function cosRestAt() {                                        // each part's joi
 function cosSkinGeo(k) {
   if (k.skin) return k.skin;
   const R = cosRestAt(), src = [];
-  RIG_NAMES.forEach((n, bi) => { if (k.geo[n]) src.push([k.geo[n], R[n], bi]); });
+  RIG_NAMES.forEach((n, bi) => { if (k.geo[n] && !(LIFE.on && LIFE_HAND.on && /^hand_/.test(n))) src.push([k.geo[n], R[n], bi]); });   // (THE PEOPLE, LIFELIKE: the mitten hands left out — her hands are fingered, lifeHands)
   for (const s of COS_SLOTS) if (k.pieces[s]) src.push([k.pieces[s], R[s], RIG_NAMES.indexOf(s)]);
   let nv = 0, ni = 0; for (const [g] of src) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
   const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Uint16Array(nv * 3), SI = new Uint16Array(nv * 4), SW = new Float32Array(nv * 4), I = new Uint32Array(ni);
@@ -23665,6 +23961,10 @@ function undDayPose(dt = 0) {
       rigRead(B, UDV_A);
       try { danceEval(e, d + c.i * 1.7, { a: null, p, g, seed: B.userData.seed }, UDV_B); rigWrite(B, UDV_B); } catch (err) { rigWrite(B, UDV_A); }
     }
+    if (LIFE.on) { const lc = p.lc, talk = lc && lc.stand && lc.stand.some(e => /Talking/.test(e.n) && e.w > 0.5); lifeFace(B, B.userData.parts, B.userData.seed || 0, d, talk ? lifeSpeech(B.userData.seed || 0, d) : 0, c.p.kind === 'foh' ? [0.4, 0.1, 0, 0] : null, o.speed > 0.3, UND_DAY_AMB, null);
+      const st = lc && lc.stand ? lc.stand : [], has = re => st.some(e => re.test(e.n) && e.w > 0.4), lk = COS.d && COS.d.costumes[c.look];
+      lifeHands(B, B.userData.parts, lc && lc.kneel || has(/Fixing/) ? 'thin' : o.seg && o.seg.carry ? 'thick' : has(/PickUp|Interact/) ? 'open' : null,
+        lc && lc.kneel || has(/Fixing/) ? 'thin' : o.seg && o.seg.carry ? 'thick' : has(/Consume|Phone/) ? 'thick' : has(/PickUp|Interact/) ? 'thick' : null, lk ? (lk.gloves || lk.skin || '#c99a7c') : '#c99a7c', UND_DAY_AMB, true); }   // THE PEOPLE, LIFELIKE: her face and hands
   }
   undDayDoors(dt); undGhostDay(d);
 }
@@ -25050,9 +25350,12 @@ function vwAudMeshes(group, n, nSeats) {
   const head = shade(headG().translate(0, 1.585, 0)), hair = shade(hairG().translate(0, 1.585, 0));
   const leg = shade(box(0.14, 0.86, 0.16, 0, -0.43, 0.01), -0.78);
   // seated, the cushion's top at y 0 and its middle at the origin, facing +z; the feet on the floor ~0.45 down
-  const sTop = shade(merge([box(0.36, 0.54, 0.22, 0, 0.33, -0.12, -0.12), box(0.09, 0.30, 0.10, 0.225, 0.36, -0.10), box(0.09, 0.30, 0.10, -0.225, 0.36, -0.10), box(0.08, 0.08, 0.30, 0.2, 0.17, 0.08), box(0.08, 0.08, 0.30, -0.2, 0.17, 0.08)]));
-  const sLegs = shade(merge([box(0.15, 0.14, 0.46, 0.095, 0.07, 0.10), box(0.15, 0.14, 0.46, -0.095, 0.07, 0.10), box(0.13, 0.46, 0.13, 0.095, -0.16, 0.30), box(0.13, 0.46, 0.13, -0.095, -0.16, 0.30)]), -0.33);
-  const sHead = shade(headG().translate(0, 0.74, -0.10)), sHair = shade(hairG().translate(0, 0.74, -0.10));
+  // (THE PEOPLE, LIFELIKE: each seated piece tagged with its part — aPart: 0 body, 1/2 upper arms, 3/4 forearms, 5 thighs, 6 shins,
+  // 7 head, 8 a phone — for VWA_LIVE's vertex shader: they clap, stand, turn their heads and light their phones on the GPU)
+  const tag = (g, k) => { const n = g.attributes.position.count; g.setAttribute('aPart', new THREE.Float32BufferAttribute(new Float32Array(n).fill(k), 1)); return g; };
+  const sTop = shade(merge([tag(box(0.36, 0.54, 0.22, 0, 0.33, -0.12, -0.12), 0), tag(box(0.09, 0.30, 0.10, 0.225, 0.36, -0.10), 1), tag(box(0.09, 0.30, 0.10, -0.225, 0.36, -0.10), 2), tag(box(0.08, 0.08, 0.30, 0.2, 0.17, 0.08), 3), tag(box(0.08, 0.08, 0.30, -0.2, 0.17, 0.08), 4), tag(box(0.036, 0.072, 0.008, -0.03, 0.56, 0.2), 8)]));
+  const sLegs = shade(merge([tag(box(0.15, 0.14, 0.46, 0.095, 0.07, 0.10), 5), tag(box(0.15, 0.14, 0.46, -0.095, 0.07, 0.10), 5), tag(box(0.13, 0.46, 0.13, 0.095, -0.16, 0.30), 6), tag(box(0.13, 0.46, 0.13, -0.095, -0.16, 0.30), 6)]), -0.33);
+  const sHead = shade(tag(headG().translate(0, 0.74, -0.10), 7)), sHair = shade(tag(hairG().translate(0, 0.74, -0.10), 7));
   const mk = (g, count, name, matKey) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true }); mat.userData.aud = matKey;
     const m = new THREE.InstancedMesh(g, mat, count); m.name = 'vw audience: ' + name; m.frustumCulled = false; m.count = 0;
@@ -25061,6 +25364,7 @@ function vwAudMeshes(group, n, nSeats) {
   };
   const stand = [mk(body, n, 'standing bodies', 'stand'), mk(head, n, 'standing heads', 'stand'), mk(hair, n, 'standing hair', 'stand'), mk(leg, n, 'left legs', 'stand'), mk(leg.clone(), n, 'right legs', 'stand')];
   const seat = [mk(sTop, nSeats, 'seated tops', 'seat'), mk(sLegs, nSeats, 'seated legs', 'seat'), mk(sHead, nSeats, 'seated heads', 'seat'), mk(sHair, nSeats, 'seated hair', 'seat')];
+  if (VW_NATIVE) for (const m of seat) vwLiveMat(m.material);   // THE PEOPLE, LIFELIKE: the house alive
   seat.forEach(m => { m.count = nSeats; });
   return { stand, seat };
 }
@@ -25347,11 +25651,70 @@ function vwAudPose(A) {
   for (const m of A.stand) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   A.standing = n;
 }
+/* ---- THE PEOPLE, LIFELIKE: THE HOUSE ALIVE (2026-12-20; Jack ticked "make the audience feel alive: clapping and standing at the
+   end of numbers, heads following the action, phone lights in the ballad, … a standing ovation at bows"). All of it in the
+   seated bodies' own vertex shader (vwLiveMat), from five shared uniforms set once a frame from the show clock (vwLiveTick): the
+   CPU cost is that, not 1,600 matrices. Each person's own seed is a hash of their seat's place, so each claps at their own rate,
+   stands at their own moment (a ripple, a few stay seated), turns their head their own amount.
+   - CLAPPING: the last 1.2 s of every song and 6 s after it (dying away), and through the bows;
+   - STANDING: the bows (VWA's applause level, the standing ovation), the most of the house up within a few seconds of each other;
+   - HEADS: toward where the action is (the singers, else everyone on stage, their middle), a little each, a slow drift each;
+   - PHONES: in Dot's ballad (und-18) a few lights come up, held up in front of their faces. */
+const VWA_LIVE = { uClap: { value: 0 }, uStand: { value: 0 }, uTime: { value: 0 }, uLook: { value: new THREE.Vector3(77, 4, 4) }, uPhone: { value: 0 }, at: -1 };
+function vwLiveMat(m) {
+  m.onBeforeCompile = sh => {
+    for (const k of ['uClap', 'uStand', 'uTime', 'uLook', 'uPhone']) sh.uniforms[k] = VWA_LIVE[k];
+    sh.vertexShader = 'attribute float aPart; uniform float uClap; uniform float uStand; uniform float uTime; uniform vec3 uLook; uniform float uPhone; varying float vPhone; varying float vHand;\n' +
+      'mat2 lvR(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      { vec3 ip = vec3(instanceMatrix[3]); float sd = fract(sin(dot(ip.xz, vec2(12.9898, 78.233))) * 43758.5453), sd2 = fract(sd * 7.13 + 0.31);
+        float st = clamp(uStand * 1.35 - sd * 0.35, 0.0, 1.0) * step(0.08, sd2); st = st * st * (3.0 - 2.0 * st);   // (her moment to stand; one in twelve stays seated)
+        float cl = clamp(uClap * (1.2 - 0.3 * sd2) - 0.1 * sd, 0.0, 1.0), ph = uTime * (3.4 + 1.6 * sd) * 6.2832 + sd * 40.0;
+        float side = transformed.x < 0.0 ? -1.0 : 1.0;
+        // the head: turned toward the action (its yaw in the seat's frame), a slow drift of her own
+        if (aPart > 6.5 && aPart < 7.5) { vec3 dw = uLook - ip; vec3 dl = transpose(mat3(instanceMatrix)) * dw; float yaw = clamp(atan(dl.x, dl.z), -0.7, 0.7) * (0.55 + 0.4 * sd) + 0.12 * sin(uTime * 0.21 + sd * 30.0);
+          vec2 q = lvR(-yaw) * (transformed.xz - vec2(0.0, -0.10)); transformed.xz = q + vec2(0.0, -0.10); }
+        // the forearms: up to the chest and the hands meeting, at her own rate
+        if (aPart > 2.5 && aPart < 4.5) { float a = -1.05 * cl; vec2 yz = transformed.yz - vec2(0.17, -0.07); yz = lvR(-a) * yz; transformed.yz = yz + vec2(0.17, -0.07) + vec2(0.06, 0.03) * cl;
+          transformed.x -= side * cl * (0.1 + 0.055 * (0.5 + 0.5 * sin(ph))); }
+        if (aPart > 0.5 && aPart < 2.5) transformed.z += 0.05 * cl;
+        // her phone: in front of her face, lit, only for a few, only in the ballad
+        float ph1 = step(sd2, 0.07) * uPhone; vPhone = 0.0; vHand = aPart > 2.5 && aPart < 4.5 && position.z > 0.15 ? 1.0 : 0.0;   // (the forearms' ends are hands: skin, or the clap is lost against the coat)
+        if (aPart > 7.5) { transformed *= ph1 > 0.01 ? 1.0 : 0.0; vPhone = ph1; }
+        // standing: the thighs down from the hips, the shins under the knees, all of the top up and forward
+        if (aPart > 4.5 && aPart < 5.5) { vec2 yz = transformed.yz - vec2(0.07, -0.12); yz = lvR(-1.5708 * st) * yz; transformed.yz = yz + vec2(0.07 + 0.42 * st, -0.12 + 0.12 * st); }
+        else if (aPart > 5.5 && aPart < 6.5) { transformed.z -= 0.30 * st; transformed.y -= 0.04 * st; }
+        else transformed += vec3(0.0, 0.42, 0.12) * st;
+      }`);
+    sh.fragmentShader = 'varying float vPhone; varying float vHand;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (vHand > 0.5) gl_FragColor.rgb = vec3(0.78, 0.6, 0.48) * diffuse * (0.6 + 0.4 * vColor.r);\nif (vPhone > 0.01)gl_FragColor = vec4(vec3(0.75, 0.85, 1.0) * (0.6 + 1.4 * vPhone), 1.0);');
+  };
+  m.customProgramCacheKey = () => 'vw-live';
+  return m;
+}
+function vwLiveTick() {
+  const L = VWA_LIVE, T = SHW.d ? showT() : 0; L.uTime.value = performance.now() / 1000 % 1000;   // (the clap's own rhythm: wall time, not the show's — a held frame still claps; nothing in the checks reads it)
+  let clap = 0, phone = 0;
+  const tr = SHW.on && SHW.d ? undTrackAt(T) : null, item = tr && undItemOf(tr), items = UND.d ? UND.d.items : null;
+  if (tr && items) {
+    const t = T - tr.start, i = items.findIndex(x => x.id === item), it = items[i], prev = i > 0 ? items[i - 1] : null;
+    if (it && it.kind === 'song' && t > tr.len - 1.2) clap = Math.min(1, (t - tr.len + 1.2) / 0.6);
+    if (prev && prev.kind === 'song' && t < 6) clap = Math.max(clap, 1 - t / 6);
+    if (item === 'und-18') phone = Math.min(1, Math.max(0, (t - 8) / 20)) * Math.min(1, Math.max(0, (tr.len - t) / 4));
+  }
+  const ov = typeof vwApplauseLevel === 'function' ? vwApplauseLevel() : 0;
+  L.uClap.value = Math.max(clap, ov); L.uStand.value = ov; L.uPhone.value = phone;
+  const F = LIFE.liveTest; if (F) { L.uClap.value = F.clap ?? L.uClap.value; L.uStand.value = F.stand ?? L.uStand.value; L.uPhone.value = F.phone ?? L.uPhone.value; }   // (a test: MIDTOWN.actors.life.tune.liveTest = { clap, stand, phone })
+  if (T !== L.at) {                                             // where the action is: the singers, else everyone on stage
+    L.at = T; let n = 0, x = 0, y = 0, z = 0, sn = 0, sx = 0, sy = 0, sz = 0;
+    for (const a of ACT.actors) { const o = a.obj; if (!o || !o.visible) continue; o.getWorldPosition(LFV); n++; x += LFV.x; y += LFV.y; z += LFV.z; if (LIFE.on && lifeSing(a.id, T) > 0) { sn++; sx += LFV.x; sy += LFV.y; sz += LFV.z; } }
+    if (sn) L.uLook.value.set(sx / sn, sy / sn + 1.5, sz / sn); else if (n) L.uLook.value.set(x / n, y / n + 1.5, z / n);
+  }
+}
 // The levels: seated, the Van Wezel's house (down with it); standing, 1 (outdoors at night, dimmer)
 function vwAudLevels(A) {
+  if (VW_NATIVE) vwLiveTick();                                  // THE PEOPLE, LIFELIKE: the house alive (its shader's uniforms)
   const house = typeof vwHam !== 'undefined' && vwHam && vwHam.house >= 0 ? vwHam.house : vwHouseLevel();
   const out = stWhere(camera.position) === 'street' ? 1 - 0.45 * (stBuilt ? stBuilt.k : 0) : 1;
-  let changed = false;
+  let changed = VW_NATIVE && (VWA_LIVE.uClap.value > 0 || VWA_LIVE.uStand.value > 0 || VWA_LIVE.uPhone.value > 0 || (SHW.on && SHW.playing));   // (the house alive: drawn every frame while it moves)
   for (const m of A.seat) if (Math.abs(m.material.color.r - house) > 1e-3) { m.material.color.setScalar(house); changed = true; }
   for (const m of A.stand) if (Math.abs(m.material.color.r - out) > 1e-3) { m.material.color.setScalar(out); changed = true; }
   return changed;
@@ -26200,8 +26563,14 @@ const usdAt = (f, a, d, y = USD.F) => f.toW(a, y, d);
 const usdYaw = (f, fa, fd) => { const v = f.al.clone().multiplyScalar(fa).addScaledVector(f.out, fd); return Math.atan2(v.x, v.z); };
 // ---- a hanging coat (its shoulders on a hanger's bar, thin along the rail): a flared body, sleeves, a collar; local +z = its face
 function usdCoat(Z, M, tint, len = 1.0, small = true) {
-  const g = [new THREE.CylinderGeometry(0.21, 0.27, len, 10, 1).scale(1, 1, 0.34).translate(0, -len / 2 - 0.04, 0)];
-  for (const s of [-1, 1]) g.push(new THREE.CylinderGeometry(0.05, 0.06, len * 0.62, 6, 1).translate(0, -len * 0.31 - 0.06, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(s * 0.12)).translate(s * 0.2, -0.02, 0));
+  // the body: a lathe of a coat's side outline (sloped shoulders, chest, waist, a flared hem), flattened front to back, its hem
+  // rippled in soft folds
+  const prof = [[0.001, 0], [0.07, -0.005], [0.2, -0.06], [0.215, -0.16], [0.2, -0.42], [0.205, -0.6], [0.24, -0.85], [0.26, -1.0], [0.001, -1.0]].reverse().map(([r, y]) => new THREE.Vector2(r, y * len));   // (hem to shoulders: the lathe's faces outward)
+  const body = new THREE.LatheGeometry(prof, 18), bp = body.attributes.position;
+  for (let i = 0; i < bp.count; i++) { const x = bp.getX(i), y = bp.getY(i), z = bp.getZ(i), a = Math.atan2(z, x), low = THREE.MathUtils.clamp(-y / len - 0.4, 0, 1); const k = 1 + 0.07 * low * Math.sin(a * 6); bp.setXYZ(i, x * k, y, z * k * (0.42 - 0.08 * Math.cos(a) ** 2)); }
+  body.computeVertexNormals(); body.translate(0, -0.04, 0);
+  const g = [body];
+  for (const s of [-1, 1]) g.push(new THREE.CylinderGeometry(0.045, 0.065, len * 0.6, 8, 1).translate(0, -len * 0.3 - 0.07, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(s * 0.1)).translate(s * 0.2, -0.03, 0).scale(1, 1, 0.8));
   g.push(new THREE.TorusGeometry(0.07, 0.022, 5, 10, Math.PI).rotateX(Math.PI / 2).translate(0, -0.03, 0));   // the collar
   for (const q of g) Z.put('fabric', q, M, tint, small);
   Z.put('metal', new THREE.TorusGeometry(0.05, 0.004, 4, 10, Math.PI * 1.3).rotateZ(-0.2).translate(0, 0.04, 0), M, 0x8a8a8a, small);   // the hanger's hook
@@ -26291,7 +26660,7 @@ function usdBuildLobby(Z, P) {
       put('metal', usdBox(0.5, 0.02, 0.14), f, at, d, tF, 0, 1, 0x9a9ea4, true); put('metal', usdCyl(0.035, 0.04, 0.38, 12), f, at, d, tF, 0, 1, 0xc8ccd0, true);
       put('metal', usdCyl(0.03, 0.03, 0.42, 12).rotateZ(Math.PI / 2).translate(0, 0.38, 0), f, at, d, tF, 0, 1, 0xc8ccd0, true);
       for (let k = 0; k < 3; k++) { put('metal', usdCyl(0.008, 0.008, 0.09, 6).translate(-0.14 + k * 0.14, 0.3, 0.03), f, at, d, tF, 0, 1, 0xc8ccd0, true); put('gloss', usdBox(0.03, 0.12, 0.03).translate(-0.14 + k * 0.14, 0.42, 0.0), f, at, d, tF, 0, 1, [0x7a1418, 0xd8a83a, 0x1a3a6a][k], true); } }
-    model('CashRegister_01', f, a0 + 0.55, df + 0.25, tF, 0, -1, 0.85, null, true);           // the till, facing the staff
+    model('CashRegister_01', f, a0 + 0.55, df + 0.25, tF, 0, -1, 0.85, 0x8a6e4c, true);       // the till, facing the staff (its scan's colour map read near white in the foyer's glow: toned to old brass)
     put('glass', usdCyl(0.06, 0.055, 0.16, 14), f, a1 - 0.35, df + 0.5, tF, 0, 1, 0xe0eef4, true);   // the tip jar
     put('paint', usdBox(0.08, 0.025, 0.13), f, a1 - 1.25, df + 0.52, tF, 0, 1, 0x1a1a1a, true);      // the card reader
     // the menu board (the CC0 A-frame, the menu on its face toward the customers)
@@ -26489,7 +26858,7 @@ function usdBuildWings(Z, P) {
     usdPlaceModel(Z, P.pp_headphones, usdMatrix(x - 0.03, D + 0.92, z, Y), null, true);
     USDS.cue = { red: new THREE.Vector3(x + 0.085, D + 1.07, z + 0.045), green: new THREE.Vector3(x + 0.085, D + 1.07, z - 0.045), yaw: Y };
     usdStand('wings', 'show relay stand', 0.3, 0.3, M);
-    usdPrint(Z, A, 'sheet', 0.21, 0.27, usdMatrix(x + 0.06, D + 1.11, z, Y, 1, -0.4), false); }
+    usdPrint(Z, A, 'sheet', 0.21, 0.27, usdMatrix(x + 0.03, D + 0.78, z, Y), false); }   // (the running order clipped to the pole, under the cue lights)
 }
 // ---- BUILD: the atlases, every model (all at once), each zone baked one mesh per material, then gated
 async function usdStart() {
@@ -26617,6 +26986,247 @@ VAN_WEZEL_API.showDress = {
   check: usdCheck, stats: usdStats,
   show(z) { USDS.force = z || null; requestRender(); return usdWhere(); },   // 'lobby' | 'base' | 'wings' | 'all' | null (by the camera again)
 };
+/* ---------------------------------------------------------------- THE DIRECTOR'S CAMERA
+   The owner (2026-12-20): "a button that plays the show as a filmed concert, cutting between wide shots, close-ups on whoever
+   is singing, and sweeping crane moves". A shot list per item of the evening, made once from the show data: the choreography
+   file's beat grid and sections (assets/understudy-choreo.json: beats[id].sections, bpm, meter) cut every 1, 2, 4 or 8 bars
+   so a shot runs UDC.len[0]…UDC.len[1] s, always on a section's start; each shot a type (wide, crane, mid, close-up, over the
+   shoulder, dolly, and the audience in reverse over a song's last bars and its applause) and a subject — the section's
+   `featured` line names who sings (its distinctive name word), else its first part's dancer; a spoken scene's subject is
+   whoever its business (choreo.scenes) has most in the shot's window. Types and sides come from a random seeded by the
+   item's id and the shot's number, so the list is the same every evening: the shot is a pure function of showT() and a
+   seek lands on the right one. Within a shot the move is eased (smoothstep of its progress); the subject's position (its
+   body as the show places it) is low-passed (UDC.tau) and snapped on a cut or a seek, so a dancer's bounce does not shake
+   the frame. Never through walls or people: the camera is pulled in along the grid's ray from the subject (rayH, the walls,
+   the set as it stands) and lifted over any body it would stand in. The interval and the preshow get slow wide moves on the
+   house and stage. The camera is the page's own (so every gate, the pools' pass and undRender follow it); the user's
+   camera (position, view, field, orbit target) is put back exactly when it is turned off. Header: "Director's camera".
+   MIDTOWN.director: { on(bool), state, shots(itemIndex), at(T) }. */
+const UDC = { on: false, list: new Map(), choreo: null, loading: false, len: [3.6, 8.5], tau: 0.45, keep: null, idx: -1, lastT: NaN, S: new THREE.Vector3(), Sok: false, label: null, btn: null,
+  pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 40, shot: null };
+const UDC_GENERIC = /^(the|mrs\.?|sir|mayor|crew|keys|townsperson|mr\.?)$/i;
+function udcHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function udcNames() { const m = []; for (const a of ACT.actors || []) { const w = String(a.name || '').split(/\s+/).filter(t => !UDC_GENERIC.test(t)); if (w.length) m.push([a.id, new RegExp('\\b' + w[w.length - 1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i')]); } return m; }
+// the shots of item i: [{ t0, t1, type, subj, side, seed }] in the show's seconds (T)
+function udcShots(i) {
+  if (UDC.list.has(i)) return UDC.list.get(i);
+  if (!UDC.choreo) { const t = SHW.d.tracks[i]; return [{ t0: t.start - (t.pre || 0) - 1, t1: t.start + t.len + (t.post || 0) + 1, type: 'wide', subj: null, side: 1, seed: 5, k: -100 }]; }   // (the file still loading: a wide, never kept)
+  const tr = SHW.d.tracks[i], it = UND.d && UND.d.items[i], id = it ? it.id : 'item' + i, C = UDC.choreo, B = C && C.beats && C.beats[id], N = C && C.numbers && C.numbers[id];
+  const R = usdRand(udcHash(id)), names = udcNames(), shots = [], start = tr.start, end = tr.start + tr.len, song = it && it.kind === 'song';
+  const secs = B && B.sections && B.sections.length ? B.sections.map(s => ({ s: s.start, e: s.end, bar: (B.meter || 4) * 60 / (s.bpm || B.bpm || 120), key: s.key })) : [{ s: 0, e: tr.len, bar: 6, key: 'all' }];
+  const subjOf = (sec, a, b) => {
+    const ns = N && N.sections ? N.sections.find(q => q.key === sec.key) : null;
+    if (ns && ns.featured) for (const [aid, re] of names) if (re.test(ns.featured)) return aid;
+    if (!song && C && C.scenes && C.scenes[id]) { const cnt = {}; for (const q of C.scenes[id]) if (q.at >= a - 2 && q.at < b && !/^crew|^town|^keys/.test(q.who)) cnt[q.who] = (cnt[q.who] || 0) + 1; const best = Object.entries(cnt).sort((p, q) => q[1] - p[1])[0]; if (best) return best[0]; }
+    if (ns && ns.parts && ns.parts.length) { const p = ns.parts.find(q => q.who && q.who[0] && !/^crew|^town/.test(q.who[0])) || ns.parts[0]; if (p && p.who) return p.who[0]; }
+    return ['dot', 'glenda', 'lars', 'vivienne', 'bev'][Math.floor(R() * 5)];
+  };
+  const pool = song && !(it && it.instrumental) ? [['close', 3], ['mid', 3], ['ots', 2], ['dolly', 2], ['wide', 1], ['crane', 1]] : [['wide', 2], ['dolly', 2], ['crane', 1.5], ['mid', 2], ['close', 1], ['ots', 1]];
+  const pick = prev => { let tot = 0; for (const [k, w] of pool) if (k !== prev) tot += w; let r = R() * tot; for (const [k, w] of pool) { if (k === prev) continue; if ((r -= w) <= 0) return k; } return 'wide'; };
+  let prev = null;
+  if (tr.pre > 0) shots.push({ t0: start - tr.pre, t1: start, type: 'wide', subj: null, side: 1, seed: 0 });
+  secs.forEach((sec, si) => {
+    let n = 1; for (const k of [1, 2, 4, 8]) { n = k; if (k * sec.bar >= UDC.len[0]) break; }
+    if (n * sec.bar > UDC.len[1] && n > 1) n /= 2;
+    const step = Math.max(UDC.len[0] * 0.8, n * sec.bar);
+    for (let a = sec.s; a < sec.e - 0.5; a += step) {
+      let b = Math.min(sec.e, a + step); if (sec.e - b < step * 0.5) b = sec.e;
+      const type = si === 0 && a === sec.s ? (R() < 0.5 ? 'crane' : 'wide') : a === sec.s ? (R() < 0.5 ? 'crane' : pick(prev)) : pick(prev);
+      let subj = subjOf(sec, a, b);
+      if (/^(ots|dolly|wide)$/.test(type) && R() < 0.5) { const ns = N && N.sections ? N.sections.find(q => q.key === sec.key) : null, o = ns && ns.parts ? ns.parts.map(q => q.who && q.who[0]).find(w => w && w !== subj && !/^crew|^town|^keys/.test(w)) : null; if (o) subj = o; }   // the wider shots now and then on the next dancer
+      shots.push({ t0: start + a, t1: start + b, type, subj, side: R() < 0.5 ? -1 : 1, seed: Math.floor(R() * 1e6) });
+      prev = type; if (b >= sec.e) break;
+    }
+  });
+  if (song) {                                                       // the last bars and the applause: the audience, from the stage
+    const t = end - Math.min(3.5, tr.len * 0.1); while (shots.length && shots[shots.length - 1].t0 >= t) shots.pop();
+    if (shots.length) shots[shots.length - 1].t1 = t;
+    shots.push({ t0: t, t1: end + (tr.post || 0) + 0.01, type: 'reverse', subj: null, side: R() < 0.5 ? -1 : 1, seed: 1 });
+  } else if (shots.length) shots[shots.length - 1].t1 = Math.max(shots[shots.length - 1].t1, end + (tr.post || 0) + 0.01);
+  shots.forEach((s, k) => { s.k = k; });
+  UDC.list.set(i, shots); return shots;
+}
+const UDCV = new THREE.Vector3(), UDCW = new THREE.Vector3();
+function udcBody(id) { const a = (ACT.actors || []).find(q => q.id === id); if (!a || !a.obj || !a.obj.visible) return null; a.obj.getWorldPosition(UDCW); return UDCW.y > VWS.deck - 1.5 && UDCW.y < VWS.deck + 4 && UDCW.x > 64 && UDCW.x < 90 && UDCW.z > -1.5 && UDCW.z < 14 ? UDCW.clone() : null; }
+// the camera for shot s at progress u (0…1), the subject's smoothed place P → { pos, look, fov }
+function udcFrame(s, u, P) {
+  const D = VWS.deck, e = u * u * (3 - 2 * u), sd = s.side, R = usdRand(s.seed + 7), j = R() - 0.5, pos = new THREE.Vector3(), look = new THREE.Vector3();
+  let fov = 40;
+  switch (s.type) {
+    case 'wide': pos.set(77 + sd * (2.2 + j) - sd * 1.2 * e, D + 3.3 + j * 0.6, -15.5 + 2.2 * e); look.set(77 + sd * 0.4, D + 1.7, 5.0); fov = 44; break;
+    case 'crane': { const up = R() < 0.5, a = up ? 0 : 1, k = Math.abs(a - e); pos.set(77 + sd * (2 + 5 * k), D + 2.3 + 8.5 * k, -4.5 - 7.5 * k); look.lerpVectors(new THREE.Vector3(77, D + 1.0, 6.0), new THREE.Vector3(P.x, D + 1.3, P.z), 1 - k * 0.6); fov = 42; break; }
+    case 'dolly': pos.set(77 - sd * 5.5 + sd * 11 * e, D + 1.55, -1.8); look.set(P.x, P.y + 1.3, P.z); fov = 34; break;
+    case 'reverse': pos.set(77 + sd * (1.6 - 1.0 * e), D + 1.95, 1.0); look.set(77 - sd * (2 + 2 * e), D + 0.6, -18); fov = 52; break;
+    case 'house': { const w = s.seed + e * 0.6; pos.set(77 + Math.sin(w) * 11, D + 5.5 + Math.cos(w * 0.7) * 1.5, -17 + Math.cos(w) * 3); look.set(77, D + 1.5, 5); fov = 46; break; }
+    default: {                                                      // close, mid, ots: on the subject, from the house side
+      const dist = s.type === 'close' ? 3.0 - 0.35 * e : s.type === 'mid' ? 4.8 - 0.5 * e : 0, th = sd * (0.32 + 0.12 * j) + sd * 0.1 * (e - 0.5);
+      if (s.type === 'ots' && s.alt) { const A = s.alt, dx = A.x - P.x, dz = A.z - P.z, L = Math.hypot(dx, dz) || 1; pos.set(A.x + dx / L * 1.35 - dz / L * 0.62 * sd, A.y + 1.85, A.z + dz / L * 1.35 + dx / L * 0.62 * sd); look.set(P.x, P.y + 1.45, P.z); fov = 32; break; }   // (a shoulder at the frame's edge, not the back of a head filling it)
+      const dd = dist || 3.2; pos.set(P.x + Math.sin(th) * dd, P.y + (s.type === 'close' ? 1.62 : 1.6), P.z - Math.cos(th) * dd); look.set(P.x, P.y + (s.type === 'close' ? 1.52 : 1.3), P.z); fov = s.type === 'close' ? 20 : 30;
+    }
+  }
+  return { pos, look, fov };
+}
+// never through a wall, the set or a body: pulled in along the grid's ray from where it looks, lifted over anyone it stands in
+function udcClear(f) {
+  const L = f.look, p = f.pos, dx = p.x - L.x, dz = p.z - L.z, H = Math.hypot(dx, dz);
+  if (H > 0.3 && typeof rayH === 'function' && col.n) { for (const y of [p.y, (p.y + L.y) / 2]) { const d = rayH(L.x, y, L.z, dx / H, dz / H, H); if (d < H - 0.05) { const k = Math.max(1.0, d - 0.4) / H; p.x = L.x + dx * k; p.z = L.z + dz * k; } } }
+  for (const a of ACT.actors || []) { if (!a.obj || !a.obj.visible) continue; a.obj.getWorldPosition(UDCV); if (Math.hypot(UDCV.x - p.x, UDCV.z - p.z) < 0.55 && p.y < UDCV.y + 2.0 && p.y > UDCV.y - 0.3) p.y = UDCV.y + 2.15; }
+  return f;
+}
+function udcTick(dt) {
+  usdCamAPI();
+  if (!UDC.choreo && !UDC.loading && VW_NATIVE && SHW.d) { UDC.loading = true; fetch(PRODUCTION && PRODUCTION.choreo || 'assets/understudy-choreo.json').then(r => r.json()).then(j => { UDC.choreo = j; UDC.list.clear(); }, () => { UDC.choreo = {}; }); }   // (fetched once the show is up, so the list is whole when the button is pressed)
+  if (!UDC.on) return false;
+  let s, u, T = NaN;
+  if (SHW.on && SHW.d && !undInInt()) {
+    T = showT(); const shots = udcShots(SHW.ti); s = shots.find(q => T >= q.t0 && T < q.t1) || shots[shots.length - 1];
+    u = THREE.MathUtils.clamp((T - s.t0) / Math.max(0.1, s.t1 - s.t0), 0, 1);
+  } else {                                                           // the preshow and the interval: slow moves on the house, 14 s each
+    const c = clock.elapsedTime / 14, k = Math.floor(c); s = { type: k % 3 === 2 ? 'crane' : 'house', side: k % 2 ? 1 : -1, seed: k * 31 + 3, k: -1 - k, subj: null }; u = c - k;
+  }
+  const cut = !UDC.shot || s.k !== UDC.shot.k || UDC.shot.ti !== SHW.ti || (Number.isFinite(T) && Math.abs(T - UDC.lastT) > 0.6);
+  UDC.lastT = T;
+  const B = s.subj ? udcBody(s.subj) : null, target = B || new THREE.Vector3(77, VWS.deck, 5.2);
+  if (cut || !UDC.Sok) { UDC.S.copy(target); UDC.Sok = true; } else UDC.S.lerp(target, 1 - Math.exp(-Math.max(0, dt) / UDC.tau));
+  if (cut) { s.ti = SHW.ti; s.alt = null; if (s.type === 'ots' && B) { let best = null, bd = 6; for (const a of ACT.actors || []) { if (a.id === s.subj || !a.obj || !a.obj.visible) continue; a.obj.getWorldPosition(UDCV); const d = UDCV.distanceTo(B); if (d > 0.8 && d < bd && Math.abs(UDCV.y - B.y) < 0.6) { bd = d; best = UDCV.clone(); } } s.alt = best; }
+    if (s.type === 'ots' && !s.alt) s.type = 'close';
+    if (/^(close|mid)$/.test(s.type) && B) {                         // the side with nobody between the lens and the face (a body within 0.5 m of the line)
+      const block = sd => { const f = udcFrame(Object.assign({}, s, { side: sd }), 0.5, B), a = f.pos, b = f.look; let n = 0; for (const q of ACT.actors || []) { if (q.id === s.subj || !q.obj || !q.obj.visible) continue; q.obj.getWorldPosition(UDCV); const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = THREE.MathUtils.clamp(((UDCV.x - a.x) * dx + (UDCV.z - a.z) * dz) / L2, 0, 0.95); if (Math.hypot(UDCV.x - a.x - t * dx, UDCV.z - a.z - t * dz) < 0.5) n++; } return n; };
+      const n0 = block(s.side), n1 = n0 ? block(-s.side) : 1; if (n1 < n0) s.side = -s.side; if (Math.min(n0, n1) > 0 && s.type === 'close') s.type = 'mid';
+    }
+    UDC.shot = s; if (typeof UHDR !== 'undefined') UHDR.snap = true; }
+  const f0 = udcFrame(UDC.shot, u, UDC.S), f = /^(close|mid|ots)$/.test(UDC.shot.type) ? udcClear(f0) : f0;   // (the house shots stand in the house's open air, set clear of everything: the grid's ray from the stage met the curtain's line and pulled them onto the deck)
+  camera.position.copy(f.pos); camera.lookAt(f.look); if (Math.abs(camera.fov - f.fov) > 1e-3) { camera.fov = f.fov; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld(); orbit.target.copy(f.look);
+  if (UDC.label) { const nm = s.subj ? ((ACT.actors || []).find(a => a.id === s.subj) || {}).name || s.subj : ''; const txt = `CAM · ${{ wide: 'wide', crane: 'crane', dolly: 'dolly', reverse: 'the house', house: 'the house', close: 'close-up', mid: 'mid shot', ots: 'over the shoulder' }[UDC.shot.type]}${nm && /close|mid|ots|dolly/.test(UDC.shot.type) ? ' · ' + nm : ''}`; if (UDC.label.textContent !== txt) UDC.label.textContent = txt; }
+  return true;
+}
+function udcSet(on) {
+  on = !!on; if (on === UDC.on) return UDC.on;
+  if (on) { if (UPH.on) uphSet(false); UDC.keep = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, t: orbit.target.clone() }; UDC.shot = null; UDC.Sok = false; tween = null; }
+  else if (UDC.keep) { const k = UDC.keep; camera.position.copy(k.p); camera.quaternion.copy(k.q); camera.fov = k.fov; camera.updateProjectionMatrix(); orbit.target.copy(k.t); camera.updateMatrixWorld(); UDC.keep = null; if (typeof UHDR !== 'undefined') UHDR.snap = true; }
+  if (on) UDC.tags = usdTags(true); else if (UDC.tags) usdTags(false);
+  UDC.on = on; document.body.classList.toggle('director-mode', on); if (UDC.btn) UDC.btn.setAttribute('aria-pressed', String(on)); if (UDC.label) UDC.label.hidden = !on; requestRender(); return on;
+}
+{ const lxPanelTickUDC = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickUDC(dt); let b = false; try { b = udcTick(dt) || uphTick(dt); } catch (e) { if (!UDC.failed) console.warn('director / photo:', e); UDC.failed = true; } return b || a; }; }
+/* ---------------------------------------------------------------- PHOTO MODE
+   The owner (2026-12-20): "pause anywhere, move the camera freely, and save a high-quality picture". The button pauses the
+   show clock (Play again on leaving if it was playing), takes the camera off the orbit and the walk, and hides the page's UI
+   (a small panel stays, itself never in the picture). Drag to look, WASD / arrows to move, R / F up and down, Q / E to roll,
+   the wheel (or the slider) for the field of view, Shift faster; Esc leaves. "Save 2×" draws one frame at twice the pixel
+   ratio through the page's own path (lxDrawn + undRender: the same exposure, bloom and pools as on screen) and saves it as
+   a PNG; "Save 4×" draws it as 2 × 2 tiles at 2× (camera.setViewOffset), the exposure measured on a whole frame first and
+   held for the tiles, so they match. The download link is made on the click. On leaving, the camera, the walk, the orbit,
+   the menu and the show are put back as they were. MIDTOWN.photo: { on(bool), save(k) → Promise<{ w, h, bytes }>, state }. */
+const UPH = { on: false, keep: null, yaw: 0, pitch: 0, roll: 0, fov: 50, keys: new Set(), drag: null, panel: null, last: null, busy: false };
+function uphSet(on) {
+  on = !!on; if (on === UPH.on) return UPH.on;
+  if (on) {
+    if (UDC.on) udcSet(false);
+    UPH.keep = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, t: orbit.target.clone(), walk: walking, play: !!(SHW.on && SHW.playing), menu: window.MIDTOWN_MENU ? MIDTOWN_MENU.hidden : false, orbit: orbit.enabled };
+    if (walking) { const b = document.getElementById('m-orbit'); if (b) b.click(); }
+    if (UPH.keep.play) showPause(true);
+    UPH.keep.tags = usdTags(true);
+    tween = null; orbit.enabled = false;
+    const E = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); UPH.yaw = E.y; UPH.pitch = E.x; UPH.roll = 0; UPH.fov = camera.fov;
+    document.body.classList.add('photo-mode'); uphPanel(true);
+  } else {
+    const k = UPH.keep; document.body.classList.remove('photo-mode'); uphPanel(false);
+    if (k) { camera.position.copy(k.p); camera.quaternion.copy(k.q); camera.fov = k.fov; camera.updateProjectionMatrix(); orbit.target.copy(k.t); orbit.enabled = k.orbit; camera.updateMatrixWorld();
+      if (k.walk) { const b = document.getElementById('m-walk'); if (b) b.click(); }
+      if (k.tags) usdTags(false);
+      if (k.play && SHW.on && !SHW.playing) showPause(false); }
+    UPH.keep = null; UPH.keys.clear(); if (typeof UHDR !== 'undefined') UHDR.snap = true;
+  }
+  UPH.on = on; if (UPH.btn) UPH.btn.setAttribute('aria-pressed', String(on)); requestRender(); return on;
+}
+function uphTick(dt) {
+  if (!UPH.on) return false;
+  const K = UPH.keys, sp = (K.has('ShiftLeft') || K.has('ShiftRight') ? 6 : 1.6) * Math.max(0, Math.min(dt, 0.1));
+  const fw = new THREE.Vector3(-Math.sin(UPH.yaw), 0, -Math.cos(UPH.yaw)), rt = new THREE.Vector3(Math.cos(UPH.yaw), 0, -Math.sin(UPH.yaw));
+  if (K.has('KeyW') || K.has('ArrowUp')) camera.position.addScaledVector(fw, sp); if (K.has('KeyS') || K.has('ArrowDown')) camera.position.addScaledVector(fw, -sp);
+  if (K.has('KeyD') || K.has('ArrowRight')) camera.position.addScaledVector(rt, sp); if (K.has('KeyA') || K.has('ArrowLeft')) camera.position.addScaledVector(rt, -sp);
+  if (K.has('KeyR')) camera.position.y += sp; if (K.has('KeyF')) camera.position.y -= sp;
+  if (K.has('KeyQ')) UPH.roll += dt * 0.6; if (K.has('KeyE')) UPH.roll -= dt * 0.6;
+  camera.quaternion.setFromEuler(new THREE.Euler(UPH.pitch, UPH.yaw, UPH.roll, 'YXZ'));
+  if (Math.abs(camera.fov - UPH.fov) > 1e-3) { camera.fov = UPH.fov; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld(); orbit.target.copy(camera.position).add(new THREE.Vector3(0, 0, -2).applyQuaternion(camera.quaternion));
+  if (UPH.panel) { const r = UPH.panel.querySelector('.uph-roll'), f = UPH.panel.querySelector('.uph-fov'); if (r && document.activeElement !== r) r.value = String(Math.round(UPH.roll * 180 / Math.PI)); if (f && document.activeElement !== f) f.value = String(Math.round(UPH.fov)); }
+  return true;
+}
+addEventListener('keydown', e => { if (!UPH.on || (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range')) return; if (e.code === 'Escape') { uphSet(false); } else UPH.keys.add(e.code); e.stopImmediatePropagation(); e.preventDefault(); }, true);
+addEventListener('keyup', e => { if (!UPH.on) return; UPH.keys.delete(e.code); e.stopImmediatePropagation(); }, true);
+addEventListener('blur', () => UPH.keys.clear());
+{ const cv = renderer.domElement;
+  cv.addEventListener('pointerdown', e => { if (!UPH.on) return; UPH.drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); }, true);
+  cv.addEventListener('pointermove', e => { if (!UPH.on || !UPH.drag) return; const s = 0.004 * UPH.fov / 50; UPH.yaw -= (e.clientX - UPH.drag[0]) * s; UPH.pitch = THREE.MathUtils.clamp(UPH.pitch - (e.clientY - UPH.drag[1]) * s, -1.5, 1.5); UPH.drag = [e.clientX, e.clientY]; e.stopImmediatePropagation(); }, true);
+  cv.addEventListener('pointerup', e => { if (UPH.on) { UPH.drag = null; e.stopImmediatePropagation(); } }, true);
+  cv.addEventListener('wheel', e => { if (!UPH.on) return; UPH.fov = THREE.MathUtils.clamp(UPH.fov * Math.exp(e.deltaY * 0.001), 8, 100); e.preventDefault(); e.stopImmediatePropagation(); }, { capture: true, passive: false }); }
+function uphPanel(on) {
+  if (!UPH.panel) {
+    const st = document.createElement('style'); st.textContent = 'body.photo-mode > header, body.photo-mode > #menu-toggle, body.photo-mode #stage > :not(canvas):not(#uph-panel) { visibility: hidden !important; } body.director-mode #stage > :not(canvas):not(#udc-label):not(#build):not(#lights) { visibility: hidden !important; } body.director-mode > :not(header):not(#stage):not(#menu-toggle), body.photo-mode > :not(#stage) { visibility: hidden !important; } #uph-panel { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20; background: rgba(18,17,22,.88); border: 1px solid #444; border-radius: 6px; padding: 6px 10px; font: 12px system-ui, sans-serif; color: #ddd; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: calc(100% - 24px); } #uph-panel[hidden] { display: none; } #uph-panel button { padding: 3px 8px; } #uph-panel input { width: 90px; vertical-align: middle; }';
+    document.head.append(st);
+    const p = document.createElement('div'); p.id = 'uph-panel'; p.hidden = true;
+    p.innerHTML = '<b>Photo</b><span>drag look · WASD move · R/F up/down · Q/E roll · wheel zoom · Shift fast · Esc leave</span><label>Field <input class="uph-fov" type="range" min="8" max="100" step="1"></label><label>Roll <input class="uph-roll" type="range" min="-45" max="45" step="1"></label><button class="uph-2">Save 2×</button><button class="uph-4">Save 4×</button><button class="uph-x">Leave</button><span class="uph-msg"></span>';
+    p.querySelector('.uph-fov').addEventListener('input', e => { UPH.fov = +e.target.value; requestRender(); });
+    p.querySelector('.uph-roll').addEventListener('input', e => { UPH.roll = +e.target.value * Math.PI / 180; requestRender(); });
+    p.querySelector('.uph-2').addEventListener('click', () => uphSave(2, true)); p.querySelector('.uph-4').addEventListener('click', () => uphSave(4, true)); p.querySelector('.uph-x').addEventListener('click', () => uphSet(false));
+    (document.getElementById('stage') || document.body).append(p); UPH.panel = p;
+  }
+  UPH.panel.hidden = !on;
+}
+// the picture: k = 2 (one frame at twice the pixel ratio) or 4 (2 × 2 tiles at 2×, the exposure held); → { w, h, bytes, blob }
+async function uphSave(k = 2, download = false) {
+  if (UPH.busy) return null; UPH.busy = true; const msg = UPH.panel && UPH.panel.querySelector('.uph-msg'); if (msg) msg.textContent = 'drawing…';
+  const pr0 = renderer.getPixelRatio(), sz = renderer.getSize(new THREE.Vector2()), W = Math.round(sz.x * pr0), H = Math.round(sz.y * pr0), hold = typeof UHDR !== 'undefined' ? { key: UHDR.key, emin: UHDR.emin } : null;
+  const draw = () => { lxDrawn(clock.elapsedTime); undRender(); };
+  let out = null;
+  try {
+    const gl = renderer.getContext(), max = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    const tile = Math.min(2, k), n = Math.round(k / tile);
+    if (W * tile > max || H * tile > max) throw new Error(`the GPU draws at most ${max} px a side`);
+    renderer.setPixelRatio(pr0 * tile);
+    const cv = document.createElement('canvas'); cv.width = W * k; cv.height = H * k; const x2 = cv.getContext('2d');
+    if (n > 1 && hold && UHDR.on && UAIR.on) {                        // the whole frame's exposure first, held for the tiles
+      draw(); draw(); const f = new Uint16Array(4); renderer.readRenderTargetPixels(UHDR.e[UHDR.ei], 0, 0, 1, 1, f); const E = THREE.DataUtils.fromHalfFloat(f[0]);
+      if (E > 0) { UHDR.key = 0; UHDR.emin = E; }
+    }
+    for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
+      const w = W * tile, h = H * tile;
+      if (n > 1) {                                                   // each tile drawn a margin wider than it is and the margin cut off: the post passes' edges (the glow's blur, the exposure's taps) fall outside the picture, so no seam
+        const mx = Math.round(w * 0.03), my = Math.round(h * 0.03);
+        camera.setViewOffset(W * k, H * k, tx * w - mx, ty * h - my, w + 2 * mx, h + 2 * my);
+        draw(); const sx = w / (w + 2 * mx), sy = h / (h + 2 * my);
+        x2.drawImage(renderer.domElement, mx * sx, my * sy, w * sx, h * sy, tx * w, ty * h, w, h);
+      } else { draw(); x2.drawImage(renderer.domElement, 0, 0); }
+    }
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    out = { w: cv.width, h: cv.height, bytes: blob ? blob.size : 0, blob };
+    if (download && blob) { if (UPH.url) URL.revokeObjectURL(UPH.url); const a = document.createElement('a'); a.href = UPH.url = URL.createObjectURL(blob); a.download = `the-understudy-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.png`; document.body.append(a); a.click(); a.remove(); }   // (the last picture's URL let go at the next)
+    if (msg) msg.textContent = `saved ${out.w} × ${out.h}`;
+  } catch (e) { console.warn('photo:', e); if (msg) msg.textContent = 'could not save: ' + (e.message || e); }
+  finally { camera.clearViewOffset(); if (hold) { UHDR.key = hold.key; UHDR.emin = hold.emin; UHDR.snap = true; } renderer.setPixelRatio(pr0); renderer.setSize(sz.x, sz.y, false); camera.updateProjectionMatrix(); draw(); UPH.busy = false; requestRender(); }
+  UPH.last = out ? { w: out.w, h: out.h, bytes: out.bytes } : null; return out;
+}
+// THE HEADER: "Director's camera" and "Photo" after the movement buttons; the director's shot label on the stage
+(function usdCamUI() {
+  const walk = document.getElementById('m-walk'), grp = walk && walk.parentElement; if (!grp) return;
+  const g = document.createElement('div'); g.className = 'mode'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Cameras');
+  const mk = (id, t, title, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.title = title; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', fn); g.append(b); return b; };
+  UDC.btn = mk('c-director', "Director's camera", 'Play the show as a filmed concert: wide shots, close-ups on whoever sings, crane moves, the house at the applause (press again for your own camera)', () => udcSet(!UDC.on));
+  UPH.btn = mk('c-photo', 'Photo', 'Pause and fly the camera freely, then save a 2× or 4× picture (Esc leaves)', () => uphSet(!UPH.on));
+  grp.after(g);
+  const l = document.createElement('div'); l.id = 'udc-label'; l.hidden = true; l.style.cssText = 'position:absolute;left:12px;top:10px;z-index:5;font:600 11px ui-monospace,monospace;letter-spacing:.06em;color:#f2d27a;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:4px;pointer-events:none';
+  (document.getElementById('stage') || document.body).append(l); UDC.label = l;
+  uphPanel(false);                                                  // (its style sheet holds the director's too)
+})();
+// the actors' name tags (the header's Tags button) off for a film or a picture → were they on; usdTags(false) puts them back
+function usdTags(off) { const b = document.getElementById('act-tags'); if (!b) return false; const was = b.getAttribute('aria-pressed') === 'true'; if (off ? was : !was) b.click(); return was; }
+function usdCamAPI() {                                             // (window.MIDTOWN is made after this block runs: hung on at the first frame)
+  if (!window.MIDTOWN || MIDTOWN.director) return;
+  MIDTOWN.director = { on: v => udcSet(v === undefined ? !UDC.on : v), get state() { const s = UDC.shot; return { on: UDC.on, choreo: !!UDC.choreo, shot: s ? { k: s.k, type: s.type, subj: s.subj, t0: s.t0, t1: s.t1 } : null, pos: camera.position.toArray().map(v => +v.toFixed(2)), fov: +camera.fov.toFixed(1) }; }, shots: i => udcShots(i ?? SHW.ti).map(s => ({ k: s.k, t0: +(s.t0 ?? 0).toFixed(2), t1: +(s.t1 ?? 0).toFixed(2), type: s.type, subj: s.subj })) };
+  MIDTOWN.photo = { on: v => uphSet(v === undefined ? !UPH.on : v), save: k => uphSave(k || 2, false).then(o => o && { w: o.w, h: o.h, bytes: o.bytes, url: URL.createObjectURL(o.blob) }), get state() { return { on: UPH.on, fov: UPH.fov, roll: UPH.roll, last: UPH.last }; }, set: o => { if (o.pos) camera.position.set(...o.pos); if (o.yaw !== undefined) UPH.yaw = o.yaw; if (o.pitch !== undefined) UPH.pitch = o.pitch; if (o.roll !== undefined) UPH.roll = o.roll; if (o.fov) UPH.fov = o.fov; requestRender(); } };
+}
 // @@USD-END
 
 /* ---------------------------------------------------------------- THE THIRD HOUSE: THE BOOTH'S POWER
