@@ -15,6 +15,14 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   save to GitHub untested; `?production=hamilton` not re-run since 9970cd4; audio and real-time motion unjudged. The bullets
   below marked "uncommitted" or "NOT pushed" are all in #59 now. **Not started, by Jack's word:** the three shows at once
   (HANDOFF's NEXT SESSION); Unity paused.
+- **NEWEST: Johnny Tremain archived; Theatre 2's stage bare (2026-12-20; branch `archive-johnny-tremain`, off e61f781, not
+  pushed; to be rebased onto main after #59).** Jack: "get rid of all the johnny tremain stuff from the stage" — for a show of
+  his own. THE THEATRE 2 SWITCH (`THEATRE2_KEY`, `?theatre2=`), default `null`: no set, rig, buttons, panels or fetches; the
+  marquee reads THEATRE 2; `MIDTOWN.theatre2.check()` PASS "no production in Theatre 2". Files in
+  `assets/archive/johnny-tremain/` and `docs/archive/johnny-tremain/` (`ARCHIVE.md`: the steps back, a new show's seam).
+  `?theatre2=johnny-tremain` checks and pictures the same as before (5 views, pixel-identical bar 17 px). **Open:** Jack's ten
+  local CGTrader GLBs must be moved by hand from `assets/johnny-tremain/models/` to the archive's `models/` in his folder;
+  the `tools/jt-*` generators still name the old paths; Theatre 2's next show is Jack's to name.
 - **NEWEST: The Understudy, polish round 2 (2026-12-20; same branch, uncommitted; TRAPS "polish round 2"; pictures
   `.claude/progress-shots/polish2/`; `.claude/handoffs/looks-people.md`).** Hair and loose clothes swing (THE SWING: four sway
   bones in each dressed body's skeleton, a damped spring on her pure travel — no new draws, seek-safe, `MIDTOWN.actors.swing`);

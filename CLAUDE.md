@@ -2,7 +2,7 @@
 
 The Midtown theatre and its neighbours on Broadway, in ONE HTML file, `midtown.html` (three.js 0.160 as
 ES modules through an importmap from the jsDelivr CDN, no framework, no build step): house 1 (a scanned
-auditorium, `assets/midtown-auditorium.glb`, CC BY 4.0), Theatre 2 beside it (Johnny Tremain), a lobby
+auditorium, `assets/midtown-auditorium.glb`, CC BY 4.0), Theatre 2 beside it (its stage bare), a lobby
 and backstage behind both, **Van Wezel Hall** (`assets/van-wezel-hall.glb`) and **Carol Morsani Hall**
 (`assets/carol-morsani-hall.glb`) east along the street, a first-person walk, a Build mode, and a
 lighting engine. This repository was split out of `gms-theater` (the Palace / "THE HOUSE" game) on
@@ -19,6 +19,12 @@ exactly as it was, from the archive (`assets/archive/hamilton/`; `ARCHIVE.md` th
 the steps back); `?production=none` is the bare page, every stage empty. `blocking.html` at the root is the
 archived Hamilton blocking editor (it reads the archive); the Understudy's blocking is edited in the
 page's own Blocking panel.
+
+**Theatre 2.** A second switch, `THEATRE2_KEY` (banner THE THEATRE 2 SWITCH, just under the first),
+overridden by `?theatre2=`. As shipped it is `null`: Theatre 2's stage is bare, for a new show of the
+owner's own. `?theatre2=johnny-tremain` restores Johnny Tremain (its set and scene shifts, its rig and QLC+
+desk) exactly as it was, from `assets/archive/johnny-tremain/` (`ARCHIVE.md` there: every file, the steps
+back, and how a new show goes on that stage); its docs are in `docs/archive/johnny-tremain/`.
 
 ## Read order — do this before touching anything
 
@@ -48,7 +54,7 @@ page's own Blocking panel.
 is the map. Everything reachable from the console hangs off `window.MIDTOWN` (`show`, `lx`, `actors`,
 `doors`, `walk`, `house2Works`, `backstage`, `vanWezel`, `carolMorsani`, `frame()`…). Checks after any
 change: `MIDTOWN.show.check()`, `MIDTOWN.lx.check()` (show STOPPED), `MIDTOWN.actors.check()`,
-`MIDTOWN.walls.check()`, and for The Understudy `MIDTOWN.show.evenCheck()` (a Promise),
+`MIDTOWN.walls.check()`, `MIDTOWN.theatre2.check()`, and for The Understudy `MIDTOWN.show.evenCheck()` (a Promise),
 `MIDTOWN.vanWezel.check()`, `MIDTOWN.vanWezel.production.check()`, `MIDTOWN.vanWezel.day.check()`,
 `MIDTOWN.vanWezel.scenery.check()` (show STOPPED); console clean. Render what you changed and look at it.
 
