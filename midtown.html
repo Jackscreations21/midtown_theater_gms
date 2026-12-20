@@ -6165,6 +6165,7 @@ function uairBeat(id, t) {
   const [bpm, b0] = undBeat(id); return (t - b0) * bpm / 60;
 }
 // The hits (strobe / blinder / pyro / confetti) → the strongest one's envelope now and the pyro's / confetti's seconds since
+const UAIR_HAZE_K = 0.5;
 function uairHits(id, t) {
   const H = (UAIR.d.hits && UAIR.d.hits[id]) || [], o = { flash: 0, col: [1, 1, 1], pyro: -1, conf: -1, strobe: 0 };
   for (const h of H) {
@@ -6206,10 +6207,13 @@ function undAir(dt) {
   U.uAmb.value.set(...Lk.amb).multiplyScalar(G.amb ?? 1); U.uAmbH.value.set(...Lk.ambH).multiplyScalar(G.ambH ?? 1);
   // the haze's light
   const hz = LX.hazeNow, hk = Lk.hzAuto;
-  const gh = G.haze ?? 1, ghh = G.hazeH ?? 1;
+  // UAIR_HAZE_K: the haze's shader first compiled on 2026-12-20 (the movement programmer's watch: a second `o` in it had kept it
+  // out since the lighting pass). Its trims were set by eye with no haze drawn: at them a body in a followspot went milky white
+  // from 5 m. Half of each until the lighting designer re-trims with it on.
+  const gh = (G.haze ?? 1) * UAIR_HAZE_K, ghh = (G.hazeH ?? 1) * UAIR_HAZE_K;
   UAIR.HU.uHz.value.set(((Lk.hz[0] + auto[0] * hk) * hz + fl * 0.15) * gh, ((Lk.hz[1] + auto[1] * hk) * hz + fl * 0.12) * gh, ((Lk.hz[2] + auto[2] * hk) * hz + fl * 0.1) * gh);
   UAIR.HU.uHzH.value.set(Lk.hzH[0] * hz * ghh, Lk.hzH[1] * hz * ghh, Lk.hzH[2] * hz * ghh);
-  UAIR.HU.uAccK.value = (G.hazeAcc ?? 0.3) * hz;
+  UAIR.HU.uAccK.value = (G.hazeAcc ?? 0.3) * hz * UAIR_HAZE_K;
   // the sources: practicals, the look's own, the specials — the strongest UAIR_N
   const S = UAIR.src; S.length = 0;
   const A = USC.api, PK = D.practicalKinds || {};
@@ -6968,22 +6972,27 @@ function rigAnimate(p, g) {
   P.head.rotation.set(-0.6 * P.spine.rotation.x + (gt && !C ? gt.headPitch * wk : 0), -(pel.rotation.y + twistS) + Math.max(-0.6, Math.min(0.6, lead * 0.5)), -P.spine.rotation.z * 0.5 - pel.rotation.z * 0.3);
   // the arms: opposite the legs, from the shoulder; or holding what she carries
   const legL = Math.cos(2 * Math.PI * uL);
+  // the arm free of a carry: swinging opposite the legs, or (THE UNDERSTUDY's gaits) the arm that holds something — a clipboard,
+  // an instrument — or rests in the small of the back, held standing as walking (tied to her pace it swung through 0.8 rad in a
+  // frame as she stopped)
+  const freeArm = (s, f, free) => {
+    if (gt && gt.armSwingSide && gt.armSwingSide !== s) {
+      const back = gt.holdBack; P['upperarm_' + s].rotation.set(back ? 0.35 : -0.22, 0, (s === 'L' ? 1 : -1) * (back ? 0.12 : 0.05)); P['forearm_' + s].rotation.set(-(0.12 + (back ? 1.6 : 1.35)), 0, 0); P['hand_' + s].rotation.set(-0.1, 0, 0);
+      return;
+    }
+    rigArm(P, s, (gt ? gt.armSwing : G.arm) * wk * f * free, G.elbow * wk * (0.6 + 0.4 * Math.max(0, f)) + 0.12 * idle, null);
+  };
   for (const [s, f] of [['L', -legL], ['R', legL]]) {
     const tg = C ? C[s] : null;
-    if (tg) {
+    if (tg) {                                                // FU: a hand on what she carries
       rigArmTo(P, s, tg);
-      if (C.k < 1) {                                         // part way to the prop: from the arm hanging free
-        const u = P['upperarm_' + s].rotation, f = P['forearm_' + s].rotation, hd = P['hand_' + s].rotation, k = C.k, c = [u.x, u.y, u.z, f.x, hd.x];
-        rigArm(P, s, 0, 0.12, null); u.set(u.x + (c[0] - u.x) * k, u.y + (c[1] - u.y) * k, u.z + (c[2] - u.z) * k); f.x += (c[3] - f.x) * k; hd.x += (c[4] - hd.x) * k;
+      if (C.k < 1) {                                         // part way to the prop: from the arm as it was free
+        const u = P['upperarm_' + s].rotation, fo = P['forearm_' + s].rotation, hd = P['hand_' + s].rotation, k = C.k, c = [u.x, u.y, u.z, fo.x, hd.x];
+        freeArm(s, f, 1); u.set(u.x + (c[0] - u.x) * k, u.y + (c[1] - u.y) * k, u.z + (c[2] - u.z) * k); fo.x += (c[3] - fo.x) * k; hd.x += (c[4] - hd.x) * k;
       }
       continue;
-    }                // FU: a hand on what she carries
-    if (gt && gt.armSwingSide && gt.armSwingSide !== s && !C) {   // THE UNDERSTUDY: the arm that holds something (a clipboard, an instrument) or rests in the small of the back
-      const back = gt.holdBack, k = 1;   /* (held standing as walking: tied to her pace it swung through 0.8 rad in a frame as she stopped) */ P['upperarm_' + s].rotation.set(-(back ? -0.35 : 0.22) * k, 0, (s === 'L' ? 1 : -1) * (back ? 0.12 : 0.05) * k); P['forearm_' + s].rotation.set(-(0.12 + (back ? 1.6 : 1.35) * k), 0, 0); P['hand_' + s].rotation.set(-0.1 * k, 0, 0);
-      continue;
     }
-    const sw = (gt ? gt.armSwing : G.arm) * wk * f * (C ? C.free : 1);   // the free arm of a one-hand carry swings less
-    rigArm(P, s, sw, G.elbow * wk * (0.6 + 0.4 * Math.max(0, f)) + 0.12 * idle, null);
+    freeArm(s, f, C ? C.free : 1);                           // (the free arm of a one-hand carry swings less)
   }
 }
 // ---- THE BEAT GRID (RULING FV — Jack: "have an agent build the dancing system"). assets/hamilton-beats.json (tools/beats.html):
@@ -8454,12 +8463,13 @@ function ukitModel(kind, col) {
     case 'accordion': {                                       // on the chest by its straps: its middle at the origin, the keys to her right (−x), its face +z
       const red = upmMat(col || '#8a1f24', { roughness: 0.25, metalness: 0.1 });
       for (const sx of [-1, 1]) box(0.09, 0.36, 0.22, red, sx * 0.17, 0, 0);
-      for (let k = 0; k < 9; k++) box(0.028, 0.34, 0.21, k % 2 ? black : upmMat('#e8e0d0'), -0.11 + k * 0.0275, 0, 0);
+      for (let k = 0; k < 13; k++) box(0.019, 0.33 - (k % 2) * 0.01, 0.205 - (k % 2) * 0.012, k % 2 ? upmMat('#3a0d10', { roughness: 0.7 }) : upmMat('#6e1a1f', { roughness: 0.5 }), -0.114 + k * 0.019, 0, 0);   // the bellows' pleats
       box(0.02, 0.3, 0.06, upmMat('#f4f0e6'), -0.22, 0, 0.06); for (let k = 0; k < 6; k++) box(0.022, 0.018, 0.03, black, -0.226, -0.12 + k * 0.05, 0.08);
       break;
     }
     default: return null;
   }
+  undMergeGroup(g);                                          // one mesh per material (a guitar was thirty draws)
   g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.userData.rig = true; o.userData.kit = kind; o.userData.piece = true; } });   // (piece: a recolour leaves it be)
   return g;
 }
@@ -8471,16 +8481,16 @@ const UKIT_FIST = [0, -0.085, 0.01];
 const UKIT = {
   guitar: { play: { part: 'spine', at: [0.0, 0.93, 0.16], rot: [0, 0, 0.42] } },
   bass: { play: { part: 'spine', at: [0.0, 0.88, 0.17], rot: [0, 0, 0.46] } },
-  accordion: { play: { part: 'spine', at: [0.0, 1.08, 0.24], rot: [0, 0, 0] } },
+  accordion: { play: { part: 'spine', at: [0.0, 1.13, 0.22], rot: [0, 0, 0] } },
   violin: { play: { part: 'spine', at: [0.07, 1.43, 0.14], rot: [0, -0.95, -0.35], with: { bow: { part: 'hand_R', pos: UKIT_FIST, rot: [-Math.PI / 2, 0, -0.2] } } },
-    slung: { part: 'hand_L', pos: [0.0, -0.085, 0.02], rot: [0, 0, -1.45], with: { bow: { part: 'hand_R', pos: UKIT_FIST, rot: [-1.2, 0, Math.PI / 2] } } } },
+    slung: { part: 'hand_L', pos: [0.0, -0.085, 0.02], rot: [0, 0, -1.45], with: { bow: { part: 'hand_R', pos: UKIT_FIST, rot: [0, 0, -1.45] } } } },
   sticks: { play: { part: 'hand_R', pos: [0, -0.08, 0.01], rot: [Math.PI / 2 + 0.25, 0, 0], kind: 'stick', with: { stick: { part: 'hand_L', pos: [0, -0.08, 0.01], rot: [Math.PI / 2 + 0.25, 0, 0] } } },
     slung: { part: 'hand_R', pos: [0, -0.08, 0.01], rot: [Math.PI / 2 + 0.25, 0, 0], kind: 'stick', with: { stick: { part: 'hand_R', pos: [0.012, -0.08, 0.01], rot: [Math.PI / 2 + 0.3, 0, 0] } } } },
   triangle: { play: { part: 'hand_L', pos: [0, -0.09, 0.02], rot: [0, 0, 0], with: { beater: { part: 'hand_R', pos: UKIT_FIST, rot: [Math.PI / 2, 0, 0] } } } },
   kazoo: { play: { part: 'hand_R', pos: [0, -0.07, 0.02], rot: [0, 0, 0] }, slung: null },
-  clipboard: { play: { part: 'hand_L', pos: [-0.02, -0.06, 0.03], rot: [0, 0, 0] } },
-  notebook: { play: { part: 'hand_L', pos: [-0.02, -0.06, 0.03], rot: [0, 0, 0], with: { pen: { part: 'hand_R', pos: UKIT_FIST, rot: [Math.PI / 2, 0, 0] } } },
-    slung: { part: 'hand_L', pos: [-0.02, -0.06, 0.03], rot: [0, 0, 0] } },
+  clipboard: { play: { part: 'forearm_L', atJ: 'hand_L', pos: [0, -0.03, 0.035], rot: [0, Math.PI / 2, 0] } },   // flat on the forearm, past the wrist: face up when she holds it out to write, face out when it hangs
+  notebook: { play: { part: 'forearm_L', atJ: 'hand_L', pos: [0, -0.03, 0.03], rot: [0, Math.PI / 2, 0], with: { pen: { part: 'hand_R', pos: UKIT_FIST, rot: [Math.PI / 2, 0, 0] } } },
+    slung: { part: 'forearm_L', atJ: 'hand_L', pos: [0, -0.03, 0.03], rot: [0, Math.PI / 2, 0] } },
   'hockey-stick': { play: { part: 'hand_R', pos: [0, -0.085, 0.01], rot: [-0.12, 0, 0] } },
   headset: { play: { part: 'head', pos: [0, 0.03, 0.0], rot: [0, 0, 0] } },
   case: { play: { part: 'hands', pos: [0, -0.12, 0.08], rot: [0, 0, 0] }, slung: null },
@@ -8503,8 +8513,8 @@ function ukitTaken(p, T) {                                    // → [kit, carri
 const UKV = new THREE.Vector3(), UKV2 = new THREE.Vector3(), UKM = new THREE.Matrix4();
 function ukitPlace(a, o, name, spec, kind, col) {
   const B = o.userData.body, P = B.userData.parts; a.kit = a.kit || new Map();
-  let r = a.kit.get(name);
-  if (!r) { const m = ukitModel(kind, col); if (!m) return; r = { obj: m, col }; a.kit.set(name, r); }
+  const key = col ? name + col : name; let r = a.kit.get(key);   // (one per colour: Dot plays her own guitar and, carrying it, Lars's white one)
+  if (!r) { const m = ukitModel(kind, col); if (!m) return; r = { obj: m, col }; a.kit.set(key, r); }
   const ob = r.obj, part = spec.part === 'hands' ? B : P[spec.part]; if (!part) return;
   if (ob.parent !== part) part.add(ob);
   if (spec.part === 'hands') {                                // between her hands (a road case), in her body's frame
@@ -8514,6 +8524,34 @@ function ukitPlace(a, o, name, spec, kind, col) {
   } else if (spec.at) { const J = RIG.J[spec.part]; ob.position.set(spec.at[0] - J.x, spec.at[1] - J.y, spec.at[2] - J.z); ob.rotation.set(...spec.rot); }
   else if (spec.atJ) { const J = RIG.J[spec.atJ], J0 = RIG.J[spec.part]; ob.position.set(J.x - J0.x + spec.pos[0], J.y - J0.y + spec.pos[1], J.z - J0.z + spec.pos[2]); ob.rotation.set(...spec.rot); }
   else { ob.position.set(...spec.pos); ob.rotation.set(...spec.rot); }
+  ob.visible = true; r.seen = true;
+}
+// A GUITAR (or the bass) follows her hands while she plays it: its body behind her strumming (right) hand, its neck toward her
+// fretting (left) hand — the choreographer's guitar moves hold it at the chest, the page's own at the hip, and one place could not
+// serve both; at rest on its strap at her hip. Blended between the two by how far her hands are into the move.
+const UKG = { q0: new THREE.Quaternion(), q1: new THREE.Quaternion(), m: new THREE.Matrix4(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), p0: new THREE.Vector3(), e: new THREE.Euler() };
+function ukitGuitar(a, o, n, col, w) {
+  const B = o.userData.body, P = B.userData.parts; a.kit = a.kit || new Map();
+  const key = col ? n + col : n; let r = a.kit.get(key);
+  if (!r) { const m = ukitModel(n, col); if (!m) return; r = { obj: m, col }; a.kit.set(key, r); }
+  const ob = r.obj; if (ob.parent !== B) B.add(ob);
+  // at rest on the strap: its place in the spine's frame, carried into her body's
+  const K = UKIT[n].play, J = RIG.J.spine; P.spine.updateWorldMatrix(true, false); UKM.copy(B.matrixWorld).invert().multiply(P.spine.matrixWorld);
+  UKG.p0.set(K.at[0] - J.x, K.at[1] - J.y, K.at[2] - J.z).applyMatrix4(UKM);
+  UKG.e.set(...K.rot); UKG.q0.setFromEuler(UKG.e); UKG.q1.setFromRotationMatrix(UKM); UKG.q0.premultiply(UKG.q1);
+  if (w > 0) {
+    P.hand_L.updateWorldMatrix(true, false); P.hand_R.updateWorldMatrix(true, false); UKM.copy(B.matrixWorld).invert();
+    UKV.setFromMatrixPosition(P.hand_L.matrixWorld).applyMatrix4(UKM); UKV2.setFromMatrixPosition(P.hand_R.matrixWorld).applyMatrix4(UKM);
+    const X = UKG.x.subVectors(UKV, UKV2); X.z = 0; if (X.lengthSq() < 1e-4) X.set(1, 0.3, 0); X.normalize();
+    if (X.x < 0.5) { X.x = 0.5; X.normalize(); }               // (the neck never points across her or straight up)
+    const Z = UKG.z.set(0, 0, 1), Y = UKG.y.crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
+    UKG.m.makeBasis(X, Y, Z); UKG.q1.setFromRotationMatrix(UKG.m);
+    const c = UKV2.addScaledVector(X, n === 'bass' ? -0.02 : -0.05); c.z -= 0.13;   // the body under the strumming hand, the strings just behind it
+    // the strap keeps it: it comes up to the strumming hand only while that hand is near it (an arm thrown up, or a windmill, leaves
+    // it hanging), and its neck turns to the fretting hand only while that hand is on the neck's side and within its reach
+    const near = 1 - actSmooth((c.distanceTo(UKG.p0) - 0.3) / 0.25), reach = 1 - actSmooth((UKV.distanceTo(c) - 0.8) / 0.25);
+    ob.position.copy(UKG.p0).lerp(c, w * near); ob.quaternion.copy(UKG.q0).slerp(UKG.q1, w * Math.min(near, reach));
+  } else { ob.position.copy(UKG.p0); ob.quaternion.copy(UKG.q0); }
   ob.visible = true; r.seen = true;
 }
 // each frame, per body seen: her kit for the number she is in, plus the blocking's hand props the kit draws for her
@@ -8528,15 +8566,19 @@ function undKits(a, o, p, T) {
     const kt = UNDC.kitTest && UNDC.kitTest.who === a.id ? UNDC.kitTest : null;   // (a test: every kit prop on one body, played or slung)
     if (kt) { list.clear(); for (const n of kt.props) list.set(n, null); }
     if (list.size) {
-      const d = p.dance, playing = new Set(kt && kt.play ? kt.props : []);
+      const d = p.dance, playing = new Set(kt && kt.play ? kt.props : []), pw = new Map();
       for (const e of d && !kt ? [d.cur, d.prev] : []) {
         if (!e) continue; const live = T <= e.T1 + e.bout * 0.5 && T >= e.T0 - 0.05; if (!live) continue;
-        const pr = e.def.prop || UKIT_MOVE[e.m.move]; if (pr) playing.add(pr === 'instrument' ? UKIT_PLAYS[a.id] : pr);
+        const pr = e.def.prop || UKIT_MOVE[e.m.move]; if (!pr) continue;
+        const n = pr === 'instrument' ? UKIT_PLAYS[a.id] : pr; playing.add(n);
+        const wi = e.bin > 0 ? actSmooth((T - e.T0) / e.bin) : 1, wo = T > e.T1 ? 1 - actSmooth((T - e.T1) / e.bout) : 1;   // how far her hands are in the move
+        pw.set(n, Math.max(pw.get(n) || 0, Math.min(wi, wo)));
       }
       for (const [n, col] of list) {
         const K = UKIT[n], on = playing.has(n), spec = on ? K.play : K.slung === undefined ? K.play : K.slung;
         if (!spec) continue;
         if (n === 'case' && !on) continue;
+        if (n === 'guitar' || n === 'bass') { ukitGuitar(a, o, n, col || (n === 'guitar' ? (a.id === 'lars' ? '#e8e6ee' : a.id === 'dot' ? '#7a4a2a' : null) : null), kt ? (kt.play ? 1 : 0) : pw.get(n) || 0); continue; }
         ukitPlace(a, o, n, spec, spec.kind || n, col || (n === 'guitar' ? (a.id === 'lars' ? '#e8e6ee' : a.id === 'dot' ? '#7a4a2a' : null) : null));
         for (const [w, s2] of Object.entries(spec.with || {})) ukitPlace(a, o, n + ':' + w + (s2.part || ''), s2, w, null);
       }
@@ -8830,8 +8872,10 @@ function undPropModel(p) {
   const sph = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = add(new THREE.SphereGeometry(r, 16, 12), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
   const tor = (R, r, m, x, y, z, rx = 0, ry = 0, arc = Math.PI * 2) => add(new THREE.TorusGeometry(R, r, 8, 28, arc), m, x, y, z, rx, ry);
   const tube = (pts, r, m) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q))), 24, r, 8, false), m);
-  const steel = upmMat('#8d9399', { metalness: 0.8, roughness: 0.35 }), black = upmMat('#1b1c1f', { roughness: 0.75 }), wood = upmMat('#5a3a22', { roughness: 0.7 });
-  const brass = upmMat('#c9a04a', { metalness: 0.9, roughness: 0.3 }), col = upmMat(p.color, { roughness: 0.55 });
+  // (2026-12-20, the movement programmer: textured from the CC0 maps — brushed metal, wood, rubber, fabric — where they were flat colours)
+  const steel = utexMat('metal', '#c4c9cf'), black = utexMat('plate', '#3b3d42', 1, { metalness: 0.4, roughness: 0.6 }), wood = utexMat('oak', '#9a6a44', 2);
+  const brass = utexMat('metal', '#e8c070', 1, { metalness: 0.95, roughness: 0.32 }), col = upmMat(p.color, { roughness: 0.55 });
+  const rubber = utexMat('rubber', '#4a4a4e', 2), canvas = utexMat('fabric', '#d8cfb8', 2), velvet = utexMat('velvet', '#c0404e', 1);
   const guitar = (bodyCol, x, y, z, ry = 0, s = 1, upright = false) => {           // a guitar along +z (neck), its body round the origin
     const G = new THREE.Group(), bm = upmMat(bodyCol, { roughness: 0.35, metalness: 0.1 });
     const lo = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * s, 0.17 * s, 0.07 * s, 20), bm); lo.scale.set(1, 1, 1.15); lo.position.set(0, 0, -0.12 * s);
@@ -8871,21 +8915,21 @@ function undPropModel(p) {
     case 'wind-machine': case 'wind-machine-2': {            // a slatted drum on an A-frame with a crank, a canvas over its top
       const R = Math.min(h * 0.32, d * 0.9), cy = h * 0.55;
       for (const s of [-1, 1]) { box(0.05, h * 0.75, 0.05, wood, s * (w / 2 - 0.04), cy / 2 + 0.05, -d / 3, -0.25); box(0.05, h * 0.75, 0.05, wood, s * (w / 2 - 0.04), cy / 2 + 0.05, d / 3, 0.25); box(0.06, 0.06, d, wood, s * (w / 2 - 0.04), 0.03, 0); }
-      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; box(w * 0.8, 0.02, 0.06, upmMat('#7d6a52'), 0, cy + Math.sin(a) * R, Math.cos(a) * R, a); }
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; box(w * 0.8, 0.02, 0.06, wood, 0, cy + Math.sin(a) * R, Math.cos(a) * R, a); }
       for (const s of [-1, 1]) cyl(R, R, 0.03, wood, s * w * 0.4, cy, 0, 0, 0, Math.PI / 2, 18);
       cyl(0.02, 0.02, w + 0.2, steel, 0, cy, 0, 0, 0, Math.PI / 2); box(0.03, 0.22, 0.03, steel, w / 2 + 0.1, cy - 0.1, 0); cyl(0.02, 0.02, 0.12, black, w / 2 + 0.16, cy - 0.2, 0, 0, 0, Math.PI / 2);
-      add(new THREE.CylinderGeometry(R * 1.05, R * 1.05, w * 0.78, 18, 1, true, -1.2, 2.4), upmMat('#c8bfa8', { roughness: 1, side: THREE.DoubleSide }), 0, cy, 0, 0, 0, Math.PI / 2); break;
+      add(new THREE.CylinderGeometry(R * 1.05, R * 1.05, w * 0.78, 18, 1, true, -1.2, 2.4), utexMat('fabric', '#d8cfb8', 2, { side: THREE.DoubleSide }), 0, cy, 0, 0, 0, Math.PI / 2); break;
     }
     case 'celeste': guitar('#e8e6ee', 0, h / 2, -d * 0.05); break;
     case 'dot-guitar': guitar('#7a4a2a', 0, h / 2, -d * 0.05); break;
     case 'triangle': {                                       // a small triangle on a velvet cushion with tassels
-      const cu = sph(w * 0.5, upmMat('#7a1f2b', { roughness: 0.95 }), 0, h * 0.3, 0, 1, 0.22, 1);
+      const cu = sph(w * 0.5, velvet, 0, h * 0.3, 0, 1, 0.22, 1);
       void cu; const s = w * 0.32, tm = upmMat('#d8dce0', { metalness: 0.9, roughness: 0.2 });
       for (let k = 0; k < 3; k++) { const a = k * 2.094; cyl(0.004, 0.004, s * 1.6, tm, Math.sin(a + 1.047) * s * 0.46, h * 0.62, Math.cos(a + 1.047) * s * 0.46, Math.PI / 2, 0, 0, 6).rotation.set(Math.PI / 2, 0, a + Math.PI / 2); }
       for (const s2 of [-1, 1]) sph(0.02, upmMat('#d8b65a'), s2 * w * 0.45, h * 0.25, w * 0.45); break;
     }
     case 'cable-coil': case 'xmas-strings': {                // loops of cable (the strings with their bulbs)
-      const R = w * 0.4, cm = id === 'cable-coil' ? black : upmMat('#1f3a1f');
+      const R = w * 0.4, cm = id === 'cable-coil' ? utexMat('rubber', '#2a2a2e', 3) : utexMat('rubber', '#2f5a2f', 3);
       for (let k = 0; k < 5; k++) tor(R - k * 0.01, 0.012, cm, k * 0.008, 0.02 + k * 0.016, 0, Math.PI / 2 + (k % 2 ? 0.08 : -0.06));
       if (id === 'xmas-strings') for (let k = 0; k < 26; k++) { const a = k * 0.73, c = ['#ff3030', '#3aff60', '#4a7aff', '#ffd040', '#ff60e0'][k % 5]; sph(0.022, upmMat(c, { glow: true }), Math.cos(a) * R, 0.03 + (k % 5) * 0.02, Math.sin(a) * R); }
       tube([[R, 0.05, 0], [R + 0.15, 0.02, 0.1], [R + 0.3, 0.01, 0.05]], 0.01, cm); break;
@@ -8914,7 +8958,7 @@ function undPropModel(p) {
       box(w * 0.18, h * 0.8, 0.02, upmMat('#f4f0e6'), w * 0.39, h / 2, d / 2 + 0.01); break;
     }
     case 'audition-amp': {                                   // a small combo amp: tolex, grille, control panel, handle
-      box(w, h, d, black, 0, h / 2, 0); box(w * 0.88, h * 0.62, 0.01, upmMat('#3a3632', { roughness: 1 }), 0, h * 0.38, d / 2 + 0.005);
+      box(w, h, d, rubber, 0, h / 2, 0); box(w * 0.88, h * 0.62, 0.01, utexMat('fabric', '#5a5048', 3), 0, h * 0.38, d / 2 + 0.005);
       box(w * 0.88, h * 0.16, 0.012, upmMat('#c8c0a8', { metalness: 0.4, roughness: 0.4 }), 0, h * 0.83, d / 2 + 0.006);
       for (let k = 0; k < 5; k++) cyl(0.013, 0.013, 0.02, black, -w * 0.32 + k * w * 0.13, h * 0.83, d / 2 + 0.015, Math.PI / 2);
       box(w * 0.35, 0.025, 0.04, black, 0, h + 0.012, 0); break;
@@ -8924,20 +8968,31 @@ function undPropModel(p) {
       cyl(0.11, 0.09, 0.14, upmMat('#2a2c30', { metalness: 0.5, roughness: 0.4 }), 0, h - 0.08, 0.02, Math.PI / 2);
       cyl(0.095, 0.095, 0.01, upmMat('#fffbe8', { glow: true }), 0, h - 0.08, 0.095, Math.PI / 2); break;
     }
-    case 'lars-coat': {                                      // the ankle-length fur stage coat on a hanger and stand
-      cyl(0.2, 0.24, 0.04, black, 0, 0.02, 0); cyl(0.015, 0.015, h, steel, 0, h / 2, -0.12); tor(0.12, 0.01, steel, 0, h - 0.06, -0.1, 0, 0, Math.PI);
-      const prof = [[0, h - 0.12], [0.1, h - 0.12], [0.22, h - 0.18], [0.25, h - 0.35], [0.24, h * 0.55], [0.3, h * 0.2], [0.34, 0.12], [0.33, 0.1]].map(q => new THREE.Vector2(q[0], q[1]));
-      const c = add(new THREE.LatheGeometry(prof, 22), upmMat('#d8d0bd', { roughness: 1 })); c.scale.set(1, 1, 0.62);
-      tor(0.18, 0.06, upmMat('#efe8d8', { roughness: 1 }), 0, h - 0.16, 0, Math.PI / 2); break;
+    case 'lars-coat': {                                      // the ankle-length fur stage coat on a hanger and a rolling stand (2026-12-20: it was a pale cone)
+      cyl(0.2, 0.24, 0.04, black, 0, 0.02, 0); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; box(0.36, 0.025, 0.04, black, Math.cos(a) * 0.14, 0.05, Math.sin(a) * 0.14, 0, -a); cyl(0.025, 0.025, 0.04, black, Math.cos(a) * 0.3, 0.03, Math.sin(a) * 0.3, Math.PI / 2, -a); }
+      cyl(0.015, 0.015, h + 0.05, steel, 0, (h + 0.05) / 2, -0.14); box(0.04, 0.02, 0.18, steel, 0, h + 0.04, -0.06);
+      tube([[-0.21, h - 0.16, 0], [-0.1, h - 0.11, 0], [0, h - 0.09, 0], [0.1, h - 0.11, 0], [0.21, h - 0.16, 0]], 0.012, wood); tor(0.03, 0.005, steel, 0, h - 0.06, 0, 0, Math.PI / 2, Math.PI);
+      const fur = ufurMat(p.color), pile = ufurMat(new THREE.Color(p.color).multiplyScalar(1.35).getStyle()), top = h - 0.12;
+      // the body: a lathe open at the front (the coat hangs open), flattened front to back, shoulders sloping to a wide fur hem
+      const prof = [[0.05, top + 0.01], [0.14, top - 0.01], [0.215, top - 0.06], [0.235, top - 0.16], [0.225, top - 0.32], [0.215, top * 0.6], [0.235, top * 0.42], [0.27, top * 0.22], [0.31, 0.1], [0.3, 0.07]].map(q => new THREE.Vector2(q[0], q[1]));
+      const c = add(new THREE.LatheGeometry(prof, 30, Math.PI * 0.12, Math.PI * 1.76), fur); c.scale.set(1, 1, 0.6); c.material.side = THREE.DoubleSide;
+      // the fronts: two panels of pile falling from the collar to the hem, a little apart
+      for (const sx of [-1, 1]) { const f = add(new THREE.BoxGeometry(0.1, top - 0.12, 0.04), pile, sx * 0.075, (top - 0.12) / 2 + 0.08, 0.155, 0.04, 0, sx * -0.05); f.scale.set(1, 1, 1); }
+      // the sleeves: hanging from the shoulders, tapering, a little forward, with fur cuffs
+      for (const sx of [-1, 1]) { cyl(0.065, 0.085, 0.62, fur, sx * 0.25, top - 0.42, 0.02, 0.06, 0, sx * 0.06); tor(0.085, 0.03, pile, sx * 0.268, top - 0.73, 0.04, Math.PI / 2 + 0.06, 0); }
+      // the great collar, and the hem's trim
+      const col2 = add(new THREE.TorusGeometry(0.16, 0.07, 10, 26), pile, 0, top - 0.06, 0.01, Math.PI / 2 - 0.25); col2.scale.set(1.15, 0.75, 1);
+      const hem = add(new THREE.TorusGeometry(0.3, 0.035, 8, 30, Math.PI * 1.76), pile, 0, 0.09, 0, Math.PI / 2, 0); hem.rotation.z = Math.PI * 0.62; hem.scale.set(1, 0.6, 1);
+      break;
     }
     case 'snowmobile': {                                     // a red snowmobile: hull, cowl, windshield, seat, skis, track
       const red = upmMat('#b3262b', { roughness: 0.35, metalness: 0.2 }), L = d;
       const sh = new THREE.Shape(); sh.moveTo(-L / 2, 0.18); sh.lineTo(L * 0.2, 0.18); sh.lineTo(L * 0.42, 0.3); sh.lineTo(L / 2, 0.5); sh.lineTo(L * 0.38, 0.7); sh.lineTo(L * 0.12, 0.78); sh.lineTo(-L * 0.05, 0.62); sh.lineTo(-L / 2, 0.58); sh.lineTo(-L / 2, 0.18);
       const hull = add(new THREE.ExtrudeGeometry(sh, { depth: w * 0.72, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }), red, w * 0.36, 0, 0, 0, -Math.PI / 2); void hull;   // (the shape's x is the length: turned −90° its extrusion runs to −x, so it starts at +w·0.36)
-      box(w * 0.5, 0.14, L * 0.42, black, 0, 0.68, -L * 0.25);
+      box(w * 0.5, 0.14, L * 0.42, rubber, 0, 0.68, -L * 0.25);
       box(w * 0.6, 0.32, 0.02, upmMat('#3a4a5a', { roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.7 }), 0, 0.92, L * 0.12, -0.5);
       cyl(0.015, 0.015, w * 0.7, black, 0, 0.86, L * 0.06, 0, 0, Math.PI / 2);
-      box(w * 0.45, 0.16, L * 0.5, upmMat('#232326', { roughness: 0.9 }), 0, 0.12, -L * 0.2);
+      box(w * 0.45, 0.16, L * 0.5, utexMat('rubber', '#303034', 4), 0, 0.12, -L * 0.2);
       for (const s of [-1, 1]) { box(0.08, 0.03, L * 0.45, steel, s * w * 0.42, 0.03, L * 0.3); tube([[s * w * 0.42, 0.03, L * 0.52], [s * w * 0.42, 0.1, L * 0.58], [s * w * 0.42, 0.18, L * 0.56]], 0.02, steel); cyl(0.02, 0.02, 0.22, black, s * w * 0.42, 0.15, L * 0.28); }
       sph(0.06, upmMat('#fff6d8', { glow: true }), 0, 0.6, L * 0.47, 1.6, 0.7, 0.5); box(w * 0.3, 0.05, 0.02, upmMat('#ffe6c0'), 0, 0.45, L * 0.495); break;
     }
@@ -8946,13 +9001,26 @@ function undPropModel(p) {
       for (let k = 0; k < 14; k++) { const a = k * 2.4, r = 0.08 + (k % 3) * 0.04; sph(0.09, hm, Math.cos(a) * r, h * 0.45 + Math.sin(k) * 0.05, Math.sin(a) * r * 0.8 - 0.04, 1, 1.4, 1); } break;
     }
     case 'critic-notebook': box(w, h, d, black, 0, h / 2, 0); box(w * 0.94, h * 0.5, d * 0.96, upmMat('#f2efe6'), 0.004, h / 2, 0); break;
-    case 'clipboard': box(w, h * 0.5, d, wood, 0, h * 0.25, 0); box(w * 0.86, 0.004, d * 0.8, upmMat('#f4f2ec'), 0, h * 0.55, -0.01); box(w * 0.4, 0.012, 0.04, steel, 0, h * 0.6, d / 2 - 0.03); break;
-    case 'hockey-stick': cyl(0.016, 0.016, h - 0.06, upmMat('#c9a56a', { roughness: 0.5 }), 0, h / 2 + 0.03, 0); box(0.012, 0.07, d * 0.95, upmMat('#1b1c1f'), 0, 0.035, d * 0.42); box(0.02, 0.18, 0.02, upmMat('#1b1c1f'), 0, h - 0.1, 0); break;
+    case 'clipboard': box(w, h * 0.5, d, utexMat('wood', '#d9b88a', 1.5), 0, h * 0.25, 0); box(w * 0.86, 0.004, d * 0.8, upmMat('#f4f2ec'), 0, h * 0.55, -0.01); box(w * 0.4, 0.012, 0.04, steel, 0, h * 0.6, d / 2 - 0.03); break;
+    case 'hockey-stick': cyl(0.016, 0.016, h - 0.06, utexMat('wood', '#c9a56a', 2), 0, h / 2 + 0.03, 0); box(0.012, 0.07, d * 0.95, upmMat('#1b1c1f'), 0, 0.035, d * 0.42); box(0.02, 0.18, 0.02, upmMat('#1b1c1f'), 0, h - 0.1, 0); break;
     case 'goal-light-carried': cyl(w * 0.45, w * 0.5, h * 0.3, black, 0, h * 0.15, 0); add(new THREE.SphereGeometry(w * 0.4, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), upmMat('#ff2020', { glow: true }), 0, h * 0.3, 0); break;
     default: return null;
   }
+  undMergeGroup(g);                                          // one mesh per material (the harp was twenty draws, the wind machine thirty)
   g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.userData.rig = true; o.userData.prop = p.id; } });
   return g;
+}
+// A built group's meshes merged into one per material, in the group's own frame (each part's transform baked into its vertices).
+function undMergeGroup(g) {
+  g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), by = new Map(), all = [];
+  g.traverse(o => { if (o.isMesh && o !== g) all.push(o); });
+  for (const o of all) { const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
+    if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+    if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(geo); }
+  for (const o of all) { o.removeFromParent(); o.geometry.dispose(); }
+  for (const c of [...g.children]) if (!c.isMesh && !c.children.length) g.remove(c);
+  for (const [m, gs] of by) { const merged = mergeGeometries(gs, false); gs.forEach(x => x.dispose()); if (merged) g.add(new THREE.Mesh(merged, m)); }
 }
 function propBuild(p) {
   const g = new THREE.Group(); g.name = 'prop: ' + p.label; g.userData.rig = true; g.userData.prop = p.id; g.visible = false;
@@ -9734,7 +9802,10 @@ function cosPieces(L) {
   }
   if (L.wig) for (const s of [1, -1]) cosSolid(hd, new THREE.CylinderGeometry(0.022, 0.022, 0.07, 10).rotateX(Math.PI / 2).translate(s * 0.085, 1.555, -0.005), hair);   // the curls over his ears
   if (L.hairdo === 'bun') cosSolid(hd, new THREE.SphereGeometry(0.052, 14, 10).translate(0, 1.6, -0.08), hair);
-  if (L.hairdo === 'loose') cosGrid(hd, 12, 6, (u, v) => { const th = 1.75 + u * 2.78, y = 1.62 - v * 0.27; return [Math.sin(th) * (0.098 + 0.03 * v), y, Math.cos(th) * (0.10 + 0.03 * v) + 0.01]; }, () => hair);
+  if (L.hairdo === 'loose' && L.wig) {                    // a rock wig (2026-12-20: it was a flat cap): a crown of volume over the head and a mane to the shoulders, layered
+    cosSolid(hd, new THREE.SphereGeometry(0.118, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1.05, 0.85, 1.08).translate(0, 1.585, -0.008), hair);
+    for (const [r0, dr, y0, ln, k] of [[0.112, 0.09, 1.64, 0.3, 0], [0.104, 0.06, 1.6, 0.24, 1]]) cosGrid(hd, 16, 7, (u, v) => { const th = 1.45 + u * 3.38, y = y0 - v * ln, rr = r0 + dr * v + 0.012 * Math.sin(u * 37 + k); return [Math.sin(th) * rr, y, Math.cos(th) * rr * 0.95 - 0.01]; }, (u, v) => (Math.round(u * 16) + k) % 3 ? hair : new THREE.Color(hair).multiplyScalar(0.82).getHexString().replace(/^/, '#'));
+  } else if (L.hairdo === 'loose') cosGrid(hd, 12, 6, (u, v) => { const th = 1.75 + u * 2.78, y = 1.62 - v * 0.27; return [Math.sin(th) * (0.098 + 0.03 * v), y, Math.cos(th) * (0.10 + 0.03 * v) + 0.01]; }, () => hair);
   if (ex.has('cap')) {                                     // a cap (Mulligan's)
     cosSolid(hd, new THREE.SphereGeometry(0.104, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1.05).translate(0, 1.6, 0.012), L.hat || '#2a2a2a');
     cosSolid(hd, new THREE.CylinderGeometry(0.075, 0.075, 0.01, 14, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, 0.75).translate(0, 1.6, 0.075), L.hat || '#2a2a2a');
@@ -9834,7 +9905,7 @@ function cosLook(id) {
   return k;
 }
 function cosForget() {                                     // a new file: every look made again, every body dressed again
-  for (const k of COS.looks.values()) { for (const g of Object.values(k.geo)) { g.index = null; g.deleteAttribute('position'); g.deleteAttribute('normal'); g.dispose(); } for (const g of Object.values(k.pieces)) if (g) g.dispose(); }   // a part's own buffers are shared: only its colours go
+  for (const k of COS.looks.values()) { for (const g of Object.values(k.geo)) { g.index = null; g.deleteAttribute('position'); g.deleteAttribute('normal'); g.dispose(); } for (const g of Object.values(k.pieces)) if (g) g.dispose(); if (k.skin) k.skin.dispose(); }   // a part's own buffers are shared: only its colours go
   COS.looks.clear(); COS.v++;
   for (const a of ACT.actors) a.look = undefined;
   ACT.dirty = true; requestRender();
@@ -9887,6 +9958,7 @@ function cosDress(a, T) {
     const k = id ? cosLook(id) : null;
     for (const d of RIG.parts) { const m = P[d.name]; m.geometry = k ? k.geo[d.name] : d.geo; m.material = k ? cosMat() : actMat(a.color); }
     for (const s of COS_SLOTS) { const m = B.userData.pieces[s], g = k && k.pieces[s]; m.geometry = g || cosEmpty(); m.visible = !!g; }
+    if (VW_NATIVE) cosSkin(a, B, P, k);                       // THE UNDERSTUDY: the dressed body drawn as ONE skinned mesh (its parts and pieces kept as its bones)
   }
   const bd = COS.d && COS.d.bodies && COS.d.bodies[a.id];   // THE UNDERSTUDY: her own height and build (a scale on her body)
   if (bd && Array.isArray(bd.build)) B.scale.set(+bd.build[0] || 1, +bd.build[1] || 1, +bd.build[0] || 1);
@@ -9894,6 +9966,56 @@ function cosDress(a, T) {
     const [u, f] = COS_TUNE.gownArms;
     P.upperarm_L.rotation.z += u; P.upperarm_R.rotation.z -= u; P.forearm_L.rotation.z += f; P.forearm_R.rotation.z -= f;
   }
+}
+// ONE DRAW A BODY (2026-12-20, the movement programmer: the encore's 25 bodies were 614 meshes, 1,228 draw calls with the air's
+// depth pass — a third of the frame). A dressed body's fifteen parts and its pieces are merged, per look, into one geometry skinned
+// rigidly to the parts themselves (each vertex to its own part, weight 1): the parts stay where every pose writes them, as the
+// skeleton's bones, and are drawn no more (layer UND_HIDE: the camera's layer test is the object's own, so what hangs on a part —
+// a prop in her hand — is still drawn). Undressed (no look) she is the parts again.
+const UND_HIDE = 30, COS_REST = { m: null };
+function cosRestAt() {                                        // each part's joint in her body's frame at rest (the parts' own chain)
+  if (COS_REST.m) return COS_REST.m;
+  const by = Object.fromEntries(RIG.parts.map(d => [d.name, d])), m = {};
+  const at = n => m[n] || (m[n] = by[n].parent ? at(by[n].parent).clone().add(by[n].pos) : by[n].pos.clone());
+  for (const n of RIG_NAMES) at(n);
+  return (COS_REST.m = m);
+}
+function cosSkinGeo(k) {
+  if (k.skin) return k.skin;
+  const R = cosRestAt(), src = [];
+  RIG_NAMES.forEach((n, bi) => { if (k.geo[n]) src.push([k.geo[n], R[n], bi]); });
+  for (const s of COS_SLOTS) if (k.pieces[s]) src.push([k.pieces[s], R[s], RIG_NAMES.indexOf(s)]);
+  let nv = 0, ni = 0; for (const [g] of src) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Uint16Array(nv * 3), SI = new Uint16Array(nv * 4), SW = new Float32Array(nv * 4), I = new Uint32Array(ni);
+  let v = 0, i = 0;
+  for (const [g, o, bi] of src) {
+    const pa = g.attributes.position, na = g.attributes.normal, ca = g.attributes.color, n = pa.count;
+    for (let k2 = 0; k2 < n; k2++) {
+      const j = (v + k2) * 3; P[j] = pa.getX(k2) + o.x; P[j + 1] = pa.getY(k2) + o.y; P[j + 2] = pa.getZ(k2) + o.z;
+      if (na) { N[j] = na.getX(k2); N[j + 1] = na.getY(k2); N[j + 2] = na.getZ(k2); }
+      if (ca) { C[j] = Math.round(ca.getX(k2) * 65535); C[j + 1] = Math.round(ca.getY(k2) * 65535); C[j + 2] = Math.round(ca.getZ(k2) * 65535); } else { C[j] = C[j + 1] = C[j + 2] = 52000; }
+      SI[(v + k2) * 4] = bi; SW[(v + k2) * 4] = 1;
+    }
+    if (g.index) for (let k2 = 0; k2 < g.index.count; k2++) I[i++] = g.index.getX(k2) + v; else for (let k2 = 0; k2 < n; k2++) I[i++] = k2 + v;
+    v += n;
+  }
+  const G = new THREE.BufferGeometry();
+  G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N, 3)); G.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
+  G.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4)); G.setIndex(new THREE.BufferAttribute(I, 1));
+  G.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.45);   // (posed, not at rest: a raised arm stays inside)
+  return (k.skin = G);
+}
+function cosSkin(a, B, P, k) {
+  const parts = [...RIG_NAMES.map(n => P[n]), ...COS_SLOTS.map(s => B.userData.pieces[s])];
+  if (!k) { if (a.skinMesh) a.skinMesh.visible = false; for (const o of parts) o.layers.set(0); return; }
+  if (!a.skinMesh) {
+    const R = cosRestAt(), sm = new THREE.SkinnedMesh(cosSkinGeo(k), cosMat());
+    sm.name = 'body (one draw)'; sm.userData.rig = true; sm.userData.actor = a.id; sm.userData.piece = true; sm.castShadow = false; sm.receiveShadow = true;
+    B.add(sm); sm.bind(new THREE.Skeleton(RIG_NAMES.map(n => P[n]), RIG_NAMES.map(n => new THREE.Matrix4().makeTranslation(-R[n].x, -R[n].y, -R[n].z))), new THREE.Matrix4());
+    a.skinMesh = sm;
+  }
+  a.skinMesh.geometry = cosSkinGeo(k); a.skinMesh.visible = true;
+  for (const o of parts) o.layers.set(UND_HIDE);
 }
 function cosBodyPieces(a, body, P) {                       // from rigBody: the three piece meshes, empty until a look is worn
   const pieces = {};
