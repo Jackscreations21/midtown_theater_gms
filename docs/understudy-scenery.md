@@ -68,6 +68,7 @@ These names are what the game is wired against: keep them.
 | `stats()` | Triangles, meshes drawn, texture count, and an estimate of GPU texture MB. |
 | `check(o)` | Runs the checks described below and returns `{ ok, errors, warnings, stats, draws, timeline, channels }`. |
 | `dispose()` | Removes the group and frees every geometry, material and texture the script made. |
+| `_atlasInfo()` | Debugging only: each decal-atlas page's size, fill and materials. |
 
 ## Practical lamps (channels 101–141 of `assets/understudy-lighting.json`)
 
@@ -142,11 +143,13 @@ In the house, over the same 15 minutes:
   the pit more than 0.45 m over the deck;
 - the budgets are broken: more than 400k triangles, more than 80 MB of textures, or more than 500 draws in an act.
 
-It also checks the ids, the practical channels, and that every one-act piece has a track. The last run was `ok`:
+It also checks the ids, the practical channels, and that every one-act piece has a track. The last run (after the detail
+pass, 2026-12-19) was `ok`:
 
 - 1801 steps, 140 tracks, 0 pops, 0 jumps
-- about 361k triangles and 78 MB of textures
-- draws: about 440 in Act One, 495 in Act Two, and about 1140 during the interval (see Performance)
+- about 348k triangles (Act One) and 350k (Act Two); textures 76 MB (Act One) and 77.5 MB (Act Two)
+- draws: 396 in Act One, 430 in Act Two, and about 1300 during the interval (see Performance)
+- the decal atlas: the 2048 page and the first 1024 page are full, the second 1024 page about 80% (`api._atlasInfo()`)
 
 ## The house
 
@@ -180,6 +183,74 @@ These steps keep the draw calls down:
   `Points`.
 - **Textures:** image maps are cut to 512 px for colour and 256 px for detail, and model maps to 256 px.
 - **Shadows:** real shadow maps are off unless `opts.shadows` is set.
+- **Chamfered boxes:** `rbox(..., r, 1)` (and `seg` 2 under 3 cm) is a single chamfer whose normals come from the faces either
+  side, so it shades as a rounded edge at 44 triangles (a three-step rounded box is 108). This paid for the detail pass.
+- **Settled live parts:** a static piece with `pc.freezeExtra` has its live parts marked `userData.freeze` merged into the
+  act's frozen meshes too: the banners' cloth and rolls, the house work lights' yokes and heads, the turning signs, the
+  concert's floor cables. They only move during the interval, where the originals are shown.
+- **Shared banner prints:** the side walls' 24 banners use four printed materials (one per design) and unroll by their UVs;
+  the two truss banners share one.
+- **The dock door's slats** are merged into one mesh; a mover head's lens and its LED ring are one lamp mesh.
+
+The detail pass's own budget rules, for whoever adds more: reuse a material the piece's zone already draws (the static
+stage and house merges, the frozen act merges) and nothing costs a draw; a new material costs one draw in every merge it
+lands in. New printed decals go to the atlas's last page (about 20% left); a new 1024 page costs 5.3 MB, which Act Two
+does not have (77.5 of 80).
+
+## The detail pass (2026-12-19): what was added, piece by piece
+
+Everything rides on an existing piece (so it travels with it through the interval) or on a static piece that is in both
+acts; nothing new appears or vanishes. Close-ups, before and after: `.claude/progress-shots/details/`.
+
+- **The ice cover (floor):** repainted as charcoal 1 m moulded panels: per-panel tone, a few replaced panels, seams and
+  dog-bone joints, a maker's mark; the crew's worn paths, wet patches and salt rings by the dock and a trail of wet boot
+  prints; caster and rubber scuffs; torn spike tape and adhesive ghosts; a white centre line with metre numbers and glow
+  tape along the edge. A tiling panel relief (non-slip grid, bevelled seams) and a per-panel roughness map; a physical
+  material with its sheen turned down so the dark floor stays dark under the keys. The oversized "ICE COVER" stencil is
+  gone. Only the visible strip of the bare ice's painting is kept.
+- **The fallen truss (after the landing):** three cans knocked off and lying on their bonds (one still lit, on channel
+  104), two hanging off the high end on their safety bonds, the joint's chords sheared and bent out, a snapped diagonal, a
+  cracked spigot coupler and spilt pins, six gel frames with their gels skating off, the electrician's DANGER tag, caution
+  tape bows on the chords.
+- **Platforms:** scissor arms as channels with pivot bosses, cross shafts at every joint, a hydraulic ram (barrel and rod)
+  that follows the lift; the base's channel rim, swivel castors with brakes, the power pack's fins and lead, hazard
+  chevrons and a pinch-point label; the Act Two skirt box-pleated on all three show sides and clipped to the rim.
+- **Amps:** cab backs re-skinned in places, screwed, with jacks, speaker leads up to the head and tour stickers; the heads'
+  open backs with glowing valves behind a guard, mains leads, console-tape labels.
+- **Zamboni:** conditioner side plates and adjuster wheels, the horizontal auger's housing, the blade, the vertical auger's
+  tube, hydraulic lines, a dash with gauges, pedals, armrests, lug nuts, mud flaps, fill caps, a broom and a shovel in
+  clips, an extinguisher on its bracket, DO NOT RIDE and HOT WATER stickers, unit numbers, road dirt.
+- **Guitars:** A-frame stands with padded cradles and rubber neck yokes, pickguards, output jacks, strap buttons, leads to
+  pedalboards (four pedals, footswitches, patch leads, a power brick). **Wedges:** handles, steel corners, a stencil, the
+  set list gaffered to the floor. **Mic stands:** leads clipped down the stands; the curtain mic's puck taped to its base.
+- **Drum kit:** a worn rug, kick and hi-hat pedals, snare tripod, tom arms, clip mics and an overhead boom with leads to a
+  stage box, sticks, a towel, a bottle, the drummer's set list, nosing tape, and on the riser a ridiculous tam-tam ("DO NOT
+  HIT (UNTIL THE END)"). **Keys:** pedals and leads, tier arms, a mug, the patch list, nosing tape.
+- **Strings:** cushioned chairs with leg rings, stands with ledges, printed parts and clip lights, a cello with scroll,
+  pegs, bridge, strings and f-holes, a pedal timpani (stage right) and a wind machine (stage left). The gong's beater.
+- **Pyro pots:** mortar tubes in cages, 1.4G warning cards, hazard tops, red flags, firing-lead plugs.
+- **Road cases (every one):** butterfly latches (dish, wing, keeper), tour stickers. **Scaffold:** forged double couplers,
+  screw jacks and wing nuts, green SCAFFTAGs, hazard tape on the standards.
+- **Act One cables:** a multicore snake in from the dock with its stage box, an orange coil, sandbags, dropped gaffer. The
+  concert's dance vinyl has old confetti and spike tape trodden into it.
+- **Backstage life:** the SM's corner (coffees, clipboard with the running order, torch, bottle, gaffer, the call sheet, a
+  mop bucket and mop, a broom, a first-aid box and a tagged extinguisher on a stand, a tool bag, a bin); the crew's coffee
+  station on the crate (urn, kettle, cups, sugar, milk, a note); the dock wall's fire exit plan, no-smoking disc, heat
+  notice and call sheet; the fog duct from LOW-LYING LOUISE with a sandbag, the fluid transfer hose.
+- **Rink life (new static piece `rink-life`):** a goal on its pads with its net, a stick rack, a bench with a helmet,
+  skate guards and a towel, a carrier of water bottles, a lost glove downstage. The penalty box's press row (laptop,
+  thermos, score sheets, bottles, a stick, the gate's latch, a PRESS card).
+- **The town's ads** (rink boards, pit boards, wall ads): drawn as a sign shop would, with a border, a picture (fish and
+  ring, hammer, car, moose, sticks, pie, curling stone, flame), the name, the line under it, and an address and number.
+- **House:** banners have grommets, rigging lines with shackles and hem-bar end caps; the wall signs are on screwed boards;
+  the rink ads have screws and brackets; the cable swags have S-hooks, ties and loose tails; the festoons have brackets
+  and hooks where they hang clear of heads (new static piece `hd-fixings`, which also bolts the pit boards' cap); the FOH
+  position has a rack case with lit gear, a second (lighting) screen, a talkback mic, gaffer, a coffee, a stool beside it
+  and its snake run along the riser's foot; the merch racks have a price board on their turning sign (the racks' signs now
+  read WARDROBE to the house in Act One and turn to the merch side for Act Two); a programme stand with ushers' torches in
+  the first cross aisle (`hd-programmes`); a bake sale with a 50/50 sign in the pit, house right (`hd-bakesale`).
+- **Fixed on the way:** the pit prop table's sign read MONITOR WORLD to the house in Act One (swapped); the riser work
+  lights' heads did not tilt with their lamps (now live); gongs and cymbals were one-sided lathes (now closed).
 
 ## Assets used
 
@@ -205,3 +276,6 @@ To match the game, the preview also:
 - cuts the quad that the hall's shell carries across the opening;
 - lowers the orchestra lift to the stalls;
 - dims the hall's baked colours.
+
+Its stage lights were turned down about 40% in the detail pass: at the old levels every dark surface (cases, the floor)
+read pale grey from its reflection alone.

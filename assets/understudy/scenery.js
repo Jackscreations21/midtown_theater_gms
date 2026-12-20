@@ -178,6 +178,7 @@ function build(THREE, opts) {
   // a box with rounded (seg >= 2) or chamfered (seg 1) edges, as three's RoundedBoxGeometry, with UVs in metres
   function rbox(w, h, d, r, seg) {
     seg = seg === undefined ? 1 : seg; r = Math.min(r === undefined ? 0.01 : r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4);
+    if (r > 0.0005 && (seg === 1 || (seg === 2 && r < 0.03))) return chamferBox(w, h, d, r);
     return cached('rb' + [w, h, d, r, seg].map(function (v) { return v.toFixed(4); }).join(','), function () {
       var n = seg * 2 + 1, g = new THREE.BoxGeometry(1, 1, 1, n, n, n);
       if (r <= 0.0005) { g.scale(w, h, d); return metreUV(g); }
@@ -191,6 +192,36 @@ function build(THREE, opts) {
         P.setXYZ(i, box.x * Math.sign(p.x) + nn.x * r, box.y * Math.sign(p.y) + nn.y * r, box.z * Math.sign(p.z) + nn.z * r);
         N.setXYZ(i, nn.x, nn.y, nn.z);
       }
+      return metreUV(g);
+    });
+  }
+  /* a box with one chamfer on every edge and corner, its normals taken from the faces either side so the chamfer shades as a
+     rounded edge: 44 triangles (a three-step rounded box is 108, five-step 300).  Most of the set is built of these. */
+  function chamferBox(w, h, d, r) {
+    return cached('cb' + [w, h, d, r].map(function (v) { return v.toFixed(4); }).join(','), function () {
+      var H_ = [w / 2, h / 2, d / 2], I_ = [w / 2 - r, h / 2 - r, d / 2 - r], pos = [], nor = [], e1 = new V3(), e2 = new V3(), fn_ = new V3();
+      function fp(k, s) { var p = [s[0] * I_[0], s[1] * I_[1], s[2] * I_[2]], n = [0, 0, 0]; p[k] = s[k] * H_[k]; n[k] = s[k]; return { p: p, n: n }; }
+      function tri(a, b, c) {                                              // wound outward: checked against the normals
+        e1.set(b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]); e2.set(c.p[0] - a.p[0], c.p[1] - a.p[1], c.p[2] - a.p[2]); fn_.crossVectors(e1, e2);
+        var dn = fn_.x * (a.n[0] + b.n[0] + c.n[0]) + fn_.y * (a.n[1] + b.n[1] + c.n[1]) + fn_.z * (a.n[2] + b.n[2] + c.n[2]);
+        (dn >= 0 ? [a, b, c] : [a, c, b]).forEach(function (v) { pos.push(v.p[0], v.p[1], v.p[2]); nor.push(v.n[0], v.n[1], v.n[2]); });
+      }
+      function quad(a, b, c, d) { tri(a, b, c); tri(a, c, d); }
+      var S = [-1, 1];
+      for (var k = 0; k < 3; k++) {
+        var u = (k + 1) % 3, v = (k + 2) % 3;
+        S.forEach(function (s) {
+          function c(su, sv) { var q = [0, 0, 0]; q[k] = s; q[u] = su; q[v] = sv; return fp(k, q); }
+          quad(c(-1, -1), c(1, -1), c(1, 1), c(-1, 1));                    // the face
+          S.forEach(function (su) {                                         // its edge bands toward the u faces (each band once)
+            function a(sv) { var q = [0, 0, 0]; q[k] = s; q[u] = su; q[v] = sv; return fp(k, q); }
+            function b(sv) { var q = [0, 0, 0]; q[k] = s; q[u] = su; q[v] = sv; return fp(u, q); }
+            quad(a(-1), a(1), b(1), b(-1));
+          });
+        });
+      }
+      S.forEach(function (sx) { S.forEach(function (sy) { S.forEach(function (sz) { var q = [sx, sy, sz]; tri(fp(0, q), fp(1, q), fp(2, q)); }); }); });
+      var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
       return metreUV(g);
     });
   }
@@ -638,6 +669,52 @@ function build(THREE, opts) {
   }
   std('ampBack', { color: 0x5e5244, roughness: 0.85 }, 'plywood');
 
+  // stickers: what a touring case collects (painted into the atlas, about 10 cm)
+  function stk(bg, fg, text, shape, o) {
+    o = o || {};
+    return function (x, w, h) {
+      x.save(); x.fillStyle = bg;
+      if (shape === 'round') { x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 1, 0, 7); x.fill(); } else { x.fillRect(0, h * 0.15, w, h * 0.7); }
+      if (o.bolt) { x.fillStyle = '#ffd34a'; x.beginPath(); x.moveTo(w * 0.55, h * 0.12); x.lineTo(w * 0.3, h * 0.55); x.lineTo(w * 0.5, h * 0.55); x.lineTo(w * 0.42, h * 0.88); x.lineTo(w * 0.72, h * 0.42); x.lineTo(w * 0.52, h * 0.42); x.closePath(); x.fill(); }
+      x.fillStyle = fg; var ls = text.split('\n'); ls.forEach(function (l, i) { fitText(x, l, w / 2, h / 2 + (i - (ls.length - 1) / 2) * h * 0.22, w * 0.82, h * 0.2, FONT_BOLD); });
+      x.restore(); wear(x, w, h, 1.2);
+    };
+  }
+  var STICKERS = [stk('#141a3a', '#ffffff', '\nWINTER THUNDER', 'round', { bolt: true }), stk('#f2f1ea', '#c8201e', 'FRAGILE\nHANDLE WITH CARE'), stk('#c22a22', '#ffffff', 'GO\nELBOWS', 'round'),
+    stk('#f2c81c', '#111', 'HEAVY\n2 PERSON LIFT'), stk('#111', '#d9d2c0', 'THUNDERHEAD\nAMPLIFICATION'), stk('#ffffff', '#2a5db0', 'I ♥\nCURLING', 'round'), stk('#2f9e4a', '#fff', 'ALL ACCESS\nCREW'),
+    stk('#e2731c', '#111', 'NO STAGE\nDIVING'), stk('#5a2a7a', '#fff', 'FROSTBITE\nWORLD TOUR 09', 'round'), stk('#24304a', '#ffd34a', 'TRANS-SASKATCHEWAN\nORCHESTRA')];
+  var AMP_N = 0;
+  // the town's advertisements, laid out as a local sign shop would: a border, a picture, the name, the line under it, and
+  // the address and number in small type.  kind picks the picture.
+  function adIcon(x, kind, cx, cy, s, col) {
+    x.save(); x.translate(cx, cy); x.fillStyle = col; x.strokeStyle = col; x.lineWidth = s * 0.08; x.lineCap = 'round';
+    if (kind === 'bait') { x.beginPath(); x.ellipse(-s * 0.1, 0, s * 0.42, s * 0.22, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(s * 0.28, 0); x.lineTo(s * 0.55, -s * 0.2); x.lineTo(s * 0.55, s * 0.2); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(-s * 0.32, -s * 0.04, s * 0.05, 0, 7); x.fill(); x.lineWidth = s * 0.05; x.strokeStyle = '#c9a24a'; x.beginPath(); x.arc(s * 0.05, -s * 0.45, s * 0.14, 0, 7); x.stroke(); }
+    else if (kind === 'hardware') { x.fillRect(-s * 0.06, -s * 0.2, s * 0.12, s * 0.7); x.fillRect(-s * 0.4, -s * 0.42, s * 0.75, s * 0.22); x.beginPath(); x.moveTo(s * 0.35, -s * 0.42); x.lineTo(s * 0.5, -s * 0.5); x.lineTo(s * 0.5, -s * 0.2); x.lineTo(s * 0.35, -s * 0.2); x.fill(); }
+    else if (kind === 'motors') { x.beginPath(); x.moveTo(-s * 0.55, s * 0.15); x.lineTo(-s * 0.5, -s * 0.05); x.lineTo(-s * 0.25, -s * 0.1); x.lineTo(-s * 0.1, -s * 0.3); x.lineTo(s * 0.25, -s * 0.3); x.lineTo(s * 0.4, -s * 0.08); x.lineTo(s * 0.55, -s * 0.04); x.lineTo(s * 0.55, s * 0.15); x.fill(); x.fillStyle = '#222'; [-0.32, 0.32].forEach(function (k) { x.beginPath(); x.arc(k * s, s * 0.16, s * 0.12, 0, 7); x.fill(); }); x.fillStyle = '#ffe9a0'; x.fillRect(s * 0.47, -s * 0.03, s * 0.08, s * 0.06); }
+    else if (kind === 'town') { x.beginPath(); x.ellipse(0, s * 0.1, s * 0.18, s * 0.3, 0, 0, 7); x.fill(); [-1, 1].forEach(function (d) { x.beginPath(); x.moveTo(d * s * 0.12, -s * 0.12); x.quadraticCurveTo(d * s * 0.5, -s * 0.2, d * s * 0.55, -s * 0.5); x.stroke(); x.beginPath(); x.moveTo(d * s * 0.35, -s * 0.2); x.lineTo(d * s * 0.4, -s * 0.45); x.stroke(); }); }
+    else if (kind === 'hockey') { x.beginPath(); x.moveTo(-s * 0.45, -s * 0.45); x.lineTo(s * 0.25, s * 0.35); x.lineTo(s * 0.5, s * 0.35); x.stroke(); x.beginPath(); x.moveTo(s * 0.45, -s * 0.45); x.lineTo(-s * 0.25, s * 0.35); x.lineTo(-s * 0.5, s * 0.35); x.stroke(); x.fillStyle = '#111'; x.beginPath(); x.ellipse(0, s * 0.42, s * 0.16, s * 0.07, 0, 0, 7); x.fill(); }
+    else if (kind === 'diner') { x.beginPath(); x.moveTo(-s * 0.45, s * 0.25); x.lineTo(s * 0.45, s * 0.25); x.lineTo(s * 0.1, -s * 0.35); x.closePath(); x.fill(); x.fillStyle = '#f2e0b0'; x.fillRect(-s * 0.45, s * 0.18, s * 0.9, s * 0.08); }
+    else if (kind === 'curling') { x.beginPath(); x.ellipse(0, s * 0.12, s * 0.42, s * 0.25, 0, 0, 7); x.fill(); x.fillRect(-s * 0.06, -s * 0.3, s * 0.12, s * 0.3); x.fillRect(-s * 0.06, -s * 0.36, s * 0.35, s * 0.1); }
+    else if (kind === 'propane') { x.beginPath(); x.moveTo(0, -s * 0.5); x.quadraticCurveTo(s * 0.4, -s * 0.05, s * 0.18, s * 0.35); x.quadraticCurveTo(0, s * 0.5, -s * 0.18, s * 0.35); x.quadraticCurveTo(-s * 0.35, 0, 0, -s * 0.5); x.fill(); x.fillStyle = '#ffd34a'; x.beginPath(); x.ellipse(0, s * 0.2, s * 0.08, s * 0.16, 0, 0, 7); x.fill(); }
+    else { x.beginPath(); for (var i = 0; i < 10; i++) { var r = i % 2 ? s * 0.2 : s * 0.48, a = i * Math.PI / 5 - Math.PI / 2; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.fill(); }
+    x.restore();
+  }
+  function townAd(name, col, tag, kind, o) {
+    o = o || {};
+    var phone = '306-555-0' + (100 + Math.floor(rnd() * 899)), street = pick(['MAIN ST', 'RAILWAY AVE', '2ND AVE N', 'HWY 16 W', 'CENTRE ST', 'NEXT TO THE CO-OP']);
+    return function (x, w, h) {
+      x.fillStyle = o.bg || '#f7f5ee'; x.fillRect(0, 0, w, h);
+      x.strokeStyle = col; x.lineWidth = Math.max(2, h * 0.05); x.strokeRect(h * 0.05, h * 0.05, w - h * 0.1, h - h * 0.1);
+      x.lineWidth = Math.max(1, h * 0.012); x.strokeRect(h * 0.11, h * 0.11, w - h * 0.22, h - h * 0.22);
+      var ic = kind ? h * 0.62 : 0; if (kind) adIcon(x, kind, h * 0.2 + ic / 2, h * 0.5, ic * 0.8, col);
+      var left = kind ? h * 0.2 + ic : h * 0.15, tw = w - left - h * 0.15;
+      x.fillStyle = col; fitText(x, name, left + tw / 2, tag ? h * 0.38 : h * 0.47, tw, tag ? h * 0.34 : h * 0.44, FONT_BOLD);
+      if (tag) { x.fillStyle = '#2a2a2c'; fitText(x, tag, left + tw / 2, h * 0.62, tw * 0.95, h * 0.13, FONT_NARROW); }
+      x.fillStyle = '#555'; fitText(x, street + '  ·  ' + phone, left + tw / 2, h * 0.79, tw * 0.8, h * 0.085, FONT_NARROW);
+      wear(x, w, h, o.wear === undefined ? 0.9 : o.wear);
+    };
+  }
+
   /* ================================================================ THE RINK (both acts) — set frame */
   var BOTH = function (x, y, z, rx, ry, rz) { var p = P(x, y, z, rx, ry, rz); return [p, p]; };
 
@@ -672,30 +749,71 @@ function build(THREE, opts) {
       gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(sx - sr, sy - sr, 2 * sr, 2 * sr);
     }
     grime(x, W, H, { n: 4000, a: 0.06, rgb: '60,70,80', blots: 90, blotA: 0.07, blotR: 0.05 });
-    var map = ctex(c, true, false); map.anisotropy = 16;
+    // bare ice shows only upstage, between the boards and the cover's edge (z -7.6 .. -5.3): the rest is under the arena's
+    // ice-cover panels, as an arena floors its ice for a concert.  Only that strip of the painting is kept (GPU memory).
+    var strip = cnv(W, Math.round(H * 2.3 / 13.2)); strip.getContext('2d').drawImage(c, 0, 0);
+    var map = ctex(strip, true, false); map.anisotropy = 16;
     var sm = setMaps('snow');
     var iceMat = std('ice', { color: 0x6c7f8b, map: map, roughness: 0.05, metalness: 0, normalMap: sm.normalMap, normalScale: new THREE.Vector2(0.12, 0.12), envMapIntensity: 1.3 });
     if (sm.normalMap) { sm.normalMap.repeat.set(22 / 1.6, 13.2 / 1.6); }
-    // bare ice shows only upstage, between the boards and the cover's edge (z -7.6 .. -5.3): the rest is under the arena's
-    // ice-cover panels, as an arena floors its ice for a concert
-    map.repeat.set(1, 2.3 / 13.2); map.offset.set(0, 1 - 2.3 / 13.2);
     var m = mesh(g, plane(22, 2.3), iceMat, 0, 0.006, -6.45, -Math.PI / 2); m.castShadow = false;
-    var CW = 1024, CH = 508, cc = cnv(CW, CH), cx = cc.getContext('2d'), hc = cnv(CW, CH), hx = hc.getContext('2d'), PX = CW / 22;
-    cx.fillStyle = '#26282c'; cx.fillRect(0, 0, CW, CH); hx.fillStyle = '#909090'; hx.fillRect(0, 0, CW, CH);
+    // ---- the ice cover: 1 m moulded plastic panels (charcoal, a non-slip grid, dog-bone joints), laid over the ice.  One
+    //      painting for the whole floor (tones, wear, tape, scuffs, the dock's wet footprints), a tiling panel for the relief
+    var CW = 1024, CH = 508, cc = cnv(CW, CH), cx = cc.getContext('2d'), PX = CW / 22, PZ = CH / 10.9;
+    var rc = cnv(256, 128), rx2 = rc.getContext('2d'), RK = 256 / CW;                                // roughness, per panel
+    function CXm(m) { return (m + 11) / 22 * CW; } function CZm(m) { return (m + 5.3) / 10.9 * CH; }  // set-frame metres -> canvas
+    cx.fillStyle = '#141517'; cx.fillRect(0, 0, CW, CH); rx2.fillStyle = 'rgb(225,225,225)'; rx2.fillRect(0, 0, 256, 128);
     for (var tx = 0; tx < 22; tx++) for (var tz = 0; tz < 11; tz++) {
-      var v = Math.round(rr(32, 48)); cx.fillStyle = 'rgb(' + v + ',' + (v + 2) + ',' + (v + 6) + ')'; cx.fillRect(tx * PX + 1, tz * PX + 1, PX - 2, PX - 2);
-      for (var r2 = 0; r2 < 5; r2++) { cx.fillStyle = 'rgba(255,255,255,0.03)'; cx.fillRect(tx * PX + 3, tz * PX + 6 + r2 * PX / 5, PX - 6, 2); hx.fillStyle = '#a8a8a8'; hx.fillRect(tx * PX + 3, tz * PX + 6 + r2 * PX / 5, PX - 6, 2); }
-      hx.fillStyle = '#303030'; hx.fillRect(tx * PX, tz * PX, PX, 2); hx.fillRect(tx * PX, tz * PX, 2, PX);
-      cx.fillStyle = '#101113'; cx.fillRect(tx * PX, tz * PX, PX, 1.5); cx.fillRect(tx * PX, tz * PX, 1.5, PX);
-      cx.fillStyle = '#4a4d54'; cx.fillRect(tx * PX - 4, tz * PX - 2, 8, 4);                       // the dog-bone joints
+      var swap = rnd() < 0.07, v = swap ? Math.round(rr(58, 66)) : Math.round(rr(38, 50)), x0 = tx * PX, y0 = tz * PZ;
+      var pg = cx.createLinearGradient(x0, y0, x0 + PX, y0 + PZ);                                    // moulded: a little lighter mid-panel
+      pg.addColorStop(0, 'rgb(' + (v - 4) + ',' + (v - 3) + ',' + (v - 1) + ')'); pg.addColorStop(0.5, 'rgb(' + (v + 3) + ',' + (v + 4) + ',' + (v + (swap ? 9 : 6)) + ')'); pg.addColorStop(1, 'rgb(' + (v - 5) + ',' + (v - 4) + ',' + (v - 2) + ')');
+      cx.fillStyle = pg; cx.fillRect(x0 + 1, y0 + 1, PX - 2, PZ - 2);
+      var rv = Math.round(rr(205, 248)); rx2.fillStyle = 'rgb(' + rv + ',' + rv + ',' + rv + ')'; rx2.fillRect(x0 * RK, y0 * RK, PX * RK, PZ * RK);
+      cx.fillStyle = 'rgba(255,255,255,0.035)'; cx.font = 'bold 6px ' + FONT_NARROW; cx.fillText('ARENADEK ' + (100 + tx * 11 + tz), x0 + 4, y0 + PZ - 5);   // moulded maker's mark
     }
-    for (var sc = 0; sc < 260; sc++) { cx.strokeStyle = 'rgba(' + (rnd() < 0.7 ? '150,150,155' : '20,20,22') + ',' + rr(0.05, 0.25).toFixed(2) + ')'; cx.lineWidth = rr(0.6, 3); var sx0 = rr(0, CW), sy0 = rr(0, CH), sa = rr(0, 6.3), sl = rr(10, 160); cx.beginPath(); cx.moveTo(sx0, sy0); cx.quadraticCurveTo(sx0 + Math.cos(sa + 0.3) * sl / 2, sy0 + Math.sin(sa + 0.3) * sl / 2, sx0 + Math.cos(sa) * sl, sy0 + Math.sin(sa) * sl); cx.stroke(); }
-    for (var tp = 0; tp < 40; tp++) { cx.save(); cx.translate(rr(0, CW), rr(0, CH)); cx.rotate(rr(0, 3.14)); cx.fillStyle = pick(['rgba(226,178,28,0.8)', 'rgba(240,240,235,0.75)', 'rgba(200,32,30,0.7)', 'rgba(42,93,176,0.7)']); cx.fillRect(-rr(10, 40), -2.5, rr(20, 80), 5); cx.restore(); }
-    grime(cx, CW, CH, { n: 2500, a: 0.07, rgb: '0,0,0', blots: 60, blotA: 0.12, blotR: 0.06 });
-    cx.save(); cx.globalAlpha = 0.18; cx.fillStyle = '#ddd'; cx.font = 'bold 34px ' + FONT_STENCIL; cx.textAlign = 'center';
-    [[0.2, 0.3], [0.75, 0.62], [0.45, 0.85]].forEach(function (p) { cx.fillText('ICE COVER · DO NOT DRAG', p[0] * CW, p[1] * CH); }); cx.restore();
-    var coverMat = std('iceCover', { map: ctex(cc, true, false), normalMap: normalFrom(hc, 3), normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.8, metalness: 0, color: 0xc8c8c8, envMapIntensity: 0.2 });
-    coverMat.normalMap.wrapS = coverMat.normalMap.wrapT = THREE.ClampToEdgeWrapping;
+    cx.fillStyle = '#08090a'; for (tx = 0; tx <= 22; tx++) cx.fillRect(tx * PX - 1, 0, 2, CH); for (tz = 0; tz <= 11; tz++) cx.fillRect(0, tz * PZ - 1, CW, 2);   // the seams
+    cx.fillStyle = 'rgba(200,205,210,0.06)'; for (tx = 0; tx <= 22; tx++) cx.fillRect(tx * PX + 1, 0, 1, CH); for (tz = 0; tz <= 11; tz++) cx.fillRect(0, tz * PZ + 1, CW, 1);
+    for (tx = 1; tx < 22; tx++) for (tz = 1; tz < 11; tz++) { cx.fillStyle = '#0c0d0e'; cx.fillRect(tx * PX - 5, tz * PZ - 2.5, 10, 5); cx.fillStyle = 'rgba(160,165,170,0.12)'; cx.fillRect(tx * PX - 5, tz * PZ - 2.5, 10, 1); }   // dog-bone joints
+    function blot(xm, zm, r, rgba, k) { var X0 = CXm(xm), Y0 = CZm(zm), R = r * PX, gr = cx.createRadialGradient(X0, Y0, 0, X0, Y0, R); gr.addColorStop(0, rgba); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(X0 - R, Y0 - R, 2 * R, 2 * R);
+      if (k !== undefined) { var rg = rx2.createRadialGradient(X0 * RK, Y0 * RK, 0, X0 * RK, Y0 * RK, R * RK); rg.addColorStop(0, 'rgba(' + k + ',' + k + ',' + k + ',0.8)'); rg.addColorStop(1, 'rgba(' + k + ',' + k + ',' + k + ',0)'); rx2.fillStyle = rg; rx2.fillRect((X0 - R) * RK, (Y0 - R) * RK, 2 * R * RK, 2 * R * RK); } }
+    // the crew's paths: dust worn pale from the dock, across the front, round the SM's corner and to both wings
+    var paths = [[[-8.5, 0.8], [-6, 1.4], [-3, 2.2], [0, 2.6], [3.5, 2.4], [7, 2.8], [10.5, 3.6]], [[-9.8, 4.0], [-7, 3.6], [-4, 4.2], [0, 4.7], [5, 4.4], [10.5, 4.6]], [[-2, 2.2], [-1, -1.5], [0.5, -4.6]], [[6.5, 2.6], [7.6, -0.5], [8.6, -3.2]]];
+    paths.forEach(function (pth) { for (var i = 0; i < pth.length - 1; i++) for (var s = 0; s < 1; s += 0.08) { var px = lerp(pth[i][0], pth[i + 1][0], s), pz = lerp(pth[i][1], pth[i + 1][1], s); blot(px + rr(-0.3, 0.3), pz + rr(-0.3, 0.3), rr(0.5, 1.0), 'rgba(150,146,138,' + rr(0.03, 0.07).toFixed(3) + ')', 175); } });
+    // wet patches and salt rings where the snow came in at the dock; a trail of wet boot prints, fading
+    for (var w2 = 0; w2 < 7; w2++) blot(-8.6 + rr(-0.8, 1.4), 0.6 + rr(-0.6, 1.0), rr(0.35, 0.8), 'rgba(4,5,7,0.35)', 40);
+    for (w2 = 0; w2 < 10; w2++) { var sx = CXm(-8.4 + rr(-0.6, 1.4)), sy = CZm(0.8 + rr(-0.7, 1.0)), srr = rr(6, 16); cx.strokeStyle = 'rgba(225,228,230,' + rr(0.08, 0.2).toFixed(2) + ')'; cx.lineWidth = rr(0.6, 1.6); cx.beginPath(); cx.ellipse(sx, sy, srr, srr * rr(0.5, 0.9), rr(0, 3), 0, 7); cx.stroke(); }
+    for (var fp = 0; fp < 34; fp++) { var u = fp / 34, bx = lerp(-8.2, -1.8, u) + (fp % 2 ? 0.09 : -0.09), bz = lerp(1.0, 2.3, u) + Math.sin(u * 5) * 0.25, a = 0.22 * (1 - u);
+      cx.save(); cx.translate(CXm(bx), CZm(bz)); cx.rotate(-0.25); cx.fillStyle = 'rgba(214,218,222,' + a.toFixed(3) + ')'; cx.beginPath(); cx.ellipse(0, 0, 5.5, 2.4, 0, 0, 7); cx.fill(); cx.beginPath(); cx.ellipse(-7.5, 0, 3, 2.2, 0, 0, 7); cx.fill(); cx.restore(); }
+    // caster and rubber scuffs, mostly along the paths; drag marks where cases were walked into place
+    for (var sc = 0; sc < 420; sc++) {
+      var pth2 = pick(paths), q = pick(pth2), sx0 = CXm(q[0] + rr(-2.2, 2.2)), sy0 = CZm(q[1] + rr(-1.4, 1.4)), sa = rr(-0.3, 0.3) + (rnd() < 0.5 ? 0 : Math.PI / 2) + (rnd() < 0.5 ? Math.PI : 0), sl = rr(4, 34);
+      cx.strokeStyle = rnd() < 0.75 ? 'rgba(4,4,5,' + rr(0.15, 0.5).toFixed(2) + ')' : 'rgba(170,172,176,' + rr(0.05, 0.18).toFixed(2) + ')'; cx.lineWidth = rr(0.5, 2.6);
+      cx.beginPath(); cx.moveTo(sx0, sy0); cx.quadraticCurveTo(sx0 + Math.cos(sa + 0.12) * sl / 2, sy0 + Math.sin(sa + 0.12) * sl / 2, sx0 + Math.cos(sa) * sl, sy0 + Math.sin(sa) * sl); cx.stroke();
+    }
+    // tape: old spike marks torn half off, adhesive ghosts, a few long runs; the white centre line with its metre numbers
+    for (var tp = 0; tp < 70; tp++) { cx.save(); cx.translate(rr(0, CW), rr(0, CH)); cx.rotate(rnd() < 0.7 ? Math.round(rr(0, 3)) * Math.PI / 2 + rr(-0.05, 0.05) : rr(0, 3.14));
+      var ghost = rnd() < 0.35, tl = rr(8, 40); cx.fillStyle = ghost ? 'rgba(120,118,110,0.18)' : pick(['rgba(226,178,28,0.85)', 'rgba(236,236,228,0.8)', 'rgba(200,32,30,0.75)', 'rgba(42,93,176,0.75)', 'rgba(47,158,74,0.7)', 'rgba(224,112,192,0.7)']);
+      cx.fillRect(-tl / 2, -2.2, tl, 4.4); if (!ghost && rnd() < 0.6) { cx.fillRect(-2.2, -tl / 3, 4.4, tl * 0.66); } cx.fillStyle = 'rgba(0,0,0,0.25)'; cx.fillRect(-tl / 2, 1.2, tl, 1); cx.restore(); }
+    cx.fillStyle = 'rgba(236,236,228,0.7)'; cx.fillRect(CXm(0) - 1.5, CZm(0.6), 3, CH - CZm(0.6) - 3);                        // the centre line, downstage half
+    cx.fillStyle = 'rgba(236,236,228,0.8)'; cx.font = 'bold 9px ' + FONT_NARROW; cx.textAlign = 'center';
+    for (var mk = -10; mk <= 10; mk++) { if (!mk) continue; var mx = CXm(mk); cx.fillStyle = 'rgba(20,20,22,0.9)'; cx.fillRect(mx - 6, CH - 16, 12, 11); cx.fillStyle = 'rgba(236,236,228,0.85)'; cx.fillText(String(Math.abs(mk)), mx, CH - 7); }
+    for (var gl2 = 0; gl2 < 9; gl2++) { cx.fillStyle = 'rgba(190,255,190,0.55)'; cx.fillRect(CXm(-9 + gl2 * 2.25) - 4, CH - 26, 8, 3); }  // glow tape along the edge
+    grime(cx, CW, CH, { n: 3500, a: 0.08, rgb: '0,0,0', blots: 70, blotA: 0.14, blotR: 0.05 });
+    grime(cx, CW, CH, { n: 1500, a: 0.05, rgb: '170,168,160', blots: 25, blotA: 0.04, blotR: 0.04 });
+    // the panel's relief, tiling once a metre: a bevelled edge, a seam groove, a non-slip grid of raised squares, joint recesses
+    var hc = cnv(256, 256), hx = hc.getContext('2d');
+    hx.fillStyle = '#909090'; hx.fillRect(0, 0, 256, 256);
+    for (var e2 = 0; e2 < 10; e2++) { hx.strokeStyle = 'rgb(' + (80 + e2 * 3) + ',' + (80 + e2 * 3) + ',' + (80 + e2 * 3) + ')'; hx.lineWidth = 1; hx.strokeRect(e2 + 0.5, e2 + 0.5, 255 - 2 * e2, 255 - 2 * e2); }
+    hx.strokeStyle = '#202020'; hx.lineWidth = 3; hx.strokeRect(0, 0, 256, 256);
+    for (var gy = 16; gy < 244; gy += 8) for (var gx = 16; gx < 244; gx += 8) { hx.fillStyle = '#a6a6a6'; hx.fillRect(gx, gy, 4, 4); }
+    [[0, 0], [256, 0], [0, 256], [256, 256]].forEach(function (c4) { hx.fillStyle = '#404040'; hx.fillRect(c4[0] - 14, c4[1] - 7, 28, 14); });
+    var nrm = normalFrom(hc, 2.2); nrm.repeat.set(22, 10.9); nrm.offset.set(0, 0.1);
+    var rough = ctex(rc, false, false);
+    // a physical material only to turn the plastic's sheen down (specularIntensity): under hot stage light a dark floor
+    // otherwise reads as pale grey from its reflection alone
+    var coverMat = new THREE.MeshPhysicalMaterial({ map: ctex(cc, true, false), normalMap: nrm, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: rough, roughness: 1.0, metalness: 0, color: 0xffffff, specularIntensity: 0.36, envMap: envMap, envMapIntensity: 0.25 });
+    coverMat.name = 'understudy: iceCover'; MATS.iceCover = keep(coverMat);
+    coverMat.map.anisotropy = 16;
     var cv = mesh(g, plane(22, 10.9), coverMat, 0, 0.009, 0.15, -Math.PI / 2); cv.castShadow = false;
     mesh(g, rbox(22.0, 0.012, 0.08, 0.004, 1), 'paintYellow', 0, 0.012, -5.3);                     // its edge, taped yellow
     // its edge: a 1 cm lip of white where the sheet meets the deck
@@ -739,16 +857,9 @@ function build(THREE, opts) {
       ['ad-2', 3.6, 0.55, "LINDQVIST'S HARDWARE", '#1f4a3a', -6.3, 'IF WE DON\'T HAVE IT · YOU DON\'T NEED IT'],
       ['ad-3', 3.8, 0.5, 'HENDRICKSON MOTORS', '#24304a', 6.3, 'HIGH BEAMS A SPECIALTY'],
       ['ad-4', 2.2, 0.4, 'MOOSE ELBOW', '#3a3a40', -9.7, 'POP. 212'], ['ad-5', 2.0, 0.45, 'GO ELBOWS GO', '#2a5db0', 9.7, null]];
+    var KINDS = { 'ad-1': 'bait', 'ad-2': 'hardware', 'ad-3': 'motors', 'ad-4': 'town', 'ad-5': 'hockey' };
     ADS.forEach(function (a) {
-      decal(g, a[1], Math.min(0.78, a[2] + 0.12), function (x, w, h) {
-        x.fillStyle = '#f7f5ee'; x.fillRect(0, 0, w, h);
-        x.fillStyle = a[4]; x.fillRect(0, 0, w, h * 0.06); x.fillRect(0, h * 0.94, w, h * 0.06);
-        if (a[0] === 'ad-1') { x.beginPath(); x.ellipse(h * 0.55, h / 2, h * 0.34, h * 0.2, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(h * 0.85, h / 2); x.lineTo(h * 1.05, h * 0.32); x.lineTo(h * 1.05, h * 0.68); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(h * 0.4, h * 0.46, h * 0.04, 0, 7); x.fill(); x.fillStyle = a[4]; }
-        var left = a[0] === 'ad-1' ? h * 1.2 : 0;
-        x.fillStyle = a[4]; fitText(x, a[3], left + (w - left) / 2, a[6] ? h * 0.42 : h / 2, (w - left) * 0.92, a[6] ? h * 0.52 : h * 0.7, FONT_BOLD);
-        if (a[6]) { x.fillStyle = '#333'; fitText(x, a[6], left + (w - left) / 2, h * 0.78, (w - left) * 0.85, h * 0.2, FONT_NARROW); }
-        wear(x, w, h, 0.8);
-      }, a[5], 0.64, -7.44, 0, 0, 0, { res: 220, opaque: true });
+      decal(g, a[1], Math.min(0.78, a[2] + 0.12), townAd(a[3], a[4], a[6], KINDS[a[0]]), a[5], 0.64, -7.44, 0, 0, 0, { res: 220, opaque: true });
     });
     // a team bench gate in the boards stage left (a door with its latch)
     mesh(g, rbox(0.04, 0.3, 0.04, 0.01, 1), 'alu', -2.6, 0.75, -7.43);
@@ -844,6 +955,35 @@ function build(THREE, opts) {
       decal(g, 1.5, 0.3, words('ICE KING 552', '#ffffff', null, FONT_BOLD, { wearA: 0.6 }), s * 0.985, 0.85, 0.1, 0, s * Math.PI / 2, 0, { res: 300 });
       decal(g, 1.4, 0.34, words('MOOSE ELBOW ARENA', '#1d4f99', null, FONT_BOLD, { wearA: 0.4 }), s * 0.975, 1.7, 0.82, 0, s * Math.PI / 2, 0, { res: 300 });
     });
+    // ---- worked detail: the conditioner (side plates, the horizontal auger's housing, the blade's adjuster wheels, the
+    //      hydraulic lines), the vertical auger's tube up into the snow tank, the cab (dash, pedals, armrests), lug nuts,
+    //      mud flaps, fill caps, a broom and a shovel in their clips, the stickers and the road dirt
+    [-1, 1].forEach(function (s) { mesh(g, rbox(0.05, 0.5, 0.7, 0.015, 1), 'paintGrey', s * 1.07, 0.42, -2.05); mesh(g, cyl(0.06, 0.06, 0.05, 12), 'blackSteel', s * 1.1, 0.75, -2.15, 0, 0, Math.PI / 2); mesh(g, cyl(0.012, 0.012, 0.3, 6), 'chrome', s * 1.1, 0.62, -2.15); });
+    mesh(g, cyl(0.16, 0.16, 2.06, 16), 'paintGrey', 0, 0.34, -2.32, 0, 0, Math.PI / 2);                     // the horizontal auger's housing
+    mesh(g, rbox(2.04, 0.03, 0.12, 0.01, 1), 'blackSteel', 0, 0.1, -2.36);                                  // the blade
+    mesh(g, cyl(0.13, 0.13, 1.25, 14), 'zamWhite', 0.78, 1.05, -1.72, -0.18, 0, 0);                         // the vertical auger's tube
+    mesh(g, cyl(0.145, 0.145, 0.05, 14), 'paintGrey', 0.78, 0.46, -1.83, -0.18, 0, 0); mesh(g, cyl(0.145, 0.145, 0.05, 14), 'paintGrey', 0.78, 1.66, -1.61, -0.18, 0, 0);
+    [[-0.6, 0.012], [-0.3, 0.01], [0.3, 0.012], [0.55, 0.009]].forEach(function (hz) { mesh(g, tube([[hz[0], 1.3, -1.6], [hz[0] * 1.1, 1.0, -1.95], [hz[0] * 1.05, 0.68, -2.05], [hz[0], 0.62, -2.15]], hz[1], 5, 12), 'cable'); });
+    mesh(g, rbox(0.62, 0.16, 0.22, 0.03, 2), 'blackSteel', -0.4, 1.72, -0.15, -0.5);                       // the dash, its gauges
+    [[-0.52, 0xffffff], [-0.4, 0], [-0.28, 0]].forEach(function (gq) { mesh(g, cyl(0.035, 0.035, 0.012, 12), 'chrome', gq[0], 1.76, -0.08, 1.07); });
+    mesh(g, rbox(0.07, 0.02, 0.12, 0.005, 1), 'rubberBlack', -0.48, 1.36, -0.25, -0.5); mesh(g, rbox(0.07, 0.02, 0.12, 0.005, 1), 'rubberBlack', -0.32, 1.36, -0.25, -0.5);
+    [-0.7, -0.1].forEach(function (ax) { mesh(g, rbox(0.06, 0.06, 0.4, 0.02, 1), 'vinyl', ax, 1.72, -0.95); });
+    [[-1.0, 1.2], [1.0, 1.2], [-1.0, -1.2], [1.0, -1.2]].forEach(function (w) {
+      for (var ln = 0; ln < 5; ln++) { var la = ln / 5 * Math.PI * 2; mesh(g, cyl(0.014, 0.014, 0.03, 6), 'chrome', w[0] * 1.17, 0.4 + Math.sin(la) * 0.11, w[1] + Math.cos(la) * 0.11, 0, 0, Math.PI / 2); }
+      mesh(g, rbox(0.42, 0.3, 0.012, 0.005, 1), 'rubberBlack', w[0] * 0.98, 0.3, w[1] - 0.48);              // the mud flaps
+    });
+    [[-0.5, 0.95], [0.4, 0.5]].forEach(function (cp) { mesh(g, cyl(0.07, 0.07, 0.05, 14), 'chrome', cp[0], 2.17, cp[1]); mesh(g, rbox(0.1, 0.02, 0.02, 0.005, 1), 'blackSteel', cp[0], 2.2, cp[1]); });
+    mesh(g, cyl(0.016, 0.016, 1.5, 8), 'alu', 0.99, 1.0, 0.2, 0.15, 0, 0.02); mesh(g, rbox(0.06, 0.08, 0.36, 0.02, 1), 'vinyl', 1.0, 0.3, 0.33, 0.15);      // a broom in its clips
+    mesh(g, cyl(0.016, 0.016, 1.1, 8), 'alu', 1.0, 1.05, -0.6, -0.1, 0, 0.02); mesh(g, rbox(0.012, 0.32, 0.36, 0.02, 1), 'alu', 1.0, 0.42, -0.66, -0.1);   // and a snow shovel
+    [[0.3, 1.1, 0.6], [-0.2, 1.05, -0.5]].forEach(function (cl) { mesh(g, rbox(0.03, 0.05, 0.05, 0, 0), 'blackSteel', 0.99, cl[0], cl[2]); });
+    mesh(g, cyl(0.065, 0.065, 0.36, 12), 'paintRed', -1.04, 1.1, -1.35); mesh(g, rbox(0.03, 0.04, 0.14, 0, 0), 'blackSteel', -1.04, 1.32, -1.35);   // the extinguisher on its bracket
+    [-1, 1].forEach(function (s) {
+      decal(g, 0.36, 0.16, words('DO NOT RIDE\nON CONDITIONER', '#111', '#f2c81c', FONT_BOLD, {}), s * 1.1, 0.5, -2.05, 0, s * Math.PI / 2, 0, { opaque: true, res: 300 });
+      decal(g, 0.2, 0.2, words('552', '#ffffff', '#1d4f99', FONT_BOLD, { fill: 0.7 }), s * 0.986, 0.55, 1.45, 0, s * Math.PI / 2, 0, { opaque: true, res: 300 });
+      decal(g, 3.4, 0.4, function (x, w, h) { for (var i = 0; i < 70; i++) { var gx = rr(0, w), gy = rr(h * 0.2, h), gr = x.createRadialGradient(gx, gy, 0, gx, gy, rr(4, 14)); gr.addColorStop(0, 'rgba(60,52,44,' + rr(0.1, 0.4).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(60,52,44,0)'); x.fillStyle = gr; x.fillRect(gx - 14, gy - 14, 28, 28); } var g2 = x.createLinearGradient(0, h, 0, 0); g2.addColorStop(0, 'rgba(70,62,52,0.55)'); g2.addColorStop(1, 'rgba(70,62,52,0)'); x.fillStyle = g2; x.fillRect(0, 0, w, h); }, s * 0.987, 0.55, 0, 0, s * Math.PI / 2, 0, { res: 90 });
+    });
+    decal(g, 0.5, 0.14, words('CAUTION · HOT WATER', '#111', '#f2c81c', FONT_BOLD, {}), 0, 1.86, 1.71, 0, 0, 0, { opaque: true, res: 300 });
+    decal(g, 0.3, 0.3, STICKERS[2], -0.75, 1.62, 1.71, 0, 0, 0.2, { res: 260 });
     blob(g, 2.3, 4.2, 0, 0, 0, 0, 0.85);
     // headlights (channel 117) and red tail lights
     var ZL = [];
@@ -868,6 +1008,14 @@ function build(THREE, opts) {
     mesh(g, rbox(0.05, 1.0, 0.05, 0.01, 1), 'alu', -2.0, 1.6, -0.9); mesh(g, rbox(0.05, 1.0, 0.05, 0.01, 1), 'alu', 2.0, 1.6, -0.9);
     var gl = mesh(g, plane(3.94, 0.98), 'glass', 0, 1.6, -0.9); gl.castShadow = false;
     decal(g, 2.2, 0.3, words('PENALTY BOX · PRESS', '#c8201e', '#f6f4ec', FONT_BOLD), 0, 0.8, -0.845, 0, 0, 0, { opaque: true });
+    // the press row at work: a laptop, a thermos, score sheets on a clipboard, bottles, a stick against the boards, the gate's latch
+    mesh(g, rbox(0.34, 0.015, 0.24, 0.005, 1), 'alu', -1.0, 0.49, -0.22, 0, 0.2, 0); mesh(g, rbox(0.34, 0.22, 0.012, 0.005, 1), 'alu', -1.02, 0.6, -0.33, -0.3, 0.2, 0);
+    mesh(g, cyl(0.045, 0.045, 0.28, 12), 'chrome', -0.45, 0.62, -0.25); mesh(g, cyl(0.05, 0.05, 0.06, 12), 'paintRed', -0.45, 0.79, -0.25);
+    mesh(g, rbox(0.23, 0.008, 0.32, 0.003, 1), 'woodWorn', 0.2, 0.485, -0.2, 0, -0.3, 0); mesh(g, rbox(0.21, 0.004, 0.29, 0.001, 1), 'plasticWhite', 0.2, 0.491, -0.2, 0, -0.3, 0);
+    [0.7, 0.82].forEach(function (bx) { mesh(g, cyl(0.035, 0.035, 0.22, 10), 'plasticWhite', bx, 0.59, -0.27); mesh(g, cyl(0.015, 0.02, 0.04, 8), 'plasticBlue', bx, 0.72, -0.27); });
+    mesh(g, barGeo([1.6, 0.05, -0.55], [1.75, 1.45, -0.82], 0.014, 5), 'woodWorn'); mesh(g, rbox(0.035, 0.07, 0.3, 0.01, 1), 'paintBlack', 1.55, 0.04, -0.42, 0, 0.2, 0);
+    mesh(g, rbox(0.04, 0.12, 0.05, 0.01, 1), 'chrome', 1.96, 0.75, -0.6); mesh(g, rbox(0.012, 0.95, 0.105, 0, 0), 'paintGrey', 2.0, 0.535, -0.45);
+    decal(g, 0.14, 0.09, words('PRESS\nSTOP 47', '#fff', '#2a5db0', FONT_BOLD, {}), -0.7, 0.49, -0.05, -Math.PI / 2, 0, 0.3, { opaque: true, res: 500 });
     blob(g, 3.6, 1.0, 0, 0, -0.2, 0, 0.6);
   })();
 
@@ -963,6 +1111,11 @@ function build(THREE, opts) {
     // a rubber mat under it all
     var mm = mesh(g, rbox(3.1, 0.012, 1.5, 0.004, 1), 'rubberMat', -6.2, 0.007, 3.8); mm.castShadow = false;
     fogMachine(g, -5.2, 3.4, 0.1); fogMachine(g, -5.2, 4.0, -0.05, 'MISTMASTER 3000'); fogMachine(g, -5.7, 4.35, 0.3, 'LOW-LYING LOUISE');
+    // Louise's lay-flat duct, ribbed, run out toward the front with a sandbag on it; the drums' transfer hose to the machines
+    (function () { var path = [[-5.62, 0.25, 4.62], [-5.45, 0.09, 4.85], [-5.0, 0.065, 5.05], [-4.3, 0.065, 5.2]], c = new THREE.CatmullRomCurve3(path.map(function (q) { return new V3(q[0], q[1], q[2]); }));
+      mesh(g, tube(path, 0.06, 10, 24), 'paintBlack'); for (var i = 1; i < 14; i++) { var q = c.getPointAt(i / 14), tg = c.getTangentAt(i / 14), rg = mesh(g, torus(0.062, 0.009, 4, 12), 'blackSteel', q.x, q.y, q.z); rg.quaternion.setFromUnitVectors(new V3(0, 0, 1), tg); }
+      mesh(g, rbox(0.4, 0.1, 0.24, 0.05, 2), 'carpetBlack', -4.75, 0.11, 5.13, 0, 0.3, 0); })();
+    mesh(g, tube([[-4.9, 0.88, 4.4], [-4.95, 0.95, 4.2], [-5.05, 0.3, 4.05], [-5.15, 0.4, 3.9]], 0.01, 5, 12), 'plasticWhite');
     drum(g, -4.9, 4.4); drum(g, -4.95, 3.75);
     // the snow machine: a white box with a round fan grille up top and a hopper
     var sn = grp(g, 'snow machine', -5.9, 0, 3.3, 0.2);
@@ -1059,13 +1212,16 @@ function build(THREE, opts) {
     mesh(yoke, rbox(0.04, 0.26, 0.1, 0.015, 1), 'paintBlack', -0.15, s * 0.15, 0); mesh(yoke, rbox(0.04, 0.26, 0.1, 0.015, 1), 'paintBlack', 0.15, s * 0.15, 0);
     var head = grp(yoke, 'head', 0, s * 0.24, 0); head.userData.live = true;
     mesh(head, lathe('moverHead', [[0, -0.16], [0.08, -0.16], [0.12, -0.1], [0.13, 0.05], [0.11, 0.14], [0.09, 0.16], [0, 0.16]], 18), 'paintBlack', 0, 0, 0, Math.PI / 2, 0, 0);
-    mesh(head, torus(0.095, 0.01, 6, 18), 'chrome', 0, 0, 0.16);
-    var lens = new THREE.Mesh(cached('lampDisc', function () { return new THREE.CircleGeometry(1, 20); }), lensMat);
+    // the lens and its LED ring are one mesh in the lamp's colour (one draw a head instead of two)
+    var lens = new THREE.Mesh(cached('moverLens', function () { var d = new THREE.CircleGeometry(1, 20).toNonIndexed(), r = new THREE.TorusGeometry(0.095 / 0.085, 0.012 / 0.085, 6, 20).toNonIndexed(); r.translate(0, 0, -0.06); return mergeGeos([d, r]); }), lensMat);
     lens.scale.setScalar(0.085); lens.position.z = 0.165; lens.userData.lamp = true; head.add(lens);
+    mesh(head, cyl(0.135, 0.135, 0.05, 18, true), 'paintBlack', 0, 0, 0.13, Math.PI / 2);                    // the head's front cowl
+    for (var v = 0; v < 5; v++) mesh(head, rbox(0.004, 0.06, 0.16, 0, 0), 'paintBlack', -0.11 + 0.055 * v, 0.1, -0.02);   // cooling fins
     return { lens: lens, head: head, yoke: yoke, group: g };
   }
   // ---- a road case: ABS laminate, aluminium edges, ball corners, handles, latches, casters, a stencil and coloured tape
   var CASE_TAPE = ['#c8201e', '#2a5db0', '#e2b21c', '#2f9e4a', '#ffffff'];
+
   function roadCase(parent, w, h, d, o) {
     o = o || {};
     var g = grp(parent, o.name || 'road case'), cy = o.casters === false ? 0 : 0.11, mid = cy + h / 2;
@@ -1088,8 +1244,14 @@ function build(THREE, opts) {
     [-1, 1].forEach(function (s) {
       mesh(g, rbox(0.012, 0.09, 0.2, 0, 0), 'chrome', s * (w / 2 + 0.004), mid + h * 0.12, 0);
       mesh(g, rbox(0.03, 0.02, 0.16, 0, 0), 'blackSteel', s * (w / 2 + 0.014), mid + h * 0.12 - 0.02, 0);
-      [-0.28, 0.28].forEach(function (lx) { mesh(g, rbox(0.07, 0.07, 0.012, 0, 0), 'chrome', lx * w, cy + h - 0.16, s * (d / 2 + 0.005)); });
+      [-0.28, 0.28].forEach(function (lx) {                                  // a butterfly latch: a recessed dish, its wing, the keeper on the lid
+        mesh(g, cyl(0.034, 0.034, 0.008, 10), 'chrome', lx * w, cy + h - 0.18, s * (d / 2 + 0.004), Math.PI / 2);
+        mesh(g, rbox(0.045, 0.014, 0.008, 0, 0), 'blackSteel', lx * w, cy + h - 0.18, s * (d / 2 + 0.009), 0, 0, rr(-0.4, 0.4));
+        mesh(g, rbox(0.04, 0.03, 0.008, 0, 0), 'chrome', lx * w, cy + h - 0.13, s * (d / 2 + 0.004));
+      });
     });
+    if (rnd() < 0.8) decal(g, 0.1, 0.1, pick(STICKERS), rr(0.05, 0.35) * w, mid - h * rr(0.05, 0.3), d / 2 + 0.006, 0, 0, rr(-0.35, 0.35), { res: 300 });
+    if (rnd() < 0.5) decal(g, 0.1, 0.1, pick(STICKERS), w / 2 + 0.006, mid + h * rr(-0.1, 0.2), rr(-0.15, 0.15) * d, 0, Math.PI / 2, rr(-0.4, 0.4), { res: 300 });
     if (cy) [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
       var cx = c[0] * (w / 2 - 0.07), cz = c[1] * (d / 2 - 0.07);
       mesh(g, rbox(0.08, 0.012, 0.08, 0, 0), 'chrome', cx, cy - 0.006, cz);
@@ -1322,8 +1484,22 @@ function build(THREE, opts) {
     var pc = piece(id, P(mid[0], mid[1], mid[2]), null), g = pc.group;
     mesh(g, barGeo([a[0] - mid[0], a[1] - mid[1], a[2] - mid[2]], [b[0] - mid[0], b[1] - mid[1], b[2] - mid[2]], 0.024, 10), 'galv');
     // couplers at its ends (and a base plate and jack under a standard)
-    [a, b].forEach(function (e) { mesh(g, rbox(0.085, 0.085, 0.085, 0.012, 1), 'steelDark', e[0] - mid[0], e[1] - mid[1], e[2] - mid[2]); });
-    if (o.base) { mesh(g, rbox(0.15, 0.008, 0.15, 0.002, 1), 'steelDark', a[0] - mid[0], 0.004 - mid[1], a[2] - mid[2]); mesh(g, rbox(0.22, 0.038, 0.6, 0.004, 1), 'woodWorn', a[0] - mid[0], 0.019 - mid[1], a[2] - mid[2]); blob(g, 0.4, 0.7, a[0] - mid[0], -mid[1], a[2] - mid[2], 0, 0.6); }
+    // couplers at its ends: a forged double coupler (a sleeve on this tube, a jaw for the crossing one, the T-bolt's nut)
+    var dir = new V3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+    [a, b].forEach(function (e, ei) {
+      var c = [e[0] - mid[0], e[1] - mid[1], e[2] - mid[2]], s = ei ? -1 : 1, c0 = [c[0] + dir.x * s * 0.02, c[1] + dir.y * s * 0.02, c[2] + dir.z * s * 0.02];
+      mesh(g, barGeo([c0[0] - dir.x * 0.05, c0[1] - dir.y * 0.05, c0[2] - dir.z * 0.05], [c0[0] + dir.x * 0.05, c0[1] + dir.y * 0.05, c0[2] + dir.z * 0.05], 0.034, 8), 'steelDark');
+      mesh(g, rbox(0.07, 0.07, 0.05, 0.01, 1), 'steelDark', c[0], c[1], c[2], 0, Math.atan2(dir.x, dir.z), 0);
+      mesh(g, cyl(0.014, 0.014, 0.03, 6), 'galv', c[0] + 0.03, c[1] + 0.03, c[2], 0, 0, Math.PI / 2);
+    });
+    if (o.base) {
+      mesh(g, rbox(0.15, 0.008, 0.15, 0.002, 1), 'steelDark', a[0] - mid[0], 0.004 - mid[1], a[2] - mid[2]); mesh(g, rbox(0.22, 0.038, 0.6, 0.004, 1), 'woodWorn', a[0] - mid[0], 0.019 - mid[1], a[2] - mid[2]);
+      mesh(g, cyl(0.017, 0.017, 0.14, 8), 'galv', a[0] - mid[0], 0.1 - mid[1], a[2] - mid[2]); mesh(g, rbox(0.11, 0.02, 0.025, 0.004, 1), 'steelDark', a[0] - mid[0], 0.13 - mid[1], a[2] - mid[2], 0, 0.6, 0);   // the screw jack and its wing nut
+      decal(g, 0.07, 0.13, function (x, w, h) { x.fillStyle = '#2f9e4a'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; fitText(x, 'SCAFFTAG', w / 2, h * 0.14, w * 0.9, h * 0.1, FONT_BOLD); fitText(x, 'SAFE', w / 2, h * 0.42, w * 0.9, h * 0.24, FONT_BOLD); fitText(x, 'INSP. 12/18', w / 2, h * 0.72, w * 0.9, h * 0.09, FONT_NARROW); x.fillStyle = '#111'; x.beginPath(); x.arc(w / 2, h * 0.92, w * 0.08, 0, 7); x.fill(); wear(x, w, h, 0.8); },
+        a[0] - mid[0], 1.45 - mid[1], a[2] - mid[2] + 0.03, 0, 0, rr(-0.15, 0.15), { opaque: true, res: 500 });
+      mesh(g, cyl(0.026, 0.026, 0.09, 8, true), 'cautionTape', a[0] - mid[0], 0.3 - mid[1], a[2] - mid[2]);        // a band of hazard tape at shin height
+      blob(g, 0.4, 0.7, a[0] - mid[0], -mid[1], a[2] - mid[2], 0, 0.6);
+    }
     var len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     SCAF.push({ id: id, mid: mid, a: a, b: b, len: len, order: o.order || 0 });
     return pc;
@@ -1386,14 +1562,44 @@ function build(THREE, opts) {
     mesh(g, rbox(1.6, 0.18, 1.4, 0.02, 1), 'steelDark', 0, 0.09, 0);                               // the gear's base
     mesh(g, rbox(0.4, 0.22, 0.3, 0.02, 1), 'paintYellow', 0.5, 0.29, 0.4);                           // the motor
     mesh(g, cyl(0.06, 0.06, 0.4, 12), 'chrome', -0.45, 0.3, -0.3, 0, 0, Math.PI / 2);
+    // the base's frame: a channel rim, swivel castors on outriggers with brake pedals, the power pack's fins and its lead
+    [-1, 1].forEach(function (s) { mesh(g, rbox(1.64, 0.05, 0.06, 0.008, 1), 'blackSteel', 0, 0.155, s * 0.72); mesh(g, rbox(0.06, 0.05, 1.5, 0.008, 1), 'blackSteel', s * 0.82, 0.155, 0); });
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
+      var cx = c[0] * 0.9, cz = c[1] * 0.78;
+      mesh(g, rbox(0.16, 0.025, 0.16, 0.004, 1), 'blackSteel', cx, 0.135, cz); mesh(g, rbox(0.012, 0.07, 0.07, 0, 0), 'steelDark', cx - 0.03, 0.09, cz); mesh(g, rbox(0.012, 0.07, 0.07, 0, 0), 'steelDark', cx + 0.03, 0.09, cz);
+      mesh(g, cyl(0.055, 0.055, 0.045, 14), 'rubberBlack', cx, 0.055, cz, 0, 0, Math.PI / 2); mesh(g, cyl(0.02, 0.02, 0.07, 8), 'chrome', cx, 0.055, cz, 0, 0, Math.PI / 2);
+      mesh(g, rbox(0.05, 0.012, 0.07, 0, 0), 'paintRed', cx + c[0] * 0.07, 0.12, cz);                                   // the brake
+    });
+    for (var fn = 0; fn < 6; fn++) mesh(g, rbox(0.006, 0.16, 0.28, 0, 0), 'blackSteel', 0.33 + fn * 0.05, 0.29, 0.4);
+    mesh(g, tube([[0.7, 0.3, 0.4], [0.95, 0.2, 0.6], [1.05, 0.02, 0.9], [1.3, 0.012, 1.6]], 0.012, 6, 12), 'cable');
+    [[0, 0.09, 0.704, 0], [0, 0.09, -0.704, Math.PI], [0.804, 0.09, 0, Math.PI / 2], [-0.804, 0.09, 0, -Math.PI / 2]].forEach(function (q, j) {
+      decal(g, j < 2 ? 1.5 : 1.3, 0.14, function (x, w, h) { x.fillStyle = '#e2b21c'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; for (var i = -2; i < w / h * 2 + 2; i++) { x.beginPath(); x.moveTo(i * h, h); x.lineTo(i * h + h * 0.5, h); x.lineTo(i * h + h, 0); x.lineTo(i * h + h * 0.5, 0); x.fill(); } wear(x, w, h, 1.3); }, q[0], q[1], q[2], 0, q[3], 0, { opaque: true, res: 110 });
+    });
+    decal(g, 0.22, 0.11, words('⚠ PINCH POINT\nKEEP HANDS CLEAR', '#111', '#f2c81c', FONT_BOLD, {}), 0.5, 0.31, 0.552, 0, 0, 0, { opaque: true, res: 300 });
     blob(g, 2.6, 2.2, 0, 0, 0, 0, 0.7);
-    // the scissors: two pairs of arms either side, three stages, recomputed for the top's height
-    var arms = [], ARM = 1.6, armIM = new THREE.InstancedMesh(rbox(0.05, 0.09, ARM, 0.01, 1), mat('paintYellow'), 12), armD = new THREE.Object3D();
+    // the scissors: two pairs of arms either side, three stages, recomputed for the top's height.  Each arm is a channel
+    // with pivot bosses at its ends and its middle; cross shafts tie the two sides at every joint; a ram lifts the first stage
+    var ARM = 1.6;
+    var armGeo = cached('scissorArm', function () {
+      var parts = [rbox(0.05, 0.09, ARM - 0.06, 0.01, 1).clone()];
+      [-ARM / 2 + 0.03, 0, ARM / 2 - 0.03].forEach(function (z) { var b = new THREE.CylinderGeometry(0.045, 0.045, 0.07, 12).toNonIndexed(); b.rotateZ(Math.PI / 2); b.translate(0, 0, z); parts.push(b); });
+      var lip = rbox(0.012, 0.11, ARM - 0.2, 0, 0).clone().toNonIndexed(); lip.translate(0.025, 0, 0); parts.push(lip);
+      return mergeGeos(parts);
+    });
+    var arms = [], armIM = new THREE.InstancedMesh(armGeo, mat('paintYellow'), 12), armD = new THREE.Object3D();
     armIM.userData.live = true; armIM.castShadow = SHADOWS; g.add(armIM);
     for (var st = 0; st < 3; st++) for (var side = -1; side <= 1; side += 2) for (var k = 0; k < 2; k++) arms.push({ g: armD, st: st, side: side, k: k, i: arms.length });
-    var pins = [];
-    var pin = mesh(g, cyl(0.04, 0.04, 0.7, 12), 'paintRed', 0.0, 0.5, 0.0, 0, 0, Math.PI / 2); pin.userData.live = true;
-    var skirt = mesh(topG, plane(2.6, 1, 20, 1), 'velourBlack', 0, -0.5, 1.12); skirt.castShadow = false;
+    var shaftIM = new THREE.InstancedMesh(cyl(0.022, 0.022, 1.62, 8), mat('steelDark'), 8); shaftIM.userData.live = true; g.add(shaftIM);
+    var pin = mesh(g, cyl(0.045, 0.045, 1, 12), 'paintRed', 0, 0, 0); pin.userData.live = true;                 // the ram's barrel
+    var rod = mesh(g, cyl(0.022, 0.022, 1, 10), 'chrome', 0, 0, 0); rod.userData.live = true;                    // and its rod
+    // the skirt: box-pleated black velour on the three show sides, clipped to the deck's rim (one live group, scaled to reach the floor)
+    var skirt = grp(topG, 'skirt'); skirt.userData.live = true;
+    function pleated(w) { return cached('pleat' + w, function () { var p = new THREE.PlaneGeometry(w, 1, Math.round(w / 0.05), 1), Pp = p.attributes.position; for (var i = 0; i < Pp.count; i++) { var ph = (Pp.getX(i) / 0.1) % 1; Pp.setZ(i, (Math.abs(Math.sin(Pp.getX(i) * Math.PI / 0.1)) * 0.018)); } p.computeVertexNormals(); return metreUV(p); }); }
+    mesh(skirt, pleated(2.62), 'velourBlack', 0, 0, 1.12).castShadow = false;
+    mesh(skirt, pleated(2.24), 'velourBlack', 1.322, 0, 0, 0, Math.PI / 2, 0).castShadow = false;
+    mesh(skirt, pleated(2.24), 'velourBlack', -1.322, 0, 0, 0, -Math.PI / 2, 0).castShadow = false;
+    for (var cl = 0; cl < 8; cl++) mesh(topG, rbox(0.03, 0.045, 0.02, 0, 0), 'steelDark', -1.17 + cl * 0.334, -0.06, 1.13);
+    [-1, 1].forEach(function (s) { for (var cl2 = 0; cl2 < 7; cl2++) mesh(topG, rbox(0.02, 0.045, 0.03, 0, 0), 'steelDark', s * 1.332, -0.06, -0.98 + cl2 * 0.327); });
     // LED nosing along its three show edges (Act Two): a strip of light that makes its height read from the back of the house
     var edgeMat = keep(new THREE.MeshBasicMaterial({ color: 0x4fd8ff, toneMapped: false }));
     [[0, 1.112, 2.6, 0], [-1.302, 0, 2.2, 1], [1.302, 0, 2.2, 1]].forEach(function (q) { var st = mesh(topG, rbox(q[3] ? 0.012 : q[2], 0.03, q[3] ? q[2] : 0.012, 0, 0), edgeMat, q[0], -0.03, q[1]); st.userData.lamp = true; st.castShadow = false; });
@@ -1403,10 +1609,13 @@ function build(THREE, opts) {
       h = Math.max(0.35, h); topG.position.y = h;
       var span = Math.max(0.12, h - 0.2 - 0.2), stageH = span / 3, ang = Math.asin(Math.min(0.999, stageH / ARM)), foot = ARM * Math.cos(ang);
       arms.forEach(function (a) {
-        armD.position.set(a.side * 0.72, 0.2 + stageH * (a.st + 0.5), 0); armD.rotation.set(a.k ? ang : -ang, 0, 0); armD.updateMatrix(); armIM.setMatrixAt(a.i, armD.matrix);
+        armD.position.set(a.side * (0.69 + a.k * 0.075), 0.2 + stageH * (a.st + 0.5), 0); armD.rotation.set(a.k ? ang : -ang, 0, 0); armD.scale.set(1, 1, 1); armD.updateMatrix(); armIM.setMatrixAt(a.i, armD.matrix);
       });
-      armIM.instanceMatrix.needsUpdate = true;
-      pin.position.set(0.62, 0.2 + stageH * 0.5, 0);
+      armIM.instanceMatrix.needsUpdate = true; armIM.computeBoundingSphere();
+      for (var l = 0, si = 0; l < 4; l++) for (var e = -1; e <= 1; e += 2) { armD.position.set(0, 0.2 + stageH * l, e * (foot / 2 - 0.03)); armD.rotation.set(0, 0, Math.PI / 2); armD.scale.set(1, 1, 1); armD.updateMatrix(); shaftIM.setMatrixAt(si++, armD.matrix); }
+      shaftIM.instanceMatrix.needsUpdate = true; shaftIM.computeBoundingSphere();
+      var rA = [0, 0.26, -foot / 2 + 0.12], rB = [0, 0.2 + stageH, foot / 2 - 0.03], rM = [lerp(rA[0], rB[0], 0.58), lerp(rA[1], rB[1], 0.58), lerp(rA[2], rB[2], 0.58)];
+      chainBetween(pin, rA, rM); chainBetween(rod, [lerp(rA[0], rB[0], 0.5), lerp(rA[1], rB[1], 0.5), lerp(rA[2], rB[2], 0.5)], rB);
       var sh = (h > 1.35 ? 0.28 : Math.min(h - 0.06, 1.2)) * (pc.skirtU === undefined ? 1 : pc.skirtU);               // the skirt reaches the floor in Act Two
       skirt.scale.set(1, Math.max(0.001, sh), 1); skirt.position.y = -sh / 2 - 0.04; skirt.visible = sh > 0.002;
       pc.top = h;
@@ -1452,7 +1661,20 @@ function build(THREE, opts) {
       for (var vh = 0; vh < 3; vh++) mesh(g, rbox(0.18, 0.035, 0.006, 0.01, 1), 'black', -0.2 + vh * 0.2, y - 1.1 + 0.3, -0.309);
       decal(g, 0.3, 0.1, words(pick(['8 OHM', '4 OHM', 'L', 'R', 'SPARE']), 'rgba(250,250,240,0.9)', '#c8201e', FONT_NARROW, {}), -0.22, y - 1.1 - 0.28, -0.309, 0, Math.PI, 0, { res: 300 });                     // the back panel (plywood)
       mesh(g, rbox(0.14, 0.08, 0.01, 0.003, 1), 'chrome', 0.3, y - 1.1 - 0.3, -0.31);             // the jack plate
+      // the back's own life: a screwed panel (some cabs re-skinned in black), the jacks, a speaker lead up to the head
+      if (AMP_N % 3 === 1 || (AMP_N + k) % 5 === 0) mesh(g, rbox(0.82, 0.74, 0.006, 0.002, 1), 'paintBlack', 0, y - 1.1, -0.306);
+      [[-0.4, 0.36], [0, 0.36], [0.4, 0.36], [-0.4, -0.36], [0, -0.36], [0.4, -0.36], [-0.4, 0], [0.4, 0]].forEach(function (sc) { mesh(g, cyl(0.008, 0.008, 0.006, 6), 'chrome', sc[0], y - 1.1 + sc[1], -0.31, Math.PI / 2); });
+      [0.27, 0.33].forEach(function (jx) { mesh(g, cyl(0.011, 0.011, 0.012, 8), 'black', jx, y - 1.1 - 0.3, -0.318, Math.PI / 2); });
+      mesh(g, tube([[0.27, y - 1.1 - 0.3, -0.33], [0.29, y - 1.1 - 0.42, -0.38], [0.36, y - 1.1 + 0.2, -0.36 - k * 0.03], [0.36, 0.95, -0.3]], 0.006, 5, 14), 'cable');
+      if ((AMP_N + k) % 3 === 0) decal(g, 0.12, 0.12, STICKERS[(AMP_N * 2 + k) % STICKERS.length], -0.05 + k * 0.1, y - 1.1 + 0.05, -0.312, 0, Math.PI, rr(-0.3, 0.3), { res: 260 });
     });
+    // the head's back: open, its valves glowing behind a guard, the mains lead and a strip of console tape
+    mesh(g, rbox(0.86, 0.2, 0.01, 0.003, 1), 'steelDark', 0, 0.95, -0.27);
+    for (var tv = 0; tv < 7; tv++) { var big = tv < 4; mesh(g, cyl(big ? 0.016 : 0.01, big ? 0.016 : 0.01, big ? 0.09 : 0.05, 8), basic('ampJewel', { color: 0xff2a10, toneMapped: false }), -0.3 + tv * 0.09, 0.95, -0.25 - (big ? 0.045 : 0.025), Math.PI / 2); }
+    for (var gb2 = 0; gb2 < 5; gb2++) mesh(g, rbox(0.84, 0.006, 0.006, 0, 0), 'blackSteel', 0, 0.87 + gb2 * 0.04, -0.33);
+    mesh(g, tube([[0.4, 0.92, -0.3], [0.45, 0.6, -0.36], [0.5, -0.4, -0.36], [0.55, -1.1, -0.5], [0.9, -1.12, -0.9]], 0.007, 5, 16), 'cable');
+    decal(g, 0.3, 0.05, function (x, w, h) { x.fillStyle = '#f2f1ea'; x.fillRect(0, 0, w, h); x.fillStyle = '#222'; fitText(x, pick(['LEAD L', 'LEAD R', 'SPARE', 'RHYTHM', 'BASS?', 'DO NOT USE']), w / 2, h / 2, w * 0.9, h * 0.8, '"Segoe Print", "Comic Sans MS", cursive', 'bold'); }, 0, 1.06, -0.278, 0, Math.PI, rr(-0.04, 0.04), { res: 400 });
+    AMP_N++;
     // the head
     mesh(g, rbox(0.98, 0.3, 0.45, 0.025, 2), 'tolex', 0, 0.95, -0.05);
     mesh(g, rbox(0.9, 0.14, 0.01, 0.003, 1), 'brass', 0, 0.93, 0.176);
@@ -1537,12 +1759,20 @@ function build(THREE, opts) {
     });
     decal(g, 2.6, 0.3, words('LOADING DOCK · KEEP CLEAR', '#17181b', '#e2b21c', FONT_BOLD, {}), 0, 3.75, 0.156, 0, 0, 0, { opaque: true });
     decal(g, 0.8, 0.5, words('NO\nPARKING', '#c22a22', '#f6f4ec', FONT_BOLD, {}), 1.95, 2.0, 0.156, 0, 0, 0, { opaque: true });
+    // the wall's paperwork: the fire exit plan in its frame, a no-smoking disc, the heat notice, the day's call sheet taped up
+    mesh(g, rbox(0.46, 0.36, 0.02, 0.005, 1), 'blackSteel', -2.0, 2.6, 0.16);
+    decal(g, 0.42, 0.32, function (x, w, h) { x.fillStyle = '#f7f7f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#2f9e4a'; x.fillRect(0, 0, w, h * 0.16); x.fillStyle = '#fff'; fitText(x, 'FIRE EXIT PLAN · YOU ARE HERE', w / 2, h * 0.08, w * 0.9, h * 0.11, FONT_BOLD);
+      x.strokeStyle = '#333'; x.lineWidth = 2; x.strokeRect(w * 0.08, h * 0.24, w * 0.84, h * 0.66); x.strokeRect(w * 0.3, h * 0.4, w * 0.4, h * 0.3); x.fillStyle = '#c22a22'; x.beginPath(); x.arc(w * 0.22, h * 0.78, 4, 0, 7); x.fill();
+      x.strokeStyle = '#2f9e4a'; x.lineWidth = 3; x.beginPath(); x.moveTo(w * 0.22, h * 0.78); x.lineTo(w * 0.12, h * 0.6); x.lineTo(w * 0.12, h * 0.3); x.stroke(); }, -2.0, 2.6, 0.172, 0, 0, 0, { opaque: true, res: 400 });
+    decal(g, 0.3, 0.3, function (x, w, h) { x.fillStyle = '#fff'; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 1, 0, 7); x.fill(); x.strokeStyle = '#c22a22'; x.lineWidth = w * 0.1; x.beginPath(); x.arc(w / 2, h / 2, w * 0.4, 0, 7); x.stroke(); x.fillStyle = '#222'; x.fillRect(w * 0.22, h * 0.46, w * 0.5, h * 0.08); x.fillStyle = '#c98a4a'; x.fillRect(w * 0.66, h * 0.46, w * 0.08, h * 0.08); x.beginPath(); x.moveTo(w * 0.22, h * 0.22); x.lineTo(w * 0.78, h * 0.78); x.stroke(); }, 2.05, 2.75, 0.157, 0, 0, 0, { res: 400 });
+    decal(g, 0.7, 0.12, words('KEEP THIS DOOR SHUT · HEAT COSTS MONEY', '#111', '#f2c81c', FONT_BOLD, {}), 0.85, 3.47, 0.157, 0, 0, 0, { opaque: true, res: 300 });
+    decal(g, 0.21, 0.3, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.07) + 'px ' + FONT_NARROW; ['CALL SHEET · DAY 47', 'LOAD-IN 0800 (DOCK)', 'TRUCKS 6 + 31 ONLY', 'PLOW DUE 2300', 'SALT THE RAMP!!', 'LOCK UP: LARS'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.12 + j * 0.14)); }); x.fillStyle = 'rgba(20,20,22,0.9)'; x.fillRect(w * 0.3, 0, w * 0.4, h * 0.05); wear(x, w, h, 0.8); }, -1.55, 1.25, 0.157, 0, 0, 0.05, { opaque: true, res: 500 });
     // the roll-up door: ribbed slats (the shutter set) behind the wall's face; rolls up into the wall above
     var door = grp(g, 'dock-door', 0, 0, -0.12); door.userData.live = true;
     var slats = new THREE.Group(); door.add(slats);
     for (var i = 0; i < 24; i++) mesh(slats, rbox(3.24, 0.14, 0.035, 0.012, 2), 'shutter', 0, 0.07 + i * 0.14, 0);
     mesh(slats, rbox(3.24, 0.06, 0.06, 0.02, 1), 'steelDark', 0, 0.03, 0.01); mesh(slats, rbox(0.25, 0.04, 0.06, 0.01, 1), 'chrome', 0, 0.45, 0.04);
-    door.position.y = 0;
+    door.position.y = 0; bake(slats);                                                                   // 24 slats, one draw
     pc.door = door;
     // outside: a snowy lot, a deep blue night, the tour truck's front with its headlights; the plow's back end
     var out = grp(g, 'outside', 0, 0, 0);
@@ -1638,14 +1868,20 @@ function build(THREE, opts) {
     mesh(rp, extrude('rampProf', [[-0.3, 0], [0.3, 0], [0.12, 0.06], [-0.12, 0.06]], 0.9, 0.006), 'rubberBlack', 0, 0, 0, 0, Math.PI / 2, 0);
     mesh(rp, rbox(0.24, 0.012, 0.9, 0.004, 1), 'paintYellow', 0, 0.062, 0);
     coil(g, 2.6, 0.012, 1.7, 0.3, 0.012); coil(g, -3.2, 0.012, 0.4, 0.28, 0.013); coil(g, 6.0, 0.012, -1.6, 0.32, 0.011, { turns: 5 });
+    // a multicore snake in from the dock, its stage box, a coil of orange extension, sandbags and a dropped roll of gaffer
+    floorCable(g, [[-7.8, 0.3], [-6.4, 0.0], [-4.6, -0.3], [-3.0, -0.9], [-1.0, -1.2]], 0.012, 0.024, { tapeEvery: 1.1 });
+    mesh(g, rbox(0.42, 0.2, 0.3, 0.02, 1), 'caseABS', -0.75, 0.1, -1.25, 0, 0.3, 0); for (var sb2 = 0; sb2 < 8; sb2++) mesh(g, cyl(0.012, 0.012, 0.01, 8), 'chrome', -0.88 + (sb2 % 4) * 0.08, 0.1 + Math.floor(sb2 / 4) * 0.06, -1.1, Math.PI / 2, 0.3, 0);
+    coil(g, -1.9, 0.012, 2.9, 0.26, 0.009, { turns: 5, mat: 'paintOrange' });
+    [[-6.0, 2.05, 0.4], [3.6, 2.6, -0.2], [-2.1, -1.35, 1.1]].forEach(function (b) { mesh(g, rbox(0.42, 0.1, 0.22, 0.05, 2), 'carpetBlack', b[0], 0.06, b[1], 0, b[2], 0); });
+    mesh(g, torus(0.045, 0.022, 6, 14), 'tapeBlack', 1.4, 0.022, 0.9, Math.PI / 2); mesh(g, torus(0.045, 0.022, 6, 14), 'paintWhite', -4.4, 0.022, 2.7, Math.PI / 2);
     // the strike: pulled and coiled to the stage-left wing (the bundle slides off as they are pulled)
     track('cables-a1', [[0, 0, 0, 0], [mm('0:30'), 0, 0, 0], [mm('2:00'), 16.0, 0, 0.2]], { who: ['props', 'props-2'], how: 'pulled up, coiled and carried into the stage-left wing', show: [0, mm('2:00') + 0.01] });
   })();
   // Lars's little carpet: rolled up and carried off
   (function () {
     var pc = piece('carpet', P(0, 0, 2.3), null), g = pc.group;
-    var flat = mesh(g, rbox(2.0, 0.018, 1.4, 0.006, 1), 'carpetRed', 0, 0.022, 0); flat.userData.live = true;
-    var roll = mesh(g, cyl(0.07, 0.07, 1.4, 14), 'carpetRed', -1.0, 0.08, 0, Math.PI / 2, 0, 0); roll.userData.live = true;
+    var flat = mesh(g, rbox(2.0, 0.018, 1.4, 0.006, 1), 'carpetRed', 0, 0.022, 0); flat.userData.live = flat.userData.freeze = true;
+    var roll = mesh(g, cyl(0.07, 0.07, 1.4, 14), 'carpetRed', -1.0, 0.08, 0, Math.PI / 2, 0, 0); roll.userData.live = roll.userData.freeze = true;
     pc.fn = function (u) { var w = Math.max(0.02, 2.0 * (1 - u)); flat.scale.x = w / 2.0; flat.position.x = 1.0 - w / 2 - 1.0 + (2.0 - w); roll.position.x = -1.0 + 2.0 * u; roll.scale.set(0.6 + 1.4 * u, 1, 0.6 + 1.4 * u); flat.visible = u < 0.99; };
     pc.fn(0);
     track('carpet', [K(0, [0, 0, 2.3], [0, 0, 0], { u: 0 }), K(mm('0:30'), [0, 0, 2.3], [0, 0, 0], { u: 0 }), K(mm('0:55'), [0, 0, 2.3], [0, 0, 0], { u: 1 }),
@@ -1680,7 +1916,15 @@ function build(THREE, opts) {
     roadCase(cg, 1.2, 0.5, 0.6, { name: 'trunk', stencil: 'CABLE TRUNK 4', truck: 12, label: 'SND', tape: '#2a5db0' });
     var tk = roadCase(cg, 0.6, 0.45, 0.45, { name: 'small', stencil: 'DI BOXES', label: 'SND', tape: '#2a5db0', casters: false }); tk.position.set(0.2, 0.61, 0.05); tk.rotation.y = 0.3;
     cardboard(cg, 1.0, 0, 0.1, 0.5, 0.5, 0.38, 0.42, 'T-SHIRTS · XL'); cardboard(cg, 1.05, 0.38, 0.05, -0.2, 0.45, 0.32, 0.4, 'TOUR PROGRAMS'); cardboard(cg, 1.6, 0, -0.1, 0.1, 0.4, 0.3, 0.4, 'GAFFER · BLACK');
-    (function (cr) { mesh(cr, rbox(1.1, 0.46, 0.53, 0.01, 1), 'woodWorn', 0, 0.23, 0); [-0.45, 0, 0.45].forEach(function (bx) { mesh(cr, rbox(0.08, 0.48, 0.55, 0.005, 1), 'woodBrown', bx, 0.23, 0); }); decal(cr, 0.5, 0.18, words('MOOSE ELBOW\nARENA · FRAGILE', '#222', null, FONT_STENCIL, {}), 0.2, 0.25, 0.27, 0, 0, 0, { res: 300 }); blob(cr, 1.1, 0.55, 0, 0, 0, 0, 0.6); })(grp(cg, 'crate', -1.2, 0, 0.15, 0.1));
+    (function (cr) { mesh(cr, rbox(1.1, 0.46, 0.53, 0.01, 1), 'woodWorn', 0, 0.23, 0); [-0.45, 0, 0.45].forEach(function (bx) { mesh(cr, rbox(0.08, 0.48, 0.55, 0.005, 1), 'woodBrown', bx, 0.23, 0); }); decal(cr, 0.5, 0.18, words('MOOSE ELBOW\nARENA · FRAGILE', '#222', null, FONT_STENCIL, {}), 0.2, 0.25, 0.27, 0, 0, 0, { res: 300 }); blob(cr, 1.1, 0.55, 0, 0, 0, 0, 0.6);
+      // the crew's coffee on it: an urn, a kettle and its lead, cups, sugar, a milk jug, a note
+      mesh(cr, cyl(0.12, 0.13, 0.42, 16), 'chrome', -0.3, 0.67, -0.05); mesh(cr, cyl(0.06, 0.06, 0.04, 12), 'paintBlack', -0.3, 0.9, -0.05); mesh(cr, rbox(0.05, 0.03, 0.06, 0.008, 1), 'paintBlack', -0.3, 0.55, 0.09);
+      mesh(cr, lathe('kettle', [[0, 0], [0.09, 0], [0.1, 0.06], [0.085, 0.17], [0.04, 0.2], [0, 0.2]], 14), 'paintWhite', 0.05, 0.46, 0.0); mesh(cr, torus(0.06, 0.012, 5, 10, Math.PI), 'paintBlack', 0.05, 0.62, 0.0); mesh(cr, cyl(0.012, 0.018, 0.1, 6), 'paintWhite', 0.14, 0.56, 0.0, 0, 0, -0.9);
+      mesh(cr, tube([[0.0, 0.47, -0.1], [-0.1, 0.4, -0.27], [-0.2, 0.1, -0.3], [-0.4, 0.01, -0.5]], 0.005, 4, 10), 'cable');
+      for (var cu = 0; cu < 3; cu++) mesh(cr, cyl(0.04, 0.032, 0.1 + cu * 0.04, 10), 'plasticWhite', 0.28 + cu * 0.09, 0.51 + cu * 0.02, 0.1 - cu * 0.03);
+      mesh(cr, rbox(0.1, 0.12, 0.06, 0.008, 1), 'cardboard', 0.3, 0.52, -0.14); mesh(cr, cyl(0.04, 0.045, 0.13, 10), 'plasticWhite', 0.45, 0.525, -0.12);
+      decal(cr, 0.2, 0.13, function (x, w, h) { x.fillStyle = '#fff59a'; x.fillRect(0, 0, w, h); x.fillStyle = '#222'; x.font = 'bold ' + Math.round(h * 0.18) + 'px "Segoe Print", "Comic Sans MS", cursive'; ['CREW COFFEE', 'NOT FOR THE BAND', '- MGMT'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.3 + j * 0.27)); }); }, -0.3, 0.72, 0.075, 0, 0, 0.06, { opaque: true, res: 500 });
+    })(grp(cg, 'crate', -1.2, 0, 0.15, 0.1));
     track('a1-clutter', [[0, -6.6, 0, -6.6], [mm('1:20'), -6.6, 0, -6.6], [mm('2:20'), -15.6, 0, -6.9]], { who: ['props-2'], how: 'trucked into the stage-right wing' });
     var tc = piece('a1-tool-cart', P(5.6, 0, -5.8, 0, -20, 0), null);
     var tcg = grp(tc.group, 'stand-in');
@@ -1723,6 +1967,35 @@ function build(THREE, opts) {
     [0xff2020, 0x20ff50].forEach(function (c, k) { var l = mesh(g, sph(0.014, 8, 6), new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), -0.04 + k * 0.08, 0.845, -0.25); l.userData.lamp = true; });
     mesh(g, torus(0.08, 0.012, 6, 16, Math.PI), 'paintBlack', 0.05, 0.85, 0.15, 0, 0.4, 0);                  // a headset
     upgrade('plastic_monobloc_chair_01', null, g, function (sc) { var p = modelPart(sc); if (!p) return null; p.position.set(0, 0, 0.6); p.rotation.y = Math.PI + 0.3; return p; });
+    // ---- the corner's life: on the desk a coffee (lid and sleeve), a clipboard with the running order, a torch, a bottle of
+    //      water, gaffer and a stopwatch; on the floor a mop bucket and its mop, a broom against the wall, the first-aid
+    //      box and a tagged extinguisher on a stand, a tool bag, a bin; the call sheet taped to the desk's front
+    mesh(g, cyl(0.04, 0.032, 0.12, 12), 'plasticWhite', 0.6, 0.84, 0.14); mesh(g, cyl(0.042, 0.042, 0.012, 12), 'paintBlack', 0.6, 0.905, 0.14); mesh(g, cyl(0.041, 0.037, 0.045, 12), 'cardboard', 0.6, 0.835, 0.14);
+    mesh(g, cyl(0.04, 0.032, 0.12, 12), 'plasticWhite', -0.68, 0.84, -0.22, 0, 0, 0); mesh(g, cyl(0.041, 0.037, 0.045, 12), 'cardboard', -0.68, 0.835, -0.22);
+    mesh(g, rbox(0.24, 0.008, 0.33, 0.004, 1), 'woodWorn', -0.48, 0.784, 0.2, 0, 0.25, 0); mesh(g, rbox(0.08, 0.02, 0.03, 0.006, 1), 'chrome', -0.51, 0.795, 0.06, 0, 0.25, 0);
+    decal(g, 0.21, 0.28, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.06) + 'px ' + FONT_NARROW; ['RUNNING ORDER · ACT 1', 'SC1 LOAD-IN ........ 7:32', 'SC2 THE DOCK ....... 7:41', 'SC3 LOCKER ROOM .... 7:50', 'SC4 TRUCK SIX ...... 8:02', 'SC9 TRUSS (!!!) ... 8:31', 'GO: LX 104 / SND 12', 'HOUSE OPEN 7:00'].forEach(function (l, j) { x.fillText(l, w * 0.05, h * (0.1 + j * 0.105)); }); x.strokeStyle = 'rgba(200,30,30,0.8)'; x.lineWidth = 1.5; x.beginPath(); x.ellipse(w * 0.5, h * 0.6, w * 0.45, h * 0.07, 0, 0, 7); x.stroke(); }, -0.48, 0.79, 0.2, -Math.PI / 2, 0, -0.25, { opaque: true, res: 600 });
+    mesh(g, cyl(0.02, 0.02, 0.2, 10), 'paintBlack', 0.18, 0.8, 0.27, 0, 0.9, Math.PI / 2); mesh(g, cyl(0.026, 0.022, 0.04, 10), 'chrome', 0.1, 0.8, 0.33, 0, 0.9, Math.PI / 2);
+    mesh(g, cyl(0.035, 0.035, 0.22, 10), 'glass', 0.66, 0.89, -0.22); mesh(g, cyl(0.018, 0.018, 0.025, 8), 'plasticBlue', 0.66, 1.01, -0.22);
+    mesh(g, torus(0.04, 0.02, 6, 14), 'tapeBlack', -0.05, 0.8, -0.05, Math.PI / 2); mesh(g, cyl(0.03, 0.03, 0.015, 12), 'paintRed', 0.35, 0.788, 0.2);
+    decal(g, 0.42, 0.3, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.09) + 'px ' + FONT_BOLD; x.fillText('CALL SHEET · STOP 47', w * 0.05, h * 0.13); x.font = Math.round(h * 0.06) + 'px ' + FONT_NARROW; ['LOAD-IN 0800 · RIG 1000', 'SOUNDCHECK 1600 (SHORT)', 'DOORS 1900 · SHOW 1930', 'INTERVAL 15 MIN — CHANGEOVER!', 'CURFEW 2300 · ZAMBONI 2330', 'CATERING: BEV\'S (BAIT SIDE)'].forEach(function (l, j) { x.fillText(l, w * 0.05, h * (0.28 + j * 0.11)); }); x.fillStyle = 'rgba(20,20,22,0.85)'; x.fillRect(w * 0.4, 0, w * 0.2, h * 0.05); wear(x, w, h, 0.6); }, 0.1, 0.62, 0.352, 0, 0, rr(-0.04, 0.04), { opaque: true, res: 500 });
+    var bk = grp(g, 'mop bucket', -0.95, 0, 0.45, 0.4);
+    mesh(bk, lathe('bucket', [[0, 0], [0.17, 0], [0.19, 0.28], [0.205, 0.3], [0.19, 0.3]], 18), 'paintYellow', 0, 0.03, 0);
+    [[-0.12, -0.12], [0.12, -0.12], [0.12, 0.12], [-0.12, 0.12]].forEach(function (c) { mesh(bk, cyl(0.022, 0.022, 0.025, 8), 'rubberBlack', c[0], 0.022, c[1], 0, 0, Math.PI / 2); });
+    mesh(bk, rbox(0.16, 0.14, 0.14, 0.02, 1), 'steelDark', 0.13, 0.4, 0); mesh(bk, cyl(0.012, 0.012, 1.3, 6), 'woodWorn', -0.05, 0.75, -0.05, 0.12, 0, -0.1);
+    mesh(bk, cyl(0.09, 0.05, 0.16, 10), 'plasticWhite', -0.02, 0.2, -0.02);
+    var br = grp(g, 'broom', 0.95, 0, -0.42, 0);
+    mesh(br, cyl(0.012, 0.012, 1.35, 6), 'woodWorn', 0, 0.72, 0.05, 0.08, 0, 0); mesh(br, rbox(0.34, 0.06, 0.05, 0.01, 1), 'paintRed', 0, 0.06, 0.0); mesh(br, rbox(0.33, 0.06, 0.04, 0.005, 1), 'rubberBlack', 0, 0.02, 0.0);
+    var fa = grp(g, 'first aid', 1.0, 0, 0.35, -0.3);
+    mesh(fa, cyl(0.02, 0.02, 1.2, 6), 'steelDark', 0, 0.6, 0); mesh(fa, rbox(0.3, 0.02, 0.3, 0.004, 1), 'steelDark', 0, 0.01, 0);
+    mesh(fa, rbox(0.32, 0.22, 0.1, 0.02, 2), 'plasticWhite', 0, 1.05, 0.06);
+    decal(fa, 0.2, 0.15, function (x, w, h) { x.fillStyle = '#2f9e4a'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(w * 0.42, h * 0.15, w * 0.16, h * 0.55); x.fillRect(w * 0.28, h * 0.34, w * 0.44, h * 0.17); fitText(x, 'FIRST AID', w / 2, h * 0.86, w * 0.85, h * 0.18, FONT_BOLD); }, 0, 1.06, 0.112, 0, 0, 0, { opaque: true, res: 400 });
+    mesh(fa, lathe('ext', [[0, 0], [0.07, 0], [0.072, 0.02], [0.072, 0.36], [0.06, 0.41], [0.03, 0.43], [0.02, 0.47], [0, 0.47]], 10), 'paintRed', 0, 0.3, 0.09);
+    mesh(fa, rbox(0.12, 0.03, 0.06, 0.008, 1), 'blackSteel', 0, 0.78, 0.09); mesh(fa, tube([[0.03, 0.75, 0.09], [0.08, 0.6, 0.15], [0.07, 0.4, 0.17]], 0.008, 5, 8), 'cable');
+    decal(fa, 0.06, 0.09, function (x, w, h) { x.fillStyle = '#f2c81c'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; fitText(x, 'INSPECTED', w / 2, h * 0.2, w * 0.9, h * 0.15, FONT_BOLD); fitText(x, 'NOV', w / 2, h * 0.55, w * 0.8, h * 0.3, FONT_BOLD); }, 0.075, 0.68, 0.12, 0, 0.2, 0.2, { opaque: true, side: THREE.DoubleSide, res: 600 });
+    var tb2 = grp(g, 'tool bag', -0.25, 0, -0.55, 0.3);
+    mesh(tb2, rbox(0.46, 0.26, 0.24, 0.05, 2), 'caseABS', 0, 0.13, 0); mesh(tb2, torus(0.12, 0.012, 5, 14, Math.PI), 'paintBlack', 0, 0.26, 0, 0, 0, 0);
+    mesh(tb2, cyl(0.008, 0.008, 0.18, 6), 'chrome', 0.1, 0.32, 0.05, 0.4, 0, 0.3); mesh(tb2, rbox(0.02, 0.05, 0.1, 0.005, 1), 'paintRed', 0.13, 0.4, 0.07, 0.4, 0, 0.3);
+    mesh(g, cyl(0.16, 0.14, 0.42, 14, true), 'paintGrey', 0.95, 0.21, 0.3 - 0.75); mesh(g, sph(0.08, 8, 6), 'plasticWhite', 0.95, 0.4, -0.42);   // a bin, a crumpled cup on top
   })();
 
   // ---- the lighting truss (Act One: high on two chains at z 2.8; trimmed to 3.4 for scene 9; falls; Act Two: where it
@@ -1767,6 +2040,47 @@ function build(THREE, opts) {
     var shard = std('shards', { color: 0xdfe9ff, roughness: 0.05, metalness: 0.3, envMapIntensity: 2.0 });
     for (i = 0; i < 70; i++) { var s = mesh(deb, rbox(rr(0.02, 0.06), 0.004, rr(0.02, 0.05), 0.001, 1), shard, -2.2 + rr(-2.6, 3.4), 0.01, 3.4 + rr(-1.4, 1.2), 0, rr(0, 6), 0); s.castShadow = false; }
     mesh(deb, tube([[-0.8, 0.45, 3.6], [-0.6, 0.15, 3.9], [-0.3, 0.02, 4.3], [0.3, 0.02, 4.6]], 0.015, 6, 14), 'cable');
+    // ---- the wreck, dressed: worked out in the two lengths' landed poses (the a2 transforms), so it sits on them
+    function poseM(p) { return new THREE.Matrix4().compose(new V3(p.p[0], p.p[1], p.p[2]), new Q().setFromEuler(new THREE.Euler(p.r[0] * DEG, p.r[1] * DEG, p.r[2] * DEG, 'XYZ')), new V3(1, 1, 1)); }
+    var mA = poseM(A.a2), mB = poseM(B.a2);
+    function inA(x, y, z) { return new V3(x, y, z).applyMatrix4(mA).toArray(); } function inB(x, y, z) { return new V3(x, y, z).applyMatrix4(mB).toArray(); }
+    function onFloorPar(x, z, yaw, lit) {                                  // a can knocked off, on its side, its yoke splayed
+      var w = grp(deb, 'fallen par', x, 0.125, z, yaw); w.rotation.z = Math.PI / 2 + rr(-0.15, 0.15);
+      var l = parCan(w, 0, 0.29, 0, rr(-0.5, 0.5), 0, lit ? lensMat : shard); l.userData.lamp = false;
+      return w;
+    }
+    // three cans on the ice on their safety bonds, one still burning (it is on the truss's circuit: channel 104)
+    [[-3.1, 2.45, 0.6, 1], [-5.2, 1.0, 2.1, 0], [0.9, 4.45, -0.7, 0]].forEach(function (f, i) {
+      var w = onFloorPar(f[0], f[1], f[2], f[3]), anchor = i < 2 ? inA(-1.4 + i * 1.6, -0.24, 0.2) : inB(1.2, -0.24, 0.2);
+      w.updateMatrixWorld(true); var yk = posIn(w.children[0], deb);
+      mesh(deb, tube([anchor, [(anchor[0] + yk[0]) / 2, 0.03, (anchor[2] + yk[2]) / 2], [yk[0], 0.05, yk[2]]], 0.0035, 4, 10), 'galv');      // the safety bond
+    });
+    // two cans hanging off the high end of the stage-right length by their bonds, one swung half round
+    [[-2.05, -0.24, 0.24, 0.5], [-1.55, -0.24, -0.24, -0.9]].forEach(function (h, i) {
+      var top = inA(h[0], h[1], h[2]), by = top[1] - 0.34;
+      parCan(deb, top[0] + 0.02, by, top[2], h[3], i * 1.7, shard).userData.lamp = false;
+      mesh(deb, tube([top, [top[0] + 0.01, (top[1] + by) / 2, top[2]], [top[0] + 0.02, by, top[2]]], 0.0035, 4, 6), 'galv');
+    });
+    // the joint: a chord sheared and bent out, a diagonal snapped, the spigot coupler cracked open
+    var J0 = inA(2.37, 0, 0);
+    mesh(deb, tube([inA(2.3, 0.24, 0.24), inA(2.55, 0.34, 0.32), inA(2.7, 0.55, 0.5)], 0.024, 8, 10), 'alu');
+    mesh(deb, tube([inA(2.2, -0.24, -0.24), inA(2.45, -0.3, -0.42), inA(2.5, -0.2, -0.62)], 0.024, 8, 10), 'alu');
+    mesh(deb, barGeo(inA(2.0, -0.24, 0.24), inA(2.25, 0.25, 0.55), 0.009, 5), 'alu');
+    mesh(deb, rbox(0.1, 0.1, 0.1, 0.012, 1), 'blackSteel', J0[0], J0[1] + 0.02, J0[2], 0.3, 0.4, 0.2);
+    for (i = 0; i < 4; i++) mesh(deb, cyl(0.007, 0.007, 0.06, 6), 'chrome', J0[0] + rr(-0.5, 0.5), 0.006, J0[2] + rr(-0.4, 0.6), 0, rr(0, 3), Math.PI / 2);   // spilt spigot pins
+    // gel frames popped out, the gels skating off them; a gel sheet torn in two
+    var GELS = ['rgba(40,90,255,0.65)', 'rgba(255,150,30,0.6)', 'rgba(240,40,160,0.6)', 'rgba(30,200,120,0.55)', 'rgba(255,60,40,0.6)', 'rgba(120,60,255,0.6)'];
+    for (i = 0; i < 6; i++) {
+      var gx = -4.6 + rr(0, 5.4), gz = 1.5 + rr(0, 2.8), ga = rr(0, 3), gc = GELS[i];
+      mesh(deb, rbox(0.255, 0.008, 0.255, 0, 0), 'blackSteel', gx, 0.005, gz, 0, ga, 0);
+      decal(deb, 0.24, 0.24, function (x, w, h) { x.fillStyle = gc; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h * 0.08); x.lineTo(w * 0.94, h); x.lineTo(w * 0.05, h * 0.9); x.fill(); x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(w * 0.15, h * 0.2, w * 0.1, h * 0.5); }, gx + rr(0.05, 0.25), 0.011, gz + rr(-0.1, 0.2), -Math.PI / 2, 0, ga + rr(-0.6, 0.6), { res: 160 });
+    }
+    // the electrician's tag hung on the high end, and gaffer tape bows on the chords: DO NOT TOUCH
+    var tg = inA(-2.3, 0.24, -0.26);
+    mesh(deb, cyl(0.002, 0.002, 0.2, 3, true), 'cable', tg[0], tg[1] - 0.1, tg[2]);
+    decal(deb, 0.3, 0.2, words('DANGER\nDO NOT TOUCH · LX', '#fff', '#c8201e', FONT_BOLD, {}), tg[0], tg[1] - 0.3, tg[2] - 0.01, 0, Math.PI - 27.6 * DEG, rr(-0.1, 0.1), { opaque: true, side: THREE.DoubleSide, res: 300 });
+    [[-1.0, 0.24, 0.24], [0.5, 0.24, -0.24], [1.6, 0.24, 0.24]].forEach(function (b) { var p = inA(b[0], b[1], b[2]); mesh(deb, torus(0.034, 0.012, 4, 10), 'cautionTape', p[0], p[1], p[2], 0, -27.6 * DEG, 0); });
+    [[-1.2, 0.24, 0.24], [0.8, 0.24, -0.24]].forEach(function (b) { var p = inB(b[0], b[1], b[2]); mesh(deb, torus(0.034, 0.012, 4, 10), 'cautionTape', p[0], p[1], p[2], 0, -8.1 * DEG, 0); });
   })();
   function chainBetween(m, a, b) {                                            // place a unit cylinder from a to b
     var A = new V3(a[0], a[1], a[2]), B = new V3(b[0], b[1], b[2]), d = B.clone().sub(A), L = d.length();
@@ -1843,7 +2157,7 @@ function build(THREE, opts) {
     return g;
   }
   function cymbal(parent, r, x, y, z, tilt, stand) {
-    var c = mesh(parent, lathe('cym' + r, [[0.005, 0.02], [0.05, 0.012], [r * 0.3, 0.004], [r, -0.012]], 32), 'brass', x, y, z, tilt || 0.15, 0, rr(-0.2, 0.2));
+    var c = mesh(parent, lathe('cym2' + r, [[0.005, 0.02], [0.05, 0.012], [r * 0.3, 0.004], [r, -0.012], [r * 0.98, -0.016], [r * 0.3, -0.0], [0.05, 0.008], [0.005, 0.016]], 32), 'brass', x, y, z, tilt || 0.15, 0, rr(-0.2, 0.2));
     if (stand !== false) { mesh(parent, cyl(0.011, 0.011, y - 0.02, 8), 'chrome', x, y / 2, z); for (var i = 0; i < 3; i++) { var a = i * 2.094; mesh(parent, barGeo([x, 0.25, z], [x + Math.cos(a) * 0.3, 0.01, z + Math.sin(a) * 0.3], 0.008, 5), 'chrome'); } }
     return c;
   }
@@ -1874,6 +2188,42 @@ function build(THREE, opts) {
     mesh(k, cyl(0.17, 0.16, 0.09, 20), 'vinyl', 0, 0.55, -0.5); mesh(k, cyl(0.02, 0.02, 0.5, 8), 'chrome', 0, 0.27, -0.5);
     for (var i = 0; i < 3; i++) { var a = i * 2.094 + 0.5; mesh(k, barGeo([0, 0.15, -0.5], [Math.cos(a) * 0.28, 0.01, -0.5 + Math.sin(a) * 0.28], 0.01, 5), 'chrome'); }
     mesh(k, tube([[0.1, 0.01, 0.9], [0.4, 0.01, 0.7], [1.0, -0.59 + 0.012, 1.3]], 0.008, 5, 10), 'cable');
+    // ---- the kit's working parts: a worn rug, the kick pedal and its beater, the hi-hat's pedal, snare and tom stands,
+    //      clip mics and an overhead boom with their leads to a stage box, sticks, a towel, a bottle, the set list, nosing tape
+    decal(g, 2.1, 1.75, function (x, w, h) {
+      x.fillStyle = '#5a1a1e'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9a24a'; x.lineWidth = w * 0.012; x.strokeRect(w * 0.04, h * 0.05, w * 0.92, h * 0.9);
+      x.fillStyle = '#1e2a4a'; x.fillRect(w * 0.07, h * 0.09, w * 0.86, h * 0.82); x.fillStyle = '#7a2a24'; x.fillRect(w * 0.1, h * 0.13, w * 0.8, h * 0.74);
+      x.fillStyle = '#c9a24a'; x.beginPath(); x.ellipse(w / 2, h / 2, w * 0.2, h * 0.22, 0, 0, 7); x.fill(); x.fillStyle = '#1e2a4a'; x.beginPath(); x.ellipse(w / 2, h / 2, w * 0.14, h * 0.15, 0, 0, 7); x.fill();
+      for (var i = 0; i < 40; i++) { x.fillStyle = pick(['#c9a24a', '#e8e0c8', '#1e2a4a', '#3a6a5a']); var px = rr(w * 0.12, w * 0.88), py = rr(h * 0.15, h * 0.85); x.fillRect(px, py, w * 0.02, h * 0.02); }
+      var gw = x.createRadialGradient(w / 2, h * 0.38, 0, w / 2, h * 0.38, w * 0.3); gw.addColorStop(0, 'rgba(20,16,12,0.45)'); gw.addColorStop(1, 'rgba(20,16,12,0)'); x.fillStyle = gw; x.fillRect(0, 0, w, h);   // where the throne and the pedals wore it
+      for (i = 0; i < w; i += 3) { x.fillStyle = 'rgba(230,220,200,0.6)'; x.fillRect(i, 0, 1.5, h * 0.03); x.fillRect(i, h * 0.97, 1.5, h * 0.03); }       // its fringes
+      wear(x, w, h, 1.0);
+    }, 0, 0.6025, 0.1, -Math.PI / 2, 0, 0.04, { opaque: true, res: 120 });
+    mesh(k, rbox(0.08, 0.012, 0.22, 0.004, 1), 'chrome', 0.05, 0.03, 0.07, 0.18); mesh(k, rbox(0.12, 0.04, 0.05, 0.008, 1), 'blackSteel', 0.05, 0.03, 0.17);
+    mesh(k, cyl(0.005, 0.005, 0.24, 6), 'chrome', 0.05, 0.16, 0.18); mesh(k, cyl(0.028, 0.028, 0.05, 10), 'drumHead', 0.05, 0.28, 0.18, 0, 0, Math.PI / 2);
+    mesh(k, rbox(0.08, 0.012, 0.22, 0.004, 1), 'chrome', -0.78, 0.03, 0.02, 0.18); mesh(k, cyl(0.006, 0.006, 0.82, 6), 'chrome', -0.78, 0.43, 0.2);
+    for (var sl = 0; sl < 3; sl++) { var sa = sl * 2.094 + 1.2; mesh(k, barGeo([-0.45, 0.2, 0.05], [-0.45 + Math.cos(sa) * 0.26, 0.01, 0.05 + Math.sin(sa) * 0.26], 0.008, 5), 'chrome'); }
+    mesh(k, barGeo([0, 0.55, 0.42], [-0.2, 0.74, 0.3], 0.012, 6), 'chrome'); mesh(k, barGeo([0, 0.55, 0.42], [0.22, 0.74, 0.3], 0.012, 6), 'chrome');
+    var micL = lathe('mic', [[0, -0.1], [0.012, -0.09], [0.016, 0.0], [0.025, 0.03], [0.026, 0.07], [0, 0.09]], 12);
+    mesh(k, micL, 'paintBlack', -0.3, 0.72, 0.2, 2.2, 0.7, 0); mesh(k, micL, 'paintBlack', 0.06, 0.26, 0.66, 1.57, 0, 0); mesh(k, micL, 'paintBlack', 0.6, 0.66, 0.15, 2.4, -0.4, 0);
+    mesh(k, cyl(0.011, 0.011, 1.75, 8), 'paintBlack', 1.05, 0.87, -0.35); mesh(k, barGeo([1.05, 1.72, -0.35], [0.05, 1.82, 0.05], 0.008, 6), 'paintBlack'); mesh(k, micL, 'paintBlack', 0.08, 1.74, 0.06, Math.PI, 0, 0);
+    for (sl = 0; sl < 3; sl++) { var ta = sl * 2.094; mesh(k, barGeo([1.05, 0.25, -0.35], [1.05 + Math.cos(ta) * 0.3, 0.01, -0.35 + Math.sin(ta) * 0.3], 0.008, 5), 'paintBlack'); }
+    mesh(k, rbox(0.3, 0.12, 0.2, 0.01, 1), 'caseABS', 1.0, 0.06, 0.55); for (var xj = 0; xj < 6; xj++) mesh(k, cyl(0.011, 0.011, 0.01, 8), 'chrome', 0.9 + (xj % 3) * 0.05, 0.06 + Math.floor(xj / 3) * 0.04, 0.652, Math.PI / 2);
+    [[-0.3, 0.72, 0.2], [0.06, 0.18, 0.66], [0.6, 0.6, 0.15], [1.05, 0.05, -0.35]].forEach(function (mp, mi) { mesh(k, tube([mp, [mp[0] + 0.1, 0.012, mp[2] + 0.2], [0.6 + mi * 0.05, 0.012, 0.5], [0.95 + mi * 0.03, 0.06, 0.6]], 0.004, 4, 12), 'cable'); });
+    mesh(k, cyl(0.0065, 0.0065, 0.4, 6), 'woodBrown', 0.6, 0.67, -0.03, 0, 0.3, Math.PI / 2); mesh(k, cyl(0.0065, 0.0065, 0.4, 6), 'woodBrown', 0.63, 0.67, 0.0, 0, 0.45, Math.PI / 2);
+    mesh(k, rbox(0.3, 0.008, 0.22, 0.004, 1), 'paintWhite', 0.0, 0.605, -0.5, 0.05, 0.4, 0.08);                         // a towel on the throne
+    mesh(k, cyl(0.035, 0.035, 0.22, 10), 'glass', -0.25, 0.11, -0.45); mesh(k, cyl(0.02, 0.02, 0.03, 8), 'paintRed', -0.25, 0.235, -0.45);
+    mesh(g, rbox(2.62, 0.02, 0.025, 0.004, 1), 'paintWhite', 0, 0.59, 1.1);                                              // the riser's nosing tape
+    decal(g, 0.22, 0.3, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.07) + 'px ' + FONT_BOLD; ['SET · MOOSE ELBOW', '1 OVERTURE (4 CLICK)', '2 THUNDERHEAD', '3 POWER PLAY', '  > GONG!!', '4 ZAMBONI BLUES', '5 STAGE FRIGHT', 'ENC: SNOWBLIND'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.1 + j * 0.11)); }); x.fillStyle = 'rgba(20,20,22,0.9)'; x.fillRect(0, 0, w, h * 0.05); wear(x, w, h, 0.7); }, 1.0, 0.45, 1.103, 0, 0, 0.05, { opaque: true, res: 500 });
+    // the gong's big brother on the riser behind the drummer: a ridiculous tam-tam on a braced frame, a sign from the drummer
+    var gg = grp(g, 'the big one', -0.5, 0.6, -0.8, 0.08); gg.scale.setScalar(0.8);
+    [-0.85, 0.85].forEach(function (lx) { mesh(gg, barGeo([lx, 0.05, 0], [lx, 2.05, 0], 0.03, 8), 'paintBlack'); mesh(gg, rbox(0.08, 0.05, 0.6, 0.01, 1), 'paintBlack', lx, 0.06, 0); mesh(gg, barGeo([lx, 0.08, 0.26], [lx, 0.9, 0], 0.012, 6), 'paintBlack'); mesh(gg, barGeo([lx, 0.08, -0.26], [lx, 0.9, 0], 0.012, 6), 'paintBlack');
+      [-0.26, 0.26].forEach(function (cz) { mesh(gg, cyl(0.03, 0.03, 0.025, 10), 'rubberBlack', lx, 0.03, cz, 0, 0, Math.PI / 2); }); });
+    mesh(gg, barGeo([-0.9, 2.05, 0], [0.9, 2.05, 0], 0.034, 8), 'paintBlack'); mesh(gg, sph(0.05, 10, 8), 'brass', -0.9, 2.05, 0); mesh(gg, sph(0.05, 10, 8), 'brass', 0.9, 2.05, 0);
+    mesh(gg, lathe('tamtam2', [[0, 0.012], [0.1, 0.014], [0.14, 0.0], [0.7, -0.008], [0.74, 0.03], [0.76, 0.05], [0.73, 0.055], [0.72, 0.044], [0.69, -0.018], [0.14, -0.01], [0.1, 0.004], [0, 0.002]], 48), 'brass', 0, 1.18, 0, Math.PI / 2, 0, 0);
+    [-0.35, 0.35].forEach(function (lx) { mesh(gg, cyl(0.004, 0.004, 0.3, 4, true), 'paintBlack', lx, 1.95, 0, 0, 0, lx > 0 ? -0.6 : 0.6); });
+    mesh(gg, cyl(0.016, 0.016, 0.75, 6), 'woodBrown', 0.7, 0.4, 0.2, 0.25, 0, 0.35); mesh(gg, sph(0.09, 12, 8), 'drumHead', 0.83, 0.76, 0.29);
+    decal(gg, 0.4, 0.14, words('DO NOT HIT\n(UNTIL THE END)', '#111', '#f6f4ec', FONT_BOLD, {}), 0.6, 1.7, 0.03, 0, 0, 0.12, { opaque: true, res: 300 });
     blob(g, 2.6, 2.2, 0, 0, 0, 0, 0.8);
     arrive('drum-kit', [-12.3, 0, -2.8], [[-3.0, 0, -2.8]], [0, 0, -3.0], mm('7:30'), 60, ['deck-1', 'deck-2', 'snd-a2'], 'rolled on from the stage-right wing on its castors, the kit set on it');
   })();
@@ -1905,6 +2255,14 @@ function build(THREE, opts) {
     var sm = mesh(lp, plane(0.33, 0.21), scr, 0, 0.11, -0.12, -0.25); sm.userData.lamp = true;
     mesh(lp, rbox(0.34, 0.22, 0.01, 0.006, 1), 'alu', 0, 0.11, -0.127, -0.25);
     mesh(g, tube([[0, y + 0.95, -0.1], [0.2, y + 0.4, -0.3], [0.5, y + 0.02, -0.5], [1.4, 0.01, -0.9]], 0.007, 5, 12), 'cable');
+    // the player's side: sustain and volume pedals and their leads, the stand's tier arms, a mug, the set list on the top keyboard, nosing tape
+    mesh(g, rbox(0.08, 0.03, 0.16, 0.008, 1), 'paintBlack', -0.12, y + 0.015, -0.3, 0.08); mesh(g, rbox(0.1, 0.05, 0.22, 0.01, 1), 'paintBlack', 0.15, y + 0.025, -0.32, 0.15);
+    mesh(g, tube([[-0.12, y + 0.02, -0.22], [-0.1, y + 0.01, 0.0], [-0.2, y + 0.6, 0.02], [-0.3, y + 0.92, 0.05]], 0.004, 4, 10), 'cable');
+    mesh(g, tube([[0.15, y + 0.03, -0.2], [0.2, y + 0.01, 0.05], [0.3, y + 0.7, 0.0], [0.35, y + 1.1, -0.2]], 0.004, 4, 10), 'cable');
+    [-0.35, 0.35].forEach(function (sx) { mesh(g, barGeo([sx, y + 0.85, 0.0], [sx, y + 1.08, -0.22], 0.012, 6), 'paintBlack'); mesh(g, rbox(0.06, 0.03, 0.42, 0.01, 1), 'rubberBlack', sx, y + 0.9, 0.0); });
+    mesh(g, cyl(0.04, 0.036, 0.09, 12), 'plasticWhite', -0.72, y + 1.075, 0.02); mesh(g, torus(0.025, 0.007, 5, 10, Math.PI), 'plasticWhite', -0.765, y + 1.075, 0.02, 0, 0, Math.PI / 2);
+    decal(g, 0.2, 0.26, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.075) + 'px ' + FONT_BOLD; ['KEYS', '1 OVERTURE - PATCH 12', '2 THUNDERHEAD - 07', '3 POWER PLAY - 31', '4 ZAMBONI - ORGAN', '5 STAGE FRIGHT - PNO'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.12 + j * 0.14)); }); wear(x, w, h, 0.6); }, 0.45, y + 1.18, -0.22, -Math.PI / 2 + 0.25, 0, 0.1, { opaque: true, res: 500 });
+    mesh(g, rbox(1.82, 0.015, 0.025, 0.004, 1), 'paintWhite', 0, 0.295, 0.6);
     blob(g, 1.8, 1.2, 0, 0, 0, 0, 0.8);
     arrive(id, from, lane, [x, 0, -2.6], x < 0 ? mm('7:40') : mm('8:00'), 55, ['deck-1', 'deck-2', 'snd-a2'], 'rolled on from the wing, played in once in place');
   }
@@ -2056,15 +2414,28 @@ function build(THREE, opts) {
     mesh(c, rbox(0.4, 0.3, 0.02, 0.01, 1), 'woodDark', 0, 0.75, -0.2, -0.12);
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (k) { mesh(c, barGeo([k[0] * 0.18, 0.45, k[1] * 0.18], [k[0] * 0.2, 0.0, k[1] * 0.2], 0.011, 6), 'chrome'); });
     mesh(c, barGeo([-0.19, 0.45, -0.19], [-0.19, 0.9, -0.24], 0.01, 6), 'chrome'); mesh(c, barGeo([0.19, 0.45, -0.19], [0.19, 0.9, -0.24], 0.01, 6), 'chrome');
+    mesh(c, rbox(0.38, 0.035, 0.38, 0.015, 2), 'vinyl', 0, 0.49, 0.01);                                       // its cushion
+    mesh(c, torus(0.2, 0.006, 4, 20), 'chrome', 0, 0.18, 0, Math.PI / 2);                                     // the leg ring
+    mesh(c, rbox(0.4, 0.05, 0.022, 0.01, 1), 'woodDark', 0, 0.62, -0.215, -0.12);                             // a lower back rail
     return c;
   }
   function musicStand(parent, x, z, ry) {
     var s = grp(parent, 'stand', x, 0, z, ry);
     for (var i = 0; i < 3; i++) { var a = i * 2.094; mesh(s, barGeo([0, 0.3, 0], [Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25], 0.007, 5), 'paintBlack'); }
-    mesh(s, cyl(0.01, 0.01, 0.95, 6), 'paintBlack', 0, 0.6, 0);
+    mesh(s, cyl(0.01, 0.01, 0.95, 6), 'paintBlack', 0, 0.6, 0); mesh(s, cyl(0.016, 0.016, 0.05, 8), 'blackSteel', 0, 0.62, 0);
     mesh(s, rbox(0.5, 0.34, 0.01, 0.005, 1), 'paintBlack', 0, 1.15, 0.03, -0.45);
-    mesh(s, rbox(0.42, 0.28, 0.004, 0.001, 1), 'plasticWhite', 0, 1.16, 0.045, -0.45);
+    mesh(s, rbox(0.5, 0.012, 0.04, 0.004, 1), 'paintBlack', 0, 1.005, 0.08, -0.45);                          // the ledge
+    decal(s, 0.42, 0.3, MUSIC_SHEET, 0, 1.165, 0.046, -0.45, 0, rr(-0.03, 0.03), { opaque: true, res: 300 });
+    mesh(s, cyl(0.006, 0.006, 0.16, 5), 'chrome', 0.18, 1.38, 0.0, 0.5, 0, 0); mesh(s, rbox(0.1, 0.025, 0.03, 0.008, 1), 'paintBlack', 0.18, 1.45, 0.05, 0.9);   // a clip-on stand light
     return s;
+  }
+  // printed parts (one painting shared by every stand): staves, notes, a pencilled breath mark, a coffee ring
+  function MUSIC_SHEET(x, w, h) {
+    x.fillStyle = '#f7f4ea'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(20,20,22,0.8)'; x.lineWidth = 0.6; x.fillStyle = 'rgba(20,20,22,0.85)';
+    for (var st = 0; st < 8; st++) { var y0 = h * 0.1 + st * h * 0.105; for (var l = 0; l < 5; l++) { x.beginPath(); x.moveTo(w * 0.05, y0 + l * 2); x.lineTo(w * 0.95, y0 + l * 2); x.stroke(); }
+      for (var n = 0; n < 14; n++) { x.beginPath(); x.ellipse(w * (0.12 + n * 0.06), y0 + rr(-2, 9), 1.6, 1.2, -0.4, 0, 7); x.fill(); x.fillRect(w * (0.12 + n * 0.06) + 1.2, y0 - 6 + rr(0, 4), 0.6, 7); } }
+    x.fillStyle = 'rgba(20,20,22,0.85)'; x.font = 'bold ' + Math.round(h * 0.05) + 'px Georgia, serif'; x.fillText('ZAMBONI BLUES — Vln II', w * 0.06, h * 0.06);
+    x.strokeStyle = 'rgba(120,80,40,0.25)'; x.lineWidth = 2; x.beginPath(); x.arc(w * 0.8, h * 0.8, w * 0.07, 0, 7); x.stroke();
   }
   function cello(parent, x, y, z, rz, ry) {
     var c = grp(parent, 'cello', x, y, z, ry || 0); c.rotation.z = rz || 0;
@@ -2072,13 +2443,41 @@ function build(THREE, opts) {
     mesh(c, body, std('varnish', { color: 0x7a3a14, roughness: 0.18, metalness: 0.05, envMapIntensity: 1.2 }), 0, 0.42, 0);
     mesh(c, rbox(0.05, 0.6, 0.04, 0.01, 1), 'paintBlack', 0, 1.05, 0.03);
     mesh(c, cyl(0.008, 0.008, 0.35, 6), 'chrome', 0, 0.02, 0);
+    // its scroll and pegs, the bridge, tailpiece, four strings and the f-holes; the bow on the floor beside it
+    mesh(c, torus(0.035, 0.014, 6, 12), 'varnish', 0, 1.42, 0.03, 0, Math.PI / 2, 0); mesh(c, rbox(0.04, 0.12, 0.05, 0.01, 1), 'varnish', 0, 1.33, 0.03);
+    for (var pg = 0; pg < 4; pg++) mesh(c, cyl(0.006, 0.006, 0.09, 5), 'paintBlack', 0, 1.3 + (pg % 2) * 0.04, 0.03, 0, 0, Math.PI / 2);
+    mesh(c, rbox(0.09, 0.05, 0.008, 0.002, 1), 'woodBrown', 0, 0.4, 0.075); mesh(c, rbox(0.07, 0.2, 0.01, 0.01, 1), 'paintBlack', 0, 0.2, 0.072);
+    for (var sg = 0; sg < 4; sg++) mesh(c, cyl(0.0012, 0.0012, 1.08, 3, true), 'chrome', -0.018 + sg * 0.012, 0.82, 0.082);
+    [-1, 1].forEach(function (s) { mesh(c, rbox(0.008, 0.1, 0.004, 0.003, 1), 'black', s * 0.07, 0.42, 0.07, 0, 0, s * 0.12); });
     return c;
+  }
+  // a pedal timpani: a copper kettle on a tripod base, chrome rim and tuning rods, the pedal; its felt sticks on the head
+  function timpani(parent, x, z, r) {
+    var t = grp(parent, 'timpani', x, 0, z);
+    mesh(t, lathe('kettle' + r, [[0.0, 0.3], [r * 0.35, 0.32], [r * 0.75, 0.42], [r * 0.95, 0.58], [r, 0.72], [r * 1.02, 0.78]], 24), 'brass', 0, 0, 0);
+    mesh(t, cyl(r + 0.01, r + 0.01, 0.002, 24), 'drumHead', 0, 0.785, 0); mesh(t, torus(r + 0.012, 0.012, 6, 28), 'chrome', 0, 0.785, 0, Math.PI / 2);
+    for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; mesh(t, barGeo([Math.cos(a) * (r + 0.02), 0.78, Math.sin(a) * (r + 0.02)], [Math.cos(a) * r * 0.85, 0.36, Math.sin(a) * r * 0.85], 0.006, 5), 'chrome'); }
+    for (i = 0; i < 3; i++) { var b = i / 3 * Math.PI * 2 + 0.5; mesh(t, barGeo([Math.cos(b) * 0.1, 0.3, Math.sin(b) * 0.1], [Math.cos(b) * r * 0.8, 0.03, Math.sin(b) * r * 0.8], 0.016, 6), 'blackSteel'); mesh(t, cyl(0.03, 0.03, 0.03, 10), 'rubberBlack', Math.cos(b) * r * 0.8, 0.03, Math.sin(b) * r * 0.8, 0, 0, Math.PI / 2); }
+    mesh(t, rbox(0.12, 0.02, 0.24, 0.006, 1), 'blackSteel', 0, 0.05, r * 0.7, 0.2);
+    [-0.04, 0.04].forEach(function (sx) { mesh(t, cyl(0.006, 0.006, 0.36, 5), 'woodBrown', sx, 0.795, 0.05, Math.PI / 2, 0.3, 0); mesh(t, sph(0.02, 8, 6), 'paintWhite', sx + 0.05, 0.795, -0.12); });
+    return t;
   }
   [['strings-sl', 6.9, 1], ['strings-sr', -6.9, -1]].forEach(function (s) {
     var pc = piece(s[0], null, P(s[1], 0, -1.9)), g = pc.group;
     var ang = s[2] > 0 ? -0.5 : 0.5;
     [[-1.0, 0.4], [0, 0.0], [1.0, -0.3]].forEach(function (p, i) { var cx = p[0] * s[2]; chair(g, cx, p[1], ang + Math.PI); musicStand(g, cx - 0.25 * s[2], p[1] + 0.55, ang + Math.PI); });
     if (s[2] > 0) cello(g, 1.4, 0.13, 0.6, Math.PI / 2 - 0.1, 0.4); else roadCase(g, 0.75, 0.22, 0.3, { name: 'violin case', stencil: 'VIOLIN 2', casters: false, label: 'BACKLINE', tape: '#e2b21c' }).position.set(-1.4, 0, 0.6);
+    if (s[2] > 0) {                                    // a theatre wind machine on its floor stand: a caged fan as big as a door, its cable
+      var wm = grp(g, 'wind machine', 1.95, 0, -0.55, -0.6);
+      [-1, 1].forEach(function (sx) { mesh(wm, rbox(0.06, 0.06, 0.7, 0.01, 1), 'paintBlack', sx * 0.35, 0.03, 0); mesh(wm, barGeo([sx * 0.35, 0.05, 0], [sx * 0.42, 0.62, 0], 0.016, 6), 'paintBlack'); mesh(wm, cyl(0.03, 0.03, 0.03, 10), 'rubberBlack', sx * 0.35, 0.015, 0.33, 0, 0, Math.PI / 2); });
+      mesh(wm, cyl(0.42, 0.42, 0.22, 24, true), 'paintBlack', 0, 0.68, 0, Math.PI / 2);
+      [0.12, 0.24, 0.36, 0.42].forEach(function (rr2) { mesh(wm, torus(rr2, 0.004, 4, 28), 'chrome', 0, 0.68, 0.115); mesh(wm, torus(rr2, 0.004, 4, 28), 'chrome', 0, 0.68, -0.115); });
+      for (var sp = 0; sp < 8; sp++) mesh(wm, rbox(0.84, 0.006, 0.006, 0, 0), 'chrome', 0, 0.68, 0.115, 0, 0, sp * Math.PI / 8);
+      for (var bl = 0; bl < 4; bl++) mesh(wm, rbox(0.15, 0.32, 0.01, 0.02, 1), 'alu', Math.cos(bl * 1.571) * 0.17, 0.68 + Math.sin(bl * 1.571) * 0.17, 0, 0.35, 0, bl * 1.571 + 1.571);
+      mesh(wm, cyl(0.1, 0.1, 0.2, 14), 'steelDark', 0, 0.68, -0.15, Math.PI / 2);
+      decal(wm, 0.3, 0.08, words('BLIZZARD 2000', '#e8e2cf', '#111', FONT_BOLD, {}), 0, 0.33, 0.012, 0, 0, 0, { opaque: true, res: 300 });
+      mesh(wm, tube([[0, 0.6, -0.26], [0.1, 0.2, -0.4], [0.4, 0.012, -0.6], [1.2, 0.012, -0.5]], 0.008, 5, 12), 'cable');
+    } else timpani(g, -1.75, -0.35, 0.36);
     blob(g, 3.0, 1.6, 0, 0, 0.1, 0, 0.5);
     if (s[2] > 0) arrive(s[0], [12.5, 0, 1.0], [[6.9, 0, 1.0]], [s[1], 0, -1.9], mm('10:00'), 60, ['props', 'props-2'], 'chairs and stands carried on and set in an arc');
     else arrive(s[0], [-12.0, 0, -1.9], [], [s[1], 0, -1.9], mm('10:20'), 50, ['props', 'props-2'], 'chairs and stands carried on and set in an arc');
@@ -2097,9 +2496,36 @@ function build(THREE, opts) {
   }
   function guitar(parent, x, z, ry, colour, bass) {
     var g = grp(parent, 'guitar', x, 0, z, ry);
-    mesh(g, barGeo([-0.16, 0.0, 0.12], [0, 0.32, 0.02], 0.008, 6), 'paintBlack'); mesh(g, barGeo([0.16, 0.0, 0.12], [0, 0.32, 0.02], 0.008, 6), 'paintBlack');
-    mesh(g, barGeo([0, 0.0, -0.22], [0, 0.6, -0.08], 0.008, 6), 'paintBlack'); mesh(g, barGeo([-0.16, 0.18, 0.08], [0.16, 0.18, 0.08], 0.01, 6), 'rubberBlack');
+    // the stand: an A-frame, two front legs to a padded cradle, a back leg up to a rubber neck yoke, a hinge block, rubber feet
+    [-1, 1].forEach(function (s) {
+      mesh(g, barGeo([s * 0.17, 0.012, 0.16], [s * 0.11, 0.19, 0.06], 0.009, 6), 'paintBlack');
+      mesh(g, barGeo([s * 0.11, 0.19, 0.06], [s * 0.11, 0.2, 0.17], 0.009, 6), 'paintBlack');
+      mesh(g, cyl(0.016, 0.016, 0.1, 8), 'rubberBlack', s * 0.11, 0.2, 0.12, Math.PI / 2);
+      mesh(g, sph(0.016, 6, 4), 'rubberBlack', s * 0.17, 0.012, 0.16);
+    });
+    mesh(g, barGeo([0, 0.012, -0.26], [0, 0.93, -0.09], 0.009, 6), 'paintBlack'); mesh(g, sph(0.016, 6, 4), 'rubberBlack', 0, 0.012, -0.26);
+    mesh(g, rbox(0.06, 0.05, 0.05, 0.01, 1), 'blackSteel', 0, 0.19, 0.04);
+    mesh(g, barGeo([0, 0.19, 0.04], [0, 0.19, -0.16], 0.008, 6), 'paintBlack');
+    mesh(g, torus(0.034, 0.01, 6, 10, Math.PI), 'rubberBlack', 0, 0.94, -0.09, 0, 0, Math.PI);           // the neck yoke
     var gb = grp(g, 'body', 0, 0.42, 0.04); gb.rotation.x = -0.2;
+    // its pickguard, output jack, strap button; a cable from the jack to a pedalboard on the floor in front
+    var kb = bass ? 1.12 : 1;
+    mesh(gb, extrude('pickguard' + (bass ? 'B' : 'G'), [[-0.12, -0.16], [0.0, -0.2], [0.12, -0.13], [0.11, 0.07], [0.035, 0.17], [-0.045, 0.16], [-0.135, 0.03]].map(function (p) { return [p[0] * kb, p[1] * kb]; }), 0.004, 0.001), bass ? 'paintBlack' : 'plasticWhite', 0, 0, 0.026);
+    mesh(gb, cyl(0.011, 0.013, 0.02, 10), 'chrome', 0.15 * kb, -0.17 * kb, 0.0, 0, 0, 0.8);
+    mesh(gb, cyl(0.008, 0.008, 0.012, 8), 'chrome', 0, -0.235 * kb, 0, 0, 0, 0);
+    if (!bass) {
+      mesh(g, tube([[0.17, 0.27, 0.06], [0.25, 0.08, 0.22], [0.15, 0.012, 0.42], [-0.1, 0.012, 0.5], [-0.2, 0.012, 0.55]], 0.0045, 5, 16), 'cable');
+      var pb = grp(g, 'pedalboard', -0.42, 0, 0.62, 0.15);
+      mesh(pb, rbox(0.62, 0.045, 0.32, 0.01, 1), 'caseABS', 0, 0.0225, 0); mesh(pb, rbox(0.64, 0.012, 0.34, 0.004, 1), 'alu', 0, 0.006, 0);
+      ['paintRed', 'paintYellow', 'paintOrange', 'paintWhite'].forEach(function (pm, i) {
+        var px = -0.22 + i * 0.145;
+        mesh(pb, rbox(0.075, 0.05, 0.12, 0.008, 1), pm, px, 0.07, 0.03); mesh(pb, cyl(0.009, 0.009, 0.014, 8), 'chrome', px, 0.1, 0.07);
+        for (var kn = 0; kn < 2; kn++) mesh(pb, cyl(0.007, 0.007, 0.012, 8), 'paintBlack', px - 0.018 + kn * 0.036, 0.1, -0.005);
+        if (i < 3) mesh(pb, tube([[px + 0.04, 0.07, -0.02], [px + 0.07, 0.11, -0.04], [px + 0.1, 0.07, -0.02]], 0.004, 4, 6), 'cable');
+      });
+      mesh(pb, rbox(0.12, 0.035, 0.07, 0.008, 1), 'paintBlack', 0.0, 0.062, -0.11);                     // the power brick
+    }
+    blob(g, 0.5, 0.5, 0, 0, 0.02, 0, 0.5);
     var lac = std('gtr ' + colour, { color: colour, roughness: 0.12, metalness: 0.05, envMapIntensity: 1.6 });
     mesh(gb, extrude(bass ? 'bassBody2' : 'gtrBody2', guitarOutline(bass), 0.048, 0.01), lac, 0, 0, 0);
     var L = bass ? 0.86 : 0.62, top = (bass ? 0.26 : 0.23);
@@ -2138,6 +2564,13 @@ function build(THREE, opts) {
       mesh(w, extrude('wedgeProf', [[-0.25, 0], [0.25, 0], [0.25, 0.12], [-0.1, 0.36], [-0.25, 0.36]], 0.6, 0.02), 'paintBlack', 0, 0, 0, 0, Math.PI / 2, 0);
       var gr = mesh(w, rbox(0.56, 0.36, 0.01, 0.005, 1), 'perfGrille', 0, 0.24, 0.07, -0.95);
       mesh(w, tube([[0, 0.05, -0.25], [0.1, 0.01, -0.6], [0.5, 0.01, -1.0]], 0.008, 5, 8), 'cable');
+      // its handles, steel corners, the cabinet's stencil, and the set list gaffered to the floor in front of it
+      [-1, 1].forEach(function (s) { mesh(w, rbox(0.012, 0.05, 0.14, 0.004, 1), 'chrome', s * 0.305, 0.2, -0.05); mesh(w, rbox(0.02, 0.025, 0.11, 0, 0), 'blackSteel', s * 0.312, 0.185, -0.05);
+        [[0.0, 0.25], [0.0, -0.25], [0.36, -0.25]].forEach(function (c) { mesh(w, rbox(0.05, 0.05, 0.05, 0.012, 1), 'chrome', s * 0.29, c[0] + 0.02, c[1] + (c[1] > 0 ? -0.02 : 0.02)); }); });
+      decal(w, 0.3, 0.07, words('WEDGE ' + (i + 1) + ' · MIX ' + (i + 3), 'rgba(236,236,228,0.9)', null, FONT_STENCIL, {}), 0, 0.3, -0.252, 0, Math.PI, 0, { res: 400 });
+      decal(w, 0.24, 0.32, function (x, ww, hh) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, ww, hh); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(hh * 0.075) + 'px ' + FONT_BOLD;
+        ['MOOSE ELBOW', '1 OVERTURE', '2 THUNDERHEAD', '3 POWER PLAY', '4 ZAMBONI BLUES', '5 STAGE FRIGHT', '6 ENCORE?'].forEach(function (l, j) { x.fillText(l, ww * 0.08, hh * (0.12 + j * 0.12)); });
+        x.fillStyle = 'rgba(17,18,20,0.92)'; x.fillRect(0, 0, ww, hh * 0.06); x.fillRect(0, hh * 0.94, ww, hh * 0.06); wear(x, ww, hh, 0.8); }, rr(-0.1, 0.1), 0.012, 0.45, -Math.PI / 2, 0, Math.PI + rr(-0.15, 0.15), { opaque: true, res: 420 });
       blob(w, 0.7, 0.6, 0, 0, 0, 0, 0.6);
     });
     // pyro pots (black boxes with a nozzle and a fuse lead) along the front of the amp wall
@@ -2145,11 +2578,19 @@ function build(THREE, opts) {
       var id = 'pyro-pot-' + (i + 1), pc = piece(id, null, P(q[0], 0, -3.85)), g = pc.group;
       mesh(g, rbox(0.25, 0.12, 0.25, 0.015, 1), 'paintBlack', 0, 0.06, 0); mesh(g, cyl(0.04, 0.05, 0.05, 10), 'steelDark', 0, 0.14, 0);
       decal(g, 0.2, 0.05, words('PYRO', '#111', '#f2c81c', FONT_BOLD, {}), 0, 0.06, 0.128, 0, 0, 0, { opaque: true });
+      // a mortar tube in its steel cage, the firing lead's plug, a warning card and a red flag on a wire
+      mesh(g, cyl(0.035, 0.035, 0.16, 12, true), 'steelDark', 0, 0.2, 0); mesh(g, torus(0.036, 0.006, 4, 12), 'chrome', 0, 0.28, 0, Math.PI / 2);
+      for (var cg2 = 0; cg2 < 4; cg2++) { var ca = cg2 * Math.PI / 2 + Math.PI / 4; mesh(g, barGeo([Math.cos(ca) * 0.11, 0.12, Math.sin(ca) * 0.11], [Math.cos(ca) * 0.08, 0.34, Math.sin(ca) * 0.08], 0.005, 4), 'paintBlack'); }
+      mesh(g, torus(0.08, 0.005, 4, 16), 'paintBlack', 0, 0.34, 0, Math.PI / 2);
+      decal(g, 0.18, 0.1, words('DANGER · 1.4G\nEXPLOSIVE · KEEP 3 M', '#fff', '#c8201e', FONT_BOLD, {}), 0.127, 0.06, 0, 0, Math.PI / 2, 0, { opaque: true, res: 400 });
+      decal(g, 0.25, 0.04, function (x, w, h) { x.fillStyle = '#e2b21c'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; for (var k = -2; k < 12; k++) { x.beginPath(); x.moveTo(k * h * 1.4, h); x.lineTo(k * h * 1.4 + h * 0.7, h); x.lineTo(k * h * 1.4 + h * 1.4, 0); x.lineTo(k * h * 1.4 + h * 0.7, 0); x.fill(); } }, 0, 0.121, 0.0, -Math.PI / 2, 0, 0, { opaque: true, res: 300 });
+      mesh(g, cyl(0.002, 0.002, 0.45, 3, true), 'chrome', -0.1, 0.225, -0.1); decal(g, 0.08, 0.05, words('', '#000', '#c8201e', FONT_BOLD, { wear: false }), -0.06, 0.42, -0.1, 0, 0, 0, { opaque: true, side: THREE.DoubleSide, res: 300 });
+      mesh(g, rbox(0.04, 0.03, 0.06, 0.006, 1), 'paintRed', 0, 0.03, -0.14);
       mesh(g, tube([[0, 0.03, -0.12], [0.1, 0.01, -0.3], [0.5, 0.01, -0.35]], 0.006, 5, 8), 'cable');
       carry(id, [q[0], 0, -3.85, 0], q[2], mm('9:50') + i * 8, 40, { via: q[1], cy: 0.5, how: 'carried on and set in front of the amplifier wall (Sparky\'s, checked twice)', who: ['props'] });
     });
     // floor cable runs of the concert, run out from the wings and taped (each revealed along its length as it is laid)
-    var cpc = piece('cables-a2', P(0, 0, 0), P(0, 0, 0)), cg = cpc.group;
+    var cpc = piece('cables-a2', P(0, 0, 0), P(0, 0, 0)), cg = cpc.group; cpc.freezeExtra = true;
     var cruns = [[[-3.4, -2.0], [-2.0, -1.8], [-0.4, -1.9], [0.0, -2.0]], [[3.4, -2.0], [2.0, -1.85], [0.4, -1.9]], [[-9.6, -0.9], [-8.2, -0.9], [-6.0, 0.7], [-4.6, 0.95], [-4.1, 1.0]], [[9.6, 0.4], [8.0, 0.6], [5.5, 0.95], [4.1, 1.0]]];
     cruns.forEach(function (r, i) {
       var before = cg.children.length; floorCable(cg, r, 0.012, 0.013); var made = cg.children.slice(before);
@@ -2165,6 +2606,7 @@ function build(THREE, opts) {
       for (var j = 0; j < 3; j++) { var a = j * 2.094; mesh(ms, barGeo([0, 0.12, 0], [Math.cos(a) * 0.25, 0.005, Math.sin(a) * 0.25], 0.007, 5), 'paintBlack'); }
       mesh(ms, cyl(0.009, 0.009, 1.35, 6), 'paintBlack', 0, 0.7, 0); mesh(ms, barGeo([0, 1.35, 0], [0, 1.55, 0.45], 0.007, 5), 'paintBlack');
       mesh(ms, lathe('mic', [[0, -0.1], [0.012, -0.09], [0.016, 0.0], [0.025, 0.03], [0.026, 0.07], [0, 0.09]], 12), 'paintBlack', 0, 1.53, 0.5, 1.2, 0, 0);
+      mesh(ms, tube([[0, 1.47, 0.44], [0.015, 1.42, 0.3], [0.015, 1.36, 0.05], [0.015, 0.9, 0.012], [0.015, 0.16, 0.0], [0.09, 0.006, -0.12], [0.5, 0.006, -0.6], [0.9, 0.006, -1.05]], 0.004, 4, 24), 'cable');   // its lead, clipped down the stand and off the back
       ms.rotation.x = Math.PI / 2; ms.position.y = 0.02;
       atT(function (T) { var u = smooth((T - mm('10:40') - i * 5) / 6); ms.rotation.x = (1 - u) * Math.PI / 2; ms.position.y = 0.02 * (1 - u); });
     });
@@ -2177,6 +2619,9 @@ function build(THREE, opts) {
     mesh(g, cyl(0.038, 0.038, 0.025, 16), 'rubberBlack', 0, 0.033, 0);
     mesh(g, cyl(0.01, 0.01, 1.5, 8), 'paintBlack', 0, 0.77, 0);
     mesh(g, lathe('mic', [[0, -0.1], [0.012, -0.09], [0.016, 0.0], [0.025, 0.03], [0.026, 0.07], [0, 0.09]], 12), 'paintBlack', 0, 1.55, 0.03, 0.4, 0, 0);
+    mesh(g, cyl(0.038, 0.038, 0.025, 16), 'paintBlack', 0.06, 0.033, 0.07); mesh(g, rbox(0.09, 0.004, 0.03, 0, 0), 'paintWhite', 0.06, 0.047, 0.07, 0, 0.5, 0);   // the puck, taped to the base
+    mesh(g, tube([[0, 1.5, 0.0], [0.012, 1.2, -0.01], [0.012, 0.1, -0.01], [0.05, 0.006, -0.15], [0.3, 0.006, -0.6], [0.6, 0.006, -1.2]], 0.0045, 4, 18), 'cable');
+    [[0.2, -0.4], [0.45, -0.9]].forEach(function (tq) { mesh(g, rbox(0.05, 0.004, 0.18, 0, 0), 'tapeBlack', tq[0], 0.01, tq[1], 0, 0.4, 0); });
     arrive('mic-stand', [12.5, 0, 4.9], [[6.0, 0, 4.9]], [4.0, 0, 5.55], mm('9:00'), 30, ['props'], 'carried on and set in front of the curtain line, a hockey puck taped to its base');
   })();
   // ---- the lectern: in the stage-left wing (it is set in the dark after Stage Fright: api.setLectern(1))
@@ -2210,8 +2655,8 @@ function build(THREE, opts) {
   // ---- Act One: rubber walkway mats over the ice from the dock (rolled up and carried off in the interval)
   function rollPiece(id, w, d, x, z, ry, matName, a1, t0, dur, toWing) {
     var pc = piece(id, a1 ? P(x, 0, z, 0, ry, 0) : null, a1 ? null : P(x, 0, z, 0, ry, 0)), g = pc.group;
-    var flat = mesh(g, rbox(w, 0.012, d, 0.004, 1), matName, 0, 0.012, 0); flat.userData.live = true; flat.castShadow = false;
-    var roll = mesh(g, cyl(0.09, 0.09, d, 16), matName, 0, 0.09, 0, Math.PI / 2, 0, 0); roll.userData.live = true;
+    var flat = mesh(g, rbox(w, 0.012, d, 0.004, 1), matName, 0, 0.012, 0); flat.userData.live = true; flat.userData.freeze = true; flat.castShadow = false;
+    var roll = mesh(g, cyl(0.09, 0.09, d, 16), matName, 0, 0.09, 0, Math.PI / 2, 0, 0); roll.userData.live = true; roll.userData.freeze = true;
     function set(u) {                                                         // u 0 laid .. 1 rolled (the roll at the -x end)
       var ww = Math.max(0.001, w * (1 - u)); flat.scale.x = ww / w; flat.position.x = w / 2 - ww / 2; flat.visible = u < 0.999;
       roll.position.x = w / 2 - ww; var r = 0.5 + u; roll.scale.set(r, 1, r); roll.position.y = 0.09 * r;
@@ -2233,7 +2678,14 @@ function build(THREE, opts) {
   rollPiece('a1-mat-1', 5.0, 1.2, -4.6, 1.6, 20, 'rubberMat', true, mm('0:50'), 50, [-12.0, 2.0]);
   rollPiece('a1-mat-2', 4.0, 1.2, 4.0, 3.4, -8, 'rubberMat', true, mm('1:30'), 50, [12.5, 3.6]);
   // ---- Act Two: black dance vinyl rolled out under the band (after the scaffold is gone, before the risers come)
-  std('vinylBlack', { color: 0x141416, roughness: 0.35, metalness: 0, map: WEAR.map, normalMap: WEAR.normalMap, normalScale: new THREE.Vector2(0.15, 0.15), envMapIntensity: 0.8 });
+  // the tour's dance vinyl: black, scuffed, with forty-six towns' confetti trodden into it and old spike tape (tiles a metre)
+  var VINYL = proc('vinylConfetti', [256, 256], function (x, w, h) {
+    x.fillStyle = '#1b1b1f'; x.fillRect(0, 0, w, h); grime(x, w, h, { n: 900, a: 0.06, rgb: '255,255,255', s: 1.5, blots: 14, blotA: 0.05, scratches: 50, scratchRgb: '150,150,155', scratchA: 0.2, scratchL: 40 });
+    for (var i = 0; i < 150; i++) { x.save(); x.translate(rr(0, w), rr(0, h)); x.rotate(rr(0, 3.14)); x.fillStyle = pick(['#d8d8d8', '#c0c8ff', '#ffd34a', '#ff5aa8', '#7fd4ff', '#c0c0c0', '#e8b0ff']); x.globalAlpha = rr(0.45, 0.95); x.fillRect(-1.6, -1, 3.2, 2); x.restore(); }
+    for (i = 0; i < 4; i++) { x.save(); x.translate(rr(0, w), rr(0, h)); x.rotate(rr(0, 3.14)); x.fillStyle = pick(['rgba(236,236,228,0.5)', 'rgba(226,178,28,0.5)']); x.fillRect(-8, -2, 16, 4); x.restore(); }
+  });
+  VINYL.map.repeat.set(1, 1);
+  std('vinylBlack', { color: 0xffffff, roughness: 0.35, metalness: 0, map: VINYL.map, normalMap: WEAR.normalMap, normalScale: new THREE.Vector2(0.15, 0.15), envMapIntensity: 0.8 });
   rollPiece('a2-vinyl-1', 11.0, 1.7, 0, -2.75, 0, 'vinylBlack', false, mm('7:14'), 34, [-12.5, -2.75]);
   rollPiece('a2-vinyl-2', 11.0, 1.7, 0, -4.4, 0, 'vinylBlack', false, mm('7:20'), 34, [-12.5, -4.4]);
   (function () {                                                              // the vinyl's taped seams
@@ -2309,8 +2761,9 @@ function build(THREE, opts) {
     var pc = piece('gong', null, P(1.9, 0, -4.0)), g = pc.group;
     mesh(g, barGeo([-0.55, 0, 0], [-0.55, 1.35, 0], 0.02, 8), 'paintBlack'); mesh(g, barGeo([0.55, 0, 0], [0.55, 1.35, 0], 0.02, 8), 'paintBlack'); mesh(g, barGeo([-0.6, 1.35, 0], [0.6, 1.35, 0], 0.022, 8), 'paintBlack');
     [-0.55, 0.55].forEach(function (lx) { mesh(g, rbox(0.06, 0.04, 0.5, 0.01, 1), 'paintBlack', lx, 0.02, 0); });
-    var disc = mesh(g, lathe('gong', [[0, 0.01], [0.08, 0.012], [0.1, 0.0], [0.42, -0.006], [0.46, 0.02], [0.47, 0.03], [0.45, 0.035]], 40), 'brass', 0, 0.82, 0, Math.PI / 2, 0, 0);
+    var disc = mesh(g, lathe('gong2', [[0, 0.01], [0.08, 0.012], [0.1, 0.0], [0.42, -0.006], [0.46, 0.02], [0.47, 0.03], [0.45, 0.035], [0.44, 0.026], [0.41, 0.0], [0.1, -0.01], [0.08, 0.002], [0, 0.0]], 40), 'brass', 0, 0.82, 0, Math.PI / 2, 0, 0);
     [-0.25, 0.25].forEach(function (lx) { mesh(g, cyl(0.004, 0.004, 0.3, 4, true), 'paintBlack', lx, 1.15, 0, 0, 0, lx > 0 ? -0.5 : 0.5); });
+    mesh(g, cyl(0.012, 0.012, 0.5, 6), 'woodBrown', 0.42, 0.25, 0.12, 0.3, 0, 0.5); mesh(g, sph(0.05, 10, 8), 'drumHead', 0.5, 0.48, 0.18);       // its beater, leaning
     arrive('gong', [13.0, 0, -2.4], [[2.0, 0, -2.4]], [1.9, 0, -4.0], mm('8:30'), 60, ['props'], 'carried on in its frame and set behind the kit');
   })();
 
@@ -2455,7 +2908,7 @@ function build(THREE, opts) {
   });
   // the prop table: stays, becomes monitor world (its sign board flips; a mixer is carried to it)
   (function () {
-    var pc = hpiece('hd-proptable', -0.8, PF, -0.6, 0), g = pc.group;
+    var pc = hpiece('hd-proptable', -0.8, PF, -0.6, 0), g = pc.group; pc.freezeExtra = true;
     foldingTable(g, 2.0, 0.75, 0.76);
     decal(g, 1.9, 0.68, function (x, w, h) { x.strokeStyle = 'rgba(240,240,235,0.9)'; x.lineWidth = 4; x.fillStyle = 'rgba(240,240,235,0.9)'; x.font = 'bold 14px ' + FONT_NARROW;
       [['CROWN', 0.05, 0.1, 0.25, 0.3], ['GAVEL', 0.35, 0.1, 0.2, 0.25], ['XMAS LTS', 0.6, 0.1, 0.32, 0.35], ['FLASHLIGHT', 0.05, 0.55, 0.3, 0.3], ['PUCK', 0.4, 0.6, 0.12, 0.2]].forEach(function (b) { x.strokeRect(b[1] * w, b[2] * h, b[3] * w, b[4] * h); x.fillText(b[0], b[1] * w + 4, (b[2] + b[4]) * h - 6); }); }, 0, 0.781, 0, -Math.PI / 2, 0, 0, { res: 260 });
@@ -2463,9 +2916,10 @@ function build(THREE, opts) {
     mesh(g, cyl(0.035, 0.035, 0.25, 10), 'paintBlack', -0.55, 0.81, 0.15, 0, 0, Math.PI / 2);
     cardboard(g, 0.45, 0.78, -0.1, 0.1, 0.4, 0.22, 0.3, 'XMAS LIGHTS');
     // the sign: two faces on one board, turned at 1:00
-    var sb = grp(g, 'sign', 0, 1.1, -0.36); sb.userData.live = true;
-    decal(sb, 1.6, 0.3, words('PROPS · IF IT ISN\'T YOURS DON\'T TOUCH IT', '#111', '#f6f4ec', FONT_BOLD, {}), 0, 0, 0.012, 0, 0, 0, { opaque: true });
-    decal(sb, 1.6, 0.3, words('MONITOR WORLD · DO NOT TOUCH THIS EITHER', '#111', '#ffd34a', FONT_BOLD, {}), 0, 0, -0.012, 0, Math.PI, 0, { opaque: true });
+    var sb = grp(g, 'sign', 0, 1.1, -0.36); sb.userData.live = true; sb.userData.freeze = true;
+    // (the house is at -z: Act One shows it PROPS; the turn at 1:00 shows it MONITOR WORLD)
+    decal(sb, 1.6, 0.3, words('MONITOR WORLD · DO NOT TOUCH THIS EITHER', '#111', '#ffd34a', FONT_BOLD, {}), 0, 0, 0.012, 0, 0, 0, { opaque: true });
+    decal(sb, 1.6, 0.3, words('PROPS · IF IT ISN\'T YOURS DON\'T TOUCH IT', '#111', '#f6f4ec', FONT_BOLD, {}), 0, 0, -0.012, 0, Math.PI, 0, { opaque: true });
     mesh(sb, rbox(1.64, 0.34, 0.02, 0.005, 1), 'ply', 0, 0, 0);
     [-0.7, 0.7].forEach(function (lx) { mesh(g, cyl(0.012, 0.012, 0.36, 6), 'steelDark', lx, 0.94, -0.36); });
     atT(function (T) { sb.rotation.y = Math.PI * smooth((T - mm('1:00')) / 8); });
@@ -2497,7 +2951,7 @@ function build(THREE, opts) {
   // an A-frame ladder in the house-right corner of the pit: Act Two folded and laid along the wall
   (function () {
     var pc = hpiece('hd-ladder-1', -9.05, PF, -2.4, 32), g = pc.group;
-    var lad = grp(g, 'ladder'); lad.userData.live = true;
+    var lad = grp(g, 'ladder'); lad.userData.live = true; lad.userData.freeze = true;
     var legA = grp(lad, 'front', 0, 0, 0), legB = grp(lad, 'back', 0, 0, 0);
     [[legA, 1], [legB, -1]].forEach(function (L) {
       [-0.25, 0.25].forEach(function (sx) { mesh(L[0], rbox(0.05, 1.0, 0.025, 0.006, 1), 'woodBrown', sx, 0.5, 0); });
@@ -2518,11 +2972,16 @@ function build(THREE, opts) {
   [['hd-rack-1', -5.2, -2.0, 70, 8.0, -2.4, 90], ['hd-rack-2', -1.6, -3.0, 0, 8.0, -0.95, 90]].forEach(function (r, i) {
     var pc = hpiece(r[0], r[1], PF, r[2], r[3]), g = pc.group;
     garmentRack(g, 1.4, 0.95, i ? [0xb3262b, 0xb3262b, 0x2a5db0, 0xe8e2cf, 0x2a5db0, 0xb3262b] : [0x1c1c20, 0x5a2a7a, 0xe9e0c8, 0x161618, 0x6a1f2b, 0x2b2b30]);
-    var sb = grp(g, 'sign', 0, 1.15, 0); sb.userData.live = true;
-    decal(sb, 1.1, 0.22, words('WARDROBE · HANDS OFF', '#111', '#f6f4ec', FONT_BOLD, {}), 0, 0, 0.012, 0, 0, 0, { opaque: true });
+    var sb = grp(g, 'sign', 0, 1.15, 0); sb.userData.live = true; sb.userData.freeze = true;
+    decal(sb, 1.1, 0.22, words('WARDROBE · HANDS OFF', '#111', '#f6f4ec', FONT_BOLD, {}), 0, 0, -0.012, 0, Math.PI, 0, { opaque: true });   // (the house is at -z in Act One: it reads WARDROBE; turned, the merch side faces the pit)
     var mm1 = decalMat(1.1, 0.22, words('TOUR MERCH · $20 · SIGNED BY NOBODY', '#ffffff', '#c22a22', FONT_BOLD, { wear: false }), { opaque: true, basic: true });
-    var back = mesh(sb, plane(1.1, 0.22), mm1, 0, 0, -0.012, 0, Math.PI, 0); back.userData.lamp = true;
+    var back = mesh(sb, plane(1.1, 0.22), mm1, 0, 0, 0.012, 0, 0, 0); back.userData.lamp = true;
     mesh(sb, rbox(1.14, 0.26, 0.02, 0.005, 1), 'ply', 0, 0, 0);
+    // under the sign on its merch side: the price board, hung by two cords (it turns with the sign)
+    mesh(sb, barGeo([-0.56, 0.0, 0.06], [-1.0, 0.0, 0.06], 0.008, 5), 'chrome'); [-0.64, -0.96].forEach(function (lx) { mesh(sb, cyl(0.002, 0.002, 0.08, 3, true), 'cable', lx, -0.04, 0.06); });
+    mesh(sb, rbox(0.44, 0.27, 0.012, 0.004, 1), 'ply', -0.8, -0.215, 0.06);
+    decal(sb, 0.41, 0.24, function (x, w, h) { x.fillStyle = '#16181c'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2f1ea'; x.font = 'bold ' + Math.round(h * 0.13) + 'px "Segoe Print", "Comic Sans MS", cursive';
+      ['T-SHIRT ........ $20', 'HOODIE ......... $45', 'TOQUE .......... $15', 'FOAM ELBOW ..... $8', 'CASH ONLY · NO CHANGE'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.2 + j * 0.18)); }); wear(x, w, h, 0.5); }, -0.8, -0.215, 0.067, 0, 0, 0, { opaque: true, res: 300 });
     var e = lamp(r[0], sb, { mesh: back, channel: 134, kind: 'sign', color: 0xffffff, level: 0 });
     atT(function (T) { sb.rotation.y = Math.PI * smooth((T - mm('2:40') - i * 10) / 6); });
     var keys = [[0, r[1], r[2], r[3]], [mm('2:00') + i * 15, r[1], r[2], r[3]], [mm('2:20') + i * 15, r[1] + 1.0, -1.0, 90], [mm('2:50') + i * 15, r[4], -1.0, 90], [mm('3:00') + i * 15, r[4], r[5], r[6]]];
@@ -2594,11 +3053,11 @@ function build(THREE, opts) {
   // clamp work lights on the riser tops: on the stage in Act One (131); turned up at the ceiling, in colour, Act Two (132)
   [[X1, -9, 'hd-work-3', 0xff3aa0], [X1, 9, 'hd-work-4', 0x3a8bff], [X2, -12, 'hd-work-5', 0x3a8bff], [X2, 12, 'hd-work-6', 0xff3aa0]].forEach(function (w) {
     var p = polar(w[0].riserR - 0.09, w[1]), ry = faceStage(p[0], p[1]);
-    var pc = hpiece(w[2], p[0], w[0].y + 0.2, p[1], ry), g = pc.group;            // clamped to the riser's face
+    var pc = hpiece(w[2], p[0], w[0].y + 0.2, p[1], ry), g = pc.group; pc.freezeExtra = true;           // clamped to the riser's face
     mesh(g, rbox(0.1, 0.16, 0.04, 0.01, 1), 'steelDark', 0, 0.03, -0.06);
-    var yoke = grp(g, 'yoke', 0, 0.1, 0); yoke.userData.live = true;
+    var yoke = grp(g, 'yoke', 0, 0.1, 0); yoke.userData.live = true; yoke.userData.freeze = true;
     mesh(yoke, barGeo([-0.14, 0, 0], [-0.14, 0.12, 0], 0.008, 5), 'blackSteel'); mesh(yoke, barGeo([0.14, 0, 0], [0.14, 0.12, 0], 0.008, 5), 'blackSteel'); mesh(yoke, barGeo([-0.14, 0, 0], [0.14, 0, 0], 0.008, 5), 'blackSteel');
-    var head = grp(yoke, 'head', 0, 0.12, 0);
+    var head = grp(yoke, 'head', 0, 0.12, 0); head.userData.live = true; head.userData.freeze = true;      // it tilts (4:40): merged in itself, not into the yoke
     mesh(head, rbox(0.26, 0.2, 0.12, 0.02, 2), 'paintYellow', 0, 0, 0);
     var lm = keep(new THREE.MeshBasicMaterial({ color: 0xfff0d0, toneMapped: false })), lens = new THREE.Mesh(plane(0.2, 0.14), lm); lens.position.z = 0.062; lens.userData.lamp = true; head.add(lens);
     for (var gr = 0; gr < 4; gr++) mesh(head, rbox(0.21, 0.005, 0.005, 0.001, 1), 'blackSteel', 0, -0.05 + gr * 0.033, 0.07);
@@ -2631,6 +3090,24 @@ function build(THREE, opts) {
     lamp('hd-foh-lamp', g, { mesh: lampHead, kind: 'desk', color: 0xff9a40, level: 0.9, glow: 0.4 });
     decal(g, 0.9, 0.16, words('FOH · WINTER THUNDER TOUR', '#7fd4ff', '#0b0c10', FONT_BOLD, { wear: false }), 0, 0.65, 0.212, 0, 0, 0, { opaque: true });
     mesh(g, rbox(1.3, 0.3, 0.01, 0.003, 1), 'velourBlack', 0, 0.62, 0.21);
+    // ---- the position, dressed: a rack case under the desk (its gear's faces and lights), a second screen (the lighting
+    //      desk's), a talkback mic on a gooseneck, a laptop, gaffer and a coffee, the stool beside it, the snake and its leads
+    //      run along the riser's foot (everything stays inside the 0.45 m against the riser)
+    mesh(g, rbox(0.56, 0.5, 0.4, 0.012, 1), 'caseABS', -0.3, 0.27, -0.0); mesh(g, rbox(0.58, 0.02, 0.42, 0, 0), 'alu', -0.3, 0.52, 0);
+    decal(g, 0.5, 0.42, function (x, w, h) { x.fillStyle = '#16171a'; x.fillRect(0, 0, w, h); for (var i = 0; i < 5; i++) { var y0 = i * h / 5; x.fillStyle = i % 2 ? '#2a2c30' : '#1f2125'; x.fillRect(2, y0 + 2, w - 4, h / 5 - 4); x.fillStyle = '#888'; x.fillRect(4, y0 + 4, 3, 3); x.fillRect(w - 7, y0 + 4, 3, 3);
+      for (var k = 0; k < 8; k++) { x.fillStyle = pick(['#40e060', '#40e060', '#ffd040', '#30a0ff', '#333']); x.fillRect(w * 0.3 + k * 5, y0 + h / 10 - 1, 3, 3); } x.fillStyle = '#ccc'; x.font = '6px ' + FONT_NARROW; x.fillText(pick(['DIGI-VERB', 'COMP x8', 'GEQ 31', 'STAGE BOX', 'UPS']), 10, y0 + h / 10 + 2); } }, -0.3, 0.27, 0.202, 0, 0, 0, { opaque: true, emissive: 0.6, res: 300 });
+    var scr2 = grp(g, 'second screen', -0.42, 0.83, -0.13, 0.2);
+    mesh(scr2, rbox(0.4, 0.27, 0.03, 0.01, 1), 'paintBlack', 0, 0.2, 0, -0.12); mesh(scr2, cyl(0.015, 0.015, 0.08, 6), 'paintBlack', 0, 0.05, -0.02); mesh(scr2, rbox(0.16, 0.01, 0.12, 0.003, 1), 'paintBlack', 0, 0.005, -0.02);
+    decal(scr2, 0.37, 0.24, function (x, w, h) { x.fillStyle = '#0c0f16'; x.fillRect(0, 0, w, h); for (var i = 0; i < 12; i++) { x.fillStyle = pick(['#ff3aa0', '#3a8bff', '#ffa040', '#9a40ff']); x.fillRect(4 + (i % 6) * (w - 8) / 6, 6 + Math.floor(i / 6) * h * 0.3, (w - 8) / 6 - 3, h * 0.24); } x.fillStyle = '#7fd4ff'; x.font = 'bold 8px ' + FONT_NARROW; x.fillText('CUE 47.5 · ENCORE · GO', 4, h - 6); }, 0, 0.2, 0.017, -0.12, 0, 0, { opaque: true, emissive: 0.6, res: 400 });
+    mesh(g, tube([[0.3, 0.83, -0.16], [0.3, 0.98, -0.12], [0.26, 1.06, -0.02], [0.22, 1.05, 0.05]], 0.005, 5, 10), 'chrome'); mesh(g, cyl(0.012, 0.016, 0.07, 8), 'paintBlack', 0.22, 1.04, 0.08, 1.2, 0, 0);
+    mesh(g, cyl(0.04, 0.045, 0.02, 12), 'paintBlack', 0.3, 0.835, -0.16); mesh(g, rbox(0.03, 0.012, 0.03, 0, 0), 'paintRed', 0.36, 0.84, -0.1);
+    mesh(g, torus(0.04, 0.018, 6, 12), 'tapeBlack', 0.52, 0.84, 0.14, Math.PI / 2); mesh(g, cyl(0.04, 0.032, 0.12, 10), 'plasticWhite', -0.58, 0.885, 0.13); mesh(g, cyl(0.041, 0.041, 0.012, 10), 'paintBlack', -0.58, 0.95, 0.13);
+    var st2 = grp(g, 'stool', 0.95, 0, 0.0);
+    mesh(st2, cyl(0.17, 0.16, 0.06, 16), 'vinyl', 0, 0.74, 0); mesh(st2, cyl(0.02, 0.02, 0.7, 8), 'chrome', 0, 0.38, 0); mesh(st2, torus(0.15, 0.01, 5, 16), 'chrome', 0, 0.3, 0, Math.PI / 2);
+    for (var sl3 = 0; sl3 < 4; sl3++) { var sa3 = sl3 * Math.PI / 2 + 0.4; mesh(st2, barGeo([0, 0.2, 0], [Math.cos(sa3) * 0.2, 0.01, Math.sin(sa3) * 0.2], 0.01, 5), 'chrome'); }
+    mesh(g, tube([[-0.5, 0.75, -0.18], [-0.6, 0.3, -0.19], [-0.7, 0.015, -0.18], [-1.3, 0.015, -0.17], [-1.75, 0.015, -0.12]], 0.018, 6, 16), 'cable');
+    mesh(g, tube([[0.1, 0.75, -0.18], [0.0, 0.3, -0.19], [-0.6, 0.012, -0.12], [-1.7, 0.012, -0.08]], 0.01, 5, 14), 'cable');
+    [-1.0, -1.5].forEach(function (tx) { mesh(g, rbox(0.06, 0.004, 0.16, 0, 0), 'tapeBlack', tx, 0.035, -0.14); });
     // its route: out of the pit door, across the pit, up the house-left side aisle, along the cross aisle to the middle
     var route = [[DOOR_UNDER[0], DOOR_UNDER[1]], [-4.1, -1.0], [-4.1, -3.9], [8.4, -3.9]];
     for (var R = 19.6; R <= 32.6; R += 1.3) route.push(polar(R, 30.7));
@@ -2664,20 +3141,30 @@ function build(THREE, opts) {
   atT(function (T) { var u = smooth((T - mm('12:30')) / 40); if (api.autoHouseLights !== false) HMOVERS.forEach(function (e) { e.set(null, u * 0.85); }); });
 
   /* ---------------------------------------------------------------- banners that unroll: pros, truss ends, side walls */
+  var BANNER_MAT = {};
   function rollBanner(id, parent, w, h, paint, x, yTop, z, ry, o) {
     o = o || {};
-    var pc = hpiece(id, x, yTop, z, ry), g = pc.group;
-    var c = decalMat(w, h, paint, { opaque: true, res: o.res || 80, side: THREE.DoubleSide }); c.polygonOffset = false;
-    c.emissive = new THREE.Color(0xffffff); c.emissiveMap = c.map; c.emissiveIntensity = 0.35;           // lit by the house's wash
-    var tex = c.map; tex.wrapT = THREE.ClampToEdgeWrapping;
+    var pc = hpiece(id, x, yTop, z, ry), g = pc.group; pc.freezeExtra = true;
+    // banners of one design share one printed material (o.key); the unrolling is done in the cloth's UVs, not the texture's
+    var c = o.key && BANNER_MAT[o.key];
+    if (!c) {
+      c = decalMat(w, h, paint, { opaque: true, res: o.res || 80, side: THREE.DoubleSide }); c.polygonOffset = false;
+      c.emissive = new THREE.Color(0xffffff); c.emissiveMap = c.map; c.emissiveIntensity = 0.35;         // lit by the house's wash
+      c.map.wrapT = THREE.ClampToEdgeWrapping; if (o.key) BANNER_MAT[o.key] = c;
+    }
     var geo = new THREE.PlaneGeometry(w, 1, 12, 1); geo.translate(0, -0.5, 0); keep(geo);
     var P_ = geo.attributes.position; for (var i = 0; i < P_.count; i++) P_.setZ(i, Math.sin(P_.getX(i) * 3.1) * 0.02); geo.computeVertexNormals();
-    var cloth = mesh(g, geo, c, 0, 0, 0); cloth.userData.live = true; cloth.castShadow = false;
+    var UV = geo.attributes.uv, lowRow = []; for (i = 0; i < UV.count; i++) if (P_.getY(i) < -0.5) lowRow.push(i);
+    var cloth = mesh(g, geo, c, 0, 0, 0); cloth.userData.live = true; cloth.userData.freeze = true; cloth.castShadow = false;
     mesh(g, cyl(0.03, 0.03, w + 0.2, 10), 'blackSteel', 0, 0.03, 0, 0, 0, Math.PI / 2);
-    var roll = grp(g, 'roll'); roll.userData.live = true; mesh(roll, cyl(o.rollR || 0.08, o.rollR || 0.08, w + 0.04, 16), c, 0, 0, 0, 0, 0, Math.PI / 2);
+    // its rigging: two lines up from the pipe's ends to the steel, a shackle each, grommets and ties along the head
+    [-1, 1].forEach(function (s) { mesh(g, cyl(0.004, 0.004, 1.6, 4, true), 'blackSteel', s * (w / 2 + 0.06), 0.83, 0); mesh(g, torus(0.025, 0.006, 4, 10), 'galv', s * (w / 2 + 0.06), 0.06, 0, 0, Math.PI / 2, 0); });
+    for (var gi = 0; gi < Math.max(3, Math.round(w / 0.5)); gi++) { var gx = -w / 2 + 0.08 + gi * (w - 0.16) / (Math.max(3, Math.round(w / 0.5)) - 1); mesh(g, torus(0.03, 0.004, 3, 6), 'cable', gx, 0.0, 0.0, 0, 0, 0); }
+    var roll = grp(g, 'roll'); roll.userData.live = true; roll.userData.freeze = true; mesh(roll, cyl(o.rollR || 0.08, o.rollR || 0.08, w + 0.04, 16), c, 0, 0, 0, 0, 0, Math.PI / 2);
+    mesh(roll, cyl((o.rollR || 0.08) + 0.006, (o.rollR || 0.08) + 0.006, 0.05, 12), 'blackSteel', w / 2 + 0.01, 0, 0, 0, 0, Math.PI / 2); mesh(roll, cyl((o.rollR || 0.08) + 0.006, (o.rollR || 0.08) + 0.006, 0.05, 12), 'blackSteel', -w / 2 - 0.01, 0, 0, 0, 0, Math.PI / 2);   // its end caps (the hem bar)
     pc.setDrawn = function (u) {
       u = Math.max(0.0, Math.min(1, u)); var hh = Math.max(0.001, h * u);
-      cloth.scale.y = hh; cloth.visible = u > 0.002; tex.repeat.set(1, u || 0.0001); tex.offset.set(0, 1 - u);
+      cloth.scale.y = hh; cloth.visible = u > 0.002; lowRow.forEach(function (k) { UV.setY(k, 1 - u); }); UV.needsUpdate = true;
       roll.position.y = -hh - (o.rollR || 0.08); var r = 1 - u * 0.75; roll.scale.set(1, r, r);
     };
     pc.setDrawn(0);
@@ -2704,7 +3191,7 @@ function build(THREE, opts) {
   }, 0, 13.74, -0.27, 180, { res: 70, rollR: 0.1 }), mm('8:00'), 20]);
   // the trusses' long banners (follow their truss down, then fall open)
   [['hd-banner-L', 10.2], ['hd-banner-R', -10.2]].forEach(function (b) {
-    var pc = rollBanner(b[0], HOUSE, 1.2, 3.6, tourBanner('WINTER THUNDER', 'STOP 47', '#101425', '#24306a'), b[1], 15.74 - 0.25, -6.7, b[1] > 0 ? -90 : 90, { res: 120 });
+    var pc = rollBanner(b[0], HOUSE, 1.2, 3.6, tourBanner('WINTER THUNDER', 'STOP 47', '#101425', '#24306a'), b[1], 15.74 - 0.25, -6.7, b[1] > 0 ? -90 : 90, { res: 120, key: 'truss' });
     htrack(b[0], [[0, b[1], -6.7, b[1] > 0 ? -90 : 90], [1, b[1], -6.7, b[1] > 0 ? -90 : 90]], ['lx-head'], 'rides its truss down, then falls open',
       { fn: function (T, p) { p.group.position.y = lerp(15.74, 9.24, smooth((T - mm('5:00')) / 150)) - 0.25; } });
     BANNERS.push([pc, mm('7:35'), 12]);
@@ -2718,7 +3205,7 @@ function build(THREE, opts) {
       var top = floorY(x + inward[0] * 1.2, z + inward[1] * 1.2) + 3.3 + 5.2;
       var ry = Math.atan2(inward[0], inward[1]) / DEG;
       var names = [['WINTER THUNDER', '#141a3a', '#3a1450'], ['SASKATCHEWAN', '#3a1010', '#141a3a'], ['MOOSE ELBOW', '#10302a', '#141a3a'], ['STOP 47', '#2a0d4a', '#141a3a']], nm = names[j % 4];
-      var pc = rollBanner('hd-wall-banner-' + (side > 0 ? 'L' : 'R') + (j + 1), HOUSE, 1.5, 5.2, tourBanner(nm[0], 'TRANS-SASKATCHEWAN ORCHESTRA', nm[1], nm[2]), x + inward[0] * 1.15, top, z + inward[1] * 1.15, ry, { res: 64 });
+      var pc = rollBanner('hd-wall-banner-' + (side > 0 ? 'L' : 'R') + (j + 1), HOUSE, 1.5, 5.2, tourBanner(nm[0], 'TRANS-SASKATCHEWAN ORCHESTRA', nm[1], nm[2]), x + inward[0] * 1.15, top, z + inward[1] * 1.15, ry, { res: 64, key: 'wall' + (j % 4) });
       BANNERS.push([pc, mm('8:20') + j * 9 + (side > 0 ? 0 : 4), 12]);
     });
   });
@@ -2736,13 +3223,13 @@ function build(THREE, opts) {
 
   /* ---------------------------------------------------------------- the back wall: work lights and car headlights */
   (function () {
-    var pc = hpiece('hd-backwall', 0, 0, 0, 0), g = pc.group;
+    var pc = hpiece('hd-backwall', 0, 0, 0, 0), g = pc.group; pc.freezeExtra = true;
     var BACK_R = 52.1;
     [[-7, 'hd-back-1', 0x8a40ff], [7, 'hd-back-2', 0x3a6bff]].forEach(function (b) {
       var p = polar(BACK_R - 0.15, b[0]), ry = faceStage(p[0], p[1]);
       var wl = grp(g, b[1], p[0], 5.64 + 2.9, p[1], ry * DEG);
       mesh(wl, rbox(0.12, 0.2, 0.1, 0.01, 1), 'steelDark', 0, 0, -0.05);
-      var head = grp(wl, 'head', 0, 0.05, 0.08); head.userData.live = true;
+      var head = grp(wl, 'head', 0, 0.05, 0.08); head.userData.live = true; head.userData.freeze = true;
       mesh(head, rbox(0.28, 0.2, 0.12, 0.02, 2), 'paintYellow', 0, 0, 0);
       var lm = keep(new THREE.MeshBasicMaterial({ color: 0xfff0d0, toneMapped: false })), lens = new THREE.Mesh(plane(0.22, 0.14), lm); lens.position.z = 0.062; lens.userData.lamp = true; head.add(lens);
       var e = lamp(b[1], head, { mesh: lens, channel: 131, kind: 'worklight', color: 0xfff0d0, level: 0.5, glow: 1.0, beam: { len: 12, r: 2.2, r0: 0.14, dir: [0, 0, 1] }, beamA: 0.04 });
@@ -2783,8 +3270,8 @@ function build(THREE, opts) {
   // ---- the pit rail as rink boards: white boards with the town's ads, yellow kick, red cap (top at the deck's height)
   (function () {
     var pc = hpiece('hd-pit-boards', 0, 0, 0, 0), g = pc.group;
-    var ADS2 = [["BEV'S BAIT AND BRIDAL", '#b3262b'], ['MOOSE ELBOW CO-OP', '#c22a22'], ["LINDQVIST'S HARDWARE", '#1f4a3a'], ['HENDRICKSON MOTORS', '#24304a'], ['GO ELBOWS GO', '#2a5db0'],
-      ['ELBOW ROOM DINER · PIE', '#7a1f2b'], ['NORTHERN LIGHTS CURLING CLUB', '#2a5db0'], ['MOOSE ELBOW · POP. 212', '#3a3a40'], ["PETE'S PROPANE", '#e2731c'], ['ZAMBONI DRIVER WANTED', '#1d4f99']];
+    var ADS2 = [["BEV'S BAIT AND BRIDAL", '#b3262b', 'WORMS · VEILS · LEECHES · TIARAS', 'bait'], ['MOOSE ELBOW CO-OP', '#c22a22', 'GAS · GROCERIES · AMMO', 'town'], ["LINDQVIST'S HARDWARE", '#1f4a3a', 'KEYS CUT WHILE YOU WAIT', 'hardware'], ['HENDRICKSON MOTORS', '#24304a', 'HIGH BEAMS A SPECIALTY', 'motors'], ['GO ELBOWS GO', '#2a5db0', 'HOME GAMES SATURDAYS', 'hockey'],
+      ['ELBOW ROOM DINER', '#7a1f2b', 'PIE OF THE DAY: ALL OF THEM', 'diner'], ['NORTHERN LIGHTS CURLING CLUB', '#2a5db0', 'LEAGUE NIGHTS · ALL WELCOME', 'curling'], ['MOOSE ELBOW · POP. 212', '#3a3a40', 'THE FRIENDLIEST ELBOW IN THE PRAIRIES', 'town'], ["PETE'S PROPANE", '#e2731c', 'WE FILL YOU UP', 'propane'], ['ZAMBONI DRIVER WANTED', '#1d4f99', 'APPLY AT THE ARENA · ASK FOR LARS', 'hockey']];
     var R = 18.78, a0 = -21, a1 = 21, n = 0;
     for (var a = a0; a < a1 - 0.1; a += 3.6) {
       var am = a + 1.8, p = polar(R, am), ry = faceStage(p[0], p[1]) + 180, w = 2 * R * Math.sin(1.8 * DEG) + 0.01;
@@ -2794,22 +3281,23 @@ function build(THREE, opts) {
       mesh(s, rbox(w + 0.002, 0.06, 0.2, 0.025, 1), 'paintRed', 0, 1.04, -0.01);
       mesh(s, rbox(0.012, 0.86, 0.105, 0.003, 1), 'paintGrey', -w / 2, 0.63, 0);
       var ad = ADS2[n++ % ADS2.length];
-      decal(s, w - 0.15, 0.5, function (x, W, Hh) { x.fillStyle = '#f7f5ee'; x.fillRect(0, 0, W, Hh); x.fillStyle = ad[1]; x.fillRect(0, 0, W, Hh * 0.08); x.fillRect(0, Hh * 0.92, W, Hh * 0.08); fitText(x, ad[0], W / 2, Hh / 2, W * 0.9, Hh * 0.55, FONT_BOLD); wear(x, W, Hh, 0.8); }, 0, 0.62, -0.053, 0, Math.PI, 0, { opaque: true, res: 200 });
+      decal(s, w - 0.15, 0.5, townAd(ad[0], ad[1], ad[2], ad[3]), 0, 0.62, -0.053, 0, Math.PI, 0, { opaque: true, res: 200 });
     }
   })();
 
   // ---- rink advertisements high on both side walls, a bay apart (Act Two's banners unroll over them)
   (function () {
     var pc = hpiece('hd-wall-ads', 0, 0, 0, 0), g = pc.group;
-    var ADS3 = [['MOOSE ELBOW ARENA · EST. 1958', '#1d4f99'], ['SKATE NIGHT · FRIDAYS', '#c22a22'], ["BEV'S BAIT AND BRIDAL", '#b3262b'], ['HOME OF THE ELBOWS', '#2a5db0'], ['NO FIGHTING · NO PUCKS IN THE STANDS', '#222'], ["LINDQVIST'S HARDWARE", '#1f4a3a'],
-      ['BINGO TUESDAYS · CO-OP HALL', '#7a1f2b'], ['HENDRICKSON MOTORS', '#24304a'], ['GO ELBOWS GO', '#2a5db0'], ['ZAMBONI CROSSING', '#e2731c'], ['ELBOW ROOM DINER', '#7a1f2b'], ['PROVINCIAL CHAMPS 1987 (B DIVISION)', '#1d4f99']];
+    var ADS3 = [['MOOSE ELBOW ARENA', '#1d4f99', 'EST. 1958 · RENOVATED 1974', 'town'], ['SKATE NIGHT · FRIDAYS', '#c22a22', 'ROCK AND ROLL ON ICE · 7 TO 9', 'hockey'], ["BEV'S BAIT AND BRIDAL", '#b3262b', 'SOMETHING OLD · SOMETHING NEW · SOMETHING WRIGGLING', 'bait'], ['HOME OF THE ELBOWS', '#2a5db0', 'PROVINCIAL B FINALISTS 1987', 'hockey'], ['NO FIGHTING · NO PUCKS IN THE STANDS', '#222', 'BY ORDER OF THE ARENA BOARD', null], ["LINDQVIST'S HARDWARE", '#1f4a3a', "IF WE DON'T HAVE IT YOU DON'T NEED IT", 'hardware'],
+      ['BINGO TUESDAYS', '#7a1f2b', 'CO-OP HALL · DABBERS PROVIDED', null], ['HENDRICKSON MOTORS', '#24304a', 'HIGH BEAMS A SPECIALTY', 'motors'], ['GO ELBOWS GO', '#2a5db0', null, 'hockey'], ['ZAMBONI CROSSING', '#e2731c', 'SLOW · ICE KING AT WORK', 'town'], ['ELBOW ROOM DINER', '#7a1f2b', 'OPEN 6 TIL THE PIE RUNS OUT', 'diner'], ['PROVINCIAL CHAMPS 1987', '#1d4f99', '(B DIVISION) (RUNNERS-UP)', 'hockey']];
     var n = 0;
     [-1, 1].forEach(function (side) {
       for (var k = 0.5; k < 12; k += 1) {
         var w = wallPoint(side, k, 1.0, 3.4), ad = ADS3[n++ % ADS3.length];
         var b = grp(g, 'ad', w.x, w.y, w.z, w.ry * DEG);
         mesh(b, rbox(2.0, 0.7, 0.05, 0.01, 1), 'paintWhite', 0, 0, -0.03);
-        decal(b, 1.94, 0.64, function (x, W, Hh) { x.fillStyle = '#f4f2ea'; x.fillRect(0, 0, W, Hh); x.fillStyle = ad[1]; x.fillRect(0, 0, W * 0.06, Hh); x.fillRect(W * 0.94, 0, W * 0.06, Hh); fitText(x, ad[0], W / 2, Hh / 2, W * 0.82, Hh * 0.5, FONT_BOLD); wear(x, W, Hh, 1); }, 0, 0, 0.002, 0, 0, 0, { opaque: true, res: 160, emissive: 0.22 });
+        [-0.97, 0.97].forEach(function (cx) { [-0.32, 0.32].forEach(function (cy) { mesh(b, cyl(0.01, 0.01, 0.008, 6), 'chrome', cx, cy, 0.006, Math.PI / 2); }); mesh(b, rbox(0.05, 0.75, 0.04, 0.005, 1), 'steelDark', cx * 0.7, 0, -0.07); });
+        decal(b, 1.94, 0.64, townAd(ad[0], ad[1], ad[2], ad[3], { bg: '#f4f2ea', wear: 1 }), 0, 0, 0.002, 0, 0, 0, { opaque: true, res: 160, emissive: 0.22 });
       }
     });
   })();
@@ -2849,7 +3337,10 @@ function build(THREE, opts) {
       ['EARPLUGS AT THE BAR', '#111', '#ffd34a'], ['SHOW CALL 7:30 SHARP', '#fff', '#2a5db0'], ['DO NOT FEED THE ORCHESTRA', '#111', '#f6f4ec'], ['MOOSE ELBOW WELCOMES YOU', '#2a5db0', '#f6f4ec']];
     var n = 0;
     [-1, 1].forEach(function (side) { for (var k = 1; k < 12; k += 1.5) { var w = wallPoint(side, k, 1.0, 2.9), s = S_[n++ % S_.length];
-      decal(g, 1.1, 0.42, words(s[0], s[1], s[2], FONT_BOLD, {}), w.x, w.y, w.z, 0, w.ry * DEG, rr(-0.05, 0.05), { opaque: true, res: 220 }); } });
+      var tilt = rr(-0.05, 0.05), sg = grp(g, 'sign', w.x, w.y, w.z, w.ry * DEG); sg.rotation.z = tilt;
+      decal(sg, 1.1, 0.42, words(s[0], s[1], s[2], FONT_BOLD, {}), 0, 0, 0.012, 0, 0, 0, { opaque: true, res: 220 });
+      mesh(sg, rbox(1.16, 0.48, 0.018, 0.004, 1), 'paintWhite', 0, 0, 0);                                       // its board, screwed to the wall
+      [[-0.53, 0.19], [0.53, 0.19], [-0.53, -0.19], [0.53, -0.19]].forEach(function (c) { mesh(sg, cyl(0.009, 0.009, 0.006, 6), 'chrome', c[0], c[1], 0.016, Math.PI / 2); }); } });
   })();
 
   // ---- cable swags along both walls up near the ceiling, and loops off the dark trusses (Act One's rigging call)
@@ -2860,6 +3351,9 @@ function build(THREE, opts) {
         var a = wallPoint(side, k, 0.95, 6.4), b = wallPoint(side, k + 2, 0.95, 6.4);
         for (var c = 0; c < 2; c++) mesh(g, tube(sagPts([a.x, a.y + c * 0.12, a.z], [b.x, b.y + c * 0.12, b.z], 0.7 + c * 0.25, 10), 0.016 + c * 0.006, 5, 14), 'cable');
         mesh(g, rbox(0.06, 0.12, 0.06, 0.01, 1), 'steelDark', a.x, a.y + 0.08, a.z);
+        mesh(g, torus(0.03, 0.006, 4, 10), 'chrome', a.x, a.y + 0.02, a.z, 0, a.ry * DEG, 0);                           // the S-hook
+        for (var ti = 0; ti < 2; ti++) mesh(g, torus(0.028 + ti * 0.004, 0.004, 3, 8), 'paintBlack', a.x, a.y + ti * 0.12, a.z, Math.PI / 2, 0, 0);   // cable ties
+        mesh(g, tube([[a.x, a.y - 0.02, a.z], [a.x + 0.02, a.y - 0.25, a.z], [a.x - 0.02, a.y - 0.42, a.z]], 0.012, 5, 6), 'cable');   // a tail left hanging
       }
     });
   })();
@@ -2942,6 +3436,92 @@ function build(THREE, opts) {
       ['local-1'], 'carried out through the pit door and aimed over the stalls', { show: [mm('11:00') + i * 25, 99999] });
   });
 
+  /* ================================================================ THE RINK'S OWN LIFE (both acts; set frame): pushed to the side
+     of the concert, as an arena does: a goal on its pads with its net, a stick rack, a bench with a helmet and skate guards, a
+     carrier of water bottles, and a glove somebody lost (detail pass, 2026-12-19) */
+  (function () {
+    var pc = piece('rink-life', P(0, 0, 0), P(0, 0, 0)), g = pc.group;
+    var gl = grp(g, 'goal', 8.55, 0, 2.95, -1.05);
+    [-0.915, 0.915].forEach(function (x) { mesh(gl, cyl(0.03, 0.03, 1.22, 10), 'paintRed', x, 0.61, 0); mesh(gl, barGeo([x, 0.02, 0], [x * 0.6, 0.02, -1.0], 0.022, 6), 'paintRed'); mesh(gl, barGeo([x, 1.2, 0], [x * 0.85, 0.9, -0.4], 0.016, 6), 'paintWhite'); });
+    mesh(gl, cyl(0.03, 0.03, 1.86, 10), 'paintRed', 0, 1.22, 0, 0, 0, Math.PI / 2);
+    mesh(gl, tube([[-0.55, 0.02, -1.0], [-0.3, 0.02, -1.1], [0.3, 0.02, -1.1], [0.55, 0.02, -1.0]], 0.022, 6, 12), 'paintRed');
+    mesh(gl, rbox(1.95, 0.05, 0.12, 0.02, 1), 'paintWhite', 0, 0.025, -0.06); mesh(gl, rbox(0.2, 0.05, 1.0, 0.02, 1), 'paintWhite', -0.95, 0.025, -0.5); mesh(gl, rbox(0.2, 0.05, 1.0, 0.02, 1), 'paintWhite', 0.95, 0.025, -0.5);
+    function net(x, w, h) { x.strokeStyle = 'rgba(240,240,236,0.9)'; x.lineWidth = 1; for (var i = -h; i < w + h; i += 7) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + h, h); x.stroke(); x.beginPath(); x.moveTo(i + h, 0); x.lineTo(i, h); x.stroke(); } }
+    decal(gl, 1.8, 1.18, net, 0, 0.62, -0.75, -0.25, 0, 0, { side: THREE.DoubleSide, res: 110 });
+    [-1, 1].forEach(function (s) { decal(gl, 1.0, 1.18, net, s * 0.8, 0.62, -0.5, 0, s * Math.PI / 2 + s * 0.15, 0, { side: THREE.DoubleSide, res: 110 }); });
+    var sr = grp(g, 'stick rack', 9.3, 0, 4.3, -1.3);
+    [-0.5, 0.5].forEach(function (x) { mesh(sr, barGeo([x, 0, 0.2], [x, 1.1, 0], 0.025, 6), 'woodWorn'); mesh(sr, barGeo([x, 0, -0.2], [x, 1.1, 0], 0.025, 6), 'woodWorn'); });
+    mesh(sr, rbox(1.1, 0.06, 0.06, 0.01, 1), 'woodWorn', 0, 1.06, 0);
+    for (var k = 0; k < 6; k++) { var sx = -0.42 + k * 0.17, lean = 0.32 + rr(-0.05, 0.05);
+      mesh(sr, barGeo([sx, 1.4, -0.08], [sx + rr(-0.04, 0.04), 0.06, 0.12 + lean * 0.5], 0.013, 5), 'woodWorn');
+      mesh(sr, rbox(0.035, 0.07, 0.3, 0.01, 1), 'paintBlack', sx, 0.04, 0.32 + lean * 0.5); mesh(sr, rbox(0.037, 0.06, 0.12, 0.004, 1), 'paintWhite', sx, 0.045, 0.28 + lean * 0.5);
+      mesh(sr, cyl(0.017, 0.017, 0.12, 6), 'tapeBlack', sx, 1.33, -0.07, -0.3); }
+    var bn = grp(g, 'bench', 9.0, 0, 1.35, -1.4);
+    mesh(bn, rbox(1.3, 0.05, 0.32, 0.01, 1), 'woodWorn', 0, 0.45, 0); [-0.55, 0.55].forEach(function (x) { mesh(bn, rbox(0.05, 0.43, 0.28, 0.008, 1), 'steelDark', x, 0.215, 0); });
+    mesh(bn, sph(0.12, 12, 8, 0), 'plasticWhite', -0.3, 0.52, 0.0).scale.set(1, 0.75, 1.15); mesh(bn, rbox(0.16, 0.02, 0.12, 0.004, 1), 'steelDark', -0.3, 0.5, 0.12);
+    [0.15, 0.28].forEach(function (x) { mesh(bn, rbox(0.06, 0.05, 0.3, 0.02, 1), 'paintRed', x, 0.5, 0.0, 0, rr(-0.2, 0.2), 0); });
+    mesh(bn, rbox(0.34, 0.01, 0.26, 0.004, 1), 'paintWhite', 0.45, 0.48, 0.02, 0.0, 0.3, 0.03);
+    var wc = grp(g, 'bottle carrier', 8.4, 0, 1.25, 0.3);
+    mesh(wc, rbox(0.36, 0.2, 0.25, 0.005, 1), 'steelDark', 0, 0.1, 0); mesh(wc, torus(0.1, 0.008, 4, 10, Math.PI), 'steelDark', 0, 0.2, 0, 0, Math.PI / 2, 0);
+    for (k = 0; k < 6; k++) { var bx = -0.11 + (k % 3) * 0.11, bz = (k < 3 ? -0.06 : 0.06); mesh(wc, cyl(0.035, 0.035, 0.24, 8), 'plasticWhite', bx, 0.2, bz); mesh(wc, cyl(0.014, 0.02, 0.04, 8), 'plasticBlue', bx, 0.34, bz); }
+    var gv = grp(g, 'lost glove', 2.55, 0, 5.05, 0.7);
+    mesh(gv, rbox(0.2, 0.08, 0.16, 0.03, 2), 'paintRed', 0, 0.04, 0); mesh(gv, rbox(0.12, 0.07, 0.12, 0.03, 2), 'paintBlack', 0, 0.035, -0.13);
+    for (k = 0; k < 3; k++) mesh(gv, rbox(0.045, 0.05, 0.1, 0.02, 1), 'paintRed', -0.06 + k * 0.05, 0.035, 0.12);
+    mesh(gv, rbox(0.05, 0.05, 0.09, 0.02, 1), 'paintRed', 0.11, 0.03, 0.03, 0, 0.6, 0);
+    blob(g, 2.2, 1.4, 8.4, 0, 2.5, -1.05, 0.5);
+  })();
+
+  /* ================================================================ THE HOUSE'S SMALL THINGS (detail pass, 2026-12-19) */
+  // ---- the programme seller's stand in the first cross aisle, against the riser: an easel board, a tray of programmes, the
+  //      ushers' torches on their hooks, a float tin (inside the 0.45 m against the riser)
+  (function () {
+    var s = aisleSpot(X1, -3.4, 0.36), pc = hpiece('hd-programmes', s.x, X1.y, s.z, s.ry), g = pc.group;
+    [-0.3, 0.3].forEach(function (lx) { mesh(g, barGeo([lx, 0.0, 0.12], [lx * 0.8, 1.22, -0.06], 0.012, 6), 'woodBrown'); });
+    mesh(g, barGeo([0, 0.0, -0.17], [0, 1.15, -0.07], 0.012, 6), 'woodBrown');
+    mesh(g, rbox(0.62, 0.62, 0.02, 0.006, 1), 'paintWhite', 0, 0.88, 0.0, -0.12);
+    decal(g, 0.58, 0.58, function (x, w, h) { var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#141a3a'); gr.addColorStop(1, '#3a1450'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffd34a'; fitText(x, 'PROGRAMMES', w / 2, h * 0.18, w * 0.85, h * 0.14, FONT_BOLD); x.fillStyle = '#fff'; fitText(x, '$5', w / 2, h * 0.42, w * 0.5, h * 0.26, FONT_BOLD);
+      x.fillStyle = '#7fd4ff'; fitText(x, 'WINTER THUNDER · STOP 47', w / 2, h * 0.66, w * 0.85, h * 0.08, FONT_NARROW); fitText(x, 'SIGNED COPIES: ASK LARS', w / 2, h * 0.8, w * 0.85, h * 0.07, FONT_NARROW); wear(x, w, h, 0.6); }, 0, 0.88, 0.012, -0.12, 0, 0, { opaque: true, res: 260 });
+    mesh(g, rbox(0.56, 0.03, 0.14, 0.006, 1), 'woodBrown', 0, 0.55, 0.08);
+    for (var p = 0; p < 6; p++) mesh(g, rbox(0.2, 0.008, 0.13, 0.002, 1), p % 2 ? 'paintWhite' : 'paintRed', -0.12 + (p > 2 ? 0.25 : 0), 0.57 + (p % 3) * 0.009, 0.08, 0, rr(-0.08, 0.08), 0);
+    [-0.2, 0.22].forEach(function (lx, k) { mesh(g, cyl(0.004, 0.004, 0.04, 4), 'chrome', lx, 1.1, 0.04, Math.PI / 2); mesh(g, cyl(0.018, 0.016, 0.16, 8), k ? 'paintRed' : 'paintBlack', lx, 1.0, 0.05); mesh(g, cyl(0.024, 0.018, 0.035, 10), 'chrome', lx, 0.905, 0.05); });
+    mesh(g, rbox(0.18, 0.07, 0.12, 0.01, 1), 'paintGrey', 0.15, 0.6, 0.08, 0, 0.3, 0);
+    blob(g, 0.6, 0.36, 0, 0, 0, 0, 0.5);
+  })();
+  // ---- the bake sale in the pit, house right against the stage's front wall (Elbows minor hockey): a checked cloth, trays
+  //      of butter tarts and squares, two pies, a cake under a cover, a cash tin, the 50/50 jar and its tickets, two signs
+  (function () {
+    var pc = hpiece('hd-bakesale', -6.05, PF, -0.62, 0), g = pc.group;
+    foldingTable(g, 1.5, 0.6, 0.74, 'paintWhite');
+    decal(g, 1.52, 0.62, function (x, w, h) { var q = w / 24; for (var i = 0; i < 24; i++) for (var j = 0; j < 10; j++) { x.fillStyle = (i + j) % 2 ? '#e8e2d2' : '#b3262b'; x.fillRect(i * q, j * h / 10, q + 1, h / 10 + 1); } x.fillStyle = 'rgba(255,255,255,0.18)'; for (i = 0; i < 24; i += 2) x.fillRect(i * q, 0, q, h); wear(x, w, h, 0.5); }, 0, 0.762, 0, -Math.PI / 2, 0, 0, { opaque: true, res: 90 });
+    decal(g, 1.52, 0.3, function (x, w, h) { var q = w / 24; for (var i = 0; i < 24; i++) for (var j = 0; j < 5; j++) { x.fillStyle = (i + j) % 2 ? '#e8e2d2' : '#b3262b'; x.fillRect(i * q, j * h / 5, q + 1, h / 5 + 1); } }, 0, 0.6, -0.302, 0, Math.PI, 0, { opaque: true, res: 90 });
+    [[-0.5, 0.0], [-0.12, 0.05]].forEach(function (tq, k) { mesh(g, rbox(0.34, 0.02, 0.26, 0.005, 1), 'chrome', tq[0], 0.775, tq[1]);
+      for (var t = 0; t < 12; t++) mesh(g, cyl(0.028, 0.024, 0.022, 10), k ? 'cardboard' : 'woodBrown', tq[0] - 0.12 + (t % 4) * 0.08, 0.796, tq[1] - 0.08 + Math.floor(t / 4) * 0.08); });
+    [[0.26, -0.05], [0.5, 0.08]].forEach(function (pq) { mesh(g, cyl(0.12, 0.1, 0.04, 16), 'cardboard', pq[0], 0.785, pq[1]); mesh(g, cyl(0.105, 0.105, 0.006, 16), 'woodBrown', pq[0], 0.807, pq[1]); });
+    mesh(g, cyl(0.1, 0.1, 0.09, 16), 'paintWhite', 0.62, 0.81, -0.17); mesh(g, sph(0.12, 12, 6), 'glass', 0.62, 0.8, -0.17);
+    mesh(g, rbox(0.2, 0.08, 0.14, 0.01, 1), 'paintGrey', -0.62, 0.8, -0.16); mesh(g, cyl(0.05, 0.05, 0.16, 12), 'glass', 0.14, 0.84, -0.18); mesh(g, torus(0.03, 0.012, 5, 10), 'paintRed', 0.26, 0.775, -0.2, Math.PI / 2);
+    var sgn = grp(g, 'signs', 0, 0.76, 0.24);
+    [-0.4, 0.4].forEach(function (lx) { mesh(sgn, cyl(0.006, 0.006, 0.42, 5), 'woodBrown', lx, 0.21, 0); });
+    mesh(sgn, rbox(0.95, 0.26, 0.012, 0.004, 1), 'paintWhite', 0, 0.3, 0);
+    decal(sgn, 0.92, 0.24, function (x, w, h) { x.fillStyle = '#fbf6e8'; x.fillRect(0, 0, w, h); x.fillStyle = '#b3262b'; x.font = 'bold ' + Math.round(h * 0.36) + 'px "Segoe Print", "Comic Sans MS", cursive'; x.textAlign = 'center'; x.fillText('BAKE SALE!', w / 2, h * 0.42);
+      x.fillStyle = '#1d4f99'; x.font = 'bold ' + Math.round(h * 0.16) + 'px "Segoe Print", "Comic Sans MS", cursive'; x.fillText('ELBOWS MINOR HOCKEY · BUTTER TARTS 2/$3', w / 2, h * 0.68); x.fillText('50/50 DRAW AT THE INTERVAL — TICKETS $2', w / 2, h * 0.88); wear(x, w, h, 0.5); }, 0, 0.3, -0.008, 0, Math.PI, 0, { opaque: true, res: 260 });
+    blob(g, 1.6, 0.7, 0, 0, 0, 0, 0.5);
+  })();
+  // ---- the festoons' fixings: a bracket and a drop at every support along both walls; bolts along the pit boards' cap
+  (function () {
+    var pc = hpiece('hd-fixings', 0, 0, 0, 0), g = pc.group;
+    [-1, 1].forEach(function (side) {
+      var inward = [side < 0 ? 0.847 : -0.847, -0.531];
+      for (var k = 0; k <= 12; k += 1) {
+        var x = side * -(SIDE0[0] + SIDE_STEP[0] * k) + inward[0] * 0.9, z = SIDE0[1] + SIDE_STEP[1] * k + inward[1] * 0.9, y = lerp(FEET[0], FEET[1], k / 12) + 4.0;
+        if (y < floorY(x, z) + 2.4) continue;                                // (where the festoon runs low over the rising floor it hangs from the wall itself)
+        mesh(g, rbox(0.04, 0.06, 0.12, 0.005, 1), 'steelDark', x - inward[0] * 0.06, y + 0.05, z - inward[1] * 0.06, 0, Math.atan2(inward[0], inward[1]), 0);
+        mesh(g, torus(0.018, 0.004, 4, 8), 'chrome', x, y + 0.01, z, 0, Math.atan2(inward[0], inward[1]), 0);
+      }
+    });
+    for (var a = -21; a < 21; a += 0.9) { var p = polar(18.78, a), ry = faceStage(p[0], p[1]); mesh(g, cyl(0.012, 0.012, 0.012, 6), 'chrome', p[0] - Math.sin(ry * DEG) * 0.06, PF + 1.075, p[1] - Math.cos(ry * DEG) * 0.06); }
+  })();
+
   /* ================================================================ BAKE, STATE, TICK, CHECK */
   for (var pid in api.pieces) bake(api.pieces[pid].group);
   // the moving sub-parts are merged inside themselves too (a door's slats, a head's shell)
@@ -3003,12 +3583,14 @@ function build(THREE, opts) {
      look (Act One at T 0, Act Two at T 900) into one mesh a material and zone, and the originals hidden.  The interval
      shows the originals.  Live parts (lamps, heads, doors, platform tops, wagons...) are never frozen. */
   var NOFREEZE = { 'wagon-crawl': 1, 'wagon-locker': 1, 'wagon-truck': 1 }, FROZEN = {}, CUR = null;
+  function inFreeze(o, top) { for (var a = o; a && a !== top; a = a.parent) if (a.userData.freeze) return true; return false; }
   function freezeMeshes() {
-    var out = [];
-    TRACKS.forEach(function (tr) {
-      if (NOFREEZE[tr.id] || !tr.pc.group.visible) return;
+    var out = [], list = TRACKS.map(function (tr) { return tr.pc; });
+    for (var fid in api.pieces) if (api.pieces[fid].freezeExtra && !api.pieces[fid].track) list.push(api.pieces[fid]);   // static pieces whose live parts settle in each act
+    list.forEach(function (pc) {
+      if (NOFREEZE[pc.id] || !pc.group.visible) return;
       (function walk(o) { for (var i = 0; i < o.children.length; i++) { var c = o.children[i]; if ((c.userData.live && !c.userData.freeze) || !c.visible) continue;
-        if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp) out.push(c); if (c.children.length) walk(c); } })(tr.pc.group);
+        if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp && (!pc.freezeExtra || pc.track || c.userData.freeze || inFreeze(c, pc.group))) out.push(c); if (c.children.length) walk(c); } })(pc.group);
     });
     return out;
   }
@@ -3021,6 +3603,7 @@ function build(THREE, opts) {
         var inv = new THREE.Matrix4().copy(z[0].matrixWorld).invert(), buckets = {};
         list.forEach(function (m) {
           var a = m; while (a && a !== z[0] && a !== ROOT) a = a.parent; if (a !== z[0]) return;
+          if (!m.geometry.attributes.position.count) return;
           var k = m.material.uuid; (buckets[k] || (buckets[k] = { m: m.material, g: [] })).g.push(m);
         });
         for (var k in buckets) {
@@ -3149,6 +3732,7 @@ function build(THREE, opts) {
     return { triangles: Math.round(tri), meshes: meshes, drawn: drawn, textures: Object.keys(tex).length, textureMB: Math.round(bytes / 1048576) };
   }
   api.stats = countScene;
+  api._atlasInfo = function () { return ATLAS.map(function (p) { return { size: p.c.width, x: p.x, y: p.y, row: p.row, mats: Object.keys(p.mats) }; }); };   // debugging: how full the decal atlas is
   api.ready = Promise.all(pending.slice()).then(function () { return Promise.all(pending); }).then(function () { return api; });
   api.warnings = warnings;
   api.modelsUsed = modelsUsed;

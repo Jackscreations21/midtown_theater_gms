@@ -95,9 +95,10 @@ spot('back', 0x7fa0ff, 1900, new THREE.Vector3(77, 13.5, 14), new THREE.Vector3(
 spot('top', 0xfff0d8, 1200, new THREE.Vector3(77, 12, 5), new THREE.Vector3(77, DECK, 5), 0.85, false);
 spot('houseL', 0xffe2b8, 1400, new THREE.Vector3(77, 17, -6), new THREE.Vector3(77, 3, -24), 0.9, false);
 const LOOKS = {
-  preshow: { keyL: [0xffd9a8, 1800], keyR: [0x9fb8ff, 900], back: [0x5f7cff, 1800], top: [0xfff0d8, 1200], houseL: [0xffe6c0, 2600], hemi: 0.55, exp: 1.0 },
-  act1: { keyL: [0xffd9a8, 2200], keyR: [0x9fb8ff, 1100], back: [0x5f7cff, 2600], top: [0xfff0d8, 1500], houseL: [0xffe2b8, 380], hemi: 0.22, exp: 1.0 },
-  act2: { keyL: [0xff7ad0, 2600], keyR: [0x4f8bff, 2400], back: [0xffa040, 3200], top: [0xffffff, 1400], houseL: [0x8050ff, 520], hemi: 0.18, exp: 1.05 },
+  // (2026-12-19, detail pass: the stage looks about 40% cooler than at first, so dark surfaces read dark under the keys)
+  preshow: { keyL: [0xffd9a8, 1100], keyR: [0x9fb8ff, 520], back: [0x5f7cff, 1200], top: [0xfff0d8, 700], houseL: [0xffe6c0, 2200], hemi: 0.45, exp: 1.0 },
+  act1: { keyL: [0xffd9a8, 1350], keyR: [0x9fb8ff, 640], back: [0x5f7cff, 1700], top: [0xfff0d8, 850], houseL: [0xffe2b8, 380], hemi: 0.2, exp: 1.0 },
+  act2: { keyL: [0xff7ad0, 1600], keyR: [0x4f8bff, 1450], back: [0xffa040, 2200], top: [0xffffff, 800], houseL: [0x8050ff, 520], hemi: 0.16, exp: 1.05 },
 };
 function look(name) {
   const lk = LOOKS[name]; for (const k in lk) { if (L[k]) { L[k].color.set(lk[k][0]); L[k].intensity = lk[k][1]; } }
