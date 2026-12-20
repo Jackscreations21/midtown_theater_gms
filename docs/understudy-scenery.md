@@ -68,6 +68,7 @@ These names are what the game is wired against: keep them.
 | `stats()` | Triangles, meshes drawn, texture count, and an estimate of GPU texture MB. |
 | `check(o)` | Runs the checks described below and returns `{ ok, errors, warnings, stats, draws, timeline, channels }`. |
 | `dispose()` | Removes the group and frees every geometry, material and texture the script made. |
+| `setPassDoor(u)`, `passDoor` | The dock wall's hinged personnel door: 0 shut .. 1 open (100°, into the wing). See "Stage management notes". |
 | `_atlasInfo()` | Debugging only: each decal-atlas page's size, fill and materials. |
 
 ## Practical lamps (channels 101–141 of `assets/understudy-lighting.json`)
@@ -148,7 +149,8 @@ pass, 2026-12-19) was `ok`:
 
 - 1801 steps, 140 tracks, 0 pops, 0 jumps
 - about 348k triangles (Act One) and 350k (Act Two); textures 76 MB (Act One) and 77.5 MB (Act Two)
-- draws: 396 in Act One, 430 in Act Two, and about 1300 during the interval (see Performance)
+- draws: 396 in Act One, 430 in Act Two, and about 1300 during the interval (see Performance); after the SM's notes
+  (2026-12-20): 403, 438 and about 1316, about 348k triangles
 - the decal atlas: the 2048 page and the first 1024 page are full, the second 1024 page about 80% (`api._atlasInfo()`)
 
 ## The house
@@ -196,6 +198,39 @@ The detail pass's own budget rules, for whoever adds more: reuse a material the 
 stage and house merges, the frozen act merges) and nothing costs a draw; a new material costs one draw in every merge it
 lands in. New printed decals go to the atlas's last page (about 20% left); a new 1024 page costs 5.3 MB, which Act Two
 does not have (77.5 of 80).
+
+## Stage management notes (2026-12-20)
+
+World metres (the hall's frame: +x stage right, +z upstage). The stage-right stair hole is x 90.70–92.50, z 2.50–9.20.
+
+- **Act Two stores, stage right**, moved off the company's entrance mark (88.5, 6.71) to the wing beyond the stair hole:
+  drum-kit at (94.65, 8.9) (footprint x 93.3–96.0, z 7.8–10.0), keys-sr at (94.4, 6.2) (93.0–95.3, 5.6–7.1), strings-sr at
+  (94.6, 3.9) (93.1–96.7, 2.8–4.6), road-case-6 at (94.6, 1.4). Wedge-1 and the stage-right pyro pots wait at x 90.2 (was
+  89.2). In the interval they leave in order (road-case-6 3:30, drum 7:30, keys 7:50, strings 10:20) north round the
+  hole's upstage end along a corridor at z 9.4–11.7, then down the wing to their old lanes (`wRoute`, each leg timed by
+  length, peak push 0.7–0.8 m/s). To keep that corridor clear the scaffold pile now forms against the wing's upstage wall
+  (z 13.3–13.6, x 88.05–94.7; tubes carried along z 13.0) and the pallet ends in the far corner (95.8, 13.15).
+- **The pass door:** a 1.15 m bay of wall beyond the dock's downstage pier holds a hinged steel door, 0.90 m clear by
+  2.08 m, opening into the wing, with an EXIT sign over it. Hinge at (86.23, 3.06); the leaf's centre, shut, at
+  (86.47, 2.67); the door's wing side at (87.15, 3.09), its stage side at (85.79, 2.25). The way on from the stage-right
+  wing: from the mark (88.5, 6.71) to (89.1, 5.6), (89.0, 4.0), (88.2, 3.3), through the door, out at (85.79, 2.25), then
+  up onto the stage. The SM's desk moved 0.3 m downstage (set z 4.4) to clear it. The roll-up stays the story's door; do
+  not walk through it (the night outside is built behind it).
+- **Stage-left crossover lane:** x 60.25–61.45, the full depth of the wing (z 0.5–14.0), between the stage house's wall
+  and the stage-left stair hole (x 61.5–63.3); the wagons' stores stay offstage of x 62.67. strings-sl's store moved 0.3 m
+  onstage to clear it. Only the Act One cable bundle crosses it, for a few seconds at 1:09, as it is struck.
+- **No snaps into the interval:** whatever the act left out (a wagon rolled on, the dock door open, a platform set by
+  `api.platform`) is brought home over the interval's first seconds (wagons 6–20 s, the door 25 s, platforms 20 s)
+  instead of jumping when the state changes. Stepped at 0.25 s, nothing on the floor passes 1.25 m/s and nothing flown
+  passes 0.55 m/s.
+- **The keyboards** face the audience correctly: keys on the player's (upstage) side, the upper tier beyond, the laptop's
+  screen to the player.
+- **The fallen truss:** at 3:56–4:10 the crew lift the stage-right length's high end (about the joint) onto a crushed case
+  that rides in on road-case-6, so in Act Two it sits at 14°. What hangs on it (two cans, the DANGER tag, tape) rides in
+  its frame. Three of its lamps on channel 104 flicker and stutter with their own glow, and every 3.7 s a short shower of
+  sparks falls from the torn multicore at the joint; both follow channel 104's level (dark at 0).
+- Known, not changed: wedge-1's carry lane (z 4.5) passes through road-case-6's place under the truss; the crawl wagon's
+  store sits under the drum riser's Act Two place; the prop table and clutter cross on their way to the wing at 1:20.
 
 ## The detail pass (2026-12-19): what was added, piece by piece
 

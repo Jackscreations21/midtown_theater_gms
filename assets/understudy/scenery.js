@@ -1520,7 +1520,7 @@ function build(THREE, opts) {
     var t0 = mm('4:30') + i * 6.5, horiz = Math.abs(s.a[1] - s.b[1]) < 0.3;
     var ang = Math.atan2(s.b[1] - s.a[1], Math.hypot(s.b[0] - s.a[0], s.b[2] - s.a[2])) / DEG;           // its slope
     var yaw = Math.atan2(-(s.b[2] - s.a[2]), s.b[0] - s.a[0]) / DEG;                                       // its heading
-    var pileX = -11.4 - s.len / 2 - (i % 2) * 0.4, pileY = 0.03 + Math.floor(i / 2) * 0.05, pileZ = -4.6 - (i % 3) * 0.12;
+    var pileX = -11.05 - s.len / 2 - (i % 2) * 0.4, pileY = 0.03 + Math.floor(i / 2) * 0.05, pileZ = -7.59 - (i % 3) * 0.12;      // the pile: against the upstage wall of the stage-right wing (world z 13.3), past the boards' end
     var pc = api.pieces[s.id];
     // the tube is built along its own axis, so keys turn the whole piece: first unclamp in place (hold), then lay it level
     // and carry it, then set it on the pile pointing along x
@@ -1529,8 +1529,8 @@ function build(THREE, opts) {
       K(0, s.mid, [0, 0, 0]),
       K(t0, s.mid, [0, 0, 0]),
       K(t0 + 6, [s.mid[0], Math.max(1.2, Math.min(s.mid[1], 1.6)), s.mid[2]], horiz ? [0, 0, 0] : rotToFlat(s)),
-      K(t0 + 15, [s.mid[0], 1.3, -6.3], flatAlongX(s)),
-      K(t0 + 45, [pileX, 1.3, -6.3], flatAlongX(s)),
+      K(t0 + 15, [s.mid[0], 1.3, -7.29], flatAlongX(s)),
+      K(t0 + 45, [pileX, 1.3, -7.29], flatAlongX(s)),
       K(t0 + 50, [pileX, pileY + 0.024, pileZ], flatAlongX(s)),
     ], { who: ['carp', 'deck-1', 'deck-2', 'deck-3', 'deck-4'], how: 'unclamped, lifted off, carried along the upstage lane and laid on the pile in the stage-right wing' });
   });
@@ -1627,7 +1627,7 @@ function build(THREE, opts) {
     track(phys, [K(0, [x, 0, -3.5], [0, 0, 0], { top: top1 }), K(mm('3:05'), [x, 0, -3.5], [0, 0, 0], { top: top1 }), K(mm('3:50'), [x, 0, -3.5], [0, 0, 0], { top: top2 }),
       K(mm('3:55'), [x, 0, -3.5], [0, 0, 0], { top: top2 }), K(mm('5:00'), [x, 0, -0.6], [0, 0, 0], { top: top2 })],
       { who: ['carp', 'deck-1', 'deck-2'], how: 'lowered on its scissor gear to its Act Two height, then rolled 2.9 m straight downstage out of its bay',
-        fn: function (T, p, s) { p.skirtU = smooth((T - mm('10:00')) / 12); if (!p.override) setTop(s.top); else setTop(p.top); } });
+        fn: function (T, p, s) { p.skirtU = smooth((T - mm('10:00')) / 12); var top = s.top; if (api.state === 'intermission' && p.top0 !== null && p.top0 !== undefined) top = lerp(p.top0, s.top, smooth(T / 20)); if (!p.override) setTop(top); else setTop(p.top); } });
     return pc;
   }
   platform('plat-a1-sl', 4.1, 2.8, 0.6, 'plat-sr');           // Act One's stage-left platform is stage right... no: see map
@@ -1767,6 +1767,24 @@ function build(THREE, opts) {
     decal(g, 0.3, 0.3, function (x, w, h) { x.fillStyle = '#fff'; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 1, 0, 7); x.fill(); x.strokeStyle = '#c22a22'; x.lineWidth = w * 0.1; x.beginPath(); x.arc(w / 2, h / 2, w * 0.4, 0, 7); x.stroke(); x.fillStyle = '#222'; x.fillRect(w * 0.22, h * 0.46, w * 0.5, h * 0.08); x.fillStyle = '#c98a4a'; x.fillRect(w * 0.66, h * 0.46, w * 0.08, h * 0.08); x.beginPath(); x.moveTo(w * 0.22, h * 0.22); x.lineTo(w * 0.78, h * 0.78); x.stroke(); }, 2.05, 2.75, 0.157, 0, 0, 0, { res: 400 });
     decal(g, 0.7, 0.12, words('KEEP THIS DOOR SHUT · HEAT COSTS MONEY', '#111', '#f2c81c', FONT_BOLD, {}), 0.85, 3.47, 0.157, 0, 0, 0, { opaque: true, res: 300 });
     decal(g, 0.21, 0.3, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.07) + 'px ' + FONT_NARROW; ['CALL SHEET · DAY 47', 'LOAD-IN 0800 (DOCK)', 'TRUCKS 6 + 31 ONLY', 'PLOW DUE 2300', 'SALT THE RAMP!!', 'LOCK UP: LARS'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.12 + j * 0.14)); }); x.fillStyle = 'rgba(20,20,22,0.9)'; x.fillRect(w * 0.3, 0, w * 0.4, h * 0.05); wear(x, w, h, 0.8); }, -1.55, 1.25, 0.157, 0, 0, 0.05, { opaque: true, res: 500 });
+    // ---- the pass door: a hinged steel personnel door in a 1.15 m bay of wall beyond the downstage pier (local x -2.45 ..
+    //      -3.6), 0.9 m clear, opening into the wing (local -z).  api.setPassDoor(u): 0 shut .. 1 open (100 degrees).
+    mesh(g, rbox(1.15, WH - 2.2, 0.3, 0.01, 1), 'block', -3.025, 2.2 + (WH - 2.2) / 2, 0);                    // the wall over it
+    mesh(g, rbox(0.1, 2.2, 0.3, 0.01, 1), 'block', -3.55, 1.1, 0);                                             // its outer jamb's wall
+    [-2.5, -3.47].forEach(function (jx) { mesh(g, rbox(0.06, 2.16, 0.32, 0.008, 1), 'steelDark', jx, 1.08, 0); });
+    mesh(g, rbox(1.03, 0.07, 0.32, 0.008, 1), 'steelDark', -2.985, 2.16, 0);                                   // the head
+    mesh(g, rbox(1.0, 0.012, 0.3, 0, 0), 'alu', -2.985, 0.006, 0);                                              // the threshold
+    var pd = grp(g, 'pass door', -2.53, 0, 0.0); pd.userData.live = true;                                       // hinged at the pier's side
+    mesh(pd, rbox(0.9, 2.08, 0.05, 0.008, 1), 'paintGrey', -0.455, 1.05, 0);
+    mesh(pd, rbox(0.86, 0.25, 0.052, 0.004, 1), 'alu', -0.455, 0.14, 0);                                       // kick plate
+    var win = mesh(pd, plane(0.2, 0.5), 'glass', -0.455, 1.55, 0.027); win.castShadow = false;
+    mesh(pd, rbox(0.7, 0.04, 0.04, 0.01, 1), 'chrome', -0.47, 1.0, 0.06);                                      // the push bar, stage side
+    [-0.15, -0.8].forEach(function (bx) { mesh(pd, rbox(0.04, 0.06, 0.05, 0.008, 1), 'blackSteel', bx, 1.0, 0.045); });
+    mesh(pd, rbox(0.12, 0.03, 0.03, 0.008, 1), 'chrome', -0.82, 1.0, -0.04);                                   // the lever, wing side
+    mesh(pd, rbox(0.3, 0.04, 0.05, 0.01, 1), 'blackSteel', -0.25, 2.0, -0.05);                                 // the closer
+    for (var hg = 0; hg < 3; hg++) mesh(pd, cyl(0.012, 0.012, 0.1, 8), 'chrome', 0.0, 0.25 + hg * 0.8, 0.0);  // hinges
+    decal(g, 0.4, 0.16, function (x, w, h) { x.fillStyle = '#1e8a3c'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; fitText(x, 'EXIT', w * 0.62, h / 2, w * 0.6, h * 0.7, FONT_BOLD); x.fillRect(w * 0.08, h * 0.2, w * 0.14, h * 0.6); }, -2.985, 2.42, 0.156, 0, 0, 0, { opaque: true, emissive: 0.6, res: 300 });
+    pc.passDoor = pd;
     // the roll-up door: ribbed slats (the shutter set) behind the wall's face; rolls up into the wall above
     var door = grp(g, 'dock-door', 0, 0, -0.12); door.userData.live = true;
     var slats = new THREE.Group(); door.add(slats);
@@ -1828,6 +1846,9 @@ function build(THREE, opts) {
     api.dock = DOCK.u;
   }
   api.setDock = setDock; api.dock = 0;
+  atT(function (T) { if (api.state === 'intermission' && DOCK.u0) setDock(DOCK.u0 * (1 - smooth(T / 25))); });   // shut before the wall flies (0:40)
+  api.passDoor = 0;
+  api.setPassDoor = function (u) { u = Math.max(0, Math.min(1, +u || 0)); api.passDoor = u; DOCK.pc.passDoor.rotation.y = -smooth(u) * 100 * DEG; return api; };   // the dock wall's hinged pass door: 0 shut .. 1 open into the wing
   api.setPlow = function (u) { DOCK.plow = u; var p = DOCK.pc.plow; p.position.x = 0.9 + (1 - u) * 4.5; p.visible = u > 0.02; };   // u 1 parked .. 0 driven away (slides out along the wall)
 
   // ---- the cases, cables, coils, carpet on the ice
@@ -1854,7 +1875,14 @@ function build(THREE, opts) {
   (function () {                                                               // road-case-6: on from the wing, under the truss's end
     var pc = piece('road-case-6', null, P(-6.3, 0, 1.25, 0, -28, 0));
     roadCase(pc.group, 0.9, 0.64, 0.6, { truck: 6, side: 'LX SPARES', label: 'LX', tape: '#c8201e' });
-    track('road-case-6', [[0, -12.0, 0, 1.5, 0, -28, 0], [mm('3:30'), -12.0, 0, 1.5, 0, -28, 0], [mm('4:10'), -6.3, 0, 1.25, 0, -28, 0]], { who: ['deck-3', 'asm-sl'], how: 'rolled on from the stage-right wing and wedged under the fallen truss' });
+    // the crushed case riding on it (it took the truss's end in the fall, and is what the truss is propped on)
+    (function (g) { var cc = roadCase(g, 0.62, 0.3, 0.46, { casters: false, stencil: 'LX · DIMMERS\n(WAS)', label: 'LX', tape: '#c8201e', shadow: false });
+      cc.position.set(0.05, 0.75, 0.02); cc.rotation.set(0.05, 0.3, -0.06); cc.scale.set(1.04, 0.86, 1.06);
+      mesh(g, rbox(0.6, 0.03, 0.44, 0.01, 1), 'caseABS', 0.08, 1.07, 0.0, 0.12, 0.3, 0.1);                       // its lid, sprung and bent
+      mesh(g, barGeo([-0.25, 1.0, 0.22], [0.12, 1.06, 0.3], 0.012, 5), 'alu'); mesh(g, barGeo([0.3, 0.8, -0.2], [0.38, 1.03, -0.12], 0.012, 5), 'alu');   // its extrusions torn off
+    })(api.pieces['road-case-6'].group);
+    wRoute('road-case-6', mm('3:30'), [[94.6, 1.4], [93.6, 1.9], [89.0, 1.9], [88.0, 2.9], [84.6, 3.75, 0, -28, 16], [82.98, 4.29]], { speed: 0.7, ry: -28, who: ['deck-3', 'asm-sl'], how: 'rolled from its store beyond the stage-right stair hole, held beside the truss while the crew lift its end, then pushed in under it' });
+    atT(function (T) { if (TRUSS.fall >= 1) { TRUSS.prop = smooth((T - mm('3:56')) / 14); trussPose(TRUSS.trim, 1); } });
   })();
   // cable runs taped down across the ice, with a yellow cable ramp where they cross the way off
   (function () {
@@ -1946,7 +1974,7 @@ function build(THREE, opts) {
 
   // ---- the stage manager's desk, down right off the leg line (both acts): desk, blue lamp, script, monitor, cue lights
   (function () {
-    var pc = piece('sm-desk', P(-10.1, 0, 4.1, 0, 90, 0), P(-10.1, 0, 4.1, 0, 90, 0)), g = pc.group;
+    var pc = piece('sm-desk', P(-10.1, 0, 4.4, 0, 90, 0), P(-10.1, 0, 4.4, 0, 90, 0)), g = pc.group;      // (0.3 m downstage of where it was: clear of the dock's pass door)
     var stand = grp(g, 'stand-in');
     foldingTable(stand, 1.4, 0.7, 0.76, 'paintGrey');
     upgrade('metal_office_desk', stand, g, function (sc) { var p = modelPart(sc); if (!p) return null; var s = p.userData.size; p.scale.set(1.4 / s.x, 0.78 / s.y, 0.7 / s.z); return p; });
@@ -2004,6 +2032,9 @@ function build(THREE, opts) {
   (function () {
     var lensMat = keep(new THREE.MeshBasicMaterial({ color: 0xfff2d6, toneMapped: false }));
     var A = piece('truss-a', P(-2.12, 7.4, 2.8), P(-4.3, 0.62, 2.3, 0, -27.6, -9.1));
+    // where the crew prop it in the interval: the high end lifted about the joint onto the crushed case that rides on
+    // road-case-6 (3:56 .. 4:10), so it sits at 14 degrees in Act Two and reads from the stalls
+    TRUSS.propP = new V3(-4.264, 0.8185, 2.3188); TRUSS.propQ = new Q().setFromEuler(new THREE.Euler(0, -27.6 * DEG, -14 * DEG, 'XYZ')); TRUSS.prop = 0;
     var B = piece('truss-b', P(2.37, 7.4, 2.8), P(-0.1, 0.27, 3.7, 0, -8.1, 0));
     var lensesA = [], lensesB = [];
     [[A, 4.74, 16, lensesA], [B, 4.24, 14, lensesB]].forEach(function (t) {
@@ -2023,6 +2054,24 @@ function build(THREE, opts) {
     function ext(p) { return function (c, k, on) { p.material.color.copy(c); p.material.opacity = Math.min(1, 0.7 * k); p.visible = on; }; }
     lamp('truss-a-lamps', A.group, { mesh: lensesA[0], channel: 104, kind: 'par', color: 0xfff2d6, level: 0, extra: ext(gA) });
     lamp('truss-b-lamps', B.group, { mesh: lensesB[0], channel: 104, kind: 'par', color: 0xfff2d6, level: 0, extra: ext(gB) });
+    // once it is down: three lamps at the high end still lit on channel 104 but failing (a flicker and a stutter, their own
+    // glow), and every few seconds a little shower of sparks from the torn multicore at the joint (both follow 104's level)
+    var flickMat = keep(new THREE.MeshBasicMaterial({ color: 0x0d0c0b, toneMapped: false })), FL = [lensesA[1], lensesA[2], lensesA[5]];
+    FL.forEach(function (l) { l.material = flickMat; });
+    var fg = glowPoints(A.group, FL.map(function (l) { return posIn(l, A.group); }), 1.1, 0xfff2d6); fg.visible = false;
+    var DN = 14, dpos = new Float32Array(DN * 3), dvel = []; for (i = 0; i < DN; i++) dvel.push([rr(-0.9, 0.9), rr(0.4, 1.6), rr(-0.9, 0.9)]);
+    var dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); keep(dg);
+    var drip = new THREE.Points(dg, keep(new THREE.PointsMaterial({ color: 0xffb060, size: 0.05, map: glowTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
+    drip.userData.lamp = true; drip.visible = false; J.add(drip);
+    onTick(function (dt, t) {
+      var L = lightById['truss-a-lamps'], down = TRUSS.fall >= 0.999 && api.state !== 'trussFall', k = L ? L.level : 0;
+      if (!down) { flickMat.color.copy(lensMat.color); fg.visible = false; drip.visible = false; return; }
+      var f = 0.62 + 0.22 * Math.sin(t * 13.1) + 0.16 * Math.sin(t * 31.7 + 1.3); if (Math.sin(t * 1.7) * Math.sin(t * 0.63 + 0.4) > 0.78) f *= 0.12;   // the stutter
+      var on = k > 0.01, kk = k * f; flickMat.color.copy(L.colour); if (on) flickMat.color.multiplyScalar(0.12 + 2.2 * Math.min(1.5, kk)); else flickMat.color.multiplyScalar(0.05).addScalar(0.025);
+      fg.visible = on; fg.material.color.copy(L.colour); fg.material.opacity = Math.min(1, 0.9 * kk);
+      var ph = t % 3.7, at = [-2.15, 0.5, 3.45]; drip.visible = on && ph < 0.8;
+      if (drip.visible) { var Pp = dg.attributes.position; for (var j = 0; j < DN; j++) { var v = dvel[j]; Pp.setXYZ(j, at[0] + v[0] * ph, Math.max(0.01, at[1] + v[1] * ph - 4.9 * ph * ph), at[2] + v[2] * ph); } Pp.needsUpdate = true; drip.material.opacity = Math.min(1, k * 1.5) * (1 - ph / 0.8); }
+    });
     // the chains (live: they follow the trim and break in the fall)
     var chainSL = grp(J, 'truss-chain-sl'); chainSL.userData.live = true;
     var cSL = mesh(chainSL, cyl(0.012, 0.012, 1, 6, true), 'galv', 0, 0, 0);
@@ -2050,16 +2099,20 @@ function build(THREE, opts) {
       return w;
     }
     // three cans on the ice on their safety bonds, one still burning (it is on the truss's circuit: channel 104)
-    [[-3.1, 2.45, 0.6, 1], [-5.2, 1.0, 2.1, 0], [0.9, 4.45, -0.7, 0]].forEach(function (f, i) {
-      var w = onFloorPar(f[0], f[1], f[2], f[3]), anchor = i < 2 ? inA(-1.4 + i * 1.6, -0.24, 0.2) : inB(1.2, -0.24, 0.2);
+    [[-3.1, 2.45, 0.6, 1], [-0.7, 4.65, 2.1, 0], [0.9, 4.45, -0.7, 0]].forEach(function (f, i) {
+      var w = onFloorPar(f[0], f[1], f[2], f[3]), anchor = inB([-1.9, -0.5, 1.2][i], -0.24, 0.2);
       w.updateMatrixWorld(true); var yk = posIn(w.children[0], deb);
       mesh(deb, tube([anchor, [(anchor[0] + yk[0]) / 2, 0.03, (anchor[2] + yk[2]) / 2], [yk[0], 0.05, yk[2]]], 0.0035, 4, 10), 'galv');      // the safety bond
     });
-    // two cans hanging off the high end of the stage-right length by their bonds, one swung half round
+    // what hangs on the stage-right length rides in its own frame (it is propped up on a case in the interval): two cans
+    // hanging off the high end by their bonds, plumb, one swung half round; the electrician's tag; tape bows on the chords
+    var WA = grp(A.group, 'wreck on a'); WA.userData.live = true; WA.visible = false; TRUSS.wreckA = WA;
+    var qInv = TRUSS.propQ.clone().invert(), dn = new V3(0, -1, 0).applyQuaternion(qInv);
     [[-2.05, -0.24, 0.24, 0.5], [-1.55, -0.24, -0.24, -0.9]].forEach(function (h, i) {
-      var top = inA(h[0], h[1], h[2]), by = top[1] - 0.34;
-      parCan(deb, top[0] + 0.02, by, top[2], h[3], i * 1.7, shard).userData.lamp = false;
-      mesh(deb, tube([top, [top[0] + 0.01, (top[1] + by) / 2, top[2]], [top[0] + 0.02, by, top[2]]], 0.0035, 4, 6), 'galv');
+      var top = new V3(h[0], h[1], h[2]), at = top.clone().addScaledVector(dn, 0.34);
+      var l = parCan(WA, at.x, at.y, at.z, h[3], 0, shard); l.userData.lamp = false;
+      l.parent.parent.quaternion.copy(qInv).multiply(new Q().setFromAxisAngle(UP, i * 1.7));
+      mesh(WA, tube([top.toArray(), top.clone().addScaledVector(dn, 0.17).toArray(), at.toArray()], 0.0035, 4, 6), 'galv');
     });
     // the joint: a chord sheared and bent out, a diagonal snapped, the spigot coupler cracked open
     var J0 = inA(2.37, 0, 0);
@@ -2075,11 +2128,10 @@ function build(THREE, opts) {
       mesh(deb, rbox(0.255, 0.008, 0.255, 0, 0), 'blackSteel', gx, 0.005, gz, 0, ga, 0);
       decal(deb, 0.24, 0.24, function (x, w, h) { x.fillStyle = gc; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h * 0.08); x.lineTo(w * 0.94, h); x.lineTo(w * 0.05, h * 0.9); x.fill(); x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(w * 0.15, h * 0.2, w * 0.1, h * 0.5); }, gx + rr(0.05, 0.25), 0.011, gz + rr(-0.1, 0.2), -Math.PI / 2, 0, ga + rr(-0.6, 0.6), { res: 160 });
     }
-    // the electrician's tag hung on the high end, and gaffer tape bows on the chords: DO NOT TOUCH
-    var tg = inA(-2.3, 0.24, -0.26);
-    mesh(deb, cyl(0.002, 0.002, 0.2, 3, true), 'cable', tg[0], tg[1] - 0.1, tg[2]);
-    decal(deb, 0.3, 0.2, words('DANGER\nDO NOT TOUCH · LX', '#fff', '#c8201e', FONT_BOLD, {}), tg[0], tg[1] - 0.3, tg[2] - 0.01, 0, Math.PI - 27.6 * DEG, rr(-0.1, 0.1), { opaque: true, side: THREE.DoubleSide, res: 300 });
-    [[-1.0, 0.24, 0.24], [0.5, 0.24, -0.24], [1.6, 0.24, 0.24]].forEach(function (b) { var p = inA(b[0], b[1], b[2]); mesh(deb, torus(0.034, 0.012, 4, 10), 'cautionTape', p[0], p[1], p[2], 0, -27.6 * DEG, 0); });
+    var tgA = new V3(-2.3, 0.24, -0.26), tgB = tgA.clone().addScaledVector(dn, 0.2);
+    mesh(WA, tube([tgA.toArray(), tgB.toArray()], 0.002, 3, 2), 'cable');
+    var tagM = decal(WA, 0.3, 0.2, words('DANGER\nDO NOT TOUCH · LX', '#fff', '#c8201e', FONT_BOLD, {}), tgB.x, tgB.y - 0.1, tgB.z - 0.01, 0, Math.PI, rr(-0.1, 0.1), { opaque: true, side: THREE.DoubleSide, res: 300 }); tagM.quaternion.copy(qInv).multiply(new Q().setFromAxisAngle(UP, Math.PI - 27.6 * DEG));
+    [[-1.0, 0.24, 0.24], [0.5, 0.24, -0.24], [1.6, 0.24, 0.24]].forEach(function (b) { mesh(WA, torus(0.034, 0.012, 4, 10), 'cautionTape', b[0], b[1], b[2], 0, Math.PI / 2, 0); });
     [[-1.2, 0.24, 0.24], [0.8, 0.24, -0.24]].forEach(function (b) { var p = inB(b[0], b[1], b[2]); mesh(deb, torus(0.034, 0.012, 4, 10), 'cautionTape', p[0], p[1], p[2], 0, -8.1 * DEG, 0); });
   })();
   function chainBetween(m, a, b) {                                            // place a unit cylinder from a to b
@@ -2108,7 +2160,7 @@ function build(THREE, opts) {
       posB.lerpVectors(tB, pB2, k2); rB.identity().slerp(endB, k2);
     } else {                                                                   // phase 3: two damped bounces and settle
       var t = (u - 0.72) / 0.28, b = Math.abs(Math.sin(t * Math.PI * 2.0)) * Math.exp(-t * 3.2) * 0.16;
-      posA.copy(pA2); posA.y += b; posB.copy(pB2); posB.y += b * 0.7; rA.copy(endA); rB.copy(endB);
+      posA.copy(pA2).lerp(TRUSS.propP, TRUSS.prop); posA.y += b; posB.copy(pB2); posB.y += b * 0.7; rA.copy(endA).slerp(TRUSS.propQ, TRUSS.prop); rB.copy(endB);
       var wob = new Q().setFromAxisAngle(new V3(0, 0, 1), Math.sin(t * 9) * Math.exp(-t * 4) * 0.03); rA.multiply(wob);
     }
     A.position.copy(posA); A.quaternion.copy(rA); B.position.copy(posB); B.quaternion.copy(rB);
@@ -2127,11 +2179,22 @@ function build(THREE, opts) {
       SRCHAIN[1].visible = SRCHAIN[2].visible = w < 0.98; chainBetween(SRCHAIN[1], block, [lerp(-7.2, -12, w), lerp(4.3, 2.0, w), lerp(1.0, -2, w)]);
       chainBetween(SRCHAIN[2], [lerp(-7.2, -12, w), lerp(4.3, 2.0, w), lerp(1.0, -2, w)], [-14, 1.0, -3]);
     }
-    TRUSS.debris.visible = u >= 0.72;
+    TRUSS.debris.visible = u >= 0.72; TRUSS.wreckA.visible = u >= 0.72;
     TRUSS.trim = trim; TRUSS.fall = u;
   }
   api.setTrussTrim = function (y) { TRUSS.trim = y; trussPose(y, TRUSS.fall); };
   api.setTrussFall = function (u) { TRUSS.fall = Math.max(0, Math.min(1, u)); trussPose(TRUSS.trim, TRUSS.fall); };
+
+  /* a floor route in WORLD metres ([x, z] points, the hall's frame: +x stage right, +z upstage), as a track: it waits at its
+     first point until t0, then walks the points, each leg timed by its length so the push never peaks above `speed` m/s
+     (a smoothstep leg peaks at 1.5 x its average).  Used for the stage-right wing's stores (the SM's notes, 2026-12-20). */
+  function wRoute(id, t0, pts, o) {
+    o = o || {}; var v = o.speed || 0.8, ry = o.ry || 0, y = o.y || 0;
+    function sk(t, p) { return [t, 77 - p[0], p[2] === undefined ? y : p[2], 5.71 - p[1], 0, p[3] === undefined ? ry : p[3], 0]; }
+    var keys = [sk(0, pts[0]), sk(t0, pts[0])], t = t0;
+    for (var i = 1; i < pts.length; i++) { var L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); t += Math.max(2, 1.5 * L / v); keys.push(sk(t, pts[i])); if (pts[i][4]) { t += pts[i][4]; keys.push(sk(t, pts[i])); } }   // [x, z, y, ry, wait]
+    return track(id, keys, { who: o.who, how: o.how, fn: o.fn });
+  }
 
   /* ================================================================ ACT TWO: the concert, facing us (set frame) */
   // arrivals: a piece that comes on is in a wing (or flown out) until its window, then travels to its place.
@@ -2187,7 +2250,7 @@ function build(THREE, opts) {
     // the throne, the stool's vinyl top
     mesh(k, cyl(0.17, 0.16, 0.09, 20), 'vinyl', 0, 0.55, -0.5); mesh(k, cyl(0.02, 0.02, 0.5, 8), 'chrome', 0, 0.27, -0.5);
     for (var i = 0; i < 3; i++) { var a = i * 2.094 + 0.5; mesh(k, barGeo([0, 0.15, -0.5], [Math.cos(a) * 0.28, 0.01, -0.5 + Math.sin(a) * 0.28], 0.01, 5), 'chrome'); }
-    mesh(k, tube([[0.1, 0.01, 0.9], [0.4, 0.01, 0.7], [1.0, -0.59 + 0.012, 1.3]], 0.008, 5, 10), 'cable');
+    mesh(k, tube([[0.1, 0.01, 0.6], [0.6, 0.01, 0.62], [1.06, 0.01, 0.55], [1.3, -0.3, 0.5], [1.32, -0.59 + 0.012, 0.42]], 0.008, 5, 12), 'cable');   // over the riser's side, not its front
     // ---- the kit's working parts: a worn rug, the kick pedal and its beater, the hi-hat's pedal, snare and tom stands,
     //      clip mics and an overhead boom with their leads to a stage box, sticks, a towel, a bottle, the set list, nosing tape
     decal(g, 2.1, 1.75, function (x, w, h) {
@@ -2215,17 +2278,10 @@ function build(THREE, opts) {
     mesh(k, cyl(0.035, 0.035, 0.22, 10), 'glass', -0.25, 0.11, -0.45); mesh(k, cyl(0.02, 0.02, 0.03, 8), 'paintRed', -0.25, 0.235, -0.45);
     mesh(g, rbox(2.62, 0.02, 0.025, 0.004, 1), 'paintWhite', 0, 0.59, 1.1);                                              // the riser's nosing tape
     decal(g, 0.22, 0.3, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.07) + 'px ' + FONT_BOLD; ['SET · MOOSE ELBOW', '1 OVERTURE (4 CLICK)', '2 THUNDERHEAD', '3 POWER PLAY', '  > GONG!!', '4 ZAMBONI BLUES', '5 STAGE FRIGHT', 'ENC: SNOWBLIND'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.1 + j * 0.11)); }); x.fillStyle = 'rgba(20,20,22,0.9)'; x.fillRect(0, 0, w, h * 0.05); wear(x, w, h, 0.7); }, 1.0, 0.45, 1.103, 0, 0, 0.05, { opaque: true, res: 500 });
-    // the gong's big brother on the riser behind the drummer: a ridiculous tam-tam on a braced frame, a sign from the drummer
-    var gg = grp(g, 'the big one', -0.5, 0.6, -0.8, 0.08); gg.scale.setScalar(0.8);
-    [-0.85, 0.85].forEach(function (lx) { mesh(gg, barGeo([lx, 0.05, 0], [lx, 2.05, 0], 0.03, 8), 'paintBlack'); mesh(gg, rbox(0.08, 0.05, 0.6, 0.01, 1), 'paintBlack', lx, 0.06, 0); mesh(gg, barGeo([lx, 0.08, 0.26], [lx, 0.9, 0], 0.012, 6), 'paintBlack'); mesh(gg, barGeo([lx, 0.08, -0.26], [lx, 0.9, 0], 0.012, 6), 'paintBlack');
-      [-0.26, 0.26].forEach(function (cz) { mesh(gg, cyl(0.03, 0.03, 0.025, 10), 'rubberBlack', lx, 0.03, cz, 0, 0, Math.PI / 2); }); });
-    mesh(gg, barGeo([-0.9, 2.05, 0], [0.9, 2.05, 0], 0.034, 8), 'paintBlack'); mesh(gg, sph(0.05, 10, 8), 'brass', -0.9, 2.05, 0); mesh(gg, sph(0.05, 10, 8), 'brass', 0.9, 2.05, 0);
-    mesh(gg, lathe('tamtam2', [[0, 0.012], [0.1, 0.014], [0.14, 0.0], [0.7, -0.008], [0.74, 0.03], [0.76, 0.05], [0.73, 0.055], [0.72, 0.044], [0.69, -0.018], [0.14, -0.01], [0.1, 0.004], [0, 0.002]], 48), 'brass', 0, 1.18, 0, Math.PI / 2, 0, 0);
-    [-0.35, 0.35].forEach(function (lx) { mesh(gg, cyl(0.004, 0.004, 0.3, 4, true), 'paintBlack', lx, 1.95, 0, 0, 0, lx > 0 ? -0.6 : 0.6); });
-    mesh(gg, cyl(0.016, 0.016, 0.75, 6), 'woodBrown', 0.7, 0.4, 0.2, 0.25, 0, 0.35); mesh(gg, sph(0.09, 12, 8), 'drumHead', 0.83, 0.76, 0.29);
-    decal(gg, 0.4, 0.14, words('DO NOT HIT\n(UNTIL THE END)', '#111', '#f6f4ec', FONT_BOLD, {}), 0.6, 1.7, 0.03, 0, 0, 0.12, { opaque: true, res: 300 });
     blob(g, 2.6, 2.2, 0, 0, 0, 0, 0.8);
-    arrive('drum-kit', [-12.3, 0, -2.8], [[-3.0, 0, -2.8]], [0, 0, -3.0], mm('7:30'), 60, ['deck-1', 'deck-2', 'snd-a2'], 'rolled on from the stage-right wing on its castors, the kit set on it');
+    // stored in Act One beyond the stage-right stair hole (clear of the company's entrance mark): out north round the hole's
+    // upstage end, down the wing and along the old lane to its place (world metres)
+    wRoute('drum-kit', mm('7:30'), [[94.65, 8.9], [94.65, 10.55], [88.8, 10.55], [88.8, 8.51], [80.0, 8.51], [77.0, 8.71]], { speed: 0.75, who: ['deck-1', 'deck-2', 'snd-a2'], how: 'rolled on from its store beyond the stage-right stair hole, round the hole\'s upstage end, on its castors, the kit set on it' });
   })();
 
   // ---- the keyboard risers: an X-stand, two keyboards, a stool, a laptop glowing
@@ -2241,15 +2297,15 @@ function build(THREE, opts) {
       c.fillStyle = '#111'; for (i = 0; i < 52; i++) { var n = i % 7; if (n !== 2 && n !== 6) c.fillRect((i + 0.65) * W / 52, 0, W / 52 * 0.7, H * 0.62); }
     });
     [[0.95, 0.38, 'NORD-ISH'], [1.12, 0.42, 'ROLAND-ISH']].forEach(function (kb, i) {
-      var ky = y + kb[0], kz = i ? -0.25 : 0.0;
-      mesh(g, rbox(1.3, 0.1, 0.38, 0.02, 2), i ? 'paintBlack' : 'paintRed', 0, ky, kz, i ? 0.25 : 0.1);
+      var ky = y + kb[0], kz = i ? 0.25 : 0.0, tl = i ? 0.25 : 0.1;          // the player stands upstage (-z): keys on their side, the upper tier beyond
+      mesh(g, rbox(1.3, 0.1, 0.38, 0.02, 2), i ? 'paintBlack' : 'paintRed', 0, ky, kz, -tl);
       var keyM = std('keysTop', { map: keysTex.map, roughness: 0.35 });
-      mesh(g, plane(1.2, 0.15), keyM, 0, ky + 0.052, kz + 0.1, -Math.PI / 2 + (i ? 0.25 : 0.1));
-      for (var kn = 0; kn < 8; kn++) mesh(g, cyl(0.01, 0.01, 0.02, 8), 'chrome', -0.5 + kn * 0.07, ky + 0.06, kz - 0.1);
+      mesh(g, plane(1.2, 0.15), keyM, 0, ky + 0.052 - 0.1 * Math.sin(tl), kz - 0.1, -Math.PI / 2 - tl, 0, Math.PI);
+      for (var kn = 0; kn < 8; kn++) mesh(g, cyl(0.01, 0.01, 0.02, 8), 'chrome', -0.5 + kn * 0.07, ky + 0.06 + 0.1 * Math.sin(tl), kz + 0.1);
     });
     mesh(g, cyl(0.17, 0.17, 0.06, 18), 'vinyl', 0, y + 0.5, -0.55); mesh(g, cyl(0.02, 0.02, 0.45, 8), 'chrome', 0, y + 0.24, -0.55);
     // a laptop on a little stand, its screen lit
-    var lp = grp(g, 'laptop', 0.65, y + 0.95, 0.15, -0.3);
+    var lp = grp(g, 'laptop', 0.82, y + 0.95, 0.15, Math.PI + 0.3);                              // its screen to the player
     mesh(lp, rbox(0.34, 0.02, 0.24, 0.006, 1), 'alu', 0, 0, 0);
     var scr = decalMat(0.33, 0.21, function (c, W, H) { c.fillStyle = '#10131c'; c.fillRect(0, 0, W, H); for (var i = 0; i < 6; i++) { c.fillStyle = pick(['#2a5db0', '#e2731c', '#2f9e4a', '#9a40c0']); c.fillRect(8, 8 + i * 14, rr(40, W - 16), 9); } }, { basic: true, opaque: true, res: 400 });
     var sm = mesh(lp, plane(0.33, 0.21), scr, 0, 0.11, -0.12, -0.25); sm.userData.lamp = true;
@@ -2259,12 +2315,13 @@ function build(THREE, opts) {
     mesh(g, rbox(0.08, 0.03, 0.16, 0.008, 1), 'paintBlack', -0.12, y + 0.015, -0.3, 0.08); mesh(g, rbox(0.1, 0.05, 0.22, 0.01, 1), 'paintBlack', 0.15, y + 0.025, -0.32, 0.15);
     mesh(g, tube([[-0.12, y + 0.02, -0.22], [-0.1, y + 0.01, 0.0], [-0.2, y + 0.6, 0.02], [-0.3, y + 0.92, 0.05]], 0.004, 4, 10), 'cable');
     mesh(g, tube([[0.15, y + 0.03, -0.2], [0.2, y + 0.01, 0.05], [0.3, y + 0.7, 0.0], [0.35, y + 1.1, -0.2]], 0.004, 4, 10), 'cable');
-    [-0.35, 0.35].forEach(function (sx) { mesh(g, barGeo([sx, y + 0.85, 0.0], [sx, y + 1.08, -0.22], 0.012, 6), 'paintBlack'); mesh(g, rbox(0.06, 0.03, 0.42, 0.01, 1), 'rubberBlack', sx, y + 0.9, 0.0); });
+    [-0.35, 0.35].forEach(function (sx) { mesh(g, barGeo([sx, y + 0.85, 0.0], [sx, y + 1.08, 0.22], 0.012, 6), 'paintBlack'); mesh(g, rbox(0.06, 0.03, 0.42, 0.01, 1), 'rubberBlack', sx, y + 0.9, 0.0); });
     mesh(g, cyl(0.04, 0.036, 0.09, 12), 'plasticWhite', -0.72, y + 1.075, 0.02); mesh(g, torus(0.025, 0.007, 5, 10, Math.PI), 'plasticWhite', -0.765, y + 1.075, 0.02, 0, 0, Math.PI / 2);
-    decal(g, 0.2, 0.26, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.075) + 'px ' + FONT_BOLD; ['KEYS', '1 OVERTURE - PATCH 12', '2 THUNDERHEAD - 07', '3 POWER PLAY - 31', '4 ZAMBONI - ORGAN', '5 STAGE FRIGHT - PNO'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.12 + j * 0.14)); }); wear(x, w, h, 0.6); }, 0.45, y + 1.18, -0.22, -Math.PI / 2 + 0.25, 0, 0.1, { opaque: true, res: 500 });
+    decal(g, 0.2, 0.26, function (x, w, h) { x.fillStyle = '#fbfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = 'bold ' + Math.round(h * 0.075) + 'px ' + FONT_BOLD; ['KEYS', '1 OVERTURE - PATCH 12', '2 THUNDERHEAD - 07', '3 POWER PLAY - 31', '4 ZAMBONI - ORGAN', '5 STAGE FRIGHT - PNO'].forEach(function (l, j) { x.fillText(l, w * 0.06, h * (0.12 + j * 0.14)); }); wear(x, w, h, 0.6); }, 0.45, y + 1.185, 0.27, -Math.PI / 2 - 0.25, 0, Math.PI + 0.1, { opaque: true, res: 500 });
     mesh(g, rbox(1.82, 0.015, 0.025, 0.004, 1), 'paintWhite', 0, 0.295, 0.6);
     blob(g, 1.8, 1.2, 0, 0, 0, 0, 0.8);
-    arrive(id, from, lane, [x, 0, -2.6], x < 0 ? mm('7:40') : mm('8:00'), 55, ['deck-1', 'deck-2', 'snd-a2'], 'rolled on from the wing, played in once in place');
+    if (x < 0) wRoute(id, mm('7:50'), [[94.4, 6.2], [94.4, 10.55], [89.0, 10.55], [89.0, 8.31], [80.4, 8.31]], { speed: 0.75, who: ['deck-1', 'deck-2', 'snd-a2'], how: 'rolled on from its store beyond the stage-right stair hole, round the hole\'s upstage end, played in once in place' });
+    else arrive(id, from, lane, [x, 0, -2.6], mm('8:00'), 55, ['deck-1', 'deck-2', 'snd-a2'], 'rolled on from the wing, played in once in place');
   }
   keysRig('keys-sr', -3.4, [-12.3, 0, -2.6], [[-6.5, 0, -2.6]]);
   keysRig('keys-sl', 3.4, [13.0, 0, -2.4], [[7.0, 0, -2.4]]);
@@ -2378,7 +2435,7 @@ function build(THREE, opts) {
     mesh(cg, lathe('coneBand', [[0.095, 0.31], [0.115, 0.25], [0.13, 0.22], [0.112, 0.27]], 24), 'paintWhite', 0, 0, 0);
     mesh(cg, lathe('coneBand2', [[0.135, 0.18], [0.155, 0.12], [0.165, 0.1], [0.148, 0.15]], 24), 'paintWhite', 0, 0, 0);
     arrive('traffic-cone', [12.5, 1.0, 4.6], [[5.0, 1.0, 4.6], [-1.6, 1.2, 4.2]], [-2.2, 0.62, 3.4], mm('9:40'), 40, ['props'], 'carried on and set on the truss at its bend: the town\'s idea of a safety barrier');
-    var xs = bulbString('xmas-truss', J, [[-6.4, 1.2, 1.2], [-4.3, 0.85, 2.3], [-2.2, 0.45, 3.4], [-0.1, 0.45, 3.7], [2.0, 0.45, 4.0]], 60, { channel: 113, colors: [0xff3030, 0x30ff50, 0x3080ff, 0xffd040, 0xff60e0] });
+    var xs = bulbString('xmas-truss', J, [[-6.3, 1.68, 1.25], [-4.26, 1.1, 2.32], [-2.2, 0.52, 3.4], [-0.1, 0.48, 3.7], [2.0, 0.48, 4.0]], 60, { channel: 113, colors: [0xff3030, 0x30ff50, 0x3080ff, 0xffd040, 0xff60e0] });
     xs.setDrawn(0); xs.set(null, 0);
     api.setXmasTruss = function (u) { xs.setDrawn(u); };
   })();
@@ -2479,8 +2536,8 @@ function build(THREE, opts) {
       mesh(wm, tube([[0, 0.6, -0.26], [0.1, 0.2, -0.4], [0.4, 0.012, -0.6], [1.2, 0.012, -0.5]], 0.008, 5, 12), 'cable');
     } else timpani(g, -1.75, -0.35, 0.36);
     blob(g, 3.0, 1.6, 0, 0, 0.1, 0, 0.5);
-    if (s[2] > 0) arrive(s[0], [12.5, 0, 1.0], [[6.9, 0, 1.0]], [s[1], 0, -1.9], mm('10:00'), 60, ['props', 'props-2'], 'chairs and stands carried on and set in an arc');
-    else arrive(s[0], [-12.0, 0, -1.9], [], [s[1], 0, -1.9], mm('10:20'), 50, ['props', 'props-2'], 'chairs and stands carried on and set in an arc');
+    if (s[2] > 0) arrive(s[0], [12.2, 0, 1.0], [[6.9, 0, 1.0]], [s[1], 0, -1.9], mm('10:00'), 60, ['props', 'props-2'], 'chairs and stands carried on and set in an arc');
+    else wRoute(s[0], mm('10:20'), [[94.6, 3.9], [94.6, 10.55], [88.5, 10.55], [88.5, 7.61], [83.9, 7.61]], { speed: 0.7, who: ['props', 'props-2'], how: 'carried on from its store beyond the stage-right stair hole and set in an arc' });
   });
 
   // ---- guitars on stands, a bass; wedge monitors; mic stands; pyro pots and a low fogger downstage
@@ -2545,7 +2602,7 @@ function build(THREE, opts) {
   // carried on from a wing: along a lane (z), then in to the spot (via x first if given), lifted to a carrying height
   function carry(id, to, side, t0, dur, o) {
     o = o || {};
-    var lane = o.lane === undefined ? 1.0 : o.lane, wx = side > 0 ? 12.8 : -12.2, cy = o.cy === undefined ? 0.6 : o.cy, ry = to[3] || 0;
+    var lane = o.lane === undefined ? 1.0 : o.lane, wx = o.wx !== undefined ? o.wx : side > 0 ? 12.8 : -12.2, cy = o.cy === undefined ? 0.6 : o.cy, ry = to[3] || 0;
     var keys = [[0, wx, cy, lane, 0, ry, 0], [t0, wx, cy, lane, 0, ry, 0]];
     if (o.via !== undefined) { keys.push([t0 + dur * 0.5, o.via, cy, lane, 0, ry, 0]); keys.push([t0 + dur * 0.8, o.via, cy, to[2], 0, ry, 0]); }
     else keys.push([t0 + dur * 0.7, to[0], cy, lane, 0, ry, 0]);
@@ -2560,7 +2617,7 @@ function build(THREE, opts) {
     // wedges: angled monitors along the front of the platforms
     [-4.1, 0, 4.1].forEach(function (wx, i) {
       var wpc = piece('wedge-' + (i + 1), null, P(wx, 0, 1.2, 0, 180, 0)), w = grp(wpc.group, 'wedge', 0, 0, 0, 0);
-      carry('wedge-' + (i + 1), [wx, 0, 1.2, 180], wx < -2 ? -1 : 1, mm('10:20') + i * 10, 40, { lane: 1.2, cy: 0.4, how: 'carried on by two and set facing the platform' });
+      carry('wedge-' + (i + 1), [wx, 0, 1.2, 180], wx < -2 ? -1 : 1, mm('10:20') + i * 10, 40, { lane: 1.2, cy: 0.4, wx: wx < -2 ? -13.2 : undefined, how: 'carried on by two and set facing the platform' });
       mesh(w, extrude('wedgeProf', [[-0.25, 0], [0.25, 0], [0.25, 0.12], [-0.1, 0.36], [-0.25, 0.36]], 0.6, 0.02), 'paintBlack', 0, 0, 0, 0, Math.PI / 2, 0);
       var gr = mesh(w, rbox(0.56, 0.36, 0.01, 0.005, 1), 'perfGrille', 0, 0.24, 0.07, -0.95);
       mesh(w, tube([[0, 0.05, -0.25], [0.1, 0.01, -0.6], [0.5, 0.01, -1.0]], 0.008, 5, 8), 'cable');
@@ -2574,7 +2631,7 @@ function build(THREE, opts) {
       blob(w, 0.7, 0.6, 0, 0, 0, 0, 0.6);
     });
     // pyro pots (black boxes with a nozzle and a fuse lead) along the front of the amp wall
-    [[-5.3, -5.65, -1], [-2.0, -2.0, -1], [2.0, 2.0, 1], [5.3, 5.65, 1]].forEach(function (q, i) {
+    [[-5.3, -5.65, -1], [-2.0, -1.85, -1], [2.0, 2.0, 1], [5.3, 5.65, 1]].forEach(function (q, i) {
       var id = 'pyro-pot-' + (i + 1), pc = piece(id, null, P(q[0], 0, -3.85)), g = pc.group;
       mesh(g, rbox(0.25, 0.12, 0.25, 0.015, 1), 'paintBlack', 0, 0.06, 0); mesh(g, cyl(0.04, 0.05, 0.05, 10), 'steelDark', 0, 0.14, 0);
       decal(g, 0.2, 0.05, words('PYRO', '#111', '#f2c81c', FONT_BOLD, {}), 0, 0.06, 0.128, 0, 0, 0, { opaque: true });
@@ -2587,7 +2644,7 @@ function build(THREE, opts) {
       mesh(g, cyl(0.002, 0.002, 0.45, 3, true), 'chrome', -0.1, 0.225, -0.1); decal(g, 0.08, 0.05, words('', '#000', '#c8201e', FONT_BOLD, { wear: false }), -0.06, 0.42, -0.1, 0, 0, 0, { opaque: true, side: THREE.DoubleSide, res: 300 });
       mesh(g, rbox(0.04, 0.03, 0.06, 0.006, 1), 'paintRed', 0, 0.03, -0.14);
       mesh(g, tube([[0, 0.03, -0.12], [0.1, 0.01, -0.3], [0.5, 0.01, -0.35]], 0.006, 5, 8), 'cable');
-      carry(id, [q[0], 0, -3.85, 0], q[2], mm('9:50') + i * 8, 40, { via: q[1], cy: 0.5, how: 'carried on and set in front of the amplifier wall (Sparky\'s, checked twice)', who: ['props'] });
+      carry(id, [q[0], 0, -3.85, 0], q[2], mm('9:50') + i * 8, 40, { via: q[1], cy: 0.5, wx: q[2] < 0 ? -13.2 : undefined, lane: q[2] < 0 ? 0.66 : undefined, how: 'carried on and set in front of the amplifier wall (Sparky\'s, checked twice)', who: ['props'] });
     });
     // floor cable runs of the concert, run out from the wings and taped (each revealed along its length as it is laid)
     var cpc = piece('cables-a2', P(0, 0, 0), P(0, 0, 0)), cg = cpc.group; cpc.freezeExtra = true;
@@ -2712,7 +2769,7 @@ function build(THREE, opts) {
     cardboard(pg, -0.28, 0.16, 0.25, 0.1, 0.5, 0.36, 0.42, 'HOODIES'); cardboard(pg, 0.0, 0.52, 0.0, 0.3, 0.5, 0.36, 0.42, 'WRISTBANDS');
     mesh(pg, rbox(1.22, 0.9, 1.02, 0.01, 1), std('shrinkWrap', { color: 0xeef4ff, roughness: 0.15, transparent: true, opacity: 0.18, depthWrite: false }), 0, 0.6, 0);
     blob(pg, 1.3, 1.1, 0, 0, 0, 0, 0.7);
-    track('a1-pallet', [[0, 0.6, 0, -6.4, 0, 6, 0], [mm('1:10'), 0.6, 0, -6.4, 0, 6, 0], [mm('2:40'), -15.0, 0, -5.4, 0, 6, 0]], { who: ['props-2'], how: 'pallet-jacked along the back of the rink into the stage-right wing' });
+    wRoute('a1-pallet', mm('1:10'), [[76.4, 12.11], [92.5, 11.1], [95.8, 11.1], [95.8, 13.15]], { speed: 0.4, ry: 6, who: ['props-2'], how: 'pallet-jacked along the back of the rink into the far corner of the stage-right wing' });
   })();
 
   // ---- the dock wall: grime streaks, a caged bulkhead lamp over the door
@@ -2773,7 +2830,8 @@ function build(THREE, opts) {
   var WAGONS = {};
   function wagon(id, store, play) {
     var pc = piece(id, P(store[0], 0, store[1], 0, store[2], 0), null);
-    track(id, [[0, store[0], 0, store[1], 0, store[2], 0], [1, store[0], 0, store[1], 0, store[2], 0]], { how: 'stays in its store; rolled on only in Act One (api.setWagon)' });
+    track(id, [[0, store[0], 0, store[1], 0, store[2], 0], [1, store[0], 0, store[1], 0, store[2], 0]], { how: 'stays in its store; rolled on only in Act One (api.setWagon); if the act left it out, rolled home in the interval\'s first seconds',
+      fn: function (T) { var w = WAGONS[id]; if (w && api.state === 'intermission' && w.u0) { var u = w.u0 * (1 - smooth(T / (6 + 14 * w.u0))); api.setWagon(id, u); } } });
     WAGONS[id] = { pc: pc, store: store, play: play, u: 0 };
     return pc.group;
   }
@@ -3634,12 +3692,16 @@ function build(THREE, opts) {
     if (n === 2) api.setClock('20:00');
   }
   api.setState = function (s) {
+    if (s === 'intermission' && api.state !== 'intermission') {             // what the act left out is brought home over the interval's first seconds, not snapped
+      DOCK.u0 = DOCK.u; for (var wid in WAGONS) WAGONS[wid].u0 = WAGONS[wid].u;
+      Object.keys(PLATS).forEach(function (k) { PLATS[k].top0 = PLATS[k].override ? PLATS[k].top : null; });
+    }
     if (s !== api.state && s !== 'bows') Object.keys(PLATS).forEach(function (k) { PLATS[k].override = false; });   // a new state starts from the set's own heights
     api.state = s; ROOT.visible = s !== 'bare';
     unfreeze();
     if (s === 'preshow' || s === 'act1') { api._falling = false; applyT(0); trussPose(s === 'preshow' ? 7.4 : TRUSS.trim, 0); setDock(s === 'preshow' ? 0 : DOCK.u); act(1); api.setPlow(s === 'preshow' ? 0 : DOCK.plow); }
     else if (s === 'trussFall') { applyT(0); api._falling = true; api._fallT = 0; if (TRUSS.trim > 6) TRUSS.trim = 3.4; trussPose(TRUSS.trim, 0); act(1); }
-    else if (s === 'intermission') { api._falling = false; trussPose(TRUSS.trim, 1); setDock(0); applyT(api._ip * INTERVAL); act(2); }
+    else if (s === 'intermission') { api._falling = false; trussPose(TRUSS.trim, 1); setDock(DOCK.u0 || 0); applyT(api._ip * INTERVAL); act(2); }
     else if (s === 'act2' || s === 'bows') { api._falling = false; trussPose(TRUSS.trim, 1); applyT(INTERVAL); act(2); }
     if (api.freezing && s !== 'intermission' && s !== 'bare') freeze(s === 'act2' || s === 'bows' ? 'a2' : 'a1');
     return api;
