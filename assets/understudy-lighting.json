@@ -38751,8 +38751,8 @@
       "i": 100,
       "cmy": [
        0,
-       0,
-       0
+       55,
+       95
       ],
       "fp": 2
      },
@@ -38760,8 +38760,8 @@
       "i": 100,
       "rgb": [
        100,
-       100,
-       100
+       22,
+       0
       ],
       "fp": 1
      },
@@ -38778,8 +38778,8 @@
       "i": 100,
       "rgb": [
        100,
-       100,
-       100
+       0,
+       55
       ],
       "fp": 1
      },
@@ -38799,16 +38799,16 @@
       "i": 100,
       "rgb": [
        100,
-       100,
-       100
+       35,
+       0
       ]
      },
      "g:10": {
       "i": 90,
       "cmy": [
        0,
-       0,
-       0
+       90,
+       15
       ],
       "fp": 7
      },
@@ -38879,7 +38879,7 @@
       "i": 0
      }
     },
-    "why": "Then another, as in the overture.",
+    "why": "Then another, as in the overture. Coloured, not white (the polish round, 2026-12-20: at full white the house went milky): amber and red from the front and side, magenta from the house truss; the 3rd electric spots the only white.",
     "frac": 0.97,
     "fx": {
      "g:8": "bump"

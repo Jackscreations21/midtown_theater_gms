@@ -159,6 +159,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .hint { position: absolute; left: 16px; bottom: 14px; font: 12px var(--mono); color: var(--muted); background: rgba(13,12,15,.72); padding: 6px 10px; border-radius: 4px; pointer-events: none; max-width: calc(100% - 32px); }
 .credit { position: absolute; right: 16px; bottom: 14px; font-size: 11px; color: var(--muted); background: rgba(13,12,15,.72); padding: 6px 10px; border-radius: 4px; max-width: min(440px, calc(100% - 32px)); }
 .credit a { color: var(--muted); }
+.perfq { position: absolute; right: 16px; bottom: 50px; font: 10px var(--mono); color: var(--muted); opacity: .75; pointer-events: none; text-shadow: 0 0 3px #000; }
 #vw-count { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: grid; gap: 2px; justify-items: center; font: 11px var(--mono); color: var(--muted); background: rgba(13,12,15,.72); padding: 6px 12px; border-radius: 4px; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
 #vw-count b { font: 600 14px var(--mono); color: var(--fg); }
 [hidden] { display: none !important; }
@@ -394,6 +395,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   <canvas id="c" aria-label="3D model of the venue: two auditoriums side by side behind one lobby, two more halls beside them, the street outside"></canvas>
   <div class="hint" id="hint">Drag to look around · scroll or pinch to zoom · right-drag to pan</div>
   <div id="xhair" hidden></div>
+  <div class="perfq" id="perfq" title="The picture's quality now (THE LAG PASS: steps down by itself under ~40 fps)"></div>
   <div class="credit">House: “<a href="https://sketchfab.com/3d-models/midtown-atlanta-auditorium-photogrammetry-hd-b5736d651f6347d8a1e146b1ce0ca1eb" target="_blank" rel="noopener">Midtown Atlanta Auditorium – Photogrammetry (HD)</a>” by Cody Setchfield, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, edited.<span id="credit-set"></span></div>
   <div id="dropglow"></div>
   <div id="build" hidden>
@@ -1740,14 +1742,28 @@ function lxPose(r, pan, tilt) {
   r.unit.updateMatrixWorld(true);
 }
 // The unit's lens (level 0: both levels are posed alike) → its origin, beam and world scale, and where the beam lands.
+// THE CAST BUDGET (the lag pass, 2026-12-20): in the Understudy's Act Two the rock layer moves ~40 heads every frame and each
+// re-cast its beam through the walk's grid (the set's own triangles in it): 4 ms a frame. While the show plays, past LX_CASTB.ms
+// of casts in a frame a moving head lands its beam on the plane of its last real landing (exact on the deck, a wall, the
+// back of the house) and is cast for real again within maxAge frames, the oldest first next frame.
+const LX_CASTB = { ms: 0.8, used: 0, maxAge: 6, est: 0, full: 0, frame: 0, settle: new Set() };
 function lxHitRec(r) {
   r.hitStale = false;
   if (!r.lens) { r.hit = null; return; }
   const m = r.lens.matrixWorld.elements;
   r.org.set(m[12], m[13], m[14]);
   r.dir.set(-m[8], -m[9], -m[10]); r.scale = r.dir.length(); r.dir.divideScalar(r.scale || 1);   // local −Z is the beam (TRAPS)
-  r.hit = lxCast(r.org, r.dir, LX_FAR, r.hitRes);
   r.band = null;                                             // the pool's depth band goes with the aim
+  r.aimF = LX_CASTB.frame;
+  const h = r.hit;
+  if (h && r.mover && SHW.playing && LX_CASTB.used > LX_CASTB.ms && (r.hitAge || 0) < LX_CASTB.maxAge) {
+    const dn = h.n.dot(r.dir);
+    if (dn < -0.08) { const t = (h.n.x * (h.p.x - r.org.x) + h.n.y * (h.p.y - r.org.y) + h.n.z * (h.p.z - r.org.z)) / dn;
+      if (t > 0.05 && t < LX_FAR && t < h.dist * 1.6 + 2) { h.dist = t; h.p.copy(r.org).addScaledVector(r.dir, t); r.hitAge = (r.hitAge || 0) + 1; LX_CASTB.est++; return; } }
+  }
+  const t0 = performance.now();
+  r.hit = lxCast(r.org, r.dir, LX_FAR, r.hitRes); r.hitAge = 0;
+  LX_CASTB.used += performance.now() - t0; LX_CASTB.full++;
 }
 // A ray through the walk's collision grid, cell by cell along its x/z track (a 2-D DDA over col's 0.5 m columns; in each
 // column only the triangles whose height span meets the ray's there), nearest first, then the pieces being built.
@@ -1837,8 +1853,11 @@ function lxDrawRec(r) {
     const tanH = Math.tan(st.zoom / 2 * LX_DEG);
     // the depth band: cast across the cone once per aim and zoom (r.band, cleared by lxHitRec); a head on the move or a zoom
     // in a fade takes the plane's estimate each frame instead, and casts when it settles
-    const moving = (r.mover && (st.pan !== st.panTo || st.tilt !== st.tiltTo)) || !!r.fade.zoom || !!r.follow;   // r.follow: a followspot on a body (THE FOLLOWSPOTS), re-aimed every frame she moves
-    if (!moving && (!r.band || r.band.zoom !== st.zoom)) lxPoolBand(r, r0, tanH);
+    let moving = (r.mover && (st.pan !== st.panTo || st.tilt !== st.tiltTo)) || !!r.fade.zoom || !!r.follow;   // r.follow: a followspot on a body (THE FOLLOWSPOTS), re-aimed every frame she moves
+    // (the lag pass: a head the show re-aims every frame by snapping — the rock layer's patterns — is on the move too; its band
+    // is cast once it has held still a frame: LX_CASTB.settle. 12 casts a head a frame were 3.4 ms in Act Two)
+    if (!moving && !r.band && r.mover && SHW.playing && r.aimF === LX_CASTB.frame && r.bandAt !== undefined && LX_CASTB.frame - r.bandAt < 30) { moving = true; LX_CASTB.settle.add(r); }
+    if (!moving && (!r.band || r.band.zoom !== st.zoom)) { lxPoolBand(r, r0, tanH); r.bandAt = LX_CASTB.frame; }
     const zr = moving ? lxPoolDepth(r, r0, tanH) : r.band.z;
     lxQ.setFromUnitVectors(LX_Z, r.dir);
     r.pool.matrix.compose(r.org, lxQ, lxS.set(1, 1, 1)); r.pool.matrixWorld.copy(r.pool.matrix); r.pool.matrixWorldNeedsUpdate = true;
@@ -1909,8 +1928,11 @@ function lxPoolDepth(r, r0, tanH) {
 }
 // Before a frame draws (lxDrawn): if any pool is lit, the scenery's depth into LXDEP.rt, with the matrix that undoes it.
 const lxDV = new THREE.Vector2(), lxDC = new THREE.Color();
-function lxAlbedoOf(m) {
-  let a = LXDEP.alb.get(m);
+function lxAlbedoOf(m, o) {
+  // (the lag pass: one albedo material per kind of object — a material shared by a mesh and an InstancedMesh or a SkinnedMesh
+  // re-chose its program at every switch between them, ~20 times a frame)
+  const W = o && o.isInstancedMesh ? LXDEP.albI || (LXDEP.albI = new WeakMap()) : o && o.isSkinnedMesh ? LXDEP.albS || (LXDEP.albS = new WeakMap()) : LXDEP.alb;
+  let a = W.get(m);
   if (!a) {
     const base = m.userData && m.userData.base ? m.userData.base : m.color;   // the house scan: its colour before the house-light slider
     a = new THREE.MeshBasicMaterial({ map: m.map || null, color: base ? base.clone() : 0xffffff, side: THREE.DoubleSide, vertexColors: !!m.vertexColors, alphaTest: m.alphaTest || 0, toneMapped: false });
@@ -1919,7 +1941,7 @@ function lxAlbedoOf(m) {
     if (m.map && m.map.name === 'fill_deck') a.color.multiplyScalar(LX_DECK_ALBEDO);
     // a body (LX_BODY): its alpha written as it is (NoBlending: three forces 1 on an opaque NormalBlending material)
     if (m.userData && m.userData.lxBody) { a.blending = THREE.NoBlending; a.opacity = LX_BODY.flag; }
-    LXDEP.alb.set(m, a);
+    W.set(m, a);
   }
   return a;
 }
@@ -1946,19 +1968,22 @@ function lxDepthPass() {
   // not the house-light slider's), linear, into the same target as the depth — so a pool is light × what it lands on: a
   // gobo on the black deck stays dark, the brick shows through, a white flat glows. Glass and helpers (mostly see-through
   // materials) are left out, as the beams and glare are. The swap is undone before anything else draws.
-  const swapped = [];
+  const swapped = LXDEP.sw || (LXDEP.sw = []); swapped.length = 0;   // (flat: object, material, hidden — no arrays made per mesh per frame)
   scene.traverseVisible(o => {
     if (!o.isMesh || o === LX.group) return;
     const m = o.material;
-    if (Array.isArray(m)) { if (m.some(x => x.transparent && x.opacity < 0.6)) { o.visible = false; swapped.push([o, m, true]); return; } swapped.push([o, m]); o.material = m.map(lxAlbedoOf); return; }
-    if (!m || (m.transparent && m.opacity < 0.6) || m.colorWrite === false) { o.visible = false; swapped.push([o, m, true]); return; }
-    swapped.push([o, m]); o.material = lxAlbedoOf(m);
+    if (o.userData.faceShell) { o.visible = false; swapped.push(o, m, true); return; }   // (a face draws only its features over the head: the head is what the light lands on — the polish round)
+    if (Array.isArray(m)) { if (m.some(x => x.transparent && x.opacity < 0.6)) { o.visible = false; swapped.push(o, m, true); return; } swapped.push(o, m, false); o.material = m.map(x => lxAlbedoOf(x, o)); return; }
+    if (!m || (m.transparent && m.opacity < 0.6) || m.colorWrite === false) { o.visible = false; swapped.push(o, m, true); return; }
+    swapped.push(o, m, false); o.material = lxAlbedoOf(m, o);
   });
   const prevT = renderer.getRenderTarget(), prevB = scene.background, prevS = renderer.shadowMap.autoUpdate;
   LX.group.visible = false; scene.background = null; renderer.shadowMap.autoUpdate = false;
   renderer.getClearColor(lxDC); const prevA = renderer.getClearAlpha();
   renderer.setRenderTarget(LXDEP.rt); renderer.setClearColor(0x000000, 0); renderer.render(scene, camera); renderer.setRenderTarget(prevT);
-  for (const [o, m, hid] of swapped) { if (hid) o.visible = true; else o.material = m; }
+  LXDEP.fresh = true;                                        // (the lag pass: the scene's matrices are this frame's — the main pass need not walk all ~9,000 objects again)
+  for (let i = 0; i < swapped.length; i += 3) { const o = swapped[i]; if (swapped[i + 2]) o.visible = true; else o.material = swapped[i + 1]; }
+  swapped.length = 0;
   LX.group.visible = true; scene.background = prevB;
   undShadowPass();                                           // THE UNDERSTUDY'S SHADOWS: the strongest stage pools' depth maps (USH; nothing off the Understudy's show)
   // the pools, summed linear into LXACC.rt (the camera sees their layer only for this): the quad adds the sum in the main pass
@@ -2066,7 +2091,8 @@ function lxAdvance(r, dt) {
 // The frame loop's call. → true while something visible is still changing (the loop then draws every frame).
 function lxTick(dt) {
   if (!LX.ready) return false;
-  const t0 = performance.now();
+  const t0 = performance.now(); LX_CASTB.used = 0; LX_CASTB.frame++;
+  for (const r of LX_CASTB.settle) if (r.aimF < LX_CASTB.frame - 1) { LX_CASTB.settle.delete(r); LX.dirty.add(r); }   // held still a frame: its band cast now
   let anim = false;
   if (lxStale.flag) lxRefresh();
   else if (lxBuiltMoved.wait > 0 && (lxBuiltMoved.wait -= dt) <= 0) lxRefresh();
@@ -2087,6 +2113,7 @@ function lxTick(dt) {
 }
 // A frame is about to draw: the beams' dust moves on and the glare learns the canvas's size. Never asks for a frame itself.
 function lxDrawn(time) {
+  LXDEP.fresh = false;
   if (!LX.ready) return;
   if (time !== undefined) LX_TIME.value = time;
   LX.halo.material.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov / 2 * LX_DEG));
@@ -6339,7 +6366,7 @@ function uairHits(id, t) {
   for (const h of H) {
     const s = t - h.at; if (s < 0) continue;
     if (h.kind === 'strobe') { const len = h.len || 1.2; if (s < len) o.strobe = Math.max(o.strobe, (Math.floor(s * 12) % 2 === 0 ? 1 : 0) * (h.k ?? 1)); }
-    else if (h.kind === 'blinder') { const e = Math.exp(-s * 2.2) * (h.k ?? 1); if (e > o.flash) { o.flash = e; o.col = [1, 0.85, 0.6]; } }
+    else if (h.kind === 'blinder') { const e = Math.exp(-s * 2.2) * (h.k ?? 1) * 0.72; if (e > o.flash) { o.flash = e; o.col = [1, 0.6, 0.26]; } }   // (a tungsten blinder's amber, capped: near white it washed the house milky on the encore's last hit — the polish round)
     else if (h.kind === 'pyro') { if (s < 3) o.pyro = s; const e = Math.exp(-s * 3) * (h.k ?? 1); if (e > o.flash) { o.flash = e; o.col = [1, 0.55, 0.2]; } }
     else if (h.kind === 'confetti') { if (s < 9) o.conf = s; }
   }
@@ -6442,7 +6469,7 @@ function undAir(dt) {
   renderer.toneMappingExposure = Lk.exposure;
   UAIR.dress = Lk.dress; UAIR.festoon = Lk.festoon; UAIR.led = Lk.led; UAIR.hits = H;
   undPyroConf(H);
-  UAIR.gloss = UAIR.q > 0 && UAIR.x !== false ? (Lk.gloss ?? 0.14) * (G.gloss ?? 1) * (UAIR.bk ?? 1) : 0;   // THE GLOSS (USSR)
+  UAIR.gloss = UAIR.q > 0 && UAIR.x !== false && !(UAIR.lite >= 1) ? (Lk.gloss ?? 0.14) * (G.gloss ?? 1) * (UAIR.bk ?? 1) : 0;   // THE GLOSS (USSR)
   undFxDraw(FX, auto, act);
   if (FX && (FX.flame || FX.snow > 0 || FX.laser > 0 || FX.cannon >= 0 || FX.fog > 0)) requestRender();
   if (SHW.playing || U.uBall.value.w > 0 || fl > 0) requestRender();
@@ -6502,7 +6529,7 @@ void main(){ float t = uT; float x = (aSeed.x - 0.5) * 30.0, z = -2.0 - aSeed.y 
 // ---- THE GLOW: the finished frame's bright parts, quarter size, blurred twice, added back (display space; ~0.3 ms on the RTX)
 const UBLOOM = { tex: null, a: null, b: null, scene: null, cam: null, mat: {}, quad: null, w: 0, h: 0 };
 function undBloom() {
-  const k = UAIR.on && UAIR.q >= 1 ? (UAIR.bloomK || 0) : 0;
+  const k = UAIR.on && UAIR.q >= 1 && !(UAIR.lite >= 2) ? (UAIR.bloomK || 0) : 0;
   if (k <= 0.01) return;
   const t0 = performance.now();
   renderer.getDrawingBufferSize(lxDV);
@@ -6558,51 +6585,55 @@ void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + u
 // UHDR.tau seconds of frame dt while the show plays (a strobe still flashes), and lands at once when paused or seeked.
 const UHDR = { on: true, knee: 0.62, top: 0.96, key: 0.5, emin: 0.6, tau: 0.35, dt: 1 / 60, snap: true, rt: null, a: null, b: null, l: null, e: [], ei: 0, w: 0, h: 0, scene: null, cam: null, quad: null, mat: {}, ms: 0, bg: new THREE.Color(), cc: new THREE.Color(), cc2: new THREE.Color(), rgb: { r: 0, g: 0, b: 0 } };
 function uhdrEnc(c, out) { c.getRGB(UHDR.rgb, THREE.SRGBColorSpace); return out.setRGB(UHDR.rgb.r, UHDR.rgb.g, UHDR.rgb.b, THREE.LinearSRGBColorSpace); }   // a colour three will read as linear in a target, given as its display value
-function undRender() {
-  if (!(UHDR.on && UAIR.on)) { renderer.render(scene, camera); undBloom(); return; }
-  const t0 = performance.now();
-  renderer.getDrawingBufferSize(lxDV);
-  const W = lxDV.x, Hh = lxDV.y, w = Math.max(1, W >> 2), h = Math.max(1, Hh >> 2);
-  if (!UHDR.scene) {
+// THE HEADROOM's passes, made once (at the first frame of the show's air, or ahead by THE LAG PASS's warm-up)
+function uhdrBuild() {
     UHDR.scene = new THREE.Scene(); UHDR.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-    const VS = `varying vec2 vU; void main(){ vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-    const mk = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false });
-    // the glow's source: only what is over (m past ~1, where the shoulder will press it), capped, so a lamp glows and a lit wall does not haze over
-    UHDR.mat.pick = mk(`uniform sampler2D uT; uniform vec2 uPx; varying vec2 vU;
+  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+  const VS = `varying vec2 vU; void main(){ vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const mk = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false });
+  // the glow's source: only what is over (m past ~1, where the shoulder will press it), capped, so a lamp glows and a lit wall does not haze over
+  UHDR.mat.pick = mk(`uniform sampler2D uT; uniform vec2 uPx; varying vec2 vU;
 vec3 s(vec2 o){ vec3 c = max(texture2D(uT, vU + o * uPx).rgb, 0.0); float m = max(c.r, max(c.g, c.b)); return c * (min(m, 2.5) / max(m, 1e-4)) * smoothstep(0.8, 1.6, m); }
 void main(){ gl_FragColor = vec4((s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uT: { value: null }, uPx: { value: new THREE.Vector2() } });
-    UHDR.mat.blur = mk(`uniform sampler2D uT; uniform vec2 uD; varying vec2 vU;
+  UHDR.mat.blur = mk(`uniform sampler2D uT; uniform vec2 uD; varying vec2 vU;
 void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + uD * 1.3846).rgb + texture2D(uT, vU - uD * 1.3846).rgb) * 0.3162; c += (texture2D(uT, vU + uD * 3.2308).rgb + texture2D(uT, vU - uD * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uD: { value: new THREE.Vector2() } });
-    // the frame + its glow, × the exposure, through the shoulder: identity under the knee; over it the brightest channel → knee + s·x / (1 + x), x = (m − knee) / s, s = top − knee (top is never reached: 4× over → ~0.93), the others scaled with it
-    UHDR.mat.out = mk(`uniform sampler2D uT; uniform sampler2D uB; uniform sampler2D uE; uniform float uK; uniform float uKnee; uniform float uTop; uniform sampler2D uR; uniform float uRK; varying vec2 vU;
+  // the frame + its glow, × the exposure, through the shoulder: identity under the knee; over it the brightest channel → knee + s·x / (1 + x), x = (m − knee) / s, s = top − knee (top is never reached: 4× over → ~0.93), the others scaled with it
+  UHDR.mat.out = mk(`uniform sampler2D uT; uniform sampler2D uB; uniform sampler2D uE; uniform float uK; uniform float uKnee; uniform float uTop; uniform sampler2D uR; uniform float uRK; varying vec2 vU;
 uniform sampler2D uDepth; uniform mat4 uInvPV; uniform vec4 uCS[${USSR_CN}]; uniform int uCSN; uniform vec2 uCSDir;
 void main(){ vec3 c = max(texture2D(uT, vU).rgb + texture2D(uB, vU).rgb * uK + (uRK > 0.0 ? texture2D(uR, vU).rgb * uRK : vec3(0.0)), 0.0) * texture2D(uE, vec2(0.5)).r;   // (uR: THE GLOSS, USSR)
   if (uCSN > 0) {                                           // THE CONTACT SHADOWS (USSR): each performer's feet darken the deck she stands on, a little long away from the front light
-    float d = texture2D(uDepth, vU).r;
-    if (d < 1.0) { vec4 h = uInvPV * vec4(vec3(vU, d) * 2.0 - 1.0, 1.0); vec3 W = h.xyz / h.w; float k = 1.0;
-      for (int i = 0; i < ${USSR_CN}; i++) { if (i >= uCSN) break; vec4 P = uCS[i]; float dy = W.y - P.y; if (dy < -0.05 || dy > 0.14) continue;
-        vec2 q = W.xz - P.xz; float a = dot(q, uCSDir), b = dot(q, vec2(-uCSDir.y, uCSDir.x)); a = a > 0.0 ? a / 1.9 : a / 0.8;   // stretched away from the light
-        k *= 1.0 - P.w * exp(-(a * a + b * b) / 0.22) * (1.0 - smoothstep(0.02, 0.14, dy)); }
-      c *= k; } }
+  float d = texture2D(uDepth, vU).r;
+  if (d < 1.0) { vec4 h = uInvPV * vec4(vec3(vU, d) * 2.0 - 1.0, 1.0); vec3 W = h.xyz / h.w; float k = 1.0;
+    for (int i = 0; i < ${USSR_CN}; i++) { if (i >= uCSN) break; vec4 P = uCS[i]; float dy = W.y - P.y; if (dy < -0.05 || dy > 0.14) continue;
+      vec2 q = W.xz - P.xz; float a = dot(q, uCSDir), b = dot(q, vec2(-uCSDir.y, uCSDir.x)); a = a > 0.0 ? a / 1.9 : a / 0.8;   // stretched away from the light
+      k *= 1.0 - P.w * exp(-(a * a + b * b) / 0.22) * (1.0 - smoothstep(0.02, 0.14, dy)); }
+    c *= k; } }
   float m = max(c.r, max(c.g, c.b));
   if (m > uKnee) { float s = uTop - uKnee, x = (m - uKnee) / s; c *= (uKnee + s * x / (1.0 + x)) / m; }   // (Reinhard's curve over the knee, not e^−x: it keeps the folds in a costume twice over-range, where e^−x had flattened them)
   gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uB: { value: null }, uE: { value: null }, uK: { value: 0 }, uKnee: { value: UHDR.knee }, uTop: { value: UHDR.top }, uR: { value: null }, uRK: { value: 0 },
-      uDepth: LXDEP.uDepth, uInvPV: LXDEP.uInvPV, uCS: { value: [...Array(USSR_CN)].map(() => new THREE.Vector4()) }, uCSN: { value: 0 }, uCSDir: { value: new THREE.Vector2(0, 1) } });
-    // the exposure's measure: each of 64 × 32 cells, 4 × 4 taps of the frame's brightest channel (capped at 4), × a centre weight (in g)
-    UHDR.mat.lum = mk(`uniform sampler2D uT; varying vec2 vU;
+    uDepth: LXDEP.uDepth, uInvPV: LXDEP.uInvPV, uCS: { value: [...Array(USSR_CN)].map(() => new THREE.Vector4()) }, uCSN: { value: 0 }, uCSDir: { value: new THREE.Vector2(0, 1) } });
+  // the exposure's measure: each of 64 × 32 cells, 4 × 4 taps of the frame's brightest channel (capped at 4), × a centre weight (in g)
+  UHDR.mat.lum = mk(`uniform sampler2D uT; varying vec2 vU;
 void main(){ float s = 0.0; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { vec3 c = texture2D(uT, vU + (vec2(float(i), float(j)) - 1.5) / vec2(256.0, 128.0)).rgb; s += min(max(c.r, max(c.g, c.b)), 4.0); }
   vec2 d = (vU - 0.5) * vec2(1.2, 1.6); float w = 1.0 - 0.6 * clamp(dot(d, d), 0.0, 1.0); gl_FragColor = vec4(s / 16.0 * w, w, 0.0, 1.0); }`, { uT: { value: null } });
-    // → one texel: the mean, the exposure it asks for, eased from the last one (uRate 1: at once)
-    UHDR.mat.key = mk(`uniform sampler2D uL; uniform sampler2D uP; uniform float uKey; uniform float uMin; uniform float uRate; varying vec2 vU;
+  // → one texel: the mean, the exposure it asks for, eased from the last one (uRate 1: at once)
+  UHDR.mat.key = mk(`uniform sampler2D uL; uniform sampler2D uP; uniform float uKey; uniform float uMin; uniform float uRate; varying vec2 vU;
 void main(){ vec2 a = vec2(0.0); for (int j = 0; j < 16; j++) for (int i = 0; i < 32; i++) a += texture2D(uL, (vec2(float(i), float(j)) * 2.0 + 1.0) / vec2(64.0, 32.0)).rg;
   float e = clamp(uKey / max(a.x / max(a.y, 1e-4), 1e-3), uMin, 1.0); float p = texture2D(uP, vec2(0.5)).r;
   gl_FragColor = vec4(mix(p, e, uRate), a.x / max(a.y, 1e-4), 0.0, 1.0); }`, { uL: { value: null }, uP: { value: null }, uKey: { value: 0.5 }, uMin: { value: 0.6 }, uRate: { value: 1 } });
-    const o1 = { depthBuffer: false, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-    UHDR.l = new THREE.WebGLRenderTarget(64, 32, o1);
-    UHDR.e = [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, Object.assign({}, o1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })));
-    UHDR.quad = new THREE.Mesh(tri, UHDR.mat.out); UHDR.quad.frustumCulled = false; UHDR.scene.add(UHDR.quad);
-  }
+  const o1 = { depthBuffer: false, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+  UHDR.l = new THREE.WebGLRenderTarget(64, 32, o1);
+  UHDR.e = [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, Object.assign({}, o1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })));
+  UHDR.quad = new THREE.Mesh(tri, UHDR.mat.out); UHDR.quad.frustumCulled = false; UHDR.scene.add(UHDR.quad);
+}
+// the main pass: the depth pass of this frame (lxDepthPass) already brought every matrix up to date — not walked twice (the lag pass)
+function undMainPass() { const au = scene.matrixWorldAutoUpdate; if (LXDEP.fresh) scene.matrixWorldAutoUpdate = false; try { renderer.render(scene, camera); } finally { scene.matrixWorldAutoUpdate = au; LXDEP.fresh = false; } }
+function undRender() {
+  if (!(UHDR.on && UAIR.on)) { undMainPass(); undBloom(); return; }
+  const t0 = performance.now();
+  renderer.getDrawingBufferSize(lxDV);
+  const W = lxDV.x, Hh = lxDV.y, w = Math.max(1, W >> 2), h = Math.max(1, Hh >> 2);
+  if (!UHDR.scene) uhdrBuild();
   if (UHDR.w !== W || UHDR.h !== Hh) {
     for (const x of ['rt', 'a', 'b']) if (UHDR[x]) UHDR[x].dispose();
     const aa = renderer.getContext().getContextAttributes().antialias;
@@ -6614,11 +6645,11 @@ void main(){ vec2 a = vec2(0.0); for (int j = 0; j < 16; j++) for (int i = 0; i 
   const prevT = renderer.getRenderTarget(), prevAC = renderer.autoClear, prevTM = renderer.toneMapping, bg = scene.background, ca = renderer.getClearAlpha();
   renderer.getClearColor(UHDR.cc); renderer.setClearColor(uhdrEnc(UHDR.cc, UHDR.cc2), ca);
   if (bg && bg.isColor) scene.background = uhdrEnc(bg, UHDR.bg);
-  renderer.setRenderTarget(UHDR.rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(UHDR.rt); undMainPass();
   scene.background = bg; renderer.setClearColor(UHDR.cc, ca);
   renderer.toneMapping = THREE.NoToneMapping;
   const run = (m, target) => { UHDR.quad.material = m; renderer.setRenderTarget(target); renderer.render(UHDR.scene, UHDR.cam); };
-  const k = UAIR.q >= 1 ? (UAIR.bloomK || 0) : 0;
+  const k = UAIR.q >= 1 && !(UAIR.lite >= 2) ? (UAIR.bloomK || 0) : 0;
   if (k > 0.01) {
     UHDR.mat.pick.uniforms.uT.value = UHDR.rt.texture; UHDR.mat.pick.uniforms.uPx.value.set(1.5 / W, 1.5 / Hh); run(UHDR.mat.pick, UHDR.a);
     for (let i = 0; i < 2; i++) {
@@ -6664,6 +6695,7 @@ function undAirState() {
      top; on the big hits (blinders, pyro, flames) the amp wall's and house trusses' heads swing out over the audience and fire. */
 const USH = { n: [0, 4, 5], ap: [], size: [0, 1024, 1536], layer: 29, slots: [], on: new Set(), cast: [], root: null, lights: [], lightScan: 0, mat: null, ms: 0, picked: [], v: new THREE.Vector3(), w: new THREE.Vector3() };
 function ushCasters() {                                      // the set frame's pieces that stand on the deck (scanned when the set frame changes)
+  if (USH.root && USH.root.parent && (USH.rescan = (USH.rescan || 0) + 1) % 120) return;   // (the lag pass: a whole-scene search by name every frame was 0.3 ms — now while it is still in the scene, every 120th)
   const root = scene.getObjectByName('understudy: set frame');
   if (root === USH.root) return;
   for (const m of USH.cast) m.layers.disable(USH.layer);
@@ -6678,7 +6710,7 @@ function ushCasters() {                                      // the set frame's 
   for (const m of USH.cast) m.layers.enable(USH.layer);
 }
 function undShadowPass() {
-  const n = UAIR.on && UAIR.x !== false && LX.group && LX.group.visible ? USH.n[UAIR.q] || 0 : 0;   // (UAIR.x false: the second pass's extras off, for measuring)
+  const n = UAIR.on && UAIR.x !== false && !(UAIR.lite >= 1) && LX.group && LX.group.visible ? USH.n[UAIR.q] || 0 : 0;   // (UAIR.lite: THE LAG PASS's step-down)   // (UAIR.x false: the second pass's extras off, for measuring)
   const prevOn = USH.on; USH.on = new Set(); USH.picked.length = 0;
   if (UAIR.U && UAIR.U.uShI) UAIR.U.uShI.value.set([-1, -1]);
   if (n) {
@@ -8001,7 +8033,7 @@ const LIFE_FACE_FS = `
   vec3 skin = diffuseColor.rgb;
   // the brows: an arch over each eye, its inner end down with a frown and up with worry, the pair lifted with surprise
   float bt = clamp((sx - 0.012) / 0.036, 0.0, 1.0), by = 0.127 + uBrow.x * 0.006 + (1.0 - bt) * (-uBrow.y * 0.006 + uBrow.z * 0.006) + 0.0032 * sin(3.14159 * bt);
-  float bw = 0.0024 * (1.0 - 0.6 * bt);
+  float bw = 0.0031 * (1.0 - 0.55 * bt);
   float brow = (1.0 - smoothstep(bw * 0.6, bw, abs(fp.y - by))) * step(0.012, sx) * step(sx, 0.05);
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(uHair * 0.5, vec3(0.07, 0.05, 0.04), 0.45), brow * front * 0.9);
   // the eyes: an almond, the upper lid down by the blink, the iris and pupil where she looks
@@ -8009,40 +8041,45 @@ const LIFE_FACE_FS = `
   float lidY = 1.0 - 2.05 * uEye.z, inEye = 1.0 - smoothstep(0.8, 1.0, ex * ex + ey * ey * (ey > 0.0 ? 1.0 : 1.3));
   float open = inEye * smoothstep(0.0, 0.15, lidY - ey) ;
   vec2 ic = vec2(sg * ec.x + uEye.x * 0.0052, ec.y + uEye.y * 0.003); float ir = length(fp.xy - ic);
-  vec3 eye = mix(vec3(0.88, 0.86, 0.82), uIris, 1.0 - smoothstep(0.0049, 0.0057, ir));
+  float sl = dot(skin, vec3(0.3, 0.59, 0.11)), pale = smoothstep(0.42, 0.7, sl);   // (near-white skin: the whites need an edge to be seen — the polish round)
+  vec3 eye = mix(vec3(0.9, 0.9, 0.9) * mix(1.0, 0.94, pale), uIris, 1.0 - smoothstep(0.0049, 0.0057, ir));
   eye = mix(eye, vec3(0.03), 1.0 - smoothstep(0.0021, 0.0027, ir));
   eye *= 0.75 + 0.25 * smoothstep(-1.0, 0.3, -ey);              // (the lid's shadow on the top of the eye)
   diffuseColor.rgb = mix(diffuseColor.rgb, eye, open * front);
   float lash = inEye * (1.0 - smoothstep(0.0, 0.22, abs(ey - min(lidY, 1.0)))) * smoothstep(-0.2, 0.2, lidY + 0.9);
   float lower = (1.0 - smoothstep(0.0, 0.0009, abs(length(vec2(ex, ey * 1.3)) - 1.0))) * step(ey, 0.0);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.04, 0.035), max(lash * 0.95, lower * 0.55) * front);
+  float rim = inEye * (1.0 - smoothstep(0.62, 0.9, ex * ex + ey * ey * (ey > 0.0 ? 1.0 : 1.3))) ;   // the almond's own edge, darker on pale skin
+  diffuseColor.rgb = mix(diffuseColor.rgb, skin * 0.5, (1.0 - rim) * inEye * open * front * mix(0.25, 0.75, pale));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.04, 0.035), max(lash * 0.95, lower * mix(0.55, 0.8, pale)) * front);
   diffuseColor.rgb *= 1.0 - 0.12 * front * (1.0 - smoothstep(0.0, 0.017, length(vec2(sx - ec.x, (fp.y - ec.y - 0.004) * 1.4)))) * (1.0 - open);   // (the socket)
   // the mouth: lips about a line that the smile turns up at the corners; open, a dark inside and the top teeth
   float mw = 0.0185 * (1.0 + 0.18 * uMouth.y + 0.1 * uMouth.x), u = fp.x / mw, uu = clamp(1.0 - u * u, 0.0, 1.0);
-  float ly = 0.035 + uMouth.y * 0.0042 * u * u - uMouth.y * 0.0012, h = uMouth.x * 0.0135 * sqrt(uu);
+  float ly = 0.035 + uMouth.y * 0.0042 * u * u - uMouth.y * 0.0012, h = min(uMouth.x, 0.85) * 0.0085 * sqrt(uu);   // (was 13.5 mm open: a dark blob from the house — the polish round)
   float inside = step(abs(u), 1.0) * (1.0 - smoothstep(h * 0.5 - 0.0004, h * 0.5 + 0.0004, abs(fp.y - (ly - h * 0.5))));
   float lips = step(abs(u), 1.05) * (1.0 - smoothstep(0.0, 0.0028 * sqrt(uu) + 0.0004, abs(fp.y - (ly - h * 0.5)) - h * 0.5)) * sqrt(uu);
   vec3 lipC = skin * vec3(0.86, 0.6, 0.58);
   diffuseColor.rgb = mix(diffuseColor.rgb, lipC, lips * front * 0.85);
-  vec3 mouth = mix(vec3(0.16, 0.05, 0.05), vec3(0.85, 0.82, 0.76), step(ly - 0.0026, fp.y) * step(0.25, uMouth.x));
+  vec3 mouth = mix(skin * vec3(0.42, 0.2, 0.19), skin * vec3(0.78, 0.74, 0.7), step(ly - 0.0016, fp.y) * step(0.3, uMouth.x) * 0.55);   // (a dark-red inside, the top teeth a hint)
   diffuseColor.rgb = mix(diffuseColor.rgb, mouth, inside * front * step(0.04, uMouth.x));
+  faceFeat = max(max(brow, open), max(max(lash, lower), max(lips * 0.85, inside))) * front;
+  if (faceFeat < 0.02) discard;   // (only the features are drawn: the skin is the head's own under it — the shell's skin, cut along triangles and lit a hair apart, showed as patches under coloured light: the polish round)
 }`;
 function lifeFaceMat(fill) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); m.name = 'a face'; lxBodyMat(m);
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); m.name = 'a face';   // (the costumes' roughness: a shinier shell showed its cut edge) lxBodyMat(m);
   const U = { uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, uMouth: { value: new THREE.Vector4(0, 0, 0, 0) }, uBrow: { value: new THREE.Vector4(0, 0, 0, 0) }, uIris: { value: new THREE.Color(0x4a3020) }, uHair: { value: new THREE.Color(0x2a1d14) }, uFaceFill: fill || COS_FILL };
   const ob = m.onBeforeCompile;
   m.onBeforeCompile = sh => { ob(sh); Object.assign(sh.uniforms, U);
-    sh.fragmentShader = sh.fragmentShader.replace('texture2D(uLxAcc, gl_FragCoord.xy / uLxRes).rgb;', 'texture2D(uLxAcc, gl_FragCoord.xy / uLxRes).rgb * min(vec3(1.0), diffuseColor.rgb * 1.7);');   // (the pools ADD to a body's colour: on a face they washed the eyes and mouth out — here they take its colours, so a pupil stays dark)
+    sh.fragmentShader = sh.fragmentShader.replace('texture2D(uLxAcc, gl_FragCoord.xy / uLxRes).rgb;', 'texture2D(uLxAcc, gl_FragCoord.xy / uLxRes).rgb * mix(vec3(1.0), min(vec3(1.0), diffuseColor.rgb * 1.7), faceFeat);');   // (the pools ADD to a body's colour: on a face they washed the eyes and mouth out — here they take the FEATURES' colours, so a pupil stays dark; the skin takes the pools as the head round it does, or the shell's cut edge showed as patches under coloured light — the polish round)
     sh.vertexShader = 'varying vec3 vFaceP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFaceP = position;');
     sh.fragmentShader = 'varying vec3 vFaceP; uniform vec4 uEye; uniform vec4 uMouth; uniform vec4 uBrow; uniform vec3 uIris; uniform vec3 uHair; uniform float uFaceFill;\n' + sh.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + LIFE_FACE_FS).replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uFaceFill;\n#include <opaque_fragment>'); };
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat faceFeat = 0.0;\n' + LIFE_FACE_FS).replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uFaceFill;\n#include <opaque_fragment>'); };
   m.userData.face = U; return m;
 }
 const LIFE_IRIS = [0x3b2414, 0x4a3020, 0x2c1a10, 0x5a6e7a, 0x4f6b4a, 0x6a5030, 0x2a1a12];
 // her face object (made on first need), on her head part, its shell the head's current geometry
 function lifeFaceOf(B, P, fill, hair) {
   let f = B.userData.face;
-  if (!f) { f = new THREE.Mesh(lifeFaceGeo(P.head.geometry), lifeFaceMat(fill)); f.name = 'face'; f.userData.rig = true; f.castShadow = false; f.receiveShadow = true; P.head.add(f); B.userData.face = f;
+  if (!f) { f = new THREE.Mesh(lifeFaceGeo(P.head.geometry), lifeFaceMat(fill)); f.name = 'face'; f.userData.rig = true; f.userData.faceShell = true; f.castShadow = false; f.receiveShadow = true; P.head.add(f); B.userData.face = f;
     f.material.userData.face.uIris.value.setHex(LIFE_IRIS[Math.floor((B.userData.seed || 0) * 977) % LIFE_IRIS.length]); f.userData.head = null; }
   if (f.userData.head !== P.head.geometry) { f.userData.head = P.head.geometry; f.geometry = lifeFaceGeo(P.head.geometry); }
   if (hair) f.material.userData.face.uHair.value.copy(hair);
@@ -10064,7 +10101,10 @@ function actTick(dt, force = false) {
   if (!ACT.ready) return false;
   if (CO.on) { coTick(dt); force = true; }                  // THE STAGE MANAGER (GP): backstage, the company's walk clock runs off this dt and every body is re-posed
   const T = actNow();
-  if (force || ACT.dirty || T !== ACT.T || SHW.d !== ACT.compiledFor) { const t0 = performance.now(); actUpdate(T); ACT.ms = performance.now() - t0; ACT.T = T; ACT.dirty = false; requestRender(); actUI(false); }
+  // (the polish round: faces and fingers are made and shown by the camera's distance in actUpdate — with the show paused (photo
+  // mode) a camera walked up to a performer found her faceless: a camera 2 m from where the last pose was made poses again)
+  if (LIFE.on && !ACT.dirty && T === ACT.T && ACT.camAt && camera.position.distanceToSquared(ACT.camAt) > 4) ACT.dirty = true;
+  if (force || ACT.dirty || T !== ACT.T || SHW.d !== ACT.compiledFor) { const t0 = performance.now(); (ACT.camAt || (ACT.camAt = new THREE.Vector3())).copy(camera.position); actUpdate(T); ACT.ms = performance.now() - t0; ACT.T = T; ACT.dirty = false; requestRender(); actUI(false); }
   if (ACT.helpDirty) actHelpers();
   folTick(force);                                            // THE FOLLOWSPOTS onto the bodies just posed, before the pools are widened to them
   actPoolBands();
@@ -11303,11 +11343,11 @@ function cosSkinGeo(k) {
   G.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.45);   // (posed, not at rest: a raised arm stays inside)
   return (k.skin = G);
 }
-function cosSkin(a, B, P, k) {
+function cosSkin(a, B, P, k, mat) {                           // (mat: the day's people wear undDayMat — the lag pass made them one draw too)
   const parts = [...RIG_NAMES.map(n => P[n]), ...COS_SLOTS.map(s => B.userData.pieces[s])];
   if (!k) { if (a.skinMesh) a.skinMesh.visible = false; for (const o of parts) o.layers.set(0); return; }
   if (!a.skinMesh) {
-    const R = cosRestAt(), sm = new THREE.SkinnedMesh(cosSkinGeo(k), cosMat());
+    const R = cosRestAt(), sm = new THREE.SkinnedMesh(cosSkinGeo(k), mat || cosMat());
     sm.name = 'body (one draw)'; sm.userData.rig = true; sm.userData.actor = a.id; sm.userData.piece = true; sm.castShadow = false; sm.receiveShadow = true;
     B.add(sm); sm.bind(new THREE.Skeleton(RIG_NAMES.map(n => P[n]), RIG_NAMES.map(n => new THREE.Matrix4().makeTranslation(-R[n].x, -R[n].y, -R[n].z))), new THREE.Matrix4());
     sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.45);   // (three 0.160 culls a SkinnedMesh by ITS sphere, computed once from the first pose; the geometry's is not read — code review)
@@ -19089,6 +19129,7 @@ VAN_WEZEL_API.sideDoors = VW_SIDE_API;
    and VW_FOYER_API.check() measures every standing piece's footprint against all three. The portals' frames were
    measured (they stand 31 cm proud of the wall, 1.8 m wide, 2.55 m tall): the wall's facing runs in under them. In the
    walk's grid by the group's name ('vw foyer', colliderMeshes). */
+const VWF_BAR_BOTTLES = !(VW_NATIVE && PRODUCTION && PRODUCTION.key === 'understudy');   // the back bar's stand-in bottles (the Understudy's show dress has its own)
 const VWF = {
   floor: 0.875, ceil: 10.90, chand: 6.0,             // the carpet's top; the ceiling (over the top portal's head, 10.48: THE SIDE DOORS' 13th); the chandeliers' lowest point
   c: [77.0, 13.5], wallR: 52.20,                      // the back: the auditorium's back wall, an arc about c (the glass's arc has the same centre)
@@ -19228,7 +19269,8 @@ function buildVwFoyer() {
       const shelves = [F + 1.55, F + 2.08];
       for (const y of shelves) lbox(f, 'wood', a0, a1, y - 0.03, y, db + 0.1, db + 0.34);
       const BOTTLE = [0x2c5a32, 0x8a5420, 0xb8c6bc, 0x5a1e26]; let nb = 0;
-      for (const y of [...shelves, F + 0.96]) for (let s = a0 + 0.2; s < a1 - 0.15; s += y > F + 1 ? 0.27 : 0.5) {
+      if (!VWF_BAR_BOTTLES) shelves.length = 0;               // (THE UNDERSTUDY's show dress puts its own bottles on these shelves — the polish round)
+      for (const y of [...shelves, ...(VWF_BAR_BOTTLES ? [F + 0.96] : [])]) for (let s = a0 + 0.2; s < a1 - 0.15; s += y > F + 1 ? 0.27 : 0.5) {
         if (y < F + 1 && s > a1 - 0.8) break;                 // the popcorn machine at the back counter's end
         const c = BOTTLE[nb++ % BOTTLE.length], d = db + 0.22 + (y < F + 1 ? 0.15 : 0);
         tint(lcyl(f, 'colour', 0.036, 0.036, y, y + 0.24, s, d, 6), c); tint(lcyl(f, 'colour', 0.012, 0.03, y + 0.24, y + 0.33, s, d, 6), c);
@@ -23563,6 +23605,11 @@ function undDoorBuild(model) {
   sign('STAGE DOOR ↓\nSTAFF & COMPANY ONLY', 1.6, 0.5, xc, D.top + 1.9, D.gate - 0.08, Math.PI);
   sign('STAGE DOOR ↓\nSTAFF & COMPANY ONLY', 1.6, 0.5, xc, D.top + 1.9, D.gate + 0.08, 0);
   for (const x of [p0, p1]) for (let z = zTop + 1; z < D.gate + 2; z += 4) { box('rail', x - 0.04, x + 0.04, D.top, D.top + 3.6, z - 0.04, z + 0.04); box('lamp', x - 0.1, x + 0.1, D.top + 3.55, D.top + 3.62, z - 0.1, z + 0.1); }
+  // (the lag pass, 2026-12-20: its ~180 boxes were ~180 draws in every view that had the back of the building in its frustum —
+  // the stalls among them. Nothing here moves but the door's leaf: the rest is merged, one mesh per material)
+  { const by = new Map();
+    for (const c of G.children.slice()) { if (!c.isMesh || c.children.length || c.material.map || !c.geometry.index) continue; c.updateMatrix(); const g = c.geometry.clone().applyMatrix4(c.matrix); if (!by.has(c.material)) by.set(c.material, []); by.get(c.material).push(g); G.remove(c); c.geometry.dispose(); }
+    for (const [m, gs] of by) { const g = mergeGeometries(gs, false); gs.forEach(x => x.dispose()); if (!g) continue; const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.name = 'vw stage door: ' + Object.keys(mats).find(k => mats[k] === m); G.add(o); } }
   scene.add(G); colliderStale();
   undDoor = { group: G, cut: k, zTop, rise };
   console.info(`stage door: the third back doorway opened, an areaway of ${D.n} risers (${(rise * 1000).toFixed(0)} mm) up to the ground at z ${zTop.toFixed(2)}, ${k} triangles of the plaza cut, the way to the gate at z ${D.gate}`);
@@ -23792,10 +23839,21 @@ function undDayBuild() {
     const g = new THREE.Group(), body = new THREE.Group(), P = {};
     for (const d of RIG.parts) { const o = new THREE.Mesh(d.geo, /^(head|hand_)/.test(d.name) ? skin : m); o.name = d.name; o.position.copy(d.pos); o.userData.rig = true; P[d.name] = o; (d.parent ? P[d.parent] : body).add(o); }
     body.userData.parts = P; body.userData.seed = (i * 0.137) % 1; cosBodyPieces({ id: p.id }, body, P); g.add(body); g.userData.body = body; g.name = `vw company: ${p.id}`; g.visible = false; G.add(g);
-    return Object.assign(c, { g, body });
+    const o = Object.assign(c, { g, body });
+    cosSkin(o, body, P, undDayBare(c.color), undDayMat());   // (the lag pass: one draw for her until a look dresses her — a crew member with no look was 16)
+    return o;
   });
   console.info(`the day: ${UDAY.people.length} people (${UDAY.people.filter(c => c.p.kind === 'crew').length} crew, ${UDAY.people.filter(c => c.p.kind === 'foh').length} front of house, ${UDAY.people.filter(c => c.p.kind === 'cast').length} cast), ${UDAY.people.reduce((n, c) => n + c.segs.filter(s => s.pts).length, 0)} walks`);
   return true;
+}
+// a day body before (or without) a look: the bare parts in her colour (head and hands in skin), as a look for cosSkin (THE LAG PASS)
+const UND_BARE = new Map();
+function undDayBare(color) {
+  const hex = '#' + new THREE.Color(color).getHexString(); let k = UND_BARE.get(hex); if (k) return k;
+  const body = new THREE.Color(hex), skin = new THREE.Color('#8a6e5c'); k = { geo: {}, pieces: {}, skin: null };
+  for (const d of RIG.parts) { const g = d.geo.clone(), n = g.attributes.position.count, c = /^(head|hand_)/.test(d.name) ? skin : body, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); k.geo[d.name] = g; }
+  UND_BARE.set(hex, k); return k;
 }
 const UND_DEFS = {};   // the moves without a seat to look for (a day body is not an actor)
 const UDV_A = new Float64Array(DV_N), UDV_B = new Float64Array(DV_N);
@@ -23814,6 +23872,7 @@ function undDayDress(c, d, force) {
   const B = c.body, P = B.userData.parts;
   for (const d of RIG.parts) { P[d.name].geometry = L.geo[d.name]; P[d.name].material = undDayMat(); }
   for (const s of COS_SLOTS) { const m = B.userData.pieces[s], g = L.pieces[s]; m.geometry = g || cosEmpty(); m.visible = !!g; if (m.material === cosMat()) m.material = undDayMat(); }
+  cosSkin(c, B, P, L, undDayMat());                          // (the lag pass, 2026-12-20: her 16 parts and 3 pieces were 19 draws in every pass — now one skinned mesh, as an actor's)
   const bd = D.bodies && D.bodies[c.p.id], j = 0.94 + 0.12 * ((c.i * 0.618) % 1);
   B.scale.set(bd ? bd.build[0] : 0.96 + 0.08 * ((c.i * 0.371) % 1), bd ? bd.build[1] : j, bd ? bd.build[0] : 1);
 }
@@ -26232,8 +26291,8 @@ const USD = {
   F: 0.875,                                                    // the foyer's carpet (VWF.floor)
   tex: 256, texHero: 512,                                      // a model's colour map is drawn down to this
   glow: { lobby: 0.42, base: 0.30, wings: 0.20 },              // the share of its own colour each material glows (THE FOYER's ~0.45)
-  merch: { side: 1, a0: -18.9, a1: -15.1, wall: 4.35, counter: [5.85, 6.45] },   // (the slatwall 0.39 m off the ushers' and the audience's way up the gallery at 4.0)
-  coat: { side: 1, a0: -12.6, a1: -8.9, rails: [4.35, 4.95], counter: [5.6, 6.1] },
+  merch: { side: 1, a0: -18.9, a1: -15.1, wall: 4.75, counter: [6.0, 6.6] },     // (the slatwall 0.79 m off the ushers' and the audience's way up the gallery at 4.0: at 4.35 the audience's widths brushed it)
+  coat: { side: 1, a0: -12.6, a1: -8.9, rails: [4.7, 5.25], counter: [5.85, 6.35] },   // (rails 0.35 m further out, as the merch's slatwall: the audience's widths brushed the first)
   trees: [[-1, -28.6, 8.6], [1, -27.4, 9.2]],                  // [side, a, d]
   caseHR: [-25.9, 9.3],                                        // the double-sided case by the hallway's arrivals (house right)
   arcCases: [70.9, 74.2, 79.8],                                // the lit cases on the auditorium's back wall, by x
@@ -26273,15 +26332,23 @@ function usdStd(o, glow) {
   const m = new THREE.MeshStandardMaterial({ color: o.color ?? 0xffffff, map: o.map || null, roughness: o.rough ?? 0.7, metalness: o.metal ?? 0, vertexColors: true, side: o.side ?? THREE.FrontSide,
     transparent: !!o.transparent, opacity: o.opacity ?? 1, depthWrite: !o.transparent,
     emissive: new THREE.Color(o.color ?? 0xffffff).multiplyScalar(o.glow ?? glow), emissiveMap: o.map || null });
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n\ttotalEmissiveRadiance *= vColor.rgb;\n#endif'); };
-  m.customProgramCacheKey = () => 'usd-glow';
+  // o.glint (glass, bottles — the polish round, 2026-12-20: the foyer has no light of its own, so glass read as flat tinted card):
+  // a bright edge where the surface turns away (Fresnel, also more opaque there) and a soft upright streak as from a lamp up and to
+  // the left of the eye, in the glass's own tint — so a glass reads as glass and a bottle as round
+  const glint = o.glint ? `{ vec3 vn = normalize(normal); float fr = pow(1.0 - clamp(abs(dot(vn, normalize(vViewPosition))), 0.0, 1.0), 2.4);
+    float st = pow(max(dot(vn, normalize(vec3(-0.5, 0.3, 0.8))), 0.0), 24.0) + 0.35 * pow(max(dot(vn, normalize(vec3(0.62, 0.1, 0.78))), 0.0), 40.0);
+    outgoingLight += (vec3(0.75, 0.78, 0.8) * fr * ${o.glint.toFixed(2)} + mix(vec3(1.0, 0.94, 0.84), diffuseColor.rgb * 2.2 + 0.25, 0.35) * st * 0.9);
+    diffuseColor.a = min(1.0, diffuseColor.a + fr * 0.55 + st * 0.5); }` : '';
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n\ttotalEmissiveRadiance *= vColor.rgb;\n#endif');
+    if (glint) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', glint + '\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 'usd-glow' + (glint ? '-glint' + o.glint : '');
   return m;
 }
 const usdLamp = (o = {}) => new THREE.MeshBasicMaterial({ color: o.color ?? 0xffffff, map: o.map || null, vertexColors: true, toneMapped: false, transparent: !!o.transparent, opacity: o.opacity ?? 1, depthWrite: !o.transparent, side: o.side ?? THREE.FrontSide, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending });
 // a zone's named materials (made on first use, with that zone's glow)
 const USD_MAT = {
   paint: { rough: 0.65 }, satin: { rough: 0.45 }, gloss: { rough: 0.18 }, wood: { color: 0xffffff, rough: 0.5 }, metal: { rough: 0.32, metal: 0.35 },
-  fabric: { rough: 0.95 }, glass: { rough: 0.08, transparent: true, opacity: 0.32, side: THREE.DoubleSide, glow: 0.25 }, bottle: { rough: 0.12, glow: 0.5 },
+  fabric: { rough: 0.95 }, glass: { rough: 0.08, transparent: true, opacity: 0.22, side: THREE.DoubleSide, glow: 0.2, glint: 0.9 }, bottle: { rough: 0.12, glow: 0.42, glint: 0.45 },
   print: { atlas: true, rough: 0.6 }, lit: { atlas: true, lamp: true }, bulb: { lamp: true, color: 0xfff0d6 }, fairy: { lamp: true, color: 0xffd9a0 },
   screen: { atlas: true, lamp: true, color: 0xd8e0e8 },
 };
@@ -26544,13 +26611,18 @@ const USD_PROF = {
   wineGlass: [[0, 0], [0.034, 0], [0.035, 0.003], [0.006, 0.008], [0.0035, 0.012], [0.0035, 0.085], [0.012, 0.094], [0.032, 0.112], [0.04, 0.14], [0.039, 0.172], [0.035, 0.195]],
   tumbler: [[0, 0], [0.033, 0], [0.034, 0.004], [0.037, 0.095]],
   flute: [[0, 0], [0.03, 0], [0.031, 0.003], [0.004, 0.008], [0.003, 0.11], [0.014, 0.12], [0.021, 0.16], [0.022, 0.215]],
+  // the back bar's (the polish round): a tall liqueur, a square-shouldered gin, a round brandy, a long-necked aperitif
+  tall: [[0, 0], [0.03, 0], [0.031, 0.006], [0.031, 0.24], [0.026, 0.262], [0.012, 0.285], [0.011, 0.33], [0.013, 0.336], [0, 0.336]],
+  gin: [[0, 0], [0.044, 0], [0.045, 0.006], [0.045, 0.2], [0.04, 0.208], [0.016, 0.218], [0.015, 0.248], [0.018, 0.252], [0, 0.252]],
+  brandy: [[0, 0], [0.04, 0], [0.052, 0.04], [0.054, 0.09], [0.044, 0.135], [0.016, 0.16], [0.013, 0.2], [0.016, 0.204], [0, 0.204]],
+  aperitif: [[0, 0], [0.034, 0], [0.035, 0.006], [0.035, 0.15], [0.03, 0.172], [0.011, 0.2], [0.01, 0.29], [0.012, 0.294], [0, 0.294]],
 };
 // a bottle: its glass (tinted), its label (an atlas strip), a foil cap
-function usdBottle(Z, prof, x, y, z, tint, labelKey, ry = 0) {
-  const P = USD_PROF[prof], M = usdMatrix(x, y, z, ry);
-  Z.put('bottle', usdLathe(P, 14), M, tint, true);
-  if (labelKey) { const r = P[3][0] + 0.0012, h = prof === 'squat' ? 0.07 : 0.09, y0 = prof === 'squat' ? 0.025 : 0.05; const g = new THREE.CylinderGeometry(r, r, h, 14, 1, true, Math.PI * 0.55, Math.PI * 0.9).translate(0, y0 + h / 2, 0); usdUV(g, USDS.atlas.lobby, labelKey); Z.put('print', g, M, null, true); }
-  const top = P[P.length - 2]; Z.put('metal', usdCyl(0.0165, 0.0165, 0.035).translate(0, top[1] - 0.03, 0), M, prof === 'spirit' ? 0x2a2a2a : 0x8a1a1a, true);
+function usdBottle(Z, prof, x, y, z, tint, labelKey, ry = 0, seg = 14, cap = true, s = 1) {
+  const P = USD_PROF[prof], M = usdMatrix(x, y, z, ry, s);
+  Z.put('bottle', usdLathe(P, seg), M, tint, true);
+  if (labelKey) { const r = P[3][0] + 0.0012, h = prof === 'squat' ? 0.07 : 0.09, y0 = prof === 'squat' ? 0.025 : 0.05; const g = new THREE.CylinderGeometry(r, r, h, Math.max(4, seg >> 1), 1, true, Math.PI * 0.55, Math.PI * 0.9).translate(0, y0 + h / 2, 0); usdUV(g, USDS.atlas.lobby, labelKey); Z.put('print', g, M, null, true); }
+  if (cap) { const top = P[P.length - 2]; Z.put('metal', usdCyl(0.0165, 0.0165, 0.035).translate(0, top[1] - 0.03, 0), M, prof === 'spirit' ? 0x2a2a2a : 0x8a1a1a, true); }
 }
 // a plane w × h facing +z with an atlas rect (A null: the relay's own canvas); lit: an unlit lamp-material face, else printed
 function usdPrint(Z, A, key, w, h, M, lit, flipU) { const g = A ? usdUV(new THREE.PlaneGeometry(w, h), A, key, flipU) : new THREE.PlaneGeometry(w, h); Z.put(key === 'relay' ? 'relay' : lit ? (Z.key === 'lobby' ? 'lit' : 'screen') : 'print', g, M, null, true); }
@@ -26670,13 +26742,28 @@ function usdBuildLobby(Z, P) {
     for (const a of [-25.75, -24.45]) { model('bar_chair_round_01', f, a, df + 1.1, F, 0, -1, 1, null, false, (R() - 0.5) * 0.6); stand(`${S} bar stool`, f, a, df + 1.1, 0.5, 0.5, 0, 1); }
     // the back bar's shelves lit from under, and a warm glow on the panel behind the bottles
     for (const y of [F + 1.52, F + 2.05]) put('bulb', new THREE.PlaneGeometry(a1 - a0 - 0.1, 0.018).rotateX(Math.PI / 2), f, (a0 + a1) / 2, db + 0.31, y - 0.002, 0, 1, 0xffd49a, true);
-    { const g = new THREE.PlaneGeometry(a1 - a0 - 0.05, 0.5, 1, 1), c = new Float32Array([0.55, 0.36, 0.16, 0.55, 0.36, 0.16, 0.08, 0.05, 0.03, 0.08, 0.05, 0.03]); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-      for (const y of [F + 1.56, F + 2.09]) put('fairy', g.clone().translate(0, 0.25, 0), f, (a0 + a1) / 2, db + 0.083, y, 0, 1, null, true); }
+    // (the polish round, 2026-12-20 — the owner's shot had a black back bar of grey bottles under flat light:) a smoked mirror over
+    // the back bar's panel, warm under each shelf's strip and fading down it (in front of the panel: the glow planes that were here
+    // sat 2 cm inside the page's own dark panel and were never seen); on the shelves the page's grey stand-ins are left out in
+    // the Understudy (VWF_BAR_BOTTLES) and the bottles are these: five shapes, coloured glass, the atlas's labels
+    { const H = 1.58, n = 20, g = new THREE.PlaneGeometry(a1 - a0 - 0.05, H, 6, n).translate(0, H / 2, 0), P = g.attributes.position, c = new Float32Array(P.count * 3);
+      const strips = [F + 1.52, F + 2.05, F + 2.66];
+      for (let i = 0; i < P.count; i++) { const y = F + 1.11 + P.getY(i), u = P.getX(i) / (a1 - a0); let k = 0; for (const sY of strips) if (y < sY) k += Math.exp(-(sY - y) / 0.2) * (sY > F + 2.5 ? 0.35 : 1);
+        const vig = 1 - 0.45 * Math.pow(Math.abs(u) * 2, 3); c[i * 3] = (0.075 + 0.62 * k) * vig; c[i * 3 + 1] = (0.055 + 0.4 * k) * vig; c[i * 3 + 2] = (0.04 + 0.17 * k) * vig; }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3)); put('fairy', g, f, (a0 + a1) / 2, db + 0.104, F + 1.11, 0, 1, null, true); }
+    { const KINDS = ['wine', 'tall', 'spirit', 'gin', 'brandy', 'aperitif', 'squat', 'wine', 'gin', 'tall'];
+      const GLASS = [0x7a3a0c, 0x1d5a26, 0x0c5a46, 0xd8e2dc, 0x1a3478, 0x7a0e1c, 0x2e2a26, 0xb88a2a, 0xd8d0a0, 0x5a1a5a, 0x9a4a10, 0x2a6a3a];
+      for (const y of [F + 1.55, F + 2.08]) for (let a = a0 + 0.2; a < a1 - 0.2; a += 0.2 + R() * 0.07) {
+        const kind = KINDS[Math.floor(R() * KINDS.length)], p = usdAt(f, a, db + 0.2 + R() * 0.06, y);
+        usdBottle(Z, kind, p.x, p.y, p.z, GLASS[Math.floor(R() * GLASS.length)], R() < 0.85 ? 'label' + Math.floor(R() * 8) : null, usdYaw(f, 0, 1) + (R() - 0.5) * 0.5, 7, false, 0.92 + R() * 0.16); } }
+    // the pendants' light on the front counter: a warm pool under each (the foyer is lit by its own glow: this is where the lamps are)
+    for (const s of [a0 + 0.9, (a0 + a1) / 2, a1 - 0.9]) { put('halo', new THREE.CircleGeometry(0.8, 20).rotateX(-Math.PI / 2), f, s, df + 0.28, F + 1.083, 0, 1, 0x9a6a3a, true);
+      put('pool', new THREE.CircleGeometry(1.3, 20).rotateX(-Math.PI / 2), f, s, df + 0.9, F + 0.003, 0, 1, 0x9a7a50, true); }
     // the garland along the front counter's face: swags between hooks, its lights, a bow at each hook
     for (let k = 0; k < 4; k++) {
       const s0 = a0 + k * 1.25, s1 = s0 + 1.25, p = usdAt(f, s0, df + 0.66, F + 1.0), q = usdAt(f, s1, df + 0.66, F + 1.0), pts = usdSwag(p, q, 0.22);
       Z.put('fabric', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.03, 7), null, 0x1f4a2a, true);
-      for (let j = 1; j < 16; j++) { const v = pts[j], o = (j % 2 ? 1 : -1) * 0.02; Z.put('fairy', new THREE.SphereGeometry(0.02, 8, 6).translate(v.x, v.y - 0.03 + o * 0.5, v.z), null, [0xffd9a0, 0xff5a4a, 0x6ab0ff, 0x7aff8a][j % 4], true); }
+      for (let j = 1; j < 16; j++) { const v = pts[j], o = (j % 2 ? 1 : -1) * 0.02; Z.put('fairy', new THREE.SphereGeometry(0.02, 6, 4).translate(v.x, v.y - 0.03 + o * 0.5, v.z), null, [0xffd9a0, 0xff5a4a, 0x6ab0ff, 0x7aff8a][j % 4], true); }
       for (const s of [-1, 1]) put('gloss', new THREE.TorusGeometry(0.035, 0.012, 6, 12).scale(1, 0.7, 0.5).translate(s * 0.035, 0, 0), f, s0, df + 0.68, F + 1.0, 0, 1, 0xa0141c, true);   // a bow at each hook
       put('gloss', new THREE.CylinderGeometry(0.01, 0.022, 0.12, 6).translate(0, -0.06, 0), f, s0, df + 0.68, F + 0.99, 0, 1, 0xa0141c, true);
     }
@@ -32641,6 +32728,106 @@ function resize() {
 }
 new ResizeObserver(resize).observe(canvas.parentElement); resize();
 
+/* ---------------------------------------------------------------- THE LAG PASS (2026-12-20; the owner: "do a pass for lag")
+   Measured on the laptop's RTX 5060 at 1920 × 1080: the show's frames were CPU-bound on draw calls (3,500 a frame: the pools'
+   depth pass and the main pass each drew the scene), not on the GPU. Fixed where they were spent (see TRAPS, the lag pass);
+   what is here is the safety net:
+   - THE STEP-DOWN (PERF): off the drawn frames' dt (an eased mean). Under ~40 fps for 3 s the heaviest extras go a step:
+     1 'lite' — the Understudy's shadow maps and the deck's gloss off, faces and fingers drawn to 9 m (14 / 16); 2 'lighter' — the
+     glow (bloom) off too. Each step's gain is measured 2 s after it; a step comes back only when the frame time now plus that
+     gain stays well under the 40 fps line (hysteresis by prediction), and the gain remembered fades (~a minute) so a lighter
+     scene later tries again; a step back that fails at once doubles that wait. MIDTOWN.perf { state, auto(on), step(n) }.
+     MIDTOWN.show.light.quality(0) is the low setting by hand: the whole of THE UNDERSTUDY'S AIR off (haze, sources, shadows,
+     gloss, effects, bloom, the headroom).
+   - THE READOUT (#perfq, bottom right): the quality now and the drawn frames a second, only while frames are being drawn.
+   - ONE PASS FOR SEE-THROUGH TWO-SIDED SURFACES: three draws a transparent DoubleSide material twice (back, then front), and
+     flags it for a program re-check each time; glass panes, additive glows and anything thin are flagged forceSinglePass (the
+     same picture: a pane's two faces are one surface, an additive sum has no order). Scanned now and then. */
+const PERF = { auto: true, lite: 0, ema: 1 / 60, hi: 0, lo: 0, saved: [0, 0, 0], tau: 60, meas: null, last: -1e9, frames: 0, acc: 0, fps: 0, drawn: 0, scan: 2, el: null, steps: 0, t: 0 };
+const PERF_SLOW = 1 / 40, PERF_NAMES = ['full', 'lite', 'lighter'];
+function perfApply() {
+  const L = PERF.lite;
+  LIFE_FACE.near = L >= 1 ? 9 : 14; LIFE_HAND.near = L >= 1 ? 9 : 16;
+  UAIR.lite = L; requestRender(); perfUI();
+}
+function perfStep(n, why) {
+  n = THREE.MathUtils.clamp(Math.round(n), 0, 2); if (n === PERF.lite) return PERF.lite;
+  const up = n > PERF.lite;
+  if (up && PERF.wentDown && PERF.t - PERF.last < 12) PERF.tau = Math.min(480, PERF.tau * 2);   // (a step back that failed at once: wait longer before the next)
+  PERF.meas = up ? { from: PERF.ema, step: n, t: 0 } : null; PERF.lite = n; PERF.last = PERF.t; PERF.wentDown = !up; PERF.hi = PERF.lo = 0; PERF.steps++;
+  if (why) console.info(`midtown: quality ${PERF_NAMES[n]} (${why})`);
+  perfApply(); return n;
+}
+function perfSinglePass() {
+  const thin = g => { if (!g.boundingBox) g.computeBoundingBox(); const s = g.boundingBox.getSize(perfV); return Math.min(s.x, s.y, s.z) < 0.02 * Math.max(s.x, s.y, s.z) + 0.005; };
+  scene.traverseVisible(o => { if (!o.isMesh || !o.geometry) return; for (const m of [].concat(o.material)) {
+    if (!m || !m.transparent || m.side !== THREE.DoubleSide || m.forceSinglePass) continue;
+    if (m.blending === THREE.AdditiveBlending || /glass|pane|window/i.test(m.name + ' ' + o.name) || thin(o.geometry)) m.forceSinglePass = true; } });
+}
+const perfV = new THREE.Vector3();
+// THE WARM-UP: the first Play froze the page ~5 s (28 programs compiled in the frame: the day's people, the fingers, the air's
+// passes, the depth pass's albedo variants), a zone's first appearance and the director's first cut likewise. Every mesh in
+// the scene — seen or not — gets its program (and its albedo's, for the pools' depth pass) compiled in the background
+// (compileAsync, KHR_parallel_shader_compile), through a stand-in of its own kind (mesh, instanced, skinned) in a scratch
+// scene lit by the real one; and the faces' and fingers' materials, made on first need, are made and compiled here first.
+const PERF_WARM = { done: new Set(), n: 0, busy: false, meshes: 0, ms: 0 };
+function perfWarm() {
+  if (PERF_WARM.busy) return; const t0 = performance.now();
+  const lit = new THREE.Scene(), alb = new THREE.Scene(), seen = PERF_WARM.done;
+  const proxy = (o, m) => { let p;
+    if (o.isSkinnedMesh) { p = new THREE.SkinnedMesh(o.geometry, m); if (o.skeleton) p.bind(o.skeleton, o.bindMatrix); }
+    else if (o.isInstancedMesh) { p = new THREE.InstancedMesh(o.geometry, m, 1); p.instanceColor = o.instanceColor; }
+    else if (o.isPoints) p = new THREE.Points(o.geometry, m); else if (o.isLine) p = new THREE.LineSegments(o.geometry, m); else p = new THREE.Mesh(o.geometry, m);
+    p.receiveShadow = o.receiveShadow; p.frustumCulled = false; return p; };
+  const add = (o, m, into, tag) => { const g = o.geometry, key = m.uuid + tag + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'I' : 'i') : 'm') + (g.attributes.color ? g.attributes.color.itemSize : 0) + (g.attributes.tangent ? 't' : '') + (g.morphAttributes.position ? 'p' : '') + (o.receiveShadow ? 'r' : '');
+    if (seen.has(key)) return; seen.add(key); into.add(proxy(o, m)); };
+  let meshes = 0;
+  if (VW_NATIVE && UAIR.d && !UAIR.light && LX.group) undAirBuild();   // (the air's passes, built at the first Play: built hidden now)
+  const inLx = new Set(); if (LX.group) LX.group.traverse(o => inLx.add(o));
+  scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
+    for (const m of [].concat(o.material)) { if (!m) continue; add(o, m, lit, '');
+      if (inLx.has(o)) { add(o, m, alb, 'L'); continue; }   // (the rig's pools draw into the linear light target, its beams and air into the frame)
+      if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a'); } });
+  PERF_WARM.meshes = meshes;
+  if (VW_NATIVE && UAIR.d) { if (!UHDR.scene) uhdrBuild(); for (const m of Object.values(UHDR.mat)) if (m && m.isMaterial) { add(UHDR.quad, m, lit, 'h'); add(UHDR.quad, m, alb, 'h'); } }
+  // made on first need: a face, the fingers (both fills), on a plain and a skinned stand-in with vertex colours
+  if (!PERF_WARM.extra) { PERF_WARM.extra = true;
+    const g = new THREE.BoxGeometry(0.1, 0.1, 0.1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.7), 3));
+    for (const m of [lifeFaceMat(COS_FILL), lifeFaceMat(UND_DAY_AMB), lifeHandMat(0x8a6e5c, COS_FILL), lifeHandMat(0x8a6e5c, UND_DAY_AMB)]) { const o = new THREE.Mesh(g, m); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); }
+    // a dressed body is one skinned mesh (cosSkin), made when she is first dressed — the day's people at the first Play
+    const sg = g.clone(), nv = sg.attributes.position.count; sg.setAttribute('color', new THREE.BufferAttribute(new Uint16Array(nv * 3).fill(40000), 3, true));
+    sg.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(nv * 4), 4)); sg.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(nv * 4).map((v, i) => i % 4 ? 0 : 1), 4));
+    for (const m of [undDayMat(), cosMat()]) { const o = new THREE.SkinnedMesh(sg, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); } }
+  PERF_WARM.n = lit.children.length + alb.children.length; if (!PERF_WARM.n) return;
+  PERF_WARM.busy = true;
+  const prevT = renderer.getRenderTarget();
+  renderer.setRenderTarget(null); const a = renderer.compileAsync(lit, camera, scene);
+  renderer.setRenderTarget(PERF_WARM.rt || (PERF_WARM.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }))); const b = renderer.compileAsync(alb, camera, scene);   // (the albedo pass draws into a linear target: its programs keyed so)
+  renderer.setRenderTarget(prevT);
+  PERF_WARM.ms = performance.now() - t0;
+  Promise.all([a, b]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); requestRender(); });
+}
+function perfUI() {
+  const el = PERF.el || (PERF.el = document.getElementById('perfq')); if (!el) return;
+  const live = PERF.drawn > 0.6 * PERF.frames0;
+  el.textContent = live ? `${PERF_NAMES[PERF.lite]}${PERF.auto ? '' : ' (fixed)'} · ${Math.round(PERF.fps)} fps` : (PERF.lite ? PERF_NAMES[PERF.lite] : '');
+}
+function perfTick(dt, drew) {
+  PERF.t += dt; PERF.frames++; PERF.acc += dt; if (drew) PERF.drawn++;
+  if (window.MIDTOWN && !window.MIDTOWN.perf) window.MIDTOWN.perf = PERF_API;
+  if (PERF.acc >= 0.5) { PERF.fps = PERF.drawn / PERF.acc; PERF.frames0 = PERF.frames; perfUI(); PERF.frames = PERF.drawn = 0; PERF.acc = 0; }
+  if ((PERF.scan -= dt) <= 0 && ready) { PERF.scan = 10; perfSinglePass(); perfWarm(); }   // (the first at ~10 s after the page is up; then only what is new is compiled)
+  if (!drew) { PERF.hi = PERF.lo = 0; return; }              // an idle page draws nothing: no verdict
+  PERF.ema += (Math.min(dt, 0.1) - PERF.ema) * 0.06;
+  for (let i = 1; i < 3; i++) PERF.saved[i] *= Math.exp(-dt / PERF.tau);
+  if (PERF.meas && (PERF.meas.t += dt) > 2) { PERF.saved[PERF.meas.step] = Math.max(0.002, PERF.meas.from - PERF.ema); PERF.meas = null; }
+  if (!PERF.auto || PERF.meas) return;
+  if (PERF.ema > PERF_SLOW && PERF.lite < 2) { if ((PERF.hi += dt) > 3) perfStep(PERF.lite + 1, `${(1 / PERF.ema).toFixed(0)} fps`); } else PERF.hi = 0;
+  if (PERF.lite > 0 && PERF.ema + PERF.saved[PERF.lite] < PERF_SLOW * 0.85) { if ((PERF.lo += dt) > 6) perfStep(PERF.lite - 1, 'headroom'); } else PERF.lo = 0;
+}
+const PERF_API = { get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est } }; },
+  auto: on => { PERF.auto = on === undefined ? !PERF.auto : !!on; if (!PERF.auto) perfUI(); return PERF.auto; }, step: n => { PERF.auto = false; return perfStep(n, 'by hand'); } };
+
 const clock = new THREE.Clock();
 // The adaptive fallback: the frame after a drawn frame shows what drawing costs; if the last SLOW_N of
 // those average over SLOW_MS, the pixel ratio drops to PIXEL_FLOOR, once, for the rest of the session.
@@ -32676,6 +32863,7 @@ renderer.setAnimationLoop(() => {
   if (ready && jtlTick(dt)) moving = true;
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
+  perfTick(dt, drewLast);                                    // THE LAG PASS: the step-down and the readout, off the drawn frames' dt
   drewLast = ready && (needsRender || moving);               // render on demand: an idle page draws nothing
   if (drewLast) { needsRender = false; rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); undRender(); rumbleOff(); vwMonDraw(clock.elapsedTime); }   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
 });

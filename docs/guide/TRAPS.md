@@ -2653,3 +2653,45 @@ include the place a failure would show — the corridor behind the house, not on
 - **Extra shadow passes that render `scene` re-link every lit material (2026-12-20, the looks pass).** Three keys a render state by the SCENE, not the camera: a depth pass of `scene` through a camera on its own layer collects no lights, the light-state version bumps, and the next main pass rebuilds every lit material's program state. Put every light on the pass's layer too (`USH.lightScan`). Also: hide the branches with no casters for the pass (the traversal was most of a map's cost), set `scene.matrixWorldAutoUpdate = false` for it, and hold `shadowMap.needsUpdate` so the pass does not eat the real shadow update.
 - **r160 `ivec2` uniforms want an Int32Array, and loops want `textureLod` (2026-12-20).** An `ivec2` uniform given a `THREE.Vector2` uploads nothing (the int setters index `v[0]`). On ANGLE/D3D a `texture2D` inside a loop with a `break` logs "gradient instruction used in a loop" — a console warning: sample with `textureLod(…, 0.0)` there.
 - **A setting changed between two `MIDTOWN.frame()` calls may not show in the second (2026-12-20).** `frame()` only draws; the air's per-frame state (`undAir`: gloss, effects, looks) is set by the page tick. An A/B capture must wait a `requestAnimationFrame` after the toggle, or both pictures are the same.
+
+## From the lag pass and the polish round (2026-12-20)
+
+- **Measure on the real GPU, and read where the time goes before guessing.** Headless Chrome with `--use-angle=d3d11 --enable-gpu
+  --ignore-gpu-blocklist --disable-gpu-vsync --disable-frame-rate-limit` renders on the laptop's RTX 5060 (check
+  `WEBGL_debug_renderer_info`); a CDP `Profiler` run over 10 s of frames gives ms/frame per function. The show was **CPU-bound on
+  draw calls** (3,500 a frame; three's per-draw work — setProgram, uniform uploads, projectObject — ~2 µs each), not the GPU.
+- **The pools' depth pass draws the scene a second time.** Every draw you add costs twice in the Understudy (the albedo/depth pass and
+  the main pass), three or four times on a stage pool's shadow map. Count `renderer.info.render.calls` with `autoReset = false`
+  around one `MIDTOWN.frame()`, and per pass by wrapping `renderer.render`.
+- **A part-built body is ~19 draws.** The day's people were 16 rigid part meshes + 3 costume pieces each (557 draws for 31 of them);
+  `cosSkin` makes a dressed body one SkinnedMesh with its parts as the bones (parts on UND_HIDE: layers do not inherit, so what
+  hangs on a part still draws). Use it for any new body.
+- **A material shared by a Mesh and an InstancedMesh or a SkinnedMesh re-chooses its program at every switch** (getProgram →
+  getParameters, ~5 µs each). So does a transparent DoubleSide material (three draws it twice, back then front, and bumps
+  `material.version` both times: `needsUpdate` from inside `renderObject`). Find them by wrapping `renderer.renderBufferDirect` and
+  comparing `renderer.properties.get(material)` with the object. Fixes: the albedo pass keys its materials by kind; thin/glass/additive
+  two-sided materials get `forceSinglePass` (THE LAG PASS scans now and then).
+- **`renderer.render(scene)` walks every matrix (9,000 objects, ~1.1 ms) each call.** Two full passes a frame walked it twice; the
+  main pass now skips it when the depth pass of the same frame already did (`LXDEP.fresh`, `undMainPass`). Anything that moves an
+  object between the two passes must call its own `updateMatrixWorld`.
+- **Per-frame `scene.getObjectByName` is a whole-scene search** (0.3 ms): cache the object while it still has a parent.
+- **A head re-aimed by snapping every frame is "not moving" to the engine:** the rock layer sets pan = panTo, so each head re-cast its
+  12-ray depth band every frame (3.4 ms in Act Two) and its landing ray (more). `lxDrawRec` now treats a head aimed again this
+  frame as moving (the plane estimate) and casts the band once it holds still (`LX_CASTB.settle`); past 0.8 ms of casts a frame a
+  moving head lands on the plane of its last real landing for up to 6 frames (`LX_CASTB`).
+- **The first Play compiled 28 programs in the frame (~5 s frozen on D3D)** — what is not visible at load is not in the load's
+  `compileAsync` (it takes only visible objects): the day's people, fingers and faces (made on first need), the air's passes, the
+  depth pass's albedo variants. `perfWarm` compiles every mesh's program, seen or not, through a stand-in of its own kind in a scratch
+  scene (`compileAsync(scratch, camera, scene)`: the real scene's lights, so the keys match), with the render target set as the pass
+  that draws it (a linear target for the albedo pass: `outputColorSpace` is in the key). Left: ~0.9 s at the first Play.
+- **A face shell is part of the head for the light.** Its skin drawn over the head showed the triangle cut as patches under coloured
+  light (the shell lit a hair differently), and in the depth pass the shell's albedo became what the light landed on (a pale head went
+  salmon). The shell now draws only its features (`discard` elsewhere) and is hidden from the albedo pass (`userData.faceShell`).
+- **actUpdate runs only when the show's time changes**, and faces and fingers are made there by the camera's distance: with the show
+  paused (photo mode) a camera walked up to a performer found her faceless. A camera 2 m from the last pose re-poses.
+- **Glow planes behind a box face are never seen:** the back bar's two warm glows sat at db + 0.083, inside the page's own dark panel
+  (db + 0.08 … 0.10). Put a dressing plane in front of the face it dresses, and look at it.
+- **`MIDTOWN.lx.check()` depends on what has been shown before it** (73 / 73 on a fresh load; 34 / 73 after the camera has been in
+  the Van Wezel's stalls or after `scenery.check()` has run — the same at ea358a2 and 75db326): the FOH pros-pipe units then land
+  ~2.6 m from the lens on something at y ≈ 8 over the proscenium. Not a regression of the lag pass, not found yet; run it first on a
+  fresh load.

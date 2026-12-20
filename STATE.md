@@ -6,6 +6,17 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: The Understudy, the clean-up round and the lag pass (2026-12-20; same branch, uncommitted; TRAPS "the lag pass";
+  pictures `.claude/progress-shots/polish/`).** Measured on the RTX 5060 (headless D3D11, 1920 × 1080, vsync off): the show was
+  CPU-bound on draw calls (3,500 a frame). Now ~2,100: the day's people one skinned mesh each (were 16–19 draws), the stage door's
+  boxes merged, no second matrix walk, a cast budget for the rock layer's heads, no program churn from shared/two-sided materials,
+  shaders warmed in the background (the first Play froze ~5 s, now ~0.9 s). Act Two ~38 → ~52 fps, Act One ~49 → ~58, preshow
+  53 → 69. An automatic step-down under 40 fps (`MIDTOWN.perf`, the readout bottom right). Polish: the lobby bar (bottles, mirror,
+  pendant pools, glass that reads), faces (features only over the head: no patches; pale skin's eyes), the encore's last hit
+  coloured (sat 0.25 → 0.44), the merch slatwall and coat rails moved (audience 14 / 14). **Open:** `lx.check()` reads 34 / 73
+  depending on the camera's zone, at ea358a2 too (TRAPS) — not found; the idle clip under the choreography still off (0.67 rad);
+  the interval ~49 fps (the set frame's 326 draws and the rig's 216 are next); the first Play still ~0.9 s (the bloom/gloss passes
+  and some albedo variants); load time unchanged (~8.5 s to the show loaded); nothing here was seen by Jack yet.
 - **NEWEST: The Understudy, the full code review (2026-12-20; same branch, two commits, NOT pushed; HANDOFF's DONE block "the full
   code review"; the table `.claude/code-review.md`; pictures `.claude/progress-shots/review/`).** 19 bugs fixed (the night after a
   restart, the house black after the show, the wrong crew in the changeover, the Blocking editor's Download breaking the file, the
