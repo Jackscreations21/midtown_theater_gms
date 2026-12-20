@@ -229,6 +229,19 @@ compare the *same* production across stages instead.
 
 ---
 
+## NEXT SESSION: **THREE SHOWS AT ONCE** (2026-12-20; PR #59 merged: The Understudy is the shipped production on `main`)
+
+Jack's plan, agreed and not started: The Understudy stays on the Van Wezel, Hamilton comes back in house 1 alongside it, and a new
+short show, "Tech Week" (about 45 minutes, six songs; script first), goes into Theatre 2. Each theatre has its own show times
+(Van Wezel 7:30 pm and 2:00 weekend matinees; house 1 8:00 pm and 2:30; Theatre 2 7:00 pm and 1:00), its own cast and crew who
+arrive and do their checks, and its own sound: you hear only the theatre you are in. **A theatre you are not in loads nothing; it
+only keeps its clock, and loads and lands where its show would be when you walk in.** No performances go on the schedule site until
+Jack says. Johnny Tremain's archive (branch `archive-johnny-tremain`, its own PR) gives Theatre 2 its switch (`THEATRE2_KEY`,
+`?theatre2=`). Queued beside it (the to-do queue artifact): smooth human bodies, the cast dancing with clips, sound by place, a
+faster load, the missing spoken lines (Kyle, Mrs. Lindqvist), a programme page on the schedule site. **The Unity rebuild is
+paused** (`C:\Users\jackf\Documents\midtown-theater-unity`, local only, sections A–D part built, E and G not started); Jack: not yet.
+The older block below is kept for its measurements of the Van Wezel.
+
 ## NEXT SESSION: **THE UNDERSTUDY, PHASE 2: ITS SET, LIGHTS AND PEOPLE IN THE VAN WEZEL** (2026-12-19; branch `understudy-van-wezel`, no PR yet; main `b724148`)
 
 Rulings at **GV** (GW next; none made). Phase 1 is in (the DONE block below): the evening plays as sound. Nothing is on the
@@ -261,6 +274,34 @@ What the builder found for it (line numbers as of this commit; they move):
   `userData.base` and pushed to `vwHam.dims` (or its name added to the dims regex) so it goes down with the house.
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
+
+## DONE — 2026-12-20: The Understudy on the Van Wezel, the looks, the lag pass and the owner's controls (PR #59, merged; branch `understudy-van-wezel`)
+
+Everything from phase 2 to the merge, in one PR (commits ea358a2, a97360d, 75db326, 9970cd4, e61f781 and the last one). Jack's
+asks, in his order, and what was built:
+- **The open items from the watch-through**: stalls, tango feet, routes, the audience at the interval, CLAUDE.md, credits.
+- **Nothing burns to white** (THE HEADROOM: a half-float target, auto-exposure, a hue-keeping shoulder; a cue sweep reads 0.00%
+  clipped). **The changeover** at the interval: the techs strike the backstage set and bring the concert set downstage behind the
+  show's own curtain; the pit lift goes down, is re-dressed, and comes back up; at real speed (15 min) or 5× from the header.
+- **"Make everything look as good as possible"** and the 17 ideas he ticked: 79 + 17 CC0 models and 17 texture sets (Poly Haven,
+  ambientCG, Kenney, Quaternius, poly.pizza CC0 only; `assets/understudy/CREDITS.md`), effects (flames, fog, snow, lasers,
+  confetti), shadows, a gloss deck, lifelike people (faces, fingers, THE SWING, THE FUR), 27 retargeted Quaternius clips
+  (`assets/understudy/anim/`), the director's camera, photo mode.
+- **His controls in the header**: the set buttons ("Set: …", the changeover, "Set: with the show", "Curtain", "Reset the stage":
+  the stage is not reset until he presses it or the techs come in the next day), the hide-menu (H), **the Skip to box** (35
+  moments of the day: techs arriving, house open, places, each act…), **audience or practice** (a practice seats nobody), and
+  **no automatic start**: when he is in the page at curtain time the show holds at places until he starts it from the lighting
+  box; when the page opens late on a scheduled show it lands where the show would be by then.
+- **The lag pass** (`MIDTOWN.perf`, the `#perfq` readout, an automatic step-down under 40 fps): draws 3,500 → ~2,100, Act One
+  ~49 → ~58 fps, Act Two ~38 → ~52, the first Play's freeze 5 s → 0.9 s. **The booth**: the first step in froze the page 12–76 s
+  (the monitors' render targets compiled a second copy of every shader); now no frame over 46 ms and the booth runs at 84–91% of
+  the stalls' rate (targets flagged XR, textures and patched materials warmed, monitors 6 a second one at a time, a cull of what
+  is behind the hall's walls while in the booth).
+- **The schedule site** (test555): an editor page that moves showtime (GitHub save untested: it needs the owner's token).
+Checks at the merge: show, lx 73 / 73, actors, walls, evenCheck 11 / 11, vanWezel, production, day, scenery, audience 14 / 14,
+showDress: all PASS, console clean. **Not verified:** nobody has heard the audio or watched motion in real time (stills and
+strips only); `?production=hamilton` was last run at 9970cd4 (same as main there); walking into the booth in Walk mode (teleport
+and the header button were measured); a really hidden tab. **Open** is in STATE.md.
 
 ## DONE — 2026-12-20: The Understudy, the full code review (branch `understudy-van-wezel`; one agent, not pushed)
 

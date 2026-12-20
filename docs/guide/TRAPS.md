@@ -2720,3 +2720,32 @@ include the place a failure would show — the corridor behind the house, not on
   Count radians × a foot's arc (UND_PIVOT.r) into the distance and the speed.
 - **A shader attribute a geometry may lack needs a default** (`material.defaultAttributeValues.aFur = [0]`): a disabled attribute
   array reads whatever generic value the slot last had from another program.
+
+## From the booth pass (2026-12-20; the owner: "it lags out when i try to go in the booth")
+
+- **In three 0.160 a render target is a second set of programs.** `getParameters` keys every program by its target: any target that
+  is not `isXRRenderTarget` is "linear, no tone mapping", whatever its texture's `colorSpace`. The Van Wezel booth's seven show
+  cameras drew into plain targets, so the first step into the booth compiled the whole visible scene again in one frame (111
+  programs: 12 s on a warm page, 76 s on the first run). Flag such a target XR as THE HEADROOM's is (`rt.isXRRenderTarget = true`,
+  texture `SRGBColorSpace`) and the canvas's own programs draw it; with 8-bit storage give it `internalFormat = 'RGBA8'` (an sRGB8
+  target would encode the encoded picture again) and show it with a material that skips `colorspace_fragment`.
+- **A texture is uploaded the first time a drawn thing uses it.** Stepping into the booth uploaded 175 (its gear, and everything the
+  window and the monitors see — the basement, the crew way's 1024×3840 sign, Carol Morsani's): two frames of ~0.8 and ~1 s.
+  `compileAsync` does not upload textures; `perfWarm` now queues every unsent texture and `perfTick` sends them ≤ 3 ms a frame.
+- **A chained `onBeforeCompile` puts its patch in the key, in the order it was applied.** THE WORKLIGHTS' and Theatre 2's scans patch
+  each lit material when they find it, in either order and sometimes a frame apart, so a face or a hand made in front of the camera
+  compiled up to four programs (bare, one patch, both in either order) — and the warm-up's stand-ins, never in the scene, were never
+  patched, so they warmed nothing. `perfWarm` warms faces and hands under all five patch states, pre-patches the day's and the
+  costumes' shared materials (worklight first, so their order is fixed), and warms those on a plain mesh as well as a skinned one.
+- **A second view of the scene repeats everything that is the camera's, and only that.** A booth monitor's picture ran the pools'
+  depth pass for its camera (needed: the pools are screen-space) but also the stage pools' shadow maps (the lights' own, already made
+  this frame) and the 9,000-object matrix walk twice; `LXDEP.mon` skips the shadow pass, the scene's matrices are not walked again.
+  Seven monitors drawn in the frame you enter was ~100 ms: they now come fresh one at a time, never two within `VWM.gap` frames, not
+  while the row is out of view, at `VWM.hz` a second shared round them (half at 'lite', stopped at 'lighter' — each keeps its last
+  picture). `MIDTOWN.vanWezel.showCam.set({hz, gap})` for measuring.
+- **Frustum culling does not know about walls.** From the booth the camera's frustum takes in Theatre 2's set and rig, house 2, the
+  understage, Midtown's doors and lobby, Carol Morsani — ~900 draws a pass, twice a frame, none of it visible. THE BOOTH'S CULL
+  (`vwMonCull`) hides every top-level group (or a child of a big mixed one such as `doors`) whose box misses `VWM.hall` for the
+  drawing only, and shows it again straight after, so the collision grid and the scans never see it hidden. Its box test skips
+  lights, skinned bodies (a skinned mesh's box is its bind pose at the origin: `vw crew`'s box is 0.4 m wide at x 0), instanced
+  meshes and points — and the Van Wezel GLB's own box runs from x 30 to 136, so the hall's box is written out.

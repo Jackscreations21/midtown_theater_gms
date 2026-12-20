@@ -1,4 +1,4 @@
-# STATE — 2026-12-20 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#58 merged; branch `understudy-van-wezel` open, no PR yet: Hamilton archived, The Understudy the shipped production, phase 1 = its evening as sound)
+# STATE — 2026-12-20 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#59 merged: The Understudy is the shipped production on `main`, Hamilton archived; next is THREE SHOWS AT ONCE, HANDOFF's NEXT SESSION block)
 
 **Do not trust this file for what is next without fetching first.** `git fetch`, compare `origin/main`, then read
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
@@ -6,6 +6,15 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: PR #59 merged (2026-12-20; HANDOFF's DONE block "the looks, the lag pass and the owner's controls").** In at the
+  end: the Skip to box, audience or practice, no automatic start (holds at places when Jack is in the page), and the booth lag
+  fix (TRAPS "From the booth pass"). **Open from that round:** the booth in Act Two is 84–85% of the stalls' rate (the monitors'
+  depth pass, the booth's wide view); the wall cull runs only in the booth; materials made after load can still compile in a
+  frame (only faces, hands, the day's people and costumes are pre-patched); a really hidden tab untested (simulated);
+  `walls.check()` after a practice run not read; the front-of-house manager in a practice unverified; the schedule editor's
+  save to GitHub untested; `?production=hamilton` not re-run since 9970cd4; audio and real-time motion unjudged. The bullets
+  below marked "uncommitted" or "NOT pushed" are all in #59 now. **Not started, by Jack's word:** the three shows at once
+  (HANDOFF's NEXT SESSION); Unity paused.
 - **NEWEST: The Understudy, polish round 2 (2026-12-20; same branch, uncommitted; TRAPS "polish round 2"; pictures
   `.claude/progress-shots/polish2/`; `.claude/handoffs/looks-people.md`).** Hair and loose clothes swing (THE SWING: four sway
   bones in each dressed body's skeleton, a damped spring on her pure travel — no new draws, seek-safe, `MIDTOWN.actors.swing`);

@@ -4835,6 +4835,7 @@ function showTail() {
 const ANN = { d: null, el: null, on: false };
 function annStart() {
   const d = ANN.d;
+  if (VW_NATIVE && undPractice()) return false;                     // (a rehearsal: no "phones off" to an empty house)
   if (!d || SHW.ti !== 0 || SHW.lt > -d.gap + 1e-6) return false;   // only from before Burr's walk
   showSeekT(SHW.d.tracks[0].start - d.gap);
   if (!ANN.el) {
@@ -5811,6 +5812,7 @@ const undAtTop = () => !!(SHW.d && SHW.ti === 0 && !SHW.hold && SHW.lt <= -SHW.d
 // Which house music should be playing now: 'pre', 'int' or null.
 function undWant() {
   if (!UND.d || !SHW.on || !SHW.d || SHW.playing || !UND.music || UND.failed) return null;
+  if (VW_NATIVE && undPractice()) return null;                      // AUDIENCE OR PRACTICE: a rehearsal has no house music
   if (undInInt()) return 'int';
   if (undAtTop()) return 'pre';
   return null;
@@ -5930,7 +5932,7 @@ function undNow() {
     return `Intermission ${showFmt(UND.left)} — ${SM.engaged ? `the prompt desk's GO starts Act Two (${nx.title})` : UND.left > 0 ? `Act Two (${nx.title}) starts by itself; Play starts it now` : 'Act Two'}`;
   }
   if (undAtEnd()) return `The end of ${d.title || 'the show'} — the closing recordings are not in this repository: nothing plays`;
-  if (!SHW.playing && undAtTop()) return `Preshow — ${!UND.music ? 'house music off' : UND.failed ? 'the house music could not be played' : UND.blocked ? 'house music (click anywhere to let it play)' : 'house music in the Van Wezel'}; press Play for ${SHW.d.tracks[0].title}`;
+  if (!SHW.playing && undAtTop()) return `Preshow — ${VW_NATIVE && undPractice() ? 'a practice: no house music' : !UND.music ? 'house music off' : UND.failed ? 'the house music could not be played' : UND.blocked ? 'house music (click anywhere to let it play)' : 'house music in the Van Wezel'}; press Play for ${SHW.d.tracks[0].title}`;
   return '';
 }
 function undAudioNote(f) {
@@ -6719,7 +6721,8 @@ function ushCasters() {                                      // the set frame's 
   for (const m of USH.cast) m.layers.enable(USH.layer);
 }
 function undShadowPass() {
-  const n = UAIR.on && UAIR.x !== false && !(UAIR.lite >= 1) && LX.group && LX.group.visible ? USH.n[UAIR.q] || 0 : 0;   // (UAIR.lite: THE LAG PASS's step-down)   // (UAIR.x false: the second pass's extras off, for measuring)
+  if (LXDEP.mon) return;                                     // (a booth monitor's picture: the maps are the lights' own, not the camera's — this frame's main pass made them; THE BOOTH'S SHOW CAMERAS)
+  const n =UAIR.on && UAIR.x !== false && !(UAIR.lite >= 1) && LX.group && LX.group.visible ? USH.n[UAIR.q] || 0 : 0;   // (UAIR.lite: THE LAG PASS's step-down)   // (UAIR.x false: the second pass's extras off, for measuring)
   const prevOn = USH.on; USH.on = new Set(); USH.picked.length = 0;
   if (UAIR.U && UAIR.U.uShI) UAIR.U.uShI.value.set([-1, -1]);
   if (n) {
@@ -12305,7 +12308,7 @@ function smGo(anyway = false) {
     const C = smCo(); if (C) { try { C.act = SM.act; } catch (e) { /* read-only: B's to say */ } }
     R.acts[SM.act] = { start: now, end: null };
     if (SM.act === 2 && R.interval && !R.interval.end) R.interval.end = now;
-    if (SM.act === 1) {                                         // the preshow announcement first, then the house goes out and the show starts
+    if (SM.act === 1 && !(VW_NATIVE && undPractice())) {        // the preshow announcement first, then the house goes out and the show starts (a practice: no house to tell)
       const u = smMic(SM_WORDS.preshow, 'Front of house');
       const est = Math.max(4, SM_WORDS.preshow.length / 15);   // s: about how long the voice takes (its own end event ends it sooner)
       SM.pending = { t: u ? est + 3 : est, spoken: !!u, done: false };
@@ -18428,7 +18431,7 @@ function buildHouse2(src) {
   window.MIDTOWN = { scene, house: house.scene, house2: house2Root, house2Spec: HOUSE2, house2Mesh,
     house2Works: { ...house2Works, spots: boothPropGroup, cuts: HOUSE2_CUTS, cut: () => house2Cut },   // Theatre 2's booth, desk and followspot props; its cut boxes and what they took
     set: setGroup, houseMesh, camera, orbit, THREE, built, rig, renderer, requestRender, shadowsDirty, lx: LX_API,
-    frame: () => { lxDrawn(clock.elapsedTime); undRender(); },   // one full frame now (the pools' depth pass included): captures from a hidden tab, where no animation frame comes
+    frame: () => { const far = vwMonCull(true); try { lxDrawn(clock.elapsedTime); undRender(); } finally { vwMonCull(false, far); } },   // one full frame now (the pools' depth pass included): captures from a hidden tab, where no animation frame comes
     rigTrim: { table: RIG_TRIM, fitDrop: RIG_FIT_DROP, place: rigPlace, report: () => rigPlacedReport },
     walls: { cuts: WALL_CUTS, set: WALL_SET, margin: WALL_MARGIN, split: wallSplitInfo, report: wallReport, check: wallCheck, checked: wallChecked, placeSet },
     lobby: { group: lobby, spec: LOBBY, measured: lobby.userData.measured, lights: lobby.userData.lights, triangles: lobby.userData.triangles },
@@ -23714,7 +23717,7 @@ const UND_DOOR = { x0: 74.70, x1: 75.95, z: 29.794, wall: 0.10, land: 31.5, n: 2
   yard: [50.0, 104.0, 33.0], road: [10.0, 144.0, 59.0, 68.0], walk: 57.7, far: 58 };   // (the watch-through: the yard paved out to a fence at `gate`, a pavement and a road beyond it; the company walk in along the pavement from `far` m away)
 const UND_AFT = 1e6;   // the day's seconds after the show: UND_AFT + minutes after the curtain came down × 60 (THE UNDERSTUDY'S NIGHT)
 const UND_DAY = { url: 'https://jackscreations21.github.io/test555/schedule.json', cacheMin: 10, speed: 1.3, max: 200, start: 45 };
-const UDAY = { mb: UND_DAY.start, rate: 1, mode: /[?&]day=schedule\b/.test(location.search) ? 'schedule' : 'manual', autoStart: !/[?&]autostart=0\b/.test(location.search), built: false, people: [], group: null, phase: 'before', am: 0,   // (autoStart: the watch-through — the curtain goes up by itself once the house is in; the panel's box turns it off)
+const UDAY = { mb: UND_DAY.start, rate: 1, mode: /[?&]day=schedule\b/.test(location.search) ? 'schedule' : 'manual', autoStart: /[?&]autostart=1\b/.test(location.search), practice: /[?&]practice=1\b/.test(location.search), built: false, people: [], group: null, phase: 'before', am: 0,   // (autoStart: off since 2026-12-20 — the owner: "make it so it doesn't start automatically i still have to start it from the lighting box"; ?autostart=1 or day.autoStart(true) for the old way. practice: no audience, see AUDIENCE OR PRACTICE)
   data: null, err: null, sched: null, schedAt: 0, schedErr: null, el: null, ms: 0, shown: true, last: NaN };
 let undDoor = null;
 function undDoorBuild(model) {
@@ -24200,7 +24203,7 @@ function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
     if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.dayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { for (const r of UDLX.touched) lxSet(r.unit, { level: 0 }, 0); UDLX.touched = new Set(); UDLX.key = ''; lxFlush(); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.dayWrapped = true; }   // (the rig's own check finds the day's channel check's lamp up: it goes out first)
-    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; } }; }
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
   undNightPhase();                                                 // THE UNDERSTUDY'S NIGHT: from the end of the bows the day runs on past the show
@@ -24215,7 +24218,8 @@ function undDayTick(dt) {
   if (UDAY.group.visible !== inside) { UDAY.group.visible = inside; UDAY.last = NaN; }
   undDayUI();
   if (!inside) { undGhostDay(undDayD()); return false; }
-  undDayPose(dt); UDAY.last = UDAY.mb; UDAY.ms = performance.now() - t0;
+  undDayPose(dt); if (undPractice()) for (const c of UDAY.people) if (c.p.kind === 'foh' && c.p.id !== 'hm') c.g.visible = false;   // (a rehearsal: front of house not called; the house manager keeps the building)
+  UDAY.last = UDAY.mb; UDAY.ms = performance.now() - t0;
   return true;
 }
 { const lxPanelTickUD = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickUD(dt); let b = false; try { b = undDayTick(dt); } catch (e) { if (!UDAY.failed) console.warn('the day:', e); UDAY.failed = true; } return b || a; }; }   // its failure never stops the frame
@@ -24282,7 +24286,7 @@ function undSchedParse(j) {
     const t = { crew_call: at('crew_call'), cast_first_arrival: at('cast_first_arrival'), cast_last_arrival: at('cast_last_arrival'), half_hour: at('half_hour'), house_opens: at('house_opens'), places: at('places'), curtain: cur,
       intermission_start: cur + S.act_one_minutes * 60000, intermission_end: cur + (S.act_one_minutes + S.intermission_minutes) * 60000, final_curtain: cur + (S.act_one_minutes + S.intermission_minutes + S.act_two_minutes) * 60000 };
     const all = Object.values(t);
-    ok.push({ id: p.id, date: p.date, curtainText: p.curtain, note: p.note || '', t, start: Math.min(...all), end: Math.max(...all) });
+    ok.push({ id: p.id, date: p.date, curtainText: p.curtain, note: p.note || '', audience: p.audience !== false, t, start: Math.min(...all), end: Math.max(...all) });
   }
   if (skipped.some(s => !/example/.test(s))) console.warn('schedule: skipped', skipped.filter(s => !/example/.test(s)).join('; '));
   return { file: j, performances: ok.sort((a, b) => a.t.curtain - b.t.curtain), skipped };
@@ -24316,12 +24320,18 @@ function undSchedTick() {
   if (UDAY.schedFile) UDAY.sched = undSchedPick(UDAY.schedFile, Date.now());
   const S = UDAY.sched; if (!S) return;
   const now = Date.now(), mb = (S.curtain - now) / 60000;
-  if (mb > 0) { if (!undShowRunning()) UDAY.mb = THREE.MathUtils.clamp(undSchedMb(mb, S.calls), 0, UND_DAY.max); UDAY.schedSync = null; return; }
+  if (mb > 0) { if (!undShowRunning()) UDAY.mb = THREE.MathUtils.clamp(undSchedMb(mb, S.calls), 0, UND_DAY.max); UDAY.schedSync = null; if (document.visibilityState === 'visible') UDAY.sawPre = S.p.id; return; }
   // from the curtain: the show where it would be (once, when the page finds itself past it), else it runs by itself
   if (UDAY.schedSync === S.p.id || !SHW.d || !UND.d) return;
+  // WHO WAS THERE (2026-12-20, the owner: "if im not in the game and a show was scheduled it still starts and goes to where it would
+  // be if i was there. only make it wait for me if i was there"): he was there when the page was open and visible as the clock
+  // crossed the curtain (UDAY.sawPre: this performance's id, set while visible before it, cleared when the tab is hidden). Then
+  // it HOLDS at places until he starts the show (Show panel Play, the prompt desk's GO) and the evening runs from his start, late;
+  // if he leaves while it holds, on his return it lands where the scheduled evening would be. Not there: it lands there now.
+  if (undShowRunning()) { UDAY.schedSync = S.p.id; return; }      // (he started it himself: the evening is his from here, not snapped back)
+  if (!UDAY.autoStart && UDAY.sawPre === S.p.id) { UDAY.mb = 0; return; }   // holding for him
   const w = undSchedShowAt((now - S.curtain) / 1000); if (!w) return;
   if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) undNightStart(Math.min(UND_NIGHT.end, w.am)); return; }
-  if (!UDAY.autoStart) return;                                     // (not asked to start it: the stage manager's GO; ticked later, it starts where it would be — code review)
   UDAY.schedSync = S.p.id;
   UDAY.mb = 0; showStart(false);
   if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(false); UND.joinLeft = w.left; }   // (the interval's own entry takes it: it reset the countdown to the full 15 minutes)
@@ -24337,12 +24347,13 @@ function undDayPanel(on) {
   if (!UDAY.el) {
     const el = UDAY.el = document.createElement('div'); el.id = 'vw-day'; el.hidden = true;
     el.style.cssText = 'position:absolute;left:16px;bottom:44px;z-index:6;background:rgba(13,12,15,.88);color:#eee;padding:10px 12px;border-radius:6px;font:13px system-ui,sans-serif;max-width:430px';
-    el.innerHTML = '<b>The day</b> · <span class="ud-t"></span><div class="ud-c" style="margin:6px 0;opacity:.8"></div><div class="ud-b"></div><label style="display:block;margin-top:6px"><input type="checkbox" class="ud-s"> Follow the schedule (real curtain time) </label><label style="display:block"><input type="checkbox" class="ud-a"> Start the show at curtain (once the house is in)</label>';
+    el.innerHTML = '<b>The day</b> · <span class="ud-t"></span><div class="ud-c" style="margin:6px 0;opacity:.8"></div><div class="ud-b"></div><label style="display:block;margin-top:6px"><input type="checkbox" class="ud-s"> Follow the schedule (real curtain time) </label><label style="display:block"><input type="checkbox" class="ud-a"> Start the show by itself at curtain (off: it holds at places for your GO)</label>';
     const bs = [['Crew call', () => undDaySet(180, 1)], ['Cast', () => undDaySet(90, 1)], ['Half hour', () => undDaySet(30, 1)], ['Places', () => undDaySet(5, 1)], ['After the show', () => undNightSet(0, 1)], ['Lights out', () => undNightSet(UND_NIGHT.ghost - 2, 1)], ['Run the day at 60×', () => UDAY.phase === 'after' ? undNightSet(undefined, 60) : undDaySet(UDAY.mb > 1 ? UDAY.mb : 180, 60)], ['Pause', () => undDaySet(undefined, 0)], ['1×', () => undDaySet(undefined, 1)]];
     for (const [t, f] of bs) { const b = document.createElement('button'); b.textContent = t; b.style.margin = '2px'; b.addEventListener('click', f); el.querySelector('.ud-b').append(b); }
     undDayJumpUI(el);                                                  // SKIP TO A TIME IN THE DAY (below)
+    { const ab = uskAudButton(); ab.style.margin = '6px 2px 0'; el.append(ab); uskAudUI(); }   // AUDIENCE OR PRACTICE
     el.querySelector('.ud-s').addEventListener('change', e => { UDAY.mode = e.target.checked ? 'schedule' : 'manual'; if (e.target.checked) undSchedFetch(true); });
-    el.querySelector('.ud-a').checked = UDAY.autoStart; el.querySelector('.ud-a').addEventListener('change', e => { UDAY.autoStart = e.target.checked; });
+    el.querySelector('.ud-a').checked = UDAY.autoStart; el.querySelector('.ud-a').addEventListener('change', e => { UDAY.autoStart = e.target.checked; }); UDAY.autoBox = el.querySelector('.ud-a');
     document.getElementById('viewer') ? document.getElementById('viewer').append(el) : document.body.append(el);
   }
   UDAY.el.hidden = !on; if (UDAY.btn) UDAY.btn.setAttribute('aria-pressed', String(!!on)); undDayUI(true);
@@ -24428,6 +24439,140 @@ function undDayJumpShow() {
   if (!UDJ.el) return;
   const now = undDayNowMin(); if (!UDJ.drag) { UDJ.el.querySelector('.ud-js').value = String(Math.round(now)); UDJ.el.querySelector('.ud-jc').textContent = undDayClock(now); }
   UDJ.follow.hidden = !(UDAY.wasSched && UDAY.mode !== 'schedule');
+}
+// ---- THE "SKIP TO" BOX (2026-12-20, the owner: "a little box that says skip to and it opens a menu that you can skip to different
+// points like house open, techs arriving, etc"). Always there in the Van Wezel's production (top left of the view, under any panel
+// opened there; in #stage, so photo mode and the director's camera hide it with the rest). Its moments are the Day panel's own
+// (undDayMoments) plus each act's songs, and choosing one is the Day panel's own jump (undDayJump: the day clock before the curtain,
+// the show's clock seeked and playing during it, the night's after) — so everyone lands where they would be. The box names the
+// moment the clocks are at now (ticked off the frame, every half second).
+const USK = { el: null, btn: null, menu: null, open: false, acc: 0, label: '', picked: null };
+function uskList() {                                                 // [{ g: group, name, m: minutes of the day, sub?: 'a1' | 'a2' }]
+  const M = new Map(undDayMoments()), c = undDayCurtainMin(), L = undDayShowLen(), at = (id, s) => c + undDayItemE(id, s) / 60, out = [];
+  const add = (g, name, m, sub) => { if (Number.isFinite(m)) out.push({ g, name, m, sub }); };
+  add('Before the show', 'Techs arrive (crew call)', M.get('Crew call')); add('Before the show', 'Lighting check', M.get('Lighting check'));
+  add('Before the show', 'Cast arrive', M.get('Cast arrive')); add('Before the show', 'Sound check', M.get('Sound check'));
+  add('Before the show', 'House opens', M.get('Half-hour / house opens')); add('Before the show', 'Places', M.get('Places'));
+  out.splice(0, out.length, ...out.slice().sort((a, b) => a.m - b.m));
+  add('The show', 'Curtain up', M.get('Curtain up'));
+  const songs = act => (UND.d && SHW.d) ? UND.d.items.filter(it => SHW.d.tracks[it.i].act === act && !/^und-spoken/.test(it.id)) : [];
+  const title = it => SHW.d.tracks[it.i].title || it.title || it.id;
+  for (const it of songs(1)) add('The show', title(it), at(it.id, 0.5), 'a1');
+  if (L) add('The show', 'The truss falls', at('und-spoken-act1-scene9', Math.max(0, UND_SCEN.snap - 2)));
+  add('The show', 'Intermission', M.get('Intermission')); add('The show', 'Act Two starts', M.get('Act Two'));
+  for (const it of songs(2)) add('The show', title(it), at(it.id, 0.5), 'a2');
+  if (L) add('The show', 'The encore', at('und-19', 0.5));
+  add('The show', 'Bows', M.get('Bows'));
+  add('After the show', 'Audience leaves', M.get('Audience out')); add('After the show', 'Cast leave', M.get('Cast out'));
+  add('After the show', 'Lock-up and ghost light', M.get('Lock-up / ghost light')); add('After the show', 'Next morning: crew reset the stage', M.get('Next morning'));
+  return out;
+}
+function uskGo(e) {
+  if (!UDAY.built) return false;
+  if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; }   // (as the Day panel's own controls: a jump leaves the schedule)
+  if (e.name.startsWith('Next morning')) { if (SHW.on) showStop(false); USC.quick = null; undDaySet(UND_DAY.max); }
+  else undDayJump(e.m);
+  USK.picked = { name: e.name, m: e.m }; USK.acc = 1; requestRender(); undDayUI(true); uskLabel(); return true;
+}
+function uskItems() { return [...USK.menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')].filter(b => !b.closest('[hidden]')); }
+function uskOpen(on, focusFirst) {
+  USK.open = !!on; USK.menu.hidden = !on; USK.btn.setAttribute('aria-expanded', String(!!on)); USK.el.style.zIndex = on ? '8' : '';
+  if (on) { uskBuild();
+    const r = USK.btn.getBoundingClientRect(), below = innerHeight - r.bottom - 16, above = r.top - 16, up = below < 280 && above > below;   // (a short view, or the header wrapped tall at 470 px: open upwards)
+    USK.menu.style.top = up ? 'auto' : ''; USK.menu.style.bottom = up ? 'calc(100% + 4px)' : ''; USK.menu.style.maxHeight = Math.max(160, Math.min(560, up ? above : below)) + 'px'; if (focusFirst) { const it = uskItems(); (it.find(b => b.dataset.name === (USK.picked && USK.picked.name)) || it[0])?.focus(); } }
+}
+function uskBuild() {                                                // the menu, made afresh each opening (the times follow the schedule's curtain)
+  const m = USK.menu; m.textContent = '';
+  if (!UDAY.built) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'The day is still loading…'; m.append(p); return; }
+  let g = '', subBox = null, sub = '';
+  for (const e of uskList()) {
+    if (e.g !== g) { g = e.g; const h = document.createElement('div'); h.className = 'usk-h'; h.setAttribute('role', 'presentation'); h.textContent = g; m.append(h); sub = ''; }
+    if (e.sub && e.sub !== sub) {
+      sub = e.sub; const t = document.createElement('button'); t.type = 'button'; t.className = 'usk-i usk-t'; t.setAttribute('role', 'menuitem'); t.setAttribute('aria-expanded', 'false');
+      t.textContent = (e.sub === 'a1' ? 'Act One' : 'Act Two') + ' songs ▸'; subBox = document.createElement('div'); subBox.hidden = true; subBox.setAttribute('role', 'group'); subBox.setAttribute('aria-label', t.textContent);
+      const sb = subBox; t.addEventListener('click', ev => { ev.stopPropagation(); sb.hidden = !sb.hidden; t.setAttribute('aria-expanded', String(!sb.hidden)); t.textContent = t.textContent.replace(/[▸▾]$/, sb.hidden ? '▸' : '▾'); });
+      m.append(t, subBox);
+    } else if (!e.sub) sub = '';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'usk-i' + (e.sub ? ' usk-s' : ''); b.setAttribute('role', 'menuitem'); b.dataset.name = e.name;
+    b.innerHTML = '<span></span><span class="usk-c"></span>'; b.firstChild.textContent = e.name; b.lastChild.textContent = undDayClock(e.m);
+    b.addEventListener('click', () => { uskGo(e); uskOpen(false); USK.btn.focus(); });
+    (e.sub ? subBox : m).append(b);
+  }
+  const f = document.createElement('div'); f.className = 'usk-f'; f.setAttribute('role', 'presentation');
+  const ab = uskAudButton('usk-i'); ab.setAttribute('role', 'menuitemcheckbox'); f.append(ab); m.append(f); uskAudUI();
+}
+function uskLabel() {                                                // "Skip to · House opens": the last moment the clocks have passed
+  if (!USK.btn || !UDAY.built) return;
+  let name = '';
+  try {
+    const now = undDayNowMin(), list = uskList(), pk = USK.picked;
+    for (const e of list) if (e.m <= now + 1e-3 && !e.name.startsWith('Next morning')) name = (e.sub ? '♪ ' : '') + e.name;
+    if (pk && pk.name.startsWith('Next morning') && UDAY.phase !== 'after' && !undShowRunning() && now < list[0].m) name = pk.name;
+  } catch (err) { name = ''; }
+  const t = name ? `Skip to · ${name}` : 'Skip to';
+  if (t !== USK.label) { USK.label = t; USK.btn.textContent = t; }
+}
+// ---- AUDIENCE OR PRACTICE (2026-12-20, the owner: "an enable and disable button for if a show has the audience or if it is just a
+// practice"). Derived, never stored in anyone's pose: with it off (`practice`) nobody lines up, comes in or sits (vwAudTick clears
+// the house whatever put them there, lineUp/fill do nothing), the street and stalls doors stay shut, front of house are not called
+// (all but the house manager), so no applause (it scales with the seated), no claps, phones or interval walk-out (they are the
+// seated's), no house music before the show or in the interval, no "phones off" announcement; the house lights, the crew, the
+// company and the show itself run as on a show day. Schedule mode: a performance's `audience: false` would make it a rehearsal
+// (room left for it; nothing in the schedule sets it). MIDTOWN.vanWezel.day.audience(true | false).
+function undPractice() { return !!(UDAY.practice || (UDAY.mode === 'schedule' && UDAY.sched && UDAY.sched.p && UDAY.sched.p.audience === false)); }
+function undAudienceSet(on) {
+  if (on !== undefined) UDAY.practice = !on;
+  if (UDAY.built) {
+    const running = undShowRunning();
+    if (UDAY.phase === 'after') { if (undPractice()) { if (vwAud) vwAudClear(); } else if (vwAud && UDAY.am < 8 && !vwAud.people.some(p => p.state !== 'home')) MIDTOWN.vanWezel.audience.fill(); }   // (on again in the house going home: seated, and out through the open doors as they would)
+    else if (!running) undDayHouseAt(UDAY.mb);                     // the house as it would be at this minute, with or without them
+    else if (undPractice()) { DOORS_API.all(/^Van Wezel street doors/, false); DOORS_API.all(/^Van Wezel stalls/, false); }
+    else if (vwAud) MIDTOWN.vanWezel.audience.fill();              // (mid-show: seated, as they would be)
+    ACT.dirty = true;
+  }
+  uskAudUI(); requestRender(); undDayUI(true); return !undPractice();
+}
+function uskAudUI() {
+  const on = !undPractice(), t = on ? 'Audience: On' : 'Practice (no audience)', tip = on ? 'A performance with an audience. Click for a practice: no audience, no front of house, no house music' : 'A practice: the house stays empty. Click to have an audience';
+  for (const b of document.querySelectorAll('.usk-aud')) { b.textContent = t; b.title = tip; if (b.getAttribute('role') === 'menuitemcheckbox') b.setAttribute('aria-checked', String(on)); else b.setAttribute('aria-pressed', String(on)); }
+}
+function uskAudButton(cls) { const b = document.createElement('button'); b.type = 'button'; b.className = 'usk-aud ' + (cls || ''); b.addEventListener('click', ev => { ev.stopPropagation(); undAudienceSet(undPractice()); b.focus(); }); return b; }
+// ---- NO AUTOMATIC START (2026-12-20, the owner: "make it so it doesn't start automatically i still have to start it from the
+// lighting box"). The day runs to places and HOLDS there (UDAY.mb 0, the preshow up, the company at places) until the show is
+// started from the Show panel's Play or the prompt desk's GO; from then the day is timed off the show's own clock, as before.
+// Act Two after the interval still goes by itself unless the prompt desk is engaged (unchanged). day.autoStart(true): the old way.
+function undHolding() { return !!(VW_NATIVE && UDAY.built && UDAY.phase === 'before' && UDAY.mb <= 1e-6 && SHW.d && !undShowRunning() && !UDAY.autoStart); }
+if (VW_NATIVE) document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') UDAY.sawPre = null; });   // (he left: a held curtain lands where the schedule would be on his return)
+if (VW_NATIVE) {
+  const st = document.createElement('style');
+  st.textContent = '#usk { position: absolute; top: 12px; left: 12px; z-index: 3; max-width: calc(100% - 24px); font-size: 12px; } #usk > button { background: rgba(23,21,27,.9); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'
+    + ' #usk-menu { position: absolute; top: calc(100% + 4px); left: 0; width: 290px; max-width: calc(100vw - 24px); max-height: 560px; overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 4px; display: grid; }'
+    + ' #usk-menu[hidden] { display: none; } #usk-menu [role="group"]:not([hidden]) { display: grid; } .usk-h { font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 8px 8px 3px; }'
+    + ' .usk-i { display: flex; justify-content: space-between; gap: 10px; text-align: left; border: 0; border-radius: 4px; padding: 5px 8px; font-size: 12px; } .usk-i:hover, .usk-i:focus { background: #2a2630; outline: none; } .usk-i:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }'
+    + ' .usk-s { padding-left: 22px; color: #cfc9d4; } .usk-t { color: var(--accent); } #usk-note { margin-top: 4px; font: 11px var(--mono); color: #f2d27a; background: rgba(13,12,15,.85); padding: 4px 8px; border-radius: 4px; max-width: 290px; } #usk-note[hidden] { display: none; } .usk-f { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; display: grid; } .usk-aud[aria-pressed="false"] { color: #f2d27a; } .usk-c { font: 11px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }';
+  document.head.append(st);
+  const el = USK.el = document.createElement('div'); el.id = 'usk';
+  el.innerHTML = '<button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="usk-menu" title="Skip the day to a moment: the crew coming in, the house opening, a song, the bows, lock-up">Skip to</button><div id="usk-menu" role="menu" aria-label="Skip to a moment" hidden></div><div id="usk-note" role="status" hidden>Standing by — start the show from the Show panel</div>';
+  USK.btn = el.firstChild; USK.menu = el.children[1]; USK.note = el.children[2];
+  const stage = document.getElementById('stage'), cv = document.getElementById('c'); cv && cv.parentNode === stage ? cv.after(el) : stage.append(el);   // (just after the canvas: the panels opened at the top left draw over it)
+  USK.btn.addEventListener('click', () => uskOpen(!USK.open, false));
+  USK.btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); uskOpen(true, true); } });
+  USK.menu.addEventListener('keydown', e => {
+    const it = uskItems(), i = it.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); uskOpen(false); USK.btn.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); it[(i + 1) % it.length]?.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); it[(i - 1 + it.length) % it.length]?.focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); it[0]?.focus(); } else if (e.key === 'End') { e.preventDefault(); it[it.length - 1]?.focus(); }
+    else if (e.key === 'Tab') uskOpen(false);
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && document.activeElement?.classList.contains('usk-t')) { const open = document.activeElement.getAttribute('aria-expanded') === 'true'; if ((e.key === 'ArrowRight') !== open) { e.preventDefault(); document.activeElement.click(); } }
+    e.stopPropagation();                                             // (the walk's and the page's own keys stay out of the menu)
+  });
+  document.addEventListener('pointerdown', e => { if (USK.open && !USK.el.contains(e.target)) uskOpen(false); }, true);
+  { const lxPanelTickUSK = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickUSK(dt);
+    const hold = undHolding(); if (USK.note.hidden === hold) USK.note.hidden = !hold;
+    if (USK.held && !hold && undShowRunning()) { DOORS_API.all(/^Van Wezel stalls/, false); if (vwAud && vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); }   // his GO: the house doors shut behind the last in
+    USK.held = hold;
+    USK.acc += dt; if (USK.acc >= 0.5) { USK.acc = 0; uskLabel(); } return a; }; }
 }
 // THROUGH WALLS AND FURNITURE (2026-12-20, the open item: "some people walk in straight lines through walls/furniture, and bar staff
 // walk through the bar counter"): every straight run of every walk (level ones: a stair's flight is its own floor), at knee and
@@ -24596,15 +24741,16 @@ function undDayEvents(dt) {
   if (!before) return;
   // the house: the audience, the doors, the preshow, the curtain
   const was = UDAY.lastEv ?? Infinity, cross = t => was > t && m <= t, A = MIDTOWN.vanWezel.audience;
-  if (cross(UND_HOUSE_DAY.lineUp) || (m <= UND_HOUSE_DAY.lineUp && m > 0 && !UDAY.linedUp)) { if (A.lineUp()) UDAY.linedUp = true; }
-  if (cross(UND_HOUSE_DAY.ushers)) DOORS_API.all(/^Van Wezel stalls/, true);
-  if (cross(UND_HOUSE_DAY.street)) DOORS_API.all(/^Van Wezel street doors/, true);
+  const prac = undPractice();
+  if (!prac && (cross(UND_HOUSE_DAY.lineUp) || (m <= UND_HOUSE_DAY.lineUp && m > 0 && !UDAY.linedUp))) { if (A.lineUp()) UDAY.linedUp = true; }
+  if (!prac && cross(UND_HOUSE_DAY.ushers)) DOORS_API.all(/^Van Wezel stalls/, true);
+  if (!prac && cross(UND_HOUSE_DAY.street)) DOORS_API.all(/^Van Wezel street doors/, true);
   if (cross(UND_HOUSE_DAY.shut)) { DOORS_API.all(/^Van Wezel street doors/, false); }
-  if (cross(UND_DAYLX.preshow) && !SHW.on && SHW.d && LX.ready) { showStart(false); UND.music = true; }
+  if (cross(UND_DAYLX.preshow) && !SHW.on && SHW.d && LX.ready) undPreshowStart();
   if (UDAY.rate > 1 && vwAud) { const sp = Math.min(10, Math.max(1, UDAY.rate)); if (vwAudSpeed !== sp && m < UND_HOUSE_DAY.lineUp && m > 0) MIDTOWN.vanWezel.audience.speed(sp); }
   // the curtain: by itself once the house is in (a held curtain while they are still coming in)
   if (m <= 0 && UDAY.autoStart && SHW.d && !running && UDAY.mode !== 'schedule') {
-    const st = vwAud ? A.state() : null, out = st ? st.inLine + st.inFoyer + st.onTheirWay : 0;
+    const st = vwAud && !undPractice() ? A.state() : null, out = st ? st.inLine + st.inFoyer + st.onTheirWay : 0;
     if (out && UDAY.rate > 10) { A.fill(); }   // (fast-forwarded past the house's own pace: seated)
     else if (!out || (UDAY.held = (UDAY.held || 0) + dt) > 300) { UDAY.held = 0; DOORS_API.all(/^Van Wezel stalls/, false); if (vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); showStart(true); }
   }
@@ -24614,11 +24760,16 @@ function undDayEvents(dt) {
 function undDayHouseAt(m) {
   const H = UND_HOUSE_DAY, A = MIDTOWN.vanWezel.audience;
   UDAY.lastEv = m; UDAY.linedUp = false; UDAY.held = 0;
-  DOORS_API.all(/^Van Wezel stalls/, m > H.shut && m <= H.ushers); DOORS_API.all(/^Van Wezel street doors/, m > H.shut && m <= H.street);
-  if (m > H.lineUp) { if (vwAud) A.clear(); } else if (m <= 5) { A.fill(); UDAY.linedUp = true; } else { A.clear(); if (A.lineUp()) UDAY.linedUp = true; }
+  const prac = undPractice();
+  DOORS_API.all(/^Van Wezel stalls/, !prac && m > H.shut && m <= H.ushers); DOORS_API.all(/^Van Wezel street doors/, !prac && m > H.shut && m <= H.street);
+  if (prac) { if (vwAud) A.clear(); UDAY.linedUp = true; }
+  else if (m > H.lineUp) { if (vwAud) A.clear(); } else if (m <= 5) { A.fill(); UDAY.linedUp = true; } else { A.clear(); if (A.lineUp()) UDAY.linedUp = true; }
   if (SHW.on && !undShowRunning() && m > UND_DAYLX.preshow) showStop(false);   // back before the preshow: the show off again
-  else if (!SHW.on && m <= UND_DAYLX.preshow && m > 0 && SHW.d && LX.ready) { showStart(false); UND.music = true; }   // past it: the preshow look up and the house music on (a jump skipped its moment)
+  else if (!SHW.on && m <= UND_DAYLX.preshow && m > 0 && SHW.d && LX.ready) undPreshowStart();   // past it: the preshow look up and the house music on (a jump skipped its moment)
 }
+// the preshow: the show on, paused at its very top (a show stopped mid-evening kept its place: showStart alone came back up there,
+// so a skip back from the bows to the house opening found the bows still on — the Skip-to box's round, 2026-12-20)
+function undPreshowStart() { showStart(false); if (SHW.on && SHW.d && !undAtTop()) { showSeek(0, -SHW.d.tracks[0].pre); if (SHW.playing) showPause(true); } UND.music = true; }
 function undDaySound(m, ok) {
   const S = UND_DAYSND, line = ok && m <= S.line[0] && m > S.line[1], band = ok && m <= S.band[0] && m > S.band[1], place = undPlace(), vol = (SHW.vol ?? 1) * place;
   UDSC.band = band;
@@ -26003,6 +26154,7 @@ function vwAudInterval(A) {
 }
 function vwAudTick(dt) {
   const A = vwAud; if (!A) return false;
+  if (VW_NATIVE && undPractice() && (A.on || A.next > 0 || A.intPlan)) { A.intPlan = null; vwAudClear(); vwAudButton(); }   // AUDIENCE OR PRACTICE: nobody in, however they got there
   vwAudInterval(A);                                            // THE INTERVAL IN THE HOUSE (above)
   const t0 = performance.now(), act = A.on || A.people.some(p => p.state !== 'home');
   const vis = act && camera.position.x > VWA.east;
@@ -26225,9 +26377,9 @@ function vwAudCheck() {
 }
 VAN_WEZEL_API.audience = {
   spec: VWA, get built() { return vwAud; },
-  lineUp() { const A = vwAudBuild(); if (!A) return null; if (!A.on && A.people.every(p => p.state === 'home')) { A.on = true; A.next = 0; } A.on = true; vwAudButton(); requestRender(); return this.state(); },
+  lineUp() { const A = vwAudBuild(); if (!A) return null; if (VW_NATIVE && undPractice()) return this.state(); if (!A.on && A.people.every(p => p.state === 'home')) { A.on = true; A.next = 0; } A.on = true; vwAudButton(); requestRender(); return this.state(); },
   clear() { vwAudClear(); vwAudButton(); requestRender(); return this.state(); },
-  fill() { const A = vwAudBuild(); if (!A) return null; vwAudClear(); for (const p of A.people) vwAudSit(A, p); A.next = A.people.length; vwAudButton(); requestRender(); return this.state(); },
+  fill() { const A = vwAudBuild(); if (!A) return null; vwAudClear(); if (VW_NATIVE && undPractice()) { vwAudButton(); requestRender(); return this.state(); } for (const p of A.people) vwAudSit(A, p); A.next = A.people.length; vwAudButton(); requestRender(); return this.state(); },
   run(sec = 10, dt = 0.1) { const A = vwAud; if (!A) return null; for (let t = 0; t < sec; t += dt) vwAudStep(A, dt); A.dirty = true; requestRender(); return this.state(); },   // sec of the audience's own clock
   // the speed: speed() the next of VWA.speeds, speed(v) that
   speed(v) { const S = VWA.speeds; vwAudSpeed = v === undefined ? S[(S.indexOf(vwAudSpeed) + 1) % S.length] : +v || 1; const b = document.getElementById('vw-aud-speed'); if (b) { b.textContent = `${vwAudSpeed}×`; b.setAttribute('aria-pressed', String(vwAudSpeed !== 1)); } return vwAudSpeed; },
@@ -26347,11 +26499,14 @@ VAN_WEZEL_API.boothLights = {
    only while the camera is in the tech booth (VWM.box). The engine's pools are screen-space (THE LIGHTING ENGINE's depth pass
    is the main camera's), so for a draw the camera itself is stood at the monitor's camera, the pools' pass run for it, the
    stage drawn into the target, and the camera put back: the next frame's own pass is the main view's again.
-   MIDTOWN.vanWezel.showCam: state(), draw() (every monitor now), targets. */
+   The booth pass (2026-12-20): drawn with the canvas's own programs (an XR-flagged target), at most one a few frames, never with
+   the row out of view, stepped down with THE LAG PASS — see vwMonTick and TRAPS.
+   MIDTOWN.vanWezel.showCam: state(), draw() (every monitor now), set({ hz, gap }), targets. */
 const VWM = {
-  w: 480, h: 270, hz: 9,                                        // each target's size; draws a second, shared round the monitors
+  w: 480, h: 270, hz: 6, gap: 3,                               // each target's size; draws a second, shared round the monitors (half at THE LAG PASS's 'lite', none at 'lighter': each keeps its last picture); never two closer than `gap` frames
   screen: [0.72, 0.405], y: 10.48, z: -39.32, tilt: 0.22,      // the picture's size; its middle's height (the ceiling 11.00) and z (over the desk); tilted down toward the operators
   box: [71.6, 82.4, 8.4, 11.1, -42.4, -38.6],                   // the tech booth (x, y, z): drawn only with the camera in here
+  hall: [[47, -6, -56], [107, 34, 31]],                        // the hall with its stage house, backstage and foyer: THE BOOTH'S CULL hides what is wholly outside it
   cams: [                                                       // [the monitor's x, the camera's place, what it looks at, its field (degrees)] — Jack: "make some of the angls from above some from beghind and some from both sides"
     [72.65, [66.6, 6.4, -5.0], [78.5, 4.0, 5.0], 46],           // from the side: house right, by the proscenium (its side wall at x 65.80 there), across the stage (from the wings the legs and the set's walls are in the way)
     [74.10, [82.0, 6.6, 9.1], [73.5, 3.6, 1.0], 66],            // from behind: upstage stage right, just inside the set's back wall (z 9.63), toward the house
@@ -26370,36 +26525,57 @@ function vwMonBuild() {
   const rodG = new THREE.CylinderGeometry(0.015, 0.015, 11.0 - VWM.y - 0.15, 8).translate(0, (11.0 - VWM.y + 0.15) / 2, 0);
   const mons = VWM.cams.map(([x, p = VWHAM.view[0], t = VWHAM.view[1], fov]) => {
     const rt = new THREE.WebGLRenderTarget(VWM.w, VWM.h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
-    rt.texture.colorSpace = THREE.SRGBColorSpace;                // the screen's output: every material draws here with the programs it already has (a linear target compiled a second set, 4.7 s the first time)
+    // The booth pass (2026-12-20): three keys every program by its target — ANY render target but an XR one is "linear, no tone
+    // mapping", so a plain target compiled the whole scene a second time on the first step into the booth (111 programs, 12–76 s
+    // frozen). Flagged XR as THE HEADROOM's target is, every material draws here with the canvas's own programs (sRGB, tone-mapped);
+    // its storage is plain RGBA8 (an sRGB8 one would encode the encoded picture again) and the picture shows the bytes as they are.
+    rt.texture.colorSpace = THREE.SRGBColorSpace; rt.texture.internalFormat = 'RGBA8'; rt.isXRRenderTarget = true;
     const cam = new THREE.PerspectiveCamera(fov, VWM.w / VWM.h, 0.05, 400); cam.position.set(...p); cam.lookAt(...t); cam.updateMatrixWorld(true);
     const m = new THREE.Group(); m.position.set(x, VWM.y, VWM.z); g.add(m);
     const face = new THREE.Group(); face.rotation.set(-VWM.tilt, Math.PI, 0); m.add(face);   // toward the operators (−z), its top tipped back
-    const bezel = new THREE.Mesh(bezelG, dark), pic = new THREE.Mesh(picG, new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false }));
+    const picM = new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false });
+    picM.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <colorspace_fragment>', ''); }; picM.customProgramCacheKey = () => 'vw-monitor-raw';   // (the target already holds sRGB bytes)
+    const bezel = new THREE.Mesh(bezelG, dark), pic = new THREE.Mesh(picG, picM);
     pic.position.z = 0.001; pic.userData.rig = bezel.userData.rig = true;
     face.add(bezel, pic); m.add(new THREE.Mesh(rodG, dark));
     return { rt, cam, pic, n: 0 };
   });
-  vwMon = { group: g, mons, next: 0, t: 0, n: 0, ms: 0, due: true, inside: false, all: true };
+  vwMon = { group: g, mons, next: 0, t: 0, n: 0, ms: 0, due: true, inside: false, all: true, gap: 99, stale: [], box: new THREE.Box3().setFromObject(g), skipped: 0, msMax: 0, rate: VWM.hz };
   return vwMon;
 }
 const vwMonIn = () => { const p = camera.position, B = VWM.box; return p.x > B[0] && p.x < B[1] && p.y > B[2] && p.y < B[3] && p.z > B[4] && p.z < B[5]; };
 // The frame's call: due a draw? → true (the page draws a frame) every 1/hz s while the camera is in the booth
+// The booth pass (2026-12-20; the owner: "it lags out when i try to go in the booth"): one monitor a draw, never two closer than
+// VWM.gap frames, none while the row is out of the camera's view; coming in (or powered up) every monitor is stale and they are
+// refreshed one after another at that pace (it drew all seven in one frame: ~100 ms); THE LAG PASS's step-down halves the rate
+// at 'lite' and stops it at 'lighter' (a picture never drawn is drawn once: a still frame, not a blank screen).
+const vwMonV = new THREE.Frustum(), vwMonPV = new THREE.Matrix4();
+function vwMonSeen() { vwMonPV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); vwMonV.setFromProjectionMatrix(vwMonPV); return vwMonV.intersectsBox(vwMon.box); }
 function vwMonTick(dt) {
   if (!vwMon) { if (vwGear && LX.ready) vwMonBuild(); return false; }
   const M = vwMon, was = M.inside; M.inside = vwMonIn();
-  if (!M.inside) return false;
-  if (!was) M.all = true;                                       // just come in: every monitor at once, none left on an old picture
-  M.t -= dt; if (M.t > 0) return false;
-  M.t = 1 / VWM.hz; M.due = true; return true;
+  if (!M.inside) { M.due = false; return false; }
+  M.rate = PERF.lite >= 2 ? 0 : PERF.lite >= 1 ? VWM.hz / 2 : VWM.hz;
+  if (M.all || (!was && M.rate > 0)) { M.stale = M.mons.map((m, i) => i); M.all = false; }   // just come in: each monitor fresh in turn, none left on an old picture
+  if (M.rate === 0) M.stale = M.stale.filter(i => !M.mons[i].n);
+  M.gap++; M.t -= dt;
+  if (M.due || M.gap < VWM.gap || !(M.stale.length || (M.rate > 0 && M.t <= 0))) return false;
+  if (!vwMonSeen()) { M.skipped++; return false; }
+  if (M.t <= 0) M.t = M.rate > 0 ? 1 / M.rate : 1;
+  M.due = true; return true;
 }
 { const lxPanelTickVWM = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickVWM(dt); return vwMonTick(dt) || a; }; }
 // After the main view is drawn: the next monitor's picture, if due (the camera stood at its camera for it, then put back)
 function vwMonDraw(time, force = false) {
   const M = vwMon; if (!M || !(force || (M.due && M.inside))) return;
   const t0 = performance.now(), keep = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, aspect: camera.aspect, near: camera.near, far: camera.far };
-  const list = (force || M.all ? M.mons : [M.mons[M.next]]).filter(m => m.pic.material.map);   // a monitor shut down (THE BOOTH'S POWER) draws nothing
+  let pick = M.next; if (!force && M.stale.length) { pick = M.stale.shift(); } else if (!force) M.next = (M.next + 1) % M.mons.length;
+  const list = (force ? M.mons : [M.mons[pick]]).filter(m => m.pic.material.map);   // a monitor shut down (THE BOOTH'S POWER) draws nothing
   M.group.visible = false;
-  const prev = renderer.getRenderTarget(), res = LXDEP.uRes.value, keepRes = res.clone();
+  const prev = renderer.getRenderTarget(), res = LXDEP.uRes.value, keepRes = res.clone(), au = scene.matrixWorldAutoUpdate;
+  // the cheap path: the scene's matrices are this frame's (the main pass walked them), the stage pools' shadow maps are the lights'
+  // own (undShadowPass skips), and no air, gloss, headroom or glow (the plain render, as before)
+  scene.matrixWorldAutoUpdate = false; LXDEP.mon = true;
   try {
     for (const m of list) {
       camera.position.copy(m.cam.position); camera.quaternion.copy(m.cam.quaternion); camera.fov = m.cam.fov; camera.aspect = m.cam.aspect; camera.near = m.cam.near; camera.far = m.cam.far;
@@ -26412,17 +26588,37 @@ function vwMonDraw(time, force = false) {
       res.copy(keepRes);
     }
   } finally {
-    res.copy(keepRes);
+    res.copy(keepRes); scene.matrixWorldAutoUpdate = au; LXDEP.mon = false; LXDEP.fresh = false;
     renderer.setRenderTarget(prev);
     camera.position.copy(keep.p); camera.quaternion.copy(keep.q); camera.fov = keep.fov; camera.aspect = keep.aspect; camera.near = keep.near; camera.far = keep.far;
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
     M.group.visible = true;
   }
-  if (!(force || M.all)) M.next = (M.next + 1) % M.mons.length;
-  M.due = false; M.all = false; M.n++; M.ms = performance.now() - t0;
+  M.due = false; M.gap = 0; M.n++; M.ms = performance.now() - t0; M.msMax = Math.max(M.msMax, M.ms);
+}
+// THE BOOTH'S CULL (the booth pass): from the booth the frustum takes in Theatre 2's set, its rig, house 2, the understage, Midtown's
+// doors and Carol Morsani — ~900 draws a pass (twice a frame: the pools' pass and the main one), all behind the hall's walls. While
+// the camera is in the booth, every top-level group whose box misses the Van Wezel's own (and holds no light) is hidden for the
+// frame's drawing only and shown again straight after (so nothing else — the walk's collision grid, the scans — ever sees it hidden).
+function vwMonCull(on, list) {
+  if (!on) { if (list) for (const o of list) o.visible = true; return null; }
+  const M = vwMon; if (!M || !M.inside) return null;
+  if (!M.far) {
+    // the hall, its stage house, backstage and foyer (the GLB's own box runs from Broadway's kerb to the next block: no use here)
+    const hall = new THREE.Box3(new THREE.Vector3(...VWM.hall[0]), new THREE.Vector3(...VWM.hall[1])), b = new THREE.Box3(); M.far = [];
+    // never: a light (it lights the hall), anything whose box is not where it draws (a skinned body's is its bind pose at the
+    // origin, an instanced mesh's one instance's, points), the hall's own groups, the rig
+    const keep = o => { let k = o === LX.group || o === M.group || o.isLight || o.isCamera || /^(vw |van wezel|understudy)/.test(o.name || '');
+      if (!k) o.traverse(x => { if (x.isLight || x.isSkinnedMesh || x.isInstancedMesh || x.isPoints || x.isSprite) k = true; }); return k; };
+    const test = (o, deep) => { if (keep(o)) return; b.setFromObject(o); if (b.isEmpty()) return;
+      if (!b.intersectsBox(hall)) M.far.push(o); else if (deep && o.children.length >= 8) for (const c of o.children) test(c, false); };
+    for (const o of scene.children) test(o, true); }
+  const out = []; for (const o of M.far) if (o.visible && o.parent) { o.visible = false; out.push(o); }
+  return out;
 }
 VAN_WEZEL_API.showCam = {
-  state: () => vwMon ? { monitors: vwMon.mons.length, draws: vwMon.mons.map(m => m.n), ms: +vwMon.ms.toFixed(1), inside: vwMon.inside, hz: VWM.hz } : null,
+  state: () => vwMon ? { monitors: vwMon.mons.length, draws: vwMon.mons.map(m => m.n), ms: +vwMon.ms.toFixed(1), msMax: +vwMon.msMax.toFixed(1), inside: vwMon.inside, hz: VWM.hz, rate: vwMon.rate, stale: vwMon.stale.length, skipped: vwMon.skipped, culled: vwMon.far ? vwMon.far.map(o => o.name || o.type) : null } : null,
+  set: o => { for (const k of ['hz', 'gap']) if (o && +o[k] >= 0) VWM[k] = +o[k]; return VAN_WEZEL_API.showCam.state(); },   // (for measuring: hz 0 stops the feeds)
   draw: () => { if (!vwMon) return null; vwMonDraw(undefined, true); requestRender(); return VAN_WEZEL_API.showCam.state(); },
   get targets() { return vwMon ? vwMon.mons.map(m => m.rt) : null; },   // each monitor's render target (renderer.readRenderTargetPixels, for a picture of all of them)
 };
@@ -32963,15 +33159,30 @@ function perfWarm() {
       if (inLx.has(o)) { add(o, m, alb, 'L'); continue; }   // (the rig's pools draw into the linear light target, its beams and air into the frame)
       if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a'); } });
   PERF_WARM.meshes = meshes;
+  // THE TEXTURES (the booth pass, 2026-12-20): a texture is sent to the GPU the first time something drawn uses it — stepping into
+  // the Van Wezel's booth sent 175 at once (its own gear, and everything the window and the show cameras see: ~1.8 s in two
+  // frames). Every texture not yet sent is queued here and sent a few a frame by perfTick (PERF_WARM.texQ, ≤ ~3 ms a frame).
+  { const tq = PERF_WARM.texQ || (PERF_WARM.texQ = []), ts = PERF_WARM.texSeen || (PERF_WARM.texSeen = new WeakSet());
+    const want = t => { if (t && t.isTexture && !ts.has(t) && !t.isRenderTargetTexture && t.image) { ts.add(t); if (!renderer.properties.get(t).__webglInit) tq.push(t); } };
+    scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { if (!m) continue;
+      for (const k in m) { const v = m[k]; if (v && v.isTexture) want(v); }
+      if (m.uniforms) for (const k in m.uniforms) { const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) want(u.value); } } }); }
   if (VW_NATIVE && UAIR.d) { if (!UHDR.scene) uhdrBuild(); for (const m of Object.values(UHDR.mat)) if (m && m.isMaterial) { add(UHDR.quad, m, lit, 'h'); add(UHDR.quad, m, alb, 'h'); } }
   // made on first need: a face, the fingers (both fills), on a plain and a skinned stand-in with vertex colours
   if (!PERF_WARM.extra) { PERF_WARM.extra = true;
     const g = new THREE.BoxGeometry(0.1, 0.1, 0.1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.7), 3));
-    for (const m of [lifeFaceMat(COS_FILL), lifeFaceMat(UND_DAY_AMB), lifeHandMat(0x8a6e5c, COS_FILL), lifeHandMat(0x8a6e5c, UND_DAY_AMB)]) { const o = new THREE.Mesh(g, m); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); }
+    // (the booth pass: THE WORKLIGHTS' and Theatre 2's scans patch every lit material they find, in whichever order they meet it —
+    // and each patch is in the program's key, so a face or a hand made in front of the camera compiled up to four programs then,
+    // ~1 s frozen stepping into the booth. Each is warmed bare, worklight-then-Theatre-2 and Theatre-2-then-worklight.)
+    const both = (m, wlFirst) => { if (wlFirst) { wlPatchLit(m); jtlPatchLit(m); } else { jtlPatchLit(m); wlPatchLit(m); } return m; };
+    const PATCHES = [[], [wlPatchLit], [jtlPatchLit], [wlPatchLit, jtlPatchLit], [jtlPatchLit, wlPatchLit]], mats = [];   // (one scan can patch it a frame before the other)
+    PATCHES.forEach((ps, i) => { for (const fill of [COS_FILL, UND_DAY_AMB]) for (const m of [lifeFaceMat(fill), lifeHandMat(0x8a6e5c + i, fill)]) { ps.forEach(p => p(m)); mats.push(m); } });
+    for (const m of mats) { const o = new THREE.Mesh(g, m); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); }
     // a dressed body is one skinned mesh (cosSkin), made when she is first dressed — the day's people at the first Play
     const sg = g.clone(), nv = sg.attributes.position.count; sg.setAttribute('color', new THREE.BufferAttribute(new Uint16Array(nv * 3).fill(40000), 3, true));
     sg.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(nv * 4), 4)); sg.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(nv * 4).map((v, i) => i % 4 ? 0 : 1), 4));
-    for (const m of [undDayMat(), cosMat()]) { const o = new THREE.SkinnedMesh(sg, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); } }
+    for (const m of [undDayMat(), cosMat()].map(m => both(m, true))) { const o1 = new THREE.Mesh(g, m); o1.receiveShadow = true; add(o1, m, lit, ''); add(o1, lxAlbedoOf(m, o1), alb, 'a');   // (and on a plain mesh: the booth's operators are not skinned)
+      const o = new THREE.SkinnedMesh(sg, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); } }
   PERF_WARM.n = lit.children.length + alb.children.length; if (!PERF_WARM.n) return;
   PERF_WARM.busy = true;
   const prevT = renderer.getRenderTarget();
@@ -32991,6 +33202,9 @@ function perfTick(dt, drew) {
   if (window.MIDTOWN && !window.MIDTOWN.perf) window.MIDTOWN.perf = PERF_API;
   if (PERF.acc >= 0.5) { PERF.fps = PERF.drawn / PERF.acc; PERF.frames0 = PERF.frames; perfUI(); PERF.frames = PERF.drawn = 0; PERF.acc = 0; }
   if ((PERF.scan -= dt) <= 0 && ready) { PERF.scan = 10; perfSinglePass(); perfWarm(); }   // (the first at ~10 s after the page is up; then only what is new is compiled)
+  if (PERF_WARM.texQ && PERF_WARM.texQ.length) { const t0 = performance.now(), q = PERF_WARM.texQ;   // the queued textures, sent a few a frame (THE TEXTURES, in perfWarm)
+    while (q.length && performance.now() - t0 < 3) { const t = q.shift(); if (!renderer.properties.get(t).__webglInit) { try { renderer.initTexture(t); } catch (e) {} } }
+    PERF_WARM.texN = (PERF_WARM.texN || 0) + 1; }
   if (!drew) { PERF.hi = PERF.lo = 0; return; }              // an idle page draws nothing: no verdict
   PERF.ema += (Math.min(dt, 0.1) - PERF.ema) * 0.06;
   for (let i = 1; i < 3; i++) PERF.saved[i] *= Math.exp(-dt / PERF.tau);
@@ -33039,7 +33253,7 @@ renderer.setAnimationLoop(() => {
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
   perfTick(dt, drewLast);                                    // THE LAG PASS: the step-down and the readout, off the drawn frames' dt
   drewLast = ready && (needsRender || moving);               // render on demand: an idle page draws nothing
-  if (drewLast) { needsRender = false; rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); undRender(); rumbleOff(); vwMonDraw(clock.elapsedTime); }   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
+  if (drewLast) { needsRender = false; const far = vwMonCull(true); try { rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); undRender(); rumbleOff(); vwMonDraw(clock.elapsedTime); } finally { vwMonCull(false, far); } }   // (THE BOOTH'S CULL: what is behind the hall's walls, hidden for the drawing while the camera is in the booth)   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
 });
 </script>
 </body>
