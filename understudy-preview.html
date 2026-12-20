@@ -76,7 +76,7 @@ const hallReady = new Promise(res => loader.load('assets/van-wezel-hall.glb', g 
 }, undefined, () => { console.warn('no hall GLB'); res(null); }));
 
 /* ---- the scenery, wired as midtown.html would ---- */
-const api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: loader, renderer, realLights: +(q.get('real') || 10), verbose: true });
+const api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: loader, renderer, realLights: +(q.get('real') || 10), shadows: q.has('shadows'), verbose: true });
 api.group.position.set(77.0, DECK, 0);
 scene.add(api.group);
 

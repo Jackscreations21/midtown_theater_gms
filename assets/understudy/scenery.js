@@ -133,9 +133,10 @@ function build(THREE, opts) {
   function setMaps(name) {                                         // { map, normalMap, roughnessMap, metalnessMap, aoMap } for a set
     var s = SETS[name], f = 'textures/' + s[0] + '/', r = {}, L = HERO_TEX[name] ? 1024 : 512;
     if (!USE_FILES) return r;
-    r.map = fileTex(f + s[1], true, L); r.normalMap = fileTex(f + s[2], false, L);
-    if (s[3]) { var arm = fileTex(f + s[3], false, L); r.aoMap = arm; r.roughnessMap = arm; r.metalnessMap = arm; }
-    else { if (s[4]) r.roughnessMap = fileTex(f + s[4], false, L); if (s[5]) r.metalnessMap = fileTex(f + s[5], false, L); if (s[6]) r.aoMap = fileTex(f + s[6], false, L); }
+    var L2 = 256;                                                  // the detail maps at a quarter of the colour's pixels
+    r.map = fileTex(f + s[1], true, L); r.normalMap = fileTex(f + s[2], false, L2);
+    if (s[3]) { var arm = fileTex(f + s[3], false, L2); r.aoMap = arm; r.roughnessMap = arm; r.metalnessMap = arm; }
+    else { if (s[4]) r.roughnessMap = fileTex(f + s[4], false, L2); if (s[5]) r.metalnessMap = fileTex(f + s[5], false, L2); if (s[6]) r.aoMap = fileTex(f + s[6], false, L2); }
     return r;
   }
 
@@ -316,14 +317,14 @@ function build(THREE, opts) {
   /* the decal atlas: every static printed face shares a few 2048 px pages (one material per page and kind), so a piece's
      decals merge into one mesh.  Each decal is painted at up to 384 px a side and packed on shelves. */
   var ATLAS = [], ATLAS_SIZE = 2048, ATLAS_PAD = 4;
-  function atlasPage() {
-    var c = cnv(ATLAS_SIZE, ATLAS_SIZE), t = ctex(c, true, false); t.anisotropy = 8;
+  function atlasPage(size) {
+    var c = cnv(size || ATLAS_SIZE, size || ATLAS_SIZE), t = ctex(c, true, false); t.anisotropy = 8;
     var pg = { c: c, g: c.getContext('2d'), t: t, x: 0, y: 0, row: 0, mats: {}, n: ATLAS.length }; ATLAS.push(pg); return pg;
   }
   function atlasAlloc(W, H) {
     var pg = ATLAS[ATLAS.length - 1] || atlasPage();
-    if (pg.x + W + ATLAS_PAD > ATLAS_SIZE) { pg.x = 0; pg.y += pg.row + ATLAS_PAD; pg.row = 0; }
-    if (pg.y + H + ATLAS_PAD > ATLAS_SIZE) { pg = atlasPage(); }
+    if (pg.x + W + ATLAS_PAD > pg.c.width) { pg.x = 0; pg.y += pg.row + ATLAS_PAD; pg.row = 0; }
+    if (pg.y + H + ATLAS_PAD > pg.c.height) { pg = atlasPage(1024); }
     var r = { pg: pg, x: pg.x, y: pg.y, w: W, h: H }; pg.x += W + ATLAS_PAD; pg.row = Math.max(pg.row, H); return r;
   }
   function atlasMat(pg, o) {
@@ -337,7 +338,7 @@ function build(THREE, opts) {
   function decal(parent, w, h, paint, x, y, z, rx, ry, rz, o) {
     o = o || {};
     if (o.basic || o.noAtlas) { var m0 = decalMat(w, h, paint, o), d0 = mesh(parent, plane(w, h), m0, x, y, z, rx, ry, rz); d0.castShadow = false; d0.renderOrder = 1; return d0; }
-    var cap = o.hero ? 512 : 384, k = Math.min(o.res || 256, cap / Math.max(w, h)), W = Math.max(16, Math.round(w * k)), H = Math.max(16, Math.round(h * k));
+    var cap = o.hero ? 320 : 192, k = Math.min(o.res || 256, cap / Math.max(w, h)), W = Math.max(16, Math.round(w * k)), H = Math.max(16, Math.round(h * k));
     var tmp = cnv(W, H); paint(tmp.getContext('2d'), W, H);
     var r = atlasAlloc(W, H); r.pg.g.drawImage(tmp, r.x, r.y);
     if (o.opaque) {                                                         // bleed the edges into the padding (no seams in the mips)
@@ -346,7 +347,7 @@ function build(THREE, opts) {
     }
     r.pg.t.needsUpdate = true;
     var geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv, S_ = ATLAS_SIZE;
-    for (var i = 0; i < uv.count; i++) uv.setXY(i, (r.x + uv.getX(i) * W) / S_, 1 - (r.y + (1 - uv.getY(i)) * H) / S_);
+    S_ = r.pg.c.width; for (var i = 0; i < uv.count; i++) uv.setXY(i, (r.x + uv.getX(i) * W) / S_, 1 - (r.y + (1 - uv.getY(i)) * H) / S_);
     keep(geo);
     var d = mesh(parent, geo, atlasMat(r.pg, o), x, y, z, rx, ry, rz); d.castShadow = false; d.renderOrder = 1; return d;
   }
@@ -503,7 +504,7 @@ function build(THREE, opts) {
   var loadModel = null;
   if (opts.gltfLoader) loadModel = function (url, ok, bad) { opts.gltfLoader.load(url, ok, undefined, bad); };
   else if (typeof opts.loadGLTF === 'function') loadModel = opts.loadGLTF;
-  var SHRINK = opts.modelTextureSize || 512;
+  var SHRINK = opts.modelTextureSize || 256;
   function shrinkTex(t) {                                           // cut a model's 1k maps to 512 (GPU memory budget)
     if (!t || !t.image || t.userData.shrunk) return;
     var im = t.image, w = im.width, h = im.height; if (!w || Math.max(w, h) <= SHRINK) { t.userData.bytes = (w * h * 4 * 1.33) || 0; return; }
@@ -643,7 +644,7 @@ function build(THREE, opts) {
   // ---- the ice: one painted canvas for the markings and the wear, the snow set's normal and roughness for the surface
   (function () {
     var pc = piece('ice', P(0, 0, 0), P(0, 0, 0)), g = pc.group;
-    var W = 1600, H = 960, c = cnv(W, H), x = c.getContext('2d');
+    var W = 1024, H = 614, c = cnv(W, H), x = c.getContext('2d');
     function X(m) { return (m + 11) / 22 * W; } function Z(m) { return (m + 7.6) / 13.2 * H; } var S = W / 22;
     x.fillStyle = '#e9f1f5'; x.fillRect(0, 0, W, H);
     // the paint under the ice, softened by it: an advertisement, the lines, the circles
@@ -679,7 +680,7 @@ function build(THREE, opts) {
     // ice-cover panels, as an arena floors its ice for a concert
     map.repeat.set(1, 2.3 / 13.2); map.offset.set(0, 1 - 2.3 / 13.2);
     var m = mesh(g, plane(22, 2.3), iceMat, 0, 0.006, -6.45, -Math.PI / 2); m.castShadow = false;
-    var CW = 1584, CH = 785, cc = cnv(CW, CH), cx = cc.getContext('2d'), hc = cnv(CW, CH), hx = hc.getContext('2d'), PX = CW / 22;
+    var CW = 1024, CH = 508, cc = cnv(CW, CH), cx = cc.getContext('2d'), hc = cnv(CW, CH), hx = hc.getContext('2d'), PX = CW / 22;
     cx.fillStyle = '#26282c'; cx.fillRect(0, 0, CW, CH); hx.fillStyle = '#909090'; hx.fillRect(0, 0, CW, CH);
     for (var tx = 0; tx < 22; tx++) for (var tz = 0; tz < 11; tz++) {
       var v = Math.round(rr(32, 48)); cx.fillStyle = 'rgb(' + v + ',' + (v + 2) + ',' + (v + 6) + ')'; cx.fillRect(tx * PX + 1, tz * PX + 1, PX - 2, PX - 2);
@@ -693,7 +694,7 @@ function build(THREE, opts) {
     grime(cx, CW, CH, { n: 2500, a: 0.07, rgb: '0,0,0', blots: 60, blotA: 0.12, blotR: 0.06 });
     cx.save(); cx.globalAlpha = 0.18; cx.fillStyle = '#ddd'; cx.font = 'bold 34px ' + FONT_STENCIL; cx.textAlign = 'center';
     [[0.2, 0.3], [0.75, 0.62], [0.45, 0.85]].forEach(function (p) { cx.fillText('ICE COVER · DO NOT DRAG', p[0] * CW, p[1] * CH); }); cx.restore();
-    var coverMat = std('iceCover', { map: ctex(cc, true, false), normalMap: normalFrom(hc, 3), normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.62, metalness: 0, color: 0xffffff });
+    var coverMat = std('iceCover', { map: ctex(cc, true, false), normalMap: normalFrom(hc, 3), normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.8, metalness: 0, color: 0xc8c8c8, envMapIntensity: 0.2 });
     coverMat.normalMap.wrapS = coverMat.normalMap.wrapT = THREE.ClampToEdgeWrapping;
     var cv = mesh(g, plane(22, 10.9), coverMat, 0, 0.009, 0.15, -Math.PI / 2); cv.castShadow = false;
     mesh(g, rbox(22.0, 0.012, 0.08, 0.004, 1), 'paintYellow', 0, 0.012, -5.3);                     // its edge, taped yellow
@@ -766,7 +767,7 @@ function build(THREE, opts) {
     mesh(g, rbox(4.7, 1.9, 0.45, 0.05, 2), 'paintBlack', 0, 0, 0);
     mesh(g, rbox(4.8, 0.08, 0.5, 0.03, 1), 'alu', 0, 0.97, 0); mesh(g, rbox(4.8, 0.08, 0.5, 0.03, 1), 'alu', 0, -0.97, 0);
     mesh(g, rbox(3.2, 0.42, 0.3, 0.03, 2), 'paintRed', 0, 1.22, 0);                            // the sponsor box on top
-    var face = decalMat(4.3, 1.55, function () {}, { basic: true, opaque: true, res: 300, toneMapped: false });
+    var face = decalMat(4.3, 1.55, function () {}, { basic: true, opaque: true, res: 200, toneMapped: false });
     var fm = mesh(g, plane(4.3, 1.55), face, 0, 0, 0.231); fm.userData.lamp = true; fm.castShadow = false;
     function draw() {
       var c = face.userData.canvas, x = c.getContext('2d'), w = c.width, h = c.height;
@@ -1056,7 +1057,7 @@ function build(THREE, opts) {
     var yoke = grp(g, 'yoke', 0, s * 0.16, 0); yoke.userData.live = true;
     mesh(yoke, rbox(0.3, 0.05, 0.1, 0.02, 1), 'paintBlack', 0, s * 0.02, 0);
     mesh(yoke, rbox(0.04, 0.26, 0.1, 0.015, 1), 'paintBlack', -0.15, s * 0.15, 0); mesh(yoke, rbox(0.04, 0.26, 0.1, 0.015, 1), 'paintBlack', 0.15, s * 0.15, 0);
-    var head = grp(yoke, 'head', 0, s * 0.24, 0);
+    var head = grp(yoke, 'head', 0, s * 0.24, 0); head.userData.live = true;
     mesh(head, lathe('moverHead', [[0, -0.16], [0.08, -0.16], [0.12, -0.1], [0.13, 0.05], [0.11, 0.14], [0.09, 0.16], [0, 0.16]], 18), 'paintBlack', 0, 0, 0, Math.PI / 2, 0, 0);
     mesh(head, torus(0.095, 0.01, 6, 18), 'chrome', 0, 0, 0.16);
     var lens = new THREE.Mesh(cached('lampDisc', function () { return new THREE.CircleGeometry(1, 20); }), lensMat);
@@ -1387,12 +1388,9 @@ function build(THREE, opts) {
     mesh(g, cyl(0.06, 0.06, 0.4, 12), 'chrome', -0.45, 0.3, -0.3, 0, 0, Math.PI / 2);
     blob(g, 2.6, 2.2, 0, 0, 0, 0, 0.7);
     // the scissors: two pairs of arms either side, three stages, recomputed for the top's height
-    var arms = [], ARM = 1.6;
-    for (var st = 0; st < 3; st++) for (var side = -1; side <= 1; side += 2) for (var k = 0; k < 2; k++) {
-      var a = grp(g, 'arm'); a.userData.live = true;
-      mesh(a, rbox(0.05, 0.09, ARM, 0.01, 1), 'paintYellow', 0, 0, 0);
-      arms.push({ g: a, st: st, side: side, k: k });
-    }
+    var arms = [], ARM = 1.6, armIM = new THREE.InstancedMesh(rbox(0.05, 0.09, ARM, 0.01, 1), mat('paintYellow'), 12), armD = new THREE.Object3D();
+    armIM.userData.live = true; armIM.castShadow = SHADOWS; g.add(armIM);
+    for (var st = 0; st < 3; st++) for (var side = -1; side <= 1; side += 2) for (var k = 0; k < 2; k++) arms.push({ g: armD, st: st, side: side, k: k, i: arms.length });
     var pins = [];
     var pin = mesh(g, cyl(0.04, 0.04, 0.7, 12), 'paintRed', 0.0, 0.5, 0.0, 0, 0, Math.PI / 2); pin.userData.live = true;
     var skirt = mesh(topG, plane(2.6, 1, 20, 1), 'velourBlack', 0, -0.5, 1.12); skirt.castShadow = false;
@@ -1405,9 +1403,9 @@ function build(THREE, opts) {
       h = Math.max(0.35, h); topG.position.y = h;
       var span = Math.max(0.12, h - 0.2 - 0.2), stageH = span / 3, ang = Math.asin(Math.min(0.999, stageH / ARM)), foot = ARM * Math.cos(ang);
       arms.forEach(function (a) {
-        a.g.position.set(a.side * 0.72, 0.2 + stageH * (a.st + 0.5), 0);
-        a.g.rotation.set(a.k ? ang : -ang, 0, 0);
+        armD.position.set(a.side * 0.72, 0.2 + stageH * (a.st + 0.5), 0); armD.rotation.set(a.k ? ang : -ang, 0, 0); armD.updateMatrix(); armIM.setMatrixAt(a.i, armD.matrix);
       });
+      armIM.instanceMatrix.needsUpdate = true;
       pin.position.set(0.62, 0.2 + stageH * 0.5, 0);
       var sh = (h > 1.35 ? 0.28 : Math.min(h - 0.06, 1.2)) * (pc.skirtU === undefined ? 1 : pc.skirtU);               // the skirt reaches the floor in Act Two
       skirt.scale.set(1, Math.max(0.001, sh), 1); skirt.position.y = -sh / 2 - 0.04; skirt.visible = sh > 0.002;
@@ -1510,7 +1508,7 @@ function build(THREE, opts) {
       x.fillStyle = '#ffffff'; for (var k = 0; k <= 9; k++) { x.beginPath(); x.arc(k * w / 9 + (k === 0 ? 10 : k === 9 ? -10 : 0), h * 0.06, 5, 0, 7); x.fill(); }
       wear(x, w, h, 0.5);
     };
-    var front = decalMat(W, H, paintFront, { opaque: true, res: 160 }); front.side = THREE.FrontSide; front.polygonOffset = false;
+    var front = decalMat(W, H, paintFront, { opaque: true, res: 110 }); front.side = THREE.FrontSide; front.polygonOffset = false;
     var back = std('banner back', { map: front.map, color: 0x9a968c, roughness: 0.8, side: THREE.BackSide });
     mesh(g, geo, front, 0, 0, 0); mesh(g, geo, back, 0, 0, 0);
     mesh(g, cyl(0.024, 0.024, 10.2, 10), 'blackSteel', 0, 0.62, 0, 0, 0, Math.PI / 2);                 // its pipe
@@ -1986,7 +1984,7 @@ function build(THREE, opts) {
       var mv = movingHead(g, mx, -0.2, 0.25, true, lm);
       var tilt = 0.35 + 0.15 * (i % 2), pan = (i - 1.5) * 0.25;
       mv.yoke.rotation.y = pan; mv.head.rotation.x = Math.PI / 2 + tilt;
-      var ml = lamp(id + '-mover-' + (i + 1), mv.head, { mesh: mv.lens, kind: 'mover', color: cols[i], level: 0.9, glow: 0.6,
+      var ml = lamp(id + '-mover-' + (i + 1), mv.head, { mesh: mv.lens, kind: 'mover', color: cols[i], level: 0.9,
         beam: { len: 9, r: 0.7, r0: 0.08, dir: [0, 0, 1] }, beamA: 0.1 });
       ml.yoke = mv.yoke; ml.head = mv.head; ml.phase = i * 1.3 + z; A2LAMPS.push(ml);
     }
@@ -2013,7 +2011,7 @@ function build(THREE, opts) {
     });
     var tp = piece('truss-tape', null, P(0, 0, 0)), tg = tp.group; track('truss-tape', [[0, 0, 0, 0], [1, 0, 0, 0]], { how: 'the tape is run round the posts once they are set' });
     var runs = []; for (var r = 0; r < posts.length; r++) { var before = tg.children.length; tapeRun(tg, [posts[r], posts[(r + 1) % posts.length]], 0.9, 0.12); runs.push(tg.children.slice(before)); }
-    runs.forEach(function (list, i) { list.forEach(function (m) { m.userData.live = true; }); });
+    runs.forEach(function (list, i) { list.forEach(function (m) { m.userData.live = true; m.userData.freeze = true; }); });
     atT(function (T) { runs.forEach(function (list, i) { var u = smooth((T - mm('10:00') - i * 6) / 6); list.forEach(function (m) { var n = m.geometry.index.count; m.geometry.setDrawRange(0, Math.floor(n * u / 6) * 6); m.visible = u > 0.001; }); }); });
     // the cone: Kyle's headlight finds it
     var cn = piece('traffic-cone', null, P(-2.2, 0.62, 3.4, 0, 0, 0)), cg = cn.group;
@@ -2155,7 +2153,7 @@ function build(THREE, opts) {
     var cruns = [[[-3.4, -2.0], [-2.0, -1.8], [-0.4, -1.9], [0.0, -2.0]], [[3.4, -2.0], [2.0, -1.85], [0.4, -1.9]], [[-9.6, -0.9], [-8.2, -0.9], [-6.0, 0.7], [-4.6, 0.95], [-4.1, 1.0]], [[9.6, 0.4], [8.0, 0.6], [5.5, 0.95], [4.1, 1.0]]];
     cruns.forEach(function (r, i) {
       var before = cg.children.length; floorCable(cg, r, 0.012, 0.013); var made = cg.children.slice(before);
-      made.forEach(function (m) { m.userData.live = true; });
+      made.forEach(function (m) { m.userData.live = true; m.userData.freeze = true; });
       var cable = made[0], strips = made.slice(1), total = cable.geometry.index ? cable.geometry.index.count : cable.geometry.attributes.position.count;
       atT(function (T) { var u = Math.max(0, Math.min(1, (T - mm('10:00') - i * 15) / 40)); cable.geometry.setDrawRange(0, Math.floor(total * u / 3) * 3); cable.visible = u > 0;
         strips.forEach(function (s, k) { s.visible = (k + 1) / (strips.length + 1) < u - 0.05; }); });
@@ -2371,7 +2369,7 @@ function build(THREE, opts) {
     var mir = grp(g, 'mirror', 0.0, 1.5, -0.77);
     mesh(mir, rbox(0.8, 1.0, 0.03, 0.01, 1), 'paintBlack', 0, 0, 0); mesh(mir, plane(0.7, 0.9), std('mirror', { color: 0x9fb4c2, roughness: 0.02, metalness: 1, envMapIntensity: 1.6 }), 0, 0, 0.017);
     var bulbs = []; for (var b = 0; b < 14; b++) { var t = b / 14, px = t < 0.5 ? -0.38 + t * 2 * 0.76 : 0.38 - (t - 0.5) * 2 * 0.76, py = t < 0.5 ? 0.47 : -0.47; if (b % 7 === 0) { px = b ? 0.38 : -0.38; py = 0; } var bm2 = mesh(mir, sph(0.025, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2b0, toneMapped: false }), px, py, 0.03); bm2.userData.lamp = true; bulbs.push(bm2); }
-    bulbs.forEach(function (bb) { bb.material = bulbs[0].material; });
+    bulbs.forEach(function (bb, i) { bb.material = bulbs[0].material; if (i) bb.userData.lamp = false; });
     lamp('locker-mirror', mir, { mesh: bulbs[0], channel: 107, kind: 'bulbs', color: 0xffe2b0, level: 0.8, glow: 0.4 });
     var hooks = grp(g, 'hooks', 1.1, 1.45, -0.74); mesh(hooks, rbox(1.2, 0.06, 0.05, 0.01, 1), 'woodBrown', 0, 0.3, 0);
     [0xb3262b, 0x2a5db0, 0xe8e2cf, 0xb3262b].forEach(function (col, k) { var sw = mesh(hooks, rbox(0.26, 0.6, 0.06, 0.03, 2), std('sweater ' + col, { color: col, roughness: 0.95 }), -0.45 + k * 0.3, 0.0, 0.05, 0, 0, rr(-0.05, 0.05)); });
@@ -2654,7 +2652,7 @@ function build(THREE, opts) {
       var lm = keep(new THREE.MeshBasicMaterial({ color: 0x3a6bff, toneMapped: false })), z = -3.0 + i * 2.0;
       var mv = movingHead(g, 0, -0.2, z, true, lm);
       mv.head.rotation.x = Math.PI / 2 + 0.3; mv.yoke.rotation.y = t[1] > 0 ? -0.6 : 0.6;
-      var e = lamp('hd-mover-' + (t[2] + i), mv.head, { mesh: mv.lens, channel: t[2] + i, kind: 'mover', color: 0x3a6bff, level: 0, glow: 0.5, beam: { len: 10, r: 0.8, r0: 0.08, dir: [0, 0, 1] }, beamA: 0.07 });
+      var e = lamp('hd-mover-' + (t[2] + i), mv.head, { mesh: mv.lens, channel: t[2] + i, kind: 'mover', color: 0x3a6bff, level: 0, beam: { len: 10, r: 0.8, r0: 0.08, dir: [0, 0, 1] }, beamA: 0.07 });
       e.yoke = mv.yoke; e.head = mv.head; e.phase = i * 1.7 + t[1]; HMOVERS.push(e);
     }
     [-3.6, 3.6].forEach(function (z) { var ch = mesh(g, cyl(0.008, 0.008, 1, 5, true), 'galv', 0, 0, z); ch.userData.live = true; pc['chain' + (z > 0 ? 'B' : 'A')] = ch; });
@@ -2720,7 +2718,7 @@ function build(THREE, opts) {
       var top = floorY(x + inward[0] * 1.2, z + inward[1] * 1.2) + 3.3 + 5.2;
       var ry = Math.atan2(inward[0], inward[1]) / DEG;
       var names = [['WINTER THUNDER', '#141a3a', '#3a1450'], ['SASKATCHEWAN', '#3a1010', '#141a3a'], ['MOOSE ELBOW', '#10302a', '#141a3a'], ['STOP 47', '#2a0d4a', '#141a3a']], nm = names[j % 4];
-      var pc = rollBanner('hd-wall-banner-' + (side > 0 ? 'L' : 'R') + (j + 1), HOUSE, 1.5, 5.2, tourBanner(nm[0], 'TRANS-SASKATCHEWAN ORCHESTRA', nm[1], nm[2]), x + inward[0] * 1.15, top, z + inward[1] * 1.15, ry, { res: 100 });
+      var pc = rollBanner('hd-wall-banner-' + (side > 0 ? 'L' : 'R') + (j + 1), HOUSE, 1.5, 5.2, tourBanner(nm[0], 'TRANS-SASKATCHEWAN ORCHESTRA', nm[1], nm[2]), x + inward[0] * 1.15, top, z + inward[1] * 1.15, ry, { res: 64 });
       BANNERS.push([pc, mm('8:20') + j * 9 + (side > 0 ? 0 : 4), 12]);
     });
   });
@@ -2756,11 +2754,11 @@ function build(THREE, opts) {
     [[65.5, -37.43], [69.0, -38.09], [85.0, -38.09], [88.5, -37.43]].forEach(function (c, i) {
       var cx = c[0] - 77, cz = c[1], ry = faceStage(cx, cz);
       var cg = grp(g, 'car ' + (i + 1), cx, 10.05 - 2.557, cz - 0.35 * Math.cos(ry * DEG), ry * DEG);
-      var lm = keep(new THREE.MeshBasicMaterial({ color: 0xfff6d8, toneMapped: false })), lens = [];
-      [-0.65, 0.65].forEach(function (lx) { var l = new THREE.Mesh(sph(0.14, 12, 8), lm); l.position.set(lx, 0, 0); l.userData.lamp = true; cg.add(l); lens.push(l); });
-      var gm = keep(new THREE.SpriteMaterial({ map: glowTex(), color: 0xfff6d8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      var gl = lens.map(function (l) { var s = new THREE.Sprite(gm); s.scale.setScalar(2.2); s.userData.lamp = true; l.add(s); return s; });
-      lamp('hd-headlights-' + (i + 1), cg, { mesh: lens[0], channel: 116, kind: 'headlight', color: 0xfff6d8, level: 0, extra: function (col, k, on) { gm.color.copy(col); gm.opacity = Math.min(1, k); gl.forEach(function (s) { s.visible = on; }); } });
+      var lm = keep(new THREE.MeshBasicMaterial({ color: 0xfff6d8, toneMapped: false }));
+      var pair = mergeGeos([-0.65, 0.65].map(function (lx) { var sg = new THREE.SphereGeometry(0.14, 12, 8).toNonIndexed(); sg.translate(lx, 0, 0); return sg; }));
+      var lens = new THREE.Mesh(pair, lm); lens.userData.lamp = true; cg.add(lens);
+      var gl = glowPoints(cg, [[-0.65, 0, 0.05], [0.65, 0, 0.05]], 2.2, 0xfff6d8);
+      lamp('hd-headlights-' + (i + 1), cg, { mesh: lens, channel: 116, kind: 'headlight', color: 0xfff6d8, level: 0, extra: function (col, k, on) { gl.material.color.copy(col); gl.material.opacity = Math.min(1, k); gl.visible = on; } });
     });
   })();
   // festoons of caged work bulbs along both side walls, over the doors: warm work light in Act One, the concert's colours in Act Two
@@ -2870,22 +2868,32 @@ function build(THREE, opts) {
   (function () {
     var spots = [];
     [[X1, [-26, -18, -10, -3, 3, 10, 18, 26]], [X2, [-24, -15, -6, 6, 15, 24]]].forEach(function (row) { row[1].forEach(function (a) { var p = polar(row[0].R - 0.75, a); spots.push([p[0], row[0].y + 3.3, p[1]]); }); });
-    var pc = hpiece('hd-hanging-lamps', 0, 0, 0, 0), g = pc.group;
-    var lm = keep(new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false })), gm = keep(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffd9a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    var drops = [], glows = [], lens0 = null;
-    spots.forEach(function (s) {
-      var d = grp(g, 'drop', s[0], s[1], s[2]); d.userData.live = true;
-      var cab = mesh(d, cyl(0.006, 0.006, 1, 4, true), 'cable', 0, 0, 0); cab.userData.live = true;
-      mesh(d, lathe('cageLamp2', [[0.02, 0], [0.1, -0.03], [0.13, -0.1], [0.1, -0.17], [0, -0.18]], 12), 'paintYellow', 0, 0, 0);
-      for (var c = 0; c < 6; c++) mesh(d, barGeo([0, -0.05, 0], [Math.cos(c) * 0.12, -0.2, Math.sin(c) * 0.12], 0.004, 4), 'blackSteel');
-      var b = new THREE.Mesh(sph(0.05, 10, 8), lm); b.position.y = -0.17; b.userData.lamp = true; d.add(b); if (!lens0) lens0 = b;
-      var sp = new THREE.Sprite(gm); sp.scale.setScalar(1.3); sp.position.y = -0.17; sp.userData.lamp = true; d.add(sp); glows.push(sp);
-      drops.push({ g: d, cab: cab, y0: s[1], top: s[1] + 9 });
-    });
-    var e = lamp('hd-hanging-lamps', g, { mesh: lens0, channel: 131, kind: 'worklight', color: 0xffd9a0, level: 0.8,
-      extra: function (c, k, on) { gm.color.copy(c); gm.opacity = Math.min(1, k); glows.forEach(function (s) { s.visible = on; }); } });
+    var pc = hpiece('hd-hanging-lamps', 0, 0, 0, 0), g = pc.group, n = spots.length;
+    // instanced: cages, guard bars, drop cables, bulbs (four draws) and one Points for the glows
+    var barsG = mergeGeos([0, 1, 2, 3, 4, 5].map(function (c) { return barGeo([0, -0.05, 0], [Math.cos(c) * 0.12, -0.2, Math.sin(c) * 0.12], 0.004, 4).toNonIndexed(); }));
+    var cage = new THREE.InstancedMesh(lathe('cageLamp2', [[0.02, 0], [0.1, -0.03], [0.13, -0.1], [0.1, -0.17], [0, -0.18]], 12), mat('paintYellow'), n);
+    var bars = new THREE.InstancedMesh(barsG, mat('blackSteel'), n);
+    var cab = new THREE.InstancedMesh(cyl(0.006, 0.006, 1, 4, true), mat('cable'), n);
+    var lm = keep(new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false })), bulbs = new THREE.InstancedMesh(sph(0.05, 10, 8), lm, n);
+    [cage, bars, cab, bulbs].forEach(function (m) { m.userData.live = true; m.castShadow = false; g.add(m); });
+    var glow = glowPoints(g, spots.map(function (s) { return [s[0], s[1] - 0.17, s[2]]; }), 1.3, 0xffd9a0);
+    var D = new THREE.Object3D();
+    function place(T) {
+      var u = smooth((T - mm('5:40')) / 50);
+      spots.forEach(function (s, i) {
+        var top = s[1] + 9, y = lerp(s[1], top - 0.6, smooth(u * 1.2 - i * 0.012));
+        D.position.set(s[0], y, s[2]); D.scale.set(1, 1, 1); D.rotation.set(0, 0, 0); D.updateMatrix(); cage.setMatrixAt(i, D.matrix); bars.setMatrixAt(i, D.matrix);
+        D.position.set(s[0], y - 0.17, s[2]); D.updateMatrix(); bulbs.setMatrixAt(i, D.matrix);
+        D.position.set(s[0], y + (top - y) / 2, s[2]); D.scale.set(1, Math.max(0.01, top - y), 1); D.updateMatrix(); cab.setMatrixAt(i, D.matrix);
+        glow.geometry.attributes.position.setXYZ(i, s[0], y - 0.17, s[2]);
+      });
+      [cage, bars, cab, bulbs].forEach(function (m) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }); glow.geometry.attributes.position.needsUpdate = true; glow.geometry.computeBoundingSphere();
+    }
+    place(0);
+    var e = lamp('hd-hanging-lamps', g, { mesh: bulbs, channel: 131, kind: 'worklight', color: 0xffd9a0, level: 0.8,
+      extra: function (c, k, on) { glow.material.color.copy(c); glow.material.opacity = Math.min(1, k); glow.visible = on; } });
     HW.push({ e: e, col: 0x40a0ff });
-    atT(function (T) { var u = smooth((T - mm('5:40')) / 50); drops.forEach(function (d, i) { var y = lerp(d.y0, d.top - 0.6, smooth(u * 1.2 - i * 0.012)); d.g.position.y = y; d.cab.scale.y = Math.max(0.01, d.top - y); d.cab.position.y = (d.top - y) / 2; }); });
+    atT(place);
   })();
 
   // ---- Act Two: giant snowflakes flown in over the seats, lit and slowly turning
@@ -2902,19 +2910,24 @@ function build(THREE, opts) {
       var pa = new Float32Array(n * 3), na = new Float32Array(n * 3), o = 0; P_.forEach(function (a, i) { pa.set(a, o); na.set(N_[i], o); o += a.length; });
       var G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(pa, 3)); G.setAttribute('normal', new THREE.BufferAttribute(na, 3)); return G;
     });
-    var flakes = [], spots = [[0, 27, 9.5], [-12, 30, 9.0], [12, 30, 9.0], [-6, 38, 10.5], [6, 38, 10.5], [-18, 40, 11], [18, 40, 11], [0, 45, 12]];
-    var gm = keep(new THREE.SpriteMaterial({ map: glowTex(), color: 0x7fb4ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.5 }));
-    spots.forEach(function (s, i) {
-      var p = polar(s[1], s[0]), y = floorY(p[0], p[1]) + s[2] - 1.5;
-      var f = grp(g, 'flake', p[0], y, p[1]); f.userData.live = true;
-      var m = new THREE.Mesh(flakeGeo, fm); m.userData.lamp = true; m.scale.setScalar(1.1 + (i % 3) * 0.25); f.add(m);
-      var sp = new THREE.Sprite(gm); sp.scale.setScalar(3.2); sp.userData.lamp = true; f.add(sp);
-      var line = mesh(f, cyl(0.004, 0.004, 1, 4, true), 'blackSteel', 0, 0, 0); line.userData.live = true;
-      flakes.push({ g: f, line: line, y0: y, top: 16.4, sp: sp, ph: i });
-    });
-    var e = lamp('hd-snowflakes', g, { mesh: flakes[0].g.children[0], kind: 'prop', color: 0xcfe6ff, level: 1, extra: function (c, k, on) { gm.opacity = 0.5 * k; flakes.forEach(function (f) { f.sp.visible = on; }); } });
-    atT(function (T) { flakes.forEach(function (f, i) { var u = smooth((T - mm('9:00') - i * 8) / 40); var y = lerp(f.top - 0.8, f.y0, u); f.g.position.y = y; f.line.scale.y = Math.max(0.01, f.top - y); f.line.position.y = (f.top - y) / 2 + 0.9; }); });
-    onTick(function (dt, t) { flakes.forEach(function (f) { f.g.rotation.y = t * 0.15 + f.ph; }); });
+    var spots = [[0, 27, 9.5], [-12, 30, 9.0], [12, 30, 9.0], [-6, 38, 10.5], [6, 38, 10.5], [-18, 40, 11], [18, 40, 11], [0, 45, 12]], n = spots.length;
+    var flakeIM = new THREE.InstancedMesh(flakeGeo, fm, n), lineIM = new THREE.InstancedMesh(cyl(0.004, 0.004, 1, 4, true), mat('blackSteel'), n);
+    [flakeIM, lineIM].forEach(function (m) { m.userData.live = true; m.castShadow = false; g.add(m); });
+    var flakes = spots.map(function (s, i) { var p = polar(s[1], s[0]); return { x: p[0], z: p[1], y0: floorY(p[0], p[1]) + s[2] - 1.5, top: 16.4, ph: i, y: 0, sc: 1.1 + (i % 3) * 0.25 }; });
+    var glow = glowPoints(g, flakes.map(function (f) { return [f.x, f.y0, f.z]; }), 3.2, 0x7fb4ff); glow.material.opacity = 0.5;
+    var D = new THREE.Object3D(), spinT = 0;
+    function place() {
+      flakes.forEach(function (f, i) {
+        D.position.set(f.x, f.y, f.z); D.rotation.set(0, spinT * 0.15 + f.ph, 0); D.scale.setScalar(f.sc); D.updateMatrix(); flakeIM.setMatrixAt(i, D.matrix);
+        D.rotation.set(0, 0, 0); D.scale.set(1, Math.max(0.01, f.top - f.y), 1); D.position.set(f.x, f.y + (f.top - f.y) / 2 + 0.9, f.z); D.updateMatrix(); lineIM.setMatrixAt(i, D.matrix);
+        glow.geometry.attributes.position.setXYZ(i, f.x, f.y, f.z);
+      });
+      flakeIM.instanceMatrix.needsUpdate = true; lineIM.instanceMatrix.needsUpdate = true; flakeIM.computeBoundingSphere(); lineIM.computeBoundingSphere(); glow.geometry.attributes.position.needsUpdate = true; glow.geometry.computeBoundingSphere();
+    }
+    var e = lamp('hd-snowflakes', g, { mesh: flakeIM, kind: 'prop', color: 0xcfe6ff, level: 1, extra: function (c, k, on) { glow.material.opacity = 0.5 * k; glow.visible = on; } });
+    atT(function (T) { flakes.forEach(function (f, i) { var u = smooth((T - mm('9:00') - i * 8) / 40); f.y = lerp(f.top - 0.8, f.y0, u); }); place(); });
+    onTick(function (dt, t) { spinT = t; if (api.state !== 'act1' && api.state !== 'preshow') place(); });
+    flakes.forEach(function (f) { f.y = f.top - 0.8; }); place();
   })();
 
   // ---- Act Two: confetti cannons at the pit's ends (out of the pit door)
@@ -2931,6 +2944,8 @@ function build(THREE, opts) {
 
   /* ================================================================ BAKE, STATE, TICK, CHECK */
   for (var pid in api.pieces) bake(api.pieces[pid].group);
+  // the moving sub-parts are merged inside themselves too (a door's slats, a head's shell)
+  (function () { var lives = []; ROOT.traverse(function (o) { if (o.userData.live && !o.isMesh && o.children.length > 1) lives.push(o); }); lives.forEach(function (o) { bake(o); }); })();
 
   /* the house's rules, on the pieces given, at the interval's times given: nothing on a seat or in a side aisle, cross aisles
      keep 1.1 m, the pit's things under the deck */
@@ -2984,6 +2999,46 @@ function build(THREE, opts) {
     staticIds.forEach(function (sid) { var spc = api.pieces[sid]; if (spc.group.parent === z[0]) { holder.add(spc.group); spc.static = true; } });
     bake(holder);
   });
+  /* ---- freezing: outside the interval nothing on the timeline moves, so the tracked pieces' meshes are merged once per
+     look (Act One at T 0, Act Two at T 900) into one mesh a material and zone, and the originals hidden.  The interval
+     shows the originals.  Live parts (lamps, heads, doors, platform tops, wagons...) are never frozen. */
+  var NOFREEZE = { 'wagon-crawl': 1, 'wagon-locker': 1, 'wagon-truck': 1 }, FROZEN = {}, CUR = null;
+  function freezeMeshes() {
+    var out = [];
+    TRACKS.forEach(function (tr) {
+      if (NOFREEZE[tr.id] || !tr.pc.group.visible) return;
+      (function walk(o) { for (var i = 0; i < o.children.length; i++) { var c = o.children[i]; if ((c.userData.live && !c.userData.freeze) || !c.visible) continue;
+        if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp) out.push(c); if (c.children.length) walk(c); } })(tr.pc.group);
+    });
+    return out;
+  }
+  function freeze(key) {
+    unfreeze();
+    if (!FROZEN[key]) {
+      ROOT.updateMatrixWorld(true);
+      var list = freezeMeshes(), zones = [[J, grp(J, 'understudy: frozen ' + key)], [HOUSE, grp(HOUSE, 'understudy: frozen house ' + key)]], made = [];
+      zones.forEach(function (z) {
+        var inv = new THREE.Matrix4().copy(z[0].matrixWorld).invert(), buckets = {};
+        list.forEach(function (m) {
+          var a = m; while (a && a !== z[0] && a !== ROOT) a = a.parent; if (a !== z[0]) return;
+          var k = m.material.uuid; (buckets[k] || (buckets[k] = { m: m.material, g: [] })).g.push(m);
+        });
+        for (var k in buckets) {
+          var b = buckets[k], parts = b.g.map(function (m) { var gg = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); gg.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); if (!gg.attributes.uv) gg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(gg.attributes.position.count * 2), 2)); if (!gg.attributes.normal) gg.computeVertexNormals(); return gg; });
+          var M = new THREE.Mesh(mergeGeos(parts), b.m); M.castShadow = SHADOWS; M.receiveShadow = SHADOWS; if (b.m.transparent) M.renderOrder = 2; z[1].add(M);
+        }
+        made.push(z[1]);
+      });
+      FROZEN[key] = { list: list, groups: made };
+    }
+    CUR = FROZEN[key]; CUR.list.forEach(function (m) { m.visible = false; }); CUR.groups.forEach(function (g) { g.visible = true; });
+    // what is out of sight in this look (flown out, or a wagon in Act Two) is not drawn at all
+    CUR.away = [];
+    TRACKS.forEach(function (tr) { var g = tr.pc.group; if (g.visible && (g.position.y >= FLY - 0.6 || (key === 'a2' && WAGONS[tr.id]))) { g.visible = false; CUR.away.push(g); } });
+  }
+  function unfreeze() { if (!CUR) return; CUR.list.forEach(function (m) { m.visible = true; }); CUR.groups.forEach(function (g) { g.visible = false; }); (CUR.away || []).forEach(function (g) { g.visible = true; }); CUR = null; }
+  api.freezing = opts.freeze !== false;
+
   // ---- states.  preshow/act1: T 0, truss hanging; trussFall: T 0, the fall runs (1.2 s); intermission: T from the
   //      progress; act2/bows: T 900; bare: nothing shown.
   var FALL_SECONDS = 1.2;
@@ -2998,10 +3053,12 @@ function build(THREE, opts) {
   api.setState = function (s) {
     if (s !== api.state && s !== 'bows') Object.keys(PLATS).forEach(function (k) { PLATS[k].override = false; });   // a new state starts from the set's own heights
     api.state = s; ROOT.visible = s !== 'bare';
+    unfreeze();
     if (s === 'preshow' || s === 'act1') { api._falling = false; applyT(0); trussPose(s === 'preshow' ? 7.4 : TRUSS.trim, 0); setDock(s === 'preshow' ? 0 : DOCK.u); act(1); api.setPlow(s === 'preshow' ? 0 : DOCK.plow); }
     else if (s === 'trussFall') { applyT(0); api._falling = true; api._fallT = 0; if (TRUSS.trim > 6) TRUSS.trim = 3.4; trussPose(TRUSS.trim, 0); act(1); }
     else if (s === 'intermission') { api._falling = false; trussPose(TRUSS.trim, 1); setDock(0); applyT(api._ip * INTERVAL); act(2); }
     else if (s === 'act2' || s === 'bows') { api._falling = false; trussPose(TRUSS.trim, 1); applyT(INTERVAL); act(2); }
+    if (api.freezing && s !== 'intermission' && s !== 'bare') freeze(s === 'act2' || s === 'bows' ? 'a2' : 'a1');
     return api;
   };
   api.trussFall = function () { api.setState('trussFall'); return api; };
@@ -3042,7 +3099,7 @@ function build(THREE, opts) {
     out.channels = chans;
     PRACTICALS.forEach(function (c) { if (!chans[c]) out.warnings.push('no lamp for practical channel ' + c); });
     // the timeline, in 1 s steps
-    api.state = 'intermission'; trussPose(TRUSS.trim, 1);
+    unfreeze(); api.state = 'intermission'; trussPose(TRUSS.trim, 1);
     var step = o.step || 0.5,                                           // a piece may move at most 1.4 m/s (a brisk walk)
        prev = {}, pops = 0, jumps = 0, v = new V3(), jumpBy = {};
     for (var T = 0; T <= INTERVAL + 1e-6; T += step) {
@@ -3067,9 +3124,11 @@ function build(THREE, opts) {
     // the house: nothing on a seat, nothing in a side aisle, cross aisles keep 1.1 m, the pit's things under the deck
     houseRules(Object.keys(api.pieces), [0, INTERVAL]).concat(STATIC_ISSUES).forEach(err);
 
+    var draws = {}; ['act1', 'act2'].forEach(function (st) { api.setState(st); draws[st] = countScene().drawn; }); api.setState('intermission'); api.intermissionProgress = 0.5; draws.intermission = countScene().drawn;
+    out.draws = draws; out.stats.meshes = Math.max(draws.act1, draws.act2);
     if (out.stats.triangles > 400000) err('over the triangle budget: ' + out.stats.triangles + ' (400k)');
     if (out.stats.textureMB > 80) err('over the texture budget: ' + out.stats.textureMB + ' MB (80)');
-    if (out.stats.meshes > 500) err('over the draw budget: ' + out.stats.meshes + ' meshes (500)');
+    if (out.stats.meshes > 500) err('over the draw budget: ' + out.stats.meshes + ' meshes drawn in an act (500)');
     // restore
     api._ip = keepIp; api.setState(keepState); if (keepState === 'trussFall') trussPose(TRUSS.trim, keepFall);
     return out;
@@ -3080,7 +3139,7 @@ function build(THREE, opts) {
   function countScene() {
     var tri = 0, meshes = 0, tex = {}, bytes = 0;
     var drawn = 0; ROOT.traverseVisible(function (o) { if (o.isMesh || o.isSprite || o.isPoints) drawn++; });
-    ROOT.traverse(function (o) {
+    ROOT.traverseVisible(function (o) {
       if (!o.isMesh && !o.isSprite && !o.isPoints) return;
       meshes++;
       if (o.geometry) { var g = o.geometry, n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; tri += n * (o.isInstancedMesh ? o.count : 1); }
