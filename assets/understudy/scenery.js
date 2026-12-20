@@ -87,21 +87,47 @@ function build(THREE, opts) {
   var texLoader = new THREE.TextureLoader();
   var FILE_TEX = {};
   var HERO_TEX = {};
-  function fileTex(path, srgb, limit) {
-    if (FILE_TEX[path]) return FILE_TEX[path];
+  function fileTex(path, srgb, limit, grey) {
+    var key = path + (grey ? '#grey' : '');
+    if (FILE_TEX[key]) return FILE_TEX[key];
     var t, p = new Promise(function (res) {
       t = texLoader.load(BASE + path, function (tx) {
         var im = tx.image, L = limit || 512;
-        if (im && im.width && Math.max(im.width, im.height) > L) {       // the GPU budget: resample big maps down
-          var k = L / Math.max(im.width, im.height), c = cnv(Math.round(im.width * k), Math.round(im.height * k));
-          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); tx.image = c; tx.needsUpdate = true;
+        if (im && im.width && (grey || Math.max(im.width, im.height) > L)) {       // the GPU budget: resample big maps down
+          var k = Math.min(1, L / Math.max(im.width, im.height)), c = cnv(Math.round(im.width * k), Math.round(im.height * k)), cg = c.getContext('2d');
+          cg.drawImage(im, 0, 0, c.width, c.height);
+          if (grey) {                                                    // (the look of the set, 2026-12-20) a coloured scan made a tint-able wear map:
+            var id = cg.getImageData(0, 0, c.width, c.height), d = id.data, n = d.length / 4, sum = 0, q;   // its light and shade only, about 0.86
+            for (q = 0; q < d.length; q += 4) sum += 0.3 * d[q] + 0.59 * d[q + 1] + 0.11 * d[q + 2];
+            var mean = sum / n;
+            for (q = 0; q < d.length; q += 4) { var l = 0.3 * d[q] + 0.59 * d[q + 1] + 0.11 * d[q + 2], v = Math.max(80, Math.min(255, 220 + (l - mean) * grey)); d[q] = d[q + 1] = d[q + 2] = v; }
+            cg.putImageData(id, 0, 0);
+          }
+          tx.image = c; tx.needsUpdate = true;
         }
         tx.userData.bytes = tx.image.width * tx.image.height * 4 * 1.33; res(true); },
         undefined, function () { warn('texture missing: ' + path); res(false); });
     });
     pending.push(p);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-    return (FILE_TEX[path] = keep(t));
+    return (FILE_TEX[key] = keep(t));
+  }
+  /* ambientCG's separate maps packed into ONE as Poly Haven's arm is (R ambient occlusion, G roughness, B metalness; a map
+     the set does not have stays white, so the material's own number stands): one texture where there were three (the
+     texture budget, 2026-12-20). paths: [ao, roughness, metalness], each a path or null. */
+  function packTex(paths, L) {
+    var c = cnv(L, L), g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, L, L);
+    var t = ctex(c, false, true), all = g.getImageData(0, 0, L, L);
+    paths.forEach(function (path, ch) {
+      if (!path) return;
+      pending.push(new Promise(function (res) {
+        var im = new Image();
+        im.onload = function () { var tc = cnv(L, L), tg = tc.getContext('2d'); tg.drawImage(im, 0, 0, L, L); var d = tg.getImageData(0, 0, L, L).data, o = all.data; for (var i = 0; i < o.length; i += 4) o[i + ch] = d[i]; g.putImageData(all, 0, 0); t.needsUpdate = true; res(true); };
+        im.onerror = function () { warn('texture missing: ' + path); res(false); };
+        im.src = BASE + path;
+      }));
+    });
+    return t;
   }
   // the texture sets: [folder, diffuse, normal, arm-or-null, roughness-or-null, metalness-or-null, ao-or-null]
   var SETS = {
@@ -119,19 +145,33 @@ function build(THREE, opts) {
     rubber: ['acg_Rubber004', 'Rubber004_1K-JPG_Color.jpg', 'Rubber004_1K-JPG_NormalGL.jpg', null, 'Rubber004_1K-JPG_Roughness.jpg', null, null],
     perforated: ['acg_SheetMetal001', 'SheetMetal001_1K-JPG_Color.jpg', 'SheetMetal001_1K-JPG_NormalGL.jpg', null, 'SheetMetal001_1K-JPG_Roughness.jpg', 'SheetMetal001_1K-JPG_Metalness.jpg', null],
     snow: ['acg_Snow014', 'Snow014_1K-JPG_Color.jpg', 'Snow014_1K-JPG_NormalGL.jpg', null, 'Snow014_1K-JPG_Roughness.jpg', null, 'Snow014_1K-JPG_AmbientOcclusion.jpg'],
+    // (the look of the set, 2026-12-20: "real materials ... so nothing looks like flat plastic") the band's and the paint's surfaces
+    paintWood: ['acg_PaintedWood006B', 'PaintedWood006B_1K-JPG_Color.jpg', 'PaintedWood006B_1K-JPG_NormalGL.jpg', null, 'PaintedWood006B_1K-JPG_Roughness.jpg', null, 'PaintedWood006B_1K-JPG_AmbientOcclusion.jpg'],
+    dented: ['acg_Metal049C', null, 'Metal049C_1K-JPG_NormalGL.jpg', null, 'Metal049C_1K-JPG_Roughness.jpg', 'Metal049C_1K-JPG_Metalness.jpg', null],
+    leather: ['acg_Leather027', 'Leather027_1K-JPG_Color.jpg', 'Leather027_1K-JPG_NormalGL.jpg', null, 'Leather027_1K-JPG_Roughness.jpg', null, null],
+    plasticCase: ['acg_Plastic012B', 'Plastic012B_1K-JPG_Color.jpg', 'Plastic012B_1K-JPG_NormalGL.jpg', null, 'Plastic012B_1K-JPG_Roughness.jpg', null, null],
+    cherry: ['lacquered_cherry_wood', 'lacquered_cherry_wood_diff_1k.jpg', 'lacquered_cherry_wood_nor_gl_1k.jpg', 'lacquered_cherry_wood_arm_1k.jpg'],
+    rosewood: ['rosewood_veneer1', 'rosewood_veneer1_diff_1k.jpg', 'rosewood_veneer1_nor_gl_1k.jpg', 'rosewood_veneer1_arm_1k.jpg'],
+    blackVeneer: ['flamed_black_veneer', 'flamed_black_veneer_diff_1k.jpg', 'flamed_black_veneer_nor_gl_1k.jpg', 'flamed_black_veneer_arm_1k.jpg'],
+    weave: ['acg_Fabric079', 'Fabric079_1K-JPG_Color.jpg', 'Fabric079_1K-JPG_NormalGL.jpg', null, 'Fabric079_1K-JPG_Roughness.jpg', null, null],
   };
+  // a set's colour map in pixels (default 512): small things and far things need no more (the texture budget, 2026-12-20)
+  var SET_PX = { snow: 256, rubberTiles: 256, shutter: 256, leather: 256, plasticCase: 256, cherry: 256, rosewood: 256, blackVeneer: 256, weave: 256 };
+  var SET_GREY = { paintWood: 1.6 };                                // a coloured scan used as tint-able light and shade
   var USE_FILES = opts.textures !== false;
   // the sets this file uses (only these are fetched). (2026-12-20, code review: seven sets nothing used — osb, corrugated, bluePlate,
   // concrete, hangar, brick, diamond — were taken out with their 22 MB of files; assets/understudy/CREDITS.md still names their sources)
-  var USED_SETS = { plywood: 1, planksBlack: 1, woodWorn: 1, shutter: 1, block: 1, hessian: 1, carpet: 1, velour: 1, rubberTiles: 1, brushed: 1, rubber: 1, perforated: 1, snow: 1 };
+  var USED_SETS = { plywood: 1, planksBlack: 1, woodWorn: 1, shutter: 1, block: 1, hessian: 1, carpet: 1, velour: 1, rubberTiles: 1, brushed: 1, rubber: 1, perforated: 1, snow: 1,
+    paintWood: 1, dented: 1, leather: 1, plasticCase: 1, cherry: 1, rosewood: 1, blackVeneer: 1, weave: 1 }, SET_MAPS = {};
   function setMaps(name) {                                         // { map, normalMap, roughnessMap, metalnessMap, aoMap } for a set
-    var s = SETS[name], f = 'textures/' + s[0] + '/', r = {}, L = HERO_TEX[name] ? 1024 : 512;
+    var s = SETS[name], f = 'textures/' + s[0] + '/', r = {}, L = HERO_TEX[name] ? 1024 : SET_PX[name] || 512;
     if (!USE_FILES) return r;
+    if (SET_MAPS[name]) return SET_MAPS[name];
     var L2 = 256;                                                  // the detail maps at a quarter of the colour's pixels
-    r.map = fileTex(f + s[1], true, L); r.normalMap = fileTex(f + s[2], false, L2);
+    if (s[1]) r.map = fileTex(f + s[1], true, L, SET_GREY[name]); r.normalMap = fileTex(f + s[2], false, L2);
     if (s[3]) { var arm = fileTex(f + s[3], false, L2); r.aoMap = arm; r.roughnessMap = arm; r.metalnessMap = arm; }
-    else { if (s[4]) r.roughnessMap = fileTex(f + s[4], false, L2); if (s[5]) r.metalnessMap = fileTex(f + s[5], false, L2); if (s[6]) r.aoMap = fileTex(f + s[6], false, L2); }
-    return r;
+    else if (s[4] || s[5] || s[6]) { var pk = packTex([s[6] && f + s[6], s[4] && f + s[4], s[5] && f + s[5]], L2); if (s[4]) r.roughnessMap = pk; if (s[5]) r.metalnessMap = pk; if (s[6]) r.aoMap = pk; }
+    return (SET_MAPS[name] = r);
   }
 
   /* ---------------------------------------------------------------- the environment (reflections for metal and gloss) */
@@ -162,6 +202,34 @@ function build(THREE, opts) {
     if (envMap) { p.envMap = envMap; if (p.envMapIntensity === undefined) p.envMapIntensity = 0.55; }
     var m = new THREE.MeshStandardMaterial(p); m.name = 'understudy: ' + name;
     m.userData.tile = tile || 1; MATS[name] = keep(m); return m;
+  }
+  /* EDGE WEAR AND VARIATION (the look of the set, 2026-12-20: "not super blocky and dull"): in the material's own shader, where a
+     surface turns a corner (the chamfered edges every box here has: the shading normal leaves the face's own there) the paint is
+     knocked back to what is under it — bare wood, bright steel — in patches, not a line; and every surface takes a slow
+     variation of its tone over the stage (a sun-faded panel, a newer one) so a run of identical pieces is not one flat colour.
+     Pure shader: no texture, no draw. kind: 'paint' (over wood), 'metal' (paint over steel), 'plastic' (scuffed lighter), 'none'. */
+  var EW_KIND = { paint: ['vec3(0.52, 0.42, 0.31)', '0.85', '0.0', '0.55'], metal: ['vec3(0.62, 0.62, 0.64)', '0.32', '1.0', '0.75'], plastic: ['vec3(0.42, 0.42, 0.43)', '0.7', '0.0', '0.45'], none: ['vec3(0.0)', '1.0', '0.0', '0.0'] };
+  var EW_GLSL = 'varying vec3 vEwP;\nfloat ewH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' +
+    'float ewN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);\n' +
+    '  return mix(mix(mix(ewH(i), ewH(i + vec3(1,0,0)), f.x), mix(ewH(i + vec3(0,1,0)), ewH(i + vec3(1,1,0)), f.x), f.y), mix(mix(ewH(i + vec3(0,0,1)), ewH(i + vec3(1,0,1)), f.x), mix(ewH(i + vec3(0,1,1)), ewH(i + vec3(1,1,1)), f.x), f.y), f.z); }\n';
+  function edgeWear(m, kind, vary) {
+    var K = EW_KIND[kind || 'paint'], V = (vary === undefined ? 0.16 : vary).toFixed(3);
+    m.onBeforeCompile = function (sh) {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vEwP;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 ewW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n ewW = instanceMatrix * ewW;\n#endif\n vEwP = (modelMatrix * ewW).xyz; }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + EW_GLSL)
+        .replace('#include <map_fragment>', '#include <map_fragment>\nfloat ewE = 0.0;\n{ vec3 ewFn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));\n' +
+          '#ifndef FLAT_SHADED\n  float ewDev = 1.0 - abs(dot(ewFn, normalize(vNormal)));\n#else\n  float ewDev = 0.0;\n#endif\n' +
+          '  float ewM = ewN(vEwP * 7.0) * 0.65 + ewN(vEwP * 29.0) * 0.35;\n' +
+          '  ewE = smoothstep(0.03, 0.14, ewDev) * smoothstep(0.42, 0.62, ewM) * ' + K[3] + ';\n' +
+          '  diffuseColor.rgb *= 1.0 - ' + V + ' * 0.5 + ' + V + ' * ewN(vEwP * 0.45 + 3.7);\n' +
+          '  diffuseColor.rgb = mix(diffuseColor.rgb, ' + K[0] + ', ewE); }')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, ' + K[1] + ', ewE);')
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, ' + K[2] + ', ewE);');
+    };
+    m.customProgramCacheKey = function () { return 'understudy-ew-' + (kind || 'paint') + V; };
+    m.userData.edgeWear = kind || 'paint';
+    return m;
   }
   function basic(name, p) { if (MATS[name]) return MATS[name]; var m = new THREE.MeshBasicMaterial(p); m.name = 'understudy: ' + name; MATS[name] = keep(m); return m; }
   function mat(name) { var m = MATS[name]; if (!m) throw new Error('understudy scenery: no material ' + name); return m; }
@@ -598,7 +666,8 @@ function build(THREE, opts) {
   /* ================================================================ SURFACES */
   // file-set tile sizes in metres (a texture covers this much); shared by every material using the set
   var TILE = { plywood: 1.22, osb: 1.2, planksBlack: 2.0, woodWorn: 2.0, corrugated: 1.6, shutter: 1.5, bluePlate: 1.0, greenPlate: 1.0, rubberTiles: 1.0,
-    concrete: 3.0, hangar: 3.0, hessian: 0.8, carpet: 1.5, velour: 1.2, brick: 2.0, block: 1.6, diamond: 0.6, brushed: 1.0, rubber: 0.5, perforated: 0.4, snow: 1.6 };
+    concrete: 3.0, hangar: 3.0, hessian: 0.8, carpet: 1.5, velour: 1.2, brick: 2.0, block: 1.6, diamond: 0.6, brushed: 1.0, rubber: 0.5, perforated: 0.4, snow: 1.6,
+    paintWood: 1.1, dented: 0.9, leather: 0.45, plasticCase: 0.6, cherry: 0.7, rosewood: 0.45, blackVeneer: 0.8, weave: 0.16 };
   function tileSet(name) { var t = TILE[name] || 1, m = setMaps(name); for (var k in m) m[k].repeat.set(1 / t, 1 / t); return name; }
   for (var sname in SETS) if (USED_SETS[sname]) tileSet(sname);
 
@@ -609,25 +678,36 @@ function build(THREE, opts) {
     var gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(60,50,40,0.10)'); gr.addColorStop(0.3, 'rgba(60,50,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   }, function (g, w, h) { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); grime(g, w, h, { n: 1500, a: 0.25, rgb: '0,0,0', blots: 8, scratches: 90, scratchRgb: '40,40,40', scratchA: 0.5 }); });
   WEAR.map.repeat.set(1 / 1.5, 1 / 1.5); WEAR.normalMap.repeat.set(1 / 1.5, 1 / 1.5);
+  /* paint (the look of the set, 2026-12-20): scuffed paint over WOOD takes ambientCG's painted-wood scan as its light and shade
+     (its grain, its brush marks and knocks, tinted by the colour) and its normal; paint over STEEL (metal >= 0.3, or o.kind
+     'metal') takes the dented-metal set; glossy plastics ('plastic') the scratched plastic's normal and roughness. Every one
+     wears at its edges and varies in tone over the stage (edgeWear). */
   function paint(name, color, rough, metal, o) {
-    o = o || {};
-    return std(name, Object.assign({ color: color, roughness: rough === undefined ? 0.55 : rough, metalness: metal || 0, map: WEAR.map, normalMap: WEAR.normalMap, normalScale: new THREE.Vector2(0.25, 0.25) }, o));
+    o = Object.assign({}, o || {});
+    var kind = o.kind || ((metal || 0) >= 0.3 ? 'metal' : 'paint'); delete o.kind;
+    var set = kind === 'metal' ? 'dented' : kind === 'plastic' ? 'plasticCase' : 'paintWood';
+    var p = Object.assign({ color: color, roughness: rough === undefined ? 0.55 : rough, metalness: metal || 0, normalScale: new THREE.Vector2(kind === 'paint' ? 0.55 : 0.4, kind === 'paint' ? 0.55 : 0.4) }, o);
+    var m = std(name, p, set);
+    if (kind === 'plastic') { m.map = null; m.aoMap = null; }        // (the plastic scan's own colour is black: its surface only)
+    return edgeWear(m, kind);
   }
-  // black flight-case laminate (fine pebble), and tolex (amp covering)
+  // (the old hand-painted laminate and tolex: no longer used — the scans above are — but still painted, because the seeded random
+  //  they draw keeps every later piece's jitter, sticker and colour where the set was checked)
   var PEBBLE = proc('pebble', [256, 256], function (g, w, h) {
     g.fillStyle = '#1b1c1e'; g.fillRect(0, 0, w, h); grime(g, w, h, { n: 3000, a: 0.12, rgb: '255,255,255', s: 2, blots: 12, blotA: 0.06, scratches: 40, scratchA: 0.18 });
   }, function (g, w, h) { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (var i = 0; i < 9000; i++) { g.fillStyle = 'rgba(' + (rnd() < 0.5 ? '0,0,0' : '255,255,255') + ',0.35)'; g.fillRect(rr(0, w), rr(0, h), 2, 2); } });
-  PEBBLE.map.repeat.set(2, 2); PEBBLE.normalMap.repeat.set(4, 4);
   var TOLEX = proc('tolex', [256, 256], function (g, w, h) {
     g.fillStyle = '#141416'; g.fillRect(0, 0, w, h); grime(g, w, h, { n: 2000, a: 0.08, rgb: '255,255,255', s: 1.5, blots: 10, blotA: 0.05, scratches: 25, scratchA: 0.15 });
   }, function (g, w, h) { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (var i = 0; i < 2500; i++) { g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.arc(rr(0, w), rr(0, h), rr(1, 3), 0, 7); g.fill(); } });
-  TOLEX.map.repeat.set(3, 3); TOLEX.normalMap.repeat.set(5, 5);
+  // a hash for the new work's own variety (never the seeded rnd(): drawing on it would move everything built after)
+  function hsh(i) { var s = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); }
 
   std('galv', { color: 0xb4b9be, roughness: 0.42, metalness: 0.75 }, 'brushed');
   std('alu', { color: 0xdfe3e7, roughness: 0.28, metalness: 0.9 }, 'brushed');
   std('chrome', { color: 0xe8ebef, roughness: 0.12, metalness: 1.0 });
-  std('steelDark', { color: 0x2a2c30, roughness: 0.45, metalness: 0.6, map: WEAR.map });
-  std('blackSteel', { color: 0x141518, roughness: 0.5, metalness: 0.45, map: WEAR.map });
+  edgeWear(std('steelDark', { color: 0x2a2c30, roughness: 0.5, metalness: 0.6, normalScale: new THREE.Vector2(0.6, 0.6) }, 'dented'), 'metal');
+  edgeWear(std('blackSteel', { color: 0x141518, roughness: 0.55, metalness: 0.45, normalScale: new THREE.Vector2(0.6, 0.6) }, 'dented'), 'metal');
+  edgeWear(mat('galv'), 'none', 0.12); edgeWear(mat('alu'), 'none', 0.1);
   std('cable', { color: 0x0e0e10, roughness: 0.5, metalness: 0 }, 'rubber');
   std('rubberBlack', { color: 0x151515, roughness: 0.85, metalness: 0 }, 'rubber');
   std('ply', { color: 0xffffff, roughness: 0.85 }, 'plywood');
@@ -641,17 +721,44 @@ function build(THREE, opts) {
   std('velourBlack', { color: 0x1a1a1e, roughness: 1, side: THREE.DoubleSide }, 'velour');
   std('rubberMat', { color: 0xffffff }, 'rubberTiles');
   std('perfGrille', { color: 0x3a3c40, roughness: 0.5, metalness: 0.6 }, 'perforated');
-  std('caseABS', { color: 0xffffff, roughness: 0.55, metalness: 0.05, map: PEBBLE.map, normalMap: PEBBLE.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) });
-  std('tolex', { color: 0xffffff, roughness: 0.7, metalness: 0, map: TOLEX.map, normalMap: TOLEX.normalMap, normalScale: new THREE.Vector2(0.6, 0.6) });
+  edgeWear(std('caseABS', { color: 0xc8c8cc, roughness: 0.75, metalness: 0.05, normalScale: new THREE.Vector2(0.7, 0.7) }, 'plasticCase'), 'plastic');   // black flight-case laminate, scratched
+  edgeWear(std('tolex', { color: 0x58585c, roughness: 0.85, metalness: 0, normalScale: new THREE.Vector2(0.9, 0.9) }, 'leather'), 'plastic');           // tolex (the amps' covering): a leather grain
+  edgeWear(mat('planksBlack'), 'none', 0.2); edgeWear(mat('ply'), 'none', 0.2); edgeWear(mat('woodWorn'), 'none', 0.18);
   std('glass', { color: 0xcfe4ee, roughness: 0.04, metalness: 0.0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
   std('lensGlass', { color: 0xfff7e0, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.6 });
   paint('paintYellow', 0xe2b21c, 0.5); paint('paintRed', 0xc22a22, 0.45); paint('paintBlue', 0x2a5db0, 0.45); paint('paintOrange', 0xe2731c, 0.5);
-  paint('paintWhite', 0xeeeee8, 0.5); paint('paintGrey', 0x8b8f94, 0.55, 0.2); paint('paintBlack', 0x1a1b1e, 0.6, 0.1); paint('paintGreen', 0x2f7a4a, 0.5);
-  paint('zamBlue', 0x2368b8, 0.32, 0.1); paint('zamWhite', 0xf0f0ec, 0.35); paint('plowOrange', 0xe8731a, 0.4, 0.1);
-  paint('woodBrown', 0x7a5634, 0.6); paint('woodDark', 0x4a2f1c, 0.5); paint('vinyl', 0x1c1c20, 0.45); paint('plasticBlue', 0x1f5fb8, 0.35); paint('plasticWhite', 0xe8e8e4, 0.4);
+  paint('paintWhite', 0xeeeee8, 0.5); paint('paintGrey', 0x8b8f94, 0.55, 0.2, { kind: 'metal' }); paint('paintBlack', 0x1a1b1e, 0.6, 0.1, { kind: 'metal' }); paint('paintGreen', 0x2f7a4a, 0.5);
+  paint('zamBlue', 0x2368b8, 0.32, 0.1, { kind: 'plastic' }); paint('zamWhite', 0xf0f0ec, 0.35, 0, { kind: 'plastic' }); paint('plowOrange', 0xe8731a, 0.4, 0.1, { kind: 'metal' });
+  paint('woodBrown', 0x7a5634, 0.6); paint('woodDark', 0x4a2f1c, 0.5); paint('vinyl', 0x1c1c20, 0.45, 0, { kind: 'plastic' }); paint('plasticBlue', 0x1f5fb8, 0.35, 0, { kind: 'plastic' }); paint('plasticWhite', 0xe8e8e4, 0.4, 0, { kind: 'plastic' });
   paint('creamBoard', 0xe9e6dc, 0.6); paint('lockerGreen', 0x3f6b5a, 0.5, 0.3); paint('brass', 0xc9a24a, 0.3, 0.9); paint('drumRed', 0x8a1d26, 0.22, 0.1, { envMapIntensity: 1.0 });
   paint('coneOrange', 0xff6a10, 0.5); paint('tapeBlack', 0x111214, 0.75);
   basic('black', { color: 0x000000 });
+  /* THE BAND'S SURFACES (the look of the set, 2026-12-20): lacquer is a clear coat over a figured wood (MeshPhysical: the coat's
+     own sharp highlight over the wood's softer one), drum heads coated film, cymbals spun bronze (the lathe's grooves as a
+     normal map, so the light runs round them in rings), keys ivory-white and gloss black. */
+  function phys(name, p, set) {
+    if (MATS[name]) return MATS[name];
+    p = Object.assign({}, p); if (set) { var maps = setMaps(set); for (var k in maps) p[k] = maps[k]; }
+    if (envMap) { p.envMap = envMap; if (p.envMapIntensity === undefined) p.envMapIntensity = 0.9; }
+    var m = new THREE.MeshPhysicalMaterial(p); m.name = 'understudy: ' + name; MATS[name] = keep(m); return m;
+  }
+  var GROOVES = proc('cymbalGrooves', [16, 512], function (g, w, h) {         // along the lathe's profile (v): fine rings, hammer marks
+    for (var y = 0; y < h; y++) { var v = 150 + 60 * Math.sin(y * 1.9) * Math.sin(y * 0.37) + (hsh(y) - 0.5) * 50; g.fillStyle = 'rgb(' + (v | 0) + ',' + (v | 0) + ',' + (v | 0) + ')'; g.fillRect(0, y, w, 1); }
+  }, function (g, w, h) { for (var y = 0; y < h; y++) { var v = 128 + 70 * Math.sin(y * 1.9) + (hsh(y + 999) - 0.5) * 40; g.fillStyle = 'rgb(' + (v | 0) + ',' + (v | 0) + ',' + (v | 0) + ')'; g.fillRect(0, y, w, 1); } });
+  GROOVES.normalMap.repeat.set(1, 1);
+  phys('drumShell', { color: 0x9a1420, roughness: 0.38, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.06, normalScale: new THREE.Vector2(0.15, 0.15), envMapIntensity: 1.1 }, 'cherry');
+  phys('lacquerBlack', { color: 0x4a4a52, roughness: 0.35, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.05, normalScale: new THREE.Vector2(0.1, 0.1), envMapIntensity: 1.1 }, 'blackVeneer');
+  phys('nordRed', { color: 0xc0141a, roughness: 0.3, metalness: 0.0, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 1.0 });
+  edgeWear(std('drumHeadCoated', { color: 0xeeeae0, roughness: 0.62, metalness: 0, normalScale: new THREE.Vector2(0.25, 0.25) }, 'weave'), 'none', 0.08);
+  MATS.drumHeadCoated.map = null;                                              // (the weave's normal only: a coated head's fine tooth)
+  std('cymbal', { color: 0xd8a54a, roughness: 0.75, metalness: 1.0, roughnessMap: GROOVES.map, normalMap: GROOVES.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), envMapIntensity: 1.3 });
+  std('keyWhite', { color: 0xf1ede2, roughness: 0.28, metalness: 0, envMapIntensity: 0.7 });
+  std('keyBlack', { color: 0x0c0c0e, roughness: 0.18, metalness: 0, envMapIntensity: 1.0 });
+  edgeWear(std('kbBody', { color: 0x2a2a2e, roughness: 0.5, metalness: 0.1, normalScale: new THREE.Vector2(0.4, 0.4) }, 'plasticCase'), 'plastic');
+  edgeWear(std('maple', { color: 0xe6c28a, roughness: 0.4, metalness: 0, envMapIntensity: 0.8 }, 'cherry'), 'none', 0.1);
+  std('rosewood', { color: 0xffffff, roughness: 0.55, metalness: 0 }, 'rosewood');
+  MATS.nickel = mat('chrome');                                                 // (one material: one draw fewer in each act's merge)
+  std('grilleWeave', { color: 0x4a4a4e, roughness: 0.95, metalness: 0, normalScale: new THREE.Vector2(1.2, 1.2) }, 'weave');
 
   /* ================================================================ REGISTRY OF PIECES */
   function pose(o, p) { if (!p) return; o.position.set(p.p[0], p.p[1], p.p[2]); var r = p.r || [0, 0, 0]; o.rotation.set(r[0] * DEG, r[1] * DEG, r[2] * DEG); }
@@ -826,7 +933,7 @@ function build(THREE, opts) {
       var gr = x.createLinearGradient(0, h, 0, h * 0.6); gr.addColorStop(0, 'rgba(70,60,50,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
     });
     BOARD.map.repeat.set(1 / 2.44, 1 / 1.07); BOARD.map.offset.set(0, 0);
-    std('boardFace', { color: 0xffffff, map: BOARD.map, roughness: 0.45, normalMap: WEAR.normalMap, normalScale: new THREE.Vector2(0.15, 0.15) });
+    std('boardFace', { color: 0xffffff, map: BOARD.map, roughness: 0.45, normalMap: setMaps('plasticCase').normalMap, normalScale: new THREE.Vector2(0.3, 0.3) });   // (the HDPE's scratches: the plastic scan's surface)
     // the run: straight along z -7.5 from x -11 to 11, then a 3 m radius corner each end turning toward the house
     var runs = [];
     for (var i = 0; i < 9; i++) runs.push({ x: -11 + 2.44 * (i + 0.5) + 0.01, z: -7.5, ry: 0, w: 2.44 });
@@ -1191,9 +1298,9 @@ function build(THREE, opts) {
     mesh(g, barGeo([-0.13, -0.06, 0], [-0.13, -0.22, 0], 0.01, 5), 'blackSteel'); mesh(g, barGeo([0.13, -0.06, 0], [0.13, -0.22, 0], 0.01, 5), 'blackSteel');
     mesh(g, barGeo([-0.13, -0.06, 0], [0.13, -0.06, 0], 0.012, 5), 'blackSteel');
     var head = grp(g, 'head', 0, -0.22, 0); head.rotation.x = tilt || 0;
-    PARBODY = PARBODY || lathe('par64', [[0.05, 0.22], [0.09, 0.2], [0.11, 0.1], [0.115, -0.15], [0.125, -0.17], [0.125, -0.19], [0.11, -0.19]], 14);
+    PARBODY = PARBODY || lathe('par64', [[0.05, 0.22], [0.09, 0.2], [0.11, 0.1], [0.115, -0.15], [0.125, -0.17], [0.125, -0.19], [0.11, -0.19]], 10);
     mesh(head, PARBODY, o.body || 'paintBlack', 0, 0, 0, Math.PI, 0, 0);
-    mesh(head, torus(0.12, 0.012, 6, 20), 'blackSteel', 0, -0.185, 0, Math.PI / 2);         // the gel frame
+    mesh(head, torus(0.12, 0.012, 4, 14), 'blackSteel', 0, -0.185, 0, Math.PI / 2);         // the gel frame (2026-12-20: fewer facets, it is 8 m up)
     var lens = new THREE.Mesh(cached('lampDisc', function () { return new THREE.CircleGeometry(1, 20); }), lensMat);
     lens.scale.setScalar(0.105); lens.position.y = -0.19; lens.rotation.x = Math.PI / 2; lens.userData.lamp = true; head.add(lens);
     return lens;
@@ -1656,7 +1763,7 @@ function build(THREE, opts) {
 
   // ---- the amplifier wall: ten 2 x 4x12 stacks with heads.  Act One on the concert deck, plywood backs to us;
   //      Act Two on the ice, grilles to the house.  Flown out and in on two battens in the interval, turned while out.
-  var GRILLE = std('grilleFace', { color: 0xffffff, roughness: 0.9, map: proc('grilleFace', [256, 232], function (c, W, H) {
+  var GRILLE = std('grilleFace', { color: 0xffffff, roughness: 0.95, normalMap: setMaps('weave').normalMap, normalScale: new THREE.Vector2(1.4, 1.4), roughnessMap: setMaps('weave').roughnessMap, map: proc('grilleFace', [256, 232], function (c, W, H) {   // (the look of the set, 2026-12-20: the weave of real grille cloth catches the light)
     c.fillStyle = '#1b1a1c'; c.fillRect(0, 0, W, H);
     for (var y = 0; y < H; y += 2) { c.fillStyle = 'rgba(255,255,255,' + (y % 4 ? 0.03 : 0.06) + ')'; c.fillRect(0, y, W, 1); }
     for (var x = 0; x < W; x += 2) { c.fillStyle = 'rgba(0,0,0,0.12)'; c.fillRect(x, 0, 1, H); }
@@ -1680,7 +1787,7 @@ function build(THREE, opts) {
       mesh(g, rbox(0.14, 0.08, 0.01, 0.003, 1), 'chrome', 0.3, y - 1.1 - 0.3, -0.31);             // the jack plate
       // the back's own life: a screwed panel (some cabs re-skinned in black), the jacks, a speaker lead up to the head
       if (AMP_N % 3 === 1 || (AMP_N + k) % 5 === 0) mesh(g, rbox(0.82, 0.74, 0.006, 0.002, 1), 'paintBlack', 0, y - 1.1, -0.306);
-      [[-0.4, 0.36], [0, 0.36], [0.4, 0.36], [-0.4, -0.36], [0, -0.36], [0.4, -0.36], [-0.4, 0], [0.4, 0]].forEach(function (sc) { mesh(g, cyl(0.008, 0.008, 0.006, 6), 'chrome', sc[0], y - 1.1 + sc[1], -0.31, Math.PI / 2); });
+      [[-0.4, 0.36], [0, 0.36], [0.4, 0.36], [-0.4, -0.36], [0, -0.36], [0.4, -0.36], [-0.4, 0], [0.4, 0]].forEach(function (sc) { mesh(g, cyl(0.008, 0.008, 0.006, 4), 'chrome', sc[0], y - 1.1 + sc[1], -0.31, Math.PI / 2); });
       [0.27, 0.33].forEach(function (jx) { mesh(g, cyl(0.011, 0.011, 0.012, 8), 'black', jx, y - 1.1 - 0.3, -0.318, Math.PI / 2); });
       mesh(g, tube([[0.27, y - 1.1 - 0.3, -0.33], [0.29, y - 1.1 - 0.42, -0.38], [0.36, y - 1.1 + 0.2, -0.36 - k * 0.03], [0.36, 0.95, -0.3]], 0.006, 5, 14), 'cable');
       if ((AMP_N + k) % 3 === 0) decal(g, 0.12, 0.12, STICKERS[(AMP_N * 2 + k) % STICKERS.length], -0.05 + k * 0.1, y - 1.1 + 0.05, -0.312, 0, Math.PI, rr(-0.3, 0.3), { res: 260 });
@@ -1694,8 +1801,13 @@ function build(THREE, opts) {
     AMP_N++;
     // the head
     mesh(g, rbox(0.98, 0.3, 0.45, 0.025, 2), 'tolex', 0, 0.95, -0.05);
-    mesh(g, rbox(0.9, 0.14, 0.01, 0.003, 1), 'brass', 0, 0.93, 0.176);
-    for (var i = 0; i < 8; i++) mesh(g, cyl(0.018, 0.018, 0.025, 6), 'paintBlack', -0.35 + i * 0.09, 0.93, 0.19, Math.PI / 2);
+    mesh(g, rbox(0.9, 0.11, 0.01, 0.003, 1), 'brass', 0, 0.92, 0.176);
+    for (var i = 0; i < 8; i++) mesh(g, cyl(0.018, 0.018, 0.025, 6), 'paintBlack', -0.35 + i * 0.09, 0.92, 0.19, Math.PI / 2);
+    // (the look of the set, 2026-12-20: "amps with glowing valves") a vent across the head's face over its panel: the power valves'
+    // glow through the slats, the glass and the hot orange filament inside each (emissive: the stage's dimming does not touch it)
+    mesh(g, rbox(0.84, 0.05, 0.006, 0, 0), 'black', 0, 1.03, 0.177);
+    for (var vv = 0; vv < 4; vv++) mesh(g, cyl(0.011, 0.011, 0.042, 6, true), std('valveGlow', { color: 0x1a0a04, roughness: 0.1, emissive: 0xff7a26, emissiveIntensity: 2.2 }), -0.15 + vv * 0.1, 1.03, 0.18);
+    for (var sl = 0; sl < 11; sl++) mesh(g, rbox(0.01, 0.052, 0.008, 0, 0), 'blackSteel', -0.4 + sl * 0.08, 1.03, 0.19);
     mesh(g, sph(0.012, 8, 6), basic('ampJewel', { color: 0xff2a10, toneMapped: false }), 0.41, 0.93, 0.185);
     mesh(g, rbox(0.3, 0.03, 0.04, 0.01, 1), 'blackSteel', 0, 1.115, -0.05);
     decal(g, 0.36, 0.08, words('THUNDERHEAD', '#d9d2c0', null, '"Brush Script MT", "Segoe Script", cursive', { weight: 'italic bold', wear: false }), 0, 0.33, 0.315, 0, 0, 0, { res: 500 });
@@ -1749,7 +1861,13 @@ function build(THREE, opts) {
     };
     var front = decalMat(W, H, paintFront, { opaque: true, res: 110 }); front.side = THREE.FrontSide; front.polygonOffset = false;
     var back = std('banner back', { map: front.map, color: 0x9a968c, roughness: 0.8, side: THREE.BackSide });
-    mesh(g, geo, front, 0, 0, 0); mesh(g, geo, back, 0, 0, 0);
+    // (the look of the set, 2026-12-20) printed vinyl that moves: tied to its pipe along the top, its hem swinging, more while it is
+    // flown (its own speed off the timeline: a pure function of the interval's seconds) and settling after; the ripples run on the
+    // page's show clock (api.setShowTime)
+    var BU = api.bannerCloth = clothU(0.5, 1.0); clothPatch(front, BU); clothPatch(back, BU); front.map.anisotropy = 8;
+    var btr = null, bsp = function (T) { var a = sample(btr, T - 0.5).p, b = sample(btr, T + 0.5).p; return Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); };
+    atT(function (T) { btr = btr || api.pieces.banner.track; if (!btr) return; var s = Math.max(bsp(T), 0.6 * bsp(T - 2), 0.35 * bsp(T - 4), 0.18 * bsp(T - 6)); BU.uCsway.value = 0.15 + Math.min(1.6, s * 1.4); BU.uCmove.value = Math.min(1, s * 0.6); });
+    mesh(g, geo, front, 0, 0, 0).userData.live = true; mesh(g, geo, back, 0, 0, 0).userData.live = true;   // (live: never merged out of its own frame, where the cloth's numbers are)
     mesh(g, cyl(0.024, 0.024, 10.2, 10), 'blackSteel', 0, 0.62, 0, 0, 0, Math.PI / 2);                 // its pipe
     for (var k = 0; k <= 9; k++) mesh(g, tube([[-W / 2 + k * W / 9, 0.48, 0], [-W / 2 + k * W / 9, 0.6, 0.02]], 0.004, 4, 3), 'cable');
     [-4.2, 4.2].forEach(function (lx) { mesh(g, cyl(0.004, 0.004, 14, 4, true), 'blackSteel', lx, 7.6, 0); });
@@ -2294,22 +2412,101 @@ function build(THREE, opts) {
   }
 
   // ---- the drum riser and its kit (one rolling unit): black carpet, a logo skirt, shells, hardware, cymbals
-  var DRUM_SHELL = null;
-  function drumShell(parent, r, h, x, y, z, rx, rz) {
-    var g = grp(parent, 'drum', x, y, z); g.rotation.set(rx || 0, 0, rz || 0);
-    mesh(g, cyl(r, r, h, 28, true), 'drumRed', 0, 0, 0);
-    [-1, 1].forEach(function (s) {
-      mesh(g, torus(r + 0.004, 0.008, 6, 28), 'chrome', 0, s * h / 2, 0, Math.PI / 2);
-      var head = mesh(g, cyl(r - 0.002, r - 0.002, 0.002, 28), std('drumHead', { color: 0xf2efe6, roughness: 0.6 }), 0, s * (h / 2 - 0.004), 0);
+  /* THE KIT, BUILT AS A KIT (the look of the set, 2026-12-20: "a full drum kit with cymbals that shake when hit"; there is no
+     CC0 kit anywhere, so by hand): each shell is lathed (its bearing edges rolled in), lacquered (a clear coat over figured
+     wood), between two triple-flange hoops (the kick's are wood, with claw hooks); tube lugs with a tension rod above and below
+     each; coated batter heads, clear-ish resonant ones.  The batter heads of all of them are ONE live mesh whose vertex shader
+     dimples each head when its drum is struck; each cymbal is a lathed B20 profile (bell, bow, edge) spun with grooves, on a
+     real stand (tripod, braced legs, tubes, a boom, a tilter with felts and a wing nut), and rocks on its felt when struck.
+     What strikes what, and when, is the song's own beat grid (api.setBeat, from the page's uairBeat): a pure function of the
+     show clock, so a seek lands every cymbal where playing would. */
+  function latheM(key, pts, seg) {                                      // a lathe with its UVs in metres (u round, v along the profile)
+    return cached('lm' + key, function () {
+      var g = new THREE.LatheGeometry(pts.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), seg || 24), uv = g.attributes.uv, P_ = g.attributes.position;
+      var len = [0]; for (var i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      var rmax = 0; pts.forEach(function (p) { rmax = Math.max(rmax, p[0]); });
+      for (var j = 0; j < uv.count; j++) { var pi = Math.round(uv.getY(j) * (pts.length - 1)); uv.setXY(j, uv.getX(j) * Math.PI * 2 * rmax, len[Math.min(pts.length - 1, pi)]); }
+      return g;
     });
-    var lugs = Math.max(6, Math.round(r * 40));
-    for (var i = 0; i < lugs; i++) { var a = i / lugs * Math.PI * 2; mesh(g, rbox(0.016, h * 0.5, 0.02, 0.006, 1), 'chrome', Math.cos(a) * (r + 0.01), 0, Math.sin(a) * (r + 0.01), 0, -a, 0); }
+  }
+  std('drumHead', { color: 0xf2efe6, roughness: 0.6 });                     // (the gong's beater, the timpani, the kick pedal)
+  var KIT = { uHead: { value: [0, 0, 0, 0, 0] }, heads: null, beat: null };
+  var HEADS = [];                                                           // the batter heads: { m4 (in the kit's frame), r, id }
+  function drumShell(parent, r, h, x, y, z, rx, rz, o) {
+    o = o || {};
+    var g = grp(parent, 'drum', x, y, z); g.rotation.set(rx || 0, 0, rz || 0);
+    var e = 0.006;                                                           // the shell's wall
+    mesh(g, latheM('shell' + r + ',' + h, [[r - e, -h / 2 + 0.004], [r - 0.0015, -h / 2], [r, -h / 2 + 0.003], [r, h / 2 - 0.003], [r - 0.0015, h / 2], [r - e, h / 2 - 0.004]], 36), o.shell || 'drumShell', 0, 0, 0);
+    var nl = o.lugs || Math.max(6, Math.round(r * 36) & ~1);
+    [-1, 1].forEach(function (s) {
+      var hy = s * (h / 2 + 0.004);
+      if (o.wood) { mesh(g, latheM('whoop' + r, [[r - 0.004, -0.014], [r + 0.012, -0.014], [r + 0.014, 0.0], [r + 0.012, 0.014], [r - 0.004, 0.014]], 28), 'lacquerBlack', 0, hy, 0); mesh(g, torus(r + 0.013, 0.0025, 4, 36), 'chrome', 0, hy, 0, Math.PI / 2); }
+      else { mesh(g, latheM('hoop' + r, [[r - 0.002, -0.008], [r + 0.007, -0.008], [r + 0.009, -0.002], [r + 0.004, 0.012], [r + 0.001, 0.012], [r - 0.002, -0.002]], 28), 'chrome', 0, hy, 0, s < 0 ? Math.PI : 0); }
+      // the heads: the resonant (s -1) is part of the shell; the batter (s +1) joins the kit's live head mesh
+      if (s < 0 || o.noBatter) mesh(g, cyl(r - 0.001, r - 0.001, 0.0015, 28), 'drumHead', 0, s * (h / 2 + 0.001), 0);
+      else HEADS.push({ g: g, y: h / 2 + 0.001, r: r - 0.001, id: o.id || 0 });
+      for (var i = 0; i < nl; i++) {                                         // a tension rod from the hoop down to its lug (and the claw on a wood hoop)
+        var a = (i + 0.5) / nl * Math.PI * 2, cx = Math.cos(a) * (r + 0.016), cz = Math.sin(a) * (r + 0.016);
+        mesh(g, cyl(0.0032, 0.0032, 0.034, 4, true), 'chrome', cx, s * (h / 2 - 0.012), cz);
+        if (o.wood) mesh(g, rbox(0.012, 0.03, 0.01, 0, 0), 'chrome', Math.cos(a) * (r + 0.011), s * (h / 2 - 0.004), Math.sin(a) * (r + 0.011), 0, -a, 0);
+      }
+    });
+    for (var j = 0; j < nl; j++) {                                           // the lugs: one long tube lug on a shallow drum, a pair on a deep one
+      var b = (j + 0.5) / nl * Math.PI * 2, lx = Math.cos(b) * (r + 0.012), lz = Math.sin(b) * (r + 0.012);
+      if (h < 0.25) mesh(g, cyl(0.009, 0.009, Math.min(h - 0.05, 0.11), 6, true), 'chrome', lx, 0, lz);
+      else [-1, 1].forEach(function (s2) { mesh(g, cyl(0.009, 0.009, 0.06, 6, true), 'chrome', lx, s2 * (h / 2 - 0.06), lz); });
+    }
+    if (o.badge !== false) mesh(g, rbox(0.03, 0.04, 0.004, 0.002, 1), 'brass', Math.cos(-0.2) * (r + 0.002), 0, Math.sin(-0.2) * (r + 0.002), 0, Math.PI / 2 + 0.2, 0);   // the maker's badge
     return g;
   }
-  function cymbal(parent, r, x, y, z, tilt, stand) {
-    var c = mesh(parent, lathe('cym2' + r, [[0.005, 0.02], [0.05, 0.012], [r * 0.3, 0.004], [r, -0.012], [r * 0.98, -0.016], [r * 0.3, -0.0], [0.05, 0.008], [0.005, 0.016]], 32), 'brass', x, y, z, tilt || 0.15, 0, rr(-0.2, 0.2));
-    if (stand !== false) { mesh(parent, cyl(0.011, 0.011, y - 0.02, 8), 'chrome', x, y / 2, z); for (var i = 0; i < 3; i++) { var a = i * 2.094; mesh(parent, barGeo([x, 0.25, z], [x + Math.cos(a) * 0.3, 0.01, z + Math.sin(a) * 0.3], 0.008, 5), 'chrome'); } }
+  // a cymbal's profile: bell, bow and a thin edge, top and underside (r: radius; bell: its radius; k: how much it is cupped)
+  function cymProfile(r, bell, k, china) {
+    var top = [[0.006, 0.032 * k], [bell * 0.85, 0.024 * k], [bell * 1.05, 0.009 * k], [r * 0.6, 0.004 * k], [r * 0.9, -0.006 * k], [r, china ? 0.012 : -0.011 * k]];
+    var t = 0.0016, out = top.slice();
+    for (var i = top.length - 1; i >= 0; i--) out.push([Math.max(0.006, top[i][0] - (i === top.length - 1 ? 0.0008 : 0)), top[i][1] - (i >= 3 ? t : 0.0028)]);
+    return out.reverse();                                                   // (wound underside-out, top-in: the lathe's normals face out)
+  }
+  var CYMS = [];                                                            // { g (the live pivot group), q0 (rest), axis, A, kind }
+  // a cymbal on its stand: the cymbal pivots on its felt at (x, y, z); a boom when `boom` (a point the stand's top is at)
+  function cymbal(parent, r, x, y, z, tilt, o) {
+    o = o || {};
+    var spin = o.jitter === undefined ? rr(-0.2, 0.2) : o.jitter;           // (one draw on the seeded random, as the old cymbal: the set behind keeps its places)
+    var moves = o.A !== 0;                                                  // (one that never moves — the hats' bottom — merges with the kit: one draw fewer)
+    var pv = grp(parent, 'cymbal pivot', x, y, z); pv.rotation.set(tilt || 0.15, 0, spin); pv.userData.live = moves;
+    var c = mesh(pv, latheM('cym3' + r + (o.china ? 'c' : ''), cymProfile(r, o.bell || r * 0.3, o.cup || 1, o.china), 32), 'cymbal', 0, 0, 0, o.china ? Math.PI : 0);
+    c.userData.live = moves;
+    if (moves) CYMS.push({ g: pv, q0: pv.quaternion.clone(), kind: o.kind || 'crash', A: o.A || 0.16, phase: hsh(CYMS.length * 7.1) * 6.28 });
+    // the felts, the sleeve and the wing nut (they stay: the cymbal rocks on them)
+    mesh(parent, cyl(0.018, 0.018, 0.012, 8), 'rubberBlack', x, y - 0.012, z); mesh(parent, cyl(0.016, 0.016, 0.01, 8), 'rubberBlack', x, y + 0.03, z);
+    mesh(parent, lathe('wingnut', [[0.003, -0.006], [0.009, -0.005], [0.01, 0.004], [0.003, 0.008]], 8), 'chrome', x, y + 0.04, z); mesh(parent, rbox(0.032, 0.012, 0.003, 0.0015, 1), 'chrome', x, y + 0.045, z);
+    if (o.stand === false) return c;
+    // the stand: a tripod of flat-braced legs, a lower tube, a memory lock, an upper tube, a tilter (and a boom arm)
+    var top = o.boom || [x, y - 0.02, z], sx = top[0] + (o.foot ? o.foot[0] : 0), sz = top[2] + (o.foot ? o.foot[1] : 0), hb = o.boom ? top[1] - 0.12 : top[1];
+    mesh(parent, cyl(0.0125, 0.0125, 0.5, 8, true), 'chrome', sx, 0.3, sz); mesh(parent, cyl(0.016, 0.016, 0.04, 8), 'blackSteel', sx, 0.56, sz);
+    mesh(parent, barGeo([sx, 0.56, sz], [sx, hb, sz], 0.0095, 8), 'chrome');
+    mesh(parent, cyl(0.015, 0.015, 0.035, 8), 'blackSteel', sx, 0.12, sz);
+    for (var i = 0; i < 3; i++) { var a = i * 2.094 + spin, fx = sx + Math.cos(a) * 0.3, fz = sz + Math.sin(a) * 0.3;
+      mesh(parent, barGeo([sx, 0.14, sz], [fx, 0.02, fz], 0.009, 6), 'chrome'); mesh(parent, barGeo([sx, 0.28, sz], [sx + Math.cos(a) * 0.15, 0.08, sz + Math.sin(a) * 0.15], 0.005, 5), 'chrome');
+      mesh(parent, cyl(0.012, 0.014, 0.022, 6), 'rubberBlack', fx, 0.011, fz); }
+    if (o.boom) { mesh(parent, cyl(0.02, 0.02, 0.05, 8), 'blackSteel', sx, hb, sz); mesh(parent, barGeo([sx, hb, sz], [x, y - 0.03, z], 0.0085, 6), 'chrome'); mesh(parent, cyl(0.022, 0.022, 0.05, 8), 'blackSteel', sx - (x - sx) * 0.25, hb - (y - hb) * 0.25, sz - (z - sz) * 0.25); }   // its counterweight
+    mesh(parent, rbox(0.03, 0.03, 0.03, 0, 0), 'blackSteel', x, y - 0.035, z);   // the tilter
     return c;
+  }
+  // the kit's strikes: [what, the beats of its pattern] — periodic { per, offs } or on chosen bars { every, at, off } (4/4)
+  var KIT_HITS = { kick: { per: 4, offs: [0, 2, 2.5] }, snare: { per: 4, offs: [1, 3] }, hat: { per: 0.5, offs: [0] }, ride: { per: 1, offs: [0], odd: true },
+    crashL: { every: 4, at: 0, off: 0 }, crashR: { every: 8, at: 4, off: 0 }, china: { every: 8, at: 7, off: 3.5 }, splash: { every: 16, at: 10, off: 1.5 },
+    tom1: { every: 4, at: 3, off: 3.0 }, tom2: { every: 4, at: 3, off: 3.25 }, floor: { every: 4, at: 3, off: 3.5 } };
+  var KIT_ENERGY = { 'und-10': 0.75, 'und-11': 1, 'und-12': 0.9, 'und-13': 0.6, 'und-14': 1.1, 'und-15': 1.1, 'und-16': 1, 'und-17': 0.65, 'und-18': 0.8, 'und-19': 1.1 };
+  function hitsAgo(b, s, n) {                                                // the last n strikes of a pattern, in beats ago (b: beats since the song's first)
+    var out = [], i, j;
+    if (b < 0) return out;
+    if (s.per) {
+      for (i = 0; i < s.offs.length; i++) { var base = Math.floor((b - s.offs[i]) / s.per); for (j = 0; j < 3; j++) { var hb = (base - j) * s.per + s.offs[i]; if (hb >= 0 && hb <= b && (!s.odd || Math.floor(hb / 32) % 2 === 1)) out.push(b - hb); } }
+      return out.sort(function (p, q) { return p - q; }).slice(0, n);
+    }
+    var n0 = Math.floor(b / 4);
+    for (i = 0; i < 40 && out.length < n; i++) { var bar = n0 - i; if (bar < 0) break; if (((bar % s.every) + s.every) % s.every !== s.at) continue; var hb2 = bar * 4 + s.off; if (hb2 <= b) out.push(b - hb2); }
+    return out;
   }
   (function () {
     var pc = piece('drum-kit', null, P(0, 0, -3.0)), g = pc.group;
@@ -2323,17 +2520,53 @@ function build(THREE, opts) {
     [-1, 1].forEach(function (s) { decal(g, 2.15, 0.42, words('', '#000', '#0b0c10', FONT_BOLD, { wear: false }), s * 1.302, 0.3, 0, 0, s * Math.PI / 2, 0, { opaque: true }); });
     var y0 = 0.6, k = grp(g, 'kit', 0, y0, 0.25);
     // the kick, on its side, its front head printed
-    var kick = drumShell(k, 0.28, 0.42, 0, 0.29, 0.4, Math.PI / 2, 0);
-    decal(k, 0.5, 0.5, function (x, w, h) { x.fillStyle = '#f2efe6'; x.beginPath(); x.arc(w / 2, h / 2, w / 2, 0, 7); x.fill(); x.fillStyle = '#7a1f2b'; fitText(x, 'WINTER', w / 2, h * 0.36, w * 0.62, h * 0.2, FONT_BOLD); fitText(x, 'THUNDER', w / 2, h * 0.56, w * 0.7, h * 0.2, FONT_BOLD); x.fillStyle = '#222'; fitText(x, 'TRANS-SASKATCHEWAN ORCHESTRA', w / 2, h * 0.74, w * 0.7, h * 0.07, FONT_NARROW); }, 0, 0.29, 0.615, 0, 0, 0, { res: 600 });
-    drumShell(k, 0.18, 0.14, -0.45, 0.62, 0.05, 0.1, 0);           // snare
-    drumShell(k, 0.15, 0.2, -0.2, 0.82, 0.3, 0.35, 0);             // rack toms
-    drumShell(k, 0.17, 0.22, 0.22, 0.82, 0.3, 0.35, 0);
-    drumShell(k, 0.2, 0.4, 0.62, 0.45, -0.05, 0, 0);               // floor tom
-    [[0.55, 0.12], [0.62, 0.0], [0.55, -0.2]].forEach(function (l) { mesh(k, cyl(0.009, 0.009, 0.25, 6), 'chrome', l[0] + 0.15, 0.12, l[1]); });
-    mesh(k, cyl(0.011, 0.011, 0.62, 8), 'chrome', -0.45, 0.3, 0.05);
-    cymbal(k, 0.23, -0.78, 1.18, 0.2, 0.25); cymbal(k, 0.26, 0.82, 1.22, 0.15, -0.2); cymbal(k, 0.3, 0.55, 1.35, -0.35, -0.12);
-    // the hi-hat: two cymbals on one stand
-    cymbal(k, 0.18, -0.78, 0.86, -0.15, 0.0); cymbal(k, 0.18, -0.78, 0.84, -0.15, 0.0, false);
+    var kick = drumShell(k, 0.28, 0.42, 0, 0.29, 0.4, -Math.PI / 2, 0, { wood: true, id: 0, lugs: 10 });   // (turned so its batter, the live head, faces the drummer; the printed reso to the house)
+    decal(k, 0.5, 0.5, function (x, w, h) { x.fillStyle = '#f2efe6'; x.beginPath(); x.arc(w / 2, h / 2, w / 2, 0, 7); x.fill(); x.fillStyle = '#7a1f2b'; fitText(x, 'WINTER', w / 2, h * 0.36, w * 0.62, h * 0.2, FONT_BOLD); fitText(x, 'THUNDER', w / 2, h * 0.56, w * 0.7, h * 0.2, FONT_BOLD); x.fillStyle = '#222'; fitText(x, 'TRANS-SASKATCHEWAN ORCHESTRA', w / 2, h * 0.74, w * 0.7, h * 0.07, FONT_NARROW); }, 0, 0.29, 0.616, 0, 0, 0, { res: 600 });
+    [-1, 1].forEach(function (s) { mesh(k, barGeo([s * 0.27, 0.22, 0.5], [s * 0.42, 0.012, 0.58], 0.008, 6), 'chrome'); mesh(k, sph(0.013, 8, 5), 'rubberBlack', s * 0.42, 0.012, 0.58); });   // the kick's spurs
+    var snare = drumShell(k, 0.178, 0.14, -0.45, 0.62, 0.05, 0.1, 0, { id: 1, lugs: 10, shell: 'lacquerBlack' });   // snare: black lacquer, ten lugs, its throw-off and the wires under
+    mesh(snare, rbox(0.03, 0.05, 0.02, 0.006, 1), 'chrome', 0.0, -0.01, 0.19); mesh(snare, rbox(0.006, 0.03, 0.008, 0.002, 1), 'blackSteel', 0.0, 0.01, 0.204);
+    for (var sw = 0; sw < 9; sw++) mesh(snare, cyl(0.0007, 0.0007, 0.26, 3, true), 'nickel', -0.04 + sw * 0.01, -0.073, 0, Math.PI / 2, 0, 0);
+    drumShell(k, 0.15, 0.2, -0.2, 0.82, 0.3, 0.35, 0, { id: 2 });             // rack toms (12" and 13"), on a holder from the kick
+    drumShell(k, 0.17, 0.22, 0.22, 0.82, 0.3, 0.35, 0, { id: 3 });
+    drumShell(k, 0.2, 0.4, 0.62, 0.45, -0.05, 0, 0, { id: 4 });               // floor tom (16") on three legs
+    [[0.55, 0.12], [0.62, 0.0], [0.55, -0.2]].forEach(function (l) { var lx = l[0] + 0.15, lz = l[1]; mesh(k, barGeo([lx, 0.36, lz], [lx + 0.03, 0.01, lz + (lz > 0 ? 0.02 : -0.02)], 0.0075, 8), 'chrome'); mesh(k, rbox(0.03, 0.035, 0.03, 0.008, 1), 'blackSteel', lx, 0.36, lz); mesh(k, sph(0.012, 8, 5), 'rubberBlack', lx + 0.03, 0.012, lz + (lz > 0 ? 0.02 : -0.02)); });
+    mesh(k, cyl(0.0125, 0.0125, 0.36, 10), 'chrome', -0.45, 0.33, 0.05); mesh(k, cyl(0.016, 0.016, 0.03, 10), 'blackSteel', -0.45, 0.5, 0.05);   // the snare's basket stand
+    for (var sa2 = 0; sa2 < 3; sa2++) { var ab = sa2 * 2.094 + 0.4; mesh(k, barGeo([-0.45, 0.52, 0.05], [-0.45 + Math.cos(ab) * 0.15, 0.545, 0.05 + Math.sin(ab) * 0.15], 0.006, 6), 'chrome'); mesh(k, rbox(0.02, 0.02, 0.02, 0.006, 1), 'rubberBlack', -0.45 + Math.cos(ab) * 0.15, 0.55, 0.05 + Math.sin(ab) * 0.15); }
+    mesh(k, rbox(0.06, 0.05, 0.05, 0.012, 1), 'blackSteel', 0, 0.62, 0.36);   // the tom holder on the kick
+    // the cymbals: hats (left of the snare, on their own stand and pedal), two crashes on booms, a ride over the floor tom, a china
+    // and a splash high up (each rocks on its felt; the china hangs upside down)
+    cymbal(k, 0.23, -0.62, 1.3, 0.45, 0.28, { kind: 'crashL', A: 0.2, boom: [-0.95, 1.18, 0.3] });
+    cymbal(k, 0.25, 0.5, 1.38, 0.55, 0.3, { kind: 'crashR', A: 0.2, boom: [0.98, 1.25, 0.35] });
+    cymbal(k, 0.3, 0.95, 1.1, 0.1, -0.12, { kind: 'ride', A: 0.05, boom: [1.2, 1.0, 0.25] });
+    cymbal(k, 0.178, -0.78, 0.9, -0.15, 0.02, { kind: 'hat', A: 0.02 });   // the hi-hat: the top cymbal over the bottom (one stand)
+    cymbal(k, 0.178, -0.78, 0.875, -0.15, 0.0, { stand: false, kind: 'hatLow', A: 0.0 });
+    cymbal(k, 0.2, 1.05, 1.42, -0.25, -0.2, { kind: 'china', A: 0.18, china: true, jitter: 0.1, boom: [1.25, 1.3, -0.4] });
+    cymbal(k, 0.13, -0.12, 1.22, 0.6, 0.35, { kind: 'splash', A: 0.24, jitter: -0.15, cup: 1.3, boom: [-0.3, 1.1, 0.42] });
+    mesh(k, cyl(0.0045, 0.0045, 0.86, 6), 'chrome', -0.78, 0.45, -0.15); mesh(k, cyl(0.03, 0.03, 0.02, 10), 'blackSteel', -0.78, 0.92, -0.15);   // the hats' pull rod and clutch
+    // the batter heads: one live mesh (the kit's frame), each head a lathed disc with rings (so it can dimple); per-vertex [drum, radius]
+    (function () {
+      k.updateMatrixWorld(true); var inv = new THREE.Matrix4().copy(k.matrixWorld).invert(), parts = [];
+      HEADS.forEach(function (H) {
+        var d = new THREE.LatheGeometry([0, 0.35, 0.65, 0.88, 0.97, 1].map(function (f, i) { return new THREE.Vector2(f * H.r, f > 0.96 ? -0.003 : 0); }).reverse(), 32).toNonIndexed();
+        var m4 = new THREE.Matrix4().multiplyMatrices(inv, H.g.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(0, H.y, 0));
+        if (H.flip) m4.multiply(new THREE.Matrix4().makeRotationX(Math.PI));
+        var P_ = d.attributes.position, hit = new Float32Array(P_.count * 2);
+        for (var i = 0; i < P_.count; i++) { hit[i * 2] = H.id; hit[i * 2 + 1] = Math.hypot(P_.getX(i), P_.getZ(i)) / H.r; }
+        d.applyMatrix4(m4); d.setAttribute('aHit', new THREE.BufferAttribute(hit, 2)); parts.push(d);
+      });
+      var nV = 0; parts.forEach(function (d) { nV += d.attributes.position.count; });
+      var hits = new Float32Array(nV * 2), o2 = 0; parts.forEach(function (d) { hits.set(d.attributes.aHit.array, o2); o2 += d.attributes.aHit.array.length; });
+      var G = mergeGeos(parts); G.setAttribute('aHit', new THREE.BufferAttribute(hits, 2));
+      var hm = keep(new THREE.MeshStandardMaterial({ color: 0xf0ece2, roughness: 0.6, metalness: 0, side: THREE.DoubleSide, envMap: envMap, envMapIntensity: 0.4, normalMap: setMaps('weave').normalMap, normalScale: new THREE.Vector2(0.2, 0.2) })); hm.name = 'understudy: drum heads (live)';
+      hm.onBeforeCompile = function (sh) {
+        sh.uniforms.uHead = KIT.uHead;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aHit; uniform float uHead[5];')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\n{ int hi = int(aHit.x + 0.5); float hd = hi == 0 ? uHead[0] : hi == 1 ? uHead[1] : hi == 2 ? uHead[2] : hi == 3 ? uHead[3] : uHead[4];\n  transformed -= normal * hd * (1.0 - aHit.y * aHit.y); }');
+      };
+      hm.customProgramCacheKey = function () { return 'understudy-drumheads'; };
+      var hmesh = new THREE.Mesh(G, hm); hmesh.name = 'drum heads (live)'; hmesh.userData.live = true; k.add(hmesh);
+      KIT.heads = hmesh;
+    })();
     // the throne, the stool's vinyl top
     mesh(k, cyl(0.17, 0.16, 0.09, 20), 'vinyl', 0, 0.55, -0.5); mesh(k, cyl(0.02, 0.02, 0.5, 8), 'chrome', 0, 0.27, -0.5);
     for (var i = 0; i < 3; i++) { var a = i * 2.094 + 0.5; mesh(k, barGeo([0, 0.15, -0.5], [Math.cos(a) * 0.28, 0.01, -0.5 + Math.sin(a) * 0.28], 0.01, 5), 'chrome'); }
@@ -2370,7 +2603,48 @@ function build(THREE, opts) {
     // upstage end, down the wing and along the old lane to its place (world metres)
     wRoute('drum-kit', mm('7:30'), [[94.65, 8.9], [94.65, 10.55], [88.8, 10.55], [88.8, 8.51], [80.0, 8.51], [77.0, 8.71]], { speed: 0.75, who: ['deck-1', 'deck-2', 'snd-a2'], how: 'rolled on from its store beyond the stage-right stair hole, round the hole\'s upstage end, on its castors, the kit set on it' });
   })();
+  /* the kit played: api.setBeat({ id, beat, bps }) each frame while a song of Act Two plays (beat: beats since its first, bps: beats
+     a second), null otherwise (everything at rest). Every strike's sway is a decaying swing of the time since it, summed over the
+     last strikes: a pure function of the beat. A cymbal rocks about the line across it from where the stick met it (the edge
+     nearest the throne), and a little about the other way, out of phase (the wobble a crash really has). */
+  var CYM_HIT = { crashL: 'crashL', crashR: 'crashR', ride: 'ride', hat: 'hat', china: 'china', splash: 'splash' };
+  var cq = new Q(), cqa = new Q(), cqb = new Q(), cax = new V3(), cbx = new V3(1, 0, 0), czx = new V3(0, 0, 1);
+  function kitPose(info) {
+    var b = info ? info.beat : -1, bps = info ? Math.max(0.5, info.bps || 2) : 2, E = info ? (KIT_ENERGY[info.id] || 0.85) : 0;
+    CYMS.forEach(function (C) {
+      var amp = 0, amp2 = 0, spec = KIT_HITS[CYM_HIT[C.kind]];
+      if (spec && info) hitsAgo(b, spec, 3).forEach(function (db) {
+        var s = db / bps, env = Math.exp(-s / (C.kind === 'hat' ? 0.25 : C.kind === 'ride' ? 0.8 : 1.15));
+        amp += C.A * E * env * Math.sin(2 * Math.PI * (C.kind === 'splash' ? 2.4 : 1.55) * s + 0.25);
+        amp2 += 0.45 * C.A * E * env * Math.sin(2 * Math.PI * 1.1 * s + 1.3 + C.phase);
+      });
+      cqa.setFromAxisAngle(cbx, amp); cqb.setFromAxisAngle(czx, amp2);
+      C.g.quaternion.copy(C.q0).multiply(cqa).multiply(cqb);
+    });
+    var H = KIT.uHead.value, names = ['kick', 'snare', 'tom1', 'tom2', 'floor'];
+    for (var i = 0; i < 5; i++) {
+      var d = 0; if (info) hitsAgo(b, KIT_HITS[names[i]], 2).forEach(function (db) { var s = db / bps; if (s < 0.5) d += (i === 0 ? 0.012 : 0.007) * E * Math.exp(-s / 0.06) * Math.cos(2 * Math.PI * (i === 0 ? 7 : 11) * s); });
+      H[i] = d;
+    }
+  }
+  api.setBeat = function (info) { KIT.beat = info || null; kitPose(KIT.beat); return api; };
+  api.kitHits = function (b, bps) { var o = {}; for (var k in KIT_HITS) o[k] = hitsAgo(b, KIT_HITS[k], 3).map(function (x) { return +(x / (bps || 2)).toFixed(3); }); return o; };   // (for checking)
+  kitPose(null);
 
+  // 88 keys, A0 at +x (the player's left: she stands at -z), every white key its own with a hair's gap, the blacks raised at
+  // the back; one geometry for the whites and one for the blacks, shared by every keyboard (merged with the rest when baked)
+  function keysGeo(white) {
+    return cached('keys88' + (white ? 'w' : 'b'), function () {
+      var parts = [], W = 0.0235, letters = 'ABCDEFG';
+      for (var i = 0; i < 52; i++) {
+        var x = (25.5 - i) * W, L = letters[i % 7], b;
+        if (white) { b = new THREE.BoxGeometry(W - 0.0013, 0.02, 0.15); b.translate(x, 0.01, 0); }
+        else if (i < 51 && L !== 'B' && L !== 'E') { b = new THREE.BoxGeometry(0.0125, 0.013, 0.095); b.translate(x - W / 2, 0.0265, 0.0275); }
+        if (b) { parts.push(b.toNonIndexed()); b.dispose(); }
+      }
+      return mergeGeos(parts);
+    });
+  }
   // ---- the keyboard risers: an X-stand, two keyboards, a stool, a laptop glowing
   function keysRig(id, x, from, lane) {
     var pc = piece(id, null, P(x, 0, -2.6)), g = pc.group;
@@ -2379,16 +2653,26 @@ function build(THREE, opts) {
     var y = 0.3;
     // the X-stand (two tubes crossed) and two tiers
     [-0.35, 0.35].forEach(function (sx) { mesh(g, barGeo([sx, y, -0.15], [sx, y + 0.85, 0.15], 0.016, 8), 'paintBlack'); mesh(g, barGeo([sx, y, 0.15], [sx, y + 0.85, -0.15], 0.016, 8), 'paintBlack'); });
-    var keysTex = proc('keys', [512, 64], function (c, W, H) {
-      c.fillStyle = '#f4f1ea'; c.fillRect(0, 0, W, H); c.strokeStyle = '#555'; for (var i = 0; i < 52; i++) { c.beginPath(); c.moveTo(i * W / 52, 0); c.lineTo(i * W / 52, H); c.stroke(); }
-      c.fillStyle = '#111'; for (i = 0; i < 52; i++) { var n = i % 7; if (n !== 2 && n !== 6) c.fillRect((i + 0.65) * W / 52, 0, W / 52 * 0.7, H * 0.62); }
-    });
+    // (the look of the set, 2026-12-20: "keyboards with keys") two 88-note boards, every key its own: whites with their gaps, the
+    // blacks raised at the back, red felt behind them, pitch and mod wheels, a lit display, knobs and buttons; a gloss-red stage
+    // piano below, a black synth above
     [[0.95, 0.38, 'NORD-ISH'], [1.12, 0.42, 'ROLAND-ISH']].forEach(function (kb, i) {
       var ky = y + kb[0], kz = i ? 0.25 : 0.0, tl = i ? 0.25 : 0.1;          // the player stands upstage (-z): keys on their side, the upper tier beyond
-      mesh(g, rbox(1.3, 0.1, 0.38, 0.02, 2), i ? 'paintBlack' : 'paintRed', 0, ky, kz, -tl);
-      var keyM = std('keysTop', { map: keysTex.map, roughness: 0.35 });
-      mesh(g, plane(1.2, 0.15), keyM, 0, ky + 0.052 - 0.1 * Math.sin(tl), kz - 0.1, -Math.PI / 2 - tl, 0, Math.PI);
-      for (var kn = 0; kn < 8; kn++) mesh(g, cyl(0.01, 0.01, 0.02, 8), 'chrome', -0.5 + kn * 0.07, ky + 0.06 + 0.1 * Math.sin(tl), kz + 0.1);
+      var body = grp(g, 'keyboard', 0, ky, kz); body.rotation.x = -tl;
+      mesh(body, rbox(1.3, 0.1, 0.38, 0.02, 2), i ? 'kbBody' : 'nordRed', 0, 0, 0);
+      [-1, 1].forEach(function (s) { mesh(body, rbox(0.04, 0.115, 0.39, 0.012, 1), i ? 'lacquerBlack' : 'kbBody', s * 0.655, 0.008, 0); });   // its end cheeks
+      // the keybed, sunk into the body on the player's side (-z): the keys, the felt behind them
+      var keys = grp(body, 'keys', -0.035, 0.035, -0.105);
+      mesh(keys, keysGeo(true), 'keyWhite', 0, 0, 0); mesh(keys, keysGeo(false), 'keyBlack', 0, 0, 0);
+      mesh(keys, rbox(1.23, 0.012, 0.012, 0.002, 1), 'paintRed', 0, 0.012, 0.083);
+            // the wheels (pitch and mod) at the left end, in their slot
+      mesh(body, rbox(0.075, 0.012, 0.13, 0.004, 1), 'black', 0.595, 0.05, -0.1);
+      [0.578, 0.612].forEach(function (wx, j) { mesh(body, cyl(0.03, 0.03, 0.018, 12), 'kbBody', wx, 0.05, -0.1 + (j ? 0.01 : -0.01), 0, 0, Math.PI / 2); });
+      // the panel: knobs (a skirt and a pointer each), buttons with their LEDs, the display
+      for (var kn = 0; kn < 9; kn++) { var kx = -0.48 + kn * 0.075; mesh(body, cyl(0.011, 0.013, 0.018, 8), 'kbBody', kx, 0.058, 0.1); mesh(body, cyl(0.0145, 0.0145, 0.003, 10, true), 'nickel', kx, 0.052, 0.1); mesh(body, rbox(0.002, 0.004, 0.01, 0, 0), 'paintWhite', kx, 0.068, 0.106); }
+      for (var bt = 0; bt < 6; bt++) { mesh(body, rbox(0.022, 0.008, 0.014, 0.003, 1), 'plasticWhite', 0.22 + bt * 0.032, 0.052, 0.05); mesh(body, rbox(0.005, 0.003, 0.005, 0, 0), std('kbLed', { color: 0x200404, emissive: 0xff3020, emissiveIntensity: 1.4 }), 0.22 + bt * 0.032, 0.054, 0.068); }
+      mesh(body, rbox(0.16, 0.004, 0.05, 0.001, 1), std('kbScreen', { color: 0x050b0c, emissive: 0x2ad0c0, emissiveIntensity: 0.8, roughness: 0.2 }), 0.3, 0.051, 0.12);
+      decal(body, 0.22, 0.04, words(kb[2], i ? '#d8d8d8' : '#f4f1ea', null, FONT_BOLD, { wear: false }), -0.5, 0.051, 0.16, -Math.PI / 2, 0, 0, { res: 400 });
     });
     mesh(g, cyl(0.17, 0.17, 0.06, 18), 'vinyl', 0, y + 0.5, -0.55); mesh(g, cyl(0.02, 0.02, 0.45, 8), 'chrome', 0, y + 0.24, -0.55);
     // a laptop on a little stand, its screen lit
@@ -2413,54 +2697,151 @@ function build(THREE, opts) {
   keysRig('keys-sr', -3.4, [-12.3, 0, -2.6], [[-6.5, 0, -2.6]]);
   keysRig('keys-sl', 3.4, [13.0, 0, -2.4], [[7.0, 0, -2.4]]);
 
-  // ---- the LED towers either side of the amplifier wall: the tour's logo, lightning and snow, alive (tick)
-  var LED = [];
+  /* ---- THE VIDEO WALL (the look of the set, 2026-12-20, the owner: "a big LED video wall behind the band in Act Two showing
+     moving graphics for each song (snow, northern lights, a train, fire), in time with the beat"). One picture, drawn by a shader
+     in the wall's own metres, shown by the big wall upstage of everything (13.2 x 7 m, flown in during the interval) and through
+     the two towers' faces where they stand in front of it. Its pixels are real: up close a grid of emitters in a black louvre
+     with the cabinets' seams every half metre; far off they average (no moire). A look per song of Act Two, chosen by the
+     song's id (VIDEO.looks); each song cross-fades from the one before over its first seconds; the beat (the page's own grid)
+     drives gusts, pulses, bolts and flames. Pure functions of the song's own clock and beat (api.setVideo): a seek lands it.
+     Its level is the lamp's (the lighting's LED level); the colour never passes 0.9 (the page's headroom pass: nothing clips).
+     No lettering on it at all. Looks: 0 snow, 1 northern lights, 2 the night train, 3 fire, 4 storm and lightning, 5 the duel
+     (fire against ice), 6 between songs (dim aurora under a slow snowflake). */
+  var VIDEO = { W: 13.2, H: 7.0, y0: 0.6, z: -7.25, pitch: 0.03,
+    looks: { 'und-10': 1, 'und-11': 0, 'und-12': 3, 'und-13': 2, 'und-14': 4, 'und-15': 4, 'und-16': 5, 'und-17': 1, 'und-18': 0, 'und-19': 3 },
+    order: ['und-10', 'und-11', 'und-12', 'und-13', 'und-14', 'und-15', 'und-16', 'und-17', 'und-18', 'und-19'], fade: 2.5, info: null };
+  var LEDU = { uTime: { value: 0 }, uBeat: { value: 0 }, uOn: { value: 0 }, uLookA: { value: 6 }, uLookB: { value: 6 }, uMix: { value: 1 }, uPitch: { value: VIDEO.pitch }, uWall: { value: new THREE.Vector2(VIDEO.W, VIDEO.H) } };
+  var LED_VS = 'uniform vec2 uOrigin; uniform vec2 uSize; varying vec2 vP;\nvoid main() { vP = uOrigin + uv * uSize; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+  var LED_FS = [
+    'uniform float uTime, uBeat, uOn, uLookA, uLookB, uMix, uPitch, uLevel; uniform vec2 uWall; varying vec2 vP;',
+    'float h21(vec2 p) { p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }',
+    'float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }',
+    'float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * n2(p); p = p * 2.03 + vec2(3.1, 1.7); a *= 0.5; } return s; }',
+    'float beatK() { return uOn * exp(-fract(max(uBeat, 0.0)) * 4.0); }',
+    'float stars(vec2 p, float t) { vec2 g = floor(p * 5.0); float r = h21(g); vec2 f = fract(p * 5.0) - 0.5 - (vec2(h21(g + 7.1), h21(g + 3.3)) - 0.5) * 0.6; return step(0.955, r) * smoothstep(0.1, 0.0, length(f)) * (0.55 + 0.45 * sin(t * 2.0 + r * 40.0)); }',
+    // snow: a blizzard over dark hills; the beat sends a gust through it
+    'vec3 lookSnow(vec2 p, float t) { vec2 q = p / uWall; vec3 c = mix(vec3(0.03, 0.07, 0.2), vec3(0.0, 0.01, 0.05), q.y);',
+    '  float hill = 0.16 + 0.06 * sin(p.x * 0.45 + 1.0) + 0.03 * sin(p.x * 1.3); c = mix(c, vec3(0.16, 0.19, 0.27) * (0.7 + 0.3 * n2(p * 2.0)), smoothstep(hill + 0.004, hill - 0.004, q.y));',
+    '  float gust = 1.0 + 2.0 * beatK();',
+    '  for (int L = 0; L < 3; L++) { float fl = float(L), sc = 1.2 + fl * 1.1;',
+    '    vec2 g = vec2(p.x * sc + t * (0.5 + 0.35 * fl) * gust + sin(t * 0.6 + fl + p.y * 0.4) * 0.5, p.y * sc + t * (1.0 + 0.6 * fl) * sc * 0.5);',
+    '    vec2 id = floor(g), f = fract(g) - 0.5 - (vec2(h21(id + fl), h21(id + fl + 9.0)) - 0.5) * 0.6;',
+    '    c += vec3(0.85, 0.9, 1.0) * step(0.45, h21(id + 4.0 + fl)) * smoothstep(0.13 - fl * 0.025, 0.0, length(f)) * (0.55 + 0.25 * fl); }',
+    '  return c; }',
+    // the northern lights: curtains hanging from a bright lower hem, green to violet, rays drifting; stars; a treeline
+    'vec3 lookAurora(vec2 p, float t) { vec2 q = p / uWall; vec3 c = mix(vec3(0.0, 0.03, 0.07), vec3(0.01, 0.0, 0.05), q.y) + vec3(stars(p, t)) * 0.7; float e = beatK();',
+    '  for (int i = 0; i < 3; i++) { float fi = float(i);',
+    '    float y0 = 0.6 + 0.09 * fi + 0.1 * (fbm(vec2(p.x * 0.11 + t * 0.025 * (1.0 + fi), fi * 3.7)) - 0.5) * 2.0 + 0.04 * sin(p.x * 0.35 + t * 0.2 + fi);',
+    '    float d = q.y - y0, curtain = smoothstep(-0.015, 0.01, d) * exp(-max(d, 0.0) * (7.0 - fi * 1.5));',
+    '    float rays = 0.35 + 0.65 * n2(vec2(p.x * 2.6 + t * (0.3 + 0.2 * fi), fi * 5.0)) * (0.6 + 0.4 * n2(vec2(p.x * 0.7 - t * 0.2, fi)));',
+    '    vec3 col = mix(vec3(0.12, 0.9, 0.45), vec3(0.55, 0.2, 0.85), clamp(d * 4.0 + fi * 0.25, 0.0, 1.0));',
+    '    c += col * curtain * rays * (0.55 + 0.35 * e) * (1.0 - 0.25 * fi); }',
+    '  float tree = 0.08 + 0.03 * n2(vec2(p.x * 2.0, 0.0)) + 0.06 * max(0.0, 1.0 - abs(fract(p.x * 1.3) * 2.0 - 1.0) * 2.2) * step(0.35, h21(vec2(floor(p.x * 1.3), 2.0)));',
+    '  return mix(vec3(0.0, 0.01, 0.015), c, smoothstep(tree - 0.003, tree + 0.003, q.y)); }',
+    // the night train: a moonlit prairie, a train of lit carriages crossing behind its headlight; the windows flare on the beat
+    'vec3 lookTrain(vec2 p, float t) { vec2 q = p / uWall; vec3 c = mix(vec3(0.05, 0.08, 0.22), vec3(0.0, 0.0, 0.05), q.y) + vec3(stars(p, t)) * 0.5; float e = beatK();',
+    '  vec2 mp = vec2(uWall.x * 0.8, uWall.y * 0.8); float md = length(p - mp); c += vec3(0.85, 0.85, 0.75) * smoothstep(0.45, 0.41, md) * (0.75 + 0.25 * n2(p * 6.0)) + vec3(0.2, 0.22, 0.3) * exp(-md * 1.1) * 0.4;',
+    '  float hill = 0.3 + 0.05 * sin(p.x * 0.3 + 2.0) + 0.03 * n2(vec2(p.x * 0.9, 0.0)); if (q.y < hill) c = vec3(0.03, 0.04, 0.08);',
+    '  float rail = 1.62; if (p.y < rail) c = mix(vec3(0.14, 0.16, 0.24), vec3(0.05, 0.06, 0.11), clamp((rail - p.y) / rail, 0.0, 1.0)) * (0.85 + 0.15 * n2(p * 3.0));',
+    '  float Lt = 17.0, head = mod(t * 2.6, uWall.x + Lt + 6.0) - 3.0, u = head - p.x, y = p.y - rail;',
+    '  c += vec3(1.0, 0.92, 0.7) * 0.5 * exp(-length(vec2(max(p.x - head, 0.0) * 0.25, (y - 0.45) * 2.0))) * step(head, p.x + 30.0) * step(-0.2, p.x - head);',
+    '  if (u > 0.0 && u < Lt && y > 0.05 && y < 1.15) { float car = u < 3.0 ? -1.0 : floor((u - 3.0) / 2.8), cu = u < 3.0 ? u : mod(u - 3.0, 2.8);',
+    '    vec3 b = vec3(0.03, 0.03, 0.05); if (cu > 2.65) b = vec3(0.0);',
+    '    if (car >= 0.0 && cu > 0.25 && cu < 2.45 && y > 0.5 && y < 0.82 && fract(cu / 0.42) < 0.72) b = vec3(1.0, 0.72, 0.32) * (0.55 + 0.35 * e) * (0.8 + 0.2 * h21(vec2(car, floor(cu / 0.42))));',
+    '    if (car < 0.0 && y > 0.95) b = vec3(0.0); if (car < 0.0 && u < 0.25 && y > 0.3 && y < 0.55) b = vec3(1.0, 0.95, 0.8);',
+    '    c = b; }',
+    '  if (y < 0.06 && y > 0.0) c = vec3(0.25, 0.25, 0.3) * (0.6 + 0.4 * step(0.5, fract(p.x * 2.0)));',
+    '  return c; }',
+    // fire: a wall of flame from the floor, pumped up by every beat, embers rising
+    'vec3 lookFire(vec2 p, float t) { vec2 q = p / uWall; float e = beatK();',
+    '  float n = fbm(vec2(p.x * 0.9, p.y * 0.5 - t * 1.6)), m = fbm(vec2(p.x * 2.2 + 5.0, p.y * 1.1 - t * 2.6));',
+    '  float heat = clamp(n * 1.35 + m * 0.65 - q.y * (1.1 - 0.35 * e) - 0.18, 0.0, 1.0), tongue = smoothstep(0.28, 0.5, heat);',
+    '  vec3 c = (vec3(0.95, 0.32, 0.05) * tongue + vec3(0.05, 0.4, 0.15) * smoothstep(0.5, 0.8, heat) + vec3(0.0, 0.15, 0.25) * smoothstep(0.75, 1.0, heat)) * (0.85 + 0.3 * e);',
+    '  c = mix(vec3(0.06, 0.005, 0.0) * (1.0 - q.y), c, tongue);',
+    '  vec2 g = vec2(p.x * 3.0, p.y * 3.0 - t * 4.0); vec2 id = floor(g); vec2 f = fract(g) - 0.5 - (vec2(h21(id), h21(id + 5.0)) - 0.5) * 0.7;',
+    '  c += vec3(1.0, 0.6, 0.2) * step(0.93, h21(id + 1.7)) * smoothstep(0.08, 0.0, length(f)) * (1.0 - q.y) * 0.9;',
+    '  return min(c, vec3(1.0, 0.85, 0.6)); }',
+    // the storm: rolling cloud, and a bolt on the bar and on the and-of-two, the clouds lit by it (never full white)
+    'vec3 lookStorm(vec2 p, float t) { vec2 q = p / uWall; float cl = fbm(p * 0.22 + vec2(t * 0.06, 0.0)); vec3 c = vec3(0.02, 0.025, 0.06) + cl * vec3(0.09, 0.1, 0.17);',
+    '  float bar = floor(uBeat / 4.0), ib = uBeat - bar * 4.0, half_ = step(2.5, ib), since = ib - 2.5 * half_, flash = uOn * exp(-since * 5.5) * step(0.0, uBeat);',
+    '  float seed = bar * 2.0 + half_, bx = (0.15 + 0.7 * h21(vec2(seed, 1.0))) * uWall.x, yy = uWall.y - p.y;',
+    '  float px = bx + (n2(vec2(yy * 0.9, seed)) - 0.5) * 2.4 + (n2(vec2(yy * 3.7, seed + 3.0)) - 0.5) * 0.6, d = abs(p.x - px), len = uWall.y * (0.55 + 0.45 * h21(vec2(seed, 5.0)));',
+    '  float on = step(yy, len), bolt = smoothstep(0.07, 0.0, d) * on, glow = exp(-d * 1.6) * on;',
+    '  c += vec3(0.72, 0.78, 1.0) * (bolt * 0.95 + glow * 0.3) * flash + vec3(0.3, 0.3, 0.5) * cl * flash * 0.7;',
+    '  return c; }',
+    'vec3 lookIdle(vec2 p, float t) { vec3 c = lookAurora(p, t * 0.5) * 0.55;',
+    '  return mix(c, lookSnow(p, t * 0.5) * 0.5, 0.3); }',
+    'vec3 look(float k, vec2 p, float t) {',
+    '  vec3 r = vec3(0.0);',
+    '  if (k < 0.5) r = lookSnow(p, t); else if (k < 1.5) r = lookAurora(p, t); else if (k < 2.5) r = lookTrain(p, t); else if (k < 3.5) r = lookFire(p, t); else if (k < 4.5) r = lookStorm(p, t);',
+    '  else if (k < 5.5) { float sx = uWall.x * 0.5 + sin(p.y * 0.8 + t * 1.2) * 0.5 + sin(t * 0.37) * 1.2; vec3 a = lookFire(p, t), b = lookSnow(p, t) * vec3(0.8, 1.0, 1.3); float w = smoothstep(-0.25, 0.25, p.x - sx); r = mix(a, b, w) + vec3(0.6, 0.5, 0.9) * exp(-abs(p.x - sx) * 6.0) * (0.3 + 0.4 * beatK()); }',
+    '  else r = lookIdle(p, t);',
+    '  return r; }',
+    'void main() {',
+    '  vec2 cell = vP / uPitch; float w = max(fwidth(cell.x), fwidth(cell.y));',
+    '  vec2 ps = mix((floor(cell) + 0.5) * uPitch, vP, smoothstep(0.45, 1.0, w));          // a pixel shows one colour; far off, the picture itself',
+    '  vec3 c = look(uLookA, ps, uTime); if (uMix < 0.999) c = mix(look(uLookB, ps, uTime), c, uMix);',
+    '  vec2 f = fract(cell) - 0.5; float em = smoothstep(0.44, 0.3, max(abs(f.x), abs(f.y)));      // the emitter in its louvre',
+    '  float mk = mix(em, 0.78, smoothstep(0.15, 0.5, w));',
+    '  vec2 cf = abs(fract(vP / 0.5 + 0.5) - 0.5); float sw = fwidth(vP.x / 0.5); float seam = (1.0 - smoothstep(0.0, max(0.004, sw), min(cf.x, cf.y))) * (1.0 - smoothstep(0.02, 0.06, sw) * 0.7);',
+    '  c = c * mk * (1.0 - 0.45 * seam) * uLevel * mix(0.55, 1.0, uOn) * 2.3 + vec3(0.012, 0.012, 0.014) * (1.0 - seam * 0.5);',
+    '  gl_FragColor = vec4(min(c, vec3(0.9)), 1.0);',
+    '#include <tonemapping_fragment>',
+    '#include <colorspace_fragment>',
+    '}'].join('\n');
+  function ledMat(origin, size) {
+    var m = new THREE.ShaderMaterial({ uniforms: Object.assign({ uOrigin: { value: new THREE.Vector2(origin[0], origin[1]) }, uSize: { value: new THREE.Vector2(size[0], size[1]) }, uLevel: { value: 1 } }, LEDU),
+      vertexShader: LED_VS, fragmentShader: LED_FS });
+    m.name = 'understudy: video wall';
+    // what the lighting engine's pools see when they land on it (it takes a material's colour as the surface's albedo; a shader has
+    // none, so a wash lit the screen like a white flat): an LED face is near black. A fresh colour each read: nothing can tint it.
+    Object.defineProperty(m, 'color', { get: function () { return new THREE.Color(0x0b0b0d); }, configurable: true });
+    return keep(m);
+  }
+  // the picture now: o = { id, t, beat, bps } while a song of Act Two plays, { t } otherwise (the show's clock), null (no show)
+  api.setVideo = function (o) { VIDEO.info = o || null; videoPose(); return api; };
+  function videoPose() {
+    var o = VIDEO.info, U = LEDU;
+    if (o && o.id && VIDEO.looks[o.id] !== undefined) {
+      var i = VIDEO.order.indexOf(o.id), prev = i > 0 ? VIDEO.looks[VIDEO.order[i - 1]] : 6;
+      U.uLookA.value = VIDEO.looks[o.id]; U.uLookB.value = prev; U.uMix.value = smooth(Math.max(0, o.t) / VIDEO.fade);
+      U.uTime.value = Math.max(0, o.t) + i * 37.3; U.uBeat.value = o.beat || 0; U.uOn.value = o.t >= 0 ? 1 : 0;
+    } else { U.uLookA.value = 6; U.uMix.value = 1; U.uOn.value = 0; U.uBeat.value = 0; U.uTime.value = o && isFinite(o.t) ? o.t : spinT; }
+  }
+  var spinT = 0;
+  // the show's clock (s) for what moves with no timeline of its own (the banner's ripples), null with the show off (its own time then)
+  api.setShowTime = function (t) { VIDEO.showT = (t === null || t === undefined || !isFinite(t)) ? null : +t; return api; };
+  onTick(function (dt) { spinT += dt; if (!VIDEO.info) videoPose(); if (api.bannerCloth) api.bannerCloth.uCt.value = VIDEO.showT !== null && VIDEO.showT !== undefined ? VIDEO.showT : spinT; });
+  // ---- the LED towers either side of the amplifier wall: windows on the video wall's picture
   function ledTower(id, x) {
     var pc = piece(id, null, P(x, 0, -6.35)), g = pc.group;
     var W = 2.0, H = 4.6;
     mesh(g, rbox(W + 0.1, H + 0.1, 0.16, 0.02, 1), 'paintBlack', 0, 0.45 + H / 2, -0.05);
-    var c = cnv(256, 588), m = new THREE.MeshBasicMaterial({ map: ctex(c, true), toneMapped: false }); keep(m);
+    // (the look of the set, 2026-12-20) its face is a window on the video wall's picture where it stands (the same shader: one
+    // picture across wall and towers, its own pixels and cabinet seams); no canvas redrawn and uploaded every frame any more
+    var m = ledMat([x - W / 2 + VIDEO.W / 2, 0.45 - VIDEO.y0], [W, H]);
     var face = mesh(g, plane(W, H), m, 0, 0.45 + H / 2, 0.035); face.userData.lamp = true; face.castShadow = false;
-    // the panel seams (a grid of 0.5 m tiles) drawn over it
-    for (var i = 1; i < 4; i++) mesh(g, rbox(0.006, H, 0.004, 0.001, 1), 'black', -W / 2 + i * 0.5, 0.45 + H / 2, 0.04);
-    for (i = 1; i < 10; i++) mesh(g, rbox(W, 0.006, 0.004, 0.001, 1), 'black', 0, 0.45 + i * 0.5, 0.04);
     // its base: two road cases it stands on; the flying bar on top
     roadCase(g, 0.9, 0.34, 0.6, { name: 'base', stencil: 'LED 1-8', casters: false, label: 'VIDEO', tape: '#9a40c0' }).position.set(-0.5, 0, 0);
     roadCase(g, 0.9, 0.34, 0.6, { name: 'base', stencil: 'LED 9-16', casters: false, label: 'VIDEO', tape: '#9a40c0' }).position.set(0.5, 0, 0);
     mesh(g, rbox(W + 0.3, 0.1, 0.1, 0.02, 1), 'alu', 0, 0.5 + H + 0.05, 0);
     [-0.8, 0.8].forEach(function (lx) { mesh(g, cyl(0.005, 0.005, 14, 4, true), 'blackSteel', lx, 0.55 + H + 7, 0); });
-    LED.push({ c: c, m: m, x: x, level: 1 });
-    var e = lamp(id, g, { mesh: face, kind: 'video', color: 0xffffff, level: 1 });
+    var e = lamp(id, g, { mesh: face, kind: 'video', color: 0xffffff, level: 1, extra: function (c_, k) { m.uniforms.uLevel.value = Math.min(1.2, k); } });
     arrive(id, [x, FLY, -6.35], [], [x, 0, -6.35], mm('7:30') + (x > 0 ? 20 : 0), 70, ['fly-1', 'fly-2'], 'flown in on its bar and set down on its cases');
   }
   ledTower('led-sr', -5.9); ledTower('led-sl', 5.9);
-  var ledT = 0;
-  function drawLED(t) {
-    LED.forEach(function (L, idx) {
-      var x = L.c.getContext('2d'), W = L.c.width, H = L.c.height;
-      var g1 = x.createLinearGradient(0, 0, 0, H); g1.addColorStop(0, '#060a24'); g1.addColorStop(0.6, '#10236a'); g1.addColorStop(1, '#2a0d4a');
-      x.fillStyle = g1; x.fillRect(0, 0, W, H);
-      // snow falling
-      for (var i = 0; i < 70; i++) { var sx = (i * 73 + idx * 31) % W, sy = ((i * 131) % H + t * (20 + i % 5 * 8)) % H; x.fillStyle = 'rgba(255,255,255,' + (0.3 + (i % 4) * 0.15) + ')'; x.fillRect(sx, sy, 3, 3); }
-      // the wolf's head: a howling silhouette in silver
-      // a snowflake medallion, turning
-      x.save(); x.translate(W / 2, H * 0.36); x.rotate(t * 0.3 * (idx ? 1 : -1)); x.strokeStyle = '#d8e6ff'; x.lineWidth = 7; x.lineCap = 'round';
-      for (var a = 0; a < 6; a++) { x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -80); x.moveTo(0, -45); x.lineTo(-18, -62); x.moveTo(0, -45); x.lineTo(18, -62); x.moveTo(0, -20); x.lineTo(-12, -32); x.moveTo(0, -20); x.lineTo(12, -32); x.stroke(); }
-      x.restore(); x.strokeStyle = 'rgba(127,212,255,0.5)'; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, H * 0.36, 100, 0, 7); x.stroke();
-      // lightning, flickering
-      var flash = (Math.sin(t * 7 + idx * 2) > 0.92) || (Math.sin(t * 3.1 + idx) > 0.97);
-      x.strokeStyle = flash ? '#ffffff' : 'rgba(127,212,255,0.6)'; x.lineWidth = flash ? 7 : 4; x.beginPath(); x.moveTo(W * 0.7, 0); x.lineTo(W * 0.52, H * 0.12); x.lineTo(W * 0.66, H * 0.14); x.lineTo(W * 0.42, H * 0.3); x.stroke();
-      x.fillStyle = '#ffffff'; x.font = 'bold 40px ' + FONT_BOLD; x.textAlign = 'center';
-      x.fillText('WINTER', W / 2, H * 0.68); x.fillText('THUNDER', W / 2, H * 0.77);
-      x.fillStyle = '#7fd4ff'; x.font = 'bold 22px ' + FONT_NARROW; x.fillText('STOP 47 · MOOSE ELBOW', W / 2, H * 0.84);
-      x.fillStyle = '#ffb347'; x.fillText('POP. 212 · SOLD OUT', W / 2, H * 0.89);
-      // the LED pixel grid
-      x.fillStyle = 'rgba(0,0,0,0.35)'; for (var gx = 0; gx < W; gx += 4) x.fillRect(gx, 0, 1, H); for (var gy = 0; gy < H; gy += 4) x.fillRect(0, gy, W, 1);
-      L.m.map.needsUpdate = true;
-    });
-  }
-  drawLED(0);
-  onTick(function (dt) { ledT += dt; if (LED.length && (ledT - (LED.last || 0)) > 0.08 && api.state !== 'act1' && api.state !== 'preshow') { LED.last = ledT; drawLED(ledT); } });
+  // ---- the video wall itself: cabinets on a flown frame upstage of the towers, its flying bar and lines, the looms down its back
+  (function () {
+    var pc = piece('led-wall', null, P(0, VIDEO.y0, VIDEO.z)), g = pc.group, W = VIDEO.W, H = VIDEO.H;
+    mesh(g, rbox(W + 0.16, H + 0.16, 0.14, 0.02, 1), 'blackSteel', 0, H / 2, -0.08);
+    var m = ledMat([0, 0], [W, H]), face = mesh(g, plane(W, H), m, 0, H / 2, 0.0); face.userData.lamp = true; face.castShadow = false; face.name = 'video wall';
+    mesh(g, rbox(W + 0.5, 0.12, 0.12, 0.02, 1), 'alu', 0, H + 0.16, -0.06);                                  // the flying bar
+    [-6.0, -2.0, 2.0, 6.0].forEach(function (lx) { mesh(g, cyl(0.006, 0.006, 14, 4, true), 'blackSteel', lx, H + 7.2, -0.06); mesh(g, rbox(0.14, 0.2, 0.12, 0.02, 1), 'paintBlack', lx, H + 0.32, -0.06); });   // lines and their hoists
+    for (var cx = -6; cx <= 6; cx += 2) mesh(g, tube([[cx, H + 0.05, -0.16], [cx + 0.1, H * 0.6, -0.2], [cx + 0.05, 0.2, -0.18], [cx + 0.3, -0.2, -0.25]], 0.012, 5, 10), 'cable');   // the looms down its back
+    lamp('led-wall', g, { mesh: face, kind: 'video', color: 0xffffff, level: 1, extra: function (c_, k) { m.uniforms.uLevel.value = Math.min(1.2, k); } });
+    arrive('led-wall', [0, FLY, VIDEO.z], [], [0, VIDEO.y0, VIDEO.z], mm('6:40'), 80, ['fly-1', 'fly-2'], 'flown in on its bar, first of the video: the towers stand in front of it');
+  })();
+  videoPose();
 
   // ---- two flown trusses over the stage: PAR cans and moving heads (fly in during the interval)
   var A2LAMPS = [];
@@ -2670,19 +3051,32 @@ function build(THREE, opts) {
       mesh(pb, rbox(0.12, 0.035, 0.07, 0.008, 1), 'paintBlack', 0.0, 0.062, -0.11);                     // the power brick
     }
     blob(g, 0.5, 0.5, 0, 0, 0.02, 0, 0.5);
-    var lac = std('gtr ' + colour, { color: colour, roughness: 0.12, metalness: 0.05, envMapIntensity: 1.6 });
+    // (the look of the set, 2026-12-20: "guitars with strings and pickups") a solid colour under a deep clear coat over the body; a
+    // maple neck, a rosewood board with nickel frets and pearl dots, a bone nut, humbuckers with their pole pieces in cream rings,
+    // a tune-o-matic bridge and stop tailpiece, top-hat knobs, a toggle; six (four) strings from the tailpiece to the tuners
+    var lac = phys('gtr ' + colour, { color: colour === 0xb0201a ? 0xff7a66 : colour, roughness: 0.32, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.3 }, colour === 0xb0201a ? 'cherry' : null);   // (the red one a cherry stain: the figure shows through)
     mesh(gb, extrude(bass ? 'bassBody2' : 'gtrBody2', guitarOutline(bass), 0.048, 0.01), lac, 0, 0, 0);
     var L = bass ? 0.86 : 0.62, top = (bass ? 0.26 : 0.23);
-    mesh(gb, rbox(bass ? 0.05 : 0.046, L, 0.024, 0.008, 1), 'woodDark', 0, top + L / 2 - 0.08, 0.02);
-    mesh(gb, rbox(bass ? 0.045 : 0.042, L - 0.06, 0.004, 0.001, 1), std('fretboard', { color: 0x2a1a10, roughness: 0.5 }), 0, top + L / 2 - 0.06, 0.034);
-    for (var f = 0; f < 16; f++) mesh(gb, rbox(0.044, 0.002, 0.003, 0, 0), 'chrome', 0, top - 0.04 + f * (L - 0.1) / 16 * (1 - f * 0.02), 0.037);
+    mesh(gb, rbox(bass ? 0.05 : 0.046, L, 0.024, 0.008, 1), 'maple', 0, top + L / 2 - 0.08, 0.02);
+    mesh(gb, rbox(bass ? 0.045 : 0.042, L - 0.06, 0.004, 0.001, 1), 'rosewood', 0, top + L / 2 - 0.06, 0.034);
+    for (var f = 0; f < 16; f++) mesh(gb, rbox(0.044, 0.002, 0.003, 0, 0), 'nickel', 0, top - 0.04 + f * (L - 0.1) / 16 * (1 - f * 0.02), 0.037);
+    [2, 4, 6, 8, 11].forEach(function (fd) { mesh(gb, cyl(0.0035, 0.0035, 0.001, 8), 'plasticWhite', 0, top - 0.04 + (fd + 0.5) * (L - 0.1) / 16 * (1 - (fd + 0.5) * 0.02), 0.0365, Math.PI / 2); });   // the dots
+    mesh(gb, rbox(0.044, 0.005, 0.006, 0.001, 1), 'plasticWhite', 0, top + L - 0.085, 0.037);                                  // the nut
+    var np = bass ? 4 : 6;
+    [0.05, -0.07].forEach(function (py) {                                                                                    // humbuckers: two coils of pole pieces, a cream ring
+      mesh(gb, rbox(0.085, 0.042, 0.005, 0.004, 1), 'plasticWhite', 0, py, 0.027);
+      for (var pp = 0; pp < np * 2; pp++) mesh(gb, cyl(0.0028, 0.0028, 0.004, 4, true), 'chrome', -0.026 + (pp % np) * (0.052 / (np - 1)), py + (pp < np ? 0.008 : -0.008), 0.038, Math.PI / 2);
+    });
+    mesh(gb, rbox(0.08, 0.008, 0.012, 0.002, 1), 'nickel', 0, -0.115, 0.036); for (var sd = 0; sd < np; sd++) mesh(gb, rbox(0.006, 0.006, 0.006, 0.001, 1), 'nickel', -0.025 + sd * (0.05 / (np - 1)), -0.115, 0.044);   // the bridge, its saddles
+    mesh(gb, cyl(0.006, 0.006, 0.085, 10), 'nickel', 0, -0.15, 0.034, 0, 0, Math.PI / 2);                                  // the stop tailpiece
+    mesh(gb, cyl(0.003, 0.003, 0.02, 6), 'nickel', -0.12, 0.09, 0.035, Math.PI / 2); mesh(gb, sph(0.005, 6, 4), 'plasticWhite', -0.12, 0.09, 0.046);   // the toggle
     var head = grp(gb, 'head', 0, top + L - 0.06, 0.02); head.rotation.x = -0.25;
     mesh(head, rbox(0.085, 0.17, 0.018, 0.012, 1), 'paintBlack', 0, 0.085, 0);
     for (var t = 0; t < (bass ? 4 : 6); t++) mesh(head, cyl(0.007, 0.007, 0.03, 6), 'chrome', (t % 2 ? 0.05 : -0.05), 0.03 + Math.floor(t / 2) * 0.05, 0.0, 0, 0, Math.PI / 2);
     mesh(gb, rbox(0.075, 0.03, 0.012, 0.004, 1), 'paintBlack', 0, 0.05, 0.03); mesh(gb, rbox(0.075, 0.03, 0.012, 0.004, 1), 'paintBlack', 0, -0.07, 0.03);
-    mesh(gb, rbox(0.09, 0.022, 0.012, 0.004, 1), 'chrome', 0, -0.13, 0.03);
-    for (var s2 = 0; s2 < (bass ? 4 : 6); s2++) mesh(gb, cyl(0.0009, 0.0009, L + 0.12, 3, true), 'chrome', -0.015 + s2 * (0.03 / ((bass ? 4 : 6) - 1)), top + L / 2 - 0.15, 0.04);
-    for (var k = 0; k < 3; k++) mesh(gb, cyl(0.012, 0.012, 0.016, 10), 'chrome', 0.09 + (k % 2) * 0.03, -0.12 - k * 0.035, 0.03, Math.PI / 2);
+    var sy0 = -0.15, sy1 = top + L - 0.085;                                                                               // the strings: tailpiece to nut, over the saddles
+    for (var s2 = 0; s2 < np; s2++) mesh(gb, cyl(bass ? 0.0011 : 0.0007 + s2 * 0.0001, bass ? 0.0011 : 0.0007 + s2 * 0.0001, sy1 - sy0, 4, true), 'nickel', -0.02 + s2 * (0.04 / (np - 1)), (sy0 + sy1) / 2, 0.047);
+    for (var k = 0; k < 4; k++) { var kx = 0.085 + (k % 2) * 0.032, ky2 = -0.11 - Math.floor(k / 2) * 0.04; mesh(gb, lathe('tophat', [[0.0, 0.0], [0.014, 0.0], [0.014, 0.01], [0.011, 0.012], [0.009, 0.019], [0.0, 0.019]], 12), 'paintBlack', kx, ky2, 0.024, Math.PI / 2); mesh(gb, cyl(0.009, 0.009, 0.0015, 12), 'brass', kx, ky2, 0.0435, Math.PI / 2); }   // top-hat knobs, gold tops
     mesh(gb, tube([[-0.1, -0.22, 0.01], [-0.18, -0.3, 0.06], [-0.05, -0.4, 0.1], [0.12, -0.36, 0.05]], 0.012, 4, 10), 'paintBlack');
     return g;
   }
@@ -2834,7 +3228,7 @@ function build(THREE, opts) {
     for (i = 0; i < 4; i++) { x.save(); x.translate(rr(0, w), rr(0, h)); x.rotate(rr(0, 3.14)); x.fillStyle = pick(['rgba(236,236,228,0.5)', 'rgba(226,178,28,0.5)']); x.fillRect(-8, -2, 16, 4); x.restore(); }
   });
   VINYL.map.repeat.set(1, 1);
-  std('vinylBlack', { color: 0xffffff, roughness: 0.35, metalness: 0, map: VINYL.map, normalMap: WEAR.normalMap, normalScale: new THREE.Vector2(0.15, 0.15), envMapIntensity: 0.8 });
+  std('vinylBlack', { color: 0xffffff, roughness: 0.35, metalness: 0, map: VINYL.map, normalMap: setMaps('plasticCase').normalMap, normalScale: new THREE.Vector2(0.25, 0.25), envMapIntensity: 0.8 });
   rollPiece('a2-vinyl-1', 11.0, 1.7, 0, -2.75, 0, 'vinylBlack', false, mm('7:14'), 34, [-12.5, -2.75]);
   rollPiece('a2-vinyl-2', 11.0, 1.7, 0, -4.4, 0, 'vinylBlack', false, mm('7:20'), 34, [-12.5, -4.4]);
   (function () {                                                              // the vinyl's taped seams
@@ -2955,7 +3349,7 @@ function build(THREE, opts) {
     mesh(g, rbox(4.0, 0.15, 2.4, 0.01, 1), 'rubberMat', 0, 0.075, 0);
     for (var i = 0; i < 8; i++) {                                                                       // a row of lockers along the back
       var lx = -1.75 + i * 0.5, lk = grp(g, 'locker', lx, 0.15, -1.0);
-      mesh(lk, rbox(0.48, 1.8, 0.45, 0.01, 1), std('lockerGreen2', { color: 0x3f6b5a, roughness: 0.45, metalness: 0.4, map: WEAR.map }), 0, 0.9, 0);
+      mesh(lk, rbox(0.48, 1.8, 0.45, 0.01, 1), paint('lockerGreen2', 0x3f6b5a, 0.45, 0.4), 0, 0.9, 0);
       for (var v = 0; v < 4; v++) mesh(lk, rbox(0.3, 0.012, 0.01, 0.002, 1), 'steelDark', 0, 1.55 + v * 0.04, 0.226);
       mesh(lk, rbox(0.03, 0.12, 0.02, 0.005, 1), 'chrome', 0.17, 0.95, 0.23);
       decal(lk, 0.16, 0.08, words(String(i + 2), '#111', '#f6f4ec', FONT_BOLD, {}), 0, 1.45, 0.227, 0, 0, 0, { opaque: true });
@@ -3814,22 +4208,54 @@ function build(THREE, opts) {
      behind the header, never hidden — out of sight up there), api.setShowCurtain(u): 0 out … 1 in. The page drives it on the
      show's curtain cues and the Curtain button. Its letters are decals in the shared atlas (no texture of its own). */
   var SHOWC = { z: 1.02, w: 17.3, h: 8.15, fly: 8.7, pitch: 0.34, depth: 0.075 };
+  /* CLOTH THAT MOVES (the look of the set, 2026-12-20, the owner: "make the main curtain and banners real cloth that sways and
+     ripples when they move, with velvet folds that catch the light"). In the vertex shader: a cloth hung from its top (uCTop)
+     moves more the further down it is (its hem most), in two travelling ripples across it and a billow while it flies (uCmove,
+     its speed; the hem lags behind the pipe), the folds breathing; the normals bent the same way, so the light runs over the
+     moving folds. A pure function of a time and a sway (uCt, uCsway): the page hands both from the show clock (a seek lands it),
+     strongest while it moves, settling after, never quite still (the air of a theatre). uCOff: where a part sits on the cloth. */
+  var CLOTH_GLSL = 'uniform float uCt, uCsway, uCmove, uCTop, uCH; uniform vec3 uCOff;\n' +
+    'vec4 cloth(vec3 p) { float s = clamp((uCTop - p.y) / uCH, 0.0, 1.0), a = s * sqrt(s), da = -1.5 * sqrt(s) / uCH;\n' +
+    '  float a1 = p.x * 1.1 - uCt * 1.6 + p.y * 0.35, a2 = p.x * 2.7 + uCt * 2.2 + 1.3 - p.y * 0.2, a3 = p.x * 0.6 + uCt * 0.9;\n' +
+    '  float w = 0.10 * sin(a1) + 0.05 * sin(a2), bm = 0.3 * uCmove * (0.7 + 0.3 * sin(a3));\n' +
+    '  float dz = a * uCsway * w + a * a * bm;\n' +
+    '  float dx = a * uCsway * (0.11 * cos(a1) + 0.135 * cos(a2)) + a * a * 0.3 * uCmove * 0.18 * cos(a3);\n' +
+    '  float dy = da * uCsway * w + a * uCsway * (0.035 * cos(a1) - 0.01 * cos(a2)) + 2.0 * a * da * bm;\n' +
+    '  return vec4(dz, dx, dy, a); }\n';
+  function clothPatch(m, U) {
+    var prev = m.onBeforeCompile;
+    m.onBeforeCompile = function (sh, r) {
+      if (prev) prev.call(this, sh, r);
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 cP = position;\n#ifdef USE_INSTANCING\n cP = (instanceMatrix * vec4(position, 1.0)).xyz;\n#endif\ncP += uCOff;\nvec4 cD = cloth(cP);\nobjectNormal = normalize(objectNormal + vec3(-cD.y, -cD.z, 0.0));')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += cD.x + position.z * 0.3 * uCsway * cD.w * sin(uCt * 1.1 + cP.x * 0.3);\ntransformed.x += cD.w * cD.w * uCsway * 0.03 * sin(uCt * 1.3 + cP.x * 0.4);');
+    };
+    var key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+    m.customProgramCacheKey = function () { return key + '|understudy-cloth'; };
+    m.needsUpdate = true; return m;
+  }
+  function clothU(top, h) { return { uCt: { value: 0 }, uCsway: { value: 0.1 }, uCmove: { value: 0 }, uCTop: { value: top }, uCH: { value: h }, uCOff: { value: new V3() } }; }
   (function () {
-    var g = grp(STAGE, 'understudy: show curtain'), W = SHOWC.w, H = SHOWC.h, nx = Math.round(W / 0.085), ny = 10;
+    var g = grp(STAGE, 'understudy: show curtain'), W = SHOWC.w, H = SHOWC.h, nx = Math.round(W / 0.085), ny = 13;
     g.position.set(0, SHOWC.fly, SHOWC.z); g.rotation.y = Math.PI;               // (turned: its own +z, the face with the title and the fringe, toward the house at -z)
     var fold = function (x) { return SHOWC.depth * Math.sin(2 * Math.PI * x / SHOWC.pitch) + 0.018 * Math.sin(2 * Math.PI * x / 1.37 + 1.1); };
     // the cloth: a grid pleated in z; the bottom 0.4 m gathers a little tighter into the pipe pocket
-    var pos = [], col = [], idx = [], i, j;
+    var pos = [], col = [], uvs = [], idx = [], i, j;
     for (j = 0; j <= ny; j++) for (i = 0; i <= nx; i++) {
       var x = -W / 2 + W * i / nx, y = H * j / ny, f = fold(x) * (j === 0 ? 0.8 : 1), crown = 0.5 + 0.5 * Math.sin(2 * Math.PI * x / SHOWC.pitch);
-      pos.push(x, y, f); var c = 0.42 + 0.58 * Math.pow(crown, 0.8); col.push(c, c, c);
+      pos.push(x, y, f); var c = 0.42 + 0.58 * Math.pow(crown, 0.8); col.push(c, c, c); uvs.push(x, y);   // (UVs in metres: the velour's pile)
     }
     for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var a = j * (nx + 1) + i, b = a + 1, c2 = a + nx + 1, d = c2 + 1; idx.push(a, b, d, a, d, c2); }
-    var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals(); keep(geo);
-    var velvet = keep(new THREE.MeshPhysicalMaterial({ color: 0x7a0d14, roughness: 0.82, metalness: 0, vertexColors: true, sheen: 1.0, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xd8606a), emissive: new THREE.Color(0x1c0204), side: THREE.DoubleSide }));
+    var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); geo.setIndex(idx); geo.computeVertexNormals(); keep(geo);
+    var VM = setMaps('velour');                                                  // the velour scan's pile and its crushed-velvet roughness: the folds catch the light in streaks
+    var velvet = keep(new THREE.MeshPhysicalMaterial({ color: 0x7a0d14, roughness: 0.9, metalness: 0, vertexColors: true, sheen: 1.0, sheenRoughness: 0.4, sheenColor: new THREE.Color(0xe0707a), emissive: new THREE.Color(0x1c0204), side: THREE.DoubleSide,
+      normalMap: VM.normalMap || null, normalScale: new THREE.Vector2(0.6, 0.6), roughnessMap: VM.roughnessMap || null, envMap: envMap, envMapIntensity: 0.25 }));
     velvet.name = 'understudy: show curtain velvet';
+    var CU = api.curtainCloth = clothU(H, H); clothPatch(velvet, CU);
     var cloth = mesh(g, geo, velvet, 0, 0, 0); cloth.name = 'show curtain: velvet';
-    var gold = keep(new THREE.MeshStandardMaterial({ color: 0xc89a3a, roughness: 0.45, metalness: 0.55, emissive: new THREE.Color(0x221505) })); gold.name = 'understudy: show curtain gold';
+    var gold = keep(new THREE.MeshStandardMaterial({ color: 0xc89a3a, roughness: 0.45, metalness: 0.55, emissive: new THREE.Color(0x221505), envMap: envMap, envMapIntensity: 0.8 })); gold.name = 'understudy: show curtain gold';
+    clothPatch(gold, CU);
     // a strip following the folds (the braid, the fringe's heading), y0..y1, standing proud by `out`
     var strip = function (y0, y1, out, m) {
       var p = [], q = [], n = nx; for (var k = 0; k <= n; k++) { var x = -W / 2 + W * k / n, f = fold(x) * 0.8 + out; p.push(x, y0, f, x, y1, f); }
@@ -3840,7 +4266,7 @@ function build(THREE, opts) {
     strip(0.38, 0.47, 0.012, gold);                                              // the braid
     strip(0.0, 0.2, 0.016, gold);                                               // the fringe's gimp heading
     // the bullion fringe: twisted cords hanging off the heading, one instanced mesh (a cord every 4 cm)
-    var nf = Math.round(W / 0.04), cord = keep(new THREE.CylinderGeometry(0.008, 0.006, 0.2, 5, 1)), fr = new THREE.InstancedMesh(cord, gold, nf), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion();
+    var nf = Math.round(W / 0.04), cord = keep(new THREE.CylinderGeometry(0.008, 0.006, 0.2, 3, 1, true)), fr = new THREE.InstancedMesh(cord, gold, nf), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion();
     for (i = 0; i < nf; i++) { var fx = -W / 2 + (i + 0.5) * W / nf, sw = 0.05 * Math.sin(i * 1.7); M4.compose(new V3(fx, -0.04, fold(fx) * 0.8 + 0.02), Q4.setFromAxisAngle(new V3(0, 0, 1), sw), new V3(1, 1, 1)); fr.setMatrixAt(i, M4); }
     fr.name = 'show curtain: fringe'; g.add(fr);
     // the title, appliquéd in gold on a darker band (decals in the atlas)
@@ -3851,12 +4277,25 @@ function build(THREE, opts) {
       var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f6dc8e'); gr.addColorStop(0.5, colr); gr.addColorStop(1, '#8a5d1a'); x.fillStyle = gr; x.fillText(text, w / 2, h / 2 + 1, w * 0.96);
     }; };
     var zf = SHOWC.depth + 0.03;
-    decal(g, 8.2, 1.25, title('THE UNDERSTUDY', 0.78, '#d9a944'), 0, 5.35, zf, 0, 0, 0, { hero: true, res: 400 });
-    decal(g, 7.2, 0.42, title('TRANS-SASKATCHEWAN ORCHESTRA', 0.7, '#cfa04a', true), 0, 4.45, zf, 0, 0, 0, { hero: true, res: 400 });
-    decal(g, 2.4, 0.16, function (x, w, h) { var gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(201,154,58,0)'); gr.addColorStop(0.5, 'rgba(232,196,110,1)'); gr.addColorStop(1, 'rgba(201,154,58,0)'); x.fillStyle = gr; x.fillRect(0, h * 0.35, w, h * 0.3); x.beginPath(); x.arc(w / 2, h / 2, h * 0.32, 0, 7); x.fill(); }, 0, 4.9, zf, 0, 0, 0, { res: 120 });
+    var dcs = [decal(g, 8.2, 1.25, title('THE UNDERSTUDY', 0.78, '#d9a944'), 0, 5.35, zf, 0, 0, 0, { hero: true, res: 400 }),
+      decal(g, 7.2, 0.42, title('TRANS-SASKATCHEWAN ORCHESTRA', 0.7, '#cfa04a', true), 0, 4.45, zf, 0, 0, 0, { hero: true, res: 400 }),
+      decal(g, 2.4, 0.16, function (x, w, h) { var gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(201,154,58,0)'); gr.addColorStop(0.5, 'rgba(232,196,110,1)'); gr.addColorStop(1, 'rgba(201,154,58,0)'); x.fillStyle = gr; x.fillRect(0, h * 0.35, w, h * 0.3); x.beginPath(); x.arc(w / 2, h / 2, h * 0.32, 0, 7); x.fill(); }, 0, 4.9, zf, 0, 0, 0, { res: 120 })];
+    // the letters move with the cloth they are sewn to: each its own copy of its atlas material (the same page: no new texture)
+    dcs.forEach(function (dm) { var U2 = Object.assign({}, CU, { uCOff: { value: dm.position.clone() } }); dm.material = clothPatch(keep(dm.material.clone()), U2); });
     g.userData.live = true;                                                     // (never baked into another piece; it moves)
     api.showCurtain = 1;
+    var CM = { u: 1, t: 0, sway: 0, given: false };
     api.setShowCurtain = function (u) { u = Math.max(0, Math.min(1, +u || 0)); api.showCurtain = u; g.position.y = SHOWC.fly * (1 - u); return api; };
+    /* its motion: m = { t (s, the clock the ripples run on), v (its speed, curtain-heights a second, + coming in), sway (0..1: how
+       much it moves: 1 while it travels, dying away after) }, from the page's show clock each frame; null hands it back to its
+       own (the frame's dt and its own travel: the Curtain button with the show stopped) */
+    api.setCurtainMotion = function (m) { CM.given = !!m; if (m) { CU.uCt.value = +m.t || 0; CU.uCmove.value = Math.max(-1, Math.min(1, +m.v || 0)); CU.uCsway.value = 0.12 + 0.88 * Math.max(0, Math.min(1, +m.sway || 0)); } return api; };
+    onTick(function (dt) {
+      if (CM.given || dt <= 0) { CM.u = api.showCurtain; return; }
+      var v = (api.showCurtain - CM.u) / dt; CM.u = api.showCurtain; CM.t += dt;
+      CM.sway = Math.max(CM.sway * Math.exp(-dt / 2.2), Math.min(1, Math.abs(v) * 5)); CM.v = (CM.v || 0) + (Math.max(-1, Math.min(1, v * 4)) - (CM.v || 0)) * Math.min(1, dt * 3);
+      CU.uCt.value = CM.t; CU.uCmove.value = CM.v; CU.uCsway.value = 0.12 + 0.88 * CM.sway;
+    });
     api.setShowCurtain(1);
     api.showCurtainGroup = g;
   })();

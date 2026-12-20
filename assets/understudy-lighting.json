@@ -44113,6 +44113,63 @@
     }
    ]
   },
+  "fx": {
+   "what": "THE EFFECTS (midtown.html, UFX): per item, { kind, at (s in the item), len (s), every (beats, flames: a burst every N beats of the song's grid), on (s a burst burns), k }. flame: jets from the pyro pots; fog: low fog over the deck; snow: snow falling in the house; laser: two fans from the amp wall over the house; cannon: confetti cannons from the downstage corners (18 s); house: the movers swing out over the audience. Act Two only.",
+   "und-11": [
+    { "kind": "flame", "at": 25.86, "len": 12.6, "every": 4 },
+    { "kind": "laser", "at": 25.86, "len": 12.6 },
+    { "kind": "fog", "at": 76.28, "len": 23 },
+    { "kind": "laser", "at": 76.4, "len": 12.6 },
+    { "kind": "flame", "at": 89.02, "len": 11.5, "every": 2 },
+    { "kind": "house", "at": 89.02, "len": 2 }
+   ],
+   "und-12": [
+    { "kind": "fog", "at": 0, "len": 60, "k": 0.7 },
+    { "kind": "flame", "at": 167.23, "len": 0.9 }
+   ],
+   "und-14": [
+    { "kind": "laser", "at": 45.41, "len": 66 },
+    { "kind": "flame", "at": 74.75, "len": 22, "every": 4 },
+    { "kind": "flame", "at": 97.07, "len": 9.6, "every": 2 },
+    { "kind": "house", "at": 97.07, "len": 2.5 }
+   ],
+   "und-15": [
+    { "kind": "laser", "at": 16.15, "len": 19 },
+    { "kind": "flame", "at": 20.81, "len": 0.9 }
+   ],
+   "und-16": [
+    { "kind": "laser", "at": 12.78, "len": 51 },
+    { "kind": "fog", "at": 63.8, "len": 11 },
+    { "kind": "flame", "at": 63.8, "len": 8, "every": 4 }
+   ],
+   "und-17": [
+    { "kind": "laser", "at": 65.3, "len": 13.7 },
+    { "kind": "flame", "at": 79.0, "len": 8.5, "every": 2 },
+    { "kind": "house", "at": 79.0, "len": 2 }
+   ],
+   "und-18": [
+    { "kind": "fog", "at": 0, "len": 154, "k": 0.6 },
+    { "kind": "snow", "at": 47.1, "len": 107 }
+   ],
+   "und-19": [
+    { "kind": "fog", "at": 0, "len": 8.5 },
+    { "kind": "flame", "at": 21.8, "len": 13.3, "every": 4 },
+    { "kind": "laser", "at": 48.5, "len": 20 },
+    { "kind": "laser", "at": 95.2, "len": 13.3 },
+    { "kind": "flame", "at": 108.5, "len": 16, "every": 2 },
+    { "kind": "cannon", "at": 125.2 },
+    { "kind": "house", "at": 125.2, "len": 3 }
+   ]
+  },
+  "movers": {
+   "what": "THE MOVERS' PATTERNS (midtown.html, UND_PAT): per item, one pattern per section of the song (the choreographer's beat grid), cycled; an item not listed takes a slow sweep under 100 bpm, else fan / cross / ballyhoo / chase.",
+   "und-11": ["sweep", "sweep", "sweep", "ballyhoo", "fan", "cross", "ballyhoo", "fan", "chase", "fan"],
+   "und-12": ["sweep"],
+   "und-14": ["sweep", "fan", "cross", "ballyhoo", "chase", "chase", "fan", "fan"],
+   "und-16": ["cross", "chase", "ballyhoo", "fan", "fan", "fan", "cross", "chase", "ballyhoo", "fan"],
+   "und-18": ["sweep"],
+   "und-19": ["sweep", "sweep", "fan", "cross", "ballyhoo", "chase", "cross", "ballyhoo", "chase", "fan", "fan", "fan"]
+  },
   "gain": {
    "what": "global trims over every look: the stage's ambient, the house's, the look's haze colour, the house's haze, the air lit by the light behind it, the sources",
    "amb": 0.55,
