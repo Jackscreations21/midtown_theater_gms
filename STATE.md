@@ -6,6 +6,24 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: The Understudy, the stage manager's watch-through (2026-12-20; same branch; HANDOFF's DONE block "the watch-through";
+  the log `.claude/watch-log.md`, pictures `.claude/progress-shots/watch/`).** Jack: watch the whole day from the crew coming in to
+  the ghost light and fix what is wrong. Built: the yard and street at the stage door, the ghost light struck and set, the rig's
+  channel / focus / dimmer checks, the line check and the band's sound check, street clothes and changes in the rooms, everyone
+  signing in, a spot each at a shared place, the backstage doors opening for them, the house opening on the day clock (line up,
+  doors, preshow look and music, the curtain by itself once the house is in), the company waiting in the wings at their actors'
+  marks, and THE NIGHT after the bows (the house home, the company out of costume and home a few at a time, the board closing the
+  show, the reset as the changeover backwards, the strike, the ghost light, the stage door shut behind the last;
+  `MIDTOWN.vanWezel.day.night(am, rate)`, the Day panel's "After the show" and "Lights out"). Fixed: Act One near black (the work
+  light out and an empty dimming list), costumed bodies unfilled, the preshow house dark, the interval crew's jumps, routes
+  through the wagons, the bars and the back wall, schedule mode to the letter of test555's SCHEMA.md (tested on the live file:
+  3 example performances, ignored), the choreography file's retimeExit / pairs / overrides / posture. **Open:** routes are still
+  straight lines between nodes (the SR crossing passes the closed dock door; bars reached through their counters); no interval
+  crowd; props in hands and walk gaits not used; 76 of the choreographer's 527 overrides more than 0.6 m off (listed by
+  `actors.und.overrides()`); scenery requests sent to the lead (the SR wing's stored risers over the dock-door mark). Nobody has
+  heard any of it; judged mostly from stills, a few motion strips.
+  **`vanWezel.check()` FAILS since the scenery's `3ec4712`:** road-case-5 (x 69.25–70.15, z 0.56–1.16) on the walk's route at the
+  house-left stage stair's top (asked of the scenery's owner).
 - **NEWEST: The Understudy, phase 2 (2026-12-19; same branch; HANDOFF's DONE blocks "phase 2 part …").** Part A: its 73-unit rig
   and 187 cues light the Van Wezel's stage natively (house level, haze, effects, Act Two's beat-driven rock layer). Open: Act
   One is near black until the scenery's practicals are wired; nobody has heard or watched it in real time.

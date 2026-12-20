@@ -262,6 +262,50 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-20: The Understudy, the stage manager's watch-through (branch `understudy-van-wezel`; one session)
+
+Jack: *"watch throught the whole thing. from the tech workers coming in in the morning ... to the actors leaving and finallt the
+tech crew putting out the ghost light and leaving ... find anything wrong and fix it"* (later: long empty stretches may be
+skipped, not necessarily real time). No questions asked; decisions recorded here. Commits `d964638`, `8a1364e`, `a84c641`, and the
+record. The phase-by-phase log: `.claude/watch-log.md`; pictures `.claude/progress-shots/watch/01…27`.
+- **THE UNDERSTUDY'S DAY: ITS EVENTS, AND THE NIGHT AFTER THE SHOW** (new block before THE UNDERSTUDY'S SCENERY), all a function of
+  the day's time d (−mb × 60 before; `UND_AFT` + a × 60 after): the ghost light (`undGhostDay`, the carpenter carries it), the
+  doors on the way (`undDayDoors`, the stage door's new leaf `UDAY.leaf`), the house's working light (`undDayHouse` through
+  `undHouseK`), the rig's checks (`UND_DAYLX.checks`), the sound check (`UND_DAYSND`, `UDSC`; `day.sound`), the house opening
+  (`UND_HOUSE_DAY`, `undDayEvents`, `undDayHouseAt` for a jump of the clock), the curtain by itself once the house is in
+  (`UDAY.autoStart`, on by default — **his to decide**; `?autostart=0`), THE NIGHT (`undNightPhase`, `undNightStart`,
+  `undNightPlan`, `undNightCompile`, `UND_NIGHT`: from THE AUDIENCE's own leaving moment, len + 17 s of the last item).
+- **The day's people:** pavement arrivals (`street-w`/`street-e`), everyone signs in (25 s), destination after signing in (it was
+  pushed on the end: the cast walked back to their rooms at places), `undSpot`/`UND_SPREAD`, `undFree` (clear of the set's pieces),
+  street clothes (`undStreetLook`, synthetic looks in `COS.d.costumes`, `c.chg`/`c.back`), their own material with a little self
+  light (`undDayMat`), IN THE WINGS (`undWingPose`, `undPlacesMark`, `undDayMarks` once the blocking and the set are in).
+- **The ways:** SL wing round the wagons' stores (`sl-mid`, `sl-round`, `sl-pass`, `sl-qc`), the prompt desk's operator behind it,
+  the foyer's posts round the ring (`ringTo`), ushers by the audience's own way to their gallery (`UND_FACE`), the yard, fence,
+  pavement and road (`UND_DOOR.yard/road/walk/far`, gate moved to z 56).
+- **The show:** `undWorkFloor` (UND_LX.work 0.22 × the washes, 0 in a blackout, workInt 0.6 in the interval), the scenery's
+  dimming list fixed to the unlit materials, `UND_LX.setMin` / `fillMin`, `COS_FILL` (the costumes' fill), the preshow's house
+  from the first cue. The changeover's crew: time order, 1 s samples (`USC.N`), flown/snapped pieces from the wing, walking pace,
+  `UND_SCEN.catch` 2.2 m/s cap, a side each, the piece's own floor.
+- **The choreography file:** `retimeExit` applied, `pairs` and dance mates exempt from `undAvoid` (two passing < 0.6 m give way
+  sideways on the drawn body), `overrides` checked (`actors.und.overrides(tol)`), principals' posture (`undPosture`; Dot's releases
+  from und-10 to und-14). Dot was already exempt from the und-12 freeze.
+- **Schedule mode** (`undSchedParse/Pick/Instant/Mb/ShowAt`, `day.sched`): SCHEMA.md exactly (version 1, required fields,
+  skipped/ignored performances, wall clock in the zone, in progress or next); the calls mapped piecewise onto the day's own; from
+  the curtain the show's RECORDINGS' lengths (25.4 / 15 / 20.2 min), not the schedule's act minutes (which only bound "in
+  progress"); opening the page mid-show lands the show (or the night) where it would be. Checked on the live file (3 examples,
+  ignored) and on added entries (SCHEMA's own check value 2027-01-10T00:30Z, a July date in EDT, a bad date skipped).
+- **Checks:** STATE.md's block; hamilton and none as before. ~15 s load headless; 63–67 fps in the acts, 103 interval.
+- **After the scenery's stage-management notes (its commit `3ec4712`):** the crew cross stage right through the dock wall's new
+  PASS DOOR (`api.setPassDoor`, opened for anyone of the day within 1.6 m), the struck ghost light reached past the prompt desk;
+  a seek into the interval runs the truss fall first; channel 104 held at 0.3 in Act Two (the fallen truss's lamps and sparks);
+  `MIDTOWN.lx.check()` first puts out the day's channel-check lamp (it failed 43/73 inside a check window).
+- **`vanWezel.check()` FAILS since `3ec4712`** (not this session's code): its route lobby → … → stair → stage meets road-case-5
+  (x 69.25–70.15, z 0.56–1.16, top 3.33) on the deck at the house-left stage stair's top, 0.76 m step. Sent to the lead as a
+  scenery request; every other check passes.
+- **His eye on it, then his to decide:** the curtain going up by itself; the working light level by day (0.42) and the work floor
+  in the acts (0.22); the band's sound check playing a verse of I Am the Lightning (quiet, 1× only); the night's times (the reset
+  13–28, ghost ~30, the last out ~33); street clothes for the crew too.
+
 ## DONE — 2026-12-19: The Understudy, phase 2 part B: the scenery wired (branch `understudy-van-wezel`; builder)
 
 - **THE UNDERSTUDY'S SCENERY** (new block before THE CREW): `PRODUCTIONS.understudy.scenery` = `assets/understudy/scenery.js`

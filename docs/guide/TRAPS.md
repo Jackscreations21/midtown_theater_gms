@@ -2545,3 +2545,32 @@ include the place a failure would show — the corridor behind the house, not on
   to the next track, and the hold only happens when the clock RUNS out). To reach the interval: seek half a second before the
   end and play.
 - **`python -I` ignores PYTHONIOENCODING**: a cp1252 console dies on a "→" in the output; reconfigure stdout in the script.
+
+## From the Understudy watch-through (2026-12-19/20, the stage manager)
+
+- **Appending a `// comment` to a REPLACED part of a one-line statement comments out the rest of that line.** Three times in
+  one round (a `chain(…)` of the stage door's ways lost its second half and `prop-table-sr` vanished from the graph; a
+  `const …, cur = …` lost `cur`): `node --check` catches only the cases that break the syntax. Put the note on its own line
+  above, and let `vanWezel.day.check()` (it lists places the ways do not know) run after any edit of the ways.
+- **`!m.blending` is false for every three.js material** (NormalBlending is 1). The scenery's dimming list filtered on it and
+  collected nothing, so "the stage dims with its light" never ran and nobody noticed. Test the list's size, not the look.
+- **The show takes the WORK LIGHT to 0 at Play** (`LX_API.work(0)`): it is the scene's hemisphere, the only light a lit
+  (Standard) material has besides the engine's pools. A set built of lit materials goes black in any dim cue. The
+  Understudy keeps a floor that follows the cue (`undWorkFloor`).
+- **The costumes share ONE vertex-coloured material** (`cosMat`): an emissive fill (`m.emissive = colour × k`) reaches only the
+  plain per-colour bodies, and on a vertex-coloured material it would add one flat colour. The fill is a shader term
+  (`COS_FILL`) over `diffuseColor` (which carries the vertex colour).
+- **The show at its top, paused, is on the OVERTURE's first cue** (the preshow cues sit in the lead-in): a cue-carried house
+  level there is 0. The preshow's house has to be read from the first cue explicitly.
+- **The Van Wezel's audience leaves only through an open stalls door**; with them shut after the curtain the house sat on
+  through the exit forever.
+- **Checks straight after `show.stop()`**: the scenery's state (and the walk's grid) follow on the next frame, so
+  `vanWezel.check()`'s route can meet Act One's set on the deck and fail. Wait a second of frames first.
+- **A Raycaster over the whole scene throws on a Sprite unless `raycaster.camera` is set.** (And the page's three.js is the
+  CDN's 0.160 module now, not r128: `Box3.setFromObject` wants a real Object3D.)
+- **"Pure function of the clock" crowds still need a speed limit.** The changeover's crew followed pieces sampled 5 s apart, in
+  the file's order: 7–31 m jumps. Sort by time, sample at 1 s, and cap the drawn body's speed (`UND_SCEN.catch`) with a snap on
+  a seek. Find these with a sweep of the clock in small steps measuring each body's step (the watch-through's `jumps2.js`
+  pattern), not with stills.
+- **People on one node**: a place in a task list is a POINT; 11 crew "on the stage" stood in one body. Any shared place wants
+  a spot per person (`undSpot`), and a spot on the deck wants clearing of the set's pieces for the state the set is in.

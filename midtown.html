@@ -21268,13 +21268,15 @@ function undWaysBuild() {
   // the deck (stage right is +x: the dock, the prompt desk and the stair the crew climbs are there)
   // (the watch-through: stage left's wing is full of the set's wagons in their stores — the locker x 62.7…68.1, z 3.9…7.1, truck six
   // x 62.7…67.5, z 0.6…4.1 — and the wing, the quick change and the way from the stair stood inside them: round them, upstage)
-  chain('stair-sr', node('wing-sr', 88.6, Dk, 6.0), node('stage', 77.0, Dk, 4.5), node('sl-mid', 72.0, Dk, 5.2), node('sl-round', 68.6, Dk, 7.4), node('wing-sl', 65.4, Dk, 7.9), node('sl-pass', 62.2, Dk, 7.6), 'stair-sl');
+  // stage right: from the wing through the dock wall's PASS DOOR (the scenery's, 2026-12-20; the roll-up door hides the built outside)
+  chain(node('wing-sr', 88.6, Dk, 6.0), node('sr-p1', 89.0, Dk, 4.0), node('sr-p2', 88.2, Dk, 3.3), node('pass-wing', 87.15, Dk, 3.09), node('pass-stage', 85.79, Dk, 2.25), node('sr-front', 84.2, Dk, 2.9));
+  chain('stair-sr', 'wing-sr'); chain('sr-front', node('stage', 77.0, Dk, 4.5), node('sl-mid', 72.0, Dk, 5.2), node('sl-round', 68.6, Dk, 7.4), node('wing-sl', 65.4, Dk, 7.9), node('sl-pass', 62.2, Dk, 7.6), 'stair-sl');
   // (the stage-right wing stores Act Two's risers and cases: the dock wing at 88.5, 6.7 was inside the strings' riser)
   chain('wing-sr', node('dock-wing', 87.8, Dk, 5.7)); chain('wing-sr', node('sr-up', 88.6, Dk, 9.4), node('prop-table-sr', 89.4, Dk, 10.6));
-  chain('stair-sr', node('prompt-desk', 89.25, Dk, 2.6)); UND_FACE['prompt-desk'] = -Math.PI / 2;   // behind the desk (x 87.64…88.74: she stood inside it), facing the stage over it
+  chain('stair-sr', node('prompt-desk', 89.25, Dk, 2.6)); chain('sr-p1', 'prompt-desk'); UND_FACE['prompt-desk'] = -Math.PI / 2;   // behind the desk (x 87.64…88.74: she stood inside it), facing the stage over it
   chain('sl-round', node('sl-qc', 69.0, Dk, 3.0), node('quick-change', 68.45, Dk, 1.0));
   { const r = GHOST.list[2], back = (P, from) => { const dx = P.x - from[0], dz = P.z - from[2], l = Math.hypot(dx, dz) || 1; return [P.x - dx / l * 0.45, Dk, P.z - dz / l * 0.45]; };   // the ghost light's stand: where it is set and where it is struck (he stands behind it)
-    if (r && r.on && r.off) { chain('wing-sr', node('ghost-wing', ...back(r.off, N.get('wing-sr')))); chain('stage', node('ghost-on', ...back(r.on, N.get('stage')))); } }
+    if (r && r.on && r.off) { chain('prompt-desk', node('ghost-wing', ...back(r.off, N.get('prompt-desk')))); chain('stage', node('ghost-on', ...back(r.on, N.get('stage')))); } }   // (the struck stand reached past the prompt desk's offstage side)
   chain('wing-sl', node('sl-up', 64.6, Dk, 9.4), node('prop-table-sl', 64.6, Dk, 10.6)); chain('sl-up', node('fly-in', 61.13, Dk, 10.0), node('fly-rail', 61.13, Dk, 8.0));
   // front of house: the pavement, the street doors, the foyer, the posts on its floor
   const out = z => z - 5.5;
@@ -21569,6 +21571,7 @@ function undDayPose(dt = 0) {
 function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
+    if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.dayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { for (const r of UDLX.touched) lxSet(r.unit, { level: 0 }, 0); UDLX.touched = new Set(); UDLX.key = ''; lxFlush(); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.dayWrapped = true; }   // (the rig's own check finds the day's channel check's lamp up: it goes out first)
     if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
@@ -21795,6 +21798,12 @@ function undDayDoors(dt) {
     if (near) { if (!e.want) { e.want = 1; e.dayOpen = true; } e.dayT = 0; }
     else if (e.dayOpen && (e.dayT = (e.dayT || 0) + dt) > 2.5) { e.want = 0; e.dayOpen = false; requestRender(); }
   }
+  // the dock wall's pass door (the scenery's): open while anyone of the day is within 1.6 m of it, shut 2.5 s after
+  const A = USC.api; if (A && A.setPassDoor) {
+    const near = P.some(c => Math.abs(c.at[0] - 86.47) < 1.6 && Math.abs(c.at[2] - 2.67) < 1.6 && Math.abs(c.at[1] - VWS.deck) < 0.6);
+    UDAY.passT = near ? 0 : (UDAY.passT || 0) + dt; const want = near || UDAY.passT < 2.5 ? 1 : 0;
+    const u = THREE.MathUtils.clamp((A.passDoor || 0) + (want ? 1 : -1) * dt / 0.8, 0, 1); if (Math.abs(u - (A.passDoor || 0)) > 1e-4) { A.setPassDoor(u); requestRender(); }
+  }
   // the stage door's own leaf: open while anyone is within 2.6 m of it, either side
   const L = UDAY.leaf; if (L) {
     const D = UND_DOOR, cx = (D.x0 + D.x1) / 2, near = P.some(c => Math.abs(c.at[0] - cx) < 2.6 && Math.abs(c.at[2] - D.z) < 2.6 && c.at[1] < 0);
@@ -21862,7 +21871,8 @@ function undDayEvents(dt) {
   // the curtain: by itself once the house is in (a held curtain while they are still coming in)
   if (m <= 0 && UDAY.autoStart && SHW.d && !running && UDAY.mode !== 'schedule') {
     const st = vwAud ? A.state() : null, out = st ? st.inLine + st.inFoyer + st.onTheirWay : 0;
-    if (!out || (UDAY.held = (UDAY.held || 0) + dt) > 300) { UDAY.held = 0; DOORS_API.all(/^Van Wezel stalls/, false); if (vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); showStart(true); }
+    if (out && UDAY.rate > 10) { A.fill(); }   // (fast-forwarded past the house's own pace: seated)
+    else if (!out || (UDAY.held = (UDAY.held || 0) + dt) > 300) { UDAY.held = 0; DOORS_API.all(/^Van Wezel stalls/, false); if (vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); showStart(true); }
   }
   UDAY.lastEv = m;
 }
@@ -22048,13 +22058,16 @@ function undScenTick(dt) {
   if (!USC.built) { if (USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) undScenBuild(); return false; }
   const A = USC.api, t0 = performance.now(), W = undScenWant();
   let moved = false;
-  if (W.s !== USC.state) { A.setState(W.s); USC.state = W.s; moved = true; USC.ip = -1; }
+  if (W.s !== USC.state) { if (W.s === 'intermission' && !/^(trussFall|intermission)$/.test(USC.state || '') && !undNightOn()) { A.setState('trussFall'); A._falling = false; A.setTrussFall(1); }   // (a seek into the interval: the truss down first — the scenery's note, 2026-12-20)
+    A.setState(W.s); USC.state = W.s; moved = true; USC.ip = -1; }
   if (W.s === 'trussFall') { A._falling = false; A.setTrussFall(W.u); if (W.u >= 1 && USC.fallen !== true) { USC.fallen = true; moved = true; } else if (W.u < 1) USC.fallen = false; }
   if (W.s === 'intermission' && Math.abs(W.ip - USC.ip) > 1e-5) { A.intermissionProgress = W.ip; USC.ip = W.ip; if (Math.abs(W.ip - USC.lastCol) > UND_SCEN.reCollide) moved = true; }
   if (moved) { USC.lastCol = USC.ip; colliderStale(); }
   A.tick(showDt(dt));
   // the practicals
-  for (const e of A.lights) if (e.channel) { const v = SHW.on ? undPractical(e.channel) : e.level0; if (Math.abs((e.lastSet ?? -1) - v) > 0.003) { e.set(null, v); e.lastSet = v; } }
+  // (104: the fallen truss's flickering lamps and sparks kept alive in Act Two — the scenery's note, 2026-12-20)
+  const act2 = SHW.on && SHW.d && SHW.d.tracks[SHW.ti] && SHW.d.tracks[SHW.ti].act === 2 && !undInInt();
+  for (const e of A.lights) if (e.channel) { const v = SHW.on ? (act2 && +e.channel === 104 ? Math.max(0.3, undPractical(104)) : undPractical(e.channel)) : e.level0; if (Math.abs((e.lastSet ?? -1) - v) > 0.003) { e.set(null, v); e.lastSet = v; } }
   // gated, dimmed
   const inside = !vwBack || vwBack.shown;
   if (A.group.visible !== (inside && W.s !== 'bare')) A.group.visible = inside && W.s !== 'bare';
