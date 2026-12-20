@@ -262,6 +262,33 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-19: The Understudy, phase 2 part C: the stage door and the day (branch `understudy-van-wezel`; builder)
+
+- **THE STAGE DOOR** (`undDoorBuild`, THE UNDERSTUDY'S DAY, before THE CREW): the third back doorway of the basement
+  (`VW_BACK.exits[2]`, x 74.70…75.95, z 29.794) is opened (its fixed leaf no longer drawn with `VW_NATIVE`); outside, an areaway
+  cut through the model's plaza (21 risers of 174 mm up to the ground at y 0.88), side walls with guards, a canopy, STAGE DOOR
+  and sign-in signs, a call board and sign-in sheet inside, a paved way past the model's ground to a staff gate at z 47.
+  Group `vw stage door`, in `colliderMeshes`' regex. Unlit MeshBasic, as the hall's own.
+- **THE DAY** (`assets/understudy-crew-cast.json`, `PRODUCTIONS.understudy.crewCast`): 71 people (29 crew, 17 front of house,
+  25 cast) on the actors' jointed body in their colours (cast: their blocking colour), walked by `rigAnimate` (speed-matched
+  gait, breathing, weight shift) and doing each task as a loop of THE MOVES (work, talk, sit, sway, scrub). Each comes in from
+  OUTSIDE at their arrival minute (the staff gate, or the pavement before the three street doors), and walks the ways
+  (`UND_WAYS`: a graph of named points; `undRoute` Dijkstra; the booths by THE CREW's own way) to each task's place at its
+  time. Dressing-room places are at the counters. Pure function of the day clock. THE CREW's five are not drawn while it runs.
+- **The clock:** `MIDTOWN.vanWezel.day` { state, set(mb, rate), panel(on), check(), schedule(), people, ways() }; the header's
+  **Day** button opens the panel (Crew call, Cast, Half hour, Places, Run the day at 60×, Pause, 1×; follow the schedule; start
+  the show at curtain). Loads at 45 minutes before curtain, 1×, holds at 0; the show on puts it at 0 and the cast's day bodies
+  off (the actors are the cast). Schedule mode (`?day=schedule` or the checkbox; off by default) fetches
+  `https://jackscreations21.github.io/test555/schedule.json` (10 min cache, fail soft) and looks for a curtain time in it.
+  **Not tested against the real file** (its shape is guessed: any "curtain/show/start/time" key holding "19:30", "7:30 PM" or
+  an ISO time).
+- **Checks:** `vanWezel.day.check()` PASS (71 people, 263 walks, every one from outside); show / lx 73/73 / actors / walls /
+  vanWezel / production / evenCheck pass; hamilton and none modes as before. 165 fps in the corridor with the day running
+  (headless), the day ~0.5 ms a frame.
+- **Not right yet:** the ways are straight lines between points (a few may brush furniture: the green room's sofas); ushers for
+  the side doors stand on the foyer's ring, not in the portals; the cast at places stand at the wing, not at their exact first
+  entrance door; the paved way and gate stand beside the loading dock's two trailers on the void past the model's ground.
+
 ## DONE — 2026-12-19: The Understudy, phase 2 part D (first pass): the company on stage, its moves and its business (branch `understudy-van-wezel`; builder)
 
 - **The blocking plays:** `PRODUCTIONS.understudy.blocking` = `assets/understudy-blocking.json` (THE AUTOMATIC ACTORS' own format, same stage

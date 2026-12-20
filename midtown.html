@@ -450,7 +450,8 @@ const PRODUCTIONS = {
     playlist: 'assets/understudy-show.json',
     lighting: 'assets/understudy-lighting.json',               // one file: rig.units (THE RIG), eos + show.cues (THE SHOW), follow — all in the stage frame (THE UNDERSTUDY'S LIGHT)
     blocking: 'assets/understudy-blocking.json',
-    choreo: 'assets/understudy-choreo.json',                   // the choreographer's routines and beat grid (THE UNDERSTUDY'S COMPANY ON STAGE); missing: the business only               // THE AUTOMATIC ACTORS' own format, in the same stage frame; tracks are item ids (THE UNDERSTUDY'S COMPANY)
+    choreo: 'assets/understudy-choreo.json',
+    crewCast: 'assets/understudy-crew-cast.json',              // who works the evening, when each comes in and what they do (THE UNDERSTUDY'S DAY)                   // the choreographer's routines and beat grid (THE UNDERSTUDY'S COMPANY ON STAGE); missing: the business only               // THE AUTOMATIC ACTORS' own format, in the same stage frame; tracks are item ids (THE UNDERSTUDY'S COMPANY)
   },
 };
 const PRODUCTION_KEY = 'understudy';                         // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton')
@@ -690,7 +691,7 @@ function colliderMeshes() {
   if (house2Root) house2Root.traverse(take);                 // Theatre 2, the same scan uncut
   setGroup.traverse(o => { if (!o.userData.rig) takeG(o); });  // the set; not the rig's 313 units (they hang overhead)
   if (rig) for (const o of rig.children) if (o.isMesh) takeG(o);   // the rig's structures: booms, trusses, the grid, the wing towers
-  for (const o of scene.children) if (/^(proscenium|pros_wall|followspot booth|lighting desk|lobby|backstage|backstage fittings|hallway|understage|jt set|prompt desk|orchestra pit|van wezel|vw works|vw side doors|vw foyer|vw backstage|vw booths|vw booth gear|vw stage house|vw crew way|vw entrances|carol morsani|cmh works)$/.test(o.name)) o.traverse(take);   // prompt desk: THE STAGE MANAGER; orchestra pit: THE ORCHESTRA PIT (its structure; the band and kit are not); van wezel, vw works, vw foyer: THE THIRD HOUSE; vw side doors: THE THIRD HOUSE: THE SIDE DOORS; vw backstage: THE THIRD HOUSE: BACKSTAGE; vw booths: THE THIRD HOUSE: THE BOOTHS' WAY UP; vw booth gear: THE THIRD HOUSE: THE BOOTHS' GEAR; vw stage house: THE THIRD HOUSE: THE STAGE HOUSE AS IT IS (not 'vw flies': what hangs); vw crew way: THE THIRD HOUSE: THE CREW WAY; vw entrances: THE THIRD HOUSE: THE ENTRANCES' SECURITY (its arches and podiums)
+  for (const o of scene.children) if (/^(proscenium|pros_wall|followspot booth|lighting desk|lobby|backstage|backstage fittings|hallway|understage|jt set|prompt desk|orchestra pit|van wezel|vw works|vw side doors|vw foyer|vw backstage|vw booths|vw booth gear|vw stage house|vw crew way|vw entrances|carol morsani|cmh works|vw stage door)$/.test(o.name)) o.traverse(take);   // prompt desk: THE STAGE MANAGER; orchestra pit: THE ORCHESTRA PIT (its structure; the band and kit are not); van wezel, vw works, vw foyer: THE THIRD HOUSE; vw side doors: THE THIRD HOUSE: THE SIDE DOORS; vw backstage: THE THIRD HOUSE: BACKSTAGE; vw booths: THE THIRD HOUSE: THE BOOTHS' WAY UP; vw booth gear: THE THIRD HOUSE: THE BOOTHS' GEAR; vw stage house: THE THIRD HOUSE: THE STAGE HOUSE AS IT IS (not 'vw flies': what hangs); vw crew way: THE THIRD HOUSE: THE CREW WAY; vw entrances: THE THIRD HOUSE: THE ENTRANCES' SECURITY (its arches and podiums)
   for (const o of scene.children) if (o.name === 'street') o.traverse(m => { if (m.isMesh && m.userData.collide) list.push(m); });   // THE STREET: drawn or not (stTick hides it indoors)
   for (const o of scene.children) if (o.name === 'street trim') o.traverse(take);   // THE STREET: the street doors' frames
   for (const o of baked.children) (onSet && onSet.has(o) ? o.traverse(takeG) : o.traverse(take));
@@ -16047,6 +16048,7 @@ function buildVanWezel(gltf) {
   if (model && !VW.missing) vwHouseBuild(model);               // the ceiling's coves and downlights, the proscenium's speakers and pipes, the back's windows (THE THIRD HOUSE: THE HOUSE AS IT IS)
   if (model && !VW.missing) vwGearBuild(model);                // the consoles, racks and chairs in the tech booth, the spots on their stands (THE THIRD HOUSE: THE BOOTHS' GEAR)
   if (model && !VW.missing) vwStageBuild(model);               // the fly loft, the fly wall, the floors, the wings as his photographs show them (THE THIRD HOUSE: THE STAGE HOUSE AS IT IS)
+  if (model && !VW.missing && VW_NATIVE) undDoorBuild(model);  // THE UNDERSTUDY'S DAY: the third back doorway opened as the stage door, its areaway up to the ground
   if (model && !VW.missing) vwCrewBuild(model);                // the spiral on up, the hallway over the roof, the ladder down to the spots (THE THIRD HOUSE: THE CREW WAY)
   if (model && !VW.missing) vwBoothLightsBuild(model);         // a light switch in each booth (THE THIRD HOUSE: THE BOOTH LIGHTS)
   VW.root = model ? model.root : null; VW.works = group; VW.ms = performance.now() - t0;
@@ -18279,6 +18281,7 @@ function vwBackBuild(model) {
   // 6. NOTHING TO FALL INTO: the corridor's end slots walled; the back wall's doorways shut (a fixed steel leaf, a bar, EXIT)
   for (const [a, b] of B.slots) bx('wall', a, b, F, B.ceil, C.z0 - 0.25, C.z0);
   for (const [a, b] of B.exits) {
+    if (VW_NATIVE && a === UND_DOOR.x0) continue;               // THE UNDERSTUDY'S DAY opens this one as the stage door
     bx('steel', a, b, F, F + 2.29, 29.80, 29.86); bx('kick', a + 0.1, b - 0.1, F + 0.95, F + 1.02, 29.76, 29.80);
     vwBackSign(P, 'EXIT', 0.16, (a + b) / 2, F + 2.55, 29.794, PI);
   }
@@ -20915,6 +20918,360 @@ function vwCrewCheck() {
 const VW_CREW_API = { spec: VWC, get built() { return vwCrew; }, check: vwCrewCheck, route: vwCrewRoute, view: () => go('v-vwcrew') };
 VAN_WEZEL_API.crewWay = VW_CREW_API;                          // MIDTOWN.vanWezel.crewWay
 
+/* ---------------------------------------------------------------- THE UNDERSTUDY'S DAY: THE STAGE DOOR, THE COMPANY COMING IN
+   Jack (2026-12-19): "i want to make it so this show has a full tech crew and cast. i dont want people to just apreare iether i
+   want them to have to come in from the stage door or entrance then walk to there spot... a certain time in the day all the techs
+   start showing up and getting ready. then cloder to showtime the acters slowley come in and go to there dressing rooms."
+   - THE STAGE DOOR (undDoorBuild): the Van Wezel had none (its basement's back doorways, VW_BACK.exits, were fixed shut onto the
+     earth under the back plaza). The third (x 74.70…75.95, z 29.794) is opened: its leaf stands open against an AREAWAY cut down
+     through the plaza (concrete walls, a landing at the basement's floor and a stair of UND_DOOR.n risers up to the ground), a
+     STAGE DOOR sign and a lamp over the door, a call board and sign-in sheet just inside, and a paved way out past the end of the
+     model's ground to a staff gate. Group 'vw stage door' (in the walk's grid: colliderMeshes).
+   - THE COMPANY (assets/understudy-crew-cast.json, `people`): 29 crew, 17 front of house, 25 cast, each with an arrival (the stage
+     door, or the street doors), the minutes before curtain they come, and tasks [{ at (minutes before), where (a named place),
+     what }]. Each walks in from outside (the staff gate, or the pavement in front of the street doors), to each task's place in
+     turn when its time comes, and does it there (a readable loop of THE MOVES: work, talk, sit, sway…), then holds at the last.
+     Ways are a graph of named points (UND_WAYS: the areaway, the green room, both corridors, the passages, the rooms, the stairs
+     to the deck, the wings, the foyer, the ring); the booths are THE CREW's own way (vwCrewPaths). Bodies: the actors' jointed
+     mannequin in each person's colour, walked and breathed by rigAnimate (the gait matched to the speed, the weight shift), with
+     THE MOVES on top; poses are a PURE FUNCTION OF THE DAY CLOCK, so setting the clock lands everyone where they would be.
+   - THE DAY CLOCK (MIDTOWN.vanWezel.day): minutes before curtain (`mb`, from 200 down to 0) and a rate (1 = real time); off the
+     frame's dt. At 0 it holds (places; the show waits for Play). While the show is on, the cast's day bodies are off (the actors
+     are the cast on stage) and the crew and front of house hold their show posts. Buttons in the Day panel: Crew call (180), Cast
+     (90), Half hour (30), Places (5), Run the day at 60×. Schedule mode (off unless chosen; `?day=schedule`): reads UND_DAY.url
+     (10 minute cache, fail soft, never in the load's way) and sets the clock from the real time to its curtain, and may start the
+     evening at the curtain (`autoStart`).
+   THE CREW's five booth operators are not drawn while this runs (these are the same people). */
+const UND_CC_URL = PRODUCTION && PRODUCTION.crewCast || null;
+const UND_DOOR = { x0: 74.70, x1: 75.95, z: 29.794, wall: 0.10, land: 31.5, n: 21, going: 0.28, top: 0.88, gate: 47.0, pave: [72.9, 77.9] };
+const UND_DAY = { url: 'https://jackscreations21.github.io/test555/schedule.json', cacheMin: 10, speed: 1.3, max: 200, start: 45 };
+const UDAY = { mb: UND_DAY.start, rate: 1, mode: /[?&]day=schedule\b/.test(location.search) ? 'schedule' : 'manual', autoStart: false, built: false, people: [], group: null,
+  data: null, err: null, sched: null, schedAt: 0, schedErr: null, el: null, ms: 0, shown: true, last: NaN };
+let undDoor = null;
+function undDoorBuild(model) {
+  const D = UND_DOOR, F = VW_BACK.floor, xc = (D.x0 + D.x1) / 2, w0 = D.x0 - 0.45, w1 = D.x1 + 0.5, rise = (D.top - F) / D.n, zTop = D.land + (D.n - 1) * D.going;
+  // the plaza and anything else of the model's in the areaway's way: out
+  const cut = new THREE.Box3(new THREE.Vector3(w0, F + 0.003, D.z + 0.07), new THREE.Vector3(w1, D.top + 1.9, zTop + 0.05));
+  let k = 0; model.root.traverse(o => { if (o.isMesh && /^vw: exterior_/.test(o.name)) k += vwCutBox(o, cut); });
+  const G = new THREE.Group(); G.name = 'vw stage door';
+  const bm = hex => new THREE.MeshBasicMaterial({ color: hex });   // unlit, as the hall's own surfaces (its light is in its colours)
+  const mats = { concrete: bm(0x77756f), wall: bm(0x625e57), steel: bm(0x2c3238), nose: bm(0xb8921e), rail: bm(0x1d2024), pave: bm(0x51504c), board: bm(0x5a3e26), paper: bm(0xdedad0),
+    lamp: new THREE.MeshBasicMaterial({ color: 0xffe2b0, toneMapped: false }) };
+  const box = (m, x0, x1, y0, y1, z0, z1) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mats[m]); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.receiveShadow = true; G.add(b); return b; };
+  // the areaway: its floor and landing, the side walls (retaining the plaza) up past the ground, the stair, the nosings
+  box('concrete', w0, w1, F - 0.25, F, D.z, D.land);
+  for (let i = 1; i < D.n; i++) { const z0 = D.land + (i - 1) * D.going; box('concrete', w0 + 0.12, w1 - 0.12, F - 0.25, F + i * rise, z0, z0 + D.going); box('nose', w0 + 0.12, w1 - 0.12, F + i * rise - 0.015, F + i * rise + 0.003, z0, z0 + 0.035); }
+  for (const [a, b] of [[w0 - 0.2, w0 + 0.12], [w1 - 0.12, w1 + 0.2]]) box('wall', a, b, F - 0.25, D.top + 0.95, D.z + 0.02, zTop + 0.3);
+  for (const x of [w0 + 0.05, w1 - 0.05]) { const g = new THREE.CylinderGeometry(0.022, 0.022, Math.hypot(zTop - D.land, D.top - F), 8); const r = new THREE.Mesh(g, mats.rail);
+    r.position.set(x, (F + D.top) / 2 + 0.9, (D.land + zTop) / 2); r.rotation.x = Math.PI / 2 - Math.atan2(D.top - F, zTop - D.land); G.add(r); }
+  for (const x of [w0 - 0.04, w1 + 0.04]) box('rail', x - 0.025, x + 0.025, D.top + 0.95, D.top + 1.05, D.z + 0.3, zTop + 0.3);   // the guard on top of each wall
+  // the door: its leaf open against the areaway's west wall, a canopy, a lamp and the sign over it
+  box('steel', D.x0 - 0.06, D.x0 + 0.0, F, F + 2.29, D.z + 0.06, D.z + 1.30);
+  box('steel', D.x0 - 0.1, D.x1 + 0.1, F + 2.29, F + 2.39, D.z + 0.0, D.z + 0.08);
+  box('steel', w0 + 0.12, w1 - 0.12, F + 2.62, F + 2.68, D.z, D.z + 1.2);                 // the canopy
+  box('lamp', xc - 0.12, xc + 0.12, F + 2.58, F + 2.62, D.z + 0.5, D.z + 0.7);
+  const sign = (text, w, h, x, y, z, ry, bg = '#14161a', fg = '#f1efe9') => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#c9a227'; g.lineWidth = 8; g.strokeRect(10, 10, c.width - 20, c.height - 20);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; const lines = text.split('\n'), px = Math.min(c.height * 0.62 / lines.length, 76);
+    g.font = `700 ${px}px "IBM Plex Sans", system-ui, sans-serif`; lines.forEach((t, i) => g.fillText(t, c.width / 2, c.height * (i + 0.5) / lines.length + 3, c.width - 40));
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; G.add(m); return m;
+  };
+  sign('STAGE DOOR', 1.3, 0.3, xc, F + 2.95, D.z + 0.03, 0);
+  sign('THE UNDERSTUDY\nCOMPANY & CREW · SIGN IN', 0.9, 0.42, xc, F + 2.05, D.z + 0.02, 0, '#1c2a1c');
+  // inside: the call board and the sign-in sheet on its shelf, on the green room's side of the back wall
+  box('board', D.x1 + 0.08, D.x1 + 1.08, F + 1.2, F + 1.9, D.z - 0.04, D.z - 0.01); box('paper', D.x1 + 0.16, D.x1 + 0.45, F + 1.35, F + 1.75, D.z - 0.05, D.z - 0.04);
+  box('paper', D.x1 + 0.55, D.x1 + 0.98, F + 1.32, F + 1.8, D.z - 0.05, D.z - 0.04); box('board', D.x1 + 0.1, D.x1 + 1.05, F + 1.0, F + 1.03, D.z - 0.3, D.z - 0.01);
+  box('paper', D.x1 + 0.3, D.x1 + 0.6, F + 1.03, F + 1.035, D.z - 0.26, D.z - 0.05);
+  // out at the ground: the paved way past the model's own ground to the staff gate, its posts, bar and sign
+  const [p0, p1] = D.pave; box('pave', p0, p1, D.top - 0.3, D.top, zTop + 0.3, D.gate + 2.0);
+  for (const x of [xc - 1.6, xc + 1.6]) box('rail', x - 0.06, x + 0.06, D.top, D.top + 2.3, D.gate - 0.06, D.gate + 0.06);
+  box('rail', xc - 1.66, xc + 1.66, D.top + 2.3, D.top + 2.4, D.gate - 0.05, D.gate + 0.05);
+  sign('STAGE DOOR ↓\nSTAFF & COMPANY ONLY', 1.6, 0.5, xc, D.top + 1.9, D.gate - 0.08, Math.PI);
+  sign('STAGE DOOR ↓\nSTAFF & COMPANY ONLY', 1.6, 0.5, xc, D.top + 1.9, D.gate + 0.08, 0);
+  for (const x of [p0, p1]) for (let z = zTop + 1; z < D.gate + 2; z += 4) { box('rail', x - 0.04, x + 0.04, D.top, D.top + 3.6, z - 0.04, z + 0.04); box('lamp', x - 0.1, x + 0.1, D.top + 3.55, D.top + 3.62, z - 0.1, z + 0.1); }
+  scene.add(G); colliderStale();
+  undDoor = { group: G, cut: k, zTop, rise };
+  console.info(`stage door: the third back doorway opened, an areaway of ${D.n} risers (${(rise * 1000).toFixed(0)} mm) up to the ground at z ${zTop.toFixed(2)}, ${k} triangles of the plaza cut, the way to the gate at z ${D.gate}`);
+  return undDoor;
+}
+// ---- the ways: named points (world) and the walkable edges between them (a straight walk; a stair's two ends are its flight)
+let UND_WAYS = null;
+function undWaysBuild() {
+  const N = new Map(), E = new Map(), BF = VW_BACK.floor, Dk = VWS.deck, FY = VWF.floor, D = UND_DOOR, xc = (D.x0 + D.x1) / 2;
+  const node = (k, x, y, z) => { N.set(k, [x, y, z]); E.set(k, E.get(k) || []); return k; };
+  const edge = (a, b) => { E.get(a).push(b); E.get(b).push(a); };
+  const chain = (...ks) => { for (let i = 1; i < ks.length; i++) edge(ks[i - 1], ks[i]); };
+  const zTop = undDoor ? undDoor.zTop : D.land + (D.n - 1) * D.going;
+  // outside, the areaway, the green room
+  chain(node('gate', xc, D.top, D.gate + 1.5), node('door-top', xc, D.top, zTop + 0.6), node('door-top2', xc, D.top, zTop + 0.05), node('door-foot', xc, BF, D.land - 0.05), node('door-out', xc, BF, D.z + 0.4),
+    node('stage-door', xc, BF, D.z - 0.35), node('sign-in', xc + 0.6, BF, D.z - 0.75), node('green-room', 75.3, BF, 24.5), node('gr-in', 75.3, BF, 22.5), node('lc-75.3', 75.3, BF, 21.03));
+  // the lower corridor and its rooms
+  const lc = [[57.6], [64.4, 'wardrobe'], [66.6, 'production-office'], [75.3], [80.8, 'chorus-b'], [90.9, 'chorus-a'], [96.4]];
+  lc.forEach(([x, room]) => { const k = node(`lc-${x}`, x, BF, 21.03); if (room) chain(k, node(`${room}-in`, x, BF, 22.5), node(room, x, BF, room.startsWith('chorus') ? 25.5 : 24.5)); });
+  lc.slice(1).forEach(([x], i) => edge(`lc-${lc[i][0]}`, `lc-${x}`));
+  chain('green-room', node('catering', 72.3, BF, 27.5));
+  // the passages up to the dressing-room corridor
+  for (const x of [57.6, 96.4]) chain(`lc-${x}`, node(`pas-${x}-a`, x, BF, 20.0), node(`pas-${x}-b`, x, BF, 16.2), node(`c-${x}`, x, BF, 14.94));
+  // the corridor, its rooms, the lounge, the trap room, the stairs
+  const cx = new Set([57.6, 96.4, 59.93, 62.4, 75.3, 77.0, 91.6]);
+  for (const r of VW_BACK.rooms) { const x = +(r.x0 + 0.7).toFixed(3); cx.add(x); chain(node(`c-${x}`, x, BF, 14.94), node(`${r.key}-in`, x, BF, 16.4), node(r.key, (r.x0 + r.x1) / 2, BF, 17.98)); }
+  const xs = [...cx].sort((a, b) => a - b); xs.forEach(x => node(`c-${x}`, x, BF, 14.94)); xs.slice(1).forEach((x, i) => edge(`c-${xs[i]}`, `c-${x}`));
+  chain('c-59.93', node('lounge-in', 59.93, BF, 13.6), node('musicians-lounge', 59.93, BF, 12.2));
+  chain('c-77', node('trap-in', 77.0, BF, 13.5), node('trap-room', 77.0, BF, 10.0));
+  const SS = VW_BACK.stairs, foot = SS.zt + (SS.n - 1) * SS.going;
+  for (const [x, top] of [[91.6, 'stair-sr'], [62.4, 'stair-sl']]) chain(`c-${x}`, node(`st-${x}-a`, x, BF, foot + 0.55), node(`st-${x}-b`, x, BF, foot + 0.12), node(`st-${x}-c`, x, Dk, SS.zt - 0.05), node(top, x, Dk, 4.6));
+  // the deck (stage right is +x: the dock, the prompt desk and the stair the crew climbs are there)
+  chain('stair-sr', node('wing-sr', 88.6, Dk, 6.0), node('stage', 77.0, Dk, 4.5), node('wing-sl', 65.4, Dk, 6.0), 'stair-sl');
+  chain('wing-sr', node('dock-wing', 88.5, Dk, 6.7)); chain('wing-sr', node('sr-up', 88.6, Dk, 9.4), node('prop-table-sr', 89.4, Dk, 10.6));
+  chain('stair-sr', node('prompt-desk', 87.95, Dk, 2.6)); chain('wing-sl', node('quick-change', 65.2, Dk, 1.6));
+  chain('wing-sl', node('sl-up', 64.6, Dk, 9.4), node('prop-table-sl', 64.6, Dk, 10.6)); chain('sl-up', node('fly-in', 61.13, Dk, 10.0), node('fly-rail', 61.13, Dk, 8.0));
+  // front of house: the pavement, the street doors, the foyer, the posts on its floor
+  const out = z => z - 5.5;
+  node('foyer', 77.0, FY, -40.3);
+  for (const [k, x] of [['street-doors', 77.0], ['street-doors-hr', 68.07], ['street-doors-hl', 85.93]]) {
+    const z = k === 'street-doors' ? -43.59 : -42.88, g = groundAt(x, out(z), 2) ?? FY;
+    chain(node(`${k}-out`, x, g, out(z)), node(`${k}-sill`, x, FY, z - 0.35), node(k, x, FY, z + 0.6), node(`${k}-in`, x, FY, -41.2));
+    edge(`${k}-in`, 'foyer');
+  }
+  for (const [k, x, z] of [['scanner-1', 69.02, -41.68], ['scanner-2', 77.75, -42.25], ['scanner-3', 86.46, -41.45], ['merch-foyer', 84.0, -40.0], ['box-office', 62.0, -36.5], ['bar-hr', 56.0, -30.0], ['bar-hl', 98.0, -30.0]]) chain('foyer', node(k, x, FY, z));
+  // the side doors: their ushers stand on the foyer's ring opposite their portal (the ring: THE AUDIENCE's way, when it is built)
+  const P = PROD_PLACES();
+  for (const k of Object.keys(P)) if (/^door-h[rl]-\d+$/.test(k)) {
+    const [x, , z] = P[k], hl = /hl/.test(k), ring = typeof VWA !== 'undefined' && VWA.route && typeof vwAudRingPt === 'function' ? vwAudRingPt(vwAudPhi(x, z)) : null;
+    const pt = ring ? [ring[0], FY, ring[2]] : [hl ? 92 : 62, FY, -33];
+    chain(hl ? 'bar-hl' : 'bar-hr', node(k, ...pt));
+  }
+  UND_WAYS = { N, E };
+  return UND_WAYS;
+}
+const PROD_PLACES = () => { const o = {}; const pl = UDAY.data && UDAY.data.places || {}; for (const [k, v] of Object.entries(pl)) if (Array.isArray(v.world)) o[k] = v.world; return o; };
+// the shortest way between two named points (Dijkstra on the little graph) → [x, y, z] points
+function undRoute(a, b) {
+  const { N, E } = UND_WAYS || undWaysBuild();
+  if (!N.has(a) || !N.has(b)) return null;
+  const dist = new Map([[a, 0]]), prev = new Map(), todo = new Set([a]), d = (p, q) => Math.hypot(p[0] - q[0], (p[1] - q[1]) * 2, p[2] - q[2]);
+  while (todo.size) {
+    let u = null; for (const k of todo) if (u === null || dist.get(k) < dist.get(u)) u = k;
+    todo.delete(u); if (u === b) break;
+    for (const v of E.get(u)) { const nd = dist.get(u) + d(N.get(u), N.get(v)); if (!dist.has(v) || nd < dist.get(v)) { dist.set(v, nd); prev.set(v, u); todo.add(v); } }
+  }
+  if (!dist.has(b)) return null;
+  const ks = [b]; while (ks[0] !== a) ks.unshift(prev.get(ks[0]));
+  return ks.map(k => N.get(k).slice());
+}
+// a place name → a node of the ways (the booths: THE CREW's own way from the corridor)
+const UND_BOOTH = { 'spot-1': 'Spot 1', 'spot-2': 'Spot 2', 'spot-3': 'Spot 3', 'tech-booth-lighting': 'Lighting', 'tech-booth-sound': 'Sound' };
+function undWay(from, to, booth) {
+  const W = UND_WAYS || undWaysBuild(), alias = k => k === 'crew-way' ? (booth || 'stage') : k === 'corridor' ? 'c-75.3' : k === 'lower-corridor' ? 'lc-75.3' : k;
+  from = alias(from); to = alias(to);
+  const crew = k => { const lab = UND_BOOTH[k]; if (!lab || typeof vwCrewPaths !== 'function' || !vwCrew) return null; const c = vwCrewPaths().find(p => p.label === lab); return c ? c.pts.map(v => [v.x, v.y, v.z]) : null; };
+  if (UND_BOOTH[from] && UND_BOOTH[to]) return [];
+  if (UND_BOOTH[to]) { const c = crew(to); const r = undRoute(from, 'c-91.6'); return c && r ? r.concat(c) : null; }
+  if (UND_BOOTH[from]) { const c = crew(from); const r = undRoute('c-91.6', to); return c && r ? c.slice().reverse().concat(r) : null; }
+  if (!W.N.has(from) || !W.N.has(to)) return null;
+  return undRoute(from, to);
+}
+// ---- the people: a timeline each, compiled once from the file (seconds on the day clock: −minutes × 60, the curtain at 0)
+const UND_TASK = [[/sign/i, 'work'], [/warm-?up|stretch|vocal/i, 'sway'], [/brief|notes?|call|talk|check(s)? in|meet|greets?|walks the stage|sound check|programmes?|seats people/i, 'talk'],
+  [/costume|make-?up|wig|dress|mic|microphone/i, 'work'], [/sweep|mop|clean/i, 'scrub'], [/preset|sets?|tape|focus|cable|plug|test|load|check|fits?|counts?|fold|stock|rig|chain|pin|platform|haze|fog|pyro|batter/i, 'work'],
+  [/sits?|rests?|eats|lunch|dinner|coffee|reads/i, 'sit']];
+function undTaskMove(what, where) {
+  if (/^(dr\d|star\d)$/.test(where) && /costume|make-?up|wig|dress|half|fifteen|room/i.test(what)) return 'sit';
+  for (const [re, m] of UND_TASK) if (re.test(what)) return m;
+  return null;
+}
+function undPersonCompile(p, i) {
+  const spd = UND_DAY.speed * (0.92 + 0.16 * ((i * 0.618) % 1)), segs = [], booth = UND_BOOTH[p.destination] ? p.destination : null;
+  const door = p.arrival && p.arrival.door === 'street-doors' ? ['street-doors', 'street-doors-hr', 'street-doors-hl'][i % 3] : 'stage-door';
+  const spawn = door === 'stage-door' ? 'gate' : `${door}-out`;
+  const W = UND_WAYS || undWaysBuild(), jit = ((i * 0.37) % 1 - 0.5) * 0.8;
+  let here = spawn, t = -(+(p.arrival && p.arrival.minutesBefore) || 60) * 60, pos = W.N.get(spawn).slice(); pos[0] += jit;
+  const first = t;
+  const tasks = (p.tasks || []).map(k => ({ T: -(+k.at) * 60, where: k.where, what: k.what || '' })).sort((a, b) => a.T - b.T);
+  if (!tasks.length || tasks[0].where !== p.destination) tasks.push({ T: tasks.length ? tasks[tasks.length - 1].T : t, where: p.destination, what: '' });
+  let task = { where: spawn, what: '' };
+  for (const k of tasks) {
+    const dep = Math.max(t, k.T), route = k.where === here ? [] : undWay(here, k.where, booth);
+    if (!route) continue;                                            // a place the ways do not know: she stays where she is
+    if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task }); t = dep; }
+    if (k.where === here) { task = k; continue; }
+    const pts = [pos.slice(), ...route.slice(1)];
+    const room = VW_BACK.rooms.find(r => r.key === k.where);
+    if (room) { const pitch = (room.x1 - room.x0 - 0.6) / 3; pts.push([(room.x0 + room.x1) / 2 + ((i % 3) - 1) * pitch, VW_BACK.floor, room.z1 - 0.95]); }   // her place at the counter, before its mirror
+    const cum = [0]; for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1], pts[j][2] - pts[j - 1][2]));
+    const len = cum[cum.length - 1], t1 = dep + len / spd;
+    segs.push({ t0: dep, t1, pts, cum, len, spd });
+    t = t1; pos = pts[pts.length - 1].slice(); here = k.where; task = k;
+  }
+  segs.push({ t0: t, t1: Infinity, at: pos.slice(), task, end: true });
+  // where she stands faces: the stage from the deck, the room's mirror, else the way she came
+  return { p, i, first, segs, booth, color: p.kind === 'foh' ? 0x3b2f4a : p.kind === 'cast' ? undCastColour(p) : 0x24262b };
+}
+function undCastColour(p) { const a = ACT.actors.find(x => x.id === p.id); return a ? new THREE.Color(a.color).getHex() : 0x5a4f46; }
+// the pose at day time d (seconds): { x, y, z, yaw, speed, dist, visible, move }
+const udP = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, dist: 0, visible: false, move: null, T: 0, turn: 0, turnK: 1 };
+function undPersonPose(c, d) {
+  const S = c.segs, o = udP; o.visible = d >= c.first; o.move = null; o.turn = 0; o.turnK = 1; o.T = d;
+  let s = S[S.length - 1]; for (const q of S) if (d < q.t1) { s = q; break; }
+  if (s.at) {
+    [o.x, o.y, o.z] = s.at; o.speed = 0; o.dist = 0;
+    const prev = S[S.indexOf(s) - 1]; o.yaw = prev && prev.pts ? prev.yaw1 ?? undYawEnd(prev) : 0;
+    if (/^(wing-|stage|prompt|prop-table|fly|quick)/.test(s.task.where) && d > s.t0 + 2) o.yaw = s.task.where === 'stage' ? Math.PI : o.yaw;
+    if (/^(dr\d|star\d)$/.test(s.task.where)) o.yaw = 0;            // the mirror is on the rooms' far wall (+z)
+    o.move = d > s.t0 + 0.6 ? undTaskMove(s.task.what || '', s.task.where) : null;
+    return o;
+  }
+  const f = Math.min(1, Math.max(0, (d - s.t0) / Math.max(1e-6, s.t1 - s.t0))), e = s.len < 0.6 ? f : f;   // (eased below by speed)
+  const ease = 0.8 / Math.max(0.5, s.t1 - s.t0), k = f < ease ? f * f / (2 * ease) / (1 - ease) : f > 1 - ease ? 1 - (1 - f) * (1 - f) / (2 * ease) / (1 - ease) : (f - ease / 2) / (1 - ease);
+  const at = Math.max(0, Math.min(s.len, k * s.len)); let j = 1; while (j < s.pts.length - 1 && s.cum[j] < at) j++;
+  const a = s.pts[j - 1], b = s.pts[j], u = Math.min(1, Math.max(0, (at - s.cum[j - 1]) / Math.max(1e-6, s.cum[j] - s.cum[j - 1])));
+  o.x = a[0] + (b[0] - a[0]) * u; o.y = a[1] + (b[1] - a[1]) * u; o.z = a[2] + (b[2] - a[2]) * u;
+  // facing: the way ahead, turned smoothly round each corner (a look ahead along the line)
+  const ah = Math.min(s.len, at + 0.6); let jj = 1; while (jj < s.pts.length - 1 && s.cum[jj] < ah) jj++;
+  const c0 = s.pts[jj - 1], c1 = s.pts[jj], uu = Math.min(1, Math.max(0, (ah - s.cum[jj - 1]) / Math.max(1e-6, s.cum[jj] - s.cum[jj - 1])));
+  const ax = c0[0] + (c1[0] - c0[0]) * uu - o.x, az = c0[2] + (c1[2] - c0[2]) * uu - o.z;
+  o.yaw = Math.hypot(ax, az) > 1e-3 ? Math.atan2(ax, az) : Math.atan2(b[0] - a[0], b[2] - a[2]);
+  const sp = f <= 0 || f >= 1 ? 0 : (f < ease ? f / ease : f > 1 - ease ? (1 - f) / ease : 1) * s.spd;
+  o.speed = sp; o.dist = at; o.rise = (b[1] - a[1]) / Math.max(0.05, Math.hypot(b[0] - a[0], b[2] - a[2])) * 0.35;
+  return o;
+}
+function undYawEnd(s) { const a = s.pts[s.pts.length - 2] || s.pts[0], b = s.pts[s.pts.length - 1]; return (s.yaw1 = Math.hypot(b[0] - a[0], b[2] - a[2]) > 1e-3 ? Math.atan2(b[0] - a[0], b[2] - a[2]) : 0); }
+// ---- building them (after the actors' body and the file are in)
+async function undDayLoad() {
+  if (!UND_CC_URL) return;
+  try { const r = await fetch(UND_CC_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UDAY.data = await r.json(); }
+  catch (e) { UDAY.err = String(e.message || e); console.warn('the day: no company file —', UDAY.err); }
+}
+function undDayBuild() {
+  if (UDAY.built || !UDAY.data || !RIG.parts || !vwBack) return false;
+  UDAY.built = true; undWaysBuild();
+  const G = new THREE.Group(); G.name = 'vw company'; scene.add(G); UDAY.group = G;
+  UDAY.people = (UDAY.data.people || []).map((p, i) => {
+    const c = undPersonCompile(p, i), m = actMat('#' + new THREE.Color(c.color).getHexString()), skin = actMat('#8a6e5c');
+    const g = new THREE.Group(), body = new THREE.Group(), P = {};
+    for (const d of RIG.parts) { const o = new THREE.Mesh(d.geo, /^(head|hand_)/.test(d.name) ? skin : m); o.name = d.name; o.position.copy(d.pos); o.userData.rig = true; P[d.name] = o; (d.parent ? P[d.parent] : body).add(o); }
+    body.userData.parts = P; body.userData.seed = (i * 0.137) % 1; g.add(body); g.userData.body = body; g.name = `vw company: ${p.id}`; g.visible = false; G.add(g);
+    return Object.assign(c, { g, body });
+  });
+  console.info(`the day: ${UDAY.people.length} people (${UDAY.people.filter(c => c.p.kind === 'crew').length} crew, ${UDAY.people.filter(c => c.p.kind === 'foh').length} front of house, ${UDAY.people.filter(c => c.p.kind === 'cast').length} cast), ${UDAY.people.reduce((n, c) => n + c.segs.filter(s => s.pts).length, 0)} walks`);
+  return true;
+}
+const UND_DEFS = {};   // the moves without a seat to look for (a day body is not an actor)
+const UDV_A = new Float64Array(DV_N), UDV_B = new Float64Array(DV_N);
+function undDayPose() {
+  const d = -UDAY.mb * 60, showOn = !!SHW.on, near = new THREE.Vector3(77, 0, 0), cam = camera.position;
+  for (const c of UDAY.people) {
+    const o = undPersonPose(c, showOn ? Math.max(d, 0) : d), g = c.g;
+    const vis = o.visible && UDAY.shown && !(showOn && c.p.kind === 'cast') && cam.distanceToSquared(near.set(o.x, o.y, o.z)) < 90 * 90;
+    g.visible = vis; if (!vis) continue;
+    g.position.set(o.x, o.y, o.z); g.rotation.set(0, o.yaw, 0);
+    const p = { speed: o.speed, dist: o.dist, T: d, turn: 0, turnK: 1, rise: o.rise || 0, carry: null };
+    rigAnimate(p, g);
+    const B = c.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
+    if (o.move && DANCE[o.move]) {
+      const def = UND_DEFS[o.move] || (UND_DEFS[o.move] = Object.assign({}, DANCE[o.move], { seat: false })), e = { def, m: { counts: def.counts, mirror: false }, b0: null, t0: 0, canon: 0, start: 0, T0: 0, T1: 1e9, speed: 0.5, sign: 1, mate: null, role: null, lift: null };
+      rigRead(B, UDV_A);
+      try { danceEval(e, d + c.i * 1.7, { a: null, p, g, seed: B.userData.seed }, UDV_B); rigWrite(B, UDV_B); } catch (err) { rigWrite(B, UDV_A); }
+    }
+  }
+}
+function undDayTick(dt) {
+  if (!VW_NATIVE) return false;
+  if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS }; }
+  const t0 = performance.now(), was = UDAY.mb;
+  if (UDAY.mode === 'schedule') undSchedTick();
+  else if (!SHW.on && UDAY.rate > 0) UDAY.mb = Math.max(0, UDAY.mb - dt * UDAY.rate / 60);
+  if (SHW.on && UDAY.mb > 0) UDAY.mb = 0;                          // the show is on: everyone is where the show needs them
+  const inside = !vwBack || vwBack.shown || (undDoor && camera.position.z > 25);
+  if (UDAY.group.visible !== inside) { UDAY.group.visible = inside; UDAY.last = NaN; }
+  undDayUI();
+  if (!inside) return false;
+  undDayPose(); UDAY.last = UDAY.mb; UDAY.ms = performance.now() - t0;
+  return true;
+}
+{ const lxPanelTickUD = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickUD(dt); let b = false; try { b = undDayTick(dt); } catch (e) { if (!UDAY.failed) console.warn('the day:', e); UDAY.failed = true; } return b || a; }; }   // its failure never stops the frame
+// ---- schedule mode: the day's real curtain from the schedule (cached, fail soft); the clock follows the wall clock
+async function undSchedFetch(force) {
+  if (!force && UDAY.sched && Date.now() - UDAY.schedAt < UND_DAY.cacheMin * 60000) return UDAY.sched;
+  try {
+    const r = await fetch(UND_DAY.url, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    UDAY.sched = undSchedParse(await r.json()); UDAY.schedAt = Date.now(); UDAY.schedErr = UDAY.sched ? null : 'no curtain time in it';
+  } catch (e) { UDAY.schedErr = String(e.message || e); UDAY.schedAt = Date.now(); }
+  return UDAY.sched;
+}
+// any time that names the curtain ("curtain", "showtime", "show", "start"): "19:30", "7:30 PM" or an ISO date-time → today's Date
+function undSchedParse(j) {
+  let best = null;
+  const walk = (o, key) => {
+    if (o && typeof o === 'object') { for (const [k, v] of Object.entries(o)) walk(v, k); return; }
+    if (typeof o !== 'string' || !/curtain|show|start|perform|begin|time/i.test(key || '')) return;
+    let d = null; const m = /^(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?$/i.exec(o.trim());
+    if (m) { d = new Date(); let h = +m[1] % 12; if (!m[3] || /p/i.test(m[3])) h = m[3] ? h + 12 : +m[1]; d.setHours(h, +m[2], 0, 0); }
+    else if (/\d{4}-\d{2}-\d{2}T/.test(o)) d = new Date(o);
+    if (d && !isNaN(d) && (!best || /curtain/i.test(key))) best = d;
+  };
+  walk(j, '');
+  return best ? { curtain: best } : null;
+}
+function undSchedTick() {
+  if (!UDAY.sched || Date.now() - UDAY.schedAt > UND_DAY.cacheMin * 60000) undSchedFetch();   // in the background; the clock carries on meanwhile
+  if (!UDAY.sched) return;
+  const mb = (UDAY.sched.curtain - Date.now()) / 60000;
+  if (!SHW.on) UDAY.mb = THREE.MathUtils.clamp(mb, 0, UND_DAY.max);
+  if (UDAY.autoStart && mb <= 0 && mb > -1 && !SHW.on && SHW.d) showStart(true);
+}
+// ---- the Day panel (beside the Show panel's button)
+function undDaySet(mb, rate) { if (Number.isFinite(+mb)) UDAY.mb = THREE.MathUtils.clamp(+mb, 0, UND_DAY.max); if (rate !== undefined) UDAY.rate = Math.max(0, +rate || 0); UDAY.mode = 'manual'; requestRender(); undDayUI(true); return undDayState(); }
+function undDayState() { const n = k => UDAY.people.filter(c => c.g.visible && c.p.kind === k).length; return { mb: +UDAY.mb.toFixed(2), rate: UDAY.rate, mode: UDAY.mode, built: UDAY.built, seen: { crew: n('crew'), foh: n('foh'), cast: n('cast') }, people: UDAY.people.length, ms: +UDAY.ms.toFixed(2), sched: UDAY.sched ? String(UDAY.sched.curtain) : null, schedErr: UDAY.schedErr }; }
+function undDayPanel(on) {
+  if (!UDAY.el) {
+    const el = UDAY.el = document.createElement('div'); el.id = 'vw-day'; el.hidden = true;
+    el.style.cssText = 'position:absolute;left:16px;bottom:44px;z-index:6;background:rgba(13,12,15,.88);color:#eee;padding:10px 12px;border-radius:6px;font:13px system-ui,sans-serif;max-width:430px';
+    el.innerHTML = '<b>The day</b> · <span class="ud-t"></span><div class="ud-c" style="margin:6px 0;opacity:.8"></div><div class="ud-b"></div><label style="display:block;margin-top:6px"><input type="checkbox" class="ud-s"> Follow the schedule (real curtain time) <input type="checkbox" class="ud-a"> and start the show at curtain</label>';
+    const bs = [['Crew call', () => undDaySet(180, 1)], ['Cast', () => undDaySet(90, 1)], ['Half hour', () => undDaySet(30, 1)], ['Places', () => undDaySet(5, 1)], ['Run the day at 60×', () => undDaySet(UDAY.mb > 1 ? UDAY.mb : 180, 60)], ['Pause', () => undDaySet(undefined, 0)], ['1×', () => undDaySet(undefined, 1)]];
+    for (const [t, f] of bs) { const b = document.createElement('button'); b.textContent = t; b.style.margin = '2px'; b.addEventListener('click', f); el.querySelector('.ud-b').append(b); }
+    el.querySelector('.ud-s').addEventListener('change', e => { UDAY.mode = e.target.checked ? 'schedule' : 'manual'; if (e.target.checked) undSchedFetch(true); });
+    el.querySelector('.ud-a').addEventListener('change', e => { UDAY.autoStart = e.target.checked; });
+    document.getElementById('viewer') ? document.getElementById('viewer').append(el) : document.body.append(el);
+  }
+  UDAY.el.hidden = !on; if (UDAY.btn) UDAY.btn.setAttribute('aria-pressed', String(!!on)); undDayUI(true);
+}
+let undDayUIs = '';
+function undDayUI(force) {
+  if (!UDAY.el || UDAY.el.hidden) return;
+  const m = UDAY.mb, call = m > 150 ? 'crew call' : m > 90 ? 'the crew at work' : m > 35 ? 'the company coming in' : m > 30 ? 'the half is called at 30' : m > 15 ? 'the half hour: house open' : m > 5 ? 'fifteen' : m > 0 ? 'five: places' : SHW.on ? 'the show is on' : 'places: waiting for the GO';
+  const s = `${Math.floor(m)}:${String(Math.floor((m % 1) * 60)).padStart(2, '0')} before curtain · ${UDAY.mode === 'schedule' ? 'following the schedule' + (UDAY.schedErr ? ` (${UDAY.schedErr})` : '') : UDAY.rate === 0 ? 'paused' : UDAY.rate + '×'} · ${call}`;
+  if (!force && s === undDayUIs) return; undDayUIs = s;
+  UDAY.el.querySelector('.ud-t').textContent = s;
+  const st = undDayState(); UDAY.el.querySelector('.ud-c').textContent = `In the building: ${st.seen.crew} crew, ${st.seen.foh} front of house, ${st.seen.cast} of the company (of ${st.people})`;
+}
+if (VW_NATIVE) {
+  UDAY.btn = document.createElement('button'); UDAY.btn.textContent = 'Day'; UDAY.btn.setAttribute('aria-pressed', 'false');
+  UDAY.btn.title = 'The day at the Van Wezel: the crew, front of house and the company coming in before the show (a clock in minutes before curtain)';
+  SHW.btn.after(UDAY.btn); UDAY.btn.addEventListener('click', () => undDayPanel(!UDAY.el || UDAY.el.hidden));
+  undDayLoad();
+}
+// MIDTOWN.vanWezel.day.check(): every person's ways known and on the floor, nobody starting inside the building
+function undDayCheck() {
+  if (!VW_NATIVE) return { pass: true, none: true, summary: 'day: no Van Wezel production' };
+  if (!UDAY.built) return { pass: false, summary: `day: not built (${UDAY.err || 'waiting for the body and the file'})` };
+  const fails = [], W = UND_WAYS, outside = n => n === 'gate' || /-out$/.test(n);
+  let walks = 0, unknown = new Set();
+  for (const c of UDAY.people) {
+    const s0 = c.segs[0], p0 = s0.pts ? s0.pts[0] : s0.at;
+    const sp = c.p.arrival && c.p.arrival.door === 'street-doors' ? p0[2] < -45 : p0[2] > UND_DOOR.gate;
+    if (!sp) fails.push(`${c.p.id}: starts at (${p0.map(v => v.toFixed(1)).join(', ')}), not outside`);
+    for (const k of c.p.tasks || []) if (!W.N.has(k.where) && !UND_BOOTH[k.where] && !/^(crew-way|corridor|lower-corridor)$/.test(k.where)) unknown.add(k.where);
+    walks += c.segs.filter(s => s.pts).length;
+    if (!c.booth && !(c.p.tasks || []).some(k => UND_BOOTH[k.where])) for (const s of c.segs) if (s.pts) for (let j = 1; j < s.pts.length; j++) { const a = s.pts[j - 1], b = s.pts[j]; if (Math.abs(b[1] - a[1]) > 0.5 && Math.hypot(b[0] - a[0], b[2] - a[2]) < 0.9 * Math.abs(b[1] - a[1])) { fails.push(`${c.p.id}: a climb of ${(b[1] - a[1]).toFixed(2)} m over ${Math.hypot(b[0] - a[0], b[2] - a[2]).toFixed(2)} m`); break; } }
+  }
+  const pass = !fails.length;
+  return { pass, people: UDAY.people.length, walks, unknownPlaces: [...unknown], fails: fails.slice(0, 20), summary: `day: ${pass ? 'PASS' : 'FAIL'} — ${UDAY.people.length} people, ${walks} walks, every one from outside${unknown.size ? `; places the ways do not know (she stays put): ${[...unknown].join(', ')}` : ''}` };
+}
 /* ---------------------------------------------------------------- THE THIRD HOUSE: THE CREW
    Jack (2026-10-25): "make it so when you call 5 minuets thew people walk from backastage to the lgithing booth and the spot
    booth" — in the Van Wezel, whose booths stood empty (house 1's operators stay in house 1). Five of them: three follow-spot
@@ -21023,7 +21380,7 @@ function vwCrewFolkTick(dt) {
   const K = vwCrewFolk, t0 = performance.now(), want = SM.engaged ? VWCF.inFor.includes(SM.state) : !!SHW.on;
   if (want !== K.want) { K.want = want; K.t = want && !SM.engaged ? K.full : 0; K.dirty = true; }
   const was = K.t; if (want) K.t = Math.min(K.full, K.t + dt);
-  const vis = want && (!vwBack || vwBack.shown);
+  const vis = want && (!vwBack || vwBack.shown) && !UDAY.built;   // THE UNDERSTUDY'S DAY has these five among its people
   if (K.group.visible !== vis) { K.group.visible = vis; K.dirty = true; }
   if (!vis || (K.t === was && !K.dirty)) return false;
   vwCrewFolkPose(); K.dirty = false; K.ms = performance.now() - t0;

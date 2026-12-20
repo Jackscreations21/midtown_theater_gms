@@ -2535,3 +2535,9 @@ include the place a failure would show — the corridor behind the house, not on
 - **`show.evenCheck()` returns a Promise**: a checks script that does not await it reports `{}`.
 - **Headless Chrome via `tools/cdp-eval.py`-style clients: `Log.enable` replays the profile's earlier entries** (the favicon
   404) on every new connection; it is one old entry, not a new error each time.
+- **A `// comment` spliced into the middle of a one-line `for` header comments out the rest of the line.** node --check finds it
+  as an unmatched brace many lines later. Put such notes at the end of the line.
+- **The scratchpad is shared with the other agents of the session.** Another helper wrote its own `cdp.py` over the builder's
+  mid-session; keep scripts in a subfolder of your own.
+- **Adding a THREE light to the scene recompiles every lit material's shader** (the light count is part of the program):
+  the stage door's lamp is an unlit box, not a PointLight.
