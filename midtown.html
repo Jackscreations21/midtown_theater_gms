@@ -8975,9 +8975,10 @@ function undPropModel(p) {
       const fur = ufurMat(p.color), pile = ufurMat(new THREE.Color(p.color).multiplyScalar(1.35).getStyle()), top = h - 0.12;
       // the body: a lathe open at the front (the coat hangs open), flattened front to back, shoulders sloping to a wide fur hem
       const prof = [[0.05, top + 0.01], [0.14, top - 0.01], [0.215, top - 0.06], [0.235, top - 0.16], [0.225, top - 0.32], [0.215, top * 0.6], [0.235, top * 0.42], [0.27, top * 0.22], [0.31, 0.1], [0.3, 0.07]].map(q => new THREE.Vector2(q[0], q[1]));
-      const c = add(new THREE.LatheGeometry(prof, 30, Math.PI * 0.12, Math.PI * 1.76), fur); c.scale.set(1, 1, 0.6); c.material.side = THREE.DoubleSide;
-      // the fronts: two panels of pile falling from the collar to the hem, a little apart
-      for (const sx of [-1, 1]) { const f = add(new THREE.BoxGeometry(0.1, top - 0.12, 0.04), pile, sx * 0.075, (top - 0.12) / 2 + 0.08, 0.155, 0.04, 0, sx * -0.05); f.scale.set(1, 1, 1); }
+      const c = add(new THREE.LatheGeometry(prof, 30, Math.PI * 0.05, Math.PI * 1.9), fur); c.scale.set(1, 1, 0.6);
+      const lin = add(new THREE.LatheGeometry(prof.map(q => new THREE.Vector2(Math.max(0, q.x - 0.012), q.y)), 30, Math.PI * 0.05, Math.PI * 1.9), upmMat('#2a1a12', { roughness: 0.9, side: THREE.BackSide })); lin.scale.set(1, 1, 0.6);   // the lining, dark, seen in the opening
+      // the fronts' edges: a roll of paler pile down each side of the opening, from the collar to the hem
+      for (const sx of [-1, 1]) tube(prof.slice(1, -1).map(q => [sx * Math.sin(Math.PI * 0.05) * q.x, q.y, Math.cos(Math.PI * 0.05) * q.x * 0.6 + 0.005]), 0.028, pile);
       // the sleeves: hanging from the shoulders, tapering, a little forward, with fur cuffs
       for (const sx of [-1, 1]) { cyl(0.065, 0.085, 0.62, fur, sx * 0.25, top - 0.42, 0.02, 0.06, 0, sx * 0.06); tor(0.085, 0.03, pile, sx * 0.268, top - 0.73, 0.04, Math.PI / 2 + 0.06, 0); }
       // the great collar, and the hem's trim
@@ -9805,7 +9806,10 @@ function cosPieces(L) {
   if (L.hairdo === 'loose' && L.wig) {                    // a rock wig (2026-12-20: it was a flat cap): a crown of volume over the head and a mane to the shoulders, layered
     cosSolid(hd, new THREE.SphereGeometry(0.118, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1.05, 0.85, 1.08).translate(0, 1.585, -0.008), hair);
     for (const [r0, dr, y0, ln, k] of [[0.112, 0.09, 1.64, 0.3, 0], [0.104, 0.06, 1.6, 0.24, 1]]) cosGrid(hd, 16, 7, (u, v) => { const th = 1.45 + u * 3.38, y = y0 - v * ln, rr = r0 + dr * v + 0.012 * Math.sin(u * 37 + k); return [Math.sin(th) * rr, y, Math.cos(th) * rr * 0.95 - 0.01]; }, (u, v) => (Math.round(u * 16) + k) % 3 ? hair : new THREE.Color(hair).multiplyScalar(0.82).getHexString().replace(/^/, '#'));
-  } else if (L.hairdo === 'loose') cosGrid(hd, 12, 6, (u, v) => { const th = 1.75 + u * 2.78, y = 1.62 - v * 0.27; return [Math.sin(th) * (0.098 + 0.03 * v), y, Math.cos(th) * (0.10 + 0.03 * v) + 0.01]; }, () => hair);
+  } else if (L.hairdo === 'loose') {                       // loose hair (2026-12-20: it was a straight tube round the back of the head, and read as a bucket): a rounded crown, the hair falling from it in two layers, wider at the ends, uneven
+    cosSolid(hd, new THREE.SphereGeometry(0.106, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1.0, 0.7, 1.04).translate(0, 1.6, -0.006), hair);
+    for (const [r0, dr, y0, ln, k] of [[0.104, 0.045, 1.615, 0.24, 0], [0.098, 0.03, 1.59, 0.19, 1]]) cosGrid(hd, 14, 6, (u, v) => { const th = 1.6 + u * 3.08, y = y0 - v * ln * (1 - 0.18 * Math.sin(u * Math.PI)), rr = r0 + dr * v * v + 0.008 * Math.sin(u * 29 + k); return [Math.sin(th) * rr, y, Math.cos(th) * rr * 0.96 - 0.008]; }, (u, v) => (Math.round(u * 14) + k) % 3 ? hair : new THREE.Color(hair).multiplyScalar(0.85).getHexString().replace(/^/, '#'));
+  }
   if (ex.has('cap')) {                                     // a cap (Mulligan's)
     cosSolid(hd, new THREE.SphereGeometry(0.104, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1.05).translate(0, 1.6, 0.012), L.hat || '#2a2a2a');
     cosSolid(hd, new THREE.CylinderGeometry(0.075, 0.075, 0.01, 14, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, 0.75).translate(0, 1.6, 0.075), L.hat || '#2a2a2a');

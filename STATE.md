@@ -6,6 +6,13 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: The Understudy, the movement programmer's pass (2026-12-20; same branch; HANDOFF's DONE block "the movement
+  programmer's pass"; pictures `.claude/progress-shots/choreo/`).** The choreographer's second pass plays (look, blends, gaits,
+  the tango's links, props in hand, breath); a 30 Hz sweep of every number found and fixed pops, head snaps, arm snaps at
+  pick-ups, upstage-facing stands; the haze shader compiles now (half trims); Lars's coat furred, props textured; one draw a
+  dressed body (encore ~47 → ~51 fps headless). **Open:** judged from strips and the sweep, not real-time play; the tango
+  follow's legs; snapped stops from runs; cases pop in and out with their moves; rope / strap / broom not drawn; costume coats
+  not furry; the hottest Act Two followspots still burn bodies white (lighting trims).
 - **NEWEST: The Understudy, the lighting designer's pass (2026-12-20; same branch; HANDOFF's DONE block "the lighting designer's
   pass"; pictures `.claude/progress-shots/lighting/`, 00 before, 04–08 after).** THE UNDERSTUDY'S AIR (midtown.html; `atmos` in
   `assets/understudy-lighting.json`): deferred practical / designed / special sources, lit haze, key and rim on bodies, soft

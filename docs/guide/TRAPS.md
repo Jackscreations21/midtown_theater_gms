@@ -2598,3 +2598,22 @@ include the place a failure would show — the corridor behind the house, not on
   changeover draws ~1,300 meshes, so the scene is drawn twice. `show.light.quality(0)` is the escape.
 - **The blocking's props are boxes unless the production models them** (`undPropModel`): a 0.7 × 1.5 m coat or a work light on its
   stand read from the house as a blank white panel once the rest was lit.
+
+## From the Understudy movement programmer's pass (2026-12-20)
+
+- **A backtick in a comment inside a GLSL template literal ends the template.** The page then dies with "Unexpected identifier"
+  at the shader's line. Never write `x` (backticked) in a shader comment.
+- **A shader that never compiles logs one error and the pass silently draws nothing.** The air's haze had a second `o` and
+  never ran; everything after it was tuned without it. Read the console of a fresh load for `VALIDATE_STATUS false`.
+- **A masked blend needs the move before to fade on its own clock.** A walk-cycle entry that gives only the upper body (and only
+  as she walks) dropped the move before it in one frame; and a move cut short in its blend-in jumped to all of it when the next
+  began. Weigh the previous move by its own blend-in and blend-out, not by the current one's.
+- **Anything tied to walking speed jumps when she stops** (the speed falls to 0 in a frame or two): a held arm scaled by it
+  swung 0.8 rad in a frame. Hold poses outright.
+- **Measure motion with a sweep, not stills:** `MIDTOWN.actors.und.at(T)` poses every body without rendering; 30 Hz over the
+  whole show takes seconds and finds pops (joint speed > 30 rad/s), head snaps and sliding feet that no still shows.
+- **The actors' update is cheap (0.6 ms); their draw calls are not.** 25 bodies were 614 meshes, drawn twice (the air's depth
+  pass). Count `renderer.info.render.calls` with the group hidden before optimising the update.
+- **Parts hidden by layer, not by `visible`:** a part made invisible hides what hangs on it (a prop in her hand); the camera's
+  layer test is per object, so a part on another layer is skipped and its children still drawn.
+

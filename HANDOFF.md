@@ -262,6 +262,40 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-20: The Understudy, the movement programmer's pass: the choreography's second pass played and watched (branch `understudy-van-wezel`; one agent)
+
+Jack: *"improve choreo and danceses and movment in the charecotrs"*. No ruling. Pictures `.claude/progress-shots/choreo/`.
+
+- **Built (midtown.html, THE UNDERSTUDY'S COMPANY ON STAGE, "THE SECOND PASS" block; `docs/understudy-choreo-format.md` A–F):**
+  A `look` (head 0.7 / chest 0.3 toward a body or point, eased; past 1.25 rad it eases back to none instead of flipping sides);
+  B entry blends; C `gaits[who]` drive `rigAnimate` (stride, arm swing, the holding arm, lean, head, bounce, shoulders; phase
+  still the distance walked) and `gait: true` entries give only the upper body (`UND_UPPER`, counted in steps: `undWalkCount`),
+  truss crossings play whole; D the tango's links (`undPartner`); E kits (`undKits`, `ukitModel`, `UKIT`): 16 modelled hand
+  props, textured, in hand while a move uses them, slung otherwise, the blocking's guitars / clipboard / notebook / hockey
+  stick / accordion drawn by the kit while their carrier holds them (`UKIT_TAKE`, `ukitTaken`); guitars follow the hands
+  (`ukitGuitar`); F breath on holds and idles. Console: `MIDTOWN.actors.und.second`, `.kitTest({who, props, play})`,
+  `.keyMove(id, move)`, `.at(T)` (poses every body at T, no render: the sweep's tool).
+- **Watched:** a frame sweep of every number at 30 Hz (joint speed, head turn, planted-foot slide, sinking, statues, facing,
+  hands in the torso, bodies overlapping) plus close and wide strips per number (stills, not real-time play). Fixed: a move cut
+  short in its blend-in jumped (danceApply's prev weight now carries its own blend-in); walk entries dropped the move before
+  in a frame; a turn on the spot snapped head and shoulders to its lead; pick-ups snapped the arms (0.4 s now); a held arm
+  dropped to a free one when a carry began; performers who walk upstage to an unfaced mark and stand > 3 s turn out (not crew,
+  not Reginald conducting; actCompile); crew1 / crew2 faced the back wall through und-03 and und-07 (data: they face the
+  action). rz confirmed by a test pose: + tilts the top to her right, as the file says.
+- **Also:** the lighting pass's haze shader never compiled (a second `o`): it draws now, at half its trims (`UAIR_HAZE_K`).
+  Lars's coat on its stand modelled in a drawn fur (`ufurMat`), its colour the brown of the coat Dot wears (blocking edit);
+  the 24 props textured (`utexMat`, the CC0 maps); loose hair and Lars's wig given volume; the accordion's bellows pleated.
+- **Performance:** a dressed body is one SkinnedMesh (`cosSkin`, its parts the bones, on layer `UND_HIDE` = 30); kit and
+  props merged per material (`undMergeGroup`). Encore, same session: draw calls 4,004 → ~2,940; playing 47 → 50–52 fps
+  headless (parts vs one draw toggled in place). The actors' update itself is 0.6 ms: not the cost.
+- **Checks:** show, lx 73/73 (stopped), actors, walls, vanWezel, evenCheck 11/11, day, costumes, scenery PASS; console clean;
+  `?production=hamilton` as before (seek-equivalent, lx 301/313), `?production=none` all "no production" PASS.
+- **Open:** nothing seen in real-time motion; the follow's feet in the tango walk her own path while she is placed from the
+  lead (her legs can step the wrong way in promenade); stops from a run (Kyle's strut, 2 m/s to 0 in 0.1 s) still snap the
+  legs; stair rises still lift the knee in a frame (Lars, und-15 14.7); road cases appear and go with their move; no rope,
+  strap, broom or mic stand drawn; costume coats are not furry (cosMat has no UVs); the hottest Act Two looks still burn a
+  followspotted body white (the lighting's trims); the Blocking editor's click on a body misses (its parts are on layer 30).
+
 ## DONE — 2026-12-20: The Understudy, the lighting designer's pass: THE UNDERSTUDY'S AIR and the props modelled (branch `understudy-van-wezel`; lighting agent)
 
 Jack (away): *"make the lighting and stage look better"*, *"i want the sets to look realistic and not super blockey and dull"*.
