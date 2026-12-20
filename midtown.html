@@ -448,6 +448,7 @@ const PRODUCTIONS = {
   understudy: {
     key: 'understudy', title: 'THE UNDERSTUDY', name: 'The Understudy', house: 'vanWezel',
     playlist: 'assets/understudy-show.json',
+    lighting: 'assets/understudy-lighting.json',               // one file: rig.units (THE RIG), eos + show.cues (THE SHOW), follow — all in the stage frame (THE UNDERSTUDY'S LIGHT)
   },
 };
 const PRODUCTION_KEY = 'understudy';                         // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton')
@@ -457,6 +458,11 @@ const NO_PRODUCTION = 'No production loaded';                // what every idle 
 // production with house: 'vanWezel' is the Van Wezel's own and leaves house 1 as with no production: everything that is house
 // 1's or the mirror's (its marquee, its booth's operators, Jack's pieces on the set, the mirror's check) asks for PROD_H1.
 const PROD_H1 = PRODUCTION && PRODUCTION.house !== 'vanWezel' ? PRODUCTION : null;
+// THE VAN WEZEL'S OWN PRODUCTION: the stage frame (setGroup: the rig's, the actors' and every cue's focus) is SEATED ON THE VAN
+// WEZEL'S STAGE itself (seatSet), so its rig hangs there, its beams land on the hall's own surfaces and nothing is mirrored.
+const VW_NATIVE = !!(PRODUCTION && !PROD_H1);
+const VW_STAGE_FRAME = { x: 77.0, z: 5.71 };                 // world X = 77 − x, Z = 5.71 − z, Y = the deck (VWS.deck) + y: house 1's set frame (z 4.11) carried by VWHAM.off (z 1.60)
+let PROD_LIGHTING = null;                                    // a production's one lighting file, once loadRig has fetched it
 if (PRODUCTION && !PROD_H1) {                                // the Van Wezel's own production: no set on house 1's stage to name or size
   document.title = `Midtown House · ${PRODUCTION.name}`;
   document.getElementById('h1-sub').textContent = `· ${PRODUCTION.name} at the Van Wezel · preview`;
@@ -959,12 +965,13 @@ for (const l of lxWorkLights) l.userData.lxBase = l.intensity;   // work(1) is t
 // Set size. The group's transform is the only thing that changes; the model is turned 180° inside it.
 // seatSet is the transform alone: the cuts and copies re-seat the set at the scale they were made at.
 function seatSet(s) {
+  if (VW_NATIVE) { setGroup.scale.setScalar(1); setGroup.position.set(VW_STAGE_FRAME.x, VWS.deck, VW_STAGE_FRAME.z); return; }   // the Van Wezel's own production: its frame on that stage, at 1:1 always
   setGroup.scale.setScalar(s);
   setGroup.position.set(0, HOUSE.deckY, HOUSE.archZ + (SET.upstageOfArch + SET.ttZ) * s);
 }
 function placeSet(s) {
   seatSet(s);
-  if (rigPlaceable) try { rigPlace(s); } catch (e) { console.error('rig: placing it for the set at', s, 'failed —', e); }   // the rig's trims and rigging are per scale (THE RIG AT REAL SIZE); a failure there never stops the page
+  if (rigPlaceable && !VW_NATIVE) try { rigPlace(s); } catch (e) { console.error('rig: placing it for the set at', s, 'failed —', e); }   // the rig's trims and rigging are per scale (THE RIG AT REAL SIZE); a failure there never stops the page
   document.getElementById('s-fit').setAttribute('aria-pressed', String(s !== 1));
   document.getElementById('s-real').setAttribute('aria-pressed', String(s === 1));
   shadowsDirty(); colliderStale();                         // the walk's floors and walls moved with it
@@ -982,7 +989,7 @@ document.getElementById('s-real').addEventListener('click', () => placeSet(1));
    shadows; each lens is dark glass until THE LIGHTING ENGINE (below) drives the unit — its level, colour,
    aim, gobo and zoom live there, on unit.userData.lx.
    The file missing, or a fixture file missing, is a console warning, never an error. */
-const RIG_URL = PRODUCTION && PRODUCTION.rig || null;     // THE PRODUCTION SWITCH: no production, no rig
+const RIG_URL = PRODUCTION && (PRODUCTION.rig || PRODUCTION.lighting) || null;     // THE PRODUCTION SWITCH: no production, no rig
 let rig = null;
 // Rosco (R) and Lee (L) numbers to an approximate colour; R00 clear and the frosts (R119, R132, L114…) are not
 // listed, so they read as open white. "R001" / "R1" both mean R01.
@@ -1030,6 +1037,7 @@ async function loadRig() {
     const r = await fetch(RIG_URL, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
     data = await r.json();
+    if (data && data.rig && Array.isArray(data.rig.units)) { PROD_LIGHTING = data; data = data.rig; }   // a production's one lighting file: its rig is a part of it
   } catch (e) { console.warn(`rig: ${RIG_URL} not loaded (${e.message || e}) — the page goes on without a rig`); return null; }
   const units = Array.isArray(data.units) ? data.units : [];
   const models = [...new Set(units.map(modelOf).filter(m => typeof m === 'string'))];
@@ -1097,7 +1105,7 @@ function buildRig(src) {
     // console read and move rig.children. Its levels are clones (geometry and body materials shared).
     const unit = new THREE.LOD();
     unit.name = String(u.id);
-    unit.userData = { id: u.id, channels: u.channels, type: u.type, label: u.label, gel: u.gel, position: u.position || null, hung: !!u.hung, placed: u.placed };
+    unit.userData = { id: u.id, channels: u.channels, type: u.type, label: u.label, gel: u.gel, position: u.position || null, hung: !!u.hung, placed: u.placed, acts: Array.isArray(u.acts) ? u.acts : null, rides: u.rides || null };
     unit.position.fromArray(u.pos);
     panTilt(q.fromArray(u.quat).normalize(), e);
     const lensMat = u.type !== 'hazer' ? new THREE.MeshBasicMaterial({ color: LX_LENS_DARK, toneMapped: false, side: THREE.DoubleSide }) : null;   // dark till the lighting engine lights it
@@ -4349,7 +4357,7 @@ async function showLoad(urls = {}) {
   const pl = SHW_URLS.playlist && !urls.eos && !urls.show;   // a running order, not a cue list (THE UNDERSTUDY'S EVENING)
   if (!pl && (!u.eos || !u.show)) { showUI(true); return { none: true, note: NO_PRODUCTION }; }   // no production: the clock and the cue list stay idle, and say so
   SHW.loading = (async () => {
-    const [eos, show] = pl ? undShow(await get(u.show)) : await Promise.all([get(u.eos), get(u.show)]);
+    const [eos, show] = pl ? undShow(await get(u.show), PRODUCTION.lighting ? PROD_LIGHTING || await get(PRODUCTION.lighting).catch(e => { console.warn('understudy: the lighting file could not be loaded — the evening plays unlit —', e.message || e); return null; }) : null) : await Promise.all([get(u.eos), get(u.show)]);
     if (SHW.on) showStop();
     SHW.d = showCompile(eos, show); SHW.urls = u;
     undLoaded(pl ? show : null);                             // its items' recordings, the house music, the interval's length (null: not a playlist)
@@ -4418,7 +4426,7 @@ function showCompile(eos, show) {
       for (const k of ks) {
         const r = resolve(k, p);
         if (r.focus === undefined && (r.pan !== undefined || r.tilt !== undefined)) rep.panOnly++;
-        if (!keyRecs.has(k)) rep.noUnits.set(k, (rep.noUnits.get(k) || 0) + 1);
+        if (!keyRecs.has(k) && !(eos.practicals && eos.practicals[k])) rep.noUnits.set(k, (rep.noUnits.get(k) || 0) + 1);   // (a practical channel lights a set piece, not a unit: THE UNDERSTUDY'S LIGHT)
         if (p.fx !== undefined && p.fx !== null) rep.fx++;
         out.push([k, r, { time: p.time, delay: p.delay, mark: p.mark !== undefined && p.mark !== null && p.mark !== false }]);
       }
@@ -4674,7 +4682,7 @@ function showPause(on = SHW.playing) {
 function showStop(camBack = true) {
   if (!SHW.on) return false;
   SHW.on = false; SHW.playing = false; SHW.hold = false; SHW.houseUp = true; SHW.haze = null; SHW.house = null;
-  annStop(); exmStop(); undStop();
+  annStop(); exmStop(); undStop(); undFxClear();
   applyBright();                                            // the house lights back to the slider
   if (SHW.A) SHW.A.pause();
   SND.bins.length = 0; SND.check = null; SND.note = '';
@@ -5271,7 +5279,7 @@ function showBuildPanel() {
   E.cues.addEventListener('click', e => { const d = e.target.closest('[data-c]'); if (d && SHW.d) showGotoCue(SHW.d.cues[+d.dataset.c]); });
   if (SHW_URLS.playlist) {                                   // a playlist has its own recordings: no album to load, no YouTube, no cues yet
     q('.sh-files').closest('.row').hidden = true; q('.sh-ytin').closest('label').hidden = true;
-    el.querySelectorAll('.note')[1].textContent = 'Click an item to go to its top. The lighting cues for this production are not written yet.';
+    if (!PRODUCTION.lighting) el.querySelectorAll('.note')[1].textContent = 'Click an item to go to its top. The lighting cues for this production are not written yet.';
   }
   SHW.built = true;
   showBuildLists();
@@ -5496,7 +5504,7 @@ buildLightsPanel = () => {
       get tracks() { return SHW.d ? SHW.d.tracks.map(t => ({ id: t.id, title: t.title, len: t.len, start: t.start, pre: t.pre, post: Number.isFinite(t.post) ? t.post : 'open', hold: t.hold, audio: SHW.files.has(t.i) ? SHW.files.get(t.i).name : null })) : []; },
       check: opts => showCheck(opts), matchFiles: files => showMatchFiles(files), parseName: name => { const p = showParseFile({ name, webkitRelativePath: name }); return { disc: p.disc, n: p.n, rest: p.rest }; },
       get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS, production: PRODUCTION ? PRODUCTION.key : null,
-      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); return undState().houseMusic; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(),   // THE UNDERSTUDY'S EVENING
+      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); return undState().houseMusic; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX },   // THE UNDERSTUDY'S EVENING
       beatAt: (id, t) => beatAt(id, t), beatTime: (id, b) => beatTime(id, b), get beats() { return BEAT.d; },   // FV: the beat grid
       get announce() { return ANN.d ? { url: ANN.d.url, gap: ANN.d.gap, on: ANN.on, t: ANN.el ? ANN.el.currentTime : null, len: ANN.el ? ANN.el.duration : null, paused: ANN.el ? ANN.el.paused : null } : null; },   // THE ANNOUNCEMENT, for the console
       get exit() { return EXM.d ? { url: EXM.d.url, track: SHW.d.tracks[EXM.d.ti].id, at: EXM.d.at, t: EXM.el ? EXM.el.currentTime : null, paused: EXM.el ? EXM.el.paused : null } : null; },   // THE EXIT MUSIC, for the console
@@ -5546,18 +5554,40 @@ const UND = { d: null, el: null, li: 0, mode: null, music: true, lvl: 0, left: 0
 const UND_FADE = 2.5;                                        // s: the house music in and out
 const UND_HALL = { x0: 50.5, x1: 104.0, z0: -52, z1: 34, fade: 20, foyer: 0.3, under: 0.45, wall: 52.2 };   // the Van Wezel's footprint (vwBackGate's box); m outside it to silence; the level in its foyer and under its stage; the auditorium's back wall, a radius about VWA.c
 // The running order → the two files showCompile reads: [eos (an empty vocabulary), show (tracks, no cues)].
-function undShow(pl) {
-  const tracks = [];
+function undShow(pl, L) {
+  const tracks = [], ids = {};
   for (const A of (pl && pl.acts) || []) {
     const act = +A.act || 1;
     (A.items || []).forEach((it, k) => {
       const t = { id: `${act}-${String(k + 1).padStart(2, '0')}`, act, n: k + 1, title: it.title || it.id, len: +it.seconds || 1 };
       if (act > 1 && k === 0) t.hold = 'Intermission';
       t.und = { id: String(it.id), kind: it.kind || 'song', file: it.file || null, seconds: +it.seconds || 0, order: it.order, instrumental: !!it.instrumental };
-      tracks.push(t);
+      tracks.push(t); ids[t.und.id] = t.id;
     });
   }
-  return [{ channels: {}, groups: {}, cues: [] }, { album: (pl && pl.title) || '', tracks, cues: [], playlist: pl }];
+  // the lighting file's cues onto these tracks (each names an item id), its vocabulary as the eos file (THE UNDERSTUDY'S LIGHT)
+  const cues = L && L.show && Array.isArray(L.show.cues) ? L.show.cues.map(c => Object.assign({}, c, { track: ids[c.track] || c.track })) : [];
+  undFocusClear(L, cues);
+  const eos = L && L.eos ? Object.assign({}, L.eos, { cues: [], practicals: L.practicals || {} }) : { channels: {}, groups: {}, cues: [] };
+  return [eos, { album: (pl && pl.title) || '', tracks, cues, playlist: pl, follow: (L && L.follow) || null, ids }];
+}
+// A unit hung out front (its lens on the house side of the proscenium wall) whose cue focus would send the beam into the wall
+// above the opening has the focus brought down until the beam clears the opening's head by UND_PROS.clear: the file aims
+// the FOH mover pipe (world y 11.45, 1.2 m in front of the wall) at points 5.4 m over the deck, which only lit the plaster
+// a metre from the lens and showed the audience two lilac discs. Stage frame: y over the deck, z upstage → downstage.
+const UND_PROS = { top: 10.30 - 2.557, face: 5.71 + 0.152, clear: 0.3 };   // VWH.pros, in the stage frame
+function undFocusClear(L, cues) {
+  const units = new Map();
+  for (const u of (L && L.rig && L.rig.units) || []) for (const ch of u.channels || []) units.set(String(ch), u);
+  let n = 0;
+  for (const c of cues) for (const [k, v] of Object.entries(c.ch || {})) {
+    const u = units.get(k); if (!u || !v || !Array.isArray(v.focus) || !Array.isArray(u.pos)) continue;
+    const [, yu, zu] = u.pos, [, yf, zf] = v.focus, head = UND_PROS.top - UND_PROS.clear;
+    if (!(zu > UND_PROS.face && zf < UND_PROS.face)) continue;
+    const max = yu + (head - yu) * (zu - zf) / (zu - UND_PROS.face);
+    if (yf > max) { c.ch = Object.assign({}, c.ch, { [k]: Object.assign({}, v, { focus: [v.focus[0], +Math.max(0, max).toFixed(2), v.focus[2]] }) }); n++; }
+  }
+  UNDL.focusCleared = n;
 }
 // Called by showLoad once SHW.d is compiled (show: undShow's second file; null: an ordinary show file — no playlist).
 function undLoaded(show) {
@@ -5572,6 +5602,7 @@ function undLoaded(show) {
   const it = pl.intermission || {}, int = { tracks: list(it).length ? list(it) : pre.tracks, loop: it.loop !== false, gain: gain(it.gain === undefined ? pl.preshow : it), seconds: Math.max(0, (Number.isFinite(+it.minutes) ? +it.minutes : 15) * 60) };
   UND.d = { title: pl.title || '', items, pre, int, closing: pl.closing || null };
   UND.li = 0; UND.left = int.seconds; UND.wasInt = false; UND.closed = false; UND.failed = false; UND.fails = 0;
+  undLightLoaded(show);
 }
 // The items' recordings into the engine's per-track files (showMatchAll calls this after clearing them).
 function undFiles() {
@@ -5667,6 +5698,7 @@ function undStop() { UND.mode = null; UND.lvl = 0; UND.wasInt = false; if (UND.e
 // ---- the frame's call (beside showTick; real time, not the show's slow-motion dt). → false: nothing here needs a drawn frame
 function undTick(dt) {
   const d = UND.d; if (!d) return false;
+  undLightTick(showDt(dt));
   undWarm();
   const place = UND.place = undPlace();
   if (SHW.fileA) { const v = THREE.MathUtils.clamp(SHW.vol * place, 0, 1); if (Math.abs(SHW.fileA.volume - v) > 0.004) SHW.fileA.volume = v; }   // the show's own recording, from where you stand
@@ -5747,6 +5779,154 @@ async function undCheck() {
   line(!bad.length, `every file answers: ${urls.length - bad.length} / ${urls.length}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
   line(UND.closing === 0 || undClosingCues.length === 0, 'the closing cues: a no-op hook (nothing fetched, nothing played)');
   return { pass: !fails, lines: out, summary: `evening (${d.title}): ${out.length - fails} / ${out.length} PASS\n` + out.join('\n') };
+}
+
+/* ---- THE UNDERSTUDY'S LIGHT (the Van Wezel as a lit stage of its own)
+   The lead, for Jack (2026-12-19): "i want the lights to look good". The production's ONE lighting file
+   (PRODUCTION.lighting: assets/understudy-lighting.json; docs/superpowers/specs/2026-12-19-the-understudy-design.md) holds a
+   rig of 73 units, the vocabulary, 187 cues (each a FULL look) and the follow plot, all in the STAGE FRAME.
+   - THE RIG IS NATIVE: with VW_NATIVE the stage frame (setGroup) is seated on the Van Wezel's deck (seatSet), so THE RIG builds
+     the units there through its ordinary loader, the engine's beams land on the hall's own surfaces through the walk's grid,
+     and the mirror (HAMILTON ON ITS STAGE) carries nothing: LX_OFF stays 0 and house 1 hides none of it. rigPlace (house 1's
+     trims, booms, trusses and towers) is not run. The spot booth's three records draw no second body (the booth has its
+     own); units with `acts: [2]` are hung in the interval: hidden while the show is in Act One (undUnitsShown).
+   - THE CUES ride THE SHOW unchanged: undShow hands showCompile the file's eos and its cues with each `track` mapped from the
+     item id to the playlist's track ("und-04" → "1-06"). PRACTICAL channels (101…141: a lamp on a set piece, a prop or a house
+     piece) have no unit: they are tracked like any channel and read by the scenery through MIDTOWN.show.practical(ch) → 0…1.
+   - THE EXTRAS a cue may carry (undLightTick, each frame the show is on):
+       house 0…1  the Van Wezel's house lights (vwHamGate's dims: the auditorium, the stage house, the flies, the lift) between
+                  UND_LX.out and full, over the cue's time — up for the preshow and the intermission, out for the acts;
+       haze 0…1   the room's standing haze (MIDTOWN.lx.haze), eased;
+       fx         { channel | "g:N" | "all": effect }: flash, flicker, sweep, chase, bump, wobble, shimmer, hold (eos.effects).
+   - THE ROCK LAYER (Act Two's songs, unless a cue holds time): the amplifier wall's and the house trusses' movers and the
+     electrics' spots sweep about the cue's own aim in a fan, the washes pulse and the board strips chase, all on the song's
+     beat (UND_BEAT: tempo and first beat per item; no entry: a neutral 128). It only ever moves what the cue has lit, about
+     where the cue put it, and Act One has none of it: that contrast is the design's.
+   Everything here is a function of the show clock and the cue the clock is in; a seek lands in the right look and the motion
+   picks up in phase. MIDTOWN.show.light: state, auto(on), beat(id). */
+const UND_LX = { out: 0.035, hazeRate: 0.12, hazeAct2: 0.62, hazeAct1: 0.2 };   // the house at "out" (a share of as-built); haze a second; the haze the rock layer wants at least / Act One's floor
+// Tempo (beats a minute) and the first beat (s) of each item's recording, ESTIMATED from the recordings' loudness (onset autocorrelation, 70…180, in the page; nobody has tapped along): a score's own grid replaces an entry.
+const UND_BEAT = { 'und-01': [150, 0.24], 'und-02': [116, 0.19], 'und-03': [150, 0.11], 'und-04': [96, 0.15], 'und-05': [126.25, 0.32], 'und-06': [120, 0.17], 'und-07': [150, 0.11], 'und-08': [136.25, 0.35], 'und-09': [88.25, 0.46], 'und-10': [138, 0.17],
+  'und-11': [111.25, 0.53], 'und-12': [96, 0.05], 'und-13': [129, 0.13], 'und-14': [152, 0.17], 'und-15': [150, 0.11], 'und-16': [160, 0.04], 'und-17': [139.5, 0.13], 'und-18': [98.25, 0.27], 'und-19': [139.5, 0.1] };
+const UNDL = { cues: [], house: 1, haze: null, cur: -2, on: new Map(), auto: true, act: 0, ms: 0, frozen: false, prac: new Map() };
+const undBeat = id => UND_BEAT[id] || [128, 0];
+// After the compile (undLoaded): each compiled cue's extras, carried forward so any cue knows its house and haze.
+function undLightLoaded(show) {
+  UNDL.cues = []; UNDL.cur = -2; UNDL.house = 1; UNDL.haze = null; undFxClear();
+  if (!show || !SHW.d || !Array.isArray(show.cues) || !show.cues.length) return;
+  const src = new Map(show.cues.map(c => [String(c.q), c]));
+  let house = 1, haze = null;
+  for (const c of SHW.d.cues) {
+    const s = src.get(c.q) || {};
+    if (Number.isFinite(+s.house) && s.house !== null && s.house !== undefined) house = THREE.MathUtils.clamp(+s.house, 0, 1);
+    if (Number.isFinite(+s.haze) && s.haze !== null && s.haze !== undefined) haze = THREE.MathUtils.clamp(+s.haze, 0, 1);
+    UNDL.cues.push({ T: c.T, up: Math.max(0, +(c.time && c.time.up) || 0), house, haze, fx: s.fx && typeof s.fx === 'object' ? s.fx : null });
+  }
+}
+// The Van Wezel's house level from its own production's cues (vwHamGate asks every drawn frame). null: not ours to say.
+function undHouseK() {
+  if (!VW_NATIVE || !UNDL.cues.length || !SHW.on) return null;
+  return UND_LX.out + (1 - UND_LX.out) * Math.pow(UNDL.house, 1.6);   // (a house at 15 % reads dark, not half lit)
+}
+// Units hung in the interval (acts: [2]) are not there in Act One; the spot booth's records never draw a body.
+function undUnitsShown() {
+  if (!VW_NATIVE || !rig) return;
+  const act = SHW.on && SHW.d ? (SHW.hold ? 2 : SHW.d.tracks[SHW.ti].act) : 1;
+  if (act === UNDL.act) return;
+  UNDL.act = act;
+  for (const u of rig.children) if (u.isLOD && u.userData.acts) u.visible = u.userData.acts.includes(act);
+  requestRender();
+}
+function undRigDress() {                                     // once, after the rig is built
+  if (!VW_NATIVE || !rig) return;
+  for (const u of rig.children) if (u.isLOD && u.userData.type === 'lycian') u.levels.forEach(l => l.object.traverse(o => { if (o.isMesh) o.visible = false; }));
+  UNDL.act = 0; undUnitsShown();
+}
+const undHash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// A cue's fx key → channel keys
+function undFxKeys(key) {
+  const D = SHW.d;
+  if (key === 'all' || key === '*') return [...D.keyRecs.keys()];
+  if (/^g:/i.test(key)) { const G = (D.eos.groups || {})[key.slice(2).trim()]; return G ? (G.ch || []).map(showKey) : []; }
+  return [showKey(key)];
+}
+function undGroupRecs(n) { const D = SHW.d, G = (D.eos.groups || {})[String(n)], out = []; if (G) for (const c of G.ch || []) for (const r of D.keyRecs.get(showKey(c)) || []) out.push(r); return out; }
+// Everything the layer touched goes back to what the cues say (the tracked look), over `fade` s.
+function undFxClear(fade = 0) {
+  for (const [r, o] of UNDL.on) {
+    const N = SHW.ut.get(r);
+    if (o.level !== undefined) lxSet(r.unit, { level: N ? N.level : 0 }, fade);
+    if (o.col && N && N.col) lxSet(r.unit, N.col, fade);
+    if (o.base) lxSet(r.unit, { pan: o.base.pan, tilt: o.base.tilt }, Math.max(fade, 0.4));
+  }
+  UNDL.on.clear();
+}
+function undLightTick(dt) {
+  if (!UNDL.cues.length) return;
+  undUnitsShown();
+  if (!SHW.on || !SHW.d) { if (UNDL.on.size) UNDL.on.clear(); UNDL.cur = -2; return; }
+  const t0 = performance.now(), D = SHW.d, ci = SHW.cue, C = UNDL.cues[ci] || null, T = showT(), tr = D.tracks[SHW.ti];
+  // the house and the haze
+  const hT = C ? C.house : 1, hStep = dt / Math.max(0.4, C ? C.up : 1);
+  if (UNDL.house !== hT) { UNDL.house = hT > UNDL.house ? Math.min(hT, UNDL.house + hStep) : Math.max(hT, UNDL.house - hStep); requestRender(); }
+  const it = UND.d && UND.d.items[SHW.ti], rock = UNDL.auto && tr.act === 2 && it && it.kind === 'song' && !SHW.hold && SHW.lt >= 0 && SHW.lt < tr.len;
+  let zT = C && C.haze !== null ? C.haze : null;
+  if (zT !== null) zT = rock ? Math.max(zT, UND_LX.hazeAct2) : tr.act === 1 && SHW.lt > 0 ? Math.max(zT, UND_LX.hazeAct1) : zT;
+  if (zT !== null) {
+    const z = LX.hazeBase, s = dt * UND_LX.hazeRate;
+    if (Math.abs(z - zT) > 1e-3) LX_API.haze(zT > z ? Math.min(zT, z + s) : Math.max(zT, z - s));
+  }
+  // the effects and the rock layer: what is wanted on which unit this frame
+  const fx = C && C.fx ? C.fx : null, frozen = UNDL.frozen = !!fx && Object.values(fx).includes('hold');
+  const want = new Map();                                    // rec → { fx, i, n }
+  if (fx && !frozen) for (const [key, name] of Object.entries(fx)) { const ks = undFxKeys(key); ks.forEach((k, i) => { for (const r of D.keyRecs.get(k) || []) want.set(r, { fx: name, i, n: ks.length }); }); }
+  if (rock && !frozen) {
+    for (const [g, kind] of [[7, 'fan'], [10, 'fan'], [3, 'nod'], [5, 'nod'], [4, 'pulse'], [6, 'pulse'], [9, 'run']]) { const rs = undGroupRecs(g); rs.forEach((r, i) => { if (!want.has(r)) want.set(r, { fx: kind, i, n: rs.length }); }); }
+  }
+  if (ci !== UNDL.cur) {                                     // a new cue: what the last one's layer held goes back first (the new look's own fades stand)
+    for (const [r, o] of UNDL.on) if (!want.has(r) || want.get(r).fx !== o.fx) { const N = SHW.ut.get(r); if (o.level !== undefined) lxSet(r.unit, { level: N ? N.level : 0 }, C ? C.up : 0); if (o.col && N && N.col) lxSet(r.unit, N.col, C ? C.up : 0); UNDL.on.delete(r); }
+    UNDL.cur = ci;
+  }
+  for (const [r, o] of UNDL.on) if (!want.has(r)) { const N = SHW.ut.get(r); if (o.level !== undefined) lxSet(r.unit, { level: N ? N.level : 0 }, 0.3); if (o.col && N && N.col) lxSet(r.unit, N.col, 0.3); if (o.base) lxSet(r.unit, { pan: o.base.pan, tilt: o.base.tilt }, 0.6); UNDL.on.delete(r); }
+  if (want.size && (SHW.playing || frozen)) {
+    const t = C ? T - C.T : 0, [bpm, b0] = undBeat(it ? it.id : ''), beat = (SHW.lt - b0) * bpm / 60, bf = beat - Math.floor(beat), bar = beat / 4;
+    const pulse = Math.exp(-bf * 3.2);                       // 1 on the beat, falling away
+    for (const [r, w] of want) {
+      const N = SHW.ut.get(r), base = N ? N.level : 0;
+      let o = UNDL.on.get(r); if (!o || o.fx !== w.fx) UNDL.on.set(r, o = { fx: w.fx });
+      let lv = null, aim = null, col = null;
+      switch (w.fx) {
+        case 'bump': lv = Math.max(base, t < 0.15 ? 1 : Math.max(0, 1 - (t - 0.15) / 0.8)); break;
+        case 'flash': lv = Math.max(base, (t >= 0 && t < 0.1) || (t >= 0.35 && t < 0.45) ? 1 : 0); break;
+        case 'flicker': lv = base * (0.6 + 0.4 * undHash(Math.floor(T * 8) + w.i * 17)); break;
+        case 'shimmer': if (base > 0.01) lv = THREE.MathUtils.clamp(base * (1 + 0.15 * Math.sin(T * 12 * 2 * Math.PI + w.i)), 0, 1); break;
+        case 'chase': lv = Math.floor(T * 8) % Math.max(1, w.n) === w.i ? 1 : base * 0.15; break;
+        case 'sweep': aim = [15 * Math.sin(t * 2 * Math.PI / 6 + w.i * 0.5), 0]; break;
+        case 'wobble': aim = [1.6 * Math.sin(T * 2 * Math.PI + w.i), 1.2 * Math.sin(T * 2 * Math.PI * 0.83 + 1 + w.i)]; break;
+        case 'fan': if (base > 0.02) { const ph = bar * Math.PI / 2 + (w.i - (w.n - 1) / 2) * 0.55; aim = [26 * Math.sin(ph), 11 * Math.sin(ph * 2 + w.i)]; lv = THREE.MathUtils.clamp(base * (0.8 + 0.2 * pulse), 0, 1); } break;
+        case 'nod': if (base > 0.02) aim = [7 * Math.sin(bar * Math.PI / 2 + w.i * 1.1), 5 * Math.sin(bar * Math.PI + w.i * 0.7)]; break;
+        case 'pulse': if (base > 0.02) lv = THREE.MathUtils.clamp(base * (0.72 + 0.28 * pulse), 0, 1); break;
+        case 'run': if (base > 0.02) lv = THREE.MathUtils.clamp(base * (Math.floor(beat) % Math.max(1, w.n) === w.i ? 1 : 0.35 + 0.25 * pulse), 0, 1); break;
+      }
+      if (lv !== null && (o.level === undefined || Math.abs(o.level - lv) > 0.004)) { lxSet(r.unit, { level: lv }, 0); o.level = lv; }
+      if (aim && r.mover) {
+        const key = N && N.focus ? N.focus.join() : '';
+        if (!o.base || o.key !== key) { o.base = { pan: r.st.panTo, tilt: r.st.tiltTo }; o.key = key; o.t0 = T; }
+        const settle = Math.max(0.3, C ? C.up : 0.3), k = THREE.MathUtils.clamp((T - o.t0 - settle) / 1.5, 0, 1);   // the cue's own move first, then the motion eases in
+        if (k > 0 && Math.abs(r.st.pan - r.st.panTo) < 40) lxSet(r.unit, { pan: o.base.pan + aim[0] * k, tilt: o.base.tilt + aim[1] * k, snap: true });
+        else if (k === 0) { o.base.pan = r.st.panTo; o.base.tilt = r.st.tiltTo; }
+      }
+    }
+    lxFlush();
+  }
+  UNDL.ms = performance.now() - t0;
+}
+// A practical channel's level now, 0…1 (the scenery's lamps read this each frame; 0 with the show off).
+function undPractical(ch) { const p = SHW.on ? SHW.ch.get(showKey(ch)) : null; return p ? THREE.MathUtils.clamp((+p.i || 0) / 100, 0, 1) : 0; }
+function undLightState() {
+  const C = UNDL.cues[SHW.cue] || null, it = UND.d && UND.d.items[SHW.ti];
+  return { cues: UNDL.cues.length, units: LX.recs.length, native: VW_NATIVE, house: +UNDL.house.toFixed(3), houseK: undHouseK(), haze: +LX.hazeBase.toFixed(3), hazeWanted: C ? C.haze : null, fx: C ? C.fx : null, frozen: UNDL.frozen,
+    rock: UNDL.auto, beat: it ? undBeat(it.id) : null, moving: UNDL.on.size, act: UNDL.act, ms: +UNDL.ms.toFixed(2), lit: LX.recs.filter(r => r.st.level > 0.01).length };
 }
 
 /* ---- THE DESK SCREENS
@@ -15209,7 +15389,7 @@ function buildHouse2(src) {
   // The rig, only now: the box above and the frame are the set's alone.
   const rigBtn = document.getElementById('r-rig');
   if (rigSrc) {
-    rig = buildRig(rigSrc); root.add(rig);
+    rig = buildRig(rigSrc); root.add(rig); undRigDress();
     const w = rig.userData.worstAim;
     console.info(rig.userData.summary + (w.id ? ` · worst aim against the file's beam: ${w.id} (${w.type}) dot ${w.dot.toFixed(4)}` : ''));
     rigBtn.disabled = false; rigBtn.title = rig.userData.summary.replace(/^rig: /, '');
@@ -21958,7 +22138,7 @@ function vwHamLift(b) {
 function vwHamMirror(b) {
   if (b.copy) { b.root.remove(b.copy); for (const [, d] of b.extra) b.root.remove(d); b.rebuilds++; }
   const map = new Map();
-  b.copy = vwHamClone(setGroup, map);
+  b.copy = vwHamClone(VW_NATIVE ? new THREE.Group() : setGroup, map);   // (the Van Wezel's own production stands there itself: nothing to mirror)
   b.root.add(b.copy);
   b.map = map;
   b.solid = []; b.spots = [];
@@ -22216,14 +22396,14 @@ function vwHamBuild() {
   const root = new THREE.Group(); root.name = 'vw hamilton'; root.position.copy(off); root.visible = false; scene.add(root);
   // the real lights and the work light's spots: a group of their own, moved with the light while the camera is in the Van Wezel
   const lights = new THREE.Group(); lights.name = 'vw hamilton lights'; scene.add(lights);
-  const moved = [...LX.real, ...lxWorkLights.filter(l => l.isSpotLight)];
+  const moved = [...(VW_NATIVE ? [] : LX.real), ...lxWorkLights.filter(l => l.isSpotLight)];   // (its own production's real lights are in the Van Wezel already)
   for (const l of moved) { lights.add(l); lights.add(l.target); }
   const b = vwHam = { root, lights, off, on: false, copy: null, map: null, solid: [], setMeshes: [], extra: [], spots: [], inWall: [], nodes: 0, rebuilds: 0, syncMs: 0, house: 1, dims: [], fs: [], screens: [], ms: 0, h1: new Map(), h1Keep: false };
   if (PRODUCTION && PRODUCTION.vwFrame) vwHamFrame(b);          // (no production: the hall's own opening)
   vwHamMirror(b);
   // the followspots: house 1's three (by their x in house 1), each to the Van Wezel's spot in the same place across its booth
   const S = VWG.spot, eye = x => { const f = Math.asin((x - S.c[0]) / S.portR) + (x < S.c[0] ? -1 : x > S.c[0] ? 1 : 0) * S.nose / S.rF; return new THREE.Vector3(S.c[0] + S.rF * Math.sin(f), S.floor + VWHAM.spotY, S.c[1] - S.rF * Math.cos(f)); };
-  const recs = FOL_IDS.map(id => LX.recs.find(r => r.unit.userData.id === id)).filter(Boolean);
+  const recs = VW_NATIVE ? [] : FOL_IDS.map(id => LX.recs.find(r => r.unit.userData.id === id)).filter(Boolean);   // (its own production's spots are in its booth)
   recs.sort((p, q) => p.unit.getWorldPosition(new THREE.Vector3()).x - q.unit.getWorldPosition(new THREE.Vector3()).x);
   const xs = S.xs.slice().sort((p, q) => p - q);
   b.fs = recs.map((r, i) => ({ r, lens: eye(xs[Math.min(i, xs.length - 1)]) }));
@@ -22298,7 +22478,8 @@ function vwHamGate() {
   if (inside !== b.on) {
     b.on = inside; b.root.visible = inside;
     const o = inside ? b.off : VWHAM_ZERO;
-    LX_OFF.value.copy(o); if (LX.group) LX.group.position.copy(o); b.lights.position.copy(o); b.lights.updateMatrixWorld(true);
+    if (!VW_NATIVE) { LX_OFF.value.copy(o); if (LX.group) LX.group.position.copy(o); }   // (its own production's light is where it lands)
+    b.lights.position.copy(o); b.lights.updateMatrixWorld(true);
     if (!inside) for (const f of b.fs) LX.dirty.add(f.r);       // house 1's followspot beams and glare drawn again from its booth (lxTick)
     if (!inside && b.liftRecs) for (const q of b.liftRecs) LX.dirty.add(q.r);   // and its FOH units' from where they hang there
     if (b.band) b.band.group.visible = inside;
@@ -22308,7 +22489,7 @@ function vwHamGate() {
   if (!inside) return;
   if (b.band) { vwHamBandPose(b); PIT_U.uPitOff.value.copy(b.band.group.position); }   // the band here, lit by house 1's pit's lamps taken back by it
   const t0 = performance.now();
-  if (!vwHamSync(b)) vwHamMirror(b);
+  if (!VW_NATIVE && !vwHamSync(b)) vwHamMirror(b);
   b.root.updateMatrixWorld(true);
   // the followspots: the cone from the Van Wezel's spot to where house 1's lands, as wide there as it is; the FOH units moved up
   // (THE FRONT OF HOUSE UP) the same, from where each lens hangs here
@@ -22318,7 +22499,8 @@ function vwHamGate() {
   // the house: at house 1's house lights over the slider's (the show takes them down), times the Van Wezel's own slider
   // ("Van Wezel house light", Jack 2026-10-25: "add a slider for the van wezels house lights"; 1: as built)
   {
-    const k = (b.houseRef ? Math.min(1, (b.houseRef.color.r / b.houseRef.userData.base.r) / Math.max(1e-6, parseFloat(bright.value))) : 1) * vwHouseLevel();
+    const own = undHouseK();                                  // its own production's cues run this house's lights (THE UNDERSTUDY'S LIGHT); null: house 1's level, as below
+    const k = (own !== null ? own : b.houseRef ? Math.min(1, (b.houseRef.color.r / b.houseRef.userData.base.r) / Math.max(1e-6, parseFloat(bright.value))) : 1) * vwHouseLevel();
     if (Math.abs(k - b.house) > 1e-4) { b.house = k; for (const m of b.dims) m.color.copy(m.userData.base).multiplyScalar(k); }
   }
   b.syncMs = performance.now() - t0;
@@ -22337,7 +22519,7 @@ function vwHamGate() {
 function vwHamHouse1(b, show) {
   if (!PROD_H1) show = false;                                   // no production in house 1's frame: Jack's pieces that stood on the last set and the pit's kit stay hidden in every house (nothing is deleted)
   if (show || !VWHAM.empty1) { if (b.h1.size) { for (const [o] of b.h1) o.visible = true; b.h1.clear(); } return; }
-  const B = pitBuilt, list = [setGroup, ...vwHamOnSet(), LX.group];
+  const B = pitBuilt, list = VW_NATIVE ? [...vwHamOnSet()] : [setGroup, ...vwHamOnSet(), LX.group];   // (the Van Wezel's own production is not house 1's to hide)
   if (B) list.push(B.kit, ...(B.band ? [B.band.group, B.band.md] : []));
   for (const o of list) if (o && o.visible) { b.h1.set(o, true); o.visible = false; }
 }

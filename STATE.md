@@ -6,6 +6,9 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: The Understudy, phase 2 (2026-12-19; same branch; HANDOFF's DONE blocks "phase 2 part …").** Part A: its 73-unit rig
+  and 187 cues light the Van Wezel's stage natively (house level, haze, effects, Act Two's beat-driven rock layer). Open: Act
+  One is near black until the scenery's practicals are wired; nobody has heard or watched it in real time.
 - **NEWEST: The Understudy, phase 1 (2026-12-19; branch `understudy-van-wezel`, NOT merged, no PR: the lead opens one for the
   whole effort; HANDOFF's NEXT SESSION and DONE blocks; no ruling, GW next).** `PRODUCTION_KEY = 'understudy'`: Jack's own
   musical is the shipped production, on the Van Wezel's stage only (`house: 'vanWezel'`; house 1 as with no production).

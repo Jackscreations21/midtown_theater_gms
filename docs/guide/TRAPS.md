@@ -2521,3 +2521,17 @@ include the place a failure would show — the corridor behind the house, not on
 - **node is on this machine now** (`C:\Program Files\nodejs`): cut the module script out of the HTML (as many blank lines
   before it as the HTML has) and `node --check` it after every edit.
 - **A fresh headless profile asks for `/favicon.ico`** and logs its 404: the browser's, not the page's.
+
+## From the Understudy phase-2 round (2026-12-19)
+
+- **A FOH unit aimed at a point high over the deck hits the wall above the proscenium opening.** The lighting file hangs the
+  FOH mover pipe at world y 11.45, 1.2 m in front of the Van Wezel's proscenium face (opening head y 10.30), and focuses its
+  movers at points 5.4 m over the deck: every beam landed on the plaster a metre from its lens and the audience saw two big
+  flat lilac discs (the lenses' glare, facing them). `undFocusClear` (THE UNDERSTUDY'S LIGHT) brings such a focus down at
+  load until the beam clears the head by 0.3 m. Look for it with `lx.beam(id).hit` and its `dist`: a lit unit landing
+  within 2 m of its lens is aimed into the building.
+- **`MIDTOWN.lx.all()` with no argument sets every lamp's level to `undefined`.** Do not call it to list units; use
+  `lx.units`.
+- **`show.evenCheck()` returns a Promise**: a checks script that does not await it reports `{}`.
+- **Headless Chrome via `tools/cdp-eval.py`-style clients: `Log.enable` replays the profile's earlier entries** (the favicon
+  404) on every new connection; it is one old entry, not a new error each time.

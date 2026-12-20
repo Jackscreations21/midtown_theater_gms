@@ -262,6 +262,26 @@ What the builder found for it (line numbers as of this commit; they move):
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
 
+## DONE — 2026-12-19: The Understudy, phase 2 part A: its rig and cues on the Van Wezel's stage (branch `understudy-van-wezel`, not merged; builder)
+
+- **The rig is native:** with `VW_NATIVE` (a production with `house: 'vanWezel'`) `seatSet` seats the stage frame (`setGroup`)
+  on the Van Wezel's deck (77, 2.557, 5.71), scale 1, so `assets/understudy-lighting.json`'s 73 units, every cue focus and
+  later the actors are in that frame: world X = 77 − x, Y = 2.557 + y, Z = 5.71 − z. `rigPlace` is skipped; the mirror carries
+  nothing; `LX_OFF` 0; `LX.group` not hidden.
+- **The cues:** `undShow` hands `showCompile` the file's eos and its 187 cues with each item id mapped to its track. THE
+  UNDERSTUDY'S LIGHT (new block before THE DESK SCREENS): per-cue `house` / `haze` / `fx` (flash, flicker, sweep, chase, bump,
+  wobble, shimmer, hold) carried forward and eased; Act Two's "rock layer" (movers fan and nod about the cue's own aim, washes
+  pulse, strips run, on the item's beat, `UND_BEAT` estimated tempos); units with `acts: [2]` hidden in Act One; practical
+  channels 101–141 read by `MIDTOWN.show.practical(ch)`; `undFocusClear` brings a FOH focus down until its beam clears the
+  proscenium head (TRAPS).
+- **Checks (headless Chrome):** default show PASS 187 cues seek-equivalent, lx 73/73, actors, walls, vanWezel,
+  `vanWezel.production`, evenCheck PASS, console clean; `?production=hamilton` the same as HEAD before this work (show
+  `pass:false` with 0 problems, 909 cues, lx 301/313, `vanWezel.hamilton` 13/13 — identical on both); `?production=none` all
+  pass. ~155–165 fps headless at 1400×900 (110–145 with Act Two's movers and blinders), the layer ~0.1–2.5 ms.
+- **Looked at** (`.claude/progress-shots/phase2/A-*.png`): overture, backstage blue, interval, blinders, Beethoven's Fifth
+  chase, the freeze, Shred, the duel's fog, the encore, bows. **Not yet good:** Act One is nearly black until the scenery's
+  practicals (the work light) are wired; the cue colours are the file's (many near-white washes). Nobody has heard it.
+
 ## DONE — 2026-12-19: The Understudy, phase 1: the production and its evening as sound (branch `understudy-van-wezel`, not merged, no PR yet; one builder)
 
 The lead's brief (Jack's musical on the Van Wezel's stage; the recordings and running order were committed before). No ruling.
