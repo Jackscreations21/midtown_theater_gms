@@ -229,6 +229,14 @@ World metres (the hall's frame: +x stage right, +z upstage). The stage-right sta
   that rides in on road-case-6, so in Act Two it sits at 14°. What hangs on it (two cans, the DANGER tag, tape) rides in
   its frame. Three of its lamps on channel 104 flicker and stutter with their own glow, and every 3.7 s a short shower of
   sparks falls from the torn multicore at the joint; both follow channel 104's level (dark at 0).
+- **Keep-clear floor, checked:** `check()` now fails if anything stands (3 cm–2 m over the deck) at rest in the landing at
+  the top of the house-right stage stair (world x 68.6–70.4, z 0–2; the only stage stair: there is none on the other
+  side), in the stage-left lane, or within 0.4 m of the pass-door walk (the dock itself excepted). "At rest" means in
+  either act, with every wagon rolled on and the lectern set, or in the same place on two samples 5 s apart in the
+  interval; things carried across are not counted. To pass it road-case-5 (with road-case-5b on it) moved into the
+  stage-left wing's downstage corner, stage frame (9.0, 5.05), world (68.0, 0.66), footprint x 67.55–68.45, z 0.36–0.96,
+  and 5b is lifted down to world (68.0, 1.61) before it is rolled off; a1-clutter-dsl moved 0.7 m onstage (stage frame
+  x 5.0, world 72.0); the SM's first-aid stand went behind the desk.
 - Known, not changed: wedge-1's carry lane (z 4.5) passes through road-case-6's place under the truss; the crawl wagon's
   store sits under the drum riser's Act Two place; the prop table and clutter cross on their way to the wing at 1:20.
 

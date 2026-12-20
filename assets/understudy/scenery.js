@@ -1860,17 +1860,17 @@ function build(THREE, opts) {
     keys.push([t0 + dur, w[0], o.endY !== undefined ? o.endY : p[1], w[1], 0, o.endRy !== undefined ? o.endRy : (p[3] || 0), 0]);
     return track(id, keys, { who: who, how: how, show: [0, t0 + dur + 0.01] });
   }
-  var CASES1 = [['road-case-1', 1.5, 2.2, 0], ['road-case-2', 5.2, -0.3, 10], ['road-case-3', -4.0, -0.6, -8], ['road-case-4', -1.6, -1.4, 4], ['road-case-5', 7.3, 4.85, 0]];
+  var CASES1 = [['road-case-1', 1.5, 2.2, 0], ['road-case-2', 5.2, -0.3, 10], ['road-case-3', -4.0, -0.6, -8], ['road-case-4', -1.6, -1.4, 4], ['road-case-5', 9.0, 5.05, 0]];   // (road-case-5 moved into the stage-left wing's downstage corner, 2026-12-20: off the stage stair's landing)
   CASES1.forEach(function (c, i) {
     var pc = piece(c[0], P(c[1], 0, c[2], 0, c[3], 0), null);
     roadCase(pc.group, 0.9, 0.64, 0.6, { truck: 31 - i, side: pick(['FRAGILE', 'THIS WAY UP', 'SPARE CABLE']), label: pick(['LX', 'SND', 'BACKLINE']) });
     struckToWing(c[0], [c[1], 0, c[2], c[3]], mm('1:00') + i * 30, 40, [11.6 + (i % 2) * 1.0, 3.8 - Math.floor(i / 2) * 0.0 + (i > 2 ? -1.0 : 0)], ['deck-3', 'deck-4', 'asm-sl'], 'rolled on its casters into the stage-left wing', { laneZ: c[2] > 4 ? undefined : c[2] });
   });
   (function () {
-    var pc = piece('road-case-5b', P(7.3, 0.75, 4.85), null);
+    var pc = piece('road-case-5b', P(9.0, 0.75, 5.05), null);
     roadCase(pc.group, 0.9, 0.64, 0.6, { casters: false, stencil: 'WINTER THUNDER TOUR\nTRUCK 6 · WIGS', label: 'WARDROBE', tape: '#e070c0', shadow: false });
     // lifted down off road-case-5, then it rides on its own dolly to the wing
-    track('road-case-5b', [[0, 7.3, 0.75, 4.85], [mm('0:50'), 7.3, 0.75, 4.85], [mm('1:00'), 7.95, 0.0, 4.85], [mm('1:40'), 12.5, 0.0, 4.5]], { who: ['deck-3', 'deck-4'], how: 'lifted down by two, rolled off stage left', show: [0, mm('1:40') + 0.01] });
+    track('road-case-5b', [[0, 9.0, 0.75, 5.05], [mm('0:50'), 9.0, 0.75, 5.05], [mm('1:00'), 9.0, 0.0, 4.1], [mm('1:40'), 12.5, 0.0, 4.5]], { who: ['deck-3', 'deck-4'], how: 'lifted down by two, rolled off stage left', show: [0, mm('1:40') + 0.01] });
   })();
   (function () {                                                               // road-case-6: on from the wing, under the truss's end
     var pc = piece('road-case-6', null, P(-6.3, 0, 1.25, 0, -28, 0));
@@ -2013,7 +2013,7 @@ function build(THREE, opts) {
     mesh(bk, cyl(0.09, 0.05, 0.16, 10), 'plasticWhite', -0.02, 0.2, -0.02);
     var br = grp(g, 'broom', 0.95, 0, -0.42, 0);
     mesh(br, cyl(0.012, 0.012, 1.35, 6), 'woodWorn', 0, 0.72, 0.05, 0.08, 0, 0); mesh(br, rbox(0.34, 0.06, 0.05, 0.01, 1), 'paintRed', 0, 0.06, 0.0); mesh(br, rbox(0.33, 0.06, 0.04, 0.005, 1), 'rubberBlack', 0, 0.02, 0.0);
-    var fa = grp(g, 'first aid', 1.0, 0, 0.35, -0.3);
+    var fa = grp(g, 'first aid', 0.6, 0, -0.55, -0.3);                      // (behind the desk: clear of the pass-door walk)
     mesh(fa, cyl(0.02, 0.02, 1.2, 6), 'steelDark', 0, 0.6, 0); mesh(fa, rbox(0.3, 0.02, 0.3, 0.004, 1), 'steelDark', 0, 0.01, 0);
     mesh(fa, rbox(0.32, 0.22, 0.1, 0.02, 2), 'plasticWhite', 0, 1.05, 0.06);
     decal(fa, 0.2, 0.15, function (x, w, h) { x.fillStyle = '#2f9e4a'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(w * 0.42, h * 0.15, w * 0.16, h * 0.55); x.fillRect(w * 0.28, h * 0.34, w * 0.44, h * 0.17); fitText(x, 'FIRST AID', w / 2, h * 0.86, w * 0.85, h * 0.18, FONT_BOLD); }, 0, 1.06, 0.112, 0, 0, 0, { opaque: true, res: 400 });
@@ -2754,14 +2754,14 @@ function build(THREE, opts) {
 
   // ---- Act One: more layered clutter downstage left and up centre (struck to the wings)
   (function () {
-    var pc = piece('a1-clutter-dsl', P(5.7, 0, 3.9, 0, -12, 0), null), g = pc.group;
+    var pc = piece('a1-clutter-dsl', P(5.0, 0, 3.9, 0, -12, 0), null), g = pc.group;   // (0.7 m further onstage than at first: clear of the stage stair's landing)
     var c1 = roadCase(g, 1.2, 0.7, 0.7, { stencil: 'WINTER THUNDER TOUR\nAUDIO · RACK 3', label: 'SND', tape: '#2a5db0' }); c1.position.set(0, 0, 0);
     var c2 = roadCase(g, 0.9, 0.5, 0.6, { casters: false, stencil: 'GAFFER\nSPARES', label: 'PROPS', tape: '#e2b21c', shadow: false }); c2.position.set(0.1, 0.81, 0.02); c2.rotation.y = 0.12;
     var c3 = roadCase(g, 0.6, 0.4, 0.45, { casters: false, stencil: 'DI', label: 'SND', tape: '#2a5db0' }); c3.position.set(-0.95, 0, 0.25); c3.rotation.y = -0.4;
     coil(g, 0.9, 0, 0.75, 0.28, 0.012); coil(g, 0.95, 0.03, 0.75, 0.22, 0.01, { turns: 3, mat: 'paintOrange' });
     mesh(g, rbox(0.5, 0.02, 0.35, 0.005, 1), 'plasticWhite', 0.05, 1.33, 0.0, 0, 0.2, 0);                       // a set list taped on top
     decal(g, 0.48, 0.33, function (x, w, h) { x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, w, h); x.fillStyle = '#222'; x.font = 'bold 13px ' + FONT_NARROW; ['SET LIST', '1 OVERTURE', '2 LOAD-IN', '3 THUNDER', '4 ???', '5 ENCORE (IF)'].forEach(function (l, i) { x.fillText(l, 8, 18 + i * 17); }); }, 0.05, 1.342, 0.0, -Math.PI / 2, 0, -0.2, { res: 500 });
-    track('a1-clutter-dsl', [[0, 5.7, 0, 3.9, 0, -12, 0], [mm('1:40'), 5.7, 0, 3.9, 0, -12, 0], [mm('2:50'), 13.0, 0, 3.9, 0, -12, 0]], { who: ['deck-3', 'deck-4'], how: 'rolled into the stage-left wing' });
+    track('a1-clutter-dsl', [[0, 5.0, 0, 3.9, 0, -12, 0], [mm('1:40'), 5.0, 0, 3.9, 0, -12, 0], [mm('2:50'), 13.0, 0, 3.9, 0, -12, 0]], { who: ['deck-3', 'deck-4'], how: 'rolled into the stage-left wing' });
     var pal = piece('a1-pallet', P(0.6, 0, -6.4, 0, 6, 0), null), pg = pal.group;
     mesh(pg, rbox(1.2, 0.14, 1.0, 0.005, 1), 'woodWorn', 0, 0.07, 0);
     for (var k = 0; k < 5; k++) mesh(pg, rbox(0.14, 0.02, 1.0, 0.002, 1), 'woodWorn', -0.5 + k * 0.25, 0.15, 0);
@@ -3632,6 +3632,34 @@ function build(THREE, opts) {
   for (var sid in api.pieces) { var spc = api.pieces[sid]; if (!spc.track && !MOVES[sid]) staticIds.push(sid); }
   applyT(0);
   var STATIC_ISSUES = houseRules(staticIds, [0]);
+  /* ---- keep-clear floor (the game's walks, 2026-12-20; api-local metres = world minus (77, 2.557, 0)): the landing at the top
+     of the house-right stage stair (world x 68.6-70.4, z 0-2; there is no stair on the other side), the stage-left crossover
+     lane (world x 60.25-61.45, z 0.5-14), and the walk from the stage-right entrance mark through the dock's pass door
+     (0.4 m either side of its line; the dock itself is the door).  Nothing may stand there (anything 3 cm .. 2 m over the
+     deck) at rest: in either act, with a wagon rolled on or the lectern set, or for 10 s or more in the interval. */
+  var KC_BOXES = [{ name: 'the stage stair landing', x: [-8.4, -6.6], z: [0, 2] }, { name: 'the stage-left crossover lane', x: [-16.75, -15.55], z: [0.5, 14] }];
+  var KC_WALK = [[88.5, 6.71], [89.1, 5.6], [89.0, 4.0], [88.2, 3.3], [87.15, 3.09], [85.79, 2.25]].map(function (p) { return [p[0] - 77, p[1]]; });
+  function kcWhere(x, y, z, id) {
+    if (y < 0.03 || y > 2.0) return null;
+    for (var b = 0; b < KC_BOXES.length; b++) { var B = KC_BOXES[b]; if (x > B.x[0] && x < B.x[1] && z > B.z[0] && z < B.z[1]) return B.name; }
+    if (id === 'dock') return null;
+    for (var i = 0; i < KC_WALK.length - 1; i++) { var a = KC_WALK[i], c = KC_WALK[i + 1], dx = c[0] - a[0], dz = c[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+      if (Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u) < 0.4) return 'the pass-door walk'; }
+    return null;
+  }
+  function kcPoints(g, frame) {                                      // up to ~60 points a mesh, in frame's coordinates
+    g.updateMatrixWorld(true); var inv = new THREE.Matrix4().copy(frame.matrixWorld).invert(), out = [], q = new V3(), m4 = new THREE.Matrix4();
+    g.traverse(function (m) { if (!m.isMesh || m.userData.lamp || m.isInstancedMesh || (m.material && /contact shadow/.test(m.material.name))) return;
+      var PA = m.geometry.attributes.position, st = Math.max(1, Math.floor(PA.count / 60)); m4.multiplyMatrices(inv, m.matrixWorld);
+      for (var i = 0; i < PA.count; i += st) { q.fromBufferAttribute(PA, i).applyMatrix4(m4); out.push(q.x, q.y, q.z); } });
+    return out;
+  }
+  function kcTest(id, pts, m) {                                     // pts in the piece's frame, m: that frame -> ROOT
+    var q = new V3(); for (var i = 0; i < pts.length; i += 3) { q.set(pts[i], pts[i + 1], pts[i + 2]); if (m) q.applyMatrix4(m); var w = kcWhere(q.x, q.y, q.z, id); if (w) return w; } return null;
+  }
+  ROOT.updateMatrixWorld(true);
+  var STATIC_KC = [];
+  staticIds.forEach(function (sid) { var w = kcTest(sid, kcPoints(api.pieces[sid].group, ROOT)); if (w) STATIC_KC.push(sid + ' stands in ' + w); });
   [[J, 'stage'], [HOUSE, 'house']].forEach(function (z) {
     var holder = grp(z[0], 'understudy: static ' + z[1]);
     staticIds.forEach(function (sid) { var spc = api.pieces[sid]; if (spc.group.parent === z[0]) { holder.add(spc.group); spc.static = true; } });
@@ -3768,6 +3796,25 @@ function build(THREE, opts) {
     for (var id in api.pieces) { var pc = api.pieces[id]; if ((!pc.a1) !== (!pc.a2) && !pc.track) err('one-act piece without a track: ' + id); }
     // the house: nothing on a seat, nothing in a side aisle, cross aisles keep 1.1 m, the pit's things under the deck
     houseRules(Object.keys(api.pieces), [0, INTERVAL]).concat(STATIC_ISSUES).forEach(err);
+    // keep-clear floor: the stair landing, the stage-left lane, the pass-door walk (see KC_BOXES)
+    (function () {
+      STATIC_KC.forEach(err); unfreeze(); api.state = 'intermission';
+      var movers = TRACKS.map(function (tr) { return tr.pc; }).concat([api.pieces['truss-a'], api.pieces['truss-b'], api.pieces.lectern, api.pieces.zamboni].filter(Boolean));
+      var local = {}, inv = new THREE.Matrix4(), m = new THREE.Matrix4(), run = {}, bad = {};
+      applyT(0); ROOT.updateMatrixWorld(true); inv.copy(ROOT.matrixWorld).invert();
+      movers.forEach(function (pc) { var g = pc.group, vis = g.visible; g.visible = true; local[pc.id] = kcPoints(g, g); g.visible = vis; });
+      function probe(T, tag) {
+        ROOT.updateMatrixWorld(true); inv.copy(ROOT.matrixWorld).invert();
+        movers.forEach(function (pc) { var g = pc.group, w = null, at = new V3(); if (g.visible && (!g.parent || g.parent.visible !== false)) { m.multiplyMatrices(inv, g.matrixWorld); w = kcTest(pc.id, local[pc.id], m); at.setFromMatrixPosition(m); }
+          var key = pc.id, still = run[key] && run[key].distanceTo(at) < 0.1;                  // at rest: in it twice, 5 s apart, not having moved
+          if (w && (tag || still) && !bad[key]) bad[key] = pc.id + ' rests in ' + w + (tag ? ' (' + tag + ')' : ' at ' + Math.round(T) + ' s');
+          run[key] = w ? at : null; });
+      }
+      for (var T = 0; T <= INTERVAL + 1e-6; T += 5) { applyT(T); trussPose(TRUSS.trim, 1); probe(T, T === 0 ? 'Act One' : T >= INTERVAL ? 'Act Two' : null); }
+      applyT(0); trussPose(TRUSS.trim, 0); Object.keys(WAGONS).forEach(function (wid) { api.setWagon(wid, 1); }); api.setLectern(1); run = {}; probe(0, 'wagons and lectern on');
+      Object.keys(WAGONS).forEach(function (wid) { api.setWagon(wid, 0); }); api.setLectern(0);
+      for (var k in bad) err(bad[k]);
+    })();
 
     var draws = {}; ['act1', 'act2'].forEach(function (st) { api.setState(st); draws[st] = countScene().drawn; }); api.setState('intermission'); api.intermissionProgress = 0.5; draws.intermission = countScene().drawn;
     out.draws = draws; out.stats.meshes = Math.max(draws.act1, draws.act2);
