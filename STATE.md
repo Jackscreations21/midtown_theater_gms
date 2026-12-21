@@ -6,6 +6,17 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: 2026-12-21, branch `und-today` (PR open, not merged): the real clock, the top of the show, the encore.** The day's
+  clock is real local time plus a skip offset that clears at real midnight (THE REAL CLOCK; `?clock=HH:MM`). The curtain rises
+  from 26.7 s over 16 s; seven pieces are loaded in by the deck crew through the Overture (`api.setLoadIn`). With the owner's two
+  local-only recordings: bows, then the company's encore to "Wizards in Winter" (THE ENCORE), off as the house lights come up,
+  "Christmas Eve/Sarajevo 12/24" as the audience leaves. **Open:** `vanWezel.check()` fails while the stage is as the bows left
+  it (now midnight to the reset); `lx.check()` 65/73 at 19:00 game time; the house is empty when the page opens at 19:20;
+  Glenda's silhouette at ~21 s is behind the curtain now; audio and real-time motion unjudged.
+- **Also 2026-12-21: "The Heist at Pemberton's" is the new show for Theatre 2** (Tech Week dropped as too like The Understudy).
+  Script: a Claude Doc (id 14f4fd03-5d62-4381-b81a-f7b8ef48635c). Songs in `Music\Claude Songs\pembertons\` (outside the
+  repository). Set being built on branch `heist` (`assets/pembertons/scenery.js`, `pembertons-preview.html`); not wired into
+  `midtown.html` yet: a second production playing in Theatre 2 (its own clock, sound and cast) is not built.
 - **NEWEST: the owner's notes (2026-12-20; branch `owner-notes`, with the early-booth fix merged in; TRAPS' newest rounds;
   pictures `.claude/progress-shots/owner-notes/`).** Name tags and answer bubbles off by default (`midtown-tags2`; the Tags
   button still turns them on). After the house closes (12 min after the bows) only the work light and house lights are on
