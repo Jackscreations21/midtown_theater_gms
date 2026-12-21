@@ -2762,3 +2762,24 @@ include the place a failure would show — the corridor behind the house, not on
   audience counter ("In line N") differ run to run (mask them), and a handful of pixels on the set may differ by a level or
   two (17 of 750,000 in one view here). Set the camera directly (`camera.position`, `orbit.target`, `orbit.update()`, `MIDTOWN.frame()`), not through
   `go()` (it tweens over frames).
+## From the owner's notes, the curtain and the morning reset (2026-12-20; "skip to techs reset the stage ... just telported the cast to the stage")
+
+- **A stopped show keeps its clock where it stopped, and THE AUTOMATIC ACTORS are posed at that clock whether the show is on or
+  not.** The night after the bows hid them (`undNightOn()` in `actUpdate`), but going back to the day — "Next morning", a Day
+  button, a Skip back from mid-show — left the show off with its clock at the bows (or mid-Act-Two), so the whole cast stood on
+  the stage in the morning while the day's own bodies were still at home. Whatever puts the day before the curtain must send the
+  show's clock to its top (`undShowHome()` in `undDaySet`, and in schedule mode's new day): a stopped show is at its top there.
+- **"Skip to" a moment that is a window of the day clock must land at the window's start, not before the people in it arrive.**
+  The old "Next morning" set the clock to 200 minutes (before the crew call at 180) and the reset ran 172–152: at 1× nothing
+  happened for 28 real minutes, so the techs "didn't come". THE MORNING RESET's moment is its own start, with its crew already
+  at their wing spots (`undResetSpot`, a day task compiled in with `until`).
+- **A sampled timeline that only runs in one state reads as "nothing moves" from any other.** `undScenSample` in the preshow
+  (the morning check of a set stage) found every piece still, `USC.moves` empty, no plan, and sampled again every frame. It
+  now switches the scenery to the interval's state for the sampling and back (as `undScenCheck` already did).
+- **Handing a body from the day's pose to a sequence's and back must meet where the day has her.** The changeover's crew
+  walk on from fixed wing points; in the morning those points were not where the day had walked them, a pop at each end. In
+  the morning (`W.am`) her place before her first piece and after her last is her own day pose (`undPersonPose` at the day's
+  time), the window has `UND_RESET.lead` s at each end where no piece moves, and at home the day's pose is drawn untouched.
+- **The ghost light's dark term outweighs the house lights.** With the ghost light still on, the house at full read almost as
+  dark as at the working light: the morning's house lights only show when the ghost light goes out, so the carpenter strikes it
+  as they come up (`UDAY.houseOn`).
