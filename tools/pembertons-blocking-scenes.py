@@ -82,7 +82,7 @@ b('marge', S1B, 7.6, pose='idle', now=True)
 b('opal', S1B, 7.6, pose='idle', now=True)
 b('dez', S1B, 8.7, 'elevator-door', speed=1.5, pose='press')                            # pressing the elevator button again and again
 b('fitch', S1B, 8.7, 'wrap-counter-behind', speed=1.2, arms='wrap', rate=1.4, face=8)    # wrapping a toy drum
-b('opal', S1B, 8.9, 'tree-reading', speed=1.1, pose='sitread', arms='read')              # reading by the light of the tree
+b('opal', S1B, 8.9, 'tree-reading', speed=1.1, pose='sitread', arms='page')              # reading by the light of the tree
 b('marge', S1B, 10.2, 'elevator-plate', speed=1.5, face=180)                             # studying the brass plate
 
 # ================================================================ SCENE 2: LOCKED IN
@@ -112,7 +112,7 @@ b('dez', P2, 83.4, 'office-glass+0.2,0', speed=2.0, arms='rattle')
 b('dez', P2, 89.6, 'stairwell-door', speed=2.0, arms='rattle')
 b('fitch', P2, 77.2, 'mailbox', speed=1.3, pose='press')
 b('marge', P2, 77.0, [23.0, 6.6], speed=1.3, arms='measure', face=180)
-b('opal', P2, 77.0, arms='read', now=True)
+b('opal', P2, 77.0, arms='page', now=True)                                             # turns a page without looking up
 for w in ALL4: b(w, P2, 95.6, pose='still', arms=None, now=True, face=[20.0, 0.2], faceNow=True)   # the train: they stare
 b('dez', P2, 101.9, [19.4, 2.55], speed=1.2, face='@marge', pose='idle')
 b('marge', P2, 101.9, [20.45, 2.3], speed=1.3, face='@dez', pose='idle')
@@ -147,6 +147,8 @@ b('walter', S3, 14.9, arms=None, now=True)
 b('walter', S3, 15.0, 'throne-seat', speed=1.45, pose='sit', face=0)                    # sits on Santa's throne
 b('walter', S3, 22.4, arms='count5', now=True)                                          # counts the mannequins: five
 b('walter', S3, 25.4, arms=None, now=True)
+b('walter', S3, 26.0, arms='write', now=True)                                           # ticks his notebook: five mannequins, all present
+b('walter', S3, 31.0, arms=None, now=True)
 b('walter', S3, 48.1, arms='eat', now=True)                                             # he eats
 b('walter', S3, 52.6, arms=None, now=True)
 b('walter', S3, 54.5, arms='eat', now=True)
@@ -236,6 +238,8 @@ b('walter', S5, 41.4, arms=None, now=True)
 b('walter', S5, 41.6, [18.4, 2.5], speed=0.8, face='@marge')
 b('walter', S5, 51.4, face='@marge', faceNow=True)
 for w in ALL4: b(w, S5, 57.5, arms=None, now=True)                                      # the torch off: hands down
+b('fitch', S5, 60.0, arms='wrap', rate=1.8, now=True)                                   # nervous: he wraps whatever is in his hands
+b('fitch', S5, 71.0, arms=None, now=True)
 b('walter', S5, 58.3, arms='cap', now=True)                                             # takes off his cap
 b('walter', S5, 59.6, arms=None, now=True, face='@dez', faceNow=True)                   # "Son, the telephones…"
 b('walter', S5, 78.0, face='throne-seat', faceNow=True, arms='point', now=True)         # points his dark flashlight up centre
@@ -308,7 +312,7 @@ b('marge', S6, 21.0, face='@dez', faceNow=True)
 b('dez', S6, 21.0, pose='idle', now=True, face='@marge', faceNow=True)
 b('dez', S6, 31.3, arms='tear', now=True, face=8, faceNow=True)                       # tears a sheet to size
 b('marge', S6, 32.0, arms='count', now=True, face=-60, faceNow=True)
-b('opal', S6, 32.4, arms='read', now=True)
+b('opal', S6, 32.4, arms='page', now=True)
 b('fitch', S6, 32.0, arms='wrap', rate=2.2, now=True)
 b('walter', S6, 33.0, arms='write', now=True, face=60, faceNow=True)
 b('walter', S6, 39.5, arms='readR', now=True)                                           # he looks at the tag
@@ -387,7 +391,8 @@ prop('flashlight', 'flashlight', (S3, 0, {'hold': 'walter:R'}), (S3, 18.8, {'pla
      (P5, 12.8, {'hold': 'walter:belt'}), (P6, 141.4, {'place': [23.42, 1.62, 7.12], 'yaw': -90}), (P6, 142.6, {'hold': 'walter:R'}))
 prop('keys', 'keys', (S3, 0, {'hold': 'walter:belt'}), (P5, 126.2, {'hold': 'walter:L'}), (P5, 131.2, {'hold': 'walter:belt'}), (P6, 140.2, {'place': [23.62, 1.95, 7.4]}))
 prop('lunchpail', 'lunchpail', (S3, 0, {'hold': 'walter:L'}), (S3, 14.4, {'place': 'prop-lunch-pail'}), (P3, 202.8, {'hold': 'walter:L'}), (S3B, 14.0, {'off': True}))
-prop('sandwich', 'sandwich', (S3, 19.4, {'hold': 'walter:R'}), (P3, 20.0, {'place': [20.22, 1.47, 6.4]}), (P3, 150.0, {'off': True}))
+prop('notebook', 'notebook', (S3, 25.8, {'hold': 'walter:L'}), (S3, 31.2, {'off': True}))
+prop('sandwich', 'sandwich', (S3, 32.0, {'hold': 'walter:R'}), (P3, 20.0, {'place': [20.22, 1.47, 6.4]}), (P3, 150.0, {'off': True}))
 prop('fruitcake', 'fruitcake', (S1, 0, {'place': 'prop-fruitcake'}), (S4B, 9.0, {'hold': 'marge:R'}), (S4B, 14.4, {'hold': 'fitch:R'}), (P5, 25.6, {'place': [22.1, 1.752, 3.02]}), (S5B, 8.3, {'off': True}))
 prop('cakewrapped', 'cakewrapped', (S5B, 8.3, {'place': [22.75, 1.752, 3.02]}), (P6, 116.0, {'off': True}))
 prop('card', 'card', (S1, 0, {'place': 'prop-fruitcake+0.1,-0.05', 'y': 1.33}), (S4B, 9.0, {'hold': 'marge:L'}), (S4B, 12.6, {'place': 'prop-fruitcake+0.0,-0.25', 'y': 1.33}),

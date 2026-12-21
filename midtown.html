@@ -33946,6 +33946,9 @@ function t2pArms(P, kind, p, T, B) {
     case 'write': { const w = Math.sin(T * 2 * Math.PI * 2.3) * 0.015; two({ x: 0.1, y: 1.0, z: 0.34 }, { x: -0.06 + w, y: 1.0, z: 0.32 }); R.spine.rotation.x += 0.14; break; }
     case 'read': two({ x: 0.1, y: 1.12, z: 0.3 }, { x: -0.1, y: 1.12, z: 0.3 }); R.head.rotation.x += 0.3; break;
     case 'readR': two(null, { x: -0.08, y: 1.15, z: 0.32 }); R.head.rotation.x += 0.28; break;
+    case 'page': {   // reading, and every 4.5 s the right hand turns a page across (the head stays down)
+      const u = ((T - p.armsT) / 4.5) % 1, k = u > 0.8 ? Math.sin(Math.PI * (u - 0.8) / 0.2) : 0;
+      two({ x: 0.1, y: 1.12, z: 0.3 }, { x: -0.1 + 0.2 * k, y: 1.12 + 0.05 * k, z: 0.32 }); R.head.rotation.x += 0.3; break; }
     case 'unroll': { const k = actSmooth((T - p.armsT) / 2.5); two({ x: 0.12 + 0.35 * k, y: 1.0, z: 0.4 }, { x: -0.12 - 0.35 * k, y: 1.0, z: 0.4 }); R.spine.rotation.x += 0.25; break; }
     case 'lean': R.spine.rotation.x += 0.32; R.head.rotation.x -= 0.1; break;
     case 'plan': two({ x: 0.2, y: 0.98, z: 0.36 }, null); R.spine.rotation.x += 0.3; break;
@@ -34012,6 +34015,39 @@ function t2pMove(P, p, T, B) {
     T2P_VB[j] = a + ((from + (to - from) * w) - a) * m;
   }
   rigWrite(B, T2P_VB);
+}
+// ---- SPEAKING (the polish: "a speaker should gesture on their lines, listeners should react"): pure in T, from the lines. A speaker
+// with free hands (no business, no dance move, standing or seated) gestures on her phrases — a hand opening out, both hands out,
+// a hand to her chest, a point at whoever she speaks to — one every ~1.7 s of her line, picked by a hash of the line and the phrase,
+// eased in and out; a listener nods once a little after a line starts and turns her shoulders a touch more toward the speaker.
+const T2P_GEST = { every: 1.7, w: 0.85 };
+function t2pLineOf(id, T) {
+  for (let i = Math.max(0, t2pLast(T2P.lines, T) - 4); i < T2P.lines.length && T2P.lines[i].T <= T; i++) { const L = T2P.lines[i]; if (T < L.T1 + 0.4 && (L.who.includes(id) || L.who.includes('all'))) return L; }
+  return null;
+}
+function t2pGesture(P, p, T, B) {
+  if (p.walking || p.arms || p.hiddenBy) return;
+  const mv = P.c.moves[t2pLast(P.c.moves, T)]; if (mv && mv.v) return;
+  const R = B.userData.parts, L = t2pLineOf(P.id, T);
+  if (L) {
+    const t = T - L.T, n = Math.floor(t / T2P_GEST.every), u = t / T2P_GEST.every - n, h = lifeHash(Math.floor(L.T * 10) + P.id.length * 31, n);
+    const env = Math.min(actSmooth(t / 0.4), 1 - actSmooth((T - L.T1) / 0.4)) * Math.sin(Math.PI * Math.min(1, u * 1.15)) * T2P_GEST.w;
+    if (env <= 0.001 || h < 0.18) return;                    // (some phrases with the hands still)
+    const seated = p.pose === 'sit' || p.pose === 'sitread', y0 = seated ? 0.85 : 1.05;
+    const g = h < 0.45 ? 'open' : h < 0.65 ? 'both' : h < 0.82 ? 'chest' : 'point';
+    const qa = T2P_ARM_PARTS.map(n2 => R[n2].quaternion.clone());
+    if (g === 'open') rigArmTo(R, 'R', { x: -0.32, y: y0, z: 0.32 });
+    else if (g === 'both') { rigArmTo(R, 'R', { x: -0.3, y: y0 - 0.02, z: 0.3 }); rigArmTo(R, 'L', { x: 0.3, y: y0 - 0.02, z: 0.3 }); }
+    else if (g === 'chest') rigArmTo(R, 'L', { x: 0.02, y: y0 + 0.28, z: 0.16 });
+    else { R.upperarm_R.rotation.set(-1.25, 0, -0.15); R.forearm_R.rotation.set(-0.15, 0, 0); }
+    R.head.rotation.x -= 0.05 * env;
+    T2P_ARM_PARTS.forEach((n2, i) => { const q = R[n2].quaternion; t2pQ2[i].copy(q); q.copy(qa[i]).slerp(t2pQ2[i], env); });
+    return;
+  }
+  // listening: a nod 0.6 s into someone else's line, and the shoulders a little round toward the speaker
+  const i = t2pLast(T2P.lines, T); if (i < 0) return;
+  const S = T2P.lines[i]; if (T > S.T1 + 0.8 || S.who.includes(P.id) || S.who.includes('all')) return;
+  const nd = T - S.T - 0.6; if (nd > 0 && nd < 0.9 && lifeHash(Math.floor(S.T * 10), P.id.length) < 0.55) R.head.rotation.x += 0.16 * Math.sin(Math.PI * nd / 0.9);
 }
 // ---- who speaks and who sings at T → a mouth's opening (0 shut) and the speaker the others look at
 function t2pTalking(id, T) {
@@ -34238,6 +34274,7 @@ function t2pPosePerson(P, T, mood, api, pz) {
   if (p.style === 'tiptoe' && p.walking) { R.foot_L.rotation.x += 0.25; R.foot_R.rotation.x += 0.25; R.spine.rotation.x += 0.12; }
   t2pMove(P, p, T, B);
   t2pArmsBlend(P, p, T, B);
+  t2pGesture(P, p, T, B);
   // the head to whoever speaks (or sings alone), within her neck's reach; the spine takes a little of it
   if (talk.speaker && !talk.speaker.includes(P.id)) {
     const o = T2P.byId.get(talk.speaker[0]); if (o && o.obj.visible) { const q = t2pPlace(o, T), a = Math.atan2(q.x - p.x, q.z - p.z); let d = THREE.MathUtils.euclideanModulo(a - p.yaw + Math.PI, 2 * Math.PI) - Math.PI; d = THREE.MathUtils.clamp(d, -1.1, 1.1);
