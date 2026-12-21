@@ -762,7 +762,11 @@ function colliderMeshes() {
   // any parent keeps it out. Flown out at 8 m it stood in the FOH pros pipe's beams once the camera had been in the hall, and
   // lx.check() read 34 / 73 — the beams landing on the curtain's hem 2.6 m from the lens)
   const free = o => { for (let p = o; p; p = p.parent) if (p.userData.noCollide) return false; return true; };
-  const list = [], take = o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !o.userData.cutter && shown(o) && free(o)) list.push(o); };
+  // (2026-12-21, the checks at any hour: light is not a surface. The scenery's lamps draw their beams as additive, open cones that are
+  // shown only while the lamp is lit — the Act One work light's 48-triangle cone was in the grid or not depending on its level when the grid
+  // was last built, and lx.check() read 69 / 73 on a first run (the movers behind it landing on the beam 0.4 m from their lenses))
+  const lit = o => { const m = o.material; return !!m && !Array.isArray(m) && m.blending === THREE.AdditiveBlending && m.depthWrite === false; };
+  const list = [], take = o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !o.userData.cutter && !lit(o) && shown(o) && free(o)) list.push(o); };
   // HOUSE 1 EMPTY (THE THIRD HOUSE: HAMILTON ON ITS STAGE): house 1's set, the rig's structures and Jack's pieces on the set are
   // ghosts — in the grid for the actors and the light, not for the walk (colPlayer)
   const ghost = list.ghost = new Set(), onSet = vwHam && VWHAM.empty1 ? new Set(vwHamOnSet()) : null;
@@ -19349,6 +19353,11 @@ const VAN_WEZEL_API = {
     // STAGE), the walk is taken with them there — the wall down, the lift up to the stalls — and both put back after)
     const back = vwLift && vwLift.state !== 'SEATING' ? { lift: vwLift.state, wall: vwGuards ? vwGuards.want : 0 } : null;
     if (back) { if (vwGuards && back.wall) VW_GUARDS_API.run(false); VW_LIFT_API.run('SEATING'); if (col.stale) buildCollider(); out.push(`(the lift taken from ${VW_LIFT.words[back.lift] || back.lift} to the seating level for the route${back.wall ? ', its wall down' : ''}; put back after)`); }
+    // (2026-12-21, the checks at any hour: the route is the BUILDING's way onto its stage, so it is walked on the hall's own floors with
+    // the production's set out of the grid — since the clock is the real one, from midnight to the afternoon reset the stage is as the bows
+    // left it and the route's last point stood on Act Two's centre platform, y 2.912. The set is put back in the grid after)
+    const und = USC.api && USC.api.group ? USC.api.group.getObjectByName('understudy: stage') : null, undWas = und ? und.userData.noCollide : undefined;
+    if (und) { und.userData.noCollide = true; colliderStale(); buildCollider(); }
     if (!VW.missing && vwBuilt.frame) {
       const { fp, out: o } = vwBuilt.frame, pts = VW_ROUTE.slice();
       pts[7] = [fp.x + o.x * 3.0, fp.y + o.y * 3.0]; pts[8] = [fp.x - o.x * 0.9, fp.y - o.y * 0.9];   // out in the foyer before the stair, inside the portal
@@ -19366,6 +19375,7 @@ const VAN_WEZEL_API = {
       out.push(`the route lobby → hallway → foyer → portal → aisle → lift → stair → stage, ${n} points 10 cm apart: largest change ${(worst * 1000).toFixed(0)} mm${where ? ` at (${where[0].toFixed(2)}, ${where[1].toFixed(2)}) ${where[2].toFixed(3)} → ${where[3].toFixed(3)}` : ''}, ${holes} without a floor, ending on y ${y.toFixed(3)} (the stage ${(VW.at.y + 1.067).toFixed(3)})`);
       if (holes || worst > WALK.step || Math.abs(y - (VW.at.y + 1.067)) > 0.02) fails.push('route');
     }
+    if (und) { if (undWas === undefined) delete und.userData.noCollide; else und.userData.noCollide = undWas; colliderStale(); }
     if (back) { VW_LIFT_API.run(back.lift); if (vwGuards && back.wall) VW_GUARDS_API.run(true); }
     const s = `van wezel: ${fails.length ? 'FAIL (' + fails.join(', ') + ')' : 'PASS'} — ` + out.join(' · ');
     console.info(s); return s;
@@ -24319,7 +24329,7 @@ function undWaysBuild() {
     pts.forEach((q, j) => { if (j % 4 && j < pts.length - 1) return; const kk = `${k}-r${j + 1}`; node(kk, q[0], FY, q[2]); edge(prev, kk); prev = kk; });
     chain(prev, node(k, x, FY, z)); };
   for (const [k, x, z] of [['scanner-1', 69.02, -41.68], ['scanner-2', 77.75, -42.25], ['scanner-3', 86.46, -41.45]]) { const dx = 77 - x, dz = -40.3 - z, l = Math.hypot(dx, dz) || 1; chain('foyer', node(k, x + dx / l * 1.0, FY, z + dz / l * 1.0)); }   // (1 m off the podium: at 0.75 her way in ran into it — the route check)
-  for (const [k, x, z] of [['merch-foyer', 84.0, -40.0], ['box-office', 62.0, -36.5]]) ringTo(k, x, z);   // (the bars: below, behind their own counters)
+  for (const [k, x, z] of [['merch-foyer', 84.0, -40.0], ['box-office', 62.0, -37.05]]) ringTo(k, x, z);   // (the bars: below, behind their own counters) (box office: 2026-12-21, half a metre off the foyer's wall — at −36.5 she stood in its face, and her way home started inside it: day.check() at night)
   // the side doors: each usher walks THE AUDIENCE's own way to her portal (the ring to the side foyer's corner, its lead, up its
   // gallery) and stands on the gallery beside her stalls door (the watch-through: they stood out on the foyer's ring)
   const P = PROD_PLACES(), A = typeof vwAudBuild === 'function' ? vwAudBuild() : null;
@@ -25553,7 +25563,9 @@ function undNightCompile(c) {
     const dep = Math.max(t, T), route = to === here ? [] : undWay(here, to, c.booth); if (!route) return false;
     if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task: segs[segs.length - 1].task || task }); t = dep; }
     if (to === here) { segs[segs.length - 1].task = task; return true; }
-    const pts = [pos.slice(), ...route.slice(1)];
+    // (2026-12-21, the checks at any hour: she stands a step off her place's node — undSpot, the room's pitch — so the way home starts back
+    // at that node; dropping it walked the box office through the foyer's wall and the ushers through the entrances' panels: day.check() at night)
+    const pts = [pos.slice(), ...(Math.hypot(pos[0] - route[0][0], pos[2] - route[0][2]) > 0.05 && Math.abs(pos[1] - route[0][1]) < 0.3 ? route : route.slice(1))];
     const room = VW_BACK.rooms.find(r => r.key === to);
     if (room) { const pitch = (room.x1 - room.x0 - 0.6) / 3; pts.push([(room.x0 + room.x1) / 2 + ((c.i % 3) - 1) * pitch, VW_BACK.floor, room.z1 - 0.95]); }
     else { const o = undSpot(to, c.p.id); if (o && !/^(ghost|street)/.test(to)) { const q = pts[pts.length - 1]; pts.push([q[0] + o[0], q[1], q[2] + o[1]]); } }

@@ -2876,3 +2876,21 @@ include the place a failure would show — the corridor behind the house, not on
   while it holds. And what is kept for a reload is the offset from before the hold, so a reload lands where the evening would be.
 - **Test a clock change with the clock injected, not by waiting**: `?clock=2026-12-21T23:59:40` on load, or
   `MIDTOWN.vanWezel.day.realNow('23:59:40')`; it runs on at 1× from there, so midnight comes in 20 real seconds.
+
+## From the checks at any hour (2026-12-21; the real clock made every hour reachable, and three checks depended on it)
+
+- **A lit lamp's beam is not a surface.** The scenery's lamps draw their beams as additive, open cones shown only while the lamp is
+  lit; the Act One work light's cone (48 triangles) was in the collision grid or not depending on its level when the grid was last
+  built. `lx.check()`'s scale step rebuilds the grid, so on a first run the movers behind it compared a landing 24 m away (no cone)
+  with one 0.4 m from the lens (the cone): 69 / 73, intermittently, at any hour. `colliderMeshes` now leaves out every mesh whose
+  material is additive and writes no depth. To find such a thing: log `col.n` before and after a forced rebuild
+  (`MIDTOWN.walk.col.stale = true`), then raycast the scene along the failing unit's beam and print the parent chain.
+- **A check of the building must not stand on the production's set.** `vanWezel.check()`'s route (lobby → stage) ended on Act Two's
+  centre platform whenever the stage was as the bows left it (now midnight to the afternoon reset). It now walks with the
+  Understudy's stage out of the grid (`userData.noCollide` on 'understudy: stage', a rebuild) and puts it back after.
+- **A way home that starts a step off its node must go back through the node.** `undNightCompile`'s `go()` replaced the route's
+  first node with where she stood (her place + `undSpot`'s offset) and walked straight to the second: the box office through the
+  foyer's wall, the ushers at the street doors through the entrances' panels (`day.check()` FAIL from the bows on). It keeps the
+  node now when she is off it. The box office's own post stood in the foyer wall's face (z −36.5, the wall at −36.55): moved to −37.05.
+- **Run the checks across the clock, each on a fresh load** (`?clock=HH:MM`): 03:00, 10:00, 16:40, 19:00, 19:45 (show stopped),
+  20:50, 23:30. A pass at one hour says nothing about the others.
