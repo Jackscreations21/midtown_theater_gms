@@ -9789,7 +9789,6 @@ function dancePlantAnkle(V, sd) {
   return { a: ank, down, qn: DPL.qn };
 }
 function dancePlant(V, k, tr, T) {
-  DPL.calls = (DPL.calls || 0) + 1; DPL.lastK = k;
   if (k <= 0.001) return;
   const by = DPL.by || (DPL.by = Object.fromEntries(RIG.parts.map(d => [d.name, d]))), E = DPL.e, R = lifeRest();
   DPL.qp.setFromEuler(E.set(V[0], V[1], V[2], 'XYZ'));

@@ -3016,3 +3016,26 @@ include the place a failure would show — the corridor behind the house, not on
   made ahead in idle time (`smoothWarm`); anything that adds a look must be warmed too or it builds on the frame that needs it.
 - **A look's pieces (belt, apron, tie, coat tails) are cut once per look for whoever wears it** (crew blacks are worn by men and
   women): sized to the widest form, then taken in per body by the ratio of her profile to the widest (`smoothFit`).
+
+## From the stage's clips (2026-12-21; the owner's queue: "use the downloaded dance and movement clips for the cast on stage too")
+
+- **"The idle clip under the choreography (0.67 rad)" was a joint the drawn legs never set.** `rigLeg` writes a thigh's swing (x)
+  and roll (z), never its twist (y): a recorded idle or a move that twisted it left the twist there for the next frame, so a seek
+  and a play differed. Any pose writer that sets only some of a joint's axes must start from a cleared joint (`rigAnimate` now
+  zeroes all fifteen first). The check compares Euler angles, so a stale axis shows as a mismatch, not as a NaN.
+- **A move's legs are joint angles, not foot places: every knee bend and hip roll slid the feet.** Pinning an ankle to where the
+  move's legs would put it "with the hips still" changes nothing when the move itself bends the knee; pin it to where it WENT DOWN
+  (a track sampled once per move entry, `danceFeetTrack`), take "down" from the full chain (the pelvis's drop included — from hips
+  at rest every squat read as a foot in the air), keep the foot's turn as well as its place (a flat foot turned about its ankle
+  slides its toes), and convert through the body's own offset in BOTH directions (a move that rocks her about her place).
+- **Plant each move before blending two.** Planting the blend let the previous move's unplanted feet through: a 2.4 rad pop of a
+  foot at every change of move.
+- **The blocking stops a run dead in one frame** (1.5 m/s to 0 in 1/30 s). Anything switched by her pace — the move's legs back in,
+  the idle's legs in — must read her pace over a short window (`p.spAvg`, five poses 0.08 s apart: pure), or it pops.
+- **A cached per-entry track must not read "now".** A pair's move reads her pose (dancePair): sampled with today's pose its track
+  would depend on the moment it was first met (seek vs play). Pose her at each sample's own time.
+- **`undAvoid` pushed the tango's lead away from the follow `undPartner` was bringing to him** — a 0.3 m jump at link starts. A pair
+  in a hold must be exempt from any separation pass.
+- **Measure foot slide on FLAT feet** (heel and ball both down): a toe dragged in a tap is not a skate, and counting it hid the real
+  sources. Break the slide down by cause (standing in a move, travelling in a move, plain) before fixing anything — here 80 % was
+  "standing in a move".
