@@ -3069,8 +3069,9 @@ include the place a failure would show — the corridor behind the house, not on
   basement, flies and set are gated by the camera: from house 1's back of house (the page's opening view) it passes, from
   `vanWezel.backstage.view()` it finds ~60 "crossings" on main too (Wednesday 21:30: 63). Run the day checks from the opening view,
   before moving the camera.
-- **`sound.check()` fails whenever the house is open** (the side foyer's "door shut" measured with the ushers' stalls doors open):
-  main fails it the same at Wednesday 18:50 and 19:10 as the branch does at Saturday 13:20 and 13:40. Not a matinee fault.
+- **`sound.check()` fails whenever the stalls doors stand open** (the side foyer's "door shut" is measured with the ushers' doors
+  open: the house opening, the house going home): main fails it the same at Wednesday 18:50, 19:00, 19:10 and 20:50 as the branch
+  does at those times and at Saturday 13:20 and 13:40. Not a matinee fault; run it at a shut house (03:00, 16:40, mid-act).
 - **The day's crowd-free positions are not a pure function of the clock.** `undFree` keeps a spot clear of the set AS IT STANDS when
   the day is compiled (`UDAY.freeFor` is the scenery's state then), so two loads of the same page at 19:00 put the locals and the
   company in the stage-left wing a few decimetres apart on main itself. Compare people's positions between two pages with that in
