@@ -12093,7 +12093,7 @@ function cosDress(a, T) {
     const k = id ? cosLook(id) : null;
     for (const d of RIG.parts) { const m = P[d.name]; m.geometry = k ? k.geo[d.name] : d.geo; m.material = k ? cosMat() : actMat(a.color); }
     for (const s of COS_SLOTS) { const m = B.userData.pieces[s], g = k && k.pieces[s]; m.geometry = g || cosEmpty(); m.visible = !!g; }
-    if (VW_NATIVE) cosSkin(a, B, P, k);                       // THE UNDERSTUDY: the dressed body drawn as ONE skinned mesh (its parts and pieces kept as its bones)
+    if (VW_NATIVE || H1_NATIVE) cosSkin(a, B, P, k);         // THE UNDERSTUDY (and HAMILTON IN HOUSE 1, J5): the dressed body drawn as ONE skinned mesh (its parts and pieces kept as its bones)
   }
   const bd = COS.d && COS.d.bodies && COS.d.bodies[a.id];   // THE UNDERSTUDY: her own height and build (a scale on her body)
   if (bd && Array.isArray(bd.build)) { B.scale.set(+bd.build[0] || 1, +bd.build[1] || 1, +bd.build[0] || 1); B.userData.built = true; }
@@ -12127,8 +12127,11 @@ function cosRestAt() {                                        // each part's joi
    colours are painted on it by the same cosZone, per vertex, by its strongest part; the clothes are given a body: each garment
    stands off the skin by its layer (skin < hose, trousers < shirt < waistcoat, bodice < coat), its edge (a cuff, a hem, a collar,
    the waist) a rolled lip over what is under it, and a soft shadow under that edge. Still one draw a body (cosSkin). ?smooth=0: the
-   jointed scan as before. Hamilton (not VW_NATIVE) keeps the jointed scan. */
-const SMOOTH = { url: 'assets/understudy/body/smooth-body.json', on: !!VW_NATIVE && !/[?&]smooth=0\b/.test(location.search), d: null, err: null, req: null, tries: 0, built: 0, ms: 0,
+   jointed scan as before. Hamilton in house 1 (?production=hamilton-h1, J5: its frame cost) wears it too — one draw a body, its
+   costume file's looks painted by the same cosZone, her form from her FIRST look (the file has no bodies: Jefferson's loose hair
+   would otherwise make Lafayette's actor a woman for Act Two); ?smooth=0 there is the jointed scan, still one draw. The archive
+   key (?production=hamilton, the Van Wezel's mirror) keeps the jointed multi-mesh body exactly as it was. */
+const SMOOTH = { url: 'assets/understudy/body/smooth-body.json', on: !!(VW_NATIVE || H1_NATIVE) && !/[?&]smooth=0\b/.test(location.search), d: null, err: null, req: null, tries: 0, built: 0, ms: 0,
   layer: [0, 0.0022, 0.0045, 0.0068, 0.0095],   // m off the skin by layer (skin, hose / trousers / shoes, shirt, waistcoat / bodice, coat)
   lip: 0.004, shade: 0.62,           // where one garment ends over another: rolled out this much more, and its seam darkened to (both softened over the next ring)
   neckline: 1.425 };                            // m: above this the neck is skin (unless the look's neck is high or it has a stock)
@@ -12183,7 +12186,9 @@ const smoothW = (D, v, b) => { for (let k = 0; k < 4; k++) if (D.si[v * 4 + k] =
 function smoothShape(a, k) {
   const id = a && (a.id || (a.p && a.p.id)) || '', bd = (COS.d && COS.d.bodies && COS.d.bodies[id]) || (typeof T2P !== 'undefined' && T2P.cos && T2P.cos.bodies && T2P.cos.bodies[id]) || {};
   const L = k && k.L, ex = L && L.extras || [];
-  let form = Number.isFinite(+bd.form) && bd.form !== null ? +bd.form : L ? ((L.skirt || L.hairdo === 'bun' || L.hairdo === 'loose' || ex.includes('ponytail')) && !ex.includes('beard') ? 0 : 1) : (lifeHash(id.length * 7, id.charCodeAt(id.length - 1) || 1) < 0.5 ? 0 : 1);
+  const first = H1_NATIVE && !Number.isFinite(+bd.form) && COS.d && COS.d.plot && COS.d.plot[id] && COS.d.plot[id][0] && cosLook(COS.d.plot[id][0].costume);   // (HAMILTON IN HOUSE 1: her form from her first look, the same all evening)
+  const FL = first ? first.L : L, fex = FL && FL.extras || [];
+  let form = Number.isFinite(+bd.form) && bd.form !== null ? +bd.form : FL ? ((FL.skirt || FL.hairdo === 'bun' || FL.hairdo === 'loose' || fex.includes('ponytail')) && !fex.includes('beard') ? 0 : 1) : (lifeHash(id.length * 7, id.charCodeAt(id.length - 1) || 1) < 0.5 ? 0 : 1);
   let heavy = Number.isFinite(+bd.heavy) && bd.heavy !== null ? +bd.heavy : 0;
   const age = +bd.age || 0; if (age && age < 18) heavy = Math.min(heavy, -0.6 + 0.1 * (age - 16));   // (the 16 and 17 year olds: leaner)
   form = cosClamp(form, 0, 1); heavy = cosClamp(heavy, -1, 1);
