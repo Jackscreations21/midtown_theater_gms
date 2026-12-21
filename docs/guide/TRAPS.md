@@ -3128,3 +3128,29 @@ include the place a failure would show — the corridor behind the house, not on
   on the fixed `?production=understudy` page too (go('v-vanwezel'), then the check): it passes with the camera at house 1's back
   of house, where every earlier round ran it. A crossing arrives IN the Van Wezel, so after one the check reads FAIL; run it
   from `v-back` (the same page) to compare. Not chased this round.
+
+## From house 1's evening (2026-12-21; J7 and J8 of "Hamilton alongside": Hamilton on the clock, its sound gated)
+
+- **A page that lands a show has had no click.** Every source then refuses to play (`play()` rejects with `NotAllowedError`).
+  THE SHOW took that as a failure: `showAudioFail` turned the music off for good (`audioOn` false, never asked again), the
+  announcement's failure let the clock run on at once (the evening jumped half a minute, and with the show as the clock the shared
+  offset followed it), and the exit music asked again every frame (a console warning per frame). On house 1's page all three now
+  wait for the click (`h1Blocked`): the clock runs on in silence (the announcement its length), and the first click or key starts
+  each at the clock's second (`h1Unblock`, inside the gesture). Test it in headless Chrome WITHOUT
+  `--autoplay-policy=no-user-gesture-required`, clicking with CDP's `Input.dispatchMouseEvent` (a trusted gesture).
+- **Chrome may allow autoplay on a page that had no click** when the same tab interacted with the site before a navigation
+  (`navigator.userActivation.hasBeenActive` is false all the same). Do not predict a refusal from `hasBeenActive`; handle the
+  rejection. (It is still the right test for making the sound tap's AudioContext, which logs a warning when made too early.)
+- **YouTube's player answers `getCurrentTime()` 0 until its video loads, and sits at its cue while autoplay holds it.** THE SHOW
+  reads the music as its clock; a landing at 1-12 + 84 s went back to 1-12 + 0.8 s the moment the player was ready, and the game's
+  clock (following the show) jumped back 83 s. On house 1's page a player that is not playing is not read; the clock runs on
+  without it and the player is put on the clock's second when it starts.
+- **Landing in the interval is reached by running into it**, not by seeking to it: the archive's `hold` on 2-01 is entered when the
+  clock runs out of 1-23's tail. Seek to 20 ms before the tail's end and advance the silent clock 50 ms (`undDayJumpAt` does the
+  same for the Understudy); a seek to the end itself leaves the show in 1-23 with no hold.
+- **A landing's own work is time.** Seeking the whole cue list, the rig and the company takes ~1 s of one frame; a reading taken
+  right after it is ~1 s behind the timetable until the next frame walks the show on by the wall time it missed. Compare a landing
+  with the table in the same synchronous call (`house1.check()` does), or a frame later.
+- **A check that moves the shared clock must say so to the clock's followers.** `house1.check()` skips WCLK.off to twenty times and
+  back; house 1's tick treats any change of the offset it did not make as a skip and lands again. The check sets `H1E.lastOff`
+  (and the wall time) after putting the clock back, or the next frame lands once more.

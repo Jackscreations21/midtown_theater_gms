@@ -10,6 +10,10 @@
   crossing into the Van Wezel (on foot, or a view marked ↗) reloads it with THE UNDERSTUDY (next) behind a "Walking over…" card,
   and back. The other side's show is a clock only (THE HOUSES' TIMETABLE). ?production=understudy | hamilton-h1 | hamilton |
   none is a fixed page (the portal off): what follows describes each as it was.
+  HOUSE 1'S EVENING (2026-12-21; banner HOUSE 1'S EVENING, MIDTOWN.house1): on 'hamilton-h1' Hamilton runs on the game's
+  clock — curtain 20:00, and 14:30 on Saturday and Sunday; the house open 30 min before; held at places for his GO when he is in
+  house 1 at the curtain, else where the clock says; a timed 15-minute interval; dark with the ghost light after — and is heard
+  only in house 1 (HOUSE 1'S SOUND: his album file found without a 404, else his picked file, else YouTube, else silent).
   THE UNDERSTUDY IS THE PRODUCTION (2026-12-19; PRODUCTION_KEY = 'understudy'): Jack's own musical, on the Van Wezel's stage
   only — house 1 is as with no production. Its evening (THE UNDERSTUDY'S EVENING: house music, Act One, a 15 minute
   intermission, Act Two; assets/understudy-show.json), its light and air (THE UNDERSTUDY'S LIGHT / AIR), its company and
@@ -4569,7 +4573,10 @@ async function showLoad(urls = {}) {
     exmStop(); EXM.d = exTr ? { url: ex.url, ti: exTr.i, at: +ex.at || 0 } : null; EXM.el = null; if (EXM.d) exmEl();
     const st = SHW.st = show.soundtrack || null;
     if (st && st.url && SHW.d.tracks.every(t => t.file !== null)) {
-      try { const r = await fetch(st.url, { method: 'HEAD', cache: 'no-cache' }); if (r.ok) SHW.sound = { url: st.url, seek: st.seek && Array.isArray(st.seek.toc) && st.seek.toc.length === 100 && +st.seek.cell > 0 ? st.seek : null, env: st.envelope && st.envelope.url ? st.envelope : null }; } catch (e) { /* not here: YouTube, then silence */ }
+      let here = false;
+      if (H1E.on) here = await h1SoundHere(st.url);           // HOUSE 1'S EVENING (J8): the folder's listing, no request for a file that is not there; on Pages none at all
+      else try { const r = await fetch(st.url, { method: 'HEAD', cache: 'no-cache' }); here = r.ok; } catch (e) { /* not here: YouTube, then silence */ }
+      if (here) SHW.sound = { url: st.url, seek: st.seek && Array.isArray(st.seek.toc) && st.seek.toc.length === 100 && +st.seek.cell > 0 ? st.seek : null, env: st.envelope && st.envelope.url ? st.envelope : null };
     }
     if (!SHW.sound && st && st.url) await showLocalSound(false);   // not on the server (Pages): his own copy off this disk, if remembered and allowed
     SHW.ti = 0; SHW.lt = -SHW.d.tracks[0].pre; SHW.next = 0; SHW.cue = -1; SHW.ch.clear(); SHW.ut.clear();
@@ -4940,13 +4947,14 @@ function annStart() {
     A.addEventListener('ended', () => { if (ANN.on) { ANN.on = false; showUI(true); } });
     A.addEventListener('error', () => annFail(A.error));
   }
-  ANN.el.volume = SHW.vol; ANN.el.currentTime = 0;
+  ANN.el.volume = SHW.vol * h1Gate(); ANN.el.currentTime = 0; H1E.annT = 0; H1E.annBlocked = false;   // (h1Gate: heard only in house 1 — HOUSE 1'S EVENING)
   ANN.on = true;
   return true;
 }
 function annFail(e) {
   if (e && e.name === 'AbortError') return;                  // a pause interrupted play(): not a failure
   if (!ANN.on) return;
+  if (e && e.name === 'NotAllowedError' && H1E.on) { H1E.annT = ANN.el && ANN.el.readyState >= 1 ? ANN.el.currentTime : H1E.annT; h1Blocked(false); H1E.annBlocked = true; return; }   // HOUSE 1'S EVENING: held by the browser — it runs its length on the clock, silent, until a click
   ANN.on = false; console.warn('show: the announcement could not play — the show runs on', (e && (e.message || e.name)) || '');
   showUI(true);
 }
@@ -4964,8 +4972,8 @@ function exmTick() {
   const X = A || exmEl(), dur = Number.isFinite(X.duration) ? X.duration : Infinity;
   if (p >= dur || (X.ended && p > dur - 5)) return;           // over: the house as it is
   if (X.readyState >= 1 && Math.abs(X.currentTime - p) > (X.paused ? 0.5 : 1.5)) X.currentTime = p;
-  X.volume = SHW.vol; if (X.playbackRate !== SHW.rate) showRateApply();
-  if (X.paused) X.play().catch(e => { if (e && e.name !== 'AbortError') console.warn('show: the exit music could not play —', e.message || e.name); });
+  X.volume = SHW.vol * h1Gate(); if (X.playbackRate !== SHW.rate) showRateApply();
+  if (X.paused && !H1E.exmBlocked) X.play().catch(e => { if (e && e.name === 'NotAllowedError' && H1E.on) { h1Blocked(false); H1E.exmBlocked = true; return; } if (e && e.name !== 'AbortError') console.warn('show: the exit music could not play —', e.message || e.name); });   // (HOUSE 1'S EVENING: held by the browser, it waits for the click instead of asking every frame)
 }
 function exmEl() {                                          // made when the show loads, so its length is known before the bows
   const E = EXM.el = new Audio(); E.preload = 'metadata'; E.src = EXM.d.url;
@@ -5007,7 +5015,7 @@ function showTick(dt, silent = false) {
     const tr = SHW.d.tracks, A = SHW.A;
     if (SHW.audioOn && !silent && A && !SHW.gap && A === SHW.stA) { showSoundTick(); if (SHW.hold || !SHW.playing) { showUI(false); return true; } }   // the interval: showHold put the clock ON the next track's start — firing to it now would take its first cue (Jack saw What'd I Miss's look at the hold)
     else if (SHW.audioOn && !silent && A && !SHW.gap) {
-      if (A.readyState >= 1 && SHW.audioWant === null && !A.seeking) SHW.lt = Math.min(A.currentTime, tr[SHW.ti].len - 1e-3);
+      if (A.readyState >= 1 && SHW.audioWant === null && !A.seeking && !(H1E.on && A === SHW.yt && A.paused)) SHW.lt = Math.min(A.currentTime, tr[SHW.ti].len - 1e-3);   // (HOUSE 1'S EVENING: a player not playing yet answers 0 — its clock runs on without it)
     } else {                                                 // the silent clock — and a lead-in or a tail with audio (FQ)
       const was = SHW.lt;
       SHW.lt += dt;
@@ -5107,6 +5115,7 @@ function sndEnv() {
 }
 async function sndStart(A) {
   if (SND.ctx || !window.AudioContext || !A) return;
+  if (H1E.on && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;   // (HOUSE 1'S EVENING: a landing plays before any click; the tap is made on the click that lets the sound play)
   try {
     const ctx = SND.ctx = new AudioContext();
     await ctx.resume();
@@ -5325,6 +5334,8 @@ function showYT() {
 }
 function showAudioFail(e) {
   if (e && e.name === 'AbortError') return;                  // a src change interrupted play(): not a failure
+  if (e && e.name === 'NotAllowedError' && H1E.on) { h1Blocked(true); return; }   // HOUSE 1'S EVENING: held by the browser until a click — the show runs on its clock, silent, meanwhile
+  if (H1E.on && SHW.yt && /YouTube error/.test((e && e.message) || '')) H1E.ytErr = { vid: SHW.yt.vid, note: e.message };   // (and a video that refuses is not asked again every frame)
   SHW.audioOn = false; SHW.audioNote = `audio could not play (${(e && (e.message || e.name)) || 'error'}) — silent clock`;
   console.warn('show: ' + SHW.audioNote); showUI(true);
 }
@@ -5481,10 +5492,16 @@ function showBuildPanel() {
   for (const inp of [fin, din]) inp.addEventListener('change', () => { if (inp.files && inp.files.length) showMatchFiles(inp.files); inp.value = ''; });
   E.local.addEventListener('click', () => { showLocalSound(true); });
   E.lin.addEventListener('change', () => { const f = E.lin.files && E.lin.files[0]; if (f) showUseLocalFile(f, null); E.lin.value = ''; });
-  E.vol.addEventListener('input', () => { SHW.vol = +E.vol.value; showAudioEl().volume = SHW.vol; if (SHW.yt) SHW.yt.volume = SHW.vol; if (SHW.stA) SHW.stA.volume = SHW.vol; if (ANN.el) ANN.el.volume = SHW.vol; if (EXM.el) EXM.el.volume = SHW.vol; });
+  E.vol.addEventListener('input', () => { SHW.vol = +E.vol.value; const v = SHW.vol * h1Gate(); showAudioEl().volume = v; if (SHW.yt) SHW.yt.volume = v; if (SHW.stA) SHW.stA.volume = v; if (ANN.el) ANN.el.volume = v; if (EXM.el) EXM.el.volume = v; });   // (h1Gate: house 1's level, 1 elsewhere — HOUSE 1'S EVENING)
   q('.sh-ytin').addEventListener('change', e => { SHW.ytOn = e.target.checked; if (SHW.on) showTrackAudio(); showUI(true); });
   E.tracks.addEventListener('click', e => { const d = e.target.closest('[data-t]'); if (d) showSeek(+d.dataset.t, 0); });
   E.cues.addEventListener('click', e => { const d = e.target.closest('[data-c]'); if (d && SHW.d) showGotoCue(SHW.d.cues[+d.dataset.c]); });
+  if (H1E.on) {                                              // HOUSE 1'S EVENING (J8): where the music comes from, in plain words, and his own copy one click away
+    const src = E.src = document.createElement('div'); src.className = 'note sh-src'; src.innerHTML = '<span></span> <button type="button" class="sh-src-b" hidden></button>';
+    E.srcB = src.querySelector('button'); E.srcB.title = 'Your own one-file copy of the cast album, played from this computer and remembered in this browser (nothing is uploaded)';
+    E.srcB.addEventListener('click', () => { showLocalSound(true); });
+    q('.sh-head').after(src);
+  }
   if (SHW_URLS.playlist) {                                   // a playlist has its own recordings: no album to load, no YouTube, no cues yet
     q('.sh-files').closest('.row').hidden = true; q('.sh-ytin').closest('label').hidden = true;
     if (UND.d || (PRODUCTION && PRODUCTION.key === 'understudy')) {          // THE CLOSING SONGS: his own two files, from his disk, remembered (never uploaded)
@@ -5547,7 +5564,7 @@ function showHud() {
   const D = SHW.d;
   if (!SHW.on || !D) { if (!H.el.hidden) { H.el.hidden = true; H.key = ''; } return; }
   const t = Math.max(0, SHW.lt), t10 = Math.floor(t * 10), tr = D.tracks[SHW.ti], c = D.cues[SHW.cue];
-  const key = `${SHW.ti}|${SHW.cue}|${t10}|${SHW.playing}|${SHW.hold}|${SND.note}|${SHW.rate}|${undNow()}`;
+  const key = `${SHW.ti}|${SHW.cue}|${t10}|${SHW.playing}|${SHW.hold}|${SND.note}|${SHW.rate}|${undNow()}|${h1Now()}`;
   if (key === H.key) return;
   H.key = key; H.el.hidden = false;
   const m = Math.floor(t / 60), s = t - m * 60;
@@ -5558,7 +5575,7 @@ function showHud() {
   const ec = UND.d ? uclLxCue() : null;                     // (THE ENCORE's own cue, over the production's last)
   H.cue.textContent = ec ? ec.label : c && c.ti === SHW.ti ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''}` : c ? `Q ${c.q} (from ${D.tracks[c.ti].id})` : D.cues.length ? 'before the first cue' : '';
   H.cpick.hidden = !(UND.d && UCL.done && !uclTail().on && undAtEnd());
-  H.state.textContent = undNow() ? undNow() : [SHW.rate !== 1 ? 'slow motion ¼×' : '', SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play` : SHW.playing ? '' : 'paused', SND.note && SHW.A === SHW.stA ? SND.note : ''].filter(Boolean).join(' · ');
+  H.state.textContent = undNow() ? undNow() : h1Now() ? h1Now() : [SHW.rate !== 1 ? 'slow motion ¼×' : '', SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play` : SHW.playing ? '' : 'paused', SND.note && SHW.A === SHW.stA ? SND.note : ''].filter(Boolean).join(' · ');
 }
 function showUI(force) {
   const E = SHW.E, D = SHW.d;
@@ -5576,7 +5593,7 @@ function showUI(force) {
   }
   if (SHW.el) SHW.el.classList.remove('none');
   const tr = D.tracks[SHW.ti], c = D.cues[SHW.cue], nx = D.cues[SHW.cue + 1];
-  E.now.textContent = undNow() || (SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play for ${D.tracks[SHW.ti + 1].title}` : c ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''} · ${tr.title} ${showFmt(SHW.lt)}` : `${tr.id} ${tr.title} ${showFmt(SHW.lt)}${D.cues.length ? ' · before the first cue' : ''}`);
+  E.now.textContent = undNow() || h1Now() || (SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play for ${D.tracks[SHW.ti + 1].title}` : c ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''} · ${tr.title} ${showFmt(SHW.lt)}` : `${tr.id} ${tr.title} ${showFmt(SHW.lt)}${D.cues.length ? ' · before the first cue' : ''}`);
   if (ANN.on) E.now.textContent = `The announcement — then Burr walks on and ${tr.title} starts`;
   E.next.textContent = nx ? `Next: ${showCueLine(nx)}${nx.ti === SHW.ti || nx.T - showT() < 600 ? ` · in ${showFmt(nx.T - showT())}` : ''}` : D.cues.length ? 'Next: — (the last cue)' : D.tracks[SHW.ti + 1] ? `Next: ${D.tracks[SHW.ti + 1].id} ${D.tracks[SHW.ti + 1].title}` : 'Next: — (the last item)';
   E.clock.textContent = `${tr.id} ${showFmt(SHW.lt)} / ${showFmt(tr.len)}`;
@@ -5585,7 +5602,8 @@ function showUI(force) {
   E.stop.disabled = !SHW.on;
   if (E.slow) E.slow.setAttribute('aria-pressed', String(SHW.rate !== 1));
   const f = SHW.files.get(SHW.ti);
-  if (E.local) { E.local.hidden = !SHW.st || !!SHW.sound; E.local.textContent = SHW.localHandle ? 'Use your soundtrack file (one click to allow)' : 'Use your soundtrack file…'; }
+  if (E.src) { const q = h1SrcLine(); if (E.src.firstChild.textContent !== q.t) E.src.firstChild.textContent = q.t; E.srcB.hidden = !q.b; if (q.b && E.srcB.textContent !== q.b) E.srcB.textContent = q.b; }   // HOUSE 1'S EVENING: the music's source
+  if (E.local) { E.local.hidden = !SHW.st || !!SHW.sound || !!E.src; E.local.textContent = SHW.localHandle ? 'Use your soundtrack file (one click to allow)' : 'Use your soundtrack file…'; }
   E.audio.textContent = SHW.audioNote || (!f && SHW.sound ? (SHW.sound.note || (SHW.sound.local ? `the album: your soundtrack file (${SHW.sound.name}, from this computer)` : `the album: your soundtrack file (${SHW.sound.url})`)) : !f && SHW.audioOn && SHW.A === SHW.yt ? `the album from YouTube${SHW.yt.ready ? '' : ' (loading the player…)'}` : !SHW.files.size ? (SHW.ytOn ? 'the album from YouTube when the show plays' : 'no audio — silent clock') : f ? `${SHW.files.size} / ${D.tracks.length} tracks have audio · ${SHW.audioOn ? 'playing' : 'ready'}: ${f.name}` : `${SHW.files.size} / ${D.tracks.length} tracks have audio · this one none — silent clock`);
   if (UND.d) E.audio.textContent = SHW.audioNote || undAudioNote(f);
   if (E.cpick) { const n = UCL.songs.filter(s => s.ok).length; E.cpick.textContent = n === 2 ? 'Choose my two closing songs again…' : UCL.handles && UCL.handles.length ? 'Use my two closing songs (one click to allow)' : 'Choose my two closing songs…'; E.cnote.textContent = n ? ` ${UCL.songs.filter(s => s.ok).map(s => s.title + (s.url ? '' : ' (loading…)')).join(' · ')}` : ' not chosen: the show ends after the bows, with no encore'; const miss = UCL.done && !uclTail().on; if (E.chint) E.chint.hidden = !miss; if (E.cnow) E.cnow.hidden = !(miss && undAtEnd()); }   // THE CLOSING SONGS
@@ -13011,7 +13029,7 @@ function rumbleAt(ti, lt) {
 }
 // The frame's call (riding lxPanelTick): the size now. → true while it shakes (the page draws)
 function rumbleTick() {
-  RUMBLE.k = RUMBLE.on && SHW.on && SHW.playing && !SHW.gap ? rumbleAt(SHW.ti, SHW.lt) : 0;
+  RUMBLE.k = RUMBLE.on && SHW.on && SHW.playing && !SHW.gap ? rumbleAt(SHW.ti, SHW.lt) * h1Gate() : 0;   // (h1Gate: felt only in house 1 on its own page — HOUSE 1'S EVENING)
   return RUMBLE.k > 0.002;
 }
 { const lxPanelTickR = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickR(dt); return rumbleTick() || a; }; }
@@ -25508,9 +25526,10 @@ if (VW_NATIVE) document.addEventListener('visibilitychange', () => { if (documen
   });
   document.addEventListener('pointerdown', e => { if (USK.open && !USK.el.contains(e.target)) uskOpen(false); }, true);
   { const lxPanelTickUSK = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickUSK(dt);
-    const hold = undHolding(); if (USK.note.hidden === hold) USK.note.hidden = !hold;
-    if (USK.held && !hold && undShowRunning()) { DOORS_API.all(/^Van Wezel stalls/, false); if (vwAud && vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); }   // his GO: the house doors shut behind the last in
-    USK.held = hold;
+    const uh = undHolding(), hold = uh || h1Holding(), msg = hold ? 'Standing by — start the show from the Show panel' : h1ClickNote();   // (house 1's curtain held for him too, or its sound held by the browser: HOUSE 1'S EVENING)
+    if (msg && USK.note.textContent !== msg) USK.note.textContent = msg; if (USK.note.hidden === !!msg) USK.note.hidden = !msg;
+    if (USK.held && !uh && undShowRunning()) { DOORS_API.all(/^Van Wezel stalls/, false); if (vwAud && vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); }   // his GO: the house doors shut behind the last in
+    USK.held = uh;
     USK.acc += dt; if (USK.acc >= 0.5) { USK.acc = 0; uskLabel(); } return a; }; }
 }
 /* ---------------------------------------------------------------- THE REAL CLOCK (2026-12-21, the owner: "make it so if you have
@@ -25663,12 +25682,12 @@ function urcNote() {
   if (wclkSched()) return 'following the schedule';
   const o = WCLK.off, a = Math.abs(o); if (!WCLK.ready || a < 0.5) return 'real time';
   const n = Math.round(a), h = Math.floor(n / 60), m = n % 60, d = h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
-  return `${o > 0 ? `skipped ahead ${d}` : WCLK.why === 'skip' ? `skipped back ${d}` : WCLK.why === 'held' || undHolding() ? `held at places, ${d} behind real time` : `${d} behind real time`} · back to real time at midnight`;
+  return `${o > 0 ? `skipped ahead ${d}` : WCLK.why === 'skip' ? `skipped back ${d}` : WCLK.why === 'held' || undHolding() || h1Holding() ? `held at places, ${d} behind real time` : `${d} behind real time`} · back to real time at midnight`;
 }
 // the readout: under the Skip to box (on every production setting: THE WORLD CLOCK) and at the top of the Day panel
 function urcUI(force) {
   if (!WCLK.el) return;
-  const g = urcGame(), note = urcNote(), off = WCLK.ready && !wclkSched() && Math.abs(WCLK.off) >= 0.5, back = off && !undHolding();   // (no Back while the curtain holds for his GO: real time would start the show)
+  const g = urcGame(), note = urcNote(), off = WCLK.ready && !wclkSched() && Math.abs(WCLK.off) >= 0.5, back = off && !undHolding() && !h1Holding();   // (and house 1's: HOUSE 1'S EVENING)   // (no Back while the curtain holds for his GO: real time would start the show)
   const s = `${urcClock(g)}|${note}|${off}|${back}`; if (!force && s === WCLK.s) return; WCLK.s = s;
   for (const el of [WCLK.el, WCLK.rc]) { if (!el) continue; el.querySelector('.urc-t').textContent = urcClock(g); el.querySelector('.urc-n').textContent = note; el.querySelector('.urc-b').hidden = !back; el.classList.toggle('urc-off', off); }
 }
@@ -32776,7 +32795,9 @@ const JTL_API = {
    In the lobby, backstage and on the street neither show is heard (but Theatre 2's sound, once routed through its sound of the
    place, leaks muffled through its own house doors to the lobby and its stage door backstage: THEATRE 2'S EVENING, t2SndTarget). The levels multiply what was there: the Show panel's
    volume, practice mode, Voices and Rumble are untouched. (Not gated: the stage manager's spoken lines, which are the
-   headset's and the God mic's; house 1's Hamilton, archived: it is heard everywhere as before.)
+   headset's and the God mic's; house 1's Hamilton on the archive's own page, ?production=hamilton: it is heard everywhere as
+   before.) House 1's Hamilton on its own page (?production=hamilton-h1, THE SIDES' Midtown side) takes house 1's level: HOUSE 1'S
+   SOUND, in HOUSE 1'S EVENING.
    MIDTOWN.building = { where, levels, houses, at(x, y, z), check() }. */
 const BLD = { where: null, fade: 0.5, lv: { vw: 0, h1: 0, t2: 0 }, init: false, under: false,
   houses: {
@@ -32821,15 +32842,15 @@ function bldCheck() {
     ['Broadway', [20, 2.5, -30], 'street'], ['the Van Wezel street doors, outside', [77, 2.5, -60], 'street'],
   ];
   for (const [name, [x, y, z], want] of S) {
-    const w = bldWhere(x, y, z), tg = bldTargets(w, y), heard = [tg.vw ? `Van Wezel ${tg.vw}` : '', tg.t2 ? `Theatre 2 ${tg.t2}` : ''].filter(Boolean).join(', ') || 'neither show';
+    const w = bldWhere(x, y, z), tg = bldTargets(w, y), heard = [tg.vw ? `Van Wezel ${tg.vw}` : '', tg.h1 ? `house 1 ${tg.h1}` : '', tg.t2 ? `Theatre 2 ${tg.t2}` : ''].filter(Boolean).join(', ') || 'no show';
     const okHouse = w === want || (want === 'street' && w !== 'vw' && w !== 't2' && w !== 'h1');
-    const okSound = (tg.vw > 0) === (w === 'vw') && (tg.t2 > 0) === (w === 't2') && !(tg.vw > 0 && tg.t2 > 0);
+    const okSound = (tg.vw > 0) === (w === 'vw') && (tg.h1 > 0) === (w === 'h1') && (tg.t2 > 0) === (w === 't2') && (tg.vw > 0) + (tg.h1 > 0) + (tg.t2 > 0) <= 1;   // (house 1: its Hamilton on its own page, HOUSE 1'S SOUND)
     if (!okHouse || !okSound) fails.push(`${name}: ${w}, ${heard} (wanted ${want})`);
     rows.push(`${name} → ${w}: ${heard}`);
   }
   const lv = { vw: 0, h1: 0, t2: 0 }, tg = bldTargets('t2', 2), q = bldStep(lv, tg, BLD.fade / 4).t2, h = bldStep(lv, tg, BLD.fade / 4).t2, f = bldStep(lv, tg, BLD.fade).t2;
   if (!(Math.abs(q - 0.25) < 1e-6 && Math.abs(h - 0.5) < 1e-6 && f === 1)) fails.push(`the fade: ${q}, ${h}, ${f} (wanted 0.25, 0.5, 1)`);
-  const s = `building: ${fails.length ? 'FAIL' : 'PASS'} — ${S.length} places, each production heard only in its house (a ${BLD.fade} s fade at the doors); now ${BLD.where} (Van Wezel ${BLD.lv.vw.toFixed(2)}, Theatre 2 ${BLD.lv.t2.toFixed(2)})${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
+  const s = `building: ${fails.length ? 'FAIL' : 'PASS'} — ${S.length} places, each production heard only in its house (a ${BLD.fade} s fade at the doors); now ${BLD.where} (Van Wezel ${BLD.lv.vw.toFixed(2)}, house 1 ${BLD.lv.h1.toFixed(2)}, Theatre 2 ${BLD.lv.t2.toFixed(2)})${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
   (fails.length ? console.warn : console.info)(s);
   return { pass: !fails.length, fails, rows, summary: s };
 }
@@ -33018,8 +33039,8 @@ function sideDecide(P, live, side, x, z, dt) {
 // ---- ARRIVING: the card's gate
 function sideGateNow() {
   if (!ready) { const f = parseFloat(bar.style.width) / 100 || 0; return { open: false, why: `Building ${SIDES.name[SIDES.side]}… ${loadtxt.textContent || ''}`.trim(), frac: 0.1 + 0.5 * f }; }
-  const landed = WCLK.ready && (!VW_NATIVE || (UDAY.built && UND.d && SHW.d));
-  if (!landed) return { open: false, why: VW_NATIVE ? `Putting ${PRODUCTION.name} where its clock is…` : 'Setting the clock…', frac: 0.65 };
+  const landed = WCLK.ready && (!VW_NATIVE || (UDAY.built && UND.d && SHW.d)) && (!H1E.on || H1E.landed);   // (house 1's Hamilton landed where its clock is: HOUSE 1'S EVENING)
+  if (!landed) return { open: false, why: VW_NATIVE || (H1E.on && WCLK.ready) ? `Putting ${PRODUCTION.name} where its clock is…` : 'Setting the clock…', frac: 0.65 };
   if (!perfWarmReady()) { const q = PERF_WARM.texQ ? PERF_WARM.texQ.length : 0; return { open: false, why: PERF_WARM.busy ? `Compiling the light and the people (${PERF_WARM.n} shaders)…` : q ? `Sending textures to the graphics card (${q} left)…` : 'Checking nothing is left to compile…', frac: 0.75 + 0.2 * (PERF_WARM.settled ? 1 : PERF_WARM.n ? 0.5 : 0) }; }
   return { open: true, why: 'Ready', frac: 1 };
 }
@@ -33431,6 +33452,365 @@ const HOUSES_API = {
   table: HOUSES, timing: HOUSES_TIMING, at: hsAt, now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2'].map(k => [k, hsAt(k)])),
   moments: (h, t) => hsMoments(h, t).map(e => ({ name: e.name, at: urcClock(e.m), perf: e.perf, live: e.live })), line: hsLine, check: hsCheck,
 };
+
+/* ---------------------------------------------------------------- HOUSE 1'S EVENING (Hamilton on the clock)
+   J7 of the plan "Hamilton alongside" (2026-12-21; Jack: each house keeps its own show times; a show waits for him if he is there
+   at its curtain and is where it would be if he is not). On the page where Hamilton is house 1's own (H1_NATIVE:
+   ?production=hamilton-h1, and THE SIDES' Midtown side) its evening follows THE WORLD CLOCK by THE HOUSES' TIMETABLE (hsAt('h1'):
+   the curtain at 20:00 every day and at 14:30 on Saturday and Sunday too; the house open 30 min before; a 15-minute interval; the
+   house lights up for 15 min after; then dark), driving THE SHOW (SHW) exactly as the Show panel's own buttons do. The archive's key
+   ('hamilton') never follows the clock: it is exactly as it was.
+   THE DAY, phase by phase (h1Dress, once as each phase begins: whatever he changes by hand stands until the next):
+     dark       the show stopped, house 1's ghost light on (THE GHOST LIGHTS), Stage 1's worklight off
+     crew       from the crew's call (3 h before; 'between' on a two-show day is the same): the show stopped — the stage back at the
+                top of the show for the next one — the ghost light struck, the worklight on, the house lights at the slider
+     house      the show at its top, paused: the preshow look (as the Show panel opening puts it up), the house lights up
+     show       the show playing where the clock says (the track and its second, the cues tracked to it, the company by the blocking,
+                the music from that second): the King George announcement at the curtain, Act One, THE INTERVAL — 1-23's hold (the
+                interval look, the house lights up) timed here (H1E.left, the timetable's 15 min) and Act Two by itself at its end
+                unless the prompt desk is calling the show (SM.engaged: his GO), as the Van Wezel's second half — Act Two, the bows,
+                the exit music
+     after      the bows' look held, the house lights up, for 15 min; then dark
+   THE HOLD (TRAPS: "Starting the show yourself is not the curtain reached"): when the clock reaches a curtain with him in house 1
+   (THE BUILDING says 'h1': its stalls, its stage or its booth) and the page drawing, the show holds at its top — the house to half,
+   the preset up, "Standing by" under the Skip box — until Play (the Show panel, the lighting desk's GO, the prompt desk's GO).
+   While it holds the game's clock stands at the curtain (WCLK.off follows it: house 1 runs late against the clock exactly as the
+   Van Wezel does; "Back to real time" is hidden while it holds; a reload keeps the offset from before the hold). Not there, or
+   arriving late (the page opened, a crossing, a skip, walking in from the lobby after the curtain): no hold — the show is where the
+   clock says, playing.
+   THE SHOW IS THE CLOCK while a performance runs (H1E.perfC, its curtain), as the Van Wezel's is: the offset follows the show's
+   clock frame to frame, so a pause by hand stands the game's clock still, a seek by hand moves it, slow motion slows it. Play with
+   no performance on (at 03:00, say) runs the nearest performance (in progress or next today, else the day's last) from the second
+   played: the offset jumps there (THEATRE 2'S EVENING does the same). STOP by hand lets the show go: nothing is landed or dressed
+   again until the next landing — a skip, Back to real time, real midnight, a reload or a crossing, a stall, or the next
+   performance's call.
+   LANDING (h1Land): the page opened (once the show file, where its music is, and the rig are in), a jump of the shared clock (the
+   Skip to box: "House 1 · Hamilton · Act Two" lands Act Two; Back to real time; real midnight; the injected clock moved), or the
+   frames stopped for over URC.stall s: the phase dressed, and in a show the transport seeked to the clock's second and playing (the
+   announcement from its second, the interval at its countdown).
+   The people (J9–J11 of the plan: the crew and company arriving, the checks, an audience) are not on the clock yet: house1.day.people
+   is empty and the moments they will hang off are house1.day.moments; house 1's booth operators, its band in the pit and its company
+   backstage are as THE STAGE MANAGER keeps them.
+   MIDTOWN.house1 = { state, day, sound, land(why), check() }. */
+const H1E = { on: H1_NATIVE, landed: false, why: '', lands: 0, quiet: false, perfC: null, hold: false, holdC: null, left: null, prevPhase: null, prevPerf: null, phase: null, stopped: false,
+  prevShow: NaN, prevRm: NaN, lastOff: NaN, lastReal: 0, wall: 0, blocked: false, annBlocked: false, annT: 0, wait: 0, people: [] };
+function h1Holding() { return !!(H1E.on && H1E.hold); }
+// the live show's second from its curtain (THE HOUSES' TIMETABLE's P): the inverse of hsLine('h1').at
+function h1LiveP() {
+  const L = hsLine('h1'), D = SHW.d; if (!L || !D) return NaN;
+  const p = L.parts, tr = D.tracks[SHW.ti], nx = D.tracks[SHW.ti + 1];
+  if (ANN.on) return Math.min(L.announce, ANN.el && ANN.el.readyState >= 1 && !H1E.annBlocked ? +ANN.el.currentTime || 0 : H1E.annT);
+  if (SHW.hold && H1E.left !== null && nx && nx.hold) return p[2][1] + Math.max(0, L.interval - H1E.left);
+  const T = showT();
+  return tr.act === 1 ? p[1][1] + (T - (L.T0 - L.gap)) : p[3][1] + (T - L.A1end);
+}
+function h1PartOf(P) { const L = hsLine('h1'); if (!L || !Number.isFinite(P)) return null; for (const [n, , b] of L.parts) if (P < b) return n; return 'after'; }
+// the performance a Play with none on runs: the one in progress or next today, else the day's last
+function h1RefC(ms) { const gm = urcMin(ms), W = hsWindows('h1', new Date(ms).getDay()), w = W.find(x => gm < x.out) || W[W.length - 1]; return w ? w.C : HOUSES.h1.curtain; }
+// the game's clock put on minute m of its own day (the date kept)
+function h1ClockTo(m) { WCLK.off += m - urcMin(hsNowMs()); }
+// the house lights as a show runs them (while the show is on: otherwise they are the slider's): up, half (places) or out
+function h1House(level, snap) {
+  if (!SHW.on) return;
+  const up = parseFloat(bright.value), to = level === 'up' ? up : level === 'half' ? (up + SHW_HOUSE) / 2 : SHW_HOUSE;
+  SHW.houseUp = level !== 'out';                             // (up or at half, the first Play takes them out: showPause)
+  SHW.house = { from: houseMats.length ? houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r) : up, to, t: 0, dur: snap ? 0 : SHW_WORK_FADE };
+  requestRender();
+}
+function h1Work(on) { const r = WORKLIGHT.list.find(w => w.house === 1); if (r && !!r.want !== on) wlSet(r, on, on ? WORKLIGHT.fade : 2, true); }   // (byShow: the ghost light is this section's to set)
+function h1Ghost(on, why) { if (GHOST.list && GHOST.list[0]) ghostSet(0, on, why); }
+// the show at its top, paused: the preshow look (the panel's own "preset up")
+function h1Top() {
+  if (!SHW.on) showStart(false);
+  if (SHW.playing || ANN.on) showPause(true);
+  showSeekT(SHW.d.tracks[0].start - SHW.d.tracks[0].pre);
+}
+// a phase's dressing (not the show's own phase: h1LandShow)
+function h1Dress(a) {
+  const ph = a.phase; H1E.phase = ph;
+  if (ph === 'house') { h1Top(); h1House('up', true); h1Ghost(false, 'house 1: the house open'); return; }
+  if (ph === 'after') { if (!SHW.on) showStart(false); if (SHW.playing || ANN.on) showPause(true); showSeekT(hsLine('h1').Tend); h1House('up', true); h1Ghost(false, 'house 1: the house emptying'); return; }
+  if (SHW.on) showStop(false);                               // dark, the crew in, between the shows: the show off, the stage back at its top for the next
+  if (ph === 'dark') { h1Work(false); h1Ghost(true, 'house 1: dark'); }
+  else { h1Ghost(false, 'house 1: the crew in'); h1Work(true); }
+}
+// the show where the clock says (a.part, a.P, a.T, a.left: hsAt's), playing
+function h1LandShow(a) {
+  const L = hsLine('h1');
+  if (!SHW.on) showStart(false);
+  if (SHW.playing || ANN.on) showPause(true);                // (quiet while it is placed)
+  H1E.left = null; H1E.annBlocked = false; H1E.annT = 0; H1E.wait = 0;
+  if (a.part === 'announce') {                               // Play from the top: the announcement (THE ANNOUNCEMENT), from its second
+    showSeekT(L.T0 - L.gap); showPause(false);
+    H1E.annT = a.P; if (ANN.on && ANN.el) { try { ANN.el.currentTime = a.P; } catch (e) { /* not yet seekable: from its top */ } }
+  } else if (a.part === 'interval') {                        // into 1-23's hold (its last cues: the interval look; the house up), the countdown at its place
+    showSeekT(L.A1end - 0.02); showAdvance(0.05); H1E.left = a.left;
+  } else { showSeekT(a.T); showPause(false); }
+  h1House(a.part === 'interval' ? 'up' : 'out', true);
+  h1Ghost(false, 'house 1: the show');
+  ACT.dirty = true; requestRender();
+}
+function h1Land(why) {
+  const a = hsAt('h1'); if (!a || !SHW.d) return null;
+  H1E.lands++; H1E.why = why; H1E.landed = true; H1E.stopped = false; H1E.hold = false; WCLK.holdOff = null; H1E.left = null; H1E.prevShow = NaN; H1E.wait = 0;
+  if (a.phase === 'show') { H1E.perfC = a.perf.C; H1E.phase = 'show'; h1LandShow(a); }
+  else { H1E.perfC = null; h1Dress(a); }
+  H1E.prevPhase = a.phase; H1E.prevPerf = a.perf ? a.perf.C : null;
+  if (!H1E.quiet) console.info(`house 1: ${why} — ${a.day} ${a.clock}: ${a.phase}${a.part ? ' / ' + a.part : ''}${a.item ? `, ${a.item.id} ${a.item.title} at ${a.item.sec.toFixed(1)} s` : ''}${a.left !== null ? `, ${(a.left / 60).toFixed(1)} min of the interval left` : ''}`);
+  showUI(true); requestRender();
+  return a;
+}
+// a performance begun on the show's own clock (his GO at places, his Play with none on): the game's clock put on its second
+function h1Begin(C) {
+  H1E.perfC = C; H1E.left = null; H1E.stopped = false; H1E.phase = 'show'; H1E.prevPhase = 'show'; H1E.prevPerf = C;   // (his own start: not a curtain reached that would hold)
+  const P = h1LiveP(); h1ClockTo(C + P / 60); H1E.prevShow = C + P / 60; H1E.prevRm = urcMin(urcReal());
+}
+// the curtain's rule (pure): → 'hold' (he is in house 1, the page drawing, the clock walked into it) | 'land' (anything else: up by itself, or as the clock says)
+function h1CurtainRule(o) { return o.prev === 'house' && o.P < 5 && o.gap < 2 && o.visible && o.where === 'h1' ? 'hold' : 'land'; }
+// each frame, landed: the hold, the performance (the show is the clock), or the timetable's next phase
+function h1Run(dt, gapW, rm) {
+  const L = hsLine('h1'), D = SHW.d;
+  if (H1E.hold) {                                            // at places, waiting for his GO: the game's clock stands at the curtain
+    if (!SHW.on) { H1E.hold = false; H1E.stopped = true; WCLK.holdOff = null; H1E.phase = 'show'; return true; }   // he stopped it at places
+    if (SHW.playing || ANN.on || SHW.ti > 0 || SHW.lt > -D.tracks[0].pre + 1e-3) { H1E.hold = false; WCLK.holdOff = null; H1E.annT = 0; h1Begin(H1E.holdC); console.info('house 1: GO — the show is up'); return true; }
+    h1ClockTo(H1E.holdC); if (WCLK.holdOff !== null && WCLK.off < WCLK.holdOff - 0.5) WCLK.why = 'held';
+    return false;
+  }
+  if (H1E.perfC !== null) {                                  // a performance: the show is the clock
+    if (!SHW.on) { H1E.perfC = null; H1E.stopped = true; H1E.left = null; H1E.prevShow = NaN; H1E.phase = hsAt('h1').phase; return true; }   // STOP by hand: the clock runs on, nothing landed until the next landing
+    const nx = D.tracks[SHW.ti + 1], owed = Math.max(0, gapW - dt), A = SHW.A, music = !!(SHW.audioOn && A && !SHW.gap);
+    // HIDDEN TIME (undCatchUp's rule): a silent stretch (a lead-in, 1-23's tail, the bows' open end, no music) runs off the frame's
+    // dt, clamped at 0.1 s, and falls behind the wall clock when the frames are slow or stop; the time they did not cover is walked
+    // on here, the show's own step (the recordings are their own clock: nothing is owed while one plays). Never a timer.
+    if (owed > 0.05 && SHW.playing && !SHW.hold && !ANN.on && !music) showTick(owed * SHW.rate);
+    // THE MUSIC NOT RUNNING YET (the album's file still being read, YouTube's player still coming): the clock runs on in silence and
+    // the music is asked for at the clock's second when it can play (audioWant; the player's want) — a landing never waits for it
+    if (SHW.playing && !SHW.hold && !ANN.on && music && (A === SHW.stA ? !A.src || A.readyState < 1 : A === SHW.yt ? !SHW.yt.ready || SHW.yt.state !== 1 : A.readyState < 1)) {
+      const tr = D.tracks[SHW.ti], step = (dt + owed) * SHW.rate;
+      if (SHW.lt + step < tr.len - 0.05) { SHW.lt += step; if (A === SHW.yt) SHW.yt.want = SHW.lt; else SHW.audioWant = A === SHW.stA ? tr.file + SHW.lt : SHW.lt; showFireTo(showT()); }
+    }
+    if (ANN.on && H1E.annBlocked && SHW.playing) {           // the announcement held by the browser: its length run on the clock, silent (h1Unblock plays it from there)
+      H1E.annT += dt + owed; const len = ANN.el && Number.isFinite(ANN.el.duration) ? ANN.el.duration : L.announce;
+      if (H1E.annT >= len) { ANN.on = false; H1E.annBlocked = false; showUI(true); }
+    }
+    if (SHW.playing && !SHW.hold && !ANN.on && music && A === SHW.yt && SHW.yt.ready && SHW.yt.state !== 1) {   // YouTube's player not playing: held by autoplay (no error: the video just sits), still buffering, or refusing
+      H1E.wait += dt; H1E.ytLt = SHW.lt;
+      if (H1E.ytErr && H1E.ytErr.vid === SHW.yt.vid) { SHW.audioOn = false; SHW.audioNote = `audio could not play (${H1E.ytErr.note}) — silent clock`; showUI(true); }   // (a video that refused: silent on the clock till the next song)
+      else if ((navigator.userActivation && !navigator.userActivation.hasBeenActive) || H1E.wait > 4) h1Blocked(true);
+    } else if (A === SHW.yt && SHW.yt && SHW.yt.state === 1 && H1E.wait > 0.3 && Number.isFinite(H1E.ytLt)) {   // it came in late: put it on the clock's second (it began where it was asked to, seconds ago)
+      const tr = D.tracks[SHW.ti], at = Math.min(H1E.ytLt, tr.len - 0.05); SHW.lt = at; SHW.yt.currentTime = at; H1E.wait = 0; H1E.ytLt = NaN;
+    } else if (!SHW.yt || A !== SHW.yt || SHW.yt.state === 1) H1E.wait = 0;
+    if (SHW.hold && nx && nx.hold) {                         // THE INTERVAL: timed here; Act Two by itself at its end (the desk calling the show: his GO)
+      if (H1E.left === null) H1E.left = L.interval; else H1E.left = Math.max(0, H1E.left - dt - owed);
+      if (H1E.left <= 0 && !SM.engaged) { showPause(false); H1E.left = null; }
+    } else H1E.left = null;
+    const P = h1LiveP();
+    if (P >= L.end + 0.25) {                                 // the exit music over: the evening's end — the bows' look held, the house lights up
+      h1ClockTo(H1E.perfC + P / 60); H1E.prevPerf = H1E.perfC; H1E.perfC = null; H1E.prevShow = NaN; H1E.left = null;
+      if (SHW.playing || ANN.on) showPause(true); h1House('up');
+      H1E.phase = H1E.prevPhase = 'after'; return true;
+    }
+    const d = H1E.perfC + P / 60;                            // the offset takes what the show's clock did against the real one, frame to frame
+    if (Number.isFinite(H1E.prevShow) && Number.isFinite(d)) WCLK.off += (d - H1E.prevShow) - (rm - H1E.prevRm);
+    H1E.prevShow = d; H1E.prevRm = rm; H1E.phase = 'show';
+    return false;
+  }
+  if (SHW.on && (SHW.playing || ANN.on)) { h1Begin(h1RefC(hsNowMs())); return true; }   // his Play with no performance on: the nearest one runs from his second
+  const a = hsAt('h1'), perf = a.perf ? a.perf.C : null;
+  if (a.phase === H1E.prevPhase && perf === H1E.prevPerf) { H1E.phase = a.phase; return false; }
+  const prev = H1E.prevPhase;
+  if (perf !== H1E.prevPerf) H1E.stopped = false;           // the next performance's call (or the dark after the last): his Stop is over
+  H1E.prevPhase = a.phase; H1E.prevPerf = perf; H1E.phase = a.phase;
+  if (H1E.stopped) return false;
+  if (a.phase !== 'show') { h1Dress(a); return true; }
+  if (h1CurtainRule({ prev, P: a.P, gap: gapW, visible: document.visibilityState === 'visible', where: BLD.where }) === 'hold') {
+    H1E.hold = true; H1E.holdC = perf; WCLK.holdOff = WCLK.off; h1ClockTo(perf); h1Top(); h1House('half');
+    console.info(`house 1: the curtain (${urcClock(perf)}) with him in house 1 — holding at places for his GO`);
+  } else { H1E.perfC = perf; H1E.prevShow = NaN; h1LandShow(a); if (prev === 'house') console.info(`house 1: the curtain (${urcClock(perf)}) — nobody in house 1: it goes up by itself`); }
+  return true;
+}
+function h1Tick(dt) {
+  if (window.MIDTOWN && !MIDTOWN.house1) MIDTOWN.house1 = HOUSE1_API;
+  if (H1E.on && ready) h1Sound();                           // (J8: heard only in house 1)
+  if (!H1E.on || !ready || !WCLK.ready || !SHW.d || SHW.loading || !LX.ready) return false;
+  const nowW = performance.now(), gapW = H1E.wall ? (nowW - H1E.wall) / 1000 : 0; H1E.wall = nowW;
+  const real = urcReal(), rm = urcMin(real);
+  let moved = false;
+  try {
+    if (!H1E.landed) { h1Land('the page opened'); moved = true; }
+    else if (gapW > URC.stall) { if (H1E.hold && WCLK.holdOff !== null) WCLK.off = WCLK.holdOff; h1Land(`back after ${Math.round(gapW)} s with no frames`); moved = true; }   // (a hidden tab, a sleeping laptop: the evening as it would be)
+    else if (Math.abs(WCLK.off - H1E.lastOff) > 1e-9 || Math.abs((real - H1E.lastReal) / 1000 - gapW) > 5) { h1Land(WCLK.off === 0 && Math.abs(H1E.lastOff) > 1e-9 ? 'the clock back on real time' : 'the clock jumped'); moved = true; }   // a skip, Back to real time, real midnight, the injected clock moved
+    else moved = h1Run(dt, gapW, rm);
+  } finally { H1E.lastOff = WCLK.off; H1E.lastReal = real; }
+  return moved;
+}
+// the Show panel's and the readout's words for house 1's evening ('' when there is nothing to say: the show's own)
+function h1Now() {
+  if (!H1E.on || !H1E.landed) return '';
+  if (H1E.hold) return `Places: the house is at half and waiting — press Play (or GO) to start ${PRODUCTION.name}`;
+  if (H1E.perfC !== null && H1E.left !== null && SHW.hold) return `Intermission ${showFmt(H1E.left)} — ${SM.engaged ? "the prompt desk's GO starts Act Two" : H1E.left > 0 ? 'Act Two starts by itself; Play starts it now' : 'Act Two'}`;
+  if (H1E.perfC === null && SHW.on && !SHW.playing && H1E.phase === 'after') return 'The show is over: the house lights are up';
+  if (H1E.perfC === null && SHW.on && !SHW.playing && H1E.phase === 'house') { const a = hsAt('h1'); return a.perf ? `The house is open: the curtain at ${a.perf.at}` : ''; }
+  return '';
+}
+{ const lxPanelTickH1 = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickH1(dt); let b = false; try { b = h1Tick(dt); } catch (e) { if (!H1E.failed) { H1E.failed = true; console.error("house 1: its evening failed —", e); } } return a || b; }; }
+/* ---- HOUSE 1'S SOUND (J8, 2026-12-21; Jack: "you can only hear the music of the theater your in")
+   THE GATE: on house 1's own page the show — his album file (SHW.stA), his track files (SHW.fileA), YouTube's player, the
+   announcement, the exit music — is heard only in house 1 (THE BUILDING's 'h1': its stalls, its stage, its booth over the lobby),
+   at the Show panel's volume × bldLevel('h1'), eased over BLD.fade (half a second at its doors): nothing of it in the lobby,
+   Theatre 2, backstage or the street, and the Van Wezel's page does not load it. The music keeps playing at 0 outside (the music is
+   the show's clock: pausing it would stop the evening). THE RUMBLE's shake is felt only in house 1 too. NOT ROUTED through THE
+   SOUND OF THE PLACE: the album's element already belongs to THE SOUND TAP (createMediaElementSource in its own AudioContext, the
+   one an element may have), and YouTube's player is a cross-origin iframe Web Audio cannot reach — the gate is the elements' and the
+   player's own volume. No muffled leak through the doors (Theatre 2's is its graph's).
+   THE SOUNDTRACK, in this order: (1) his own one-file album at assets/audio/hamilton-soundtrack.mp3 when this computer's copy of the
+   page has it (git-ignored, NEVER committed), found by the folder's listing (python's http.server; walked down from assets/, so a
+   missing file is never asked for and logs no 404; a server with no listings gets one HEAD; on *.github.io nothing is asked);
+   (2) else the file he chose before, its handle remembered in IndexedDB (THE SOUNDTRACK FROM HIS OWN DISK; one click to allow it
+   again when the browser asks); (3) else the official uploads on YouTube (the internet, a first click, and adverts); (4) YouTube
+   not reachable or refusing: the show runs silent on its clock and the panel says why. The seek table and the loudness envelope
+   are his copy's: used only with his file (1, 2). The Show panel's top line says which, in plain words, with "Use my own album
+   file…" beside it.
+   THE BROWSER'S HOLD: a page opened, landed late or reached through the portal has had no click, and the browser refuses to play
+   sound: the show runs on its clock in silence (the announcement its length), "Click anywhere to hear house 1's show" shows under
+   the Skip box while he is in house 1, and the first click or key starts the music at the clock's second. */
+function h1Gate() { return H1E.on ? bldLevel('h1') : 1; }
+function h1Sound() {
+  const lv = bldLevel('h1'), v = THREE.MathUtils.clamp((SHW.vol ?? 1) * lv, 0, 1); H1E.lv = lv;
+  for (const X of [SHW.stA, SHW.fileA, ANN.el, EXM.el]) if (X && (Math.abs(X.volume - v) > 0.002 || (!v && X.volume))) X.volume = v;
+  if (SHW.yt && (Math.abs(SHW.yt.vol - v) > 0.01 || (!v && SHW.yt.vol))) SHW.yt.volume = v;
+}
+async function h1SoundHere(url) {
+  if (/\.github\.io$/i.test(location.hostname)) { H1E.probe = 'on GitHub Pages: not looked for (it is never published)'; return false; }
+  const k = url.lastIndexOf('/'), dir = url.slice(0, k + 1), name = url.slice(k + 1), names = await t2List(dir);
+  if (names) { const ok = names.includes(name); H1E.probe = `${dir}'s listing: ${ok ? 'there' : 'not there'}`; return ok; }
+  try { const ok = (await fetch(url, { method: 'HEAD', cache: 'no-cache' })).ok; H1E.probe = `one HEAD (this server lists no folders): ${ok ? 'there' : 'not there'}`; return ok; } catch (e) { H1E.probe = 'one HEAD: no answer'; return false; }
+}
+function h1Blocked(music) {
+  if (!H1E.blocked && !H1E.annBlocked && !H1E.exmBlocked) console.info("house 1: the browser wants a click before it plays sound — the show runs on its clock, and the music comes in at the clock's second on the next click or key");
+  if (music) { H1E.blocked = true; SHW.audioOn = false; H1E.wait = 0; for (const X of [SHW.stA, SHW.fileA, SHW.yt]) if (X && !X.paused) X.pause(); }
+  showUI(true);
+}
+function h1Unblock() {
+  if (!H1E.on) return;
+  if (H1E.annBlocked && ANN.on && ANN.el) { try { ANN.el.currentTime = H1E.annT; } catch (e) { /* from where it can */ } ANN.el.play().then(() => { H1E.annBlocked = false; showUI(true); }, () => { /* the next click */ }); }
+  if (H1E.exmBlocked) { H1E.exmBlocked = false; exmTick(); }   // (the exit music at its second, if it is its time)
+  if (H1E.blocked) { H1E.blocked = false; H1E.wait = 0; if (SHW.on && SHW.d) showTrackAudio(); showUI(true); }   // (inside the gesture: the music at the clock's second, the tap made)
+}
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, h1Unblock, true);
+function h1ClickNote() { return H1E.on && (H1E.blocked || H1E.annBlocked || H1E.exmBlocked) && SHW.playing && bldLevel('h1') > 0.01 ? "Click anywhere to hear house 1's show — the browser holds the sound until you do" : ''; }
+// the music's source, for the panel: { src: local | picked | picked-ask | youtube | none, t (the line), b (the button's words, '' none) }
+function h1SrcLine() {
+  const yt = SHW.yt, ytErr = /YouTube error[^)]*/.exec(SHW.audioNote || '') || (H1E.ytErr && yt && H1E.ytErr.vid === yt.vid ? [H1E.ytErr.note] : null), ytOut = !!(yt && yt.failed);
+  let src, t, b = 'Use my own album file…';
+  if (SHW.sound && !SHW.sound.local) { src = 'local'; t = `Music: your own album file on this computer (${SHW.sound.url}).`; b = ''; }
+  else if (SHW.sound) { src = 'picked'; t = `Music: the album file you chose (${SHW.sound.name})${SHW.sound.handle ? ', remembered in this browser' : ', for this visit'}.`; b = 'Choose a different file…'; }
+  else if (SHW.localHandle) { src = 'picked-ask'; t = 'Music: the album file you chose before is remembered — the browser wants one click to let the game read it again.'; b = 'Use my album file'; }
+  else if (!SHW.ytOn) { src = 'none'; t = 'No music: playing the album from YouTube is switched off below, and there is no album file on this computer — the show runs silent, on its clock.'; }
+  else if (ytOut || ytErr) { src = 'none'; t = `No music: ${ytOut ? 'YouTube could not be reached (is the internet on?)' : `YouTube would not play this song (${ytErr[0]})`} — the show runs silent, on its clock. Your own copy of the album would play from this computer instead.`; }
+  else { src = 'youtube'; t = 'Music: the official cast album on YouTube — it needs the internet, the first Play needs a click, and YouTube may show adverts. There is no album file on this computer: choose your own copy to play it from your disk instead.'; }
+  if (H1E.blocked || H1E.annBlocked || H1E.exmBlocked) t = 'The browser is holding the sound until you click: click anywhere to hear it. ' + t;
+  return { src, t, b };
+}
+function h1SoundState() {
+  const q = h1SrcLine(), D = SHW.d, tr = D ? D.tracks[SHW.ti] : null, A = SHW.A;
+  const mt = !tr || !A || !SHW.audioOn || SHW.gap || !(A.readyState >= 1) ? null : A === SHW.stA ? (+A.currentTime || 0) + SHW.soundOff - tr.file : +A.currentTime || 0;   // where the music is in the track
+  return { source: q.src, line: q.t, probe: H1E.probe || null, where: BLD.where, level: +bldLevel('h1').toFixed(3), panelVolume: SHW.vol, blocked: H1E.blocked, announcementBlocked: H1E.annBlocked, exitMusicBlocked: !!H1E.exmBlocked,
+    music: !SHW.audioOn || !A ? 'silent' : A === SHW.stA ? 'his album file' : A === SHW.yt ? 'YouTube' : A === SHW.fileA ? 'his track files' : '?', playing: !!(A && !A.paused && SHW.audioOn),
+    musicAt: mt !== null ? +mt.toFixed(2) : null, showAt: tr ? +SHW.lt.toFixed(2) : null, drift: mt !== null && tr ? +(mt - SHW.lt).toFixed(2) : null,
+    volumes: { album: SHW.stA ? +SHW.stA.volume.toFixed(3) : null, tracks: SHW.fileA ? +SHW.fileA.volume.toFixed(3) : null, youtube: SHW.yt ? +SHW.yt.vol.toFixed(3) : null, announcement: ANN.el ? +ANN.el.volume.toFixed(3) : null, exit: EXM.el ? +EXM.el.volume.toFixed(3) : null }, note: SHW.audioNote || null };
+}
+const HOUSE1_API = {
+  get state() { return h1State(); }, get sound() { return h1SoundState(); }, land: why => h1Land(why || 'by hand'), check: opts => h1Check(opts), spec: H1E,
+  // the day: the timetable's moments (the hooks J9–J11 will hang the crew, the company's arrival, the checks and an audience off) and
+  // its people (none on the clock yet)
+  get day() { const H = HOUSES.h1; return { moments: HOUSES_API.moments('h1'), people: H1E.people, calls: Object.assign({}, H.calls), curtain: urcClock(H.curtain), matinee: urcClock(H.matinee), matineeDays: 'Saturday and Sunday', interval: (hsLine('h1') || {}).interval, after: H.after, note: 'nobody on the clock yet: the crew, the company arriving, the checks and an audience are J9–J11' }; },
+};
+// what the live transport shows, as the timetable would say it
+function h1Snap() {
+  const D = SHW.d, tr = D && SHW.on ? D.tracks[SHW.ti] : null, run = H1E.perfC !== null, P = run ? h1LiveP() : null;
+  return { phase: H1E.hold || run ? 'show' : H1E.phase, part: H1E.hold ? 'places' : run ? h1PartOf(P) : null, P, track: tr ? tr.id : null, sec: tr ? SHW.lt : null, left: H1E.left,
+    on: SHW.on, playing: SHW.playing || ANN.on, hold: SHW.hold, top: !!(tr && SHW.ti === 0 && SHW.lt <= -tr.pre + 1e-3), ghost: !!(GHOST.list && GHOST.list[0] && GHOST.list[0].want) };
+}
+// the timetable's answer (hsAt) against the live transport: the phase, and in a show the part, the track and its second (0.3 s)
+function h1Agree(a, s) {
+  const why = [];
+  if (a.phase !== s.phase) why.push(`phase ${s.phase}, the table ${a.phase}`);
+  else if (a.phase === 'show') {
+    if (a.part !== s.part) why.push(`part ${s.part}, the table ${a.part}`);
+    if (!(Math.abs(s.P - a.P) <= 0.3)) why.push(`P ${s.P && s.P.toFixed(2)}, the table ${a.P.toFixed(2)}`);
+    if (a.part === 'interval') { if (!s.hold || !(Math.abs(s.left - a.left) <= 0.3)) why.push(`the interval ${s.hold ? (s.left || 0).toFixed(1) + ' s left' : 'not held'}, the table ${a.left.toFixed(1)}`); }
+    else { if (!a.item || s.track !== a.item.id || !(Math.abs(s.sec - a.item.sec) <= 0.3)) why.push(`${s.track} ${s.sec && s.sec.toFixed(2)}, the table ${a.item && a.item.id} ${a.item && a.item.sec.toFixed(2)}`); if (!s.playing) why.push('not playing'); }
+  } else if (a.phase === 'house') { if (!s.on || s.playing || !s.top) why.push('not the preset at the top'); }
+  else if (a.phase === 'after') { if (!s.on || s.playing) why.push('not the bows held'); }
+  else if (s.on || s.ghost !== (a.phase === 'dark')) why.push(`${s.on ? 'the show on' : 'the show off'}, the ghost light ${s.ghost ? 'on' : 'off'}`);
+  return why;
+}
+// MIDTOWN.house1.check(): (1) landed at twenty times of a Wednesday and a Saturday (the matinee), the live transport against the
+// timetable; (2) the curtain: held with him in house 1, up by itself without him, his GO; (3) a jump of the clock lands; (4) a
+// landing's lights equal playing up to it (THE SHOW's own seek equivalence, at one moment). The clock and the house are put back.
+function h1Check(opts = {}) {
+  if (!H1E.on) return { pass: true, none: true, summary: `house 1's evening: not on this page (${PRODUCTION ? PRODUCTION.key : 'no production'}) — it runs on ?production=hamilton-h1 and THE SIDES' Midtown side` };
+  const L = hsLine('h1');
+  if (!H1E.landed || !SHW.d || !L) return { pass: false, summary: "house 1's evening: not landed yet (the show, the rig or the clock is still loading)" };
+  const t0 = performance.now(), fails = [], notes = [], rows = [], line = (ok, s) => { if (!ok) fails.push(s); notes.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  const H = HOUSES.h1, keep = { off: WCLK.off, holdOff: WCLK.holdOff, why: WCLK.why, where: BLD.where, quiet: H1E.quiet, hold: H1E.hold, holdC: H1E.holdC };
+  const base = new Date(hsNowMs()); base.setHours(0, 0, 0, 0); base.setDate(base.getDate() - base.getDay());   // (this week's Sunday)
+  const dayMs = k => { const d = new Date(base); d.setDate(base.getDate() + k); return d.getTime(); }, wed = dayMs(3), sat = dayMs(6);
+  const C = H.curtain, Cm = H.matinee, p = L.parts.map(q => q[1] / 60), E = L.end / 60;
+  const setT = ms => { WCLK.off = (ms - urcReal()) / 60000; WCLK.holdOff = null; };
+  H1E.quiet = true;
+  try {
+    // 1. twenty times
+    const S = [[wed, 180], [wed, 18 * 60 + 30], [wed, C - 25], [wed, C + 10 / 60], [wed, C + 1], [wed, C + 40], [wed, C + p[2] + 5], [wed, C + p[3] + 0.1], [wed, C + p[3] + 40], [wed, C + p[4] + 0.2], [wed, C + p[5] + 0.5], [wed, C + E + 5], [wed, C + E + H.after + 30],
+      [sat, Cm - 10], [sat, Cm + 15], [sat, 16 * 60], [sat, Cm + p[2] + 3], [sat, Cm + E + 5], [sat, 17 * 60 + 40], [sat, C + 30]];
+    let bad = 0;
+    for (const [d, mm] of S) {
+      const ms = d + mm * 60000; setT(ms); h1Land('the check');
+      const a = hsAt('h1', ms), s = h1Snap(), why = h1Agree(a, s);
+      rows.push(`${a.day} ${a.clock}: ${a.phase}${a.part ? '/' + a.part : ''}${a.item && a.phase === 'show' && a.part !== 'interval' ? ` ${a.item.id} ${a.item.sec.toFixed(1)} s` : ''}${a.part === 'interval' ? ` ${(a.left / 60).toFixed(1)} min left` : ''} → ${why.length ? 'DIFFERS: ' + why.join(', ') : 'the same'}`);
+      if (why.length) bad++;
+    }
+    line(!bad, `the timetable against the live transport at ${S.length} times (a Wednesday and a Saturday with its matinee): ${S.length - bad} / ${S.length} the same (phase; in a show the part, the track and its second within 0.3 s)`);
+    // 2. the curtain
+    const C1 = wed + C * 60000, sim = where => {
+      setT(C1 - 2000); h1Land('the check'); setT(C1 + 1000); H1E.lastOff = WCLK.off; BLD.where = where;
+      h1Run(1 / 60, 1 / 60, urcMin(urcReal()));
+      return { hold: H1E.hold, perf: H1E.perfC, playing: SHW.playing || ANN.on, at: urcMin(hsNowMs()) };
+    };
+    const inH = sim('h1'), half = SHW.house ? SHW.house.to : NaN, heldOk = inH.hold && !inH.playing && Math.abs(inH.at - C) < 0.1 / 60 && Math.abs(half - (parseFloat(bright.value) + SHW_HOUSE) / 2) < 1e-6;
+    showPause(false); h1Run(1 / 60, 1 / 60, urcMin(urcReal())); const go = { hold: H1E.hold, perf: H1E.perfC, playing: SHW.playing || ANN.on };
+    const inBooth = sim(bldWhere(0, 3.9, -16.0)), inLobby = sim(bldWhere(...VIEWS['v-lobby'][0])), rule = [h1CurtainRule({ prev: 'house', P: 1, gap: 0.02, visible: false, where: 'h1' }), h1CurtainRule({ prev: 'house', P: 1, gap: 3, visible: true, where: 'h1' }), h1CurtainRule({ prev: 'crew', P: 1, gap: 0.02, visible: true, where: 'h1' })];
+    line(heldOk && !go.hold && go.perf === C && go.playing && inBooth.hold && !inLobby.hold && inLobby.perf === C && inLobby.playing && rule.every(r => r === 'land'),
+      `the curtain: in house 1 it holds at places (the clock standing at ${urcClock(C)}, the house at half): ${heldOk}${heldOk ? '' : ` (held ${inH.hold}, playing ${inH.playing}, the clock ${((inH.at - C) * 60).toFixed(3)} s off, the house to ${half})`}; his GO starts it: ${go.perf === C && go.playing}; in the lobby it goes up by itself: ${!inLobby.hold && inLobby.playing}; a hidden tab, a 3 s stall or a jump into it land instead: ${rule.join(', ')}`);
+    // 3. a jump of the shared clock lands (the Skip to box, Back to real time, real midnight)
+    setT(wed + (C + 50) * 60000); H1E.lastOff = WCLK.off; H1E.lastReal = urcReal(); H1E.wall = performance.now(); const n0 = H1E.lands;
+    WCLK.off += 30; h1Tick(1 / 60); const sj = h1Snap(), aj = hsAt('h1');
+    line(H1E.lands === n0 + 1 && !h1Agree(aj, sj).length, `a skip of 30 minutes lands: ${H1E.lands - n0} landing, then ${aj.part} ${sj.track} ${sj.sec !== null ? sj.sec.toFixed(1) : '—'} s (the table ${aj.item ? aj.item.id + ' ' + aj.item.sec.toFixed(1) : '—'})`);
+    // 4. a landing's lights equal playing up to it (one moment; MIDTOWN.show.check() does many)
+    const T = SHW.d.tracks[SHW.ti].start + Math.max(0, SHW.lt), was = SHW.playing; SHW.playing = false; const eq = showEquiv(T, Math.max(0, T - 30)); SHW.playing = was;
+    const eqOk = eq.level <= 1e-4 && eq.colour <= 2e-3 && eq.zoom <= 1e-3 && eq.landM <= 0.03 && eq.aimM <= 0.05 && !eq.gobo && !eq.rate;
+    line(eqOk, `landed at ${showFmt(T)} of the show's clock, the rig as playing 30 s up to it: level ${eq.level}, colour ${eq.colour}, landing ${eq.landM} m${eq.worst ? ' (worst ' + eq.worst + ')' : ''}`);
+  } finally {
+    WCLK.off = keep.off; WCLK.why = keep.why; BLD.where = keep.where; H1E.quiet = keep.quiet;
+    h1Land('the check: back on the clock');
+    if (keep.hold) { WCLK.off = keep.off; H1E.perfC = null; h1Top(); H1E.hold = true; H1E.holdC = keep.holdC; WCLK.holdOff = keep.holdOff; h1House('half', true); }   // (checked while held at places: held again)
+    H1E.lastOff = WCLK.off; H1E.lastReal = urcReal(); H1E.wall = performance.now();
+  }
+  const s = `house 1: ${fails.length ? 'FAIL' : 'PASS'} — ` + notes.join(' · ') + ` (${Math.round(performance.now() - t0)} ms)`;
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, notes, rows, summary: s };
+}
+function h1State() {
+  const a = hsAt('h1'), D = SHW.d, tr = D && SHW.on ? D.tracks[SHW.ti] : null, P = H1E.perfC !== null ? h1LiveP() : null;
+  return { on: H1E.on, landed: H1E.landed, landing: H1E.why, landings: H1E.lands, clock: urcClock(urcGame()),
+    phase: H1E.hold || H1E.perfC !== null ? 'show' : H1E.phase, part: H1E.hold ? 'places' : P !== null ? h1PartOf(P) : null, held: H1E.hold, stopped: H1E.stopped,
+    curtain: H1E.perfC !== null ? urcClock(H1E.perfC) : H1E.hold ? urcClock(H1E.holdC) : a.perf ? a.perf.at : null, P: P !== null ? +P.toFixed(2) : null,
+    track: tr ? tr.id : null, title: tr ? tr.title : null, sec: tr ? +SHW.lt.toFixed(2) : null, playing: SHW.playing, announcement: ANN.on, interval: H1E.left !== null ? +H1E.left.toFixed(1) : null,
+    houseLights: houseMats.length ? +(houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r)).toFixed(3) : null, ghost: GHOST.list && GHOST.list[0] ? !!GHOST.list[0].want : null,
+    worklight: (r => r ? !!r.want : null)(WORKLIGHT.list.find(w => w.house === 1)),
+    table: { phase: a.phase, part: a.part, track: a.item ? a.item.id : null, sec: a.item ? +a.item.sec.toFixed(2) : null, P: Number.isFinite(a.P) ? +a.P.toFixed(2) : null, left: a.left !== null ? +a.left.toFixed(1) : null } };
+}
 
 /* ---------------------------------------------------------------- THE SOUND OF THE PLACE (the Van Wezel, heard from where you stand)
    The owner's queue (2026-12-21): "Sound that fits where you stand: echo in the hall, muffled through walls backstage, the show on
