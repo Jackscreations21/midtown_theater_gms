@@ -33667,9 +33667,18 @@ const T2P = { req: false, raw: null, cos: null, err: '', built: false, people: [
   looks: new Map(), lines: new Map(), sing: new Map(), ms: 0, T: NaN, why: 'not loaded', gladys: null, flash: null, faceFill: { value: 0.18 }, compiled: false, warns: [] };
 const T2P_SHRINK = [[/giant bear/, 0.52], [/^tree$/, 0.4], [/rocking horse/, 0.85]];
 const T2P_TUNE = { walk: 1.1, ease: 0.45, turn: 0.6, fade: 0.45, radius: 0.2, cell: 0.1, box: [15.3, 24.7, -0.6, 7.4], sep: 0.42, run: 3.2, near: 14 };   // (box: the grid ends at the back wall — the office and the elevator car behind it are entered straight, from their doorways)
-const T2P_LIGHT = {   // the fill and the cool rim on the five by the set's look (their own light, not the set's: added in their shader)
-  open: [0.06, 0.05], closing: [0.10, 0.18], night: [0.20, 0.42], lamp: [0.14, 0.36], caught: [0.17, 0.34], alive: [0.12, 0.30], dawn: [0.07, 0.14], bows: [0.07, 0.10], blackout: [0.0, 0.0] };
+// THE PEOPLE'S OWN LIGHT (the polish, 2026-12-21: "a stage night is not darkness: the audience must always see faces and bodies"):
+// by the set's look, [key, fill, rim, key colour, fill colour] — a KEY from high stage left on the windows' side (the moon at night,
+// the morning sun at dawn: a direction you can see, one cheek and shoulder lit), a soft FILL from the house (faces readable from the
+// back row), a RIM that cuts the figure off the moody background. Added in their shader on top of the set's own light field (which
+// also carries the follow spots: THEATRE 2'S COMPANY's t2pFollow).
+const T2P_LIGHT = {
+  open: [0.10, 0.10, 0.06, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], closing: [0.45, 0.22, 0.25, [0.78, 0.86, 1.15], [0.85, 0.9, 1.05]],
+  night: [0.95, 0.34, 0.42, [0.74, 0.84, 1.18], [0.82, 0.88, 1.08]], lamp: [0.85, 0.3, 0.42, [0.72, 0.82, 1.15], [0.9, 0.88, 1.0]],
+  caught: [0.7, 0.3, 0.4, [0.74, 0.84, 1.18], [0.86, 0.9, 1.06]], alive: [0.55, 0.3, 0.35, [1.0, 0.8, 1.05], [0.95, 0.9, 1.05]],
+  dawn: [0.8, 0.3, 0.3, [0.85, 0.85, 1.1], [0.9, 0.9, 1.0]], bows: [0.15, 0.14, 0.08, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], blackout: [0, 0, 0, [1, 1, 1], [1, 1, 1]] };
 const T2P_FILL = { value: 0.1 }, T2P_RIM = { value: 0.2 }, T2P_RIMC = { value: new THREE.Color(0.55, 0.68, 1.0) }, T2P_FILLC = { value: new THREE.Color(1, 1, 1) };
+const T2P_KEY = { value: new THREE.Color(0, 0, 0) }, T2P_KEYD = { value: new THREE.Vector3(-0.72, 0.6, 0.35).normalize() }, T2P_FILLD = { value: new THREE.Vector3(0.1, 0.45, -1).normalize() };
 // the songs' specials on the singers (the script's "warm amber for Walter", the lamp's warmth for Opal, Inside Job's pink and
 // blue, the dawn's gold): the fill's colour and a lift by item; a scene in between takes the plain fill
 const T2P_SPECIAL = { 'hp-01': [[0.85, 0.92, 1.1], 1.25], 'hp-02': [[0.9, 0.95, 1.1], 1.2], 'hp-03': [[1.25, 0.95, 0.62], 1.55], 'hp-04': [[1.2, 0.95, 0.7], 1.35],
@@ -33689,9 +33698,12 @@ function t2pMat(api) {
 }
 function t2pFillRim(m, kind) {
   const ob = m.onBeforeCompile, own = ob && ob !== THREE.Material.prototype.onBeforeCompile, pk = m.customProgramCacheKey, ownKey = pk && pk !== THREE.Material.prototype.customProgramCacheKey;
-  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC; sh.uniforms.uT2FillC = T2P_FILLC;
-    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC; uniform vec3 uT2FillC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-      '{ float t2v = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); outgoingLight += diffuseColor.rgb * uT2FillC * uT2Fill + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
+  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC; sh.uniforms.uT2FillC = T2P_FILLC; sh.uniforms.uT2Key = T2P_KEY; sh.uniforms.uT2KeyD = T2P_KEYD; sh.uniforms.uT2FillD = T2P_FILLD;
+    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC; uniform vec3 uT2FillC; uniform vec3 uT2Key; uniform vec3 uT2KeyD; uniform vec3 uT2FillD;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      // the key (wrapped: the far side falls off softly, not to black), the fill from the house, the rim at grazing angles
+      '{ vec3 t2n = normalize(normal); float t2v = clamp(dot(t2n, normalize(vViewPosition)), 0.0, 1.0); vec3 t2w = normalize(inverseTransformDirection(t2n, viewMatrix));\n' +
+      '  float t2k = clamp((dot(t2w, uT2KeyD) + 0.3) / 1.3, 0.0, 1.0), t2f = clamp((dot(t2w, uT2FillD) + 0.5) / 1.5, 0.0, 1.0);\n' +
+      '  outgoingLight += diffuseColor.rgb * (uT2Key * t2k * t2k + uT2FillC * uT2Fill * t2f) + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 't2p-' + kind + '|' + (ownKey ? pk.call(m) : own ? ob.toString() : '');   // (a key of its own: the wrappers' source is the same for the body, the faces and the hands — three.js would share one program)
 }
 function t2pHandMat(hex, api) {
@@ -34105,6 +34117,45 @@ function t2pDress(P, T) {
   cosSkin(P, B, R, k, T2P.mat);
   if (P.skinMesh) { P.skinMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.6); }
 }
+// ---- THE PEOPLE'S LIGHT at T (pure): [key, fill, rim, key colour, fill colour] by the look, its k, and the song's special
+const t2pLerpL = (a, b, u) => a.map((v, i) => Array.isArray(v) ? v.map((x, j) => x + (b[i][j] - x) * u) : v + (b[i] - v) * u);
+function t2pLightAt(st, item, T) {
+  const n = st && st.name, k = st && typeof st.k === 'number' ? st.k : 0, Lt = T2P_LIGHT;
+  let L = Lt[n] || Lt.night;
+  if (n === 'closing') L = t2pLerpL(Lt.open, Lt.night, actSmooth(k));
+  else if (n === 'bows') L = t2pLerpL(Lt.bows, Lt.blackout, actSmooth(k));
+  else if (n === 'dawn') {                                       // the key turns from moonlight through rose to the morning's gold with the windows
+    const a = actSmooth(THREE.MathUtils.clamp(k / 0.5, 0, 1)), b = actSmooth(THREE.MathUtils.clamp((k - 0.5) / 0.5, 0, 1));
+    const kc = [0.74, 0.84, 1.18].map((v, j) => v + ([1.12, 0.82, 0.86][j] - v) * a).map((v, j) => v + ([1.2, 0.98, 0.7][j] - v) * b);
+    L = [Lt.dawn[0] + 0.25 * b, Lt.dawn[1] + 0.06 * b, Lt.dawn[2] * (1 - 0.6 * b), kc, [0.9 + 0.12 * b, 0.9 + 0.05 * b, 1.0 - 0.1 * b]];
+  }
+  const sp = item && T2P_SPECIAL[item.id];
+  if (sp) { const e = Math.min(actSmooth((T - item.start) / 3), actSmooth((item.end - T) / 3)); L = L.slice(); L[1] *= 1 + (sp[1] - 1) * e; L[4] = L[4].map((v, j) => v * (1 + (sp[0][j] - 1) * e)); }
+  return L;
+}
+// THE FOLLOW SPOTS (pure in T): one of the set's five (api.follow) on each person while she speaks or sings, eased up over 0.4 s
+// before her line and down over 0.8 s after it, at the look's level, in the song's special colour
+const T2P_FOLLOW = { open: 0.5, closing: 1.2, night: 1.8, lamp: 1.9, caught: 0.9, alive: 1.1, dawn: 1.5, bows: 0.6, blackout: 0 };
+function t2pActive(id, T) {
+  let w = 0; const on = (a, b, up, down) => actSmooth((T - a + up) / up) * (1 - actSmooth((T - b) / down));
+  for (let i = Math.max(0, t2pLast(T2P.lines, T + 0.5) - 6); i < T2P.lines.length && T2P.lines[i].T <= T + 0.5; i++) { const Ln = T2P.lines[i]; if (Ln.who.includes(id) || Ln.who.includes('all')) w = Math.max(w, on(Ln.T, Ln.T1, 0.4, 0.8)); }
+  for (const S of T2P.sing) { if (T < S.T - 1 || T > S.T1 + 1.2) continue; if (S.who.some(x => x.replace('~', '') === id || x.replace('~', '') === 'all')) w = Math.max(w, on(S.T, S.T1, 0.8, 1.0)); }
+  return w;
+}
+function t2pFollow(T, st, item, all, api) {
+  if (typeof api.follow !== 'function') return;
+  const n = st && st.name, k = st && typeof st.k === 'number' ? st.k : 0;
+  const lvl = n === 'closing' ? 0.5 + 0.7 * k : n === 'bows' ? T2P_FOLLOW.bows * (1 - k) : T2P_FOLLOW[n] ?? 1;
+  const sp = item && T2P_SPECIAL[item.id], c = sp ? sp[0] : [1.05, 0.98, 0.9], col = new THREE.Color(Math.min(1, c[0] / 1.25), Math.min(1, c[1] / 1.25), Math.min(1, c[2] / 1.25));
+  const cache = T2P.follow || (T2P.follow = []);
+  T2P.people.forEach((P, i) => {
+    if (i >= (api.followCount || 5)) return;
+    const p = all[i], w = p && p.visible ? t2pActive(P.id, T) : 0, v = +(w * lvl).toFixed(3);
+    const key = v > 0 ? `${p.x.toFixed(3)},${p.z.toFixed(3)},${v},${col.getHex()}` : '0';
+    if (cache[i] === key) return; cache[i] = key;
+    api.follow(i, v > 0 ? [p.x, p.y + 0.95, p.z] : null, v, col);
+  });
+}
 // ---- EACH FRAME (with the set shown): the five, the props and Gladys posed at the stage's second T
 const t2pV = new THREE.Vector3(), t2pV2 = new THREE.Vector3(), t2pQw = new THREE.Quaternion(), t2pE = new THREE.Euler();
 function t2pTick(T, S, api) {
@@ -34117,17 +34168,15 @@ function t2pTick(T, S, api) {
     if (!RIG.parts || (LIFE.on && !LIFE.C)) { T2P.why = 'waiting for the jointed body and its clips'; return false; } try { t2pBuild(api); } catch (e) { T2P.err = String(e.message || e); T2P.why = 'could not build: ' + T2P.err; console.warn('theatre 2: the company —', e); return false; } }
   if (T === T2P.T && !T2P.dirty && T2P.camAt && camera.position.distanceToSquared(T2P.camAt) < 4) return false;
   const t0 = performance.now(); T2P.T = T; T2P.dirty = false; T2P.stage = S; (T2P.camAt || (T2P.camAt = new THREE.Vector3())).copy(camera.position);
-  // the light of their own, by the set's look
-  const st = S.get('state'), L = st && T2P_LIGHT[st.name] || [0.08, 0.1];
-  let fill = L[0], rim = L[1]; if (st && st.name === 'closing') { fill = 0.06 + 0.12 * st.k; rim = 0.05 + 0.33 * st.k; } if (st && st.name === 'dawn') { fill = 0.12 - 0.07 * st.k; rim = 0.3 - 0.22 * st.k; }
-  if (st && st.name === 'bows') { fill = 0.07 - 0.07 * st.k; rim = 0.1 - 0.1 * st.k; }
-  const item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null, sp = item && T2P_SPECIAL[item.id];
-  if (sp) { const ease = Math.min(actSmooth((T - item.start) / 3), actSmooth((item.end - T) / 3)), k = 1 + (sp[1] - 1) * ease; fill *= k; T2P_FILLC.value.setRGB(1 + (sp[0][0] - 1) * ease, 1 + (sp[0][1] - 1) * ease, 1 + (sp[0][2] - 1) * ease); } else T2P_FILLC.value.setRGB(1, 1, 1);   // (eased in and out over 3 s at the song's ends)
-  T2P_FILL.value = fill; T2P_RIM.value = rim; T2P.faceFill.value = fill + 0.06;
+  // the light of their own, by the set's look (T2P_LIGHT), the song's special colour on the fill, and the follow spots
+  const st = S.get('state'), item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null;
+  const L = t2pLightAt(st, item, T);
+  T2P_KEY.value.setRGB(L[3][0] * L[0], L[3][1] * L[0], L[3][2] * L[0]); T2P_FILLC.value.setRGB(...L[4]); T2P_FILL.value = L[1]; T2P_RIM.value = L[2]; T2P.faceFill.value = 0.06 + 0.5 * L[1];
   const all = t2pPoseAll(T); T2P.people.forEach((P, i) => t2pPosePerson(P, T, mood, api, all[i]));
   for (const pr of T2P.props) t2pPropPose(pr, T);
   if (T2P.gladys) t2pGladys(T);
   t2pTorch(S, api);
+  t2pFollow(T, st, item, all, api);
   T2P.ms = performance.now() - t0;
   return true;
 }

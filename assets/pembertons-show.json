@@ -1237,10 +1237,14 @@
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "office-crowd-3@1.2",
+    [
+     19.9,
+     1.75,
+     3.3
+    ],
     true
    ],
-   "note": "the beam snaps on and pins all four against the safe"
+   "note": "the beam snaps on and pins all four, the fruitcake in their hands"
   },
   {
    "item": "hp-s4b",
@@ -1253,11 +1257,45 @@
   },
   {
    "item": "hp-s5a",
+   "at": 8.5,
+   "call": "flashlight",
+   "args": [
+    "stairwell-door",
+    [
+     20.85,
+     2.15,
+     3.0
+    ],
+    true
+   ],
+   "note": "the beam on Opal"
+  },
+  {
+   "item": "hp-s5a",
+   "at": 10.6,
+   "call": "flashlight",
+   "args": [
+    "stairwell-door",
+    [
+     20.25,
+     2.25,
+     3.25
+    ],
+    true
+   ],
+   "note": "on Dez"
+  },
+  {
+   "item": "hp-s5a",
    "at": 12.86,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "office-crowd-1@1.2",
+    [
+     18.95,
+     2.0,
+     3.55
+    ],
     true
    ],
    "note": "the beam stops on Fitch"
@@ -1268,7 +1306,11 @@
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "office-crowd-3@1.2",
+    [
+     19.9,
+     1.75,
+     3.3
+    ],
     true
    ]
   },
@@ -1278,7 +1320,11 @@
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "office-crowd-3@1.2",
+    [
+     19.9,
+     1.75,
+     3.3
+    ],
     false
    ],
    "note": "he switches off the flashlight"
@@ -1564,10 +1610,10 @@
    "call": "state",
    "args": [
     "dawn",
-    0.35
+    0.62
    ],
-   "fade": 58,
-   "note": "the windows turn from blue to rose"
+   "fade": 56,
+   "note": "the windows turn from blue through rose to the first gold: the wrapping line starts in warm morning light"
   },
   {
    "item": "hp-s6a",
@@ -1613,8 +1659,8 @@
     "dawn",
     1
    ],
-   "fade": 170,
-   "note": "to gold: the brightest, warmest light of the show"
+   "fade": 150,
+   "note": "to full gold by the last chorus: the brightest, warmest light of the show"
   },
   {
    "item": "hp-06",

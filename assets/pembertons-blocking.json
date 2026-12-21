@@ -1167,6 +1167,16 @@
     },
     {
      "item": "hp-s4b",
+     "at": 13.6,
+     "to": [
+      19.6,
+      3.3
+     ],
+     "speed": 1.35,
+     "face": "@fitch"
+    },
+    {
+     "item": "hp-s4b",
      "at": 19.3,
      "face": "@walter",
      "faceNow": true,
@@ -1796,7 +1806,7 @@
     {
      "item": "hp-02",
      "at": 83.4,
-     "to": "office-glass",
+     "to": "office-glass+0.2,0",
      "speed": 2.0,
      "arms": "rattle"
     },
@@ -1943,6 +1953,16 @@
     },
     {
      "item": "hp-s4b",
+     "at": 14.0,
+     "to": [
+      20.25,
+      3.25
+     ],
+     "speed": 1.35,
+     "face": "@fitch"
+    },
+    {
+     "item": "hp-s4b",
      "at": 19.3,
      "face": "@walter",
      "faceNow": true,
@@ -1960,10 +1980,11 @@
      "item": "hp-s5a",
      "at": 35.6,
      "to": [
-      16.95,
-      6.5
+      20.3,
+      2.75
      ],
-     "speed": 0.5
+     "speed": 0.5,
+     "face": "@walter"
     },
     {
      "item": "hp-s5a",
@@ -2200,10 +2221,10 @@
     },
     {
      "item": "hp-06",
-     "at": 110.0,
+     "at": 110.6,
      "to": [
-      21.3,
-      4.95
+      20.7,
+      4.6
      ],
      "speed": 1.2,
      "arms": "pass",
@@ -2654,6 +2675,16 @@
      "direct": true,
      "speed": 0.6,
      "face": "safe-kneel"
+    },
+    {
+     "item": "hp-s4b",
+     "at": 14.2,
+     "to": [
+      20.85,
+      3.0
+     ],
+     "speed": 1.45,
+     "face": "@fitch"
     },
     {
      "item": "hp-s4b",
@@ -3386,6 +3417,17 @@
     },
     {
      "item": "hp-s4b",
+     "at": 14.4,
+     "to": [
+      18.95,
+      3.55
+     ],
+     "speed": 1.25,
+     "arms": "readR",
+     "face": -20
+    },
+    {
+     "item": "hp-s4b",
      "at": 17.3,
      "arms": null,
      "now": true
@@ -3801,6 +3843,16 @@
     },
     {
      "item": "hp-s3a",
+     "at": 1.2,
+     "to": [
+      17.9,
+      5.4
+     ],
+     "speed": 0.6,
+     "face": "centre"
+    },
+    {
+     "item": "hp-s3a",
      "at": 9.2,
      "to": [
       21.45,
@@ -3940,7 +3992,7 @@
     {
      "item": "hp-03",
      "at": 147.6,
-     "to": "office-glass",
+     "to": "office-glass+0.2,0",
      "speed": 0.8,
      "arms": "glass",
      "face": 180
@@ -4004,16 +4056,32 @@
      "direct": true,
      "speed": 0.8,
      "hide": false,
-     "face": "office-doorway"
+     "face": [
+      19.9,
+      3.3
+     ]
+    },
+    {
+     "item": "hp-s4b",
+     "at": 17.4,
+     "to": [
+      17.85,
+      5.3
+     ],
+     "speed": 0.8,
+     "face": [
+      19.9,
+      3.3
+     ]
     },
     {
      "item": "hp-s5a",
      "at": 0.0,
      "to": [
-      17.75,
-      6.05
+      18.15,
+      2.45
      ],
-     "speed": 0.45,
+     "speed": 0.55,
      "face": "@marge"
     },
     {
@@ -4042,12 +4110,12 @@
     },
     {
      "item": "hp-s5a",
-     "at": 36.9,
+     "at": 34.2,
      "to": [
       17.2,
       6.98
      ],
-     "speed": 0.7,
+     "speed": 1.3,
      "arms": "press",
      "face": 180
     },
@@ -4061,10 +4129,10 @@
      "item": "hp-s5a",
      "at": 41.6,
      "to": [
-      17.75,
-      6.1
+      18.4,
+      2.5
      ],
-     "speed": 0.7,
+     "speed": 0.8,
      "face": "@marge"
     },
     {

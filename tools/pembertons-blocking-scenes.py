@@ -109,7 +109,7 @@ b('opal', P2, 65.5, pose='dance', rate=R157, now=True)
 # the frantic dance break: Dez rattles every door, Fitch looks in the mailbox, Marge measures the window with a ribbon
 for w in ALL4: b(w, P2, 77.0, pose='idle', now=True)
 b('dez', P2, 77.0, 'elevator-door', speed=1.8, arms='rattle')
-b('dez', P2, 83.4, 'office-glass', speed=2.0, arms='rattle')
+b('dez', P2, 83.4, 'office-glass+0.2,0', speed=2.0, arms='rattle')
 b('dez', P2, 89.6, 'stairwell-door', speed=2.0, arms='rattle')
 b('fitch', P2, 77.2, 'mailbox', speed=1.3, pose='press')
 b('marge', P2, 77.0, [23.0, 6.6], speed=1.3, arms='measure', face=180)
@@ -142,6 +142,7 @@ b('fitch', S2B, 9.7, hide=True)
 
 # ================================================================ SCENE 3: THE NIGHT GUARD
 b('walter', S3, 0.0, 'stairwell-door', direct=True, speed=0.8, hide=False, face='centre')   # in by the stairwell door, the beam sweeping
+b('walter', S3, 1.2, [17.9, 5.4], speed=0.6, face='centre')                             # (the polish) out past the mannequins, where the centre seats see him
 b('walter', S3, 9.2, [21.45, 2.4], speed=1.55, arms='reach', face=172)                  # the lunch pail on the wrap counter
 b('walter', S3, 14.9, arms=None, now=True)
 b('walter', S3, 15.0, 'throne-seat', speed=1.45, pose='sit', face=0)                    # sits on Santa's throne
@@ -164,7 +165,7 @@ b('walter', P3, 110.0, [19.25, 3.35], speed=0.8, arms='lift', face=-150)        
 b('walter', P3, 117.5, arms=None, now=True)
 b('walter', P3, 120.5, 'throne-seat', speed=0.8, pose='sit', face=0)                    # v5: "I sit on this throne"
 b('walter', P3, 146.3, pose='idle', now=True)
-b('walter', P3, 147.6, 'office-glass', speed=0.8, arms='glass', face=180)               # his hand flat on the frosted glass
+b('walter', P3, 147.6, 'office-glass+0.2,0', speed=0.8, arms='glass', face=180)               # his hand flat on the frosted glass
 b('walter', P3, 172.0, arms=None, now=True)
 b('walter', P3, 172.6, [19.7, 3.0], speed=0.7, face=0)                                  # v7: goodnight to the fourth floor
 b('walter', P3, 197.7, [21.45, 2.4], speed=0.9, arms='reach', face=172)                 # picks up his lunch pail and his flashlight
@@ -210,22 +211,30 @@ b('fitch', S4B, 5.6, arms=None, now=True)
 b('dez', S4B, 5.6, arms=None, now=True)
 b('marge', S4B, 9.6, arms='read', now=True)
 b('marge', S4B, 12.6, arms=None, now=True, face='@fitch', faceNow=True)
+# (the polish: out of the office with the fruitcake to downstage centre of its door, where the beam pins them and the house sees
+# four faces: CATCH in tools/pembertons-show.py)
+CAUGHT = {'fitch': [18.95, 3.55], 'marge': [19.6, 3.3], 'dez': [20.25, 3.25], 'opal': [20.85, 3.0]}
 b('fitch', S4B, 13.4, [17.85, 7.0], speed=0.6, arms='readR')                            # takes the fruitcake, turns it over
+b('fitch', S4B, 14.4, CAUGHT['fitch'], speed=1.25, arms='readR', face=-20)              # out into the store with it, turning it over
+b('marge', S4B, 13.6, CAUGHT['marge'], speed=1.35, face='@fitch')
+b('dez', S4B, 14.0, CAUGHT['dez'], speed=1.35, face='@fitch')
+b('opal', S4B, 14.2, CAUGHT['opal'], speed=1.45, face='@fitch')
 b('fitch', S4B, 17.3, arms=None, now=True)
-b('walter', S4B, 16.4, 'stairwell-door', direct=True, speed=0.8, hide=False, face='office-doorway')   # the beam from the stairwell door
+b('walter', S4B, 16.4, 'stairwell-door', direct=True, speed=0.8, hide=False, face=[19.9, 3.3])   # the beam from the stairwell door
+b('walter', S4B, 17.4, [17.85, 5.3], speed=0.8, face=[19.9, 3.3])                     # one step out of the doorway: seen from the centre
 for w in ALL4: b(w, S4B, 19.3, face='@walter', faceNow=True, pose='still', now=True)
 for w in ALL4: b(w, S4B, 24.4, arms='handsup', now=True, pose='idle')
 
 # ================================================================ SCENE 5: CAUGHT
-b('walter', S5, 0.0, [17.75, 6.05], speed=0.45, face='@marge')                         # comes forward slowly
+b('walter', S5, 0.0, [18.15, 2.45], speed=0.55, face='@marge')                         # comes forward slowly, down to face them
 b('walter', S5, 8.5, face='@opal', faceNow=True)
 b('walter', S5, 10.6, face='@dez', faceNow=True)
 b('walter', S5, 14.3, face='@fitch', faceNow=True)
 b('walter', S5, 20.5, face='@opal', faceNow=True)
-b('dez', S5, 35.6, [16.95, 6.5], speed=0.5)
-b('walter', S5, 36.9, [17.2, 6.98], speed=0.7, arms='press', face=180)                  # looks into the empty safe; the card
+b('dez', S5, 35.6, [20.3, 2.75], speed=0.5, face='@walter')                            # a step toward him
+b('walter', S5, 34.2, [17.2, 6.98], speed=1.3, arms='press', face=180)                  # looks into the empty safe; the card
 b('walter', S5, 41.4, arms=None, now=True)
-b('walter', S5, 41.6, [17.75, 6.1], speed=0.7, face='@marge')
+b('walter', S5, 41.6, [18.4, 2.5], speed=0.8, face='@marge')
 b('walter', S5, 51.4, face='@marge', faceNow=True)
 for w in ALL4: b(w, S5, 57.5, arms=None, now=True)                                      # the torch off: hands down
 b('walter', S5, 58.3, arms='cap', now=True)                                             # takes off his cap
@@ -326,7 +335,7 @@ for w in ['marge', 'dez', 'walter', 'opal']: b(w, P6, 89.0, pose='swing', rate=R
 b('fitch', P6, 103.0, pose='swing', rate=R124, now=True)
 # the parcels down a line into the elevator: Fitch at the counter, Dez, Opal, Marge, Walter at the doors
 for w in ALL5: b(w, P6, 110.0, pose='idle', now=True)
-b('dez', P6, 110.0, [21.3, 4.95], speed=1.2, arms='pass', face=180)
+b('dez', P6, 110.6, [20.7, 4.6], speed=1.2, arms='pass', face=180)
 b('opal', P6, 110.2, [20.95, 5.95], speed=1.2, arms='pass', face=150)
 b('marge', P6, 112.6, [22.35, 6.5], speed=1.4, arms='pass', face=-150)
 b('walter', P6, 109.8, 'elevator-door', speed=1.35, arms='pass', face=180)
