@@ -3041,3 +3041,24 @@ include the place a failure would show — the corridor behind the house, not on
   navigating. Errors "from" a page may be the last page's: read the URL in the stack, or attach once more after the run.
 - **python's http.server refuses connections under a burst** (`ERR_CONNECTION_REFUSED` in `evenCheck()`'s 41 HEADs while the
   show streams): `evenCheck` then fails; run it again before believing it.
+
+## From the houses' timetable and Hamilton native in house 1 (2026-12-21; J2 and J4 of "Hamilton alongside")
+
+- **A `//` note swallowed a whole marquee for two months.** Johnny Tremain's archiving (002cf3c) put `// (THE THEATRE 2 SWITCH: …)`
+  in the middle of `ST_OURS`'s second line; the Van Wezel's entry after it became part of the comment. Nothing failed: the street
+  hands its fronts out by index, so the Van Wezel read STRAZ CENTER · CAROL MORSANI HALL and Carol Morsani a Broadway house's
+  (SHUBERT · HELL'S KITCHEN), on every production. No check reads a marquee: look at the street after touching `ST_OURS`, and
+  grep a one-line array's comments for `[` after the `//`.
+- **A page that promises "exactly as it was" may not fetch anything new.** `?production=hamilton`'s requests are part of what is
+  compared with main; a timetable that fetched even a 7 kB JSON would have changed them. The houses' tables are an inline const
+  (`HOUSES_TIMING`) written by `tools/houses-timing.py` between `// <houses-timing>` lines (`--check` says whether it is stale),
+  and `MIDTOWN.houses.check()` compares them with the loaded show or evening wherever one is loaded.
+- **A Skip label that names "the last moment passed" by LIST order is wrong once several houses are listed** (house 1's crew call
+  after Theatre 2's curtain). Off the Understudy's page the label is the latest moment by time; on it, the Understudy's own list
+  decides as before.
+- **An empty mirror must not be synced.** `vwHamSync` walks `setGroup` against the mirror's copy; with an empty stand-in group (the
+  Van Wezel's own production, now house 1's own too) every frame would find the children differ and clone the whole again. Skip the
+  sync wherever the mirror is a stand-in (`VW_NATIVE || H1_NATIVE`).
+- **Hamilton seen in house 1 is ~1,490 draws at the back of house before Play** (the archive's page, with house 1 emptied: ~320;
+  the Understudy's page: ~300). The part-built bodies (~19 draws each), the rig's LOD units and the pit's band are all drawn there
+  now; measure before J5 changes anything (`renderer.info` around one `MIDTOWN.frame()`).
