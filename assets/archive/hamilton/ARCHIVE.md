@@ -87,6 +87,26 @@ that side nothing in this folder is fetched (nor the soundtrack). `MIDTOWN.porta
   the album** (`assets/audio/*` is git-ignored).
 - To make every load the archive's arrangement again (no sides): `PRODUCTION_KEY = 'hamilton'`; `null` is the bare page.
 
+## House 1's day: Hamilton's crew and company (2026-12-21, J9 and J10)
+
+On `hamilton-h1` (and THE SIDES' Midtown side; `?h1day=0` turns it off) house 1 has its people through the day (banner HOUSE 1'S
+DAY in `midtown.html`; `MIDTOWN.house1.day`). Who they are is **`hamilton-crew-cast.json` in this folder** (59: 22 crew, the band
+of ten, 7 front of house and the blocking's 20; roles only — no real person's name), in the Understudy's crew-cast format, made by
+hand from the plan; when each comes in, what they do and when, the interval, after the show, between a matinee and the evening.
+Nothing reads it on `?production=hamilton` or on the Van Wezel's page.
+
+- The crew in at 17:00 (11:30 on Saturday and Sunday), by **the Midtown stage door** — now a door that opens, onto a step and
+  four steps down to a back lane behind the building, with a passage through to the next street — and the company from 18:30 a
+  few at a time; front of house by the stage door too (the street and house doors are the audience's). The head electrician goes straight up to the booth and
+  the house lights come up as he gets there (the ghost light burns till then); the carpenter carries the ghost light off and sets
+  it again at night; the last one out is the stage manager (~23:30), and the ghost light is lit as the door shuts.
+- The checks (J10): the stage walked, the rig by position, the movers, the followspots, a line check and the band's sound check
+  (synthesised, heard only in house 1), the turntable and fly check (the set's turntable is part of its deck model and does not
+  turn), the stage manager's walk-through. Every lamp a check raises is put back before the house opens.
+- The booth's spot and desk operators and the pit's band are these same people (drawn by their own code only while the day has
+  them at their posts). The company on stage are the blocking's actors; off, they wait in their side's wing.
+- Check: `MIDTOWN.house1.day.check()`.
+
 ## What the switch turns off
 
 With `PRODUCTION_KEY = null` none of these is fetched, built, shown, played or named:
