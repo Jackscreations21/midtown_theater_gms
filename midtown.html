@@ -14153,9 +14153,9 @@ const coRange = (r, [a, b]) => a + (b - a) * r;
 const coWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 // ---- the homes: free floor in each room, read off the fittings' item boxes and the walk's rays
-function coSpots(r, n, crowded) {
+function coSpots(r, n, crowded, apartMin, clearMin) {            // (apartMin, clearMin: closer to one another and to the fittings, for a room that must take more: HOUSE 1'S DAY's crew)
   const B = BACKSTAGE, items = (backstageFittings && backstageFittings.items || []).filter(i => i.zone === r.key);
-  const clear = crowded ? 0.40 : CO_TUNE.clear, apart = crowded ? 0.8 : CO_TUNE.apart;
+  const clear = clearMin || (crowded ? 0.40 : CO_TUNE.clear), apart = apartMin || (crowded ? 0.8 : CO_TUNE.apart);
   const cx = (r.door.x0 + r.door.x1) / 2, inZ = CO_ROUTE.roomIn, c = [];
   for (let x = r.x0 + 0.4; x <= r.x1 - 0.4 + 1e-6; x += 0.2) for (let z = B.roomZ0 + 0.45; z <= B.roomZ1 - 0.4 + 1e-6; z += 0.2) {
     if (x > r.door.x0 - 0.35 && x < r.door.x1 + 0.35 && z < B.roomZ0 + 1.5) continue;            // the leaf's swing and the way in
@@ -24887,7 +24887,7 @@ function undWaysBuild() {
     node('stage-door', xc, BF, D.z - 0.35), node('sign-in', xc + 0.6, BF, D.z - 0.75), node('green-room', 75.3, BF, 24.5), node('gr-in', 75.3, BF, 22.5), node('lc-75.3', 75.3, BF, 21.03));
   // the lower corridor and its rooms
   const lc = [[57.6], [64.4, 'wardrobe'], [66.6, 'production-office'], [75.3], [80.8, 'chorus-b'], [90.9, 'chorus-a'], [96.4]];
-  lc.forEach(([x, room]) => { const k = node(`lc-${x}`, x, BF, 21.03); if (room) chain(k, node(`${room}-in`, x, BF, 22.5), node(room, x, BF, room.startsWith('chorus') ? 25.5 : 24.5)); });
+  lc.forEach(([x, room]) => { const k = node(`lc-${x}`, x, BF, 21.03); if (room) chain(k, node(`${room}-in`, x, BF, 22.5), node(room, x, BF, room.startsWith('chorus') ? 24.0 : 24.5)); });
   lc.slice(1).forEach(([x], i) => edge(`lc-${lc[i][0]}`, `lc-${x}`));
   chain('green-room', node('catering', 72.3, BF, 27.5));
   // the passages up to the dressing-room corridor
@@ -24907,7 +24907,7 @@ function undWaysBuild() {
   chain(node('wing-sr', 88.6, Dk, 6.0), node('sr-p1', 89.0, Dk, 4.0), node('sr-p2', 88.2, Dk, 3.3), node('pass-wing', 87.15, Dk, 3.09), node('pass-stage', 85.79, Dk, 2.25), node('sr-front', 84.2, Dk, 2.9));
   chain('stair-sr', 'wing-sr'); chain('sr-front', node('stage', 77.0, Dk, 4.5), node('sl-mid', 72.0, Dk, 5.2), node('sl-round', 68.6, Dk, 7.4), node('wing-sl', 65.4, Dk, 7.9), node('sl-pass', 64.0, Dk, 9.3), node('sl-pass-w', 61.2, Dk, 9.3), node('sl-pass-s', 61.2, Dk, 4.6), 'stair-sl');   // (round the stairwell by the wall: the way went straight over its opening, x 61.8…63.2, z 5.3…8.7, and through its rail — the route check)
   // (the stage-right wing stores Act Two's risers and cases: the dock wing at 88.5, 6.7 was inside the strings' riser)
-  chain('wing-sr', node('dock-wing', 87.8, Dk, 5.7)); chain('wing-sr', node('sr-up', 88.6, Dk, 9.4), node('prop-table-sr', 89.4, Dk, 10.6));
+  chain('wing-sr', node('dock-wing', 90.2, Dk, 6.6));   // (J12: was 87.8, 5.7 — inside the Act One set's piece parked in the wing; now by the dock's opening) chain('wing-sr', node('sr-up', 88.6, Dk, 9.4), node('prop-table-sr', 89.4, Dk, 10.6));
   chain('stair-sr', node('prompt-desk', 89.25, Dk, 2.6)); chain('sr-p1', 'prompt-desk'); UND_FACE['prompt-desk'] = -Math.PI / 2;   // behind the desk (x 87.64…88.74: she stood inside it), facing the stage over it
   chain('sl-round', node('sl-qc', 69.0, Dk, 3.0), node('quick-change', 68.45, Dk, 1.0));
   { const r = GHOST.list[2], back = (P, from) => { const dx = P.x - from[0], dz = P.z - from[2], l = Math.hypot(dx, dz) || 1; return [P.x - dx / l * 0.45, Dk, P.z - dz / l * 0.45]; };   // the ghost light's stand: where it is set and where it is struck (he stands behind it)
@@ -25048,8 +25048,8 @@ function undPersonCompile(p, i, from) {                           // from: { t0,
 // A shared place: each of the people who use it gets a spot of her own in it (a sunflower's spiral over the place's ellipse,
 // rx × rz m), in the order of the file; [dx, dz] or null
 const UND_BAND_LINE = ['keys1', 'vivienne', 'dot', 'tiny', 'bassist', 'keys2'];
-const UND_SPREAD = { stage: [4.6, 2.3], foyer: [4.0, 1.4], 'green-room': [1.8, 1.1], 'chorus-a': [1.6, 0.9], 'chorus-b': [1.6, 0.9], corridor: [3.0, 0.12], 'lower-corridor': [3.0, 0.12],
-  'wing-sl': [1.2, 2.0], 'wing-sr': [1.2, 2.0], 'dock-wing': [1.4, 2.2], catering: [1.0, 0.7], 'fly-rail': [0.15, 1.6], 'prop-table-sl': [0.5, 0.4], 'prop-table-sr': [0.5, 0.4],
+const UND_SPREAD = { stage: [4.6, 2.3], foyer: [4.0, 1.4], 'green-room': [1.8, 1.1], 'chorus-a': [1.6, 0.3], 'chorus-b': [1.6, 0.3], corridor: [3.0, 0.12], 'lower-corridor': [3.0, 0.12],
+  'wing-sl': [1.2, 2.0], 'wing-sr': [1.2, 2.0], 'dock-wing': [0.6, 1.2], catering: [1.0, 0.7], 'fly-rail': [0.15, 1.6], 'prop-table-sl': [0.5, 0.4], 'prop-table-sr': [0.5, 0.4],
   'quick-change': [0.5, 0.5], 'production-office': [0.8, 0.7], wardrobe: [1.0, 0.7], 'box-office': [0.45, 0.15], 'merch-foyer': [0.8, 0.4], 'bar-hr': [0.9, 0.5], 'bar-hl': [0.9, 0.5], 'prompt-desk': [0.4, 0.4] };
 let UND_SLOTS = null;
 function undSpot(where, id) {
@@ -26076,9 +26076,15 @@ const CLOCK_API = {
 // (a ray at the scene's visible meshes: the grid also holds invisible edges), and a door — one of THE DOORS, or a leaf drawn —
 // opens for her, so it is counted apart. → { segs, crossings, doors, list }
 function undDayCrossings() {
-  const meshes = []; scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh) meshes.push(o); });
-  const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  // (J12: what a body walks into — not another body (the company and the crew are posed where they stand: the check found its own
+  // people from the stalls), and the stage's set counted whether or not the camera is inside to see it (THE UNDERSTUDY'S SCENERY
+  // hides it from outside: userData.gateHidden, still solid, as the collision grid keeps it))
+  const meshes = []; scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh) { for (let q = o; q; q = q.parent) if (q.userData && q.userData.body) return; meshes.push(o); } });
+  const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible && !(q.userData && q.userData.gateHidden)) return false; return true; };
   const rc = new THREE.Raycaster(), O = new THREE.Vector3(), Dv = new THREE.Vector3();
+  rc.layers.enableAll();                                            // (J12: the Van Wezel's backstage, basement and set are drawn only from inside it — layer 31 from
+                                                                    // anywhere else, BACKSTAGE's gate — and a raycaster tests layer 0 only: the check passed from house 1
+                                                                    // and failed from the stalls. It tests every layer now: the same answer wherever the camera is)
   let segs = 0, doors = 0, onCrewWay = 0; const list = [], seen = new Set(), crewWay = new Set();
   try { if (vwCrew) for (const c of vwCrewPaths()) for (const v of c.pts) crewWay.add([v.x, v.y, v.z].map(q => q.toFixed(2)).join()); } catch (e) { /* no crew way built */ }
   for (const c of UDAY.people) for (const sg of undDayCheckSegs(c)) if (sg.pts) for (let j = 1; j < sg.pts.length; j++) {
@@ -33239,8 +33245,9 @@ const BUILDING_API = {
    LAG PASS's warm-up has found nothing left to compile and no texture left to send (perfWarmReady; its passes hurried while
    the card is up; at most SIDES.waitCap s). Walk mode comes back with a click to look round (pointer lock needs one).
    NOT LOADED: on the Midtown side nothing of The Understudy (assets/understudy/, its audio, its show, lighting, blocking,
-   choreography, costumes, crew-cast) is fetched — except the recorded movement clips Theatre 2's own company fetches when it is
-   first entered (t2pNeeds); on the Van Wezel side nothing of Hamilton's (assets/archive/hamilton/, the soundtrack probe). Both
+   choreography, costumes, crew-cast) is fetched — except what both sides' people share, though it lives in that folder: the
+   smooth body (assets/understudy/body/smooth-body.json: every production's company and crowd wear it) and the recorded movement
+   clips (assets/understudy/anim/: Theatre 2's company, the audiences; SIDES.allow); on the Van Wezel side nothing of Hamilton's (assets/archive/hamilton/, the soundtrack probe). Both
    buildings stay on both pages (the street must look right): the Van Wezel's hall model on the Midtown page, house 1's scan on
    the Van Wezel's (it is also Theatre 2's).
    An explicit ?production= (understudy, hamilton, hamilton-h1, none) is a fixed page: the portal is off and never bounces.
@@ -33251,7 +33258,11 @@ const SIDES = {
   commit: 1.2, walkHold: 3, waitCap: 45, offerFor: 25,
   // what each side must never fetch (the other side's production), and what Theatre 2's own company legitimately does
   forbid: { midtown: [/\/assets\/understudy\//, /\/assets\/audio\/understudy\//, /\/assets\/understudy-[a-z-]+\.json/], vw: [/\/assets\/archive\/hamilton\//, /hamilton-soundtrack/] },
-  allow: { midtown: [/\/assets\/understudy\/anim\/clips\.json$/] },
+  // SHARED, not the Understudy's production though they live in its folder (J12): the one smooth body every production's people
+  // wear (THE SMOOTH BODY: house 1's company and crowd, Theatre 2's) and the recorded movement clips (THE PEOPLE, LIFELIKE: Theatre
+  // 2's company, the audiences) — both sides legitimately fetch them; everything else under assets/understudy/ (its set and house
+  // dressing, its models and textures, its recordings, its show, light, blocking, choreography, costumes, crew) is the production's
+  allow: { midtown: [/\/assets\/understudy\/anim\/(clips\.json|ual-show-clips\.glb)$/, /\/assets\/understudy\/body\/smooth-body\.json$/] },
   remote: { 'v-vwham': { side: 'vw', label: `VW ${PRODUCTIONS.understudy.name}`, title: `${PRODUCTIONS.understudy.name} on the Van Wezel's stage, from its stalls`, at: () => VWHAM.view } },   // a view only the other side's page has
   P: { pend: null }, rec: PORTAL_IN, arriving: !!PORTAL_IN, placed: false, leaving: null, waitT: 0, crossMs: null, gate: '', crossings: 0, cancels: 0, offer: null, acc: 1, el: null, peek: null, marked: 0, lineAcc: 0,
 };
@@ -33460,7 +33471,7 @@ function sideOfferFor(item) {
 // ---- EACH FRAME
 function sideTick(dt) {
   if (window.MIDTOWN && !MIDTOWN.portal) {
-    MIDTOWN.portal = MIDTOWN.sides = SIDES_API;
+    MIDTOWN.portal = MIDTOWN.sides = SIDES_API; MIDTOWN.checkAll = checkAll;
     if (SIDES.on && SIDES.side === 'midtown' && MIDTOWN.vanWezel) {   // the Understudy's checks, on the side it is not loaded on: a clear pass-through
       for (const k of ['day', 'scenery']) if (!MIDTOWN.vanWezel[k]) MIDTOWN.vanWezel[k] = { notLoaded: true, check: () => sideNotLoaded(`vanWezel.${k}`) };
     }
@@ -33553,7 +33564,7 @@ function sideCheck() {
   }
   // 4. what this side fetched
   const R = sideReq(), S = SIDES.side;
-  if (S) line(!R.otherSide.length, `nothing of the other side's production fetched on ${SIDES.name[S]}'s page: ${R.n} requests, ${R.mb} MB decoded${R.otherSide.length ? ' — FETCHED: ' + R.otherSide.slice(0, 6).join(', ') : ''}${R.allowed.length ? ` (Theatre 2's company's own: ${R.allowed.join(', ')})` : ''}`);
+  if (S) line(!R.otherSide.length, `nothing of the other side's production fetched on ${SIDES.name[S]}'s page: ${R.n} requests, ${R.mb} MB decoded${R.otherSide.length ? ' — FETCHED: ' + R.otherSide.slice(0, 6).join(', ') : ''}${R.allowed.length ? ` (shared by both sides' people, not the production: ${R.allowed.join(', ')})` : ''}`);
   line(SIDES.on ? PRODUCTION && PRODUCTION.key === SIDE_PRODUCTIONS[S] : true, SIDES.on ? `the page's production is its side's: ${PRODUCTION ? PRODUCTION.key : 'none'} on ${SIDES.name[S]}${SIDES.rec ? ` (arrived through the portal: ${SIDES.rec.why}, ${SIDES.crossMs !== null ? (SIDES.crossMs / 1000).toFixed(1) + ' s, ' + SIDES.gate : 'card up'})` : ' (opened here: the game always opens at Midtown)'}` : `the portal is off on this page (?production=${PRODUCTION_Q || '—'}: a fixed page, it never bounces)`);
   const s = `sides: ${fails.length ? 'FAIL' : 'PASS'} — ` + notes.join(' · ');
   (fails.length ? console.warn : console.info)(s);
@@ -33565,6 +33576,60 @@ const SIDES_API = {
   get state() { return { on: SIDES.on, side: SIDES.side, production: PRODUCTION ? PRODUCTION.key : null, arrived: SIDES.rec ? { from: SIDES.rec.from, why: SIDES.rec.why, view: SIDES.rec.view, ms: SIDES.crossMs, gate: SIDES.gate, tl: SIDES.tl || null } : null, card: !!(SIDES.el && !SIDES.el.hidden), leaving: SIDES.leaving ? SIDES.leaving.to : null, pending: SIDES.P.pend ? { to: SIDES.P.pend.to, m: +SIDES.P.pend.d.toFixed(2), s: +SIDES.P.pend.t.toFixed(2) } : null, crossings: SIDES.crossings, cancels: SIDES.cancels, marked: SIDES.marked, keep: sideKeep(), clockOffset: +WCLK.off.toFixed(3), requests: sideReq() }; },
   line: side => sideLines(side || SIDES.side), lineOf: sideLineOf, sideOf, sideOfView, check: sideCheck, spec: SIDES,
 };
+// ---- EVERY CHECK AT ONCE (J12, 2026-12-22): MIDTOWN.checkAll() runs every check CLAUDE.md lists, and the sides' own, that applies to
+// what this page has loaded — the Midtown side (Hamilton in house 1: house1, its day and its audience), the Van Wezel side (The
+// Understudy: evenCheck, vanWezel.production, .day, .scenery) or both on a fixed page that has neither — one after another (a check
+// may move the camera or the show: each puts back what it moved), and returns ONE table, also printed with console.table. A check
+// that belongs to the other side's production is not called: its row says "not loaded on this side". lx.check wants the show
+// stopped (CLAUDE.md): with the show running its row says so (its result is still given). checkAll({ all: true }) adds every other
+// *.check() found on MIDTOWN (the houses' parts, the doors, the street…); checkAll({ only: ['show', 'portal'] }) runs those.
+const CHECK_ALL = [
+  ['show', 'both', M => M.show.check()], ['lx', 'both', M => M.lx.check()], ['actors', 'both', M => M.actors.check()], ['walls', 'both', M => M.walls.check()],
+  ['show.evenCheck', 'vw', M => M.show.evenCheck()], ['vanWezel', 'both', M => M.vanWezel.check()], ['vanWezel.production', 'vw', M => M.vanWezel.production.check()],
+  ['vanWezel.day', 'vw', M => M.vanWezel.day.check()], ['vanWezel.scenery', 'vw', M => M.vanWezel.scenery.check()],
+  ['theatre2', 'both', M => M.theatre2.check()], ['theatre2.show', 'both', M => M.theatre2.show.check()], ['theatre2.audience', 'both', M => M.theatre2.audience.check()],
+  ['house1', 'midtown', M => M.house1.check()], ['house1.day', 'midtown', M => M.house1.day.check()], ['house1.audience', 'midtown', M => M.house1.audience.check()],
+  ['building', 'both', M => M.building.check()], ['sound', 'both', M => M.sound.check()], ['houses', 'both', M => M.houses.check()], ['portal', 'both', M => M.portal.check()],
+];
+function checkSideLoaded() { return SIDES.on ? SIDES.side : VW_NATIVE ? 'vw' : H1_NATIVE ? 'midtown' : null; }
+function checkVerdict(r) {
+  if (r && typeof r === 'object') {
+    const s = String(r.summary || r.result || '');
+    if (typeof r.pass === 'boolean') return [r.pass ? 'PASS' : 'FAIL', s || JSON.stringify(r).slice(0, 300)];
+    if (typeof r.ok === 'boolean') return [r.ok ? 'PASS' : 'FAIL', s || JSON.stringify(r).slice(0, 300)];
+    if (Array.isArray(r.fails)) return [r.fails.length ? 'FAIL' : 'PASS', s || (r.fails.length ? r.fails.join(' · ') : (r.lines || r.notes || []).join(' · ')).slice(0, 4000)];
+    return [/\bFAIL/.test(s) ? 'FAIL' : /\bPASS/.test(s) ? 'PASS' : '?', s || JSON.stringify(r).slice(0, 300)];
+  }
+  const s = String(r); return [/\bFAIL/.test(s) ? 'FAIL' : /\bPASS/.test(s) ? 'PASS' : '?', s];
+}
+async function checkAll(opts = {}) {
+  const M = window.MIDTOWN, side = checkSideLoaded(), rows = [];
+  let list = CHECK_ALL.slice();
+  if (opts.all) {                                           // every other *.check() on MIDTOWN, two levels down
+    const have = new Set(list.map(c => c[0]));
+    for (const k of Object.keys(M)) { let o; try { o = M[k]; } catch (e) { continue; } if (!o || typeof o !== 'object' || o.isObject3D || k === 'THREE') continue;
+      if (typeof o.check === 'function' && !have.has(k)) list.push([k, 'both', MM => MM[k].check()]);
+      for (const j of Object.keys(o)) { let p; try { p = o[j]; } catch (e) { continue; } const n = `${k}.${j}`; if (p && typeof p === 'object' && !p.isObject3D && typeof p.check === 'function' && !have.has(n) && !list.some(c => c[0] === n)) list.push([n, 'both', MM => MM[k][j].check()]); } }
+  }
+  if (opts.only) list = list.filter(c => opts.only.includes(c[0]));
+  for (const [name, belongs, fn] of list) {
+    const t0 = performance.now();
+    if (belongs !== 'both' && belongs !== side) {
+      rows.push({ check: name, result: 'not loaded on this side', ms: 0, summary: `${belongs === 'vw' ? PRODUCTIONS.understudy.name + ' (the Van Wezel side)' : PRODUCTIONS.hamilton.name + ' in house 1 (the Midtown side)'} is not loaded on this page${SIDES.on ? ' — MIDTOWN.portal.go(\'' + belongs + '\')' : ''}` });
+      continue;
+    }
+    let verdict, summary;
+    try { const r = await fn(M); [verdict, summary] = checkVerdict(r); if (r && r.notLoaded) verdict = 'not loaded on this side'; }
+    catch (e) { verdict = 'ERROR'; summary = String(e && e.message || e); }
+    if (name === 'lx' && SHW.on) summary = '(the show is running: lx.check wants it stopped) ' + summary;
+    rows.push({ check: name, result: verdict, ms: Math.round(performance.now() - t0), summary: summary.slice(0, opts.long ? 4000 : 240) });
+  }
+  const bad = rows.filter(r => r.result === 'FAIL' || r.result === 'ERROR');
+  const out = { pass: !bad.length, side: side || 'none', production: PRODUCTION ? PRODUCTION.key : null, fails: bad.map(r => r.check), rows };
+  try { console.table(rows.map(r => ({ check: r.check, result: r.result, ms: r.ms }))); } catch (e) { /* no table here */ }
+  console.info(`checkAll: ${out.pass ? 'PASS' : 'FAIL'} — ${SIDES.on ? SIDES.name[side] + "'s side" : 'a fixed page'} (${out.production || 'no production'}): ${rows.filter(r => r.result === 'PASS').length} pass, ${rows.filter(r => r.result === 'not loaded on this side').length} not loaded on this side${bad.length ? ', FAIL: ' + bad.map(r => r.check).join(', ') : ''}`);
+  return out;
+}
 
 /* ---------------------------------------------------------------- THE HOUSES' TIMETABLE (every show as a clock)
    J2 of the plan "Hamilton alongside" (2026-12-21; Jack: each house has its own show times, and a house you are not in "doesnt
@@ -33997,6 +34062,10 @@ function h1Tick(dt) {
   if (window.MIDTOWN && !MIDTOWN.house1) MIDTOWN.house1 = HOUSE1_API;
   if (H1E.on && ready) h1Sound();                           // (J8: heard only in house 1)
   if (!H1E.on || !ready || !WCLK.ready || !SHW.d || SHW.loading || !LX.ready) return false;
+  // THE DRESS REHEARSAL behind the loading screen or the crossing's card (J12): a page that lands with the show on — the house open
+  // (the show at its top, paused) or mid-show — never had it (h1Land's call came before the company was built; the idle call wants
+  // the show stopped and nothing drawn), and its first Play or first entrances compiled the dressed company in a frame
+  if (H1R.on && !H1R.done && H1E.landed && ACT.ready && ACT.actors.length && (BOOT.on || SIDES.arriving) && typeof perfWarmReady === 'function') try { h1Rehearse(); } catch (e) { H1R.done = false; }
   const nowW = performance.now(), gapW = H1E.wall ? (nowW - H1E.wall) / 1000 : 0; H1E.wall = nowW;
   const real = urcReal(), rm = urcMin(real);
   let moved = false;
@@ -34177,6 +34246,7 @@ function h1State() {
     track: tr ? tr.id : null, title: tr ? tr.title : null, sec: tr ? +SHW.lt.toFixed(2) : null, playing: SHW.playing, announcement: ANN.on, interval: H1E.left !== null ? +H1E.left.toFixed(1) : null,
     houseLights: houseMats.length ? +(houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r)).toFixed(3) : null, ghost: GHOST.list && GHOST.list[0] ? !!GHOST.list[0].want : null,
     worklight: (r => r ? !!r.want : null)(WORKLIGHT.list.find(w => w.house === 1)),
+    rehearsed: H1R.on ? (H1R.done ? { ms: +H1R.ms.toFixed(1), at: +H1R.at.toFixed(1) } : false) : null,   // (THE DRESS REHEARSAL: done, how long, at which second of the page)
     table: { phase: a.phase, part: a.part, track: a.item ? a.item.id : null, sec: a.item ? +a.item.sec.toFixed(2) : null, P: Number.isFinite(a.P) ? +a.P.toFixed(2) : null, left: a.left !== null ? +a.left.toFixed(1) : null } };
 }
 
@@ -34388,7 +34458,12 @@ function h1Place(c, where, T) {
   const W = H1_WAYS, N = W.N, p = c.p, B = BACKSTAGE;
   if (where === 'room' && c.home) return { node: `${c.home.room}-in`, tail: [[c.home.x, B.floor, c.home.z]], face: c.home.face, room: true };
   const room = B.rooms.find(r => r.key === where);
-  if (room) { const s = h1RoomSpot(room, c); return { node: `${room.key}-in`, tail: s ? [[s.x, B.floor, s.z]] : [], face: s ? s.face : 0, room: true }; }
+  if (room) {
+    const s = h1RoomSpot(room, c); if (s) return { node: `${room.key}-in`, tail: [[s.x, B.floor, s.z]], face: s.face, room: true };
+    const cn = `c-${+((room.door.x0 + room.door.x1) / 2).toFixed(2)}`;   // (no spot left in the room: in the crossover by its door, on the rooms' side, one either side of it)
+    if (N.has(cn)) { const n = N.get(cn), L = H1D.users.get(room.key) || [], i = Math.max(0, L.indexOf(c.p.id) - (H1D.rooms.get(room.key) || []).length), o = (i % 2 ? -1 : 1) * (0.95 + 0.6 * Math.floor(i / 2)); return { node: cn, tail: [[n[0] + o, n[1], n[2] + 0.45]], face: 0 }; }
+    return { node: `${room.key}-in`, tail: [], face: 0, room: true };
+  }
   if (where === 'places') return h1WingPlace(c, T);
   let m = /^spot-(\d)$/.exec(where);
   if (m && OPS_S.spots[+m[1] - 1]) { const k = +m[1] - 1, o = h1OpsAt('spot', k); return { node: 'booth-in', tail: o ? [[o[0], boothSpec.floor, -17.2], o] : [], face: 0, hand: ['spot', k] }; }
@@ -34407,7 +34482,7 @@ const PI0 = Math.PI;
 const H1_PIT_IN = { keys2: ['pit-f1', null], guitar: ['pit-w1', [-4.2, 0.95]], vc: ['pit-w2', [-4.2, 2.55]], vln1: ['pit-f1', null], vln2: ['pit-mid', [-0.6, 1.25]], vla: ['pit-mid-e', [0.75, 0.9]],
   perc: ['pit-mid-e', [1.75, 1.15]], bass: ['pit-e1', [4.3, 0.6]], drums: ['pit-e2', [5.2, 1.9]] };
 // a shared stand (the deck, the crossover by the band's stair, the lobby): each person who uses it a spot of her own round it
-const H1_SPREAD = { 'deck-c': [1.6, 0.5], 'deck-c2': [1.2, 0.15], 'deck-dc': [1.2, 0.4], 'deck-hr': [0.6, 0.3], 'deck-hl': [0.6, 0.1], 'deck-us': [0.8, 0.4], 'corridor-band': [2.2, 0.3], 'corridor-mics': [1.4, 0.15], 'lobby-hm': [0.4, 0.4] };
+const H1_SPREAD = { 'prop-table-hr': [1.2, 0.15], 'prop-table-hl': [1.2, 0.15], 'deck-c': [1.6, 0.5], 'deck-c2': [1.2, 0.15], 'deck-dc': [1.2, 0.4], 'deck-hr': [0.6, 0.3], 'deck-hl': [0.6, 0.1], 'deck-us': [0.8, 0.4], 'corridor-band': [2.2, 0.3], 'corridor-mics': [1.4, 0.15], 'lobby-hm': [0.4, 0.4] };
 function h1Spread(where, c) {
   const S = H1_SPREAD[where]; if (!S) return null;
   const L = H1D.users.get(where) || [], k = L.indexOf(c.p.id); if (k < 0 || L.length < 2) return null;
@@ -34419,12 +34494,17 @@ function h1RoomSpot(room, c) {
   const R = H1D.rooms || (H1D.rooms = new Map());
   if (!R.has(room.key)) {
     const users = H1D.users.get(room.key) || [], taken = room.key === 'green' || room.key === 'wardrobe' ? Object.entries(CO_HOMES).filter(([k]) => k === room.key).flatMap(([, ids]) => ids) : [];
-    let s = coSpots(room, users.length + taken.length, true); if (s.length < users.length + taken.length) s = s.concat(coSpots(room, users.length + taken.length, true));
+    // (J12: a room the company's homes already fill — the wardrobe: two homes, four of the crew — had no spot left, or the same spot
+    // twice (the list was concatenated with itself), and its crew stood inside one another at its door. Now: the room's spots clear
+    // of the homes, then each spot's second place (the idle shift's, 0.4–0.9 m off, on the floor with a straight way to the door)
+    // where it is clear of every other; whoever is left over waits in the corridor by the door, spread along it — h1Place)
     const homes = CO.bodies.size ? [...CO.bodies.values()].filter(b => b.room === room).map(b => b.home) : [];
-    R.set(room.key, s.filter(q => !homes.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 0.6)));
+    const s = coSpots(room, users.length + taken.length + homes.length, true).filter(q => !homes.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 0.6));
+    for (const q of s.slice()) { if (s.length >= users.length) break; const t = { x: q.x2, z: q.z2, face: q.face2, x2: q.x2, z2: q.z2, face2: q.face2 }; if ([...s, ...homes].every(o => Math.hypot(o.x - t.x, o.z - t.z) >= 0.5)) s.push(t); }
+    R.set(room.key, s);
   }
   const L = R.get(room.key), users = H1D.users.get(room.key) || [], k = Math.max(0, users.indexOf(c.p.id));
-  return L.length ? L[k % L.length] : null;
+  return k < L.length ? L[k] : null;
 }
 // THE BOOTH'S OPERATORS' places (their feet, world): a spot operator's, or the desk's lighting (0) and sound (1) operator's
 function h1OpsAt(kind, k) {
@@ -35594,18 +35674,18 @@ function mdaCheck(H) {
   const seatsSold = new Set(plan.people.map(p => p.seat));
   line(seatsSold.size === plan.people.length, `${plan.sold} sold of ${S.length} (${(plan.fill * 100).toFixed(1)} %, ${plan.people.filter(p => p.kid).length} children's heights), no seat sold twice; ${plan.late} not seated two minutes before the curtain`);
   const E = H.events(perf), T = H.sampleTimes(E), rows = [];
-  let inWall = 0, pairs = 0, stood = 0, wallAt = '';
+  let inWall = 0, pairs = 0, stood = 0, wallAt = ''; const pairAt = [];
   for (const [label, t] of T) {
     const c = mdaCounts(H, plan, t), pts = [];
-    for (const p of plan.people) { const g = mdaWhere(p, t); if (!g || g.k === 2) continue; let x, y, z; if (g.k === 1) { x = g.x; y = g.y; z = g.z; } else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, vwAudLat(p, s), MDA_O); x = MDA_O.x; y = MDA_O.y; z = MDA_O.z; } pts.push([x, y, z]); }
+    for (const p of plan.people) { const g = mdaWhere(p, t); if (!g || g.k === 2) continue; let x, y, z; if (g.k === 1) { x = g.x; y = g.y; z = g.z; } else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, vwAudLat(p, s), MDA_O); x = MDA_O.x; y = MDA_O.y; z = MDA_O.z; } pts.push([x, y, z, p, g.k]); }
     stood += pts.length;
     for (const [x, y, z] of pts) { const f = rayDown(x, y + 0.4, z); let w = f === null || Math.abs(f - y) > 0.25; for (const hh of [1.0, 1.5]) for (let a = 0; a < 8 && !w; a++) if (rayH(x, y + hh, z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.1) < 0.1) w = true; if (w) { inWall++; wallAt = wallAt || ` (${label} at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`; } }
-    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i][0] - pts[j][0], pts[i][2] - pts[j][2]) < 0.2 && Math.abs(pts[i][1] - pts[j][1]) < 0.5) pairs++;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i][0] - pts[j][0], pts[i][2] - pts[j][2]) < 0.2 && Math.abs(pts[i][1] - pts[j][1]) < 0.5) { pairs++; if (pairAt.length < 4) pairAt.push(`${label} at (${pts[i][0].toFixed(2)}, ${pts[i][2].toFixed(2)}): ${pts[i][4] === 1 ? 'standing' : 'walking'} and ${pts[j][4] === 1 ? 'standing' : 'walking'}${pts[i][3].party !== undefined && pts[i][3].party === pts[j][3].party ? ', one party' : ''}`); }
     rows.push(`${label}: seated ${c.seated}, in the house ${c.house}, the lobby ${c.lobby}, outside ${c.out}, not yet ${c.notYet}, gone ${c.gone}`);
   }
   keep.forEach(([e, u, w]) => { if (e.leaves) snap(e, u); else { e.u = u; curtainShape(e); } e.want = w; });   // (the doors as they were: people only pass them open)
   line(!inWall, `${stood} people on their feet at ${T.length} moments: ${inWall} inside a wall or off the floor (0.1 m round at 1.0 and 1.5 m)${wallAt}`);
-  line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them`);
+  line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them${pairAt.length ? ' (' + pairAt.join('; ') + ')' : ''}`);
   const seat2 = mdaCounts(H, plan, -120), out = mdaCounts(H, plan, E.out - 1);
   line(seat2.seated >= plan.sold * 0.97 && out.seated + out.house + out.lobby + out.out === 0, `two minutes before the curtain ${seat2.seated} / ${plan.sold} seated; at the house lights out ${out.seated + out.house + out.lobby + out.out} left in the building or on Broadway`);
   // 4. by the clock: a landing equals playing up to it (the plan stepped a frame at a time over a minute, the bodies posed)
@@ -36204,8 +36284,14 @@ async function sopMeasure(places = SOP_PLACES) {
   const plain = sopSpectrum(await sopRender(Object.assign({}, SOP_OFF, { dir: 1 }), burst, 3.8), 0.4, 1.55);
   const clip = await sopItemClip().catch(() => null), clipPlain = clip ? sopSpectrum(await sopRender(Object.assign({}, SOP_OFF, { dir: 1 }), clip.buf, 4.2), 0.2, 3.9) : null;
   const rows = [];
+  // (J12: measured with the Van Wezel's doors in a known state — every one shut, but the one a place names open — not as the evening
+  // has them: with the house open its audience holds the stalls and street doors open, and the check failed from 19:00 to the
+  // curtain, the side foyer as loud shut as open and the street 29 dB down. The doors are put back as they were after each place)
+  const Dall = sopDoors(), every = [...new Set([...Dall.stalls, ...Dall.street, ...Dall.stairs, ...Dall.passC, ...Dall.passL, ...Dall.booth, ...Dall.lower, ...[...Dall.room.values()], Dall.lounge, Dall.mech, Dall.trap].filter(Boolean))];
   for (const [name, [x, y, z, doors]] of places) {
-    const { zone, t } = sopAt(x, y, z, doors), out = await sopRender(t, burst, 3.8), s = sopSpectrum(out, 0.4, 1.55);
+    const was = every.map(e => e.u); every.forEach(e => { e.u = 0; });
+    let zone, t; try { ({ zone, t } = sopAt(x, y, z, doors)); } finally { every.forEach((e, i) => { e.u = was[i]; }); }
+    const out = await sopRender(t, burst, 3.8), s = sopSpectrum(out, 0.4, 1.55);
     const tail = sopSpectrum(out, 1.65, 1.75).level;
     const row = { place: name, zone: zone.zone + (zone.sub ? '/' + zone.sub : '') + (zone.room ? '/' + zone.room : ''), dB: +(s.level - plain.level).toFixed(1), wet: +(tail - s.level).toFixed(1), b100: +(s.b100 - plain.b100).toFixed(1), b1k: +(s.b1k - plain.b1k).toFixed(1), b5k: +(s.b5k - plain.b5k).toFixed(1), centroid: s.centroid, rt: sopDecay(out, 1.6) };
     if (clip) { const c = sopSpectrum(await sopRender(t, clip.buf, 4.2), 0.2, 3.9); row.item = { dB: +(c.level - clipPlain.level).toFixed(1), centroid: c.centroid }; }
