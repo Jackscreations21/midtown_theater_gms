@@ -2818,3 +2818,22 @@ include the place a failure would show — the corridor behind the house, not on
 - **A flown piece's keys spread over its whole slot fly it at a crawl.** Every fly run in the changeover was keyed across its
   slot (13.5 m in 60–120 s: 0.12–0.23 m/s). `api.flyRuns` in scenery.js re-keys each run to a real fly speed (peak 0.8–1.2 m/s)
   where it was in the order — out leaves when it did, in lands when it did — so seeks stay pure.
+
+## From the real clock (2026-12-21; the owner: "the time you have skipped foward resets at real 12. and the games clock sycs to the real one")
+
+- **A day built as a window has no state outside it.** The day clock ran from 200 minutes before the curtain to 36 after the
+  bows; everything else was a clamp at one end. Opened at 03:00 (mb clamped at 200) the stage showed the bows' scenery lamps lit
+  and the LED wall up, because "the show's lamps out" (`undNightShut`) was written for the night's phase only. Once the clock is
+  the real one every hour is reachable: sweep all 24 (`day.realNow('HH:00')`, read the state) and look at the dark ones.
+- **A jump must set the house as well as the clocks.** `undDayJump` into the show from a page that had never reached places
+  started the show to an empty house, and the day's events between the old clock and the new fired at once (`cross()` from 200
+  to 0: the line-up, so 32 people queued on Broadway mid-show). The same in schedule mode's late join, and a jump into the night
+  past the house going home left 1,600 seated at 21:00. A landing now seats the house (`undDayHouseAt(0)`) when nobody is in,
+  and clears it past 9 minutes after.
+- **`vanWezel.check()`'s route ends on a set piece when the stage is as the bows left it** (y 2.912, the stage 2.557: FAIL).
+  It passes on a set stage (18:30: PASS). A page opened at night or in the morning before the reset now shows last night's
+  stage, so run that check at a time the stage is set, or after "Set: Before the show".
+- **"Back to real time" while the curtain holds would start the show** (real time is past the curtain): the button is hidden
+  while it holds. And what is kept for a reload is the offset from before the hold, so a reload lands where the evening would be.
+- **Test a clock change with the clock injected, not by waiting**: `?clock=2026-12-21T23:59:40` on load, or
+  `MIDTOWN.vanWezel.day.realNow('23:59:40')`; it runs on at 1× from there, so midnight comes in 20 real seconds.
