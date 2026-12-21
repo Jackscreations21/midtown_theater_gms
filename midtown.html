@@ -24255,7 +24255,7 @@ function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
     if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.dayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { for (const r of UDLX.touched) lxSet(r.unit, { level: 0 }, 0); UDLX.touched = new Set(); UDLX.key = ''; lxFlush(); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.dayWrapped = true; }   // (the rig's own check finds the day's channel check's lamp up: it goes out first)
-    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; } }; }
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get moves() { return (USC.moves || []).map(x => ({ id: x.m.id, t0: x.t0, t1: x.t1, fly: x.fly, who: x.who })); }, get plan() { const P = USC.planAM; return P ? [...P.jobs].map(([c, L]) => [c.p.id, L.map(j => [j.x.m.id, j.x.t0, j.x.t1])]) : null; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
   undNightPhase();                                                 // THE UNDERSTUDY'S NIGHT: from the end of the bows the day runs on past the show
@@ -25021,8 +25021,23 @@ function undScenBuild() {
 // the day's checks. The deck crew are walked from their wing spots to the pieces and back by THE CHANGEOVER's crew code (am: the
 // day's pose is where they start and end); the fly crew haul at their rail (their day pose). A stage already set (`USC.dirty`
 // false): the same crew walk the same pieces where Act One has them, hands on each, checking — nothing moves.
-const UND_RESET = { from: 173.5, to: 156.5, lead: 60, quick: 90, hang: 70, fly: 25,   // the day clock's minutes before curtain the reset runs over (17: the changeover's 900 s and a minute's walk each end, so every piece at the interval's own pace); a reset before a Play, s; the last seconds of the changeover (reversed) re-hang the truss and fly it out
+const UND_RESET = { from: 173.5, to: 161, lead: 12, dwell: 12, quick: 90, hang: 70, fly: 8,   // the day clock's minutes before curtain the reset runs over (12.5: only the changeover's working seconds, undResetSpan, at its own pace, and `lead` s to walk out to the first pieces); a reset before a Play, s; the last seconds of the changeover (reversed) re-hang the truss and fly it out
   crew: ['carp', 'asm-sl', 'asm-sr', 'deck-1', 'deck-2', 'deck-3', 'deck-4', 'props', 'props-2', 'lx-deck', 'snd-a2', 'local-1', 'local-2', 'local-3', 'local-4', 'local-5', 'local-6', 'fly-1', 'fly-2'] };   // (all in by the call: assets/understudy-crew-cast.json's arrivals, 180…176.5)
+// THE MORNING RESET'S CLOCK (2026-12-20, the owner: "when i did skip to techs resets the stage the techs just like stood in the
+// wings and did nothing"): the interval's 900 s end in ~3 minutes where nothing on the deck moves (the last piece is home by ~721 s),
+// and run backwards that dead stretch, with a minute's lead, came FIRST — four real minutes of the crew standing in the wings after
+// the Skip. The morning plays only the working span (undResetSpan: 0 … the last piece's, or the pit lift's, end), from `lead` s
+// before it, at the interval's own pace (faster only if the span outgrows the window): T at mb, and the window's T at its ends.
+function undResetSpan() {
+  if (USC.span && USC.span.for === USC.moves) return USC.span;
+  let hi = 0; for (const x of USC.moves || []) if (x.t1 !== null) hi = Math.max(hi, x.t1);
+  const L = USC.api && USC.api.lift; if (L && L.up) hi = Math.max(hi, L.up[1] + 6);
+  if (!(hi > 0)) hi = 900;
+  const R = UND_RESET, top = Math.min(900, hi + R.lead), len = (R.from - R.to) * 60, rate = Math.max(1, top / len);
+  return (USC.span = { for: USC.moves, hi, top, rate, lo: top - len * rate });
+}
+function undResetT(mb) { const S = undResetSpan(); return S.top - (UND_RESET.from - mb) * 60 * S.rate; }
+function undResetMb(T) { const S = undResetSpan(); return UND_RESET.from - (S.top - T) / S.rate / 60; }
 // a reset hand's own wait in the wings (the interval's wing spots, UND_SCEN.wing: clear of the stores in both sets), the two sides
 // in turn; the fly crew at their rail → { where, at, face, fly }
 function undResetSpot(id) {
@@ -25045,9 +25060,9 @@ function undScenWant() {
   if (VW_NATIVE && undNightOn() && !SHW.on) return { s: USC.dirty ? 'bows' : 'preshow' };
   if (VW_NATIVE && !undShowRunning() && UDAY.built && UDAY.phase !== 'after') {   // THE MORNING RESET (above): am, the day's pose at its ends; check, a set stage walked
     const R = UND_RESET, mb = UDAY.mb, win = mb <= R.from && mb > R.to;
-    // the window's seconds (R.from → R.to) on the changeover's clock, run backwards, with R.lead s at each end where no piece moves
-    // (the crew walk from their wing spots to the first pieces, and home from the last): T −lead … 900 + lead
-    const T = -R.lead + THREE.MathUtils.clamp((mb - R.to) / (R.from - R.to), 0, 1) * (900 + 2 * R.lead), ip = THREE.MathUtils.clamp(T / 900, 0, 1);
+    // the window's seconds on the changeover's clock, run backwards: its working span only (undResetSpan, above)
+    if (win && USC.api && (!USC.moves || !USC.moves.length)) undScenSample();
+    const T = win ? undResetT(mb) : 0, ip = THREE.MathUtils.clamp(T / 900, 0, 1);
     if (USC.dirty) { if (mb > R.from) return { s: 'bows' }; if (win) return { s: 'intermission', ip, T, rev: true, am: true, d: -mb * 60 }; return { s: 'preshow' }; }
     if (win) return { s: 'preshow', ip, T, rev: true, am: true, check: true, d: -mb * 60 };
   }
@@ -25089,7 +25104,7 @@ function undScenTick(dt) {
   if (W.s === 'trussFall') { A._falling = false; A.setTrussFall(W.u); if (W.u >= 1 && USC.fallen !== true) { USC.fallen = true; moved = true; } else if (W.u < 1) USC.fallen = false; }
   if (W.s === 'intermission' && W.rev && Math.abs(W.ip - USC.ip) > 1e-5) {   // THE RESET's last seconds: the fallen truss hoisted back up on its chains (the fall backwards, slowly), then flown out to its trim
     const T = W.ip * 900, R = UND_RESET;
-    if (T < R.hang) { A.setTrussTrim(T < R.fly ? 7.4 + (3.4 - 7.4) * (T / R.fly) : 3.4); A.setTrussFall(T < R.fly ? 0 : (T - R.fly) / (R.hang - R.fly)); } else if (USC.ip >= 0 && USC.ip * 900 < R.hang) A.setTrussFall(1);
+    if (T < R.hang) { const uf = THREE.MathUtils.clamp(T / R.fly, 0, 1); A.setTrussTrim(T < R.fly ? 7.4 + (3.4 - 7.4) * uf * uf * (3 - 2 * uf) : 3.4);   /* (2026-12-20, "the flys move very slow": 4 m in 8 s, a smooth start and stop — was 25 s, linear) */ A.setTrussFall(T < R.fly ? 0 : (T - R.fly) / (R.hang - R.fly)); } else if (USC.ip >= 0 && USC.ip * 900 < R.hang) A.setTrussFall(1);
   }
   if (W.s === 'intermission' && Math.abs(W.ip - USC.ip) > 1e-5) { A.intermissionProgress = W.ip; USC.ip = W.ip; if (Math.abs(W.ip - USC.lastCol) > UND_SCEN.reCollide) moved = true; }
   if (moved) { USC.lastCol = USC.ip; colliderStale(); }
@@ -25182,6 +25197,16 @@ function undScenPlan(am) {                                         // am: THE MO
   if (am) USC.planAM = plan; else USC.plan = plan;
   return plan;
 }
+// THE MORNING CHECK's walk for one hand (cached per plan): from her wing spot to each of her pieces in the reset's order (its last
+// window first), a dwell at each, home again → { segs: [{ t0, t1, a, b, walk, len, d0, face }], end } in seconds of the window
+function undChkRoute(c, L, home, P) {
+  if (c.chk && c.chk.plan === USC.planAM) return c.chk;
+  const segs = [], v = UND_SCEN.walk, D = UND_RESET.dwell; let t = 0.5, d = 0, at = home.slice();
+  const walk = b => { const len = Math.hypot(b[0] - at[0], b[2] - at[2]); if (len < 0.05) return; const dur = Math.max(1, 1.5 * len / v); segs.push({ t0: t, t1: t + dur, a: at.slice(), b: b.slice(), walk: true, len, d0: d }); t += dur; d += len; at = b.slice(); };
+  for (const j of [...L].sort((a, b) => b.x.t1 - a.x.t1)) { const r = P(j, j.x.t0); walk(r.at); segs.push({ t0: t, t1: t + D, a: at.slice(), face: r.face, walk: false, d0: d }); t += D; }
+  walk(home);
+  return (c.chk = { plan: USC.planAM, segs, end: t });
+}
 // where a body stands for job j at T: behind the piece as it goes (pushing it), two a little apart; facing its way
 function undScenAt(j, T, rev) {
   const x = j.x, q = uscAt(x, T), a = uscAt(x, Math.max(x.t0, T - 1)), b = uscAt(x, Math.min(x.t1, T + 1));
@@ -25203,23 +25228,32 @@ function undScenCrew(W) {
   if (!on) { for (const c of crew) c.change = false; return; }
   if (!USC.moves || !USC.moves.length) { undScenSample(); USC.plan = null; USC.planAM = null; }
   if (am ? !USC.planAM : !USC.plan) undScenPlan(am);
-  const T = Number.isFinite(W.T) ? W.T : W.ip * 900, Tlo = am ? -UND_RESET.lead : 0, Thi = am ? 900 + UND_RESET.lead : 900, vis = !!(vwBack && vwBack.shown), J = (am ? USC.planAM : USC.plan).jobs;
+  const T = Number.isFinite(W.T) ? W.T : W.ip * 900, Tlo = am ? undResetSpan().lo : 0, Thi = am ? undResetSpan().top : 900, vis = !!(vwBack && vwBack.shown), J = (am ? USC.planAM : USC.plan).jobs;
   const P = (j, t) => undScenAt(j, chk ? j.x.t0 : t, W.rev);              // (checking: the piece where Act One has it — it does not move)
   const dd = am ? (Number.isFinite(W.d) ? W.d : undDayD()) : 0;
   let wi = 0;
   for (const [c, L] of J) {
     const fly = /^fly-/.test(c.p.id), ri = wi++;
     if (!L.length && !fly) continue;                                       // not needed: the day has her
-    if (am && fly) { c.change = false; continue; }                         // (the morning: the fly crew are the day's, at their rail)
+    if (am && fly && chk) { c.change = false; continue; }                  // (a set stage: nothing flies; the fly crew are the day's, at their rail)
     let at, face = Math.PI, speed = 0, dist = 0, work = false;
     // her place before her first piece and after her last: the interval's wing spot; the morning's, where the day has her (her own
     // wing spot, UND_RESET_SPOT: she walked there from the stage door) — so nothing jumps where the day hands her over
     const home = am ? (() => { const o = undPersonPose(c, dd); return [o.x, o.y, o.z]; })() : null;
     const wingPt = side => home ? home.slice() : (() => { const w = UND_SCEN.wing[side]; return [w[0] + (side === 'sr' ? 1 : -1) * 0.5 * Math.floor((ri % 8) / 4), VWS.deck, w[2] + 0.55 * (ri % 4)]; })();
     if (fly) {                                                             // at the rail; hauling while a flown piece of hers moves
-      at = [UND_SCEN.rail[0], VWS.deck, UND_SCEN.rail[2] + (c.p.id === 'fly-2' ? 0.7 : -0.3)]; face = -Math.PI / 2;
+      at = am ? home : [UND_SCEN.rail[0], VWS.deck, UND_SCEN.rail[2] + (c.p.id === 'fly-2' ? 0.7 : -0.3)]; face = -Math.PI / 2;   // (the morning: at her own place at the rail, where the day put her)
       work = USC.moves.some(x => x.fly && x.who.includes(c.p.id) && T >= x.t0 && T <= x.t1);
       if (L.length) { /* (the plan never gives the fly crew deck work) */ }
+    } else if (chk) {
+      // A SET STAGE CHECKED (the morning, nothing to reset): her pieces in the reset's order, where Act One has them, walked one after
+      // another at a walk, UND_RESET.dwell s of hands on each — out of the wing at once, not on the changeover's slow clock
+      // (2026-12-20, the owner: they "stood in the wings and did nothing"); back to her wing spot after the last
+      const R = undChkRoute(c, L, home, P), tau = (Thi - T) / undResetSpan().rate;
+      if (tau <= 0 || tau >= R.end) { c.scen = { T, p: home.slice() }; c.change = false; continue; }
+      const g = R.segs.find(q => tau < q.t1) || R.segs[R.segs.length - 1], u = THREE.MathUtils.clamp((tau - g.t0) / Math.max(1e-6, g.t1 - g.t0), 0, 1);
+      if (g.walk) { const e = u * u * (3 - 2 * u); at = [g.a[0] + (g.b[0] - g.a[0]) * e, g.a[1] + (g.b[1] - g.a[1]) * e, g.a[2] + (g.b[2] - g.a[2]) * e]; speed = g.len / (g.t1 - g.t0) * 6 * u * (1 - u); dist = g.d0 + g.len * e; face = Math.atan2(g.b[0] - g.a[0], g.b[2] - g.a[2]); }
+      else { at = g.a.slice(); face = g.face; work = true; dist = g.d0; }
     } else {
       const cur = L.find(j => T >= j.x.t0 && T <= j.x.t1);
       if (cur) { const r = P(cur, T); at = r.at; face = r.face; speed = chk ? 0 : Math.min(1.6, r.speed); dist = chk ? ri * 0.37 : r.dist; work = speed < 0.15; }
@@ -25230,12 +25264,13 @@ function undScenCrew(W) {
         const A0 = last ? P(last, last.x.t1).at : null, B0 = next ? P(next, next.x.t0).at : null;
         const from = A0 || wingPt(B0 && B0[0] < 77 ? 'sl' : 'sr'), to = B0 || wingPt(from[0] < 77 ? 'sl' : 'sr');
         const t0 = last ? last.x.t1 : Tlo, t1 = next ? next.x.t0 : Thi, d = Math.hypot(to[0] - from[0], to[2] - from[2]);
-        const go = Math.max(0.1, Math.min(Math.max(1, d / UND_SCEN.walk), t1 - t0)), s0 = next ? t1 - go : t0, k = THREE.MathUtils.clamp((T - s0) / go, 0, 1);
+        const go = Math.max(0.1, Math.min(Math.max(1, d / UND_SCEN.walk), t1 - t0)), s0 = next ? t1 - go : am ? Math.max(t0, t1 - go) : t0, k = THREE.MathUtils.clamp((T - s0) / go, 0, 1);   // (the morning: out of the wing at once to her first piece, there before it moves — not standing in the wing: the owner)
         at = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k];
         speed = k > 0 && k < 1 ? d / go : 0; dist = (W.rev ? -k : k) * d + ri * 0.37;
         face = speed > 0 || d > 0.1 ? Math.atan2(to[0] - from[0], to[2] - from[2]) + (W.rev ? Math.PI : 0) : Math.PI;   // (run backwards she walks from `to` to `from`: faced that way)
         if (speed === 0 && !next) face = to[0] < 77 ? Math.PI / 2 : -Math.PI / 2;   // in the wing, facing the stage
         if (speed === 0 && next && last) work = true;                        // between two pieces close together: hands busy (unclamping, coiling)
+        if (am && speed === 0 && last && !next && k <= 0) { work = true; const r = P(last, last.x.t1); face = r.face; }   // (the morning: at her first piece before it goes, hands on it, facing it)
         if (am && speed === 0 && ((!next && k >= 1) || (!last && k <= 0))) { c.scen = { T, p: home.slice() }; c.change = false; continue; }   // (the morning: at her wing spot, the day's own pose — its facing, its business)
       }
     }
@@ -25384,12 +25419,12 @@ function undScenCheck() {
     const crew = UDAY.people.filter(c => c.p.kind === 'crew'), keep = UDAY.people.map(c => c.scen);
     // (2026-12-20) and THE MORNING RESET's the same way, on its own crew, and each body's longest step in a second in both (a pop)
     const stepper = () => { const prev = new Map(); let w = { d: 0 }; return { see(T) { for (const c of crew) { const p = c.scen && c.scen.p; if (!p) continue; const q = prev.get(c); if (q) { const d = Math.hypot(p[0] - q[0], p[2] - q[2]); if (d > w.d) w = { d: +d.toFixed(2), who: c.p.id, T }; } prev.set(c, p.slice()); } }, get worst() { return w; } }; };
-    const R = UND_RESET, amW = T => { const mb = R.to + (T + R.lead) / (900 + 2 * R.lead) * (R.from - R.to); return { s: 'intermission', ip: THREE.MathUtils.clamp(T / 900, 0, 1), T, rev: true, am: true, d: -mb * 60 }; };
+    const SP = undResetSpan(), amW = T => { const mb = undResetMb(T); return { s: 'intermission', ip: THREE.MathUtils.clamp(T / 900, 0, 1), T, rev: true, am: true, d: -mb * 60 }; };
     hands.am = { moving: 0, attended: 0, worst: {} };
     for (const am of [false, true]) {
       const H = am ? hands.am : hands, st = stepper();
       for (const c of crew) c.scen = null;
-      for (let T = am ? -R.lead : 0; T <= (am ? 900 + R.lead : 900); T += 1) {
+      for (let T = am ? Math.floor(SP.lo) : 0; T <= (am ? SP.top : 900); T += 1) {
         undScenCrew(am ? amW(T) : { s: 'intermission', ip: T / 900 }); st.see(T);
         if (T < 0 || T > 900) continue;
         for (const x of USC.moves) {
