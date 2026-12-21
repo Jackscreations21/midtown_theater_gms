@@ -94,7 +94,7 @@
    }
   }
  },
- "trackNote": "`track` everywhere in this file is an item id of assets/understudy-show.json. THE UNDERSTUDY'S EVENING (midtown.html, undShow) names its compiled tracks act-NN ('1-01' ... '2-16') and adds the item ids to the lookup only after the compile, so a file read by showCompile or the actors' loader needs these ids mapped first: trackIds is that map.",
+ "trackNote": "`track` everywhere in this file is an item id of assets/understudy-show.json. THE UNDERSTUDY'S EVENING (midtown.html, undShow) names its compiled tracks act-NN ('1-01' ... '2-19') and adds the item ids to the lookup only after the compile, so a file read by showCompile or the actors' loader needs these ids mapped first: trackIds is that map.",
  "trackIds": {
   "und-01": "1-01",
   "und-02": "1-02",
@@ -105,31 +105,39 @@
   "und-spoken-act1-scene3": "1-07",
   "und-spoken-act1-scene4": "1-08",
   "und-05": "1-09",
-  "und-spoken-act1-scene5": "1-10",
-  "und-06": "1-11",
-  "und-spoken-act1-scene6": "1-12",
-  "und-07": "1-13",
-  "und-spoken-act1-scene7": "1-14",
-  "und-08": "1-15",
-  "und-spoken-act1-scene8": "1-16",
-  "und-09": "1-17",
-  "und-spoken-act1-scene9": "1-18",
+  "und-spoken-act1-scene4b": "1-10",
+  "und-spoken-act1-scene5": "1-11",
+  "und-06": "1-12",
+  "und-spoken-act1-scene5b": "1-13",
+  "und-spoken-act1-scene6": "1-14",
+  "und-07": "1-15",
+  "und-spoken-act1-scene6b": "1-16",
+  "und-spoken-act1-scene7": "1-17",
+  "und-08": "1-18",
+  "und-spoken-act1-scene7b": "1-19",
+  "und-spoken-act1-scene8": "1-20",
+  "und-09": "1-21",
+  "und-spoken-act1-scene8b": "1-22",
+  "und-spoken-act1-scene9": "1-23",
   "und-spoken-act2-scene1": "2-01",
   "und-10": "2-02",
-  "und-11": "2-03",
-  "und-12": "2-04",
-  "und-spoken-act2-scene2": "2-05",
-  "und-13": "2-06",
-  "und-14": "2-07",
-  "und-spoken-act2-scene3": "2-08",
-  "und-15": "2-09",
-  "und-spoken-act2-scene4": "2-10",
-  "und-16": "2-11",
-  "und-17": "2-12",
-  "und-18": "2-13",
-  "und-spoken-act2-scene5": "2-14",
-  "und-19": "2-15",
-  "und-spoken-act2-scene6": "2-16"
+  "und-spoken-act2-scene1b": "2-03",
+  "und-11": "2-04",
+  "und-12": "2-05",
+  "und-spoken-act2-scene2": "2-06",
+  "und-13": "2-07",
+  "und-14": "2-08",
+  "und-spoken-act2-scene3": "2-09",
+  "und-15": "2-10",
+  "und-spoken-act2-scene4": "2-11",
+  "und-16": "2-12",
+  "und-spoken-act2-scene4b": "2-13",
+  "und-17": "2-14",
+  "und-spoken-act2-scene5a": "2-15",
+  "und-18": "2-16",
+  "und-spoken-act2-scene5": "2-17",
+  "und-19": "2-18",
+  "und-spoken-act2-scene6": "2-19"
  },
  "timing": "Every cue has `at` (seconds into its item; negative in an act's 10 s lead-in, past the item's length on the two tails) and, where it was written as one, `frac` (that fraction of the item's measured length). The fractions are read off the script's stage directions and the recorded lines' order, NOT off the music: nobody has listened against them. Re-time `at` by ear; `frac` is only the record of the guess.",
  "cueShape": "Each cue states a FULL look: every group and every practical channel, so a cue stands alone and a seek needs no tracking (the archived show tracked deltas; a full look is also a valid tracked cue). Group \"g:N\" = every channel of eos.groups[N]; where a cue pins single units of a group, that group is written channel by channel. PARAMS as docs/archive/hamilton/hamilton-cues-format.md: i, cmy (mac-viper), rgb (glp-x4, colorblaze-72), focus [x, y, z] (stage frame), zoom, fp (a focus palette). Added here, all optional and ignorable: house (the house lights, 0 to 1), haze (the room's haze, 0 to 1), fx ({channel or group or \"all\": effect name}), frac.",
@@ -6614,7 +6622,7 @@
     "act": 1,
     "n": 8,
     "title": "Act One, Scene 4",
-    "len": 21.3,
+    "len": 10.5,
     "order": 48,
     "kind": "scene"
    },
@@ -6629,90 +6637,140 @@
     "kind": "song"
    },
    {
-    "id": "und-spoken-act1-scene5",
+    "id": "und-spoken-act1-scene4b",
     "engineId": "1-10",
     "act": 1,
     "n": 10,
+    "title": "Act One, Scene 4 (continued)",
+    "len": 10.8,
+    "order": 52,
+    "kind": "scene"
+   },
+   {
+    "id": "und-spoken-act1-scene5",
+    "engineId": "1-11",
+    "act": 1,
+    "n": 11,
     "title": "Act One, Scene 5",
-    "len": 17.0,
+    "len": 7.6,
     "order": 58,
     "kind": "scene"
    },
    {
     "id": "und-06",
-    "engineId": "1-11",
+    "engineId": "1-12",
     "act": 1,
-    "n": 11,
+    "n": 12,
     "title": "More Fog",
     "len": 123.2,
     "order": 60,
     "kind": "song"
    },
    {
-    "id": "und-spoken-act1-scene6",
-    "engineId": "1-12",
+    "id": "und-spoken-act1-scene5b",
+    "engineId": "1-13",
     "act": 1,
-    "n": 12,
+    "n": 13,
+    "title": "Act One, Scene 5 (continued)",
+    "len": 9.3,
+    "order": 64,
+    "kind": "scene"
+   },
+   {
+    "id": "und-spoken-act1-scene6",
+    "engineId": "1-14",
+    "act": 1,
+    "n": 14,
     "title": "Act One, Scene 6",
-    "len": 46.2,
+    "len": 19.3,
     "order": 68,
     "kind": "scene"
    },
    {
     "id": "und-07",
-    "engineId": "1-13",
+    "engineId": "1-15",
     "act": 1,
-    "n": 13,
+    "n": 15,
     "title": "Artistic Differences",
     "len": 80.1,
     "order": 70,
     "kind": "song"
    },
    {
-    "id": "und-spoken-act1-scene7",
-    "engineId": "1-14",
+    "id": "und-spoken-act1-scene6b",
+    "engineId": "1-16",
     "act": 1,
-    "n": 14,
+    "n": 16,
+    "title": "Act One, Scene 6 (continued)",
+    "len": 26.9,
+    "order": 74,
+    "kind": "scene"
+   },
+   {
+    "id": "und-spoken-act1-scene7",
+    "engineId": "1-17",
+    "act": 1,
+    "n": 17,
     "title": "Act One, Scene 7",
-    "len": 41.9,
+    "len": 37.6,
     "order": 78,
     "kind": "scene"
    },
    {
     "id": "und-08",
-    "engineId": "1-15",
+    "engineId": "1-18",
     "act": 1,
-    "n": 15,
+    "n": 18,
     "title": "Somebody Who Knows the Part",
     "len": 100.9,
     "order": 80,
     "kind": "song"
    },
    {
-    "id": "und-spoken-act1-scene8",
-    "engineId": "1-16",
+    "id": "und-spoken-act1-scene7b",
+    "engineId": "1-19",
     "act": 1,
-    "n": 16,
+    "n": 19,
+    "title": "Act One, Scene 7 (continued)",
+    "len": 28.6,
+    "order": 84,
+    "kind": "scene"
+   },
+   {
+    "id": "und-spoken-act1-scene8",
+    "engineId": "1-20",
+    "act": 1,
+    "n": 20,
     "title": "Act One, Scene 8",
-    "len": 31.1,
+    "len": 23.2,
     "order": 88,
     "kind": "scene"
    },
    {
     "id": "und-09",
-    "engineId": "1-17",
+    "engineId": "1-21",
     "act": 1,
-    "n": 17,
+    "n": 21,
     "title": "Not Me",
     "len": 179.0,
     "order": 90,
     "kind": "song"
    },
    {
-    "id": "und-spoken-act1-scene9",
-    "engineId": "1-18",
+    "id": "und-spoken-act1-scene8b",
+    "engineId": "1-22",
     "act": 1,
-    "n": 18,
+    "n": 22,
+    "title": "Act One, Scene 8 (continued)",
+    "len": 10.3,
+    "order": 92,
+    "kind": "scene"
+   },
+   {
+    "id": "und-spoken-act1-scene9",
+    "engineId": "1-23",
+    "act": 1,
+    "n": 23,
     "title": "Act One, Scene 9",
     "len": 24.3,
     "order": 95,
@@ -6724,7 +6782,7 @@
     "act": 2,
     "n": 1,
     "title": "Act Two, Scene 1",
-    "len": 40.8,
+    "len": 35.7,
     "order": 98,
     "kind": "scene",
     "hold": "Intermission"
@@ -6740,10 +6798,20 @@
     "kind": "song"
    },
    {
-    "id": "und-11",
+    "id": "und-spoken-act2-scene1b",
     "engineId": "2-03",
     "act": 2,
     "n": 3,
+    "title": "Act Two, Scene 1 (continued)",
+    "len": 5.1,
+    "order": 105,
+    "kind": "scene"
+   },
+   {
+    "id": "und-11",
+    "engineId": "2-04",
+    "act": 2,
+    "n": 4,
     "title": "Beethoven's Fifth",
     "len": 101.7,
     "order": 110,
@@ -6751,9 +6819,9 @@
    },
    {
     "id": "und-12",
-    "engineId": "2-04",
+    "engineId": "2-05",
     "act": 2,
-    "n": 4,
+    "n": 5,
     "title": "Stage Fright",
     "len": 172.4,
     "order": 120,
@@ -6761,9 +6829,9 @@
    },
    {
     "id": "und-spoken-act2-scene2",
-    "engineId": "2-05",
+    "engineId": "2-06",
     "act": 2,
-    "n": 5,
+    "n": 6,
     "title": "Act Two, Scene 2",
     "len": 1.6,
     "order": 121,
@@ -6771,9 +6839,9 @@
    },
    {
     "id": "und-13",
-    "engineId": "2-06",
+    "engineId": "2-07",
     "act": 2,
-    "n": 6,
+    "n": 7,
     "title": "The Story So Far (Reprise)",
     "len": 104.6,
     "order": 130,
@@ -6781,9 +6849,9 @@
    },
    {
     "id": "und-14",
-    "engineId": "2-07",
+    "engineId": "2-08",
     "act": 2,
-    "n": 7,
+    "n": 8,
     "title": "Shred",
     "len": 113.6,
     "order": 140,
@@ -6791,9 +6859,9 @@
    },
    {
     "id": "und-spoken-act2-scene3",
-    "engineId": "2-08",
+    "engineId": "2-09",
     "act": 2,
-    "n": 8,
+    "n": 9,
     "title": "Act Two, Scene 3",
     "len": 1.4,
     "order": 145,
@@ -6801,9 +6869,9 @@
    },
    {
     "id": "und-15",
-    "engineId": "2-09",
+    "engineId": "2-10",
     "act": 2,
-    "n": 9,
+    "n": 10,
     "title": "I Am the Lightning (Reprise)",
     "len": 61.2,
     "order": 150,
@@ -6811,39 +6879,59 @@
    },
    {
     "id": "und-spoken-act2-scene4",
-    "engineId": "2-10",
+    "engineId": "2-11",
     "act": 2,
-    "n": 10,
+    "n": 11,
     "title": "Act Two, Scene 4",
-    "len": 23.4,
+    "len": 21.4,
     "order": 155,
     "kind": "scene"
    },
    {
     "id": "und-16",
-    "engineId": "2-11",
+    "engineId": "2-12",
     "act": 2,
-    "n": 11,
+    "n": 12,
     "title": "The Duel",
     "len": 75.1,
     "order": 160,
     "kind": "song"
    },
    {
-    "id": "und-17",
-    "engineId": "2-12",
+    "id": "und-spoken-act2-scene4b",
+    "engineId": "2-13",
     "act": 2,
-    "n": 12,
+    "n": 13,
+    "title": "Act Two, Scene 4 (continued)",
+    "len": 2.0,
+    "order": 165,
+    "kind": "scene"
+   },
+   {
+    "id": "und-17",
+    "engineId": "2-14",
+    "act": 2,
+    "n": 14,
     "title": "Key Change",
     "len": 87.9,
     "order": 170,
     "kind": "song"
    },
    {
-    "id": "und-18",
-    "engineId": "2-13",
+    "id": "und-spoken-act2-scene5a",
+    "engineId": "2-15",
     "act": 2,
-    "n": 13,
+    "n": 15,
+    "title": "Act Two, Scene 5",
+    "len": 10.7,
+    "order": 175,
+    "kind": "scene"
+   },
+   {
+    "id": "und-18",
+    "engineId": "2-16",
+    "act": 2,
+    "n": 16,
     "title": "Under the Lights",
     "len": 156.1,
     "order": 180,
@@ -6851,19 +6939,19 @@
    },
    {
     "id": "und-spoken-act2-scene5",
-    "engineId": "2-14",
+    "engineId": "2-17",
     "act": 2,
-    "n": 14,
-    "title": "Act Two, Scene 5",
-    "len": 23.2,
+    "n": 17,
+    "title": "Act Two, Scene 5 (continued)",
+    "len": 12.4,
     "order": 185,
     "kind": "scene"
    },
    {
     "id": "und-19",
-    "engineId": "2-15",
+    "engineId": "2-18",
     "act": 2,
-    "n": 15,
+    "n": 18,
     "title": "One More Encore",
     "len": 128.5,
     "order": 190,
@@ -6871,9 +6959,9 @@
    },
    {
     "id": "und-spoken-act2-scene6",
-    "engineId": "2-16",
+    "engineId": "2-19",
     "act": 2,
-    "n": 16,
+    "n": 19,
     "title": "Act Two, Scene 6",
     "len": 14.9,
     "order": 195,
@@ -14061,7 +14149,7 @@
    {
     "q": "53",
     "track": "und-spoken-act1-scene4",
-    "at": 1.7,
+    "at": 0.84,
     "real": false,
     "label": "Scene 4: the locker room",
     "time": {
@@ -14892,9 +14980,192 @@
     "frac": 0.93
    },
    {
+    "q": "56.5",
+    "track": "und-spoken-act1-scene4b",
+    "at": 0,
+    "real": false,
+    "label": "Scene 4: after the number",
+    "time": {
+     "up": 2.0,
+     "down": 2.0
+    },
+    "ch": {
+     "1": {
+      "i": 0
+     },
+     "2": {
+      "i": 0
+     },
+     "3": {
+      "i": 0
+     },
+     "4": {
+      "i": 0
+     },
+     "5": {
+      "i": 0
+     },
+     "6": {
+      "i": 30
+     },
+     "7": {
+      "i": 30
+     },
+     "8": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "31": {
+      "i": 0
+     },
+     "32": {
+      "i": 0
+     },
+     "33": {
+      "i": 0
+     },
+     "34": {
+      "i": 0
+     },
+     "35": {
+      "i": 0
+     },
+     "36": {
+      "i": 55,
+      "focus": [
+       4.2,
+       1.0,
+       1.6
+      ],
+      "zoom": 30,
+      "rgb": [
+       90,
+       95,
+       100
+      ]
+     },
+     "37": {
+      "i": 55,
+      "focus": [
+       4.6,
+       1.0,
+       1.8
+      ],
+      "zoom": 30,
+      "rgb": [
+       90,
+       95,
+       100
+      ]
+     },
+     "38": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 6,
+      "rgb": [
+       0,
+       5,
+       70
+      ],
+      "fp": 1
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "101": {
+      "i": 0
+     },
+     "103": {
+      "i": 0
+     },
+     "104": {
+      "i": 0
+     },
+     "105": {
+      "i": 0
+     },
+     "106": {
+      "i": 85
+     },
+     "107": {
+      "i": 60
+     },
+     "108": {
+      "i": 0
+     },
+     "109": {
+      "i": 0
+     },
+     "110": {
+      "i": 0
+     },
+     "112": {
+      "i": 0
+     },
+     "113": {
+      "i": 0
+     },
+     "114": {
+      "i": 0
+     },
+     "115": {
+      "i": 0
+     },
+     "116": {
+      "i": 0
+     },
+     "117": {
+      "i": 0
+     },
+     "118": {
+      "i": 0
+     },
+     "119": {
+      "i": 0
+     },
+     "131": {
+      "i": 8
+     },
+     "132": {
+      "i": 0
+     },
+     "133": {
+      "i": 0
+     },
+     "134": {
+      "i": 0
+     },
+     "141": {
+      "i": 0
+     }
+    },
+    "why": "The number's own look gives way to the scene's again for the lines that follow it (Scene 4: the locker room).",
+    "fx": {
+     "106": "flicker"
+    }
+   },
+   {
     "q": "57",
     "track": "und-spoken-act1-scene5",
-    "at": 0,
+    "at": 0.0,
     "real": false,
     "label": "Scene 5: the effects station",
     "time": {
@@ -15820,9 +16091,163 @@
     "frac": 0.985
    },
    {
+    "q": "62.5",
+    "track": "und-spoken-act1-scene5b",
+    "at": 0,
+    "real": false,
+    "label": "Scene 5: after the number",
+    "time": {
+     "up": 2.0,
+     "down": 2.0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "21": {
+      "i": 40,
+      "focus": [
+       -7.1,
+       0.5,
+       3.6
+      ],
+      "zoom": 22,
+      "cmy": [
+       0,
+       55,
+       95
+      ]
+     },
+     "22": {
+      "i": 40,
+      "focus": [
+       -5.2,
+       0.5,
+       3.8
+      ],
+      "zoom": 22,
+      "cmy": [
+       80,
+       0,
+       90
+      ]
+     },
+     "23": {
+      "i": 0
+     },
+     "24": {
+      "i": 0
+     },
+     "25": {
+      "i": 0
+     },
+     "26": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 8,
+      "rgb": [
+       0,
+       5,
+       70
+      ],
+      "fp": 1
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "101": {
+      "i": 0
+     },
+     "103": {
+      "i": 0
+     },
+     "104": {
+      "i": 0
+     },
+     "105": {
+      "i": 0
+     },
+     "106": {
+      "i": 0
+     },
+     "107": {
+      "i": 0
+     },
+     "108": {
+      "i": 70
+     },
+     "109": {
+      "i": 60
+     },
+     "110": {
+      "i": 0
+     },
+     "112": {
+      "i": 0
+     },
+     "113": {
+      "i": 0
+     },
+     "114": {
+      "i": 0
+     },
+     "115": {
+      "i": 0
+     },
+     "116": {
+      "i": 0
+     },
+     "117": {
+      "i": 0
+     },
+     "118": {
+      "i": 0
+     },
+     "119": {
+      "i": 0
+     },
+     "131": {
+      "i": 8
+     },
+     "132": {
+      "i": 0
+     },
+     "133": {
+      "i": 0
+     },
+     "134": {
+      "i": 0
+     },
+     "141": {
+      "i": 0
+     }
+    },
+    "why": "The number's own look gives way to the scene's again for the lines that follow it (Scene 5: the effects station).",
+    "haze": 0.14
+   },
+   {
     "q": "63",
     "track": "und-spoken-act1-scene6",
-    "at": 0,
+    "at": 0.0,
     "real": false,
     "label": "Scene 6: backstage, the door open",
     "time": {
@@ -15992,7 +16417,7 @@
    {
     "q": "64",
     "track": "und-spoken-act1-scene6",
-    "at": 33.26,
+    "at": 13.89,
     "real": false,
     "label": "The clock",
     "time": {
@@ -16735,9 +17160,180 @@
     "frac": 0.92
    },
    {
+    "q": "67.5",
+    "track": "und-spoken-act1-scene6b",
+    "at": 0,
+    "real": false,
+    "label": "Scene 6: after the number",
+    "time": {
+     "up": 2.0,
+     "down": 2.0
+    },
+    "ch": {
+     "g:1": {
+      "i": 15
+     },
+     "g:2": {
+      "i": 0
+     },
+     "21": {
+      "i": 45,
+      "focus": [
+       -7.5,
+       1.5,
+       0.6
+      ],
+      "zoom": 20,
+      "cmy": [
+       35,
+       8,
+       0
+      ]
+     },
+     "22": {
+      "i": 0
+     },
+     "23": {
+      "i": 70,
+      "focus": [
+       0.2,
+       0.3,
+       2.4
+      ],
+      "zoom": 16,
+      "cmy": [
+       0,
+       12,
+       35
+      ]
+     },
+     "24": {
+      "i": 0
+     },
+     "25": {
+      "i": 0
+     },
+     "26": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 30,
+      "rgb": [
+       8,
+       22,
+       100
+      ],
+      "fp": 1
+     },
+     "g:5": {
+      "i": 12,
+      "cmy": [
+       95,
+       60,
+       0
+      ],
+      "fp": 1
+     },
+     "g:6": {
+      "i": 30,
+      "rgb": [
+       8,
+       22,
+       100
+      ],
+      "fp": 1
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 15,
+      "rgb": [
+       0,
+       5,
+       70
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "101": {
+      "i": 0
+     },
+     "103": {
+      "i": 70
+     },
+     "104": {
+      "i": 0
+     },
+     "105": {
+      "i": 80
+     },
+     "106": {
+      "i": 0
+     },
+     "107": {
+      "i": 0
+     },
+     "108": {
+      "i": 30
+     },
+     "109": {
+      "i": 30
+     },
+     "110": {
+      "i": 0
+     },
+     "112": {
+      "i": 0
+     },
+     "113": {
+      "i": 0
+     },
+     "114": {
+      "i": 0
+     },
+     "115": {
+      "i": 0
+     },
+     "116": {
+      "i": 0
+     },
+     "117": {
+      "i": 0
+     },
+     "118": {
+      "i": 0
+     },
+     "119": {
+      "i": 0
+     },
+     "131": {
+      "i": 8
+     },
+     "132": {
+      "i": 0
+     },
+     "133": {
+      "i": 0
+     },
+     "134": {
+      "i": 0
+     },
+     "141": {
+      "i": 0
+     }
+    },
+    "why": "The number's own look gives way to the scene's again for the lines that follow it (Scene 6: backstage, the door open).",
+    "haze": 0.18
+   },
+   {
     "q": "68",
     "track": "und-spoken-act1-scene7",
-    "at": 5.87,
+    "at": 5.27,
     "real": false,
     "label": "Scene 7: the locker room, harsher",
     "time": {
@@ -17434,9 +18030,225 @@
     "frac": 0.9
    },
    {
+    "q": "70.5",
+    "track": "und-spoken-act1-scene7b",
+    "at": 0,
+    "real": false,
+    "label": "Scene 7: after the number",
+    "time": {
+     "up": 2.0,
+     "down": 2.0
+    },
+    "ch": {
+     "1": {
+      "i": 20
+     },
+     "2": {
+      "i": 20
+     },
+     "3": {
+      "i": 20
+     },
+     "4": {
+      "i": 20
+     },
+     "5": {
+      "i": 20
+     },
+     "6": {
+      "i": 45
+     },
+     "7": {
+      "i": 45
+     },
+     "8": {
+      "i": 20
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "31": {
+      "i": 10,
+      "rgb": [
+       8,
+       22,
+       100
+      ],
+      "fp": 1
+     },
+     "32": {
+      "i": 10,
+      "rgb": [
+       8,
+       22,
+       100
+      ],
+      "fp": 1
+     },
+     "33": {
+      "i": 10,
+      "rgb": [
+       8,
+       22,
+       100
+      ],
+      "fp": 1
+     },
+     "34": {
+      "i": 10,
+      "rgb": [
+       8,
+       22,
+       100
+      ],
+      "fp": 1
+     },
+     "35": {
+      "i": 10,
+      "rgb": [
+       8,
+       22,
+       100
+      ],
+      "fp": 1
+     },
+     "36": {
+      "i": 55,
+      "focus": [
+       4.2,
+       1.0,
+       1.6
+      ],
+      "zoom": 30,
+      "rgb": [
+       90,
+       95,
+       100
+      ]
+     },
+     "37": {
+      "i": 55,
+      "focus": [
+       4.6,
+       1.0,
+       1.8
+      ],
+      "zoom": 30,
+      "rgb": [
+       90,
+       95,
+       100
+      ]
+     },
+     "38": {
+      "i": 10,
+      "rgb": [
+       8,
+       22,
+       100
+      ],
+      "fp": 1
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 8,
+      "rgb": [
+       0,
+       5,
+       70
+      ],
+      "fp": 1
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "101": {
+      "i": 0
+     },
+     "103": {
+      "i": 90
+     },
+     "104": {
+      "i": 0
+     },
+     "105": {
+      "i": 60
+     },
+     "106": {
+      "i": 100
+     },
+     "107": {
+      "i": 40
+     },
+     "108": {
+      "i": 30
+     },
+     "109": {
+      "i": 30
+     },
+     "110": {
+      "i": 0
+     },
+     "112": {
+      "i": 0
+     },
+     "113": {
+      "i": 0
+     },
+     "114": {
+      "i": 0
+     },
+     "115": {
+      "i": 0
+     },
+     "116": {
+      "i": 0
+     },
+     "117": {
+      "i": 0
+     },
+     "118": {
+      "i": 0
+     },
+     "119": {
+      "i": 0
+     },
+     "131": {
+      "i": 8
+     },
+     "132": {
+      "i": 0
+     },
+     "133": {
+      "i": 0
+     },
+     "134": {
+      "i": 0
+     },
+     "141": {
+      "i": 0
+     }
+    },
+    "why": "The number's own look gives way to the scene's again for the lines that follow it (Scene 7: the locker room, harsher)."
+   },
+   {
     "q": "71",
     "track": "und-spoken-act1-scene8",
-    "at": 0,
+    "at": 0.0,
     "real": false,
     "label": "Change",
     "time": {
@@ -17545,7 +18357,7 @@
    {
     "q": "72",
     "track": "und-spoken-act1-scene8",
-    "at": 9.95,
+    "at": 7.42,
     "real": false,
     "label": "Scene 8: truck six",
     "time": {
@@ -17687,7 +18499,7 @@
    {
     "q": "73",
     "track": "und-spoken-act1-scene8",
-    "at": 12.44,
+    "at": 9.28,
     "real": false,
     "label": "The door flies up",
     "time": {
@@ -19583,7 +20395,7 @@
    {
     "q": "85",
     "track": "und-spoken-act2-scene1",
-    "at": 1.22,
+    "at": 1.07,
     "real": false,
     "label": "A flashlight",
     "time": {
@@ -19728,7 +20540,7 @@
    {
     "q": "86",
     "track": "und-spoken-act2-scene1",
-    "at": 31.82,
+    "at": 27.84,
     "real": false,
     "label": "The crew pour through",
     "time": {
@@ -20155,8 +20967,8 @@
    },
    {
     "q": "89",
-    "track": "und-10",
-    "at": 106.14,
+    "track": "und-spoken-act2-scene1b",
+    "at": 5.0,
     "real": false,
     "label": "Flashlight out",
     "time": {
@@ -20267,7 +21079,7 @@
      }
     },
     "why": "She follows through the curtain. The flashlight goes out.",
-    "frac": 0.992
+    "frac": 0.98
    },
    {
     "q": "90",
@@ -27478,7 +28290,7 @@
    {
     "q": "129",
     "track": "und-spoken-act2-scene4",
-    "at": 0,
+    "at": 0.0,
     "real": false,
     "label": "The plow",
     "time": {
@@ -27622,7 +28434,7 @@
    {
     "q": "130",
     "track": "und-spoken-act2-scene4",
-    "at": 18.72,
+    "at": 17.12,
     "real": false,
     "label": "The town decides",
     "time": {
@@ -27768,7 +28580,7 @@
    {
     "q": "131",
     "track": "und-spoken-act2-scene4",
-    "at": 20.12,
+    "at": 18.4,
     "real": false,
     "label": "Settle",
     "time": {
@@ -36347,7 +37159,7 @@
    {
     "q": "166",
     "track": "und-spoken-act2-scene5",
-    "at": 0,
+    "at": 0.0,
     "real": false,
     "label": "Flin Flon",
     "time": {
@@ -36547,7 +37359,7 @@
    {
     "q": "167",
     "track": "und-spoken-act2-scene5",
-    "at": 12.99,
+    "at": 6.94,
     "real": false,
     "label": "Lars, with a cable",
     "time": {
@@ -41005,7 +41817,7 @@
     },
     {
      "track": "und-spoken-act2-scene5",
-     "at": 12.99,
+     "at": 6.94,
      "who": "lars",
      "size": "half",
      "level": 1.0,
@@ -41154,7 +41966,7 @@
  },
  "counts": {
   "units": 73,
-  "cues": 187,
+  "cues": 191,
   "perItem": {
    "und-01": 26,
    "und-02": 5,
@@ -41165,17 +41977,23 @@
    "und-spoken-act1-scene3": 2,
    "und-spoken-act1-scene4": 1,
    "und-05": 3,
+   "und-spoken-act1-scene4b": 1,
    "und-spoken-act1-scene5": 1,
    "und-06": 5,
+   "und-spoken-act1-scene5b": 1,
    "und-spoken-act1-scene6": 2,
    "und-07": 3,
+   "und-spoken-act1-scene6b": 1,
    "und-spoken-act1-scene7": 1,
    "und-08": 2,
+   "und-spoken-act1-scene7b": 1,
    "und-spoken-act1-scene8": 3,
    "und-09": 4,
+   "und-spoken-act1-scene8b": 0,
    "und-spoken-act1-scene9": 6,
    "und-spoken-act2-scene1": 3,
-   "und-10": 3,
+   "und-10": 2,
+   "und-spoken-act2-scene1b": 1,
    "und-11": 11,
    "und-12": 6,
    "und-spoken-act2-scene2": 1,
@@ -41185,7 +42003,9 @@
    "und-15": 10,
    "und-spoken-act2-scene4": 3,
    "und-16": 14,
+   "und-spoken-act2-scene4b": 0,
    "und-17": 14,
+   "und-spoken-act2-scene5a": 0,
    "und-18": 6,
    "und-spoken-act2-scene5": 2,
    "und-19": 12,
@@ -43609,7 +44429,7 @@
    ],
    "und-spoken-act1-scene4": [
     {
-     "at": 1.7,
+     "at": 0.84,
      "look": "a1-locker",
      "fade": 2
     }
@@ -43626,9 +44446,16 @@
      "fade": 2
     }
    ],
-   "und-spoken-act1-scene5": [
+   "und-spoken-act1-scene4b": [
     {
      "at": 0,
+     "look": "a1-locker",
+     "fade": 2
+    }
+   ],
+   "und-spoken-act1-scene5": [
+    {
+     "at": 0.0,
      "look": "a1-fx",
      "fade": 2
     }
@@ -43645,9 +44472,16 @@
      "fade": 2
     }
    ],
-   "und-spoken-act1-scene6": [
+   "und-spoken-act1-scene5b": [
     {
      "at": 0,
+     "look": "a1-fx",
+     "fade": 2
+    }
+   ],
+   "und-spoken-act1-scene6": [
+    {
+     "at": 0.0,
      "look": "a1-door",
      "fade": 2
     }
@@ -43664,9 +44498,16 @@
      "fade": 0.3
     }
    ],
+   "und-spoken-act1-scene6b": [
+    {
+     "at": 0,
+     "look": "a1-door",
+     "fade": 2
+    }
+   ],
    "und-spoken-act1-scene7": [
     {
-     "at": 5.87,
+     "at": 5.27,
      "look": "a1-locker-harsh",
      "fade": 1.5
     }
@@ -43683,9 +44524,16 @@
      "fade": 5
     }
    ],
+   "und-spoken-act1-scene7b": [
+    {
+     "at": 0,
+     "look": "a1-locker-harsh",
+     "fade": 2
+    }
+   ],
    "und-spoken-act1-scene8": [
     {
-     "at": 9.95,
+     "at": 7.42,
      "look": "a1-truck",
      "fade": 2
     }
@@ -43721,7 +44569,7 @@
    ],
    "und-spoken-act2-scene1": [
     {
-     "at": 0,
+     "at": 0.0,
      "look": "a2-preconcert",
      "fade": 2
     }
@@ -43839,7 +44687,7 @@
    ],
    "und-spoken-act2-scene4": [
     {
-     "at": 0,
+     "at": 0.0,
      "look": "a2-plow",
      "fade": 2
     }
@@ -43882,7 +44730,7 @@
    ],
    "und-spoken-act2-scene5": [
     {
-     "at": 0,
+     "at": 0.0,
      "look": "a2-speech",
      "fade": 2
     }
