@@ -3103,3 +3103,28 @@ include the place a failure would show — the corridor behind the house, not on
 - **Hamilton seen in house 1 is ~1,490 draws at the back of house before Play** (the archive's page, with house 1 emptied: ~320;
   the Understudy's page: ~300). The part-built bodies (~19 draws each), the rig's LOD units and the pit's band are all drawn there
   now; measure before J5 changes anything (`renderer.info` around one `MIDTOWN.frame()`).
+
+## From the sides (2026-12-21; J6 of "Hamilton alongside": the portal between Midtown and the Van Wezel)
+
+- **Don't stand the camera in the Van Wezel's hall while The Understudy is still being built.** The first portal put the camera at
+  its destination before the loader's compile; the hall then drew every frame while its company, choreography and scenery were
+  still compiling, and the day landed (WCLK.ready) at 100 s instead of ~18–30 s (headless, the RTX). The camera now waits at
+  house 1's back of house (nothing of the Understudy in sight) until the production has landed, then moves, then a warm-up pass.
+- **Hurrying THE LAG PASS's warm-up before the production has landed slows the landing** (`PERF.scan` forced low from `ready`:
+  landed at 60 s). Its passes compete with the production's own building; hurry them only after.
+- **The Understudy's page makes ~260–350 requests; the browser's resource-timing buffer keeps 250.** A check that reads
+  `performance.getEntriesByType('resource')` misses the rest silently unless the page raises it at the start
+  (`performance.setResourceTimingBufferSize`, THE PRODUCTION SWITCH).
+- **A check may move the camera across `await`s** (the booths' and the mirror's routes, photo captures). Anything that acts on
+  where the camera is (THE SIDES' crossing on foot) must read the walker's feet (`player.pos`), not the camera, and an orbiting
+  camera must never cross by itself — otherwise a check could reload the page in the middle.
+- **The Heist's header button is not in `header .views`** (it stands after Blocking); anything that walks the views' buttons must
+  add `#t2-toggle` by hand.
+- **Test harness: a wait for "the new page is ready" passes on the OLD page** if the condition is true there before the
+  navigation lands (a crossing's reload). Wait for something only the new page can say (`MIDTOWN.portal.state.side === 'vw'`).
+- **A scripted walk through a crossing must stop at the commit**: the page goes then; stepping on with the same live side counts a
+  second crossing that can never happen.
+- **`vanWezel.day.check()` FAILS with the camera in the Van Wezel's hall** (19–41 runs "through something solid" at 18:30),
+  on the fixed `?production=understudy` page too (go('v-vanwezel'), then the check): it passes with the camera at house 1's back
+  of house, where every earlier round ran it. A crossing arrives IN the Van Wezel, so after one the check reads FAIL; run it
+  from `v-back` (the same page) to compare. Not chased this round.
