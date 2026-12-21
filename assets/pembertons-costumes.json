@@ -1,0 +1,40 @@
+{
+ "format": "hamilton-costumes 1",
+ "what": "The Heist at Pemberton's (Theatre 2), 1962: the five's looks in the costume format of docs/archive/hamilton/hamilton-costumes-format.md (as assets/understudy-costumes.json: the same fields, worn by the same engine). plot: each person's looks by item of assets/pembertons-show.json (from, at: seconds into it). Added for this show (midtown.html, cosModern / cosZone / cosPieces, defaults unchanged): skirtHem (a skirt to the knee, m over the floor), garters (sleeve garters' colour), apron, extras buttons, apron, eyechain, peaked, felthat, drivercap. Each silhouette and colour picked to read apart from the back row of a small house: Marge a long plum coat and a felt hat, Dez a mustard jumper and a brown canvas apron, Opal a sage cardigan, a navy knee skirt and glasses, Fitch an emerald waistcoat, white shirtsleeves, red garters and a red bow tie, Walter a grey uniform with brass buttons and a peaked cap.",
+ "defaults": { "legs": "trousers", "shoes": "#1a1512", "hairdo": "short", "shirt": "#efe8da" },
+ "costumes": {
+  "marge-coat": { "label": "Marge: her good winter coat (plum wool, long), a felt hat with a band, sensible black shoes",
+   "coat": "#6e2a48", "facing": "#5a2038", "cuffs": "#4a1a2e", "tails": "long", "hemAt": 0.42, "shirt": "#e9dfcf", "breeches": "#3b2f33", "legs": "trousers", "shoes": "#141012",
+   "stockings": "#b79b86", "skin": "#e3b998", "hair": "#9c948c", "hairdo": "bun", "extras": ["felthat", "scarf"], "hat": "#4d1f33", "hatband": "#c9a227", "scarf": "#d8c7a0" },
+  "dez-apron": { "label": "Dez: the stockroom — a mustard jumper, a brown canvas apron, navy trousers",
+   "shirt": "#d19a2a", "breeches": "#26324a", "legs": "trousers", "shoes": "#2a1d14", "skin": "#c98e6a", "hair": "#3a2416", "hairdo": "short", "extras": ["apron"], "apron": "#7a5a3a" },
+  "dez-cap": { "label": "Dez in the morning: the same, the apron off, his driver's cap on (the getaway driver of an ice-cream truck)",
+   "shirt": "#d19a2a", "breeches": "#26324a", "legs": "trousers", "shoes": "#2a1d14", "skin": "#c98e6a", "hair": "#3a2416", "hairdo": "short", "extras": ["drivercap"], "hat": "#244a7a", "hatband": "#f2f2f2" },
+  "opal": { "label": "Opal: a sage cardigan over a cream blouse, a navy knee-length skirt, glasses on a chain",
+   "coat": "#7e9a7a", "facing": "#6c8768", "tails": "none", "shirt": "#f1e7d2", "skirt": "#26315a", "skirtHem": 0.5, "stockings": "#b08e78", "shoes": "#3a2a20",
+   "skin": "#f0cdb0", "hair": "#5a3a24", "hairdo": "bun", "extras": ["glasses", "eyechain"] },
+  "fitch": { "label": "Fitch: gift wrap — an emerald waistcoat, white shirtsleeves with red garters, a red bow tie, grey trousers",
+   "vest": "#14745a", "shirt": "#f6f3ea", "garters": "#d1202f", "breeches": "#55595f", "legs": "trousers", "shoes": "#151515", "tie": "#d1202f",
+   "skin": "#e8c0a2", "hair": "#b9b1a6", "hairdo": "short", "extras": ["bowtie"] },
+  "walter": { "label": "Walter: the night guard's grey uniform, brass buttons, a peaked cap with a badge",
+   "coat": "#5d6670", "facing": "#545c66", "cuffs": "#4b525b", "tails": "short", "trim": "#d1aa4c", "shirt": "#d9dde2", "tie": "#22262c", "breeches": "#4f5761", "legs": "trousers", "shoes": "#0e0e0e",
+   "skin": "#b98260", "hair": "#d8d4cc", "hairdo": "short", "extras": ["buttons", "peaked", "tie"], "hat": "#4a525c" },
+  "walter-bare": { "label": "Walter with his cap off (Caught: he takes it off, and puts it back on at an angle)",
+   "coat": "#5d6670", "facing": "#545c66", "cuffs": "#4b525b", "tails": "short", "trim": "#d1aa4c", "shirt": "#d9dde2", "tie": "#22262c", "breeches": "#4f5761", "legs": "trousers", "shoes": "#0e0e0e",
+   "skin": "#b98260", "hair": "#d8d4cc", "hairdo": "short", "extras": ["buttons", "tie"] }
+ },
+ "plot": {
+  "marge": [ { "from": "hp-s1a", "costume": "marge-coat" } ],
+  "dez": [ { "from": "hp-s1a", "costume": "dez-apron" }, { "from": "hp-s5b", "at": 10.5, "costume": "dez-cap" } ],
+  "opal": [ { "from": "hp-s1a", "costume": "opal" } ],
+  "fitch": [ { "from": "hp-s1a", "costume": "fitch" } ],
+  "walter": [ { "from": "hp-s1a", "costume": "walter" }, { "from": "hp-s5a", "at": 58.9, "costume": "walter-bare" }, { "from": "hp-s5a", "at": 93.6, "costume": "walter" } ]
+ },
+ "bodies": {
+  "marge": { "build": [1.05, 0.96] },
+  "dez": { "build": [0.95, 1.05] },
+  "opal": { "build": [0.95, 0.97] },
+  "fitch": { "build": [0.92, 0.99] },
+  "walter": { "build": [1.08, 1.01] }
+ }
+}

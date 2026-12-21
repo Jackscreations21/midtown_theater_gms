@@ -2877,6 +2877,126 @@ include the place a failure would show — the corridor behind the house, not on
 - **Test a clock change with the clock injected, not by waiting**: `?clock=2026-12-21T23:59:40` on load, or
   `MIDTOWN.vanWezel.day.realNow('23:59:40')`; it runs on at 1× from there, so midnight comes in 20 real seconds.
 
+## From Theatre 2's evening (2026-12-21; the owner: "you can only hear the music of the theater your in", "if your not i that theater it doesnt actually load anything")
+
+- **python's http.server answers the site's root with `index.html`, not a folder listing.** A probe that walks down from `./`
+  to find out whether a folder exists (so it never requests a missing file, which Chrome logs as a 404 error) reads the page's own
+  HTML and finds no `href="assets/"`: every recording looked absent. Start the walk at a folder that is known to be there
+  (`assets/`); `uclProbe` starts at `assets/audio/` for the same reason.
+- **A second clock must follow the shared skip's JUMPS, not the offset.** URC.off drifts every frame while the Van Wezel's curtain
+  holds for his GO (it falls behind real time) and while its day runs faster than 1×; Theatre 2's clock copying URC.off would have
+  slid its own show backwards while The Understudy waited at places. Theatre 2 keeps its own offset and adds only a change over
+  `T2_DAY.jump` min in one frame (a skip, Back to real time, real midnight).
+- **A switch whose default stops being `null` changes what `?theatre2=none` meant.** It used to work because `'none'` was not a
+  key and fell through to the default, which was null. With a default production it fell through to that production. The lookup
+  names `'none'` explicitly now; any new `?x=none` switch needs the same.
+- **Starting the show yourself is not "the curtain reached".** The hold rule (present at the curtain → hold for Play) watches for
+  the phase going from the house open to the show; Play or a seek from the house-open phase makes exactly that step, and held the
+  show he had just started. Mark his own start (`prevPhase = 'show'`) before the next frame looks.
+
+## From the Heist's people and sound (2026-12-21; Theatre 2's five, their blocking, the real recordings)
+
+- **A pose with no start time sampled a clip at infinity.** A body with no `pose` beat yet had its pose's start at −∞, so
+  `T − start` was ∞, the clip's frame NaN, and every joint NaN: the body was there, posed and dressed, and invisible (its head's
+  world position NaN). Give a missing start a finite stand-in; look for NaN in `parts[*].quaternion` when a body vanishes.
+- **Wrapping `onBeforeCompile` the same way on different materials shares one shader.** three.js keys a program by the material's
+  `customProgramCacheKey()`, which is the `onBeforeCompile` source by default; a wrapper closure has the same source on the body,
+  the faces and the hands, so they would compile once and draw each other's shader. Set a key of your own that includes the
+  wrapped key (the set module's `patchSL` chains it: give it something distinct to chain).
+- **A set's collision boxes are its pieces' outer bounds.** The Heist's sitting bear (2.2 m box) and tree (1.24 m) together cut
+  the elevator off from the floor in a walk grid, though a person passes between them on stage; three of the set's named places
+  stand inside the shelves' boxes. Look at the free floor (`MIDTOWN.theatre2.people.map(t)`) before trusting a place or a path.
+- **A grid that runs past the back wall finds the room behind it.** The office and the elevator car are behind the back wall's
+  box: a nearest-free search from a place in the car found free floor in the car itself, a pocket with no way out, and A* failed.
+  End the grid at the wall and walk the last leg straight through the doorway.
+- **A python edit that puts a `//` comment mid-line comments out the rest of it.** Inserting `,   // (…)` into a one-line object
+  ate its closing `};` and the page did not load — `node --check` on the extracted module catches it; run it after every edit.
+- **`python -m http.server` can drop a fetch while the page loads forty things at once** ("Failed to fetch" for the jointed body):
+  the actors were left without bodies for the session. Theatre 2's company fetches the jointed body again if the actors' load
+  failed.
+- **Python's `open(…, 'w')` on Windows writes CRLF.** Rewriting `midtown.html` through it changed every line ending (git's
+  autocrlf hid it in the diff, but not in tools that read the working copy): write with `newline='\n'`.
+- **`rigArmTo` cannot raise a hand above the shoulder.** Its side-view IK clamps the arm's lift-out to `atan2(dx, max(0.05, −dy))`:
+  with the target above the shoulder that is the arm straight out to the side — hands up, a wave, a torch aimed level all came out
+  as a T-pose arm. Set the upper arm's swing and spread directly for anything at or over shoulder height (THEATRE 2'S COMPANY's
+  `up()`, and the torch arm aimed by yaw and pitch).
+## From the checks at any hour (2026-12-21; the real clock made every hour reachable, and three checks depended on it)
+
+- **A lit lamp's beam is not a surface.** The scenery's lamps draw their beams as additive, open cones shown only while the lamp is
+  lit; the Act One work light's cone (48 triangles) was in the collision grid or not depending on its level when the grid was last
+  built. `lx.check()`'s scale step rebuilds the grid, so on a first run the movers behind it compared a landing 24 m away (no cone)
+  with one 0.4 m from the lens (the cone): 69 / 73, intermittently, at any hour. `colliderMeshes` now leaves out every mesh whose
+  material is additive and writes no depth. To find such a thing: log `col.n` before and after a forced rebuild
+  (`MIDTOWN.walk.col.stale = true`), then raycast the scene along the failing unit's beam and print the parent chain.
+- **A check of the building must not stand on the production's set.** `vanWezel.check()`'s route (lobby → stage) ended on Act Two's
+  centre platform whenever the stage was as the bows left it (now midnight to the afternoon reset). It now walks with the
+  Understudy's stage out of the grid (`userData.noCollide` on 'understudy: stage', a rebuild) and puts it back after.
+- **A way home that starts a step off its node must go back through the node.** `undNightCompile`'s `go()` replaced the route's
+  first node with where she stood (her place + `undSpot`'s offset) and walked straight to the second: the box office through the
+  foyer's wall, the ushers at the street doors through the entrances' panels (`day.check()` FAIL from the bows on). It keeps the
+  node now when she is off it. The box office's own post stood in the foyer wall's face (z −36.5, the wall at −36.55): moved to −37.05.
+- **Run the checks across the clock, each on a fresh load** (`?clock=HH:MM`): 03:00, 10:00, 16:40, 19:00, 19:45 (show stopped),
+  20:50, 23:30. A pass at one hour says nothing about the others.
+
+## From the house by the clock (2026-12-21; the open item: "the house is empty when the page opens at 19:20")
+
+- **A landing inside a window that a crossing starts must not start it from scratch.** The line-up was an event of the clock
+  crossing 45 minutes before; a page opened (or skipped, or landed by the real clock) at 19:20 cleared the house and lined
+  everyone up again, so the house was empty ten minutes before the curtain. `undDayHouseFill(m)` runs THE AUDIENCE's own steps from
+  the line-up to m with the street and stalls doors as the day has them over those minutes, then puts each door's openness back.
+  `undDayEvents`' first frame counts as a crossing (`lastEv` starts at Infinity): only a clock that WALKED into the line-up (the
+  last frame within a minute of it) lines up from scratch.
+- **The mirror: landing in the going-home music found a full house with its stalls doors shut** (the jump seated it; the doors are
+  opened on Sarajevo's first note only while the show PLAYS through it). `undAudLeaveAt()` runs the leaving for the seconds since
+  `vwAudLeaving`'s moment, from a house that has not started to go.
+- **A skip is kept across reloads** (`localStorage['midtown-day-offset']`): a test that loads `?clock=` after a `day.jump()` in the
+  same profile lands at the clock PLUS the old skip. Clear the key before each test load.
+
+## From Glenda's clipboard and the dock door (2026-12-21; the slow curtain hid her featured moment)
+
+- **Moving a cue's time hides whatever the old time showed.** The show curtain's later, slower rise (out 26.7 → 42.7 s) put Glenda's
+  featured raise (20.7 s) behind it. It is now on bar 11 of the Overture (32.7 s, beat 40, bar 3 of the fanfare's second phrase, as
+  it was bar 3 of the first): from the stalls the hem is above her by about 33 s. Before choosing such a slot, sweep every body,
+  the load-in's pieces and hands against her every half second (`show.seek` + `actors.list[].pose`, `scenery.loadIn.at(T)`):
+  here crew 3 passes 1.0 m away at 32.5 s and is 1.5 m off by 33 s; nothing else within 3 m.
+- **A lighting cue's words are not a scenery move.** Cue 5's "the dock door rolls up on truck headlights and blowing snow" was never
+  wired: `api.setDock` was called by nothing, the roll-up door stayed shut all Overture, and the twelve DOCK entrances of und-01
+  walked through it. THE DOCK DOOR IN THE OVERTURE drives it off the show's clock (up with cue 5, down on the ding); the door is
+  `noCollide` (moving scenery). The DOCK entrances in later scenes (the critic in scene 1, Lars in scene 6) still meet a shut door.
+- **The dock wall is angled (58°)**: from the centre stalls Glenda at her mark stands beside the doorway, not in it; she is framed
+  in it from the house-left side of the stalls.
+
+- **A panel built once from a list that can grow keeps the list it was born with.** The Day panel's moment buttons were made when it
+  first opened; opened before the closing songs were found (or before he picked them), it never showed "Encore" and "Going home".
+  `undDayJumpBtns()` rebuilds them whenever the moments' names change (checked each time the panel draws). Test it by loading with
+  `assets/audio/local/` moved away, opening the panel, then handing the files in with `MIDTOWN.show.closingFiles([...File])`.
+- **A Skip lands at the moment a viewer can see, not when its cause starts.** "House lights on" landed at the head electrician's
+  walk's start (`UDAY.houseGo`): ~20 s of a dark hall while he climbed the crew way. It lands `UND_LIGHTS.skipLead` (2.5 s) before
+  he reaches the board (`UDAY.houseOn` − 3); the lights start 5.5 s after the click (measured: landing d −10572.0, houseOn −10566.5).
+## From the sound of the place (2026-12-21; the owner's queue: "sound that fits where you stand")
+
+- **The first `AudioContext` of a page costs the main thread 0.1–0.2 s** (the browser opening the audio device: 120–180 ms
+  measured headless, while the page was still settling) and building a graph with a generated impulse response another
+  15–70 ms. Done in one frame that is a visible hitch at the first click. THE SOUND OF THE PLACE makes the context on one
+  frame, the graph on the next, the crowd's voices on the one after (`SOP.made` says what each cost).
+- **A context made before any gesture logs "The AudioContext was not allowed to start"** — a console warning on every load.
+  Make it on the first click or key, or once one of the page's own `<audio>` elements is already playing (autoplay is then
+  allowed), and route an element only after `ctx.state === 'running'`: a routed element in a suspended context is silent
+  (the Hamilton sound tap's trap, again).
+- **In Chrome the element's own `volume` still scales a `MediaElementAudioSourceNode`'s output** (measured: 0.8 → 0.4 is
+  −6.5 dB, 0 is silence), so the Show panel's volume can stay on the element and the graph only shapes the place. Measure it
+  in another browser before relying on it there.
+- **A `// note` after a statement in the middle of a line comments out the rest of it** — hit once more (a second biquad's
+  note swallowed the next filter's declaration; the graph threw "Overload resolution failed" at `connect`). `/* … */`.
+- **Reverberation time does not say how wet a place is.** The tail measured after a stop is the reverb alone, whatever the
+  send: the stage and the back row both measured 1.75–1.78 s. Compare the tail's level 50–150 ms after the stop with the
+  steady level instead ("wet": back row −3.9 dB, centre −7.0, front −9.9, on stage −14.6).
+- **The spectral centroid of pink noise can fall when a place gets brighter.** Opening a stalls door 2 m away made the foyer
+  louder and its sound fuller, and the centroid fell (1.9 kHz → 0.5 kHz): the relay's thin ceiling speaker, which had been
+  most of what was heard, was masked by the door's low end. Read the band levels, not the centroid alone.
+- **A suspended context PAUSES the elements routed through it — and the element's `currentTime` is the show's clock.**
+  Measured: with the context suspended for 2.5 s the show's clock moved 0.04 s. Never route before the context runs, and
+  resume it the moment it stops (its own `statechange` event, which needs no frame: a hidden tab), not only on a click.
 ## From the load pass (2026-12-21; the owner: "Make the page load faster ... and cut the freeze when a new song starts")
 
 - **"The page is up" was not "the page is done".** The loading screen went at ~8 s, then the page froze by itself for ~10 s of
