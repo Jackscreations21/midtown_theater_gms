@@ -4191,6 +4191,7 @@ function build(THREE, opts) {
     for (var fid in api.pieces) if ((api.pieces[fid].freezeExtra || api.pieces[fid].liftRider) && !api.pieces[fid].track) list.push(api.pieces[fid]);   // static pieces whose live parts settle in each act; the pit's furniture that rides the lift (still in each act)
     list.forEach(function (pc) {
       if ((NOFREEZE[pc.id] && key !== 'a2') || !pc.group.visible) return;   // (Act Two never rolls a wagon: parked in the wing, they merge with the rest)
+      if (key === 'a1li' && LI.set[pc.id]) return;                         // (the overture's load-in: its pieces stay live, posed by setLoadIn)
       (function walk(o) { for (var i = 0; i < o.children.length; i++) { var c = o.children[i]; if ((c.userData.live && !c.userData.freeze) || !c.visible) continue;
         if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp && (!pc.freezeExtra || pc.track || pc.liftRider || c.userData.freeze || inFreeze(c, pc.group))) out.push(c); if (c.children.length) walk(c); } })(pc.group);
     });
@@ -4223,6 +4224,26 @@ function build(THREE, opts) {
     // hang in the house's own sight: neither is hidden by an act's look any more — only the stage's pieces up in its flies)
     TRACKS.forEach(function (tr) { var g = tr.pc.group; if (g.visible && tr.pc.zone !== 'house' && g.position.y >= FLY - 0.6) { g.visible = false; CUR.away.push(g); } });
   }
+  /* ---- THE OVERTURE'S LOAD-IN (2026-12-21, the owner: "make it so a bunch of the props arent on stage when it starts nd they get
+     brung out during the overture"). setLoadIn({ id: T | null, ... }) in Act One's look (preshow, act1): each named piece stands where
+     its own interval track has it at T (its strike run backwards is the way it comes on: the page picks T from the show's clock, or
+     the day's for the preset strike before the house opens); null (or 0) is its Act One place. The pieces named the first time are
+     the set left out of a second Act One merge ('a1li'), so while any is off its place they are drawn live; once all are home
+     the ordinary Act One merge is back. Any other state ignores it (setState puts everything back on its own timeline). */
+  var LI = { set: {}, on: false, named: false };
+  api.setLoadIn = function (map) {
+    if (api.state !== 'preshow' && api.state !== 'act1') { LI.on = false; return api; }
+    if (!LI.named && map && Object.keys(map).length) { for (var n in map) if (api.pieces[n] && api.pieces[n].track && !api.pieces[n].track.show) LI.set[n] = 1; LI.named = true; }
+    var any = false, id;
+    for (id in LI.set) if (map && map[id] > 0) any = true;
+    for (id in LI.set) {
+      var tr = api.pieces[id].track, T = map && map[id] > 0 ? map[id] : 0, sm = sample(tr, T), g = tr.pc.group;
+      g.position.set(sm.p[0], sm.p[1], sm.p[2]); g.rotation.set(sm.r[0] * DEG, sm.r[1] * DEG, sm.r[2] * DEG);
+    }
+    if (any !== LI.on) { LI.on = any; if (api.freezing) freeze(any ? 'a1li' : 'a1'); }
+    return api;
+  };
+  api.loadIn = function () { var o = {}; for (var id in LI.set) o[id] = api.pieces[id].group.position.toArray(); return { on: LI.on, pieces: o }; };
   function unfreeze() { if (!CUR) return; CUR.list.forEach(function (m) { m.visible = true; }); CUR.groups.forEach(function (g) { g.visible = false; }); (CUR.away || []).forEach(function (g) { g.visible = true; }); CUR = null; }
   api.freezing = opts.freeze !== false;
 
@@ -4344,7 +4365,7 @@ function build(THREE, opts) {
       Object.keys(PLATS).forEach(function (k) { PLATS[k].top0 = PLATS[k].override ? PLATS[k].top : null; });
     }
     if (s !== api.state && s !== 'bows') Object.keys(PLATS).forEach(function (k) { PLATS[k].override = false; });   // a new state starts from the set's own heights
-    api.state = s; ROOT.visible = s !== 'bare';
+    api.state = s; ROOT.visible = s !== 'bare'; LI.on = false;
     unfreeze();
     if (s === 'preshow' || s === 'act1') { api._falling = false; applyT(0); trussPose(7.4, 0); setDock(s === 'preshow' ? 0 : DOCK.u); act(1); api.setPlow(s === 'preshow' ? 0 : 1); }   // (Act One from its own top: the truss at its trim, the plow parked — not read back from what the last state left; the page flies the truss in on its clock: setTrussTrim)
     else if (s === 'trussFall') { applyT(0); api._falling = true; api._fallT = 0; if (TRUSS.trim > 6) TRUSS.trim = 3.4; trussPose(TRUSS.trim, 0); act(1); }
