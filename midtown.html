@@ -6060,7 +6060,7 @@ function uclSync(dt = 0) {
     else if (!X.paused && X.readyState >= 2 && Math.abs(d) > 0.02) SHW.lt -= d * Math.min(1, 3 * dt);   // playing: the clock drawn to the recording (the encore on its beat)
   }
   if (X.playbackRate !== SHW.rate) { X.preservesPitch = true; X.playbackRate = SHW.rate; }
-  const v = THREE.MathUtils.clamp((SHW.vol ?? 1) * UND.place, 0, 1); if (Math.abs(X.volume - v) > 0.002) X.volume = v;
+  const v = THREE.MathUtils.clamp((SHW.vol ?? 1) * sopPlace(X, UND.place), 0, 1); if (Math.abs(X.volume - v) > 0.002) X.volume = v;   // (THE SOUND OF THE PLACE: routed, the gate alone)
   if (X.paused && !UCL.blocked) X.play().catch(e => {
     if (!e || e.name === 'AbortError') return;
     if (e.name === 'NotAllowedError') { UCL.blocked = true; showUI(true); return; }   // autoplay: the next click or key (below)
@@ -6379,7 +6379,7 @@ function undTick(dt) {
   undLightTick(showDt(dt));
   undWarm();
   const place = UND.place = undPlace();
-  if (SHW.fileA) { const v = THREE.MathUtils.clamp(SHW.vol * place, 0, 1); if (Math.abs(SHW.fileA.volume - v) > 0.004) SHW.fileA.volume = v; }   // the show's own recording, from where you stand
+  if (SHW.fileA) { const v = THREE.MathUtils.clamp(SHW.vol * sopPlace(SHW.fileA, place), 0, 1); if (Math.abs(SHW.fileA.volume - v) > 0.004) SHW.fileA.volume = v; }   // the show's own recording, from where you stand
   // the intermission's clock
   const inInt = undInInt();
   if (inInt && !UND.wasInt) { UND.left = Number.isFinite(UND.joinLeft) ? UND.joinLeft : d.int.seconds; UND.joinLeft = null; UND.sec = -1; }
@@ -6407,7 +6407,7 @@ function undTick(dt) {
   UND.lvl = tgt > UND.lvl ? Math.min(tgt, UND.lvl + step) : Math.max(tgt, UND.lvl - step);
   if (tgt) undMusic(M, false);
   else if (UND.el && UND.lvl <= 0) { if (!UND.el.paused) UND.el.pause(); UND.mode = null; }
-  if (UND.el) { const v = THREE.MathUtils.clamp(UND.lvl * (M ? M.gain : 0) * SHW.vol * place, 0, 1); if (Math.abs(UND.el.volume - v) > 0.002) UND.el.volume = v; }
+  if (UND.el) { const v = THREE.MathUtils.clamp(UND.lvl * (M ? M.gain : 0) * SHW.vol * sopPlace(UND.el, place), 0, 1); if (Math.abs(UND.el.volume - v) > 0.002) UND.el.volume = v; }
   return false;
 }
 // ---- what the panel and the HUD say ('' : nothing of this section's to say)
@@ -18949,6 +18949,7 @@ function buildHouse2(src) {
   if (THEATRE2 && THEATRE2.rig) try { await jtlBuild(); } catch (e) { console.error(`jtLights: hanging the Theatre 2 ${THEATRE2.name} rig failed —`, e); }   // THEATRE 2: JOHNNY TREMAIN — THE LIGHTS (THE THEATRE 2 SWITCH: no production, no rig)
   MIDTOWN.theatre2 = THEATRE2_API;                           // THE THEATRE 2 SWITCH: .production, check(); .show, .day (THEATRE 2'S EVENING)
   MIDTOWN.building = BUILDING_API;                           // THE BUILDING: which house the listener is in, and what is heard there
+  MIDTOWN.sound = SOUND_API;                                 // THE SOUND OF THE PLACE: state, zone, enable(on), check() (a Promise), measure(), test(on), meter()
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
   // Compile every shader and draw one frame (texture uploads, the shadow maps) behind the loader, so the
   // first visible frame does not freeze for a second.
@@ -25487,8 +25488,8 @@ function undDaySound(m, ok) {
   UDSC.band = band;
   // the line check: pink noise, a speaker at a time (2 s on, 1 s off), quiet
   if (line && UDAY.rate === 1) {
-    if (!UDSC.ctx) { try { UDSC.ctx = new (window.AudioContext || window.webkitAudioContext)(); const N = UDSC.ctx.sampleRate * 2, b = UDSC.ctx.createBuffer(1, N, UDSC.ctx.sampleRate), x = b.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < N; i++) { const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029591; b1 = 0.985 * b1 + w * 0.032534; b2 = 0.95 * b2 + w * 0.048056; x[i] = (b0 + b1 + b2 + w * 0.1848) * 0.5; } UDSC.noise = b; UDSC.ng = UDSC.ctx.createGain(); UDSC.ng.gain.value = 0; UDSC.ng.connect(UDSC.ctx.destination); const src = UDSC.ctx.createBufferSource(); src.buffer = b; src.loop = true; src.connect(UDSC.ng); src.start(); } catch (e) { UDSC.ctx = null; } }
-    if (UDSC.ctx) { const ph = ((S.line[0] - m) * 60) % 3; UDSC.ng.gain.value = ph < 2 ? S.noise * vol : 0; if (UDSC.ctx.state === 'suspended') UDSC.ctx.resume().catch(() => {}); }
+    if (!UDSC.ctx) { try { UDSC.ctx = sopShared() || new (window.AudioContext || window.webkitAudioContext)(); const N = UDSC.ctx.sampleRate * 2, b = UDSC.ctx.createBuffer(1, N, UDSC.ctx.sampleRate), x = b.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < N; i++) { const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029591; b1 = 0.985 * b1 + w * 0.032534; b2 = 0.95 * b2 + w * 0.048056; x[i] = (b0 + b1 + b2 + w * 0.1848) * 0.5; } UDSC.noise = b; UDSC.ng = UDSC.ctx.createGain(); UDSC.ng.gain.value = 0; UDSC.ng.connect(sopInput(UDSC.ctx)); const src = UDSC.ctx.createBufferSource(); src.buffer = b; src.loop = true; src.connect(UDSC.ng); src.start(); } catch (e) { UDSC.ctx = null; } }
+    if (UDSC.ctx) { const ph = ((S.line[0] - m) * 60) % 3; UDSC.ng.gain.value = ph < 2 ? S.noise * (SHW.vol ?? 1) * (sopRouted(UDSC.ctx) ? bldLevel('vw') : place) : 0; if (UDSC.ctx.state === 'suspended') UDSC.ctx.resume().catch(() => {}); }
   } else if (UDSC.ng && UDSC.ng.gain.value) UDSC.ng.gain.value = 0;
   // the band: a verse of their own number, off its recording, quiet, in time with the day's clock (1× only)
   const it = band && UDAY.rate === 1 && UND.d ? UND.d.items.find(q => q.id === S.bandFile) : null;
@@ -25499,7 +25500,7 @@ function undDaySound(m, ok) {
     const want = S.bandFrom + ((S.band[0] - m) * 60) % Math.max(10, (it.seconds || 100) - S.bandFrom);
     if (UDSC.el.paused) { UDSC.el.currentTime = want; UDSC.el.play().catch(() => {}); }
     else if (Math.abs(UDSC.el.currentTime - want) > 1.5) UDSC.el.currentTime = want;
-    UDSC.el.volume = THREE.MathUtils.clamp(S.gain * vol, 0, 1);
+    UDSC.el.volume = THREE.MathUtils.clamp(S.gain * (SHW.vol ?? 1) * sopPlace(UDSC.el, place), 0, 1);
   } else if (UDSC.el && !UDSC.el.paused) UDSC.el.pause();
 }
 // (a hidden tab draws no frame, so nothing above runs to stop them: the line check's noise and the band's verse went on — code review)
@@ -27269,15 +27270,16 @@ function vwApplauseTick(dt) {
   if (level === 0 && APL.want === 0) return;                  // not the bows, and silent already: nothing to do
   const A = vwAud, seated = A ? A.people.filter(p => p.state === 'seated').length / A.people.length : 0;
   const p = camera.position, d = Math.hypot(p.x - C.centre[0], p.z - C.centre[1]);
-  const place = p.x > VWA.east ? THREE.MathUtils.clamp((C.far - d) / (C.far - C.close), 0, 1) * bldLevel('vw') : 0;   // (THE BUILDING: only inside the Van Wezel)
+  const routed = SOP.on && !!sopShared() && (!APL.ctx || APL.ctx === SOP.ctx);   // THE SOUND OF THE PLACE: the graph does the distance
+  const place = p.x > VWA.east ? (routed ? 1 : THREE.MathUtils.clamp((C.far - d) / (C.far - C.close), 0, 1)) * bldLevel('vw') : 0;   // (THE BUILDING: only inside the Van Wezel)
   const playing = APL.test > 0 || (SHW.on && SHW.playing);
   const want = playing ? level * Math.sqrt(seated) * place * (SHW.vol ?? 1) * C.gain : 0;
   if (want < 1e-3 && !APL.gain) return;
   if (!APL.ctx) {
     if (!window.AudioContext) return;
     try {
-      const ctx = APL.ctx = new AudioContext(), g = APL.gain = ctx.createGain(), s = APL.src = ctx.createBufferSource();
-      g.gain.value = 0; s.buffer = APL.buf || (APL.buf = vwApplauseBuffer(ctx)); s.loop = true; s.connect(g); g.connect(ctx.destination); s.start();
+      const ctx = APL.ctx = sopShared() || new AudioContext(), g = APL.gain = ctx.createGain(), s = APL.src = ctx.createBufferSource();
+      g.gain.value = 0; s.buffer = APL.buf || (APL.buf = vwApplauseBuffer(ctx)); s.loop = true; s.connect(g); g.connect(sopInput(ctx)); s.start();
     } catch (e) { console.warn('van wezel applause: no sound —', e); APL.ctx = null; APL.gain = null; return; }
   }
   if (want > 1e-3 && APL.ctx.state === 'suspended') APL.ctx.resume().catch(() => {});
@@ -32300,6 +32302,593 @@ const BUILDING_API = {
   get where() { return BLD.where; }, get levels() { return Object.assign({}, BLD.lv); }, houses: BLD.houses,
   at: (x, y, z) => { const w = bldWhere(x, y, z); return { where: w, heard: bldTargets(w, y) }; }, check: bldCheck, spec: BLD,
 };
+
+/* ---------------------------------------------------------------- THE SOUND OF THE PLACE (the Van Wezel, heard from where you stand)
+   The owner's queue (2026-12-21): "Sound that fits where you stand: echo in the hall, muffled through walls backstage, the show on
+   a small speaker in the dressing rooms and lobby, crowd noise in the foyer" — and the audience's murmur before the show and at
+   the interval, hushed as the house lights go down. (docs/sound-of-the-place.md)
+   ONE Web Audio graph (SOP.ctx) that the Van Wezel production's sound passes through: the items' recordings (SHW.fileA), the house
+   music (UND.el), the closing songs (UCL.el) and the day's band verse (UDSC.el) — each element routed once through a
+   MediaElementAudioSourceNode, its own `currentTime` still the show's clock (nothing in the clock's path changes) — and the sounds
+   the page makes itself: the line check's noise (UDSC), the applause (APL) and the crowd (made here, in code: no recordings).
+   Its settings are a smooth function of where the camera is (sopZone, sopTarget) and of the real state of the doors (DOORS.list,
+   as the day and the audience leave them), eased toward their targets off the frame's dt (SOP_EASE) and handed to the AudioParams
+   as short setTargetAtTime ramps: a door is heard opening, nothing steps or clicks.
+   THE GRAPH:  show → plain ............................................... → master    (the bypass: enable(false)'s sound)
+               show → lp1 → lp2 → box → dir → dirPan ..................... → proc → master → speakers (+ a meter)
+                                       └→ rev → conv (the hall, 1.8 s) → revPan → proc
+               show → mono → delay → hp → lp → peak → drive → relay → room (+ two short reflections) → proc   (the relay speakers)
+               crowd: few + many (babble) + clinks → cLP → crowd → proc, and → cRev → conv
+   THE ZONES: the hall (direct and full, its reverberation, drier at the front, wetter at the back); the stage (dry, the monitors'
+   bleed) and the wings (the house's reverberation from the opening's side); the pit; the basement's corridors and stairs (the show
+   through the floor and up the stairs, a low-pass of two biquads falling with every closed door and every metre, plus the corridor's
+   show-relay speakers, thin and 35 ms late); the dressing rooms, the green room, the chorus rooms, wardrobe and the musicians'
+   lounge (a small wall speaker, 320 Hz–3.5 kHz, mono, a touch of drive, louder near it, the room's two short reflections; a prop
+   box on the wall of each, one InstancedMesh); the trap room (the deck overhead); the foyers (the relay's ceiling speakers, the
+   thump through the stalls doors, opening to nearly the hall's sound in an open doorway; the crowd); the booths (the hall through
+   the window, boxy, plus the monitor); the attic and the crew way; the plaza and the stage-door yard (a low thud, more with the
+   street doors open). Outside the Van Wezel THE BUILDING's gate rules as before: an element routed here plays at the Show
+   panel's volume × bldLevel('vw') (the graph does the rest); one not routed (no context yet, a refused routing, ?sound=plain)
+   at the panel's volume × undPlace() exactly as before (sopPlace).
+   THE CROWD: the audience simulation's own counts (vwAudCounts: in line, in the foyer, on their way, seated, leaving), every
+   quarter second: a babble of synthetic voices (sopBabble: glottal buzz through moving formants, syllables, phrases, fricatives,
+   rendered once off the main thread in an OfflineAudioContext), a near layer and a far one, and glasses and footsteps
+   (sopClinks), grown with how many are heard from here; the seated talk until the show runs and hush over ~3 s as it starts
+   (the lead-in, the house lights going down), talk again at the interval and as the house goes home. Practice mode: none.
+   THE CONTEXT: made on the page's first click or key (or once one of the elements is already playing: autoplay allowed), never
+   before (no "AudioContext was not allowed to start" warning); an element is routed only once the context RUNS (a routed element
+   in a suspended context is silent: TRAPS); a context that stops running is resumed on the next click or key. Nothing here holds
+   or reads the show's clock. ?sound=plain: no context, no graph, the sound exactly as before.
+   MIDTOWN.sound = { state, zone, enable(on), check() → Promise, measure(places), test(on), meter(), at(x, y, z), places }. */
+const SOP = { plain: /[?&]sound=plain\b/.test(location.search), on: true, ctx: null, g: null, live: false, failed: false, els: new Map(),
+  zone: null, tg: null, cur: null, n: { foyer: 0, hall: 0, line: 0, talk: 1, counts: null }, countT: 0, ms: 0, msMax: 0,
+  babble: null, babbling: false, test: null, spk: null, doors: null, doorsN: -1, force: false, fwd: null };
+SOP.on = !SOP.plain;
+const SOP_EASE = { p: 0.15, crowd: 0.9, ramp: 0.03 };    // s: the settings' time constant (settled in about half a second), the crowd's (the hush), the AudioParam ramp under them
+const SOP_STAGE = [77.0, VWS.deck + 1.6, 6.0];           // where the show is heard "from": the stage's middle at head height
+const SOP_RT = 1.8, SOP_DELAY = 0.035;                    // s: the hall's reverberation at 1 kHz (a 1,700-seat hall); the relay's lateness
+// the relay's speakers: [high-pass, low-pass, peak Hz, peak dB, drive (tanh(4·drive·x)), make-up]
+const SOP_KIND = { small: [320, 3500, 1800, 5, 0.5, 0.5], thin: [250, 4500, 2000, 3, 0.35, 0.714], ceiling: [160, 6500, 2500, 2, 0.3, 0.833], monitor: [90, 11000, 3000, 3, 0.15, 1.667] };
+const SOP_LIN = ['dir', 'rev', 'pan', 'rpan', 'relay', 'er', 'box', 'k3', 'k4', 'k5'], SOP_LOG = ['fc', 'k0', 'k1', 'k2'], SOP_CROWD = ['few', 'many', 'clink', 'cRev'], SOP_CLOG = ['cFc'];
+const SOP_OFF = { dir: 0, fc: 20000, box: 0, rev: 0, pan: 0, rpan: 0, relay: 0, er: 0, k0: 160, k1: 6500, k2: 2500, k3: 0, k4: 0.3, k5: 0.833, few: 0, many: 0, clink: 0, cRev: 0, cFc: 8000 };
+// the small wall speakers (the props, and where the relay is heard from): each room's own, high on the wall by its door
+function sopSpeakerList() {
+  const B = VW_BACK, L = [], y = -0.32, w = 0.075;
+  for (const r of B.rooms) L.push({ key: r.key, x: r.x1 - 0.45, y, z: 15.926 + w, face: 1 });
+  for (const [key, px] of [['chorusA', 90.90], ['chorusB', 80.80], ['green', 75.30], ['offices', 66.60], ['wardrobe', 64.40]]) L.push({ key, x: px + 0.85, y, z: 22.022 + w, face: 1, lower: true });
+  L.push({ key: 'lounge', x: 61.25, y, z: 13.945 - w, face: -1 });
+  return L;
+}
+const SOP_SPK = sopSpeakerList();
+// The doors that stand between the listener and the stage, from the page's own list (by name), cached
+function sopDoors() {
+  if (SOP.doors && SOP.doorsN === DOORS.list.length) return SOP.doors;
+  const L = DOORS.list, f = re => L.filter(e => re.test(e.name)), one = re => L.find(e => re.test(e.name)) || null;
+  SOP.doorsN = DOORS.list.length;
+  return (SOP.doors = {
+    stalls: f(/^Van Wezel stalls/), street: f(/^Van Wezel street doors/), stairs: f(/^Van Wezel stairs to the stage/),
+    passC: f(/^Van Wezel house (right|left) passage, corridor end/), passL: f(/^Van Wezel house (right|left) passage, lower corridor end/),
+    booth: f(/^Van Wezel tech booth/), room: new Map(VW_BACK.rooms.map(r => [r.key, one(new RegExp('^Van Wezel ' + r.name.toLowerCase() + '$'))])),
+    lower: f(/^Van Wezel (chorus room [AB]|green room|production offices|wardrobe|catering kitchen)$/),
+    lounge: one(/^Van Wezel musicians' lounge$/), mech: one(/^Van Wezel mechanical room$/), trap: one(/^Van Wezel trap room$/),
+  });
+}
+const sopU = e => (e ? THREE.MathUtils.clamp(e.u, 0, 1) : 0);
+const sopNearest = (list, x, z) => { let b = null, bd = Infinity; for (const e of list) { const d = Math.hypot(x - e.cx, z - e.cz); if (d < bd) { bd = d; b = e; } } return b; };
+function sopNear(list, x, z, R) { let s = 0; for (const e of list) { const d = Math.hypot(x - e.cx, z - e.cz) / R; s += sopU(e) / (1 + d * d); } return Math.min(1, s); }
+const sopMean = list => list.length ? list.reduce((s, e) => s + sopU(e), 0) / list.length : 0;
+// Which part of the Van Wezel a point is in (THE BUILDING's gate first: outside it, 'elsewhere')
+function sopZone(x, y, z) {
+  if (bldWhere(x, y, z) !== 'vw') return { zone: 'elsewhere' };
+  const B = VW_BACK, r = Math.hypot(x - VWA.c[0], z - VWA.c[1]);
+  if (y < 0.7 && z > -8) {                                   // the basement (floor −2.78) and the pit under the lift
+    if (z < 0.69) return { zone: 'pit' };
+    for (const k of ['SR', 'SL']) { const s = B.stairs[k]; if (x >= s.x0 - 0.15 && x <= s.x1 + 0.15 && z >= B.stairs.zt - 0.3 && z < 13.945) return { zone: 'stairs', side: k }; }
+    if (z < 13.945) return x < 62.6 ? { zone: 'room', sub: 'lounge' } : { zone: 'under', sub: x > 93.2 ? 'mechanical' : 'trap' };
+    if (z < 15.926) return { zone: 'corridor', sub: 'corridor' };
+    if (z < 20.193) { const R = B.rooms.find(q => x >= q.x0 - 0.08 && x <= q.x1 + 0.08); return R ? { zone: 'dressing', room: R.key } : { zone: 'corridor', sub: 'passage' }; }
+    if (z < 22.022) return { zone: 'corridor', sub: 'lower' };
+    return { zone: 'room', sub: 'lower' };
+  }
+  if (y > 17.5 || (y > 16.0 && z < -0.2 && r < VWH.back.R)) return { zone: 'attic' };   // the crew way, the catwalk over the house's ceiling
+  if (y > 13.5 && z > -26.5 && z < -19.5 && x > 66 && x < 88) return { zone: 'booth', sub: 'spot' };
+  const T = VWB.booth; if (x > T.x0 - 0.1 && x < T.x1 + 0.1 && z > T.z0 - 0.1 && z < T.z1 + 0.1 && y > VWB.floor - 0.5 && y < T.roof) return { zone: 'booth', sub: 'tech' };
+  if (z >= -0.2) {
+    if (z <= VWS.wing.back && x >= VWS.x0 - 0.1 && x <= VWS.x1 + 0.1) return x >= VWS.open[0] && x <= VWS.open[1] ? { zone: 'stage' } : { zone: 'wing', side: x < 77 ? -1 : 1 };
+    return { zone: 'street', sub: 'yard' };
+  }
+  if (r <= VWH.back.R + 0.1) {                               // inside the back wall's arc: the hall, unless out past a side wall (the side foyers)
+    if (z > -29 && Math.abs(x - 77) > VWH.hw(Math.min(z, -1)) + 0.6) return { zone: 'foyer', sub: 'side' };
+    return { zone: 'hall' };
+  }
+  if (r <= 57.15) return { zone: 'foyer', sub: y > 7 ? 'gallery' : 'front' };   // between the back wall and the glass (VWA.wait: 52.2 … 57.09)
+  return { zone: 'street', sub: 'front' };
+}
+// The pan toward (tx, tz) for a listener at p facing fwd (x, z): −1 left … 1 right, times k
+function sopPanTo(p, fwd, tx, tz, k) {
+  const dx = tx - p.x, dz = tz - p.z, L = Math.hypot(dx, dz), F = Math.hypot(fwd.x, fwd.z);
+  if (L < 0.3 || F < 1e-3) return 0;
+  return THREE.MathUtils.clamp(k * (dx * -fwd.z + dz * fwd.x) / (L * F), -1, 1);
+}
+const sopLerpLog = (a, b, t) => Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * t);
+const sopTr = u => 0.12 + 0.88 * u;                          // a door's transmission, shut … open
+// The show reaching a basement place: through the structure (ts, at fcs) and down the nearer stage stairs through every door on
+// the way (doors: [door, …], d: m walked) → { dir, fc }
+function sopBack(ts, doors, d) {
+  let T = 1, Bf = 1; for (const e of doors) { const u = sopU(e); T *= sopTr(u); Bf *= 0.3 + 0.7 * u; }
+  const vs = 0.75 * T * (6 / (6 + d)), fcv = THREE.MathUtils.clamp(9000 * Bf * Math.sqrt(6 / (6 + d)), 140, 16000), fcs = 170;
+  return { dir: ts + vs, fc: Math.exp((ts * Math.log(fcs) + vs * Math.log(fcv)) / (ts + vs)) };
+}
+// The settings for a listener at p (a Vector3-like), facing fwd, given its zone Z → the target (SOP_OFF's keys, kind as k0…k5,
+// and the crowd's weights w: { foyer: [w, fc], hall: [w, fc], line: [w, fc] }, cRev)
+function sopTarget(Z, p, fwd) {
+  const D = sopDoors(), t = Object.assign({}, SOP_OFF), w = { foyer: [0, 1000], hall: [0, 1000], line: [0, 1000] };
+  t.w = w; t.zone = Z.zone;
+  const kind = k => { const K = SOP_KIND[k]; t.k0 = K[0]; t.k1 = K[1]; t.k2 = K[2]; t.k3 = K[3]; t.k4 = K[4]; t.k5 = K[5]; };
+  const ds = Math.hypot(p.x - SOP_STAGE[0], p.y - SOP_STAGE[1], p.z - SOP_STAGE[2]);
+  const stair = x => sopNearest(D.stairs, x, 14.1), flight = 7.0;   // the nearer stage stairs; their flight and the deck's hole, m
+  kind('ceiling');
+  switch (Z.zone) {
+    case 'hall': {
+      t.dir = THREE.MathUtils.clamp(Math.pow(14 / ds, 0.3), 0.6, 1.08); t.rev = Math.min(0.6, 0.18 + 0.0075 * ds); t.fc = THREE.MathUtils.clamp(20000 - 120 * ds, 10000, 20000);
+      t.pan = sopPanTo(p, fwd, 77, -2, 0.35); t.rpan = 0;
+      const o = sopNear(D.stalls, p.x, p.z, 4);
+      w.hall = [1, 9000]; w.foyer = [0.06 + 0.5 * o, 1200 + 6000 * o]; t.cRev = 0.35;
+      break;
+    }
+    case 'pit': t.dir = 0.95; t.rev = 0.2; t.fc = 14000; w.hall = [0.7, 6000]; t.cRev = 0.3; break;
+    case 'stage':
+      t.dir = 1.0; t.rev = 0.13; t.fc = 20000; kind('monitor'); t.relay = 0.18; t.er = 0.1;
+      t.pan = sopPanTo(p, fwd, 77, -10, 0.25); t.rpan = sopPanTo(p, fwd, 77, -10, 0.3); w.hall = [0.55, 5000]; t.cRev = 0.25; break;
+    case 'wing': case 'stairs': {
+      const wing = q => {                                    // the wing at q: offstage of the opening by e m
+        const e = Math.max(0, VWS.open[0] - q.x, q.x - VWS.open[1]);
+        return { dir: Math.max(0.45, 0.82 - 0.035 * e), fc: Math.max(2500, 11000 / (1 + e / 5)), rev: 0.24, pan: sopPanTo(q, fwd, 77, Math.min(q.z, 8), 0.55), rpan: sopPanTo(q, fwd, 77, -1, 0.8) };
+      };
+      if (Z.zone === 'wing') { Object.assign(t, wing(p)); kind('monitor'); t.relay = 0.12; t.er = 0.15; w.hall = [0.3, 2500]; t.cRev = 0.2; break; }
+      // the stairs: the corridor's sound at the foot (its door), the wing's at the top (the deck's hole), by height
+      const s = VW_BACK.stairs[Z.side], top = { x: (s.x0 + s.x1) / 2, y: VWS.deck + 1.6, z: VW_BACK.stairs.hole }, Wg = wing(top);
+      const door = sopNearest(D.stairs, p.x, 14.1), foot = sopBack(0.035, [], Math.abs(p.z - 14.1) + 2 + (1 - sopU(door)) * 6);
+      const h = THREE.MathUtils.clamp((p.y - VW_BACK.floor - 1.6) / (VWS.deck - VW_BACK.floor), 0, 1), k = h * h;
+      t.dir = foot.dir + (Wg.dir - foot.dir) * k; t.fc = sopLerpLog(foot.fc, Wg.fc, k); t.rev = 0.6 * foot.dir + (Wg.rev - 0.6 * foot.dir) * k; t.rpan = Wg.rpan * k;
+      t.relay = 0.06 * (1 - k); t.er = 0.3; w.hall = [0.2 * k, 1500]; break;
+    }
+    case 'corridor': {
+      const lower = Z.sub !== 'corridor', ps = sopNearest(Z.sub === 'lower' ? D.passL : D.passC, p.x, p.z), st = stair(ps && lower ? ps.cx : p.x);
+      const doors = lower ? [Z.sub === 'lower' ? ps : null, sopNearest(D.passC, ps ? ps.cx : p.x, 15.9), st].filter(Boolean) : [st];
+      const d = lower ? Math.abs(p.x - (ps ? ps.cx : p.x)) + Math.abs(p.z - 15.9) + Math.abs((ps ? ps.cx : p.x) - st.cx) + flight : Math.abs(p.x - st.cx) + flight;
+      Object.assign(t, sopBack(lower ? 0.016 : 0.035, doors, d)); t.rev = 0.6 * t.dir;
+      const dst = Math.abs(p.x - st.cx);                     // the relay's speakers hang by the stage stairs: thinner and fainter away from them
+      kind('thin'); t.relay = lower ? 0.03 : 0.012 + 0.05 / (1 + (dst / 4) * (dst / 4)); t.er = 0.3; break;
+    }
+    case 'dressing': {
+      const door = D.room.get(Z.room), st = stair(door ? door.cx : p.x), dd = door ? Math.hypot(p.x - door.cx, p.z - door.cz) : 2;
+      Object.assign(t, sopBack(0.022, [door, st].filter(Boolean), dd + Math.abs((door ? door.cx : p.x) - st.cx) + flight)); t.rev = 0.6 * t.dir;
+      const S = SOP_SPK.find(q => q.key === Z.room), dsp = S ? Math.hypot(p.x - S.x, p.y - S.y, p.z - S.z) : 3;
+      kind('small'); t.relay = 0.06 + 0.30 / (1 + (dsp / 0.9) * (dsp / 0.9)); t.er = 0.45; t.spk = S ? S.key : null; t.spkD = +dsp.toFixed(2); break;
+    }
+    case 'room': {
+      const S = Z.sub === 'lounge' ? SOP_SPK.find(q => q.key === 'lounge') : SOP_SPK.filter(q => q.lower).reduce((a, q) => Math.hypot(p.x - q.x, p.z - q.z) < Math.hypot(p.x - a.x, p.z - a.z) ? q : a);
+      const dsp = Math.hypot(p.x - S.x, p.y - S.y, p.z - S.z);
+      if (Z.sub === 'lounge') { const st = D.stairs.find(e => e.cx < 77) || stair(p.x); Object.assign(t, sopBack(0.03, [D.lounge, st].filter(Boolean), Math.hypot(p.x - (D.lounge ? D.lounge.cx : p.x), p.z - 13.9) + Math.abs(60 - st.cx) + flight)); }
+      else { const door = sopNearest(D.lower, p.x, p.z), ps = sopNearest(D.passL, door ? door.cx : p.x, 20.2), pc = sopNearest(D.passC, ps ? ps.cx : p.x, 15.9), st = stair(ps ? ps.cx : p.x);
+        Object.assign(t, sopBack(0.012, [door, ps, pc, st].filter(Boolean), (door ? Math.hypot(p.x - door.cx, p.z - door.cz) + Math.abs(door.cx - (ps ? ps.cx : door.cx)) : 3) + 6 + Math.abs((ps ? ps.cx : p.x) - st.cx) + flight)); }
+      t.rev = 0.6 * t.dir; kind('small'); t.relay = 0.06 + 0.30 / (1 + (dsp / 0.9) * (dsp / 0.9)); t.er = 0.45; t.spk = S.key; t.spkD = +dsp.toFixed(2); break;
+    }
+    case 'under':
+      if (Z.sub === 'mechanical') Object.assign(t, sopBack(0.03, [D.mech].filter(Boolean), 4));
+      else { t.dir = 0.2; t.fc = 260; }                       // the trap room: the deck overhead, the band's low end through it
+      t.rev = 0.4 * t.dir; t.er = 0.25; break;
+    case 'attic': t.dir = 0.06; t.fc = 420; t.rev = 0.05; w.hall = [0.05, 400]; break;
+    case 'booth':
+      if (Z.sub === 'spot') { t.dir = 0.55; t.fc = 8000; t.box = 2; t.rev = 0.32; t.relay = 0.08; w.hall = [0.5, 5000]; t.cRev = 0.2; }
+      else { const b = Math.max(0, ...D.booth.map(sopU)); t.dir = 0.24 + 0.3 * b; t.fc = 2600 + 5000 * b; t.box = 6 * (1 - b); t.rev = 0.22; t.relay = 0.16; t.er = 0.2; w.hall = [0.25 + 0.3 * b, 2000 + 3000 * b]; t.cRev = 0.1; }
+      break;
+    case 'foyer': {
+      if (Z.sub === 'gallery') { t.dir = 0.12; t.fc = 1500; t.rev = 0.08; t.relay = 0.09; w.foyer = [0.5, 3000]; w.hall = [0.1, 1000]; t.cRev = 0.15; break; }
+      const o = sopNear(D.stalls, p.x, p.z, 1.8), m = sopMean(D.stalls), so = sopNear(D.street, p.x, p.z, 4);
+      t.dir = 0.05 + 0.04 * m + 0.8 * o; t.fc = sopLerpLog(380, 13000, o); t.rev = 0.05 + 0.33 * o; t.relay = 0.11 * (1 - 0.6 * o); t.er = 0.05;
+      let sx = 0, sz = 0, sw = 0; for (const e of D.stalls) { const d = Math.hypot(p.x - e.cx, p.z - e.cz) / 1.8, q = sopU(e) / (1 + d * d); sx += q * e.cx; sz += q * e.cz; sw += q; }
+      if (sw > 1e-3) { t.pan = sopPanTo(p, fwd, sx / sw, sz / sw, 0.7 * o); t.rpan = t.pan; }
+      w.foyer = [1, 11000]; w.hall = [0.05 + 0.45 * o + 0.1 * m, 1200 + 6000 * o]; w.line = [0.12 + 0.3 * so, 900 + 4000 * so]; t.cRev = 0.15; break;
+    }
+    case 'street': {
+      if (Z.sub === 'yard') { t.dir = 0.008; t.fc = 110; break; }
+      const s = sopNear(D.street, p.x, p.z, 3);
+      t.dir = 0.010 + 0.05 * s; t.fc = sopLerpLog(110, 700, s); t.rev = 0.004;
+      w.line = [1, 9000]; w.foyer = [0.05 + 0.5 * s, 1500 + 3000 * s]; break;
+    }
+    default: break;                                          // elsewhere: THE BUILDING's gate has it silent already
+  }
+  return t;
+}
+// ---- the graph (the live one and the measuring one are made by the same code)
+function sopIR(ctx) {                                         // the hall's impulse response, made in code: pre-delay, early reflections, a darkening tail
+  const sr = ctx.sampleRate, N = Math.round(sr * SOP_RT * 1.3), pre = Math.round(0.018 * sr), b = ctx.createBuffer(2, N, sr);
+  let seed = 0x5eed; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2147483648 - 1; };
+  const ER = [[0.000, 0.62, -0.5], [0.007, 0.50, 0.7], [0.013, 0.44, -0.3], [0.019, 0.40, 0.5], [0.026, 0.33, -0.8], [0.034, 0.30, 0.2], [0.043, 0.26, 0.9], [0.052, 0.24, -0.6], [0.061, 0.20, 0.4], [0.074, 0.17, -0.2]];
+  for (let c = 0; c < 2; c++) {
+    const x = b.getChannelData(c), dk = Math.exp(-6.9078 / (SOP_RT * sr)), df = Math.exp(-1 / (0.45 * sr)), up = Math.round(0.06 * sr);
+    let lp = 0, e = 0, env = 0.9, ef = 1, k = 0;
+    for (let i = 0; i + pre < N; i++, env *= dk, ef *= df) {   // (the decays as running products: no exp a sample)
+      if ((i & 63) === 0) k = 1 - Math.exp(-2 * Math.PI * (1200 + 9000 * ef) / sr);
+      lp += k * (rnd() - lp);
+      x[i + pre] = lp * env * (i < up ? i / up : 1);
+    }
+    for (const [t, g, pan] of ER) { const j = pre + Math.round(t * sr); x[j] += g * (c === 0 ? 1 - Math.max(0, pan) : 1 + Math.min(0, pan)); }
+    for (let i = 0; i < N; i++) e += x[i] * x[i];
+    const s = 1 / Math.sqrt(e || 1); for (let i = 0; i < N; i++) x[i] *= s;   // unit energy: the reverberation as loud as the sound sent into it
+  }
+  return b;
+}
+const SOP_IRS = new Map();
+function sopBuild(ctx, B) {                                   // → the nodes (G); B: { few, many, clinks } buffers or nulls
+  const G = { ctx };
+  const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
+  const bq = (type, f, Q, dB) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = Q; if (dB !== undefined) n.gain.value = dB; return n; };
+  G.show = gain(1); G.master = gain(1); G.plain = gain(0); G.proc = gain(1);
+  G.show.connect(G.plain); G.plain.connect(G.master); G.proc.connect(G.master);
+  G.lp1 = bq('lowpass', 20000, 0.707); G.lp2 = bq('lowpass', 20000, 0.707); G.box = bq('peaking', 450, 1.3, 0);
+  G.show.connect(G.lp1); G.lp1.connect(G.lp2); G.lp2.connect(G.box);
+  G.dir = gain(1); G.dirPan = ctx.createStereoPanner(); G.box.connect(G.dir); G.dir.connect(G.dirPan); G.dirPan.connect(G.proc);
+  G.revIn = gain(1); G.rev = gain(0); G.box.connect(G.rev); G.rev.connect(G.revIn);
+  G.conv = ctx.createConvolver(); G.conv.normalize = false;
+  if (!SOP_IRS.has(ctx.sampleRate)) SOP_IRS.set(ctx.sampleRate, sopIR(ctx));
+  G.conv.buffer = SOP_IRS.get(ctx.sampleRate); G.revIn.connect(G.conv);
+  G.revPan = ctx.createStereoPanner(); G.conv.connect(G.revPan); G.revPan.connect(G.proc);
+  // the relay: the show summed to mono, late, through a speaker's band and a little drive, into its room
+  G.mono = gain(1); G.mono.channelCount = 1; G.mono.channelCountMode = 'explicit'; G.mono.channelInterpretation = 'speakers';
+  G.rDelay = ctx.createDelay(0.2); G.rDelay.delayTime.value = SOP_DELAY;
+  G.rHP = bq('highpass', 160, 0.707); G.rLP = bq('lowpass', 6500, 0.9); G.rLP2 = bq('lowpass', 6500, 0.6); /* (two: a small speaker's steep top) */ G.rPk = bq('peaking', 2500, 1.4, 2);
+  G.rPre = gain(0.3); G.rShape = ctx.createWaveShaper(); G.rPost = gain(0.833); G.relay = gain(0);
+  { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) c[i] = Math.tanh((i / (n - 1) * 2 - 1) * 4); G.rShape.curve = c; }
+  G.show.connect(G.mono); G.mono.connect(G.rDelay); G.rDelay.connect(G.rHP); G.rHP.connect(G.rLP); G.rLP.connect(G.rLP2); G.rLP2.connect(G.rPk); G.rPk.connect(G.rPre);
+  G.rPre.connect(G.rShape); G.rShape.connect(G.rPost); G.rPost.connect(G.relay);
+  G.room = gain(1); G.relay.connect(G.room); G.room.connect(G.proc);
+  G.erG = gain(0); G.er1 = ctx.createDelay(0.05); G.er1.delayTime.value = 0.0071; G.er2 = ctx.createDelay(0.05); G.er2.delayTime.value = 0.0113;
+  G.fb1 = gain(0.32); G.fb2 = gain(0.28);
+  G.room.connect(G.erG); G.erG.connect(G.er1); G.erG.connect(G.er2); G.er1.connect(G.proc); G.er2.connect(G.proc);
+  G.er1.connect(G.fb1); G.fb1.connect(G.er2); G.er2.connect(G.fb2); G.fb2.connect(G.er1);   // (a loop through two delays: the walls)
+  // the crowd
+  G.cLP = bq('lowpass', 8000, 0.707); G.crowd = gain(1); G.cRev = gain(0);
+  G.cLP.connect(G.crowd); G.crowd.connect(G.proc); G.cLP.connect(G.cRev); G.cRev.connect(G.revIn);
+  G.few = gain(0); G.many = gain(0); G.clink = gain(0); G.few.connect(G.cLP); G.many.connect(G.cLP); G.clink.connect(G.cLP);
+  G.srcs = [];
+  sopCrowdSources(G, B);
+  return G;
+}
+function sopCrowdSources(G, B) {                              // the crowd's loops into G (when their buffers exist; each once)
+  if (!B) return;
+  for (const k of ['few', 'many', 'clink']) {
+    const buf = B[k === 'clink' ? 'clinks' : k]; if (!buf || G[k].src) continue;
+    const s = G.ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(G[k]); s.start(0, (k === 'many' ? 2.3 : k === 'few' ? 0.7 : 0) % buf.duration); G[k].src = s; G.srcs.push(s);
+  }
+}
+// the settings onto the nodes: now (tau 0) or ramped
+function sopApply(G, c, at, tau) {
+  const set = (prm, v) => { if (!Number.isFinite(v)) return; if (tau > 0) prm.setTargetAtTime(v, at, tau); else prm.setValueAtTime(v, at); };
+  const nyq = G.ctx.sampleRate / 2 - 100, F = v => Math.min(nyq, v);
+  set(G.lp1.frequency, F(c.fc)); set(G.lp2.frequency, F(c.fc)); set(G.box.gain, c.box); set(G.dir.gain, c.dir); set(G.dirPan.pan, c.pan);
+  set(G.rev.gain, c.rev); set(G.revPan.pan, c.rpan); set(G.relay.gain, c.relay); set(G.erG.gain, c.er);
+  set(G.rHP.frequency, c.k0); set(G.rLP.frequency, F(c.k1)); set(G.rLP2.frequency, F(c.k1 * 1.15)); set(G.rPk.frequency, c.k2); set(G.rPk.gain, c.k3); set(G.rPre.gain, c.k4); set(G.rPost.gain, c.k5);
+  set(G.few.gain, c.few); set(G.many.gain, c.many); set(G.clink.gain, c.clink); set(G.cLP.frequency, F(c.cFc)); set(G.cRev.gain, c.cRev);
+}
+// ---- the crowd, made in code
+function sopRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// n talkers for sec s, rendered off the main thread: a glottal buzz (sawtooth, softened) through three moving formants, syllable
+// by syllable (a vowel each, 0.11–0.27 s), phrases of 3–11 with pauses, a fricative now and then; far talkers duller and quieter.
+// → a seamless loop of sec s (the last second crossfaded over the first), at rms
+function sopBabble(n, sec, seed, far, rms) {
+  const sr = 32000, len = sec + 1, ctx = new OfflineAudioContext(2, Math.round(sr * len), sr), rnd = sopRng(seed);
+  const V = [[730, 1090, 2440], [270, 2290, 3010], [300, 870, 2240], [530, 1840, 2480], [570, 840, 2410], [660, 1720, 2410], [490, 1350, 1690], [440, 1020, 2240], [390, 1990, 2550]];
+  const nb = ctx.createBuffer(1, sr, sr), nd = nb.getChannelData(0); for (let i = 0; i < sr; i++) nd[i] = rnd() * 2 - 1;
+  for (let k = 0; k < n; k++) {
+    const fem = rnd() < 0.5, f0 = fem ? 175 + 60 * rnd() : 92 + 45 * rnd(), sc = fem ? 1.15 : 1, dist = far ? 0.45 + 0.55 * rnd() : 0.8 + 0.2 * rnd();
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f0;
+    const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 900; soft.Q.value = 0.5; o.connect(soft);
+    const env = ctx.createGain(); env.gain.value = 0;
+    const F = [0, 1, 2].map(j => { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = [5, 8, 11][j]; f.frequency.value = V[0][j] * sc; const g = ctx.createGain(); g.gain.value = [1, 0.55, 0.28][j]; soft.connect(f); f.connect(g); g.connect(env); return f; });
+    const fr = ctx.createBufferSource(); fr.buffer = nb; fr.loop = true; const fh = ctx.createBiquadFilter(); fh.type = 'highpass'; fh.frequency.value = 3200; const fe = ctx.createGain(); fe.gain.value = 0; fr.connect(fh); fh.connect(fe);
+    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = far ? 1400 + 2600 * dist : 6000; const pan = ctx.createStereoPanner(); pan.pan.value = rnd() * 1.8 - 0.9; const out = ctx.createGain(); out.gain.value = dist * dist;
+    env.connect(dlp); fe.connect(dlp); dlp.connect(pan); pan.connect(out); out.connect(ctx.destination);
+    let t = rnd() * 1.5;
+    while (t < len) {
+      const syl = 3 + Math.floor(rnd() * 9), pitch = 1 + 0.12 * (rnd() - 0.5);
+      for (let s = 0; s < syl && t < len; s++) {
+        const d = 0.11 + 0.16 * rnd(), v = V[Math.floor(rnd() * V.length)], a = 0.6 + 0.4 * rnd();
+        F.forEach((f, j) => f.frequency.setTargetAtTime(v[j] * sc * (0.93 + 0.14 * rnd()), t, 0.025));
+        o.frequency.setTargetAtTime(f0 * pitch * (1 - 0.15 * s / syl) * (0.95 + 0.1 * rnd()), t, 0.04);
+        env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(a, t + 0.03); env.gain.setTargetAtTime(a * 0.55, t + 0.05, 0.05); env.gain.linearRampToValueAtTime(0, t + d);
+        if (rnd() < 0.3) { fe.gain.setValueAtTime(0, t); fe.gain.linearRampToValueAtTime(0.25, t + 0.02); fe.gain.linearRampToValueAtTime(0, t + 0.08); }
+        t += d + 0.015 * rnd();
+      }
+      t += 0.25 + 0.9 * rnd();
+    }
+    o.start(0); fr.start(0, rnd());
+  }
+  return ctx.startRendering().then(buf => sopLoop(buf, sec, rms));
+}
+function sopLoop(buf, sec, rms) {                             // the rendered sec + 1 s → a seamless sec-s loop at rms (a new buffer at the same rate)
+  const sr = buf.sampleRate, N = Math.round(sec * sr), Fd = buf.length - N, out = new AudioBuffer({ numberOfChannels: 2, length: N, sampleRate: sr });
+  let e = 0;
+  for (let c = 0; c < 2; c++) {
+    const x = buf.getChannelData(c), y = out.getChannelData(c);
+    for (let i = 0; i < N; i++) { if (i < Fd) { const w = i / Fd; y[i] = x[i] * Math.sqrt(w) + x[i + N] * Math.sqrt(1 - w); } else y[i] = x[i]; e += y[i] * y[i]; }
+  }
+  const s = rms / Math.sqrt(e / (2 * N) || 1e-9); for (let c = 0; c < 2; c++) { const y = out.getChannelData(c); for (let i = 0; i < N; i++) y[i] *= s; }
+  return out;
+}
+function sopClinks(sec, seed) {                               // glasses at the bar and shoes on the foyer's stone, sparse, a 12 s loop
+  const sr = 32000, N = Math.round(sec * sr), b = new AudioBuffer({ numberOfChannels: 2, length: N, sampleRate: sr }), L = b.getChannelData(0), R = b.getChannelData(1), rnd = sopRng(seed);
+  const put = (t0, gen, dur, pan) => { const i0 = Math.round(t0 * sr), n = Math.round(dur * sr); for (let i = 0; i < n; i++) { const v = gen(i / sr), j = (i0 + i) % N; L[j] += v * (1 - pan) * 0.5; R[j] += v * (1 + pan) * 0.5; } };
+  for (let k = 0; k < 16; k++) {                             // a clink: three inharmonic partials ringing down (a toast: two)
+    const t0 = rnd() * sec, f = 2400 + 2200 * rnd(), a = 0.10 + 0.25 * rnd(), pan = rnd() * 1.6 - 0.8, P = [[1, 1, 0.20], [2.76, 0.5, 0.09], [5.40, 0.25, 0.05]];
+    const one = t => P.reduce((s, [m, g, tau]) => s + g * Math.sin(2 * Math.PI * f * m * t) * Math.exp(-t / tau), 0) * a;
+    put(t0, one, 0.6, pan); if (rnd() < 0.35) put(t0 + 0.07 + 0.05 * rnd(), one, 0.6, pan);
+  }
+  for (let k = 0; k < 9; k++) {                              // someone walking: 4–8 steps 0.5–0.6 s apart, a heel's click and a soft thud
+    let t = rnd() * sec; const n = 4 + Math.floor(rnd() * 5), gap = 0.5 + 0.1 * rnd(), a = 0.08 + 0.1 * rnd(), pan0 = rnd() * 1.6 - 0.8, dp = (rnd() - 0.5) * 0.3;
+    for (let s = 0; s < n; s++) {
+      let hp = 0, prev = 0; const pan = THREE.MathUtils.clamp(pan0 + dp * s, -0.9, 0.9);
+      put(t, tt => { const w = rnd() * 2 - 1; hp = 0.6 * (hp + w - prev); prev = w; return a * (0.7 * hp * Math.exp(-tt / 0.012) + 0.8 * Math.sin(2 * Math.PI * 95 * tt) * Math.exp(-tt / 0.03)); }, 0.12, pan);
+      t += gap * (0.95 + 0.1 * rnd());
+    }
+  }
+  return b;
+}
+function sopCrowdMake() {                                     // the three loops, once (the first time the graph is made)
+  if (SOP.babble || SOP.babbling || typeof OfflineAudioContext !== 'function') return;
+  SOP.babbling = true;
+  Promise.all([sopBabble(4, 8, 101, false, 0.08), sopBabble(22, 8, 202, true, 0.1)]).then(([few, many]) => {
+    SOP.babble = { few, many, clinks: sopClinks(12, 303) };
+    if (SOP.g) sopCrowdSources(SOP.g, SOP.babble);
+  }, e => { SOP.babbling = false; console.info('sound of the place: no crowd —', e && (e.message || e.name)); });
+}
+// ---- the context, the routing, the frame
+function sopMayStart() {
+  if (SOP.force) return true;
+  if (navigator.userActivation && navigator.userActivation.hasBeenActive) return true;
+  for (const el of [SHW.fileA, UND.el, UCL.el, UDSC.el]) if (el && !el.paused) return true;   // playing already: autoplay is allowed here
+  return false;
+}
+function sopStart() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { SOP.failed = true; return; }
+  try {
+    const t0 = performance.now(), ctx = SOP.ctx = new AC({ latencyHint: 'interactive' }), t1 = performance.now();
+    SOP.g = sopBuild(ctx, SOP.babble); const t2 = performance.now();
+    SOP.an = ctx.createAnalyser(); SOP.an.fftSize = 4096; SOP.an.smoothingTimeConstant = 0;
+    SOP.g.master.connect(ctx.destination); SOP.g.master.connect(SOP.an);
+    SOP.cur = null; sopCrowdMake();
+    SOP.made = { context: +(t1 - t0).toFixed(1), graph: +(t2 - t1).toFixed(1), crowd: +(performance.now() - t2).toFixed(1) };   // ms on the main thread, once
+  } catch (e) { console.warn('sound of the place: no graph — the sound plays as before;', e && (e.message || e.name)); SOP.failed = true; SOP.ctx = null; SOP.g = null; }
+}
+function sopResume() { if (SOP.ctx && SOP.ctx.state === 'suspended') SOP.ctx.resume().catch(() => { /* the next click or key */ }); }
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (!VW_NATIVE || SOP.plain || SOP.failed) return; if (!SOP.ctx) sopStart(); sopResume(); }, true);
+// the elements into the graph, each once, only into a running context (a routed element in a suspended one is silent)
+function sopAttach() {
+  for (const el of [SHW.fileA, UND.el, UCL.el, UDSC.el]) {
+    if (!el || SOP.els.has(el)) continue;
+    try { const s = SOP.ctx.createMediaElementSource(el); s.connect(SOP.g.show); SOP.els.set(el, s); }
+    catch (e) { SOP.els.set(el, null); console.info('sound of the place: an element kept its plain path —', e && (e.message || e.name)); }
+  }
+}
+// the volume an element plays at, times the Show panel's: the building's gate when the graph shapes it, undPlace() otherwise
+function sopPlace(el, place) { return el && SOP.live && SOP.on && SOP.els.get(el) ? bldLevel('vw') : place; }
+// a source made in a context of its own (the line check's noise, the applause): the graph's context when it runs, and its input
+const sopShared = () => (SOP.live && SOP.ctx) || null;
+const sopInput = ctx => (SOP.g && ctx === SOP.ctx ? SOP.g.show : ctx.destination);
+const sopRouted = ctx => !!(ctx && SOP.live && SOP.on && ctx === SOP.ctx);
+// the audience, every quarter second: who is where, and whether the seated are talking
+function sopTalk() {
+  if (!SHW.on || !SHW.d) return 1;
+  if (undInInt() || !SHW.playing) return 1;
+  return vwAudLeaving() ? 1 : 0;                              // playing from the lead-in on (the house lights going down): hushed
+}
+function sopCount() {
+  const A = vwAud, c = A && !undPractice() ? vwAudCounts(A) : [0, 0, 0, 0, 0, 0], talk = sopTalk();
+  SOP.n = { foyer: c[2] + 0.5 * c[3] + c[4], hall: c[0] * talk + 0.5 * c[3], line: c[1], talk, counts: c };
+}
+const sopFew = n => 0.5 * Math.min(n, 6) / 6, sopMany = n => Math.min(1, 0.62 * Math.sqrt(Math.max(0, n) / 400));
+function sopCrowdTarget(t, N, k = (SHW.vol ?? 1) * bldLevel('vw')) {                               // the crowd's sources from the counts N and the weights t.w → few, many, clink, cFc
+  const W = t.w; let few = 0, many = 0, lf = 0, sw = 0;
+  for (const k of ['foyer', 'hall', 'line']) { const [wk, fk] = W[k], m = wk * sopMany(N[k]); few += wk * sopFew(N[k]); many += m; lf += (m + 1e-6) * Math.log(fk); sw += m + 1e-6; }
+  t.few = Math.min(0.6, few); t.many = many; t.clink = W.foyer[0] * Math.min(1, N.foyer / 120) * 0.55; t.cFc = Math.exp(lf / sw);
+  t.few *= k; t.many *= k; t.clink *= k;
+  return t;
+}
+function sopTick(dt) {
+  if (!VW_NATIVE || SOP.plain || SOP.failed) return;
+  const t0 = performance.now();
+  if (!SOP.ctx) { if (!sopMayStart()) return; sopStart(); if (!SOP.ctx) return; }
+  const ctx = SOP.ctx;
+  SOP.live = ctx.state === 'running' && !!SOP.g;
+  if (!SOP.live) { sopResume(); return; }
+  sopAttach();
+  if (UDSC.ctx && UDSC.ctx !== ctx) { try { UDSC.ctx.close(); } catch (e) { /* gone */ } UDSC.ctx = null; UDSC.ng = null; }   // the line check's noise and the applause made again in this context (next frame)
+  if (APL.ctx && APL.ctx !== ctx) { try { APL.src.stop(); APL.ctx.close(); } catch (e) { /* gone */ } APL.ctx = null; APL.gain = null; APL.src = null; APL.want = 0; }
+  if (!SOP.spk && vwBack) sopSpeakers();
+  // where, what, toward
+  const p = camera.position, fwd = SOP.fwd || (SOP.fwd = new THREE.Vector3()); camera.getWorldDirection(fwd);
+  const Z = SOP.zone = sopZone(p.x, p.y, p.z);
+  if ((SOP.countT -= dt) <= 0) { SOP.countT = 0.25; sopCount(); }
+  const tg = SOP.tg = sopCrowdTarget(SOP.on ? sopTarget(Z, p, fwd) : Object.assign({ w: { foyer: [0, 1], hall: [0, 1], line: [0, 1] } }, SOP_OFF), SOP.n);
+  if (!SOP.on) { tg.few = tg.many = tg.clink = 0; }
+  // eased toward it off the frame's dt (log for the frequencies), then ramped onto the params
+  const c = SOP.cur || (SOP.cur = Object.assign({}, tg)), d = Math.min(dt, 0.25), kp = 1 - Math.exp(-d / SOP_EASE.p), kc = 1 - Math.exp(-d / SOP_EASE.crowd);
+  for (const k of SOP_LIN) c[k] += (tg[k] - c[k]) * kp;
+  for (const k of SOP_LOG) c[k] = Math.exp(Math.log(c[k]) + (Math.log(tg[k]) - Math.log(c[k])) * kp);
+  for (const k of SOP_CROWD) c[k] += (tg[k] - c[k]) * kc;
+  for (const k of SOP_CLOG) c[k] = Math.exp(Math.log(c[k]) + (Math.log(tg[k]) - Math.log(c[k])) * kc);
+  const G = SOP.g, now = ctx.currentTime;
+  sopApply(G, c, now, SOP_EASE.ramp);
+  G.proc.gain.setTargetAtTime(SOP.on ? 1 : 0, now, SOP_EASE.ramp); G.plain.gain.setTargetAtTime(SOP.on ? 0 : 1, now, SOP_EASE.ramp);
+  const ms = performance.now() - t0; SOP.ms = SOP.ms ? SOP.ms * 0.98 + ms * 0.02 : ms; SOP.msMax = Math.max(SOP.msMax, ms);
+}
+// the small wall speakers: one InstancedMesh (a box each, twelve triangles; one draw call), drawn only from inside the Van Wezel (BACKSTAGE's gate)
+function sopSpeakers() {
+  const g = new THREE.BoxGeometry(0.24, 0.30, 0.14), n = g.attributes.position.count, col = new Float32Array(n * 3), N = g.attributes.normal;
+  for (let i = 0; i < n; i++) { const front = N.getZ(i) > 0.5, top = N.getY(i) > 0.5, v = front ? 0.035 : top ? 0.09 : 0.06; col[i * 3] = v; col[i * 3 + 1] = v; col[i * 3 + 2] = v * 1.06; }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true }), SOP_SPK.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
+  SOP_SPK.forEach((s, i) => { e.set(0.26, s.face > 0 ? 0 : Math.PI, 0, 'YXZ'); q.setFromEuler(e); M.compose(new THREE.Vector3(s.x, s.y, s.z), q, one); m.setMatrixAt(i, M); });
+  m.name = 'vw show relay speakers'; m.frustumCulled = false; m.layers.set(vwBack.shown ? 0 : 31); vwBack.gated.push(m); scene.add(m);
+  SOP.spk = m;
+}
+// ---- measuring (nobody can listen here: the graph's own output, offline, for a test signal)
+function sopPink(sr, sec, rms = 0.1, seed = 7) {              // pink noise (Paul Kellet's filter), mono
+  const N = Math.round(sr * sec), b = new AudioBuffer({ numberOfChannels: 1, length: N, sampleRate: sr }), x = b.getChannelData(0), rnd = sopRng(seed);
+  let b0 = 0, b1 = 0, b2 = 0, e = 0;
+  for (let i = 0; i < N; i++) { const w = rnd() * 2 - 1; b0 = 0.99765 * b0 + w * 0.0990460; b1 = 0.96300 * b1 + w * 0.2965164; b2 = 0.57000 * b2 + w * 1.0526913; x[i] = b0 + b1 + b2 + w * 0.1848; e += x[i] * x[i]; }
+  const s = rms / Math.sqrt(e / N); for (let i = 0; i < N; i++) x[i] *= s;
+  return b;
+}
+function sopFFT(re, im) {                                     // in place, radix 2
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const ur = re[i + k], ui = im[i + k], vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr; re[i + k] = ur + vr; im[i + k] = ui + vi; re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } } }
+}
+// level (dB rms, both channels), the 1/3-octave bands at 100 Hz, 1 kHz and 5 kHz (dB), the spectral centroid (Hz) of [t0, t1] s
+function sopSpectrum(buf, t0, t1) {
+  const sr = buf.sampleRate, n = 4096, chs = [buf.getChannelData(0), buf.getChannelData(buf.numberOfChannels - 1)], P = new Float64Array(n / 2);
+  let e = 0, cnt = 0;
+  for (const x of chs) for (let i = Math.round(t0 * sr); i < Math.round(t1 * sr); i++) { e += x[i] * x[i]; cnt++; }
+  let frames = 0;
+  for (let s = Math.round(t0 * sr); s + n <= Math.round(t1 * sr); s += n / 2) for (const x of chs) {
+    const re = new Float64Array(n), im = new Float64Array(n); for (let i = 0; i < n; i++) re[i] = x[s + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n));
+    sopFFT(re, im); for (let k = 0; k < n / 2; k++) P[k] += re[k] * re[k] + im[k] * im[k]; frames++;
+  }
+  const hz = k => k * sr / n, band = f => { let s = 0; for (let k = 1; k < n / 2; k++) if (hz(k) >= f / 1.122 && hz(k) < f * 1.122) s += P[k]; return s; };
+  let num = 0, den = 0; for (let k = 1; k < n / 2; k++) if (hz(k) >= 20 && hz(k) <= 20000) { num += hz(k) * P[k]; den += P[k]; }
+  const ref = frames ? frames * n * n * 0.375 / 4 : 1, dB = v => +(10 * Math.log10(Math.max(v, 1e-14))).toFixed(1);
+  return { level: dB(e / Math.max(cnt, 1)), b100: dB(band(100) / ref), b1k: dB(band(1000) / ref), b5k: dB(band(5000) / ref), centroid: Math.round(den ? num / den : 0) };
+}
+function sopDecay(buf, tEnd) {                                // the tail after tEnd: Schroeder's backward integral; T20 (−5 … −25 dB) × 3, or T10 × 6
+  const sr = buf.sampleRate, i0 = Math.round(tEnd * sr) + 2, chs = [buf.getChannelData(0), buf.getChannelData(buf.numberOfChannels - 1)], N = buf.length - i0;
+  if (N < sr * 0.1) return null;
+  const E = new Float64Array(N); let s = 0; for (let i = N - 1; i >= 0; i--) { s += chs[0][i0 + i] ** 2 + chs[1][i0 + i] ** 2; E[i] = s; }
+  if (!(E[0] > 1e-12)) return null;
+  const at = dB => { const th = E[0] * Math.pow(10, -dB / 10); for (let i = 0; i < N; i++) if (E[i] <= th) return i / sr; return null; };
+  const a5 = at(5), a25 = at(25), a15 = at(15);
+  if (a5 !== null && a25 !== null) return +(3 * (a25 - a5)).toFixed(2);
+  if (a5 !== null && a15 !== null) return +(6 * (a15 - a5)).toFixed(2);
+  return null;
+}
+// The named places (the eye where a person would stand or sit there)
+const SOP_PLACES = [
+  ['centre stalls', [77.0, 3.8, -13.0]], ['back row', [77.0, 9.15, -36.0]], ['front row', [77.0, 2.7, -3.0]],
+  ['on stage', [77.0, VWS.deck + 1.6, 6.0]], ['a wing (stage right)', [63.5, VWS.deck + 1.6, 6.0]],
+  ['the corridor by the stage stairs', [62.4, -1.18, 14.9]], ['the dressing-room corridor, midway (farthest from the stairs)', [77.0, -1.18, 14.9]],
+  ['dressing room 5, near its speaker', [78.3, -1.18, 16.4]], ['dressing room 5, far from its speaker', [75.5, -1.18, 19.6]],
+  ['the side foyer, stalls doors shut', [55.25, 7.0, -19.72, 'shut']], ['the side foyer, in an open stalls door', [55.25, 7.0, -19.72, 'open']],   // (half a metre outside house right 9)
+  ['the tech booth', [77.0, 10.1, -40.5]], ['the street, outside the doors', [77.0, 2.5, -47.0]],
+];
+// The settings at a place (doors: 'open' / 'shut' sets the nearest stalls door for the measuring, then puts it back), facing the stage
+function sopAt(x, y, z, doors) {
+  const D = sopDoors(), Z = sopZone(x, y, z), fwd = new THREE.Vector3(77 - x, 0, 6 - z).normalize();
+  let e = null, keep = null;
+  if (doors) { e = sopNearest(D.stalls, x, z); if (e) { keep = e.u; e.u = doors === 'open' ? 1 : 0; } }
+  const t = sopTarget(Z, { x, y, z }, fwd);
+  if (e) e.u = keep;
+  return { zone: Z, t };
+}
+async function sopRender(t, input, len) {                     // the graph (crowd silent) with settings t, fed input → its output
+  const sr = 48000, ctx = new OfflineAudioContext(2, Math.round(sr * len), sr), G = sopBuild(ctx, null);
+  G.master.connect(ctx.destination);
+  sopApply(G, Object.assign({}, t, { few: 0, many: 0, clink: 0, cRev: 0 }), 0, 0);
+  const s = ctx.createBufferSource(); s.buffer = input; s.connect(G.show); s.start(0);
+  return ctx.startRendering();
+}
+async function sopItemClip() {                               // 4 s of a recorded item (I Am the Lightning, from 40 s), decoded once
+  if (SOP.clip) return SOP.clip;
+  const it = UND.d && UND.d.items.find(q => q.id === 'und-03') || (UND.d && UND.d.items.find(q => q.file));
+  if (!it) return null;
+  const ab = await (await fetch(it.file)).arrayBuffer(), ctx = new OfflineAudioContext(2, 48000, 48000), full = await ctx.decodeAudioData(ab);
+  const sr = full.sampleRate, i0 = Math.round(40 * sr), n = Math.round(4 * sr), b = new AudioBuffer({ numberOfChannels: 2, length: n + Math.round(2.5 * sr), sampleRate: sr });
+  for (let c = 0; c < 2; c++) b.getChannelData(c).set(full.getChannelData(Math.min(c, full.numberOfChannels - 1)).subarray(i0, i0 + n));
+  return (SOP.clip = { buf: b, id: it.id });
+}
+// → a row per place: zone, dB re the plain path (pink noise), the bands, the centroid, the tail's RT; and the same for the recorded item
+async function sopMeasure(places = SOP_PLACES) {
+  const pink = sopPink(48000, 4.1), burst = new AudioBuffer({ numberOfChannels: 1, length: Math.round(48000 * 1.6), sampleRate: 48000 });
+  burst.getChannelData(0).set(pink.getChannelData(0).subarray(0, burst.length));
+  const plain = sopSpectrum(await sopRender(Object.assign({}, SOP_OFF, { dir: 1 }), burst, 3.8), 0.4, 1.55);
+  const clip = await sopItemClip().catch(() => null), clipPlain = clip ? sopSpectrum(await sopRender(Object.assign({}, SOP_OFF, { dir: 1 }), clip.buf, 4.2), 0.2, 3.9) : null;
+  const rows = [];
+  for (const [name, [x, y, z, doors]] of places) {
+    const { zone, t } = sopAt(x, y, z, doors), out = await sopRender(t, burst, 3.8), s = sopSpectrum(out, 0.4, 1.55);
+    const tail = sopSpectrum(out, 1.65, 1.75).level;
+    const row = { place: name, zone: zone.zone + (zone.sub ? '/' + zone.sub : '') + (zone.room ? '/' + zone.room : ''), dB: +(s.level - plain.level).toFixed(1), wet: +(tail - s.level).toFixed(1), b100: +(s.b100 - plain.b100).toFixed(1), b1k: +(s.b1k - plain.b1k).toFixed(1), b5k: +(s.b5k - plain.b5k).toFixed(1), centroid: s.centroid, rt: sopDecay(out, 1.6) };
+    if (clip) { const c = sopSpectrum(await sopRender(t, clip.buf, 4.2), 0.2, 3.9); row.item = { dB: +(c.level - clipPlain.level).toFixed(1), centroid: c.centroid }; }
+    rows.push(row);
+  }
+  return { plain: { pinkCentroid: plain.centroid, itemCentroid: clipPlain ? clipPlain.centroid : null, item: clip ? clip.id : null }, rows };
+}
+// the crowd alone, for counts N heard from a place → dB (full scale) of its output (2 s)
+async function sopCrowdLevel(N, place) {
+  if (!SOP.babble) return null;
+  const [x, y, z] = place, { t } = sopAt(x, y, z), sr = 48000, ctx = new OfflineAudioContext(2, sr * 3, sr), G = sopBuild(ctx, SOP.babble);
+  G.master.connect(ctx.destination);
+  sopCrowdTarget(t, N, 1);                                   // (at the panel's full volume, as if inside)
+  sopApply(G, Object.assign({}, t, { dir: 0, rev: 0, relay: 0 }), 0, 0);
+  const out = await ctx.startRendering(), s = sopSpectrum(out, 0.5, 2.9);
+  return s.level < -120 ? -Infinity : s.level;
+}
+// THE CHECK (a Promise): the zones at the named places, and the sound there measured against what each should be
+async function sopCheck() {
+  const fails = [], m = await sopMeasure(), R = Object.fromEntries(m.rows.map(r => [r.place, r]));
+  const want = (ok, s) => { if (!ok) fails.push(s); };
+  const H = R['centre stalls'], B = R['back row'], F = R['front row'], C1 = R['the corridor by the stage stairs'], C2 = R['the dressing-room corridor, midway (farthest from the stairs)'];
+  const Dn = R['dressing room 5, near its speaker'], Df = R['dressing room 5, far from its speaker'], Fs = R['the side foyer, stalls doors shut'], Fo = R['the side foyer, in an open stalls door'], S = R['the street, outside the doors'], St = R['on stage'];
+  const zones = { 'centre stalls': 'hall', 'back row': 'hall', 'front row': 'hall', 'on stage': 'stage', 'a wing (stage right)': 'wing', 'the corridor by the stage stairs': 'corridor', 'dressing room 5, near its speaker': 'dressing', 'the side foyer, stalls doors shut': 'foyer', 'the tech booth': 'booth', 'the street, outside the doors': 'street' };
+  for (const [p, z] of Object.entries(zones)) want(R[p].zone.split('/')[0] === z, `${p}: zone ${R[p].zone}, wanted ${z}`);
+  want(Math.abs(H.dB) <= 3, `the hall's level ${H.dB} dB off the plain path (wanted within 3)`);
+  want(H.rt >= 1.4 && H.rt <= 2.2, `the hall's tail ${H.rt} s (wanted 1.4…2.2)`);
+  want(B.wet > H.wet && F.wet < H.wet && St.wet < F.wet, `the reverberation 50–150 ms after a stop, against the steady level: back ${B.wet}, centre ${H.wet}, front ${F.wet}, on stage ${St.wet} dB (wanted wetter at the back, drier at the front and on stage)`);
+  want(C1.dB <= H.dB - 12 && C2.dB <= C1.dB, `the corridor ${C1.dB} / ${C2.dB} dB against the hall's ${H.dB} (wanted 12 below, quieter away from the stairs)`);
+  want(C1.centroid < H.centroid * 0.6, `the corridor's centroid ${C1.centroid} Hz against the hall's ${H.centroid}`);
+  want(Dn.b1k - Dn.b100 >= 8 && Dn.b1k - Dn.b5k >= 6, `dressing room 5 near its speaker: 100 Hz ${Dn.b100}, 1 kHz ${Dn.b1k}, 5 kHz ${Dn.b5k} (wanted narrow-band)`);
+  want(Dn.dB > Df.dB + 3, `dressing room 5: near ${Dn.dB} dB, far ${Df.dB} dB (wanted louder near the speaker)`);
+  want(Fo.dB >= Fs.dB + 8 && Fo.centroid > Fs.centroid, `the side foyer: door open ${Fo.dB} dB / ${Fo.centroid} Hz, shut ${Fs.dB} dB / ${Fs.centroid} Hz`);
+  want(S.dB <= -30, `the street ${S.dB} dB (wanted 30 below)`);
+  // the crowd grows with the people heard
+  if (SOP.babble) { const P = SOP_PLACES[9][1], a = await sopCrowdLevel({ foyer: 20, hall: 0, line: 0 }, P), b = await sopCrowdLevel({ foyer: 400, hall: 0, line: 0 }, P); want(b > a + 4, `the foyer's crowd: 20 people ${a?.toFixed(1)} dB, 400 people ${b?.toFixed(1)} dB`); }
+  const live = SOP.ctx ? `${SOP.ctx.state}, ${[...SOP.els.values()].filter(Boolean).length} element(s) routed` : SOP.plain ? 'plain (?sound=plain)' : 'not made yet (waits for a click)';
+  const s = `sound: ${fails.length ? 'FAIL' : 'PASS'} — ${m.rows.length} places measured (hall ${H.dB} dB, tail ${H.rt} s, centroid ${H.centroid} Hz; corridor ${C1.dB} dB, ${C1.centroid} Hz; dressing room near its speaker ${Dn.dB} dB; street ${S.dB} dB); the graph ${live}${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, rows: m.rows, plain: m.plain, summary: s };
+}
+// the live output's meter (the analyser after the master): dB rms, the bands, the centroid
+function sopMeter() {
+  const A = SOP.an; if (!A) return null;
+  const n = A.fftSize, x = new Float32Array(n); A.getFloatTimeDomainData(x); let e = 0, pk = 0; for (const v of x) { e += v * v; pk = Math.max(pk, Math.abs(v)); }
+  const F = new Float32Array(A.frequencyBinCount); A.getFloatFrequencyData(F); const sr = SOP.ctx.sampleRate, hz = k => k * sr / n;
+  let num = 0, den = 0; const band = f => { let s = 0; for (let k = 1; k < F.length; k++) if (hz(k) >= f / 1.122 && hz(k) < f * 1.122) s += Math.pow(10, F[k] / 10); return +(10 * Math.log10(s || 1e-14)).toFixed(1); };
+  for (let k = 1; k < F.length; k++) if (hz(k) >= 20 && hz(k) <= 20000) { const p = Math.pow(10, F[k] / 10); num += hz(k) * p; den += p; }
+  return { dB: +(10 * Math.log10(e / n || 1e-14)).toFixed(1), peak: +pk.toFixed(4), b100: band(100), b1k: band(1000), b5k: band(5000), centroid: Math.round(den ? num / den : 0) };
+}
+function sopTest(on = true) {                                 // pink noise into the graph (as the show), to hear or meter it: test(false) stops it
+  if (SOP.test) { try { SOP.test.stop(); } catch (e) { /* stopped */ } SOP.test = null; }
+  if (!on || !SOP.g) return !!SOP.test;
+  const s = SOP.test = SOP.ctx.createBufferSource(); s.buffer = sopPink(SOP.ctx.sampleRate, 6); s.loop = true; s.connect(SOP.g.show); s.start();
+  return true;
+}
+const SOUND_API = {
+  get state() {
+    const c = SOP.ctx, cur = SOP.cur;
+    return { mode: SOP.plain ? 'plain (?sound=plain)' : SOP.on ? 'on' : 'off', context: c ? c.state : SOP.failed ? 'failed' : 'not made', live: SOP.live, sampleRate: c ? c.sampleRate : null,
+      latency: c ? { base: +(c.baseLatency || 0).toFixed(4), output: +(c.outputLatency || 0).toFixed(4) } : null,
+      routed: [...SOP.els].map(([el, s]) => ({ el: el === SHW.fileA ? 'items' : el === UND.el ? 'house music' : el === UCL.el ? 'closing songs' : el === UDSC.el ? 'band verse' : '?', routed: !!s })),
+      zone: SOP.zone, people: SOP.n, crowdReady: !!SOP.babble, made: SOP.made || null, speakers: SOP.spk ? SOP_SPK.length : 0, ms: +SOP.ms.toFixed(3), msMax: +SOP.msMax.toFixed(3),
+      now: cur ? Object.fromEntries(Object.entries(cur).filter(([k, v]) => typeof v === 'number').map(([k, v]) => [k, +v.toFixed(/^k[012]$|fc|Fc/.test(k) ? 0 : 3)])) : null };
+  },
+  get zone() { return SOP.zone; },
+  enable(on = true) { if (SOP.plain) return 'plain (?sound=plain): reload without it'; SOP.on = !!on; if (on && !SOP.ctx) { SOP.force = true; sopStart(); sopResume(); } return this.state; },
+  check: sopCheck, measure: sopMeasure, crowdLevel: sopCrowdLevel, test: sopTest, meter: sopMeter, places: SOP_PLACES, speakers: SOP_SPK,
+  at: (x, y, z) => { const r = sopAt(x, y, z); return { zone: r.zone, settings: Object.fromEntries(Object.entries(r.t).filter(([k, v]) => typeof v === 'number').map(([k, v]) => [k, +v.toFixed(3)])) }; },
+  spec: SOP,
+};
+{ const lxPanelTickSOP = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickSOP(dt); try { sopTick(dt); } catch (e) { if (!SOP.failed) { SOP.failed = true; console.error('sound of the place: failed — the sound plays as before;', e); if (SOP.g) { SOP.g.proc.gain.value = 0; SOP.g.plain.gain.value = 1; } SOP.on = false; } } return a; }; }
 
 /* ---------------------------------------------------------------- THEATRE 2'S EVENING (a second production with its own clock)
    The owner (2026-12-21): a second show of his own, "The Heist at Pemberton's" (one act, ~32 min as written, a department
