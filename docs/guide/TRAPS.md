@@ -3341,3 +3341,10 @@ include the place a failure would show — the corridor behind the house, not on
   in Theatre 2 compiled the day with all three at the world origin, and spot 1's operator would have walked from the booth
   through the air to centre stage (`house1.day.check()` failed only after such a crossing). Read posts from what does not move
   (the followspot head in the rig, the desk chair's own place: `h1OpsAt`), and test a day after arriving somewhere far away.
+- **(The Heist, the longer evening, 2026-12-21) Places hung off a piece move with it, and closer together if it shrinks.** The wrap
+  counter went from 2.30 to 1.60 m: `crayon-plan-1` and `-3` (fixed offsets along it) came 0.40 m apart. `show.check()` looks at
+  one second; `MIDTOWN.theatre2.people.check(3000)` found it. Run the fine check after moving any piece the set's places hang off.
+- **A dance move (`mv`) lasts until `move: None`.** Inside Job's last `reach-up` carried on through the timer and into five
+  o'clock: two people with their arms up through a quiet scene. End every song's moves at its end (or the next scene's start).
+- **A new look came in at once** (`fade` on a state runs that look's own k from 0 — `closing`, `dawn` — it is not a cross-fade).
+  State cues take `xfade` (s) since 2026-12-21: the set's `lookBlend` and the people's light lerped between the two looks.

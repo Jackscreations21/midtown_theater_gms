@@ -1445,7 +1445,7 @@ function build(THREE, opts) {
   /* ================================================================ THE GIANT BEAR (stage right): one soft surface for the
      body, one for the head (it tips back on a hinge at the back of the neck; Dez looks out of the neck), mohair from Poly Haven's
      curly teddy, a lighter muzzle, belly and ear cups, felt pads, glass eyes, a stitched nose and a red satin bow. */
-  var BEAR = { k: 0, bow: 0 };
+  var BEAR = { k: 0, bow: 0, x: 5.08, z: -1.12, turn: 34, s: 0.78 };
   function bearBodyF(x, y, z) {
     var ax = Math.abs(x);
     var d = sdEll(x, y, z, 0, 0.82, 0, 0.92, 0.8, 0.78);
@@ -1485,7 +1485,10 @@ function build(THREE, opts) {
     };
   }
   (function buildBear() {
-    var g = grp(SET, 'bear', 2.4, 0, 3.05, Math.PI + 18 * DEG); BEAR.group = g;
+    // (2026-12-21: moved from up right (2.40, 3.05), where it hid the elevator from the centre seats wherever it stood on stage right,
+    // to the apron's down-right corner outside the train's loop, against the proscenium, turned to the house: the store's mascot at
+    // the edge of the stage. Scaled to 0.78 (2.65 m sitting, still half again a person) so it fits the corner.)
+    var g = grp(SET, 'bear', BEAR.x, 0, BEAR.z, Math.PI + BEAR.turn * DEG); g.scale.setScalar(BEAR.s); BEAR.group = g;
     var body = mesh(g, sdfMesh(bearBodyF, [-1.25, 0, -0.85, 1.25, 2.3, 1.35], 0.066, bearColour('body'), 0.22), 'teddy');
     body.name = 'bear body';
     mesh(g, cyl(0.29, 0.29, 0.02, 24), 'darkInside', 0, 1.9, -0.04);  // inside the neck: dark
@@ -1706,7 +1709,7 @@ function build(THREE, opts) {
     });
   }
   (function buildHorse() {
-    var base = grp(SET, 'rocking horse', 1.25, 0, 2.05, -0.35); HORSE.base = base;
+    var base = grp(SET, 'rocking horse', 1.0, 0, 1.8, -0.95); HORSE.base = base;   // (2026-12-21: from (1.25, 2.05) turned -0.35 — more end-on to the house, out of the front row's line to the elevator)
     var piv = grp(base, 'rock pivot', 0, ROCK_R, 0); HORSE.pivot = piv;
     var h = grp(piv, 'horse', 0, -ROCK_R, 0);
     mesh(h, HORSE_GEO, 'horseHide').name = 'horse body';
@@ -2103,7 +2106,7 @@ function build(THREE, opts) {
     // candy-cane posts at the platform's front corners (a striped canvas)
     var cane = (function () { var c = cnv(64, 256), x = c.getContext('2d'); x.fillStyle = '#f6f2ea'; x.fillRect(0, 0, 64, 256); x.fillStyle = '#c0141c'; for (var i = -4; i < 20; i++) { x.save(); x.translate(0, i * 24); x.transform(1, 0.5, 0, 1, 0, 0); x.fillRect(0, 0, 64, 10); x.restore(); } return ctex(c, true, true); })();
     std('cane', { map: cane, roughness: 0.25, envMapIntensity: 0.9 });
-    [[-2.05, 3.25], [1.9, 3.25]].forEach(function (c, i) {
+    [[-2.05, 3.25], [1.62, 3.25]].forEach(function (c, i) {
       var pts = [[0, 0, 0], [0, 0.9, 0], [0, 1.05, 0], [0.06 * (i ? -1 : 1), 1.16, 0], [0.16 * (i ? -1 : 1), 1.14, 0], [0.2 * (i ? -1 : 1), 1.02, 0]];
       var cg = tube(pts, 0.035, 12, 40), uv = cg.attributes.uv; for (var q = 0; q < uv.count; q++) uv.setXY(q, uv.getX(q) * 18, uv.getY(q));
       mesh(SET, cg, 'cane', c[0], GROTTO.top, c[1]);
@@ -2137,7 +2140,7 @@ function build(THREE, opts) {
     CHASE.im.instanceColor.needsUpdate = true; cols.needsUpdate = true; CHASE.glow.visible = amt + steady > 0.01;
   }
   // the tree: a dark core under fir-branch cards, baubles, a gold garland, coloured bulbs, the star
-  var TREE = { x: 1.62, z: 4.3, h: 2.65, r: 0.62 };
+  var TREE = { x: 1.1, z: 4.3, h: 2.65, r: 0.56 };   // (2026-12-21: from (1.62, 4.30), r 0.62 — its boughs stood in the centre seats' lines to the elevator once the bear had gone)
   (function () {
     var g = grp(SET, 'tree', TREE.x, GROTTO.top, TREE.z);
     var fir = (function () {
@@ -2471,7 +2474,10 @@ function build(THREE, opts) {
     ];
     return defs.map(function (paint, i) { var c = cnv(256, 256); paint(c.getContext('2d'), 256); var t = ctex(c, true, true); t.repeat.set(1 / 0.3, 1 / 0.3); return std('paper' + i, { map: t, roughness: i === 3 || i === 4 ? 0.3 : 0.55, metalness: i === 3 || i === 4 ? 0.55 : 0.0, envMapIntensity: 0.8 }); });
   })();
-  var COUNTER = { x: 2.42, z: 0.85, ry: Math.PI + 8 * DEG, L: 2.3, D: 0.62, H: 0.95 };
+  // (2026-12-21, the longer evening: "the bear hides the elevator" — the wrap counter, which hid the doors' lower half from the centre
+  // seats too, moved down onto the apron inside the train's loop (its stage-left end clear of the lines from the centre block to the
+  // elevator), 1.60 long, turned 20° to face the centre of the house. Fitch works it facing the house.)
+  var COUNTER = { x: 3.08, z: -0.8, ry: Math.PI + 20 * DEG, L: 1.6, D: 0.62, H: 0.95 }, CX = -0.7;   // (CX: the dressing on top, scaled and mirrored from the 2.3 m counter: the paper rack at the stage-right end)
   (function () {
     var g = grp(SET, 'wrap counter', COUNTER.x, 0, COUNTER.z, COUNTER.ry), L = COUNTER.L, D = COUNTER.D, H = COUNTER.H;
     mesh(g, rbox(L - 0.04, 0.1, D - 0.1, 0.01), 'walnutDark', 0, 0.05, -0.02);
@@ -2486,16 +2492,16 @@ function build(THREE, opts) {
     mesh(g, rbox(L + 0.06, 0.05, D + 0.04, 0.012, 2), 'walnut', 0, H - 0.025, 0);
     mesh(g, cyl(0.009, 0.009, L + 0.06, 10), 'brass', 0, H - 0.025, D / 2 + 0.022, 0, 0, Math.PI / 2);
     // the paper rack at the back: three big rolls on brass rods between brass uprights; a sheet pulled out over the top
-    [0.05, 1.0].forEach(function (x) { mesh(g, rbox(0.03, 0.46, 0.06, 0.01), 'brass', x, H + 0.23, -D / 2 + 0.06); });
+    [0.05, 1.0].forEach(function (x) { mesh(g, rbox(0.03, 0.46, 0.06, 0.01), 'brass', x * CX, H + 0.23, -D / 2 + 0.06); });
     [0, 1, 2].forEach(function (r) {
       var y = H + 0.08 + r * 0.13;
-      mesh(g, cyl(0.007, 0.007, 0.98, 8), 'brass', 0.525, y, -D / 2 + 0.06, 0, 0, Math.PI / 2);
-      var roll = mesh(g, cyl(0.055, 0.055, 0.9, 24), PAPERS[[0, 2, 1][r]], 0.525, y, -D / 2 + 0.06, 0, 0, Math.PI / 2);
+      mesh(g, cyl(0.007, 0.007, 0.98 * -CX, 8), 'brass', 0.525 * CX, y, -D / 2 + 0.06, 0, 0, Math.PI / 2);
+      var roll = mesh(g, cyl(0.055, 0.055, 0.9 * -CX, 24), PAPERS[[0, 2, 1][r]], 0.525 * CX, y, -D / 2 + 0.06, 0, 0, Math.PI / 2);
     });
-    mesh(g, rbox(0.92, 0.004, 0.46, 0.001), PAPERS[0], 0.525, H + 0.003, -0.02);
-    mesh(g, rbox(0.94, 0.012, 0.02, 0.004), 'brass', 0.525, H + 0.04, -D / 2 + 0.14);
+    mesh(g, rbox(0.92 * -CX, 0.004, 0.46, 0.001), PAPERS[0], 0.525 * CX, H + 0.003, -0.02);
+    mesh(g, rbox(0.94 * -CX, 0.012, 0.02, 0.004), 'brass', 0.525 * CX, H + 0.04, -D / 2 + 0.14);
     // the ribbon tree: eight spools on brass arms, ribbons hanging over the front
-    var rt = grp(g, 'ribbon tree', -0.95, H, -0.05);
+    var rt = grp(g, 'ribbon tree', -0.95 * CX, H, -0.05);
     mesh(rt, cyl(0.06, 0.07, 0.02, 16), 'brass', 0, 0.01, 0); mesh(rt, cyl(0.01, 0.01, 0.5, 8), 'brass', 0, 0.25, 0);
     var rc = ['satinRed', 'satinGreen', 'paper4', 'paper3', 'paper1', 'paper6', 'satinRed', 'paper5'];
     [0.22, 0.4].forEach(function (y, row) {
@@ -2508,19 +2514,19 @@ function build(THREE, opts) {
       }
     });
     // the brass tape dispenser (weighted, with its snail-curve side), scissors, a card, flat boxes, one wrapped box
-    var td = grp(g, 'tape dispenser', -0.42, H, 0.02, 0.4);
+    var td = grp(g, 'tape dispenser', -0.42 * CX, H, 0.02, 0.4);
     var snail = new THREE.Shape(); snail.moveTo(-0.1, 0); snail.lineTo(0.1, 0); snail.lineTo(0.1, 0.03); snail.bezierCurveTo(0.1, 0.1, 0.02, 0.12, -0.03, 0.1); snail.bezierCurveTo(-0.08, 0.08, -0.1, 0.05, -0.1, 0); 
     mesh(td, extrude('snail', snail, 0.07, 0.008, 10), 'brass', 0, 0, 0);
     mesh(td, cyl(0.035, 0.035, 0.022, 20), std('tape', { color: 0xd8b060, roughness: 0.2, transparent: true, opacity: 0.85 }), -0.02, 0.07, 0, Math.PI / 2);
     mesh(td, rbox(0.03, 0.01, 0.06, 0.002), 'steel', 0.1, 0.035, 0, 0, 0, -0.5);
-    var sc = grp(g, 'scissors', -0.15, H + 0.004, 0.12, 0.7);
+    var sc = grp(g, 'scissors', -0.15 * CX, H + 0.004, 0.12, 0.7);
     [-1, 1].forEach(function (k) { mesh(sc, rbox(0.16, 0.003, 0.012, 0.001), 'chrome', 0.04, 0.0, k * 0.004, 0, k * 0.1, 0); mesh(sc, torus(0.018, 0.004, 4, 12), 'blackIron', -0.06, 0.003, k * 0.02, Math.PI / 2); });
-    var card = grp(g, 'gift card', -0.68, H, 0.2, 0.2);
+    var card = grp(g, 'gift card', -0.68 * CX, H, 0.2, 0.2);
     decal(card, 0.2, 0.13, function (gg, W, Hc) { gg.fillStyle = '#f6efe0'; gg.fillRect(0, 0, W, Hc); gg.strokeStyle = '#b0141c'; gg.lineWidth = 4; gg.strokeRect(4, 4, W - 8, Hc - 8); gg.fillStyle = '#b0141c'; fitText(gg, 'GIFT WRAPPING', W / 2, Hc * 0.38, W * 0.82, Hc * 0.24, FONT_DECO, 'bold'); gg.fillStyle = '#2a2016'; fitText(gg, 'complimentary', W / 2, Hc * 0.7, W * 0.6, Hc * 0.2, FONT_SCRIPT, 'normal'); }, 0, 0.07, 0.0, -0.25, 0, 0, { opaque: true });
     mesh(card, rbox(0.21, 0.14, 0.006, 0.002), 'walnut', 0, 0.07, -0.005, -0.25, 0, 0);
-    for (var b = 0; b < 4; b++) mesh(g, rbox(0.34, 0.035, 0.24, 0.004), 'whitePaint', -0.62, H + 0.018 + b * 0.036, -0.17, 0, rr(-0.08, 0.08), 0);
-    mesh(g, rbox(0.24, 0.12, 0.18, 0.004), PAPERS[1], 0.42, H + 0.065, 0.02, 0, 0.2, 0);
-    mesh(g, rbox(0.03, 0.122, 0.182, 0.002), 'satinRed', 0.42, H + 0.065, 0.02, 0, 0.2, 0);
+    for (var b = 0; b < 4; b++) mesh(g, rbox(0.34, 0.035, 0.24, 0.004), 'whitePaint', -0.62 * CX, H + 0.018 + b * 0.036, -0.17, 0, rr(-0.08, 0.08), 0);
+    mesh(g, rbox(0.24, 0.12, 0.18, 0.004), PAPERS[1], 0.42 * CX, H + 0.065, 0.02, 0, 0.2, 0);
+    mesh(g, rbox(0.03, 0.122, 0.182, 0.002), 'satinRed', 0.42 * CX, H + 0.065, 0.02, 0, 0.2, 0);
     blob(g, L + 0.2, D + 0.2, 0, 0, 0, 0, 0.6);
     bake(g); COUNTER.group = g;
   })();
@@ -2529,8 +2535,8 @@ function build(THREE, opts) {
   (function () {
     var spots = [];
     var cg = COUNTER.group; cg.updateMatrix();
-    for (var i = 0; i < 16; i++) { var col = i % 8, layer = Math.floor(i / 8); spots.push({ m: cg.matrix, x: -0.92 + col * 0.24 + layer * 0.1, y: COUNTER.H + layer * 0.14, z: 0.12 - layer * 0.12, s: [rr(0.16, 0.24), rr(0.09, 0.14), rr(0.14, 0.22)] }); }
-    for (i = 0; i < 9; i++) { var r = i < 5 ? 0 : 1; spots.push({ m: cg.matrix, x: -1.55 + (i % 5) * 0.0 + (r ? 0.1 : 0), y: r * 0.22 + (i % 5 > 2 ? 0 : 0), z: -0.25 + (i % 5) * 0.25 - r * 0.4, s: [rr(0.28, 0.42), rr(0.16, 0.24), rr(0.24, 0.36)], floor: true }); }
+    for (var i = 0; i < 16; i++) { var col = i % 8, layer = Math.floor(i / 8); spots.push({ m: cg.matrix, x: (-0.92 + col * 0.24 + layer * 0.1) * -CX, y: COUNTER.H + layer * 0.14, z: 0.12 - layer * 0.12, s: [rr(0.16, 0.24), rr(0.09, 0.14), rr(0.14, 0.22)] }); }
+    for (i = 0; i < 9; i++) { var r = i < 5 ? 0 : 1; spots.push({ m: cg.matrix, x: 1.15 - (r ? 0.1 : 0), y: r * 0.22 + (i % 5 > 2 ? 0 : 0), z: -0.55 + (i % 5) * 0.22 - r * 0.3, s: [rr(0.28, 0.42), rr(0.16, 0.24), rr(0.24, 0.36)], floor: true }); }
     for (i = 0; i < 16; i++) { var a = 0.5 + i / 16 * Math.PI * 1.6, rad = 0.75 + (i % 2) * 0.22; spots.push({ m: null, x: TREE.x + Math.cos(a) * rad, y: GROTTO.top, z: TREE.z - Math.abs(Math.sin(a)) * rad * 0.9, ry: rr(0, 3), s: [rr(0.2, 0.4), rr(0.12, 0.3), rr(0.18, 0.34)] }); }
     for (i = 0; i < 6; i++) spots.push({ m: null, x: 3.45 + (i % 2) * 0.12, y: Math.floor(i / 2) * 0.2, z: 4.55 - (i % 2) * 0.25, ry: rr(-0.3, 0.3), s: [rr(0.3, 0.4), 0.2, rr(0.26, 0.34)] });
     var ribbonGeo = mergeInto([{ g: rbox(1.02, 1.02, 0.1, 0), m: M4(0, 0.5, 0) }, { g: rbox(0.1, 1.025, 1.02, 0), m: M4(0, 0.5, 0) }]);
@@ -2570,9 +2576,10 @@ function build(THREE, opts) {
     [PARCELS.rib, PARCELS.bow].forEach(function (im) { im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); });
   }
 
-  /* ================================================================ THE EASEL SIGN (on the apron, down left) */
+  /* ================================================================ THE EASEL SIGN (down right, in front of shelf unit C: moved off the apron 2026-12-21 for the wrap counter) */
+  var EASEL = { x: 3.2, z: 2.05 };
   (function () {
-    var g = grp(SET, 'easel', 3.3, 0, -1.2, Math.PI + 0.4);
+    var g = grp(SET, 'easel', EASEL.x, 0, EASEL.z, Math.PI + 0.4); EASEL.group = g;
     [[-0.3, 0.12], [0.3, 0.12]].forEach(function (l) { mesh(g, rbox(0.035, 1.9, 0.03, 0.008), 'cherry', l[0], 0.93, l[1], -0.1, 0, l[0] > 0 ? -0.08 : 0.08); });
     mesh(g, rbox(0.035, 1.8, 0.03, 0.008), 'cherry', 0, 0.86, -0.25, 0.28, 0, 0);
     mesh(g, rbox(0.72, 0.04, 0.07, 0.008), 'cherry', 0, 0.72, 0.13, -0.1, 0, 0);
@@ -2608,7 +2615,7 @@ function build(THREE, opts) {
   slot(18, { id: 'floorSafe', pos: [FS.x, 0.12, FS.z], dir: [0, 1, 0], cosO: 0.5, cosI: 0.78, r0: 2.2, range: 7, wrap: 0.0, spec: 0.6 });
   slot(19, { id: 'train', pos: [0, 0.6, 0], dir: [0, 0, 1], cosO: 0.82, cosI: 0.95, r0: 1.0, range: 3.4, wrap: 0.0 });
   slot(20, { id: 'aliveSL', pos: [-2.9, 1.7, 2.2], r0: 1.8, range: 6.5, wrap: 0.3 });
-  slot(21, { id: 'aliveSR', pos: [2.9, 1.7, 1.3], r0: 1.8, range: 6.5, wrap: 0.3 });
+  slot(21, { id: 'aliveSR', pos: [3.0, 1.9, 0.1], r0: 1.8, range: 6.5, wrap: 0.3 });   // (over the wrap counter since it moved to the apron: the counter's lamp in 'wrap')
   slot(22, { id: 'grotto', pos: [-0.2, 1.6, 3.4], r0: 1.2, range: 5.5, wrap: 0.3 });
   slot(23, { id: 'special', pos: [-1.2, 7.6, -6.5], at: [MQ.x, 1.0, MQ.z], cosO: 0.975, cosI: 0.99, r0: 10, range: 18, wrap: 0.1 });
   // THE FOLLOW SPOTS (2026-12-21, the polish: "a follow-spot-like special on whoever sings"): five lamps from Theatre 2's booth
@@ -2639,9 +2646,11 @@ function build(THREE, opts) {
     },
     lamp: function () {
       var o = base();
-      o.L[9] = [0x5a70ff, 0.16]; o.L[10] = [0x6a7cff, 0.14]; o.L[11] = [NIGHT_BLUE, 0.5]; o.L[12] = [NIGHT_BLUE, 0.5]; o.L[13] = [MOON, 0.4]; o.L[14] = [AMBER, 0.35]; o.L[15] = [0xffd49a, 6.0]; o.L[16] = [0x4a70ff, 1.1];
-      o.amb = [0x0c1226, 0x030306]; o.env = [0x3040a0, 0.22];
-      o.lamps = { night: 0.35, exit: 1, tree: 0.35, grottoWindows: 0.2, safeLamp: 1 };
+      // (2026-12-21, the longer evening: "the safe scene is too dim" — the house front light, the night lights, the tree and the cool
+      // edge brought up so the four at the office door read from the back row; the lamp's pool on the safe still the brightest thing)
+      o.L[9] = [0x7a88ff, 0.36]; o.L[10] = [0x8a94ff, 0.32]; o.L[11] = [NIGHT_BLUE, 0.8]; o.L[12] = [NIGHT_BLUE, 0.8]; o.L[13] = [MOON, 0.55]; o.L[14] = [AMBER, 0.6]; o.L[15] = [0xffd49a, 6.5]; o.L[16] = [0x5a7cff, 1.6];
+      o.amb = [0x141c3a, 0x05060c]; o.env = [0x3a4cb0, 0.32];
+      o.lamps = { night: 0.5, exit: 1, tree: 0.6, grottoWindows: 0.3, safeLamp: 1 };
       o.sky = { top: 0x040818, mid: 0x0a1434, low: 0x1e2448, glow: 0x4a3c52, win: 0xffb860, sun: 0 }; return o;
     },
     caught: function () {
@@ -2680,6 +2689,39 @@ function build(THREE, opts) {
       o.lamps = { bank1: f, bank2: f, bank3: f, exit: 1, tree: 1, star: 1, grottoWindows: 1, shelves: f, night: 0 };
       o.sky = { top: 0x7ab0e8, mid: 0xf0c890, low: 0xffd890, glow: 0xffe0a0, win: 0xffc070, sun: 1 };
       o.toys = f; o.glow = 0.35 * f; o.steady = f; o.shafts = [0xffc060, 0.6 * f]; return o;
+    },
+    // THE LONGER EVENING'S LOOKS (2026-12-21): each new song its own picture, built on the night's slots
+    // owed: "What We're Owed" (and its reprise at k 1) — a warm street-lamp amber through the windows and onto the window display
+    // (the mannequins' special), violet-blue front light, the tree and the grotto warm, a dusky rose city; Marge's window remembered
+    owed: function (k) {
+      var o = LOOKS.night(), u = smooth(k || 0);
+      o.L[9] = [0x9a80e0, 0.62]; o.L[10] = [0xa088d8, 0.58]; o.L[11] = [0x5060ff, 1.0]; o.L[12] = [0x5060ff, 1.0];
+      o.L[13] = [C(0xffb070).lerp(C(0xffd8a0), u), 1.25 + 0.35 * u]; o.L[14] = [AMBER, 1.5]; o.L[22] = [0xffb070, 0.9]; o.L[23] = [0xffcf90, 2.2];
+      o.amb = [0x2a2440, 0x0a0810]; o.env = [0x8a78c0, 0.5]; o.shafts = [0xffa860, 0.45];
+      o.lamps = { night: 0.6, exit: 1, tree: 1, star: 1, grottoWindows: 1, shelves: 0.25 };
+      o.sky = { top: 0x0c0a28, mid: 0x2a1a48, low: 0x6a3a5a, glow: 0xd07a5a, win: 0xffc070, sun: 0 }; o.toys = 0.25; o.steady = 1; return o;
+    },
+    // mouse: "Quiet as a Mouse" — a cold, sharp, tiptoe picture: steel-white moonlight hard through the windows, teal night lights,
+    // a cool white front wash so every face and foot reads, the toys faintly awake (their glow) and watching
+    mouse: function () {
+      var o = LOOKS.night();
+      o.L[9] = [0xc8dcff, 0.7]; o.L[10] = [0xb8d0ff, 0.66]; o.L[11] = [0x30a8ff, 1.5]; o.L[12] = [0x30a8ff, 1.5]; o.L[13] = [0xdce8ff, 1.6]; o.L[14] = [AMBER, 0.7];
+      o.L[20] = [0x40c0ff, 1.2]; o.L[21] = [0x40c0ff, 1.2];
+      o.amb = [0x1c2c50, 0x060a14]; o.env = [0x7090d0, 0.5]; o.shafts = [0xc0d8ff, 0.7];
+      o.lamps = { night: 1, exit: 1, tree: 0.6, star: 0, grottoWindows: 0.35, shelves: 0.2 };
+      o.cols = { shelves: 0x60c8ff, shelvesSR: 0x60c8ff };
+      o.sky = { top: 0x040a20, mid: 0x0c1c44, low: 0x24386a, glow: 0x4a5a80, win: 0xfff0c0, sun: 0 }; o.toys = 0.35; o.glow = 0.2; return o;
+    },
+    // wrap: five in the morning at the wrap counter ("Paper and String") — a warm working lamp over the counter (the SR wall slot),
+    // the tree, a soft amber front light, the night lights low, the sky the deep blue before dawn; k 1 the counter lamp at its warmest
+    wrap: function (k) {
+      var o = LOOKS.night(), u = smooth(k || 0);
+      o.L[9] = [0xffd0a0, 0.5 + 0.15 * u]; o.L[10] = [0xffc898, 0.48 + 0.15 * u]; o.L[11] = [NIGHT_BLUE, 0.7]; o.L[12] = [NIGHT_BLUE, 0.7]; o.L[13] = [0x7a8cff, 0.7]; o.L[14] = [AMBER, 1.4];
+      o.L[21] = [0xffc080, 3.2 + 0.8 * u]; o.L[22] = [0xffc890, 0.6];
+      o.amb = [0x2a2430, 0x0a0806]; o.env = [0xc0a080, 0.45]; o.shafts = [0x6a86ff, 0.25];
+      o.lamps = { night: 0.45, exit: 1, tree: 1, star: 1, grottoWindows: 0.7, shelves: 0.15 };
+      o.cols = { shelvesSR: 0xffc080 };
+      o.sky = { top: 0x060c26, mid: 0x122048, low: 0x2e3462, glow: 0x5a4a6a, win: 0xffc070, sun: 0 }; o.toys = 0.2; return o;
     },
     blackout: function () { var o = base(); o.amb = [0x020204, 0x000000]; o.env = [0x202030, 0.05]; o.lamps = { exit: 1 }; o.sky = { top: 0x020410, mid: 0x050a1e, low: 0x0e1430, glow: 0x1a1420, win: 0x805030, sun: 0 }; return o; },
   };
@@ -2860,8 +2902,8 @@ function build(THREE, opts) {
   function buildPlaces() {
     api.places = {};
     var bf = facingOf(BEAR.group);
-    place('bear-inside', local(BEAR.group, 0, 0.35, -0.1), bf, 'inside the giant bear: stand on the hidden step (0.35 over the floor); with bearHead(1) the head looks out of the neck at about 2.0');
-    place('bear-front', local(BEAR.group, 0, 0, 1.65), bf, 'in front of the bear');
+    place('bear-inside', local(BEAR.group, 0, 0.0, -0.1), bf, 'inside the giant bear (on the floor: the bear is at 0.78, its neck at 1.6); with bearHead(1) the head looks out of the neck');
+    place('bear-front', stageP(3.75, 0, -0.25), -60, 'by the bear, inside the train\'s loop (the bear sits beyond the trestle: climbed over, straight)');
     var cf = facingOf(CHEST.group);
     place('toy-chest-inside', local(CHEST.group, 0, 0.06, 0), cf, 'crouched inside the toy chest (lid: toyChest(k))');
     place('toy-chest-front', local(CHEST.group, 0, 0, 0.75), cf, 'beside the chest, climbing out');
@@ -2870,10 +2912,10 @@ function build(THREE, opts) {
     place('mannequin-step-down', stageP(-1.75, 0, 0.75), -20, 'the floor just off the platform');
     place('wrap-counter-behind', local(COUNTER.group, 0.0, 0, -0.62), facingOf(COUNTER.group), "behind the wrap counter (Fitch's kingdom)");
     place('wrap-counter-front', local(COUNTER.group, 0.0, 0, 0.72), facingOf(COUNTER.group, 180), 'the customer side of the counter, facing it');
-    place('crayon-plan-1', local(COUNTER.group, -0.6, 0, 0.75), facingOf(COUNTER.group, 180), 'gathered round the plan on the counter');
-    place('crayon-plan-2', local(COUNTER.group, 0.3, 0, 0.8), facingOf(COUNTER.group, 180), 'gathered round the plan');
-    place('crayon-plan-3', local(COUNTER.group, -1.0, 0, 0.72), facingOf(COUNTER.group, 135), 'at the counter end');
-    place('present-by-counter', stageP(3.25, 0, -0.05), facingOf(COUNTER.group), 'Fitch as a very large present, by the counter');
+    place('crayon-plan-1', local(COUNTER.group, -0.32, 0, 0.75), facingOf(COUNTER.group, 180), 'gathered round the plan on the counter');
+    place('crayon-plan-2', local(COUNTER.group, 0.48, 0, 0.8), facingOf(COUNTER.group, 180), 'gathered round the plan');
+    place('crayon-plan-3', local(COUNTER.group, -0.75, 0, 0.62), facingOf(COUNTER.group, 135), 'at the counter end');
+    place('present-by-counter', stageP(1.95, 0, -0.25), facingOf(COUNTER.group), 'Fitch as a very large present, by the counter (its stage-left end)');
     place('throne-seat', stageP(THRONE_HOME[0], GROTTO.top, THRONE_HOME[1] + 0.05), 0, "seated on Santa's throne: feet on the platform (0.20 up), seat 0.68 over the deck", { seatY: +(toWorld(0, 0.68, 0).y).toFixed(3) });
     place('throne-aside', stageP(THRONE_ASIDE[0] - 0.55, GROTTO.top, THRONE_ASIDE[1] - 0.15), -60, 'beside the throne, to push it aside');
     place('rug-lift', stageP(RUG.x0 - 0.25, GROTTO.top, RUG.z), -90, 'at the rug\'s stage-left edge, lifting it');
@@ -2895,7 +2937,7 @@ function build(THREE, opts) {
     place('mailbox', stageP(-1.6, GROTTO.top, 3.75), 160, "looking in Santa's mailbox (Fitch)");
     place('tree-reading', stageP(1.05, GROTTO.top, 3.35), 20, 'reading by the light of the tree (Opal)', { pose: 'sit on the platform edge' });
     place('rocking-horse-push', local(HORSE.base, 0.2, 0, 0.55), facingOf(HORSE.base, 180), 'giving the rocking horse a push');
-    place('easel', stageP(2.75, 0, -0.95), -150, 'by the LAST DAY sign');
+    place('easel', local(EASEL.group, 0.0, 0, 0.75), facingOf(EASEL.group, 180), 'by the LAST DAY sign');
     for (var t = 0; t < 5; t++) place('tiptoe-' + (t + 1), stageP(-2.0 + t * 1.0, 0, -0.85), -90, 'the line across the stage for the tiptoe (facing stage right, in step)');
     for (var b = 0; b < 5; b++) place('bows-' + (b + 1), stageP(-2.0 + b * 1.0, 0, -1.45), 0, 'the bows line');
     place('centre', stageP(0, 0, 1.5), 0, 'centre stage'); place('apron-centre', stageP(0, 0, -1.3), 0, 'the apron, centre');
@@ -2906,12 +2948,12 @@ function build(THREE, opts) {
   // the floor the cast may walk (rectangles in world x/z) and what nobody walks through (boxes, world)
   function rectW(x0, z0, x1, z1) { var a = toWorld(x0, 0, z0), b = toWorld(x1, 0, z1); return { x: [Math.min(a.x, b.x), Math.max(a.x, b.x)], z: [Math.min(a.z, b.z), Math.max(a.z, b.z)] }; }
   api.aisles = {
-    'downstage cross (apron, upstage of the train, between the blocks and the easel)': rectW(-3.05, -2.0, 2.75, -0.3),
+    'downstage cross (apron, upstage of the train, between the blocks and the wrap counter)': rectW(-3.05, -2.0, 1.9, -0.3),
     'centre (clear to the grotto)': rectW(-0.6, -0.3, 0.9, 2.85),
     'stage-left floor (downstage of the mannequins)': rectW(-3.1, -0.3, -0.6, 0.3),
     'stage-left centre (between the mannequins and the chest)': rectW(-1.9, 0.3, -0.6, 1.9),
     'stage-left lane to the stairwell door and the office': rectW(-3.65, 1.65, -2.3, 5.05),
-    'stage-right lane (counter to the bear)': rectW(0.9, 1.3, 2.0, 2.0),
+    'stage right (where the counter and the bear were: open floor)': rectW(1.0, 0.2, 2.9, 4.3),
     'up-right to the elevator and the time clock': rectW(2.15, 4.15, 3.75, 5.05),
     'the grotto platform (0.20 up: a step)': rectW(-2.2, 2.95, 2.05, 4.6),
   };
@@ -2919,13 +2961,13 @@ function build(THREE, opts) {
   api.collision = function () {
     var out = [];
     UNITS.forEach(function (u) { out.push(obox('shelves ' + u.id, u.group, 0, SHELF_H / 2, 0, u.len, SHELF_H, SHELF_D)); });
-    out.push(obox('giant bear', BEAR.group, 0, 1.1, 0.25, 2.2, 2.2, 2.2));
+    out.push(obox('giant bear', BEAR.group, 0, 1.1, 0.25, 2.2 * BEAR.s, 2.2 * BEAR.s, 2.2 * BEAR.s));
     out.push(obox('mannequin platform (0.24 high; step up onto it)', SET, MQ.x, MQ_TOP / 2, MQ.z, MQ.rx * 2, MQ_TOP, MQ.rz * 2));
     out.push(obox('wrap counter', COUNTER.group, 0, COUNTER.H / 2, 0, COUNTER.L, COUNTER.H, COUNTER.D));
     out.push(obox('toy chest', CHEST.group, 0, 0.32, 0, 1.15, 0.64, 0.65));
     out.push(obox('rocking horse', HORSE.base, 0, 0.6, 0, 1.4, 1.2, 0.4));
     out.push(obox('giant blocks', SET, -3.55, 0.5, -0.75, 0.8, 1.0, 0.7));
-    out.push(obox('easel', SET, 3.3, 0.9, -1.2, 0.8, 1.8, 0.5));
+    out.push(obox('easel', EASEL.group, 0, 0.9, 0, 0.8, 1.8, 0.5));
     out.push(obox('cottage front', SET, COT.x, 1.6, COT.z + 0.15, COT.w + 0.4, 3.2, 0.7));
     out.push(obox('tree', SET, TREE.x, 1.5, TREE.z, TREE.r * 2, 3.0, TREE.r * 2));
     out.push(obox('mailbox', SET, -1.82, 0.7, 4.25, 0.5, 1.0, 0.55));
