@@ -32349,7 +32349,8 @@ const JTL_API = {
    Each production's sound takes its house's LEVEL (bldLevel), eased toward 1 inside and 0 outside over BLD.fade s off the
    frame's dt (a door is half a second of crossfade, not a cut): the Van Wezel's (its items, its house music, its closing
    songs, the day's line and band sounds — all through undPlace — and its applause) and Theatre 2's (THEATRE 2'S EVENING).
-   In the lobby, backstage and on the street neither show is heard. The levels multiply what was there: the Show panel's
+   In the lobby, backstage and on the street neither show is heard (but Theatre 2's sound, once routed through its sound of the
+   place, leaks muffled through its own house doors to the lobby and its stage door backstage: THEATRE 2'S EVENING, t2SndTarget). The levels multiply what was there: the Show panel's
    volume, practice mode, Voices and Rumble are untouched. (Not gated: the stage manager's spoken lines, which are the
    headset's and the God mic's; house 1's Hamilton, archived: it is heard everywhere as before.)
    MIDTOWN.building = { where, levels, houses, at(x, y, z), check() }. */
@@ -33232,7 +33233,7 @@ function t2Tick(dt) {
     if (typeof T2S.api.tick === 'function' && T2S.real) { T2S.api.tick(dt); moved = true; }
     if (T2S.real && t2pTick(t2StageT(ph), S, T2S.api)) moved = true;   // THEATRE 2'S COMPANY: the five at the stage's second
   }
-  if (T2P.group && T2P.group.visible !== vis) T2P.group.visible = vis;
+  if (T2P.group && T2P.group.visible !== (vis && T2P.warm === 'done')) T2P.group.visible = vis && T2P.warm === 'done';   // (hidden through its warm-up)
   t2Audio(ph, dt);
   t2Panel(BLD.where === 't2');
   t2UI();
@@ -33503,7 +33504,12 @@ function t2Load() {
     if (api && api.group) {
       if (api.group.position.lengthSq() < 1e-9) api.group.position.set(...(api.STAGE && api.STAGE.toWorld || [HOUSE2.dx, HOUSE.deckY, HOUSE.glbArchZ]));   // (the module seats its own group: Theatre 2's stage frame, world 20, 0.80, 2.30)
       api.group.name = `Theatre 2: ${THEATRE2.name} set`; api.group.userData.house = 2;
-      scene.add(api.group); T2S.real = true; t2pLoad();   // (THEATRE 2'S COMPANY: its two small files fetched now, the bodies built when the clips are in)
+      // THE WARM-UP (2026-12-21: entering Theatre 2 froze the page 8–35 s while every program of the set compiled in its first
+      // frame): the set's programs compiled off the frame (compileAsync: KHR_parallel_shader_compile) and its textures sent, and
+      // only then the group put in the scene; the note says "Loading Theatre 2…" till then. The company does the same (t2pWarm).
+      T2S.real = true; t2pLoad(); step('warm');
+      api.group.visible = false; scene.add(api.group);
+      await t2Warm(); api.group.visible = true; step('warmed');
       if (Array.isArray(api.warnings) && api.warnings.length) console.info(`theatre 2: the set's notes — ${api.warnings.slice(0, 4).join('; ')}`);
     } else { api = t2Stub(); T2S.real = false; console.info(`theatre 2: the set module (${url}) ${why} — a stand-in records the cues and shows nothing`); }
     T2S.why = why; T2S.api = api; T2S.applied = new Map(); T2S.dirty = true;
@@ -33515,7 +33521,19 @@ function t2Load() {
     return true;
   })().catch(e => { console.warn('theatre 2: loading failed —', e); t2NoteSet(''); T2S.loading = null; return false; });
 }
-// ---- THE TRANSPORT (MIDTOWN.theatre2.show)
+// What is new in the scene (held hidden) warmed before it is drawn: patched by the worklights and Theatre 2's scan as it will be
+// (their patches are in the program's key), then THE LAG PASS's own warm-up (perfWarm: every program, its albedo variant too,
+// compiled off the frame through stand-ins, KHR_parallel_shader_compile; textures queued a few a frame) — read only, its public
+// behaviour — waited for. (A plain compileAsync of the group missed both: 30 s of programs linked in the first frame.)
+async function t2Warm() {
+  const frame = () => new Promise(r => requestAnimationFrame(r));
+  try { wlPatchScene(); jtlPatchScene(); } catch (e) { /* patched at its first draw then */ }
+  if (typeof perfWarm !== 'function' || typeof PERF_WARM === 'undefined') { try { await renderer.compileAsync(scene, camera); } catch (e) { /* first draw */ } return; }
+  for (let i = 0; i < 600 && PERF_WARM.busy; i++) await frame();
+  perfWarm();
+  for (let i = 0; i < 1800 && PERF_WARM.busy; i++) await frame();
+  for (let i = 0; i < 600 && PERF_WARM.texQ && PERF_WARM.texQ.length; i++) await frame();
+}
 function t2Play() {
   if (!T2S.ok) return null;
   if (T2S.hold) { T2S.hold = false; T2S.dirty = true; }
@@ -33778,7 +33796,7 @@ const T2P_TUNE = { walk: 1.1, ease: 0.45, turn: 0.6, fade: 0.45, radius: 0.2, ce
 // also carries the follow spots: THEATRE 2'S COMPANY's t2pFollow).
 const T2P_LIGHT = {
   open: [0.10, 0.10, 0.06, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], closing: [0.45, 0.22, 0.25, [0.78, 0.86, 1.15], [0.85, 0.9, 1.05]],
-  night: [0.95, 0.34, 0.42, [0.74, 0.84, 1.18], [0.82, 0.88, 1.08]], lamp: [0.85, 0.3, 0.42, [0.72, 0.82, 1.15], [0.9, 0.88, 1.0]],
+  night: [0.8, 0.28, 0.42, [0.74, 0.84, 1.18], [0.82, 0.88, 1.08]], lamp: [0.85, 0.3, 0.42, [0.72, 0.82, 1.15], [0.9, 0.88, 1.0]],
   caught: [0.7, 0.3, 0.4, [0.74, 0.84, 1.18], [0.86, 0.9, 1.06]], alive: [0.55, 0.3, 0.35, [1.0, 0.8, 1.05], [0.95, 0.9, 1.05]],
   dawn: [0.8, 0.3, 0.3, [0.85, 0.85, 1.1], [0.9, 0.9, 1.0]], bows: [0.15, 0.14, 0.08, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], blackout: [0, 0, 0, [1, 1, 1], [1, 1, 1]] };
 const T2P_FILL = { value: 0.1 }, T2P_RIM = { value: 0.2 }, T2P_RIMC = { value: new THREE.Color(0.55, 0.68, 1.0) }, T2P_FILLC = { value: new THREE.Color(1, 1, 1) };
@@ -33787,8 +33805,28 @@ const T2P_KEY = { value: new THREE.Color(0, 0, 0) }, T2P_KEYD = { value: new THR
 // blue, the dawn's gold): the fill's colour and a lift by item; a scene in between takes the plain fill
 const T2P_SPECIAL = { 'hp-01': [[0.85, 0.92, 1.1], 1.25], 'hp-02': [[0.9, 0.95, 1.1], 1.2], 'hp-03': [[1.25, 0.95, 0.62], 1.55], 'hp-04': [[1.2, 0.95, 0.7], 1.35],
   'hp-05': [[1.15, 0.85, 1.05], 1.3], 'hp-06': [[1.15, 1.0, 0.8], 1.15], 'hp-07': [[1.1, 1.0, 0.9], 1.2], 'hp-s4a': [[1.15, 0.95, 0.75], 1.1] };
+// THE SHARED PEOPLE'S ASSETS (2026-12-21, found on ?production=none / hamilton): the jointed body (RIG, its GLB) and the recorded
+// clips (LIFE.C, assets/understudy/anim/clips.json) are fetched by THE AUTOMATIC ACTORS and THE PEOPLE, LIFELIKE only under The
+// Understudy (LIFE.on is VW_NATIVE; on 'none' no actors load at all). Theatre 2 fetches what is missing itself, as part of its own
+// lazy load — never during the page's: the clips are compiled into LIFE.C WITHOUT turning LIFE.on (Hamilton's people stay exactly
+// as they were: lifeReady() is still false for them), and the body only if nobody else has it or is getting it. The faces, the
+// fingers, the costume engine and the dance library are code, nothing fetched.
+function t2pNeeds() {
+  if (!RIG.parts && !T2P.rigReq && RIG.on) {
+    T2P.rigReq = true;
+    new GLTFLoader().load(RIG.url, g => { try { if (!RIG.parts) rigLoad(g.scene); RIG.err = null; T2S.dirty = true; } catch (e) { T2P.why = 'no jointed body: ' + (e.message || e); } }, undefined, e => { T2P.why = 'no jointed body: ' + (e && e.message || e); T2P.rigReq = false; });
+  }
+  if (!LIFE.C && !T2P.lifeReq && !(LIFE.on && LIFE.req && !LIFE.err)) {
+    T2P.lifeReq = true;
+    fetch(LIFE.url).then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
+      .then(d => { if (!LIFE.C) { if (!RIG.parts) { T2P.lifeRaw = d; } else { LIFE.C = lifeCompile(d); LIFE.v++; } } T2S.dirty = true; })
+      .catch(e => { T2P.lifeReq = false; T2P.why = 'no recorded movement: ' + (e.message || e); });
+  }
+  if (!LIFE.C && T2P.lifeRaw && RIG.parts) { LIFE.C = lifeCompile(T2P.lifeRaw); LIFE.v++; T2P.lifeRaw = null; }   // (the clips are compiled against the body's parts)
+}
 function t2pLoad() {
   if (T2P.req) return; T2P.req = true; T2P.why = 'loading';
+  if (ready) t2pNeeds();
   Promise.all(Object.values(T2P_URL).map(u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u}: HTTP ${r.status}`)))))
     .then(([c, b]) => { T2P.cos = c; T2P.raw = b; T2P.why = 'waiting for the jointed body'; T2S.dirty = true; })
     .catch(e => { T2P.err = String(e.message || e); T2P.why = 'no people: ' + T2P.err; console.info(`theatre 2: ${T2P.why}`); });
@@ -34260,7 +34298,7 @@ function t2pPropAt(pr, T) {   // → { hold: [id, side] | null, at: {x,y,z,yaw} 
 // ---- BUILD (once: Theatre 2 loaded, the jointed body and the clips in)
 function t2pBuild(api) {
   const raw = T2P.raw, C = T2P.cos;
-  T2P.group = new THREE.Group(); T2P.group.name = 'theatre 2: the company'; T2P.group.userData.house = 2; scene.add(T2P.group);
+  T2P.group = new THREE.Group(); T2P.group.name = 'theatre 2: the company'; T2P.group.userData.house = 2;   // (put in the scene after its warm-up: t2pTick)
   const mat = t2pMat(api);
   for (const [id, a] of Object.entries(raw.actors)) {
     const P = { id, name: a.name || id, color: a.color || '#888', look: null };
@@ -34303,7 +34341,7 @@ function t2pLightAt(st, item, T) {
 }
 // THE FOLLOW SPOTS (pure in T): one of the set's five (api.follow) on each person while she speaks or sings, eased up over 0.4 s
 // before her line and down over 0.8 s after it, at the look's level, in the song's special colour
-const T2P_FOLLOW = { open: 0.5, closing: 1.2, night: 1.8, lamp: 1.9, caught: 0.9, alive: 1.1, dawn: 1.5, bows: 0.6, blackout: 0 };
+const T2P_FOLLOW = { open: 0.35, closing: 0.8, night: 1.1, lamp: 1.3, caught: 0.6, alive: 0.7, dawn: 0.9, bows: 0.4, blackout: 0 };   // (faces turned white at 1.8: the front row's pictures)
 function t2pActive(id, T) {
   let w = 0; const on = (a, b, up, down) => actSmooth((T - a + up) / up) * (1 - actSmooth((T - b) / down));
   for (let i = Math.max(0, t2pLast(T2P.lines, T + 0.5) - 6); i < T2P.lines.length && T2P.lines[i].T <= T + 0.5; i++) { const Ln = T2P.lines[i]; if (Ln.who.includes(id) || Ln.who.includes('all')) w = Math.max(w, on(Ln.T, Ln.T1, 0.4, 0.8)); }
@@ -34332,19 +34370,22 @@ function t2pTick(T, S, api) {
     if (!RIG.parts && RIG.on && RIG.err && !T2P.rigReq) {   // (the actors' own load of the jointed body failed — a fetch dropped: fetched again for these five)
       T2P.rigReq = true; new GLTFLoader().load(RIG.url, g => { try { rigLoad(g.scene); RIG.err = null; LIFE.req = false; lifeLoad(); T2S.dirty = true; } catch (e) { T2P.why = 'no jointed body: ' + (e.message || e); } }, undefined, e => { T2P.why = 'no jointed body: ' + (e && e.message || e); });
     }
-    if (LIFE.on && RIG.parts && !LIFE.C && LIFE.err && !T2P.lifeReq) { T2P.lifeReq = true; LIFE.req = false; LIFE.err = null; lifeLoad(); }
-    if (!RIG.parts || (LIFE.on && !LIFE.C)) { T2P.why = 'waiting for the jointed body and its clips'; return false; } try { t2pBuild(api); } catch (e) { T2P.err = String(e.message || e); T2P.why = 'could not build: ' + T2P.err; console.warn('theatre 2: the company —', e); return false; } }
+    if (!RIG.parts || !LIFE.C) { t2pNeeds(); T2P.why = 'waiting for the jointed body and its clips'; return false; } try { t2pBuild(api); } catch (e) { T2P.err = String(e.message || e); T2P.why = 'could not build: ' + T2P.err; console.warn('theatre 2: the company —', e); return false; } }
   if (T === T2P.T && !T2P.dirty && T2P.camAt && camera.position.distanceToSquared(T2P.camAt) < 4) return false;
   const t0 = performance.now(); T2P.T = T; T2P.dirty = false; T2P.stage = S; (T2P.camAt || (T2P.camAt = new THREE.Vector3())).copy(camera.position);
   // the light of their own, by the set's look (T2P_LIGHT), the song's special colour on the fill, and the follow spots
   const st = S.get('state'), item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null;
   const L = t2pLightAt(st, item, T);
-  T2P_KEY.value.setRGB(L[3][0] * L[0], L[3][1] * L[0], L[3][2] * L[0]); T2P_FILLC.value.setRGB(...L[4]); T2P_FILL.value = L[1]; T2P_RIM.value = L[2]; T2P.faceFill.value = 0.06 + 0.5 * L[1];
+  T2P_KEY.value.setRGB(L[3][0] * L[0], L[3][1] * L[0], L[3][2] * L[0]); T2P_FILLC.value.setRGB(...L[4]); T2P_FILL.value = L[1]; T2P_RIM.value = L[2]; T2P.faceFill.value = 0.04 + 0.25 * L[1];
   const all = t2pPoseAll(T); T2P.people.forEach((P, i) => t2pPosePerson(P, T, mood, api, all[i]));
   for (const pr of T2P.props) t2pPropPose(pr, T);
   if (T2P.gladys) t2pGladys(T);
   t2pTorch(S, api);
   t2pFollow(T, st, item, all, api);
+  if (!T2P.warm) {                                           // THE WARM-UP: the five dressed and posed once, their programs compiled off the frame, then shown
+    T2P.warm = 'compiling'; T2P.people.forEach(P => t2pDress(P, T)); T2P.group.visible = false; scene.add(T2P.group);
+    t2Warm().then(() => { T2P.warm = 'done'; T2P.dirty = true; T2S.dirty = true; requestRender(); });
+  }
   T2P.ms = performance.now() - t0;
   return true;
 }
@@ -34375,6 +34416,7 @@ function t2pPosePerson(P, T, mood, api, pz) {
   if (talk.open > 0 && (p.pose === 'sit' || p.pose === 'sitread') && tp > 1.4) stand.push({ n: 'Sitting_Talking_Loop', t: T, w: 0.8 });   // (seated, speaking or singing: the recorded seated talk)
   const pr = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, dist: p.dist, T, turn: 0, turnK: 1, rise: 0, carry: null, lc: { walk: 'Walk_Loop', stand, cruise: p.cruise || T2P_TUNE.walk } };
   rigAnimate(pr, g);
+  if (!LIFE.on) lifeBody(pr, g, B, R, actSmooth(pr.speed / RIG_GAIT.full));   // (no Understudy on the page: rigAnimate leaves the recorded movement out; Theatre 2's five always have it)
   if (p.style === 'tiptoe' && p.walking) { R.foot_L.rotation.x += 0.25; R.foot_R.rotation.x += 0.25; R.spine.rotation.x += 0.12; }
   t2pMove(P, p, T, B);
   t2pArmsBlend(P, p, T, B);
@@ -34386,7 +34428,7 @@ function t2pPosePerson(P, T, mood, api, pz) {
   }
   if (P.skinMesh) R.head.updateMatrixWorld();
   const lk = P.look && T2P.cos.costumes[P.look], hair = lk && lk.hair ? LFC.set(lk.hair) : null;
-  if (LIFE.on) {
+  if (LIFE.C) {
     lifeFace(B, R, B.userData.seed || 0, T, talk.open, mood, p.speed > 0.3, T2P.faceFill, hair);
     if (B.userData.face && !B.userData.face.userData.t2) { B.userData.face.userData.t2 = true; t2pFillRim(B.userData.face.material, 'face'); if (api.patchMaterial) api.patchMaterial(B.userData.face.material); }
     P.armsNow = p.arms; t2pHands(P, B, R, api, lk);
@@ -34443,7 +34485,16 @@ function t2pTorch(S, api) {
 // run, the people seek-equivalent
 function t2pCheck(api, N = 200) {
   const fails = [], lines = [];
-  if (!T2P.built) { lines.push(`the people: ${T2P.why}`); return { fails, lines }; }
+  if (!T2P.built) { if (T2P.err || T2S.real) fails.push(`the people did not build: ${T2P.err || T2P.why}`); lines.push(`the people: ${T2P.why}`); return { fails, lines }; }
+  // THE WHOLE SHOW POSED (2026-12-21: on ?production=none the first seated pose threw — the clips were never loaded): every 1.5 s
+  // from the house open to after the bows, every person posed and dressed, no error, no NaN in a joint or a place
+  { let errs = 0, nan = 0, first = ''; const dd = T2S.d;
+    for (let T = -5; T < dd.len + 5; T += 1.5) {
+      try { T2P.dirty = true; t2pTick(T, t2StateAt(T, dd), api); } catch (e) { errs++; if (!first) first = `${t2pWhen(T)}: ${e.message || e}`; continue; }
+      for (const P of T2P.people) { const g = P.obj; if (!g.visible) continue; const R = g.userData.body.userData.parts; if (!Number.isFinite(g.position.x + g.position.z + g.rotation.y) || RIG_NAMES.some(n => !Number.isFinite(R[n].quaternion.w))) { nan++; if (!first) first = `${P.id} NaN at ${t2pWhen(T)}`; } }
+    }
+    if (errs || nan) fails.push(`the people through the whole show: ${errs} errors, ${nan} NaN poses (${first})`);
+    lines.push(`the people posed through the whole show every 1.5 s: ${errs + nan ? 'FAIL' : 'no errors, no NaN'} (clips ${LIFE.C ? 'loaded' : 'missing'}${LIFE.on ? '' : ', loaded by Theatre 2 itself'})`); }
   const raw = T2P.raw, d = T2S.d;
   if (raw.format !== 'pembertons-blocking 1') fails.push(`blocking format ${raw.format}`);
   for (const [id, a] of Object.entries(raw.actors)) for (const b of a.beats || []) {
