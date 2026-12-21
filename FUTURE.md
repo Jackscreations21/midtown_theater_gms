@@ -492,7 +492,7 @@ them. What is still wanted, none of it ruled or specced:
   about 18–20 s. A loader-shortening job (pre-sized textures) is running on branch `load2`; beyond it, B2 is in-page loading and
   unloading of each side's production (`lxAddRig` / `lxRemoveRig`, `actUnload`, `cosUnload`, `folUnload`, `showUnload` revoking
   its Blobs, the scenery's unload, the `const` switches made live, a 20-crossing leak test): about 10–16 jobs, the plan's list.
-- **The Heist's length.** It runs 28 minutes against the 45 planned; Jack has not said whether to lengthen it.
+- ~~**The Heist's length.** It runs 28 minutes against the 45 planned.~~ Lengthened to 44 min on branch `heist-long` (2026-12-21).
 - **The Heist's bear** hides the elevator from the dead-centre seats (moving it is a set change for Jack's word); its safe scene and
   "Left Thirty-One" are dim and small from the seats.
 - **People:** the tango's feet still slide; faces are simple; shoes are blobs; the stage manager's calls in house 1 are not spoken.
