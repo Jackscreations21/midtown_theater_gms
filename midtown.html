@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midtown House</title>
 <!--
+  THE SIDES (2026-12-21; PRODUCTION_KEY = 'sides'; banner THE SIDES): one big production per side of the street. The page
+  ALWAYS opens at Midtown (house 1's back of house) with HAMILTON IN HOUSE 1 ('hamilton-h1', below), The Heist in Theatre 2;
+  crossing into the Van Wezel (on foot, or a view marked ↗) reloads it with THE UNDERSTUDY (next) behind a "Walking over…" card,
+  and back. The other side's show is a clock only (THE HOUSES' TIMETABLE). ?production=understudy | hamilton-h1 | hamilton |
+  none is a fixed page (the portal off): what follows describes each as it was.
   THE UNDERSTUDY IS THE PRODUCTION (2026-12-19; PRODUCTION_KEY = 'understudy'): Jack's own musical, on the Van Wezel's stage
   only — house 1 is as with no production. Its evening (THE UNDERSTUDY'S EVENING: house music, Act One, a 15 minute
   intermission, Act Two; assets/understudy-show.json), its light and air (THE UNDERSTUDY'S LIGHT / AIR), its company and
@@ -32728,7 +32733,8 @@ function sideMarkHeader() {
     if (after) { const b = document.createElement('button'); b.id = 'v-vwund'; b.textContent = r.label; b.title = r.title; b.addEventListener('click', () => sideGo('vw', 'v-vwham', 'view')); after.after(b); }
   }
   let n = 0;
-  for (const b of views.querySelectorAll('button')) {
+  const t2b = document.getElementById('t2-toggle');   // (The Heist's button stands after Blocking, outside the views group)
+  for (const b of [...views.querySelectorAll('button'), ...(t2b && !views.contains(t2b) ? [t2b] : [])]) {
     if (b.dataset.xside) { n++; continue; }
     const s = b.id === 'v-vwund' ? 'vw' : b.id === 't2-toggle' ? 'midtown' : VIEWS[b.id] ? sideOfView(b.id) : null;
     if (!s || s === SIDES.side) continue;
@@ -32823,7 +32829,7 @@ function sideCheck() {
   if (VIEWS['v-morsani']) PL.push(['the Carol Morsani view', VIEWS['v-morsani'][0], null]);
   const wrong = PL.filter(([, p, want]) => sideOf(p[0], p[1], p[2]) !== want).map(([n, p]) => `${n} → ${sideOf(p[0], p[1], p[2])}`);
   line(!wrong.length, `the side of ${PL.length} places (the street keeps whichever side is loaded)${wrong.length ? ': ' + wrong.join('; ') : ''}`);
-  const vs = [...document.querySelectorAll('header .views button')].map(b => [b.id, b.id === 'v-vwund' ? 'vw' : b.id === 't2-toggle' ? 'midtown' : VIEWS[b.id] ? sideOfView(b.id) : null, !!b.dataset.xside]);
+  const vs = [...document.querySelectorAll('header .views button, #t2-toggle')].map(b => [b.id, b.id === 'v-vwund' ? 'vw' : b.id === 't2-toggle' ? 'midtown' : VIEWS[b.id] ? sideOfView(b.id) : null, !!b.dataset.xside]);
   const misM = SIDES.on ? vs.filter(([, s, m]) => (!!s && s !== SIDES.side) !== m) : vs.filter(v => v[2]);
   line(!misM.length, `the header: ${vs.filter(v => v[2]).length} of ${vs.length} buttons marked as the other side's (${vs.filter(v => v[2]).map(v => v[0]).join(', ') || 'none'})${misM.length ? ' — WRONG: ' + misM.map(v => v[0]).join(', ') : ''}`);
   // 2. the record's round trip: written, read as the next page reads it, put back on the camera and the walker, compared; then put back
@@ -32861,7 +32867,7 @@ function sideCheck() {
 const SIDES_API = {
   get on() { return SIDES.on; }, get side() { return SIDES.side; }, productions: SIDE_PRODUCTIONS,
   go: (side, view) => sideGo(side === 'midtown' || side === 'vw' ? side : side === 'h1' || side === 't2' ? 'midtown' : null, view || null, 'api'),
-  get state() { return { on: SIDES.on, side: SIDES.side, production: PRODUCTION ? PRODUCTION.key : null, arrived: SIDES.rec ? { from: SIDES.rec.from, why: SIDES.rec.why, view: SIDES.rec.view, ms: SIDES.crossMs, gate: SIDES.gate, tl: SIDES.tl || null } : null, card: !!(SIDES.el && !SIDES.el.hidden), leaving: SIDES.leaving ? SIDES.leaving.to : null, pending: SIDES.P.pend ? { to: SIDES.P.pend.to, m: +SIDES.P.pend.d.toFixed(2), s: +SIDES.P.pend.t.toFixed(2) } : null, crossings: SIDES.crossings, cancels: SIDES.cancels, marked: SIDES.marked, requests: sideReq() }; },
+  get state() { return { on: SIDES.on, side: SIDES.side, production: PRODUCTION ? PRODUCTION.key : null, arrived: SIDES.rec ? { from: SIDES.rec.from, why: SIDES.rec.why, view: SIDES.rec.view, ms: SIDES.crossMs, gate: SIDES.gate, tl: SIDES.tl || null } : null, card: !!(SIDES.el && !SIDES.el.hidden), leaving: SIDES.leaving ? SIDES.leaving.to : null, pending: SIDES.P.pend ? { to: SIDES.P.pend.to, m: +SIDES.P.pend.d.toFixed(2), s: +SIDES.P.pend.t.toFixed(2) } : null, crossings: SIDES.crossings, cancels: SIDES.cancels, marked: SIDES.marked, keep: sideKeep(), clockOffset: +WCLK.off.toFixed(3), requests: sideReq() }; },
   line: side => sideLines(side || SIDES.side), lineOf: sideLineOf, sideOf, sideOfView, check: sideCheck, spec: SIDES,
 };
 

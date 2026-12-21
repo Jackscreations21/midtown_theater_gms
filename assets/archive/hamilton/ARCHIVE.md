@@ -14,6 +14,8 @@ its code is still in `midtown.html`, behind one switch that is off.
    const PRODUCTION_KEY = null;
    ```
 
+   (since 2026-12-21 it reads `'sides'`, and Hamilton already plays in house 1 on the Midtown side: see "Live again" below)
+
    to
 
    ```js
@@ -53,6 +55,24 @@ it is up to date).
 the machine (git-ignored by `assets/audio/*`; **never commit it**), else the file he picked in the browser (its handle kept in
 the browser's storage), else the official YouTube uploads. A copy of the site without his file logs one 404 for it and YouTube
 plays (headless Chrome: YouTube error 150, "This video is unavailable" — a silent clock).
+
+## Live again on the Midtown side: the plain page (2026-12-21, J6 "the sides")
+
+`PRODUCTION_KEY` is now **`'sides'`** (banner THE SIDES in `midtown.html`): one big production per side of the street.
+**The plain URL — the live Pages site too — always opens at Midtown (house 1's back of house) with `hamilton-h1`**: Hamilton
+plays in house 1 from these files, The Heist in Theatre 2, and The Understudy is only a clock (nothing under
+`assets/understudy/` or `assets/audio/understudy/` is fetched, except the recorded movement clips Theatre 2's own company
+fetches when Theatre 2 is first entered). Walking across Broadway or the hallway into the Van Wezel, or pressing a view marked ↗
+(Van Wezel, VW Stage, VW Booth …), reloads the page into The Understudy behind a "Walking over to the Van Wezel…" card; on
+that side nothing in this folder is fetched (nor the soundtrack). `MIDTOWN.portal` is the portal (`check()`, `go(side, view)`).
+
+- The keys of the table above are unchanged, and are now the fixed pages for testing: `?production=hamilton` (the archived,
+  mirrored arrangement, exactly as it was), `?production=hamilton-h1`, `?production=understudy`, `?production=none`. An
+  explicit key turns the portal off.
+- **The music rules are as above.** A visitor to the public site without Jack's album gets the YouTube fallback (one 404 for
+  `assets/audio/hamilton-soundtrack.mp3` in the console; headless Chrome's YouTube refuses the embed: a silent clock). **Never
+  commit the album** (`assets/audio/*` is git-ignored).
+- To make every load the archive's arrangement again (no sides): `PRODUCTION_KEY = 'hamilton'`; `null` is the bare page.
 
 ## What the switch turns off
 
