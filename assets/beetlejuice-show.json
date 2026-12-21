@@ -1,0 +1,3392 @@
+{
+ "format": "beetlejuice-show 1",
+ "title": "Beetlejuice",
+ "house": "carol-morsani",
+ "what": "The whole evening of Beetlejuice for Carol Morsani Hall: the running order against Jack's recording, the set plot (which piece is where at every second), the sound and the effects. The light plot is assets/beetlejuice-lighting.json (the same items); the people are assets/beetlejuice-blocking.json, -costumes.json and -company.json. Carried over from the Palace's Beetlejuice (gms-theater, plotBeetlejuice in src/p5h.txt, rulings AO ... DI): docs/beetlejuice-production.md.",
+ "generated_by": "tools/beetlejuice-show.py (edit the script, not this file)",
+ "clock": "T = seconds into Jack's whole recording (2:23:46.8). An item runs T from ... to; `at` in a cue is seconds into its item.",
+ "recording": {
+  "local": true,
+  "files": {
+   "act1": {
+    "file": "assets/audio/local/bj-act1.m4a",
+    "seconds": 4292.023,
+    "offset": 0.0,
+    "what": "act one: the recording from its start to the act break (the show plays T 35 ... 4269)"
+   },
+   "act2": {
+    "file": "assets/audio/local/bj-act2.m4a",
+    "seconds": 4334.794,
+    "offset": 4292.0,
+    "what": "act two: the recording from T 4292 to its end (the show plays T 4292 ... 8100, the last 10 s faded)"
+   },
+   "preshow": {
+    "file": "assets/audio/local/bj-preshow.mp3",
+    "seconds": 2624.877,
+    "offset": null,
+    "what": "the pre-show music; plays from the house opening until the first GO, and through the interval"
+   }
+  },
+  "never": "a commercial recording: NEVER committed (the folder is gitignored), never put on Pages. With the files absent the show runs on a silent clock: every item its seconds, every cue on time.",
+  "envelope": "assets/beetlejuice-env.u8",
+  "envelopeFormat": "one byte per 20 ms of T 0 ... 8626.78, 255*(log10(rms)+4)/4"
+ },
+ "preshow": {
+  "track": "preshow",
+  "loop": true,
+  "gain": 0.55,
+  "note": "from the house opening to the first GO"
+ },
+ "intermission": {
+  "minutes": 15,
+  "track": "preshow",
+  "loop": true,
+  "gain": 0.55,
+  "note": "The Palace held the interval for a GO on the console (RULING AU); here it counts 15 minutes and the second GO starts act two."
+ },
+ "acts": [
+  {
+   "act": 1,
+   "track": "act1",
+   "from": 35.0,
+   "to": 4269.0,
+   "seconds": 4234.0,
+   "items": [
+    {
+     "id": "bj-101",
+     "kind": "music",
+     "title": "Top of the show: the sign, the red frame, the blinders",
+     "from": 35.0,
+     "to": 88.0,
+     "seconds": 53,
+     "track": "act1",
+     "order": 10,
+     "scene": "curtain",
+     "energy": 3,
+     "confidence": "high",
+     "what": "The house goes out at 1:00, the frame red; two purple sweeps over the house, the blinders flash and run, the show curtain and the sign fly out, the graveyard fades up blue.",
+     "loudness": 207.7,
+     "bpm": 60.0,
+     "bpmStrength": 0.18
+    },
+    {
+     "id": "bj-102",
+     "kind": "song",
+     "title": "Prologue: Invisible",
+     "from": 88.0,
+     "to": 322.0,
+     "seconds": 234,
+     "track": "act1",
+     "order": 20,
+     "scene": "graveyard",
+     "energy": 3,
+     "confidence": "medium",
+     "what": "A funeral in the graveyard: Lydia at her mother's grave, the mourners in black, Charles beside her.",
+     "loudness": 193.7,
+     "bpm": 100.0,
+     "bpmStrength": 0.036
+    },
+    {
+     "id": "bj-103",
+     "kind": "song",
+     "title": "The Whole \"Being Dead\" Thing",
+     "from": 322.0,
+     "to": 585.0,
+     "seconds": 263,
+     "track": "act1",
+     "order": 30,
+     "scene": "graveyard",
+     "energy": 5,
+     "confidence": "medium",
+     "what": "Beetlejuice bursts out of a grave and takes the stage: the dead rise behind him, the big opening number.",
+     "loudness": 205.4,
+     "bpm": 157.9,
+     "bpmStrength": 0.143
+    },
+    {
+     "id": "bj-104",
+     "kind": "change",
+     "title": "The graveyard empties; the Maitlands' house slides on",
+     "from": 585.0,
+     "to": 725.0,
+     "seconds": 140,
+     "track": "act1",
+     "order": 40,
+     "scene": "graveyard",
+     "energy": 2,
+     "confidence": "high",
+     "what": "9:45 the hills run off into the wings, 10:38 the backdrop flies out and the house slides on behind it.",
+     "loudness": 191.0
+    },
+    {
+     "id": "bj-105",
+     "kind": "song",
+     "title": "Ready, Set, Not Yet",
+     "from": 725.0,
+     "to": 951.0,
+     "seconds": 226,
+     "track": "act1",
+     "order": 50,
+     "scene": "house-maitland",
+     "energy": 3,
+     "confidence": "medium",
+     "what": "Adam and Barbara at home: the nursery that is not yet a nursery.",
+     "loudness": 200.6,
+     "bpm": 150.0,
+     "bpmStrength": 0.095
+    },
+    {
+     "id": "bj-106",
+     "kind": "scene",
+     "title": "The accident, and after",
+     "from": 951.0,
+     "to": 1129.0,
+     "seconds": 178,
+     "track": "act1",
+     "order": 60,
+     "scene": "house-maitland",
+     "energy": 2,
+     "confidence": "medium",
+     "what": "15:51 all blue: the floor gives way; 15:56 purple: they are dead, and they find the Handbook.",
+     "loudness": 185.1
+    },
+    {
+     "id": "bj-107",
+     "kind": "song",
+     "title": "The Whole \"Being Dead\" Thing, Pt. 2",
+     "from": 1129.0,
+     "to": 1241.0,
+     "seconds": 112,
+     "track": "act1",
+     "order": 70,
+     "scene": "house-maitland",
+     "energy": 4,
+     "confidence": "medium",
+     "what": "Beetlejuice explains being dead to the Maitlands.",
+     "loudness": 207.5,
+     "bpm": 150.0,
+     "bpmStrength": 0.138
+    },
+    {
+     "id": "bj-108",
+     "kind": "scene",
+     "title": "The Deetzes move in",
+     "from": 1241.0,
+     "to": 1377.0,
+     "seconds": 136,
+     "track": "act1",
+     "order": 80,
+     "scene": "house-maitland",
+     "energy": 2,
+     "confidence": "medium",
+     "what": "Charles, Delia and Lydia arrive with the removal men; the Maitlands try to be seen.",
+     "loudness": 184.6
+    },
+    {
+     "id": "bj-109",
+     "kind": "music",
+     "title": "Moving in (underscore)",
+     "from": 1377.0,
+     "to": 1461.0,
+     "seconds": 84,
+     "track": "act1",
+     "order": 90,
+     "scene": "house-maitland",
+     "energy": 3,
+     "confidence": "low",
+     "what": "22:57 green and blue: the furniture changes hands round the Maitlands.",
+     "loudness": 207.4,
+     "bpm": 157.9,
+     "bpmStrength": 0.181
+    },
+    {
+     "id": "bj-110",
+     "kind": "scene",
+     "title": "Lydia and the house",
+     "from": 1461.0,
+     "to": 1767.0,
+     "seconds": 306,
+     "track": "act1",
+     "order": 100,
+     "scene": "house-maitland",
+     "energy": 2,
+     "confidence": "low",
+     "what": "Dialogue in the house.",
+     "loudness": 174.0
+    },
+    {
+     "id": "bj-111",
+     "kind": "song",
+     "title": "Dead Mom",
+     "from": 1767.0,
+     "to": 1967.0,
+     "seconds": 200,
+     "track": "act1",
+     "order": 110,
+     "scene": "house-maitland",
+     "energy": 3,
+     "confidence": "medium",
+     "what": "Lydia alone at the foot of the stair, to her mother; 30:00 the light goes slowly to blue and white.",
+     "loudness": 204.1,
+     "bpm": 136.4,
+     "bpmStrength": 0.185
+    },
+    {
+     "id": "bj-112",
+     "kind": "change",
+     "title": "The house slides off; the attic",
+     "from": 1967.0,
+     "to": 2062.0,
+     "seconds": 95,
+     "track": "act1",
+     "order": 120,
+     "scene": "attic",
+     "energy": 2,
+     "confidence": "high",
+     "what": "32:16 the house slides back, 32:47 black, 32:50 the backdrop flies in and the attic tracks on.",
+     "loudness": 185.4
+    },
+    {
+     "id": "bj-113",
+     "kind": "song",
+     "title": "Fright of Their Lives",
+     "from": 2062.0,
+     "to": 2358.0,
+     "seconds": 296,
+     "track": "act1",
+     "order": 130,
+     "scene": "attic",
+     "energy": 5,
+     "confidence": "medium",
+     "what": "Beetlejuice coaches the Maitlands in scaring: 37:30 purple, 38:27 brown, 39:07 white.",
+     "loudness": 202.3,
+     "bpm": 142.9,
+     "bpmStrength": 0.15
+    },
+    {
+     "id": "bj-114",
+     "kind": "scene",
+     "title": "In the attic",
+     "from": 2358.0,
+     "to": 2554.0,
+     "seconds": 196,
+     "track": "act1",
+     "order": 140,
+     "scene": "attic",
+     "energy": 2,
+     "confidence": "low",
+     "what": "The Maitlands and Beetlejuice; he wants a living partner.",
+     "loudness": 186.6
+    },
+    {
+     "id": "bj-115",
+     "kind": "scene",
+     "title": "The closet",
+     "from": 2554.0,
+     "to": 2702.0,
+     "seconds": 148,
+     "track": "act1",
+     "order": 150,
+     "scene": "closet",
+     "energy": 2,
+     "confidence": "medium",
+     "what": "42:34 the closet tracks on: the spiral door.",
+     "loudness": 171.0
+    },
+    {
+     "id": "bj-116",
+     "kind": "song",
+     "title": "No Reason",
+     "from": 2702.0,
+     "to": 2885.0,
+     "seconds": 183,
+     "track": "act1",
+     "order": 160,
+     "scene": "closet",
+     "energy": 3,
+     "confidence": "low",
+     "what": "Lydia and Delia, who cannot reach each other.",
+     "loudness": 200.4,
+     "bpm": 136.4,
+     "bpmStrength": 0.125
+    },
+    {
+     "id": "bj-117",
+     "kind": "scene",
+     "title": "After No Reason",
+     "from": 2885.0,
+     "to": 2929.0,
+     "seconds": 44,
+     "track": "act1",
+     "order": 170,
+     "scene": "closet",
+     "energy": 2,
+     "confidence": "low",
+     "what": "Dialogue.",
+     "loudness": 189.9
+    },
+    {
+     "id": "bj-118",
+     "kind": "scene",
+     "title": "Lydia finds the Maitlands",
+     "from": 2929.0,
+     "to": 3120.0,
+     "seconds": 191,
+     "track": "act1",
+     "order": 180,
+     "scene": "attic",
+     "energy": 2,
+     "confidence": "medium",
+     "what": "48:49 back in the attic.",
+     "loudness": 168.3
+    },
+    {
+     "id": "bj-119",
+     "kind": "scene",
+     "title": "Lydia's bedroom",
+     "from": 3120.0,
+     "to": 3333.0,
+     "seconds": 213,
+     "track": "act1",
+     "order": 190,
+     "scene": "bedroom",
+     "energy": 2,
+     "confidence": "medium",
+     "what": "52:00 the bedroom tracks on.",
+     "loudness": 173.1
+    },
+    {
+     "id": "bj-120",
+     "kind": "song",
+     "title": "Invisible (Reprise)",
+     "from": 3333.0,
+     "to": 3434.0,
+     "seconds": 101,
+     "track": "act1",
+     "order": 200,
+     "scene": "roof",
+     "energy": 3,
+     "confidence": "medium",
+     "what": "55:54 white on downstage left; 55:55 the roof comes in around Lydia, 57:08 blue: she stands at the edge.",
+     "loudness": 199.5,
+     "bpm": 96.8,
+     "bpmStrength": 0.069
+    },
+    {
+     "id": "bj-121",
+     "kind": "scene",
+     "title": "On the roof",
+     "from": 3434.0,
+     "to": 3523.0,
+     "seconds": 89,
+     "track": "act1",
+     "order": 210,
+     "scene": "roof",
+     "energy": 2,
+     "confidence": "low",
+     "what": "The Maitlands reach her in time.",
+     "loudness": 180.2
+    },
+    {
+     "id": "bj-122",
+     "kind": "song",
+     "title": "The Whole \"Being Dead\" Thing, Pt. 3",
+     "from": 3523.0,
+     "to": 3699.0,
+     "seconds": 176,
+     "track": "act1",
+     "order": 220,
+     "scene": "roof",
+     "energy": 5,
+     "confidence": "medium",
+     "what": "Beetlejuice offers Lydia a deal.",
+     "loudness": 202.1,
+     "bpm": 90.9,
+     "bpmStrength": 0.088
+    },
+    {
+     "id": "bj-123",
+     "kind": "song",
+     "title": "Say My Name",
+     "from": 3699.0,
+     "to": 3780.0,
+     "seconds": 81,
+     "track": "act1",
+     "order": 230,
+     "scene": "roof",
+     "energy": 5,
+     "confidence": "low",
+     "what": "Lydia, the Maitlands and Beetlejuice: three times. 1:02:49 black, 1:02:51 the Deetz house slides on.",
+     "loudness": 202.6,
+     "bpm": 187.5,
+     "bpmStrength": 0.072
+    },
+    {
+     "id": "bj-124",
+     "kind": "scene",
+     "title": "The dinner party",
+     "from": 3780.0,
+     "to": 4033.0,
+     "seconds": 253,
+     "track": "act1",
+     "order": 240,
+     "scene": "house-deetz",
+     "energy": 2,
+     "confidence": "medium",
+     "what": "1:03:00 white: the redecorated house, the guests, Maxie and Maxine Dean, Otho.",
+     "loudness": 180.1
+    },
+    {
+     "id": "bj-125",
+     "kind": "song",
+     "title": "Day-O (The Banana Boat Song)",
+     "from": 4033.0,
+     "to": 4262.0,
+     "seconds": 229,
+     "track": "act1",
+     "order": 250,
+     "scene": "house-deetz",
+     "energy": 5,
+     "confidence": "high",
+     "what": "1:07:13 purple and yellow: the dinner guests are possessed and dance; 1:10:09 red and orange, 1:10:16 green and purple.",
+     "loudness": 209.7,
+     "bpm": 65.2,
+     "bpmStrength": 0.071
+    },
+    {
+     "id": "bj-126",
+     "kind": "change",
+     "title": "Blackout: the end of Act One",
+     "from": 4262.0,
+     "to": 4269.0,
+     "seconds": 7.0,
+     "track": "act1",
+     "order": 260,
+     "scene": "house-deetz",
+     "energy": 0,
+     "confidence": "high",
+     "what": "1:11:02 blackout, the show curtain in; 1:11:09 the house lights to 15 behind it.",
+     "loudness": 205.7
+    }
+   ]
+  },
+  {
+   "act": 2,
+   "track": "act2",
+   "from": 4292.0,
+   "to": 8100.0,
+   "seconds": 3808.0,
+   "items": [
+    {
+     "id": "bj-201",
+     "kind": "music",
+     "title": "Top of Act Two: the cloth",
+     "from": 4292.0,
+     "to": 4336.0,
+     "seconds": 44,
+     "track": "act2",
+     "order": 10,
+     "scene": "exterior",
+     "energy": 3,
+     "confidence": "high",
+     "what": "1:11:47 the house out, the blinders flash, purple crawling on the cloth; 1:12:09 the curtain lifts.",
+     "loudness": 198.8,
+     "bpm": 150.0,
+     "bpmStrength": 0.235
+    },
+    {
+     "id": "bj-202",
+     "kind": "song",
+     "title": "Girl Scout",
+     "from": 4336.0,
+     "to": 4470.0,
+     "seconds": 134,
+     "track": "act2",
+     "order": 20,
+     "scene": "exterior",
+     "energy": 3,
+     "confidence": "medium",
+     "what": "1:12:16 white on the house exterior, the sky behind: a Girl Scout at the front door.",
+     "loudness": 186.7,
+     "bpm": 75.0,
+     "bpmStrength": 0.1
+    },
+    {
+     "id": "bj-203",
+     "kind": "scene",
+     "title": "Beetlejuice's house",
+     "from": 4470.0,
+     "to": 4622.0,
+     "seconds": 152,
+     "track": "act2",
+     "order": 30,
+     "scene": "house-beetlejuice",
+     "energy": 3,
+     "confidence": "medium",
+     "what": "1:14:30 the sky and the exterior fly out, the house slides on in Beetlejuice's stripes.",
+     "loudness": 191.5
+    },
+    {
+     "id": "bj-204",
+     "kind": "song",
+     "title": "That Beautiful Sound",
+     "from": 4622.0,
+     "to": 4843.0,
+     "seconds": 221,
+     "track": "act2",
+     "order": 40,
+     "scene": "house-beetlejuice",
+     "energy": 4,
+     "confidence": "medium",
+     "what": "1:17:03 purple and green.",
+     "loudness": 202.2,
+     "bpm": 90.9,
+     "bpmStrength": 0.202
+    },
+    {
+     "id": "bj-205",
+     "kind": "scene",
+     "title": "In Beetlejuice's house",
+     "from": 4843.0,
+     "to": 5100.0,
+     "seconds": 257,
+     "track": "act2",
+     "order": 50,
+     "scene": "house-beetlejuice",
+     "energy": 2,
+     "confidence": "low",
+     "what": "1:20:43 dark blue.",
+     "loudness": 173.7
+    },
+    {
+     "id": "bj-206",
+     "kind": "scene",
+     "title": "The attic again",
+     "from": 5100.0,
+     "to": 5281.0,
+     "seconds": 181,
+     "track": "act2",
+     "order": 60,
+     "scene": "attic",
+     "energy": 2,
+     "confidence": "medium",
+     "what": "1:25:00 the house back, the backdrop in, the attic.",
+     "loudness": 161.8
+    },
+    {
+     "id": "bj-207",
+     "kind": "song",
+     "title": "Barbara 2.0",
+     "from": 5281.0,
+     "to": 5455.0,
+     "seconds": 174,
+     "track": "act2",
+     "order": 70,
+     "scene": "attic",
+     "energy": 4,
+     "confidence": "low",
+     "what": "Barbara finds her nerve.",
+     "loudness": 209.2,
+     "bpm": 75.0,
+     "bpmStrength": 0.095
+    },
+    {
+     "id": "bj-208",
+     "kind": "scene",
+     "title": "Otho's plan",
+     "from": 5455.0,
+     "to": 5783.0,
+     "seconds": 328,
+     "track": "act2",
+     "order": 80,
+     "scene": "house-beetlejuice",
+     "energy": 2,
+     "confidence": "medium",
+     "what": "1:30:55 the house slides on again.",
+     "loudness": 173.0
+    },
+    {
+     "id": "bj-209",
+     "kind": "music",
+     "title": "The exorcism (underscore)",
+     "from": 5783.0,
+     "to": 5959.0,
+     "seconds": 176,
+     "track": "act2",
+     "order": 90,
+     "scene": "house-beetlejuice",
+     "energy": 4,
+     "confidence": "low",
+     "what": "1:37:08 red upstage centre, 1:38:24 a purple crawl: Otho's ritual; Barbara is taken.",
+     "loudness": 203.3,
+     "bpm": 136.4,
+     "bpmStrength": 0.118
+    },
+    {
+     "id": "bj-210",
+     "kind": "scene",
+     "title": "The Netherworld",
+     "from": 5959.0,
+     "to": 6226.0,
+     "seconds": 267,
+     "track": "act2",
+     "order": 100,
+     "scene": "netherworld",
+     "energy": 3,
+     "confidence": "medium",
+     "what": "1:39:19 the house back, the netherworld flies in: the waiting room, Juno.",
+     "loudness": 193.5
+    },
+    {
+     "id": "bj-211",
+     "kind": "song",
+     "title": "What I Know Now",
+     "from": 6226.0,
+     "to": 6413.0,
+     "seconds": 187,
+     "track": "act2",
+     "order": 110,
+     "scene": "netherworld",
+     "energy": 4,
+     "confidence": "medium",
+     "what": "Miss Argentina, a guide in a sash.",
+     "loudness": 185.5,
+     "bpm": 157.9,
+     "bpmStrength": 0.129
+    },
+    {
+     "id": "bj-212",
+     "kind": "scene",
+     "title": "Lydia in the Netherworld",
+     "from": 6413.0,
+     "to": 6489.0,
+     "seconds": 76,
+     "track": "act2",
+     "order": 120,
+     "scene": "netherworld",
+     "energy": 2,
+     "confidence": "low",
+     "what": "Dialogue.",
+     "loudness": 165.0
+    },
+    {
+     "id": "bj-213",
+     "kind": "song",
+     "title": "Home",
+     "from": 6489.0,
+     "to": 6700.0,
+     "seconds": 211,
+     "track": "act2",
+     "order": 130,
+     "scene": "netherworld",
+     "energy": 3,
+     "confidence": "low",
+     "what": "Lydia looks for her mother.",
+     "loudness": 172.9,
+     "bpm": 73.2,
+     "bpmStrength": 0.178
+    },
+    {
+     "id": "bj-214",
+     "kind": "scene",
+     "title": "The way back",
+     "from": 6700.0,
+     "to": 6802.0,
+     "seconds": 102,
+     "track": "act2",
+     "order": 140,
+     "scene": "netherworld",
+     "energy": 3,
+     "confidence": "low",
+     "what": "Out through the frames; 1:53:22 black.",
+     "loudness": 187.2
+    },
+    {
+     "id": "bj-215",
+     "kind": "scene",
+     "title": "The wedding is on",
+     "from": 6802.0,
+     "to": 7021.0,
+     "seconds": 219,
+     "track": "act2",
+     "order": 150,
+     "scene": "house-beetlejuice",
+     "energy": 4,
+     "confidence": "medium",
+     "what": "1:53:24 the house slides on again under the black; 1:53:33 red and orange at the audience: Beetlejuice is back.",
+     "loudness": 182.9
+    },
+    {
+     "id": "bj-216",
+     "kind": "song",
+     "title": "Creepy Old Guy",
+     "from": 7021.0,
+     "to": 7313.0,
+     "seconds": 292,
+     "track": "act2",
+     "order": 160,
+     "scene": "house-beetlejuice",
+     "energy": 5,
+     "confidence": "medium",
+     "what": "The wedding: Lydia in the red dress, Beetlejuice in a white suit; 1:57:44 slowly to white, 2:01:53 green flashing.",
+     "loudness": 203.9,
+     "bpm": 166.7,
+     "bpmStrength": 0.266
+    },
+    {
+     "id": "bj-217",
+     "kind": "scene",
+     "title": "The sandworm",
+     "from": 7313.0,
+     "to": 7559.0,
+     "seconds": 246,
+     "track": "act2",
+     "order": 170,
+     "scene": "house-beetlejuice",
+     "energy": 4,
+     "confidence": "low",
+     "what": "2:01:59 white, the flashing stops.",
+     "loudness": 170.7
+    },
+    {
+     "id": "bj-218",
+     "kind": "scene",
+     "title": "Endings",
+     "from": 7559.0,
+     "to": 7882.0,
+     "seconds": 323,
+     "track": "act2",
+     "order": 180,
+     "scene": "house-beetlejuice",
+     "energy": 2,
+     "confidence": "low",
+     "what": "2:05:59 blue and red, 2:06:42 light blue, 2:09:08 white.",
+     "loudness": 183.7
+    },
+    {
+     "id": "bj-219",
+     "kind": "song",
+     "title": "Jump in the Line",
+     "from": 7882.0,
+     "to": 7985.0,
+     "seconds": 103,
+     "track": "act2",
+     "order": 190,
+     "scene": "house-beetlejuice",
+     "energy": 5,
+     "confidence": "medium",
+     "what": "The finale: everyone, living and dead; 2:12:49 black, 2:12:53 back up white.",
+     "loudness": 205.1,
+     "bpm": 75.0,
+     "bpmStrength": 0.095
+    },
+    {
+     "id": "bj-220",
+     "kind": "bows",
+     "title": "Curtain call (Jump in the Line)",
+     "from": 7985.0,
+     "to": 8100.0,
+     "seconds": 115.0,
+     "track": "act2",
+     "order": 200,
+     "scene": "bare",
+     "energy": 5,
+     "confidence": "high",
+     "what": "2:13:05 the house slides all the way back: the bows on a bare stage; 2:14:52 confetti over the audience; 2:15:00 the curtain in.",
+     "loudness": 211.2,
+     "bpm": 88.2,
+     "bpmStrength": 0.091
+    }
+   ]
+  }
+ ],
+ "runningTime": {
+  "act1Seconds": 4234.0,
+  "intermissionSeconds": 900,
+  "act2Seconds": 3808.0,
+  "performanceSeconds": 8042.0,
+  "totalSeconds": 8942.0
+ },
+ "stage": {
+  "frame": "scenery frame: metres, x stage right +, y up from the deck, z upstage +; origin the middle of Carol Morsani Hall's proscenium on the deck (assets/carol-morsani-hall.glb's own origin, the file as midtown.html loads it)",
+  "measured": {
+   "opening": {
+    "x": [
+     -9.15,
+     9.15
+    ],
+    "top": 12.2,
+    "z": 1.2
+   },
+   "houseCurtain": {
+    "z": [
+     2.16,
+     2.74
+    ]
+   },
+   "deck": {
+    "x": [
+     -17.0,
+     17.0
+    ],
+    "z": [
+     -2.2,
+     16.2
+    ],
+    "y": 0.0
+   },
+   "walls": {
+    "x": [
+     -17.25,
+     17.25
+    ]
+   },
+   "roof": 30.25,
+   "gridAssumed": 27.0,
+   "source": "assets/carol-morsani-hall.glb meshes house: tex 16 (the opening), curtain: lit, house: tex 11 (the deck), house: lit"
+  },
+  "showPortal": {
+   "opening": {
+    "x": [
+     -6.8,
+     6.8
+    ],
+    "top": 9.2
+   },
+   "z": [
+    0.55,
+    1.1
+   ],
+   "neonZ": 0.5,
+   "why": "the Palace's picture, 13.6 x 9.2 (BJ.opW, BJ.opH): every set was fitted to it and Jack ruled on what he saw through it (CB, CD, CT, DD). A black false portal with the neon tube frame (RULINGS AX, CH, DG) closes Carol Morsani's 18.3 x 12.2 down to it."
+  },
+  "lines": {
+   "sign": 1.6,
+   "showCurtain": 2.0,
+   "setFace": 3.0,
+   "sky": 13.0,
+   "backdrop": 13.6
+  },
+  "flyOutBottom": 13.2,
+  "needs": [
+   {
+    "what": "a REAR STAGE behind the back wall, for the house wagon (Jack's traffic plan: the house is the one set stored behind the backdrop, RULINGS CO/CP)",
+    "size": [
+     14.4,
+     13.4,
+     13.6
+    ],
+    "opening": "the back wall opened 13.9 m wide x 13.1 m tall on the centre line",
+    "why": "the house is 13.60 x 12.76 x 12.98 m; on stage it fills z 3.00 ... 15.98 of a 15 m-deep stage, so it can only clear the backdrop line by going through the back wall. Parked, it stands z 17.0 ... 29.98."
+   },
+   {
+    "what": "a STAGE-LEFT BAY for the attic (it tracks on from a side, RULING CQ; stage left, which was CQ's own pick)",
+    "size": [
+     7.0,
+     6.6,
+     10.6
+    ],
+    "opening": "the stage-left wall (x -17.25) opened from z 2.8 to 13.3, 6.6 m tall",
+    "why": "the attic is 13.06 m wide and 10 m deep, so no leg can stand in its lane; parked where the centre seats cannot see it past the portal's edge (that sightline reaches x 11.0 at z 13) it stands x -11.0 ... -24.06, 6.8 m through the stage-left wall."
+   },
+   {
+    "what": "a STAGE-RIGHT BAY for the closet and the bedroom (they come in from the other side, RULING CS)",
+    "size": [
+     1.4,
+     5.8,
+     10.2
+    ],
+    "opening": "the stage-right wall (x 17.25) opened from z 2.8 to 13.0, 5.8 m tall",
+    "why": "parked out of the centre seats' sight (inner edges at x 9.3) the closet reaches x 18.32 and the bedroom 17.92: 1.1 m through the stage-right wall."
+   }
+  ],
+  "masking": "one black leg stage right at z 7.85, x 6.85 ... 9.8, between the closet's lane (z 3.0 ... 7.6) and the bedroom's (8.1 ... 12.7): it hides the parked bedroom; no leg can stand stage left (the attic's lane is z 3.0 ... 13.0), so the attic parks out of sight instead.",
+  "fits": [
+   "the roof, the netherworld and the exterior fly (bottom 13.2 m when out; tops 19.9 ... 22.4 m under a 27 m grid)"
+  ]
+ },
+ "pieces": {
+  "sign": {
+   "how": "fly",
+   "axis": "y",
+   "off": 9.0,
+   "speed": 2.6,
+   "model": "models/sign.glb",
+   "centre": [
+    0.0,
+    6.0,
+    1.6
+   ]
+  },
+  "showCurtain": {
+   "how": "fly",
+   "axis": "y",
+   "off": 12.6,
+   "speed": 2.2,
+   "built": "purple-blue cloth, black scrollwork; 17.2 x 13 m, two halves"
+  },
+  "backdrop": {
+   "how": "fly",
+   "axis": "y",
+   "off": 12.6,
+   "speed": 1.8,
+   "built": "the graveyard's painted cloth: clouds and an enormous cratered moon; 19.6 x 11.5 m"
+  },
+  "sky": {
+   "how": "fly",
+   "axis": "y",
+   "off": 12.6,
+   "speed": 1.8,
+   "built": "act two's sky behind the exterior; 19.6 x 11.5 m"
+  },
+  "hillL": {
+   "how": "track",
+   "axis": "x",
+   "off": -9.5,
+   "speed": 2.0,
+   "built": "the graveyard's stage-left hill: crooked crosses, a small mausoleum"
+  },
+  "hillR": {
+   "how": "track",
+   "axis": "x",
+   "off": 9.5,
+   "speed": 2.0,
+   "built": "the graveyard's stage-right hill: the bare black tree, headstones"
+  },
+  "graves": {
+   "how": "track",
+   "axis": "x",
+   "off": 9.5,
+   "speed": 2.0,
+   "built": "the open grave and the coffin, downstage centre (a trap is not assumed: the grave is a raised mound)"
+  },
+  "house": {
+   "how": "wagon",
+   "axis": "z",
+   "off": 14.0,
+   "speed": 1.2,
+   "models": {
+    "maitland": "models/house-maitland.glb",
+    "deetz": "models/house-deetz.glb",
+    "bj": "models/house-beetlejuice.glb"
+   },
+   "face": 3.0
+  },
+  "exterior": {
+   "how": "fly",
+   "axis": "y",
+   "off": 13.2,
+   "speed": 1.8,
+   "model": "models/house-exterior.glb",
+   "face": 3.0
+  },
+  "attic": {
+   "how": "track",
+   "axis": "x",
+   "off": -17.53,
+   "speed": 2.0,
+   "model": "models/attic.glb",
+   "face": 3.0
+  },
+  "closet": {
+   "how": "track",
+   "axis": "x",
+   "off": 13.81,
+   "speed": 2.0,
+   "built": "bright pink walls, the spiral door; 9.02 x 4.61 x 5.6 m",
+   "face": 3.0
+  },
+  "bedroom": {
+   "how": "track",
+   "axis": "xz",
+   "off": 13.61,
+   "offZ": 5.1,
+   "speed": 2.0,
+   "built": "Lydia's room: purple walls, the bed, two doors, picture frames, a hanging lamp; 8.62 x 4.61 x 5.6 m",
+   "face": 3.0
+  },
+  "roof": {
+   "how": "fly",
+   "axis": "y",
+   "off": 13.2,
+   "speed": 1.8,
+   "model": "models/roof.glb",
+   "face": 3.0
+  },
+  "usBlack": {
+   "how": "fly",
+   "axis": "y",
+   "off": 13.0,
+   "speed": 4.4,
+   "built": "a black drape across the rear stage's opening (z 16.1), in whenever the house wagon is parked there, out while it travels or plays"
+  },
+  "netherworld": {
+   "how": "fly",
+   "axis": "y",
+   "off": 13.2,
+   "speed": 1.8,
+   "built": "nested blue neon trapezoids receding upstage over black; 13.4 x 9.0 x 4.34 m",
+   "face": 3.0
+  }
+ },
+ "scenes": {
+  "cemetery": [
+   "backdrop",
+   "hillL",
+   "hillR",
+   "graves"
+  ],
+  "interior": [
+   "house"
+  ],
+  "attic": [
+   "attic",
+   "backdrop"
+  ],
+  "closet": [
+   "closet",
+   "backdrop"
+  ],
+  "bedroom": [
+   "bedroom",
+   "backdrop"
+  ],
+  "roof": [
+   "roof",
+   "backdrop"
+  ],
+  "house": [
+   "exterior",
+   "sky"
+  ],
+  "afterlife": [
+   "netherworld"
+  ]
+ },
+ "setCues": [
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "preset",
+   "args": {},
+   "secs": 0,
+   "note": "the pre-show stage: every piece at its pre-show place (below)"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "sign",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "showCurtain",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "backdrop",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "sky",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "hillL",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "hillR",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "graves",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "exterior",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "attic",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "closet",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "bedroom",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "roof",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "netherworld",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "dress",
+   "args": {
+    "name": "maitland"
+   },
+   "secs": 0,
+   "note": "preset: the house wagon wears the Maitlands' dressing in the rear stage"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "portal",
+   "args": {
+    "col": "#4fa8ff",
+    "lvl": 1.0
+   },
+   "secs": 0,
+   "note": "RULING CH: blue at the pre-show"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "signLamps",
+   "args": {
+    "col": null
+   },
+   "secs": 0,
+   "note": "the sign lit in its own colours"
+  },
+  {
+   "T": 35.0,
+   "item": "bj-101",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "col": "#4fa8ff",
+    "lvl": 1
+   },
+   "secs": 0,
+   "note": "GO ? the show track starts, the house stays at 15"
+  },
+  {
+   "T": 60.0,
+   "item": "bj-101",
+   "at": 25.0,
+   "call": "signLamps",
+   "args": {
+    "col": "#ff1e10"
+   },
+   "secs": 0,
+   "note": "1:00 ? the proscenium goes red, the house goes out"
+  },
+  {
+   "T": 60.0,
+   "item": "bj-101",
+   "at": 25.0,
+   "call": "portal",
+   "args": {
+    "col": "#ff1e10",
+    "lvl": 1
+   },
+   "secs": 0,
+   "note": "1:00 ? the proscenium goes red, the house goes out"
+  },
+  {
+   "T": 63.0,
+   "item": "bj-101",
+   "at": 28.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:03 ? the house sweeps up, purple (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 65.0,
+   "item": "bj-101",
+   "at": 30.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:05 ? the house goes dark, the sign stays red (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 66.0,
+   "item": "bj-101",
+   "at": 31.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:06 ? and again (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 69.0,
+   "item": "bj-101",
+   "at": 34.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:09 ? dark again (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 76.0,
+   "item": "bj-101",
+   "at": 41.0,
+   "call": "piece",
+   "args": {
+    "piece": "showCurtain",
+    "k": 1.0
+   },
+   "secs": 5.73,
+   "note": "1:16 ? blinders flash white; the curtain and the sign go out"
+  },
+  {
+   "T": 76.0,
+   "item": "bj-101",
+   "at": 41.0,
+   "call": "piece",
+   "args": {
+    "piece": "sign",
+    "k": 1.0
+   },
+   "secs": 3.46,
+   "note": "1:16 ? blinders flash white; the curtain and the sign go out"
+  },
+  {
+   "T": 76.0,
+   "item": "bj-101",
+   "at": 41.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:16 ? blinders flash white; the curtain and the sign go out (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 77.0,
+   "item": "bj-101",
+   "at": 42.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "the blinders run fast and random (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 86.0,
+   "item": "bj-101",
+   "at": 51.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:26 ? the pattern stops, one more white flash (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 88.0,
+   "item": "bj-102",
+   "at": 0.0,
+   "call": "signLamps",
+   "args": {
+    "col": null
+   },
+   "secs": 0,
+   "note": "the stage fades up blue ? the graveyard"
+  },
+  {
+   "T": 88.0,
+   "item": "bj-102",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "the stage fades up blue ? the graveyard (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 210.0,
+   "item": "bj-102",
+   "at": 122.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "3:30 ? just downstage right, white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 220.0,
+   "item": "bj-102",
+   "at": 132.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "3:40 ? off DSR, onto the coffin; the rest blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 326.0,
+   "item": "bj-103",
+   "at": 4.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "5:26 ? all white, with some blue in it (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 541.0,
+   "item": "bj-103",
+   "at": 219.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "9:01 ? everything flashes hard to white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 585.0,
+   "item": "bj-104",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "hillR",
+    "k": 1.0
+   },
+   "secs": 4.75,
+   "note": "9:45 ? the stage empties to the backdrop"
+  },
+  {
+   "T": 585.0,
+   "item": "bj-104",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "graves",
+    "k": 1.0
+   },
+   "secs": 4.75,
+   "note": "9:45 ? the stage empties to the backdrop"
+  },
+  {
+   "T": 585.0,
+   "item": "bj-104",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "hillL",
+    "k": 1.0
+   },
+   "secs": 4.75,
+   "note": "9:45 ? the stage empties to the backdrop"
+  },
+  {
+   "T": 585.0,
+   "item": "bj-104",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "9:45 ? the stage empties to the backdrop (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 638.0,
+   "item": "bj-104",
+   "at": 53.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "10:38 ? backdrop out, the house slides on behind it, light brown (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 638.0,
+   "item": "bj-104",
+   "at": 53.0,
+   "call": "piece",
+   "args": {
+    "piece": "backdrop",
+    "k": 1.0
+   },
+   "secs": 7.0,
+   "note": "10:38 ? backdrop out, the house slides on behind it, light brown"
+  },
+  {
+   "T": 641.5,
+   "item": "bj-104",
+   "at": 56.5,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
+  },
+  {
+   "T": 645.0,
+   "item": "bj-104",
+   "at": 60.0,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 0.0
+   },
+   "secs": 11.67,
+   "note": "10:38 ? backdrop out, the house slides on behind it, light brown",
+   "after": "clear"
+  },
+  {
+   "T": 951.0,
+   "item": "bj-106",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "15:51 ? all blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 956.0,
+   "item": "bj-106",
+   "at": 5.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "15:56 ? fading to light purple (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1133.0,
+   "item": "bj-107",
+   "at": 4.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "18:53 ? blue and green (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1227.0,
+   "item": "bj-107",
+   "at": 98.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "20:27 ? upstage centre white, the rest blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1241.0,
+   "item": "bj-108",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "20:41 ? back to light purple (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1311.0,
+   "item": "bj-108",
+   "at": 70.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "21:51 ? back to light brown (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1377.0,
+   "item": "bj-109",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "22:57 ? fading to green and blue, full by 23:00 (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1422.0,
+   "item": "bj-109",
+   "at": 45.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "23:42 ? back to light brown again (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1800.0,
+   "item": "bj-111",
+   "at": 33.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "30:00 ? thirty seconds to light blue and white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1936.0,
+   "item": "bj-111",
+   "at": 169.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "32:16 ? the house slides back (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1936.0,
+   "item": "bj-111",
+   "at": 169.0,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 1.0
+   },
+   "secs": 11.67,
+   "note": "32:16 ? the house slides back"
+  },
+  {
+   "T": 1948.17,
+   "item": "bj-111",
+   "at": 181.17,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage closes behind the parked house"
+  },
+  {
+   "T": 1967.0,
+   "item": "bj-112",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "32:47 ? fade to black (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1970.0,
+   "item": "bj-112",
+   "at": 3.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "32:50 ? backdrop in, the attic (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 1970.0,
+   "item": "bj-112",
+   "at": 3.0,
+   "call": "piece",
+   "args": {
+    "piece": "attic",
+    "k": 0.0
+   },
+   "secs": 8.77,
+   "note": "32:50 ? backdrop in, the attic"
+  },
+  {
+   "T": 1970.0,
+   "item": "bj-112",
+   "at": 3.0,
+   "call": "piece",
+   "args": {
+    "piece": "backdrop",
+    "k": 0.0
+   },
+   "secs": 7.0,
+   "note": "32:50 ? backdrop in, the attic"
+  },
+  {
+   "T": 1979.0,
+   "item": "bj-112",
+   "at": 12.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "32:59 ? the attic, light brown (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 2250.0,
+   "item": "bj-113",
+   "at": 188.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "37:30 ? fading purple (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 2307.0,
+   "item": "bj-113",
+   "at": 245.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "38:27 ? snap back to light brown (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 2347.0,
+   "item": "bj-113",
+   "at": 285.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "39:07 ? snap to white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 2550.0,
+   "item": "bj-114",
+   "at": 192.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "darker for the closet change (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 2554.0,
+   "item": "bj-115",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "42:34 ? the closet (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 2554.0,
+   "item": "bj-115",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "attic",
+    "k": 1.0
+   },
+   "secs": 8.77,
+   "note": "42:34 ? the closet"
+  },
+  {
+   "T": 2560.0,
+   "item": "bj-115",
+   "at": 6.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "and back up on the closet (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 2562.77,
+   "item": "bj-115",
+   "at": 8.77,
+   "call": "piece",
+   "args": {
+    "piece": "closet",
+    "k": 0.0
+   },
+   "secs": 6.91,
+   "note": "42:34 ? the closet",
+   "after": "clear"
+  },
+  {
+   "T": 2929.0,
+   "item": "bj-118",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "48:49 ? back to the attic (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 2929.0,
+   "item": "bj-118",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "closet",
+    "k": 1.0
+   },
+   "secs": 6.91,
+   "note": "48:49 ? back to the attic"
+  },
+  {
+   "T": 2935.91,
+   "item": "bj-118",
+   "at": 6.91,
+   "call": "piece",
+   "args": {
+    "piece": "attic",
+    "k": 0.0
+   },
+   "secs": 8.77,
+   "note": "48:49 ? back to the attic",
+   "after": "clear"
+  },
+  {
+   "T": 3120.0,
+   "item": "bj-119",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "52:00 ? the bedroom (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 3120.0,
+   "item": "bj-119",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "attic",
+    "k": 1.0
+   },
+   "secs": 8.77,
+   "note": "52:00 ? the bedroom"
+  },
+  {
+   "T": 3128.77,
+   "item": "bj-119",
+   "at": 8.77,
+   "call": "piece",
+   "args": {
+    "piece": "bedroom",
+    "k": 0.0
+   },
+   "secs": 9.36,
+   "note": "52:00 ? the bedroom",
+   "after": "clear"
+  },
+  {
+   "T": 3354.0,
+   "item": "bj-120",
+   "at": 21.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "55:54 ? white on just downstage left (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 3355.0,
+   "item": "bj-120",
+   "at": 22.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "55:55 ? the roof comes on, in the light that is up (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 3355.0,
+   "item": "bj-120",
+   "at": 22.0,
+   "call": "piece",
+   "args": {
+    "piece": "bedroom",
+    "k": 1.0
+   },
+   "secs": 9.36,
+   "note": "55:55 ? the roof comes on, in the light that is up"
+  },
+  {
+   "T": 3360.0,
+   "item": "bj-120",
+   "at": 27.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "56:00 ? the roof, lit (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 3364.36,
+   "item": "bj-120",
+   "at": 31.36,
+   "call": "piece",
+   "args": {
+    "piece": "roof",
+    "k": 0.0
+   },
+   "secs": 7.33,
+   "note": "55:55 ? the roof comes on, in the light that is up",
+   "after": "clear"
+  },
+  {
+   "T": 3428.0,
+   "item": "bj-120",
+   "at": 95.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "57:08 ? the whole stage fades blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 3769.0,
+   "item": "bj-123",
+   "at": 70.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:02:49 ? snap to black (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 3771.0,
+   "item": "bj-123",
+   "at": 72.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:02:51 ? backdrop out, the Deetz house slides on (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 3771.0,
+   "item": "bj-123",
+   "at": 72.0,
+   "call": "piece",
+   "args": {
+    "piece": "roof",
+    "k": 1.0
+   },
+   "secs": 7.33,
+   "note": "1:02:51 ? backdrop out, the Deetz house slides on"
+  },
+  {
+   "T": 3771.0,
+   "item": "bj-123",
+   "at": 72.0,
+   "call": "piece",
+   "args": {
+    "piece": "backdrop",
+    "k": 1.0
+   },
+   "secs": 7.0,
+   "note": "1:02:51 ? backdrop out, the Deetz house slides on"
+  },
+  {
+   "T": 3771.0,
+   "item": "bj-123",
+   "at": 72.0,
+   "call": "dress",
+   "args": {
+    "name": "deetz"
+   },
+   "secs": 0,
+   "note": "1:02:51 ? backdrop out, the Deetz house slides on (the wagon is parked in the rear stage: an instant change is honest there, RULING AY)"
+  },
+  {
+   "T": 3774.83,
+   "item": "bj-123",
+   "at": 75.83,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
+  },
+  {
+   "T": 3778.33,
+   "item": "bj-123",
+   "at": 79.33,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 0.0
+   },
+   "secs": 11.67,
+   "note": "1:02:51 ? backdrop out, the Deetz house slides on",
+   "after": "clear"
+  },
+  {
+   "T": 3780.0,
+   "item": "bj-124",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:03:00 ? all white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4033.0,
+   "item": "bj-125",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:07:13 ? purple and yellow (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4173.0,
+   "item": "bj-125",
+   "at": 140.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:09:33 ? snap to green (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4209.0,
+   "item": "bj-125",
+   "at": 176.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:10:09 ? fading red and orange (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4216.0,
+   "item": "bj-125",
+   "at": 183.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:10:16 ? fading green and purple (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4262.0,
+   "item": "bj-126",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "showCurtain",
+    "k": 0.0
+   },
+   "secs": 5.73,
+   "note": "1:11:02 ? blackout, curtain in, END OF HALF"
+  },
+  {
+   "T": 4262.0,
+   "item": "bj-126",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:11:02 ? blackout, curtain in, END OF HALF (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4262.0,
+   "item": "bj-126",
+   "at": 0.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:11:02 ? blackout, curtain in, END OF HALF"
+  },
+  {
+   "T": 4269.0,
+   "item": "bj-126",
+   "at": 7.0,
+   "call": "portal",
+   "args": {
+    "col": "#4fa8ff",
+    "lvl": 1
+   },
+   "secs": 0,
+   "note": "1:11:09 ? house to 15 behind the cloth ? INTERVAL (holds for the console)"
+  },
+  {
+   "T": 4269.0,
+   "item": "bj-126",
+   "at": 7.0,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 1.0
+   },
+   "secs": 0,
+   "note": "the interval reset, behind the curtain"
+  },
+  {
+   "T": 4269.0,
+   "item": "bj-126",
+   "at": 7.0,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "the interval reset: the rear stage closed"
+  },
+  {
+   "T": 4269.0,
+   "item": "bj-126",
+   "at": 7.0,
+   "call": "piece",
+   "args": {
+    "piece": "exterior",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "the interval reset: the exterior in, behind the curtain"
+  },
+  {
+   "T": 4269.0,
+   "item": "bj-126",
+   "at": 7.0,
+   "call": "piece",
+   "args": {
+    "piece": "sky",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "the interval reset: the sky in"
+  },
+  {
+   "T": 4269.0,
+   "item": "bj-126",
+   "at": 7.0,
+   "call": "dress",
+   "args": {
+    "name": "bj"
+   },
+   "secs": 0,
+   "note": "the interval reset: the wagon redressed for act two (the Palace has it bj from 1:14:30)"
+  },
+  {
+   "T": 4292.0,
+   "item": "bj-201",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "col": "#4fa8ff",
+    "lvl": 1
+   },
+   "secs": 0,
+   "note": "GO ? act two, the show track back at 1:11:32"
+  },
+  {
+   "T": 4307.0,
+   "item": "bj-201",
+   "at": 15.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:11:47 ? house out, blinders flash, purple crawling on the cloth (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4329.0,
+   "item": "bj-201",
+   "at": 37.0,
+   "call": "piece",
+   "args": {
+    "piece": "showCurtain",
+    "k": 1.0
+   },
+   "secs": 5.73,
+   "note": "1:12:09 ? everything off, and the curtain lifts"
+  },
+  {
+   "T": 4329.0,
+   "item": "bj-201",
+   "at": 37.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:12:09 ? everything off, and the curtain lifts (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4336.0,
+   "item": "bj-202",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:12:16 ? white up on the house exterior, sky behind (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4465.0,
+   "item": "bj-202",
+   "at": 129.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:14:25 ? blackout (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4470.0,
+   "item": "bj-203",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:14:30 ? the sky flies out, the house slides on (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4470.0,
+   "item": "bj-203",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "exterior",
+    "k": 1.0
+   },
+   "secs": 7.33,
+   "note": "1:14:30 ? the sky flies out, the house slides on"
+  },
+  {
+   "T": 4470.0,
+   "item": "bj-203",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "sky",
+    "k": 1.0
+   },
+   "secs": 7.0,
+   "note": "1:14:30 ? the sky flies out, the house slides on"
+  },
+  {
+   "T": 4473.83,
+   "item": "bj-203",
+   "at": 3.83,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
+  },
+  {
+   "T": 4477.33,
+   "item": "bj-203",
+   "at": 7.33,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 0.0
+   },
+   "secs": 11.67,
+   "note": "1:14:30 ? the sky flies out, the house slides on",
+   "after": "clear"
+  },
+  {
+   "T": 4497.0,
+   "item": "bj-203",
+   "at": 27.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:14:57 ? purple starting to come up (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4498.0,
+   "item": "bj-203",
+   "at": 28.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:14:58 ? a white special, downstage centre (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4504.0,
+   "item": "bj-203",
+   "at": 34.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:15:04 ? all purple (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4623.0,
+   "item": "bj-204",
+   "at": 1.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:17:03 ? purple and green (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 4843.0,
+   "item": "bj-205",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:20:43 ? down to dark blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5100.0,
+   "item": "bj-206",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:25:00 ? house back, backdrop in, the attic, in the blue that is up (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5100.0,
+   "item": "bj-206",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 1.0
+   },
+   "secs": 11.67,
+   "note": "1:25:00 ? house back, backdrop in, the attic, in the blue that is up"
+  },
+  {
+   "T": 5100.0,
+   "item": "bj-206",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "backdrop",
+    "k": 0.0
+   },
+   "secs": 7.0,
+   "note": "1:25:00 ? house back, backdrop in, the attic, in the blue that is up"
+  },
+  {
+   "T": 5105.0,
+   "item": "bj-206",
+   "at": 5.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:25:05 ? up to white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5111.67,
+   "item": "bj-206",
+   "at": 11.67,
+   "call": "piece",
+   "args": {
+    "piece": "attic",
+    "k": 0.0
+   },
+   "secs": 8.77,
+   "note": "1:25:00 ? house back, backdrop in, the attic, in the blue that is up",
+   "after": "clear"
+  },
+  {
+   "T": 5112.17,
+   "item": "bj-206",
+   "at": 12.17,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage closes behind the parked house"
+  },
+  {
+   "T": 5125.0,
+   "item": "bj-206",
+   "at": 25.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:25:25 ? the attic settles, white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5455.0,
+   "item": "bj-208",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:30:55 ? backdrop out, the house slides on (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5455.0,
+   "item": "bj-208",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "attic",
+    "k": 1.0
+   },
+   "secs": 8.77,
+   "note": "1:30:55 ? backdrop out, the house slides on"
+  },
+  {
+   "T": 5455.0,
+   "item": "bj-208",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "backdrop",
+    "k": 1.0
+   },
+   "secs": 7.0,
+   "note": "1:30:55 ? backdrop out, the house slides on"
+  },
+  {
+   "T": 5455.0,
+   "item": "bj-208",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:30:55 ? blackout (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5460.27,
+   "item": "bj-208",
+   "at": 5.27,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
+  },
+  {
+   "T": 5463.77,
+   "item": "bj-208",
+   "at": 8.77,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 0.0
+   },
+   "secs": 11.67,
+   "note": "1:30:55 ? backdrop out, the house slides on",
+   "after": "clear"
+  },
+  {
+   "T": 5471.0,
+   "item": "bj-208",
+   "at": 16.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:31:11 ? blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5828.0,
+   "item": "bj-209",
+   "at": 45.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:37:08 ? red upstage centre, the rest blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5841.0,
+   "item": "bj-209",
+   "at": 58.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:37:21 ? all blue again (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5904.0,
+   "item": "bj-209",
+   "at": 121.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:38:24 ? blue, with a light purple crawling over it (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5921.0,
+   "item": "bj-209",
+   "at": 138.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:38:41 ? all blue, the crawl stops (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5959.0,
+   "item": "bj-210",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "col": "#4fa8ff",
+    "lvl": 1
+   },
+   "secs": 0,
+   "note": "1:39:19 ? house back, the netherworld"
+  },
+  {
+   "T": 5959.0,
+   "item": "bj-210",
+   "at": 0.0,
+   "call": "neon",
+   "args": {
+    "lvl": 1.1
+   },
+   "secs": 0,
+   "note": "1:39:19 ? house back, the netherworld"
+  },
+  {
+   "T": 5959.0,
+   "item": "bj-210",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 1.0
+   },
+   "secs": 11.67,
+   "note": "1:39:19 ? house back, the netherworld"
+  },
+  {
+   "T": 5959.0,
+   "item": "bj-210",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "col": "#4fa8ff",
+    "lvl": 1
+   },
+   "secs": 0,
+   "note": "1:39:19 ? out to black, and a white flash"
+  },
+  {
+   "T": 5959.0,
+   "item": "bj-210",
+   "at": 0.0,
+   "call": "neon",
+   "args": {
+    "lvl": 1.1
+   },
+   "secs": 0,
+   "note": "1:39:19 ? out to black, and a white flash"
+  },
+  {
+   "T": 5970.67,
+   "item": "bj-210",
+   "at": 11.67,
+   "call": "piece",
+   "args": {
+    "piece": "netherworld",
+    "k": 0.0
+   },
+   "secs": 7.33,
+   "note": "1:39:19 ? house back, the netherworld",
+   "after": "clear"
+  },
+  {
+   "T": 5971.17,
+   "item": "bj-210",
+   "at": 12.17,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage closes behind the parked house"
+  },
+  {
+   "T": 5981.0,
+   "item": "bj-210",
+   "at": 22.0,
+   "call": "portal",
+   "args": {
+    "col": "#4fa8ff",
+    "lvl": 1
+   },
+   "secs": 0,
+   "note": "1:39:41 ? blue fading on"
+  },
+  {
+   "T": 5981.0,
+   "item": "bj-210",
+   "at": 22.0,
+   "call": "neon",
+   "args": {
+    "lvl": 1.25
+   },
+   "secs": 0,
+   "note": "1:39:41 ? blue fading on"
+  },
+  {
+   "T": 6802.0,
+   "item": "bj-215",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:53:22 ? blackout (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 6802.0,
+   "item": "bj-215",
+   "at": 0.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:53:22 ? blackout"
+  },
+  {
+   "T": 6804.0,
+   "item": "bj-215",
+   "at": 2.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:53:24 ? the house slides on again, under the black (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 6804.0,
+   "item": "bj-215",
+   "at": 2.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:53:24 ? the house slides on again, under the black"
+  },
+  {
+   "T": 6804.0,
+   "item": "bj-215",
+   "at": 2.0,
+   "call": "piece",
+   "args": {
+    "piece": "netherworld",
+    "k": 1.0
+   },
+   "secs": 7.33,
+   "note": "1:53:24 ? the house slides on again, under the black"
+  },
+  {
+   "T": 6807.83,
+   "item": "bj-215",
+   "at": 5.83,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
+  },
+  {
+   "T": 6811.33,
+   "item": "bj-215",
+   "at": 9.33,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 0.0
+   },
+   "secs": 11.67,
+   "note": "1:53:24 ? the house slides on again, under the black",
+   "after": "clear"
+  },
+  {
+   "T": 6813.0,
+   "item": "bj-215",
+   "at": 11.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:53:33 ? random, at the audience, red and orange (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 6813.0,
+   "item": "bj-215",
+   "at": 11.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:53:33 ? random, at the audience, red and orange"
+  },
+  {
+   "T": 6818.0,
+   "item": "bj-215",
+   "at": 16.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:53:38 ? back onto the stage, light red (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 6818.0,
+   "item": "bj-215",
+   "at": 16.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:53:38 ? back onto the stage, light red"
+  },
+  {
+   "T": 6879.0,
+   "item": "bj-215",
+   "at": 77.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:54:39 ? fading to blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 6879.0,
+   "item": "bj-215",
+   "at": 77.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:54:39 ? fading to blue"
+  },
+  {
+   "T": 7064.0,
+   "item": "bj-216",
+   "at": 43.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:57:44 ? slowly up to white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7064.0,
+   "item": "bj-216",
+   "at": 43.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:57:44 ? slowly up to white"
+  },
+  {
+   "T": 7187.0,
+   "item": "bj-216",
+   "at": 166.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:59:47 ? snap blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7187.0,
+   "item": "bj-216",
+   "at": 166.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "1:59:47 ? snap blue"
+  },
+  {
+   "T": 7313.0,
+   "item": "bj-217",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:01:53 ? flashing green, really fast (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7313.0,
+   "item": "bj-217",
+   "at": 0.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:01:53 ? flashing green, really fast"
+  },
+  {
+   "T": 7319.0,
+   "item": "bj-217",
+   "at": 6.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:01:59 ? white, and the flashing stops (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7319.0,
+   "item": "bj-217",
+   "at": 6.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:01:59 ? white, and the flashing stops"
+  },
+  {
+   "T": 7559.0,
+   "item": "bj-218",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:05:59 ? blue and red (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7559.0,
+   "item": "bj-218",
+   "at": 0.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:05:59 ? blue and red"
+  },
+  {
+   "T": 7602.0,
+   "item": "bj-218",
+   "at": 43.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:06:42 ? down to light blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7602.0,
+   "item": "bj-218",
+   "at": 43.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:06:42 ? down to light blue"
+  },
+  {
+   "T": 7716.0,
+   "item": "bj-218",
+   "at": 157.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:08:36 ? snap blue (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7716.0,
+   "item": "bj-218",
+   "at": 157.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:08:36 ? snap blue"
+  },
+  {
+   "T": 7748.0,
+   "item": "bj-218",
+   "at": 189.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:09:08 ? up to white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7748.0,
+   "item": "bj-218",
+   "at": 189.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:09:08 ? up to white"
+  },
+  {
+   "T": 7969.0,
+   "item": "bj-219",
+   "at": 87.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:12:49 ? blackout (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7969.0,
+   "item": "bj-219",
+   "at": 87.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:12:49 ? blackout"
+  },
+  {
+   "T": 7973.0,
+   "item": "bj-219",
+   "at": 91.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:12:53 ? back up, white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7973.0,
+   "item": "bj-219",
+   "at": 91.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:12:53 ? back up, white"
+  },
+  {
+   "T": 7985.0,
+   "item": "bj-220",
+   "at": 0.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:13:05 ? house all the way back ? CURTAIN CALL (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 7985.0,
+   "item": "bj-220",
+   "at": 0.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:13:05 ? house all the way back ? CURTAIN CALL"
+  },
+  {
+   "T": 7985.0,
+   "item": "bj-220",
+   "at": 0.0,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 1.0
+   },
+   "secs": 11.67,
+   "note": "2:13:05 ? house all the way back ? CURTAIN CALL"
+  },
+  {
+   "T": 7997.17,
+   "item": "bj-220",
+   "at": 12.17,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage closes behind the parked house"
+  },
+  {
+   "T": 8047.0,
+   "item": "bj-220",
+   "at": 62.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:07 ? blue and green (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 8047.0,
+   "item": "bj-220",
+   "at": 62.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:07 ? blue and green"
+  },
+  {
+   "T": 8066.0,
+   "item": "bj-220",
+   "at": 81.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:26 ? back to white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 8066.0,
+   "item": "bj-220",
+   "at": 81.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:26 ? back to white"
+  },
+  {
+   "T": 8076.0,
+   "item": "bj-220",
+   "at": 91.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:36 ? flashing blue and green (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 8076.0,
+   "item": "bj-220",
+   "at": 91.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:36 ? flashing blue and green"
+  },
+  {
+   "T": 8081.0,
+   "item": "bj-220",
+   "at": 96.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:41 ? snap to white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 8081.0,
+   "item": "bj-220",
+   "at": 96.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:41 ? snap to white"
+  },
+  {
+   "T": 8092.0,
+   "item": "bj-220",
+   "at": 107.0,
+   "call": "portal",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:52 ? CONFETTI over the audience (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 8092.0,
+   "item": "bj-220",
+   "at": 107.0,
+   "call": "confetti",
+   "args": {
+    "over": "house"
+   },
+   "secs": 12.0,
+   "note": "2:14:52 ? CONFETTI over the audience"
+  },
+  {
+   "T": 8092.0,
+   "item": "bj-220",
+   "at": 107.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:14:52 ? CONFETTI over the audience"
+  },
+  {
+   "T": 8100.0,
+   "item": "bj-220",
+   "at": 115.0,
+   "call": "piece",
+   "args": {
+    "piece": "showCurtain",
+    "k": 0.0
+   },
+   "secs": 5.73,
+   "note": "2:15:00 ? curtain in, house to 15 behind it, the audio fades out"
+  },
+  {
+   "T": 8100.0,
+   "item": "bj-220",
+   "at": 115.0,
+   "call": "portal",
+   "args": {
+    "col": "#4fa8ff",
+    "lvl": 1
+   },
+   "secs": 0,
+   "note": "2:15:00 ? curtain in, house to 15 behind it, the audio fades out"
+  },
+  {
+   "T": 8100.0,
+   "item": "bj-220",
+   "at": 115.0,
+   "call": "neon",
+   "args": {
+    "lvl": 0
+   },
+   "secs": 0,
+   "note": "2:15:00 ? curtain in, house to 15 behind it, the audio fades out"
+  }
+ ],
+ "sound": [
+  {
+   "T": 33.0,
+   "item": "bj-101",
+   "at": -2.0,
+   "do": "play",
+   "track": "preshow",
+   "loop": true,
+   "gain": 0.55,
+   "note": "the pre-show music from the house opening (it is already playing; this is the preset)"
+  },
+  {
+   "T": 35.0,
+   "item": "bj-101",
+   "at": 0.0,
+   "do": "play",
+   "track": "act1",
+   "from": 35.0,
+   "stop": "preshow",
+   "note": "GO: act one from 0:35 of the recording; from here the recording is the clock (RULING BB)"
+  },
+  {
+   "T": 4269.0,
+   "item": "bj-126",
+   "at": 7.0,
+   "do": "stop",
+   "track": "act1",
+   "then": {
+    "play": "preshow",
+    "loop": true,
+    "gain": 0.55
+   },
+   "note": "the interval: act one stops at 1:11:09; the pre-show music comes back once the curtain is in and the house up (RULING CZ)"
+  },
+  {
+   "T": 4292.0,
+   "item": "bj-201",
+   "at": 0.0,
+   "do": "play",
+   "track": "act2",
+   "from": 4292.0,
+   "stop": "preshow",
+   "note": "GO: act two from 1:11:32"
+  },
+  {
+   "T": 8090.0,
+   "item": "bj-220",
+   "at": 105.0,
+   "do": "fade",
+   "track": "act2",
+   "secs": 10.0,
+   "note": "the recording fades out over its last 10 s to 2:15:00 (the Palace: \"Audio fades out\")"
+  }
+ ],
+ "effects": [
+  {
+   "T": 33.0,
+   "kind": "haze",
+   "lvl": 0.5,
+   "note": "RULING BM: haze up so the pre-show beams read"
+  },
+  {
+   "T": 8092.0,
+   "kind": "confetti",
+   "over": "house",
+   "secs": 12.0,
+   "note": "2:14:52 confetti shoots over the audience (his own second)"
+  }
+ ],
+ "showTimes": {
+  "open": true,
+  "note": "NOT DECIDED: when Beetlejuice plays at Carol Morsani is Jack's call (the Understudy and Hamilton have theirs). The evening needs 70:34 + 15:00 + 63:28 = 2:29:02 from the first GO, and the house opens 30 minutes before."
+ }
+}

@@ -1,0 +1,12608 @@
+{
+ "format": "beetlejuice-lighting 1",
+ "like": "understudy-lighting 1 (rig.units = hamilton-rig.json records, eos = hamilton-eos.json shape, show = hamilton-show.json shape; docs/archive/hamilton/hamilton-cues-format.md)",
+ "what": "The light plot of Beetlejuice for Carol Morsani Hall: a generic big-house rig, its vocabulary, and the Palace's 97 looks on it, timed to the items of assets/beetlejuice-show.json.",
+ "generated_by": "tools/beetlejuice-cues.py",
+ "frame": {
+  "name": "stage",
+  "what": "metres, x stage LEFT +, y up from the deck, z toward the HOUSE +; origin the middle of Carol Morsani Hall's proscenium on the deck (assets/carol-morsani-hall.glb's origin). The scenery frame (assets/beetlejuice/scenery.js) is this with x and z negated.",
+  "toScenery": "X = -x; Y = y; Z = -z",
+  "toWorld": "cmhW(-x, y, -z) in midtown.html (THE FOURTH HOUSE)"
+ },
+ "trackIds": {
+  "bj-101": "1-01",
+  "bj-102": "1-02",
+  "bj-103": "1-03",
+  "bj-104": "1-04",
+  "bj-105": "1-05",
+  "bj-106": "1-06",
+  "bj-107": "1-07",
+  "bj-108": "1-08",
+  "bj-109": "1-09",
+  "bj-110": "1-10",
+  "bj-111": "1-11",
+  "bj-112": "1-12",
+  "bj-113": "1-13",
+  "bj-114": "1-14",
+  "bj-115": "1-15",
+  "bj-116": "1-16",
+  "bj-117": "1-17",
+  "bj-118": "1-18",
+  "bj-119": "1-19",
+  "bj-120": "1-20",
+  "bj-121": "1-21",
+  "bj-122": "1-22",
+  "bj-123": "1-23",
+  "bj-124": "1-24",
+  "bj-125": "1-25",
+  "bj-126": "1-26",
+  "bj-201": "2-01",
+  "bj-202": "2-02",
+  "bj-203": "2-03",
+  "bj-204": "2-04",
+  "bj-205": "2-05",
+  "bj-206": "2-06",
+  "bj-207": "2-07",
+  "bj-208": "2-08",
+  "bj-209": "2-09",
+  "bj-210": "2-10",
+  "bj-211": "2-11",
+  "bj-212": "2-12",
+  "bj-213": "2-13",
+  "bj-214": "2-14",
+  "bj-215": "2-15",
+  "bj-216": "2-16",
+  "bj-217": "2-17",
+  "bj-218": "2-18",
+  "bj-219": "2-19",
+  "bj-220": "2-20"
+ },
+ "timing": "Each cue has `T` (seconds into Jack's recording, the Palace's own `at`) and `track` + `at` (seconds into that item of the show file). The times are Jack's, to the second. A cue at T 33 (the preset) sits at -2 in the first item's lead-in; the interval cue at T 4269 at the end of act one's last item.",
+ "cueShape": "Each cue states a FULL look (every group or unit). PARAMS: i (0-100), rgb (LED units, 0-100), cmy (movers), focus [x, y, z] stage frame. Added, all from the Palace and all optional: house (house lights 0-1; RULING CG: 0.15 at the pre-show, the interval and the end), haze, lobby (the foyer, on at the pre-show and the interval, RULING BH), portal {col, lvl} (the neon frame; missing = dark, RULING CH), signCol (the marquee's lamps; null = its own colours; absent = leave it), neon (the netherworld's tubes), fx (the audience rig's patterns, RULING BD: wander / sweep / random / flash / strobe on aud / blind / movers / stage / front), hold (waits for GO: the pre-show and the interval, RULING AU), houseAfterCurtain and afterHouse (the house waits for the cloth; the frame and the music wait for the house, RULINGS CJ, CZ), confetti.",
+ "palaceMap": {
+  "1": [
+   1
+  ],
+  "2": [
+   2,
+   3
+  ],
+  "3": [
+   4
+  ],
+  "4": [
+   5
+  ],
+  "5": [
+   6,
+   7
+  ],
+  "6": [
+   8
+  ],
+  "7": [
+   21,
+   22,
+   23,
+   24
+  ],
+  "8": [
+   25,
+   26,
+   27,
+   28
+  ],
+  "9": [
+   31,
+   51
+  ],
+  "10": [
+   32,
+   33,
+   52,
+   53
+  ],
+  "11": [
+   34,
+   54,
+   41,
+   42
+  ],
+  "12": [
+   35,
+   55,
+   43,
+   44
+  ],
+  "13": [
+   36,
+   37,
+   56,
+   57,
+   45
+  ],
+  "14": [
+   38,
+   58,
+   46
+  ],
+  "15": [
+   61,
+   62
+  ],
+  "16": [
+   63
+  ],
+  "17": [
+   64
+  ],
+  "18": [
+   65,
+   66
+  ],
+  "19": [
+   71,
+   72
+  ],
+  "20": [
+   73,
+   74
+  ],
+  "21": [
+   75,
+   76
+  ],
+  "22": [
+   77,
+   78
+  ],
+  "23": [
+   11,
+   12,
+   13,
+   111,
+   112,
+   113,
+   114
+  ],
+  "24": [
+   14,
+   15,
+   16,
+   115,
+   116,
+   117,
+   118
+  ],
+  "25": [
+   81
+  ],
+  "26": [
+   91
+  ],
+  "27": [
+   92
+  ],
+  "28": [
+   93
+  ],
+  "29": [
+   94
+  ],
+  "30": [
+   95
+  ],
+  "31": [
+   96
+  ],
+  "32": [
+   97
+  ],
+  "33": [
+   98
+  ],
+  "34": [
+   101
+  ],
+  "35": [
+   102
+  ],
+  "36": [
+   103
+  ],
+  "37": [
+   104
+  ],
+  "38": [
+   105
+  ],
+  "39": [
+   106
+  ]
+ },
+ "rig": {
+  "frame": "the stage frame above",
+  "trim": 13.6,
+  "note": "A generic rig on positions Carol Morsani has or a touring show brings: the FOH bridge over the stalls, four electrics at 13.6 m (above the houses' 12.76 m roofline), booms in the four side openings each side, a ground row before the backdrop, three follow spots in the booth, eight blinders on the show portal, six movers on a house truss.",
+  "units": [
+   {
+    "id": "ch1",
+    "channels": [
+     1
+    ],
+    "label": "FOH front 1",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -10.5,
+     13.0,
+     14.0
+    ],
+    "quat": [
+     0.03823,
+     0.95035,
+     -0.2803,
+     0.12961
+    ],
+    "beam": [
+     0.2249,
+     -0.5427,
+     -0.8093
+    ],
+    "focus": [
+     -5.775,
+     1.6,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch2",
+    "channels": [
+     2
+    ],
+    "label": "FOH front 2",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -7.5,
+     13.0,
+     14.0
+    ],
+    "quat": [
+     0.02806,
+     0.95339,
+     -0.28544,
+     0.09372
+    ],
+    "beam": [
+     0.1627,
+     -0.5495,
+     -0.8195
+    ],
+    "focus": [
+     -4.125,
+     1.6,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch3",
+    "channels": [
+     3
+    ],
+    "label": "FOH front 3",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -4.5,
+     13.0,
+     14.0
+    ],
+    "quat": [
+     0.01715,
+     0.95549,
+     -0.28902,
+     0.05671
+    ],
+    "beam": [
+     0.0985,
+     -0.5542,
+     -0.8265
+    ],
+    "focus": [
+     -2.475,
+     1.6,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch4",
+    "channels": [
+     4
+    ],
+    "label": "FOH front 4",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -1.5,
+     13.0,
+     14.0
+    ],
+    "quat": [
+     0.00577,
+     0.95656,
+     -0.29085,
+     0.01898
+    ],
+    "beam": [
+     0.033,
+     -0.5567,
+     -0.8301
+    ],
+    "focus": [
+     -0.825,
+     1.6,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch5",
+    "channels": [
+     5
+    ],
+    "label": "FOH front 5",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     1.5,
+     13.0,
+     14.0
+    ],
+    "quat": [
+     0.00577,
+     -0.95656,
+     0.29085,
+     0.01898
+    ],
+    "beam": [
+     -0.033,
+     -0.5567,
+     -0.8301
+    ],
+    "focus": [
+     0.825,
+     1.6,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch6",
+    "channels": [
+     6
+    ],
+    "label": "FOH front 6",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     4.5,
+     13.0,
+     14.0
+    ],
+    "quat": [
+     0.01715,
+     -0.95549,
+     0.28902,
+     0.05671
+    ],
+    "beam": [
+     -0.0985,
+     -0.5542,
+     -0.8265
+    ],
+    "focus": [
+     2.475,
+     1.6,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch7",
+    "channels": [
+     7
+    ],
+    "label": "FOH front 7",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     7.5,
+     13.0,
+     14.0
+    ],
+    "quat": [
+     0.02806,
+     -0.95339,
+     0.28544,
+     0.09372
+    ],
+    "beam": [
+     -0.1627,
+     -0.5495,
+     -0.8195
+    ],
+    "focus": [
+     4.125,
+     1.6,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch8",
+    "channels": [
+     8
+    ],
+    "label": "FOH front 8",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     10.5,
+     13.0,
+     14.0
+    ],
+    "quat": [
+     0.03823,
+     -0.95035,
+     0.2803,
+     0.12961
+    ],
+    "beam": [
+     -0.2249,
+     -0.5427,
+     -0.8093
+    ],
+    "focus": [
+     5.775,
+     1.6,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch11",
+    "channels": [
+     11
+    ],
+    "label": "FOH mover 1",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -7.5,
+     13.4,
+     13.0
+    ],
+    "quat": [
+     0.03759,
+     0.94436,
+     -0.30536,
+     0.11626
+    ],
+    "beam": [
+     0.1966,
+     -0.5855,
+     -0.7865
+    ],
+    "focus": [
+     -3.0,
+     0.0,
+     -5.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch12",
+    "channels": [
+     12
+    ],
+    "label": "FOH mover 2",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -4.5,
+     13.4,
+     13.0
+    ],
+    "quat": [
+     0.02321,
+     0.94745,
+     -0.31115,
+     0.07066
+    ],
+    "beam": [
+     0.1195,
+     -0.5929,
+     -0.7964
+    ],
+    "focus": [
+     -1.8,
+     0.0,
+     -5.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch13",
+    "channels": [
+     13
+    ],
+    "label": "FOH mover 3",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -1.5,
+     13.4,
+     13.0
+    ],
+    "quat": [
+     0.00785,
+     0.94904,
+     -0.31415,
+     0.02371
+    ],
+    "beam": [
+     0.0401,
+     -0.5967,
+     -0.8015
+    ],
+    "focus": [
+     -0.6,
+     0.0,
+     -5.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch14",
+    "channels": [
+     14
+    ],
+    "label": "FOH mover 4",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     1.5,
+     13.4,
+     13.0
+    ],
+    "quat": [
+     0.00785,
+     -0.94904,
+     0.31415,
+     0.02371
+    ],
+    "beam": [
+     -0.0401,
+     -0.5967,
+     -0.8015
+    ],
+    "focus": [
+     0.6,
+     0.0,
+     -5.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch15",
+    "channels": [
+     15
+    ],
+    "label": "FOH mover 5",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     4.5,
+     13.4,
+     13.0
+    ],
+    "quat": [
+     0.02321,
+     -0.94745,
+     0.31115,
+     0.07066
+    ],
+    "beam": [
+     -0.1195,
+     -0.5929,
+     -0.7964
+    ],
+    "focus": [
+     1.8,
+     0.0,
+     -5.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch16",
+    "channels": [
+     16
+    ],
+    "label": "FOH mover 6",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     7.5,
+     13.4,
+     13.0
+    ],
+    "quat": [
+     0.03759,
+     -0.94436,
+     0.30536,
+     0.11626
+    ],
+    "beam": [
+     -0.1966,
+     -0.5855,
+     -0.7865
+    ],
+    "focus": [
+     3.0,
+     0.0,
+     -5.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "FOH bridge"
+   },
+   {
+    "id": "ch21",
+    "channels": [
+     21
+    ],
+    "label": "Boom SR 1",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -8.6,
+     2.2,
+     -3.5
+    ],
+    "quat": [
+     0.02434,
+     0.70669,
+     -0.02434,
+     0.70669
+    ],
+    "beam": [
+     0.9976,
+     -0.0688,
+     0.0
+    ],
+    "focus": [
+     3.0,
+     1.4,
+     -3.5
+    ],
+    "gel": null,
+    "tags": [
+     "side"
+    ],
+    "position": "Boom SR"
+   },
+   {
+    "id": "ch22",
+    "channels": [
+     22
+    ],
+    "label": "Boom SR 2",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -8.6,
+     2.8,
+     -6.5
+    ],
+    "quat": [
+     0.04244,
+     0.70583,
+     -0.04244,
+     0.70583
+    ],
+    "beam": [
+     0.9928,
+     -0.1198,
+     0.0
+    ],
+    "focus": [
+     3.0,
+     1.4,
+     -6.5
+    ],
+    "gel": null,
+    "tags": [
+     "side"
+    ],
+    "position": "Boom SR"
+   },
+   {
+    "id": "ch23",
+    "channels": [
+     23
+    ],
+    "label": "Boom SR 3",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -8.6,
+     2.2,
+     -9.5
+    ],
+    "quat": [
+     0.02434,
+     0.70669,
+     -0.02434,
+     0.70669
+    ],
+    "beam": [
+     0.9976,
+     -0.0688,
+     0.0
+    ],
+    "focus": [
+     3.0,
+     1.4,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [
+     "side"
+    ],
+    "position": "Boom SR"
+   },
+   {
+    "id": "ch24",
+    "channels": [
+     24
+    ],
+    "label": "Boom SR 4",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -8.6,
+     2.8,
+     -12.5
+    ],
+    "quat": [
+     0.04244,
+     0.70583,
+     -0.04244,
+     0.70583
+    ],
+    "beam": [
+     0.9928,
+     -0.1198,
+     0.0
+    ],
+    "focus": [
+     3.0,
+     1.4,
+     -12.5
+    ],
+    "gel": null,
+    "tags": [
+     "side"
+    ],
+    "position": "Boom SR"
+   },
+   {
+    "id": "ch25",
+    "channels": [
+     25
+    ],
+    "label": "Boom SL 1",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     8.6,
+     2.2,
+     -3.5
+    ],
+    "quat": [
+     0.02434,
+     -0.70669,
+     0.02434,
+     0.70669
+    ],
+    "beam": [
+     -0.9976,
+     -0.0688,
+     0.0
+    ],
+    "focus": [
+     -3.0,
+     1.4,
+     -3.5
+    ],
+    "gel": null,
+    "tags": [
+     "side"
+    ],
+    "position": "Boom SL"
+   },
+   {
+    "id": "ch26",
+    "channels": [
+     26
+    ],
+    "label": "Boom SL 2",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     8.6,
+     2.8,
+     -6.5
+    ],
+    "quat": [
+     0.04244,
+     -0.70583,
+     0.04244,
+     0.70583
+    ],
+    "beam": [
+     -0.9928,
+     -0.1198,
+     0.0
+    ],
+    "focus": [
+     -3.0,
+     1.4,
+     -6.5
+    ],
+    "gel": null,
+    "tags": [
+     "side"
+    ],
+    "position": "Boom SL"
+   },
+   {
+    "id": "ch27",
+    "channels": [
+     27
+    ],
+    "label": "Boom SL 3",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     8.6,
+     2.2,
+     -9.5
+    ],
+    "quat": [
+     0.02434,
+     -0.70669,
+     0.02434,
+     0.70669
+    ],
+    "beam": [
+     -0.9976,
+     -0.0688,
+     0.0
+    ],
+    "focus": [
+     -3.0,
+     1.4,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [
+     "side"
+    ],
+    "position": "Boom SL"
+   },
+   {
+    "id": "ch28",
+    "channels": [
+     28
+    ],
+    "label": "Boom SL 4",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     8.6,
+     2.8,
+     -12.5
+    ],
+    "quat": [
+     0.04244,
+     -0.70583,
+     0.04244,
+     0.70583
+    ],
+    "beam": [
+     -0.9928,
+     -0.1198,
+     0.0
+    ],
+    "focus": [
+     -3.0,
+     1.4,
+     -12.5
+    ],
+    "gel": null,
+    "tags": [
+     "side"
+    ],
+    "position": "Boom SL"
+   },
+   {
+    "id": "ch31",
+    "channels": [
+     31
+    ],
+    "label": "1st electric wash 1",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -10.5,
+     13.6,
+     -2.6
+    ],
+    "quat": [
+     0.51783,
+     0.45833,
+     -0.3906,
+     0.60763
+    ],
+    "beam": [
+     0.1525,
+     -0.9873,
+     0.0436
+    ],
+    "focus": [
+     -8.4,
+     0.0,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "1st Electric"
+   },
+   {
+    "id": "ch32",
+    "channels": [
+     32
+    ],
+    "label": "1st electric wash 2",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -7.5,
+     13.6,
+     -2.6
+    ],
+    "quat": [
+     0.54991,
+     0.41915,
+     -0.37231,
+     0.6191
+    ],
+    "beam": [
+     0.1095,
+     -0.993,
+     0.0438
+    ],
+    "focus": [
+     -6.0,
+     0.0,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "1st Electric"
+   },
+   {
+    "id": "ch33",
+    "channels": [
+     33
+    ],
+    "label": "1st electric wash 3",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -4.5,
+     13.6,
+     -2.6
+    ],
+    "quat": [
+     0.59821,
+     0.34663,
+     -0.32015,
+     0.64768
+    ],
+    "beam": [
+     0.066,
+     -0.9969,
+     0.044
+    ],
+    "focus": [
+     -3.6,
+     0.0,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "1st Electric"
+   },
+   {
+    "id": "ch34",
+    "channels": [
+     34
+    ],
+    "label": "1st electric wash 4",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -1.5,
+     13.6,
+     -2.6
+    ],
+    "quat": [
+     0.67102,
+     0.16641,
+     -0.15841,
+     0.70494
+    ],
+    "beam": [
+     0.022,
+     -0.9988,
+     0.0441
+    ],
+    "focus": [
+     -1.2,
+     0.0,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "1st Electric"
+   },
+   {
+    "id": "ch35",
+    "channels": [
+     35
+    ],
+    "label": "1st electric wash 5",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     1.5,
+     13.6,
+     -2.6
+    ],
+    "quat": [
+     0.67102,
+     -0.16641,
+     0.15841,
+     0.70494
+    ],
+    "beam": [
+     -0.022,
+     -0.9988,
+     0.0441
+    ],
+    "focus": [
+     1.2,
+     0.0,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "1st Electric"
+   },
+   {
+    "id": "ch36",
+    "channels": [
+     36
+    ],
+    "label": "1st electric wash 6",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     4.5,
+     13.6,
+     -2.6
+    ],
+    "quat": [
+     0.59821,
+     -0.34663,
+     0.32015,
+     0.64768
+    ],
+    "beam": [
+     -0.066,
+     -0.9969,
+     0.044
+    ],
+    "focus": [
+     3.6,
+     0.0,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "1st Electric"
+   },
+   {
+    "id": "ch37",
+    "channels": [
+     37
+    ],
+    "label": "1st electric wash 7",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     7.5,
+     13.6,
+     -2.6
+    ],
+    "quat": [
+     0.54991,
+     -0.41915,
+     0.37231,
+     0.6191
+    ],
+    "beam": [
+     -0.1095,
+     -0.993,
+     0.0438
+    ],
+    "focus": [
+     6.0,
+     0.0,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "1st Electric"
+   },
+   {
+    "id": "ch38",
+    "channels": [
+     38
+    ],
+    "label": "1st electric wash 8",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     10.5,
+     13.6,
+     -2.6
+    ],
+    "quat": [
+     0.51783,
+     -0.45833,
+     0.3906,
+     0.60763
+    ],
+    "beam": [
+     -0.1525,
+     -0.9873,
+     0.0436
+    ],
+    "focus": [
+     8.4,
+     0.0,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "1st Electric"
+   },
+   {
+    "id": "ch41",
+    "channels": [
+     41
+    ],
+    "label": "2nd electric spot 1",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -7.5,
+     13.6,
+     -5.8
+    ],
+    "quat": [
+     0.43928,
+     0.56066,
+     -0.50174,
+     0.49087
+    ],
+    "beam": [
+     0.1096,
+     -0.9939,
+     -0.0146
+    ],
+    "focus": [
+     -6.0,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "2nd Electric"
+   },
+   {
+    "id": "ch42",
+    "channels": [
+     42
+    ],
+    "label": "2nd electric spot 2",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -4.5,
+     13.6,
+     -5.8
+    ],
+    "quat": [
+     0.42723,
+     0.56992,
+     -0.53259,
+     0.45717
+    ],
+    "beam": [
+     0.066,
+     -0.9977,
+     -0.0147
+    ],
+    "focus": [
+     -3.6,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "2nd Electric"
+   },
+   {
+    "id": "ch43",
+    "channels": [
+     43
+    ],
+    "label": "2nd electric spot 3",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -1.5,
+     13.6,
+     -5.8
+    ],
+    "quat": [
+     0.3292,
+     0.63165,
+     -0.61512,
+     0.33805
+    ],
+    "beam": [
+     0.0221,
+     -0.9996,
+     -0.0147
+    ],
+    "focus": [
+     -1.2,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "2nd Electric"
+   },
+   {
+    "id": "ch44",
+    "channels": [
+     44
+    ],
+    "label": "2nd electric spot 4",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     1.5,
+     13.6,
+     -5.8
+    ],
+    "quat": [
+     0.3292,
+     -0.63165,
+     0.61512,
+     0.33805
+    ],
+    "beam": [
+     -0.0221,
+     -0.9996,
+     -0.0147
+    ],
+    "focus": [
+     1.2,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "2nd Electric"
+   },
+   {
+    "id": "ch45",
+    "channels": [
+     45
+    ],
+    "label": "2nd electric spot 5",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     4.5,
+     13.6,
+     -5.8
+    ],
+    "quat": [
+     0.42723,
+     -0.56992,
+     0.53259,
+     0.45717
+    ],
+    "beam": [
+     -0.066,
+     -0.9977,
+     -0.0147
+    ],
+    "focus": [
+     3.6,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "2nd Electric"
+   },
+   {
+    "id": "ch46",
+    "channels": [
+     46
+    ],
+    "label": "2nd electric spot 6",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     7.5,
+     13.6,
+     -5.8
+    ],
+    "quat": [
+     0.43928,
+     -0.56066,
+     0.50174,
+     0.49087
+    ],
+    "beam": [
+     -0.1096,
+     -0.9939,
+     -0.0146
+    ],
+    "focus": [
+     6.0,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "2nd Electric"
+   },
+   {
+    "id": "ch51",
+    "channels": [
+     51
+    ],
+    "label": "3rd electric wash 1",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -10.5,
+     13.6,
+     -9.0
+    ],
+    "quat": [
+     0.40247,
+     0.5968,
+     -0.50955,
+     0.47139
+    ],
+    "beam": [
+     0.1525,
+     -0.9876,
+     -0.0363
+    ],
+    "focus": [
+     -8.4,
+     0.0,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "3rd Electric"
+   },
+   {
+    "id": "ch52",
+    "channels": [
+     52
+    ],
+    "label": "3rd electric wash 2",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -7.5,
+     13.6,
+     -9.0
+    ],
+    "quat": [
+     0.38885,
+     0.60585,
+     -0.5395,
+     0.43667
+    ],
+    "beam": [
+     0.1096,
+     -0.9933,
+     -0.0365
+    ],
+    "focus": [
+     -6.0,
+     0.0,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "3rd Electric"
+   },
+   {
+    "id": "ch53",
+    "channels": [
+     53
+    ],
+    "label": "3rd electric wash 3",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -4.5,
+     13.6,
+     -9.0
+    ],
+    "quat": [
+     0.34479,
+     0.63202,
+     -0.58598,
+     0.37188
+    ],
+    "beam": [
+     0.066,
+     -0.9971,
+     -0.0367
+    ],
+    "focus": [
+     -3.6,
+     0.0,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "3rd Electric"
+   },
+   {
+    "id": "ch54",
+    "channels": [
+     54
+    ],
+    "label": "3rd electric wash 4",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -1.5,
+     13.6,
+     -9.0
+    ],
+    "quat": [
+     0.18466,
+     0.69589,
+     -0.66669,
+     0.19275
+    ],
+    "beam": [
+     0.022,
+     -0.9991,
+     -0.0367
+    ],
+    "focus": [
+     -1.2,
+     0.0,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "3rd Electric"
+   },
+   {
+    "id": "ch55",
+    "channels": [
+     55
+    ],
+    "label": "3rd electric wash 5",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     1.5,
+     13.6,
+     -9.0
+    ],
+    "quat": [
+     0.18466,
+     -0.69589,
+     0.66669,
+     0.19275
+    ],
+    "beam": [
+     -0.022,
+     -0.9991,
+     -0.0367
+    ],
+    "focus": [
+     1.2,
+     0.0,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "3rd Electric"
+   },
+   {
+    "id": "ch56",
+    "channels": [
+     56
+    ],
+    "label": "3rd electric wash 6",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     4.5,
+     13.6,
+     -9.0
+    ],
+    "quat": [
+     0.34479,
+     -0.63202,
+     0.58598,
+     0.37188
+    ],
+    "beam": [
+     -0.066,
+     -0.9971,
+     -0.0367
+    ],
+    "focus": [
+     3.6,
+     0.0,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "3rd Electric"
+   },
+   {
+    "id": "ch57",
+    "channels": [
+     57
+    ],
+    "label": "3rd electric wash 7",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     7.5,
+     13.6,
+     -9.0
+    ],
+    "quat": [
+     0.38885,
+     -0.60585,
+     0.5395,
+     0.43667
+    ],
+    "beam": [
+     -0.1096,
+     -0.9933,
+     -0.0365
+    ],
+    "focus": [
+     6.0,
+     0.0,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "3rd Electric"
+   },
+   {
+    "id": "ch58",
+    "channels": [
+     58
+    ],
+    "label": "3rd electric wash 8",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     10.5,
+     13.6,
+     -9.0
+    ],
+    "quat": [
+     0.40247,
+     -0.5968,
+     0.50955,
+     0.47139
+    ],
+    "beam": [
+     -0.1525,
+     -0.9876,
+     -0.0363
+    ],
+    "focus": [
+     8.4,
+     0.0,
+     -9.5
+    ],
+    "gel": null,
+    "tags": [],
+    "position": "3rd Electric"
+   },
+   {
+    "id": "ch61",
+    "channels": [
+     61
+    ],
+    "label": "4th electric back 1",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -7.5,
+     13.6,
+     -12.2
+    ],
+    "quat": [
+     0.53258,
+     0.09994,
+     -0.06351,
+     0.83805
+    ],
+    "beam": [
+     0.0999,
+     -0.9054,
+     0.4127
+    ],
+    "focus": [
+     -6.0,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [
+     "back"
+    ],
+    "position": "4th Electric"
+   },
+   {
+    "id": "ch62",
+    "channels": [
+     62
+    ],
+    "label": "4th electric back 2",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -4.5,
+     13.6,
+     -12.2
+    ],
+    "quat": [
+     0.53786,
+     0.06065,
+     -0.03883,
+     0.83995
+    ],
+    "beam": [
+     0.0601,
+     -0.9083,
+     0.4141
+    ],
+    "focus": [
+     -3.6,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [
+     "back"
+    ],
+    "position": "4th Electric"
+   },
+   {
+    "id": "ch63",
+    "channels": [
+     63
+    ],
+    "label": "4th electric back 3",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     -1.5,
+     13.6,
+     -12.2
+    ],
+    "quat": [
+     0.54058,
+     0.02033,
+     -0.01307,
+     0.84095
+    ],
+    "beam": [
+     0.0201,
+     -0.9097,
+     0.4147
+    ],
+    "focus": [
+     -1.2,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [
+     "back"
+    ],
+    "position": "4th Electric"
+   },
+   {
+    "id": "ch64",
+    "channels": [
+     64
+    ],
+    "label": "4th electric back 4",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     1.5,
+     13.6,
+     -12.2
+    ],
+    "quat": [
+     0.54058,
+     -0.02033,
+     0.01307,
+     0.84095
+    ],
+    "beam": [
+     -0.0201,
+     -0.9097,
+     0.4147
+    ],
+    "focus": [
+     1.2,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [
+     "back"
+    ],
+    "position": "4th Electric"
+   },
+   {
+    "id": "ch65",
+    "channels": [
+     65
+    ],
+    "label": "4th electric back 5",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     4.5,
+     13.6,
+     -12.2
+    ],
+    "quat": [
+     0.53786,
+     -0.06065,
+     0.03883,
+     0.83995
+    ],
+    "beam": [
+     -0.0601,
+     -0.9083,
+     0.4141
+    ],
+    "focus": [
+     3.6,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [
+     "back"
+    ],
+    "position": "4th Electric"
+   },
+   {
+    "id": "ch66",
+    "channels": [
+     66
+    ],
+    "label": "4th electric back 6",
+    "type": "glp-x4",
+    "model": "assets/fixtures/glp-x4.glb",
+    "hung": true,
+    "pos": [
+     7.5,
+     13.6,
+     -12.2
+    ],
+    "quat": [
+     0.53258,
+     -0.09994,
+     0.06351,
+     0.83805
+    ],
+    "beam": [
+     -0.0999,
+     -0.9054,
+     0.4127
+    ],
+    "focus": [
+     6.0,
+     0.0,
+     -6.0
+    ],
+    "gel": null,
+    "tags": [
+     "back"
+    ],
+    "position": "4th Electric"
+   },
+   {
+    "id": "ch71",
+    "channels": [
+     71
+    ],
+    "label": "Cyc ground row 1",
+    "type": "colorblaze-72",
+    "model": "assets/fixtures/colorblaze-72.glb",
+    "hung": true,
+    "pos": [
+     -10.5,
+     0.3,
+     -13.2
+    ],
+    "quat": [
+     -0.0,
+     0.73144,
+     0.68191,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     0.9975,
+     -0.07
+    ],
+    "focus": [
+     -10.5,
+     6.0,
+     -13.6
+    ],
+    "gel": null,
+    "tags": [
+     "cyc"
+    ],
+    "position": "Ground row"
+   },
+   {
+    "id": "ch72",
+    "channels": [
+     72
+    ],
+    "label": "Cyc ground row 2",
+    "type": "colorblaze-72",
+    "model": "assets/fixtures/colorblaze-72.glb",
+    "hung": true,
+    "pos": [
+     -7.5,
+     0.3,
+     -13.2
+    ],
+    "quat": [
+     -0.0,
+     0.73144,
+     0.68191,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     0.9975,
+     -0.07
+    ],
+    "focus": [
+     -7.5,
+     6.0,
+     -13.6
+    ],
+    "gel": null,
+    "tags": [
+     "cyc"
+    ],
+    "position": "Ground row"
+   },
+   {
+    "id": "ch73",
+    "channels": [
+     73
+    ],
+    "label": "Cyc ground row 3",
+    "type": "colorblaze-72",
+    "model": "assets/fixtures/colorblaze-72.glb",
+    "hung": true,
+    "pos": [
+     -4.5,
+     0.3,
+     -13.2
+    ],
+    "quat": [
+     -0.0,
+     0.73144,
+     0.68191,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     0.9975,
+     -0.07
+    ],
+    "focus": [
+     -4.5,
+     6.0,
+     -13.6
+    ],
+    "gel": null,
+    "tags": [
+     "cyc"
+    ],
+    "position": "Ground row"
+   },
+   {
+    "id": "ch74",
+    "channels": [
+     74
+    ],
+    "label": "Cyc ground row 4",
+    "type": "colorblaze-72",
+    "model": "assets/fixtures/colorblaze-72.glb",
+    "hung": true,
+    "pos": [
+     -1.5,
+     0.3,
+     -13.2
+    ],
+    "quat": [
+     -0.0,
+     0.73144,
+     0.68191,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     0.9975,
+     -0.07
+    ],
+    "focus": [
+     -1.5,
+     6.0,
+     -13.6
+    ],
+    "gel": null,
+    "tags": [
+     "cyc"
+    ],
+    "position": "Ground row"
+   },
+   {
+    "id": "ch75",
+    "channels": [
+     75
+    ],
+    "label": "Cyc ground row 5",
+    "type": "colorblaze-72",
+    "model": "assets/fixtures/colorblaze-72.glb",
+    "hung": true,
+    "pos": [
+     1.5,
+     0.3,
+     -13.2
+    ],
+    "quat": [
+     -0.0,
+     0.73144,
+     0.68191,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     0.9975,
+     -0.07
+    ],
+    "focus": [
+     1.5,
+     6.0,
+     -13.6
+    ],
+    "gel": null,
+    "tags": [
+     "cyc"
+    ],
+    "position": "Ground row"
+   },
+   {
+    "id": "ch76",
+    "channels": [
+     76
+    ],
+    "label": "Cyc ground row 6",
+    "type": "colorblaze-72",
+    "model": "assets/fixtures/colorblaze-72.glb",
+    "hung": true,
+    "pos": [
+     4.5,
+     0.3,
+     -13.2
+    ],
+    "quat": [
+     -0.0,
+     0.73144,
+     0.68191,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     0.9975,
+     -0.07
+    ],
+    "focus": [
+     4.5,
+     6.0,
+     -13.6
+    ],
+    "gel": null,
+    "tags": [
+     "cyc"
+    ],
+    "position": "Ground row"
+   },
+   {
+    "id": "ch77",
+    "channels": [
+     77
+    ],
+    "label": "Cyc ground row 7",
+    "type": "colorblaze-72",
+    "model": "assets/fixtures/colorblaze-72.glb",
+    "hung": true,
+    "pos": [
+     7.5,
+     0.3,
+     -13.2
+    ],
+    "quat": [
+     -0.0,
+     0.73144,
+     0.68191,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     0.9975,
+     -0.07
+    ],
+    "focus": [
+     7.5,
+     6.0,
+     -13.6
+    ],
+    "gel": null,
+    "tags": [
+     "cyc"
+    ],
+    "position": "Ground row"
+   },
+   {
+    "id": "ch78",
+    "channels": [
+     78
+    ],
+    "label": "Cyc ground row 8",
+    "type": "colorblaze-72",
+    "model": "assets/fixtures/colorblaze-72.glb",
+    "hung": true,
+    "pos": [
+     10.5,
+     0.3,
+     -13.2
+    ],
+    "quat": [
+     -0.0,
+     0.73144,
+     0.68191,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     0.9975,
+     -0.07
+    ],
+    "focus": [
+     10.5,
+     6.0,
+     -13.6
+    ],
+    "gel": null,
+    "tags": [
+     "cyc"
+    ],
+    "position": "Ground row"
+   },
+   {
+    "id": "ch81",
+    "channels": [
+     81
+    ],
+    "label": "Follow spot 1",
+    "type": "lycian",
+    "model": "assets/fixtures/lycian.glb",
+    "hung": true,
+    "pos": [
+     -4.0,
+     15.5,
+     44.0
+    ],
+    "quat": [
+     0.00632,
+     0.9884,
+     -0.14555,
+     0.04289
+    ],
+    "beam": [
+     0.083,
+     -0.2883,
+     -0.954
+    ],
+    "focus": [
+     0.0,
+     1.6,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [
+     "follow"
+    ],
+    "position": "Spot booth"
+   },
+   {
+    "id": "ch82",
+    "channels": [
+     82
+    ],
+    "label": "Follow spot 2",
+    "type": "lycian",
+    "model": "assets/fixtures/lycian.glb",
+    "hung": true,
+    "pos": [
+     0.0,
+     15.5,
+     44.0
+    ],
+    "quat": [
+     0.0,
+     0.98926,
+     -0.1462,
+     0.0
+    ],
+    "beam": [
+     0.0,
+     -0.2893,
+     -0.9573
+    ],
+    "focus": [
+     0.0,
+     1.6,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [
+     "follow"
+    ],
+    "position": "Spot booth"
+   },
+   {
+    "id": "ch83",
+    "channels": [
+     83
+    ],
+    "label": "Follow spot 3",
+    "type": "lycian",
+    "model": "assets/fixtures/lycian.glb",
+    "hung": true,
+    "pos": [
+     4.0,
+     15.5,
+     44.0
+    ],
+    "quat": [
+     0.00632,
+     -0.9884,
+     0.14555,
+     0.04289
+    ],
+    "beam": [
+     -0.083,
+     -0.2883,
+     -0.954
+    ],
+    "focus": [
+     0.0,
+     1.6,
+     -2.0
+    ],
+    "gel": null,
+    "tags": [
+     "follow"
+    ],
+    "position": "Spot booth"
+   },
+   {
+    "id": "ch91",
+    "channels": [
+     91
+    ],
+    "label": "Portal blinder 1",
+    "type": "par64",
+    "model": "assets/fixtures/par64.glb",
+    "hung": true,
+    "pos": [
+     -7.4,
+     2.5,
+     -0.45
+    ],
+    "quat": [
+     -0.03557,
+     -0.10663,
+     -0.00382,
+     0.99366
+    ],
+    "beam": [
+     -0.2116,
+     0.0715,
+     0.9747
+    ],
+    "focus": [
+     -11.84,
+     4.0,
+     20.0
+    ],
+    "gel": null,
+    "tags": [
+     "blinder",
+     "audience"
+    ],
+    "position": "Show portal"
+   },
+   {
+    "id": "ch92",
+    "channels": [
+     92
+    ],
+    "label": "Portal blinder 2",
+    "type": "par64",
+    "model": "assets/fixtures/par64.glb",
+    "hung": true,
+    "pos": [
+     -7.4,
+     5.5,
+     -0.45
+    ],
+    "quat": [
+     0.03557,
+     -0.10663,
+     0.00382,
+     0.99366
+    ],
+    "beam": [
+     -0.2116,
+     -0.0715,
+     0.9747
+    ],
+    "focus": [
+     -11.84,
+     4.0,
+     20.0
+    ],
+    "gel": null,
+    "tags": [
+     "blinder",
+     "audience"
+    ],
+    "position": "Show portal"
+   },
+   {
+    "id": "ch93",
+    "channels": [
+     93
+    ],
+    "label": "Portal blinder 3",
+    "type": "par64",
+    "model": "assets/fixtures/par64.glb",
+    "hung": true,
+    "pos": [
+     -7.4,
+     8.5,
+     -0.45
+    ],
+    "quat": [
+     0.10511,
+     -0.1061,
+     0.01128,
+     0.98872
+    ],
+    "beam": [
+     -0.2074,
+     -0.2102,
+     0.9554
+    ],
+    "focus": [
+     -11.84,
+     4.0,
+     20.0
+    ],
+    "gel": null,
+    "tags": [
+     "blinder",
+     "audience"
+    ],
+    "position": "Show portal"
+   },
+   {
+    "id": "ch94",
+    "channels": [
+     94
+    ],
+    "label": "Portal blinder 4",
+    "type": "par64",
+    "model": "assets/fixtures/par64.glb",
+    "hung": true,
+    "pos": [
+     -3.0,
+     9.8,
+     -0.45
+    ],
+    "quat": [
+     0.13711,
+     -0.04347,
+     0.00602,
+     0.98958
+    ],
+    "beam": [
+     -0.0844,
+     -0.2719,
+     0.9586
+    ],
+    "focus": [
+     -4.8,
+     4.0,
+     20.0
+    ],
+    "gel": null,
+    "tags": [
+     "blinder",
+     "audience"
+    ],
+    "position": "Show portal"
+   },
+   {
+    "id": "ch95",
+    "channels": [
+     95
+    ],
+    "label": "Portal blinder 5",
+    "type": "par64",
+    "model": "assets/fixtures/par64.glb",
+    "hung": true,
+    "pos": [
+     3.0,
+     9.8,
+     -0.45
+    ],
+    "quat": [
+     0.13711,
+     0.04347,
+     -0.00602,
+     0.98958
+    ],
+    "beam": [
+     0.0844,
+     -0.2719,
+     0.9586
+    ],
+    "focus": [
+     4.8,
+     4.0,
+     20.0
+    ],
+    "gel": null,
+    "tags": [
+     "blinder",
+     "audience"
+    ],
+    "position": "Show portal"
+   },
+   {
+    "id": "ch96",
+    "channels": [
+     96
+    ],
+    "label": "Portal blinder 6",
+    "type": "par64",
+    "model": "assets/fixtures/par64.glb",
+    "hung": true,
+    "pos": [
+     7.4,
+     8.5,
+     -0.45
+    ],
+    "quat": [
+     0.10511,
+     0.1061,
+     -0.01128,
+     0.98872
+    ],
+    "beam": [
+     0.2074,
+     -0.2102,
+     0.9554
+    ],
+    "focus": [
+     11.84,
+     4.0,
+     20.0
+    ],
+    "gel": null,
+    "tags": [
+     "blinder",
+     "audience"
+    ],
+    "position": "Show portal"
+   },
+   {
+    "id": "ch97",
+    "channels": [
+     97
+    ],
+    "label": "Portal blinder 7",
+    "type": "par64",
+    "model": "assets/fixtures/par64.glb",
+    "hung": true,
+    "pos": [
+     7.4,
+     5.5,
+     -0.45
+    ],
+    "quat": [
+     0.03557,
+     0.10663,
+     -0.00382,
+     0.99366
+    ],
+    "beam": [
+     0.2116,
+     -0.0715,
+     0.9747
+    ],
+    "focus": [
+     11.84,
+     4.0,
+     20.0
+    ],
+    "gel": null,
+    "tags": [
+     "blinder",
+     "audience"
+    ],
+    "position": "Show portal"
+   },
+   {
+    "id": "ch98",
+    "channels": [
+     98
+    ],
+    "label": "Portal blinder 8",
+    "type": "par64",
+    "model": "assets/fixtures/par64.glb",
+    "hung": true,
+    "pos": [
+     7.4,
+     2.5,
+     -0.45
+    ],
+    "quat": [
+     -0.03557,
+     0.10663,
+     0.00382,
+     0.99366
+    ],
+    "beam": [
+     0.2116,
+     0.0715,
+     0.9747
+    ],
+    "focus": [
+     11.84,
+     4.0,
+     20.0
+    ],
+    "gel": null,
+    "tags": [
+     "blinder",
+     "audience"
+    ],
+    "position": "Show portal"
+   },
+   {
+    "id": "ch101",
+    "channels": [
+     101
+    ],
+    "label": "House mover 1",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -12,
+     16.0,
+     16
+    ],
+    "quat": [
+     0.51633,
+     0.40605,
+     -0.30381,
+     0.69009
+    ],
+    "beam": [
+     0.2467,
+     -0.9594,
+     0.1371
+    ],
+    "focus": [
+     -8.4,
+     2.0,
+     18
+    ],
+    "gel": null,
+    "tags": [
+     "audience"
+    ],
+    "position": "House truss"
+   },
+   {
+    "id": "ch102",
+    "channels": [
+     102
+    ],
+    "label": "House mover 2",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -4,
+     16.0,
+     16
+    ],
+    "quat": [
+     0.62295,
+     0.20367,
+     -0.17255,
+     0.73531
+    ],
+    "beam": [
+     0.0845,
+     -0.9864,
+     0.1409
+    ],
+    "focus": [
+     -2.8,
+     2.0,
+     18
+    ],
+    "gel": null,
+    "tags": [
+     "audience"
+    ],
+    "position": "House truss"
+   },
+   {
+    "id": "ch103",
+    "channels": [
+     103
+    ],
+    "label": "House mover 3",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     4,
+     16.0,
+     16
+    ],
+    "quat": [
+     0.62295,
+     -0.20367,
+     0.17255,
+     0.73531
+    ],
+    "beam": [
+     -0.0845,
+     -0.9864,
+     0.1409
+    ],
+    "focus": [
+     2.8,
+     2.0,
+     18
+    ],
+    "gel": null,
+    "tags": [
+     "audience"
+    ],
+    "position": "House truss"
+   },
+   {
+    "id": "ch104",
+    "channels": [
+     104
+    ],
+    "label": "House mover 4",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     12,
+     16.0,
+     16
+    ],
+    "quat": [
+     0.51633,
+     -0.40605,
+     0.30381,
+     0.69009
+    ],
+    "beam": [
+     -0.2467,
+     -0.9594,
+     0.1371
+    ],
+    "focus": [
+     8.4,
+     2.0,
+     18
+    ],
+    "gel": null,
+    "tags": [
+     "audience"
+    ],
+    "position": "House truss"
+   },
+   {
+    "id": "ch105",
+    "channels": [
+     105
+    ],
+    "label": "House mover 5",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -8,
+     16.0,
+     28
+    ],
+    "quat": [
+     0.56634,
+     0.33098,
+     -0.26526,
+     0.70665
+    ],
+    "beam": [
+     0.1673,
+     -0.976,
+     0.1394
+    ],
+    "focus": [
+     -5.6,
+     2.0,
+     30
+    ],
+    "gel": null,
+    "tags": [
+     "audience"
+    ],
+    "position": "House truss"
+   },
+   {
+    "id": "ch106",
+    "channels": [
+     106
+    ],
+    "label": "House mover 6",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     8,
+     16.0,
+     28
+    ],
+    "quat": [
+     0.56634,
+     -0.33098,
+     0.26526,
+     0.70665
+    ],
+    "beam": [
+     -0.1673,
+     -0.976,
+     0.1394
+    ],
+    "focus": [
+     5.6,
+     2.0,
+     30
+    ],
+    "gel": null,
+    "tags": [
+     "audience"
+    ],
+    "position": "House truss"
+   },
+   {
+    "id": "ch111",
+    "channels": [
+     111
+    ],
+    "label": "Overhead mover 1",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -10.5,
+     13.2,
+     -5.8
+    ],
+    "quat": [
+     0.46537,
+     0.43214,
+     -0.27922,
+     0.72023
+    ],
+    "beam": [
+     0.3626,
+     -0.9117,
+     0.1934
+    ],
+    "focus": [
+     -5.25,
+     0.0,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [
+     "beams"
+    ],
+    "position": "2nd/3rd Electric"
+   },
+   {
+    "id": "ch112",
+    "channels": [
+     112
+    ],
+    "label": "Overhead mover 2",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -7.5,
+     13.2,
+     -9.0
+    ],
+    "quat": [
+     0.4937,
+     0.23654,
+     -0.14159,
+     0.82478
+    ],
+    "beam": [
+     0.2504,
+     -0.8814,
+     0.4006
+    ],
+    "focus": [
+     -3.75,
+     0.0,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [
+     "beams"
+    ],
+    "position": "2nd/3rd Electric"
+   },
+   {
+    "id": "ch113",
+    "channels": [
+     113
+    ],
+    "label": "Overhead mover 3",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -4.5,
+     13.2,
+     -5.8
+    ],
+    "quat": [
+     0.57277,
+     0.26381,
+     -0.20162,
+     0.74946
+    ],
+    "beam": [
+     0.1645,
+     -0.9649,
+     0.2047
+    ],
+    "focus": [
+     -2.25,
+     0.0,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [
+     "beams"
+    ],
+    "position": "2nd/3rd Electric"
+   },
+   {
+    "id": "ch114",
+    "channels": [
+     114
+    ],
+    "label": "Overhead mover 4",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     -1.5,
+     13.2,
+     -9.0
+    ],
+    "quat": [
+     0.53911,
+     0.05229,
+     -0.03356,
+     0.83994
+    ],
+    "beam": [
+     0.0517,
+     -0.9092,
+     0.4133
+    ],
+    "focus": [
+     -0.75,
+     0.0,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [
+     "beams"
+    ],
+    "position": "2nd/3rd Electric"
+   },
+   {
+    "id": "ch115",
+    "channels": [
+     115
+    ],
+    "label": "Overhead mover 5",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     1.5,
+     13.2,
+     -5.8
+    ],
+    "quat": [
+     0.62134,
+     -0.10168,
+     0.08177,
+     0.7726
+    ],
+    "beam": [
+     -0.0555,
+     -0.9767,
+     0.2072
+    ],
+    "focus": [
+     0.75,
+     0.0,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [
+     "beams"
+    ],
+    "position": "2nd/3rd Electric"
+   },
+   {
+    "id": "ch116",
+    "channels": [
+     116
+    ],
+    "label": "Overhead mover 6",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     4.5,
+     13.2,
+     -9.0
+    ],
+    "quat": [
+     0.52218,
+     -0.15123,
+     0.09469,
+     0.83396
+    ],
+    "beam": [
+     -0.1533,
+     -0.8996,
+     0.4089
+    ],
+    "focus": [
+     2.25,
+     0.0,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [
+     "beams"
+    ],
+    "position": "2nd/3rd Electric"
+   },
+   {
+    "id": "ch117",
+    "channels": [
+     117
+    ],
+    "label": "Overhead mover 7",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     7.5,
+     13.2,
+     -5.8
+    ],
+    "quat": [
+     0.5158,
+     -0.36604,
+     0.25859,
+     0.73013
+    ],
+    "beam": [
+     -0.2678,
+     -0.9425,
+     0.1999
+    ],
+    "focus": [
+     3.75,
+     0.0,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [
+     "beams"
+    ],
+    "position": "2nd/3rd Electric"
+   },
+   {
+    "id": "ch118",
+    "channels": [
+     118
+    ],
+    "label": "Overhead mover 8",
+    "type": "mac-viper",
+    "model": "assets/fixtures/mac-viper.glb",
+    "hung": true,
+    "pos": [
+     10.5,
+     13.2,
+     -9.0
+    ],
+    "quat": [
+     0.46002,
+     -0.30633,
+     0.17285,
+     0.81527
+    ],
+    "beam": [
+     -0.3404,
+     -0.856,
+     0.3891
+    ],
+    "focus": [
+     5.25,
+     0.0,
+     -3.0
+    ],
+    "gel": null,
+    "tags": [
+     "beams"
+    ],
+    "position": "2nd/3rd Electric"
+   }
+  ]
+ },
+ "eos": {
+  "source": "written for this production; no console file",
+  "frame": "focus points are stage-frame metres",
+  "channels": {
+   "1": {
+    "type": "glp-x4",
+    "label": "FOH front 1",
+    "gel": null
+   },
+   "2": {
+    "type": "glp-x4",
+    "label": "FOH front 2",
+    "gel": null
+   },
+   "3": {
+    "type": "glp-x4",
+    "label": "FOH front 3",
+    "gel": null
+   },
+   "4": {
+    "type": "glp-x4",
+    "label": "FOH front 4",
+    "gel": null
+   },
+   "5": {
+    "type": "glp-x4",
+    "label": "FOH front 5",
+    "gel": null
+   },
+   "6": {
+    "type": "glp-x4",
+    "label": "FOH front 6",
+    "gel": null
+   },
+   "7": {
+    "type": "glp-x4",
+    "label": "FOH front 7",
+    "gel": null
+   },
+   "8": {
+    "type": "glp-x4",
+    "label": "FOH front 8",
+    "gel": null
+   },
+   "11": {
+    "type": "mac-viper",
+    "label": "FOH mover 1",
+    "gel": null
+   },
+   "12": {
+    "type": "mac-viper",
+    "label": "FOH mover 2",
+    "gel": null
+   },
+   "13": {
+    "type": "mac-viper",
+    "label": "FOH mover 3",
+    "gel": null
+   },
+   "14": {
+    "type": "mac-viper",
+    "label": "FOH mover 4",
+    "gel": null
+   },
+   "15": {
+    "type": "mac-viper",
+    "label": "FOH mover 5",
+    "gel": null
+   },
+   "16": {
+    "type": "mac-viper",
+    "label": "FOH mover 6",
+    "gel": null
+   },
+   "21": {
+    "type": "glp-x4",
+    "label": "Boom SR 1",
+    "gel": null
+   },
+   "22": {
+    "type": "glp-x4",
+    "label": "Boom SR 2",
+    "gel": null
+   },
+   "23": {
+    "type": "glp-x4",
+    "label": "Boom SR 3",
+    "gel": null
+   },
+   "24": {
+    "type": "glp-x4",
+    "label": "Boom SR 4",
+    "gel": null
+   },
+   "25": {
+    "type": "glp-x4",
+    "label": "Boom SL 1",
+    "gel": null
+   },
+   "26": {
+    "type": "glp-x4",
+    "label": "Boom SL 2",
+    "gel": null
+   },
+   "27": {
+    "type": "glp-x4",
+    "label": "Boom SL 3",
+    "gel": null
+   },
+   "28": {
+    "type": "glp-x4",
+    "label": "Boom SL 4",
+    "gel": null
+   },
+   "31": {
+    "type": "glp-x4",
+    "label": "1st electric wash 1",
+    "gel": null
+   },
+   "32": {
+    "type": "glp-x4",
+    "label": "1st electric wash 2",
+    "gel": null
+   },
+   "33": {
+    "type": "glp-x4",
+    "label": "1st electric wash 3",
+    "gel": null
+   },
+   "34": {
+    "type": "glp-x4",
+    "label": "1st electric wash 4",
+    "gel": null
+   },
+   "35": {
+    "type": "glp-x4",
+    "label": "1st electric wash 5",
+    "gel": null
+   },
+   "36": {
+    "type": "glp-x4",
+    "label": "1st electric wash 6",
+    "gel": null
+   },
+   "37": {
+    "type": "glp-x4",
+    "label": "1st electric wash 7",
+    "gel": null
+   },
+   "38": {
+    "type": "glp-x4",
+    "label": "1st electric wash 8",
+    "gel": null
+   },
+   "41": {
+    "type": "mac-viper",
+    "label": "2nd electric spot 1",
+    "gel": null
+   },
+   "42": {
+    "type": "mac-viper",
+    "label": "2nd electric spot 2",
+    "gel": null
+   },
+   "43": {
+    "type": "mac-viper",
+    "label": "2nd electric spot 3",
+    "gel": null
+   },
+   "44": {
+    "type": "mac-viper",
+    "label": "2nd electric spot 4",
+    "gel": null
+   },
+   "45": {
+    "type": "mac-viper",
+    "label": "2nd electric spot 5",
+    "gel": null
+   },
+   "46": {
+    "type": "mac-viper",
+    "label": "2nd electric spot 6",
+    "gel": null
+   },
+   "51": {
+    "type": "glp-x4",
+    "label": "3rd electric wash 1",
+    "gel": null
+   },
+   "52": {
+    "type": "glp-x4",
+    "label": "3rd electric wash 2",
+    "gel": null
+   },
+   "53": {
+    "type": "glp-x4",
+    "label": "3rd electric wash 3",
+    "gel": null
+   },
+   "54": {
+    "type": "glp-x4",
+    "label": "3rd electric wash 4",
+    "gel": null
+   },
+   "55": {
+    "type": "glp-x4",
+    "label": "3rd electric wash 5",
+    "gel": null
+   },
+   "56": {
+    "type": "glp-x4",
+    "label": "3rd electric wash 6",
+    "gel": null
+   },
+   "57": {
+    "type": "glp-x4",
+    "label": "3rd electric wash 7",
+    "gel": null
+   },
+   "58": {
+    "type": "glp-x4",
+    "label": "3rd electric wash 8",
+    "gel": null
+   },
+   "61": {
+    "type": "glp-x4",
+    "label": "4th electric back 1",
+    "gel": null
+   },
+   "62": {
+    "type": "glp-x4",
+    "label": "4th electric back 2",
+    "gel": null
+   },
+   "63": {
+    "type": "glp-x4",
+    "label": "4th electric back 3",
+    "gel": null
+   },
+   "64": {
+    "type": "glp-x4",
+    "label": "4th electric back 4",
+    "gel": null
+   },
+   "65": {
+    "type": "glp-x4",
+    "label": "4th electric back 5",
+    "gel": null
+   },
+   "66": {
+    "type": "glp-x4",
+    "label": "4th electric back 6",
+    "gel": null
+   },
+   "71": {
+    "type": "colorblaze-72",
+    "label": "Cyc ground row 1",
+    "gel": null
+   },
+   "72": {
+    "type": "colorblaze-72",
+    "label": "Cyc ground row 2",
+    "gel": null
+   },
+   "73": {
+    "type": "colorblaze-72",
+    "label": "Cyc ground row 3",
+    "gel": null
+   },
+   "74": {
+    "type": "colorblaze-72",
+    "label": "Cyc ground row 4",
+    "gel": null
+   },
+   "75": {
+    "type": "colorblaze-72",
+    "label": "Cyc ground row 5",
+    "gel": null
+   },
+   "76": {
+    "type": "colorblaze-72",
+    "label": "Cyc ground row 6",
+    "gel": null
+   },
+   "77": {
+    "type": "colorblaze-72",
+    "label": "Cyc ground row 7",
+    "gel": null
+   },
+   "78": {
+    "type": "colorblaze-72",
+    "label": "Cyc ground row 8",
+    "gel": null
+   },
+   "81": {
+    "type": "lycian",
+    "label": "Follow spot 1",
+    "gel": null
+   },
+   "82": {
+    "type": "lycian",
+    "label": "Follow spot 2",
+    "gel": null
+   },
+   "83": {
+    "type": "lycian",
+    "label": "Follow spot 3",
+    "gel": null
+   },
+   "91": {
+    "type": "par64",
+    "label": "Portal blinder 1",
+    "gel": null
+   },
+   "92": {
+    "type": "par64",
+    "label": "Portal blinder 2",
+    "gel": null
+   },
+   "93": {
+    "type": "par64",
+    "label": "Portal blinder 3",
+    "gel": null
+   },
+   "94": {
+    "type": "par64",
+    "label": "Portal blinder 4",
+    "gel": null
+   },
+   "95": {
+    "type": "par64",
+    "label": "Portal blinder 5",
+    "gel": null
+   },
+   "96": {
+    "type": "par64",
+    "label": "Portal blinder 6",
+    "gel": null
+   },
+   "97": {
+    "type": "par64",
+    "label": "Portal blinder 7",
+    "gel": null
+   },
+   "98": {
+    "type": "par64",
+    "label": "Portal blinder 8",
+    "gel": null
+   },
+   "101": {
+    "type": "mac-viper",
+    "label": "House mover 1",
+    "gel": null
+   },
+   "102": {
+    "type": "mac-viper",
+    "label": "House mover 2",
+    "gel": null
+   },
+   "103": {
+    "type": "mac-viper",
+    "label": "House mover 3",
+    "gel": null
+   },
+   "104": {
+    "type": "mac-viper",
+    "label": "House mover 4",
+    "gel": null
+   },
+   "105": {
+    "type": "mac-viper",
+    "label": "House mover 5",
+    "gel": null
+   },
+   "106": {
+    "type": "mac-viper",
+    "label": "House mover 6",
+    "gel": null
+   },
+   "111": {
+    "type": "mac-viper",
+    "label": "Overhead mover 1",
+    "gel": null
+   },
+   "112": {
+    "type": "mac-viper",
+    "label": "Overhead mover 2",
+    "gel": null
+   },
+   "113": {
+    "type": "mac-viper",
+    "label": "Overhead mover 3",
+    "gel": null
+   },
+   "114": {
+    "type": "mac-viper",
+    "label": "Overhead mover 4",
+    "gel": null
+   },
+   "115": {
+    "type": "mac-viper",
+    "label": "Overhead mover 5",
+    "gel": null
+   },
+   "116": {
+    "type": "mac-viper",
+    "label": "Overhead mover 6",
+    "gel": null
+   },
+   "117": {
+    "type": "mac-viper",
+    "label": "Overhead mover 7",
+    "gel": null
+   },
+   "118": {
+    "type": "mac-viper",
+    "label": "Overhead mover 8",
+    "gel": null
+   }
+  },
+  "groups": {
+   "1": {
+    "label": "FOH front (LED)",
+    "ch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "2": {
+    "label": "FOH movers",
+    "ch": [
+     11,
+     12,
+     13,
+     14,
+     15,
+     16
+    ]
+   },
+   "3": {
+    "label": "Booms SR",
+    "ch": [
+     21,
+     22,
+     23,
+     24
+    ]
+   },
+   "4": {
+    "label": "Booms SL",
+    "ch": [
+     25,
+     26,
+     27,
+     28
+    ]
+   },
+   "5": {
+    "label": "1st electric wash",
+    "ch": [
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38
+    ]
+   },
+   "6": {
+    "label": "2nd electric spots",
+    "ch": [
+     41,
+     42,
+     43,
+     44,
+     45,
+     46
+    ]
+   },
+   "7": {
+    "label": "3rd electric wash",
+    "ch": [
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58
+    ]
+   },
+   "8": {
+    "label": "4th electric back light",
+    "ch": [
+     61,
+     62,
+     63,
+     64,
+     65,
+     66
+    ]
+   },
+   "9": {
+    "label": "Cyc ground row",
+    "ch": [
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78
+    ]
+   },
+   "10": {
+    "label": "Follow spots",
+    "ch": [
+     81,
+     82,
+     83
+    ]
+   },
+   "11": {
+    "label": "Portal blinders",
+    "ch": [
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98
+    ]
+   },
+   "12": {
+    "label": "House movers",
+    "ch": [
+     101,
+     102,
+     103,
+     104,
+     105,
+     106
+    ]
+   },
+   "13": {
+    "label": "Overhead movers (the beam fan)",
+    "ch": [
+     111,
+     112,
+     113,
+     114,
+     115,
+     116,
+     117,
+     118
+    ]
+   }
+  }
+ },
+ "practicals": {
+  "201": {
+   "piece": "portal neon",
+   "what": "the show portal's tube frame: driven by the cue field `portal`"
+  },
+  "202": {
+   "piece": "sign lamps",
+   "what": "the BEETLEJUICE marquee's lamps: `signCol`"
+  },
+  "203": {
+   "piece": "netherworld neon",
+   "what": "the netherworld's tubes: `neon`"
+  }
+ },
+ "show": {
+  "album": "Beetlejuice (Jack's recording, local only; assets/beetlejuice-show.json is the running order)",
+  "tracks": [
+   {
+    "id": "bj-101",
+    "engineId": "1-01",
+    "title": "Top of the show: the sign, the red frame, the blinders",
+    "len": 53,
+    "kind": "music",
+    "T": 35.0
+   },
+   {
+    "id": "bj-102",
+    "engineId": "1-02",
+    "title": "Prologue: Invisible",
+    "len": 234,
+    "kind": "song",
+    "T": 88.0
+   },
+   {
+    "id": "bj-103",
+    "engineId": "1-03",
+    "title": "The Whole \"Being Dead\" Thing",
+    "len": 263,
+    "kind": "song",
+    "T": 322.0
+   },
+   {
+    "id": "bj-104",
+    "engineId": "1-04",
+    "title": "The graveyard empties; the Maitlands' house slides on",
+    "len": 140,
+    "kind": "change",
+    "T": 585.0
+   },
+   {
+    "id": "bj-105",
+    "engineId": "1-05",
+    "title": "Ready, Set, Not Yet",
+    "len": 226,
+    "kind": "song",
+    "T": 725.0
+   },
+   {
+    "id": "bj-106",
+    "engineId": "1-06",
+    "title": "The accident, and after",
+    "len": 178,
+    "kind": "scene",
+    "T": 951.0
+   },
+   {
+    "id": "bj-107",
+    "engineId": "1-07",
+    "title": "The Whole \"Being Dead\" Thing, Pt. 2",
+    "len": 112,
+    "kind": "song",
+    "T": 1129.0
+   },
+   {
+    "id": "bj-108",
+    "engineId": "1-08",
+    "title": "The Deetzes move in",
+    "len": 136,
+    "kind": "scene",
+    "T": 1241.0
+   },
+   {
+    "id": "bj-109",
+    "engineId": "1-09",
+    "title": "Moving in (underscore)",
+    "len": 84,
+    "kind": "music",
+    "T": 1377.0
+   },
+   {
+    "id": "bj-110",
+    "engineId": "1-10",
+    "title": "Lydia and the house",
+    "len": 306,
+    "kind": "scene",
+    "T": 1461.0
+   },
+   {
+    "id": "bj-111",
+    "engineId": "1-11",
+    "title": "Dead Mom",
+    "len": 200,
+    "kind": "song",
+    "T": 1767.0
+   },
+   {
+    "id": "bj-112",
+    "engineId": "1-12",
+    "title": "The house slides off; the attic",
+    "len": 95,
+    "kind": "change",
+    "T": 1967.0
+   },
+   {
+    "id": "bj-113",
+    "engineId": "1-13",
+    "title": "Fright of Their Lives",
+    "len": 296,
+    "kind": "song",
+    "T": 2062.0
+   },
+   {
+    "id": "bj-114",
+    "engineId": "1-14",
+    "title": "In the attic",
+    "len": 196,
+    "kind": "scene",
+    "T": 2358.0
+   },
+   {
+    "id": "bj-115",
+    "engineId": "1-15",
+    "title": "The closet",
+    "len": 148,
+    "kind": "scene",
+    "T": 2554.0
+   },
+   {
+    "id": "bj-116",
+    "engineId": "1-16",
+    "title": "No Reason",
+    "len": 183,
+    "kind": "song",
+    "T": 2702.0
+   },
+   {
+    "id": "bj-117",
+    "engineId": "1-17",
+    "title": "After No Reason",
+    "len": 44,
+    "kind": "scene",
+    "T": 2885.0
+   },
+   {
+    "id": "bj-118",
+    "engineId": "1-18",
+    "title": "Lydia finds the Maitlands",
+    "len": 191,
+    "kind": "scene",
+    "T": 2929.0
+   },
+   {
+    "id": "bj-119",
+    "engineId": "1-19",
+    "title": "Lydia's bedroom",
+    "len": 213,
+    "kind": "scene",
+    "T": 3120.0
+   },
+   {
+    "id": "bj-120",
+    "engineId": "1-20",
+    "title": "Invisible (Reprise)",
+    "len": 101,
+    "kind": "song",
+    "T": 3333.0
+   },
+   {
+    "id": "bj-121",
+    "engineId": "1-21",
+    "title": "On the roof",
+    "len": 89,
+    "kind": "scene",
+    "T": 3434.0
+   },
+   {
+    "id": "bj-122",
+    "engineId": "1-22",
+    "title": "The Whole \"Being Dead\" Thing, Pt. 3",
+    "len": 176,
+    "kind": "song",
+    "T": 3523.0
+   },
+   {
+    "id": "bj-123",
+    "engineId": "1-23",
+    "title": "Say My Name",
+    "len": 81,
+    "kind": "song",
+    "T": 3699.0
+   },
+   {
+    "id": "bj-124",
+    "engineId": "1-24",
+    "title": "The dinner party",
+    "len": 253,
+    "kind": "scene",
+    "T": 3780.0
+   },
+   {
+    "id": "bj-125",
+    "engineId": "1-25",
+    "title": "Day-O (The Banana Boat Song)",
+    "len": 229,
+    "kind": "song",
+    "T": 4033.0
+   },
+   {
+    "id": "bj-126",
+    "engineId": "1-26",
+    "title": "Blackout: the end of Act One",
+    "len": 7.0,
+    "kind": "change",
+    "T": 4262.0
+   },
+   {
+    "id": "bj-201",
+    "engineId": "2-01",
+    "title": "Top of Act Two: the cloth",
+    "len": 44,
+    "kind": "music",
+    "T": 4292.0
+   },
+   {
+    "id": "bj-202",
+    "engineId": "2-02",
+    "title": "Girl Scout",
+    "len": 134,
+    "kind": "song",
+    "T": 4336.0
+   },
+   {
+    "id": "bj-203",
+    "engineId": "2-03",
+    "title": "Beetlejuice's house",
+    "len": 152,
+    "kind": "scene",
+    "T": 4470.0
+   },
+   {
+    "id": "bj-204",
+    "engineId": "2-04",
+    "title": "That Beautiful Sound",
+    "len": 221,
+    "kind": "song",
+    "T": 4622.0
+   },
+   {
+    "id": "bj-205",
+    "engineId": "2-05",
+    "title": "In Beetlejuice's house",
+    "len": 257,
+    "kind": "scene",
+    "T": 4843.0
+   },
+   {
+    "id": "bj-206",
+    "engineId": "2-06",
+    "title": "The attic again",
+    "len": 181,
+    "kind": "scene",
+    "T": 5100.0
+   },
+   {
+    "id": "bj-207",
+    "engineId": "2-07",
+    "title": "Barbara 2.0",
+    "len": 174,
+    "kind": "song",
+    "T": 5281.0
+   },
+   {
+    "id": "bj-208",
+    "engineId": "2-08",
+    "title": "Otho's plan",
+    "len": 328,
+    "kind": "scene",
+    "T": 5455.0
+   },
+   {
+    "id": "bj-209",
+    "engineId": "2-09",
+    "title": "The exorcism (underscore)",
+    "len": 176,
+    "kind": "music",
+    "T": 5783.0
+   },
+   {
+    "id": "bj-210",
+    "engineId": "2-10",
+    "title": "The Netherworld",
+    "len": 267,
+    "kind": "scene",
+    "T": 5959.0
+   },
+   {
+    "id": "bj-211",
+    "engineId": "2-11",
+    "title": "What I Know Now",
+    "len": 187,
+    "kind": "song",
+    "T": 6226.0
+   },
+   {
+    "id": "bj-212",
+    "engineId": "2-12",
+    "title": "Lydia in the Netherworld",
+    "len": 76,
+    "kind": "scene",
+    "T": 6413.0
+   },
+   {
+    "id": "bj-213",
+    "engineId": "2-13",
+    "title": "Home",
+    "len": 211,
+    "kind": "song",
+    "T": 6489.0
+   },
+   {
+    "id": "bj-214",
+    "engineId": "2-14",
+    "title": "The way back",
+    "len": 102,
+    "kind": "scene",
+    "T": 6700.0
+   },
+   {
+    "id": "bj-215",
+    "engineId": "2-15",
+    "title": "The wedding is on",
+    "len": 219,
+    "kind": "scene",
+    "T": 6802.0
+   },
+   {
+    "id": "bj-216",
+    "engineId": "2-16",
+    "title": "Creepy Old Guy",
+    "len": 292,
+    "kind": "song",
+    "T": 7021.0
+   },
+   {
+    "id": "bj-217",
+    "engineId": "2-17",
+    "title": "The sandworm",
+    "len": 246,
+    "kind": "scene",
+    "T": 7313.0
+   },
+   {
+    "id": "bj-218",
+    "engineId": "2-18",
+    "title": "Endings",
+    "len": 323,
+    "kind": "scene",
+    "T": 7559.0
+   },
+   {
+    "id": "bj-219",
+    "engineId": "2-19",
+    "title": "Jump in the Line",
+    "len": 103,
+    "kind": "song",
+    "T": 7882.0
+   },
+   {
+    "id": "bj-220",
+    "engineId": "2-20",
+    "title": "Curtain call (Jump in the Line)",
+    "len": 115.0,
+    "kind": "bows",
+    "T": 7985.0
+   }
+  ],
+  "cues": [
+   {
+    "q": "0.5",
+    "track": "bj-101",
+    "at": -2.0,
+    "T": 33.0,
+    "real": false,
+    "label": "PRE-SHOW ? house at 15, curtain in, the sign lit",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 45,
+      "rgb": [
+       91,
+       82,
+       66
+      ],
+      "focus": [
+       0,
+       7.4,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 55,
+      "cmy": [
+       82,
+       25,
+       63
+      ]
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0.15,
+    "haze": 0.5,
+    "lobby": 0.9,
+    "portal": {
+     "col": "#4fa8ff",
+     "lvl": 1
+    },
+    "fx": {
+     "on": "aud",
+     "kind": "wander",
+     "cols": [
+      "#2fbf5f",
+      "#7f3fbf"
+     ]
+    },
+    "hold": true,
+    "audio": {
+     "play": "preshow"
+    },
+    "why": "The Palace's cue 0.5 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1",
+    "track": "bj-101",
+    "at": 0.0,
+    "T": 35.0,
+    "real": false,
+    "label": "GO ? the show track starts, the house stays at 15",
+    "time": {
+     "up": 1.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 45,
+      "rgb": [
+       91,
+       82,
+       66
+      ],
+      "focus": [
+       0,
+       7.4,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0.15,
+    "haze": 0.6,
+    "lobby": 0,
+    "portal": {
+     "col": "#4fa8ff",
+     "lvl": 1
+    },
+    "audio": {
+     "play": "act1",
+     "at": 35,
+     "stop": "preshow"
+    },
+    "why": "The Palace's cue 1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1.05",
+    "track": "bj-101",
+    "at": 25.0,
+    "T": 60.0,
+    "real": false,
+    "label": "1:00 ? the proscenium goes red, the house goes out",
+    "time": {
+     "up": 1.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "lobby": 0,
+    "portal": {
+     "col": "#ff1e10",
+     "lvl": 1
+    },
+    "signCol": "#ff1e10",
+    "why": "The Palace's cue 1.05 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1.1",
+    "track": "bj-101",
+    "at": 28.0,
+    "T": 63.0,
+    "real": false,
+    "label": "1:03 ? the house sweeps up, purple",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 100,
+      "cmy": [
+       46,
+       82,
+       12
+      ]
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "fx": {
+     "on": "aud",
+     "kind": "sweep",
+     "col": "#8a2fe0",
+     "secs": 2
+    },
+    "why": "The Palace's cue 1.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1.2",
+    "track": "bj-101",
+    "at": 30.0,
+    "T": 65.0,
+    "real": false,
+    "label": "1:05 ? the house goes dark, the sign stays red",
+    "time": {
+     "up": 0.4
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "why": "The Palace's cue 1.2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1.3",
+    "track": "bj-101",
+    "at": 31.0,
+    "T": 66.0,
+    "real": false,
+    "label": "1:06 ? and again",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 100,
+      "cmy": [
+       46,
+       82,
+       12
+      ]
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "fx": {
+     "on": "aud",
+     "kind": "sweep",
+     "col": "#8a2fe0",
+     "secs": 3
+    },
+    "why": "The Palace's cue 1.3 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1.4",
+    "track": "bj-101",
+    "at": 34.0,
+    "T": 69.0,
+    "real": false,
+    "label": "1:09 ? dark again",
+    "time": {
+     "up": 0.4
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "why": "The Palace's cue 1.4 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1.5",
+    "track": "bj-101",
+    "at": 41.0,
+    "T": 76.0,
+    "real": false,
+    "label": "1:16 ? blinders flash white; the curtain and the sign go out",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 100
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "fx": {
+     "on": "blind",
+     "kind": "flash",
+     "col": "#ffffff",
+     "secs": 0.7
+    },
+    "why": "The Palace's cue 1.5 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1.6",
+    "track": "bj-101",
+    "at": 42.0,
+    "T": 77.0,
+    "real": false,
+    "label": "the blinders run fast and random",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 90
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "fx": {
+     "on": "blind",
+     "kind": "random",
+     "col": "#ffffff"
+    },
+    "why": "The Palace's cue 1.6 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "1.7",
+    "track": "bj-101",
+    "at": 51.0,
+    "T": 86.0,
+    "real": false,
+    "label": "1:26 ? the pattern stops, one more white flash",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 100
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "fx": {
+     "on": "blind",
+     "kind": "flash",
+     "col": "#ffffff",
+     "secs": 0.8
+    },
+    "why": "The Palace's cue 1.7 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "2",
+    "track": "bj-102",
+    "at": 0.0,
+    "T": 88.0,
+    "real": false,
+    "label": "the stage fades up blue ? the graveyard",
+    "time": {
+     "up": 6
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 30,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:4": {
+      "i": 30,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:5": {
+      "i": 18,
+      "rgb": [
+       37,
+       50,
+       66
+      ]
+     },
+     "g:6": {
+      "i": 18,
+      "cmy": [
+       63,
+       50,
+       34
+      ]
+     },
+     "g:7": {
+      "i": 18,
+      "rgb": [
+       37,
+       50,
+       66
+      ]
+     },
+     "g:8": {
+      "i": 42,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:9": {
+      "i": 55,
+      "rgb": [
+       18,
+       37,
+       61
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "signCol": null,
+    "why": "The Palace's cue 2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "3",
+    "track": "bj-102",
+    "at": 122.0,
+    "T": 210.0,
+    "real": false,
+    "label": "3:30 ? just downstage right, white",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "1": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "2": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "3": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "4": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "5": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "6": {
+      "i": 72,
+      "rgb": [
+       96,
+       97,
+       100
+      ],
+      "focus": [
+       4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "7": {
+      "i": 72,
+      "rgb": [
+       96,
+       97,
+       100
+      ],
+      "focus": [
+       4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "8": {
+      "i": 72,
+      "rgb": [
+       96,
+       97,
+       100
+      ],
+      "focus": [
+       4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 16,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:9": {
+      "i": 30,
+      "rgb": [
+       18,
+       37,
+       61
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "why": "The Palace's cue 3 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "3.1",
+    "track": "bj-102",
+    "at": 132.0,
+    "T": 220.0,
+    "real": false,
+    "label": "3:40 ? off DSR, onto the coffin; the rest blue",
+    "time": {
+     "up": 2.2
+    },
+    "ch": {
+     "1": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.4,
+       0.0
+      ]
+     },
+     "2": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.4,
+       0.0
+      ]
+     },
+     "3": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.4,
+       0.0
+      ]
+     },
+     "4": {
+      "i": 55,
+      "rgb": [
+       96,
+       97,
+       100
+      ],
+      "focus": [
+       0,
+       1.4,
+       0.0
+      ]
+     },
+     "5": {
+      "i": 55,
+      "rgb": [
+       96,
+       97,
+       100
+      ],
+      "focus": [
+       0,
+       1.4,
+       0.0
+      ]
+     },
+     "6": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.4,
+       0.0
+      ]
+     },
+     "7": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.4,
+       0.0
+      ]
+     },
+     "8": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.4,
+       0.0
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 14,
+      "rgb": [
+       37,
+       50,
+       66
+      ]
+     },
+     "g:6": {
+      "i": 14,
+      "cmy": [
+       63,
+       50,
+       34
+      ]
+     },
+     "g:7": {
+      "i": 14,
+      "rgb": [
+       37,
+       50,
+       66
+      ]
+     },
+     "g:8": {
+      "i": 26,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:9": {
+      "i": 38,
+      "rgb": [
+       18,
+       37,
+       61
+      ]
+     },
+     "81": {
+      "i": 85
+     },
+     "82": {
+      "i": 0
+     },
+     "83": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "why": "The Palace's cue 3.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "4",
+    "track": "bj-103",
+    "at": 4.0,
+    "T": 326.0,
+    "real": false,
+    "label": "5:26 ? all white, with some blue in it",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 66,
+      "rgb": [
+       96,
+       97,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 24,
+      "rgb": [
+       87,
+       91,
+       95
+      ]
+     },
+     "g:4": {
+      "i": 24,
+      "rgb": [
+       87,
+       91,
+       95
+      ]
+     },
+     "g:5": {
+      "i": 62,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:6": {
+      "i": 62,
+      "cmy": [
+       8,
+       6,
+       2
+      ]
+     },
+     "g:7": {
+      "i": 62,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:8": {
+      "i": 40,
+      "rgb": [
+       81,
+       88,
+       100
+      ]
+     },
+     "g:9": {
+      "i": 34,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 4 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "5",
+    "track": "bj-103",
+    "at": 219.0,
+    "T": 541.0,
+    "real": false,
+    "label": "9:01 ? everything flashes hard to white",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 100,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 80,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:4": {
+      "i": 80,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:5": {
+      "i": 100,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 100,
+      "cmy": [
+       0,
+       0,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 100,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 90,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:9": {
+      "i": 70,
+      "rgb": [
+       92,
+       95,
+       100
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 5 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "6",
+    "track": "bj-104",
+    "at": 0.0,
+    "T": 585.0,
+    "real": false,
+    "label": "9:45 ? the stage empties to the backdrop",
+    "time": {
+     "up": 5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 16,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:6": {
+      "i": 16,
+      "cmy": [
+       8,
+       6,
+       2
+      ]
+     },
+     "g:7": {
+      "i": 16,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:8": {
+      "i": 58,
+      "rgb": [
+       87,
+       91,
+       97
+      ]
+     },
+     "g:9": {
+      "i": 36,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.7,
+    "why": "The Palace's cue 6 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "7",
+    "track": "bj-104",
+    "at": 53.0,
+    "T": 638.0,
+    "real": false,
+    "label": "10:38 ? backdrop out, the house slides on behind it, light brown",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 52,
+      "rgb": [
+       94,
+       83,
+       65
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 30,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:4": {
+      "i": 30,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:5": {
+      "i": 62,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:6": {
+      "i": 62,
+      "cmy": [
+       9,
+       22,
+       40
+      ]
+     },
+     "g:7": {
+      "i": 62,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 7 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "8",
+    "track": "bj-106",
+    "at": 0.0,
+    "T": 951.0,
+    "real": false,
+    "label": "15:51 ? all blue",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 34,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 22,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:4": {
+      "i": 22,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:5": {
+      "i": 52,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:6": {
+      "i": 52,
+      "cmy": [
+       75,
+       57,
+       35
+      ]
+     },
+     "g:7": {
+      "i": 52,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:8": {
+      "i": 30,
+      "rgb": [
+       18,
+       37,
+       61
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 8 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "8.1",
+    "track": "bj-106",
+    "at": 5.0,
+    "T": 956.0,
+    "real": false,
+    "label": "15:56 ? fading to light purple",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 34,
+      "rgb": [
+       78,
+       66,
+       85
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 24,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:4": {
+      "i": 24,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:5": {
+      "i": 54,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 54,
+      "cmy": [
+       28,
+       38,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 54,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 8.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "9",
+    "track": "bj-107",
+    "at": 4.0,
+    "T": 1133.0,
+    "real": false,
+    "label": "18:53 ? blue and green",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 26,
+      "rgb": [
+       25,
+       54,
+       43
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 22,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:4": {
+      "i": 22,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:5": {
+      "i": 50,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:6": {
+      "i": 50,
+      "cmy": [
+       78,
+       12,
+       52
+      ]
+     },
+     "g:7": {
+      "i": 50,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:8": {
+      "i": 34,
+      "rgb": [
+       18,
+       37,
+       61
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 9 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "10",
+    "track": "bj-107",
+    "at": 98.0,
+    "T": 1227.0,
+    "real": false,
+    "label": "20:27 ? upstage centre white, the rest blue",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 20,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 18,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:4": {
+      "i": 18,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "31": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "32": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "33": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "34": {
+      "i": 78,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "35": {
+      "i": 78,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "36": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "37": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "38": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "41": {
+      "i": 78,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "42": {
+      "i": 78,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "43": {
+      "i": 78,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "44": {
+      "i": 78,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "45": {
+      "i": 26,
+      "cmy": [
+       75,
+       57,
+       35
+      ]
+     },
+     "46": {
+      "i": 26,
+      "cmy": [
+       75,
+       57,
+       35
+      ]
+     },
+     "51": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "52": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "53": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "54": {
+      "i": 78,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "55": {
+      "i": 78,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "56": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "57": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "58": {
+      "i": 26,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:8": {
+      "i": 42,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 10 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "10.1",
+    "track": "bj-108",
+    "at": 0.0,
+    "T": 1241.0,
+    "real": false,
+    "label": "20:41 ? back to light purple",
+    "time": {
+     "up": 3.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 34,
+      "rgb": [
+       78,
+       66,
+       85
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 24,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:4": {
+      "i": 24,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:5": {
+      "i": 54,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 54,
+      "cmy": [
+       28,
+       38,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 54,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 10.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "11",
+    "track": "bj-108",
+    "at": 70.0,
+    "T": 1311.0,
+    "real": false,
+    "label": "21:51 ? back to light brown",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 52,
+      "rgb": [
+       94,
+       83,
+       65
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 30,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:4": {
+      "i": 30,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:5": {
+      "i": 62,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:6": {
+      "i": 62,
+      "cmy": [
+       9,
+       22,
+       40
+      ]
+     },
+     "g:7": {
+      "i": 62,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.35,
+    "why": "The Palace's cue 11 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "11.1",
+    "track": "bj-109",
+    "at": 0.0,
+    "T": 1377.0,
+    "real": false,
+    "label": "22:57 ? fading to green and blue, full by 23:00",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 26,
+      "rgb": [
+       25,
+       54,
+       43
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 22,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:4": {
+      "i": 22,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:5": {
+      "i": 52,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:6": {
+      "i": 52,
+      "cmy": [
+       78,
+       12,
+       52
+      ]
+     },
+     "g:7": {
+      "i": 52,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:8": {
+      "i": 36,
+      "rgb": [
+       18,
+       37,
+       61
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 11.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "11.2",
+    "track": "bj-109",
+    "at": 45.0,
+    "T": 1422.0,
+    "real": false,
+    "label": "23:42 ? back to light brown again",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 52,
+      "rgb": [
+       94,
+       83,
+       65
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 30,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:4": {
+      "i": 30,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:5": {
+      "i": 62,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:6": {
+      "i": 62,
+      "cmy": [
+       9,
+       22,
+       40
+      ]
+     },
+     "g:7": {
+      "i": 62,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.35,
+    "why": "The Palace's cue 11.2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "11.3",
+    "track": "bj-111",
+    "at": 33.0,
+    "T": 1800.0,
+    "real": false,
+    "label": "30:00 ? thirty seconds to light blue and white",
+    "time": {
+     "up": 30
+    },
+    "ch": {
+     "g:1": {
+      "i": 46,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 22,
+      "rgb": [
+       75,
+       83,
+       94
+      ]
+     },
+     "g:4": {
+      "i": 22,
+      "rgb": [
+       75,
+       83,
+       94
+      ]
+     },
+     "g:5": {
+      "i": 60,
+      "rgb": [
+       87,
+       91,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 60,
+      "cmy": [
+       13,
+       9,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 60,
+      "rgb": [
+       87,
+       91,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 34,
+      "rgb": [
+       81,
+       88,
+       100
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 11.3 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "12",
+    "track": "bj-111",
+    "at": 169.0,
+    "T": 1936.0,
+    "real": false,
+    "label": "32:16 ? the house slides back",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 18,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 34,
+      "rgb": [
+       87,
+       91,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 34,
+      "cmy": [
+       13,
+       9,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 34,
+      "rgb": [
+       87,
+       91,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 24,
+      "rgb": [
+       81,
+       88,
+       100
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 12 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "12.1",
+    "track": "bj-112",
+    "at": 0.0,
+    "T": 1967.0,
+    "real": false,
+    "label": "32:47 ? fade to black",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 12.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "13",
+    "track": "bj-112",
+    "at": 3.0,
+    "T": 1970.0,
+    "real": false,
+    "label": "32:50 ? backdrop in, the attic",
+    "time": {
+     "up": 1
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.45,
+    "why": "The Palace's cue 13 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "13.1",
+    "track": "bj-112",
+    "at": 12.0,
+    "T": 1979.0,
+    "real": false,
+    "label": "32:59 ? the attic, light brown",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 30,
+      "rgb": [
+       94,
+       83,
+       65
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 40,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:4": {
+      "i": 40,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:5": {
+      "i": 46,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:6": {
+      "i": 46,
+      "cmy": [
+       15,
+       31,
+       48
+      ]
+     },
+     "g:7": {
+      "i": 46,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "81": {
+      "i": 30
+     },
+     "82": {
+      "i": 0
+     },
+     "83": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.45,
+    "why": "The Palace's cue 13.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "14",
+    "track": "bj-113",
+    "at": 188.0,
+    "T": 2250.0,
+    "real": false,
+    "label": "37:30 ? fading purple",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 26,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 32,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:4": {
+      "i": 32,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:5": {
+      "i": 54,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 54,
+      "cmy": [
+       52,
+       82,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 54,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 14 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "14.1",
+    "track": "bj-113",
+    "at": 245.0,
+    "T": 2307.0,
+    "real": false,
+    "label": "38:27 ? snap back to light brown",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 30,
+      "rgb": [
+       94,
+       83,
+       65
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 40,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:4": {
+      "i": 40,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:5": {
+      "i": 46,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:6": {
+      "i": 46,
+      "cmy": [
+       15,
+       31,
+       48
+      ]
+     },
+     "g:7": {
+      "i": 46,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.45,
+    "why": "The Palace's cue 14.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "14.2",
+    "track": "bj-113",
+    "at": 285.0,
+    "T": 2347.0,
+    "real": false,
+    "label": "39:07 ? snap to white",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 70,
+      "rgb": [
+       97,
+       98,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 38,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:4": {
+      "i": 38,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:5": {
+      "i": 72,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 72,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 72,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 44,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.45,
+    "why": "The Palace's cue 14.2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "14.3",
+    "track": "bj-114",
+    "at": 192.0,
+    "T": 2550.0,
+    "real": false,
+    "label": "darker for the closet change",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 8,
+      "rgb": [
+       62,
+       56,
+       69
+      ]
+     },
+     "g:4": {
+      "i": 8,
+      "rgb": [
+       62,
+       56,
+       69
+      ]
+     },
+     "g:5": {
+      "i": 10,
+      "rgb": [
+       78,
+       75,
+       85
+      ]
+     },
+     "g:6": {
+      "i": 10,
+      "cmy": [
+       22,
+       25,
+       15
+      ]
+     },
+     "g:7": {
+      "i": 10,
+      "rgb": [
+       78,
+       75,
+       85
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 14.3 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "15",
+    "track": "bj-115",
+    "at": 0.0,
+    "T": 2554.0,
+    "real": false,
+    "label": "42:34 ? the closet",
+    "time": {
+     "up": 1.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 10,
+      "rgb": [
+       78,
+       75,
+       85
+      ]
+     },
+     "g:6": {
+      "i": 10,
+      "cmy": [
+       22,
+       25,
+       15
+      ]
+     },
+     "g:7": {
+      "i": 10,
+      "rgb": [
+       78,
+       75,
+       85
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.35,
+    "why": "The Palace's cue 15 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "15.1",
+    "track": "bj-115",
+    "at": 6.0,
+    "T": 2560.0,
+    "real": false,
+    "label": "and back up on the closet",
+    "time": {
+     "up": 1.6
+    },
+    "ch": {
+     "g:1": {
+      "i": 50,
+      "rgb": [
+       100,
+       60,
+       85
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 24,
+      "rgb": [
+       63,
+       29,
+       55
+      ]
+     },
+     "g:4": {
+      "i": 24,
+      "rgb": [
+       63,
+       29,
+       55
+      ]
+     },
+     "g:5": {
+      "i": 46,
+      "rgb": [
+       88,
+       44,
+       75
+      ]
+     },
+     "g:6": {
+      "i": 46,
+      "cmy": [
+       12,
+       56,
+       25
+      ]
+     },
+     "g:7": {
+      "i": 46,
+      "rgb": [
+       88,
+       44,
+       75
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.35,
+    "why": "The Palace's cue 15.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "16",
+    "track": "bj-118",
+    "at": 0.0,
+    "T": 2929.0,
+    "real": false,
+    "label": "48:49 ? back to the attic",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 30,
+      "rgb": [
+       94,
+       83,
+       65
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 40,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:4": {
+      "i": 40,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:5": {
+      "i": 46,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:6": {
+      "i": 46,
+      "cmy": [
+       15,
+       31,
+       48
+      ]
+     },
+     "g:7": {
+      "i": 46,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "81": {
+      "i": 34
+     },
+     "82": {
+      "i": 0
+     },
+     "83": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.45,
+    "why": "The Palace's cue 16 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "17",
+    "track": "bj-119",
+    "at": 0.0,
+    "T": 3120.0,
+    "real": false,
+    "label": "52:00 ? the bedroom",
+    "time": {
+     "up": 3.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 24,
+      "rgb": [
+       94,
+       83,
+       65
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 26,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:4": {
+      "i": 26,
+      "rgb": [
+       85,
+       69,
+       52
+      ]
+     },
+     "g:5": {
+      "i": 42,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:6": {
+      "i": 42,
+      "cmy": [
+       9,
+       22,
+       40
+      ]
+     },
+     "g:7": {
+      "i": 42,
+      "rgb": [
+       91,
+       78,
+       60
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.3,
+    "why": "The Palace's cue 17 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "17.5",
+    "track": "bj-120",
+    "at": 21.0,
+    "T": 3354.0,
+    "real": false,
+    "label": "55:54 ? white on just downstage left",
+    "time": {
+     "up": 2
+    },
+    "ch": {
+     "1": {
+      "i": 76,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "2": {
+      "i": 76,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "3": {
+      "i": 76,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "4": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "5": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "6": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "7": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "8": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 10,
+      "rgb": [
+       81,
+       85,
+       91
+      ]
+     },
+     "g:6": {
+      "i": 10,
+      "cmy": [
+       19,
+       15,
+       9
+      ]
+     },
+     "g:7": {
+      "i": 10,
+      "rgb": [
+       81,
+       85,
+       91
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.3,
+    "why": "The Palace's cue 17.5 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "17.9",
+    "track": "bj-120",
+    "at": 22.0,
+    "T": 3355.0,
+    "real": false,
+    "label": "55:55 ? the roof comes on, in the light that is up",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "1": {
+      "i": 76,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "2": {
+      "i": 76,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "3": {
+      "i": 76,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "4": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "5": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "6": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "7": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "8": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       -4.6,
+       1.7,
+       0.8
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 10,
+      "rgb": [
+       81,
+       85,
+       91
+      ]
+     },
+     "g:6": {
+      "i": 10,
+      "cmy": [
+       19,
+       15,
+       9
+      ]
+     },
+     "g:7": {
+      "i": 10,
+      "rgb": [
+       81,
+       85,
+       91
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.3,
+    "why": "The Palace's cue 17.9 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "18",
+    "track": "bj-120",
+    "at": 27.0,
+    "T": 3360.0,
+    "real": false,
+    "label": "56:00 ? the roof, lit",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "1": {
+      "i": 50,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "2": {
+      "i": 50,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "3": {
+      "i": 50,
+      "rgb": [
+       97,
+       98,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "4": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "5": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "6": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "7": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "8": {
+      "i": 0,
+      "rgb": [
+       100,
+       100,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 30,
+      "rgb": [
+       81,
+       85,
+       91
+      ]
+     },
+     "g:4": {
+      "i": 30,
+      "rgb": [
+       81,
+       85,
+       91
+      ]
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 22,
+      "rgb": [
+       14,
+       31,
+       50
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 18 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "19",
+    "track": "bj-120",
+    "at": 95.0,
+    "T": 3428.0,
+    "real": false,
+    "label": "57:08 ? the whole stage fades blue",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 18,
+      "rgb": [
+       37,
+       50,
+       66
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 26,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:4": {
+      "i": 26,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:5": {
+      "i": 30,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:6": {
+      "i": 30,
+      "cmy": [
+       71,
+       53,
+       29
+      ]
+     },
+     "g:7": {
+      "i": 30,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:8": {
+      "i": 38,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:9": {
+      "i": 46,
+      "rgb": [
+       18,
+       37,
+       61
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "why": "The Palace's cue 19 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "19.5",
+    "track": "bj-123",
+    "at": 70.0,
+    "T": 3769.0,
+    "real": false,
+    "label": "1:02:49 ? snap to black",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 19.5 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "20",
+    "track": "bj-123",
+    "at": 72.0,
+    "T": 3771.0,
+    "real": false,
+    "label": "1:02:51 ? backdrop out, the Deetz house slides on",
+    "time": {
+     "up": 1
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 20 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "20.1",
+    "track": "bj-124",
+    "at": 0.0,
+    "T": 3780.0,
+    "real": false,
+    "label": "1:03:00 ? all white",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 70,
+      "rgb": [
+       97,
+       98,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 36,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:4": {
+      "i": 36,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:5": {
+      "i": 74,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 74,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 74,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 46,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "why": "The Palace's cue 20.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "21",
+    "track": "bj-125",
+    "at": 0.0,
+    "T": 4033.0,
+    "real": false,
+    "label": "1:07:13 ? purple and yellow",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 44,
+      "rgb": [
+       100,
+       75,
+       29
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 30,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:4": {
+      "i": 30,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:5": {
+      "i": 56,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 56,
+      "cmy": [
+       52,
+       82,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 56,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 26,
+      "rgb": [
+       100,
+       70,
+       25
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 21 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "21.1",
+    "track": "bj-125",
+    "at": 140.0,
+    "T": 4173.0,
+    "real": false,
+    "label": "1:09:33 ? snap to green",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 62,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 34,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:4": {
+      "i": 34,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:5": {
+      "i": 70,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:6": {
+      "i": 70,
+      "cmy": [
+       78,
+       12,
+       52
+      ]
+     },
+     "g:7": {
+      "i": 70,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:8": {
+      "i": 40,
+      "rgb": [
+       25,
+       54,
+       18
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 21.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "21.2",
+    "track": "bj-125",
+    "at": 176.0,
+    "T": 4209.0,
+    "real": false,
+    "label": "1:10:09 ? fading red and orange",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 48,
+      "rgb": [
+       100,
+       61,
+       13
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 34,
+      "rgb": [
+       100,
+       35,
+       16
+      ]
+     },
+     "g:4": {
+      "i": 34,
+      "rgb": [
+       100,
+       35,
+       16
+      ]
+     },
+     "g:5": {
+      "i": 66,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "g:6": {
+      "i": 66,
+      "cmy": [
+       0,
+       84,
+       88
+      ]
+     },
+     "g:7": {
+      "i": 66,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "g:8": {
+      "i": 28,
+      "rgb": [
+       69,
+       0,
+       6
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 21.2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "21.3",
+    "track": "bj-125",
+    "at": 183.0,
+    "T": 4216.0,
+    "real": false,
+    "label": "1:10:16 ? fading green and purple",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 46,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 32,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:4": {
+      "i": 32,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:5": {
+      "i": 62,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:6": {
+      "i": 62,
+      "cmy": [
+       78,
+       12,
+       52
+      ]
+     },
+     "g:7": {
+      "i": 62,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:8": {
+      "i": 28,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 21.3 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "22",
+    "track": "bj-126",
+    "at": 0.0,
+    "T": 4262.0,
+    "real": false,
+    "label": "1:11:02 ? blackout, curtain in, END OF HALF",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.3,
+    "neon": 0,
+    "why": "The Palace's cue 22 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "23",
+    "track": "bj-126",
+    "at": 7.0,
+    "T": 4269.0,
+    "real": false,
+    "label": "1:11:09 ? house to 15 behind the cloth ? INTERVAL (holds for the console)",
+    "time": {
+     "up": 6
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0.15,
+    "haze": 0,
+    "lobby": 0.9,
+    "portal": {
+     "col": "#4fa8ff",
+     "lvl": 1
+    },
+    "hold": true,
+    "audio": {
+     "stop": "act1",
+     "play": "preshow"
+    },
+    "houseAfterCurtain": true,
+    "afterHouse": true,
+    "why": "The Palace's cue 23 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "24",
+    "track": "bj-201",
+    "at": 0.0,
+    "T": 4292.0,
+    "real": false,
+    "label": "GO ? act two, the show track back at 1:11:32",
+    "time": {
+     "up": 2
+    },
+    "ch": {
+     "g:1": {
+      "i": 40,
+      "rgb": [
+       75,
+       88,
+       54
+      ],
+      "focus": [
+       0,
+       7.4,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0.15,
+    "haze": 0.2,
+    "lobby": 0,
+    "portal": {
+     "col": "#4fa8ff",
+     "lvl": 1
+    },
+    "audio": {
+     "play": "act2",
+     "at": 4292,
+     "stop": "preshow"
+    },
+    "why": "The Palace's cue 24 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "25",
+    "track": "bj-201",
+    "at": 15.0,
+    "T": 4307.0,
+    "real": false,
+    "label": "1:11:47 ? house out, blinders flash, purple crawling on the cloth",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 75,
+      "cmy": [
+       52,
+       82,
+       0
+      ],
+      "focus": [
+       0,
+       7,
+       -2.2
+      ]
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 100
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 75,
+      "cmy": [
+       52,
+       82,
+       0
+      ],
+      "focus": [
+       0,
+       7,
+       -2.2
+      ]
+     }
+    },
+    "house": 0,
+    "haze": 0.3,
+    "fx": [
+     {
+      "on": "blind",
+      "kind": "strobe",
+      "col": "#ffffff",
+      "secs": 1
+     },
+     {
+      "on": "movers",
+      "kind": "wander",
+      "cols": [
+       "#7a2eff",
+       "#b79dff"
+      ],
+      "rate": 1.8
+     }
+    ],
+    "why": "The Palace's cue 25 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "26",
+    "track": "bj-201",
+    "at": 37.0,
+    "T": 4329.0,
+    "real": false,
+    "label": "1:12:09 ? everything off, and the curtain lifts",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.3,
+    "why": "The Palace's cue 26 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "27",
+    "track": "bj-202",
+    "at": 0.0,
+    "T": 4336.0,
+    "real": false,
+    "label": "1:12:16 ? white up on the house exterior, sky behind",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 62,
+      "rgb": [
+       96,
+       97,
+       100
+      ],
+      "focus": [
+       0,
+       1.7,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 58,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:6": {
+      "i": 58,
+      "cmy": [
+       8,
+       6,
+       2
+      ]
+     },
+     "g:7": {
+      "i": 58,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:8": {
+      "i": 38,
+      "rgb": [
+       81,
+       88,
+       100
+      ]
+     },
+     "g:9": {
+      "i": 34,
+      "rgb": [
+       87,
+       91,
+       100
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 27 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "28",
+    "track": "bj-202",
+    "at": 129.0,
+    "T": 4465.0,
+    "real": false,
+    "label": "1:14:25 ? blackout",
+    "time": {
+     "up": 1.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "why": "The Palace's cue 28 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "29",
+    "track": "bj-203",
+    "at": 0.0,
+    "T": 4470.0,
+    "real": false,
+    "label": "1:14:30 ? the sky flies out, the house slides on",
+    "time": {
+     "up": 1
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "why": "The Palace's cue 29 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "30",
+    "track": "bj-203",
+    "at": 27.0,
+    "T": 4497.0,
+    "real": false,
+    "label": "1:14:57 ? purple starting to come up",
+    "time": {
+     "up": 5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 20,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:4": {
+      "i": 20,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:5": {
+      "i": 34,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 34,
+      "cmy": [
+       52,
+       82,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 34,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 30 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "30.1",
+    "track": "bj-203",
+    "at": 28.0,
+    "T": 4498.0,
+    "real": false,
+    "label": "1:14:58 ? a white special, downstage centre",
+    "time": {
+     "up": 1
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 20,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:4": {
+      "i": 20,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:5": {
+      "i": 34,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 34,
+      "cmy": [
+       52,
+       82,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 34,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "81": {
+      "i": 85
+     },
+     "82": {
+      "i": 0
+     },
+     "83": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 30.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "30.2",
+    "track": "bj-203",
+    "at": 34.0,
+    "T": 4504.0,
+    "real": false,
+    "label": "1:15:04 ? all purple",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 42,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 30,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:4": {
+      "i": 30,
+      "rgb": [
+       62,
+       50,
+       75
+      ]
+     },
+     "g:5": {
+      "i": 60,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 60,
+      "cmy": [
+       52,
+       82,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 60,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 26,
+      "rgb": [
+       54,
+       18,
+       88
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 30.2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "31",
+    "track": "bj-204",
+    "at": 1.0,
+    "T": 4623.0,
+    "real": false,
+    "label": "1:17:03 ? purple and green",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 34,
+      "rgb": [
+       72,
+       62,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 50,
+      "cmy": [
+       78,
+       12,
+       52
+      ]
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 56,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 56,
+      "cmy": [
+       52,
+       82,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 56,
+      "rgb": [
+       48,
+       18,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 28,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 50,
+      "cmy": [
+       78,
+       12,
+       52
+      ]
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 31 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "32",
+    "track": "bj-205",
+    "at": 0.0,
+    "T": 4843.0,
+    "real": false,
+    "label": "1:20:43 ? down to dark blue",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 20,
+      "rgb": [
+       11,
+       25,
+       44
+      ]
+     },
+     "g:4": {
+      "i": 20,
+      "rgb": [
+       11,
+       25,
+       44
+      ]
+     },
+     "g:5": {
+      "i": 40,
+      "rgb": [
+       5,
+       12,
+       61
+      ]
+     },
+     "g:6": {
+      "i": 40,
+      "cmy": [
+       95,
+       88,
+       39
+      ]
+     },
+     "g:7": {
+      "i": 40,
+      "rgb": [
+       5,
+       12,
+       61
+      ]
+     },
+     "g:8": {
+      "i": 28,
+      "rgb": [
+       13,
+       27,
+       49
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "why": "The Palace's cue 32 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "32.5",
+    "track": "bj-206",
+    "at": 0.0,
+    "T": 5100.0,
+    "real": false,
+    "label": "1:25:00 ? house back, backdrop in, the attic, in the blue that is up",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 20,
+      "rgb": [
+       11,
+       25,
+       44
+      ]
+     },
+     "g:4": {
+      "i": 20,
+      "rgb": [
+       11,
+       25,
+       44
+      ]
+     },
+     "g:5": {
+      "i": 40,
+      "rgb": [
+       5,
+       12,
+       61
+      ]
+     },
+     "g:6": {
+      "i": 40,
+      "cmy": [
+       95,
+       88,
+       39
+      ]
+     },
+     "g:7": {
+      "i": 40,
+      "rgb": [
+       5,
+       12,
+       61
+      ]
+     },
+     "g:8": {
+      "i": 28,
+      "rgb": [
+       13,
+       27,
+       49
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "why": "The Palace's cue 32.5 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "33",
+    "track": "bj-206",
+    "at": 5.0,
+    "T": 5105.0,
+    "real": false,
+    "label": "1:25:05 ? up to white",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 62,
+      "rgb": [
+       97,
+       98,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 66,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 66,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 66,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 40,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "why": "The Palace's cue 33 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "34",
+    "track": "bj-206",
+    "at": 25.0,
+    "T": 5125.0,
+    "real": false,
+    "label": "1:25:25 ? the attic settles, white",
+    "time": {
+     "up": 3.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 44,
+      "rgb": [
+       97,
+       98,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 26,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:4": {
+      "i": 26,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:5": {
+      "i": 48,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 48,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 48,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.45,
+    "why": "The Palace's cue 34 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "35",
+    "track": "bj-208",
+    "at": 0.0,
+    "T": 5455.0,
+    "real": false,
+    "label": "1:30:55 ? backdrop out, the house slides on",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 44,
+      "rgb": [
+       97,
+       98,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 26,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:4": {
+      "i": 26,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:5": {
+      "i": 48,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 48,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 48,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 35 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "36",
+    "track": "bj-208",
+    "at": 0.0,
+    "T": 5455.0,
+    "real": false,
+    "label": "1:30:55 ? blackout",
+    "time": {
+     "up": 1.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 36 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "37",
+    "track": "bj-208",
+    "at": 16.0,
+    "T": 5471.0,
+    "real": false,
+    "label": "1:31:11 ? blue",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 28,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 22,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:4": {
+      "i": 22,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:5": {
+      "i": 50,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 50,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 50,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 34,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 37 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "38",
+    "track": "bj-209",
+    "at": 45.0,
+    "T": 5828.0,
+    "real": false,
+    "label": "1:37:08 ? red upstage centre, the rest blue",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 24,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 20,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:4": {
+      "i": 20,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "31": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "32": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "33": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "34": {
+      "i": 66,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "35": {
+      "i": 66,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "36": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "37": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "38": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "41": {
+      "i": 66,
+      "cmy": [
+       0,
+       84,
+       88
+      ]
+     },
+     "42": {
+      "i": 66,
+      "cmy": [
+       0,
+       84,
+       88
+      ]
+     },
+     "43": {
+      "i": 66,
+      "cmy": [
+       0,
+       84,
+       88
+      ]
+     },
+     "44": {
+      "i": 66,
+      "cmy": [
+       0,
+       84,
+       88
+      ]
+     },
+     "45": {
+      "i": 34,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "46": {
+      "i": 34,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "51": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "52": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "53": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "54": {
+      "i": 66,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "55": {
+      "i": 66,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "56": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "57": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "58": {
+      "i": 34,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 30,
+      "rgb": [
+       69,
+       0,
+       6
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 38 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "38.1",
+    "track": "bj-209",
+    "at": 58.0,
+    "T": 5841.0,
+    "real": false,
+    "label": "1:37:21 ? all blue again",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 28,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 22,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:4": {
+      "i": 22,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:5": {
+      "i": 50,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 50,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 50,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 34,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 38.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "38.2",
+    "track": "bj-209",
+    "at": 121.0,
+    "T": 5904.0,
+    "real": false,
+    "label": "1:38:24 ? blue, with a light purple crawling over it",
+    "time": {
+     "up": 2
+    },
+    "ch": {
+     "g:1": {
+      "i": 24,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 60,
+      "cmy": [
+       28,
+       38,
+       0
+      ]
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 46,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 46,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 46,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 32,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 60,
+      "cmy": [
+       28,
+       38,
+       0
+      ]
+     }
+    },
+    "house": 0,
+    "haze": 0.65,
+    "fx": {
+     "on": "movers",
+     "kind": "wander",
+     "cols": [
+      "#b79dff",
+      "#c8a8d8"
+     ],
+     "rate": 1.2
+    },
+    "why": "The Palace's cue 38.2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "38.3",
+    "track": "bj-209",
+    "at": 138.0,
+    "T": 5921.0,
+    "real": false,
+    "label": "1:38:41 ? all blue, the crawl stops",
+    "time": {
+     "up": 2
+    },
+    "ch": {
+     "g:1": {
+      "i": 28,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 22,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:4": {
+      "i": 22,
+      "rgb": [
+       20,
+       38,
+       56
+      ]
+     },
+     "g:5": {
+      "i": 50,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 50,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 50,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 34,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.6,
+    "why": "The Palace's cue 38.3 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "39",
+    "track": "bj-210",
+    "at": 0.0,
+    "T": 5959.0,
+    "real": false,
+    "label": "1:39:19 ? house back, the netherworld",
+    "time": {
+     "up": 2
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 30,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 30,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 30,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 20,
+      "rgb": [
+       37,
+       85,
+       91
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.7,
+    "portal": {
+     "col": "#4fa8ff",
+     "lvl": 1
+    },
+    "neon": 1.1,
+    "why": "The Palace's cue 39 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "39.1",
+    "track": "bj-210",
+    "at": 0.0,
+    "T": 5959.0,
+    "real": false,
+    "label": "1:39:19 ? out to black, and a white flash",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 100,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.7,
+    "portal": {
+     "col": "#4fa8ff",
+     "lvl": 1
+    },
+    "neon": 1.1,
+    "fx": {
+     "on": "front",
+     "kind": "flash",
+     "col": "#ffffff",
+     "secs": 0.4
+    },
+    "why": "The Palace's cue 39.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "39.2",
+    "track": "bj-210",
+    "at": 22.0,
+    "T": 5981.0,
+    "real": false,
+    "label": "1:39:41 ? blue fading on",
+    "time": {
+     "up": 5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 26,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 26,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 26,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 30,
+      "rgb": [
+       37,
+       85,
+       91
+      ]
+     },
+     "g:9": {
+      "i": 20,
+      "rgb": [
+       13,
+       27,
+       49
+      ]
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.7,
+    "portal": {
+     "col": "#4fa8ff",
+     "lvl": 1
+    },
+    "neon": 1.25,
+    "why": "The Palace's cue 39.2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "41",
+    "track": "bj-215",
+    "at": 0.0,
+    "T": 6802.0,
+    "real": false,
+    "label": "1:53:22 ? blackout",
+    "time": {
+     "up": 1
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "why": "The Palace's cue 41 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "40",
+    "track": "bj-215",
+    "at": 2.0,
+    "T": 6804.0,
+    "real": false,
+    "label": "1:53:24 ? the house slides on again, under the black",
+    "time": {
+     "up": 3.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "why": "The Palace's cue 40 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "41.1",
+    "track": "bj-215",
+    "at": 11.0,
+    "T": 6813.0,
+    "real": false,
+    "label": "1:53:33 ? random, at the audience, red and orange",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 80
+     },
+     "g:12": {
+      "i": 90,
+      "cmy": [
+       0,
+       84,
+       88
+      ]
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "fx": [
+     {
+      "on": "aud",
+      "kind": "random",
+      "col": "#ff2a1e",
+      "rate": 1.4
+     },
+     {
+      "on": "blind",
+      "kind": "random",
+      "col": "#ff9c22",
+      "rate": 1.4
+     }
+    ],
+    "why": "The Palace's cue 41.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "41.2",
+    "track": "bj-215",
+    "at": 16.0,
+    "T": 6818.0,
+    "real": false,
+    "label": "1:53:38 ? back onto the stage, light red",
+    "time": {
+     "up": 2
+    },
+    "ch": {
+     "g:1": {
+      "i": 42,
+      "rgb": [
+       100,
+       61,
+       13
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 26,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "g:4": {
+      "i": 26,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "g:5": {
+      "i": 54,
+      "rgb": [
+       100,
+       35,
+       16
+      ]
+     },
+     "g:6": {
+      "i": 54,
+      "cmy": [
+       0,
+       65,
+       84
+      ]
+     },
+     "g:7": {
+      "i": 54,
+      "rgb": [
+       100,
+       35,
+       16
+      ]
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "why": "The Palace's cue 41.2 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "42",
+    "track": "bj-215",
+    "at": 77.0,
+    "T": 6879.0,
+    "real": false,
+    "label": "1:54:39 ? fading to blue",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 26,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 50,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 50,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 50,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 32,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "why": "The Palace's cue 42 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "43",
+    "track": "bj-216",
+    "at": 43.0,
+    "T": 7064.0,
+    "real": false,
+    "label": "1:57:44 ? slowly up to white",
+    "time": {
+     "up": 12
+    },
+    "ch": {
+     "g:1": {
+      "i": 60,
+      "rgb": [
+       97,
+       98,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 64,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 64,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 64,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 38,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "neon": 0,
+    "why": "The Palace's cue 43 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "44",
+    "track": "bj-216",
+    "at": 166.0,
+    "T": 7187.0,
+    "real": false,
+    "label": "1:59:47 ? snap blue",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 28,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 52,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 52,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 52,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 34,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "why": "The Palace's cue 44 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "45",
+    "track": "bj-217",
+    "at": 0.0,
+    "T": 7313.0,
+    "real": false,
+    "label": "2:01:53 ? flashing green, really fast",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 100,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:6": {
+      "i": 100,
+      "cmy": [
+       88,
+       12,
+       65
+      ]
+     },
+     "g:7": {
+      "i": 100,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:8": {
+      "i": 80,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "fx": {
+     "on": "stage",
+     "kind": "strobe",
+     "col": "#1ee05a",
+     "secs": 0,
+     "rate": 1
+    },
+    "why": "The Palace's cue 45 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "45.1",
+    "track": "bj-217",
+    "at": 6.0,
+    "T": 7319.0,
+    "real": false,
+    "label": "2:01:59 ? white, and the flashing stops",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 60,
+      "rgb": [
+       97,
+       98,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 64,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 64,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 64,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 38,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "neon": 0,
+    "why": "The Palace's cue 45.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "46",
+    "track": "bj-218",
+    "at": 0.0,
+    "T": 7559.0,
+    "real": false,
+    "label": "2:05:59 ? blue and red",
+    "time": {
+     "up": 3
+    },
+    "ch": {
+     "g:1": {
+      "i": 40,
+      "rgb": [
+       100,
+       16,
+       12
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 24,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:4": {
+      "i": 24,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:5": {
+      "i": 52,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 52,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 52,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 30,
+      "rgb": [
+       69,
+       0,
+       6
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "why": "The Palace's cue 46 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "47",
+    "track": "bj-218",
+    "at": 43.0,
+    "T": 7602.0,
+    "real": false,
+    "label": "2:06:42 ? down to light blue",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 34,
+      "rgb": [
+       81,
+       88,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 48,
+      "rgb": [
+       62,
+       75,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 48,
+      "cmy": [
+       38,
+       25,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 48,
+      "rgb": [
+       62,
+       75,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 26,
+      "rgb": [
+       75,
+       83,
+       94
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "neon": 0,
+    "why": "The Palace's cue 47 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "48",
+    "track": "bj-218",
+    "at": 157.0,
+    "T": 7716.0,
+    "real": false,
+    "label": "2:08:36 ? snap blue",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 28,
+      "rgb": [
+       29,
+       47,
+       71
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 52,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 52,
+      "cmy": [
+       82,
+       58,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 52,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 34,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.55,
+    "neon": 0,
+    "why": "The Palace's cue 48 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "49",
+    "track": "bj-218",
+    "at": 189.0,
+    "T": 7748.0,
+    "real": false,
+    "label": "2:09:08 ? up to white",
+    "time": {
+     "up": 4
+    },
+    "ch": {
+     "g:1": {
+      "i": 62,
+      "rgb": [
+       97,
+       98,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 66,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 66,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 66,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 40,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.5,
+    "neon": 0,
+    "why": "The Palace's cue 49 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "50",
+    "track": "bj-219",
+    "at": 87.0,
+    "T": 7969.0,
+    "real": false,
+    "label": "2:12:49 ? blackout",
+    "time": {
+     "up": 1
+    },
+    "ch": {
+     "g:1": {
+      "i": 0
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.45,
+    "neon": 0,
+    "why": "The Palace's cue 50 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "50.1",
+    "track": "bj-219",
+    "at": 91.0,
+    "T": 7973.0,
+    "real": false,
+    "label": "2:12:53 ? back up, white",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 66,
+      "rgb": [
+       100,
+       95,
+       86
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 66,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 66,
+      "cmy": [
+       4,
+       3,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 66,
+      "rgb": [
+       96,
+       97,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 42,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.45,
+    "neon": 0,
+    "why": "The Palace's cue 50.1 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "51",
+    "track": "bj-220",
+    "at": 0.0,
+    "T": 7985.0,
+    "real": false,
+    "label": "2:13:05 ? house all the way back ? CURTAIN CALL",
+    "time": {
+     "up": 1.4
+    },
+    "ch": {
+     "g:1": {
+      "i": 85,
+      "rgb": [
+       100,
+       95,
+       86
+      ],
+      "focus": [
+       0,
+       1.7,
+       -4.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 70,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 70,
+      "cmy": [
+       0,
+       0,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 70,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 50,
+      "rgb": [
+       56,
+       85,
+       94
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "neon": 0,
+    "why": "The Palace's cue 51 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "52",
+    "track": "bj-220",
+    "at": 62.0,
+    "T": 8047.0,
+    "real": false,
+    "label": "2:14:07 ? blue and green",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 44,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 28,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:4": {
+      "i": 28,
+      "rgb": [
+       25,
+       43,
+       65
+      ]
+     },
+     "g:5": {
+      "i": 60,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:6": {
+      "i": 60,
+      "cmy": [
+       78,
+       12,
+       52
+      ]
+     },
+     "g:7": {
+      "i": 60,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:8": {
+      "i": 42,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "neon": 0,
+    "why": "The Palace's cue 52 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "53",
+    "track": "bj-220",
+    "at": 81.0,
+    "T": 8066.0,
+    "real": false,
+    "label": "2:14:26 ? back to white",
+    "time": {
+     "up": 2.5
+    },
+    "ch": {
+     "g:1": {
+      "i": 80,
+      "rgb": [
+       100,
+       95,
+       86
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 72,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 72,
+      "cmy": [
+       0,
+       0,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 72,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 46,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "neon": 0,
+    "why": "The Palace's cue 53 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "54",
+    "track": "bj-220",
+    "at": 91.0,
+    "T": 8076.0,
+    "real": false,
+    "label": "2:14:36 ? flashing blue and green",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 100,
+      "rgb": [
+       18,
+       42,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 100,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:6": {
+      "i": 100,
+      "cmy": [
+       78,
+       12,
+       52
+      ]
+     },
+     "g:7": {
+      "i": 100,
+      "rgb": [
+       22,
+       88,
+       48
+      ]
+     },
+     "g:8": {
+      "i": 70,
+      "rgb": [
+       12,
+       88,
+       35
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "neon": 0,
+    "fx": [
+     {
+      "on": "stage",
+      "kind": "strobe",
+      "col": "#37e07a",
+      "secs": 0,
+      "rate": 0.8
+     },
+     {
+      "on": "front",
+      "kind": "strobe",
+      "col": "#2f6bff",
+      "secs": 0,
+      "rate": 0.8
+     }
+    ],
+    "why": "The Palace's cue 54 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "55",
+    "track": "bj-220",
+    "at": 96.0,
+    "T": 8081.0,
+    "real": false,
+    "label": "2:14:41 ? snap to white",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 85,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 78,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 78,
+      "cmy": [
+       0,
+       0,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 78,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 50,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "neon": 0,
+    "why": "The Palace's cue 55 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "56",
+    "track": "bj-220",
+    "at": 107.0,
+    "T": 8092.0,
+    "real": false,
+    "label": "2:14:52 ? CONFETTI over the audience",
+    "time": {
+     "up": 0
+    },
+    "ch": {
+     "g:1": {
+      "i": 85,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 0
+     },
+     "g:4": {
+      "i": 0
+     },
+     "g:5": {
+      "i": 78,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:6": {
+      "i": 78,
+      "cmy": [
+       0,
+       0,
+       0
+      ]
+     },
+     "g:7": {
+      "i": 78,
+      "rgb": [
+       100,
+       100,
+       100
+      ]
+     },
+     "g:8": {
+      "i": 50,
+      "rgb": [
+       92,
+       94,
+       98
+      ]
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0,
+    "haze": 0.4,
+    "neon": 0,
+    "confetti": true,
+    "why": "The Palace's cue 56 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   },
+   {
+    "q": "57",
+    "track": "bj-220",
+    "at": 115.0,
+    "T": 8100.0,
+    "real": false,
+    "label": "2:15:00 ? curtain in, house to 15 behind it, the audio fades out",
+    "time": {
+     "up": 6
+    },
+    "ch": {
+     "g:1": {
+      "i": 80,
+      "rgb": [
+       75,
+       88,
+       54
+      ],
+      "focus": [
+       0,
+       7.4,
+       -2.2
+      ]
+     },
+     "g:2": {
+      "i": 0
+     },
+     "g:3": {
+      "i": 25,
+      "rgb": [
+       44,
+       62,
+       29
+      ]
+     },
+     "g:4": {
+      "i": 25,
+      "rgb": [
+       44,
+       62,
+       29
+      ]
+     },
+     "g:5": {
+      "i": 0
+     },
+     "g:6": {
+      "i": 0
+     },
+     "g:7": {
+      "i": 0
+     },
+     "g:8": {
+      "i": 0
+     },
+     "g:9": {
+      "i": 0
+     },
+     "g:10": {
+      "i": 0
+     },
+     "g:11": {
+      "i": 0
+     },
+     "g:12": {
+      "i": 0
+     },
+     "g:13": {
+      "i": 0
+     }
+    },
+    "house": 0.15,
+    "haze": 0.2,
+    "portal": {
+     "col": "#4fa8ff",
+     "lvl": 1
+    },
+    "neon": 0,
+    "audio": {
+     "fade": "act2",
+     "secs": 10
+    },
+    "houseAfterCurtain": true,
+    "why": "The Palace's cue 57 (plotBeetlejuice, gms-theater src/p5h.txt), levels and colours channel for channel through palaceMap."
+   }
+  ]
+ },
+ "notCarried": [
+  "The Palace's house rig (its 25 stage channels on its own battens and its two stage movers) is replaced by this one; every look keeps its levels and colours through palaceMap, but the beams fall from different places.",
+  "aimFrontAt: the Palace re-aimed its six front units per look (onto the cloth, onto DSR, onto the coffin). Carried as `focus` on the FOH LED units; LED washes with no pan/tilt in the engine will ignore it (the wiring job decides)."
+ ]
+}
