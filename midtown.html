@@ -34276,7 +34276,7 @@ function perfWarm() {
   renderer.setRenderTarget(PERF_WARM.rt || (PERF_WARM.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }))); const b = renderer.compileAsync(alb, camera, scene);   // (the albedo pass draws into a linear target: its programs keyed so)
   renderer.setRenderTarget(prevT);
   PERF_WARM.ms = performance.now() - t0;
-  Promise.all([a, b]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); requestRender(); });
+  Promise.all([a, b]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); requestRender(); if (BOOT.on) PERF.scan = 0; });   // (behind the loading screen the next pass at once: the one that finds nothing ends the wait)
 }
 // (THE EARLY BOOTH, by `go`: a warm-up pass has found nothing left to compile, and the queued textures are sent)
 function perfWarmReady() { return !!PERF_WARM.settled && !PERF_WARM.busy && !(PERF_WARM.texQ && PERF_WARM.texQ.length); }
@@ -34304,7 +34304,7 @@ function perfTick(dt, drew) {
   if (PERF.ema > PERF_SLOW && PERF.lite < 2) { if ((PERF.hi += dt) > 3) perfStep(PERF.lite + 1, `${(1 / PERF.ema).toFixed(0)} fps`); } else PERF.hi = 0;
   if (PERF.lite > 0 && PERF.ema + PERF.saved[PERF.lite] < PERF_SLOW * 0.85) { if ((PERF.lo += dt) > 6) perfStep(PERF.lite - 1, 'headroom'); } else PERF.lo = 0;
 }
-const PERF_API = { get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft() }, warm: perfWarmReady() }; },
+const PERF_API = { get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft(), marks: BOOT.marks }, warm: perfWarmReady() }; },
   auto: on => { PERF.auto = on === undefined ? !PERF.auto : !!on; if (!PERF.auto) perfUI(); return PERF.auto; }, step: n => { PERF.auto = false; return perfStep(n, 'by hand'); } };
 
 /* ---------------------------------------------------------------- THE START-UP (2026-12-21, the load pass; the owner: "Make the page
@@ -34365,6 +34365,7 @@ function bootTick(dt) {
   if (!BOOT.on) return;
   const now = performance.now(), raw = (now - BOOT.last) / 1000; BOOT.last = now; BOOT.t = (now - BOOT.t0) / 1000;
   const b = bootLeft(), busy = BOOT.busy = !!(b.files || b.linking || b.tex || b.warm);
+  { const K = BOOT.marks || (BOOT.marks = {}); for (const k of ['files', 'linking', 'tex', 'warm']) { if (b[k]) K[k] = null; else if (K[k] == null) K[k] = +BOOT.t.toFixed(1); } }   // (when each last came to nothing: MIDTOWN.perf.state.boot.marks)
   if (!PERF_WARM.busy && (PERF.scan -= dt) <= 0) { PERF.scan = 1; perfWarm(); }   // again and again till a pass finds nothing new
   // a calm frame: under BOOT.calm s, or under twice the median of the last 31 (a machine whose every frame is slow still settles)
   const H = BOOT.hist || (BOOT.hist = []); H.push(raw); if (H.length > 31) H.shift();

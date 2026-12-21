@@ -2876,3 +2876,36 @@ include the place a failure would show — the corridor behind the house, not on
   while it holds. And what is kept for a reload is the offset from before the hold, so a reload lands where the evening would be.
 - **Test a clock change with the clock injected, not by waiting**: `?clock=2026-12-21T23:59:40` on load, or
   `MIDTOWN.vanWezel.day.realNow('23:59:40')`; it runs on at 1× from there, so midnight comes in 20 real seconds.
+
+## From the load pass (2026-12-21; the owner: "Make the page load faster ... and cut the freeze when a new song starts")
+
+- **"The page is up" was not "the page is done".** The loading screen went at ~8 s, then the page froze by itself for ~10 s of
+  the next 10: The Understudy's scenery script was only asked for at the first frame, its 200 files after its build, then the
+  day, the actors, the dressing — each built in one frame as it came in, and the collision grid rebuilt for each (5 times,
+  0.2–1.1 s). The Van Wezel button pressed at once froze up to 24 s. Measure the first minute AFTER the loader with frames, not
+  the time to the loader (`tools/perf-load.py`: frames over 50/100/200 ms, and where their time went, by a CPU profile mapped onto
+  the long frames). THE START-UP now holds the loading screen until nothing is in flight, everything is warm, and frames run quiet.
+- **A quiet test must not depend on how fast this machine draws.** "No frame over 60 ms for a second" never came on a run with
+  the profiler on (every frame ~70 ms): the loader stayed its full 75 s. A frame is calm if it is under 60 ms OR under twice the
+  median of the last 31.
+- **A counter of loads in flight must leave out what has no resource-timing entry.** GLTFLoader fetches a model's embedded images
+  through `blob:` URLs — same origin by `new URL`, but no resource entry ever comes, so 84 "files" stayed in flight for ever. Count
+  http(s) only.
+- **The warm-up's "already done" key must carry what changes a program, and nothing that changes every frame.** A material patched
+  by THE WORKLIGHTS' 1 Hz scan, or flagged `forceSinglePass` by ONE PASS FOR SEE-THROUGH TWO-SIDED SURFACES, after the warm-up had
+  compiled it, is a NEW program (customProgramCacheKey, side / flipSided / doubleSided bits in the key) and was compiled in the frame
+  it was first seen (the Van Wezel's lobby dressing: 0.9 s on the first visit). The key now has `customProgramCacheKey()`, `side`
+  and the flag, and both scans run before each pass. Do not key by `material.version`: some materials bump it every frame and the
+  warm-up then never "finds nothing new".
+- **Three's `compileAsync` waits on one program per material** (`properties.get(material).currentProgram`): a material compiled in
+  two variants (skinned and plain, back and front) resolves when the last one is linked, not all. Check `renderer.info.programs`'
+  own `isReady()` instead.
+- **`vwCutBox` unindexed and copied, vertex by vertex into JS arrays, every mesh whose BOX met the cut — then threw it all away when
+  no triangle did** (1.5 s of the load). Test the triangles on the geometry as it is first.
+- **The collision grid's builder spent its time in closures, not maths.** `span(t, f)` with an arrow function a triangle, and
+  `Vector3.fromBufferAttribute().applyMatrix4()` a vertex: inlined (the same formula, the divide by w kept) it builds the same
+  arrays, bit for bit (hash-compared), in under half the time.
+- **Headless frames are not a person's frames.** The Claude Browser pane and a background tab run no or few frames; the measuring
+  stick is a fresh-profile headless Chrome with `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist` at 60 Hz (perf-load.py) or
+  uncapped (perf-walk.py). A fresh profile is a cold Chrome shader cache, but the NVIDIA driver's own cache (DXCache) is shared, so
+  a real first visit on another machine compiles slower than measured here.
