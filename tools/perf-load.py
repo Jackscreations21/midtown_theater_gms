@@ -64,14 +64,18 @@ class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
 # ---------------------------------------------------------------- a small CDP client (no packages)
 class CDP:
     def __init__(self, port):
-        for _ in range(400):
-            try: tabs = json.load(urllib.request.urlopen(f'http://127.0.0.1:{port}/json')); break
-            except Exception: time.sleep(0.1)
+        tabs, host = None, None
+        for _ in range(400):   # (Chrome listens on 127.0.0.1 or on [::1], run to run)
+            for h, hu in (('127.0.0.1', '127.0.0.1'), ('::1', '[::1]')):
+                try: tabs = json.load(urllib.request.urlopen(f'http://{hu}:{port}/json', timeout=3)); host = h; break
+                except Exception: pass
+            if tabs: break
+            time.sleep(0.1)
         page = next(t for t in tabs if t['type'] == 'page')
         path = page['webSocketDebuggerUrl'].split(f':{port}', 1)[1]
-        self.s = socket.create_connection(('127.0.0.1', port))
+        self.s = socket.create_connection((host, port))
         key = base64.b64encode(os.urandom(16)).decode()
-        self.s.sendall((f'GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
+        self.s.sendall((f'GET {path} HTTP/1.1\r\nHost: localhost:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
                         f'Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n').encode())
         buf = b''
         while b'\r\n\r\n' not in buf: buf += self.s.recv(4096)
@@ -114,17 +118,19 @@ class CDP:
 INIT = r"""
 (() => {
   const P = window.__pf = { t0: performance.now(), long: [], dts: [], gl: {}, cnt: {}, shown: 0, first: 0, act: 0, lastLoad: 0, scen: %SCEN%, win: %WIN%, done: false, drawn: 0 };
+  try { const x = sessionStorage.getItem('__pfx'); if (x && P.scen === 'cross') P.crossFrom = +x; } catch (e) {}
   let b = {}, last = 0;
   const tick = () => { const now = performance.now();
     if (last && P.shown && !P.done) { const dt = now - last; P.dts.push(dt); if (dt > 50) P.long.push([+(now - P.shown).toFixed(0), +dt.toFixed(1), b]); }
     b = {}; last = now;
-    if (!P.shown) { const l = document.getElementById('load'); if (l && l.hidden) { P.shown = now; } }
+    if (!P.shown) { const l = document.getElementById('load'), sc = document.getElementById('side-card'); if (l && l.hidden && !(sc && !sc.hidden)) { P.shown = now; P.shownWall = Date.now(); } }
     else if (!P.act && P.scen !== 'idle') { P.act = now; try {
-        if (P.scen === 'vw') document.getElementById('v-vanwezel').click();
+        if (P.scen === 'cross') { if (P.crossFrom) {} else { sessionStorage.setItem('__pfx', String(Date.now())); P.leaving = true; document.getElementById('v-vanwezel').click(); } }
+        else if (P.scen === 'vw') document.getElementById('v-vanwezel').click();
         else if (P.scen === 'booth') document.getElementById('v-vwbooth').click();
         else if (P.scen === 'play') window.MIDTOWN.show.play();
       } catch (e) { P.actErr = String(e); } }
-    if (P.shown && now - P.shown > P.win * 1000) P.done = true;
+    if (P.shown && !P.leaving && now - P.shown > P.win * 1000) P.done = true;
     requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   const cat = { linkProgram: 'link', compileShader: 'compile', getProgramParameter: 'wait', getShaderParameter: 'wait', getProgramInfoLog: 'wait', getShaderInfoLog: 'wait',
@@ -196,6 +202,11 @@ def run(args, scen, prof_dir, second=False, page='midtown.html'):
             longs: P.long.filter(l => l[1] > 100).slice(0, 40).map(([t, dt, b]) => [t, Math.round(dt), Object.fromEntries(Object.entries(b).filter(([k, v]) => v > 5).map(([k, v]) => [k, Math.round(v)]))]),
             lt: (P.lt || []).filter(l => l[1] > 100).slice(0, 40),
             longsAll: P.long.filter(l => l[1] > 100).map(l => [l[0], Math.round(l[1])]), shownAbs: P.shown, allLong: P.long.filter(l => l[1] > 100).map(l => [l[0] + P.shown, l[1]]), dclPerf: performance.getEntriesByType('navigation')[0].domContentLoadedEventStart, cnt: P.cnt, gl: Object.fromEntries(Object.entries(P.gl).map(([k, v]) => [k, Math.round(v)])), progs: prog, warmAt: warm, actErr: P.actErr || null,
+            rt: (() => { const R = performance.getEntriesByType('resource').filter(e => /^https?:/.test(e.name)); const sum = k => +(R.reduce((a, e) => a + (e[k] || 0), 0) / 1048576).toFixed(1);
+              const by = {}; for (const e of R) { const u = e.name.split('?')[0]; by[u] = (by[u] || 0) + 1; }
+              return { n: R.length, xfer: sum('transferSize'), dec: sum('decodedBodySize'), dup: Object.entries(by).filter(([u, n]) => n > 1).map(([u, n]) => [u.split('/').slice(-2).join('/'), n]).slice(0, 30) }; })(),
+            crossMs: P.crossFrom ? P.shownWall - P.crossFrom : null,
+            boot: (() => { try { const b = MIDTOWN.perf.state.boot; return { held: b.held, marks: b.marks, why: b.why }; } catch (e) { return null; } })(),
             tex: (P.cnt.texImage2D || 0) + (P.cnt.texStorage2D || 0) + (P.cnt.compressedTexImage2D || 0), links: P.cnt.linkProgram || 0,
             state: (() => { try { return { perf: MIDTOWN.perf.state.name, playing: MIDTOWN.show.state.playing, scen: !!(MIDTOWN.vanWezel.scenery && MIDTOWN.vanWezel.scenery.state) }; } catch (e) { return String(e); } })() }; })()""")
         # the last request, as ms from navigation start (approximately: the wall clock of this script)
@@ -294,7 +305,7 @@ def main():
                 P = run(args, scen, prof, args.second, page); P['tag'] = args.tag + ('' if page == 'midtown.html' else ':' + page); P['run'] = r
                 P['usable'] = max([P['shown']] + [P['shown'] + t for t, dt, *_ in P.get('longsAll', [])])   # the end of the last frame over 100 ms
                 with open(os.path.join(out, 'runs.jsonl'), 'a') as f: f.write(json.dumps(P) + '\n')
-                brief = {k: P.get(k) for k in ('tag', 'scen', 'shown', 'usable', 'warm', 'n50', 'n100', 'n200', 'ms100', 'ms200', 'worst', 'frames', 'req', 'mb', 'links', 'tex', 'progs', 'where')}
+                brief = {k: P.get(k) for k in ('tag', 'scen', 'crossMs', 'boot', 'rt', 'shown', 'usable', 'warm', 'n50', 'n100', 'n200', 'ms100', 'ms200', 'worst', 'frames', 'req', 'mb', 'links', 'tex', 'progs', 'where')}
                 print(json.dumps(brief), flush=True)
                 if args.diag: print(json.dumps({k: P.get(k) for k in ('longs', 'lt', 'gl', 'cnt', 'busy', 'prof', 'profApp', 'profLoad', 'groups', 'errs', 'state', 'actErr')}, indent=0)[:14000], flush=True)
                 elif P.get('errs') or P.get('actErr'): print('  errs:', P.get('errs'), P.get('actErr'), flush=True)

@@ -180,6 +180,9 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 [hidden] { display: none !important; }
 #load { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg); }
 #load div { display: grid; gap: 10px; width: min(320px, 80%); text-align: center; color: var(--muted); font: 12px var(--mono); }
+#loadstill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* the hall behind it (THE START-UP: bootStill) */
+#load.still::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(13,12,15,.25), rgba(13,12,15,.85) 80%); }
+#load.still > div { position: relative; z-index: 1; background: rgba(13,12,15,.78); padding: 12px 16px; border-radius: 6px; }
 #bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 #bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 #build { position: absolute; top: 12px; right: 12px; width: 250px; max-height: calc(100% - 24px); overflow: auto; background: rgba(23,21,27,.94); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 8px; font-size: 12px; }
@@ -19406,6 +19409,7 @@ function buildHouse2(src) {
   applyBright();
   cutBeams(house.scene);
   scene.add(house.scene);
+  await bootStill();                                         // THE START-UP: house 1's hall behind the progress line as soon as its model is in
   // Set: seated like the game does (p5i hamApplyModel) — centred on x, its lowest point on the deck —
   // then turned to face the house, because this house's upstage is +z.
   const root = set ? set.scene : new THREE.Group();
@@ -19625,19 +19629,22 @@ function vwCutBox(mesh, box, local = false) {
   }
   const src = g.index ? g.toNonIndexed() : g, P = src.attributes.position.array, names = Object.keys(src.attributes), n = src.attributes.position.count;
   const lx = B.min.x, hx = B.max.x, ly = B.min.y, hy = B.max.y, lz = B.min.z, hz = B.max.z;
-  const out = {}; for (const k of names) out[k] = [];
-  let touched = 0;
+  // (the second load pass: the triangles the box does not meet were copied a number at a time into JS arrays — the Carol
+  // Morsani's booth cuts its 10 MB model in 0.5 m strips, ~1 s of the load. Now the cut pieces are made as before, triangle by
+  // triangle, and the output is written once into a typed array: the runs of untouched triangles copied whole, each touched
+  // triangle's pieces put in its place. The same numbers in the same order, so the same geometry, bit for bit)
+  const pieces = []; let touched = 0;                          // [t, { name: [numbers] }] for each triangle the box meets, in order
   const vert = i => names.map(k => { const A = src.attributes[k], s = A.itemSize; return Array.from(A.array.subarray(i * s, i * s + s)); });
   const lerp = (p, q, t) => p.map((a, k) => a.map((x, c) => x + (q[k][c] - x) * t));
   const pi = names.indexOf('position');
   const planes = [[0, lx, -1], [0, hx, 1], [1, ly, -1], [1, hy, 1], [2, lz, -1], [2, hz, 1]];   // axis, value, outside side
-  const copy = i => { for (const k of names) { const A = src.attributes[k], s = A.itemSize; for (let c = 0; c < s; c++) out[k].push(A.array[i * s + c]); } };
   for (let t = 0; t < n; t += 3) {
     const o = t * 3;
     const x0 = Math.min(P[o], P[o + 3], P[o + 6]), x1 = Math.max(P[o], P[o + 3], P[o + 6]), y0 = Math.min(P[o + 1], P[o + 4], P[o + 7]), y1 = Math.max(P[o + 1], P[o + 4], P[o + 7]);
     const z0 = Math.min(P[o + 2], P[o + 5], P[o + 8]), z1 = Math.max(P[o + 2], P[o + 5], P[o + 8]);
-    if (x1 < lx || x0 > hx || y1 < ly || y0 > hy || z1 < lz || z0 > hz) { copy(t); copy(t + 1); copy(t + 2); continue; }
+    if (x1 < lx || x0 > hx || y1 < ly || y0 > hy || z1 < lz || z0 > hz) continue;
     touched++;
+    const piece = {}; for (const k of names) piece[k] = [];
     let inside = [vert(t), vert(t + 1), vert(t + 2)];
     for (const [ax, val, side] of planes) {                    // split by the plane: the outside part is kept, the inside part goes on
       const keep = [], go = [], m = inside.length;
@@ -19646,13 +19653,21 @@ function vwCutBox(mesh, box, local = false) {
         (dp > 0 ? keep : go).push(p);
         if ((dp > 0) !== (dq > 0)) { const x = lerp(p, q, dp / (dp - dq)); keep.push(x); go.push(x); }
       }
-      for (let i = 1; i + 1 < keep.length; i++) for (const v of [keep[0], keep[i], keep[i + 1]]) v.forEach((a, k) => out[names[k]].push(...a));
+      for (let i = 1; i + 1 < keep.length; i++) for (const v of [keep[0], keep[i], keep[i + 1]]) v.forEach((a, k) => piece[names[k]].push(...a));
       inside = go; if (inside.length < 3) break;
     }
+    pieces.push([t, piece]);
   }
   if (!touched) { if (src !== g) src.dispose(); return 0; }
   const ng = new THREE.BufferGeometry();
-  for (const k of names) { const A = src.attributes[k]; ng.setAttribute(k, new THREE.BufferAttribute(new A.array.constructor(out[k]), A.itemSize, A.normalized)); }
+  for (const k of names) {
+    const A = src.attributes[k], s = A.itemSize, arr = A.array;
+    let len = (n - 3 * touched) * s; for (const [, pc] of pieces) len += pc[k].length;
+    const out = new arr.constructor(len); let w = 0, from = 0;
+    for (const [t, pc] of pieces) { if (t > from) { out.set(arr.subarray(from * s, t * s), w); w += (t - from) * s; } out.set(pc[k], w); w += pc[k].length; from = t + 3; }
+    if (n > from) { out.set(arr.subarray(from * s, n * s), w); w += (n - from) * s; }
+    ng.setAttribute(k, new THREE.BufferAttribute(out, s, A.normalized));
+  }
   if (src !== g) src.dispose(); g.dispose(); mesh.geometry = ng; ng.computeBoundingBox(); ng.computeBoundingSphere();
   return touched;
 }
@@ -26466,6 +26481,17 @@ function undWalkSeg(pts, t0, spd, task) {
    MIDTOWN.vanWezel.scenery: { api, state, check(), stats } */
 const UND_SCEN = { snap: 20.9, fall: 1.2, reCollide: 0.02, lead: 8, walk: 1.4, catch: 2.2, wing: { sr: [88.6, 2.557, 7.0], sl: [65.4, 2.557, 7.0] }, rail: [61.4, 2.557, 8.5] };
 const USC = { api: null, loading: false, err: null, state: null, ip: -1, lastCol: -1, mats: null, kS: -1, kH: -1, crew: [], ms: 0, built: false };
+// THE PRE-SIZED TEXTURES (2026-12-21, the second load pass): assets/understudy/textures-s/manifest.json (tools/presize-textures.py)
+// lists every map of assets/understudy/ the page shrinks at load, already at that size. The scenery takes it (opts.presized), and
+// a model's maps (the scenery's and THE SHOW DRESS's, both drawn down to 256) come through UPRE.mgr: a GLTFLoader with it asks
+// for the pre-sized file instead of the 1k original. Not listed (a new model, a new map): the original, shrunk at load as before.
+const UPRE = { man: null, done: false, mgr: new THREE.LoadingManager() };
+UPRE.mgr.setURLModifier(u => { const M = UPRE.man, i = M ? u.indexOf('assets/understudy/models/') : -1; if (i < 0) return u;
+  const e = M.models && M.models[u.slice(i + 18)]; return e && e.f ? u.slice(0, i + 18) + e.f : u; });
+function upreLoad() {
+  if (UPRE.p) return UPRE.p;
+  return (UPRE.p = fetch('assets/understudy/textures-s/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { UPRE.man = j && j.v === 1 ? j : null; UPRE.done = true; }));
+}
 function undScenLoad() {
   if (USC.loading || !PRODUCTION || !PRODUCTION.scenery) return;
   USC.loading = true;
@@ -26476,7 +26502,7 @@ function undScenLoad() {
 function undScenBuild() {
   const t0 = performance.now();
   try {
-    USC.api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), renderer, realLights: 0, base: 'assets/understudy/' });
+    USC.api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(UPRE.mgr), renderer, realLights: 0, base: 'assets/understudy/', presized: UPRE.man });
   } catch (e) { USC.err = String(e.message || e); console.warn('scenery: build failed —', e); return; }
   const A = USC.api; A.group.position.set(77.0, VWS.deck, 0); A.group.name = 'understudy: scenery'; scene.add(A.group);
   { const dd = A.group.getObjectByName('dock-door'); if (dd) dd.userData.noCollide = true; }   // THE DOCK DOOR IN THE OVERTURE rolls it up and down: moving scenery is not a fixed surface
@@ -26561,7 +26587,7 @@ function undScenWant() {
 function undScenTick(dt) {
   if (!VW_NATIVE || !PRODUCTION.scenery) return false;
   if (!USC.loading) undScenLoad();
-  if (!USC.built) { if (USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) undScenBuild(); return false; }
+  if (!USC.built) { if (USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) { if (UPRE.done) undScenBuild(); else upreLoad(); } return false; }   // (its pre-sized maps' list first: a few kB, asked for at the start)
   if (!USC.ui) undSetUI();
   { const M = USC.man, C = UND_CURTAIN;                             // the Set buttons' own motion, off the frame's dt
     if (M && M.play && M.rev) { M.ip = Math.max(0, M.ip - dt / M.play); if (M.ip <= 0) { USC.man = null; USC.manName = null; USC.dirty = false; if (USC.markSet) USC.markSet(); } }   // "Reset the stage": the changeover backwards, then the clock's again on a clean stage
@@ -28834,7 +28860,8 @@ async function usdModel(id) {
     if (!USDS.manifest) USDS.manifest = fetch('assets/understudy/models/manifest.json').then(r => r.json());
     const man = await USDS.manifest, ent = man.assets.find(a => a.id === id);
     const file = ent && ent.file ? 'assets/understudy/' + ent.file : (/\//.test(id) ? `assets/understudy/models/${id}.glb` : `assets/understudy/models/${id}/${id}.gltf`);
-    const gl = await new Promise((res, rej) => new GLTFLoader().load(file, res, undefined, rej));
+    if (!UPRE.done) await upreLoad();                        // (THE PRE-SIZED TEXTURES: its maps at 256 already)
+    const gl = await new Promise((res, rej) => new GLTFLoader(UPRE.mgr).load(file, res, undefined, rej));
     const [scale, opt = {}] = USD_MODELS[id] || [1], root = gl.scene; root.updateMatrixWorld(true);
     const parts = [], box = new THREE.Box3();
     root.traverse(o => {
@@ -34798,7 +34825,7 @@ const SOUND_API = {
    MIDTOWN.theatre2.show = { state, play(), pause(), stop(), seek(t), item(i), load(), back(), check(), stateAt(t), d, api };
    MIDTOWN.theatre2.day = { state, times, people (empty: the crews, cast and audience walking in are a later job), at(when) }. */
 const T2_DAY = { curtain: 19 * 60, matinee: 13 * 60, matineeDays: [0, 6], open: 30, after: 15, jump: 0.25, stall: 90, people: [] };
-const T2_LOAD = { after: 2.0, probe: 60 };                   // s of frames after ready before a load may start; s between looks for missing recordings
+const T2_LOAD = { after: 2.0, probe: 60, dwell: 0.4 };       // s of frames after ready before a load may start; s between looks for missing recordings; s in Theatre 2 (no flight under way) before it loads
 // the set module's calls (assets/pembertons/scenery.js: its api, as built on branch heist on 2026-12-21) — the stand-in has the same
 const T2_CALLS = ['state', 'closing', 'dawn', 'train', 'trainOn', 'bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'elevatorBulb', 'toyChest', 'toy', 'toysAll', 'toyMotion', 'toysBow', 'parcels', 'snow', 'flashlight', 'clock', 'gladysRibbon'];
 const T2_STATES = ['open', 'closing', 'night', 'lamp', 'caught', 'alive', 'dawn', 'bows', 'blackout'];   // its looks: setState(name, k)
@@ -34963,7 +34990,11 @@ function t2Tick(dt) {
   T2S.prevPhase = ph.phase; T2S.perf = ph; T2S.P = ph.phase === 'show' ? ph.P : ph.phase === 'house' ? ph.P : ph.phase === 'after' ? ph.P : NaN;
   // the lazy load: the first time the camera is in Theatre 2 (never during the page's own load)
   if (ready) T2S.since += dt;
-  if (!T2S.loaded && !T2S.loading && BLD.where === 't2' && T2S.since >= T2_LOAD.after) t2Load();
+  // (the second load pass: ARRIVING, not passing through — the Van Wezel button's flight crosses Theatre 2's box for a few frames,
+  // and built The Heist's set and compiled its programs in the middle of the flight. Now the camera must be in Theatre 2 with no
+  // view's flight under way, for T2_LOAD.dwell s on end)
+  T2S.dwell = BLD.where === 't2' && !tween ? (T2S.dwell || 0) + dt : 0;
+  if (!T2S.loaded && !T2S.loading && BLD.where === 't2' && T2S.since >= T2_LOAD.after && T2S.dwell >= T2_LOAD.dwell) t2Load();
   if (!T2S.loaded) { t2UI(); return false; }
   // loaded: shown only from inside the Midtown block (nothing of it drawn or ticked from the Van Wezel or the street)
   const p = camera.position, vis = p.x > BLD_BLOCK[0] && p.x < BLD_BLOCK[1] && p.z > BLD_BLOCK[2] && p.z < BLD_BLOCK[3];
@@ -38437,7 +38468,21 @@ function bootPrefetch() {
   if (VW_NATIVE) urls.push('assets/understudy/anim/clips.json');
   for (const u of urls) fetch(u, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
   if (!P.set) for (const k of BUILD_TEX.maps) fetch(BUILD_TEX.dir + k + '.png', { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
-  if (VW_NATIVE && P.scenery) undScenLoad();                 // its script now (it only defines the builder; the build waits for the Van Wezel)
+  if (VW_NATIVE && P.scenery) { upreLoad(); undScenLoad(); }  // its script now (it only defines the builder; the build waits for the Van Wezel), and the list of its pre-sized maps
+}
+// (the second load pass) the hall, still, behind the loading screen's progress line as soon as house 1's model is in: one picture
+// from the first view (its programs and textures are the first view's own, so nothing is drawn twice), the screen made see-through,
+// and one frame for it to show before the houses are built (a load wait; a background tab, with no frames, goes on after 0.12 s)
+async function bootStill() {
+  try {
+    const [p, t] = VIEWS['v-back']; camera.position.set(...p); camera.lookAt(...t); camera.updateMatrixWorld();
+    renderer.render(scene, camera);
+    // (kept as a picture of its own: the canvas is cleared whenever the page's header grows while the houses are built)
+    const L = document.getElementById('load'), c2 = document.createElement('canvas'); c2.id = 'loadstill';
+    c2.width = renderer.domElement.width; c2.height = renderer.domElement.height; c2.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    L.prepend(c2); L.classList.add('still');
+  } catch (e) { return; }   // (nothing drawn: the plain card, as before)
+  await new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 120); });
 }
 function bootStart() {
   BOOT.on = true; BOOT.t = 0; BOOT.quiet = 0; BOOT.t0 = performance.now(); BOOT.last = BOOT.t0;
