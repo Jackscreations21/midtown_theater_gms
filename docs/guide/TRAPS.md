@@ -2927,3 +2927,6 @@ include the place a failure would show — the corridor behind the house, not on
   first opened; opened before the closing songs were found (or before he picked them), it never showed "Encore" and "Going home".
   `undDayJumpBtns()` rebuilds them whenever the moments' names change (checked each time the panel draws). Test it by loading with
   `assets/audio/local/` moved away, opening the panel, then handing the files in with `MIDTOWN.show.closingFiles([...File])`.
+- **A Skip lands at the moment a viewer can see, not when its cause starts.** "House lights on" landed at the head electrician's
+  walk's start (`UDAY.houseGo`): ~20 s of a dark hall while he climbed the crew way. It lands `UND_LIGHTS.skipLead` (2.5 s) before
+  he reaches the board (`UDAY.houseOn` − 3); the lights start 5.5 s after the click (measured: landing d −10572.0, houseOn −10566.5).

@@ -24936,7 +24936,7 @@ function undDayMoments() {                                          // [label, m
   const c = undDayCurtainMin(), L = undDayShowLen() || { a1: 1524, int: 900, a2: 1212, end: 3690 }, e = s => c + s / 60, U = UND.d && SHW.d ? Object.assign(uclTail(), { len: UND.d.items[UND.d.items.length - 1].seconds }) : { on: false, enc: false };
   // (2026-12-20: the stage reset moved from "Next morning", after the night, to the morning itself, after the crew arrive and the
   // house lights come on: THE MORNING RESET)
-  const lights = Number.isFinite(UDAY.houseGo) ? c + UDAY.houseGo / 60 : c - 178.8;
+  const lights = Number.isFinite(UDAY.houseOn) ? c + (UDAY.houseOn - 3 - UND_LIGHTS.skipLead) / 60 : c - 178.8;   // (2026-12-21: a few seconds before he reaches the board — houseOn is his arrival + 3 s at the faders; at his walk's start the Skip left 20 s of a dark hall)
   return [['Crew call', c - 180], ['House lights on', lights], ['Stage reset', c - UND_RESET.from], ['Lighting check', c - UND_DAYLX.checks[0].from + 0.3], ['Cast arrive', c - 90], ['Sound check', c - UND_DAYSND.band[0] + 0.2], ['Half-hour / house opens', c - 30], ['Places', c - 5],
     ['Curtain up', e(0.5)], ['Intermission', e(10 + L.a1 + 20)], ['Act Two', e(10 + L.a1 + L.int + 11)], ['Bows', e(undDayItemE('und-spoken-act2-scene6', 23.5))],
     ...(U.enc ? [['Encore', e(undDayItemE('und-spoken-act2-scene6', U.len + U.wiz + 1.5))]] : []), ...(U.on ? [['Going home', e(undDayItemE('und-spoken-act2-scene6', U.len + U.home + 0.5))]] : []),   // (THE CLOSING SONGS)
@@ -25723,7 +25723,7 @@ function undResetSpot(id) {
 // head electrician signs in and climbs THE CREW's way to the lighting board in the tech booth; the house lights come up (over `fade`
 // s, to `level`) when he reaches it (UDAY.houseOn: the day's second, from his compiled walk). Until then the hall is as the night
 // left it (undDayHouse at the night's end). A pure function of the day clock.
-const UND_LIGHTS = { who: 'lx-head', where: 'tech-booth-lighting', what: 'House lights on: up the crew way to the board, the house up, a check of the desk', fade: 4, level: 1 };
+const UND_LIGHTS = { who: 'lx-head', where: 'tech-booth-lighting', what: 'House lights on: up the crew way to the board, the house up, a check of the desk', fade: 4, level: 1, skipLead: 2.5 };   // skipLead: the Skip to "House lights on" lands this many s before he reaches the board
 function undScenWant() {
   if (USC.man) return USC.man;                                      // THE SET BY HAND (the header's Set buttons): a look held, or the changeover played, whatever the clock says
   if (USC.quick) return { s: 'intermission', ip: USC.quick.ip, rev: true };   // THE RESET BEFORE A PLAY on a stage the last show left (below)
