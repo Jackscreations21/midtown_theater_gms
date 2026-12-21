@@ -2,132 +2,462 @@
  "version": 1,
  "title": "The Heist at Pemberton's",
  "house": "theatre2",
- "note": "One act, no interval. Written from the script (a Claude Doc) on 2026-12-21. Song lengths are the measured takes (the sung takes are the same length); spoken items are estimates (see estimate). Times in cues are seconds from the item's start; a negative at counts back from the item's end.",
- "audioReady": false,
+ "note": "One act, no interval. Written by tools/pembertons-show.py from the recordings' index on 2026-12-21: every item is its real recording (clip = its measured length; tail = silent stage business after it), the in-song spoken lines are overlays on the songs' own vamps and stops, the sound effects are made in the page. Times in cues are seconds from the item's start; a negative at counts back from the item's end.",
+ "audioReady": true,
  "items": [
   {
-   "id": "hp-s1",
+   "id": "hp-s1a",
    "kind": "scene",
    "title": "Scene 1: Closing time",
-   "file": "assets/audio/pembertons/hp-s1-closing-time.mp3",
-   "seconds": 120.0,
-   "order": 10,
-   "estimate": "81 words (~32 s) + the announcement, the wrapping, the lights going out bank by bank, the three climbing out (~88 s)"
+   "file": "assets/audio/pembertons/hp-s1a-closing-time.mp3",
+   "clip": 63.223,
+   "seconds": 63.223,
+   "tail": 0.0,
+   "order": 10
   },
   {
    "id": "hp-01",
    "kind": "song",
    "title": "The Plan",
    "file": "assets/audio/pembertons/hp-01-the-plan.mp3",
-   "seconds": 176.9,
+   "clip": 176.92,
+   "seconds": 176.92,
+   "tail": 0.0,
+   "guide": "assets/audio/pembertons/hp-01-the-plan-guide.mp3",
+   "overlays": [
+    {
+     "file": "assets/audio/pembertons/hp-01-spoken-1.mp3",
+     "at": 50.65,
+     "clip": 1.709,
+     "gap": [
+      50.5,
+      53.7
+     ],
+     "note": "the 2-bar vamp \"nowyou\" (50.5-53.7): Marge, \"Now you.\""
+    }
+   ],
    "order": 20
   },
   {
-   "id": "hp-s2",
+   "id": "hp-s1b",
+   "kind": "scene",
+   "title": "Scene 1: the clunks",
+   "file": "assets/audio/pembertons/hp-s1b-after-the-plan.mp3",
+   "clip": 8.619,
+   "seconds": 8.619,
+   "tail": 0.0,
+   "sfx": [
+    {
+     "at": 0.0,
+     "sfx": "clunk",
+     "secs": 0.8,
+     "note": "CLUNK 1 of the time lock: the elevator, on the song's last snap",
+     "far": 0
+    },
+    {
+     "at": 1.2,
+     "sfx": "clunk",
+     "secs": 0.8,
+     "note": "CLUNK 2 of the time lock: from below",
+     "far": 1
+    },
+    {
+     "at": 2.5,
+     "sfx": "clunk",
+     "secs": 0.8,
+     "note": "CLUNK 3 of the time lock: far away",
+     "far": 2
+    }
+   ],
+   "order": 30
+  },
+  {
+   "id": "hp-s2a",
    "kind": "scene",
    "title": "Scene 2: Locked in",
-   "file": "assets/audio/pembertons/hp-s2-locked-in.mp3",
-   "seconds": 95.0,
-   "order": 30,
-   "estimate": "the end of The Plan's tag and 101 words (~45 s) + the clunks, the elevator button, the stairwell door and the window (~50 s)"
+   "file": "assets/audio/pembertons/hp-s2a-locked-in.mp3",
+   "clip": 39.601,
+   "seconds": 39.601,
+   "tail": 0.0,
+   "order": 40
   },
   {
    "id": "hp-02",
    "kind": "song",
    "title": "Locked In",
    "file": "assets/audio/pembertons/hp-02-locked-in.mp3",
-   "seconds": 160.7,
-   "order": 40
+   "clip": 160.68,
+   "seconds": 160.68,
+   "tail": 0.0,
+   "guide": "assets/audio/pembertons/hp-02-locked-in-guide.mp3",
+   "overlays": [
+    {
+     "file": "assets/audio/pembertons/hp-02-spoken-1.mp3",
+     "at": 54.6,
+     "clip": 6.959,
+     "gap": [
+      54.4,
+      62.4
+     ],
+     "note": "the dead stop \"stop\" (54.4-62.4, 5 bars of silence) after \"about midnight\": \"A what?\" / Opal"
+    },
+    {
+     "file": "assets/audio/pembertons/hp-02-spoken-2.mp3",
+     "at": 127.0,
+     "clip": 9.161,
+     "gap": [
+      126.8,
+      137.0
+     ],
+     "note": "the quiet vamp \"vamp\" (126.8-137.0): Marge, \"Then we'll be the only four people… We'll wave.\""
+    }
+   ],
+   "order": 50
   },
   {
-   "id": "hp-s3",
+   "id": "hp-s2b",
+   "kind": "scene",
+   "title": "Scene 2: Places",
+   "file": "assets/audio/pembertons/hp-s2b-places.mp3",
+   "clip": 9.781,
+   "seconds": 9.781,
+   "tail": 0.0,
+   "sfx": [
+    {
+     "at": 0.0,
+     "sfx": "door",
+     "secs": 1.0,
+     "note": "a distant door bangs, on the song's last note"
+    },
+    {
+     "at": 1.0,
+     "sfx": "keys",
+     "secs": 2.5,
+     "note": "a set of keys jingles, coming closer (a flashlight beam swings across the back windows)"
+    }
+   ],
+   "order": 60
+  },
+  {
+   "id": "hp-s3a",
    "kind": "scene",
    "title": "Scene 3: The night guard",
-   "file": "assets/audio/pembertons/hp-s3-the-night-guard.mp3",
-   "seconds": 115.0,
-   "order": 50,
-   "estimate": "69 words (~28 s) + the door, the keys, the beam, the hiding, Walter's entrance and sandwich (~87 s)"
+   "file": "assets/audio/pembertons/hp-s3a-the-night-guard.mp3",
+   "clip": 56.487,
+   "seconds": 56.487,
+   "tail": 0.0,
+   "sfx": [
+    {
+     "at": 50.1,
+     "sfx": "sneeze",
+     "secs": 0.8,
+     "note": "the bear sneezes"
+    }
+   ],
+   "order": 70
   },
   {
    "id": "hp-03",
    "kind": "song",
    "title": "Forty Years of Nights",
    "file": "assets/audio/pembertons/hp-03-forty-years-of-nights.mp3",
-   "seconds": 212.4,
-   "order": 60
+   "clip": 212.44,
+   "seconds": 212.44,
+   "tail": 0.0,
+   "guide": "assets/audio/pembertons/hp-03-forty-years-of-nights-guide.mp3",
+   "overlays": [
+    {
+     "file": "assets/audio/pembertons/hp-03-spoken-1.mp3",
+     "at": 165.8,
+     "clip": 4.333,
+     "gap": [
+      165.6,
+      171.4
+     ],
+     "note": "verse 6 bars 13-16 (165.6-172.0): the music box alone, \"Honest men are terribly slow, Gladys.\""
+    }
+   ],
+   "order": 80
   },
   {
-   "id": "hp-s4",
+   "id": "hp-s3b",
+   "kind": "scene",
+   "title": "Scene 3: He knows",
+   "file": "assets/audio/pembertons/hp-s3b-he-knows.mp3",
+   "clip": 21.319,
+   "seconds": 27.319,
+   "tail": 6.0,
+   "order": 90
+  },
+  {
+   "id": "hp-s4a",
    "kind": "scene",
    "title": "Scene 4: The safe",
-   "file": "assets/audio/pembertons/hp-s4-the-safe.mp3",
-   "seconds": 75.0,
-   "order": 70,
-   "estimate": "Walter's exit lines after his song and 50 words (~34 s) + the long silence, the office door opened, the clock striking two (~41 s)"
+   "file": "assets/audio/pembertons/hp-s4a-the-safe.mp3",
+   "clip": 29.359,
+   "seconds": 29.359,
+   "tail": 0.0,
+   "sfx": [
+    {
+     "at": 20.89,
+     "sfx": "clock",
+     "secs": 3.0,
+     "note": "somewhere in the store a clock strikes two (two strokes)",
+     "n": 2
+    }
+   ],
+   "order": 100
   },
   {
    "id": "hp-04",
    "kind": "song",
    "title": "Left Thirty-One",
    "file": "assets/audio/pembertons/hp-04-left-thirty-one.mp3",
+   "clip": 178.8,
    "seconds": 178.8,
-   "order": 80
+   "tail": 0.0,
+   "guide": "assets/audio/pembertons/hp-04-left-thirty-one-guide.mp3",
+   "overlays": [
+    {
+     "file": "assets/audio/pembertons/hp-04-spoken-1.mp3",
+     "at": 144.1,
+     "clip": 1.495,
+     "gap": [
+      144.0,
+      149.3
+     ],
+     "note": "section E bars 5-6, the soft vamp (144.0-149.3): Marge, \"It's what?\""
+    }
+   ],
+   "order": 110
   },
   {
-   "id": "hp-s5",
+   "id": "hp-s4b",
+   "kind": "scene",
+   "title": "Scene 4: The fruitcake",
+   "file": "assets/audio/pembertons/hp-s4b-the-fruitcake.mp3",
+   "clip": 27.881,
+   "seconds": 27.881,
+   "tail": 0.0,
+   "sfx": [
+    {
+     "at": 1.0,
+     "sfx": "creak",
+     "secs": 2.2,
+     "note": "the safe door swings open with a long creak"
+    },
+    {
+     "at": 18.77,
+     "sfx": "click",
+     "secs": 0.5,
+     "note": "the flashlight snaps on (click) from the stairwell door"
+    }
+   ],
+   "order": 120
+  },
+  {
+   "id": "hp-s5a",
    "kind": "scene",
    "title": "Scene 5: Caught",
-   "file": "assets/audio/pembertons/hp-s5-caught.mp3",
-   "seconds": 150.0,
-   "order": 90,
-   "estimate": "the safe opening after Left Thirty-One and 178 words (~87 s) + the CLUNK, the creak, the beam, the long thinking (~63 s)"
+   "file": "assets/audio/pembertons/hp-s5a-caught.mp3",
+   "clip": 97.461,
+   "seconds": 97.461,
+   "tail": 0.0,
+   "order": 130
   },
   {
    "id": "hp-05",
    "kind": "song",
    "title": "Inside Job",
    "file": "assets/audio/pembertons/hp-05-inside-job.mp3",
-   "seconds": 211.4,
-   "order": 100
+   "clip": 211.36,
+   "seconds": 211.36,
+   "tail": 0.0,
+   "guide": "assets/audio/pembertons/hp-05-inside-job-guide.mp3",
+   "overlays": [
+    {
+     "file": "assets/audio/pembertons/hp-05-spoken-1.mp3",
+     "at": 134.6,
+     "clip": 8.05,
+     "gap": [
+      134.4,
+      147.2
+     ],
+     "note": "the down vamp \"spoken\" (134.4-147.2, 8 quieter bars): Walter, Opal, Walter at the floor safe"
+    }
+   ],
+   "order": 140
   },
   {
-   "id": "hp-s6",
+   "id": "hp-s5b",
+   "kind": "scene",
+   "title": "Scene 5: The timer",
+   "file": "assets/audio/pembertons/hp-s5b-the-timer.mp3",
+   "clip": 7.916,
+   "seconds": 15.916,
+   "tail": 8.0,
+   "sfx": [
+    {
+     "at": 0.0,
+     "sfx": "truck",
+     "secs": 3.0,
+     "note": "on the button, somewhere below, the ice-cream truck starts up by itself and plays its tune"
+    }
+   ],
+   "order": 150
+  },
+  {
+   "id": "hp-s6a",
    "kind": "scene",
    "title": "Scene 6: Christmas morning",
-   "file": "assets/audio/pembertons/hp-s6-christmas-morning.mp3",
-   "seconds": 110.0,
-   "order": 110,
-   "estimate": "Dez's timer line and 86 words (~40 s) + the change to dawn and the parcels, the clock striking seven, the doors (~70 s)"
+   "file": "assets/audio/pembertons/hp-s6a-christmas-morning.mp3",
+   "clip": 61.227,
+   "seconds": 61.227,
+   "tail": 0.0,
+   "sfx": [
+    {
+     "at": 47.7,
+     "sfx": "clunk",
+     "secs": 7.2,
+     "note": "a clock strikes seven (seven strokes about 1.2 s apart; the seventh lands where CLUNK 1 starts)",
+     "far": 2
+    },
+    {
+     "at": 54.9,
+     "sfx": "clunk",
+     "secs": 0.8,
+     "note": "CLUNK 1 of the time lock: the elevator, on the seventh stroke",
+     "far": 0
+    },
+    {
+     "at": 56.1,
+     "sfx": "clunk",
+     "secs": 0.8,
+     "note": "CLUNK 2 of the time lock: from below",
+     "far": 1
+    },
+    {
+     "at": 57.4,
+     "sfx": "clunk",
+     "secs": 0.8,
+     "note": "CLUNK 3 of the time lock: far away",
+     "far": 2
+    }
+   ],
+   "order": 160
   },
   {
    "id": "hp-06",
    "kind": "song",
    "title": "Christmas Morning at Pemberton's",
    "file": "assets/audio/pembertons/hp-06-christmas-morning.mp3",
-   "seconds": 193.7,
-   "order": 120
+   "clip": 193.68,
+   "seconds": 193.68,
+   "tail": 0.0,
+   "guide": "assets/audio/pembertons/hp-06-christmas-morning-guide.mp3",
+   "overlays": [
+    {
+     "file": "assets/audio/pembertons/hp-06-spoken-1.mp3",
+     "at": 83.3,
+     "clip": 0.948,
+     "gap": [
+      83.25,
+      85.2
+     ],
+     "note": "verse 2 bar 8, the stop (83.2-85.2): Fitch, \"Which?\""
+    },
+    {
+     "file": "assets/audio/pembertons/hp-06-spoken-2.mp3",
+     "at": 143.35,
+     "clip": 2.562,
+     "gap": [
+      143.2,
+      147.1
+     ],
+     "note": "the parcels, bars 17-18 the soft vamp (143.2-147.1): Walter, \"I bought this flashlight.\""
+    }
+   ],
+   "order": 170
   },
   {
    "id": "hp-s7",
    "kind": "scene",
    "title": "The empty store",
-   "file": "assets/audio/pembertons/hp-s7-the-empty-store.mp3",
+   "file": null,
+   "clip": 0,
    "seconds": 50.0,
-   "order": 130,
-   "estimate": "no words: the doors close, the dial to L, the train, the toys' bow, the truck, the blackout (~50 s)"
+   "tail": 50.0,
+   "note": "no words and no recording: the doors close, the dial to L, the train, the toys' bow, the truck far below, the blackout",
+   "sfx": [
+    {
+     "at": 16.0,
+     "sfx": "chuff",
+     "secs": 8.0,
+     "note": "the toy train runs its loop"
+    },
+    {
+     "at": 36.0,
+     "sfx": "truck",
+     "secs": 7.0,
+     "far": 1,
+     "note": "from far below, faintly, an ice-cream truck plays its tune and drives away"
+    }
+   ],
+   "order": 180
   },
   {
    "id": "hp-07",
    "kind": "song",
    "title": "Bows: The Plan (reprise)",
    "file": "assets/audio/pembertons/hp-07-bows-reprise.mp3",
-   "seconds": 68.5,
-   "order": 140
+   "clip": 68.48,
+   "seconds": 68.48,
+   "tail": 0.0,
+   "guide": "assets/audio/pembertons/hp-07-bows-reprise-guide.mp3",
+   "sfx": [
+    {
+     "at": 8.0,
+     "sfx": "ding",
+     "secs": 1.2,
+     "note": "Fitch"
+    },
+    {
+     "at": 15.0,
+     "sfx": "ding",
+     "secs": 1.2,
+     "note": "Opal"
+    },
+    {
+     "at": 22.0,
+     "sfx": "ding",
+     "secs": 1.2,
+     "note": "Dez"
+    },
+    {
+     "at": 29.0,
+     "sfx": "ding",
+     "secs": 1.2,
+     "note": "Marge"
+    },
+    {
+     "at": 36.0,
+     "sfx": "ding",
+     "secs": 1.2,
+     "note": "Walter"
+    },
+    {
+     "at": 42.8,
+     "sfx": "ding",
+     "secs": 1.2,
+     "note": "nobody"
+    }
+   ],
+   "order": 190
   }
  ],
  "cues": [
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "state",
    "args": [
@@ -137,14 +467,14 @@
    "note": "the store open for business, everything lit and gleaming"
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "train",
    "rate": 0.1,
    "note": "the train running round its loop"
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "snow",
    "args": [
@@ -152,7 +482,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "bearHead",
    "args": [
@@ -160,7 +490,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "officeDoor",
    "args": [
@@ -168,7 +498,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "safeDoor",
    "args": [
@@ -176,7 +506,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "throne",
    "args": [
@@ -184,7 +514,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "rug",
    "args": [
@@ -192,7 +522,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "floorSafe",
    "args": [
@@ -200,7 +530,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "elevator",
    "args": [
@@ -208,7 +538,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toysAll",
    "args": [
@@ -216,7 +546,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toysBow",
    "args": [
@@ -224,7 +554,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "parcels",
    "args": [
@@ -232,7 +562,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toyChest",
    "args": [
@@ -240,7 +570,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "gladysRibbon",
    "args": [
@@ -248,7 +578,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "floorDial",
    "args": [
@@ -256,7 +586,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "elevatorBulb",
    "args": [
@@ -264,7 +594,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "flashlight",
    "args": [
@@ -274,7 +604,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "clock",
    "args": [
@@ -283,16 +613,16 @@
    "note": "the time clock by the elevator: 8:45 pm"
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0.5,
    "call": "clock",
    "args": [
     21.0
    ],
-   "fade": 118
+   "fade": 62
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toy",
    "args": [
@@ -301,7 +631,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toy",
    "args": [
@@ -310,7 +640,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toy",
    "args": [
@@ -319,7 +649,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toyMotion",
    "args": [
@@ -328,7 +658,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toyMotion",
    "args": [
@@ -337,7 +667,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toyMotion",
    "args": [
@@ -346,7 +676,7 @@
    ]
   },
   {
-   "item": "hp-s1",
+   "item": "hp-s1a",
    "at": 0,
    "call": "toyMotion",
    "args": [
@@ -355,27 +685,27 @@
    ]
   },
   {
-   "item": "hp-s1",
-   "at": 45,
+   "item": "hp-s1a",
+   "at": 19.6,
    "call": "state",
    "args": [
     "closing",
     1
    ],
-   "fade": 16,
+   "fade": 5.0,
    "note": "the lights go out bank by bank, front to back"
   },
   {
-   "item": "hp-s1",
-   "at": 56,
+   "item": "hp-s1a",
+   "at": 19.6,
    "call": "train",
    "rate": 0,
-   "fade": 6,
+   "fade": 4.5,
    "note": "the train slows and stops"
   },
   {
-   "item": "hp-s1",
-   "at": 61,
+   "item": "hp-s1a",
+   "at": 24.6,
    "call": "state",
    "args": [
     "night",
@@ -384,42 +714,43 @@
    "note": "the blue night lights and the tree"
   },
   {
-   "item": "hp-s1",
-   "at": 70,
+   "item": "hp-s1a",
+   "at": 24.7,
    "call": "toyChest",
    "args": [
     1
    ],
-   "fade": 1.2,
-   "note": "the lid of a toy chest lifts: Opal climbs out"
+   "fade": 1.0,
+   "note": "the lid of the toy chest lifts: Opal climbs out"
   },
   {
-   "item": "hp-s1",
-   "at": 72,
+   "item": "hp-s1a",
+   "at": 25.3,
    "call": "bearHead",
    "args": [
     1
    ],
-   "fade": 1.5,
+   "fade": 1.4,
    "note": "the bear's head tips back: Dez looks out"
   },
   {
-   "item": "hp-s1",
-   "at": 82,
+   "item": "hp-s1a",
+   "at": 27.6,
    "call": "toyChest",
    "args": [
     0
    ],
-   "fade": 1
+   "fade": 0.9
   },
   {
-   "item": "hp-s1",
-   "at": 96,
+   "item": "hp-s1a",
+   "at": 41.6,
    "call": "bearHead",
    "args": [
     0
    ],
-   "fade": 1.5
+   "fade": 1.2,
+   "note": "Dez out of the bear (38.2-42.2): the head back"
   },
   {
    "item": "hp-01",
@@ -433,84 +764,67 @@
    "note": "a wind-up soldier turns its head to watch; nobody sees it"
   },
   {
-   "item": "hp-s2",
-   "at": 0,
-   "call": "clock",
-   "args": [
-    21.25
-   ]
-  },
-  {
-   "item": "hp-s2",
-   "at": 0.5,
-   "call": "clock",
-   "args": [
-    21.4
-   ],
-   "fade": 94
-  },
-  {
-   "item": "hp-s2",
-   "at": 1,
+   "item": "hp-s1b",
+   "at": 0.0,
    "call": "floorDial",
    "args": [
     0
    ],
-   "fade": 2.5,
+   "fade": 2.8,
    "note": "the CLUNKs: the time lock takes the dial to L"
   },
   {
-   "item": "hp-s2",
-   "at": 1,
+   "item": "hp-s1b",
+   "at": 0.0,
    "call": "elevatorBulb",
    "args": [
     "red"
    ]
   },
   {
-   "item": "hp-s2",
-   "at": 30,
+   "item": "hp-s2a",
+   "at": 0,
+   "call": "clock",
+   "args": [
+    21.33
+   ]
+  },
+  {
+   "item": "hp-s2a",
+   "at": 0.5,
+   "call": "clock",
+   "args": [
+    21.5
+   ],
+   "fade": 40
+  },
+  {
+   "item": "hp-s2a",
+   "at": 0,
    "call": "toyMotion",
    "args": [
     "soldiers",
     0
    ],
-   "fade": 1
+   "fade": 1.0
   },
   {
    "item": "hp-02",
-   "at": 88,
+   "at": 94.6,
    "call": "train",
-   "rate": 0.125,
-   "note": "the train starts by itself"
+   "rate": 0.171,
+   "note": "the train starts by itself (dance bar 13)"
   },
   {
    "item": "hp-02",
-   "at": 96,
+   "at": 100.45,
    "call": "train",
    "rate": 0,
-   "note": "one loop, and stops"
+   "note": "one loop, and stops (bar 17: they stare)"
   },
   {
-   "item": "hp-s3",
-   "at": 0,
-   "call": "clock",
-   "args": [
-    23.95
-   ]
-  },
-  {
-   "item": "hp-s3",
-   "at": 0.5,
-   "call": "clock",
-   "args": [
-    24.0
-   ],
-   "fade": 114
-  },
-  {
-   "item": "hp-s3",
-   "at": 3,
+   "item": "hp-s2b",
+   "at": 1.0,
    "call": "flashlight",
    "args": [
     "stairwell-door",
@@ -520,38 +834,48 @@
    "note": "a beam swings across the back windows"
   },
   {
-   "item": "hp-s3",
-   "at": 8,
+   "item": "hp-s2b",
+   "at": 2.2,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "window-measure@3.4",
+    "centre@3.6",
+    true
+   ]
+  },
+  {
+   "item": "hp-s2b",
+   "at": 3.4,
+   "call": "flashlight",
+   "args": [
+    "stairwell-door",
+    "centre@3.6",
     false
    ]
   },
   {
-   "item": "hp-s3",
-   "at": 10,
-   "call": "toyChest",
-   "args": [
-    1
-   ],
-   "fade": 0.6,
-   "note": "Opal folds herself back into the toy chest"
-  },
-  {
-   "item": "hp-s3",
-   "at": 11,
+   "item": "hp-s2b",
+   "at": 5.0,
    "call": "bearHead",
    "args": [
     1
    ],
-   "fade": 0.8,
+   "fade": 0.6,
    "note": "Dez dives into the bear"
   },
   {
-   "item": "hp-s3",
-   "at": 13,
+   "item": "hp-s2b",
+   "at": 5.0,
+   "call": "toyChest",
+   "args": [
+    1
+   ],
+   "fade": 0.5,
+   "note": "Opal folds herself back into the toy chest"
+  },
+  {
+   "item": "hp-s2b",
+   "at": 7.6,
    "call": "toyChest",
    "args": [
     0
@@ -559,8 +883,8 @@
    "fade": 0.6
   },
   {
-   "item": "hp-s3",
-   "at": 14,
+   "item": "hp-s2b",
+   "at": 8.0,
    "call": "bearHead",
    "args": [
     0
@@ -568,76 +892,94 @@
    "fade": 0.8
   },
   {
-   "item": "hp-s3",
-   "at": 22,
+   "item": "hp-s3a",
+   "at": 0,
+   "call": "clock",
+   "args": [
+    23.97
+   ]
+  },
+  {
+   "item": "hp-s3a",
+   "at": 0.5,
+   "call": "clock",
+   "args": [
+    24.0
+   ],
+   "fade": 56
+  },
+  {
+   "item": "hp-s3a",
+   "at": 0.3,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "centre",
+    "bear-front@1.6",
     true
    ],
-   "note": "Walter comes in: the beam over the bear, the chest, the mannequins, the present"
+   "note": "Walter comes in: the beam over the bear"
   },
   {
-   "item": "hp-s3",
-   "at": 26,
+   "item": "hp-s3a",
+   "at": 1.3,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "bear-front",
+    "toy-chest-front@0.5",
     true
    ]
   },
   {
-   "item": "hp-s3",
-   "at": 29,
+   "item": "hp-s3a",
+   "at": 2.2,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "toy-chest-front",
+    "mannequin-fifth@1.2",
     true
    ]
   },
   {
-   "item": "hp-s3",
-   "at": 32,
+   "item": "hp-s3a",
+   "at": 3.0,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "mannequin-fifth",
+    "present-by-counter@1.0",
     true
-   ]
+   ],
+   "note": "he stops on the present; considers it"
   },
   {
-   "item": "hp-s3",
-   "at": 35,
+   "item": "hp-s3a",
+   "at": 4.6,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "present-by-counter",
+    "centre@0.2",
     true
-   ]
+   ],
+   "note": "moves on"
   },
   {
-   "item": "hp-s3",
-   "at": 40,
-   "call": "flashlight",
-   "args": [
-    "stairwell-door",
-    "rocking-horse-push",
-    true
-   ]
-  },
-  {
-   "item": "hp-s3",
-   "at": 48,
+   "item": "hp-s3a",
+   "at": 13.0,
    "call": "flashlight",
    "args": [
     "throne-seat",
     "rocking-horse-push",
     false
    ],
-   "note": "he sits on the throne with his sandwich"
+   "note": "he sits on the throne with his sandwich: the torch off"
+  },
+  {
+   "item": "hp-03",
+   "at": 0.5,
+   "call": "clock",
+   "args": [
+    24.1
+   ],
+   "fade": 211
   },
   {
    "item": "hp-03",
@@ -671,18 +1013,18 @@
   },
   {
    "item": "hp-03",
-   "at": 100,
+   "at": 108.0,
    "call": "toyMotion",
    "args": [
     "horse",
     0.7
    ],
    "fade": 0.6,
-   "note": "he gives the rocking horse a push"
+   "note": "he gives the rocking horse a push (v4)"
   },
   {
    "item": "hp-03",
-   "at": 100.6,
+   "at": 108.6,
    "call": "toyMotion",
    "args": [
     "horse",
@@ -692,7 +1034,7 @@
   },
   {
    "item": "hp-03",
-   "at": 101.2,
+   "at": 109.2,
    "call": "toyMotion",
    "args": [
     "horse",
@@ -702,7 +1044,7 @@
   },
   {
    "item": "hp-03",
-   "at": 101.8,
+   "at": 109.8,
    "call": "toyMotion",
    "args": [
     "horse",
@@ -712,7 +1054,7 @@
   },
   {
    "item": "hp-03",
-   "at": 102.4,
+   "at": 110.4,
    "call": "toyMotion",
    "args": [
     "horse",
@@ -722,22 +1064,13 @@
   },
   {
    "item": "hp-03",
-   "at": 103.0,
+   "at": 111.0,
    "call": "toyMotion",
    "args": [
     "horse",
     0
    ],
    "fade": 0.6
-  },
-  {
-   "item": "hp-03",
-   "at": 0.5,
-   "call": "clock",
-   "args": [
-    24.1
-   ],
-   "fade": 211
   },
   {
    "item": "hp-03",
@@ -768,45 +1101,8 @@
    ]
   },
   {
-   "item": "hp-s4",
-   "at": 13,
-   "call": "toyChest",
-   "args": [
-    1
-   ],
-   "fade": 0.8,
-   "note": "after he goes, Opal out of the chest"
-  },
-  {
-   "item": "hp-s4",
-   "at": 16,
-   "call": "toyChest",
-   "args": [
-    0
-   ],
-   "fade": 0.8
-  },
-  {
-   "item": "hp-s4",
-   "at": 24,
-   "call": "clock",
-   "args": [
-    25.92
-   ],
-   "note": "two in the morning (the time skips with the scene change)"
-  },
-  {
-   "item": "hp-s4",
-   "at": 24.5,
-   "call": "clock",
-   "args": [
-    26.02
-   ],
-   "fade": 50
-  },
-  {
-   "item": "hp-s4",
-   "at": 26,
+   "item": "hp-s3b",
+   "at": -5.5,
    "call": "officeDoor",
    "args": [
     1
@@ -815,8 +1111,17 @@
    "note": "the office door stands open: the green safe"
   },
   {
-   "item": "hp-s4",
-   "at": 27,
+   "item": "hp-s3b",
+   "at": -5.0,
+   "call": "clock",
+   "args": [
+    25.97
+   ],
+   "note": "two in the morning (the time skips with the change)"
+  },
+  {
+   "item": "hp-s3b",
+   "at": -3.0,
    "call": "state",
    "args": [
     "lamp",
@@ -825,8 +1130,18 @@
    "note": "one tight pool of lamplight on the safe"
   },
   {
+   "item": "hp-s4a",
+   "at": 21.0,
+   "call": "clock",
+   "args": [
+    26.0
+   ],
+   "fade": 1.2,
+   "note": "the clock strikes two"
+  },
+  {
    "item": "hp-04",
-   "at": 36,
+   "at": 36.3,
    "call": "toy",
    "args": [
     "dollshouse",
@@ -836,7 +1151,7 @@
   },
   {
    "item": "hp-04",
-   "at": 69,
+   "at": 68.5,
    "call": "toy",
    "args": [
     "train",
@@ -846,7 +1161,7 @@
   },
   {
    "item": "hp-04",
-   "at": 132,
+   "at": 132.0,
    "call": "toy",
    "args": [
     "star",
@@ -856,38 +1171,38 @@
   },
   {
    "item": "hp-04",
-   "at": -2.8,
+   "at": 174.65,
    "call": "toysAll",
    "args": [
     1
    ],
    "fade": 0.3,
-   "note": "'Eight.' A deep CLUNK: every toy lights up at once"
+   "note": "'Eight.' (F bar 6, beat 3) a deep CLUNK: every toy lights up at once"
   },
   {
-   "item": "hp-s5",
-   "at": 3,
+   "item": "hp-s4b",
+   "at": 1.0,
    "call": "safeDoor",
    "args": [
     1
    ],
-   "fade": 3,
+   "fade": 2.2,
    "note": "the safe door swings open with a long creak"
   },
   {
-   "item": "hp-s5",
-   "at": 38,
+   "item": "hp-s4b",
+   "at": 18.77,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "safe-kneel@1.1",
+    "office-crowd-3@1.2",
     true
    ],
-   "note": "a beam snaps on and pins all four against the safe"
+   "note": "the beam snaps on and pins all four against the safe"
   },
   {
-   "item": "hp-s5",
-   "at": 38,
+   "item": "hp-s4b",
+   "at": 18.77,
    "call": "state",
    "args": [
     "caught",
@@ -895,15 +1210,46 @@
    ]
   },
   {
-   "item": "hp-s5",
-   "at": 118,
+   "item": "hp-s5a",
+   "at": 12.86,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "safe-kneel@1.1",
+    "office-crowd-1@1.2",
+    true
+   ],
+   "note": "the beam stops on Fitch"
+  },
+  {
+   "item": "hp-s5a",
+   "at": 16.0,
+   "call": "flashlight",
+   "args": [
+    "stairwell-door",
+    "office-crowd-3@1.2",
+    true
+   ]
+  },
+  {
+   "item": "hp-s5a",
+   "at": 57.2,
+   "call": "flashlight",
+   "args": [
+    "stairwell-door",
+    "office-crowd-3@1.2",
     false
    ],
    "note": "he switches off the flashlight"
+  },
+  {
+   "item": "hp-s5a",
+   "at": 57.4,
+   "call": "state",
+   "args": [
+    "night",
+    0
+   ],
+   "note": "the torch off: the blue night lights"
   },
   {
    "item": "hp-05",
@@ -914,6 +1260,23 @@
     0
    ],
    "note": "the whole department alive in colour: every toy lit, chasing lights round the grotto"
+  },
+  {
+   "item": "hp-05",
+   "at": 0,
+   "call": "clock",
+   "args": [
+    27.9
+   ]
+  },
+  {
+   "item": "hp-05",
+   "at": 0.5,
+   "call": "clock",
+   "args": [
+    28.0
+   ],
+   "fade": 210
   },
   {
    "item": "hp-05",
@@ -1012,7 +1375,7 @@
     1
    ],
    "fade": 3,
-   "note": "Dez and Fitch slide the red throne aside"
+   "note": "Dez and Fitch slide the red throne aside (shoutB)"
   },
   {
    "item": "hp-05",
@@ -1035,43 +1398,8 @@
    "note": "three clicks on three brass hits (147.2); the door lifts: golden light pours up"
   },
   {
-   "item": "hp-05",
-   "at": 0,
-   "call": "clock",
-   "args": [
-    27.9
-   ]
-  },
-  {
-   "item": "hp-05",
-   "at": 0.5,
-   "call": "clock",
-   "args": [
-    28.0
-   ],
-   "fade": 210
-  },
-  {
-   "item": "hp-s6",
-   "at": 10,
-   "call": "clock",
-   "args": [
-    30.6
-   ],
-   "note": "nearly seven"
-  },
-  {
-   "item": "hp-s6",
-   "at": 10.5,
-   "call": "clock",
-   "args": [
-    31.0
-   ],
-   "fade": 88
-  },
-  {
-   "item": "hp-s6",
-   "at": 10,
+   "item": "hp-s5b",
+   "at": 8.3,
    "call": "throne",
    "args": [
     0
@@ -1080,8 +1408,8 @@
    "note": "nearly seven: the throne back, the parcels piled"
   },
   {
-   "item": "hp-s6",
-   "at": 10,
+   "item": "hp-s5b",
+   "at": 8.3,
    "call": "rug",
    "args": [
     0
@@ -1089,8 +1417,8 @@
    "fade": 4
   },
   {
-   "item": "hp-s6",
-   "at": 10,
+   "item": "hp-s5b",
+   "at": 8.3,
    "call": "floorSafe",
    "args": [
     0
@@ -1098,8 +1426,8 @@
    "fade": 4
   },
   {
-   "item": "hp-s6",
-   "at": 10,
+   "item": "hp-s5b",
+   "at": 8.3,
    "call": "toysAll",
    "args": [
     0
@@ -1107,35 +1435,8 @@
    "fade": 4
   },
   {
-   "item": "hp-s6",
-   "at": 10,
-   "call": "toy",
-   "args": [
-    "dollshouse",
-    false
-   ]
-  },
-  {
-   "item": "hp-s6",
-   "at": 10,
-   "call": "toy",
-   "args": [
-    "train",
-    false
-   ]
-  },
-  {
-   "item": "hp-s6",
-   "at": 10,
-   "call": "toy",
-   "args": [
-    "star",
-    false
-   ]
-  },
-  {
-   "item": "hp-s6",
-   "at": 10,
+   "item": "hp-s5b",
+   "at": 8.3,
    "call": "parcels",
    "args": [
     1
@@ -1143,19 +1444,92 @@
    "fade": 6
   },
   {
-   "item": "hp-s6",
-   "at": 12,
+   "item": "hp-s5b",
+   "at": 8.3,
+   "call": "safeDoor",
+   "args": [
+    0
+   ],
+   "fade": 3
+  },
+  {
+   "item": "hp-s5b",
+   "at": 8.3,
+   "call": "officeDoor",
+   "args": [
+    0
+   ],
+   "fade": 3
+  },
+  {
+   "item": "hp-s5b",
+   "at": 8.3,
+   "call": "toy",
+   "args": [
+    "dollshouse",
+    false
+   ]
+  },
+  {
+   "item": "hp-s5b",
+   "at": 8.3,
+   "call": "toy",
+   "args": [
+    "train",
+    false
+   ]
+  },
+  {
+   "item": "hp-s5b",
+   "at": 8.3,
+   "call": "toy",
+   "args": [
+    "star",
+    false
+   ]
+  },
+  {
+   "item": "hp-s5b",
+   "at": 8.3,
+   "call": "state",
+   "args": [
+    "dawn",
+    0
+   ],
+   "note": "the windows blue before the dawn"
+  },
+  {
+   "item": "hp-s5b",
+   "at": 8.3,
+   "call": "clock",
+   "args": [
+    30.6
+   ],
+   "note": "nearly seven"
+  },
+  {
+   "item": "hp-s5b",
+   "at": 8.8,
+   "call": "clock",
+   "args": [
+    30.98
+   ],
+   "fade": 60
+  },
+  {
+   "item": "hp-s6a",
+   "at": 0,
    "call": "state",
    "args": [
     "dawn",
     0.35
    ],
-   "fade": 90,
+   "fade": 58,
    "note": "the windows turn from blue to rose"
   },
   {
-   "item": "hp-s6",
-   "at": 99,
+   "item": "hp-s6a",
+   "at": 54.9,
    "call": "elevatorBulb",
    "args": [
     "green"
@@ -1163,17 +1537,25 @@
    "note": "the seventh stroke: CLUNK, the red bulb goes green"
   },
   {
-   "item": "hp-s6",
-   "at": 99,
+   "item": "hp-s6a",
+   "at": 54.9,
+   "call": "clock",
+   "args": [
+    31.0
+   ]
+  },
+  {
+   "item": "hp-s6a",
+   "at": 54.9,
    "call": "floorDial",
    "args": [
     4
    ],
-   "fade": 3
+   "fade": 2.5
   },
   {
-   "item": "hp-s6",
-   "at": 103,
+   "item": "hp-s6a",
+   "at": 58.2,
    "call": "elevator",
    "args": [
     1
@@ -1194,7 +1576,7 @@
   },
   {
    "item": "hp-06",
-   "at": 92,
+   "at": 86.0,
    "call": "gladysRibbon",
    "args": [
     1
@@ -1204,13 +1586,13 @@
   },
   {
    "item": "hp-06",
-   "at": 112,
+   "at": 112.3,
    "call": "parcels",
    "args": [
     0
    ],
-   "fade": 35,
-   "note": "they load the parcels into the elevator"
+   "fade": 30,
+   "note": "they load the parcels into the elevator (the parcels section)"
   },
   {
    "item": "hp-06",
@@ -1339,6 +1721,14 @@
    "at": 0,
    "call": "train",
    "rate": 0.1
+  },
+  {
+   "item": "hp-07",
+   "at": 0,
+   "call": "gladysRibbon",
+   "args": [
+    0
+   ]
   },
   {
    "item": "hp-07",
@@ -1568,5 +1958,5 @@
    "fade": 2
   }
  ],
- "seconds": 1917.4
+ "seconds": 1689.234
 }

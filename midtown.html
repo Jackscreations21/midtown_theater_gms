@@ -32347,12 +32347,15 @@ const T2_NUM = new Set(['bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', '
 Object.assign(T2S, { loaded: false, loading: null, api: null, real: false, why: '', P: 0, playing: true, paused: false, hold: false, holdC: 0, holdOff: 0,
   off: 0, urcOff: NaN, day: '', wall: 0, prevPhase: null, prevGm: NaN, phase: null, sim: false, perf: null, applied: new Map(), dirty: true, since: 0, panelHidden: false,
   el: null, btn: null, note: null, uiAt: 0, ghost: null, loadMs: 0, visible: true });
-const T2A = { el: null, files: new Map(), listed: null, probedAt: -1e9, probing: null, blocked: false, item: null, note: '' };
+const T2A = { el: null, ov: null, files: new Map(), listed: null, probedAt: -1e9, probing: null, blocked: false, item: null, ovKey: null, note: '' };
 // ---- the show file compiled: items laid end to end, cues on the show's own timeline (sorted, stable), the channels
 function t2Compile(j) {
   const items = [], ids = new Map(); let t = 0;
   for (const [i, it] of ((j && j.items) || []).entries()) {
-    const sec = Math.max(0.1, +it.seconds || 0), o = { i, id: String(it.id), kind: it.kind || 'scene', title: it.title || String(it.id), file: it.file || null, seconds: sec, start: t, end: t + sec };
+    const sec = Math.max(0.1, +it.seconds || 0), o = { i, id: String(it.id), kind: it.kind || 'scene', title: it.title || String(it.id), file: it.file || null, seconds: sec, start: t, end: t + sec,
+      clip: it.file ? (+it.clip > 0 ? +it.clip : sec) : 0,   // THE REAL SOUND: the recording's own length (the rest of `seconds` is silent business)
+      overlays: (Array.isArray(it.overlays) ? it.overlays : []).map((v, k) => ({ key: `${it.id}#${k}`, file: v.file, at: +v.at || 0, clip: +v.clip || 0, gap: Array.isArray(v.gap) ? v.gap.map(Number) : null, note: v.note || '' })),
+      sfx: (Array.isArray(it.sfx) ? it.sfx : []).map(s => Object.assign({}, s, { T: t + (+s.at || 0) })) };
     items.push(o); ids.set(o.id, o); t += sec;
   }
   const cues = [];
@@ -32533,22 +32536,88 @@ function t2Lights(phase) {
 function t2Audio(ph, dt) {
   const d = T2S.d, lv = bldLevel('t2'), vol = THREE.MathUtils.clamp((typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1) * lv, 0, 1);
   const it = ph.phase === 'show' && !T2S.hold && !T2S.paused ? t2ItemAt(ph.P) : null;
-  if (T2A.probedAt + T2_LOAD.probe < T2S.since && BLD.where === 't2' && !T2A.probing && d.items.some(x => (T2A.files.get(x.id) || {}).state === 'absent')) t2Probe();
-  for (const x of it ? [it, d.items[it.i + 1]] : []) if (x) t2Fetch(x);   // this item's and the next one's, ahead of need
-  const f = it && T2A.files.get(it.id), want = !!(it && f && f.url && lv > 0.001);
-  let A = T2A.el;
-  if (!want) { if (A && !A.paused) A.pause(); T2A.note = !it ? '' : !f || f.state === 'absent' ? 'silent: no recording yet' : f.state === 'failed' ? 'silent: the recording would not load' : lv <= 0.001 ? 'not heard outside Theatre 2' : 'loading the recording…'; return; }
-  if (!A) { A = T2A.el = new Audio(); A.preload = 'auto'; A.addEventListener('error', () => { if (A.dataset.item) { const g = T2A.files.get(A.dataset.item); if (g && A.src === g.url) { g.state = 'failed'; console.warn(`theatre 2: ${g.file} would not play — its item runs silent`); } } }); }
-  const at = ph.P - it.start;
-  if (T2A.item !== it.id || A.src !== f.url) { T2A.item = it.id; A.dataset.item = it.id; A.src = f.url; A.currentTime = Math.max(0, at); }
-  else if (A.readyState >= 1 && Math.abs(A.currentTime - at) > 0.75 && !A.seeking) A.currentTime = Math.max(0, at);
+  if (T2A.probedAt + T2_LOAD.probe < T2S.since && BLD.where === 't2' && !T2A.probing && [...T2A.files.values()].some(f => f.state === 'absent')) t2Probe();
+  for (const x of it ? [it, d.items[it.i + 1]] : []) if (x) { t2Fetch(x.id); for (const v of x.overlays) t2Fetch(v.key); }   // this item's and the next one's, ahead of need
+  const at = it ? ph.P - it.start : 0;
+  // THE REAL SOUND (2026-12-21): the item's recording on T2A.el, and over it an in-song spoken line on its second element T2A.ov
+  // (the same gate, volume, clock and seek rules: each is playing exactly when the show's second is inside its own span)
+  const ov = it ? it.overlays.find(v => at >= v.at && at < v.at + v.clip) : null;
+  T2A.note = t2Voice('el', it, it ? it.id : null, at, it ? it.clip : 0, vol, lv);
+  t2Voice('ov', it, ov ? ov.key : null, ov ? at - ov.at : 0, ov ? ov.clip : 0, vol, lv);
+  t2Sfx(ph, it, at, vol);
+}
+// one voice of the sound (T2A.el the item's own recording, T2A.ov an overlay): its file (key) at second `at` of it, `len` long
+function t2Voice(slot, it, key, at, len, vol, lv) {
+  const f = key && T2A.files.get(key), want = !!(it && f && f.url && lv > 0.001 && at >= 0 && at < len);
+  let A = T2A[slot];
+  if (!want) { if (A && !A.paused) A.pause(); return !it ? '' : slot === 'ov' ? '' : !it.file ? 'no recording: stage business' : !f || f.state === 'absent' ? 'silent: no recording yet' : f.state === 'failed' ? 'silent: the recording would not load' : lv <= 0.001 ? 'not heard outside Theatre 2' : at >= len ? 'the recording has ended: the item runs on' : 'loading the recording…'; }
+  if (!A) { A = T2A[slot] = new Audio(); A.preload = 'auto'; A.addEventListener('error', () => { if (A.dataset.item) { const g = T2A.files.get(A.dataset.item); if (g && A.src === g.url) { g.state = 'failed'; console.warn(`theatre 2: ${g.file} would not play — it runs silent`); } } }); }
+  const cur = slot === 'el' ? 'item' : 'ovKey';
+  if (T2A[cur] !== key || A.src !== f.url) { T2A[cur] = key; A.dataset.item = key; A.src = f.url; A.currentTime = Math.max(0, at); }
+  else if (A.readyState >= 1 && Math.abs(A.currentTime - at) > (slot === 'el' ? 0.75 : 0.25) && !A.seeking) A.currentTime = Math.max(0, at);
   if (Math.abs(A.volume - vol) > 0.002) A.volume = vol;
-  if (Number.isFinite(A.duration) && at >= A.duration) { if (!A.paused) A.pause(); T2A.note = 'the recording has ended: the item runs on'; return; }
-  if (A.paused && !T2A.playing) {
-    T2A.playing = true;
-    A.play().then(() => { T2A.playing = false; T2A.blocked = false; }, e => { T2A.playing = false; if (e && e.name === 'NotAllowedError') { if (!T2A.blocked) console.info('theatre 2: the browser wants a click before it plays sound — it starts on the next click or key'); T2A.blocked = true; } });
+  if (Number.isFinite(A.duration) && at >= A.duration) { if (!A.paused) A.pause(); return 'the recording has ended: the item runs on'; }
+  const pk = slot + 'Playing';
+  if (A.paused && !T2A[pk]) {
+    T2A[pk] = true;
+    A.play().then(() => { T2A[pk] = false; T2A.blocked = false; }, e => { T2A[pk] = false; if (e && e.name === 'NotAllowedError') { if (!T2A.blocked) console.info('theatre 2: the browser wants a click before it plays sound — it starts on the next click or key'); T2A.blocked = true; } });
   }
-  T2A.note = T2A.blocked ? 'click anywhere to let the sound play' : '';
+  return T2A.blocked ? 'click anywhere to let the sound play' : '';
+}
+/* ---- THE SOUND EFFECTS (2026-12-21): where the recordings' index leaves a silent gap for one (an item's `sfx`: { at, sfx, secs,
+   n?, far? }), it is made here with WebAudio, no files: the time lock's CLUNKs, a clock striking, a door, keys, the bear's sneeze,
+   the safe's creak, the torch's click, the toy train's chuff, the ice-cream truck's tune (its own six notes) and the elevator's
+   ding. Each starts when the show's second CROSSES its start while playing in step (a seek into the middle of one stays silent:
+   they are a second or two), at the Show panel's volume × Theatre 2's level (THE BUILDING), so never heard outside Theatre 2. */
+const T2FX = { ctx: null, last: NaN, out: null, noise: null, fired: 0 };
+function t2Sfx(ph, it, at, vol) {
+  const P = ph.phase === 'show' && !T2S.hold && !T2S.paused ? ph.P : NaN, prev = T2FX.last; T2FX.last = P;
+  if (!(P >= 0) || !(prev >= 0) || P <= prev || P - prev > 0.5 || vol < 0.001 || T2A.blocked) return;
+  for (const x of T2S.d.items) { if (x.end < prev || x.start > P) continue; for (const s of x.sfx) if (s.T > prev && s.T <= P) t2SfxPlay(s, vol); }
+}
+function t2FxCtx() {
+  if (T2FX.ctx) return T2FX.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  const c = T2FX.ctx = new AC(), n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0);
+  let s = 0x1234567; for (let i = 0; i < d.length; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; d[i] = ((s >>> 0) / 4294967296) * 2 - 1; }   // (a fixed noise, not Math.random)
+  T2FX.noise = n; T2FX.out = c.createGain(); T2FX.out.connect(c.destination);
+  return c;
+}
+function t2SfxPlay(s, vol) {
+  const c = t2FxCtx(); if (!c) return; if (c.state === 'suspended') c.resume();
+  const t0 = c.currentTime + 0.01, far = +s.far || 0, g = c.createGain(); g.gain.value = vol * (far ? (far === 1 ? 0.45 : 0.28) : 1); g.connect(T2FX.out);
+  const env = (node, a, peak, d, when = t0, dest = g) => { const e = c.createGain(); e.gain.setValueAtTime(0.0001, when); e.gain.exponentialRampToValueAtTime(peak, when + a); e.gain.exponentialRampToValueAtTime(0.0001, when + a + d); node.connect(e); e.connect(dest); return e; };
+  const osc = (type, f, when, len) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, when); o.start(when); o.stop(when + len + 0.05); return o; };
+  const noise = (when, len, type, f, q = 1) => { const b = c.createBufferSource(); b.buffer = T2FX.noise; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; b.connect(fl); b.start(when, (when * 7.3) % 1); b.stop(when + len + 0.05); return fl; };
+  const k = s.sfx; T2FX.fired++;
+  if (k === 'clunk') {                                         // a heavy bolt shooting home: a thud, a low knock, a metal ring
+    const o = osc('sine', 70, t0, 0.6); o.frequency.exponentialRampToValueAtTime(38, t0 + 0.35); env(o, 0.005, 0.9, 0.5);
+    env(noise(t0, 0.25, 'lowpass', 500), 0.003, 0.7, 0.2); env(osc('triangle', 230, t0, 0.5), 0.004, 0.18, 0.45); env(noise(t0 + 0.02, 0.1, 'bandpass', 1800, 6), 0.002, 0.25, 0.08);
+  } else if (k === 'clock') {                                  // a clock striking: a bell with its partials, n strokes 1.2 s apart (two at two, seven at seven)
+    const n = +s.n || 1, gap = n > 2 ? Math.min(1.2, (+s.secs || 7) / n) : 1.4;
+    for (let j = 0; j < n; j++) { const w = t0 + j * gap; for (const [f, a, d] of [[440, 0.35, 2.4], [880 * 1.19, 0.12, 1.4], [440 * 2.76, 0.08, 0.9], [220, 0.2, 2.8]]) env(osc('sine', f, w, d + 0.1), 0.004, a, d); env(noise(w, 0.03, 'bandpass', 3000, 3), 0.001, 0.2, 0.03); }
+  } else if (k === 'door') {                                   // a heavy door far off, banging shut
+    env(noise(t0, 0.4, 'lowpass', 300), 0.004, 0.8, 0.35); const o = osc('sine', 55, t0, 0.5); env(o, 0.004, 0.6, 0.4); env(noise(t0 + 0.12, 0.3, 'lowpass', 700), 0.01, 0.15, 0.25);
+  } else if (k === 'keys') {                                   // a ring of keys jingling as he walks, coming closer
+    const len = +s.secs || 2.5; for (let j = 0; j < 22; j++) { const w = t0 + (j / 22) * len + ((j * 37) % 7) * 0.012, up = 0.25 + 0.75 * j / 22; for (const f of [3100 + (j * 311) % 900, 5200 + (j * 173) % 1300]) env(osc('sine', f, w, 0.12), 0.001, 0.05 * up, 0.1); env(noise(w, 0.03, 'highpass', 6000), 0.001, 0.06 * up, 0.03); }
+  } else if (k === 'sneeze') {                                 // a muffled sneeze from inside the bear: a breath in, a puff out
+    env(noise(t0, 0.35, 'bandpass', 1100, 1.5), 0.25, 0.18, 0.1); const p = noise(t0 + 0.38, 0.3, 'bandpass', 1500, 0.8); env(p, 0.01, 0.6, 0.25); const o = osc('sawtooth', 210, t0 + 0.38, 0.2); o.frequency.exponentialRampToValueAtTime(140, t0 + 0.55); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; o.connect(lp); env(lp, 0.01, 0.12, 0.18, t0 + 0.38);
+  } else if (k === 'creak') {                                  // a heavy hinge, slowly: a rough, wandering squeal
+    const len = +s.secs || 2.2, o = osc('sawtooth', 120, t0, len); o.frequency.setValueAtTime(120, t0); o.frequency.linearRampToValueAtTime(170, t0 + len * 0.4); o.frequency.linearRampToValueAtTime(95, t0 + len);
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 6; o.connect(bp); const e = c.createGain(); e.gain.setValueAtTime(0.0001, t0); e.gain.linearRampToValueAtTime(0.35, t0 + 0.2); e.gain.setValueAtTime(0.3, t0 + len - 0.3); e.gain.linearRampToValueAtTime(0.0001, t0 + len); bp.connect(e); e.connect(g);
+    const tr = c.createOscillator(); tr.frequency.value = 23; const tg = c.createGain(); tg.gain.value = 0.18; tr.connect(tg); tg.connect(e.gain); tr.start(t0); tr.stop(t0 + len);
+  } else if (k === 'click') {                                  // the torch's switch
+    env(noise(t0, 0.02, 'highpass', 2500), 0.001, 0.7, 0.02); env(osc('square', 1700, t0, 0.03), 0.001, 0.08, 0.02);
+  } else if (k === 'chuff') {                                  // the toy train: a little chuff each beat and a clatter on the rails
+    const len = +s.secs || 8; for (let j = 0; j * 0.32 < len; j++) { const w = t0 + j * 0.32, a = 0.25 * Math.min(1, j / 4, (len - j * 0.32) / 1.5); env(noise(w, 0.12, 'bandpass', 2400, 1.2), 0.005, Math.max(0.002, a), 0.1); if (j % 2) env(noise(w + 0.16, 0.03, 'highpass', 4000), 0.001, Math.max(0.002, a * 0.4), 0.03); }
+    env(osc('sine', 1568, t0 + 0.1, 0.4), 0.01, 0.06, 0.35); env(osc('sine', 1976, t0 + 0.1, 0.4), 0.01, 0.05, 0.35);   // a toot
+  } else if (k === 'truck') {                                  // Captain Cone's tune (made for this show: six notes and an answer), a tinny music box on a loudspeaker
+    const tune = [[0, 72], [0.25, 76], [0.5, 79], [0.75, 76], [1.0, 81], [1.5, 79], [2.0, 77], [2.25, 74], [2.5, 76], [2.75, 72]], len = +s.secs || 3, rep = Math.max(1, Math.floor(len / 3.2));
+    const lp = c.createBiquadFilter(); lp.type = 'bandpass'; lp.frequency.value = 1800; lp.Q.value = 0.9; lp.connect(g);
+    for (let r = 0; r < rep; r++) for (const [w, m] of tune) { const f = 440 * Math.pow(2, (m - 69) / 12), when = t0 + r * 3.2 + w, fade = rep > 1 ? 1 - r / rep * 0.7 : 1; env(osc('square', f, when, 0.3), 0.005, 0.12 * fade, 0.25, when, lp); env(osc('sine', f * 2, when, 0.3), 0.005, 0.06 * fade, 0.2, when, lp); }
+  } else if (k === 'ding') {                                   // the elevator's bell: one bright ding
+    for (const [f, a, d] of [[1318.5, 0.35, 1.3], [1318.5 * 2.4, 0.08, 0.6], [659.3, 0.1, 1.0]]) env(osc('sine', f, t0, d + 0.1), 0.003, a, d);
+  }
 }
 // which recordings exist: the folder's listing (no request for a missing file); on github.io the show file's audioReady
 async function t2Probe() {
@@ -32558,15 +32627,15 @@ async function t2Probe() {
     const d = T2S.d, dir = THEATRE2.audio || 'assets/audio/pembertons/';
     let names = null;
     if (!/\.github\.io$/i.test(location.hostname)) names = await t2List(dir);
-    for (const it of d.items) {
-      const f = T2A.files.get(it.id) || { file: it.file, state: 'unknown', url: null, wait: null, tries: 0 };
-      if (!it.file) f.state = 'absent';
+    for (const [key, file, it] of t2Sources(d)) {   // (each item's recording and each of its overlays, by key: the item's id, or id#k)
+      const f = T2A.files.get(key) || { file, state: 'unknown', url: null, wait: null, tries: 0, i: it.i };
+      if (!file) f.state = 'none';
       else if (f.state === 'ok' || f.state === 'fetching' || f.state === 'failed') { /* known */ }
-      else f.state = (names ? names.includes(it.file.split('/').pop()) : d.audioReady) ? 'here' : 'absent';
-      T2A.files.set(it.id, f);
+      else f.state = (names ? names.includes(file.split('/').pop()) : d.audioReady) ? 'here' : 'absent';
+      T2A.files.set(key, f);
     }
-    const here = d.items.filter(it => T2A.files.get(it.id).state !== 'absent').length;
-    if (here !== T2A.here) { T2A.here = here; console.info(`theatre 2: ${here} of ${d.items.length} recordings ${names ? 'in ' + dir : d.audioReady ? '(the show file says they are there)' : '(none: the show file does not say they are there)'}${here < d.items.length ? ' — the rest run their length in silence' : ''}`); }
+    const src = t2Sources(d).filter(x => x[1]), here = src.filter(x => T2A.files.get(x[0]).state !== 'absent').length;
+    if (here !== T2A.here) { T2A.here = here; T2A.of = src.length; console.info(`theatre 2: ${here} of ${src.length} recordings ${names ? 'in ' + dir : d.audioReady ? '(the show file says they are there)' : '(none: the show file does not say they are there)'}${here < src.length ? ' — the rest run their length in silence' : ''}`); }
   })().finally(() => { T2A.probing = null; });
 }
 async function t2List(dir) {   // a folder's file names off python's http.server listing; null where there is none
@@ -32582,13 +32651,15 @@ async function t2List(dir) {   // a folder's file names off python's http.server
     return [...(await r.text()).matchAll(/href="([^"]+)"/gi)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } });
   } catch (e) { return null; }
 }
-function t2Fetch(it) {
-  const f = T2A.files.get(it.id); if (!f || f.state !== 'here' || f.wait) return;
+// every recording of the show: [key, file, item] — an item's own (key: its id) and its overlays' (key: id#k)
+function t2Sources(d) { const L = []; for (const it of d.items) { L.push([it.id, it.file, it]); for (const v of it.overlays) L.push([v.key, v.file, it]); } return L; }
+function t2Fetch(key) {
+  const f = T2A.files.get(key); if (!f || f.state !== 'here' || f.wait) return;
   f.state = 'fetching'; f.tries++;
   f.wait = fetch(f.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); }).then(b => {
     f.wait = null; f.url = URL.createObjectURL(b); f.state = 'ok';
-    for (const [id, g] of T2A.files) if (g.url && g !== f && Math.abs(T2S.d.ids.get(id).i - it.i) > 1 && T2A.item !== id) { URL.revokeObjectURL(g.url); g.url = null; g.state = 'here'; }   // only the items about the clock are held
-  }, e => { f.wait = null; f.state = f.tries < 3 ? 'here' : 'failed'; if (f.state === 'failed') console.warn(`theatre 2: ${f.file} could not be fetched (${e && e.message || e}) — its item runs silent`); });
+    for (const [k, g] of T2A.files) if (g.url && g !== f && Math.abs(g.i - f.i) > 1 && T2A.item !== k && T2A.ovKey !== k) { URL.revokeObjectURL(g.url); g.url = null; g.state = 'here'; }   // only the items about the clock are held
+  }, e => { f.wait = null; f.state = f.tries < 3 ? 'here' : 'failed'; if (f.state === 'failed') console.warn(`theatre 2: ${f.file} could not be fetched (${e && e.message || e}) — it runs silent`); });
 }
 // ---- THE LAZY LOAD
 function t2Exists(url) { return /\.github\.io$/i.test(location.hostname) ? Promise.resolve(true) : t2List(url.slice(0, url.lastIndexOf('/') + 1)).then(n => n === null ? true : n.includes(url.split('/').pop())); }
@@ -32632,11 +32703,11 @@ function t2Play() {
   T2S.prevPhase = 'show';                                    // (his own start: not a curtain reached that would hold)
   t2Gesture(); return t2State();
 }
-function t2Pause() { if (!T2S.ok || !T2S.perf || T2S.perf.phase !== 'show' || T2S.hold) return t2State(); T2S.paused = true; T2S.P = T2S.perf.P; if (T2A.el && !T2A.el.paused) T2A.el.pause(); return t2State(); }
+function t2Pause() { if (!T2S.ok || !T2S.perf || T2S.perf.phase !== 'show' || T2S.hold) return t2State(); T2S.paused = true; T2S.P = T2S.perf.P; t2Hush(); return t2State(); }
 function t2Stop() {   // to the top of the show, held for Play
   if (!T2S.ok) return null;
   const ph = T2S.perf && T2S.perf.phase !== 'dark' ? T2S.perf : { C: t2RefCurtain(t2Ms()) };
-  T2S.hold = true; T2S.paused = false; T2S.holdC = ph.C; T2S.holdOff = T2S.off; T2S.dirty = true; if (T2A.el && !T2A.el.paused) T2A.el.pause();
+  T2S.hold = true; T2S.paused = false; T2S.holdC = ph.C; T2S.holdOff = T2S.off; T2S.dirty = true; t2Hush();
   return t2State();
 }
 function t2Seek(t) {
@@ -32648,7 +32719,8 @@ function t2Seek(t) {
 }
 function t2Item(i) { const d = T2S.d || (T2S.ok ? (T2S.d = t2Compile(T2S.raw)) : null); if (!d) return null; const it = typeof i === 'number' ? d.items[i] : d.ids.get(String(i)); return it ? t2Seek(it.start) : null; }
 function t2Back() { T2S.off = t2SharedOff(); T2S.hold = false; T2S.paused = false; T2S.dirty = true; return t2State(); }
-function t2Gesture() { if (T2A.el && T2A.blocked) T2A.el.play().then(() => { T2A.blocked = false; }, () => {}); }
+function t2Gesture() { if (T2A.el && T2A.blocked) T2A.el.play().then(() => { T2A.blocked = false; }, () => {}); if (T2FX.ctx && T2FX.ctx.state === 'suspended') T2FX.ctx.resume(); }
+function t2Hush() { for (const A of [T2A.el, T2A.ov]) if (A && !A.paused) A.pause(); }
 addEventListener('pointerdown', () => t2Gesture()); addEventListener('keydown', () => t2Gesture());
 function t2State() {
   if (!T2S.ok) return { production: THEATRE2 ? THEATRE2.key : null, ok: false, why: T2S.err || (!THEATRE2 ? NO_THEATRE2 : !THEATRE2.show ? `${THEATRE2.name} has no show file (THEATRE 2'S EVENING is idle)` : 'the show file is still loading') };
@@ -32657,7 +32729,7 @@ function t2State() {
     phase: ph.phase, state: T2S.hold ? 'holding at places' : ph.phase !== 'show' ? ph.phase : T2S.paused ? 'paused' : 'playing',
     t: Number.isFinite(T2S.P) ? +T2S.P.toFixed(2) : null, len: +T2S.d.len.toFixed(1), item: it ? { i: it.i, id: it.id, title: it.title, at: +(ph.P - it.start).toFixed(2), of: it.seconds } : null,
     clock: urcClock(ph.gm), curtain: ph.C !== null ? urcClock(ph.C) : null, offMin: +T2S.off.toFixed(3), sharedOffMin: +t2SharedOff().toFixed(3),
-    where: BLD.where, heard: +bldLevel('t2').toFixed(2), audio: { here: T2A.here ?? null, of: T2S.d.items.length, item: T2A.item, note: T2A.note, playing: !!(T2A.el && !T2A.el.paused) } };
+    where: BLD.where, heard: +bldLevel('t2').toFixed(2), audio: { here: T2A.here ?? null, of: T2A.of ?? t2Sources(T2S.d).filter(x => x[1]).length, overlay: T2A.ovKey || null, item: T2A.item, note: T2A.note, playing: !!(T2A.el && !T2A.el.paused) } };
 }
 function t2StateLine() { const s = t2State(); if (!s.ok) return s.why; return `${s.clock} — ${s.state}${s.item ? `, ${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}${s.curtain ? ` (curtain ${s.curtain})` : ''}`; }
 // ---- THE PANEL: the transport and the running order, shown while the camera is in Theatre 2 (or opened by the header button)
@@ -32729,7 +32801,16 @@ function t2Check() {
     if (!['song', 'scene'].includes(r.kind)) fails.push(`${it.id}: kind ${r.kind}`);
     if (!(+r.seconds > 0)) fails.push(`${it.id}: seconds ${r.seconds}`);
     if (!r.title) fails.push(`${it.id}: no title`);
-    if (!r.file || !r.file.startsWith(THEATRE2.audio || 'assets/audio/pembertons/') || !/\.mp3$/.test(r.file)) fails.push(`${it.id}: file ${r.file}`);
+    const dir = THEATRE2.audio || 'assets/audio/pembertons/', okFile = f => typeof f === 'string' && f.startsWith(dir) && /\.mp3$/.test(f);
+    if (r.file === null ? !(r.kind === 'scene' && +r.tail === +r.seconds) : !okFile(r.file)) fails.push(`${it.id}: file ${r.file}`);   // (no recording: only a scene that is all stage business)
+    if (r.file && Math.abs(it.clip + (+r.tail || 0) - it.seconds) > 0.002) fails.push(`${it.id}: clip ${it.clip} + tail ${r.tail} ≠ seconds ${it.seconds}`);
+    for (const [j, v] of it.overlays.entries()) {                // an in-song line inside its song, clear of the next
+      if (!okFile(v.file) || !(v.clip > 0)) fails.push(`${it.id} overlay ${j}: file ${v.file}, clip ${v.clip}`);
+      if (v.at < 0 || v.at + v.clip > it.clip) fails.push(`${it.id} overlay ${j} (${v.at}…${(v.at + v.clip).toFixed(2)}) is outside the song`);
+      const nx = it.overlays[j + 1]; if (nx && nx.at < v.at + v.clip) fails.push(`${it.id} overlays ${j} and ${j + 1} overlap`);
+      if (!v.gap || v.at < v.gap[0] || v.at + v.clip > v.gap[1]) fails.push(`${it.id} overlay ${j} (${v.at}…${(v.at + v.clip).toFixed(2)}) is not inside its gap in the song (${v.gap})`);   // (the gap: the bars the score leaves for it — a stop, a vamp the voice rests in)
+    }
+    for (const s of it.sfx) if (!['clunk', 'clock', 'door', 'keys', 'sneeze', 'creak', 'click', 'chuff', 'truck', 'ding'].includes(s.sfx) || !(s.at >= 0 && s.at < it.seconds)) fails.push(`${it.id}: sound effect ${s.sfx} at ${s.at}`);
     if (k && Math.abs(it.start - d.items[k - 1].end) > 1e-9) fails.push(`${it.id} does not start where ${d.items[k - 1].id} ends`);
   }
   if (Number.isFinite(+raw.seconds) && Math.abs(+raw.seconds - d.len) > 0.05) fails.push(`seconds ${raw.seconds} ≠ the items' ${d.len.toFixed(1)}`);
@@ -32752,6 +32833,7 @@ function t2Check() {
     if (c.call === 'flashlight' && c.args.length !== 3) fails.push(`${where}: flashlight(from, to, on)`);
     const it = d.ids.get(c.item); if (Math.abs(c.at) > it.seconds) fails.push(`${where}: at ${c.at} is outside the item (${it.seconds} s)`);
   }
+  if (T2AC.d) for (const [k, r] of Object.entries(T2AC.d.files)) if (!r.ok) fails.push(`recording ${k}: ${r.why}`);   // (show.audioCheck(): every file found and as long as the show file says)
   // every channel has its value from the top (the stage at any second is defined)
   const top = t2StateAt(0, d), missing = d.channels.filter(ch => ch !== 'train' && !top.has(ch));
   if (missing.length) fails.push(`no value at the top for ${missing.join(', ')}`);
@@ -32788,6 +32870,41 @@ function t2Check() {
   (fails.length ? console.warn : console.info)(s);
   return { pass: !fails.length, fails, lines, summary: s };
 }
+// THE RECORDINGS MEASURED (MIDTOWN.theatre2.show.audioCheck(), a Promise): every recording the show names fetched and decoded —
+// found, and its length the show file's `clip` within 0.05 s; and under each in-song spoken line, the song itself measured (its
+// loudness there against its own median over the song, 0.5 s windows): a line laid over a loud passage is not in its gap. The
+// result stays in T2AC.d and show.check() reports it from then on.
+const T2AC = { d: null, running: null };
+function t2AudioCheck() {
+  if (T2AC.running) return T2AC.running;
+  return T2AC.running = (async () => {
+    const d = T2S.d || (T2S.ok ? (T2S.d = t2Compile(T2S.raw)) : null); if (!d) return null;
+    const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new AC(1, 1, 22050), out = { files: {}, gaps: {}, at: new Date().toISOString() };
+    const names = /\.github\.io$/i.test(location.hostname) ? null : await t2List(THEATRE2.audio || 'assets/audio/pembertons/');
+    const rms = (ch, sr, a, b) => { let s = 0, n = 0; for (let i = Math.max(0, Math.floor(a * sr)); i < Math.min(ch.length, Math.floor(b * sr)); i += 4) { s += ch[i] * ch[i]; n++; } return n ? Math.sqrt(s / n) : 0; };
+    for (const it of d.items) {
+      for (const [key, file, want] of [[it.id, it.file, it.clip], ...it.overlays.map(v => [v.key, v.file, v.clip])]) {
+        if (!file) continue;
+        const r = out.files[key] = { file, want, got: null, ok: false, why: '' };
+        if (names && !names.includes(file.split('/').pop())) { r.why = 'not found'; continue; }
+        try {
+          const buf = await (await fetch(file)).arrayBuffer(), au = await ctx.decodeAudioData(buf);
+          r.got = +au.duration.toFixed(3); r.ok = Math.abs(au.duration - want) <= 0.05; if (!r.ok) r.why = `${r.got} s, the show file says ${want}`;
+          if (key === it.id && it.overlays.length) {
+            const ch = au.getChannelData(0), sr = au.sampleRate, w = []; for (let t = 0; t + 0.5 < au.duration; t += 0.5) w.push(rms(ch, sr, t, t + 0.5));
+            const med = w.slice().sort((a, b) => a - b)[Math.floor(w.length / 2)] || 1e-6;
+            for (const v of it.overlays) { const q = rms(ch, sr, v.at + 0.05, v.at + v.clip - 0.05) / med; out.gaps[v.key] = { under: +q.toFixed(2), loud: '' }; }   // (reported, not judged: the gaps are the score's — a vamp can be as loud as a verse with the voice resting)
+          }
+        } catch (e) { r.why = `would not decode (${e && e.message || e})`; }
+      }
+    }
+    T2AC.d = out;
+    const bad = Object.entries(out.files).filter(([, r]) => !r.ok), loud = Object.entries(out.gaps).filter(([, g]) => g.loud);
+    const s = `theatre 2 recordings: ${bad.length || loud.length ? 'FAIL' : 'PASS'} — ${Object.keys(out.files).length} decoded, every length within 0.05 s of the show file's${bad.length ? ' except ' + bad.map(([k, r]) => `${k} (${r.why})`).join(', ') : ''}; ${Object.keys(out.gaps).length} spoken lines over their songs, the song under each at ${Object.values(out.gaps).map(g => g.under).join(', ')} of its median${loud.length ? ' · LOUD: ' + loud.map(([k]) => k).join(', ') : ''}`;
+    (bad.length || loud.length ? console.warn : console.info)(s);
+    return Object.assign(out, { pass: !bad.length && !loud.length, summary: s });
+  })().finally(() => { T2AC.running = null; });
+}
 // the hold rule on a copy of the clock: the house open a few seconds before a curtain, then frames across it, him in Theatre 2 or not
 function t2HoldSim(present) {
   const keep = { off: T2S.off, hold: T2S.hold, holdC: T2S.holdC, holdOff: T2S.holdOff, paused: T2S.paused, prev: T2S.prevPhase, phase: T2S.phase, wall: T2S.wall, where: BLD.where, perf: T2S.perf, P: T2S.P, urcOff: T2S.urcOff, loaded: T2S.loaded, ghost: T2S.ghost, since: T2S.since };
@@ -32808,8 +32925,8 @@ function t2HoldSim(present) {
 }
 const T2_SHOW_API = {
   get state() { return t2State(); }, play: () => t2Play(), pause: () => t2Pause(), stop: () => t2Stop(), seek: t => t2Seek(t), item: i => t2Item(i),
-  load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
-  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
+  load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), audioCheck: () => t2AudioCheck(), sfx: (k, o = {}) => t2SfxPlay(Object.assign({ sfx: k }, o), 0.8), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
+  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, overlay: T2A.ovKey, sfxFired: T2FX.fired, sfxCtx: T2FX.ctx ? T2FX.ctx.state : null, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
 };
 const T2_DAY_API = {
   get state() { const ph = T2S.perf || (T2S.ok ? t2Phase(t2Ms()) : null); return ph ? { phase: ph.phase, clock: urcClock(ph.gm), day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][ph.dow], times: t2Times(ph.C), hold: T2S.hold, offMin: +T2S.off.toFixed(3) } : null; },

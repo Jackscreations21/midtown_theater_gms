@@ -14,8 +14,8 @@ recordings.
   "title": "The Heist at Pemberton's",
   "house": "theatre2",
   "note": "…",
-  "audioReady": false,          // true once the recordings are committed (only read on *.github.io: see "Recordings")
-  "items": [ { "id", "kind", "title", "file", "seconds", "order", "estimate"? } … ],
+  "audioReady": true,           // the recordings are committed (only read on *.github.io: see "Recordings")
+  "items": [ { "id", "kind", "title", "file", "clip", "tail", "seconds", "order", "guide"?, "overlays"?, "sfx"? } … ],
   "cues":  [ { "item", "at", "call", "args"?, "rate"?, "fade"?, "note"? } … ],
   "seconds": 1917.4             // the items' seconds added up
 }
@@ -29,9 +29,17 @@ recordings.
 | `kind` | `"song"` or `"scene"` (spoken, or stage business with no words). |
 | `title` | What the panel shows. |
 | `file` | Its recording, from the repository root, under `assets/audio/pembertons/` (`.mp3`). A song's file is its sung take under the plain slug (`hp-01-the-plan.mp3`), as The Understudy's. |
-| `seconds` | Its length. The items play end to end in array order, no gaps: item *n* starts where *n − 1* ends. When a recording is replaced, re-measure (`ffprobe`) and update `seconds` and the top-level `seconds`; the cues need no change unless the music moved. |
+| `clip` | The recording's own length (s, measured with `ffprobe`). `MIDTOWN.theatre2.show.audioCheck()` decodes every file and fails one more than 0.05 s off. |
+| `tail` | Silent seconds after the recording for stage business it does not hold (a scene change): `seconds` = `clip` + `tail`. An item with `file: null` (the empty store) is all tail. |
+| `seconds` | Its length. The items play end to end in array order, no gaps: item *n* starts where *n − 1* ends. |
 | `order` | Its running-order number (10, 20, …). |
-| `estimate` | On a scene whose length is a guess: how it was made (words at ~150 a minute plus the stage business). |
+| `guide` | A song's take without words (`…-guide.mp3`), kept beside it; never played. |
+| `overlays` | In-song spoken lines: `[{ file, at, clip, gap: [from, to], note }]` — a second recording played on top of the song from `at` s into it, in its own audio element under the same gate, clock and seek rules. `gap` is the stop or vamp the score leaves for it (read off the song's score, `hp-0N-….json`: form, bars, tempo); the check fails an overlay outside its gap or outside the song. |
+| `sfx` | Sound effects in the gaps the recordings leave for them: `[{ at, sfx, secs, n?, far?, note }]`, `sfx` one of `clunk` (the time lock; `far` 0 near … 2 far away), `clock` (`n` strokes), `door`, `keys`, `sneeze`, `creak`, `click` (the torch), `chuff` (the toy train), `truck` (Captain Cone's tune: six notes and an answer, made for this show), `ding` (the elevator). Made in the page with WebAudio (no files), started when the show's second crosses `at` while playing in step (a seek into the middle of one stays silent), at the Show panel's volume × Theatre 2's level. `MIDTOWN.theatre2.show.sfx(name)` plays one. |
+
+The file is written by `tools/pembertons-show.py` (run from the repository root) from the recordings' index
+(`assets/audio/pembertons/spoken-index.json`, a copy of the recordings folder's `INDEX.json`: every line's time in its clip)
+and `ffprobe`: edit the script, not the JSON.
 
 ### A cue
 
@@ -88,26 +96,32 @@ any second is defined (the check fails a channel without one).
   its stand-in), `audio`. `MIDTOWN.theatre2.day` — `state`, `times`, `at(date)`, `set('HH:MM')`, `people` (empty: the crews,
   cast and audience are a later job).
 
-## The Heist's running order (2026-12-21)
+## The Heist's running order (2026-12-21, the real recordings)
 
-| # | Item | Kind | Seconds | How |
-|---|---|---|---|---|
-| 1 | Scene 1: Closing time | scene | 120 | estimate |
-| 2 | The Plan | song | 176.9 | measured |
-| 3 | Scene 2: Locked in | scene | 95 | estimate |
-| 4 | Locked In | song | 160.7 | measured |
-| 5 | Scene 3: The night guard | scene | 115 | estimate |
-| 6 | Forty Years of Nights | song | 212.4 | measured |
-| 7 | Scene 4: The safe | scene | 75 | estimate |
-| 8 | Left Thirty-One | song | 178.8 | measured |
-| 9 | Scene 5: Caught | scene | 150 | estimate |
-| 10 | Inside Job | song | 211.4 | measured |
-| 11 | Scene 6: Christmas morning | scene | 110 | estimate |
-| 12 | Christmas Morning at Pemberton's | song | 193.7 | measured |
-| 13 | The empty store | scene | 50 | estimate |
-| 14 | Bows: The Plan (reprise) | song | 68.5 | measured |
+| # | Item | Kind | Recording | Tail | Seconds | Overlays, effects |
+|---|---|---|---|---|---|---|
+| 1 | Scene 1: Closing time | scene | hp-s1a-closing-time.mp3 | 0.0 | 63.223 |  |
+| 2 | The Plan | song | hp-01-the-plan.mp3 | 0.0 | 176.92 | line at 50.65 |
+| 3 | Scene 1: the clunks | scene | hp-s1b-after-the-plan.mp3 | 0.0 | 8.619 | clunk 0.0, clunk 1.2, clunk 2.5 |
+| 4 | Scene 2: Locked in | scene | hp-s2a-locked-in.mp3 | 0.0 | 39.601 |  |
+| 5 | Locked In | song | hp-02-locked-in.mp3 | 0.0 | 160.68 | line at 54.6, line at 127.0 |
+| 6 | Scene 2: Places | scene | hp-s2b-places.mp3 | 0.0 | 9.781 | door 0.0, keys 1.0 |
+| 7 | Scene 3: The night guard | scene | hp-s3a-the-night-guard.mp3 | 0.0 | 56.487 | sneeze 50.1 |
+| 8 | Forty Years of Nights | song | hp-03-forty-years-of-nights.mp3 | 0.0 | 212.44 | line at 165.8 |
+| 9 | Scene 3: He knows | scene | hp-s3b-he-knows.mp3 | 6.0 | 27.319 |  |
+| 10 | Scene 4: The safe | scene | hp-s4a-the-safe.mp3 | 0.0 | 29.359 | clock 20.89 |
+| 11 | Left Thirty-One | song | hp-04-left-thirty-one.mp3 | 0.0 | 178.8 | line at 144.1 |
+| 12 | Scene 4: The fruitcake | scene | hp-s4b-the-fruitcake.mp3 | 0.0 | 27.881 | creak 1.0, click 18.77 |
+| 13 | Scene 5: Caught | scene | hp-s5a-caught.mp3 | 0.0 | 97.461 |  |
+| 14 | Inside Job | song | hp-05-inside-job.mp3 | 0.0 | 211.36 | line at 134.6 |
+| 15 | Scene 5: The timer | scene | hp-s5b-the-timer.mp3 | 8.0 | 15.916 | truck 0.0 |
+| 16 | Scene 6: Christmas morning | scene | hp-s6a-christmas-morning.mp3 | 0.0 | 61.227 | clunk 47.7, clunk 54.9, clunk 56.1, clunk 57.4 |
+| 17 | Christmas Morning at Pemberton's | song | hp-06-christmas-morning.mp3 | 0.0 | 193.68 | line at 83.3, line at 143.35 |
+| 18 | The empty store | scene | — | 50.0 | 50.0 | chuff 16.0, truck 36.0 |
+| 19 | Bows: The Plan (reprise) | song | hp-07-bows-reprise.mp3 | 0.0 | 68.48 | ding 8.0, ding 15.0, ding 22.0, ding 29.0, ding 36.0, ding 42.8 |
 
-31 min 57 s. The script says about 45 minutes: the spoken scenes, timed at 150 words a minute with the stage business
-added, come to under 12 minutes; real performances (laughs, slower comedy timing) would be longer. The dialogue that follows
-a song in the script (its tag) opens the next scene item. The song cues sit on the songs' own sections, read off each
-song's score file (`Music\Claude Songs\pembertons\hp-0N-…\hp-0N-….json`: tempo and bars).
+**28 min 9.2 s.** The script says about 45 minutes; the recordings are what they are (the spoken scenes
+were voiced at a brisk pace and hold their own pauses for the business the index lists). Two tails make room for the scene
+changes the recordings do not hold: after "He knows" (6 s: the time skips to two, the office door opens, the lamp) and after
+the timer (8 s: the throne back, the parcels piled, the windows before dawn). The empty store has no recording. Cues are
+keyed to the lines' times in the index where the script ties business to a line, and to the songs' sections.
