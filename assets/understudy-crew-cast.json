@@ -12,7 +12,7 @@
   "places": 5,
   "fifteen": 15,
   "five": 5,
-  "note": "Crew arrive 180 to 150 staggered, by the stage door. The company 90 to 35, a few at a time, by the stage door. Front of house 90 to 58, by the street doors (my choice: the schedule gives no front-of-house call; the house opens at 30). fifteen and five are the stage manager's own calls, not in the schedule."
+  "note": "Crew arrive 180 to 150 staggered, by the stage door (2026-12-20: the morning reset's crew all by 176, the head electrician up to the house lights first, then the reset, then the checks). The company 90 to 35, a few at a time, by the stage door. Front of house 90 to 58, by the street doors (my choice: the schedule gives no front-of-house call; the house opens at 30). fifteen and five are the stage manager's own calls, not in the schedule."
  },
  "walk": {
   "speed": 1.3,
@@ -695,7 +695,7 @@
    "dept": "stage management",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 172
+    "minutesBefore": 179.75
    },
    "destination": "wing-sl",
    "tasks": [
@@ -730,7 +730,7 @@
    "dept": "stage management",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 170
+    "minutesBefore": 179.5
    },
    "destination": "wing-sr",
    "tasks": [
@@ -800,7 +800,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 168
+    "minutesBefore": 179.25
    },
    "destination": "wing-sr",
    "tasks": [
@@ -835,7 +835,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 167
+    "minutesBefore": 179
    },
    "destination": "wing-sr",
    "tasks": [
@@ -870,7 +870,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 166
+    "minutesBefore": 178.75
    },
    "destination": "wing-sl",
    "tasks": [
@@ -905,7 +905,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 165
+    "minutesBefore": 178.5
    },
    "destination": "wing-sl",
    "tasks": [
@@ -975,7 +975,7 @@
    "dept": "fly",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 164
+    "minutesBefore": 177
    },
    "destination": "fly-rail",
    "tasks": [
@@ -1010,12 +1010,12 @@
    "destination": "stage",
    "tasks": [
     {
-     "at": 178,
+     "at": 157.5,
      "where": "stage",
      "what": "Rig check: every channel, the practicals, the truss's thirty lamps"
     },
     {
-     "at": 150,
+     "at": 143,
      "where": "stage",
      "what": "Focus: the carpet special, the locker room, truck six"
     },
@@ -1080,7 +1080,7 @@
    "dept": "lighting",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 161
+    "minutesBefore": 178.25
    },
    "destination": "wing-sl",
    "tasks": [
@@ -1120,7 +1120,7 @@
      "what": "Up to the tech booth"
     },
     {
-     "at": 165,
+     "at": 155,
      "where": "tech-booth-sound",
      "what": "System on; line check"
     },
@@ -1150,7 +1150,7 @@
    "dept": "sound",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 160
+    "minutesBefore": 178
    },
    "destination": "wing-sl",
    "tasks": [
@@ -1370,7 +1370,7 @@
    "dept": "props",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 175
+    "minutesBefore": 180
    },
    "destination": "prop-table-sr",
    "tasks": [
@@ -1405,7 +1405,7 @@
    "dept": "props",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 157
+    "minutesBefore": 177.75
    },
    "destination": "prop-table-sl",
    "tasks": [
@@ -1430,7 +1430,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 156
+    "minutesBefore": 177.5
    },
    "destination": "wing-sl",
    "tasks": [
@@ -1460,7 +1460,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 155
+    "minutesBefore": 177.25
    },
    "destination": "wing-sl",
    "tasks": [
@@ -1490,7 +1490,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 154
+    "minutesBefore": 177
    },
    "destination": "wing-sl",
    "tasks": [
@@ -1520,7 +1520,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 153
+    "minutesBefore": 176.75
    },
    "destination": "wing-sl",
    "tasks": [
@@ -1550,7 +1550,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 152
+    "minutesBefore": 176.5
    },
    "destination": "wing-sl",
    "tasks": [
@@ -1580,7 +1580,7 @@
    "dept": "deck",
    "arrival": {
     "door": "stage-door",
-    "minutesBefore": 151
+    "minutesBefore": 176.25
    },
    "destination": "wing-sl",
    "tasks": [
