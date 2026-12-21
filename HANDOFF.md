@@ -229,20 +229,27 @@ compare the *same* production across stages instead.
 
 ---
 
-## NEXT SESSION: **THREE SHOWS AT ONCE** (2026-12-20; PR #59 merged: The Understudy is the shipped production on `main`)
+## NEXT SESSION: **AFTER THE SWITCH — HIS EYE ON THE THREE SHOWS, THEN THE LOADER** (2026-12-22; PRs #60–#77 merged, `ham-j12` its PR; the plain URL is THE SIDES)
 
-Jack's plan, agreed and not started: The Understudy stays on the Van Wezel, Hamilton comes back in house 1 alongside it, and a new
-short show, "Tech Week" (about 45 minutes, six songs; script first), goes into Theatre 2. Each theatre has its own show times
-(Van Wezel 7:30 pm and 2:00 weekend matinees; house 1 8:00 pm and 2:30; Theatre 2 7:00 pm and 1:00), its own cast and crew who
-arrive and do their checks, and its own sound: you hear only the theatre you are in. **A theatre you are not in loads nothing; it
-only keeps its clock, and loads and lands where its show would be when you walk in.** No performances go on the schedule site until
-Jack says. Johnny Tremain's archive (branch `archive-johnny-tremain`, its own PR) gives Theatre 2 its switch (`THEATRE2_KEY`,
-`?theatre2=`). Queued beside it (the to-do queue artifact): smooth human bodies, the cast dancing with clips, sound by place, a
-faster load, the missing spoken lines (Kyle, Mrs. Lindqvist), a programme page on the schedule site. **The Unity rebuild is
-paused** (`C:\Users\jackf\Documents\midtown-theater-unity`, local only, sections A–D part built, E and G not started); Jack: not yet.
-The older block below is kept for its measurements of the Van Wezel.
+The plan "Hamilton alongside" (`.claude/handoffs/hamilton-alongside.md` in the main checkout, gitignored) is finished: J0–J12 are
+in, and the plain URL opens at Midtown with Hamilton in house 1 and The Heist at Pemberton's in Theatre 2; walking to the Van
+Wezel (or a ↗ view) loads The Understudy behind a "Walking over…" card. Rulings at **GV** (GW next; none made since).
+What is next, in this order:
+1. **Jack's eye and ears.** Nobody has heard any of the audio or watched motion in real time; everything was judged from stills,
+   sampling and checks. Ask him to open the plain page at an evening hour (7:40 pm is house 1's house open with its crowd),
+   walk to Theatre 2 at 6:50 pm and across to the Van Wezel, and say what is wrong.
+2. **The crossing's wait** (median about 15 s to the Van Wezel, 8.5 s back, against the 10–15 s he accepted): a loader-shortening
+   job (pre-sized textures) is running on branch `load2`; do not duplicate it. Beyond it is the plan's B2 (no reload; FUTURE.md).
+3. **His open questions:** whether The Heist (28 min) should be lengthened to the 45 planned; moving the Heist's bear that hides
+   the elevator from the dead-centre seats; the programme page on branch `programme` in `C:\Users\jackf\Documents\test555`
+   (built, NOT pushed: needs his yes); no real performances on the schedule until he says; the twenty new feature ideas in his
+   to-do queue artifact for him to tick; the Unity rebuild stays paused at his word.
+4. **Small known faults** (STATE.md's list): the Understudy's day people walking through some things (`vanWezel.day.check()`),
+   Theatre 2's audience overlapping in an exit crush on Saturday 26 December, the Heist's dim safe scene, the tango's feet,
+   Hamilton's turntable, the unstaffed box office, house 1's sound not through the place graph.
+Checks: `MIDTOWN.checkAll()` on the plain page and after `MIDTOWN.portal.go('vw')`; inject times with `?clock=`.
 
-## NEXT SESSION: **THE UNDERSTUDY, PHASE 2: ITS SET, LIGHTS AND PEOPLE IN THE VAN WEZEL** (2026-12-19; branch `understudy-van-wezel`, no PR yet; main `b724148`)
+## SUPERSEDED — NEXT SESSION: **THE UNDERSTUDY, PHASE 2: ITS SET, LIGHTS AND PEOPLE IN THE VAN WEZEL** (2026-12-19; branch `understudy-van-wezel`, no PR yet; main `b724148`)
 
 Rulings at **GV** (GW next; none made). Phase 1 is in (the DONE block below): the evening plays as sound. Nothing is on the
 stage yet. A design session is writing `assets/understudy-set.json`, `-lighting.json`, `-blocking.json`, `-crew-cast.json`,
@@ -274,6 +281,88 @@ What the builder found for it (line numbers as of this commit; they move):
   `userData.base` and pushed to `vwHam.dims` (or its name added to the dims regex) so it goes down with the house.
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
+
+## DONE — 2026-12-22: Three productions at once — Hamilton back in house 1, The Heist in Theatre 2, The Understudy at the Van Wezel, the sides switched on (PRs #60–#77, merged 2026-12-20 to -21; and `ham-j12`, this block's own)
+
+No DONE block was written for any of this as it merged; this one covers it all. Jack's asks, in his words where the PRs and
+STATE quote them, and what was built (banner names in capitals, the API on `window.MIDTOWN`):
+- **#60, Johnny Tremain archived.** "Have an agent get rid of all the johnny tremain stuff from the stage" — for a show of his
+  own. THE THEATRE 2 SWITCH (`THEATRE2_KEY`, `?theatre2=`); files in `assets/archive/johnny-tremain/` (its `ARCHIVE.md`);
+  `theatre2.check()`. (#61, the early booth, was closed unmerged: it went into #62.)
+- **#62, his notes of 2026-12-20.** Name tags off by default; after the house closes only the work and house lights; the ghost
+  light when the last person has gone; the curtain up after the show and in 32 min before the next; the day's order (techs, the
+  head electrician brings the house lights up, the techs reset the stage, then the checks); the early booth (`GO_HEAVY`).
+- **#63, his two closing songs**, from his own copies, local only (`assets/audio/local/`, gitignored; THE CLOSING SONGS, `UCL`);
+  found through the folder listing (no 404, nothing asked for on github.io); a "Choose my two closing songs…" button.
+- **#64, the morning reset** starts at once (`undResetSpan`), and "all the flys move very slow": re-keyed to a real fly speed.
+- **#65, The Understudy's real clock, a slower curtain, a load-in, the encore.** THE REAL CLOCK (local time plus a skip offset
+  cleared at midnight; `?clock=`); the curtain from 26.7 s over 16 s; seven pieces carried on in the Overture (`api.setLoadIn`);
+  with his recordings the encore to "Wizards in Winter" and "Christmas Eve/Sarajevo 12/24" as the audience leaves.
+- **#66, The Heist at Pemberton's in Theatre 2** (his new one-act musical, replacing "Tech Week"): THEATRE 2'S EVENING (its own
+  engine, `assets/pembertons-show.json`, `docs/theatre2-show-format.md`; curtain 19:00, 13:00 at weekends; lazy until the camera
+  enters Theatre 2; `theatre2.show`, `.day`), the set (`assets/pembertons/scenery.js`, CC0 textures in `assets/pembertons/CREDITS.md`),
+  his 26 recordings (`assets/audio/pembertons/`), five people. THE BUILDING (`MIDTOWN.building`, `bldWhere`: each production heard
+  only in its own house) and THE SOUND OF THE PLACE (`MIDTOWN.sound`, `docs/sound-of-the-place.md`).
+- **#69, the Heist's polish:** light on the people, five follow spots, sight lines, the numbers staged on the beat, its sound in
+  the room. **#70, "replace the mannequin bodies with proper smooth human bodies"** (THE SMOOTH BODY,
+  `assets/understudy/body/smooth-body.json`, `tools/smooth-body.py`, `?smooth=0`) and the stage movement blended with the
+  recorded clips (`?stageclips=0`). **#75, "make the page load faster and cut the freeze when a new song starts"**: THE START-UP
+  (the loading screen stays up, honestly, until the page is settled; `MIDTOWN.perf.state.boot`; `tools/perf-load.py`).
+- **The plan "Hamilton alongside"** (`.claude/handoffs/hamilton-alongside.md`, design B1, agreed with Jack 2026-12-21: one big
+  production loaded per side of the street, a reload behind a card between them — he accepted 10–15 s — the other show a clock;
+  "the game ALWAYS opens at Midtown"): #67 J1 THE WORLD CLOCK (`MIDTOWN.clock`); #68 J2 THE HOUSES' TIMETABLE (`MIDTOWN.houses`,
+  `tools/houses-timing.py`) and J4 `?production=hamilton-h1` (Hamilton native in house 1; `hamilton` the archive, unchanged);
+  #74 J3 the Van Wezel's weekend matinee ("on weekends have matines": 14:00 and 19:30, the company staying between); #71 J6 THE
+  SIDES (`MIDTOWN.portal` = `sides`; behind `?sides=1` until now); #72 J7 HOUSE 1'S EVENING (`MIDTOWN.house1`: curtain 20:00 and
+  14:30, a 15-minute interval, holds for him at places, lands late) and J8 HOUSE 1'S SOUND (his album file, his picked file, the
+  YouTube uploads, or silent with a line saying why); #73 J5 Hamilton's frame cost (the instanced rig `RIG_INST`, the company on
+  the smooth body, `H1_CULL`, THE DRESS REHEARSAL); #77 J9/J10 HOUSE 1'S DAY (`house1.day`: 59 people on the clock in by a new
+  stage door and back lane, the crew's checks; `assets/archive/hamilton/hamilton-crew-cast.json`); #76 J11 THE MIDTOWN AUDIENCES
+  (`house1.audience`, `theatre2.audience`: 340 seats each, a crowd planned from the date).
+- **`ham-j12` (J12): the proof, the switch, the record.** Proved end to end on `?sides=1` with injected clocks (a Wednesday,
+  23 Dec, and a Saturday, 26 Dec): house 1 opened at 16:30, 17:10, 18:45, 19:40, 19:59:30 standing in it (held at places,
+  Play starts the announcement), 20:20, the interval (21:18), 22:50, 23:40, and Saturday 13:10, 14:45 (the matinee), 17:40,
+  20:30 — phase, part, track, house lights, ghost and work light, the day's people, the crowd all as the timetable says;
+  `house1`, `house1.day`, `house1.audience` pass at each; nobody doubled (a scene scan of every drawn body: no person drawn as
+  a day body and a stage actor at once, no two bodies within 0.3 m); console clean. Theatre 2 entered at 18:40, 19:10, 19:35
+  and Saturday 13:10: the Heist lands (house open, mid-show, after, the matinee) with its audience right. Crossings by button
+  and on foot at 16:40, 19:10, 19:45, 20:20 and Saturday 14:20 (the matinee) and 16:30 (between the shows): the card's lines
+  are `houses`' own, The Understudy lands where its clock says, the skip and the volume carry, crossing back lands Hamilton with
+  its people and crowd. **Fixed on the way:** `MIDTOWN.checkAll()` added (CHECK_ALL: every check that applies to the side loaded,
+  one table; the other side's say "not loaded on this side"; lx's row says "not run" while the show plays); `portal.check()`'s
+  rule made "nothing of The Understudy's production" (the shared smooth body and clips allowed: `SIDES.allow`); house 1's crew
+  stood three in one spot at each prop table and four in the wardrobe's doorway (the wardrobe's spot list was concatenated with
+  itself, and full) — spread, the left-over wardrobe crew in the crossover by its door; `vanWezel.day.check()` was
+  camera-dependent (a raycaster sees layer 0 only, and the hall's backstage, basement and set are on layer 31 from outside) and
+  counted the company's own bodies — now one answer from anywhere, and of the real walk-throughs it then found the chorus rooms'
+  place (on the dressing counters) and the dock wing's (inside a parked set piece) were moved; `sound.check()` measured with the
+  doors as the evening had them (failed from the house opening to the curtain) — now with every Van Wezel door shut but the one
+  a place names; THE DRESS REHEARSAL never ran when house 1 landed with the show on (house open or mid-show) — it now runs behind
+  the loading screen or the card (`house1.state.rehearsed`); the card no longer names the act twice ("Act One, Scene 6, 17
+  minutes in"); `theatre2.audience.check()` says where two people overlap; after the switch, entering Theatre 2 failed
+`portal.check()` — the Heist's set takes its CC0 textures from `assets/understudy/textures/` (a shared library: allowed); and in
+the pictures the Front row view looked at the back of a seated head (the seat a view's camera sits in and the one in front of
+it are no longer sold). **The switch:** `PRODUCTION_KEY` is `'sides'` for the
+  plain URL; `?sides=0` is the old fixed Understudy page for a while; `?production=understudy|hamilton|hamilton-h1|none` stay the
+  fixed test pages; the tab's title and the header's line name what plays on each side.
+**Measured (headless Chrome on the RTX 5060, a machine shared with another helper's measuring):** the crossing to the Van Wezel
+12.2–21.2 s by the page's own clock (median of three 14.7 s; 17 s on the wall clock with the card's two frames and the
+navigation), back to Midtown 7.8–13.4 s (median 8.5 s). The worst frame in the 10 s after: a late landing (20:20) 24–30 ms;
+the first Play at the hold 24–30 ms (one run of three 455 ms with the machine at half its frame rate); a crossing to the Van
+Wezel 43–182 ms; back 30 ms. THE START-UP (`tools/perf-load.py`, three runs, fresh profile): the plain URL's loader gone at
+13.6–18.3 s (median 14.1) with no frame over 50 ms in the first minute; The Understudy's page 17.9–21.4 s (median 21.4), two of
+three first minutes with 4–7 frames over 100 ms (worst 377 ms).
+**Checks at the end** (`MIDTOWN.checkAll()`): the plain page (Midtown, 18:30): show FAIL (Hamilton's known: 16 cue channels with
+no unit in the archived rig — 105, 289, 299, 640, 641, 764–766, 803–806, 3803–3806, a data fact), lx 301 / 313 (known: three
+boom units' lenses under the trimmed stage floor, nine deck and on-set Colorblaze strips that land on the piece they sit on),
+walls a report, actors, vanWezel, theatre2, theatre2.show, theatre2.audience, house1, house1.day, house1.audience, building,
+sound, houses, portal PASS, the Understudy's four "not loaded on this side". After a crossing (the Van Wezel, mid-show): show,
+actors, walls, evenCheck, vanWezel, production, scenery, theatre2, theatre2.show, theatre2.audience, building, sound, houses,
+portal PASS; lx "not run" (the show playing; passes stopped); house1's three "not loaded on this side"; **vanWezel.day FAIL**
+(15–44 short runs through something, by the moment: see Open). The fixed pages give main's results for the same key.
+**Not verified:** nobody has listened to any audio or watched any motion in real time (stills, sampling, checks); YouTube
+playing (headless refuses the embed; unreachable it was simulated by blocking it); Firefox and Safari; a really hidden tab;
+schedule mode with the sides; GitHub Pages itself (simulated by a local server). **Open** is in STATE.md.
 
 ## DONE — 2026-12-20: The Understudy on the Van Wezel, the looks, the lag pass and the owner's controls (PR #59, merged; branch `understudy-van-wezel`)
 

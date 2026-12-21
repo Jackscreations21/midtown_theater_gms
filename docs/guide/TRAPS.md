@@ -3303,3 +3303,36 @@ include the place a failure would show — the corridor behind the house, not on
   `sys.stdout.reconfigure(encoding='utf-8')` in the script.
 - **`vanWezel.audience.check()` reads 13 / 14 with the camera in Theatre 2** (281 offsets "within 0.2 m of a wall" on the
   Understudy's page at 18:50), on the commit this round was cut from too: run it from house 1's back of house (14 / 14) to compare.
+
+## From the switch (2026-12-22; J12 of "Hamilton alongside": the end-to-end proof, the sides on for the plain URL)
+
+- **A `THREE.Raycaster` tests layer 0 only.** The Van Wezel's backstage, basement and stage set are drawn only from inside the
+  hall (BACKSTAGE's gate puts them on layer 31 from anywhere else), so a check that raycasts the scene saw them only when the
+  camera was in the hall: `vanWezel.day.check()` passed from house 1 and failed from the stalls, and nobody knew which was
+  true. A check's raycaster gets `rc.layers.enableAll()`, and a group hidden only by such a gate (THE UNDERSTUDY'S SCENERY marks
+  it `userData.gateHidden`) counts as there.
+- **A check that raycasts the scene finds the people in it.** The company and the crew are bodies too: skip anything under a
+  group with `userData.body`.
+- **A check that sweeps the whole day against the scene as it stands now gives a count that depends on the moment** (the Van
+  Wezel's wagons and Act Two's pieces are somewhere else at 14:20 than at 19:10: 15 to 44 crossings). Compare it only at the
+  same injected time.
+- **A check of sound through doors must set the doors.** The audience holds the stalls and street doors open from the house
+  opening, so `sound.check()` failed from 19:00 to the curtain (the side foyer as loud shut as open). Shut them all, open the one
+  a place names, put them back.
+- **`s.concat(sameCall())` is the same list twice.** House 1's wardrobe crew were handed the room's two spots twice over (and
+  the company's homes had taken those), so four people stood in one place at its door; three more shared each prop table's one
+  point. A scene scan for two drawn bodies within 0.3 m (`dbl`, the J12 proof's) finds this at once; the day's own check does not.
+- **A call "behind the landing" can come before the thing it needs.** `h1Land` called THE DRESS REHEARSAL, but at page open the
+  landing comes before the company is built, and the idle-frame path wants the show stopped and nothing drawn: a page that
+  landed with the show on (the house open or mid-show) never rehearsed. Run such work while the loading screen or the card is
+  up (`BOOT.on || SIDES.arriving`) and report it (`house1.state.rehearsed`).
+- **`tools/perf-load.py` has fixed ports (8792 / 9792)**, and another helper may be using them: copy it with your own ports
+  (and stop your own server and Chrome first if they are on those).
+- **The working copy is CRLF** (`core.autocrlf true`): a scripted edit whose old text spans lines must match `\r\n`, or it
+  silently matches nothing; assert the count.
+- **A view at seat height and an audience on the clock meet.** House 1's "Front row" camera sits in a seat; once the crowd was
+  seated it looked at the back of a head 0.9 m away. The seat a view's eye is in, and the one in front of it along its look, are
+  not sold (`s.view`). A new view in a seated house needs the same.
+- **`assets/understudy/` is not all The Understudy's.** The smooth body, the movement clips and the CC0 texture library there are
+  shared (The Heist's set takes its textures from it: `sharedBase`); a rule "nothing under assets/understudy/ on the Midtown side"
+  fails as soon as Theatre 2 is entered. `SIDES.allow` names them; enter Theatre 2 before reading `portal.check()`.
