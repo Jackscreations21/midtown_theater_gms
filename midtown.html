@@ -34022,7 +34022,7 @@ const H1_SPEED = 1.3;
 const H1_LANE = { y: 0.20, z0: 17.20, z1: 24.0, wall: 0.4, x0: -12.25, x1: 30.40, door: { x0: -9.0, x1: -7.6 }, stoop: { x0: -9.5, x1: -7.1, z1: 18.6 }, steps: 4, going: 0.30,
   pass: { x0: -4.0, x1: -1.4, z1: 33.9, turn: [-9.4, 31.9], head: 3.2 } };
 // THE CHECKS, minutes before the day's first curtain [from, to] (the stage manager's sheet; each person's own task in the file walks him there)
-const H1_CHECKS = { stage: [165, 150], rig: [140, 130.4], focus: [128, 122], spots: [110, 104], line: [99, 93], band: [90, 80], auto: [70, 64], walk: [60, 52] };
+const H1_CHECKS = { stage: [165, 150], rig: [135, 125.4], focus: [124, 118], spots: [110, 104], line: [99, 93], band: [90, 80], auto: [70, 64], walk: [60, 52] };
 const H1_LOOKS = {
   crew: { label: 'crew blacks', shirt: '#1c1c1f', vest: '#1c1c1f', breeches: '#161618', legs: 'trousers', shoes: '#0d0d0d', stock: null, tails: 'none', sleeves: 'long' },
   band: { label: 'the band\'s blacks', shirt: '#222226', vest: '#222226', breeches: '#18181b', legs: 'trousers', shoes: '#0d0d0d', stock: null, tails: 'none', sleeves: 'long' },
@@ -34079,7 +34079,7 @@ function h1LaneBuild() {
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; m.name = 'h1 stage door: sign'; G.add(m);
   };
-  sign('STAGE DOOR', 1.3, 0.3, -8.3, F + 2.95, Zb + 0.02, 0);
+  sign('STAGE DOOR', 1.3, 0.3, -8.3, F + 3.3, Zb + 0.02, 0);
   sign('MIDTOWN · HAMILTON\nCOMPANY & CREW', 0.8, 0.4, -6.45, F + 1.6, Zb + 0.02, 0, '#1c2a1c');
   sign('TO W 46TH ST', 1.1, 0.26, (P0.x0 + P0.x1) / 2, Y + P0.head + 0.4, zL - 0.01, Math.PI);
   scene.add(G); colliderStale();
@@ -34361,12 +34361,12 @@ function h1PersonPose(c, d, D, o = h1P) {
 }
 function h1YawEnd(s) { if (s.yaw1 !== undefined) return s.yaw1; const a = s.pts[s.pts.length - 2] || s.pts[0], b = s.pts[s.pts.length - 1]; return (s.yaw1 = Math.hypot(b[0] - a[0], b[2] - a[2]) > 1e-3 ? Math.atan2(b[0] - a[0], b[2] - a[2]) : 0); }
 function h1TaskMove(k, pl, c) {
+  // (the moves need what they stand for: no 'sit' without a chair — a dressing room's chairs are its fittings', not hers — and the
+  // hands busy only at a table, a rail or a rack; a check or a walk-round is looking, not reaching)
   const what = (k && k.what) || '';
-  if (pl && pl.room && c.p.kind === 'cast') return 'sit';
-  if (/green/.test((k && k.where) || '') && /break|dinner|cases/i.test(what)) return 'sit';
-  if (/sign/i.test(what)) return 'work';
-  if (/calls|checks in|headset|talk|notes|walks|says|counts/i.test(what)) return 'talk';
-  if (/check|preset|presets|lays out|laundry|repairs|wigs|props|mics|batteries|paperwork|report|cashes|sets up|programmes|powers/i.test(what)) return 'work';
+  if (c.p.kind === 'foh' || (pl && pl.room && c.p.kind !== 'crew')) return /notes|dinner/i.test(what) ? 'talk' : null;
+  if (/calls|checks in|headset|notes|says|counts the company/i.test(what)) return 'talk';
+  if (/sign/i.test(what) || /presets?|lays out|laundry|repairs|wigs|mics|batteries|paperwork|report|cashes up|sets up|cases/i.test(what)) return 'work';
   return null;
 }
 // the look she wears at d: street clothes in and out, the crew's blacks, front of house, the band's; the company's by the costume plot
