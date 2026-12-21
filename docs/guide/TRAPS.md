@@ -2973,3 +2973,27 @@ include the place a failure would show — the corridor behind the house, not on
 - **A Skip lands at the moment a viewer can see, not when its cause starts.** "House lights on" landed at the head electrician's
   walk's start (`UDAY.houseGo`): ~20 s of a dark hall while he climbed the crew way. It lands `UND_LIGHTS.skipLead` (2.5 s) before
   he reaches the board (`UDAY.houseOn` − 3); the lights start 5.5 s after the click (measured: landing d −10572.0, houseOn −10566.5).
+## From the sound of the place (2026-12-21; the owner's queue: "sound that fits where you stand")
+
+- **The first `AudioContext` of a page costs the main thread 0.1–0.2 s** (the browser opening the audio device: 120–180 ms
+  measured headless, while the page was still settling) and building a graph with a generated impulse response another
+  15–70 ms. Done in one frame that is a visible hitch at the first click. THE SOUND OF THE PLACE makes the context on one
+  frame, the graph on the next, the crowd's voices on the one after (`SOP.made` says what each cost).
+- **A context made before any gesture logs "The AudioContext was not allowed to start"** — a console warning on every load.
+  Make it on the first click or key, or once one of the page's own `<audio>` elements is already playing (autoplay is then
+  allowed), and route an element only after `ctx.state === 'running'`: a routed element in a suspended context is silent
+  (the Hamilton sound tap's trap, again).
+- **In Chrome the element's own `volume` still scales a `MediaElementAudioSourceNode`'s output** (measured: 0.8 → 0.4 is
+  −6.5 dB, 0 is silence), so the Show panel's volume can stay on the element and the graph only shapes the place. Measure it
+  in another browser before relying on it there.
+- **A `// note` after a statement in the middle of a line comments out the rest of it** — hit once more (a second biquad's
+  note swallowed the next filter's declaration; the graph threw "Overload resolution failed" at `connect`). `/* … */`.
+- **Reverberation time does not say how wet a place is.** The tail measured after a stop is the reverb alone, whatever the
+  send: the stage and the back row both measured 1.75–1.78 s. Compare the tail's level 50–150 ms after the stop with the
+  steady level instead ("wet": back row −3.9 dB, centre −7.0, front −9.9, on stage −14.6).
+- **The spectral centroid of pink noise can fall when a place gets brighter.** Opening a stalls door 2 m away made the foyer
+  louder and its sound fuller, and the centroid fell (1.9 kHz → 0.5 kHz): the relay's thin ceiling speaker, which had been
+  most of what was heard, was masked by the door's low end. Read the band levels, not the centroid alone.
+- **A suspended context PAUSES the elements routed through it — and the element's `currentTime` is the show's clock.**
+  Measured: with the context suspended for 2.5 s the show's clock moved 0.04 s. Never route before the context runs, and
+  resume it the moment it stops (its own `statechange` event, which needs no frame: a hidden tab), not only on a click.
