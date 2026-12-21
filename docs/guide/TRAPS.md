@@ -2997,3 +2997,22 @@ include the place a failure would show — the corridor behind the house, not on
 - **A suspended context PAUSES the elements routed through it — and the element's `currentTime` is the show's clock.**
   Measured: with the context suspended for 2.5 s the show's clock moved 0.04 s. Never route before the context runs, and
   resume it the moment it stops (its own `statechange` event, which needs no frame: a hidden tab), not only on a click.
+
+## From the smooth bodies (2026-12-21; the owner's queue: "replace the mannequin bodies with proper smooth human bodies")
+
+- **The "free downloaded character" was itself a jointed doll.** The Quaternius UAL mannequin in `anim/ual-show-clips.glb` is a
+  segmented figure with purple joint rings; the smooth Quaternius Universal Base Characters are a 122 MB zip. Look at a model
+  before planning round it. The body is now built in code (`tools/smooth-body.py`: a distance field on the rig's own joints).
+- **Surface nets' winding came out inside-out**, and nothing showed it: the costumes' material is two-sided, so the body looked
+  right while every normal pointed in — the garments' thickness pushed the clothes INTO her and the face's shell (cut by
+  `normal.z > 0.2`) came out empty. Check a mesh's winding numerically (Σ face normal · (centroid − mesh centre) > 0).
+- **A capture that hides "everything but the body" hides what hangs on the hidden parts.** The parts are meshes too (on layer
+  UND_HIDE once dressed); setting their `visible` false took the fingers and the face's shell with them. Hide by layer-0 only.
+- **One colour per vertex draws every hem, cuff and lapel as the mesh's saw-tooth**, and so does the strongest-part-per-vertex
+  line (arm vs. trunk). Moving the edge vertices onto the true line made lumps; averaging the paint over points part way along
+  each edge (only where a neighbour differs) gives a soft straight edge, and the trunk's "front" taken from the direction round
+  her (z / √(x² + z²)), not the normal, keeps a jacket's front edge from wandering over a bust.
+- **A body built per look × per shape costs ~15 ms warm, ~75 ms cold**, and the encore dresses 25 at once: a 2 s freeze. They are
+  made ahead in idle time (`smoothWarm`); anything that adds a look must be warmed too or it builds on the frame that needs it.
+- **A look's pieces (belt, apron, tie, coat tails) are cut once per look for whoever wears it** (crew blacks are worn by men and
+  women): sized to the widest form, then taken in per body by the ratio of her profile to the widest (`smoothFit`).
