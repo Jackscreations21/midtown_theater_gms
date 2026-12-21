@@ -1,0 +1,1223 @@
+{
+ "show": "The Heist at Pemberton's",
+ "made_with": "Kokoro v1.0 (kokoro_onnx, CPU), see VOICES.md",
+ "sample_rate": 24000,
+ "format": "mp3 128 kbps mono",
+ "times": "seconds from the start of each clip",
+ "clips": [
+  {
+   "file": "hp-s1a-closing-time.mp3",
+   "text_file": "hp-s1a-closing-time.txt",
+   "kind": "scene",
+   "scene": 1,
+   "title": "Scene 1: Closing time, up to song 1 (The Plan)",
+   "dur": 63.22,
+   "before_song": 1,
+   "lines": [
+    {
+     "at": 0.0,
+     "who": "THE VOICE",
+     "text": "Attention, shoppers. Pemberton’s is now closing. Pemberton’s is now closing for the last time. Please take your purchases to the nearest register. And a merry Christmas from all of us at Pemberton’s.",
+     "dur": 12.58
+    },
+    {
+     "at": 13.28,
+     "who": "THE VOICE",
+     "text": "Whoever is left.",
+     "continues_line": true,
+     "dur": 1.32
+    },
+    {
+     "at": 29.6,
+     "who": "MARGE",
+     "text": "Thirty-one years I dressed that window. Nobody ever once looked at the mannequins.",
+     "dur": 5.35
+    },
+    {
+     "at": 36.45,
+     "who": "MARGE",
+     "text": "Sorry, Gladys.",
+     "continues_line": true,
+     "dur": 1.75
+    },
+    {
+     "at": 42.2,
+     "who": "DEZ",
+     "text": "Aunt Marge, it is very warm in there.",
+     "direction": "climbing out of the bear",
+     "dur": 2.05
+    },
+    {
+     "at": 44.63,
+     "who": "MARGE",
+     "text": "Synchronise watches.",
+     "dur": 2.03
+    },
+    {
+     "at": 47.11,
+     "who": "DEZ",
+     "text": "I don’t have a watch.",
+     "dur": 1.22
+    },
+    {
+     "at": 48.7,
+     "who": "OPAL",
+     "text": "Mine’s from lost-and-found. It runs backwards.",
+     "dur": 2.9
+    },
+    {
+     "at": 53.1,
+     "who": "FITCH",
+     "text": "I can’t see mine.",
+     "dur": 1.34
+    },
+    {
+     "at": 56.45,
+     "who": "MARGE",
+     "text": "It is nine o’clock. Gather round.",
+     "dur": 2.75
+    }
+   ],
+   "pauses": [
+    {
+     "at": 12.58,
+     "secs": 0.7,
+     "business": "the announcement's tired little beat"
+    },
+    {
+     "at": 14.6,
+     "secs": 5.0,
+     "business": "FITCH wraps a box at great speed, ties the bow, slides it to nobody, looks around, wraps the tape dispenser"
+    },
+    {
+     "at": 19.6,
+     "secs": 5.0,
+     "business": "the lights go out bank by bank; the train slows and stops; silence; snow past the windows"
+    },
+    {
+     "at": 24.6,
+     "secs": 5.0,
+     "business": "the toy chest lid lifts and OPAL climbs out; the bear's head tips back and DEZ looks out; the fifth 'mannequin' steps down: MARGE"
+    },
+    {
+     "at": 34.95,
+     "secs": 1.5,
+     "business": "she pats the mother mannequin on the shoulder"
+    },
+    {
+     "at": 38.2,
+     "secs": 4.0,
+     "business": "DEZ climbs out of the bear"
+    },
+    {
+     "at": 51.6,
+     "secs": 1.5,
+     "business": "FITCH holds up his wrist: the watch is gift-wrapped"
+    },
+    {
+     "at": 54.45,
+     "secs": 2.0,
+     "business": "MARGE takes a long breath"
+    },
+    {
+     "at": 59.2,
+     "secs": 4.0,
+     "business": "she pulls the roll of display paper from her coat and unrolls the crayon floor plan across the wrap counter (song 1 follows)"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "file": "hp-01-spoken-1.mp3",
+   "text_file": "hp-01-spoken-1.txt",
+   "kind": "in-song",
+   "scene": 1,
+   "title": "Song 1, The Plan: after the first chorus",
+   "dur": 1.71,
+   "song": 1,
+   "lines": [
+    {
+     "at": 0.1,
+     "who": "MARGE",
+     "text": "Now you.",
+     "dur": 1.39
+    }
+   ],
+   "pauses": [],
+   "sfx": []
+  },
+  {
+   "file": "hp-s1b-after-the-plan.mp3",
+   "text_file": "hp-s1b-after-the-plan.txt",
+   "kind": "scene",
+   "scene": 1,
+   "title": "Scene 1: after song 1 (The Plan)",
+   "dur": 8.62,
+   "after_song": 1,
+   "lines": [
+    {
+     "at": 4.8,
+     "who": "DEZ",
+     "text": "What was that?",
+     "dur": 1.02
+    },
+    {
+     "at": 6.82,
+     "who": "FITCH",
+     "text": "That’ll be step four.",
+     "direction": "very quietly",
+     "dur": 1.32
+    }
+   ],
+   "pauses": [
+    {
+     "at": 0.8,
+     "secs": 0.4,
+     "business": "they freeze"
+    },
+    {
+     "at": 2.0,
+     "secs": 0.5,
+     "business": "frozen"
+    },
+    {
+     "at": 3.3,
+     "secs": 1.5,
+     "business": "frozen, listening"
+    },
+    {
+     "at": 5.82,
+     "secs": 1.0,
+     "business": "a beat"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.0,
+     "secs": 0.8,
+     "sfx": "CLUNK 1 of the time lock: the elevator, on the song's last snap"
+    },
+    {
+     "at": 1.2,
+     "secs": 0.8,
+     "sfx": "CLUNK 2 of the time lock: from below"
+    },
+    {
+     "at": 2.5,
+     "secs": 0.8,
+     "sfx": "CLUNK 3 of the time lock: far away"
+    }
+   ]
+  },
+  {
+   "file": "hp-s2a-locked-in.mp3",
+   "text_file": "hp-s2a-locked-in.txt",
+   "kind": "scene",
+   "scene": 2,
+   "title": "Scene 2: Locked in, up to song 2 (Locked In)",
+   "dur": 39.6,
+   "before_song": 2,
+   "lines": [
+    {
+     "at": 0.0,
+     "who": "MARGE",
+     "text": "“Pemberton Patent Time Lock. All doors, shutters and elevators are sealed at closing and released at seven o’clock in the morning. For the protection of our stock.”",
+     "direction": "reading",
+     "dur": 9.32
+    },
+    {
+     "at": 9.77,
+     "who": "DEZ",
+     "text": "Since when?",
+     "dur": 0.9
+    },
+    {
+     "at": 11.05,
+     "who": "FITCH",
+     "text": "Since 1911. A man hid in Bedding overnight and left with a mattress.",
+     "dur": 3.84
+    },
+    {
+     "at": 15.34,
+     "who": "MARGE",
+     "text": "Fitch. You are the inside man. Knowing about the doors is the entire job of the inside man.",
+     "dur": 6.27
+    },
+    {
+     "at": 22.06,
+     "who": "FITCH",
+     "text": "I’ve never been here after closing. I go home at five. I have a cat.",
+     "dur": 3.24
+    },
+    {
+     "at": 25.75,
+     "who": "DEZ",
+     "text": "So we can get to the safe, but we can’t get out of the building.",
+     "dur": 2.71
+    },
+    {
+     "at": 28.84,
+     "who": "OPAL",
+     "text": "Until seven.",
+     "direction": "not looking up",
+     "dur": 1.37
+    },
+    {
+     "at": 30.66,
+     "who": "DEZ",
+     "text": "That’s ten hours!",
+     "dur": 1.26
+    },
+    {
+     "at": 32.3,
+     "who": "OPAL",
+     "text": "Good. I’m only on chapter two.",
+     "dur": 2.28
+    }
+   ],
+   "pauses": [
+    {
+     "at": 34.58,
+     "secs": 5.0,
+     "business": "DEZ tries the stairwell door (locked), tries a window (painted shut), turns back breathing fast (song 2 follows)"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "file": "hp-02-spoken-1.mp3",
+   "text_file": "hp-02-spoken-1.txt",
+   "kind": "in-song",
+   "scene": 2,
+   "title": "Song 2, Locked In: the music stops dead",
+   "dur": 6.96,
+   "song": 2,
+   "lines": [
+    {
+     "at": 0.1,
+     "who": "MARGE, DEZ AND FITCH",
+     "text": "A what?",
+     "dur": 1.09
+    },
+    {
+     "at": 1.79,
+     "who": "OPAL",
+     "text": "A guard. Walter. He’s very nice. He brings me things people leave on the escalator.",
+     "direction": "turning a page",
+     "dur": 4.95
+    }
+   ],
+   "pauses": [
+    {
+     "at": 1.19,
+     "secs": 0.6,
+     "business": "OPAL turns a page"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "file": "hp-02-spoken-2.mp3",
+   "text_file": "hp-02-spoken-2.txt",
+   "kind": "in-song",
+   "scene": 2,
+   "title": "Song 2, Locked In: after 'We were all let go' and the pause",
+   "dur": 9.16,
+   "song": 2,
+   "lines": [
+    {
+     "at": 0.1,
+     "who": "MARGE",
+     "text": "Then we’ll be the only four people walking out of a closed store on Christmas morning carrying a sack.",
+     "dur": 5.93
+    },
+    {
+     "at": 7.53,
+     "who": "MARGE",
+     "text": "We’ll wave.",
+     "continues_line": true,
+     "dur": 1.41
+    }
+   ],
+   "pauses": [
+    {
+     "at": 6.03,
+     "secs": 1.5,
+     "business": "she thinks"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "file": "hp-s2b-places.mp3",
+   "text_file": "hp-s2b-places.txt",
+   "kind": "scene",
+   "scene": 2,
+   "title": "Scene 2: after song 2 (Locked In)",
+   "dur": 9.78,
+   "after_song": 2,
+   "lines": [
+    {
+     "at": 3.5,
+     "who": "MARGE",
+     "text": "Places.",
+     "dur": 1.26
+    }
+   ],
+   "pauses": [
+    {
+     "at": 4.76,
+     "secs": 5.0,
+     "business": "they scatter: DEZ into the bear, OPAL into the toy chest, MARGE onto the mannequin platform, FITCH wraps himself in holly paper by the counter"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.0,
+     "secs": 1.0,
+     "sfx": "a distant door bangs, on the song's last note"
+    },
+    {
+     "at": 1.0,
+     "secs": 2.5,
+     "sfx": "a set of keys jingles, coming closer (a flashlight beam swings across the back windows)"
+    }
+   ]
+  },
+  {
+   "file": "hp-s3a-the-night-guard.mp3",
+   "text_file": "hp-s3a-the-night-guard.txt",
+   "kind": "scene",
+   "scene": 3,
+   "title": "Scene 3: The night guard, up to song 3 (Forty Years of Nights)",
+   "dur": 56.49,
+   "before_song": 3,
+   "lines": [
+    {
+     "at": 5.0,
+     "who": "WALTER",
+     "text": "Fourth floor. Toys. Twelve o’clock and all’s well.",
+     "dur": 3.8
+    },
+    {
+     "at": 10.3,
+     "who": "WALTER",
+     "text": "For what that’s worth.",
+     "continues_line": true,
+     "dur": 1.64
+    },
+    {
+     "at": 16.94,
+     "who": "WALTER",
+     "text": "Evening, Gladys. Cold one.",
+     "dur": 2.79
+    },
+    {
+     "at": 20.73,
+     "who": "WALTER",
+     "text": "You’ve got company.",
+     "continues_line": true,
+     "dur": 1.73
+    },
+    {
+     "at": 25.46,
+     "who": "WALTER",
+     "text": "Well. Everybody’s family at Christmas.",
+     "continues_line": true,
+     "dur": 3.11
+    },
+    {
+     "at": 30.58,
+     "who": "WALTER",
+     "text": "They told me today, Gladys. Mr. Pemberton sent a boy up with a letter. Didn’t come himself. “Dear Mr. Brisco, your services are no longer required after the twenty-fourth. Please leave your keys and your flashlight at the desk.”",
+     "dur": 13.78
+    },
+    {
+     "at": 45.86,
+     "who": "WALTER",
+     "text": "I bought this flashlight.",
+     "continues_line": true,
+     "dur": 2.24
+    },
+    {
+     "at": 53.4,
+     "who": "WALTER",
+     "text": "Bless you.",
+     "dur": 1.07
+    }
+   ],
+   "pauses": [
+    {
+     "at": 0.0,
+     "secs": 5.0,
+     "business": "the stairwell door is unlocked; WALTER comes in; his beam passes over the bear, the chest, the mannequins, the present; stops on the present; moves on"
+    },
+    {
+     "at": 8.8,
+     "secs": 1.5,
+     "business": "he makes a tick in a little book"
+    },
+    {
+     "at": 11.94,
+     "secs": 5.0,
+     "business": "lunch pail on the wrap counter; he sits on Santa's throne, unwraps a sandwich, tips his cap to the mother mannequin"
+    },
+    {
+     "at": 19.73,
+     "secs": 1.0,
+     "business": "he looks at the platform"
+    },
+    {
+     "at": 22.46,
+     "secs": 3.0,
+     "business": "he counts the mannequins with one finger: five; frowns; counts again"
+    },
+    {
+     "at": 28.58,
+     "secs": 2.0,
+     "business": "MARGE does not breathe"
+    },
+    {
+     "at": 44.36,
+     "secs": 1.5,
+     "business": "he looks at the flashlight"
+    },
+    {
+     "at": 48.1,
+     "secs": 2.0,
+     "business": "he eats"
+    },
+    {
+     "at": 50.9,
+     "secs": 2.5,
+     "business": "WALTER looks at the bear for a long moment"
+    },
+    {
+     "at": 54.47,
+     "secs": 2.0,
+     "business": "he goes back to his sandwich (song 3 follows)"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 50.1,
+     "secs": 0.8,
+     "sfx": "the bear sneezes"
+    }
+   ]
+  },
+  {
+   "file": "hp-03-spoken-1.mp3",
+   "text_file": "hp-03-spoken-1.txt",
+   "kind": "in-song",
+   "scene": 3,
+   "title": "Song 3, Forty Years of Nights: end of the 'I know the combination' verse",
+   "dur": 4.33,
+   "song": 3,
+   "lines": [
+    {
+     "at": 0.1,
+     "who": "WALTER",
+     "text": "Honest men are terribly slow, Gladys. That’s the trick.",
+     "dur": 4.01
+    }
+   ],
+   "pauses": [],
+   "sfx": []
+  },
+  {
+   "file": "hp-s3b-he-knows.mp3",
+   "text_file": "hp-s3b-he-knows.txt",
+   "kind": "scene",
+   "scene": 3,
+   "title": "Scene 3: after song 3 (Forty Years of Nights)",
+   "dur": 21.32,
+   "after_song": 3,
+   "lines": [
+    {
+     "at": 5.0,
+     "who": "WALTER",
+     "text": "I’ll be back round at two. I’d take it kindly if that present had moved by then. It’s blocking the fire exit.",
+     "direction": "to the room, mildly",
+     "dur": 7.23
+    },
+    {
+     "at": 16.73,
+     "who": "FITCH",
+     "text": "He knows.",
+     "dur": 0.81
+    },
+    {
+     "at": 18.54,
+     "who": "MARGE",
+     "text": "He knows the combination.",
+     "direction": "stepping down, shaken",
+     "dur": 2.3
+    }
+   ],
+   "pauses": [
+    {
+     "at": 0.0,
+     "secs": 5.0,
+     "business": "the music box winds down; the toys' lights go out one by one; WALTER picks up his lunch pail and flashlight; at the stairwell door he turns back"
+    },
+    {
+     "at": 12.23,
+     "secs": 4.5,
+     "business": "he goes; the door closes; a long silence"
+    },
+    {
+     "at": 17.54,
+     "secs": 1.0,
+     "business": "MARGE steps down, shaken"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "file": "hp-s4a-the-safe.mp3",
+   "text_file": "hp-s4a-the-safe.txt",
+   "kind": "scene",
+   "scene": 4,
+   "title": "Scene 4: The safe, up to song 4 (Left Thirty-One)",
+   "dur": 29.36,
+   "before_song": 4,
+   "lines": [
+    {
+     "at": 0.0,
+     "who": "DEZ",
+     "text": "How long does it take?",
+     "direction": "whispering",
+     "dur": 1.43
+    },
+    {
+     "at": 1.81,
+     "who": "OPAL",
+     "text": "The book says a professional can do it in four minutes.",
+     "dur": 2.94
+    },
+    {
+     "at": 5.2,
+     "who": "DEZ",
+     "text": "And you?",
+     "dur": 0.81
+    },
+    {
+     "at": 6.39,
+     "who": "OPAL",
+     "text": "The book is due back on the twelfth.",
+     "dur": 2.13
+    },
+    {
+     "at": 8.98,
+     "who": "MARGE",
+     "text": "It’s the twenty-fourth.",
+     "dur": 1.96
+    },
+    {
+     "at": 11.39,
+     "who": "OPAL",
+     "text": "Yes. I’m aware of the fine.",
+     "dur": 2.03
+    },
+    {
+     "at": 13.87,
+     "who": "FITCH",
+     "text": "What if the guard comes back?",
+     "dur": 1.71
+    },
+    {
+     "at": 16.02,
+     "who": "MARGE",
+     "text": "He said two.",
+     "dur": 1.62
+    },
+    {
+     "at": 19.14,
+     "who": "MARGE",
+     "text": "What time is it?",
+     "continues_line": true,
+     "dur": 1.75
+    },
+    {
+     "at": 27.39,
+     "who": "OPAL",
+     "text": "Nobody breathe.",
+     "dur": 1.49
+    }
+   ],
+   "pauses": [
+    {
+     "at": 17.64,
+     "secs": 1.5,
+     "business": "she looks at her wrist: no watch"
+    },
+    {
+     "at": 23.89,
+     "secs": 3.5,
+     "business": "everyone looks at the stairwell door; nothing; OPAL cracks her knuckles and puts the stethoscope to the steel"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 20.89,
+     "secs": 3.0,
+     "sfx": "somewhere in the store a clock strikes two (two strokes)"
+    }
+   ]
+  },
+  {
+   "file": "hp-04-spoken-1.mp3",
+   "text_file": "hp-04-spoken-1.txt",
+   "kind": "in-song",
+   "scene": 4,
+   "title": "Song 4, Left Thirty-One: 'The page for the last one is torn clean away'",
+   "dur": 1.5,
+   "song": 4,
+   "lines": [
+    {
+     "at": 0.1,
+     "who": "MARGE",
+     "text": "It’s what?",
+     "dur": 1.17
+    }
+   ],
+   "pauses": [],
+   "sfx": []
+  },
+  {
+   "file": "hp-s4b-the-fruitcake.mp3",
+   "text_file": "hp-s4b-the-fruitcake.txt",
+   "kind": "scene",
+   "scene": 4,
+   "title": "Scene 4: after song 4 (Left Thirty-One)",
+   "dur": 27.88,
+   "after_song": 4,
+   "lines": [
+    {
+     "at": 5.2,
+     "who": "DEZ",
+     "text": "Where’s the money?",
+     "dur": 1.13
+    },
+    {
+     "at": 10.33,
+     "who": "MARGE",
+     "text": "“Gone to Florida. Merry Christmas. P. Pemberton the Third.”",
+     "dur": 4.03
+    },
+    {
+     "at": 15.86,
+     "who": "FITCH",
+     "text": "This isn’t even wrapped.",
+     "direction": "taking the fruitcake, turning it over",
+     "dur": 1.41
+    },
+    {
+     "at": 21.77,
+     "who": "WALTER",
+     "text": "Two o’clock. Fourth floor.",
+     "dur": 2.6
+    },
+    {
+     "at": 25.87,
+     "who": "WALTER",
+     "text": "Not all’s well.",
+     "continues_line": true,
+     "dur": 1.54
+    }
+   ],
+   "pauses": [
+    {
+     "at": 0.0,
+     "secs": 1.0,
+     "business": "OPAL takes the handle and pulls"
+    },
+    {
+     "at": 3.2,
+     "secs": 2.0,
+     "business": "all four lean in; silence"
+    },
+    {
+     "at": 6.33,
+     "secs": 4.0,
+     "business": "MARGE reaches in and brings out a fruitcake in a tin and a small white card; she reads the card"
+    },
+    {
+     "at": 14.36,
+     "secs": 1.5,
+     "business": "FITCH takes the fruitcake and turns it over"
+    },
+    {
+     "at": 17.27,
+     "secs": 1.5,
+     "business": "a beat"
+    },
+    {
+     "at": 19.27,
+     "secs": 2.5,
+     "business": "the beam pins all four against the safe"
+    },
+    {
+     "at": 24.37,
+     "secs": 1.5,
+     "business": "a pause"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.0,
+     "secs": 2.2,
+     "sfx": "the safe door swings open with a long creak"
+    },
+    {
+     "at": 18.77,
+     "secs": 0.5,
+     "sfx": "the flashlight snaps on (click) from the stairwell door"
+    }
+   ]
+  },
+  {
+   "file": "hp-s5a-caught.mp3",
+   "text_file": "hp-s5a-caught.txt",
+   "kind": "scene",
+   "scene": 5,
+   "title": "Scene 5: Caught, up to song 5 (Inside Job)",
+   "dur": 97.46,
+   "before_song": 5,
+   "lines": [
+    {
+     "at": 3.0,
+     "who": "WALTER",
+     "text": "Marge Kowalski. Window dressing.",
+     "dur": 3.2
+    },
+    {
+     "at": 6.8,
+     "who": "MARGE",
+     "text": "Walter.",
+     "dur": 1.13
+    },
+    {
+     "at": 8.53,
+     "who": "WALTER",
+     "text": "Opal. Lost-and-found. The Kowalski boy, stockroom.",
+     "dur": 4.33
+    },
+    {
+     "at": 14.36,
+     "who": "WALTER",
+     "text": "And the present.",
+     "continues_line": true,
+     "dur": 1.28
+    },
+    {
+     "at": 16.24,
+     "who": "FITCH",
+     "text": "Fitch. Gift wrap. I can explain. I can’t explain. Would you like a bow on anything?",
+     "dur": 3.65
+    },
+    {
+     "at": 20.49,
+     "who": "WALTER",
+     "text": "Thirty years I’ve known that combination. Fourteen, thirty-one, twenty-two, eight. You got it in one night out of half a library book.",
+     "dur": 8.45
+    },
+    {
+     "at": 29.74,
+     "who": "WALTER",
+     "text": "That’s very good.",
+     "continues_line": true,
+     "dur": 1.51
+    },
+    {
+     "at": 31.85,
+     "who": "OPAL",
+     "text": "Thank you. The last one was a guess.",
+     "dur": 2.24
+    },
+    {
+     "at": 34.69,
+     "who": "WALTER",
+     "text": "It’s his wife’s birthday.",
+     "dur": 2.26
+    },
+    {
+     "at": 40.95,
+     "who": "WALTER",
+     "text": "Florida.",
+     "continues_line": true,
+     "dur": 1.02
+    },
+    {
+     "at": 42.58,
+     "who": "MARGE",
+     "text": "Walter, I want you to know we weren’t taking a penny more than we were owed. Thirty-one years. I worked it out. I’ve got it written on the back of the plan.",
+     "dur": 8.26
+    },
+    {
+     "at": 51.43,
+     "who": "WALTER",
+     "text": "I believe you.",
+     "dur": 1.54
+    },
+    {
+     "at": 53.57,
+     "who": "DEZ",
+     "text": "So are you going to call the police?",
+     "dur": 1.83
+    },
+    {
+     "at": 60.4,
+     "who": "WALTER",
+     "text": "Son, the telephones are on the time lock too.",
+     "dur": 3.67
+    },
+    {
+     "at": 65.57,
+     "who": "WALTER",
+     "text": "And that isn’t the safe.",
+     "continues_line": true,
+     "dur": 2.24
+    },
+    {
+     "at": 68.41,
+     "who": "ALL FOUR",
+     "text": "What?",
+     "dur": 0.94
+    },
+    {
+     "at": 69.95,
+     "who": "WALTER",
+     "text": "That’s the safe he shows the bank. He’s never kept a dollar in it. The real one’s where no auditor ever looked in eighty-four years.",
+     "dur": 8.06
+    },
+    {
+     "at": 80.02,
+     "who": "WALTER",
+     "text": "Who would search Santa Claus?",
+     "continues_line": true,
+     "dur": 2.56
+    },
+    {
+     "at": 85.08,
+     "who": "MARGE",
+     "text": "Walter Brisco. How long have you known that?",
+     "dur": 3.11
+    },
+    {
+     "at": 88.79,
+     "who": "WALTER",
+     "text": "Since 1934. I’m an honest man, Marge.",
+     "dur": 4.14
+    },
+    {
+     "at": 94.43,
+     "who": "WALTER",
+     "text": "I’ve been meaning to get over it.",
+     "continues_line": true,
+     "dur": 2.56
+    }
+   ],
+   "pauses": [
+    {
+     "at": 0.0,
+     "secs": 3.0,
+     "business": "the four stand in the beam with their hands up; WALTER comes forward slowly"
+    },
+    {
+     "at": 12.86,
+     "secs": 1.5,
+     "business": "the beam stops on FITCH"
+    },
+    {
+     "at": 28.94,
+     "secs": 0.8,
+     "business": "he turns to OPAL, with respect"
+    },
+    {
+     "at": 36.95,
+     "secs": 4.0,
+     "business": "he looks into the empty safe, picks up the card, reads it, puts it down"
+    },
+    {
+     "at": 55.4,
+     "secs": 5.0,
+     "business": "WALTER thinks about it for a long time; switches off the flashlight; takes off his cap"
+    },
+    {
+     "at": 64.07,
+     "secs": 1.5,
+     "business": "a pause"
+    },
+    {
+     "at": 78.02,
+     "secs": 2.0,
+     "business": "he turns and points his dark flashlight up centre"
+    },
+    {
+     "at": 82.58,
+     "secs": 2.5,
+     "business": "they all turn and look at the grotto"
+    },
+    {
+     "at": 92.93,
+     "secs": 1.5,
+     "business": "he puts his cap back on, at an angle"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "file": "hp-05-spoken-1.mp3",
+   "text_file": "hp-05-spoken-1.txt",
+   "kind": "in-song",
+   "scene": 5,
+   "title": "Song 5, Inside Job: over the band, at the floor safe",
+   "dur": 8.05,
+   "song": 5,
+   "lines": [
+    {
+     "at": 0.1,
+     "who": "WALTER",
+     "text": "Miss Finch. If you’d do the honours.",
+     "dur": 2.73
+    },
+    {
+     "at": 3.43,
+     "who": "OPAL",
+     "text": "What’s the combination?",
+     "dur": 1.71
+    },
+    {
+     "at": 5.74,
+     "who": "WALTER",
+     "text": "I never knew this one.",
+     "dur": 2.09
+    }
+   ],
+   "pauses": [],
+   "sfx": []
+  },
+  {
+   "file": "hp-s5b-the-timer.mp3",
+   "text_file": "hp-s5b-the-timer.txt",
+   "kind": "scene",
+   "scene": 5,
+   "title": "Scene 5: after song 5 (Inside Job)",
+   "dur": 7.92,
+   "after_song": 5,
+   "lines": [
+    {
+     "at": 4.5,
+     "who": "DEZ",
+     "text": "That’s the timer. I set it for four so I’d know when to panic.",
+     "dur": 2.94
+    }
+   ],
+   "pauses": [
+    {
+     "at": 3.0,
+     "secs": 1.5,
+     "business": "they all look at DEZ"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.0,
+     "secs": 3.0,
+     "sfx": "on the button, somewhere below, the ice-cream truck starts up by itself and plays its tune"
+    }
+   ]
+  },
+  {
+   "file": "hp-s6a-christmas-morning.mp3",
+   "text_file": "hp-s6a-christmas-morning.txt",
+   "kind": "scene",
+   "scene": 6,
+   "title": "Scene 6: Christmas morning, up to song 6 (Christmas Morning at Pemberton's)",
+   "dur": 61.23,
+   "before_song": 6,
+   "lines": [
+    {
+     "at": 2.0,
+     "who": "OPAL",
+     "text": "Abernathy, Housewares. Twenty-two years.",
+     "dur": 2.58
+    },
+    {
+     "at": 5.03,
+     "who": "MARGE",
+     "text": "Abernathy.",
+     "direction": "counting, sealing",
+     "dur": 1.43
+    },
+    {
+     "at": 6.91,
+     "who": "FITCH",
+     "text": "Abernathy. Silver paper. She likes silver.",
+     "direction": "wrapping, bowing, sliding",
+     "dur": 2.37
+    },
+    {
+     "at": 9.73,
+     "who": "OPAL",
+     "text": "Bell, Elevators. Nineteen years.",
+     "dur": 2.37
+    },
+    {
+     "at": 12.55,
+     "who": "DEZ",
+     "text": "Aunt Marge, we could just take it. All of it. Nobody would ever know. He can’t report it. It was never supposed to exist.",
+     "dur": 5.87
+    },
+    {
+     "at": 21.41,
+     "who": "MARGE",
+     "text": "Dez. What was step four?",
+     "dur": 2.11
+    },
+    {
+     "at": 23.98,
+     "who": "DEZ",
+     "text": "You never said.",
+     "dur": 1.05
+    },
+    {
+     "at": 25.4,
+     "who": "MARGE",
+     "text": "Step four is we stop when we’ve got what we’re owed. That’s why nobody ever wants to talk about it.",
+     "dur": 5.91
+    },
+    {
+     "at": 34.81,
+     "who": "DEZ",
+     "text": "Bell, Elevators.",
+     "dur": 1.37
+    },
+    {
+     "at": 36.78,
+     "who": "WALTER",
+     "text": "“Brisco, Nights. Forty years.”",
+     "direction": "writing a tag",
+     "dur": 2.73
+    },
+    {
+     "at": 41.01,
+     "who": "WALTER",
+     "text": "I’ve never had a present from Pemberton’s.",
+     "continues_line": true,
+     "dur": 3.14
+    },
+    {
+     "at": 44.74,
+     "who": "FITCH",
+     "text": "Blue for you, Walter. With stars.",
+     "dur": 1.96
+    }
+   ],
+   "pauses": [
+    {
+     "at": 0.0,
+     "secs": 2.0,
+     "business": "FITCH wrapping at tremendous speed, DEZ tearing paper, OPAL with the ledger, MARGE counting money, WALTER writing tags"
+    },
+    {
+     "at": 18.41,
+     "secs": 3.0,
+     "business": "they all stop and look at the open ledger, and at the pile of money still on the counter"
+    },
+    {
+     "at": 31.31,
+     "secs": 3.5,
+     "business": "DEZ looks at the money, picks up a sheet of paper and starts tearing it to size"
+    },
+    {
+     "at": 39.51,
+     "secs": 1.5,
+     "business": "he looks at it"
+    },
+    {
+     "at": 46.7,
+     "secs": 1.0,
+     "business": "a beat"
+    },
+    {
+     "at": 55.7,
+     "secs": 0.4,
+     "business": "-"
+    },
+    {
+     "at": 56.9,
+     "secs": 0.5,
+     "business": "-"
+    },
+    {
+     "at": 58.2,
+     "secs": 3.0,
+     "business": "the red bulb over the elevator goes green; the brass doors slide open by themselves (song 6 follows)"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 47.7,
+     "secs": 7.2,
+     "sfx": "a clock strikes seven (seven strokes about 1.2 s apart; the seventh lands where CLUNK 1 starts)"
+    },
+    {
+     "at": 54.9,
+     "secs": 0.8,
+     "sfx": "CLUNK 1 of the time lock: the elevator, on the seventh stroke"
+    },
+    {
+     "at": 56.1,
+     "secs": 0.8,
+     "sfx": "CLUNK 2 of the time lock: from below"
+    },
+    {
+     "at": 57.4,
+     "secs": 0.8,
+     "sfx": "CLUNK 3 of the time lock: far away"
+    }
+   ]
+  },
+  {
+   "file": "hp-06-spoken-1.mp3",
+   "text_file": "hp-06-spoken-1.txt",
+   "kind": "in-song",
+   "scene": 6,
+   "title": "Song 6, Christmas Morning at Pemberton's: 'And there's one more to wrap'",
+   "dur": 0.95,
+   "song": 6,
+   "lines": [
+    {
+     "at": 0.1,
+     "who": "FITCH",
+     "text": "Which?",
+     "dur": 0.63
+    }
+   ],
+   "pauses": [],
+   "sfx": []
+  },
+  {
+   "file": "hp-06-spoken-2.mp3",
+   "text_file": "hp-06-spoken-2.txt",
+   "kind": "in-song",
+   "scene": 6,
+   "title": "Song 6, Christmas Morning at Pemberton's: after he punches out and picks the flashlight back up",
+   "dur": 2.56,
+   "song": 6,
+   "lines": [
+    {
+     "at": 0.1,
+     "who": "WALTER",
+     "text": "I bought this flashlight.",
+     "dur": 2.24
+    }
+   ],
+   "pauses": [],
+   "sfx": []
+  }
+ ]
+}
