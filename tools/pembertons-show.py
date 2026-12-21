@@ -41,13 +41,18 @@ def scene(id, f, title, tail=0.0, extra_sfx=()):
     if sfx: it['sfx'] = sfx
     return it
 
+# THE BALANCE (the polish, 2026-12-21): dB the song is lowered under each spoken overlay, so the line sits 6 dB over the music
+# under it — measured in the page (decoded, rms over the line's span): duck = song under the line − the line + 6, 0 … 12
+DUCK = {('hp-01', 50.65): 8.7, ('hp-02', 127.0): 9.9, ('hp-03', 165.8): 11.5, ('hp-04', 144.1): 1.0, ('hp-05', 134.6): 4.8, ('hp-06', 83.3): 6.7, ('hp-06', 143.35): 10.8}
 def song(id, slug, title, overlays=(), sfx=()):
     d = dur(slug + '.mp3')
     it = {'id': id, 'kind': 'song', 'title': title, 'file': AUD + slug + '.mp3', 'clip': d, 'seconds': d, 'tail': 0.0,
           'guide': AUD + slug + '-guide.mp3'}
     ov = []
     for f, at, gap, why in overlays:
-        ov.append({'file': AUD + f, 'at': at, 'clip': dur(f), 'gap': gap, 'note': why})
+        o = {'file': AUD + f, 'at': at, 'clip': dur(f), 'gap': gap, 'note': why}
+        if (id, at) in DUCK: o['duck'] = DUCK[(id, at)]
+        ov.append(o)
     if ov: it['overlays'] = ov
     if sfx: it['sfx'] = list(sfx)
     return it
@@ -102,8 +107,8 @@ for ch in ['bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', '
 cue('hp-s1a', 0, 'floorDial', [4]); cue('hp-s1a', 0, 'elevatorBulb', ['off'])
 cue('hp-s1a', 0, 'flashlight', ['stairwell-door', 'window-measure@3.4', False])
 cue('hp-s1a', 0, 'clock', [20.75], note='the time clock by the elevator: 8:45 pm'); cue('hp-s1a', 0.5, 'clock', [21.0], fade=62)
-for t in ['dollshouse', 'train', 'star']: cue('hp-s1a', 0, 'toy', [t, False])
-for m in ['soldiers', 'jack', 'horse', 'dance']: cue('hp-s1a', 0, 'toyMotion', [m, 0])
+for t in ['dollshouse', 'train', 'star', 'carousel', 'robots', 'shelves']: cue('hp-s1a', 0, 'toy', [t, False])
+for m in ['soldiers', 'jack', 'horse', 'dance', 'carousel']: cue('hp-s1a', 0, 'toyMotion', [m, 0])
 # Scene 1 (the clip's pauses: 14.6 Fitch wraps; 19.6 the lights bank by bank, the train stops; 24.6 the three come out)
 cue('hp-s1a', 19.6, 'state', ['closing', 1], fade=5.0, note='the lights go out bank by bank, front to back')
 cue('hp-s1a', 19.6, 'train', rate=0, fade=4.5, note='the train slows and stops')
@@ -165,12 +170,15 @@ cue('hp-04', 132.0, 'toy', ['star', True], note="'Twenty-two. There's the wheel'
 cue('hp-04', 174.65, 'toysAll', [1], fade=0.3, note="'Eight.' (F bar 6, beat 3) a deep CLUNK: every toy lights up at once")
 # hp-s4b: the safe opens (creak 1.0-3.2); the beam snaps on at 18.77
 cue('hp-s4b', 1.0, 'safeDoor', [1], fade=2.2, note='the safe door swings open with a long creak')
-cue('hp-s4b', 18.77, 'flashlight', ['stairwell-door', 'office-crowd-3@1.2', True], note='the beam snaps on and pins all four against the safe')
+CATCH = [19.9, 1.75, 3.3]                 # the four caught (the polish: downstage centre of the office door, where the house sees four faces)
+cue('hp-s4b', 18.77, 'flashlight', ['stairwell-door', CATCH, True], note='the beam snaps on and pins all four, the fruitcake in their hands')
 cue('hp-s4b', 18.77, 'state', ['caught', 0])
 # Scene 5: the beam on them (the game moves it with Walter's hand); on Fitch; off; the night lights
-cue('hp-s5a', 12.86, 'flashlight', ['stairwell-door', 'office-crowd-1@1.2', True], note='the beam stops on Fitch')
-cue('hp-s5a', 16.0, 'flashlight', ['stairwell-door', 'office-crowd-3@1.2', True])
-cue('hp-s5a', 57.2, 'flashlight', ['stairwell-door', 'office-crowd-3@1.2', False], note='he switches off the flashlight')
+cue('hp-s5a', 8.5, 'flashlight', ['stairwell-door', [20.85, 2.15, 3.0], True], note='the beam on Opal')
+cue('hp-s5a', 10.6, 'flashlight', ['stairwell-door', [20.25, 2.25, 3.25], True], note='on Dez')
+cue('hp-s5a', 12.86, 'flashlight', ['stairwell-door', [18.95, 2.0, 3.55], True], note='the beam stops on Fitch')
+cue('hp-s5a', 16.0, 'flashlight', ['stairwell-door', CATCH, True])
+cue('hp-s5a', 57.2, 'flashlight', ['stairwell-door', CATCH, False], note='he switches off the flashlight')
 cue('hp-s5a', 57.4, 'state', ['night', 0], note='the torch off: the blue night lights')
 # Inside Job
 cue('hp-05', 0, 'state', ['alive', 0], note='the whole department alive in colour: every toy lit, chasing lights round the grotto')
@@ -187,26 +195,36 @@ for ch, v, f in [('throne', 0, 4), ('rug', 0, 4), ('floorSafe', 0, 4), ('toysAll
 for t in ['dollshouse', 'train', 'star']: cue('hp-s5b', 8.3, 'toy', [t, False])
 cue('hp-s5b', 8.3, 'state', ['dawn', 0], note='the windows blue before the dawn')
 cue('hp-s5b', 8.3, 'clock', [30.6], note='nearly seven'); cue('hp-s5b', 8.8, 'clock', [30.98], fade=60)
-cue('hp-s6a', 0, 'state', ['dawn', 0.35], fade=58, note='the windows turn from blue to rose')
+cue('hp-s6a', 0, 'state', ['dawn', 0.62], fade=56, note='the windows turn from blue through rose to the first gold: the wrapping line starts in warm morning light')
 cue('hp-s6a', 54.9, 'elevatorBulb', ['green'], note='the seventh stroke: CLUNK, the red bulb goes green')
 cue('hp-s6a', 54.9, 'clock', [31.0])
 cue('hp-s6a', 54.9, 'floorDial', [4], fade=2.5)
 cue('hp-s6a', 58.2, 'elevator', [1], fade=3, note='the brass doors slide open by themselves')
-cue('hp-06', 0, 'state', ['dawn', 1], fade=170, note='to gold: the brightest, warmest light of the show')
+cue('hp-06', 0, 'state', ['dawn', 1], fade=150, note='to full gold by the last chorus: the brightest, warmest light of the show')
 cue('hp-06', 86.0, 'gladysRibbon', [1], fade=8, note="'Gladys. She's coming with me': Fitch's very long ribbon")
 cue('hp-06', 112.3, 'parcels', [0], fade=30, note='they load the parcels into the elevator (the parcels section)')
 cue('hp-06', 0.5, 'clock', [31.05], fade=190)
 cue('hp-06', -3, 'elevator', [0], fade=3, note='they crowd in; the brass doors close')
 # the empty store
 cue('hp-s7', 3, 'floorDial', [0], fade=5, note='the dial swings from 4 down to L')
+# (the polish: the empty store plays — the toys wake one by one in the morning light, then bow lit by their own shelves)
+cue('hp-s7', 8, 'toy', ['shelves', True], note='the shelves glow: the toys are waking')
+cue('hp-s7', 9, 'toy', ['dollshouse', True]); cue('hp-s7', 10, 'toy', ['carousel', True])
+cue('hp-s7', 10, 'toyMotion', ['carousel', 1.5], fade=9, note='the carousel turns by itself')
+for t, v, f in [(12.0, 0.8, 0.8), (12.8, -0.8, 1.6), (14.4, 0.6, 1.5), (15.9, -0.4, 1.4), (17.3, 0.2, 1.2), (18.5, 0, 1.0)]: cue('hp-s7', t, 'toyMotion', ['horse', v], fade=f, **({'note': 'the rocking horse rocks, and settles'} if t == 12.0 else {}))
+cue('hp-s7', 13, 'toy', ['robots', True]); cue('hp-s7', 14, 'toy', ['star', True])
 cue('hp-s7', 16, 'train', rate=0.125, note='the train starts by itself and runs its loop')
 cue('hp-s7', 24, 'train', rate=0)
 cue('hp-s7', 26, 'toyMotion', ['soldiers', -0.4], fade=0.6, note='the soldiers turn to face front')
 cue('hp-s7', 27, 'toyMotion', ['soldiers', 0], fade=0.8)
 cue('hp-s7', 29, 'toyMotion', ['jack', 1], fade=0.4, note='the jack-in-the-box opens')
-cue('hp-s7', 32, 'toysBow', [1], fade=3, note='all the toys take a bow')
+cue('hp-s7', 30.5, 'toysAll', [0.75], fade=1.5, note='every toy lit for its bow: readable from the back row')
+cue('hp-s7', 33.5, 'toyMotion', ['dance', 0.5], rate=1.0, note='a little dance of the toys before the bow')
+cue('hp-s7', 38.5, 'toyMotion', ['dance', 0], rate=1.0)
+cue('hp-s7', 39, 'toysBow', [1], fade=3, note='all the toys take a bow')
 cue('hp-s7', 46, 'state', ['blackout', 0], note='blackout')
 cue('hp-s7', 46, 'toysBow', [0], fade=1)
+cue('hp-s7', 46, 'toysAll', [0]); cue('hp-s7', 46, 'toyMotion', ['carousel', 0])
 # the bows: five up in the elevator, one ding each (sfx), then the doors on nobody and the mannequins' bow
 cue('hp-07', 0, 'state', ['bows', 0], note='the curtain call')
 cue('hp-07', 0, 'toyMotion', ['jack', 0]); cue('hp-07', 0, 'train', rate=0.1)
@@ -219,6 +237,7 @@ for k, t in enumerate([6, 13, 20, 27, 34]):
 cue('hp-07', 41, 'floorDial', [4], fade=2)
 cue('hp-07', 43, 'elevator', [1], fade=1.2, note='the doors open on nobody')
 cue('hp-07', 44, 'state', ['bows', 1], fade=3, note='the store goes down to one lamp: the mannequin family lit for a bow of their own')
+cue('hp-07', 48.5, 'toysAll', [0.7], fade=1.5, note='the toys lit for their bow in the dark store')
 cue('hp-07', 50, 'toysBow', [1], fade=2)
 cue('hp-07', -2, 'train', rate=0, fade=2)
 

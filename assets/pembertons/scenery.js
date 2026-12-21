@@ -182,7 +182,7 @@ function build(THREE, opts) {
      lamp), aux (x = cos of the inner cone, y = wrap (soft, 0..1), z = specular share, w = upward-only (1: lights only
      surfaces facing it from below, the floor safe)).  Plus a hemisphere (sky, ground), uSlEnv (the image-based light and the
      scene's own indirect light, tinted and scaled by the look) and uSlGain. */
-  var NL = 24;
+  var NL = 29;                                                     // 24 the looks' and the practicals' lamps, 24–28 the follow spots (api.follow)
   function vec4s(n) { var a = []; for (var i = 0; i < n; i++) a.push(new THREE.Vector4()); return a; }
   var SL = {
     uSlPos: { value: vec4s(NL) }, uSlCol: { value: vec4s(NL) }, uSlDir: { value: vec4s(NL) }, uSlAux: { value: vec4s(NL) },
@@ -1146,7 +1146,7 @@ function build(THREE, opts) {
         var s0 = run[i], p = TRACK.at(s0), q = TRACK.at(s0 + 0.02), d = q.clone().sub(p).normalize(), n = new V3(-d.z, 0, d.x);
         L0.push([p.x + n.x * GAUGE / 2, RAIL_Y, p.z + n.z * GAUGE / 2]); R0.push([p.x - n.x * GAUGE / 2, RAIL_Y, p.z - n.z * GAUGE / 2]);
         if (i % 4 === 0) ties.push({ p: p, yaw: Math.atan2(d.x, d.z) });
-        if (p.z < 0.1 && i % 25 === 0) posts.push(p);
+        if (p.z < 0.1 && i % 45 === 0) posts.push(p);                // (the polish: posts every 0.9 m, slimmer, a narrower bed — the front row sees the apron floor through it)
         if (p.z < 0.16) bedPts.push({ p: p, n: n });
       }
       if (L0.length > 2) { railL.push(L0); railR.push(R0); }
@@ -1161,15 +1161,15 @@ function build(THREE, opts) {
       for (var b = 0; b < bedPts.length; b += 1) bed.push(bedPts[b]);
       var pos = [], idx = [];
       bed.forEach(function (e, i) {
-        var w = 0.1, y0 = RAIL_Y - 0.03, y1 = RAIL_Y - 0.065;
+        var w = 0.062, y0 = RAIL_Y - 0.025, y1 = RAIL_Y - 0.048;
         pos.push(e.p.x + e.n.x * w, y0, e.p.z + e.n.z * w, e.p.x - e.n.x * w, y0, e.p.z - e.n.z * w, e.p.x + e.n.x * w, y1, e.p.z + e.n.z * w, e.p.x - e.n.x * w, y1, e.p.z - e.n.z * w);
         if (i) { var o = (i - 1) * 4, n = i * 4; idx.push(o, n, o + 1, o + 1, n, n + 1, o + 2, o + 3, n + 2, o + 3, n + 3, n + 2, o, o + 2, n, o + 2, n + 2, n, o + 1, n + 1, o + 3, o + 3, n + 1, n + 3); }
       });
       var bg = keep(new THREE.BufferGeometry()); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setIndex(idx);
       bg = bg.toNonIndexed(); keep(bg); bg.computeVertexNormals(); metreUV(bg);
       mesh(g, bg, 'walnut');
-      [-1, 1].forEach(function (s) { edge = bed.filter(function (e, i) { return i % 3 === 0; }).map(function (e) { return [e.p.x + s * e.n.x * 0.102, RAIL_Y - 0.05, e.p.z + s * e.n.z * 0.102]; }); mesh(g, tube(edge, 0.006, 4, edge.length, false), 'brass'); });
-      var postG = lathe('trestlePost', [[0, 0], [0.05, 0], [0.022, 0.03], [0.012, 0.2], [0.018, 0.24], [0.012, 0.28], [0.012, 0.36], [0.03, 0.4], [0, 0.4]], 8);
+      [-1, 1].forEach(function (s) { edge = bed.filter(function (e, i) { return i % 3 === 0; }).map(function (e) { return [e.p.x + s * e.n.x * 0.064, RAIL_Y - 0.036, e.p.z + s * e.n.z * 0.064]; }); mesh(g, tube(edge, 0.004, 4, edge.length, false), 'brass'); });
+      var postG = lathe('trestlePost', [[0, 0], [0.034, 0], [0.014, 0.025], [0.008, 0.2], [0.012, 0.23], [0.008, 0.27], [0.008, 0.40], [0.02, 0.425], [0, 0.425]], 8);
       posts.forEach(function (p) { mesh(g, postG, 'brass', p.x, 0, p.z); });
     }
     return g;
@@ -2604,13 +2604,18 @@ function build(THREE, opts) {
   slot(14, { id: 'tree', pos: [TREE.x, 1.4, TREE.z - 0.1], r0: 0.9, range: 4.8, wrap: 0.35 });
   slot(15, { id: 'safeLamp', pos: [OFFICE.x + 0.4, 0.3, BW + WT + 0.2], at: [OFFICE.x - 0.05, 0.55, BW + 0.35], cosO: 0.45, cosI: 0.8, r0: 0.9, range: 3.6, wrap: 0.15, spec: 0.8 });
   slot(16, { id: 'edge', pos: [-4.0, 4.2, 3.2], at: [-2.6, 1.2, 4.7], cosO: 0.8, cosI: 0.92, r0: 3, range: 8, wrap: 0.0 });
-  slot(17, { id: 'flashlight', pos: [0, 1.5, 0], at: [0, 0, 2], cosO: 0.955, cosI: 0.985, r0: 4.5, range: 14, wrap: 0.0, spec: 1.0 });
+  slot(17, { id: 'flashlight', pos: [0, 1.5, 0], at: [0, 0, 2], cosO: 0.905, cosI: 0.958, r0: 4.5, range: 14, wrap: 0.0, spec: 1.0 });
   slot(18, { id: 'floorSafe', pos: [FS.x, 0.12, FS.z], dir: [0, 1, 0], cosO: 0.5, cosI: 0.78, r0: 2.2, range: 7, wrap: 0.0, spec: 0.6 });
   slot(19, { id: 'train', pos: [0, 0.6, 0], dir: [0, 0, 1], cosO: 0.82, cosI: 0.95, r0: 1.0, range: 3.4, wrap: 0.0 });
   slot(20, { id: 'aliveSL', pos: [-2.9, 1.7, 2.2], r0: 1.8, range: 6.5, wrap: 0.3 });
   slot(21, { id: 'aliveSR', pos: [2.9, 1.7, 1.3], r0: 1.8, range: 6.5, wrap: 0.3 });
   slot(22, { id: 'grotto', pos: [-0.2, 1.6, 3.4], r0: 1.2, range: 5.5, wrap: 0.3 });
   slot(23, { id: 'special', pos: [-1.2, 7.6, -6.5], at: [MQ.x, 1.0, MQ.z], cosO: 0.975, cosI: 0.99, r0: 10, range: 18, wrap: 0.1 });
+  // THE FOLLOW SPOTS (2026-12-21, the polish: "a follow-spot-like special on whoever sings"): five lamps from Theatre 2's booth
+  // (stage frame 0, 7.8, −13.5), each aimed by the game at a person (api.follow(i, worldPoint, level, colour)); the cone is sized
+  // at the target for a pool about 0.8 m across the floor round one body (soft edged). Not part of any look: the game drives them.
+  var FOLLOW_N = 5, FOLLOW_FROM = [0, 7.8, -13.5], FOLLOW_R = 0.85, FOLLOW = [];
+  for (var fi = 0; fi < FOLLOW_N; fi++) { slot(24 + fi, { id: 'follow' + (fi + 1), pos: FOLLOW_FROM, at: [0, 0, 2], cosO: 0.998, cosI: 0.9995, r0: 40, range: 40, wrap: 0.15, spec: 0.5 }); FOLLOW.push({ to: null, level: 0, col: 0xfff0dc }); }
   var C = function (h) { return new THREE.Color(h); };
   var WARM = 0xffe0b0, AMBER = 0xffb060, NIGHT_BLUE = 0x3a58ff, MOON = 0x6f8cff;
   // a look: { L: {slot: [colour, intensity]}, sky: {top, mid, low, glow, win, sun}, amb: [skyCol, groundCol], env: [col, k], lamps: {id: level}, toys, chase, steady }
@@ -2721,6 +2726,13 @@ function build(THREE, opts) {
     if (dir) { _d.set(dir[0], dir[1], dir[2]).transformDirection(ROOT.matrixWorld); D_.set(_d.x, _d.y, _d.z, o.cosO); } else D_.set(0, -1, 0, -2);
     A_.set(o.cosI, o.wrap, o.spec, o.up === undefined ? 1 : o.up);
   }
+  function writeFollow(fk) {
+    var F = FOLLOW[fk], so = LS[24 + fk];
+    if (!F.to || !(F.level > 0.002)) { writeSlot(24 + fk, 0, 0, so.pos, null, so); return; }
+    var fdv = new V3(F.to[0] - so.pos[0], F.to[1] - so.pos[1], F.to[2] - so.pos[2]), fdist = fdv.length(); fdv.normalize();
+    var half = Math.atan(FOLLOW_R / fdist);
+    writeSlot(24 + fk, F.col, F.level, so.pos, [fdv.x, fdv.y, fdv.z], Object.assign({}, so, { cosO: Math.cos(half * 1.35), cosI: Math.cos(half * 0.55) }));
+  }
   function slotDir(s) { if (s.dir) return s.dir; if (!s.at) return null; var d = new V3(s.at[0] - s.pos[0], s.at[1] - s.pos[1], s.at[2] - s.pos[2]).normalize(); return [d.x, d.y, d.z]; }
   function toyLevel(name) { return Math.max(TOYS.levels[name] || 0, CUR.look.toys || 0); }
   function applyAll() {
@@ -2758,6 +2770,7 @@ function build(THREE, opts) {
     ['dollshouse', 'carousel', 'robots'].forEach(function (id) { lamps[id].set(toyLevel(id)); });
     TRAIN.windows.set(toyLevel('train'));
     CHASE.amt = Math.max(L.chase || 0, TOYS.levels.chasers || 0); CHASE.steady = L.steady || 0; poseChase();
+    for (var fk = 0; fk < FOLLOW_N; fk++) writeFollow(fk);           // the follow spots: from the booth onto their targets
     var bulb = api.values.elevatorBulb || 'red'; LIFTP.bulb.set(bulb === 'off' ? 0 : 1, bulb === 'green' ? 0x20ff40 : 0xff2010);
   }
 
@@ -2811,6 +2824,15 @@ function build(THREE, opts) {
     if (to) { var t = new V3().fromArray(arr(to)).applyMatrix4(inv); FL.to = t.toArray(); }
     FL.on = on === undefined ? true : on; applyAll(); return api;
   };
+  // a follow spot (i 0…4) on a WORLD point (the floor under a person: the pool is sized round it), at level (0 off … ~2 full), in colour
+  api.follow = function (i, to, level, colour) {
+    var F = FOLLOW[i | 0]; if (!F) return api;
+    ROOT.updateWorldMatrix(true, false);
+    if (to) { var inv = new THREE.Matrix4().copy(ROOT.matrixWorld).invert(); F.to = new V3().fromArray(Array.isArray(to) ? to : [to.x, to.y, to.z]).applyMatrix4(inv).toArray(); }
+    F.level = Math.max(0, +level || 0); if (colour !== undefined) F.col = colour;
+    writeFollow(i | 0); return api;
+  };
+  api.followCount = FOLLOW_N;
   api.mannequins = MANNEQUINS;
   api.tick = function (dt) {
     dt = Math.min(0.25, Math.max(0, dt || 0));
@@ -2850,8 +2872,8 @@ function build(THREE, opts) {
     place('wrap-counter-front', local(COUNTER.group, 0.0, 0, 0.72), facingOf(COUNTER.group, 180), 'the customer side of the counter, facing it');
     place('crayon-plan-1', local(COUNTER.group, -0.6, 0, 0.75), facingOf(COUNTER.group, 180), 'gathered round the plan on the counter');
     place('crayon-plan-2', local(COUNTER.group, 0.3, 0, 0.8), facingOf(COUNTER.group, 180), 'gathered round the plan');
-    place('crayon-plan-3', local(COUNTER.group, -1.35, 0, 0.3), facingOf(COUNTER.group, 135), 'at the counter end');
-    place('present-by-counter', local(COUNTER.group, -1.5, 0, -0.15), facingOf(COUNTER.group), 'Fitch as a very large present, by the counter');
+    place('crayon-plan-3', local(COUNTER.group, -1.0, 0, 0.72), facingOf(COUNTER.group, 135), 'at the counter end');
+    place('present-by-counter', stageP(3.25, 0, -0.05), facingOf(COUNTER.group), 'Fitch as a very large present, by the counter');
     place('throne-seat', stageP(THRONE_HOME[0], GROTTO.top, THRONE_HOME[1] + 0.05), 0, "seated on Santa's throne: feet on the platform (0.20 up), seat 0.68 over the deck", { seatY: +(toWorld(0, 0.68, 0).y).toFixed(3) });
     place('throne-aside', stageP(THRONE_ASIDE[0] - 0.55, GROTTO.top, THRONE_ASIDE[1] - 0.15), -60, 'beside the throne, to push it aside');
     place('rug-lift', stageP(RUG.x0 - 0.25, GROTTO.top, RUG.z), -90, 'at the rug\'s stage-left edge, lifting it');
@@ -2859,9 +2881,9 @@ function build(THREE, opts) {
     [[0.72, -0.25, 125], [0.4, -0.72, 155], [-0.35, -0.75, -165], [-0.75, -0.45, -125], [0.0, -0.95, 180]].forEach(function (q, i) { place('floor-safe-around-' + (i + 1), stageP(FS.x + q[0], GROTTO.top, FS.z + q[1]), q[2], 'round the open floor safe, looking down into the gold'); });
     place('office-doorway', stageP(OFFICE.x, 0, BW - 0.12), 180, 'in the office doorway, facing the safe');
     place('safe-kneel', stageP(OFFICE.x, 0, BW + 0.12), 180, 'kneeling at the safe (Opal, the stethoscope on the steel)', { pose: 'kneel' });
-    place('office-crowd-1', stageP(OFFICE.x + 0.45, 0, BW - 0.55), 160, 'crowding the doorway');
-    place('office-crowd-2', stageP(OFFICE.x - 0.45, 0, BW - 0.55), -160, 'crowding the doorway');
-    place('office-crowd-3', stageP(OFFICE.x, 0, BW - 0.85), 180, 'crowding the doorway');
+    place('office-crowd-1', stageP(OFFICE.x + 0.5, 0, BW - 0.5), 160, 'crowding the doorway');
+    place('office-crowd-2', stageP(OFFICE.x - 0.12, 0, BW - 0.45), -160, 'crowding the doorway');
+    place('office-crowd-3', stageP(OFFICE.x + 0.05, 0, BW - 0.95), 180, 'crowding the doorway');
     place('office-glass', stageP(OFFICE.x + 0.2, 0, BW - 0.4), 180, 'at the office door, a hand flat on the frosted glass (Walter)');
     place('elevator-door', stageP(LIFT.x, 0, BW - 0.45), 180, 'at the elevator doors');
     for (var e = 0; e < 5; e++) place('elevator-inside-' + (e + 1), stageP(LIFT.x - 0.4 + (e % 3) * 0.4, 0, BW + WT + 0.35 + Math.floor(e / 3) * 0.4), 0, 'inside the car, facing out');
@@ -2966,7 +2988,7 @@ function build(THREE, opts) {
     looks.forEach(function (n) { [0, 0.5, 1].forEach(function (k) {
       api.look(n, k); var s = snap().map(function (q) { return q.v; });
       if (!base0) base0 = s; else for (var j = 0; j < s.length; j++) if (s[j] !== base0[j]) { pops++; errors.push('look ' + n + ' ' + k + ' changed the visibility of ' + (list[j].name || list[j].parent.name)); }
-      for (var q = 0; q < 24; q++) { var C4 = SL.uSlCol.value[q], P4 = SL.uSlPos.value[q]; if (isNaN(C4.x + C4.y + C4.z + C4.w + P4.x + P4.y + P4.z)) errors.push('look ' + n + ' slot ' + q + ' is NaN'); }
+      for (var q = 0; q < NL; q++) { var C4 = SL.uSlCol.value[q], P4 = SL.uSlPos.value[q]; if (isNaN(C4.x + C4.y + C4.z + C4.w + P4.x + P4.y + P4.z)) errors.push('look ' + n + ' slot ' + q + ' is NaN'); }
     }); });
     // put everything back
     TOYS.bow = savedToys.bow; TOYS.levels = savedToys.levels; TOYS.turn = savedToys.turn; TOYS.jack = savedToys.jack; TOYS.dance = savedToys.dance; TOYS.danceAmt = savedToys.danceAmt; TOYS.carousel = savedToys.carousel;

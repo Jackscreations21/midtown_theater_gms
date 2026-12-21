@@ -33,7 +33,8 @@
       50.5,
       53.7
      ],
-     "note": "the 2-bar vamp \"nowyou\" (50.5-53.7): Marge, \"Now you.\""
+     "note": "the 2-bar vamp \"nowyou\" (50.5-53.7): Marge, \"Now you.\"",
+     "duck": 8.7
     }
    ],
    "order": 20
@@ -109,7 +110,8 @@
       126.8,
       137.0
      ],
-     "note": "the quiet vamp \"vamp\" (126.8-137.0): Marge, \"Then we'll be the only four people… We'll wave.\""
+     "note": "the quiet vamp \"vamp\" (126.8-137.0): Marge, \"Then we'll be the only four people… We'll wave.\"",
+     "duck": 9.9
     }
    ],
    "order": 50
@@ -174,7 +176,8 @@
       165.6,
       171.4
      ],
-     "note": "verse 6 bars 13-16 (165.6-172.0): the music box alone, \"Honest men are terribly slow, Gladys.\""
+     "note": "verse 6 bars 13-16 (165.6-172.0): the music box alone, \"Honest men are terribly slow, Gladys.\"",
+     "duck": 11.5
     }
    ],
    "order": 80
@@ -226,7 +229,8 @@
       144.0,
       149.3
      ],
-     "note": "section E bars 5-6, the soft vamp (144.0-149.3): Marge, \"It's what?\""
+     "note": "section E bars 5-6, the soft vamp (144.0-149.3): Marge, \"It's what?\"",
+     "duck": 1.0
     }
    ],
    "order": 110
@@ -283,7 +287,8 @@
       134.4,
       147.2
      ],
-     "note": "the down vamp \"spoken\" (134.4-147.2, 8 quieter bars): Walter, Opal, Walter at the floor safe"
+     "note": "the down vamp \"spoken\" (134.4-147.2, 8 quieter bars): Walter, Opal, Walter at the floor safe",
+     "duck": 4.8
     }
    ],
    "order": 140
@@ -364,7 +369,8 @@
       83.25,
       85.2
      ],
-     "note": "verse 2 bar 8, the stop (83.2-85.2): Fitch, \"Which?\""
+     "note": "verse 2 bar 8, the stop (83.2-85.2): Fitch, \"Which?\"",
+     "duck": 6.7
     },
     {
      "file": "assets/audio/pembertons/hp-06-spoken-2.mp3",
@@ -374,7 +380,8 @@
       143.2,
       147.1
      ],
-     "note": "the parcels, bars 17-18 the soft vamp (143.2-147.1): Walter, \"I bought this flashlight.\""
+     "note": "the parcels, bars 17-18 the soft vamp (143.2-147.1): Walter, \"I bought this flashlight.\"",
+     "duck": 10.8
     }
    ],
    "order": 170
@@ -651,6 +658,33 @@
   {
    "item": "hp-s1a",
    "at": 0,
+   "call": "toy",
+   "args": [
+    "carousel",
+    false
+   ]
+  },
+  {
+   "item": "hp-s1a",
+   "at": 0,
+   "call": "toy",
+   "args": [
+    "robots",
+    false
+   ]
+  },
+  {
+   "item": "hp-s1a",
+   "at": 0,
+   "call": "toy",
+   "args": [
+    "shelves",
+    false
+   ]
+  },
+  {
+   "item": "hp-s1a",
+   "at": 0,
    "call": "toyMotion",
    "args": [
     "soldiers",
@@ -681,6 +715,15 @@
    "call": "toyMotion",
    "args": [
     "dance",
+    0
+   ]
+  },
+  {
+   "item": "hp-s1a",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "carousel",
     0
    ]
   },
@@ -1237,10 +1280,14 @@
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "office-crowd-3@1.2",
+    [
+     19.9,
+     1.75,
+     3.3
+    ],
     true
    ],
-   "note": "the beam snaps on and pins all four against the safe"
+   "note": "the beam snaps on and pins all four, the fruitcake in their hands"
   },
   {
    "item": "hp-s4b",
@@ -1253,11 +1300,45 @@
   },
   {
    "item": "hp-s5a",
+   "at": 8.5,
+   "call": "flashlight",
+   "args": [
+    "stairwell-door",
+    [
+     20.85,
+     2.15,
+     3.0
+    ],
+    true
+   ],
+   "note": "the beam on Opal"
+  },
+  {
+   "item": "hp-s5a",
+   "at": 10.6,
+   "call": "flashlight",
+   "args": [
+    "stairwell-door",
+    [
+     20.25,
+     2.25,
+     3.25
+    ],
+    true
+   ],
+   "note": "on Dez"
+  },
+  {
+   "item": "hp-s5a",
    "at": 12.86,
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "office-crowd-1@1.2",
+    [
+     18.95,
+     2.0,
+     3.55
+    ],
     true
    ],
    "note": "the beam stops on Fitch"
@@ -1268,7 +1349,11 @@
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "office-crowd-3@1.2",
+    [
+     19.9,
+     1.75,
+     3.3
+    ],
     true
    ]
   },
@@ -1278,7 +1363,11 @@
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "office-crowd-3@1.2",
+    [
+     19.9,
+     1.75,
+     3.3
+    ],
     false
    ],
    "note": "he switches off the flashlight"
@@ -1564,10 +1653,10 @@
    "call": "state",
    "args": [
     "dawn",
-    0.35
+    0.62
    ],
-   "fade": 58,
-   "note": "the windows turn from blue to rose"
+   "fade": 56,
+   "note": "the windows turn from blue through rose to the first gold: the wrapping line starts in warm morning light"
   },
   {
    "item": "hp-s6a",
@@ -1613,8 +1702,8 @@
     "dawn",
     1
    ],
-   "fade": 170,
-   "note": "to gold: the brightest, warmest light of the show"
+   "fade": 150,
+   "note": "to full gold by the last chorus: the brightest, warmest light of the show"
   },
   {
    "item": "hp-06",
@@ -1667,6 +1756,124 @@
   },
   {
    "item": "hp-s7",
+   "at": 8,
+   "call": "toy",
+   "args": [
+    "shelves",
+    true
+   ],
+   "note": "the shelves glow: the toys are waking"
+  },
+  {
+   "item": "hp-s7",
+   "at": 9,
+   "call": "toy",
+   "args": [
+    "dollshouse",
+    true
+   ]
+  },
+  {
+   "item": "hp-s7",
+   "at": 10,
+   "call": "toy",
+   "args": [
+    "carousel",
+    true
+   ]
+  },
+  {
+   "item": "hp-s7",
+   "at": 10,
+   "call": "toyMotion",
+   "args": [
+    "carousel",
+    1.5
+   ],
+   "fade": 9,
+   "note": "the carousel turns by itself"
+  },
+  {
+   "item": "hp-s7",
+   "at": 12.0,
+   "call": "toyMotion",
+   "args": [
+    "horse",
+    0.8
+   ],
+   "fade": 0.8,
+   "note": "the rocking horse rocks, and settles"
+  },
+  {
+   "item": "hp-s7",
+   "at": 12.8,
+   "call": "toyMotion",
+   "args": [
+    "horse",
+    -0.8
+   ],
+   "fade": 1.6
+  },
+  {
+   "item": "hp-s7",
+   "at": 14.4,
+   "call": "toyMotion",
+   "args": [
+    "horse",
+    0.6
+   ],
+   "fade": 1.5
+  },
+  {
+   "item": "hp-s7",
+   "at": 15.9,
+   "call": "toyMotion",
+   "args": [
+    "horse",
+    -0.4
+   ],
+   "fade": 1.4
+  },
+  {
+   "item": "hp-s7",
+   "at": 17.3,
+   "call": "toyMotion",
+   "args": [
+    "horse",
+    0.2
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-s7",
+   "at": 18.5,
+   "call": "toyMotion",
+   "args": [
+    "horse",
+    0
+   ],
+   "fade": 1.0
+  },
+  {
+   "item": "hp-s7",
+   "at": 13,
+   "call": "toy",
+   "args": [
+    "robots",
+    true
+   ]
+  },
+  {
+   "item": "hp-s7",
+   "at": 14,
+   "call": "toy",
+   "args": [
+    "star",
+    true
+   ]
+  },
+  {
+   "item": "hp-s7",
    "at": 16,
    "call": "train",
    "rate": 0.125,
@@ -1712,7 +1919,38 @@
   },
   {
    "item": "hp-s7",
-   "at": 32,
+   "at": 30.5,
+   "call": "toysAll",
+   "args": [
+    0.75
+   ],
+   "fade": 1.5,
+   "note": "every toy lit for its bow: readable from the back row"
+  },
+  {
+   "item": "hp-s7",
+   "at": 33.5,
+   "call": "toyMotion",
+   "args": [
+    "dance",
+    0.5
+   ],
+   "rate": 1.0,
+   "note": "a little dance of the toys before the bow"
+  },
+  {
+   "item": "hp-s7",
+   "at": 38.5,
+   "call": "toyMotion",
+   "args": [
+    "dance",
+    0
+   ],
+   "rate": 1.0
+  },
+  {
+   "item": "hp-s7",
+   "at": 39,
    "call": "toysBow",
    "args": [
     1
@@ -1738,6 +1976,23 @@
     0
    ],
    "fade": 1
+  },
+  {
+   "item": "hp-s7",
+   "at": 46,
+   "call": "toysAll",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s7",
+   "at": 46,
+   "call": "toyMotion",
+   "args": [
+    "carousel",
+    0
+   ]
   },
   {
    "item": "hp-07",
@@ -1982,6 +2237,16 @@
    ],
    "fade": 3,
    "note": "the store goes down to one lamp: the mannequin family lit for a bow of their own"
+  },
+  {
+   "item": "hp-07",
+   "at": 48.5,
+   "call": "toysAll",
+   "args": [
+    0.7
+   ],
+   "fade": 1.5,
+   "note": "the toys lit for their bow in the dark store"
   },
   {
    "item": "hp-07",

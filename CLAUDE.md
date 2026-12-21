@@ -9,14 +9,23 @@ lighting engine. This repository was split out of `gms-theater` (the Palace / "T
 2026-10-15 with its history; the Palace stays there. GitHub Pages serves this repository's root, so the
 page is `/midtown.html`.
 
-**The production.** One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
-top of the module), overridden by the URL's `?production=`. As shipped it is **`'understudy'`: "The
-Understudy", the owner's own musical, on the Van Wezel's stage** — its evening as sound (house music, two
-acts, an interval; `assets/understudy-show.json`), its lighting and air, its company and choreography,
-costumes, the day and the night around the show, and its set and house dressing
-(`assets/understudy/scenery.js`); house 1 stands empty with it. `?production=hamilton` restores Hamilton
-exactly as it was, from the archive (`assets/archive/hamilton/`; `ARCHIVE.md` there lists every file and
-the steps back); `?production=none` is the bare page, every stage empty. `blocking.html` at the root is the
+**The production.** (INTERIM, 2026-12-21: THE SIDES described below are built but sit behind `?sides=1` until house 1's
+evening on the clock and Hamilton's frame cost are in; the plain URL is still `'understudy'`, The Understudy on the Van
+Wezel, house 1 empty. `PRODUCTION_KEY`'s line says how to flip it.) One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
+top of the module), overridden by the URL's `?production=`. As shipped it is **`'sides'`** (banner THE
+SIDES): one big production is loaded per side of the street. **The Midtown side** (house 1, Theatre 2, the
+lobby, backstage) plays **Hamilton in house 1** (`'hamilton-h1'`, from the archive `assets/archive/hamilton/`)
+beside The Heist in Theatre 2; **the Van Wezel side** plays **"The Understudy", the owner's own musical**
+(`'understudy'`) — its evening as sound (house music, two acts, an interval; `assets/understudy-show.json`),
+its lighting and air, its company and choreography, costumes, the day and the night around the show, and its
+set and house dressing (`assets/understudy/scenery.js`). The plain URL (and the live Pages site) ALWAYS
+opens at Midtown, house 1's back of house, with Hamilton; walking across the street into the other side, or
+a header view marked ↗, reloads the page into the other production behind a "Walking over…" card
+(`MIDTOWN.portal`); the other side's show is only a clock there (`MIDTOWN.houses`). Without Jack's own
+soundtrack (local only) Hamilton falls back to the YouTube uploads. An explicit `?production=` is a fixed
+page for testing (the portal off): `understudy` (the Van Wezel's page as it was), `hamilton-h1`, `hamilton`
+(Hamilton exactly as it was archived, the mirrored arrangement; `ARCHIVE.md` in the archive lists every
+file and the steps back), and `none`, the bare page, every stage empty. `blocking.html` at the root is the
 archived Hamilton blocking editor (it reads the archive); the Understudy's blocking is edited in the
 page's own Blocking panel.
 
