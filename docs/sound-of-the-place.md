@@ -99,3 +99,29 @@ the Van Wezel (BACKSTAGE's gate).
 - Theatre 2 (The Heist at Pemberton's) has its own audio path, edited by another helper at the same time; it is not routed
   through this graph. House 1 (Hamilton, archived) is not either.
 - Nobody has listened to it. Everything above was measured, not heard.
+
+## Measured (2026-12-21, headless Chrome, 48 kHz; nobody listened)
+
+`MIDTOWN.sound.measure()`: pink noise (and 4 s of *I Am the Lightning* from 40 s) through the graph, dB against the plain
+path; bands are 1/3 octave, also against the plain path; "wet" is the tail 50–150 ms after a stop against the steady level.
+Doors as the page had them (the stalls doors shut unless named).
+
+| Place | Zone | dB | 100 Hz | 1 kHz | 5 kHz | centroid | RT | wet | item dB / centroid |
+|---|---|---|---|---|---|---|---|---|---|
+| centre stalls | hall | +0.7 | +1.2 | +0.7 | +0.7 | 2808 Hz | 1.78 s | −7.0 | +0.1 / 795 Hz |
+| back row | hall | +1.4 | +2.2 | +1.5 | +1.3 | 2275 | 1.77 | −3.9 | 0.0 / 800 |
+| front row | hall | +1.3 | +1.6 | +1.3 | +1.3 | 3060 | 1.78 | −9.9 | +1.0 / 784 |
+| on stage | stage | +0.4 | +0.1 | +0.3 | +0.5 | 3197 | 1.75 | −14.6 | +0.1 / 788 |
+| a wing (stage right) | wing | −1.9 | −1.6 | −1.5 | +1.4 | 1618 | 1.70 | −7.0 | −2.3 / 761 |
+| corridor by the stage stairs | corridor | −18.0 | −17.7 | −19.6 | −19.6 | 962 | 1.84 | −6.3 | −17.9 / 451 |
+| corridor midway | corridor | −23.0 | −20.2 | −31.8 | −31.6 | 316 | 1.85 | −4.7 | −24.0 / 205 |
+| dressing room 5 near its speaker | dressing | −10.8 | −21.6 | −7.9 | −15.6 | 1670 | 1.29 | −18.9 | −13.7 / 954 |
+| dressing room 5 far from it | dressing | −19.0 | −22.8 | −16.9 | −24.6 | 1462 | 1.84 | −11.2 | −21.4 / 753 |
+| side foyer, stalls door shut | foyer | −16.1 | −16.5 | −15.9 | −12.7 | 1727 | 1.81 | −7.9 | −19.0 / 673 |
+| side foyer, in the open door | foyer | +0.2 | +0.7 | +0.4 | +1.2 | 2266 | 1.66 | −5.9 | +1.1 / 771 |
+| tech booth (its doors open) | booth | −3.1 | −2.9 | −2.8 | −0.2 | 1834 | 1.76 | −6.3 | −4.0 / 818 |
+| tech booth (doors shut, earlier run) | booth | −5.1 | −5.1 | −3.2 | −9.0 | 920 | 1.78 | −3.4 | −4.9 / 528 |
+| the street outside the doors | street | −40.7 | −35.3 | −104 | −105 | 61 | — | — | −40.7 / 74 |
+
+The plain path's centroids: pink noise 3247 Hz, the item 763 Hz. (The dressing room's RT and the corridor's are the muffled
+hall's tail; the room's own reflections are short.)

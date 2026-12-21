@@ -2915,3 +2915,6 @@ include the place a failure would show — the corridor behind the house, not on
 - **The spectral centroid of pink noise can fall when a place gets brighter.** Opening a stalls door 2 m away made the foyer
   louder and its sound fuller, and the centroid fell (1.9 kHz → 0.5 kHz): the relay's thin ceiling speaker, which had been
   most of what was heard, was masked by the door's low end. Read the band levels, not the centroid alone.
+- **A suspended context PAUSES the elements routed through it — and the element's `currentTime` is the show's clock.**
+  Measured: with the context suspended for 2.5 s the show's clock moved 0.04 s. Never route before the context runs, and
+  resume it the moment it stops (its own `statechange` event, which needs no frame: a hidden tab), not only on a click.
