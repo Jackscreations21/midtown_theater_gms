@@ -3104,6 +3104,31 @@ include the place a failure would show — the corridor behind the house, not on
   the Understudy's page: ~300). The part-built bodies (~19 draws each), the rig's LOD units and the pit's band are all drawn there
   now; measure before J5 changes anything (`renderer.info` around one `MIDTOWN.frame()`).
 
+## From the weekend matinee (2026-12-21; J3 of "Hamilton alongside": the owner, "on weekends have matines")
+
+- **`day.check()` depends on where the camera is.** Its crossing test confirms each hit on what is DRAWN, and the Van Wezel's
+  basement, flies and set are gated by the camera: from house 1's back of house (the page's opening view) it passes, from
+  `vanWezel.backstage.view()` it finds ~60 "crossings" on main too (Wednesday 21:30: 63). Run the day checks from the opening view,
+  before moving the camera.
+- **`sound.check()` fails whenever the stalls doors stand open** (the side foyer's "door shut" is measured with the ushers' doors
+  open: the house opening, the house going home): main fails it the same at Wednesday 18:50, 19:00, 19:10 and 20:50 as the branch
+  does at those times and at Saturday 13:20 and 13:40. Not a matinee fault; run it at a shut house (03:00, 16:40, mid-act).
+- **The day's crowd-free positions are not a pure function of the clock.** `undFree` keeps a spot clear of the set AS IT STANDS when
+  the day is compiled (`UDAY.freeFor` is the scenery's state then), so two loads of the same page at 19:00 put the locals and the
+  company in the stage-left wing a few decimetres apart on main itself. Compare people's positions between two pages with that in
+  mind (or at hours with nobody on the deck).
+- **A later performance's people must not arrive.** Compiled as the evening always was, the company of a second show is "not in
+  yet" before its own arrival time (`c.first`) and in street clothes before its change (`c.chg`): at the hand-off from the matinee
+  they would vanish and come back through the stage door. The evening of a two-show day is compiled FROM INSIDE
+  (`undPersonCompile(p, i, { t0, c })`, first and chg −∞) from each person's place between the shows (`undBetweenHome`), which is
+  also where the matinee's after walks her — one function, so the hand-off cannot pop.
+- **Anything keyed on "minutes before the curtain" means the morning on the day's first show only.** A later show's UDAY.mb runs
+  past UND_DAY.max between the shows; `mb > 180` read as "before the crew's call" (the ghost light on, the dark house, the morning's
+  checks, the Day panel's words) — each one asked `undSecond()` first. The night's own am-keyed pieces (the ghost light, the strike,
+  going home) ask `undBetween()`.
+- **A sweep that lands minute by minute costs a whole page per minute** (a landing runs the house's own simulation). The check holds
+  the timetable and the live day together through the live day's own pure mapping (`undDayMap`, which urcTick and every landing use)
+  rather than by landing 1,440 times.
 ## From Hamilton's frame cost (2026-12-21; J5 of "Hamilton alongside")
 
 - **An idle page's rAF interval is not its frame cost.** The pages without the Understudy draw on demand: idle, nothing is drawn
