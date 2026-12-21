@@ -3278,6 +3278,9 @@ include the place a failure would show — the corridor behind the house, not on
 - **Shrinking a texture at load costs its full-size decode and a canvas resample on the main thread** — the Understudy's 65 MB
   of 1k/2k maps drawn down to 256–1024 px. `tools/presize-textures.py` writes them at the size used (and keys them by that
   size, so a changed size falls back to the runtime shrink); the page's transfer halved, 131 → 66 MB.
+- **Theatre 2 now loads on ARRIVING, not on passing through**: the camera in Theatre 2 for T2_LOAD.dwell s with no view's
+  flight under way (the Van Wezel button's flight crosses its box; the previous round's note). Its show is still not loaded
+  behind the loading screen; that is the next step if a walk in at once still freezes.
 - **Measuring tools:** Chrome's debugging port listens on 127.0.0.1 or on [::1], run to run (perf-load.py tries both). A pixel
   comparison of two loads needs the same instant: freeze `Date.now` / `performance.now`, then `MIDTOWN.clock.realNow(t)` and
   draw (main against main is the noise floor: the fps readout, the clock line, anything driven by frame dt). Do not edit a file
