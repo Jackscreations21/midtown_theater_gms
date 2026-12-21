@@ -10348,7 +10348,7 @@ function undPhraseMove(name, def) {
 }
 async function undChoreoLoad() {
   if (!UND_CHOREO_URL) return;
-  try { const r = await fetch(UND_CHOREO_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UNDC.choreo = undChoreoRead(await r.json()); UNDC.err = null; UNDC.waypoints = undChoreoPaths(); console.info(`company: the choreography — ${UNDC.moveIds.length} moves, ${[...UNDC.choreo.values()].reduce((s, L) => s + L.length, 0)} entries for ${UNDC.choreo.size} bodies, ${UNDC.waypoints} waypoints`); }
+  try { const r = await actEarlyFetch(UND_CHOREO_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UNDC.choreo = undChoreoRead(await r.json()); UNDC.err = null; UNDC.waypoints = undChoreoPaths(); console.info(`company: the choreography — ${UNDC.moveIds.length} moves, ${[...UNDC.choreo.values()].reduce((s, L) => s + L.length, 0)} entries for ${UNDC.choreo.size} bodies, ${UNDC.waypoints} waypoints`); }
   catch (e) { UNDC.choreo = null; UNDC.err = String(e.message || e); console.info(`company: no choreography file yet (${UND_CHOREO_URL}: ${UNDC.err}) — the business only`); }
 }
 // A principal's carriage (principals[id].posture: spine, head [rx, ry, rz], pel.drop) on whatever her body is doing; Dot's
@@ -11731,7 +11731,7 @@ async function actLoadFile(url = ACT_URL.blocking) {
   ACT.err = null;
   if (!url) { actSetData({ actors: [] }, 'nothing'); ACT.note = `${PRODUCTION ? PRODUCTION.name + ' has no blocking file yet' : NO_PRODUCTION}: no blocking, nobody on the stage.`; actUI(true); return; }   // no production
   try {
-    const r = await fetch(url, { cache: 'no-cache' });
+    const r = await actEarlyFetch(url, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     actSetData(await r.json(), url.replace(/^.*\//, ''));
   } catch (e) { ACT.err = String(e.message || e); console.warn('actors: the blocking could not be loaded —', ACT.err); actSetData({ actors: [] }, 'nothing'); }
@@ -11741,19 +11741,27 @@ async function actLoadFile(url = ACT_URL.blocking) {
   } catch (e) { /* no storage */ }
   actUI(true);
 }
+// (the second load pass: actInit's files were asked for one after another, each after the last one's frame — the body, the rig,
+// the smooth body, the costumes, the beat grid, the blocking, the choreography: ~4 s of the load behind the loading screen. All
+// are asked for at once now, the same requests (the same no-cache revalidation), and used in the same order as before)
+const ACT_EARLY = new Map();
+const actEarlyFetch = (url, o) => { const p = ACT_EARLY.get(url); if (p) { ACT_EARLY.delete(url); return p; } return fetch(url, o); };
 async function actInit() {
   const root = rig ? rig.parent : setGroup.children[0] && setGroup.children[0].children[0];
   if (!root) { console.warn('actors: no set to stand on'); return; }
+  for (const u of [COS_URL, BEAT.url, ACT_URL.blocking, VW_NATIVE ? UND_CHOREO_URL : null]) if (u && !ACT_EARLY.has(u)) { const p = fetch(u, { cache: 'no-cache' }); p.catch(() => {}); ACT_EARLY.set(u, p); }
+  const rigP = RIG.on ? new Promise((ok, no) => new GLTFLoader().load(RIG.url, ok, undefined, no)) : null; if (rigP) rigP.catch(() => {});
+  if (RIG.on) smoothLoad();
   const gltf = await new Promise((ok, no) => new GLTFLoader().load(ACT_URL.model, ok, undefined, no));
   let mesh = null; gltf.scene.traverse(o => { if (!mesh && o.isMesh) mesh = o; });
   if (!mesh) throw new Error(`${ACT_URL.model} has no mesh`);
   ACT.geo = mesh.geometry; ACT.geo.computeBoundingSphere();
   if (RIG.on) {                                            // FS: the jointed body; without it, the whole mannequin (FF)
-    try { rigLoad((await new Promise((ok, no) => new GLTFLoader().load(RIG.url, ok, undefined, no))).scene); lifeLoad(); }   // (THE PEOPLE, LIFELIKE: the recorded clips fetched alongside)
+    try { rigLoad((await rigP).scene); lifeLoad(); }   // (THE PEOPLE, LIFELIKE: the recorded clips fetched alongside)
     catch (e) { RIG.parts = null; RIG.err = String(e.message || e); console.warn('actors: no jointed body, the whole mannequin instead —', RIG.err); }
   }
   if (RIG.parts) { await smoothLoad(); await cosLoadFile(); }   // THE COSTUMES: worn on the jointed body only (THE SMOOTH BODY first: the looks' pieces are sized to it)
-  try { if (BEAT.url) { const r = await fetch(BEAT.url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${BEAT.url}: HTTP ${r.status}`); beatCompile(await r.json()); } }   // (no production: no beat grid, and no warning)
+  try { if (BEAT.url) { const r = await actEarlyFetch(BEAT.url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${BEAT.url}: HTTP ${r.status}`); beatCompile(await r.json()); } }   // (no production: no beat grid, and no warning)
   catch (e) { BEAT.err = String(e.message || e); console.warn('actors: no beat grid (moves run at 120 BPM from their times) —', BEAT.err); }   // FV
   ACT.root = root;
   ACT.group = new THREE.Group(); ACT.group.name = 'actors'; ACT.group.userData.rig = true; root.add(ACT.group);
@@ -12668,7 +12676,7 @@ function cosSet(d, from) {
 }
 async function cosLoadFile(url = COS_URL) {
   if (!url) return;                                          // no production: no looks, the bodies bare (cosCheck says so)
-  try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); cosSet(await r.json(), url); COS.url = url; }
+  try { const r = await actEarlyFetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); cosSet(await r.json(), url); COS.url = url; }
   catch (e) { COS.err = String(e.message || e); console.warn('actors: no costumes —', COS.err); }
 }
 // MIDTOWN.costumes.check(): the file against the company and the album (every look named exists and builds, every track exists,
@@ -19603,6 +19611,10 @@ function buildHouse2(src) {
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
   // Compile every shader and draw one frame (texture uploads, the shadow maps) behind the loader, so the
   // first visible frame does not freeze for a second.
+  // (the second load pass: The Understudy's set built now, with the houses, not at the first frames after them — its ~90 models
+  // and maps are asked for here, while the rest is compiled and the engines start, and its programs are in the compile below.
+  // Not yet loaded: its first frame builds it, as before)
+  if (VW_NATIVE && !USC.built && USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) { if (!UPRE.done) await upreLoad(); undScenBuild(); }
   loadtxt.textContent = 'Compiling…'; bar.style.width = '100%';
   await new Promise(r => { requestAnimationFrame(r); setTimeout(r, 250); });   // let "Compiling…" paint first; a background tab gets no frame, so a timer backs it (a load wait, not game timing)
   await renderer.compileAsync(scene, camera);
