@@ -3039,3 +3039,67 @@ include the place a failure would show — the corridor behind the house, not on
 - **Measure foot slide on FLAT feet** (heel and ball both down): a toe dragged in a tap is not a skate, and counting it hid the real
   sources. Break the slide down by cause (standing in a move, travelling in a move, plain) before fixing anything — here 80 % was
   "standing in a move".
+## From the Heist's polish (2026-12-21; light on the people, the dances, Theatre 2's sound)
+
+- **A pause in the same frame as a seek pauses at the OLD second.** `theatre2.show.pause()` stores `T2S.perf.P`, which the next
+  frame's tick updates; seek then pause at once froze the show where it had been (every picture of a pass looked the same).
+  Seek, let two frames run, then pause.
+- **A follow spot aimed at the feet misses the face.** From a booth 8 m up and 16 m out the cone runs at about 26°: aimed at the
+  floor under a person it passes her head a metre upstage. Aim at her chest (about 0.95 m up) and size the cone there; the
+  floor pool then lands behind her, as a real follow spot's does.
+- **Helpers share one scratchpad folder.** Two sessions forked from the same coordinator write into the same scratchpad: a
+  `cdp.py` or `helpers.js` of one was overwritten by the other. Work in a subfolder of your own.
+- **A shrunken collision box is a promise about the floor, not about the picture.** The bear's walk box at 0.52 keeps the
+  elevator reachable; at 0.62 every walk to the elevator fails and falls back to "straight there" (through everything). Sweep the
+  visible footprints (`theatre2.people.pose` at a few thousand seconds against the boxes at their seen size) before changing it.
+- **Theatre 2's people needed The Understudy's assets.** The jointed body and the recorded clips (`LIFE.C`) were fetched only by
+  THE AUTOMATIC ACTORS / THE PEOPLE, LIFELIKE under The Understudy (`LIFE.on` is `VW_NATIVE`): on `?production=none` or
+  `hamilton` the first seated pose read `LIFE.C.Sitting_Enter` of null and the evening stopped. Theatre 2 now fetches what is
+  missing itself in its lazy load (`t2pNeeds`), compiling the clips without turning `LIFE.on` (Hamilton untouched), and
+  `show.check()` poses the five through the whole show every 1.5 s.
+- **A new group's first frame links every program it needs — and compileAsync of the group alone does not help.** Entering
+  Theatre 2 froze the page 8 s (`none`) to 35 s (default): `getProgramInfoLog` in the main pass. The worklights' and Theatre 2's
+  scan patches go into the program key and are applied by scene traversal after the group is added, and the pools' albedo pass
+  draws into a linear target (another key). Add the group hidden, run the patches, then THE LAG PASS's `perfWarm()` and wait for
+  it (`t2Warm`): about 2.5 s of short gaps instead.
+
+## From the world clock (2026-12-21; J1 of "Hamilton alongside": the real clock taken out of the Understudy)
+
+- **A clock that follows another's JUMPS must take its baseline from real time, not from the other's value at its own
+  first tick.** Theatre 2 set `T2S.urcOff` to the shared offset the first frame it ticked. On the Understudy's page the
+  shared clock only readies ~6–30 s in, after Theatre 2 has ticked at 0, so a kept skip arrived as a jump and was followed —
+  by luck. With the clock ready at page ready (`?production=none`, `hamilton`), Theatre 2 first ticked AFTER the kept offset
+  was loaded, took it as the baseline and never followed it (the world at 20:25, Theatre 2 at 18:40). The baseline is now 0.
+- **Theatre 2's company needs the Understudy's clip library.** `t2pClip` reads `LIFE.C` (Sitting_Enter, Fixing_Kneeling, …),
+  which is only loaded when `LIFE.on` (`VW_NATIVE`). On `?production=none` / `hamilton` the first sit pose throws
+  "Cannot read properties of null (reading 'Sitting_Enter')" and Theatre 2's evening stops (`T2S.failed`). On main too
+  (e211a10: land at 19:05, `theatre2.day.set('19:30')`, then `'19:05'`). The Midtown side's page (no Understudy) will hit it
+  every evening: the clip library must load for Theatre 2's people whatever the production.
+- **The kept day offset drifts across reloads on the Understudy's page.** A run that lands mid-show tracks the show's clock
+  against the real one and saves the difference: −0.16 min after one load, −0.43 after the next. Below 0.5 min the note
+  still says "real time". Clear `localStorage['midtown-day-offset']` between timed test runs, or read `clock.offset`.
+- **Test harness: CDP's `Runtime.enable` replays the PREVIOUS page's console** when a fresh connection attaches before
+  navigating. Errors "from" a page may be the last page's: read the URL in the stack, or attach once more after the run.
+- **python's http.server refuses connections under a burst** (`ERR_CONNECTION_REFUSED` in `evenCheck()`'s 41 HEADs while the
+  show streams): `evenCheck` then fails; run it again before believing it.
+
+## From the houses' timetable and Hamilton native in house 1 (2026-12-21; J2 and J4 of "Hamilton alongside")
+
+- **A `//` note swallowed a whole marquee for two months.** Johnny Tremain's archiving (002cf3c) put `// (THE THEATRE 2 SWITCH: …)`
+  in the middle of `ST_OURS`'s second line; the Van Wezel's entry after it became part of the comment. Nothing failed: the street
+  hands its fronts out by index, so the Van Wezel read STRAZ CENTER · CAROL MORSANI HALL and Carol Morsani a Broadway house's
+  (SHUBERT · HELL'S KITCHEN), on every production. No check reads a marquee: look at the street after touching `ST_OURS`, and
+  grep a one-line array's comments for `[` after the `//`.
+- **A page that promises "exactly as it was" may not fetch anything new.** `?production=hamilton`'s requests are part of what is
+  compared with main; a timetable that fetched even a 7 kB JSON would have changed them. The houses' tables are an inline const
+  (`HOUSES_TIMING`) written by `tools/houses-timing.py` between `// <houses-timing>` lines (`--check` says whether it is stale),
+  and `MIDTOWN.houses.check()` compares them with the loaded show or evening wherever one is loaded.
+- **A Skip label that names "the last moment passed" by LIST order is wrong once several houses are listed** (house 1's crew call
+  after Theatre 2's curtain). Off the Understudy's page the label is the latest moment by time; on it, the Understudy's own list
+  decides as before.
+- **An empty mirror must not be synced.** `vwHamSync` walks `setGroup` against the mirror's copy; with an empty stand-in group (the
+  Van Wezel's own production, now house 1's own too) every frame would find the children differ and clone the whole again. Skip the
+  sync wherever the mirror is a stand-in (`VW_NATIVE || H1_NATIVE`).
+- **Hamilton seen in house 1 is ~1,490 draws at the back of house before Play** (the archive's page, with house 1 emptied: ~320;
+  the Understudy's page: ~300). The part-built bodies (~19 draws each), the rig's LOD units and the pit's band are all drawn there
+  now; measure before J5 changes anything (`renderer.info` around one `MIDTOWN.frame()`).

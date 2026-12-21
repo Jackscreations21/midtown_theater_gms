@@ -34,8 +34,8 @@ recordings.
 | `seconds` | Its length. The items play end to end in array order, no gaps: item *n* starts where *n − 1* ends. |
 | `order` | Its running-order number (10, 20, …). |
 | `guide` | A song's take without words (`…-guide.mp3`), kept beside it; never played. |
-| `overlays` | In-song spoken lines: `[{ file, at, clip, gap: [from, to], note }]` — a second recording played on top of the song from `at` s into it, in its own audio element under the same gate, clock and seek rules. `gap` is the stop or vamp the score leaves for it (read off the song's score, `hp-0N-….json`: form, bars, tempo); the check fails an overlay outside its gap or outside the song. |
-| `sfx` | Sound effects in the gaps the recordings leave for them: `[{ at, sfx, secs, n?, far?, note }]`, `sfx` one of `clunk` (the time lock; `far` 0 near … 2 far away), `clock` (`n` strokes), `door`, `keys`, `sneeze`, `creak`, `click` (the torch), `chuff` (the toy train), `truck` (Captain Cone's tune: six notes and an answer, made for this show), `ding` (the elevator). Made in the page with WebAudio (no files), started when the show's second crosses `at` while playing in step (a seek into the middle of one stays silent), at the Show panel's volume × Theatre 2's level. `MIDTOWN.theatre2.show.sfx(name)` plays one. |
+| `overlays` | In-song spoken lines: `[{ file, at, clip, gap: [from, to], duck?, note }]` (`duck`: dB the song is lowered under the line, eased over 0.35 s, so the line sits 6 dB over the music under it — measured with `show.levels()`) — a second recording played on top of the song from `at` s into it, in its own audio element under the same gate, clock and seek rules. `gap` is the stop or vamp the score leaves for it (read off the song's score, `hp-0N-….json`: form, bars, tempo); the check fails an overlay outside its gap or outside the song. |
+| `sfx` | Sound effects in the gaps the recordings leave for them: `[{ at, sfx, secs, n?, far?, note }]`, `sfx` one of `clunk` (the time lock; `far` 0 near … 2 far away), `clock` (`n` strokes), `door`, `keys`, `sneeze`, `creak`, `click` (the torch), `chuff` (the toy train), `truck` (Captain Cone's tune: six notes and an answer, made for this show), `ding` (the elevator). Made in the page with WebAudio (no files), started when the show's second crosses `at` while playing in step (a seek into the middle of one stays silent), at the Show panel's volume × Theatre 2's level (through its sound of the place when that runs, below), each trimmed (`T2_SFX_TRIM`) to sit with the spoken scenes. `MIDTOWN.theatre2.show.sfx(name)` plays one. |
 
 The file is written by `tools/pembertons-show.py` (run from the repository root) from the recordings' index
 (`assets/audio/pembertons/spoken-index.json`, a copy of the recordings folder's `INDEX.json`: every line's time in its clip)
@@ -87,6 +87,14 @@ any second is defined (the check fails a channel without one).
   Arriving late: it is where it would be.
 - **Lazy.** Until the camera first enters Theatre 2 (or the header's button, or `MIDTOWN.theatre2.show.load()`), only this
   file is fetched: no set module, no models, no textures, no recordings. Only its clock runs.
+- **The sound of the place** (2026-12-21). Once THE SOUND OF THE PLACE's context runs, Theatre 2's two elements and its effects
+  go through a second copy of that graph (`sopBuild(ctx, null, T2_RT)`, the same code and context), sized for a small house: a
+  0.9 s room, wetter toward the back of the stalls, drier on its stage; under the stage the deck's low end; in the lobby the show
+  through Theatre 2's house doors and backstage through its stage door, muffled (380 / 300 Hz shut, opening up with the door) and
+  fading with the distance; elsewhere silent. Without it (`?sound=plain`, no context yet, a refused routing) the plain path as
+  before. `show.sound` says where it is; `show.levels()` (a Promise) measures the recordings, the overlays over their songs, the
+  room at seven places and every effect. Measured: stalls row M +0.6 dB re the plain path, RT 0.86 s; on stage 0 dB, drier;
+  the lobby by the doors −30 dB shut / about −9 dB open; backstage by the stage door −36 dB.
 - **Recordings.** Fetched whole into memory when wanted (the item playing and the next). Which exist is read off the folder
   listing of the local server (so a missing one is never requested, never a 404 in the console; looked for again every
   minute while in Theatre 2, so a song copied in is picked up); on GitHub Pages, which has no listing, `audioReady: true`
@@ -134,9 +142,10 @@ A **beat** `{ item, at, to?, speed?, direct?, face?, faceNow?, pose?, arms?, rat
 | `direct` | Straight there, through whatever is in the way (climbing into the bear, out of the chest). |
 | `face` | Where to face on arrival (or at `at` with `faceNow`): the set's degrees (0 the house, +90 stage left, ±180 upstage), a place's name (toward it), `[x, z]`, or `'@who'` (toward that person, wherever they are). Turned to over 0.6 s. Without one, a place's own facing. |
 | `pose` | The body's clip on arrival (or at `at` with `now`): `idle`, `talk`, `still`, `freeze` (a held frame), `mannequin`, `sit` and `sitread` (in, then seated; seated talk while speaking), `kneel`, `crouch`, `dance` and `swing` (the dance loop at `rate`), `press` and `reach` (a reach looped), `pickup`, `chest`, `yes`, `no`, `folded`, `frantic`. Cross-faded over 0.45 s. Standing in `idle`, a person speaking or singing takes the recorded talking idle. |
-| `arms` | The business over the clip (hands placed by the arms' IK in the body's frame, eased in over 0.45 s): `wrap`, `tear`, `count`, `write`, `read`, `readR`, `unroll`, `lean`, `plan`, `point`, `pointup`, `count5`, `glass`, `pat`, `wrist`, `carry`, `snap`, `tiptoe`, `sway`, `measure`, `rattle`, `dial`, `handle`, `push`, `lift`, `key`, `conduct`, `finish`, `bow`, `wave`, `cap`, `eat`, `pass`; `null` for none. `rate` speeds a business or a dance. |
+| `arms` | The business over the clip (hands placed by the arms' IK in the body's frame, eased in over 0.45 s): `wrap`, `tear`, `count`, `write`, `read`, `readR`, `page` (reading, a page turned every 4.5 s), `unroll`, `lean`, `plan`, `point`, `pointup`, `count5`, `glass`, `pat`, `wrist`, `carry`, `snap`, `tiptoe`, `sway`, `measure`, `rattle`, `dial`, `handle`, `push`, `lift`, `key`, `conduct`, `finish`, `bow`, `wave`, `cap`, `eat`, `pass`; `null` for none. `rate` speeds a business or a dance. |
 | `hide` | `true` (gone: off stage, inside the present), `false`, or a set channel — `'bearHead'`, `'toyChest'` — seen only while that piece is open more than a quarter. At `at`, or on arrival with `hideNow: false`. |
 | `style` | `'tiptoe'` on a walk: up on the toes, leaning in. |
+| `move` | A move of the dance library (`DANCE` in `midtown.html`: `step-touch`, `sway`, `bounce`, `clap`, `kick`, `two-step`, `march`, `reach-up`, `arm-sweep`, `bow`, `spin-half`, …), counted on the song's beat from the beat's time (`moveAt: 'arrive'`: from the walk's arrival); `null` ends it. Blended over the clip in 0.3 s; while walking only the upper body (the legs take the move's as she slows). `mirror` swaps left and right, `mspeed` scales the counts (0.5: half time), `bpm` overrides the song's tempo. |
 
 A **prop beat** `{ item, at, hold: 'who:R' | 'who:L' | 'who:belt' }` (in that hand, or hung at the right hip),
 `{ item, at, place, y?, yaw?, grow?, shrink? }` (set down: a place or `[x, y, z]`; `grow`/`shrink` seconds scale it up from
@@ -148,9 +157,14 @@ the lens while the `flashlight` channel is on and Walter holds it, and his arm p
 **At a second, a function of the second.** Place, facing, the walk's phase (the distance walked), the clip and its time, the
 business, the props, Gladys, the mouths (the lines, the singers on each song's beat), the head turned to whoever speaks —
 all computed from the show's second; two people passing nearer than 0.56 m, one or both walking, are eased apart round each
-other (pure as well). **Light:** the set's own light field on their material, faces and fingers (`api.patchMaterial`), plus a
-fill and a cool rim of their own by the set's look (`T2P_LIGHT`), coloured by the song (`T2P_SPECIAL`: amber for Walter's
-waltz, the lamp's warmth at the safe, Inside Job's pink, the dawn's gold).
+other (pure as well). **Light** (2026-12-21: "the audience must always see faces and bodies"): the set's own light field on their material, faces
+and fingers (`api.patchMaterial`), plus light of their own by the set's look (`T2P_LIGHT`: [key, fill, rim, key colour, fill
+colour]) — a KEY from high stage left on the windows' side (moonlight at night, turning rose and gold with the dawn), a soft
+FILL from the house, a RIM — the fill coloured by the song (`T2P_SPECIAL`: amber for Walter's waltz, the lamp's warmth at the
+safe, Inside Job's pink, the dawn's gold); and FOLLOW SPOTS: one of the set's five (`api.follow`) on each person while she
+speaks or sings (the lines and the songs' singers, eased up 0.4 s before and down 0.8 s after), at the look's level
+(`T2P_FOLLOW`). **Speaking:** a speaker with free hands gestures on her phrases (an open hand, both hands, a hand to the chest, a
+point: hashed per phrase, every ~1.7 s); a listener nods a little into someone else's line.
 
 **The check** (`MIDTOWN.theatre2.show.check()`, once Theatre 2 has loaded): the blocking's format, items, places, poses;
 nobody walking faster than a run; at 200 seconds through the show nobody inside a piece of the set (as the movers stand
@@ -161,8 +175,10 @@ as text; `.path(a, b, t)` finds a walk; `.pose(id, t)`; `.recompile()` after edi
 
 **Two of the set's collision boxes are its pieces' outer bounds, not their feet**: the sitting bear's 2.2 m box and the
 tree's 1.24 m box together shut the elevator off from the rest of the floor. The five walk the bear at 0.52 of its box and the
-tree at 0.4 (and the horse's rockers at 0.85): `T2P_SHRINK`. The set's places `present-by-counter`, `crayon-plan-3` and
-`office-crowd-2` stand inside the shelves' boxes; the blocking uses spots beside them.
+tree at 0.4 (and the horse's rockers at 0.85): `T2P_SHRINK` (0.62 for the bear already closes the way to the elevator). Swept
+(2026-12-21, 4000 samples against the bear's visible feet at 0.62, the tree's boughs at 0.55, the horse at 0.9): five brief brushes
+on the way to and from the elevator, nobody standing in a piece. (The three set places that stood inside the shelves were moved
+out on 2026-12-21.)
 
 ## The Heist's running order (2026-12-21, the real recordings)
 

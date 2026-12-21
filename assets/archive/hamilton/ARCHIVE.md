@@ -33,6 +33,27 @@ own), and five views (VW Hamilton, Van Wezel, VW Stage, Broadway, Pit) were the 
 Jack's own soundtrack is not in git and was not moved: the show file still looks for it at
 `assets/audio/hamilton-soundtrack.mp3` (git-ignored there), then falls back to the YouTube uploads, as before.
 
+## Hamilton in house 1, as it was made (`?production=hamilton-h1`, 2026-12-21)
+
+The plan "Hamilton alongside" (Hamilton in house 1, The Understudy at the Van Wezel, The Heist in Theatre 2) adds a second key
+and leaves `hamilton` exactly as it was:
+
+| Key | What plays where |
+|---|---|
+| `?production=hamilton` | The archive's arrangement, unchanged: the production runs in house 1's frame, house 1 is emptied (HOUSE 1 EMPTY) and it is seen as the mirror on the Van Wezel's stage, the Van Wezel dressed for it, its opening fitted, its lift down as the pit, the band walking into that pit, the prompt desk and the grandMA3's screens there. Checked after this change: every check's result, the 62 files it asks for, and two views (VW Hamilton, house 1's back of house) the same as `main`. |
+| `?production=hamilton-h1` | Hamilton native in house 1: the set, the rig (313 units) and the lighting engine on house 1's stage, the company with its blocking, costumes and dance, the followspots from house 1's booth, the band in house 1's own pit, the booth's operators and the stage manager's desk in house 1, Jack's three pieces on the set. Nothing of it in the Van Wezel (no mirror, no dressing, no fitted opening, no pit, no "VW Hamilton" view; the Van Wezel's crew, audience and applause do not answer it). The Understudy is not loaded at all (no request under `assets/understudy/` or `assets/audio/understudy/`). The marquees: MIDTOWN · HAMILTON, the Van Wezel · THE UNDERSTUDY, Theatre 2 · its own. In the code: `PRODUCTIONS['hamilton-h1']` (house: 'house1') and `H1_NATIVE`. |
+
+It plays from the Show panel as Hamilton always did. It has no day or real-clock evening yet (later jobs of the plan); the
+houses' timetable (`MIDTOWN.houses`, THE HOUSES' TIMETABLE) already says where its evening would be at any time, from
+`hamilton-timing.json` in this folder (46 tracks, their lengths and starts, the announcement and the exit music's lengths;
+made by `tools/houses-timing.py` from `hamilton-show.json` — run it again if the show file changes; `--check` says whether
+it is up to date).
+
+**The music rules are unchanged on both keys:** Jack's own one-file album at `assets/audio/hamilton-soundtrack.mp3` if it is on
+the machine (git-ignored by `assets/audio/*`; **never commit it**), else the file he picked in the browser (its handle kept in
+the browser's storage), else the official YouTube uploads. A copy of the site without his file logs one 404 for it and YouTube
+plays (headless Chrome: YouTube error 150, "This video is unavailable" — a silent clock).
+
 ## What the switch turns off
 
 With `PRODUCTION_KEY = null` none of these is fetched, built, shown, played or named:

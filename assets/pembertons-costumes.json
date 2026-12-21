@@ -8,6 +8,7 @@
    "stockings": "#b79b86", "skin": "#e3b998", "hair": "#9c948c", "hairdo": "bun", "extras": ["felthat", "scarf"], "hat": "#4d1f33", "hatband": "#c9a227", "scarf": "#d8c7a0" },
   "dez-apron": { "label": "Dez: the stockroom — a mustard jumper, a brown canvas apron, navy trousers",
    "shirt": "#d19a2a", "breeches": "#26324a", "legs": "trousers", "shoes": "#2a1d14", "skin": "#c98e6a", "hair": "#3a2416", "hairdo": "short", "extras": ["apron"], "apron": "#7a5a3a" },
+  "dez-apron-cap": {"label": "Dez as the truck's tune plays: the apron still on, the driver's cap out of his pocket and on (the getaway driver of an ice-cream truck)", "shirt": "#d19a2a", "breeches": "#26324a", "legs": "trousers", "shoes": "#2a1d14", "skin": "#c98e6a", "hair": "#3a2416", "hairdo": "short", "extras": ["apron", "drivercap"], "apron": "#7a5a3a", "hat": "#244a7a", "hatband": "#f2f2f2"},
   "dez-cap": { "label": "Dez in the morning: the same, the apron off, his driver's cap on (the getaway driver of an ice-cream truck)",
    "shirt": "#d19a2a", "breeches": "#26324a", "legs": "trousers", "shoes": "#2a1d14", "skin": "#c98e6a", "hair": "#3a2416", "hairdo": "short", "extras": ["drivercap"], "hat": "#244a7a", "hatband": "#f2f2f2" },
   "opal": { "label": "Opal: a sage cardigan over a cream blouse, a navy knee-length skirt, glasses on a chain",
@@ -25,7 +26,7 @@
  },
  "plot": {
   "marge": [ { "from": "hp-s1a", "costume": "marge-coat" } ],
-  "dez": [ { "from": "hp-s1a", "costume": "dez-apron" }, { "from": "hp-s5b", "at": 10.5, "costume": "dez-cap" } ],
+  "dez": [ { "from": "hp-s1a", "costume": "dez-apron" }, { "from": "hp-s5b", "at": 4.1, "costume": "dez-apron-cap" }, { "from": "hp-s5b", "at": 10.5, "costume": "dez-cap" } ],
   "opal": [ { "from": "hp-s1a", "costume": "opal" } ],
   "fitch": [ { "from": "hp-s1a", "costume": "fitch" } ],
   "walter": [ { "from": "hp-s1a", "costume": "walter" }, { "from": "hp-s5a", "at": 58.9, "costume": "walter-bare" }, { "from": "hp-s5a", "at": 93.6, "costume": "walter" } ]

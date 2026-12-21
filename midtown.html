@@ -496,7 +496,13 @@ const PRODUCTIONS = {
     crewCast: 'assets/understudy-crew-cast.json',              // who works the evening, when each comes in and what they do (THE UNDERSTUDY'S DAY)                   // the choreographer's routines and beat grid (THE UNDERSTUDY'S COMPANY ON STAGE); missing: the business only               // THE AUTOMATIC ACTORS' own format, in the same stage frame; tracks are item ids (THE UNDERSTUDY'S COMPANY)
   },
 };
-const PRODUCTION_KEY = 'understudy';                         // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton')
+// HAMILTON NATIVE IN HOUSE 1 (2026-12-21, J4 of the plan "Hamilton alongside"): the same production played where it was made — its
+// set and rig on house 1's stage, its company, its band in house 1's own pit, its cues, blocking, costumes and dance — and nothing of
+// it on the Van Wezel's stage: no mirror (THE THIRD HOUSE: HAMILTON ON ITS STAGE builds an empty one), no Van Wezel dressing, no fitted
+// opening, no pit there. The Van Wezel is The Understudy's (its marquee says so; its show is a clock here: THE HOUSES' TIMETABLE).
+// 'hamilton' stays EXACTLY as it was (the mirrored arrangement); ?production=hamilton-h1 is this one (H1_NATIVE).
+PRODUCTIONS['hamilton-h1'] = Object.assign({}, PRODUCTIONS.hamilton, { key: 'hamilton-h1', house: 'house1', vwDress: false, vwFrame: false, vwPit: null });
+const PRODUCTION_KEY = 'understudy';                         // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton', 'hamilton-h1')
 const PRODUCTION = PRODUCTIONS[(/[?&]production=([a-z0-9-]+)/.exec(location.search) || [])[1] || PRODUCTION_KEY] || null;
 const NO_PRODUCTION = 'No production loaded';                // what every idle engine says
 // A production that stands in HOUSE 1's frame (its set on house 1's deck, the Van Wezel showing the mirror: Hamilton). A
@@ -506,6 +512,9 @@ const PROD_H1 = PRODUCTION && PRODUCTION.house !== 'vanWezel' ? PRODUCTION : nul
 // THE VAN WEZEL'S OWN PRODUCTION: the stage frame (setGroup: the rig's, the actors' and every cue's focus) is SEATED ON THE VAN
 // WEZEL'S STAGE itself (seatSet), so its rig hangs there, its beams land on the hall's own surfaces and nothing is mirrored.
 const VW_NATIVE = !!(PRODUCTION && !PROD_H1);
+// HOUSE 1'S OWN PRODUCTION (house: 'house1', the 'hamilton-h1' key): in house 1's frame as PROD_H1 is, and seen there; the Van Wezel
+// neither mirrors it nor is dressed for it, and its people and sounds do not answer it
+const H1_NATIVE = !!(PRODUCTION && PRODUCTION.house === 'house1');
 const VW_STAGE_FRAME = { x: 77.0, z: 5.71 };                 // world X = 77 − x, Z = 5.71 − z, Y = the deck (VWS.deck) + y: house 1's set frame (z 4.11) carried by VWHAM.off (z 1.60)
 let PROD_LIGHTING = null;                                    // a production's one lighting file, once loadRig has fetched it
 if (PRODUCTION && !PROD_H1) {                                // the Van Wezel's own production: no set on house 1's stage to name or size
@@ -513,8 +522,8 @@ if (PRODUCTION && !PROD_H1) {                                // the Van Wezel's 
   document.getElementById('h1-sub').textContent = `· ${PRODUCTION.name} at the Van Wezel · preview`;
   document.querySelector('header [aria-label="Set size"]').style.display = 'none';
 } else if (PRODUCTION) {                                     // the page's own words for it (the HTML above is the bare page's)
-  document.title = `Midtown House · ${PRODUCTION.name} Set`;
-  document.getElementById('h1-sub').textContent = `· the ${PRODUCTION.name} set on its stage · preview`;
+  document.title = H1_NATIVE ? `Midtown House · ${PRODUCTION.name} & ${PRODUCTIONS.understudy.name}` : `Midtown House · ${PRODUCTION.name} Set`;
+  document.getElementById('h1-sub').textContent = H1_NATIVE ? `· ${PRODUCTION.name} in house 1 · ${PRODUCTIONS.understudy.name} at the Van Wezel · preview` : `· the ${PRODUCTION.name} set on its stage · preview`;
   document.getElementById('c').setAttribute('aria-label', `3D model of the venue: two auditoriums side by side behind one lobby, the ${PRODUCTION.name} set on the first stage, the second stage empty`);
   if (PRODUCTION.credit) document.getElementById('credit-set').innerHTML = ' ' + PRODUCTION.credit;
 } else document.querySelector('header [aria-label="Set size"]').style.display = 'none';   // no set to size
@@ -19301,7 +19310,9 @@ function buildHouse2(src) {
   MIDTOWN.under = UNDER_API;                                 // Theatre 2's lifts (CONTRACT: .lifts.front/.back, .bays, .tick), check(), report()                         // MIDTOWN.worklight.set(1 | 2, on), .toggle(house), .state(), .check()
   if (THEATRE2 && THEATRE2.rig) try { await jtlBuild(); } catch (e) { console.error(`jtLights: hanging the Theatre 2 ${THEATRE2.name} rig failed —`, e); }   // THEATRE 2: JOHNNY TREMAIN — THE LIGHTS (THE THEATRE 2 SWITCH: no production, no rig)
   MIDTOWN.theatre2 = THEATRE2_API;                           // THE THEATRE 2 SWITCH: .production, check(); .show, .day (THEATRE 2'S EVENING)
+  MIDTOWN.clock = CLOCK_API;                                 // THE WORLD CLOCK: now, game, offset, skip(m), backToReal(), realNow(x), state, list()
   MIDTOWN.building = BUILDING_API;                           // THE BUILDING: which house the listener is in, and what is heard there
+  MIDTOWN.houses = HOUSES_API;                               // THE HOUSES' TIMETABLE: where each house's show would be at any time (nothing loaded)
   MIDTOWN.sound = SOUND_API;                                 // THE SOUND OF THE PLACE: state, zone, enable(on), check() (a Promise), measure(), test(on), meter()
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
   // Compile every shader and draw one frame (texture uploads, the shadow maps) behind the loader, so the
@@ -25370,6 +25381,7 @@ function uskList() {                                                 // [{ g: gr
   return out;
 }
 function uskGo(e) {
+  if (!VW_NATIVE) { wclkSkip(e.m); USK.picked = { name: e.name, m: e.m }; USK.acc = 1; uskLabel(); return true; }   // (THE WORLD CLOCK: no Understudy here)
   if (!UDAY.built) return false;
   if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; }   // (as the Day panel's own controls: a jump leaves the schedule)
   undDayJump(e.m);
@@ -25384,9 +25396,11 @@ function uskOpen(on, focusFirst) {
 }
 function uskBuild() {                                                // the menu, made afresh each opening (the times follow the schedule's curtain)
   const m = USK.menu; m.textContent = '';
-  if (!UDAY.built) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'The day is still loading…'; m.append(p); return; }
+  if (VW_NATIVE && !UDAY.built) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'The day is still loading…'; m.append(p); return; }
+  const list = VW_NATIVE ? uskList().concat(wclkList()) : wclkList();   // (THE HOUSES' TIMETABLE: on the Understudy's page its own moments as they were, the other houses' below)
+  if (!list.length) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'Nothing on the clock here today'; m.append(p); }
   let g = '', subBox = null, sub = '';
-  for (const e of uskList()) {
+  for (const e of list) {
     if (e.g !== g) { g = e.g; const h = document.createElement('div'); h.className = 'usk-h'; h.setAttribute('role', 'presentation'); h.textContent = g; m.append(h); sub = ''; }
     if (e.sub && e.sub !== sub) {
       sub = e.sub; const t = document.createElement('button'); t.type = 'button'; t.className = 'usk-i usk-t'; t.setAttribute('role', 'menuitem'); t.setAttribute('aria-expanded', 'false');
@@ -25399,15 +25413,17 @@ function uskBuild() {                                                // the menu
     b.addEventListener('click', () => { uskGo(e); uskOpen(false); USK.btn.focus(); });
     (e.sub ? subBox : m).append(b);
   }
+  if (!VW_NATIVE) return;                                            // (the audience switch is the Understudy's)
   const f = document.createElement('div'); f.className = 'usk-f'; f.setAttribute('role', 'presentation');
   const ab = uskAudButton('usk-i'); ab.setAttribute('role', 'menuitemcheckbox'); f.append(ab); m.append(f); uskAudUI();
 }
 function uskLabel() {                                                // "Skip to · House opens": the last moment the clocks have passed
-  if (!USK.btn || !UDAY.built) return;
+  if (!USK.btn || (VW_NATIVE && !UDAY.built)) return;
   let name = '';
   try {
-    const now = undDayNowMin(), list = uskList();
-    for (const e of list) if (e.m <= now + 1e-3) name = (e.sub ? '♪ ' : '') + e.name;
+    const now = VW_NATIVE ? undDayNowMin() : urcMod(urcGame()), list = VW_NATIVE ? uskList() : wclkList();
+    if (VW_NATIVE) { for (const e of list) if (e.m <= now + 1e-3) name = (e.sub ? '♪ ' : '') + e.name; }
+    else { let best = -Infinity; for (const e of list) if (e.m <= now + 1e-3 && e.m > best) { best = e.m; name = e.name; } }   // (several houses' moments: the latest passed, the first listed at a tie — THE HOUSES' TIMETABLE)
   } catch (err) { name = ''; }
   const t = name ? `Skip to · ${name}` : 'Skip to';
   if (t !== USK.label) { USK.label = t; USK.btn.textContent = t; }
@@ -25443,7 +25459,7 @@ function uskAudButton(cls) { const b = document.createElement('button'); b.type 
 // Act Two after the interval still goes by itself unless the prompt desk is engaged (unchanged). day.autoStart(true): the old way.
 function undHolding() { return !!(VW_NATIVE && UDAY.built && UDAY.phase === 'before' && UDAY.mb <= 1e-6 && SHW.d && !undShowRunning() && !UDAY.autoStart); }
 if (VW_NATIVE) document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') UDAY.sawPre = null; });   // (he left: a held curtain lands where the schedule would be on his return)
-if (VW_NATIVE) {
+{
   const st = document.createElement('style');
   st.textContent = '#usk { position: absolute; top: 12px; left: 12px; z-index: 3; max-width: calc(100% - 24px); font-size: 12px; } #usk > button { background: rgba(23,21,27,.9); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'
     + ' #usk-menu { position: absolute; top: calc(100% + 4px); left: 0; width: 290px; max-width: calc(100vw - 24px); max-height: 560px; overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 4px; display: grid; }'
@@ -25476,7 +25492,7 @@ if (VW_NATIVE) {
 }
 /* ---------------------------------------------------------------- THE REAL CLOCK (2026-12-21, the owner: "make it so if you have
    skipped then the time you have skipped foward resets at real 12. and the games clock sycs to the real one")
-   The day's time IS the computer's local time: game time = real time + URC.off (minutes; 0 unless he skipped). Each frame (urcTick,
+   The day's time IS the computer's local time: game time = real time + WCLK.off (minutes; 0 unless he skipped). Each frame (urcTick,
    from undDayTick) the day's own clocks are set from it: UDAY.mb before the curtain, UDAY.am in the night after the show. While the
    show plays, or holds at places for his GO (NO AUTOMATIC START), the show is the clock and the offset follows it (a held curtain
    falls behind real time). Every day is a performance day at the curtain time (UND_DAY.curtain, 19:30; the schedule's, when one
@@ -25488,7 +25504,7 @@ if (VW_NATIVE) {
    - REAL MIDNIGHT (the local date changes between two frames): the offset is dropped and the day lands on the real time — the show
      stopped (its sound with it), everyone where they are at that minute (poses are functions of the clocks: nobody left mid-walk),
      the light that minute's, the stage as last left (the techs reset it the next afternoon: THE MORNING RESET).
-   - Kept in localStorage (URC.key) with the real date it belongs to: a reload the same day keeps his place; another day starts
+   - Kept in localStorage (WCLK.key) with the real date it belongs to: a reload the same day keeps his place; another day starts
      from real time. While a curtain holds, the offset kept is the one before the hold.
    - OPENED (or come back to after the frames stopped for more than URC.stall s: a hidden tab, a sleeping laptop), the day lands
      where real time + offset says — mid-show if the curtain has gone up. The hold for his GO is only when he was there, the page
@@ -25497,37 +25513,47 @@ if (VW_NATIVE) {
    - The real clock is injectable for tests: ?clock=HH:MM (today) or ?clock=2026-12-21T16:35 in the URL, or
      MIDTOWN.vanWezel.day.realNow('23:59:50' | ms | 'real') in the console; it runs on at 1× from the time given. Schedule mode
      reads it too. Time comes off Date.now() in the frame tick, never a timer. */
-const URC = { skew: 0, off: 0, holdOff: null, prevShow: NaN, prevRm: 0, why: '', day: null, mode: null, ready: false, last: 0, landing: 0, stall: 90, key: 'midtown-day-offset', saved: NaN, savedAt: 0, builtAt: 0, el: null, rc: null, s: '', acc: 1 };
-function urcReal() { return Date.now() + URC.skew; }
+// THE WORLD CLOCK (2026-12-21, J1 of the plan "Hamilton alongside"): the real clock is the page's, not the Understudy's. WCLK is the
+// game's time of day for every production setting (understudy, hamilton, none): real time (+ the ?clock= / realNow injection) +
+// ONE skip offset (WCLK.off, minutes), cleared at real midnight, kept for the day in localStorage (WCLK.key), the readout with its
+// note and "Back to real time", and the Skip to box. Its clients map it to their own curtains: THE UNDERSTUDY'S DAY (on its page,
+// urcTick below drives WCLK exactly as before: ready when its day can land, the show's own clock pulling the offset while it plays
+// or holds) and THEATRE 2'S EVENING (t2SharedOff: follows WCLK.off's jumps). With no Understudy loaded, wclkTick runs it: ready
+// from the page's `ready`, the kept offset loaded, the midnight clear. MIDTOWN.clock = { now, game, offset, skip(m), backToReal(),
+// realNow(x), state, list() }; MIDTOWN.vanWezel.day.clock / .realNow / .backToReal stay as aliases.
+const WCLK = { skew: 0, off: 0, holdOff: null, why: '', day: null, ready: false, last: 0, key: 'midtown-day-offset', saved: NaN, savedAt: 0, el: null, rc: null, s: '', acc: 1, events: [] };
+const URC = { prevShow: NaN, prevRm: 0, mode: null, landing: 0, stall: 90, builtAt: 0 };   // (the Understudy's own: the show-as-clock tracking, its mode, its landings)
+function wclkSched() { return VW_NATIVE && UDAY.mode === 'schedule'; }   // (the Understudy's schedule mode keeps its own real-time clock)
+function urcReal() { return Date.now() + WCLK.skew; }
 function urcDate(ms) { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function urcMin(ms) { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 60000; }
 function urcMod(m) { return ((m % 1440) + 1440) % 1440; }
 function urcClock(m) { const mm = Math.floor(urcMod(m) + 1e-9); return `${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`; }
 function urcNight0() { const L = undDayShowLen(); return undDayCurtainMin() + (L ? L.end / 60 : 76); }   // the night's start (undDayNowMin's own sum)
-function urcGame() { return URC.ready && UDAY.mode !== 'schedule' ? urcMin(urcReal()) + URC.off : undDayNowMin(); }   // the game's time of day, minutes (past 1440: tomorrow's)
+function urcGame() { return (WCLK.ready || !VW_NATIVE) && !wclkSched() ? urcMin(urcReal()) + WCLK.off : undDayNowMin(); }   // the game's time of day, minutes (past 1440: tomorrow's)
 function urcRealSet(v) {
-  if (v === null || v === '' || v === 'real') URC.skew = 0;
+  if (v === null || v === '' || v === 'real') WCLK.skew = 0;
   else if (v !== undefined) {
     let t = NaN;
     if (typeof v === 'number') t = v;
     else if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(String(v))) { const d = new Date(urcReal()), [h, m, s] = String(v).split(':').map(Number); d.setHours(h, m, s || 0, 0); t = d.getTime(); }
     else t = new Date(String(v)).getTime();
     if (!Number.isFinite(t)) return null;
-    URC.skew = t - Date.now();
+    WCLK.skew = t - Date.now();
   }
   return urcState();
 }
 { const q = /[?&]clock=([^&#]+)/.exec(location.search); if (q) urcRealSet(decodeURIComponent(q[1])); }
 if (VW_NATIVE && UDAY.mode !== 'schedule') UDAY.mb = UND_DAY.max;   // (until the evening can be placed: the building before anyone's call, the clock still)
 function urcLoad(day) {
-  try { const j = JSON.parse(localStorage.getItem(URC.key) || 'null'); if (j && j.date === day && Number.isFinite(j.off)) return j.off; if (j) localStorage.removeItem(URC.key); } catch (e) { /* no storage here */ }
+  try { const j = JSON.parse(localStorage.getItem(WCLK.key) || 'null'); if (j && j.date === day && Number.isFinite(j.off)) return j.off; if (j) localStorage.removeItem(WCLK.key); } catch (e) { /* no storage here */ }
   return 0;
 }
 function urcSave(force) {
-  const v = URC.holdOff !== null ? URC.holdOff : URC.off, now = Date.now();
-  if (!force && (Math.abs(v - URC.saved) < 0.05 || now - URC.savedAt < 5000)) return;
-  URC.saved = v; URC.savedAt = now;
-  try { if (Math.abs(v) < 1 / 120) localStorage.removeItem(URC.key); else localStorage.setItem(URC.key, JSON.stringify({ date: URC.day, off: +v.toFixed(4), why: URC.why })); } catch (e) { /* not remembered */ }
+  const v = WCLK.holdOff !== null ? WCLK.holdOff : WCLK.off, now = Date.now();
+  if (!force && (Math.abs(v - WCLK.saved) < 0.05 || now - WCLK.savedAt < 5000)) return;
+  WCLK.saved = v; WCLK.savedAt = now;
+  try { if (Math.abs(v) < 1 / 120) localStorage.removeItem(WCLK.key); else localStorage.setItem(WCLK.key, JSON.stringify({ date: WCLK.day, off: +v.toFixed(4), why: WCLK.why })); } catch (e) { /* not remembered */ }
 }
 function urcCanLand() {
   if (!UDAY.built || !SHW.d || !UND.d || !undDayShowLen() || !LX.ready) return false;
@@ -25549,54 +25575,54 @@ function urcLand(g, first) {
 function urcMark(m) {
   if (URC.landing || !VW_NATIVE) return;
   const now = urcReal();
-  if (!URC.ready) { URC.ready = true; URC.day = urcDate(now); URC.last = now; }   // (he skipped before the first landing: his moment stands)
-  URC.off = m - urcMin(now); URC.holdOff = null; URC.prevShow = NaN; URC.why = 'skip'; URC.mode = UDAY.mode; urcSave(true); URC.acc = 1;
+  if (!WCLK.ready) { WCLK.ready = true; WCLK.day = urcDate(now); WCLK.last = now; }   // (he skipped before the first landing: his moment stands)
+  WCLK.off = m - urcMin(now); WCLK.holdOff = null; URC.prevShow = NaN; WCLK.why = 'skip'; URC.mode = UDAY.mode; urcSave(true); WCLK.acc = 1;
 }
 function urcBack() {                                                 // "Back to real time"
-  URC.off = 0; URC.holdOff = null; URC.why = ''; urcSave(true); URC.acc = 1;
-  if (URC.ready && UDAY.mode !== 'schedule') { UDAY.rate = 1; urcLand(urcMin(urcReal())); undDayUI(true); }
+  WCLK.off = 0; WCLK.holdOff = null; WCLK.why = ''; urcSave(true); WCLK.acc = 1;
+  if (VW_NATIVE && WCLK.ready && UDAY.mode !== 'schedule') { UDAY.rate = 1; urcLand(urcMin(urcReal())); undDayUI(true); }   // (elsewhere the clients follow the jump: Theatre 2)
   return urcState();
 }
 // each frame (undDayTick, before the day's clocks move): → true when the real clock has set them (nothing to add off dt)
 function urcTick(dt) {
   const now = urcReal(), rm = urcMin(now), day = urcDate(now);
-  if (!URC.ready) {
-    if (UDAY.mode === 'schedule') { URC.ready = true; URC.day = day; URC.last = now; URC.mode = UDAY.mode; URC.off = 0; return false; }
+  if (!WCLK.ready) {
+    if (UDAY.mode === 'schedule') { WCLK.ready = true; WCLK.day = day; WCLK.last = now; URC.mode = UDAY.mode; WCLK.off = 0; return false; }
     if (!urcCanLand()) return true;
-    URC.ready = true; URC.day = day; URC.last = now; URC.off = urcLoad(day); URC.saved = URC.off; URC.why = URC.off ? 'skip' : '';
-    UDAY.rate = 1; urcLand(rm + URC.off, true);
-    console.info(`the day: real time ${urcClock(rm)}${URC.off ? `, kept skip ${URC.off > 0 ? '+' : ''}${URC.off.toFixed(1)} min → ${urcClock(rm + URC.off)}` : ''}`);
+    WCLK.ready = true; WCLK.day = day; WCLK.last = now; WCLK.off = urcLoad(day); WCLK.saved = WCLK.off; WCLK.why = WCLK.off ? 'skip' : '';
+    UDAY.rate = 1; urcLand(rm + WCLK.off, true);
+    console.info(`the day: real time ${urcClock(rm)}${WCLK.off ? `, kept skip ${WCLK.off > 0 ? '+' : ''}${WCLK.off.toFixed(1)} min → ${urcClock(rm + WCLK.off)}` : ''}`);
     return true;
   }
-  const gap = (now - URC.last) / 1000; URC.last = now;
-  if (day !== URC.day) {                                             // REAL MIDNIGHT: the skip is over
-    URC.day = day; URC.off = 0; URC.holdOff = null; URC.why = ''; urcSave(true); URC.acc = 1;
+  const gap = (now - WCLK.last) / 1000; WCLK.last = now;
+  if (day !== WCLK.day) {                                             // REAL MIDNIGHT: the skip is over
+    WCLK.day = day; WCLK.off = 0; WCLK.holdOff = null; WCLK.why = ''; urcSave(true); WCLK.acc = 1;
     if (UDAY.mode !== 'schedule') { UDAY.rate = 1; urcLand(rm); }
     console.info(`the day: real midnight (${day}) — the game's clock is the real clock again`);
     return true;
   }
   if (URC.mode !== UDAY.mode) {                                      // the schedule followed (real time) or left (the day lands on real time + offset)
     const was = URC.mode; URC.mode = UDAY.mode;
-    if (UDAY.mode === 'schedule') { URC.off = 0; URC.holdOff = null; URC.why = ''; urcSave(true); return false; }
-    if (was === 'schedule') { urcLand(rm + URC.off); return true; }
+    if (UDAY.mode === 'schedule') { WCLK.off = 0; WCLK.holdOff = null; WCLK.why = ''; urcSave(true); return false; }
+    if (was === 'schedule') { urcLand(rm + WCLK.off); return true; }
   }
   if (UDAY.mode === 'schedule') return false;                        // (schedule mode keeps its own real-time clock: undSchedTick)
   const after = UDAY.phase === 'after';
   // the show is the clock while it plays (his pause holds it) or holds at places for his GO: the offset takes what the show's clock
   // did against the real one frame to frame (not the difference itself: a landing's own rounding — the lead-ins, the interval's
   // countdown — is not a skip)
-  const showNow = !after && (undShowRunning() || undHolding()) ? undDayNowMin() : NaN, track = d => { if (Number.isFinite(URC.prevShow)) URC.off += (d - URC.prevShow) - (rm - URC.prevRm); URC.prevShow = d; URC.prevRm = rm; };
+  const showNow = !after && (undShowRunning() || undHolding()) ? undDayNowMin() : NaN, track = d => { if (Number.isFinite(URC.prevShow)) WCLK.off += (d - URC.prevShow) - (rm - URC.prevRm); URC.prevShow = d; URC.prevRm = rm; };
   if (!Number.isFinite(showNow)) URC.prevShow = NaN;
-  if (!after && undShowRunning()) { URC.holdOff = null; track(showNow); urcSave(); return false; }
+  if (!after && undShowRunning()) { WCLK.holdOff = null; track(showNow); urcSave(); return false; }
   if (!after && undHolding()) {                                      // at places, waiting for his GO: the game's clock stands at the curtain
-    if (URC.holdOff === null) URC.holdOff = URC.off;
-    if (gap > URC.stall) { URC.off = URC.holdOff; URC.holdOff = null; URC.prevShow = NaN; urcSave(true); urcLand(rm + URC.off); return true; }   // he was away (no frames): the evening as it would be
-    track(showNow); if (URC.off < URC.holdOff - 0.5) URC.why = 'held'; urcSave(); return true;
+    if (WCLK.holdOff === null) WCLK.holdOff = WCLK.off;
+    if (gap > URC.stall) { WCLK.off = WCLK.holdOff; WCLK.holdOff = null; URC.prevShow = NaN; urcSave(true); urcLand(rm + WCLK.off); return true; }   // he was away (no frames): the evening as it would be
+    track(showNow); if (WCLK.off < WCLK.holdOff - 0.5) WCLK.why = 'held'; urcSave(); return true;
   }
-  URC.holdOff = null;
-  if (gap > URC.stall) { urcLand(rm + URC.off); return true; }       // the frames stopped (a hidden tab): land where the clock is now
-  if (UDAY.rate !== 1) { URC.off += dt * (UDAY.rate - 1) / 60; if (URC.why !== 'skip') URC.why = 'speed'; }   // a faster (or paused) day: the time gained is part of the offset
-  const g = rm + URC.off, gn = urcMod(g), c = undDayCurtainMin(), n0 = urcNight0();
+  WCLK.holdOff = null;
+  if (gap > URC.stall) { urcLand(rm + WCLK.off); return true; }       // the frames stopped (a hidden tab): land where the clock is now
+  if (UDAY.rate !== 1) { WCLK.off += dt * (UDAY.rate - 1) / 60; if (WCLK.why !== 'skip') WCLK.why = 'speed'; }   // a faster (or paused) day: the time gained is part of the offset
+  const g = rm + WCLK.off, gn = urcMod(g), c = undDayCurtainMin(), n0 = urcNight0();
   if (after) {
     if (gn < c) { urcLand(g); urcSave(); return true; }             // the game's clock past its own midnight: the next morning (the dark building)
     UDAY.am = THREE.MathUtils.clamp(gn - n0, 0, UND_NIGHT.end);
@@ -25608,20 +25634,20 @@ function urcTick(dt) {
 }
 function urcState() {
   const r = urcReal(), g = urcGame();
-  return { real: `${urcDate(r)} ${urcClock(urcMin(r))}`, game: urcClock(g), gameMin: +g.toFixed(3), offMin: +URC.off.toFixed(3), holdOffMin: URC.holdOff === null ? null : +URC.holdOff.toFixed(3), injected: URC.skew !== 0, ready: URC.ready, mode: UDAY.mode, rate: UDAY.rate, note: urcNote() };
+  return { real: `${urcDate(r)} ${urcClock(urcMin(r))}`, game: urcClock(g), gameMin: +g.toFixed(3), offMin: +WCLK.off.toFixed(3), holdOffMin: WCLK.holdOff === null ? null : +WCLK.holdOff.toFixed(3), injected: WCLK.skew !== 0, ready: WCLK.ready, mode: VW_NATIVE ? UDAY.mode : 'world', rate: VW_NATIVE ? UDAY.rate : 1, note: urcNote() };
 }
 function urcNote() {
-  if (UDAY.mode === 'schedule') return 'following the schedule';
-  const o = URC.off, a = Math.abs(o); if (!URC.ready || a < 0.5) return 'real time';
+  if (wclkSched()) return 'following the schedule';
+  const o = WCLK.off, a = Math.abs(o); if (!WCLK.ready || a < 0.5) return 'real time';
   const n = Math.round(a), h = Math.floor(n / 60), m = n % 60, d = h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
-  return `${o > 0 ? `skipped ahead ${d}` : URC.why === 'skip' ? `skipped back ${d}` : URC.why === 'held' || undHolding() ? `held at places, ${d} behind real time` : `${d} behind real time`} · back to real time at midnight`;
+  return `${o > 0 ? `skipped ahead ${d}` : WCLK.why === 'skip' ? `skipped back ${d}` : WCLK.why === 'held' || undHolding() ? `held at places, ${d} behind real time` : `${d} behind real time`} · back to real time at midnight`;
 }
-// the readout: under the Skip to box (always there in the Van Wezel's production) and at the top of the Day panel
+// the readout: under the Skip to box (on every production setting: THE WORLD CLOCK) and at the top of the Day panel
 function urcUI(force) {
-  if (!URC.el) return;
-  const g = urcGame(), note = urcNote(), off = URC.ready && UDAY.mode !== 'schedule' && Math.abs(URC.off) >= 0.5, back = off && !undHolding();   // (no Back while the curtain holds for his GO: real time would start the show)
-  const s = `${urcClock(g)}|${note}|${off}|${back}`; if (!force && s === URC.s) return; URC.s = s;
-  for (const el of [URC.el, URC.rc]) { if (!el) continue; el.querySelector('.urc-t').textContent = urcClock(g); el.querySelector('.urc-n').textContent = note; el.querySelector('.urc-b').hidden = !back; el.classList.toggle('urc-off', off); }
+  if (!WCLK.el) return;
+  const g = urcGame(), note = urcNote(), off = WCLK.ready && !wclkSched() && Math.abs(WCLK.off) >= 0.5, back = off && !undHolding();   // (no Back while the curtain holds for his GO: real time would start the show)
+  const s = `${urcClock(g)}|${note}|${off}|${back}`; if (!force && s === WCLK.s) return; WCLK.s = s;
+  for (const el of [WCLK.el, WCLK.rc]) { if (!el) continue; el.querySelector('.urc-t').textContent = urcClock(g); el.querySelector('.urc-n').textContent = note; el.querySelector('.urc-b').hidden = !back; el.classList.toggle('urc-off', off); }
 }
 function urcBox(cls) {
   const el = document.createElement('div'); el.className = 'urc ' + (cls || ''); el.setAttribute('role', 'status');
@@ -25630,16 +25656,66 @@ function urcBox(cls) {
   el.querySelector('.urc-b').addEventListener('click', ev => { ev.stopPropagation(); urcBack(); urcUI(true); });
   return el;
 }
-if (VW_NATIVE) {
+// the injected real time (?clock= at load; day.realNow / clock.realNow in the console): the Understudy's day lands on it the same day
+function wclkRealNow(v) {
+  const r = urcRealSet(v);
+  if (r && v !== undefined && WCLK.ready && !wclkSched() && urcDate(urcReal()) === WCLK.day) { WCLK.last = urcReal(); if (VW_NATIVE) urcLand(urcMin(WCLK.last) + WCLK.off); }
+  WCLK.acc = 1; return r && urcState();
+}
+// a skip to minute m of the game's day (or 'HH:MM'): on the Understudy's page the Day panel's own jump (everyone lands), elsewhere the
+// offset alone (the clients follow the jump)
+function wclkSkip(m) {
+  if (typeof m === 'string' && /^\d{1,2}:\d{2}$/.test(m)) { const [h, mm] = m.split(':').map(Number); m = h * 60 + mm; }
+  if (!Number.isFinite(+m)) return null; m = +m;
+  if (VW_NATIVE) { if (!UDAY.built) return null; if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; } undDayJump(m); undDayUI(true); }
+  else { const now = urcReal(); if (!WCLK.ready) { WCLK.ready = true; WCLK.day = urcDate(now); WCLK.last = now; } WCLK.off = m - urcMin(now); WCLK.holdOff = null; WCLK.why = 'skip'; urcSave(true); }
+  WCLK.acc = 1; requestRender(); return urcState();
+}
+// each frame, with no Understudy loaded (on its page urcTick drives the clock): ready once the page is, the kept offset, real midnight
+function wclkTick() {
+  if (VW_NATIVE || !ready) return;
+  const now = urcReal(), day = urcDate(now), rm = urcMin(now);
+  if (!WCLK.ready) {
+    WCLK.ready = true; WCLK.day = day; WCLK.last = now; WCLK.off = urcLoad(day); WCLK.saved = WCLK.off; WCLK.why = WCLK.off ? 'skip' : ''; WCLK.acc = 1;
+    console.info(`the clock: real time ${urcClock(rm)}${WCLK.off ? `, kept skip ${WCLK.off > 0 ? '+' : ''}${WCLK.off.toFixed(1)} min → ${urcClock(rm + WCLK.off)}` : ''}`);
+    return;
+  }
+  WCLK.last = now;
+  if (day !== WCLK.day) {                                            // REAL MIDNIGHT: the skip is over
+    WCLK.day = day; WCLK.off = 0; WCLK.holdOff = null; WCLK.why = ''; urcSave(true); WCLK.acc = 1;
+    console.info(`the clock: real midnight (${day}) — the game's clock is the real clock again`);
+  } else if (WCLK.off) urcSave();
+}
+// the Skip to box's moments with no Understudy loaded: each house's events, from its clients (WCLK.events: () → [{ g, name, m }])
+function wclkList() {
+  const out = []; for (const f of WCLK.events) { try { out.push(...f()); } catch (e) { /* a house not ready: none of its moments */ } }
+  return out;
+}
+WCLK.events.push(() => {                                             // THEATRE 2'S EVENING: today's performances (by the game's own date)
+  if (!T2S.ok) return [];
+  const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), L = d ? d.len / 60 : 32, g = urcGame(), dow = new Date(urcReal() + (g - urcMin(urcReal())) * 60000).getDay(), perfs = t2Perfs(dow), out = [];
+  for (const C of perfs) {
+    const grp = `Theatre 2 · ${THEATRE2.name}${perfs.length > 1 ? ' · ' + urcClock(C) : ''}`;
+    out.push({ g: grp, name: 'House opens', m: C - T2_DAY.open }, { g: grp, name: 'Curtain up', m: C }, { g: grp, name: 'Show ends', m: C + L }, { g: grp, name: 'House lights out', m: C + L + T2_DAY.after });
+  }
+  return out;
+});
+const CLOCK_API = {
+  get now() { return urcClock(urcGame()); }, get game() { return +urcGame().toFixed(3); }, get offset() { return +WCLK.off.toFixed(3); },
+  get state() { return urcState(); }, skip: wclkSkip, backToReal: () => { const r = urcBack(); urcUI(true); return r; }, realNow: wclkRealNow,
+  list: () => (VW_NATIVE ? uskList().concat(wclkList()) : wclkList()).map(e => ({ group: e.g, name: e.name, at: undDayClock(e.m) })), get raw() { return WCLK; }
+};
+{
   const st = document.createElement('style');
   st.textContent = '.urc { font: 11px var(--mono); color: #cfc9d4; background: rgba(13,12,15,.85); padding: 4px 8px; border-radius: 4px; margin-top: 4px; max-width: 290px; } .urc-t { font-weight: 600; color: #eee; font-variant-numeric: tabular-nums; } .urc.urc-off .urc-n { color: #f2d27a; } .urc-b { font-size: 11px; padding: 1px 6px; margin-left: 4px; } .urc-b[hidden] { display: none; } #vw-day .urc { max-width: none; margin: 4px 0 2px; padding: 0; background: none; }';
   document.head.append(st);
-  URC.el = urcBox('urc-usk'); URC.el.id = 'usk-clock'; USK.btn.after(URC.el);
+  WCLK.el = urcBox('urc-usk'); WCLK.el.id = 'usk-clock'; USK.btn.after(WCLK.el);
   { const lxPanelTickURC = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickURC(dt);
-    if (UDAY.el && !URC.rc) { URC.rc = urcBox('urc-day'); UDAY.el.querySelector('.ud-t').parentNode.insertBefore(URC.rc, UDAY.el.querySelector('.ud-c')); URC.s = ''; }
-    const D = window.MIDTOWN && MIDTOWN.vanWezel && MIDTOWN.vanWezel.day;
-    if (D && !D.realNow) { D.realNow = v => { const r = urcRealSet(v); if (r && v !== undefined && URC.ready && UDAY.mode !== 'schedule' && urcDate(urcReal()) === URC.day) { URC.last = urcReal(); urcLand(urcMin(URC.last) + URC.off); } URC.acc = 1; return r && urcState(); }; D.backToReal = urcBack; Object.defineProperty(D, 'clock', { get: urcState, configurable: true }); Object.defineProperty(D, 'now', { get: () => urcClock(urcGame()), configurable: true }); }
-    URC.acc += dt; if (URC.acc >= 0.5) { URC.acc = 0; urcUI(); } return a; }; }
+    wclkTick();
+    if (VW_NATIVE && UDAY.el && !WCLK.rc) { WCLK.rc = urcBox('urc-day'); UDAY.el.querySelector('.ud-t').parentNode.insertBefore(WCLK.rc, UDAY.el.querySelector('.ud-c')); WCLK.s = ''; }
+    const D = VW_NATIVE && window.MIDTOWN && MIDTOWN.vanWezel && MIDTOWN.vanWezel.day;
+    if (D && !D.realNow) { D.realNow = wclkRealNow; D.backToReal = urcBack; Object.defineProperty(D, 'clock', { get: urcState, configurable: true }); Object.defineProperty(D, 'now', { get: () => urcClock(urcGame()), configurable: true }); }
+    WCLK.acc += dt; if (WCLK.acc >= 0.5) { WCLK.acc = 0; urcUI(); } return a; }; }
 }
 // THROUGH WALLS AND FURNITURE (2026-12-20, the open item: "some people walk in straight lines through walls/furniture, and bar staff
 // walk through the bar counter"): every straight run of every walk (level ones: a stair's flight is its own floor), at knee and
@@ -26803,7 +26879,7 @@ function vwCrewFolkPose() {
 // Wanted in the booths? With the desk in use: from the Five call (VWCF.inFor); without it: while the show is on (at their posts).
 function vwCrewFolkTick(dt) {
   if (!vwCrewFolk) { if (vwCrew && vwBooths && RIG.parts) vwCrewFolkBuild(); return false; }
-  const K = vwCrewFolk, t0 = performance.now(), want = SM.engaged ? VWCF.inFor.includes(SM.state) : !!SHW.on;
+  const K = vwCrewFolk, t0 = performance.now(), want = H1_NATIVE ? false : SM.engaged ? VWCF.inFor.includes(SM.state) : !!SHW.on;   // (house 1's own production: not the Van Wezel's crew's call)
   if (want !== K.want) { K.want = want; K.t = want && !SM.engaged ? K.full : 0; K.dirty = true; }
   const was = K.t; if (want) K.t = Math.min(K.full, K.t + dt);
   const vis = want && (!vwBack || vwBack.shown) && !UDAY.built;   // THE UNDERSTUDY'S DAY has these five among its people
@@ -27298,7 +27374,7 @@ function vwAudThrough(A, E, p) {
 VWA.out = { rate: 6, away: [40, 75], w: [-1.2, -3.8] };      // a second; how far along Broadway they walk before they are gone (m), across the pavement (w)
 function vwAudLeaving() {
   if (VW_NATIVE && typeof undNightOn === 'function' && undNightOn()) return true;   // THE UNDERSTUDY'S NIGHT: they go on leaving after the show is closed
-  const d = SHW.d; if (!SHW.on || !d) return false;
+  const d = SHW.d; if (!SHW.on || !d || H1_NATIVE) return false;   // (house 1's own production's end is not the Van Wezel's)
   const last = d.tracks.length - 1; if (SHW.ti !== last) return false;
   return SHW.lt >= (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + (UND.d ? uclTail().home : 17));   // (THE CLOSING SONGS: on Sarajevo's first note, after the encore and the walk-off)
 }
@@ -27683,7 +27759,7 @@ function vwApplauseBuffer(ctx) {
 // The bows' level now, 0…1, from the show's clock
 function vwApplauseLevel() {
   if (APL.test > 0) return 1;
-  if (!SHW.on || !SHW.d) return 0;
+  if (!SHW.on || !SHW.d || H1_NATIVE) return 0;               // (house 1's own production's bows are not the Van Wezel's house's)
   const last = SHW.d.tracks.length - 1; if (SHW.ti !== last) return 0;
   const C = VWA.clap, B0 = SHW.d.tracks[last].len, B1 = EXM.d && EXM.d.ti === last ? EXM.d.at : B0 + 17, t = SHW.lt;
   if (t < B0) return 0;
@@ -29265,7 +29341,7 @@ const VWHAM = {
   // player every `gap` s from the Five call; the calls the band is in the pit for
   band: { dz: -0.152 - 0.30 - 3.50, podium: 0.18, walk: 1.0, gap: 1.1, sit: 0.6, inFor: ['FIVE', 'PLACES', 'ACT ONE', 'ACT TWO', 'CURTAIN'] },
   pit: PRODUCTION ? PRODUCTION.vwPit || null : null,            // the orchestra lift at load: Hamilton's pit ('ORCHESTRA'), its wall up (null, and with no production: as THE ORCHESTRA LIFT leaves it)
-  empty1: true,                                                 // HOUSE 1 EMPTY: the production seen in the Van Wezel only (false: in both houses, as before)
+  empty1: !H1_NATIVE,                                           // HOUSE 1 EMPTY: the production seen in the Van Wezel only (false: in both houses, as before; and house 1's own production, hamilton-h1)
 };
 let vwHam = null;
 // A clone of src's subtree, every mesh sharing its geometry and material; each clone keeps its source (userData.vwSrc) and its
@@ -29364,7 +29440,7 @@ function vwHamLift(b) {
 function vwHamMirror(b) {
   if (b.copy) { b.root.remove(b.copy); for (const [, d] of b.extra) b.root.remove(d); b.rebuilds++; }
   const map = new Map();
-  b.copy = vwHamClone(VW_NATIVE ? new THREE.Group() : setGroup, map);   // (the Van Wezel's own production stands there itself: nothing to mirror)
+  b.copy = vwHamClone(VW_NATIVE || H1_NATIVE ? new THREE.Group() : setGroup, map);   // (the Van Wezel's own production stands there itself, house 1's own stays in house 1: nothing to mirror)
   b.root.add(b.copy);
   b.map = map;
   b.solid = []; b.spots = [];
@@ -29372,7 +29448,7 @@ function vwHamMirror(b) {
   if (setRoot) for (const o of setRoot.children) if (o.isMesh && /^ham_/.test(o.name) && map.get(o)) b.solid.push(map.get(o));
   b.setMeshes = b.solid.slice();                                // the set's own five
   // Jack's baked pieces that stand on the set (VWHAM.onSet): the light lands on them, so they come too (in the walk's grid as there)
-  b.extra = (PROD_H1 ? vwHamOnSet() : []).map(s => { const d = vwHamClone(s, map); b.root.add(d); d.traverse(o => { if (o.isMesh) b.solid.push(o); }); return [s, d]; });
+  b.extra = (PROD_H1 && !H1_NATIVE ? vwHamOnSet() : []).map(s => { const d = vwHamClone(s, map); b.root.add(d); d.traverse(o => { if (o.isMesh) b.solid.push(o); }); return [s, d]; });
   if (b.frame) b.solid.push(b.frame.mesh);                      // THE OPENING FITTED: its piers and header in the walk's grid
   if (rig) for (const id of FOL_IDS) { const u = rig.children.find(c => c.userData.id === id); if (u && map.get(u)) b.spots.push(map.get(u)); }
   // house 1's two box booms (Boom 1, its pipes and their units) stand inside the Van Wezel's proscenium wall here: left out
@@ -29398,7 +29474,7 @@ function vwHamMirror(b) {
 function vwHamRigging(b) {
   if (b.rigging) { b.root.remove(b.rigging); b.rigging.geometry.dispose(); b.rigging = null; }
   b.rigs = { hangers: 0, cables: 0, booms: 0, missed: 0 };
-  if (!rig || rig.userData.placedFor !== 1) return;
+  if (!rig || rig.userData.placedFor !== 1 || H1_NATIVE) return;   // (house 1's own production: no rig here)
   const P = {}, off = b.off, ray = new THREE.Raycaster(), v = new THREE.Vector3(), V = (x, y, z) => new THREE.Vector3(x, y, z);
   const vw = []; VW.root.traverse(o => { if (o.isMesh && o.visible && !/glass$|basement/.test(o.name)) vw.push(o); });
   for (const n of ['vw house', 'vw stage house', 'vw lift']) { const g = scene.getObjectByName(n); if (g) g.traverse(o => { if (o.isMesh) vw.push(o); }); }
@@ -29510,7 +29586,7 @@ function vwHamBandPlace(b) {
 function vwHamBandWant() { return SM.engaged ? VWHAM.band.inFor.includes(SM.state) : !!SHW.on; }
 // The frame's call (riding lxPanelTick): the walk in or out on the frame's dt. → true while it moves and is seen
 function vwHamBandTick(dt) {
-  const b = vwHam; if (!b) return false;
+  const b = vwHam; if (!b || H1_NATIVE) return false;            // (house 1's own production: no desk or band of it here)
   if (!b.desk && SM.desk) vwHamDesk(b);
   if (!b.band) { if (pitBuilt && pitBuilt.band && RIG.parts) vwHamBand(b); return false; }
   const W = b.band, want = vwHamBandWant();
@@ -29622,14 +29698,14 @@ function vwHamBuild() {
   const root = new THREE.Group(); root.name = 'vw hamilton'; root.position.copy(off); root.visible = false; scene.add(root);
   // the real lights and the work light's spots: a group of their own, moved with the light while the camera is in the Van Wezel
   const lights = new THREE.Group(); lights.name = 'vw hamilton lights'; scene.add(lights);
-  const moved = [...(VW_NATIVE ? [] : LX.real), ...lxWorkLights.filter(l => l.isSpotLight)];   // (its own production's real lights are in the Van Wezel already)
+  const moved = [...(VW_NATIVE || H1_NATIVE ? [] : LX.real), ...lxWorkLights.filter(l => l.isSpotLight)];   // (its own production's real lights are in the Van Wezel already)
   for (const l of moved) { lights.add(l); lights.add(l.target); }
   const b = vwHam = { root, lights, off, on: false, copy: null, map: null, solid: [], setMeshes: [], extra: [], spots: [], inWall: [], nodes: 0, rebuilds: 0, syncMs: 0, house: 1, dims: [], fs: [], screens: [], ms: 0, h1: new Map(), h1Keep: false };
   if (PRODUCTION && PRODUCTION.vwFrame) vwHamFrame(b);          // (no production: the hall's own opening)
   vwHamMirror(b);
   // the followspots: house 1's three (by their x in house 1), each to the Van Wezel's spot in the same place across its booth
   const S = VWG.spot, eye = x => { const f = Math.asin((x - S.c[0]) / S.portR) + (x < S.c[0] ? -1 : x > S.c[0] ? 1 : 0) * S.nose / S.rF; return new THREE.Vector3(S.c[0] + S.rF * Math.sin(f), S.floor + VWHAM.spotY, S.c[1] - S.rF * Math.cos(f)); };
-  const recs = VW_NATIVE ? [] : FOL_IDS.map(id => LX.recs.find(r => r.unit.userData.id === id)).filter(Boolean);   // (its own production's spots are in its booth)
+  const recs = VW_NATIVE || H1_NATIVE ? [] : FOL_IDS.map(id => LX.recs.find(r => r.unit.userData.id === id)).filter(Boolean);   // (its own production's spots are in its booth)
   recs.sort((p, q) => p.unit.getWorldPosition(new THREE.Vector3()).x - q.unit.getWorldPosition(new THREE.Vector3()).x);
   const xs = S.xs.slice().sort((p, q) => p - q);
   b.fs = recs.map((r, i) => ({ r, lens: eye(xs[Math.min(i, xs.length - 1)]) }));
@@ -29647,7 +29723,7 @@ function vwHamBuild() {
   b.houseRef = houseMats.find(m => m.userData.base && m.userData.base.r > 0.02) || null;
   // the desk: house 1's screens on the grandMA3's two touchscreens (left: the songs, right: cue list 1)
   const sides = ['songs', 'cues'];
-  vwGearScreens.forEach((q, k) => {
+  if (!H1_NATIVE) vwGearScreens.forEach((q, k) => {             // (house 1's own production: its desk's screens stay in house 1's booth)
     const s = DSK.screens.find(x => x.side === sides[k]) || DSK.screens[k]; if (!s || !q) return;
     const P = q.P.map(p => p.clone().addScaledVector(q.out, VWHAM.screenLift));
     const g = new THREE.BufferGeometry();
@@ -29697,14 +29773,14 @@ function vwHamBeamFrom(b, r, lens) {
 }
 function vwHamGate() {
   const b = vwHam; if (!b) return;
-  if (!b.desk && SM.desk) vwHamDesk(b);                         // house 1's desk and band come in after the load: theirs then
-  if (!b.band && pitBuilt && pitBuilt.band && RIG.parts) vwHamBand(b);
+  if (!b.desk && SM.desk && !H1_NATIVE) vwHamDesk(b);           // house 1's desk and band come in after the load: theirs then (house 1's own production: they stay in house 1)
+  if (!b.band && pitBuilt && pitBuilt.band && RIG.parts && !H1_NATIVE) vwHamBand(b);
   const p = camera.position, inside = p.x > 50.5 && p.x < 104.0 && p.z > -52 && p.z < 34;   // vwBackGate's box
   vwHamHouse1(b, inside || b.h1Keep);
   if (inside !== b.on) {
     b.on = inside; b.root.visible = inside;
     const o = inside ? b.off : VWHAM_ZERO;
-    if (!VW_NATIVE) { LX_OFF.value.copy(o); if (LX.group) LX.group.position.copy(o); }   // (its own production's light is where it lands)
+    if (!VW_NATIVE && !H1_NATIVE) { LX_OFF.value.copy(o); if (LX.group) LX.group.position.copy(o); }   // (its own production's light is where it lands; house 1's own stays in house 1)
     b.lights.position.copy(o); b.lights.updateMatrixWorld(true);
     if (!inside) for (const f of b.fs) LX.dirty.add(f.r);       // house 1's followspot beams and glare drawn again from its booth (lxTick)
     if (!inside && b.liftRecs) for (const q of b.liftRecs) LX.dirty.add(q.r);   // and its FOH units' from where they hang there
@@ -29715,7 +29791,7 @@ function vwHamGate() {
   if (!inside) return;
   if (b.band) { vwHamBandPose(b); PIT_U.uPitOff.value.copy(b.band.group.position); }   // the band here, lit by house 1's pit's lamps taken back by it
   const t0 = performance.now();
-  if (!VW_NATIVE && !vwHamSync(b)) vwHamMirror(b);
+  if (!VW_NATIVE && !H1_NATIVE && !vwHamSync(b)) vwHamMirror(b);
   b.root.updateMatrixWorld(true);
   // the followspots: the cone from the Van Wezel's spot to where house 1's lands, as wide there as it is; the FOH units moved up
   // (THE FRONT OF HOUSE UP) the same, from where each lens hangs here
@@ -29726,7 +29802,7 @@ function vwHamGate() {
   // ("Van Wezel house light", Jack 2026-10-25: "add a slider for the van wezels house lights"; 1: as built)
   {
     const own = undHouseK();                                  // its own production's cues run this house's lights (THE UNDERSTUDY'S LIGHT); null: house 1's level, as below
-    const k = (own !== null ? own : b.houseRef ? Math.min(1, (b.houseRef.color.r / b.houseRef.userData.base.r) / Math.max(1e-6, parseFloat(bright.value))) : 1) * vwHouseLevel();
+    const k = (own !== null ? own : H1_NATIVE ? 1 : b.houseRef ? Math.min(1, (b.houseRef.color.r / b.houseRef.userData.base.r) / Math.max(1e-6, parseFloat(bright.value))) : 1) * vwHouseLevel();
     if (Math.abs(k - b.house) > 1e-4) { b.house = k; for (const m of b.dims) m.color.copy(m.userData.base).multiplyScalar(k); }
   }
   b.syncMs = performance.now() - t0;
@@ -29758,7 +29834,7 @@ if (vwBrightEl) vwBrightEl.addEventListener('input', () => requestRender());
 // The header: "VW Hamilton" after "VW Stage"
 function vwHamUI() {
   const after = document.getElementById('v-vwstage') || document.getElementById('v-vanwezel');
-  if (!after || document.getElementById('v-vwham') || !PRODUCTION) return;   // (no production: 'VW Stage' is the view of a bare stage)
+  if (!after || document.getElementById('v-vwham') || !PRODUCTION || H1_NATIVE) return;   // (no production, or house 1's own: 'VW Stage' is the view of its stage)
   VIEWS['v-vwham'] = VWHAM.view;
   const b = document.createElement('button'); b.id = 'v-vwham'; b.textContent = 'VW ' + PRODUCTION.name; b.title = PROD_H1 ? `The ${PRODUCTION.name} set and rig on the Van Wezel's stage, from its stalls` : `${PRODUCTION.name} on the Van Wezel's stage, from its stalls`;
   b.addEventListener('click', () => go('v-vwham')); after.after(b);
@@ -29766,6 +29842,11 @@ function vwHamUI() {
 // THE CHECK. → the text
 function vwHamCheck() {
   const b = vwHam; if (!b) return 'van wezel production: not built';
+  if (H1_NATIVE) {                                              // house 1's own production: nothing of it here, house 1 not emptied
+    const moved = LX_OFF.value.lengthSq() > 0 || !!(LX.group && LX.group.position.lengthSq() > 0), dressed = typeof vwDress !== 'undefined' && !!vwDress;
+    const ok = b.nodes <= 1 && !b.solid.length && !b.fs.length && !b.screens.length && !b.desk && !b.band && !moved && !b.frame && VWHAM.pit === null && !dressed && !VWHAM.empty1 && !b.h1.size && !document.getElementById('v-vwham');
+    return `van wezel production (${PRODUCTION.key}): ${ok ? 'PASS' : 'FAIL'} — ${PRODUCTION.name} is house 1's own: nothing mirrored onto the Van Wezel's stage (${b.nodes} parts, ${b.solid.length} in the walk's grid, ${b.fs.length} followspots, ${b.screens.length} desk screens, ${b.desk ? 'a' : 'no'} prompt desk, ${b.band ? 'a' : 'no'} band), the light ${moved ? 'MOVED' : 'not moved'}, the opening ${b.frame ? 'FITTED' : 'the hall\'s own'}, the lift ${VWHAM.pit === null ? 'as THE ORCHESTRA LIFT leaves it' : 'A PIT'}, the house ${dressed ? 'DRESSED' : 'not dressed'}, house 1 ${VWHAM.empty1 || b.h1.size ? 'EMPTIED' : 'showing it'}`;
+  }
   if (!PROD_H1) return `van wezel production: PASS — ${PRODUCTION ? `${PRODUCTION.name} is the Van Wezel's own (nothing stands in house 1's frame)` : 'no production loaded'}: nothing mirrored onto the stage (${b.nodes} parts, ${b.solid.length} in the walk's grid, ${b.fs.length} followspots), the proscenium's opening the hall's own, the lift as THE ORCHESTRA LIFT leaves it; the stage is bare`;
   const out = []; let fails = 0; const line = (ok, s) => { if (!ok) fails++; out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
   const keep = { p: camera.position.clone() };
@@ -29922,6 +30003,7 @@ function vwHamCheck() {
 function vwHamYield(f) { const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); f(); }; ch.port2.postMessage(0); }
 const VWHAM_VIEWS = { stalls: [[0, 2.6, -9.0], [0, 3.6, 5.0]], side: [[-5.5, 3.2, -4.5], [1.0, 3.0, 5.0]], high: [[0, 7.6, -12.0], [0, 2.0, 4.5]] };
 function vwHamCompare(opts = {}) {
+  if (H1_NATIVE) return Promise.resolve({ pass: true, none: true, summary: `${PRODUCTION.name} is house 1's own: nothing mirrored, no cues to compare` });
   const b = vwHam; if (!b || !SHW.d) return Promise.resolve(b && !PROD_H1 ? { pass: true, none: true, summary: 'no production in house 1 to mirror: no cues to compare' } : { error: !b ? 'not built' : 'the show is not loaded' });
   const cues = SHW.d.cues, from = opts.from || 0, to = Math.min(cues.length, opts.to ?? cues.length), step = opts.step || 1;
   // the drawing buffer's size: the pools read the depth pass at the canvas's pixels (LXDEP), so the pictures are taken at it
@@ -32668,7 +32750,8 @@ const JTL_API = {
    Each production's sound takes its house's LEVEL (bldLevel), eased toward 1 inside and 0 outside over BLD.fade s off the
    frame's dt (a door is half a second of crossfade, not a cut): the Van Wezel's (its items, its house music, its closing
    songs, the day's line and band sounds — all through undPlace — and its applause) and Theatre 2's (THEATRE 2'S EVENING).
-   In the lobby, backstage and on the street neither show is heard. The levels multiply what was there: the Show panel's
+   In the lobby, backstage and on the street neither show is heard (but Theatre 2's sound, once routed through its sound of the
+   place, leaks muffled through its own house doors to the lobby and its stage door backstage: THEATRE 2'S EVENING, t2SndTarget). The levels multiply what was there: the Show panel's
    volume, practice mode, Voices and Rumble are untouched. (Not gated: the stage manager's spoken lines, which are the
    headset's and the God mic's; house 1's Hamilton, archived: it is heard everywhere as before.)
    MIDTOWN.building = { where, levels, houses, at(x, y, z), check() }. */
@@ -32730,6 +32813,244 @@ function bldCheck() {
 const BUILDING_API = {
   get where() { return BLD.where; }, get levels() { return Object.assign({}, BLD.lv); }, houses: BLD.houses,
   at: (x, y, z) => { const w = bldWhere(x, y, z); return { where: w, heard: bldTargets(w, y) }; }, check: bldCheck, spec: BLD,
+};
+
+/* ---------------------------------------------------------------- THE HOUSES' TIMETABLE (every show as a clock)
+   J2 of the plan "Hamilton alongside" (2026-12-21; Jack: each house has its own show times, and a house you are not in "doesnt
+   actually load anything" but remembers where it would be). For each house a small PURE description — when its performances are
+   and how long each part of the evening runs — and a pure function "where would this house's show be at game time t", needing
+   nothing of that production loaded:
+     vw  the Van Wezel, THE UNDERSTUDY: 19:30 every day, 14:00 on Saturday and Sunday. Its running order from
+         assets/understudy-show.json (HOUSES_TIMING.vw: each item's id, act and seconds; the interval), the evening's shape as THE
+         UNDERSTUDY'S DAY counts it (undSchedShowAt: a 10 s lead-in to each act, the interval, the closing tail — the bows, the
+         encore and the going home; 32 s without the closing songs, the real one when this page or the Understudy's last knew
+         it: localStorage HS.tailKey), then the night (36 min). The crew's call 180 min before, the cast 90, the half / house open 30,
+         places 5. THE MATINEE IS DESCRIBED BUT NOT YET RUN by the Van Wezel's live day (it plays the evening only until J3): its
+         performances carry live: false and check() compares only the evening with the live day.
+     h1  house 1, HAMILTON: 20:00 every day, 14:30 on Saturday and Sunday; the interval 15 minutes (Jack's answer to Q2). Its
+         tracks from assets/archive/hamilton/hamilton-timing.json (tools/houses-timing.py, made from the archive's show file: 46
+         tracks, 8,533 s of music), on THE SHOW's own clock: at the curtain the King George announcement (the clock held 5 s
+         before 1-01's 0 while it plays: THE ANNOUNCEMENT), then the last 5 s of the lead-in, Act One, its 10 s tail, the
+         interval, Act Two's 10 s lead-in, Act Two to the end of 2-23's music, the bows in its open tail, the exit music from 2-23
+         + 234.2 s; then the house lights up 15 min. The calls as the Van Wezel's.
+     t2  Theatre 2: THEATRE 2'S EVENING's own (t2Perfs: 19:00, 13:00 on Saturday and Sunday; T2_DAY's house open and after; the
+         show file's length) — folded in, not copied: its answer is t2Phase's, minute for minute (check()).
+   Between a matinee and the evening the company and crew stay in the building (Jack, Q4): a house with calls is 'between'
+   there, never dark. Phases, in order within a performance: 'crew' (from the crew's call), 'house' (the house open), 'show'
+   (part: 'announce' | 'act1' | 'interval' | 'act2' | 'bows' | 'exit'; Theatre 2: 'show'), 'after' (the house emptying); then
+   'between' or 'dark'. Each house's moments are registered with THE WORLD CLOCK (WCLK.events: the Skip to box lists them by
+   house; on the Understudy's page its own list stays as it was, the other houses below it).
+   Nothing here changes how any show runs: it reads, it does not drive (J7 and J3 will).
+   MIDTOWN.houses = { table, timing, at(house, t?), now(house?), moments(house, t?), line(house), check() }; t: game-clock ms, a
+   Date, 'HH:MM' (today on the game's clock) or an ISO time; no t: now. */
+// <houses-timing> generated by tools/houses-timing.py from the two productions' show files — do not edit by hand
+const HOUSES_TIMING = {"h1":{"source":"assets/archive/hamilton/hamilton-show.json","lead":10,"tail":10,"interval":900,"hold":"2-01","announce":{"seconds":30.04,"gap":5.0},"exit":{"track":"2-23","at":234.2,"seconds":112.95},"music":8533.0,"tracks":[{"id":"1-01","act":1,"len":236.0,"start":10.0,"pre":10,"post":0,"title":"Alexander Hamilton"},{"id":"1-02","act":1,"len":156.0,"start":246.0,"pre":0,"post":0,"title":"Aaron Burr, Sir"},{"id":"1-03","act":1,"len":333.0,"start":402.0,"pre":0,"post":0,"title":"My Shot"},{"id":"1-04","act":1,"len":91.0,"start":735.0,"pre":0,"post":0,"title":"The Story of Tonight"},{"id":"1-05","act":1,"len":186.0,"start":826.0,"pre":0,"post":0,"title":"The Schuyler Sisters"},{"id":"1-06","act":1,"len":112.0,"start":1012.0,"pre":0,"post":0,"title":"Farmer Refuted"},{"id":"1-07","act":1,"len":208.0,"start":1124.0,"pre":0,"post":0,"title":"You'll Be Back"},{"id":"1-08","act":1,"len":321.0,"start":1332.0,"pre":0,"post":0,"title":"Right Hand Man"},{"id":"1-09","act":1,"len":69.0,"start":1653.0,"pre":0,"post":0,"title":"A Winter's Ball"},{"id":"1-10","act":1,"len":249.0,"start":1722.0,"pre":0,"post":0,"title":"Helpless"},{"id":"1-11","act":1,"len":329.0,"start":1971.0,"pre":0,"post":0,"title":"Satisfied"},{"id":"1-12","act":1,"len":115.0,"start":2300.0,"pre":0,"post":0,"title":"The Story of Tonight (Reprise)"},{"id":"1-13","act":1,"len":193.0,"start":2415.0,"pre":0,"post":0,"title":"Wait for It"},{"id":"1-14","act":1,"len":159.0,"start":2608.0,"pre":0,"post":0,"title":"Stay Alive"},{"id":"1-15","act":1,"len":106.0,"start":2767.0,"pre":0,"post":0,"title":"Ten Duel Commandments"},{"id":"1-16","act":1,"len":83.0,"start":2873.0,"pre":0,"post":0,"title":"Meet Me Inside"},{"id":"1-17","act":1,"len":178.0,"start":2956.0,"pre":0,"post":0,"title":"That Would Be Enough"},{"id":"1-18","act":1,"len":127.0,"start":3134.0,"pre":0,"post":0,"title":"Guns and Ships"},{"id":"1-19","act":1,"len":97.0,"start":3261.0,"pre":0,"post":0,"title":"History Has Its Eyes on You"},{"id":"1-20","act":1,"len":242.0,"start":3358.0,"pre":0,"post":0,"title":"Yorktown (The World Turned Upside Down)"},{"id":"1-21","act":1,"len":99.0,"start":3600.0,"pre":0,"post":0,"title":"What Comes Next?"},{"id":"1-22","act":1,"len":184.0,"start":3699.0,"pre":0,"post":0,"title":"Dear Theodosia"},{"id":"1-23","act":1,"len":385.0,"start":3883.0,"pre":0,"post":10,"title":"Non-Stop"},{"id":"2-01","act":2,"len":236.0,"start":4288.0,"pre":10,"post":0,"title":"What'd I Miss"},{"id":"2-02","act":2,"len":215.0,"start":4524.0,"pre":0,"post":0,"title":"Cabinet Battle #1"},{"id":"2-03","act":2,"len":286.0,"start":4739.0,"pre":0,"post":0,"title":"Take a Break"},{"id":"2-04","act":2,"len":242.0,"start":5025.0,"pre":0,"post":0,"title":"Say No to This"},{"id":"2-05","act":2,"len":318.0,"start":5267.0,"pre":0,"post":0,"title":"The Room Where It Happens"},{"id":"2-06","act":2,"len":63.0,"start":5585.0,"pre":0,"post":0,"title":"Schuyler Defeated"},{"id":"2-07","act":2,"len":142.0,"start":5648.0,"pre":0,"post":0,"title":"Cabinet Battle #2"},{"id":"2-08","act":2,"len":181.0,"start":5790.0,"pre":0,"post":0,"title":"Washington on Your Side"},{"id":"2-09","act":2,"len":296.0,"start":5971.0,"pre":0,"post":0,"title":"One Last Time"},{"id":"2-10","act":2,"len":97.0,"start":6267.0,"pre":0,"post":0,"title":"I Know Him"},{"id":"2-11","act":2,"len":54.0,"start":6364.0,"pre":0,"post":0,"title":"The Adams Administration"},{"id":"2-12","act":2,"len":142.0,"start":6418.0,"pre":0,"post":0,"title":"We Know"},{"id":"2-13","act":2,"len":143.0,"start":6560.0,"pre":0,"post":0,"title":"Hurricane"},{"id":"2-14","act":2,"len":128.0,"start":6703.0,"pre":0,"post":0,"title":"The Reynolds Pamphlet"},{"id":"2-15","act":2,"len":225.0,"start":6831.0,"pre":0,"post":0,"title":"Burn"},{"id":"2-16","act":2,"len":173.0,"start":7056.0,"pre":0,"post":0,"title":"Blow Us All Away"},{"id":"2-17","act":2,"len":111.0,"start":7229.0,"pre":0,"post":0,"title":"Stay Alive (Reprise)"},{"id":"2-18","act":2,"len":270.0,"start":7340.0,"pre":0,"post":0,"title":"It's Quiet Uptown"},{"id":"2-19","act":2,"len":237.0,"start":7610.0,"pre":0,"post":0,"title":"The Election of 1800"},{"id":"2-20","act":2,"len":150.0,"start":7847.0,"pre":0,"post":0,"title":"Your Obedient Servant"},{"id":"2-21","act":2,"len":47.0,"start":7997.0,"pre":0,"post":0,"title":"Best of Wives and Best of Women"},{"id":"2-22","act":2,"len":302.0,"start":8044.0,"pre":0,"post":0,"title":"The World Was Wide Enough"},{"id":"2-23","act":2,"len":217.0,"start":8346.0,"pre":0,"post":null,"title":"Who Lives, Who Dies, Who Tells Your Story"}]},"vw":{"source":"assets/understudy-show.json","lead":10,"interval":900.0,"tail":32,"items":[{"id":"und-01","act":1,"seconds":162.2,"title":"Overture: Forty-Seven Trucks"},{"id":"und-02","act":1,"seconds":134.6,"title":"Load-In"},{"id":"und-spoken-act1-scene1","act":1,"seconds":65.6,"title":"Act One, Scene 1"},{"id":"und-03","act":1,"seconds":108.7,"title":"I Am the Lightning"},{"id":"und-spoken-act1-scene2","act":1,"seconds":37.3,"title":"Act One, Scene 2"},{"id":"und-04","act":1,"seconds":211.6,"title":"Under the Stage"},{"id":"und-spoken-act1-scene3","act":1,"seconds":19.2,"title":"Act One, Scene 3"},{"id":"und-spoken-act1-scene4","act":1,"seconds":10.5,"title":"Act One, Scene 4"},{"id":"und-05","act":1,"seconds":122.2,"title":"The Story So Far"},{"id":"und-spoken-act1-scene4b","act":1,"seconds":10.8,"title":"Act One, Scene 4 (continued)"},{"id":"und-spoken-act1-scene5","act":1,"seconds":7.6,"title":"Act One, Scene 5"},{"id":"und-06","act":1,"seconds":123.2,"title":"More Fog"},{"id":"und-spoken-act1-scene5b","act":1,"seconds":9.3,"title":"Act One, Scene 5 (continued)"},{"id":"und-spoken-act1-scene6","act":1,"seconds":19.3,"title":"Act One, Scene 6"},{"id":"und-07","act":1,"seconds":80.1,"title":"Artistic Differences"},{"id":"und-spoken-act1-scene6b","act":1,"seconds":26.9,"title":"Act One, Scene 6 (continued)"},{"id":"und-spoken-act1-scene7","act":1,"seconds":37.6,"title":"Act One, Scene 7"},{"id":"und-08","act":1,"seconds":100.9,"title":"Somebody Who Knows the Part"},{"id":"und-spoken-act1-scene7b","act":1,"seconds":28.6,"title":"Act One, Scene 7 (continued)"},{"id":"und-spoken-act1-scene8","act":1,"seconds":23.2,"title":"Act One, Scene 8"},{"id":"und-09","act":1,"seconds":179.0,"title":"Not Me"},{"id":"und-spoken-act1-scene8b","act":1,"seconds":10.3,"title":"Act One, Scene 8 (continued)"},{"id":"und-spoken-act1-scene9","act":1,"seconds":24.3,"title":"Act One, Scene 9"},{"id":"und-spoken-act2-scene1","act":2,"seconds":35.7,"title":"Act Two, Scene 1"},{"id":"und-10","act":2,"seconds":107.0,"title":"Places"},{"id":"und-spoken-act2-scene1b","act":2,"seconds":5.1,"title":"Act Two, Scene 1 (continued)"},{"id":"und-11","act":2,"seconds":101.7,"title":"Beethoven's Fifth"},{"id":"und-12","act":2,"seconds":172.4,"title":"Stage Fright"},{"id":"und-spoken-act2-scene2","act":2,"seconds":1.6,"title":"Act Two, Scene 2"},{"id":"und-13","act":2,"seconds":104.6,"title":"The Story So Far (Reprise)"},{"id":"und-14","act":2,"seconds":113.6,"title":"Shred"},{"id":"und-spoken-act2-scene3","act":2,"seconds":1.4,"title":"Act Two, Scene 3"},{"id":"und-15","act":2,"seconds":61.2,"title":"I Am the Lightning (Reprise)"},{"id":"und-spoken-act2-scene4","act":2,"seconds":21.4,"title":"Act Two, Scene 4"},{"id":"und-16","act":2,"seconds":75.1,"title":"The Duel"},{"id":"und-spoken-act2-scene4b","act":2,"seconds":2.0,"title":"Act Two, Scene 4 (continued)"},{"id":"und-17","act":2,"seconds":87.9,"title":"Key Change"},{"id":"und-spoken-act2-scene5a","act":2,"seconds":10.7,"title":"Act Two, Scene 5"},{"id":"und-18","act":2,"seconds":156.1,"title":"Under the Lights"},{"id":"und-spoken-act2-scene5","act":2,"seconds":12.4,"title":"Act Two, Scene 5 (continued)"},{"id":"und-19","act":2,"seconds":128.5,"title":"One More Encore"},{"id":"und-spoken-act2-scene6","act":2,"seconds":14.9,"title":"Act Two, Scene 6"}]}};
+// </houses-timing>
+const HOUSES = {
+  vw: { name: 'Van Wezel', short: 'Van Wezel', get show() { return PRODUCTIONS.understudy.name; }, curtain: 19 * 60 + 30, matinee: 14 * 60, matineeDays: [0, 6], liveMatinee: false,
+    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 36, ghost: 30 },
+  h1: { name: 'house 1', short: 'House 1', get show() { return PRODUCTIONS.hamilton.name; }, curtain: 20 * 60, matinee: 14 * 60 + 30, matineeDays: [0, 6], liveMatinee: true,
+    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 15 },
+  t2: { name: 'Theatre 2', short: 'Theatre 2', get show() { return THEATRE2 ? THEATRE2.name : null; }, get curtain() { return T2_DAY.curtain; }, get matinee() { return T2_DAY.matinee; },
+    get matineeDays() { return T2_DAY.matineeDays; }, liveMatinee: true, get calls() { return { crew: null, cast: null, open: T2_DAY.open, places: null }; }, get after() { return T2_DAY.after; } },
+};
+const HS = { tailKey: 'midtown-vw-tail', lines: {}, order: ['dark', 'crew', 'house', 'show', 'after'], parts: ['announce', 'act1', 'interval', 'act2', 'bows', 'exit', 'show'] };
+// the Understudy's closing tail (s): the live one on its page (kept for the other side's page), else the last kept, else none
+function hsVwTail() {
+  if (VW_NATIVE && UND.d && SHW.d) { const e = uclTail().end; if (HS.tailSaved !== e) { HS.tailSaved = e; try { localStorage.setItem(HS.tailKey, String(e)); } catch (err) { /* not kept */ } } return e; }
+  if (HS.tailKept === undefined) { let v = NaN; try { v = parseFloat(localStorage.getItem(HS.tailKey)); } catch (err) { /* none */ } HS.tailKept = Number.isFinite(v) && v >= 0 ? v : null; }
+  return HS.tailKept ?? (HOUSES_TIMING.vw ? HOUSES_TIMING.vw.tail : 32);
+}
+// a house's evening from its curtain, s → { end, parts: [[part, from, to]], at(P) → { part, item, T? } }
+function hsLine(h) {
+  if (h === 'vw') {
+    const V = HOUSES_TIMING.vw; if (!V || !V.items) return null;
+    const tail = hsVwTail(), key = 'vw' + tail; if (HS.lines.vw && HS.lines.vw.key === key) return HS.lines.vw;
+    const a1 = V.items.filter(it => it.act === 1), a2 = V.items.filter(it => it.act === 2), sum = l => l.reduce((n, it) => n + it.seconds, 0);
+    const L = V.lead, A1 = sum(a1), I = V.interval, A2 = sum(a2), last = a2[a2.length - 1];
+    const parts = [['act1', 0, L + A1], ['interval', L + A1, L + A1 + I], ['act2', L + A1 + I, L + A1 + I + L + A2], ['bows', L + A1 + I + L + A2, L + A1 + I + L + A2 + tail]];
+    const at = P => {                                               // undSchedShowAt's own walk
+      let t = P - L;
+      for (const it of a1) { if (t < it.seconds) return { part: 'act1', item: { id: it.id, title: it.title, sec: Math.max(0, t), len: it.seconds } }; t -= it.seconds; }
+      if (t < I) return { part: 'interval', left: I - t };
+      t -= I + L;
+      for (const it of a2) { if (t < it.seconds) return { part: 'act2', item: { id: it.id, title: it.title, sec: Math.max(0, t), len: it.seconds } }; t -= it.seconds; }
+      return { part: 'bows', item: { id: last.id, title: last.title, sec: last.seconds + t, len: last.seconds } };
+    };
+    return (HS.lines.vw = { key, end: parts[3][2], parts, at, a1: A1, a2: A2, interval: I, tail });
+  }
+  if (h === 'h1') {
+    if (HS.lines.h1) return HS.lines.h1;
+    const H = HOUSES_TIMING.h1; if (!H || !H.tracks) return null;
+    const tr = H.tracks, T0 = tr[0].start, ann = H.announce ? H.announce.seconds : 0, gap = H.announce ? H.announce.gap : 0, I = H.interval;
+    const a1 = tr.filter(t => t.act === 1), A1end = a1[a1.length - 1].start + a1[a1.length - 1].len + (a1[a1.length - 1].post || 0);
+    const X = H.exit, xt = X && tr.find(t => t.id === X.track), last = tr[tr.length - 1];
+    const Tmusic = last.start + last.len, Tx = xt ? xt.start + X.at : Tmusic, Tend = xt ? Tx + X.seconds : Tmusic;
+    const p1 = ann, p2 = p1 + gap + (A1end - T0), p3 = p2 + I, p4 = p3 + (Tmusic - A1end), p5 = p3 + (Tx - A1end), p6 = p3 + (Tend - A1end);
+    const parts = [['announce', 0, p1], ['act1', p1, p2], ['interval', p2, p3], ['act2', p3, p4], ['bows', p4, p5], ['exit', p5, p6]];
+    const trackAt = T => { let k = 0; while (k + 1 < tr.length && T >= tr[k + 1].start - tr[k + 1].pre) k++; const t = tr[k]; return { id: t.id, title: t.title, sec: T - t.start, len: t.len }; };
+    const at = P => {                                               // → the show clock's second T (showT) and its track
+      if (P < p1) return { part: 'announce', T: T0 - gap, item: trackAt(T0 - gap) };
+      if (P < p2) { const T = T0 - gap + (P - p1); return { part: 'act1', T, item: trackAt(T) }; }
+      if (P < p3) return { part: 'interval', left: p3 - P, T: A1end, item: trackAt(A1end - 1e-6) };
+      const T = A1end + (P - p3); return { part: P < p4 ? 'act2' : P < p5 ? 'bows' : 'exit', T, item: trackAt(T) };
+    };
+    return (HS.lines.h1 = { end: p6, parts, at, T0, A1end, Tx, Tend, interval: I, announce: ann, gap });
+  }
+  if (h === 't2') {
+    if (!T2S.ok) return null;
+    const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), len = d ? d.len : 32 * 60;
+    return { end: len, parts: [['show', 0, len]], at: P => { const it = d ? t2ItemAt(P) : null; return { part: 'show', item: it ? { id: it.id, title: it.title, sec: P - it.start, len: it.seconds } : null }; } };
+  }
+  return null;
+}
+function hsPerfs(h, dow) {
+  if (h === 't2') return t2Perfs(dow);
+  const H = HOUSES[h]; return H.matineeDays.includes(dow) ? [H.matinee, H.curtain] : [H.curtain];
+}
+// a time → game-clock ms (number: ms; Date; 'HH:MM' today on the game's clock; an ISO string; nothing: now)
+function hsNowMs() { const r = urcReal(); return r + (urcGame() - urcMin(r)) * 60000; }
+function hsMs(t) {
+  if (t === undefined || t === null) return hsNowMs();
+  if (t instanceof Date) return t.getTime();
+  if (typeof t === 'number') return t;
+  if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(String(t))) { const d = new Date(hsNowMs()), [hh, mm, ss] = String(t).split(':').map(Number); d.setHours(hh, mm, ss || 0, 0); return d.getTime(); }
+  return new Date(String(t)).getTime();
+}
+// each performance's window that day, minutes of the day: [from (the first call, not before the last one's end), C, end, out (the house emptied)]
+function hsWindows(h, dow) {
+  const H = HOUSES[h], L = hsLine(h), endM = L ? L.end / 60 : (h === 't2' ? 32 : 0), first = H.calls.crew ?? H.calls.open;
+  let prev = -Infinity;
+  return hsPerfs(h, dow).map((C, k, all) => {
+    const from = Math.max(C - first, prev), out = C + endM + H.after; prev = out;
+    return { C, from, end: C + endM, out, matinee: all.length > 1 && k < all.length - 1, live: !(all.length > 1 && k < all.length - 1) || H.liveMatinee };
+  });
+}
+const HS_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// THE ANSWER: where house h's show would be at game time t (pure: the clock's arithmetic and the tables, nothing loaded)
+function hsAt(h, t) {
+  const H = HOUSES[h]; if (!H) return null;
+  const ms = hsMs(t); if (!Number.isFinite(ms)) return null;
+  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = hsLine(h), W = hsWindows(h, dow);
+  const out = { house: h, show: H.show, day: HS_DAYS[dow], clock: urcClock(gm), gm: +gm.toFixed(4), perfs: W.map(w => urcClock(w.C)), phase: 'dark', part: null, perf: null, P: null, mb: null, am: null, item: null, T: null, left: null, next: null, loaded: !!L };
+  if (!L) { out.why = h === 't2' ? (THEATRE2 ? 'its show file is not loaded' : NO_THEATRE2) : 'no timing table'; return out; }
+  const C0 = W.findIndex(w => gm >= w.from && gm < w.out);
+  if (C0 >= 0) {
+    const w = W[C0], P = (gm - w.C) * 60;
+    out.perf = { at: urcClock(w.C), C: w.C, matinee: w.matinee, live: w.live };
+    if (h === 't2' && gm < w.C - H.calls.open) { /* (no calls: dark until the house opens, as t2Phase) */ }
+    else if (gm < w.C) { out.phase = gm < w.C - H.calls.open ? 'crew' : 'house'; out.mb = w.C - gm; out.P = P; }
+    else if (gm < w.end) { const a = L.at(P); out.phase = 'show'; out.part = a.part; out.P = P; out.item = a.item || null; if (a.T !== undefined) out.T = a.T; if (a.left !== undefined) out.left = a.left; }
+    else { out.phase = 'after'; out.P = P; out.am = gm - w.end; }
+  }
+  if (out.phase === 'dark' && H.calls.crew && W.length > 1 && gm >= W[0].out && gm < W[W.length - 1].from) out.phase = 'between';   // (Jack, Q4: they stay in between the shows)
+  if (out.phase === 'dark' && h === 'vw') out.mb = W.length ? W[W.length - 1].C - gm : null;   // (the live day's clock before its evening: UDAY.mb, clamped there)
+  const M = hsMoments(h, ms).filter(e => e.m > gm + 1e-6); out.next = M.length ? { name: M[0].name, at: urcClock(M[0].m), inMin: +(M[0].m - gm).toFixed(2) } : null;
+  return out;
+}
+// the house's moments on the day of t: [{ name, m (minutes of that day), perf: 'HH:MM', live }]
+function hsMoments(h, t) {
+  const ms = hsMs(t), dow = new Date(ms).getDay(), H = HOUSES[h], L = hsLine(h), W = hsWindows(h, dow), out = [];
+  if (!L) return out;
+  const part = n => { const q = L.parts.find(p => p[0] === n); return q ? q[1] / 60 : null; }, add = (name, m, w) => { if (Number.isFinite(m)) out.push({ name, m, perf: urcClock(w.C), live: w.live }); };
+  for (const w of W) {
+    const C = w.C, c = H.calls;
+    if (h === 't2') { add('House opens', C - c.open, w); add('Curtain up', C, w); add('Show ends', w.end, w); add('House lights out', w.out, w); continue; }
+    if (C - c.crew >= w.from - 1e-6) add('Crew call', C - c.crew, w); add('Cast arrive', C - c.cast, w); add('House opens', C - c.open, w); add('Places', C - c.places, w);
+    add('Curtain up', C, w);
+    if (h === 'h1') add('Act One', C + part('act1') + (L.gap || 0) / 60, w);
+    add('Intermission', C + part('interval'), w); add('Act Two', C + part('act2'), w); add('Bows', C + part('bows'), w);
+    if (h === 'h1') { add('Exit music', C + part('exit'), w); add('House lights out', w.out, w); } else { add('Show ends', w.end, w); add('Lock-up and ghost light', w.end + H.ghost, w); }
+  }
+  return out.sort((a, b) => a.m - b.m);
+}
+// THE WORLD CLOCK's Skip to box: each house's moments today, by house (the Van Wezel's own list is the Understudy's on its page)
+for (const h of ['vw', 'h1']) WCLK.events.push(() => {
+  if (h === 'vw' && VW_NATIVE) return [];                          // (its page lists the Understudy's own moments: uskList)
+  const H = HOUSES[h], ms = hsNowMs(), W = hsWindows(h, new Date(ms).getDay());
+  return hsMoments(h, ms).map(e => ({ g: `${H.short} · ${H.show}${W.length > 1 ? ' · ' + e.perf : ''}`, name: e.name, m: e.m }));
+});
+// THE CHECK
+function hsCheck() {
+  const fails = [], notes = [], line = (ok, s) => { if (!ok) fails.push(s); notes.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  const H1 = HOUSES_TIMING.h1, V = HOUSES_TIMING.vw;
+  // 1. the tables
+  line(!!(H1 && H1.tracks && H1.tracks.length === 46 && Math.abs(H1.music - 8533) < 1 && H1.announce && H1.exit), `Hamilton's timing: ${H1 && H1.tracks ? H1.tracks.length : 0} tracks, ${H1 ? H1.music : 0} s of music, the announcement ${H1 && H1.announce ? H1.announce.seconds + ' + ' + H1.announce.gap : '—'} s, the exit music ${H1 && H1.exit ? H1.exit.seconds : '—'} s from ${H1 && H1.exit ? H1.exit.track + ' + ' + H1.exit.at : '—'}, the interval ${H1 ? H1.interval / 60 : '—'} min`);
+  line(!!(V && V.items && V.items.length > 10), `The Understudy's timing: ${V && V.items ? V.items.length : 0} items, the interval ${V ? V.interval / 60 : '—'} min, the closing tail ${hsVwTail().toFixed(1)} s`);
+  // 2. against the loaded production, where there is one
+  if (PROD_H1 && SHW.d && SHW.d.tracks.length === (H1.tracks || []).length && /hamilton/.test(PRODUCTION.key)) {
+    let bad = 0; SHW.d.tracks.forEach((t, i) => { const q = H1.tracks[i]; if (t.id !== q.id || Math.abs(t.start - q.start) > 1e-6 || Math.abs(t.len - q.len) > 1e-6 || t.pre !== q.pre || (Number.isFinite(t.post) ? t.post : null) !== q.post) bad++; });
+    const ex = EXM.d ? SHW.d.tracks[EXM.d.ti].id === H1.exit.track && Math.abs(EXM.d.at - H1.exit.at) < 1e-6 : false, an = ANN.d ? Math.abs(ANN.d.gap - H1.announce.gap) < 1e-6 : false;
+    line(!bad && ex && an, `the loaded show's clock: ${SHW.d.tracks.length - bad} / ${SHW.d.tracks.length} tracks start, run and lead in where the table says; the exit music ${ex ? 'the same' : 'DIFFERS'}; the announcement's gap ${an ? 'the same' : 'DIFFERS'}`);
+  } else notes.push(`(Hamilton not loaded here: its table is compared with its show on ?production=hamilton-h1 / hamilton)`);
+  const vwLive = VW_NATIVE && UND.d && SHW.d && typeof undSchedShowAt === 'function';
+  if (vwLive) {
+    let bad = UND.d.items.length !== V.items.length ? 1 : 0; UND.d.items.forEach((it, i) => { const q = V.items[i]; if (!q || q.id !== it.id || Math.abs(q.seconds - it.seconds) > 1e-6 || q.act !== SHW.d.tracks[it.i].act) bad++; });
+    line(!bad && Math.abs(UND.d.int.seconds - V.interval) < 1e-6 && Math.abs(hsVwTail() - uclTail().end) < 1e-6, `the loaded evening: ${UND.d.items.length - bad} / ${UND.d.items.length} items as the table; its interval ${UND.d.int.seconds} s; its tail ${uclTail().end.toFixed(1)} s`);
+  }
+  // 3. the sweep: 7 days × 24 h at 1-minute steps, each house — phases in order within a performance, P continuous, matinees exactly
+  //    on Saturday and Sunday, never two performances overlapping
+  const base = new Date(hsNowMs()); base.setHours(0, 0, 0, 0); base.setDate(base.getDate() - base.getDay());   // (the week's Sunday)
+  const sweep = {};
+  for (const h of ['vw', 'h1', 't2']) {
+    if (!hsLine(h)) { notes.push(`(${HOUSES[h].name}: no timing here — ${h === 't2' ? 'no show file' : 'no table'})`); continue; }
+    let order = 0, illegal = 0, jumps = 0, overlaps = 0, mat = 0, matBad = 0, prev = null, n = 0, t2bad = 0, t2ex = null;
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(base); day.setDate(base.getDate() + d); const dow = day.getDay(), W = hsWindows(h, dow);
+      if ((W.length === 2) !== HOUSES[h].matineeDays.includes(dow)) matBad++; if (W.length === 2) mat++;
+      for (let k = 1; k < W.length; k++) if (W[k].from < W[k - 1].out - 1e-6) overlaps++;
+      for (let m = 0; m < 1440; m++) {
+        const ms = day.getTime() + m * 60000, a = hsAt(h, ms); n++;
+        if (!a || !(HS.order.includes(a.phase) || a.phase === 'between') || (a.phase === 'show' && !HS.parts.includes(a.part))) { illegal++; continue; }
+        if (prev && prev.perf && a.perf && prev.perf.C === a.perf.C && prev.day === a.day) {
+          const r0 = HS.order.indexOf(prev.phase) * 10 + (prev.part ? HS.parts.indexOf(prev.part) : 0), r1 = HS.order.indexOf(a.phase) * 10 + (a.part ? HS.parts.indexOf(a.part) : 0);
+          if (r1 < r0) order++;
+          if (Number.isFinite(prev.P) && Number.isFinite(a.P) && Math.abs(a.P - prev.P - 60) > 1e-3) jumps++;
+        }
+        if (h === 't2') {                                             // THEATRE 2: the live engine's own answer, every minute
+          const ph = t2Phase(ms), same = ph.phase === a.phase && (ph.phase === 'dark' ? ph.C === (a.perf ? a.perf.C : hsWindows('t2', dow).map(w => w.C).find(C => C - T2_DAY.open > a.gm) ?? null) : ph.C === a.perf.C && Math.abs(ph.P - a.P) < 1e-6);
+          if (!same) { t2bad++; t2ex = t2ex || `${a.day} ${a.clock}: t2Phase ${ph.phase} ${ph.C} / table ${a.phase} ${a.perf && a.perf.C}`; }
+        }
+        prev = a;
+      }
+    }
+    sweep[h] = { n, illegal, order, jumps, overlaps, matineeDays: mat, matBad, t2bad };
+    line(!illegal && !order && !jumps && !overlaps && !matBad && mat === 2 && !t2bad, `${HOUSES[h].name} (${HOUSES[h].show}): ${n} minutes of a week — ${illegal} with no legal phase, ${order} steps backwards within a performance, ${jumps} jumps of the show's second, ${overlaps} performances overlapping, matinees on ${mat} days (${matBad} days wrong)${h === 't2' ? `; t2Phase's own answer differs at ${t2bad} minutes${t2ex ? ' (e.g. ' + t2ex + ')' : ''}` : ''}`);
+  }
+  // 4. twenty sample times, a weekday and a Saturday, against the live engines
+  const wed = new Date(base); wed.setDate(base.getDate() + 3); const sat = new Date(base); sat.setDate(base.getDate() + 6);
+  const at = (d, hhmm) => { const [hh, mm] = hhmm.split(':').map(Number); const x = new Date(d); x.setHours(hh, mm, 0, 0); return x.getTime(); };
+  const SAMPLES = [[wed, '03:00'], [wed, '12:00'], [wed, '16:40'], [wed, '18:20'], [wed, '18:45'], [wed, '19:10'], [wed, '19:28'], [wed, '19:45'], [wed, '20:10'], [wed, '20:40'],
+    [sat, '10:00'], [sat, '13:20'], [sat, '14:30'], [sat, '15:40'], [sat, '18:58'], [sat, '19:31'], [sat, '19:58'], [sat, '20:22'], [sat, '21:05'], [sat, '23:30']].map(([d, s]) => at(d, s));
+  if (T2S.ok) {
+    let bad = 0, ex = null;
+    for (const ms of SAMPLES) { const a = hsAt('t2', ms), ph = t2Phase(ms), it = ph.phase === 'show' ? t2ItemAt(ph.P) : null, same = ph.phase === a.phase && (ph.phase === 'dark' || (ph.C === a.perf.C && Math.abs(ph.P - a.P) < 1e-6)) && (it ? a.item && a.item.id === it.id && Math.abs(a.item.sec - (ph.P - it.start)) < 1e-6 : !a.item); if (!same) { bad++; ex = ex || `${a.day} ${a.clock}`; } }
+    line(!bad, `Theatre 2 at 20 sample times (a Wednesday and a Saturday) against THEATRE 2'S EVENING (t2Phase, t2ItemAt): ${20 - bad} / 20 the same${ex ? ' — first differing ' + ex : ''}`);
+  }
+  if (vwLive) {
+    let bad = 0, cmp = 0, skipped = 0, ex = null; const c = undDayCurtainMin(), n0 = urcNight0();
+    for (const ms of SAMPLES) {
+      const a = hsAt('vw', ms), gn = urcMod(urcMin(ms));
+      if (a.perf && !a.perf.live) { skipped++; continue; }           // (the matinee: described, not yet run by the live day)
+      if (a.phase === 'between' || (a.perf === null && new Date(ms).getDay() % 6 === 0 && gn > HOUSES.vw.matinee - 180 && gn < c - 180)) { skipped++; continue; }
+      cmp++; let ok;
+      if (gn < c) ok = (a.phase === 'dark' || a.phase === 'crew' || a.phase === 'house') && Math.abs(Math.min(UND_DAY.max, a.mb) - Math.min(UND_DAY.max, c - gn)) < 1e-6;
+      else if (gn < n0) { const w = undSchedShowAt((gn - c) * 60); ok = a.phase === 'show' && (w.interval ? a.part === 'interval' && Math.abs(w.left - a.left) < 1e-6 : a.item && a.item.id === w.id && Math.abs(a.item.sec - w.sec) < 1e-6); }
+      else { const am = THREE.MathUtils.clamp(gn - n0, 0, UND_NIGHT.end); ok = (a.phase === 'after' && Math.abs(a.am - am) < 1e-6) || (a.phase === 'dark' && am === UND_NIGHT.end); }
+      if (!ok) { bad++; ex = ex || `${a.day} ${a.clock}: ${a.phase}/${a.part}`; }
+    }
+    line(!bad && c === HOUSES.vw.curtain && UND_NIGHT.end === HOUSES.vw.after, `the Van Wezel at the 20 sample times against THE UNDERSTUDY'S DAY (undDayCurtainMin ${urcClock(c)}, undSchedShowAt, the night): ${cmp - bad} / ${cmp} the same, ${skipped} in the weekend matinee's span (not yet run by the live day: J3)${ex ? ' — first differing ' + ex : ''}`);
+  } else notes.push(`(the Van Wezel's live day is not loaded here: its samples are compared on the Understudy's page)`);
+  // 5. the Skip to box: every house's moments, by house
+  const L = CLOCK_API.list(), groups = [...new Set(L.map(e => e.group))];
+  line(groups.some(g => /^House 1/.test(g)) && (VW_NATIVE ? groups.includes('The show') : groups.some(g => /^Van Wezel/.test(g))) && (!T2S.ok || groups.some(g => /^Theatre 2/.test(g))), `the Skip to box: ${L.length} moments in ${groups.length} groups (${groups.join(', ')})`);
+  const s = `houses: ${fails.length ? 'FAIL' : 'PASS'} — ` + notes.join(' · ');
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, notes, sweep, summary: s };
+}
+const HOUSES_API = {
+  table: HOUSES, timing: HOUSES_TIMING, at: hsAt, now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2'].map(k => [k, hsAt(k)])),
+  moments: (h, t) => hsMoments(h, t).map(e => ({ name: e.name, at: urcClock(e.m), perf: e.perf, live: e.live })), line: hsLine, check: hsCheck,
 };
 
 /* ---------------------------------------------------------------- THE SOUND OF THE PLACE (the Van Wezel, heard from where you stand)
@@ -32932,12 +33253,12 @@ function sopTarget(Z, p, fwd) {
   return t;
 }
 // ---- the graph (the live one and the measuring one are made by the same code)
-function sopIR(ctx) {                                         // the hall's impulse response, made in code: pre-delay, early reflections, a darkening tail
-  const sr = ctx.sampleRate, N = Math.round(sr * SOP_RT * 1.3), pre = Math.round(0.018 * sr), b = ctx.createBuffer(2, N, sr);
+function sopIR(ctx, rt = SOP_RT) {                            // the hall's impulse response, made in code: pre-delay, early reflections, a darkening tail (rt: Theatre 2's smaller room)
+  const sr = ctx.sampleRate, N = Math.round(sr * rt * 1.3), pre = Math.round((rt < 1.2 ? 0.008 : 0.018) * sr), b = ctx.createBuffer(2, N, sr);
   let seed = 0x5eed; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2147483648 - 1; };
   const ER = [[0.000, 0.62, -0.5], [0.007, 0.50, 0.7], [0.013, 0.44, -0.3], [0.019, 0.40, 0.5], [0.026, 0.33, -0.8], [0.034, 0.30, 0.2], [0.043, 0.26, 0.9], [0.052, 0.24, -0.6], [0.061, 0.20, 0.4], [0.074, 0.17, -0.2]];
   for (let c = 0; c < 2; c++) {
-    const x = b.getChannelData(c), dk = Math.exp(-6.9078 / (SOP_RT * sr)), df = Math.exp(-1 / (0.45 * sr)), up = Math.round(0.06 * sr);
+    const x = b.getChannelData(c), dk = Math.exp(-6.9078 / (rt * sr)), df = Math.exp(-1 / (0.45 * sr)), up = Math.round(0.06 * sr);
     let lp = 0, e = 0, env = 0.9, ef = 1, k = 0;
     for (let i = 0; i + pre < N; i++, env *= dk, ef *= df) {   // (the decays as running products: no exp a sample)
       if ((i & 63) === 0) k = 1 - Math.exp(-2 * Math.PI * (1200 + 9000 * ef) / sr);
@@ -32951,7 +33272,7 @@ function sopIR(ctx) {                                         // the hall's impu
   return b;
 }
 const SOP_IRS = new Map();
-function sopBuild(ctx, B) {                                   // → the nodes (G); B: { few, many, clinks } buffers or nulls
+function sopBuild(ctx, B, rt = SOP_RT) {                      // → the nodes (G); B: { few, many, clinks } buffers or nulls; rt the room's reverberation (s)
   const G = { ctx };
   const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const bq = (type, f, Q, dB) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = Q; if (dB !== undefined) n.gain.value = dB; return n; };
@@ -32962,8 +33283,8 @@ function sopBuild(ctx, B) {                                   // → the nodes (
   G.dir = gain(1); G.dirPan = ctx.createStereoPanner(); G.box.connect(G.dir); G.dir.connect(G.dirPan); G.dirPan.connect(G.proc);
   G.revIn = gain(1); G.rev = gain(0); G.box.connect(G.rev); G.rev.connect(G.revIn);
   G.conv = ctx.createConvolver(); G.conv.normalize = false;
-  if (!SOP_IRS.has(ctx.sampleRate)) SOP_IRS.set(ctx.sampleRate, sopIR(ctx));
-  G.conv.buffer = SOP_IRS.get(ctx.sampleRate); G.revIn.connect(G.conv);
+  const irKey = ctx.sampleRate + '|' + rt; if (!SOP_IRS.has(irKey)) SOP_IRS.set(irKey, sopIR(ctx, rt));
+  G.conv.buffer = SOP_IRS.get(irKey); G.revIn.connect(G.conv);
   G.revPan = ctx.createStereoPanner(); G.conv.connect(G.revPan); G.revPan.connect(G.proc);
   // the relay: the show summed to mono, late, through a speaker's band and a little drive, into its room
   G.mono = gain(1); G.mono.channelCount = 1; G.mono.channelCountMode = 'explicit'; G.mono.channelInterpretation = 'speakers';
@@ -33350,7 +33671,7 @@ const SOUND_API = {
    group and calls: states open, closing(k), night, lamp, caught, alive, dawn(k), bows; pieces train/trainOn, bearHead(k), …).
    Without it (not in this copy yet) a STAND-IN records the calls and shows nothing.
    THE CLOCK. Theatre 2's time of day is the computer's own (THE REAL CLOCK) plus Theatre 2's offset, T2S.off (minutes): the
-   shared skip (URC.off) is followed when it JUMPS (a skip, Back to real time, real midnight: a change over T2_DAY.jump min in a
+   shared skip (WCLK.off, THE WORLD CLOCK) is followed when it JUMPS (a skip, Back to real time, real midnight: a change over T2_DAY.jump min in a
    frame), not when it drifts (the Van Wezel's held curtain is the Van Wezel's). Curtain 19:00 every day and 13:00 on Saturday
    and Sunday (T2_DAY); the house opens 30 min before (the set as the show starts, the train running), the show, the house
    lights up for 15 min after, then dark (the ghost light). While the show is the clock — playing (the recording's own clock,
@@ -33388,7 +33709,7 @@ function t2Compile(j) {
   for (const [i, it] of ((j && j.items) || []).entries()) {
     const sec = Math.max(0.1, +it.seconds || 0), o = { i, id: String(it.id), kind: it.kind || 'scene', title: it.title || String(it.id), file: it.file || null, seconds: sec, start: t, end: t + sec,
       clip: it.file ? (+it.clip > 0 ? +it.clip : sec) : 0,   // THE REAL SOUND: the recording's own length (the rest of `seconds` is silent business)
-      overlays: (Array.isArray(it.overlays) ? it.overlays : []).map((v, k) => ({ key: `${it.id}#${k}`, file: v.file, at: +v.at || 0, clip: +v.clip || 0, gap: Array.isArray(v.gap) ? v.gap.map(Number) : null, note: v.note || '' })),
+      overlays: (Array.isArray(it.overlays) ? it.overlays : []).map((v, k) => ({ key: `${it.id}#${k}`, file: v.file, at: +v.at || 0, clip: +v.clip || 0, gap: Array.isArray(v.gap) ? v.gap.map(Number) : null, duck: +v.duck || 0, note: v.note || '' })),
       sfx: (Array.isArray(it.sfx) ? it.sfx : []).map(s => Object.assign({}, s, { T: t + (+s.at || 0) })) };
     items.push(o); ids.set(o.id, o); t += sec;
   }
@@ -33501,7 +33822,7 @@ function t2Phase(ms, d = T2S.d) {
 function t2Times(C, d = T2S.d) { if (C === null || C === undefined) return null; const L = d ? d.len / 60 : 32; return { houseOpen: urcClock(C - T2_DAY.open), curtain: urcClock(C), end: urcClock(C + L), houseLightsOut: urcClock(C + L + T2_DAY.after) }; }
 // the curtain a Play or a seek outside a show starts: the next performance today, else the day's last
 function t2RefCurtain(ms) { const gm = urcMin(ms), perfs = t2Perfs(new Date(ms).getDay()); return perfs.find(C => C + (T2S.d ? T2S.d.len / 60 : 32) > gm) ?? perfs[perfs.length - 1]; }
-function t2SharedOff() { return typeof URC !== 'undefined' && URC.ready && UDAY.mode !== 'schedule' ? URC.off : 0; }
+function t2SharedOff() { return typeof WCLK !== 'undefined' && WCLK.ready && !wclkSched() ? WCLK.off : 0; }   // (THE WORLD CLOCK)
 // each frame: the clock (cheap arithmetic, loaded or not), and — loaded — the stage and the sound
 function t2Tick(dt) {
   if (!T2S.ok) return false;
@@ -33510,7 +33831,7 @@ function t2Tick(dt) {
   const real = urcReal(), day = urcDate(real), sh = t2SharedOff();
   if (!T2S.day) T2S.day = day;
   if (day !== T2S.day) { T2S.day = day; T2S.off = 0; T2S.hold = false; T2S.paused = false; T2S.urcOff = sh; T2S.dirty = true; }   // REAL MIDNIGHT: the skip is over (THE REAL CLOCK)
-  if (!Number.isFinite(T2S.urcOff)) T2S.urcOff = sh;
+  if (!Number.isFinite(T2S.urcOff)) T2S.urcOff = 0;               // (from real time: a kept skip the world clock loads is a jump followed, whichever ticks first — THE WORLD CLOCK)
   const jump = sh - T2S.urcOff; T2S.urcOff = sh;
   if (Math.abs(jump) > T2_DAY.jump) { T2S.off += jump; T2S.hold = false; T2S.paused = false; T2S.dirty = true; }   // the shared skip, followed
   const rm = urcMin(real);
@@ -33551,7 +33872,7 @@ function t2Tick(dt) {
     if (typeof T2S.api.tick === 'function' && T2S.real) { T2S.api.tick(dt); moved = true; }
     if (T2S.real && t2pTick(t2StageT(ph), S, T2S.api)) moved = true;   // THEATRE 2'S COMPANY: the five at the stage's second
   }
-  if (T2P.group && T2P.group.visible !== vis) T2P.group.visible = vis;
+  if (T2P.group && T2P.group.visible !== (vis && T2P.warm === 'done')) T2P.group.visible = vis && T2P.warm === 'done';   // (hidden through its warm-up)
   t2Audio(ph, dt);
   t2Panel(BLD.where === 't2');
   t2UI();
@@ -33570,7 +33891,8 @@ function t2Lights(phase) {
 }
 // ---- THE SOUND: the item playing's recording at the clock's second, heard only in Theatre 2
 function t2Audio(ph, dt) {
-  const d = T2S.d, lv = bldLevel('t2'), vol = THREE.MathUtils.clamp((typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1) * lv, 0, 1);
+  const d = T2S.d, panel = THREE.MathUtils.clamp(typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1, 0, 1);
+  const routed = t2SndTick(dt), lv = routed ? T2SND.master : bldLevel('t2'), vol = panel * (routed ? 1 : lv);   // (THE SOUND OF THE PLACE: routed, the graph carries the place's level)
   const it = ph.phase === 'show' && !T2S.hold && !T2S.paused ? t2ItemAt(ph.P) : null;
   if (T2A.probedAt + T2_LOAD.probe < T2S.since && BLD.where === 't2' && !T2A.probing && [...T2A.files.values()].some(f => f.state === 'absent')) t2Probe();
   for (const x of it ? [it, d.items[it.i + 1]] : []) if (x) { t2Fetch(x.id); for (const v of x.overlays) t2Fetch(v.key); }   // this item's and the next one's, ahead of need
@@ -33578,8 +33900,12 @@ function t2Audio(ph, dt) {
   // THE REAL SOUND (2026-12-21): the item's recording on T2A.el, and over it an in-song spoken line on its second element T2A.ov
   // (the same gate, volume, clock and seek rules: each is playing exactly when the show's second is inside its own span)
   const ov = it ? it.overlays.find(v => at >= v.at && at < v.at + v.clip) : null;
-  T2A.note = t2Voice('el', it, it ? it.id : null, at, it ? it.clip : 0, vol, lv);
+  // THE BALANCE: the song lowered by the overlay's `duck` dB under a spoken line (eased in and out over 0.35 s: pure in the second)
+  let duck = 0; if (it) for (const v of it.overlays) if (v.duck > 0) duck = Math.max(duck, v.duck * Math.min(actSmooth((at - v.at + 0.35) / 0.35), 1 - actSmooth((at - v.at - v.clip) / 0.35)));
+  T2A.duck = duck;
+  T2A.note = t2Voice('el', it, it ? it.id : null, at, it ? it.clip : 0, vol * Math.pow(10, -duck / 20), lv);
   t2Voice('ov', it, ov ? ov.key : null, ov ? at - ov.at : 0, ov ? ov.clip : 0, vol, lv);
+  t2SndAttach();
   t2Sfx(ph, it, at, vol);
 }
 // one voice of the sound (T2A.el the item's own recording, T2A.ov an overlay): its file (key) at second `at` of it, `len` long
@@ -33591,7 +33917,8 @@ function t2Voice(slot, it, key, at, len, vol, lv) {
   const cur = slot === 'el' ? 'item' : 'ovKey';
   if (T2A[cur] !== key || A.src !== f.url) { T2A[cur] = key; A.dataset.item = key; A.src = f.url; A.currentTime = Math.max(0, at); }
   else if (A.readyState >= 1 && Math.abs(A.currentTime - at) > (slot === 'el' ? 0.75 : 0.25) && !A.seeking) A.currentTime = Math.max(0, at);
-  if (Math.abs(A.volume - vol) > 0.002) A.volume = vol;
+  const v = T2SND.els.get(A) || !t2SndLive() ? vol : vol * bldLevel('t2');   // (routed: vol is the panel's alone, the graph carries the level; a refused routing: the gate as before)
+  if (Math.abs(A.volume - v) > 0.002) A.volume = v;
   if (Number.isFinite(A.duration) && at >= A.duration) { if (!A.paused) A.pause(); return 'the recording has ended: the item runs on'; }
   const pk = slot + 'Playing';
   if (A.paused && !T2A[pk]) {
@@ -33606,6 +33933,102 @@ function t2Voice(slot, it, key, at, len, vol, lv) {
    ding. Each starts when the show's second CROSSES its start while playing in step (a seek into the middle of one stays silent:
    they are a second or two), at the Show panel's volume × Theatre 2's level (THE BUILDING), so never heard outside Theatre 2. */
 const T2FX = { ctx: null, last: NaN, out: null, noise: null, fired: 0 };
+/* ---- THEATRE 2'S SOUND THROUGH THE PLACE (the polish, 2026-12-21): Theatre 2's recordings, its overlays and its effects pass through
+   a second copy of THE SOUND OF THE PLACE's graph (sopBuild: the same code, in the same context, SOP.ctx), sized for a small house:
+   a short warm room (T2_RT s) wetter toward the back of the stalls, drier on its stage; under the stage the low end through the
+   deck; in the lobby the show through Theatre 2's house doors, and in the backstage corridor through its stage door — muffled,
+   opening up with the door (DOORS' own state) and fading with the distance; elsewhere silent (THE BUILDING). Only once the
+   shared context RUNS (SOP.live) and nothing has failed; ?sound=plain, no context, a cross-origin file: the plain path exactly as
+   before (the element's volume × Theatre 2's level). The show's clock is untouched (the elements keep their own currentTime). */
+const T2_RT = 0.9, T2_SFX_GAIN = 0.55;                         // s: the room's reverberation; the effects' level
+// each effect trimmed so it sits with the spoken scenes (about −24 dB rms) and nothing startles: measured with show.levels()
+// (rendered offline): clunk −23.5, click −23, door −23, clock −26, ding −26.5, creak −28, truck −25 (near; far 1 −32), sneeze −30, keys −32, chuff −35 dB
+const T2_SFX_TRIM = { clunk: 0.6, keys: 6, sneeze: 3, creak: 2.5, chuff: 5, truck: 4 };
+const T2SND = { g: null, els: new Map(), cur: null, tg: null, zone: null, master: 0, leak: 0, fxIn: null, noise: null };
+function t2SndLive() { return typeof SOP !== 'undefined' && VW_NATIVE && !SOP.plain && !SOP.failed && SOP.on && SOP.live && !!SOP.ctx && SOP.ctx.state === 'running'; }
+const t2SndDoor = re => (DOORS.list || []).filter(e => re.test(e.name));
+// the settings for a listener at p facing fwd → { t (sopApply's), master (the level), zone }
+function t2SndTarget(p, fwd) {
+  const t = Object.assign({}, SOP_OFF, { k0: 160, k1: 6500, k2: 2500, k3: 0, k4: 0.3, k5: 0.833 }), w = bldWhere(p.x, p.y, p.z), lv = bldLevel('t2'), dx = HOUSE2.dx;
+  let zone = 'elsewhere', leak = 0;
+  if (w === 't2') {
+    if (p.y < 0.7) { zone = 'under'; t.dir = 1; t.fc = 320; t.rev = 0.08; }
+    else if (p.z > HOUSE.glbArchZ) { zone = 'stage'; t.dir = 1; t.rev = 0.06; t.fc = 20000; t.pan = sopPanTo(p, fwd, dx, 5, 0.2); }
+    else if (p.y > 3.0 && p.z < -15) { zone = 'booth'; t.dir = 0.55; t.fc = 6000; t.box = 3; t.rev = 0.18; }
+    else { zone = 'seats'; const ds = Math.hypot(p.x - dx, p.y - 2.4, p.z - 4.5); t.dir = THREE.MathUtils.clamp(Math.pow(8 / ds, 0.25), 0.75, 1.05); t.rev = Math.min(0.42, 0.1 + 0.018 * ds); t.fc = THREE.MathUtils.clamp(20000 - 260 * ds, 12000, 20000); t.pan = sopPanTo(p, fwd, dx, 4.5, 0.3); t.rpan = 0; }
+  } else if (w === 'lobby' || w === 'backstage') {
+    const D = w === 'lobby' ? t2SndDoor(/^Theatre 2 house (right|left)$/) : t2SndDoor(/^Theatre 2 stage$/);
+    let s = 0, sx = 0, sz = 0; for (const e of D) { const d = Math.hypot(p.x - e.cx, p.z - e.cz), q = (0.06 + 0.94 * sopU(e)) * 4 / (4 + d); s += q; sx += q * e.cx; sz += q * e.cz; }
+    s = Math.min(1, s); const o = D.length ? Math.max(...D.map(sopU)) : 0;
+    zone = w; leak = THREE.MathUtils.clamp(s * (w === 'lobby' ? 0.32 : 0.3), 0, 0.4);
+    t.dir = 1; t.fc = sopLerpLog(w === 'lobby' ? 380 : 300, 7000, Math.sqrt(o * Math.min(1, s * 2))); t.rev = 0.05 + 0.15 * o; t.box = 2 * (1 - o);
+    if (s > 1e-3) { t.pan = sopPanTo(p, fwd, sx / s, sz / s, 0.6); t.rpan = t.pan; }
+  }
+  return { t, zone, master: lv + (1 - lv) * leak, leak };
+}
+// each frame from t2Audio: the graph (once), its settings eased toward the place's → routed or not
+function t2SndTick(dt) {
+  if (!t2SndLive()) return false;
+  const ctx = SOP.ctx;
+  if (!T2SND.g) {
+    try {
+      const G = T2SND.g = sopBuild(ctx, null, T2_RT); G.master.connect(ctx.destination); if (SOP.an) G.master.connect(SOP.an);
+      T2SND.fxIn = ctx.createGain(); T2SND.fxIn.connect(G.show);
+      const n = T2SND.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = n.getChannelData(0); let q = 0x1234567; for (let i = 0; i < d.length; i++) { q ^= q << 13; q ^= q >>> 17; q ^= q << 5; d[i] = ((q >>> 0) / 4294967296) * 2 - 1; }
+    } catch (e) { console.warn('theatre 2: its sound through the place failed — it plays as before;', e && (e.message || e.name)); T2SND.g = null; return false; }
+  }
+  const p = camera.position, fwd = SOP.fwd || new THREE.Vector3(0, 0, 1); if (!SOP.fwd) camera.getWorldDirection(fwd);
+  const r = t2SndTarget(p, fwd); T2SND.zone = r.zone; T2SND.tg = r.t; T2SND.leak = r.leak;
+  const c = T2SND.cur || (T2SND.cur = Object.assign({}, r.t)), k = 1 - Math.exp(-Math.min(dt, 0.25) / SOP_EASE.p);
+  for (const key of SOP_LIN) c[key] += (r.t[key] - c[key]) * k;
+  for (const key of SOP_LOG) c[key] = Math.exp(Math.log(c[key]) + (Math.log(r.t[key]) - Math.log(c[key])) * k);
+  T2SND.master += (r.master - T2SND.master) * k; if (Math.abs(r.master - T2SND.master) < 1e-4) T2SND.master = r.master;
+  const G = T2SND.g, now = ctx.currentTime;
+  sopApply(G, Object.assign({}, c, { few: 0, many: 0, clink: 0, cRev: 0, cFc: 8000 }), now, SOP_EASE.ramp);
+  G.master.gain.setTargetAtTime(T2SND.master, now, SOP_EASE.ramp);
+  return true;
+}
+// the two elements into the graph, each once (same-origin blobs; a cross-origin one keeps its plain path)
+function t2SndAttach() {
+  if (!T2SND.g || !t2SndLive()) return;
+  for (const el of [T2A.el, T2A.ov]) {
+    if (!el || T2SND.els.has(el)) continue;
+    const u = el.currentSrc || el.src; if (u && !/^(blob|data):/.test(u)) { try { if (new URL(u, location.href).origin !== location.origin) continue; } catch (e) { continue; } }
+    try { const s = SOP.ctx.createMediaElementSource(el); s.connect(T2SND.g.show); T2SND.els.set(el, s); }
+    catch (e) { T2SND.els.set(el, null); console.info('theatre 2: an element kept its plain path —', e && (e.message || e.name)); }
+  }
+}
+// THE LEVELS (a Promise; nobody can listen here): the recordings' rms, each overlay over the song under it (ducked), and every effect
+// rendered offline at the panel's full volume → dB
+async function t2SndLevels() {
+  const d = T2S.d, ctx = new OfflineAudioContext(2, 48000, 48000), out = { items: [], overlays: [], sfx: [] };
+  const rms = (buf, a, b) => { const sr = buf.sampleRate, i0 = Math.max(0, Math.round(a * sr)), i1 = Math.min(buf.length, Math.round(b * sr)); let e = 0, n = 0, pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = i0; i < i1; i++) { e += x[i] * x[i]; n++; pk = Math.max(pk, Math.abs(x[i])); } } return [+(10 * Math.log10(e / Math.max(1, n) + 1e-12)).toFixed(1), +(20 * Math.log10(pk + 1e-9)).toFixed(1)]; };
+  const dec = async f => ctx.decodeAudioData(await (await fetch(f)).arrayBuffer());
+  for (const it of d.items) {
+    if (!it.file) continue; const B = await dec(it.file); out.items.push({ id: it.id, kind: it.kind, dB: rms(B, 0, B.duration)[0] });
+    for (const v of it.overlays) { const O = await dec(v.file), song = rms(B, v.at, v.at + v.clip)[0], line = rms(O, 0, O.duration)[0]; out.overlays.push({ item: it.id, at: v.at, line, song, ducked: +(song - v.duck).toFixed(1), over: +(line - song + v.duck).toFixed(1) }); }
+  }
+  // the room: a pink burst through the graph as set at the middle of the stalls, the back row, on stage, in the lobby by the doors
+  // (shut and open), backstage by the stage door → dB re the plain path, the tail's RT, the centroid
+  const burst = (() => { const pk = sopPink(48000, 1.6), b = new AudioBuffer({ numberOfChannels: 1, length: pk.length, sampleRate: 48000 }); b.getChannelData(0).set(pk.getChannelData(0)); return b; })();
+  const render = async t => { const oc = new OfflineAudioContext(2, Math.round(48000 * 3.4), 48000), G = sopBuild(oc, null, T2_RT); G.master.connect(oc.destination); sopApply(G, Object.assign({}, t, { few: 0, many: 0, clink: 0, cRev: 0, cFc: 8000 }), 0, 0); const src = oc.createBufferSource(); src.buffer = burst; src.connect(G.show); src.start(0); return oc.startRendering(); };
+  const plain = sopSpectrum(await render(Object.assign({}, SOP_OFF, { dir: 1 })), 0.4, 1.55), dx = HOUSE2.dx;
+  const doors = t2SndDoor(/^Theatre 2 house (right|left)$/), keep = doors.map(e => e.u); out.room = [];
+  for (const [name, P, open] of [['stalls, row M', [dx + 0.6, 1.95, -6.4]], ['back row', [dx - 1.4, 4.1, -13.6]], ['front row', [dx, 1.25, -2.2]], ['on stage', [dx, 2.4, 5.0]], ['the lobby by the house doors, shut', [doors[0] ? doors[0].cx : 16, 2.4, -16.0], 0], ['the lobby by the house doors, open', [doors[0] ? doors[0].cx : 16, 2.4, -16.0], 1], ['backstage by the stage door', [dx, 2.4, 10.5]]]) {
+    if (open !== undefined) doors.forEach(e => { e.u = open; });
+    const p = { x: P[0], y: P[1], z: P[2] }, fwd = new THREE.Vector3(dx - P[0], 0, 5 - P[2]).normalize(), r = t2SndTarget(p, fwd);
+    doors.forEach((e, i) => { e.u = keep[i]; });
+    const B = await render(r.t), sp = sopSpectrum(B, 0.4, 1.55), lv = r.zone === 'lobby' || r.zone === 'backstage' ? r.leak : 1;
+    out.room.push({ place: name, zone: r.zone, dB: +(sp.level - plain.level + 20 * Math.log10(Math.max(lv, 1e-6))).toFixed(1), rt: sopDecay(B, 1.6), centroid: sp.centroid });
+  }
+  for (const k of ['clunk', 'clock', 'door', 'keys', 'sneeze', 'creak', 'click', 'chuff', 'truck', 'ding']) {
+    const sr = 48000, len = 5, oc = new OfflineAudioContext(2, sr * len, sr), nb = oc.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0); let q = 0x1234567; for (let i = 0; i < nd.length; i++) { q ^= q << 13; q ^= q >>> 17; q ^= q << 5; nd[i] = ((q >>> 0) / 4294967296) * 2 - 1; }
+    const o = oc.createGain(); o.connect(oc.destination); t2SfxPlay({ sfx: k, n: 2, secs: 3 }, 1, { ctx: oc, out: o, noise: nb });
+    const B = await oc.startRendering(); let e = 0, n = 0, pk = 0, first = -1; const x = B.getChannelData(0); for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); pk = Math.max(pk, v); if (v > 1e-3) { if (first < 0) first = i; e += x[i] * x[i]; n++; } }
+    out.sfx.push({ sfx: k, dB: +(10 * Math.log10(e / Math.max(1, n) + 1e-12)).toFixed(1), peak: +(20 * Math.log10(pk + 1e-9)).toFixed(1) });
+  }
+  return out;
+}
 function t2Sfx(ph, it, at, vol) {
   const P = ph.phase === 'show' && !T2S.hold && !T2S.paused ? ph.P : NaN, prev = T2FX.last; T2FX.last = P;
   if (!(P >= 0) || !(prev >= 0) || P <= prev || P - prev > 0.5 || vol < 0.001 || T2A.blocked) return;
@@ -33619,13 +34042,15 @@ function t2FxCtx() {
   T2FX.noise = n; T2FX.out = c.createGain(); T2FX.out.connect(c.destination);
   return c;
 }
-function t2SfxPlay(s, vol) {
-  const c = t2FxCtx(); if (!c) return; if (c.state === 'suspended') c.resume();
-  const t0 = c.currentTime + 0.01, far = +s.far || 0, g = c.createGain(); g.gain.value = vol * (far ? (far === 1 ? 0.45 : 0.28) : 1); g.connect(T2FX.out);
+function t2SfxPlay(s, vol, into) {                           // into: { ctx, out, noise } (an offline context, for measuring) — else Theatre 2's graph when routed, else its own context
+  const R = into || (T2SND.g && t2SndLive() ? { ctx: SOP.ctx, out: T2SND.fxIn, noise: T2SND.noise } : null);
+  const c = R ? R.ctx : t2FxCtx(); if (!c) return; if (!R && c.state === 'suspended') c.resume();
+  const NB = R ? R.noise : T2FX.noise;
+  const t0 = c.currentTime + 0.01, far = +s.far || 0, g = c.createGain(); g.gain.value = vol * T2_SFX_GAIN * (T2_SFX_TRIM[s.sfx] || 1) * (far ? (far === 1 ? 0.45 : 0.28) : 1); g.connect(R ? R.out : T2FX.out);
   const env = (node, a, peak, d, when = t0, dest = g) => { const e = c.createGain(); e.gain.setValueAtTime(0.0001, when); e.gain.exponentialRampToValueAtTime(peak, when + a); e.gain.exponentialRampToValueAtTime(0.0001, when + a + d); node.connect(e); e.connect(dest); return e; };
   const osc = (type, f, when, len) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, when); o.start(when); o.stop(when + len + 0.05); return o; };
-  const noise = (when, len, type, f, q = 1) => { const b = c.createBufferSource(); b.buffer = T2FX.noise; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; b.connect(fl); b.start(when, (when * 7.3) % 1); b.stop(when + len + 0.05); return fl; };
-  const k = s.sfx; T2FX.fired++;
+  const noise = (when, len, type, f, q = 1) => { const b = c.createBufferSource(); b.buffer = NB; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; b.connect(fl); b.start(when, (when * 7.3) % 1); b.stop(when + len + 0.05); return fl; };
+  const k = s.sfx; if (!into) T2FX.fired++;
   if (k === 'clunk') {                                         // a heavy bolt shooting home: a thud, a low knock, a metal ring
     const o = osc('sine', 70, t0, 0.6); o.frequency.exponentialRampToValueAtTime(38, t0 + 0.35); env(o, 0.005, 0.9, 0.5);
     env(noise(t0, 0.25, 'lowpass', 500), 0.003, 0.7, 0.2); env(osc('triangle', 230, t0, 0.5), 0.004, 0.18, 0.45); env(noise(t0 + 0.02, 0.1, 'bandpass', 1800, 6), 0.002, 0.25, 0.08);
@@ -33718,7 +34143,12 @@ function t2Load() {
     if (api && api.group) {
       if (api.group.position.lengthSq() < 1e-9) api.group.position.set(...(api.STAGE && api.STAGE.toWorld || [HOUSE2.dx, HOUSE.deckY, HOUSE.glbArchZ]));   // (the module seats its own group: Theatre 2's stage frame, world 20, 0.80, 2.30)
       api.group.name = `Theatre 2: ${THEATRE2.name} set`; api.group.userData.house = 2;
-      scene.add(api.group); T2S.real = true; t2pLoad();   // (THEATRE 2'S COMPANY: its two small files fetched now, the bodies built when the clips are in)
+      // THE WARM-UP (2026-12-21: entering Theatre 2 froze the page 8–35 s while every program of the set compiled in its first
+      // frame): the set's programs compiled off the frame (compileAsync: KHR_parallel_shader_compile) and its textures sent, and
+      // only then the group put in the scene; the note says "Loading Theatre 2…" till then. The company does the same (t2pWarm).
+      T2S.real = true; t2pLoad(); step('warm');
+      api.group.visible = false; scene.add(api.group);
+      await t2Warm(); api.group.visible = true; step('warmed');
       if (Array.isArray(api.warnings) && api.warnings.length) console.info(`theatre 2: the set's notes — ${api.warnings.slice(0, 4).join('; ')}`);
     } else { api = t2Stub(); T2S.real = false; console.info(`theatre 2: the set module (${url}) ${why} — a stand-in records the cues and shows nothing`); }
     T2S.why = why; T2S.api = api; T2S.applied = new Map(); T2S.dirty = true;
@@ -33730,7 +34160,19 @@ function t2Load() {
     return true;
   })().catch(e => { console.warn('theatre 2: loading failed —', e); t2NoteSet(''); T2S.loading = null; return false; });
 }
-// ---- THE TRANSPORT (MIDTOWN.theatre2.show)
+// What is new in the scene (held hidden) warmed before it is drawn: patched by the worklights and Theatre 2's scan as it will be
+// (their patches are in the program's key), then THE LAG PASS's own warm-up (perfWarm: every program, its albedo variant too,
+// compiled off the frame through stand-ins, KHR_parallel_shader_compile; textures queued a few a frame) — read only, its public
+// behaviour — waited for. (A plain compileAsync of the group missed both: 30 s of programs linked in the first frame.)
+async function t2Warm() {
+  const frame = () => new Promise(r => requestAnimationFrame(r));
+  try { wlPatchScene(); jtlPatchScene(); } catch (e) { /* patched at its first draw then */ }
+  if (typeof perfWarm !== 'function' || typeof PERF_WARM === 'undefined') { try { await renderer.compileAsync(scene, camera); } catch (e) { /* first draw */ } return; }
+  for (let i = 0; i < 600 && PERF_WARM.busy; i++) await frame();
+  perfWarm();
+  for (let i = 0; i < 1800 && PERF_WARM.busy; i++) await frame();
+  for (let i = 0; i < 600 && PERF_WARM.texQ && PERF_WARM.texQ.length; i++) await frame();
+}
 function t2Play() {
   if (!T2S.ok) return null;
   if (T2S.hold) { T2S.hold = false; T2S.dirty = true; }
@@ -33986,15 +34428,44 @@ const T2P = { req: false, raw: null, cos: null, err: '', built: false, people: [
   looks: new Map(), lines: new Map(), sing: new Map(), ms: 0, T: NaN, why: 'not loaded', gladys: null, flash: null, faceFill: { value: 0.18 }, compiled: false, warns: [] };
 const T2P_SHRINK = [[/giant bear/, 0.52], [/^tree$/, 0.4], [/rocking horse/, 0.85]];
 const T2P_TUNE = { walk: 1.1, ease: 0.45, turn: 0.6, fade: 0.45, radius: 0.2, cell: 0.1, box: [15.3, 24.7, -0.6, 7.4], sep: 0.42, run: 3.2, near: 14 };   // (box: the grid ends at the back wall — the office and the elevator car behind it are entered straight, from their doorways)
-const T2P_LIGHT = {   // the fill and the cool rim on the five by the set's look (their own light, not the set's: added in their shader)
-  open: [0.06, 0.05], closing: [0.10, 0.18], night: [0.20, 0.42], lamp: [0.14, 0.36], caught: [0.17, 0.34], alive: [0.12, 0.30], dawn: [0.07, 0.14], bows: [0.07, 0.10], blackout: [0.0, 0.0] };
+// THE PEOPLE'S OWN LIGHT (the polish, 2026-12-21: "a stage night is not darkness: the audience must always see faces and bodies"):
+// by the set's look, [key, fill, rim, key colour, fill colour] — a KEY from high stage left on the windows' side (the moon at night,
+// the morning sun at dawn: a direction you can see, one cheek and shoulder lit), a soft FILL from the house (faces readable from the
+// back row), a RIM that cuts the figure off the moody background. Added in their shader on top of the set's own light field (which
+// also carries the follow spots: THEATRE 2'S COMPANY's t2pFollow).
+const T2P_LIGHT = {
+  open: [0.10, 0.10, 0.06, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], closing: [0.45, 0.22, 0.25, [0.78, 0.86, 1.15], [0.85, 0.9, 1.05]],
+  night: [0.8, 0.28, 0.42, [0.74, 0.84, 1.18], [0.82, 0.88, 1.08]], lamp: [0.85, 0.3, 0.42, [0.72, 0.82, 1.15], [0.9, 0.88, 1.0]],
+  caught: [0.7, 0.3, 0.4, [0.74, 0.84, 1.18], [0.86, 0.9, 1.06]], alive: [0.55, 0.3, 0.35, [1.0, 0.8, 1.05], [0.95, 0.9, 1.05]],
+  dawn: [0.8, 0.3, 0.3, [0.85, 0.85, 1.1], [0.9, 0.9, 1.0]], bows: [0.15, 0.14, 0.08, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], blackout: [0, 0, 0, [1, 1, 1], [1, 1, 1]] };
 const T2P_FILL = { value: 0.1 }, T2P_RIM = { value: 0.2 }, T2P_RIMC = { value: new THREE.Color(0.55, 0.68, 1.0) }, T2P_FILLC = { value: new THREE.Color(1, 1, 1) };
+const T2P_KEY = { value: new THREE.Color(0, 0, 0) }, T2P_KEYD = { value: new THREE.Vector3(-0.72, 0.6, 0.35).normalize() }, T2P_FILLD = { value: new THREE.Vector3(0.1, 0.45, -1).normalize() };
 // the songs' specials on the singers (the script's "warm amber for Walter", the lamp's warmth for Opal, Inside Job's pink and
 // blue, the dawn's gold): the fill's colour and a lift by item; a scene in between takes the plain fill
 const T2P_SPECIAL = { 'hp-01': [[0.85, 0.92, 1.1], 1.25], 'hp-02': [[0.9, 0.95, 1.1], 1.2], 'hp-03': [[1.25, 0.95, 0.62], 1.55], 'hp-04': [[1.2, 0.95, 0.7], 1.35],
   'hp-05': [[1.15, 0.85, 1.05], 1.3], 'hp-06': [[1.15, 1.0, 0.8], 1.15], 'hp-07': [[1.1, 1.0, 0.9], 1.2], 'hp-s4a': [[1.15, 0.95, 0.75], 1.1] };
+// THE SHARED PEOPLE'S ASSETS (2026-12-21, found on ?production=none / hamilton): the jointed body (RIG, its GLB) and the recorded
+// clips (LIFE.C, assets/understudy/anim/clips.json) are fetched by THE AUTOMATIC ACTORS and THE PEOPLE, LIFELIKE only under The
+// Understudy (LIFE.on is VW_NATIVE; on 'none' no actors load at all). Theatre 2 fetches what is missing itself, as part of its own
+// lazy load — never during the page's: the clips are compiled into LIFE.C WITHOUT turning LIFE.on (Hamilton's people stay exactly
+// as they were: lifeReady() is still false for them), and the body only if nobody else has it or is getting it. The faces, the
+// fingers, the costume engine and the dance library are code, nothing fetched.
+function t2pNeeds() {
+  if (!RIG.parts && !T2P.rigReq && RIG.on) {
+    T2P.rigReq = true;
+    new GLTFLoader().load(RIG.url, g => { try { if (!RIG.parts) rigLoad(g.scene); RIG.err = null; T2S.dirty = true; } catch (e) { T2P.why = 'no jointed body: ' + (e.message || e); } }, undefined, e => { T2P.why = 'no jointed body: ' + (e && e.message || e); T2P.rigReq = false; });
+  }
+  if (!LIFE.C && !T2P.lifeReq && !(LIFE.on && LIFE.req && !LIFE.err)) {
+    T2P.lifeReq = true;
+    fetch(LIFE.url).then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
+      .then(d => { if (!LIFE.C) { if (!RIG.parts) { T2P.lifeRaw = d; } else { LIFE.C = lifeCompile(d); LIFE.v++; } } T2S.dirty = true; })
+      .catch(e => { T2P.lifeReq = false; T2P.why = 'no recorded movement: ' + (e.message || e); });
+  }
+  if (!LIFE.C && T2P.lifeRaw && RIG.parts) { LIFE.C = lifeCompile(T2P.lifeRaw); LIFE.v++; T2P.lifeRaw = null; }   // (the clips are compiled against the body's parts)
+}
 function t2pLoad() {
   if (T2P.req) return; T2P.req = true; T2P.why = 'loading';
+  if (ready) t2pNeeds();
   Promise.all(Object.values(T2P_URL).map(u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u}: HTTP ${r.status}`)))))
     .then(([c, b]) => { T2P.cos = c; T2P.raw = b; T2P.why = 'waiting for the jointed body'; T2S.dirty = true; })
     .catch(e => { T2P.err = String(e.message || e); T2P.why = 'no people: ' + T2P.err; console.info(`theatre 2: ${T2P.why}`); });
@@ -34008,9 +34479,12 @@ function t2pMat(api) {
 }
 function t2pFillRim(m, kind) {
   const ob = m.onBeforeCompile, own = ob && ob !== THREE.Material.prototype.onBeforeCompile, pk = m.customProgramCacheKey, ownKey = pk && pk !== THREE.Material.prototype.customProgramCacheKey;
-  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC; sh.uniforms.uT2FillC = T2P_FILLC;
-    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC; uniform vec3 uT2FillC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-      '{ float t2v = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); outgoingLight += diffuseColor.rgb * uT2FillC * uT2Fill + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
+  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC; sh.uniforms.uT2FillC = T2P_FILLC; sh.uniforms.uT2Key = T2P_KEY; sh.uniforms.uT2KeyD = T2P_KEYD; sh.uniforms.uT2FillD = T2P_FILLD;
+    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC; uniform vec3 uT2FillC; uniform vec3 uT2Key; uniform vec3 uT2KeyD; uniform vec3 uT2FillD;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      // the key (wrapped: the far side falls off softly, not to black), the fill from the house, the rim at grazing angles
+      '{ vec3 t2n = normalize(normal); float t2v = clamp(dot(t2n, normalize(vViewPosition)), 0.0, 1.0); vec3 t2w = normalize(inverseTransformDirection(t2n, viewMatrix));\n' +
+      '  float t2k = clamp((dot(t2w, uT2KeyD) + 0.3) / 1.3, 0.0, 1.0), t2f = clamp((dot(t2w, uT2FillD) + 0.5) / 1.5, 0.0, 1.0);\n' +
+      '  outgoingLight += diffuseColor.rgb * (uT2Key * t2k * t2k + uT2FillC * uT2Fill * t2f) + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 't2p-' + kind + '|' + (ownKey ? pk.call(m) : own ? ob.toString() : '');   // (a key of its own: the wrappers' source is the same for the body, the faces and the hands — three.js would share one program)
 }
 function t2pHandMat(hex, api) {
@@ -34155,9 +34629,10 @@ function t2pCompile(api) {
       else if (w && w.facing !== null && w.facing !== undefined) ev.push({ T: eff, k: 'face', v: w.facing });
       if (b.hide !== undefined) ev.push({ T: b.hideNow === false ? eff : at, k: 'hide', v: b.hide });
       if (b.arms !== undefined) ev.push({ T: b.now || b.armsNow ? at : eff, k: 'arms', v: b.arms });
+      if (b.move !== undefined) ev.push({ T: b.moveAt === 'arrive' ? eff : at, k: 'move', v: b.move, mirror: !!b.mirror, bpm: +b.bpm || (raw.tempo && raw.tempo[b.item]) || 120, speed: +b.mspeed || 1 });   // THE DANCES: a move of the dance library on the song's beat
     }
     ev.sort((a, b) => a.T - b.T);
-    P.c = { segs, ev, first, poses: ev.filter(e => e.k === 'pose'), faces: ev.filter(e => e.k === 'face'), hides: ev.filter(e => e.k === 'hide'), arms: ev.filter(e => e.k === 'arms'),
+    P.c = { segs, ev, first, poses: ev.filter(e => e.k === 'pose'), faces: ev.filter(e => e.k === 'face'), hides: ev.filter(e => e.k === 'hide'), arms: ev.filter(e => e.k === 'arms'), moves: ev.filter(e => e.k === 'move'),
       totalDist: segs.reduce((s, g) => s + g.len, 0), maxV: segs.reduce((m, g) => Math.max(m, g.len / Math.max(1e-3, g.t1 - g.t0 - g.e)), 0) };
   }
   // the props and Gladys: their events on the clock
@@ -34252,6 +34727,9 @@ function t2pArms(P, kind, p, T, B) {
     case 'write': { const w = Math.sin(T * 2 * Math.PI * 2.3) * 0.015; two({ x: 0.1, y: 1.0, z: 0.34 }, { x: -0.06 + w, y: 1.0, z: 0.32 }); R.spine.rotation.x += 0.14; break; }
     case 'read': two({ x: 0.1, y: 1.12, z: 0.3 }, { x: -0.1, y: 1.12, z: 0.3 }); R.head.rotation.x += 0.3; break;
     case 'readR': two(null, { x: -0.08, y: 1.15, z: 0.32 }); R.head.rotation.x += 0.28; break;
+    case 'page': {   // reading, and every 4.5 s the right hand turns a page across (the head stays down)
+      const u = ((T - p.armsT) / 4.5) % 1, k = u > 0.8 ? Math.sin(Math.PI * (u - 0.8) / 0.2) : 0;
+      two({ x: 0.1, y: 1.12, z: 0.3 }, { x: -0.1 + 0.2 * k, y: 1.12 + 0.05 * k, z: 0.32 }); R.head.rotation.x += 0.3; break; }
     case 'unroll': { const k = actSmooth((T - p.armsT) / 2.5); two({ x: 0.12 + 0.35 * k, y: 1.0, z: 0.4 }, { x: -0.12 - 0.35 * k, y: 1.0, z: 0.4 }); R.spine.rotation.x += 0.25; break; }
     case 'lean': R.spine.rotation.x += 0.32; R.head.rotation.x -= 0.1; break;
     case 'plan': two({ x: 0.2, y: 0.98, z: 0.36 }, null); R.spine.rotation.x += 0.3; break;
@@ -34291,6 +34769,66 @@ function t2pArmsBlend(P, p, T, B) {   // the business eased in over T2P_TUNE.fad
   T2P_ARM_PARTS.forEach((n, i) => t2pQ[i].copy(R[n].quaternion));                               // the clip's
   if (p.prevArms && kNow < 1) { t2pArms(P, p.prevArms, p, T, B); T2P_ARM_PARTS.forEach((n, i) => { t2pQ2[i].copy(R[n].quaternion); R[n].quaternion.copy(t2pQ[i]).slerp(t2pQ2[i], 1 - kNow); t2pQ[i].copy(R[n].quaternion); }); }
   if (p.arms) { t2pArms(P, p.arms, p, T, B); if (kNow < 1) T2P_ARM_PARTS.forEach((n, i) => { t2pQ2[i].copy(R[n].quaternion); R[n].quaternion.copy(t2pQ[i]).slerp(t2pQ2[i], kNow); }); }
+}
+// ---- THE DANCES (the polish, 2026-12-21: "real, simple, clean staging written for its music"): a beat's `move` is one of the dance
+// library's moves (DANCE, THE AUTOMATIC ACTORS' moves: step-touch, sway, bounce, clap, kick, two-step, march, spin-half, reach-up,
+// arm-sweep, bow, …; used as they are, read only), counted on the song's beat from the beat's time (its bpm the blocking's tempo or
+// the beat's own), mirrored on request. Over the clip she stands or walks in: blended in over T2P_MOVE.fade from what came before;
+// walking, only her upper body (the legs keep the walk's planted steps, and take the move's as she slows to a stop). null ends it. Pure in T.
+const T2P_MOVE = { fade: 0.3 }, T2P_VA = new Float64Array(DV_N), T2P_VB = new Float64Array(DV_N), T2P_VC = new Float64Array(DV_N);
+function t2pMoveEval(e, T, P, V) {
+  V.set(danceNeutral()); const def = DANCE[e.v]; if (!def) return false;
+  const k = Math.max(0, (T - e.T) * e.bpm / 60 * e.speed), u = def.once ? Math.min(1, k / def.counts) : rigFrac(k / def.counts);
+  def.f(V, k, u, { a: null, p: { T, dist: 0, speed: 0 }, g: P.obj, seed: 0, at0: e.T, n: def.counts, reverse: false, role: null, mate: null, seat: null });
+  if (e.mirror) danceMirror(V);
+  return true;
+}
+function t2pMove(P, p, T, B) {
+  const L = P.c.moves, i = t2pLast(L, T);
+  if (i < 0 || (!L[i].v && T - L[i].T >= T2P_MOVE.fade)) { if (B.position.lengthSq() || B.rotation.y) { B.position.set(0, 0, 0); B.rotation.set(0, 0, 0); } return; }
+  B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
+  rigRead(B, T2P_VA);                                        // the clip's pose
+  const cur = L[i], prev = i > 0 ? L[i - 1] : null, w = actSmooth((T - cur.T) / T2P_MOVE.fade);
+  const hasB = !!cur.v && t2pMoveEval(cur, T, P, T2P_VB), hasC = w < 1 && prev && prev.v && t2pMoveEval(prev, T, P, T2P_VC);
+  const legs = 1 - actSmooth((p.speed || 0) / 0.6);         // walking: the upper body only (the legs and the body's own offset come in as she stops)
+  for (let j = 0; j < DV_N; j++) {
+    const a = T2P_VA[j], from = hasC ? T2P_VC[j] : a, to = hasB ? T2P_VB[j] : a, m = UND_UPPER[j] ? 1 : legs;
+    T2P_VB[j] = a + ((from + (to - from) * w) - a) * m;
+  }
+  rigWrite(B, T2P_VB);
+}
+// ---- SPEAKING (the polish: "a speaker should gesture on their lines, listeners should react"): pure in T, from the lines. A speaker
+// with free hands (no business, no dance move, standing or seated) gestures on her phrases — a hand opening out, both hands out,
+// a hand to her chest, a point at whoever she speaks to — one every ~1.7 s of her line, picked by a hash of the line and the phrase,
+// eased in and out; a listener nods once a little after a line starts and turns her shoulders a touch more toward the speaker.
+const T2P_GEST = { every: 1.7, w: 0.85 };
+function t2pLineOf(id, T) {
+  for (let i = Math.max(0, t2pLast(T2P.lines, T) - 4); i < T2P.lines.length && T2P.lines[i].T <= T; i++) { const L = T2P.lines[i]; if (T < L.T1 + 0.4 && (L.who.includes(id) || L.who.includes('all'))) return L; }
+  return null;
+}
+function t2pGesture(P, p, T, B) {
+  if (p.walking || p.arms || p.hiddenBy) return;
+  const mv = P.c.moves[t2pLast(P.c.moves, T)]; if (mv && mv.v) return;
+  const R = B.userData.parts, L = t2pLineOf(P.id, T);
+  if (L) {
+    const t = T - L.T, n = Math.floor(t / T2P_GEST.every), u = t / T2P_GEST.every - n, h = lifeHash(Math.floor(L.T * 10) + P.id.length * 31, n);
+    const env = Math.min(actSmooth(t / 0.4), 1 - actSmooth((T - L.T1) / 0.4)) * Math.sin(Math.PI * Math.min(1, u * 1.15)) * T2P_GEST.w;
+    if (env <= 0.001 || h < 0.18) return;                    // (some phrases with the hands still)
+    const seated = p.pose === 'sit' || p.pose === 'sitread', y0 = seated ? 0.85 : 1.05;
+    const g = h < 0.45 ? 'open' : h < 0.65 ? 'both' : h < 0.82 ? 'chest' : 'point';
+    const qa = T2P_ARM_PARTS.map(n2 => R[n2].quaternion.clone());
+    if (g === 'open') rigArmTo(R, 'R', { x: -0.32, y: y0, z: 0.32 });
+    else if (g === 'both') { rigArmTo(R, 'R', { x: -0.3, y: y0 - 0.02, z: 0.3 }); rigArmTo(R, 'L', { x: 0.3, y: y0 - 0.02, z: 0.3 }); }
+    else if (g === 'chest') rigArmTo(R, 'L', { x: 0.02, y: y0 + 0.28, z: 0.16 });
+    else { R.upperarm_R.rotation.set(-1.25, 0, -0.15); R.forearm_R.rotation.set(-0.15, 0, 0); }
+    R.head.rotation.x -= 0.05 * env;
+    T2P_ARM_PARTS.forEach((n2, i) => { const q = R[n2].quaternion; t2pQ2[i].copy(q); q.copy(qa[i]).slerp(t2pQ2[i], env); });
+    return;
+  }
+  // listening: a nod 0.6 s into someone else's line, and the shoulders a little round toward the speaker
+  const i = t2pLast(T2P.lines, T); if (i < 0) return;
+  const S = T2P.lines[i]; if (T > S.T1 + 0.8 || S.who.includes(P.id) || S.who.includes('all')) return;
+  const nd = T - S.T - 0.6; if (nd > 0 && nd < 0.9 && lifeHash(Math.floor(S.T * 10), P.id.length) < 0.55) R.head.rotation.x += 0.16 * Math.sin(Math.PI * nd / 0.9);
 }
 // ---- who speaks and who sings at T → a mouth's opening (0 shut) and the speaker the others look at
 function t2pTalking(id, T) {
@@ -34399,7 +34937,7 @@ function t2pPropAt(pr, T) {   // → { hold: [id, side] | null, at: {x,y,z,yaw} 
 // ---- BUILD (once: Theatre 2 loaded, the jointed body and the clips in)
 function t2pBuild(api) {
   const raw = T2P.raw, C = T2P.cos;
-  T2P.group = new THREE.Group(); T2P.group.name = 'theatre 2: the company'; T2P.group.userData.house = 2; scene.add(T2P.group);
+  T2P.group = new THREE.Group(); T2P.group.name = 'theatre 2: the company'; T2P.group.userData.house = 2;   // (put in the scene after its warm-up: t2pTick)
   const mat = t2pMat(api);
   for (const [id, a] of Object.entries(raw.actors)) {
     const P = { id, name: a.name || id, color: a.color || '#888', look: null };
@@ -34424,6 +34962,45 @@ function t2pDress(P, T) {
   cosSkin(P, B, R, k, T2P.mat);
   if (P.skinMesh) { P.skinMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.6); }
 }
+// ---- THE PEOPLE'S LIGHT at T (pure): [key, fill, rim, key colour, fill colour] by the look, its k, and the song's special
+const t2pLerpL = (a, b, u) => a.map((v, i) => Array.isArray(v) ? v.map((x, j) => x + (b[i][j] - x) * u) : v + (b[i] - v) * u);
+function t2pLightAt(st, item, T) {
+  const n = st && st.name, k = st && typeof st.k === 'number' ? st.k : 0, Lt = T2P_LIGHT;
+  let L = Lt[n] || Lt.night;
+  if (n === 'closing') L = t2pLerpL(Lt.open, Lt.night, actSmooth(k));
+  else if (n === 'bows') L = t2pLerpL(Lt.bows, Lt.blackout, actSmooth(k));
+  else if (n === 'dawn') {                                       // the key turns from moonlight through rose to the morning's gold with the windows
+    const a = actSmooth(THREE.MathUtils.clamp(k / 0.5, 0, 1)), b = actSmooth(THREE.MathUtils.clamp((k - 0.5) / 0.5, 0, 1));
+    const kc = [0.74, 0.84, 1.18].map((v, j) => v + ([1.12, 0.82, 0.86][j] - v) * a).map((v, j) => v + ([1.2, 0.98, 0.7][j] - v) * b);
+    L = [Lt.dawn[0] + 0.25 * b, Lt.dawn[1] + 0.06 * b, Lt.dawn[2] * (1 - 0.6 * b), kc, [0.9 + 0.12 * b, 0.9 + 0.05 * b, 1.0 - 0.1 * b]];
+  }
+  const sp = item && T2P_SPECIAL[item.id];
+  if (sp) { const e = Math.min(actSmooth((T - item.start) / 3), actSmooth((item.end - T) / 3)); L = L.slice(); L[1] *= 1 + (sp[1] - 1) * e; L[4] = L[4].map((v, j) => v * (1 + (sp[0][j] - 1) * e)); }
+  return L;
+}
+// THE FOLLOW SPOTS (pure in T): one of the set's five (api.follow) on each person while she speaks or sings, eased up over 0.4 s
+// before her line and down over 0.8 s after it, at the look's level, in the song's special colour
+const T2P_FOLLOW = { open: 0.35, closing: 0.8, night: 1.1, lamp: 1.3, caught: 0.6, alive: 0.7, dawn: 0.9, bows: 0.4, blackout: 0 };   // (faces turned white at 1.8: the front row's pictures)
+function t2pActive(id, T) {
+  let w = 0; const on = (a, b, up, down) => actSmooth((T - a + up) / up) * (1 - actSmooth((T - b) / down));
+  for (let i = Math.max(0, t2pLast(T2P.lines, T + 0.5) - 6); i < T2P.lines.length && T2P.lines[i].T <= T + 0.5; i++) { const Ln = T2P.lines[i]; if (Ln.who.includes(id) || Ln.who.includes('all')) w = Math.max(w, on(Ln.T, Ln.T1, 0.4, 0.8)); }
+  for (const S of T2P.sing) { if (T < S.T - 1 || T > S.T1 + 1.2) continue; if (S.who.some(x => x.replace('~', '') === id || x.replace('~', '') === 'all')) w = Math.max(w, on(S.T, S.T1, 0.8, 1.0)); }
+  return w;
+}
+function t2pFollow(T, st, item, all, api) {
+  if (typeof api.follow !== 'function') return;
+  const n = st && st.name, k = st && typeof st.k === 'number' ? st.k : 0;
+  const lvl = n === 'closing' ? 0.5 + 0.7 * k : n === 'bows' ? T2P_FOLLOW.bows * (1 - k) : T2P_FOLLOW[n] ?? 1;
+  const sp = item && T2P_SPECIAL[item.id], c = sp ? sp[0] : [1.05, 0.98, 0.9], col = new THREE.Color(Math.min(1, c[0] / 1.25), Math.min(1, c[1] / 1.25), Math.min(1, c[2] / 1.25));
+  const cache = T2P.follow || (T2P.follow = []);
+  T2P.people.forEach((P, i) => {
+    if (i >= (api.followCount || 5)) return;
+    const p = all[i], w = p && p.visible ? t2pActive(P.id, T) : 0, v = +(w * lvl).toFixed(3);
+    const key = v > 0 ? `${p.x.toFixed(3)},${p.z.toFixed(3)},${v},${col.getHex()}` : '0';
+    if (cache[i] === key) return; cache[i] = key;
+    api.follow(i, v > 0 ? [p.x, p.y + 0.95, p.z] : null, v, col);
+  });
+}
 // ---- EACH FRAME (with the set shown): the five, the props and Gladys posed at the stage's second T
 const t2pV = new THREE.Vector3(), t2pV2 = new THREE.Vector3(), t2pQw = new THREE.Quaternion(), t2pE = new THREE.Euler();
 function t2pTick(T, S, api) {
@@ -34432,21 +35009,22 @@ function t2pTick(T, S, api) {
     if (!RIG.parts && RIG.on && RIG.err && !T2P.rigReq) {   // (the actors' own load of the jointed body failed — a fetch dropped: fetched again for these five)
       T2P.rigReq = true; new GLTFLoader().load(RIG.url, g => { try { rigLoad(g.scene); RIG.err = null; LIFE.req = false; lifeLoad(); T2S.dirty = true; } catch (e) { T2P.why = 'no jointed body: ' + (e.message || e); } }, undefined, e => { T2P.why = 'no jointed body: ' + (e && e.message || e); });
     }
-    if (LIFE.on && RIG.parts && !LIFE.C && LIFE.err && !T2P.lifeReq) { T2P.lifeReq = true; LIFE.req = false; LIFE.err = null; lifeLoad(); }
-    if (!RIG.parts || (LIFE.on && !LIFE.C)) { T2P.why = 'waiting for the jointed body and its clips'; return false; } try { t2pBuild(api); } catch (e) { T2P.err = String(e.message || e); T2P.why = 'could not build: ' + T2P.err; console.warn('theatre 2: the company —', e); return false; } }
+    if (!RIG.parts || !LIFE.C) { t2pNeeds(); T2P.why = 'waiting for the jointed body and its clips'; return false; } try { t2pBuild(api); } catch (e) { T2P.err = String(e.message || e); T2P.why = 'could not build: ' + T2P.err; console.warn('theatre 2: the company —', e); return false; } }
   if (T === T2P.T && !T2P.dirty && T2P.camAt && camera.position.distanceToSquared(T2P.camAt) < 4) return false;
   const t0 = performance.now(); T2P.T = T; T2P.dirty = false; T2P.stage = S; (T2P.camAt || (T2P.camAt = new THREE.Vector3())).copy(camera.position);
-  // the light of their own, by the set's look
-  const st = S.get('state'), L = st && T2P_LIGHT[st.name] || [0.08, 0.1];
-  let fill = L[0], rim = L[1]; if (st && st.name === 'closing') { fill = 0.06 + 0.12 * st.k; rim = 0.05 + 0.33 * st.k; } if (st && st.name === 'dawn') { fill = 0.12 - 0.07 * st.k; rim = 0.3 - 0.22 * st.k; }
-  if (st && st.name === 'bows') { fill = 0.07 - 0.07 * st.k; rim = 0.1 - 0.1 * st.k; }
-  const item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null, sp = item && T2P_SPECIAL[item.id];
-  if (sp) { const ease = Math.min(actSmooth((T - item.start) / 3), actSmooth((item.end - T) / 3)), k = 1 + (sp[1] - 1) * ease; fill *= k; T2P_FILLC.value.setRGB(1 + (sp[0][0] - 1) * ease, 1 + (sp[0][1] - 1) * ease, 1 + (sp[0][2] - 1) * ease); } else T2P_FILLC.value.setRGB(1, 1, 1);   // (eased in and out over 3 s at the song's ends)
-  T2P_FILL.value = fill; T2P_RIM.value = rim; T2P.faceFill.value = fill + 0.06;
+  // the light of their own, by the set's look (T2P_LIGHT), the song's special colour on the fill, and the follow spots
+  const st = S.get('state'), item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null;
+  const L = t2pLightAt(st, item, T);
+  T2P_KEY.value.setRGB(L[3][0] * L[0], L[3][1] * L[0], L[3][2] * L[0]); T2P_FILLC.value.setRGB(...L[4]); T2P_FILL.value = L[1]; T2P_RIM.value = L[2]; T2P.faceFill.value = 0.04 + 0.25 * L[1];
   const all = t2pPoseAll(T); T2P.people.forEach((P, i) => t2pPosePerson(P, T, mood, api, all[i]));
   for (const pr of T2P.props) t2pPropPose(pr, T);
   if (T2P.gladys) t2pGladys(T);
   t2pTorch(S, api);
+  t2pFollow(T, st, item, all, api);
+  if (!T2P.warm) {                                           // THE WARM-UP: the five dressed and posed once, their programs compiled off the frame, then shown
+    T2P.warm = 'compiling'; T2P.people.forEach(P => t2pDress(P, T)); T2P.group.visible = false; scene.add(T2P.group);
+    t2Warm().then(() => { T2P.warm = 'done'; T2P.dirty = true; T2S.dirty = true; requestRender(); });
+  }
   T2P.ms = performance.now() - t0;
   return true;
 }
@@ -34477,8 +35055,11 @@ function t2pPosePerson(P, T, mood, api, pz) {
   if (talk.open > 0 && (p.pose === 'sit' || p.pose === 'sitread') && tp > 1.4) stand.push({ n: 'Sitting_Talking_Loop', t: T, w: 0.8 });   // (seated, speaking or singing: the recorded seated talk)
   const pr = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, dist: p.dist, T, turn: 0, turnK: 1, rise: 0, carry: null, lc: { walk: 'Walk_Loop', stand, cruise: p.cruise || T2P_TUNE.walk } };
   rigAnimate(pr, g);
+  if (!LIFE.on) lifeBody(pr, g, B, R, actSmooth(pr.speed / RIG_GAIT.full));   // (no Understudy on the page: rigAnimate leaves the recorded movement out; Theatre 2's five always have it)
   if (p.style === 'tiptoe' && p.walking) { R.foot_L.rotation.x += 0.25; R.foot_R.rotation.x += 0.25; R.spine.rotation.x += 0.12; }
+  t2pMove(P, p, T, B);
   t2pArmsBlend(P, p, T, B);
+  t2pGesture(P, p, T, B);
   // the head to whoever speaks (or sings alone), within her neck's reach; the spine takes a little of it
   if (talk.speaker && !talk.speaker.includes(P.id)) {
     const o = T2P.byId.get(talk.speaker[0]); if (o && o.obj.visible) { const q = t2pPlace(o, T), a = Math.atan2(q.x - p.x, q.z - p.z); let d = THREE.MathUtils.euclideanModulo(a - p.yaw + Math.PI, 2 * Math.PI) - Math.PI; d = THREE.MathUtils.clamp(d, -1.1, 1.1);
@@ -34486,7 +35067,7 @@ function t2pPosePerson(P, T, mood, api, pz) {
   }
   if (P.skinMesh) R.head.updateMatrixWorld();
   const lk = P.look && T2P.cos.costumes[P.look], hair = lk && lk.hair ? LFC.set(lk.hair) : null;
-  if (LIFE.on) {
+  if (LIFE.C) {
     lifeFace(B, R, B.userData.seed || 0, T, talk.open, mood, p.speed > 0.3, T2P.faceFill, hair);
     if (B.userData.face && !B.userData.face.userData.t2) { B.userData.face.userData.t2 = true; t2pFillRim(B.userData.face.material, 'face'); if (api.patchMaterial) api.patchMaterial(B.userData.face.material); }
     P.armsNow = p.arms; t2pHands(P, B, R, api, lk);
@@ -34543,13 +35124,23 @@ function t2pTorch(S, api) {
 // run, the people seek-equivalent
 function t2pCheck(api, N = 200) {
   const fails = [], lines = [];
-  if (!T2P.built) { lines.push(`the people: ${T2P.why}`); return { fails, lines }; }
+  if (!T2P.built) { if (T2P.err || T2S.real) fails.push(`the people did not build: ${T2P.err || T2P.why}`); lines.push(`the people: ${T2P.why}`); return { fails, lines }; }
+  // THE WHOLE SHOW POSED (2026-12-21: on ?production=none the first seated pose threw — the clips were never loaded): every 1.5 s
+  // from the house open to after the bows, every person posed and dressed, no error, no NaN in a joint or a place
+  { let errs = 0, nan = 0, first = ''; const dd = T2S.d;
+    for (let T = -5; T < dd.len + 5; T += 1.5) {
+      try { T2P.dirty = true; t2pTick(T, t2StateAt(T, dd), api); } catch (e) { errs++; if (!first) first = `${t2pWhen(T)}: ${e.message || e}`; continue; }
+      for (const P of T2P.people) { const g = P.obj; if (!g.visible) continue; const R = g.userData.body.userData.parts; if (!Number.isFinite(g.position.x + g.position.z + g.rotation.y) || RIG_NAMES.some(n => !Number.isFinite(R[n].quaternion.w))) { nan++; if (!first) first = `${P.id} NaN at ${t2pWhen(T)}`; } }
+    }
+    if (errs || nan) fails.push(`the people through the whole show: ${errs} errors, ${nan} NaN poses (${first})`);
+    lines.push(`the people posed through the whole show every 1.5 s: ${errs + nan ? 'FAIL' : 'no errors, no NaN'} (clips ${LIFE.C ? 'loaded' : 'missing'}${LIFE.on ? '' : ', loaded by Theatre 2 itself'})`); }
   const raw = T2P.raw, d = T2S.d;
   if (raw.format !== 'pembertons-blocking 1') fails.push(`blocking format ${raw.format}`);
   for (const [id, a] of Object.entries(raw.actors)) for (const b of a.beats || []) {
     if (!d.ids.get(String(b.item))) fails.push(`${id}: item ${b.item}`);
     if (b.to !== undefined && !t2pWhere(api, b.to)) fails.push(`${id}: no place ${JSON.stringify(b.to)}`);
     if (b.pose !== undefined && !(b.pose in T2P_POSES)) fails.push(`${id}: no pose ${b.pose}`);
+    if (b.move && !DANCE[b.move]) fails.push(`${id}: no dance move ${b.move}`);
     if (typeof b.face === 'string' && b.face !== 'house' && b.face[0] !== '@' && !t2pWhere(api, b.face)) fails.push(`${id}: no place to face ${b.face}`);
   }
   for (const [id, pr] of Object.entries(raw.props || {})) for (const b of pr.beats || []) { if (b.place !== undefined && !t2pWhere(api, b.place)) fails.push(`prop ${id}: no place ${JSON.stringify(b.place)}`); if (b.hold && !T2P.byId.get(String(b.hold).split(':')[0])) fails.push(`prop ${id}: no one ${b.hold}`); }
@@ -34607,7 +35198,8 @@ const T2_PEOPLE_API = {
 const T2_SHOW_API = {
   get state() { return t2State(); }, play: () => t2Play(), pause: () => t2Pause(), stop: () => t2Stop(), seek: t => t2Seek(t), item: i => t2Item(i),
   load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), audioCheck: () => t2AudioCheck(), sfx: (k, o = {}) => t2SfxPlay(Object.assign({ sfx: k }, o), 0.8), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
-  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, overlay: T2A.ovKey, sfxFired: T2FX.fired, sfxCtx: T2FX.ctx ? T2FX.ctx.state : null, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
+  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), levels: () => t2SndLevels(),
+  get sound() { return { routed: t2SndLive() && !!T2SND.g, zone: T2SND.zone, master: +T2SND.master.toFixed(3), leak: +T2SND.leak.toFixed(3), duck: T2A.duck || 0, elements: [...T2SND.els.values()].filter(Boolean).length, now: T2SND.cur ? Object.fromEntries(['dir', 'rev', 'fc', 'pan', 'box'].map(k => [k, +(+T2SND.cur[k]).toFixed(3)])) : null }; }, get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, overlay: T2A.ovKey, sfxFired: T2FX.fired, sfxCtx: T2FX.ctx ? T2FX.ctx.state : null, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
 };
 const T2_DAY_API = {
   get state() { const ph = T2S.perf || (T2S.ok ? t2Phase(t2Ms()) : null); return ph ? { phase: ph.phase, clock: urcClock(ph.gm), day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][ph.dow], times: t2Times(ph.C), hold: T2S.hold, offMin: +T2S.off.toFixed(3) } : null; },
@@ -35171,8 +35763,11 @@ const ST_HOUSES = [
   ['GERALD SCHOENFELD', 'BUENA VISTA SOCIAL CLUB', 'SCHOENFELD'], ['CIRCLE IN THE SQUARE', 'JUST IN TIME', 'CIRCLE'],
 ];
 const ST_OURS = [['MIDTOWN', PROD_H1 ? PROD_H1.title : 'MIDTOWN HOUSE', 'MIDTOWN'],   // (no production: the house's own name on its marquee, as the Van Wezel's)
-   ['MIDTOWN THEATER', THEATRE2 ? THEATRE2.title : 'THEATRE 2', 'MIDTOWN THEATER'],   // (THE THEATRE 2 SWITCH: no production, the house's own name) ['PERFORMING ARTS HALL', PRODUCTION && !PROD_H1 ? PRODUCTION.title : 'VAN WEZEL HALL', 'VAN WEZEL'],   // (the Van Wezel's own production on its marquee)
-  
+   ['MIDTOWN THEATER', THEATRE2 ? THEATRE2.title : 'THEATRE 2', 'MIDTOWN THEATER'],   // (THE THEATRE 2 SWITCH: no production, the house's own name)
+   // (the Van Wezel's own production on its marquee; with house 1's own, what plays there by THE HOUSES' TIMETABLE: The Understudy.
+   // 2026-12-21: this entry had been swallowed by the line above's // note since Johnny Tremain's archiving, and every front after it
+   // took the next one's words — the Van Wezel read CAROL MORSANI HALL, Carol Morsani a Broadway house's)
+   ['PERFORMING ARTS HALL', VW_NATIVE ? PRODUCTION.title : H1_NATIVE ? PRODUCTIONS.understudy.title : 'VAN WEZEL HALL', 'VAN WEZEL'],
   ['STRAZ CENTER', 'CAROL MORSANI HALL', 'MORSANI']];   // the last: THE FOURTH HOUSE
 const ST_SHOPS = ['DELI', 'PIZZA', 'HOTEL', 'GIFTS', 'PHARMACY', 'BAR & GRILL', 'SHOES', 'COFFEE', 'TICKETS', 'DINER'];
 let stBuilt = null;
