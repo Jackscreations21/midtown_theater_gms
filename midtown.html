@@ -33284,7 +33284,8 @@ function sideLineOf(h, t) {
   let s;
   if (a.phase === 'show') {
     const min = Math.max(0, Math.floor(a.P / 60)), ins = `${min} minute${min === 1 ? '' : 's'} in`, title = a.item && a.item.title;
-    s = a.part === 'act1' || a.part === 'act2' ? `${a.part === 'act1' ? 'Act One' : 'Act Two'}${title ? ', ' + q(title) : ''}, ${ins}`
+    const act = a.part === 'act1' ? 'Act One' : 'Act Two';    // (a spoken scene's own title names its act: "Act One, Scene 6, 17 minutes in", not the act twice)
+    s = a.part === 'act1' || a.part === 'act2' ? (title && title.startsWith(act) ? `${title}, ${ins}` : `${act}${title ? ', ' + q(title) : ''}, ${ins}`)
       : a.part === 'show' ? `${title ? q(title) + ', ' : ''}${ins}` : a.part === 'announce' ? 'the curtain is going up'
       : a.part === 'interval' ? `the intermission, ${Math.max(1, Math.ceil((a.left || 0) / 60))} minutes left` : a.part === 'bows' ? 'the bows' : a.part === 'exit' ? 'the exit music, the house lights coming up' : ins;
   } else if (a.phase === 'house') s = `the house is open, curtain at ${sideT12(a.perf.C)}`;
@@ -33598,7 +33599,7 @@ function checkVerdict(r) {
     if (typeof r.pass === 'boolean') return [r.pass ? 'PASS' : 'FAIL', s || JSON.stringify(r).slice(0, 300)];
     if (typeof r.ok === 'boolean') return [r.ok ? 'PASS' : 'FAIL', s || JSON.stringify(r).slice(0, 300)];
     if (Array.isArray(r.fails)) return [r.fails.length ? 'FAIL' : 'PASS', s || (r.fails.length ? r.fails.join(' · ') : (r.lines || r.notes || []).join(' · ')).slice(0, 4000)];
-    return [/\bFAIL/.test(s) ? 'FAIL' : /\bPASS/.test(s) ? 'PASS' : '?', s || JSON.stringify(r).slice(0, 300)];
+    return [/\bFAIL/.test(s) ? 'FAIL' : /\bPASS/.test(s) ? 'PASS' : 'report (no pass or fail)', s || JSON.stringify(r).slice(0, 300)];   // (walls.check() with a set on the stage: what the cut leaves, a report)
   }
   const s = String(r); return [/\bFAIL/.test(s) ? 'FAIL' : /\bPASS/.test(s) ? 'PASS' : '?', s];
 }
@@ -33619,9 +33620,13 @@ async function checkAll(opts = {}) {
       continue;
     }
     let verdict, summary;
+    if (name === 'lx' && SHW.on && (SHW.playing || ANN.on) && !opts.lxRunning) {   // (its looks are the show's while it plays: the check is for a stopped show — CLAUDE.md)
+      rows.push({ check: name, result: 'not run: the show is playing', ms: 0, summary: 'lx.check() is for a stopped show (CLAUDE.md): Stop the show, then MIDTOWN.lx.check() — or checkAll({ lxRunning: true }) to run it anyway' });
+      continue;
+    }
     try { const r = await fn(M); [verdict, summary] = checkVerdict(r); if (r && r.notLoaded) verdict = 'not loaded on this side'; }
     catch (e) { verdict = 'ERROR'; summary = String(e && e.message || e); }
-    if (name === 'lx' && SHW.on) summary = '(the show is running: lx.check wants it stopped) ' + summary;
+    if (name === 'lx' && SHW.on) summary = '(the show is on, paused: lx.check wants it stopped) ' + summary;
     rows.push({ check: name, result: verdict, ms: Math.round(performance.now() - t0), summary: summary.slice(0, opts.long ? 4000 : 240) });
   }
   const bad = rows.filter(r => r.result === 'FAIL' || r.result === 'ERROR');
