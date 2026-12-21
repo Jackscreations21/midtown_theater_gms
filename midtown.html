@@ -24830,12 +24830,12 @@ function undSchedTick() {
   if (undShowRunning()) { UDAY.schedSync = S.p.id; return; }      // (he started it himself: the evening is his from here, not snapped back)
   if (!UDAY.autoStart && UDAY.sawPre === S.p.id) { UDAY.mb = 0; return; }   // holding for him
   const w = undSchedShowAt((now - S.curtain) / 1000); if (!w) return;
-  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) undNightStart(Math.min(UND_NIGHT.end, w.am)); return; }
+  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) { undNightStart(Math.min(UND_NIGHT.end, w.am)); if (w.am < 9) undAudLeaveAt(); } return; }
   UDAY.schedSync = S.p.id;
   if (!vwAud || !vwAud.people.some(p => p.state === 'seated')) undDayHouseAt(0);   // (2026-12-21: joined late, the house seated — as undDayJumpAt)
   UDAY.mb = 0; showStart(false);
   if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(false); UND.joinLeft = w.left; }   // (the interval's own entry takes it: it reset the countdown to the full 15 minutes)
-  else { showSeek(w.id, w.sec); showPause(false); }
+  else { showSeek(w.id, w.sec); showPause(false); undAudLeaveAt(); }
 }
 // ---- the Day panel (beside the Show panel's button)
 // THE SHOW'S CLOCK HOME (2026-12-20, the owner: "skip to techs reset the stage ... just telported the cast to the stage"). The
@@ -24922,13 +24922,14 @@ function undDayJumpAt(m) {
   if (mb > 0 || !L) { if (SHW.on) showStop(false); undDaySet(Math.min(UND_DAY.max, Math.max(0, mb))); return undDayState(); }   // (before the crew: the building as at their call, the stage as last left)
   const w = undSchedShowAt((m - c) * 60);
   if (!w) return null;
-  if (w.after) { USC.dirty = true; USC.quick = null; if (SHW.on) showStop(false); if (UDAY.phase !== 'after') undNightStart(Math.min(UND_NIGHT.end, w.am)); else undNightSet(Math.min(UND_NIGHT.end, w.am)); if (w.am >= 9 && vwAud) vwAudClear(); return undDayState(); }   // (after a show: the stage as its bows left it; the show closed — a show left on its last item took the night back to before it)
+  if (w.after) { USC.dirty = true; USC.quick = null; if (SHW.on) showStop(false); if (UDAY.phase !== 'after') undNightStart(Math.min(UND_NIGHT.end, w.am)); else undNightSet(Math.min(UND_NIGHT.end, w.am)); if (w.am >= 9 && vwAud) vwAudClear(); else undAudLeaveAt(); return undDayState(); }   // (after a show: the stage as its bows left it; the show closed — a show left on its last item took the night back to before it)
   if (UDAY.phase === 'after') { UDAY.phase = 'before'; UDAY.ghostWant = undefined; ACT.dirty = true; }
   UDAY.mb = 0; USC.quick = null;
   if (!vwAud || !vwAud.people.some(p => p.state === 'seated')) undDayHouseAt(0);   // (THE REAL CLOCK, 2026-12-21: landed in the show from a house not yet in — a page opened late — the house seated and its doors shut, as at places)
   if (!SHW.on) showStart(false);
   if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; UND.joinLeft = w.left; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(true); showAdvance(60); }   // (run through the act's tail to its hold: its post is open, so playing on never reached it)
   else { showSeek(w.id, w.sec); showPause(false); }
+  undAudLeaveAt();                                                  // (THE HOUSE GOING HOME BY THE CLOCK: landed in the going-home music)
   requestRender(); return undDayState();
 }
 function undDayMoments() {                                          // [label, minutes of the day]
@@ -25441,7 +25442,7 @@ function undDayEvents(dt) {
   // the house: the audience, the doors, the preshow, the curtain
   const was = UDAY.lastEv ?? Infinity, cross = t => was > t && m <= t, A = MIDTOWN.vanWezel.audience;
   const prac = undPractice();
-  if (!prac && (cross(UND_HOUSE_DAY.lineUp) || (m <= UND_HOUSE_DAY.lineUp && m > 0 && !UDAY.linedUp))) { if (A.lineUp()) UDAY.linedUp = true; }
+  if (!prac && (cross(UND_HOUSE_DAY.lineUp) || (m <= UND_HOUSE_DAY.lineUp && m > 0 && !UDAY.linedUp))) { const walked = Number.isFinite(was) && was - m < 1; if (walked ? A.lineUp() : undDayHouseFill(m)) UDAY.linedUp = true; }   // (the clock ran into the line-up: they start arriving now; landed inside it: THE HOUSE BY THE CLOCK)
   if (!prac && cross(UND_HOUSE_DAY.ushers)) DOORS_API.all(/^Van Wezel stalls/, true);
   if (!prac && cross(UND_HOUSE_DAY.street)) DOORS_API.all(/^Van Wezel street doors/, true);
   if (cross(UND_HOUSE_DAY.shut)) { DOORS_API.all(/^Van Wezel street doors/, false); }
@@ -25462,9 +25463,48 @@ function undDayHouseAt(m) {
   const prac = undPractice();
   DOORS_API.all(/^Van Wezel stalls/, !prac && m > H.shut && m <= H.ushers); DOORS_API.all(/^Van Wezel street doors/, !prac && m > H.shut && m <= H.street);
   if (prac) { if (vwAud) A.clear(); UDAY.linedUp = true; }
-  else if (m > H.lineUp) { if (vwAud) A.clear(); } else if (m <= 5) { A.fill(); UDAY.linedUp = true; } else { A.clear(); if (A.lineUp()) UDAY.linedUp = true; }
+  else if (m > H.lineUp) { if (vwAud) A.clear(); } else if (m <= 0) { A.fill(); UDAY.linedUp = true; } else if (undDayHouseFill(m)) UDAY.linedUp = true;   // (THE HOUSE BY THE CLOCK: in the half hour, the house as it would be — was empty and lining up from scratch)
   if (SHW.on && !undShowRunning() && m > UND_DAYLX.preshow) showStop(false);   // back before the preshow: the show off again
   else if (!SHW.on && m <= UND_DAYLX.preshow && m > 0 && SHW.d && LX.ready) undPreshowStart();   // past it: the preshow look up and the house music on (a jump skipped its moment)
+}
+// THE HOUSE BY THE CLOCK (2026-12-21, the open item: opened at 19:20, ten minutes before the curtain, the house was empty and the
+// audience queued from scratch). A landing in the line-up's window (UND_HOUSE_DAY.lineUp minutes before the curtain to the curtain)
+// runs THE AUDIENCE's own steps from the line-up to minute m, the street and stalls doors as the day has them over those minutes
+// (each door's own openness put back after: the doors swing open from where they stood), so the right share are seated, some on
+// their way down the aisles and through the foyer, the rest still in the line or arriving, as if the page had been open since
+// the line-up. Their own clock at 1×: the sim, not a guess at shares. Practice: nobody. → true when the house is set
+function undDayHouseFill(m) {
+  const H = UND_HOUSE_DAY, AP = MIDTOWN.vanWezel.audience, A = vwAudBuild(); if (!A || undPractice()) return false;
+  vwAudClear(); if (!AP.lineUp() || !A.on) return false;
+  const st = DOORS.list.filter(e => !e.use && /^Van Wezel stalls/.test(e.name)), sd = DOORS.list.filter(e => !e.use && /^Van Wezel street doors/.test(e.name)), all = [...st, ...sd], keep = all.map(e => e.u);
+  const span = Math.max(0, (H.lineUp - Math.max(0, m)) * 60), step = 0.4, t0 = performance.now();
+  for (let t = 0; t < span; t += step) {
+    const mm = H.lineUp - t / 60;
+    for (const e of st) e.u = mm <= H.ushers && mm > H.shut ? 1 : 0;
+    for (const e of sd) e.u = mm <= H.street && mm > H.shut ? 1 : 0;
+    vwAudStep(A, Math.min(step, span - t));
+  }
+  all.forEach((e, i) => { e.u = keep[i]; });
+  A.fillMs = performance.now() - t0; A.dirty = A.seatedDirty = true; vwAudButton(); requestRender(); return true;
+}
+// ... and its mirror, THE HOUSE GOING HOME BY THE CLOCK: a landing after the house has started to leave (the going-home music, or
+// the night's first minutes) found the house full (the jump seated it) with its stalls doors shut, or empty. The seconds since the
+// leaving began (vwAudLeaving's own moment) are run on THE AUDIENCE's steps from a full house, the doors open, so the house is
+// partly empty, the foyer and the doors busy. Only from a house that has not started to go (a continuing evening is left alone).
+function undAudLeaveAt() {
+  const A = vwAud || vwAudBuild(); if (!A || undPractice() || !vwAudLeaving()) return false;
+  if (A.people.some(p => /^(toLobby|lobby|toOut|left)$/.test(p.state))) return false;
+  const T = uclTail(), d = SHW.d, last = d ? d.tracks.length - 1 : -1;
+  const sec = UDAY.phase === 'after' ? Math.max(0, T.night - T.home) + UDAY.am * 60 : d && SHW.ti === last ? SHW.lt - (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + T.home) : 0;
+  if (!(sec > 0)) return false;
+  if (!A.people.some(p => p.state === 'seated')) MIDTOWN.vanWezel.audience.fill();
+  DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true);
+  const all = DOORS.list.filter(e => !e.use && /^Van Wezel (stalls|street doors)/.test(e.name)), keep = all.map(e => e.u), step = 0.4, t0 = performance.now();
+  for (const e of all) e.u = 1;
+  A.outOrder = null; A.outNext = 0;
+  for (let t = 0; t < sec; t += step) vwAudStep(A, Math.min(step, sec - t));
+  all.forEach((e, i) => { e.u = keep[i]; });
+  A.fillMs = performance.now() - t0; A.dirty = A.seatedDirty = true; vwAudButton(); requestRender(); return true;
 }
 // the preshow: the show on, paused at its very top (a show stopped mid-evening kept its place: showStart alone came back up there,
 // so a skip back from the bows to the house opening found the bows still on — the Skip-to box's round, 2026-12-20)

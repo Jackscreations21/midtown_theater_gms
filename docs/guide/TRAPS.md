@@ -2894,3 +2894,17 @@ include the place a failure would show — the corridor behind the house, not on
   node now when she is off it. The box office's own post stood in the foyer wall's face (z −36.5, the wall at −36.55): moved to −37.05.
 - **Run the checks across the clock, each on a fresh load** (`?clock=HH:MM`): 03:00, 10:00, 16:40, 19:00, 19:45 (show stopped),
   20:50, 23:30. A pass at one hour says nothing about the others.
+
+## From the house by the clock (2026-12-21; the open item: "the house is empty when the page opens at 19:20")
+
+- **A landing inside a window that a crossing starts must not start it from scratch.** The line-up was an event of the clock
+  crossing 45 minutes before; a page opened (or skipped, or landed by the real clock) at 19:20 cleared the house and lined
+  everyone up again, so the house was empty ten minutes before the curtain. `undDayHouseFill(m)` runs THE AUDIENCE's own steps from
+  the line-up to m with the street and stalls doors as the day has them over those minutes, then puts each door's openness back.
+  `undDayEvents`' first frame counts as a crossing (`lastEv` starts at Infinity): only a clock that WALKED into the line-up (the
+  last frame within a minute of it) lines up from scratch.
+- **The mirror: landing in the going-home music found a full house with its stalls doors shut** (the jump seated it; the doors are
+  opened on Sarajevo's first note only while the show PLAYS through it). `undAudLeaveAt()` runs the leaving for the seconds since
+  `vwAudLeaving`'s moment, from a house that has not started to go.
+- **A skip is kept across reloads** (`localStorage['midtown-day-offset']`): a test that loads `?clock=` after a `day.jump()` in the
+  same profile lands at the clock PLUS the old skip. Clear the key before each test load.
