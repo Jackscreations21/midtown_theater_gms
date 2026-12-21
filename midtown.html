@@ -32558,9 +32558,9 @@ async function t2Probe() {
 }
 async function t2List(dir) {   // a folder's file names off python's http.server listing; null where there is none
   try {
-    const parts = dir.replace(/\/$/, '').split('/'); let base = '';
-    for (const p of parts) {   // walk down from the first folder: a missing one is never requested (no 404)
-      const r = await fetch(base || './', { cache: 'no-cache' }); if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) return null;
+    const parts = dir.replace(/\/$/, '').split('/'); let base = parts.shift() + '/';   // (the first folder, assets/, is always there; the root has its index.html, not a listing)
+    for (const p of parts) {   // walk down from it: a missing folder is never requested (no 404)
+      const r = await fetch(base, { cache: 'no-cache' }); if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) return null;
       const h = await r.text(); if (!/<a\s/i.test(h)) return null;
       if (!new RegExp(`href="${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/"`, 'i').test(h)) return [];
       base += p + '/';
@@ -32635,7 +32635,7 @@ function t2Back() { T2S.off = t2SharedOff(); T2S.hold = false; T2S.paused = fals
 function t2Gesture() { if (T2A.el && T2A.blocked) T2A.el.play().then(() => { T2A.blocked = false; }, () => {}); }
 addEventListener('pointerdown', () => t2Gesture()); addEventListener('keydown', () => t2Gesture());
 function t2State() {
-  if (!T2S.ok) return { production: THEATRE2 ? THEATRE2.key : null, ok: false, why: T2S.err || (THEATRE2 ? 'the show file is still loading' : NO_THEATRE2) };
+  if (!T2S.ok) return { production: THEATRE2 ? THEATRE2.key : null, ok: false, why: T2S.err || (!THEATRE2 ? NO_THEATRE2 : !THEATRE2.show ? `${THEATRE2.name} has no show file (THEATRE 2'S EVENING is idle)` : 'the show file is still loading') };
   const ph = T2S.perf || t2Phase(t2Ms()), it = ph.phase === 'show' ? t2ItemAt(ph.P) : null;
   return { production: THEATRE2.key, ok: true, loaded: T2S.loaded, set: T2S.loaded ? (T2S.real ? 'the set module' : 'the stand-in: ' + T2S.why) : 'not loaded',
     phase: ph.phase, state: T2S.hold ? 'holding at places' : ph.phase !== 'show' ? ph.phase : T2S.paused ? 'paused' : 'playing',
@@ -32791,7 +32791,7 @@ function t2HoldSim(present) {
 const T2_SHOW_API = {
   get state() { return t2State(); }, play: () => t2Play(), pause: () => t2Pause(), stop: () => t2Stop(), seek: t => t2Seek(t), item: i => t2Item(i),
   load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
-  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, note: T2A.note }; }, spec: T2S,
+  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
 };
 const T2_DAY_API = {
   get state() { const ph = T2S.perf || (T2S.ok ? t2Phase(t2Ms()) : null); return ph ? { phase: ph.phase, clock: urcClock(ph.gm), day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][ph.dow], times: t2Times(ph.C), hold: T2S.hold, offMin: +T2S.off.toFixed(3) } : null; },
