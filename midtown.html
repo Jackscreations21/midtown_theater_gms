@@ -34158,6 +34158,726 @@ function h1State() {
     table: { phase: a.phase, part: a.part, track: a.item ? a.item.id : null, sec: a.item ? +a.item.sec.toFixed(2) : null, P: Number.isFinite(a.P) ? +a.P.toFixed(2) : null, left: a.left !== null ? +a.left.toFixed(1) : null } };
 }
 
+/* ---------------------------------------------------------------- THE MIDTOWN AUDIENCES (house 1's, and Theatre 2's)
+   J11 of the plan "Hamilton alongside" (2026-12-21). People in house 1's seats for Hamilton on the clock, and in Theatre 2's for
+   its own show, the Van Wezel's audience (THE THIRD HOUSE: THE AUDIENCE) the worked example: its bodies (vwAudMeshes, nine draws
+   a house), its ways (vwAudPath / vwAudPlace / vwAudLat: a person wandering across a way's width), its house alive (vwLiveMat:
+   clapping, standing, heads to the action — here on each house's own uniforms), its crowd's voices (sopBabble) and applause
+   (vwApplauseBuffer), all reused, nothing of the Van Wezel's own state touched.
+   THE SEATS (H1_SEATS): measured off the scan of house 1 (assets/midtown-auditorium.glb). The walk's floor rays (rayDown) over
+   the stalls at 3 cm made a height map; every seat row stands out of the rake as a strip 0.44 m deep about 0.5 m over the floor
+   in front of it (the legroom, found 0.24–0.5 m ahead along the block's facing), each strip a row; along each row the seat backs'
+   tops dip between seats (a seat every 0.36–0.45 m), each seat the middle of its cushion (the front half of the strip), its top
+   the cushion's, its facing the row's. 343 found in 47 rows; the lighting desk's two chairs and its three bumps dropped: 340 seats
+   in 46 rows — a centre block (5 rows on the raised back, the desk's row with 2 + 2 beside it, 7 in front), two side blocks of 11
+   angled rows each turned 23.5° toward the stage, and each side's raised back block of 5. Theatre 2 is a copy of the same scan
+   (THE SECOND HOUSE): the same seats moved HOUSE2.dx, each re-measured on its own copy when it is built (all 340 the same).
+   THE WAYS: two grids of the walk's own floor (rayDown), made a slice a frame when a house is first wanted: the house's (5 cm,
+   the stalls from the passages' mouths to the stage), the lobby's (10 cm, the whole Midtown lobby and Broadway's pavement in
+   front of it, shared by both houses). A cell is walkable where nothing within the body's radius stands a step higher (the
+   cushions, the seat backs, the rails, the platforms' edges), a move between two cells only up or down a step's rise (the
+   aisles' rake, the raised blocks' stairs). Shortest ways (Dijkstra) from each house door's mouth to every row's legroom in front
+   of each seat, and from each lobby door and street door to every cell of the lobby: a person's way is the field's descent,
+   pulled straight where nothing is in the way. A seat nothing reaches is not sold.
+   THE EVENING IS A PURE FUNCTION OF THE CLOCK. For each performance (the date and its curtain) the people are planned once, from
+   a seed of the date: how full (85–95 %, a little fuller at a weekend matinee, with more children's heights), who sits where,
+   when each reaches Broadway (40 to 6 minutes before), from which way and how fast; who waits in the lobby (a spot each, house
+   1's in the west half by its doors, Theatre 2's in the east by the bar) until the house opens; the house doors taking them a
+   door at a time (MDA_SPEC.gap), at one pace inside (nobody overtakes in the aisles); at the interval a share out to the lobby
+   and the bar and back; on the exit music (Theatre 2: after its last song) everyone out a door at a time, through the lobby, out
+   of their street doors and away along Broadway, gone before the house lights go out. Each person is then a list of segments
+   (walking a way from s0 to s1, standing at a spot, seated) and where everyone is at any second is read off them: a page opened,
+   a skip or a portal crossing lands the house exactly as playing up to it would have. Nothing of it runs while the camera is
+   off the Midtown side's public places (the houses, the lobby, Broadway in front).
+   THE SHARED LOBBY: each house's crowd has its own street doors (house 1 the Midtown street doors under HAMILTON, Theatre 2 its
+   own) and its own half to wait in, so Theatre 2's audience going home at 19:30 and house 1's arriving cross no one's path.
+   THE DOORS: each house's street doors open from 42 minutes before its curtain to the curtain and again for the going home; its
+   house doors and curtains from the house opening until just before the curtain, for the interval and for the going home
+   (only when the evening reaches each change: what he opens or shuts by hand stands until the next).
+   THE SOUND (made here, no recordings): the murmur before the show and at the interval (the seated talking, the people coming
+   in), hushed over ~3 s as the house goes down, and the applause at the songs' ends and the bows, each following the head count,
+   heard in its own house (THE BUILDING's level) and quietly in the lobby; the lobby's own crowd there. A context of its own,
+   made on the first click or key once there is an audience to hear.
+   AUDIENCE OR PRACTICE: the button beside the header's Line up acts on the house the camera is in (a practice: nobody, no crowd
+   sound, the doors left alone); Clear house empties this performance of it (the next performance has its people again).
+   MIDTOWN.house1.audience (and MIDTOWN.theatre2.audience) = { state, at(when), build(), practice(on), clear(), check(), sound,
+   seats, spec }. */
+// <h1-seats> house 1's seats measured off its scan: rows of [facing (degrees, 0 toward +z, the stage), the row's legroom floor y,
+// [x, z, cushion top y, …]] (x, z world metres in house 1; Theatre 2's moved HOUSE2.dx)
+const H1_SEATS = [[-0.5,1.77,[-2.11,-13.43,2.33,-1.68,-13.43,2.34,-1.23,-13.43,2.34,-0.79,-13.43,2.34,-0.36,-13.43,2.34,0.09,-13.43,2.35,0.53,-13.43,2.35,0.98,-13.43,2.35,1.43,-13.43,2.35,1.86,-13.4,2.35,2.31,-13.4,2.34]],[22.6,1.81,[-8.07,-12.2,2.36,-7.64,-12.38,2.36,-7.2,-12.57,2.37,-6.75,-12.76,2.38,-6.31,-12.95,2.39,-5.9,-13.09,2.38]],[-0.3,1.53,[-2.08,-12.62,2.04,-1.65,-12.62,2.05,-1.21,-12.62,2.05,-0.76,-12.62,2.05,-0.31,-12.62,2.05,0.12,-12.62,2.06,0.56,-12.62,2.06,1.01,-12.62,2.06,1.44,-12.59,2.06,1.89,-12.59,2.06,2.34,-12.59,2.05]],[-22.3,1.81,[6.21,-12.96,2.38,6.63,-12.79,2.37,7.08,-12.61,2.38,7.52,-12.43,2.38,7.97,-12.25,2.38,8.37,-12.06,2.35]],[-0.2,1.31,[-2.05,-11.81,1.8,-1.63,-11.84,1.82,-1.18,-11.84,1.82,-0.74,-11.81,1.82,-0.29,-11.81,1.82,0.14,-11.81,1.82,0.59,-11.81,1.82,1.02,-11.81,1.82,1.48,-11.81,1.82,1.91,-11.81,1.83,2.36,-11.81,1.82]],[23.2,1.54,[-8.25,-11.07,2.07,-7.82,-11.24,2.06,-7.43,-11.41,2.07,-7.02,-11.59,2.08,-6.61,-11.77,2.08,-6.2,-11.95,2.08,-5.82,-12.09,2.09]],[-21.6,1.54,[6.15,-12.07,2.13,6.58,-11.89,2.11,7.0,-11.72,2.1,7.39,-11.57,2.1,7.81,-11.41,2.1,8.24,-11.24,2.09,8.66,-11.06,2.09]],[-0.2,1.08,[-2.04,-11.0,1.58,-1.6,-11.03,1.59,-1.17,-11.0,1.59,-0.73,-11.0,1.59,-0.28,-11.0,1.59,0.15,-11.0,1.6,0.6,-11.0,1.6,1.04,-11.0,1.6,1.49,-11.0,1.6,1.94,-11.0,1.6,2.39,-10.98,1.59]],[23.6,1.31,[-7.85,-10.12,1.31,-7.55,-10.54,1.82,-7.14,-10.71,1.82,-6.74,-10.89,1.82,-6.35,-11.06,1.83,-5.94,-11.24,1.83,-5.56,-11.38,1.84]],[-21.7,1.31,[5.85,-11.34,1.85,6.26,-11.17,1.83,6.67,-11.01,1.82,7.08,-10.85,1.82,7.51,-10.68,1.81,7.92,-10.52,1.81,8.29,-10.36,1.81]],[23.7,1.07,[-6.99,-9.9,1.6,-6.6,-10.08,1.6,-6.18,-10.27,1.61,-5.77,-10.45,1.62,-5.37,-10.61,1.61]],[-0.4,0.83,[-1.96,-10.19,1.35,-1.47,-10.22,1.36,-1.0,-10.22,1.36,-0.55,-10.22,1.36,-0.09,-10.22,1.37,0.38,-10.22,1.37,0.84,-10.22,1.37,1.31,-10.22,1.37,1.76,-10.19,1.37,2.22,-10.16,1.37]],[-21.9,1.07,[5.63,-10.55,1.6,6.03,-10.4,1.59,6.45,-10.24,1.6,6.87,-10.07,1.59,7.25,-9.9,1.58]],[24.3,0.83,[-6.41,-9.18,1.33,-5.98,-9.38,1.32,-5.57,-9.56,1.33,-5.15,-9.75,1.34]],[-21.0,0.81,[5.45,-9.66,1.35,5.88,-9.54,1.34,6.32,-9.34,1.34,6.73,-9.21,1.34]],[-0.1,0.85,[-2.48,-9.17,1.26,-2.08,-9.17,1.26,-1.65,-9.17,1.26,-1.2,-9.17,1.26,-0.74,-9.17,1.26,-0.29,-9.17,1.26,0.15,-9.17,1.27,0.6,-9.17,1.27,1.05,-9.17,1.27,1.5,-9.17,1.27,1.96,-9.17,1.27,2.4,-9.17,1.27,2.85,-9.17,1.26]],[0.0,0.65,[-2.41,-8.35,1.18]],[0.0,0.68,[2.33,-8.31,1.21,2.78,-8.31,1.2]],[24.3,0.75,[-8.36,-7.3,1.26,-7.94,-7.51,1.27,-7.56,-7.68,1.27,-7.15,-7.87,1.28,-6.74,-8.06,1.27,-6.33,-8.24,1.28,-5.92,-8.43,1.28,-5.51,-8.61,1.27,-5.1,-8.79,1.28,-4.69,-8.98,1.28,-4.28,-9.13,1.28]],[-23.0,0.73,[4.62,-9.06,1.31,5.05,-8.89,1.32,5.47,-8.71,1.31,5.88,-8.55,1.3,6.3,-8.37,1.28,6.68,-8.2,1.28,7.1,-8.03,1.27,7.53,-7.85,1.26,7.93,-7.68,1.25,8.34,-7.5,1.24,8.73,-7.31,1.23]],[0.0,0.56,[-2.33,-7.5,1.1]],[0.0,0.58,[2.27,-7.55,1.14,2.72,-7.5,1.08]],[23.5,0.64,[-8.48,-6.38,1.18,-8.07,-6.58,1.19,-7.65,-6.76,1.19,-7.23,-6.95,1.19,-6.77,-7.14,1.19,-6.37,-7.35,1.19,-5.96,-7.53,1.19,-5.51,-7.7,1.19,-5.09,-7.87,1.19,-4.65,-8.06,1.19,-4.25,-8.21,1.19]],[-23.8,0.63,[4.56,-8.21,1.23,4.98,-8.05,1.23,5.4,-7.86,1.22,5.83,-7.68,1.21,6.24,-7.5,1.2,6.68,-7.3,1.19,7.12,-7.11,1.17,7.53,-6.93,1.16,7.97,-6.73,1.16,8.38,-6.56,1.15,8.77,-6.36,1.13]],[0.3,0.47,[-2.26,-6.71,1.01,-1.82,-6.74,1.02,-1.38,-6.74,1.02,-0.94,-6.74,1.02,-0.49,-6.74,1.02,-0.06,-6.74,1.03,0.4,-6.74,1.03,0.83,-6.74,1.03,1.28,-6.74,1.03,1.73,-6.74,1.03,2.17,-6.74,1.03,2.65,-6.74,1.02]],[23.4,0.55,[-8.34,-5.57,1.03,-7.93,-5.77,1.05,-7.5,-5.96,1.06,-7.09,-6.13,1.06,-6.65,-6.33,1.06,-6.22,-6.54,1.07,-5.81,-6.72,1.08,-5.36,-6.88,1.08,-4.95,-7.06,1.08,-4.5,-7.25,1.09,-4.09,-7.4,1.09]],[-23.9,0.53,[4.47,-7.32,1.09,4.89,-7.16,1.1,5.3,-6.97,1.09,5.74,-6.78,1.08,6.18,-6.58,1.08,6.59,-6.4,1.07,7.03,-6.21,1.06,7.44,-6.02,1.05,7.88,-5.83,1.05,8.29,-5.65,1.04,8.68,-5.45,1.03]],[0.3,0.38,[-2.25,-5.9,0.87,-1.79,-5.93,0.88,-1.36,-5.93,0.88,-0.91,-5.93,0.89,-0.47,-5.93,0.89,-0.03,-5.93,0.89,0.41,-5.93,0.89,0.86,-5.93,0.89,1.29,-5.93,0.9,1.75,-5.93,0.9,2.17,-5.93,0.9,2.58,-5.92,0.89]],[23.4,0.44,[-8.28,-4.71,0.91,-7.89,-4.91,0.93,-7.45,-5.1,0.93,-7.04,-5.28,0.94,-6.6,-5.47,0.94,-6.16,-5.66,0.95,-5.74,-5.84,0.95,-5.3,-6.03,0.95,-4.89,-6.21,0.96,-4.46,-6.42,0.96,-4.04,-6.55,0.97]],[-23.8,0.44,[4.33,-6.51,0.99,4.77,-6.35,1.0,5.19,-6.16,1.0,5.62,-5.97,0.98,6.03,-5.79,0.98,6.47,-5.59,0.97,6.88,-5.41,0.97,7.32,-5.22,0.96,7.76,-5.02,0.95,8.17,-4.84,0.94,8.56,-4.64,0.93]],[-0.3,0.29,[-2.14,-5.12,0.8,-1.69,-5.15,0.81,-1.24,-5.15,0.81,-0.78,-5.15,0.82,-0.31,-5.15,0.82,0.15,-5.15,0.82,0.62,-5.12,0.82,1.07,-5.12,0.82,1.53,-5.12,0.82,2.0,-5.12,0.82,2.48,-5.12,0.82]],[23.4,0.36,[-7.38,-4.25,0.84,-6.94,-4.42,0.85,-6.5,-4.61,0.85,-6.09,-4.79,0.86,-5.65,-4.98,0.86,-5.21,-5.17,0.87,-4.77,-5.36,0.87,-4.35,-5.54,0.88,-3.96,-5.72,0.88]],[-22.8,0.36,[4.23,-5.73,0.9,4.65,-5.54,0.89,5.1,-5.35,0.88,5.54,-5.17,0.88,5.95,-4.99,0.87,6.4,-4.8,0.86,6.84,-4.62,0.85,7.26,-4.47,0.85,7.66,-4.28,0.84]],[22.7,0.28,[-6.05,-3.97,0.79,-5.62,-4.15,0.78,-5.18,-4.33,0.79,-4.74,-4.51,0.8,-4.29,-4.7,0.8,-3.87,-4.89,0.8]],[-21.9,0.27,[4.17,-4.87,0.81,4.62,-4.7,0.79,5.06,-4.51,0.78,5.47,-4.34,0.78,5.92,-4.16,0.78,6.35,-4.0,0.76]],[-0.2,0.2,[-2.08,-4.33,0.71,-1.6,-4.34,0.72,-1.17,-4.34,0.72,-0.71,-4.34,0.72,-0.28,-4.34,0.72,0.17,-4.34,0.72,0.6,-4.34,0.73,1.05,-4.34,0.73,1.49,-4.31,0.72,1.94,-4.31,0.73]],[0.0,0.19,[2.44,-4.31,0.72]],[23.0,0.19,[-5.47,-3.32,0.66,-5.07,-3.52,0.66,-4.64,-3.69,0.66,-4.19,-3.87,0.67,-3.78,-4.05,0.68]],[-21.3,0.19,[4.09,-4.03,0.68,4.51,-3.88,0.66,4.94,-3.71,0.66,5.39,-3.53,0.65,5.82,-3.36,0.65]],[-0.2,0.11,[-2.04,-3.53,0.6,-1.61,-3.53,0.61,-1.18,-3.53,0.61,-0.73,-3.53,0.61,-0.29,-3.53,0.62,0.15,-3.53,0.62,0.59,-3.53,0.62,1.04,-3.53,0.62,1.49,-3.53,0.62,1.92,-3.53,0.63,2.37,-3.5,0.62]],[23.7,0.1,[-4.92,-2.67,0.59,-4.53,-2.85,0.58,-4.08,-3.04,0.59,-3.67,-3.22,0.6]],[-23.7,0.1,[3.96,-3.21,0.62,4.36,-3.04,0.61,4.8,-2.85,0.61,5.21,-2.67,0.61]],[-0.7,0.04,[-1.93,-2.78,0.52,-1.5,-2.75,0.53,-1.03,-2.75,0.54,-0.55,-2.75,0.54,-0.09,-2.75,0.54,0.38,-2.75,0.54,0.86,-2.75,0.55,1.32,-2.76,0.55,1.8,-2.75,0.55]],[0.0,0.04,[2.29,-2.72,0.53]],[22.7,0.02,[-4.41,-2.05,0.5,-3.98,-2.23,0.5,-3.58,-2.4,0.51]],[-23.1,0.02,[3.88,-2.4,0.54,4.3,-2.22,0.54,4.72,-2.04,0.55]]];
+// </h1-seats>
+const MDA_SPEC = {
+  pre: 45,                      // minutes before the curtain that a performance's people are planned from
+  arrive: [-40, -6],            // minutes: the first and the last arrival on Broadway (most between −32 and −10)
+  open: 30, streetOpen: 42,     // minutes before the curtain: the house doors open; the street doors
+  queueFor: 150,                // s after the house opens that a new arrival still waits at a spot (the queue at the doors)
+  inner: 0.85, walk: [1.05, 1.45],   // m/s: everyone's pace inside a house (the aisles, the rows); on Broadway and in the lobby, each their own
+  gap: 0.8, gapOut: 0.55,       // s between two people through one house door, going in and coming out
+  legroom: 0.335,               // m in front of a seat's middle: its row's legroom (the way along the row)
+  away: [32, 48], lane: [-1.2, -3.4],   // m along Broadway that people come from and go to; across the pavement (the street frame's w)
+  ways: { lobby: 0.36, out: 1.4 },       // m: a way's width to wander across (LIKE REAL PEOPLE): the lobby, the pavement; 0 in a house
+  grid: { house: 0.05, lobby: 0.1, rise: 0.26, room: 0.10, lobbyRoom: 0.3, lobbyY: [0.83, 0.91], spotRoom: 0.32, budget: 9000 },
+  spot: { step: 0.62, jit: 0.08, lane: 0.6 },
+  linger: { share: 0.6, dur: [150, 600], until: 3 },   // after the house opens: the share who stop in the lobby first, for how long (s), out of it by minutes before
+  interval: { share: 0.45, out: [12, 160], back: [70, 330], seated: 25 },   // the interval: the share out; up between these s after it starts; back from these s before its end; seated by this
+  leave: { spread: 300, delay: 15 },   // going home: up over this many s, the first this many s after the exit music starts (the bows' ovation)
+  kids: { matinee: 0.22, other: 0.06, sc: [0.70, 0.80] },
+  clap: { song: 1.2, after: 6, rise: 1.5, tail: 12, fade: 8 },
+  sound: { murmur: 1.0, applause: 0.45, lobby: 0.25, fade: 0.5 },
+};
+const MDA = { houses: {}, lobby: null, snd: null, lob: 0, ms: 0, built: false, frameWrapped: false };
+// ---- the seats of a house (dx: Theatre 2's), each re-measured on its own scan: { x, y, z, yaw, row, floor }
+function mdaSeats(dx) {
+  const seats = [], drop = [];
+  H1_SEATS.forEach(([deg, floor, flat], row) => {
+    const yaw = deg * Math.PI / 180;
+    for (let i = 0; i + 2 < flat.length; i += 3) {
+      const x = flat[i] + dx, z = flat[i + 1], y = flat[i + 2], h = rayDown(x, y + 0.3, z);
+      if (h === null || Math.abs(h - y) > 0.05) { drop.push([x, z]); continue; }
+      seats.push({ i: seats.length, x, y: h, z, yaw, row, floor, wx: x + Math.sin(yaw) * MDA_SPEC.legroom, wz: z + Math.cos(yaw) * MDA_SPEC.legroom });
+    }
+  });
+  return { seats, drop };
+}
+// ---- a height map of the walk's floor, a few rows a frame (G.row: how far it has got)
+function mdaGrid(x0, z0, x1, z1, cell, yTop) {
+  const nx = Math.round((x1 - x0) / cell) + 1, nz = Math.round((z1 - z0) / cell) + 1;
+  return { x0, z0, cell, nx, nz, yTop, h: new Float32Array(nx * nz).fill(NaN), row: 0, pass: null, fields: {} };
+}
+function mdaGridStep(G, budget) {
+  let n = 0;
+  while (G.row < G.nz && n < budget) {
+    const z = G.z0 + G.row * G.cell, o = G.row * G.nx;
+    for (let i = 0; i < G.nx; i++) { const y = rayDown(G.x0 + i * G.cell, G.yTop, z); G.h[o + i] = y === null ? NaN : y; }
+    n += G.nx; G.row++;
+  }
+  return G.row >= G.nz;
+}
+// fn() with the lobby's doors and the houses' curtains standing open (the grids see the floor through them, not their leaves'
+// tops), each put back as it was after
+function mdaOpen(fn) {
+  const L = [...DOORS.list.filter(e => /^(Theatre 2 )?house (right|left)$|street doors$/.test(e.name) && !/Van Wezel|Carol Morsani/.test(e.name)), ...CURTAINS.list], keep = L.map(e => [e, e.u]);
+  const put = (e, u) => { e.u = u; if (e.leaves) { e.angle = u * u * (3 - 2 * u) * DOORS.swing; for (const l of e.leaves) { l.rotation.y = -l.userData.s * e.angle; l.updateMatrixWorld(true); } } else curtainShape(e); };
+  for (const e of L) put(e, 1);
+  try { return fn(); } finally { for (const [e, u] of keep) put(e, u); }
+}
+const mdaCell = (G, x, z) => { const i = Math.round((x - G.x0) / G.cell), j = Math.round((z - G.z0) / G.cell); return i < 0 || j < 0 || i >= G.nx || j >= G.nz ? -1 : j * G.nx + i; };
+const mdaXZ = (G, c) => [G.x0 + (c % G.nx) * G.cell, G.z0 + Math.floor(c / G.nx) * G.cell];
+// walkable cells: a floor (ok(h)) with nothing within room m a rise higher (and no hole)
+function mdaPass(G, room, ok, rise = MDA_SPEC.grid.rise) {
+  const { nx, nz, h } = G, r = Math.ceil(room / G.cell - 1e-6), offs = [];
+  for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (a * a + b * b <= (room / G.cell) * (room / G.cell) + 1e-6) offs.push([a, b]);
+  const P = new Uint8Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const c = j * nx + i, y = h[c]; if (!(y === y) || !ok(y)) continue;
+    let fine = true;
+    for (const [a, b] of offs) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) { fine = false; break; } const q = h[jj * nx + ii]; if (!(q === q) || q > y + rise) { fine = false; break; } }
+    if (fine) P[c] = 1;
+  }
+  G.pass = P; return P;
+}
+// a nearby walkable cell (the nearest within m metres), or −1
+function mdaSnap(G, x, z, m = 0.4) {
+  const c0 = mdaCell(G, x, z); if (c0 >= 0 && G.pass[c0]) return c0;
+  const r = Math.ceil(m / G.cell), i0 = Math.round((x - G.x0) / G.cell), j0 = Math.round((z - G.z0) / G.cell);
+  let best = -1, bd = Infinity;
+  for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const i = i0 + a, j = j0 + b; if (i < 0 || j < 0 || i >= G.nx || j >= G.nz) continue; const c = j * G.nx + i, d = a * a + b * b; if (G.pass[c] && d < bd) { bd = d; best = c; } }
+  return bd <= (m / G.cell) * (m / G.cell) ? best : -1;
+}
+// the shortest ways from cell src to every walkable cell (8 neighbours, a move only within dh of a step): { d, prev }
+function mdaField(G, src, dh) {
+  const n = G.nx * G.nz, d = new Float32Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), nx = G.nx, h = G.h, P = G.pass;
+  const hk = new Float32Array(n * 2 + 16), hv = new Int32Array(n * 2 + 16); let hn = 0;
+  const push = (k, v) => { let i = hn++; while (i > 0) { const p = (i - 1) >> 1; if (hk[p] <= k) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = k; hv[i] = v; };
+  const pop = () => { const v = hv[0], k = hk[--hn], w = hv[hn]; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= hn) break; if (c + 1 < hn && hk[c + 1] < hk[c]) c++; if (hk[c] >= k) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; } hk[i] = k; hv[i] = w; return v; };
+  if (src < 0) return { d, prev };
+  d[src] = 0; push(0, src);
+  const N8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+  while (hn) {
+    const c = pop(), i = c % nx, j = (c - i) / nx, dc = d[c];
+    for (const [a, b, w] of N8) {
+      const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= nx || jj >= G.nz) continue;
+      const q = jj * nx + ii; if (!P[q] || Math.abs(h[q] - h[c]) > dh) continue;
+      if (a && b && (!P[j * nx + ii] || !P[jj * nx + i])) continue;   // (no corner cut)
+      const nd = dc + w; if (nd < d[q]) { d[q] = nd; prev[q] = c; push(nd, q); }
+    }
+  }
+  return { d, prev };
+}
+// straight from cell a to cell b on the grid: every cell under it walkable, each next one within dh of the last
+function mdaLOS(G, a, b, dh) {
+  const [ax, az] = mdaXZ(G, a), [bx, bz] = mdaXZ(G, b), L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / (G.cell * 0.5)));
+  let last = G.h[a];
+  for (let k = 1; k <= n; k++) { const c = mdaCell(G, ax + (bx - ax) * k / n, az + (bz - az) * k / n); if (c < 0 || !G.pass[c] || Math.abs(G.h[c] - last) > dh) return false; last = G.h[c]; }
+  return true;
+}
+// the way from cell c down field F to its source, pulled straight, as points [x, y, z, w] every ~step m (y the grid's floor)
+function mdaDescend(G, F, c, dh, w, step = 0.1) {
+  if (c < 0 || !(F.d[c] < Infinity)) return null;
+  const cells = []; for (let q = c, k = 0; q >= 0 && k < 100000; q = F.prev[q], k++) cells.push(q);
+  const keep = [cells[0]], n = cells.length; let a = 0;
+  while (a < n - 1) {                                        // pulled straight: from each kept cell, as far on as it sees (doubling, then halving back)
+    let ok = a + 1, step = 2;
+    while (a + step < n && mdaLOS(G, cells[a], cells[a + step], dh)) { ok = a + step; step *= 2; }
+    let lo = ok, hi = Math.min(n - 1, a + step); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (mdaLOS(G, cells[a], cells[m], dh)) lo = m; else hi = m; }
+    if (hi > lo && hi === n - 1 && mdaLOS(G, cells[a], cells[hi], dh)) lo = hi;
+    keep.push(cells[lo]); a = lo;
+  }
+  const out = [];
+  for (let k = 0; k < keep.length; k++) {
+    const [x, z] = mdaXZ(G, keep[k]);
+    if (k) { const [px, pz] = mdaXZ(G, keep[k - 1]), n = Math.max(1, Math.ceil(Math.hypot(x - px, z - pz) / step)); for (let s = 1; s < n; s++) { const xx = px + (x - px) * s / n, zz = pz + (z - pz) * s / n, q = mdaCell(G, xx, zz); out.push([xx, G.h[q], zz, w]); } }
+    out.push([x, G.h[keep[k]], z, w]);
+  }
+  return out;
+}
+// ---- THE LOBBY (shared): its grid and the fields to its four house doors and two street doors
+const MDA_LOBBY = { box: [-11.5, -25.8, 31.5, -15.15], door: -15.45, street: -21.95 };
+function mdaLobbyTargets() {
+  const t = {};
+  for (const e of DOORS.list) if (/^(Theatre 2 )?house (right|left)$/.test(e.name)) t['d:' + e.name] = [e.cx, MDA_LOBBY.door];
+  for (const d of STREET.lobbyDoors) t['s:' + d.name] = [d.x, MDA_LOBBY.street];
+  return t;
+}
+function mdaLobbyStep() {
+  let L = MDA.lobby;
+  if (!L) { const B = MDA_LOBBY.box; L = MDA.lobby = { G: mdaGrid(B[0], B[1], B[2], B[3], MDA_SPEC.grid.lobby, 2.75), ready: false, ms: 0 }; }
+  if (L.ready) return true;
+  const t0 = performance.now();
+  if (!mdaOpen(() => mdaGridStep(L.G, MDA_SPEC.grid.budget))) { L.ms += performance.now() - t0; return false; }
+  const [y0, y1] = MDA_SPEC.grid.lobbyY;
+  mdaPass(L.G, MDA_SPEC.grid.lobbyRoom, y => y >= y0 && y <= y1, 0.05);   // (the lobby is flat: anything 5 cm proud of it is in the way — the benches' rails)
+  L.targets = mdaLobbyTargets(); L.F = {};
+  for (const [k, [x, z]] of Object.entries(L.targets)) L.F[k] = mdaField(L.G, mdaSnap(L.G, x, z, 0.6), 0.06);
+  L.ready = true; L.ms += performance.now() - t0;
+  return true;
+}
+// a way in the lobby from (x, z) to target key (or, rev, from the target to (x, z)): points, or null
+function mdaLobbyWay(x, z, key, rev) {
+  const L = MDA.lobby, G = L.G, F = L.F[key]; if (!F) return null;
+  const pts = mdaDescend(G, F, mdaSnap(G, x, z, 0.8), 0.06, MDA_SPEC.ways.lobby, 0.25);
+  if (!pts) return null;
+  for (const q of pts) if (q[2] < -22.3) q[3] = MDA_SPEC.ways.out;   // (out on the pavement: wider)
+  return rev ? pts.reverse() : pts;
+}
+// ---- A HOUSE: its seats, its grid and fields, its ways, its bodies (built a slice a frame once wanted)
+function mdaHouseStep(H) {
+  const S = MDA_SPEC.grid;
+  if (H.ready) return true;
+  if (!H.t0) H.t0 = performance.now();
+  if (!mdaLobbyStep()) return false;
+  const t0 = performance.now();
+  if (!H.G) {
+    if (col.stale) buildCollider();
+    const s = mdaSeats(H.dx); H.seats = s.seats; H.drop = s.drop;
+    H.G = mdaGrid(-9.7 + H.dx, -13.6, 9.95 + H.dx, -1.4, S.house, 3.0);
+    H.ms += performance.now() - t0; return false;
+  }
+  if (!mdaOpen(() => mdaGridStep(H.G, S.budget))) { H.ms += performance.now() - t0; return false; }
+  mdaPass(H.G, S.room, y => y > -0.3 && y < 2.4);
+  // the house doors: each one's passage, from the lobby in front of its leaves to its mouth (the curtain), and its field
+  H.sides = H.doorNames.map((name, k) => {
+    const e = DOORS.list.find(q => q.name === name), x = e ? e.cx : H.dx + (k ? 4.43 : -4.17), c = mdaSnap(H.G, x, -13.25, 0.6);
+    const pass = []; for (let z = MDA_LOBBY.door; z <= -13.25 + 1e-6; z += 0.1) { const y = rayDown(x, LOBBY.floor + 1.0, z); pass.push([x, y ?? LOBBY.floor, z, 0]); }
+    return { k, name, x, curtain: name + ' curtain', mouth: c, pass, F: mdaField(H.G, c, S.rise) };
+  });
+  // every seat's way in: by the nearer door, through its passage, down the aisle and along its row to the legroom in front of it
+  H.reach = [];
+  for (const s of H.seats) {
+    const c = mdaSnap(H.G, s.wx, s.wz, 0.2); s.side = -1; s.way = null; if (c < 0) continue;
+    const D = H.sides.map(q => q.F.d[c] + q.pass.length * 0.1 / S.house), side = D[0] <= D[1] ? 0 : 1; if (!(D[side] < Infinity)) continue;
+    const g = mdaDescend(H.G, H.sides[side].F, c, S.rise, 0, 0.1); if (!g) continue;
+    s.side = side; s.way = vwAudPath([...H.sides[side].pass, ...g.reverse()]); s.wy = H.G.h[c]; H.reach.push(s.i);
+  }
+  // the waiting spots in the lobby (this house's half; for house 1 the bar's end too, for the interval), off the ways
+  const L = MDA.lobby, G = L.G, ways = [];
+  for (const sd of H.sides) { const w = mdaLobbyWay(H.streetX, MDA_LOBBY.street, 'd:' + sd.name); if (w) ways.push(w); }
+  for (const k of Object.keys(L.F)) if (k.startsWith('d:') && !H.doorNames.includes(k.slice(2))) { const other = k.slice(2).startsWith('Theatre 2') ? 20 : 0, w = mdaLobbyWay(other, MDA_LOBBY.street, k); if (w) ways.push(w); }
+  const near = (x, z) => ways.some(w => w.some(q => Math.hypot(q[0] - x, q[2] - z) < MDA_SPEC.spot.lane));
+  const room = (x, z) => { const r = Math.ceil(MDA_SPEC.grid.spotRoom / G.cell), c = mdaCell(G, x, z); if (c < 0 || !G.pass[c]) return false; const i0 = c % G.nx, j0 = (c - i0) / G.nx; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const i = i0 + a, j = j0 + b; if (i < 0 || j < 0 || i >= G.nx || j >= G.nz || !G.pass[j * G.nx + i]) return false; } return true; };
+  const jr = vwAudRng(H.seed + 3), sp = MDA_SPEC.spot, make = (x0, x1, z0, z1, kind) => {
+    const out = [];
+    for (let z = z0, row = 0; z <= z1 + 1e-6; z += sp.step * 0.87, row++) for (let x = x0 + (row % 2) * sp.step / 2; x <= x1 + 1e-6; x += sp.step) {
+      const xx = x + (jr() * 2 - 1) * sp.jit, zz = z + (jr() * 2 - 1) * sp.jit;
+      if (!room(xx, zz) || near(xx, zz)) continue;
+      const to = H.sides[Math.abs(xx - H.sides[0].x) < Math.abs(xx - H.sides[1].x) ? 0 : 1];
+      out.push({ x: xx, z: zz, y: G.h[mdaCell(G, xx, zz)], kind, yaw: Math.atan2(to.x - xx, MDA_LOBBY.door - zz) + (jr() - 0.5) * 2.2 });
+    }
+    return out;
+  };
+  H.spots = make(H.zone[0], H.zone[1], -21.6, -15.8, 'lobby');
+  H.spotsOut = make(H.streetX - 7, H.streetX + 7, -25.4, -23.0, 'out').filter(q => Math.abs(q.x - H.streetX) > 1.6);
+  H.spotsBar = H.bar ? make(H.bar[0], H.bar[1], -21.6, -15.8, 'bar') : [];
+  // the bodies
+  const group = new THREE.Group(); group.name = H.key + ' audience'; group.visible = false; scene.add(group);
+  const nMax = Math.min(H.reach.length, H.seats.length);
+  const meshes = vwAudMeshes(group, Math.max(1, nMax), H.seats.length);
+  for (const m of [...meshes.stand, ...meshes.seat]) m.name = m.name.replace(/^vw audience/, H.key + ' audience');
+  for (const m of meshes.seat) { vwLiveMat(m.material); const ob = m.material.onBeforeCompile; m.material.onBeforeCompile = (sh, r) => { ob(sh, r); for (const k of ['uClap', 'uStand', 'uTime', 'uLook', 'uPhone']) sh.uniforms[k] = H.U[k]; }; }
+  const z0 = new THREE.Matrix4().makeScale(0, 0, 0); for (const m of meshes.seat) { for (let i = 0; i < H.seats.length; i++) m.setMatrixAt(i, z0); m.instanceMatrix.needsUpdate = true; }
+  Object.assign(H, { group, stand: meshes.stand, seat: meshes.seat, ready: true, built: performance.now() - H.t0 });
+  H.ms += performance.now() - t0;
+  if (!MDA.frameWrapped && window.MIDTOWN && MIDTOWN.frame) { MDA.frameWrapped = true; const frame = MIDTOWN.frame; MIDTOWN.frame = () => { mdaTick(0); frame(); }; }   // (a synchronous frame poses the audiences first: captures from a hidden pane)
+  console.info(`${H.name} audience: ${H.seats.length} seats in ${new Set(H.seats.map(s => s.row)).size} rows (${H.drop.length} not found on its scan), ${H.reach.length} reached from its doors; ${H.spots.length} lobby spots, ${H.spotsOut.length} outside${H.spotsBar.length ? `, ${H.spotsBar.length} by the bar` : ''} · built in ${Math.round(H.ms)} ms of work over ${Math.round(performance.now() - H.t0)} ms`);
+  return true;
+}
+// ---- THE PERFORMANCE'S PEOPLE (planned once a performance, from its date's seed)
+function mdaSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+// door slots: each person's earliest moment at a door (e), in that order, a door taking one every gap s from t0 → their moments
+function mdaSlots(list, gap, t0) { const by = [[], []]; for (const q of list) by[q.side].push(q); for (const L of by) { L.sort((a, b) => a.e - b.e); let last = -Infinity; for (const q of L) { q.t = Math.max(q.e, t0, last + gap); last = q.t; } } }
+// Broadway's way to a house's street doors: from `dist` m east or west along the building line (w across the pavement), along it
+// to 4 m short, then over the plaza in front of the Midtown block to 1.1 m outside the doors (the lobby grid's from there)
+function mdaStreetLeg(H, dir, dist, w) {
+  const F = stBuilt.F, [ud] = F.uw(H.streetX, -22.9), pts = [];
+  for (const u of [ud + dir * dist, ud + dir * 4]) { const [x, z] = F.P(u, w); pts.push([x, rayDown(x, 2.0, z) ?? STREET.top, z, MDA_SPEC.ways.out]); }
+  pts.push([H.streetX, rayDown(H.streetX, 2.0, -23.6) ?? STREET.top, -23.6, MDA_SPEC.ways.out]);
+  return pts;
+}
+function mdaPlan(H, perf) {
+  const t0 = performance.now(), M = MDA_SPEC, rnd = vwAudRng(mdaSeed(perf.key)), E = H.events(perf), seats = H.seats;
+  const fill = Math.min(0.97, H.fill(perf)), kids = perf.matinee && (perf.dow === 0 || perf.dow === 6) ? M.kids.matinee : M.kids.other;
+  const sold = H.reach.slice(); for (let i = sold.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [sold[i], sold[j]] = [sold[j], sold[i]]; }
+  sold.length = Math.min(sold.length, Math.round(seats.length * fill));
+  const pick = a => a[Math.floor(rnd() * a.length)], wr = vwAudRng(mdaSeed(perf.key) + 5), [wl, ws] = VWA.ways.waves;
+  const people = sold.map(si => {
+    const kid = rnd() < kids, s = seats[si];
+    const u = rnd(), mb = u < 0.22 ? 30 + 10 * rnd() : u < 0.88 ? 10 + 22 * Math.pow(rnd(), 0.8) : -M.arrive[1] + 4 * rnd(), tA = -60 * Math.min(-M.arrive[0], Math.max(-M.arrive[1], mb));   // (minutes before: a few early, most 10–32, a few late)
+    return { seat: si, side: s.side, sc: kid ? M.kids.sc[0] + rnd() * (M.kids.sc[1] - M.kids.sc[0]) : 0.92 + rnd() * 0.15, kid, look: rnd() * 2 - 1, v: M.walk[0] + rnd() * (M.walk[1] - M.walk[0]),
+      cols: [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)], tA, dir: rnd() < 0.5 ? -1 : 1,
+      away: M.away[0] + rnd() * (M.away[1] - M.away[0]), w: M.lane[0] + rnd() * (M.lane[1] - M.lane[0]), u1: rnd(), u2: rnd(), u3: rnd(),
+      wav: [2 * Math.PI / (wl[0] + wr() * (wl[1] - wl[0])), wr() * 6.283, 2 * Math.PI / (ws[0] + wr() * (ws[1] - ws[0])), wr() * 6.283, wr() * 2 - 1, wr() * 6.283], seg: [], si: 0, sat: false };
+  });
+  const tOpen = -60 * M.open, inner = M.inner, free = { lobby: H.spots.slice(), out: H.spotsOut.slice(), bar: H.spotsBar.slice() }, used = new Set();
+  const spotFor = (p, kinds) => { for (const k of kinds) { const L = free[k]; if (!L.length) continue; const sd = H.sides[p.side]; let bi = -1, bd = Infinity; for (let n = 0; n < Math.min(L.length, 40); n++) { const j = Math.floor(rnd() * L.length), q = L[j], d = Math.hypot(q.x - sd.x, q.z - MDA_LOBBY.door) * (0.6 + 0.8 * rnd()); if (d < bd) { bd = d; bi = j; } } const q = L[bi]; L.splice(bi, 1); return q; } return null; };
+  const sk = 's:' + H.streetDoor;
+  // 1. ARRIVING: Broadway to the street doors; the early ones (the house not open yet, or its queue) wait at a spot of their own;
+  //    after that a share stop in the lobby a few minutes (at a spot free by then) before going in; the rest straight to their door
+  const ins = [], arr = [], release = new Map();
+  for (const p of people) {
+    const sd = H.sides[p.side], legs = mdaStreetLeg(H, p.dir, p.away, p.w);
+    const toDoor = mdaLobbyWay(legs[2][0], legs[2][2], 'd:' + sd.name);   // from the pavement in front, through the street doors, to the house door
+    if (!toDoor) { p.skip = true; continue; }
+    const streetIn = toDoor.findIndex(q => q[2] > -22.0);
+    arr.push({ p, legs, toDoor, tIn: p.tA + vwAudPath([...legs, ...toDoor.slice(0, Math.max(2, streetIn))]).len / p.v });
+  }
+  arr.sort((a, b) => a.tIn - b.tIn);
+  const spotAt = (p, kinds, t) => {
+    const sd = H.sides[p.side];
+    for (const k of kinds) {
+      const L = (k === 'out' ? H.spotsOut : H.spots).filter(q => !(release.get(q) > t)); if (!L.length) continue;
+      let best = null, bd = Infinity;
+      for (let n = 0; n < Math.min(L.length, 40); n++) { const q = L[Math.floor(rnd() * L.length)], d = Math.hypot(q.x - sd.x, q.z - MDA_LOBBY.door) * (0.6 + 0.8 * rnd()); if (d < bd) { bd = d; best = q; } }
+      return best;
+    }
+    return null;
+  };
+  for (const r of arr) {
+    const p = r.p, sd = H.sides[p.side], legs = r.legs, early = r.tIn < tOpen + M.queueFor, linger = !early && p.u3 < M.linger.share && r.tIn < -60 * M.linger.until - 60;
+    const spot = early || linger ? spotAt(p, early ? ['lobby', 'out'] : ['lobby'], r.tIn) : null;
+    if (spot) {
+      const A = spot.kind === 'out' ? vwAudPath([legs[0], legs[1], [spot.x, spot.y, spot.z, MDA_SPEC.ways.out]])   // along Broadway to a spot outside (the lobby full)
+        : vwAudPath([...legs, ...(mdaLobbyWay(legs[2][0], legs[2][2], sk) || []), ...(mdaLobbyWay(spot.x, spot.z, sk, true) || [])]);   // Broadway, in through the street doors, to the spot
+      const B = vwAudPath(mdaLobbyWay(spot.x, spot.z, 'd:' + sd.name) || [[spot.x, spot.y, spot.z, 0]]), tSpot = p.tA + A.len / p.v;
+      const go = early ? Math.max(tSpot + 3, tOpen) : Math.max(tSpot + 20, Math.min(tSpot + M.linger.dur[0] + p.u2 * (M.linger.dur[1] - M.linger.dur[0]), -60 * M.linger.until));
+      release.set(spot, early ? tOpen + M.queueFor + 120 : go + 40);
+      p.spot = spot; p.wayIn = { A, B, tSpot }; ins.push({ p, side: p.side, e: go + B.len / p.v });
+      continue;
+    }
+    const A = vwAudPath([...legs, ...r.toDoor]); p.wayIn = { A, B: null }; ins.push({ p, side: p.side, e: p.tA + A.len / p.v });
+  }
+  mdaSlots(ins, M.gap, tOpen + 2);
+  for (const q of ins) {
+    const p = q.p, s = seats[p.seat], W = p.wayIn, I = s.way;
+    if (W.B) {   // to a spot, waiting, then to the door at its slot
+      const dep = q.t - W.B.len / p.v;
+      p.seg.push({ a: p.tA, b: W.tSpot, k: 0, P: W.A }, { a: W.tSpot, b: dep, k: 1, x: p.spot.x, y: p.spot.y, z: p.spot.z, yaw: p.spot.yaw + p.look * 0.4 }, { a: dep, b: q.t, k: 0, P: W.B });
+    } else {
+      const reach = p.tA + W.A.len / p.v, end = W.A.p.length / 3 - 1;
+      if (q.t - reach > 0.5) { const at = vwAudAt(W.A, W.A.len, {}); p.seg.push({ a: p.tA, b: reach, k: 0, P: W.A }, { a: reach, b: q.t, k: 1, x: at.x, y: at.y, z: at.z, yaw: at.yaw }); }   // (held a moment at the door: the queue)
+      else p.seg.push({ a: p.tA, b: q.t, k: 0, P: W.A });
+    }
+    p.tSeat = q.t + I.len / inner;
+    p.seg.push({ a: q.t, b: p.tSeat, k: 0, P: I });
+  }
+  for (const p of people) delete p.wayIn;
+  const live = people.filter(p => !p.skip);
+  // 2. THE INTERVALS: a share out to the lobby (and the bar), back before it ends — a door at a time each way
+  for (const [i0, i1] of E.intervals) {
+    const outs = [], backs = [], IM = M.interval;
+    for (const p of live) {
+      if (vwaHash(p.seat * 7 + 3 + Math.round(i0)) > IM.share) continue;
+      const s = seats[p.seat], sd = H.sides[p.side], spot = spotFor(p, p.u3 < 0.4 && free.bar.length ? ['bar', 'lobby'] : ['lobby', 'bar']); if (!spot) continue;
+      const toSpot = mdaLobbyWay(spot.x, spot.z, 'd:' + sd.name, true); if (!toSpot) continue;
+      const B = vwAudPath(toSpot), Bb = vwAudPath([...toSpot].reverse()), IR = vwAudPath(vwAudPts(s.way).reverse());
+      const e = i0 + IM.out[0] + p.u1 * (IM.out[1] - IM.out[0]) + IR.len / inner;
+      const q = { p, side: p.side, e, spot, B, Bb, IR }; outs.push(q);
+    }
+    mdaSlots(outs, M.gapOut, i0 + 4);
+    for (const q of outs) { const back = i1 - (M.interval.back[0] + q.p.u2 * (M.interval.back[1] - M.interval.back[0])); q.reach = q.t + q.B.len / q.p.v; backs.push({ p: q.p, side: q.side, e: Math.max(back, q.reach + 20) + q.Bb.len / q.p.v, q }); }
+    mdaSlots(backs, M.gap, i0 + 60);
+    for (const b of backs) {
+      const q = b.q, p = q.p, s = seats[p.seat], up = q.t - q.IR.len / inner, dep = b.t - q.Bb.len / p.v, sit = b.t + s.way.len / inner;
+      if (sit > i1 - M.interval.seated || dep < q.reach) { free[q.spot.kind].push(q.spot); continue; }   // (no time for it: stays in)
+      p.seg.push({ a: up, b: q.t, k: 0, P: q.IR }, { a: q.t, b: q.reach, k: 0, P: q.B }, { a: q.reach, b: dep, k: 1, x: q.spot.x, y: q.spot.y, z: q.spot.z, yaw: q.spot.yaw + p.look * 0.5 }, { a: dep, b: b.t, k: 0, P: q.Bb }, { a: b.t, b: sit, k: 0, P: s.way });
+      free[q.spot.kind].push(q.spot);
+    }
+  }
+  // 3. GOING HOME: from the exit music (Theatre 2: after its last song), each up in their own time, out a door at a time, through
+  //    the lobby, out of their street doors and away along Broadway
+  const outs = [];
+  for (const p of live) {
+    const s = seats[p.seat], sd = H.sides[p.side], IR = vwAudPath(vwAudPts(s.way).reverse());
+    const legs = mdaStreetLeg(H, p.dir * (p.u2 < 0.7 ? 1 : -1), p.away, p.w), lob = mdaLobbyWay(legs[2][0], legs[2][2], 'd:' + sd.name, true);
+    if (!lob) continue;
+    const Out = vwAudPath([...lob, ...[...legs].reverse()]);
+    outs.push({ p, side: p.side, e: E.leave + M.leave.delay + p.u1 * M.leave.spread + IR.len / inner, IR, Out });
+  }
+  mdaSlots(outs, M.gapOut, E.leave + 2);
+  for (const q of outs) { const p = q.p, up = q.t - q.IR.len / inner; p.tUp = up; p.seg.push({ a: up, b: q.t, k: 0, P: q.IR }, { a: q.t, b: q.t + q.Out.len / p.v, k: 0, P: q.Out }); }
+  // the seated spans between the walks
+  for (const p of live) {
+    p.seg.sort((a, b) => a.a - b.a);
+    const S2 = []; for (let k = 0; k < p.seg.length; k++) { S2.push(p.seg[k]); const nx = p.seg[k + 1]; if (nx && p.seg[k].P === seats[p.seat].way && nx.a > p.seg[k].b) S2.push({ a: p.seg[k].b, b: nx.a, k: 2 }); }
+    p.seg = S2; const last = p.seg[p.seg.length - 1]; if (last && last.P === seats[p.seat].way) p.seg.push({ a: last.b, b: Infinity, k: 2 });   // (no way home planned: seated on)
+  }
+  const late = live.filter(p => !(p.tSeat <= -120)).length;
+  const plan = { key: perf.key, perf, E, people: live, sold: live.length, fill, kids, late, spots: { lobby: H.spots.length - free.lobby.length, out: H.spotsOut.length - free.out.length }, ms: performance.now() - t0 };
+  return plan;
+}
+// ---- WHERE EVERYONE IS at second t of the performance (from its curtain): pure in t
+const MDA_O = { x: 0, y: 0, z: 0, yaw: 0, w: 0 };
+function mdaWhere(p, t) {
+  const S = p.seg; if (!S.length || t < S[0].a) return null;
+  let k = Math.min(p.si, S.length - 1); while (k > 0 && t < S[k].a) k--; while (k < S.length - 1 && t >= S[k].b) k++;
+  p.si = k; const g = S[k]; if (t >= g.b) return null;   // gone home
+  return g;
+}
+const mdaZone = z => z < -22.3 ? 'out' : z < -15.1 ? 'lobby' : 'house';
+function mdaCounts(H, plan, t) {
+  const c = { seated: 0, house: 0, lobby: 0, out: 0, notYet: 0, gone: 0, sold: plan ? plan.sold : 0 };
+  if (!plan) return c;
+  for (const p of plan.people) {
+    const g = mdaWhere(p, t);
+    if (!g) { if (t < p.seg[0].a) c.notYet++; else c.gone++; continue; }
+    if (g.k === 2) { c.seated++; continue; }
+    const z = g.k === 1 ? g.z : (vwAudAt(g.P, Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len), MDA_O), MDA_O.z);
+    c[mdaZone(z)]++;
+  }
+  return c;
+}
+// ---- the performance in a house at game-clock ms (null between performances)
+function mdaPerf(H, ms) {
+  const P = H.perfAt(ms); if (!P) return null;
+  P.key = `${H.key}|${urcDate(ms)}|${Math.round(P.C)}`;
+  return P;
+}
+// ---- THE FRAME: the clock, the plan, the bodies, the house alive, the doors, the sound
+const mdaM = new THREE.Matrix4(), mdaM2 = new THREE.Matrix4(), mdaV = new THREE.Vector3(), mdaQ = new THREE.Quaternion(), mdaS = new THREE.Vector3(), mdaY = new THREE.Vector3(0, 1, 0), mdaX = new THREE.Vector3(1, 0, 0), mdaC = new THREE.Color();
+function mdaVisible(H) {
+  const p = camera.position, w = BLD.where || bldWhere(p.x, p.y, p.z);
+  if (w === 'h1' || w === 't2' || w === 'lobby') return true;
+  return w === 'street' && p.x > -70 && p.x < 72 && p.z < -22.3 && p.z > -60;   // Broadway in front of the Midtown block
+}
+function mdaPose(H, t) {
+  const plan = H.plan, [body, head, hair, legL, legR] = H.stand, Z = mdaM.makeScale(0, 0, 0);
+  let n = 0, seatsMoved = false;
+  const put = (p, x, y, z, yaw, swing, walked) => {
+    const bob = swing ? 0.018 * Math.abs(Math.sin(walked * Math.PI / 0.65)) : 0;
+    mdaM.compose(mdaV.set(x, y + bob, z), mdaQ.setFromAxisAngle(mdaY, yaw), mdaS.setScalar(p.sc));
+    body.setMatrixAt(n, mdaM); head.setMatrixAt(n, mdaM); hair.setMatrixAt(n, mdaM);
+    const a = swing ? 0.42 * Math.sin(walked * Math.PI / 0.65) : 0;
+    for (const [mesh, sx, k] of [[legL, 0.095, 1], [legR, -0.095, -1]]) { mdaM2.makeRotationAxis(mdaX, k * a).setPosition(sx, 0.86, 0); mesh.setMatrixAt(n, mdaM2.premultiply(mdaM)); }
+    for (const [mesh, ci] of [[body, 0], [head, 2], [hair, 3], [legL, 1], [legR, 1]]) mesh.setColorAt(n, mdaC.setHex(p.cols[ci]));
+    n++;
+  };
+  const on = plan && !H.practice && H.cleared !== plan.key;
+  for (const p of plan ? plan.people : []) {
+    const g = on ? mdaWhere(p, t) : null, sat = !!g && g.k === 2;
+    if (sat !== p.sat) {
+      p.sat = sat; seatsMoved = true;
+      const s = H.seats[p.seat];
+      if (sat) mdaM.compose(mdaV.set(s.x, s.y, s.z), mdaQ.setFromAxisAngle(mdaY, s.yaw), mdaS.setScalar(p.sc)); else mdaM.makeScale(0, 0, 0);
+      for (const m of H.seat) m.setMatrixAt(p.seat, mdaM);
+      if (sat) H.seat.forEach((m, k) => m.setColorAt(p.seat, mdaC.setHex(p.cols[k])));
+    }
+    if (!g || g.k === 2) continue;
+    if (g.k === 1) { put(p, g.x, g.y, g.z, g.yaw, false, 0); continue; }
+    const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len);
+    vwAudPlace(g.P, s, vwAudLat(p, s), MDA_O); put(p, MDA_O.x, MDA_O.y, MDA_O.z, MDA_O.yaw, true, s);
+  }
+  if (seatsMoved) for (const m of H.seat) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  const was = H.standing; H.standing = n;
+  for (const m of H.stand) { m.count = n; if (n || was) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+  return seatsMoved || n > 0 || was > 0;
+}
+// everyone of a plan out of their seats (a plan let go, a check's own)
+function mdaUnseat(H, plan) {
+  if (!plan || !H.seat) return;
+  let any = false; for (const p of plan.people) if (p.sat) { p.sat = false; any = true; for (const m of H.seat) m.setMatrixAt(p.seat, mdaM.makeScale(0, 0, 0)); }
+  for (const p of plan.people) p.si = 0;
+  if (any) for (const m of H.seat) m.instanceMatrix.needsUpdate = true;
+}
+// the house alive: clapping at the songs' ends and the bows, standing for the ovation, heads to the action (each house's uniforms)
+function mdaAlive(H, t) {
+  const U = H.U, lv = H.alive(t);
+  U.uTime.value = performance.now() / 1000 % 1000; U.uClap.value = lv.clap; U.uStand.value = lv.stand; U.uPhone.value = 0;
+  if (!H.lookAt || performance.now() - H.lookAt > 500) { H.lookAt = performance.now(); const L = H.look(); if (L) U.uLook.value.set(L[0], L[1], L[2]); }
+  return lv;
+}
+function mdaLevels(H) {
+  const k = houseMats.length ? THREE.MathUtils.clamp(houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r), 0.08, 1) : 1;
+  const out = stBuilt && stWhere(camera.position) === 'street' ? 1 - 0.45 * (stBuilt.k || 0) : 1;
+  let ch = false;
+  for (const m of H.seat) if (Math.abs(m.material.color.r - k) > 1e-3) { m.material.color.setScalar(k); ch = true; }
+  for (const m of H.stand) if (Math.abs(m.material.color.r - out) > 1e-3) { m.material.color.setScalar(out); ch = true; }
+  return ch;
+}
+// THE DOORS by the evening: each change only as the evening reaches it (or a landing puts it there)
+function mdaDoors(H, t, perf, landed) {
+  if (H.practice) return;
+  const E = H.events(perf), M = MDA_SPEC, inside = (a, b) => t >= a && t < b;
+  const street = inside(-60 * M.streetOpen, 60) || inside(E.leave - 10, E.out);
+  const house = inside(-60 * M.open, -15) || E.intervals.some(([a, b]) => inside(a, b - 25)) || inside(E.leave - 5, E.out - 60);
+  const want = `${+street}${+house}`;
+  if (want === H.doorWant && !landed) return;
+  H.doorWant = want;
+  for (const e of DOORS.list) { if (e.name === H.streetDoor) e.want = street ? 1 : 0; else if (H.doorNames.includes(e.name)) e.want = house ? 1 : 0; }
+  for (const c of CURTAINS.list) if (H.doorNames.some(n => c.name === n + ' curtain')) c.want = house ? 1 : 0;
+  requestRender();
+}
+function mdaHouseTick(H, dt) {
+  if (!H.avail()) { if (H.group && H.group.visible) { H.group.visible = false; return true; } return false; }
+  const vis = mdaVisible(H);
+  if (!H.ready) { if (vis && H.wanted() && ready && (H.since += dt) >= 2.0) mdaHouseStep(H); return false; }
+  if (!vis) { if (H.group.visible) { H.group.visible = false; return true; } H.counts = null; return false; }
+  const ms = H.now(), perf = mdaPerf(H, ms);
+  let moved = false;
+  if (!perf) { if (H.plan) { mdaUnseat(H, H.plan); H.plan = null; moved = true; } if (H.group.visible) { H.group.visible = false; moved = true; } H.counts = mdaCounts(H, null, 0); H.t = null; return moved; }
+  const fresh = !H.plan || H.plan.key !== perf.key;
+  if (fresh) { mdaUnseat(H, H.plan); H.plan = mdaPlan(H, perf); }
+  const t = perf.P, jumped = fresh || H.t === null || Math.abs(t - H.t - dt) > 5;
+  H.t = t;
+  mdaDoors(H, t, perf, jumped);
+  if (!H.group.visible) { H.group.visible = true; moved = true; }
+  moved = mdaPose(H, t) || moved;
+  const lv = mdaAlive(H, t); if (lv.clap > 0 || lv.stand > 0) moved = true;
+  moved = mdaLevels(H) || moved;
+  if ((H.countT -= dt) <= 0 || jumped) { H.countT = 0.25; H.counts = H.practice || H.cleared === perf.key ? mdaCounts(H, null, 0) : mdaCounts(H, H.plan, t); }
+  return moved;
+}
+function mdaTick(dt) {
+  const t0 = performance.now(); let moved = false;
+  if (!ready || typeof WCLK === 'undefined' || !WCLK.ready) return false;
+  for (const H of Object.values(MDA.houses)) moved = mdaHouseTick(H, dt) || moved;
+  try { mdaSound(dt); } catch (e) { if (!MDA.sndFailed) { MDA.sndFailed = true; console.warn('midtown audiences: no crowd sound —', e && (e.message || e)); } }
+  mdaUI();
+  const ms = performance.now() - t0; MDA.ms = MDA.ms ? MDA.ms * 0.95 + ms * 0.05 : ms;
+  return moved;
+}
+{ const lxPanelTickMDA = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickMDA(dt); let b = false; try { b = mdaTick(dt); } catch (e) { if (!MDA.failed) { MDA.failed = true; console.error('midtown audiences: failed —', e); } } return a || b; }; }
+// ---- THE SOUND (made in code): the murmur and the applause, each house's from its own head count, heard in its own house
+function mdaSound(dt) {
+  const houses = Object.values(MDA.houses).filter(H => H.ready && H.plan);
+  const lobTarget = BLD.where === 'lobby' ? 1 : 0, k = Math.min(1, dt / MDA_SPEC.sound.fade); MDA.lob += Math.max(-k, Math.min(k, lobTarget - MDA.lob));
+  if (!houses.length) return;
+  let S = MDA.snd;
+  if (!S) {
+    if (!MDA.sndForce && !(navigator.userActivation && navigator.userActivation.hasBeenActive)) return;   // (no context before a click: no "not allowed to start" warning)
+    if (!window.AudioContext || typeof OfflineAudioContext !== 'function') return;
+    S = MDA.snd = { ctx: new AudioContext({ latencyHint: 'playback' }), h: {}, made: false };
+    S.out = S.ctx.createGain(); S.out.connect(S.ctx.destination);
+    const B = typeof SOP !== 'undefined' && SOP.babble ? Promise.resolve(SOP.babble) : Promise.all([sopBabble(4, 8, 111, false, 0.08), sopBabble(22, 8, 222, true, 0.1)]).then(([few, many]) => ({ few, many }));
+    B.then(b => { S.buf = { few: b.few, many: b.many, apl: (typeof APL !== 'undefined' && APL.buf) || vwApplauseBuffer(new OfflineAudioContext(2, 1, 44100)) }; mdaSoundSources(S); }, e => console.info('midtown audiences: no crowd voices —', e && (e.message || e.name)));
+  }
+  if (S.ctx.state === 'suspended' && navigator.userActivation && navigator.userActivation.isActive) S.ctx.resume().catch(() => {});
+  if (!S.made) return;
+  const vol = typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1, now = S.ctx.currentTime, Sp = MDA_SPEC.sound;
+  for (const H of houses) {
+    const N = S.h[H.key]; if (!N) continue;
+    const c = H.counts || { seated: 0, house: 0, lobby: 0 }, off = H.practice || !H.plan || H.cleared === H.plan.key, lv = bldLevel(H.where), lob = MDA.lob * (H.lobbySide() ? 1 : 0.5);
+    const talk = off || H.t === null ? 0 : H.talk(H.t), hall = c.seated * talk + c.house, apl = off || H.t === null ? 0 : H.alive(H.t).clap;
+    const share = H.plan.sold ? c.seated / H.plan.sold : 0;
+    const many = off ? 0 : vol * Sp.murmur * (lv * sopMany(hall) + lob * (Sp.lobby * sopMany(hall) + 0.8 * sopMany(c.lobby)) + 0.15 * lv * sopMany(c.lobby));
+    const few = off ? 0 : vol * Sp.murmur * (lv * sopFew(hall) + lob * sopFew(c.lobby));
+    const ap = off ? 0 : vol * Sp.applause * apl * Math.sqrt(share) * (lv + 0.15 * lob);
+    N.want = { many, few, apl: ap, talk };
+    N.many.gain.setTargetAtTime(many, now, 0.9); N.few.gain.setTargetAtTime(few, now, 0.9); N.apl.gain.setTargetAtTime(ap, now, 0.2);
+    N.lp.frequency.setTargetAtTime(lv > 0.5 ? 9000 : 1400 + 7600 * lv, now, 0.2);
+  }
+}
+function mdaSoundSources(S) {
+  const ctx = S.ctx, src = buf => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, Math.random() * buf.duration); return s; };
+  const many = src(S.buf.many), few = src(S.buf.few), apl = src(S.buf.apl);
+  for (const key of ['h1', 't2']) {
+    const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; }, lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; lp.connect(S.out);
+    const N = S.h[key] = { many: g(0), few: g(0), apl: g(0), lp, want: null };
+    many.connect(N.many); few.connect(N.few); apl.connect(N.apl); N.many.connect(lp); N.few.connect(lp); N.apl.connect(lp);
+  }
+  S.made = true;
+}
+// ---- AUDIENCE OR PRACTICE, and CLEAR HOUSE: the header's two buttons, for the house the camera is in
+function mdaHere() {
+  const w = BLD.where, p = camera.position, H = MDA.houses;
+  if (w === 'h1' && H.h1) return H.h1;
+  if (w === 't2' && H.t2) return H.t2;
+  if (w === 'lobby' || (w === 'street' && p.x > -70 && p.x < 72 && p.z < -22.3)) return (p.x < HOUSE2.dx / 2 ? H.h1 : H.t2) || H.h1 || H.t2 || null;
+  return null;
+}
+function mdaUI() {
+  let b = document.getElementById('mda-aud'), c = document.getElementById('mda-clear');
+  if (!b) {
+    if (!Object.values(MDA.houses).some(H => H.avail() && H.ready)) return;   // (no audience on this page yet: no buttons)
+    const after = document.getElementById('vw-aud-speed') || document.getElementById('vw-audience'); if (!after) return;
+    b = document.createElement('button'); b.id = 'mda-aud'; b.type = 'button'; b.hidden = true;
+    b.addEventListener('click', () => { const H = mdaHere(); if (H) { mdaPractice(H, !H.practice); mdaUI(); } });
+    c = document.createElement('button'); c.id = 'mda-clear'; c.type = 'button'; c.hidden = true; c.textContent = 'Clear house';
+    c.addEventListener('click', () => { const H = mdaHere(); if (H) { mdaClear(H); mdaUI(); } });
+    after.after(b); b.after(c);
+  }
+  const H = mdaHere(), show = !!H && H.avail() && H.ready;
+  if (b.hidden === show) { b.hidden = !show; c.hidden = !show; }
+  if (!show) return;
+  const t = `${H.short}: ${H.practice ? 'practice' : 'audience'}`;
+  if (b.textContent !== t) { b.textContent = t; b.setAttribute('aria-pressed', String(!H.practice)); b.title = H.practice ? `A practice in ${H.name}: nobody comes in and the crowd is silent. Click to have its audience again` : `${H.name}'s audience comes and goes by the clock. Click for a practice: nobody in, no crowd sound`; }
+  const cl = !!H.plan && H.cleared === H.plan.key; c.disabled = cl || H.practice || !H.plan; c.title = cl ? `${H.name} is cleared until its next performance` : `Send ${H.name}'s audience home: the house empty until its next performance`;
+}
+function mdaPractice(H, on) { H.practice = !!on; H.doorWant = null; requestRender(); return mdaState(H); }
+function mdaClear(H) { if (H.plan) H.cleared = H.plan.key; requestRender(); return mdaState(H); }
+// ---- the API, the check
+function mdaState(H) {
+  const perf = H.ready ? mdaPerf(H, H.now()) : null, plan = H.plan && perf && H.plan.key === perf.key ? H.plan : null;
+  const c = plan && !H.practice && H.cleared !== plan.key ? mdaCounts(H, plan, perf.P) : mdaCounts(H, null, 0);
+  return { built: !!H.ready, practice: H.practice, cleared: !!(plan && H.cleared === plan.key), seats: H.seats ? H.seats.length : 0, reached: H.reach ? H.reach.length : 0,
+    performance: perf ? { curtain: urcClock(perf.C), at: +(perf.P / 60).toFixed(2), matinee: !!perf.matinee } : null, sold: plan ? plan.sold : 0, fill: plan ? +plan.fill.toFixed(3) : null, children: plan ? plan.people.filter(p => p.kid).length : 0,
+    ...c, standing: H.standing || 0, shown: !!(H.group && H.group.visible), sound: MDA.snd && MDA.snd.h[H.key] ? MDA.snd.h[H.key].want : null, ms: +MDA.ms.toFixed(3), planMs: plan ? +plan.ms.toFixed(1) : null };
+}
+// the counts at a game time (ms, 'HH:MM' or an ISO time): pure, nothing moved
+function mdaAt(H, when) {
+  if (!H.ready) mdaBuildNow(H);
+  const ms = hsMs(when), perf = mdaPerf(H, ms); if (!perf) return { clock: urcClock(urcMin(ms)), performance: null, ...mdaCounts(H, null, 0) };
+  const plan = H.plan && H.plan.key === perf.key ? H.plan : mdaPlan(H, perf);
+  return { clock: urcClock(urcMin(ms)), performance: urcClock(perf.C), at: +(perf.P / 60).toFixed(2), ...mdaCounts(H, plan, perf.P) };
+}
+function mdaBuildNow(H) { let n = 0; while (!H.ready && n++ < 2000) mdaHouseStep(H); return H.ready; }
+function mdaCheck(H) {
+  if (!H.avail()) return { pass: true, none: true, summary: `${H.name} audience: not on this page` };
+  if (!mdaBuildNow(H)) return { pass: false, summary: `${H.name} audience: not built` };
+  const t0 = performance.now(), fails = [], notes = [], line = (ok, s) => { if (!ok) fails.push(s); notes.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  const S = H.seats, M = MDA_SPEC;
+  // 1. the seats: on the scan, a seat back behind each, none on top of another
+  let on = 0, back = 0, close = 0;
+  for (const s of S) {
+    const h = rayDown(s.x, s.y + 0.3, s.z); if (h !== null && Math.abs(h - s.y) < 0.04) on++;
+    if ([0.18, 0.22, 0.26, 0.30].some(d => { const b = rayDown(s.x - Math.sin(s.yaw) * d, s.y + 0.9, s.z - Math.cos(s.yaw) * d); return b !== null && b > s.y + 0.1; })) back++;
+  }
+  for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) if (Math.hypot(S[i].x - S[j].x, S[i].z - S[j].z) < 0.3) close++;
+  line(on === S.length && back >= S.length * 0.97 && !close, `${S.length} seats in ${new Set(S.map(s => s.row)).size} rows: ${on} on their cushions (re-measured), ${back} with a seat back behind, ${close} pairs nearer than 0.3 m`);
+  line(H.reach.length >= S.length * 0.95, `${H.reach.length} / ${S.length} seats reached from the house doors (the rest not sold)`);
+  // 2. the ways: every seat's, and a sample of the lobby's and Broadway's — straight runs at a knee, the waist and the chest, the doors
+  //    and curtains open as they are when people pass; the floor under every point
+  const keep = [...DOORS.list, ...CURTAINS.list].map(e => [e, e.u, e.want]);
+  const snap = (e, u) => { e.u = e.want = u; if (e.leaves) { e.angle = u * u * (3 - 2 * u) * DOORS.swing; for (const l of e.leaves) { l.rotation.y = -l.userData.s * e.angle; l.updateMatrixWorld(true); } } };
+  for (const e of DOORS.list) if (e.name === H.streetDoor || H.doorNames.includes(e.name)) snap(e, 1);
+  for (const c of CURTAINS.list) if (H.doorNames.some(n => c.name === n + ' curtain')) { c.want = c.u = 1; curtainShape(c); }
+  let segs = 0, cross = 0, off = 0, worst = 0; const bad = [];
+  const test = (name, P) => {
+    for (let i = 1; i < P.n; i++) {
+      const ax = P.p[i * 3 - 3], ay = P.p[i * 3 - 2], az = P.p[i * 3 - 1], bx = P.p[i * 3], by = P.p[i * 3 + 1], bz = P.p[i * 3 + 2], L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue;
+      segs++; const y = Math.max(ay, by);
+      if ([0.5, 0.9, 1.3].some(hh => rayH(ax, y + hh, az, (bx - ax) / L, (bz - az) / L, L) < L)) { cross++; if (bad.length < 6) bad.push(`${name} (${ax.toFixed(2)}, ${ay.toFixed(2)}, ${az.toFixed(2)})→(${bx.toFixed(2)}, ${bz.toFixed(2)})`); }
+      const f = rayDown(bx, by + 0.4, bz), d = f === null ? 9 : Math.abs(f - by); worst = Math.max(worst, Math.min(d, 9)); if (d > 0.25) off++;
+    }
+  };
+  for (const s of S) if (s.way) test(`seat ${s.i} (row ${s.row})`, s.way);
+  const perf = mdaPerf(H, H.now()) || H.samplePerf(), plan = mdaPlan(H, perf);
+  for (const p of plan.people.filter((_, i) => i % 4 === 0)) for (const g of p.seg) if (g.k === 0 && g.P !== S[p.seat].way) test(`${p.seat}'s way`, g.P);
+  line(!cross && !off, `every way walked: ${segs} straight runs (every seat's way in, a quarter of a performance's lobby and Broadway ways) tested at 0.5, 0.9 and 1.3 m over the floor: ${cross} through something solid${bad.length ? ' (' + bad.join('; ') + ')' : ''}; the floor under every point within ${(worst * 1000).toFixed(0)} mm (${off} over 0.25 m)`);
+  // 3. a performance: nobody twice in a seat; the house by the clock; standing people clear of walls and of one another
+  const seatsSold = new Set(plan.people.map(p => p.seat));
+  line(seatsSold.size === plan.people.length, `${plan.sold} sold of ${S.length} (${(plan.fill * 100).toFixed(1)} %, ${plan.people.filter(p => p.kid).length} children's heights), no seat sold twice; ${plan.late} not seated two minutes before the curtain`);
+  const E = H.events(perf), T = H.sampleTimes(E), rows = [];
+  let inWall = 0, pairs = 0, stood = 0, wallAt = '';
+  for (const [label, t] of T) {
+    const c = mdaCounts(H, plan, t), pts = [];
+    for (const p of plan.people) { const g = mdaWhere(p, t); if (!g || g.k === 2) continue; let x, y, z; if (g.k === 1) { x = g.x; y = g.y; z = g.z; } else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, vwAudLat(p, s), MDA_O); x = MDA_O.x; y = MDA_O.y; z = MDA_O.z; } pts.push([x, y, z]); }
+    stood += pts.length;
+    for (const [x, y, z] of pts) { const f = rayDown(x, y + 0.4, z); let w = f === null || Math.abs(f - y) > 0.25; for (const hh of [1.0, 1.5]) for (let a = 0; a < 8 && !w; a++) if (rayH(x, y + hh, z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.1) < 0.1) w = true; if (w) { inWall++; wallAt = wallAt || ` (${label} at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`; } }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i][0] - pts[j][0], pts[i][2] - pts[j][2]) < 0.2 && Math.abs(pts[i][1] - pts[j][1]) < 0.5) pairs++;
+    rows.push(`${label}: seated ${c.seated}, in the house ${c.house}, the lobby ${c.lobby}, outside ${c.out}, not yet ${c.notYet}, gone ${c.gone}`);
+  }
+  keep.forEach(([e, u, w]) => { if (e.leaves) snap(e, u); else { e.u = u; curtainShape(e); } e.want = w; });   // (the doors as they were: people only pass them open)
+  line(!inWall, `${stood} people on their feet at ${T.length} moments: ${inWall} inside a wall or off the floor (0.1 m round at 1.0 and 1.5 m)${wallAt}`);
+  line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them`);
+  const seat2 = mdaCounts(H, plan, -120), out = mdaCounts(H, plan, E.out - 1);
+  line(seat2.seated >= plan.sold * 0.97 && out.seated + out.house + out.lobby + out.out === 0, `two minutes before the curtain ${seat2.seated} / ${plan.sold} seated; at the house lights out ${out.seated + out.house + out.lobby + out.out} left in the building or on Broadway`);
+  // 4. by the clock: a landing equals playing up to it (the plan stepped a frame at a time over a minute, the bodies posed)
+  const keepPlan = H.plan, keepT = H.t, lab = T[Math.min(2, T.length - 1)][0], tL = T[Math.min(2, T.length - 1)][1];
+  mdaUnseat(H, keepPlan); H.plan = plan; mdaUnseat(H, plan);
+  for (let t = tL - 60; t <= tL + 1e-6; t += 1 / 30) mdaPose(H, t);
+  const played = mdaCounts(H, plan, tL), seatsA = plan.people.filter(p => p.sat).map(p => p.seat).join(), standA = H.standing;
+  mdaUnseat(H, plan); mdaPose(H, tL);
+  const landed = mdaCounts(H, plan, tL), seatsB = plan.people.filter(p => p.sat).map(p => p.seat).join(), standB = H.standing;
+  line(JSON.stringify(played) === JSON.stringify(landed) && seatsA === seatsB && standA === standB, `played a minute (30 frames a second) up to ${lab} and landed there: the same — ${landed.seated} seated (the same seats), ${standB} on their feet (${landed.house} in the house, ${landed.lobby} in the lobby, ${landed.out} outside)`);
+  mdaUnseat(H, plan); H.plan = keepPlan; H.t = null; H.doorWant = H.doorWant;   // (the next frame poses the house as it is again)
+  // 5. heads seen from the stage: every 6th seat's head, a ray from the stage at an actor's eye to it (the scans in the way)
+  const ray = new THREE.Raycaster(), scan = [houseRoot, house2Root].filter(Boolean), eye = new THREE.Vector3(H.dx, HOUSE.deckY + 1.6, 1.5), hd = new THREE.Vector3(), dir = new THREE.Vector3();
+  let seen = 0, tried = 0;
+  for (const s of S.filter((_, i) => i % 6 === 0)) {
+    hd.set(s.x - Math.sin(s.yaw) * 0.10, s.y + 0.74 + 0.08, s.z - Math.cos(s.yaw) * 0.10); dir.subVectors(hd, eye); const L = dir.length(); dir.normalize();
+    ray.set(eye, dir); ray.far = L - 0.2; tried++; if (!ray.intersectObjects(scan, true).length) seen++;
+  }
+  line(seen >= tried * 0.9, `heads above the seat backs: ${seen} / ${tried} seated heads seen from the stage (an actor's eye at its front)`);
+  const s = `${H.name} audience: ${fails.length ? 'FAIL' : 'PASS'} — ` + notes.join(' · ') + ` (${Math.round(performance.now() - t0)} ms)`;
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, notes, counts: rows, summary: s };
+}
+function mdaApi(key) {
+  const H = () => MDA.houses[key];
+  return {
+    get state() { return H() ? mdaState(H()) : null; }, at: when => H() ? mdaAt(H(), when) : null, build: () => H() ? (mdaBuildNow(H()), mdaState(H())) : null,
+    practice(on) { const h = H(); return h ? mdaPractice(h, on === undefined ? !h.practice : on) : null; }, clear() { return H() ? mdaClear(H()) : null; },
+    check: () => H() ? mdaCheck(H()) : null, get sound() { return MDA.snd ? { context: MDA.snd.ctx.state, made: MDA.snd.made, now: MDA.snd.h[key] ? MDA.snd.h[key].want : null } : { context: 'not made (waits for a click)' }; },
+    sound_enable() { MDA.sndForce = true; return 'the crowd sound will be made on the next frame'; },
+    get seats() { const h = H(); return h && h.seats ? h.seats.map(s => ({ x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2), yaw: +(s.yaw * 180 / Math.PI).toFixed(1), row: s.row, side: s.side })) : null; },
+    get plan() { return H() ? H().plan : null; }, spec: MDA_SPEC, get house() { return H(); },
+  };
+}
+// a house's own record: its seats moved dx, its doors, its clock, its evening's moments, its fill, how it is alive
+function mdaHouse(o) {
+  const H = Object.assign({ ready: false, ms: 0, since: 0, plan: null, t: null, practice: false, cleared: null, doorWant: null, countT: 0, standing: 0,
+    U: { uClap: { value: 0 }, uStand: { value: 0 }, uTime: { value: 0 }, uLook: { value: new THREE.Vector3(o.dx, 2.4, 4) }, uPhone: { value: 0 } } }, o);
+  MDA.houses[H.key] = H; return H;
+}
+// ---- HOUSE 1: Hamilton on its own clock (HOUSE 1'S EVENING), on hamilton-h1 and THE SIDES' Midtown side
+mdaHouse({
+  key: 'h1', name: 'house 1', short: 'House 1', where: 'h1', dx: 0, seed: 1301, streetX: 0, streetDoor: 'Midtown street doors', doorNames: ['house right', 'house left'],
+  zone: [-9.3, 8.6], bar: [19.5, 26.6],
+  avail: () => !!H1E.on, wanted: () => true, now: () => hsNowMs(), lobbySide: () => camera.position.x < HOUSE2.dx / 2,
+  perfAt(ms) {
+    const L = hsLine('h1'); if (!L) return null;
+    const gm = urcMin(ms), dow = new Date(ms).getDay(), W = hsWindows('h1', dow);
+    for (const w of W) if (gm >= w.C - MDA_SPEC.pre && gm < w.C + L.end / 60 + HOUSES.h1.after) return { C: w.C, P: (gm - w.C) * 60, dow, matinee: w.matinee };
+    return null;
+  },
+  events() { const L = hsLine('h1'), p = Object.fromEntries(L.parts.map(q => [q[0], q])); return { intervals: [[p.interval[1], p.interval[2]]], bows: p.bows[1], leave: p.exit[1], end: L.end, out: L.end + HOUSES.h1.after * 60 }; },
+  fill(perf) { const f = 0.85 + 0.10 * vwaHash(mdaSeed(perf.key) + 17); return perf.matinee ? f + 0.03 : f; },
+  // the talk: before the curtain, at the interval and going home; hushed from the curtain (the house going down) through each act
+  talk(t) { if (t < 0) return 1; const L = hsLine('h1'), a = L.at(t); return a.part === 'interval' ? (t - L.parts[2][1] < 8 ? 0.3 : 1) : a.part === 'exit' ? 1 : 0; },
+  alive(t) {
+    const L = hsLine('h1'), C = MDA_SPEC.clap, out = { clap: 0, stand: 0 }; if (t < 0 || t > L.end + 60) return out;
+    const a = L.at(t), p = L.parts;
+    if (a.part === 'act1' || a.part === 'act2') { const it = a.item; if (it && it.sec > it.len - C.song) out.clap = Math.min(1, (it.sec - it.len + C.song) / 0.6); if (it && it.sec >= 0 && it.sec < C.after && it.id !== '1-01' && it.id !== '2-01') out.clap = Math.max(out.clap, 0.8 * (1 - it.sec / C.after)); }
+    if (a.part === 'interval') { const u = t - p[2][1]; if (u < 14) out.clap = Math.min(1, u / 1.0) * Math.min(1, (14 - u) / 6); }
+    const B0 = p[4][1], B1 = p[5][1];
+    if (t >= B0) { const v = Math.min(1, (t - B0) / C.rise) * Math.min(1, Math.max(0, B1 + C.tail - t) / C.fade); out.clap = Math.max(out.clap, v); out.stand = v; }
+    return out;
+  },
+  look() { let n = 0, x = 0, y = 0, z = 0; for (const a of ACT.actors || []) { const o = a.obj; if (!o || !o.visible) continue; o.getWorldPosition(LFV); n++; x += LFV.x; y += LFV.y; z += LFV.z; } return n ? [x / n, y / n + 1.5, z / n] : [0, HOUSE.deckY + 1.5, 3.5]; },
+  samplePerf() { const d = new Date(hsNowMs()); d.setHours(20, 0, 0, 0); return mdaPerf(MDA.houses.h1, d.getTime() - 20 * 60000); },
+  sampleTimes(E) { return [['−25 min', -1500], ['−15 min', -900], ['−5 min', -300], ['−2 min', -120], ['the interval, 2 min', E.intervals[0][0] + 120], ['the interval, 12 min', E.intervals[0][0] + 720], ['the bows', E.bows + 20], ['the exit music, 1 min', E.leave + 60], ['the exit music, 3 min', E.leave + 180], ['10 min after', E.end + 600]]; },
+});
+HOUSE1_API.audience = mdaApi('h1');
+
 /* ---------------------------------------------------------------- THE SOUND OF THE PLACE (the Van Wezel, heard from where you stand)
    The owner's queue (2026-12-21): "Sound that fits where you stand: echo in the hall, muffled through walls backstage, the show on
    a small speaker in the dressing rooms and lobby, crowd noise in the foyer" — and the audience's murmur before the show and at
@@ -36374,6 +37094,44 @@ const THEATRE2_API = {
     return { pass: !fails.length, fails, summary: s, set, rig };
   },
 };
+
+/* ---------------------------------------------------------------- THEATRE 2'S AUDIENCE
+   J11 of the plan "Hamilton alongside" (2026-12-21): Theatre 2's people for its own show on its own clock (THEATRE 2'S EVENING:
+   t2Ms, t2Perfs — 19:00, and 13:00 on Saturday and Sunday; its house open 30 minutes before; the house lights up 15 minutes
+   after), by THE MIDTOWN AUDIENCES' engine: the same seats as house 1's moved HOUSE2.dx (the same scan, each re-measured on
+   Theatre 2's copy), its own grid and ways, its own street doors (under its marquee, x 20) and the lobby's east half to wait in,
+   by the bar. No interval (a 28-minute show); clapping at each song's end, on their feet for the last song's end, and home after
+   it. THE LAZY RULE (Theatre 2's own): nothing of it is built or run until the camera first stands in Theatre 2 or the lobby (its
+   way in) — then it lands as full as its clock says. On every page Theatre 2's production plays (the Understudy's too).
+   MIDTOWN.theatre2.audience = { state, at(when), build(), practice(on), clear(), check(), sound, seats }. */
+const T2_AUD = { seen: false };
+function t2AudD() { return T2S.d || (T2S.ok ? (T2S.d = t2Compile(T2S.raw)) : null); }
+mdaHouse({
+  key: 't2', name: 'Theatre 2', short: 'Theatre 2', where: 't2', dx: HOUSE2.dx, seed: 2307, streetX: HOUSE2.dx, streetDoor: 'Theatre 2 street doors', doorNames: ['Theatre 2 house right', 'Theatre 2 house left'],
+  zone: [11.2, 26.6], bar: null,
+  avail: () => !!(THEATRE2 && T2S.ok),
+  wanted: () => T2_AUD.seen || (T2_AUD.seen = BLD.where === 't2' || BLD.where === 'lobby'),
+  now: () => t2Ms(), lobbySide: () => camera.position.x >= HOUSE2.dx / 2,
+  perfAt(ms) {
+    const d = t2AudD(), len = d ? d.len / 60 : 32, gm = urcMin(ms), dow = new Date(ms).getDay(), perfs = t2Perfs(dow);
+    for (const C of perfs) if (gm >= C - MDA_SPEC.pre && gm < C + len + T2_DAY.after) return { C, P: (gm - C) * 60, dow, matinee: perfs.length > 1 && C !== perfs[perfs.length - 1] };
+    return null;
+  },
+  events() { const d = t2AudD(), len = d.len, last = d.items[d.items.length - 1]; return { intervals: [], bows: last && /bows/i.test(last.title) ? last.start + 4 : len - 3, leave: len + 20, end: len, out: len + T2_DAY.after * 60 }; },
+  fill(perf) { const f = 0.84 + 0.10 * vwaHash(mdaSeed(perf.key) + 29); return perf.matinee ? f + 0.03 : f; },
+  talk(t) { return t < 0 || t >= t2AudD().len ? 1 : 0; },
+  alive(t) {
+    const d = t2AudD(), C = MDA_SPEC.clap, out = { clap: 0, stand: 0 }; if (!d || t < 0 || t > d.len + 60) return out;
+    for (const it of d.items) if (it.kind === 'song') { const u = t - it.end; if (u > -C.song && u < C.after) out.clap = Math.max(out.clap, u < 0 ? Math.min(1, (u + C.song) / 0.6) : 0.8 * (1 - u / C.after)); }
+    const last = d.items[d.items.length - 1], B0 = last && /bows/i.test(last.title) ? last.start + 4 : d.len - 3, B1 = d.len + 20;   // the bows (its last item, "Bows: …"): on their feet, clapping, until they turn to go
+    if (t >= B0) { const v = Math.min(1, (t - B0) / C.rise) * Math.min(1, Math.max(0, B1 + C.tail - t) / C.fade); out.clap = Math.max(out.clap, v); out.stand = v; }
+    return out;
+  },
+  look() { return [HOUSE2.dx, HOUSE.deckY + 1.5, 3.5]; },
+  samplePerf() { const d = new Date(t2Ms()); d.setHours(19, 0, 0, 0); return mdaPerf(MDA.houses.t2, d.getTime() - 20 * 60000); },
+  sampleTimes(E) { return [['−25 min', -1500], ['−15 min', -900], ['−5 min', -300], ['−2 min', -120], ['10 min in', 600], ['the bows', E.bows + 20], ['the last song\'s end', E.end + 5], ['2 min after', E.end + 120], ['8 min after', E.end + 480]]; },
+});
+THEATRE2_API.audience = mdaApi('t2');
 
 /* ---------------------------------------------------------------- THE FOURTH HOUSE: CAROL MORSANI HALL
    Jack (2026-10-26), with the model: "can you put this theater into the game. it was created by cluade. can you go to every

@@ -3254,3 +3254,30 @@ include the place a failure would show — the corridor behind the house, not on
 - **A check that moves the shared clock must say so to the clock's followers.** `house1.check()` skips WCLK.off to twenty times and
   back; house 1's tick treats any change of the offset it did not make as a skip and lands again. The check sets `H1E.lastOff`
   (and the wall time) after putting the clock back, or the next frame lands once more.
+
+## From the Midtown audiences (2026-12-21; J11 of "Hamilton alongside": house 1's and Theatre 2's people on the clock)
+
+- **A floor grid made with `rayDown` sees a closed door's leaves.** The tops of the lobby's street-door leaves (2.08–2.53 m) and
+  the curtains' tops read as floor where the doorway is, so every way from Broadway into the lobby was cut and nobody was sold a
+  seat. Sample the grid with the doors and curtains swung open (`mdaOpen`) and put them back after each slice.
+- **A step's rise is not a lobby's rise.** The house grid lets a move rise 0.26 m (the raised blocks' stairs); the same rule in
+  the flat lobby walked people over the backless benches' rails (18 cm proud). Each grid takes its own rise (the lobby 5 cm).
+- **Pulling a grid path straight by trying every later cell from the end is O(n³)** with the line-of-sight test: on the lobby's
+  long ways it hung the page and headless Chrome died ("ready: false", then the DevTools socket reset). Double forward, then halve
+  back (`mdaDescend`).
+- **Broadway's building line is not the Midtown block's front.** `stBuilt.F` (THE STREET's frame) runs from the block's west corner
+  toward the Van Wezel's circle, south-east: 2.5 m along it from the Midtown doors is 6 m south of the skin, outside a lobby grid
+  that ends 3 m out. Walk the frame along Broadway and leave it for the plaza a few metres short of the doors.
+- **A legroom 0.35 m wide disappears under a 0.15 m body clearance.** The rear blocks' rows lost their way along the row (their
+  middle seats unreachable); 0.10 m keeps every row's legroom connected (the bodies brush the cushions, as people do).
+- **The seated bodies' shader is the Van Wezel's (`vwLiveMat`) with its uniforms bound to `VWA_LIVE`.** A second house reusing
+  it must swap the uniforms in its own `onBeforeCompile` after calling the original (`mdaHouseStep`), or Theatre 2 claps to the
+  Understudy's songs on the Understudy's page.
+- **A check of people against the walls must open the doors they pass**, as the ways' check does: at 18:50 house 1's curtains are
+  shut (its house opens at 19:30), and a body evaluated at "5 minutes before the curtain" stood inside the house-left curtain.
+- **The local `main` moves.** Comparing a worktree with `git show main:midtown.html` after another PR merged compared it with a
+  different page (the Understudy's day check: 290 walks here, 571 there). Compare with the commit the branch was cut from.
+- **`python -I` ignores `PYTHONIOENCODING`.** A CDP helper printing the page's console (en dashes, arrows) died on Windows' cp1252;
+  `sys.stdout.reconfigure(encoding='utf-8')` in the script.
+- **`vanWezel.audience.check()` reads 13 / 14 with the camera in Theatre 2** (281 offsets "within 0.2 m of a wall" on the
+  Understudy's page at 18:50), on the commit this round was cut from too: run it from house 1's back of house (14 / 14) to compare.
