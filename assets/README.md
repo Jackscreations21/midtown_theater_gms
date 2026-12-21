@@ -58,8 +58,12 @@ What is in them:
   house music is carols and classics (Carol of the Bells, God Rest Ye Merry Gentlemen, Pachelbel's Canon in D, Ode to Joy,
   Für Elise, O Come O Come Emmanuel, What Child Is This), and `und-11` is built on Beethoven's Fifth.
 - **No Trans-Siberian Orchestra recordings or arrangements are included.** The script cues two real recordings after the
-  show; they are another band's, are deliberately NOT in the repository, and the game plays nothing there
-  (`undClosingCues()`; `docs/understudy-show-format.md`, `closing.note`).
+  show ("Christmas Eve/Sarajevo 12/24" before the bows, "Wizards in Winter" after them); they are another band's commercial
+  recordings and are deliberately NOT in the repository and NOT distributed with the game. The owner plays his own copies:
+  LOCAL ONLY, in the git-ignored `audio/local/` (`und-closing-1-sarajevo.mp3`, `und-closing-2-wizards.mp3`, on his machine
+  and never committed), or two files he picks in the Show panel ("Choose my two closing songs…"), read from his disk and
+  remembered in his browser, never uploaded. Without them the game plays nothing there, as before (THE CLOSING SONGS in
+  `midtown.html`; `docs/understudy-show-format.md`, `closing.note`).
 - No lyric text is in any data file (the spec, `docs/superpowers/specs/2026-12-19-the-understudy-design.md`).
 
 ## Third-party models

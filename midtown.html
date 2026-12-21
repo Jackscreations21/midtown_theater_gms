@@ -4738,6 +4738,7 @@ const showT = () => SHW.d ? SHW.d.tracks[SHW.ti].start + SHW.lt : 0;
 // ---- seek: home, fold, snap
 function showSeekT(T) {
   annStop();                                                 // any seek drops the announcement
+  uclDrop();                                                 // and the closing song's hold (THE CLOSING SONGS)
   const D = SHW.d, tr = D.tracks;
   T = THREE.MathUtils.clamp(T, 0, D.max);
   let i = 0; while (i + 1 < tr.length && tr[i + 1].start - tr[i + 1].pre <= T + 1e-9) i++;   // a track owns its lead-in, itself and its tail
@@ -4820,6 +4821,7 @@ function showPause(on = SHW.playing) {
   if (SHW.playing && !ANN.on) annStart();                    // Play from the top: the announcement first
   if (ANN.on) { if (SHW.playing) ANN.el.play().catch(annFail); else ANN.el.pause(); }
   exmTick();                                                 // the exit music follows Play / Pause (the click is the gesture it needs)
+  if (UND.d) uclSync();                                      // and THE CLOSING SONGS
   if (SHW.playing && SHW.houseUp) showHouse(false);
   if (SHW.playing) wlShow(true);                             // Stage 1's worklight out at every Play (THE WORKLIGHTS)
   if (SHW.playing) ghostShow(true);                          // and the ghost lights struck on both its stages (THE GHOST LIGHTS)
@@ -4946,6 +4948,7 @@ function showTick(dt, silent = false) {
   const HL = SHW.house;
   if (HL) { HL.t += dt; const k = HL.dur > 0 ? Math.min(1, HL.t / HL.dur) : 1, v = HL.from + (HL.to - HL.from) * k; houseMats.forEach(m => m.color.copy(m.userData.base).multiplyScalar(v)); requestRender(); if (k >= 1) SHW.house = null; }
   if (SHW.playing && ANN.on && !silent) { showUI(false); return true; }   // the announcement: the clock holds until it ends
+  if (SHW.playing && UCL.hold && !silent) { showUI(false); return true; }   // THE CLOSING SONGS: the finale's song holds the clock until it ends
   if (SHW.playing) {
     const tr = SHW.d.tracks, A = SHW.A;
     if (SHW.audioOn && !silent && A && !SHW.gap && A === SHW.stA) { showSoundTick(); if (SHW.hold || !SHW.playing) { showUI(false); return true; } }   // the interval: showHold put the clock ON the next track's start — firing to it now would take its first cue (Jack saw What'd I Miss's look at the hold)
@@ -4954,6 +4957,7 @@ function showTick(dt, silent = false) {
     } else {                                                 // the silent clock — and a lead-in or a tail with audio (FQ)
       const was = SHW.lt;
       SHW.lt += dt;
+      if (!silent && UND.d && uclCross(was)) { showFireTo(showT()); showUI(false); return true; }   // THE CLOSING SONGS: the hold point reached (the clock put on it)
       if (was < 0 && SHW.lt >= 0 && !silent) showTrackAudio();   // the lead-in is over: the music starts at 0
       if (!silent && SHW.audioOn && !SHW.gap && tr[SHW.ti].post > 0 && SHW.lt >= tr[SHW.ti].len) showTail();
       // 384.99 + 0.01 lands an ulp short of 385: roll over (or hold) here, or showFireTo's own tolerance fires the next track's 0.0 cue first
@@ -5133,11 +5137,11 @@ function sndDb() {
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
-async function sndKv(op, value) {                            // 'get' | 'set' | 'del' on the one key
+async function sndKv(op, value, key = SND_DB.key) {           // 'get' | 'set' | 'del' on the one key (THE CLOSING SONGS keep theirs under a key of their own)
   const db = await sndDb();
   return new Promise((res, rej) => {
     const tx = db.transaction(SND_DB.store, op === 'get' ? 'readonly' : 'readwrite'), os = tx.objectStore(SND_DB.store);
-    const q = op === 'get' ? os.get(SND_DB.key) : op === 'set' ? os.put(value, SND_DB.key) : os.delete(SND_DB.key);
+    const q = op === 'get' ? os.get(key) : op === 'set' ? os.put(value, key) : os.delete(key);
     q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
     tx.oncomplete = () => db.close();
   });
@@ -5430,6 +5434,14 @@ function showBuildPanel() {
   E.cues.addEventListener('click', e => { const d = e.target.closest('[data-c]'); if (d && SHW.d) showGotoCue(SHW.d.cues[+d.dataset.c]); });
   if (SHW_URLS.playlist) {                                   // a playlist has its own recordings: no album to load, no YouTube, no cues yet
     q('.sh-files').closest('.row').hidden = true; q('.sh-ytin').closest('label').hidden = true;
+    if (UND.d || (PRODUCTION && PRODUCTION.key === 'understudy')) {          // THE CLOSING SONGS: his own two files, from his disk, remembered (never uploaded)
+      const row = document.createElement('div'); row.className = 'row sh-close';
+      row.innerHTML = '<button class="sh-cpick" title="The two Trans-Siberian Orchestra songs that close the show (Christmas Eve/Sarajevo 12/24 and Wizards in Winter): your own copies, played from this computer and remembered in this browser; nothing is uploaded">Choose my two closing songs…</button><input class="sh-cin" type="file" accept="audio/*" multiple hidden><span class="note sh-cnote"></span>';
+      q('.sh-vol').closest('label').before(row);
+      const cin = row.querySelector('.sh-cin'); UCL.input = cin; E.cpick = row.querySelector('.sh-cpick'); E.cnote = row.querySelector('.sh-cnote');
+      E.cpick.addEventListener('click', () => { uclPick(true); });
+      cin.addEventListener('change', () => { if (cin.files && cin.files.length) uclFiles(cin.files); cin.value = ''; });
+    }
     if (!PRODUCTION.lighting) el.querySelectorAll('.note')[1].textContent = 'Click an item to go to its top. The lighting cues for this production are not written yet.';
   }
   SHW.built = true;
@@ -5513,6 +5525,7 @@ function showUI(force) {
   if (E.local) { E.local.hidden = !SHW.st || !!SHW.sound; E.local.textContent = SHW.localHandle ? 'Use your soundtrack file (one click to allow)' : 'Use your soundtrack file…'; }
   E.audio.textContent = SHW.audioNote || (!f && SHW.sound ? (SHW.sound.note || (SHW.sound.local ? `the album: your soundtrack file (${SHW.sound.name}, from this computer)` : `the album: your soundtrack file (${SHW.sound.url})`)) : !f && SHW.audioOn && SHW.A === SHW.yt ? `the album from YouTube${SHW.yt.ready ? '' : ' (loading the player…)'}` : !SHW.files.size ? (SHW.ytOn ? 'the album from YouTube when the show plays' : 'no audio — silent clock') : f ? `${SHW.files.size} / ${D.tracks.length} tracks have audio · ${SHW.audioOn ? 'playing' : 'ready'}: ${f.name}` : `${SHW.files.size} / ${D.tracks.length} tracks have audio · this one none — silent clock`);
   if (UND.d) E.audio.textContent = SHW.audioNote || undAudioNote(f);
+  if (E.cpick) { const n = UCL.songs.filter(s => s.ok).length; E.cpick.textContent = n === 2 ? 'Choose my two closing songs again…' : UCL.handles && UCL.handles.length ? 'Use my two closing songs (one click to allow)' : 'Choose my two closing songs…'; E.cnote.textContent = n ? ` ${UCL.songs.filter(s => s.ok).map(s => s.title + (s.url ? '' : ' (loading…)')).join(' · ')}` : ' not chosen: nothing plays at the end'; }   // THE CLOSING SONGS
   if (SHW.rate !== 1) E.audio.textContent += SHW.audioOn && SHW.A === SHW.yt && SHW.yt.ready && SHW.yt.state === 1 && SHW.yt.rate !== SHW.rate ? ` · this video will not play at ¼× — the show runs at its ${SHW.yt.rate}×` : ' · slow motion: ¼×';
   if (S.cue !== SHW.cue || force) {
     if (E.cueRows[S.cue]) E.cueRows[S.cue].classList.remove('on');
@@ -5655,7 +5668,7 @@ buildLightsPanel = () => {
       get tracks() { return SHW.d ? SHW.d.tracks.map(t => ({ id: t.id, title: t.title, len: t.len, start: t.start, pre: t.pre, post: Number.isFinite(t.post) ? t.post : 'open', hold: t.hold, audio: SHW.files.has(t.i) ? SHW.files.get(t.i).name : null })) : []; },
       check: opts => showCheck(opts), matchFiles: files => showMatchFiles(files), parseName: name => { const p = showParseFile({ name, webkitRelativePath: name }); return { disc: p.disc, n: p.n, rest: p.rest }; },
       get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS, production: PRODUCTION ? PRODUCTION.key : null,
-      get evening() { return undState(); }, item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); const s = undState(); return s ? s.houseMusic : null; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR, _hdr: UHDR, _ush: USH, _deckShadow: UND_SHADOW, get _out() { return UHDR.mat && UHDR.mat.out ? UHDR.mat.out.uniforms : null; }, _ssr: USSR, _fx: UFX, headroom: o => { if (o === true || o === false) UHDR.on = o; else if (o && typeof o === 'object') { for (const k of ['knee', 'top', 'key', 'emin', 'tau']) if (+o[k] > 0) UHDR[k] = +o[k]; UHDR.snap = true; } requestRender(); let ex = null; if (UHDR.e[0] && UHDR.on && UAIR.on) { const f = new Uint16Array(4); renderer.readRenderTargetPixels(UHDR.e[1 - UHDR.ei], 0, 0, 1, 1, f); ex = { exposure: +THREE.DataUtils.fromHalfFloat(f[0]).toFixed(3), mean: +THREE.DataUtils.fromHalfFloat(f[1]).toFixed(3) }; } return { on: UHDR.on, knee: UHDR.knee, top: UHDR.top, key: UHDR.key, emin: UHDR.emin, tau: UHDR.tau, ms: +UHDR.ms.toFixed(2), now: ex }; }, /* THE HEADROOM */ airFlush: () => { UAIR_FC.clear(); UAIR.key = ''; requestRender(); return true; } },   // (airFlush: after editing _air.d's looks from the console, the flattened looks again)   // THE UNDERSTUDY'S EVENING
+      get evening() { return undState(); }, get closing() { return uclState(); }, pickClosing: () => uclPick(true), closingAt: sec => { if (!uclHas(0) || !SHW.d) return false; const L = SHW.d.tracks[SHW.d.tracks.length - 1]; if (!UCL.hold) showSeek(L.i, L.len + UCL_AT.hold); return uclEnter(sec); }, closingFiles: files => uclFiles(files), /* THE CLOSING SONGS */ item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); const s = undState(); return s ? s.houseMusic : null; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR, _hdr: UHDR, _ush: USH, _deckShadow: UND_SHADOW, get _out() { return UHDR.mat && UHDR.mat.out ? UHDR.mat.out.uniforms : null; }, _ssr: USSR, _fx: UFX, headroom: o => { if (o === true || o === false) UHDR.on = o; else if (o && typeof o === 'object') { for (const k of ['knee', 'top', 'key', 'emin', 'tau']) if (+o[k] > 0) UHDR[k] = +o[k]; UHDR.snap = true; } requestRender(); let ex = null; if (UHDR.e[0] && UHDR.on && UAIR.on) { const f = new Uint16Array(4); renderer.readRenderTargetPixels(UHDR.e[1 - UHDR.ei], 0, 0, 1, 1, f); ex = { exposure: +THREE.DataUtils.fromHalfFloat(f[0]).toFixed(3), mean: +THREE.DataUtils.fromHalfFloat(f[1]).toFixed(3) }; } return { on: UHDR.on, knee: UHDR.knee, top: UHDR.top, key: UHDR.key, emin: UHDR.emin, tau: UHDR.tau, ms: +UHDR.ms.toFixed(2), now: ex }; }, /* THE HEADROOM */ airFlush: () => { UAIR_FC.clear(); UAIR.key = ''; requestRender(); return true; } },   // (airFlush: after editing _air.d's looks from the console, the flattened looks again)   // THE UNDERSTUDY'S EVENING
       beatAt: (id, t) => beatAt(id, t), beatTime: (id, b) => beatTime(id, b), get beats() { return BEAT.d; },   // FV: the beat grid
       get announce() { return ANN.d ? { url: ANN.d.url, gap: ANN.d.gap, on: ANN.on, t: ANN.el ? ANN.el.currentTime : null, len: ANN.el ? ANN.el.duration : null, paused: ANN.el ? ANN.el.paused : null } : null; },   // THE ANNOUNCEMENT, for the console
       get exit() { return EXM.d ? { url: EXM.d.url, track: SHW.d.tracks[EXM.d.ti].id, at: EXM.d.at, t: EXM.el ? EXM.el.currentTime : null, paused: EXM.el ? EXM.el.paused : null } : null; },   // THE EXIT MUSIC, for the console
@@ -5699,8 +5712,10 @@ buildLightsPanel = () => {
      stage, muffled under the stage and in the foyer, fading to nothing over UND_HALL.fade m outside the building. The Show
      panel opening takes an orbiting camera to the Van Wezel's stalls (undView); the panel's audio line says when you stand
      where it cannot be heard.
-   - THE CLOSING CUES: the two commercial recordings that close the real evening are NOT in the repository (copyright;
-     the running order's `closing.note`). undClosingCues is their hook, called once as the last item ends: it plays nothing.
+   - THE CLOSING SONGS (UCL, below undView): the two commercial recordings that close the real evening are NOT in the repository
+     (copyright; the running order's `closing.note`). Played only when the owner's own copies are on this computer: the local,
+     git-ignored assets/audio/local/ (his server) or two files he chose in the Show panel (remembered in his browser). Otherwise
+     nothing plays and the end is as it always was. undClosingCues is still the hook called once as the last item ends.
    MIDTOWN.show.evening (the state), .item(id, sec), .houseMusic(on), .houseMusicNext() (skip a piece), .intermission(sec), .evenCheck() → Promise (the running
    order against the tracks, every file answered by the server). */
 const UND = { d: null, el: null, li: 0, mode: null, music: true, lvl: 0, left: 0, wasInt: false, sec: -1, closed: false, place: 1, blocked: false, fails: 0, failed: false, closing: 0 };
@@ -5761,6 +5776,7 @@ function undLoaded(show) {
   UND.d = { title: pl.title || '', items, pre, int, closing: pl.closing || null };
   UND.li = 0; UND.left = int.seconds; UND.wasInt = false; UND.closed = false; UND.failed = false; UND.fails = 0;
   undLightLoaded(show);
+  uclProbe();                                                // THE CLOSING SONGS: on this computer? (once, quietly, in the background)
 }
 // The items' recordings into the engine's per-track files (showMatchAll calls this after clearing them).
 function undFiles() {
@@ -5835,13 +5851,215 @@ function undView() {
   const id = VIEWS['v-vwham'] ? 'v-vwham' : 'v-vanwezel';
   if (VIEWS[id]) go(id);
 }
-// THE CLOSING CUES — a deliberate NO-OP. After the last item the real evening plays two commercial recordings (the first as the
-// show's close, the second after the bows; the running order's closing.note names them). They are copyrighted and are not in
-// this repository, so nothing is fetched and nothing plays. To add a licensed recording later: give the running order a
-// `closing.tracks` list and play it from here as the house music is played (undMusic).
+// THE CLOSING CUES' hook, called once as the last item ends (undTick). The songs themselves: THE CLOSING SONGS, just below.
 function undClosingCues() {
   UND.closing++;
-  return null;
+  return UCL.songs.some(s => s.ok) ? UCL.songs.filter(s => s.ok).map(s => s.title) : null;
+}
+/* ---- THE CLOSING SONGS (2026-12-20, the owner: "add those in now"). The script closes the evening with two Trans-Siberian
+   Orchestra recordings: "Christmas Eve/Sarajevo 12/24" as the finale, then the bows, then "Wizards in Winter" (once as the curtain
+   came down; the curtain stays up now, so it plays over the bows' end and the house starting to go home). They are commercial
+   recordings: NEVER committed (CLAUDE.md), and absent on Pages and in anyone else's copy, where the end is exactly as before.
+   WHERE THEY COME FROM, the first that answers: (1) two files he chose with the Show panel's "Choose my two closing songs…" (the
+   File System Access picker; the handles kept in IndexedDB beside THE SOUNDTRACK FROM HIS OWN DISK's, read again at load when the
+   browser still allows it; played from his disk, never uploaded); (2) the git-ignored folder assets/audio/local/ on his own server
+   (UCL_FILES). The folder is looked for once, quietly: python's http.server lists folders, so assets/audio/'s listing says whether
+   local/ is there without asking for a file that is not (no 404 in the console); a server that does not list folders gets one
+   caught HEAD per file; on github.io nothing is asked for at all (it is never there). Each found file is read whole into a Blob
+   (no Range requests on the local server: a seek in a streamed file plays from its top — TRAPS).
+   HOW THEY PLAY, on ONE element of their own (UCL.el; the show's volume, where the camera stands (undPlace), Pause, Stop, a seek,
+   all followed every frame by uclSync — no timer):
+   - SARAJEVO IS A HOLD, as THE ANNOUNCEMENT is: the last item's open tail reaching UCL_AT.hold s after its end (the "One more"
+     look, the company in the last picture of the scene, just before the blackout at +3) STOPS the show's clock there while the
+     recording plays (showTick); its `ended` event lets the clock go on — the blackout, then the bows exactly as they were (the
+     bows' lights, people and applause all keyed to the clock). The look is held, not taken dark; the applause waits for the song.
+     A seek past the hold point skips the song; back before it, the hold is armed again. A song that will not load or play is
+     given up after UCL_AT.stall s of no progress (one warning) and the evening goes on.
+   - WIZARDS RIDES THE CLOCK, as THE EXIT MUSIC does: from UCL_AT.wiz s after the last item's end (the "Curtain" cue, the full
+     company's bow done) the recording plays at the clock's place (re-seated past 1.5 s of drift), so a seek lands in it. The house
+     starts to go home on its first note (vwAudLeaving; the stalls and street doors opened), and THE NIGHT (undNightEnd) starts
+     UCL_AT.after s after its last note instead of 17 s after the last item: the day after the show counts from the real end.
+   - HIDDEN TIME (undCatchUp): a hidden tab's held song plays on and its `ended` frees the clock (UND.evWall); time owed while held
+     is spent in the song. THE DAY's clocks (undSchedShowAt, undDayShowLen, undDayItemE) add the songs' real lengths.
+   MIDTOWN.show.closing → the state; .pickClosing() opens the picker (a click's gesture needed). */
+const UCL_FILES = ['assets/audio/local/und-closing-1-sarajevo.mp3', 'assets/audio/local/und-closing-2-wizards.mp3'];
+const UCL_AT = { hold: 2.5, wiz: 96, after: 2, stall: 20 };   // s after the last item's end: the hold (Sarajevo); Wizards' first note (the Curtain cue); the night after its last; s of no progress before a song is given up
+const UCL = { songs: [
+  { k: 0, title: 'Christmas Eve/Sarajevo 12/24', who: 'Trans-Siberian Orchestra', path: UCL_FILES[0], dur: 203.16, ok: null, url: null, wait: null, from: null, failed: false, match: /sarajevo|christmas\s*eve/i },
+  { k: 1, title: 'Wizards in Winter', who: 'Trans-Siberian Orchestra', path: UCL_FILES[1], dur: 185.83, ok: null, url: null, wait: null, from: null, failed: false, match: /wizard/i }],
+  probed: false, probing: null, sec: -1, el: null, hold: false, pos: 0, seat: null, stallT: 0, lastT: -1, blocked: false, doors: false, played: [0, 0], note: '', handles: null, input: null };
+const UCL_KEY = 'understudy-closing-handles';
+const uclHas = k => !!(UCL.songs[k].ok && !UCL.songs[k].failed);
+const uclDur = k => UCL.songs[k].dur;
+// what the closing adds after the last item's end (s): the hold point and the song's length (Sarajevo), Wizards' first note,
+// and where THE NIGHT starts (17: the house's own leaving moment, as it was without the songs)
+function uclTail() {
+  const h = uclHas(0), w = uclHas(1);
+  return { hold: h ? UCL_AT.hold : null, sar: h ? uclDur(0) : 0, wiz: w ? UCL_AT.wiz : null, night: w ? UCL_AT.wiz + uclDur(1) + UCL_AT.after : 17 };
+}
+const uclLast = () => !!(UND.d && SHW.d && SHW.ti === SHW.d.tracks.length - 1);
+// a song found: its length read off the file (a throwaway element, metadata only: nothing played)
+function uclFound(s, url, from) {
+  if (s.url && s.url !== url && s.from === 'disk') URL.revokeObjectURL(s.url);
+  s.url = url; s.ok = true; s.failed = false; s.from = from;
+  const m = new Audio(); m.preload = 'metadata';
+  m.addEventListener('loadedmetadata', () => { if (Number.isFinite(m.duration) && m.duration > 1) s.dur = m.duration; m.removeAttribute('src'); m.load(); showUI(true); }, { once: true });
+  m.src = url;
+}
+function uclProbe() { if (!UCL.probed && UND.d) UCL.probing = uclProbeRun().catch(e => console.warn('understudy: the closing songs were not looked for —', e && (e.message || e))); return UCL.probing; }
+async function uclProbeRun() {
+  UCL.probed = true;
+  try { await uclPick(false); } catch (e) { /* nothing remembered */ }
+  const need = UCL.songs.filter(s => !s.ok);
+  if (need.length && !/\.github\.io$/i.test(location.hostname)) {
+    let names = null;                                         // the folder's listing (python's http.server): no request for a missing file
+    try {
+      const r = await fetch('assets/audio/', { cache: 'no-cache' });
+      if (r.ok && /html/i.test(r.headers.get('content-type') || '')) {
+        const h = await r.text();
+        if (/<a\s/i.test(h)) {
+          names = [];
+          if (/href="local\/"/i.test(h)) { const r2 = await fetch('assets/audio/local/', { cache: 'no-cache' }); if (r2.ok) names = [...(await r2.text()).matchAll(/href="([^"]+)"/gi)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }); }
+        }
+      }
+    } catch (e) { names = null; }
+    for (const s of need) {
+      let ok = false;
+      if (names) ok = names.includes(s.path.split('/').pop());
+      else { try { ok = (await fetch(s.path, { method: 'HEAD', cache: 'no-cache' })).ok; } catch (e) { ok = false; } }   // (a server that lists no folders: one caught HEAD)
+      if (!ok) { s.ok = false; continue; }
+      s.wait = fetch(s.path).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); }).then(b => { s.wait = null; uclFound(s, URL.createObjectURL(b), 'server'); }, e => { s.wait = null; s.ok = false; console.warn(`understudy: ${s.path} could not be read — ${e.message || e}; it is left out`); showUI(true); });
+      s.ok = true;                                            // (found: its Blob on its way)
+    }
+  } else for (const s of need) s.ok = false;
+  UCL.note = UCL.songs.some(s => s.ok) ? `the closing songs: ${UCL.songs.filter(s => s.ok).map(s => `${s.title} (${s.from === 'disk' ? 'a file you chose' : 'this computer\'s local folder'})`).join(', ')}` : 'the closing songs are not included with the game: nothing plays at the end';
+  console.info(`understudy: ${UCL.note}`);
+  showUI(true);
+}
+// THE PICKER (part of THE SOUNDTRACK FROM HIS OWN DISK's way): gesture false, at load — remembered files, only if the browser
+// still allows them without asking; true, the button: ask, or open the picker for both files at once
+async function uclPick(gesture) {
+  let H = UCL.handles;
+  if (!H) { try { H = UCL.handles = (await sndKv('get', undefined, UCL_KEY)) || null; } catch (e) { H = null; } }
+  if (H && H.length) {
+    try {
+      let n = 0;
+      for (const h of H) {
+        if (!h || !h.h || !h.h.queryPermission) continue;
+        let perm = await h.h.queryPermission({ mode: 'read' });
+        if (perm !== 'granted' && gesture) perm = await h.h.requestPermission({ mode: 'read' });
+        if (perm === 'granted') { const f = await h.h.getFile(); uclFound(UCL.songs[h.k], URL.createObjectURL(f), 'disk'); UCL.songs[h.k].name = f.name; n++; }
+      }
+      if (n) { showUI(true); return true; }
+    } catch (e) { console.warn('understudy: the remembered closing songs could not be read —', e.message || e); UCL.handles = null; try { await sndKv('del', undefined, UCL_KEY); } catch (e2) { /* nothing to forget */ } }
+  }
+  if (!gesture) return false;
+  if (window.showOpenFilePicker) {
+    try {
+      const hs = await window.showOpenFilePicker({ id: 'midtown-closing', multiple: true, types: [{ description: 'The two closing songs', accept: { 'audio/*': ['.mp3', '.m4a', '.aac', '.ogg', '.wav', '.flac'] } }] });
+      const got = uclAssign(hs.map(h => ({ h, name: h.name })));
+      if (!got.length) { console.warn('understudy: choose the two songs (their names should say Sarajevo or Christmas Eve, and Wizards)'); return false; }
+      UCL.handles = got.map(g => ({ k: g.k, h: g.h })); try { await sndKv('set', UCL.handles, UCL_KEY); } catch (e) { /* not remembered; they still play */ }
+      for (const g of got) { const f = await g.h.getFile(); uclFound(UCL.songs[g.k], URL.createObjectURL(f), 'disk'); UCL.songs[g.k].name = f.name; }
+      UCL.note = `the closing songs: ${got.map(g => g.name).join(', ')} (from this computer, remembered)`; showUI(true); return true;
+    } catch (e) { if (!e || e.name !== 'AbortError') console.warn('understudy: the file picker failed —', e && (e.message || e.name)); return false; }
+  }
+  if (UCL.input) UCL.input.click();                           // no picker API: a plain file input, for this visit
+  return false;
+}
+// files → songs: by name (Sarajevo / Christmas Eve, Wizards), else two files in the order chosen
+function uclAssign(list) {
+  const out = [];
+  for (const s of UCL.songs) { const g = list.find(x => s.match.test(x.name) && !out.includes(x)); if (g) out.push(Object.assign(g, { k: s.k })); }
+  if (!out.length && list.length === 2) list.forEach((g, k) => out.push(Object.assign(g, { k })));
+  return out;
+}
+function uclFiles(files) {                                     // the plain input's files (this visit only)
+  const got = uclAssign([...files].map(f => ({ f, name: f.name })));
+  for (const g of got) { uclFound(UCL.songs[g.k], URL.createObjectURL(g.f), 'disk'); UCL.songs[g.k].name = g.f.name; }
+  showUI(true); return got.length;
+}
+function uclEl() {
+  if (UCL.el) return UCL.el;
+  const A = UCL.el = new Audio(); A.preload = 'auto'; A.volume = 0;
+  A.addEventListener('ended', () => { if (A.dataset.k === '0' && UCL.hold) { UCL.played[0]++; uclRelease(); UND.evWall = performance.now(); } });   // (HIDDEN TIME: the end of the song with no frame to see it)
+  A.addEventListener('error', () => { const s = UCL.songs[+A.dataset.k]; if (!s || !A.dataset.k) return; uclGiveUp(s, (A.error && A.error.message) || 'it would not play'); });
+  return A;
+}
+function uclGiveUp(s, why) {
+  if (s.failed) return;
+  s.failed = true; console.warn(`understudy: ${s.title} could not be played — ${why}; the evening goes on without it`);
+  if (s.k === 0 && UCL.hold) uclRelease();
+  showUI(true);
+}
+function uclRelease() { UCL.hold = false; UCL.seat = null; UCL.stallT = 0; if (UCL.el && UCL.el.dataset.k === '0' && !UCL.el.paused) UCL.el.pause(); showUI(true); requestRender(); }
+function uclDrop() { if (UCL.hold) { UCL.hold = false; UCL.seat = null; UCL.stallT = 0; } }   // a seek or Stop: the hold goes (a seek back before it arms it again)
+// The silent clock crossing the hold point (showTick, a frame's or the catch-up's step; never the checks' silent advance) → true: held
+function uclCross(was) {
+  if (!uclHas(0) || !uclLast() || SHW.hold) return false;
+  const H = SHW.d.tracks[SHW.ti].len + UCL_AT.hold;
+  if (!(was < H && SHW.lt >= H)) return false;
+  SHW.lt = H; uclEnter(0); return true;
+}
+function uclEnter(at = 0) {                                    // into the hold, the song at `at` s (THE DAY's skip into it)
+  if (!uclHas(0) || !uclLast()) return false;
+  UCL.hold = true; UCL.pos = Math.max(0, +at || 0); UCL.seat = UCL.pos; UCL.stallT = 0; UCL.lastT = -1;
+  showUI(true); return true;
+}
+// What should be sounding now: { k, at } (at null: the song is the clock) or null
+function uclWant() {
+  if (!UND.d || !SHW.on || !SHW.d || !SHW.playing || ANN.on) return null;
+  if (UCL.hold) return uclHas(0) ? { k: 0, at: UCL.seat } : null;
+  if (!uclHas(1) || !uclLast()) return null;
+  const p = SHW.lt - (SHW.d.tracks[SHW.ti].len + UCL_AT.wiz);
+  return p >= 0 && p < uclDur(1) ? { k: 1, at: p } : null;
+}
+// every frame (undTick) and at Play / Pause (showPause: the click's gesture): the element made to match uclWant
+function uclSync(dt = 0) {
+  const want = uclWant(), A = UCL.el;
+  if (!want) { if (A && !A.paused) A.pause(); return; }
+  const s = UCL.songs[want.k];
+  if (!s.url) { if (want.k === 0) uclStall(dt, s, 'still loading'); return; }   // (its Blob on its way)
+  const X = uclEl();
+  if (X.dataset.k !== String(want.k) || X.dataset.url !== s.url) { X.src = s.url; X.dataset.k = String(want.k); X.dataset.url = s.url; UCL.lastT = -1; }
+  if (want.k === 1) {                                          // on the clock (THE EXIT MUSIC's way)
+    if (want.at >= X.duration || (X.ended && want.at > uclDur(1) - 5)) return;   // over: the house as it is
+    if (X.readyState >= 1 && Math.abs(X.currentTime - want.at) > (X.paused ? 0.5 : 1.5)) X.currentTime = want.at;
+    if (X.playbackRate !== SHW.rate) { X.preservesPitch = true; X.playbackRate = SHW.rate; }
+  } else {                                                     // the hold: the song is the clock (at 1×, as the announcement)
+    if (UCL.seat !== null && X.readyState >= 1) { try { X.currentTime = Math.min(UCL.seat, Math.max(0, (X.duration || uclDur(0)) - 0.05)); } catch (e) { /* from where it is */ } UCL.seat = null; }
+    if (X.playbackRate !== 1) X.playbackRate = 1;
+    if (X.readyState >= 1) UCL.pos = X.currentTime;
+    if (X.paused && X.ended) { UCL.played[0]++; uclRelease(); return; }
+    if (Math.abs(UCL.pos - UCL.lastT) > 1e-3) { UCL.lastT = UCL.pos; UCL.stallT = 0; } else uclStall(dt, s, 'no sound came');
+  }
+  const v = THREE.MathUtils.clamp((SHW.vol ?? 1) * UND.place, 0, 1); if (Math.abs(X.volume - v) > 0.002) X.volume = v;
+  if (X.paused && !X.ended && !UCL.blocked) X.play().catch(e => {
+    if (!e || e.name === 'AbortError') return;
+    if (e.name === 'NotAllowedError') { UCL.blocked = true; showUI(true); return; }   // autoplay: the next click or key (below)
+    uclGiveUp(s, e.message || e.name);
+  });
+}
+function uclStall(dt, s, why) { UCL.stallT += dt; if (UCL.stallT > UCL_AT.stall) uclGiveUp(s, `${why} for ${UCL_AT.stall} s`); }
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (UCL.blocked) { UCL.blocked = false; if (UCL.el && uclWant() && UCL.el.paused) UCL.el.play().catch(() => { /* the next frame tries again */ }); } }, true);
+// the house going home on Wizards' first note: the ushers open the doors (THE NIGHT opened them at +17 before the songs)
+function uclDoors() {
+  const on = uclHas(1) && uclLast() && SHW.on && SHW.lt >= SHW.d.tracks[SHW.ti].len + UCL_AT.wiz;
+  if (on && !UCL.doors && SHW.playing && VW_NATIVE && !undPractice()) { UCL.doors = true; DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true); }
+  else if (!on) UCL.doors = false;
+}
+function uclNow() {                                            // the panel's line at the end ('' : not the songs' moment)
+  const tr = SHW.d.tracks[SHW.ti];
+  if (UCL.hold) return `The finale — ${UCL.songs[0].title} (${UCL.songs[0].who}) ${showFmt(UCL.pos)} / ${showFmt(uclDur(0))}${UCL.blocked ? ' (click anywhere to let it play)' : ''}; then the bows`;
+  if (uclHas(0) && SHW.lt < tr.len + UCL_AT.hold) return `The end of ${UND.d.title || 'the show'} — ${UCL.songs[0].title} next, then the bows`;
+  const w = uclWant(); if (w && w.k === 1) return `${UCL.songs[1].title} (${UCL.songs[1].who}) ${showFmt(w.at)} / ${showFmt(uclDur(1))} — the house going home`;
+  if (uclHas(1) && SHW.lt < tr.len + UCL_AT.wiz) return `The end of ${UND.d.title || 'the show'} — the bows; ${UCL.songs[1].title} after them`;
+  return '';
+}
+function uclState() {
+  return { songs: UCL.songs.map(s => ({ title: s.title, found: s.ok, from: s.from, name: s.name || (s.from === 'server' ? s.path : null), ready: !!s.url, loading: !!s.wait, failed: s.failed, seconds: +s.dur.toFixed(2) })),
+    hold: UCL.hold, pos: +UCL.pos.toFixed(3), want: uclWant(), tail: uclTail(), played: UCL.played.slice(), blocked: UCL.blocked, note: UCL.note,
+    el: UCL.el ? { k: UCL.el.dataset.k || null, src: UCL.el.currentSrc ? UCL.el.currentSrc.slice(0, 60) : null, currentTime: +UCL.el.currentTime.toFixed(3), duration: Number.isFinite(UCL.el.duration) ? +UCL.el.duration.toFixed(2) : null, paused: UCL.el.paused, ended: UCL.el.ended, volume: +UCL.el.volume.toFixed(3) } : null };
 }
 const undInInt = () => !!(UND.d && SHW.on && SHW.d && SHW.hold && SHW.d.tracks[SHW.ti + 1] && SHW.d.tracks[SHW.ti + 1].hold);
 const undAtEnd = () => !!(UND.d && SHW.on && SHW.d && SHW.ti === SHW.d.tracks.length - 1 && SHW.lt >= SHW.d.tracks[SHW.ti].len - 1e-3);
@@ -5886,7 +6104,7 @@ function undMusic(M, restart) {                              // the current piec
   });
 }
 for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (UND.blocked) { UND.blocked = false; if (UND.el && UND.mode && UND.el.paused) UND.el.play().catch(() => { /* the next frame tries again */ }); showUI(true); } }, true);   // (play inside the gesture: Safari wants it there — code review)
-function undStop() { UND.mode = null; UND.lvl = 0; UND.wasInt = false; if (UND.el) { UND.el.volume = 0; if (!UND.el.paused) UND.el.pause(); } }
+function undStop() { UND.mode = null; UND.lvl = 0; UND.wasInt = false; if (UND.el) { UND.el.volume = 0; if (!UND.el.paused) UND.el.pause(); } uclDrop(); if (UCL.el && !UCL.el.paused) UCL.el.pause(); }
 // ---- HIDDEN TIME (code review D12). The evening's silent stretches — a lead-in, Act One's tail, the intermission's countdown,
 // Act Two's lead-in, an item with no recording, the bows' open end — run off the frame's dt (the house rule), and a hidden tab
 // gets no frames (the Browser pane behind: ~1.5 fps, dt clamped at 0.1). The recordings DO play on in a hidden tab, and their
@@ -5907,6 +6125,12 @@ function undCatchUp(sec) {
       const use = Math.min(c, UND.left); UND.left -= use; c -= use; walked = true;
       if (UND.left > 1e-6 || SM.engaged) { UND.left = Math.max(0, UND.left - c); break; }   // still counting, or his GO
       UND.left = 0; showPause(false); UND.wasInt = false; continue;   // Act Two, by itself: into its lead-in
+    }
+    if (UCL.hold && SHW.playing) {                           // THE CLOSING SONGS' hold: the song is the clock
+      if (!walked) break;                                    // it was so all along: it played on while hidden (its end freed the clock)
+      const left = uclDur(0) - UCL.pos;
+      if (c < left - 0.05) { UCL.pos += c; UCL.seat = UCL.pos; c = 0; break; }   // the song where it would be by now
+      c -= Math.max(0, left); UCL.played[0]++; uclRelease(); continue;   // it would be over: the clock goes on
     }
     if (!SHW.playing || SHW.hold || ANN.on) break;           // paused, a desk hold, the announcement (audio-driven): nothing runs
     const tr = SHW.d.tracks[SHW.ti];
@@ -5949,6 +6173,8 @@ function undTick(dt) {
   // the closing cues' hook, once, as the last item ends
   const end = undAtEnd();
   if (end && !UND.closed) { UND.closed = true; undClosingCues(); showUI(true); } else if (!end && UND.closed) UND.closed = false;
+  uclSync(dt); uclDoors();                                   // THE CLOSING SONGS
+  if (UCL.hold || (UND.closed && uclHas(1))) { const s = Math.floor(UCL.hold ? UCL.pos : SHW.lt); if (s !== UCL.sec) { UCL.sec = s; showUI(true); } }   // (the panel's line counts the song)
   // the house music
   const want = undWant();
   if (want !== UND.mode) {
@@ -5971,7 +6197,8 @@ function undNow() {
     const nx = SHW.d.tracks[SHW.ti + 1];
     return `Intermission ${showFmt(UND.left)} — ${SM.engaged ? `the prompt desk's GO starts Act Two (${nx.title})` : UND.left > 0 ? `Act Two (${nx.title}) starts by itself; Play starts it now` : 'Act Two'}`;
   }
-  if (undAtEnd()) return `The end of ${d.title || 'the show'} — the closing recordings are not in this repository: nothing plays`;
+  if (UCL.hold || undAtEnd()) { const u = uclNow(); if (u) return u; }   // THE CLOSING SONGS
+  if (undAtEnd()) return UCL.songs.some(s => s.ok) ? `The end of ${d.title || 'the show'}` : `The end of ${d.title || 'the show'} — the show's two closing songs are not included with the game; nothing plays here`;
   if (!SHW.playing && undAtTop()) return `Preshow — ${VW_NATIVE && undPractice() ? 'a practice: no house music' : !UND.music ? 'house music off' : UND.failed ? 'the house music could not be played' : UND.blocked ? 'house music (click anywhere to let it play)' : 'house music in the Van Wezel'}; press Play for ${SHW.d.tracks[0].title}`;
   return '';
 }
@@ -5989,7 +6216,7 @@ function undState() {
     item: it ? { id: it.id, track: it.track, kind: it.kind, title: SHW.d.tracks[it.i].title, file: it.file, seconds: it.seconds, t: +SHW.lt.toFixed(3) } : null,
     recording: f ? { name: f.name, own: !!f.src, fetched: !!f.url, loading: !!f.wait, failed: !!f.failed, currentTime: A2 && SHW.A === A2 ? +A2.currentTime.toFixed(3) : null, duration: A2 && SHW.A === A2 && Number.isFinite(A2.duration) ? +A2.duration.toFixed(2) : null, paused: A2 ? A2.paused : null, volume: A2 ? +A2.volume.toFixed(3) : null } : null,
     houseMusic: { on: UND.music, mode: UND.mode, want: undWant(), index: UND.li, file: A && A.dataset.file ? A.dataset.file : null, currentTime: A ? +A.currentTime.toFixed(3) : null, paused: A ? A.paused : null, volume: A ? +A.volume.toFixed(3) : null, level: +UND.lvl.toFixed(3), gain: M ? M.gain : null, blocked: UND.blocked, failed: UND.failed, tracks: d.pre.tracks.length },
-    intermission: { on: undInInt(), left: +UND.left.toFixed(2), seconds: d.int.seconds }, place: +UND.place.toFixed(3), closingCues: { played: 0, hookCalls: UND.closing, note: d.closing && d.closing.note || null },
+    intermission: { on: undInInt(), left: +UND.left.toFixed(2), seconds: d.int.seconds }, place: +UND.place.toFixed(3), closingCues: { played: UCL.played[0] + UCL.played[1], hookCalls: UND.closing, note: d.closing && d.closing.note || null, songs: uclState() },
     fetched: d.items.filter(x => x.f && x.f.url).length, items: d.items.length };
 }
 // MIDTOWN.show.evenCheck(): the running order against the clock's tracks, and every file it names answered by the server.
@@ -6011,7 +6238,10 @@ async function undCheck() {
   const res = await Promise.all(urls.map(u => fetch(u, { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok ? null : `${u}: HTTP ${r.status}`, e => `${u}: ${e.message || e}`)));
   const bad = res.filter(Boolean);
   line(!bad.length, `every file answers: ${urls.length - bad.length} / ${urls.length}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
-  line(UND.closing === 0 || undClosingCues.length === 0, 'the closing cues: a no-op hook (nothing fetched, nothing played)');
+  { if (UCL.probing) await UCL.probing; await Promise.all(UCL.songs.map(s => s.wait ? s.wait.catch(() => null) : null));   // THE CLOSING SONGS: local only, or none
+    const S = UCL.songs, found = S.filter(s => s.ok);
+    line(UCL.probed && S.every(s => s.ok !== null) && found.every(s => s.url) && UCL_FILES.every(p => /^assets\/audio\/local\//.test(p)),
+      found.length ? `the closing songs, local only: ${found.map(s => `${s.title} (${s.from === 'disk' ? 'a file chosen on this computer' : s.path}, ${showFmt(s.dur)})`).join('; ')}` : 'the closing songs: not on this computer — nothing plays at the end (as without them)'); }
   return { pass: !fails, lines: out, summary: `evening (${d.title}): ${out.length - fails} / ${out.length} PASS\n` + out.join('\n') };
 }
 
@@ -24365,7 +24595,9 @@ function undSchedShowAt(e) {
   if (t < UND.d.int.seconds) return { interval: true, left: UND.d.int.seconds - t };
   t -= UND.d.int.seconds + lead;
   for (const it of a2) { if (t < it.seconds) return { id: it.id, sec: Math.max(0, t) }; t -= it.seconds; }
-  return t < 32 ? { id: a2[a2.length - 1].id, sec: a2[a2.length - 1].seconds + t } : { after: true, am: (t - 32) / 60 };
+  const L = a2[a2.length - 1], C = uclTail(), N = 32 + C.night - 17;   // THE CLOSING SONGS: the finale's hold (the clock still, the song on) and Wizards before the night
+  if (C.hold !== null && t >= C.hold) { if (t < C.hold + C.sar) return { id: L.id, sec: L.seconds + C.hold, close: t - C.hold }; t -= C.sar; }
+  return t < N ? { id: L.id, sec: L.seconds + t } : { after: true, am: (t - N) / 60 };
 }
 function undSchedTick() {
   if (!UDAY.schedAt || Date.now() - UDAY.schedAt > UND_DAY.cacheMin * 60000) undSchedFetch();   // in the background; the clock carries on meanwhile
@@ -24387,7 +24619,7 @@ function undSchedTick() {
   UDAY.schedSync = S.p.id;
   UDAY.mb = 0; showStart(false);
   if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(false); UND.joinLeft = w.left; }   // (the interval's own entry takes it: it reset the countdown to the full 15 minutes)
-  else { showSeek(w.id, w.sec); showPause(false); }
+  else { showSeek(w.id, w.sec); showPause(false); if (w.close !== undefined) uclEnter(w.close); }   // (THE CLOSING SONGS: into the finale's song)
 }
 // ---- the Day panel (beside the Show panel's button)
 // THE SHOW'S CLOCK HOME (2026-12-20, the owner: "skip to techs reset the stage ... just telported the cast to the stage"). The
@@ -24448,12 +24680,13 @@ function undDayCurtainMin() { const t = (UDAY.sched && UDAY.sched.p && UDAY.sche
 function undDayShowLen() {                                          // the evening from the curtain, s: { a1, int, a2, end } (undSchedShowAt's own sums)
   if (!UND.d || !SHW.d) return null;
   const act = i => SHW.d.tracks[i].act, a1 = UND.d.items.filter(it => act(it.i) === 1).reduce((n, it) => n + it.seconds, 0), a2 = UND.d.items.filter(it => act(it.i) === 2).reduce((n, it) => n + it.seconds, 0);
-  return { a1, int: UND.d.int.seconds, a2, end: 10 + a1 + UND.d.int.seconds + 10 + a2 + 32 };
+  const C = uclTail();                                               // (THE CLOSING SONGS: their real lengths before the night)
+  return { a1, int: UND.d.int.seconds, a2, end: 10 + a1 + UND.d.int.seconds + 10 + a2 + 32 + C.sar + C.night - 17 };
 }
 function undDayItemE(id, sec) {                                     // seconds from the curtain to an item's second
   const L = undDayShowLen(); if (!L) return 0;
   const act = i => SHW.d.tracks[i].act; let e = 10;
-  for (const it of UND.d.items) { if (it.id === id) return e + sec; e += it.seconds; if (act(it.i) === 1 && UND.d.items.filter(q => act(q.i) === 1).slice(-1)[0] === it) e += L.int + 10; }
+  for (const it of UND.d.items) { if (it.id === id) { const C = uclTail(); return e + sec + (C.hold !== null && it === UND.d.items[UND.d.items.length - 1] && sec > it.seconds + C.hold + 1e-6 ? C.sar : 0); } e += it.seconds; if (act(it.i) === 1 && UND.d.items.filter(q => act(q.i) === 1).slice(-1)[0] === it) e += L.int + 10; }   // (THE CLOSING SONGS: past the finale's hold, its song's length)
   return e;
 }
 function undDayNowMin() {                                           // the time of day the clocks say now (minutes)
@@ -24461,7 +24694,7 @@ function undDayNowMin() {                                           // the time 
   if (UDAY.phase === 'after') return c + (L ? L.end / 60 : 76) + UDAY.am;
   if (!undShowRunning() || !L) return c - UDAY.mb;
   if (undInInt()) return c + (10 + L.a1 + (L.int - UND.left)) / 60;
-  const it = UND.d.items[SHW.ti]; return c + undDayItemE(it ? it.id : '', Math.max(0, SHW.lt)) / 60;
+  const it = UND.d.items[SHW.ti]; return c + (undDayItemE(it ? it.id : '', Math.max(0, SHW.lt)) + (UCL.hold ? UCL.pos : 0)) / 60;   // (in the finale's hold: the song's time)
 }
 function undDayJump(m) {
   if (!VW_NATIVE || !UDAY.built) return null;
@@ -24475,7 +24708,7 @@ function undDayJump(m) {
   UDAY.mb = 0; USC.quick = null;
   if (!SHW.on) showStart(false);
   if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; UND.joinLeft = w.left; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(true); showAdvance(60); }   // (run through the act's tail to its hold: its post is open, so playing on never reached it)
-  else { showSeek(w.id, w.sec); showPause(false); }
+  else { showSeek(w.id, w.sec); showPause(false); if (w.close !== undefined) uclEnter(w.close); }   // (THE CLOSING SONGS: into the finale's song)
   requestRender(); return undDayState();
 }
 function undDayMoments() {                                          // [label, minutes of the day]
@@ -24871,7 +25104,7 @@ function undDaySound(m, ok) {
 // (a hidden tab draws no frame, so nothing above runs to stop them: the line check's noise and the band's verse went on — code review)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (UDSC.ng) UDSC.ng.gain.value = 0; if (UDSC.el && !UDSC.el.paused) UDSC.el.pause(); });
 // ---- THE NIGHT: its phase (from the end of the bows), its plan, its clock
-function undNightEnd() { const d = SHW.d; if (!SHW.on || !d) return false; const last = d.tracks.length - 1; return SHW.ti === last && SHW.lt >= d.tracks[last].len + 17; }   // (THE AUDIENCE's own "leaving" moment)
+function undNightEnd() { const d = SHW.d; if (!SHW.on || !d) return false; const last = d.tracks.length - 1; return SHW.ti === last && SHW.lt >= d.tracks[last].len + uclTail().night; }   // (THE AUDIENCE's own "leaving" moment, +17; with THE CLOSING SONGS, after Wizards in Winter's last note)
 function undNightPhase() {
   if (UDAY.phase !== 'after' && undNightEnd()) undNightStart();
   else if (UDAY.phase === 'after' && SHW.on && !undNightEnd()) { UDAY.phase = 'before'; UDAY.mb = 0; UDAY.ghostWant = undefined; ACT.dirty = true; }   // the show sought back before its end, or started again after the board closed it
@@ -26054,7 +26287,7 @@ function vwAudLeaving() {
   if (VW_NATIVE && typeof undNightOn === 'function' && undNightOn()) return true;   // THE UNDERSTUDY'S NIGHT: they go on leaving after the show is closed
   const d = SHW.d; if (!SHW.on || !d) return false;
   const last = d.tracks.length - 1; if (SHW.ti !== last) return false;
-  return SHW.lt >= (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + 17);
+  return SHW.lt >= (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + (UND.d && uclHas(1) ? UCL_AT.wiz : 17));   // (THE CLOSING SONGS: on Wizards in Winter's first note)
 }
 // The open street doors nearest a person's side (house right's, the centre, house left's)
 function vwAudExitGate(A, p) {
@@ -26439,6 +26672,7 @@ function vwApplauseLevel() {
   if (APL.test > 0) return 1;
   if (!SHW.on || !SHW.d) return 0;
   const last = SHW.d.tracks.length - 1; if (SHW.ti !== last) return 0;
+  if (UCL.hold) return 0;                                    // THE CLOSING SONGS: the finale's song first, the applause after it
   const C = VWA.clap, B0 = SHW.d.tracks[last].len, B1 = EXM.d && EXM.d.ti === last ? EXM.d.at : B0 + 17, t = SHW.lt;
   if (t < B0) return 0;
   const up = Math.min(1, (t - B0) / C.rise), end = B1 + C.tail;
