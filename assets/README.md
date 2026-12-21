@@ -4,6 +4,28 @@ Delivered set models go here: `bj-<set>.glb` (and `bj-dress-<dressing>.glb`), mo
 A missing file is a NORMAL state — the game falls back silently and the built stand-in keeps playing.
 Each delivered model lands via its own PR: scaled, placed, walkables wired, budgets verified, suites green.
 
+## Three productions at once (2026-12-22): what plays, and whose it is
+
+Since 2026-12-22 the plain page is THE SIDES (`midtown.html`): Hamilton in house 1 and The Heist at Pemberton's in Theatre 2 on
+the Midtown side, The Understudy on the Van Wezel side. The licences in one place:
+
+- **Hamilton** plays from `archive/hamilton/` (its section below and `archive/hamilton/ARCHIVE.md`). Its set and lighting rig
+  remain **ETC's, from the Hamilton Programming Project: non-commercial** (Rod Lemmond's model of David Korins' design); the
+  fixtures' models in `fixtures/` as their own entries say. Its music is never in the repository: the owner's own copy of the
+  cast album (`audio/hamilton-soundtrack.mp3`) is **local only**, git-ignored, never committed; the public site falls back to
+  the official YouTube uploads, played by YouTube's own player.
+- **The Heist at Pemberton's** (Theatre 2): its 33 recordings (`audio/pembertons/*.mp3`: songs and spoken clips) are **the
+  owner's own**, made for this project, and committed as The Understudy's are; its set (`pembertons/scenery.js`) is the project's
+  own code; its textures are **CC0** (Poly Haven), each listed in **`pembertons/CREDITS.md`**.
+- **The Understudy** (the Van Wezel): its section and its recordings' section below.
+- **Shared by every production's people** (they live under `understudy/` but are not that production's): the smooth body
+  (`understudy/body/smooth-body.json`, made in code by `tools/smooth-body.py`: the project's own) and the recorded movement clips
+  (`understudy/anim/`, Quaternius' Universal Animation Library, **CC0**; its licence file is beside them).
+- **Local only, the owner's own copies, never committed** (git-ignored; `git ls-files` before every commit): the Hamilton
+  soundtrack above, and the two closing recordings The Understudy plays at the end (`audio/local/und-closing-1-sarajevo.mp3`,
+  `und-closing-2-wizards.mp3`; another band's commercial recordings). The page finds them by the folder's listing, so a copy
+  without them asks for nothing and logs no 404; on GitHub Pages it asks for nothing at all.
+
 ## Archived: the Hamilton production (2026-12-19)
 
 Jack: "can you get rid of all the hamilton stuff and decorations. dont delete them fully save them somewhere"; "Everywhere in

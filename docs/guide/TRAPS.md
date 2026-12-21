@@ -3291,3 +3291,89 @@ include the place a failure would show — the corridor behind the house, not on
   the measuring server is serving while a run is going — measure a frozen copy (`midtown-cand.html`).
 - **Python on Windows writes `\n` as CRLF in text mode.** A whole-file rewrite of midtown.html with `open(p, 'w')` turned every
   line ending; git's `eol=lf` hid it in the commit, but pass `newline='\n'`.
+## From house 1's day (2026-12-21; J9 and J10 of "Hamilton alongside": Hamilton's crew and company through the day)
+
+- **The wings of house 1 are 0.5 m wide and the towers stand at chest height.** Between the set's side (x ±8.65) and the fly
+  walls the walkable column is x −9.35…−8.85 / 8.95…9.45, with the side booms at x ±9.5; the deck is open at chest height only at
+  z 3.1 (house right) and z 4.6 (house left) — a floor map taken with knee-height rays alone showed it clear everywhere. Map with
+  rays at 0.6, 1.0 and 1.4 m (the walk's own `rayH`) before laying a route; the prompt desk is reached round the apron, not from
+  the wing (the proscenium wall ends the wing at z 2.3).
+- **House 1's house has a row of seats between its cross aisle and the desk** (`groundAt` 1.2 at z −9.3): the desk is reached
+  down the house-right aisle to the row behind it (z −9.0), not along the cross aisle.
+- **The pit's players stand in invisible blocks** (`pitMats.block`, one per station): a straight walk to a chair crosses the
+  others'. Walk the aisles (west, the front row, the gap between keys 2 and the riser, the east side) to a step clear of her own
+  block; the last steps in are hers (the day's check exempts a seat's own tail, as the company's route check exempts its mark).
+- **`'sit'` with no chair is a crouch in mid-air.** The dressing rooms' chairs are the fittings', not at anyone's spot: stand.
+- **Drawing everyone in range from the house cost 15 ms a frame.** The rooms and the corridor behind the stage are in the house's
+  frustum (behind walls the depth test still pays for): 21 ms at the back of the house with 44 day bodies drawn, 5.9 without.
+  Draw only those THE BUILDING says can be seen from where the camera is (`H1_SEES`): 7.6 ms.
+- **Worktrees share their refs.** Another helper's `git fetch` moves `origin/main` under you: a comparison copy taken with `git
+  show origin/main:midtown.html` after your merge can be a newer main than the one you merged (the Van Wezel's day check then
+  "differed": it was J3's matinee, not this change). Merge first, then take the copy; or take it from `git merge-base`.
+- **The shared scratchpad is shared.** Another helper rewrote `cdp.py` in the session's scratchpad mid-round; keep tools in a
+  folder of your own.
+
+## From the Midtown audiences (2026-12-21; J11 of "Hamilton alongside": house 1's and Theatre 2's people on the clock)
+
+- **A floor grid made with `rayDown` sees a closed door's leaves.** The tops of the lobby's street-door leaves (2.08–2.53 m) and
+  the curtains' tops read as floor where the doorway is, so every way from Broadway into the lobby was cut and nobody was sold a
+  seat. Sample the grid with the doors and curtains swung open (`mdaOpen`) and put them back after each slice.
+- **A step's rise is not a lobby's rise.** The house grid lets a move rise 0.26 m (the raised blocks' stairs); the same rule in
+  the flat lobby walked people over the backless benches' rails (18 cm proud). Each grid takes its own rise (the lobby 5 cm).
+- **Pulling a grid path straight by trying every later cell from the end is O(n³)** with the line-of-sight test: on the lobby's
+  long ways it hung the page and headless Chrome died ("ready: false", then the DevTools socket reset). Double forward, then halve
+  back (`mdaDescend`).
+- **Broadway's building line is not the Midtown block's front.** `stBuilt.F` (THE STREET's frame) runs from the block's west corner
+  toward the Van Wezel's circle, south-east: 2.5 m along it from the Midtown doors is 6 m south of the skin, outside a lobby grid
+  that ends 3 m out. Walk the frame along Broadway and leave it for the plaza a few metres short of the doors.
+- **A legroom 0.35 m wide disappears under a 0.15 m body clearance.** The rear blocks' rows lost their way along the row (their
+  middle seats unreachable); 0.10 m keeps every row's legroom connected (the bodies brush the cushions, as people do).
+- **The seated bodies' shader is the Van Wezel's (`vwLiveMat`) with its uniforms bound to `VWA_LIVE`.** A second house reusing
+  it must swap the uniforms in its own `onBeforeCompile` after calling the original (`mdaHouseStep`), or Theatre 2 claps to the
+  Understudy's songs on the Understudy's page.
+- **A check of people against the walls must open the doors they pass**, as the ways' check does: at 18:50 house 1's curtains are
+  shut (its house opens at 19:30), and a body evaluated at "5 minutes before the curtain" stood inside the house-left curtain.
+- **The local `main` moves.** Comparing a worktree with `git show main:midtown.html` after another PR merged compared it with a
+  different page (the Understudy's day check: 290 walks here, 571 there). Compare with the commit the branch was cut from.
+- **`python -I` ignores `PYTHONIOENCODING`.** A CDP helper printing the page's console (en dashes, arrows) died on Windows' cp1252;
+  `sys.stdout.reconfigure(encoding='utf-8')` in the script.
+- **`vanWezel.audience.check()` reads 13 / 14 with the camera in Theatre 2** (281 offsets "within 0.2 m of a wall" on the
+  Understudy's page at 18:50), on the commit this round was cut from too: run it from house 1's back of house (14 / 14) to compare.
+
+## From the switch (2026-12-22; J12 of "Hamilton alongside": the end-to-end proof, the sides on for the plain URL)
+
+- **A `THREE.Raycaster` tests layer 0 only.** The Van Wezel's backstage, basement and stage set are drawn only from inside the
+  hall (BACKSTAGE's gate puts them on layer 31 from anywhere else), so a check that raycasts the scene saw them only when the
+  camera was in the hall: `vanWezel.day.check()` passed from house 1 and failed from the stalls, and nobody knew which was
+  true. A check's raycaster gets `rc.layers.enableAll()`, and a group hidden only by such a gate (THE UNDERSTUDY'S SCENERY marks
+  it `userData.gateHidden`) counts as there.
+- **A check that raycasts the scene finds the people in it.** The company and the crew are bodies too: skip anything under a
+  group with `userData.body`.
+- **A check that sweeps the whole day against the scene as it stands now gives a count that depends on the moment** (the Van
+  Wezel's wagons and Act Two's pieces are somewhere else at 14:20 than at 19:10: 15 to 44 crossings). Compare it only at the
+  same injected time.
+- **A check of sound through doors must set the doors.** The audience holds the stalls and street doors open from the house
+  opening, so `sound.check()` failed from 19:00 to the curtain (the side foyer as loud shut as open). Shut them all, open the one
+  a place names, put them back.
+- **`s.concat(sameCall())` is the same list twice.** House 1's wardrobe crew were handed the room's two spots twice over (and
+  the company's homes had taken those), so four people stood in one place at its door; three more shared each prop table's one
+  point. A scene scan for two drawn bodies within 0.3 m (`dbl`, the J12 proof's) finds this at once; the day's own check does not.
+- **A call "behind the landing" can come before the thing it needs.** `h1Land` called THE DRESS REHEARSAL, but at page open the
+  landing comes before the company is built, and the idle-frame path wants the show stopped and nothing drawn: a page that
+  landed with the show on (the house open or mid-show) never rehearsed. Run such work while the loading screen or the card is
+  up (`BOOT.on || SIDES.arriving`) and report it (`house1.state.rehearsed`).
+- **`tools/perf-load.py` has fixed ports (8792 / 9792)**, and another helper may be using them: copy it with your own ports
+  (and stop your own server and Chrome first if they are on those).
+- **The working copy is CRLF** (`core.autocrlf true`): a scripted edit whose old text spans lines must match `\r\n`, or it
+  silently matches nothing; assert the count.
+- **A view at seat height and an audience on the clock meet.** House 1's "Front row" camera sits in a seat; once the crowd was
+  seated it looked at the back of a head 0.9 m away. The seat a view's eye is in, and the one in front of it along its look, are
+  not sold (`s.view`). A new view in a seated house needs the same.
+- **`assets/understudy/` is not all The Understudy's.** The smooth body, the movement clips and the CC0 texture library there are
+  shared (The Heist's set takes its textures from it: `sharedBase`); a rule "nothing under assets/understudy/ on the Midtown side"
+  fails as soon as Theatre 2 is entered. `SIDES.allow` names them; enter Theatre 2 before reading `portal.check()`.
+- **A place read from a body that is only posed when the camera is near.** House 1's day took the followspot operators' posts
+  from their posed bodies (`op.g`), but THE STAGE MANAGER poses them only within `OPS.near` of the booth; a crossing that landed
+  in Theatre 2 compiled the day with all three at the world origin, and spot 1's operator would have walked from the booth
+  through the air to centre stage (`house1.day.check()` failed only after such a crossing). Read posts from what does not move
+  (the followspot head in the rig, the desk chair's own place: `h1OpsAt`), and test a day after arriving somewhere far away.
