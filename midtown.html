@@ -2437,6 +2437,7 @@ const LX_API = {
   get units() { return LX.units; },
   get inst() { const R = RIG_INST; return { on: R.on, built: R.built, units: R.units.length || 0, meshes: R.kinds.length, pieces: R.kinds.reduce((n, k) => n + k.at.length, 0), ms: +R.ms.toFixed(3), uploads: R.uploads }; },   // THE RIG, ONE DRAW A KIND (J5)
   instSet: on => rigInstSet(on !== false),
+  get cull() { return { on: H1_CULL.on, list: H1_CULL.far ? H1_CULL.far.length : 0, hidden: H1_CULL.hid }; }, cullSet: on => { H1_CULL.on = on !== false; requestRender(); return H1_CULL.on; },   // HOUSE 1'S CULL (J5)
   byChannel: n => lxSelect(+n),
   select: lxSelect,
   set: lxSet,
@@ -28209,8 +28210,30 @@ function vwMonDraw(time, force = false) {
 // doors and Carol Morsani — ~900 draws a pass (twice a frame: the pools' pass and the main one), all behind the hall's walls. While
 // the camera is in the booth, every top-level group whose box misses the Van Wezel's own (and holds no light) is hidden for the
 // frame's drawing only and shown again straight after (so nothing else — the walk's collision grid, the scans — ever sees it hidden).
+// HOUSE 1'S CULL (J5, Hamilton's frame cost, 2026-12-21): the same idea for house 1 on ?production=hamilton-h1 — while the camera
+// is in house 1 (bldWhere 'h1': its auditorium, its stage, its booth) everything wholly east of it or out past the Midtown block
+// (Theatre 2's house, set and rig, the understage, the Van Wezel's doors and frames, the hallway, the Carol Morsani: H1_CULL.box)
+// is hidden for the frame's drawing only, in both passes, and shown again straight after. The list is made again when the
+// scene's top level changes (a lazily built piece). Folded into vwMonCull so the frame loop and MIDTOWN.frame need no change;
+// a general cull can take H1_CULL.box as one more case. ?h1cull=0: off. MIDTOWN.lx.inst.cull: what it hides.
+const H1_CULL = { on: H1_NATIVE && !/[?&]h1cull=0\b/.test(location.search), box: [[-13.0, -12, -32], [10.5, 40, 32]], far: null, n: -1, hid: 0 };
+function h1Cull() {
+  const C = H1_CULL, p = camera.position;
+  if (bldWhere(p.x, p.y, p.z) !== 'h1') return null;
+  if (!C.far || C.n !== scene.children.length) {
+    const box = new THREE.Box3(new THREE.Vector3(...C.box[0]), new THREE.Vector3(...C.box[1])), b = new THREE.Box3(); C.far = []; C.n = scene.children.length;
+    const keep = o => { let k = o === LX.group || o === rig || o.isLight || o.isCamera || (RIG_INST.group && o === RIG_INST.group);
+      if (!k) o.traverse(x => { if (x.isLight || x.isSkinnedMesh || x.isInstancedMesh || x.isPoints || x.isSprite) k = true; }); return k; };
+    const test = (o, deep) => { if (keep(o)) return; b.setFromObject(o); if (b.isEmpty()) return;
+      if (!b.intersectsBox(box)) C.far.push(o); else if (deep && o.children.length >= 8) for (const c of o.children) test(c, false); };
+    for (const o of scene.children) test(o, true);
+  }
+  const out = []; for (const o of C.far) if (o.visible && o.parent) { o.visible = false; out.push(o); }
+  C.hid = out.length; return out;
+}
 function vwMonCull(on, list) {
   if (!on) { if (list) for (const o of list) o.visible = true; return null; }
+  if (H1_CULL.on) { const h = h1Cull(); if (h) return h; }      // HOUSE 1'S CULL (J5)
   const M = vwMon; if (!M || !M.inside) return null;
   if (!M.far) {
     // the hall, its stage house, backstage and foyer (the GLB's own box runs from Broadway's kerb to the next block: no use here)
