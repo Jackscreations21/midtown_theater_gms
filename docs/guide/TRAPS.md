@@ -2808,3 +2808,13 @@ include the place a failure would show — the corridor behind the house, not on
   the true end of the line. Both were found by grepping the new comments and reading each
   line's end, before any run: do that, `node --check` alone may not catch it.
 
+- **A changeover replayed in a new place keeps its dead time — and backwards, its dead time comes first.** The interval's 900 s
+  end in ~3 minutes where nothing on the deck moves (the last piece is home by ~721 s); THE MORNING RESET ran them backwards from
+  its start, after a minute's lead, so after "Skip to · Techs reset the stage" the crew stood in their wing spots for four real
+  minutes (the owner: "the techs just like stood in the wings and did nothing"). The checks passed: they count hands on moving
+  pieces, not what a person sees after the click. The morning now plays only the working span (`undResetSpan`), each hand walks
+  out to her first piece at once and works it till it goes, and a set stage is checked on a walk of its own (`undChkRoute`).
+  Test a Skip the way he does: a fresh load, the click, then positions every second for minutes at 1×.
+- **A flown piece's keys spread over its whole slot fly it at a crawl.** Every fly run in the changeover was keyed across its
+  slot (13.5 m in 60–120 s: 0.12–0.23 m/s). `api.flyRuns` in scenery.js re-keys each run to a real fly speed (peak 0.8–1.2 m/s)
+  where it was in the order — out leaves when it did, in lands when it did — so seeks stay pure.
