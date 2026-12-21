@@ -33254,7 +33254,8 @@ const BUILDING_API = {
    NOT LOADED: on the Midtown side nothing of The Understudy (assets/understudy/, its audio, its show, lighting, blocking,
    choreography, costumes, crew-cast) is fetched — except what both sides' people share, though it lives in that folder: the
    smooth body (assets/understudy/body/smooth-body.json: every production's company and crowd wear it) and the recorded movement
-   clips (assets/understudy/anim/: Theatre 2's company, the audiences; SIDES.allow); on the Van Wezel side nothing of Hamilton's (assets/archive/hamilton/, the soundtrack probe). Both
+   clips (assets/understudy/anim/: Theatre 2's company, the audiences) and the CC0 texture library (assets/understudy/textures/:
+   The Heist's set uses it; SIDES.allow); on the Van Wezel side nothing of Hamilton's (assets/archive/hamilton/, the soundtrack probe). Both
    buildings stay on both pages (the street must look right): the Van Wezel's hall model on the Midtown page, house 1's scan on
    the Van Wezel's (it is also Theatre 2's).
    An explicit ?production= (understudy, hamilton, hamilton-h1, none) is a fixed page: the portal is off and never bounces.
@@ -33267,9 +33268,11 @@ const SIDES = {
   forbid: { midtown: [/\/assets\/understudy\//, /\/assets\/audio\/understudy\//, /\/assets\/understudy-[a-z-]+\.json/], vw: [/\/assets\/archive\/hamilton\//, /hamilton-soundtrack/] },
   // SHARED, not the Understudy's production though they live in its folder (J12): the one smooth body every production's people
   // wear (THE SMOOTH BODY: house 1's company and crowd, Theatre 2's) and the recorded movement clips (THE PEOPLE, LIFELIKE: Theatre
-  // 2's company, the audiences) — both sides legitimately fetch them; everything else under assets/understudy/ (its set and house
-  // dressing, its models and textures, its recordings, its show, light, blocking, choreography, costumes, crew) is the production's
-  allow: { midtown: [/\/assets\/understudy\/anim\/(clips\.json|ual-show-clips\.glb)$/, /\/assets\/understudy\/body\/smooth-body\.json$/] },
+  // 2's company, the audiences), and the CC0 texture library (assets/understudy/textures/: The Heist's set takes its parquet, cherry,
+  // velvet, satin, wool, snow, carpet, painted wood and metal from it, its sharedBase) — both sides legitimately fetch them; everything
+  // else under assets/understudy/ (its set and house dressing script, its models, its recordings, its show, light, blocking,
+  // choreography, costumes, crew) is the production's
+  allow: { midtown: [/\/assets\/understudy\/anim\/(clips\.json|ual-show-clips\.glb)$/, /\/assets\/understudy\/body\/smooth-body\.json$/, /\/assets\/understudy\/textures\//] },
   remote: { 'v-vwham': { side: 'vw', label: `VW ${PRODUCTIONS.understudy.name}`, title: `${PRODUCTIONS.understudy.name} on the Van Wezel's stage, from its stalls`, at: () => VWHAM.view } },   // a view only the other side's page has
   P: { pend: null }, rec: PORTAL_IN, arriving: !!PORTAL_IN, placed: false, leaving: null, waitT: 0, crossMs: null, gate: '', crossings: 0, cancels: 0, offer: null, acc: 1, el: null, peek: null, marked: 0, lineAcc: 0,
 };
