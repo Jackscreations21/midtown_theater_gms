@@ -32487,7 +32487,7 @@ function sopTarget(Z, p, fwd) {
     case 'foyer': {
       if (Z.sub === 'gallery') { t.dir = 0.12; t.fc = 1500; t.rev = 0.08; t.relay = 0.09; w.foyer = [0.5, 3000]; w.hall = [0.1, 1000]; t.cRev = 0.15; break; }
       const o = sopNear(D.stalls, p.x, p.z, 1.8), m = sopMean(D.stalls), so = sopNear(D.street, p.x, p.z, 4);
-      t.dir = 0.05 + 0.04 * m + 0.8 * o; t.fc = sopLerpLog(380, 13000, o); t.rev = 0.05 + 0.33 * o; t.relay = 0.11 * (1 - 0.6 * o); t.er = 0.05;
+      t.dir = 0.05 + 0.04 * m + 0.8 * o; t.fc = sopLerpLog(380, 13000, Math.sqrt(o));   /* (a doorway a couple of metres off still lets the top through) */ t.rev = 0.05 + 0.33 * o; t.relay = 0.11 * (1 - 0.6 * o); t.er = 0.05;
       let sx = 0, sz = 0, sw = 0; for (const e of D.stalls) { const d = Math.hypot(p.x - e.cx, p.z - e.cz) / 1.8, q = sopU(e) / (1 + d * d); sx += q * e.cx; sz += q * e.cz; sw += q; }
       if (sw > 1e-3) { t.pan = sopPanTo(p, fwd, sx / sw, sz / sw, 0.7 * o); t.rpan = t.pan; }
       w.foyer = [1, 11000]; w.hall = [0.05 + 0.45 * o + 0.1 * m, 1200 + 6000 * o]; w.line = [0.12 + 0.3 * so, 900 + 4000 * so]; t.cRev = 0.15; break;
@@ -32642,7 +32642,7 @@ function sopCrowdMake() {                                     // the three loops
   Promise.all([sopBabble(4, 8, 101, false, 0.08), sopBabble(22, 8, 202, true, 0.1)]).then(([few, many]) => {
     SOP.babble = { few, many, clinks: sopClinks(12, 303) };
     if (SOP.g) sopCrowdSources(SOP.g, SOP.babble);
-  }, e => { SOP.babbling = false; console.info('sound of the place: no crowd —', e && (e.message || e.name)); });
+  }, e => { console.info('sound of the place: no crowd —', e && (e.message || e.name)); });
 }
 // ---- the context, the routing, the frame
 function sopMayStart() {
@@ -32654,21 +32654,33 @@ function sopMayStart() {
 function sopStart() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) { SOP.failed = true; return; }
+  // ONE STEP A FRAME (the first context of a page costs the browser up to ~0.2 s to open the audio device): the context now, the
+  // graph on the next frame (sopGraph), the crowd's voices on the one after (sopCrowdMake); SOP.made says what each cost
   try {
-    const t0 = performance.now(), ctx = SOP.ctx = new AC({ latencyHint: 'interactive' }), t1 = performance.now();
-    SOP.g = sopBuild(ctx, SOP.babble); const t2 = performance.now();
+    const t0 = performance.now(); SOP.ctx = new AC({ latencyHint: 'interactive' }); SOP.made = { context: +(performance.now() - t0).toFixed(1) };
+    // A CONTEXT THAT STOPS RUNNING once the recordings are routed through it PAUSES them, and so the show's clock (measured: 0.04 s
+    // of clock in 2.5 s suspended): resumed at once, on its own event (no frame needed: a hidden tab), and on the next click or key
+    SOP.ctx.addEventListener('statechange', () => { if (SOP.ctx && SOP.ctx.state !== 'running' && SOP.ctx.state !== 'closed') sopResume(); });
+  }
+  catch (e) { console.warn('sound of the place: no context — the sound plays as before;', e && (e.message || e.name)); SOP.failed = true; SOP.ctx = null; }
+}
+function sopGraph() {
+  const ctx = SOP.ctx, t0 = performance.now();
+  try {
+    SOP.g = sopBuild(ctx, SOP.babble);
     SOP.an = ctx.createAnalyser(); SOP.an.fftSize = 4096; SOP.an.smoothingTimeConstant = 0;
     SOP.g.master.connect(ctx.destination); SOP.g.master.connect(SOP.an);
-    SOP.cur = null; sopCrowdMake();
-    SOP.made = { context: +(t1 - t0).toFixed(1), graph: +(t2 - t1).toFixed(1), crowd: +(performance.now() - t2).toFixed(1) };   // ms on the main thread, once
-  } catch (e) { console.warn('sound of the place: no graph — the sound plays as before;', e && (e.message || e.name)); SOP.failed = true; SOP.ctx = null; SOP.g = null; }
+    SOP.cur = null; SOP.made.graph = +(performance.now() - t0).toFixed(1);
+  } catch (e) { console.warn('sound of the place: no graph — the sound plays as before;', e && (e.message || e.name)); SOP.failed = true; SOP.g = null; }
 }
-function sopResume() { if (SOP.ctx && SOP.ctx.state === 'suspended') SOP.ctx.resume().catch(() => { /* the next click or key */ }); }
+function sopResume() { if (SOP.ctx && (SOP.ctx.state === 'suspended' || SOP.ctx.state === 'interrupted')) SOP.ctx.resume().catch(() => { /* the next click or key */ }); }
 for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (!VW_NATIVE || SOP.plain || SOP.failed) return; if (!SOP.ctx) sopStart(); sopResume(); }, true);
 // the elements into the graph, each once, only into a running context (a routed element in a suspended one is silent)
 function sopAttach() {
   for (const el of [SHW.fileA, UND.el, UCL.el, UDSC.el]) {
     if (!el || SOP.els.has(el)) continue;
+    const u = el.currentSrc || el.src;                       // a cross-origin recording would play SILENT through the graph: it keeps the plain path (looked at again next frame)
+    if (u && !/^(blob|data):/.test(u)) { try { if (new URL(u, location.href).origin !== location.origin) continue; } catch (e) { continue; } }
     try { const s = SOP.ctx.createMediaElementSource(el); s.connect(SOP.g.show); SOP.els.set(el, s); }
     catch (e) { SOP.els.set(el, null); console.info('sound of the place: an element kept its plain path —', e && (e.message || e.name)); }
   }
@@ -32689,7 +32701,7 @@ function sopCount() {
   const A = vwAud, c = A && !undPractice() ? vwAudCounts(A) : [0, 0, 0, 0, 0, 0], talk = sopTalk();
   SOP.n = { foyer: c[2] + 0.5 * c[3] + c[4], hall: c[0] * talk + 0.5 * c[3], line: c[1], talk, counts: c };
 }
-const sopFew = n => 0.5 * Math.min(n, 6) / 6, sopMany = n => Math.min(1, 0.62 * Math.sqrt(Math.max(0, n) / 400));
+const sopFew = n => 0.12 * Math.min(n, 6) / 6, sopMany = n => Math.min(0.6, 0.33 * Math.sqrt(Math.max(0, n) / 400));   // (a full seated house about −24 dBFS: under the house music, a murmur)
 function sopCrowdTarget(t, N, k = (SHW.vol ?? 1) * bldLevel('vw')) {                               // the crowd's sources from the counts N and the weights t.w → few, many, clink, cFc
   const W = t.w; let few = 0, many = 0, lf = 0, sw = 0;
   for (const k of ['foyer', 'hall', 'line']) { const [wk, fk] = W[k], m = wk * sopMany(N[k]); few += wk * sopFew(N[k]); many += m; lf += (m + 1e-6) * Math.log(fk); sw += m + 1e-6; }
@@ -32700,14 +32712,17 @@ function sopCrowdTarget(t, N, k = (SHW.vol ?? 1) * bldLevel('vw')) {            
 function sopTick(dt) {
   if (!VW_NATIVE || SOP.plain || SOP.failed) return;
   const t0 = performance.now();
-  if (!SOP.ctx) { if (!sopMayStart()) return; sopStart(); if (!SOP.ctx) return; }
+  if (!SOP.ctx) { if (sopMayStart()) sopStart(); return; }
   const ctx = SOP.ctx;
-  SOP.live = ctx.state === 'running' && !!SOP.g;
+  if (!SOP.g) { sopGraph(); return; }
+  if (!SOP.babble && !SOP.babbling) { const t1 = performance.now(); sopCrowdMake(); SOP.made.crowd = +(performance.now() - t1).toFixed(1); return; }
+  SOP.live = ctx.state === 'running';
   if (!SOP.live) { sopResume(); return; }
-  sopAttach();
+  const tA = performance.now(); sopAttach(); const tB = performance.now();
   if (UDSC.ctx && UDSC.ctx !== ctx) { try { UDSC.ctx.close(); } catch (e) { /* gone */ } UDSC.ctx = null; UDSC.ng = null; }   // the line check's noise and the applause made again in this context (next frame)
   if (APL.ctx && APL.ctx !== ctx) { try { APL.src.stop(); APL.ctx.close(); } catch (e) { /* gone */ } APL.ctx = null; APL.gain = null; APL.src = null; APL.want = 0; }
   if (!SOP.spk && vwBack) sopSpeakers();
+  const tC = performance.now();
   // where, what, toward
   const p = camera.position, fwd = SOP.fwd || (SOP.fwd = new THREE.Vector3()); camera.getWorldDirection(fwd);
   const Z = SOP.zone = sopZone(p.x, p.y, p.z);
@@ -32723,7 +32738,8 @@ function sopTick(dt) {
   const G = SOP.g, now = ctx.currentTime;
   sopApply(G, c, now, SOP_EASE.ramp);
   G.proc.gain.setTargetAtTime(SOP.on ? 1 : 0, now, SOP_EASE.ramp); G.plain.gain.setTargetAtTime(SOP.on ? 0 : 1, now, SOP_EASE.ramp);
-  const ms = performance.now() - t0; SOP.ms = SOP.ms ? SOP.ms * 0.98 + ms * 0.02 : ms; SOP.msMax = Math.max(SOP.msMax, ms);
+  const ms = performance.now() - t0; SOP.ms = SOP.ms ? SOP.ms * 0.98 + ms * 0.02 : ms;
+  if (ms > SOP.msMax) { SOP.msMax = ms; SOP.msParts = { attach: +(tB - tA).toFixed(1), adopt: +(tC - tB).toFixed(1), rest: +(performance.now() - tC).toFixed(1) }; }   // (the slowest frame, by part)
 }
 // the small wall speakers: one InstancedMesh (a box each, twelve triangles; one draw call), drawn only from inside the Van Wezel (BACKSTAGE's gate)
 function sopSpeakers() {
@@ -32876,14 +32892,14 @@ function sopTest(on = true) {                                 // pink noise into
 const SOUND_API = {
   get state() {
     const c = SOP.ctx, cur = SOP.cur;
-    return { mode: SOP.plain ? 'plain (?sound=plain)' : SOP.on ? 'on' : 'off', context: c ? c.state : SOP.failed ? 'failed' : 'not made', live: SOP.live, sampleRate: c ? c.sampleRate : null,
+    return { mode: !VW_NATIVE ? 'idle (not the Van Wezel\'s production)' : SOP.plain ? 'plain (?sound=plain)' : SOP.on ? 'on' : 'off', context: c ? c.state : SOP.failed ? 'failed' : 'not made', live: SOP.live, sampleRate: c ? c.sampleRate : null,
       latency: c ? { base: +(c.baseLatency || 0).toFixed(4), output: +(c.outputLatency || 0).toFixed(4) } : null,
       routed: [...SOP.els].map(([el, s]) => ({ el: el === SHW.fileA ? 'items' : el === UND.el ? 'house music' : el === UCL.el ? 'closing songs' : el === UDSC.el ? 'band verse' : '?', routed: !!s })),
-      zone: SOP.zone, people: SOP.n, crowdReady: !!SOP.babble, made: SOP.made || null, speakers: SOP.spk ? SOP_SPK.length : 0, ms: +SOP.ms.toFixed(3), msMax: +SOP.msMax.toFixed(3),
+      zone: SOP.zone, people: SOP.n, crowdReady: !!SOP.babble, made: SOP.made || null, speakers: SOP.spk ? SOP_SPK.length : 0, ms: +SOP.ms.toFixed(3), msMax: +SOP.msMax.toFixed(3), msParts: SOP.msParts || null,
       now: cur ? Object.fromEntries(Object.entries(cur).filter(([k, v]) => typeof v === 'number').map(([k, v]) => [k, +v.toFixed(/^k[012]$|fc|Fc/.test(k) ? 0 : 3)])) : null };
   },
   get zone() { return SOP.zone; },
-  enable(on = true) { if (SOP.plain) return 'plain (?sound=plain): reload without it'; SOP.on = !!on; if (on && !SOP.ctx) { SOP.force = true; sopStart(); sopResume(); } return this.state; },
+  enable(on = true) { if (!VW_NATIVE) return 'idle: only the Van Wezel\'s production is shaped here'; if (SOP.plain) return 'plain (?sound=plain): reload without it'; SOP.on = !!on; if (on && !SOP.ctx) { SOP.force = true; sopStart(); sopResume(); } return this.state; },
   check: sopCheck, measure: sopMeasure, crowdLevel: sopCrowdLevel, test: sopTest, meter: sopMeter, places: SOP_PLACES, speakers: SOP_SPK,
   at: (x, y, z) => { const r = sopAt(x, y, z); return { zone: r.zone, settings: Object.fromEntries(Object.entries(r.t).filter(([k, v]) => typeof v === 'number').map(([k, v]) => [k, +v.toFixed(3)])) }; },
   spec: SOP,
