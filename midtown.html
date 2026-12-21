@@ -36611,7 +36611,8 @@ function t2Tick(dt) {
   // the lazy load: the first time the camera is in Theatre 2 (never during the page's own load)
   if (ready) T2S.since += dt;
   if (!T2S.loaded && !T2S.loading && BLD.where === 't2' && T2S.since >= T2_LOAD.after) t2Load();
-  if (!T2S.loaded) { t2UI(); return false; }
+  const crewMoved = ready && t2CrewTick(dt);                 // THEATRE 2'S DESK CREW (on the audience's clock, set or no set)
+  if (!T2S.loaded) { t2UI(); return crewMoved; }
   // loaded: shown only from inside the Midtown block (nothing of it drawn or ticked from the Van Wezel or the street)
   const p = camera.position, vis = p.x > BLD_BLOCK[0] && p.x < BLD_BLOCK[1] && p.z > BLD_BLOCK[2] && p.z < BLD_BLOCK[3];
   if (T2S.api.group && T2S.api.group.visible !== vis) { T2S.api.group.visible = vis; requestRender(); }
@@ -36628,7 +36629,7 @@ function t2Tick(dt) {
   t2Audio(ph, dt);
   t2Panel(BLD.where === 't2');
   t2UI();
-  return moved && vis;
+  return (moved && vis) || crewMoved;
 }
 // the second of the show the stage shows: the house open → the top (the train running before it); after and dark → the end
 function t2StageT(ph) { const L = T2S.d.len; return ph.phase === 'show' ? ph.P : ph.phase === 'house' ? Math.min(0, ph.P) : L + 60; }
@@ -38024,10 +38025,93 @@ if (THEATRE2 && THEATRE2.show) T2_FILE.then(() => {
 // THE THEATRE 2 SWITCH's handle: MIDTOWN.theatre2 — .production (the table, or null), .productions, check(). With no production
 // the check proves the stage bare: no set or rig group in the scene, no button or panel of theirs, MIDTOWN.jt absent, and none of
 // any Theatre 2 production's files fetched. With one it is the set's check and the rig's, together.
+/* ---------------------------------------------------------------- THEATRE 2'S DESK CREW
+   (2026-12-21, Jack, of a picture of Theatre 2's house open: "why wasn't anyone at the tech desk") Theatre 2's production desk in
+   the stalls (buildDeskPosition at HOUSE2.dx: the same two chairs, console and laptop as house 1's) is crewed for its show: the
+   stage manager, who calls the show and runs the lights from the console, and the sound operator at the laptop. Made as house 1's
+   desk operators are (THE BOOTH'S OPERATORS: opsBody — the jointed body with a headset — seated through the chair by opsSit, the
+   palms put on the desk by opsArmTo; posed by opsDeskPose). Their posts are the desk's own fixed geometry (its chairs, its platform
+   top; TRAPS: never a posed body). WHEN: exactly when Theatre 2's audience is about — MDA.houses.t2.avail() and its perfAt(now)
+   (from MDA_SPEC.pre minutes before the curtain to the house lights out after the show), on whatever page Theatre 2's
+   production plays; built the first time that audience is wanted (the same lazy rule). Drawn only with the camera in Theatre 2 (or
+   its lobby, near) and the desk in view. THEIR BUSINESS, a pure function of the show's second: the stage manager reaches to the GO
+   on each of the show's light changes (a `state` cue), the sound operator taps the laptop at each recording's start; a slow look
+   about and a breath between. MIDTOWN.theatre2.crew = { state, check() }. */
+const T2C = { built: false, tried: false, ops: [], group: null, vis: false, why: null, clock: 0, sph: new THREE.Sphere(), reachT: 0.9 };
+function t2CrewBuild() {
+  if (T2C.built || T2C.tried) return T2C.built;
+  const A = typeof MDA !== 'undefined' && MDA.houses && MDA.houses.t2;
+  if (!RIG.parts || !A || !A.avail() || !A.wanted()) return false;
+  const desk = scene.children.find(o => o.name === 'lighting desk' && o.userData.house === 2);
+  if (!desk || !Number.isFinite(desk.userData.platformTop)) return false;
+  T2C.tried = true;
+  try {
+    const D = deskAt(HOUSE2.dx), Y0 = desk.userData.platformTop, cx = (D.x0 + D.x1) / 2, tb = D.table, tz = D.z0 - tb.front - tb.d / 2, T = Y0 + tb.h;
+    const k = D.console, kz = tz - tb.d / 2 + 0.03 + k.d / 2, surf = zl => T + k.h + zl * k.rise / k.d, chz = tz - tb.d / 2 - 0.36;
+    const lp = D.laptop, ax = cx + k.w / 2 + 0.07 + lp.w / 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    if (!OPS_S.hsMat) OPS_S.hsMat = opsMat(0x202024);
+    const hs = opsHeadsetGeo(), group = new THREE.Group(); group.name = "theatre 2: the desk crew"; group.userData.rig = true; group.userData.house = 2;
+    const sm = opsBody('Theatre 2 stage manager (lights)', opsMat(0x5a5068), 't2-desk-sm', hs), snd = opsBody('Theatre 2 sound operator', opsMat(0x4e6258), 't2-desk-snd', hs);
+    Object.assign(sm, { role: 'lights', x: D.chairs[0], z: chz + 0.04, y: Y0, seat: 0.50,
+      rest: { L: V(cx - 0.30, surf(-0.17) + 0.03, kz - 0.17), R: V(cx - 0.56, surf(-0.17) + 0.03, kz - 0.17) },
+      go: { L: V(cx + 0.16, surf(-0.20) + 0.03, kz - 0.20) } });
+    Object.assign(snd, { role: 'sound', x: D.chairs[1], z: chz + 0.04, y: Y0, seat: 0.50,
+      rest: { L: V(ax + 0.06, T + 0.035, kz - 0.05), R: V(ax - 0.10, T + 0.035, kz - 0.06) },
+      go: { L: V(ax + 0.01, T + 0.03, kz - 0.085) } });
+    group.add(sm.g, snd.g); scene.add(group); group.visible = false;
+    T2C.ops = [sm, snd]; T2C.group = group; T2C.sph.set(V(cx, Y0 + 0.8, chz + 0.3), 1.6); T2C.built = true;
+    console.info(`theatre 2 desk crew: the stage manager (lights) in the chair at x ${D.chairs[0]}, the sound operator at x ${D.chairs[1]}, z ${(chz + 0.04).toFixed(2)}, the platform at y ${Y0.toFixed(3)}`);
+  } catch (e) { T2C.why = 'not built: ' + (e.message || e); console.warn('theatre 2 desk crew:', T2C.why); }
+  return T2C.built;
+}
+// on duty: the same window as Theatre 2's audience (THEATRE 2'S AUDIENCE: perfAt — the house open to the house lights out)
+function t2CrewOn(ms = t2Ms()) { const A = typeof MDA !== 'undefined' && MDA.houses && MDA.houses.t2; return !!(A && A.avail() && A.perfAt(ms)); }
+// a reach (0 … 1 … 0 over reachT) after the last of the times ≤ T
+function t2CrewReach(times, T) { let r = 0; for (const t of times) { const u = T - t; if (u >= 0 && u < T2C.reachT) r = Math.max(r, Math.sin(Math.PI * u / T2C.reachT)); } return r; }
+function t2CrewTick(dt) {
+  T2C.clock += dt;
+  if (!T2C.built && !t2CrewBuild()) return false;
+  const p = camera.position, near = (BLD.where === 't2' || (BLD.where === 'lobby' && p.distanceTo(T2C.sph.center) < 30));
+  camera.updateMatrixWorld(); opsFr.setFromProjectionMatrix(opsM4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const on = t2CrewOn(), v = on && near && opsFr.intersectsSphere(T2C.sph);
+  if (v !== T2C.vis) { T2C.vis = v; T2C.group.visible = v; requestRender(); }
+  if (!v) return false;
+  const ph = T2S.perf, d = T2S.d, T = ph && ph.phase === 'show' && d ? ph.P : null;
+  const idleT = T !== null ? T : T2C.clock;
+  let rL = 0, rS = 0;
+  if (T !== null) {
+    const lx = d.cues.filter(c => c.ch === 'state' && c.T > T - 2 && c.T <= T).map(c => c.T);
+    const sn = d.items.filter(it => it.start > T - 2 && it.start <= T).map(it => it.start);
+    rL = t2CrewReach(lx, T); rS = t2CrewReach(sn, T);
+  }
+  for (const op of T2C.ops) opsDeskPose(op, idleT + (op.role === 'sound' ? 3.7 : 0), op.role === 'lights' ? rL : rS);
+  return true;
+}
+const T2_CREW_API = {
+  get state() { return { built: T2C.built, onDuty: t2CrewOn(), drawn: T2C.vis, why: T2C.why, ops: T2C.ops.map(op => ({ name: op.g.name, role: op.role, at: [op.x, op.y, op.z].map(n => +n.toFixed(3)) })) }; },
+  // the posts: each operator's chair (fixed), not an audience seat (every seat the audience can be sold ≥ 0.45 m off), on duty with the house
+  check() {
+    const fails = [];
+    if (!T2C.built) return { pass: null, summary: 'theatre 2 desk crew: not built yet (enter Theatre 2 or its lobby)' };
+    const A = MDA.houses.t2, seats = (A && A.seats) || [];
+    for (const op of T2C.ops) {
+      const at = new THREE.Vector3(op.x, op.y, op.z);
+      if (!(Math.abs(op.x - HOUSE2.dx) < 2)) fails.push(`${op.g.name} not at Theatre 2's desk (x ${op.x})`);
+      let near = Infinity; for (const s of seats) if (Number.isFinite(s.wx) && s.side >= 0 && s.way) near = Math.min(near, Math.hypot(s.wx - at.x, s.wz - at.z));   // (a seat with no way in is never sold: the desk's own rows)
+      if (near < 0.45) fails.push(`${op.g.name} within ${near.toFixed(2)} m of an audience seat`);
+      op.nearSeat = near;
+    }
+    const W = (h, m) => { const d = new Date(t2Ms()); d.setHours(h, m, 0, 0); return t2CrewOn(d.getTime()); };
+    const times = { '18:20': W(18, 20), '18:40': W(18, 40), '19:30': W(19, 30), '20:15': W(20, 15), '21:30': W(21, 30), '03:00': W(3, 0) };
+    if (!times['18:40'] || !times['19:30'] || times['03:00']) fails.push('on duty at the wrong times: ' + JSON.stringify(times));
+    return { pass: !fails.length, fails, times, seatsKnown: seats.length, nearest: T2C.ops.map(op => +(op.nearSeat ?? NaN).toFixed(2)), summary: `theatre 2 desk crew: ${fails.length ? 'FAIL' : 'PASS'} — ${T2C.ops.length} at the desk (nearest sellable seat ${T2C.ops.map(op => (op.nearSeat ?? NaN).toFixed(2)).join(' / ')} m); on duty ${Object.entries(times).filter(e => e[1]).map(e => e[0]).join(', ')}${fails.length ? ' · ' + fails.join('; ') : ''}` };
+  },
+};
 const THEATRE2_API = {
   get production() { return THEATRE2; }, productions: THEATRE2_PRODUCTIONS, key: THEATRE2 ? THEATRE2.key : null,
   show: T2_SHOW_API, day: T2_DAY_API,                        // THEATRE 2'S EVENING (a production with a show file; idle without one)
   people: T2_PEOPLE_API,                                     // THEATRE 2'S COMPANY (the five of The Heist; built when Theatre 2 loads)
+  crew: T2_CREW_API,                                         // THEATRE 2'S DESK CREW (the stage manager and the sound operator at the stalls desk)
   check() {
     const M = window.MIDTOWN, fails = [];
     if (THEATRE2 && THEATRE2.show) {                         // THEATRE 2'S EVENING: its show's check, and nothing of Johnny Tremain's about

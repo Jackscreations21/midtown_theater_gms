@@ -38,6 +38,10 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   elevator's doors seen from the centre seats. Three new looks (`owed`, `mouse`, `wrap`), the safe's `lamp` brighter, looks can
   cross-fade (`xfade`), four new effects, two props. His to check: the new songs by ear (no one has listened; one ACE-Step voice per
   song, so Opal's and Fitch's verses in Marge's song are in Marge's voice), the bear's new place, the new staging.
+- **Theatre 2's desk crew (branch `heist-long`, its own commit):** the stage manager (lights) and the sound operator in the two
+  chairs of Theatre 2's stalls desk (x 19.48 / 20.48, z −8.47), on duty exactly when Theatre 2's audience is (`MDA.houses.t2` avail
+  and perfAt), on the house-1 desk operators' code (opsBody / opsDeskPose); a GO reach on each light change, a laptop tap at each
+  recording's start. `MIDTOWN.theatre2.crew.check()`. No deck hand yet. Mind the `openings` branch's dark-house rule when merging.
 - **Open, his to decide:** the programme page for the schedule site is built on branch `programme` in
   `C:\Users\jackf\Documents\test555` and NOT pushed (needs his yes); no real performances on the schedule (his instruction);
   twenty new feature ideas in his to-do queue artifact to tick; the Unity rebuild (`C:\Users\jackf\Documents\midtown-theater-unity`)
