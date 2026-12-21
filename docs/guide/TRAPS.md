@@ -3254,3 +3254,25 @@ include the place a failure would show — the corridor behind the house, not on
 - **A check that moves the shared clock must say so to the clock's followers.** `house1.check()` skips WCLK.off to twenty times and
   back; house 1's tick treats any change of the offset it did not make as a skip and lands again. The check sets `H1E.lastOff`
   (and the wall time) after putting the clock back, or the next frame lands once more.
+
+## From house 1's day (2026-12-21; J9 and J10 of "Hamilton alongside": Hamilton's crew and company through the day)
+
+- **The wings of house 1 are 0.5 m wide and the towers stand at chest height.** Between the set's side (x ±8.65) and the fly
+  walls the walkable column is x −9.35…−8.85 / 8.95…9.45, with the side booms at x ±9.5; the deck is open at chest height only at
+  z 3.1 (house right) and z 4.6 (house left) — a floor map taken with knee-height rays alone showed it clear everywhere. Map with
+  rays at 0.6, 1.0 and 1.4 m (the walk's own `rayH`) before laying a route; the prompt desk is reached round the apron, not from
+  the wing (the proscenium wall ends the wing at z 2.3).
+- **House 1's house has a row of seats between its cross aisle and the desk** (`groundAt` 1.2 at z −9.3): the desk is reached
+  down the house-right aisle to the row behind it (z −9.0), not along the cross aisle.
+- **The pit's players stand in invisible blocks** (`pitMats.block`, one per station): a straight walk to a chair crosses the
+  others'. Walk the aisles (west, the front row, the gap between keys 2 and the riser, the east side) to a step clear of her own
+  block; the last steps in are hers (the day's check exempts a seat's own tail, as the company's route check exempts its mark).
+- **`'sit'` with no chair is a crouch in mid-air.** The dressing rooms' chairs are the fittings', not at anyone's spot: stand.
+- **Drawing everyone in range from the house cost 15 ms a frame.** The rooms and the corridor behind the stage are in the house's
+  frustum (behind walls the depth test still pays for): 21 ms at the back of the house with 44 day bodies drawn, 5.9 without.
+  Draw only those THE BUILDING says can be seen from where the camera is (`H1_SEES`): 7.6 ms.
+- **Worktrees share their refs.** Another helper's `git fetch` moves `origin/main` under you: a comparison copy taken with `git
+  show origin/main:midtown.html` after your merge can be a newer main than the one you merged (the Van Wezel's day check then
+  "differed": it was J3's matinee, not this change). Merge first, then take the copy; or take it from `git merge-base`.
+- **The shared scratchpad is shared.** Another helper rewrote `cdp.py` in the session's scratchpad mid-round; keep tools in a
+  folder of your own.
