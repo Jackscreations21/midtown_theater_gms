@@ -14,8 +14,8 @@ of each act in array order, one after the other. All audio it names is original 
   "preshow":      { "tracks": [ { "file", "seconds" } … ], "loop": true, "gain": 0.35, "seconds": 830.5 },
   "intermission": { "minutes": 15, "tracks": [ …same seven… ], "loop": true, "gain": 0.35 },
   "acts": [
-    { "act": 1, "seconds": 1526.4, "items": [ { "id", "kind", "title", "file", "seconds", "order" } … ] },
-    { "act": 2, "seconds": 1213.4, "items": [ … ] }
+    { "act": 1, "seconds": 1553.0, "items": [ { "id", "kind", "title", "file", "seconds", "order" } … ] },
+    { "act": 2, "seconds": 1213.3, "items": [ … ] }
   ],
   "runningTime": { "act1Seconds", "intermissionSeconds", "act2Seconds", "performanceSeconds", "totalSeconds" },
   "closing": { "note": "…" }
@@ -42,20 +42,37 @@ of each act in array order, one after the other. All audio it names is original 
 
 | Field | Meaning |
 |---|---|
-| `id` | `und-NN` for a song (NN = 01…19), `und-spoken-actA-sceneS` for a spoken scene. Unique. |
+| `id` | `und-NN` for a song (NN = 01…19), `und-spoken-actA-sceneS` for a spoken scene, with a letter after it where a number cuts the scene's dialogue in two (below). Unique. |
 | `kind` | `"song"` or `"scene"` (a spoken scene — dialogue, no music). |
-| `title` | The song's title, or `Act One, Scene 3` for a scene. |
+| `title` | The song's title, or `Act One, Scene 3` for a scene (`Act One, Scene 4 (continued)` for the part after its number). |
 | `file` | Path from the repository root. |
 | `seconds` | Measured duration of the encoded file (`ffprobe`), to 0.1 s. |
-| `order` | The production's running-order number. Songs are 10, 20 … 190; scenes sit between them (25, 35, 45, 48, 58, 68, 78, 88, 95 in Act One; 98, 121, 145, 155, 185, 195 in Act Two). Act One is 10–95, Act Two is 98–195. |
+| `order` | The production's running-order number. Songs are 10, 20 … 190; spoken clips sit between them (25, 35, 45, 48, 52, 58, 64, 68, 74, 78, 84, 88, 92, 95 in Act One; 98, 105, 121, 145, 155, 165, 175, 185, 195 in Act Two). Act One is 10–95, Act Two is 98–195. |
 | `instrumental` | Present and `true` on the four songs with no sung version (01, 11, 14, 16). Absent otherwise. |
 
 ## Notes
 
 - Song files are the **sung** versions where one exists, stored under the plain slug
   (`und-02-load-in.mp3` is the sung take).
-- Two scenes are single lines (Act Two scenes 2 and 3, about 1.5 s each) — that is the real length,
-  not a broken file.
+- Several clips are a single line (Act Two scenes 1b, 2, 3 and 4b, 1.4–5 s) — that is the real length, not a broken
+  file.
+- **One clip, one stretch of dialogue (2026-12-21).** A spoken clip holds exactly the lines between two numbers (or
+  before the first / after the last of an act), so it plays between the right two items. Where the script's scene has
+  dialogue on both sides of a number, the scene has two clips: the one at the old clip's place keeps the old id, the
+  other takes a letter — `b` when it comes after the number (`und-spoken-act1-scene4b`, after *The Story So Far*), `a`
+  when it comes before (`und-spoken-act2-scene5a`, between *Key Change* and *Under the Lights*). So far: Act One scenes
+  4, 5, 6, 7 and 8, Act Two scenes 1 and 4 have a `b`; Act Two scene 5 has an `a`. Dialogue the script places inside a
+  number (between its verses) plays just after the number (Act One 8b: inside *Not Me*; Act Two 2: inside *Stage
+  Fright*; 4: inside the *Lightning* reprise; 6: inside *One More Encore*). The exception is the auditions inside
+  *Somebody Who Knows the Part* (Bev, Glenda, Kyle, Vivienne, Mrs. Lindqvist): the sung recording has no room for them,
+  so they end Act One scene 7's clip, just before the number; their staging is still in the number.
+- The spoken clips are Kokoro text-to-speech, one fixed voice per character (the owner's folder
+  `Downloads\understudy\spoken\`, `voices.txt`; Kyle `am_eric` 1.08 and Mrs. Lindqvist `af_nova` 1.04 since
+  2026-12-21). The clips rebuilt on 2026-12-21 have each line's start time in that folder's `INDEX.json`.
+- **Everything keyed by an item id and a time** (the blocking's waypoints and items, the choreography's `scenes` and
+  `beats`, the lighting's cues, looks and follow spot, the set file's events) names these ids; each of those files'
+  `trackIds` maps them to the compiled tracks. When a clip is re-cut, its timed data goes with it (as a fraction of its
+  length where it was written that way) and the `trackIds` maps are rebuilt.
 - Timing in the game comes off the frame `dt` and the audio element's clock; `seconds` is for
   scheduling and progress display, not a substitute for the `ended` event.
 - If audio is re-encoded or replaced, re-measure `seconds` and the act / running-time totals.
@@ -63,7 +80,7 @@ of each act in array order, one after the other. All audio it names is original 
 ## How the game plays it (`midtown.html`, THE UNDERSTUDY'S EVENING)
 
 `PRODUCTIONS.understudy` names this file as its `playlist`. At load each item becomes a track of the show clock
-(`MIDTOWN.show`): `1-01` … `1-18` for Act One, `2-01` … `2-16` for Act Two (act, then place in the act), its length the
+(`MIDTOWN.show`): `1-01` … `1-23` for Act One, `2-01` … `2-19` for Act Two (act, then place in the act), its length the
 item's `seconds`. The first item of Act Two carries the engine's act break ("Intermission").
 
 - **Transport:** the Show panel, the desk screens and the prompt desk work as for any production. `MIDTOWN.show.seek('1-06', 30)`
