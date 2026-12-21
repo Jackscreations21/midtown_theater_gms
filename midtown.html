@@ -25663,6 +25663,7 @@ function undScenBuild() {
     USC.api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), renderer, realLights: 0, base: 'assets/understudy/' });
   } catch (e) { USC.err = String(e.message || e); console.warn('scenery: build failed —', e); return; }
   const A = USC.api; A.group.position.set(77.0, VWS.deck, 0); A.group.name = 'understudy: scenery'; scene.add(A.group);
+  { const dd = A.group.getObjectByName('dock-door'); if (dd) dd.userData.noCollide = true; }   // THE DOCK DOOR IN THE OVERTURE rolls it up and down: moving scenery is not a fixed surface
   USC.built = true; USC.buildMs = performance.now() - t0;
   // the materials, by zone, their colours as built (a lamp's are its own)
   USC.mats = { stage: new Map(), house: new Map() };
@@ -25810,10 +25811,28 @@ function undScenTick(dt) {
   undScenLift(W);                                                  // THE PIT LIFT down and up again in the changeover
   undScenCrew(W);
   undLoadInTick(W);                                                // THE OVERTURE'S LOAD-IN: the pieces from the wings, and their hands
+  undDockTick(W);                                                  // THE DOCK DOOR IN THE OVERTURE
   USC.ms = performance.now() - t0;
   return true;
 }
 { const lxPanelTickSC = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickSC(dt); let b = false; try { b = undScenTick(dt); } catch (e) { if (!USC.failed) console.warn('scenery:', e); USC.failed = true; } return b || a; }; }
+// THE DOCK DOOR IN THE OVERTURE (2026-12-21, with Glenda's silhouette moved past the slow curtain). The lighting's cue 5 (9.73 s,
+// "the dock door rolls up on truck headlights and blowing snow") was never wired: the roll-up door stayed shut through the Overture,
+// the company walked in through it at the DOCK entrance (Glenda at 10.5 s … Tiny at 152.9 s), and her featured moment — "a
+// silhouette in the headlights" — had no headlights behind her. The door rolls up with cue 5 over its 4 s and down on the Overture's
+// last bar (the ding, 159.04 s) over 3 s: a pure function of the show's clock (seek-safe), in Act One's look only; shut otherwise.
+const UND_DOCK = { track: 'und-01', up: 9.73, upSec: 4, down: 159.04, downSec: 3 };
+function undDockAt(W) {
+  if (!SHW.on || !SHW.d || !UND.d || W.s !== 'act1') return 0;
+  const D = UND_DOCK, tr = SHW.d.byTrack.get(D.track); if (!tr) return 0;
+  const T = showT() - tr.start, sm = u => { u = THREE.MathUtils.clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+  return sm((T - D.up) / D.upSec) * (1 - sm((T - D.down) / D.downSec));
+}
+function undDockTick(W) {
+  const A = USC.api; if (!A || typeof A.setDock !== 'function' || !/^(act1|preshow)$/.test(W.s)) { USC.dockK = null; return; }
+  const k = undDockAt(W);
+  if (USC.dockK === null || USC.dockK === undefined || Math.abs(k - USC.dockK) > 1e-4 || Math.abs((A.dock ?? 0) - k) > 1e-4) { USC.dockK = k; A.setDock(k); requestRender(); }
+}
 // ---- THE CHANGEOVER's crew: a day body for each mover, walking on to it, with it through its window, and off again
 const uscV = new THREE.Vector3(), uscQ = { speed: 0, dist: 0, T: 0, turn: 0, turnK: 1, rise: 0, carry: null };
 // When each mover really moves (its window is from the interval's top): sampled once, 5 s apart, its piece's world position

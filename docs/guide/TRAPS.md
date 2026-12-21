@@ -2908,3 +2908,17 @@ include the place a failure would show — the corridor behind the house, not on
   `vwAudLeaving`'s moment, from a house that has not started to go.
 - **A skip is kept across reloads** (`localStorage['midtown-day-offset']`): a test that loads `?clock=` after a `day.jump()` in the
   same profile lands at the clock PLUS the old skip. Clear the key before each test load.
+
+## From Glenda's clipboard and the dock door (2026-12-21; the slow curtain hid her featured moment)
+
+- **Moving a cue's time hides whatever the old time showed.** The show curtain's later, slower rise (out 26.7 → 42.7 s) put Glenda's
+  featured raise (20.7 s) behind it. It is now on bar 11 of the Overture (32.7 s, beat 40, bar 3 of the fanfare's second phrase, as
+  it was bar 3 of the first): from the stalls the hem is above her by about 33 s. Before choosing such a slot, sweep every body,
+  the load-in's pieces and hands against her every half second (`show.seek` + `actors.list[].pose`, `scenery.loadIn.at(T)`):
+  here crew 3 passes 1.0 m away at 32.5 s and is 1.5 m off by 33 s; nothing else within 3 m.
+- **A lighting cue's words are not a scenery move.** Cue 5's "the dock door rolls up on truck headlights and blowing snow" was never
+  wired: `api.setDock` was called by nothing, the roll-up door stayed shut all Overture, and the twelve DOCK entrances of und-01
+  walked through it. THE DOCK DOOR IN THE OVERTURE drives it off the show's clock (up with cue 5, down on the ding); the door is
+  `noCollide` (moving scenery). The DOCK entrances in later scenes (the critic in scene 1, Lars in scene 6) still meet a shut door.
+- **The dock wall is angled (58°)**: from the centre stalls Glenda at her mark stands beside the doorway, not in it; she is framed
+  in it from the house-left side of the stalls.
