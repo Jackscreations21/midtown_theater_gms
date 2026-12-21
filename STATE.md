@@ -6,6 +6,10 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: the early booth (2026-12-20; branch `booth-early-click`; TRAPS "From the early booth").** Jack, on the live page:
+  the booth still crashed. Pressing VW Booth in the first minute compiled ~150 programs in a frame; the button now waits for
+  the warm-up (`GO_HEAVY`, `perfWarmReady`). **Open:** not confirmed as what Jack saw (his browser was not observed); the
+  first ~20 s after load freeze by themselves; walking in early is not held.
 - **NEWEST: PR #59 merged (2026-12-20; HANDOFF's DONE block "the looks, the lag pass and the owner's controls").** In at the
   end: the Skip to box, audience or practice, no automatic start (holds at places when Jack is in the page), and the booth lag
   fix (TRAPS "From the booth pass"). **Open from that round:** the booth in Act Two is 84–85% of the stalls' rate (the monitors'

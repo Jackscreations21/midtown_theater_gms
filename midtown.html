@@ -605,7 +605,16 @@ const VIEWS = {
   'v-backstage': [[8.6, 2.4, 12.6], [28.0, 2.0, 11.2]],
 };
 let tween = null;
-function go(id) {
+// THE EARLY BOOTH (2026-12-20; Jack, on the live page: "it still crashed when i tried to go to the booth"): the background
+// warm-up (perfWarm: every program compiled off the frame, every texture sent a few a frame) takes about a minute on a first
+// visit, and a heavy view asked for before it is done compiled ~150 programs in one frame (3.5 s frozen headless on the RTX,
+// far longer on a cold cache). A view in GO_HEAVY asked for early WAITS: the note bottom right says so, perfTick sends the
+// camera when the warm-up is through (or after 60 s of frames, whichever is first). Walking in is not held.
+const GO_HEAVY = new Set(['v-vwbooth', 'v-vwcrew', 'v-vwgear']);
+let goPending = null, goWaited = 0;
+function go(id, now) {
+  if (!now && GO_HEAVY.has(id) && typeof perfWarmReady === 'function' && !perfWarmReady()) { goPending = id; goWaited = 0; if (typeof perfUI === 'function') perfUI(); requestRender(); return; }
+  goPending = null;
   const [p, t] = VIEWS[id];
   if (walking) setMode(false);
   tween = { t: 0, start: performance.now(), p0: camera.position.clone(), t0: orbit.target.clone(), p1: new THREE.Vector3(...p), t1: new THREE.Vector3(...t) };
@@ -33248,7 +33257,7 @@ function perfWarm() {
     sg.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(nv * 4), 4)); sg.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(nv * 4).map((v, i) => i % 4 ? 0 : 1), 4));
     for (const m of [undDayMat(), cosMat()].map(m => both(m, true))) { const o1 = new THREE.Mesh(g, m); o1.receiveShadow = true; add(o1, m, lit, ''); add(o1, lxAlbedoOf(m, o1), alb, 'a');   // (and on a plain mesh: the booth's operators are not skinned)
       const o = new THREE.SkinnedMesh(sg, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); } }
-  PERF_WARM.n = lit.children.length + alb.children.length; if (!PERF_WARM.n) return;
+  PERF_WARM.n = lit.children.length + alb.children.length; if (!PERF_WARM.n) { PERF_WARM.settled = true; return; }   // (a pass that found nothing new: THE EARLY BOOTH waits for one)
   PERF_WARM.busy = true;
   const prevT = renderer.getRenderTarget();
   renderer.setRenderTarget(null); const a = renderer.compileAsync(lit, camera, scene);
@@ -33257,15 +33266,19 @@ function perfWarm() {
   PERF_WARM.ms = performance.now() - t0;
   Promise.all([a, b]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); requestRender(); });
 }
+// (THE EARLY BOOTH, by `go`: a warm-up pass has found nothing left to compile, and the queued textures are sent)
+function perfWarmReady() { return !!PERF_WARM.settled && !PERF_WARM.busy && !(PERF_WARM.texQ && PERF_WARM.texQ.length); }
 function perfUI() {
   const el = PERF.el || (PERF.el = document.getElementById('perfq')); if (!el) return;
   const live = PERF.drawn > 0.6 * PERF.frames0;
+  if (goPending) { el.textContent = 'Getting the booth ready… one moment'; return; }
   el.textContent = live ? `${PERF_NAMES[PERF.lite]}${PERF.auto ? '' : ' (fixed)'} · ${Math.round(PERF.fps)} fps` : (PERF.lite ? PERF_NAMES[PERF.lite] : '');
 }
 function perfTick(dt, drew) {
   PERF.t += dt; PERF.frames++; PERF.acc += dt; if (drew) PERF.drawn++;
   if (window.MIDTOWN && !window.MIDTOWN.perf) window.MIDTOWN.perf = PERF_API;
   if (PERF.acc >= 0.5) { PERF.fps = PERF.drawn / PERF.acc; PERF.frames0 = PERF.frames; perfUI(); PERF.frames = PERF.drawn = 0; PERF.acc = 0; }
+  if (goPending) { goWaited += dt; requestRender(); if (PERF.scan > 2) PERF.scan = 2; if (perfWarmReady() || goWaited > 60) { const id = goPending; go(id, true); perfUI(); } }   // (THE EARLY BOOTH)
   if ((PERF.scan -= dt) <= 0 && ready) { PERF.scan = 10; perfSinglePass(); perfWarm(); }   // (the first at ~10 s after the page is up; then only what is new is compiled)
   if (PERF_WARM.texQ && PERF_WARM.texQ.length) { const t0 = performance.now(), q = PERF_WARM.texQ;   // the queued textures, sent a few a frame (THE TEXTURES, in perfWarm)
     while (q.length && performance.now() - t0 < 3) { const t = q.shift(); if (!renderer.properties.get(t).__webglInit) { try { renderer.initTexture(t); } catch (e) {} } }
