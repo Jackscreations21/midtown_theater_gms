@@ -1,6 +1,6 @@
 {
  "format": "hamilton-costumes 1 (the Understudy's; the engine: midtown.html AUTOMATIC ACTORS: THE COSTUMES and THE UNDERSTUDY'S WARDROBE)",
- "what": "The Understudy's costumes: who wears what and from when (item ids). Added fields: legs \"trousers\"; extras headset, toolbelt, lanyard, scarf, goggles, chain, toque, beanie, tie, bowtie, glasses, hood, puffer, ponytail, beard; colours scarf, tie, lanyard, accent; bodies[id].build = [width, height] scale; day = the looks the day's people wear by kind.",
+ "what": "The Understudy's costumes: who wears what and from when (item ids). Added fields: legs \"trousers\"; extras headset, toolbelt, lanyard, scarf, goggles, chain, toque, beanie, tie, bowtie, glasses, hood, puffer, ponytail, beard; colours scarf, tie, lanyard, accent; bodies[id].build = [width, height] scale; day = the looks the day's people wear by kind; bodies[id].form 0 (a woman) ... 1 (a man) and heavy -1 (lean) ... 1 and age (under 18: leaner): THE SMOOTH BODY's shape (without them, from the look).",
  "defaults": {
   "legs": "trousers",
   "shoes": "#111111",
@@ -887,91 +887,117 @@
    "build": [
     0.95,
     0.97
-   ]
+   ],
+   "form": 0
   },
   "glenda": {
    "build": [
     1.02,
     1.0
-   ]
+   ],
+   "form": 0,
+   "heavy": 0.2
   },
   "vivienne": {
    "build": [
     0.97,
     1.01
-   ]
+   ],
+   "form": 0,
+   "heavy": -0.3
   },
   "bev": {
    "build": [
     1.1,
     0.98
-   ]
+   ],
+   "form": 0,
+   "heavy": 0.5
   },
   "lindqvist": {
    "build": [
     1.04,
     0.95
-   ]
+   ],
+   "form": 0,
+   "heavy": 0.3
   },
   "lars": {
    "build": [
     1.02,
     1.08
-   ]
+   ],
+   "form": 1,
+   "heavy": -0.3
   },
   "reginald": {
    "build": [
     1.06,
     1.05
-   ]
+   ],
+   "form": 1,
+   "heavy": 0.4
   },
   "sparky": {
    "build": [
     0.98,
     0.99
-   ]
+   ],
+   "form": 1
   },
   "mist": {
    "build": [
     0.95,
     1.03
-   ]
+   ],
+   "form": 0,
+   "heavy": -0.2
   },
   "bassist": {
    "build": [
     1.03,
     1.06
-   ]
+   ],
+   "form": 1
   },
   "tiny": {
    "build": [
     1.15,
     1.07
-   ]
+   ],
+   "form": 1,
+   "heavy": 0.8
   },
   "critic": {
    "build": [
     0.96,
     1.02
-   ]
+   ],
+   "form": 1,
+   "heavy": 0.1
   },
   "kyle": {
    "build": [
     0.94,
     0.98
-   ]
+   ],
+   "form": 0.8,
+   "age": 16
   },
   "keys1": {
    "build": [
     1.0,
     1.02
-   ]
+   ],
+   "form": 0
   },
   "keys2": {
    "build": [
     0.96,
     0.98
-   ]
+   ],
+   "form": 0,
+   "heavy": -0.1
   },
   "crew1": {
    "build": [

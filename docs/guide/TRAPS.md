@@ -2998,6 +2998,47 @@ include the place a failure would show — the corridor behind the house, not on
   Measured: with the context suspended for 2.5 s the show's clock moved 0.04 s. Never route before the context runs, and
   resume it the moment it stops (its own `statechange` event, which needs no frame: a hidden tab), not only on a click.
 
+## From the smooth bodies (2026-12-21; the owner's queue: "replace the mannequin bodies with proper smooth human bodies")
+
+- **The "free downloaded character" was itself a jointed doll.** The Quaternius UAL mannequin in `anim/ual-show-clips.glb` is a
+  segmented figure with purple joint rings; the smooth Quaternius Universal Base Characters are a 122 MB zip. Look at a model
+  before planning round it. The body is now built in code (`tools/smooth-body.py`: a distance field on the rig's own joints).
+- **Surface nets' winding came out inside-out**, and nothing showed it: the costumes' material is two-sided, so the body looked
+  right while every normal pointed in — the garments' thickness pushed the clothes INTO her and the face's shell (cut by
+  `normal.z > 0.2`) came out empty. Check a mesh's winding numerically (Σ face normal · (centroid − mesh centre) > 0).
+- **A capture that hides "everything but the body" hides what hangs on the hidden parts.** The parts are meshes too (on layer
+  UND_HIDE once dressed); setting their `visible` false took the fingers and the face's shell with them. Hide by layer-0 only.
+- **One colour per vertex draws every hem, cuff and lapel as the mesh's saw-tooth**, and so does the strongest-part-per-vertex
+  line (arm vs. trunk). Moving the edge vertices onto the true line made lumps; averaging the paint over points part way along
+  each edge (only where a neighbour differs) gives a soft straight edge, and the trunk's "front" taken from the direction round
+  her (z / √(x² + z²)), not the normal, keeps a jacket's front edge from wandering over a bust.
+- **A body built per look × per shape costs ~15 ms warm, ~75 ms cold**, and the encore dresses 25 at once: a 2 s freeze. They are
+  made ahead in idle time (`smoothWarm`); anything that adds a look must be warmed too or it builds on the frame that needs it.
+- **A look's pieces (belt, apron, tie, coat tails) are cut once per look for whoever wears it** (crew blacks are worn by men and
+  women): sized to the widest form, then taken in per body by the ratio of her profile to the widest (`smoothFit`).
+
+## From the stage's clips (2026-12-21; the owner's queue: "use the downloaded dance and movement clips for the cast on stage too")
+
+- **"The idle clip under the choreography (0.67 rad)" was a joint the drawn legs never set.** `rigLeg` writes a thigh's swing (x)
+  and roll (z), never its twist (y): a recorded idle or a move that twisted it left the twist there for the next frame, so a seek
+  and a play differed. Any pose writer that sets only some of a joint's axes must start from a cleared joint (`rigAnimate` now
+  zeroes all fifteen first). The check compares Euler angles, so a stale axis shows as a mismatch, not as a NaN.
+- **A move's legs are joint angles, not foot places: every knee bend and hip roll slid the feet.** Pinning an ankle to where the
+  move's legs would put it "with the hips still" changes nothing when the move itself bends the knee; pin it to where it WENT DOWN
+  (a track sampled once per move entry, `danceFeetTrack`), take "down" from the full chain (the pelvis's drop included — from hips
+  at rest every squat read as a foot in the air), keep the foot's turn as well as its place (a flat foot turned about its ankle
+  slides its toes), and convert through the body's own offset in BOTH directions (a move that rocks her about her place).
+- **Plant each move before blending two.** Planting the blend let the previous move's unplanted feet through: a 2.4 rad pop of a
+  foot at every change of move.
+- **The blocking stops a run dead in one frame** (1.5 m/s to 0 in 1/30 s). Anything switched by her pace — the move's legs back in,
+  the idle's legs in — must read her pace over a short window (`p.spAvg`, five poses 0.08 s apart: pure), or it pops.
+- **A cached per-entry track must not read "now".** A pair's move reads her pose (dancePair): sampled with today's pose its track
+  would depend on the moment it was first met (seek vs play). Pose her at each sample's own time.
+- **`undAvoid` pushed the tango's lead away from the follow `undPartner` was bringing to him** — a 0.3 m jump at link starts. A pair
+  in a hold must be exempt from any separation pass.
+- **Measure foot slide on FLAT feet** (heel and ball both down): a toe dragged in a tap is not a skate, and counting it hid the real
+  sources. Break the slide down by cause (standing in a move, travelling in a move, plain) before fixing anything — here 80 % was
+  "standing in a move".
 ## From the Heist's polish (2026-12-21; light on the people, the dances, Theatre 2's sound)
 
 - **A pause in the same frame as a seek pauses at the OLD second.** `theatre2.show.pause()` stores `T2S.perf.P`, which the next
@@ -3088,3 +3129,81 @@ include the place a failure would show — the corridor behind the house, not on
 - **A sweep that lands minute by minute costs a whole page per minute** (a landing runs the house's own simulation). The check holds
   the timetable and the live day together through the live day's own pure mapping (`undDayMap`, which urcTick and every landing use)
   rather than by landing 1,440 times.
+## From Hamilton's frame cost (2026-12-21; J5 of "Hamilton alongside")
+
+- **An idle page's rAF interval is not its frame cost.** The pages without the Understudy draw on demand: idle, nothing is drawn
+  and Chrome's animation frames come on its own ~57 Hz beat (17.2–17.5 ms) even with `--disable-gpu-vsync
+  --disable-frame-rate-limit` — J0's "flat 17.2 ms" on `?production=hamilton` and `none` was this, not a cap and not their cost.
+  Count `renderer.info.render.frame` across a timing window; to time drawing, call `MIDTOWN.requestRender()` every rAF.
+- **The breakdown was the rig, not the people.** At the back of house 1, stopped, 1,129 of 1,493 draws were the 313 units' far
+  LOD levels (base, yoke, head, lens a unit; every unit is past `LOD_NEAR` from the house), twice that playing (the pools'
+  pass). The 20 jointed bodies were ~610 of ~3,700. `renderer.info.render.calls` with `autoReset` true only shows the LAST
+  render call of a frame: set it false around one `MIDTOWN.frame()` to count the depth pass too.
+- **A Float32Array never equals the doubles it was filled from.** Comparing `instanceMatrix.array[i] !== matrixWorld.elements[i]`
+  to skip an upload was "changed" every time (25,000 uploads in 20 s): compare against `Math.fround(x)`.
+- **Hiding a mesh with `visible = false` keeps it raycastable** (three's Raycaster tests layers, not visibility), so the
+  instanced far levels hide the units' own meshes that way and the pick, `lxPose`, the outline and `lx.check()` still work on them.
+  The LOD's level is picked in `scene.onBeforeRender` (after three's matrix update, before its own `LOD.update`): same rule, same
+  answer, no frame of lag.
+- **Compiled is not ready: a program's first USE can still wait for the driver.** `compileAsync` (perfWarm) finished long before,
+  yet the first Play spent 90–200 ms in `getProgramInfoLog` on four programs (the dressed bodies and a prop, both passes): ANGLE /
+  D3D finish a program at its first draw. Draw it once, unseen, while the page is idle (THE DRESS REHEARSAL), or the freeze lands
+  on the first frame that needs it. Find them by wrapping `gl.getProgramInfoLog` and `renderer.renderBufferDirect` for one frame.
+- **The machine pages under four helpers' Chromes** (free RAM 100–550 MB of 16 GB): single frames of 100–600 ms come and go at
+  random, and the page's own pixel-ratio fallback (`SLOW_MS`: 60 drawn frames averaging over 40 ms) can drop the canvas to 0.8 in
+  the middle of a measurement, which blurs every edge of a picture compared with another run. Check `renderer.getPixelRatio()`
+  before and after a run; compare pictures within ONE page (`gl.readPixels` after `MIDTOWN.frame()`, toggled in the same task)
+  rather than across loads; use medians.
+- **A gobo's texture is made and sent on a cue's first need.** Seeking into Satisfied (1-11) froze ~400 ms in one frame
+  (`texSubImage2D` inside the pools' pass: several 512² gobo canvases sent at once) on main too. THE DRESS REHEARSAL sends them
+  after it, one per idle frame (~32 ms each, 16 of them); seeks there are ~25–35 ms now.
+## From the sides (2026-12-21; J6 of "Hamilton alongside": the portal between Midtown and the Van Wezel)
+
+- **Don't stand the camera in the Van Wezel's hall while The Understudy is still being built.** The first portal put the camera at
+  its destination before the loader's compile; the hall then drew every frame while its company, choreography and scenery were
+  still compiling, and the day landed (WCLK.ready) at 100 s instead of ~18–30 s (headless, the RTX). The camera now waits at
+  house 1's back of house (nothing of the Understudy in sight) until the production has landed, then moves, then a warm-up pass.
+- **Hurrying THE LAG PASS's warm-up before the production has landed slows the landing** (`PERF.scan` forced low from `ready`:
+  landed at 60 s). Its passes compete with the production's own building; hurry them only after.
+- **The Understudy's page makes ~260–350 requests; the browser's resource-timing buffer keeps 250.** A check that reads
+  `performance.getEntriesByType('resource')` misses the rest silently unless the page raises it at the start
+  (`performance.setResourceTimingBufferSize`, THE PRODUCTION SWITCH).
+- **A check may move the camera across `await`s** (the booths' and the mirror's routes, photo captures). Anything that acts on
+  where the camera is (THE SIDES' crossing on foot) must read the walker's feet (`player.pos`), not the camera, and an orbiting
+  camera must never cross by itself — otherwise a check could reload the page in the middle.
+- **The Heist's header button is not in `header .views`** (it stands after Blocking); anything that walks the views' buttons must
+  add `#t2-toggle` by hand.
+- **Test harness: a wait for "the new page is ready" passes on the OLD page** if the condition is true there before the
+  navigation lands (a crossing's reload). Wait for something only the new page can say (`MIDTOWN.portal.state.side === 'vw'`).
+- **A scripted walk through a crossing must stop at the commit**: the page goes then; stepping on with the same live side counts a
+  second crossing that can never happen.
+- **`vanWezel.day.check()` FAILS with the camera in the Van Wezel's hall** (19–41 runs "through something solid" at 18:30),
+  on the fixed `?production=understudy` page too (go('v-vanwezel'), then the check): it passes with the camera at house 1's back
+  of house, where every earlier round ran it. A crossing arrives IN the Van Wezel, so after one the check reads FAIL; run it
+  from `v-back` (the same page) to compare. Not chased this round.
+
+## From house 1's evening (2026-12-21; J7 and J8 of "Hamilton alongside": Hamilton on the clock, its sound gated)
+
+- **A page that lands a show has had no click.** Every source then refuses to play (`play()` rejects with `NotAllowedError`).
+  THE SHOW took that as a failure: `showAudioFail` turned the music off for good (`audioOn` false, never asked again), the
+  announcement's failure let the clock run on at once (the evening jumped half a minute, and with the show as the clock the shared
+  offset followed it), and the exit music asked again every frame (a console warning per frame). On house 1's page all three now
+  wait for the click (`h1Blocked`): the clock runs on in silence (the announcement its length), and the first click or key starts
+  each at the clock's second (`h1Unblock`, inside the gesture). Test it in headless Chrome WITHOUT
+  `--autoplay-policy=no-user-gesture-required`, clicking with CDP's `Input.dispatchMouseEvent` (a trusted gesture).
+- **Chrome may allow autoplay on a page that had no click** when the same tab interacted with the site before a navigation
+  (`navigator.userActivation.hasBeenActive` is false all the same). Do not predict a refusal from `hasBeenActive`; handle the
+  rejection. (It is still the right test for making the sound tap's AudioContext, which logs a warning when made too early.)
+- **YouTube's player answers `getCurrentTime()` 0 until its video loads, and sits at its cue while autoplay holds it.** THE SHOW
+  reads the music as its clock; a landing at 1-12 + 84 s went back to 1-12 + 0.8 s the moment the player was ready, and the game's
+  clock (following the show) jumped back 83 s. On house 1's page a player that is not playing is not read; the clock runs on
+  without it and the player is put on the clock's second when it starts.
+- **Landing in the interval is reached by running into it**, not by seeking to it: the archive's `hold` on 2-01 is entered when the
+  clock runs out of 1-23's tail. Seek to 20 ms before the tail's end and advance the silent clock 50 ms (`undDayJumpAt` does the
+  same for the Understudy); a seek to the end itself leaves the show in 1-23 with no hold.
+- **A landing's own work is time.** Seeking the whole cue list, the rig and the company takes ~1 s of one frame; a reading taken
+  right after it is ~1 s behind the timetable until the next frame walks the show on by the wall time it missed. Compare a landing
+  with the table in the same synchronous call (`house1.check()` does), or a frame later.
+- **A check that moves the shared clock must say so to the clock's followers.** `house1.check()` skips WCLK.off to twenty times and
+  back; house 1's tick treats any change of the offset it did not make as a skip and lands again. The check sets `H1E.lastOff`
+  (and the wall time) after putting the clock back, or the next frame lands once more.
