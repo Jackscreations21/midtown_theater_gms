@@ -1248,6 +1248,82 @@ function setRig(on) {
   document.getElementById('r-rig').setAttribute('aria-pressed', String(on));
 }
 document.getElementById('r-rig').addEventListener('click', () => setRig(!(rig && rig.visible)));
+/* ---------------------------------------------------------------- THE RIG, ONE DRAW A KIND (J5: Hamilton's frame cost, 2026-12-21)
+   Measured on ?production=hamilton-h1 at the back of house 1: 1,129 of the frame's 1,493 draw calls were the rig's 313 units —
+   each a THREE.LOD whose far level (every unit past LOD_NEAR, i.e. all of them from the house) is three or four meshes (base, yoke,
+   head, lens) — and twice that with the show on (the pools' depth pass draws the scene again): 2,258 of ~3,700. Here the far
+   levels are drawn as INSTANCES: one InstancedMesh per (geometry, material) — ~60 of them — whose instance matrices are the far
+   meshes' own world matrices, copied before each render of the scene (scene.onBeforeRender: after three has updated the matrices,
+   before it picks the LOD levels, so each unit's level is picked here first, by the LOD's own rule, and the two agree). A unit on
+   its near level, hidden, or off with the rig is a zero matrix. The lens, a material per unit (the engine lights it in its colour),
+   is one InstancedMesh per lens shape in a shared white MeshBasicMaterial with the lens's colour as the instance colour (the same
+   product). The far meshes themselves stay where they were (posed by lxPose, read by the pick, the checks, the outline) and only
+   stop drawing (visible false: a raycast still meets them). Uploads only what changed. ?riginst=0: off. Hamilton in house 1 only
+   (H1_NATIVE): the archive key and the Understudy's rig are as they were. MIDTOWN.lx.inst → { on, units, meshes, ms, uploads }. */
+const RIG_INST = { on: H1_NATIVE && !/[?&]riginst=0\b/.test(location.search), built: false, group: null, kinds: [], units: 0, ms: 0, uploads: 0, frame: -1 };
+const riM = new THREE.Matrix4(), riZero = new THREE.Matrix4().makeScale(0, 0, 0);
+function rigInstBuild() {
+  if (!RIG_INST.on || RIG_INST.built || !rig || !LX.ready) return null;
+  const kinds = new Map(), lensMats = new Set(LX.recs.map(r => r.lensMat).filter(Boolean)), units = [];
+  for (const u of rig.children) {
+    if (!u.isLOD || u.levels.length < 2) continue;
+    const far = u.levels[1].object, ms = [];
+    far.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material)) ms.push(o); });
+    if (!ms.length) continue;
+    const slot = units.length; units.push({ u, far, ms });
+    for (const o of ms) {
+      const lens = lensMats.has(o.material), key = o.geometry.uuid + '|' + (lens ? 'lens' : o.material.uuid);
+      let k = kinds.get(key); if (!k) kinds.set(key, k = { geo: o.geometry, mat: o.material, lens, at: [] });
+      k.at.push([slot, o]);
+    }
+  }
+  if (!kinds.size) return null;
+  const group = new THREE.Group(); group.name = 'rig: far levels, instanced'; group.userData.rig = true;
+  const lensMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, side: THREE.DoubleSide }); lensMat.name = 'rig lens (instanced)';
+  for (const k of kinds.values()) {
+    const im = new THREE.InstancedMesh(k.geo, k.lens ? lensMat : k.mat, k.at.length);
+    im.name = 'rig instanced: ' + (k.at[0][1].name || 'piece'); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false;
+    im.userData.rig = true; im.raycast = () => {};            // (the pick and the walk meet the units' own meshes, as before)
+    for (let i = 0; i < k.at.length; i++) im.setMatrixAt(i, riZero);
+    if (k.lens) { for (let i = 0; i < k.at.length; i++) im.setColorAt(i, k.at[i][1].material.color); }
+    k.im = im; group.add(im);
+    for (const [, o] of k.at) o.visible = false;              // drawn by the instance from now on
+  }
+  scene.add(group);
+  RIG_INST.group = group; RIG_INST.kinds = [...kinds.values()]; RIG_INST.units = units; RIG_INST.built = true;
+  const prev = scene.onBeforeRender;
+  scene.onBeforeRender = function (r, s, cam, ...rest) { rigInstSync(cam); return prev.call(this, r, s, cam, ...rest); };
+  console.info(`rig: ${units.length} units' far levels drawn as ${kinds.size} instanced meshes (were ${RIG_INST.kinds.reduce((n, k) => n + k.at.length, 0)} meshes) — THE RIG, ONE DRAW A KIND`);
+  return group;
+}
+// off (false) and on again by hand, for a check or a picture against the units' own meshes: MIDTOWN.lx.instSet(on)
+function rigInstSet(on) {
+  const R = RIG_INST; if (!R.group) return false;
+  R.off = !on; R.group.visible = !!on;
+  for (const k of R.kinds) for (const [, o] of k.at) o.visible = !on;
+  requestRender(); return !!on;
+}
+// before each render of the scene: the far levels' matrices (and the lenses' colours) into the instances
+function rigInstSync(cam) {
+  const R = RIG_INST; if (!R.built || R.off) return;
+  const t0 = performance.now();
+  let shown = !!rig; for (let p = rig; p && shown; p = p.parent) if (!p.visible) shown = false;
+  R.group.visible = shown;
+  if (!shown) return;
+  const U = R.units, on = R.on1 || (R.on1 = new Uint8Array(U.length));
+  for (let i = 0; i < U.length; i++) { const x = U[i]; x.u.update(cam); on[i] = x.u.visible && x.far.visible ? 1 : 0; }   // (LOD.update: the rule three applies next, so both agree)
+  for (const k of R.kinds) {
+    const im = k.im, A = im.instanceMatrix.array, C = k.lens ? im.instanceColor.array : null; let dirty = false, cd = false;
+    for (let i = 0; i < k.at.length; i++) {
+      const [slot, o] = k.at[i], src = on[slot] ? o.matrixWorld.elements : riZero.elements, j = i * 16;
+      for (let e = 0; e < 16; e++) { const v = Math.fround(src[e]); if (A[j + e] !== v) { A[j + e] = v; dirty = true; } }   // (a Float32Array: compared as stored, or it is always 'changed')
+      if (C) { const c = o.material.color, q = i * 3, cr = Math.fround(c.r), cg = Math.fround(c.g), cb = Math.fround(c.b); if (C[q] !== cr || C[q + 1] !== cg || C[q + 2] !== cb) { C[q] = cr; C[q + 1] = cg; C[q + 2] = cb; cd = true; } }
+    }
+    if (dirty) { im.instanceMatrix.needsUpdate = true; R.uploads++; }
+    if (cd) { im.instanceColor.needsUpdate = true; R.uploads++; }
+  }
+  R.ms = performance.now() - t0;
+}
 
 /* ---------------------------------------------------------------- THE RIG AT REAL SIZE: TRIMMED FOR THIS HOUSE
    Jack: "the lights got raised too high so fix that." The rig hangs under the set's root, so at real size it hung
@@ -2359,6 +2435,8 @@ function lxBeamOf(sel) {
 }
 const LX_API = {
   get units() { return LX.units; },
+  get inst() { const R = RIG_INST; return { on: R.on, built: R.built, units: R.units.length || 0, meshes: R.kinds.length, pieces: R.kinds.reduce((n, k) => n + k.at.length, 0), ms: +R.ms.toFixed(3), uploads: R.uploads }; },   // THE RIG, ONE DRAW A KIND (J5)
+  instSet: on => rigInstSet(on !== false),
   byChannel: n => lxSelect(+n),
   select: lxSelect,
   set: lxSet,
@@ -19289,7 +19367,8 @@ function buildHouse2(src) {
   rigPlaceable = true; placeSet(1);                          // the rig trimmed and rigged for real size, against the house as cut
   const wallChecked = wallCheck();
   try { lxInit(); } catch (e) { console.error('lx: the lighting engine failed to start —', e); }   // never stops the page
-  try { vwHamBuild(); } catch (e) { console.error('van wezel production: mirroring the production onto its stage failed —', e); }   // the set, rig and light on the Van Wezel's stage (THE THIRD HOUSE: HAMILTON ON ITS STAGE)
+  try { vwHamBuild(); } catch (e) { console.error('van wezel production: mirroring the production onto its stage failed —', e); }
+  try { rigInstBuild(); } catch (e) { console.error('rig: instancing its far levels failed —', e); }   // THE RIG, ONE DRAW A KIND (J5: Hamilton in house 1)   // the set, rig and light on the Van Wezel's stage (THE THIRD HOUSE: HAMILTON ON ITS STAGE)
   if (vwBuilt && vwBuilt.model && !VW.missing && VW_HAM_DRESS) try { vwDressBuild(vwBuilt.model); } catch (e) { console.error('van wezel dress: dressing the house for Hamilton failed —', e); }   // brick, timber and rope in the auditorium, after the opening is fitted (THE THIRD HOUSE: THE HAMILTON HOUSE)
   window.MIDTOWN = { scene, house: house.scene, house2: house2Root, house2Spec: HOUSE2, house2Mesh,
     house2Works: { ...house2Works, spots: boothPropGroup, cuts: HOUSE2_CUTS, cut: () => house2Cut },   // Theatre 2's booth, desk and followspot props; its cut boxes and what they took
