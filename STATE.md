@@ -6,6 +6,21 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## Where things stand
 
+- **NEWEST: the owner's notes (2026-12-20; branch `owner-notes`, with the early-booth fix merged in; TRAPS' newest rounds;
+  pictures `.claude/progress-shots/owner-notes/`).** Name tags and answer bubbles off by default (`midtown-tags2`; the Tags
+  button still turns them on). After the house closes (12 min after the bows) only the work light and house lights are on
+  (`undNightShut`); the ghost light comes on when the last person has gone, and the hall goes dark round it. The curtain stays
+  up after the show, through the night and the day's work, and comes in 32 min before curtain, just before the house opens
+  (`undCurtainDay`). The day's new order: techs arrive, the head electrician walks up and brings the house lights up
+  (`UND_LIGHTS`, full, not the old 0.42), the techs reset the stage (17 min, the changeover in reverse, no cast:
+  `undShowHome` sends a stopped show's clock home), then the checks. **Open:** judged from stills and sampling, not real-time
+  motion; schedule mode's new-day path untested; `?production=hamilton` not re-run for the day changes; the Skip to "House
+  lights on" lands about 20 s before they come up (he is still walking); an intermittent "Couldn't load texture
+  CashRegister_01" at load, seen twice, unexplained.
+- **NEWEST: the early booth (2026-12-20; branch `booth-early-click`; TRAPS "From the early booth").** Jack, on the live page:
+  the booth still crashed. Pressing VW Booth in the first minute compiled ~150 programs in a frame; the button now waits for
+  the warm-up (`GO_HEAVY`, `perfWarmReady`). **Open:** not confirmed as what Jack saw (his browser was not observed); the
+  first ~20 s after load freeze by themselves; walking in early is not held.
 - **NEWEST: PR #59 merged (2026-12-20; HANDOFF's DONE block "the looks, the lag pass and the owner's controls").** In at the
   end: the Skip to box, audience or practice, no automatic start (holds at places when Jack is in the page), and the booth lag
   fix (TRAPS "From the booth pass"). **Open from that round:** the booth in Act Two is 84–85% of the stalls' rate (the monitors'
