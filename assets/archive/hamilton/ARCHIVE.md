@@ -97,7 +97,7 @@ Nothing reads it on `?production=hamilton` or on the Van Wezel's page.
 
 - The crew in at 17:00 (11:30 on Saturday and Sunday), by **the Midtown stage door** — now a door that opens, onto a step and
   four steps down to a back lane behind the building, with a passage through to the next street — and the company from 18:30 a
-  few at a time; front of house along Broadway and in at the street doors. The head electrician goes straight up to the booth and
+  few at a time; front of house by the stage door too (the street and house doors are the audience's). The head electrician goes straight up to the booth and
   the house lights come up as he gets there (the ghost light burns till then); the carpenter carries the ghost light off and sets
   it again at night; the last one out is the stage manager (~23:30), and the ghost light is lit as the door shuts.
 - The checks (J10): the stage walked, the rig by position, the movers, the followspots, a line check and the band's sound check
