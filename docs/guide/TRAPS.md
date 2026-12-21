@@ -2922,3 +2922,8 @@ include the place a failure would show — the corridor behind the house, not on
   `noCollide` (moving scenery). The DOCK entrances in later scenes (the critic in scene 1, Lars in scene 6) still meet a shut door.
 - **The dock wall is angled (58°)**: from the centre stalls Glenda at her mark stands beside the doorway, not in it; she is framed
   in it from the house-left side of the stalls.
+
+- **A panel built once from a list that can grow keeps the list it was born with.** The Day panel's moment buttons were made when it
+  first opened; opened before the closing songs were found (or before he picked them), it never showed "Encore" and "Going home".
+  `undDayJumpBtns()` rebuilds them whenever the moments' names change (checked each time the panel draws). Test it by loading with
+  `assets/audio/local/` moved away, opening the panel, then handing the files in with `MIDTOWN.show.closingFiles([...File])`.

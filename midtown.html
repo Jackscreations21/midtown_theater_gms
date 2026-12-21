@@ -24947,15 +24947,24 @@ function undDayJumpUI(el) {
   const box = document.createElement('div'); box.className = 'ud-j'; box.style.cssText = 'margin-top:6px;border-top:1px solid #444;padding-top:6px';
   box.innerHTML = '<div class="ud-jm"></div><div style="display:flex;align-items:center;gap:6px;margin:4px 0"><input type="range" class="ud-js" min="0" max="2160" step="1" style="flex:1"><span class="ud-jc" style="font-variant-numeric:tabular-nums;min-width:4.5em"></span></div><div class="ud-jr"></div>';
   const mk = (t, f, where, title) => { const b = document.createElement('button'); b.textContent = t; b.style.margin = '2px'; if (title) b.title = title; b.addEventListener('click', () => { f(b); requestRender(); undDayUI(true); }); box.querySelector(where).append(b); return b; };
-  for (const [name] of undDayMoments()) mk(name, () => { const m = undDayMoments().find(q => q[0] === name); if (m) undDayJump(m[1]); }, '.ud-jm', 'Skip the day to: ' + name);
+  UDJ.mk = mk; undDayJumpBtns(box);
   const sl = box.querySelector('.ud-js'); sl.addEventListener('input', () => { UDJ.drag = true; const v = +sl.value; box.querySelector('.ud-jc').textContent = undDayClock(v); }); sl.addEventListener('change', () => { UDJ.drag = false; undDayJump(+sl.value); undDayUI(true); });   // (THE REAL CLOCK: past 24:00 is the next day's morning, an offset forward)
   for (const r of [1, 10, 60, 600]) mk(r + '×', () => (UDAY.phase === 'after' ? undNightSet(undefined, r) : undDaySet(undefined, r)), '.ud-jr', `The day's clock at ${r}× (the show itself plays at its own speed)`);
   UDJ.follow = mk('Follow the schedule again', () => { UDAY.mode = 'schedule'; UDAY.wasSched = false; undSchedFetch(true); }, '.ud-jr', 'Back to the public schedule\'s real time');
   UDJ.el = box; el.append(box);
 }
 const undDayClock = m => { const d = Math.floor(m / 1440), mm = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}${d >= 1 ? ' +1d' : ''}`; };
+// the panel's moment buttons, (re)built whenever the list of moments changes (2026-12-21: built once when the panel first opened, a
+// panel opened before the closing songs were found never showed "Encore" and "Going home"; the Skip to box rebuilds each time)
+function undDayJumpBtns(box = UDJ.el) {
+  if (!box || !UDJ.mk) return;
+  const names = undDayMoments().map(q => q[0]), key = names.join('|'); if (key === UDJ.key) return; UDJ.key = key;
+  box.querySelector('.ud-jm').replaceChildren();
+  for (const name of names) UDJ.mk(name, () => { const m = undDayMoments().find(q => q[0] === name); if (m) undDayJump(m[1]); }, '.ud-jm', 'Skip the day to: ' + name);
+}
 function undDayJumpShow() {
   if (!UDJ.el) return;
+  undDayJumpBtns();
   const now = Math.max(0, urcGame()); if (!UDJ.drag) { UDJ.el.querySelector('.ud-js').value = String(Math.round(now)); UDJ.el.querySelector('.ud-jc').textContent = undDayClock(now); }
   UDJ.follow.hidden = !(UDAY.wasSched && UDAY.mode !== 'schedule');
 }
