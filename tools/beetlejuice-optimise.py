@@ -42,7 +42,11 @@ PIECES = {   # out name: (source file, how the Palace fits it)
     'house-maitland':   ('bj-house-maitland.glb',   {'fit': 13.6, 'fill': True, 'upstage': HOUSE_UP}),
     'house-deetz':      ('bj-house-deetz.glb',      {'fit': 13.6, 'fill': True, 'upstage': HOUSE_UP}),
     'house-beetlejuice':('bj-house-beetlejuice.glb',{'fit': 13.6, 'fill': True, 'upstage': HOUSE_UP}),
-    'house-exterior':   ('bj-house-exterior.glb',   {'fit': 13.4, 'thin': THIN}),
+    # the exterior carries a PERSON in Jack's file: a girl standing by the porch, 4.2 m tall at this scale, a separate part
+    # of the mesh (8,325 triangles). "The only thing it shouldn't have is the people": she is dropped (the box is in the
+    # output frame: metres, x stage right +, z upstage from the face). The roof has a figure too, but it is fused into the
+    # roof's own surface and cannot be cut out cleanly: it stays (docs/beetlejuice-production.md).
+    'house-exterior':   ('bj-house-exterior.glb',   {'fit': 13.4, 'thin': THIN, 'drop': [[2.5, 0.0, 0.2, 4.4, 4.5, 0.8]]}),
     'sign':             ('bj-sign.glb',             {'fit': 8.5, 'centre': True}),
 }
 
@@ -116,6 +120,22 @@ def main(src, dst):
             anchor = 'downstage face, footprint centre, on the deck'
             off = np.array([-(lo[0] + hi[0]) / 2, -lo[1], -lo[2]])
         P += off
+        dropped = 0
+        if f.get('drop'):                                   # whole separate parts of the mesh, by the box they sit in
+            from scipy.sparse import coo_matrix
+            from scipy.sparse.csgraph import connected_components
+            _, wv = np.unique(np.round(P, 4), axis=0, return_inverse=True); wv = wv.reshape(-1); T = wv[I.reshape(-1, 3)]
+            nvw = wv.max() + 1; r = np.concatenate([T[:, 0], T[:, 1], T[:, 2]]); c = np.concatenate([T[:, 1], T[:, 2], T[:, 0]])
+            _, lab = connected_components(coo_matrix((np.ones(len(r)), (r, c)), shape=(nvw, nvw)), directed=False)
+            tl = lab[T[:, 0]]; keep = np.ones(len(T), bool)
+            for comp in np.unique(tl):
+                m = tl == comp; V = P[I.reshape(-1, 3)[m].reshape(-1)]; cen = (V.min(0) + V.max(0)) / 2
+                for bx in f['drop']:
+                    if all(bx[k] <= cen[k] <= bx[k + 3] for k in range(3)) and m.sum() < len(T) / 4: keep &= ~m
+            dropped = int((~keep).sum()); I = I.reshape(-1, 3)[keep].reshape(-1)
+            used = np.unique(I); remap = np.full(len(P), -1); remap[used] = np.arange(len(used))
+            P, N, U, I = P[used], N[used], U[used], remap[I]
+            P[:, 1] -= P[:, 1].min(); P[:, 2] -= P[:, 2].min(); P[:, 0] -= (P[:, 0].min() + P[:, 0].max()) / 2
         lo, hi = P.min(0), P.max(0)
         # weld on identical quantised attributes
         Nq = np.clip(np.round(N * 127), -127, 127).astype(np.int8)
@@ -162,7 +182,7 @@ def main(src, dst):
             m['normalTexture'] = {'index': 1}
         size = [round(float(x), 3) for x in (hi - lo)]
         extras = {'piece': name, 'size': size, 'anchor': anchor, 'scale': round(s, 5), 'thin': th,
-                  'fit': {k: v for k, v in f.items()}, 'source': fn, 'triangles': int(len(I) // 3), 'vertices': int(nv)}
+                  'fit': {k: v for k, v in f.items()}, 'droppedTriangles': dropped, 'source': fn, 'triangles': int(len(I) // 3), 'vertices': int(nv)}
         out = {'asset': {'version': '2.0', 'generator': 'tools/beetlejuice-optimise.py (from Jack\'s Meshy/Blender models)'},
                'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'],
                'scene': 0, 'scenes': [{'nodes': [0], 'extras': extras}],
@@ -184,7 +204,7 @@ def main(src, dst):
             fo.write(struct.pack('<I4s', len(blob), b'BIN\x00')); fo.write(blob)
         r = {'piece': name, 'source': fn, 'sourceBytes': os.path.getsize(path), 'bytes': total, 'size': size,
              'anchor': anchor, 'scale': round(s, 5), 'thin': th, 'triangles': int(len(I) // 3), 'vertices': int(nv),
-             'sourceVertices': int(accessor(j, b, bo, at['POSITION']).shape[0]), 'base': len(base), 'normal': len(nrm or b'')}
+             'sourceVertices': int(accessor(j, b, bo, at['POSITION']).shape[0]), 'droppedTriangles': dropped, 'base': len(base), 'normal': len(nrm or b'')}
         report.append(r)
         print(json.dumps(r))
         del j, b, P, N, U, I

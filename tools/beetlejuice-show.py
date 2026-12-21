@@ -171,6 +171,7 @@ PIECES = {
     'closet':      {'how': 'track', 'axis': 'x', 'off': 13.81, 'speed': TRACK, 'built': 'bright pink walls, the spiral door; 9.02 x 4.61 x 5.6 m', 'face': 3.0},
     'bedroom':     {'how': 'track', 'axis': 'xz', 'off': 13.61, 'offZ': 5.1, 'speed': TRACK, 'built': 'Lydia\'s room: purple walls, the bed, two doors, picture frames, a hanging lamp; 8.62 x 4.61 x 5.6 m', 'face': 3.0},
     'roof':        {'how': 'fly',   'axis': 'y', 'off': 13.2,  'speed': FLY,  'model': 'models/roof.glb', 'face': 3.0},
+    'usBlack':     {'how': 'fly',   'axis': 'y', 'off': 13.0,  'speed': 4.4,  'built': 'a black drape across the rear stage\'s opening (z 16.1), in whenever the house wagon is parked there, out while it travels or plays'},
     'netherworld': {'how': 'fly',   'axis': 'y', 'off': 13.2,  'speed': FLY,  'built': 'nested blue neon trapezoids receding upstage over black; 13.4 x 9.0 x 4.34 m', 'face': 3.0},
 }
 # the Palace's scene names -> the pieces that make the picture
@@ -249,7 +250,7 @@ def main():
     T0 = looks[0]['at']
     cue(T0, 'preset', {}, 0, 'the pre-show stage: every piece at its pre-show place (below)')
     state = {p: 1.0 for p in PIECES}
-    for p in ('sign', 'showCurtain', 'backdrop', 'hillL', 'hillR', 'graves'): state[p] = 0.0
+    for p in ('sign', 'showCurtain', 'backdrop', 'hillL', 'hillR', 'graves', 'usBlack'): state[p] = 0.0
     dress = 'maitland'
     for p in PIECES: cue(T0, 'piece', {'piece': p, 'k': state[p]}, 0, 'preset')
     cue(T0, 'dress', {'name': dress}, 0, 'preset: the house wagon wears the Maitlands\' dressing in the rear stage')
@@ -270,6 +271,7 @@ def main():
         if T == 4292.0:   # act two's top: the exterior and the sky are IN behind the curtain (the interval reset)
             for p in ('house', 'attic', 'closet', 'bedroom', 'roof', 'netherworld'):
                 if state[p] != 1.0: cue(4269.0, 'piece', {'piece': p, 'k': 1.0}, 0, 'the interval reset, behind the curtain'); state[p] = 1.0
+            cue(4269.0, 'piece', {'piece': 'usBlack', 'k': 0.0}, 0, 'the interval reset: the rear stage closed'); state['usBlack'] = 0.0
             cue(4269.0, 'piece', {'piece': 'exterior', 'k': 0.0}, 0, 'the interval reset: the exterior in, behind the curtain'); state['exterior'] = 0.0
             cue(4269.0, 'piece', {'piece': 'sky', 'k': 0.0}, 0, 'the interval reset: the sky in'); state['sky'] = 0.0
             cue(4269.0, 'dress', {'name': 'bj'}, 0, 'the interval reset: the wagon redressed for act two (the Palace has it bj from 1:14:30)'); dress = 'bj'
@@ -320,6 +322,10 @@ def main():
         else:
             if L.get('backdrop') == 'in' and state['backdrop'] != 0.0: move(T, 'backdrop', 0.0, lab)
             if L.get('backdrop') == 'out' and state['backdrop'] != 1.0: move(T, 'backdrop', 1.0, lab)
+    # the rear stage's black: out 3.5 s before the wagon starts on, in once it is parked
+    for c in [c for c in cues if c['call'] == 'piece' and c['args']['piece'] == 'house' and c['secs'] > 0]:
+        if c['args']['k'] == 0.0: cue(c['T'] - 3.5, 'piece', {'piece': 'usBlack', 'k': 1.0}, 2.95, 'the rear stage opens for the house')
+        else: cue(c['T'] + c['secs'] + 0.5, 'piece', {'piece': 'usBlack', 'k': 0.0}, 2.95, 'the rear stage closes behind the parked house')
     cues.sort(key=lambda c: (c['T'], 0 if c['call'] == 'preset' else 1))
 
     # ---- sound

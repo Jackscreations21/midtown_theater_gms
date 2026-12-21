@@ -192,7 +192,7 @@ function applyLight(T, people) {
   let [bl] = gm('11');
   for (const f of fx) if (f.on === 'blind') { if (f.kind === 'flash') bl = t < (f.secs || 0.7) ? 1 : 0; if (f.kind === 'strobe') bl = t < (f.secs || 1) ? (Math.floor(t * 12) % 2) : 0; if (f.kind === 'random') bl = 0.3 + 0.7 * (Math.sin(t * 23.1) * Math.sin(t * 7.7) > 0 ? 1 : 0); }
   blindMat.color.setScalar(bl * 1.5); blindLight.intensity = bl * 4;
-  houseLight.intensity = L.house * 60; hemi.intensity = 0.05 + L.house * 0.15;
+  houseLight.intensity = L.house * 22; hemi.intensity = 0.05 + L.house * 0.15;
   const haze = Math.max(0.15, L.haze);
   for (const m of BEAMS) {
     const v = L.look[m.userData.ch]; let lvl = v[0];

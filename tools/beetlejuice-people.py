@@ -715,8 +715,10 @@ def stage():
     for k, w in enumerate(order):
         x, z = formation('line', len(order), 0.0, 0.4, 14.0)[k]
         walk_to(w, 'bj-220', t + 3.0, x, z - 1.0, scene='bare', move='bow', dwell=3.0)
-        walk_to(w, 'bj-220', t + 8.0, x, z - 1.0, scene='bare', move='reach-up', dwell=6.0)
-        wp(w, 'bj-220', 112.0, 9.6 if x > 0 else -9.6, 2.2, off=True)
+        walk_to(w, 'bj-220', t + 8.0, x, z - 1.0, scene='bare', move='reach-up', dwell=4.0)
+        # back behind the show curtain's line (z 2.0) before it comes in at 2:15:00, waving under the confetti; the show
+        # ends with them there (the curtain in, the house up): no exit inside the evening
+        walk_to(w, 'bj-220', 104.0 + 0.1 * k, x * 0.8, 3.4 + (k % 2) * 0.9, scene='bare', move='reach-up', dwell=10.0)
     return BOWS, order
 
 
@@ -780,7 +782,7 @@ def main():
         'timing': 'Item bounds: Jack\'s timestamps where a set change makes one (high confidence), else read off the recording (medium/low; each item says). Inside songs the formations change every 16 counts at a tempo estimated off the recording\'s loudness, folded into 96-160 bpm (`numbers[id].bpm`; `bpmStrength` under 0.2 means the estimate is weak). Nobody has listened against any of it.',
         'actors': [{'id': a, 'name': names[a], 'color': cols[a], 'principal': a in names and not a.startswith('ens'), 'path': PATH[a]} for a in ALL],
         'numbers': NUMBERS,
-        'bows': {'order': order, 'calls': BOWS, 'note': 'bj-220 (the curtain call): the company in two lines, each group comes down to bow at z -0.6 and goes back; then all of them at the lip, a bow and arms up; off by 112 s.'},
+        'bows': {'order': order, 'calls': BOWS, 'note': 'bj-220 (the curtain call): the company in two lines, each group comes down to bow and goes back; then all of them at the lip, a bow and arms up; at 104 s back upstage of the show curtain\'s line, waving under the confetti (2:14:52) as the curtain comes in at 2:15:00.'},
     }
     json.dump(blocking, open(A('assets', 'beetlejuice-blocking.json'), 'w'), separators=(',', ':'))
     # ---- costumes: the plot (who wears what, from which item)

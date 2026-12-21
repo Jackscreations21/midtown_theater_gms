@@ -1013,6 +1013,13 @@
    "model": "models/roof.glb",
    "face": 3.0
   },
+  "usBlack": {
+   "how": "fly",
+   "axis": "y",
+   "off": 13.0,
+   "speed": 4.4,
+   "built": "a black drape across the rear stage's opening (z 16.1), in whenever the house wagon is parked there, out while it travels or plays"
+  },
   "netherworld": {
    "how": "fly",
    "axis": "y",
@@ -1218,6 +1225,18 @@
    "args": {
     "piece": "roof",
     "k": 1.0
+   },
+   "secs": 0,
+   "note": "preset"
+  },
+  {
+   "T": 33,
+   "item": "bj-101",
+   "at": -2.0,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
    },
    "secs": 0,
    "note": "preset"
@@ -1541,6 +1560,18 @@
    "note": "10:38 ? backdrop out, the house slides on behind it, light brown"
   },
   {
+   "T": 641.5,
+   "item": "bj-104",
+   "at": 56.5,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
+  },
+  {
    "T": 645.0,
    "item": "bj-104",
    "at": 60.0,
@@ -1674,6 +1705,18 @@
    },
    "secs": 11.67,
    "note": "32:16 ? the house slides back"
+  },
+  {
+   "T": 1948.17,
+   "item": "bj-111",
+   "at": 181.17,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage closes behind the parked house"
   },
   {
    "T": 1967.0,
@@ -2022,6 +2065,18 @@
    "note": "1:02:51 ? backdrop out, the Deetz house slides on (the wagon is parked in the rear stage: an instant change is honest there, RULING AY)"
   },
   {
+   "T": 3774.83,
+   "item": "bj-123",
+   "at": 75.83,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
+  },
+  {
    "T": 3778.33,
    "item": "bj-123",
    "at": 79.33,
@@ -2146,6 +2201,18 @@
    },
    "secs": 0,
    "note": "the interval reset, behind the curtain"
+  },
+  {
+   "T": 4269.0,
+   "item": "bj-126",
+   "at": 7.0,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 0,
+   "note": "the interval reset: the rear stage closed"
   },
   {
    "T": 4269.0,
@@ -2286,6 +2353,18 @@
    "note": "1:14:30 ? the sky flies out, the house slides on"
   },
   {
+   "T": 4473.83,
+   "item": "bj-203",
+   "at": 3.83,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
+  },
+  {
    "T": 4477.33,
    "item": "bj-203",
    "at": 7.33,
@@ -2413,6 +2492,18 @@
    "after": "clear"
   },
   {
+   "T": 5112.17,
+   "item": "bj-206",
+   "at": 12.17,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage closes behind the parked house"
+  },
+  {
    "T": 5125.0,
    "item": "bj-206",
    "at": 25.0,
@@ -2468,6 +2559,18 @@
    },
    "secs": 0,
    "note": "1:30:55 ? blackout (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 5460.27,
+   "item": "bj-208",
+   "at": 5.27,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
   },
   {
    "T": 5463.77,
@@ -2609,6 +2712,18 @@
    "after": "clear"
   },
   {
+   "T": 5971.17,
+   "item": "bj-210",
+   "at": 12.17,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage closes behind the parked house"
+  },
+  {
    "T": 5981.0,
    "item": "bj-210",
    "at": 22.0,
@@ -2686,6 +2801,18 @@
    },
    "secs": 7.33,
    "note": "1:53:24 ? the house slides on again, under the black"
+  },
+  {
+   "T": 6807.83,
+   "item": "bj-215",
+   "at": 5.83,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 1.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage opens for the house"
   },
   {
    "T": 6811.33,
@@ -3019,6 +3146,18 @@
    },
    "secs": 11.67,
    "note": "2:13:05 ? house all the way back ? CURTAIN CALL"
+  },
+  {
+   "T": 7997.17,
+   "item": "bj-220",
+   "at": 12.17,
+   "call": "piece",
+   "args": {
+    "piece": "usBlack",
+    "k": 0.0
+   },
+   "secs": 2.95,
+   "note": "the rear stage closes behind the parked house"
   },
   {
    "T": 8047.0,

@@ -35,6 +35,7 @@ var PIECES = {   // axis, offset at k = 1 (m), the downstage face (z) it plays a
   bedroom:     { axis: 'xz', off: 13.61, offZ: 5.1, face: 3.0 },
   roof:        { axis: 'y', off: 13.2, face: 3.0 },
   netherworld: { axis: 'y', off: 13.2, face: 3.0 },
+  usBlack:     { axis: 'y', off: 13.0 },
 };
 var STAGE = { opening: { x: [-9.15, 9.15], top: 12.2, z: 1.2 }, deck: { x: [-17.0, 17.0], z: [-2.2, 16.2] },
   portal: { w: 13.6, h: 9.2, z0: 0.55, z1: 1.1 }, lines: { sign: 1.6, showCurtain: 2.0, setFace: 3.0, sky: 13.0, backdrop: 13.6 } };
@@ -121,6 +122,16 @@ function build(THREE, opts) {
     geo.computeVertexNormals();
     var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 1, side: THREE.DoubleSide }));
     m.position.set(8.35, 6.2, 7.85); p.add(m);
+  })();
+
+  /* the rear stage's black: across the opening the house wagon parks through (z 16.1), flown out while it travels or plays */
+  (function () {
+    var p = piece('usBlack');
+    var geo = new THREE.PlaneGeometry(15.0, 13.4, 60, 1), pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) pos.setZ(i, 0.08 * Math.sin(pos.getX(i) * 7.0));
+    geo.computeVertexNormals();
+    var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 1, side: THREE.DoubleSide }));
+    m.position.set(0, 6.7, 16.1); p.add(m);
   })();
 
   /* ---------------------------------------------------------------- THE SHOW CURTAIN: purple-blue cloth, black scrollwork */
