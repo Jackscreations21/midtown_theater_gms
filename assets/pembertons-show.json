@@ -1,0 +1,1492 @@
+{
+ "version": 1,
+ "title": "The Heist at Pemberton's",
+ "house": "theatre2",
+ "note": "One act, no interval. Written from the script (a Claude Doc) on 2026-12-21. Song lengths are the measured instrumental takes; spoken items are estimates (see estimate). Times in cues are seconds from the item's start; a negative at counts back from the item's end.",
+ "audioReady": false,
+ "items": [
+  {
+   "id": "hp-s1",
+   "kind": "scene",
+   "title": "Scene 1: Closing time",
+   "file": "assets/audio/pembertons/hp-s1-closing-time.mp3",
+   "seconds": 120.0,
+   "order": 10,
+   "estimate": "81 words (~32 s) + the announcement, the wrapping, the lights going out bank by bank, the three climbing out (~88 s)"
+  },
+  {
+   "id": "hp-01",
+   "kind": "song",
+   "title": "The Plan",
+   "file": "assets/audio/pembertons/hp-01-the-plan.mp3",
+   "seconds": 176.9,
+   "order": 20
+  },
+  {
+   "id": "hp-s2",
+   "kind": "scene",
+   "title": "Scene 2: Locked in",
+   "file": "assets/audio/pembertons/hp-s2-locked-in.mp3",
+   "seconds": 95.0,
+   "order": 30,
+   "estimate": "the end of The Plan's tag and 101 words (~45 s) + the clunks, the elevator button, the stairwell door and the window (~50 s)"
+  },
+  {
+   "id": "hp-02",
+   "kind": "song",
+   "title": "Locked In",
+   "file": "assets/audio/pembertons/hp-02-locked-in.mp3",
+   "seconds": 160.7,
+   "order": 40
+  },
+  {
+   "id": "hp-s3",
+   "kind": "scene",
+   "title": "Scene 3: The night guard",
+   "file": "assets/audio/pembertons/hp-s3-the-night-guard.mp3",
+   "seconds": 115.0,
+   "order": 50,
+   "estimate": "69 words (~28 s) + the door, the keys, the beam, the hiding, Walter's entrance and sandwich (~87 s)"
+  },
+  {
+   "id": "hp-03",
+   "kind": "song",
+   "title": "Forty Years of Nights",
+   "file": "assets/audio/pembertons/hp-03-forty-years-of-nights.mp3",
+   "seconds": 212.4,
+   "order": 60
+  },
+  {
+   "id": "hp-s4",
+   "kind": "scene",
+   "title": "Scene 4: The safe",
+   "file": "assets/audio/pembertons/hp-s4-the-safe.mp3",
+   "seconds": 75.0,
+   "order": 70,
+   "estimate": "Walter's exit lines after his song and 50 words (~34 s) + the long silence, the office door opened, the clock striking two (~41 s)"
+  },
+  {
+   "id": "hp-04",
+   "kind": "song",
+   "title": "Left Thirty-One",
+   "file": "assets/audio/pembertons/hp-04-left-thirty-one.mp3",
+   "seconds": 178.8,
+   "order": 80
+  },
+  {
+   "id": "hp-s5",
+   "kind": "scene",
+   "title": "Scene 5: Caught",
+   "file": "assets/audio/pembertons/hp-s5-caught.mp3",
+   "seconds": 150.0,
+   "order": 90,
+   "estimate": "the safe opening after Left Thirty-One and 178 words (~87 s) + the CLUNK, the creak, the beam, the long thinking (~63 s)"
+  },
+  {
+   "id": "hp-05",
+   "kind": "song",
+   "title": "Inside Job",
+   "file": "assets/audio/pembertons/hp-05-inside-job.mp3",
+   "seconds": 211.4,
+   "order": 100
+  },
+  {
+   "id": "hp-s6",
+   "kind": "scene",
+   "title": "Scene 6: Christmas morning",
+   "file": "assets/audio/pembertons/hp-s6-christmas-morning.mp3",
+   "seconds": 110.0,
+   "order": 110,
+   "estimate": "Dez's timer line and 86 words (~40 s) + the change to dawn and the parcels, the clock striking seven, the doors (~70 s)"
+  },
+  {
+   "id": "hp-06",
+   "kind": "song",
+   "title": "Christmas Morning at Pemberton's",
+   "file": "assets/audio/pembertons/hp-06-christmas-morning.mp3",
+   "seconds": 193.7,
+   "order": 120
+  },
+  {
+   "id": "hp-s7",
+   "kind": "scene",
+   "title": "The empty store",
+   "file": "assets/audio/pembertons/hp-s7-the-empty-store.mp3",
+   "seconds": 50.0,
+   "order": 130,
+   "estimate": "no words: the doors close, the dial to L, the train, the toys' bow, the truck, the blackout (~50 s)"
+  },
+  {
+   "id": "hp-07",
+   "kind": "song",
+   "title": "Bows: The Plan (reprise)",
+   "file": "assets/audio/pembertons/hp-07-bows-reprise.mp3",
+   "seconds": 68.5,
+   "order": 140
+  }
+ ],
+ "cues": [
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "state",
+   "args": [
+    "open"
+   ],
+   "note": "the store open for business, everything lit and gleaming"
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "train",
+   "rate": 0.1,
+   "note": "the train running round its loop"
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "snow",
+   "args": [
+    true
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "bearHead",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "officeDoor",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "safeDoor",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "throne",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "rug",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "floorSafe",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "elevator",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toysAll",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toysBow",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "parcels",
+   "args": [
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "floorDial",
+   "args": [
+    4
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "elevatorBulb",
+   "args": [
+    "off"
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "windows",
+    false
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toy",
+   "args": [
+    "dollhouse",
+    false
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toy",
+   "args": [
+    "trainLamp",
+    false
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toy",
+   "args": [
+    "star",
+    false
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toy",
+   "args": [
+    "mannequins",
+    false
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "soldier",
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "rockingHorse",
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "jackInBox",
+    0
+   ]
+  },
+  {
+   "item": "hp-s1",
+   "at": 45,
+   "call": "closing",
+   "args": [
+    1
+   ],
+   "fade": 16,
+   "note": "the lights go out bank by bank, front to back"
+  },
+  {
+   "item": "hp-s1",
+   "at": 56,
+   "call": "train",
+   "rate": 0,
+   "fade": 6,
+   "note": "the train slows and stops"
+  },
+  {
+   "item": "hp-s1",
+   "at": 61,
+   "call": "state",
+   "args": [
+    "night"
+   ],
+   "note": "the blue night lights and the tree"
+  },
+  {
+   "item": "hp-s1",
+   "at": 72,
+   "call": "bearHead",
+   "args": [
+    1
+   ],
+   "fade": 1.5,
+   "note": "the bear's head tips back: Dez looks out"
+  },
+  {
+   "item": "hp-s1",
+   "at": 96,
+   "call": "bearHead",
+   "args": [
+    0
+   ],
+   "fade": 1.5
+  },
+  {
+   "item": "hp-01",
+   "at": 98,
+   "call": "toyMotion",
+   "args": [
+    "soldier",
+    1
+   ],
+   "fade": 1.5,
+   "note": "a wind-up soldier turns its head to watch; nobody sees it"
+  },
+  {
+   "item": "hp-s2",
+   "at": 1,
+   "call": "floorDial",
+   "args": [
+    0
+   ],
+   "fade": 2.5,
+   "note": "the CLUNKs: the time lock takes the dial to L"
+  },
+  {
+   "item": "hp-s2",
+   "at": 1,
+   "call": "elevatorBulb",
+   "args": [
+    "red"
+   ]
+  },
+  {
+   "item": "hp-s2",
+   "at": 30,
+   "call": "toyMotion",
+   "args": [
+    "soldier",
+    0
+   ],
+   "fade": 1
+  },
+  {
+   "item": "hp-02",
+   "at": 88,
+   "call": "train",
+   "rate": 0.125,
+   "note": "the train starts by itself"
+  },
+  {
+   "item": "hp-02",
+   "at": 96,
+   "call": "train",
+   "rate": 0,
+   "note": "one loop, and stops"
+  },
+  {
+   "item": "hp-s3",
+   "at": 3,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "windows",
+    true
+   ],
+   "note": "a beam swings across the back windows"
+  },
+  {
+   "item": "hp-s3",
+   "at": 8,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "windows",
+    false
+   ]
+  },
+  {
+   "item": "hp-s3",
+   "at": 11,
+   "call": "bearHead",
+   "args": [
+    1
+   ],
+   "fade": 0.8,
+   "note": "Dez dives into the bear"
+  },
+  {
+   "item": "hp-s3",
+   "at": 14,
+   "call": "bearHead",
+   "args": [
+    0
+   ],
+   "fade": 0.8
+  },
+  {
+   "item": "hp-s3",
+   "at": 22,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "room",
+    true
+   ],
+   "note": "Walter comes in: the beam over the bear, the chest, the mannequins, the present"
+  },
+  {
+   "item": "hp-s3",
+   "at": 26,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "bear",
+    true
+   ]
+  },
+  {
+   "item": "hp-s3",
+   "at": 29,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "chest",
+    true
+   ]
+  },
+  {
+   "item": "hp-s3",
+   "at": 32,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "mannequins",
+    true
+   ]
+  },
+  {
+   "item": "hp-s3",
+   "at": 35,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "present",
+    true
+   ]
+  },
+  {
+   "item": "hp-s3",
+   "at": 40,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "shelves",
+    true
+   ]
+  },
+  {
+   "item": "hp-s3",
+   "at": 48,
+   "call": "flashlight",
+   "args": [
+    "throne",
+    "shelves",
+    false
+   ],
+   "note": "he sits on the throne with his sandwich"
+  },
+  {
+   "item": "hp-03",
+   "at": 30,
+   "call": "toy",
+   "args": [
+    "dollhouse",
+    true
+   ],
+   "note": "the toys light one by one behind him: the doll's house lamp"
+  },
+  {
+   "item": "hp-03",
+   "at": 50,
+   "call": "toy",
+   "args": [
+    "trainLamp",
+    true
+   ],
+   "note": "the train's headlamp"
+  },
+  {
+   "item": "hp-03",
+   "at": 75,
+   "call": "toy",
+   "args": [
+    "star",
+    true
+   ],
+   "note": "the star on the tree"
+  },
+  {
+   "item": "hp-03",
+   "at": 100,
+   "call": "toyMotion",
+   "args": [
+    "rockingHorse",
+    1
+   ],
+   "fade": 0.5,
+   "note": "he gives the rocking horse a push"
+  },
+  {
+   "item": "hp-03",
+   "at": 106,
+   "call": "toyMotion",
+   "args": [
+    "rockingHorse",
+    0
+   ],
+   "fade": 2
+  },
+  {
+   "item": "hp-03",
+   "at": 198,
+   "call": "toy",
+   "args": [
+    "star",
+    false
+   ],
+   "note": "the music box winds down: the toys' lights go out one by one"
+  },
+  {
+   "item": "hp-03",
+   "at": 201,
+   "call": "toy",
+   "args": [
+    "trainLamp",
+    false
+   ]
+  },
+  {
+   "item": "hp-03",
+   "at": 204,
+   "call": "toy",
+   "args": [
+    "dollhouse",
+    false
+   ]
+  },
+  {
+   "item": "hp-s4",
+   "at": 26,
+   "call": "officeDoor",
+   "args": [
+    1
+   ],
+   "fade": 3,
+   "note": "the office door stands open: the green safe"
+  },
+  {
+   "item": "hp-s4",
+   "at": 27,
+   "call": "state",
+   "args": [
+    "lamp"
+   ],
+   "note": "one tight pool of lamplight on the safe"
+  },
+  {
+   "item": "hp-04",
+   "at": 36,
+   "call": "toy",
+   "args": [
+    "dollhouse",
+    true
+   ],
+   "note": "'stop on fourteen': click, a lamp in the doll's house"
+  },
+  {
+   "item": "hp-04",
+   "at": 69,
+   "call": "toy",
+   "args": [
+    "trainLamp",
+    true
+   ],
+   "note": "'once more around': the train's headlamp"
+  },
+  {
+   "item": "hp-04",
+   "at": 132,
+   "call": "toy",
+   "args": [
+    "star",
+    true
+   ],
+   "note": "'Twenty-two. There's the wheel': the star on the tree"
+  },
+  {
+   "item": "hp-04",
+   "at": -2.8,
+   "call": "toysAll",
+   "args": [
+    1
+   ],
+   "fade": 0.3,
+   "note": "'Eight.' A deep CLUNK: every toy lights up at once"
+  },
+  {
+   "item": "hp-s5",
+   "at": 3,
+   "call": "safeDoor",
+   "args": [
+    1
+   ],
+   "fade": 3,
+   "note": "the safe door swings open with a long creak"
+  },
+  {
+   "item": "hp-s5",
+   "at": 38,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "safe",
+    true
+   ],
+   "note": "a beam snaps on and pins all four against the safe"
+  },
+  {
+   "item": "hp-s5",
+   "at": 38,
+   "call": "state",
+   "args": [
+    "caught"
+   ]
+  },
+  {
+   "item": "hp-s5",
+   "at": 118,
+   "call": "flashlight",
+   "args": [
+    "stairDoor",
+    "safe",
+    false
+   ],
+   "note": "he switches off the flashlight"
+  },
+  {
+   "item": "hp-05",
+   "at": 0,
+   "call": "state",
+   "args": [
+    "alive"
+   ],
+   "note": "the whole department alive in colour: every toy lit, chasing lights round the grotto"
+  },
+  {
+   "item": "hp-05",
+   "at": 86,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    1
+   ],
+   "fade": 0.6,
+   "note": "the toys dance while backs are turned, and freeze"
+  },
+  {
+   "item": "hp-05",
+   "at": 86,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 86,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 95,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 95,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 95,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 99,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 99,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 99,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 108,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 108,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 108,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 112,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 112,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 112,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 121,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 121,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 121,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 125,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 125,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 125,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    1
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 134,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 134,
+   "call": "toyMotion",
+   "args": [
+    "dolls",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 134,
+   "call": "toyMotion",
+   "args": [
+    "robot",
+    0
+   ],
+   "fade": 0.6
+  },
+  {
+   "item": "hp-05",
+   "at": 110,
+   "call": "throne",
+   "args": [
+    1
+   ],
+   "fade": 3,
+   "note": "Dez and Fitch slide the red throne aside"
+  },
+  {
+   "item": "hp-05",
+   "at": 123,
+   "call": "rug",
+   "args": [
+    1
+   ],
+   "fade": 2,
+   "note": "Marge lifts the snow-covered rug: a steel door in the floor"
+  },
+  {
+   "item": "hp-05",
+   "at": 150.4,
+   "call": "floorSafe",
+   "args": [
+    1
+   ],
+   "fade": 3,
+   "note": "three clicks on three brass hits (147.2); the door lifts: golden light pours up"
+  },
+  {
+   "item": "hp-s6",
+   "at": 10,
+   "call": "throne",
+   "args": [
+    0
+   ],
+   "fade": 4,
+   "note": "nearly seven: the throne back, the parcels piled"
+  },
+  {
+   "item": "hp-s6",
+   "at": 10,
+   "call": "rug",
+   "args": [
+    0
+   ],
+   "fade": 4
+  },
+  {
+   "item": "hp-s6",
+   "at": 10,
+   "call": "floorSafe",
+   "args": [
+    0
+   ],
+   "fade": 4
+  },
+  {
+   "item": "hp-s6",
+   "at": 10,
+   "call": "toysAll",
+   "args": [
+    0
+   ],
+   "fade": 4
+  },
+  {
+   "item": "hp-s6",
+   "at": 10,
+   "call": "toy",
+   "args": [
+    "dollhouse",
+    false
+   ]
+  },
+  {
+   "item": "hp-s6",
+   "at": 10,
+   "call": "toy",
+   "args": [
+    "trainLamp",
+    false
+   ]
+  },
+  {
+   "item": "hp-s6",
+   "at": 10,
+   "call": "toy",
+   "args": [
+    "star",
+    false
+   ]
+  },
+  {
+   "item": "hp-s6",
+   "at": 10,
+   "call": "parcels",
+   "args": [
+    1
+   ],
+   "fade": 6
+  },
+  {
+   "item": "hp-s6",
+   "at": 12,
+   "call": "dawn",
+   "args": [
+    0.35
+   ],
+   "fade": 90,
+   "note": "the windows turn from blue to rose"
+  },
+  {
+   "item": "hp-s6",
+   "at": 99,
+   "call": "elevatorBulb",
+   "args": [
+    "green"
+   ],
+   "note": "the seventh stroke: CLUNK, the red bulb goes green"
+  },
+  {
+   "item": "hp-s6",
+   "at": 99,
+   "call": "floorDial",
+   "args": [
+    4
+   ],
+   "fade": 3
+  },
+  {
+   "item": "hp-s6",
+   "at": 103,
+   "call": "elevator",
+   "args": [
+    1
+   ],
+   "fade": 3,
+   "note": "the brass doors slide open by themselves"
+  },
+  {
+   "item": "hp-06",
+   "at": 0,
+   "call": "dawn",
+   "args": [
+    1
+   ],
+   "fade": 170,
+   "note": "to gold: the brightest, warmest light of the show"
+  },
+  {
+   "item": "hp-06",
+   "at": 112,
+   "call": "parcels",
+   "args": [
+    0
+   ],
+   "fade": 35,
+   "note": "they load the parcels into the elevator"
+  },
+  {
+   "item": "hp-06",
+   "at": -3,
+   "call": "elevator",
+   "args": [
+    0
+   ],
+   "fade": 3,
+   "note": "they crowd in; the brass doors close"
+  },
+  {
+   "item": "hp-s7",
+   "at": 3,
+   "call": "floorDial",
+   "args": [
+    0
+   ],
+   "fade": 5,
+   "note": "the dial swings from 4 down to L"
+  },
+  {
+   "item": "hp-s7",
+   "at": 16,
+   "call": "train",
+   "rate": 0.125,
+   "note": "the train starts by itself and runs its loop"
+  },
+  {
+   "item": "hp-s7",
+   "at": 24,
+   "call": "train",
+   "rate": 0
+  },
+  {
+   "item": "hp-s7",
+   "at": 26,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    1
+   ],
+   "fade": 1,
+   "note": "the soldiers face front"
+  },
+  {
+   "item": "hp-s7",
+   "at": 29,
+   "call": "toyMotion",
+   "args": [
+    "jackInBox",
+    1
+   ],
+   "fade": 0.4,
+   "note": "the jack-in-the-box opens"
+  },
+  {
+   "item": "hp-s7",
+   "at": 32,
+   "call": "toysBow",
+   "args": [
+    1
+   ],
+   "fade": 3,
+   "note": "all the toys take a bow"
+  },
+  {
+   "item": "hp-s7",
+   "at": 46,
+   "call": "toysBow",
+   "args": [
+    0
+   ],
+   "fade": 1
+  },
+  {
+   "item": "hp-s7",
+   "at": 46,
+   "call": "state",
+   "args": [
+    "night"
+   ],
+   "note": "blackout (the night state: the module has no black of its own)"
+  },
+  {
+   "item": "hp-07",
+   "at": 0,
+   "call": "state",
+   "args": [
+    "bows"
+   ]
+  },
+  {
+   "item": "hp-07",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "soldiers",
+    0
+   ]
+  },
+  {
+   "item": "hp-07",
+   "at": 0,
+   "call": "toyMotion",
+   "args": [
+    "jackInBox",
+    0
+   ]
+  },
+  {
+   "item": "hp-07",
+   "at": 0,
+   "call": "train",
+   "rate": 0.1
+  },
+  {
+   "item": "hp-07",
+   "at": 6,
+   "call": "floorDial",
+   "args": [
+    4
+   ],
+   "fade": 2,
+   "note": "the five come up in the elevator, one ding each"
+  },
+  {
+   "item": "hp-07",
+   "at": 8.2,
+   "call": "elevator",
+   "args": [
+    1
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 11.5,
+   "call": "elevator",
+   "args": [
+    0
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 12.8,
+   "call": "floorDial",
+   "args": [
+    0
+   ],
+   "fade": 0.1
+  },
+  {
+   "item": "hp-07",
+   "at": 13,
+   "call": "floorDial",
+   "args": [
+    4
+   ],
+   "fade": 2
+  },
+  {
+   "item": "hp-07",
+   "at": 15.2,
+   "call": "elevator",
+   "args": [
+    1
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 18.5,
+   "call": "elevator",
+   "args": [
+    0
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 19.8,
+   "call": "floorDial",
+   "args": [
+    0
+   ],
+   "fade": 0.1
+  },
+  {
+   "item": "hp-07",
+   "at": 20,
+   "call": "floorDial",
+   "args": [
+    4
+   ],
+   "fade": 2
+  },
+  {
+   "item": "hp-07",
+   "at": 22.2,
+   "call": "elevator",
+   "args": [
+    1
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 25.5,
+   "call": "elevator",
+   "args": [
+    0
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 26.8,
+   "call": "floorDial",
+   "args": [
+    0
+   ],
+   "fade": 0.1
+  },
+  {
+   "item": "hp-07",
+   "at": 27,
+   "call": "floorDial",
+   "args": [
+    4
+   ],
+   "fade": 2
+  },
+  {
+   "item": "hp-07",
+   "at": 29.2,
+   "call": "elevator",
+   "args": [
+    1
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 32.5,
+   "call": "elevator",
+   "args": [
+    0
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 33.8,
+   "call": "floorDial",
+   "args": [
+    0
+   ],
+   "fade": 0.1
+  },
+  {
+   "item": "hp-07",
+   "at": 34,
+   "call": "floorDial",
+   "args": [
+    4
+   ],
+   "fade": 2
+  },
+  {
+   "item": "hp-07",
+   "at": 36.2,
+   "call": "elevator",
+   "args": [
+    1
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 39.5,
+   "call": "elevator",
+   "args": [
+    0
+   ],
+   "fade": 1.2
+  },
+  {
+   "item": "hp-07",
+   "at": 40.8,
+   "call": "floorDial",
+   "args": [
+    0
+   ],
+   "fade": 0.1
+  },
+  {
+   "item": "hp-07",
+   "at": 41,
+   "call": "floorDial",
+   "args": [
+    4
+   ],
+   "fade": 2
+  },
+  {
+   "item": "hp-07",
+   "at": 43,
+   "call": "elevator",
+   "args": [
+    1
+   ],
+   "fade": 1.2,
+   "note": "the doors open on nobody"
+  },
+  {
+   "item": "hp-07",
+   "at": 45,
+   "call": "toy",
+   "args": [
+    "mannequins",
+    true
+   ],
+   "note": "the mannequin family lit for a bow of their own"
+  },
+  {
+   "item": "hp-07",
+   "at": 50,
+   "call": "toysBow",
+   "args": [
+    1
+   ],
+   "fade": 2
+  },
+  {
+   "item": "hp-07",
+   "at": -2,
+   "call": "train",
+   "rate": 0,
+   "fade": 2
+  }
+ ],
+ "seconds": 1917.4
+}

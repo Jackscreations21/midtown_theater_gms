@@ -529,7 +529,9 @@ if (PRODUCTION && !PROD_H1) {                                // the Van Wezel's 
    the scene-by-scene set, its shifts round the lifts and the "<name>" header button and panel), models (the folder of its
    manifest.json and GLBs), rig (a rig file in the Theatre 2 rig's format, tools/jt-rig.py: the units, the looks, the QLC+
    patch; the "T2 rig" button). Either may be left out (a set with no rig stands lit by the house; no set, no button).
-   With NO Theatre 2 production (the page as it ships) none of it is fetched, built, shown or named: the stage is bare — the
+   Since 2026-12-21 the page ships with 'pembertons' (THE HEIST AT PEMBERTON'S, a running order and a set module, not a ground
+   plan: THEATRE 2'S EVENING) when its show file loads; ?theatre2=none is the bare stage.
+   With NO Theatre 2 production none of it is fetched, built, shown or named: the stage is bare — the
    theatre itself, its seats, booth, desk, followspots, doors, lifts, worklight, ghost light and house lights stay — and
    MIDTOWN.theatre2.check() says "no production in Theatre 2" (PASS). TO RESTORE JOHNNY TREMAIN: set THEATRE2_KEY to
    'johnny-tremain' (or open midtown.html?theatre2=johnny-tremain; ?theatre2=none is the bare stage whatever the key says).
@@ -539,10 +541,25 @@ const THEATRE2_PRODUCTIONS = {
     key: 'johnny-tremain', title: 'JOHNNY TREMAIN', name: 'Johnny Tremain',
     set: d + 'set.json', models: d + 'models/', rig: d + 'rig.json', qlc: d + 'qlc/',
   }))('assets/archive/johnny-tremain/'),
+  // THE HEIST AT PEMBERTON'S (2026-12-21): Jack's second show of his own, a one-act caper in a department store's toy department.
+  // Not a ground plan and a rig but an EVENING: `show` is its running order and cue list (assets/pembertons-show.json,
+  // docs/theatre2-show-format.md), played by THEATRE 2'S EVENING on its own clock; `scenery` is the set module another session
+  // builds (window.PEMBERTONS_SCENERY.build, docs/pembertons-scenery.md). Nothing of it but the show file (a few kB: the running
+  // order the clock is counted from) is fetched until the camera first enters Theatre 2 (THEATRE 2'S EVENING: THE LAZY LOAD).
+  // It is the switch's default only if that show file loads: without it Theatre 2 stays bare (T2S.ok false).
+  pembertons: {
+    key: 'pembertons', title: "THE HEIST AT PEMBERTON'S", name: "The Heist at Pemberton's", short: 'The Heist',
+    show: 'assets/pembertons-show.json', scenery: 'assets/pembertons/scenery.js', audio: 'assets/audio/pembertons/',
+  },
 };
-const THEATRE2_KEY = null;                                   // ← THE SWITCH: null (Theatre 2's stage bare) or a key of THEATRE2_PRODUCTIONS ('johnny-tremain')
-const THEATRE2 = THEATRE2_PRODUCTIONS[(/[?&]theatre2=([a-z0-9-]+)/.exec(location.search) || [])[1] || THEATRE2_KEY] || null;
+const THEATRE2_KEY = 'pembertons';                           // ← THE SWITCH: null (Theatre 2's stage bare) or a key of THEATRE2_PRODUCTIONS ('pembertons', 'johnny-tremain')
+const THEATRE2 = (q => q === 'none' ? null : THEATRE2_PRODUCTIONS[q || THEATRE2_KEY] || null)((/[?&]theatre2=([a-z0-9-]+)/.exec(location.search) || [])[1]);
 const NO_THEATRE2 = 'no production in Theatre 2';
+// THEATRE 2'S EVENING's show file, fetched with the page's own files (it is the clock's data; a missing one is not an error:
+// Theatre 2 stays bare). T2S is that section's state (below, banner THEATRE 2'S EVENING).
+const T2S = { ok: false, err: '', raw: null, d: null };
+const T2_FILE = THEATRE2 && THEATRE2.show ? fetch(THEATRE2.show, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
+  .then(j => { T2S.raw = j; T2S.ok = true; return j; }, e => { T2S.err = `${THEATRE2.show}: ${e && e.message || e}`; console.info(`theatre 2: ${THEATRE2.name}'s show file did not load (${T2S.err}) — Theatre 2 stays bare`); return null; }) : Promise.resolve(null);
 
 // The house, measured off the GLB's fill geometry (tools/blender/midtown_theatre.py, exported Y up).
 // ARCH_Z is where the proscenium is PUT, not where the GLB has it (2.30, with 2.65 m of apron in
@@ -5851,6 +5868,10 @@ function undWarm() {                                         // this item's reco
 // How loud the Van Wezel's show is where the camera stands, 0…1 (1 for a production that is not the Van Wezel's own).
 function undPlace() {
   if (!PRODUCTION || PRODUCTION.house !== 'vanWezel') return 1;
+  const g = bldLevel('vw'); if (g <= 0) return 0;            // THE BUILDING (2026-12-21, the owner: "you can only hear the music of the theater your in"): outside the Van Wezel, nothing of it
+  return g * undPlaceIn();
+}
+function undPlaceIn() {
   const p = camera.position, B = UND_HALL;
   const out = Math.hypot(Math.max(B.x0 - p.x, 0, p.x - B.x1), Math.max(B.z0 - p.z, 0, p.z - B.z1));
   if (out > 0) return B.foyer * THREE.MathUtils.clamp(1 - out / B.fade, 0, 1);
@@ -18883,6 +18904,7 @@ function buildHouse2(src) {
   buildPit();                                                // the orchestra pit under house 1's stage, its passage and stair (THE ORCHESTRA PIT)
   const cmhModel = cmhPrepare(await cmhP);                    // its looks, not yet placed: THE STREET places it east of the Van Wezel (THE FOURTH HOUSE)
   if (cmhModel) scene.add(cmhModel.root);
+  await T2_FILE; if (THEATRE2 && THEATRE2.show && !T2S.ok) ST_OURS[1][1] = 'THEATRE 2';   // (THEATRE 2'S EVENING: no show file, the house's own name on its marquee)
   try { buildStreet(); } catch (e) { console.error('street: building the street failed —', e); }   // Broadway outside the three houses, their street doors (THE STREET)
   if (cmhModel) try { buildCarolMorsani(cmhModel); } catch (e) { console.error('carol morsani: building the fourth house failed —', e); }   // its street doors, the curtain flown, the spot booth (THE FOURTH HOUSE)
   try { buildVwEntrances(); } catch (e) { console.error('van wezel entrances: building the security failed —', e); }   // the scanners and the metal detectors inside its three street doors (THE THIRD HOUSE: THE ENTRANCES' SECURITY)
@@ -18925,7 +18947,8 @@ function buildHouse2(src) {
   { const frame = MIDTOWN.frame; MIDTOWN.frame = () => { pitTick(0, true); frame(); }; }   // a synchronous frame poses the band first (who is seen, at the show's time)
   MIDTOWN.under = UNDER_API;                                 // Theatre 2's lifts (CONTRACT: .lifts.front/.back, .bays, .tick), check(), report()                         // MIDTOWN.worklight.set(1 | 2, on), .toggle(house), .state(), .check()
   if (THEATRE2 && THEATRE2.rig) try { await jtlBuild(); } catch (e) { console.error(`jtLights: hanging the Theatre 2 ${THEATRE2.name} rig failed —`, e); }   // THEATRE 2: JOHNNY TREMAIN — THE LIGHTS (THE THEATRE 2 SWITCH: no production, no rig)
-  MIDTOWN.theatre2 = THEATRE2_API;                           // THE THEATRE 2 SWITCH: .production, check()
+  MIDTOWN.theatre2 = THEATRE2_API;                           // THE THEATRE 2 SWITCH: .production, check(); .show, .day (THEATRE 2'S EVENING)
+  MIDTOWN.building = BUILDING_API;                           // THE BUILDING: which house the listener is in, and what is heard there
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
   // Compile every shader and draw one frame (texture uploads, the shadow maps) behind the loader, so the
   // first visible frame does not freeze for a second.
@@ -27246,7 +27269,7 @@ function vwApplauseTick(dt) {
   if (level === 0 && APL.want === 0) return;                  // not the bows, and silent already: nothing to do
   const A = vwAud, seated = A ? A.people.filter(p => p.state === 'seated').length / A.people.length : 0;
   const p = camera.position, d = Math.hypot(p.x - C.centre[0], p.z - C.centre[1]);
-  const place = p.x > VWA.east ? THREE.MathUtils.clamp((C.far - d) / (C.far - C.close), 0, 1) : 0;
+  const place = p.x > VWA.east ? THREE.MathUtils.clamp((C.far - d) / (C.far - C.close), 0, 1) * bldLevel('vw') : 0;   // (THE BUILDING: only inside the Van Wezel)
   const playing = APL.test > 0 || (SHW.on && SHW.playing);
   const want = playing ? level * Math.sqrt(seated) * place * (SHW.vol ?? 1) * C.gain : 0;
   if (want < 1e-3 && !APL.gain) return;
@@ -32199,17 +32222,622 @@ const JTL_API = {
     spec: JTL_DESK,
   },
 };
+/* ---------------------------------------------------------------- THE BUILDING (where the listener is)
+   The owner (2026-12-21, for three shows at once): "i also want to make it so you can only hear the music of the theater your
+   in". ONE place decides which house the camera stands in (bldWhere: the walker's eye or the orbiting camera — the listener is
+   the camera), from the building's own measured boxes:
+     'vw'        the Van Wezel: its hall, stage, foyer and basement (UND_HALL's footprint, vwBackGate's box)
+     'h1'        house 1: its auditorium, stage and the booth over the lobby (x within LOBBY.encl of 0, eye above 3 m)
+     't2'        Theatre 2: its auditorium (x 10.23…30.0, the gap between the two scans split down the middle), its stage, its
+                 booth over the lobby, and its basement under the stage (heard at T2_UNDER, as the Van Wezel's under its stage)
+     'lobby'     the Midtown lobby and everything else inside the Midtown block in front of the houses (the hallway to the
+                 Van Wezel included: it is outside every house)
+     'backstage' the block behind both stages (the crossover, the dressing rooms)
+     'street'    anywhere else (Broadway, the Carol Morsani)
+   Each production's sound takes its house's LEVEL (bldLevel), eased toward 1 inside and 0 outside over BLD.fade s off the
+   frame's dt (a door is half a second of crossfade, not a cut): the Van Wezel's (its items, its house music, its closing
+   songs, the day's line and band sounds — all through undPlace — and its applause) and Theatre 2's (THEATRE 2'S EVENING).
+   In the lobby, backstage and on the street neither show is heard. The levels multiply what was there: the Show panel's
+   volume, practice mode, Voices and Rumble are untouched. (Not gated: the stage manager's spoken lines, which are the
+   headset's and the God mic's; house 1's Hamilton, archived: it is heard everywhere as before.)
+   MIDTOWN.building = { where, levels, houses, at(x, y, z), check() }. */
+const BLD = { where: null, fade: 0.5, lv: { vw: 0, h1: 0, t2: 0 }, init: false, under: false,
+  houses: {
+    vw: { name: 'Van Wezel', box: [50.5, 104.0, -52, 34] }, h1: { name: 'house 1', x: [-9.80, 10.23] }, t2: { name: 'Theatre 2', x: [10.23, 30.0] },
+    lobby: { name: 'the lobby' }, backstage: { name: 'backstage' }, street: { name: 'the street' },
+  } };
+const T2_UNDER = 0.45;                                      // Theatre 2's sound in its basement under the stage (the Van Wezel's UND_HALL.under)
+const BLD_BLOCK = [-12.25, 30.40, -22.47, 17.40];           // the Midtown block's outer skins (STREET.skin)
+function bldWhere(x, y, z) {
+  const H = BLD.houses;
+  if (x > H.vw.box[0] && x < H.vw.box[1] && z > H.vw.box[2] && z < H.vw.box[3]) return 'vw';
+  if (!(x > BLD_BLOCK[0] && x < BLD_BLOCK[1] && z > BLD_BLOCK[2] && z < BLD_BLOCK[3])) return 'street';
+  if (z < LOBBY.wallZ) {                                     // the lobby's side of the house walls: the two booths up over it
+    if (y > 3.0 && Math.abs(x) < LOBBY.encl) return 'h1';
+    if (y > 3.0 && Math.abs(x - HOUSE2.dx) < LOBBY.encl) return 't2';
+    return 'lobby';
+  }
+  if (x > H.h1.x[0] && x < H.h1.x[1] && z < BACKSTAGE.stageZ.h1) return 'h1';
+  if (x >= H.t2.x[0] && x < H.t2.x[1] && z < BACKSTAGE.stageZ.h2) return 't2';
+  return z >= BACKSTAGE.stageZ.h2 ? 'backstage' : 'lobby';
+}
+function bldTargets(where, y) { return { vw: where === 'vw' ? 1 : 0, h1: where === 'h1' ? 1 : 0, t2: where === 't2' ? (y < 0.7 ? T2_UNDER : 1) : 0 }; }
+function bldStep(lv, tg, dt, fade = BLD.fade) { const k = dt / Math.max(1e-3, fade); for (const h in tg) lv[h] = tg[h] > lv[h] ? Math.min(tg[h], lv[h] + k) : Math.max(tg[h], lv[h] - k); return lv; }
+function bldTick(dt) {
+  const p = camera.position, w = bldWhere(p.x, p.y, p.z), tg = bldTargets(w, p.y);
+  if (!BLD.init) { BLD.init = true; Object.assign(BLD.lv, tg); }   // (the page's first frame: no fade in from nothing)
+  else bldStep(BLD.lv, tg, Math.min(dt, 0.25));
+  BLD.where = w;
+}
+function bldLevel(h) { if (!BLD.init) bldTick(0); return BLD.lv[h] || 0; }
+// THE CHECK: sample places in each house and either side of its doors → what is heard there (the targets: the levels settle on
+// them in BLD.fade s), and the fade itself (a door crossed: half way in a quarter of the fade, all the way at the fade).
+function bldCheck() {
+  const L = LOBBY.doors.find(d => d.house === 2 && d.side === 1), dx = HOUSE2.dx, fails = [], rows = [];
+  const S = [
+    ['the Van Wezel stalls', [77, 5.2, -13], 'vw'], ['the Van Wezel stage', [77, 4.2, 8], 'vw'], ['the Van Wezel foyer', [77, 2.0, -45], 'vw'],
+    ['house 1 stalls', [0, 2.3, -8.5], 'h1'], ['house 1 booth', [0, 3.9, -16.0], 'h1'], ['house 1 stage', [0, 2.4, 4], 'h1'],
+    ['Theatre 2 stalls', [dx, 2.3, -8.5], 't2'], ['Theatre 2 back of house', VIEWS['v-house2'][0], 't2'], ['Theatre 2 stage', [dx + 1.5, 2.4, 4], 't2'],
+    ['Theatre 2 booth', [dx, 3.9, -16.0], 't2'], ['Theatre 2 under the stage', [dx, -1.0, 4], 't2'],
+    ['Theatre 2 door, house side', [(L.x0 + L.x1) / 2, 2.4, -14.5], 't2'], ['Theatre 2 door, lobby side', [(L.x0 + L.x1) / 2, 2.4, -15.4], 'lobby'],
+    ['the lobby', VIEWS['v-lobby'][0], 'lobby'], ['the hallway to the Van Wezel', [40, 2.4, -18], 'street'], ['backstage corridor', VIEWS['v-backstage'][0], 'backstage'],
+    ['Broadway', [20, 2.5, -30], 'street'], ['the Van Wezel street doors, outside', [77, 2.5, -60], 'street'],
+  ];
+  for (const [name, [x, y, z], want] of S) {
+    const w = bldWhere(x, y, z), tg = bldTargets(w, y), heard = [tg.vw ? `Van Wezel ${tg.vw}` : '', tg.t2 ? `Theatre 2 ${tg.t2}` : ''].filter(Boolean).join(', ') || 'neither show';
+    const okHouse = w === want || (want === 'street' && w !== 'vw' && w !== 't2' && w !== 'h1');
+    const okSound = (tg.vw > 0) === (w === 'vw') && (tg.t2 > 0) === (w === 't2') && !(tg.vw > 0 && tg.t2 > 0);
+    if (!okHouse || !okSound) fails.push(`${name}: ${w}, ${heard} (wanted ${want})`);
+    rows.push(`${name} → ${w}: ${heard}`);
+  }
+  const lv = { vw: 0, h1: 0, t2: 0 }, tg = bldTargets('t2', 2), q = bldStep(lv, tg, BLD.fade / 4).t2, h = bldStep(lv, tg, BLD.fade / 4).t2, f = bldStep(lv, tg, BLD.fade).t2;
+  if (!(Math.abs(q - 0.25) < 1e-6 && Math.abs(h - 0.5) < 1e-6 && f === 1)) fails.push(`the fade: ${q}, ${h}, ${f} (wanted 0.25, 0.5, 1)`);
+  const s = `building: ${fails.length ? 'FAIL' : 'PASS'} — ${S.length} places, each production heard only in its house (a ${BLD.fade} s fade at the doors); now ${BLD.where} (Van Wezel ${BLD.lv.vw.toFixed(2)}, Theatre 2 ${BLD.lv.t2.toFixed(2)})${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, rows, summary: s };
+}
+const BUILDING_API = {
+  get where() { return BLD.where; }, get levels() { return Object.assign({}, BLD.lv); }, houses: BLD.houses,
+  at: (x, y, z) => { const w = bldWhere(x, y, z); return { where: w, heard: bldTargets(w, y) }; }, check: bldCheck, spec: BLD,
+};
+
+/* ---------------------------------------------------------------- THEATRE 2'S EVENING (a second production with its own clock)
+   The owner (2026-12-21): a second show of his own, "The Heist at Pemberton's" (one act, ~32 min as written, a department
+   store's toy department on Christmas Eve 1962), plays in Theatre 2 while The Understudy plays in the Van Wezel. Each theatre
+   keeps its own show times ("Van Wezel 7:30 pm and 2:00; Theatre 2 7:00 pm and 1:00", the matinees on Saturday and Sunday);
+   "make it so if your not i that theater it doesnt actually load anything it just remembers where ti would be".
+   THE SHOW FILE (THEATRE2.show, assets/pembertons-show.json, docs/theatre2-show-format.md): the running order — spoken scenes and
+   songs, each with its recording's path under assets/audio/pembertons/ and its length — and a cue list for the SET, each cue at
+   a second of its item (negative: back from the item's end) so the cues ride a change of a recording's length.
+   THE STAGE AT A SECOND IS A FUNCTION OF THE SECOND (t2StateAt): every channel of the set (its lighting state, each moving piece,
+   each toy, the train's place round its loop, Walter's beam) is the last cue's value, part way through its fade — so a seek, a
+   late arrival and playing up to it give the same stage (show.check: seek-equivalence). Only what changed is sent to the set.
+   THE SET is the module another session builds (THEATRE2.scenery: window.PEMBERTONS_SCENERY.build(THREE, opts) → an api with a
+   group and calls: states open, closing(k), night, lamp, caught, alive, dawn(k), bows; pieces train/trainOn, bearHead(k), …).
+   Without it (not in this copy yet) a STAND-IN records the calls and shows nothing.
+   THE CLOCK. Theatre 2's time of day is the computer's own (THE REAL CLOCK) plus Theatre 2's offset, T2S.off (minutes): the
+   shared skip (URC.off) is followed when it JUMPS (a skip, Back to real time, real midnight: a change over T2_DAY.jump min in a
+   frame), not when it drifts (the Van Wezel's held curtain is the Van Wezel's). Curtain 19:00 every day and 13:00 on Saturday
+   and Sunday (T2_DAY); the house opens 30 min before (the set as the show starts, the train running), the show, the house
+   lights up for 15 min after, then dark (the ghost light). While the show is the clock — playing (the recording's own clock,
+   else the frame's time), paused, or held at places — the offset follows it: a held or paused show falls behind real time.
+   THE HOLD: present in Theatre 2 (THE BUILDING says 't2'), the page drawing, as the clock reaches a curtain: it holds at the top
+   until Play. Arriving late: it is where it would be. A stall over T2_DAY.stall s while held: the evening as it would be.
+   Play outside a show starts the nearest performance from its top now (the offset jumps; "Back to real time" undoes it).
+   THE LAZY LOAD: until the camera first enters Theatre 2 (or its header button, or MIDTOWN.theatre2.show.load()) nothing of the
+   production but its show file is fetched, parsed or built — no scenery script, no models, no textures, no recordings — and
+   only the clock's arithmetic runs. Entering: a "Loading Theatre 2…" note, the set built, the recordings looked for, and the
+   stage and the sound landed exactly where the show is. Never during the page's own load (after `ready` and T2_LOAD.after s of
+   frames). It stays loaded: hidden (group.visible false, no set tick, no draw) while the camera is outside the Midtown block,
+   its recording paused while Theatre 2's level is 0 (THE BUILDING), its clock running.
+   THE RECORDINGS: each item's file is fetched whole into a Blob (python's http.server has no Range requests: undFetch's reason)
+   when wanted (the item playing and the next). Which exist is read off assets/audio/'s folder listing (no request for a missing
+   file, so no 404; looked again each minute in Theatre 2 while any is missing: the songs are picked up when they are copied in);
+   on *.github.io, where there is no listing, the file's `audioReady: true` says they are there. A missing one: its item runs its
+   `seconds` in silence (one quiet note, never an error). Volume: the Show panel's (SHW.vol) × Theatre 2's level.
+   MIDTOWN.theatre2.show = { state, play(), pause(), stop(), seek(t), item(i), load(), back(), check(), stateAt(t), d, api };
+   MIDTOWN.theatre2.day = { state, times, people (empty: the crews, cast and audience walking in are a later job), at(when) }. */
+const T2_DAY = { curtain: 19 * 60, matinee: 13 * 60, matineeDays: [0, 6], open: 30, after: 15, jump: 0.25, stall: 90, people: [] };
+const T2_LOAD = { after: 2.0, probe: 60 };                   // s of frames after ready before a load may start; s between looks for missing recordings
+const T2_CALLS = ['state', 'closing', 'dawn', 'train', 'trainOn', 'bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'elevatorBulb', 'toy', 'toysAll', 'toyMotion', 'toysBow', 'parcels', 'snow', 'flashlight'];
+const T2_STATES = ['open', 'night', 'lamp', 'caught', 'alive', 'bows'];
+const T2_NUM = new Set(['bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'toysAll', 'toysBow', 'parcels', 'toyMotion']);
+Object.assign(T2S, { loaded: false, loading: null, api: null, real: false, why: '', P: 0, playing: true, paused: false, hold: false, holdC: 0, holdOff: 0,
+  off: 0, urcOff: NaN, day: '', wall: 0, prevPhase: null, prevGm: NaN, phase: null, sim: false, perf: null, applied: new Map(), dirty: true, since: 0, panelHidden: false,
+  el: null, btn: null, note: null, uiAt: 0, ghost: null, loadMs: 0, visible: true });
+const T2A = { el: null, files: new Map(), listed: null, probedAt: -1e9, probing: null, blocked: false, item: null, note: '' };
+// ---- the show file compiled: items laid end to end, cues on the show's own timeline (sorted, stable), the channels
+function t2Compile(j) {
+  const items = [], ids = new Map(); let t = 0;
+  for (const [i, it] of ((j && j.items) || []).entries()) {
+    const sec = Math.max(0.1, +it.seconds || 0), o = { i, id: String(it.id), kind: it.kind || 'scene', title: it.title || String(it.id), file: it.file || null, seconds: sec, start: t, end: t + sec };
+    items.push(o); ids.set(o.id, o); t += sec;
+  }
+  const cues = [];
+  for (const [n, c] of ((j && j.cues) || []).entries()) {
+    const it = ids.get(String(c.item)); if (!it) { cues.push({ n, bad: `item ${c.item} is not in the running order`, c }); continue; }
+    const at = +c.at || 0, T = it.start + THREE.MathUtils.clamp(at >= 0 ? at : it.seconds + at, 0, it.seconds);
+    const args = Array.isArray(c.args) ? c.args : [], call = String(c.call || '');
+    const ch = call === 'state' || call === 'closing' || call === 'dawn' ? 'state' : call === 'toy' ? 'toy:' + args[0] : call === 'toyMotion' ? 'motion:' + args[0] : call;
+    cues.push({ n, T, item: it.id, at, call, args, ch, fade: Math.max(0, +c.fade || 0), rate: c.rate, note: c.note || '' });
+  }
+  cues.sort((a, b) => (a.bad ? -1 : a.T) - (b.bad ? -1 : b.T) || a.n - b.n);
+  return { title: (j && j.title) || '', items, ids, len: t, cues: cues.filter(c => !c.bad), bad: cues.filter(c => c.bad), audioReady: !!(j && j.audioReady), channels: [...new Set(cues.filter(c => !c.bad).map(c => c.ch))] };
+}
+// ---- the stage at second t of the show (t < 0: the house open before it — the top's stage, the train running on)
+function t2Val(c) {   // a cue's target value on its channel
+  if (c.ch === 'state') return c.call === 'state' ? { name: String(c.args[0]), k: 1 } : { name: c.call, k: +c.args[0] };
+  if (c.call === 'toy') return !!c.args[1];
+  if (c.call === 'toyMotion') return +c.args[1] || 0;
+  if (c.call === 'flashlight') return { from: c.args[0], to: c.args[1], on: !!c.args[2] };
+  if (T2_NUM.has(c.call)) return +c.args[0] || 0;
+  return c.args.length > 1 ? c.args.slice() : c.args[0];
+}
+function t2StateAt(t, d = T2S.d) {
+  const S = new Map(); if (!d) return S;
+  const tt = Math.max(0, t), F = new Map();               // channel → { from, to, T, fade }
+  let tr = { pos: 0, T: 0, r0: 0, r1: 0, fade: 0 };        // the train: its place in loops, integrated over its rate's ramps
+  const trPos = (s, x) => { const u = x - s.T; if (u <= 0) return s.pos; if (u < s.fade) return s.pos + s.r0 * u + (s.r1 - s.r0) * u * u / (2 * s.fade); return s.pos + (s.r0 + s.r1) / 2 * s.fade + s.r1 * (u - s.fade); };
+  const trRate = (s, x) => { const u = x - s.T; return u >= s.fade ? s.r1 : s.r0 + (s.r1 - s.r0) * Math.max(0, u) / s.fade; };
+  const now = (f, x) => {
+    if (!f.fade || x >= f.T + f.fade) return f.to;
+    const u = THREE.MathUtils.clamp((x - f.T) / f.fade, 0, 1);
+    if (typeof f.to === 'number' && typeof f.from === 'number') return f.from + (f.to - f.from) * u;
+    if (f.to && typeof f.to.k === 'number' && f.from && f.from.name === f.to.name) return { name: f.to.name, k: f.from.k + (f.to.k - f.from.k) * u };
+    return f.to;
+  };
+  for (const c of d.cues) {
+    if (c.T > tt) break;
+    if (c.ch === 'train') { const r = Math.max(0, +c.rate || 0); tr = { pos: trPos(tr, c.T), T: c.T, r0: trRate(tr, c.T), r1: r, fade: c.fade }; continue; }
+    const prev = F.get(c.ch), cur = prev ? now(prev, c.T) : undefined, to = t2Val(c);
+    let from = cur;
+    if (c.ch === 'state' && to.name !== (cur && cur.name)) from = { name: to.name, k: 0 };   // (closing / dawn start from 0 when the state changes to them)
+    if (from === undefined) from = to;
+    F.set(c.ch, { from, to, T: c.T, fade: c.fade });
+  }
+  for (const [ch, f] of F) S.set(ch, now(f, tt));
+  S.set('train', { pos: trPos(tr, tt) + (t < 0 ? trRate(tr, 0) * t : 0), rate: trRate(tr, tt) });
+  return S;
+}
+// ---- the stand-in set: every call the module will have, recorded (MIDTOWN.theatre2.show.api while the real one is not here)
+function t2Stub() {
+  const api = { stub: true, group: null, log: [], state: {}, calls: 0, states: T2_STATES.slice() };
+  const rec = (k, args) => { api.calls++; api.log.push([k, ...args]); if (api.log.length > 200) api.log.shift(); };
+  for (const k of T2_CALLS) api[k] = (...a) => { rec(k, a); const key = k === 'toy' || k === 'toyMotion' ? `${k}:${a[0]}` : k === 'closing' || k === 'dawn' ? 'state' : k; api.state[key] = k === 'state' ? { name: a[0], k: 1 } : k === 'closing' || k === 'dawn' ? { name: k, k: a[0] } : k === 'toy' || k === 'toyMotion' ? a[1] : a.length > 1 ? a : a[0]; };
+  api.tick = () => {};
+  return api;
+}
+// one call to the set (the module's own names; a state by setState / state / its own method, whichever the module has)
+function t2Call(api, call, args) {
+  if (call === 'state') { const n = args[0]; if (typeof api.setState === 'function' && !api.stub) return api.setState(n); if (typeof api.state === 'function') return api.state(n); if (typeof api[n] === 'function') return api[n](); return; }
+  if (call === 'closing' || call === 'dawn') { if (typeof api[call] === 'function') return api[call](args[0]); if (typeof api.setState === 'function') return api.setState(call, args[0]); return; }
+  if (call === 'trainOn') { if (typeof api.trainOn === 'function') return api.trainOn(args[0]); if ('trainOn' in api) api.trainOn = !!args[0]; return; }
+  if (typeof api[call] === 'function') return api[call](...args);
+}
+function t2Same(a, b) { if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-4; return JSON.stringify(a) === JSON.stringify(b); }
+// the stage at t onto the set: only the channels whose value changed since the last apply (force: all)
+function t2Apply(api, S, applied, force) {
+  let n = 0;
+  for (const [ch, v] of S) {
+    if (!force && applied.has(ch) && t2Same(applied.get(ch), v)) continue;
+    if (ch === 'train') {
+      const was = applied.get('train');
+      if (force || !was || !t2Same(was.pos % 1, v.pos % 1)) t2Call(api, 'train', [((v.pos % 1) + 1) % 1]);
+      if (force || !was || (was.rate > 0) !== (v.rate > 0)) t2Call(api, 'trainOn', [v.rate > 0]);
+    } else if (ch === 'state') t2Call(api, v.name === 'closing' || v.name === 'dawn' ? v.name : 'state', v.name === 'closing' || v.name === 'dawn' ? [v.k] : [v.name]);
+    else if (ch.startsWith('toy:')) t2Call(api, 'toy', [ch.slice(4), v]);
+    else if (ch.startsWith('motion:')) t2Call(api, 'toyMotion', [ch.slice(7), v]);
+    else if (ch === 'flashlight') t2Call(api, 'flashlight', [v.from, v.to, v.on]);
+    else t2Call(api, ch, Array.isArray(v) ? v : [v]);
+    applied.set(ch, v && typeof v === 'object' ? Object.assign(Array.isArray(v) ? [] : {}, v) : v); n++;
+  }
+  return n;
+}
+// ---- THE CLOCK: Theatre 2's time of day, its performances, where the show is
+function t2Ms() { return urcReal() + T2S.off * 60000; }
+function t2Perfs(dow) { return T2_DAY.matineeDays.includes(dow) ? [T2_DAY.matinee, T2_DAY.curtain] : [T2_DAY.curtain]; }
+// the day at a moment (ms of the game's clock): { phase: 'dark' | 'house' | 'show' | 'after', C (the curtain, minutes of the day), P (s into the show), gm, dow, next }
+function t2Phase(ms, d = T2S.d) {
+  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = d ? d.len / 60 : 32, perfs = t2Perfs(dow);
+  for (const C of perfs) {
+    if (gm < C - T2_DAY.open) continue;
+    if (gm < C) return { phase: 'house', C, P: (gm - C) * 60, gm, dow };
+    if (gm < C + L) return { phase: 'show', C, P: (gm - C) * 60, gm, dow };
+    if (gm < C + L + T2_DAY.after) return { phase: 'after', C, P: (gm - C) * 60, gm, dow };
+  }
+  const next = perfs.find(C => C - T2_DAY.open > gm);
+  return { phase: 'dark', C: next !== undefined ? next : null, P: NaN, gm, dow };
+}
+function t2Times(C, d = T2S.d) { if (C === null || C === undefined) return null; const L = d ? d.len / 60 : 32; return { houseOpen: urcClock(C - T2_DAY.open), curtain: urcClock(C), end: urcClock(C + L), houseLightsOut: urcClock(C + L + T2_DAY.after) }; }
+// the curtain a Play or a seek outside a show starts: the next performance today, else the day's last
+function t2RefCurtain(ms) { const gm = urcMin(ms), perfs = t2Perfs(new Date(ms).getDay()); return perfs.find(C => C + (T2S.d ? T2S.d.len / 60 : 32) > gm) ?? perfs[perfs.length - 1]; }
+function t2SharedOff() { return typeof URC !== 'undefined' && URC.ready && UDAY.mode !== 'schedule' ? URC.off : 0; }
+// each frame: the clock (cheap arithmetic, loaded or not), and — loaded — the stage and the sound
+function t2Tick(dt) {
+  if (!T2S.ok) return false;
+  if (!T2S.d) T2S.d = t2Compile(T2S.raw);
+  const nowW = performance.now(), gap = T2S.wall ? (nowW - T2S.wall) / 1000 : 0; T2S.wall = nowW;
+  const real = urcReal(), day = urcDate(real), sh = t2SharedOff();
+  if (!T2S.day) T2S.day = day;
+  if (day !== T2S.day) { T2S.day = day; T2S.off = 0; T2S.hold = false; T2S.paused = false; T2S.urcOff = sh; T2S.dirty = true; }   // REAL MIDNIGHT: the skip is over (THE REAL CLOCK)
+  if (!Number.isFinite(T2S.urcOff)) T2S.urcOff = sh;
+  const jump = sh - T2S.urcOff; T2S.urcOff = sh;
+  if (Math.abs(jump) > T2_DAY.jump) { T2S.off += jump; T2S.hold = false; T2S.paused = false; T2S.dirty = true; }   // the shared skip, followed
+  const rm = urcMin(real);
+  if (T2S.hold && gap > T2_DAY.stall) { T2S.hold = false; T2S.off = T2S.holdOff; T2S.dirty = true; }   // he was away (no frames) while it held: the evening as it would be
+  if (T2S.hold) T2S.off = T2S.holdC - rm;                  // held at places: the clock stands at the curtain
+  let ph = t2Phase(t2Ms());
+  if (T2S.hold) ph = { phase: 'show', C: T2S.holdC, P: 0, gm: T2S.holdC, dow: ph.dow };
+  // the curtain reached with him in Theatre 2 and the page drawing: hold at the top for his Play
+  if (!T2S.hold && T2S.prevPhase === 'house' && ph.phase === 'show' && ph.P < 5 && gap < 2 && BLD.where === 't2') {
+    T2S.hold = true; T2S.holdC = ph.C; T2S.holdOff = T2S.off; T2S.off = ph.C - rm; ph = { phase: 'show', C: ph.C, P: 0, gm: ph.C, dow: ph.dow }; T2S.dirty = true;
+  }
+  // a paused show: the clock stands where it was paused
+  if (!T2S.hold && T2S.paused && ph.phase === 'show') { T2S.off = ph.C + T2S.P / 60 - rm; ph.P = T2S.P; }
+  else if (T2S.paused && ph.phase !== 'show') T2S.paused = false;
+  // the recording is the clock while it plays this item in step
+  if (T2S.loaded && ph.phase === 'show' && !T2S.hold && !T2S.paused) {
+    const A = T2A.el, it = t2ItemAt(ph.P);
+    if (A && it && T2A.item === it.id && !A.paused && !A.seeking && A.readyState >= 2) {
+      const aP = it.start + A.currentTime;
+      if (Math.abs(aP - ph.P) < 0.75 && aP < it.end) { T2S.off += (aP - ph.P) / 60; ph.P = aP; }
+    }
+  }
+  if (ph.phase !== T2S.phase) { T2S.phase = ph.phase; T2S.dirty = true; t2Lights(ph.phase); }
+  T2S.prevPhase = ph.phase; T2S.perf = ph; T2S.P = ph.phase === 'show' ? ph.P : ph.phase === 'house' ? ph.P : ph.phase === 'after' ? ph.P : NaN;
+  // the lazy load: the first time the camera is in Theatre 2 (never during the page's own load)
+  if (ready) T2S.since += dt;
+  if (!T2S.loaded && !T2S.loading && BLD.where === 't2' && T2S.since >= T2_LOAD.after) t2Load();
+  if (!T2S.loaded) { t2UI(); return false; }
+  // loaded: shown only from inside the Midtown block (nothing of it drawn or ticked from the Van Wezel or the street)
+  const p = camera.position, vis = p.x > BLD_BLOCK[0] && p.x < BLD_BLOCK[1] && p.z > BLD_BLOCK[2] && p.z < BLD_BLOCK[3];
+  if (T2S.api.group && T2S.api.group.visible !== vis) { T2S.api.group.visible = vis; requestRender(); }
+  if (vis !== T2S.visible) { T2S.visible = vis; if (vis) T2S.dirty = true; }
+  let moved = false;
+  if (vis) {
+    const S = t2StateAt(t2StageT(ph));
+    if (t2Apply(T2S.api, S, T2S.applied, T2S.dirty)) moved = true;
+    T2S.dirty = false;
+    if (typeof T2S.api.tick === 'function' && T2S.real) { T2S.api.tick(dt); moved = true; }
+  }
+  t2Audio(ph, dt);
+  t2Panel(BLD.where === 't2');
+  t2UI();
+  return moved && vis;
+}
+// the second of the show the stage shows: the house open → the top (the train running before it); after and dark → the end
+function t2StageT(ph) { const L = T2S.d.len; return ph.phase === 'show' ? ph.P : ph.phase === 'house' ? Math.min(0, ph.P) : L + 60; }
+function t2ItemAt(P) { const d = T2S.d; if (!d || !(P >= 0)) return null; for (const it of d.items) if (P < it.end) return it; return null; }
+// the house's own lights through the day: the ghost light out while the house is open, on when it is dark (only at a change of
+// phase: his own presses of the ghost light and the worklight stand until the next). Theatre 2 has no house-light rig of its own
+// (the scan is unlit and shared with house 1, under the House light slider): a set module with house(level) gets the level too.
+function t2Lights(phase) {
+  if (T2S.sim) return;
+  if (typeof GHOST_API !== 'undefined' && GHOST.list && GHOST.list[1]) { const on = phase === 'dark'; if (T2S.ghost !== on) { T2S.ghost = on; ghostSet(1, on, on ? `${THEATRE2.name}: dark` : `${THEATRE2.name}: the house open`); } }
+  if (T2S.api && typeof T2S.api.house === 'function') T2S.api.house(phase === 'house' || phase === 'after' ? 1 : 0);
+}
+// ---- THE SOUND: the item playing's recording at the clock's second, heard only in Theatre 2
+function t2Audio(ph, dt) {
+  const d = T2S.d, lv = bldLevel('t2'), vol = THREE.MathUtils.clamp((typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1) * lv, 0, 1);
+  const it = ph.phase === 'show' && !T2S.hold && !T2S.paused ? t2ItemAt(ph.P) : null;
+  if (T2A.probedAt + T2_LOAD.probe < T2S.since && BLD.where === 't2' && !T2A.probing && d.items.some(x => (T2A.files.get(x.id) || {}).state === 'absent')) t2Probe();
+  for (const x of it ? [it, d.items[it.i + 1]] : []) if (x) t2Fetch(x);   // this item's and the next one's, ahead of need
+  const f = it && T2A.files.get(it.id), want = !!(it && f && f.url && lv > 0.001);
+  let A = T2A.el;
+  if (!want) { if (A && !A.paused) A.pause(); T2A.note = !it ? '' : !f || f.state === 'absent' ? 'silent: no recording yet' : f.state === 'failed' ? 'silent: the recording would not load' : lv <= 0.001 ? 'not heard outside Theatre 2' : 'loading the recording…'; return; }
+  if (!A) { A = T2A.el = new Audio(); A.preload = 'auto'; A.addEventListener('error', () => { if (A.dataset.item) { const g = T2A.files.get(A.dataset.item); if (g && A.src === g.url) { g.state = 'failed'; console.warn(`theatre 2: ${g.file} would not play — its item runs silent`); } } }); }
+  const at = ph.P - it.start;
+  if (T2A.item !== it.id || A.src !== f.url) { T2A.item = it.id; A.dataset.item = it.id; A.src = f.url; A.currentTime = Math.max(0, at); }
+  else if (A.readyState >= 1 && Math.abs(A.currentTime - at) > 0.75 && !A.seeking) A.currentTime = Math.max(0, at);
+  if (Math.abs(A.volume - vol) > 0.002) A.volume = vol;
+  if (Number.isFinite(A.duration) && at >= A.duration) { if (!A.paused) A.pause(); T2A.note = 'the recording has ended: the item runs on'; return; }
+  if (A.paused && !T2A.playing) {
+    T2A.playing = true;
+    A.play().then(() => { T2A.playing = false; T2A.blocked = false; }, e => { T2A.playing = false; if (e && e.name === 'NotAllowedError') { if (!T2A.blocked) console.info('theatre 2: the browser wants a click before it plays sound — it starts on the next click or key'); T2A.blocked = true; } });
+  }
+  T2A.note = T2A.blocked ? 'click anywhere to let the sound play' : '';
+}
+// which recordings exist: the folder's listing (no request for a missing file); on github.io the show file's audioReady
+async function t2Probe() {
+  if (T2A.probing) return T2A.probing;
+  T2A.probedAt = T2S.since;
+  return T2A.probing = (async () => {
+    const d = T2S.d, dir = THEATRE2.audio || 'assets/audio/pembertons/';
+    let names = null;
+    if (!/\.github\.io$/i.test(location.hostname)) names = await t2List(dir);
+    for (const it of d.items) {
+      const f = T2A.files.get(it.id) || { file: it.file, state: 'unknown', url: null, wait: null, tries: 0 };
+      if (!it.file) f.state = 'absent';
+      else if (f.state === 'ok' || f.state === 'fetching' || f.state === 'failed') { /* known */ }
+      else f.state = (names ? names.includes(it.file.split('/').pop()) : d.audioReady) ? 'here' : 'absent';
+      T2A.files.set(it.id, f);
+    }
+    const here = d.items.filter(it => T2A.files.get(it.id).state !== 'absent').length;
+    if (here !== T2A.here) { T2A.here = here; console.info(`theatre 2: ${here} of ${d.items.length} recordings ${names ? 'in ' + dir : d.audioReady ? '(the show file says they are there)' : '(none: the show file does not say they are there)'}${here < d.items.length ? ' — the rest run their length in silence' : ''}`); }
+  })().finally(() => { T2A.probing = null; });
+}
+async function t2List(dir) {   // a folder's file names off python's http.server listing; null where there is none
+  try {
+    const parts = dir.replace(/\/$/, '').split('/'); let base = '';
+    for (const p of parts) {   // walk down from the first folder: a missing one is never requested (no 404)
+      const r = await fetch(base || './', { cache: 'no-cache' }); if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) return null;
+      const h = await r.text(); if (!/<a\s/i.test(h)) return null;
+      if (!new RegExp(`href="${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/"`, 'i').test(h)) return [];
+      base += p + '/';
+    }
+    const r = await fetch(base, { cache: 'no-cache' }); if (!r.ok) return null;
+    return [...(await r.text()).matchAll(/href="([^"]+)"/gi)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } });
+  } catch (e) { return null; }
+}
+function t2Fetch(it) {
+  const f = T2A.files.get(it.id); if (!f || f.state !== 'here' || f.wait) return;
+  f.state = 'fetching'; f.tries++;
+  f.wait = fetch(f.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); }).then(b => {
+    f.wait = null; f.url = URL.createObjectURL(b); f.state = 'ok';
+    for (const [id, g] of T2A.files) if (g.url && g !== f && Math.abs(T2S.d.ids.get(id).i - it.i) > 1 && T2A.item !== id) { URL.revokeObjectURL(g.url); g.url = null; g.state = 'here'; }   // only the items about the clock are held
+  }, e => { f.wait = null; f.state = f.tries < 3 ? 'here' : 'failed'; if (f.state === 'failed') console.warn(`theatre 2: ${f.file} could not be fetched (${e && e.message || e}) — its item runs silent`); });
+}
+// ---- THE LAZY LOAD
+function t2Exists(url) { return /\.github\.io$/i.test(location.hostname) ? Promise.resolve(true) : t2List(url.slice(0, url.lastIndexOf('/') + 1)).then(n => n === null ? true : n.includes(url.split('/').pop())); }
+function t2Script(url) { return new Promise(res => { const s = document.createElement('script'); s.src = url; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); }); }
+function t2Load() {
+  if (T2S.loading) return T2S.loading;
+  if (!T2S.ok) return Promise.resolve(false);
+  return T2S.loading = (async () => {
+    const t0 = performance.now(); t2NoteSet(`Loading Theatre 2…`);
+    await T2_FILE; if (!T2S.d) T2S.d = t2Compile(T2S.raw);
+    let api = null, why = '';
+    const url = THEATRE2.scenery;
+    if (!url) why = 'none named';
+    else if (!(await t2Exists(url))) why = 'not in this copy of the game yet';
+    else if (!(await t2Script(url))) why = 'would not load';
+    else if (!window.PEMBERTONS_SCENERY || typeof window.PEMBERTONS_SCENERY.build !== 'function') why = 'loaded, but it built no PEMBERTONS_SCENERY';
+    else try { api = window.PEMBERTONS_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), renderer, base: url.slice(0, url.lastIndexOf('/') + 1), realLights: 0 }); } catch (e) { why = `its build failed (${e && e.message || e})`; console.warn('theatre 2: the set —', e); api = null; }
+    if (api && api.group) {
+      api.group.position.set(HOUSE2.dx, HOUSE.deckY, HOUSE.archZ); api.group.name = `Theatre 2: ${THEATRE2.name} set`; api.group.userData.house = 2;
+      scene.add(api.group); T2S.real = true;
+      if (Array.isArray(api.warnings) && api.warnings.length) console.info(`theatre 2: the set's notes — ${api.warnings.slice(0, 4).join('; ')}`);
+    } else { api = t2Stub(); T2S.real = false; console.info(`theatre 2: the set module (${url}) ${why} — a stand-in records the cues and shows nothing`); }
+    T2S.why = why; T2S.api = api; T2S.applied = new Map(); T2S.dirty = true;
+    await t2Probe();
+    T2S.loaded = true; T2S.loadMs = performance.now() - t0;
+    t2Lights(T2S.phase);
+    t2NoteSet(''); requestRender();
+    console.info(`theatre 2: ${THEATRE2.name} loaded in ${T2S.loadMs.toFixed(0)} ms (${T2S.real ? 'the set' : 'the stand-in'}, ${T2A.here} recordings) — landed at ${t2StateLine()}`);
+    return true;
+  })().catch(e => { console.warn('theatre 2: loading failed —', e); t2NoteSet(''); T2S.loading = null; return false; });
+}
+// ---- THE TRANSPORT (MIDTOWN.theatre2.show)
+function t2Play() {
+  if (!T2S.ok) return null;
+  if (T2S.hold) { T2S.hold = false; T2S.dirty = true; }
+  else if (T2S.paused) T2S.paused = false;
+  else if (T2S.perf && T2S.perf.phase !== 'show') { const C = t2RefCurtain(t2Ms()); T2S.off += (C - urcMin(t2Ms())); T2S.dirty = true; }   // outside a show: the nearest performance from its top, now
+  T2S.prevPhase = 'show';                                    // (his own start: not a curtain reached that would hold)
+  t2Gesture(); return t2State();
+}
+function t2Pause() { if (!T2S.ok || !T2S.perf || T2S.perf.phase !== 'show' || T2S.hold) return t2State(); T2S.paused = true; T2S.P = T2S.perf.P; if (T2A.el && !T2A.el.paused) T2A.el.pause(); return t2State(); }
+function t2Stop() {   // to the top of the show, held for Play
+  if (!T2S.ok) return null;
+  const ph = T2S.perf && T2S.perf.phase !== 'dark' ? T2S.perf : { C: t2RefCurtain(t2Ms()) };
+  T2S.hold = true; T2S.paused = false; T2S.holdC = ph.C; T2S.holdOff = T2S.off; T2S.dirty = true; if (T2A.el && !T2A.el.paused) T2A.el.pause();
+  return t2State();
+}
+function t2Seek(t) {
+  if (!T2S.ok || !T2S.d || !Number.isFinite(+t)) return null;
+  const P = THREE.MathUtils.clamp(+t, 0, T2S.d.len - 0.01), ms = t2Ms(), C = T2S.perf && T2S.perf.phase === 'show' ? T2S.perf.C : t2RefCurtain(ms);
+  T2S.hold = false; T2S.off += (C + P / 60) - urcMin(ms); T2S.P = P; T2S.dirty = true; T2S.prevPhase = 'show';
+  if (T2S.paused) T2S.P = P;
+  return t2State();
+}
+function t2Item(i) { const d = T2S.d || (T2S.ok ? (T2S.d = t2Compile(T2S.raw)) : null); if (!d) return null; const it = typeof i === 'number' ? d.items[i] : d.ids.get(String(i)); return it ? t2Seek(it.start) : null; }
+function t2Back() { T2S.off = t2SharedOff(); T2S.hold = false; T2S.paused = false; T2S.dirty = true; return t2State(); }
+function t2Gesture() { if (T2A.el && T2A.blocked) T2A.el.play().then(() => { T2A.blocked = false; }, () => {}); }
+addEventListener('pointerdown', () => t2Gesture()); addEventListener('keydown', () => t2Gesture());
+function t2State() {
+  if (!T2S.ok) return { production: THEATRE2 ? THEATRE2.key : null, ok: false, why: T2S.err || (THEATRE2 ? 'the show file is still loading' : NO_THEATRE2) };
+  const ph = T2S.perf || t2Phase(t2Ms()), it = ph.phase === 'show' ? t2ItemAt(ph.P) : null;
+  return { production: THEATRE2.key, ok: true, loaded: T2S.loaded, set: T2S.loaded ? (T2S.real ? 'the set module' : 'the stand-in: ' + T2S.why) : 'not loaded',
+    phase: ph.phase, state: T2S.hold ? 'holding at places' : ph.phase !== 'show' ? ph.phase : T2S.paused ? 'paused' : 'playing',
+    t: Number.isFinite(T2S.P) ? +T2S.P.toFixed(2) : null, len: +T2S.d.len.toFixed(1), item: it ? { i: it.i, id: it.id, title: it.title, at: +(ph.P - it.start).toFixed(2), of: it.seconds } : null,
+    clock: urcClock(ph.gm), curtain: ph.C !== null ? urcClock(ph.C) : null, offMin: +T2S.off.toFixed(3), sharedOffMin: +t2SharedOff().toFixed(3),
+    where: BLD.where, heard: +bldLevel('t2').toFixed(2), audio: { here: T2A.here ?? null, of: T2S.d.items.length, item: T2A.item, note: T2A.note, playing: !!(T2A.el && !T2A.el.paused) } };
+}
+function t2StateLine() { const s = t2State(); if (!s.ok) return s.why; return `${s.clock} — ${s.state}${s.item ? `, ${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}${s.curtain ? ` (curtain ${s.curtain})` : ''}`; }
+// ---- THE PANEL: the transport and the running order, shown while the camera is in Theatre 2 (or opened by the header button)
+function t2NoteSet(s) {
+  if (!T2S.note) { const n = T2S.note = document.createElement('div'); n.id = 't2-note'; n.style.cssText = 'position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font:12px var(--mono);color:var(--fg);background:rgba(13,12,15,.82);border:1px solid var(--line);padding:6px 12px;border-radius:4px;pointer-events:none'; document.getElementById('stage').appendChild(n); }
+  T2S.note.textContent = s; T2S.note.hidden = !s;
+}
+function t2Panel(auto, force) {
+  if (force === undefined) {   // the camera's way in and out: open on entering (unless he hid it), close on leaving
+    if (auto === T2S.inside) return; T2S.inside = auto;
+    if (auto && T2S.panelHidden) return;
+  }
+  const on = force !== undefined ? force : auto;
+  if (on && !T2S.el) t2PanelBuild();
+  if (T2S.el) T2S.el.hidden = !on;
+  if (T2S.btn) T2S.btn.setAttribute('aria-pressed', String(!!on));
+  if (on) t2UI(true);
+}
+function t2PanelBuild() {
+  if (!T2S.d) T2S.d = t2Compile(T2S.raw);
+  const css = document.createElement('style');
+  css.textContent = `#t2p { position: absolute; top: 12px; right: 12px; width: 320px; max-height: calc(100% - 64px); overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; font-size: 12px; z-index: 5; }
+#t2p .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } #t2p button { padding: 4px 8px; font-size: 12px; } #t2p .head { display: flex; justify-content: space-between; align-items: center; } #t2p .head b { font-size: 13px; }
+#t2p .st { font: 11px var(--mono); white-space: pre-wrap; } #t2p .note { color: var(--muted); font-size: 11px; } #t2p input[type=range] { width: 100%; }
+#t2p .ro { display: grid; gap: 2px; } #t2p .ro button { text-align: left; display: flex; justify-content: space-between; gap: 6px; } #t2p .ro button[aria-current="true"] { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 640px) { #t2p { width: calc(100% - 24px); } }`;
+  document.head.appendChild(css);
+  const el = T2S.el = document.createElement('div'); el.id = 't2p'; el.hidden = true;
+  el.innerHTML = `<div class="head"><b>${THEATRE2.name} · Theatre 2</b><button class="x" title="Hide the panel (the show runs on)">Hide</button></div>
+<div class="st"></div>
+<div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show, held for Play">■ Stop</button><button class="bk" title="Theatre 2's clock back to the game's real time">Back to real time</button></div>
+<input class="sc" type="range" min="0" max="${T2S.d.len.toFixed(1)}" step="0.1" value="0" aria-label="Where the show is">
+<div class="ro"></div><div class="note nt"></div>`;
+  const ro = el.querySelector('.ro');
+  for (const it of T2S.d.items) { const b = document.createElement('button'); b.dataset.i = it.i; b.innerHTML = `<span>${it.kind === 'song' ? '♪ ' : ''}${it.title}</span><span class="note">${showFmt(it.seconds)}</span>`; b.addEventListener('click', () => t2Item(it.i)); ro.appendChild(b); }
+  el.querySelector('.x').addEventListener('click', () => { T2S.panelHidden = true; t2Panel(false, false); });
+  el.querySelector('.pl').addEventListener('click', () => t2Play());
+  el.querySelector('.pa').addEventListener('click', () => t2Pause());
+  el.querySelector('.so').addEventListener('click', () => t2Stop());
+  el.querySelector('.bk').addEventListener('click', () => t2Back());
+  const sc = el.querySelector('.sc'); sc.addEventListener('input', () => { T2S.drag = true; }); sc.addEventListener('change', () => { T2S.drag = false; t2Seek(+sc.value); });
+  document.getElementById('stage').appendChild(el);
+}
+function t2UI(force) {
+  const el = T2S.el; if (!el || el.hidden) return;
+  const now = performance.now(); if (!force && now - T2S.uiAt < 250) return; T2S.uiAt = now;
+  const s = t2State(), ph = T2S.perf;
+  const tm = ph && ph.C !== null ? t2Times(ph.C) : null;
+  el.querySelector('.st').textContent = !s.ok ? s.why : `${s.clock}  ${s.state === 'holding at places' ? 'At places: Play starts the show' : s.phase === 'house' ? `The house is open — curtain ${s.curtain}` : s.phase === 'after' ? 'After the show: the house lights are up' : s.phase === 'dark' ? `Dark${s.curtain ? ` — the house opens at ${tm.houseOpen} (curtain ${s.curtain})` : ' until tomorrow'}` : `${s.state === 'paused' ? 'Paused' : 'Playing'}: ${s.item ? `${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}`}${s.loaded ? '' : '\nLoading…'}`;
+  el.querySelector('.bk').hidden = Math.abs(s.offMin - s.sharedOffMin) < 0.5 || s.state === 'holding at places';
+  el.querySelector('.pa').disabled = s.state !== 'playing';
+  const sc = el.querySelector('.sc'); if (!T2S.drag) sc.value = String(s.phase === 'show' ? Math.max(0, s.t) : s.phase === 'house' ? 0 : s.len);
+  const cur = s.item ? s.item.i : -1; for (const b of el.querySelectorAll('.ro button')) b.setAttribute('aria-current', String(+b.dataset.i === cur));
+  el.querySelector('.nt').textContent = `${s.set}. Recordings: ${s.audio.here ?? '…'} of ${s.audio.of}${s.audio.note ? ` · ${s.audio.note}` : ''}. Performances ${urcClock(T2_DAY.curtain)} daily, ${urcClock(T2_DAY.matinee)} Saturday and Sunday.`;
+}
+// ---- THE CHECK: the file well formed, every cue's target in the set (or the stand-in), the items contiguous, the stage at 20
+// random seconds the same seeked as played to, and the clock's landing rule
+function t2Check() {
+  const fails = [], lines = [];
+  if (!THEATRE2 || !THEATRE2.show) return { pass: true, fails, lines: ['no show file in this production'], summary: 'theatre 2 show: no show' };
+  if (!T2S.ok) { const s = `theatre 2 show: PASS — ${THEATRE2.name}'s show file did not load (${T2S.err || 'still loading'}): Theatre 2 is bare`; return { pass: true, fails, lines: [s], summary: s }; }
+  const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), raw = T2S.raw;
+  if (raw.version !== 1) fails.push(`version ${raw.version} (wanted 1)`);
+  if (!d.items.length) fails.push('no items');
+  const seen = new Set();
+  for (const [k, it] of d.items.entries()) {
+    const r = raw.items[k];
+    if (seen.has(it.id)) fails.push(`item ${it.id} twice`); seen.add(it.id);
+    if (!['song', 'scene'].includes(r.kind)) fails.push(`${it.id}: kind ${r.kind}`);
+    if (!(+r.seconds > 0)) fails.push(`${it.id}: seconds ${r.seconds}`);
+    if (!r.title) fails.push(`${it.id}: no title`);
+    if (!r.file || !r.file.startsWith(THEATRE2.audio || 'assets/audio/pembertons/') || !/\.mp3$/.test(r.file)) fails.push(`${it.id}: file ${r.file}`);
+    if (k && Math.abs(it.start - d.items[k - 1].end) > 1e-9) fails.push(`${it.id} does not start where ${d.items[k - 1].id} ends`);
+  }
+  if (Number.isFinite(+raw.seconds) && Math.abs(+raw.seconds - d.len) > 0.05) fails.push(`seconds ${raw.seconds} ≠ the items' ${d.len.toFixed(1)}`);
+  for (const b of d.bad) fails.push(`cue ${b.n}: ${b.bad}`);
+  const api = T2S.loaded ? T2S.api : t2Stub();
+  const states = Array.isArray(api.states) && api.states.length ? api.states : T2_STATES;
+  const toyNames = Array.isArray(api.toys) ? api.toys : null;
+  for (const c of d.cues) {
+    const where = `cue ${c.n} (${c.item} ${c.at} s, ${c.call})`;
+    if (!T2_CALLS.includes(c.call)) { fails.push(`${where}: no such call`); continue; }
+    const has = c.call === 'state' ? (typeof api.setState === 'function' || typeof api.state === 'function' || states.every(n => typeof api[n] === 'function')) : c.call === 'train' ? typeof api.train === 'function' : (typeof api[c.call] === 'function' || (c.call === 'closing' || c.call === 'dawn') && typeof api.setState === 'function');
+    if (!has) fails.push(`${where}: the set has no ${c.call}`);
+    if (c.call === 'state' && !states.includes(String(c.args[0]))) fails.push(`${where}: no state ${c.args[0]}`);
+    if ((c.call === 'closing' || c.call === 'dawn') && !(c.args[0] >= 0 && c.args[0] <= 1)) fails.push(`${where}: k ${c.args[0]}`);
+    if (c.call === 'train' && !(Number.isFinite(+c.rate) && +c.rate >= 0)) fails.push(`${where}: rate ${c.rate}`);
+    if ((c.call === 'toy' || c.call === 'toyMotion') && (typeof c.args[0] !== 'string' || toyNames && !toyNames.includes(c.args[0]))) fails.push(`${where}: toy ${c.args[0]}`);
+    if (T2_NUM.has(c.call) && c.call !== 'toyMotion' && !Number.isFinite(+c.args[0])) fails.push(`${where}: value ${c.args[0]}`);
+    if (c.call === 'flashlight' && c.args.length !== 3) fails.push(`${where}: flashlight(from, to, on)`);
+    const it = d.ids.get(c.item); if (Math.abs(c.at) > it.seconds) fails.push(`${where}: at ${c.at} is outside the item (${it.seconds} s)`);
+  }
+  // every channel has its value from the top (the stage at any second is defined)
+  const top = t2StateAt(0, d), missing = d.channels.filter(ch => ch !== 'train' && !top.has(ch));
+  if (missing.length) fails.push(`no value at the top for ${missing.join(', ')}`);
+  // seek-equivalence: the stage seeked to T against the stage played to T frame by frame (two stand-ins, the same apply path)
+  let worst = 0, rnd = 0x2c1b3c6d; const rand = () => { rnd ^= rnd << 13; rnd ^= rnd >>> 17; rnd ^= rnd << 5; return ((rnd >>> 0) % 1e6) / 1e6; };
+  const Ts = Array.from({ length: 20 }, () => +(rand() * (d.len + 60) - 30).toFixed(2)).sort((a, b) => a - b);
+  const B = t2Stub(), Bap = new Map(); let t = -40;
+  for (const T of Ts) {
+    for (; t < T; t = Math.min(T, t + 1 / 30 + rand() * 0.4)) t2Apply(B, t2StateAt(t, d), Bap, false);
+    t2Apply(B, t2StateAt(T, d), Bap, false);
+    const A = t2Stub(); t2Apply(A, t2StateAt(T, d), new Map(), true);
+    const keys = new Set([...Object.keys(A.state), ...Object.keys(B.state)]);
+    for (const k of keys) { const a = A.state[k], b = B.state[k];
+      const diff = typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) : JSON.stringify(a) === JSON.stringify(b) ? 0 : a && b && typeof a.k === 'number' && a.name === b.name ? Math.abs(a.k - b.k) : 1;
+      if (diff > worst) worst = diff;
+      if (diff > 1e-3) { fails.push(`seek-equivalence at ${T} s: ${k} seeked ${JSON.stringify(a)}, played ${JSON.stringify(b)}`); break; } }
+  }
+  // the clock's landing rule: a moment of the day → the phase and the second of the show
+  const L = d.len / 60, mk = (dow, hm) => { const x = new Date(2026, 11, 20 + dow); const [h, m] = hm.split(':').map(Number); x.setHours(h, m, 0, 0); return x.getTime(); };   // 2026-12-20 is a Sunday
+  const cases = [[1, '19:10', 'show', 600], [6, '13:05', 'show', 300], [0, '13:00', 'show', 0], [2, '13:05', 'dark', NaN], [2, '18:45', 'house', -900], [2, '12:35', 'dark', NaN], [6, '12:31', 'house', -1740],
+    [3, urcClock(19 * 60 + L + 5), 'after', null], [3, urcClock(19 * 60 + L + T2_DAY.after + 1), 'dark', NaN], [0, urcClock(13 * 60 + L + T2_DAY.after + 1), 'dark', NaN], [5, '23:59', 'dark', NaN], [4, '00:10', 'dark', NaN]];
+  for (const [dow, hm, phase, P] of cases) { const r = t2Phase(mk(dow, hm), d); if (r.phase !== phase || (P !== null && Number.isFinite(P) && Math.abs(r.P - P) > 0.01)) fails.push(`the day: ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dow]} ${hm} → ${r.phase} ${Number.isFinite(r.P) ? r.P.toFixed(1) : ''} (wanted ${phase} ${P ?? ''})`); }
+  // the hold: present at the curtain → held at the top; absent → it starts by itself
+  const hold = t2HoldSim(true), free = t2HoldSim(false);
+  if (!(hold.held && hold.P === 0)) fails.push(`the hold: present at the curtain gave ${JSON.stringify(hold)}`);
+  if (!(free.held === false && free.P > 0)) fails.push(`the hold: absent at the curtain gave ${JSON.stringify(free)}`);
+  // nothing of the production fetched before it is loaded
+  const got = performance.getEntriesByType('resource').map(e => e.name).filter(n => /assets\/pembertons\/|assets\/audio\/pembertons\//.test(n) && !/\/$/.test(n));
+  if (!T2S.loaded && !T2S.loading && got.length) fails.push(`not loaded, yet ${got.length} of its files fetched (${got[0]})`);
+  lines.push(`${d.items.length} items, ${showFmt(d.len)} (${d.items.filter(i => i.kind === 'song').length} songs), contiguous; ${d.cues.length} cues on ${d.channels.length} channels, every one a call of ${T2S.loaded && T2S.real ? 'the set module' : 'the stand-in'}`);
+  lines.push(`seek-equivalent at 20 random seconds (worst difference ${worst.toExponential(1)}); the day's ${cases.length} landing cases; the hold present and absent`);
+  lines.push(`loaded: ${T2S.loaded ? `yes, in ${T2S.loadMs.toFixed(0)} ms` : 'no'} · files of it fetched: ${got.length} · now ${t2StateLine()}`);
+  const s = `theatre 2 show: ${fails.length ? 'FAIL' : 'PASS'} — ${lines.join(' · ')}${fails.length ? ' · FAILS: ' + fails.slice(0, 8).join('; ') : ''}`;
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, lines, summary: s };
+}
+// the hold rule on a copy of the clock: the house open a few seconds before a curtain, then frames across it, him in Theatre 2 or not
+function t2HoldSim(present) {
+  const keep = { off: T2S.off, hold: T2S.hold, holdC: T2S.holdC, holdOff: T2S.holdOff, paused: T2S.paused, prev: T2S.prevPhase, phase: T2S.phase, wall: T2S.wall, where: BLD.where, perf: T2S.perf, P: T2S.P, urcOff: T2S.urcOff, loaded: T2S.loaded, ghost: T2S.ghost, since: T2S.since };
+  let r = null;
+  try {
+    T2S.sim = true; T2S.loaded = false; T2S.since = -1e9; T2S.hold = false; T2S.paused = false;
+    const ms0 = urcReal(), gm = urcMin(ms0), C = T2_DAY.curtain; T2S.off = (C - 3 / 60) - gm; T2S.prevPhase = 'house'; T2S.urcOff = t2SharedOff();
+    BLD.where = present ? 't2' : 'lobby';
+    T2S.wall = performance.now(); t2Tick(0);
+    T2S.off += 6 / 60; T2S.wall = performance.now(); t2Tick(0);   // six seconds on: the curtain crossed
+    r = { held: T2S.hold, P: +(T2S.perf.P).toFixed(2), phase: T2S.perf.phase };
+  } finally {
+    Object.assign(T2S, { off: keep.off, hold: keep.hold, holdC: keep.holdC, holdOff: keep.holdOff, paused: keep.paused, prevPhase: keep.prev, phase: keep.phase, wall: keep.wall, perf: keep.perf, P: keep.P, urcOff: keep.urcOff, loaded: keep.loaded, since: keep.since });
+    T2S.sim = false;
+    BLD.where = keep.where;
+  }
+  return r;
+}
+const T2_SHOW_API = {
+  get state() { return t2State(); }, play: () => t2Play(), pause: () => t2Pause(), stop: () => t2Stop(), seek: t => t2Seek(t), item: i => t2Item(i),
+  load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
+  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, note: T2A.note }; }, spec: T2S,
+};
+const T2_DAY_API = {
+  get state() { const ph = T2S.perf || (T2S.ok ? t2Phase(t2Ms()) : null); return ph ? { phase: ph.phase, clock: urcClock(ph.gm), day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][ph.dow], times: t2Times(ph.C), hold: T2S.hold, offMin: +T2S.off.toFixed(3) } : null; },
+  get times() { return { curtain: urcClock(T2_DAY.curtain), matinee: urcClock(T2_DAY.matinee), matineeDays: 'Saturday and Sunday', houseOpensBefore: T2_DAY.open, houseLightsAfter: T2_DAY.after }; },
+  people: T2_DAY.people,
+  at: when => { const ms = typeof when === 'number' ? when : new Date(when).getTime(); return Number.isFinite(ms) ? t2Phase(ms) : null; },
+  set: hm => { const [h, m] = String(hm).split(':').map(Number); if (!Number.isFinite(h)) return null; T2S.off += (h * 60 + (m || 0)) - urcMin(t2Ms()); T2S.hold = false; T2S.paused = false; T2S.dirty = true; return t2State(); },
+  spec: T2_DAY,
+};
+// the hooks: the frame (THE BUILDING first: every sound this frame reads its levels), the header's button, MIDTOWN
+{ const lxPanelTickT2 = lxPanelTick; lxPanelTick = dt => { bldTick(dt); const a = lxPanelTickT2(dt); let b = false; try { b = t2Tick(dt); } catch (e) { if (!T2S.failed) { T2S.failed = true; console.error('theatre 2: its evening failed —', e); } } return a || b; }; }
+if (THEATRE2 && THEATRE2.show) T2_FILE.then(() => {
+  if (!T2S.ok) return;
+  const b = T2S.btn = document.createElement('button'); b.id = 't2-toggle'; b.textContent = THEATRE2.short || THEATRE2.name; b.setAttribute('aria-pressed', 'false');
+  b.title = `${THEATRE2.name} in Theatre 2: its show times, the transport and the running order (takes you there; again to hide the panel)`;
+  b.addEventListener('click', () => {
+    const open = !T2S.el || T2S.el.hidden;
+    if (open) { T2S.panelHidden = false; if (BLD.where !== 't2' && !walking) go('v-house2'); if (ready) t2Load(); }
+    else T2S.panelHidden = true;
+    t2Panel(true, open);
+  });
+  const v = document.getElementById('v-house2'); if (v) v.title = `Theatre 2: ${THEATRE2.name}`;
+  (ACT.btn || v).after(b);
+});
+
 // THE THEATRE 2 SWITCH's handle: MIDTOWN.theatre2 — .production (the table, or null), .productions, check(). With no production
 // the check proves the stage bare: no set or rig group in the scene, no button or panel of theirs, MIDTOWN.jt absent, and none of
 // any Theatre 2 production's files fetched. With one it is the set's check and the rig's, together.
 const THEATRE2_API = {
   get production() { return THEATRE2; }, productions: THEATRE2_PRODUCTIONS, key: THEATRE2 ? THEATRE2.key : null,
+  show: T2_SHOW_API, day: T2_DAY_API,                        // THEATRE 2'S EVENING (a production with a show file; idle without one)
   check() {
     const M = window.MIDTOWN, fails = [];
+    if (THEATRE2 && THEATRE2.show) {                         // THEATRE 2'S EVENING: its show's check, and nothing of Johnny Tremain's about
+      const groups = []; scene.traverse(o => { if (o.name === 'jt set' || /^Theatre 2: .* rig$/.test(o.name)) groups.push(o.name); });
+      if (groups.length) fails.push('in the scene: ' + groups.join(', '));
+      if (M && M.jt) fails.push('MIDTOWN.jt is there');
+      const sh = t2Check(); if (!sh.pass) fails.push(...sh.fails.slice(0, 6));
+      const s = `theatre 2: ${fails.length ? 'FAIL' : 'PASS'} — ${THEATRE2.name}: ${T2S.ok ? `the show file loaded, ${T2S.loaded ? `the production loaded (${T2S.real ? 'the set' : 'the stand-in'})` : 'nothing else of it loaded yet (the camera has not been in Theatre 2)'}` : `no show file (${T2S.err || 'loading'}): the stage is bare`}; the show's check ${sh.pass ? 'PASS' : 'FAIL'}${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
+      (fails.length ? console.warn : console.info)(s);
+      return { pass: !fails.length, fails, summary: s, show: sh };
+    }
     if (!THEATRE2) {
       const groups = []; scene.traverse(o => { if (o.name === 'jt set' || /^Theatre 2: .* rig$/.test(o.name)) groups.push(o.name); });
       const ui = ['jt-toggle', 'jt', 'jt-l', 'jt-lp'].filter(id => document.getElementById(id));
-      const urls = Object.values(THEATRE2_PRODUCTIONS).flatMap(P => [P.set, P.rig, P.models, P.qlc]).filter(Boolean);
+      const urls = Object.values(THEATRE2_PRODUCTIONS).flatMap(P => [P.set, P.rig, P.models, P.qlc, P.show, P.scenery, P.audio]).filter(Boolean);
       const got = performance.getEntriesByType('resource').map(e => e.name).filter(n => urls.some(u => n.includes(u)));
       if (groups.length) fails.push('in the scene: ' + groups.join(', '));
       if (ui.length) fails.push('its UI: #' + ui.join(', #'));
