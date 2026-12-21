@@ -10464,7 +10464,10 @@ function undPartner(T) {
 const UTEX = { dir: 'assets/understudy/textures/', cache: new Map(), mats: new Map() };
 function utexMap(path, srgb, rep = 1) {
   const key = path + rep; let t = UTEX.cache.get(key); if (t) return t;
-  t = new THREE.TextureLoader().load(UTEX.dir + path, () => requestRender()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
+  // (the second load pass: the picture decoded off the main thread before the texture is given it — sent as it came, the 1k/2k
+  // JPEG was decoded at its upload, in a frame)
+  t = new THREE.Texture(); new THREE.ImageLoader().load(UTEX.dir + path, im => { const put = () => { t.image = im; t.needsUpdate = true; requestRender(); }; if (im.decode) im.decode().then(put, put); else put(); });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; UTEX.cache.set(key, t); return t;
 }
 const UTEX_SETS = {
@@ -15407,6 +15410,16 @@ function gradeSetBrick(root) {
   if (!done) console.warn('set: no ham_brick texture to grade');
 }
 // One brick map graded: a canvas copy of its image, the map's own wrapping, flip and colour space kept. → the new texture
+// (the second load pass: the build palette's brick graded ahead, by tools/presize-textures.py, to the same numbers this
+// function makes — its name carries BRICK_GRADE, so a changed grade finds no file and grades here as before; ~0.6 s of the load)
+const brickGradedUrl = () => `${BUILD_TEX.dir}brick@grade-${BRICK_GRADE.sat}-${BRICK_GRADE.lift}.png`;
+async function gradedBrick() {
+  try {
+    const t = await new THREE.TextureLoader().loadAsync(brickGradedUrl()); if (t.image.decode) await t.image.decode().catch(() => {});
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;   // (gradeBrickMap's copy of the map's own)
+    return t;
+  } catch (e) { return null; }
+}
 function gradeBrickMap(map) {
   const img = map.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d'); g.drawImage(img, 0, 0);
@@ -26490,7 +26503,10 @@ UPRE.mgr.setURLModifier(u => { const M = UPRE.man, i = M ? u.indexOf('assets/und
   const e = M.models && M.models[u.slice(i + 18)]; return e && e.f ? u.slice(0, i + 18) + e.f : u; });
 function upreLoad() {
   if (UPRE.p) return UPRE.p;
-  return (UPRE.p = fetch('assets/understudy/textures-s/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { UPRE.man = j && j.v === 1 ? j : null; UPRE.done = true; }));
+  return (UPRE.p = fetch('assets/understudy/textures-s/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { UPRE.man = j && j.v === 1 ? j : null; UPRE.done = true;
+    // the set's own maps (every one is used: the tool lists only what the scenery asks for) asked for now, at low priority, so they
+    // come in while the houses are built instead of after (the scenery finds them in the HTTP cache)
+    if (UPRE.man) for (const e of [...Object.values(UPRE.man.tex || {}), ...Object.values(UPRE.man.pack || {})]) fetch('assets/understudy/' + e.f, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }));
 }
 function undScenLoad() {
   if (USC.loading || !PRODUCTION || !PRODUCTION.scenery) return;
@@ -37942,9 +37958,13 @@ async function registerBuildTextures() {
   const L = new THREE.TextureLoader();
   await Promise.all(BUILD_TEX.maps.map(async k => {
     try {
-      const t = await L.loadAsync(BUILD_TEX.dir + k + '.png');
-      t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;   // as GLTFLoader hands a model's map over
-      TEX['set: ' + k] = stdFrom({ map: k === 'brick' ? gradeBrickMap(t) : t });
+      let t = k === 'brick' ? await gradedBrick() : null;
+      if (!t) {
+        t = await L.loadAsync(BUILD_TEX.dir + k + '.png');
+        t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;   // as GLTFLoader hands a model's map over
+        if (k === 'brick') t = gradeBrickMap(t);
+      }
+      TEX['set: ' + k] = stdFrom({ map: t });
     } catch (e) { console.warn(`build: the '${'set: ' + k}' look did not load (${BUILD_TEX.dir + k}.png) — pieces that wear it keep their plain material`); }
   }));
   TEX['set: iron'] = stdFrom({ map: null, userData: {}, color: new THREE.Color().setRGB(...BUILD_TEX.iron) });
@@ -38297,7 +38317,14 @@ B('b-import').addEventListener('change', () => {
 B('b-clear').addEventListener('click', () => { if (built.children.length && confirm('Remove every piece you have built?')) { restore(null); markDirty(); } });
 fillTexSelect();
 
+// (the second load pass: the header grows a row or two while the houses and the production are built, and every growth resized
+// the canvas — a new drawing buffer, and the main thread waiting on the graphics card's queue: 0.4 s and 1.4 s of the load,
+// measured. Behind the loading screen nobody sees the canvas, so it keeps its first size, and takes its real one once, as the
+// screen goes: THE START-UP's end)
+let canvasSized = false, resizeHeld = false;
 function resize() {
+  if (canvasSized && !document.getElementById('load').hidden) { resizeHeld = true; return; }
+  canvasSized = true; resizeHeld = false;
   const r = canvas.parentElement.getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
@@ -38467,7 +38494,7 @@ function bootPrefetch() {
   if (P.blocking) urls.push('assets/mannequin-woman.glb', 'assets/mannequin-woman-rig.glb');
   if (VW_NATIVE) urls.push('assets/understudy/anim/clips.json');
   for (const u of urls) fetch(u, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
-  if (!P.set) for (const k of BUILD_TEX.maps) fetch(BUILD_TEX.dir + k + '.png', { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
+  if (!P.set) for (const k of BUILD_TEX.maps) fetch(k === 'brick' ? brickGradedUrl() : BUILD_TEX.dir + k + '.png', { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
   if (VW_NATIVE && P.scenery) { upreLoad(); undScenLoad(); }  // its script now (it only defines the builder; the build waits for the Van Wezel), and the list of its pre-sized maps
 }
 // (the second load pass) the hall, still, behind the loading screen's progress line as soon as house 1's model is in: one picture
@@ -38506,11 +38533,14 @@ function bootUI(k) {
   el.textContent = `Setting the stage… ${parts.length ? parts.join(' · ') : 'nearly there'}`;
   bar.style.width = (100 * (k !== undefined ? 0 : 1 - left / BOOT.peak) * 0.9 + 10).toFixed(0) + '%';   // (10 %: the houses are built)
 }
-// behind the loading screen the picture is drawn four times a second, not every frame: nobody sees it, and the main thread's time
+// behind the loading screen the picture is drawn once a second, not every frame: nobody sees it, and the main thread's time
 // goes to what is coming in (each draw still sends what the first view needs and links its programs)
 function bootDraw() {
   if (!BOOT.on || !BOOT.busy) return true;                  // (once nothing is coming, every frame again: the quiet it waits for is the real one)
-  const now = performance.now(); if (now - (BOOT.drawn || 0) < 250) return false;
+  // (the second load pass: a picture drawn while the warm-up's programs are still linking waits for them, on the main thread —
+  // three asks each new program's log at its first use: 1.25 s of the load, measured. None is drawn until they are linked)
+  if (BOOT.last && bootLeft().linking) return false;
+  const now = performance.now(); if (now - (BOOT.drawn || 0) < 1000) return false;   // (the second load pass: once a second, not four times — ~1.1 s of the load went to pictures behind the screen; the warm-up compiles and sends what they used to)
   BOOT.drawn = now; return true;
 }
 function bootTick(dt) {
@@ -38527,7 +38557,7 @@ function bootTick(dt) {
   if (BOOT.quiet >= BOOT.need || BOOT.t > BOOT.max) {
     BOOT.on = false; BOOT.why = BOOT.t > BOOT.max ? `gave up waiting after ${BOOT.max} s (${JSON.stringify(b)})` : 'settled';
     BOOT.shownAt = now; PERF.scan = 10;
-    document.getElementById('load').hidden = true; requestRender();
+    document.getElementById('load').hidden = true; if (resizeHeld) resize(); requestRender();
     console.info(`midtown: ready — the loading screen held ${BOOT.t.toFixed(1)} s after the houses were built (${BOOT.why})`);
   }
 }
@@ -38568,7 +38598,7 @@ renderer.setAnimationLoop(() => {
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
   perfTick(dt, drewLast);                                    // THE LAG PASS: the step-down and the readout, off the drawn frames' dt
-  drewLast = ready && (needsRender || moving) && bootDraw(); // render on demand: an idle page draws nothing (THE START-UP: behind the loading screen, four pictures a second)
+  drewLast = ready && (needsRender || moving) && bootDraw(); // render on demand: an idle page draws nothing (THE START-UP: behind the loading screen, one picture a second)
   if (drewLast) { needsRender = false; const far = vwMonCull(true); try { rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); undRender(); rumbleOff(); vwMonDraw(clock.elapsedTime); } finally { vwMonCull(false, far); } }   // (THE BOOTH'S CULL: what is behind the hall's walls, hidden for the drawing while the camera is in the booth)   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
 });
 </script>

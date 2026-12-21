@@ -274,6 +274,14 @@ def run(args, scen, prof_dir, second=False, page='midtown.html'):
                 for k in set(['>'.join(ch[:i]) for i in (1, 2)] if ch else [nodes[sid]['callFrame']['functionName'] or '(native)']):
                     agg[k] = agg.get(k, 0) + d / 1000
             P['profLoad'] = [[k, round(v)] for k, v in sorted(agg.items(), key=lambda kv: -kv[1])[:45]]
+            # the load in seconds: busy / idle before the houses were built (ready) and after (the loading screen held)
+            readyMs = shownMs - (P.get('boot') or {}).get('held', 0) * 1000; t = pr['startTime']; sl = {}
+            for sid, d in zip(pr['samples'], pr['timeDeltas']):
+                t += d; ms = (t - off) / 1000
+                if ms > shownMs: break
+                ph = 'pre' if ms < readyMs else 'post'; k = ph + (':idle' if nodes[sid]['callFrame']['functionName'] == '(idle)' else ':busy')
+                sl[k] = sl.get(k, 0) + d / 1000
+            P['split'] = {k: round(v) for k, v in sl.items()}
             P['busy'] = [[round(f[0] - P['shownAbs']), round(f[1]), top(r)] for f, r in zip(frames, runs)][:60]
             P['prof'] = [[k, round(v)] for k, v in sorted(selfT.items(), key=lambda kv: -kv[1])[:25]]
             P['profApp'] = [[k, round(v)] for k, v in sorted(appT.items(), key=lambda kv: -kv[1])[:30]]
@@ -307,7 +315,7 @@ def main():
                 with open(os.path.join(out, 'runs.jsonl'), 'a') as f: f.write(json.dumps(P) + '\n')
                 brief = {k: P.get(k) for k in ('tag', 'scen', 'crossMs', 'boot', 'rt', 'shown', 'usable', 'warm', 'n50', 'n100', 'n200', 'ms100', 'ms200', 'worst', 'frames', 'req', 'mb', 'links', 'tex', 'progs', 'where')}
                 print(json.dumps(brief), flush=True)
-                if args.diag: print(json.dumps({k: P.get(k) for k in ('longs', 'lt', 'gl', 'cnt', 'busy', 'prof', 'profApp', 'profLoad', 'groups', 'errs', 'state', 'actErr')}, indent=0)[:14000], flush=True)
+                if args.diag: print(json.dumps({k: P.get(k) for k in ('split', 'longs', 'lt', 'gl', 'cnt', 'busy', 'prof', 'profApp', 'profLoad', 'groups', 'errs', 'state', 'actErr')}, indent=0)[:14000], flush=True)
                 elif P.get('errs') or P.get('actErr'): print('  errs:', P.get('errs'), P.get('actErr'), flush=True)
                 shutil.rmtree(prof, ignore_errors=True)
     finally:

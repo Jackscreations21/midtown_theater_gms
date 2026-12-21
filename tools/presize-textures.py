@@ -85,9 +85,8 @@ def main():
     old = json.loads(rd(man_p)) if os.path.isfile(man_p) else {}
     man = {'v': 1, 'about': 'derived from the credited originals in assets/understudy/ (CREDITS.md) by tools/presize-textures.py; keys: what the page would shrink, at the size it shrinks to',
            'tex': {}, 'pack': {}, 'models': {}}
-    stale, wrote, saved = [], 0, [0, 0]
+    stale, saved, W = [], [0, 0], [0]
     def emit(section, key, srcs, out_rel, make):
-        nonlocal wrote
         hs = '+'.join(sha(rd(os.path.join(U, p))) if p else '-' for p in srcs)
         prev = old.get(section, {}).get(key)
         out_abs = os.path.join(U, out_rel)
@@ -99,7 +98,7 @@ def main():
             im = make(); b = encode(im, out_rel.endswith('.png'))
             os.makedirs(os.path.dirname(out_abs), exist_ok=True)
             with open(out_abs, 'wb') as f: f.write(b)
-            wrote += 1
+            W[0] += 1
             man[section][key] = {'f': out_rel, 'w': im.size[0], 'h': im.size[1], 'src': hs, 'sha': sha(b)}
         saved[0] += sum(os.path.getsize(os.path.join(U, p)) for p in srcs if p); saved[1] += os.path.getsize(out_abs) if os.path.isfile(out_abs) else 0
 
@@ -130,6 +129,28 @@ def main():
             return shrink(im, w, h)
         emit('models', path, [path], f'textures-s/models/{base}@{L}{ext.lower()}', mk)
 
+    # THE BUILD PALETTE'S BRICK, graded as midtown.html's gradeBrickMap grades it at load (the same sums in the same order, stored
+    # as a Uint8ClampedArray stores them: rounded half to even), named by its grade so the page finds it only while it matches
+    brick_out = None
+    m = re.search(r'const BRICK_GRADE = \{ sat: ([0-9.]+), lift: ([0-9.]+) \};', rd(os.path.join(ROOT, 'midtown.html')).decode('utf-8'))
+    if m:
+        sat_s, lift_s = m.group(1), m.group(2); k, L = float(sat_s), float(lift_s)
+        bdir = os.path.join(ROOT, 'assets', 'build-textures'); src = os.path.join(bdir, 'brick.png')
+        brick_out = os.path.join(bdir, f'brick@grade-{sat_s}-{lift_s}.png')
+        if not os.path.isfile(brick_out) or os.path.getmtime(brick_out) < os.path.getmtime(src):
+            stale.append(os.path.relpath(brick_out, ROOT))
+            if not a.check:
+                im = Image.open(src).convert('RGB'); px = im.tobytes(); out = bytearray(len(px))
+                for i in range(0, len(px), 3):
+                    r, g, b = px[i], px[i + 1], px[i + 2]; y = 0.299 * r + 0.587 * g + 0.114 * b
+                    for j, c in enumerate((r, g, b)):
+                        v = min(255, (y + (c - y) * k) * L); out[i + j] = 0 if v <= 0 else 255 if v >= 255 else round(v)
+                Image.frombytes('RGB', im.size, bytes(out)).save(brick_out, 'PNG', optimize=True); W[0] += 1
+        for f in os.listdir(bdir):   # an older grade's file
+            if f.startswith('brick@grade-') and os.path.join(bdir, f) != brick_out:
+                if a.check: stale.append('orphan ' + f)
+                else: os.remove(os.path.join(bdir, f))
+
     # what is in the folder that no entry names: removed (only files this tool writes)
     keep = {os.path.normpath(os.path.join(U, e['f'])) for sec in ('tex', 'pack', 'models') for e in man[sec].values()}
     orphans = []
@@ -142,7 +163,7 @@ def main():
     for p in orphans: os.remove(os.path.join(ROOT, p))
     with open(man_p, 'w', encoding='utf-8', newline='\n') as f: json.dump(man, f, indent=0, sort_keys=True); f.write('\n')
     n = sum(len(man[s]) for s in ('tex', 'pack', 'models'))
-    print(f'{n} entries ({len(man["tex"])} maps, {len(man["pack"])} packed, {len(man["models"])} model maps); wrote {wrote}, removed {len(orphans)}; '
+    print(f'{n} entries ({len(man["tex"])} maps, {len(man["pack"])} packed, {len(man["models"])} model maps); wrote {W[0]}, removed {len(orphans)}; '
           f'originals {saved[0] / 1e6:.1f} MB -> pre-sized {saved[1] / 1e6:.1f} MB')
 
 if __name__ == '__main__':
