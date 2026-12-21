@@ -18984,6 +18984,7 @@ function buildHouse2(src) {
   MIDTOWN.theatre2 = THEATRE2_API;                           // THE THEATRE 2 SWITCH: .production, check(); .show, .day (THEATRE 2'S EVENING)
   MIDTOWN.clock = CLOCK_API;                                 // THE WORLD CLOCK: now, game, offset, skip(m), backToReal(), realNow(x), state, list()
   MIDTOWN.building = BUILDING_API;                           // THE BUILDING: which house the listener is in, and what is heard there
+  MIDTOWN.houses = HOUSES_API;                               // THE HOUSES' TIMETABLE: where each house's show would be at any time (nothing loaded)
   MIDTOWN.sound = SOUND_API;                                 // THE SOUND OF THE PLACE: state, zone, enable(on), check() (a Promise), measure(), test(on), meter()
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
   // Compile every shader and draw one frame (texture uploads, the shadow maps) behind the loader, so the
@@ -25068,7 +25069,7 @@ function uskOpen(on, focusFirst) {
 function uskBuild() {                                                // the menu, made afresh each opening (the times follow the schedule's curtain)
   const m = USK.menu; m.textContent = '';
   if (VW_NATIVE && !UDAY.built) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'The day is still loading…'; m.append(p); return; }
-  const list = VW_NATIVE ? uskList() : wclkList();
+  const list = VW_NATIVE ? uskList().concat(wclkList()) : wclkList();   // (THE HOUSES' TIMETABLE: on the Understudy's page its own moments as they were, the other houses' below)
   if (!list.length) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'Nothing on the clock here today'; m.append(p); }
   let g = '', subBox = null, sub = '';
   for (const e of list) {
@@ -25093,7 +25094,8 @@ function uskLabel() {                                                // "Skip to
   let name = '';
   try {
     const now = VW_NATIVE ? undDayNowMin() : urcMod(urcGame()), list = VW_NATIVE ? uskList() : wclkList();
-    for (const e of list) if (e.m <= now + 1e-3) name = (e.sub ? '♪ ' : '') + e.name;
+    if (VW_NATIVE) { for (const e of list) if (e.m <= now + 1e-3) name = (e.sub ? '♪ ' : '') + e.name; }
+    else { let best = -Infinity; for (const e of list) if (e.m <= now + 1e-3 && e.m > best) { best = e.m; name = e.name; } }   // (several houses' moments: the latest passed, the first listed at a tie — THE HOUSES' TIMETABLE)
   } catch (err) { name = ''; }
   const t = name ? `Skip to · ${name}` : 'Skip to';
   if (t !== USK.label) { USK.label = t; USK.btn.textContent = t; }
@@ -25373,7 +25375,7 @@ WCLK.events.push(() => {                                             // THEATRE 
 const CLOCK_API = {
   get now() { return urcClock(urcGame()); }, get game() { return +urcGame().toFixed(3); }, get offset() { return +WCLK.off.toFixed(3); },
   get state() { return urcState(); }, skip: wclkSkip, backToReal: () => { const r = urcBack(); urcUI(true); return r; }, realNow: wclkRealNow,
-  list: () => (VW_NATIVE ? uskList() : wclkList()).map(e => ({ group: e.g, name: e.name, at: undDayClock(e.m) })), get raw() { return WCLK; }
+  list: () => (VW_NATIVE ? uskList().concat(wclkList()) : wclkList()).map(e => ({ group: e.g, name: e.name, at: undDayClock(e.m) })), get raw() { return WCLK; }
 };
 {
   const st = document.createElement('style');
@@ -32476,6 +32478,244 @@ function bldCheck() {
 const BUILDING_API = {
   get where() { return BLD.where; }, get levels() { return Object.assign({}, BLD.lv); }, houses: BLD.houses,
   at: (x, y, z) => { const w = bldWhere(x, y, z); return { where: w, heard: bldTargets(w, y) }; }, check: bldCheck, spec: BLD,
+};
+
+/* ---------------------------------------------------------------- THE HOUSES' TIMETABLE (every show as a clock)
+   J2 of the plan "Hamilton alongside" (2026-12-21; Jack: each house has its own show times, and a house you are not in "doesnt
+   actually load anything" but remembers where it would be). For each house a small PURE description — when its performances are
+   and how long each part of the evening runs — and a pure function "where would this house's show be at game time t", needing
+   nothing of that production loaded:
+     vw  the Van Wezel, THE UNDERSTUDY: 19:30 every day, 14:00 on Saturday and Sunday. Its running order from
+         assets/understudy-show.json (HOUSES_TIMING.vw: each item's id, act and seconds; the interval), the evening's shape as THE
+         UNDERSTUDY'S DAY counts it (undSchedShowAt: a 10 s lead-in to each act, the interval, the closing tail — the bows, the
+         encore and the going home; 32 s without the closing songs, the real one when this page or the Understudy's last knew
+         it: localStorage HS.tailKey), then the night (36 min). The crew's call 180 min before, the cast 90, the half / house open 30,
+         places 5. THE MATINEE IS DESCRIBED BUT NOT YET RUN by the Van Wezel's live day (it plays the evening only until J3): its
+         performances carry live: false and check() compares only the evening with the live day.
+     h1  house 1, HAMILTON: 20:00 every day, 14:30 on Saturday and Sunday; the interval 15 minutes (Jack's answer to Q2). Its
+         tracks from assets/archive/hamilton/hamilton-timing.json (tools/houses-timing.py, made from the archive's show file: 46
+         tracks, 8,533 s of music), on THE SHOW's own clock: at the curtain the King George announcement (the clock held 5 s
+         before 1-01's 0 while it plays: THE ANNOUNCEMENT), then the last 5 s of the lead-in, Act One, its 10 s tail, the
+         interval, Act Two's 10 s lead-in, Act Two to the end of 2-23's music, the bows in its open tail, the exit music from 2-23
+         + 234.2 s; then the house lights up 15 min. The calls as the Van Wezel's.
+     t2  Theatre 2: THEATRE 2'S EVENING's own (t2Perfs: 19:00, 13:00 on Saturday and Sunday; T2_DAY's house open and after; the
+         show file's length) — folded in, not copied: its answer is t2Phase's, minute for minute (check()).
+   Between a matinee and the evening the company and crew stay in the building (Jack, Q4): a house with calls is 'between'
+   there, never dark. Phases, in order within a performance: 'crew' (from the crew's call), 'house' (the house open), 'show'
+   (part: 'announce' | 'act1' | 'interval' | 'act2' | 'bows' | 'exit'; Theatre 2: 'show'), 'after' (the house emptying); then
+   'between' or 'dark'. Each house's moments are registered with THE WORLD CLOCK (WCLK.events: the Skip to box lists them by
+   house; on the Understudy's page its own list stays as it was, the other houses below it).
+   Nothing here changes how any show runs: it reads, it does not drive (J7 and J3 will).
+   MIDTOWN.houses = { table, timing, at(house, t?), now(house?), moments(house, t?), line(house), check() }; t: game-clock ms, a
+   Date, 'HH:MM' (today on the game's clock) or an ISO time; no t: now. */
+// <houses-timing> generated by tools/houses-timing.py from the two productions' show files — do not edit by hand
+const HOUSES_TIMING = {"h1":{"source":"assets/archive/hamilton/hamilton-show.json","lead":10,"tail":10,"interval":900,"hold":"2-01","announce":{"seconds":30.04,"gap":5.0},"exit":{"track":"2-23","at":234.2,"seconds":112.95},"music":8533.0,"tracks":[{"id":"1-01","act":1,"len":236.0,"start":10.0,"pre":10,"post":0,"title":"Alexander Hamilton"},{"id":"1-02","act":1,"len":156.0,"start":246.0,"pre":0,"post":0,"title":"Aaron Burr, Sir"},{"id":"1-03","act":1,"len":333.0,"start":402.0,"pre":0,"post":0,"title":"My Shot"},{"id":"1-04","act":1,"len":91.0,"start":735.0,"pre":0,"post":0,"title":"The Story of Tonight"},{"id":"1-05","act":1,"len":186.0,"start":826.0,"pre":0,"post":0,"title":"The Schuyler Sisters"},{"id":"1-06","act":1,"len":112.0,"start":1012.0,"pre":0,"post":0,"title":"Farmer Refuted"},{"id":"1-07","act":1,"len":208.0,"start":1124.0,"pre":0,"post":0,"title":"You'll Be Back"},{"id":"1-08","act":1,"len":321.0,"start":1332.0,"pre":0,"post":0,"title":"Right Hand Man"},{"id":"1-09","act":1,"len":69.0,"start":1653.0,"pre":0,"post":0,"title":"A Winter's Ball"},{"id":"1-10","act":1,"len":249.0,"start":1722.0,"pre":0,"post":0,"title":"Helpless"},{"id":"1-11","act":1,"len":329.0,"start":1971.0,"pre":0,"post":0,"title":"Satisfied"},{"id":"1-12","act":1,"len":115.0,"start":2300.0,"pre":0,"post":0,"title":"The Story of Tonight (Reprise)"},{"id":"1-13","act":1,"len":193.0,"start":2415.0,"pre":0,"post":0,"title":"Wait for It"},{"id":"1-14","act":1,"len":159.0,"start":2608.0,"pre":0,"post":0,"title":"Stay Alive"},{"id":"1-15","act":1,"len":106.0,"start":2767.0,"pre":0,"post":0,"title":"Ten Duel Commandments"},{"id":"1-16","act":1,"len":83.0,"start":2873.0,"pre":0,"post":0,"title":"Meet Me Inside"},{"id":"1-17","act":1,"len":178.0,"start":2956.0,"pre":0,"post":0,"title":"That Would Be Enough"},{"id":"1-18","act":1,"len":127.0,"start":3134.0,"pre":0,"post":0,"title":"Guns and Ships"},{"id":"1-19","act":1,"len":97.0,"start":3261.0,"pre":0,"post":0,"title":"History Has Its Eyes on You"},{"id":"1-20","act":1,"len":242.0,"start":3358.0,"pre":0,"post":0,"title":"Yorktown (The World Turned Upside Down)"},{"id":"1-21","act":1,"len":99.0,"start":3600.0,"pre":0,"post":0,"title":"What Comes Next?"},{"id":"1-22","act":1,"len":184.0,"start":3699.0,"pre":0,"post":0,"title":"Dear Theodosia"},{"id":"1-23","act":1,"len":385.0,"start":3883.0,"pre":0,"post":10,"title":"Non-Stop"},{"id":"2-01","act":2,"len":236.0,"start":4288.0,"pre":10,"post":0,"title":"What'd I Miss"},{"id":"2-02","act":2,"len":215.0,"start":4524.0,"pre":0,"post":0,"title":"Cabinet Battle #1"},{"id":"2-03","act":2,"len":286.0,"start":4739.0,"pre":0,"post":0,"title":"Take a Break"},{"id":"2-04","act":2,"len":242.0,"start":5025.0,"pre":0,"post":0,"title":"Say No to This"},{"id":"2-05","act":2,"len":318.0,"start":5267.0,"pre":0,"post":0,"title":"The Room Where It Happens"},{"id":"2-06","act":2,"len":63.0,"start":5585.0,"pre":0,"post":0,"title":"Schuyler Defeated"},{"id":"2-07","act":2,"len":142.0,"start":5648.0,"pre":0,"post":0,"title":"Cabinet Battle #2"},{"id":"2-08","act":2,"len":181.0,"start":5790.0,"pre":0,"post":0,"title":"Washington on Your Side"},{"id":"2-09","act":2,"len":296.0,"start":5971.0,"pre":0,"post":0,"title":"One Last Time"},{"id":"2-10","act":2,"len":97.0,"start":6267.0,"pre":0,"post":0,"title":"I Know Him"},{"id":"2-11","act":2,"len":54.0,"start":6364.0,"pre":0,"post":0,"title":"The Adams Administration"},{"id":"2-12","act":2,"len":142.0,"start":6418.0,"pre":0,"post":0,"title":"We Know"},{"id":"2-13","act":2,"len":143.0,"start":6560.0,"pre":0,"post":0,"title":"Hurricane"},{"id":"2-14","act":2,"len":128.0,"start":6703.0,"pre":0,"post":0,"title":"The Reynolds Pamphlet"},{"id":"2-15","act":2,"len":225.0,"start":6831.0,"pre":0,"post":0,"title":"Burn"},{"id":"2-16","act":2,"len":173.0,"start":7056.0,"pre":0,"post":0,"title":"Blow Us All Away"},{"id":"2-17","act":2,"len":111.0,"start":7229.0,"pre":0,"post":0,"title":"Stay Alive (Reprise)"},{"id":"2-18","act":2,"len":270.0,"start":7340.0,"pre":0,"post":0,"title":"It's Quiet Uptown"},{"id":"2-19","act":2,"len":237.0,"start":7610.0,"pre":0,"post":0,"title":"The Election of 1800"},{"id":"2-20","act":2,"len":150.0,"start":7847.0,"pre":0,"post":0,"title":"Your Obedient Servant"},{"id":"2-21","act":2,"len":47.0,"start":7997.0,"pre":0,"post":0,"title":"Best of Wives and Best of Women"},{"id":"2-22","act":2,"len":302.0,"start":8044.0,"pre":0,"post":0,"title":"The World Was Wide Enough"},{"id":"2-23","act":2,"len":217.0,"start":8346.0,"pre":0,"post":null,"title":"Who Lives, Who Dies, Who Tells Your Story"}]},"vw":{"source":"assets/understudy-show.json","lead":10,"interval":900.0,"tail":32,"items":[{"id":"und-01","act":1,"seconds":162.2,"title":"Overture: Forty-Seven Trucks"},{"id":"und-02","act":1,"seconds":134.6,"title":"Load-In"},{"id":"und-spoken-act1-scene1","act":1,"seconds":65.6,"title":"Act One, Scene 1"},{"id":"und-03","act":1,"seconds":108.7,"title":"I Am the Lightning"},{"id":"und-spoken-act1-scene2","act":1,"seconds":37.3,"title":"Act One, Scene 2"},{"id":"und-04","act":1,"seconds":211.6,"title":"Under the Stage"},{"id":"und-spoken-act1-scene3","act":1,"seconds":19.2,"title":"Act One, Scene 3"},{"id":"und-spoken-act1-scene4","act":1,"seconds":10.5,"title":"Act One, Scene 4"},{"id":"und-05","act":1,"seconds":122.2,"title":"The Story So Far"},{"id":"und-spoken-act1-scene4b","act":1,"seconds":10.8,"title":"Act One, Scene 4 (continued)"},{"id":"und-spoken-act1-scene5","act":1,"seconds":7.6,"title":"Act One, Scene 5"},{"id":"und-06","act":1,"seconds":123.2,"title":"More Fog"},{"id":"und-spoken-act1-scene5b","act":1,"seconds":9.3,"title":"Act One, Scene 5 (continued)"},{"id":"und-spoken-act1-scene6","act":1,"seconds":19.3,"title":"Act One, Scene 6"},{"id":"und-07","act":1,"seconds":80.1,"title":"Artistic Differences"},{"id":"und-spoken-act1-scene6b","act":1,"seconds":26.9,"title":"Act One, Scene 6 (continued)"},{"id":"und-spoken-act1-scene7","act":1,"seconds":37.6,"title":"Act One, Scene 7"},{"id":"und-08","act":1,"seconds":100.9,"title":"Somebody Who Knows the Part"},{"id":"und-spoken-act1-scene7b","act":1,"seconds":28.6,"title":"Act One, Scene 7 (continued)"},{"id":"und-spoken-act1-scene8","act":1,"seconds":23.2,"title":"Act One, Scene 8"},{"id":"und-09","act":1,"seconds":179.0,"title":"Not Me"},{"id":"und-spoken-act1-scene8b","act":1,"seconds":10.3,"title":"Act One, Scene 8 (continued)"},{"id":"und-spoken-act1-scene9","act":1,"seconds":24.3,"title":"Act One, Scene 9"},{"id":"und-spoken-act2-scene1","act":2,"seconds":35.7,"title":"Act Two, Scene 1"},{"id":"und-10","act":2,"seconds":107.0,"title":"Places"},{"id":"und-spoken-act2-scene1b","act":2,"seconds":5.1,"title":"Act Two, Scene 1 (continued)"},{"id":"und-11","act":2,"seconds":101.7,"title":"Beethoven's Fifth"},{"id":"und-12","act":2,"seconds":172.4,"title":"Stage Fright"},{"id":"und-spoken-act2-scene2","act":2,"seconds":1.6,"title":"Act Two, Scene 2"},{"id":"und-13","act":2,"seconds":104.6,"title":"The Story So Far (Reprise)"},{"id":"und-14","act":2,"seconds":113.6,"title":"Shred"},{"id":"und-spoken-act2-scene3","act":2,"seconds":1.4,"title":"Act Two, Scene 3"},{"id":"und-15","act":2,"seconds":61.2,"title":"I Am the Lightning (Reprise)"},{"id":"und-spoken-act2-scene4","act":2,"seconds":21.4,"title":"Act Two, Scene 4"},{"id":"und-16","act":2,"seconds":75.1,"title":"The Duel"},{"id":"und-spoken-act2-scene4b","act":2,"seconds":2.0,"title":"Act Two, Scene 4 (continued)"},{"id":"und-17","act":2,"seconds":87.9,"title":"Key Change"},{"id":"und-spoken-act2-scene5a","act":2,"seconds":10.7,"title":"Act Two, Scene 5"},{"id":"und-18","act":2,"seconds":156.1,"title":"Under the Lights"},{"id":"und-spoken-act2-scene5","act":2,"seconds":12.4,"title":"Act Two, Scene 5 (continued)"},{"id":"und-19","act":2,"seconds":128.5,"title":"One More Encore"},{"id":"und-spoken-act2-scene6","act":2,"seconds":14.9,"title":"Act Two, Scene 6"}]}};
+// </houses-timing>
+const HOUSES = {
+  vw: { name: 'Van Wezel', short: 'Van Wezel', get show() { return PRODUCTIONS.understudy.name; }, curtain: 19 * 60 + 30, matinee: 14 * 60, matineeDays: [0, 6], liveMatinee: false,
+    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 36, ghost: 30 },
+  h1: { name: 'house 1', short: 'House 1', get show() { return PRODUCTIONS.hamilton.name; }, curtain: 20 * 60, matinee: 14 * 60 + 30, matineeDays: [0, 6], liveMatinee: true,
+    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 15 },
+  t2: { name: 'Theatre 2', short: 'Theatre 2', get show() { return THEATRE2 ? THEATRE2.name : null; }, get curtain() { return T2_DAY.curtain; }, get matinee() { return T2_DAY.matinee; },
+    get matineeDays() { return T2_DAY.matineeDays; }, liveMatinee: true, get calls() { return { crew: null, cast: null, open: T2_DAY.open, places: null }; }, get after() { return T2_DAY.after; } },
+};
+const HS = { tailKey: 'midtown-vw-tail', lines: {}, order: ['dark', 'crew', 'house', 'show', 'after'], parts: ['announce', 'act1', 'interval', 'act2', 'bows', 'exit', 'show'] };
+// the Understudy's closing tail (s): the live one on its page (kept for the other side's page), else the last kept, else none
+function hsVwTail() {
+  if (VW_NATIVE && UND.d && SHW.d) { const e = uclTail().end; if (HS.tailSaved !== e) { HS.tailSaved = e; try { localStorage.setItem(HS.tailKey, String(e)); } catch (err) { /* not kept */ } } return e; }
+  if (HS.tailKept === undefined) { let v = NaN; try { v = parseFloat(localStorage.getItem(HS.tailKey)); } catch (err) { /* none */ } HS.tailKept = Number.isFinite(v) && v >= 0 ? v : null; }
+  return HS.tailKept ?? (HOUSES_TIMING.vw ? HOUSES_TIMING.vw.tail : 32);
+}
+// a house's evening from its curtain, s → { end, parts: [[part, from, to]], at(P) → { part, item, T? } }
+function hsLine(h) {
+  if (h === 'vw') {
+    const V = HOUSES_TIMING.vw; if (!V || !V.items) return null;
+    const tail = hsVwTail(), key = 'vw' + tail; if (HS.lines.vw && HS.lines.vw.key === key) return HS.lines.vw;
+    const a1 = V.items.filter(it => it.act === 1), a2 = V.items.filter(it => it.act === 2), sum = l => l.reduce((n, it) => n + it.seconds, 0);
+    const L = V.lead, A1 = sum(a1), I = V.interval, A2 = sum(a2), last = a2[a2.length - 1];
+    const parts = [['act1', 0, L + A1], ['interval', L + A1, L + A1 + I], ['act2', L + A1 + I, L + A1 + I + L + A2], ['bows', L + A1 + I + L + A2, L + A1 + I + L + A2 + tail]];
+    const at = P => {                                               // undSchedShowAt's own walk
+      let t = P - L;
+      for (const it of a1) { if (t < it.seconds) return { part: 'act1', item: { id: it.id, title: it.title, sec: Math.max(0, t), len: it.seconds } }; t -= it.seconds; }
+      if (t < I) return { part: 'interval', left: I - t };
+      t -= I + L;
+      for (const it of a2) { if (t < it.seconds) return { part: 'act2', item: { id: it.id, title: it.title, sec: Math.max(0, t), len: it.seconds } }; t -= it.seconds; }
+      return { part: 'bows', item: { id: last.id, title: last.title, sec: last.seconds + t, len: last.seconds } };
+    };
+    return (HS.lines.vw = { key, end: parts[3][2], parts, at, a1: A1, a2: A2, interval: I, tail });
+  }
+  if (h === 'h1') {
+    if (HS.lines.h1) return HS.lines.h1;
+    const H = HOUSES_TIMING.h1; if (!H || !H.tracks) return null;
+    const tr = H.tracks, T0 = tr[0].start, ann = H.announce ? H.announce.seconds : 0, gap = H.announce ? H.announce.gap : 0, I = H.interval;
+    const a1 = tr.filter(t => t.act === 1), A1end = a1[a1.length - 1].start + a1[a1.length - 1].len + (a1[a1.length - 1].post || 0);
+    const X = H.exit, xt = X && tr.find(t => t.id === X.track), last = tr[tr.length - 1];
+    const Tmusic = last.start + last.len, Tx = xt ? xt.start + X.at : Tmusic, Tend = xt ? Tx + X.seconds : Tmusic;
+    const p1 = ann, p2 = p1 + gap + (A1end - T0), p3 = p2 + I, p4 = p3 + (Tmusic - A1end), p5 = p3 + (Tx - A1end), p6 = p3 + (Tend - A1end);
+    const parts = [['announce', 0, p1], ['act1', p1, p2], ['interval', p2, p3], ['act2', p3, p4], ['bows', p4, p5], ['exit', p5, p6]];
+    const trackAt = T => { let k = 0; while (k + 1 < tr.length && T >= tr[k + 1].start - tr[k + 1].pre) k++; const t = tr[k]; return { id: t.id, title: t.title, sec: T - t.start, len: t.len }; };
+    const at = P => {                                               // → the show clock's second T (showT) and its track
+      if (P < p1) return { part: 'announce', T: T0 - gap, item: trackAt(T0 - gap) };
+      if (P < p2) { const T = T0 - gap + (P - p1); return { part: 'act1', T, item: trackAt(T) }; }
+      if (P < p3) return { part: 'interval', left: p3 - P, T: A1end, item: trackAt(A1end - 1e-6) };
+      const T = A1end + (P - p3); return { part: P < p4 ? 'act2' : P < p5 ? 'bows' : 'exit', T, item: trackAt(T) };
+    };
+    return (HS.lines.h1 = { end: p6, parts, at, T0, A1end, Tx, Tend, interval: I, announce: ann, gap });
+  }
+  if (h === 't2') {
+    if (!T2S.ok) return null;
+    const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), len = d ? d.len : 32 * 60;
+    return { end: len, parts: [['show', 0, len]], at: P => { const it = d ? t2ItemAt(P) : null; return { part: 'show', item: it ? { id: it.id, title: it.title, sec: P - it.start, len: it.seconds } : null }; } };
+  }
+  return null;
+}
+function hsPerfs(h, dow) {
+  if (h === 't2') return t2Perfs(dow);
+  const H = HOUSES[h]; return H.matineeDays.includes(dow) ? [H.matinee, H.curtain] : [H.curtain];
+}
+// a time → game-clock ms (number: ms; Date; 'HH:MM' today on the game's clock; an ISO string; nothing: now)
+function hsNowMs() { const r = urcReal(); return r + (urcGame() - urcMin(r)) * 60000; }
+function hsMs(t) {
+  if (t === undefined || t === null) return hsNowMs();
+  if (t instanceof Date) return t.getTime();
+  if (typeof t === 'number') return t;
+  if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(String(t))) { const d = new Date(hsNowMs()), [hh, mm, ss] = String(t).split(':').map(Number); d.setHours(hh, mm, ss || 0, 0); return d.getTime(); }
+  return new Date(String(t)).getTime();
+}
+// each performance's window that day, minutes of the day: [from (the first call, not before the last one's end), C, end, out (the house emptied)]
+function hsWindows(h, dow) {
+  const H = HOUSES[h], L = hsLine(h), endM = L ? L.end / 60 : (h === 't2' ? 32 : 0), first = H.calls.crew ?? H.calls.open;
+  let prev = -Infinity;
+  return hsPerfs(h, dow).map((C, k, all) => {
+    const from = Math.max(C - first, prev), out = C + endM + H.after; prev = out;
+    return { C, from, end: C + endM, out, matinee: all.length > 1 && k < all.length - 1, live: !(all.length > 1 && k < all.length - 1) || H.liveMatinee };
+  });
+}
+const HS_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// THE ANSWER: where house h's show would be at game time t (pure: the clock's arithmetic and the tables, nothing loaded)
+function hsAt(h, t) {
+  const H = HOUSES[h]; if (!H) return null;
+  const ms = hsMs(t); if (!Number.isFinite(ms)) return null;
+  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = hsLine(h), W = hsWindows(h, dow);
+  const out = { house: h, show: H.show, day: HS_DAYS[dow], clock: urcClock(gm), gm: +gm.toFixed(4), perfs: W.map(w => urcClock(w.C)), phase: 'dark', part: null, perf: null, P: null, mb: null, am: null, item: null, T: null, left: null, next: null, loaded: !!L };
+  if (!L) { out.why = h === 't2' ? (THEATRE2 ? 'its show file is not loaded' : NO_THEATRE2) : 'no timing table'; return out; }
+  const C0 = W.findIndex(w => gm >= w.from && gm < w.out);
+  if (C0 >= 0) {
+    const w = W[C0], P = (gm - w.C) * 60;
+    out.perf = { at: urcClock(w.C), C: w.C, matinee: w.matinee, live: w.live };
+    if (h === 't2' && gm < w.C - H.calls.open) { /* (no calls: dark until the house opens, as t2Phase) */ }
+    else if (gm < w.C) { out.phase = gm < w.C - H.calls.open ? 'crew' : 'house'; out.mb = w.C - gm; out.P = P; }
+    else if (gm < w.end) { const a = L.at(P); out.phase = 'show'; out.part = a.part; out.P = P; out.item = a.item || null; if (a.T !== undefined) out.T = a.T; if (a.left !== undefined) out.left = a.left; }
+    else { out.phase = 'after'; out.P = P; out.am = gm - w.end; }
+  }
+  if (out.phase === 'dark' && H.calls.crew && W.length > 1 && gm >= W[0].out && gm < W[W.length - 1].from) out.phase = 'between';   // (Jack, Q4: they stay in between the shows)
+  if (out.phase === 'dark' && h === 'vw') out.mb = W.length ? W[W.length - 1].C - gm : null;   // (the live day's clock before its evening: UDAY.mb, clamped there)
+  const M = hsMoments(h, ms).filter(e => e.m > gm + 1e-6); out.next = M.length ? { name: M[0].name, at: urcClock(M[0].m), inMin: +(M[0].m - gm).toFixed(2) } : null;
+  return out;
+}
+// the house's moments on the day of t: [{ name, m (minutes of that day), perf: 'HH:MM', live }]
+function hsMoments(h, t) {
+  const ms = hsMs(t), dow = new Date(ms).getDay(), H = HOUSES[h], L = hsLine(h), W = hsWindows(h, dow), out = [];
+  if (!L) return out;
+  const part = n => { const q = L.parts.find(p => p[0] === n); return q ? q[1] / 60 : null; }, add = (name, m, w) => { if (Number.isFinite(m)) out.push({ name, m, perf: urcClock(w.C), live: w.live }); };
+  for (const w of W) {
+    const C = w.C, c = H.calls;
+    if (h === 't2') { add('House opens', C - c.open, w); add('Curtain up', C, w); add('Show ends', w.end, w); add('House lights out', w.out, w); continue; }
+    if (C - c.crew >= w.from - 1e-6) add('Crew call', C - c.crew, w); add('Cast arrive', C - c.cast, w); add('House opens', C - c.open, w); add('Places', C - c.places, w);
+    add('Curtain up', C, w);
+    if (h === 'h1') add('Act One', C + part('act1') + (L.gap || 0) / 60, w);
+    add('Intermission', C + part('interval'), w); add('Act Two', C + part('act2'), w); add('Bows', C + part('bows'), w);
+    if (h === 'h1') { add('Exit music', C + part('exit'), w); add('House lights out', w.out, w); } else { add('Show ends', w.end, w); add('Lock-up and ghost light', w.end + H.ghost, w); }
+  }
+  return out.sort((a, b) => a.m - b.m);
+}
+// THE WORLD CLOCK's Skip to box: each house's moments today, by house (the Van Wezel's own list is the Understudy's on its page)
+for (const h of ['vw', 'h1']) WCLK.events.push(() => {
+  if (h === 'vw' && VW_NATIVE) return [];                          // (its page lists the Understudy's own moments: uskList)
+  const H = HOUSES[h], ms = hsNowMs(), W = hsWindows(h, new Date(ms).getDay());
+  return hsMoments(h, ms).map(e => ({ g: `${H.short} · ${H.show}${W.length > 1 ? ' · ' + e.perf : ''}`, name: e.name, m: e.m }));
+});
+// THE CHECK
+function hsCheck() {
+  const fails = [], notes = [], line = (ok, s) => { if (!ok) fails.push(s); notes.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  const H1 = HOUSES_TIMING.h1, V = HOUSES_TIMING.vw;
+  // 1. the tables
+  line(!!(H1 && H1.tracks && H1.tracks.length === 46 && Math.abs(H1.music - 8533) < 1 && H1.announce && H1.exit), `Hamilton's timing: ${H1 && H1.tracks ? H1.tracks.length : 0} tracks, ${H1 ? H1.music : 0} s of music, the announcement ${H1 && H1.announce ? H1.announce.seconds + ' + ' + H1.announce.gap : '—'} s, the exit music ${H1 && H1.exit ? H1.exit.seconds : '—'} s from ${H1 && H1.exit ? H1.exit.track + ' + ' + H1.exit.at : '—'}, the interval ${H1 ? H1.interval / 60 : '—'} min`);
+  line(!!(V && V.items && V.items.length > 10), `The Understudy's timing: ${V && V.items ? V.items.length : 0} items, the interval ${V ? V.interval / 60 : '—'} min, the closing tail ${hsVwTail().toFixed(1)} s`);
+  // 2. against the loaded production, where there is one
+  if (PROD_H1 && SHW.d && SHW.d.tracks.length === (H1.tracks || []).length && /hamilton/.test(PRODUCTION.key)) {
+    let bad = 0; SHW.d.tracks.forEach((t, i) => { const q = H1.tracks[i]; if (t.id !== q.id || Math.abs(t.start - q.start) > 1e-6 || Math.abs(t.len - q.len) > 1e-6 || t.pre !== q.pre || (Number.isFinite(t.post) ? t.post : null) !== q.post) bad++; });
+    const ex = EXM.d ? SHW.d.tracks[EXM.d.ti].id === H1.exit.track && Math.abs(EXM.d.at - H1.exit.at) < 1e-6 : false, an = ANN.d ? Math.abs(ANN.d.gap - H1.announce.gap) < 1e-6 : false;
+    line(!bad && ex && an, `the loaded show's clock: ${SHW.d.tracks.length - bad} / ${SHW.d.tracks.length} tracks start, run and lead in where the table says; the exit music ${ex ? 'the same' : 'DIFFERS'}; the announcement's gap ${an ? 'the same' : 'DIFFERS'}`);
+  } else notes.push(`(Hamilton not loaded here: its table is compared with its show on ?production=hamilton-h1 / hamilton)`);
+  const vwLive = VW_NATIVE && UND.d && SHW.d && typeof undSchedShowAt === 'function';
+  if (vwLive) {
+    let bad = UND.d.items.length !== V.items.length ? 1 : 0; UND.d.items.forEach((it, i) => { const q = V.items[i]; if (!q || q.id !== it.id || Math.abs(q.seconds - it.seconds) > 1e-6 || q.act !== SHW.d.tracks[it.i].act) bad++; });
+    line(!bad && Math.abs(UND.d.int.seconds - V.interval) < 1e-6 && Math.abs(hsVwTail() - uclTail().end) < 1e-6, `the loaded evening: ${UND.d.items.length - bad} / ${UND.d.items.length} items as the table; its interval ${UND.d.int.seconds} s; its tail ${uclTail().end.toFixed(1)} s`);
+  }
+  // 3. the sweep: 7 days × 24 h at 1-minute steps, each house — phases in order within a performance, P continuous, matinees exactly
+  //    on Saturday and Sunday, never two performances overlapping
+  const base = new Date(hsNowMs()); base.setHours(0, 0, 0, 0); base.setDate(base.getDate() - base.getDay());   // (the week's Sunday)
+  const sweep = {};
+  for (const h of ['vw', 'h1', 't2']) {
+    if (!hsLine(h)) { notes.push(`(${HOUSES[h].name}: no timing here — ${h === 't2' ? 'no show file' : 'no table'})`); continue; }
+    let order = 0, illegal = 0, jumps = 0, overlaps = 0, mat = 0, matBad = 0, prev = null, n = 0, t2bad = 0, t2ex = null;
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(base); day.setDate(base.getDate() + d); const dow = day.getDay(), W = hsWindows(h, dow);
+      if ((W.length === 2) !== HOUSES[h].matineeDays.includes(dow)) matBad++; if (W.length === 2) mat++;
+      for (let k = 1; k < W.length; k++) if (W[k].from < W[k - 1].out - 1e-6) overlaps++;
+      for (let m = 0; m < 1440; m++) {
+        const ms = day.getTime() + m * 60000, a = hsAt(h, ms); n++;
+        if (!a || !(HS.order.includes(a.phase) || a.phase === 'between') || (a.phase === 'show' && !HS.parts.includes(a.part))) { illegal++; continue; }
+        if (prev && prev.perf && a.perf && prev.perf.C === a.perf.C && prev.day === a.day) {
+          const r0 = HS.order.indexOf(prev.phase) * 10 + (prev.part ? HS.parts.indexOf(prev.part) : 0), r1 = HS.order.indexOf(a.phase) * 10 + (a.part ? HS.parts.indexOf(a.part) : 0);
+          if (r1 < r0) order++;
+          if (Number.isFinite(prev.P) && Number.isFinite(a.P) && Math.abs(a.P - prev.P - 60) > 1e-3) jumps++;
+        }
+        if (h === 't2') {                                             // THEATRE 2: the live engine's own answer, every minute
+          const ph = t2Phase(ms), same = ph.phase === a.phase && (ph.phase === 'dark' ? ph.C === (a.perf ? a.perf.C : hsWindows('t2', dow).map(w => w.C).find(C => C - T2_DAY.open > a.gm) ?? null) : ph.C === a.perf.C && Math.abs(ph.P - a.P) < 1e-6);
+          if (!same) { t2bad++; t2ex = t2ex || `${a.day} ${a.clock}: t2Phase ${ph.phase} ${ph.C} / table ${a.phase} ${a.perf && a.perf.C}`; }
+        }
+        prev = a;
+      }
+    }
+    sweep[h] = { n, illegal, order, jumps, overlaps, matineeDays: mat, matBad, t2bad };
+    line(!illegal && !order && !jumps && !overlaps && !matBad && mat === 2 && !t2bad, `${HOUSES[h].name} (${HOUSES[h].show}): ${n} minutes of a week — ${illegal} with no legal phase, ${order} steps backwards within a performance, ${jumps} jumps of the show's second, ${overlaps} performances overlapping, matinees on ${mat} days (${matBad} days wrong)${h === 't2' ? `; t2Phase's own answer differs at ${t2bad} minutes${t2ex ? ' (e.g. ' + t2ex + ')' : ''}` : ''}`);
+  }
+  // 4. twenty sample times, a weekday and a Saturday, against the live engines
+  const wed = new Date(base); wed.setDate(base.getDate() + 3); const sat = new Date(base); sat.setDate(base.getDate() + 6);
+  const at = (d, hhmm) => { const [hh, mm] = hhmm.split(':').map(Number); const x = new Date(d); x.setHours(hh, mm, 0, 0); return x.getTime(); };
+  const SAMPLES = [[wed, '03:00'], [wed, '12:00'], [wed, '16:40'], [wed, '18:20'], [wed, '18:45'], [wed, '19:10'], [wed, '19:28'], [wed, '19:45'], [wed, '20:10'], [wed, '20:40'],
+    [sat, '10:00'], [sat, '13:20'], [sat, '14:30'], [sat, '15:40'], [sat, '18:58'], [sat, '19:31'], [sat, '19:58'], [sat, '20:22'], [sat, '21:05'], [sat, '23:30']].map(([d, s]) => at(d, s));
+  if (T2S.ok) {
+    let bad = 0, ex = null;
+    for (const ms of SAMPLES) { const a = hsAt('t2', ms), ph = t2Phase(ms), it = ph.phase === 'show' ? t2ItemAt(ph.P) : null, same = ph.phase === a.phase && (ph.phase === 'dark' || (ph.C === a.perf.C && Math.abs(ph.P - a.P) < 1e-6)) && (it ? a.item && a.item.id === it.id && Math.abs(a.item.sec - (ph.P - it.start)) < 1e-6 : !a.item); if (!same) { bad++; ex = ex || `${a.day} ${a.clock}`; } }
+    line(!bad, `Theatre 2 at 20 sample times (a Wednesday and a Saturday) against THEATRE 2'S EVENING (t2Phase, t2ItemAt): ${20 - bad} / 20 the same${ex ? ' — first differing ' + ex : ''}`);
+  }
+  if (vwLive) {
+    let bad = 0, cmp = 0, skipped = 0, ex = null; const c = undDayCurtainMin(), n0 = urcNight0();
+    for (const ms of SAMPLES) {
+      const a = hsAt('vw', ms), gn = urcMod(urcMin(ms));
+      if (a.perf && !a.perf.live) { skipped++; continue; }           // (the matinee: described, not yet run by the live day)
+      if (a.phase === 'between' || (a.perf === null && new Date(ms).getDay() % 6 === 0 && gn > HOUSES.vw.matinee - 180 && gn < c - 180)) { skipped++; continue; }
+      cmp++; let ok;
+      if (gn < c) ok = (a.phase === 'dark' || a.phase === 'crew' || a.phase === 'house') && Math.abs(Math.min(UND_DAY.max, a.mb) - Math.min(UND_DAY.max, c - gn)) < 1e-6;
+      else if (gn < n0) { const w = undSchedShowAt((gn - c) * 60); ok = a.phase === 'show' && (w.interval ? a.part === 'interval' && Math.abs(w.left - a.left) < 1e-6 : a.item && a.item.id === w.id && Math.abs(a.item.sec - w.sec) < 1e-6); }
+      else { const am = THREE.MathUtils.clamp(gn - n0, 0, UND_NIGHT.end); ok = (a.phase === 'after' && Math.abs(a.am - am) < 1e-6) || (a.phase === 'dark' && am === UND_NIGHT.end); }
+      if (!ok) { bad++; ex = ex || `${a.day} ${a.clock}: ${a.phase}/${a.part}`; }
+    }
+    line(!bad && c === HOUSES.vw.curtain && UND_NIGHT.end === HOUSES.vw.after, `the Van Wezel at the 20 sample times against THE UNDERSTUDY'S DAY (undDayCurtainMin ${urcClock(c)}, undSchedShowAt, the night): ${cmp - bad} / ${cmp} the same, ${skipped} in the weekend matinee's span (not yet run by the live day: J3)${ex ? ' — first differing ' + ex : ''}`);
+  } else notes.push(`(the Van Wezel's live day is not loaded here: its samples are compared on the Understudy's page)`);
+  // 5. the Skip to box: every house's moments, by house
+  const L = CLOCK_API.list(), groups = [...new Set(L.map(e => e.group))];
+  line(groups.some(g => /^House 1/.test(g)) && (VW_NATIVE ? groups.includes('The show') : groups.some(g => /^Van Wezel/.test(g))) && (!T2S.ok || groups.some(g => /^Theatre 2/.test(g))), `the Skip to box: ${L.length} moments in ${groups.length} groups (${groups.join(', ')})`);
+  const s = `houses: ${fails.length ? 'FAIL' : 'PASS'} — ` + notes.join(' · ');
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, notes, sweep, summary: s };
+}
+const HOUSES_API = {
+  table: HOUSES, timing: HOUSES_TIMING, at: hsAt, now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2'].map(k => [k, hsAt(k)])),
+  moments: (h, t) => hsMoments(h, t).map(e => ({ name: e.name, at: urcClock(e.m), perf: e.perf, live: e.live })), line: hsLine, check: hsCheck,
 };
 
 /* ---------------------------------------------------------------- THE SOUND OF THE PLACE (the Van Wezel, heard from where you stand)
