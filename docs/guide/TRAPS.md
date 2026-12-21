@@ -3336,3 +3336,8 @@ include the place a failure would show — the corridor behind the house, not on
 - **`assets/understudy/` is not all The Understudy's.** The smooth body, the movement clips and the CC0 texture library there are
   shared (The Heist's set takes its textures from it: `sharedBase`); a rule "nothing under assets/understudy/ on the Midtown side"
   fails as soon as Theatre 2 is entered. `SIDES.allow` names them; enter Theatre 2 before reading `portal.check()`.
+- **A place read from a body that is only posed when the camera is near.** House 1's day took the followspot operators' posts
+  from their posed bodies (`op.g`), but THE STAGE MANAGER poses them only within `OPS.near` of the booth; a crossing that landed
+  in Theatre 2 compiled the day with all three at the world origin, and spot 1's operator would have walked from the booth
+  through the air to centre stage (`house1.day.check()` failed only after such a crossing). Read posts from what does not move
+  (the followspot head in the rig, the desk chair's own place: `h1OpsAt`), and test a day after arriving somewhere far away.

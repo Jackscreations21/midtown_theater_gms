@@ -34522,9 +34522,20 @@ function h1RoomSpot(room, c) {
   return k < L.length ? L[k] : null;
 }
 // THE BOOTH'S OPERATORS' places (their feet, world): a spot operator's, or the desk's lighting (0) and sound (1) operator's
+// (J12: from what does not move — the followspot head's place in the rig, the desk chair's — never from the operator's posed body:
+// THE STAGE MANAGER poses those only with the camera near (OPS.near), so a day compiled after a crossing that landed in Theatre 2
+// or elsewhere read them at the world origin, and spot 1's operator walked from the booth through the air to centre stage)
 function h1OpsAt(kind, k) {
   const op = kind === 'spot' ? OPS_S.spots[k] : OPS_S.desk[k]; if (!op || !op.g) return null;
-  const v = op.g.getWorldPosition(new THREE.Vector3()); return [v.x, kind === 'spot' ? boothSpec.floor : v.y, v.z];
+  const v = new THREE.Vector3();
+  if (kind === 'spot') {                                     // his feet relaxed behind the grips, the head aimed at the stage (opsSpotPose with w = 0)
+    if (!op.head) return null;
+    op.head.updateWorldMatrix(true, false); v.setFromMatrixPosition(op.head.matrixWorld);
+    return [v.x, boothSpec.floor, v.z + OPS.grip.z - OPS.palm - (OPS.reach + OPS.back)];
+  }
+  if (!op.g.parent || !Number.isFinite(op.x)) return null;   // the desk's chair (opsDeskPose's own place)
+  op.g.parent.updateWorldMatrix(true, false); v.set(op.x, op.y, op.z); op.g.parent.localToWorld(v);
+  return [v.x, v.y, v.z];
 }
 // PLACES: her side's wing (ten to a line down the wing column), the rest along the crossover behind the set — where her actor is off at
 // the act's top (T: the show's clock), so the show takes over with nobody moving
