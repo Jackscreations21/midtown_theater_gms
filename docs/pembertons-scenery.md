@@ -69,14 +69,14 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 | Cottage front | x −1.45 … 1.05, z 4.75, walls 2.05 + gable to about 3.45 (over the platform) |
 | Throne | home (−0.20, 3.98) facing the house; aside (0.82, 3.50) |
 | Rug (white fleece, red border) and floor safe | rug x −0.90 … 0.50, z 3.25 … 4.45; the steel door 0.77 square at (−0.20, 3.85), hinged upstage |
-| Tree (2.65 + star) | (1.62, 4.30), skirt radius 0.85 |
+| Tree (2.65 + star) | (1.10, 4.30), r 0.56 (moved 2026-12-21 from (1.62, 4.30), r 0.62: its boughs stood in the centre seats' lines to the elevator) |
 | Mailbox for letters to Santa | (−1.82, 4.25) |
-| Giant bear (3.4 high, sitting) | centre (2.40, 3.05), facing the house turned 18° to centre |
-| Rocking horse | (1.25, 2.05), side-on to the house; it rocks along its length on bow rockers |
-| Wrap counter (2.30 × 0.62 × 0.95) | centre (2.42, 0.85), front turned 8° to centre |
+| Giant bear (sitting, scaled 0.78: 2.65 high) | centre (5.08, −1.12): the apron's down-right corner beyond the train's trestle, against the proscenium, turned 34° to the house's centre (moved 2026-12-21 from (2.40, 3.05), where it hid the elevator from the centre seats) |
+| Rocking horse | (1.00, 1.80), turned −0.95 rad (more end-on to the house, out of the front row's line to the elevator; was (1.25, 2.05), −0.35); it rocks along its length on bow rockers |
+| Wrap counter (1.60 × 0.62 × 0.95) | centre (3.08, −0.80) on the apron inside the train's loop, front turned 20° to centre (moved and shortened 2026-12-21 from (2.42, 0.85), 2.30 long: it hid the elevator doors' lower half from the centre seats); the paper rack at its stage-right end |
 | Mannequin platform (oval 1.72 × 1.20, 0.24 high) | centre (−2.82, 0.95): kept out of the centre seats' sightline to the safe |
 | Toy chest | (−1.45, 2.30) |
-| Easel sign (LAST DAY …) | (3.30, −1.20) on the apron |
+| Easel sign (LAST DAY …) | (3.20, 2.05), in front of shelf unit D's downstage end (moved 2026-12-21 from the apron for the counter) |
 | Giant letter blocks | (−3.55, −0.75) on the apron |
 | Train track (rail top 0.47) | visible: across the apron front z −2.30 on a slim brass trestle (posts every 0.9 m, a 12 cm bed: the front row sees the apron floor through it), and inside the bottom bays of units A and C (tunnel portals at their downstage ends, dark tunnels into the walls at their upstage ends); hidden: through the wings and behind the back wall (no rails there; nothing blocks the crossover or the stage doors). Loop length 36.4 m |
 
@@ -126,12 +126,15 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 | `open` | The store open: nine globe pendants in three banks, warm front light, the tree, the star, the grotto's windows, the shelves glowing softly and the chasers steady; night-blue sky through the windows with the city lit. |
 | `closing` (k) | The banks go out front to back (bank 1 over 0 … 0.28, bank 2 0.34 … 0.62, bank 3 0.68 … 0.96); the front light falls to blue with bank 1; the shelf glow and the star go with the last bank; the night lights come up from 0.8. k 1 = `night`. |
 | `night` | Blue night lights high on both side walls, moonlight and faint shafts through the windows, a low blue front wash, the tree warm, the grotto windows dim. |
-| `lamp` | Almost dark: the banker's lamp by the safe (a tight warm spot on the safe and whoever kneels there; the office walls catch it, the frosted glass glows), a cool blue edge from up left on the doorway, the night lights and the tree low. |
+| `lamp` | Dark round the office: the banker's lamp by the safe (a tight warm spot on the safe and whoever kneels there; the office walls catch it, the frosted glass glows), a cool blue edge from up left on the doorway, the night lights, the house's front light and the tree (brought up 2026-12-21, "the safe scene is too dim": the four at the doorway read from the back row). |
 | `caught` | `lamp` with the safe lamp down and a little more blue: made for `flashlight(...)` (the look does not move the torch; call it). |
 | `alive` | Inside Job: pink and blue front light, the toys glowing in their own colours, the shelves glowing pink (SL) and blue (SR), coloured light on both shelf walls, the grotto's chasers running and its light changing colour, the tree twinkling, a purple sky and shafts. |
 | `dawn` (k) | The windows go night blue → rose (0.5) → gold (1) with the sun rising behind the city; shafts of light through the windows grow and turn gold; the front light warms and rises; the night lights fade out by 0.6. k 1 is the warmest, brightest picture of the show. |
 | `bows` (k) | 0: full warm light, every lamp, the toys glowing, chasers steady. 1: everything down but a tight spot on the mannequin family (their own bow). |
 | `blackout` | Only the EXIT sign. |
+| `owed` (k) | *What We're Owed* (2026-12-21): the night with a street lamp's amber through the windows and on the window display (the mannequins' special), violet-blue front light, the tree and the grotto warm, the shelves a little lit, a dusky rose city; k 1 the window light gold (its reprise at dawn). |
+| `mouse` | *Quiet as a Mouse*: cold steel-white moonlight hard through the windows, teal night lights, a cool white front wash (every face and foot readable), the shelves faintly blue, the toys awake. |
+| `wrap` (k) | Five in the morning: a warm working lamp over the wrap counter (the stage-right wall slot, moved over the counter), the tree, a soft amber front light, the night lights low, the deep blue sky before dawn; k 1 the lamp at its warmest (*Paper and String*). |
 
 ## What is real light and what is faked
 
@@ -159,19 +162,19 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 
 | Place | World x, y, z | Facing | What |
 |---|---|---|---|
-| `bear-inside` | 22.43, 1.15, 5.45 | 18 | inside the giant bear: stand on the hidden step (0.35 over the floor); with bearHead(1) the head looks out of the neck at about 2.0 |
-| `bear-front` | 21.89, 0.80, 3.78 | 18 | in front of the bear |
+| `bear-inside` | 25.12, 0.80, 1.25 | 34 | inside the giant bear (on the floor: the bear is at 0.78, its neck at 1.6); with bearHead(1) the head looks out of the neck |
+| `bear-front` | 23.75, 0.80, 2.05 | -60 | by the bear, inside the train's loop (the bear sits beyond the trestle: climbed over, straight) |
 | `toy-chest-inside` | 18.55, 0.86, 4.60 | -14 | crouched inside the toy chest (lid: toyChest(k)) |
 | `toy-chest-front` | 18.74, 0.80, 3.87 | -14 | beside the chest, climbing out |
 | `mannequin-fifth` | 17.75, 1.04, 3.52 | -15 | the fifth figure on the mannequin platform, among the family (0.24 up) |
 | `gladys` | 17.24, 1.04, 3.50 | -6 | Gladys, the mother mannequin (stands here) |
 | `mannequin-step-down` | 18.25, 0.80, 3.05 | -20 | the floor just off the platform |
-| `wrap-counter-behind` | 22.51, 0.80, 3.76 | 8 | behind the wrap counter (Fitch's kingdom) |
-| `wrap-counter-front` | 22.32, 0.80, 2.44 | -172 | the customer side of the counter, facing it |
-| `crayon-plan-1` | 22.91, 0.80, 2.32 | -172 | gathered round the plan on the counter |
-| `crayon-plan-2` | 22.01, 0.80, 2.40 | -172 | gathered round the plan |
-| `crayon-plan-3` | 23.40, 0.80, 2.31 | 143 | at the counter end (moved 2026-12-21 out of shelf unit C's box) |
-| `present-by-counter` | 23.25, 0.80, 2.25 | 8 | Fitch as a very large present, by the counter (moved out of shelf unit C's box; where the blocking puts him) |
+| `wrap-counter-behind` | 23.29, 0.80, 2.08 | 20 | behind the wrap counter (Fitch's kingdom) |
+| `wrap-counter-front` | 22.83, 0.80, 0.82 | -160 | the customer side of the counter, facing it |
+| `crayon-plan-1` | 23.12, 0.80, 0.69 | -160 | gathered round the plan on the counter |
+| `crayon-plan-2` | 22.36, 0.80, 0.91 | -160 | gathered round the plan |
+| `crayon-plan-3` | 23.57, 0.80, 0.66 | 155 | at the counter end |
+| `present-by-counter` | 21.95, 0.80, 2.05 | 20 | Fitch as a very large present, by the counter (its stage-left end) |
 | `throne-seat` | 19.80, 1.00, 6.33 | 0 | seated on Santa's throne: feet on the platform (0.20 up), seat 0.68 over the deck Seat 1.48. |
 | `throne-aside` | 20.27, 1.00, 5.65 | -60 | beside the throne, to push it aside |
 | `rug-lift` | 18.85, 1.00, 6.15 | -90 | at the rug's stage-left edge, lifting it |
@@ -199,9 +202,9 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 | `stairwell-door` | 16.59, 0.80, 5.88 | -90 | just inside the stairwell door (Walter enters here; the fire exit) |
 | `window-measure` | 16.70, 0.80, 7.15 | -180 | at the up-left window, measuring it with a ribbon (the sill is 3.1 up) |
 | `mailbox` | 18.40, 1.00, 6.05 | 160 | looking in Santa's mailbox (Fitch) |
-| `tree-reading` | 21.05, 1.00, 5.65 | 20 | reading by the light of the tree (Opal) Pose: sit on the platform edge. |
-| `rocking-horse-push` | 21.25, 0.80, 4.93 | -20 | giving the rocking horse a push |
-| `easel` | 22.75, 0.80, 1.35 | -150 | by the LAST DAY sign |
+| `tree-reading` | 21.05, 1.00, 5.65 | 20 | reading by the light of the tree (Opal) |
+| `rocking-horse-push` | 20.67, 0.80, 4.58 | -54 | giving the rocking horse a push |
+| `easel` | 22.91, 0.80, 3.66 | -157 | by the LAST DAY sign |
 | `tiptoe-1` | 18.00, 0.80, 1.45 | -90 | the line across the stage for the tiptoe (facing stage right, in step) |
 | `tiptoe-2` | 19.00, 0.80, 1.45 | -90 | the line across the stage for the tiptoe (facing stage right, in step) |
 | `tiptoe-3` | 20.00, 0.80, 1.45 | -90 | the line across the stage for the tiptoe (facing stage right, in step) |
@@ -214,9 +217,9 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 | `bows-5` | 22.00, 0.80, 0.85 | 0 | the bows line |
 | `centre` | 20.00, 0.80, 3.80 | 0 | centre stage |
 | `apron-centre` | 20.00, 0.80, 1.00 | 0 | the apron, centre |
-| `prop-lunch-pail` | 21.72, 1.75, 3.20 | 8 | PROP: where Walter sets his lunch pail (on the counter) |
+| `prop-lunch-pail` | 22.41, 1.75, 1.69 | 20 | PROP: where Walter sets his lunch pail (on the counter) |
 | `prop-fruitcake` | 17.07, 1.35, 8.27 | -180 | PROP: the fruitcake tin, in the safe |
-| `prop-flashlight-counter` | 22.60, 1.75, 2.97 | 8 | PROP: where Walter sets the flashlight down |
+| `prop-flashlight-counter` | 23.22, 1.75, 1.29 | 20 | PROP: where Walter sets the flashlight down |
 
 ## Aisles (`pem.aisles`, world rectangles the cast can walk)
 
@@ -283,11 +286,14 @@ The theatre is the auditorium scan at x +20, unlit and dimmed (`hallDim`, defaul
 and nine CC0 sets already in `assets/understudy/textures/` (now shared: keep them). No models are loaded; everything else is
 built by the script.
 
-## Sight lines from the centre seats (checked 2026-12-21)
+## Sight lines from the centre seats (checked 2026-12-21; the longer evening)
 
-From the middle of the stalls (world 20.6, 1.95, −6.4) the mannequins hide the stairwell door and the bear hides the elevator's
-doors and its car (the line from the centre block to the elevator runs through the bear wherever it stands on stage right, and
-the train's apron loop and shelf unit C leave it nowhere else to sit). The blocking plays round it: Walter steps out of the
-stairwell door at once to where the centre sees him, his hand on the office glass is at its stage-right edge. The elevator's own
-moments (the crowd in at the end of Christmas Morning, Gladys carried in, the bows' arrivals) are still hidden from the dead
-centre — moving the bear is a set change for a ruling.
+Until 2026-12-21 the bear (and behind it the wrap counter and the tree's boughs) hid the elevator's doors from the centre seats.
+The bear went to the apron's down-right corner beyond the trestle, the counter onto the apron inside the loop (shorter, turned to
+the centre), the tree and the horse a little stage left, the stage-right candy cane in to x 1.62. Rays from three centre seats to a
+grid of 165 points on the elevator's doors (world x 22.2…23.2, y 0.85…2.95), the set as built: **front row (20.00, 1.12, −2.00)**
+blocked only by the train's own trestle and train across the apron front (the band the front row always looks through: about 1 m
+at the doors' foot) and 10 points of the tree's lowest boughs at the doors' bottom-left corner; **mid-house (20.60, 1.95, −6.40)**
+4 of 165 (the tree's lowest boughs and the grotto platform's edge, at the doors' foot); **back row (20.00, 3.90, −14.00)** 9 of 165
+(the same, and the counter's stage-left corner at the doors' bottom-right). The mannequins still hide the stairwell door from the
+centre (unchanged).
