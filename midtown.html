@@ -359,7 +359,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   </div>
   <div class="mode" role="group" aria-label="Stage manager voices">
     <button id="sm-voices" aria-pressed="true" title="The stage manager's spoken lines: the God mic, the spots, front of house and the company on the headset">Voices</button>
-    <button id="act-tags" aria-pressed="true" title="The name tags over the actors' heads (the company's answers still show)">Tags</button>
+    <button id="act-tags" aria-pressed="false" title="The name tags over the actors' and props' heads, and the company's answers (off unless pressed)">Tags off</button>
     <button id="rumble" aria-pressed="true" title="The view shakes a little on the show's big bass hits: a gunshot, a cannon, a heartbeat">Rumble</button>
   </div>
   <label class="bright" for="bright">House light <input id="bright" type="range" min="0.4" max="3" step="0.05" value="1.4"></label>
@@ -7292,7 +7292,7 @@ const ACT_DRAFT = 'midtown-blocking-draft';
 const ACT_COLOURS = ['#d9b45a', '#5a8fd8', '#d8665a', '#6abf7a', '#b07ad8', '#e8e4dc', '#4fc1c1', '#d88ab8'];
 const ACT = { geo: null, root: null, group: null, help: null, actors: [], sel: -1, wsel: -1, drop: false, shown: true, T: NaN, dirty: true,
   compiledFor: undefined, el: null, E: {}, btn: null, drag: null, press: null, mats: new Map(), band: new Map(), file: null, err: null, note: '', ready: false,
-  litBodies: true, names: true, props: [], mv: 0 };   // mv: bumped whenever the moves may have changed (GF: a pair entry lives on the other actor)                       // false: the pools' bands left as the engine fits them (a body lit to the shins) — for comparing
+  litBodies: true, names: false, props: [], mv: 0 };   // names: the tags, off (Jack 2026-12-20: "remove the name tags over everthing")   // mv: bumped whenever the moves may have changed (GF: a pair entry lives on the other actor)                       // false: the pools' bands left as the engine fits them (a body lit to the shins) — for comparing
 
 // ---- the path, compiled: the waypoints in time order with their global times, each leg's curve and arc-length table
 const actF = v => v === null || v === undefined || v === '' ? null : Number.isFinite(+v) ? +v : null;
@@ -12122,17 +12122,17 @@ function smMute(on = !SM.mute) {
 }
 { const b = document.getElementById('sm-voices'); if (b) b.addEventListener('click', () => smMute()); smMute(SM.mute); }
 // THE TAGS SWITCH (Jack, 2026-10-25: "make it so there is a button to hide the tags over the actors head"). The header's "Tags"
-// hides every name tag over the actors and the props (the Blocking panel's Names box is the same switch); the company's answers
-// still rise over their heads. Remembered in this browser.
+// hides every name tag over the actors and the props (the Blocking panel's Names box is the same switch) and the company's answers
+// that rise over their heads. OFF unless pressed (Jack, 2026-12-20: "remove the name tags over everthing"). Remembered in this browser.
 function actNames(on = !ACT.names) {
   ACT.names = !!on; ACT.dirty = true; requestRender();
-  try { localStorage.setItem('midtown-tags', ACT.names ? '1' : '0'); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem('midtown-tags2', ACT.names ? '1' : '0'); } catch (e) { /* not remembered */ }
   const b = document.getElementById('act-tags');
   if (b) { b.setAttribute('aria-pressed', String(ACT.names)); b.textContent = ACT.names ? 'Tags' : 'Tags off'; }
   if (ACT.E && ACT.E.names) ACT.E.names.checked = ACT.names;
   return ACT.names;
 }
-{ const b = document.getElementById('act-tags'); if (b) b.addEventListener('click', () => actNames()); let on = true; try { on = localStorage.getItem('midtown-tags') !== '0'; } catch (e) { /* the default */ } actNames(on); }
+{ const b = document.getElementById('act-tags'); if (b) b.addEventListener('click', () => actNames()); let on = false; try { on = localStorage.getItem('midtown-tags2') === '1'; } catch (e) { /* the default */ } actNames(on); }   // OFF by default (Jack 2026-12-20: "remove the name tags over everthing"); a new key, so the old 'midtown-tags' remembered ON does not bring them back
 
 // THE RUMBLE (Jack, 2026-10-25: "make it so whenever this is a time when ther should be a lot of base like a gunshot, heart
 // beating, etc make the screen rumble a little"). assets/hamilton-rumble.json holds the album's big low hits — a gunshot, a
@@ -13482,7 +13482,7 @@ function coBubble(a) {
   if (sp.userData.text !== b.bubble.text) { const t = actTagTex(a, b.bubble.text); sp.material.map = t; sp.material.needsUpdate = true; sp.scale.set(ACT_TAG.h * t.userData.aspect, ACT_TAG.h, 1); sp.userData.text = b.bubble.text; }
   sp.center.set(0.5, -1.25 - 1.6 * actSmooth(k));            // over the name, rising by its own heights (it is screen-sized)
   sp.userData.alpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-  sp.visible = a.obj.visible;
+  sp.visible = a.obj.visible && ACT.names;                    // (the Tags switch: off, no answer floats over a head)
 }
 
 // ---- the contract (MIDTOWN.company), hung on MIDTOWN with the lights panel (after the actors' own hook)
@@ -24371,7 +24371,7 @@ function undSchedTick() {
 }
 // ---- the Day panel (beside the Show panel's button)
 function undDaySet(mb, rate) { if (Number.isFinite(+mb)) { UDAY.mb = THREE.MathUtils.clamp(+mb, 0, UND_DAY.max); if (UDAY.phase === 'after') { UDAY.phase = 'before'; ACT.dirty = true; } UDAY.ghostWant = undefined; undDayHouseAt(UDAY.mb); } if (rate !== undefined) UDAY.rate = Math.max(0, +rate || 0); UDAY.mode = 'manual'; requestRender(); undDayUI(true); return undDayState(); }
-function undNightSet(am, rate) { if (UDAY.phase !== 'after') undNightStart(Math.max(0, +am || 0)); else if (Number.isFinite(+am)) { UDAY.am = THREE.MathUtils.clamp(+am, 0, UND_NIGHT.end); UDAY.ghostWant = undefined; }
+function undNightSet(am, rate) { if (UDAY.phase !== 'after') undNightStart(Math.max(0, +am || 0)); else if (Number.isFinite(+am)) { UDAY.am = THREE.MathUtils.clamp(+am, 0, UND_NIGHT.end); UDAY.ghostWant = undefined; UDAY.shutLx = false; UDAY.shutSnap = true; }
   if (Number.isFinite(+am) && +am >= 9 && vwAud) vwAudClear();   // (a jump past the house going home: gone home)
   if (rate !== undefined) UDAY.rate = Math.max(0, +rate || 0); requestRender(); undDayUI(true); return undDayState(); }
 function undDayState() { const n = k => UDAY.people.filter(c => c.g.visible && c.p.kind === k).length; return { phase: UDAY.phase, am: +UDAY.am.toFixed(2), autoStart: UDAY.autoStart, mb: +UDAY.mb.toFixed(2), rate: UDAY.rate, mode: UDAY.mode, built: UDAY.built, seen: { crew: n('crew'), foh: n('foh'), cast: n('cast') }, people: UDAY.people.length, ms: +UDAY.ms.toFixed(2), sched: UDAY.sched ? { id: UDAY.sched.p.id, curtain: UDAY.sched.curtain.toISOString(), local: `${UDAY.sched.p.date} ${UDAY.sched.p.curtainText} (${UDAY.sched.timezone})` } : null, schedSkipped: UDAY.schedFile ? UDAY.schedFile.skipped : null, schedErr: UDAY.schedErr }; }
@@ -24733,20 +24733,24 @@ function undGhostDay(d) {
   else if (!undShowRunning() && !SHW.on) want = d < G.strike;
   if (want !== null && want !== UDAY.ghostWant) { UDAY.ghostWant = want; ghostSet(2, want, want ? 'the crew, last thing' : 'the crew, first thing', want ? 4 : 1.2); }
   if (UDAY.carry) { const q = UDAY.carry; ghostPlace(r, { x: q.x + Math.sin(q.yaw) * 0.45, y: q.y, z: q.z + Math.cos(q.yaw) * 0.45, rot: q.yaw }); requestRender(); }
+  else if (UDAY.phase === 'after' && !r.want && G.stood !== undefined && d >= G.stood && r.on && (!r.group.visible || r.group.position.distanceToSquared(new THREE.Vector3(r.on.x, r.on.y, r.on.z)) > 1e-6)) { ghostPlace(r, r.on); requestRender(); }   // (THE HOUSE CLOSED: set at the centre, out, until the last has gone)
 }
 // the carpenter's strike (morning) and set (night): the end of his walk with it
 function undGhostTimes() {
   const c = UDAY.people.find(q => q.p.id === UND_NIGHT_GHOST), out = { strike: -UND_DAY.max * 60, set: UND_AFT + UND_NIGHT.ghost * 60 };
   if (!c) return out;
   const s1 = c.segs.find(s => s.carry && s.t0 < UND_AFT); if (s1) out.strike = s1.t0 + 0.3;          // picked up: it goes out in his hands
-  const s2 = c.segs.find(s => s.carry && s.t0 >= UND_AFT); if (s2) out.set = s2.t1 + 6;            // set down at the centre: it comes up
+  const s2 = c.segs.find(s => s.carry && s.t0 >= UND_AFT); if (s2) { out.set = s2.t1 + 6; out.stood = s2.t1; }   // set down at the centre: it comes up
+  // THE HOUSE CLOSED: not while anyone is still in (work light and house lights until the last has left): after the last 'gone'
+  let last = 0; for (const q of UDAY.people) { const g = q.segs && q.segs.find(s => s.gone && s.t0 >= UND_AFT); if (g && Number.isFinite(g.t0)) last = Math.max(last, g.t0); }
+  if (last) out.set = Math.max(out.set, last + 2);
   return out;
 }
 const UND_NIGHT_GHOST = 'carp';
 // ---- the house's light: the working light by day, up after the bows, the working light for the strike. null: not the day's
 function undDayHouse() {
   if (!UDAY || !UDAY.built) return null;
-  if (UDAY.phase === 'after') { const a = UDAY.am; return a < UND_NIGHT.work ? -Math.min(1, a / UND_NIGHT.up) : 1 + (UND_DAYLX.work - 1) * Math.min(1, (a - UND_NIGHT.work) / 1); }
+  if (UDAY.phase === 'after') { const a = UDAY.am; return a < UND_NIGHT.stop ? -Math.min(1, a / UND_NIGHT.up) : 1; }   // (THE HOUSE CLOSED: the house lights full from the board closing the show on, not the working light)
   if (SHW.on) return null;
   const m = UDAY.mb; return m > UND_DAYLX.preshow + 1 ? UND_DAYLX.work : m > UND_DAYLX.preshow ? 1 + (UND_DAYLX.work - 1) * (m - UND_DAYLX.preshow) : 1;
 }
@@ -24834,13 +24838,27 @@ function undNightStart(am = 0) {
   UDAY.phase = 'after'; UDAY.am = am; UDAY.stopped = false; UDAY.ghostWant = undefined; UDAY.ghostT = null; UDAY.mb = 0;
   for (const c of UDAY.people) undNightCompile(c);
   DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true);   // the ushers open the house's doors: they leave (THE AUDIENCE goes home only through an open stalls door; they stayed seated)
-  UDAY.shutDone = false; ACT.dirty = true; requestRender();
+  UDAY.shutDone = false; UDAY.shutLx = false; UDAY.shutSnap = am > 0; ACT.dirty = true; requestRender();   // (THE HOUSE CLOSED: a night skipped into closes the house at once)
 }
 function undNightTick() {
   if (UDAY.am >= UND_NIGHT.shut && !UDAY.shutDone && (!vwAud || !vwAud.people.some(p => p.state !== 'home' && p.state !== 'left'))) { UDAY.shutDone = true; DOORS_API.all(/^Van Wezel stalls/, false); DOORS_API.all(/^Van Wezel street doors/, false); }   // the house manager shuts the house once it is empty
   if (UDAY.am >= UND_NIGHT.stop && SHW.on && !UDAY.stopped) { UDAY.stopped = true; showStop(false); for (const r of LX.recs) lxSet(r.unit, { level: 0 }, 3); lxFlush(); }   // the board closes the show: the rig out, the working light
   if (UDAY.am >= UND_NIGHT.reset[0] && UDAY.am < UND_NIGHT.reset[0] + 1) ACT.dirty = true;   // (the props go)
+  if (undNightShut() && !SHW.on && !UDAY.shutLx && LX.ready) {      // THE HOUSE CLOSED: the rig out, the work light full (the house lights: undDayHouse)
+    UDAY.shutLx = true; const f = UDAY.shutSnap ? 0 : 3; UDAY.shutSnap = false;
+    for (const r of LX.recs) if ((r.st.level || 0) > 0 || (r.st.levelTo || 0) > 0) lxSet(r.unit, { level: 0 }, f);
+    lxFlush(); LX_API.work(1, f); requestRender();
+  }
 }
+// THE HOUSE CLOSED (Jack, 2026-12-20: "after house closes make it so just the work light and house light come on"). From the
+// board closing the show (UND_NIGHT.stop minutes after the bows: the audience gone, the house shut behind them) to the end of the
+// night, the Van Wezel shows only the work light (the engine's, LX.work, full) and its house lights (full, undDayHouse): the rig
+// out, the scenery's show lamps out (undScenTick: festoons, the in-house work lamps, the LED walls, the trusses' pars, the dock's
+// headlights…; the stage manager's desk lamp and the dock's bulkhead stay, being the building's), no air (the show is off).
+// The ghost light is set by the carpenter but struck up only when the last of them has left (undGhostTimes): then, as before,
+// the hall goes dark round it. A pure function of UDAY.am, so a skip lands where a played-through night is.
+function undNightShut() { return VW_NATIVE && undNightOn() && UDAY.am >= UND_NIGHT.stop; }
+const UND_SHUT_KEEP = /^(sm-desk-lamp|dock-bulkhead)$/;
 // Each person's night: [{ at (minutes after), where, what, carry }] then home (leave, minutes after)
 function undNightPlan(c) {
   const p = c.p, id = p.id, k = p.kind, j = c.i, dest = p.destination;
@@ -25014,7 +25032,8 @@ function undScenTick(dt) {
   // the practicals
   // (104: the fallen truss's flickering lamps and sparks kept alive in Act Two — the scenery's note, 2026-12-20)
   const act2 = SHW.on && SHW.d && SHW.d.tracks[SHW.ti] && SHW.d.tracks[SHW.ti].act === 2 && !undInInt();
-  for (const e of A.lights) if (e.channel) { let v = SHW.on ? (act2 && +e.channel === 104 ? Math.max(0.3, undPractical(104)) : undPractical(e.channel)) : e.level0; if (UAIR.on && /^hd-(festoon|hanging)/.test(e.id)) v = Math.max(v, UAIR.festoon || 0);   /* THE UNDERSTUDY'S AIR: the house's strings never quite out in a show */ if (Math.abs((e.lastSet ?? -1) - v) > 0.003) { e.set(null, v); e.lastSet = v; } }
+  const shut = undNightShut();                                    // THE HOUSE CLOSED: the show's lamps out (the building's kept)
+  for (const e of A.lights) if (e.channel) { let v = SHW.on ? (act2 && +e.channel === 104 ? Math.max(0.3, undPractical(104)) : undPractical(e.channel)) : e.level0; if (UAIR.on && /^hd-(festoon|hanging)/.test(e.id)) v = Math.max(v, UAIR.festoon || 0);   /* THE UNDERSTUDY'S AIR: the house's strings never quite out in a show */ if (shut && !UND_SHUT_KEEP.test(e.id)) v = 0; if (Math.abs((shut ? e.level : e.lastSet ?? -1) - v) > 0.003) { e.set(null, v); e.lastSet = v; } }
   // gated, dimmed
   const inside = !vwBack || vwBack.shown;
   if (A.group.visible !== (inside && W.s !== 'bare')) A.group.visible = inside && W.s !== 'bare';
@@ -25024,7 +25043,12 @@ function undScenTick(dt) {
   { const gh = !inside && W.s !== 'bare', first = A.group.userData.gateHidden === undefined; if (A.group.userData.gateHidden !== gh) { A.group.userData.gateHidden = gh; if (first) colliderStale(); } }
   // THE UNDERSTUDY'S AIR: the LED towers and header with the music in Act Two's songs
   const ledOn = UAIR.on && act2 && UND.d && UND.d.items[SHW.ti] && UND.d.items[SHW.ti].kind === 'song' && SHW.lt >= 0;
-  for (const id of ['led-sr', 'led-sl', 'led-header', 'led-wall']) { const e = A.light(id); if (!e) continue; let v = e.level0;
+  if (shut !== !!USC.shutLamps) {                                  // (the lamps with no channel: out while closed, then back as they were)
+    USC.shutLamps = shut;
+    for (const e of A.lights) if (!e.channel && !/^led-/.test(e.id) && e.kind !== 'prop' && !UND_SHUT_KEEP.test(e.id)) { if (shut) { e.preShut = e.level; e.set(null, 0); } else if (e.preShut !== undefined) { e.set(null, e.preShut); e.preShut = undefined; } }
+    requestRender();
+  }
+  for (const id of ['led-sr', 'led-sl', 'led-header', 'led-wall']) { const e = A.light(id); if (!e) continue; let v = shut ? 0 : e.level0;
     if (ledOn) { const b = uairBeat(UND.d.items[SHW.ti].id, SHW.lt), f = b - Math.floor(b); v = id === 'led-wall' ? (UAIR.led ?? 1) * (0.82 + 0.18 * Math.exp(-f * 3.5)) : (UAIR.led ?? 1) * (0.5 + 0.5 * Math.exp(-f * 3.5)) * (id === 'led-header' ? 1 : (Math.floor(b) % 2 === (id === 'led-sr' ? 0 : 1) ? 1 : 0.75)); }   // (the video wall: its own picture keeps the beat; its level only breathes)
     if (Math.abs((e.lastSet ?? -1) - v) > 0.01) { e.set(null, v); e.lastSet = v; } }
   // THE BAND AND THE VIDEO WALL ON THE BEAT (the look of the set, 2026-12-20): the song's own clock and beat grid to the scenery — the
