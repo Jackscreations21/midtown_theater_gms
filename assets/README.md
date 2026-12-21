@@ -15,7 +15,8 @@ switch that brings the production back. The entries below are kept as they were 
 
 `build-textures/` (`brick.png`, `plank.png`, `post.png`, `rail.png`) — the four maps of Build mode's `set:` looks, copied out
 of the archived `hamilton-set.glb` (this project's own generated brick and wood, `tools/blender/hamilton_set.py`; not ETC's
-geometry). Fetched only when no production is loaded: Jack's own pieces in house 1 wear `set: post` and `set: rail`.
+geometry). Fetched only when no production is loaded: Jack's own pieces in house 1 wear `set: post` and `set: rail`. `brick@grade-0.5-1.12.png` is
+`brick.png` graded ahead exactly as the page grades it (`gradeBrickMap`), written by `python tools/presize-textures.py`.
 
 ## The Understudy (2026-12-19 on: the shipped production)
 

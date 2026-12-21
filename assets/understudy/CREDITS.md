@@ -11,6 +11,10 @@ Every file under `assets/understudy/models/` and `assets/understudy/textures/` i
 
 Machine-readable copy: `assets/understudy/models/manifest.json`. Fetched 2026-12-19 at 1K (2K for three hero floor/deck surfaces).
 
+`textures-s/` is derived from the credited originals below (the same CC0 / CC-BY images, shrunk to the size the page draws them
+and, for the ambientCG sets, their AO / roughness / metalness packed into one image); regenerate it with
+`python tools/presize-textures.py` (`--check` lists what is stale). The originals stay here unchanged.
+
 ## Models (Poly Haven, glTF 2.0 + .bin + JPG textures, Y-up, metres)
 
 | File | What | Source | Author | Licence | Size | Triangles | Bounds W x H x D (m) |

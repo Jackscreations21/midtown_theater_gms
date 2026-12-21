@@ -139,6 +139,12 @@
   (the Van Wezel's is a mirror of it, and the light lands on house 1's set), but house 1's set, rig, company, pit band and the
   light's beams and pools are hidden whenever the camera is not in the Van Wezel; the walk passes through where the set stands.
 -->
+<!-- THE START-UP (the second load pass): the three halls' models, which every page needs first, asked for while this 3.5 MB page
+     is still being read (the module asked for them only when it ran, ~1.2 s in); its own loads find them in flight or in the
+     cache. (three.js is preloaded after the import map, below: a modulepreload before the map makes the map too late.) -->
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/midtown-auditorium.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/van-wezel-hall.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/carol-morsani-hall.glb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -464,10 +470,14 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   const ours = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && x.origin === location.origin && !/\.(mp3|m4a|ogg|wav)$/i.test(x.pathname) && !/\/audio\//.test(x.pathname); } catch (e) { return false; } };
   // a fetch is done when its body is in: its resource-timing entry (a cached one has one too); a failed one at its rejection
   const end = u => { const k = L.wait.get(u) || 0; if (k <= 0) return; if (k === 1) L.wait.delete(u); else L.wait.set(u, k - 1); L.n--; L.done++; };
-  try { performance.setResourceTimingBufferSize(4000); new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.initiatorType === 'fetch') end(e.name); }).observe({ type: 'resource' }); } catch (e) {}
+  // (the second load pass: a fetch that takes over a <link rel=preload> gets no resource entry of its own — the preload's, 'link',
+  // is its end; one whose preload is already in is not counted at all)
+  try { performance.setResourceTimingBufferSize(4000); new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.initiatorType === 'fetch' || e.initiatorType === 'link') end(e.name); }).observe({ type: 'resource' }); } catch (e) {}
   const f0 = window.fetch;
   window.fetch = function (r, o) { const u = typeof r === 'string' ? r : r && r.url; if (!ours(u)) return f0.apply(this, arguments);
-    const abs = new URL(u, location.href).href; L.n++; L.wait.set(abs, (L.wait.get(abs) || 0) + 1);
+    const abs = new URL(u, location.href).href;
+    if (performance.getEntriesByName(abs).some(e => e.initiatorType === 'link')) return f0.apply(this, arguments);   // (preloaded, and in)
+    L.n++; L.wait.set(abs, (L.wait.get(abs) || 0) + 1);
     const p = f0.apply(this, arguments); p.catch(() => end(abs)); return p; };
   const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) {
@@ -481,6 +491,12 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
+<!-- (the second load pass: the module below is 3.4 MB of inline script, and its imports were asked for only once all of it was read) -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/TransformControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js">
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
