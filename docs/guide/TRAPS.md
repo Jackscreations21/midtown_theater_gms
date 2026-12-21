@@ -2841,3 +2841,20 @@ include the place a failure would show — the corridor behind the house, not on
   is in THE NIGHT** — the same on main 4cd16d8 (checked in this round). Run the checks on a fresh load, or before the night.
 - **`?production=hamilton`: `show.check()` is `pass: false` on main 4cd16d8 too** (seek-equivalence passes; it is the archive's
   channels without units). Not this round's; recorded so the next one does not chase it as new.
+## From the Overture's load-in and the slow curtain (2026-12-21; the owner: "the curtain waits longer to go up and takes longer", "props … get brung out during the overture")
+- **The curtain's "Play with it out stays out" rule held the curtain out on a seek back.** It compared the curtain's height
+  with LAST frame's (`C.k`), so seeking from 1:00 (out) back to 0:15 found it "already out" and kept it out until the out cue:
+  harmless with the old cue at 2 s, a curtain missing for 25 s with the new one at 26.7 s. Decide such a thing once, as the show
+  starts running (`UND_CURTAIN.startOut`), never from the previous frame.
+- **The changeover's wing stores overlap each other.** In the stage-left store the lane at set x 9.3 passes within 0.7 m of the
+  cases parked at x 10 (1.2 m wide), and road-case-2's store run passes road-case-1's spot: the interval already pushes pieces
+  through parked ones, out of sight. Running a strike backwards inherits that; order the pieces leaving a store shallowest first
+  where the show allows, and count wing passes apart from meetings on the stage (`loadIn.check()` does: `wingPass`).
+- **The blocking puts props where scenery stands.** The gong sits in road-case-3's footprint, the cannon in road-case-4's, the harp
+  in road-case-2's, and Mayor Bev stands inside a1-clutter-dsl from 0:40 to 1:45 of the Overture. All are tolerated while both are
+  simply there; anything that MOVES one of them in or out has to be timed around the other (sweep the actors' and props' poses
+  against the piece's footprint every half second before choosing a time).
+- **A setter that fixes its set from the first call must not take an empty first call.** `setLoadIn({})` on the first frame named
+  no pieces and every later map was ignored; name only from a non-empty map.
+- **`day.check()` fails after a show is played and stopped** (17 runs "through something solid" on main too, 0 on a fresh load or
+  with the day set): a state-dependent finding, not the load-in's. Run it on a fresh load to compare.

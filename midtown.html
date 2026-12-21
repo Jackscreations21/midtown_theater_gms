@@ -24689,7 +24689,7 @@ function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
     if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.dayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { for (const r of UDLX.touched) lxSet(r.unit, { level: 0 }, 0); UDLX.touched = new Set(); UDLX.key = ''; lxFlush(); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.dayWrapped = true; }   // (the rig's own check finds the day's channel check's lamp up: it goes out first)
-    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get moves() { return (USC.moves || []).map(x => ({ id: x.m.id, t0: x.t0, t1: x.t1, fly: x.fly, who: x.who })); }, get plan() { const P = USC.planAM; return P ? [...P.jobs].map(([c, L]) => [c.p.id, L.map(j => [j.x.m.id, j.x.t0, j.x.t1])]) : null; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; } }; }
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get moves() { return (USC.moves || []).map(x => ({ id: x.m.id, t0: x.t0, t1: x.t1, fly: x.fly, who: x.who })); }, get plan() { const P = USC.planAM; return P ? [...P.jobs].map(([c, L]) => [c.p.id, L.map(j => [j.x.m.id, j.x.t0, j.x.t1])]) : null; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; }, loadIn: { get plan() { const P = undLoadInPlan(); return P ? P.E.map(e => ({ id: e.id, leaves: +e.dep.toFixed(1), home: e.at, rate: +e.rate.toFixed(2), hands: [...P.jobs].filter(([, L]) => L.some(j => j.e === e)).map(([c]) => c.p.id) })) : null; }, at: (tau, back = false) => { const n = undLoadInAt(tau, back, 0); return n ? { pieces: Object.fromEntries(n.PL.E.map(e => [e.id, uscAt(e.x, Math.max(e.x.t0, n.pieces[e.id])).map(v => +v.toFixed(2))])), T: n.pieces, hands: Object.fromEntries([...n.hands].map(([c, o]) => [c.p.id, o ? o.at.map(v => +v.toFixed(2)) : null])) } : null; }, check: undLoadInCheck, get now() { return USC.liNow ? { pieces: USC.liNow.pieces, skip: !!USC.liSkip } : { skip: !!USC.liSkip }; }, get api() { return USC.api && USC.api.loadIn ? USC.api.loadIn() : null; } } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
   undNightPhase();                                                 // THE UNDERSTUDY'S NIGHT: from the end of the bows the day runs on past the show
@@ -25523,7 +25523,7 @@ function undScenTick(dt) {
     if (M && M.play && M.rev) { M.ip = Math.max(0, M.ip - dt / M.play); if (M.ip <= 0) { USC.man = null; USC.manName = null; USC.dirty = false; if (USC.markSet) USC.markSet(); } }   // "Reset the stage": the changeover backwards, then the clock's again on a clean stage
     else if (M && M.play) { M.ip = Math.min(1, M.ip + dt / M.play); if (M.ip >= 1) M.play = 0; }
     if (M && M.s === 'trussFall' && M.u < 1) M.u = Math.min(1, M.u + dt / UND_SCEN.fall);
-    if (C.man != null && C.manK !== C.man) { const d = dt / 5; C.manK = C.man > C.manK ? Math.min(C.man, C.manK + d) : Math.max(C.man, C.manK - d); } }
+    if (C.man != null && C.manK !== C.man) { const d = dt / (C.man < C.manK ? C.riseSec : 5); C.manK = C.man > C.manK ? Math.min(C.man, C.manK + d) : Math.max(C.man, C.manK - d); } }
   // a Play from the top on a stage the last show left: the curtain is in; the show waits at its top while the crew reset it
   // (UND_RESET.quick s, off the frame's dt), then goes on (2026-12-20: nothing jumps back to Act One's set at the GO)
   if (!USC.man && USC.dirty && !USC.quick && SHW.on && SHW.d && SHW.ti === 0 && undShowRunning() && USC.state !== 'preshow' && USC.state !== 'act1' && USC.state !== 'trussFall') { USC.quick = { ip: 1, held: SHW.playing }; if (SHW.playing) showPause(true); }
@@ -25582,6 +25582,7 @@ function undScenTick(dt) {
   undCurtainTick(dt);                                              // THE HOUSE CURTAIN on the clock (in for the interval: the changeover behind it; out after the show until just before the house opens)
   undScenLift(W);                                                  // THE PIT LIFT down and up again in the changeover
   undScenCrew(W);
+  undLoadInTick(W);                                                // THE OVERTURE'S LOAD-IN: the pieces from the wings, and their hands
   USC.ms = performance.now() - t0;
   return true;
 }
@@ -25745,9 +25746,182 @@ function undScenLift(W) {
   L.v = 0; L.state = L.target = 'SEATING';
   if (k <= 0 && st >= 1) USC.liftOwned = false;
 }
+// ---- THE OVERTURE'S LOAD-IN (2026-12-21, the owner: "make it so a bunch of the props arent on stage when it starts nd they get
+// brung out during the overture"). Seven of Act One's movable pieces — four road cases (one riding on another), the hand truck, the
+// town's crates and coffee station upstage, the stacked cases and coils down left — stand in the wings when the curtain rises and
+// the deck hands of THE UNDERSTUDY'S DAY (in blacks, at their wing places for the show) bring them on during the Overture, each on
+// its own interval strike run backwards (the way it goes off is the way it comes on: the changeover's checked lanes), at that
+// strike's pace quickened to `vmax` m/s at most, one or two hands on it, home by its `at` (the Overture's seconds); the hands walk
+// out of the wing to it, push or carry it on, set it, and walk to their next piece or back to their place. The schedule keeps clear
+// of the cast's blocking and the blocking's props (road-case-2 is home before the harp and the larger gong come, the hand truck
+// before the cast crew's march, the cases down left after Dot and Mayor Bev have gone by; road-case-3 and -4, the tool cart, the
+// costume rack, the pallet, the prop table, the carpet and the mats stay set: their strike lanes cross the cast's work or a
+// piece that stays) and the busiest stretch rides the Overture's loud fast section (56–97 s). A PURE FUNCTION of the show's clock
+// (a seek lands every piece and every hand where playing does); the scenery holds the pieces live meanwhile (api.setLoadIn).
+// THE PRESET: the same work run backwards on the day's clock from `pre` minutes before the curtain (after the house curtain is in
+// at 32, as the house opens), so the next performance starts with them in the wings; before it they stand where the morning reset
+// set them. A Play from a set stage with the show curtain still out (a Play early in the day) skips the load-in for that
+// performance (USC.liSkip): the pieces stay set rather than leave in sight; so does a Play that waits for the quick reset (USC.quick).
+// The show curtain's rise was moved for the same note (UND_CURTAIN: out at 26.7 s over 16 s): the hands start in the dark behind it.
+const UND_LOADIN = { track: 'und-01', walk: 1.3, vmax: 1.1, early: 2, pre: 29,
+  plan: [['road-case-1', 44, ['local-1']], ['a1-hand-truck', 53, ['deck-4']], ['road-case-2', 48, ['deck-3']], ['a1-clutter', 92, ['deck-1', 'deck-2']],
+    ['a1-clutter-dsl', 150, ['deck-3', 'local-1']], ['road-case-5', 166, ['asm-sl']], ['road-case-5b', 176, ['deck-4', 'local-2']]], late: 20 };
+// the plan from the sampled movers: { E: [{ id, x, at, dep, rate }], jobs: Map(body → [{ x, slot, n, e }]), lo, hi }
+function undLoadInPlan() {
+  if (!USC.api || !UDAY.built) return null;
+  if (!USC.moves || !USC.moves.length) { undScenSample(); USC.plan = null; USC.planAM = null; }
+  if (USC.li && USC.li.for === USC.moves) return USC.li;
+  const E = [], jobs = new Map(), L = UND_LOADIN;
+  for (const [id, at, who] of L.plan) {
+    const x = USC.moves.find(q => q.m.id === id); if (!x || x.fly) continue;
+    if (!x.cum) { x.cum = [0]; for (let k = 1; k < x.pos.length; k++) x.cum.push(x.cum[k - 1] + Math.hypot(x.pos[k][0] - x.pos[k - 1][0], x.pos[k][2] - x.pos[k - 1][2])); }
+    if (x.size === undefined) { const b = new THREE.Box3().setFromObject(x.m.piece), s = b.getSize(new THREE.Vector3()); x.size = x.m.focus || b.isEmpty() ? 0.3 : Math.min(4, Math.max(s.x, s.z)); }
+    if (!x.half) { const b = new THREE.Box3().setFromObject(x.m.piece), s = b.getSize(new THREE.Vector3()); x.half = b.isEmpty() ? [0.3, 0.3] : [s.x / 2, s.z / 2]; }   // (its footprint, for the check's meetings)
+    let v = 0; for (let k = Math.max(1, Math.floor(x.t0)); k <= Math.min(x.pos.length - 1, Math.ceil(x.t1)); k++) v = Math.max(v, Math.hypot(x.pos[k][0] - x.pos[k - 1][0], x.pos[k][2] - x.pos[k - 1][2]));   // (1 s samples: its peak on the floor)
+    const rate = THREE.MathUtils.clamp(L.vmax / Math.max(v, 1e-3), 1, 3), e = { id, x, at, rate, dep: at - (x.t1 - x.t0) / rate };
+    E.push(e);
+    const hands = who.map(w => UDAY.people.find(c => c.p.id === w)).filter(Boolean);
+    hands.forEach((c, slot) => { if (!jobs.has(c)) jobs.set(c, []); jobs.get(c).push({ x, slot, n: hands.length, e }); });
+  }
+  for (const L2 of jobs.values()) L2.sort((a, b) => a.e.dep - b.e.dep);
+  const lo = Math.min(...E.map(e => e.dep)) - 20, hi = Math.max(...E.map(e => e.at)) + 20;
+  return (USC.li = { for: USC.moves, E, jobs, lo, hi });
+}
+// a piece's interval seconds at the load-in's τ (the Overture's seconds): its strike's end (in the wing) … its start (home), 0 once set
+function undLoadInT(e, tau) { return tau <= e.dep ? e.x.t1 : tau >= e.at ? 0 : e.x.t1 - (tau - e.dep) * e.rate; }
+// one hand at τ (back: the preset strike, the same work with time running the other way) → null (at her own place: the day has her)
+// or { at, face, speed, dist, push, work }
+function undLoadInHand(c, L, tau, back, home) {
+  const P = (j, T) => undScenAt(j, T, !back), W = UND_LOADIN.walk, ear = UND_LOADIN.early;
+  const cur = L.find(j => tau >= j.e.dep && tau <= j.e.at);
+  if (cur) { const T = undLoadInT(cur.e, tau), r = P(cur, Math.max(cur.x.t0, T)); return { at: r.at, face: r.face, speed: Math.min(1.6, r.speed * cur.e.rate), dist: r.dist, push: true, work: false }; }
+  // between pieces: her legs, in order — out of the wing to the first, from each to the next (or, with a long wait between, back to
+  // her own place and out again), home after the last; at a piece before it goes or after it is set, hands on it
+  const legs = []; let at = home, t = -Infinity, k0 = 0;
+  const walk = (b, t1) => { const d = Math.hypot(b[0] - at[0], b[2] - at[2]), go = Math.max(1, d / W), pv = legs[legs.length - 1]; legs.push({ a: at, b, t0: pv ? Math.max(pv.t1, t1 - go) : t1 - go, t1, d }); at = b; };   // (a short gap: she walks it faster rather than leave before the last is set)
+  const walkFrom = (b, t0) => { const d = Math.hypot(b[0] - at[0], b[2] - at[2]), go = Math.max(1, d / W); legs.push({ a: at, b, t0, t1: t0 + go, d }); at = b; return t0 + go; };
+  for (let n = 0; n < L.length; n++) {
+    const j = L[n], s0 = P(j, j.x.t1), e0 = P(j, j.x.t0);
+    if (n === 0) walk(s0.at, j.e.dep - ear);
+    else {
+      const pj = L[n - 1], dH = Math.hypot(at[0] - home[0], at[2] - home[2]) / W + Math.hypot(s0.at[0] - home[0], s0.at[2] - home[2]) / W;
+      if (j.e.dep - ear - pj.e.at > dH + 8) { walkFrom(home, pj.e.at); legs.push({ home: true, t0: legs[legs.length - 1].t1, t1: 0 }); walk(s0.at, j.e.dep - ear); legs[legs.length - 2].t1 = legs[legs.length - 1].t0; }
+      else walk(s0.at, j.e.dep - ear);
+    }
+    legs.push({ wait: true, p: s0, t0: legs[legs.length - 1].t1, t1: j.e.dep });
+    at = e0.at; legs.push({ job: j, t0: j.e.dep, t1: j.e.at });
+    if (n === L.length - 1) { walkFrom(home, j.e.at); legs.push({ home: true, t0: legs[legs.length - 1].t1, t1: Infinity }); }
+  }
+  if (tau < legs[0].t0) return null;                                  // not out yet
+  let g = legs[legs.length - 1]; for (const q of legs) if (tau < q.t1) { g = q; break; }
+  if (g.home) return null;                                            // at her own place: the day has her
+  if (g.job) { const r = P(g.job, g.job.x.t0); return { at: r.at, face: r.face, speed: 0, dist: 0, push: false, work: true }; }
+  if (g.wait) return { at: g.p.at, face: g.p.face, speed: 0, dist: 0, push: false, work: true };
+  const u = THREE.MathUtils.clamp((tau - g.t0) / Math.max(1e-6, g.t1 - g.t0), 0, 1), moving = u > 0 && u < 1 && g.d > 0.05;
+  if (!moving && u >= 1) { const nx = legs[legs.indexOf(g) + 1]; if (nx && nx.wait) return { at: nx.p.at, face: nx.p.face, speed: 0, dist: 0, push: false, work: true }; }
+  if (!moving && u <= 0) { const pv = legs[legs.indexOf(g) - 1]; if (pv && pv.job) { const r = P(pv.job, pv.job.x.t0); return { at: r.at, face: r.face, speed: 0, dist: 0, push: false, work: true }; } }
+  return { at: [g.a[0] + (g.b[0] - g.a[0]) * u, g.a[1] + (g.b[1] - g.a[1]) * u, g.a[2] + (g.b[2] - g.a[2]) * u], face: Math.atan2(g.b[0] - g.a[0], g.b[2] - g.a[2]) + (back ? Math.PI : 0), speed: moving ? g.d / (g.t1 - g.t0) : 0, dist: (back ? -u : u) * g.d + legs.indexOf(g) * 0.37, push: false, work: false };
+}
+// the whole picture at τ → { pieces: { id: T }, hands: Map(body → pose | null) } (null: no load-in to draw)
+function undLoadInAt(tau, back, dd) {
+  const PL = undLoadInPlan(); if (!PL) return null;
+  const pieces = {}; for (const e of PL.E) pieces[e.id] = undLoadInT(e, tau);
+  const hands = new Map();
+  for (const [c, L] of PL.jobs) { const o = undPersonPose(c, dd); hands.set(c, undLoadInHand(c, L, tau, back, [o.x, o.y, o.z])); }
+  return { pieces, hands, PL };
+}
+// what the clock asks of it now → { tau, back } or null (the scenery's own timeline: the pieces at home, or wherever the state has them)
+function undLoadInWant(W) {
+  if (!VW_NATIVE || !USC.api || !UDAY.built || USC.man || USC.quick || !/^(preshow|act1)$/.test(W.s)) return null;
+  if (undShowRunning()) {
+    if (USC.liSkip || SHW.ti !== 0 && !(SHW.d.tracks[SHW.ti] && SHW.d.tracks[SHW.ti].act === 1)) return null;
+    const tr = SHW.d.byTrack && SHW.d.byTrack.get(SHW.d.tracks[0].id), tau = showT() - (tr ? tr.start : SHW.d.tracks[0].start);
+    const PL = undLoadInPlan(); if (!PL || tau > PL.hi) return null;
+    return { tau, back: false };
+  }
+  if (UDAY.phase === 'after' || USC.dirty || undNightOn()) return null;
+  const sig = (UND_LOADIN.pre - UDAY.mb) * 60; if (sig < 0) return null;                    // before the preset: set, as the reset left them
+  const PL = undLoadInPlan(); if (!PL) return null;
+  return { tau: Math.max(PL.lo - 1, PL.hi - sig), back: true };
+}
+function undLoadInTick(W) {
+  const A = USC.api; if (!A || typeof A.setLoadIn !== 'function') return;
+  const running = SHW.on && undShowRunning();
+  // a Play from a set stage with the show curtain out: this performance keeps them set (they would leave in sight)
+  if (running && !USC.liRun) { USC.liRun = true; if (USC.liLast === 'set' && UND_CURTAIN.startOut) USC.liSkip = true; }
+  if (running && USC.quick) USC.liSkip = true;                      // (a Play from the top on the last show's stage: the quick reset sets them; they stay)
+  if (!running) { USC.liRun = false; USC.liSkip = false; }
+  if (USC.liState !== USC.state) { USC.liState = USC.state; USC.liKey = null; }
+  const want = undLoadInWant(W);
+  if (!running) USC.liLast = want ? 'struck' : 'set';
+  const now = want ? undLoadInAt(want.tau, want.back, undDayD()) : null;
+  if (/^(preshow|act1)$/.test(USC.state || '')) {
+    const map = now ? now.pieces : null, key = map ? Object.values(map).map(v => v.toFixed(3)).join(',') : '';
+    if (key !== USC.liKey) {
+      USC.liKey = key; A.setLoadIn(map || {});
+      const ph = map ? Object.entries(map).map(([id, T]) => { const e = now.PL.E.find(q => q.id === id); return T <= 0 ? 2 : T >= e.x.t1 ? 0 : 1; }).join('') : '';
+      if (ph !== USC.liPh) { USC.liPh = ph; colliderStale(); }   // (a piece set off, or home: the walk's grid and the pools again)
+      requestRender();
+    }
+  }
+  USC.liNow = now;
+  if (!now) return;
+  const vis = !!(vwBack && vwBack.shown); let ri = 0;
+  for (const [c, o] of now.hands) {
+    const i = ri++; if (!o) continue;
+    c.scen = { T: want.tau, p: o.at.slice() }; c.change = true; const g = c.g; g.visible = vis; if (!vis) continue;
+    undDayDress(c, undDayD()); c.at = c.at || [0, 0, 0]; c.at[0] = o.at[0]; c.at[1] = o.at[1]; c.at[2] = o.at[2]; c.in = true;
+    g.position.set(o.at[0], o.at[1], o.at[2]); g.rotation.set(0, o.face, 0);
+    uscQ.speed = o.speed; uscQ.dist = o.dist; uscQ.T = want.tau; uscQ.lc = null;
+    if (lifeReady()) {                                                // the changeover's own: the push's arms over the walk, hands busy at a piece
+      const lc = uscQ.lc = { walk: 'Walk_Loop', upper: o.push ? 'Push_Loop' : null, cruise: 0, stand: [], mask: null }, seed = (c.i * 0.137) % 1;
+      lifeIdlePlan(seed, want.tau + i * 5, o.work ? ULIFE_POOL.hands : ['Idle_Loop', 'Idle_FoldArms_Loop'], o.work ? 4 : LIFE.idleBlock, lc.stand);
+      c.lifeP = uscQ;
+    }
+    rigAnimate(uscQ, g);
+  }
+}
+// THE LOAD-IN'S CHECK: every second from before the first hand leaves to after the last is home, both ways (the Overture; the
+// preset strike): each piece in its wing at the top and home at the end, no piece or hand faster than a brisk walk in a second,
+// every moving piece-second with one of its own hands within reach, home within `late` s of the second number (Load-In) starting
+function undLoadInCheck() {
+  const PL = undLoadInPlan(); if (!PL) return { pass: !UDAY.built, summary: 'the load-in: no plan (the day or the set not built)' };
+  const fails = [], out = { pieces: PL.E.map(e => `${e.id} ${e.dep.toFixed(1)}–${e.at.toFixed(1)} s ×${e.rate.toFixed(2)}`), worstPiece: { v: 0 }, worstHand: { v: 0 }, moving: 0, attended: 0, apart: Infinity };
+  const len = SHW.d && SHW.d.tracks[0] ? SHW.d.tracks[0].len : 162.2;
+  for (const back of [false, true]) {
+    let prevP = null, prevH = null;
+    for (let tau = Math.floor(PL.lo); tau <= Math.ceil(PL.hi); tau++) {
+      const now = undLoadInAt(tau, back, 0), P = {}, H = new Map();
+      for (const e of PL.E) P[e.id] = uscAt(e.x, Math.max(e.x.t0, now.pieces[e.id]) || 0);
+      for (const e of PL.E) { if (now.pieces[e.id] <= 0) P[e.id] = uscAt(e.x, 0); }
+      for (const [c, o] of now.hands) H.set(c, o ? o.at : (() => { const q = undPersonPose(c, 0); return [q.x, q.y, q.z]; })());
+      if (prevP) for (const e of PL.E) {
+        const a = prevP[e.id], b = P[e.id], v = Math.hypot(b[0] - a[0], b[2] - a[2]);
+        if (v > out.worstPiece.v) out.worstPiece = { v: +v.toFixed(2), id: e.id, tau, back };
+        if (v > 0.05) { out.moving++; const reach = 2.2 + Math.min(2.5, e.x.size / 2), near = [...PL.jobs].some(([c, L]) => L.some(j => j.e === e) && now.hands.get(c) && Math.hypot(H.get(c)[0] - b[0], H.get(c)[2] - b[2]) < reach); if (near) out.attended++; else fails.push(`${e.id} moves with no hands on it at ${tau} s${back ? ' (the preset)' : ''}`); }
+      }
+      if (prevH) for (const [c, p] of H) { const q = prevH.get(c), v = Math.hypot(p[0] - q[0], p[2] - q[2]); if (v > out.worstHand.v) out.worstHand = { v: +v.toFixed(2), id: c.p.id, tau, back }; }
+      // two pieces never in one place on the stage (their footprints, while either is out of its place); in the wing store's lane
+      // (beyond set x 9.2, out of sight) the changeover's own stores already overlap one another: counted, not failed
+      for (const e of PL.E) for (const f of PL.E) if (e !== f && e.id < f.id && !(/road-case-5b/.test(e.id + f.id) && /road-case-5\b/.test(e.id + ' ' + f.id))) {
+        if (!(now.pieces[e.id] > 0 || now.pieces[f.id] > 0)) continue;
+        const a = P[e.id], b = P[f.id], ox = e.x.half[0] + f.x.half[0] - 0.05 - Math.abs(a[0] - b[0]), oz = e.x.half[1] + f.x.half[1] - 0.05 - Math.abs(a[2] - b[2]);
+        out.apart = Math.min(out.apart, +(-Math.min(ox, oz)).toFixed(2));
+        if (ox > 0 && oz > 0) { if (77 - a[0] >= 9.2 && 77 - b[0] >= 9.2 || 77 - a[0] <= -12 && 77 - b[0] <= -12) out.wingPass = (out.wingPass || 0) + 1; else fails.push(`${e.id} and ${f.id} meet on the stage at ${tau} s${back ? ' (the preset)' : ''}`); }
+      }
+      prevP = P; prevH = H;
+    }
+  }
+  for (const e of PL.E) { if (undLoadInT(e, PL.lo) < e.x.t1 - 1e-6) fails.push(`${e.id} is not in its wing at the top`); if (undLoadInT(e, PL.hi) !== 0) fails.push(`${e.id} is not home at the end`); if (e.at > len + UND_LOADIN.late) fails.push(`${e.id} comes home ${(e.at - len).toFixed(1)} s into the second number`); }
+  if (out.worstPiece.v > 1.5) fails.push(`a piece moves ${out.worstPiece.v} m in a second (${out.worstPiece.id})`);
+  if (out.worstHand.v > 2.0) fails.push(`a hand moves ${out.worstHand.v} m in a second (${out.worstHand.id})`);
+  out.fails = [...new Set(fails)].slice(0, 12); out.pass = !fails.length;
+  out.summary = `the load-in: ${out.pass ? 'PASS' : 'FAIL'} — ${PL.E.length} pieces from the wings, ${PL.jobs.size} hands, hands on ${out.attended}/${out.moving} moving piece-seconds, fastest piece ${out.worstPiece.v} m/s, fastest hand ${out.worstHand.v} m/s`;
+  return out;
+}
 // ---- THE HOUSE CURTAIN (2026-12-20, the owner: "at intermission when the curtain is down the techs move the set"). The hall's own
 // curtain (its model's stage_tex_47, hung in and flown out VW.curtainFly at the load) flies on the design's cues (the set file's
-// events.curtain: in for the preshow, out on the overture's first chord, in after the truss falls, out on the concert; its bows
+// events.curtain: in for the preshow, out slowly from bar 9 of the overture (26.7 s in, over 16 s: 2026-12-21), in after the truss falls, out on the concert; its bows
 // cue is no longer taken, below): a PURE FUNCTION OF THE SHOW CLOCK (a seek lands it where playing does); the show not running → the
 // day's (undCurtainDay: out through the night and the day's work, in just before the house opens). In for the whole interval, so the changeover is behind it. Its colour comes up from the
 // flown-out lining's dark (×0.07, VW_STAGE's) to the velour's as it comes in; the house light still scales it (vwHam.dims).
@@ -25756,7 +25930,7 @@ function undScenLift(W) {
 // whatever a design file says); with the show not running the DAY says (undCurtainDay): out through the bows, the night and the next
 // day's work, in at `dayIn` minutes before the curtain (the stage manager's "curtain in" and the fly rail's, just before the house
 // opens at 30) over `daySec` s. When the show starts from the top with it still out, it comes in at its own speed (undCurtainTick).
-const UND_CURTAIN = { fallback: [['und-01', -10, 'in', 0], ['und-01', 2.0, 'out', 6], ['und-spoken-act1-scene9', 23.57, 'in', 3], ['und-11', 0, 'out', 5]], dayIn: 32, daySec: 8, lit: 0.55, dark: 0.07, mesh: null, ev: null, k: -1 };
+const UND_CURTAIN = { riseSec: 16, fallback: [['und-01', -10, 'in', 0], ['und-01', 26.695, 'out', 16], ['und-spoken-act1-scene9', 23.57, 'in', 3], ['und-11', 0, 'out', 5]], dayIn: 32, daySec: 8, lit: 0.55, dark: 0.07, mesh: null, ev: null, k: -1 };
 function undCurtainEvents() {
   if (UND_CURTAIN.ev && UND_CURTAIN.evFor === SHW.d) return UND_CURTAIN.ev;
   const src = (USC.api && USC.api.events && Array.isArray(USC.api.events.curtain) && USC.api.events.curtain.length) ? USC.api.events.curtain.map(e => [String(e.track), +e.at || 0, e.state, +e.seconds || 0]) : UND_CURTAIN.fallback;
@@ -25788,7 +25962,11 @@ function undCurtainTick(dt = 0) {
   let k = C.man != null ? C.manK * C.manK * (3 - 2 * C.manK) : undCurtainAt(showT());
   // the show started from its top with the curtain still out (his Play before the day brought it in): it stays out — the overture's
   // own cue flies it out anyway — rather than coming in in a frame; held until that first 'out' cue has run
-  if (C.man == null && running && C.k >= 0 && k > C.k && SHW.d) { const o = undCurtainEvents().find(e => e.k === 0); if (o && showT() < o.T + o.sec) k = C.k; }
+  // (2026-12-21: decided once, as the show starts running — a seek back into the overture's dark used to find the curtain out from
+  // the later moment it came from and hold it there; now only a performance that STARTED with it out keeps it out, a pure function of
+  // the clock and that start)
+  if (running && C.startOut == null) C.startOut = C.k >= 0 && C.k < 0.98; else if (!running) C.startOut = null;
+  if (C.man == null && running && C.startOut && SHW.d) { const o = undCurtainEvents().find(e => e.k === 0); if (o && showT() < o.T + o.sec) k = Math.min(k, 0); }
   // THE SHOW'S OWN CURTAIN (2026-12-20, the owner: "give the show its own curtain"): the scenery's front curtain
   // (api.setShowCurtain) takes the cues and the Curtain button; the hall's purple house curtain stays flown out for this production
   if (USC.api && typeof USC.api.setShowCurtain === 'function') {
@@ -25844,6 +26022,7 @@ function undScenCheck() {
   if (!VW_NATIVE || !PRODUCTION.scenery) return { pass: true, none: true, summary: 'scenery: none for this production' };
   if (!USC.built) return { pass: false, summary: `scenery: not built (${USC.err || 'loading'})` };
   let own = null; try { own = USC.api.check(); } catch (e) { own = { pass: false, errors: [String(e.message || e)] }; }
+  USC.liKey = null;                                                 // (its check set states: the load-in's pieces are posed again on the next frame)
   USC.trim = null;                                                  // (its check sets states: the truss's trim is put back from the clock on the next frame)
   const st = own.stats || USC.api.stats();                          // (its own: both acts, the set shown — code review)
   // THE CHANGEOVER'S HANDS (2026-12-20): every second of the interval, each piece that is moving (not flown, not snapped) has a body
@@ -25885,9 +26064,11 @@ function undScenCheck() {
     const E = undCurtainEvents(); if (E.length && E[E.length - 1].k !== 0) fails.push('the curtain comes in at the end of the show (it stays out: the owner, 2026-12-20)'); cur.end = E.length ? E[E.length - 1].k : null; }
   if (UDAY.built) { const C = UND_CURTAIN; cur.day = { night: undCurtainDay(0, true), workDay: undCurtainDay(C.dayIn + 1, false), houseOpen: undCurtainDay(C.dayIn - C.daySec / 60, false) };   // (out through the day's work, in by the time the house opens)
     if (cur.day.night !== 0 || cur.day.workDay !== 0 || cur.day.houseOpen < 0.999) fails.push(`the day's curtain: ${JSON.stringify(cur.day)} (out until ${C.dayIn} min before, then in)`); }
+  // THE OVERTURE'S LOAD-IN (2026-12-21): its pieces off at the top, home in time, hands on them, nothing faster than a walk
+  const li = UDAY.built ? undLoadInCheck() : { pass: true, summary: 'the load-in: —' }; if (!li.pass) fails.push(...(li.fails || [li.summary]));
   const tl = (own.timeline || {}), pass = own.ok !== false && own.pass !== false && !fails.length;
   return { pass, own: { pass: own.ok !== false && own.pass !== false, errors: (own.errors || []).slice(0, 12), warnings: (own.warnings || []).slice(0, 8) }, timeline: tl, hands, curtain: cur, fails, stats: st, draws: own.draws, state: USC.state, ms: +USC.ms.toFixed(2),
-    summary: `scenery: ${pass ? 'PASS' : 'FAIL'} — ${st.triangles} triangles, ${st.meshes} meshes, ${st.textureMB} MB of textures; the changeover: ${tl.pops ?? '?'} pops (the wings counted), ${tl.jumps ?? '?'} jumps, hands on ${hands.attended}/${hands.moving} moving piece-seconds (the morning reset: ${hands.am ? `${hands.am.attended}/${hands.am.moving}, ${hands.am.hands} hands` : '—'}); state ${USC.state}` };
+    summary: `scenery: ${pass ? 'PASS' : 'FAIL'} — ${st.triangles} triangles, ${st.meshes} meshes, ${st.textureMB} MB of textures; the changeover: ${tl.pops ?? '?'} pops (the wings counted), ${tl.jumps ?? '?'} jumps, hands on ${hands.attended}/${hands.moving} moving piece-seconds (the morning reset: ${hands.am ? `${hands.am.attended}/${hands.am.moving}, ${hands.am.hands} hands` : '—'}); ${li.summary}; state ${USC.state}`, loadIn: li };
 }
 /* ---------------------------------------------------------------- THE THIRD HOUSE: THE CREW
    Jack (2026-10-25): "make it so when you call 5 minuets thew people walk from backastage to the lgithing booth and the spot
