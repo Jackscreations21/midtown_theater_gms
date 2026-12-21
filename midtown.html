@@ -1275,6 +1275,82 @@ function setRig(on) {
   document.getElementById('r-rig').setAttribute('aria-pressed', String(on));
 }
 document.getElementById('r-rig').addEventListener('click', () => setRig(!(rig && rig.visible)));
+/* ---------------------------------------------------------------- THE RIG, ONE DRAW A KIND (J5: Hamilton's frame cost, 2026-12-21)
+   Measured on ?production=hamilton-h1 at the back of house 1: 1,129 of the frame's 1,493 draw calls were the rig's 313 units —
+   each a THREE.LOD whose far level (every unit past LOD_NEAR, i.e. all of them from the house) is three or four meshes (base, yoke,
+   head, lens) — and twice that with the show on (the pools' depth pass draws the scene again): 2,258 of ~3,700. Here the far
+   levels are drawn as INSTANCES: one InstancedMesh per (geometry, material) — ~60 of them — whose instance matrices are the far
+   meshes' own world matrices, copied before each render of the scene (scene.onBeforeRender: after three has updated the matrices,
+   before it picks the LOD levels, so each unit's level is picked here first, by the LOD's own rule, and the two agree). A unit on
+   its near level, hidden, or off with the rig is a zero matrix. The lens, a material per unit (the engine lights it in its colour),
+   is one InstancedMesh per lens shape in a shared white MeshBasicMaterial with the lens's colour as the instance colour (the same
+   product). The far meshes themselves stay where they were (posed by lxPose, read by the pick, the checks, the outline) and only
+   stop drawing (visible false: a raycast still meets them). Uploads only what changed. ?riginst=0: off. Hamilton in house 1 only
+   (H1_NATIVE): the archive key and the Understudy's rig are as they were. MIDTOWN.lx.inst → { on, units, meshes, ms, uploads }. */
+const RIG_INST = { on: H1_NATIVE && !/[?&]riginst=0\b/.test(location.search), built: false, group: null, kinds: [], units: 0, ms: 0, uploads: 0, frame: -1 };
+const riM = new THREE.Matrix4(), riZero = new THREE.Matrix4().makeScale(0, 0, 0);
+function rigInstBuild() {
+  if (!RIG_INST.on || RIG_INST.built || !rig || !LX.ready) return null;
+  const kinds = new Map(), lensMats = new Set(LX.recs.map(r => r.lensMat).filter(Boolean)), units = [];
+  for (const u of rig.children) {
+    if (!u.isLOD || u.levels.length < 2) continue;
+    const far = u.levels[1].object, ms = [];
+    far.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material)) ms.push(o); });
+    if (!ms.length) continue;
+    const slot = units.length; units.push({ u, far, ms });
+    for (const o of ms) {
+      const lens = lensMats.has(o.material), key = o.geometry.uuid + '|' + (lens ? 'lens' : o.material.uuid);
+      let k = kinds.get(key); if (!k) kinds.set(key, k = { geo: o.geometry, mat: o.material, lens, at: [] });
+      k.at.push([slot, o]);
+    }
+  }
+  if (!kinds.size) return null;
+  const group = new THREE.Group(); group.name = 'rig: far levels, instanced'; group.userData.rig = true;
+  const lensMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, side: THREE.DoubleSide }); lensMat.name = 'rig lens (instanced)';
+  for (const k of kinds.values()) {
+    const im = new THREE.InstancedMesh(k.geo, k.lens ? lensMat : k.mat, k.at.length);
+    im.name = 'rig instanced: ' + (k.at[0][1].name || 'piece'); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false;
+    im.userData.rig = true; im.raycast = () => {};            // (the pick and the walk meet the units' own meshes, as before)
+    for (let i = 0; i < k.at.length; i++) im.setMatrixAt(i, riZero);
+    if (k.lens) { for (let i = 0; i < k.at.length; i++) im.setColorAt(i, k.at[i][1].material.color); }
+    k.im = im; group.add(im);
+    for (const [, o] of k.at) o.visible = false;              // drawn by the instance from now on
+  }
+  scene.add(group);
+  RIG_INST.group = group; RIG_INST.kinds = [...kinds.values()]; RIG_INST.units = units; RIG_INST.built = true;
+  const prev = scene.onBeforeRender;
+  scene.onBeforeRender = function (r, s, cam, ...rest) { rigInstSync(cam); return prev.call(this, r, s, cam, ...rest); };
+  console.info(`rig: ${units.length} units' far levels drawn as ${kinds.size} instanced meshes (were ${RIG_INST.kinds.reduce((n, k) => n + k.at.length, 0)} meshes) — THE RIG, ONE DRAW A KIND`);
+  return group;
+}
+// off (false) and on again by hand, for a check or a picture against the units' own meshes: MIDTOWN.lx.instSet(on)
+function rigInstSet(on) {
+  const R = RIG_INST; if (!R.group) return false;
+  R.off = !on; R.group.visible = !!on;
+  for (const k of R.kinds) for (const [, o] of k.at) o.visible = !on;
+  requestRender(); return !!on;
+}
+// before each render of the scene: the far levels' matrices (and the lenses' colours) into the instances
+function rigInstSync(cam) {
+  const R = RIG_INST; if (!R.built || R.off) return;
+  const t0 = performance.now();
+  let shown = !!rig; for (let p = rig; p && shown; p = p.parent) if (!p.visible) shown = false;
+  R.group.visible = shown;
+  if (!shown) return;
+  const U = R.units, on = R.on1 || (R.on1 = new Uint8Array(U.length));
+  for (let i = 0; i < U.length; i++) { const x = U[i]; x.u.update(cam); on[i] = x.u.visible && x.far.visible ? 1 : 0; }   // (LOD.update: the rule three applies next, so both agree)
+  for (const k of R.kinds) {
+    const im = k.im, A = im.instanceMatrix.array, C = k.lens ? im.instanceColor.array : null; let dirty = false, cd = false;
+    for (let i = 0; i < k.at.length; i++) {
+      const [slot, o] = k.at[i], src = on[slot] ? o.matrixWorld.elements : riZero.elements, j = i * 16;
+      for (let e = 0; e < 16; e++) { const v = Math.fround(src[e]); if (A[j + e] !== v) { A[j + e] = v; dirty = true; } }   // (a Float32Array: compared as stored, or it is always 'changed')
+      if (C) { const c = o.material.color, q = i * 3, cr = Math.fround(c.r), cg = Math.fround(c.g), cb = Math.fround(c.b); if (C[q] !== cr || C[q + 1] !== cg || C[q + 2] !== cb) { C[q] = cr; C[q + 1] = cg; C[q + 2] = cb; cd = true; } }
+    }
+    if (dirty) { im.instanceMatrix.needsUpdate = true; R.uploads++; }
+    if (cd) { im.instanceColor.needsUpdate = true; R.uploads++; }
+  }
+  R.ms = performance.now() - t0;
+}
 
 /* ---------------------------------------------------------------- THE RIG AT REAL SIZE: TRIMMED FOR THIS HOUSE
    Jack: "the lights got raised too high so fix that." The rig hangs under the set's root, so at real size it hung
@@ -2386,6 +2462,9 @@ function lxBeamOf(sel) {
 }
 const LX_API = {
   get units() { return LX.units; },
+  get inst() { const R = RIG_INST; return { on: R.on, built: R.built, units: R.units.length || 0, meshes: R.kinds.length, pieces: R.kinds.reduce((n, k) => n + k.at.length, 0), ms: +R.ms.toFixed(3), uploads: R.uploads, rehearsal: { on: H1R.on, done: H1R.done, ms: +H1R.ms.toFixed(1), at: +H1R.at.toFixed(1), gobos: H1R.gobo + ' / ' + LX_GOBOS.length, goboMs: +H1R.goboMs.toFixed(1) } }; },   // THE RIG, ONE DRAW A KIND; THE DRESS REHEARSAL (J5)
+  instSet: on => rigInstSet(on !== false),
+  get cull() { return { on: H1_CULL.on, list: H1_CULL.far ? H1_CULL.far.length : 0, hidden: H1_CULL.hid }; }, cullSet: on => { H1_CULL.on = on !== false; requestRender(); return H1_CULL.on; },   // HOUSE 1'S CULL (J5)
   byChannel: n => lxSelect(+n),
   select: lxSelect,
   set: lxSet,
@@ -10840,6 +10919,7 @@ function actLimbs(a, p, o, T) {
   if (VW_NATIVE && o.visible && RIG.parts && o.userData.body.userData.parts && p.dance) { undLook(a, o, p, T); undBreath(a, o, p, T); }   // THE SECOND PASS: A (eyeline), F (breath)
   if (VW_NATIVE) undKits(a, o, p, T);                      // THE SECOND PASS: E (her props in hand)
   if (LIFE.on && RIG.parts) { lifeActorFace(a, o, p, T); lifeActorHands(a, o, p); }   // THE PEOPLE, LIFELIKE: her face (blinks, gaze, singing, the scene's mood) and her fingers on what she holds
+  else if (H1_NATIVE && SMOOTH.d && RIG.parts && a.skinMesh) lifeActorFace(a, o, p, T);   // (HAMILTON IN HOUSE 1, J5: the smooth head has no sculpted features — the faces' shell, blinking and looking about; no song table here, so the mouth stays closed)
 }
 function actTick(dt, force = false) {
   if (!ACT.ready) return false;
@@ -11640,6 +11720,30 @@ SHW.btn.after(ACT.btn);
 ACT.btn.addEventListener('click', () => actPanel(!ACT.el || ACT.el.hidden));
 const lxPanelTickA = lxPanelTick;
 lxPanelTick = dt => { const a = lxPanelTickA(dt), b = actTick(showDt(dt)); return a || b; };   // after showTick: the clock has moved this frame
+/* THE DRESS REHEARSAL (J5, Hamilton's frame cost, 2026-12-21). On ?production=hamilton-h1 the first Play froze 100–200 ms: the
+   programs the warm-up compiled (perfWarm, compileAsync) were used for the first time in that frame — the dressed bodies and the
+   props in both passes, the props' and bodies' albedo in the pools' pass — and a program's first use waits for the driver to
+   finish it (getProgramInfoLog: 18–68 ms each on the RTX, measured). Once the warm-up has settled and while the show is stopped,
+   ONE frame is drawn with every actor dressed in her first look and every prop shown, and one pool on (so the pools' pass runs),
+   then all is put back and the real frame is drawn over it in the same animation frame (nothing of it is ever seen). The page is
+   idle then (nothing moving, nothing drawn): the wait lands where no frame is missed. Every gobo's texture is drawn and sent then
+   after it, one an idle frame (made on a cue's first need, a seek into Satisfied sent several in one frame: ~400 ms). H1R.ms: what
+   it cost. */
+const H1R = { on: H1_NATIVE && !/[?&]rehearse=0\b/.test(location.search), done: false, ms: 0, at: 0, gobo: 0, goboMs: 0 };
+function h1Rehearse() {
+  H1R.done = true; const t0 = performance.now(), shown = [];
+  for (const a of ACT.actors) if (a.obj && COS.on && COS.d && !a.skinMesh) cosDress(a, -1e9);   // (her first look: cosAt before her first entry)
+  ACT.group.traverse(o => { if (!o.visible) { o.visible = true; shown.push(o); } });
+  const r0 = LX.recs.find(r => r.pool && !r.pool.visible), far = vwMonCull(true);
+  if (r0) r0.pool.visible = true;
+  try { lxDrawn(clock.elapsedTime); undRender(); }
+  finally { if (r0) r0.pool.visible = false; vwMonCull(false, far); for (const o of shown) o.visible = false; ACT.dirty = true; requestRender(); }
+  H1R.ms = performance.now() - t0; H1R.at = clock.elapsedTime;
+}
+if (H1R.on) { const lxPanelTickR = lxPanelTick; lxPanelTick = dt => { const r = lxPanelTickR(dt);
+  if (!H1R.done && ACT.ready && ACT.actors.length && LX.ready && !SHW.on && !drewLast && !r && perfWarmReady()) h1Rehearse();
+  else if (H1R.done && H1R.gobo < LX_GOBOS.length && !drewLast && !r) { const t0 = performance.now(); renderer.initTexture(lxGoboTexture(H1R.gobo++)); H1R.goboMs += performance.now() - t0; }   // (the gobos, one an idle frame)
+  return r; }; }   // (!drewLast, !r: an idle page — nothing drawn last frame, nothing moving now)
 const buildLightsPanelA = buildLightsPanel;
 buildLightsPanel = () => {
   buildLightsPanelA();
@@ -12134,7 +12238,7 @@ function cosDress(a, T) {
     const k = id ? cosLook(id) : null;
     for (const d of RIG.parts) { const m = P[d.name]; m.geometry = k ? k.geo[d.name] : d.geo; m.material = k ? cosMat() : actMat(a.color); }
     for (const s of COS_SLOTS) { const m = B.userData.pieces[s], g = k && k.pieces[s]; m.geometry = g || cosEmpty(); m.visible = !!g; }
-    if (VW_NATIVE) cosSkin(a, B, P, k);                       // THE UNDERSTUDY: the dressed body drawn as ONE skinned mesh (its parts and pieces kept as its bones)
+    if (VW_NATIVE || H1_NATIVE) cosSkin(a, B, P, k);         // THE UNDERSTUDY (and HAMILTON IN HOUSE 1, J5): the dressed body drawn as ONE skinned mesh (its parts and pieces kept as its bones)
   }
   const bd = COS.d && COS.d.bodies && COS.d.bodies[a.id];   // THE UNDERSTUDY: her own height and build (a scale on her body)
   if (bd && Array.isArray(bd.build)) { B.scale.set(+bd.build[0] || 1, +bd.build[1] || 1, +bd.build[0] || 1); B.userData.built = true; }
@@ -12168,8 +12272,11 @@ function cosRestAt() {                                        // each part's joi
    colours are painted on it by the same cosZone, per vertex, by its strongest part; the clothes are given a body: each garment
    stands off the skin by its layer (skin < hose, trousers < shirt < waistcoat, bodice < coat), its edge (a cuff, a hem, a collar,
    the waist) a rolled lip over what is under it, and a soft shadow under that edge. Still one draw a body (cosSkin). ?smooth=0: the
-   jointed scan as before. Hamilton (not VW_NATIVE) keeps the jointed scan. */
-const SMOOTH = { url: 'assets/understudy/body/smooth-body.json', on: !!VW_NATIVE && !/[?&]smooth=0\b/.test(location.search), d: null, err: null, req: null, tries: 0, built: 0, ms: 0,
+   jointed scan as before. Hamilton in house 1 (?production=hamilton-h1, J5: its frame cost) wears it too — one draw a body, its
+   costume file's looks painted by the same cosZone, her form from her FIRST look (the file has no bodies: Jefferson's loose hair
+   would otherwise make Lafayette's actor a woman for Act Two); ?smooth=0 there is the jointed scan, still one draw. The archive
+   key (?production=hamilton, the Van Wezel's mirror) keeps the jointed multi-mesh body exactly as it was. */
+const SMOOTH = { url: 'assets/understudy/body/smooth-body.json', on: !!(VW_NATIVE || H1_NATIVE) && !/[?&]smooth=0\b/.test(location.search), d: null, err: null, req: null, tries: 0, built: 0, ms: 0,
   layer: [0, 0.0022, 0.0045, 0.0068, 0.0095],   // m off the skin by layer (skin, hose / trousers / shoes, shirt, waistcoat / bodice, coat)
   lip: 0.004, shade: 0.62,           // where one garment ends over another: rolled out this much more, and its seam darkened to (both softened over the next ring)
   neckline: 1.425 };                            // m: above this the neck is skin (unless the look's neck is high or it has a stock)
@@ -12224,7 +12331,9 @@ const smoothW = (D, v, b) => { for (let k = 0; k < 4; k++) if (D.si[v * 4 + k] =
 function smoothShape(a, k) {
   const id = a && (a.id || (a.p && a.p.id)) || '', bd = (COS.d && COS.d.bodies && COS.d.bodies[id]) || (typeof T2P !== 'undefined' && T2P.cos && T2P.cos.bodies && T2P.cos.bodies[id]) || {};
   const L = k && k.L, ex = L && L.extras || [];
-  let form = Number.isFinite(+bd.form) && bd.form !== null ? +bd.form : L ? ((L.skirt || L.hairdo === 'bun' || L.hairdo === 'loose' || ex.includes('ponytail')) && !ex.includes('beard') ? 0 : 1) : (lifeHash(id.length * 7, id.charCodeAt(id.length - 1) || 1) < 0.5 ? 0 : 1);
+  const first = H1_NATIVE && !Number.isFinite(+bd.form) && COS.d && COS.d.plot && COS.d.plot[id] && COS.d.plot[id][0] && cosLook(COS.d.plot[id][0].costume);   // (HAMILTON IN HOUSE 1: her form from her first look, the same all evening)
+  const FL = first ? first.L : L, fex = FL && FL.extras || [];
+  let form = Number.isFinite(+bd.form) && bd.form !== null ? +bd.form : FL ? ((FL.skirt || FL.hairdo === 'bun' || FL.hairdo === 'loose' || fex.includes('ponytail')) && !fex.includes('beard') ? 0 : 1) : (lifeHash(id.length * 7, id.charCodeAt(id.length - 1) || 1) < 0.5 ? 0 : 1);
   let heavy = Number.isFinite(+bd.heavy) && bd.heavy !== null ? +bd.heavy : 0;
   const age = +bd.age || 0; if (age && age < 18) heavy = Math.min(heavy, -0.6 + 0.1 * (age - 16));   // (the 16 and 17 year olds: leaner)
   form = cosClamp(form, 0, 1); heavy = cosClamp(heavy, -1, 1);
@@ -19325,7 +19434,8 @@ function buildHouse2(src) {
   rigPlaceable = true; placeSet(1);                          // the rig trimmed and rigged for real size, against the house as cut
   const wallChecked = wallCheck();
   try { lxInit(); } catch (e) { console.error('lx: the lighting engine failed to start —', e); }   // never stops the page
-  try { vwHamBuild(); } catch (e) { console.error('van wezel production: mirroring the production onto its stage failed —', e); }   // the set, rig and light on the Van Wezel's stage (THE THIRD HOUSE: HAMILTON ON ITS STAGE)
+  try { vwHamBuild(); } catch (e) { console.error('van wezel production: mirroring the production onto its stage failed —', e); }
+  try { rigInstBuild(); } catch (e) { console.error('rig: instancing its far levels failed —', e); }   // THE RIG, ONE DRAW A KIND (J5: Hamilton in house 1)   // the set, rig and light on the Van Wezel's stage (THE THIRD HOUSE: HAMILTON ON ITS STAGE)
   if (vwBuilt && vwBuilt.model && !VW.missing && VW_HAM_DRESS) try { vwDressBuild(vwBuilt.model); } catch (e) { console.error('van wezel dress: dressing the house for Hamilton failed —', e); }   // brick, timber and rope in the auditorium, after the opening is fitted (THE THIRD HOUSE: THE HAMILTON HOUSE)
   window.MIDTOWN = { scene, house: house.scene, house2: house2Root, house2Spec: HOUSE2, house2Mesh,
     house2Works: { ...house2Works, spots: boothPropGroup, cuts: HOUSE2_CUTS, cut: () => house2Cut },   // Theatre 2's booth, desk and followspot props; its cut boxes and what they took
@@ -28167,8 +28277,30 @@ function vwMonDraw(time, force = false) {
 // doors and Carol Morsani — ~900 draws a pass (twice a frame: the pools' pass and the main one), all behind the hall's walls. While
 // the camera is in the booth, every top-level group whose box misses the Van Wezel's own (and holds no light) is hidden for the
 // frame's drawing only and shown again straight after (so nothing else — the walk's collision grid, the scans — ever sees it hidden).
+// HOUSE 1'S CULL (J5, Hamilton's frame cost, 2026-12-21): the same idea for house 1 on ?production=hamilton-h1 — while the camera
+// is in house 1 (bldWhere 'h1': its auditorium, its stage, its booth) everything wholly east of it or out past the Midtown block
+// (Theatre 2's house, set and rig, the understage, the Van Wezel's doors and frames, the hallway, the Carol Morsani: H1_CULL.box)
+// is hidden for the frame's drawing only, in both passes, and shown again straight after. The list is made again when the
+// scene's top level changes (a lazily built piece). Folded into vwMonCull so the frame loop and MIDTOWN.frame need no change;
+// a general cull can take H1_CULL.box as one more case. ?h1cull=0: off. MIDTOWN.lx.inst.cull: what it hides.
+const H1_CULL = { on: H1_NATIVE && !/[?&]h1cull=0\b/.test(location.search), box: [[-13.0, -12, -32], [10.5, 40, 32]], far: null, n: -1, hid: 0 };
+function h1Cull() {
+  const C = H1_CULL, p = camera.position;
+  if (bldWhere(p.x, p.y, p.z) !== 'h1') return null;
+  if (!C.far || C.n !== scene.children.length) {
+    const box = new THREE.Box3(new THREE.Vector3(...C.box[0]), new THREE.Vector3(...C.box[1])), b = new THREE.Box3(); C.far = []; C.n = scene.children.length;
+    const keep = o => { let k = o === LX.group || o === rig || o.isLight || o.isCamera || (RIG_INST.group && o === RIG_INST.group);
+      if (!k) o.traverse(x => { if (x.isLight || x.isSkinnedMesh || x.isInstancedMesh || x.isPoints || x.isSprite) k = true; }); return k; };
+    const test = (o, deep) => { if (keep(o)) return; b.setFromObject(o); if (b.isEmpty()) return;
+      if (!b.intersectsBox(box)) C.far.push(o); else if (deep && o.children.length >= 8) for (const c of o.children) test(c, false); };
+    for (const o of scene.children) test(o, true);
+  }
+  const out = []; for (const o of C.far) if (o.visible && o.parent) { o.visible = false; out.push(o); }
+  C.hid = out.length; return out;
+}
 function vwMonCull(on, list) {
   if (!on) { if (list) for (const o of list) o.visible = true; return null; }
+  if (H1_CULL.on) { const h = h1Cull(); if (h) return h; }      // HOUSE 1'S CULL (J5)
   const M = vwMon; if (!M || !M.inside) return null;
   if (!M.far) {
     // the hall, its stage house, backstage and foyer (the GLB's own box runs from Broadway's kerb to the next block: no use here)
