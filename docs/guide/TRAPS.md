@@ -3083,3 +3083,7 @@ include the place a failure would show — the corridor behind the house, not on
   navigation lands (a crossing's reload). Wait for something only the new page can say (`MIDTOWN.portal.state.side === 'vw'`).
 - **A scripted walk through a crossing must stop at the commit**: the page goes then; stepping on with the same live side counts a
   second crossing that can never happen.
+- **`vanWezel.day.check()` FAILS with the camera in the Van Wezel's hall** (19–41 runs "through something solid" at 18:30),
+  on the fixed `?production=understudy` page too (go('v-vanwezel'), then the check): it passes with the camera at house 1's back
+  of house, where every earlier round ran it. A crossing arrives IN the Van Wezel, so after one the check reads FAIL; run it
+  from `v-back` (the same page) to compare. Not chased this round.

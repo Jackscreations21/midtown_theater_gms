@@ -32798,6 +32798,7 @@ function sideNotLoaded(what) {
   console.info(s); return { pass: true, notLoaded: true, summary: s };
 }
 { const lxPanelTickSides = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickSides(dt); let b = false; try { b = sideTick(dt); } catch (e) { if (!SIDES.failed) { SIDES.failed = true; console.error('sides: the portal failed —', e); } } return a || b; }; }
+if (SIDES.on) sideCard();                                          // (the card, hidden, and the styles of the note and the Skip offer)
 // ARRIVING (module time, before the loader is done): the card at once, the clock's injected time, practice and the volume carried
 if (SIDES.rec) {
   const R = SIDES.rec, k = R.keep || {};
@@ -35818,7 +35819,7 @@ const ST_HOUSES = [
   ['LYCEUM', 'OH, MARY!', 'LYCEUM'], ['MARQUIS', 'STRANGER THINGS: THE FIRST SHADOW', 'MARQUIS'], ['WINTER GARDEN', 'MAMMA MIA!', 'GARDEN'],
   ['GERALD SCHOENFELD', 'BUENA VISTA SOCIAL CLUB', 'SCHOENFELD'], ['CIRCLE IN THE SQUARE', 'JUST IN TIME', 'CIRCLE'],
 ];
-const ST_OURS = [['MIDTOWN', PROD_H1 ? PROD_H1.title : 'MIDTOWN HOUSE', 'MIDTOWN'],   // (no production: the house's own name on its marquee, as the Van Wezel's)
+const ST_OURS = [['MIDTOWN', PROD_H1 ? PROD_H1.title : SIDES_ON ? PRODUCTIONS.hamilton.title : 'MIDTOWN HOUSE', 'MIDTOWN'],   /* (no production: the house's own name on its marquee, as the Van Wezel's; THE SIDES: Hamilton plays in house 1 on the Midtown side, so it says so from the Van Wezel's side too) */
    ['MIDTOWN THEATER', THEATRE2 ? THEATRE2.title : 'THEATRE 2', 'MIDTOWN THEATER'],   // (THE THEATRE 2 SWITCH: no production, the house's own name)
    // (the Van Wezel's own production on its marquee; with house 1's own, what plays there by THE HOUSES' TIMETABLE: The Understudy.
    // 2026-12-21: this entry had been swallowed by the line above's // note since Johnny Tremain's archiving, and every front after it
