@@ -2893,3 +2893,30 @@ include the place a failure would show — the corridor behind the house, not on
 - **Starting the show yourself is not "the curtain reached".** The hold rule (present at the curtain → hold for Play) watches for
   the phase going from the house open to the show; Play or a seek from the house-open phase makes exactly that step, and held the
   show he had just started. Mark his own start (`prevPhase = 'show'`) before the next frame looks.
+
+## From the Heist's people and sound (2026-12-21; Theatre 2's five, their blocking, the real recordings)
+
+- **A pose with no start time sampled a clip at infinity.** A body with no `pose` beat yet had its pose's start at −∞, so
+  `T − start` was ∞, the clip's frame NaN, and every joint NaN: the body was there, posed and dressed, and invisible (its head's
+  world position NaN). Give a missing start a finite stand-in; look for NaN in `parts[*].quaternion` when a body vanishes.
+- **Wrapping `onBeforeCompile` the same way on different materials shares one shader.** three.js keys a program by the material's
+  `customProgramCacheKey()`, which is the `onBeforeCompile` source by default; a wrapper closure has the same source on the body,
+  the faces and the hands, so they would compile once and draw each other's shader. Set a key of your own that includes the
+  wrapped key (the set module's `patchSL` chains it: give it something distinct to chain).
+- **A set's collision boxes are its pieces' outer bounds.** The Heist's sitting bear (2.2 m box) and tree (1.24 m) together cut
+  the elevator off from the floor in a walk grid, though a person passes between them on stage; three of the set's named places
+  stand inside the shelves' boxes. Look at the free floor (`MIDTOWN.theatre2.people.map(t)`) before trusting a place or a path.
+- **A grid that runs past the back wall finds the room behind it.** The office and the elevator car are behind the back wall's
+  box: a nearest-free search from a place in the car found free floor in the car itself, a pocket with no way out, and A* failed.
+  End the grid at the wall and walk the last leg straight through the doorway.
+- **A python edit that puts a `//` comment mid-line comments out the rest of it.** Inserting `,   // (…)` into a one-line object
+  ate its closing `};` and the page did not load — `node --check` on the extracted module catches it; run it after every edit.
+- **`python -m http.server` can drop a fetch while the page loads forty things at once** ("Failed to fetch" for the jointed body):
+  the actors were left without bodies for the session. Theatre 2's company fetches the jointed body again if the actors' load
+  failed.
+- **Python's `open(…, 'w')` on Windows writes CRLF.** Rewriting `midtown.html` through it changed every line ending (git's
+  autocrlf hid it in the diff, but not in tools that read the working copy): write with `newline='\n'`.
+- **`rigArmTo` cannot raise a hand above the shoulder.** Its side-view IK clamps the arm's lift-out to `atan2(dx, max(0.05, −dy))`:
+  with the target above the shoulder that is the arm straight out to the side — hands up, a wave, a torch aimed level all came out
+  as a T-pose arm. Set the upper arm's swing and spread directly for anything at or over shoulder height (THEATRE 2'S COMPANY's
+  `up()`, and the torch arm aimed by yaw and pitch).

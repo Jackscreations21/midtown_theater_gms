@@ -69,7 +69,7 @@ with the same calls (it records them and shows nothing).
 | `toy` | `name`, `on` | a toy lamp: `dollshouse`, `train` (its headlamp), `star`, `robots`, `carousel`, `tree`, `shelves`, `chasers` |
 | `toyMotion` | `name`, `k` | `soldiers` (−1…1, heads turning), `jack` (0…1), `horse` (−1…1, the rock), `carousel` (turns); `dance` with a `rate` (cycles a second): `k` is the amplitude, the phase runs with the show's second |
 | `snow` | `on` | the snow past the windows |
-| `flashlight` | `from`, `to`, `on` | Walter's beam: two of the set's places (`api.places`: `stairwell-door`, `bear-front`, `safe-kneel`, …), `name@dy` lifting one dy m off its floor (default: 1.35 m for the hand, 1.0 m for the target) |
+| `flashlight` | `from`, `to`, `on` | Walter's beam: two of the set's places (`api.places`: `stairwell-door`, `bear-front`, `safe-kneel`, …), `name@dy` lifting one dy m off its floor (default: 1.35 m for the hand, 1.0 m for the target), or world `[x, y, z]`. While Walter holds the torch the beam leaves its lens instead of `from` (The people) |
 
 **The top sets every channel.** The first item's cues at `at: 0` give every channel the list uses a value, so the stage at
 any second is defined (the check fails a channel without one).
@@ -94,7 +94,75 @@ any second is defined (the check fails a channel without one).
 - **Console:** `MIDTOWN.theatre2.show` — `state`, `play()`, `pause()`, `stop()` (to the top, held), `seek(t)` (seconds of the
   show), `item(i | id)`, `load()`, `back()` (Theatre 2's clock back to real time), `stateAt(t)`, `check()`, `api` (the set or
   its stand-in), `audio`. `MIDTOWN.theatre2.day` — `state`, `times`, `at(date)`, `set('HH:MM')`, `people` (empty: the crews,
-  cast and audience are a later job).
+  cast and audience are a later job). `MIDTOWN.theatre2.people` — the five (below).
+
+## The people (`assets/pembertons-blocking.json`, `assets/pembertons-costumes.json`; THEATRE 2'S COMPANY in `midtown.html`)
+
+The five of the Heist — Marge, Dez, Opal, Fitch, Walter — on the Understudy's own systems: the jointed body, the recorded
+movement (`assets/understudy/anim/`: the planted walk, idles, sitting, kneeling, crouching, dancing), faces, fingers and the
+costume engine. Built when Theatre 2 loads (nothing before); hidden with the set.
+
+**The costumes** are in the costume format (`docs/archive/hamilton/hamilton-costumes-format.md`): `costumes` (each look's
+fields), `plot` (`{ from: item id, at?, costume }` per person), `bodies` (`build: [width, height]`). Fields added for this show
+(the engine's defaults unchanged): `skirtHem` (a skirt to the knee: m over the floor), `garters` (sleeve garters' colour),
+`apron`, `hatband`; extras `buttons`, `apron`, `eyechain`, `peaked` (a guard's cap), `felthat`, `drivercap`.
+
+**The blocking** is written by `tools/pembertons-blocking.py` (the scenes in `tools/pembertons-blocking-scenes.py`: edit those,
+then run it from the repository root). It is this game's own cue style, not the Hamilton/Understudy waypoint format: THE
+AUTOMATIC ACTORS run on the Van Wezel's show clock and its set frame, and a list of beats keyed to this show's items reads
+more like the script.
+
+```jsonc
+{ "format": "pembertons-blocking 1",
+  "tempo": { "hp-01": 152, … },                       // each song's beats a minute (the mouths, the snaps, the dances)
+  "lines": { "hp-s1a": [[29.6, 5.35, "marge"], …] },  // who speaks: [at, seconds, who] — from the recordings' index (in-song
+                                                      // lines at their overlay's time in the song)
+  "sing":  { "hp-01": [[12.6, 31.6, "marge"], [31.6, 50.5, "marge,dez,opal,fitch"], [110.5, 135.8, "~dez,marge,opal"], …] },
+                                                      // who sings each stretch of each song ('~a,b': they trade every 2 bars)
+  "actors": { "marge": { "name", "color", "beats": [ BEAT, … ] }, … },
+  "props":  { "flashlight": { "kind": "flashlight", "beats": [ PROPBEAT, … ] }, … },
+  "gladys": [ { "item", "at", "with": "marge" } | { "item", "at", "place" } | { "item", "at", "home": true } ] }
+```
+
+A **beat** `{ item, at, to?, speed?, direct?, face?, faceNow?, pose?, arms?, rate?, now?, hide?, hideNow?, style? }`:
+
+| Field | Meaning |
+|---|---|
+| `item`, `at` | When: an item of the show file and seconds into it (negative: back from its end). |
+| `to` | Where to walk: one of the set's places (`api.places`; `'name+dx,dz'` offsets it, world metres), or world `[x, z]` (`[x, y, z]` with a height). The walk is found round the set's collision boxes (A* on a 10 cm grid, a body's radius 0.2 m off every box; one grid per state of the movers — the throne, the office door, the elevator's doors, the floor safe — at the moment the walk starts), its corners rounded, eased in and out. It starts at `at`, or when the walk before it ends if that is later (the compile notes it). A place inside a piece (the bear, the chest, the office, the elevator car) is walked to from the nearest free floor and then straight in. |
+| `speed` | m/s (1.1 by default; 3.2 is a run, the check's limit). |
+| `direct` | Straight there, through whatever is in the way (climbing into the bear, out of the chest). |
+| `face` | Where to face on arrival (or at `at` with `faceNow`): the set's degrees (0 the house, +90 stage left, ±180 upstage), a place's name (toward it), `[x, z]`, or `'@who'` (toward that person, wherever they are). Turned to over 0.6 s. Without one, a place's own facing. |
+| `pose` | The body's clip on arrival (or at `at` with `now`): `idle`, `talk`, `still`, `freeze` (a held frame), `mannequin`, `sit` and `sitread` (in, then seated; seated talk while speaking), `kneel`, `crouch`, `dance` and `swing` (the dance loop at `rate`), `press` and `reach` (a reach looped), `pickup`, `chest`, `yes`, `no`, `folded`, `frantic`. Cross-faded over 0.45 s. Standing in `idle`, a person speaking or singing takes the recorded talking idle. |
+| `arms` | The business over the clip (hands placed by the arms' IK in the body's frame, eased in over 0.45 s): `wrap`, `tear`, `count`, `write`, `read`, `readR`, `unroll`, `lean`, `plan`, `point`, `pointup`, `count5`, `glass`, `pat`, `wrist`, `carry`, `snap`, `tiptoe`, `sway`, `measure`, `rattle`, `dial`, `handle`, `push`, `lift`, `key`, `conduct`, `finish`, `bow`, `wave`, `cap`, `eat`, `pass`; `null` for none. `rate` speeds a business or a dance. |
+| `hide` | `true` (gone: off stage, inside the present), `false`, or a set channel — `'bearHead'`, `'toyChest'` — seen only while that piece is open more than a quarter. At `at`, or on arrival with `hideNow: false`. |
+| `style` | `'tiptoe'` on a walk: up on the toes, leaning in. |
+
+A **prop beat** `{ item, at, hold: 'who:R' | 'who:L' | 'who:belt' }` (in that hand, or hung at the right hip),
+`{ item, at, place, y?, yaw?, grow?, shrink? }` (set down: a place or `[x, y, z]`; `grow`/`shrink` seconds scale it up from
+the floor or down — Fitch's present), or `{ item, at, off: true }`. Props are built in code: `flashlight` (its beam leaves
+the lens while the `flashlight` channel is on and Walter holds it, and his arm points it at the cue's target), `keys`,
+`lunchpail`, `sandwich`, `book`, `stethoscope`, `planroll`, `plansheet`, `ribbon`, `paper`, `present`, `fruitcake`,
+`cakewrapped`, `card`, `tag`, `envelopes`, `money`, `ledger`, `parcel`, `cap`, `drum`, `notebook`.
+
+**At a second, a function of the second.** Place, facing, the walk's phase (the distance walked), the clip and its time, the
+business, the props, Gladys, the mouths (the lines, the singers on each song's beat), the head turned to whoever speaks —
+all computed from the show's second; two people passing nearer than 0.56 m, one or both walking, are eased apart round each
+other (pure as well). **Light:** the set's own light field on their material, faces and fingers (`api.patchMaterial`), plus a
+fill and a cool rim of their own by the set's look (`T2P_LIGHT`), coloured by the song (`T2P_SPECIAL`: amber for Walter's
+waltz, the lamp's warmth at the safe, Inside Job's pink, the dawn's gold).
+
+**The check** (`MIDTOWN.theatre2.show.check()`, once Theatre 2 has loaded): the blocking's format, items, places, poses;
+nobody walking faster than a run; at 200 seconds through the show nobody inside a piece of the set (as the movers stand
+then; seated, hidden, climbing in or out, and the office and the car through their doorways excepted) or within 0.42 m of
+another (in the elevator car they crowd in); the people seek-equivalent at 20 random seconds (posed straight there, against
+played up to it). `MIDTOWN.theatre2.people.check(3000)` samples more finely; `.map(t)` draws the free floor and who is where
+as text; `.path(a, b, t)` finds a walk; `.pose(id, t)`; `.recompile()` after editing the JSON in the console.
+
+**Two of the set's collision boxes are its pieces' outer bounds, not their feet**: the sitting bear's 2.2 m box and the
+tree's 1.24 m box together shut the elevator off from the rest of the floor. The five walk the bear at 0.52 of its box and the
+tree at 0.4 (and the horse's rockers at 0.85): `T2P_SHRINK`. The set's places `present-by-counter`, `crayon-plan-3` and
+`office-crowd-2` stand inside the shelves' boxes; the blocking uses spots beside them.
 
 ## The Heist's running order (2026-12-21, the real recordings)
 
@@ -102,7 +170,7 @@ any second is defined (the check fails a channel without one).
 |---|---|---|---|---|---|---|
 | 1 | Scene 1: Closing time | scene | hp-s1a-closing-time.mp3 | 0.0 | 63.223 |  |
 | 2 | The Plan | song | hp-01-the-plan.mp3 | 0.0 | 176.92 | line at 50.65 |
-| 3 | Scene 1: the clunks | scene | hp-s1b-after-the-plan.mp3 | 0.0 | 8.619 | clunk 0.0, clunk 1.2, clunk 2.5 |
+| 3 | Scene 1: the clunks | scene | hp-s1b-after-the-plan.mp3 | 6.0 | 14.619 | clunk 0.0, clunk 1.2, clunk 2.5 |
 | 4 | Scene 2: Locked in | scene | hp-s2a-locked-in.mp3 | 0.0 | 39.601 |  |
 | 5 | Locked In | song | hp-02-locked-in.mp3 | 0.0 | 160.68 | line at 54.6, line at 127.0 |
 | 6 | Scene 2: Places | scene | hp-s2b-places.mp3 | 0.0 | 9.781 | door 0.0, keys 1.0 |
@@ -120,8 +188,9 @@ any second is defined (the check fails a channel without one).
 | 18 | The empty store | scene | — | 50.0 | 50.0 | chuff 16.0, truck 36.0 |
 | 19 | Bows: The Plan (reprise) | song | hp-07-bows-reprise.mp3 | 0.0 | 68.48 | ding 8.0, ding 15.0, ding 22.0, ding 29.0, ding 36.0, ding 42.8 |
 
-**28 min 9.2 s.** The script says about 45 minutes; the recordings are what they are (the spoken scenes
-were voiced at a brisk pace and hold their own pauses for the business the index lists). Two tails make room for the scene
-changes the recordings do not hold: after "He knows" (6 s: the time skips to two, the office door opens, the lamp) and after
-the timer (8 s: the throne back, the parcels piled, the windows before dawn). The empty store has no recording. Cues are
-keyed to the lines' times in the index where the script ties business to a line, and to the songs' sections.
+**28 min 15.2 s.** The script says about 45 minutes; the recordings are what they are (the spoken scenes
+were voiced at a brisk pace and hold their own pauses for the business the index lists). Three silent tails make room for
+the scene changes the recordings do not hold: after the clunks (6 s: twenty minutes later, everyone to their places), after
+"He knows" (6 s: the time skips to two, the office door opens, the lamp) and after the timer (8 s: the throne back, the
+parcels piled, the windows before dawn). The empty store has no recording. Cues are keyed to the lines' times in the index
+where the script ties business to a line, and to the songs' sections.
