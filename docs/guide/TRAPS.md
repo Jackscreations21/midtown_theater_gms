@@ -3021,3 +3021,23 @@ include the place a failure would show — the corridor behind the house, not on
   scan patches go into the program key and are applied by scene traversal after the group is added, and the pools' albedo pass
   draws into a linear target (another key). Add the group hidden, run the patches, then THE LAG PASS's `perfWarm()` and wait for
   it (`t2Warm`): about 2.5 s of short gaps instead.
+
+## From the world clock (2026-12-21; J1 of "Hamilton alongside": the real clock taken out of the Understudy)
+
+- **A clock that follows another's JUMPS must take its baseline from real time, not from the other's value at its own
+  first tick.** Theatre 2 set `T2S.urcOff` to the shared offset the first frame it ticked. On the Understudy's page the
+  shared clock only readies ~6–30 s in, after Theatre 2 has ticked at 0, so a kept skip arrived as a jump and was followed —
+  by luck. With the clock ready at page ready (`?production=none`, `hamilton`), Theatre 2 first ticked AFTER the kept offset
+  was loaded, took it as the baseline and never followed it (the world at 20:25, Theatre 2 at 18:40). The baseline is now 0.
+- **Theatre 2's company needs the Understudy's clip library.** `t2pClip` reads `LIFE.C` (Sitting_Enter, Fixing_Kneeling, …),
+  which is only loaded when `LIFE.on` (`VW_NATIVE`). On `?production=none` / `hamilton` the first sit pose throws
+  "Cannot read properties of null (reading 'Sitting_Enter')" and Theatre 2's evening stops (`T2S.failed`). On main too
+  (e211a10: land at 19:05, `theatre2.day.set('19:30')`, then `'19:05'`). The Midtown side's page (no Understudy) will hit it
+  every evening: the clip library must load for Theatre 2's people whatever the production.
+- **The kept day offset drifts across reloads on the Understudy's page.** A run that lands mid-show tracks the show's clock
+  against the real one and saves the difference: −0.16 min after one load, −0.43 after the next. Below 0.5 min the note
+  still says "real time". Clear `localStorage['midtown-day-offset']` between timed test runs, or read `clock.offset`.
+- **Test harness: CDP's `Runtime.enable` replays the PREVIOUS page's console** when a fresh connection attaches before
+  navigating. Errors "from" a page may be the last page's: read the URL in the stack, or attach once more after the run.
+- **python's http.server refuses connections under a burst** (`ERR_CONNECTION_REFUSED` in `evenCheck()`'s 41 HEADs while the
+  show streams): `evenCheck` then fails; run it again before believing it.

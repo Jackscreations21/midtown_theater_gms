@@ -18982,6 +18982,7 @@ function buildHouse2(src) {
   MIDTOWN.under = UNDER_API;                                 // Theatre 2's lifts (CONTRACT: .lifts.front/.back, .bays, .tick), check(), report()                         // MIDTOWN.worklight.set(1 | 2, on), .toggle(house), .state(), .check()
   if (THEATRE2 && THEATRE2.rig) try { await jtlBuild(); } catch (e) { console.error(`jtLights: hanging the Theatre 2 ${THEATRE2.name} rig failed —`, e); }   // THEATRE 2: JOHNNY TREMAIN — THE LIGHTS (THE THEATRE 2 SWITCH: no production, no rig)
   MIDTOWN.theatre2 = THEATRE2_API;                           // THE THEATRE 2 SWITCH: .production, check(); .show, .day (THEATRE 2'S EVENING)
+  MIDTOWN.clock = CLOCK_API;                                 // THE WORLD CLOCK: now, game, offset, skip(m), backToReal(), realNow(x), state, list()
   MIDTOWN.building = BUILDING_API;                           // THE BUILDING: which house the listener is in, and what is heard there
   MIDTOWN.sound = SOUND_API;                                 // THE SOUND OF THE PLACE: state, zone, enable(on), check() (a Promise), measure(), test(on), meter()
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
@@ -25051,6 +25052,7 @@ function uskList() {                                                 // [{ g: gr
   return out;
 }
 function uskGo(e) {
+  if (!VW_NATIVE) { wclkSkip(e.m); USK.picked = { name: e.name, m: e.m }; USK.acc = 1; uskLabel(); return true; }   // (THE WORLD CLOCK: no Understudy here)
   if (!UDAY.built) return false;
   if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; }   // (as the Day panel's own controls: a jump leaves the schedule)
   undDayJump(e.m);
@@ -25065,9 +25067,11 @@ function uskOpen(on, focusFirst) {
 }
 function uskBuild() {                                                // the menu, made afresh each opening (the times follow the schedule's curtain)
   const m = USK.menu; m.textContent = '';
-  if (!UDAY.built) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'The day is still loading…'; m.append(p); return; }
+  if (VW_NATIVE && !UDAY.built) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'The day is still loading…'; m.append(p); return; }
+  const list = VW_NATIVE ? uskList() : wclkList();
+  if (!list.length) { const p = document.createElement('div'); p.className = 'usk-h'; p.textContent = 'Nothing on the clock here today'; m.append(p); }
   let g = '', subBox = null, sub = '';
-  for (const e of uskList()) {
+  for (const e of list) {
     if (e.g !== g) { g = e.g; const h = document.createElement('div'); h.className = 'usk-h'; h.setAttribute('role', 'presentation'); h.textContent = g; m.append(h); sub = ''; }
     if (e.sub && e.sub !== sub) {
       sub = e.sub; const t = document.createElement('button'); t.type = 'button'; t.className = 'usk-i usk-t'; t.setAttribute('role', 'menuitem'); t.setAttribute('aria-expanded', 'false');
@@ -25080,14 +25084,15 @@ function uskBuild() {                                                // the menu
     b.addEventListener('click', () => { uskGo(e); uskOpen(false); USK.btn.focus(); });
     (e.sub ? subBox : m).append(b);
   }
+  if (!VW_NATIVE) return;                                            // (the audience switch is the Understudy's)
   const f = document.createElement('div'); f.className = 'usk-f'; f.setAttribute('role', 'presentation');
   const ab = uskAudButton('usk-i'); ab.setAttribute('role', 'menuitemcheckbox'); f.append(ab); m.append(f); uskAudUI();
 }
 function uskLabel() {                                                // "Skip to · House opens": the last moment the clocks have passed
-  if (!USK.btn || !UDAY.built) return;
+  if (!USK.btn || (VW_NATIVE && !UDAY.built)) return;
   let name = '';
   try {
-    const now = undDayNowMin(), list = uskList();
+    const now = VW_NATIVE ? undDayNowMin() : urcMod(urcGame()), list = VW_NATIVE ? uskList() : wclkList();
     for (const e of list) if (e.m <= now + 1e-3) name = (e.sub ? '♪ ' : '') + e.name;
   } catch (err) { name = ''; }
   const t = name ? `Skip to · ${name}` : 'Skip to';
@@ -25124,7 +25129,7 @@ function uskAudButton(cls) { const b = document.createElement('button'); b.type 
 // Act Two after the interval still goes by itself unless the prompt desk is engaged (unchanged). day.autoStart(true): the old way.
 function undHolding() { return !!(VW_NATIVE && UDAY.built && UDAY.phase === 'before' && UDAY.mb <= 1e-6 && SHW.d && !undShowRunning() && !UDAY.autoStart); }
 if (VW_NATIVE) document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') UDAY.sawPre = null; });   // (he left: a held curtain lands where the schedule would be on his return)
-if (VW_NATIVE) {
+{
   const st = document.createElement('style');
   st.textContent = '#usk { position: absolute; top: 12px; left: 12px; z-index: 3; max-width: calc(100% - 24px); font-size: 12px; } #usk > button { background: rgba(23,21,27,.9); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'
     + ' #usk-menu { position: absolute; top: calc(100% + 4px); left: 0; width: 290px; max-width: calc(100vw - 24px); max-height: 560px; overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 4px; display: grid; }'
@@ -25157,7 +25162,7 @@ if (VW_NATIVE) {
 }
 /* ---------------------------------------------------------------- THE REAL CLOCK (2026-12-21, the owner: "make it so if you have
    skipped then the time you have skipped foward resets at real 12. and the games clock sycs to the real one")
-   The day's time IS the computer's local time: game time = real time + URC.off (minutes; 0 unless he skipped). Each frame (urcTick,
+   The day's time IS the computer's local time: game time = real time + WCLK.off (minutes; 0 unless he skipped). Each frame (urcTick,
    from undDayTick) the day's own clocks are set from it: UDAY.mb before the curtain, UDAY.am in the night after the show. While the
    show plays, or holds at places for his GO (NO AUTOMATIC START), the show is the clock and the offset follows it (a held curtain
    falls behind real time). Every day is a performance day at the curtain time (UND_DAY.curtain, 19:30; the schedule's, when one
@@ -25169,7 +25174,7 @@ if (VW_NATIVE) {
    - REAL MIDNIGHT (the local date changes between two frames): the offset is dropped and the day lands on the real time — the show
      stopped (its sound with it), everyone where they are at that minute (poses are functions of the clocks: nobody left mid-walk),
      the light that minute's, the stage as last left (the techs reset it the next afternoon: THE MORNING RESET).
-   - Kept in localStorage (URC.key) with the real date it belongs to: a reload the same day keeps his place; another day starts
+   - Kept in localStorage (WCLK.key) with the real date it belongs to: a reload the same day keeps his place; another day starts
      from real time. While a curtain holds, the offset kept is the one before the hold.
    - OPENED (or come back to after the frames stopped for more than URC.stall s: a hidden tab, a sleeping laptop), the day lands
      where real time + offset says — mid-show if the curtain has gone up. The hold for his GO is only when he was there, the page
@@ -25178,37 +25183,47 @@ if (VW_NATIVE) {
    - The real clock is injectable for tests: ?clock=HH:MM (today) or ?clock=2026-12-21T16:35 in the URL, or
      MIDTOWN.vanWezel.day.realNow('23:59:50' | ms | 'real') in the console; it runs on at 1× from the time given. Schedule mode
      reads it too. Time comes off Date.now() in the frame tick, never a timer. */
-const URC = { skew: 0, off: 0, holdOff: null, prevShow: NaN, prevRm: 0, why: '', day: null, mode: null, ready: false, last: 0, landing: 0, stall: 90, key: 'midtown-day-offset', saved: NaN, savedAt: 0, builtAt: 0, el: null, rc: null, s: '', acc: 1 };
-function urcReal() { return Date.now() + URC.skew; }
+// THE WORLD CLOCK (2026-12-21, J1 of the plan "Hamilton alongside"): the real clock is the page's, not the Understudy's. WCLK is the
+// game's time of day for every production setting (understudy, hamilton, none): real time (+ the ?clock= / realNow injection) +
+// ONE skip offset (WCLK.off, minutes), cleared at real midnight, kept for the day in localStorage (WCLK.key), the readout with its
+// note and "Back to real time", and the Skip to box. Its clients map it to their own curtains: THE UNDERSTUDY'S DAY (on its page,
+// urcTick below drives WCLK exactly as before: ready when its day can land, the show's own clock pulling the offset while it plays
+// or holds) and THEATRE 2'S EVENING (t2SharedOff: follows WCLK.off's jumps). With no Understudy loaded, wclkTick runs it: ready
+// from the page's `ready`, the kept offset loaded, the midnight clear. MIDTOWN.clock = { now, game, offset, skip(m), backToReal(),
+// realNow(x), state, list() }; MIDTOWN.vanWezel.day.clock / .realNow / .backToReal stay as aliases.
+const WCLK = { skew: 0, off: 0, holdOff: null, why: '', day: null, ready: false, last: 0, key: 'midtown-day-offset', saved: NaN, savedAt: 0, el: null, rc: null, s: '', acc: 1, events: [] };
+const URC = { prevShow: NaN, prevRm: 0, mode: null, landing: 0, stall: 90, builtAt: 0 };   // (the Understudy's own: the show-as-clock tracking, its mode, its landings)
+function wclkSched() { return VW_NATIVE && UDAY.mode === 'schedule'; }   // (the Understudy's schedule mode keeps its own real-time clock)
+function urcReal() { return Date.now() + WCLK.skew; }
 function urcDate(ms) { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function urcMin(ms) { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 60000; }
 function urcMod(m) { return ((m % 1440) + 1440) % 1440; }
 function urcClock(m) { const mm = Math.floor(urcMod(m) + 1e-9); return `${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`; }
 function urcNight0() { const L = undDayShowLen(); return undDayCurtainMin() + (L ? L.end / 60 : 76); }   // the night's start (undDayNowMin's own sum)
-function urcGame() { return URC.ready && UDAY.mode !== 'schedule' ? urcMin(urcReal()) + URC.off : undDayNowMin(); }   // the game's time of day, minutes (past 1440: tomorrow's)
+function urcGame() { return (WCLK.ready || !VW_NATIVE) && !wclkSched() ? urcMin(urcReal()) + WCLK.off : undDayNowMin(); }   // the game's time of day, minutes (past 1440: tomorrow's)
 function urcRealSet(v) {
-  if (v === null || v === '' || v === 'real') URC.skew = 0;
+  if (v === null || v === '' || v === 'real') WCLK.skew = 0;
   else if (v !== undefined) {
     let t = NaN;
     if (typeof v === 'number') t = v;
     else if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(String(v))) { const d = new Date(urcReal()), [h, m, s] = String(v).split(':').map(Number); d.setHours(h, m, s || 0, 0); t = d.getTime(); }
     else t = new Date(String(v)).getTime();
     if (!Number.isFinite(t)) return null;
-    URC.skew = t - Date.now();
+    WCLK.skew = t - Date.now();
   }
   return urcState();
 }
 { const q = /[?&]clock=([^&#]+)/.exec(location.search); if (q) urcRealSet(decodeURIComponent(q[1])); }
 if (VW_NATIVE && UDAY.mode !== 'schedule') UDAY.mb = UND_DAY.max;   // (until the evening can be placed: the building before anyone's call, the clock still)
 function urcLoad(day) {
-  try { const j = JSON.parse(localStorage.getItem(URC.key) || 'null'); if (j && j.date === day && Number.isFinite(j.off)) return j.off; if (j) localStorage.removeItem(URC.key); } catch (e) { /* no storage here */ }
+  try { const j = JSON.parse(localStorage.getItem(WCLK.key) || 'null'); if (j && j.date === day && Number.isFinite(j.off)) return j.off; if (j) localStorage.removeItem(WCLK.key); } catch (e) { /* no storage here */ }
   return 0;
 }
 function urcSave(force) {
-  const v = URC.holdOff !== null ? URC.holdOff : URC.off, now = Date.now();
-  if (!force && (Math.abs(v - URC.saved) < 0.05 || now - URC.savedAt < 5000)) return;
-  URC.saved = v; URC.savedAt = now;
-  try { if (Math.abs(v) < 1 / 120) localStorage.removeItem(URC.key); else localStorage.setItem(URC.key, JSON.stringify({ date: URC.day, off: +v.toFixed(4), why: URC.why })); } catch (e) { /* not remembered */ }
+  const v = WCLK.holdOff !== null ? WCLK.holdOff : WCLK.off, now = Date.now();
+  if (!force && (Math.abs(v - WCLK.saved) < 0.05 || now - WCLK.savedAt < 5000)) return;
+  WCLK.saved = v; WCLK.savedAt = now;
+  try { if (Math.abs(v) < 1 / 120) localStorage.removeItem(WCLK.key); else localStorage.setItem(WCLK.key, JSON.stringify({ date: WCLK.day, off: +v.toFixed(4), why: WCLK.why })); } catch (e) { /* not remembered */ }
 }
 function urcCanLand() {
   if (!UDAY.built || !SHW.d || !UND.d || !undDayShowLen() || !LX.ready) return false;
@@ -25230,54 +25245,54 @@ function urcLand(g, first) {
 function urcMark(m) {
   if (URC.landing || !VW_NATIVE) return;
   const now = urcReal();
-  if (!URC.ready) { URC.ready = true; URC.day = urcDate(now); URC.last = now; }   // (he skipped before the first landing: his moment stands)
-  URC.off = m - urcMin(now); URC.holdOff = null; URC.prevShow = NaN; URC.why = 'skip'; URC.mode = UDAY.mode; urcSave(true); URC.acc = 1;
+  if (!WCLK.ready) { WCLK.ready = true; WCLK.day = urcDate(now); WCLK.last = now; }   // (he skipped before the first landing: his moment stands)
+  WCLK.off = m - urcMin(now); WCLK.holdOff = null; URC.prevShow = NaN; WCLK.why = 'skip'; URC.mode = UDAY.mode; urcSave(true); WCLK.acc = 1;
 }
 function urcBack() {                                                 // "Back to real time"
-  URC.off = 0; URC.holdOff = null; URC.why = ''; urcSave(true); URC.acc = 1;
-  if (URC.ready && UDAY.mode !== 'schedule') { UDAY.rate = 1; urcLand(urcMin(urcReal())); undDayUI(true); }
+  WCLK.off = 0; WCLK.holdOff = null; WCLK.why = ''; urcSave(true); WCLK.acc = 1;
+  if (VW_NATIVE && WCLK.ready && UDAY.mode !== 'schedule') { UDAY.rate = 1; urcLand(urcMin(urcReal())); undDayUI(true); }   // (elsewhere the clients follow the jump: Theatre 2)
   return urcState();
 }
 // each frame (undDayTick, before the day's clocks move): → true when the real clock has set them (nothing to add off dt)
 function urcTick(dt) {
   const now = urcReal(), rm = urcMin(now), day = urcDate(now);
-  if (!URC.ready) {
-    if (UDAY.mode === 'schedule') { URC.ready = true; URC.day = day; URC.last = now; URC.mode = UDAY.mode; URC.off = 0; return false; }
+  if (!WCLK.ready) {
+    if (UDAY.mode === 'schedule') { WCLK.ready = true; WCLK.day = day; WCLK.last = now; URC.mode = UDAY.mode; WCLK.off = 0; return false; }
     if (!urcCanLand()) return true;
-    URC.ready = true; URC.day = day; URC.last = now; URC.off = urcLoad(day); URC.saved = URC.off; URC.why = URC.off ? 'skip' : '';
-    UDAY.rate = 1; urcLand(rm + URC.off, true);
-    console.info(`the day: real time ${urcClock(rm)}${URC.off ? `, kept skip ${URC.off > 0 ? '+' : ''}${URC.off.toFixed(1)} min → ${urcClock(rm + URC.off)}` : ''}`);
+    WCLK.ready = true; WCLK.day = day; WCLK.last = now; WCLK.off = urcLoad(day); WCLK.saved = WCLK.off; WCLK.why = WCLK.off ? 'skip' : '';
+    UDAY.rate = 1; urcLand(rm + WCLK.off, true);
+    console.info(`the day: real time ${urcClock(rm)}${WCLK.off ? `, kept skip ${WCLK.off > 0 ? '+' : ''}${WCLK.off.toFixed(1)} min → ${urcClock(rm + WCLK.off)}` : ''}`);
     return true;
   }
-  const gap = (now - URC.last) / 1000; URC.last = now;
-  if (day !== URC.day) {                                             // REAL MIDNIGHT: the skip is over
-    URC.day = day; URC.off = 0; URC.holdOff = null; URC.why = ''; urcSave(true); URC.acc = 1;
+  const gap = (now - WCLK.last) / 1000; WCLK.last = now;
+  if (day !== WCLK.day) {                                             // REAL MIDNIGHT: the skip is over
+    WCLK.day = day; WCLK.off = 0; WCLK.holdOff = null; WCLK.why = ''; urcSave(true); WCLK.acc = 1;
     if (UDAY.mode !== 'schedule') { UDAY.rate = 1; urcLand(rm); }
     console.info(`the day: real midnight (${day}) — the game's clock is the real clock again`);
     return true;
   }
   if (URC.mode !== UDAY.mode) {                                      // the schedule followed (real time) or left (the day lands on real time + offset)
     const was = URC.mode; URC.mode = UDAY.mode;
-    if (UDAY.mode === 'schedule') { URC.off = 0; URC.holdOff = null; URC.why = ''; urcSave(true); return false; }
-    if (was === 'schedule') { urcLand(rm + URC.off); return true; }
+    if (UDAY.mode === 'schedule') { WCLK.off = 0; WCLK.holdOff = null; WCLK.why = ''; urcSave(true); return false; }
+    if (was === 'schedule') { urcLand(rm + WCLK.off); return true; }
   }
   if (UDAY.mode === 'schedule') return false;                        // (schedule mode keeps its own real-time clock: undSchedTick)
   const after = UDAY.phase === 'after';
   // the show is the clock while it plays (his pause holds it) or holds at places for his GO: the offset takes what the show's clock
   // did against the real one frame to frame (not the difference itself: a landing's own rounding — the lead-ins, the interval's
   // countdown — is not a skip)
-  const showNow = !after && (undShowRunning() || undHolding()) ? undDayNowMin() : NaN, track = d => { if (Number.isFinite(URC.prevShow)) URC.off += (d - URC.prevShow) - (rm - URC.prevRm); URC.prevShow = d; URC.prevRm = rm; };
+  const showNow = !after && (undShowRunning() || undHolding()) ? undDayNowMin() : NaN, track = d => { if (Number.isFinite(URC.prevShow)) WCLK.off += (d - URC.prevShow) - (rm - URC.prevRm); URC.prevShow = d; URC.prevRm = rm; };
   if (!Number.isFinite(showNow)) URC.prevShow = NaN;
-  if (!after && undShowRunning()) { URC.holdOff = null; track(showNow); urcSave(); return false; }
+  if (!after && undShowRunning()) { WCLK.holdOff = null; track(showNow); urcSave(); return false; }
   if (!after && undHolding()) {                                      // at places, waiting for his GO: the game's clock stands at the curtain
-    if (URC.holdOff === null) URC.holdOff = URC.off;
-    if (gap > URC.stall) { URC.off = URC.holdOff; URC.holdOff = null; URC.prevShow = NaN; urcSave(true); urcLand(rm + URC.off); return true; }   // he was away (no frames): the evening as it would be
-    track(showNow); if (URC.off < URC.holdOff - 0.5) URC.why = 'held'; urcSave(); return true;
+    if (WCLK.holdOff === null) WCLK.holdOff = WCLK.off;
+    if (gap > URC.stall) { WCLK.off = WCLK.holdOff; WCLK.holdOff = null; URC.prevShow = NaN; urcSave(true); urcLand(rm + WCLK.off); return true; }   // he was away (no frames): the evening as it would be
+    track(showNow); if (WCLK.off < WCLK.holdOff - 0.5) WCLK.why = 'held'; urcSave(); return true;
   }
-  URC.holdOff = null;
-  if (gap > URC.stall) { urcLand(rm + URC.off); return true; }       // the frames stopped (a hidden tab): land where the clock is now
-  if (UDAY.rate !== 1) { URC.off += dt * (UDAY.rate - 1) / 60; if (URC.why !== 'skip') URC.why = 'speed'; }   // a faster (or paused) day: the time gained is part of the offset
-  const g = rm + URC.off, gn = urcMod(g), c = undDayCurtainMin(), n0 = urcNight0();
+  WCLK.holdOff = null;
+  if (gap > URC.stall) { urcLand(rm + WCLK.off); return true; }       // the frames stopped (a hidden tab): land where the clock is now
+  if (UDAY.rate !== 1) { WCLK.off += dt * (UDAY.rate - 1) / 60; if (WCLK.why !== 'skip') WCLK.why = 'speed'; }   // a faster (or paused) day: the time gained is part of the offset
+  const g = rm + WCLK.off, gn = urcMod(g), c = undDayCurtainMin(), n0 = urcNight0();
   if (after) {
     if (gn < c) { urcLand(g); urcSave(); return true; }             // the game's clock past its own midnight: the next morning (the dark building)
     UDAY.am = THREE.MathUtils.clamp(gn - n0, 0, UND_NIGHT.end);
@@ -25289,20 +25304,20 @@ function urcTick(dt) {
 }
 function urcState() {
   const r = urcReal(), g = urcGame();
-  return { real: `${urcDate(r)} ${urcClock(urcMin(r))}`, game: urcClock(g), gameMin: +g.toFixed(3), offMin: +URC.off.toFixed(3), holdOffMin: URC.holdOff === null ? null : +URC.holdOff.toFixed(3), injected: URC.skew !== 0, ready: URC.ready, mode: UDAY.mode, rate: UDAY.rate, note: urcNote() };
+  return { real: `${urcDate(r)} ${urcClock(urcMin(r))}`, game: urcClock(g), gameMin: +g.toFixed(3), offMin: +WCLK.off.toFixed(3), holdOffMin: WCLK.holdOff === null ? null : +WCLK.holdOff.toFixed(3), injected: WCLK.skew !== 0, ready: WCLK.ready, mode: VW_NATIVE ? UDAY.mode : 'world', rate: VW_NATIVE ? UDAY.rate : 1, note: urcNote() };
 }
 function urcNote() {
-  if (UDAY.mode === 'schedule') return 'following the schedule';
-  const o = URC.off, a = Math.abs(o); if (!URC.ready || a < 0.5) return 'real time';
+  if (wclkSched()) return 'following the schedule';
+  const o = WCLK.off, a = Math.abs(o); if (!WCLK.ready || a < 0.5) return 'real time';
   const n = Math.round(a), h = Math.floor(n / 60), m = n % 60, d = h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
-  return `${o > 0 ? `skipped ahead ${d}` : URC.why === 'skip' ? `skipped back ${d}` : URC.why === 'held' || undHolding() ? `held at places, ${d} behind real time` : `${d} behind real time`} · back to real time at midnight`;
+  return `${o > 0 ? `skipped ahead ${d}` : WCLK.why === 'skip' ? `skipped back ${d}` : WCLK.why === 'held' || undHolding() ? `held at places, ${d} behind real time` : `${d} behind real time`} · back to real time at midnight`;
 }
-// the readout: under the Skip to box (always there in the Van Wezel's production) and at the top of the Day panel
+// the readout: under the Skip to box (on every production setting: THE WORLD CLOCK) and at the top of the Day panel
 function urcUI(force) {
-  if (!URC.el) return;
-  const g = urcGame(), note = urcNote(), off = URC.ready && UDAY.mode !== 'schedule' && Math.abs(URC.off) >= 0.5, back = off && !undHolding();   // (no Back while the curtain holds for his GO: real time would start the show)
-  const s = `${urcClock(g)}|${note}|${off}|${back}`; if (!force && s === URC.s) return; URC.s = s;
-  for (const el of [URC.el, URC.rc]) { if (!el) continue; el.querySelector('.urc-t').textContent = urcClock(g); el.querySelector('.urc-n').textContent = note; el.querySelector('.urc-b').hidden = !back; el.classList.toggle('urc-off', off); }
+  if (!WCLK.el) return;
+  const g = urcGame(), note = urcNote(), off = WCLK.ready && !wclkSched() && Math.abs(WCLK.off) >= 0.5, back = off && !undHolding();   // (no Back while the curtain holds for his GO: real time would start the show)
+  const s = `${urcClock(g)}|${note}|${off}|${back}`; if (!force && s === WCLK.s) return; WCLK.s = s;
+  for (const el of [WCLK.el, WCLK.rc]) { if (!el) continue; el.querySelector('.urc-t').textContent = urcClock(g); el.querySelector('.urc-n').textContent = note; el.querySelector('.urc-b').hidden = !back; el.classList.toggle('urc-off', off); }
 }
 function urcBox(cls) {
   const el = document.createElement('div'); el.className = 'urc ' + (cls || ''); el.setAttribute('role', 'status');
@@ -25311,16 +25326,66 @@ function urcBox(cls) {
   el.querySelector('.urc-b').addEventListener('click', ev => { ev.stopPropagation(); urcBack(); urcUI(true); });
   return el;
 }
-if (VW_NATIVE) {
+// the injected real time (?clock= at load; day.realNow / clock.realNow in the console): the Understudy's day lands on it the same day
+function wclkRealNow(v) {
+  const r = urcRealSet(v);
+  if (r && v !== undefined && WCLK.ready && !wclkSched() && urcDate(urcReal()) === WCLK.day) { WCLK.last = urcReal(); if (VW_NATIVE) urcLand(urcMin(WCLK.last) + WCLK.off); }
+  WCLK.acc = 1; return r && urcState();
+}
+// a skip to minute m of the game's day (or 'HH:MM'): on the Understudy's page the Day panel's own jump (everyone lands), elsewhere the
+// offset alone (the clients follow the jump)
+function wclkSkip(m) {
+  if (typeof m === 'string' && /^\d{1,2}:\d{2}$/.test(m)) { const [h, mm] = m.split(':').map(Number); m = h * 60 + mm; }
+  if (!Number.isFinite(+m)) return null; m = +m;
+  if (VW_NATIVE) { if (!UDAY.built) return null; if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; } undDayJump(m); undDayUI(true); }
+  else { const now = urcReal(); if (!WCLK.ready) { WCLK.ready = true; WCLK.day = urcDate(now); WCLK.last = now; } WCLK.off = m - urcMin(now); WCLK.holdOff = null; WCLK.why = 'skip'; urcSave(true); }
+  WCLK.acc = 1; requestRender(); return urcState();
+}
+// each frame, with no Understudy loaded (on its page urcTick drives the clock): ready once the page is, the kept offset, real midnight
+function wclkTick() {
+  if (VW_NATIVE || !ready) return;
+  const now = urcReal(), day = urcDate(now), rm = urcMin(now);
+  if (!WCLK.ready) {
+    WCLK.ready = true; WCLK.day = day; WCLK.last = now; WCLK.off = urcLoad(day); WCLK.saved = WCLK.off; WCLK.why = WCLK.off ? 'skip' : ''; WCLK.acc = 1;
+    console.info(`the clock: real time ${urcClock(rm)}${WCLK.off ? `, kept skip ${WCLK.off > 0 ? '+' : ''}${WCLK.off.toFixed(1)} min → ${urcClock(rm + WCLK.off)}` : ''}`);
+    return;
+  }
+  WCLK.last = now;
+  if (day !== WCLK.day) {                                            // REAL MIDNIGHT: the skip is over
+    WCLK.day = day; WCLK.off = 0; WCLK.holdOff = null; WCLK.why = ''; urcSave(true); WCLK.acc = 1;
+    console.info(`the clock: real midnight (${day}) — the game's clock is the real clock again`);
+  } else if (WCLK.off) urcSave();
+}
+// the Skip to box's moments with no Understudy loaded: each house's events, from its clients (WCLK.events: () → [{ g, name, m }])
+function wclkList() {
+  const out = []; for (const f of WCLK.events) { try { out.push(...f()); } catch (e) { /* a house not ready: none of its moments */ } }
+  return out;
+}
+WCLK.events.push(() => {                                             // THEATRE 2'S EVENING: today's performances (by the game's own date)
+  if (!T2S.ok) return [];
+  const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), L = d ? d.len / 60 : 32, g = urcGame(), dow = new Date(urcReal() + (g - urcMin(urcReal())) * 60000).getDay(), perfs = t2Perfs(dow), out = [];
+  for (const C of perfs) {
+    const grp = `Theatre 2 · ${THEATRE2.name}${perfs.length > 1 ? ' · ' + urcClock(C) : ''}`;
+    out.push({ g: grp, name: 'House opens', m: C - T2_DAY.open }, { g: grp, name: 'Curtain up', m: C }, { g: grp, name: 'Show ends', m: C + L }, { g: grp, name: 'House lights out', m: C + L + T2_DAY.after });
+  }
+  return out;
+});
+const CLOCK_API = {
+  get now() { return urcClock(urcGame()); }, get game() { return +urcGame().toFixed(3); }, get offset() { return +WCLK.off.toFixed(3); },
+  get state() { return urcState(); }, skip: wclkSkip, backToReal: () => { const r = urcBack(); urcUI(true); return r; }, realNow: wclkRealNow,
+  list: () => (VW_NATIVE ? uskList() : wclkList()).map(e => ({ group: e.g, name: e.name, at: undDayClock(e.m) })), get raw() { return WCLK; }
+};
+{
   const st = document.createElement('style');
   st.textContent = '.urc { font: 11px var(--mono); color: #cfc9d4; background: rgba(13,12,15,.85); padding: 4px 8px; border-radius: 4px; margin-top: 4px; max-width: 290px; } .urc-t { font-weight: 600; color: #eee; font-variant-numeric: tabular-nums; } .urc.urc-off .urc-n { color: #f2d27a; } .urc-b { font-size: 11px; padding: 1px 6px; margin-left: 4px; } .urc-b[hidden] { display: none; } #vw-day .urc { max-width: none; margin: 4px 0 2px; padding: 0; background: none; }';
   document.head.append(st);
-  URC.el = urcBox('urc-usk'); URC.el.id = 'usk-clock'; USK.btn.after(URC.el);
+  WCLK.el = urcBox('urc-usk'); WCLK.el.id = 'usk-clock'; USK.btn.after(WCLK.el);
   { const lxPanelTickURC = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickURC(dt);
-    if (UDAY.el && !URC.rc) { URC.rc = urcBox('urc-day'); UDAY.el.querySelector('.ud-t').parentNode.insertBefore(URC.rc, UDAY.el.querySelector('.ud-c')); URC.s = ''; }
-    const D = window.MIDTOWN && MIDTOWN.vanWezel && MIDTOWN.vanWezel.day;
-    if (D && !D.realNow) { D.realNow = v => { const r = urcRealSet(v); if (r && v !== undefined && URC.ready && UDAY.mode !== 'schedule' && urcDate(urcReal()) === URC.day) { URC.last = urcReal(); urcLand(urcMin(URC.last) + URC.off); } URC.acc = 1; return r && urcState(); }; D.backToReal = urcBack; Object.defineProperty(D, 'clock', { get: urcState, configurable: true }); Object.defineProperty(D, 'now', { get: () => urcClock(urcGame()), configurable: true }); }
-    URC.acc += dt; if (URC.acc >= 0.5) { URC.acc = 0; urcUI(); } return a; }; }
+    wclkTick();
+    if (VW_NATIVE && UDAY.el && !WCLK.rc) { WCLK.rc = urcBox('urc-day'); UDAY.el.querySelector('.ud-t').parentNode.insertBefore(WCLK.rc, UDAY.el.querySelector('.ud-c')); WCLK.s = ''; }
+    const D = VW_NATIVE && window.MIDTOWN && MIDTOWN.vanWezel && MIDTOWN.vanWezel.day;
+    if (D && !D.realNow) { D.realNow = wclkRealNow; D.backToReal = urcBack; Object.defineProperty(D, 'clock', { get: urcState, configurable: true }); Object.defineProperty(D, 'now', { get: () => urcClock(urcGame()), configurable: true }); }
+    WCLK.acc += dt; if (WCLK.acc >= 0.5) { WCLK.acc = 0; urcUI(); } return a; }; }
 }
 // THROUGH WALLS AND FURNITURE (2026-12-20, the open item: "some people walk in straight lines through walls/furniture, and bar staff
 // walk through the bar counter"): every straight run of every walk (level ones: a stair's flight is its own floor), at knee and
@@ -33032,7 +33097,7 @@ const SOUND_API = {
    group and calls: states open, closing(k), night, lamp, caught, alive, dawn(k), bows; pieces train/trainOn, bearHead(k), …).
    Without it (not in this copy yet) a STAND-IN records the calls and shows nothing.
    THE CLOCK. Theatre 2's time of day is the computer's own (THE REAL CLOCK) plus Theatre 2's offset, T2S.off (minutes): the
-   shared skip (URC.off) is followed when it JUMPS (a skip, Back to real time, real midnight: a change over T2_DAY.jump min in a
+   shared skip (WCLK.off, THE WORLD CLOCK) is followed when it JUMPS (a skip, Back to real time, real midnight: a change over T2_DAY.jump min in a
    frame), not when it drifts (the Van Wezel's held curtain is the Van Wezel's). Curtain 19:00 every day and 13:00 on Saturday
    and Sunday (T2_DAY); the house opens 30 min before (the set as the show starts, the train running), the show, the house
    lights up for 15 min after, then dark (the ghost light). While the show is the clock — playing (the recording's own clock,
@@ -33183,7 +33248,7 @@ function t2Phase(ms, d = T2S.d) {
 function t2Times(C, d = T2S.d) { if (C === null || C === undefined) return null; const L = d ? d.len / 60 : 32; return { houseOpen: urcClock(C - T2_DAY.open), curtain: urcClock(C), end: urcClock(C + L), houseLightsOut: urcClock(C + L + T2_DAY.after) }; }
 // the curtain a Play or a seek outside a show starts: the next performance today, else the day's last
 function t2RefCurtain(ms) { const gm = urcMin(ms), perfs = t2Perfs(new Date(ms).getDay()); return perfs.find(C => C + (T2S.d ? T2S.d.len / 60 : 32) > gm) ?? perfs[perfs.length - 1]; }
-function t2SharedOff() { return typeof URC !== 'undefined' && URC.ready && UDAY.mode !== 'schedule' ? URC.off : 0; }
+function t2SharedOff() { return typeof WCLK !== 'undefined' && WCLK.ready && !wclkSched() ? WCLK.off : 0; }   // (THE WORLD CLOCK)
 // each frame: the clock (cheap arithmetic, loaded or not), and — loaded — the stage and the sound
 function t2Tick(dt) {
   if (!T2S.ok) return false;
@@ -33192,7 +33257,7 @@ function t2Tick(dt) {
   const real = urcReal(), day = urcDate(real), sh = t2SharedOff();
   if (!T2S.day) T2S.day = day;
   if (day !== T2S.day) { T2S.day = day; T2S.off = 0; T2S.hold = false; T2S.paused = false; T2S.urcOff = sh; T2S.dirty = true; }   // REAL MIDNIGHT: the skip is over (THE REAL CLOCK)
-  if (!Number.isFinite(T2S.urcOff)) T2S.urcOff = sh;
+  if (!Number.isFinite(T2S.urcOff)) T2S.urcOff = 0;               // (from real time: a kept skip the world clock loads is a jump followed, whichever ticks first — THE WORLD CLOCK)
   const jump = sh - T2S.urcOff; T2S.urcOff = sh;
   if (Math.abs(jump) > T2_DAY.jump) { T2S.off += jump; T2S.hold = false; T2S.paused = false; T2S.dirty = true; }   // the shared skip, followed
   const rm = urcMin(real);
