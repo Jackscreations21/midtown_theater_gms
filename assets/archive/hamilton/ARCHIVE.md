@@ -45,16 +45,29 @@ and leaves `hamilton` exactly as it was:
 | `?production=hamilton` | The archive's arrangement, unchanged: the production runs in house 1's frame, house 1 is emptied (HOUSE 1 EMPTY) and it is seen as the mirror on the Van Wezel's stage, the Van Wezel dressed for it, its opening fitted, its lift down as the pit, the band walking into that pit, the prompt desk and the grandMA3's screens there. Checked after this change: every check's result, the 62 files it asks for, and two views (VW Hamilton, house 1's back of house) the same as `main`. |
 | `?production=hamilton-h1` | Hamilton native in house 1: the set, the rig (313 units) and the lighting engine on house 1's stage, the company with its blocking, costumes and dance, the followspots from house 1's booth, the band in house 1's own pit, the booth's operators and the stage manager's desk in house 1, Jack's three pieces on the set. Nothing of it in the Van Wezel (no mirror, no dressing, no fitted opening, no pit, no "VW Hamilton" view; the Van Wezel's crew, audience and applause do not answer it). The Understudy is not loaded at all (no request under `assets/understudy/` or `assets/audio/understudy/`). The marquees: MIDTOWN · HAMILTON, the Van Wezel · THE UNDERSTUDY, Theatre 2 · its own. In the code: `PRODUCTIONS['hamilton-h1']` (house: 'house1') and `H1_NATIVE`. |
 
-It plays from the Show panel as Hamilton always did. It has no day or real-clock evening yet (later jobs of the plan); the
-houses' timetable (`MIDTOWN.houses`, THE HOUSES' TIMETABLE) already says where its evening would be at any time, from
+It plays from the Show panel as Hamilton always did, and **its evening follows the game's clock** (J7, banner HOUSE 1'S EVENING
+in `midtown.html`; `MIDTOWN.house1`): curtain 20:00 every day and 14:30 on Saturday and Sunday too; the house open 30 minutes
+before (the preset at the top, house lights up); the King George announcement, Act One, a timed 15-minute interval (Act Two
+starts by itself unless the prompt desk is calling the show), Act Two, the bows and the exit music; the house lights up for
+15 minutes; then dark with house 1's ghost light. With Jack in house 1 as the clock reaches a curtain it holds at places (house
+to half) until his Play or GO, and the evening runs that much late, as the Van Wezel's does; otherwise — the page opened late, a
+crossing, a skip, walking in from the lobby — it is where the clock says, playing. `?production=hamilton` never follows the clock.
+The houses' timetable (`MIDTOWN.houses`, THE HOUSES' TIMETABLE) says where its evening would be at any time, from
 `hamilton-timing.json` in this folder (46 tracks, their lengths and starts, the announcement and the exit music's lengths;
 made by `tools/houses-timing.py` from `hamilton-show.json` — run it again if the show file changes; `--check` says whether
 it is up to date).
 
-**The music rules are unchanged on both keys:** Jack's own one-file album at `assets/audio/hamilton-soundtrack.mp3` if it is on
-the machine (git-ignored by `assets/audio/*`; **never commit it**), else the file he picked in the browser (its handle kept in
-the browser's storage), else the official YouTube uploads. A copy of the site without his file logs one 404 for it and YouTube
-plays (headless Chrome: YouTube error 150, "This video is unavailable" — a silent clock).
+**The music** (the same order on both keys): Jack's own one-file album at `assets/audio/hamilton-soundtrack.mp3` if it is on
+the machine (git-ignored by `assets/audio/*`; **never commit it**, nor anything under `assets/audio/local/`), else the file he
+picked in the browser (its handle kept in the browser's storage), else the official YouTube uploads (the internet, a first click,
+possibly adverts), else a silent clock. The seek table and the loudness envelope in `hamilton-show.json` and
+`hamilton-soundtrack-env.u8` belong to HIS copy: they are used only with his file. `?production=hamilton` is exactly as it was:
+a copy without his file logs one 404 for it. **`hamilton-h1` (J8) looks for it by the folder's listing instead** (no request for a
+missing file, so no 404; on GitHub Pages nothing is asked at all), says in the Show panel's top line where the music comes from
+(with "Use my own album file…" beside it), is heard only in house 1 (its stalls, stage and booth; a half-second fade at its doors;
+silent in the lobby, Theatre 2, backstage and the street), and when the browser holds the sound after a reload it runs on its
+clock silently and starts the music at the clock's second on the first click. Headless Chrome's YouTube refuses the embed (error
+150): a silent clock, and the panel says so.
 
 ## Live again on the Midtown side: the plain page (2026-12-21, J6 "the sides")
 
@@ -69,9 +82,9 @@ that side nothing in this folder is fetched (nor the soundtrack). `MIDTOWN.porta
 - The keys of the table above are unchanged, and are now the fixed pages for testing: `?production=hamilton` (the archived,
   mirrored arrangement, exactly as it was), `?production=hamilton-h1`, `?production=understudy`, `?production=none`. An
   explicit key turns the portal off.
-- **The music rules are as above.** A visitor to the public site without Jack's album gets the YouTube fallback (one 404 for
-  `assets/audio/hamilton-soundtrack.mp3` in the console; headless Chrome's YouTube refuses the embed: a silent clock). **Never
-  commit the album** (`assets/audio/*` is git-ignored).
+- **The music rules are as above.** A visitor to the public site without Jack's album gets the YouTube fallback (no request for
+  `assets/audio/hamilton-soundtrack.mp3` on Pages; headless Chrome's YouTube refuses the embed: a silent clock). **Never commit
+  the album** (`assets/audio/*` is git-ignored).
 - To make every load the archive's arrangement again (no sides): `PRODUCTION_KEY = 'hamilton'`; `null` is the bare page.
 
 ## What the switch turns off

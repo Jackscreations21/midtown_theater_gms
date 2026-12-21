@@ -10,6 +10,10 @@
   crossing into the Van Wezel (on foot, or a view marked ↗) reloads it with THE UNDERSTUDY (next) behind a "Walking over…" card,
   and back. The other side's show is a clock only (THE HOUSES' TIMETABLE). ?production=understudy | hamilton-h1 | hamilton |
   none is a fixed page (the portal off): what follows describes each as it was.
+  HOUSE 1'S EVENING (2026-12-21; banner HOUSE 1'S EVENING, MIDTOWN.house1): on 'hamilton-h1' Hamilton runs on the game's
+  clock — curtain 20:00, and 14:30 on Saturday and Sunday; the house open 30 min before; held at places for his GO when he is in
+  house 1 at the curtain, else where the clock says; a timed 15-minute interval; dark with the ghost light after — and is heard
+  only in house 1 (HOUSE 1'S SOUND: his album file found without a 404, else his picked file, else YouTube, else silent).
   THE UNDERSTUDY IS THE PRODUCTION (2026-12-19; PRODUCTION_KEY = 'understudy'): Jack's own musical, on the Van Wezel's stage
   only — house 1 is as with no production. Its evening (THE UNDERSTUDY'S EVENING: house music, Act One, a 15 minute
   intermission, Act Two; assets/understudy-show.json), its light and air (THE UNDERSTUDY'S LIGHT / AIR), its company and
@@ -4569,7 +4573,10 @@ async function showLoad(urls = {}) {
     exmStop(); EXM.d = exTr ? { url: ex.url, ti: exTr.i, at: +ex.at || 0 } : null; EXM.el = null; if (EXM.d) exmEl();
     const st = SHW.st = show.soundtrack || null;
     if (st && st.url && SHW.d.tracks.every(t => t.file !== null)) {
-      try { const r = await fetch(st.url, { method: 'HEAD', cache: 'no-cache' }); if (r.ok) SHW.sound = { url: st.url, seek: st.seek && Array.isArray(st.seek.toc) && st.seek.toc.length === 100 && +st.seek.cell > 0 ? st.seek : null, env: st.envelope && st.envelope.url ? st.envelope : null }; } catch (e) { /* not here: YouTube, then silence */ }
+      let here = false;
+      if (H1E.on) here = await h1SoundHere(st.url);           // HOUSE 1'S EVENING (J8): the folder's listing, no request for a file that is not there; on Pages none at all
+      else try { const r = await fetch(st.url, { method: 'HEAD', cache: 'no-cache' }); here = r.ok; } catch (e) { /* not here: YouTube, then silence */ }
+      if (here) SHW.sound = { url: st.url, seek: st.seek && Array.isArray(st.seek.toc) && st.seek.toc.length === 100 && +st.seek.cell > 0 ? st.seek : null, env: st.envelope && st.envelope.url ? st.envelope : null };
     }
     if (!SHW.sound && st && st.url) await showLocalSound(false);   // not on the server (Pages): his own copy off this disk, if remembered and allowed
     SHW.ti = 0; SHW.lt = -SHW.d.tracks[0].pre; SHW.next = 0; SHW.cue = -1; SHW.ch.clear(); SHW.ut.clear();
@@ -4940,13 +4947,14 @@ function annStart() {
     A.addEventListener('ended', () => { if (ANN.on) { ANN.on = false; showUI(true); } });
     A.addEventListener('error', () => annFail(A.error));
   }
-  ANN.el.volume = SHW.vol; ANN.el.currentTime = 0;
+  ANN.el.volume = SHW.vol * h1Gate(); ANN.el.currentTime = 0; H1E.annT = 0; H1E.annBlocked = false;   // (h1Gate: heard only in house 1 — HOUSE 1'S EVENING)
   ANN.on = true;
   return true;
 }
 function annFail(e) {
   if (e && e.name === 'AbortError') return;                  // a pause interrupted play(): not a failure
   if (!ANN.on) return;
+  if (e && e.name === 'NotAllowedError' && H1E.on) { H1E.annT = ANN.el && ANN.el.readyState >= 1 ? ANN.el.currentTime : H1E.annT; h1Blocked(false); H1E.annBlocked = true; return; }   // HOUSE 1'S EVENING: held by the browser — it runs its length on the clock, silent, until a click
   ANN.on = false; console.warn('show: the announcement could not play — the show runs on', (e && (e.message || e.name)) || '');
   showUI(true);
 }
@@ -4964,8 +4972,8 @@ function exmTick() {
   const X = A || exmEl(), dur = Number.isFinite(X.duration) ? X.duration : Infinity;
   if (p >= dur || (X.ended && p > dur - 5)) return;           // over: the house as it is
   if (X.readyState >= 1 && Math.abs(X.currentTime - p) > (X.paused ? 0.5 : 1.5)) X.currentTime = p;
-  X.volume = SHW.vol; if (X.playbackRate !== SHW.rate) showRateApply();
-  if (X.paused) X.play().catch(e => { if (e && e.name !== 'AbortError') console.warn('show: the exit music could not play —', e.message || e.name); });
+  X.volume = SHW.vol * h1Gate(); if (X.playbackRate !== SHW.rate) showRateApply();
+  if (X.paused && !H1E.exmBlocked) X.play().catch(e => { if (e && e.name === 'NotAllowedError' && H1E.on) { h1Blocked(false); H1E.exmBlocked = true; return; } if (e && e.name !== 'AbortError') console.warn('show: the exit music could not play —', e.message || e.name); });   // (HOUSE 1'S EVENING: held by the browser, it waits for the click instead of asking every frame)
 }
 function exmEl() {                                          // made when the show loads, so its length is known before the bows
   const E = EXM.el = new Audio(); E.preload = 'metadata'; E.src = EXM.d.url;
@@ -5007,7 +5015,7 @@ function showTick(dt, silent = false) {
     const tr = SHW.d.tracks, A = SHW.A;
     if (SHW.audioOn && !silent && A && !SHW.gap && A === SHW.stA) { showSoundTick(); if (SHW.hold || !SHW.playing) { showUI(false); return true; } }   // the interval: showHold put the clock ON the next track's start — firing to it now would take its first cue (Jack saw What'd I Miss's look at the hold)
     else if (SHW.audioOn && !silent && A && !SHW.gap) {
-      if (A.readyState >= 1 && SHW.audioWant === null && !A.seeking) SHW.lt = Math.min(A.currentTime, tr[SHW.ti].len - 1e-3);
+      if (A.readyState >= 1 && SHW.audioWant === null && !A.seeking && !(H1E.on && A === SHW.yt && A.paused)) SHW.lt = Math.min(A.currentTime, tr[SHW.ti].len - 1e-3);   // (HOUSE 1'S EVENING: a player not playing yet answers 0 — its clock runs on without it)
     } else {                                                 // the silent clock — and a lead-in or a tail with audio (FQ)
       const was = SHW.lt;
       SHW.lt += dt;
@@ -5107,6 +5115,7 @@ function sndEnv() {
 }
 async function sndStart(A) {
   if (SND.ctx || !window.AudioContext || !A) return;
+  if (H1E.on && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;   // (HOUSE 1'S EVENING: a landing plays before any click; the tap is made on the click that lets the sound play)
   try {
     const ctx = SND.ctx = new AudioContext();
     await ctx.resume();
@@ -5325,6 +5334,8 @@ function showYT() {
 }
 function showAudioFail(e) {
   if (e && e.name === 'AbortError') return;                  // a src change interrupted play(): not a failure
+  if (e && e.name === 'NotAllowedError' && H1E.on) { h1Blocked(true); return; }   // HOUSE 1'S EVENING: held by the browser until a click — the show runs on its clock, silent, meanwhile
+  if (H1E.on && SHW.yt && /YouTube error/.test((e && e.message) || '')) H1E.ytErr = { vid: SHW.yt.vid, note: e.message };   // (and a video that refuses is not asked again every frame)
   SHW.audioOn = false; SHW.audioNote = `audio could not play (${(e && (e.message || e.name)) || 'error'}) — silent clock`;
   console.warn('show: ' + SHW.audioNote); showUI(true);
 }
@@ -5481,10 +5492,16 @@ function showBuildPanel() {
   for (const inp of [fin, din]) inp.addEventListener('change', () => { if (inp.files && inp.files.length) showMatchFiles(inp.files); inp.value = ''; });
   E.local.addEventListener('click', () => { showLocalSound(true); });
   E.lin.addEventListener('change', () => { const f = E.lin.files && E.lin.files[0]; if (f) showUseLocalFile(f, null); E.lin.value = ''; });
-  E.vol.addEventListener('input', () => { SHW.vol = +E.vol.value; showAudioEl().volume = SHW.vol; if (SHW.yt) SHW.yt.volume = SHW.vol; if (SHW.stA) SHW.stA.volume = SHW.vol; if (ANN.el) ANN.el.volume = SHW.vol; if (EXM.el) EXM.el.volume = SHW.vol; });
+  E.vol.addEventListener('input', () => { SHW.vol = +E.vol.value; const v = SHW.vol * h1Gate(); showAudioEl().volume = v; if (SHW.yt) SHW.yt.volume = v; if (SHW.stA) SHW.stA.volume = v; if (ANN.el) ANN.el.volume = v; if (EXM.el) EXM.el.volume = v; });   // (h1Gate: house 1's level, 1 elsewhere — HOUSE 1'S EVENING)
   q('.sh-ytin').addEventListener('change', e => { SHW.ytOn = e.target.checked; if (SHW.on) showTrackAudio(); showUI(true); });
   E.tracks.addEventListener('click', e => { const d = e.target.closest('[data-t]'); if (d) showSeek(+d.dataset.t, 0); });
   E.cues.addEventListener('click', e => { const d = e.target.closest('[data-c]'); if (d && SHW.d) showGotoCue(SHW.d.cues[+d.dataset.c]); });
+  if (H1E.on) {                                              // HOUSE 1'S EVENING (J8): where the music comes from, in plain words, and his own copy one click away
+    const src = E.src = document.createElement('div'); src.className = 'note sh-src'; src.innerHTML = '<span></span> <button type="button" class="sh-src-b" hidden></button>';
+    E.srcB = src.querySelector('button'); E.srcB.title = 'Your own one-file copy of the cast album, played from this computer and remembered in this browser (nothing is uploaded)';
+    E.srcB.addEventListener('click', () => { showLocalSound(true); });
+    q('.sh-head').after(src);
+  }
   if (SHW_URLS.playlist) {                                   // a playlist has its own recordings: no album to load, no YouTube, no cues yet
     q('.sh-files').closest('.row').hidden = true; q('.sh-ytin').closest('label').hidden = true;
     if (UND.d || (PRODUCTION && PRODUCTION.key === 'understudy')) {          // THE CLOSING SONGS: his own two files, from his disk, remembered (never uploaded)
@@ -5585,7 +5602,8 @@ function showUI(force) {
   E.stop.disabled = !SHW.on;
   if (E.slow) E.slow.setAttribute('aria-pressed', String(SHW.rate !== 1));
   const f = SHW.files.get(SHW.ti);
-  if (E.local) { E.local.hidden = !SHW.st || !!SHW.sound; E.local.textContent = SHW.localHandle ? 'Use your soundtrack file (one click to allow)' : 'Use your soundtrack file…'; }
+  if (E.src) { const q = h1SrcLine(); if (E.src.firstChild.textContent !== q.t) E.src.firstChild.textContent = q.t; E.srcB.hidden = !q.b; if (q.b && E.srcB.textContent !== q.b) E.srcB.textContent = q.b; }   // HOUSE 1'S EVENING: the music's source
+  if (E.local) { E.local.hidden = !SHW.st || !!SHW.sound || !!E.src; E.local.textContent = SHW.localHandle ? 'Use your soundtrack file (one click to allow)' : 'Use your soundtrack file…'; }
   E.audio.textContent = SHW.audioNote || (!f && SHW.sound ? (SHW.sound.note || (SHW.sound.local ? `the album: your soundtrack file (${SHW.sound.name}, from this computer)` : `the album: your soundtrack file (${SHW.sound.url})`)) : !f && SHW.audioOn && SHW.A === SHW.yt ? `the album from YouTube${SHW.yt.ready ? '' : ' (loading the player…)'}` : !SHW.files.size ? (SHW.ytOn ? 'the album from YouTube when the show plays' : 'no audio — silent clock') : f ? `${SHW.files.size} / ${D.tracks.length} tracks have audio · ${SHW.audioOn ? 'playing' : 'ready'}: ${f.name}` : `${SHW.files.size} / ${D.tracks.length} tracks have audio · this one none — silent clock`);
   if (UND.d) E.audio.textContent = SHW.audioNote || undAudioNote(f);
   if (E.cpick) { const n = UCL.songs.filter(s => s.ok).length; E.cpick.textContent = n === 2 ? 'Choose my two closing songs again…' : UCL.handles && UCL.handles.length ? 'Use my two closing songs (one click to allow)' : 'Choose my two closing songs…'; E.cnote.textContent = n ? ` ${UCL.songs.filter(s => s.ok).map(s => s.title + (s.url ? '' : ' (loading…)')).join(' · ')}` : ' not chosen: the show ends after the bows, with no encore'; const miss = UCL.done && !uclTail().on; if (E.chint) E.chint.hidden = !miss; if (E.cnow) E.cnow.hidden = !(miss && undAtEnd()); }   // THE CLOSING SONGS
@@ -13011,7 +13029,7 @@ function rumbleAt(ti, lt) {
 }
 // The frame's call (riding lxPanelTick): the size now. → true while it shakes (the page draws)
 function rumbleTick() {
-  RUMBLE.k = RUMBLE.on && SHW.on && SHW.playing && !SHW.gap ? rumbleAt(SHW.ti, SHW.lt) : 0;
+  RUMBLE.k = RUMBLE.on && SHW.on && SHW.playing && !SHW.gap ? rumbleAt(SHW.ti, SHW.lt) * h1Gate() : 0;   // (h1Gate: felt only in house 1 on its own page — HOUSE 1'S EVENING)
   return RUMBLE.k > 0.002;
 }
 { const lxPanelTickR = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickR(dt); return rumbleTick() || a; }; }
@@ -25508,7 +25526,8 @@ if (VW_NATIVE) document.addEventListener('visibilitychange', () => { if (documen
   });
   document.addEventListener('pointerdown', e => { if (USK.open && !USK.el.contains(e.target)) uskOpen(false); }, true);
   { const lxPanelTickUSK = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickUSK(dt);
-    const uh = undHolding(), hold = uh || h1Holding(); if (USK.note.hidden === hold) USK.note.hidden = !hold;   // (house 1's curtain held for him too: HOUSE 1'S EVENING)
+    const uh = undHolding(), hold = uh || h1Holding(), msg = hold ? 'Standing by — start the show from the Show panel' : h1ClickNote();   // (house 1's curtain held for him too, or its sound held by the browser: HOUSE 1'S EVENING)
+    if (msg && USK.note.textContent !== msg) USK.note.textContent = msg; if (USK.note.hidden === !!msg) USK.note.hidden = !msg;
     if (USK.held && !uh && undShowRunning()) { DOORS_API.all(/^Van Wezel stalls/, false); if (vwAud && vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); }   // his GO: the house doors shut behind the last in
     USK.held = uh;
     USK.acc += dt; if (USK.acc >= 0.5) { USK.acc = 0; uskLabel(); } return a; }; }
@@ -32776,7 +32795,9 @@ const JTL_API = {
    In the lobby, backstage and on the street neither show is heard (but Theatre 2's sound, once routed through its sound of the
    place, leaks muffled through its own house doors to the lobby and its stage door backstage: THEATRE 2'S EVENING, t2SndTarget). The levels multiply what was there: the Show panel's
    volume, practice mode, Voices and Rumble are untouched. (Not gated: the stage manager's spoken lines, which are the
-   headset's and the God mic's; house 1's Hamilton, archived: it is heard everywhere as before.)
+   headset's and the God mic's; house 1's Hamilton on the archive's own page, ?production=hamilton: it is heard everywhere as
+   before.) House 1's Hamilton on its own page (?production=hamilton-h1, THE SIDES' Midtown side) takes house 1's level: HOUSE 1'S
+   SOUND, in HOUSE 1'S EVENING.
    MIDTOWN.building = { where, levels, houses, at(x, y, z), check() }. */
 const BLD = { where: null, fade: 0.5, lv: { vw: 0, h1: 0, t2: 0 }, init: false, under: false,
   houses: {
@@ -32821,15 +32842,15 @@ function bldCheck() {
     ['Broadway', [20, 2.5, -30], 'street'], ['the Van Wezel street doors, outside', [77, 2.5, -60], 'street'],
   ];
   for (const [name, [x, y, z], want] of S) {
-    const w = bldWhere(x, y, z), tg = bldTargets(w, y), heard = [tg.vw ? `Van Wezel ${tg.vw}` : '', tg.t2 ? `Theatre 2 ${tg.t2}` : ''].filter(Boolean).join(', ') || 'neither show';
+    const w = bldWhere(x, y, z), tg = bldTargets(w, y), heard = [tg.vw ? `Van Wezel ${tg.vw}` : '', tg.h1 ? `house 1 ${tg.h1}` : '', tg.t2 ? `Theatre 2 ${tg.t2}` : ''].filter(Boolean).join(', ') || 'no show';
     const okHouse = w === want || (want === 'street' && w !== 'vw' && w !== 't2' && w !== 'h1');
-    const okSound = (tg.vw > 0) === (w === 'vw') && (tg.t2 > 0) === (w === 't2') && !(tg.vw > 0 && tg.t2 > 0);
+    const okSound = (tg.vw > 0) === (w === 'vw') && (tg.h1 > 0) === (w === 'h1') && (tg.t2 > 0) === (w === 't2') && (tg.vw > 0) + (tg.h1 > 0) + (tg.t2 > 0) <= 1;   // (house 1: its Hamilton on its own page, HOUSE 1'S SOUND)
     if (!okHouse || !okSound) fails.push(`${name}: ${w}, ${heard} (wanted ${want})`);
     rows.push(`${name} → ${w}: ${heard}`);
   }
   const lv = { vw: 0, h1: 0, t2: 0 }, tg = bldTargets('t2', 2), q = bldStep(lv, tg, BLD.fade / 4).t2, h = bldStep(lv, tg, BLD.fade / 4).t2, f = bldStep(lv, tg, BLD.fade).t2;
   if (!(Math.abs(q - 0.25) < 1e-6 && Math.abs(h - 0.5) < 1e-6 && f === 1)) fails.push(`the fade: ${q}, ${h}, ${f} (wanted 0.25, 0.5, 1)`);
-  const s = `building: ${fails.length ? 'FAIL' : 'PASS'} — ${S.length} places, each production heard only in its house (a ${BLD.fade} s fade at the doors); now ${BLD.where} (Van Wezel ${BLD.lv.vw.toFixed(2)}, Theatre 2 ${BLD.lv.t2.toFixed(2)})${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
+  const s = `building: ${fails.length ? 'FAIL' : 'PASS'} — ${S.length} places, each production heard only in its house (a ${BLD.fade} s fade at the doors); now ${BLD.where} (Van Wezel ${BLD.lv.vw.toFixed(2)}, house 1 ${BLD.lv.h1.toFixed(2)}, Theatre 2 ${BLD.lv.t2.toFixed(2)})${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
   (fails.length ? console.warn : console.info)(s);
   return { pass: !fails.length, fails, rows, summary: s };
 }
@@ -33564,10 +33585,21 @@ function h1Run(dt, gapW, rm) {
     if (owed > 0.05 && SHW.playing && !SHW.hold && !ANN.on && !music) showTick(owed * SHW.rate);
     // THE MUSIC NOT RUNNING YET (the album's file still being read, YouTube's player still coming): the clock runs on in silence and
     // the music is asked for at the clock's second when it can play (audioWant; the player's want) — a landing never waits for it
-    if (SHW.playing && !SHW.hold && !ANN.on && music && (A === SHW.stA ? !A.src || A.readyState < 1 : A === SHW.yt ? !SHW.yt.ready : A.readyState < 1)) {
+    if (SHW.playing && !SHW.hold && !ANN.on && music && (A === SHW.stA ? !A.src || A.readyState < 1 : A === SHW.yt ? !SHW.yt.ready || SHW.yt.state !== 1 : A.readyState < 1)) {
       const tr = D.tracks[SHW.ti], step = (dt + owed) * SHW.rate;
       if (SHW.lt + step < tr.len - 0.05) { SHW.lt += step; if (A === SHW.yt) SHW.yt.want = SHW.lt; else SHW.audioWant = A === SHW.stA ? tr.file + SHW.lt : SHW.lt; showFireTo(showT()); }
     }
+    if (ANN.on && H1E.annBlocked && SHW.playing) {           // the announcement held by the browser: its length run on the clock, silent (h1Unblock plays it from there)
+      H1E.annT += dt + owed; const len = ANN.el && Number.isFinite(ANN.el.duration) ? ANN.el.duration : L.announce;
+      if (H1E.annT >= len) { ANN.on = false; H1E.annBlocked = false; showUI(true); }
+    }
+    if (SHW.playing && !SHW.hold && !ANN.on && music && A === SHW.yt && SHW.yt.ready && SHW.yt.state !== 1) {   // YouTube's player not playing: held by autoplay (no error: the video just sits), still buffering, or refusing
+      H1E.wait += dt; H1E.ytLt = SHW.lt;
+      if (H1E.ytErr && H1E.ytErr.vid === SHW.yt.vid) { SHW.audioOn = false; SHW.audioNote = `audio could not play (${H1E.ytErr.note}) — silent clock`; showUI(true); }   // (a video that refused: silent on the clock till the next song)
+      else if ((navigator.userActivation && !navigator.userActivation.hasBeenActive) || H1E.wait > 4) h1Blocked(true);
+    } else if (A === SHW.yt && SHW.yt && SHW.yt.state === 1 && H1E.wait > 0.3 && Number.isFinite(H1E.ytLt)) {   // it came in late: put it on the clock's second (it began where it was asked to, seconds ago)
+      const tr = D.tracks[SHW.ti], at = Math.min(H1E.ytLt, tr.len - 0.05); SHW.lt = at; SHW.yt.currentTime = at; H1E.wait = 0; H1E.ytLt = NaN;
+    } else if (!SHW.yt || A !== SHW.yt || SHW.yt.state === 1) H1E.wait = 0;
     if (SHW.hold && nx && nx.hold) {                         // THE INTERVAL: timed here; Act Two by itself at its end (the desk calling the show: his GO)
       if (H1E.left === null) H1E.left = L.interval; else H1E.left = Math.max(0, H1E.left - dt - owed);
       if (H1E.left <= 0 && !SM.engaged) { showPause(false); H1E.left = null; }
@@ -33599,6 +33631,7 @@ function h1Run(dt, gapW, rm) {
 }
 function h1Tick(dt) {
   if (window.MIDTOWN && !MIDTOWN.house1) MIDTOWN.house1 = HOUSE1_API;
+  if (H1E.on && ready) h1Sound();                           // (J8: heard only in house 1)
   if (!H1E.on || !ready || !WCLK.ready || !SHW.d || SHW.loading || !LX.ready) return false;
   const nowW = performance.now(), gapW = H1E.wall ? (nowW - H1E.wall) / 1000 : 0; H1E.wall = nowW;
   const real = urcReal(), rm = urcMin(real);
@@ -33621,8 +33654,74 @@ function h1Now() {
   return '';
 }
 { const lxPanelTickH1 = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickH1(dt); let b = false; try { b = h1Tick(dt); } catch (e) { if (!H1E.failed) { H1E.failed = true; console.error("house 1: its evening failed —", e); } } return a || b; }; }
+/* ---- HOUSE 1'S SOUND (J8, 2026-12-21; Jack: "you can only hear the music of the theater your in")
+   THE GATE: on house 1's own page the show — his album file (SHW.stA), his track files (SHW.fileA), YouTube's player, the
+   announcement, the exit music — is heard only in house 1 (THE BUILDING's 'h1': its stalls, its stage, its booth over the lobby),
+   at the Show panel's volume × bldLevel('h1'), eased over BLD.fade (half a second at its doors): nothing of it in the lobby,
+   Theatre 2, backstage or the street, and the Van Wezel's page does not load it. The music keeps playing at 0 outside (the music is
+   the show's clock: pausing it would stop the evening). THE RUMBLE's shake is felt only in house 1 too. NOT ROUTED through THE
+   SOUND OF THE PLACE: the album's element already belongs to THE SOUND TAP (createMediaElementSource in its own AudioContext, the
+   one an element may have), and YouTube's player is a cross-origin iframe Web Audio cannot reach — the gate is the elements' and the
+   player's own volume. No muffled leak through the doors (Theatre 2's is its graph's).
+   THE SOUNDTRACK, in this order: (1) his own one-file album at assets/audio/hamilton-soundtrack.mp3 when this computer's copy of the
+   page has it (git-ignored, NEVER committed), found by the folder's listing (python's http.server; walked down from assets/, so a
+   missing file is never asked for and logs no 404; a server with no listings gets one HEAD; on *.github.io nothing is asked);
+   (2) else the file he chose before, its handle remembered in IndexedDB (THE SOUNDTRACK FROM HIS OWN DISK; one click to allow it
+   again when the browser asks); (3) else the official uploads on YouTube (the internet, a first click, and adverts); (4) YouTube
+   not reachable or refusing: the show runs silent on its clock and the panel says why. The seek table and the loudness envelope
+   are his copy's: used only with his file (1, 2). The Show panel's top line says which, in plain words, with "Use my own album
+   file…" beside it.
+   THE BROWSER'S HOLD: a page opened, landed late or reached through the portal has had no click, and the browser refuses to play
+   sound: the show runs on its clock in silence (the announcement its length), "Click anywhere to hear house 1's show" shows under
+   the Skip box while he is in house 1, and the first click or key starts the music at the clock's second. */
+function h1Gate() { return H1E.on ? bldLevel('h1') : 1; }
+function h1Sound() {
+  const lv = bldLevel('h1'), v = THREE.MathUtils.clamp((SHW.vol ?? 1) * lv, 0, 1); H1E.lv = lv;
+  for (const X of [SHW.stA, SHW.fileA, ANN.el, EXM.el]) if (X && (Math.abs(X.volume - v) > 0.002 || (!v && X.volume))) X.volume = v;
+  if (SHW.yt && (Math.abs(SHW.yt.vol - v) > 0.01 || (!v && SHW.yt.vol))) SHW.yt.volume = v;
+}
+async function h1SoundHere(url) {
+  if (/\.github\.io$/i.test(location.hostname)) { H1E.probe = 'on GitHub Pages: not looked for (it is never published)'; return false; }
+  const k = url.lastIndexOf('/'), dir = url.slice(0, k + 1), name = url.slice(k + 1), names = await t2List(dir);
+  if (names) { const ok = names.includes(name); H1E.probe = `${dir}'s listing: ${ok ? 'there' : 'not there'}`; return ok; }
+  try { const ok = (await fetch(url, { method: 'HEAD', cache: 'no-cache' })).ok; H1E.probe = `one HEAD (this server lists no folders): ${ok ? 'there' : 'not there'}`; return ok; } catch (e) { H1E.probe = 'one HEAD: no answer'; return false; }
+}
+function h1Blocked(music) {
+  if (!H1E.blocked && !H1E.annBlocked && !H1E.exmBlocked) console.info("house 1: the browser wants a click before it plays sound — the show runs on its clock, and the music comes in at the clock's second on the next click or key");
+  if (music) { H1E.blocked = true; SHW.audioOn = false; H1E.wait = 0; for (const X of [SHW.stA, SHW.fileA, SHW.yt]) if (X && !X.paused) X.pause(); }
+  showUI(true);
+}
+function h1Unblock() {
+  if (!H1E.on) return;
+  if (H1E.annBlocked && ANN.on && ANN.el) { try { ANN.el.currentTime = H1E.annT; } catch (e) { /* from where it can */ } ANN.el.play().then(() => { H1E.annBlocked = false; showUI(true); }, () => { /* the next click */ }); }
+  if (H1E.exmBlocked) { H1E.exmBlocked = false; exmTick(); }   // (the exit music at its second, if it is its time)
+  if (H1E.blocked) { H1E.blocked = false; H1E.wait = 0; if (SHW.on && SHW.d) showTrackAudio(); showUI(true); }   // (inside the gesture: the music at the clock's second, the tap made)
+}
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, h1Unblock, true);
+function h1ClickNote() { return H1E.on && (H1E.blocked || H1E.annBlocked || H1E.exmBlocked) && SHW.playing && bldLevel('h1') > 0.01 ? "Click anywhere to hear house 1's show — the browser holds the sound until you do" : ''; }
+// the music's source, for the panel: { src: local | picked | picked-ask | youtube | none, t (the line), b (the button's words, '' none) }
+function h1SrcLine() {
+  const yt = SHW.yt, ytErr = /YouTube error[^)]*/.exec(SHW.audioNote || '') || (H1E.ytErr && yt && H1E.ytErr.vid === yt.vid ? [H1E.ytErr.note] : null), ytOut = !!(yt && yt.failed);
+  let src, t, b = 'Use my own album file…';
+  if (SHW.sound && !SHW.sound.local) { src = 'local'; t = `Music: your own album file on this computer (${SHW.sound.url}).`; b = ''; }
+  else if (SHW.sound) { src = 'picked'; t = `Music: the album file you chose (${SHW.sound.name})${SHW.sound.handle ? ', remembered in this browser' : ', for this visit'}.`; b = 'Choose a different file…'; }
+  else if (SHW.localHandle) { src = 'picked-ask'; t = 'Music: the album file you chose before is remembered — the browser wants one click to let the game read it again.'; b = 'Use my album file'; }
+  else if (!SHW.ytOn) { src = 'none'; t = 'No music: playing the album from YouTube is switched off below, and there is no album file on this computer — the show runs silent, on its clock.'; }
+  else if (ytOut || ytErr) { src = 'none'; t = `No music: ${ytOut ? 'YouTube could not be reached (is the internet on?)' : `YouTube would not play this song (${ytErr[0]})`} — the show runs silent, on its clock. Your own copy of the album would play from this computer instead.`; }
+  else { src = 'youtube'; t = 'Music: the official cast album on YouTube — it needs the internet, the first Play needs a click, and YouTube may show adverts. There is no album file on this computer: choose your own copy to play it from your disk instead.'; }
+  if (H1E.blocked || H1E.annBlocked || H1E.exmBlocked) t = 'The browser is holding the sound until you click: click anywhere to hear it. ' + t;
+  return { src, t, b };
+}
+function h1SoundState() {
+  const q = h1SrcLine(), D = SHW.d, tr = D ? D.tracks[SHW.ti] : null, A = SHW.A;
+  const mt = !tr || !A || !SHW.audioOn || SHW.gap || !(A.readyState >= 1) ? null : A === SHW.stA ? (+A.currentTime || 0) + SHW.soundOff - tr.file : +A.currentTime || 0;   // where the music is in the track
+  return { source: q.src, line: q.t, probe: H1E.probe || null, where: BLD.where, level: +bldLevel('h1').toFixed(3), panelVolume: SHW.vol, blocked: H1E.blocked, announcementBlocked: H1E.annBlocked, exitMusicBlocked: !!H1E.exmBlocked,
+    music: !SHW.audioOn || !A ? 'silent' : A === SHW.stA ? 'his album file' : A === SHW.yt ? 'YouTube' : A === SHW.fileA ? 'his track files' : '?', playing: !!(A && !A.paused && SHW.audioOn),
+    musicAt: mt !== null ? +mt.toFixed(2) : null, showAt: tr ? +SHW.lt.toFixed(2) : null, drift: mt !== null && tr ? +(mt - SHW.lt).toFixed(2) : null,
+    volumes: { album: SHW.stA ? +SHW.stA.volume.toFixed(3) : null, tracks: SHW.fileA ? +SHW.fileA.volume.toFixed(3) : null, youtube: SHW.yt ? +SHW.yt.vol.toFixed(3) : null, announcement: ANN.el ? +ANN.el.volume.toFixed(3) : null, exit: EXM.el ? +EXM.el.volume.toFixed(3) : null }, note: SHW.audioNote || null };
+}
 const HOUSE1_API = {
-  get state() { return h1State(); }, land: why => h1Land(why || 'by hand'), check: opts => h1Check(opts), spec: H1E,
+  get state() { return h1State(); }, get sound() { return h1SoundState(); }, land: why => h1Land(why || 'by hand'), check: opts => h1Check(opts), spec: H1E,
   // the day: the timetable's moments (the hooks J9–J11 will hang the crew, the company's arrival, the checks and an audience off) and
   // its people (none on the clock yet)
   get day() { const H = HOUSES.h1; return { moments: HOUSES_API.moments('h1'), people: H1E.people, calls: Object.assign({}, H.calls), curtain: urcClock(H.curtain), matinee: urcClock(H.matinee), matineeDays: 'Saturday and Sunday', interval: (hsLine('h1') || {}).interval, after: H.after, note: 'nobody on the clock yet: the crew, the company arriving, the checks and an audience are J9–J11' }; },
