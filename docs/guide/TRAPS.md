@@ -2818,3 +2818,26 @@ include the place a failure would show — the corridor behind the house, not on
 - **A flown piece's keys spread over its whole slot fly it at a crawl.** Every fly run in the changeover was keyed across its
   slot (13.5 m in 60–120 s: 0.12–0.23 m/s). `api.flyRuns` in scenery.js re-keys each run to a real fly speed (peak 0.8–1.2 m/s)
   where it was in the order — out leaves when it did, in lands when it did — so seeks stay pure.
+
+## From the encore (2026-12-21; the owner: "bows then the cast plays wizards in winter then they go off and christmass eve thing plays")
+
+- **Everything that "looks" at the moment reads `UND.d.items[SHW.ti]` and `SHW.lt`.** The rock layer (undLightTick), the air's
+  look (uairLookNow), its hits and effects (undAir, undFxDraw), the LED walls and the kits all asked the clock's item for its
+  keyframes, beat and effects, so a stretch inside an item's open tail (the encore, after the last scene) could not have a look of
+  its own. They now ask `uclItemNow()` (the clock's item, or the encore's 'ucl-wiz' / the going home's 'ucl-home' with their own
+  seconds). A new reader of the item's look must go through it too, or it will show the bows' look in the middle of the encore.
+- **Cues of your own on top of the engine's go through showFireTo and showSeekT, never the frame.** The encore's light (UCL_LX) is
+  compiled by the engine's own `showCompile` into acts, fired from `showFireTo` (play, the silent clock, `showAdvance`, a catch-up)
+  and merged in `showSeekT` before its snap. Fired from the tick instead, `show.check()`'s silent advance and a seek would differ.
+  An engine cue that would fight them (the production's "House up" at +104) is skipped in `showFire` by a flag on its acts.
+- **Many bodies sent to one point at once pop as each disappears there.** The walk-off first sent everyone on a side to THE NIGHT's
+  one wing point together; `undAvoid` pushed each body aside from the one beside it, and when that one reached the point and went
+  `off` the push vanished in a frame: 23 jumps of 5–10 m/s. They now go in single file, nearest first, 0.55 s apart (more than
+  UND_AVOID at the walking speed). Find these with a 30 Hz sweep of `actors.und.at(T)` measuring each body's step, as before.
+- **A rAF stall test must queue the callbacks and replay them.** Replacing `requestAnimationFrame` with `() => 0` drops the
+  page's pending frame and its render loop never starts again (everything after reads a frozen clock). Push the callbacks into a
+  list and hand them to the real `requestAnimationFrame` when the stall ends.
+- **`lx.check()` (69 / 73), `vanWezel.check()` (route) and `vanWezel.day.check()` (4–7 runs through something) FAIL once the day
+  is in THE NIGHT** — the same on main 4cd16d8 (checked in this round). Run the checks on a fresh load, or before the night.
+- **`?production=hamilton`: `show.check()` is `pass: false` on main 4cd16d8 too** (seek-equivalence passes; it is the archive's
+  channels without units). Not this round's; recorded so the next one does not chase it as new.

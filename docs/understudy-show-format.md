@@ -87,17 +87,31 @@ item's `seconds`. The first item of Act Two carries the engine's act break ("Int
   `assets/audio/local/` (`und-closing-1-sarajevo.mp3`, `und-closing-2-wizards.mp3`) on his own server. The folder is looked
   for once at load through `assets/audio/`'s listing (python's http.server), so a missing file is never requested (no 404);
   on `*.github.io` nothing is requested at all. Found files are read whole into Blobs.
-  - **Sarajevo is a hold:** 2.5 s after the last item ends (`UCL_AT.hold`: the "One more" look, the company in the scene's
-    last picture, before the blackout at +3) the show's clock stops while the song plays; its end lets the clock go on, so the
-    blackout, the bows (from +8), their lights, people and applause follow exactly as before. The applause waits for the song.
-  - **Wizards rides the clock** from 96 s after the last item ends (`UCL_AT.wiz`, the "Curtain" cue, after the full company's
-    bow), so a seek lands in it. The house starts to go home on its first note (the stalls and street doors open), and the
-    night after the show starts 2 s after its last note (`UCL_AT.after`) instead of 17 s after the last item.
-  - Pause, Stop, a seek, the volume, where the camera stands and slow motion (Wizards only; the hold plays at 1×) are followed
-    every frame (`uclSync`); a song that will not load or play is given up after 20 s with one warning, and the evening goes
-    on. The Day panel's clock and Skip-to times include the songs' real lengths.
-  - Without them, nothing plays and the end is as before (`undClosingCues()` is still called once as the last item ends).
-  - Console: `MIDTOWN.show.closing` (state), `.closingAt(sec)` (into the hold at a second of the song), `.pickClosing()`.
+  - **The end with them (2026-12-21, the owner: "bows then the cast plays wizards in winter then they go off and christmass
+    eve thing plays", "maek house light come on after wizards in winter").** Everything rides the show's own clock, the last
+    item's open tail; nothing holds it. In seconds after the last item ends (`uclTail()`):
+    - 0 … +101: the last picture, the blackout and the bows exactly as without the songs (their lights, people, applause).
+    - +101 (`UCL_AT.wiz`): **the encore.** The company perform "Wizards in Winter" to the recording (3:06): the band at their
+      instruments as in One More Encore (Tiny back on the drum riser), Dot front and centre on guitar, the rest where the bows
+      left them, a routine per body and section on the recording's beat (148.3 bpm from 1.30 s, measured off the file; the big
+      hits at 52.4, 99.95 and 148.9 s; the last chord at 182.45 s), the house seated. Its own light (ice blues and whites,
+      sweeping movers, the blinders bumped on the hits, lasers, snow over the house), then a short blackout.
+    - Its end (+286.8): the company wave and walk off into the wings in single file; the **house lights come up over 3 s**; the
+      house stands and applauds.
+    - +289.8 (`UCL_AT.gap` after it): **going home.** "Christmas Eve/Sarajevo 12/24" (3:23) plays, the audience start to leave on
+      its first note (the stalls and street doors opened), the empty stage in a soft warm wash with the curtain up.
+    - Its end + 2 s (+495.0, `UCL_AT.after`): **the night** (`undNightEnd`). The Day panel, the Skip-to box ("Encore: Wizards in
+      Winter", "Going home") and schedule mode count these real lengths.
+    With only Wizards: the same with no going-home music (the night 22 s after the encore). With only Sarajevo: the company
+    wave and go off at +101 and it plays at +104.
+  - The recordings play at the clock's place, and while one plays the clock is drawn to it (a drift over 1 s re-seats the
+    recording instead), so the encore's moves stay on the beat. Pause, Stop, a seek, slow motion, the volume, where the camera
+    stands and a hidden tab (walked forward when it comes back) are all followed every frame (`uclSync`). A song that will not
+    play stays silent with one warning; the evening keeps its shape.
+  - Without them the end is exactly as before (the house going home and the night at +17), and the Show panel and the HUD say
+    so with a **"Choose my two closing songs…"** button beside the line; the Show panel also has a one-line hint at its top.
+  - Console: `MIDTOWN.show.closing` (state: the songs, the shape, the encore's cues, the element), `.closingAt('wiz' | 'sar', s)`
+    (a seek into either), `.pickClosing()`.
 - **Checks:** `await MIDTOWN.show.evenCheck()` (items against tracks, sums, every file answers); `MIDTOWN.show.evening` is the
   live state (phase, item, recording time, house music, intermission, place).
 - **Lighting cues** are not part of this file. A cue list in THE SHOW's format (`docs/archive/hamilton/hamilton-cues-format.md`)
