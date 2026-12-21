@@ -34653,6 +34653,11 @@ function h1DayDress(c, id) {
 // ---- each frame
 const h1V = new THREE.Vector3(), h1Cam = new THREE.Vector3();
 function h1DayNow() { const ms = Number.isFinite(H1D.over) ? H1D.over : hsNowMs(); return { ms, dow: new Date(ms).getDay(), d: urcMin(ms) * 60 }; }   // (H1D.over: the check's own time)
+// WHO IS SEEN FROM WHERE (THE BUILDING's places; the booth over the lobby is house 1's): from house 1 its stage, wings, pit and booth; from
+// backstage the stage and the lane through the door; from the lobby the lobby, the booth and Broadway through the doors; outside, the
+// lane, Broadway and the lobby through its glass
+const H1_SEES = { h1: ['h1'], backstage: ['backstage', 'h1', 'street'], lobby: ['lobby', 'h1', 'street'], street: ['street', 'lobby', 'backstage'] };
+function h1DayZone(x, y, z) { if (z < -14.6 && z > -17.9 && y > 1.9 && Math.abs(x) < 3.4) return 'h1'; const w = bldWhere(x, y, z); return w === 'h1' || w === 'backstage' || w === 'lobby' ? w : 'street'; }
 // the company on stage: her day body only while her actor is off, at her side's wing spot in the look of the moment (THE SHOW)
 function h1ShowPose(c, seg) {
   const a = c.actor, p = a && a.obj && a.obj.userData.pose;
@@ -34663,7 +34668,7 @@ function h1ShowPose(c, seg) {
   return true;
 }
 function h1DayPose(d, D, dt = 0) {
-  const cam = camera.position, inBlock = cam.x > -14 && cam.x < 32 && cam.z > -40 && cam.z < 36, pres = H1D.present;
+  const cam = camera.position, inBlock = cam.x > -14 && cam.x < 32 && cam.z > -40 && cam.z < 36, pres = H1D.present, camZ = h1DayZone(cam.x, cam.y, cam.z), sees = H1_SEES[camZ] || H1_SEES.street;
   pres.spot.fill(false); pres.desk.fill(false); pres.pit.clear();
   let carry = null;
   for (const c of H1D.people) {
@@ -34675,7 +34680,7 @@ function h1DayPose(d, D, dt = 0) {
     if (hand) { if (hand[0] === 'spot') pres.spot[hand[1]] = true; else if (hand[0] === 'desk') pres.desk[hand[1]] = true; else pres.pit.add(hand[1]); }
     c.at = [h1P.x, h1P.y, h1P.z]; c.in = o.visible && !(s && s.gone);
     if (s && s.carry && s.pts && d < s.t1) carry = { x: h1P.x, y: h1P.y, z: h1P.z, yaw: h1P.yaw };
-    const draw = vis && inBlock && cam.distanceToSquared(h1V.set(h1P.x, h1P.y, h1P.z)) < 60 * 60;
+    const draw = vis && inBlock && cam.distanceToSquared(h1V.set(h1P.x, h1P.y, h1P.z)) < 60 * 60 && sees.includes(h1DayZone(h1P.x, h1P.y + 1.2, h1P.z));   // (only who can be seen from where the camera is: from the house, not the rooms behind the stage — the lag measured 21 ms at the back of the house with all of them drawn)
     if (c.g.visible !== draw) c.g.visible = draw;
     if (!draw) continue;
     h1DayDress(c, H1D.rehearsing ? c.look || c.work || c.street : h1LookAt(c, d, D));
