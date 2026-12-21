@@ -4115,6 +4115,32 @@ function build(THREE, opts) {
     return bad.filter(function (s, i) { return bad.indexOf(s) === i; });
   }
 
+  /* ---- THE FLIES AT A FLY'S SPEED (2026-12-20, the owner: "all the flys move very slow on the changover"). Every flown piece's
+     run in or out (a stretch of its track that is mostly up and down, on a piece the fly crew work) was spread over its whole
+     slot of the changeover: 13.5 m in 60–80 s, a banner's in minutes. Each such run now takes 1.5 × its travel ÷ FLY_PEAK s (the
+     smooth start-and-stop's peak at FLY_PEAK m/s: a truss 0.8, a cloth or a banner 1.2, the rest 1.0), at its place in the
+     order: a run OUT leaves when it did and is out sooner (then holds); a run IN waits (holding out) and lands when it did, so the
+     deck under it has been cleared by then as before. A pure function of the interval's seconds still (keys only: seek-safe).
+     api.flyRuns: [{ id, dist, before: [s, avg m/s, peak m/s], after: [...] }] */
+  var FLY_PEAK = function (id) { return /truss/.test(id) ? 0.8 : /banner|cloth|drape|header|stencil|scrim|sign|curtain/.test(id) ? 1.2 : 1.0; };
+  api.flyRuns = [];
+  TRACKS.forEach(function (tr) {
+    var flown = (tr.who || []).some(function (w) { return /^fly/.test(w); }) || /flown|batten/i.test(tr.how || '');
+    if (!flown) return;
+    var ks = tr.keys;
+    for (var i = 0; i < ks.length - 1; i++) {
+      var a = ks[i], b = ks[i + 1], dy = Math.abs(b.p[1] - a.p[1]), dh = Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2]), dur = b.t - a.t;
+      if (dy < 1 || dh > dy || !(dur > 0)) continue;
+      var want = 1.5 * dy / FLY_PEAK(tr.id); if (dur <= want * 1.05) continue;
+      var hold = {}; for (var q in (b.p[1] > a.p[1] ? b : a)) hold[q] = (b.p[1] > a.p[1] ? b : a)[q];
+      hold.p = hold.p.slice(); hold.r = hold.r.slice();
+      if (b.p[1] > a.p[1]) { hold.t = a.t + want; ks.splice(i + 1, 0, hold); }     // out: gone at its start, out sooner, holds out
+      else { hold = {}; for (var q2 in a) hold[q2] = a[q2]; hold.p = a.p.slice(); hold.r = a.r.slice(); hold.t = b.t - want; ks.splice(i + 1, 0, hold); }   // in: holds out, comes in to land when it did
+      api.flyRuns.push({ id: tr.id, dist: +dy.toFixed(2), before: [+dur.toFixed(1), +(dy / dur).toFixed(3), +(1.5 * dy / dur).toFixed(3)], after: [+want.toFixed(1), +(dy / want).toFixed(3), FLY_PEAK(tr.id)] });
+      i++;                                                                     // (past the hold just added)
+    }
+  });
+
   // ---- one more merge: every piece that never moves joins one group a zone (stage, house), so its meshes merge across
   //      pieces by material (the draw-call budget).  The house's rules are checked on them first and kept.
   var MOVES = { zamboni: 1, 'truss-a': 1, 'truss-b': 1, lectern: 1, 'hd-proptable': 1, 'hd-pit-tape': 1, 'hd-bakesale': 1, 'penalty-box': 1 }, staticIds = [];   // (the pit's own furniture rides the lift: LIFTX)
