@@ -10878,6 +10878,7 @@ function actLimbs(a, p, o, T) {
   if (VW_NATIVE && o.visible && RIG.parts && o.userData.body.userData.parts && p.dance) { undLook(a, o, p, T); undBreath(a, o, p, T); }   // THE SECOND PASS: A (eyeline), F (breath)
   if (VW_NATIVE) undKits(a, o, p, T);                      // THE SECOND PASS: E (her props in hand)
   if (LIFE.on && RIG.parts) { lifeActorFace(a, o, p, T); lifeActorHands(a, o, p); }   // THE PEOPLE, LIFELIKE: her face (blinks, gaze, singing, the scene's mood) and her fingers on what she holds
+  else if (H1_NATIVE && SMOOTH.d && RIG.parts && a.skinMesh) lifeActorFace(a, o, p, T);   // (HAMILTON IN HOUSE 1, J5: the smooth head has no sculpted features — the faces' shell, blinking and looking about; no song table here, so the mouth stays closed)
 }
 function actTick(dt, force = false) {
   if (!ACT.ready) return false;
