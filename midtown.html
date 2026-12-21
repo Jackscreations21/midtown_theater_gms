@@ -452,6 +452,26 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   <div id="load"><div><span id="loadtxt">Loading the house…</span><div id="bar"><i></i></div></div></div>
 </div>
 
+<script>
+/* THE START-UP's count of what is still coming (2026-12-21, the load pass): every same-origin fetch and image in flight, so the
+   loading screen can stay up, honestly, until the production's files are in and built (THE START-UP, after THE LAG PASS). Audio is
+   left out (an evening's songs stream in as they are wanted); other sites (fonts, the CDN, YouTube) too. Counting only. */
+(() => {
+  const L = window.MT_LOADS = { n: 0, done: 0, wait: new Map() };
+  const ours = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && x.origin === location.origin && !/\.(mp3|m4a|ogg|wav)$/i.test(x.pathname) && !/\/audio\//.test(x.pathname); } catch (e) { return false; } };
+  // a fetch is done when its body is in: its resource-timing entry (a cached one has one too); a failed one at its rejection
+  const end = u => { const k = L.wait.get(u) || 0; if (k <= 0) return; if (k === 1) L.wait.delete(u); else L.wait.set(u, k - 1); L.n--; L.done++; };
+  try { performance.setResourceTimingBufferSize(4000); new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.initiatorType === 'fetch') end(e.name); }).observe({ type: 'resource' }); } catch (e) {}
+  const f0 = window.fetch;
+  window.fetch = function (r, o) { const u = typeof r === 'string' ? r : r && r.url; if (!ours(u)) return f0.apply(this, arguments);
+    const abs = new URL(u, location.href).href; L.n++; L.wait.set(abs, (L.wait.get(abs) || 0) + 1);
+    const p = f0.apply(this, arguments); p.catch(() => end(abs)); return p; };
+  const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) {
+    if (ours(v)) { L.n++; let k = false; const end = () => { if (k) return; k = true; L.n--; L.done++; this.removeEventListener('load', end); this.removeEventListener('error', end); }; this.addEventListener('load', end); this.addEventListener('error', end); }
+    d.set.call(this, v); } });
+})();
+</script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -844,13 +864,22 @@ function buildCollider() {
   const T = new Float32Array(n * 9), Y0 = new Float32Array(n), Y1 = new Float32Array(n), X = new Float32Array(n * 4), G = new Uint8Array(n);
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   let k = 0, xmin = Infinity, xmax = -Infinity, zmin = Infinity, zmax = -Infinity, ghosts = 0;
+  // (the load pass: the grid is built several times while the page comes in — 0.2 to 1.1 s each, mostly here and in `span`'s
+  // closures. The same numbers, faster: a plain position array is read directly and the matrix applied inline, exactly as
+  // Vector3.applyMatrix4 does it (the divide by w included); anything else — interleaved, normalised — as before)
+  const xf = (v, A, i, e) => { const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
+    v.x = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w; v.y = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w; v.z = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w; };
   for (const o of meshes) {
     const g = o.geometry, pos = g.attributes.position, idx = g.index ? g.index.array : null, m = idx ? idx.length : pos.count, gh = meshes.ghost.has(o);
+    const flat = !pos.isInterleavedBufferAttribute && !pos.normalized && pos.itemSize === 3 ? pos.array : null, e = o.matrixWorld.elements;
     for (let t = 0; t + 2 < m; t += 3) {
       if (gh) { G[k] = 1; ghosts++; }
-      a.fromBufferAttribute(pos, idx ? idx[t] : t).applyMatrix4(o.matrixWorld);
-      b.fromBufferAttribute(pos, idx ? idx[t + 1] : t + 1).applyMatrix4(o.matrixWorld);
-      c.fromBufferAttribute(pos, idx ? idx[t + 2] : t + 2).applyMatrix4(o.matrixWorld);
+      if (flat) { xf(a, flat, idx ? idx[t] : t, e); xf(b, flat, idx ? idx[t + 1] : t + 1, e); xf(c, flat, idx ? idx[t + 2] : t + 2, e); }
+      else {
+        a.fromBufferAttribute(pos, idx ? idx[t] : t).applyMatrix4(o.matrixWorld);
+        b.fromBufferAttribute(pos, idx ? idx[t + 1] : t + 1).applyMatrix4(o.matrixWorld);
+        c.fromBufferAttribute(pos, idx ? idx[t + 2] : t + 2).applyMatrix4(o.matrixWorld);
+      }
       const o9 = k * 9;
       T[o9] = a.x; T[o9 + 1] = a.y; T[o9 + 2] = a.z;
       T[o9 + 3] = b.x - a.x; T[o9 + 4] = b.y - a.y; T[o9 + 5] = b.z - a.z;
@@ -866,14 +895,19 @@ function buildCollider() {
   col.x0 = xmin - 0.01; col.z0 = zmin - 0.01;
   col.nx = Math.max(1, Math.floor((xmax - col.x0) / C) + 2); col.nz = Math.max(1, Math.floor((zmax - col.z0) / C) + 2);
   const cells = col.nx * col.nz, cnt = new Uint32Array(cells + 1);
-  const span = (t, f) => {                                    // every cell triangle t's x/z box touches
+  // every cell triangle t's x/z box touches, counted then filled (the same cells in the same order as before; loops, not a
+  // closure a triangle)
+  const nx = col.nx;
+  for (let t = 0; t < k; t++) {
     const i0 = cellI(X[t * 4] - 1e-4), i1 = cellI(X[t * 4 + 1] + 1e-4), j0 = cellJ(X[t * 4 + 2] - 1e-4), j1 = cellJ(X[t * 4 + 3] + 1e-4);
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f(j * col.nx + i);
-  };
-  for (let t = 0; t < k; t++) span(t, ci => cnt[ci + 1]++);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) cnt[j * nx + i + 1]++;
+  }
   for (let ci = 0; ci < cells; ci++) cnt[ci + 1] += cnt[ci];
   const fill = cnt.slice(0, cells), list = new Uint32Array(cnt[cells]);
-  for (let t = 0; t < k; t++) span(t, ci => { list[fill[ci]++] = t; });
+  for (let t = 0; t < k; t++) {
+    const i0 = cellI(X[t * 4] - 1e-4), i1 = cellI(X[t * 4 + 1] + 1e-4), j0 = cellJ(X[t * 4 + 2] - 1e-4), j1 = cellJ(X[t * 4 + 3] + 1e-4);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) list[fill[j * nx + i]++] = t;
+  }
   Object.assign(col, { n: k, T, Y0, Y1, ghost: G, ghosts, start: cnt, list, stamp: new Uint32Array(k), query: 0, meshes: meshes.length, stale: false });
   col.ms = performance.now() - t0;
   console.info(`walk: collision grid — ${k} triangles from ${meshes.length} meshes, ${col.nx} × ${col.nz} cells of ${C} m (${list.length} entries), built in ${col.ms.toFixed(0)} ms`);
@@ -7159,25 +7193,27 @@ void main(){ float t = uT; float x = (aSeed.x - 0.5) * 30.0, z = -2.0 - aSeed.y 
 }
 // ---- THE GLOW: the finished frame's bright parts, quarter size, blurred twice, added back (display space; ~0.3 ms on the RTX)
 const UBLOOM = { tex: null, a: null, b: null, scene: null, cam: null, mat: {}, quad: null, w: 0, h: 0 };
+// (its passes, made once: at the first frame of the glow, or ahead by THE START-UP's warm-up — the load pass)
+function ubloomBuild() {
+  UBLOOM.scene = new THREE.Scene(); UBLOOM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+  const VS = `varying vec2 vU; void main(){ vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const mk = (fs, u, add) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, transparent: !!add, blending: add ? THREE.AdditiveBlending : THREE.NoBlending, toneMapped: false });
+  UBLOOM.mat.pick = mk(`uniform sampler2D uT; uniform vec2 uPx; varying vec2 vU;
+vec3 s(vec2 o){ vec3 c = texture2D(uT, vU + o * uPx).rgb; float m = max(c.r, max(c.g, c.b)); return c * smoothstep(0.72, 1.0, m); }
+void main(){ gl_FragColor = vec4((s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uT: { value: null }, uPx: { value: new THREE.Vector2() } });
+  UBLOOM.mat.blur = mk(`uniform sampler2D uT; uniform vec2 uD; varying vec2 vU;
+void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + uD * 1.3846).rgb + texture2D(uT, vU - uD * 1.3846).rgb) * 0.3162; c += (texture2D(uT, vU + uD * 3.2308).rgb + texture2D(uT, vU - uD * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uD: { value: new THREE.Vector2() } });
+  UBLOOM.mat.add = mk(`uniform sampler2D uT; uniform float uK; varying vec2 vU; void main(){ gl_FragColor = vec4(texture2D(uT, vU).rgb * uK, 1.0); }`, { uT: { value: null }, uK: { value: 0 } }, true);
+  UBLOOM.quad = new THREE.Mesh(tri, UBLOOM.mat.pick); UBLOOM.quad.frustumCulled = false; UBLOOM.scene.add(UBLOOM.quad);
+}
 function undBloom() {
   const k = UAIR.on && UAIR.q >= 1 && !(UAIR.lite >= 2) ? (UAIR.bloomK || 0) : 0;
   if (k <= 0.01) return;
   const t0 = performance.now();
   renderer.getDrawingBufferSize(lxDV);
   const W = lxDV.x, Hh = lxDV.y, w = Math.max(1, W >> 2), h = Math.max(1, Hh >> 2);
-  if (!UBLOOM.scene) {
-    UBLOOM.scene = new THREE.Scene(); UBLOOM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-    const VS = `varying vec2 vU; void main(){ vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-    const mk = (fs, u, add) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, transparent: !!add, blending: add ? THREE.AdditiveBlending : THREE.NoBlending, toneMapped: false });
-    UBLOOM.mat.pick = mk(`uniform sampler2D uT; uniform vec2 uPx; varying vec2 vU;
-vec3 s(vec2 o){ vec3 c = texture2D(uT, vU + o * uPx).rgb; float m = max(c.r, max(c.g, c.b)); return c * smoothstep(0.72, 1.0, m); }
-void main(){ gl_FragColor = vec4((s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uT: { value: null }, uPx: { value: new THREE.Vector2() } });
-    UBLOOM.mat.blur = mk(`uniform sampler2D uT; uniform vec2 uD; varying vec2 vU;
-void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + uD * 1.3846).rgb + texture2D(uT, vU - uD * 1.3846).rgb) * 0.3162; c += (texture2D(uT, vU + uD * 3.2308).rgb + texture2D(uT, vU - uD * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uD: { value: new THREE.Vector2() } });
-    UBLOOM.mat.add = mk(`uniform sampler2D uT; uniform float uK; varying vec2 vU; void main(){ gl_FragColor = vec4(texture2D(uT, vU).rgb * uK, 1.0); }`, { uT: { value: null }, uK: { value: 0 } }, true);
-    UBLOOM.quad = new THREE.Mesh(tri, UBLOOM.mat.pick); UBLOOM.quad.frustumCulled = false; UBLOOM.scene.add(UBLOOM.quad);
-  }
+  if (!UBLOOM.scene) ubloomBuild();
   if (UBLOOM.w !== W || UBLOOM.h !== Hh) {
     for (const x of ['tex', 'a', 'b']) if (UBLOOM[x]) UBLOOM[x].dispose();
     UBLOOM.tex = new THREE.FramebufferTexture(W, Hh); UBLOOM.tex.minFilter = UBLOOM.tex.magFilter = THREE.LinearFilter;
@@ -19345,9 +19381,14 @@ function buildHouse2(src) {
 }
 
 (async () => {
+  // (THE START-UP, the load pass 2026-12-21: the two other halls' models were asked for only once house 1's was in and parsed — on
+  // a real line, 19 MB that could have been coming all along. Asked for now, in a microtask: the module's constants they read
+  // are all made by then. The production's own files are asked for early too, at low priority, so they are in the HTTP cache
+  // when their engines ask: bootPrefetch.)
+  const early = Promise.resolve().then(() => ({ vw: vwLoad(), cmh: cmhLoad() }));
+  early.then(bootPrefetch);
   const [house, set, rigSrc] = await Promise.all([load('assets/midtown-auditorium.glb'), PRODUCTION && PRODUCTION.set ? load(PRODUCTION.set) : null, loadRig()]);   // THE PRODUCTION SWITCH: no production, no set and no rig
-  const vwP = vwLoad();                                       // the Van Wezel's model, fetched while the houses are measured (THE THIRD HOUSE; null if missing)
-  const cmhP = cmhLoad();                                     // Carol Morsani Hall's, the same (THE FOURTH HOUSE)
+  const { vw: vwP, cmh: cmhP } = await early;                 // the Van Wezel's model (THE THIRD HOUSE; null if missing) and Carol Morsani Hall's (THE FOURTH HOUSE), fetched since the start
   // Theatre 2 first, off the scan as it came (THE SECOND HOUSE)
   house2Root = buildHouse2(house.scene);
   scene.add(house2Root);
@@ -19476,9 +19517,9 @@ function buildHouse2(src) {
     const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
     console.info('midtown: rendering on', dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), '· pixel ratio', renderer.getPixelRatio());
   } catch (e) { /* no extension: nothing to say */ }
-  document.getElementById('load').hidden = true;
   try { buildLightsPanel(); } catch (e) { console.error('lx: the lights panel failed to build —', e); }
   ready = true; requestRender();
+  bootStart();                                               // the loading screen stays up while the production comes in and settles (THE START-UP)
 })().catch(fail);
 
 /* ---------------------------------------------------------------- THE THIRD HOUSE: VAN WEZEL HALL
@@ -19571,6 +19612,17 @@ function vwCutBox(mesh, box, local = false) {
   const B = local ? box.clone() : new THREE.Box3().setFromPoints([box.min.clone().applyMatrix4(inv), box.max.clone().applyMatrix4(inv)]);   // the root is translated only: still a box
   if (!g.boundingBox) g.computeBoundingBox();
   if (!g.boundingBox.intersectsBox(B)) return 0;                // most meshes: nothing near
+  { // (the load pass: a mesh whose box meets the cut's but none of whose triangles does was still unindexed and copied, vertex by
+    // vertex, into arrays thrown away — 1.5 s of the load. The same test, on the geometry as it is, first.)
+    const A = g.attributes.position, I = g.index ? g.index.array : null, m = I ? I.length : A.count;
+    let any = false;
+    for (let t = 0; t + 2 < m && !any; t += 3) {
+      const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2;
+      const ax = A.getX(a), bx = A.getX(b), cx = A.getX(c), ay = A.getY(a), by = A.getY(b), cy = A.getY(c), az = A.getZ(a), bz = A.getZ(b), cz = A.getZ(c);
+      any = !(Math.max(ax, bx, cx) < B.min.x || Math.min(ax, bx, cx) > B.max.x || Math.max(ay, by, cy) < B.min.y || Math.min(ay, by, cy) > B.max.y || Math.max(az, bz, cz) < B.min.z || Math.min(az, bz, cz) > B.max.z);
+    }
+    if (!any) return 0;
+  }
   const src = g.index ? g.toNonIndexed() : g, P = src.attributes.position.array, names = Object.keys(src.attributes), n = src.attributes.position.count;
   const lx = B.min.x, hx = B.max.x, ly = B.min.y, hy = B.max.y, lz = B.min.z, hz = B.max.z;
   const out = {}; for (const k of names) out[k] = [];
@@ -38268,21 +38320,32 @@ const perfV = new THREE.Vector3();
 const PERF_WARM = { done: new Set(), n: 0, busy: false, meshes: 0, ms: 0 };
 function perfWarm() {
   if (PERF_WARM.busy) return; const t0 = performance.now();
-  const lit = new THREE.Scene(), alb = new THREE.Scene(), seen = PERF_WARM.done;
+  const lit = new THREE.Scene(), alb = new THREE.Scene(), seen = PERF_WARM.done, pl = new THREE.Scene(), pa = new THREE.Scene();   // (pl, pa: lightless, for the passes — below)
   const proxy = (o, m) => { let p;
     if (o.isSkinnedMesh) { p = new THREE.SkinnedMesh(o.geometry, m); if (o.skeleton) p.bind(o.skeleton, o.bindMatrix); }
     else if (o.isInstancedMesh) { p = new THREE.InstancedMesh(o.geometry, m, 1); p.instanceColor = o.instanceColor; }
+    else if (o.isSprite) p = new THREE.Sprite(m);   // (the load pass: sprites were left out — the stage's worklight heads, ~0.7 s the first time the Van Wezel was seen)
     else if (o.isPoints) p = new THREE.Points(o.geometry, m); else if (o.isLine) p = new THREE.LineSegments(o.geometry, m); else p = new THREE.Mesh(o.geometry, m);
     p.receiveShadow = o.receiveShadow; p.frustumCulled = false; return p; };
-  const add = (o, m, into, tag) => { const g = o.geometry, key = m.uuid + tag + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'I' : 'i') : 'm') + (g.attributes.color ? g.attributes.color.itemSize : 0) + (g.attributes.tangent ? 't' : '') + (g.morphAttributes.position ? 'p' : '') + (o.receiveShadow ? 'r' : '');
+  const add = (o, m, into, tag) => { const g = o.geometry, key = m.uuid + '.' + m.customProgramCacheKey() + m.side + (m.forceSinglePass ? 'f' : '') + tag + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'I' : 'i') : 'm') + (g.attributes.color ? g.attributes.color.itemSize : 0) + (g.attributes.tangent ? 't' : '') + (g.morphAttributes.position ? 'p' : '') + (o.receiveShadow ? 'r' : '');
     if (seen.has(key)) return; seen.add(key); into.add(proxy(o, m)); };
   let meshes = 0;
+  // (the load pass: THE WORKLIGHTS' scan patches a lit material once a second after it is made — a program compiled here before
+  // that was for the unpatched material, and the patched one compiled in the frame it was first seen: the Van Wezel's lobby
+  // dressing, 0.9 s, going to the Van Wezel. The scans run first now, and a material's own program key (customProgramCacheKey: a
+  // patch's mark) is in the warm-up's, so a material patched since is warmed again; not its version, which some bump every frame)
+  wlPatchScene(); if (typeof jtlPatchScene === 'function') jtlPatchScene();
+  // (and ONE PASS FOR SEE-THROUGH TWO-SIDED SURFACES first: a material flagged forceSinglePass after it was warmed is a new
+  // program — the Van Wezel's lobby glass and glows, 0.9 s on the first visit. Its side and the flag are in the key)
+  perfSinglePass();
   if (VW_NATIVE && UAIR.d && !UAIR.light && LX.group) undAirBuild();   // (the air's passes, built at the first Play: built hidden now)
   const inLx = new Set(); if (LX.group) LX.group.traverse(o => inLx.add(o));
-  scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
+  scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
     for (const m of [].concat(o.material)) { if (!m) continue; add(o, m, lit, '');
       if (inLx.has(o)) { add(o, m, alb, 'L'); continue; }   // (the rig's pools draw into the linear light target, its beams and air into the frame)
-      if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a'); } });
+      if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a');
+      else if (!o.isMesh || m.isShaderMaterial) add(o, m, alb, 'p');
+      if (m.isShaderMaterial && !m.lights) { add(o, m, pl, 's'); add(o, m, pa, 'S'); } } });   // (a shader of its own may be drawn in a pass of its own, with no lights: the air's sources)   // (the load pass: a sprite, points, a line or a shader of its own is drawn by the pools' depth pass in its OWN material into the linear target — the stage's worklight heads, the house's snow: 9 programs, 0.7 s the first time the Van Wezel was seen)
   PERF_WARM.meshes = meshes;
   // THE TEXTURES (the booth pass, 2026-12-20): a texture is sent to the GPU the first time something drawn uses it — stepping into
   // the Van Wezel's booth sent 175 at once (its own gear, and everything the window and the show cameras see: ~1.8 s in two
@@ -38292,7 +38355,10 @@ function perfWarm() {
     scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { if (!m) continue;
       for (const k in m) { const v = m[k]; if (v && v.isTexture) want(v); }
       if (m.uniforms) for (const k in m.uniforms) { const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) want(u.value); } } }); }
-  if (VW_NATIVE && UAIR.d) { if (!UHDR.scene) uhdrBuild(); for (const m of Object.values(UHDR.mat)) if (m && m.isMaterial) { add(UHDR.quad, m, lit, 'h'); add(UHDR.quad, m, alb, 'h'); } }
+  // the full-frame passes draw in scenes of their own, with no lights: their programs are keyed with none (a pass warmed in the
+  // lit scratch scene was a different program — 7 compiled the first time the Van Wezel was seen, ~0.6 s: the load pass)
+  if (VW_NATIVE && UAIR.d) { if (!UHDR.scene) uhdrBuild(); for (const m of Object.values(UHDR.mat)) if (m && m.isMaterial) { add(UHDR.quad, m, pl, 'h'); add(UHDR.quad, m, pa, 'H'); } }
+  if (VW_NATIVE && UAIR.d) { if (!UBLOOM.scene) ubloomBuild(); for (const m of Object.values(UBLOOM.mat)) if (m && m.isMaterial) { add(UBLOOM.quad, m, pl, 'b'); add(UBLOOM.quad, m, pa, 'B'); } }   // THE GLOW's passes (the load pass: made at its first frame, 6 programs then)
   // made on first need: a face, the fingers (both fills), on a plain and a skinned stand-in with vertex colours
   if (!PERF_WARM.extra) { PERF_WARM.extra = true;
     const g = new THREE.BoxGeometry(0.1, 0.1, 0.1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.7), 3));
@@ -38308,14 +38374,16 @@ function perfWarm() {
     sg.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(nv * 4), 4)); sg.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(nv * 4).map((v, i) => i % 4 ? 0 : 1), 4));
     for (const m of [undDayMat(), cosMat()].map(m => both(m, true))) { const o1 = new THREE.Mesh(g, m); o1.receiveShadow = true; add(o1, m, lit, ''); add(o1, lxAlbedoOf(m, o1), alb, 'a');   // (and on a plain mesh: the booth's operators are not skinned)
       const o = new THREE.SkinnedMesh(sg, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); } }
-  PERF_WARM.n = lit.children.length + alb.children.length; if (!PERF_WARM.n) { PERF_WARM.settled = true; return; }   // (a pass that found nothing new: THE EARLY BOOTH waits for one)
-  PERF_WARM.busy = true;
+  PERF_WARM.n = lit.children.length + alb.children.length + pl.children.length + pa.children.length; if (!PERF_WARM.n) { PERF_WARM.settled = true; return; }   // (a pass that found nothing new: THE EARLY BOOTH waits for one)
+  PERF_WARM.busy = true; if (BOOT.on) PERF_WARM.settled = false;   // (behind the loading screen a pass that found something is not the last: THE START-UP waits for one that finds nothing)
   const prevT = renderer.getRenderTarget();
   renderer.setRenderTarget(null); const a = renderer.compileAsync(lit, camera, scene);
   renderer.setRenderTarget(PERF_WARM.rt || (PERF_WARM.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }))); const b = renderer.compileAsync(alb, camera, scene);   // (the albedo pass draws into a linear target: its programs keyed so)
+  const c = renderer.compileAsync(pa, camera);
+  renderer.setRenderTarget(null); const d = renderer.compileAsync(pl, camera);
   renderer.setRenderTarget(prevT);
   PERF_WARM.ms = performance.now() - t0;
-  Promise.all([a, b]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); requestRender(); });
+  Promise.all([a, b, c, d]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); pl.clear(); pa.clear(); requestRender(); if (BOOT.on) PERF.scan = 0; });   // (behind the loading screen the next pass at once: the one that finds nothing ends the wait)
 }
 // (THE EARLY BOOTH, by `go`: a warm-up pass has found nothing left to compile, and the queued textures are sent)
 function perfWarmReady() { return !!PERF_WARM.settled && !PERF_WARM.busy && !(PERF_WARM.texQ && PERF_WARM.texQ.length); }
@@ -38330,9 +38398,10 @@ function perfTick(dt, drew) {
   if (window.MIDTOWN && !window.MIDTOWN.perf) window.MIDTOWN.perf = PERF_API;
   if (PERF.acc >= 0.5) { PERF.fps = PERF.drawn / PERF.acc; PERF.frames0 = PERF.frames; perfUI(); PERF.frames = PERF.drawn = 0; PERF.acc = 0; }
   if (goPending) { goWaited += dt; requestRender(); if (PERF.scan > 2) PERF.scan = 2; if (perfWarmReady() || goWaited > 60) { const id = goPending; go(id, true); perfUI(); } }   // (THE EARLY BOOTH)
-  if ((PERF.scan -= dt) <= 0 && ready) { PERF.scan = 10; perfSinglePass(); perfWarm(); }   // (the first at ~10 s after the page is up; then only what is new is compiled)
-  if (PERF_WARM.texQ && PERF_WARM.texQ.length) { const t0 = performance.now(), q = PERF_WARM.texQ;   // the queued textures, sent a few a frame (THE TEXTURES, in perfWarm)
-    while (q.length && performance.now() - t0 < 3) { const t = q.shift(); if (!renderer.properties.get(t).__webglInit) { try { renderer.initTexture(t); } catch (e) {} } }
+  if (BOOT.on) bootTick(dt);                                  // THE START-UP: the warm-up again and again behind the loading screen
+  else if ((PERF.scan -= dt) <= 0 && ready) { PERF.scan = 10; perfWarm(); }   // (then every 10 s: only what is new is compiled)
+  if (PERF_WARM.texQ && PERF_WARM.texQ.length) { const t0 = performance.now(), q = PERF_WARM.texQ, budget = BOOT.on ? 30 : 3;   // the queued textures, sent a few a frame (THE TEXTURES, in perfWarm); behind the loading screen, as many as fit 30 ms
+    while (q.length && performance.now() - t0 < budget) { const t = q.shift(); if (!renderer.properties.get(t).__webglInit) { try { renderer.initTexture(t); } catch (e) {} } }
     PERF_WARM.texN = (PERF_WARM.texN || 0) + 1; }
   if (!drew) { PERF.hi = PERF.lo = 0; return; }              // an idle page draws nothing: no verdict
   PERF.ema += (Math.min(dt, 0.1) - PERF.ema) * 0.06;
@@ -38342,8 +38411,81 @@ function perfTick(dt, drew) {
   if (PERF.ema > PERF_SLOW && PERF.lite < 2) { if ((PERF.hi += dt) > 3) perfStep(PERF.lite + 1, `${(1 / PERF.ema).toFixed(0)} fps`); } else PERF.hi = 0;
   if (PERF.lite > 0 && PERF.ema + PERF.saved[PERF.lite] < PERF_SLOW * 0.85) { if ((PERF.lo += dt) > 6) perfStep(PERF.lite - 1, 'headroom'); } else PERF.lo = 0;
 }
-const PERF_API = { get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est } }; },
+const PERF_API = { get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft(), marks: BOOT.marks }, warm: perfWarmReady() }; },
   auto: on => { PERF.auto = on === undefined ? !PERF.auto : !!on; if (!PERF.auto) perfUI(); return PERF.auto; }, step: n => { PERF.auto = false; return perfStep(n, 'by hand'); } };
+
+/* ---------------------------------------------------------------- THE START-UP (2026-12-21, the load pass; the owner: "Make the page
+   load faster (it takes about 9 seconds) and cut the freeze when a new song starts")
+   Measured with tools/perf-load.py (a fresh profile, the laptop's RTX 5060 through ANGLE / D3D11, a cold HTTP and shader cache):
+   the loading screen went at ~8 s, and then the page froze by itself for ~10 s of the next 10 (frames of 0.3–1.6 s), because
+   everything The Understudy needs was only asked for once the page was up, and each thing built in a frame as it came in: the
+   scenery's script and its 200 files (its build ~1.1 s in one frame), the collision grid rebuilt for each arrival (5 times,
+   0.2–1.1 s each), the day's people and the audience's ways, the actors dressed, the house dressing, programs linked at their
+   first draw and textures sent at theirs. A person saw the hall at 8 s and could not use it until ~18 s.
+   Now: the page's own files and the production's are asked for at once (bootPrefetch; the two other halls with house 1, not
+   after it), the engines start as before at `ready`, but the LOADING SCREEN STAYS UP (saying what is still coming, the bar
+   moving) until (1) nothing of ours is in flight (MT_LOADS, the counter in the head's first script), (2) the warm-up has
+   compiled every program — and every one has finished linking (COMPLETION_STATUS) — and sent every texture, and (3) the frames
+   have run quiet (no frame over BOOT.calm s) for BOOT.quiet s. Behind it the work runs at full pace (textures sent ~30 ms a
+   frame). Never longer than BOOT.max s after the houses are built. MIDTOWN.perf.state.boot: what it waited for, and when. */
+const BOOT = { on: false, t: 0, quiet: 0, calm: 0.06, need: 1.2, max: 75, peak: 1, at: 0, why: '', t0: 0, shownAt: 0, last: 0 };
+// the production's data files, asked for at low priority while the houses come in: its engines find them in the HTTP cache
+function bootPrefetch() {
+  if (!PRODUCTION) return;
+  const P = PRODUCTION, urls = [P.playlist, P.blocking, P.choreo, P.costumes, P.crewCast, P.scenery].filter(Boolean);
+  if (P.blocking) urls.push('assets/mannequin-woman.glb', 'assets/mannequin-woman-rig.glb');
+  if (VW_NATIVE) urls.push('assets/understudy/anim/clips.json');
+  for (const u of urls) fetch(u, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
+  if (!P.set) for (const k of BUILD_TEX.maps) fetch(BUILD_TEX.dir + k + '.png', { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
+  if (VW_NATIVE && P.scenery) undScenLoad();                 // its script now (it only defines the builder; the build waits for the Van Wezel)
+}
+function bootStart() {
+  BOOT.on = true; BOOT.t = 0; BOOT.quiet = 0; BOOT.t0 = performance.now(); BOOT.last = BOOT.t0;
+  PERF.scan = 0;                                             // the warm-up starts at once, behind the loading screen
+  bootUI(1);
+}
+function bootLeft() {
+  const L = window.MT_LOADS || { n: 0 }, progs = renderer.info.programs;
+  let linking = 0; for (const p of progs) if (!p.isReady()) linking++;
+  const tex = PERF_WARM.texQ ? PERF_WARM.texQ.length : 0;
+  return { files: Math.max(0, L.n), linking, tex, warm: !PERF_WARM.settled || PERF_WARM.busy };
+}
+function bootUI(k) {
+  const el = document.getElementById('loadtxt'), bar = document.querySelector('#bar i'); if (!el || !bar) return;
+  const b = bootLeft(), parts = [];
+  if (b.files) parts.push(`${b.files} file${b.files > 1 ? 's' : ''} still coming`);
+  if (b.linking || b.warm) parts.push(b.linking ? `${b.linking} shader${b.linking > 1 ? 's' : ''} compiling` : 'compiling shaders');
+  if (b.tex) parts.push(`${b.tex} texture${b.tex > 1 ? 's' : ''} to send`);
+  const left = b.files + b.linking + b.tex + (b.warm ? 1 : 0);
+  BOOT.peak = Math.max(BOOT.peak, left);
+  el.textContent = `Setting the stage… ${parts.length ? parts.join(' · ') : 'nearly there'}`;
+  bar.style.width = (100 * (k !== undefined ? 0 : 1 - left / BOOT.peak) * 0.9 + 10).toFixed(0) + '%';   // (10 %: the houses are built)
+}
+// behind the loading screen the picture is drawn four times a second, not every frame: nobody sees it, and the main thread's time
+// goes to what is coming in (each draw still sends what the first view needs and links its programs)
+function bootDraw() {
+  if (!BOOT.on || !BOOT.busy) return true;                  // (once nothing is coming, every frame again: the quiet it waits for is the real one)
+  const now = performance.now(); if (now - (BOOT.drawn || 0) < 250) return false;
+  BOOT.drawn = now; return true;
+}
+function bootTick(dt) {
+  if (!BOOT.on) return;
+  const now = performance.now(), raw = (now - BOOT.last) / 1000; BOOT.last = now; BOOT.t = (now - BOOT.t0) / 1000;
+  const b = bootLeft(), busy = BOOT.busy = !!(b.files || b.linking || b.tex || b.warm);
+  { const K = BOOT.marks || (BOOT.marks = {}); for (const k of ['files', 'linking', 'tex', 'warm']) { if (b[k]) K[k] = null; else if (K[k] == null) K[k] = +BOOT.t.toFixed(1); } }   // (when each last came to nothing: MIDTOWN.perf.state.boot.marks)
+  if (!PERF_WARM.busy && (PERF.scan -= dt) <= 0) { PERF.scan = 1; perfWarm(); }   // again and again till a pass finds nothing new
+  // a calm frame: under BOOT.calm s, or under twice the median of the last 31 (a machine whose every frame is slow still settles)
+  const H = BOOT.hist || (BOOT.hist = []); H.push(raw); if (H.length > 31) H.shift();
+  const med = H.length > 8 ? H.slice().sort((a, b) => a - b)[H.length >> 1] : 0;
+  BOOT.quiet = busy || raw > Math.max(BOOT.calm, 2 * med) ? 0 : BOOT.quiet + raw;
+  if ((PERF.acc0 = (PERF.acc0 || 0) + raw) > 0.25) { PERF.acc0 = 0; bootUI(); }
+  if (BOOT.quiet >= BOOT.need || BOOT.t > BOOT.max) {
+    BOOT.on = false; BOOT.why = BOOT.t > BOOT.max ? `gave up waiting after ${BOOT.max} s (${JSON.stringify(b)})` : 'settled';
+    BOOT.shownAt = now; PERF.scan = 10;
+    document.getElementById('load').hidden = true; requestRender();
+    console.info(`midtown: ready — the loading screen held ${BOOT.t.toFixed(1)} s after the houses were built (${BOOT.why})`);
+  }
+}
 
 const clock = new THREE.Clock();
 // The adaptive fallback: the frame after a drawn frame shows what drawing costs; if the last SLOW_N of
@@ -38381,7 +38523,7 @@ renderer.setAnimationLoop(() => {
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
   perfTick(dt, drewLast);                                    // THE LAG PASS: the step-down and the readout, off the drawn frames' dt
-  drewLast = ready && (needsRender || moving);               // render on demand: an idle page draws nothing
+  drewLast = ready && (needsRender || moving) && bootDraw(); // render on demand: an idle page draws nothing (THE START-UP: behind the loading screen, four pictures a second)
   if (drewLast) { needsRender = false; const far = vwMonCull(true); try { rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); undRender(); rumbleOff(); vwMonDraw(clock.elapsedTime); } finally { vwMonCull(false, far); } }   // (THE BOOTH'S CULL: what is behind the hall's walls, hidden for the drawing while the camera is in the booth)   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
 });
 </script>

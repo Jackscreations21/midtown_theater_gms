@@ -2997,6 +2997,53 @@ include the place a failure would show — the corridor behind the house, not on
 - **A suspended context PAUSES the elements routed through it — and the element's `currentTime` is the show's clock.**
   Measured: with the context suspended for 2.5 s the show's clock moved 0.04 s. Never route before the context runs, and
   resume it the moment it stops (its own `statechange` event, which needs no frame: a hidden tab), not only on a click.
+## From the load pass (2026-12-21; the owner: "Make the page load faster ... and cut the freeze when a new song starts")
+
+- **"The page is up" was not "the page is done".** The loading screen went at ~8 s, then the page froze by itself for ~10 s of
+  the next 10: The Understudy's scenery script was only asked for at the first frame, its 200 files after its build, then the
+  day, the actors, the dressing — each built in one frame as it came in, and the collision grid rebuilt for each (5 times,
+  0.2–1.1 s). The Van Wezel button pressed at once froze up to 24 s. Measure the first minute AFTER the loader with frames, not
+  the time to the loader (`tools/perf-load.py`: frames over 50/100/200 ms, and where their time went, by a CPU profile mapped onto
+  the long frames). THE START-UP now holds the loading screen until nothing is in flight, everything is warm, and frames run quiet.
+- **A quiet test must not depend on how fast this machine draws.** "No frame over 60 ms for a second" never came on a run with
+  the profiler on (every frame ~70 ms): the loader stayed its full 75 s. A frame is calm if it is under 60 ms OR under twice the
+  median of the last 31.
+- **A counter of loads in flight must leave out what has no resource-timing entry.** GLTFLoader fetches a model's embedded images
+  through `blob:` URLs — same origin by `new URL`, but no resource entry ever comes, so 84 "files" stayed in flight for ever. Count
+  http(s) only.
+- **The warm-up's "already done" key must carry what changes a program, and nothing that changes every frame.** A material patched
+  by THE WORKLIGHTS' 1 Hz scan, or flagged `forceSinglePass` by ONE PASS FOR SEE-THROUGH TWO-SIDED SURFACES, after the warm-up had
+  compiled it, is a NEW program (customProgramCacheKey, side / flipSided / doubleSided bits in the key) and was compiled in the frame
+  it was first seen (the Van Wezel's lobby dressing: 0.9 s on the first visit). The key now has `customProgramCacheKey()`, `side`
+  and the flag, and both scans run before each pass. Do not key by `material.version`: some materials bump it every frame and the
+  warm-up then never "finds nothing new".
+- **Three's `compileAsync` waits on one program per material** (`properties.get(material).currentProgram`): a material compiled in
+  two variants (skinned and plain, back and front) resolves when the last one is linked, not all. Check `renderer.info.programs`'
+  own `isReady()` instead.
+- **`vwCutBox` unindexed and copied, vertex by vertex into JS arrays, every mesh whose BOX met the cut — then threw it all away when
+  no triangle did** (1.5 s of the load). Test the triangles on the geometry as it is first.
+- **The collision grid's builder spent its time in closures, not maths.** `span(t, f)` with an arrow function a triangle, and
+  `Vector3.fromBufferAttribute().applyMatrix4()` a vertex: inlined (the same formula, the divide by w kept) it builds the same
+  arrays, bit for bit (hash-compared), in under half the time.
+- **Headless frames are not a person's frames.** The Claude Browser pane and a background tab run no or few frames; the measuring
+  stick is a fresh-profile headless Chrome with `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist` at 60 Hz (perf-load.py) or
+  uncapped (perf-walk.py). A fresh profile is a cold Chrome shader cache, but the NVIDIA driver's own cache (DXCache) is shared, so
+  a real first visit on another machine compiles slower than measured here.
+- **A program is keyed by the light state of the scene it is drawn in, even for a shader that uses no lights.** The full-frame
+  passes (THE HEADROOM's, THE GLOW's) draw in scenes of their own with no lights; warmed in the lit scratch scene they were other
+  programs (numSpotLights 15 vs 0, shadows on vs off), and 7 compiled the first time the Van Wezel was seen from Broadway. Warm a
+  pass in a lightless scene, for each target kind it draws into (canvas: srgb; a plain render target: srgb-linear).
+- **The warm-up skipped sprites, and the pools' depth pass draws sprites, points and lines in their OWN material into its linear
+  target** (meshes get an albedo stand-in): the stage's worklight heads and the house's snow, 9 programs on that first look.
+  Find such things with a walk: `tools/perf-walk.py` puts the camera on every walkable spot, four facings, and records the first
+  frames there (`arrive`) apart from the steady ones; then diff `renderer.info.programs` around the worst spot and find the
+  objects by `renderer.properties.get(material).programs`.
+- **Theatre 2's show loads when the camera is first in Theatre 2, and a view button's tween counts.** Pressing "Van Wezel" from
+  the start view flies the camera through Theatre 2's box; that built The Heist's set (413 objects) and compiled 55 programs in the
+  frames of the flight (measured after merging main, 2026-12-21: the Van Wezel button pressed at once, 27 frames over 100 ms, worst
+  0.6–1.7 s). The walk sweep found the same on foot at Theatre 2's door (x 12, z −9…−12: 18–30 s on a cold cache, both main and
+  this branch). It is outside THE START-UP's wait; whoever owns THE THEATRE 2 SWITCH: load it behind the loading screen
+  (`MIDTOWN.theatre2.load()` from bootStart) or let the warm-up compile it before it is shown.
 
 ## From the smooth bodies (2026-12-21; the owner's queue: "replace the mannequin bodies with proper smooth human bodies")
 
