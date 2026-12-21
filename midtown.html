@@ -8135,6 +8135,7 @@ function rigArmTo(P, s, tg) {
 function rigAnimate(p, g) {
   const B = g.userData.body, P = B.userData.parts; if (!P || !g.visible) return;   // unseen: posed afresh when she is seen
   const G = RIG_GAIT, seed = B.userData.seed, T = p.T || 0;
+  for (const n of RIG_NAMES) P[n].rotation.set(0, 0, 0);    // (every joint from nothing: the legs below set only their swing (x) and roll (z) — the twist a recorded idle or a move left on a thigh stayed into the next frame, and a seek and a play differed by 0.67 rad: "the idle clip under the choreography", STATE)
   const wk = actSmooth(p.speed / G.full), idle = 1 - wk;
   // THE UNDERSTUDY: her own walk (the choreographer's gaits[who]: stride, arm swing, the arm that does not swing, lean, head, bounce,
   // shoulders); the phase is still the distance walked, so the feet stay planted at any stride
@@ -8319,6 +8320,7 @@ function lcMix(out, b, w, mask) {                             // out toward b by
   if (!mask || mask[0]) for (let k = 60; k < 63; k++) out[k] += (b[k] - out[k]) * w;
   return out;
 }
+const UND_CLIPS = { on: !!VW_NATIVE && !/[?&]stageclips=0\b/.test(location.search), k: 1, legsGo: [0.12, 0.35], idleUnder: 0.8, idleMax: 0.09 };   // THE STAGE'S CLIPS (lifeBody, danceApply); ?stageclips=0: the drawn walk and idle as before
 const LIFE_UPPER = RIG_NAMES.map(n => /^(pelvis|spine|head|upperarm|forearm|hand)/.test(n)), LIFE_UPPER_NP = RIG_NAMES.map(n => /^(spine|head|upperarm|forearm|hand)/.test(n)),LIFE_TORSO = RIG_NAMES.map(n => /^(pelvis|spine|head)$/.test(n)), LIFE_ARMS = RIG_NAMES.map(n => /^(upperarm|forearm|hand)/.test(n));
 // a standing plan → its pose in out (each entry { n: clip, t: s into it, w: its weight over what came before }); false if no clip
 function lcStand(list, out) {
@@ -8389,7 +8391,7 @@ function lcWalkLegs(c, f, k, out) {
 // swing the foot goes from where it left to where it will strike (each end at the ground's pace under her: it lifts and lands
 // without a skid), lifted clear. Both feet's places come out of one cycle of `cyc` m: pure in the distance walked.
 const LIFE_GAIT = { stance: 0.6, strike: -0.24, flat: 0.12, heelUp: 0.34, toeOff: 0.62, lift: 0.07, clear: 0.045 };
-const LIFE_LEGS = RIG_NAMES.map(n => /^(thigh|shin|foot)/.test(n));
+const LIFE_LEGS = RIG_NAMES.map(n => /^(thigh|shin|foot)/.test(n)), LIFE_LOWER = RIG_NAMES.map(n => /^(pelvis|thigh|shin|foot)/.test(n));
 function lifeFootAt(u, cyc, o) {                              // → o = [dz, dy, pitch]: the ankle from its rest place (her frame), the foot's pitch
   const G = LIFE_GAIT, S = G.stance, sy = LIFE_SOLE[0][1], hz = LIFE_SOLE[0][2], bz = LIFE_SOLE[1][2];
   const pitchAt = w => w < G.flat ? G.strike * (1 - actSmooth(w / G.flat)) : w < G.heelUp ? 0 : G.toeOff * actSmooth((w - G.heelUp) / (S - G.heelUp));
@@ -8431,11 +8433,26 @@ function lifeStride(c, v) {
 function lifeBody(p, g, B, P, wk) {
   const C = LIFE.C; if (!C) { lifeLoad(); return; }
   const lc = p.lc, T = p.T || 0, seed = B.userData.seed || 0;
-  if (!lc) {                                                  // THE COMPANY ON STAGE: only the idle, under the moves
-    if (!LIFE.actorIdle || wk >= 0.999 || p.carry) return;   // (OFF for now: under the moves it broke MIDTOWN.actors.check()'s seek-equivalence, 0.67 rad at T 65 — see .claude/handoffs/looks-people.md)
+  if (!lc) {                                                  // THE COMPANY ON STAGE: the recorded idle standing, the recorded walk's upper body walking, under the moves
+    if (!UND_CLIPS.on || p.carry) return;
+    // THE STAGE'S CLIPS (2026-12-21; the owner's queue: "use the downloaded dance and movement clips for the cast on stage too"). The
+    // legs stay the drawn gait's (planted by construction and by THE FOOT LOCK, stepping round a turn); above them the hips' sway,
+    // the spine, the head and the arms are the recording's: the idle plan standing (its weight shifts, its glances; the whole body
+    // when she is quite still), the walk clip walking, at the drawn legs' own phase (its left heel down where theirs is), blended
+    // by her pace. All of it a pure function of T and the distance walked. The choreography's moves go on top (danceApply).
     lcStand(lifeIdlePlan(seed, T, LIFE_IDLES), LQA);
-    const still = (p.speed || 0) < 0.02 && !(p.turn && p.turnK < 1) && !p.lockL && !p.lockR;   // (moving at all, or turning: the feet stay the drawn gait's, its locks)
-    lifeWrite(P, LQA, 1 - wk, still ? null : LIFE_UPPER_NP, true);
+    const wc = C.Walk_Loop, gt = p.gait || null;
+    if (wc && wc.fk && wk > 0.001) {
+      const cyc = gt ? 2 * gt.stride : RIG_GAIT.cycle, uL = rigFrac((p.dist || 0) / cyc), f = rigFrac(uL + wc.fk.hs) * wc.n;
+      lcSample(wc, f / 30, LQW); lcMix(LQA, LQW, wk, LIFE_UPPER_NP);
+    }
+    // quite still (not walking, not stepping round a turn) the idle's legs and hips too, eased in as she stops and out as she
+    // starts or turns (switched outright, a stop popped a shin 1.8 rad in a frame)
+    const still = (1 - actSmooth(Math.max(p.speed || 0, p.spAvg || 0) / 0.1)) * (p.turn && p.turnK < 1 ? actSmooth((p.turnK - 0.8) / 0.2) : 1);
+    let mask = LIFE_UPPER_NP;
+    if (gt && gt.armSwingSide) { mask = mask.slice(); const o = gt.armSwingSide === 'L' ? 'R' : 'L'; for (const n of ['upperarm_', 'forearm_', 'hand_']) mask[RIG_NAMES.indexOf(n + o)] = false; }   // (the arm that holds a clipboard or an instrument stays as the gait holds it)
+    lifeWrite(P, LQA, UND_CLIPS.k, mask, true);
+    if (still > 0.001) lifeWrite(P, LQA, still * UND_CLIPS.k, LIFE_LOWER, true);
     return;
   }
   const S = lc.stand && lc.stand.length ? lcStand(lc.stand, LQA) : false;
@@ -8481,7 +8498,7 @@ const LIFE_API = {
   slide(id, d0, d1, dt = 1 / 60) { const c = UDAY.people.find(q => q.p.id === id); if (!c) return null; const r = lifeSlideRun(t => lifeDayAt(c, t), c.g, d0, d1, dt); ACT.dirty = true; return r; },
   walks(id) { const c = UDAY.people.find(q => q.p.id === id); return c ? c.segs.filter(s => s.pts).map(s => [+s.t0.toFixed(1), +s.t1.toFixed(1), +s.len.toFixed(1), s.task.where]) : null; },
   actorSlide(id, T0, T1, dt = 1 / 60) { const a = ACT.actors.find(q => q.id === id); if (!a) return null; return lifeSlideRun(t => { actUpdate(t); }, a.obj, T0, T1, dt); },
-  get C() { return LIFE.C; }, tune: LIFE, faceGeo: hg => lifeFaceGeo(hg), get smooth() { return SMOOTH; }, smoothDebug: { smoothBody: (...a) => smoothBody(...a), cosLook: id => cosLook(id), smoothShape: (a, k) => smoothShape(a, k), cosSkinGeo: (k, sh) => cosSkinGeo(k, sh), smoothFit: sh => smoothFit(sh) }, get live() { return VWA_LIVE; },
+  get C() { return LIFE.C; }, tune: LIFE, faceGeo: hg => lifeFaceGeo(hg), get smooth() { return SMOOTH; }, get clips() { return UND_CLIPS; }, get plant() { return DPL; }, plantTrack: (id, T) => { const a = ACT.actors.find(x => x.id === id), p = a && a.obj.userData.pose, e = p && p.dance && p.dance.cur; if (!e) return null; const tr = DPL_TRACKS.get(e); if (!tr) return "none"; const i = Math.round((T - tr.t0) * 30); return { i, n: tr.n, L: [...tr.wt.L.slice(Math.max(0, i - 5), i + 5)], R: [...tr.wt.R.slice(Math.max(0, i - 5), i + 5)], pinL: [...tr.pin.L.slice(i * 3, i * 3 + 3)] }; }, smoothDebug: { smoothBody: (...a) => smoothBody(...a), cosLook: id => cosLook(id), smoothShape: (a, k) => smoothShape(a, k), cosSkinGeo: (k, sh) => cosSkinGeo(k, sh), smoothFit: sh => smoothFit(sh) }, get live() { return VWA_LIVE; },
   sing(id, T = showT()) { const tr = SHW.d ? undTrackAt(T) : null, item = tr && undItemOf(tr), G = UNDC.grid && UNDC.grid[item]; return { open: lifeSing(id, T), track: tr && tr.id, item, t: tr ? T - tr.start : null, sections: G && G.sections ? G.sections.length : null, beat: tr ? beatAt(tr.id, T - tr.start) : null }; },
   // fk(clip, stride): the walk alone on a bare rig, half-frame steps through one cycle: [frame, heel y, heel z, ball y, ball z] per
   // leg, z in the GROUND's frame (her body's plus her travel) — a planted point keeps its z
@@ -9673,20 +9690,135 @@ function danceApply(a, p, g) {
   rigRead(B, DV_A);                                          // the walk / idle she is doing now
   const { cur, prev } = d;
   danceEval(cur, T, o, DV_B);
+  // THE STAGE'S CLIPS: travelling, a move's legs give way to the walk's (a hip bump or a sway done at a run glided her over the
+  // floor on still feet: 27 m of planted-foot slide in "One More Encore"); its upper body stays the move's. The body's own offset
+  // (a move that steps her about her place) goes with its legs. Standing, each move's own feet are kept planted (dancePlant) —
+  // each move on its own before the two are blended, so a change of move hands one planted foot to the next without a pop
+  const sp = p.spAvg ?? (p.speed || 0);                       // (her pace over the last third of a second, undSpeedAvg: a hard stop from a run brought a limbo's knees in within two frames)
+  const go = UND_CLIPS.on ? actSmooth((sp - UND_CLIPS.legsGo[0]) / (UND_CLIPS.legsGo[1] - UND_CLIPS.legsGo[0])) : 0;
+  const plantable = e => UND_CLIPS.on && !e.walk && !e.def.seat && !e.lift && !e.mate;   // (a pair's move is placed from her partner at each moment: its track would depend on when it was first met)
+  if (plantable(cur)) dancePlant(DV_B, 1 - go, danceFeetTrack(cur, o), T);
   let w = cur.bin > 0 ? actSmooth((T - cur.T0) / cur.bin) : 1;
   // THE UNDERSTUDY: a walk-cycle entry gives only her upper body (the legs stay the walk's, whose phase is the distance walked: no
   // sliding), and only as much as she is walking (standing, the idle's)
   const wk = cur.walk || (prev && prev.walk) ? actSmooth((p.speed || 0) / RIG_GAIT.full) : 1;
   if (prev && (w < 1 || cur.walk)) {                         // out of the move before, not out of the walk (a walk-cycle entry covers only her upper body, and only as she walks: the move before fades on its own blend-out)
     danceEval(prev, T, o, DV_C);
+    if (plantable(prev)) dancePlant(DV_C, 1 - go, danceFeetTrack(prev, o), T);
     const wp = (T > prev.T1 ? 1 - actSmooth((T - prev.T1) / prev.bout) : 1) * (prev.bin > 0 ? actSmooth((T - prev.T0) / prev.bin) : 1);   // (and only as far as it had come in: a move cut short in its blend-in jumped to all of it)
     for (let i = 0; i < DV_N; i++) DV_C[i] = DV_A[i] + (DV_C[i] - DV_A[i]) * wp * (prev.walk ? UND_UPPER[i] * wk : 1);
     DV_A.set(DV_C);
   }
   if (T > cur.T1) w = Math.min(w, 1 - actSmooth((T - cur.T1) / cur.bout));
   if (cur.walk) for (let i = 0; i < DV_N; i++) DV_B[i] = DV_A[i] + (DV_B[i] - DV_A[i]) * w * UND_UPPER[i] * wk;
-  else for (let i = 0; i < DV_N; i++) DV_B[i] = DV_A[i] + (DV_B[i] - DV_A[i]) * w;
+  else for (let i = 0; i < DV_N; i++) DV_B[i] = DV_A[i] + (DV_B[i] - DV_A[i]) * w * (go > 0 && !UND_UPPER[i] && !cur.walk ? 1 - go : 1);
+  // … and under a move the recording's weight shift and breath go on (her spine and head: their swing about the idle's own
+  // average, small and clamped — the choreography still says where every limb is)
+  if (UND_CLIPS.on && LIFE.C && w > 0) undIdleUnder(B, DV_B, w * UND_CLIPS.idleUnder, p.T, B.userData.seed || 0);
   rigWrite(B, DV_B);
+}
+// THE PLANTED FEET under a move. A hip bump, a sway, a dip moves the hips over feet that do not move — the moves turned the pelvis
+// and the legs went with it, and the feet slid 20 cm in a hip bump. Through each move (danceFeetTrack, sampled once per entry: pure)
+// a foot near the floor is held where and as it went down until it lifts; between two holds it steps, lifted clear, from the one
+// place to the next; a foot the move raises high (a kick) is the move's. The legs reach those places by their IK.
+const DPL = { q: new THREE.Quaternion(), qp: new THREE.Quaternion(), qx: new THREE.Quaternion(), qy: new THREE.Quaternion(), qt: new THREE.Quaternion(), qs: new THREE.Quaternion(), qf: new THREE.Quaternion(), qn: new THREE.Quaternion(), e: new THREE.Euler(),
+  a: new THREE.Vector3(), b: new THREE.Vector3(), hip: new THREE.Vector3(), up: 0.03, fade: 0.03 };   // (a foot within 3 cm of its rest height is a foot on the floor)
+// a move's feet through it, sampled at 30 Hz once per entry (pure: the move alone): each foot's ankle with the hips at rest in her
+// body's frame, whether it is down, and where it went down (a foot stays where it went down until it lifts)
+const DPL_TRACKS = new WeakMap(), DPL_V = new Float64Array(DV_N);
+function danceFeetTrack(e, o) {
+  let c = DPL_TRACKS.get(e); if (c) return c;
+  const t0 = e.T0, n = Math.max(2, Math.ceil((e.T1 + (e.bout || 0) - t0) * 30) + 1), R = lifeRest();
+  const pin = { L: new Float32Array(n * 3), R: new Float32Array(n * 3) }, rot = { L: new Float32Array(n * 4), R: new Float32Array(n * 4) }, wt = { L: new Float32Array(n), R: new Float32Array(n) };
+  const raw = { L: new Float32Array(n * 3), R: new Float32Array(n * 3) }, rq = { L: new Float32Array(n * 4), R: new Float32Array(n * 4) }, dn = { L: new Uint8Array(n), R: new Uint8Array(n) };
+  for (let i = 0; i < n; i++) {
+    danceEval(e, t0 + i / 30, o, DPL_V);
+    for (const sd of ['L', 'R']) { const r = dancePlantAnkle(DPL_V, sd); r.a.toArray(raw[sd], i * 3); r.qn.toArray(rq[sd], i * 4); dn[sd][i] = r.down > 0.5 ? 1 : 0; }
+  }
+  const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion();
+  for (const sd of ['L', 'R']) {
+    const D = dn[sd], A = raw[sd], Q = rq[sd], P = pin[sd], W = wt[sd], RQ = rot[sd], restY = R['ank' + sd].y;
+    // the runs on the floor: held where (and as) each went down, on the floor
+    for (let i = 0; i < n; i++) if (D[i]) {
+      if (i && D[i - 1]) { P.copyWithin(i * 3, i * 3 - 3, i * 3); RQ.copyWithin(i * 4, i * 4 - 4, i * 4); }
+      else { P[i * 3] = A[i * 3]; P[i * 3 + 1] = Math.min(A[i * 3 + 1], restY); P[i * 3 + 2] = A[i * 3 + 2]; for (let j = 0; j < 4; j++) RQ[i * 4 + j] = Q[i * 4 + j]; }
+      W[i] = 1;
+    }
+    // between two runs: a step from the one place to the next, lifted clear (the moves' own feet slid along the floor 1–3 cm up);
+    // a foot the move raises high (a kick, a knee) is left as the move has it, eased in and out of the hold
+    for (let i = 0; i < n;) {
+      if (D[i]) { i++; continue; }
+      let j = i; while (j < n && !D[j]) j++;                        // free [i, j)
+      let hi = 0; for (let k = i; k < j; k++) hi = Math.max(hi, A[k * 3 + 1] - restY);
+      if (i > 0 && j < n && hi < 0.07) {
+        const a0 = (i - 1) * 3, a1 = j * 3, d = Math.hypot(A[a1] - P[a0], A[a1 + 2] - P[a0 + 2]);
+        const lift = Math.min(0.09, 0.03 + 0.4 * d);
+        q0.fromArray(RQ, (i - 1) * 4); q1.fromArray(Q, j * 4);
+        for (let k = i; k < j; k++) {
+          const u = (k - i + 1) / (j - i + 1), s = actSmooth(u);
+          P[k * 3] = P[a0] + (A[a1] - P[a0]) * s; P[k * 3 + 2] = P[a0 + 2] + (A[a1 + 2] - P[a0 + 2]) * s;
+          P[k * 3 + 1] = Math.max(A[k * 3 + 1], P[a0 + 1] + (Math.min(A[a1 + 1], restY) - P[a0 + 1]) * s + lift * Math.sin(Math.PI * u));
+          q0.clone().slerp(q1, s).toArray(RQ, k * 4); W[k] = 1;
+        }
+      } else for (let k = i; k < j; k++) {                            // left to the move: eased out of the hold before it, into the one after
+        P.set(A.subarray(k * 3, k * 3 + 3), k * 3); RQ.set(Q.subarray(k * 4, k * 4 + 4), k * 4);
+        W[k] = Math.max(i > 0 ? 1 - actSmooth((k - i + 1) / 5) : 0, j < n ? 1 - actSmooth((j - k) / 5) : 0);
+        if (W[k] > 0) { const m = k - i + 1 <= j - k ? i - 1 : j; if (m >= 0 && m < n && D[m]) { const ww = W[k]; for (let t = 0; t < 3; t++) P[k * 3 + t] = A[k * 3 + t] + (P[m * 3 + t] - A[k * 3 + t]) * ww; } }
+      }
+      i = j;
+    }
+  }
+  c = { t0, n, pin, rot, wt }; DPL_TRACKS.set(e, c); return c;
+}
+// where the pose vector's legs put an ankle with the hips at rest (and the body's own offset and turn undone): { a, down 0…1, qn }
+function dancePlantAnkle(V, sd) {
+  const by = DPL.by || (DPL.by = Object.fromEntries(RIG.parts.map(d => [d.name, d]))), E = DPL.e, R = lifeRest();
+  const qOf = (n, q) => q.setFromEuler(E.set(V[DJ[n]], V[DJ[n] + 1], V[DJ[n] + 2], 'XYZ'));
+  qOf('thigh_' + sd, DPL.qt); qOf('shin_' + sd, DPL.qs); qOf('foot_' + sd, DPL.qf); qOf('pelvis', DPL.qx);
+  // (with the hips as the move sets them: a squat lowers the pelvis to keep the feet down — counted from hips at rest every bent
+  // knee read as a foot in the air)
+  const ank = DPL.a.copy(by['foot_' + sd].pos).applyQuaternion(DPL.qs).add(by['shin_' + sd].pos).applyQuaternion(DPL.qt).add(by['thigh_' + sd].pos).applyQuaternion(DPL.qx).add(R.pel).add(DPL.hip.set(V[DV_PEL], V[DV_PEL + 1], V[DV_PEL + 2]));
+  const down = 1 - actSmooth((ank.y - (R['ank' + sd].y + DPL.up)) / DPL.fade);
+  // into her placed frame (the body's own offset and turn on: a move that rocks her about her place carries a planted foot's
+  // place with it no more than the floor does)
+  DPL.qy.setFromAxisAngle(DPL.b.set(0, 1, 0), V[DV_YAW]); ank.applyQuaternion(DPL.qy); ank.x += V[DV_BODY]; ank.z += V[DV_BODY + 2];
+  DPL.qn.copy(DPL.qy).multiply(DPL.qx).multiply(DPL.qt).multiply(DPL.qs).multiply(DPL.qf);
+  return { a: ank, down, qn: DPL.qn };
+}
+function dancePlant(V, k, tr, T) {
+  DPL.calls = (DPL.calls || 0) + 1; DPL.lastK = k;
+  if (k <= 0.001) return;
+  const by = DPL.by || (DPL.by = Object.fromEntries(RIG.parts.map(d => [d.name, d]))), E = DPL.e, R = lifeRest();
+  DPL.qp.setFromEuler(E.set(V[0], V[1], V[2], 'XYZ'));
+  const i = tr ? Math.round((T - tr.t0) * 30) : -1;
+  for (const sd of ['L', 'R']) {
+    const th = RIG.len['thigh_' + sd], sh = RIG.len['shin_' + sd], sx = sd === 'L' ? 1 : -1;
+    if (!tr || i < 0 || i >= tr.n || tr.wt[sd][i] <= 0.001) continue;
+    const ank = DPL.a.fromArray(tr.pin[sd], i * 3); DPL.qn.fromArray(tr.rot[sd], i * 4); const down = tr.wt[sd][i];   // (on the floor where and as it went down; or stepping to the next place)
+    DPL.qy.setFromAxisAngle(DPL.b.set(0, 1, 0), -V[DV_YAW]); ank.x -= V[DV_BODY]; ank.z -= V[DV_BODY + 2]; ank.applyQuaternion(DPL.qy); DPL.qn.premultiply(DPL.qy);   // (back into her body's frame as it is now)
+    // that ankle in the pelvis's frame now (its offset and turn), less the hip's place on it
+    const v = DPL.b.copy(ank).sub(R.pel).sub(DPL.hip.set(V[DV_PEL], V[DV_PEL + 1], V[DV_PEL + 2])).applyQuaternion(DPL.q.copy(DPL.qp).invert()).sub(by['thigh_' + sd].pos);
+    const [t1, t2] = rigIK(th.len, sh.len, v.z, v.y, 1), r1 = t1 - th.rest, r2 = (t2 - sh.rest) - r1;
+    const ab = Math.atan2(sx * (v.x - R['off' + sd].x), th.len + sh.len);
+    const qT = DPL.qt.setFromEuler(E.set(-r1, 0, sx * ab, 'XYZ')), qS = DPL.qs.setFromEuler(E.set(-r2, 0, 0, 'XYZ'));
+    const qF = DPL.qf.copy(DPL.qp).multiply(qT).multiply(qS).invert().multiply(DPL.qn);   // the foot kept as the move turned it
+    const w = k * down;
+    for (const [n, q] of [['thigh_' + sd, qT], ['shin_' + sd, qS], ['foot_' + sd, qF]]) {
+      const i = DJ[n]; DPL.q.setFromEuler(E.set(V[i], V[i + 1], V[i + 2], 'XYZ')).slerp(q, w); E.setFromQuaternion(DPL.q, 'XYZ'); V[i] = E.x; V[i + 1] = E.y; V[i + 2] = E.z;
+    }
+  }
+}
+// the idle plan at T less the idle's own average, as Euler offsets on the spine and the head, added to a move's pose
+const UIU_Q = new Float32Array(63), UIU_E = new THREE.Euler(), UIU_A = new THREE.Quaternion(), UIU_B = new THREE.Quaternion(), UIU_L = [];
+let UIU_MEAN = null;
+function undIdleUnder(B, V, k, T, seed) {
+  const C = LIFE.C, I = C.Idle_Loop; if (!I) return;
+  if (!UIU_MEAN) { UIU_MEAN = [0, 1, 2].map(i => { let x = 0, y = 0, z = 0, w = 0; for (let f = 0; f < I.n; f++) { const o = (f * 15 + i) * 4; x += I.q[o]; y += I.q[o + 1]; z += I.q[o + 2]; w += I.q[o + 3]; } return new THREE.Quaternion(x, y, z, w).normalize().invert(); }); }
+  lcStand(lifeIdlePlan(seed, T, LIFE_IDLES, LIFE.idleBlock, UIU_L), UIU_Q);
+  for (let i = 1; i < 3; i++) {                                      // the spine and the head (the pelvis turned would swing the planted feet)
+    UIU_A.fromArray(UIU_Q, i * 4).premultiply(UIU_MEAN[i]); UIU_E.setFromQuaternion(UIU_A, 'XYZ');
+    const m = UND_CLIPS.idleMax; V[i * 3] += k * cosClamp(UIU_E.x, -m, m); V[i * 3 + 1] += k * cosClamp(UIU_E.y, -m, m); V[i * 3 + 2] += k * cosClamp(UIU_E.z, -m, m);
+  }
 }
 // the pose vector's upper body (the spine, the head, both arms): what a walk-cycle entry may change
 const UND_UPPER = (() => { const m = new Float64Array(DV_N); for (const n of ['spine', 'head', 'upperarm_L', 'forearm_L', 'hand_L', 'upperarm_R', 'forearm_R', 'hand_R']) for (let c = 0; c < 3; c++) m[DJ[n] + c] = 1; return m; })();
@@ -10612,6 +10744,7 @@ function actUpdate(T) {
     if (held && o.visible && !p.co) p.dance = danceAt(a, T); // FV: the move she is in (pure: the moves, the beat grid, T)
     if (VW_NATIVE && o.visible && !p.co) p.gait = undGaitFor(a.id, T);   // THE UNDERSTUDY (C): her own walk
     if (VW_NATIVE && o.visible && !p.co) undFootLocks(p, T, t => actPose(a, t));   // THE FOOT LOCK: her planted feet held on a curve and a turn
+    if (VW_NATIVE && o.visible && !p.co && UND_CLIPS.on) { let sp = p.speed || 0; for (let j = 1; j <= 4; j++) sp += actPose(a, T - j * 0.08).speed || 0; p.spAvg = sp / 5; }   // THE STAGE'S CLIPS: her pace over the last third of a second (the blocking stops a run dead in a frame)
     actLimbs(a, p, o, T);
     cosDress(a, T);                                          // THE COSTUMES: the look she wears at T (after the limbs: a gown's arms)
     if (CO.on) coBubble(a);                                  // THE STAGE MANAGER: an answer's bubble over her head
