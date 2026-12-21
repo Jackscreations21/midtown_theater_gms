@@ -3132,3 +3132,53 @@ include the place a failure would show — the corridor behind the house, not on
 - **A gobo's texture is made and sent on a cue's first need.** Seeking into Satisfied (1-11) froze ~400 ms in one frame
   (`texSubImage2D` inside the pools' pass: several 512² gobo canvases sent at once) on main too. THE DRESS REHEARSAL sends them
   after it, one per idle frame (~32 ms each, 16 of them); seeks there are ~25–35 ms now.
+## From the sides (2026-12-21; J6 of "Hamilton alongside": the portal between Midtown and the Van Wezel)
+
+- **Don't stand the camera in the Van Wezel's hall while The Understudy is still being built.** The first portal put the camera at
+  its destination before the loader's compile; the hall then drew every frame while its company, choreography and scenery were
+  still compiling, and the day landed (WCLK.ready) at 100 s instead of ~18–30 s (headless, the RTX). The camera now waits at
+  house 1's back of house (nothing of the Understudy in sight) until the production has landed, then moves, then a warm-up pass.
+- **Hurrying THE LAG PASS's warm-up before the production has landed slows the landing** (`PERF.scan` forced low from `ready`:
+  landed at 60 s). Its passes compete with the production's own building; hurry them only after.
+- **The Understudy's page makes ~260–350 requests; the browser's resource-timing buffer keeps 250.** A check that reads
+  `performance.getEntriesByType('resource')` misses the rest silently unless the page raises it at the start
+  (`performance.setResourceTimingBufferSize`, THE PRODUCTION SWITCH).
+- **A check may move the camera across `await`s** (the booths' and the mirror's routes, photo captures). Anything that acts on
+  where the camera is (THE SIDES' crossing on foot) must read the walker's feet (`player.pos`), not the camera, and an orbiting
+  camera must never cross by itself — otherwise a check could reload the page in the middle.
+- **The Heist's header button is not in `header .views`** (it stands after Blocking); anything that walks the views' buttons must
+  add `#t2-toggle` by hand.
+- **Test harness: a wait for "the new page is ready" passes on the OLD page** if the condition is true there before the
+  navigation lands (a crossing's reload). Wait for something only the new page can say (`MIDTOWN.portal.state.side === 'vw'`).
+- **A scripted walk through a crossing must stop at the commit**: the page goes then; stepping on with the same live side counts a
+  second crossing that can never happen.
+- **`vanWezel.day.check()` FAILS with the camera in the Van Wezel's hall** (19–41 runs "through something solid" at 18:30),
+  on the fixed `?production=understudy` page too (go('v-vanwezel'), then the check): it passes with the camera at house 1's back
+  of house, where every earlier round ran it. A crossing arrives IN the Van Wezel, so after one the check reads FAIL; run it
+  from `v-back` (the same page) to compare. Not chased this round.
+
+## From house 1's evening (2026-12-21; J7 and J8 of "Hamilton alongside": Hamilton on the clock, its sound gated)
+
+- **A page that lands a show has had no click.** Every source then refuses to play (`play()` rejects with `NotAllowedError`).
+  THE SHOW took that as a failure: `showAudioFail` turned the music off for good (`audioOn` false, never asked again), the
+  announcement's failure let the clock run on at once (the evening jumped half a minute, and with the show as the clock the shared
+  offset followed it), and the exit music asked again every frame (a console warning per frame). On house 1's page all three now
+  wait for the click (`h1Blocked`): the clock runs on in silence (the announcement its length), and the first click or key starts
+  each at the clock's second (`h1Unblock`, inside the gesture). Test it in headless Chrome WITHOUT
+  `--autoplay-policy=no-user-gesture-required`, clicking with CDP's `Input.dispatchMouseEvent` (a trusted gesture).
+- **Chrome may allow autoplay on a page that had no click** when the same tab interacted with the site before a navigation
+  (`navigator.userActivation.hasBeenActive` is false all the same). Do not predict a refusal from `hasBeenActive`; handle the
+  rejection. (It is still the right test for making the sound tap's AudioContext, which logs a warning when made too early.)
+- **YouTube's player answers `getCurrentTime()` 0 until its video loads, and sits at its cue while autoplay holds it.** THE SHOW
+  reads the music as its clock; a landing at 1-12 + 84 s went back to 1-12 + 0.8 s the moment the player was ready, and the game's
+  clock (following the show) jumped back 83 s. On house 1's page a player that is not playing is not read; the clock runs on
+  without it and the player is put on the clock's second when it starts.
+- **Landing in the interval is reached by running into it**, not by seeking to it: the archive's `hold` on 2-01 is entered when the
+  clock runs out of 1-23's tail. Seek to 20 ms before the tail's end and advance the silent clock 50 ms (`undDayJumpAt` does the
+  same for the Understudy); a seek to the end itself leaves the show in 1-23 with no hold.
+- **A landing's own work is time.** Seeking the whole cue list, the rig and the company takes ~1 s of one frame; a reading taken
+  right after it is ~1 s behind the timetable until the next frame walks the show on by the wall time it missed. Compare a landing
+  with the table in the same synchronous call (`house1.check()` does), or a frame later.
+- **A check that moves the shared clock must say so to the clock's followers.** `house1.check()` skips WCLK.off to twenty times and
+  back; house 1's tick treats any change of the offset it did not make as a skip and lands again. The check sets `H1E.lastOff`
+  (and the wall time) after putting the clock back, or the next frame lands once more.
