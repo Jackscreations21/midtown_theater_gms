@@ -362,7 +362,7 @@ for w, t, spot in [('fitch', 8.0, 'bows-5'), ('opal', 15.0, 'bows-4'), ('dez', 2
     b(w, P7, t - 1.0, 'elevator-inside-2', direct=True, speed=3.0, pose='idle', arms=None, face=0)
     b(w, P7, t + 0.6, hide=False)
     b(w, P7, t + 1.4, spot, speed=1.5, face=0, arms='bow')
-for w in ALL5: b(w, P7, 47.5, arms='bow', now=True)                                     # the company bows together
+for w in ALL5: b(w, P7, 43.4, arms='bow', now=True)                                     # the company bows together, before the store goes down to the mannequins
 for w in ALL5: b(w, P7, 50.2, arms='snap', rate=172 / 60 / 2, now=True)
 for w in ALL5: b(w, P7, 62.0, arms='wave', now=True)
 
