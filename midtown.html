@@ -5547,7 +5547,7 @@ function showHud() {
   const D = SHW.d;
   if (!SHW.on || !D) { if (!H.el.hidden) { H.el.hidden = true; H.key = ''; } return; }
   const t = Math.max(0, SHW.lt), t10 = Math.floor(t * 10), tr = D.tracks[SHW.ti], c = D.cues[SHW.cue];
-  const key = `${SHW.ti}|${SHW.cue}|${t10}|${SHW.playing}|${SHW.hold}|${SND.note}|${SHW.rate}|${undNow()}`;
+  const key = `${SHW.ti}|${SHW.cue}|${t10}|${SHW.playing}|${SHW.hold}|${SND.note}|${SHW.rate}|${undNow()}|${h1Now()}`;
   if (key === H.key) return;
   H.key = key; H.el.hidden = false;
   const m = Math.floor(t / 60), s = t - m * 60;
@@ -5558,7 +5558,7 @@ function showHud() {
   const ec = UND.d ? uclLxCue() : null;                     // (THE ENCORE's own cue, over the production's last)
   H.cue.textContent = ec ? ec.label : c && c.ti === SHW.ti ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''}` : c ? `Q ${c.q} (from ${D.tracks[c.ti].id})` : D.cues.length ? 'before the first cue' : '';
   H.cpick.hidden = !(UND.d && UCL.done && !uclTail().on && undAtEnd());
-  H.state.textContent = undNow() ? undNow() : [SHW.rate !== 1 ? 'slow motion ¼×' : '', SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play` : SHW.playing ? '' : 'paused', SND.note && SHW.A === SHW.stA ? SND.note : ''].filter(Boolean).join(' · ');
+  H.state.textContent = undNow() ? undNow() : h1Now() ? h1Now() : [SHW.rate !== 1 ? 'slow motion ¼×' : '', SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play` : SHW.playing ? '' : 'paused', SND.note && SHW.A === SHW.stA ? SND.note : ''].filter(Boolean).join(' · ');
 }
 function showUI(force) {
   const E = SHW.E, D = SHW.d;
@@ -5576,7 +5576,7 @@ function showUI(force) {
   }
   if (SHW.el) SHW.el.classList.remove('none');
   const tr = D.tracks[SHW.ti], c = D.cues[SHW.cue], nx = D.cues[SHW.cue + 1];
-  E.now.textContent = undNow() || (SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play for ${D.tracks[SHW.ti + 1].title}` : c ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''} · ${tr.title} ${showFmt(SHW.lt)}` : `${tr.id} ${tr.title} ${showFmt(SHW.lt)}${D.cues.length ? ' · before the first cue' : ''}`);
+  E.now.textContent = undNow() || h1Now() || (SHW.hold ? `${D.tracks[SHW.ti + 1].hold || 'Held for the GO'} — press Play for ${D.tracks[SHW.ti + 1].title}` : c ? `Q ${c.q}${c.label ? ` · ${c.label}` : ''} · ${tr.title} ${showFmt(SHW.lt)}` : `${tr.id} ${tr.title} ${showFmt(SHW.lt)}${D.cues.length ? ' · before the first cue' : ''}`);
   if (ANN.on) E.now.textContent = `The announcement — then Burr walks on and ${tr.title} starts`;
   E.next.textContent = nx ? `Next: ${showCueLine(nx)}${nx.ti === SHW.ti || nx.T - showT() < 600 ? ` · in ${showFmt(nx.T - showT())}` : ''}` : D.cues.length ? 'Next: — (the last cue)' : D.tracks[SHW.ti + 1] ? `Next: ${D.tracks[SHW.ti + 1].id} ${D.tracks[SHW.ti + 1].title}` : 'Next: — (the last item)';
   E.clock.textContent = `${tr.id} ${showFmt(SHW.lt)} / ${showFmt(tr.len)}`;
@@ -25508,9 +25508,9 @@ if (VW_NATIVE) document.addEventListener('visibilitychange', () => { if (documen
   });
   document.addEventListener('pointerdown', e => { if (USK.open && !USK.el.contains(e.target)) uskOpen(false); }, true);
   { const lxPanelTickUSK = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickUSK(dt);
-    const hold = undHolding(); if (USK.note.hidden === hold) USK.note.hidden = !hold;
-    if (USK.held && !hold && undShowRunning()) { DOORS_API.all(/^Van Wezel stalls/, false); if (vwAud && vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); }   // his GO: the house doors shut behind the last in
-    USK.held = hold;
+    const uh = undHolding(), hold = uh || h1Holding(); if (USK.note.hidden === hold) USK.note.hidden = !hold;   // (house 1's curtain held for him too: HOUSE 1'S EVENING)
+    if (USK.held && !uh && undShowRunning()) { DOORS_API.all(/^Van Wezel stalls/, false); if (vwAud && vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1); }   // his GO: the house doors shut behind the last in
+    USK.held = uh;
     USK.acc += dt; if (USK.acc >= 0.5) { USK.acc = 0; uskLabel(); } return a; }; }
 }
 /* ---------------------------------------------------------------- THE REAL CLOCK (2026-12-21, the owner: "make it so if you have
@@ -25663,12 +25663,12 @@ function urcNote() {
   if (wclkSched()) return 'following the schedule';
   const o = WCLK.off, a = Math.abs(o); if (!WCLK.ready || a < 0.5) return 'real time';
   const n = Math.round(a), h = Math.floor(n / 60), m = n % 60, d = h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
-  return `${o > 0 ? `skipped ahead ${d}` : WCLK.why === 'skip' ? `skipped back ${d}` : WCLK.why === 'held' || undHolding() ? `held at places, ${d} behind real time` : `${d} behind real time`} · back to real time at midnight`;
+  return `${o > 0 ? `skipped ahead ${d}` : WCLK.why === 'skip' ? `skipped back ${d}` : WCLK.why === 'held' || undHolding() || h1Holding() ? `held at places, ${d} behind real time` : `${d} behind real time`} · back to real time at midnight`;
 }
 // the readout: under the Skip to box (on every production setting: THE WORLD CLOCK) and at the top of the Day panel
 function urcUI(force) {
   if (!WCLK.el) return;
-  const g = urcGame(), note = urcNote(), off = WCLK.ready && !wclkSched() && Math.abs(WCLK.off) >= 0.5, back = off && !undHolding();   // (no Back while the curtain holds for his GO: real time would start the show)
+  const g = urcGame(), note = urcNote(), off = WCLK.ready && !wclkSched() && Math.abs(WCLK.off) >= 0.5, back = off && !undHolding() && !h1Holding();   // (and house 1's: HOUSE 1'S EVENING)   // (no Back while the curtain holds for his GO: real time would start the show)
   const s = `${urcClock(g)}|${note}|${off}|${back}`; if (!force && s === WCLK.s) return; WCLK.s = s;
   for (const el of [WCLK.el, WCLK.rc]) { if (!el) continue; el.querySelector('.urc-t').textContent = urcClock(g); el.querySelector('.urc-n').textContent = note; el.querySelector('.urc-b').hidden = !back; el.classList.toggle('urc-off', off); }
 }
@@ -33431,6 +33431,199 @@ const HOUSES_API = {
   table: HOUSES, timing: HOUSES_TIMING, at: hsAt, now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2'].map(k => [k, hsAt(k)])),
   moments: (h, t) => hsMoments(h, t).map(e => ({ name: e.name, at: urcClock(e.m), perf: e.perf, live: e.live })), line: hsLine, check: hsCheck,
 };
+
+/* ---------------------------------------------------------------- HOUSE 1'S EVENING (Hamilton on the clock)
+   J7 of the plan "Hamilton alongside" (2026-12-21; Jack: each house keeps its own show times; a show waits for him if he is there
+   at its curtain and is where it would be if he is not). On the page where Hamilton is house 1's own (H1_NATIVE:
+   ?production=hamilton-h1, and THE SIDES' Midtown side) its evening follows THE WORLD CLOCK by THE HOUSES' TIMETABLE (hsAt('h1'):
+   the curtain at 20:00 every day and at 14:30 on Saturday and Sunday too; the house open 30 min before; a 15-minute interval; the
+   house lights up for 15 min after; then dark), driving THE SHOW (SHW) exactly as the Show panel's own buttons do. The archive's key
+   ('hamilton') never follows the clock: it is exactly as it was.
+   THE DAY, phase by phase (h1Dress, once as each phase begins: whatever he changes by hand stands until the next):
+     dark       the show stopped, house 1's ghost light on (THE GHOST LIGHTS), Stage 1's worklight off
+     crew       from the crew's call (3 h before; 'between' on a two-show day is the same): the show stopped — the stage back at the
+                top of the show for the next one — the ghost light struck, the worklight on, the house lights at the slider
+     house      the show at its top, paused: the preshow look (as the Show panel opening puts it up), the house lights up
+     show       the show playing where the clock says (the track and its second, the cues tracked to it, the company by the blocking,
+                the music from that second): the King George announcement at the curtain, Act One, THE INTERVAL — 1-23's hold (the
+                interval look, the house lights up) timed here (H1E.left, the timetable's 15 min) and Act Two by itself at its end
+                unless the prompt desk is calling the show (SM.engaged: his GO), as the Van Wezel's second half — Act Two, the bows,
+                the exit music
+     after      the bows' look held, the house lights up, for 15 min; then dark
+   THE HOLD (TRAPS: "Starting the show yourself is not the curtain reached"): when the clock reaches a curtain with him in house 1
+   (THE BUILDING says 'h1': its stalls, its stage or its booth) and the page drawing, the show holds at its top — the house to half,
+   the preset up, "Standing by" under the Skip box — until Play (the Show panel, the lighting desk's GO, the prompt desk's GO).
+   While it holds the game's clock stands at the curtain (WCLK.off follows it: house 1 runs late against the clock exactly as the
+   Van Wezel does; "Back to real time" is hidden while it holds; a reload keeps the offset from before the hold). Not there, or
+   arriving late (the page opened, a crossing, a skip, walking in from the lobby after the curtain): no hold — the show is where the
+   clock says, playing.
+   THE SHOW IS THE CLOCK while a performance runs (H1E.perfC, its curtain), as the Van Wezel's is: the offset follows the show's
+   clock frame to frame, so a pause by hand stands the game's clock still, a seek by hand moves it, slow motion slows it. Play with
+   no performance on (at 03:00, say) runs the nearest performance (in progress or next today, else the day's last) from the second
+   played: the offset jumps there (THEATRE 2'S EVENING does the same). STOP by hand lets the show go: nothing is landed or dressed
+   again until the next landing — a skip, Back to real time, real midnight, a reload or a crossing, a stall, or the next
+   performance's call.
+   LANDING (h1Land): the page opened (once the show file, where its music is, and the rig are in), a jump of the shared clock (the
+   Skip to box: "House 1 · Hamilton · Act Two" lands Act Two; Back to real time; real midnight; the injected clock moved), or the
+   frames stopped for over URC.stall s: the phase dressed, and in a show the transport seeked to the clock's second and playing (the
+   announcement from its second, the interval at its countdown).
+   The people (J9–J11 of the plan: the crew and company arriving, the checks, an audience) are not on the clock yet: house1.day.people
+   is empty and the moments they will hang off are house1.day.moments; house 1's booth operators, its band in the pit and its company
+   backstage are as THE STAGE MANAGER keeps them.
+   MIDTOWN.house1 = { state, day, sound, land(why), check() }. */
+const H1E = { on: H1_NATIVE, landed: false, why: '', lands: 0, quiet: false, perfC: null, hold: false, holdC: null, left: null, prevPhase: null, prevPerf: null, phase: null, stopped: false,
+  prevShow: NaN, prevRm: NaN, lastOff: NaN, lastReal: 0, wall: 0, blocked: false, annBlocked: false, annT: 0, wait: 0, people: [] };
+function h1Holding() { return !!(H1E.on && H1E.hold); }
+// the live show's second from its curtain (THE HOUSES' TIMETABLE's P): the inverse of hsLine('h1').at
+function h1LiveP() {
+  const L = hsLine('h1'), D = SHW.d; if (!L || !D) return NaN;
+  const p = L.parts, tr = D.tracks[SHW.ti], nx = D.tracks[SHW.ti + 1];
+  if (ANN.on) return Math.min(L.announce, ANN.el && ANN.el.readyState >= 1 && !H1E.annBlocked ? +ANN.el.currentTime || 0 : H1E.annT);
+  if (SHW.hold && H1E.left !== null && nx && nx.hold) return p[2][1] + Math.max(0, L.interval - H1E.left);
+  const T = showT();
+  return tr.act === 1 ? p[1][1] + (T - (L.T0 - L.gap)) : p[3][1] + (T - L.A1end);
+}
+function h1PartOf(P) { const L = hsLine('h1'); if (!L || !Number.isFinite(P)) return null; for (const [n, , b] of L.parts) if (P < b) return n; return 'after'; }
+// the performance a Play with none on runs: the one in progress or next today, else the day's last
+function h1RefC(ms) { const gm = urcMin(ms), W = hsWindows('h1', new Date(ms).getDay()), w = W.find(x => gm < x.out) || W[W.length - 1]; return w ? w.C : HOUSES.h1.curtain; }
+// the game's clock put on minute m of its own day (the date kept)
+function h1ClockTo(m) { WCLK.off += m - urcMin(hsNowMs()); }
+// the house lights as a show runs them (while the show is on: otherwise they are the slider's): up, half (places) or out
+function h1House(level, snap) {
+  if (!SHW.on) return;
+  const up = parseFloat(bright.value), to = level === 'up' ? up : level === 'half' ? (up + SHW_HOUSE) / 2 : SHW_HOUSE;
+  SHW.houseUp = level !== 'out';                             // (up or at half, the first Play takes them out: showPause)
+  SHW.house = { from: houseMats.length ? houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r) : up, to, t: 0, dur: snap ? 0 : SHW_WORK_FADE };
+  requestRender();
+}
+function h1Work(on) { const r = WORKLIGHT.list.find(w => w.house === 1); if (r && !!r.want !== on) wlSet(r, on, on ? WORKLIGHT.fade : 2, true); }   // (byShow: the ghost light is this section's to set)
+function h1Ghost(on, why) { if (GHOST.list && GHOST.list[0]) ghostSet(0, on, why); }
+// the show at its top, paused: the preshow look (the panel's own "preset up")
+function h1Top() {
+  if (!SHW.on) showStart(false);
+  if (SHW.playing || ANN.on) showPause(true);
+  showSeekT(SHW.d.tracks[0].start - SHW.d.tracks[0].pre);
+}
+// a phase's dressing (not the show's own phase: h1LandShow)
+function h1Dress(a) {
+  const ph = a.phase; H1E.phase = ph;
+  if (ph === 'house') { h1Top(); h1House('up', true); h1Ghost(false, 'house 1: the house open'); return; }
+  if (ph === 'after') { if (!SHW.on) showStart(false); if (SHW.playing || ANN.on) showPause(true); showSeekT(hsLine('h1').Tend); h1House('up', true); h1Ghost(false, 'house 1: the house emptying'); return; }
+  if (SHW.on) showStop(false);                               // dark, the crew in, between the shows: the show off, the stage back at its top for the next
+  if (ph === 'dark') { h1Work(false); h1Ghost(true, 'house 1: dark'); }
+  else { h1Ghost(false, 'house 1: the crew in'); h1Work(true); }
+}
+// the show where the clock says (a.part, a.P, a.T, a.left: hsAt's), playing
+function h1LandShow(a) {
+  const L = hsLine('h1');
+  if (!SHW.on) showStart(false);
+  if (SHW.playing || ANN.on) showPause(true);                // (quiet while it is placed)
+  H1E.left = null; H1E.annBlocked = false; H1E.annT = 0; H1E.wait = 0;
+  if (a.part === 'announce') {                               // Play from the top: the announcement (THE ANNOUNCEMENT), from its second
+    showSeekT(L.T0 - L.gap); showPause(false);
+    H1E.annT = a.P; if (ANN.on && ANN.el) { try { ANN.el.currentTime = a.P; } catch (e) { /* not yet seekable: from its top */ } }
+  } else if (a.part === 'interval') {                        // into 1-23's hold (its last cues: the interval look; the house up), the countdown at its place
+    showSeekT(L.A1end - 0.02); showAdvance(0.05); H1E.left = a.left;
+  } else { showSeekT(a.T); showPause(false); }
+  h1House(a.part === 'interval' ? 'up' : 'out', true);
+  h1Ghost(false, 'house 1: the show');
+  ACT.dirty = true; requestRender();
+}
+function h1Land(why) {
+  const a = hsAt('h1'); if (!a || !SHW.d) return null;
+  H1E.lands++; H1E.why = why; H1E.landed = true; H1E.stopped = false; H1E.hold = false; WCLK.holdOff = null; H1E.left = null; H1E.prevShow = NaN; H1E.wait = 0;
+  if (a.phase === 'show') { H1E.perfC = a.perf.C; H1E.phase = 'show'; h1LandShow(a); }
+  else { H1E.perfC = null; h1Dress(a); }
+  H1E.prevPhase = a.phase; H1E.prevPerf = a.perf ? a.perf.C : null;
+  if (!H1E.quiet) console.info(`house 1: ${why} — ${a.day} ${a.clock}: ${a.phase}${a.part ? ' / ' + a.part : ''}${a.item ? `, ${a.item.id} ${a.item.title} at ${a.item.sec.toFixed(1)} s` : ''}${a.left !== null ? `, ${(a.left / 60).toFixed(1)} min of the interval left` : ''}`);
+  showUI(true); requestRender();
+  return a;
+}
+// a performance begun on the show's own clock (his GO at places, his Play with none on): the game's clock put on its second
+function h1Begin(C) {
+  H1E.perfC = C; H1E.left = null; H1E.stopped = false; H1E.phase = 'show'; H1E.prevPhase = 'show'; H1E.prevPerf = C;   // (his own start: not a curtain reached that would hold)
+  const P = h1LiveP(); h1ClockTo(C + P / 60); H1E.prevShow = C + P / 60; H1E.prevRm = urcMin(urcReal());
+}
+// the curtain's rule (pure): → 'hold' (he is in house 1, the page drawing, the clock walked into it) | 'land' (anything else: up by itself, or as the clock says)
+function h1CurtainRule(o) { return o.prev === 'house' && o.P < 5 && o.gap < 2 && o.visible && o.where === 'h1' ? 'hold' : 'land'; }
+// each frame, landed: the hold, the performance (the show is the clock), or the timetable's next phase
+function h1Run(dt, gapW, rm) {
+  const L = hsLine('h1'), D = SHW.d;
+  if (H1E.hold) {                                            // at places, waiting for his GO: the game's clock stands at the curtain
+    if (!SHW.on) { H1E.hold = false; H1E.stopped = true; WCLK.holdOff = null; H1E.phase = 'show'; return true; }   // he stopped it at places
+    if (SHW.playing || ANN.on || SHW.ti > 0 || SHW.lt > -D.tracks[0].pre + 1e-3) { H1E.hold = false; WCLK.holdOff = null; H1E.annT = 0; h1Begin(H1E.holdC); console.info('house 1: GO — the show is up'); return true; }
+    h1ClockTo(H1E.holdC); if (WCLK.holdOff !== null && WCLK.off < WCLK.holdOff - 0.5) WCLK.why = 'held';
+    return false;
+  }
+  if (H1E.perfC !== null) {                                  // a performance: the show is the clock
+    if (!SHW.on) { H1E.perfC = null; H1E.stopped = true; H1E.left = null; H1E.prevShow = NaN; H1E.phase = hsAt('h1').phase; return true; }   // STOP by hand: the clock runs on, nothing landed until the next landing
+    const nx = D.tracks[SHW.ti + 1];
+    if (SHW.hold && nx && nx.hold) {                         // THE INTERVAL: timed here; Act Two by itself at its end (the desk calling the show: his GO)
+      if (H1E.left === null) H1E.left = L.interval; else H1E.left = Math.max(0, H1E.left - dt);
+      if (H1E.left <= 0 && !SM.engaged) { showPause(false); H1E.left = null; }
+    } else H1E.left = null;
+    const P = h1LiveP();
+    if (P >= L.end + 0.25) {                                 // the exit music over: the evening's end — the bows' look held, the house lights up
+      h1ClockTo(H1E.perfC + P / 60); H1E.prevPerf = H1E.perfC; H1E.perfC = null; H1E.prevShow = NaN; H1E.left = null;
+      if (SHW.playing || ANN.on) showPause(true); h1House('up');
+      H1E.phase = H1E.prevPhase = 'after'; return true;
+    }
+    const d = H1E.perfC + P / 60;                            // the offset takes what the show's clock did against the real one, frame to frame
+    if (Number.isFinite(H1E.prevShow) && Number.isFinite(d)) WCLK.off += (d - H1E.prevShow) - (rm - H1E.prevRm);
+    H1E.prevShow = d; H1E.prevRm = rm; H1E.phase = 'show';
+    return false;
+  }
+  if (SHW.on && (SHW.playing || ANN.on)) { h1Begin(h1RefC(hsNowMs())); return true; }   // his Play with no performance on: the nearest one runs from his second
+  const a = hsAt('h1'), perf = a.perf ? a.perf.C : null;
+  if (a.phase === H1E.prevPhase && perf === H1E.prevPerf) { H1E.phase = a.phase; return false; }
+  const prev = H1E.prevPhase;
+  if (perf !== H1E.prevPerf) H1E.stopped = false;           // the next performance's call (or the dark after the last): his Stop is over
+  H1E.prevPhase = a.phase; H1E.prevPerf = perf; H1E.phase = a.phase;
+  if (H1E.stopped) return false;
+  if (a.phase !== 'show') { h1Dress(a); return true; }
+  if (h1CurtainRule({ prev, P: a.P, gap: gapW, visible: document.visibilityState === 'visible', where: BLD.where }) === 'hold') {
+    H1E.hold = true; H1E.holdC = perf; WCLK.holdOff = WCLK.off; h1ClockTo(perf); h1Top(); h1House('half');
+    console.info(`house 1: the curtain (${urcClock(perf)}) with him in house 1 — holding at places for his GO`);
+  } else { H1E.perfC = perf; H1E.prevShow = NaN; h1LandShow(a); if (prev === 'house') console.info(`house 1: the curtain (${urcClock(perf)}) — nobody in house 1: it goes up by itself`); }
+  return true;
+}
+function h1Tick(dt) {
+  if (window.MIDTOWN && !MIDTOWN.house1) MIDTOWN.house1 = HOUSE1_API;
+  if (!H1E.on || !ready || !WCLK.ready || !SHW.d || SHW.loading || !LX.ready) return false;
+  const nowW = performance.now(), gapW = H1E.wall ? (nowW - H1E.wall) / 1000 : 0; H1E.wall = nowW;
+  const real = urcReal(), rm = urcMin(real);
+  let moved = false;
+  try {
+    if (!H1E.landed) { h1Land('the page opened'); moved = true; }
+    else if (gapW > URC.stall) { if (H1E.hold && WCLK.holdOff !== null) WCLK.off = WCLK.holdOff; h1Land(`back after ${Math.round(gapW)} s with no frames`); moved = true; }   // (a hidden tab, a sleeping laptop: the evening as it would be)
+    else if (Math.abs(WCLK.off - H1E.lastOff) > 1e-9 || Math.abs((real - H1E.lastReal) / 1000 - gapW) > 5) { h1Land(WCLK.off === 0 && Math.abs(H1E.lastOff) > 1e-9 ? 'the clock back on real time' : 'the clock jumped'); moved = true; }   // a skip, Back to real time, real midnight, the injected clock moved
+    else moved = h1Run(dt, gapW, rm);
+  } finally { H1E.lastOff = WCLK.off; H1E.lastReal = real; }
+  return moved;
+}
+// the Show panel's and the readout's words for house 1's evening ('' when there is nothing to say: the show's own)
+function h1Now() {
+  if (!H1E.on || !H1E.landed) return '';
+  if (H1E.hold) return `Places: the house is at half and waiting — press Play (or GO) to start ${PRODUCTION.name}`;
+  if (H1E.perfC !== null && H1E.left !== null && SHW.hold) return `Intermission ${showFmt(H1E.left)} — ${SM.engaged ? "the prompt desk's GO starts Act Two" : H1E.left > 0 ? 'Act Two starts by itself; Play starts it now' : 'Act Two'}`;
+  if (H1E.perfC === null && SHW.on && !SHW.playing && H1E.phase === 'after') return 'The show is over: the house lights are up';
+  if (H1E.perfC === null && SHW.on && !SHW.playing && H1E.phase === 'house') { const a = hsAt('h1'); return a.perf ? `The house is open: the curtain at ${a.perf.at}` : ''; }
+  return '';
+}
+{ const lxPanelTickH1 = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickH1(dt); let b = false; try { b = h1Tick(dt); } catch (e) { if (!H1E.failed) { H1E.failed = true; console.error("house 1: its evening failed —", e); } } return a || b; }; }
+const HOUSE1_API = {
+  get state() { return h1State(); }, land: why => h1Land(why || 'by hand'), spec: H1E,
+};
+function h1State() {
+  const a = hsAt('h1'), D = SHW.d, tr = D && SHW.on ? D.tracks[SHW.ti] : null, P = H1E.perfC !== null ? h1LiveP() : null;
+  return { on: H1E.on, landed: H1E.landed, landing: H1E.why, landings: H1E.lands, clock: urcClock(urcGame()),
+    phase: H1E.hold || H1E.perfC !== null ? 'show' : H1E.phase, part: H1E.hold ? 'places' : P !== null ? h1PartOf(P) : null, held: H1E.hold, stopped: H1E.stopped,
+    curtain: H1E.perfC !== null ? urcClock(H1E.perfC) : H1E.hold ? urcClock(H1E.holdC) : a.perf ? a.perf.at : null, P: P !== null ? +P.toFixed(2) : null,
+    track: tr ? tr.id : null, title: tr ? tr.title : null, sec: tr ? +SHW.lt.toFixed(2) : null, playing: SHW.playing, announcement: ANN.on, interval: H1E.left !== null ? +H1E.left.toFixed(1) : null,
+    houseLights: houseMats.length ? +(houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r)).toFixed(3) : null, ghost: GHOST.list && GHOST.list[0] ? !!GHOST.list[0].want : null,
+    worklight: (r => r ? !!r.want : null)(WORKLIGHT.list.find(w => w.house === 1)),
+    table: { phase: a.phase, part: a.part, track: a.item ? a.item.id : null, sec: a.item ? +a.item.sec.toFixed(2) : null, P: Number.isFinite(a.P) ? +a.P.toFixed(2) : null, left: a.left !== null ? +a.left.toFixed(1) : null } };
+}
 
 /* ---------------------------------------------------------------- THE SOUND OF THE PLACE (the Van Wezel, heard from where you stand)
    The owner's queue (2026-12-21): "Sound that fits where you stand: echo in the hall, muffled through walls backstage, the show on
