@@ -78,7 +78,7 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 | Toy chest | (−1.45, 2.30) |
 | Easel sign (LAST DAY …) | (3.30, −1.20) on the apron |
 | Giant letter blocks | (−3.55, −0.75) on the apron |
-| Train track (rail top 0.47) | visible: across the apron front z −2.30 on a brass trestle, and inside the bottom bays of units A and C (tunnel portals at their downstage ends, dark tunnels into the walls at their upstage ends); hidden: through the wings and behind the back wall (no rails there; nothing blocks the crossover or the stage doors). Loop length 36.4 m |
+| Train track (rail top 0.47) | visible: across the apron front z −2.30 on a slim brass trestle (posts every 0.9 m, a 12 cm bed: the front row sees the apron floor through it), and inside the bottom bays of units A and C (tunnel portals at their downstage ends, dark tunnels into the walls at their upstage ends); hidden: through the wings and behind the back wall (no rails there; nothing blocks the crossover or the stage doors). Loop length 36.4 m |
 
 ## API
 
@@ -106,7 +106,8 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 | `gladysRibbon(k)` | A green ribbon and bow grows round Gladys (Fitch wraps her). |
 | `snow(on)` / `snowNow(k)` / `snowScale(px)` | Snow past the windows fades in or out over about 2.5 s of `tick`; `snowNow` sets it at once; `snowScale` = viewport height / (2 tan(fov/2)) for the flake size. |
 | `clock(hours)` | The time clock's hands (9 = nine o'clock). |
-| `flashlight(from, to, on)` | Walter's torch: `from`/`to` in WORLD coordinates (arrays or Vector3), `on` true/false/0..1. A hard white spot of the field (17°) makes the pool on whatever it hits, a soft beam shows in the air, the lens glows. |
+| `flashlight(from, to, on)` | Walter's torch: `from`/`to` in WORLD coordinates (arrays or Vector3), `on` true/false/0..1. A hard white spot of the field (25°, wide enough to hold four people at three metres) makes the pool on whatever it hits, a soft beam shows in the air, the lens glows. |
+| `follow(i, to, level, colour)` | Follow spot `i` (0…4, `followCount`) from Theatre 2's booth (stage frame 0, 7.8, −13.5) onto the WORLD point `to` (a person's chest: the cone is sized there for a body and lands as a soft pool behind her on the floor), at `level` (0 off … ~2), in `colour`. Not part of any look: the game drives them (THEATRE 2'S COMPANY, `t2pFollow`). Writes only its own slot. |
 | `mannequins` | `{ father, gladys, boy, girl }`: `{ group, home, h }`, for the game to carry Gladys off (it owns that motion). |
 | `places`, `aisles`, `collision()` | Below. |
 | `toWorld(x, y, z)` | Stage frame → world. |
@@ -141,7 +142,8 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
   "how much does it light the ceiling" factor (the pendants and night lights barely do). No shadows.
 - Slots: 0–8 the pendants (three banks of three), 9–10 front light from the house, 11–12 the night lights, 13 the windows,
   14 the tree, 15 the banker's lamp, 16 the cool edge, 17 the flashlight, 18 the floor safe's gold, 19 the train's headlamp
-  (it moves with the train), 20–21 the shelf walls in Inside Job, 22 the grotto (colour-cycling), 23 the mannequins' spot.
+  (it moves with the train), 20–21 the shelf walls in Inside Job, 22 the grotto (colour-cycling), 23 the mannequins' spot,
+  24–28 the follow spots (`follow`). 29 slots in all (`NL`).
 - **Lamps** are unlit lenses (MeshBasic) whose colour follows their level, with additive glow sprites or points: the
   pendant globes, the night lights, the EXIT sign, the elevator bulb and car light, the tree's 72 bulbs, the grotto's 51
   chaser bulbs, the star, the doll's house windows, the carousel's bulbs, the robots' eyes, the train's headlamp and coach
@@ -168,8 +170,8 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 | `wrap-counter-front` | 22.32, 0.80, 2.44 | -172 | the customer side of the counter, facing it |
 | `crayon-plan-1` | 22.91, 0.80, 2.32 | -172 | gathered round the plan on the counter |
 | `crayon-plan-2` | 22.01, 0.80, 2.40 | -172 | gathered round the plan |
-| `crayon-plan-3` | 23.71, 0.80, 2.67 | 143 | at the counter end |
-| `present-by-counter` | 23.93, 0.80, 3.09 | 8 | Fitch as a very large present, by the counter |
+| `crayon-plan-3` | 23.40, 0.80, 2.31 | 143 | at the counter end (moved 2026-12-21 out of shelf unit C's box) |
+| `present-by-counter` | 23.25, 0.80, 2.25 | 8 | Fitch as a very large present, by the counter (moved out of shelf unit C's box; where the blocking puts him) |
 | `throne-seat` | 19.80, 1.00, 6.33 | 0 | seated on Santa's throne: feet on the platform (0.20 up), seat 0.68 over the deck Seat 1.48. |
 | `throne-aside` | 20.27, 1.00, 5.65 | -60 | beside the throne, to push it aside |
 | `rug-lift` | 18.85, 1.00, 6.15 | -90 | at the rug's stage-left edge, lifting it |
@@ -181,9 +183,9 @@ Everything sits on the deck: nothing below it, nothing on the lifts that moves.
 | `floor-safe-around-5` | 19.80, 1.00, 5.20 | -180 | round the open floor safe, looking down into the gold |
 | `office-doorway` | 17.15, 0.80, 7.38 | -180 | in the office doorway, facing the safe |
 | `safe-kneel` | 17.15, 0.80, 7.62 | -180 | kneeling at the safe (Opal, the stethoscope on the steel) Pose: kneel. |
-| `office-crowd-1` | 17.60, 0.80, 6.95 | 160 | crowding the doorway |
-| `office-crowd-2` | 16.70, 0.80, 6.95 | -160 | crowding the doorway |
-| `office-crowd-3` | 17.15, 0.80, 6.65 | -180 | crowding the doorway |
+| `office-crowd-1` | 17.65, 0.80, 7.00 | 160 | crowding the doorway |
+| `office-crowd-2` | 17.03, 0.80, 7.05 | -160 | crowding the doorway (moved out of shelf unit B's box) |
+| `office-crowd-3` | 17.20, 0.80, 6.55 | -180 | crowding the doorway |
 | `office-glass` | 17.35, 0.80, 7.10 | -180 | at the office door, a hand flat on the frosted glass (Walter) |
 | `elevator-door` | 22.70, 0.80, 7.05 | -180 | at the elevator doors |
 | `elevator-inside-1` | 22.30, 0.80, 8.00 | 0 | inside the car, facing out |
@@ -280,3 +282,12 @@ The theatre is the auditorium scan at x +20, unlit and dimmed (`hallDim`, defaul
 `assets/pembertons/CREDITS.md`: two Poly Haven CC0 sets downloaded for this show (curly teddy fleece, American walnut; 3.8 MB)
 and nine CC0 sets already in `assets/understudy/textures/` (now shared: keep them). No models are loaded; everything else is
 built by the script.
+
+## Sight lines from the centre seats (checked 2026-12-21)
+
+From the middle of the stalls (world 20.6, 1.95, −6.4) the mannequins hide the stairwell door and the bear hides the elevator's
+doors and its car (the line from the centre block to the elevator runs through the bear wherever it stands on stage right, and
+the train's apron loop and shelf unit C leave it nowhere else to sit). The blocking plays round it: Walter steps out of the
+stairwell door at once to where the centre sees him, his hand on the office glass is at its stage-right edge. The elevator's own
+moments (the crowd in at the end of Christmas Morning, Gladys carried in, the bows' arrivals) are still hidden from the dead
+centre — moving the bear is a set change for a ruling.

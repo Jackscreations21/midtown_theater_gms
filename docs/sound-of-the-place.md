@@ -94,10 +94,20 @@ the Van Wezel (BACKSTAGE's gate).
 - `MIDTOWN.sound.test(on)` — pink noise into the live graph; `MIDTOWN.sound.meter()` — the live output's level, bands, centroid.
 - `MIDTOWN.sound.at(x, y, z)` — the zone and settings at a point.
 
+## Theatre 2 (2026-12-21)
+
+The Heist's recordings, its spoken overlays and its effects pass through a SECOND copy of this graph in the same context
+(`sopBuild(ctx, null, T2_RT)`: `sopBuild` and `sopIR` take the room's reverberation time; the impulse responses are cached by
+sample rate and RT), with settings of its own (`t2SndTarget` in THEATRE 2'S EVENING): a 0.9 s room for a small house — the stalls
+direct and full, wetter toward the back; the stage dry; the booth through its window; under the stage the low end; the lobby by
+Theatre 2's house doors and the backstage corridor by its stage door muffled through them (DOORS' state, the distance), quiet
+(at most −8 dB); elsewhere silent. Its own master carries the place's level (THE BUILDING's fade inside, the leak outside);
+the elements play at the panel's volume. Not routed (no context, `?sound=plain`, a refused routing): exactly as before. Console:
+`MIDTOWN.theatre2.show.sound`, `MIDTOWN.theatre2.show.levels()` (docs/theatre2-show-format.md has the measured levels).
+
 ## Not done
 
-- Theatre 2 (The Heist at Pemberton's) has its own audio path, edited by another helper at the same time; it is not routed
-  through this graph. House 1 (Hamilton, archived) is not either.
+- House 1 (Hamilton, archived) is not routed through this graph.
 - Nobody has listened to it. Everything above was measured, not heard.
 
 ## Measured (2026-12-21, headless Chrome, 48 kHz; nobody listened)

@@ -2998,6 +2998,30 @@ include the place a failure would show — the corridor behind the house, not on
   Measured: with the context suspended for 2.5 s the show's clock moved 0.04 s. Never route before the context runs, and
   resume it the moment it stops (its own `statechange` event, which needs no frame: a hidden tab), not only on a click.
 
+## From the Heist's polish (2026-12-21; light on the people, the dances, Theatre 2's sound)
+
+- **A pause in the same frame as a seek pauses at the OLD second.** `theatre2.show.pause()` stores `T2S.perf.P`, which the next
+  frame's tick updates; seek then pause at once froze the show where it had been (every picture of a pass looked the same).
+  Seek, let two frames run, then pause.
+- **A follow spot aimed at the feet misses the face.** From a booth 8 m up and 16 m out the cone runs at about 26°: aimed at the
+  floor under a person it passes her head a metre upstage. Aim at her chest (about 0.95 m up) and size the cone there; the
+  floor pool then lands behind her, as a real follow spot's does.
+- **Helpers share one scratchpad folder.** Two sessions forked from the same coordinator write into the same scratchpad: a
+  `cdp.py` or `helpers.js` of one was overwritten by the other. Work in a subfolder of your own.
+- **A shrunken collision box is a promise about the floor, not about the picture.** The bear's walk box at 0.52 keeps the
+  elevator reachable; at 0.62 every walk to the elevator fails and falls back to "straight there" (through everything). Sweep the
+  visible footprints (`theatre2.people.pose` at a few thousand seconds against the boxes at their seen size) before changing it.
+- **Theatre 2's people needed The Understudy's assets.** The jointed body and the recorded clips (`LIFE.C`) were fetched only by
+  THE AUTOMATIC ACTORS / THE PEOPLE, LIFELIKE under The Understudy (`LIFE.on` is `VW_NATIVE`): on `?production=none` or
+  `hamilton` the first seated pose read `LIFE.C.Sitting_Enter` of null and the evening stopped. Theatre 2 now fetches what is
+  missing itself in its lazy load (`t2pNeeds`), compiling the clips without turning `LIFE.on` (Hamilton untouched), and
+  `show.check()` poses the five through the whole show every 1.5 s.
+- **A new group's first frame links every program it needs — and compileAsync of the group alone does not help.** Entering
+  Theatre 2 froze the page 8 s (`none`) to 35 s (default): `getProgramInfoLog` in the main pass. The worklights' and Theatre 2's
+  scan patches go into the program key and are applied by scene traversal after the group is added, and the pools' albedo pass
+  draws into a linear target (another key). Add the group hidden, run the patches, then THE LAG PASS's `perfWarm()` and wait for
+  it (`t2Warm`): about 2.5 s of short gaps instead.
+
 ## From the world clock (2026-12-21; J1 of "Hamilton alongside": the real clock taken out of the Understudy)
 
 - **A clock that follows another's JUMPS must take its baseline from real time, not from the other's value at its own

@@ -32431,7 +32431,8 @@ const JTL_API = {
    Each production's sound takes its house's LEVEL (bldLevel), eased toward 1 inside and 0 outside over BLD.fade s off the
    frame's dt (a door is half a second of crossfade, not a cut): the Van Wezel's (its items, its house music, its closing
    songs, the day's line and band sounds — all through undPlace — and its applause) and Theatre 2's (THEATRE 2'S EVENING).
-   In the lobby, backstage and on the street neither show is heard. The levels multiply what was there: the Show panel's
+   In the lobby, backstage and on the street neither show is heard (but Theatre 2's sound, once routed through its sound of the
+   place, leaks muffled through its own house doors to the lobby and its stage door backstage: THEATRE 2'S EVENING, t2SndTarget). The levels multiply what was there: the Show panel's
    volume, practice mode, Voices and Rumble are untouched. (Not gated: the stage manager's spoken lines, which are the
    headset's and the God mic's; house 1's Hamilton, archived: it is heard everywhere as before.)
    MIDTOWN.building = { where, levels, houses, at(x, y, z), check() }. */
@@ -32933,12 +32934,12 @@ function sopTarget(Z, p, fwd) {
   return t;
 }
 // ---- the graph (the live one and the measuring one are made by the same code)
-function sopIR(ctx) {                                         // the hall's impulse response, made in code: pre-delay, early reflections, a darkening tail
-  const sr = ctx.sampleRate, N = Math.round(sr * SOP_RT * 1.3), pre = Math.round(0.018 * sr), b = ctx.createBuffer(2, N, sr);
+function sopIR(ctx, rt = SOP_RT) {                            // the hall's impulse response, made in code: pre-delay, early reflections, a darkening tail (rt: Theatre 2's smaller room)
+  const sr = ctx.sampleRate, N = Math.round(sr * rt * 1.3), pre = Math.round((rt < 1.2 ? 0.008 : 0.018) * sr), b = ctx.createBuffer(2, N, sr);
   let seed = 0x5eed; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2147483648 - 1; };
   const ER = [[0.000, 0.62, -0.5], [0.007, 0.50, 0.7], [0.013, 0.44, -0.3], [0.019, 0.40, 0.5], [0.026, 0.33, -0.8], [0.034, 0.30, 0.2], [0.043, 0.26, 0.9], [0.052, 0.24, -0.6], [0.061, 0.20, 0.4], [0.074, 0.17, -0.2]];
   for (let c = 0; c < 2; c++) {
-    const x = b.getChannelData(c), dk = Math.exp(-6.9078 / (SOP_RT * sr)), df = Math.exp(-1 / (0.45 * sr)), up = Math.round(0.06 * sr);
+    const x = b.getChannelData(c), dk = Math.exp(-6.9078 / (rt * sr)), df = Math.exp(-1 / (0.45 * sr)), up = Math.round(0.06 * sr);
     let lp = 0, e = 0, env = 0.9, ef = 1, k = 0;
     for (let i = 0; i + pre < N; i++, env *= dk, ef *= df) {   // (the decays as running products: no exp a sample)
       if ((i & 63) === 0) k = 1 - Math.exp(-2 * Math.PI * (1200 + 9000 * ef) / sr);
@@ -32952,7 +32953,7 @@ function sopIR(ctx) {                                         // the hall's impu
   return b;
 }
 const SOP_IRS = new Map();
-function sopBuild(ctx, B) {                                   // → the nodes (G); B: { few, many, clinks } buffers or nulls
+function sopBuild(ctx, B, rt = SOP_RT) {                      // → the nodes (G); B: { few, many, clinks } buffers or nulls; rt the room's reverberation (s)
   const G = { ctx };
   const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const bq = (type, f, Q, dB) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = Q; if (dB !== undefined) n.gain.value = dB; return n; };
@@ -32963,8 +32964,8 @@ function sopBuild(ctx, B) {                                   // → the nodes (
   G.dir = gain(1); G.dirPan = ctx.createStereoPanner(); G.box.connect(G.dir); G.dir.connect(G.dirPan); G.dirPan.connect(G.proc);
   G.revIn = gain(1); G.rev = gain(0); G.box.connect(G.rev); G.rev.connect(G.revIn);
   G.conv = ctx.createConvolver(); G.conv.normalize = false;
-  if (!SOP_IRS.has(ctx.sampleRate)) SOP_IRS.set(ctx.sampleRate, sopIR(ctx));
-  G.conv.buffer = SOP_IRS.get(ctx.sampleRate); G.revIn.connect(G.conv);
+  const irKey = ctx.sampleRate + '|' + rt; if (!SOP_IRS.has(irKey)) SOP_IRS.set(irKey, sopIR(ctx, rt));
+  G.conv.buffer = SOP_IRS.get(irKey); G.revIn.connect(G.conv);
   G.revPan = ctx.createStereoPanner(); G.conv.connect(G.revPan); G.revPan.connect(G.proc);
   // the relay: the show summed to mono, late, through a speaker's band and a little drive, into its room
   G.mono = gain(1); G.mono.channelCount = 1; G.mono.channelCountMode = 'explicit'; G.mono.channelInterpretation = 'speakers';
@@ -33389,7 +33390,7 @@ function t2Compile(j) {
   for (const [i, it] of ((j && j.items) || []).entries()) {
     const sec = Math.max(0.1, +it.seconds || 0), o = { i, id: String(it.id), kind: it.kind || 'scene', title: it.title || String(it.id), file: it.file || null, seconds: sec, start: t, end: t + sec,
       clip: it.file ? (+it.clip > 0 ? +it.clip : sec) : 0,   // THE REAL SOUND: the recording's own length (the rest of `seconds` is silent business)
-      overlays: (Array.isArray(it.overlays) ? it.overlays : []).map((v, k) => ({ key: `${it.id}#${k}`, file: v.file, at: +v.at || 0, clip: +v.clip || 0, gap: Array.isArray(v.gap) ? v.gap.map(Number) : null, note: v.note || '' })),
+      overlays: (Array.isArray(it.overlays) ? it.overlays : []).map((v, k) => ({ key: `${it.id}#${k}`, file: v.file, at: +v.at || 0, clip: +v.clip || 0, gap: Array.isArray(v.gap) ? v.gap.map(Number) : null, duck: +v.duck || 0, note: v.note || '' })),
       sfx: (Array.isArray(it.sfx) ? it.sfx : []).map(s => Object.assign({}, s, { T: t + (+s.at || 0) })) };
     items.push(o); ids.set(o.id, o); t += sec;
   }
@@ -33552,7 +33553,7 @@ function t2Tick(dt) {
     if (typeof T2S.api.tick === 'function' && T2S.real) { T2S.api.tick(dt); moved = true; }
     if (T2S.real && t2pTick(t2StageT(ph), S, T2S.api)) moved = true;   // THEATRE 2'S COMPANY: the five at the stage's second
   }
-  if (T2P.group && T2P.group.visible !== vis) T2P.group.visible = vis;
+  if (T2P.group && T2P.group.visible !== (vis && T2P.warm === 'done')) T2P.group.visible = vis && T2P.warm === 'done';   // (hidden through its warm-up)
   t2Audio(ph, dt);
   t2Panel(BLD.where === 't2');
   t2UI();
@@ -33571,7 +33572,8 @@ function t2Lights(phase) {
 }
 // ---- THE SOUND: the item playing's recording at the clock's second, heard only in Theatre 2
 function t2Audio(ph, dt) {
-  const d = T2S.d, lv = bldLevel('t2'), vol = THREE.MathUtils.clamp((typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1) * lv, 0, 1);
+  const d = T2S.d, panel = THREE.MathUtils.clamp(typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1, 0, 1);
+  const routed = t2SndTick(dt), lv = routed ? T2SND.master : bldLevel('t2'), vol = panel * (routed ? 1 : lv);   // (THE SOUND OF THE PLACE: routed, the graph carries the place's level)
   const it = ph.phase === 'show' && !T2S.hold && !T2S.paused ? t2ItemAt(ph.P) : null;
   if (T2A.probedAt + T2_LOAD.probe < T2S.since && BLD.where === 't2' && !T2A.probing && [...T2A.files.values()].some(f => f.state === 'absent')) t2Probe();
   for (const x of it ? [it, d.items[it.i + 1]] : []) if (x) { t2Fetch(x.id); for (const v of x.overlays) t2Fetch(v.key); }   // this item's and the next one's, ahead of need
@@ -33579,8 +33581,12 @@ function t2Audio(ph, dt) {
   // THE REAL SOUND (2026-12-21): the item's recording on T2A.el, and over it an in-song spoken line on its second element T2A.ov
   // (the same gate, volume, clock and seek rules: each is playing exactly when the show's second is inside its own span)
   const ov = it ? it.overlays.find(v => at >= v.at && at < v.at + v.clip) : null;
-  T2A.note = t2Voice('el', it, it ? it.id : null, at, it ? it.clip : 0, vol, lv);
+  // THE BALANCE: the song lowered by the overlay's `duck` dB under a spoken line (eased in and out over 0.35 s: pure in the second)
+  let duck = 0; if (it) for (const v of it.overlays) if (v.duck > 0) duck = Math.max(duck, v.duck * Math.min(actSmooth((at - v.at + 0.35) / 0.35), 1 - actSmooth((at - v.at - v.clip) / 0.35)));
+  T2A.duck = duck;
+  T2A.note = t2Voice('el', it, it ? it.id : null, at, it ? it.clip : 0, vol * Math.pow(10, -duck / 20), lv);
   t2Voice('ov', it, ov ? ov.key : null, ov ? at - ov.at : 0, ov ? ov.clip : 0, vol, lv);
+  t2SndAttach();
   t2Sfx(ph, it, at, vol);
 }
 // one voice of the sound (T2A.el the item's own recording, T2A.ov an overlay): its file (key) at second `at` of it, `len` long
@@ -33592,7 +33598,8 @@ function t2Voice(slot, it, key, at, len, vol, lv) {
   const cur = slot === 'el' ? 'item' : 'ovKey';
   if (T2A[cur] !== key || A.src !== f.url) { T2A[cur] = key; A.dataset.item = key; A.src = f.url; A.currentTime = Math.max(0, at); }
   else if (A.readyState >= 1 && Math.abs(A.currentTime - at) > (slot === 'el' ? 0.75 : 0.25) && !A.seeking) A.currentTime = Math.max(0, at);
-  if (Math.abs(A.volume - vol) > 0.002) A.volume = vol;
+  const v = T2SND.els.get(A) || !t2SndLive() ? vol : vol * bldLevel('t2');   // (routed: vol is the panel's alone, the graph carries the level; a refused routing: the gate as before)
+  if (Math.abs(A.volume - v) > 0.002) A.volume = v;
   if (Number.isFinite(A.duration) && at >= A.duration) { if (!A.paused) A.pause(); return 'the recording has ended: the item runs on'; }
   const pk = slot + 'Playing';
   if (A.paused && !T2A[pk]) {
@@ -33607,6 +33614,102 @@ function t2Voice(slot, it, key, at, len, vol, lv) {
    ding. Each starts when the show's second CROSSES its start while playing in step (a seek into the middle of one stays silent:
    they are a second or two), at the Show panel's volume × Theatre 2's level (THE BUILDING), so never heard outside Theatre 2. */
 const T2FX = { ctx: null, last: NaN, out: null, noise: null, fired: 0 };
+/* ---- THEATRE 2'S SOUND THROUGH THE PLACE (the polish, 2026-12-21): Theatre 2's recordings, its overlays and its effects pass through
+   a second copy of THE SOUND OF THE PLACE's graph (sopBuild: the same code, in the same context, SOP.ctx), sized for a small house:
+   a short warm room (T2_RT s) wetter toward the back of the stalls, drier on its stage; under the stage the low end through the
+   deck; in the lobby the show through Theatre 2's house doors, and in the backstage corridor through its stage door — muffled,
+   opening up with the door (DOORS' own state) and fading with the distance; elsewhere silent (THE BUILDING). Only once the
+   shared context RUNS (SOP.live) and nothing has failed; ?sound=plain, no context, a cross-origin file: the plain path exactly as
+   before (the element's volume × Theatre 2's level). The show's clock is untouched (the elements keep their own currentTime). */
+const T2_RT = 0.9, T2_SFX_GAIN = 0.55;                         // s: the room's reverberation; the effects' level
+// each effect trimmed so it sits with the spoken scenes (about −24 dB rms) and nothing startles: measured with show.levels()
+// (rendered offline): clunk −23.5, click −23, door −23, clock −26, ding −26.5, creak −28, truck −25 (near; far 1 −32), sneeze −30, keys −32, chuff −35 dB
+const T2_SFX_TRIM = { clunk: 0.6, keys: 6, sneeze: 3, creak: 2.5, chuff: 5, truck: 4 };
+const T2SND = { g: null, els: new Map(), cur: null, tg: null, zone: null, master: 0, leak: 0, fxIn: null, noise: null };
+function t2SndLive() { return typeof SOP !== 'undefined' && VW_NATIVE && !SOP.plain && !SOP.failed && SOP.on && SOP.live && !!SOP.ctx && SOP.ctx.state === 'running'; }
+const t2SndDoor = re => (DOORS.list || []).filter(e => re.test(e.name));
+// the settings for a listener at p facing fwd → { t (sopApply's), master (the level), zone }
+function t2SndTarget(p, fwd) {
+  const t = Object.assign({}, SOP_OFF, { k0: 160, k1: 6500, k2: 2500, k3: 0, k4: 0.3, k5: 0.833 }), w = bldWhere(p.x, p.y, p.z), lv = bldLevel('t2'), dx = HOUSE2.dx;
+  let zone = 'elsewhere', leak = 0;
+  if (w === 't2') {
+    if (p.y < 0.7) { zone = 'under'; t.dir = 1; t.fc = 320; t.rev = 0.08; }
+    else if (p.z > HOUSE.glbArchZ) { zone = 'stage'; t.dir = 1; t.rev = 0.06; t.fc = 20000; t.pan = sopPanTo(p, fwd, dx, 5, 0.2); }
+    else if (p.y > 3.0 && p.z < -15) { zone = 'booth'; t.dir = 0.55; t.fc = 6000; t.box = 3; t.rev = 0.18; }
+    else { zone = 'seats'; const ds = Math.hypot(p.x - dx, p.y - 2.4, p.z - 4.5); t.dir = THREE.MathUtils.clamp(Math.pow(8 / ds, 0.25), 0.75, 1.05); t.rev = Math.min(0.42, 0.1 + 0.018 * ds); t.fc = THREE.MathUtils.clamp(20000 - 260 * ds, 12000, 20000); t.pan = sopPanTo(p, fwd, dx, 4.5, 0.3); t.rpan = 0; }
+  } else if (w === 'lobby' || w === 'backstage') {
+    const D = w === 'lobby' ? t2SndDoor(/^Theatre 2 house (right|left)$/) : t2SndDoor(/^Theatre 2 stage$/);
+    let s = 0, sx = 0, sz = 0; for (const e of D) { const d = Math.hypot(p.x - e.cx, p.z - e.cz), q = (0.06 + 0.94 * sopU(e)) * 4 / (4 + d); s += q; sx += q * e.cx; sz += q * e.cz; }
+    s = Math.min(1, s); const o = D.length ? Math.max(...D.map(sopU)) : 0;
+    zone = w; leak = THREE.MathUtils.clamp(s * (w === 'lobby' ? 0.32 : 0.3), 0, 0.4);
+    t.dir = 1; t.fc = sopLerpLog(w === 'lobby' ? 380 : 300, 7000, Math.sqrt(o * Math.min(1, s * 2))); t.rev = 0.05 + 0.15 * o; t.box = 2 * (1 - o);
+    if (s > 1e-3) { t.pan = sopPanTo(p, fwd, sx / s, sz / s, 0.6); t.rpan = t.pan; }
+  }
+  return { t, zone, master: lv + (1 - lv) * leak, leak };
+}
+// each frame from t2Audio: the graph (once), its settings eased toward the place's → routed or not
+function t2SndTick(dt) {
+  if (!t2SndLive()) return false;
+  const ctx = SOP.ctx;
+  if (!T2SND.g) {
+    try {
+      const G = T2SND.g = sopBuild(ctx, null, T2_RT); G.master.connect(ctx.destination); if (SOP.an) G.master.connect(SOP.an);
+      T2SND.fxIn = ctx.createGain(); T2SND.fxIn.connect(G.show);
+      const n = T2SND.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = n.getChannelData(0); let q = 0x1234567; for (let i = 0; i < d.length; i++) { q ^= q << 13; q ^= q >>> 17; q ^= q << 5; d[i] = ((q >>> 0) / 4294967296) * 2 - 1; }
+    } catch (e) { console.warn('theatre 2: its sound through the place failed — it plays as before;', e && (e.message || e.name)); T2SND.g = null; return false; }
+  }
+  const p = camera.position, fwd = SOP.fwd || new THREE.Vector3(0, 0, 1); if (!SOP.fwd) camera.getWorldDirection(fwd);
+  const r = t2SndTarget(p, fwd); T2SND.zone = r.zone; T2SND.tg = r.t; T2SND.leak = r.leak;
+  const c = T2SND.cur || (T2SND.cur = Object.assign({}, r.t)), k = 1 - Math.exp(-Math.min(dt, 0.25) / SOP_EASE.p);
+  for (const key of SOP_LIN) c[key] += (r.t[key] - c[key]) * k;
+  for (const key of SOP_LOG) c[key] = Math.exp(Math.log(c[key]) + (Math.log(r.t[key]) - Math.log(c[key])) * k);
+  T2SND.master += (r.master - T2SND.master) * k; if (Math.abs(r.master - T2SND.master) < 1e-4) T2SND.master = r.master;
+  const G = T2SND.g, now = ctx.currentTime;
+  sopApply(G, Object.assign({}, c, { few: 0, many: 0, clink: 0, cRev: 0, cFc: 8000 }), now, SOP_EASE.ramp);
+  G.master.gain.setTargetAtTime(T2SND.master, now, SOP_EASE.ramp);
+  return true;
+}
+// the two elements into the graph, each once (same-origin blobs; a cross-origin one keeps its plain path)
+function t2SndAttach() {
+  if (!T2SND.g || !t2SndLive()) return;
+  for (const el of [T2A.el, T2A.ov]) {
+    if (!el || T2SND.els.has(el)) continue;
+    const u = el.currentSrc || el.src; if (u && !/^(blob|data):/.test(u)) { try { if (new URL(u, location.href).origin !== location.origin) continue; } catch (e) { continue; } }
+    try { const s = SOP.ctx.createMediaElementSource(el); s.connect(T2SND.g.show); T2SND.els.set(el, s); }
+    catch (e) { T2SND.els.set(el, null); console.info('theatre 2: an element kept its plain path —', e && (e.message || e.name)); }
+  }
+}
+// THE LEVELS (a Promise; nobody can listen here): the recordings' rms, each overlay over the song under it (ducked), and every effect
+// rendered offline at the panel's full volume → dB
+async function t2SndLevels() {
+  const d = T2S.d, ctx = new OfflineAudioContext(2, 48000, 48000), out = { items: [], overlays: [], sfx: [] };
+  const rms = (buf, a, b) => { const sr = buf.sampleRate, i0 = Math.max(0, Math.round(a * sr)), i1 = Math.min(buf.length, Math.round(b * sr)); let e = 0, n = 0, pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = i0; i < i1; i++) { e += x[i] * x[i]; n++; pk = Math.max(pk, Math.abs(x[i])); } } return [+(10 * Math.log10(e / Math.max(1, n) + 1e-12)).toFixed(1), +(20 * Math.log10(pk + 1e-9)).toFixed(1)]; };
+  const dec = async f => ctx.decodeAudioData(await (await fetch(f)).arrayBuffer());
+  for (const it of d.items) {
+    if (!it.file) continue; const B = await dec(it.file); out.items.push({ id: it.id, kind: it.kind, dB: rms(B, 0, B.duration)[0] });
+    for (const v of it.overlays) { const O = await dec(v.file), song = rms(B, v.at, v.at + v.clip)[0], line = rms(O, 0, O.duration)[0]; out.overlays.push({ item: it.id, at: v.at, line, song, ducked: +(song - v.duck).toFixed(1), over: +(line - song + v.duck).toFixed(1) }); }
+  }
+  // the room: a pink burst through the graph as set at the middle of the stalls, the back row, on stage, in the lobby by the doors
+  // (shut and open), backstage by the stage door → dB re the plain path, the tail's RT, the centroid
+  const burst = (() => { const pk = sopPink(48000, 1.6), b = new AudioBuffer({ numberOfChannels: 1, length: pk.length, sampleRate: 48000 }); b.getChannelData(0).set(pk.getChannelData(0)); return b; })();
+  const render = async t => { const oc = new OfflineAudioContext(2, Math.round(48000 * 3.4), 48000), G = sopBuild(oc, null, T2_RT); G.master.connect(oc.destination); sopApply(G, Object.assign({}, t, { few: 0, many: 0, clink: 0, cRev: 0, cFc: 8000 }), 0, 0); const src = oc.createBufferSource(); src.buffer = burst; src.connect(G.show); src.start(0); return oc.startRendering(); };
+  const plain = sopSpectrum(await render(Object.assign({}, SOP_OFF, { dir: 1 })), 0.4, 1.55), dx = HOUSE2.dx;
+  const doors = t2SndDoor(/^Theatre 2 house (right|left)$/), keep = doors.map(e => e.u); out.room = [];
+  for (const [name, P, open] of [['stalls, row M', [dx + 0.6, 1.95, -6.4]], ['back row', [dx - 1.4, 4.1, -13.6]], ['front row', [dx, 1.25, -2.2]], ['on stage', [dx, 2.4, 5.0]], ['the lobby by the house doors, shut', [doors[0] ? doors[0].cx : 16, 2.4, -16.0], 0], ['the lobby by the house doors, open', [doors[0] ? doors[0].cx : 16, 2.4, -16.0], 1], ['backstage by the stage door', [dx, 2.4, 10.5]]]) {
+    if (open !== undefined) doors.forEach(e => { e.u = open; });
+    const p = { x: P[0], y: P[1], z: P[2] }, fwd = new THREE.Vector3(dx - P[0], 0, 5 - P[2]).normalize(), r = t2SndTarget(p, fwd);
+    doors.forEach((e, i) => { e.u = keep[i]; });
+    const B = await render(r.t), sp = sopSpectrum(B, 0.4, 1.55), lv = r.zone === 'lobby' || r.zone === 'backstage' ? r.leak : 1;
+    out.room.push({ place: name, zone: r.zone, dB: +(sp.level - plain.level + 20 * Math.log10(Math.max(lv, 1e-6))).toFixed(1), rt: sopDecay(B, 1.6), centroid: sp.centroid });
+  }
+  for (const k of ['clunk', 'clock', 'door', 'keys', 'sneeze', 'creak', 'click', 'chuff', 'truck', 'ding']) {
+    const sr = 48000, len = 5, oc = new OfflineAudioContext(2, sr * len, sr), nb = oc.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0); let q = 0x1234567; for (let i = 0; i < nd.length; i++) { q ^= q << 13; q ^= q >>> 17; q ^= q << 5; nd[i] = ((q >>> 0) / 4294967296) * 2 - 1; }
+    const o = oc.createGain(); o.connect(oc.destination); t2SfxPlay({ sfx: k, n: 2, secs: 3 }, 1, { ctx: oc, out: o, noise: nb });
+    const B = await oc.startRendering(); let e = 0, n = 0, pk = 0, first = -1; const x = B.getChannelData(0); for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); pk = Math.max(pk, v); if (v > 1e-3) { if (first < 0) first = i; e += x[i] * x[i]; n++; } }
+    out.sfx.push({ sfx: k, dB: +(10 * Math.log10(e / Math.max(1, n) + 1e-12)).toFixed(1), peak: +(20 * Math.log10(pk + 1e-9)).toFixed(1) });
+  }
+  return out;
+}
 function t2Sfx(ph, it, at, vol) {
   const P = ph.phase === 'show' && !T2S.hold && !T2S.paused ? ph.P : NaN, prev = T2FX.last; T2FX.last = P;
   if (!(P >= 0) || !(prev >= 0) || P <= prev || P - prev > 0.5 || vol < 0.001 || T2A.blocked) return;
@@ -33620,13 +33723,15 @@ function t2FxCtx() {
   T2FX.noise = n; T2FX.out = c.createGain(); T2FX.out.connect(c.destination);
   return c;
 }
-function t2SfxPlay(s, vol) {
-  const c = t2FxCtx(); if (!c) return; if (c.state === 'suspended') c.resume();
-  const t0 = c.currentTime + 0.01, far = +s.far || 0, g = c.createGain(); g.gain.value = vol * (far ? (far === 1 ? 0.45 : 0.28) : 1); g.connect(T2FX.out);
+function t2SfxPlay(s, vol, into) {                           // into: { ctx, out, noise } (an offline context, for measuring) — else Theatre 2's graph when routed, else its own context
+  const R = into || (T2SND.g && t2SndLive() ? { ctx: SOP.ctx, out: T2SND.fxIn, noise: T2SND.noise } : null);
+  const c = R ? R.ctx : t2FxCtx(); if (!c) return; if (!R && c.state === 'suspended') c.resume();
+  const NB = R ? R.noise : T2FX.noise;
+  const t0 = c.currentTime + 0.01, far = +s.far || 0, g = c.createGain(); g.gain.value = vol * T2_SFX_GAIN * (T2_SFX_TRIM[s.sfx] || 1) * (far ? (far === 1 ? 0.45 : 0.28) : 1); g.connect(R ? R.out : T2FX.out);
   const env = (node, a, peak, d, when = t0, dest = g) => { const e = c.createGain(); e.gain.setValueAtTime(0.0001, when); e.gain.exponentialRampToValueAtTime(peak, when + a); e.gain.exponentialRampToValueAtTime(0.0001, when + a + d); node.connect(e); e.connect(dest); return e; };
   const osc = (type, f, when, len) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, when); o.start(when); o.stop(when + len + 0.05); return o; };
-  const noise = (when, len, type, f, q = 1) => { const b = c.createBufferSource(); b.buffer = T2FX.noise; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; b.connect(fl); b.start(when, (when * 7.3) % 1); b.stop(when + len + 0.05); return fl; };
-  const k = s.sfx; T2FX.fired++;
+  const noise = (when, len, type, f, q = 1) => { const b = c.createBufferSource(); b.buffer = NB; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; b.connect(fl); b.start(when, (when * 7.3) % 1); b.stop(when + len + 0.05); return fl; };
+  const k = s.sfx; if (!into) T2FX.fired++;
   if (k === 'clunk') {                                         // a heavy bolt shooting home: a thud, a low knock, a metal ring
     const o = osc('sine', 70, t0, 0.6); o.frequency.exponentialRampToValueAtTime(38, t0 + 0.35); env(o, 0.005, 0.9, 0.5);
     env(noise(t0, 0.25, 'lowpass', 500), 0.003, 0.7, 0.2); env(osc('triangle', 230, t0, 0.5), 0.004, 0.18, 0.45); env(noise(t0 + 0.02, 0.1, 'bandpass', 1800, 6), 0.002, 0.25, 0.08);
@@ -33719,7 +33824,12 @@ function t2Load() {
     if (api && api.group) {
       if (api.group.position.lengthSq() < 1e-9) api.group.position.set(...(api.STAGE && api.STAGE.toWorld || [HOUSE2.dx, HOUSE.deckY, HOUSE.glbArchZ]));   // (the module seats its own group: Theatre 2's stage frame, world 20, 0.80, 2.30)
       api.group.name = `Theatre 2: ${THEATRE2.name} set`; api.group.userData.house = 2;
-      scene.add(api.group); T2S.real = true; t2pLoad();   // (THEATRE 2'S COMPANY: its two small files fetched now, the bodies built when the clips are in)
+      // THE WARM-UP (2026-12-21: entering Theatre 2 froze the page 8–35 s while every program of the set compiled in its first
+      // frame): the set's programs compiled off the frame (compileAsync: KHR_parallel_shader_compile) and its textures sent, and
+      // only then the group put in the scene; the note says "Loading Theatre 2…" till then. The company does the same (t2pWarm).
+      T2S.real = true; t2pLoad(); step('warm');
+      api.group.visible = false; scene.add(api.group);
+      await t2Warm(); api.group.visible = true; step('warmed');
       if (Array.isArray(api.warnings) && api.warnings.length) console.info(`theatre 2: the set's notes — ${api.warnings.slice(0, 4).join('; ')}`);
     } else { api = t2Stub(); T2S.real = false; console.info(`theatre 2: the set module (${url}) ${why} — a stand-in records the cues and shows nothing`); }
     T2S.why = why; T2S.api = api; T2S.applied = new Map(); T2S.dirty = true;
@@ -33731,7 +33841,19 @@ function t2Load() {
     return true;
   })().catch(e => { console.warn('theatre 2: loading failed —', e); t2NoteSet(''); T2S.loading = null; return false; });
 }
-// ---- THE TRANSPORT (MIDTOWN.theatre2.show)
+// What is new in the scene (held hidden) warmed before it is drawn: patched by the worklights and Theatre 2's scan as it will be
+// (their patches are in the program's key), then THE LAG PASS's own warm-up (perfWarm: every program, its albedo variant too,
+// compiled off the frame through stand-ins, KHR_parallel_shader_compile; textures queued a few a frame) — read only, its public
+// behaviour — waited for. (A plain compileAsync of the group missed both: 30 s of programs linked in the first frame.)
+async function t2Warm() {
+  const frame = () => new Promise(r => requestAnimationFrame(r));
+  try { wlPatchScene(); jtlPatchScene(); } catch (e) { /* patched at its first draw then */ }
+  if (typeof perfWarm !== 'function' || typeof PERF_WARM === 'undefined') { try { await renderer.compileAsync(scene, camera); } catch (e) { /* first draw */ } return; }
+  for (let i = 0; i < 600 && PERF_WARM.busy; i++) await frame();
+  perfWarm();
+  for (let i = 0; i < 1800 && PERF_WARM.busy; i++) await frame();
+  for (let i = 0; i < 600 && PERF_WARM.texQ && PERF_WARM.texQ.length; i++) await frame();
+}
 function t2Play() {
   if (!T2S.ok) return null;
   if (T2S.hold) { T2S.hold = false; T2S.dirty = true; }
@@ -33987,15 +34109,44 @@ const T2P = { req: false, raw: null, cos: null, err: '', built: false, people: [
   looks: new Map(), lines: new Map(), sing: new Map(), ms: 0, T: NaN, why: 'not loaded', gladys: null, flash: null, faceFill: { value: 0.18 }, compiled: false, warns: [] };
 const T2P_SHRINK = [[/giant bear/, 0.52], [/^tree$/, 0.4], [/rocking horse/, 0.85]];
 const T2P_TUNE = { walk: 1.1, ease: 0.45, turn: 0.6, fade: 0.45, radius: 0.2, cell: 0.1, box: [15.3, 24.7, -0.6, 7.4], sep: 0.42, run: 3.2, near: 14 };   // (box: the grid ends at the back wall — the office and the elevator car behind it are entered straight, from their doorways)
-const T2P_LIGHT = {   // the fill and the cool rim on the five by the set's look (their own light, not the set's: added in their shader)
-  open: [0.06, 0.05], closing: [0.10, 0.18], night: [0.20, 0.42], lamp: [0.14, 0.36], caught: [0.17, 0.34], alive: [0.12, 0.30], dawn: [0.07, 0.14], bows: [0.07, 0.10], blackout: [0.0, 0.0] };
+// THE PEOPLE'S OWN LIGHT (the polish, 2026-12-21: "a stage night is not darkness: the audience must always see faces and bodies"):
+// by the set's look, [key, fill, rim, key colour, fill colour] — a KEY from high stage left on the windows' side (the moon at night,
+// the morning sun at dawn: a direction you can see, one cheek and shoulder lit), a soft FILL from the house (faces readable from the
+// back row), a RIM that cuts the figure off the moody background. Added in their shader on top of the set's own light field (which
+// also carries the follow spots: THEATRE 2'S COMPANY's t2pFollow).
+const T2P_LIGHT = {
+  open: [0.10, 0.10, 0.06, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], closing: [0.45, 0.22, 0.25, [0.78, 0.86, 1.15], [0.85, 0.9, 1.05]],
+  night: [0.8, 0.28, 0.42, [0.74, 0.84, 1.18], [0.82, 0.88, 1.08]], lamp: [0.85, 0.3, 0.42, [0.72, 0.82, 1.15], [0.9, 0.88, 1.0]],
+  caught: [0.7, 0.3, 0.4, [0.74, 0.84, 1.18], [0.86, 0.9, 1.06]], alive: [0.55, 0.3, 0.35, [1.0, 0.8, 1.05], [0.95, 0.9, 1.05]],
+  dawn: [0.8, 0.3, 0.3, [0.85, 0.85, 1.1], [0.9, 0.9, 1.0]], bows: [0.15, 0.14, 0.08, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], blackout: [0, 0, 0, [1, 1, 1], [1, 1, 1]] };
 const T2P_FILL = { value: 0.1 }, T2P_RIM = { value: 0.2 }, T2P_RIMC = { value: new THREE.Color(0.55, 0.68, 1.0) }, T2P_FILLC = { value: new THREE.Color(1, 1, 1) };
+const T2P_KEY = { value: new THREE.Color(0, 0, 0) }, T2P_KEYD = { value: new THREE.Vector3(-0.72, 0.6, 0.35).normalize() }, T2P_FILLD = { value: new THREE.Vector3(0.1, 0.45, -1).normalize() };
 // the songs' specials on the singers (the script's "warm amber for Walter", the lamp's warmth for Opal, Inside Job's pink and
 // blue, the dawn's gold): the fill's colour and a lift by item; a scene in between takes the plain fill
 const T2P_SPECIAL = { 'hp-01': [[0.85, 0.92, 1.1], 1.25], 'hp-02': [[0.9, 0.95, 1.1], 1.2], 'hp-03': [[1.25, 0.95, 0.62], 1.55], 'hp-04': [[1.2, 0.95, 0.7], 1.35],
   'hp-05': [[1.15, 0.85, 1.05], 1.3], 'hp-06': [[1.15, 1.0, 0.8], 1.15], 'hp-07': [[1.1, 1.0, 0.9], 1.2], 'hp-s4a': [[1.15, 0.95, 0.75], 1.1] };
+// THE SHARED PEOPLE'S ASSETS (2026-12-21, found on ?production=none / hamilton): the jointed body (RIG, its GLB) and the recorded
+// clips (LIFE.C, assets/understudy/anim/clips.json) are fetched by THE AUTOMATIC ACTORS and THE PEOPLE, LIFELIKE only under The
+// Understudy (LIFE.on is VW_NATIVE; on 'none' no actors load at all). Theatre 2 fetches what is missing itself, as part of its own
+// lazy load — never during the page's: the clips are compiled into LIFE.C WITHOUT turning LIFE.on (Hamilton's people stay exactly
+// as they were: lifeReady() is still false for them), and the body only if nobody else has it or is getting it. The faces, the
+// fingers, the costume engine and the dance library are code, nothing fetched.
+function t2pNeeds() {
+  if (!RIG.parts && !T2P.rigReq && RIG.on) {
+    T2P.rigReq = true;
+    new GLTFLoader().load(RIG.url, g => { try { if (!RIG.parts) rigLoad(g.scene); RIG.err = null; T2S.dirty = true; } catch (e) { T2P.why = 'no jointed body: ' + (e.message || e); } }, undefined, e => { T2P.why = 'no jointed body: ' + (e && e.message || e); T2P.rigReq = false; });
+  }
+  if (!LIFE.C && !T2P.lifeReq && !(LIFE.on && LIFE.req && !LIFE.err)) {
+    T2P.lifeReq = true;
+    fetch(LIFE.url).then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
+      .then(d => { if (!LIFE.C) { if (!RIG.parts) { T2P.lifeRaw = d; } else { LIFE.C = lifeCompile(d); LIFE.v++; } } T2S.dirty = true; })
+      .catch(e => { T2P.lifeReq = false; T2P.why = 'no recorded movement: ' + (e.message || e); });
+  }
+  if (!LIFE.C && T2P.lifeRaw && RIG.parts) { LIFE.C = lifeCompile(T2P.lifeRaw); LIFE.v++; T2P.lifeRaw = null; }   // (the clips are compiled against the body's parts)
+}
 function t2pLoad() {
   if (T2P.req) return; T2P.req = true; T2P.why = 'loading';
+  if (ready) t2pNeeds();
   Promise.all(Object.values(T2P_URL).map(u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u}: HTTP ${r.status}`)))))
     .then(([c, b]) => { T2P.cos = c; T2P.raw = b; T2P.why = 'waiting for the jointed body'; T2S.dirty = true; })
     .catch(e => { T2P.err = String(e.message || e); T2P.why = 'no people: ' + T2P.err; console.info(`theatre 2: ${T2P.why}`); });
@@ -34009,9 +34160,12 @@ function t2pMat(api) {
 }
 function t2pFillRim(m, kind) {
   const ob = m.onBeforeCompile, own = ob && ob !== THREE.Material.prototype.onBeforeCompile, pk = m.customProgramCacheKey, ownKey = pk && pk !== THREE.Material.prototype.customProgramCacheKey;
-  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC; sh.uniforms.uT2FillC = T2P_FILLC;
-    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC; uniform vec3 uT2FillC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-      '{ float t2v = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); outgoingLight += diffuseColor.rgb * uT2FillC * uT2Fill + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
+  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC; sh.uniforms.uT2FillC = T2P_FILLC; sh.uniforms.uT2Key = T2P_KEY; sh.uniforms.uT2KeyD = T2P_KEYD; sh.uniforms.uT2FillD = T2P_FILLD;
+    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC; uniform vec3 uT2FillC; uniform vec3 uT2Key; uniform vec3 uT2KeyD; uniform vec3 uT2FillD;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      // the key (wrapped: the far side falls off softly, not to black), the fill from the house, the rim at grazing angles
+      '{ vec3 t2n = normalize(normal); float t2v = clamp(dot(t2n, normalize(vViewPosition)), 0.0, 1.0); vec3 t2w = normalize(inverseTransformDirection(t2n, viewMatrix));\n' +
+      '  float t2k = clamp((dot(t2w, uT2KeyD) + 0.3) / 1.3, 0.0, 1.0), t2f = clamp((dot(t2w, uT2FillD) + 0.5) / 1.5, 0.0, 1.0);\n' +
+      '  outgoingLight += diffuseColor.rgb * (uT2Key * t2k * t2k + uT2FillC * uT2Fill * t2f) + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 't2p-' + kind + '|' + (ownKey ? pk.call(m) : own ? ob.toString() : '');   // (a key of its own: the wrappers' source is the same for the body, the faces and the hands — three.js would share one program)
 }
 function t2pHandMat(hex, api) {
@@ -34156,9 +34310,10 @@ function t2pCompile(api) {
       else if (w && w.facing !== null && w.facing !== undefined) ev.push({ T: eff, k: 'face', v: w.facing });
       if (b.hide !== undefined) ev.push({ T: b.hideNow === false ? eff : at, k: 'hide', v: b.hide });
       if (b.arms !== undefined) ev.push({ T: b.now || b.armsNow ? at : eff, k: 'arms', v: b.arms });
+      if (b.move !== undefined) ev.push({ T: b.moveAt === 'arrive' ? eff : at, k: 'move', v: b.move, mirror: !!b.mirror, bpm: +b.bpm || (raw.tempo && raw.tempo[b.item]) || 120, speed: +b.mspeed || 1 });   // THE DANCES: a move of the dance library on the song's beat
     }
     ev.sort((a, b) => a.T - b.T);
-    P.c = { segs, ev, first, poses: ev.filter(e => e.k === 'pose'), faces: ev.filter(e => e.k === 'face'), hides: ev.filter(e => e.k === 'hide'), arms: ev.filter(e => e.k === 'arms'),
+    P.c = { segs, ev, first, poses: ev.filter(e => e.k === 'pose'), faces: ev.filter(e => e.k === 'face'), hides: ev.filter(e => e.k === 'hide'), arms: ev.filter(e => e.k === 'arms'), moves: ev.filter(e => e.k === 'move'),
       totalDist: segs.reduce((s, g) => s + g.len, 0), maxV: segs.reduce((m, g) => Math.max(m, g.len / Math.max(1e-3, g.t1 - g.t0 - g.e)), 0) };
   }
   // the props and Gladys: their events on the clock
@@ -34253,6 +34408,9 @@ function t2pArms(P, kind, p, T, B) {
     case 'write': { const w = Math.sin(T * 2 * Math.PI * 2.3) * 0.015; two({ x: 0.1, y: 1.0, z: 0.34 }, { x: -0.06 + w, y: 1.0, z: 0.32 }); R.spine.rotation.x += 0.14; break; }
     case 'read': two({ x: 0.1, y: 1.12, z: 0.3 }, { x: -0.1, y: 1.12, z: 0.3 }); R.head.rotation.x += 0.3; break;
     case 'readR': two(null, { x: -0.08, y: 1.15, z: 0.32 }); R.head.rotation.x += 0.28; break;
+    case 'page': {   // reading, and every 4.5 s the right hand turns a page across (the head stays down)
+      const u = ((T - p.armsT) / 4.5) % 1, k = u > 0.8 ? Math.sin(Math.PI * (u - 0.8) / 0.2) : 0;
+      two({ x: 0.1, y: 1.12, z: 0.3 }, { x: -0.1 + 0.2 * k, y: 1.12 + 0.05 * k, z: 0.32 }); R.head.rotation.x += 0.3; break; }
     case 'unroll': { const k = actSmooth((T - p.armsT) / 2.5); two({ x: 0.12 + 0.35 * k, y: 1.0, z: 0.4 }, { x: -0.12 - 0.35 * k, y: 1.0, z: 0.4 }); R.spine.rotation.x += 0.25; break; }
     case 'lean': R.spine.rotation.x += 0.32; R.head.rotation.x -= 0.1; break;
     case 'plan': two({ x: 0.2, y: 0.98, z: 0.36 }, null); R.spine.rotation.x += 0.3; break;
@@ -34292,6 +34450,66 @@ function t2pArmsBlend(P, p, T, B) {   // the business eased in over T2P_TUNE.fad
   T2P_ARM_PARTS.forEach((n, i) => t2pQ[i].copy(R[n].quaternion));                               // the clip's
   if (p.prevArms && kNow < 1) { t2pArms(P, p.prevArms, p, T, B); T2P_ARM_PARTS.forEach((n, i) => { t2pQ2[i].copy(R[n].quaternion); R[n].quaternion.copy(t2pQ[i]).slerp(t2pQ2[i], 1 - kNow); t2pQ[i].copy(R[n].quaternion); }); }
   if (p.arms) { t2pArms(P, p.arms, p, T, B); if (kNow < 1) T2P_ARM_PARTS.forEach((n, i) => { t2pQ2[i].copy(R[n].quaternion); R[n].quaternion.copy(t2pQ[i]).slerp(t2pQ2[i], kNow); }); }
+}
+// ---- THE DANCES (the polish, 2026-12-21: "real, simple, clean staging written for its music"): a beat's `move` is one of the dance
+// library's moves (DANCE, THE AUTOMATIC ACTORS' moves: step-touch, sway, bounce, clap, kick, two-step, march, spin-half, reach-up,
+// arm-sweep, bow, …; used as they are, read only), counted on the song's beat from the beat's time (its bpm the blocking's tempo or
+// the beat's own), mirrored on request. Over the clip she stands or walks in: blended in over T2P_MOVE.fade from what came before;
+// walking, only her upper body (the legs keep the walk's planted steps, and take the move's as she slows to a stop). null ends it. Pure in T.
+const T2P_MOVE = { fade: 0.3 }, T2P_VA = new Float64Array(DV_N), T2P_VB = new Float64Array(DV_N), T2P_VC = new Float64Array(DV_N);
+function t2pMoveEval(e, T, P, V) {
+  V.set(danceNeutral()); const def = DANCE[e.v]; if (!def) return false;
+  const k = Math.max(0, (T - e.T) * e.bpm / 60 * e.speed), u = def.once ? Math.min(1, k / def.counts) : rigFrac(k / def.counts);
+  def.f(V, k, u, { a: null, p: { T, dist: 0, speed: 0 }, g: P.obj, seed: 0, at0: e.T, n: def.counts, reverse: false, role: null, mate: null, seat: null });
+  if (e.mirror) danceMirror(V);
+  return true;
+}
+function t2pMove(P, p, T, B) {
+  const L = P.c.moves, i = t2pLast(L, T);
+  if (i < 0 || (!L[i].v && T - L[i].T >= T2P_MOVE.fade)) { if (B.position.lengthSq() || B.rotation.y) { B.position.set(0, 0, 0); B.rotation.set(0, 0, 0); } return; }
+  B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
+  rigRead(B, T2P_VA);                                        // the clip's pose
+  const cur = L[i], prev = i > 0 ? L[i - 1] : null, w = actSmooth((T - cur.T) / T2P_MOVE.fade);
+  const hasB = !!cur.v && t2pMoveEval(cur, T, P, T2P_VB), hasC = w < 1 && prev && prev.v && t2pMoveEval(prev, T, P, T2P_VC);
+  const legs = 1 - actSmooth((p.speed || 0) / 0.6);         // walking: the upper body only (the legs and the body's own offset come in as she stops)
+  for (let j = 0; j < DV_N; j++) {
+    const a = T2P_VA[j], from = hasC ? T2P_VC[j] : a, to = hasB ? T2P_VB[j] : a, m = UND_UPPER[j] ? 1 : legs;
+    T2P_VB[j] = a + ((from + (to - from) * w) - a) * m;
+  }
+  rigWrite(B, T2P_VB);
+}
+// ---- SPEAKING (the polish: "a speaker should gesture on their lines, listeners should react"): pure in T, from the lines. A speaker
+// with free hands (no business, no dance move, standing or seated) gestures on her phrases — a hand opening out, both hands out,
+// a hand to her chest, a point at whoever she speaks to — one every ~1.7 s of her line, picked by a hash of the line and the phrase,
+// eased in and out; a listener nods once a little after a line starts and turns her shoulders a touch more toward the speaker.
+const T2P_GEST = { every: 1.7, w: 0.85 };
+function t2pLineOf(id, T) {
+  for (let i = Math.max(0, t2pLast(T2P.lines, T) - 4); i < T2P.lines.length && T2P.lines[i].T <= T; i++) { const L = T2P.lines[i]; if (T < L.T1 + 0.4 && (L.who.includes(id) || L.who.includes('all'))) return L; }
+  return null;
+}
+function t2pGesture(P, p, T, B) {
+  if (p.walking || p.arms || p.hiddenBy) return;
+  const mv = P.c.moves[t2pLast(P.c.moves, T)]; if (mv && mv.v) return;
+  const R = B.userData.parts, L = t2pLineOf(P.id, T);
+  if (L) {
+    const t = T - L.T, n = Math.floor(t / T2P_GEST.every), u = t / T2P_GEST.every - n, h = lifeHash(Math.floor(L.T * 10) + P.id.length * 31, n);
+    const env = Math.min(actSmooth(t / 0.4), 1 - actSmooth((T - L.T1) / 0.4)) * Math.sin(Math.PI * Math.min(1, u * 1.15)) * T2P_GEST.w;
+    if (env <= 0.001 || h < 0.18) return;                    // (some phrases with the hands still)
+    const seated = p.pose === 'sit' || p.pose === 'sitread', y0 = seated ? 0.85 : 1.05;
+    const g = h < 0.45 ? 'open' : h < 0.65 ? 'both' : h < 0.82 ? 'chest' : 'point';
+    const qa = T2P_ARM_PARTS.map(n2 => R[n2].quaternion.clone());
+    if (g === 'open') rigArmTo(R, 'R', { x: -0.32, y: y0, z: 0.32 });
+    else if (g === 'both') { rigArmTo(R, 'R', { x: -0.3, y: y0 - 0.02, z: 0.3 }); rigArmTo(R, 'L', { x: 0.3, y: y0 - 0.02, z: 0.3 }); }
+    else if (g === 'chest') rigArmTo(R, 'L', { x: 0.02, y: y0 + 0.28, z: 0.16 });
+    else { R.upperarm_R.rotation.set(-1.25, 0, -0.15); R.forearm_R.rotation.set(-0.15, 0, 0); }
+    R.head.rotation.x -= 0.05 * env;
+    T2P_ARM_PARTS.forEach((n2, i) => { const q = R[n2].quaternion; t2pQ2[i].copy(q); q.copy(qa[i]).slerp(t2pQ2[i], env); });
+    return;
+  }
+  // listening: a nod 0.6 s into someone else's line, and the shoulders a little round toward the speaker
+  const i = t2pLast(T2P.lines, T); if (i < 0) return;
+  const S = T2P.lines[i]; if (T > S.T1 + 0.8 || S.who.includes(P.id) || S.who.includes('all')) return;
+  const nd = T - S.T - 0.6; if (nd > 0 && nd < 0.9 && lifeHash(Math.floor(S.T * 10), P.id.length) < 0.55) R.head.rotation.x += 0.16 * Math.sin(Math.PI * nd / 0.9);
 }
 // ---- who speaks and who sings at T → a mouth's opening (0 shut) and the speaker the others look at
 function t2pTalking(id, T) {
@@ -34400,7 +34618,7 @@ function t2pPropAt(pr, T) {   // → { hold: [id, side] | null, at: {x,y,z,yaw} 
 // ---- BUILD (once: Theatre 2 loaded, the jointed body and the clips in)
 function t2pBuild(api) {
   const raw = T2P.raw, C = T2P.cos;
-  T2P.group = new THREE.Group(); T2P.group.name = 'theatre 2: the company'; T2P.group.userData.house = 2; scene.add(T2P.group);
+  T2P.group = new THREE.Group(); T2P.group.name = 'theatre 2: the company'; T2P.group.userData.house = 2;   // (put in the scene after its warm-up: t2pTick)
   const mat = t2pMat(api);
   for (const [id, a] of Object.entries(raw.actors)) {
     const P = { id, name: a.name || id, color: a.color || '#888', look: null };
@@ -34425,6 +34643,45 @@ function t2pDress(P, T) {
   cosSkin(P, B, R, k, T2P.mat);
   if (P.skinMesh) { P.skinMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.6); }
 }
+// ---- THE PEOPLE'S LIGHT at T (pure): [key, fill, rim, key colour, fill colour] by the look, its k, and the song's special
+const t2pLerpL = (a, b, u) => a.map((v, i) => Array.isArray(v) ? v.map((x, j) => x + (b[i][j] - x) * u) : v + (b[i] - v) * u);
+function t2pLightAt(st, item, T) {
+  const n = st && st.name, k = st && typeof st.k === 'number' ? st.k : 0, Lt = T2P_LIGHT;
+  let L = Lt[n] || Lt.night;
+  if (n === 'closing') L = t2pLerpL(Lt.open, Lt.night, actSmooth(k));
+  else if (n === 'bows') L = t2pLerpL(Lt.bows, Lt.blackout, actSmooth(k));
+  else if (n === 'dawn') {                                       // the key turns from moonlight through rose to the morning's gold with the windows
+    const a = actSmooth(THREE.MathUtils.clamp(k / 0.5, 0, 1)), b = actSmooth(THREE.MathUtils.clamp((k - 0.5) / 0.5, 0, 1));
+    const kc = [0.74, 0.84, 1.18].map((v, j) => v + ([1.12, 0.82, 0.86][j] - v) * a).map((v, j) => v + ([1.2, 0.98, 0.7][j] - v) * b);
+    L = [Lt.dawn[0] + 0.25 * b, Lt.dawn[1] + 0.06 * b, Lt.dawn[2] * (1 - 0.6 * b), kc, [0.9 + 0.12 * b, 0.9 + 0.05 * b, 1.0 - 0.1 * b]];
+  }
+  const sp = item && T2P_SPECIAL[item.id];
+  if (sp) { const e = Math.min(actSmooth((T - item.start) / 3), actSmooth((item.end - T) / 3)); L = L.slice(); L[1] *= 1 + (sp[1] - 1) * e; L[4] = L[4].map((v, j) => v * (1 + (sp[0][j] - 1) * e)); }
+  return L;
+}
+// THE FOLLOW SPOTS (pure in T): one of the set's five (api.follow) on each person while she speaks or sings, eased up over 0.4 s
+// before her line and down over 0.8 s after it, at the look's level, in the song's special colour
+const T2P_FOLLOW = { open: 0.35, closing: 0.8, night: 1.1, lamp: 1.3, caught: 0.6, alive: 0.7, dawn: 0.9, bows: 0.4, blackout: 0 };   // (faces turned white at 1.8: the front row's pictures)
+function t2pActive(id, T) {
+  let w = 0; const on = (a, b, up, down) => actSmooth((T - a + up) / up) * (1 - actSmooth((T - b) / down));
+  for (let i = Math.max(0, t2pLast(T2P.lines, T + 0.5) - 6); i < T2P.lines.length && T2P.lines[i].T <= T + 0.5; i++) { const Ln = T2P.lines[i]; if (Ln.who.includes(id) || Ln.who.includes('all')) w = Math.max(w, on(Ln.T, Ln.T1, 0.4, 0.8)); }
+  for (const S of T2P.sing) { if (T < S.T - 1 || T > S.T1 + 1.2) continue; if (S.who.some(x => x.replace('~', '') === id || x.replace('~', '') === 'all')) w = Math.max(w, on(S.T, S.T1, 0.8, 1.0)); }
+  return w;
+}
+function t2pFollow(T, st, item, all, api) {
+  if (typeof api.follow !== 'function') return;
+  const n = st && st.name, k = st && typeof st.k === 'number' ? st.k : 0;
+  const lvl = n === 'closing' ? 0.5 + 0.7 * k : n === 'bows' ? T2P_FOLLOW.bows * (1 - k) : T2P_FOLLOW[n] ?? 1;
+  const sp = item && T2P_SPECIAL[item.id], c = sp ? sp[0] : [1.05, 0.98, 0.9], col = new THREE.Color(Math.min(1, c[0] / 1.25), Math.min(1, c[1] / 1.25), Math.min(1, c[2] / 1.25));
+  const cache = T2P.follow || (T2P.follow = []);
+  T2P.people.forEach((P, i) => {
+    if (i >= (api.followCount || 5)) return;
+    const p = all[i], w = p && p.visible ? t2pActive(P.id, T) : 0, v = +(w * lvl).toFixed(3);
+    const key = v > 0 ? `${p.x.toFixed(3)},${p.z.toFixed(3)},${v},${col.getHex()}` : '0';
+    if (cache[i] === key) return; cache[i] = key;
+    api.follow(i, v > 0 ? [p.x, p.y + 0.95, p.z] : null, v, col);
+  });
+}
 // ---- EACH FRAME (with the set shown): the five, the props and Gladys posed at the stage's second T
 const t2pV = new THREE.Vector3(), t2pV2 = new THREE.Vector3(), t2pQw = new THREE.Quaternion(), t2pE = new THREE.Euler();
 function t2pTick(T, S, api) {
@@ -34433,21 +34690,22 @@ function t2pTick(T, S, api) {
     if (!RIG.parts && RIG.on && RIG.err && !T2P.rigReq) {   // (the actors' own load of the jointed body failed — a fetch dropped: fetched again for these five)
       T2P.rigReq = true; new GLTFLoader().load(RIG.url, g => { try { rigLoad(g.scene); RIG.err = null; LIFE.req = false; lifeLoad(); T2S.dirty = true; } catch (e) { T2P.why = 'no jointed body: ' + (e.message || e); } }, undefined, e => { T2P.why = 'no jointed body: ' + (e && e.message || e); });
     }
-    if (LIFE.on && RIG.parts && !LIFE.C && LIFE.err && !T2P.lifeReq) { T2P.lifeReq = true; LIFE.req = false; LIFE.err = null; lifeLoad(); }
-    if (!RIG.parts || (LIFE.on && !LIFE.C)) { T2P.why = 'waiting for the jointed body and its clips'; return false; } try { t2pBuild(api); } catch (e) { T2P.err = String(e.message || e); T2P.why = 'could not build: ' + T2P.err; console.warn('theatre 2: the company —', e); return false; } }
+    if (!RIG.parts || !LIFE.C) { t2pNeeds(); T2P.why = 'waiting for the jointed body and its clips'; return false; } try { t2pBuild(api); } catch (e) { T2P.err = String(e.message || e); T2P.why = 'could not build: ' + T2P.err; console.warn('theatre 2: the company —', e); return false; } }
   if (T === T2P.T && !T2P.dirty && T2P.camAt && camera.position.distanceToSquared(T2P.camAt) < 4) return false;
   const t0 = performance.now(); T2P.T = T; T2P.dirty = false; T2P.stage = S; (T2P.camAt || (T2P.camAt = new THREE.Vector3())).copy(camera.position);
-  // the light of their own, by the set's look
-  const st = S.get('state'), L = st && T2P_LIGHT[st.name] || [0.08, 0.1];
-  let fill = L[0], rim = L[1]; if (st && st.name === 'closing') { fill = 0.06 + 0.12 * st.k; rim = 0.05 + 0.33 * st.k; } if (st && st.name === 'dawn') { fill = 0.12 - 0.07 * st.k; rim = 0.3 - 0.22 * st.k; }
-  if (st && st.name === 'bows') { fill = 0.07 - 0.07 * st.k; rim = 0.1 - 0.1 * st.k; }
-  const item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null, sp = item && T2P_SPECIAL[item.id];
-  if (sp) { const ease = Math.min(actSmooth((T - item.start) / 3), actSmooth((item.end - T) / 3)), k = 1 + (sp[1] - 1) * ease; fill *= k; T2P_FILLC.value.setRGB(1 + (sp[0][0] - 1) * ease, 1 + (sp[0][1] - 1) * ease, 1 + (sp[0][2] - 1) * ease); } else T2P_FILLC.value.setRGB(1, 1, 1);   // (eased in and out over 3 s at the song's ends)
-  T2P_FILL.value = fill; T2P_RIM.value = rim; T2P.faceFill.value = fill + 0.06;
+  // the light of their own, by the set's look (T2P_LIGHT), the song's special colour on the fill, and the follow spots
+  const st = S.get('state'), item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null;
+  const L = t2pLightAt(st, item, T);
+  T2P_KEY.value.setRGB(L[3][0] * L[0], L[3][1] * L[0], L[3][2] * L[0]); T2P_FILLC.value.setRGB(...L[4]); T2P_FILL.value = L[1]; T2P_RIM.value = L[2]; T2P.faceFill.value = 0.04 + 0.25 * L[1];
   const all = t2pPoseAll(T); T2P.people.forEach((P, i) => t2pPosePerson(P, T, mood, api, all[i]));
   for (const pr of T2P.props) t2pPropPose(pr, T);
   if (T2P.gladys) t2pGladys(T);
   t2pTorch(S, api);
+  t2pFollow(T, st, item, all, api);
+  if (!T2P.warm) {                                           // THE WARM-UP: the five dressed and posed once, their programs compiled off the frame, then shown
+    T2P.warm = 'compiling'; T2P.people.forEach(P => t2pDress(P, T)); T2P.group.visible = false; scene.add(T2P.group);
+    t2Warm().then(() => { T2P.warm = 'done'; T2P.dirty = true; T2S.dirty = true; requestRender(); });
+  }
   T2P.ms = performance.now() - t0;
   return true;
 }
@@ -34478,8 +34736,11 @@ function t2pPosePerson(P, T, mood, api, pz) {
   if (talk.open > 0 && (p.pose === 'sit' || p.pose === 'sitread') && tp > 1.4) stand.push({ n: 'Sitting_Talking_Loop', t: T, w: 0.8 });   // (seated, speaking or singing: the recorded seated talk)
   const pr = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, dist: p.dist, T, turn: 0, turnK: 1, rise: 0, carry: null, lc: { walk: 'Walk_Loop', stand, cruise: p.cruise || T2P_TUNE.walk } };
   rigAnimate(pr, g);
+  if (!LIFE.on) lifeBody(pr, g, B, R, actSmooth(pr.speed / RIG_GAIT.full));   // (no Understudy on the page: rigAnimate leaves the recorded movement out; Theatre 2's five always have it)
   if (p.style === 'tiptoe' && p.walking) { R.foot_L.rotation.x += 0.25; R.foot_R.rotation.x += 0.25; R.spine.rotation.x += 0.12; }
+  t2pMove(P, p, T, B);
   t2pArmsBlend(P, p, T, B);
+  t2pGesture(P, p, T, B);
   // the head to whoever speaks (or sings alone), within her neck's reach; the spine takes a little of it
   if (talk.speaker && !talk.speaker.includes(P.id)) {
     const o = T2P.byId.get(talk.speaker[0]); if (o && o.obj.visible) { const q = t2pPlace(o, T), a = Math.atan2(q.x - p.x, q.z - p.z); let d = THREE.MathUtils.euclideanModulo(a - p.yaw + Math.PI, 2 * Math.PI) - Math.PI; d = THREE.MathUtils.clamp(d, -1.1, 1.1);
@@ -34487,7 +34748,7 @@ function t2pPosePerson(P, T, mood, api, pz) {
   }
   if (P.skinMesh) R.head.updateMatrixWorld();
   const lk = P.look && T2P.cos.costumes[P.look], hair = lk && lk.hair ? LFC.set(lk.hair) : null;
-  if (LIFE.on) {
+  if (LIFE.C) {
     lifeFace(B, R, B.userData.seed || 0, T, talk.open, mood, p.speed > 0.3, T2P.faceFill, hair);
     if (B.userData.face && !B.userData.face.userData.t2) { B.userData.face.userData.t2 = true; t2pFillRim(B.userData.face.material, 'face'); if (api.patchMaterial) api.patchMaterial(B.userData.face.material); }
     P.armsNow = p.arms; t2pHands(P, B, R, api, lk);
@@ -34544,13 +34805,23 @@ function t2pTorch(S, api) {
 // run, the people seek-equivalent
 function t2pCheck(api, N = 200) {
   const fails = [], lines = [];
-  if (!T2P.built) { lines.push(`the people: ${T2P.why}`); return { fails, lines }; }
+  if (!T2P.built) { if (T2P.err || T2S.real) fails.push(`the people did not build: ${T2P.err || T2P.why}`); lines.push(`the people: ${T2P.why}`); return { fails, lines }; }
+  // THE WHOLE SHOW POSED (2026-12-21: on ?production=none the first seated pose threw — the clips were never loaded): every 1.5 s
+  // from the house open to after the bows, every person posed and dressed, no error, no NaN in a joint or a place
+  { let errs = 0, nan = 0, first = ''; const dd = T2S.d;
+    for (let T = -5; T < dd.len + 5; T += 1.5) {
+      try { T2P.dirty = true; t2pTick(T, t2StateAt(T, dd), api); } catch (e) { errs++; if (!first) first = `${t2pWhen(T)}: ${e.message || e}`; continue; }
+      for (const P of T2P.people) { const g = P.obj; if (!g.visible) continue; const R = g.userData.body.userData.parts; if (!Number.isFinite(g.position.x + g.position.z + g.rotation.y) || RIG_NAMES.some(n => !Number.isFinite(R[n].quaternion.w))) { nan++; if (!first) first = `${P.id} NaN at ${t2pWhen(T)}`; } }
+    }
+    if (errs || nan) fails.push(`the people through the whole show: ${errs} errors, ${nan} NaN poses (${first})`);
+    lines.push(`the people posed through the whole show every 1.5 s: ${errs + nan ? 'FAIL' : 'no errors, no NaN'} (clips ${LIFE.C ? 'loaded' : 'missing'}${LIFE.on ? '' : ', loaded by Theatre 2 itself'})`); }
   const raw = T2P.raw, d = T2S.d;
   if (raw.format !== 'pembertons-blocking 1') fails.push(`blocking format ${raw.format}`);
   for (const [id, a] of Object.entries(raw.actors)) for (const b of a.beats || []) {
     if (!d.ids.get(String(b.item))) fails.push(`${id}: item ${b.item}`);
     if (b.to !== undefined && !t2pWhere(api, b.to)) fails.push(`${id}: no place ${JSON.stringify(b.to)}`);
     if (b.pose !== undefined && !(b.pose in T2P_POSES)) fails.push(`${id}: no pose ${b.pose}`);
+    if (b.move && !DANCE[b.move]) fails.push(`${id}: no dance move ${b.move}`);
     if (typeof b.face === 'string' && b.face !== 'house' && b.face[0] !== '@' && !t2pWhere(api, b.face)) fails.push(`${id}: no place to face ${b.face}`);
   }
   for (const [id, pr] of Object.entries(raw.props || {})) for (const b of pr.beats || []) { if (b.place !== undefined && !t2pWhere(api, b.place)) fails.push(`prop ${id}: no place ${JSON.stringify(b.place)}`); if (b.hold && !T2P.byId.get(String(b.hold).split(':')[0])) fails.push(`prop ${id}: no one ${b.hold}`); }
@@ -34608,7 +34879,8 @@ const T2_PEOPLE_API = {
 const T2_SHOW_API = {
   get state() { return t2State(); }, play: () => t2Play(), pause: () => t2Pause(), stop: () => t2Stop(), seek: t => t2Seek(t), item: i => t2Item(i),
   load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), audioCheck: () => t2AudioCheck(), sfx: (k, o = {}) => t2SfxPlay(Object.assign({ sfx: k }, o), 0.8), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
-  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, overlay: T2A.ovKey, sfxFired: T2FX.fired, sfxCtx: T2FX.ctx ? T2FX.ctx.state : null, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
+  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), levels: () => t2SndLevels(),
+  get sound() { return { routed: t2SndLive() && !!T2SND.g, zone: T2SND.zone, master: +T2SND.master.toFixed(3), leak: +T2SND.leak.toFixed(3), duck: T2A.duck || 0, elements: [...T2SND.els.values()].filter(Boolean).length, now: T2SND.cur ? Object.fromEntries(['dir', 'rev', 'fc', 'pan', 'box'].map(k => [k, +(+T2SND.cur[k]).toFixed(3)])) : null }; }, get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, overlay: T2A.ovKey, sfxFired: T2FX.fired, sfxCtx: T2FX.ctx ? T2FX.ctx.state : null, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
 };
 const T2_DAY_API = {
   get state() { const ph = T2S.perf || (T2S.ok ? t2Phase(t2Ms()) : null); return ph ? { phase: ph.phase, clock: urcClock(ph.gm), day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][ph.dow], times: t2Times(ph.C), hold: T2S.hold, offMin: +T2S.off.toFixed(3) } : null; },
