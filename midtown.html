@@ -2435,7 +2435,7 @@ function lxBeamOf(sel) {
 }
 const LX_API = {
   get units() { return LX.units; },
-  get inst() { const R = RIG_INST; return { on: R.on, built: R.built, units: R.units.length || 0, meshes: R.kinds.length, pieces: R.kinds.reduce((n, k) => n + k.at.length, 0), ms: +R.ms.toFixed(3), uploads: R.uploads }; },   // THE RIG, ONE DRAW A KIND (J5)
+  get inst() { const R = RIG_INST; return { on: R.on, built: R.built, units: R.units.length || 0, meshes: R.kinds.length, pieces: R.kinds.reduce((n, k) => n + k.at.length, 0), ms: +R.ms.toFixed(3), uploads: R.uploads, rehearsal: { on: H1R.on, done: H1R.done, ms: +H1R.ms.toFixed(1), at: +H1R.at.toFixed(1) } }; },   // THE RIG, ONE DRAW A KIND; THE DRESS REHEARSAL (J5)
   instSet: on => rigInstSet(on !== false),
   get cull() { return { on: H1_CULL.on, list: H1_CULL.far ? H1_CULL.far.length : 0, hidden: H1_CULL.hid }; }, cullSet: on => { H1_CULL.on = on !== false; requestRender(); return H1_CULL.on; },   // HOUSE 1'S CULL (J5)
   byChannel: n => lxSelect(+n),
@@ -11678,6 +11678,26 @@ SHW.btn.after(ACT.btn);
 ACT.btn.addEventListener('click', () => actPanel(!ACT.el || ACT.el.hidden));
 const lxPanelTickA = lxPanelTick;
 lxPanelTick = dt => { const a = lxPanelTickA(dt), b = actTick(showDt(dt)); return a || b; };   // after showTick: the clock has moved this frame
+/* THE DRESS REHEARSAL (J5, Hamilton's frame cost, 2026-12-21). On ?production=hamilton-h1 the first Play froze 100–200 ms: the
+   programs the warm-up compiled (perfWarm, compileAsync) were used for the first time in that frame — the dressed bodies and the
+   props in both passes, the props' and bodies' albedo in the pools' pass — and a program's first use waits for the driver to
+   finish it (getProgramInfoLog: 18–68 ms each on the RTX, measured). Once the warm-up has settled and while the show is stopped,
+   ONE frame is drawn with every actor dressed in her first look and every prop shown, and one pool on (so the pools' pass runs),
+   then all is put back and the real frame is drawn over it in the same animation frame (nothing of it is ever seen). The page is
+   idle then (nothing moving, nothing drawn): the wait lands where no frame is missed. H1R.ms: what it cost. */
+const H1R = { on: H1_NATIVE && !/[?&]rehearse=0\b/.test(location.search), done: false, ms: 0, at: 0 };
+function h1Rehearse() {
+  H1R.done = true; const t0 = performance.now(), shown = [];
+  for (const a of ACT.actors) if (a.obj && COS.on && COS.d && !a.skinMesh) cosDress(a, -1e9);   // (her first look: cosAt before her first entry)
+  ACT.group.traverse(o => { if (!o.visible) { o.visible = true; shown.push(o); } });
+  const r0 = LX.recs.find(r => r.pool && !r.pool.visible), far = vwMonCull(true);
+  if (r0) r0.pool.visible = true;
+  try { lxDrawn(clock.elapsedTime); undRender(); }
+  finally { if (r0) r0.pool.visible = false; vwMonCull(false, far); for (const o of shown) o.visible = false; ACT.dirty = true; requestRender(); }
+  H1R.ms = performance.now() - t0; H1R.at = clock.elapsedTime;
+}
+if (H1R.on) { const lxPanelTickR = lxPanelTick; lxPanelTick = dt => { const r = lxPanelTickR(dt);
+  if (!H1R.done && ACT.ready && ACT.actors.length && LX.ready && !SHW.on && !drewLast && !r && perfWarmReady()) h1Rehearse(); return r; }; }   // (!drewLast, !r: an idle page — nothing drawn last frame, nothing moving now)
 const buildLightsPanelA = buildLightsPanel;
 buildLightsPanel = () => {
   buildLightsPanelA();
