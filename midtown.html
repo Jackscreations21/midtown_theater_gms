@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midtown House</title>
 <!--
-  THE SIDES (2026-12-21; PRODUCTION_KEY = 'sides'; banner THE SIDES): one big production per side of the street. The page
-  ALWAYS opens at Midtown (house 1's back of house) with HAMILTON IN HOUSE 1 ('hamilton-h1', below), The Heist in Theatre 2;
+  THE SIDES (2026-12-21, the plain URL since 2026-12-22; PRODUCTION_KEY = 'sides'; banner THE SIDES; ?sides=0 the old fixed
+  Understudy page): one big production per side of the street, all three shows on one real clock (THE WORLD CLOCK, THE HOUSES'
+  TIMETABLE), MIDTOWN.checkAll() running every check that applies to the side loaded. The page ALWAYS opens at Midtown (house 1's back of house) with HAMILTON IN HOUSE 1 ('hamilton-h1', below), The Heist in Theatre 2;
   crossing into the Van Wezel (on foot, or a view marked ↗) reloads it with THE UNDERSTUDY (next) behind a "Walking over…" card,
   and back. The other side's show is a clock only (THE HOUSES' TIMETABLE). ?production=understudy | hamilton-h1 | hamilton |
   none is a fixed page (the portal off): what follows describes each as it was.
@@ -540,10 +541,9 @@ PRODUCTIONS['hamilton-h1'] = Object.assign({}, PRODUCTIONS.hamilton, { key: 'ham
 // page's production is: an explicit ?production= (a fixed page for testing: the portal is OFF and never bounces); else the portal's
 // one-shot record (sessionStorage SIDE_KEY, written just before the reload, consumed here); else THE MIDTOWN SIDE — Jack: the game
 // ALWAYS opens at Midtown, house 1's back of house, never "where he was last".
-// (INTERIM, 2026-12-21, the lead: THE SIDES are built but stay behind ?sides=1 until house 1's evening on the clock (J7) and
-// Hamilton's frame cost (J5) are in; the plain URL is The Understudy's fixed page as before. To make the sides the default, set
-// PRODUCTION_KEY to 'sides' outright. A crossing reloads the same URL, so ?sides=1 carries across.)
-const PRODUCTION_KEY = /[?&]sides=1\b/.test(location.search) ? 'sides' : 'understudy';   // ← THE SWITCH: 'sides' (THE SIDES decide), null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton', 'hamilton-h1')
+// SWITCHED ON 2026-12-22 (J12, the last job of the plan): the plain URL is THE SIDES. ?sides=0 is the old fixed Understudy page
+// (the Van Wezel's production, house 1 empty, no portal), kept for a while as a way back; ?production= stays the fixed test pages.
+const PRODUCTION_KEY = /[?&]sides=0\b/.test(location.search) ? 'understudy' : 'sides';   // ← THE SWITCH: 'sides' (THE SIDES decide), null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton', 'hamilton-h1')
 const SIDE_PRODUCTIONS = { midtown: 'hamilton-h1', vw: 'understudy' }, SIDE_KEY = 'midtown-portal';
 const PRODUCTION_Q = (/[?&]production=([a-z0-9-]+)/.exec(location.search) || [])[1] || null;
 const SIDES_ON = !PRODUCTION_Q && PRODUCTION_KEY === 'sides';
@@ -614,6 +614,13 @@ const THEATRE2_PRODUCTIONS = {
 };
 const THEATRE2_KEY = 'pembertons';                           // ← THE SWITCH: null (Theatre 2's stage bare) or a key of THEATRE2_PRODUCTIONS ('pembertons', 'johnny-tremain')
 const THEATRE2 = (q => q === 'none' ? null : THEATRE2_PRODUCTIONS[q || THEATRE2_KEY] || null)((/[?&]theatre2=([a-z0-9-]+)/.exec(location.search) || [])[1]);
+// THE SIDES' words (J12): the tab's title and the header's line say which side of the street is loaded and what plays on each
+if (SIDES_ON) {
+  const H = PRODUCTIONS.hamilton.name, U = PRODUCTIONS.understudy.name, T2 = THEATRE2 ? THEATRE2.name : null;
+  document.title = VW_NATIVE ? `Midtown · ${U} at the Van Wezel` : `Midtown · ${H}${T2 ? ' & ' + T2 : ''}`;
+  document.getElementById('h1-sub').textContent = VW_NATIVE ? `· ${U} at the Van Wezel · ${H}${T2 ? ' and ' + T2 : ''} across the street`
+    : `· ${H} in house 1${T2 ? ' · ' + T2 + ' in Theatre 2' : ''} · ${U} across the street at the Van Wezel`;
+}
 const NO_THEATRE2 = 'no production in Theatre 2';
 // THEATRE 2'S EVENING's show file, fetched with the page's own files (it is the clock's data; a missing one is not an error:
 // Theatre 2 stays bare). T2S is that section's state (below, banner THEATRE 2'S EVENING).
