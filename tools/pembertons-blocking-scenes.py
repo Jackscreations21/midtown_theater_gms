@@ -103,7 +103,6 @@ b('fitch', P2, 44.0, arms=None, now=True)
 b('fitch', P2, 44.2, [21.65, 2.35], speed=1.1, face='@dez')
 for w in ['marge', 'dez', 'fitch']: b(w, P2, 54.4, face='@opal', faceNow=True, pose='still', now=True)   # the music stops dead: "A what?"
 b('opal', P2, 62.4, pose='idle', arms=None, now=True)
-b('opal', P2, 62.9, [19.2, 3.0], speed=1.0, face=0)
 for w in ['marge', 'dez', 'fitch']: b(w, P2, 62.4, pose='dance', rate=R157, now=True, face=0, faceNow=True)
 b('opal', P2, 65.5, pose='dance', rate=R157, now=True)
 # the frantic dance break: Dez rattles every door, Fitch looks in the mailbox, Marge measures the window with a ribbon
@@ -402,3 +401,114 @@ for w in ['fitch', 'dez', 'opal', 'marge', 'walter']:
     prop('parcel-' + w, 'parcel', (P6, 112.3, {'hold': w + ':R'}), (P6, 132.8 if w == 'walter' else 147.0, {'off': True}))
 gladys += [{'item': P6, 'at': 158.0, 'with': 'marge'}, {'item': P6, 'at': 186.0, 'place': [22.75, 8.6]}, {'item': P7, 'at': 0, 'home': True}]
 sing.setdefault('hp-04', []).append([69.3, 74.7, '~dez,marge'])
+
+# ================================================================ THE DANCES (the polish, 2026-12-21: staging written for each song's music)
+# A beat's `move` is a move of the dance library (midtown.html DANCE: step-touch, sway, bounce, clap, kick, two-step, march, reach-up,
+# arm-sweep, bow, spin-half, …) counted on the song's beat from the beat's time; `mspeed` scales its counts (0.5: half time); `bpm`
+# overrides the song's tempo; move=None ends it. Every move starts on a downbeat of the score's sections (the times below are the
+# sections' starts plus whole bars). The Dance_Loop poses of the first pass ('dance', 'swing') are gone: they stand ('idle') under a move.
+for a in actors.values():
+    for e in a['beats']:
+        if e.get('pose') in ('dance', 'swing'): e['pose'] = 'idle'; e.pop('rate', None)
+def mv(whos, item, t, move, arms='keep', **kw):
+    for w in ([whos] if isinstance(whos, str) else whos):
+        e = dict(move=move, **kw)
+        if arms != 'keep': e['arms'] = arms; e['now'] = True
+        b(w, item, t, **e)
+def barT(t0, bpm, n, beats=4): return round(t0 + n * beats * 60 / bpm, 2)
+
+# ---- THE PLAN (152): snaps and a knee-pulse in the intro; the verses one sings, the others sway; chorus 1 a wedge in front of
+# the counter, step-touch in unison; chorus 2 the two-step and claps; the tiptoe line and its frozen bars; the final a line across
+# the apron, step-touch, claps, arms up on the last chord, frozen on the CLUNK
+B = 152
+mv(['marge', 'dez', 'opal', 'fitch'], P1, 0.0, 'bounce', mspeed=0.5)
+mv(['dez', 'opal'], P1, 12.6, 'sway', mspeed=0.5); mv('fitch', P1, 12.6, 'bounce', mspeed=0.5); mv('marge', P1, 12.6, None)
+for w, x, z in [('marge', 20.9, 2.05), ('dez', 20.15, 1.7), ('opal', 21.65, 1.7)]: b(w, P1, 29.0, [x, z], speed=1.2, face=0)
+mv(['marge', 'dez', 'opal', 'fitch'], P1, 31.6, 'step-touch', arms=None)
+mv(['marge', 'dez', 'opal', 'fitch'], P1, 50.5, None)
+mv(['marge', 'dez', 'fitch'], P1, 53.7, 'sway', mspeed=0.5); b('opal', P1, 53.7, [21.2, 1.25], speed=0.9, face=0)
+mv(['marge', 'dez', 'opal', 'fitch'], P1, 72.6, 'two-step', arms=None)
+mv(['marge', 'dez', 'opal', 'fitch'], P1, barT(72.6, B, 8), 'clap')
+mv(['marge', 'dez', 'opal', 'fitch'], P1, 87.4, None)                                   # to the tiptoe line
+mv(['marge', 'dez', 'opal', 'fitch'], P1, 110.5, 'bounce', mspeed=0.5)                  # the exchange: the singer leans in, the rest pulse
+mv('marge', P1, 135.0, None); mv(['dez', 'opal', 'fitch'], P1, 135.8, 'sway', mspeed=0.5)
+for w, x in [('marge', 19.0), ('dez', 19.8), ('opal', 20.6), ('fitch', 21.4)]: b(w, P1, 152.8, [x, 1.25], speed=1.3, face=0)
+mv(['marge', 'dez', 'opal', 'fitch'], P1, 154.7, 'step-touch', arms=None)
+mv(['marge', 'dez', 'opal', 'fitch'], P1, barT(154.7, B, 8), 'clap')
+mv(['marge', 'dez', 'opal', 'fitch'], P1, barT(154.7, B, 12), 'reach-up')                # the last chord: arms up…
+mv(['marge', 'dez', 'opal', 'fitch'], P1, 175.8, None)                                  # …and the CLUNK freezes them
+
+# ---- LOCKED IN (150, then 164 from 62.4): Dez's frantic verse on the spot, the others watching; "now breathe" a slow sway; the
+# music stops dead; the chorus a line across the centre in unison (step-touch, kicks, claps); the dance break is the rattling of
+# doors; the last chorus the two-step, claps, a big finish
+mv('dez', P2, 25.6, 'march', bpm=150)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 41.6, 'sway', bpm=150, mspeed=0.5)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 54.4, None)
+for w, x in [('opal', 19.0), ('dez', 19.7), ('marge', 20.4), ('fitch', 21.1)]: b(w, P2, 60.4 if w != 'opal' else 62.9, [x, 2.7], speed=1.3, face=0)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 62.4, 'step-touch', bpm=164, arms=None)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, barT(62.4, 164, 4), 'kick', bpm=164)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, barT(62.4, 164, 8), 'clap', bpm=164)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 77.0, None)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 101.9, 'bounce', bpm=164, mspeed=0.5, moveAt='arrive')
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 126.8, None)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 137.0, 'two-step', bpm=164, arms=None)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, barT(137.0, 164, 8), 'clap', bpm=164)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 157.6, 'reach-up', bpm=164)
+mv(['marge', 'dez', 'fitch', 'opal'], P2, 160.4, None)
+
+# ---- FORTY YEARS OF NIGHTS (3/4 at 112): Walter's slow waltz walk — a sway a bar (two of its counts to a bar of three) while he
+# goes round setting the toys straight, seated for v5 and v6, again for the goodnight
+W3 = 112 * 2 / 3
+mv('walter', P3, 62.7, 'sway', bpm=W3)
+mv('walter', P3, 120.5, None)
+mv('walter', P3, 172.6, 'sway', bpm=W3)
+mv('walter', P3, 197.7, None)
+
+# ---- LEFT THIRTY-ONE (90): Opal at the dial; the three creep in and sway, small, in half time; they lean in for her line; the
+# sway again; still on "Eight."
+for w in ['marge', 'dez', 'fitch']: b(w, P4, 106.7, arms=None, now=True)
+mv(['marge', 'dez', 'fitch'], P4, 106.7, 'sway', mspeed=0.5, moveAt='arrive')
+mv(['marge', 'dez', 'fitch'], P4, 143.9, None, arms='lean')
+mv(['marge', 'dez', 'fitch'], P4, 149.4, 'sway', mspeed=0.5, arms=None)
+mv(['marge', 'dez', 'fitch'], P4, 174.6, None)
+
+# ---- INSIDE JOB (150): Walter's verse light on his feet (the two-step); the others fall in one by one, each into the step on
+# arrival; chorus 2 five in a line: step-touch, kicks, step-touch, claps on the tag, arms up; the heist itself is the business
+# (walks to the grotto with a sneaking march in the arms, the throne, the rug, the dial); one bar of silence; the band back:
+# the two-step, kicks, step-touch, claps, the big finish
+mv('walter', P5, 12.8, 'two-step', moveAt='arrive')
+for w in ['marge', 'opal', 'dez', 'fitch']: mv(w, P5, {'marge': 44.8, 'opal': 48.0, 'dez': 51.2, 'fitch': 54.4}[w], 'two-step', moveAt='arrive')
+mv(ALL5, P5, 64.0, 'step-touch', arms=None)
+mv(ALL5, P5, barT(64.0, 150, 4), 'kick')
+mv(ALL5, P5, barT(64.0, 150, 6), 'step-touch')
+mv(ALL5, P5, 76.8, 'clap')
+mv(ALL5, P5, 81.4, 'reach-up')
+mv(ALL5, P5, 83.2, 'march')                                                             # tiptoeing to the grotto, arms swinging
+mv(ALL5, P5, 96.0, None)
+mv(ALL5, P5, 179.2, None)
+mv(ALL5, P5, 180.8, 'two-step', moveAt='arrive')
+mv(ALL5, P5, 187.2, 'kick')
+mv(ALL5, P5, barT(187.2, 150, 2), 'step-touch')
+mv(ALL5, P5, barT(187.2, 150, 6), 'clap')
+mv(ALL5, P5, 205.4, 'reach-up')
+
+# ---- CHRISTMAS MORNING (124): an easy sway at the counter; chorus 1 the step-touch, all five; the verse plain; chorus 2 the
+# two-step; the parcel line is the passing; the last chorus a sway for those still out of the car
+for w in ALL5: b(w, P6, 2.0, arms=None, now=True)
+mv(ALL5, P6, 2.0, 'sway', mspeed=0.5)
+mv(['walter', 'marge'], P6, 30.0, None)
+mv(['walter', 'marge'], P6, 38.8, 'sway', mspeed=0.5, moveAt='arrive')
+mv(ALL5, P6, 46.5, 'step-touch')
+mv(ALL5, P6, 69.7, None)
+mv(['marge', 'dez', 'walter', 'opal'], P6, 89.0, 'two-step')
+mv('fitch', P6, 103.0, 'two-step')
+mv(ALL5, P6, barT(89.0, 124, 10), None)
+mv(['opal', 'dez', 'fitch'], P6, 158.7, 'sway', mspeed=0.5)
+mv(['opal', 'dez', 'fitch'], P6, 175.5, None)
+
+# ---- BOWS (172): the company bow together is the library's bow in half time; the snaps over a knee-pulse
+for w in ALL5: b(w, P7, 43.4, arms=None, now=True)
+mv(ALL5, P7, 43.4, 'bow', mspeed=0.5)
+mv(ALL5, P7, 46.2, None)
+mv(ALL5, P7, 50.2, 'bounce', mspeed=0.5)
+mv(ALL5, P7, 62.0, None)

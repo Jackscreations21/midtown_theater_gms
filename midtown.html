@@ -33848,9 +33848,10 @@ function t2pCompile(api) {
       else if (w && w.facing !== null && w.facing !== undefined) ev.push({ T: eff, k: 'face', v: w.facing });
       if (b.hide !== undefined) ev.push({ T: b.hideNow === false ? eff : at, k: 'hide', v: b.hide });
       if (b.arms !== undefined) ev.push({ T: b.now || b.armsNow ? at : eff, k: 'arms', v: b.arms });
+      if (b.move !== undefined) ev.push({ T: b.moveAt === 'arrive' ? eff : at, k: 'move', v: b.move, mirror: !!b.mirror, bpm: +b.bpm || (raw.tempo && raw.tempo[b.item]) || 120, speed: +b.mspeed || 1 });   // THE DANCES: a move of the dance library on the song's beat
     }
     ev.sort((a, b) => a.T - b.T);
-    P.c = { segs, ev, first, poses: ev.filter(e => e.k === 'pose'), faces: ev.filter(e => e.k === 'face'), hides: ev.filter(e => e.k === 'hide'), arms: ev.filter(e => e.k === 'arms'),
+    P.c = { segs, ev, first, poses: ev.filter(e => e.k === 'pose'), faces: ev.filter(e => e.k === 'face'), hides: ev.filter(e => e.k === 'hide'), arms: ev.filter(e => e.k === 'arms'), moves: ev.filter(e => e.k === 'move'),
       totalDist: segs.reduce((s, g) => s + g.len, 0), maxV: segs.reduce((m, g) => Math.max(m, g.len / Math.max(1e-3, g.t1 - g.t0 - g.e)), 0) };
   }
   // the props and Gladys: their events on the clock
@@ -33984,6 +33985,33 @@ function t2pArmsBlend(P, p, T, B) {   // the business eased in over T2P_TUNE.fad
   T2P_ARM_PARTS.forEach((n, i) => t2pQ[i].copy(R[n].quaternion));                               // the clip's
   if (p.prevArms && kNow < 1) { t2pArms(P, p.prevArms, p, T, B); T2P_ARM_PARTS.forEach((n, i) => { t2pQ2[i].copy(R[n].quaternion); R[n].quaternion.copy(t2pQ[i]).slerp(t2pQ2[i], 1 - kNow); t2pQ[i].copy(R[n].quaternion); }); }
   if (p.arms) { t2pArms(P, p.arms, p, T, B); if (kNow < 1) T2P_ARM_PARTS.forEach((n, i) => { t2pQ2[i].copy(R[n].quaternion); R[n].quaternion.copy(t2pQ[i]).slerp(t2pQ2[i], kNow); }); }
+}
+// ---- THE DANCES (the polish, 2026-12-21: "real, simple, clean staging written for its music"): a beat's `move` is one of the dance
+// library's moves (DANCE, THE AUTOMATIC ACTORS' moves: step-touch, sway, bounce, clap, kick, two-step, march, spin-half, reach-up,
+// arm-sweep, bow, …; used as they are, read only), counted on the song's beat from the beat's time (its bpm the blocking's tempo or
+// the beat's own), mirrored on request. Over the clip she stands or walks in: blended in over T2P_MOVE.fade from what came before;
+// walking, only her upper body (the legs keep the walk's planted steps, and take the move's as she slows to a stop). null ends it. Pure in T.
+const T2P_MOVE = { fade: 0.3 }, T2P_VA = new Float64Array(DV_N), T2P_VB = new Float64Array(DV_N), T2P_VC = new Float64Array(DV_N);
+function t2pMoveEval(e, T, P, V) {
+  V.set(danceNeutral()); const def = DANCE[e.v]; if (!def) return false;
+  const k = Math.max(0, (T - e.T) * e.bpm / 60 * e.speed), u = def.once ? Math.min(1, k / def.counts) : rigFrac(k / def.counts);
+  def.f(V, k, u, { a: null, p: { T, dist: 0, speed: 0 }, g: P.obj, seed: 0, at0: e.T, n: def.counts, reverse: false, role: null, mate: null, seat: null });
+  if (e.mirror) danceMirror(V);
+  return true;
+}
+function t2pMove(P, p, T, B) {
+  const L = P.c.moves, i = t2pLast(L, T);
+  if (i < 0 || (!L[i].v && T - L[i].T >= T2P_MOVE.fade)) { if (B.position.lengthSq() || B.rotation.y) { B.position.set(0, 0, 0); B.rotation.set(0, 0, 0); } return; }
+  B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
+  rigRead(B, T2P_VA);                                        // the clip's pose
+  const cur = L[i], prev = i > 0 ? L[i - 1] : null, w = actSmooth((T - cur.T) / T2P_MOVE.fade);
+  const hasB = !!cur.v && t2pMoveEval(cur, T, P, T2P_VB), hasC = w < 1 && prev && prev.v && t2pMoveEval(prev, T, P, T2P_VC);
+  const legs = 1 - actSmooth((p.speed || 0) / 0.6);         // walking: the upper body only (the legs and the body's own offset come in as she stops)
+  for (let j = 0; j < DV_N; j++) {
+    const a = T2P_VA[j], from = hasC ? T2P_VC[j] : a, to = hasB ? T2P_VB[j] : a, m = UND_UPPER[j] ? 1 : legs;
+    T2P_VB[j] = a + ((from + (to - from) * w) - a) * m;
+  }
+  rigWrite(B, T2P_VB);
 }
 // ---- who speaks and who sings at T → a mouth's opening (0 shut) and the speaker the others look at
 function t2pTalking(id, T) {
@@ -34208,6 +34236,7 @@ function t2pPosePerson(P, T, mood, api, pz) {
   const pr = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, dist: p.dist, T, turn: 0, turnK: 1, rise: 0, carry: null, lc: { walk: 'Walk_Loop', stand, cruise: p.cruise || T2P_TUNE.walk } };
   rigAnimate(pr, g);
   if (p.style === 'tiptoe' && p.walking) { R.foot_L.rotation.x += 0.25; R.foot_R.rotation.x += 0.25; R.spine.rotation.x += 0.12; }
+  t2pMove(P, p, T, B);
   t2pArmsBlend(P, p, T, B);
   // the head to whoever speaks (or sings alone), within her neck's reach; the spine takes a little of it
   if (talk.speaker && !talk.speaker.includes(P.id)) {
@@ -34280,6 +34309,7 @@ function t2pCheck(api, N = 200) {
     if (!d.ids.get(String(b.item))) fails.push(`${id}: item ${b.item}`);
     if (b.to !== undefined && !t2pWhere(api, b.to)) fails.push(`${id}: no place ${JSON.stringify(b.to)}`);
     if (b.pose !== undefined && !(b.pose in T2P_POSES)) fails.push(`${id}: no pose ${b.pose}`);
+    if (b.move && !DANCE[b.move]) fails.push(`${id}: no dance move ${b.move}`);
     if (typeof b.face === 'string' && b.face !== 'house' && b.face[0] !== '@' && !t2pWhere(api, b.face)) fails.push(`${id}: no place to face ${b.face}`);
   }
   for (const [id, pr] of Object.entries(raw.props || {})) for (const b of pr.beats || []) { if (b.place !== undefined && !t2pWhere(api, b.place)) fails.push(`prop ${id}: no place ${JSON.stringify(b.place)}`); if (b.hold && !T2P.byId.get(String(b.hold).split(':')[0])) fails.push(`prop ${id}: no one ${b.hold}`); }
