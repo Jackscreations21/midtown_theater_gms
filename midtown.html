@@ -502,8 +502,22 @@ const PRODUCTIONS = {
 // opening, no pit there. The Van Wezel is The Understudy's (its marquee says so; its show is a clock here: THE HOUSES' TIMETABLE).
 // 'hamilton' stays EXACTLY as it was (the mirrored arrangement); ?production=hamilton-h1 is this one (H1_NATIVE).
 PRODUCTIONS['hamilton-h1'] = Object.assign({}, PRODUCTIONS.hamilton, { key: 'hamilton-h1', house: 'house1', vwDress: false, vwFrame: false, vwPit: null });
-const PRODUCTION_KEY = 'understudy';                         // ← THE SWITCH: null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton', 'hamilton-h1')
-const PRODUCTION = PRODUCTIONS[(/[?&]production=([a-z0-9-]+)/.exec(location.search) || [])[1] || PRODUCTION_KEY] || null;
+// THE SIDES (2026-12-21, J6 of the plan "Hamilton alongside"; banner THE SIDES below): ONE big production is loaded per side of the
+// street — 'hamilton-h1' on the Midtown side (house 1, Theatre 2, the lobby, backstage), 'understudy' on the Van Wezel side — and
+// walking (or a view button) across reloads the page into the other, behind a "Walking over…" card. With PRODUCTION_KEY 'sides' the
+// page's production is: an explicit ?production= (a fixed page for testing: the portal is OFF and never bounces); else the portal's
+// one-shot record (sessionStorage SIDE_KEY, written just before the reload, consumed here); else THE MIDTOWN SIDE — Jack: the game
+// ALWAYS opens at Midtown, house 1's back of house, never "where he was last".
+const PRODUCTION_KEY = 'sides';                              // ← THE SWITCH: 'sides' (THE SIDES decide), null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton', 'hamilton-h1')
+const SIDE_PRODUCTIONS = { midtown: 'hamilton-h1', vw: 'understudy' }, SIDE_KEY = 'midtown-portal';
+const PRODUCTION_Q = (/[?&]production=([a-z0-9-]+)/.exec(location.search) || [])[1] || null;
+const SIDES_ON = !PRODUCTION_Q && PRODUCTION_KEY === 'sides';
+const PORTAL_IN = (() => {                                   // the portal's record, if this load is a crossing (read once, removed at once: a plain reload opens at Midtown)
+  if (!SIDES_ON) return null;
+  try { const t = sessionStorage.getItem(SIDE_KEY); sessionStorage.removeItem(SIDE_KEY); const r = t ? JSON.parse(t) : null; return r && SIDE_PRODUCTIONS[r.side] && Math.abs(Date.now() - r.ts) < 120000 ? r : null; } catch (e) { return null; }
+})();
+const PRODUCTION = PRODUCTIONS[SIDES_ON ? SIDE_PRODUCTIONS[PORTAL_IN ? PORTAL_IN.side : 'midtown'] : PRODUCTION_Q || PRODUCTION_KEY] || null;
+try { performance.setResourceTimingBufferSize(4000); } catch (e) { /* (THE SIDES' check reads every request the page made: the default keeps 250) */ }
 const NO_PRODUCTION = 'No production loaded';                // what every idle engine says
 // A production that stands in HOUSE 1's frame (its set on house 1's deck, the Van Wezel showing the mirror: Hamilton). A
 // production with house: 'vanWezel' is the Van Wezel's own and leaves house 1 as with no production: everything that is house
@@ -639,6 +653,7 @@ let tween = null;
 const GO_HEAVY = new Set(['v-vwbooth', 'v-vwcrew', 'v-vwgear']);
 let goPending = null, goWaited = 0;
 function go(id, now) {
+  if (SIDES_ON && sideGoHook(id)) return;                    // a view on the other side of the street: THE SIDES walk you over (a reload)
   if (!now && GO_HEAVY.has(id) && typeof perfWarmReady === 'function' && !perfWarmReady()) { goPending = id; goWaited = 0; if (typeof perfUI === 'function') perfUI(); requestRender(); return; }
   goPending = null;
   const [p, t] = VIEWS[id];
@@ -32494,6 +32509,360 @@ function bldCheck() {
 const BUILDING_API = {
   get where() { return BLD.where; }, get levels() { return Object.assign({}, BLD.lv); }, houses: BLD.houses,
   at: (x, y, z) => { const w = bldWhere(x, y, z); return { where: w, heard: bldTargets(w, y) }; }, check: bldCheck, spec: BLD,
+};
+
+/* ---------------------------------------------------------------- THE SIDES (the portal between Midtown and the Van Wezel)
+   J6 of the plan "Hamilton alongside" (2026-12-21; Jack agreed the design: one big production per side of the street, a reload
+   behind a "walking over" screen between them — he accepted 10 to 15 s — the other show kept only as a clock; the game ALWAYS
+   opens at Midtown). THE PRODUCTION SWITCH picks the page's production (PRODUCTION_KEY 'sides': SIDE_PRODUCTIONS by the side,
+   PORTAL_IN the portal's record); this section is the portal itself.
+   THE SIDES: the MIDTOWN side is bldWhere's 'h1', 't2', 'lobby' and 'backstage' (house 1 and Hamilton, Theatre 2 and its own
+   show, the lobby, backstage) — 'hamilton-h1' is loaded there; the VAN WEZEL side is 'vw' (its hall, stage, foyer, basement,
+   booth, crew way) — 'understudy'. THE STREET ('street': Broadway, the hallway between the lobby and the Van Wezel's foyer, the
+   Carol Morsani) keeps whichever side is loaded: that ~20 m of street between the two sides is the hysteresis, so standing in
+   the street, turning round, or stepping back and forth over a door's line never crosses twice.
+   CROSSING ON FOOT (walk mode; the walker's feet, not the camera, so a check that moves the camera for a picture never
+   crosses): a step over the line onto the other side starts a crossing (a note at the top: "Walking over…, turn back to stay");
+   it COMMITS once he has walked SIDES.commit m on (or stood SIDES.walkHold s there); turning back before that cancels it.
+   An orbiting camera never crosses by itself: on the other side it shows a note with a "Walk over" button.
+   CROSSING BY A VIEW: go() asks sideGoHook first — a view whose eye is on the other side (Van Wezel, VW Stage, VW Booth, VW
+   Backstage, VW Crew way, VW The Understudy from Midtown; Back of house, Front row, On stage, Lobby, Theatre 2, The Heist,
+   Backstage, Pit, Understage… from the Van Wezel) walks you over; those header buttons carry a ↗ and "walks you over (a short
+   load)". A Skip to a moment of a house on the other side skips the clock, then offers the walk over.
+   THE CROSSING (sideGo): Build saved if dirty, the clock's offset saved (THE WORLD CLOCK: kept for the day anyway), then the
+   record in sessionStorage (SIDE_KEY: the side, the view or the pose — feet, eye, yaw, pitch, walking, crouched —, the volume,
+   the house light sliders, the menu, practice or audience, the injected clock's skew, the card's lines, the time), the card
+   ("Walking over to the Van Wezel…" with where its show is now: MIDTOWN.houses.at), two frames for it to show, then
+   location.replace (the same URL: a navigation, not game timing). ON ARRIVAL: the production lands from its clock exactly as any
+   late opening does (THE REAL CLOCK; hold rules unchanged), then the camera is put at the view or the pose (not before: in the
+   Van Wezel's hall from the start, the hall drew every frame while its company was built and the landing took 100 s, not 30),
+   one more warm-up pass runs for what is now in sight, and the card stays up, with an honest progress line, until the page is ready, the clock has landed, and THE
+   LAG PASS's warm-up has found nothing left to compile and no texture left to send (perfWarmReady; its passes hurried while
+   the card is up; at most SIDES.waitCap s). Walk mode comes back with a click to look round (pointer lock needs one).
+   NOT LOADED: on the Midtown side nothing of The Understudy (assets/understudy/, its audio, its show, lighting, blocking,
+   choreography, costumes, crew-cast) is fetched — except the recorded movement clips Theatre 2's own company fetches when it is
+   first entered (t2pNeeds); on the Van Wezel side nothing of Hamilton's (assets/archive/hamilton/, the soundtrack probe). Both
+   buildings stay on both pages (the street must look right): the Van Wezel's hall model on the Midtown page, house 1's scan on
+   the Van Wezel's (it is also Theatre 2's).
+   An explicit ?production= (understudy, hamilton, hamilton-h1, none) is a fixed page: the portal is off and never bounces.
+   MIDTOWN.portal (= MIDTOWN.sides) = { on, side, go(side, view), state, line(side), check() }. */
+const SIDES = {
+  on: SIDES_ON, side: SIDES_ON ? (PORTAL_IN ? PORTAL_IN.side : 'midtown') : VW_NATIVE ? 'vw' : PRODUCTION ? 'midtown' : null,
+  name: { midtown: 'Midtown', vw: 'the Van Wezel' }, houses: { midtown: ['h1', 't2'], vw: ['vw'] }, home: { midtown: 'v-back', vw: 'v-vanwezel', h1: 'v-back', t2: 'v-house2' },
+  commit: 1.2, walkHold: 3, waitCap: 45, offerFor: 25,
+  // what each side must never fetch (the other side's production), and what Theatre 2's own company legitimately does
+  forbid: { midtown: [/\/assets\/understudy\//, /\/assets\/audio\/understudy\//, /\/assets\/understudy-[a-z-]+\.json/], vw: [/\/assets\/archive\/hamilton\//, /hamilton-soundtrack/] },
+  allow: { midtown: [/\/assets\/understudy\/anim\/clips\.json$/] },
+  remote: { 'v-vwham': { side: 'vw', label: `VW ${PRODUCTIONS.understudy.name}`, title: `${PRODUCTIONS.understudy.name} on the Van Wezel's stage, from its stalls`, at: () => VWHAM.view } },   // a view only the other side's page has
+  P: { pend: null }, rec: PORTAL_IN, arriving: !!PORTAL_IN, placed: false, leaving: null, waitT: 0, crossMs: null, gate: '', crossings: 0, cancels: 0, offer: null, acc: 1, el: null, peek: null, marked: 0, lineAcc: 0,
+};
+function sideOfWhere(w) { return w === 'vw' ? 'vw' : w === 'street' || !w ? null : 'midtown'; }
+function sideOf(x, y, z) { return sideOfWhere(bldWhere(x, y, z)); }
+function sideViewEye(id) { const r = SIDES.remote[id]; if (r) return r.at()[0]; const v = VIEWS[id]; return v ? v[0] : null; }
+function sideOfView(id) { const r = SIDES.remote[id]; if (r) return r.side; const e = sideViewEye(id); return e ? sideOf(e[0], e[1], e[2]) : null; }
+// 12-hour clock for the card ("7:00 pm")
+function sideT12(m) { const mm = Math.round(urcMod(m)) % 1440; let h = Math.floor(mm / 60); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(mm % 60).padStart(2, '0')} ${ap}`; }
+// where house h's show is now, in words (MIDTOWN.houses.at): "The Understudy · Act One, 'More Fog', 12 minutes in" / "… · house opens at 7:00 pm"
+function sideLineOf(h, t) {
+  const a = hsAt(h, t); if (!a || !a.show) return '';
+  const H = HOUSES[h], open = H.calls.open || 30, q = s => `‘${s}’`;
+  const nextOpen = () => {
+    const ms = hsMs(t), dow = new Date(ms).getDay(), W = hsWindows(h, dow).filter(w => w.C - open > a.gm);
+    if (W.length) return `house opens at ${sideT12(W[0].C - open)}`;
+    const W2 = hsWindows(h, (dow + 1) % 7); return W2.length ? `house opens at ${sideT12(W2[0].C - open)} tomorrow` : 'dark';
+  };
+  let s;
+  if (a.phase === 'show') {
+    const min = Math.max(0, Math.floor(a.P / 60)), ins = `${min} minute${min === 1 ? '' : 's'} in`, title = a.item && a.item.title;
+    s = a.part === 'act1' || a.part === 'act2' ? `${a.part === 'act1' ? 'Act One' : 'Act Two'}${title ? ', ' + q(title) : ''}, ${ins}`
+      : a.part === 'show' ? `${title ? q(title) + ', ' : ''}${ins}` : a.part === 'announce' ? 'the curtain is going up'
+      : a.part === 'interval' ? `the intermission, ${Math.max(1, Math.ceil((a.left || 0) / 60))} minutes left` : a.part === 'bows' ? 'the bows' : a.part === 'exit' ? 'the exit music, the house lights coming up' : ins;
+  } else if (a.phase === 'house') s = `the house is open, curtain at ${sideT12(a.perf.C)}`;
+  else if (a.phase === 'crew') s = `the crew is in, ${nextOpen()}`;
+  else if (a.phase === 'after') s = 'the show is over, the house emptying';
+  else if (a.phase === 'between') s = `between the shows, ${nextOpen()}`;
+  else s = nextOpen();
+  s = s[0].toUpperCase() + s.slice(1);
+  return `${a.show} · ${s}${h === 't2' ? ' (Theatre 2)' : h === 'h1' ? ' (house 1)' : ''}`;
+}
+function sideLines(side) { return SIDES.houses[side].map(h => { try { return sideLineOf(h); } catch (e) { return ''; } }).filter(Boolean); }
+// ---- THE CARD
+function sideCard() {
+  if (SIDES.el) return SIDES.el;
+  const st = document.createElement('style');
+  st.textContent = '#side-card { position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; background: #0d0c0f; color: #eee; font: 14px var(--sans, system-ui, sans-serif); }'
+    + ' #side-card[hidden] { display: none; } #side-card .sc-in { display: grid; gap: 10px; width: min(560px, 86%); text-align: center; }'
+    + ' #side-card .sc-t { font-size: 22px; font-weight: 600; letter-spacing: .01em; } #side-card .sc-l { color: #e8d9b0; line-height: 1.5; } #side-card .sc-p { color: var(--muted, #9a94a0); font: 12px var(--mono, monospace); min-height: 1.4em; }'
+    + ' #side-card .sc-bar { height: 3px; background: #2a2630; border-radius: 2px; overflow: hidden; } #side-card .sc-bar i { display: block; height: 100%; width: 0; background: var(--accent, #e0b050); transition: width .25s; }'
+    + ' #side-peek { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 7; background: rgba(23,21,27,.92); border: 1px solid var(--line, #333); border-radius: 6px; padding: 6px 12px; font-size: 13px; display: flex; gap: 10px; align-items: center; max-width: calc(100% - 24px); }'
+    + ' #side-peek[hidden], #side-offer[hidden] { display: none; } #side-offer { margin-top: 4px; font-size: 12px; background: rgba(13,12,15,.92); border: 1px solid var(--line, #333); padding: 6px 8px; border-radius: 4px; max-width: 290px; display: grid; gap: 6px; } #side-offer .so-b { display: flex; gap: 6px; }'
+    + ' header .views button.xside { opacity: .82; } header .views button.xside .xs { margin-left: 4px; color: var(--accent, #e0b050); font-size: 11px; }';
+  document.head.append(st);
+  const el = SIDES.el = document.createElement('div'); el.id = 'side-card'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.hidden = true;
+  el.innerHTML = '<div class="sc-in"><div class="sc-t"></div><div class="sc-l"></div><div class="sc-p"></div><div class="sc-bar"><i></i></div></div>';
+  document.body.append(el);
+  return el;
+}
+function sideCardSet(title, lines, prog, frac) {
+  const el = sideCard(); el.hidden = false;
+  if (title !== null) el.querySelector('.sc-t').textContent = title;
+  if (lines) { const L = el.querySelector('.sc-l'); L.textContent = ''; for (const s of lines) { const d = document.createElement('div'); d.textContent = s; L.append(d); } }
+  if (prog !== null) el.querySelector('.sc-p').textContent = prog;
+  if (frac !== undefined) el.querySelector('.sc-bar i').style.width = `${Math.round(THREE.MathUtils.clamp(frac, 0, 1) * 100)}%`;
+}
+const sideTitle = to => to === 'vw' ? 'Walking over to the Van Wezel…' : 'Walking back to Midtown…';
+// ---- THE RECORD: what the next page needs to put him back (pure; JSON both ways)
+function sidePoseNow() {
+  return { feet: player.pos.toArray(), cam: camera.position.toArray(), target: orbit.target.toArray(), yaw, pitch, walking, crouched: !!player.crouched, eyeH: player.eyeH };
+}
+function sideKeep() {
+  const k = Object.assign({}, SIDES.rec && SIDES.rec.keep || {});   // (what the last page carried and this one does not own: practice, kept through Midtown)
+  k.vol = typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : k.vol;
+  k.bright = parseFloat(bright.value); if (vwBrightEl) k.vwBright = parseFloat(vwBrightEl.value);
+  k.menu = !!(window.MIDTOWN_MENU && MIDTOWN_MENU.hidden);
+  if (VW_NATIVE) k.practice = !!UDAY.practice;
+  return k;
+}
+function sideRecord(to, view, why) {
+  const vp = view ? (VIEWS[view] || (SIDES.remote[view] && SIDES.remote[view].at()) || null) : null;
+  return { v: 1, side: to, from: SIDES.side, why, view: view || null, vp: vp ? [vp[0].slice(), vp[1].slice()] : null, pose: view ? null : sidePoseNow(),
+    keep: sideKeep(), panels: {}, skew: WCLK.skew, lines: sideLines(to), ts: Date.now() };
+}
+// the camera and the walker a record puts back (pure): { cam, target, walking, feet, yaw, pitch, crouched, eyeH }
+function sidePoseOf(rec) {
+  if (rec.vp) { const [p, t] = rec.vp; return { cam: p.slice(), target: t.slice(), walking: false }; }
+  const P = rec.pose; if (!P) return null;
+  return { cam: P.cam.slice(), target: P.target.slice(), walking: !!P.walking, feet: P.feet.slice(), yaw: P.yaw, pitch: P.pitch, crouched: !!P.crouched, eyeH: P.eyeH };
+}
+// put the camera (and, walking, the walker) there
+function sideApply(q, full) {
+  if (!q) return;
+  tween = null;
+  if (q.walking) {
+    camera.position.fromArray(q.cam); yaw = q.yaw; pitch = q.pitch; camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    if (!full) { const d = new THREE.Vector3(); camera.getWorldDirection(d); orbit.target.copy(camera.position).addScaledVector(d, 3); camera.updateMatrixWorld(); return; }
+    if (!walking) setMode(true);
+    player.pos.fromArray(q.feet); player.spawn.copy(player.pos); player.vel.set(0, 0, 0); player.onGround = true; player.bob = 0;
+    player.crouched = q.crouched; player.eyeH = q.eyeH; yaw = q.yaw; pitch = q.pitch; placeCamera(); requestRender();
+  } else {
+    if (walking && full) setMode(false);
+    camera.position.fromArray(q.cam); orbit.target.fromArray(q.target); orbit.update(); requestRender();
+  }
+}
+// ---- GOING (the one function B2 would replace: unload and load in the page instead of a reload)
+function sideGo(to, view, why, extra) {
+  if (!SIDES.on || SIDES.leaving || !SIDE_PRODUCTIONS[to]) return false;
+  if (to === SIDES.side) { if (view) { const was = SIDES.on; SIDES.on = false; try { go(view); } finally { SIDES.on = was; } } return false; }
+  try { if (dirty) save(); } catch (e) { /* Build's own save reports */ }
+  try { if (WCLK.ready) urcSave(true); } catch (e) { /* the clock keeps its own */ }
+  const rec = sideRecord(to, view, why || (view ? 'view' : 'walk')); if (extra) Object.assign(rec.panels, extra);
+  try { sessionStorage.setItem(SIDE_KEY, JSON.stringify(rec)); } catch (e) { console.warn('sides: could not keep the crossing —', e); return false; }
+  SIDES.leaving = { to, frames: 0, rec }; SIDES.crossings++; SIDES.P.pend = null;
+  if (document.pointerLockElement) document.exitPointerLock();
+  keys.clear(); sidePeek(null);
+  sideCardSet(sideTitle(to), rec.lines, `Leaving ${SIDES.name[SIDES.side]}…`, 0.05);
+  console.info(`sides: crossing to ${SIDES.name[to]} (${why || (view ? 'view ' + view : 'walk')}) — reloading with ${SIDE_PRODUCTIONS[to]}`);
+  const nav = () => { if (SIDES.leaving && SIDES.leaving.gone) return; SIDES.leaving.gone = true; location.replace(location.href.replace(/#.*$/, '')); };
+  requestAnimationFrame(() => requestAnimationFrame(nav));   // (two frames: the card is on screen before the page goes; the frame tick sends it too, should rAF not come)
+  return true;
+}
+function sideGoHook(id) {
+  if (!SIDES.on) return false;
+  if (SIDES.leaving) return true;
+  const s = sideOfView(id); if (!s || s === SIDES.side) return false;
+  return sideGo(s, id, 'view');
+}
+// ---- THE NOTE AT THE TOP (a crossing begun on foot; an orbiting camera looking at the other side)
+function sidePeek(text, btn) {
+  if (!SIDES.peek) { const p = SIDES.peek = document.createElement('div'); p.id = 'side-peek'; p.setAttribute('role', 'status'); p.hidden = true; p.innerHTML = '<span></span><button type="button" hidden></button>'; const st = document.getElementById('stage'); (st || document.body).append(p);
+    p.querySelector('button').addEventListener('click', () => { const b = p.querySelector('button'); if (b.dataset.to) sideGo(b.dataset.to, null, 'orbit'); }); }
+  const p = SIDES.peek; if (!text) { if (!p.hidden) p.hidden = true; return; }
+  if (p.firstChild.textContent !== text) p.firstChild.textContent = text;
+  const b = p.querySelector('button'); b.hidden = !btn; if (btn) { b.textContent = btn.label; b.dataset.to = btn.to; }
+  p.hidden = false;
+}
+// ---- THE DECISION (pure over P: the walker's side each frame → null | 'pend' | 'cancel' | 'commit'); the check drives it too
+function sideDecide(P, live, side, x, z, dt) {
+  if (!side || side === live) { if (P.pend) { P.pend = null; return 'cancel'; } return null; }
+  if (!P.pend || P.pend.to !== side) P.pend = { to: side, x, z, t: 0, d: 0 };
+  P.pend.t += dt; P.pend.d = Math.hypot(x - P.pend.x, z - P.pend.z);
+  return P.pend.d >= SIDES.commit || P.pend.t >= SIDES.walkHold ? 'commit' : 'pend';
+}
+// ---- ARRIVING: the card's gate
+function sideGateNow() {
+  if (!ready) { const f = parseFloat(bar.style.width) / 100 || 0; return { open: false, why: `Building ${SIDES.name[SIDES.side]}… ${loadtxt.textContent || ''}`.trim(), frac: 0.1 + 0.5 * f }; }
+  const landed = WCLK.ready && (!VW_NATIVE || (UDAY.built && UND.d && SHW.d));
+  if (!landed) return { open: false, why: VW_NATIVE ? `Putting ${PRODUCTION.name} where its clock is…` : 'Setting the clock…', frac: 0.65 };
+  if (!perfWarmReady()) { const q = PERF_WARM.texQ ? PERF_WARM.texQ.length : 0; return { open: false, why: PERF_WARM.busy ? `Compiling the light and the people (${PERF_WARM.n} shaders)…` : q ? `Sending textures to the graphics card (${q} left)…` : 'Checking nothing is left to compile…', frac: 0.75 + 0.2 * (PERF_WARM.settled ? 1 : PERF_WARM.n ? 0.5 : 0) }; }
+  return { open: true, why: 'Ready', frac: 1 };
+}
+function sideArriveTick(dt) {
+  if (!ready) { const g = sideGateNow(); sideCardSet(null, null, g.why, g.frac); return; }
+  // the camera stays at the page's own first view (house 1's back of house: nothing of the Van Wezel's production in sight) until the
+  // production has landed — put in the Van Wezel's hall from the start, the hall drew every frame while its company and scenery were
+  // still being built, and the landing came at 100 s instead of 30 (measured headless) — then goes where he was going, and the warm-up runs
+  if (SIDES.placed !== 'full' && WCLK.ready) {                      // the walker back on his feet, the view exact
+    sideApply(sidePoseOf(SIDES.rec), true); SIDES.placed = 'full'; PERF_WARM.settled = false; PERF.scan = Math.min(PERF.scan, 0.3);   // (a pass after the move must find nothing new)
+    const k = SIDES.rec.keep || {};
+    if (Number.isFinite(k.bright) && Math.abs(parseFloat(bright.value) - k.bright) > 1e-6) { bright.value = k.bright; bright.dispatchEvent(new Event('input')); }
+    if (vwBrightEl && Number.isFinite(k.vwBright) && Math.abs(parseFloat(vwBrightEl.value) - k.vwBright) > 1e-6) { vwBrightEl.value = k.vwBright; vwBrightEl.dispatchEvent(new Event('input')); }
+    if (k.menu && window.MIDTOWN_MENU && !MIDTOWN_MENU.hidden) MIDTOWN_MENU.set(true);
+  }
+  keys.clear();
+  SIDES.waitT += dt; if (WCLK.ready && PERF.scan > 0.3 && !PERF_WARM.busy) PERF.scan = 0.3;   // (the warm-up's passes back to back while the card is up, once the production has landed: before, they slow its own building)
+  const g = sideGateNow(), cap = SIDES.waitT > SIDES.waitCap;
+  { const T = SIDES.tl || (SIDES.tl = {}), at = Date.now() - SIDES.rec.ts; if (!T.ready) T.ready = at; if (!T.landed && WCLK.ready) T.landed = at; if (!T.warm && WCLK.ready && perfWarmReady()) T.warm = at; }   // (the crossing's timeline, ms from the click: state.arrived.tl)
+  if (WCLK.ready && (SIDES.lineAcc += dt) > 0.5) { SIDES.lineAcc = 0; sideCardSet(null, sideLines(SIDES.side), null); }   // (the live clock's own words, once it has landed)
+  if (!g.open && !cap) { sideCardSet(null, null, g.why, g.frac); return; }
+  SIDES.arriving = false; SIDES.gate = cap && !g.open ? `gave up waiting after ${SIDES.waitCap} s (${g.why})` : 'ready, landed, warmed'; SIDES.crossMs = Date.now() - SIDES.rec.ts;
+  SIDES.el.hidden = true; requestRender();
+  if (SIDES.rec.panels && SIDES.rec.panels.t2 && T2S.btn && (!T2S.el || T2S.el.hidden)) T2S.btn.click();
+  if (walking) { hint.textContent = `${SIDES.side === 'vw' ? 'The Van Wezel' : 'Midtown'} — click the view to look around again (and to hear the show, if the browser held it)`; }
+  console.info(`sides: arrived at ${SIDES.name[SIDES.side]} — ${(SIDES.crossMs / 1000).toFixed(1)} s from the click (${SIDES.gate})`);
+}
+// ---- THE HEADER: every view of the other side marked; the Van Wezel's own production view, only its page has, stood in for
+function sideMarkHeader() {
+  const views = document.querySelector('header .views'); if (!views) return;
+  if (SIDES.side === 'midtown' && !document.getElementById('v-vwund')) {
+    const r = SIDES.remote['v-vwham'], after = document.getElementById('v-vwstage');
+    if (after) { const b = document.createElement('button'); b.id = 'v-vwund'; b.textContent = r.label; b.title = r.title; b.addEventListener('click', () => sideGo('vw', 'v-vwham', 'view')); after.after(b); }
+  }
+  let n = 0;
+  for (const b of views.querySelectorAll('button')) {
+    if (b.dataset.xside) { n++; continue; }
+    const s = b.id === 'v-vwund' ? 'vw' : b.id === 't2-toggle' ? 'midtown' : VIEWS[b.id] ? sideOfView(b.id) : null;
+    if (!s || s === SIDES.side) continue;
+    b.dataset.xside = s; b.classList.add('xside'); const i = document.createElement('span'); i.className = 'xs'; i.setAttribute('aria-hidden', 'true'); i.textContent = '↗'; b.append(i);
+    b.title = `${b.title ? b.title + ' — ' : ''}walks you over (a short load)`; n++;
+  }
+  SIDES.marked = n;
+}
+// The Heist's button on the Van Wezel's page: Theatre 2 is on the Midtown side — walk over, its panel open on arrival
+document.addEventListener('click', e => {
+  if (!SIDES.on || SIDES.side !== 'vw') return;
+  const b = e.target && e.target.closest && e.target.closest('#t2-toggle'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation(); sideGo('midtown', 'v-house2', 'view', { t2: true });
+}, true);
+// ---- THE SKIP TO BOX: a moment of a house on the other side → the clock skipped (the box's own doing), then the offer to walk over
+function sideOfferFor(item) {
+  if (!SIDES.on || !USK.menu) return;
+  let h = null, g = item.parentElement && item.parentElement.getAttribute('role') === 'group' ? item.parentElement : item;
+  for (let q = g.previousElementSibling; q; q = q.previousElementSibling) if (q.classList.contains('usk-h')) { const t = q.textContent; h = /^House 1/.test(t) ? 'h1' : /^Theatre 2/.test(t) ? 't2' : /^Van Wezel/.test(t) || /^(Before|The show|After)/.test(t) ? 'vw' : null; break; }
+  const s = h ? (h === 'vw' ? 'vw' : 'midtown') : null; if (!s || s === SIDES.side) return;
+  const H = HOUSES[h];
+  if (!SIDES.offer) { const o = SIDES.offer = document.createElement('div'); o.id = 'side-offer'; o.setAttribute('role', 'status'); o.hidden = true; o.innerHTML = '<span></span><span class="so-b"><button type="button" class="so-go"></button><button type="button" class="so-no">Stay here</button></span>'; USK.el.append(o);
+    o.querySelector('.so-go').addEventListener('click', ev => { ev.stopPropagation(); const d = o.dataset; o.hidden = true; sideGo(d.to, d.view, 'skip'); });
+    o.querySelector('.so-no').addEventListener('click', ev => { ev.stopPropagation(); o.hidden = true; }); }
+  const o = SIDES.offer; o.dataset.to = s; o.dataset.view = SIDES.home[h]; o.dataset.t = '0';
+  o.firstChild.textContent = `Skipped. ${H.show} is in ${H.name === 'house 1' ? 'house 1, on the Midtown side' : H.name === 'Theatre 2' ? 'Theatre 2, on the Midtown side' : 'the Van Wezel'} — not loaded here.`;
+  o.querySelector('.so-go').textContent = `Walk over ↗`; o.querySelector('.so-go').title = 'walks you over (a short load)'; o.hidden = false; SIDES.offerT = 0;
+}
+// ---- EACH FRAME
+function sideTick(dt) {
+  if (window.MIDTOWN && !MIDTOWN.portal) {
+    MIDTOWN.portal = MIDTOWN.sides = SIDES_API;
+    if (SIDES.on && SIDES.side === 'midtown' && MIDTOWN.vanWezel) {   // the Understudy's checks, on the side it is not loaded on: a clear pass-through
+      for (const k of ['day', 'scenery']) if (!MIDTOWN.vanWezel[k]) MIDTOWN.vanWezel[k] = { notLoaded: true, check: () => sideNotLoaded(`vanWezel.${k}`) };
+    }
+    if (SIDES.on && USK.menu) USK.menu.addEventListener('click', e => { const b = e.target.closest('.usk-i'); if (b && !b.classList.contains('usk-t')) sideOfferFor(b); });
+  }
+  if (!SIDES.on) return false;
+  if (SIDES.leaving) { if (++SIDES.leaving.frames > 3 && !SIDES.leaving.gone) { SIDES.leaving.gone = true; location.replace(location.href.replace(/#.*$/, '')); } return true; }
+  if (SIDES.arriving) { sideArriveTick(dt); return true; }
+  if (!ready) return false;
+  if ((SIDES.acc += dt) > 1) { SIDES.acc = 0; sideMarkHeader();
+    const sv = document.querySelector('#sh .sh-vol, .sh-vol'); if (sv && !sv.dataset.side && SIDES.rec && SIDES.rec.keep && Number.isFinite(SIDES.rec.keep.vol)) { sv.dataset.side = '1'; sv.value = SHW.vol; } }   // (the Show panel's slider, built later, says the volume carried over)
+  if (SIDES.offer && !SIDES.offer.hidden && (SIDES.offerT += dt) > SIDES.offerFor) SIDES.offer.hidden = true;
+  if (walking) {
+    const p = player.pos, s = sideOf(p.x, p.y + 1.0, p.z), r = sideDecide(SIDES.P, SIDES.side, s, p.x, p.z, dt);
+    if (r === 'cancel') { SIDES.cancels++; sidePeek(null); }
+    else if (r === 'pend') sidePeek(`${sideTitle(SIDES.P.pend.to).replace('…', '')} — keep walking (turn back to stay)`);
+    else if (r === 'commit') { sideGo(SIDES.P.pend.to, null, 'walk'); return true; }
+    else sidePeek(null);
+  } else {
+    SIDES.P.pend = null;
+    const s = tween || goPending ? null : sideOf(camera.position.x, camera.position.y, camera.position.z);
+    if (s && s !== SIDES.side) sidePeek(`${s === 'vw' ? 'The Van Wezel' : 'Midtown'} is not loaded on this side of the street`, { label: s === 'vw' ? 'Walk over ↗' : 'Walk back ↗', to: s });
+    else sidePeek(null);
+  }
+  return false;
+}
+function sideNotLoaded(what) {
+  const s = `${what}: PASS — not loaded on this side (${SIDES.name[SIDES.side]}: ${PRODUCTION ? PRODUCTION.name : NO_PRODUCTION}); ${what.startsWith('vanWezel') || what.startsWith('show.even') ? PRODUCTIONS.understudy.name : PRODUCTIONS.hamilton.name} plays on the other side — MIDTOWN.portal.go('${SIDES.side === 'vw' ? 'midtown' : 'vw'}')`;
+  console.info(s); return { pass: true, notLoaded: true, summary: s };
+}
+{ const lxPanelTickSides = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickSides(dt); let b = false; try { b = sideTick(dt); } catch (e) { if (!SIDES.failed) { SIDES.failed = true; console.error('sides: the portal failed —', e); } } return a || b; }; }
+// ARRIVING (module time, before the loader is done): the card at once, the clock's injected time, practice and the volume carried
+if (SIDES.rec) {
+  const R = SIDES.rec, k = R.keep || {};
+  sideCardSet(sideTitle(SIDES.side), R.lines || [], 'Loading…', 0.05);
+  if (Number.isFinite(R.skew) && R.skew !== 0) WCLK.skew = R.skew;   // (?clock= or clock.realNow() on the last page: the same injected time runs on, not the URL's again)
+  if (Number.isFinite(k.vol)) SHW.vol = THREE.MathUtils.clamp(k.vol, 0, 1);
+  if (VW_NATIVE && k.practice) UDAY.practice = true;
+}
+// ---- THE CHECK
+function sideReq() {
+  const E = performance.getEntriesByType('resource'), S = SIDES.side, bad = [], allowed = [];
+  let mb = 0; for (const e of E) mb += (e.decodedBodySize || e.transferSize || 0) / 1e6;
+  if (S) for (const e of E) { const u = e.name; if ((SIDES.forbid[S] || []).some(re => re.test(u))) ((SIDES.allow[S] || []).some(re => re.test(u)) ? allowed : bad).push(u.replace(/^https?:\/\/[^/]+\//, '')); }
+  return { n: E.length, mb: +mb.toFixed(1), otherSide: bad, allowed };
+}
+function sideCheck() {
+  const fails = [], notes = [], line = (ok, s) => { if (!ok) fails.push(s); notes.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  // 1. the side of every sampled place (THE BUILDING's check's eighteen, the hallway's two ends, the street's views)
+  const dx = HOUSE2.dx, PL = [
+    ['the Van Wezel stalls', [77, 5.2, -13], 'vw'], ['the Van Wezel stage', [77, 4.2, 8], 'vw'], ['the Van Wezel foyer', [77, 2.0, -45], 'vw'],
+    ['house 1 stalls', [0, 2.3, -8.5], 'midtown'], ['house 1 booth', [0, 3.9, -16.0], 'midtown'], ['house 1 stage', [0, 2.4, 4], 'midtown'],
+    ['Theatre 2 stalls', [dx, 2.3, -8.5], 'midtown'], ['Theatre 2 back of house', VIEWS['v-house2'][0], 'midtown'], ['Theatre 2 stage', [dx + 1.5, 2.4, 4], 'midtown'],
+    ['Theatre 2 booth', [dx, 3.9, -16.0], 'midtown'], ['Theatre 2 under the stage', [dx, -1.0, 4], 'midtown'],
+    ['the lobby', VIEWS['v-lobby'][0], 'midtown'], ['backstage corridor', VIEWS['v-backstage'][0], 'midtown'],
+    ['the hallway, the lobby end', [30.8, 2.4, -15.87], null], ['the hallway, the middle', [40, 2.4, -18], null], ['the hallway, the Van Wezel end', [50.2, 2.4, -15.87], null],
+    ['Broadway', [20, 2.5, -30], null], ['the Van Wezel street doors, outside', [77, 2.5, -60], null],
+  ];
+  if (VIEWS['v-street']) PL.push(['the Broadway view', VIEWS['v-street'][0], null]);
+  if (VIEWS['v-morsani']) PL.push(['the Carol Morsani view', VIEWS['v-morsani'][0], null]);
+  const wrong = PL.filter(([, p, want]) => sideOf(p[0], p[1], p[2]) !== want).map(([n, p]) => `${n} → ${sideOf(p[0], p[1], p[2])}`);
+  line(!wrong.length, `the side of ${PL.length} places (the street keeps whichever side is loaded)${wrong.length ? ': ' + wrong.join('; ') : ''}`);
+  const vs = [...document.querySelectorAll('header .views button')].map(b => [b.id, b.id === 'v-vwund' ? 'vw' : b.id === 't2-toggle' ? 'midtown' : VIEWS[b.id] ? sideOfView(b.id) : null, !!b.dataset.xside]);
+  const misM = SIDES.on ? vs.filter(([, s, m]) => (!!s && s !== SIDES.side) !== m) : vs.filter(v => v[2]);
+  line(!misM.length, `the header: ${vs.filter(v => v[2]).length} of ${vs.length} buttons marked as the other side's (${vs.filter(v => v[2]).map(v => v[0]).join(', ') || 'none'})${misM.length ? ' — WRONG: ' + misM.map(v => v[0]).join(', ') : ''}`);
+  // 2. the record's round trip: written, read as the next page reads it, put back on the camera and the walker, compared; then put back
+  const keep = { pose: sidePoseNow(), walking }, rt = [];
+  try {
+    for (const [what, view] of [['this pose', null], ['a view', SIDES.side === 'vw' ? 'v-back' : 'v-vanwezel']]) {
+      const rec = JSON.parse(JSON.stringify(sideRecord(SIDES.side === 'vw' ? 'midtown' : 'vw', view, 'check'))), q = sidePoseOf(rec);
+      sideApply(q, true); camera.updateMatrixWorld();
+      const dp = camera.position.distanceTo(new THREE.Vector3().fromArray(q.cam));
+      const da = q.walking ? Math.max(Math.abs(yaw - q.yaw), Math.abs(pitch - q.pitch)) : new THREE.Vector3().fromArray(q.target).distanceTo(orbit.target);
+      const kk = rec.keep, kOk = Math.abs(kk.vol - SHW.vol) < 1e-9 && Math.abs(kk.bright - parseFloat(bright.value)) < 1e-9 && rec.skew === WCLK.skew && rec.lines.length >= 1;
+      rt.push(`${what}${q.walking ? ' (walking)' : ''}: ${(dp * 100).toFixed(2)} cm, ${q.walking ? da.toFixed(4) + ' rad' : (da * 100).toFixed(2) + ' cm (the target)'}${kOk ? '' : ' — the volume, light, clock or card lines LOST'}`);
+      if (!(dp < 0.01 && (q.walking ? da < 0.01 : da < 0.01) && kOk)) fails.push(`the round trip, ${what}`);
+    }
+  } finally { sideApply(keep.pose.walking ? Object.assign({}, keep.pose) : { cam: keep.pose.cam, target: keep.pose.target, walking: false }, true); }
+  notes.push(`${fails.some(f => f.startsWith('the round trip')) ? 'FAIL' : 'PASS'} the record's round trip (written, read back, put on the camera): ${rt.join('; ')}`);
+  // 3. no bouncing: a scripted walk through the decision (the street between, a doorway stepped over and back, a spin on the line, arrival)
+  { const P = { pend: null }; let commits = 0, cancels = 0; const step = (live, x, z, dt = 1 / 60) => { const r = sideDecide(P, live, sideOf(x, 2.4, z), x, z, dt); if (r === 'commit') { commits++; P.pend = null; } if (r === 'cancel') cancels++; return r; };
+    const z = -15.87; for (let x = 25; x <= 50.3; x += 0.05) step('midtown', x, z);                     // the lobby along the hallway to the foyer's door
+    for (let i = 0; i < 600; i++) step('midtown', 50.3, z);                                              // standing (and turning) in the street, 10 s
+    for (let k = 0; k < 20; k++) { for (let x = 50.3; x <= 51.3; x += 0.05) step('midtown', x, z); for (let x = 51.3; x >= 50.3; x -= 0.05) step('midtown', x, z); }   // over the line and back, 20 times, 0.8 m in
+    const before = commits; for (let x = 50.3; x <= 56; x += 0.05) if (step('midtown', x, z) === 'commit') break;   // on into the foyer: ONE crossing (and the page goes)
+    const one = commits - before;
+    const P2 = commits; for (let i = 0; i < 600; i++) step('vw', 51.7, z); for (let x = 51.7; x >= 40; x -= 0.05) step('vw', x, z); for (let i = 0; i < 300; i++) step('vw', 40, z); for (let x = 40; x <= 52; x += 0.05) step('vw', x, z);   // arrived: stood, back out to the street, round, in again
+    line(before === 0 && one === 1 && commits === P2 && cancels === 20, `no bouncing: the street and a 10 s stand on the line cross 0 times, 20 steps over the line and back are 20 cancelled crossings, walking on is 1, then on the other side standing, going back into the street and turning round is 0 (commit at ${SIDES.commit} m or ${SIDES.walkHold} s)`);
+  }
+  // 4. what this side fetched
+  const R = sideReq(), S = SIDES.side;
+  if (S) line(!R.otherSide.length, `nothing of the other side's production fetched on ${SIDES.name[S]}'s page: ${R.n} requests, ${R.mb} MB decoded${R.otherSide.length ? ' — FETCHED: ' + R.otherSide.slice(0, 6).join(', ') : ''}${R.allowed.length ? ` (Theatre 2's company's own: ${R.allowed.join(', ')})` : ''}`);
+  line(SIDES.on ? PRODUCTION && PRODUCTION.key === SIDE_PRODUCTIONS[S] : true, SIDES.on ? `the page's production is its side's: ${PRODUCTION ? PRODUCTION.key : 'none'} on ${SIDES.name[S]}${SIDES.rec ? ` (arrived through the portal: ${SIDES.rec.why}, ${SIDES.crossMs !== null ? (SIDES.crossMs / 1000).toFixed(1) + ' s, ' + SIDES.gate : 'card up'})` : ' (opened here: the game always opens at Midtown)'}` : `the portal is off on this page (?production=${PRODUCTION_Q || '—'}: a fixed page, it never bounces)`);
+  const s = `sides: ${fails.length ? 'FAIL' : 'PASS'} — ` + notes.join(' · ');
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, notes, requests: R, summary: s };
+}
+const SIDES_API = {
+  get on() { return SIDES.on; }, get side() { return SIDES.side; }, productions: SIDE_PRODUCTIONS,
+  go: (side, view) => sideGo(side === 'midtown' || side === 'vw' ? side : side === 'h1' || side === 't2' ? 'midtown' : null, view || null, 'api'),
+  get state() { return { on: SIDES.on, side: SIDES.side, production: PRODUCTION ? PRODUCTION.key : null, arrived: SIDES.rec ? { from: SIDES.rec.from, why: SIDES.rec.why, view: SIDES.rec.view, ms: SIDES.crossMs, gate: SIDES.gate, tl: SIDES.tl || null } : null, card: !!(SIDES.el && !SIDES.el.hidden), leaving: SIDES.leaving ? SIDES.leaving.to : null, pending: SIDES.P.pend ? { to: SIDES.P.pend.to, m: +SIDES.P.pend.d.toFixed(2), s: +SIDES.P.pend.t.toFixed(2) } : null, crossings: SIDES.crossings, cancels: SIDES.cancels, marked: SIDES.marked, requests: sideReq() }; },
+  line: side => sideLines(side || SIDES.side), lineOf: sideLineOf, sideOf, sideOfView, check: sideCheck, spec: SIDES,
 };
 
 /* ---------------------------------------------------------------- THE HOUSES' TIMETABLE (every show as a clock)
