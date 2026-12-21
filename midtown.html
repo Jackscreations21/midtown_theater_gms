@@ -19611,10 +19611,6 @@ function buildHouse2(src) {
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
   // Compile every shader and draw one frame (texture uploads, the shadow maps) behind the loader, so the
   // first visible frame does not freeze for a second.
-  // (the second load pass: The Understudy's set built now, with the houses, not at the first frames after them — its ~90 models
-  // and maps are asked for here, while the rest is compiled and the engines start, and its programs are in the compile below.
-  // Not yet loaded: its first frame builds it, as before)
-  if (VW_NATIVE && !USC.built && USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) { if (!UPRE.done) await upreLoad(); undScenBuild(); }
   loadtxt.textContent = 'Compiling…'; bar.style.width = '100%';
   await new Promise(r => { requestAnimationFrame(r); setTimeout(r, 250); });   // let "Compiling…" paint first; a background tab gets no frame, so a timer backs it (a load wait, not game timing)
   await renderer.compileAsync(scene, camera);
@@ -38578,8 +38574,7 @@ const PERF_API = { get state() { return { auto: PERF.auto, step: PERF.lite, name
    frame). Never longer than BOOT.max s after the houses are built. MIDTOWN.perf.state.boot: what it waited for, and when.
    THE SECOND LOAD PASS (2026-12-21, the same ask, the loading screen then up ~20 s): the time made short, the wait kept honest —
    the halls and three.js asked for from the head; The Understudy's maps fetched at the size they are drawn
-   (tools/presize-textures.py: assets/understudy/textures-s, 131 → 66 MB for the page); its set built with the houses; the
-   actors' files asked for at once; the hall drawn once as a still behind the progress line (bootStill); behind the screen the
+   (tools/presize-textures.py: assets/understudy/textures-s, 131 → 66 MB for the page); the actors' files asked for at once; the hall drawn once as a still behind the progress line (bootStill); behind the screen the
    canvas keeps its size, one picture a second and none while programs link; the cuts, the pit guards' and the desks' rays and
    the brick's grade made cheap or done ahead (vwCutBox, fastDown, gradedBrick). TRAPS: the second load pass. */
 const BOOT = { on: false, t: 0, quiet: 0, calm: 0.06, need: 1.2, max: 75, peak: 1, at: 0, why: '', t0: 0, shownAt: 0, last: 0 };

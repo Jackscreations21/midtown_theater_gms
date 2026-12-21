@@ -3278,6 +3278,10 @@ include the place a failure would show — the corridor behind the house, not on
 - **Shrinking a texture at load costs its full-size decode and a canvas resample on the main thread** — the Understudy's 65 MB
   of 1k/2k maps drawn down to 256–1024 px. `tools/presize-textures.py` writes them at the size used (and keys them by that
   size, so a changed size falls back to the runtime shrink); the page's transfer halved, 131 → 66 MB.
+- **Building more before `ready` made the load LONGER.** The Understudy's set built before the 'Compiling…' step (so its files
+  were asked for sooner) put its programs into that step's `compileAsync`, which waits for every one: `ready` came ~5 s later
+  and the loader went at ~19 s instead of ~14.5 (interleaved A/B). Built at its first frame, its programs are compiled by the
+  warm-up while the engines start. Measure a reordering; do not reason it.
 - **Theatre 2 now loads on ARRIVING, not on passing through**: the camera in Theatre 2 for T2_LOAD.dwell s with no view's
   flight under way (the Van Wezel button's flight crosses its box; the previous round's note). Its show is still not loaded
   behind the loading screen; that is the next step if a walk in at once still freezes.
