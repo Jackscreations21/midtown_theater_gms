@@ -762,7 +762,11 @@ function colliderMeshes() {
   // any parent keeps it out. Flown out at 8 m it stood in the FOH pros pipe's beams once the camera had been in the hall, and
   // lx.check() read 34 / 73 — the beams landing on the curtain's hem 2.6 m from the lens)
   const free = o => { for (let p = o; p; p = p.parent) if (p.userData.noCollide) return false; return true; };
-  const list = [], take = o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !o.userData.cutter && shown(o) && free(o)) list.push(o); };
+  // (2026-12-21, the checks at any hour: light is not a surface. The scenery's lamps draw their beams as additive, open cones that are
+  // shown only while the lamp is lit — the Act One work light's 48-triangle cone was in the grid or not depending on its level when the grid
+  // was last built, and lx.check() read 69 / 73 on a first run (the movers behind it landing on the beam 0.4 m from their lenses))
+  const lit = o => { const m = o.material; return !!m && !Array.isArray(m) && m.blending === THREE.AdditiveBlending && m.depthWrite === false; };
+  const list = [], take = o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !o.userData.cutter && !lit(o) && shown(o) && free(o)) list.push(o); };
   // HOUSE 1 EMPTY (THE THIRD HOUSE: HAMILTON ON ITS STAGE): house 1's set, the rig's structures and Jack's pieces on the set are
   // ghosts — in the grid for the actors and the light, not for the walk (colPlayer)
   const ghost = list.ghost = new Set(), onSet = vwHam && VWHAM.empty1 ? new Set(vwHamOnSet()) : null;
@@ -19349,6 +19353,11 @@ const VAN_WEZEL_API = {
     // STAGE), the walk is taken with them there — the wall down, the lift up to the stalls — and both put back after)
     const back = vwLift && vwLift.state !== 'SEATING' ? { lift: vwLift.state, wall: vwGuards ? vwGuards.want : 0 } : null;
     if (back) { if (vwGuards && back.wall) VW_GUARDS_API.run(false); VW_LIFT_API.run('SEATING'); if (col.stale) buildCollider(); out.push(`(the lift taken from ${VW_LIFT.words[back.lift] || back.lift} to the seating level for the route${back.wall ? ', its wall down' : ''}; put back after)`); }
+    // (2026-12-21, the checks at any hour: the route is the BUILDING's way onto its stage, so it is walked on the hall's own floors with
+    // the production's set out of the grid — since the clock is the real one, from midnight to the afternoon reset the stage is as the bows
+    // left it and the route's last point stood on Act Two's centre platform, y 2.912. The set is put back in the grid after)
+    const und = USC.api && USC.api.group ? USC.api.group.getObjectByName('understudy: stage') : null, undWas = und ? und.userData.noCollide : undefined;
+    if (und) { und.userData.noCollide = true; colliderStale(); buildCollider(); }
     if (!VW.missing && vwBuilt.frame) {
       const { fp, out: o } = vwBuilt.frame, pts = VW_ROUTE.slice();
       pts[7] = [fp.x + o.x * 3.0, fp.y + o.y * 3.0]; pts[8] = [fp.x - o.x * 0.9, fp.y - o.y * 0.9];   // out in the foyer before the stair, inside the portal
@@ -19366,6 +19375,7 @@ const VAN_WEZEL_API = {
       out.push(`the route lobby → hallway → foyer → portal → aisle → lift → stair → stage, ${n} points 10 cm apart: largest change ${(worst * 1000).toFixed(0)} mm${where ? ` at (${where[0].toFixed(2)}, ${where[1].toFixed(2)}) ${where[2].toFixed(3)} → ${where[3].toFixed(3)}` : ''}, ${holes} without a floor, ending on y ${y.toFixed(3)} (the stage ${(VW.at.y + 1.067).toFixed(3)})`);
       if (holes || worst > WALK.step || Math.abs(y - (VW.at.y + 1.067)) > 0.02) fails.push('route');
     }
+    if (und) { if (undWas === undefined) delete und.userData.noCollide; else und.userData.noCollide = undWas; colliderStale(); }
     if (back) { VW_LIFT_API.run(back.lift); if (vwGuards && back.wall) VW_GUARDS_API.run(true); }
     const s = `van wezel: ${fails.length ? 'FAIL (' + fails.join(', ') + ')' : 'PASS'} — ` + out.join(' · ');
     console.info(s); return s;
@@ -24319,7 +24329,7 @@ function undWaysBuild() {
     pts.forEach((q, j) => { if (j % 4 && j < pts.length - 1) return; const kk = `${k}-r${j + 1}`; node(kk, q[0], FY, q[2]); edge(prev, kk); prev = kk; });
     chain(prev, node(k, x, FY, z)); };
   for (const [k, x, z] of [['scanner-1', 69.02, -41.68], ['scanner-2', 77.75, -42.25], ['scanner-3', 86.46, -41.45]]) { const dx = 77 - x, dz = -40.3 - z, l = Math.hypot(dx, dz) || 1; chain('foyer', node(k, x + dx / l * 1.0, FY, z + dz / l * 1.0)); }   // (1 m off the podium: at 0.75 her way in ran into it — the route check)
-  for (const [k, x, z] of [['merch-foyer', 84.0, -40.0], ['box-office', 62.0, -36.5]]) ringTo(k, x, z);   // (the bars: below, behind their own counters)
+  for (const [k, x, z] of [['merch-foyer', 84.0, -40.0], ['box-office', 62.0, -37.05]]) ringTo(k, x, z);   // (the bars: below, behind their own counters) (box office: 2026-12-21, half a metre off the foyer's wall — at −36.5 she stood in its face, and her way home started inside it: day.check() at night)
   // the side doors: each usher walks THE AUDIENCE's own way to her portal (the ring to the side foyer's corner, its lead, up its
   // gallery) and stands on the gallery beside her stalls door (the watch-through: they stood out on the foyer's ring)
   const P = PROD_PLACES(), A = typeof vwAudBuild === 'function' ? vwAudBuild() : null;
@@ -24820,12 +24830,12 @@ function undSchedTick() {
   if (undShowRunning()) { UDAY.schedSync = S.p.id; return; }      // (he started it himself: the evening is his from here, not snapped back)
   if (!UDAY.autoStart && UDAY.sawPre === S.p.id) { UDAY.mb = 0; return; }   // holding for him
   const w = undSchedShowAt((now - S.curtain) / 1000); if (!w) return;
-  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) undNightStart(Math.min(UND_NIGHT.end, w.am)); return; }
+  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) { undNightStart(Math.min(UND_NIGHT.end, w.am)); if (w.am < 9) undAudLeaveAt(); } return; }
   UDAY.schedSync = S.p.id;
   if (!vwAud || !vwAud.people.some(p => p.state === 'seated')) undDayHouseAt(0);   // (2026-12-21: joined late, the house seated — as undDayJumpAt)
   UDAY.mb = 0; showStart(false);
   if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(false); UND.joinLeft = w.left; }   // (the interval's own entry takes it: it reset the countdown to the full 15 minutes)
-  else { showSeek(w.id, w.sec); showPause(false); }
+  else { showSeek(w.id, w.sec); showPause(false); undAudLeaveAt(); }
 }
 // ---- the Day panel (beside the Show panel's button)
 // THE SHOW'S CLOCK HOME (2026-12-20, the owner: "skip to techs reset the stage ... just telported the cast to the stage"). The
@@ -24912,20 +24922,21 @@ function undDayJumpAt(m) {
   if (mb > 0 || !L) { if (SHW.on) showStop(false); undDaySet(Math.min(UND_DAY.max, Math.max(0, mb))); return undDayState(); }   // (before the crew: the building as at their call, the stage as last left)
   const w = undSchedShowAt((m - c) * 60);
   if (!w) return null;
-  if (w.after) { USC.dirty = true; USC.quick = null; if (SHW.on) showStop(false); if (UDAY.phase !== 'after') undNightStart(Math.min(UND_NIGHT.end, w.am)); else undNightSet(Math.min(UND_NIGHT.end, w.am)); if (w.am >= 9 && vwAud) vwAudClear(); return undDayState(); }   // (after a show: the stage as its bows left it; the show closed — a show left on its last item took the night back to before it)
+  if (w.after) { USC.dirty = true; USC.quick = null; if (SHW.on) showStop(false); if (UDAY.phase !== 'after') undNightStart(Math.min(UND_NIGHT.end, w.am)); else undNightSet(Math.min(UND_NIGHT.end, w.am)); if (w.am >= 9 && vwAud) vwAudClear(); else undAudLeaveAt(); return undDayState(); }   // (after a show: the stage as its bows left it; the show closed — a show left on its last item took the night back to before it)
   if (UDAY.phase === 'after') { UDAY.phase = 'before'; UDAY.ghostWant = undefined; ACT.dirty = true; }
   UDAY.mb = 0; USC.quick = null;
   if (!vwAud || !vwAud.people.some(p => p.state === 'seated')) undDayHouseAt(0);   // (THE REAL CLOCK, 2026-12-21: landed in the show from a house not yet in — a page opened late — the house seated and its doors shut, as at places)
   if (!SHW.on) showStart(false);
   if (w.interval) { const a1 = UND.d.items.filter(it => SHW.d.tracks[it.i].act === 1), last = a1[a1.length - 1]; UND.joinLeft = w.left; showSeek(last.id, Math.max(0, last.seconds - 0.5)); showPause(true); showAdvance(60); }   // (run through the act's tail to its hold: its post is open, so playing on never reached it)
   else { showSeek(w.id, w.sec); showPause(false); }
+  undAudLeaveAt();                                                  // (THE HOUSE GOING HOME BY THE CLOCK: landed in the going-home music)
   requestRender(); return undDayState();
 }
 function undDayMoments() {                                          // [label, minutes of the day]
   const c = undDayCurtainMin(), L = undDayShowLen() || { a1: 1524, int: 900, a2: 1212, end: 3690 }, e = s => c + s / 60, U = UND.d && SHW.d ? Object.assign(uclTail(), { len: UND.d.items[UND.d.items.length - 1].seconds }) : { on: false, enc: false };
   // (2026-12-20: the stage reset moved from "Next morning", after the night, to the morning itself, after the crew arrive and the
   // house lights come on: THE MORNING RESET)
-  const lights = Number.isFinite(UDAY.houseGo) ? c + UDAY.houseGo / 60 : c - 178.8;
+  const lights = Number.isFinite(UDAY.houseOn) ? c + (UDAY.houseOn - 3 - UND_LIGHTS.skipLead) / 60 : c - 178.8;   // (2026-12-21: a few seconds before he reaches the board — houseOn is his arrival + 3 s at the faders; at his walk's start the Skip left 20 s of a dark hall)
   return [['Crew call', c - 180], ['House lights on', lights], ['Stage reset', c - UND_RESET.from], ['Lighting check', c - UND_DAYLX.checks[0].from + 0.3], ['Cast arrive', c - 90], ['Sound check', c - UND_DAYSND.band[0] + 0.2], ['Half-hour / house opens', c - 30], ['Places', c - 5],
     ['Curtain up', e(0.5)], ['Intermission', e(10 + L.a1 + 20)], ['Act Two', e(10 + L.a1 + L.int + 11)], ['Bows', e(undDayItemE('und-spoken-act2-scene6', 23.5))],
     ...(U.enc ? [['Encore', e(undDayItemE('und-spoken-act2-scene6', U.len + U.wiz + 1.5))]] : []), ...(U.on ? [['Going home', e(undDayItemE('und-spoken-act2-scene6', U.len + U.home + 0.5))]] : []),   // (THE CLOSING SONGS)
@@ -24936,15 +24947,24 @@ function undDayJumpUI(el) {
   const box = document.createElement('div'); box.className = 'ud-j'; box.style.cssText = 'margin-top:6px;border-top:1px solid #444;padding-top:6px';
   box.innerHTML = '<div class="ud-jm"></div><div style="display:flex;align-items:center;gap:6px;margin:4px 0"><input type="range" class="ud-js" min="0" max="2160" step="1" style="flex:1"><span class="ud-jc" style="font-variant-numeric:tabular-nums;min-width:4.5em"></span></div><div class="ud-jr"></div>';
   const mk = (t, f, where, title) => { const b = document.createElement('button'); b.textContent = t; b.style.margin = '2px'; if (title) b.title = title; b.addEventListener('click', () => { f(b); requestRender(); undDayUI(true); }); box.querySelector(where).append(b); return b; };
-  for (const [name] of undDayMoments()) mk(name, () => { const m = undDayMoments().find(q => q[0] === name); if (m) undDayJump(m[1]); }, '.ud-jm', 'Skip the day to: ' + name);
+  UDJ.mk = mk; undDayJumpBtns(box);
   const sl = box.querySelector('.ud-js'); sl.addEventListener('input', () => { UDJ.drag = true; const v = +sl.value; box.querySelector('.ud-jc').textContent = undDayClock(v); }); sl.addEventListener('change', () => { UDJ.drag = false; undDayJump(+sl.value); undDayUI(true); });   // (THE REAL CLOCK: past 24:00 is the next day's morning, an offset forward)
   for (const r of [1, 10, 60, 600]) mk(r + '×', () => (UDAY.phase === 'after' ? undNightSet(undefined, r) : undDaySet(undefined, r)), '.ud-jr', `The day's clock at ${r}× (the show itself plays at its own speed)`);
   UDJ.follow = mk('Follow the schedule again', () => { UDAY.mode = 'schedule'; UDAY.wasSched = false; undSchedFetch(true); }, '.ud-jr', 'Back to the public schedule\'s real time');
   UDJ.el = box; el.append(box);
 }
 const undDayClock = m => { const d = Math.floor(m / 1440), mm = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}${d >= 1 ? ' +1d' : ''}`; };
+// the panel's moment buttons, (re)built whenever the list of moments changes (2026-12-21: built once when the panel first opened, a
+// panel opened before the closing songs were found never showed "Encore" and "Going home"; the Skip to box rebuilds each time)
+function undDayJumpBtns(box = UDJ.el) {
+  if (!box || !UDJ.mk) return;
+  const names = undDayMoments().map(q => q[0]), key = names.join('|'); if (key === UDJ.key) return; UDJ.key = key;
+  box.querySelector('.ud-jm').replaceChildren();
+  for (const name of names) UDJ.mk(name, () => { const m = undDayMoments().find(q => q[0] === name); if (m) undDayJump(m[1]); }, '.ud-jm', 'Skip the day to: ' + name);
+}
 function undDayJumpShow() {
   if (!UDJ.el) return;
+  undDayJumpBtns();
   const now = Math.max(0, urcGame()); if (!UDJ.drag) { UDJ.el.querySelector('.ud-js').value = String(Math.round(now)); UDJ.el.querySelector('.ud-jc').textContent = undDayClock(now); }
   UDJ.follow.hidden = !(UDAY.wasSched && UDAY.mode !== 'schedule');
 }
@@ -25431,7 +25451,7 @@ function undDayEvents(dt) {
   // the house: the audience, the doors, the preshow, the curtain
   const was = UDAY.lastEv ?? Infinity, cross = t => was > t && m <= t, A = MIDTOWN.vanWezel.audience;
   const prac = undPractice();
-  if (!prac && (cross(UND_HOUSE_DAY.lineUp) || (m <= UND_HOUSE_DAY.lineUp && m > 0 && !UDAY.linedUp))) { if (A.lineUp()) UDAY.linedUp = true; }
+  if (!prac && (cross(UND_HOUSE_DAY.lineUp) || (m <= UND_HOUSE_DAY.lineUp && m > 0 && !UDAY.linedUp))) { const walked = Number.isFinite(was) && was - m < 1; if (walked ? A.lineUp() : undDayHouseFill(m)) UDAY.linedUp = true; }   // (the clock ran into the line-up: they start arriving now; landed inside it: THE HOUSE BY THE CLOCK)
   if (!prac && cross(UND_HOUSE_DAY.ushers)) DOORS_API.all(/^Van Wezel stalls/, true);
   if (!prac && cross(UND_HOUSE_DAY.street)) DOORS_API.all(/^Van Wezel street doors/, true);
   if (cross(UND_HOUSE_DAY.shut)) { DOORS_API.all(/^Van Wezel street doors/, false); }
@@ -25452,9 +25472,48 @@ function undDayHouseAt(m) {
   const prac = undPractice();
   DOORS_API.all(/^Van Wezel stalls/, !prac && m > H.shut && m <= H.ushers); DOORS_API.all(/^Van Wezel street doors/, !prac && m > H.shut && m <= H.street);
   if (prac) { if (vwAud) A.clear(); UDAY.linedUp = true; }
-  else if (m > H.lineUp) { if (vwAud) A.clear(); } else if (m <= 5) { A.fill(); UDAY.linedUp = true; } else { A.clear(); if (A.lineUp()) UDAY.linedUp = true; }
+  else if (m > H.lineUp) { if (vwAud) A.clear(); } else if (m <= 0) { A.fill(); UDAY.linedUp = true; } else if (undDayHouseFill(m)) UDAY.linedUp = true;   // (THE HOUSE BY THE CLOCK: in the half hour, the house as it would be — was empty and lining up from scratch)
   if (SHW.on && !undShowRunning() && m > UND_DAYLX.preshow) showStop(false);   // back before the preshow: the show off again
   else if (!SHW.on && m <= UND_DAYLX.preshow && m > 0 && SHW.d && LX.ready) undPreshowStart();   // past it: the preshow look up and the house music on (a jump skipped its moment)
+}
+// THE HOUSE BY THE CLOCK (2026-12-21, the open item: opened at 19:20, ten minutes before the curtain, the house was empty and the
+// audience queued from scratch). A landing in the line-up's window (UND_HOUSE_DAY.lineUp minutes before the curtain to the curtain)
+// runs THE AUDIENCE's own steps from the line-up to minute m, the street and stalls doors as the day has them over those minutes
+// (each door's own openness put back after: the doors swing open from where they stood), so the right share are seated, some on
+// their way down the aisles and through the foyer, the rest still in the line or arriving, as if the page had been open since
+// the line-up. Their own clock at 1×: the sim, not a guess at shares. Practice: nobody. → true when the house is set
+function undDayHouseFill(m) {
+  const H = UND_HOUSE_DAY, AP = MIDTOWN.vanWezel.audience, A = vwAudBuild(); if (!A || undPractice()) return false;
+  vwAudClear(); if (!AP.lineUp() || !A.on) return false;
+  const st = DOORS.list.filter(e => !e.use && /^Van Wezel stalls/.test(e.name)), sd = DOORS.list.filter(e => !e.use && /^Van Wezel street doors/.test(e.name)), all = [...st, ...sd], keep = all.map(e => e.u);
+  const span = Math.max(0, (H.lineUp - Math.max(0, m)) * 60), step = 0.4, t0 = performance.now();
+  for (let t = 0; t < span; t += step) {
+    const mm = H.lineUp - t / 60;
+    for (const e of st) e.u = mm <= H.ushers && mm > H.shut ? 1 : 0;
+    for (const e of sd) e.u = mm <= H.street && mm > H.shut ? 1 : 0;
+    vwAudStep(A, Math.min(step, span - t));
+  }
+  all.forEach((e, i) => { e.u = keep[i]; });
+  A.fillMs = performance.now() - t0; A.dirty = A.seatedDirty = true; vwAudButton(); requestRender(); return true;
+}
+// ... and its mirror, THE HOUSE GOING HOME BY THE CLOCK: a landing after the house has started to leave (the going-home music, or
+// the night's first minutes) found the house full (the jump seated it) with its stalls doors shut, or empty. The seconds since the
+// leaving began (vwAudLeaving's own moment) are run on THE AUDIENCE's steps from a full house, the doors open, so the house is
+// partly empty, the foyer and the doors busy. Only from a house that has not started to go (a continuing evening is left alone).
+function undAudLeaveAt() {
+  const A = vwAud || vwAudBuild(); if (!A || undPractice() || !vwAudLeaving()) return false;
+  if (A.people.some(p => /^(toLobby|lobby|toOut|left)$/.test(p.state))) return false;
+  const T = uclTail(), d = SHW.d, last = d ? d.tracks.length - 1 : -1;
+  const sec = UDAY.phase === 'after' ? Math.max(0, T.night - T.home) + UDAY.am * 60 : d && SHW.ti === last ? SHW.lt - (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + T.home) : 0;
+  if (!(sec > 0)) return false;
+  if (!A.people.some(p => p.state === 'seated')) MIDTOWN.vanWezel.audience.fill();
+  DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true);
+  const all = DOORS.list.filter(e => !e.use && /^Van Wezel (stalls|street doors)/.test(e.name)), keep = all.map(e => e.u), step = 0.4, t0 = performance.now();
+  for (const e of all) e.u = 1;
+  A.outOrder = null; A.outNext = 0;
+  for (let t = 0; t < sec; t += step) vwAudStep(A, Math.min(step, sec - t));
+  all.forEach((e, i) => { e.u = keep[i]; });
+  A.fillMs = performance.now() - t0; A.dirty = A.seatedDirty = true; vwAudButton(); requestRender(); return true;
 }
 // the preshow: the show on, paused at its very top (a show stopped mid-evening kept its place: showStart alone came back up there,
 // so a skip back from the bows to the house opening found the bows still on — the Skip-to box's round, 2026-12-20)
@@ -25553,7 +25612,9 @@ function undNightCompile(c) {
     const dep = Math.max(t, T), route = to === here ? [] : undWay(here, to, c.booth); if (!route) return false;
     if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task: segs[segs.length - 1].task || task }); t = dep; }
     if (to === here) { segs[segs.length - 1].task = task; return true; }
-    const pts = [pos.slice(), ...route.slice(1)];
+    // (2026-12-21, the checks at any hour: she stands a step off her place's node — undSpot, the room's pitch — so the way home starts back
+    // at that node; dropping it walked the box office through the foyer's wall and the ushers through the entrances' panels: day.check() at night)
+    const pts = [pos.slice(), ...(Math.hypot(pos[0] - route[0][0], pos[2] - route[0][2]) > 0.05 && Math.abs(pos[1] - route[0][1]) < 0.3 ? route : route.slice(1))];
     const room = VW_BACK.rooms.find(r => r.key === to);
     if (room) { const pitch = (room.x1 - room.x0 - 0.6) / 3; pts.push([(room.x0 + room.x1) / 2 + ((c.i % 3) - 1) * pitch, VW_BACK.floor, room.z1 - 0.95]); }
     else { const o = undSpot(to, c.p.id); if (o && !/^(ghost|street)/.test(to)) { const q = pts[pts.length - 1]; pts.push([q[0] + o[0], q[1], q[2] + o[1]]); } }
@@ -25611,6 +25672,7 @@ function undScenBuild() {
     USC.api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), renderer, realLights: 0, base: 'assets/understudy/' });
   } catch (e) { USC.err = String(e.message || e); console.warn('scenery: build failed —', e); return; }
   const A = USC.api; A.group.position.set(77.0, VWS.deck, 0); A.group.name = 'understudy: scenery'; scene.add(A.group);
+  { const dd = A.group.getObjectByName('dock-door'); if (dd) dd.userData.noCollide = true; }   // THE DOCK DOOR IN THE OVERTURE rolls it up and down: moving scenery is not a fixed surface
   USC.built = true; USC.buildMs = performance.now() - t0;
   // the materials, by zone, their colours as built (a lamp's are its own)
   USC.mats = { stage: new Map(), house: new Map() };
@@ -25661,7 +25723,7 @@ function undResetSpot(id) {
 // head electrician signs in and climbs THE CREW's way to the lighting board in the tech booth; the house lights come up (over `fade`
 // s, to `level`) when he reaches it (UDAY.houseOn: the day's second, from his compiled walk). Until then the hall is as the night
 // left it (undDayHouse at the night's end). A pure function of the day clock.
-const UND_LIGHTS = { who: 'lx-head', where: 'tech-booth-lighting', what: 'House lights on: up the crew way to the board, the house up, a check of the desk', fade: 4, level: 1 };
+const UND_LIGHTS = { who: 'lx-head', where: 'tech-booth-lighting', what: 'House lights on: up the crew way to the board, the house up, a check of the desk', fade: 4, level: 1, skipLead: 2.5 };   // skipLead: the Skip to "House lights on" lands this many s before he reaches the board
 function undScenWant() {
   if (USC.man) return USC.man;                                      // THE SET BY HAND (the header's Set buttons): a look held, or the changeover played, whatever the clock says
   if (USC.quick) return { s: 'intermission', ip: USC.quick.ip, rev: true };   // THE RESET BEFORE A PLAY on a stage the last show left (below)
@@ -25758,10 +25820,28 @@ function undScenTick(dt) {
   undScenLift(W);                                                  // THE PIT LIFT down and up again in the changeover
   undScenCrew(W);
   undLoadInTick(W);                                                // THE OVERTURE'S LOAD-IN: the pieces from the wings, and their hands
+  undDockTick(W);                                                  // THE DOCK DOOR IN THE OVERTURE
   USC.ms = performance.now() - t0;
   return true;
 }
 { const lxPanelTickSC = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickSC(dt); let b = false; try { b = undScenTick(dt); } catch (e) { if (!USC.failed) console.warn('scenery:', e); USC.failed = true; } return b || a; }; }
+// THE DOCK DOOR IN THE OVERTURE (2026-12-21, with Glenda's silhouette moved past the slow curtain). The lighting's cue 5 (9.73 s,
+// "the dock door rolls up on truck headlights and blowing snow") was never wired: the roll-up door stayed shut through the Overture,
+// the company walked in through it at the DOCK entrance (Glenda at 10.5 s … Tiny at 152.9 s), and her featured moment — "a
+// silhouette in the headlights" — had no headlights behind her. The door rolls up with cue 5 over its 4 s and down on the Overture's
+// last bar (the ding, 159.04 s) over 3 s: a pure function of the show's clock (seek-safe), in Act One's look only; shut otherwise.
+const UND_DOCK = { track: 'und-01', up: 9.73, upSec: 4, down: 159.04, downSec: 3 };
+function undDockAt(W) {
+  if (!SHW.on || !SHW.d || !UND.d || W.s !== 'act1') return 0;
+  const D = UND_DOCK, tr = SHW.d.byTrack.get(D.track); if (!tr) return 0;
+  const T = showT() - tr.start, sm = u => { u = THREE.MathUtils.clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+  return sm((T - D.up) / D.upSec) * (1 - sm((T - D.down) / D.downSec));
+}
+function undDockTick(W) {
+  const A = USC.api; if (!A || typeof A.setDock !== 'function' || !/^(act1|preshow)$/.test(W.s)) { USC.dockK = null; return; }
+  const k = undDockAt(W);
+  if (USC.dockK === null || USC.dockK === undefined || Math.abs(k - USC.dockK) > 1e-4 || Math.abs((A.dock ?? 0) - k) > 1e-4) { USC.dockK = k; A.setDock(k); requestRender(); }
+}
 // ---- THE CHANGEOVER's crew: a day body for each mover, walking on to it, with it through its window, and off again
 const uscV = new THREE.Vector3(), uscQ = { speed: 0, dist: 0, T: 0, turn: 0, turnK: 1, rise: 0, carry: null };
 // When each mover really moves (its window is from the interval's top): sampled once, 5 s apart, its piece's world position
