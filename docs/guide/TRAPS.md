@@ -3341,3 +3341,17 @@ include the place a failure would show — the corridor behind the house, not on
   in Theatre 2 compiled the day with all three at the world origin, and spot 1's operator would have walked from the booth
   through the air to centre stage (`house1.day.check()` failed only after such a crossing). Read posts from what does not move
   (the followspot head in the rig, the desk chair's own place: `h1OpsAt`), and test a day after arriving somewhere far away.
+
+## From the opening nights (2026-12-21: a house dark before its opening date)
+
+- **A stopped show on a dark day "held at places".** The Van Wezel's day zeroes `UDAY.mb` whenever the show runs ("everyone
+  where the show needs them"); his Play in a dark house did that, and once he stopped it `undHolding()` (phase before, mb 0, the
+  show at its top) was true: the clock stood "held at places" in a house with no performance, and the hold branch of `urcTick`
+  returned before anything could land the dark day again. A dark day keeps `mb` at `UND_DAY.max`, `undHolding()` is false there,
+  and `urcTick`'s dark test runs before the hold branch.
+- **"Preview a show night" lives in sessionStorage (`midtown-preview`) so it survives a crossing — and a reload, and the next
+  test in the same headless tab.** A test of a dark house that follows a preview test sees an open house: clear it first
+  (`MIDTOWN.houses.opening.preview(h, false)`).
+- **A check that sweeps "this week" goes quiet when a house is dark all week.** `houses.check()`'s sweep, `house1.check()`'s
+  twenty landings and the audiences' moments all compare two answers that are both "dark" before an opening, and pass. They run
+  with the dates suspended (`opCheck`, `OPN.suspend`) and say so ("dark: opens …"); the dates have rows of their own.

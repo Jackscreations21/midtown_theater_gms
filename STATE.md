@@ -11,6 +11,12 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   Van Wezel, or a ↗ view, reloads into The Understudy behind a "Walking over…" card, and back. Every show is on one real clock
   (`?clock=` injects one). `?sides=0` is the old fixed Understudy page (a way back, for a while); `?production=` the fixed test
   pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GV (GW next).**
+- **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Tue 22 Dec 2026 (19:30), Hamilton's
+  Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a
+  'YYYY-MM-DD' on its line in banner THE OPENING NIGHTS to open it). Before its date a house is dark (no performance, nobody of its
+  day, no audience, the ghost light); "Preview a show night" in the Skip to box opens it for the tab's session; manual Play still
+  runs the show; `?openings=0` (and every fixed `?production=`) turns the dates off. `houses.check()` has the dates' rows; a dark
+  house's evening / day / audience checks say "dark: opens …" and run as a show night.
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**
