@@ -1,0 +1,3130 @@
+{
+ "format": "understudy-crew-cast 1",
+ "what": "Who works Hamilton in house 1 (?production=hamilton-h1, and THE SIDES' Midtown side): where each comes in, when, where they go and what they do, before the curtain (minutes before it, `tasks[].at`), at the interval (`interval`: minutes into it; a negative minute is before its end), after the show (`post`: minutes after the exit music ends; `leave`: when they sign out), and on a two-show day between the matinee and the evening (`between`: minutes after the matinee's end). Roles only: no real person's name. The page's own HOUSE 1'S DAY reads it (midtown.html).",
+ "frame": "world metres (midtown.html's own: house 1's proscenium near z 2.3, upstage +z, house right -x; the deck 0.845, backstage 0.80, the lobby 0.875, the booth 2.10, the pit -2.00; the back lane behind the building 0.20)",
+ "calls": {
+  "crew_call": 180,
+  "cast_first": 90,
+  "cast_last": 35,
+  "half_hour": 30,
+  "house_opens": 30,
+  "fifteen": 15,
+  "five": 5,
+  "places": 5,
+  "note": "House 1: curtain 20:00 every day, 14:30 on Saturday and Sunday too (THE HOUSES' TIMETABLE). Crew call three hours before the first curtain; the company 90 to 35 minutes before, a few at a time. On a two-show day everyone stays in the building between the shows (Jack); the evening keeps only the tasks marked `second` (the house open on) plus `between`."
+ },
+ "walk": {
+  "speed": 1.3,
+  "note": "Routes are the page's ways (HOUSE 1'S DAY: H1_WAYS): the back lane and the stage door, the corridor, the rooms, the slots to the wings, the deck, the stair down to the pit, the hallway to the lobby, the booth's stair; Broadway's pavement for front of house. A task with `via` walks those places in order (a stage walk)."
+ },
+ "checks": {
+  "stage": "the deck walked from wing to wing (nothing of the set moves: the reset is a walk and a sweep)",
+  "rig": "every position of the 313-unit rig brought up in turn (lighting engine, lxSet), then out",
+  "focus": "the moving lights, truss by truss",
+  "spots": "the three Lycians struck in turn",
+  "line": "pink noise, a speaker at a time (synthesised)",
+  "band": "the band's sound check from the pit (synthesised tones)",
+  "auto": "the turntable and fly check (operators at their desks; the set's turntable is part of its deck model and does not turn)",
+  "walk": "the stage manager's walk-through"
+ },
+ "places": {
+  "stage-door": {
+   "name": "The Midtown stage door, on the back lane"
+  },
+  "sign-in": {
+   "name": "The sign-in book on the stage-door keeper's ledge"
+  },
+  "booth-panel": {
+   "name": "The house-light panel in the followspot booth over the lobby"
+  },
+  "desk-lx": {
+   "name": "The lighting desk in the stalls (the board operator)"
+  },
+  "desk-snd": {
+   "name": "The sound desk in the stalls"
+  },
+  "desk-lx2": {
+   "name": "Beside the lighting desk (the head electrician's place for the rig check)"
+  },
+  "spot-1": {
+   "name": "Followspot 1"
+  },
+  "spot-2": {
+   "name": "Followspot 2"
+  },
+  "spot-3": {
+   "name": "Followspot 3"
+  },
+  "prompt-desk": {
+   "name": "The prompt desk, house right wing"
+  },
+  "ghost-on": {
+   "name": "The ghost light's place, centre stage"
+  },
+  "ghost-wing": {
+   "name": "The ghost light's place in the house-left wing"
+  },
+  "deck-c": {
+   "name": "Centre stage"
+  },
+  "deck-dc": {
+   "name": "Downstage centre"
+  },
+  "deck-us": {
+   "name": "Upstage, on the deck"
+  },
+  "deck-hr": {
+   "name": "The deck, house right"
+  },
+  "deck-hl": {
+   "name": "The deck, house left"
+  },
+  "prop-table-hr": {
+   "name": "The prop table in the crossover, house right"
+  },
+  "prop-table-hl": {
+   "name": "The prop table in the crossover, house left"
+  },
+  "auto-desk": {
+   "name": "The turntable's desk, house right upstage"
+  },
+  "fly-rail": {
+   "name": "The rail, house left upstage"
+  },
+  "green": {
+   "name": "The green room"
+  },
+  "wardrobe": {
+   "name": "Wardrobe"
+  },
+  "room": {
+   "name": "The dressing room (CO_HOMES)"
+  },
+  "places": {
+   "name": "The first entrance's wing"
+  },
+  "corridor-mics": {
+   "name": "The corridor by the dressing rooms"
+  },
+  "corridor-band": {
+   "name": "The crossover by the pit stair"
+  },
+  "lobby-hm": {
+   "name": "The lobby"
+  },
+  "pit-md": {
+   "name": "The music director's riser"
+  },
+  "bar-1": {
+   "name": "The bar"
+  },
+  "bar-2": {
+   "name": "The bar"
+  }
+ },
+ "people": [
+  {
+   "id": "sm",
+   "role": "Production stage manager",
+   "kind": "crew",
+   "dept": "stage management",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 180.5
+   },
+   "destination": "prompt-desk",
+   "tasks": [
+    {
+     "at": 178,
+     "where": "prompt-desk",
+     "what": "Unlocks; the running order and last night's show report on the desk"
+    },
+    {
+     "at": 165,
+     "where": "deck-dc",
+     "what": "Stage check: walks the stage with the head carpenter",
+     "via": [
+      "deck-hr",
+      "deck-c",
+      "deck-us",
+      "deck-hl",
+      "deck-dc"
+     ],
+     "check": "stage"
+    },
+    {
+     "at": 148,
+     "where": "prompt-desk",
+     "what": "Paperwork; the sign-in sheet"
+    },
+    {
+     "at": 60,
+     "where": "deck-c",
+     "what": "The stage manager's walk-through: every entrance, every prop table, the deck clear",
+     "via": [
+      "deck-hr",
+      "deck-us",
+      "deck-hl",
+      "deck-dc"
+     ],
+     "check": "walk",
+     "second": true
+    },
+    {
+     "at": 52,
+     "where": "prompt-desk",
+     "what": "Checks in with both wings on headset",
+     "second": true
+    },
+    {
+     "at": 30,
+     "where": "prompt-desk",
+     "what": "Calls the half; the house is open",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "prompt-desk",
+     "what": "Calls fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "prompt-desk",
+     "what": "Calls five, then places",
+     "second": true
+    }
+   ],
+   "show": "Calls the show from the prompt desk, house right.",
+   "post": [
+    [
+     0.5,
+     "prompt-desk",
+     "Writes the show report"
+    ],
+    [
+     46,
+     "deck-c",
+     "A last look round the stage"
+    ],
+    [
+     48.2,
+     "prompt-desk",
+     "Switches off the desk"
+    ]
+   ],
+   "leave": 49.0,
+   "last": true,
+   "between": [
+    [
+     2,
+     "prompt-desk",
+     "The matinee report; notes to the company"
+    ]
+   ]
+  },
+  {
+   "id": "asm-hr",
+   "role": "Assistant stage manager, house right",
+   "kind": "crew",
+   "dept": "stage management",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 174
+   },
+   "destination": "asm-hr",
+   "tasks": [
+    {
+     "at": 170,
+     "where": "prop-table-hr",
+     "what": "Checks the house-right prop table against the plot"
+    },
+    {
+     "at": 120,
+     "where": "asm-hr",
+     "what": "The house-right wing: cue lights, the masking"
+    },
+    {
+     "at": 5,
+     "where": "asm-hr",
+     "what": "Places: counts the company in, house right",
+     "second": true
+    }
+   ],
+   "show": "The house-right wing: entrances, the King's stool, the cue lights.",
+   "post": [
+    [
+     1,
+     "prop-table-hr",
+     "Props back to the table"
+    ]
+   ],
+   "leave": 22.0
+  },
+  {
+   "id": "asm-hl",
+   "role": "Assistant stage manager, house left",
+   "kind": "crew",
+   "dept": "stage management",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 173.5
+   },
+   "destination": "asm-hl",
+   "tasks": [
+    {
+     "at": 168,
+     "where": "prop-table-hl",
+     "what": "Checks the house-left prop table against the plot"
+    },
+    {
+     "at": 120,
+     "where": "asm-hl",
+     "what": "The house-left wing: cue lights, the masking"
+    },
+    {
+     "at": 5,
+     "where": "asm-hl",
+     "what": "Places: counts the company in, house left",
+     "second": true
+    }
+   ],
+   "show": "The house-left wing.",
+   "post": [
+    [
+     1,
+     "prop-table-hl",
+     "Props back to the table"
+    ]
+   ],
+   "leave": 22.6
+  },
+  {
+   "id": "lx-head",
+   "role": "Head electrician",
+   "kind": "crew",
+   "dept": "electrics",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 176
+   },
+   "destination": "booth-panel",
+   "tasks": [
+    {
+     "at": 176,
+     "where": "booth-panel",
+     "what": "Straight up to the booth: the house lights on",
+     "lights": true
+    },
+    {
+     "at": 150,
+     "where": "desk-lx2",
+     "what": "The rig check with the board operator: every position in turn",
+     "check": "rig"
+    },
+    {
+     "at": 129,
+     "where": "deck-c",
+     "what": "Focus check: the moving lights, truss by truss, from the stage",
+     "check": "focus"
+    },
+    {
+     "at": 114,
+     "where": "booth-panel",
+     "what": "The followspots: each operator strikes and points",
+     "check": "spots"
+    },
+    {
+     "at": 100,
+     "where": "deck-hl",
+     "what": "Practicals and the haze, house left"
+    }
+   ],
+   "show": "In the booth on the house-light panel; the cue lights.",
+   "post": [
+    [
+     15.5,
+     "deck-c",
+     "Practicals off; the work light"
+    ],
+    [
+     30,
+     "booth-panel",
+     "The house lights off"
+    ]
+   ],
+   "leave": 33.0,
+   "between": [
+    [
+     2,
+     "booth-panel",
+     "Lamps out? None: the preset for the evening"
+    ]
+   ]
+  },
+  {
+   "id": "lx-board",
+   "role": "Lighting board operator",
+   "kind": "crew",
+   "dept": "electrics",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 165
+   },
+   "destination": "desk-lx",
+   "tasks": [
+    {
+     "at": 150,
+     "where": "desk-lx",
+     "what": "The rig check: brings each position up for the head electrician",
+     "check": "rig"
+    },
+    {
+     "at": 35,
+     "where": "desk-lx",
+     "what": "The preset; standing by",
+     "second": true
+    }
+   ],
+   "show": "Runs the lighting desk in the stalls (the GO).",
+   "post": [],
+   "leave": 17.0,
+   "post_from": "desk-lx"
+  },
+  {
+   "id": "spot-1",
+   "role": "Followspot operator 1",
+   "kind": "crew",
+   "dept": "electrics",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 118
+   },
+   "destination": "spot-1",
+   "tasks": [
+    {
+     "at": 110,
+     "where": "spot-1",
+     "what": "The followspot check: strikes the Lycian, pans, irises, colour",
+     "check": "spots"
+    }
+   ],
+   "show": "Followspot 1 in the booth over the lobby.",
+   "post": [],
+   "leave": 4.0,
+   "between": []
+  },
+  {
+   "id": "spot-2",
+   "role": "Followspot operator 2",
+   "kind": "crew",
+   "dept": "electrics",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 117.5
+   },
+   "destination": "spot-2",
+   "tasks": [
+    {
+     "at": 110,
+     "where": "spot-2",
+     "what": "The followspot check: strikes the Lycian, pans, irises, colour",
+     "check": "spots"
+    }
+   ],
+   "show": "Followspot 2 in the booth over the lobby.",
+   "post": [],
+   "leave": 4.6,
+   "between": []
+  },
+  {
+   "id": "spot-3",
+   "role": "Followspot operator 3",
+   "kind": "crew",
+   "dept": "electrics",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 117
+   },
+   "destination": "spot-3",
+   "tasks": [
+    {
+     "at": 110,
+     "where": "spot-3",
+     "what": "The followspot check: strikes the Lycian, pans, irises, colour",
+     "check": "spots"
+    }
+   ],
+   "show": "Followspot 3 in the booth over the lobby.",
+   "post": [],
+   "leave": 5.2,
+   "between": []
+  },
+  {
+   "id": "snd-a1",
+   "role": "Sound engineer (A1)",
+   "kind": "crew",
+   "dept": "sound",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 160
+   },
+   "destination": "desk-snd",
+   "tasks": [
+    {
+     "at": 100,
+     "where": "desk-snd",
+     "what": "The line check: every speaker in turn",
+     "check": "line"
+    },
+    {
+     "at": 91,
+     "where": "desk-snd",
+     "what": "The band's sound check",
+     "check": "band"
+    },
+    {
+     "at": 35,
+     "where": "desk-snd",
+     "what": "Standing by",
+     "second": true
+    }
+   ],
+   "show": "Mixes the show at the desk in the stalls.",
+   "post": [],
+   "leave": 17.6
+  },
+  {
+   "id": "snd-a2",
+   "role": "Sound No. 2 (A2)",
+   "kind": "crew",
+   "dept": "sound",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 158
+   },
+   "destination": "wing-hl-up2",
+   "tasks": [
+    {
+     "at": 100,
+     "where": "deck-dc",
+     "what": "The line check: walks the stage, speaker to speaker",
+     "via": [
+      "deck-hr",
+      "deck-dc",
+      "deck-hl"
+     ],
+     "check": "line"
+    },
+    {
+     "at": 88,
+     "where": "wing-hl-up2",
+     "what": "Radio mics: batteries, the rack"
+    },
+    {
+     "at": 42,
+     "where": "corridor-mics",
+     "what": "Fits the company's radio mics at the dressing rooms",
+     "second": true
+    },
+    {
+     "at": 20,
+     "where": "wing-hl-up2",
+     "what": "Standing by in the wing",
+     "second": true
+    }
+   ],
+   "show": "The house-left wing: radio mics, quick fixes.",
+   "post": [
+    [
+     1,
+     "corridor-mics",
+     "Collects the radio mics"
+    ]
+   ],
+   "leave": 21.0
+  },
+  {
+   "id": "carp",
+   "role": "Head carpenter",
+   "kind": "crew",
+   "dept": "carpentry",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 180
+   },
+   "destination": "ghost-on",
+   "tasks": [
+    {
+     "at": 180,
+     "where": "ghost-on",
+     "what": "Waits by the ghost light for the house lights",
+     "ghost": "strike"
+    },
+    {
+     "at": 165,
+     "where": "deck-us",
+     "what": "Stage check with the stage manager: the deck, the turntable's edge, the stairs",
+     "via": [
+      "deck-hl",
+      "deck-us",
+      "deck-hr"
+     ],
+     "check": "stage"
+    },
+    {
+     "at": 140,
+     "where": "carp-post",
+     "what": "Checks the masking and the wing lights"
+    },
+    {
+     "at": 70,
+     "where": "deck-hr",
+     "what": "The automation check: the turntable run and back with the operator",
+     "check": "auto"
+    }
+   ],
+   "show": "House right, upstage: the deck, the turntable.",
+   "post": [
+    [
+     16,
+     "deck-hr",
+     "A look round for anything unsafe"
+    ],
+    [
+     44.6,
+     "ghost-wing",
+     "Takes the ghost light"
+    ],
+    [
+     45.0,
+     "ghost-on",
+     "Sets the ghost light",
+     {
+      "ghost": "set"
+     }
+    ]
+   ],
+   "leave": 47.6,
+   "between": [
+    [
+     15,
+     "deck-c",
+     "The reset for the evening: the deck walked and checked",
+     {
+      "via": [
+       "deck-hr",
+       "deck-us",
+       "deck-hl",
+       "deck-c"
+      ]
+     }
+    ]
+   ],
+   "showPost": "carp-post"
+  },
+  {
+   "id": "auto",
+   "role": "Automation operator (the turntable)",
+   "kind": "crew",
+   "dept": "carpentry",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 177.5
+   },
+   "destination": "auto-desk",
+   "tasks": [
+    {
+     "at": 165,
+     "where": "deck-hr",
+     "what": "Stage check: the turntable's edge and its track",
+     "via": [
+      "deck-c",
+      "deck-hr"
+     ],
+     "check": "stage"
+    },
+    {
+     "at": 150,
+     "where": "auto-desk",
+     "what": "Powers up the turntable's desk; the e-stops tested"
+    },
+    {
+     "at": 70,
+     "where": "auto-desk",
+     "what": "The automation check: the turntable full round and home",
+     "check": "auto"
+    }
+   ],
+   "show": "Runs the turntable from its desk, house right upstage.",
+   "post": [
+    [
+     1,
+     "auto-desk",
+     "The turntable home and locked off"
+    ]
+   ],
+   "leave": 20.0
+  },
+  {
+   "id": "fly",
+   "role": "Flyman",
+   "kind": "crew",
+   "dept": "carpentry",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 175.5
+   },
+   "destination": "fly-rail",
+   "tasks": [
+    {
+     "at": 165,
+     "where": "fly-rail",
+     "what": "Checks the rail: every line-set, the locks"
+    },
+    {
+     "at": 70,
+     "where": "fly-rail",
+     "what": "The fly check: the masking and the house curtain in and out",
+     "check": "auto"
+    }
+   ],
+   "show": "On the rail, house left upstage.",
+   "post": [
+    [
+     1,
+     "fly-rail",
+     "Locks off the rail"
+    ]
+   ],
+   "leave": 20.6
+  },
+  {
+   "id": "deck-1",
+   "role": "Deck crew 1",
+   "kind": "crew",
+   "dept": "carpentry",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 178.5
+   },
+   "destination": "deck-post-1",
+   "tasks": [
+    {
+     "at": 165,
+     "where": "deck-dc",
+     "what": "Stage check: the deck back to the top of the show (nothing left out: walked and swept)",
+     "via": [
+      "deck-hr",
+      "deck-c",
+      "deck-dc"
+     ],
+     "check": "stage"
+    },
+    {
+     "at": 145,
+     "where": "prop-table-hr",
+     "what": "Presets with props"
+    },
+    {
+     "at": 70,
+     "where": "deck-post-1",
+     "what": "The automation check: watches the turntable round",
+     "check": "auto"
+    }
+   ],
+   "show": "Standing by backstage for the scene changes.",
+   "interval": [
+    [
+     1,
+     "deck-c",
+     "The interval check: the deck for Act Two",
+     {
+      "via": [
+       "deck-hr",
+       "deck-c",
+       "deck-hl"
+      ]
+     }
+    ],
+    [
+     7,
+     "deck-post-1",
+     "Standing by"
+    ]
+   ],
+   "post": [
+    [
+     16,
+     "deck-dc",
+     "A brief look round for anything unsafe (the full reset is the morning's)"
+    ]
+   ],
+   "leave": 28.0,
+   "between": [
+    [
+     15,
+     "deck-c",
+     "The reset for the evening",
+     {
+      "via": [
+       "deck-hr",
+       "deck-c",
+       "deck-dc"
+      ]
+     }
+    ],
+    [
+     40,
+     "deck-post-1",
+     "Standing by"
+    ]
+   ]
+  },
+  {
+   "id": "deck-2",
+   "role": "Deck crew 2",
+   "kind": "crew",
+   "dept": "carpentry",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 178
+   },
+   "destination": "deck-post-2",
+   "tasks": [
+    {
+     "at": 165,
+     "where": "deck-hl",
+     "what": "Stage check: the deck back to the top of the show (nothing left out: walked and swept)",
+     "via": [
+      "deck-c",
+      "deck-us",
+      "deck-hl"
+     ],
+     "check": "stage"
+    },
+    {
+     "at": 145,
+     "where": "prop-table-hl",
+     "what": "Presets with props"
+    },
+    {
+     "at": 70,
+     "where": "deck-post-2",
+     "what": "The automation check: watches the turntable round",
+     "check": "auto"
+    }
+   ],
+   "show": "Standing by backstage for the scene changes.",
+   "interval": [
+    [
+     1,
+     "deck-c",
+     "The interval check: the deck for Act Two",
+     {
+      "via": [
+       "deck-hr",
+       "deck-c",
+       "deck-hl"
+      ]
+     }
+    ],
+    [
+     7,
+     "deck-post-2",
+     "Standing by"
+    ]
+   ],
+   "post": [
+    [
+     16,
+     "deck-hl",
+     "A brief look round for anything unsafe (the full reset is the morning's)"
+    ]
+   ],
+   "leave": 28.5,
+   "between": [
+    [
+     15,
+     "deck-c",
+     "The reset for the evening",
+     {
+      "via": [
+       "deck-c",
+       "deck-us",
+       "deck-hl"
+      ]
+     }
+    ],
+    [
+     40,
+     "deck-post-2",
+     "Standing by"
+    ]
+   ]
+  },
+  {
+   "id": "deck-3",
+   "role": "Deck crew 3",
+   "kind": "crew",
+   "dept": "carpentry",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 173
+   },
+   "destination": "deck-post-3",
+   "tasks": [
+    {
+     "at": 165,
+     "where": "deck-hr",
+     "what": "Stage check: the deck back to the top of the show (nothing left out: walked and swept)",
+     "via": [
+      "deck-c",
+      "deck-dc",
+      "deck-hr"
+     ],
+     "check": "stage"
+    },
+    {
+     "at": 145,
+     "where": "prop-table-hr",
+     "what": "Presets with props"
+    },
+    {
+     "at": 70,
+     "where": "deck-post-3",
+     "what": "The automation check: watches the turntable round",
+     "check": "auto"
+    }
+   ],
+   "show": "Standing by backstage for the scene changes.",
+   "interval": [
+    [
+     1,
+     "deck-c",
+     "The interval check: the deck for Act Two",
+     {
+      "via": [
+       "deck-hr",
+       "deck-c",
+       "deck-hl"
+      ]
+     }
+    ],
+    [
+     7,
+     "deck-post-3",
+     "Standing by"
+    ]
+   ],
+   "post": [
+    [
+     16,
+     "deck-hr",
+     "A brief look round for anything unsafe (the full reset is the morning's)"
+    ]
+   ],
+   "leave": 29.0,
+   "between": [
+    [
+     15,
+     "deck-c",
+     "The reset for the evening",
+     {
+      "via": [
+       "deck-c",
+       "deck-dc",
+       "deck-hr"
+      ]
+     }
+    ],
+    [
+     40,
+     "deck-post-3",
+     "Standing by"
+    ]
+   ]
+  },
+  {
+   "id": "props-1",
+   "role": "Props, house right",
+   "kind": "crew",
+   "dept": "props",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 175.0
+   },
+   "destination": "prop-table-hr",
+   "tasks": [
+    {
+     "at": 160,
+     "where": "prop-table-hr",
+     "what": "Lays out the props on the table, each on its outline"
+    }
+   ],
+   "show": "Hands props on and off at the table.",
+   "post": [
+    [
+     1,
+     "prop-table-hr",
+     "Every prop back on its outline"
+    ]
+   ],
+   "leave": 25.0
+  },
+  {
+   "id": "props-2",
+   "role": "Props, house left",
+   "kind": "crew",
+   "dept": "props",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 174.5
+   },
+   "destination": "prop-table-hl",
+   "tasks": [
+    {
+     "at": 160,
+     "where": "prop-table-hl",
+     "what": "Lays out the props on the table, each on its outline"
+    }
+   ],
+   "show": "Hands props on and off at the table.",
+   "post": [
+    [
+     1,
+     "prop-table-hl",
+     "Every prop back on its outline"
+    ]
+   ],
+   "leave": 25.5
+  },
+  {
+   "id": "wardrobe",
+   "role": "Wardrobe supervisor",
+   "kind": "crew",
+   "dept": "wardrobe",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 150
+   },
+   "destination": "wardrobe",
+   "tasks": [
+    {
+     "at": 148,
+     "where": "wardrobe",
+     "what": "Laundry out; the running repairs"
+    }
+   ],
+   "show": "Wardrobe: the quick-change rail.",
+   "post": [
+    [
+     2,
+     "wardrobe",
+     "Laundry; the repairs list"
+    ]
+   ],
+   "leave": 36.0
+  },
+  {
+   "id": "dresser-1",
+   "role": "Dresser 1",
+   "kind": "crew",
+   "dept": "wardrobe",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 140.0
+   },
+   "destination": "wardrobe",
+   "tasks": [
+    {
+     "at": 135,
+     "where": "wardrobe",
+     "what": "Presets the quick changes"
+    },
+    {
+     "at": 40,
+     "where": "corridor-mics",
+     "what": "Dresses the principals",
+     "second": true
+    },
+    {
+     "at": 25,
+     "where": "wardrobe",
+     "what": "Standing by",
+     "second": true
+    }
+   ],
+   "show": "Quick changes.",
+   "post": [
+    [
+     2,
+     "corridor-mics",
+     "Collects the costumes room by room"
+    ],
+    [
+     9,
+     "wardrobe",
+     "Laundry"
+    ]
+   ],
+   "leave": 37.0
+  },
+  {
+   "id": "dresser-2",
+   "role": "Dresser 2",
+   "kind": "crew",
+   "dept": "wardrobe",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 139.5
+   },
+   "destination": "wardrobe",
+   "tasks": [
+    {
+     "at": 135,
+     "where": "wardrobe",
+     "what": "Presets the quick changes"
+    },
+    {
+     "at": 40,
+     "where": "corridor-mics",
+     "what": "Dresses the principals",
+     "second": true
+    },
+    {
+     "at": 25,
+     "where": "wardrobe",
+     "what": "Standing by",
+     "second": true
+    }
+   ],
+   "show": "Quick changes.",
+   "post": [
+    [
+     2,
+     "corridor-mics",
+     "Collects the costumes room by room"
+    ],
+    [
+     9,
+     "wardrobe",
+     "Laundry"
+    ]
+   ],
+   "leave": 37.6
+  },
+  {
+   "id": "wigs",
+   "role": "Wigs and hair",
+   "kind": "crew",
+   "dept": "wardrobe",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 135
+   },
+   "destination": "wardrobe",
+   "tasks": [
+    {
+     "at": 130,
+     "where": "wardrobe",
+     "what": "Sets the wigs on their blocks"
+    }
+   ],
+   "show": "Wigs.",
+   "post": [
+    [
+     2,
+     "wardrobe",
+     "Wigs back on their blocks"
+    ]
+   ],
+   "leave": 34.0
+  },
+  {
+   "id": "band-md",
+   "role": "Music director (conductor, keys 1)",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 105
+   },
+   "destination": "pit-md",
+   "tasks": [
+    {
+     "at": 103,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-md",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "md",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-md",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 8.0,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-md",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-keys2",
+   "role": "Keys 2",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 102
+   },
+   "destination": "pit-keys2",
+   "tasks": [
+    {
+     "at": 100,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-keys2",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "keys2",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-keys2",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 8.8,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-keys2",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-guitar",
+   "role": "Guitar",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 101.5
+   },
+   "destination": "pit-guitar",
+   "tasks": [
+    {
+     "at": 99.5,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-guitar",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "guitar",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-guitar",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 9.6,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-guitar",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-bass",
+   "role": "Bass",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 101
+   },
+   "destination": "pit-bass",
+   "tasks": [
+    {
+     "at": 99,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-bass",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "bass",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-bass",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 10.4,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-bass",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-drums",
+   "role": "Drums",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 104
+   },
+   "destination": "pit-drums",
+   "tasks": [
+    {
+     "at": 102,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-drums",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "drums",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-drums",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 11.2,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-drums",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-perc",
+   "role": "Percussion",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 103.5
+   },
+   "destination": "pit-perc",
+   "tasks": [
+    {
+     "at": 101.5,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-perc",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "perc",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-perc",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 12.0,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-perc",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-vln1",
+   "role": "Violin 1",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 100.5
+   },
+   "destination": "pit-vln1",
+   "tasks": [
+    {
+     "at": 98.5,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-vln1",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "vln1",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-vln1",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 12.8,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-vln1",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-vln2",
+   "role": "Violin 2",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 100
+   },
+   "destination": "pit-vln2",
+   "tasks": [
+    {
+     "at": 98,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-vln2",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "vln2",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-vln2",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 13.600000000000001,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-vln2",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-vla",
+   "role": "Viola",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 99.5
+   },
+   "destination": "pit-vla",
+   "tasks": [
+    {
+     "at": 97.5,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-vla",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "vla",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-vla",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 14.4,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-vla",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "band-vc",
+   "role": "Cello",
+   "kind": "band",
+   "dept": "band",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 99
+   },
+   "destination": "pit-vc",
+   "tasks": [
+    {
+     "at": 97,
+     "where": "green",
+     "what": "Cases in the green room"
+    },
+    {
+     "at": 92,
+     "where": "pit-vc",
+     "what": "To the pit: the sound check",
+     "check": "band"
+    }
+   ],
+   "station": "vc",
+   "show": "In the pit under the stage.",
+   "interval": [
+    [
+     1,
+     "corridor-band",
+     "Out of the pit for the interval"
+    ],
+    [
+     11,
+     "pit-vc",
+     "Back in the pit"
+    ]
+   ],
+   "post": [
+    [
+     1.5,
+     "green",
+     "Packs up"
+    ]
+   ],
+   "leave": 15.2,
+   "between": [
+    [
+     2,
+     "green",
+     "A break between the shows"
+    ],
+    [
+     128,
+     "pit-vc",
+     "Back in the pit"
+    ]
+   ]
+  },
+  {
+   "id": "hm",
+   "role": "House manager",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 80
+   },
+   "destination": "lobby-hm",
+   "tasks": [
+    {
+     "at": 78,
+     "where": "lobby-hm",
+     "what": "The house: the lobby, the doors, the bar"
+    },
+    {
+     "at": 31,
+     "where": "lobby-hm",
+     "what": "Opens the house",
+     "second": true
+    }
+   ],
+   "show": "The lobby.",
+   "post": [
+    [
+     0.5,
+     "lobby-hm",
+     "Counts the house out"
+    ]
+   ],
+   "leave": 26.0
+  },
+  {
+   "id": "usher-hr-1",
+   "role": "Usher, house right doors",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 50.0
+   },
+   "destination": "usher-hr-1",
+   "tasks": [
+    {
+     "at": 46.0,
+     "where": "usher-hr-1",
+     "what": "Programmes; the doors"
+    },
+    {
+     "at": 30,
+     "where": "usher-hr-1",
+     "what": "The house is open: tickets, programmes",
+     "second": true
+    }
+   ],
+   "show": "Inside the doors, house right.",
+   "post": [
+    [
+     0.5,
+     "usher-hr-1",
+     "Says goodnight; lost property"
+    ]
+   ],
+   "leave": 17.0
+  },
+  {
+   "id": "usher-hr-2",
+   "role": "Usher, house right doors",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 49.4
+   },
+   "destination": "usher-hr-2",
+   "tasks": [
+    {
+     "at": 45.4,
+     "where": "usher-hr-2",
+     "what": "Programmes; the doors"
+    },
+    {
+     "at": 30,
+     "where": "usher-hr-2",
+     "what": "The house is open: tickets, programmes",
+     "second": true
+    }
+   ],
+   "show": "Inside the doors, house right.",
+   "post": [
+    [
+     0.5,
+     "usher-hr-2",
+     "Says goodnight; lost property"
+    ]
+   ],
+   "leave": 17.5
+  },
+  {
+   "id": "usher-hl-1",
+   "role": "Usher, house left doors",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 48.8
+   },
+   "destination": "usher-hl-1",
+   "tasks": [
+    {
+     "at": 44.8,
+     "where": "usher-hl-1",
+     "what": "Programmes; the doors"
+    },
+    {
+     "at": 30,
+     "where": "usher-hl-1",
+     "what": "The house is open: tickets, programmes",
+     "second": true
+    }
+   ],
+   "show": "Inside the doors, house left.",
+   "post": [
+    [
+     0.5,
+     "usher-hl-1",
+     "Says goodnight; lost property"
+    ]
+   ],
+   "leave": 18.0
+  },
+  {
+   "id": "usher-hl-2",
+   "role": "Usher, house left doors",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 48.2
+   },
+   "destination": "usher-hl-2",
+   "tasks": [
+    {
+     "at": 44.2,
+     "where": "usher-hl-2",
+     "what": "Programmes; the doors"
+    },
+    {
+     "at": 30,
+     "where": "usher-hl-2",
+     "what": "The house is open: tickets, programmes",
+     "second": true
+    }
+   ],
+   "show": "Inside the doors, house left.",
+   "post": [
+    [
+     0.5,
+     "usher-hl-2",
+     "Says goodnight; lost property"
+    ]
+   ],
+   "leave": 18.5
+  },
+  {
+   "id": "bar-1",
+   "role": "Bar staff 1",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 60.0
+   },
+   "destination": "bar-1",
+   "tasks": [
+    {
+     "at": 58.0,
+     "where": "bar-1",
+     "what": "Sets up the bar: ice, glasses, the float"
+    }
+   ],
+   "show": "The bar.",
+   "post": [
+    [
+     0.5,
+     "bar-1",
+     "Cashes up"
+    ]
+   ],
+   "leave": 20.0
+  },
+  {
+   "id": "bar-2",
+   "role": "Bar staff 2",
+   "kind": "foh",
+   "dept": "front of house",
+   "arrival": {
+    "door": "street-doors",
+    "minutesBefore": 59.5
+   },
+   "destination": "bar-2",
+   "tasks": [
+    {
+     "at": 57.5,
+     "where": "bar-2",
+     "what": "Sets up the bar: ice, glasses, the float"
+    }
+   ],
+   "show": "The bar.",
+   "post": [
+    [
+     0.5,
+     "bar-2",
+     "Cashes up"
+    ]
+   ],
+   "leave": 20.6
+  },
+  {
+   "id": "ens3",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 88
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 10.0,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: dinner in the green room"
+    ]
+   ]
+  },
+  {
+   "id": "ens4",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 87.5
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 11.05,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "hamilton",
+   "role": "Alexander Hamilton",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 85
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 12.1,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "eliza",
+   "role": "Eliza Hamilton",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 81
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 13.15,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: dinner in the green room"
+    ]
+   ]
+  },
+  {
+   "id": "ens5",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 80.5
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 14.2,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "washington",
+   "role": "George Washington",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 77
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 15.25,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "ens6",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 73
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 16.3,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: dinner in the green room"
+    ]
+   ]
+  },
+  {
+   "id": "angelica",
+   "role": "Angelica Schuyler",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 69
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 17.35,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "peggy",
+   "role": "Peggy Schuyler / Maria Reynolds",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 68.5
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 18.4,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "ens7",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 65
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 19.450000000000003,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: dinner in the green room"
+    ]
+   ]
+  },
+  {
+   "id": "burr",
+   "role": "Aaron Burr",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 61
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 20.5,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "ens8",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 57
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 21.55,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "ens1",
+   "role": "Ensemble (The Bullet)",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 56.5
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 22.6,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: dinner in the green room"
+    ]
+   ]
+  },
+  {
+   "id": "lafayette",
+   "role": "Lafayette / Thomas Jefferson",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 53
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 23.65,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "mulligan",
+   "role": "Hercules Mulligan / James Madison",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 49
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 24.700000000000003,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "ens2",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 45
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 25.75,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: dinner in the green room"
+    ]
+   ]
+  },
+  {
+   "id": "laurens",
+   "role": "John Laurens / Philip Hamilton",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 44.5
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 26.8,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "ens9",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 41
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 27.85,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  },
+  {
+   "id": "ens10",
+   "role": "Ensemble",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 38
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 28.900000000000002,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: dinner in the green room"
+    ]
+   ]
+  },
+  {
+   "id": "king",
+   "role": "King George",
+   "kind": "cast",
+   "dept": "company",
+   "arrival": {
+    "door": "stage-door",
+    "minutesBefore": 35
+   },
+   "destination": "room",
+   "tasks": [
+    {
+     "at": 30,
+     "where": "room",
+     "what": "The half: in the room, in costume",
+     "second": true
+    },
+    {
+     "at": 15,
+     "where": "room",
+     "what": "Fifteen",
+     "second": true
+    },
+    {
+     "at": 5,
+     "where": "places",
+     "what": "Places: to the first entrance",
+     "second": true
+    }
+   ],
+   "show": "On stage: assets/archive/hamilton/hamilton-blocking.json.",
+   "interval": [
+    [
+     0.6,
+     "room",
+     "The interval in the room"
+    ],
+    [
+     -6,
+     "places",
+     "Places for Act Two"
+    ]
+   ],
+   "post": [
+    [
+     0.3,
+     "room",
+     "Off; notes; out of costume"
+    ]
+   ],
+   "leave": 29.95,
+   "between": [
+    [
+     0.6,
+     "room",
+     "Between the shows: the room"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "crew": 22,
+  "band": 10,
+  "foh": 7,
+  "cast": 20
+ }
+}
