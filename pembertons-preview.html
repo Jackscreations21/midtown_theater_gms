@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Heist at Pemberton's — scenery preview</title>
+<!-- A stand-alone look at assets/pembertons/scenery.js on the real Theatre 2 (assets/midtown-auditorium.glb placed at x +20,
+     as midtown.html places THE SECOND HOUSE, unlit and dimmed as the game draws a house). three.js 0.160 through the same
+     importmap as the game. Serve the repository root over http (python -m http.server) and open /pembertons-preview.html.
+     ?w=1600&h=900&clean=1 gives fixed-size pictures without the controls; window.PREVIEW drives it from a console. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 12px system-ui, sans-serif; color: #ddd; }
+  #ui { position: absolute; left: 8px; top: 8px; background: rgba(10,12,16,0.82); padding: 8px 10px; border-radius: 6px; width: 430px; max-height: calc(100% - 30px); overflow: auto; }
+  #ui button { margin: 2px; padding: 2px 7px; background: #23262d; color: #eee; border: 1px solid #3a3f48; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  #ui button.on { background: #6b4a12; border-color: #c08a2a; }
+  #ui .row { margin: 3px 0; }
+  #ui h4 { margin: 8px 0 2px; font-size: 11px; color: #c9a050; text-transform: uppercase; letter-spacing: 0.06em; }
+  #ui label.sl { display: flex; align-items: center; gap: 6px; }
+  #ui label.sl span { width: 92px; }
+  #ui input[type=range] { width: 200px; }
+  #stat { color: #9ab; font-size: 11px; margin-top: 4px; white-space: pre-wrap; }
+  body.clean #ui { display: none; }
+</style>
+<script src="assets/pembertons/scenery.js"></script>
+</head><body>
+<div id="ui">
+  <h4>Looks</h4><div class="row" id="looks"></div>
+  <label class="sl"><span>look k</span><input id="lk" type="range" min="0" max="1" step="0.01" value="0"><b id="lkv">0</b></label>
+  <h4>Cameras</h4><div class="row" id="cams"></div>
+  <h4>Moving pieces</h4><div id="movers"></div>
+  <div class="row"><button id="trainRun">train: run</button><button id="trainLamp">headlamp</button><button id="flash">flashlight</button><button id="snow">snow</button><label><input id="hall" type="checkbox" checked> theatre</label></div>
+  <h4>Toys</h4><div class="row" id="toys"></div>
+  <div class="row"><button id="check">check()</button></div>
+  <div id="stat"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const q = new URLSearchParams(location.search);
+if (q.has('clean')) document.body.classList.add('clean');
+const W = +(q.get('w') || innerWidth), H = +(q.get('h') || innerHeight);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(q.has('w') ? 1 : Math.min(2, devicePixelRatio));
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(q.get('exp') || 1.0);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x010102);
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+/* ---- Theatre 2: the auditorium scan at x +20 (THE SECOND HOUSE), unlit, dimmed as the game's house is at show time ---- */
+const loader = new GLTFLoader();
+let hall = null;
+const hallDim = +(q.get('hallDim') || 0.22);
+const hallReady = new Promise(res => loader.load('assets/midtown-auditorium.glb', g => {
+  hall = g.scene; hall.position.set(20, 0, 0); scene.add(hall);
+  hall.traverse(o => { if (!o.isMesh) return; const s = o.material; const m = new THREE.MeshBasicMaterial({ map: s.map || null, side: THREE.DoubleSide, color: (s.map ? new THREE.Color(1, 1, 1) : s.color.clone()).multiplyScalar(hallDim) }); o.material = m; });
+  res(hall);
+}, undefined, () => { console.warn('no auditorium GLB'); res(null); }));
+
+/* ---- the set, wired as midtown.html will ---- */
+const api = window.PEMBERTONS_SCENERY.build(THREE, { gltfLoader: loader, renderer, verbose: true });
+scene.add(api.group);
+api.snowScale(H / (2 * Math.tan(camera.fov * Math.PI / 360)));
+
+/* ---- cameras (world) ---- */
+const S = (x, y, z) => [20 + x, 0.8 + y, 2.3 + z];
+const CAMS = {
+  seat:      { p: [20, 2.3, -8.5], t: [20, 2.2, 5.0], f: 45 },
+  frontRow:  { p: [21.2, 1.12, -2.0], t: [20, 2.0, 5.0], f: 58 },
+  backRow:   { p: [18.5, 3.9, -14.0], t: [20, 2.2, 5.0], f: 34 },
+  sideSeat:  { p: [13.5, 2.0, -6.0], t: [20.5, 2.0, 5.0], f: 45 },
+  bear:      { p: S(0.6, 1.9, -1.2), t: S(2.4, 1.9, 3.0), f: 52 },
+  grotto:    { p: S(0.3, 1.7, 0.4), t: S(-0.1, 1.6, 4.6), f: 55 },
+  floorSafe: { p: S(0.9, 1.8, 1.9), t: S(-0.2, 0.3, 3.9), f: 50 },
+  safe:      { p: S(-1.9, 1.3, 3.1), t: S(-2.85, 0.6, 5.7), f: 45 },
+  shelvesSL: { p: S(-1.0, 1.6, 0.3), t: S(-3.7, 1.4, 1.6), f: 50 },
+  shelvesSR: { p: S(1.1, 1.5, -0.3), t: S(3.8, 1.3, 1.1), f: 50 },
+  mannequins:{ p: S(-0.6, 1.5, 0.0), t: S(-2.4, 1.1, 2.1), f: 48 },
+  counter:   { p: S(1.0, 1.6, -1.0), t: S(2.6, 0.9, 0.9), f: 50 },
+  elevator:  { p: S(1.2, 1.6, 2.4), t: S(2.9, 1.8, 5.2), f: 50 },
+  train:     { p: S(1.5, 0.75, -2.0), t: S(3.6, 0.5, -1.6), f: 55 },
+  overview:  { p: [20, 9.0, -9.0], t: [20, 0.8, 4.0], f: 45 },
+};
+function cam(name) {
+  const c = CAMS[name]; camera.position.set(...c.p); controls.target.set(...c.t); camera.fov = c.f; camera.updateProjectionMatrix(); controls.update();
+  api.snowScale(H / (2 * Math.tan(camera.fov * Math.PI / 360)));
+  document.querySelectorAll('#cams button').forEach(b => b.classList.toggle('on', b.textContent === name));
+}
+
+/* ---- UI ---- */
+let curLook = 'open';
+const lk = document.getElementById('lk'), lkv = document.getElementById('lkv');
+const looksEl = document.getElementById('looks');
+api.lookNames.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { curLook = n; api.look(n, +lk.value); mark(); }; looksEl.appendChild(b); });
+function mark() { document.querySelectorAll('#looks button').forEach(b => b.classList.toggle('on', b.textContent === curLook)); }
+lk.oninput = () => { lkv.textContent = lk.value; api.look(curLook, +lk.value); };
+Object.keys(CAMS).forEach(n => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => cam(n); document.getElementById('cams').appendChild(b); });
+const MOVERS = [['train', 0, 1], ['bearHead', 0, 1], ['officeDoor', 0, 1], ['safeDoor', 0, 1], ['throne', 0, 1], ['rug', 0, 1], ['floorSafe', 0, 1], ['elevator', 0, 1], ['floorDial', 0, 4],
+  ['toyChest', 0, 1], ['toysBow', 0, 1], ['parcels', 0, 1], ['gladysRibbon', 0, 1], ['clock', 0, 12],
+  ['m:soldiers', -1, 1], ['m:jack', 0, 1], ['m:horse', -1, 1], ['m:carousel', 0, 1], ['m:dance', 0, 1]];
+const mv = document.getElementById('movers');
+MOVERS.forEach(([n, a, b]) => {
+  const l = document.createElement('label'); l.className = 'sl'; l.innerHTML = `<span>${n}</span><input type="range" min="${a}" max="${b}" step="0.005" value="${n === 'floorDial' ? 4 : n === 'clock' ? 9 : 0}"><b></b>`;
+  const r = l.querySelector('input'), v = l.querySelector('b');
+  r.oninput = () => { v.textContent = (+r.value).toFixed(2); if (n.startsWith('m:')) api.toyMotion(n.slice(2), +r.value); else api[n](+r.value); };
+  mv.appendChild(l);
+});
+const toysEl = document.getElementById('toys');
+api.toyNames.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); api.toy(n, on); }; toysEl.appendChild(b); });
+const all = document.createElement('button'); all.textContent = 'ALL'; all.onclick = () => { const on = !all.classList.contains('on'); all.classList.toggle('on', on); api.toysAll(on ? 1 : 0); document.querySelectorAll('#toys button').forEach(b => b.classList.toggle('on', on)); }; toysEl.appendChild(all);
+let running = false, trainT = 0, flashOn = false, snowOn = true, lampOn = false;
+document.getElementById('trainRun').onclick = e => { running = !running; e.target.classList.toggle('on', running); };
+document.getElementById('trainLamp').onclick = e => { lampOn = !lampOn; e.target.classList.toggle('on', lampOn); api.trainOn(lampOn); };
+document.getElementById('flash').onclick = e => { flashOn = !flashOn; e.target.classList.toggle('on', flashOn); api.flashlight(S(-3.45, 1.45, 3.55), S(-2.75, 0.9, 5.05), flashOn); };
+document.getElementById('snow').onclick = e => { snowOn = !snowOn; e.target.classList.toggle('on', snowOn); api.snow(snowOn); };
+document.getElementById('hall').onchange = e => { if (hall) hall.visible = e.target.checked; };
+document.getElementById('check').onclick = () => { const r = api.check(); document.getElementById('stat').textContent = JSON.stringify(r, null, 1).slice(0, 2400); console.log(r); };
+
+/* ---- loop (time off the frame's dt; nothing here uses setTimeout) ---- */
+let last = performance.now(), frames = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; frames++;
+  if (running) { trainT = (trainT + dt * 0.55 / api.trainLength) % 1; api.train(trainT); }
+  api.tick(dt);
+  controls.update(); renderer.render(scene, camera);
+  if (frames % 30 === 0 && !document.body.classList.contains('clean')) { const s = api.stats(); document.getElementById('stat').textContent = `tris ${s.triangles}  draws ${s.draws} (renderer ${renderer.info.render.calls})  textures ${s.textures} (~${s.textureMB} MB)`; }
+  requestAnimationFrame(loop);
+}
+cam(q.get('cam') || 'seat'); api.look('open', 0); mark(); requestAnimationFrame(loop);
+
+/* ---- for scripts: a deterministic picture ---- */
+window.PREVIEW = {
+  THREE, scene, renderer, camera, api, CAMS, controls, cam, S, hallReady,
+  ready: Promise.all([hallReady, api.ready]),
+  shot(camName, opt = {}) {
+    if (camName) cam(camName);
+    if (opt.cam) { camera.position.set(...opt.cam.p); controls.target.set(...opt.cam.t); camera.fov = opt.cam.f || 50; camera.updateProjectionMatrix(); controls.update(); api.snowScale(H / (2 * Math.tan(camera.fov * Math.PI / 360))); }
+    if (opt.setup) opt.setup(api);
+    for (let i = 0; i < (opt.steps || 4); i++) api.tick(opt.dt || 0.05);
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/png');
+  },
+};
+</script></body></html>
