@@ -3029,3 +3029,18 @@ include the place a failure would show — the corridor behind the house, not on
   stick is a fresh-profile headless Chrome with `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist` at 60 Hz (perf-load.py) or
   uncapped (perf-walk.py). A fresh profile is a cold Chrome shader cache, but the NVIDIA driver's own cache (DXCache) is shared, so
   a real first visit on another machine compiles slower than measured here.
+- **A program is keyed by the light state of the scene it is drawn in, even for a shader that uses no lights.** The full-frame
+  passes (THE HEADROOM's, THE GLOW's) draw in scenes of their own with no lights; warmed in the lit scratch scene they were other
+  programs (numSpotLights 15 vs 0, shadows on vs off), and 7 compiled the first time the Van Wezel was seen from Broadway. Warm a
+  pass in a lightless scene, for each target kind it draws into (canvas: srgb; a plain render target: srgb-linear).
+- **The warm-up skipped sprites, and the pools' depth pass draws sprites, points and lines in their OWN material into its linear
+  target** (meshes get an albedo stand-in): the stage's worklight heads and the house's snow, 9 programs on that first look.
+  Find such things with a walk: `tools/perf-walk.py` puts the camera on every walkable spot, four facings, and records the first
+  frames there (`arrive`) apart from the steady ones; then diff `renderer.info.programs` around the worst spot and find the
+  objects by `renderer.properties.get(material).programs`.
+- **Theatre 2's show loads when the camera is first in Theatre 2, and a view button's tween counts.** Pressing "Van Wezel" from
+  the start view flies the camera through Theatre 2's box; that built The Heist's set (413 objects) and compiled 55 programs in the
+  frames of the flight (measured after merging main, 2026-12-21: the Van Wezel button pressed at once, 27 frames over 100 ms, worst
+  0.6–1.7 s). The walk sweep found the same on foot at Theatre 2's door (x 12, z −9…−12: 18–30 s on a cold cache, both main and
+  this branch). It is outside THE START-UP's wait; whoever owns THE THEATRE 2 SWITCH: load it behind the loading screen
+  (`MIDTOWN.theatre2.load()` from bootStart) or let the warm-up compile it before it is shown.
