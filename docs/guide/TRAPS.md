@@ -3255,6 +3255,42 @@ include the place a failure would show — the corridor behind the house, not on
   back; house 1's tick treats any change of the offset it did not make as a skip and lands again. The check sets `H1E.lastOff`
   (and the wall time) after putting the clock back, or the next frame lands once more.
 
+## From the second load pass (2026-12-21; the owner: "Make the page load faster (it takes about 9 seconds)")
+
+- **A `<link rel="modulepreload">` before the import map makes the map too late, and the page dies.** Preloading
+  `three/addons/…` (which import the bare `three`) in the head: "Failed to resolve module specifier 'three'", nothing runs.
+  Module preloads go AFTER `<script type="importmap">`; plain `rel=preload as=fetch` (the GLBs) can go anywhere.
+- **A fetch that takes over a `<link rel=preload>` gets no resource-timing entry of its own.** THE START-UP's in-flight counter
+  (MT_LOADS) ended a fetch at its `fetch` entry, so the three preloaded halls stayed "in flight" and the loader held its full
+  75 s. The preload's own entry (`initiatorType 'link'`) is the end; a fetch whose preload is already in is not counted.
+- **Resizing the canvas while the graphics card is busy blocks the main thread.** The header grows a row or two while the
+  page is built, and each growth resized the canvas: a new drawing buffer, and the main thread waiting on the GPU's queue
+  (0.4 s and 1.4 s, measured). Behind the loading screen the canvas now keeps its first size and takes its real one as it goes.
+- **A frame drawn while the warm-up's programs are still linking waits for them.** three asks every new program's info log at
+  its first use (`checkShaderErrors`), and that call blocks until the link is done: 1.25 s of the load was
+  `getProgramInfoLog`. Draw nothing behind the loader while `renderer.info.programs` has one not `isReady()`.
+- **Raycaster.intersectObjects against a merged hall model tests every triangle of every mesh whose box the ray meets** (the
+  Van Wezel's model is ~57 big meshes): ~5 ms a ray, and the pit guards cast ~160 straight down (0.8 s of the load). For many
+  parallel downward rays at static meshes, `fastDown(list)` files the triangles by x/z once and uses three's own
+  `Ray.intersectTriangle` in each mesh's frame — the same hits, in three's order (hash-compared: every geometry identical).
+- **An image texture is decoded where it is first uploaded.** An HTMLImageElement given to a texture as it loads is decoded
+  inside `texImage2D`, on the main thread, in a frame; `await img.decode()` first (off the thread), then hand it over.
+- **Shrinking a texture at load costs its full-size decode and a canvas resample on the main thread** — the Understudy's 65 MB
+  of 1k/2k maps drawn down to 256–1024 px. `tools/presize-textures.py` writes them at the size used (and keys them by that
+  size, so a changed size falls back to the runtime shrink); the page's transfer halved, 131 → 66 MB.
+- **Building more before `ready` made the load LONGER.** The Understudy's set built before the 'Compiling…' step (so its files
+  were asked for sooner) put its programs into that step's `compileAsync`, which waits for every one: `ready` came ~5 s later
+  and the loader went at ~19 s instead of ~14.5 (interleaved A/B). Built at its first frame, its programs are compiled by the
+  warm-up while the engines start. Measure a reordering; do not reason it.
+- **Theatre 2 now loads on ARRIVING, not on passing through**: the camera in Theatre 2 for T2_LOAD.dwell s with no view's
+  flight under way (the Van Wezel button's flight crosses its box; the previous round's note). Its show is still not loaded
+  behind the loading screen; that is the next step if a walk in at once still freezes.
+- **Measuring tools:** Chrome's debugging port listens on 127.0.0.1 or on [::1], run to run (perf-load.py tries both). A pixel
+  comparison of two loads needs the same instant: freeze `Date.now` / `performance.now`, then `MIDTOWN.clock.realNow(t)` and
+  draw (main against main is the noise floor: the fps readout, the clock line, anything driven by frame dt). Do not edit a file
+  the measuring server is serving while a run is going — measure a frozen copy (`midtown-cand.html`).
+- **Python on Windows writes `\n` as CRLF in text mode.** A whole-file rewrite of midtown.html with `open(p, 'w')` turned every
+  line ending; git's `eol=lf` hid it in the commit, but pass `newline='\n'`.
 ## From house 1's day (2026-12-21; J9 and J10 of "Hamilton alongside": Hamilton's crew and company through the day)
 
 - **The wings of house 1 are 0.5 m wide and the towers stand at chest height.** Between the set's side (x ±8.65) and the fly
