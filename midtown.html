@@ -9722,18 +9722,19 @@ function danceApply(a, p, g) {
 // a foot near the floor is held where and as it went down until it lifts; between two holds it steps, lifted clear, from the one
 // place to the next; a foot the move raises high (a kick) is the move's. The legs reach those places by their IK.
 const DPL = { q: new THREE.Quaternion(), qp: new THREE.Quaternion(), qx: new THREE.Quaternion(), qy: new THREE.Quaternion(), qt: new THREE.Quaternion(), qs: new THREE.Quaternion(), qf: new THREE.Quaternion(), qn: new THREE.Quaternion(), e: new THREE.Euler(),
-  a: new THREE.Vector3(), b: new THREE.Vector3(), hip: new THREE.Vector3(), up: 0.03, fade: 0.03 };   // (a foot within 3 cm of its rest height is a foot on the floor)
+  a: new THREE.Vector3(), b: new THREE.Vector3(), hip: new THREE.Vector3(), up: 0.03, fade: 0.03, maxN: 1200 };   // (a foot within 3 cm of its rest height is a foot on the floor)
 // a move's feet through it, sampled at 30 Hz once per entry (pure: the move alone): each foot's ankle with the hips at rest in her
 // body's frame, whether it is down, and where it went down (a foot stays where it went down until it lifts)
-const DPL_TRACKS = new WeakMap(), DPL_V = new Float64Array(DV_N);
+const DPL_TRACKS = new WeakMap(), DPL_V = new Float64Array(DV_N), DPL_STUB = Object.freeze({ x: 0, y: 0, z: 0, yaw: 0, speed: 0, dist: 0, T: 0, visible: true, turn: 0, turnK: 1 });
 function danceFeetTrack(e, o) {
-  let c = DPL_TRACKS.get(e); if (c) return c;
-  const t0 = e.T0, n = Math.max(2, Math.ceil((e.T1 + (e.bout || 0) - t0) * 30) + 1), R = lifeRest();
+  let c = DPL_TRACKS.get(e); if (c !== undefined) return c;
+  const tb = performance.now(), t0 = e.T0, n = Math.max(2, Math.ceil((e.T1 + (e.bout || 0) - t0) * 30) + 1), R = lifeRest();
+  if (!(n <= DPL.maxN)) { DPL_TRACKS.set(e, null); return null; }   // (a move held for minutes — a scene's idle — is left as it is: its track alone froze the page half a second)
   const pin = { L: new Float32Array(n * 3), R: new Float32Array(n * 3) }, rot = { L: new Float32Array(n * 4), R: new Float32Array(n * 4) }, wt = { L: new Float32Array(n), R: new Float32Array(n) };
   const raw = { L: new Float32Array(n * 3), R: new Float32Array(n * 3) }, rq = { L: new Float32Array(n * 4), R: new Float32Array(n * 4) }, dn = { L: new Uint8Array(n), R: new Uint8Array(n) };
   const p0 = o.p;
   for (let i = 0; i < n; i++) {
-    if (e.mate && o.a && o.a.c) o.p = actPose(o.a, t0 + i / 30);   // (a pair's move reads where she is: her own pose at that moment, not now's)
+    o.p = e.mate && o.a && o.a.c ? Object.assign(actPose(o.a, t0 + i / 30), { T: t0 + i / 30 }) : Object.assign({}, DPL_STUB, { T: t0 + i / 30 });   // (a pair's move reads where she is: her own pose at that moment, not now's; any other move a still stand-in — the track is the same whenever it is made, and costs no floor rays)
     danceEval(e, t0 + i / 30, o, DPL_V);
     for (const sd of ['L', 'R']) { const r = dancePlantAnkle(DPL_V, sd); r.a.toArray(raw[sd], i * 3); r.qn.toArray(rq[sd], i * 4); dn[sd][i] = r.down > 0.5 ? 1 : 0; }
   }
@@ -9771,7 +9772,20 @@ function danceFeetTrack(e, o) {
       i = j;
     }
   }
-  c = { t0, n, pin, rot, wt }; DPL_TRACKS.set(e, c); return c;
+  c = { t0, n, pin, rot, wt }; DPL_TRACKS.set(e, c);
+  DPL.builds = (DPL.builds || 0) + 1; DPL.samples = (DPL.samples || 0) + n; const ms = performance.now() - tb; DPL.ms = (DPL.ms || 0) + ms; DPL.maxMs = Math.max(DPL.maxMs || 0, ms);
+  return c;
+}
+// every move's feet track made ahead in idle time (a track costs ~3 µs a sample, up to ~10 ms a move; a seek into a number met two
+// dozen at once: a half-second freeze). Not the show's clock: it only fills DPL_TRACKS before a pose asks for one.
+function dancePlantWarm() {
+  if (!UND_CLIPS.on || DPL.warmQ) return;
+  const Q = DPL.warmQ = [];
+  for (const a of ACT.actors) { if (!a.c) a.c = actCompile(a); const dc = a.dc && a.dc.c === a.c && a.dc.bv === BEAT.v && a.dc.mv === ACT.mv ? a.dc : (a.dc = danceCompile(a)); for (const e of dc.L) if (!e.walk && !e.def.seat && !e.lift) Q.push([a, e]); }
+  Q.sort((x, y) => x[1].T0 - y[1].T0);                        // (the evening in order: the top of the show first)
+  const step = dl => { const t0 = performance.now(); while (Q.length && (dl.didTimeout ? performance.now() - t0 < 6 : dl.timeRemaining() > 3)) { const [a, e] = Q.shift(); if (a.obj && a.obj.userData.body) danceFeetTrack(e, { a, p: null, g: a.obj, seed: a.obj.userData.body.userData.seed }); }
+    if (Q.length) (window.requestIdleCallback || (f => requestAnimationFrame(() => f({ didTimeout: true, timeRemaining: () => 0 }))))(step, { timeout: 300 }); else DPL.warmQ = null; };
+  (window.requestIdleCallback || (f => requestAnimationFrame(() => f({ didTimeout: true, timeRemaining: () => 0 }))))(step, { timeout: 300 });
 }
 // where the pose vector's legs put an ankle with the hips at rest (and the body's own offset and turn undone): { a, down 0…1, qn }
 function dancePlantAnkle(V, sd) {
@@ -11498,7 +11512,7 @@ async function actInit() {
   ACT.ready = true;
   actBuildPanel();
   await actLoadFile();
-  if (VW_NATIVE) undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; });   // THE UNDERSTUDY'S COMPANY ON STAGE
+  if (VW_NATIVE) undChoreoLoad().then(() => { ACT.compiledFor = undefined; ACT.dirty = true; requestAnimationFrame(() => requestAnimationFrame(dancePlantWarm)); });   // THE UNDERSTUDY'S COMPANY ON STAGE (and THE PLANTED FEET's tracks made ahead, once the moves are compiled on the new clock)
   smoothWarm();                                              // THE SMOOTH BODY: every look's body made ahead, in idle time
   warmLate();
   ACT.btn.disabled = false; ACT.btn.title = 'Automatic actors: their paths through the show (again to hide the panel)';
