@@ -21,7 +21,7 @@
      Keep-outs kept: the SL stair hole x -9.40..-6.25, z 1.70..6.30 and the worklight walkway x -9.40..-4.30, z 0.65..1.45
      (both offstage of everything here).  Sightlines (set.json): the front row's eye is (0, 0.32, -4.30), the back row's
      (0, 3.10, -16.30); the back row sees about 4.4-4.9 m up any wall behind the arch.
-   THE SET'S OWN FRAME OF PIECES: side walls raked in (x = +-(4.25 - 0.06 z)), back wall z 5.20, ceiling 4.98 over the deck,
+   THE SET'S OWN FRAME OF PIECES: side walls raked in (x = +-(4.25 - 0.11 z)), back wall z 5.20, ceiling 4.98 over the deck,
    the office (UL) and the elevator car (UR) behind the back wall to z 6.45 (the ceiling stays under the venue's hanging iron, 5.10), the train's hidden return in the wings.
 
    TIME: nothing here uses setTimeout or a clock.  Every piece is a pure function of the value its setter was given; the
@@ -45,7 +45,7 @@ var STAGE = {
   stageDoors: { x: [-1.0, 1.0], height: 3.40, z: 6.60 },
   lifts: { front: { x: [-3.0, 3.0], z: [0.30, 2.70] }, back: { x: [-2.5, 2.5], z: [3.60, 6.00] } },
   frontRowEye: [0, 0.32, -4.30], backRowEye: [0, 3.10, -16.30],
-  set: { backWallZ: 5.20, ceilingY: 4.98, sideWall: '+-(4.25 - 0.06 z)', alcoveBackZ: 6.45 },
+  set: { backWallZ: 5.20, ceilingY: 4.98, sideWall: '+-(4.25 - 0.11 z)', alcoveBackZ: 6.45 },
 };
 
 function build(THREE, opts) {
@@ -697,8 +697,9 @@ function build(THREE, opts) {
   api.lightUniforms = SL;
 
   /* ================================================================ SURFACES */
-  function wallX(z) { return 4.25 - 0.06 * z; }                      // the side walls' face, either side (raked in upstage)
-  var RAKE = Math.atan(0.06);
+  var RK = 0.11;                                                     // the side walls' rake: 0.11 m in for every metre upstage (opens the shelves to the house)
+  function wallX(z) { return 4.25 - RK * z; }                        // the side walls' face, either side (raked in upstage)
+  var RAKE = Math.atan(RK);
   // damask wallpaper: a deep olive ground, a two-tone gold flock medallion on a half-drop, a fine stripe (tiles every 0.53 m)
   var WALLPAPER = proc('wallpaper', [512, 512], function (g, w, h) {
     g.fillStyle = '#34402a'; g.fillRect(0, 0, w, h);
@@ -1020,7 +1021,7 @@ function build(THREE, opts) {
     { id: 'C', side: 1, z0: 0.15, z1: 2.35, train: true },
     { id: 'D', side: 1, z0: 2.45, z1: 4.40 },
   ];
-  var GLOW_SL = lensMat(0xffb070), GLOW_SR = lensMat(0xffb070);
+  var GLOW_SL = lensMat(0xffb070), GLOW_SR = lensMat(0xffb070), SHELF_SR_COL = null;
   var SHELF_CROWN = [[0, 0], [0.02, 0], [0.02, 0.02], [0.05, 0.04], [0.07, 0.08], [0.09, 0.1], [0.09, 0.12], [0, 0.12]];
   var SHELF_SLOTS = [];                                              // every shelf's free run: { unit, bay, level, y, x0, x1 (local), frame }
   function shelfUnit(u) {
@@ -1049,7 +1050,7 @@ function build(THREE, opts) {
         mesh(g, rbox(sw, 0.012, 0.005, 0), 'brass', cx, y - 0.012, SHELF_D / 2 + 0.008);              // the ticket rail
         var gl = mesh(g, plane(sw - 0.02, 0.018), u.side < 0 ? GLOW_SL : GLOW_SR, cx, y - 0.034, SHELF_D / 2 - 0.03, 0.785);
         if (li > 0) {                                                 // the light the strip throws on the shelf below (a soft card)
-          var card = mesh(g, plane(sw - 0.04, 0.26), u.side < 0 ? SHELF_WASH_SL : SHELF_WASH_SR, cx, y - 0.2, -SHELF_D / 2 + 0.03);
+          mesh(g, plane(sw - 0.04, 0.4), u.side < 0 ? SHELF_WASH_SL : SHELF_WASH_SR, cx, y - 0.235, -SHELF_D / 2 + 0.03);
         }
         SHELF_SLOTS.push({ unit: u, bay: b2, level: li, y: y, x0: cx - sw / 2 + 0.03, x1: cx + sw / 2 - 0.03, frame: g, train: u.train && li === 0 });
       }
@@ -1107,7 +1108,7 @@ function build(THREE, opts) {
      built there, nothing blocks the crossover; the train is not drawn while it is out of sight). */
   var RAIL_Y = 0.47, GAUGE = 0.09;
   var TRACK = (function () {
-    function tx(z, s) { return s * (4.0 - 0.06 * z); }
+    function tx(z, s) { return s * (4.0 - RK * z); }
     var C = [
       [tx(2.32, 1), 2.32, 0.3], [tx(-2.3, 1) + 0.0, -2.3, 0.6], [tx(-2.3, -1), -2.3, 0.6], [tx(2.95, -1), 2.95, 0.3],
       [-4.75, 2.95, 0.3], [-4.75, 6.48, 0.4], [4.75, 6.48, 0.4], [4.75, 2.32, 0.3],
@@ -1128,7 +1129,7 @@ function build(THREE, opts) {
       while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid; }
       var t = (s - cum[lo]) / Math.max(1e-6, cum[hi] - cum[lo]); return pts[lo].clone().lerp(pts[hi], t);
     }
-    function hidden(p) { return Math.abs(p.x) > 4.0 - 0.06 * p.z + 0.2 || p.z > 5.3; }   // in a tunnel / in the wings / behind the back wall
+    function hidden(p) { return Math.abs(p.x) > 4.0 - RK * p.z + 0.2 || p.z > 5.3; }   // in a tunnel / in the wings / behind the back wall
     return { L: L, at: at, hidden: hidden };
   })();
   (function buildTrack() {
@@ -1484,7 +1485,7 @@ function build(THREE, opts) {
     };
   }
   (function buildBear() {
-    var g = grp(SET, 'bear', 2.55, 0, 3.05, Math.PI + 18 * DEG); BEAR.group = g;
+    var g = grp(SET, 'bear', 2.4, 0, 3.05, Math.PI + 18 * DEG); BEAR.group = g;
     var body = mesh(g, sdfMesh(bearBodyF, [-1.25, 0, -0.85, 1.25, 2.3, 1.35], 0.066, bearColour('body'), 0.22), 'teddy');
     body.name = 'bear body';
     mesh(g, cyl(0.29, 0.29, 0.02, 24), 'darkInside', 0, 1.9, -0.04);  // inside the neck: dark
@@ -2359,7 +2360,7 @@ function build(THREE, opts) {
     LIFTP.bulb = lamp('liftBulb', { color: 0xff2010, mats: [bm], glows: [bg], off: 0x401010 });
     LIFTP.car = lamp('liftCar', { color: 0xffe0b0, mats: [LIFTP.carLight], off: 0x101010 });
     // the call buttons and the time lock's brass plate (Marge reads it), on the wall to stage right of the doors
-    var cp = grp(SET, 'call panel', LIFT.x + LIFT.w / 2 + 0.36, 0, BW - 0.012);
+    var cp = grp(SET, 'call panel', LIFT.x + LIFT.w / 2 + 0.3, 0, BW - 0.012);
     mesh(cp, rbox(0.12, 0.26, 0.015, 0.004), 'brass', 0, 1.1, 0);
     mesh(cp, cyl(0.022, 0.022, 0.02, 14), 'whitePaint', 0, 1.15, -0.01, Math.PI / 2); mesh(cp, cyl(0.022, 0.022, 0.02, 14), 'whitePaint', 0, 1.05, -0.01, Math.PI / 2);
     mesh(cp, rbox(0.22, 0.15, 0.01, 0.003), 'brass', 0, 1.45, 0);
@@ -2452,7 +2453,7 @@ function build(THREE, opts) {
     });
     lamp('night', { color: 0x4060ff, mats: [nm], glows: ng, off: 0x6a7080 });
     lamp('grottoWindows', { color: 0xffc070, mats: [GROTTO_WIN], off: 0x2a2014 });
-    lamp('shelves', { color: 0xffb070, mats: [GLOW_SL, GLOW_SR], off: 0x1a140e, extra: function (k, c) { SHELF_WASH_SL.color.copy(c).multiplyScalar(0.8 * k); SHELF_WASH_SR.color.copy(c).multiplyScalar(0.8 * k); } });
+    lamp('shelves', { color: 0xffb070, mats: [GLOW_SL, GLOW_SR], off: 0x1a140e, extra: function (k, c) { var c2 = SHELF_SR_COL || c; SHELF_WASH_SL.color.copy(c).multiplyScalar(0.9 * k); SHELF_WASH_SR.color.copy(c2).multiplyScalar(0.9 * k); if (SHELF_SR_COL) GLOW_SR.color.copy(c2).multiplyScalar(0.35 + 1.3 * k); } });
     lamp('robots', { color: 0xff5030, mats: [INST.robot.meshes[1].material], off: 0x401a10 });
   })();
 
@@ -2470,7 +2471,7 @@ function build(THREE, opts) {
     ];
     return defs.map(function (paint, i) { var c = cnv(256, 256); paint(c.getContext('2d'), 256); var t = ctex(c, true, true); t.repeat.set(1 / 0.3, 1 / 0.3); return std('paper' + i, { map: t, roughness: i === 3 || i === 4 ? 0.3 : 0.55, metalness: i === 3 || i === 4 ? 0.55 : 0.0, envMapIntensity: 0.8 }); });
   })();
-  var COUNTER = { x: 2.55, z: 0.85, ry: Math.PI + 8 * DEG, L: 2.3, D: 0.62, H: 0.95 };
+  var COUNTER = { x: 2.42, z: 0.85, ry: Math.PI + 8 * DEG, L: 2.3, D: 0.62, H: 0.95 };
   (function () {
     var g = grp(SET, 'wrap counter', COUNTER.x, 0, COUNTER.z, COUNTER.ry), L = COUNTER.L, D = COUNTER.D, H = COUNTER.H;
     mesh(g, rbox(L - 0.04, 0.1, D - 0.1, 0.01), 'walnutDark', 0, 0.05, -0.02);
@@ -2644,11 +2645,11 @@ function build(THREE, opts) {
     alive: function () {
       var o = base();
       for (var i = 0; i < 9; i++) o.L[i] = [0xffb070, 0.45];
-      o.L[9] = [0xff4aa8, 1.15]; o.L[10] = [0x5a6aff, 1.25]; o.L[11] = [0x7a40ff, 0.9]; o.L[12] = [0x7a40ff, 0.9]; o.L[13] = [0xb040ff, 1.3]; o.L[14] = [AMBER, 1.5];
+      o.L[9] = [0xff4aa8, 1.35]; o.L[10] = [0x5a6aff, 1.45]; o.L[11] = [0x7a40ff, 0.9]; o.L[12] = [0x7a40ff, 0.9]; o.L[13] = [0xb040ff, 1.3]; o.L[14] = [AMBER, 1.5];
       o.L[20] = [0xff30b0, 4.2]; o.L[21] = [0x20c8ff, 4.2]; o.L[22] = [0xffa040, 2.2];
       o.amb = [0x3a1c50, 0x120820]; o.env = [0xc090ff, 0.7];
       o.lamps = { bank1: 0.45, bank2: 0.45, bank3: 0.45, night: 0.6, exit: 1, tree: 1, star: 1, grottoWindows: 1, shelves: 1 };
-      o.cols = { shelves: 0xff50c0, bank1: 0xffb070, bank2: 0xffb070, bank3: 0xffb070 };
+      o.cols = { shelves: 0xff50c0, shelvesSR: 0x30d0ff, bank1: 0xffb070, bank2: 0xffb070, bank3: 0xffb070 };
       o.sky = { top: 0x120630, mid: 0x3a1460, low: 0x7a2a8a, glow: 0xc04a9a, win: 0xffc870, sun: 0 };
       o.toys = 1; o.glow = 0.55; o.chase = 1; o.shafts = [0xa040ff, 0.4]; return o;
     },
@@ -2657,10 +2658,11 @@ function build(THREE, opts) {
       function mix3(c0, c1, c2) { return C(c0).lerp(C(c1), smooth(a)).lerp(C(c2), smooth(b)); }
       o.sky = { top: mix3(0x060c24, 0x5a3a8a, 0x6a9ad8), mid: mix3(0x101c44, 0xd0607a, 0xf8a850), low: mix3(0x2a3058, 0xff8a70, 0xffc050), glow: mix3(0x4a3c52, 0xff8a60, 0xffd070), win: C(0xffc070), sun: smooth(b) };
       o.L[13] = [mix3(MOON, 0xff9a9a, 0xffd08a), lerp(0.85, 1.3, a) + 1.3 * smooth(b)];
-      o.L[9] = [mix3(0x6a80ff, 0xffa0a0, 0xffe0b0), 0.2 + 0.25 * a + 0.75 * smooth(b)]; o.L[10] = [mix3(0x7a8cff, 0xffb0a0, 0xffd8a8), 0.18 + 0.25 * a + 0.7 * smooth(b)];
+      o.L[9] = [mix3(0x6a80ff, 0xffa0a0, 0xffe0b0), 0.3 + 0.25 * a + 1.05 * smooth(b)]; o.L[10] = [mix3(0x7a8cff, 0xffb0a0, 0xffd8a8), 0.28 + 0.25 * a + 1.0 * smooth(b)];
+      for (var pi = 0; pi < 9; pi++) o.L[pi] = [0xffd8a0, 0.0];
       o.L[11] = [NIGHT_BLUE, 1.5 * (1 - smooth(seg01(k, 0.1, 0.6)))]; o.L[12] = o.L[11];
       o.L[14] = [AMBER, 1.0 - 0.4 * smooth(b)];
-      o.amb = [mix3(0x10183a, 0x4a2a40, 0x8a6a44), mix3(0x05060c, 0x1a0e14, 0x3a2a18)]; o.env = [mix3(0x5068c0, 0xffa0a0, 0xffe0b0), 0.35 + 0.65 * k];
+      o.amb = [mix3(0x18244a, 0x5a3448, 0xa8804c), mix3(0x070810, 0x1e1018, 0x44301a)]; o.env = [mix3(0x5068c0, 0xffa0a0, 0xffe0b0), 0.35 + 0.65 * k];
       o.lamps = { night: 1 - smooth(seg01(k, 0.1, 0.6)), exit: 1, tree: 1, star: 1, grottoWindows: 0.6, shelves: 0.3 * smooth(b) };
       o.toys = 0.4 * smooth(b); o.shafts = [mix3(0x6a86ff, 0xff90a0, 0xffc060), 0.35 + 0.25 * a + 0.9 * smooth(b)]; return o;
     },
@@ -2744,6 +2746,7 @@ function build(THREE, opts) {
     SL.uSlEnv.value.copy(cval(L.env[0]).multiplyScalar(L.env[1]));
     ['top', 'mid', 'low', 'glow', 'win'].forEach(function (q) { SKY[q].copy(cval(L.sky[q])); }); skyU.uSun.value = L.sky.sun || 0;
     snowU.uCol.value.copy(SKY.low).lerp(new THREE.Color(1, 1, 1), 0.55).multiplyScalar(0.9);
+    SHELF_SR_COL = L.cols && L.cols.shelvesSR ? cval(L.cols.shelvesSR) : null;
     var offK = cval(L.amb[0]).multiplyScalar(1.3).add(cval(L.env[0]).multiplyScalar(L.env[1] * 0.08));
     ['bank1', 'bank2', 'bank3'].forEach(function (id) { lamps[id].off.copy(offK).addScalar(0.012); });
     ['bank1', 'bank2', 'bank3', 'night', 'exit', 'tree', 'grottoWindows', 'shelves'].forEach(function (id) { lamps[id].set(L.lamps[id] || 0, (L.cols && L.cols[id]) || lamps[id].home); });
@@ -2825,8 +2828,6 @@ function build(THREE, opts) {
     return api;
   };
   api.update = function () { applyAll(); return api; };
-  api._flash = FLASH;
-  api._debug = function () { return { FL: FL, beam: { visible: FLASH.beam.visible, pos: FLASH.beam.position.toArray(), scale: FLASH.beam.scale.toArray(), opacity: FLASH.beam.material.opacity, parent: FLASH.beam.parent && FLASH.beam.parent.name }, slot17: SL.uSlCol.value[17].toArray().concat(SL.uSlPos.value[17].toArray()) }; };
 
   /* ---------------------------------------------------------------- PLACES (world coordinates), AISLES, COLLISION */
   function local(g, x, y, z) { g.updateMatrixWorld(true); return new V3(x, y, z).applyMatrix4(g.matrixWorld); }
@@ -2864,9 +2865,9 @@ function build(THREE, opts) {
     place('office-glass', stageP(OFFICE.x + 0.2, 0, BW - 0.4), 180, 'at the office door, a hand flat on the frosted glass (Walter)');
     place('elevator-door', stageP(LIFT.x, 0, BW - 0.45), 180, 'at the elevator doors');
     for (var e = 0; e < 5; e++) place('elevator-inside-' + (e + 1), stageP(LIFT.x - 0.4 + (e % 3) * 0.4, 0, BW + WT + 0.35 + Math.floor(e / 3) * 0.4), 0, 'inside the car, facing out');
-    place('elevator-plate', stageP(LIFT.x + LIFT.w / 2 + 0.36, 0, BW - 0.45), 180, 'reading the brass time-lock plate (Marge)');
+    place('elevator-plate', stageP(LIFT.x + LIFT.w / 2 + 0.3, 0, BW - 0.45), 180, 'reading the brass time-lock plate (Marge)');
     place('time-clock', stageP(wallX(4.92) - 0.45, 0, 4.92), -90, 'at the time clock, punching out (Walter)');
-    place('key-hook', stageP(LIFT.x + LIFT.w / 2 + 0.36, 0, BW - 0.4), 180, 'hanging the keys on the hook');
+    place('key-hook', stageP(LIFT.x + LIFT.w / 2 + 0.3, 0, BW - 0.4), 180, 'hanging the keys on the hook');
     place('stairwell-door', stageP(-wallX(3.58) + 0.45, 0, 3.58), -90, 'just inside the stairwell door (Walter enters here; the fire exit)');
     place('window-measure', stageP(-3.3, 0, BW - 0.35), 180, 'at the up-left window, measuring it with a ribbon (the sill is 3.1 up)');
     place('mailbox', stageP(-1.6, GROTTO.top, 3.75), 160, "looking in Santa's mailbox (Fitch)");
@@ -2883,16 +2884,16 @@ function build(THREE, opts) {
   // the floor the cast may walk (rectangles in world x/z) and what nobody walks through (boxes, world)
   function rectW(x0, z0, x1, z1) { var a = toWorld(x0, 0, z0), b = toWorld(x1, 0, z1); return { x: [Math.min(a.x, b.x), Math.max(a.x, b.x)], z: [Math.min(a.z, b.z), Math.max(a.z, b.z)] }; }
   api.aisles = {
-    'downstage cross (apron, upstage of the train)': rectW(-3.9, -2.0, 3.9, -0.3),
+    'downstage cross (apron, upstage of the train, between the blocks and the easel)': rectW(-3.05, -2.0, 2.75, -0.3),
     'centre (clear to the grotto)': rectW(-0.6, -0.3, 0.9, 2.85),
-    'stage-left floor (downstage of the mannequins)': rectW(-3.6, -1.95, -0.6, 0.3),
+    'stage-left floor (downstage of the mannequins)': rectW(-3.1, -0.3, -0.6, 0.3),
     'stage-left centre (between the mannequins and the chest)': rectW(-1.9, 0.3, -0.6, 1.9),
     'stage-left lane to the stairwell door and the office': rectW(-3.65, 1.65, -2.3, 5.05),
     'stage-right lane (counter to the bear)': rectW(0.9, 1.3, 2.0, 2.0),
     'up-right to the elevator and the time clock': rectW(2.15, 4.15, 3.75, 5.05),
     'the grotto platform (0.20 up: a step)': rectW(-2.2, 2.95, 2.05, 4.6),
   };
-  function obox(name, g, cx, cy, cz, w, h, d) { g.updateMatrixWorld(true); var c = new V3(cx, cy, cz).applyMatrix4(g.matrixWorld), dir = new V3(1, 0, 0).transformDirection(g.matrixWorld); return { name: name, center: [+c.x.toFixed(3), +c.y.toFixed(3), +c.z.toFixed(3)], size: [w, h, d], rotY: +(Math.atan2(-dir.z, dir.x) / DEG).toFixed(1) }; }
+  function obox(name, g, cx, cy, cz, w, h, d, ry) { g.updateMatrixWorld(true); var c = new V3(cx, cy, cz).applyMatrix4(g.matrixWorld), dir = new V3(1, 0, 0).transformDirection(g.matrixWorld); return { name: name, center: [+c.x.toFixed(3), +c.y.toFixed(3), +c.z.toFixed(3)], size: [+w.toFixed(3), +h.toFixed(3), +d.toFixed(3)], rotY: +((Math.atan2(-dir.z, dir.x) + (ry || 0)) / DEG).toFixed(1) }; }
   api.collision = function () {
     var out = [];
     UNITS.forEach(function (u) { out.push(obox('shelves ' + u.id, u.group, 0, SHELF_H / 2, 0, u.len, SHELF_H, SHELF_D)); });
@@ -2909,8 +2910,8 @@ function build(THREE, opts) {
     out.push(obox('throne (where it is now)', THRONE.group, 0, 0.9, 0, 0.95, 1.8, 0.75));
     out.push(obox('train trestle (apron front, knee height)', SET, 0, 0.25, -2.3, 8.5, 0.5, 0.3));
     [-1, 1].forEach(function (s) { out.push(obox('train trestle (apron side)', SET, s * 4.08, 0.25, -1.0, 0.3, 0.5, 2.4)); });
-    out.push(obox('back wall', SET, 0, 2.6, BW + WT / 2, 7.9, 5.2, WT));
-    [-1, 1].forEach(function (s) { out.push(obox(s < 0 ? 'stage-left wall' : 'stage-right wall', SET, s * (wallX(2.66) + 0.075), 2.6, 2.66, 0.15, 5.2, 5.1)); });
+    out.push(obox('back wall', SET, 0, 2.6, BW + WT / 2, 2 * wallX(BW), 5.2, WT));
+    [-1, 1].forEach(function (s) { out.push(obox(s < 0 ? 'stage-left wall' : 'stage-right wall', SET, s * (wallX(2.66) + 0.075), 2.6, 2.66, 0.15, 5.2, 5.1 / Math.cos(RAKE), -s * RAKE)); });
     out.push(obox('safe', OFF.safe, 0, 0.5, 0, 0.8, 1.0, 0.7));
     if ((api.values.floorSafe || 0) > 0.05) out.push(obox('floor safe, open (the hole)', SET, FS.x, 0.1, FS.z, FS.w, 0.2, FS.w));
     if ((api.values.officeDoor || 0) < 0.6) out.push(obox('office door (shut)', SET, OFFICE.x, 1.1, BW + 0.02, OFFICE.w, 2.25, 0.06));
