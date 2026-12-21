@@ -2795,3 +2795,16 @@ include the place a failure would show — the corridor behind the house, not on
 - **The first ~20 s after the page is up still freeze by themselves** (about 12 s in frames over 200 ms on a cold cache,
   nothing pressed): `compileAsync` does not keep the first compiles off the frame under ANGLE/D3D11. Open.
 
+## From the closing songs (2026-12-20; the owner: "add those in now")
+
+- **A slow frame is "hidden time" to `undCatchUp`.** A seek into the last item followed by Play made one long frame; the
+  catch-up walked the owed ~1.6 s, crossed the Sarajevo hold point inside the walk and put the rest (0.74 s) into the song, so
+  on a first, cold start the finale began 0.74 s in. That is the design (the time owed is spent where the evening would be),
+  but it means any audio-driven moment reached by a catch-up step starts late by the frame's gap; do not "fix" a late start
+  there without reading HIDDEN TIME. The first load of a Blob-backed song also sits at `readyState` 0 for about a second: the
+  hold waits for it (the stall guard gives up only after 20 s of no progress).
+- **A `// note` added after a replaced statement in the middle of a long one-line object or loop comments out the rest of the
+  line** — hit twice more this round (`MIDTOWN.show`'s one-line object, `undDayItemE`'s loop): use `/* … */` or put the note at
+  the true end of the line. Both were found by grepping the new comments and reading each
+  line's end, before any run: do that, `node --check` alone may not catch it.
+

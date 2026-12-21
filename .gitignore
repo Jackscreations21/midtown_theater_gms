@@ -24,6 +24,10 @@ assets/audio/*
 # file does not ignore; Jack's soundtrack, if he has it, is still assets/audio/hamilton-soundtrack.mp3 and still ignored)
 # (their two exceptions here, !assets/audio/king-george-announcement.mp3 and !assets/audio/exit-music.mp3, were taken out
 # on 2026-12-20: nothing is at those paths now, and a stray file there would have been committed)
+# The Understudy's two CLOSING SONGS (2026-12-20): Jack's own copies of two commercial Trans-Siberian Orchestra
+# recordings, LOCAL ONLY, never committed: assets/audio/local/und-closing-1-sarajevo.mp3 and und-closing-2-wizards.mp3.
+# assets/audio/* above already ignores them; this line says so on purpose (never add a ! exception for this folder).
+assets/audio/local/
 
 # the blocking generators' output (tools/blocking/*.py write it; tools/blocking-merge.py reads it) and their bytecode
 tools/blocking/segments/

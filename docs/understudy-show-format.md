@@ -36,7 +36,7 @@ of each act in array order, one after the other. All audio it names is original 
 | `acts[].seconds` | Sum of that act's item `seconds` (no gaps between items are counted). |
 | `acts[].items[]` | The act's items, already sorted by `order`. Play them in array order. |
 | `runningTime` | `performanceSeconds` = act 1 + act 2; `totalSeconds` adds the intermission. Preshow is not counted. |
-| `closing.note` | The two real-recording cues after the show are **not** in this file or this repository (copyrighted recordings). |
+| `closing.note` | The two real-recording cues after the show are **not** in this file or this repository (copyrighted recordings). The game plays the owner's own copies when they are on his computer: see "Closing" below. |
 
 ### An item
 
@@ -79,7 +79,25 @@ item's `seconds`. The first item of Act Two carries the engine's act break ("Int
   desk is calling the show). Play starts it early; `MIDTOWN.show.intermission(seconds)` sets what is left.
 - **Where it is heard:** in the Van Wezel only: full in the auditorium and on stage, 0.45 under the stage, 0.3 in the foyer,
   fading to nothing 20 m outside the building.
-- **Closing:** `undClosingCues()` is called once when the last item ends and plays nothing (the recordings are not here).
+- **Closing (THE CLOSING SONGS, `UCL` in `midtown.html`):** the script's two Trans-Siberian Orchestra recordings,
+  "Christmas Eve/Sarajevo 12/24" and "Wizards in Winter", are commercial recordings: never committed, never on Pages. They
+  play only when the owner's own copies are found, in this order: two files chosen with the Show panel's **"Choose my two
+  closing songs…"** (File System Access handles kept in IndexedDB under `understudy-closing-handles`, read from his disk,
+  never uploaded; a browser without the picker gets a plain file input for the visit), or the git-ignored folder
+  `assets/audio/local/` (`und-closing-1-sarajevo.mp3`, `und-closing-2-wizards.mp3`) on his own server. The folder is looked
+  for once at load through `assets/audio/`'s listing (python's http.server), so a missing file is never requested (no 404);
+  on `*.github.io` nothing is requested at all. Found files are read whole into Blobs.
+  - **Sarajevo is a hold:** 2.5 s after the last item ends (`UCL_AT.hold`: the "One more" look, the company in the scene's
+    last picture, before the blackout at +3) the show's clock stops while the song plays; its end lets the clock go on, so the
+    blackout, the bows (from +8), their lights, people and applause follow exactly as before. The applause waits for the song.
+  - **Wizards rides the clock** from 96 s after the last item ends (`UCL_AT.wiz`, the "Curtain" cue, after the full company's
+    bow), so a seek lands in it. The house starts to go home on its first note (the stalls and street doors open), and the
+    night after the show starts 2 s after its last note (`UCL_AT.after`) instead of 17 s after the last item.
+  - Pause, Stop, a seek, the volume, where the camera stands and slow motion (Wizards only; the hold plays at 1×) are followed
+    every frame (`uclSync`); a song that will not load or play is given up after 20 s with one warning, and the evening goes
+    on. The Day panel's clock and Skip-to times include the songs' real lengths.
+  - Without them, nothing plays and the end is as before (`undClosingCues()` is still called once as the last item ends).
+  - Console: `MIDTOWN.show.closing` (state), `.closingAt(sec)` (into the hold at a second of the song), `.pickClosing()`.
 - **Checks:** `await MIDTOWN.show.evenCheck()` (items against tracks, sums, every file answers); `MIDTOWN.show.evening` is the
   live state (phase, item, recording time, house music, intermission, place).
 - **Lighting cues** are not part of this file. A cue list in THE SHOW's format (`docs/archive/hamilton/hamilton-cues-format.md`)
