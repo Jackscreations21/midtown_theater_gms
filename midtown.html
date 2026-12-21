@@ -513,7 +513,10 @@ PRODUCTIONS['hamilton-h1'] = Object.assign({}, PRODUCTIONS.hamilton, { key: 'ham
 // page's production is: an explicit ?production= (a fixed page for testing: the portal is OFF and never bounces); else the portal's
 // one-shot record (sessionStorage SIDE_KEY, written just before the reload, consumed here); else THE MIDTOWN SIDE — Jack: the game
 // ALWAYS opens at Midtown, house 1's back of house, never "where he was last".
-const PRODUCTION_KEY = 'sides';                              // ← THE SWITCH: 'sides' (THE SIDES decide), null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton', 'hamilton-h1')
+// (INTERIM, 2026-12-21, the lead: THE SIDES are built but stay behind ?sides=1 until house 1's evening on the clock (J7) and
+// Hamilton's frame cost (J5) are in; the plain URL is The Understudy's fixed page as before. To make the sides the default, set
+// PRODUCTION_KEY to 'sides' outright. A crossing reloads the same URL, so ?sides=1 carries across.)
+const PRODUCTION_KEY = /[?&]sides=1\b/.test(location.search) ? 'sides' : 'understudy';   // ← THE SWITCH: 'sides' (THE SIDES decide), null (no production) or a key of PRODUCTIONS ('understudy', 'hamilton', 'hamilton-h1')
 const SIDE_PRODUCTIONS = { midtown: 'hamilton-h1', vw: 'understudy' }, SIDE_KEY = 'midtown-portal';
 const PRODUCTION_Q = (/[?&]production=([a-z0-9-]+)/.exec(location.search) || [])[1] || null;
 const SIDES_ON = !PRODUCTION_Q && PRODUCTION_KEY === 'sides';

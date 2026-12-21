@@ -9,7 +9,9 @@ lighting engine. This repository was split out of `gms-theater` (the Palace / "T
 2026-10-15 with its history; the Palace stays there. GitHub Pages serves this repository's root, so the
 page is `/midtown.html`.
 
-**The production.** One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
+**The production.** (INTERIM, 2026-12-21: THE SIDES described below are built but sit behind `?sides=1` until house 1's
+evening on the clock and Hamilton's frame cost are in; the plain URL is still `'understudy'`, The Understudy on the Van
+Wezel, house 1 empty. `PRODUCTION_KEY`'s line says how to flip it.) One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
 top of the module), overridden by the URL's `?production=`. As shipped it is **`'sides'`** (banner THE
 SIDES): one big production is loaded per side of the street. **The Midtown side** (house 1, Theatre 2, the
 lobby, backstage) plays **Hamilton in house 1** (`'hamilton-h1'`, from the archive `assets/archive/hamilton/`)
