@@ -3103,3 +3103,32 @@ include the place a failure would show — the corridor behind the house, not on
 - **Hamilton seen in house 1 is ~1,490 draws at the back of house before Play** (the archive's page, with house 1 emptied: ~320;
   the Understudy's page: ~300). The part-built bodies (~19 draws each), the rig's LOD units and the pit's band are all drawn there
   now; measure before J5 changes anything (`renderer.info` around one `MIDTOWN.frame()`).
+
+## From Hamilton's frame cost (2026-12-21; J5 of "Hamilton alongside")
+
+- **An idle page's rAF interval is not its frame cost.** The pages without the Understudy draw on demand: idle, nothing is drawn
+  and Chrome's animation frames come on its own ~57 Hz beat (17.2–17.5 ms) even with `--disable-gpu-vsync
+  --disable-frame-rate-limit` — J0's "flat 17.2 ms" on `?production=hamilton` and `none` was this, not a cap and not their cost.
+  Count `renderer.info.render.frame` across a timing window; to time drawing, call `MIDTOWN.requestRender()` every rAF.
+- **The breakdown was the rig, not the people.** At the back of house 1, stopped, 1,129 of 1,493 draws were the 313 units' far
+  LOD levels (base, yoke, head, lens a unit; every unit is past `LOD_NEAR` from the house), twice that playing (the pools'
+  pass). The 20 jointed bodies were ~610 of ~3,700. `renderer.info.render.calls` with `autoReset` true only shows the LAST
+  render call of a frame: set it false around one `MIDTOWN.frame()` to count the depth pass too.
+- **A Float32Array never equals the doubles it was filled from.** Comparing `instanceMatrix.array[i] !== matrixWorld.elements[i]`
+  to skip an upload was "changed" every time (25,000 uploads in 20 s): compare against `Math.fround(x)`.
+- **Hiding a mesh with `visible = false` keeps it raycastable** (three's Raycaster tests layers, not visibility), so the
+  instanced far levels hide the units' own meshes that way and the pick, `lxPose`, the outline and `lx.check()` still work on them.
+  The LOD's level is picked in `scene.onBeforeRender` (after three's matrix update, before its own `LOD.update`): same rule, same
+  answer, no frame of lag.
+- **Compiled is not ready: a program's first USE can still wait for the driver.** `compileAsync` (perfWarm) finished long before,
+  yet the first Play spent 90–200 ms in `getProgramInfoLog` on four programs (the dressed bodies and a prop, both passes): ANGLE /
+  D3D finish a program at its first draw. Draw it once, unseen, while the page is idle (THE DRESS REHEARSAL), or the freeze lands
+  on the first frame that needs it. Find them by wrapping `gl.getProgramInfoLog` and `renderer.renderBufferDirect` for one frame.
+- **The machine pages under four helpers' Chromes** (free RAM 100–550 MB of 16 GB): single frames of 100–600 ms come and go at
+  random, and the page's own pixel-ratio fallback (`SLOW_MS`: 60 drawn frames averaging over 40 ms) can drop the canvas to 0.8 in
+  the middle of a measurement, which blurs every edge of a picture compared with another run. Check `renderer.getPixelRatio()`
+  before and after a run; compare pictures within ONE page (`gl.readPixels` after `MIDTOWN.frame()`, toggled in the same task)
+  rather than across loads; use medians.
+- **A gobo's texture is made and sent on a cue's first need.** Seeking into Satisfied (1-11) froze ~400 ms in one frame
+  (`texSubImage2D` inside the pools' pass: several 512² gobo canvases sent at once) on main too. THE DRESS REHEARSAL sends them
+  after it, one per idle frame (~32 ms each, 16 of them); seeks there are ~25–35 ms now.
