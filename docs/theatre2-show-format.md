@@ -45,20 +45,23 @@ recordings.
 | `fade` | Seconds the change takes. Numbers fade (a door opening, a dawn's `k`); a state, a bulb, a toy's light or the beam change at once. |
 | `note` | What it is, in the script's words. Not read by the game. |
 
-### The calls (the set module's api, `docs/pembertons-scenery.md`)
+### The calls (the set module's api: `assets/pembertons/scenery.js`, `docs/pembertons-scenery.md`)
+
+The names are the module's own, as built on branch `heist` on 2026-12-21. Without the module the game drives a stand-in
+with the same calls (it records them and shows nothing).
 
 | Call | Args | The channel it sets |
 |---|---|---|
-| `state` | `name`: `open`, `night`, `lamp`, `caught`, `alive`, `bows` | the lighting state |
-| `closing`, `dawn` | `k` 0…1 (fades) | the lighting state, part way: the banks going out; blue → rose → gold |
+| `state` | `name`, `k` | the look: `open`, `closing` (k 0…1: the banks going out front to back), `night`, `lamp`, `caught`, `alive`, `dawn` (k 0…1: blue → rose → gold), `bows` (k 0 the curtain call … 1 down to one lamp), `blackout`. A `fade` on the same look runs its `k`; a new look starts its `k` from 0 |
 | `train` | (`rate`) | the train: its place round the loop is the rate integrated over time (`train(t)` gets the place 0…1, `trainOn` whether it moves) |
-| `bearHead`, `officeDoor`, `safeDoor`, `throne`, `rug`, `floorSafe`, `elevator`, `toysAll`, `toysBow`, `parcels` | `k` 0…1 | that piece |
+| `bearHead`, `officeDoor`, `safeDoor`, `throne`, `rug`, `floorSafe`, `elevator`, `toyChest`, `toysAll`, `toysBow`, `parcels`, `gladysRibbon` | `k` 0…1 | that piece |
 | `floorDial` | `n` (4 = the fourth floor, 0 = L) | the elevator's floor dial |
 | `elevatorBulb` | `'off'`, `'red'`, `'green'` | the bulb over the elevator |
-| `toy` | `name`, `on` | that toy's light (`dollhouse`, `trainLamp`, `star`, `mannequins`) |
-| `toyMotion` | `name`, `k` | that toy moving (`soldier`, `soldiers`, `dolls`, `robot`, `rockingHorse`, `jackInBox`) |
+| `clock` | hours (21.0 = 9 pm, 26.0 = 2 am) | the time clock by the elevator (fades: its hands run) |
+| `toy` | `name`, `on` | a toy lamp: `dollshouse`, `train` (its headlamp), `star`, `robots`, `carousel`, `tree`, `shelves`, `chasers` |
+| `toyMotion` | `name`, `k` | `soldiers` (−1…1, heads turning), `jack` (0…1), `horse` (−1…1, the rock), `carousel` (turns); `dance` with a `rate` (cycles a second): `k` is the amplitude, the phase runs with the show's second |
 | `snow` | `on` | the snow past the windows |
-| `flashlight` | `from`, `to`, `on` | Walter's beam: where he stands, what it is on (named marks), whether it is lit |
+| `flashlight` | `from`, `to`, `on` | Walter's beam: two of the set's places (`api.places`: `stairwell-door`, `bear-front`, `safe-kneel`, …), `name@dy` lifting one dy m off its floor (default: 1.35 m for the hand, 1.0 m for the target) |
 
 **The top sets every channel.** The first item's cues at `at: 0` give every channel the list uses a value, so the stage at
 any second is defined (the check fails a channel without one).
