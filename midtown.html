@@ -11591,7 +11591,7 @@ function cosZone(name, x, y, z, nz, L) {
   switch (part) {
     case 'head': return (y > 1.588 && z < 0.07) || (y > 1.49 && z < -0.005) ? (L.wig || L.hair) : L.skin;
     case 'hand': return L.gloves || L.skin;
-    case 'upperarm': return sleeve;
+    case 'upperarm': return L.garters && y > 1.215 && y < 1.245 ? L.garters : sleeve;   // (THE HEIST: Fitch's sleeve garters)
     case 'forearm': {
       const wr = RIG.J['hand_' + side].y;
       if (L.coat) return y < wr + 0.075 ? (L.cuffs || L.facing || L.coat) : L.coat;
@@ -11676,10 +11676,10 @@ function cosPieces(L) {
   const pel = cosBuf(), sp = cosBuf(), hd = cosBuf();
   const swV = (x, y, z, u, v) => Math.pow(v, 1.15);          // THE SWING: a skirt, a coat's tails, a cape, the hair — more the further down
   if (L.skirt) {                                           // a gown: closed, from the waist to the floor, belled
-    const y1 = T.gownHem, H = top - y1;
+    const short = +L.skirtHem > 0.1, y1 = short ? +L.skirtHem : T.gownHem, H = top - y1, bell = short ? T.bell * 0.62 : T.bell;   // (THE HEIST: a 1962 skirt to the knee — skirtHem, m over the floor)
     cosSwSet(0, swV, !!L.fur);
     cosGrid(pel, 48, 14, (u, v) => {
-      const y = top - v * H, e = cosEnv(y), b = T.bell * Math.pow(v, T.bellPow);
+      const y = top - v * H, e = cosEnv(y), b = bell * Math.pow(v, T.bellPow);
       const [x, z] = cosRound(u * 2 * Math.PI, { rx: Math.max(e.rx + T.margin, b), zf: Math.max(e.zf + T.margin, b * 0.92), zb: Math.max(e.zb + T.margin, b) });
       return [x, y, z];
     }, (u, v) => (L.hemband && v > 0.93) ? L.hemband : (L.petticoat && (u < 0.06 || u > 0.94)) ? L.petticoat : L.skirt);
@@ -11803,6 +11803,36 @@ function cosModern(L, ex, pel, sp, hd) {
   }
   if (ex.has('ponytail')) { cosSwSet(3, (x, y) => (1.6 - y) / 0.2); cosSolid(hd, new G.CylinderGeometry(0.02, 0.012, 0.2, 8, 4).rotateX(0.25).translate(0, 1.5, -0.11), L.hair); cosSwSet(0, null); }
   if (ex.has('beard')) cosSolid(hd, new G.SphereGeometry(0.075, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.9, 0.7).translate(0, 1.5, 0.05), L.hair);
+  // THE HEIST AT PEMBERTON'S (2026-12-21, Theatre 2's company): a uniform's brass buttons, a stockroom apron, glasses on a chain,
+  // a guard's peaked cap, a 1962 felt hat with a band, a driver's cap with a short peak
+  if (ex.has('buttons')) for (let k = 0; k < 5; k++) { const y = 1.33 - k * 0.075, e = at(y); cosSolid(sp, new G.SphereGeometry(0.011, 8, 6).scale(1, 1, 0.6).translate(0.035, y, e.zf + (L.coat ? 0.028 : 0.006)), L.trim || '#c8a24a'); }
+  if (ex.has('apron')) {
+    const a = L.apron || '#6b5a44';
+    cosGrid(pel, 10, 6, (u, v) => { const y = 0.99 - v * 0.42, e = at(Math.max(0.6, y)), x = (u - 0.5) * 0.36; return [x, y, Math.max(e.zf * Math.cos(Math.min(1.2, Math.abs(x) / Math.max(0.05, e.rx))), 0.05) + 0.022 + 0.03 * v]; }, () => a);
+    cosGrid(sp, 8, 5, (u, v) => { const y = 1.3 - v * 0.31, e = at(y), x = (u - 0.5) * 0.26; return [x, y, Math.max(0.04, e.zf * Math.cos(Math.min(1.2, Math.abs(x) / Math.max(0.05, e.rx)))) + 0.016]; }, () => a);
+    for (const sx of [1, -1]) { const A = new G.Vector3(sx * 0.13, 1.3, at(1.3).zf + 0.01), B2 = new G.Vector3(sx * 0.07, 1.43, -0.02), m = A.clone().add(B2).multiplyScalar(0.5), dd = B2.clone().sub(A); cosSolid(sp, new G.BoxGeometry(0.02, dd.length(), 0.004).applyQuaternion(new G.Quaternion().setFromUnitVectors(new G.Vector3(0, 1, 0), dd.normalize())).translate(m.x, m.y, m.z), a); }
+    cosGrid(pel, 28, 1, (u, v) => { const e = at(0.98); const [x, z] = cosRound(u * 2 * Math.PI, { rx: e.rx + 0.012, zf: e.zf + 0.014, zb: e.zb + 0.012 }); return [x, 0.965 + v * 0.03, z]; }, () => a);
+  }
+  if (ex.has('eyechain')) for (const sx of [1, -1]) cosSolid(hd, new G.TorusGeometry(0.075, 0.0016, 4, 18, Math.PI * 0.6).rotateZ(sx > 0 ? -0.3 : Math.PI * 0.4 + 0.3).rotateY(sx * 0.9).translate(sx * 0.07, 1.48, 0.05), '#c9a227');
+  if (ex.has('peaked')) {
+    const c = L.hat || '#4a4f57';
+    cosSolid(hd, new G.CylinderGeometry(0.118, 0.104, 0.075, 24).scale(1, 1, 1.08).translate(0, 1.655, 0.0), c);
+    cosSolid(hd, new G.CylinderGeometry(0.106, 0.106, 0.022, 24, 1, true).scale(1, 1, 1.08).translate(0, 1.632, 0.0), '#16181b');
+    cosSolid(hd, new G.CylinderGeometry(0.1, 0.1, 0.008, 18, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, 0.75).rotateX(0.22).translate(0, 1.618, 0.07), '#111214');
+    cosSolid(hd, new G.BoxGeometry(0.03, 0.026, 0.006).translate(0, 1.66, 0.118), L.trim || '#c8a24a');
+  }
+  if (ex.has('felthat')) {
+    const c = L.hat || '#5b2a3a';
+    cosSolid(hd, new G.SphereGeometry(0.11, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.85, 1.06).translate(0, 1.6, 0.004), c);
+    cosSolid(hd, new G.CylinderGeometry(0.15, 0.152, 0.01, 26).translate(0, 1.603, 0.004), c);
+    cosSolid(hd, new G.CylinderGeometry(0.112, 0.112, 0.022, 24, 1, true).scale(1, 1, 1.06).translate(0, 1.618, 0.004), L.hatband || '#2a1a20');
+  }
+  if (ex.has('drivercap')) {
+    const c = L.hat || '#2c3e50';
+    cosSolid(hd, new G.SphereGeometry(0.112, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.02, 0.5, 1.1).translate(0, 1.615, 0.0), c);
+    cosSolid(hd, new G.CylinderGeometry(0.098, 0.098, 0.008, 16, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, 0.6).rotateX(0.15).translate(0, 1.608, 0.075), '#15191d');
+    cosSolid(hd, new G.CylinderGeometry(0.11, 0.11, 0.02, 22, 1, true).scale(1, 1, 1.08).translate(0, 1.615, 0.0), L.hatband || '#d0b060');
+  }
 }
 // a look's id → { id, L (its fields, the defaults filled in), geo: part → geometry, pieces: slot → geometry | null }; made once
 function cosLook(id) {
@@ -32515,7 +32545,9 @@ function t2Tick(dt) {
     if (t2Apply(T2S.api, S, T2S.applied, T2S.dirty)) moved = true;
     T2S.dirty = false;
     if (typeof T2S.api.tick === 'function' && T2S.real) { T2S.api.tick(dt); moved = true; }
+    if (T2S.real && t2pTick(t2StageT(ph), S, T2S.api)) moved = true;   // THEATRE 2'S COMPANY: the five at the stage's second
   }
+  if (T2P.group && T2P.group.visible !== vis) T2P.group.visible = vis;
   t2Audio(ph, dt);
   t2Panel(BLD.where === 't2');
   t2UI();
@@ -32682,7 +32714,7 @@ function t2Load() {
     if (api && api.group) {
       if (api.group.position.lengthSq() < 1e-9) api.group.position.set(...(api.STAGE && api.STAGE.toWorld || [HOUSE2.dx, HOUSE.deckY, HOUSE.glbArchZ]));   // (the module seats its own group: Theatre 2's stage frame, world 20, 0.80, 2.30)
       api.group.name = `Theatre 2: ${THEATRE2.name} set`; api.group.userData.house = 2;
-      scene.add(api.group); T2S.real = true;
+      scene.add(api.group); T2S.real = true; t2pLoad();   // (THEATRE 2'S COMPANY: its two small files fetched now, the bodies built when the clips are in)
       if (Array.isArray(api.warnings) && api.warnings.length) console.info(`theatre 2: the set's notes — ${api.warnings.slice(0, 4).join('; ')}`);
     } else { api = t2Stub(); T2S.real = false; console.info(`theatre 2: the set module (${url}) ${why} — a stand-in records the cues and shows nothing`); }
     T2S.why = why; T2S.api = api; T2S.applied = new Map(); T2S.dirty = true;
@@ -32866,6 +32898,8 @@ function t2Check() {
   lines.push(`${d.items.length} items, ${showFmt(d.len)} (${d.items.filter(i => i.kind === 'song').length} songs), contiguous; ${d.cues.length} cues on ${d.channels.length} channels, every one a call of ${T2S.loaded && T2S.real ? 'the set module' : 'the stand-in'}`);
   lines.push(`seek-equivalent at 20 random seconds (worst difference ${worst.toExponential(1)}); the day's ${cases.length} landing cases; the hold present and absent`);
   lines.push(`loaded: ${T2S.loaded ? `yes, in ${T2S.loadMs.toFixed(0)} ms` : 'no'} · files of it fetched: ${got.length} · now ${t2StateLine()}`);
+  if (T2S.loaded && T2S.real) { const pc = t2pCheck(T2S.api); fails.push(...pc.fails); lines.push(...pc.lines); }   // THEATRE 2'S COMPANY
+  lines.push(T2AC.d ? `recordings decoded ${T2AC.d.at.slice(11, 19)}: ${Object.values(T2AC.d.files).filter(r => r.ok).length} of ${Object.keys(T2AC.d.files).length} the length the show file says` : 'recordings not decoded yet (show.audioCheck())');
   const s = `theatre 2 show: ${fails.length ? 'FAIL' : 'PASS'} — ${lines.join(' · ')}${fails.length ? ' · FAILS: ' + fails.slice(0, 8).join('; ') : ''}`;
   (fails.length ? console.warn : console.info)(s);
   return { pass: !fails.length, fails, lines, summary: s };
@@ -32923,6 +32957,638 @@ function t2HoldSim(present) {
   }
   return r;
 }
+/* ---------------------------------------------------------------- THEATRE 2'S COMPANY (the five of The Heist at Pemberton's)
+   2026-12-21: the people of the Heist — Marge Kowalski, Dez Kowalski, Opal Finch, Fitch, Walter Brisco — dressed, walking,
+   singing and handling their props through the whole show, on THEATRE 2'S EVENING's clock. The Understudy's people systems
+   are REUSED, not copied: the jointed body (rigBody, RIG), the recorded movement (THE PEOPLE, LIFELIKE: rigAnimate → lifeBody with
+   a plan p.lc — the planted walk, the idles, sitting, kneeling, the clips of assets/understudy/anim/), faces (lifeFace), fingers
+   (lifeHandGeo), the costume engine (cosZone / cosPieces / cosSkinGeo / cosSkin: one skinned draw a body) with the Heist's own
+   looks (assets/pembertons-costumes.json, the costume format of docs/archive/hamilton/hamilton-costumes-format.md).
+   THE BLOCKING (assets/pembertons-blocking.json, docs/theatre2-show-format.md "The people"): per person a list of BEATS keyed to an
+   item of the show file and a second of it (the recordings' index's line times, the songs' sections): where to go (one of the set
+   module's named places, or world x, z), how fast, which way to face, what pose and business, hidden or not. Compiled once (when
+   Theatre 2 loads and the bodies are built) into walks along paths found round the set's collision boxes (A* on a 10 cm grid,
+   inflated by a body's radius, one grid per state of the moving pieces — the throne, the office door, the elevator's doors, the
+   floor safe), at the beat's speed, eased in and out; a walk that cannot start yet (the last still going) starts when it ends.
+   THE PICTURE AT A SECOND IS A FUNCTION OF THE SECOND (t2pPose): place, facing, walk phase (the distance walked), the clip and its
+   time, the arms' business, the props in hands, the mouths (the index's lines; the songs' singers by section), the head turned to
+   whoever speaks — so a seek lands where playing does (show.check(): seek-equivalence of the people at 20 random seconds).
+   LIT by the set's own light field (api.patchMaterial on their material, faces and fingers), plus a soft fill and a cool rim of
+   their own that follow the set's look (T2P_LIGHT: the night, the lamp, the flashlight's dark are made to read from the seats).
+   LAZY with the rest of the production: nothing fetched or built before Theatre 2 loads; hidden (not posed, not drawn) when the
+   set is. MIDTOWN.theatre2.people = { state, people, pose(id, t), path(a, b), grid(state), check(), map() }. */
+const T2P_URL = { costumes: 'assets/pembertons-costumes.json', blocking: 'assets/pembertons-blocking.json' };
+const T2P = { req: false, raw: null, cos: null, err: '', built: false, people: [], byId: new Map(), props: [], group: null, mat: null, hands: new Map(), grids: new Map(),
+  looks: new Map(), lines: new Map(), sing: new Map(), ms: 0, T: NaN, why: 'not loaded', gladys: null, flash: null, faceFill: { value: 0.18 }, compiled: false, warns: [] };
+const T2P_SHRINK = [[/giant bear/, 0.52], [/^tree$/, 0.4], [/rocking horse/, 0.85]];
+const T2P_TUNE = { walk: 1.1, ease: 0.45, turn: 0.6, fade: 0.45, radius: 0.2, cell: 0.1, box: [15.3, 24.7, -0.6, 7.4], sep: 0.42, run: 3.2, near: 14 };   // (box: the grid ends at the back wall — the office and the elevator car behind it are entered straight, from their doorways)
+const T2P_LIGHT = {   // the fill and the cool rim on the five by the set's look (their own light, not the set's: added in their shader)
+  open: [0.06, 0.05], closing: [0.10, 0.18], night: [0.20, 0.42], lamp: [0.14, 0.36], caught: [0.12, 0.30], alive: [0.12, 0.30], dawn: [0.07, 0.14], bows: [0.07, 0.10], blackout: [0.0, 0.0] };
+const T2P_FILL = { value: 0.1 }, T2P_RIM = { value: 0.2 }, T2P_RIMC = { value: new THREE.Color(0.55, 0.68, 1.0) };
+function t2pLoad() {
+  if (T2P.req) return; T2P.req = true; T2P.why = 'loading';
+  Promise.all(Object.values(T2P_URL).map(u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u}: HTTP ${r.status}`)))))
+    .then(([c, b]) => { T2P.cos = c; T2P.raw = b; T2P.why = 'waiting for the jointed body'; T2S.dirty = true; })
+    .catch(e => { T2P.err = String(e.message || e); T2P.why = 'no people: ' + T2P.err; console.info(`theatre 2: ${T2P.why}`); });
+}
+// ---- the material: the costumes' (vertex colours) lit by the set's light field, with the fill and rim
+function t2pMat(api) {
+  if (T2P.mat) return T2P.mat;
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, metalness: 0, side: THREE.DoubleSide }); m.name = 'theatre 2: the five';
+  t2pFillRim(m, 'body'); if (api && api.patchMaterial) api.patchMaterial(m);
+  return (T2P.mat = m);
+}
+function t2pFillRim(m, kind) {
+  const ob = m.onBeforeCompile, own = ob && ob !== THREE.Material.prototype.onBeforeCompile, pk = m.customProgramCacheKey, ownKey = pk && pk !== THREE.Material.prototype.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC;
+    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      '{ float t2v = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); outgoingLight += diffuseColor.rgb * uT2Fill + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 't2p-' + kind + '|' + (ownKey ? pk.call(m) : own ? ob.toString() : '');   // (a key of its own: the wrappers' source is the same for the body, the faces and the hands — three.js would share one program)
+}
+function t2pHandMat(hex, api) {
+  let m = T2P.hands.get(hex); if (m) return m;
+  m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.6, metalness: 0 }); m.name = 'theatre 2: hands'; t2pFillRim(m, 'hands'); if (api && api.patchMaterial) api.patchMaterial(m);
+  T2P.hands.set(hex, m); return m;
+}
+// ---- a look of the Heist's costume file, made as cosLook makes one (the same paint, pieces and skin; its own cache)
+function t2pLook(id) {
+  let k = T2P.looks.get(id); if (k) return k;
+  const src = T2P.cos && T2P.cos.costumes && T2P.cos.costumes[id]; if (!src || !RIG.parts) return null;
+  const L = Object.assign({}, COS_DEF, T2P.cos.defaults || {}, src), geo = {};
+  for (const d of RIG.parts) {
+    const J = RIG.J[d.name], P = d.geo.attributes.position, N = d.geo.attributes.normal, C = new Uint16Array(P.count * 3);
+    for (let v = 0; v < P.count; v++) { const c = cosRGB(cosZone(d.name, P.getX(v) + J.x, P.getY(v) + J.y, P.getZ(v) + J.z, N.getZ(v), L)); C[v * 3] = Math.round(c.r * 65535); C[v * 3 + 1] = Math.round(c.g * 65535); C[v * 3 + 2] = Math.round(c.b * 65535); }
+    const g = new THREE.BufferGeometry(); g.setIndex(d.geo.index); g.setAttribute('position', P); g.setAttribute('normal', N); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
+    g.boundingSphere = d.geo.boundingSphere; g.name = `${id} ${d.name}`; geo[d.name] = g;
+  }
+  k = { id, L, geo, pieces: cosPieces(L), gown: !!L.skirt && !(+L.skirtHem > 0.2) };
+  T2P.looks.set(id, k); return k;
+}
+// ---- times: an item's second → the show's (a negative `at` counts back from the item's end)
+function t2pT(d, item, at) { const it = d.ids.get(String(item)); if (!it) return NaN; const a = +at || 0; return it.start + THREE.MathUtils.clamp(a >= 0 ? a : it.seconds + a, 0, it.seconds); }
+// ---- the floor: the grotto platform (0.20) and the mannequin platform (0.24) over the deck; a step eased over 0.3 m when walked
+const T2P_FLOOR = { deck: 0.80, grotto: [17.80, 22.05, 5.25, 6.90, 1.00], mq: [17.18, 3.25, 0.86, 0.60, 1.04] };
+function t2pFloorAt(x, z) {
+  const g = T2P_FLOOR.grotto; if (x > g[0] && x < g[1] && z > g[2] && z < g[3]) return g[4];
+  const m = T2P_FLOOR.mq, u = (x - m[0]) / m[2], w = (z - m[1]) / m[3]; if (u * u + w * w < 1) return m[4];
+  return T2P_FLOOR.deck;
+}
+function t2pFloor(x, z, yaw) { let s = 0; const c = Math.sin(yaw), k = Math.cos(yaw); for (const o of [-0.15, -0.075, 0, 0.075, 0.15]) s += t2pFloorAt(x + c * o, z + k * o); return s / 5; }
+// ---- THE GRIDS: free floor for a body (its centre at least a radius from every collision box), one per state of the movers
+function t2pObb(b, x, z, pad) {
+  const r = (b.rotY || 0) * Math.PI / 180, dx = x - b.center[0], dz = z - b.center[2], c = Math.cos(r), s = Math.sin(r);
+  const lx = dx * c - dz * s, lz = dx * s + dz * c;   // (rotY: the box's +x turned from world +x toward −z: obox's atan2(−dir.z, dir.x))
+  return Math.abs(lx) <= b.size[0] / 2 + pad && Math.abs(lz) <= b.size[2] / 2 + pad;
+}
+function t2pBoxes(api, S) {   // the set's collision boxes with its movers where the stage S has them
+  const keep = {}, ch = ['throne', 'officeDoor', 'elevator', 'floorSafe'];
+  for (const c of ch) { keep[c] = api.values ? api.values[c] : undefined; if (typeof api[c] === 'function' && S && S.has(c)) api[c](S.get(c)); }
+  let L = []; try { L = typeof api.collision === 'function' ? api.collision() : []; } finally { for (const c of ch) if (keep[c] !== undefined && typeof api[c] === 'function') api[c](keep[c]); T2S.dirty = true; }
+  // (the platform is a step; nothing above the head blocks. Two of the set's boxes are its pieces' outer bounds, not their feet:
+  // the sitting bear's 2.2 m and the tree's 1.24 m boxed the elevator in — the five walk the bear's body (1.15 m: what a picture from above shows of it at their feet) and the tree's
+  // trunk and its tub (0.5 m: they brush its boughs), and the horse's rockers a little shorter: T2P_SHRINK)
+  return L.filter(b => !/mannequin platform/.test(b.name) && b.center[1] - b.size[1] / 2 < 1.2).map(b => { const k = T2P_SHRINK.find(r => r[0].test(b.name)); return k ? Object.assign({}, b, { size: [b.size[0] * k[1], b.size[1], b.size[2] * k[1]] }) : b; });
+}
+function t2pGridKey(S) { return ['throne', 'officeDoor', 'elevator', 'floorSafe'].map(c => (S && S.get(c) || 0) > (c === 'officeDoor' ? 0.6 : c === 'elevator' ? 0.8 : 0.5) ? 1 : 0).join(''); }
+function t2pGrid(api, S) {
+  const key = t2pGridKey(S); let G = T2P.grids.get(key); if (G) return G;
+  const [x0, x1, z0, z1] = T2P_TUNE.box, h = T2P_TUNE.cell, nx = Math.round((x1 - x0) / h) + 1, nz = Math.round((z1 - z0) / h) + 1, free = new Uint8Array(nx * nz);
+  const boxes = t2pBoxes(api, S);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * h, z = z0 + j * h; let ok = true; for (const b of boxes) if (t2pObb(b, x, z, T2P_TUNE.radius)) { ok = false; break; } free[j * nx + i] = ok ? 1 : 0; }
+  G = { key, x0, z0, h, nx, nz, free, boxes }; T2P.grids.set(key, G); return G;
+}
+const t2pCell = (G, x, z) => [Math.round((x - G.x0) / G.h), Math.round((z - G.z0) / G.h)];
+const t2pFree = (G, i, j) => i >= 0 && j >= 0 && i < G.nx && j < G.nz && G.free[j * G.nx + i] === 1;
+function t2pNearestFree(G, x, z) {   // the free cell nearest a point (spiral rings), or null
+  const [ci, cj] = t2pCell(G, x, z); if (t2pFree(G, ci, cj)) return [ci, cj];
+  let best = null, bd = Infinity;
+  for (let r = 1; r < 30 && !best; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r || !t2pFree(G, ci + di, cj + dj)) continue; const d = di * di + dj * dj; if (d < bd) { bd = d; best = [ci + di, cj + dj]; } }
+  return best;
+}
+function t2pLos(G, a, b) {   // a straight line between two cells over free cells only
+  const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) * 2) || 1;
+  for (let k = 0; k <= n; k++) if (!t2pFree(G, Math.round(a[0] + (b[0] - a[0]) * k / n), Math.round(a[1] + (b[1] - a[1]) * k / n))) return false;
+  return true;
+}
+function t2pAstar(G, s, e) {
+  const N = G.nx * G.nz, gs = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), open = [], idx = (i, j) => j * G.nx + i, hh = (i, j) => Math.hypot(i - e[0], j - e[1]);
+  const push = (f, k) => { open.push([f, k]); let c = open.length - 1; while (c) { const p = (c - 1) >> 1; if (open[p][0] <= open[c][0]) break; [open[p], open[c]] = [open[c], open[p]]; c = p; } };
+  const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let c = 0; for (;;) { const l = 2 * c + 1, r = l + 1; let m = c; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === c) break; [open[m], open[c]] = [open[c], open[m]]; c = m; } } return top; };
+  const k0 = idx(s[0], s[1]), ke = idx(e[0], e[1]); gs[k0] = 0; push(hh(s[0], s[1]), k0);
+  while (open.length) {
+    const [, k] = pop(); if (k === ke) break; const i = k % G.nx, j = (k / G.nx) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue; const a = i + di, b = j + dj; if (!t2pFree(G, a, b)) continue;
+      if (di && dj && (!t2pFree(G, i + di, j) || !t2pFree(G, i, j + dj))) continue;   // (no corner cutting)
+      const kk = idx(a, b), g = gs[k] + (di && dj ? 1.4142 : 1); if (g < gs[kk]) { gs[kk] = g; from[kk] = k; push(g + hh(a, b), kk); }
+    }
+  }
+  if (from[ke] < 0 && ke !== k0) return null;
+  const cells = []; for (let k = ke; k >= 0; k = from[k]) { cells.push([k % G.nx, (k / G.nx) | 0]); if (k === k0) break; }
+  cells.reverse();
+  const out = [cells[0]]; let a = 0;   // string-pulled: the furthest cell still in sight, each time
+  while (a < cells.length - 1) { let b = cells.length - 1; while (b > a + 1 && !t2pLos(G, cells[a], cells[b])) b--; out.push(cells[b]); a = b; }
+  return out.map(([i, j]) => [G.x0 + i * G.h, G.z0 + j * G.h]);
+}
+// a walk from p to q: [[x, z]…] and how many of its first and last legs go into a piece (out of the grid: a hiding place)
+function t2pPath(G, p, q, direct) {
+  if (direct) return { pts: [[p[0], p[1]], [q[0], q[1]]], inA: 1, inB: 1 };
+  const s = t2pNearestFree(G, p[0], p[1]), e = t2pNearestFree(G, q[0], q[1]);
+  if (!s || !e) return { pts: [[p[0], p[1]], [q[0], q[1]]], inA: 1, inB: 1, lost: true };
+  const sx = G.x0 + s[0] * G.h, sz = G.z0 + s[1] * G.h, ex = G.x0 + e[0] * G.h, ez = G.z0 + e[1] * G.h;
+  const mid = t2pAstar(G, s, e); if (!mid) return { pts: [[p[0], p[1]], [q[0], q[1]]], inA: 1, inB: 1, lost: true };
+  const inA = Math.hypot(sx - p[0], sz - p[1]) > 0.06, inB = Math.hypot(ex - q[0], ez - q[1]) > 0.06;
+  let pts = [[p[0], p[1]], ...mid.slice(inA ? 0 : 1, inB ? mid.length : mid.length - 1), [q[0], q[1]]];
+  // the corners rounded (two passes of corner cutting, the ends kept) where the cut stays on free floor
+  for (let it = 0; it < 2 && pts.length > 2; it++) {
+    const o = [pts[0]];
+    for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1]; if (k > 0) o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]); if (k < pts.length - 2) o.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+    o.push(pts[pts.length - 1]);
+    if (o.every((c, k) => k === 0 || k === o.length - 1 || t2pFree(G, ...t2pCell(G, c[0], c[1])))) pts = o;
+  }
+  pts = pts.filter((c, k) => k === 0 || Math.hypot(c[0] - pts[k - 1][0], c[1] - pts[k - 1][1]) > 1e-3);
+  if (pts.length < 2) pts.push(pts[0].slice());
+  return { pts, inA: inA ? 1 : 0, inB: inB ? 1 : 0 };
+}
+// ---- a place of the blocking: a set place's name (optionally 'name+dx,dz'), or [x, z] (world), or [x, y, z]
+function t2pWhere(api, w) {
+  if (Array.isArray(w)) return w.length === 3 ? { x: +w[0], y: +w[1], z: +w[2], facing: null } : { x: +w[0], y: null, z: +w[1], facing: null };
+  const m = /^([a-z0-9-]+)(?:\+(-?[\d.]+),(-?[\d.]+))?$/i.exec(String(w || '')); const p = m && api.places && api.places[m[1]];
+  if (!p) return null;
+  return { x: p.x + (m[2] ? +m[2] : 0), y: m[2] ? null : p.y, z: p.z + (m[3] ? +m[3] : 0), facing: p.facing, name: m[1] };
+}
+const t2pYawOfFacing = f => f * Math.PI / 180 + Math.PI;   // the set's facing (0 the house, +90 stage left) → a body's yaw (its +z forward)
+// ---- THE COMPILE: every person's beats → walks and stops on the show's clock
+function t2pCompile(api) {
+  const d = T2S.d, raw = T2P.raw, warns = []; T2P.warns = warns; T2P.grids.clear();
+  for (const P of T2P.people) {
+    const src = raw.actors[P.id], beats = (src.beats || []).map((b, n) => Object.assign({ n, T: t2pT(d, b.item, b.at) }, b)).filter(b => { if (!Number.isFinite(b.T)) { warns.push(`${P.id}: beat ${b.n} at ${b.item} ${b.at} is not in the show`); return false; } return true; }).sort((a, b) => a.T - b.T || a.n - b.n);
+    const segs = [], ev = [];   // walks; events (pose, face, hide) by their time
+    let first = beats.length ? t2pWhere(api, beats[0].to) : null; if (!first) { warns.push(`${P.id}: no first place`); first = { x: 20, y: 0.8, z: 2, facing: 0 }; }
+    let cx = first.x, cz = first.z, cy = first.y ?? t2pFloorAt(first.x, first.z), busy = -Infinity, lastFace = first.facing ?? 0;
+    for (const b of beats) {
+      let at = b.T, arrive = b.T;
+      const w = b.to !== undefined ? t2pWhere(api, b.to) : null;
+      if (b.to !== undefined && !w) warns.push(`${P.id}: no place ${JSON.stringify(b.to)} (${b.item} ${b.at})`);
+      if (w && Math.hypot(w.x - cx, w.z - cz) > 0.02) {
+        const t0 = Math.max(at, busy); if (t0 - at > 0.6) warns.push(`${P.id}: the walk at ${b.item} ${b.at} starts ${(t0 - at).toFixed(1)} s late (the last still going)`);
+        const S = t2StateAt(t0, d), G = t2pGrid(api, S), r = t2pPath(G, [cx, cz], [w.x, w.z], !!b.direct);
+        if (r.lost) warns.push(`${P.id}: no way found to ${JSON.stringify(b.to)} (${b.item} ${b.at}): straight there`);
+        const cum = [0]; for (let k = 1; k < r.pts.length; k++) cum.push(cum[k - 1] + Math.hypot(r.pts[k][0] - r.pts[k - 1][0], r.pts[k][1] - r.pts[k - 1][1]));
+        const len = cum[cum.length - 1], v = Math.min(+b.speed || T2P_TUNE.walk, T2P_TUNE.run), e = Math.min(T2P_TUNE.ease, len / v / 2);
+        const D = len / v + e, y1 = w.y ?? t2pFloorAt(w.x, w.z);
+        const legA = r.inA ? cum[1] : 0, legB = r.inB ? len - cum[cum.length - 2] : 0;
+        segs.push({ t0, t1: t0 + D, pts: r.pts, cum, len, e, y0: cy, y1, legA, legB, cruise: len / D, dist0: segs.length ? segs[segs.length - 1].dist0 + segs[segs.length - 1].len : 0, tip: b.style || null });
+        cx = w.x; cz = w.z; cy = y1; busy = t0 + D; arrive = t0 + D;
+      }
+      const eff = b.now ? at : arrive;
+      if (b.pose !== undefined) ev.push({ T: eff, k: 'pose', v: b.pose, rate: b.rate });
+      if (b.face !== undefined) ev.push({ T: b.faceNow ? at : eff, k: 'face', v: b.face });
+      else if (w && w.facing !== null && w.facing !== undefined) ev.push({ T: eff, k: 'face', v: w.facing });
+      if (b.hide !== undefined) ev.push({ T: b.hideNow === false ? eff : at, k: 'hide', v: b.hide });
+      if (b.arms !== undefined) ev.push({ T: b.now || b.armsNow ? at : eff, k: 'arms', v: b.arms });
+    }
+    ev.sort((a, b) => a.T - b.T);
+    P.c = { segs, ev, first, poses: ev.filter(e => e.k === 'pose'), faces: ev.filter(e => e.k === 'face'), hides: ev.filter(e => e.k === 'hide'), arms: ev.filter(e => e.k === 'arms'),
+      totalDist: segs.reduce((s, g) => s + g.len, 0), maxV: segs.reduce((m, g) => Math.max(m, g.len / Math.max(1e-3, g.t1 - g.t0 - g.e)), 0) };
+  }
+  // the props and Gladys: their events on the clock
+  for (const pr of T2P.props) pr.ev = (raw.props[pr.id].beats || []).map((b, n) => Object.assign({ n, T: t2pT(d, b.item, b.at) }, b)).filter(b => Number.isFinite(b.T)).sort((a, b) => a.T - b.T || a.n - b.n);
+  if (T2P.gladys) T2P.gladys.ev = (raw.gladys || []).map((b, n) => Object.assign({ n, T: t2pT(d, b.item, b.at) }, b)).filter(b => Number.isFinite(b.T)).sort((a, b) => a.T - b.T || a.n - b.n);
+  // the lines (who speaks when) and the songs' singers, on the show's clock
+  T2P.lines = []; for (const [item, L] of Object.entries(raw.lines || {})) for (const [at, dur, who] of L) { const T = t2pT(d, item, at); if (Number.isFinite(T)) T2P.lines.push({ T, T1: T + dur, who: String(who).split(',') }); }
+  T2P.lines.sort((a, b) => a.T - b.T);
+  T2P.sing = []; for (const [item, L] of Object.entries(raw.sing || {})) { const it = d.ids.get(item); if (!it) continue; for (const [a, b, who] of L) T2P.sing.push({ T: it.start + a, T1: it.start + b, who: String(who).split(','), alt: String(who).startsWith('~'), bpm: (raw.tempo && raw.tempo[item]) || 120, item }); }
+  T2P.compiled = true;
+  if (warns.length) console.info(`theatre 2: the people's blocking — ${warns.length} notes: ${warns.slice(0, 6).join('; ')}`);
+}
+// ---- THE POSE at show second T (pure): { x, y, z, yaw, speed, dist, visible, pose, poseT, prev, prevT, arms, armsT, prevArms, exempt }
+function t2pLast(list, T) { let lo = 0, hi = list.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (list[m].T <= T) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+function t2pSegAt(segs, T) { const i = t2pLast(segs.map ? segs : [], T); return i; }
+function t2pAlong(s, f) {   // the point a fraction f of the way along a walk, its tangent's yaw
+  const L = f * s.len; let k = 1; while (k < s.cum.length - 1 && s.cum[k] < L) k++;
+  const a = s.pts[k - 1], b = s.pts[k], seg = s.cum[k] - s.cum[k - 1], u = seg > 1e-6 ? (L - s.cum[k - 1]) / seg : 1;
+  return { x: a[0] + (b[0] - a[0]) * u, z: a[1] + (b[1] - a[1]) * u, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), L };
+}
+function t2pFaceYaw(P, v, x, z, T) {
+  if (typeof v === 'number') return t2pYawOfFacing(v);
+  if (v === 'house') return Math.PI;
+  if (typeof v === 'string' && v[0] === '@') { const o = T2P.byId.get(v.slice(1)); if (o) { const q = t2pPlace(o, T); return Math.atan2(q.x - x, q.z - z); } return Math.PI; }
+  const w = Array.isArray(v) ? { x: v[0], z: v[1] } : t2pWhere(T2S.api, v); if (w) return Math.atan2(w.x - x, w.z - z);
+  return Math.PI;
+}
+function t2pPlace(P, T) {   // where she is at T and how she is going (no facing): the walks only
+  const c = P.c, S = c.segs; let i = -1; for (let k = S.length - 1; k >= 0; k--) if (S[k].t0 <= T) { i = k; break; }
+  if (i < 0) return { x: c.first.x, z: c.first.z, y: c.first.y ?? t2pFloorAt(c.first.x, c.first.z), speed: 0, dist: 0, walking: null, f: 0, i };
+  const s = S[i];
+  if (T >= s.t1) { const e = s.pts[s.pts.length - 1]; return { x: e[0], z: e[1], y: s.y1, speed: 0, dist: s.dist0 + s.len, walking: null, f: 1, i, arrived: s.t1, endYaw: t2pAlong(s, 1).yaw, s }; }
+  const [f, v] = actWarp(T - s.t0, s.t1 - s.t0, s.e, s.e), q = t2pAlong(s, f);
+  let y; if (s.legA && q.L < s.legA) y = s.y0 + (t2pFloorAt(s.pts[1][0], s.pts[1][1]) - s.y0) * (q.L / s.legA);
+  else if (s.legB && q.L > s.len - s.legB) { const a = s.pts[s.pts.length - 2]; y = t2pFloorAt(a[0], a[1]) + (s.y1 - t2pFloorAt(a[0], a[1])) * ((q.L - (s.len - s.legB)) / s.legB); }
+  else y = t2pFloor(q.x, q.z, q.yaw);
+  return { x: q.x, z: q.z, y, speed: v * s.len, dist: s.dist0 + q.L, walking: s, f, i, yaw: q.yaw, leg: (s.legA && q.L < s.legA) || (s.legB && q.L > s.len - s.legB), t0: s.t0 };
+}
+function t2pPose(P, T) {
+  const c = P.c, q = t2pPlace(P, T);
+  // facing: walking, the path's (out of the stop and into the walk over T2P_TUNE.turn); standing, the last face event's, turned to
+  // over T2P_TUNE.turn from what came before (the walk's last tangent, or the face before)
+  const fi = t2pLast(c.faces, T), fe = fi >= 0 ? c.faces[fi] : null;
+  const standYaw = t => { const j = t2pLast(c.faces, t); const qq = t2pPlace(P, t); return j >= 0 ? t2pFaceYaw(P, c.faces[j].v, qq.x, qq.z, t) : t2pYawOfFacing(c.first.facing ?? 0); };
+  let yaw;
+  if (q.walking) {
+    const u = actSmooth((T - q.t0) / T2P_TUNE.turn), y0 = standYaw(q.t0 - 1e-3); yaw = actYawLerp(y0, q.yaw, u);
+    const left = q.walking.t1 - T; if (left < T2P_TUNE.turn * 0.5 && fe && fe.T >= q.walking.t1 - 1e-6) { /* (arriving: the turn to her face begins at the stop) */ }
+  } else {
+    const tA = q.arrived ?? -Infinity, tF = fe ? fe.T : -Infinity, t0 = Math.max(tA, tF);
+    const target = fe ? t2pFaceYaw(P, fe.v, q.x, q.z, T) : t2pYawOfFacing(c.first.facing ?? 0);
+    let from;
+    if (t0 === tA && Number.isFinite(tA)) from = q.endYaw; else if (Number.isFinite(t0)) { const j = fi - 1; from = j >= 0 ? t2pFaceYaw(P, c.faces[j].v, q.x, q.z, T) : (Number.isFinite(tA) ? q.endYaw : target); } else from = target;
+    yaw = Number.isFinite(t0) ? actYawLerp(from, target, actSmooth((T - t0) / T2P_TUNE.turn)) : target;
+  }
+  const pi = t2pLast(c.poses, T), pe = pi >= 0 ? c.poses[pi] : null, pp = pi > 0 ? c.poses[pi - 1] : null;
+  const ai = t2pLast(c.arms, T), ae = ai >= 0 ? c.arms[ai] : null, ap = ai > 0 ? c.arms[ai - 1] : null;
+  const hi = t2pLast(c.hides, T), he = hi >= 0 ? c.hides[hi] : null;
+  let visible = true, hidden = he ? he.v : false;
+  if (hidden === true) visible = false;
+  else if (typeof hidden === 'string') { const S = T2P.stage; const k = S && S.get(hidden); visible = (typeof k === 'number' ? k : 0) > 0.25; }
+  return { x: q.x, y: q.y, z: q.z, yaw, speed: q.speed, dist: q.dist, visible, walking: !!q.walking, leg: !!q.leg, hiddenBy: typeof hidden === 'string' ? hidden : hidden ? 'hidden' : null,
+    pose: pe ? pe.v : 'idle', poseT: pe ? pe.T : -Infinity, rate: pe && pe.rate || 1, prev: pp ? pp.v : null, arms: ae ? ae.v : null, armsT: ae ? ae.T : -Infinity, prevArms: ap ? ap.v : null, cruise: q.walking ? q.walking.cruise : 0, style: q.walking ? q.walking.tip : null, T };
+}
+// ---- the clips a pose stands in: → [clip, s into it] (a sit goes in and stays; a kneel its middle; the freezes hold a frame)
+const T2P_POSES = {
+  idle: 'Idle_Loop', talk: 'Idle_Talking_Loop', still: ['Idle_Loop', 0.4], freeze: ['Idle_Loop', 1.1], mannequin: ['Idle_Loop', 0.0], sit: 'sit', kneel: 'kneel', crouch: 'Crouch_Idle_Loop',
+  dance: 'Dance_Loop', swing: 'Dance_Loop', eat: 'eat', press: 'press', reach: 'press', pickup: 'PickUp_Table', chest: 'Chest_Open', yes: 'Yes', no: 'Idle_No_Loop', folded: 'Idle_FoldArms_Loop', frantic: 'Idle_No_Loop', sitread: 'sit',
+};
+function t2pClip(pose, t, rate, T) {
+  const C = LIFE.C, v = T2P_POSES[pose] ?? 'Idle_Loop';
+  if (Array.isArray(v)) return [v[0], v[1]];
+  if (v === 'sit') { const e = C.Sitting_Enter; return t < e.len ? ['Sitting_Enter', t] : ['Sitting_Idle_Loop', t - e.len]; }
+  if (v === 'kneel') { const c = C.Fixing_Kneeling; return ['Fixing_Kneeling', lcStay(c, t, 1e6, 1.6, 3.6)]; }
+  if (v === 'eat') { const c = C.Consume; return ['Consume', lcStay(c, t, 1e6, 0.35, 1.0)]; }
+  if (v === 'press') { const c = C.Interact; return ['Interact', lcStay(c, t, 1e6, 0.6, 1.3)]; }
+  if (v === 'Dance_Loop') return ['Dance_Loop', (T * (rate || 1)) % 1];   // (the beat: the song's tempo / 120, set by the beat's rate)
+  return [v, t * (rate || 1)];
+}
+// ---- THE ARMS' BUSINESS over the clip: hand targets in her frame (x her left, y up from her feet, z forward), a spine's bend
+function t2pArms(P, kind, p, T, B) {
+  const R = B.userData.parts, sway = Math.sin(T * 2 * Math.PI * 0.75);
+  const two = (l, r) => { if (l) rigArmTo(R, 'L', l); if (r) rigArmTo(R, 'R', r); };
+  switch (kind) {
+    case 'handsup': two({ x: 0.26, y: 1.92, z: 0.05 }, { x: -0.26, y: 1.92, z: 0.05 }); R.hand_L.rotation.set(-2.8, 0, 0); R.hand_R.rotation.set(-2.8, 0, 0); break;
+    case 'wrap': { const w = Math.sin(T * 2 * Math.PI * (p.rate || 1) * 1.3), u = Math.cos(T * 2 * Math.PI * (p.rate || 1) * 0.9); two({ x: 0.16 + 0.05 * w, y: 1.0 + 0.04 * u, z: 0.36 }, { x: -0.14 + 0.05 * u, y: 1.02 - 0.04 * w, z: 0.36 }); R.spine.rotation.x += 0.12; break; }
+    case 'tear': { const w = Math.sin(T * 2 * Math.PI * 1.1); two({ x: 0.1 + 0.08 * w, y: 1.08, z: 0.34 }, { x: -0.1 + 0.08 * w, y: 1.08 + 0.04 * w, z: 0.34 }); R.spine.rotation.x += 0.1; break; }
+    case 'count': { const w = Math.max(0, Math.sin(T * 2 * Math.PI * 0.9)); two({ x: 0.12, y: 1.0, z: 0.34 }, { x: -0.05, y: 1.0 + 0.05 * w, z: 0.3 + 0.05 * w }); R.spine.rotation.x += 0.12; break; }
+    case 'write': { const w = Math.sin(T * 2 * Math.PI * 2.3) * 0.015; two({ x: 0.1, y: 1.0, z: 0.34 }, { x: -0.06 + w, y: 1.0, z: 0.32 }); R.spine.rotation.x += 0.14; break; }
+    case 'read': two({ x: 0.1, y: 1.12, z: 0.3 }, { x: -0.1, y: 1.12, z: 0.3 }); R.head.rotation.x += 0.3; break;
+    case 'readR': two(null, { x: -0.08, y: 1.15, z: 0.32 }); R.head.rotation.x += 0.28; break;
+    case 'unroll': { const k = actSmooth((T - p.armsT) / 2.5); two({ x: 0.12 + 0.35 * k, y: 1.0, z: 0.4 }, { x: -0.12 - 0.35 * k, y: 1.0, z: 0.4 }); R.spine.rotation.x += 0.25; break; }
+    case 'lean': R.spine.rotation.x += 0.32; R.head.rotation.x -= 0.1; break;
+    case 'plan': two({ x: 0.2, y: 0.98, z: 0.36 }, null); R.spine.rotation.x += 0.3; break;
+    case 'point': two(null, { x: -0.25, y: 1.45, z: 0.62 }); break;
+    case 'pointup': two(null, { x: -0.2, y: 1.7, z: 0.55 }); break;
+    case 'count5': { const k = Math.floor(((T - p.armsT) * 1.6) % 5); two(null, { x: -0.25 + 0.12 * (k - 2), y: 1.4, z: 0.6 }); break; }
+    case 'glass': two(null, { x: -0.1, y: 1.42, z: 0.43 }); R.hand_R.rotation.set(-1.4, 0, 0); break;
+    case 'pat': two(null, { x: 0.25, y: 1.38, z: 0.4 }); break;
+    case 'wrist': two({ x: 0.05, y: 1.3, z: 0.32 }, null); R.head.rotation.x += 0.25; break;
+    case 'carry': two({ x: 0.17, y: 1.02, z: 0.3 }, { x: -0.17, y: 1.02, z: 0.3 }); break;
+    case 'snap': { const b = (T * (p.rate || 1)) % 1, up = b < 0.15 ? 1 - b / 0.15 : 0; two({ x: 0.24, y: 1.28 + 0.04 * up, z: 0.2 }, { x: -0.24, y: 1.28 + 0.04 * up, z: 0.2 }); R.hand_L.rotation.z += 0.3 * up; R.hand_R.rotation.z -= 0.3 * up; R.spine.rotation.z += 0.04 * Math.sin(T * Math.PI * (p.rate || 1)); break; }
+    case 'tiptoe': R.spine.rotation.x += 0.14; two({ x: 0.22, y: 1.18, z: 0.18 }, { x: -0.22, y: 1.18, z: 0.18 }); break;
+    case 'sway': R.spine.rotation.z += 0.07 * sway; R.pelvis.rotation.z -= 0.04 * sway; R.head.rotation.z += 0.04 * sway; break;
+    case 'measure': two({ x: 0.35, y: 1.75, z: 0.35 }, { x: -0.35, y: 1.75, z: 0.35 }); break;
+    case 'rattle': { const w = Math.sin(T * 2 * Math.PI * 4) * 0.04; two({ x: 0.12, y: 1.05 + w, z: 0.42 }, { x: -0.12, y: 1.05 - w, z: 0.42 }); R.spine.rotation.x += 0.05; break; }
+    case 'dial': { const w = Math.sin(T * 2 * Math.PI * 0.35) * 0.4; two(null, { x: -0.04, y: 0.72, z: 0.4 }); R.hand_R.rotation.z += w; two({ x: 0.12, y: 0.88, z: 0.18 }, null); break; }
+    case 'handle': two(null, { x: -0.12, y: 0.65, z: 0.45 }); break;
+    case 'push': two({ x: 0.2, y: 1.05, z: 0.5 }, { x: -0.2, y: 1.05, z: 0.5 }); R.spine.rotation.x += 0.25; break;
+    case 'lift': two({ x: 0.25, y: 0.75, z: 0.45 }, { x: -0.25, y: 0.75, z: 0.45 }); R.spine.rotation.x += 0.4; break;
+    case 'key': two(null, { x: -0.2, y: 1.6, z: 0.35 }); break;
+    case 'conduct': { const w = Math.sin(T * 2 * Math.PI * 1.25); two({ x: 0.35, y: 1.35 + 0.12 * w, z: 0.35 }, { x: -0.35, y: 1.35 - 0.12 * w, z: 0.35 }); break; }
+    case 'finish': two({ x: 0.55, y: 1.78, z: 0.1 }, { x: -0.55, y: 1.78, z: 0.1 }); R.spine.rotation.x -= 0.1; break;
+    case 'bow': { const k = Math.sin(Math.min(1, Math.max(0, (T - p.armsT) / 2.4)) * Math.PI); R.spine.rotation.x += 0.75 * k; R.head.rotation.x += 0.25 * k; two({ x: 0.14, y: 0.85, z: 0.15 + 0.2 * k }, { x: -0.14, y: 0.85, z: 0.15 + 0.2 * k }); break; }
+    case 'wave': { const w = Math.sin(T * 2 * Math.PI * 1.6); two(null, { x: -0.38 + 0.08 * w, y: 1.72, z: 0.2 }); break; }
+    case 'cap': { const k = Math.min(1, Math.max(0, (T - p.armsT) / 1.0)); two(null, { x: -0.12, y: 1.55 + 0.2 * Math.sin(k * Math.PI), z: 0.2 + 0.15 * k }); break; }
+    case 'eat': { const k = Math.max(0, Math.sin((T - p.armsT) * 2 * Math.PI * 0.4)); two(null, { x: -0.08, y: 1.2 + 0.26 * k, z: 0.24 + 0.04 * k }); break; }
+    case 'pass': {   // a parcel passed down a line: taken from the left, turned with, handed on to the right (2.4 s a parcel)
+      const u = ((T - p.armsT) / 2.4) % 1, k = u < 0.5 ? actSmooth(u / 0.5) : 1 - actSmooth((u - 0.5) / 0.5), x = 0.3 - 0.6 * k;
+      two({ x: x + 0.15, y: 1.05, z: 0.32 }, { x: x - 0.15, y: 1.05, z: 0.32 }); R.spine.rotation.y += -0.5 * (k - 0.5); R.pelvis.rotation.y += -0.2 * (k - 0.5); break; }
+    case 'torch': break;   // (the torch's arm: aimed at its beam's target, t2pTorch)
+  }
+}
+const T2P_ARM_PARTS = ['spine', 'head', 'upperarm_L', 'forearm_L', 'hand_L', 'upperarm_R', 'forearm_R', 'hand_R', 'pelvis'];
+const t2pQ = Array.from({ length: 9 }, () => new THREE.Quaternion()), t2pQ2 = Array.from({ length: 9 }, () => new THREE.Quaternion());
+function t2pArmsBlend(P, p, T, B) {   // the business eased in over T2P_TUNE.fade (the one before it eased out): slerped over the clip's arms
+  const R = B.userData.parts, kNow = actSmooth((T - p.armsT) / T2P_TUNE.fade);
+  T2P_ARM_PARTS.forEach((n, i) => t2pQ[i].copy(R[n].quaternion));                               // the clip's
+  if (p.prevArms && kNow < 1) { t2pArms(P, p.prevArms, p, T, B); T2P_ARM_PARTS.forEach((n, i) => { t2pQ2[i].copy(R[n].quaternion); R[n].quaternion.copy(t2pQ[i]).slerp(t2pQ2[i], 1 - kNow); t2pQ[i].copy(R[n].quaternion); }); }
+  if (p.arms) { t2pArms(P, p.arms, p, T, B); if (kNow < 1) T2P_ARM_PARTS.forEach((n, i) => { t2pQ2[i].copy(R[n].quaternion); R[n].quaternion.copy(t2pQ[i]).slerp(t2pQ2[i], kNow); }); }
+}
+// ---- who speaks and who sings at T → a mouth's opening (0 shut) and the speaker the others look at
+function t2pTalking(id, T) {
+  let open = 0, speaker = null, sp = 0;
+  for (let i = Math.max(0, t2pLast(T2P.lines, T) - 3); i < T2P.lines.length && T2P.lines[i].T <= T; i++) {
+    const L = T2P.lines[i]; if (T > L.T1 + 0.6) continue;
+    const w = actSmooth((T - L.T) / 0.25) * (1 - actSmooth((T - L.T1) / 0.6)); if (w > sp) { sp = w; speaker = L.who[0] === 'all' ? null : L.who; }
+    if (T < L.T1 && (L.who.includes(id) || L.who.includes('all'))) { const t = T - L.T, sy = t * 4.4, e = Math.floor(sy), h = lifeHash(Math.floor(L.T * 10), e); open = Math.max(open, (h < 0.12 ? 0.08 : 0.3 + 0.45 * lifeHash(e, 7)) * Math.pow(Math.sin(Math.PI * (sy - e)), 0.7)); }
+  }
+  for (const S of T2P.sing) {
+    if (T < S.T || T >= S.T1) continue;
+    let mine = S.who.includes(id) || S.who.includes('all') || (S.who.includes('~all') && true);
+    if (S.alt) { const who = S.who.map(w => w.replace('~', '')), n = who.length, beat = (T - S.T) * S.bpm / 60; mine = who.indexOf(id) === Math.floor(beat / 8) % n; if (mine) speaker = speaker || [id]; }
+    if (!mine) continue;
+    const b = (T - S.T) * S.bpm / 60, p16 = b % 16; if (p16 >= 14.5) continue;
+    if (p16 >= 13) { open = Math.max(open, 0.65); continue; }
+    const e = Math.floor(b * 2), ph = b * 2 - e; open = Math.max(open, (lifeHash(S.item.length * 7, e) < 0.1 ? 0.05 : 0.4 + 0.5 * lifeHash(e, 11)) * Math.pow(Math.sin(Math.PI * ph), 0.6));
+    if (!S.who.includes('all') && !S.alt) speaker = speaker || S.who;
+  }
+  return { open, speaker };
+}
+const T2P_MOOD = { 'hp-s1a': [0.2, 0.2, 0, 0.1], 'hp-01': [0.45, 0.3, 0, 0], 'hp-s1b': [-0.2, 0.6, 0, 0.6], 'hp-s2a': [0, 0.3, 0.3, 0.3], 'hp-02': [0, 0.6, 0, 0.8], 'hp-s2b': [0, 0.6, 0, 0.7],
+  'hp-s3a': [0.15, 0.1, 0, 0.2], 'hp-03': [0.3, 0.3, 0, 0.3], 'hp-s3b': [0, 0.5, 0, 0.5], 'hp-s4a': [0, 0.4, 0, 0.5], 'hp-04': [0.2, 0.4, 0, 0.3], 'hp-s4b': [-0.2, 0.6, 0.2, 0.4],
+  'hp-s5a': [0.1, 0.4, 0, 0.3], 'hp-05': [0.85, 0.5, 0, 0], 'hp-s5b': [0.4, 0.4, 0, 0], 'hp-s6a': [0.5, 0.2, 0, 0], 'hp-06': [0.85, 0.4, 0, 0], 'hp-s7': [0.5, 0.2, 0, 0], 'hp-07': [1, 0.5, 0, 0] };
+// ---- THE PROPS: built here (turned, bevelled and painted in code; no files), in a hand or placed, by their beats
+function t2pPropMat(hex, o = {}) { const k = hex + JSON.stringify(o); let m = T2P.pmats && T2P.pmats.get(k); if (m) return m; if (!T2P.pmats) T2P.pmats = new Map(); m = new THREE.MeshStandardMaterial(Object.assign({ color: hex, roughness: 0.6, metalness: 0 }, o)); m.name = 'theatre 2: prop'; if (T2S.api && T2S.api.patchMaterial) T2S.api.patchMaterial(m); T2P.pmats.set(k, m); return m; }
+function t2pCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function t2pPropBuild(kind) {
+  const g = new THREE.Group(), M = t2pPropMat, add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
+  const RB = (w, h, d, r = 0.004) => { const s = new THREE.Shape(), x = w / 2 - r, y = h / 2 - r; s.absarc(x, y, r, 0, Math.PI / 2); s.absarc(-x, y, r, Math.PI / 2, Math.PI); s.absarc(-x, -y, r, Math.PI, 1.5 * Math.PI); s.absarc(x, -y, r, 1.5 * Math.PI, 2 * Math.PI); return new THREE.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, -(d - 2 * r) / 2); };
+  const chrome = M('#c9ccd0', { metalness: 0.9, roughness: 0.25 }), brass = M('#c8a24a', { metalness: 0.85, roughness: 0.3 });
+  switch (kind) {
+    case 'flashlight': {   // a 1950s chrome torch: a long body with a ribbed grip, a flared head, a glass lens; along +z
+      add(new THREE.CylinderGeometry(0.019, 0.019, 0.2, 18), chrome, 0, 0, 0.0, Math.PI / 2);
+      for (let k = 0; k < 6; k++) add(new THREE.TorusGeometry(0.0195, 0.0025, 6, 18), M('#2a2a2a'), 0, 0, -0.07 + k * 0.022);
+      add(new THREE.CylinderGeometry(0.034, 0.021, 0.07, 22, 1, true), chrome, 0, 0, 0.13, -Math.PI / 2);
+      add(new THREE.CircleGeometry(0.032, 22), M('#fff6d8', { emissive: '#fff2c8', emissiveIntensity: 0.4, roughness: 0.1 }), 0, 0, 0.165);
+      add(new THREE.BoxGeometry(0.012, 0.01, 0.03), M('#8a1c1c'), 0, 0.022, 0.03); g.userData.lens = new THREE.Vector3(0, 0, 0.17); break;
+    }
+    case 'keys': {   // the ring of fifty
+      add(new THREE.TorusGeometry(0.045, 0.004, 6, 24), brass);
+      for (let k = 0; k < 9; k++) { const a = -0.9 + k * 0.22, o = add(RB(0.012, 0.06, 0.003, 0.001), k % 3 ? brass : chrome, Math.sin(a) * 0.06, -Math.cos(a) * 0.06, 0, 0, 0, a); o.rotation.y = (k % 2) * 0.4; } break;
+    }
+    case 'lunchpail': { const b = M('#2f4a3a', { roughness: 0.45, metalness: 0.4 });   // a domed black-green pail, a wire handle
+      add(RB(0.26, 0.14, 0.17, 0.012), b, 0, 0.07, 0); const dome = add(new THREE.CylinderGeometry(0.085, 0.085, 0.26, 18, 1, false, 0, Math.PI), b, 0, 0.14, 0, 0, 0, Math.PI / 2); dome.scale.set(1, 1, 1);
+      add(new THREE.TorusGeometry(0.07, 0.003, 6, 18, Math.PI), chrome, 0, 0.22, 0); add(new THREE.BoxGeometry(0.03, 0.02, 0.01), chrome, 0, 0.13, 0.088); break; }
+    case 'sandwich': add(RB(0.1, 0.022, 0.1, 0.006), M('#e3c48a'), 0, 0.014, 0); add(new THREE.BoxGeometry(0.104, 0.006, 0.104), M('#7a9b4a'), 0, 0.027, 0); add(RB(0.1, 0.02, 0.1, 0.006), M('#e8cd95'), 0, 0.04, 0); break;
+    case 'book': { const cov = M('#7a1e22', { roughness: 0.7 });   // the library book: cloth covers, cream pages, a call-number label
+      add(RB(0.15, 0.22, 0.004, 0.0015), cov, 0, 0, 0.015); add(RB(0.15, 0.22, 0.004, 0.0015), cov, 0, 0, -0.015); add(new THREE.BoxGeometry(0.142, 0.212, 0.026), M('#efe6cf'), 0.004, 0, 0);
+      add(new THREE.BoxGeometry(0.006, 0.22, 0.034), cov, -0.075, 0, 0); add(new THREE.PlaneGeometry(0.03, 0.02), M('#f4f0e6'), -0.079, -0.08, 0, 0, -Math.PI / 2); break; }
+    case 'stethoscope': { const t = M('#262626', { roughness: 0.4 });
+      add(new THREE.TorusGeometry(0.07, 0.005, 6, 24, Math.PI * 1.4), t, 0, 0.05, 0, 0, 0, -0.5); add(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16), chrome, 0, -0.06, 0.03, Math.PI / 2);
+      const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0.0, 0], [0.01, -0.03, 0.01], [0, -0.06, 0.025]].map(v => new THREE.Vector3(...v))), 8, 0.004, 6); add(tube, t); break; }
+    case 'planroll': add(new THREE.CylinderGeometry(0.03, 0.03, 0.62, 16), M('#ece4d0', { roughness: 0.85 }), 0, 0, 0, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(0.031, 0.031, 0.01, 16), M('#c23b2b'), 0.1, 0, 0, 0, 0, Math.PI / 2); break;
+    case 'plansheet': {   // the crayon floor plan, unrolled: the department drawn in crayon, the route dotted, tiny paper figures
+      const tex = t2pCanvas(512, 256, (c, w, h) => { c.fillStyle = '#f1ead6'; c.fillRect(0, 0, w, h); c.lineWidth = 5; c.strokeStyle = '#2d58b8'; c.strokeRect(18, 18, w - 36, h - 36);
+        c.strokeStyle = '#c0392b'; c.setLineDash([12, 10]); c.lineWidth = 6; c.beginPath(); c.moveTo(60, h - 50); c.bezierCurveTo(180, 60, 330, 230, 450, 70); c.stroke(); c.setLineDash([]);
+        c.fillStyle = '#2e8b57'; c.fillRect(380, 40, 70, 50); c.fillStyle = '#e1a21d'; c.beginPath(); c.arc(250, 120, 32, 0, 7); c.fill(); c.fillStyle = '#333'; c.font = 'bold 26px Comic Sans MS, sans-serif'; c.fillText('SAFE', 383, 74); c.fillText('X', 440, 120); c.font = '20px sans-serif'; c.fillText('1  2  3  4?', 40, 46); });
+      add(new THREE.BoxGeometry(0.9, 0.003, 0.45), [M('#ebe3cf'), M('#ebe3cf'), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), M('#ebe3cf'), M('#ebe3cf'), M('#ebe3cf')]);
+      if (T2S.api && T2S.api.patchMaterial) T2S.api.patchMaterial(g.children[g.children.length - 1].material[2]);
+      for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(0.02, 0.04, 0.004), M(['#b8382e', '#2d58b8', '#3b8e4d', '#8a5a2b'][k]), -0.3 + k * 0.06, 0.022, 0.12); break; }
+    case 'ribbon': add(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 18), M('#d42a3a', { roughness: 0.35 }), 0, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(0.012, 0.012, 0.032, 12), M('#e8dcc0'), 0, 0, 0, Math.PI / 2);
+      add(new THREE.PlaneGeometry(0.03, 0.22), M('#d42a3a', { side: THREE.DoubleSide, roughness: 0.35 }), 0, -0.11, 0.03, 0.2); break;
+    case 'paper': { const tex = t2pCanvas(128, 128, (c, w, h) => { c.fillStyle = '#c8202f'; c.fillRect(0, 0, w, h); c.fillStyle = '#1f7a3a'; for (let k = 0; k < 14; k++) { const x = (k * 37) % w, y = (k * 53) % h; c.beginPath(); c.ellipse(x, y, 9, 4, k, 0, 7); c.fill(); } c.fillStyle = '#ffd34a'; for (let k = 0; k < 14; k++) c.fillRect((k * 61) % w, (k * 29) % h, 4, 4); });
+      const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, side: THREE.DoubleSide }); if (T2S.api && T2S.api.patchMaterial) T2S.api.patchMaterial(m); add(new THREE.PlaneGeometry(0.42, 0.32, 4, 3), m, 0, -0.12, 0.05, 0.3); break; }
+    case 'present': {   // Fitch wrapped as a very large present: holly paper round him, a ribbon both ways and a bow on top
+      const tex = t2pCanvas(256, 256, (c, w, h) => { c.fillStyle = '#f3efe2'; c.fillRect(0, 0, w, h); for (let k = 0; k < 26; k++) { const x = (k * 71) % w, y = (k * 113) % h; c.fillStyle = '#226b38'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x + s * 9, y, 10, 5, s * 0.5, 0, 7); c.fill(); } c.fillStyle = '#c0182c'; c.beginPath(); c.arc(x, y + 3, 4, 0, 7); c.fill(); } });
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 3); const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 }); if (T2S.api && T2S.api.patchMaterial) T2S.api.patchMaterial(m);
+      const box = add(RB(0.78, 1.82, 0.62, 0.03), m, 0, 0.91, 0); box.rotation.x = Math.PI / 2; box.rotation.set(0, 0, 0); box.geometry.rotateX(0);
+      const rib = M('#c41e3a', { roughness: 0.35 }); add(new THREE.BoxGeometry(0.8, 1.84, 0.08), rib, 0, 0.91, 0); add(new THREE.BoxGeometry(0.08, 1.84, 0.64), rib, 0, 0.91, 0);
+      for (const s of [-1, 1]) add(new THREE.TorusGeometry(0.1, 0.03, 8, 18), rib, s * 0.09, 1.88, 0, 0, 0, s * 0.6); g.userData.grows = true; break; }
+    case 'fruitcake': { const tex = t2pCanvas(128, 32, (c, w, h) => { for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { c.fillStyle = ((x >> 3) + (y >> 3)) % 2 ? '#8e1b23' : '#1f4d2e'; c.fillRect(x, y, 4, 4); } c.fillStyle = 'rgba(240,210,110,.8)'; for (let x = 0; x < w; x += 16) c.fillRect(x, 0, 1, h); });
+      const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.4 }); if (T2S.api && T2S.api.patchMaterial) T2S.api.patchMaterial(m);
+      add(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 28), m, 0, 0.035, 0); add(new THREE.CylinderGeometry(0.103, 0.103, 0.02, 28), M('#b8962e', { metalness: 0.8, roughness: 0.3 }), 0, 0.075, 0); break; }
+    case 'cakewrapped': add(RB(0.21, 0.09, 0.21, 0.008), M('#2f6fd0', { roughness: 0.5 }), 0, 0.045, 0); add(new THREE.BoxGeometry(0.215, 0.092, 0.02), M('#f2d14a'), 0, 0.045, 0); add(new THREE.TorusGeometry(0.03, 0.008, 6, 12), M('#f2d14a'), 0, 0.1, 0); break;
+    case 'card': add(new THREE.BoxGeometry(0.1, 0.07, 0.002), M('#f7f5ef', { roughness: 0.8 })); break;
+    case 'tag': add(new THREE.BoxGeometry(0.07, 0.04, 0.002), M('#f3e9c8')); break;
+    case 'envelopes': for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(0.16, 0.004, 0.09), M(k % 2 ? '#efe8d4' : '#e4dcc4'), 0.004 * k, 0.004 * k, -0.003 * k); break;
+    case 'money': add(new THREE.BoxGeometry(0.155, 0.02, 0.066), M('#8fa886', { roughness: 0.8 }), 0, 0.01, 0); add(new THREE.BoxGeometry(0.03, 0.021, 0.067), M('#e8e2cf'), 0, 0.01, 0); break;
+    case 'ledger': add(RB(0.24, 0.32, 0.05, 0.004), M('#24412f', { roughness: 0.6 })); add(new THREE.BoxGeometry(0.232, 0.31, 0.04), M('#efe6cf'), 0.004, 0, 0); add(new THREE.BoxGeometry(0.06, 0.32, 0.052), M('#6b3d1f'), -0.1, 0, 0); break;
+    case 'parcel': { const c = ['#c8202f', '#2f6fd0', '#2e8b57', '#d9a520', '#8e44ad'][(T2P.parcelN = (T2P.parcelN || 0) + 1) % 5];
+      add(RB(0.3, 0.2, 0.24, 0.01), M(c, { roughness: 0.55 }), 0, 0, 0); add(new THREE.BoxGeometry(0.305, 0.205, 0.03), M('#f3f0e6'), 0, 0, 0); add(new THREE.BoxGeometry(0.03, 0.205, 0.245), M('#f3f0e6'), 0, 0, 0); add(new THREE.TorusGeometry(0.035, 0.01, 6, 12), M('#f3f0e6'), 0, 0.11, 0); break; }
+    case 'cap': { const c = M('#3c4148', { roughness: 0.7 }); add(new THREE.CylinderGeometry(0.11, 0.1, 0.07, 22), c, 0, 0.035, 0); add(new THREE.CylinderGeometry(0.1, 0.1, 0.01, 22, 1, false, -Math.PI / 2, Math.PI), M('#111'), 0, 0.005, 0.05); add(new THREE.BoxGeometry(0.03, 0.025, 0.004), brass, 0, 0.04, 0.105); break; }
+    case 'drum': add(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 20), M('#b3242f'), 0, 0.06, 0); for (const y of [0.005, 0.115]) add(new THREE.TorusGeometry(0.11, 0.008, 6, 22), M('#e6d29a'), 0, y, 0, Math.PI / 2); break;
+    case 'notebook': add(RB(0.08, 0.12, 0.012, 0.002), M('#20263a')); add(new THREE.BoxGeometry(0.074, 0.114, 0.01), M('#f4efe2'), 0.002, 0, 0); break;
+    default: add(new THREE.BoxGeometry(0.1, 0.1, 0.1), M('#999'));
+  }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+  g.name = 'theatre 2 prop: ' + kind; return g;
+}
+// how a prop sits in a hand (the hand's frame: the wrist at 0, the fingers down −y, the thumb forward +z; her left's palm −x)
+const T2P_GRIP = { flashlight: [0, -0.085, 0.02, 0, 0, 0], keys: [0, -0.1, 0.03, 0, 0, 0], lunchpail: [0, -0.3, 0, 0, Math.PI / 2, 0], sandwich: [0, -0.09, 0.04, 0, 0, 0], book: [0, -0.12, 0.03, 0, 0, 0],
+  stethoscope: [0, -0.08, 0.04, 0, 0, 0], planroll: [0, -0.08, 0.02, 0, Math.PI / 2, 0], ribbon: [0, -0.08, 0.02, 0, 0, 0], paper: [0, -0.06, 0.02, 0, 0, 0], fruitcake: [0, -0.11, 0.05, 0, 0, 0],
+  cakewrapped: [0, -0.1, 0.05, 0, 0, 0], card: [0, -0.09, 0.04, -0.6, 0, 0], tag: [0, -0.09, 0.04, -0.6, 0, 0], envelopes: [0, -0.08, 0.05, Math.PI / 2, 0, 0], money: [0, -0.08, 0.05, Math.PI / 2, 0, 0],
+  ledger: [0, -0.15, 0.06, 0, 0, 0], parcel: [0, -0.09, 0.12, 0, 0, 0], cap: [0, -0.07, 0.06, -1.2, 0, 0], drum: [0, -0.1, 0.08, 0, 0, 0], notebook: [0, -0.08, 0.04, 0, 0, 0] };
+const T2P_BELT = { keys: [-0.19, -0.04, 0.04, 0, Math.PI / 2, 0], flashlight: [0.2, -0.06, 0.02, Math.PI / 2, 0, 0] };
+function t2pPropAt(pr, T) {   // → { hold: [id, side] | null, at: {x,y,z,yaw} | null, k (grown), off }
+  const i = t2pLast(pr.ev, T); if (i < 0) return { off: true };
+  const b = pr.ev[i];
+  if (b.off) return { off: true };
+  if (b.hold) { const [id, s] = String(b.hold).split(':'); return { hold: [id, s || 'R'] }; }
+  const w = b.place !== undefined ? t2pWhere(T2S.api, b.place) : null; if (!w) return { off: true };
+  let k = 1; if (b.grow) k = actSmooth((T - b.T) / b.grow); if (b.shrink) k = 1 - actSmooth((T - b.T) / b.shrink);
+  return { at: { x: w.x, y: b.y !== undefined ? +b.y : (w.y ?? T2P_FLOOR.deck), z: w.z, yaw: b.yaw !== undefined ? b.yaw * Math.PI / 180 : (w.facing !== null && w.facing !== undefined ? t2pYawOfFacing(w.facing) : 0) }, k, off: k <= 0.001 };
+}
+// ---- BUILD (once: Theatre 2 loaded, the jointed body and the clips in)
+function t2pBuild(api) {
+  const raw = T2P.raw, C = T2P.cos;
+  T2P.group = new THREE.Group(); T2P.group.name = 'theatre 2: the company'; T2P.group.userData.house = 2; scene.add(T2P.group);
+  const mat = t2pMat(api);
+  for (const [id, a] of Object.entries(raw.actors)) {
+    const P = { id, name: a.name || id, color: a.color || '#888', look: null };
+    const g = new THREE.Group(); g.name = 'theatre 2: ' + P.name; g.userData.rig = true; g.userData.actor = id; g.visible = false;
+    const body = rigBody(P); body.name = 'body'; g.add(body); g.userData.body = body; P.obj = g;
+    const bd = C.bodies && C.bodies[id]; if (bd && Array.isArray(bd.build)) body.scale.set(+bd.build[0] || 1, +bd.build[1] || 1, +bd.build[0] || 1);
+    P.plot = ((C.plot && C.plot[id]) || []).map(e => ({ T: t2pT(T2S.d, e.from, e.at), id: e.costume })).filter(e => Number.isFinite(e.T)).sort((x, y) => x.T - y.T);
+    T2P.group.add(g); T2P.people.push(P); T2P.byId.set(id, P);
+  }
+  for (const [id, pr] of Object.entries(raw.props || {})) { const o = t2pPropBuild(pr.kind || id); o.visible = false; T2P.group.add(o); T2P.props.push({ id, kind: pr.kind || id, obj: o, ev: [], parent: T2P.group }); }
+  if (api.mannequins && api.mannequins.gladys && api.mannequins.gladys.group) { const G = api.mannequins.gladys.group; G.updateMatrixWorld(true); T2P.gladys = { g: G, home: G.position.clone(), homeQ: G.quaternion.clone(), ev: [] }; }
+  t2pCompile(api);
+  T2P.built = true; T2P.why = `${T2P.people.length} people, ${T2P.props.length} props`;
+  console.info(`theatre 2: the company — ${T2P.why}; blocking ${T2P.people.map(P => `${P.id} ${P.c.segs.length} walks`).join(', ')}`);
+}
+function t2pDress(P, T) {
+  const B = P.obj.userData.body, R = B.userData.parts; let id = null; for (const e of P.plot) { if (e.T <= T) id = e.id; else break; }
+  if (id === P.look) return;
+  P.look = id; const k = id ? t2pLook(id) : null;
+  for (const d of RIG.parts) { const m = R[d.name]; m.geometry = k ? k.geo[d.name] : d.geo; }
+  for (const s of COS_SLOTS) { const m = B.userData.pieces[s], g = k && k.pieces[s]; m.geometry = g || cosEmpty(); m.visible = false; }
+  cosSkin(P, B, R, k, T2P.mat);
+  if (P.skinMesh) { P.skinMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.6); }
+}
+// ---- EACH FRAME (with the set shown): the five, the props and Gladys posed at the stage's second T
+const t2pV = new THREE.Vector3(), t2pV2 = new THREE.Vector3(), t2pQw = new THREE.Quaternion(), t2pE = new THREE.Euler();
+function t2pTick(T, S, api) {
+  if (!T2P.raw || T2P.err) return false;
+  if (!T2P.built) {
+    if (!RIG.parts && RIG.on && RIG.err && !T2P.rigReq) {   // (the actors' own load of the jointed body failed — a fetch dropped: fetched again for these five)
+      T2P.rigReq = true; new GLTFLoader().load(RIG.url, g => { try { rigLoad(g.scene); RIG.err = null; LIFE.req = false; lifeLoad(); T2S.dirty = true; } catch (e) { T2P.why = 'no jointed body: ' + (e.message || e); } }, undefined, e => { T2P.why = 'no jointed body: ' + (e && e.message || e); });
+    }
+    if (LIFE.on && RIG.parts && !LIFE.C && LIFE.err && !T2P.lifeReq) { T2P.lifeReq = true; LIFE.req = false; LIFE.err = null; lifeLoad(); }
+    if (!RIG.parts || (LIFE.on && !LIFE.C)) { T2P.why = 'waiting for the jointed body and its clips'; return false; } try { t2pBuild(api); } catch (e) { T2P.err = String(e.message || e); T2P.why = 'could not build: ' + T2P.err; console.warn('theatre 2: the company —', e); return false; } }
+  if (T === T2P.T && !T2P.dirty && T2P.camAt && camera.position.distanceToSquared(T2P.camAt) < 4) return false;
+  const t0 = performance.now(); T2P.T = T; T2P.dirty = false; T2P.stage = S; (T2P.camAt || (T2P.camAt = new THREE.Vector3())).copy(camera.position);
+  // the light of their own, by the set's look
+  const st = S.get('state'), L = st && T2P_LIGHT[st.name] || [0.08, 0.1];
+  let fill = L[0], rim = L[1]; if (st && st.name === 'closing') { fill = 0.06 + 0.12 * st.k; rim = 0.05 + 0.33 * st.k; } if (st && st.name === 'dawn') { fill = 0.12 - 0.07 * st.k; rim = 0.3 - 0.22 * st.k; }
+  if (st && st.name === 'bows') { fill = 0.07 - 0.07 * st.k; rim = 0.1 - 0.1 * st.k; }
+  T2P_FILL.value = fill; T2P_RIM.value = rim; T2P.faceFill.value = fill + 0.06;
+  const item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null;
+  const all = t2pPoseAll(T); T2P.people.forEach((P, i) => t2pPosePerson(P, T, mood, api, all[i]));
+  for (const pr of T2P.props) t2pPropPose(pr, T);
+  if (T2P.gladys) t2pGladys(T);
+  t2pTorch(S, api);
+  T2P.ms = performance.now() - t0;
+  return true;
+}
+// THE PASSING (pure in T): two bodies nearer than T2P_PASS.d, one or both walking, are eased apart — the walker steps round
+// the one standing, two walkers each give half — along the line between them (or, met head on, to their right)
+const T2P_PASS = { d: 0.56 };
+function t2pPoseAll(T) {
+  const L = T2P.people.map(P => t2pPose(P, T));
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j]; if (!a.visible || !b.visible || a.hiddenBy || b.hiddenBy) continue;
+    const wa = a.walking && !a.leg ? 1 : 0, wb = b.walking && !b.leg ? 1 : 0; if (!wa && !wb) continue;
+    let dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz); if (d >= T2P_PASS.d) continue;
+    if (d < 1e-3) { const y = wa ? a.yaw : b.yaw; dx = Math.cos(y); dz = -Math.sin(y); d = 1; } else { dx /= d; dz /= d; }
+    const push = T2P_PASS.d - (d < 1 ? d : 0), ka = wa / (wa + wb), kb = wb / (wa + wb);
+    a.x += dx * push * ka; a.z += dz * push * ka; b.x -= dx * push * kb; b.z -= dz * push * kb;
+  }
+  return L;
+}
+function t2pPosePerson(P, T, mood, api, pz) {
+  const g = P.obj, B = g.userData.body, R = B.userData.parts, p = pz || t2pPose(P, T);
+  g.visible = p.visible; if (!p.visible) { if (B.userData.face) B.userData.face.visible = false; return; }
+  g.position.set(p.x, p.y, p.z); g.rotation.set(0, p.yaw, 0);
+  t2pDress(P, T);
+  const tp = Number.isFinite(p.poseT) ? T - p.poseT : T + 50, [cn, ct] = t2pClip(p.pose, Math.max(0, tp), p.rate, T), stand = [{ n: cn, t: ct, w: 1 }];   // (no pose given yet: her idle on the show's clock — T − (−∞) sampled a clip at infinity, NaN in every joint)
+  if (p.prev && tp < T2P_TUNE.fade) { const [pn, pt] = t2pClip(p.prev, Math.max(0, T - (P.c.poses[t2pLast(P.c.poses, T) - 1] || { T: 0 }).T), p.rate, T); stand.unshift({ n: pn, t: pt, w: 1 }); stand[1].w = actSmooth(tp / T2P_TUNE.fade); }
+  const talk = t2pTalking(P.id, T); P.talk = talk;
+  if (talk.open > 0 && (p.pose === 'idle' || p.pose === 'talk')) stand.push({ n: 'Idle_Talking_Loop', t: T, w: 0.85 });
+  if (talk.open > 0 && (p.pose === 'sit' || p.pose === 'sitread') && tp > 1.4) stand.push({ n: 'Sitting_Talking_Loop', t: T, w: 0.8 });   // (seated, speaking or singing: the recorded seated talk)
+  const pr = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, dist: p.dist, T, turn: 0, turnK: 1, rise: 0, carry: null, lc: { walk: 'Walk_Loop', stand, cruise: p.cruise || T2P_TUNE.walk } };
+  rigAnimate(pr, g);
+  if (p.style === 'tiptoe' && p.walking) { R.foot_L.rotation.x += 0.25; R.foot_R.rotation.x += 0.25; R.spine.rotation.x += 0.12; }
+  t2pArmsBlend(P, p, T, B);
+  // the head to whoever speaks (or sings alone), within her neck's reach; the spine takes a little of it
+  if (talk.speaker && !talk.speaker.includes(P.id)) {
+    const o = T2P.byId.get(talk.speaker[0]); if (o && o.obj.visible) { const q = t2pPlace(o, T), a = Math.atan2(q.x - p.x, q.z - p.z); let d = THREE.MathUtils.euclideanModulo(a - p.yaw + Math.PI, 2 * Math.PI) - Math.PI; d = THREE.MathUtils.clamp(d, -1.1, 1.1);
+      R.head.rotation.y += d * 0.7; R.spine.rotation.y += d * 0.25; }
+  }
+  if (P.skinMesh) R.head.updateMatrixWorld();
+  const lk = P.look && T2P.cos.costumes[P.look], hair = lk && lk.hair ? LFC.set(lk.hair) : null;
+  if (LIFE.on) {
+    lifeFace(B, R, B.userData.seed || 0, T, talk.open, mood, p.speed > 0.3, T2P.faceFill, hair);
+    if (B.userData.face && !B.userData.face.userData.t2) { B.userData.face.userData.t2 = true; t2pFillRim(B.userData.face.material, 'face'); if (api.patchMaterial) api.patchMaterial(B.userData.face.material); }
+    P.armsNow = p.arms; t2pHands(P, B, R, api, lk);
+  }
+}
+function t2pHands(P, B, R, api, lk) {
+  if (!LIFE_HAND.on) return;
+  const hex = lk ? (lk.gloves || lk.skin || '#c99a7c') : '#c99a7c', m = t2pHandMat(hex, api);
+  let H = B.userData.hands; if (!H) { H = B.userData.hands = {}; for (const s of ['L', 'R']) { const o = new THREE.Mesh(lifeHandGeo('relaxed', s), m); o.name = 'fingers'; o.castShadow = false; o.receiveShadow = true; R['hand_' + s].add(o); H[s] = o; } }
+  const held = s => T2P.props.some(pr => pr.holder === P.id + ':' + s);
+  for (const s of ['L', 'R']) { const o = H[s]; o.material = m; const pose = held(s) ? 'thick' : P.c && (P.armsNow === 'point' || P.armsNow === 'pointup') && s === 'R' ? 'point' : P.armsNow === 'handsup' || P.armsNow === 'glass' ? 'open' : 'relaxed'; o.geometry = lifeHandGeo(pose, s); }
+}
+function t2pPropPose(pr, T) {
+  const s = t2pPropAt(pr, T), o = pr.obj;
+  if (s.off) { o.visible = false; pr.holder = null; return; }
+  if (s.hold) {
+    const P = T2P.byId.get(s.hold[0]), belt = s.hold[1] === 'belt'; const hand = P && P.obj.visible ? P.obj.userData.body.userData.parts[belt ? 'pelvis' : 'hand_' + s.hold[1]] : null;
+    if (!hand) { o.visible = false; pr.holder = null; return; }
+    if (o.parent !== hand) hand.add(o);
+    const gp = belt ? (T2P_BELT[pr.kind] || [-0.19, -0.05, 0.02, 0, 0, 0]) : T2P_GRIP[pr.kind] || [0, -0.09, 0.03, 0, 0, 0];   // (on the belt: hung at her right hip, from the pelvis) o.position.set(gp[0], gp[1], gp[2]); o.rotation.set(gp[3], gp[4], gp[5]); o.scale.setScalar(1);
+    o.visible = true; pr.holder = s.hold.join(':'); return;
+  }
+  if (o.parent !== T2P.group) T2P.group.add(o);
+  o.position.set(s.at.x, s.at.y, s.at.z); o.rotation.set(0, s.at.yaw, 0); o.scale.set(1, Math.max(0.001, s.k), 1); o.visible = true; pr.holder = null;
+}
+function t2pGladys(T) {
+  const G = T2P.gladys, i = t2pLast(G.ev, T), b = i >= 0 ? G.ev[i] : null, g = G.g;
+  if (!b || b.home) { if (!g.position.equals(G.home)) { g.position.copy(G.home); g.quaternion.copy(G.homeQ); } return; }
+  let x, y, z, yaw;
+  if (b.with) { const P = T2P.byId.get(b.with), q = t2pPose(P, T); x = q.x + Math.cos(q.yaw) * 0.55; z = q.z - Math.sin(q.yaw) * 0.55; y = q.y; yaw = q.yaw; }   // (at her right side, carried upright)
+  else { const w = t2pWhere(T2S.api, b.place); if (!w) return; x = w.x; y = w.y ?? T2P_FLOOR.deck; z = w.z; yaw = w.facing !== null ? t2pYawOfFacing(w.facing) : 0; }
+  g.parent.updateMatrixWorld(true); t2pV.set(x, y, z); g.parent.worldToLocal(t2pV); g.position.copy(t2pV);
+  g.parent.getWorldQuaternion(t2pQw).invert(); g.quaternion.setFromEuler(t2pE.set(0, yaw + Math.PI, 0)).premultiply(t2pQw);
+}
+// Walter's torch: while its beam is on and he holds it, the beam leaves its lens for the cue's target, and his arm points it there
+function t2pTorch(S, api) {
+  const f = S.get('flashlight'), pr = T2P.props.find(q => q.kind === 'flashlight'); if (!f || !pr) return;
+  if (!pr.holder || !f.on) { if (T2P.torchOn) { T2P.torchOn = false; T2S.dirty = true; } return; }
+  const to = t2Place(api, f.to, 1.0); if (!to) return;
+  const [id, side] = pr.holder.split(':'), P = T2P.byId.get(id), R = P.obj.userData.body.userData.parts, g = P.obj;
+  // the arm: the hand toward the target from the shoulder (in her frame), then the torch turned onto it
+  g.updateMatrixWorld(true); t2pV.set(...to); g.worldToLocal(t2pV); const sx = side === 'L' ? 1 : -1, sh = RIG.J['upperarm_' + side], dir = t2pV.clone().sub(new THREE.Vector3(sh.x, sh.y, sh.z)).normalize();
+  rigArmTo(R, side, { x: sh.x + dir.x * 0.5 + sx * 0.02, y: sh.y + dir.y * 0.5, z: sh.z + Math.max(0.15, dir.z * 0.5) });
+  g.updateMatrixWorld(true); pr.obj.updateMatrixWorld(true);
+  const tw = new THREE.Vector3(...to), m = new THREE.Matrix4().lookAt(pr.obj.getWorldPosition(t2pV2), tw, new THREE.Vector3(0, 1, 0)), wq = new THREE.Quaternion().setFromRotationMatrix(m).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+  pr.obj.parent.getWorldQuaternion(t2pQw).invert(); pr.obj.quaternion.copy(t2pQw.multiply(wq)); pr.obj.updateMatrixWorld(true);
+  const lens = pr.obj.localToWorld((pr.obj.userData.lens || new THREE.Vector3(0, 0, 0.17)).clone());
+  api.flashlight([lens.x, lens.y, lens.z], to, f.on); T2P.torchOn = true;
+}
+// ---- THE CHECK (in show.check()): the blocking well formed, the places there, nobody in a piece or in another, nobody faster than a
+// run, the people seek-equivalent
+function t2pCheck(api, N = 200) {
+  const fails = [], lines = [];
+  if (!T2P.built) { lines.push(`the people: ${T2P.why}`); return { fails, lines }; }
+  const raw = T2P.raw, d = T2S.d;
+  if (raw.format !== 'pembertons-blocking 1') fails.push(`blocking format ${raw.format}`);
+  for (const [id, a] of Object.entries(raw.actors)) for (const b of a.beats || []) {
+    if (!d.ids.get(String(b.item))) fails.push(`${id}: item ${b.item}`);
+    if (b.to !== undefined && !t2pWhere(api, b.to)) fails.push(`${id}: no place ${JSON.stringify(b.to)}`);
+    if (b.pose !== undefined && !(b.pose in T2P_POSES)) fails.push(`${id}: no pose ${b.pose}`);
+    if (typeof b.face === 'string' && b.face !== 'house' && b.face[0] !== '@' && !t2pWhere(api, b.face)) fails.push(`${id}: no place to face ${b.face}`);
+  }
+  for (const [id, pr] of Object.entries(raw.props || {})) for (const b of pr.beats || []) { if (b.place !== undefined && !t2pWhere(api, b.place)) fails.push(`prop ${id}: no place ${JSON.stringify(b.place)}`); if (b.hold && !T2P.byId.get(String(b.hold).split(':')[0])) fails.push(`prop ${id}: no one ${b.hold}`); }
+  for (const w of T2P.warns) if (/no place|no way|not in the show|no first/.test(w)) fails.push(w);
+  // speed
+  for (const P of T2P.people) if (P.c.maxV > T2P_TUNE.run) fails.push(`${P.id} runs at ${P.c.maxV.toFixed(2)} m/s`);
+  // 200 sample times: nobody inside a piece (the set's boxes as the stage has them then) or another body
+  const L = d.len, keep = new Map(T2S.applied); let worstSep = Infinity, inBox = 0, close = 0; const notes = [], bnotes = [];
+  const A = t2Stub(); // (the boxes need the movers where they were: the grid for that state)
+  for (let k = 0; k < N; k++) {
+    const T = (k + 0.5) / N * L, S = t2StateAt(T, d), G = t2pGrid(api, S); T2P.stage = S; const all = t2pPoseAll(T), Ps = T2P.people.map((P, i) => ({ P, p: all[i] })).filter(x => x.p.visible || x.p.hiddenBy);
+    for (const { P, p } of Ps) {
+      if (p.leg || p.hiddenBy || (!p.walking && (p.pose === 'sit' || p.pose === 'sitread'))) continue;   // (seated on a piece: the throne, the platform's edge)
+      const hit = G.boxes.find(b => t2pObb(b, p.x, p.z, 0.08) && !(b.name === 'back wall' && p.z > 7.4 && ((p.x > 16.65 && p.x < 17.65) || (p.x > 22.15 && p.x < 23.25))));   // (through the back wall's two doorways: the office, the elevator car) if (hit) { inBox++; if (bnotes.length < 40) bnotes.push(`${P.id} in the ${hit.name} at ${t2pWhen(T)}`); }
+    }
+    for (let i = 0; i < Ps.length; i++) for (let j = i + 1; j < Ps.length; j++) {
+      const a = Ps[i], b = Ps[j]; if (a.p.hiddenBy || b.p.hiddenBy || (a.p.z > 7.45 && b.p.z > 7.45 && a.p.x > 21.9 && b.p.x > 21.9)) continue;   // (in the elevator car they crowd in, as the script says)
+      const s = Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z); worstSep = Math.min(worstSep, s);
+      if (s < T2P_TUNE.sep) { close++; if (notes.length < 40) notes.push(`${a.P.id} and ${b.P.id} ${s.toFixed(2)} m apart at ${t2pWhen(T)}`); }
+    }
+  }
+  if (inBox) fails.push(`${inBox} times a body inside a piece of the set: ${bnotes.join('; ')}`);
+  if (close) fails.push(`${close} times two bodies closer than ${T2P_TUNE.sep} m: ${notes.filter(n => /apart/.test(n)).slice(0, N > 200 ? 40 : 4).join('; ')}`);
+  // seek-equivalence: posed at T straight, against played up to T from 2 s before in frame steps (the same function: limbs compared)
+  let worst = 0, rnd = 0x51a7e; const rand = () => { rnd ^= rnd << 13; rnd ^= rnd >>> 17; rnd ^= rnd << 5; return ((rnd >>> 0) % 1e6) / 1e6; };
+  const snap = () => T2P.people.map(P => { const g = P.obj, R = g.userData.body.userData.parts; return g.visible ? [1, g.position.x, g.position.z, g.rotation.y, ...RIG_NAMES.flatMap(n => R[n].quaternion.toArray())] : [0]; });   // (an unseen body is not posed: only what is seen is compared)
+  const keepT = T2P.T, keepS = T2P.stage;
+  for (let k = 0; k < 20; k++) {
+    const T = rand() * L;
+    for (let t = T - 2; t < T; t += 1 / 30) { T2P.dirty = true; t2pTick(t, t2StateAt(t, d), api); }
+    T2P.dirty = true; t2pTick(T, t2StateAt(T, d), api); const a = snap();
+    T2P.dirty = true; t2pTick(T + 7.3, t2StateAt(T + 7.3, d), api); T2P.dirty = true; t2pTick(T, t2StateAt(T, d), api); const b = snap();
+    a.forEach((r, i) => { if (r.length !== b[i].length) { worst = Math.max(worst, 1); return; } r.forEach((v, j) => { const dv = Math.abs(v - b[i][j]); if (dv > worst) worst = dv; }); });
+  }
+  if (worst > 1e-4) fails.push(`the people are not seek-equivalent (worst ${worst.toExponential(2)})`);
+  T2P.dirty = true; T2S.applied = keep; T2S.dirty = true; void keepT; void keepS; void A;
+  lines.push(`the people: ${T2P.people.length} (${T2P.people.map(P => `${P.id} ${P.c.segs.length} walks ${P.c.totalDist.toFixed(0)} m, fastest ${P.c.maxV.toFixed(2)} m/s`).join('; ')}), ${T2P.props.length} props; at ${N} seconds nobody in a piece${inBox ? ` (${inBox} FAILS)` : ''}, the nearest two ${worstSep.toFixed(2)} m apart; seek-equivalent at 20 seconds (worst ${worst.toExponential(1)})${T2P.warns.length ? `; ${T2P.warns.length} blocking notes` : ''}`);
+  return { fails, lines };
+}
+function t2pWhen(T) { const it = t2ItemAt(T); return it ? `${it.id} ${(T - it.start).toFixed(1)}` : T.toFixed(1); }
+// the free floor as text (for blocking by eye): '#' a piece, '.' free, a letter a person at T
+function t2pMap(T, api = T2S.api) {
+  const S = t2StateAt(T, T2S.d), G = t2pGrid(api, S), rows = [];
+  for (let j = G.nz - 1; j >= 0; j -= 2) { let r = ''; for (let i = 0; i < G.nx; i += 1) r += G.free[j * G.nx + i] ? '.' : '#'; rows.push(r); }
+  if (T2P.built) for (const P of T2P.people) { const p = t2pPose(P, T); const i = Math.round((p.x - G.x0) / G.h), j = Math.round((p.z - G.z0) / G.h), rj = Math.floor((G.nz - 1 - j) / 2); if (rows[rj]) rows[rj] = rows[rj].slice(0, i) + P.id[0].toUpperCase() + rows[rj].slice(i + 1); }
+  return `x ${G.x0}…${G.x0 + (G.nx - 1) * G.h} (left to right), z ${G.z0 + (G.nz - 1) * G.h} (top, upstage) … ${G.z0} (bottom, the house); a character 0.1 m across, 0.2 m down\n` + rows.join('\n');
+}
+const T2_PEOPLE_API = {
+  get state() { return { built: T2P.built, why: T2P.why, err: T2P.err, people: T2P.people.length, props: T2P.props.length, ms: +T2P.ms.toFixed(2), warns: T2P.warns.slice() }; },
+  get people() { return T2P.people; }, pose: (id, t = T2S.P) => { const P = T2P.byId.get(id); return P && P.c ? t2pPose(P, t) : null; },
+  path: (a, b, t = 0) => { const api = T2S.api, w1 = t2pWhere(api, a), w2 = t2pWhere(api, b); if (!w1 || !w2) return null; const r = t2pPath(t2pGrid(api, t2StateAt(t, T2S.d)), [w1.x, w1.z], [w2.x, w2.z]); return r; },
+  map: (t = T2S.P) => t2pMap(t), check: (n) => t2pCheck(T2S.api, n), recompile: () => { t2pCompile(T2S.api); T2P.dirty = true; return T2P.warns; }, spec: T2P, tune: T2P_TUNE, light: T2P_LIGHT,
+};
+
 const T2_SHOW_API = {
   get state() { return t2State(); }, play: () => t2Play(), pause: () => t2Pause(), stop: () => t2Stop(), seek: t => t2Seek(t), item: i => t2Item(i),
   load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), audioCheck: () => t2AudioCheck(), sfx: (k, o = {}) => t2SfxPlay(Object.assign({ sfx: k }, o), 0.8), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
@@ -32962,6 +33628,7 @@ if (THEATRE2 && THEATRE2.show) T2_FILE.then(() => {
 const THEATRE2_API = {
   get production() { return THEATRE2; }, productions: THEATRE2_PRODUCTIONS, key: THEATRE2 ? THEATRE2.key : null,
   show: T2_SHOW_API, day: T2_DAY_API,                        // THEATRE 2'S EVENING (a production with a show file; idle without one)
+  people: T2_PEOPLE_API,                                     // THEATRE 2'S COMPANY (the five of The Heist; built when Theatre 2 loads)
   check() {
     const M = window.MIDTOWN, fails = [];
     if (THEATRE2 && THEATRE2.show) {                         // THEATRE 2'S EVENING: its show's check, and nothing of Johnny Tremain's about

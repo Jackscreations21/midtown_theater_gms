@@ -1,0 +1,5047 @@
+{
+ "format": "pembertons-blocking 1",
+ "what": "The Heist at Pemberton's (Theatre 2): where the five are, where they walk and when, what they do — written by tools/pembertons-blocking.py (the scenes in tools/pembertons-blocking-scenes.py) from the script, the recordings' index and the songs' sections. Format: docs/theatre2-show-format.md, 'The people'.",
+ "tempo": {
+  "hp-01": 152,
+  "hp-02": 157,
+  "hp-03": 112,
+  "hp-04": 90,
+  "hp-05": 150,
+  "hp-06": 124,
+  "hp-07": 172
+ },
+ "lines": {
+  "hp-s1a": [
+   [
+    29.6,
+    5.35,
+    "marge"
+   ],
+   [
+    36.45,
+    1.75,
+    "marge"
+   ],
+   [
+    42.2,
+    2.05,
+    "dez"
+   ],
+   [
+    44.63,
+    2.03,
+    "marge"
+   ],
+   [
+    47.11,
+    1.22,
+    "dez"
+   ],
+   [
+    48.7,
+    2.9,
+    "opal"
+   ],
+   [
+    53.1,
+    1.34,
+    "fitch"
+   ],
+   [
+    56.45,
+    2.75,
+    "marge"
+   ]
+  ],
+  "hp-01": [
+   [
+    50.75,
+    1.39,
+    "marge"
+   ]
+  ],
+  "hp-s1b": [
+   [
+    4.8,
+    1.02,
+    "dez"
+   ],
+   [
+    6.82,
+    1.32,
+    "fitch"
+   ]
+  ],
+  "hp-s2a": [
+   [
+    0.0,
+    9.32,
+    "marge"
+   ],
+   [
+    9.77,
+    0.9,
+    "dez"
+   ],
+   [
+    11.05,
+    3.84,
+    "fitch"
+   ],
+   [
+    15.34,
+    6.27,
+    "marge"
+   ],
+   [
+    22.06,
+    3.24,
+    "fitch"
+   ],
+   [
+    25.75,
+    2.71,
+    "dez"
+   ],
+   [
+    28.84,
+    1.37,
+    "opal"
+   ],
+   [
+    30.66,
+    1.26,
+    "dez"
+   ],
+   [
+    32.3,
+    2.28,
+    "opal"
+   ]
+  ],
+  "hp-02": [
+   [
+    54.7,
+    1.09,
+    "marge,dez,fitch"
+   ],
+   [
+    56.39,
+    4.95,
+    "opal"
+   ],
+   [
+    127.1,
+    5.93,
+    "marge"
+   ],
+   [
+    134.53,
+    1.41,
+    "marge"
+   ]
+  ],
+  "hp-s2b": [
+   [
+    3.5,
+    1.26,
+    "marge"
+   ]
+  ],
+  "hp-s3a": [
+   [
+    5.0,
+    3.8,
+    "walter"
+   ],
+   [
+    10.3,
+    1.64,
+    "walter"
+   ],
+   [
+    16.94,
+    2.79,
+    "walter"
+   ],
+   [
+    20.73,
+    1.73,
+    "walter"
+   ],
+   [
+    25.46,
+    3.11,
+    "walter"
+   ],
+   [
+    30.58,
+    13.78,
+    "walter"
+   ],
+   [
+    45.86,
+    2.24,
+    "walter"
+   ],
+   [
+    53.4,
+    1.07,
+    "walter"
+   ]
+  ],
+  "hp-03": [
+   [
+    165.9,
+    4.01,
+    "walter"
+   ]
+  ],
+  "hp-s3b": [
+   [
+    5.0,
+    7.23,
+    "walter"
+   ],
+   [
+    16.73,
+    0.81,
+    "fitch"
+   ],
+   [
+    18.54,
+    2.3,
+    "marge"
+   ]
+  ],
+  "hp-s4a": [
+   [
+    0.0,
+    1.43,
+    "dez"
+   ],
+   [
+    1.81,
+    2.94,
+    "opal"
+   ],
+   [
+    5.2,
+    0.81,
+    "dez"
+   ],
+   [
+    6.39,
+    2.13,
+    "opal"
+   ],
+   [
+    8.98,
+    1.96,
+    "marge"
+   ],
+   [
+    11.39,
+    2.03,
+    "opal"
+   ],
+   [
+    13.87,
+    1.71,
+    "fitch"
+   ],
+   [
+    16.02,
+    1.62,
+    "marge"
+   ],
+   [
+    19.14,
+    1.75,
+    "marge"
+   ],
+   [
+    27.39,
+    1.49,
+    "opal"
+   ]
+  ],
+  "hp-04": [
+   [
+    144.2,
+    1.17,
+    "marge"
+   ]
+  ],
+  "hp-s4b": [
+   [
+    5.2,
+    1.13,
+    "dez"
+   ],
+   [
+    10.33,
+    4.03,
+    "marge"
+   ],
+   [
+    15.86,
+    1.41,
+    "fitch"
+   ],
+   [
+    21.77,
+    2.6,
+    "walter"
+   ],
+   [
+    25.87,
+    1.54,
+    "walter"
+   ]
+  ],
+  "hp-s5a": [
+   [
+    3.0,
+    3.2,
+    "walter"
+   ],
+   [
+    6.8,
+    1.13,
+    "marge"
+   ],
+   [
+    8.53,
+    4.33,
+    "walter"
+   ],
+   [
+    14.36,
+    1.28,
+    "walter"
+   ],
+   [
+    16.24,
+    3.65,
+    "fitch"
+   ],
+   [
+    20.49,
+    8.45,
+    "walter"
+   ],
+   [
+    29.74,
+    1.51,
+    "walter"
+   ],
+   [
+    31.85,
+    2.24,
+    "opal"
+   ],
+   [
+    34.69,
+    2.26,
+    "walter"
+   ],
+   [
+    40.95,
+    1.02,
+    "walter"
+   ],
+   [
+    42.58,
+    8.26,
+    "marge"
+   ],
+   [
+    51.43,
+    1.54,
+    "walter"
+   ],
+   [
+    53.57,
+    1.83,
+    "dez"
+   ],
+   [
+    60.4,
+    3.67,
+    "walter"
+   ],
+   [
+    65.57,
+    2.24,
+    "walter"
+   ],
+   [
+    68.41,
+    0.94,
+    "marge,dez,fitch,opal"
+   ],
+   [
+    69.95,
+    8.06,
+    "walter"
+   ],
+   [
+    80.02,
+    2.56,
+    "walter"
+   ],
+   [
+    85.08,
+    3.11,
+    "marge"
+   ],
+   [
+    88.79,
+    4.14,
+    "walter"
+   ],
+   [
+    94.43,
+    2.56,
+    "walter"
+   ]
+  ],
+  "hp-05": [
+   [
+    134.7,
+    2.73,
+    "walter"
+   ],
+   [
+    138.03,
+    1.71,
+    "opal"
+   ],
+   [
+    140.34,
+    2.09,
+    "walter"
+   ]
+  ],
+  "hp-s5b": [
+   [
+    4.5,
+    2.94,
+    "dez"
+   ]
+  ],
+  "hp-s6a": [
+   [
+    2.0,
+    2.58,
+    "opal"
+   ],
+   [
+    5.03,
+    1.43,
+    "marge"
+   ],
+   [
+    6.91,
+    2.37,
+    "fitch"
+   ],
+   [
+    9.73,
+    2.37,
+    "opal"
+   ],
+   [
+    12.55,
+    5.87,
+    "dez"
+   ],
+   [
+    21.41,
+    2.11,
+    "marge"
+   ],
+   [
+    23.98,
+    1.05,
+    "dez"
+   ],
+   [
+    25.4,
+    5.91,
+    "marge"
+   ],
+   [
+    34.81,
+    1.37,
+    "dez"
+   ],
+   [
+    36.78,
+    2.73,
+    "walter"
+   ],
+   [
+    41.01,
+    3.14,
+    "walter"
+   ],
+   [
+    44.74,
+    1.96,
+    "fitch"
+   ]
+  ],
+  "hp-06": [
+   [
+    83.4,
+    0.63,
+    "fitch"
+   ],
+   [
+    143.45,
+    2.24,
+    "walter"
+   ]
+  ]
+ },
+ "sing": {
+  "hp-01": [
+   [
+    12.6,
+    31.6,
+    "marge"
+   ],
+   [
+    31.6,
+    50.5,
+    "marge,dez,opal,fitch"
+   ],
+   [
+    53.7,
+    63.2,
+    "opal"
+   ],
+   [
+    63.2,
+    72.6,
+    "~fitch,marge"
+   ],
+   [
+    72.6,
+    91.6,
+    "marge,dez,opal,fitch"
+   ],
+   [
+    110.5,
+    135.8,
+    "~dez,marge,opal"
+   ],
+   [
+    135.8,
+    154.7,
+    "marge"
+   ],
+   [
+    154.7,
+    176.0,
+    "marge,dez,opal,fitch"
+   ]
+  ],
+  "hp-02": [
+   [
+    9.6,
+    41.6,
+    "dez"
+   ],
+   [
+    41.6,
+    54.4,
+    "~marge,dez,fitch,opal"
+   ],
+   [
+    62.4,
+    77.0,
+    "marge,dez,opal,fitch"
+   ],
+   [
+    101.9,
+    125.3,
+    "~dez,fitch,marge,opal"
+   ],
+   [
+    137.0,
+    160.4,
+    "marge,dez,opal,fitch"
+   ]
+  ],
+  "hp-03": [
+   [
+    11.2,
+    165.6,
+    "walter"
+   ],
+   [
+    172.0,
+    197.7,
+    "walter"
+   ]
+  ],
+  "hp-04": [
+   [
+    10.7,
+    37.3,
+    "opal"
+   ],
+   [
+    42.7,
+    69.3,
+    "opal"
+   ],
+   [
+    74.7,
+    96.0,
+    "opal"
+   ],
+   [
+    106.7,
+    133.3,
+    "opal"
+   ],
+   [
+    133.3,
+    143.9,
+    "opal"
+   ],
+   [
+    149.4,
+    160.0,
+    "opal"
+   ],
+   [
+    160.0,
+    175.0,
+    "opal"
+   ],
+   [
+    69.3,
+    74.7,
+    "~dez,marge"
+   ]
+  ],
+  "hp-05": [
+   [
+    12.8,
+    44.8,
+    "walter"
+   ],
+   [
+    44.8,
+    64.0,
+    "~marge,opal,dez,fitch,walter"
+   ],
+   [
+    64.0,
+    83.2,
+    "marge,dez,opal,fitch,walter"
+   ],
+   [
+    156.8,
+    160.0,
+    "marge,dez,opal,fitch,walter"
+   ],
+   [
+    160.0,
+    179.2,
+    "~marge,walter,dez"
+   ],
+   [
+    187.2,
+    209.6,
+    "marge,dez,opal,fitch,walter"
+   ]
+  ],
+  "hp-06": [
+   [
+    31.0,
+    38.8,
+    "walter"
+   ],
+   [
+    38.8,
+    46.5,
+    "marge"
+   ],
+   [
+    46.5,
+    69.7,
+    "marge,dez,opal,fitch,walter"
+   ],
+   [
+    69.7,
+    83.2,
+    "~opal,dez,fitch"
+   ],
+   [
+    85.2,
+    89.0,
+    "marge"
+   ],
+   [
+    89.0,
+    112.3,
+    "marge,dez,opal,fitch,walter"
+   ],
+   [
+    147.1,
+    158.7,
+    "~walter,marge,opal,dez"
+   ],
+   [
+    158.7,
+    193.5,
+    "marge,dez,opal,fitch,walter"
+   ]
+  ],
+  "hp-07": [
+   [
+    5.6,
+    22.3,
+    "marge,dez,opal,fitch,walter"
+   ],
+   [
+    50.2,
+    67.0,
+    "marge,dez,opal,fitch,walter"
+   ]
+  ]
+ },
+ "actors": {
+  "marge": {
+   "name": "Marge Kowalski",
+   "color": "#8a2f5a",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "to": "mannequin-fifth",
+     "pose": "mannequin"
+    },
+    {
+     "item": "hp-s1a",
+     "at": 26.0,
+     "pose": "idle",
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 34.95,
+     "face": "gladys",
+     "faceNow": true,
+     "arms": "pat",
+     "now": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 37.6,
+     "arms": null,
+     "now": true,
+     "face": -10,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 38.4,
+     "to": "mannequin-step-down",
+     "direct": true,
+     "speed": 0.6
+    },
+    {
+     "item": "hp-s1a",
+     "at": 42.0,
+     "face": "@dez"
+    },
+    {
+     "item": "hp-s1a",
+     "at": 56.6,
+     "to": "crayon-plan-1",
+     "speed": 1.3,
+     "arms": "unroll"
+    },
+    {
+     "item": "hp-01",
+     "at": 0,
+     "arms": "snap",
+     "rate": 1.2666666666666666,
+     "now": true,
+     "face": "wrap-counter-behind",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 12.6,
+     "arms": "plan",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 31.6,
+     "arms": "snap",
+     "now": true,
+     "face": -10,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 50.5,
+     "arms": "point",
+     "now": true,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 53.0,
+     "arms": "snap",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 72.6,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 88.4,
+     "to": [
+      19.6,
+      1.45
+     ],
+     "speed": 1.1,
+     "face": 90,
+     "arms": "tiptoe",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 91.6,
+     "to": [
+      18.4,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": 90
+    },
+    {
+     "item": "hp-01",
+     "at": 97.92,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 97.92,
+     "to": [
+      17.2,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": 90
+    },
+    {
+     "item": "hp-01",
+     "at": 104.23,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 104.23,
+     "to": [
+      18.4,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": -90
+    },
+    {
+     "item": "hp-01",
+     "at": 110.55,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 110.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 110.5,
+     "face": "@dez",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 135.0,
+     "to": [
+      18.6,
+      0.9
+     ],
+     "speed": 0.8,
+     "face": 0
+    },
+    {
+     "item": "hp-01",
+     "at": 154.7,
+     "arms": "snap",
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 175.8,
+     "arms": null,
+     "pose": "freeze",
+     "now": true
+    },
+    {
+     "item": "hp-s1b",
+     "at": 7.6,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s1b",
+     "at": 10.2,
+     "to": "elevator-plate",
+     "speed": 1.5,
+     "face": 180
+    },
+    {
+     "item": "hp-s2a",
+     "at": 9.6,
+     "face": "@dez",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2a",
+     "at": 15.3,
+     "face": "@fitch",
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 41.6,
+     "to": [
+      20.85,
+      2.95
+     ],
+     "speed": 1.2,
+     "face": "@dez"
+    },
+    {
+     "item": "hp-02",
+     "at": 54.4,
+     "face": "@opal",
+     "faceNow": true,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 62.4,
+     "pose": "dance",
+     "rate": 1.3666666666666667,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 77.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 77.0,
+     "to": [
+      23.0,
+      6.6
+     ],
+     "speed": 1.3,
+     "arms": "measure",
+     "face": 180
+    },
+    {
+     "item": "hp-02",
+     "at": 95.6,
+     "pose": "still",
+     "arms": null,
+     "now": true,
+     "face": [
+      20.0,
+      0.2
+     ],
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 101.9,
+     "to": [
+      20.45,
+      2.3
+     ],
+     "speed": 1.3,
+     "face": "@dez",
+     "pose": "idle"
+    },
+    {
+     "item": "hp-02",
+     "at": 126.8,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 137.0,
+     "pose": "dance",
+     "rate": 1.3666666666666667,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 157.6,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 160.4,
+     "pose": "still",
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 0.2,
+     "face": "stairwell-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 3.4,
+     "arms": "point",
+     "now": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 4.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 4.8,
+     "to": "mannequin-step-down",
+     "speed": 1.8
+    },
+    {
+     "item": "hp-s2b",
+     "at": 5.0,
+     "to": "mannequin-fifth",
+     "direct": true,
+     "speed": 1.0,
+     "pose": "mannequin"
+    },
+    {
+     "item": "hp-s3b",
+     "at": 16.8,
+     "pose": "idle",
+     "now": true,
+     "face": "@fitch",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s3b",
+     "at": 17.6,
+     "to": "mannequin-step-down",
+     "direct": true,
+     "speed": 0.6
+    },
+    {
+     "item": "hp-s3b",
+     "at": 19.6,
+     "to": [
+      16.95,
+      6.75
+     ],
+     "speed": 1.0
+    },
+    {
+     "item": "hp-s4a",
+     "at": 0.0,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 17.6,
+     "arms": "wrist",
+     "now": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 19.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 20.9,
+     "face": "stairwell-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 24.2,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-04",
+     "at": 106.7,
+     "to": [
+      16.9,
+      7.18
+     ],
+     "speed": 0.3,
+     "arms": "sway"
+    },
+    {
+     "item": "hp-04",
+     "at": 174.6,
+     "arms": null,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 5.0,
+     "to": [
+      17.15,
+      7.55
+     ],
+     "speed": 0.6,
+     "arms": "press",
+     "face": 180
+    },
+    {
+     "item": "hp-s4b",
+     "at": 9.6,
+     "arms": "read",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 12.6,
+     "arms": null,
+     "now": true,
+     "face": "@fitch",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 19.3,
+     "face": "@walter",
+     "faceNow": true,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 24.4,
+     "arms": "handsup",
+     "now": true,
+     "pose": "idle"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 57.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 82.6,
+     "face": "throne-seat",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 85.0,
+     "face": "@walter",
+     "faceNow": true
+    },
+    {
+     "item": "hp-05",
+     "at": 44.8,
+     "to": [
+      19.2,
+      1.9
+     ],
+     "speed": 1.4,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 81.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 83.2,
+     "arms": null,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 84.0,
+     "to": [
+      18.95,
+      5.0
+     ],
+     "speed": 1.0,
+     "face": 180
+    },
+    {
+     "item": "hp-05",
+     "at": 118.0,
+     "to": "rug-lift",
+     "speed": 0.9,
+     "arms": "lift"
+    },
+    {
+     "item": "hp-05",
+     "at": 126.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 126.4,
+     "to": [
+      18.65,
+      5.5
+     ],
+     "speed": 0.8,
+     "face": "floor-safe-kneel"
+    },
+    {
+     "item": "hp-05",
+     "at": 150.4,
+     "face": [
+      19.8,
+      6.15
+     ],
+     "faceNow": true,
+     "arms": "lean",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 156.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 158.4,
+     "arms": "lift",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 160.0,
+     "arms": "read",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 178.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 179.2,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 180.8,
+     "to": [
+      19.2,
+      1.9
+     ],
+     "speed": 1.6,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 205.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 0.0,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 3.0,
+     "face": "@dez",
+     "faceNow": true,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 4.4,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 8.5,
+     "to": "crayon-plan-2",
+     "speed": 1.0,
+     "arms": "count",
+     "face": -172
+    },
+    {
+     "item": "hp-s6a",
+     "at": 18.4,
+     "arms": null,
+     "now": true,
+     "pose": "still",
+     "face": "wrap-counter-behind",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 21.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 21.0,
+     "face": "@dez",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 32.0,
+     "arms": "count",
+     "now": true,
+     "face": -172,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 48.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 58.4,
+     "face": "elevator-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 2.0,
+     "face": -10,
+     "faceNow": true,
+     "arms": "sway",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 38.0,
+     "to": [
+      20.6,
+      1.8
+     ],
+     "speed": 0.8,
+     "face": 0,
+     "arms": null
+    },
+    {
+     "item": "hp-06",
+     "at": 46.5,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "arms": null,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 69.7,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 85.0,
+     "face": "gladys",
+     "faceNow": true,
+     "arms": "point",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 87.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 89.0,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 110.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 112.6,
+     "to": [
+      22.35,
+      6.5
+     ],
+     "speed": 1.4,
+     "arms": "pass",
+     "face": -150
+    },
+    {
+     "item": "hp-06",
+     "at": 147.1,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 149.0,
+     "to": [
+      17.7,
+      2.42
+     ],
+     "speed": 1.3,
+     "face": "gladys"
+    },
+    {
+     "item": "hp-06",
+     "at": 160.0,
+     "to": "elevator-door+0.15,-1.1",
+     "speed": 0.75,
+     "face": 180
+    },
+    {
+     "item": "hp-06",
+     "at": 183.0,
+     "to": "elevator-inside-3",
+     "speed": 0.8,
+     "face": 0
+    },
+    {
+     "item": "hp-06",
+     "at": 189.0,
+     "arms": "wave",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 191.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s7",
+     "at": 0.2,
+     "hide": true
+    },
+    {
+     "item": "hp-07",
+     "at": 28.0,
+     "to": "elevator-inside-2",
+     "direct": true,
+     "speed": 3.0,
+     "pose": "idle",
+     "arms": null,
+     "face": 0
+    },
+    {
+     "item": "hp-07",
+     "at": 29.6,
+     "hide": false
+    },
+    {
+     "item": "hp-07",
+     "at": 30.4,
+     "to": "bows-2",
+     "speed": 1.5,
+     "face": 0,
+     "arms": "bow"
+    },
+    {
+     "item": "hp-07",
+     "at": 47.5,
+     "arms": "bow",
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 50.2,
+     "arms": "snap",
+     "rate": 1.4333333333333333,
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 62.0,
+     "arms": "wave",
+     "now": true
+    }
+   ]
+  },
+  "dez": {
+   "name": "Dez Kowalski",
+   "color": "#d19a2a",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "to": "bear-inside",
+     "face": 18,
+     "hide": "bearHead"
+    },
+    {
+     "item": "hp-s1a",
+     "at": 38.2,
+     "to": "bear-front",
+     "direct": true,
+     "speed": 0.55,
+     "hide": false
+    },
+    {
+     "item": "hp-s1a",
+     "at": 42.2,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 56.6,
+     "to": "crayon-plan-2",
+     "speed": 1.1
+    },
+    {
+     "item": "hp-01",
+     "at": 0,
+     "arms": "snap",
+     "rate": 1.2666666666666666,
+     "now": true,
+     "face": "wrap-counter-behind",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 31.6,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 72.6,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 88.4,
+     "to": [
+      20.4,
+      1.45
+     ],
+     "speed": 1.1,
+     "face": 90,
+     "arms": "tiptoe",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 91.6,
+     "to": [
+      19.2,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": 90
+    },
+    {
+     "item": "hp-01",
+     "at": 97.92,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 97.92,
+     "to": [
+      18.0,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": 90
+    },
+    {
+     "item": "hp-01",
+     "at": 104.23,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 104.23,
+     "to": [
+      19.2,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": -90
+    },
+    {
+     "item": "hp-01",
+     "at": 110.55,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 110.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 110.5,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 136.5,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 154.7,
+     "arms": "snap",
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 175.8,
+     "arms": null,
+     "pose": "freeze",
+     "now": true
+    },
+    {
+     "item": "hp-s1b",
+     "at": 4.6,
+     "face": "@fitch",
+     "faceNow": true,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s1b",
+     "at": 8.7,
+     "to": "elevator-door",
+     "speed": 1.5,
+     "pose": "press"
+    },
+    {
+     "item": "hp-s2a",
+     "at": 9.7,
+     "pose": "idle",
+     "now": true,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2a",
+     "at": 33.0,
+     "to": "stairwell-door",
+     "speed": 2.4,
+     "arms": "rattle"
+    },
+    {
+     "item": "hp-s2a",
+     "at": 36.6,
+     "to": [
+      17.2,
+      6.75
+     ],
+     "speed": 1.4,
+     "arms": "measure",
+     "face": 180
+    },
+    {
+     "item": "hp-s2a",
+     "at": 39.2,
+     "arms": null,
+     "now": true,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 9.6,
+     "to": "centre+0,-0.4",
+     "speed": 1.2,
+     "pose": "frantic",
+     "face": 0
+    },
+    {
+     "item": "hp-02",
+     "at": 25.6,
+     "pose": "dance",
+     "rate": 1.25,
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 54.4,
+     "face": "@opal",
+     "faceNow": true,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 62.4,
+     "pose": "dance",
+     "rate": 1.3666666666666667,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 77.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 77.0,
+     "to": "elevator-door",
+     "speed": 1.8,
+     "arms": "rattle"
+    },
+    {
+     "item": "hp-02",
+     "at": 83.4,
+     "to": "office-glass",
+     "speed": 2.0,
+     "arms": "rattle"
+    },
+    {
+     "item": "hp-02",
+     "at": 89.6,
+     "to": "stairwell-door",
+     "speed": 2.0,
+     "arms": "rattle"
+    },
+    {
+     "item": "hp-02",
+     "at": 95.6,
+     "pose": "still",
+     "arms": null,
+     "now": true,
+     "face": [
+      20.0,
+      0.2
+     ],
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 101.9,
+     "to": [
+      19.4,
+      2.55
+     ],
+     "speed": 1.2,
+     "face": "@marge",
+     "pose": "idle"
+    },
+    {
+     "item": "hp-02",
+     "at": 137.0,
+     "pose": "dance",
+     "rate": 1.3666666666666667,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 157.6,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 160.4,
+     "pose": "still",
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 0.2,
+     "face": "stairwell-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 4.8,
+     "to": "bear-front",
+     "speed": 2.3,
+     "pose": "idle"
+    },
+    {
+     "item": "hp-s2b",
+     "at": 5.0,
+     "to": "bear-inside",
+     "direct": true,
+     "speed": 1.3,
+     "hide": "bearHead",
+     "hideNow": false,
+     "face": 18
+    },
+    {
+     "item": "hp-s3b",
+     "at": 18.4,
+     "to": "bear-front",
+     "direct": true,
+     "speed": 0.8,
+     "hide": false
+    },
+    {
+     "item": "hp-s3b",
+     "at": 20.2,
+     "to": [
+      17.4,
+      6.45
+     ],
+     "speed": 1.1
+    },
+    {
+     "item": "hp-s4a",
+     "at": 0.0,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 20.9,
+     "face": "stairwell-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 24.2,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-04",
+     "at": 106.7,
+     "to": [
+      17.2,
+      6.82
+     ],
+     "speed": 0.3,
+     "arms": "sway"
+    },
+    {
+     "item": "hp-04",
+     "at": 174.6,
+     "arms": null,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 3.2,
+     "arms": "lean",
+     "now": true,
+     "face": "safe-kneel",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 5.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 19.3,
+     "face": "@walter",
+     "faceNow": true,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 24.4,
+     "arms": "handsup",
+     "now": true,
+     "pose": "idle"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 35.6,
+     "to": [
+      16.95,
+      6.5
+     ],
+     "speed": 0.5
+    },
+    {
+     "item": "hp-s5a",
+     "at": 57.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 82.6,
+     "face": "throne-seat",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 85.0,
+     "face": "@walter",
+     "faceNow": true
+    },
+    {
+     "item": "hp-05",
+     "at": 51.2,
+     "to": [
+      20.8,
+      1.9
+     ],
+     "speed": 1.4,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 81.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 83.2,
+     "arms": null,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 84.4,
+     "to": [
+      20.85,
+      3.85
+     ],
+     "speed": 1.0,
+     "face": 180
+    },
+    {
+     "item": "hp-05",
+     "at": 105.0,
+     "to": [
+      19.15,
+      6.0
+     ],
+     "speed": 1.0,
+     "arms": "push",
+     "face": -90
+    },
+    {
+     "item": "hp-05",
+     "at": 110.0,
+     "to": [
+      19.65,
+      5.98
+     ],
+     "speed": 0.2,
+     "arms": "push",
+     "face": -90
+    },
+    {
+     "item": "hp-05",
+     "at": 113.4,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 127.0,
+     "to": [
+      20.65,
+      5.1
+     ],
+     "speed": 0.8,
+     "face": [
+      19.8,
+      6.15
+     ]
+    },
+    {
+     "item": "hp-05",
+     "at": 150.4,
+     "face": [
+      19.8,
+      6.15
+     ],
+     "faceNow": true,
+     "arms": "lean",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 156.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 179.2,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 180.8,
+     "to": [
+      20.8,
+      1.9
+     ],
+     "speed": 1.6,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 205.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 0.0,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 3.0,
+     "arms": null,
+     "now": true,
+     "pose": "idle"
+    },
+    {
+     "item": "hp-s5b",
+     "at": 8.4,
+     "to": [
+      23.45,
+      2.15
+     ],
+     "speed": 1.1,
+     "arms": "tear",
+     "face": -160
+    },
+    {
+     "item": "hp-s6a",
+     "at": 18.4,
+     "arms": null,
+     "now": true,
+     "pose": "still",
+     "face": "wrap-counter-behind",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 21.0,
+     "pose": "idle",
+     "now": true,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 31.3,
+     "arms": "tear",
+     "now": true,
+     "face": -160,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 48.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 58.4,
+     "face": "elevator-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 2.0,
+     "face": -10,
+     "faceNow": true,
+     "arms": "sway",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 46.5,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "arms": null,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 69.7,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 89.0,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 110.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 110.0,
+     "to": [
+      21.3,
+      4.95
+     ],
+     "speed": 1.2,
+     "arms": "pass",
+     "face": 180
+    },
+    {
+     "item": "hp-06",
+     "at": 147.1,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 150.5,
+     "to": [
+      20.6,
+      4.75
+     ],
+     "speed": 0.9,
+     "face": "@walter"
+    },
+    {
+     "item": "hp-06",
+     "at": 177.5,
+     "to": "elevator-inside-4",
+     "speed": 1.0,
+     "face": 0
+    },
+    {
+     "item": "hp-06",
+     "at": 189.0,
+     "arms": "wave",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 191.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s7",
+     "at": 0.2,
+     "hide": true
+    },
+    {
+     "item": "hp-07",
+     "at": 21.0,
+     "to": "elevator-inside-2",
+     "direct": true,
+     "speed": 3.0,
+     "pose": "idle",
+     "arms": null,
+     "face": 0
+    },
+    {
+     "item": "hp-07",
+     "at": 22.6,
+     "hide": false
+    },
+    {
+     "item": "hp-07",
+     "at": 23.4,
+     "to": "bows-1",
+     "speed": 1.5,
+     "face": 0,
+     "arms": "bow"
+    },
+    {
+     "item": "hp-07",
+     "at": 47.5,
+     "arms": "bow",
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 50.2,
+     "arms": "snap",
+     "rate": 1.4333333333333333,
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 62.0,
+     "arms": "wave",
+     "now": true
+    }
+   ]
+  },
+  "opal": {
+   "name": "Opal Finch",
+   "color": "#7e9a7a",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "to": "toy-chest-inside",
+     "pose": "crouch",
+     "hide": "toyChest"
+    },
+    {
+     "item": "hp-s1a",
+     "at": 25.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 25.6,
+     "to": "toy-chest-front",
+     "direct": true,
+     "speed": 0.7,
+     "hide": false
+    },
+    {
+     "item": "hp-s1a",
+     "at": 28.2,
+     "to": [
+      19.35,
+      3.05
+     ],
+     "speed": 0.8,
+     "face": "@marge"
+    },
+    {
+     "item": "hp-s1a",
+     "at": 56.6,
+     "to": [
+      23.4,
+      2.6
+     ],
+     "speed": 1.25,
+     "face": -150
+    },
+    {
+     "item": "hp-01",
+     "at": 0,
+     "arms": "snap",
+     "rate": 1.2666666666666666,
+     "now": true,
+     "face": "wrap-counter-behind",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 31.6,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 53.7,
+     "arms": null,
+     "now": true,
+     "face": -20,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 72.6,
+     "arms": "snap",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 72.6,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 88.6,
+     "to": [
+      21.2,
+      1.45
+     ],
+     "speed": 1.1,
+     "face": 90,
+     "arms": "tiptoe",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 91.6,
+     "to": [
+      20.0,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": 90
+    },
+    {
+     "item": "hp-01",
+     "at": 97.92,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 97.92,
+     "to": [
+      18.8,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": 90
+    },
+    {
+     "item": "hp-01",
+     "at": 104.23,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 104.23,
+     "to": [
+      20.0,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": -90
+    },
+    {
+     "item": "hp-01",
+     "at": 110.55,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 110.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 110.5,
+     "face": "@dez",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 136.5,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 154.7,
+     "arms": "snap",
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 175.8,
+     "arms": null,
+     "pose": "freeze",
+     "now": true
+    },
+    {
+     "item": "hp-s1b",
+     "at": 7.6,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s1b",
+     "at": 8.9,
+     "to": "tree-reading",
+     "speed": 1.1,
+     "pose": "sitread",
+     "arms": "read"
+    },
+    {
+     "item": "hp-02",
+     "at": 62.4,
+     "pose": "idle",
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 62.9,
+     "to": [
+      19.2,
+      3.0
+     ],
+     "speed": 1.0,
+     "face": 0
+    },
+    {
+     "item": "hp-02",
+     "at": 65.5,
+     "pose": "dance",
+     "rate": 1.3666666666666667,
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 77.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 77.0,
+     "arms": "read",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 95.6,
+     "pose": "still",
+     "arms": null,
+     "now": true,
+     "face": [
+      20.0,
+      0.2
+     ],
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 101.9,
+     "to": [
+      18.55,
+      3.0
+     ],
+     "speed": 0.8,
+     "face": "@dez",
+     "pose": "idle"
+    },
+    {
+     "item": "hp-02",
+     "at": 137.0,
+     "pose": "dance",
+     "rate": 1.3666666666666667,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 157.6,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 160.4,
+     "pose": "still",
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 0.2,
+     "face": "stairwell-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 4.8,
+     "to": "toy-chest-front",
+     "speed": 1.6
+    },
+    {
+     "item": "hp-s2b",
+     "at": 5.0,
+     "to": "toy-chest-inside",
+     "direct": true,
+     "speed": 1.0,
+     "pose": "crouch",
+     "hide": "toyChest",
+     "hideNow": false
+    },
+    {
+     "item": "hp-s3b",
+     "at": 18.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s3b",
+     "at": 18.6,
+     "to": "toy-chest-front",
+     "direct": true,
+     "speed": 0.8,
+     "hide": false
+    },
+    {
+     "item": "hp-s3b",
+     "at": 20.0,
+     "to": "safe-kneel",
+     "speed": 1.0,
+     "pose": "kneel",
+     "face": 180
+    },
+    {
+     "item": "hp-s4a",
+     "at": 20.9,
+     "face": "stairwell-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 24.2,
+     "face": 180,
+     "faceNow": true,
+     "arms": "dial",
+     "now": true
+    },
+    {
+     "item": "hp-04",
+     "at": 174.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 0.0,
+     "arms": "handle",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 3.2,
+     "pose": "idle",
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 4.2,
+     "to": [
+      17.6,
+      7.45
+     ],
+     "direct": true,
+     "speed": 0.6,
+     "face": "safe-kneel"
+    },
+    {
+     "item": "hp-s4b",
+     "at": 19.3,
+     "face": "@walter",
+     "faceNow": true,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 24.4,
+     "arms": "handsup",
+     "now": true,
+     "pose": "idle"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 57.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 82.6,
+     "face": "throne-seat",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 85.0,
+     "face": "@walter",
+     "faceNow": true
+    },
+    {
+     "item": "hp-05",
+     "at": 48.0,
+     "to": [
+      18.4,
+      1.9
+     ],
+     "speed": 1.4,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 81.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 83.2,
+     "arms": null,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 84.2,
+     "to": [
+      19.1,
+      3.95
+     ],
+     "speed": 1.0,
+     "face": 180
+    },
+    {
+     "item": "hp-05",
+     "at": 128.0,
+     "to": "floor-safe-kneel",
+     "speed": 0.9,
+     "pose": "kneel",
+     "face": -90
+    },
+    {
+     "item": "hp-05",
+     "at": 146.6,
+     "arms": "dial",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 149.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 179.2,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 180.6,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 180.8,
+     "to": [
+      18.4,
+      1.9
+     ],
+     "speed": 1.6,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 205.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 0.0,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 3.0,
+     "face": "@dez",
+     "faceNow": true,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 4.4,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 9.4,
+     "to": [
+      20.85,
+      2.75
+     ],
+     "speed": 1.0,
+     "arms": "read",
+     "face": -150
+    },
+    {
+     "item": "hp-s6a",
+     "at": 18.4,
+     "arms": null,
+     "now": true,
+     "pose": "still",
+     "face": "wrap-counter-behind",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 21.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 32.4,
+     "arms": "read",
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 48.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 58.4,
+     "face": "elevator-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 2.0,
+     "face": -10,
+     "faceNow": true,
+     "arms": "sway",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 46.5,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "arms": null,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 69.7,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 89.0,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 110.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 110.2,
+     "to": [
+      20.95,
+      5.95
+     ],
+     "speed": 1.2,
+     "arms": "pass",
+     "face": 150
+    },
+    {
+     "item": "hp-06",
+     "at": 147.1,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 150.0,
+     "to": [
+      21.5,
+      3.95
+     ],
+     "speed": 0.9,
+     "face": "@walter"
+    },
+    {
+     "item": "hp-06",
+     "at": 176.0,
+     "to": "elevator-inside-1",
+     "speed": 1.0,
+     "face": 0
+    },
+    {
+     "item": "hp-06",
+     "at": 189.0,
+     "arms": "wave",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 191.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s7",
+     "at": 0.2,
+     "hide": true
+    },
+    {
+     "item": "hp-07",
+     "at": 14.0,
+     "to": "elevator-inside-2",
+     "direct": true,
+     "speed": 3.0,
+     "pose": "idle",
+     "arms": null,
+     "face": 0
+    },
+    {
+     "item": "hp-07",
+     "at": 15.6,
+     "hide": false
+    },
+    {
+     "item": "hp-07",
+     "at": 16.4,
+     "to": "bows-4",
+     "speed": 1.5,
+     "face": 0,
+     "arms": "bow"
+    },
+    {
+     "item": "hp-07",
+     "at": 47.5,
+     "arms": "bow",
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 50.2,
+     "arms": "snap",
+     "rate": 1.4333333333333333,
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 62.0,
+     "arms": "wave",
+     "now": true
+    }
+   ]
+  },
+  "fitch": {
+   "name": "Fitch",
+   "color": "#14745a",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "to": "wrap-counter-behind",
+     "face": 8,
+     "arms": "wrap",
+     "rate": 1.0
+    },
+    {
+     "item": "hp-s1a",
+     "at": 14.6,
+     "arms": "wrap",
+     "rate": 2.2,
+     "now": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 19.6,
+     "arms": null,
+     "face": 40,
+     "now": true,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 24.0,
+     "face": -40,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 29.6,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 51.6,
+     "arms": "wrist",
+     "now": true
+    },
+    {
+     "item": "hp-s1a",
+     "at": 54.6,
+     "arms": null,
+     "now": true,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 0,
+     "arms": "snap",
+     "rate": 1.2666666666666666,
+     "now": true,
+     "face": 8,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 63.0,
+     "arms": "wrap",
+     "rate": 1.0,
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 72.6,
+     "arms": "snap",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 87.6,
+     "to": [
+      22.0,
+      1.45
+     ],
+     "speed": 1.5,
+     "face": 90,
+     "arms": "tiptoe",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 91.6,
+     "to": [
+      20.8,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": 90
+    },
+    {
+     "item": "hp-01",
+     "at": 97.92,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 97.92,
+     "to": [
+      19.6,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": 90
+    },
+    {
+     "item": "hp-01",
+     "at": 104.23,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 104.23,
+     "to": [
+      20.8,
+      1.45
+     ],
+     "speed": 0.28,
+     "style": "tiptoe",
+     "pose": "freeze",
+     "face": -90
+    },
+    {
+     "item": "hp-01",
+     "at": 110.55,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 110.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-01",
+     "at": 110.5,
+     "face": "@dez",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 136.5,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 154.7,
+     "arms": "snap",
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-01",
+     "at": 175.8,
+     "arms": null,
+     "pose": "freeze",
+     "now": true
+    },
+    {
+     "item": "hp-s1b",
+     "at": 6.6,
+     "face": "@dez",
+     "faceNow": true,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s1b",
+     "at": 8.7,
+     "to": "wrap-counter-behind",
+     "speed": 1.2,
+     "arms": "wrap",
+     "rate": 1.4,
+     "face": 8
+    },
+    {
+     "item": "hp-s2a",
+     "at": 11.0,
+     "arms": null,
+     "now": true,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2a",
+     "at": 26.0,
+     "arms": "wrap",
+     "now": true,
+     "rate": 1.0
+    },
+    {
+     "item": "hp-02",
+     "at": 44.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 44.2,
+     "to": [
+      21.65,
+      2.35
+     ],
+     "speed": 1.1,
+     "face": "@dez"
+    },
+    {
+     "item": "hp-02",
+     "at": 54.4,
+     "face": "@opal",
+     "faceNow": true,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 62.4,
+     "pose": "dance",
+     "rate": 1.3666666666666667,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 77.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 77.2,
+     "to": "mailbox",
+     "speed": 1.3,
+     "pose": "press"
+    },
+    {
+     "item": "hp-02",
+     "at": 95.6,
+     "pose": "still",
+     "arms": null,
+     "now": true,
+     "face": [
+      20.0,
+      0.2
+     ],
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 101.9,
+     "to": [
+      21.35,
+      2.65
+     ],
+     "speed": 1.2,
+     "face": "@dez",
+     "pose": "idle",
+     "arms": "wrap"
+    },
+    {
+     "item": "hp-02",
+     "at": 118.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 137.0,
+     "pose": "dance",
+     "rate": 1.3666666666666667,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-02",
+     "at": 157.6,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-02",
+     "at": 160.4,
+     "pose": "still",
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 0.2,
+     "face": "stairwell-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 4.8,
+     "face": 90,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 5.4,
+     "face": -90,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s2b",
+     "at": 5.9,
+     "to": [
+      23.25,
+      2.25
+     ],
+     "speed": 1.8,
+     "arms": "carry",
+     "face": 8
+    },
+    {
+     "item": "hp-s2b",
+     "at": 9.7,
+     "hide": true
+    },
+    {
+     "item": "hp-s3b",
+     "at": 15.0,
+     "hide": false,
+     "arms": null,
+     "now": true,
+     "face": -20,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s3b",
+     "at": 17.2,
+     "to": "office-crowd-1",
+     "speed": 1.05
+    },
+    {
+     "item": "hp-s4a",
+     "at": 0.0,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 20.9,
+     "face": "stairwell-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s4a",
+     "at": 24.2,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-04",
+     "at": 106.7,
+     "to": [
+      17.5,
+      7.15
+     ],
+     "speed": 0.3,
+     "arms": "sway"
+    },
+    {
+     "item": "hp-04",
+     "at": 174.6,
+     "arms": null,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 3.2,
+     "to": [
+      17.95,
+      6.85
+     ],
+     "speed": 0.6,
+     "arms": "lean",
+     "face": "safe-kneel"
+    },
+    {
+     "item": "hp-s4b",
+     "at": 5.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 13.4,
+     "to": [
+      17.85,
+      7.0
+     ],
+     "speed": 0.6,
+     "arms": "readR"
+    },
+    {
+     "item": "hp-s4b",
+     "at": 17.3,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 19.3,
+     "face": "@walter",
+     "faceNow": true,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s4b",
+     "at": 24.4,
+     "arms": "handsup",
+     "now": true,
+     "pose": "idle"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 57.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 82.6,
+     "face": "throne-seat",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 85.0,
+     "face": "@walter",
+     "faceNow": true
+    },
+    {
+     "item": "hp-05",
+     "at": 18.0,
+     "to": [
+      22.0,
+      2.45
+     ],
+     "speed": 1.1,
+     "arms": "reach",
+     "face": 172
+    },
+    {
+     "item": "hp-05",
+     "at": 26.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 54.4,
+     "to": [
+      21.6,
+      1.9
+     ],
+     "speed": 1.4,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 81.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 83.2,
+     "arms": null,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 84.6,
+     "to": [
+      21.0,
+      2.95
+     ],
+     "speed": 1.0,
+     "face": 180
+    },
+    {
+     "item": "hp-05",
+     "at": 106.6,
+     "to": [
+      19.25,
+      6.62
+     ],
+     "speed": 1.2,
+     "arms": "push",
+     "face": -90
+    },
+    {
+     "item": "hp-05",
+     "at": 110.0,
+     "to": [
+      19.75,
+      6.6
+     ],
+     "speed": 0.2,
+     "arms": "push",
+     "face": -90
+    },
+    {
+     "item": "hp-05",
+     "at": 113.4,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 127.4,
+     "to": "floor-safe-around-2",
+     "speed": 0.8
+    },
+    {
+     "item": "hp-05",
+     "at": 150.4,
+     "face": [
+      19.8,
+      6.15
+     ],
+     "faceNow": true,
+     "arms": "lean",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 156.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 179.2,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 180.8,
+     "to": [
+      21.6,
+      1.9
+     ],
+     "speed": 1.6,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 205.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 0.0,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 3.0,
+     "face": "@dez",
+     "faceNow": true,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 4.4,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 8.3,
+     "to": "wrap-counter-behind",
+     "speed": 1.0,
+     "arms": "wrap",
+     "rate": 2.2,
+     "face": 8
+    },
+    {
+     "item": "hp-s6a",
+     "at": 18.4,
+     "arms": null,
+     "now": true,
+     "pose": "still",
+     "face": "wrap-counter-behind",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 18.4,
+     "face": 8,
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 21.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 32.0,
+     "arms": "wrap",
+     "rate": 2.2,
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 48.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 58.4,
+     "face": "elevator-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 2.0,
+     "arms": "sway",
+     "now": true,
+     "face": 8,
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 46.5,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "arms": null,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 69.7,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 83.3,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 86.0,
+     "to": [
+      17.7,
+      2.42
+     ],
+     "speed": 1.35,
+     "arms": "wrap",
+     "rate": 1.6,
+     "face": "gladys"
+    },
+    {
+     "item": "hp-06",
+     "at": 96.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 97.0,
+     "to": "wrap-counter-behind",
+     "speed": 1.3,
+     "face": 8
+    },
+    {
+     "item": "hp-06",
+     "at": 103.0,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 110.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 112.3,
+     "arms": "pass",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 147.1,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 152.0,
+     "to": [
+      21.0,
+      2.5
+     ],
+     "speed": 0.9,
+     "face": 0
+    },
+    {
+     "item": "hp-06",
+     "at": 177.2,
+     "to": "elevator-inside-5",
+     "speed": 1.2,
+     "face": 0
+    },
+    {
+     "item": "hp-06",
+     "at": 189.0,
+     "arms": "wave",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 191.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s7",
+     "at": 0.2,
+     "hide": true
+    },
+    {
+     "item": "hp-07",
+     "at": 7.0,
+     "to": "elevator-inside-2",
+     "direct": true,
+     "speed": 3.0,
+     "pose": "idle",
+     "arms": null,
+     "face": 0
+    },
+    {
+     "item": "hp-07",
+     "at": 8.6,
+     "hide": false
+    },
+    {
+     "item": "hp-07",
+     "at": 9.4,
+     "to": "bows-5",
+     "speed": 1.5,
+     "face": 0,
+     "arms": "bow"
+    },
+    {
+     "item": "hp-07",
+     "at": 47.5,
+     "arms": "bow",
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 50.2,
+     "arms": "snap",
+     "rate": 1.4333333333333333,
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 62.0,
+     "arms": "wave",
+     "now": true
+    }
+   ]
+  },
+  "walter": {
+   "name": "Walter Brisco",
+   "color": "#5d6670",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "to": [
+      15.6,
+      5.88
+     ],
+     "hide": true
+    },
+    {
+     "item": "hp-s3a",
+     "at": 0.0,
+     "to": "stairwell-door",
+     "direct": true,
+     "speed": 0.8,
+     "hide": false,
+     "face": "centre"
+    },
+    {
+     "item": "hp-s3a",
+     "at": 9.2,
+     "to": [
+      21.45,
+      2.4
+     ],
+     "speed": 1.55,
+     "arms": "reach",
+     "face": 172
+    },
+    {
+     "item": "hp-s3a",
+     "at": 14.9,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s3a",
+     "at": 15.0,
+     "to": "throne-seat",
+     "speed": 1.45,
+     "pose": "sit",
+     "face": 0
+    },
+    {
+     "item": "hp-s3a",
+     "at": 22.4,
+     "arms": "count5",
+     "now": true
+    },
+    {
+     "item": "hp-s3a",
+     "at": 25.4,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s3a",
+     "at": 48.1,
+     "arms": "eat",
+     "now": true
+    },
+    {
+     "item": "hp-s3a",
+     "at": 52.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s3a",
+     "at": 54.5,
+     "arms": "eat",
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 19.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 62.7,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 64.2,
+     "to": [
+      20.0,
+      2.6
+     ],
+     "speed": 0.6,
+     "face": 0
+    },
+    {
+     "item": "hp-03",
+     "at": 95.0,
+     "to": [
+      23.15,
+      2.25
+     ],
+     "speed": 0.8,
+     "arms": "reach",
+     "face": -96
+    },
+    {
+     "item": "hp-03",
+     "at": 100.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 100.4,
+     "to": "rocking-horse-push",
+     "speed": 0.75,
+     "arms": "push"
+    },
+    {
+     "item": "hp-03",
+     "at": 109.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 110.0,
+     "to": [
+      19.25,
+      3.35
+     ],
+     "speed": 0.8,
+     "arms": "lift",
+     "face": -150
+    },
+    {
+     "item": "hp-03",
+     "at": 117.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 120.5,
+     "to": "throne-seat",
+     "speed": 0.8,
+     "pose": "sit",
+     "face": 0
+    },
+    {
+     "item": "hp-03",
+     "at": 146.3,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 147.6,
+     "to": "office-glass",
+     "speed": 0.8,
+     "arms": "glass",
+     "face": 180
+    },
+    {
+     "item": "hp-03",
+     "at": 172.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 172.6,
+     "to": [
+      19.7,
+      3.0
+     ],
+     "speed": 0.7,
+     "face": 0
+    },
+    {
+     "item": "hp-03",
+     "at": 197.7,
+     "to": [
+      21.45,
+      2.4
+     ],
+     "speed": 0.9,
+     "arms": "reach",
+     "face": 172
+    },
+    {
+     "item": "hp-03",
+     "at": 203.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-03",
+     "at": 204.0,
+     "to": "stairwell-door",
+     "speed": 1.0,
+     "face": -90
+    },
+    {
+     "item": "hp-s3b",
+     "at": 12.3,
+     "to": [
+      15.6,
+      5.88
+     ],
+     "direct": true,
+     "speed": 0.8,
+     "hide": true,
+     "hideNow": false
+    },
+    {
+     "item": "hp-s4b",
+     "at": 16.4,
+     "to": "stairwell-door",
+     "direct": true,
+     "speed": 0.8,
+     "hide": false,
+     "face": "office-doorway"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 0.0,
+     "to": [
+      17.75,
+      6.05
+     ],
+     "speed": 0.45,
+     "face": "@marge"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 8.5,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 10.6,
+     "face": "@dez",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 14.3,
+     "face": "@fitch",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 20.5,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 36.9,
+     "to": [
+      17.2,
+      6.98
+     ],
+     "speed": 0.7,
+     "arms": "press",
+     "face": 180
+    },
+    {
+     "item": "hp-s5a",
+     "at": 41.4,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 41.6,
+     "to": [
+      17.75,
+      6.1
+     ],
+     "speed": 0.7,
+     "face": "@marge"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 51.4,
+     "face": "@marge",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 58.3,
+     "arms": "cap",
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 59.6,
+     "arms": null,
+     "now": true,
+     "face": "@dez",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 78.0,
+     "face": "throne-seat",
+     "faceNow": true,
+     "arms": "point",
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 83.2,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 92.9,
+     "arms": "cap",
+     "now": true
+    },
+    {
+     "item": "hp-s5a",
+     "at": 94.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 12.8,
+     "to": [
+      20.0,
+      1.9
+     ],
+     "speed": 1.25,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 81.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 83.2,
+     "to": [
+      20.05,
+      4.75
+     ],
+     "speed": 1.1,
+     "arms": "conduct",
+     "pose": "idle",
+     "face": 180
+    },
+    {
+     "item": "hp-05",
+     "at": 104.0,
+     "to": [
+      20.55,
+      4.55
+     ],
+     "speed": 0.6,
+     "face": 180
+    },
+    {
+     "item": "hp-05",
+     "at": 125.4,
+     "to": "floor-safe-around-5",
+     "speed": 0.8,
+     "arms": "key",
+     "face": 180
+    },
+    {
+     "item": "hp-05",
+     "at": 131.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 134.6,
+     "face": "@opal",
+     "faceNow": true
+    },
+    {
+     "item": "hp-05",
+     "at": 150.4,
+     "face": [
+      19.8,
+      6.15
+     ],
+     "faceNow": true,
+     "arms": "lean",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 156.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 179.2,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-05",
+     "at": 180.8,
+     "to": [
+      20.0,
+      1.9
+     ],
+     "speed": 1.6,
+     "pose": "swing",
+     "rate": 1.25,
+     "face": 0
+    },
+    {
+     "item": "hp-05",
+     "at": 205.4,
+     "arms": "finish",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 0.0,
+     "pose": "still",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 3.0,
+     "face": "@dez",
+     "faceNow": true,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 4.4,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 8.6,
+     "to": "crayon-plan-1",
+     "speed": 1.0,
+     "arms": "write",
+     "face": -172
+    },
+    {
+     "item": "hp-s6a",
+     "at": 18.4,
+     "arms": null,
+     "now": true,
+     "pose": "still",
+     "face": "wrap-counter-behind",
+     "faceNow": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 21.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 33.0,
+     "arms": "write",
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 39.5,
+     "arms": "readR",
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 46.6,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 48.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s6a",
+     "at": 58.4,
+     "face": "elevator-door",
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 2.0,
+     "face": -10,
+     "faceNow": true,
+     "arms": "sway",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 30.0,
+     "to": [
+      21.5,
+      1.6
+     ],
+     "speed": 0.8,
+     "face": 0,
+     "arms": null
+    },
+    {
+     "item": "hp-06",
+     "at": 46.5,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "arms": null,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 69.7,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 89.0,
+     "pose": "swing",
+     "rate": 1.0333333333333334,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 110.0,
+     "pose": "idle",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 109.8,
+     "to": "elevator-door",
+     "speed": 1.35,
+     "arms": "pass",
+     "face": 180
+    },
+    {
+     "item": "hp-06",
+     "at": 133.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 133.4,
+     "to": "time-clock",
+     "speed": 0.8,
+     "arms": "press"
+    },
+    {
+     "item": "hp-06",
+     "at": 137.4,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 138.6,
+     "to": "key-hook",
+     "speed": 0.6,
+     "arms": "reach"
+    },
+    {
+     "item": "hp-06",
+     "at": 141.0,
+     "arms": "reach",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 142.2,
+     "arms": "reach",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 143.2,
+     "arms": null,
+     "now": true,
+     "face": 0,
+     "faceNow": true
+    },
+    {
+     "item": "hp-06",
+     "at": 147.5,
+     "to": [
+      23.05,
+      6.4
+     ],
+     "speed": 0.6,
+     "face": -30
+    },
+    {
+     "item": "hp-06",
+     "at": 186.6,
+     "to": "elevator-inside-2",
+     "speed": 0.8,
+     "face": 0
+    },
+    {
+     "item": "hp-06",
+     "at": 189.0,
+     "arms": "wave",
+     "now": true
+    },
+    {
+     "item": "hp-06",
+     "at": 191.5,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s7",
+     "at": 0.2,
+     "hide": true
+    },
+    {
+     "item": "hp-07",
+     "at": 35.0,
+     "to": "elevator-inside-2",
+     "direct": true,
+     "speed": 3.0,
+     "pose": "idle",
+     "arms": null,
+     "face": 0
+    },
+    {
+     "item": "hp-07",
+     "at": 36.6,
+     "hide": false
+    },
+    {
+     "item": "hp-07",
+     "at": 37.4,
+     "to": "bows-3",
+     "speed": 1.5,
+     "face": 0,
+     "arms": "bow"
+    },
+    {
+     "item": "hp-07",
+     "at": 47.5,
+     "arms": "bow",
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 50.2,
+     "arms": "snap",
+     "rate": 1.4333333333333333,
+     "now": true
+    },
+    {
+     "item": "hp-07",
+     "at": 62.0,
+     "arms": "wave",
+     "now": true
+    }
+   ]
+  }
+ },
+ "props": {
+  "book": {
+   "kind": "book",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "hold": "opal:L"
+    },
+    {
+     "item": "hp-s3b",
+     "at": 25.0,
+     "place": [
+      16.85,
+      0.83,
+      7.38
+     ],
+     "yaw": 90
+    },
+    {
+     "item": "hp-s4b",
+     "at": 3.4,
+     "hold": "opal:L"
+    },
+    {
+     "item": "hp-s5b",
+     "at": 12.0,
+     "place": [
+      23.55,
+      1.765,
+      2.95
+     ],
+     "yaw": -20
+    },
+    {
+     "item": "hp-06",
+     "at": 150.0,
+     "hold": "opal:L"
+    }
+   ]
+  },
+  "stethoscope": {
+   "kind": "stethoscope",
+   "beats": [
+    {
+     "item": "hp-s3b",
+     "at": 22.0,
+     "hold": "opal:R"
+    },
+    {
+     "item": "hp-s4b",
+     "at": 3.0,
+     "place": [
+      16.95,
+      0.82,
+      7.75
+     ]
+    },
+    {
+     "item": "hp-s5b",
+     "at": 8.3,
+     "off": true
+    }
+   ]
+  },
+  "planroll": {
+   "kind": "planroll",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 57.0,
+     "hold": "marge:R"
+    },
+    {
+     "item": "hp-s1a",
+     "at": 61.6,
+     "off": true
+    }
+   ]
+  },
+  "plansheet": {
+   "kind": "plansheet",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 61.6,
+     "place": [
+      22.45,
+      1.753,
+      3.12
+     ],
+     "yaw": 188
+    },
+    {
+     "item": "hp-s5b",
+     "at": 9.0,
+     "off": true
+    }
+   ]
+  },
+  "ribbon": {
+   "kind": "ribbon",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "hold": "fitch:R"
+    },
+    {
+     "item": "hp-s6a",
+     "at": 0,
+     "hold": "fitch:L"
+    }
+   ]
+  },
+  "drum": {
+   "kind": "drum",
+   "beats": [
+    {
+     "item": "hp-s1b",
+     "at": 12.0,
+     "place": [
+      22.2,
+      1.752,
+      3.1
+     ]
+    },
+    {
+     "item": "hp-s5b",
+     "at": 8.3,
+     "off": true
+    }
+   ]
+  },
+  "present": {
+   "kind": "present",
+   "beats": [
+    {
+     "item": "hp-s2b",
+     "at": 7.9,
+     "place": [
+      23.25,
+      2.25
+     ],
+     "yaw": 188,
+     "grow": 1.8
+    },
+    {
+     "item": "hp-s3b",
+     "at": 15.0,
+     "place": [
+      23.25,
+      2.25
+     ],
+     "yaw": 188,
+     "shrink": 1.4
+    }
+   ]
+  },
+  "flashlight": {
+   "kind": "flashlight",
+   "beats": [
+    {
+     "item": "hp-s3a",
+     "at": 0,
+     "hold": "walter:R"
+    },
+    {
+     "item": "hp-s3a",
+     "at": 18.8,
+     "place": [
+      19.38,
+      1.47,
+      6.4
+     ],
+     "yaw": 90
+    },
+    {
+     "item": "hp-03",
+     "at": 147.0,
+     "hold": "walter:R"
+    },
+    {
+     "item": "hp-05",
+     "at": 12.8,
+     "hold": "walter:belt"
+    },
+    {
+     "item": "hp-06",
+     "at": 141.4,
+     "place": [
+      23.42,
+      1.62,
+      7.12
+     ],
+     "yaw": -90
+    },
+    {
+     "item": "hp-06",
+     "at": 142.6,
+     "hold": "walter:R"
+    }
+   ]
+  },
+  "keys": {
+   "kind": "keys",
+   "beats": [
+    {
+     "item": "hp-s3a",
+     "at": 0,
+     "hold": "walter:belt"
+    },
+    {
+     "item": "hp-05",
+     "at": 126.2,
+     "hold": "walter:L"
+    },
+    {
+     "item": "hp-05",
+     "at": 131.2,
+     "hold": "walter:belt"
+    },
+    {
+     "item": "hp-06",
+     "at": 140.2,
+     "place": [
+      23.62,
+      1.95,
+      7.4
+     ]
+    }
+   ]
+  },
+  "lunchpail": {
+   "kind": "lunchpail",
+   "beats": [
+    {
+     "item": "hp-s3a",
+     "at": 0,
+     "hold": "walter:L"
+    },
+    {
+     "item": "hp-s3a",
+     "at": 14.4,
+     "place": "prop-lunch-pail"
+    },
+    {
+     "item": "hp-03",
+     "at": 202.8,
+     "hold": "walter:L"
+    },
+    {
+     "item": "hp-s3b",
+     "at": 14.0,
+     "off": true
+    }
+   ]
+  },
+  "sandwich": {
+   "kind": "sandwich",
+   "beats": [
+    {
+     "item": "hp-s3a",
+     "at": 19.4,
+     "hold": "walter:R"
+    },
+    {
+     "item": "hp-03",
+     "at": 20.0,
+     "place": [
+      20.22,
+      1.47,
+      6.4
+     ]
+    },
+    {
+     "item": "hp-03",
+     "at": 150.0,
+     "off": true
+    }
+   ]
+  },
+  "fruitcake": {
+   "kind": "fruitcake",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "place": "prop-fruitcake"
+    },
+    {
+     "item": "hp-s4b",
+     "at": 9.0,
+     "hold": "marge:R"
+    },
+    {
+     "item": "hp-s4b",
+     "at": 14.4,
+     "hold": "fitch:R"
+    },
+    {
+     "item": "hp-05",
+     "at": 25.6,
+     "place": [
+      22.1,
+      1.752,
+      3.02
+     ]
+    },
+    {
+     "item": "hp-s5b",
+     "at": 8.3,
+     "off": true
+    }
+   ]
+  },
+  "cakewrapped": {
+   "kind": "cakewrapped",
+   "beats": [
+    {
+     "item": "hp-s5b",
+     "at": 8.3,
+     "place": [
+      22.75,
+      1.752,
+      3.02
+     ]
+    },
+    {
+     "item": "hp-06",
+     "at": 116.0,
+     "off": true
+    }
+   ]
+  },
+  "card": {
+   "kind": "card",
+   "beats": [
+    {
+     "item": "hp-s1a",
+     "at": 0,
+     "place": "prop-fruitcake+0.1,-0.05",
+     "y": 1.33
+    },
+    {
+     "item": "hp-s4b",
+     "at": 9.0,
+     "hold": "marge:L"
+    },
+    {
+     "item": "hp-s4b",
+     "at": 12.6,
+     "place": "prop-fruitcake+0.0,-0.25",
+     "y": 1.33
+    },
+    {
+     "item": "hp-s5a",
+     "at": 39.0,
+     "hold": "walter:L"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 40.8,
+     "place": "prop-fruitcake+0.0,-0.25",
+     "y": 1.33
+    }
+   ]
+  },
+  "ledger": {
+   "kind": "ledger",
+   "beats": [
+    {
+     "item": "hp-05",
+     "at": 150.4,
+     "place": [
+      19.8,
+      0.86,
+      6.15
+     ]
+    },
+    {
+     "item": "hp-05",
+     "at": 159.2,
+     "hold": "marge:R"
+    },
+    {
+     "item": "hp-s5b",
+     "at": 9.0,
+     "hold": "opal:R"
+    },
+    {
+     "item": "hp-06",
+     "at": 2.0,
+     "place": [
+      21.45,
+      1.765,
+      3.0
+     ],
+     "yaw": 20
+    },
+    {
+     "item": "hp-06",
+     "at": 147.0,
+     "off": true
+    }
+   ]
+  },
+  "envelopes": {
+   "kind": "envelopes",
+   "beats": [
+    {
+     "item": "hp-s5b",
+     "at": 9.0,
+     "hold": "marge:L"
+    },
+    {
+     "item": "hp-06",
+     "at": 2.0,
+     "place": [
+      22.2,
+      1.752,
+      2.95
+     ]
+    },
+    {
+     "item": "hp-06",
+     "at": 112.0,
+     "off": true
+    }
+   ]
+  },
+  "money": {
+   "kind": "money",
+   "beats": [
+    {
+     "item": "hp-s5b",
+     "at": 8.3,
+     "place": [
+      21.9,
+      1.752,
+      2.98
+     ]
+    },
+    {
+     "item": "hp-06",
+     "at": 112.0,
+     "off": true
+    }
+   ]
+  },
+  "tag": {
+   "kind": "tag",
+   "beats": [
+    {
+     "item": "hp-s5b",
+     "at": 9.0,
+     "hold": "walter:R"
+    },
+    {
+     "item": "hp-06",
+     "at": 2.0,
+     "off": true
+    }
+   ]
+  },
+  "cap": {
+   "kind": "cap",
+   "beats": [
+    {
+     "item": "hp-s5a",
+     "at": 58.9,
+     "hold": "walter:L"
+    },
+    {
+     "item": "hp-s5a",
+     "at": 93.6,
+     "off": true
+    }
+   ]
+  },
+  "parcel-fitch": {
+   "kind": "parcel",
+   "beats": [
+    {
+     "item": "hp-06",
+     "at": 112.3,
+     "hold": "fitch:R"
+    },
+    {
+     "item": "hp-06",
+     "at": 147.0,
+     "off": true
+    }
+   ]
+  },
+  "parcel-dez": {
+   "kind": "parcel",
+   "beats": [
+    {
+     "item": "hp-06",
+     "at": 112.3,
+     "hold": "dez:R"
+    },
+    {
+     "item": "hp-06",
+     "at": 147.0,
+     "off": true
+    }
+   ]
+  },
+  "parcel-opal": {
+   "kind": "parcel",
+   "beats": [
+    {
+     "item": "hp-06",
+     "at": 112.3,
+     "hold": "opal:R"
+    },
+    {
+     "item": "hp-06",
+     "at": 147.0,
+     "off": true
+    }
+   ]
+  },
+  "parcel-marge": {
+   "kind": "parcel",
+   "beats": [
+    {
+     "item": "hp-06",
+     "at": 112.3,
+     "hold": "marge:R"
+    },
+    {
+     "item": "hp-06",
+     "at": 147.0,
+     "off": true
+    }
+   ]
+  },
+  "parcel-walter": {
+   "kind": "parcel",
+   "beats": [
+    {
+     "item": "hp-06",
+     "at": 112.3,
+     "hold": "walter:R"
+    },
+    {
+     "item": "hp-06",
+     "at": 132.8,
+     "off": true
+    }
+   ]
+  }
+ },
+ "gladys": [
+  {
+   "item": "hp-06",
+   "at": 158.0,
+   "with": "marge"
+  },
+  {
+   "item": "hp-06",
+   "at": 186.0,
+   "place": [
+    22.75,
+    8.6
+   ]
+  },
+  {
+   "item": "hp-07",
+   "at": 0,
+   "home": true
+  }
+ ]
+}

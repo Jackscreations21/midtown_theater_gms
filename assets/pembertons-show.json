@@ -44,8 +44,8 @@
    "title": "Scene 1: the clunks",
    "file": "assets/audio/pembertons/hp-s1b-after-the-plan.mp3",
    "clip": 8.619,
-   "seconds": 8.619,
-   "tail": 0.0,
+   "seconds": 14.619,
+   "tail": 6.0,
    "sfx": [
     {
      "at": 0.0,
@@ -945,7 +945,11 @@
    "call": "flashlight",
    "args": [
     "stairwell-door",
-    "present-by-counter@1.0",
+    [
+     23.25,
+     1.8,
+     2.25
+    ],
     true
    ],
    "note": "he stops on the present; considers it"
@@ -1099,6 +1103,44 @@
     "dollshouse",
     false
    ]
+  },
+  {
+   "item": "hp-s3b",
+   "at": 17.8,
+   "call": "toyChest",
+   "args": [
+    1
+   ],
+   "fade": 0.8,
+   "note": "Opal out of the chest"
+  },
+  {
+   "item": "hp-s3b",
+   "at": 20.6,
+   "call": "toyChest",
+   "args": [
+    0
+   ],
+   "fade": 0.8
+  },
+  {
+   "item": "hp-s3b",
+   "at": 18.0,
+   "call": "bearHead",
+   "args": [
+    1
+   ],
+   "fade": 0.8,
+   "note": "Dez out of the bear"
+  },
+  {
+   "item": "hp-s3b",
+   "at": 21.4,
+   "call": "bearHead",
+   "args": [
+    0
+   ],
+   "fade": 0.8
   },
   {
    "item": "hp-s3b",
@@ -1958,5 +2000,5 @@
    "fade": 2
   }
  ],
- "seconds": 1689.234
+ "seconds": 1695.234
 }

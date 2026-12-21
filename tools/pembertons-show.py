@@ -55,7 +55,7 @@ def song(id, slug, title, overlays=(), sfx=()):
 items = [
   scene('hp-s1a', 'hp-s1a-closing-time.mp3', 'Scene 1: Closing time'),
   song('hp-01', 'hp-01-the-plan', 'The Plan', [('hp-01-spoken-1.mp3', 50.65, [50.5, 53.7], 'the 2-bar vamp "nowyou" (50.5-53.7): Marge, "Now you."')]),
-  scene('hp-s1b', 'hp-s1b-after-the-plan.mp3', 'Scene 1: the clunks'),
+  scene('hp-s1b', 'hp-s1b-after-the-plan.mp3', 'Scene 1: the clunks', tail=6.0),
   scene('hp-s2a', 'hp-s2a-locked-in.mp3', 'Scene 2: Locked in'),
   song('hp-02', 'hp-02-locked-in', 'Locked In', [
       ('hp-02-spoken-1.mp3', 54.6, [54.4, 62.4], 'the dead stop "stop" (54.4-62.4, 5 bars of silence) after "about midnight": "A what?" / Opal'),
@@ -136,7 +136,7 @@ cue('hp-s3a', 0, 'clock', [23.97]); cue('hp-s3a', 0.5, 'clock', [24.0], fade=56)
 cue('hp-s3a', 0.3, 'flashlight', ['stairwell-door', 'bear-front@1.6', True], note='Walter comes in: the beam over the bear')
 cue('hp-s3a', 1.3, 'flashlight', ['stairwell-door', 'toy-chest-front@0.5', True])
 cue('hp-s3a', 2.2, 'flashlight', ['stairwell-door', 'mannequin-fifth@1.2', True])
-cue('hp-s3a', 3.0, 'flashlight', ['stairwell-door', 'present-by-counter@1.0', True], note='he stops on the present; considers it')
+cue('hp-s3a', 3.0, 'flashlight', ['stairwell-door', [23.25, 1.8, 2.25], True], note='he stops on the present; considers it')
 cue('hp-s3a', 4.6, 'flashlight', ['stairwell-door', 'centre@0.2', True], note='moves on')
 cue('hp-s3a', 13.0, 'flashlight', ['throne-seat', 'rocking-horse-push', False], note='he sits on the throne with his sandwich: the torch off')
 # Forty Years of Nights
@@ -148,6 +148,11 @@ for k, (t, v) in enumerate([(108.0, 0.7), (108.6, -0.55), (109.2, 0.4), (109.8, 
     cue('hp-03', t, 'toyMotion', ['horse', v], fade=0.6, **({'note': 'he gives the rocking horse a push (v4)'} if k == 0 else {}))
 cue('hp-03', 198, 'toy', ['star', False], note='the music box winds down: the toys\' lights go out one by one')
 cue('hp-03', 201, 'toy', ['train', False]); cue('hp-03', 204, 'toy', ['dollshouse', False])
+# after Walter goes: Opal out of the chest, Dez out of the bear, for the office
+cue('hp-s3b', 17.8, 'toyChest', [1], fade=0.8, note='Opal out of the chest')
+cue('hp-s3b', 20.6, 'toyChest', [0], fade=0.8)
+cue('hp-s3b', 18.0, 'bearHead', [1], fade=0.8, note='Dez out of the bear')
+cue('hp-s3b', 21.4, 'bearHead', [0], fade=0.8)
 # the change to two in the morning (hp-s3b's tail, 21.3-27.3)
 cue('hp-s3b', -5.5, 'officeDoor', [1], fade=3, note='the office door stands open: the green safe')
 cue('hp-s3b', -5.0, 'clock', [25.97], note='two in the morning (the time skips with the change)')
@@ -224,5 +229,5 @@ show = {'version': 1, 'title': "The Heist at Pemberton's", 'house': 'theatre2',
                 "overlays on the songs' own vamps and stops, the sound effects are made in the page. Times in cues are seconds from "
                 "the item's start; a negative at counts back from the item's end.",
         'audioReady': True, 'items': items, 'cues': C, 'seconds': total}
-json.dump(show, open('assets/pembertons-show.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+json.dump(show, open('assets/pembertons-show.json', 'w', encoding='utf-8', newline='\n'), indent=1, ensure_ascii=False)
 print('items', len(items), 'cues', len(C), 'seconds', total, '=', f'{int(total // 60)} min {total % 60:.1f} s')
