@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Beetlejuice — the whole evening, preview</title>
+<!-- A stand-alone look at Beetlejuice as it is prepared for Carol Morsani Hall, without midtown.html: the set
+     (assets/beetlejuice/scenery.js and Jack's seven models), the light plot (assets/beetlejuice-lighting.json, its looks on a
+     sketch of the rig), the set plot (assets/beetlejuice-show.json) and the company (assets/beetlejuice-blocking.json,
+     -costumes.json), all as pure functions of one clock T (seconds into Jack's recording), on a plain stage of Carol Morsani's
+     measured size. Serve the repository root (python -m http.server) and open /beetlejuice-preview.html.
+     ?T=1234 starts there; ?cam=seats|above|side|wide; ?w=1600&h=900&clean=1 for fixed-size pictures; ?audio=1 plays Jack's
+     recording from assets/audio/local/ when it is there (never committed). window.PREVIEW drives it from a console. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 12px system-ui, sans-serif; color: #ddd; }
+  #ui { position: absolute; left: 8px; top: 8px; background: rgba(10,12,16,0.84); padding: 8px 10px; border-radius: 6px; width: 440px; max-height: calc(100% - 90px); overflow: auto; }
+  #ui button { margin: 2px; padding: 2px 7px; background: #23262d; color: #eee; border: 1px solid #3a3f48; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  #ui button.on { background: #4a2a6b; border-color: #a070d0; }
+  #ui h4 { margin: 8px 0 2px; font-size: 11px; color: #b58ae0; text-transform: uppercase; letter-spacing: 0.06em; }
+  #items div { cursor: pointer; padding: 1px 3px; border-radius: 3px; }
+  #items div.cur { background: #3a2a52; }
+  #items div span { color: #889; }
+  #bar { position: absolute; left: 8px; right: 8px; bottom: 8px; background: rgba(10,12,16,0.84); padding: 6px 10px; border-radius: 6px; }
+  #bar input { width: 100%; }
+  #now { color: #cfd; font-size: 13px; }
+  body.clean #ui, body.clean #bar { display: none; }
+</style>
+<script src="assets/beetlejuice/scenery.js"></script>
+</head><body>
+<div id="ui">
+  <h4>Transport</h4>
+  <div><button id="play">play</button><button data-rate="1">1x</button><button data-rate="10">10x</button><button data-rate="60">60x</button>
+    <button id="names">names</button><button id="beams" class="on">beams</button><button id="real">full lights</button></div>
+  <h4>Cameras</h4><div id="cams"></div>
+  <h4>Scenes</h4><div id="scenes"></div>
+  <h4>Running order</h4><div id="items"></div>
+  <div id="stat" style="color:#9ab;white-space:pre-wrap;margin-top:6px"></div>
+</div>
+<div id="bar"><div id="now"></div><input id="scrub" type="range" min="0" max="10000" step="1" value="0"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const q = new URLSearchParams(location.search);
+if (q.has('clean')) document.body.classList.add('clean');
+const W = +(q.get('w') || innerWidth), H = +(q.get('h') || innerHeight);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(q.has('w') ? 1 : Math.min(2, devicePixelRatio));
+renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(q.get('exp') || 1.0);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020203);
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.05, 400);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+const J = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+const SHOW = await J('assets/beetlejuice-show.json');
+const LX = await J('assets/beetlejuice-lighting.json');
+let BLK = null, COS = null;
+try { BLK = await J('assets/beetlejuice-blocking.json'); COS = await J('assets/beetlejuice-costumes.json'); } catch (e) { console.info('no company yet: ' + e.message); }
+
+/* ---------------------------------------------------------------- THE STAGE: Carol Morsani's, measured (assets/beetlejuice-show.json stage) */
+const ST = SHOW.stage.measured;
+const stageG = new THREE.Group(); scene.add(stageG);
+{
+  const deckTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#16120f'; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#1b1612' : '#14100d'; g.fillRect(0, i * 32, 512, 31); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 4); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(34, 0.3, 18.4), new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.75 })); deck.position.set(0, -0.15, 7.0); stageG.add(deck);
+  const walls = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.95 });
+  const pros = new THREE.Group();
+  [-1, 1].forEach(s => { const m = new THREE.Mesh(new THREE.BoxGeometry(6, 26, 1.0), new THREE.MeshStandardMaterial({ color: 0x3a1c1c, roughness: 0.8 })); m.position.set(s * (9.15 + 3), 13, 0.7); pros.add(m); });
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(18.3, 13.8, 1.0), new THREE.MeshStandardMaterial({ color: 0x3a1c1c, roughness: 0.8 })); hd.position.set(0, 12.2 + 6.9, 0.7); pros.add(hd);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xb8913a, roughness: 0.35, metalness: 0.7 });
+  [-1, 1].forEach(s => { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 12.2, 16), gold); g.position.set(s * 9.3, 6.1, 0.15); pros.add(g); });
+  const gt = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 18.6, 16), gold); gt.rotation.z = Math.PI / 2; gt.position.set(0, 12.35, 0.15); pros.add(gt);
+  stageG.add(pros);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(34.5, 30, 0.5), walls); back.position.set(0, 15, 16.45); stageG.add(back);
+  [-1, 1].forEach(s => { const w = new THREE.Mesh(new THREE.BoxGeometry(0.5, 30, 15.6), walls); w.position.set(s * 17.25, 15, 8.6); stageG.add(w); });
+  // the house: a raked floor and rows of seats, enough to sit the camera in
+  const stalls = new THREE.Mesh(new THREE.BoxGeometry(36, 0.2, 48), new THREE.MeshStandardMaterial({ color: 0x1a0d10, roughness: 0.9 })); stalls.position.set(0, -1.7, -26); stalls.rotation.x = -0.035; stageG.add(stalls);
+  const seatGeo = new THREE.BoxGeometry(0.5, 0.9, 0.5), seatMat = new THREE.MeshStandardMaterial({ color: 0x6a1018, roughness: 0.8 });
+  const seats = new THREE.InstancedMesh(seatGeo, seatMat, 26 * 30); let n = 0; const M = new THREE.Matrix4();
+  for (let r = 0; r < 26; r++) for (let k = 0; k < 30; k++) { const x = -14.5 + k * 1.0 + (k >= 15 ? 1.4 : 0) - 0.7, z = -4.5 - r * 0.95; M.makeTranslation(x, -1.6 + 0.45 - (z + 4.5) * 0.035, z); seats.setMatrixAt(n++, M); }
+  stageG.add(seats);
+  // WHAT THE SHOW NEEDS THAT THE MODEL DOES NOT HAVE (assets/beetlejuice-show.json stage.needs): outlined, not built
+  const need = new THREE.LineBasicMaterial({ color: 0xffb040 });
+  const rect = (x0, x1, z0, z1, y = 0.02) => { const g = new THREE.BufferGeometry().setFromPoints([[x0, z0], [x1, z0], [x1, z1], [x0, z1], [x0, z0]].map(p => new THREE.Vector3(p[0], y, p[1]))); stageG.add(new THREE.Line(g, need)); };
+  rect(-7.2, 7.2, 16.45, 30.4); rect(-24.25, -17.25, 2.8, 13.3); rect(17.25, 18.65, 2.8, 13.0);
+  const rearFloor = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.3, 13.9), new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.8, transparent: true, opacity: 0.6 })); rearFloor.position.set(0, -0.15, 23.4); stageG.add(rearFloor);
+  const bayFloor = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.3, 10.5), rearFloor.material); bayFloor.position.set(-20.75, -0.15, 8.05); stageG.add(bayFloor);
+  const bayR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.3, 10.2), rearFloor.material); bayR.position.set(17.95, -0.15, 7.9); stageG.add(bayR);
+}
+// the back wall and the SL wall carry the openings the show needs: cut as holes for the preview (where the scenery passes)
+stageG.children.filter(m => m.isMesh && m.geometry.parameters && m.geometry.parameters.depth === 0.5 && m.geometry.parameters.width === 34.5).forEach(m => {
+  stageG.remove(m); const mat = m.material;
+  const mk = (w, h, x, y) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.5), mat); b.position.set(x, y, 16.45); stageG.add(b); };
+  mk(10.3, 30, -12.1, 15); mk(10.3, 30, 12.1, 15); mk(13.9, 16.9, 0, 13.1 + 8.45);
+});
+stageG.children.filter(m => m.isMesh && m.geometry.parameters && m.geometry.parameters.width === 0.5 && m.geometry.parameters.depth === 15.6).forEach(m => {
+  stageG.remove(m); const sx = Math.sign(m.position.x), mat = m.material, mk = (d, h, z, y) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, h, d), mat); b.position.set(sx * 17.25, y, z); stageG.add(b); };
+  mk(2.0, 30, 1.8, 15); mk(2.9, 30, 14.75, 15); mk(10.5, 23.4, 8.05, 6.6 + 11.7);
+});
+
+/* ---------------------------------------------------------------- THE SET */
+const api = window.BEETLEJUICE_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), base: 'assets/beetlejuice/' });
+scene.add(api.group);
+await api.ready;
+
+/* ---------------------------------------------------------------- THE CLOCK: T over the two acts (and the gap between) */
+const A1 = SHOW.acts[0], A2 = SHOW.acts[1];
+const T_MIN = 30, T_MAX = A2.to + 5;
+const ITEMS = SHOW.acts.flatMap(a => a.items);
+const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+
+/* the set at T: every channel its last cue's value, part way through that cue's travel (a seek and a play give the same stage) */
+function setStateAt(T) {
+  const S = { pieces: {}, dress: 'maitland', portal: { col: '#4fa8ff', lvl: 0 }, signCol: null, neon: 1, confettiT: -1 };
+  const from = {};
+  for (const c of SHOW.setCues) {
+    if (c.T > T) break;
+    const u = c.secs > 0 ? ease((T - c.T) / c.secs) : 1;
+    if (c.call === 'piece') { const p = c.args.piece; const a = S.pieces[p] ?? c.args.k; S.pieces[p] = a + (c.args.k - a) * u; if (u < 1) from[p] = a; }
+    else if (c.call === 'dress') S.dress = c.args.name;
+    else if (c.call === 'portal') S.portal = { col: c.args.col || S.portal.col, lvl: c.args.lvl ?? 0 };
+    else if (c.call === 'signLamps') S.signCol = c.args.col;
+    else if (c.call === 'neon') S.neon = c.args.lvl;
+    else if (c.call === 'confetti') S.confettiT = T - c.T;
+  }
+  S.signDark = (S.pieces.sign ?? 0) > 0.05;
+  return S;
+}
+
+/* ---------------------------------------------------------------- THE LIGHT: the cue list's looks on a sketch of the rig.
+   One real light per group (its units' mean level and colour), beams as additive cones where the units are movers. */
+const UNITS = Object.fromEntries(LX.rig.units.map(u => [u.channels[0], u]));
+const GROUPS = LX.eos.groups;
+const toSc = p => new THREE.Vector3(-p[0], p[1], -p[2]);        // stage frame -> scenery frame
+function chParams(cue, ch) {
+  if (cue.ch[String(ch)]) return cue.ch[String(ch)];
+  for (const [g, G] of Object.entries(GROUPS)) if (G.ch.includes(ch) && cue.ch['g:' + g]) return cue.ch['g:' + g];
+  return { i: 0 };
+}
+const colOf = p => p.rgb ? p.rgb.map(v => v / 100) : p.cmy ? p.cmy.map(v => 1 - v / 100) : [1, 0.97, 0.9];
+function lookOf(cue) {        // per channel: [level 0..1, r, g, b]
+  const L = {}; for (const ch of Object.keys(UNITS)) { const p = chParams(cue, +ch); const c = colOf(p); L[ch] = [p.i / 100, c[0], c[1], c[2], p.focus || null]; } return L;
+}
+const CUES = LX.show.cues.map(c => ({ T: c.T, up: c.time.up || 0, look: lookOf(c), house: c.house ?? 0, haze: c.haze ?? 0.4, fx: c.fx, label: c.label, q: c.q }));
+function lightAt(T) {
+  let i = -1; for (let k = 0; k < CUES.length; k++) if (CUES[k].T <= T) i = k; else break;
+  if (i < 0) return { look: CUES[0].look, house: CUES[0].house, haze: CUES[0].haze, cue: CUES[0] };
+  const c = CUES[i], p = i > 0 ? CUES[i - 1] : c, u = c.up > 0 ? Math.min(1, (T - c.T) / c.up) : 1;
+  const look = {}; for (const ch in c.look) { const a = p.look[ch], b = c.look[ch]; look[ch] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u, b[4]]; }
+  return { look, house: p.house + (c.house - p.house) * u, haze: p.haze + (c.haze - p.haze) * u, cue: c, t: T - c.T };
+}
+const rigG = new THREE.Group(); scene.add(rigG);
+const hemi = new THREE.HemisphereLight(0x8090b0, 0x201810, 0.05); scene.add(hemi);
+const houseLight = new THREE.PointLight(0xffe2b0, 0, 0, 0); houseLight.position.set(0, 14, -22); scene.add(houseLight);
+const LIGHTS = {};
+function spot(key, pos, target, angle, pen) {
+  const s = new THREE.SpotLight(0xffffff, 0, 0, angle, pen ?? 0.5, 0); s.position.copy(pos); s.target.position.copy(target); scene.add(s, s.target); LIGHTS[key] = s; return s;
+}
+const SPOTS = {
+  1: [[0, 13, -14], [0, 1.5, 4.5], 0.42], 3: [[8.6, 3, 7], [-2, 1.5, 7], 0.6], 4: [[-8.6, 3, 7], [2, 1.5, 7], 0.6],
+  5: [[0, 13.6, 2.6], [0, 0, 5], 0.62], 6: [[0, 13.6, 5.8], [0, 0, 7], 0.5], 7: [[0, 13.6, 9.0], [0, 0, 9], 0.62],
+  8: [[0, 13.6, 12.2], [0, 0, 5], 0.6], 9: [[0, 0.3, 13.2], [0, 7, 13.6], 0.9], 10: [[0, 15.5, -44], [0, 1.5, 4], 0.05],
+};
+for (const [g, [p, t, a]] of Object.entries(SPOTS)) spot(g, new THREE.Vector3(...p), new THREE.Vector3(...t), a, g === '10' ? 0.25 : 0.55);
+const blindMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+const blindLight = new THREE.PointLight(0xffffff, 0, 0, 0); blindLight.position.set(0, 6, -2); scene.add(blindLight);
+for (const ch of GROUPS['11'].ch) { const u = UNITS[ch], d = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), blindMat); d.position.copy(toSc(u.pos)); d.position.z -= 0.02; d.rotation.y = Math.PI; rigG.add(d); }
+// beams: movers (FOH 2, house 12, overhead 13) and the follow spot, as cones in the haze
+const beamGeo = new THREE.ConeGeometry(1, 1, 24, 1, true); beamGeo.translate(0, -0.5, 0); beamGeo.rotateX(-Math.PI / 2);
+const BEAMS = [];
+for (const g of ['2', '12', '13']) for (const ch of GROUPS[g].ch) {
+  const u = UNITS[ch], m = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  m.position.copy(toSc(u.pos)); m.userData = { ch, g, base: toSc(u.focus) }; rigG.add(m); BEAMS.push(m);
+}
+let showBeams = true, fullLights = false;
+function applyLight(T, people) {
+  const L = lightAt(T);
+  const gm = g => { const C = GROUPS[g].ch; let l = 0, r = 0, gg = 0, b = 0; for (const ch of C) { const v = L.look[ch]; l += v[0]; r += v[0] * v[1]; gg += v[0] * v[2]; b += v[0] * v[3]; } const n = C.length; return l > 1e-4 ? [l / n, r / l, gg / l, b / l] : [0, 1, 1, 1]; };
+  const K = { 1: 9, 3: 5, 4: 5, 5: 7, 6: 5, 7: 6, 8: 6, 9: 7, 10: 14 };
+  for (const g in SPOTS) { const [l, r, gg, b] = gm(g); LIGHTS[g].color.setRGB(r, gg, b); LIGHTS[g].intensity = l * K[g]; }
+  // the follow spot on whoever leads (the first principal singing/onstage nearest centre)
+  if (people && people.lead) { LIGHTS[10].target.position.copy(people.lead); }
+  const fx = L.cue.fx ? [].concat(L.cue.fx) : [];
+  const t = L.t || 0;
+  // blinders: their level, flashing/strobing per the Palace's fx
+  let [bl] = gm('11');
+  for (const f of fx) if (f.on === 'blind') { if (f.kind === 'flash') bl = t < (f.secs || 0.7) ? 1 : 0; if (f.kind === 'strobe') bl = t < (f.secs || 1) ? (Math.floor(t * 12) % 2) : 0; if (f.kind === 'random') bl = 0.3 + 0.7 * (Math.sin(t * 23.1) * Math.sin(t * 7.7) > 0 ? 1 : 0); }
+  blindMat.color.setScalar(bl * 1.5); blindLight.intensity = bl * 4;
+  houseLight.intensity = L.house * 60; hemi.intensity = 0.05 + L.house * 0.15;
+  const haze = Math.max(0.15, L.haze);
+  for (const m of BEAMS) {
+    const v = L.look[m.userData.ch]; let lvl = v[0];
+    let target = m.userData.base.clone();
+    const wanderOn = fx.find(f => (f.on === 'aud' && m.userData.g === '12') || (f.on === 'movers' && m.userData.g !== '12'));
+    if (wanderOn) { const ph = m.userData.ch * 1.7, rate = wanderOn.kind === 'random' ? 2.5 : (wanderOn.rate || 0.3); target.x += 6 * Math.sin(T * rate * 0.6 + ph); target.z += 4 * Math.cos(T * rate * 0.45 + ph); if (wanderOn.kind === 'sweep') { lvl = 1; target.y += 10 * Math.min(1, t / (wanderOn.secs || 2)); } }
+    const dir = target.clone().sub(m.position); const len = Math.min(dir.length(), 40);
+    m.lookAt(target); m.scale.set(len * 0.09, len * 0.09, len);
+    m.material.color.setRGB(v[1], v[2], v[3]); m.material.opacity = showBeams ? lvl * 0.10 * haze : 0;
+  }
+  // the stage washes also tint the beams' haze glow of the fixed units (the beam fan the Palace had "in every reference frame")
+  return L;
+}
+
+/* ---------------------------------------------------------------- THE COMPANY */
+const actors = [];
+const FRAMES = { names: false };
+function mat(c, r = 0.8) { return new THREE.MeshStandardMaterial({ color: c || '#888888', roughness: r }); }
+function stripeTex(a, b, vertical) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = a; g.fillRect(0, 0, 64, 64); g.fillStyle = b; for (let i = 0; i < 64; i += 16) vertical ? g.fillRect(i, 0, 8, 64) : g.fillRect(0, i, 64, 8); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
+function lookMat(col, look) {
+  if (look && look.pattern && look.pattern.kind === 'stripes') { const t = stripeTex(look.pattern.cols[0], look.pattern.cols[1], look.pattern.dir !== 'h'); t.repeat.set(3, 2); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }); }
+  return mat(col);
+}
+function cap(r, len, m) { const g = new THREE.CapsuleGeometry(r, len, 6, 12); g.translate(0, -len / 2 - r, 0); return new THREE.Mesh(g, m); }
+function buildBody(id, look, body) {
+  const D = Object.assign({}, COS.defaults || {}, look || {});
+  const s = (body && body.build) ? body.build : [1, 1];
+  const fem = body && body.form != null ? body.form < 0.5 : !!D.skirt;
+  const g = new THREE.Group(); g.name = id;
+  const skin = mat(D.skin || '#e0b090', 0.6), hair = mat(D.hair || '#2a1a10', 0.7);
+  const coatM = D.coat ? lookMat(D.coat, D) : null, shirtM = lookMat(D.shirt || '#dddddd', D.coat ? null : D);
+  const legM = lookMat(D.breeches || '#333333', D.pattern && D.pattern.legs ? D : null), shoeM = mat(D.shoes || '#111111', 0.4);
+  const hip = new THREE.Group(); hip.position.y = 0.95; g.add(hip);
+  const torsoLen = 0.42, torso = new THREE.Group(); hip.add(torso);
+  const tor = cap(fem ? 0.14 : 0.16, torsoLen - 0.1, coatM || (D.bodice ? mat(D.bodice) : shirtM)); tor.rotation.x = Math.PI; tor.position.y = 0.02; tor.scale.set(1, 1, 0.72); torso.add(tor);
+  const neck = cap(0.05, 0.06, skin); neck.rotation.x = Math.PI; neck.position.y = torsoLen + 0.02; torso.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 16), skin); head.scale.set(0.92, 1.1, 1); head.position.y = torsoLen + 0.2; torso.add(head);
+  const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.112, 20, 12, 0, Math.PI * 2, 0, Math.PI * (D.hairdo === 'loose' || D.hairdo === 'wild' ? 0.75 : 0.55)), hair); hairM.position.copy(head.position); hairM.position.y += 0.012; hairM.scale.set(D.hairdo === 'wild' ? 1.35 : 1, D.hairdo === 'wild' ? 1.25 : 1.05, D.hairdo === 'wild' ? 1.3 : 1.05); torso.add(hairM);
+  if (D.hairdo === 'loose' || D.hairdo === 'long') { const lh = cap(0.1, 0.22, hair); lh.position.set(0, head.position.y + 0.02, 0.05); lh.scale.set(1.1, 1, 0.6); torso.add(lh); }
+  if (D.hairdo === 'bun') { const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), hair); b.position.set(0, head.position.y + 0.06, 0.1); torso.add(b); }
+  const ex = D.extras || [];
+  if (D.hat || ex.includes('brimhat') || ex.includes('tophat')) {
+    const hm = mat(D.hat || '#111111', 0.6);
+    if (ex.includes('tophat')) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.2, 18), hm); c.position.set(0, head.position.y + 0.17, 0); torso.add(c); }
+    const brimR = ex.includes('brimhat') ? 0.26 : 0.15; const br = new THREE.Mesh(new THREE.CylinderGeometry(brimR, brimR, 0.012, 24), hm); br.position.set(0, head.position.y + 0.08, 0); torso.add(br);
+    if (!ex.includes('tophat')) { const cr = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), hm); cr.position.set(0, head.position.y + 0.07, 0); torso.add(cr); }
+  }
+  if (ex.includes('veil')) { const v = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.9, 20, 1, true), new THREE.MeshStandardMaterial({ color: D.veil || '#ffffff', transparent: true, opacity: 0.45, side: THREE.DoubleSide })); v.position.set(0, head.position.y - 0.25, 0.04); torso.add(v); }
+  if (ex.includes('tiara')) { const tr = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 6, 16, Math.PI), mat('#f0e8c0', 0.2)); tr.position.set(0, head.position.y + 0.09, -0.02); torso.add(tr); }
+  if (D.sash) { const sa = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.025, 6, 24), mat(D.sash)); sa.position.y = 0.22; sa.rotation.set(Math.PI / 2, 0.6, 0); sa.scale.set(1, 0.75, 1); torso.add(sa); }
+  if (ex.includes('tie') || ex.includes('bowtie')) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.05, ex.includes('tie') ? 0.25 : 0.04, 0.02), mat(D.tie || '#aa1111')); t.position.set(0, ex.includes('tie') ? 0.28 : 0.39, -0.115); torso.add(t); }
+  const arms = {};
+  for (const side of [-1, 1]) {
+    const sh = new THREE.Group(); sh.position.set(side * (fem ? 0.17 : 0.2), torsoLen - 0.03, 0); torso.add(sh);
+    const ua = cap(0.045, 0.22, coatM || (D.sleeves === 'skin' ? skin : shirtM)); sh.add(ua);
+    const el = new THREE.Group(); el.position.y = -0.31; sh.add(el);
+    const fa = cap(0.04, 0.2, D.sleeves === 'skin' || D.sleeves === 'elbow' ? skin : (coatM || shirtM)); el.add(fa);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), D.gloves ? mat(D.gloves) : skin); hand.position.y = -0.3; el.add(hand);
+    arms[side] = { sh, el };
+  }
+  const legs = {};
+  for (const side of [-1, 1]) {
+    const hp = new THREE.Group(); hp.position.set(side * 0.09, 0, 0); hip.add(hp);
+    const th = cap(0.07, 0.34, legM); hp.add(th);
+    const kn = new THREE.Group(); kn.position.y = -0.47; hp.add(kn);
+    const shM = D.legs === 'stockings' ? mat(D.stockings || '#222') : D.legs === 'boots' ? mat(D.boots || '#222') : legM;
+    const sn = cap(0.055, 0.34, shM); kn.add(sn);
+    const ft = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.12, 4, 8), shoeM); ft.rotation.x = Math.PI / 2; ft.position.set(0, -0.46, -0.05); kn.add(ft);
+    legs[side] = { hp, kn };
+  }
+  if (D.skirt) {
+    const hem = D.skirtHem != null ? D.skirtHem : 0.02, top = 0.95, len = top - hem;
+    const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(new THREE.Vector2(0.15 + (D.skirtFull || 0.32) * Math.pow(u, 1.3), top - u * len - 0.95)); }
+    const sk = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), lookMat(D.skirt, D)); sk.position.y = 0.0; sk.scale.z = 0.85; hip.add(sk);
+    if (D.hemband) { const hb = new THREE.Mesh(new THREE.TorusGeometry(0.15 + (D.skirtFull || 0.32), 0.02, 6, 28), mat(D.hemband)); hb.rotation.x = Math.PI / 2; hb.position.y = hem - 0.95 + 0.02; hb.scale.y = 0.85; hip.add(hb); }
+  }
+  if (D.coat && D.tails === 'long') { const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.24, 0.5, 20, 1, true, Math.PI * 0.25, Math.PI * 1.5), coatM); tl.material.side = THREE.DoubleSide; tl.position.y = -0.2; tl.scale.z = 0.8; hip.add(tl); }
+  g.scale.set(s[0], s[1], s[0]);
+  g.userData = { hip, torso, arms, legs, head };
+  return g;
+}
+// the costume a body wears at T (the plot: from an item id, + at)
+const itemStart = Object.fromEntries(ITEMS.map(it => [it.id, it.from]));
+function costumeAt(id, T) {
+  const plot = (COS.plot || {})[id] || []; let cur = plot[0] && plot[0].costume;
+  for (const e of plot) { const t = itemStart[e.from] + (e.at || 0); if (t <= T) cur = e.costume; }
+  return cur;
+}
+// a waypoint path at T (the Hamilton blocking rule: arrive at `at`; stand; leave in time to walk the next leg at 1.3 m/s or by `dwell`)
+const wpT = w => itemStart[w.track] + w.at;
+function poseAt(a, T) {
+  const P = a._p; if (!P.length) return null;
+  if (T <= P[0].T) return { x: P[0].x, z: P[0].z, f: P[0].facing, off: !!P[0].off, w: P[0], walking: false, d: 0 };
+  for (let i = 0; i < P.length - 1; i++) {
+    const A = P[i], B = P[i + 1]; if (T > B.T) continue;
+    const dist = Math.hypot(B.x - A.x, B.z - A.z), sp = B.speed || 1.3;
+    let leave = A.dwell != null ? A.T + A.dwell : Math.max(A.T, B.T - dist / sp);
+    if (A.dwell === 0) leave = A.T;
+    if (T < leave) return { x: A.x, z: A.z, f: A.facing, off: !!A.off, w: A, walking: false, d: A._d };
+    const u = (T - leave) / Math.max(0.01, B.T - leave), e = u * u * (3 - 2 * u);
+    const x = A.x + (B.x - A.x) * e, z = A.z + (B.z - A.z) * e;
+    const hide = (A.off && u < 0.08) || (B.off && u > 0.92);
+    return { x, z, f: Math.atan2(B.x - A.x, B.z - A.z) * 180 / Math.PI, off: hide, w: B, walking: dist > 0.05, d: A._d + dist * e };
+  }
+  const L = P[P.length - 1]; return { x: L.x, z: L.z, f: L.facing, off: !!L.off, w: L, walking: false, d: L._d };
+}
+if (BLK && COS) {
+  for (const a of BLK.actors) {
+    const P = a.path.map(w => Object.assign({ T: wpT(w) }, w)).sort((p, q2) => p.T - q2.T);
+    let d = 0; P.forEach((w, i) => { if (i) d += Math.hypot(w.x - P[i - 1].x, w.z - P[i - 1].z); w._d = d; });
+    const node = new THREE.Group(); scene.add(node);
+    actors.push({ id: a.id, name: a.name, _p: P, node, look: null, body: null, principal: !!a.principal });
+  }
+}
+const tag = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;font:11px system-ui;color:#fff;text-shadow:0 0 3px #000'; document.body.appendChild(d); return d; })();
+function danceAt(w, T, bpm) {      // a small procedural reading of the dance library's names: what the body does on the beat
+  const mv = w && w.move; if (!mv) return null;
+  const beat = (T - (itemStart[w.track] + w.at)) * (bpm || 120) / 60;
+  return { mv, beat };
+}
+function animate(A, st, T) {
+  const U = A.body.userData, it = itemAt(T), bpm = (it && (it.danceBpm || it.bpm)) || 120;
+  const ph = st.d * 3.1, walk = st.walking ? 1 : 0;
+  for (const s of [-1, 1]) { U.legs[s].hp.rotation.x = walk * 0.45 * Math.sin(ph + (s > 0 ? Math.PI : 0)); U.legs[s].kn.rotation.x = walk * 0.5 * Math.max(0, Math.sin(ph + (s > 0 ? Math.PI : 0) - 1)); U.arms[s].sh.rotation.set(walk * -0.35 * Math.sin(ph + (s > 0 ? Math.PI : 0)), 0, s * 0.08); U.arms[s].el.rotation.x = -0.15; }
+  U.hip.position.y = 0.95 + walk * 0.02 * Math.abs(Math.sin(ph));
+  U.torso.rotation.set(0, 0, 0); A.node.rotation.z = 0;
+  const D = !st.walking && danceAt(st.w, T, bpm);
+  if (D) {
+    const b = D.beat, s1 = Math.sin(b * Math.PI), s2 = Math.sin(b * Math.PI * 0.5), mir = st.w.mirror ? -1 : 1;
+    const m = D.mv;
+    if (/bounce|two-step|step-touch|march|stomp|grind|jump|shimmy|kick|grapevine|box-step/.test(m)) { U.hip.position.y = 0.95 - 0.05 * Math.abs(s1) + (m === 'jump' ? 0.15 * Math.max(0, s1) : 0); U.hip.position.x = (/step-touch|grapevine|box-step/.test(m) ? 0.15 * s2 * mir : 0); for (const s of [-1, 1]) { U.legs[s].hp.rotation.x = (m === 'kick' && s > 0 ? -0.9 * Math.max(0, s1) : 0.25 * Math.sin(b * Math.PI + (s > 0 ? Math.PI : 0))); U.arms[s].sh.rotation.set(-0.6 - 0.4 * Math.abs(s1), 0, s * (0.5 + 0.3 * s2)); U.arms[s].el.rotation.x = -1.0; } }
+    if (/reach-up|angel-wings|arm-sweep|make-it-rain|rise/.test(m)) for (const s of [-1, 1]) { U.arms[s].sh.rotation.set(-2.6 + 0.3 * s1 * s, 0, s * (0.4 + 0.4 * Math.abs(s2))); U.arms[s].el.rotation.x = -0.2; }
+    if (/sway|wall-ooze|breath|slow-walk/.test(m)) { U.torso.rotation.z = 0.12 * s2 * mir; for (const s of [-1, 1]) { U.arms[s].sh.rotation.set(-0.3, 0, s * (0.6 + 0.3 * s2 * s)); } }
+    if (/clap/.test(m)) for (const s of [-1, 1]) { U.arms[s].sh.rotation.set(-1.2, 0, -s * 0.25 * (1 - Math.abs(s1))); U.arms[s].el.rotation.x = -1.2; }
+    if (/point|beckon|shoo|finger-wag|command/.test(m)) { U.arms[mir].sh.rotation.set(-1.5, 0, mir * 0.3); U.arms[mir].el.rotation.x = -0.1 - 0.4 * Math.abs(s1); }
+    if (/spin/.test(m)) A.node.rotation.y += (b % 4) / 4 * Math.PI * 2;
+    if (/bow|curtsy/.test(m)) { U.torso.rotation.x = -0.7 * Math.max(0, s2); }
+    if (/kneel/.test(m)) { U.hip.position.y = 0.55; U.legs[1].hp.rotation.x = -1.5; U.legs[1].kn.rotation.x = 1.5; U.legs[-1].kn.rotation.x = 1.4; }
+    if (/lunge/.test(m)) { U.hip.position.y = 0.8; U.legs[1].hp.rotation.x = -0.8; U.legs[1].kn.rotation.x = 0.8; U.legs[-1].hp.rotation.x = 0.4; }
+  } else if (!st.walking) { const s3 = Math.sin(T * 1.3 + A.id.length); U.torso.rotation.z = 0.02 * s3; if (st.w && st.w.do) { U.arms[1].sh.rotation.set(-0.5 - 0.3 * Math.abs(Math.sin(T * 2.2)), 0, 0.3); U.arms[1].el.rotation.x = -0.9; } }
+}
+function itemAt(T) { return ITEMS.find(it => T >= it.from && T < it.to) || null; }
+function applyPeople(T) {
+  const leadIds = ['lydia', 'beetlejuice', 'barbara', 'adam', 'delia', 'missArgentina', 'girlScout'];
+  let lead = null;
+  for (const A of actors) {
+    const st = poseAt(A, T);
+    if (!st || st.off) { A.node.visible = false; continue; }
+    const lk = costumeAt(A.id, T);
+    if (lk !== A.look) { if (A.body) A.node.remove(A.body); A.body = buildBody(A.id, COS.costumes[lk], (COS.bodies || {})[A.id]); A.node.add(A.body); A.look = lk; }
+    A.node.visible = true;
+    const y = st.w && st.w.y != null ? st.w.y : 0;
+    A.node.position.set(-st.x, y, -st.z);                       // stage frame -> scenery frame
+    const face = st.walking ? st.f : (st.w && st.w.facing != null ? st.w.facing : 0);
+    A.node.rotation.set(0, face * Math.PI / 180, 0);          // stage facing: 0 the house (scenery -z), 90 stage left (scenery -x); the body's front is its -z
+    animate(A, st, T);
+    if (!lead && leadIds.includes(A.id)) lead = A.node.position.clone().add(new THREE.Vector3(0, 1.0, 0));
+  }
+  if (!lead) { for (const id of leadIds) { const A = actors.find(a => a.id === id && a.node.visible); if (A) { lead = A.node.position.clone(); break; } } }
+  return { lead };
+}
+
+if (q.has('grid')) { const gh = new THREE.GridHelper(40, 40, 0xff4040, 0x406080); gh.position.set(0, 0.03, 6); scene.add(gh); const ax = new THREE.AxesHelper(3); ax.position.y = 0.05; scene.add(ax); }
+/* ---------------------------------------------------------------- CAMERAS, UI, the loop */
+const CAMS = {
+  seats: [[0, 1.6, -19], [0, 4.2, 6]], above: [[0, 34, 6.5], [0, 0, 6.6]], side: [[-15, 6, -4], [0, 3, 7]],
+  wide: [[0, 9, -34], [0, 6, 6]], front: [[0, 2.2, -9], [0, 3.6, 6]], rear: [[12, 16, 30], [0, 2, 12]],
+};
+function setCam(k) { api.hideParked = (k === 'above'); const c = CAMS[k] || CAMS.seats; camera.position.set(...c[0]); controls.target.set(...c[1]); camera.up.set(0, 1, 0); if (k === 'above') camera.up.set(0, 0, 1); controls.update(); }
+setCam(q.get('cam') || 'seats');
+let T = +(q.get('T') || 33), playing = false, rate = 1;
+const scrub = document.getElementById('scrub');
+const toSlider = t => Math.round((t - T_MIN) / (T_MAX - T_MIN) * 10000), fromSlider = v => T_MIN + v / 10000 * (T_MAX - T_MIN);
+scrub.oninput = () => { T = fromSlider(+scrub.value); audioSeek(); };
+document.getElementById('play').onclick = e => { playing = !playing; e.target.classList.toggle('on', playing); audioSeek(); };
+document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { rate = +b.dataset.rate; audioSeek(); });
+document.getElementById('names').onclick = e => { FRAMES.names = !FRAMES.names; e.target.classList.toggle('on', FRAMES.names); };
+document.getElementById('beams').onclick = e => { showBeams = !showBeams; e.target.classList.toggle('on', showBeams); };
+document.getElementById('real').onclick = e => { fullLights = !fullLights; e.target.classList.toggle('on', fullLights); };
+for (const k of Object.keys(CAMS)) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => setCam(k); document.getElementById('cams').appendChild(b); }
+const SCENE_JUMPS = [['graveyard', 300], ['house (Maitlands)', 800], ['attic', 2100], ['closet', 2600], ['bedroom', 3200], ['roof', 3450], ['house (Deetz)', 4100], ['exterior', 4400], ['house (Beetlejuice)', 4700], ['attic 2', 5300], ['netherworld', 6250], ['wedding', 7100], ['bows', 8050]];
+for (const [n, t] of SCENE_JUMPS) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { T = t; audioSeek(); }; document.getElementById('scenes').appendChild(b); }
+const itemsEl = document.getElementById('items');
+for (const it of ITEMS) { const d = document.createElement('div'); d.innerHTML = `${fmt(it.from)} <b>${it.title}</b> <span>${it.kind}${it.bpm ? ' ~' + it.bpm : ''}</span>`; d.onclick = () => { T = it.from + 0.5; audioSeek(); }; d.dataset.id = it.id; itemsEl.appendChild(d); }
+function fmt(t) { t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = Math.floor(t % 60); return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
+// Jack's recording, when it is on this computer (assets/audio/local/, never committed); otherwise the clock runs silent
+const AUD = { on: q.has('audio'), el: null, which: null };
+function audioSeek() {
+  if (!AUD.on) return;
+  const which = T < A1.to + 1 ? 'act1' : 'act2', f = SHOW.recording.files[which];
+  if (AUD.which !== which) { if (AUD.el) AUD.el.pause(); AUD.el = new Audio(f.file); AUD.which = which; AUD.el.onerror = () => { AUD.on = false; console.info('no recording at ' + f.file + ': the show runs silent'); }; }
+  AUD.el.currentTime = Math.max(0, T - f.offset); AUD.el.playbackRate = Math.min(4, rate);
+  if (playing && rate <= 4 && ((T >= A1.from && T < A1.to) || (T >= A2.from && T < A2.to))) AUD.el.play().catch(() => {}); else AUD.el.pause();
+}
+function frame(dt) {
+  if (playing) { T += dt * rate; if (T > A1.to && T < A2.from) T = A2.from; if (T > T_MAX) { T = T_MAX; playing = false; } }
+  const S = setStateAt(T); api.apply(S);
+  const people = actors.length ? applyPeople(T) : {};
+  const L = applyLight(T, people);
+  if (fullLights) { hemi.intensity = 0.8; }
+  const it = itemAt(T);
+  document.getElementById('now').textContent = `T ${fmt(T)} (${T.toFixed(1)} s)   ${it ? it.id + ' · ' + it.title + ' · ' + it.kind : (T < A1.from ? 'pre-show' : 'interval')}   cue ${L.cue.q}: ${L.cue.label}`;
+  if (document.activeElement !== scrub) scrub.value = toSlider(T);
+  for (const d of itemsEl.children) d.classList.toggle('cur', it && d.dataset.id === it.id);
+  if (FRAMES.names) { let h = ''; const v = new THREE.Vector3(); for (const A of actors) if (A.node.visible) { v.copy(A.node.position); v.y += 2.0; v.project(camera); if (v.z < 1) h += `<div style="position:absolute;left:${(v.x * 0.5 + 0.5) * W}px;top:${(-v.y * 0.5 + 0.5) * H}px;transform:translate(-50%,-100%)">${A.name}</div>`; } tag.innerHTML = h; } else tag.innerHTML = '';
+  controls.update(); renderer.render(scene, camera);
+}
+let last = performance.now();
+function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.PREVIEW = {
+  SHOW, LX, BLK, COS, api, scene, camera, renderer, actors,
+  seek(t) { T = t; audioSeek(); frame(0); return T; }, cam(k) { setCam(k); frame(0); }, get T() { return T; },
+  state(t) { return setStateAt(t ?? T); }, light(t) { return lightAt(t ?? T); },
+  who(t) { return actors.map(a => ({ id: a.id, s: poseAt(a, t ?? T) })).filter(a => a.s && !a.s.off).map(a => [a.id, +a.s.x.toFixed(2), +a.s.z.toFixed(2)]); },
+  ready: true,
+};
+document.getElementById('stat').textContent = `${ITEMS.length} items · ${SHOW.setCues.length} set cues · ${LX.show.cues.length} light cues · ${actors.length} people\nmodels: ${api.check().models.join(', ')}${api.warnings.length ? '\n' + api.warnings.join('\n') : ''}`;
+</script>
+</body></html>
