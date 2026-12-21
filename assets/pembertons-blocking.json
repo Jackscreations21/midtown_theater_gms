@@ -1341,7 +1341,7 @@
      "to": "crayon-plan-2",
      "speed": 1.0,
      "arms": "count",
-     "face": -172
+     "face": -60
     },
     {
      "item": "hp-s6a",
@@ -1369,7 +1369,7 @@
      "at": 32.0,
      "arms": "count",
      "now": true,
-     "face": -172,
+     "face": -60,
      "faceNow": true
     },
     {
@@ -2117,12 +2117,12 @@
      "item": "hp-s5b",
      "at": 8.4,
      "to": [
-      23.45,
-      2.15
+      21.78,
+      3.74
      ],
      "speed": 1.1,
      "arms": "tear",
-     "face": -160
+     "face": 8
     },
     {
      "item": "hp-s6a",
@@ -2146,7 +2146,7 @@
      "at": 31.3,
      "arms": "tear",
      "now": true,
-     "face": -160,
+     "face": 8,
      "faceNow": true
     },
     {
@@ -2795,14 +2795,14 @@
     },
     {
      "item": "hp-s5b",
-     "at": 9.4,
+     "at": 10.2,
      "to": [
       20.85,
       2.75
      ],
      "speed": 1.0,
      "arms": "read",
-     "face": -150
+     "face": -90
     },
     {
      "item": "hp-s6a",
@@ -4240,7 +4240,7 @@
      "to": "crayon-plan-1",
      "speed": 1.0,
      "arms": "write",
-     "face": -172
+     "face": 60
     },
     {
      "item": "hp-s6a",
@@ -4261,7 +4261,9 @@
      "item": "hp-s6a",
      "at": 33.0,
      "arms": "write",
-     "now": true
+     "now": true,
+     "face": 60,
+     "faceNow": true
     },
     {
      "item": "hp-s6a",

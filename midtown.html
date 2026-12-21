@@ -32983,8 +32983,12 @@ const T2P = { req: false, raw: null, cos: null, err: '', built: false, people: [
 const T2P_SHRINK = [[/giant bear/, 0.52], [/^tree$/, 0.4], [/rocking horse/, 0.85]];
 const T2P_TUNE = { walk: 1.1, ease: 0.45, turn: 0.6, fade: 0.45, radius: 0.2, cell: 0.1, box: [15.3, 24.7, -0.6, 7.4], sep: 0.42, run: 3.2, near: 14 };   // (box: the grid ends at the back wall — the office and the elevator car behind it are entered straight, from their doorways)
 const T2P_LIGHT = {   // the fill and the cool rim on the five by the set's look (their own light, not the set's: added in their shader)
-  open: [0.06, 0.05], closing: [0.10, 0.18], night: [0.20, 0.42], lamp: [0.14, 0.36], caught: [0.12, 0.30], alive: [0.12, 0.30], dawn: [0.07, 0.14], bows: [0.07, 0.10], blackout: [0.0, 0.0] };
-const T2P_FILL = { value: 0.1 }, T2P_RIM = { value: 0.2 }, T2P_RIMC = { value: new THREE.Color(0.55, 0.68, 1.0) };
+  open: [0.06, 0.05], closing: [0.10, 0.18], night: [0.20, 0.42], lamp: [0.14, 0.36], caught: [0.17, 0.34], alive: [0.12, 0.30], dawn: [0.07, 0.14], bows: [0.07, 0.10], blackout: [0.0, 0.0] };
+const T2P_FILL = { value: 0.1 }, T2P_RIM = { value: 0.2 }, T2P_RIMC = { value: new THREE.Color(0.55, 0.68, 1.0) }, T2P_FILLC = { value: new THREE.Color(1, 1, 1) };
+// the songs' specials on the singers (the script's "warm amber for Walter", the lamp's warmth for Opal, Inside Job's pink and
+// blue, the dawn's gold): the fill's colour and a lift by item; a scene in between takes the plain fill
+const T2P_SPECIAL = { 'hp-01': [[0.85, 0.92, 1.1], 1.25], 'hp-02': [[0.9, 0.95, 1.1], 1.2], 'hp-03': [[1.25, 0.95, 0.62], 1.55], 'hp-04': [[1.2, 0.95, 0.7], 1.35],
+  'hp-05': [[1.15, 0.85, 1.05], 1.3], 'hp-06': [[1.15, 1.0, 0.8], 1.15], 'hp-07': [[1.1, 1.0, 0.9], 1.2], 'hp-s4a': [[1.15, 0.95, 0.75], 1.1] };
 function t2pLoad() {
   if (T2P.req) return; T2P.req = true; T2P.why = 'loading';
   Promise.all(Object.values(T2P_URL).map(u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u}: HTTP ${r.status}`)))))
@@ -33000,9 +33004,9 @@ function t2pMat(api) {
 }
 function t2pFillRim(m, kind) {
   const ob = m.onBeforeCompile, own = ob && ob !== THREE.Material.prototype.onBeforeCompile, pk = m.customProgramCacheKey, ownKey = pk && pk !== THREE.Material.prototype.customProgramCacheKey;
-  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC;
-    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-      '{ float t2v = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); outgoingLight += diffuseColor.rgb * uT2Fill + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
+  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uT2Fill = T2P_FILL; sh.uniforms.uT2Rim = T2P_RIM; sh.uniforms.uT2RimC = T2P_RIMC; sh.uniforms.uT2FillC = T2P_FILLC;
+    sh.fragmentShader = 'uniform float uT2Fill; uniform float uT2Rim; uniform vec3 uT2RimC; uniform vec3 uT2FillC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      '{ float t2v = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); outgoingLight += diffuseColor.rgb * uT2FillC * uT2Fill + uT2RimC * uT2Rim * pow(1.0 - t2v, 2.2) * (0.35 + 0.65 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 't2p-' + kind + '|' + (ownKey ? pk.call(m) : own ? ob.toString() : '');   // (a key of its own: the wrappers' source is the same for the body, the faces and the hands — three.js would share one program)
 }
 function t2pHandMat(hex, api) {
@@ -33429,8 +33433,9 @@ function t2pTick(T, S, api) {
   const st = S.get('state'), L = st && T2P_LIGHT[st.name] || [0.08, 0.1];
   let fill = L[0], rim = L[1]; if (st && st.name === 'closing') { fill = 0.06 + 0.12 * st.k; rim = 0.05 + 0.33 * st.k; } if (st && st.name === 'dawn') { fill = 0.12 - 0.07 * st.k; rim = 0.3 - 0.22 * st.k; }
   if (st && st.name === 'bows') { fill = 0.07 - 0.07 * st.k; rim = 0.1 - 0.1 * st.k; }
+  const item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null, sp = item && T2P_SPECIAL[item.id];
+  if (sp) { const ease = Math.min(actSmooth((T - item.start) / 3), actSmooth((item.end - T) / 3)), k = 1 + (sp[1] - 1) * ease; fill *= k; T2P_FILLC.value.setRGB(1 + (sp[0][0] - 1) * ease, 1 + (sp[0][1] - 1) * ease, 1 + (sp[0][2] - 1) * ease); } else T2P_FILLC.value.setRGB(1, 1, 1);   // (eased in and out over 3 s at the song's ends)
   T2P_FILL.value = fill; T2P_RIM.value = rim; T2P.faceFill.value = fill + 0.06;
-  const item = t2ItemAt(Math.max(0, T)), mood = item ? T2P_MOOD[item.id] || null : null;
   const all = t2pPoseAll(T); T2P.people.forEach((P, i) => t2pPosePerson(P, T, mood, api, all[i]));
   for (const pr of T2P.props) t2pPropPose(pr, T);
   if (T2P.gladys) t2pGladys(T);

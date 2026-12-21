@@ -287,10 +287,10 @@ for w in ['marge', 'fitch', 'walter', 'opal']: b(w, S5B, 3.0, face='@dez', faceN
 b('dez', S5B, 3.0, arms=None, now=True, pose='idle')
 for w in ['marge', 'fitch', 'walter', 'opal']: b(w, S5B, 4.4, pose='idle', now=True)
 b('fitch', S5B, 8.3, 'wrap-counter-behind', speed=1.0, arms='wrap', rate=2.2, face=8)    # wrapping at tremendous speed
-b('dez', S5B, 8.4, [23.45, 2.15], speed=1.1, arms='tear', face=-160)                   # tearing paper
-b('opal', S5B, 9.4, [20.85, 2.75], speed=1.0, arms='read', face=-150)                  # names from the ledger
-b('marge', S5B, 8.5, 'crayon-plan-2', speed=1.0, arms='count', face=-172)               # money into envelopes
-b('walter', S5B, 8.6, 'crayon-plan-1', speed=1.0, arms='write', face=-172)              # the tags
+b('dez', S5B, 8.4, [21.78, 3.74], speed=1.1, arms='tear', face=8)                      # tearing paper, behind the counter with Fitch
+b('opal', S5B, 10.2, [20.85, 2.75], speed=1.0, arms='read', face=-90)                  # names from the ledger
+b('marge', S5B, 8.5, 'crayon-plan-2', speed=1.0, arms='count', face=-60)               # money into envelopes
+b('walter', S5B, 8.6, 'crayon-plan-1', speed=1.0, arms='write', face=60)              # the tags
 
 # ================================================================ SCENE 6: CHRISTMAS MORNING
 for w in ALL5: b(w, S6, 18.4, arms=None, now=True, pose='still', face='wrap-counter-behind', faceNow=True)   # they all stop
@@ -298,11 +298,11 @@ b('fitch', S6, 18.4, face=8, faceNow=True)
 for w in ['marge', 'fitch', 'walter', 'opal']: b(w, S6, 21.0, pose='idle', now=True)
 b('marge', S6, 21.0, face='@dez', faceNow=True)
 b('dez', S6, 21.0, pose='idle', now=True, face='@marge', faceNow=True)
-b('dez', S6, 31.3, arms='tear', now=True, face=-160, faceNow=True)                       # tears a sheet to size
-b('marge', S6, 32.0, arms='count', now=True, face=-172, faceNow=True)
+b('dez', S6, 31.3, arms='tear', now=True, face=8, faceNow=True)                       # tears a sheet to size
+b('marge', S6, 32.0, arms='count', now=True, face=-60, faceNow=True)
 b('opal', S6, 32.4, arms='read', now=True)
 b('fitch', S6, 32.0, arms='wrap', rate=2.2, now=True)
-b('walter', S6, 33.0, arms='write', now=True)
+b('walter', S6, 33.0, arms='write', now=True, face=60, faceNow=True)
 b('walter', S6, 39.5, arms='readR', now=True)                                           # he looks at the tag
 b('walter', S6, 46.6, arms=None, now=True)
 for w in ALL5: b(w, S6, 48.0, arms=None, now=True)                                      # the clock strikes seven
