@@ -482,6 +482,37 @@ latent and can wait for whoever next touches the Art-Net gates.**
 
 Rough is fine. Add to this freely.
 
+### THREE PRODUCTIONS AT ONCE — what is wanted and not built (2026-12-22, after J12 of "Hamilton alongside")
+
+Built and switched on (HANDOFF's DONE block of 2026-12-22): Hamilton in house 1, The Heist at Pemberton's in Theatre 2, The
+Understudy at the Van Wezel, one game clock, one big production loaded per side of the street, a reload behind a card between
+them. What is still wanted, none of it ruled or specced:
+
+- **No loading screen between the sides (the plan's "B2").** Jack accepted a 10–15 s card; the crossing to the Van Wezel takes
+  about 18–20 s. A loader-shortening job (pre-sized textures) is running on branch `load2`; beyond it, B2 is in-page loading and
+  unloading of each side's production (`lxAddRig` / `lxRemoveRig`, `actUnload`, `cosUnload`, `folUnload`, `showUnload` revoking
+  its Blobs, the scenery's unload, the `const` switches made live, a 20-crossing leak test): about 10–16 jobs, the plan's list.
+- **The Heist's length.** It runs 28 minutes against the 45 planned; Jack has not said whether to lengthen it.
+- **The Heist's bear** hides the elevator from the dead-centre seats (moving it is a set change for Jack's word); its safe scene and
+  "Left Thirty-One" are dim and small from the seats.
+- **People:** the tango's feet still slide; faces are simple; shoes are blobs; the stage manager's calls in house 1 are not spoken.
+- **Hamilton's turntable does not turn** (it is part of one deck model): split it out of the set GLB and drive it from the cues.
+- **The box office** is a sealed room in the Midtown lobby and nobody staffs it; no latecomers or box-office queues.
+- **House 1's sound through THE SOUND OF THE PLACE** (a muffled leak through its doors, reverb by where you stand): the album
+  element belongs to another audio context and YouTube is a cross-origin player, so it is gated by the building only.
+- **The Understudy's day people still walk through some things** (`vanWezel.day.check()`, now camera-independent, finds 15–44 short
+  runs, by the moment): the stage manager's way to the production office and from the stage-door sign-in desk, the stage-left wing's spread
+  past the masking legs, a pass behind the prompt desk through a static piece, a parked wagon, two basement fittings. Re-route
+  them against a floor map taken with rays at 0.6, 1.0 and 1.4 m (TRAPS).
+- **The Midtown audiences:** two walkers can pass within 0.2 m in an exit crush (`theatre2.audience.check()` failed on Saturday
+  26 December's matinee with 3 such moments against 2 allowed); people do not avoid each other.
+- **Schedule mode with the sides** (the schedule site's times driving the Midtown side too), **a hidden tab** (the clocks run on
+  drawn frames), **Firefox and Safari**, and **YouTube actually playing** (headless refuses the embed): none tried.
+- **The programme page** for the schedule site is built on branch `programme` in `C:\Users\jackf\Documents\test555` and not
+  pushed (it needs Jack's yes); no real performances go on the schedule until he says.
+- **The Unity rebuild** (`C:\Users\jackf\Documents\midtown-theater-unity`) is paused at his word.
+- Twenty new feature ideas wait in his to-do queue artifact for him to tick.
+
 ### THE HAMILTON GAME — a second game from the same engine (2026-10-11, Jack's brief, NOT specced)
 
 Jack's words: *"make it so the stuff we have been working on is a separate game from the

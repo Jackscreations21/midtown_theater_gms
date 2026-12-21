@@ -69,13 +69,20 @@ silent in the lobby, Theatre 2, backstage and the street), and when the browser 
 clock silently and starts the music at the clock's second on the first click. Headless Chrome's YouTube refuses the embed (error
 150): a silent clock, and the panel says so.
 
-## Live again on the Midtown side: the plain page (2026-12-21, J6 "the sides")
+## Live again on the Midtown side: the plain page (built 2026-12-21, J6 "the sides"; the plain URL since 2026-12-22, J12)
 
-`PRODUCTION_KEY` is now **`'sides'`** (banner THE SIDES in `midtown.html`): one big production per side of the street.
+**Switched on 2026-12-22.** Until then the sides sat behind `?sides=1`; now the plain URL is the sides, and `?sides=0` is the old
+fixed Understudy page (house 1 empty) for a while. The files stay in this folder: nothing moved back. `MIDTOWN.checkAll()` runs
+every check that applies to the side loaded (on the Midtown side `house1`, `house1.day`, `house1.audience` and the rest);
+Hamilton's two standing results there are `show.check()` pass false (16 cue channels in `hamilton-cues.json` with no unit in
+`hamilton-rig.json`: 105, 289, 299, 640, 641, 764–766, 803–806, 3803–3806) and `lx.check()` 301 / 313 (three boom units under the
+trimmed stage floor, nine deck and on-set Colorblaze strips landing on the piece they sit on).
+
+`PRODUCTION_KEY` is **`'sides'`** (banner THE SIDES in `midtown.html`): one big production per side of the street.
 **The plain URL — the live Pages site too — always opens at Midtown (house 1's back of house) with `hamilton-h1`**: Hamilton
 plays in house 1 from these files, The Heist in Theatre 2, and The Understudy is only a clock (nothing under
-`assets/understudy/` or `assets/audio/understudy/` is fetched, except the recorded movement clips Theatre 2's own company
-fetches when Theatre 2 is first entered). Walking across Broadway or the hallway into the Van Wezel, or pressing a view marked ↗
+`assets/understudy/` or `assets/audio/understudy/` is fetched, except what every production's people share though it lives
+there: the smooth body, `assets/understudy/body/smooth-body.json`, and the recorded movement clips, `assets/understudy/anim/`). Walking across Broadway or the hallway into the Van Wezel, or pressing a view marked ↗
 (Van Wezel, VW Stage, VW Booth …), reloads the page into The Understudy behind a "Walking over to the Van Wezel…" card; on
 that side nothing in this folder is fetched (nor the soundtrack). `MIDTOWN.portal` is the portal (`check()`, `go(side, view)`).
 
