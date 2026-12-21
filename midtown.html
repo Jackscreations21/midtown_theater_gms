@@ -7064,25 +7064,27 @@ void main(){ float t = uT; float x = (aSeed.x - 0.5) * 30.0, z = -2.0 - aSeed.y 
 }
 // ---- THE GLOW: the finished frame's bright parts, quarter size, blurred twice, added back (display space; ~0.3 ms on the RTX)
 const UBLOOM = { tex: null, a: null, b: null, scene: null, cam: null, mat: {}, quad: null, w: 0, h: 0 };
+// (its passes, made once: at the first frame of the glow, or ahead by THE START-UP's warm-up — the load pass)
+function ubloomBuild() {
+  UBLOOM.scene = new THREE.Scene(); UBLOOM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+  const VS = `varying vec2 vU; void main(){ vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const mk = (fs, u, add) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, transparent: !!add, blending: add ? THREE.AdditiveBlending : THREE.NoBlending, toneMapped: false });
+  UBLOOM.mat.pick = mk(`uniform sampler2D uT; uniform vec2 uPx; varying vec2 vU;
+vec3 s(vec2 o){ vec3 c = texture2D(uT, vU + o * uPx).rgb; float m = max(c.r, max(c.g, c.b)); return c * smoothstep(0.72, 1.0, m); }
+void main(){ gl_FragColor = vec4((s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uT: { value: null }, uPx: { value: new THREE.Vector2() } });
+  UBLOOM.mat.blur = mk(`uniform sampler2D uT; uniform vec2 uD; varying vec2 vU;
+void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + uD * 1.3846).rgb + texture2D(uT, vU - uD * 1.3846).rgb) * 0.3162; c += (texture2D(uT, vU + uD * 3.2308).rgb + texture2D(uT, vU - uD * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uD: { value: new THREE.Vector2() } });
+  UBLOOM.mat.add = mk(`uniform sampler2D uT; uniform float uK; varying vec2 vU; void main(){ gl_FragColor = vec4(texture2D(uT, vU).rgb * uK, 1.0); }`, { uT: { value: null }, uK: { value: 0 } }, true);
+  UBLOOM.quad = new THREE.Mesh(tri, UBLOOM.mat.pick); UBLOOM.quad.frustumCulled = false; UBLOOM.scene.add(UBLOOM.quad);
+}
 function undBloom() {
   const k = UAIR.on && UAIR.q >= 1 && !(UAIR.lite >= 2) ? (UAIR.bloomK || 0) : 0;
   if (k <= 0.01) return;
   const t0 = performance.now();
   renderer.getDrawingBufferSize(lxDV);
   const W = lxDV.x, Hh = lxDV.y, w = Math.max(1, W >> 2), h = Math.max(1, Hh >> 2);
-  if (!UBLOOM.scene) {
-    UBLOOM.scene = new THREE.Scene(); UBLOOM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-    const VS = `varying vec2 vU; void main(){ vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-    const mk = (fs, u, add) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, transparent: !!add, blending: add ? THREE.AdditiveBlending : THREE.NoBlending, toneMapped: false });
-    UBLOOM.mat.pick = mk(`uniform sampler2D uT; uniform vec2 uPx; varying vec2 vU;
-vec3 s(vec2 o){ vec3 c = texture2D(uT, vU + o * uPx).rgb; float m = max(c.r, max(c.g, c.b)); return c * smoothstep(0.72, 1.0, m); }
-void main(){ gl_FragColor = vec4((s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uT: { value: null }, uPx: { value: new THREE.Vector2() } });
-    UBLOOM.mat.blur = mk(`uniform sampler2D uT; uniform vec2 uD; varying vec2 vU;
-void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + uD * 1.3846).rgb + texture2D(uT, vU - uD * 1.3846).rgb) * 0.3162; c += (texture2D(uT, vU + uD * 3.2308).rgb + texture2D(uT, vU - uD * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { uT: { value: null }, uD: { value: new THREE.Vector2() } });
-    UBLOOM.mat.add = mk(`uniform sampler2D uT; uniform float uK; varying vec2 vU; void main(){ gl_FragColor = vec4(texture2D(uT, vU).rgb * uK, 1.0); }`, { uT: { value: null }, uK: { value: 0 } }, true);
-    UBLOOM.quad = new THREE.Mesh(tri, UBLOOM.mat.pick); UBLOOM.quad.frustumCulled = false; UBLOOM.scene.add(UBLOOM.quad);
-  }
+  if (!UBLOOM.scene) ubloomBuild();
   if (UBLOOM.w !== W || UBLOOM.h !== Hh) {
     for (const x of ['tex', 'a', 'b']) if (UBLOOM[x]) UBLOOM[x].dispose();
     UBLOOM.tex = new THREE.FramebufferTexture(W, Hh); UBLOOM.tex.minFilter = UBLOOM.tex.magFilter = THREE.LinearFilter;
@@ -36351,10 +36353,11 @@ const perfV = new THREE.Vector3();
 const PERF_WARM = { done: new Set(), n: 0, busy: false, meshes: 0, ms: 0 };
 function perfWarm() {
   if (PERF_WARM.busy) return; const t0 = performance.now();
-  const lit = new THREE.Scene(), alb = new THREE.Scene(), seen = PERF_WARM.done;
+  const lit = new THREE.Scene(), alb = new THREE.Scene(), seen = PERF_WARM.done, pl = new THREE.Scene(), pa = new THREE.Scene();   // (pl, pa: lightless, for the passes — below)
   const proxy = (o, m) => { let p;
     if (o.isSkinnedMesh) { p = new THREE.SkinnedMesh(o.geometry, m); if (o.skeleton) p.bind(o.skeleton, o.bindMatrix); }
     else if (o.isInstancedMesh) { p = new THREE.InstancedMesh(o.geometry, m, 1); p.instanceColor = o.instanceColor; }
+    else if (o.isSprite) p = new THREE.Sprite(m);   // (the load pass: sprites were left out — the stage's worklight heads, ~0.7 s the first time the Van Wezel was seen)
     else if (o.isPoints) p = new THREE.Points(o.geometry, m); else if (o.isLine) p = new THREE.LineSegments(o.geometry, m); else p = new THREE.Mesh(o.geometry, m);
     p.receiveShadow = o.receiveShadow; p.frustumCulled = false; return p; };
   const add = (o, m, into, tag) => { const g = o.geometry, key = m.uuid + '.' + m.customProgramCacheKey() + m.side + (m.forceSinglePass ? 'f' : '') + tag + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'I' : 'i') : 'm') + (g.attributes.color ? g.attributes.color.itemSize : 0) + (g.attributes.tangent ? 't' : '') + (g.morphAttributes.position ? 'p' : '') + (o.receiveShadow ? 'r' : '');
@@ -36370,10 +36373,12 @@ function perfWarm() {
   perfSinglePass();
   if (VW_NATIVE && UAIR.d && !UAIR.light && LX.group) undAirBuild();   // (the air's passes, built at the first Play: built hidden now)
   const inLx = new Set(); if (LX.group) LX.group.traverse(o => inLx.add(o));
-  scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
+  scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
     for (const m of [].concat(o.material)) { if (!m) continue; add(o, m, lit, '');
       if (inLx.has(o)) { add(o, m, alb, 'L'); continue; }   // (the rig's pools draw into the linear light target, its beams and air into the frame)
-      if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a'); } });
+      if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a');
+      else if (!o.isMesh || m.isShaderMaterial) add(o, m, alb, 'p');
+      if (m.isShaderMaterial && !m.lights) { add(o, m, pl, 's'); add(o, m, pa, 'S'); } } });   // (a shader of its own may be drawn in a pass of its own, with no lights: the air's sources)   // (the load pass: a sprite, points, a line or a shader of its own is drawn by the pools' depth pass in its OWN material into the linear target — the stage's worklight heads, the house's snow: 9 programs, 0.7 s the first time the Van Wezel was seen)
   PERF_WARM.meshes = meshes;
   // THE TEXTURES (the booth pass, 2026-12-20): a texture is sent to the GPU the first time something drawn uses it — stepping into
   // the Van Wezel's booth sent 175 at once (its own gear, and everything the window and the show cameras see: ~1.8 s in two
@@ -36383,7 +36388,10 @@ function perfWarm() {
     scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { if (!m) continue;
       for (const k in m) { const v = m[k]; if (v && v.isTexture) want(v); }
       if (m.uniforms) for (const k in m.uniforms) { const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) want(u.value); } } }); }
-  if (VW_NATIVE && UAIR.d) { if (!UHDR.scene) uhdrBuild(); for (const m of Object.values(UHDR.mat)) if (m && m.isMaterial) { add(UHDR.quad, m, lit, 'h'); add(UHDR.quad, m, alb, 'h'); } }
+  // the full-frame passes draw in scenes of their own, with no lights: their programs are keyed with none (a pass warmed in the
+  // lit scratch scene was a different program — 7 compiled the first time the Van Wezel was seen, ~0.6 s: the load pass)
+  if (VW_NATIVE && UAIR.d) { if (!UHDR.scene) uhdrBuild(); for (const m of Object.values(UHDR.mat)) if (m && m.isMaterial) { add(UHDR.quad, m, pl, 'h'); add(UHDR.quad, m, pa, 'H'); } }
+  if (VW_NATIVE && UAIR.d) { if (!UBLOOM.scene) ubloomBuild(); for (const m of Object.values(UBLOOM.mat)) if (m && m.isMaterial) { add(UBLOOM.quad, m, pl, 'b'); add(UBLOOM.quad, m, pa, 'B'); } }   // THE GLOW's passes (the load pass: made at its first frame, 6 programs then)
   // made on first need: a face, the fingers (both fills), on a plain and a skinned stand-in with vertex colours
   if (!PERF_WARM.extra) { PERF_WARM.extra = true;
     const g = new THREE.BoxGeometry(0.1, 0.1, 0.1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.7), 3));
@@ -36399,14 +36407,16 @@ function perfWarm() {
     sg.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(nv * 4), 4)); sg.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(nv * 4).map((v, i) => i % 4 ? 0 : 1), 4));
     for (const m of [undDayMat(), cosMat()].map(m => both(m, true))) { const o1 = new THREE.Mesh(g, m); o1.receiveShadow = true; add(o1, m, lit, ''); add(o1, lxAlbedoOf(m, o1), alb, 'a');   // (and on a plain mesh: the booth's operators are not skinned)
       const o = new THREE.SkinnedMesh(sg, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); } }
-  PERF_WARM.n = lit.children.length + alb.children.length; if (!PERF_WARM.n) { PERF_WARM.settled = true; return; }   // (a pass that found nothing new: THE EARLY BOOTH waits for one)
+  PERF_WARM.n = lit.children.length + alb.children.length + pl.children.length + pa.children.length; if (!PERF_WARM.n) { PERF_WARM.settled = true; return; }   // (a pass that found nothing new: THE EARLY BOOTH waits for one)
   PERF_WARM.busy = true; if (BOOT.on) PERF_WARM.settled = false;   // (behind the loading screen a pass that found something is not the last: THE START-UP waits for one that finds nothing)
   const prevT = renderer.getRenderTarget();
   renderer.setRenderTarget(null); const a = renderer.compileAsync(lit, camera, scene);
   renderer.setRenderTarget(PERF_WARM.rt || (PERF_WARM.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }))); const b = renderer.compileAsync(alb, camera, scene);   // (the albedo pass draws into a linear target: its programs keyed so)
+  const c = renderer.compileAsync(pa, camera);
+  renderer.setRenderTarget(null); const d = renderer.compileAsync(pl, camera);
   renderer.setRenderTarget(prevT);
   PERF_WARM.ms = performance.now() - t0;
-  Promise.all([a, b]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); requestRender(); if (BOOT.on) PERF.scan = 0; });   // (behind the loading screen the next pass at once: the one that finds nothing ends the wait)
+  Promise.all([a, b, c, d]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); pl.clear(); pa.clear(); requestRender(); if (BOOT.on) PERF.scan = 0; });   // (behind the loading screen the next pass at once: the one that finds nothing ends the wait)
 }
 // (THE EARLY BOOTH, by `go`: a warm-up pass has found nothing left to compile, and the queued textures are sent)
 function perfWarmReady() { return !!PERF_WARM.settled && !PERF_WARM.busy && !(PERF_WARM.texQ && PERF_WARM.texQ.length); }
