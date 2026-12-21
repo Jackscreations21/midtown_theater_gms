@@ -74,7 +74,7 @@
   "acts": [
     {
       "act": 1,
-      "seconds": 1526.4,
+      "seconds": 1553.0,
       "items": [
         {
           "id": "und-01",
@@ -138,7 +138,7 @@
           "kind": "scene",
           "title": "Act One, Scene 4",
           "file": "assets/audio/understudy/und-spoken-act1-scene4.mp3",
-          "seconds": 21.3,
+          "seconds": 10.5,
           "order": 48
         },
         {
@@ -150,11 +150,19 @@
           "order": 50
         },
         {
+          "id": "und-spoken-act1-scene4b",
+          "kind": "scene",
+          "title": "Act One, Scene 4 (continued)",
+          "file": "assets/audio/understudy/und-spoken-act1-scene4b.mp3",
+          "seconds": 10.8,
+          "order": 52
+        },
+        {
           "id": "und-spoken-act1-scene5",
           "kind": "scene",
           "title": "Act One, Scene 5",
           "file": "assets/audio/understudy/und-spoken-act1-scene5.mp3",
-          "seconds": 17.0,
+          "seconds": 7.6,
           "order": 58
         },
         {
@@ -166,11 +174,19 @@
           "order": 60
         },
         {
+          "id": "und-spoken-act1-scene5b",
+          "kind": "scene",
+          "title": "Act One, Scene 5 (continued)",
+          "file": "assets/audio/understudy/und-spoken-act1-scene5b.mp3",
+          "seconds": 9.3,
+          "order": 64
+        },
+        {
           "id": "und-spoken-act1-scene6",
           "kind": "scene",
           "title": "Act One, Scene 6",
           "file": "assets/audio/understudy/und-spoken-act1-scene6.mp3",
-          "seconds": 46.2,
+          "seconds": 19.3,
           "order": 68
         },
         {
@@ -182,11 +198,19 @@
           "order": 70
         },
         {
+          "id": "und-spoken-act1-scene6b",
+          "kind": "scene",
+          "title": "Act One, Scene 6 (continued)",
+          "file": "assets/audio/understudy/und-spoken-act1-scene6b.mp3",
+          "seconds": 26.9,
+          "order": 74
+        },
+        {
           "id": "und-spoken-act1-scene7",
           "kind": "scene",
           "title": "Act One, Scene 7",
           "file": "assets/audio/understudy/und-spoken-act1-scene7.mp3",
-          "seconds": 41.9,
+          "seconds": 37.6,
           "order": 78
         },
         {
@@ -198,11 +222,19 @@
           "order": 80
         },
         {
+          "id": "und-spoken-act1-scene7b",
+          "kind": "scene",
+          "title": "Act One, Scene 7 (continued)",
+          "file": "assets/audio/understudy/und-spoken-act1-scene7b.mp3",
+          "seconds": 28.6,
+          "order": 84
+        },
+        {
           "id": "und-spoken-act1-scene8",
           "kind": "scene",
           "title": "Act One, Scene 8",
           "file": "assets/audio/understudy/und-spoken-act1-scene8.mp3",
-          "seconds": 31.1,
+          "seconds": 23.2,
           "order": 88
         },
         {
@@ -212,6 +244,14 @@
           "file": "assets/audio/understudy/und-09-not-me.mp3",
           "seconds": 179.0,
           "order": 90
+        },
+        {
+          "id": "und-spoken-act1-scene8b",
+          "kind": "scene",
+          "title": "Act One, Scene 8 (continued)",
+          "file": "assets/audio/understudy/und-spoken-act1-scene8b.mp3",
+          "seconds": 10.3,
+          "order": 92
         },
         {
           "id": "und-spoken-act1-scene9",
@@ -225,14 +265,14 @@
     },
     {
       "act": 2,
-      "seconds": 1213.4,
+      "seconds": 1213.3,
       "items": [
         {
           "id": "und-spoken-act2-scene1",
           "kind": "scene",
           "title": "Act Two, Scene 1",
           "file": "assets/audio/understudy/und-spoken-act2-scene1.mp3",
-          "seconds": 40.8,
+          "seconds": 35.7,
           "order": 98
         },
         {
@@ -242,6 +282,14 @@
           "file": "assets/audio/understudy/und-10-places.mp3",
           "seconds": 107.0,
           "order": 100
+        },
+        {
+          "id": "und-spoken-act2-scene1b",
+          "kind": "scene",
+          "title": "Act Two, Scene 1 (continued)",
+          "file": "assets/audio/understudy/und-spoken-act2-scene1b.mp3",
+          "seconds": 5.1,
+          "order": 105
         },
         {
           "id": "und-11",
@@ -306,7 +354,7 @@
           "kind": "scene",
           "title": "Act Two, Scene 4",
           "file": "assets/audio/understudy/und-spoken-act2-scene4.mp3",
-          "seconds": 23.4,
+          "seconds": 21.4,
           "order": 155
         },
         {
@@ -319,12 +367,28 @@
           "instrumental": true
         },
         {
+          "id": "und-spoken-act2-scene4b",
+          "kind": "scene",
+          "title": "Act Two, Scene 4 (continued)",
+          "file": "assets/audio/understudy/und-spoken-act2-scene4b.mp3",
+          "seconds": 2.0,
+          "order": 165
+        },
+        {
           "id": "und-17",
           "kind": "song",
           "title": "Key Change",
           "file": "assets/audio/understudy/und-17-key-change.mp3",
           "seconds": 87.9,
           "order": 170
+        },
+        {
+          "id": "und-spoken-act2-scene5a",
+          "kind": "scene",
+          "title": "Act Two, Scene 5",
+          "file": "assets/audio/understudy/und-spoken-act2-scene5a.mp3",
+          "seconds": 10.7,
+          "order": 175
         },
         {
           "id": "und-18",
@@ -337,9 +401,9 @@
         {
           "id": "und-spoken-act2-scene5",
           "kind": "scene",
-          "title": "Act Two, Scene 5",
+          "title": "Act Two, Scene 5 (continued)",
           "file": "assets/audio/understudy/und-spoken-act2-scene5.mp3",
-          "seconds": 23.2,
+          "seconds": 12.4,
           "order": 185
         },
         {
@@ -362,11 +426,11 @@
     }
   ],
   "runningTime": {
-    "act1Seconds": 1526.4,
+    "act1Seconds": 1553.0,
     "intermissionSeconds": 900,
-    "act2Seconds": 1213.4,
-    "performanceSeconds": 2739.8,
-    "totalSeconds": 3639.8
+    "act2Seconds": 1213.3,
+    "performanceSeconds": 2766.3,
+    "totalSeconds": 3666.3
   },
   "closing": {
     "note": "Real-recording cues (Christmas Eve/Sarajevo 12/24, then Wizards in Winter after bows) are NOT included: copyrighted recordings, not in this repo"

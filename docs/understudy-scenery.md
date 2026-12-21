@@ -70,6 +70,7 @@ These names are what the game is wired against: keep them.
 | `dispose()` | Removes the group and frees every geometry, material and texture the script made. |
 | `setPassDoor(u)`, `passDoor` | The dock wall's hinged personnel door: 0 shut .. 1 open (100°, into the wing). See "Stage management notes". |
 | `_atlasInfo()` | Debugging only: each decal-atlas page's size, fill and materials. |
+| `setLoadIn(map)`, `loadIn()` | The Overture's load-in (2026-12-21). In Act One's look (`preshow`, `act1`) each piece named in `{ id: T }` stands where its own interval track has it at T (its strike run backwards is how it comes on); `null`/0 is its Act One place. The first non-empty map fixes the set of pieces kept out of a second Act One merge (`'a1li'`), drawn live while any is off its place. `setState` puts them back on the timeline. `loadIn()` → `{ on, pieces: { id: [x, y, z] } }`. The page (`midtown.html`, THE OVERTURE'S LOAD-IN) drives it from the show's clock and, for the preset strike before the house opens, the day's. |
 
 ## Practical lamps (channels 101–141 of `assets/understudy-lighting.json`)
 

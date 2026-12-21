@@ -94,7 +94,7 @@
    }
   }
  },
- "trackNote": "`track` everywhere in this file is an item id of assets/understudy-show.json. THE UNDERSTUDY'S EVENING (midtown.html, undShow) names its compiled tracks act-NN ('1-01' ... '2-16') and adds the item ids to the lookup only after the compile, so a file read by showCompile or the actors' loader needs these ids mapped first: trackIds is that map.",
+ "trackNote": "`track` everywhere in this file is an item id of assets/understudy-show.json. THE UNDERSTUDY'S EVENING (midtown.html, undShow) names its compiled tracks act-NN ('1-01' ... '2-19') and adds the item ids to the lookup only after the compile, so a file read by showCompile or the actors' loader needs these ids mapped first: trackIds is that map.",
  "trackIds": {
   "und-01": "1-01",
   "und-02": "1-02",
@@ -105,31 +105,39 @@
   "und-spoken-act1-scene3": "1-07",
   "und-spoken-act1-scene4": "1-08",
   "und-05": "1-09",
-  "und-spoken-act1-scene5": "1-10",
-  "und-06": "1-11",
-  "und-spoken-act1-scene6": "1-12",
-  "und-07": "1-13",
-  "und-spoken-act1-scene7": "1-14",
-  "und-08": "1-15",
-  "und-spoken-act1-scene8": "1-16",
-  "und-09": "1-17",
-  "und-spoken-act1-scene9": "1-18",
+  "und-spoken-act1-scene4b": "1-10",
+  "und-spoken-act1-scene5": "1-11",
+  "und-06": "1-12",
+  "und-spoken-act1-scene5b": "1-13",
+  "und-spoken-act1-scene6": "1-14",
+  "und-07": "1-15",
+  "und-spoken-act1-scene6b": "1-16",
+  "und-spoken-act1-scene7": "1-17",
+  "und-08": "1-18",
+  "und-spoken-act1-scene7b": "1-19",
+  "und-spoken-act1-scene8": "1-20",
+  "und-09": "1-21",
+  "und-spoken-act1-scene8b": "1-22",
+  "und-spoken-act1-scene9": "1-23",
   "und-spoken-act2-scene1": "2-01",
   "und-10": "2-02",
-  "und-11": "2-03",
-  "und-12": "2-04",
-  "und-spoken-act2-scene2": "2-05",
-  "und-13": "2-06",
-  "und-14": "2-07",
-  "und-spoken-act2-scene3": "2-08",
-  "und-15": "2-09",
-  "und-spoken-act2-scene4": "2-10",
-  "und-16": "2-11",
-  "und-17": "2-12",
-  "und-18": "2-13",
-  "und-spoken-act2-scene5": "2-14",
-  "und-19": "2-15",
-  "und-spoken-act2-scene6": "2-16"
+  "und-spoken-act2-scene1b": "2-03",
+  "und-11": "2-04",
+  "und-12": "2-05",
+  "und-spoken-act2-scene2": "2-06",
+  "und-13": "2-07",
+  "und-14": "2-08",
+  "und-spoken-act2-scene3": "2-09",
+  "und-15": "2-10",
+  "und-spoken-act2-scene4": "2-11",
+  "und-16": "2-12",
+  "und-spoken-act2-scene4b": "2-13",
+  "und-17": "2-14",
+  "und-spoken-act2-scene5a": "2-15",
+  "und-18": "2-16",
+  "und-spoken-act2-scene5": "2-17",
+  "und-19": "2-18",
+  "und-spoken-act2-scene6": "2-19"
  },
  "conventions": {
   "states": "a1 / a2: the piece's transform in each act, or null (absent; struck to the wings). p = [x, y, z] its CENTRE (y over the deck); r = [rx, ry, rz] degrees, three.js Euler order XYZ, in the stage frame (the page adds the frame's 180 deg about y). shownFrom / shownTo: the item ids it is on stage between, inside that act.",
@@ -5495,10 +5503,10 @@
    },
    {
     "track": "und-01",
-    "at": 2.0,
+    "at": 26.695,
     "state": "out",
-    "seconds": 6,
-    "note": "Out in the dark, on the first low chord"
+    "seconds": 16,
+    "note": "Out slowly on bar 9 of the overture (the fanfare's second half, beat 32 of the choreographer's grid), after the hush and the fanfare's first bars in the dark; clear by the march (2026-12-21, the owner: the curtain waits longer and takes longer)"
    },
    {
     "track": "und-spoken-act1-scene9",
@@ -5558,7 +5566,7 @@
    },
    {
     "track": "und-spoken-act1-scene6",
-    "at": 0,
+    "at": 0.0,
     "door": "open",
     "note": "Stands open on the night from here: the plow's back end outside, its chain up into the rigging"
    },
@@ -5586,11 +5594,11 @@
     "wagon": "wagon-crawl",
     "start": {
      "track": "und-spoken-act1-scene4",
-     "at": 1.07
+     "at": 0.53
     },
     "arrive": {
      "track": "und-spoken-act1-scene4",
-     "at": 5.33
+     "at": 2.63
     },
     "to": "store"
    },
@@ -5602,7 +5610,7 @@
     },
     "arrive": {
      "track": "und-spoken-act1-scene4",
-     "at": 2.13
+     "at": 1.05
     },
     "to": "play",
     "note": "Sir Reginald, the Bassist and Tiny ride it on"
@@ -5611,11 +5619,11 @@
     "wagon": "wagon-locker",
     "start": {
      "track": "und-spoken-act1-scene5",
-     "at": 3.4
+     "at": 1.52
     },
     "arrive": {
      "track": "und-spoken-act1-scene5",
-     "at": 15.3
+     "at": 6.84
     },
     "to": "store"
    },
@@ -5627,7 +5635,7 @@
     },
     "arrive": {
      "track": "und-spoken-act1-scene7",
-     "at": 6.7
+     "at": 6.01
     },
     "to": "play",
     "note": "Sir Reginald rides it on; the amplifier and a guitar on its downstage edge"
@@ -5640,7 +5648,7 @@
     },
     "arrive": {
      "track": "und-spoken-act1-scene8",
-     "at": 3.73
+     "at": 2.78
     },
     "to": "store",
     "note": "Mrs. Lindqvist rides it off, on the floor"
@@ -5649,11 +5657,11 @@
     "wagon": "wagon-truck",
     "start": {
      "track": "und-spoken-act1-scene8",
-     "at": 3.73
+     "at": 2.78
     },
     "arrive": {
      "track": "und-spoken-act1-scene8",
-     "at": 10.57
+     "at": 7.89
     },
     "to": "play",
     "note": "Dot rides it on, playing; it turns 90 deg as it comes (its open back to the house)"
@@ -5674,7 +5682,7 @@
   "truckDoor": [
    {
     "track": "und-spoken-act1-scene8",
-    "at": 12.44,
+    "at": 9.28,
     "door": "open"
    }
   ],
@@ -6108,11 +6116,19 @@
      "level": 0.1
     },
     {
+     "track": "und-spoken-act1-scene4b",
+     "level": 0.1
+    },
+    {
      "track": "und-spoken-act1-scene5",
      "level": 0.14
     },
     {
      "track": "und-06",
+     "level": 0.18
+    },
+    {
+     "track": "und-spoken-act1-scene5b",
      "level": 0.18
     },
     {
@@ -6124,6 +6140,10 @@
      "level": 0.18
     },
     {
+     "track": "und-spoken-act1-scene6b",
+     "level": 0.18
+    },
+    {
      "track": "und-spoken-act1-scene7",
      "level": 0.2
     },
@@ -6132,11 +6152,19 @@
      "level": 0.2
     },
     {
+     "track": "und-spoken-act1-scene7b",
+     "level": 0.2
+    },
+    {
      "track": "und-spoken-act1-scene8",
      "level": 0.2
     },
     {
      "track": "und-09",
+     "level": 0.22
+    },
+    {
+     "track": "und-spoken-act1-scene8b",
      "level": 0.22
     },
     {
@@ -6149,6 +6177,10 @@
     },
     {
      "track": "und-10",
+     "level": 0.12
+    },
+    {
+     "track": "und-spoken-act2-scene1b",
      "level": 0.12
     },
     {
@@ -6188,7 +6220,15 @@
      "level": 0.45
     },
     {
+     "track": "und-spoken-act2-scene4b",
+     "level": 0.45
+    },
+    {
      "track": "und-17",
+     "level": 0.35
+    },
+    {
+     "track": "und-spoken-act2-scene5a",
      "level": 0.35
     },
     {
@@ -6270,7 +6310,7 @@
    },
    {
     "track": "und-spoken-act1-scene8",
-    "at": 10.57,
+    "at": 7.89,
     "where": "wagon-truck",
     "on": true,
     "note": "Sifting through the gap in the roll-down door"

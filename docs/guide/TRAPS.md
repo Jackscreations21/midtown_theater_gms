@@ -2818,3 +2818,115 @@ include the place a failure would show — the corridor behind the house, not on
 - **A flown piece's keys spread over its whole slot fly it at a crawl.** Every fly run in the changeover was keyed across its
   slot (13.5 m in 60–120 s: 0.12–0.23 m/s). `api.flyRuns` in scenery.js re-keys each run to a real fly speed (peak 0.8–1.2 m/s)
   where it was in the order — out leaves when it did, in lands when it did — so seeks stay pure.
+
+## From the encore (2026-12-21; the owner: "bows then the cast plays wizards in winter then they go off and christmass eve thing plays")
+
+- **Everything that "looks" at the moment reads `UND.d.items[SHW.ti]` and `SHW.lt`.** The rock layer (undLightTick), the air's
+  look (uairLookNow), its hits and effects (undAir, undFxDraw), the LED walls and the kits all asked the clock's item for its
+  keyframes, beat and effects, so a stretch inside an item's open tail (the encore, after the last scene) could not have a look of
+  its own. They now ask `uclItemNow()` (the clock's item, or the encore's 'ucl-wiz' / the going home's 'ucl-home' with their own
+  seconds). A new reader of the item's look must go through it too, or it will show the bows' look in the middle of the encore.
+- **Cues of your own on top of the engine's go through showFireTo and showSeekT, never the frame.** The encore's light (UCL_LX) is
+  compiled by the engine's own `showCompile` into acts, fired from `showFireTo` (play, the silent clock, `showAdvance`, a catch-up)
+  and merged in `showSeekT` before its snap. Fired from the tick instead, `show.check()`'s silent advance and a seek would differ.
+  An engine cue that would fight them (the production's "House up" at +104) is skipped in `showFire` by a flag on its acts.
+- **Many bodies sent to one point at once pop as each disappears there.** The walk-off first sent everyone on a side to THE NIGHT's
+  one wing point together; `undAvoid` pushed each body aside from the one beside it, and when that one reached the point and went
+  `off` the push vanished in a frame: 23 jumps of 5–10 m/s. They now go in single file, nearest first, 0.55 s apart (more than
+  UND_AVOID at the walking speed). Find these with a 30 Hz sweep of `actors.und.at(T)` measuring each body's step, as before.
+- **A rAF stall test must queue the callbacks and replay them.** Replacing `requestAnimationFrame` with `() => 0` drops the
+  page's pending frame and its render loop never starts again (everything after reads a frozen clock). Push the callbacks into a
+  list and hand them to the real `requestAnimationFrame` when the stall ends.
+- **`lx.check()` (69 / 73), `vanWezel.check()` (route) and `vanWezel.day.check()` (4–7 runs through something) FAIL once the day
+  is in THE NIGHT** — the same on main 4cd16d8 (checked in this round). Run the checks on a fresh load, or before the night.
+- **`?production=hamilton`: `show.check()` is `pass: false` on main 4cd16d8 too** (seek-equivalence passes; it is the archive's
+  channels without units). Not this round's; recorded so the next one does not chase it as new.
+## From the Overture's load-in and the slow curtain (2026-12-21; the owner: "the curtain waits longer to go up and takes longer", "props … get brung out during the overture")
+- **The curtain's "Play with it out stays out" rule held the curtain out on a seek back.** It compared the curtain's height
+  with LAST frame's (`C.k`), so seeking from 1:00 (out) back to 0:15 found it "already out" and kept it out until the out cue:
+  harmless with the old cue at 2 s, a curtain missing for 25 s with the new one at 26.7 s. Decide such a thing once, as the show
+  starts running (`UND_CURTAIN.startOut`), never from the previous frame.
+- **The changeover's wing stores overlap each other.** In the stage-left store the lane at set x 9.3 passes within 0.7 m of the
+  cases parked at x 10 (1.2 m wide), and road-case-2's store run passes road-case-1's spot: the interval already pushes pieces
+  through parked ones, out of sight. Running a strike backwards inherits that; order the pieces leaving a store shallowest first
+  where the show allows, and count wing passes apart from meetings on the stage (`loadIn.check()` does: `wingPass`).
+- **The blocking puts props where scenery stands.** The gong sits in road-case-3's footprint, the cannon in road-case-4's, the harp
+  in road-case-2's, and Mayor Bev stands inside a1-clutter-dsl from 0:40 to 1:45 of the Overture. All are tolerated while both are
+  simply there; anything that MOVES one of them in or out has to be timed around the other (sweep the actors' and props' poses
+  against the piece's footprint every half second before choosing a time).
+- **A setter that fixes its set from the first call must not take an empty first call.** `setLoadIn({})` on the first frame named
+  no pieces and every later map was ignored; name only from a non-empty map.
+- **`day.check()` fails after a show is played and stopped** (17 runs "through something solid" on main too, 0 on a fresh load or
+  with the day set): a state-dependent finding, not the load-in's. Run it on a fresh load to compare.
+## From the real clock (2026-12-21; the owner: "the time you have skipped foward resets at real 12. and the games clock sycs to the real one")
+
+- **A day built as a window has no state outside it.** The day clock ran from 200 minutes before the curtain to 36 after the
+  bows; everything else was a clamp at one end. Opened at 03:00 (mb clamped at 200) the stage showed the bows' scenery lamps lit
+  and the LED wall up, because "the show's lamps out" (`undNightShut`) was written for the night's phase only. Once the clock is
+  the real one every hour is reachable: sweep all 24 (`day.realNow('HH:00')`, read the state) and look at the dark ones.
+- **A jump must set the house as well as the clocks.** `undDayJump` into the show from a page that had never reached places
+  started the show to an empty house, and the day's events between the old clock and the new fired at once (`cross()` from 200
+  to 0: the line-up, so 32 people queued on Broadway mid-show). The same in schedule mode's late join, and a jump into the night
+  past the house going home left 1,600 seated at 21:00. A landing now seats the house (`undDayHouseAt(0)`) when nobody is in,
+  and clears it past 9 minutes after.
+- **`vanWezel.check()`'s route ends on a set piece when the stage is as the bows left it** (y 2.912, the stage 2.557: FAIL).
+  It passes on a set stage (18:30: PASS). A page opened at night or in the morning before the reset now shows last night's
+  stage, so run that check at a time the stage is set, or after "Set: Before the show".
+- **"Back to real time" while the curtain holds would start the show** (real time is past the curtain): the button is hidden
+  while it holds. And what is kept for a reload is the offset from before the hold, so a reload lands where the evening would be.
+- **Test a clock change with the clock injected, not by waiting**: `?clock=2026-12-21T23:59:40` on load, or
+  `MIDTOWN.vanWezel.day.realNow('23:59:40')`; it runs on at 1× from there, so midnight comes in 20 real seconds.
+
+## From the checks at any hour (2026-12-21; the real clock made every hour reachable, and three checks depended on it)
+
+- **A lit lamp's beam is not a surface.** The scenery's lamps draw their beams as additive, open cones shown only while the lamp is
+  lit; the Act One work light's cone (48 triangles) was in the collision grid or not depending on its level when the grid was last
+  built. `lx.check()`'s scale step rebuilds the grid, so on a first run the movers behind it compared a landing 24 m away (no cone)
+  with one 0.4 m from the lens (the cone): 69 / 73, intermittently, at any hour. `colliderMeshes` now leaves out every mesh whose
+  material is additive and writes no depth. To find such a thing: log `col.n` before and after a forced rebuild
+  (`MIDTOWN.walk.col.stale = true`), then raycast the scene along the failing unit's beam and print the parent chain.
+- **A check of the building must not stand on the production's set.** `vanWezel.check()`'s route (lobby → stage) ended on Act Two's
+  centre platform whenever the stage was as the bows left it (now midnight to the afternoon reset). It now walks with the
+  Understudy's stage out of the grid (`userData.noCollide` on 'understudy: stage', a rebuild) and puts it back after.
+- **A way home that starts a step off its node must go back through the node.** `undNightCompile`'s `go()` replaced the route's
+  first node with where she stood (her place + `undSpot`'s offset) and walked straight to the second: the box office through the
+  foyer's wall, the ushers at the street doors through the entrances' panels (`day.check()` FAIL from the bows on). It keeps the
+  node now when she is off it. The box office's own post stood in the foyer wall's face (z −36.5, the wall at −36.55): moved to −37.05.
+- **Run the checks across the clock, each on a fresh load** (`?clock=HH:MM`): 03:00, 10:00, 16:40, 19:00, 19:45 (show stopped),
+  20:50, 23:30. A pass at one hour says nothing about the others.
+
+## From the house by the clock (2026-12-21; the open item: "the house is empty when the page opens at 19:20")
+
+- **A landing inside a window that a crossing starts must not start it from scratch.** The line-up was an event of the clock
+  crossing 45 minutes before; a page opened (or skipped, or landed by the real clock) at 19:20 cleared the house and lined
+  everyone up again, so the house was empty ten minutes before the curtain. `undDayHouseFill(m)` runs THE AUDIENCE's own steps from
+  the line-up to m with the street and stalls doors as the day has them over those minutes, then puts each door's openness back.
+  `undDayEvents`' first frame counts as a crossing (`lastEv` starts at Infinity): only a clock that WALKED into the line-up (the
+  last frame within a minute of it) lines up from scratch.
+- **The mirror: landing in the going-home music found a full house with its stalls doors shut** (the jump seated it; the doors are
+  opened on Sarajevo's first note only while the show PLAYS through it). `undAudLeaveAt()` runs the leaving for the seconds since
+  `vwAudLeaving`'s moment, from a house that has not started to go.
+- **A skip is kept across reloads** (`localStorage['midtown-day-offset']`): a test that loads `?clock=` after a `day.jump()` in the
+  same profile lands at the clock PLUS the old skip. Clear the key before each test load.
+
+## From Glenda's clipboard and the dock door (2026-12-21; the slow curtain hid her featured moment)
+
+- **Moving a cue's time hides whatever the old time showed.** The show curtain's later, slower rise (out 26.7 → 42.7 s) put Glenda's
+  featured raise (20.7 s) behind it. It is now on bar 11 of the Overture (32.7 s, beat 40, bar 3 of the fanfare's second phrase, as
+  it was bar 3 of the first): from the stalls the hem is above her by about 33 s. Before choosing such a slot, sweep every body,
+  the load-in's pieces and hands against her every half second (`show.seek` + `actors.list[].pose`, `scenery.loadIn.at(T)`):
+  here crew 3 passes 1.0 m away at 32.5 s and is 1.5 m off by 33 s; nothing else within 3 m.
+- **A lighting cue's words are not a scenery move.** Cue 5's "the dock door rolls up on truck headlights and blowing snow" was never
+  wired: `api.setDock` was called by nothing, the roll-up door stayed shut all Overture, and the twelve DOCK entrances of und-01
+  walked through it. THE DOCK DOOR IN THE OVERTURE drives it off the show's clock (up with cue 5, down on the ding); the door is
+  `noCollide` (moving scenery). The DOCK entrances in later scenes (the critic in scene 1, Lars in scene 6) still meet a shut door.
+- **The dock wall is angled (58°)**: from the centre stalls Glenda at her mark stands beside the doorway, not in it; she is framed
+  in it from the house-left side of the stalls.
+
+- **A panel built once from a list that can grow keeps the list it was born with.** The Day panel's moment buttons were made when it
+  first opened; opened before the closing songs were found (or before he picked them), it never showed "Encore" and "Going home".
+  `undDayJumpBtns()` rebuilds them whenever the moments' names change (checked each time the panel draws). Test it by loading with
+  `assets/audio/local/` moved away, opening the panel, then handing the files in with `MIDTOWN.show.closingFiles([...File])`.
+- **A Skip lands at the moment a viewer can see, not when its cause starts.** "House lights on" landed at the head electrician's
+  walk's start (`UDAY.houseGo`): ~20 s of a dark hall while he climbed the crew way. It lands `UND_LIGHTS.skipLead` (2.5 s) before
+  he reaches the board (`UDAY.houseOn` − 3); the lights start 5.5 s after the click (measured: landing d −10572.0, houseOn −10566.5).
