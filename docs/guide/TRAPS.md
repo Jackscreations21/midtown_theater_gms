@@ -2783,3 +2783,15 @@ include the place a failure would show — the corridor behind the house, not on
 - **The ghost light's dark term outweighs the house lights.** With the ghost light still on, the house at full read almost as
   dark as at the working light: the morning's house lights only show when the ghost light goes out, so the carpenter strikes it
   as they come up (`UDAY.houseOn`).
+
+## From the early booth (2026-12-20)
+
+- **A warm-up that is not finished warms nothing.** The booth pass measured its entry after the page had sat a minute. On the
+  live page Jack pressed VW Booth soon after loading and it froze again: `perfWarm` had run one pass, and ~150 programs were
+  still to compile (3.5 s in one frame headless on the RTX with a cold shader cache; longer in a real first visit). A heavy
+  view (`GO_HEAVY`) now waits in `go()` until a warm-up pass has found nothing new and the texture queue is empty
+  (`perfWarmReady`, 60 s at most); the note bottom right says so. Measured after: pressed 3 s after ready, the camera leaves
+  at 17 s and the longest frame from then on is 290 ms. **Measure an entry at the earliest moment a person can ask for it.**
+- **The first ~20 s after the page is up still freeze by themselves** (about 12 s in frames over 200 ms on a cold cache,
+  nothing pressed): `compileAsync` does not keep the first compiles off the frame under ANGLE/D3D11. Open.
+
