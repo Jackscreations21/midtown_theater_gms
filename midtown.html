@@ -32613,12 +32613,12 @@ function sopTarget(Z, p, fwd) {
   return t;
 }
 // ---- the graph (the live one and the measuring one are made by the same code)
-function sopIR(ctx) {                                         // the hall's impulse response, made in code: pre-delay, early reflections, a darkening tail
-  const sr = ctx.sampleRate, N = Math.round(sr * SOP_RT * 1.3), pre = Math.round(0.018 * sr), b = ctx.createBuffer(2, N, sr);
+function sopIR(ctx, rt = SOP_RT) {                            // the hall's impulse response, made in code: pre-delay, early reflections, a darkening tail (rt: Theatre 2's smaller room)
+  const sr = ctx.sampleRate, N = Math.round(sr * rt * 1.3), pre = Math.round((rt < 1.2 ? 0.008 : 0.018) * sr), b = ctx.createBuffer(2, N, sr);
   let seed = 0x5eed; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2147483648 - 1; };
   const ER = [[0.000, 0.62, -0.5], [0.007, 0.50, 0.7], [0.013, 0.44, -0.3], [0.019, 0.40, 0.5], [0.026, 0.33, -0.8], [0.034, 0.30, 0.2], [0.043, 0.26, 0.9], [0.052, 0.24, -0.6], [0.061, 0.20, 0.4], [0.074, 0.17, -0.2]];
   for (let c = 0; c < 2; c++) {
-    const x = b.getChannelData(c), dk = Math.exp(-6.9078 / (SOP_RT * sr)), df = Math.exp(-1 / (0.45 * sr)), up = Math.round(0.06 * sr);
+    const x = b.getChannelData(c), dk = Math.exp(-6.9078 / (rt * sr)), df = Math.exp(-1 / (0.45 * sr)), up = Math.round(0.06 * sr);
     let lp = 0, e = 0, env = 0.9, ef = 1, k = 0;
     for (let i = 0; i + pre < N; i++, env *= dk, ef *= df) {   // (the decays as running products: no exp a sample)
       if ((i & 63) === 0) k = 1 - Math.exp(-2 * Math.PI * (1200 + 9000 * ef) / sr);
@@ -32632,7 +32632,7 @@ function sopIR(ctx) {                                         // the hall's impu
   return b;
 }
 const SOP_IRS = new Map();
-function sopBuild(ctx, B) {                                   // → the nodes (G); B: { few, many, clinks } buffers or nulls
+function sopBuild(ctx, B, rt = SOP_RT) {                      // → the nodes (G); B: { few, many, clinks } buffers or nulls; rt the room's reverberation (s)
   const G = { ctx };
   const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const bq = (type, f, Q, dB) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = Q; if (dB !== undefined) n.gain.value = dB; return n; };
@@ -32643,8 +32643,8 @@ function sopBuild(ctx, B) {                                   // → the nodes (
   G.dir = gain(1); G.dirPan = ctx.createStereoPanner(); G.box.connect(G.dir); G.dir.connect(G.dirPan); G.dirPan.connect(G.proc);
   G.revIn = gain(1); G.rev = gain(0); G.box.connect(G.rev); G.rev.connect(G.revIn);
   G.conv = ctx.createConvolver(); G.conv.normalize = false;
-  if (!SOP_IRS.has(ctx.sampleRate)) SOP_IRS.set(ctx.sampleRate, sopIR(ctx));
-  G.conv.buffer = SOP_IRS.get(ctx.sampleRate); G.revIn.connect(G.conv);
+  const irKey = ctx.sampleRate + '|' + rt; if (!SOP_IRS.has(irKey)) SOP_IRS.set(irKey, sopIR(ctx, rt));
+  G.conv.buffer = SOP_IRS.get(irKey); G.revIn.connect(G.conv);
   G.revPan = ctx.createStereoPanner(); G.conv.connect(G.revPan); G.revPan.connect(G.proc);
   // the relay: the show summed to mono, late, through a speaker's band and a little drive, into its room
   G.mono = gain(1); G.mono.channelCount = 1; G.mono.channelCountMode = 'explicit'; G.mono.channelInterpretation = 'speakers';
@@ -33069,7 +33069,7 @@ function t2Compile(j) {
   for (const [i, it] of ((j && j.items) || []).entries()) {
     const sec = Math.max(0.1, +it.seconds || 0), o = { i, id: String(it.id), kind: it.kind || 'scene', title: it.title || String(it.id), file: it.file || null, seconds: sec, start: t, end: t + sec,
       clip: it.file ? (+it.clip > 0 ? +it.clip : sec) : 0,   // THE REAL SOUND: the recording's own length (the rest of `seconds` is silent business)
-      overlays: (Array.isArray(it.overlays) ? it.overlays : []).map((v, k) => ({ key: `${it.id}#${k}`, file: v.file, at: +v.at || 0, clip: +v.clip || 0, gap: Array.isArray(v.gap) ? v.gap.map(Number) : null, note: v.note || '' })),
+      overlays: (Array.isArray(it.overlays) ? it.overlays : []).map((v, k) => ({ key: `${it.id}#${k}`, file: v.file, at: +v.at || 0, clip: +v.clip || 0, gap: Array.isArray(v.gap) ? v.gap.map(Number) : null, duck: +v.duck || 0, note: v.note || '' })),
       sfx: (Array.isArray(it.sfx) ? it.sfx : []).map(s => Object.assign({}, s, { T: t + (+s.at || 0) })) };
     items.push(o); ids.set(o.id, o); t += sec;
   }
@@ -33251,7 +33251,8 @@ function t2Lights(phase) {
 }
 // ---- THE SOUND: the item playing's recording at the clock's second, heard only in Theatre 2
 function t2Audio(ph, dt) {
-  const d = T2S.d, lv = bldLevel('t2'), vol = THREE.MathUtils.clamp((typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1) * lv, 0, 1);
+  const d = T2S.d, panel = THREE.MathUtils.clamp(typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1, 0, 1);
+  const routed = t2SndTick(dt), lv = routed ? T2SND.master : bldLevel('t2'), vol = panel * (routed ? 1 : lv);   // (THE SOUND OF THE PLACE: routed, the graph carries the place's level)
   const it = ph.phase === 'show' && !T2S.hold && !T2S.paused ? t2ItemAt(ph.P) : null;
   if (T2A.probedAt + T2_LOAD.probe < T2S.since && BLD.where === 't2' && !T2A.probing && [...T2A.files.values()].some(f => f.state === 'absent')) t2Probe();
   for (const x of it ? [it, d.items[it.i + 1]] : []) if (x) { t2Fetch(x.id); for (const v of x.overlays) t2Fetch(v.key); }   // this item's and the next one's, ahead of need
@@ -33259,8 +33260,12 @@ function t2Audio(ph, dt) {
   // THE REAL SOUND (2026-12-21): the item's recording on T2A.el, and over it an in-song spoken line on its second element T2A.ov
   // (the same gate, volume, clock and seek rules: each is playing exactly when the show's second is inside its own span)
   const ov = it ? it.overlays.find(v => at >= v.at && at < v.at + v.clip) : null;
-  T2A.note = t2Voice('el', it, it ? it.id : null, at, it ? it.clip : 0, vol, lv);
+  // THE BALANCE: the song lowered by the overlay's `duck` dB under a spoken line (eased in and out over 0.35 s: pure in the second)
+  let duck = 0; if (it) for (const v of it.overlays) if (v.duck > 0) duck = Math.max(duck, v.duck * Math.min(actSmooth((at - v.at + 0.35) / 0.35), 1 - actSmooth((at - v.at - v.clip) / 0.35)));
+  T2A.duck = duck;
+  T2A.note = t2Voice('el', it, it ? it.id : null, at, it ? it.clip : 0, vol * Math.pow(10, -duck / 20), lv);
   t2Voice('ov', it, ov ? ov.key : null, ov ? at - ov.at : 0, ov ? ov.clip : 0, vol, lv);
+  t2SndAttach();
   t2Sfx(ph, it, at, vol);
 }
 // one voice of the sound (T2A.el the item's own recording, T2A.ov an overlay): its file (key) at second `at` of it, `len` long
@@ -33272,7 +33277,8 @@ function t2Voice(slot, it, key, at, len, vol, lv) {
   const cur = slot === 'el' ? 'item' : 'ovKey';
   if (T2A[cur] !== key || A.src !== f.url) { T2A[cur] = key; A.dataset.item = key; A.src = f.url; A.currentTime = Math.max(0, at); }
   else if (A.readyState >= 1 && Math.abs(A.currentTime - at) > (slot === 'el' ? 0.75 : 0.25) && !A.seeking) A.currentTime = Math.max(0, at);
-  if (Math.abs(A.volume - vol) > 0.002) A.volume = vol;
+  const v = T2SND.els.get(A) || !t2SndLive() ? vol : vol * bldLevel('t2');   // (routed: vol is the panel's alone, the graph carries the level; a refused routing: the gate as before)
+  if (Math.abs(A.volume - v) > 0.002) A.volume = v;
   if (Number.isFinite(A.duration) && at >= A.duration) { if (!A.paused) A.pause(); return 'the recording has ended: the item runs on'; }
   const pk = slot + 'Playing';
   if (A.paused && !T2A[pk]) {
@@ -33287,6 +33293,102 @@ function t2Voice(slot, it, key, at, len, vol, lv) {
    ding. Each starts when the show's second CROSSES its start while playing in step (a seek into the middle of one stays silent:
    they are a second or two), at the Show panel's volume × Theatre 2's level (THE BUILDING), so never heard outside Theatre 2. */
 const T2FX = { ctx: null, last: NaN, out: null, noise: null, fired: 0 };
+/* ---- THEATRE 2'S SOUND THROUGH THE PLACE (the polish, 2026-12-21): Theatre 2's recordings, its overlays and its effects pass through
+   a second copy of THE SOUND OF THE PLACE's graph (sopBuild: the same code, in the same context, SOP.ctx), sized for a small house:
+   a short warm room (T2_RT s) wetter toward the back of the stalls, drier on its stage; under the stage the low end through the
+   deck; in the lobby the show through Theatre 2's house doors, and in the backstage corridor through its stage door — muffled,
+   opening up with the door (DOORS' own state) and fading with the distance; elsewhere silent (THE BUILDING). Only once the
+   shared context RUNS (SOP.live) and nothing has failed; ?sound=plain, no context, a cross-origin file: the plain path exactly as
+   before (the element's volume × Theatre 2's level). The show's clock is untouched (the elements keep their own currentTime). */
+const T2_RT = 0.9, T2_SFX_GAIN = 0.55;                         // s: the room's reverberation; the effects' level
+// each effect trimmed so it sits with the spoken scenes (about −24 dB rms) and nothing startles: measured with show.levels()
+// (rendered offline): clunk −23.5, click −23, door −23, clock −26, ding −26.5, creak −28, truck −25 (near; far 1 −32), sneeze −30, keys −32, chuff −35 dB
+const T2_SFX_TRIM = { clunk: 0.6, keys: 6, sneeze: 3, creak: 2.5, chuff: 5, truck: 4 };
+const T2SND = { g: null, els: new Map(), cur: null, tg: null, zone: null, master: 0, leak: 0, fxIn: null, noise: null };
+function t2SndLive() { return typeof SOP !== 'undefined' && VW_NATIVE && !SOP.plain && !SOP.failed && SOP.on && SOP.live && !!SOP.ctx && SOP.ctx.state === 'running'; }
+const t2SndDoor = re => (DOORS.list || []).filter(e => re.test(e.name));
+// the settings for a listener at p facing fwd → { t (sopApply's), master (the level), zone }
+function t2SndTarget(p, fwd) {
+  const t = Object.assign({}, SOP_OFF, { k0: 160, k1: 6500, k2: 2500, k3: 0, k4: 0.3, k5: 0.833 }), w = bldWhere(p.x, p.y, p.z), lv = bldLevel('t2'), dx = HOUSE2.dx;
+  let zone = 'elsewhere', leak = 0;
+  if (w === 't2') {
+    if (p.y < 0.7) { zone = 'under'; t.dir = 1; t.fc = 320; t.rev = 0.08; }
+    else if (p.z > HOUSE.glbArchZ) { zone = 'stage'; t.dir = 1; t.rev = 0.06; t.fc = 20000; t.pan = sopPanTo(p, fwd, dx, 5, 0.2); }
+    else if (p.y > 3.0 && p.z < -15) { zone = 'booth'; t.dir = 0.55; t.fc = 6000; t.box = 3; t.rev = 0.18; }
+    else { zone = 'seats'; const ds = Math.hypot(p.x - dx, p.y - 2.4, p.z - 4.5); t.dir = THREE.MathUtils.clamp(Math.pow(8 / ds, 0.25), 0.75, 1.05); t.rev = Math.min(0.42, 0.1 + 0.018 * ds); t.fc = THREE.MathUtils.clamp(20000 - 260 * ds, 12000, 20000); t.pan = sopPanTo(p, fwd, dx, 4.5, 0.3); t.rpan = 0; }
+  } else if (w === 'lobby' || w === 'backstage') {
+    const D = w === 'lobby' ? t2SndDoor(/^Theatre 2 house (right|left)$/) : t2SndDoor(/^Theatre 2 stage$/);
+    let s = 0, sx = 0, sz = 0; for (const e of D) { const d = Math.hypot(p.x - e.cx, p.z - e.cz), q = (0.06 + 0.94 * sopU(e)) * 4 / (4 + d); s += q; sx += q * e.cx; sz += q * e.cz; }
+    s = Math.min(1, s); const o = D.length ? Math.max(...D.map(sopU)) : 0;
+    zone = w; leak = THREE.MathUtils.clamp(s * (w === 'lobby' ? 0.32 : 0.3), 0, 0.4);
+    t.dir = 1; t.fc = sopLerpLog(w === 'lobby' ? 380 : 300, 7000, Math.sqrt(o * Math.min(1, s * 2))); t.rev = 0.05 + 0.15 * o; t.box = 2 * (1 - o);
+    if (s > 1e-3) { t.pan = sopPanTo(p, fwd, sx / s, sz / s, 0.6); t.rpan = t.pan; }
+  }
+  return { t, zone, master: lv + (1 - lv) * leak, leak };
+}
+// each frame from t2Audio: the graph (once), its settings eased toward the place's → routed or not
+function t2SndTick(dt) {
+  if (!t2SndLive()) return false;
+  const ctx = SOP.ctx;
+  if (!T2SND.g) {
+    try {
+      const G = T2SND.g = sopBuild(ctx, null, T2_RT); G.master.connect(ctx.destination); if (SOP.an) G.master.connect(SOP.an);
+      T2SND.fxIn = ctx.createGain(); T2SND.fxIn.connect(G.show);
+      const n = T2SND.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = n.getChannelData(0); let q = 0x1234567; for (let i = 0; i < d.length; i++) { q ^= q << 13; q ^= q >>> 17; q ^= q << 5; d[i] = ((q >>> 0) / 4294967296) * 2 - 1; }
+    } catch (e) { console.warn('theatre 2: its sound through the place failed — it plays as before;', e && (e.message || e.name)); T2SND.g = null; return false; }
+  }
+  const p = camera.position, fwd = SOP.fwd || new THREE.Vector3(0, 0, 1); if (!SOP.fwd) camera.getWorldDirection(fwd);
+  const r = t2SndTarget(p, fwd); T2SND.zone = r.zone; T2SND.tg = r.t; T2SND.leak = r.leak;
+  const c = T2SND.cur || (T2SND.cur = Object.assign({}, r.t)), k = 1 - Math.exp(-Math.min(dt, 0.25) / SOP_EASE.p);
+  for (const key of SOP_LIN) c[key] += (r.t[key] - c[key]) * k;
+  for (const key of SOP_LOG) c[key] = Math.exp(Math.log(c[key]) + (Math.log(r.t[key]) - Math.log(c[key])) * k);
+  T2SND.master += (r.master - T2SND.master) * k; if (Math.abs(r.master - T2SND.master) < 1e-4) T2SND.master = r.master;
+  const G = T2SND.g, now = ctx.currentTime;
+  sopApply(G, Object.assign({}, c, { few: 0, many: 0, clink: 0, cRev: 0, cFc: 8000 }), now, SOP_EASE.ramp);
+  G.master.gain.setTargetAtTime(T2SND.master, now, SOP_EASE.ramp);
+  return true;
+}
+// the two elements into the graph, each once (same-origin blobs; a cross-origin one keeps its plain path)
+function t2SndAttach() {
+  if (!T2SND.g || !t2SndLive()) return;
+  for (const el of [T2A.el, T2A.ov]) {
+    if (!el || T2SND.els.has(el)) continue;
+    const u = el.currentSrc || el.src; if (u && !/^(blob|data):/.test(u)) { try { if (new URL(u, location.href).origin !== location.origin) continue; } catch (e) { continue; } }
+    try { const s = SOP.ctx.createMediaElementSource(el); s.connect(T2SND.g.show); T2SND.els.set(el, s); }
+    catch (e) { T2SND.els.set(el, null); console.info('theatre 2: an element kept its plain path —', e && (e.message || e.name)); }
+  }
+}
+// THE LEVELS (a Promise; nobody can listen here): the recordings' rms, each overlay over the song under it (ducked), and every effect
+// rendered offline at the panel's full volume → dB
+async function t2SndLevels() {
+  const d = T2S.d, ctx = new OfflineAudioContext(2, 48000, 48000), out = { items: [], overlays: [], sfx: [] };
+  const rms = (buf, a, b) => { const sr = buf.sampleRate, i0 = Math.max(0, Math.round(a * sr)), i1 = Math.min(buf.length, Math.round(b * sr)); let e = 0, n = 0, pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = i0; i < i1; i++) { e += x[i] * x[i]; n++; pk = Math.max(pk, Math.abs(x[i])); } } return [+(10 * Math.log10(e / Math.max(1, n) + 1e-12)).toFixed(1), +(20 * Math.log10(pk + 1e-9)).toFixed(1)]; };
+  const dec = async f => ctx.decodeAudioData(await (await fetch(f)).arrayBuffer());
+  for (const it of d.items) {
+    if (!it.file) continue; const B = await dec(it.file); out.items.push({ id: it.id, kind: it.kind, dB: rms(B, 0, B.duration)[0] });
+    for (const v of it.overlays) { const O = await dec(v.file), song = rms(B, v.at, v.at + v.clip)[0], line = rms(O, 0, O.duration)[0]; out.overlays.push({ item: it.id, at: v.at, line, song, ducked: +(song - v.duck).toFixed(1), over: +(line - song + v.duck).toFixed(1) }); }
+  }
+  // the room: a pink burst through the graph as set at the middle of the stalls, the back row, on stage, in the lobby by the doors
+  // (shut and open), backstage by the stage door → dB re the plain path, the tail's RT, the centroid
+  const burst = (() => { const pk = sopPink(48000, 1.6), b = new AudioBuffer({ numberOfChannels: 1, length: pk.length, sampleRate: 48000 }); b.getChannelData(0).set(pk.getChannelData(0)); return b; })();
+  const render = async t => { const oc = new OfflineAudioContext(2, Math.round(48000 * 3.4), 48000), G = sopBuild(oc, null, T2_RT); G.master.connect(oc.destination); sopApply(G, Object.assign({}, t, { few: 0, many: 0, clink: 0, cRev: 0, cFc: 8000 }), 0, 0); const src = oc.createBufferSource(); src.buffer = burst; src.connect(G.show); src.start(0); return oc.startRendering(); };
+  const plain = sopSpectrum(await render(Object.assign({}, SOP_OFF, { dir: 1 })), 0.4, 1.55), dx = HOUSE2.dx;
+  const doors = t2SndDoor(/^Theatre 2 house (right|left)$/), keep = doors.map(e => e.u); out.room = [];
+  for (const [name, P, open] of [['stalls, row M', [dx + 0.6, 1.95, -6.4]], ['back row', [dx - 1.4, 4.1, -13.6]], ['front row', [dx, 1.25, -2.2]], ['on stage', [dx, 2.4, 5.0]], ['the lobby by the house doors, shut', [doors[0] ? doors[0].cx : 16, 2.4, -16.0], 0], ['the lobby by the house doors, open', [doors[0] ? doors[0].cx : 16, 2.4, -16.0], 1], ['backstage by the stage door', [dx, 2.4, 10.5]]]) {
+    if (open !== undefined) doors.forEach(e => { e.u = open; });
+    const p = { x: P[0], y: P[1], z: P[2] }, fwd = new THREE.Vector3(dx - P[0], 0, 5 - P[2]).normalize(), r = t2SndTarget(p, fwd);
+    doors.forEach((e, i) => { e.u = keep[i]; });
+    const B = await render(r.t), sp = sopSpectrum(B, 0.4, 1.55), lv = r.zone === 'lobby' || r.zone === 'backstage' ? r.leak : 1;
+    out.room.push({ place: name, zone: r.zone, dB: +(sp.level - plain.level + 20 * Math.log10(Math.max(lv, 1e-6))).toFixed(1), rt: sopDecay(B, 1.6), centroid: sp.centroid });
+  }
+  for (const k of ['clunk', 'clock', 'door', 'keys', 'sneeze', 'creak', 'click', 'chuff', 'truck', 'ding']) {
+    const sr = 48000, len = 5, oc = new OfflineAudioContext(2, sr * len, sr), nb = oc.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0); let q = 0x1234567; for (let i = 0; i < nd.length; i++) { q ^= q << 13; q ^= q >>> 17; q ^= q << 5; nd[i] = ((q >>> 0) / 4294967296) * 2 - 1; }
+    const o = oc.createGain(); o.connect(oc.destination); t2SfxPlay({ sfx: k, n: 2, secs: 3 }, 1, { ctx: oc, out: o, noise: nb });
+    const B = await oc.startRendering(); let e = 0, n = 0, pk = 0, first = -1; const x = B.getChannelData(0); for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); pk = Math.max(pk, v); if (v > 1e-3) { if (first < 0) first = i; e += x[i] * x[i]; n++; } }
+    out.sfx.push({ sfx: k, dB: +(10 * Math.log10(e / Math.max(1, n) + 1e-12)).toFixed(1), peak: +(20 * Math.log10(pk + 1e-9)).toFixed(1) });
+  }
+  return out;
+}
 function t2Sfx(ph, it, at, vol) {
   const P = ph.phase === 'show' && !T2S.hold && !T2S.paused ? ph.P : NaN, prev = T2FX.last; T2FX.last = P;
   if (!(P >= 0) || !(prev >= 0) || P <= prev || P - prev > 0.5 || vol < 0.001 || T2A.blocked) return;
@@ -33300,13 +33402,15 @@ function t2FxCtx() {
   T2FX.noise = n; T2FX.out = c.createGain(); T2FX.out.connect(c.destination);
   return c;
 }
-function t2SfxPlay(s, vol) {
-  const c = t2FxCtx(); if (!c) return; if (c.state === 'suspended') c.resume();
-  const t0 = c.currentTime + 0.01, far = +s.far || 0, g = c.createGain(); g.gain.value = vol * (far ? (far === 1 ? 0.45 : 0.28) : 1); g.connect(T2FX.out);
+function t2SfxPlay(s, vol, into) {                           // into: { ctx, out, noise } (an offline context, for measuring) — else Theatre 2's graph when routed, else its own context
+  const R = into || (T2SND.g && t2SndLive() ? { ctx: SOP.ctx, out: T2SND.fxIn, noise: T2SND.noise } : null);
+  const c = R ? R.ctx : t2FxCtx(); if (!c) return; if (!R && c.state === 'suspended') c.resume();
+  const NB = R ? R.noise : T2FX.noise;
+  const t0 = c.currentTime + 0.01, far = +s.far || 0, g = c.createGain(); g.gain.value = vol * T2_SFX_GAIN * (T2_SFX_TRIM[s.sfx] || 1) * (far ? (far === 1 ? 0.45 : 0.28) : 1); g.connect(R ? R.out : T2FX.out);
   const env = (node, a, peak, d, when = t0, dest = g) => { const e = c.createGain(); e.gain.setValueAtTime(0.0001, when); e.gain.exponentialRampToValueAtTime(peak, when + a); e.gain.exponentialRampToValueAtTime(0.0001, when + a + d); node.connect(e); e.connect(dest); return e; };
   const osc = (type, f, when, len) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, when); o.start(when); o.stop(when + len + 0.05); return o; };
-  const noise = (when, len, type, f, q = 1) => { const b = c.createBufferSource(); b.buffer = T2FX.noise; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; b.connect(fl); b.start(when, (when * 7.3) % 1); b.stop(when + len + 0.05); return fl; };
-  const k = s.sfx; T2FX.fired++;
+  const noise = (when, len, type, f, q = 1) => { const b = c.createBufferSource(); b.buffer = NB; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; b.connect(fl); b.start(when, (when * 7.3) % 1); b.stop(when + len + 0.05); return fl; };
+  const k = s.sfx; if (!into) T2FX.fired++;
   if (k === 'clunk') {                                         // a heavy bolt shooting home: a thud, a low knock, a metal ring
     const o = osc('sine', 70, t0, 0.6); o.frequency.exponentialRampToValueAtTime(38, t0 + 0.35); env(o, 0.005, 0.9, 0.5);
     env(noise(t0, 0.25, 'lowpass', 500), 0.003, 0.7, 0.2); env(osc('triangle', 230, t0, 0.5), 0.004, 0.18, 0.45); env(noise(t0 + 0.02, 0.1, 'bandpass', 1800, 6), 0.002, 0.25, 0.08);
@@ -34404,7 +34508,8 @@ const T2_PEOPLE_API = {
 const T2_SHOW_API = {
   get state() { return t2State(); }, play: () => t2Play(), pause: () => t2Pause(), stop: () => t2Stop(), seek: t => t2Seek(t), item: i => t2Item(i),
   load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), audioCheck: () => t2AudioCheck(), sfx: (k, o = {}) => t2SfxPlay(Object.assign({ sfx: k }, o), 0.8), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
-  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, overlay: T2A.ovKey, sfxFired: T2FX.fired, sfxCtx: T2FX.ctx ? T2FX.ctx.state : null, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
+  panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), levels: () => t2SndLevels(),
+  get sound() { return { routed: t2SndLive() && !!T2SND.g, zone: T2SND.zone, master: +T2SND.master.toFixed(3), leak: +T2SND.leak.toFixed(3), duck: T2A.duck || 0, elements: [...T2SND.els.values()].filter(Boolean).length, now: T2SND.cur ? Object.fromEntries(['dir', 'rev', 'fc', 'pan', 'box'].map(k => [k, +(+T2SND.cur[k]).toFixed(3)])) : null }; }, get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, overlay: T2A.ovKey, sfxFired: T2FX.fired, sfxCtx: T2FX.ctx ? T2FX.ctx.state : null, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
 };
 const T2_DAY_API = {
   get state() { const ph = T2S.perf || (T2S.ok ? t2Phase(t2Ms()) : null); return ph ? { phase: ph.phase, clock: urcClock(ph.gm), day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][ph.dow], times: t2Times(ph.C), hold: T2S.hold, offMin: +T2S.off.toFixed(3) } : null; },

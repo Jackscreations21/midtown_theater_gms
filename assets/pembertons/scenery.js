@@ -1146,7 +1146,7 @@ function build(THREE, opts) {
         var s0 = run[i], p = TRACK.at(s0), q = TRACK.at(s0 + 0.02), d = q.clone().sub(p).normalize(), n = new V3(-d.z, 0, d.x);
         L0.push([p.x + n.x * GAUGE / 2, RAIL_Y, p.z + n.z * GAUGE / 2]); R0.push([p.x - n.x * GAUGE / 2, RAIL_Y, p.z - n.z * GAUGE / 2]);
         if (i % 4 === 0) ties.push({ p: p, yaw: Math.atan2(d.x, d.z) });
-        if (p.z < 0.1 && i % 25 === 0) posts.push(p);
+        if (p.z < 0.1 && i % 45 === 0) posts.push(p);                // (the polish: posts every 0.9 m, slimmer, a narrower bed — the front row sees the apron floor through it)
         if (p.z < 0.16) bedPts.push({ p: p, n: n });
       }
       if (L0.length > 2) { railL.push(L0); railR.push(R0); }
@@ -1161,15 +1161,15 @@ function build(THREE, opts) {
       for (var b = 0; b < bedPts.length; b += 1) bed.push(bedPts[b]);
       var pos = [], idx = [];
       bed.forEach(function (e, i) {
-        var w = 0.1, y0 = RAIL_Y - 0.03, y1 = RAIL_Y - 0.065;
+        var w = 0.062, y0 = RAIL_Y - 0.025, y1 = RAIL_Y - 0.048;
         pos.push(e.p.x + e.n.x * w, y0, e.p.z + e.n.z * w, e.p.x - e.n.x * w, y0, e.p.z - e.n.z * w, e.p.x + e.n.x * w, y1, e.p.z + e.n.z * w, e.p.x - e.n.x * w, y1, e.p.z - e.n.z * w);
         if (i) { var o = (i - 1) * 4, n = i * 4; idx.push(o, n, o + 1, o + 1, n, n + 1, o + 2, o + 3, n + 2, o + 3, n + 3, n + 2, o, o + 2, n, o + 2, n + 2, n, o + 1, n + 1, o + 3, o + 3, n + 1, n + 3); }
       });
       var bg = keep(new THREE.BufferGeometry()); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setIndex(idx);
       bg = bg.toNonIndexed(); keep(bg); bg.computeVertexNormals(); metreUV(bg);
       mesh(g, bg, 'walnut');
-      [-1, 1].forEach(function (s) { edge = bed.filter(function (e, i) { return i % 3 === 0; }).map(function (e) { return [e.p.x + s * e.n.x * 0.102, RAIL_Y - 0.05, e.p.z + s * e.n.z * 0.102]; }); mesh(g, tube(edge, 0.006, 4, edge.length, false), 'brass'); });
-      var postG = lathe('trestlePost', [[0, 0], [0.05, 0], [0.022, 0.03], [0.012, 0.2], [0.018, 0.24], [0.012, 0.28], [0.012, 0.36], [0.03, 0.4], [0, 0.4]], 8);
+      [-1, 1].forEach(function (s) { edge = bed.filter(function (e, i) { return i % 3 === 0; }).map(function (e) { return [e.p.x + s * e.n.x * 0.064, RAIL_Y - 0.036, e.p.z + s * e.n.z * 0.064]; }); mesh(g, tube(edge, 0.004, 4, edge.length, false), 'brass'); });
+      var postG = lathe('trestlePost', [[0, 0], [0.034, 0], [0.014, 0.025], [0.008, 0.2], [0.012, 0.23], [0.008, 0.27], [0.008, 0.40], [0.02, 0.425], [0, 0.425]], 8);
       posts.forEach(function (p) { mesh(g, postG, 'brass', p.x, 0, p.z); });
     }
     return g;

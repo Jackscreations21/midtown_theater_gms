@@ -297,6 +297,8 @@ for w in ALL5: b(w, P5, 205.4, arms='finish', now=True)                         
 for w in ALL5: b(w, S5B, 0.0, pose='still', now=True)
 for w in ['marge', 'fitch', 'walter', 'opal']: b(w, S5B, 3.0, face='@dez', faceNow=True, arms=None, now=True)
 b('dez', S5B, 3.0, arms=None, now=True, pose='idle')
+b('dez', S5B, 3.4, arms='cap', now=True)                                              # the truck's tune: his driver's cap out of his pocket and on
+b('dez', S5B, 5.0, arms=None, now=True)
 for w in ['marge', 'fitch', 'walter', 'opal']: b(w, S5B, 4.4, pose='idle', now=True)
 b('fitch', S5B, 8.3, 'wrap-counter-behind', speed=1.0, arms='wrap', rate=2.2, face=8)    # wrapping at tremendous speed
 b('dez', S5B, 8.4, [21.78, 3.74], speed=1.1, arms='tear', face=8)                      # tearing paper, behind the counter with Fitch

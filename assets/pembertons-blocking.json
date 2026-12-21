@@ -2488,6 +2488,18 @@
     },
     {
      "item": "hp-s5b",
+     "at": 3.4,
+     "arms": "cap",
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
+     "at": 5.0,
+     "arms": null,
+     "now": true
+    },
+    {
+     "item": "hp-s5b",
      "at": 8.4,
      "to": [
       21.78,
