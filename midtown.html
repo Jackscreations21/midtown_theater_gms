@@ -34001,8 +34001,8 @@ const MDA_SPEC = {
   gap: 0.8, gapOut: 0.55,       // s between two people through one house door, going in and coming out
   legroom: 0.335,               // m in front of a seat's middle: its row's legroom (the way along the row)
   away: [32, 48], lane: [-1.2, -3.4],   // m along Broadway that people come from and go to; across the pavement (the street frame's w)
-  ways: { lobby: 0.7, out: 1.4 },       // m: a way's width to wander across (LIKE REAL PEOPLE): the lobby, the pavement; 0 in a house
-  grid: { house: 0.05, lobby: 0.1, rise: 0.26, room: 0.10, lobbyRoom: 0.22, lobbyY: [0.83, 0.91], spotRoom: 0.32, budget: 9000 },
+  ways: { lobby: 0.36, out: 1.4 },       // m: a way's width to wander across (LIKE REAL PEOPLE): the lobby, the pavement; 0 in a house
+  grid: { house: 0.05, lobby: 0.1, rise: 0.26, room: 0.10, lobbyRoom: 0.3, lobbyY: [0.83, 0.91], spotRoom: 0.32, budget: 9000 },
   spot: { step: 0.62, jit: 0.08, lane: 0.6 },
   linger: { share: 0.6, dur: [150, 600], until: 3 },   // after the house opens: the share who stop in the lobby first, for how long (s), out of it by minutes before
   interval: { share: 0.45, out: [12, 160], back: [70, 330], seated: 25 },   // the interval: the share out; up between these s after it starts; back from these s before its end; seated by this
@@ -34577,7 +34577,6 @@ function mdaCheck(H) {
   for (const s of S) if (s.way) test(`seat ${s.i} (row ${s.row})`, s.way);
   const perf = mdaPerf(H, H.now()) || H.samplePerf(), plan = mdaPlan(H, perf);
   for (const p of plan.people.filter((_, i) => i % 4 === 0)) for (const g of p.seg) if (g.k === 0 && g.P !== S[p.seat].way) test(`${p.seat}'s way`, g.P);
-  keep.forEach(([e, u, w]) => { if (e.leaves) snap(e, u); else { e.u = u; curtainShape(e); } e.want = w; });
   line(!cross && !off, `every way walked: ${segs} straight runs (every seat's way in, a quarter of a performance's lobby and Broadway ways) tested at 0.5, 0.9 and 1.3 m over the floor: ${cross} through something solid${bad.length ? ' (' + bad.join('; ') + ')' : ''}; the floor under every point within ${(worst * 1000).toFixed(0)} mm (${off} over 0.25 m)`);
   // 3. a performance: nobody twice in a seat; the house by the clock; standing people clear of walls and of one another
   const seatsSold = new Set(plan.people.map(p => p.seat));
@@ -34592,6 +34591,7 @@ function mdaCheck(H) {
     for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i][0] - pts[j][0], pts[i][2] - pts[j][2]) < 0.2 && Math.abs(pts[i][1] - pts[j][1]) < 0.5) pairs++;
     rows.push(`${label}: seated ${c.seated}, in the house ${c.house}, the lobby ${c.lobby}, outside ${c.out}, not yet ${c.notYet}, gone ${c.gone}`);
   }
+  keep.forEach(([e, u, w]) => { if (e.leaves) snap(e, u); else { e.u = u; curtainShape(e); } e.want = w; });   // (the doors as they were: people only pass them open)
   line(!inWall, `${stood} people on their feet at ${T.length} moments: ${inWall} inside a wall or off the floor (0.1 m round at 1.0 and 1.5 m)${wallAt}`);
   line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them`);
   const seat2 = mdaCounts(H, plan, -120), out = mdaCounts(H, plan, E.out - 1);
@@ -36880,6 +36880,44 @@ const THEATRE2_API = {
     return { pass: !fails.length, fails, summary: s, set, rig };
   },
 };
+
+/* ---------------------------------------------------------------- THEATRE 2'S AUDIENCE
+   J11 of the plan "Hamilton alongside" (2026-12-21): Theatre 2's people for its own show on its own clock (THEATRE 2'S EVENING:
+   t2Ms, t2Perfs — 19:00, and 13:00 on Saturday and Sunday; its house open 30 minutes before; the house lights up 15 minutes
+   after), by THE MIDTOWN AUDIENCES' engine: the same seats as house 1's moved HOUSE2.dx (the same scan, each re-measured on
+   Theatre 2's copy), its own grid and ways, its own street doors (under its marquee, x 20) and the lobby's east half to wait in,
+   by the bar. No interval (a 28-minute show); clapping at each song's end, on their feet for the last song's end, and home after
+   it. THE LAZY RULE (Theatre 2's own): nothing of it is built or run until the camera first stands in Theatre 2 or the lobby (its
+   way in) — then it lands as full as its clock says. On every page Theatre 2's production plays (the Understudy's too).
+   MIDTOWN.theatre2.audience = { state, at(when), build(), practice(on), clear(), check(), sound, seats }. */
+const T2_AUD = { seen: false };
+function t2AudD() { return T2S.d || (T2S.ok ? (T2S.d = t2Compile(T2S.raw)) : null); }
+mdaHouse({
+  key: 't2', name: 'Theatre 2', short: 'Theatre 2', where: 't2', dx: HOUSE2.dx, seed: 2307, streetX: HOUSE2.dx, streetDoor: 'Theatre 2 street doors', doorNames: ['Theatre 2 house right', 'Theatre 2 house left'],
+  zone: [11.2, 26.6], bar: null,
+  avail: () => !!(THEATRE2 && T2S.ok),
+  wanted: () => T2_AUD.seen || (T2_AUD.seen = BLD.where === 't2' || BLD.where === 'lobby'),
+  now: () => t2Ms(), lobbySide: () => camera.position.x >= HOUSE2.dx / 2,
+  perfAt(ms) {
+    const d = t2AudD(), len = d ? d.len / 60 : 32, gm = urcMin(ms), dow = new Date(ms).getDay(), perfs = t2Perfs(dow);
+    for (const C of perfs) if (gm >= C - MDA_SPEC.pre && gm < C + len + T2_DAY.after) return { C, P: (gm - C) * 60, dow, matinee: perfs.length > 1 && C !== perfs[perfs.length - 1] };
+    return null;
+  },
+  events() { const d = t2AudD(), len = d.len, last = d.items[d.items.length - 1]; return { intervals: [], bows: last && /bows/i.test(last.title) ? last.start + 4 : len - 3, leave: len + 20, end: len, out: len + T2_DAY.after * 60 }; },
+  fill(perf) { const f = 0.84 + 0.10 * vwaHash(mdaSeed(perf.key) + 29); return perf.matinee ? f + 0.03 : f; },
+  talk(t) { return t < 0 || t >= t2AudD().len ? 1 : 0; },
+  alive(t) {
+    const d = t2AudD(), C = MDA_SPEC.clap, out = { clap: 0, stand: 0 }; if (!d || t < 0 || t > d.len + 60) return out;
+    for (const it of d.items) if (it.kind === 'song') { const u = t - it.end; if (u > -C.song && u < C.after) out.clap = Math.max(out.clap, u < 0 ? Math.min(1, (u + C.song) / 0.6) : 0.8 * (1 - u / C.after)); }
+    const last = d.items[d.items.length - 1], B0 = last && /bows/i.test(last.title) ? last.start + 4 : d.len - 3, B1 = d.len + 20;   // the bows (its last item, "Bows: …"): on their feet, clapping, until they turn to go
+    if (t >= B0) { const v = Math.min(1, (t - B0) / C.rise) * Math.min(1, Math.max(0, B1 + C.tail - t) / C.fade); out.clap = Math.max(out.clap, v); out.stand = v; }
+    return out;
+  },
+  look() { return [HOUSE2.dx, HOUSE.deckY + 1.5, 3.5]; },
+  samplePerf() { const d = new Date(t2Ms()); d.setHours(19, 0, 0, 0); return mdaPerf(MDA.houses.t2, d.getTime() - 20 * 60000); },
+  sampleTimes(E) { return [['−25 min', -1500], ['−15 min', -900], ['−5 min', -300], ['−2 min', -120], ['10 min in', 600], ['the bows', E.bows + 20], ['the last song\'s end', E.end + 5], ['2 min after', E.end + 120], ['8 min after', E.end + 480]]; },
+});
+THEATRE2_API.audience = mdaApi('t2');
 
 /* ---------------------------------------------------------------- THE FOURTH HOUSE: CAROL MORSANI HALL
    Jack (2026-10-26), with the model: "can you put this theater into the game. it was created by cluade. can you go to every
