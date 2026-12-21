@@ -32339,9 +32339,11 @@ const BUILDING_API = {
    MIDTOWN.theatre2.day = { state, times, people (empty: the crews, cast and audience walking in are a later job), at(when) }. */
 const T2_DAY = { curtain: 19 * 60, matinee: 13 * 60, matineeDays: [0, 6], open: 30, after: 15, jump: 0.25, stall: 90, people: [] };
 const T2_LOAD = { after: 2.0, probe: 60 };                   // s of frames after ready before a load may start; s between looks for missing recordings
-const T2_CALLS = ['state', 'closing', 'dawn', 'train', 'trainOn', 'bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'elevatorBulb', 'toy', 'toysAll', 'toyMotion', 'toysBow', 'parcels', 'snow', 'flashlight'];
-const T2_STATES = ['open', 'night', 'lamp', 'caught', 'alive', 'bows'];
-const T2_NUM = new Set(['bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'toysAll', 'toysBow', 'parcels', 'toyMotion']);
+// the set module's calls (assets/pembertons/scenery.js: its api, as built on branch heist on 2026-12-21) — the stand-in has the same
+const T2_CALLS = ['state', 'closing', 'dawn', 'train', 'trainOn', 'bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'elevatorBulb', 'toyChest', 'toy', 'toysAll', 'toyMotion', 'toysBow', 'parcels', 'snow', 'flashlight', 'clock', 'gladysRibbon'];
+const T2_STATES = ['open', 'closing', 'night', 'lamp', 'caught', 'alive', 'dawn', 'bows', 'blackout'];   // its looks: setState(name, k)
+const T2_TOYS = ['dollshouse', 'train', 'star', 'robots', 'carousel', 'tree', 'shelves', 'chasers'], T2_MOTIONS = ['soldiers', 'jack', 'horse', 'carousel', 'dance'];
+const T2_NUM = new Set(['bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'toysAll', 'toysBow', 'parcels', 'toyMotion', 'toyChest', 'clock', 'gladysRibbon']);
 Object.assign(T2S, { loaded: false, loading: null, api: null, real: false, why: '', P: 0, playing: true, paused: false, hold: false, holdC: 0, holdOff: 0,
   off: 0, urcOff: NaN, day: '', wall: 0, prevPhase: null, prevGm: NaN, phase: null, sim: false, perf: null, applied: new Map(), dirty: true, since: 0, panelHidden: false,
   el: null, btn: null, note: null, uiAt: 0, ghost: null, loadMs: 0, visible: true });
@@ -32366,7 +32368,7 @@ function t2Compile(j) {
 }
 // ---- the stage at second t of the show (t < 0: the house open before it — the top's stage, the train running on)
 function t2Val(c) {   // a cue's target value on its channel
-  if (c.ch === 'state') return c.call === 'state' ? { name: String(c.args[0]), k: 1 } : { name: c.call, k: +c.args[0] };
+  if (c.ch === 'state') return c.call === 'state' ? { name: String(c.args[0]), k: +c.args[1] || 0 } : { name: c.call, k: +c.args[0] || 0 };
   if (c.call === 'toy') return !!c.args[1];
   if (c.call === 'toyMotion') return +c.args[1] || 0;
   if (c.call === 'flashlight') return { from: c.args[0], to: c.args[1], on: !!c.args[2] };
@@ -32386,8 +32388,10 @@ function t2StateAt(t, d = T2S.d) {
     if (f.to && typeof f.to.k === 'number' && f.from && f.from.name === f.to.name) return { name: f.to.name, k: f.from.k + (f.to.k - f.from.k) * u };
     return f.to;
   };
+  const rates = new Map();                                   // a toy motion with a rate (the dance): its phase runs with the show's second
   for (const c of d.cues) {
     if (c.T > tt) break;
+    if (c.call === 'toyMotion' && c.rate !== undefined) rates.set(c.ch, +c.rate || 0);
     if (c.ch === 'train') { const r = Math.max(0, +c.rate || 0); tr = { pos: trPos(tr, c.T), T: c.T, r0: trRate(tr, c.T), r1: r, fade: c.fade }; continue; }
     const prev = F.get(c.ch), cur = prev ? now(prev, c.T) : undefined, to = t2Val(c);
     let from = cur;
@@ -32395,24 +32399,33 @@ function t2StateAt(t, d = T2S.d) {
     if (from === undefined) from = to;
     F.set(c.ch, { from, to, T: c.T, fade: c.fade });
   }
-  for (const [ch, f] of F) S.set(ch, now(f, tt));
+  for (const [ch, f] of F) { const v = now(f, tt); S.set(ch, rates.has(ch) ? { phase: v > 0 ? +((tt * rates.get(ch)) % 1).toFixed(4) : 0, amp: v } : v); }
   S.set('train', { pos: trPos(tr, tt) + (t < 0 ? trRate(tr, 0) * t : 0), rate: trRate(tr, tt) });
   return S;
 }
 // ---- the stand-in set: every call the module will have, recorded (MIDTOWN.theatre2.show.api while the real one is not here)
 function t2Stub() {
-  const api = { stub: true, group: null, log: [], state: {}, calls: 0, states: T2_STATES.slice() };
+  const api = { stub: true, group: null, log: [], values: {}, calls: 0 };   // (values: what each call last set; state() is the look call)
   const rec = (k, args) => { api.calls++; api.log.push([k, ...args]); if (api.log.length > 200) api.log.shift(); };
-  for (const k of T2_CALLS) api[k] = (...a) => { rec(k, a); const key = k === 'toy' || k === 'toyMotion' ? `${k}:${a[0]}` : k === 'closing' || k === 'dawn' ? 'state' : k; api.state[key] = k === 'state' ? { name: a[0], k: 1 } : k === 'closing' || k === 'dawn' ? { name: k, k: a[0] } : k === 'toy' || k === 'toyMotion' ? a[1] : a.length > 1 ? a : a[0]; };
+  for (const k of T2_CALLS) api[k] = (...a) => { rec(k, a); const key = k === 'toy' || k === 'toyMotion' ? `${k}:${a[0]}` : k === 'closing' || k === 'dawn' ? 'state' : k; api.values[key] = k === 'state' ? { name: a[0], k: +a[1] || 0 } : k === 'closing' || k === 'dawn' ? { name: k, k: a[0] } : k === 'toy' ? a[1] : k === 'toyMotion' ? (a.length > 2 ? a.slice(1) : a[1]) : a.length > 1 ? a : a[0]; };
+  api.setState = (n, k) => api.state('' + n, k);
+  api.toyNames = T2_TOYS.slice(); api.toyMotions = T2_MOTIONS.slice(); api.lookNames = T2_STATES.slice(); api.places = null;
   api.tick = () => {};
   return api;
 }
 // one call to the set (the module's own names; a state by setState / state / its own method, whichever the module has)
 function t2Call(api, call, args) {
-  if (call === 'state') { const n = args[0]; if (typeof api.setState === 'function' && !api.stub) return api.setState(n); if (typeof api.state === 'function') return api.state(n); if (typeof api[n] === 'function') return api[n](); return; }
+  if (call === 'state') { const [n, k] = args; if (typeof api.setState === 'function') return api.setState(n, k); if (typeof api.state === 'function') return api.state(n, k); if (typeof api[n] === 'function') return api[n](k); return; }
   if (call === 'closing' || call === 'dawn') { if (typeof api[call] === 'function') return api[call](args[0]); if (typeof api.setState === 'function') return api.setState(call, args[0]); return; }
   if (call === 'trainOn') { if (typeof api.trainOn === 'function') return api.trainOn(args[0]); if ('trainOn' in api) api.trainOn = !!args[0]; return; }
+  if (call === 'flashlight' && api.places) return api.flashlight(t2Place(api, args[0], 1.35), t2Place(api, args[1], 1.0), args[2]);   // (the module's beam takes world points: the names are its own places)
   if (typeof api[call] === 'function') return api[call](...args);
+}
+// a place of the set by name, 'name@dy' lifting it dy m off its floor (default: a hand's or a body's height) → world [x, y, z] or null
+function t2Place(api, s, dy) {
+  if (Array.isArray(s)) return s;
+  const [n, h] = String(s).split('@'), p = api.places && api.places[n];
+  return p ? [p.x, p.y + (h !== undefined ? +h : dy), p.z] : null;
 }
 function t2Same(a, b) { if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-4; return JSON.stringify(a) === JSON.stringify(b); }
 // the stage at t onto the set: only the channels whose value changed since the last apply (force: all)
@@ -32424,9 +32437,9 @@ function t2Apply(api, S, applied, force) {
       const was = applied.get('train');
       if (force || !was || !t2Same(was.pos % 1, v.pos % 1)) t2Call(api, 'train', [((v.pos % 1) + 1) % 1]);
       if (force || !was || (was.rate > 0) !== (v.rate > 0)) t2Call(api, 'trainOn', [v.rate > 0]);
-    } else if (ch === 'state') t2Call(api, v.name === 'closing' || v.name === 'dawn' ? v.name : 'state', v.name === 'closing' || v.name === 'dawn' ? [v.k] : [v.name]);
+    } else if (ch === 'state') t2Call(api, 'state', [v.name, v.k]);
     else if (ch.startsWith('toy:')) t2Call(api, 'toy', [ch.slice(4), v]);
-    else if (ch.startsWith('motion:')) t2Call(api, 'toyMotion', [ch.slice(7), v]);
+    else if (ch.startsWith('motion:')) t2Call(api, 'toyMotion', v && typeof v === 'object' ? [ch.slice(7), v.phase, v.amp] : [ch.slice(7), v]);
     else if (ch === 'flashlight') t2Call(api, 'flashlight', [v.from, v.to, v.on]);
     else t2Call(api, ch, Array.isArray(v) ? v : [v]);
     applied.set(ch, v && typeof v === 'object' ? Object.assign(Array.isArray(v) ? [] : {}, v) : v); n++;
@@ -32587,23 +32600,26 @@ function t2Load() {
     const t0 = performance.now(); t2NoteSet(`Loading Theatre 2…`);
     await T2_FILE; if (!T2S.d) T2S.d = t2Compile(T2S.raw);
     let api = null, why = '';
-    const url = THEATRE2.scenery;
+    const url = THEATRE2.scenery, step = k => { T2S.steps[k] = Math.round(performance.now() - t0); };
+    T2S.steps = {};
     if (!url) why = 'none named';
     else if (!(await t2Exists(url))) why = 'not in this copy of the game yet';
-    else if (!(await t2Script(url))) why = 'would not load';
-    else if (!window.PEMBERTONS_SCENERY || typeof window.PEMBERTONS_SCENERY.build !== 'function') why = 'loaded, but it built no PEMBERTONS_SCENERY';
+    else if ((step('looked'), !(await t2Script(url)))) why = 'would not load';
+    else if ((step('script'), !window.PEMBERTONS_SCENERY || typeof window.PEMBERTONS_SCENERY.build !== 'function')) why = 'loaded, but it built no PEMBERTONS_SCENERY';
     else try { api = window.PEMBERTONS_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), renderer, base: url.slice(0, url.lastIndexOf('/') + 1), realLights: 0 }); } catch (e) { why = `its build failed (${e && e.message || e})`; console.warn('theatre 2: the set —', e); api = null; }
+    step('built');
     if (api && api.group) {
-      api.group.position.set(HOUSE2.dx, HOUSE.deckY, HOUSE.archZ); api.group.name = `Theatre 2: ${THEATRE2.name} set`; api.group.userData.house = 2;
+      if (api.group.position.lengthSq() < 1e-9) api.group.position.set(...(api.STAGE && api.STAGE.toWorld || [HOUSE2.dx, HOUSE.deckY, HOUSE.glbArchZ]));   // (the module seats its own group: Theatre 2's stage frame, world 20, 0.80, 2.30)
+      api.group.name = `Theatre 2: ${THEATRE2.name} set`; api.group.userData.house = 2;
       scene.add(api.group); T2S.real = true;
       if (Array.isArray(api.warnings) && api.warnings.length) console.info(`theatre 2: the set's notes — ${api.warnings.slice(0, 4).join('; ')}`);
     } else { api = t2Stub(); T2S.real = false; console.info(`theatre 2: the set module (${url}) ${why} — a stand-in records the cues and shows nothing`); }
     T2S.why = why; T2S.api = api; T2S.applied = new Map(); T2S.dirty = true;
-    await t2Probe();
     T2S.loaded = true; T2S.loadMs = performance.now() - t0;
+    t2Probe().then(() => { step('recordings'); T2S.dirty = true; });   // (the recordings looked for behind it: the stage lands now, the sound when they are found)
     t2Lights(T2S.phase);
     t2NoteSet(''); requestRender();
-    console.info(`theatre 2: ${THEATRE2.name} loaded in ${T2S.loadMs.toFixed(0)} ms (${T2S.real ? 'the set' : 'the stand-in'}, ${T2A.here} recordings) — landed at ${t2StateLine()}`);
+    console.info(`theatre 2: ${THEATRE2.name} loaded in ${T2S.loadMs.toFixed(0)} ms (${T2S.real ? 'the set' : 'the stand-in'}) — landed at ${t2StateLine()}`);
     return true;
   })().catch(e => { console.warn('theatre 2: loading failed —', e); t2NoteSet(''); T2S.loading = null; return false; });
 }
@@ -32663,7 +32679,7 @@ function t2Panel(auto, force) {
 function t2PanelBuild() {
   if (!T2S.d) T2S.d = t2Compile(T2S.raw);
   const css = document.createElement('style');
-  css.textContent = `#t2p { position: absolute; top: 12px; right: 12px; width: 320px; max-height: calc(100% - 64px); overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; font-size: 12px; z-index: 5; }
+  css.textContent = `#t2p { position: absolute; bottom: 52px; right: 12px; width: 320px; max-height: calc(100% - 120px); overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; font-size: 12px; z-index: 5; }
 #t2p .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } #t2p button { padding: 4px 8px; font-size: 12px; } #t2p .head { display: flex; justify-content: space-between; align-items: center; } #t2p .head b { font-size: 13px; }
 #t2p .st { font: 11px var(--mono); white-space: pre-wrap; } #t2p .note { color: var(--muted); font-size: 11px; } #t2p input[type=range] { width: 100%; }
 #t2p .ro { display: grid; gap: 2px; } #t2p .ro button { text-align: left; display: flex; justify-content: space-between; gap: 6px; } #t2p .ro button[aria-current="true"] { border-color: var(--accent); color: var(--accent); }
@@ -32719,17 +32735,19 @@ function t2Check() {
   if (Number.isFinite(+raw.seconds) && Math.abs(+raw.seconds - d.len) > 0.05) fails.push(`seconds ${raw.seconds} ≠ the items' ${d.len.toFixed(1)}`);
   for (const b of d.bad) fails.push(`cue ${b.n}: ${b.bad}`);
   const api = T2S.loaded ? T2S.api : t2Stub();
-  const states = Array.isArray(api.states) && api.states.length ? api.states : T2_STATES;
-  const toyNames = Array.isArray(api.toys) ? api.toys : null;
+  const states = Array.isArray(api.lookNames) && api.lookNames.length ? api.lookNames : T2_STATES;
+  const toyNames = Array.isArray(api.toyNames) ? api.toyNames : null, motions = Array.isArray(api.toyMotions) ? api.toyMotions.map(m => String(m).split(/[\s(]/)[0]) : null;
   for (const c of d.cues) {
     const where = `cue ${c.n} (${c.item} ${c.at} s, ${c.call})`;
     if (!T2_CALLS.includes(c.call)) { fails.push(`${where}: no such call`); continue; }
     const has = c.call === 'state' ? (typeof api.setState === 'function' || typeof api.state === 'function' || states.every(n => typeof api[n] === 'function')) : c.call === 'train' ? typeof api.train === 'function' : (typeof api[c.call] === 'function' || (c.call === 'closing' || c.call === 'dawn') && typeof api.setState === 'function');
     if (!has) fails.push(`${where}: the set has no ${c.call}`);
-    if (c.call === 'state' && !states.includes(String(c.args[0]))) fails.push(`${where}: no state ${c.args[0]}`);
+    if (c.call === 'state' && !states.includes(String(c.args[0]))) fails.push(`${where}: no state (look) ${c.args[0]}`);
     if ((c.call === 'closing' || c.call === 'dawn') && !(c.args[0] >= 0 && c.args[0] <= 1)) fails.push(`${where}: k ${c.args[0]}`);
     if (c.call === 'train' && !(Number.isFinite(+c.rate) && +c.rate >= 0)) fails.push(`${where}: rate ${c.rate}`);
-    if ((c.call === 'toy' || c.call === 'toyMotion') && (typeof c.args[0] !== 'string' || toyNames && !toyNames.includes(c.args[0]))) fails.push(`${where}: toy ${c.args[0]}`);
+    if (c.call === 'toy' && (typeof c.args[0] !== 'string' || toyNames && !toyNames.includes(c.args[0]))) fails.push(`${where}: no toy lamp ${c.args[0]}`);
+    if (c.call === 'toyMotion' && (typeof c.args[0] !== 'string' || motions && !motions.includes(c.args[0]))) fails.push(`${where}: no toy motion ${c.args[0]}`);
+    if (c.call === 'flashlight' && api.places) for (const n of c.args.slice(0, 2)) if (!t2Place(api, n, 0)) fails.push(`${where}: no place ${n} in the set`);
     if (T2_NUM.has(c.call) && c.call !== 'toyMotion' && !Number.isFinite(+c.args[0])) fails.push(`${where}: value ${c.args[0]}`);
     if (c.call === 'flashlight' && c.args.length !== 3) fails.push(`${where}: flashlight(from, to, on)`);
     const it = d.ids.get(c.item); if (Math.abs(c.at) > it.seconds) fails.push(`${where}: at ${c.at} is outside the item (${it.seconds} s)`);
@@ -32745,8 +32763,8 @@ function t2Check() {
     for (; t < T; t = Math.min(T, t + 1 / 30 + rand() * 0.4)) t2Apply(B, t2StateAt(t, d), Bap, false);
     t2Apply(B, t2StateAt(T, d), Bap, false);
     const A = t2Stub(); t2Apply(A, t2StateAt(T, d), new Map(), true);
-    const keys = new Set([...Object.keys(A.state), ...Object.keys(B.state)]);
-    for (const k of keys) { const a = A.state[k], b = B.state[k];
+    const keys = new Set([...Object.keys(A.values), ...Object.keys(B.values)]);
+    for (const k of keys) { const a = A.values[k], b = B.values[k];
       const diff = typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) : JSON.stringify(a) === JSON.stringify(b) ? 0 : a && b && typeof a.k === 'number' && a.name === b.name ? Math.abs(a.k - b.k) : 1;
       if (diff > worst) worst = diff;
       if (diff > 1e-3) { fails.push(`seek-equivalence at ${T} s: ${k} seeked ${JSON.stringify(a)}, played ${JSON.stringify(b)}`); break; } }
@@ -32802,7 +32820,11 @@ const T2_DAY_API = {
   spec: T2_DAY,
 };
 // the hooks: the frame (THE BUILDING first: every sound this frame reads its levels), the header's button, MIDTOWN
-{ const lxPanelTickT2 = lxPanelTick; lxPanelTick = dt => { bldTick(dt); const a = lxPanelTickT2(dt); let b = false; try { b = t2Tick(dt); } catch (e) { if (!T2S.failed) { T2S.failed = true; console.error('theatre 2: its evening failed —', e); } } return a || b; }; }
+{ const lxPanelTickT2 = lxPanelTick; lxPanelTick = dt => {
+  const t0 = performance.now(); bldTick(dt); const t1 = performance.now();
+  const a = lxPanelTickT2(dt); const t2 = performance.now(); let b = false; try { b = t2Tick(dt); } catch (e) { if (!T2S.failed) { T2S.failed = true; console.error('theatre 2: its evening failed —', e); } }
+  const ms = (t1 - t0) + (performance.now() - t2); T2S.ms = T2S.ms === undefined ? ms : T2S.ms * 0.98 + ms * 0.02; T2S.msMax = Math.max(T2S.msMax || 0, ms);   // (what THE BUILDING and THEATRE 2'S EVENING cost a frame: MIDTOWN.theatre2.show.spec.ms)
+  return a || b; }; }
 if (THEATRE2 && THEATRE2.show) T2_FILE.then(() => {
   if (!T2S.ok) return;
   const b = T2S.btn = document.createElement('button'); b.id = 't2-toggle'; b.textContent = THEATRE2.short || THEATRE2.name; b.setAttribute('aria-pressed', 'false');

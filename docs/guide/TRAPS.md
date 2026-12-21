@@ -2876,3 +2876,20 @@ include the place a failure would show — the corridor behind the house, not on
   while it holds. And what is kept for a reload is the offset from before the hold, so a reload lands where the evening would be.
 - **Test a clock change with the clock injected, not by waiting**: `?clock=2026-12-21T23:59:40` on load, or
   `MIDTOWN.vanWezel.day.realNow('23:59:40')`; it runs on at 1× from there, so midnight comes in 20 real seconds.
+
+## From Theatre 2's evening (2026-12-21; the owner: "you can only hear the music of the theater your in", "if your not i that theater it doesnt actually load anything")
+
+- **python's http.server answers the site's root with `index.html`, not a folder listing.** A probe that walks down from `./`
+  to find out whether a folder exists (so it never requests a missing file, which Chrome logs as a 404 error) reads the page's own
+  HTML and finds no `href="assets/"`: every recording looked absent. Start the walk at a folder that is known to be there
+  (`assets/`); `uclProbe` starts at `assets/audio/` for the same reason.
+- **A second clock must follow the shared skip's JUMPS, not the offset.** URC.off drifts every frame while the Van Wezel's curtain
+  holds for his GO (it falls behind real time) and while its day runs faster than 1×; Theatre 2's clock copying URC.off would have
+  slid its own show backwards while The Understudy waited at places. Theatre 2 keeps its own offset and adds only a change over
+  `T2_DAY.jump` min in one frame (a skip, Back to real time, real midnight).
+- **A switch whose default stops being `null` changes what `?theatre2=none` meant.** It used to work because `'none'` was not a
+  key and fell through to the default, which was null. With a default production it fell through to that production. The lookup
+  names `'none'` explicitly now; any new `?x=none` switch needs the same.
+- **Starting the show yourself is not "the curtain reached".** The hold rule (present at the curtain → hold for Play) watches for
+  the phase going from the house open to the show; Play or a seek from the house-open phase makes exactly that step, and held the
+  show he had just started. Mark his own start (`prevPhase = 'show'`) before the next frame looks.
