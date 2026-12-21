@@ -9696,7 +9696,7 @@ function danceApply(a, p, g) {
   // each move on its own before the two are blended, so a change of move hands one planted foot to the next without a pop
   const sp = p.spAvg ?? (p.speed || 0);                       // (her pace over the last third of a second, undSpeedAvg: a hard stop from a run brought a limbo's knees in within two frames)
   const go = UND_CLIPS.on ? actSmooth((sp - UND_CLIPS.legsGo[0]) / (UND_CLIPS.legsGo[1] - UND_CLIPS.legsGo[0])) : 0;
-  const plantable = e => UND_CLIPS.on && !e.walk && !e.def.seat && !e.lift && !e.mate;   // (a pair's move is placed from her partner at each moment: its track would depend on when it was first met)
+  const plantable = e => UND_CLIPS.on && !e.walk && !e.def.seat && !e.lift;
   if (plantable(cur)) dancePlant(DV_B, 1 - go, danceFeetTrack(cur, o), T);
   let w = cur.bin > 0 ? actSmooth((T - cur.T0) / cur.bin) : 1;
   // THE UNDERSTUDY: a walk-cycle entry gives only her upper body (the legs stay the walk's, whose phase is the distance walked: no
@@ -9731,10 +9731,13 @@ function danceFeetTrack(e, o) {
   const t0 = e.T0, n = Math.max(2, Math.ceil((e.T1 + (e.bout || 0) - t0) * 30) + 1), R = lifeRest();
   const pin = { L: new Float32Array(n * 3), R: new Float32Array(n * 3) }, rot = { L: new Float32Array(n * 4), R: new Float32Array(n * 4) }, wt = { L: new Float32Array(n), R: new Float32Array(n) };
   const raw = { L: new Float32Array(n * 3), R: new Float32Array(n * 3) }, rq = { L: new Float32Array(n * 4), R: new Float32Array(n * 4) }, dn = { L: new Uint8Array(n), R: new Uint8Array(n) };
+  const p0 = o.p;
   for (let i = 0; i < n; i++) {
+    if (e.mate && o.a && o.a.c) o.p = actPose(o.a, t0 + i / 30);   // (a pair's move reads where she is: her own pose at that moment, not now's)
     danceEval(e, t0 + i / 30, o, DPL_V);
     for (const sd of ['L', 'R']) { const r = dancePlantAnkle(DPL_V, sd); r.a.toArray(raw[sd], i * 3); r.qn.toArray(rq[sd], i * 4); dn[sd][i] = r.down > 0.5 ? 1 : 0; }
   }
+  o.p = p0;
   const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion();
   for (const sd of ['L', 'R']) {
     const D = dn[sd], A = raw[sd], Q = rq[sd], P = pin[sd], W = wt[sd], RQ = rot[sd], restY = R['ank' + sd].y;
@@ -10114,6 +10117,7 @@ function undAvoid() {
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
     const A = L[i].obj.position, B = L[j].obj.position, dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
     if (d >= UND_AVOID || d < 1e-4 || Math.abs(B.y - A.y) > 0.5 || paired(L[i], L[j])) continue;
+    const lp = U2.linkPair; if (lp && UND_CLIPS.on && lp.includes(L[i].id) && lp.includes(L[j].id)) continue;   // (dancing in a hold: never pushed apart)
     const k = (UND_AVOID - d) / 2 / d, pa = uavP.get(L[i]) || [0, 0], pb = uavP.get(L[j]) || [0, 0];
     pa[0] -= dx * k; pa[1] -= dz * k; pb[0] += dx * k; pb[1] += dz * k; uavP.set(L[i], pa); uavP.set(L[j], pb); n++;
   }
@@ -10224,6 +10228,7 @@ function undFootLocks(p, T, poseAt, tMin = -Infinity) {
 // D: the tango's links (after every body is posed): the follow placed and turned from the lead
 const UND_PIVOT = { r: 0.16 };                                // m of steps a radian of turning on the spot (her promenade pivot)
 function undPartner(T) {
+  U2.linkPair = null;                                          // (THE STAGE'S CLIPS: the pair in a link, for undAvoid — at a link's start it pushed the lead 0.3 m in a frame away from the follow being brought to him)
   if (!U2.links || !SHW.d) return;
   const tr = undTrackAt(T), item = undItemOf(tr), P = item && U2.links[item]; if (!P || !Array.isArray(P.links)) return;
   const L = P.links, t = T - tr.start, i = L.findIndex(l => t >= l.from && t <= l.to); if (i < 0) return;
@@ -10235,15 +10240,24 @@ function undPartner(T) {
   const face = (o, x, z) => o.orbit ? Math.atan2(lp.x - x, lp.z - z) : ly + (+o.yaw || 0) * Math.PI / 180;
   const o1 = l.offset || { x: 0, z: 0.4, yaw: 180 }, o0 = pr ? pr.offset || o1 : o1;
   const a1 = place(o1), a0 = place(o0), x = a0[0] + (a1[0] - a0[0]) * f, z = a0[1] + (a1[1] - a0[1]) * f;
+  const ox = fp.x, oz = fp.z;
   fp.x += (x - fp.x) * k; fp.z += (z - fp.z) * k;
   const yaw = actYawLerp(face(o0, fp.x, fp.z), face(o1, fp.x, fp.z), f);
   F.obj.rotation.y = actYawLerp(F.obj.rotation.y, yaw, k);
-  U2.linked = `${l.frame} ${l.lead}→${l.follow}`;
+  U2.linked = `${l.frame} ${l.lead}→${l.follow}`; U2.linkPair = [l.lead, l.follow];
   // her steps from the PAIR's travel (code review: placed from him, she walked her own path's steps — in promenade her legs could
   // step the wrong way, or step standing still). In PROMENADE (facing his way: not closed, where she faces him and goes back, nor a
   // giro, o.orbit, where she circles on her own feet) she takes his speed and his stride, her phase where hers was as the link took
   // her (its start, or the moment its fade-in passed half): a pure function of T, so seek-equivalent
   const fP = F.obj.userData.pose, lP = Ld.obj.userData.pose, prom = !o1.orbit && Math.abs(THREE.MathUtils.euclideanModulo((+o1.yaw || 0) + 180, 360) - 180) < 90;
+  // THE STAGE'S CLIPS: brought into (or let out of) the hold she walks there — slid there, her feet skated up to 30 m/s at link
+  // starts. Her steps from the distance the blend moves her (pure in t: the blend's own curve)
+  const D = Math.hypot(x - ox, z - oz);
+  if (UND_CLIPS.on && k < 1 && D > 0.02 && !(prom && k >= 0.5) && fP && RIG.parts && F.obj.userData.body.userData.parts) {
+    const kAt = tt => Math.min(pr ? 1 : actSmooth((tt - l.from) / 0.4), nx ? 1 : actSmooth((l.to - tt) / 0.4)), dk = Math.abs(kAt(t + 0.02) - kAt(t - 0.02)) / 0.04;
+    fP.speed = Math.max(fP.speed || 0, D * dk); fP.dist = (fP.dist || 0) + D * (pr ? 1 - k : k); fP.x = fp.x; fP.z = fp.z; fP.yaw = F.obj.rotation.y; fP.lockL = fP.lockR = null; fP.spAvg = fP.speed;
+    actLimbs(F, fP, F.obj, T);
+  }
   if (fP && lP && prom && k >= 0.5 && RIG.parts && F.obj.userData.body.userData.parts) {
     // her own placed path walked from T0 in 0.1 s steps (beside him she covers more ground than he does on a turn: his distance
     // left her feet skating), her speed over the last step
