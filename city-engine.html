@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City engine — test page (stand-in city)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- THE CITY ENGINE'S TEST PAGE (2026-12-22). Not the game: the engine (assets/city/engine.js) streaming the whole approved
+     map with STAND-IN content (seeded massing per lot by zone and height band, flat roads and water), so it can be tested at
+     full city scale before the section helpers build the real thing. docs/city-engine.md is the design and the plan.
+     Keys: 1 walk, 2 drive, 3 fly · WASD / arrows · mouse drag looks · Shift runs · M the fast-travel map · T the time.
+     Console: CITY_ENGINE (engine, check(), tour('drive'|'walk'), simulate(min), pose({...}), settle()). -->
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0c0f; overflow: hidden; font: 13px "Segoe UI", system-ui, sans-serif; color: #f3e6cc; }
+  canvas#c { display: block; width: 100vw; height: 100vh; }
+  .panel { position: fixed; background: rgba(20, 17, 24, 0.82); border: 1px solid rgba(243, 230, 204, 0.18); border-radius: 10px; padding: 8px 10px; }
+  #ui { left: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; max-width: 520px; }
+  #ui .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  #ui .row > span { color: #b9a98f; width: 46px; }
+  button { font: inherit; border: 1px solid #5a4e45; background: #2a2430; color: #f3e6cc; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  button:hover { background: #3b3340; } button.on { background: #e2b14a; color: #1d1a16; border-color: #e2b14a; }
+  #ro { right: 10px; top: 10px; width: 270px; font: 12px ui-monospace, Consolas, monospace; white-space: pre; line-height: 1.45; }
+  #hint { left: 50%; bottom: 12px; transform: translateX(-50%); color: #b9a98f; font-size: 12px; }
+  #graph { position: fixed; left: 10px; bottom: 44px; width: 760px; height: 250px; display: none; background: rgba(250, 246, 237, 0.96); border-radius: 10px; }
+  #check { position: fixed; left: 50%; top: 8vh; transform: translateX(-50%); width: min(900px, 92vw); max-height: 80vh; overflow: auto; display: none; background: rgba(250,246,237,.97); color: #2f2a24; border-radius: 10px; padding: 12px 16px; font: 13px "Segoe UI", sans-serif; }
+  #check table { border-collapse: collapse; width: 100%; } #check td { border-bottom: 1px solid #ddd2bf; padding: 4px 6px; vertical-align: top; }
+  .pass { color: #1f7a33; font-weight: 700; } .fail { color: #b3261e; font-weight: 700; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui" class="panel">
+  <div class="row"><b style="font-size:14px">City engine</b>&nbsp;<small style="color:#b9a98f">stand-in city · not the game</small></div>
+  <div class="row"><span>Move</span><button data-mode="walk">1 Walk</button><button data-mode="drive">2 Drive</button><button data-mode="fly">3 Fly</button>
+    <button data-cruise="13.41">30 mph</button><button data-cruise="31.29">70 mph</button><button id="mapbtn">M Map</button></div>
+  <div class="row"><span>Time</span><button data-time="12:00">Noon</button><button data-time="16:50">Golden</button><button data-time="18:25">Dusk</button><button data-time="21:00">9 pm</button><button data-time="02:00">2 am</button><button id="fast">Fast clock</button></div>
+  <div class="row"><span>Tests</span><button data-tour="drive">Drive tour</button><button data-tour="walk">Walk tour</button><button id="chk">Check</button><button id="gr">Graph</button></div>
+</div>
+<div id="ro" class="panel">loading…</div>
+<div id="hint" class="panel">Drag to look · WASD to move · Shift faster · M map · 1 / 2 / 3 walk, drive, fly</div>
+<canvas id="graph"></canvas>
+<div id="check"></div>
+<script type="module">
+import * as THREE from 'three';
+import { createCityEngine, loadCityData, CITY, LV, centroidOf } from './assets/city/engine.js';
+import { createTravelMap, createTravelCard } from './assets/city/travel-map.js';
+
+const Q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // as midtown.html
+const camera = new THREE.PerspectiveCamera(65, 1, 0.1, CITY.split);
+camera.rotation.order = 'YXZ';
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const card = createTravelCard();
+card.show('Building the city…', 'The map, the stand-in lots, the ground');
+const { map, index } = await loadCityData('assets/city/');
+// THE BUILDING KIT (assets/city/segments.js): section buildings near the camera are drawn by it, in its shared pool
+let KIT = null, kit = null;
+if (Q.get('kit') !== '0') {
+  card.set(0.02, 'Painting the building kit’s atlas');
+  KIT = await import('./assets/city/segments.js'); KIT.materials(); KIT.setGround(CITY.datum);
+  const pool = KIT.pool(); kit = { pool, makePool: KIT.pool, batch: KIT.batch, planBuilding: KIT.planBuilding, segmentGeometry: KIT.segmentGeometry, setNight: KIT.setNight, UNI: KIT.UNI };
+  // "before" switches, for measuring: ?kitsplit=0 (whole towers at full detail), ?kitpools=global (one shared pool), ?kitbudget=0
+  if (Q.get('kitsplit') === '0') CITY.kitSplitH = 0;
+  if (Q.get('kitpools') === 'global') CITY.kitPerTile = false;
+  if (Q.get('kitbudget') === '0') CITY.kitTriBudget = Infinity;
+}
+const SECTIONS = Q.get('sections') ? Q.get('sections').split(',').map(s => 'assets/city/sections/' + s + '.json') : Q.get('sample') === '0' ? [] : ['assets/city/sections/sample.json'];
+const E = createCityEngine({ map, index, renderer, sections: SECTIONS, pageStandIns: true, kit });
+if (kit) E.main.add(kit.pool.group);
+if (kit) {   // compile the kit's programs now, behind the card (a first draw compiling them was a 400 ms hitch)
+  const probe = KIT.planBuilding({ style: 'tenement', w: 3, d: 3, storeys: 5, seed: 1 }), h = kit.pool.add(probe, 0, 0, 0, -500); kit.pool.flush();
+  const bx = KIT.batch(); bx.add(probe, 0, 0, 0); const bm = bx.buildBoxes(false); bm.position.y = -500; E.main.add(bm);
+  await renderer.compileAsync(E.main, camera); kit.pool.remove(h); kit.pool.flush(); E.main.remove(bm); bm.geometry.dispose();
+  // and plan one building of every style once: a style's first plan builds its generators (one took 35 ms mid-drive)
+  for (const st of ['tenement', 'brownstone', 'castiron', 'prewar', 'deco', 'glass', 'theatre', 'medrev', 'modern', 'strip', 'condo', 'civic', 'industrial']) { try { KIT.planBuilding({ style: st, w: 6, d: 6, storeys: 30, seed: 7 }); } catch (e) {} }
+}
+{ const g = E.init(); let r, n = 0; for (;;) { const t = performance.now(); do { r = g.next(); n++; } while (!r.done && performance.now() - t < 40); card.set(Math.min(0.5, n / 260), r.value || ''); if (r.done) break; await new Promise(res => requestAnimationFrame(res)); } }
+
+// ---- the clock (the game's own would drive this: MIDTOWN.clock)
+const clock = { d: new Date(2026, 11, 22, 12, 0), rate: 0 };
+function setTime(s) { const [h, m] = s.split(':').map(Number); clock.d = new Date(2026, 11, 22, h, m); E.setTime(clock.d); document.querySelectorAll('[data-time]').forEach(b => b.classList.toggle('on', b.dataset.time === s)); }
+setTime(Q.get('time') || '12:00');
+
+// ---- the player: walk (collision + ground height from the engine), drive (a simple car), fly
+const P = { mode: Q.get('mode') || 'walk', pos: new THREE.Vector3(), yaw: 0, pitch: 0, speed: 0, cruise: 0, keys: {} };
+const EYE = { walk: 1.6, drive: 1.25, fly: 0 };
+function place(x, z, yaw = null) { const h = E.heightAt(x, z, undefined); P.pos.set(x, h.y + (P.mode === 'fly' ? 40 : EYE[P.mode]), z); if (yaw !== null) P.yaw = yaw; P.speed = 0; }
+function setMode(m) { P.mode = m; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); if (m !== 'fly') { const h = E.heightAt(P.pos.x, P.pos.z, P.pos.y); P.pos.y = h.y + EYE[m]; } }
+const startPlace = E.places.find(p => p.id === 'door-midtown');
+place(startPlace.at[0], startPlace.at[1] + 0, Math.PI + 0.28); setMode(P.mode);
+if (Q.get('at')) { const [x, z] = Q.get('at').split(',').map(Number); place(x, z); }
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return; P.keys[e.code] = true;
+  if (e.code === 'Digit1') setMode('walk'); if (e.code === 'Digit2') setMode('drive'); if (e.code === 'Digit3') setMode('fly');
+  if (e.code === 'KeyM') tmap.toggle();
+});
+addEventListener('keyup', e => { P.keys[e.code] = false; });
+let drag = null; const cv = document.getElementById('c');
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: P.yaw, pitch: P.pitch }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; P.yaw = drag.yaw - (e.clientX - drag.x) * 0.004; P.pitch = Math.max(-1.4, Math.min(1.4, drag.pitch - (e.clientY - drag.y) * 0.004)); });
+cv.addEventListener('pointerup', () => { drag = null; });
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('[data-time]').forEach(b => b.onclick = () => setTime(b.dataset.time));
+document.querySelectorAll('[data-cruise]').forEach(b => b.onclick = () => { setMode('drive'); P.cruise = +b.dataset.cruise; });
+document.getElementById('fast').onclick = e => { clock.rate = clock.rate ? 0 : 120; e.target.classList.toggle('on', !!clock.rate); };
+function movePlayer(dt) {
+  const k = P.keys, f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), s = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), turn = (k.ArrowLeft ? 1 : 0) - (k.ArrowRight ? 1 : 0);
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+  if (P.mode === 'fly') { const v = (k.ShiftLeft ? 300 : 60) * dt; P.pos.x += (fx * f + rx * s) * v; P.pos.z += (fz * f + rz * s) * v; P.pos.y = Math.max(2, P.pos.y + ((k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0)) * v); P.yaw += turn * dt; return; }
+  if (P.mode === 'walk') {
+    P.yaw += turn * dt * 1.6;
+    const v = (k.ShiftLeft ? 6.4 : 3.1) * dt, dx = (fx * f + rx * s) * v, dz = (fz * f + rz * s) * v;   // the page's WALK.walk / WALK.run
+    const feet = P.pos.y - EYE.walk, m = E.moveCircle(P.pos.x, P.pos.z, dx, dz, 0.25, feet + 0.4, 1.35);
+    P.pos.x = m.x; P.pos.z = m.z; P.pos.y = E.heightAt(P.pos.x, P.pos.z, feet + 0.5).y + EYE.walk; return;
+  }
+  // drive: throttle, brake, steering at speed; cruise holds a speed
+  if (f) P.cruise = 0;
+  const target = P.cruise || (f > 0 ? 40 : f < 0 ? -6 : 0);
+  P.speed += Math.max(-8 * dt, Math.min(3.5 * dt, target - P.speed)) * (f || P.cruise ? 1 : 0.6);
+  P.yaw += (turn - s * 0) * dt * Math.min(1, Math.abs(P.speed) / 6) * 0.9 + (k.KeyA ? 1 : k.KeyD ? -1 : 0) * dt * Math.min(1, Math.abs(P.speed) / 6) * 0.9;
+  const feet = P.pos.y - EYE.drive, m = E.moveCircle(P.pos.x, P.pos.z, fx * P.speed * dt, fz * P.speed * dt, 1.0, feet + 0.5, 1.2);
+  if (m.blocked) P.speed *= 0.5;
+  P.pos.x = m.x; P.pos.z = m.z; P.pos.y = E.heightAt(P.pos.x, P.pos.z, feet + 0.8).y + EYE.drive;
+}
+
+// ---- the fast-travel map and its card
+const tmap = createTravelMap({ map, index, engine: E, reveal: Q.get('reveal') || 'all', freeTravel: true, onTravel: p => travel(p) });
+document.getElementById('mapbtn').onclick = () => tmap.toggle();
+let travelling = null;
+function travel(p) { card.show('Going to ' + p.name + '…', 'Loading what is round it'); E.travel(p); travelling = p; }
+function travelTick() {
+  const S = E.travelState; if (!S) return;
+  card.set(S.progress, Math.round(S.progress * 100) + '%');
+  if (S.done) { const L = S.landed; place(L.x, L.z, S.facing ?? P.yaw); P.pos.y = L.y + (P.mode === 'fly' ? 40 : EYE[P.mode]); E.travelEnd(); card.hide(); travelling = null; LAST_TRAVEL = { place: S.place, landed: L, s: S.t }; }
+}
+let LAST_TRAVEL = null;
+
+// ---- frame records (real requestAnimationFrame intervals), the readout, the tours
+const FR = { last: performance.now(), log: [], rec: null };
+const ro = document.getElementById('ro');
+function readout(dtReal) {
+  const r = E.readout(), worst = FR.log.reduce((m, f) => Math.max(m, f[1]), 0), avg = FR.log.length ? FR.log.reduce((a, f) => a + f[1], 0) / FR.log.length : 0;
+  const mph = P.mode === 'drive' ? '  ' + (Math.abs(P.speed) * 2.237).toFixed(0) + ' mph' : '';
+  const hh = clock.d.getHours(), mm = String(clock.d.getMinutes()).padStart(2, '0');
+  ro.textContent = `${P.mode}${mph}   ${(hh % 12) || 12}:${mm} ${hh < 12 ? 'am' : 'pm'}
+at   ${P.pos.x.toFixed(0)}, ${P.pos.z.toFixed(0)}  y ${P.pos.y.toFixed(1)}
+tiles near ${r.near}  mid ${r.mid}
+far 1 km ${r.far}  horizon ${r.horizon}
+collision ${r.collision}  queue ${r.queue}
+rings ${r.radii ? r.radii.near.toFixed(0) + ' / ' + r.radii.mid.toFixed(0) + ' / ' + r.radii.far.toFixed(0) : ''} ×${r.scale}
+split ${r.split} m
+triangles ${(r.tris / 1000).toFixed(0)}k  calls ${r.calls}
+memory ~${r.memMB.toFixed(0)} MB (cap ${CITY.memCapMB})
+frame ${(avg * 1000).toFixed(1)} ms avg  ${(worst * 1000).toFixed(1)} worst 10 s
+engine ${r.workMs.toFixed(2)} ms  worst 10 s ${r.worstWork10s.toFixed(2)}
+thrash ${r.thrash}  lots cached ${r.lotCache}${kitLine()}`;
+}
+function kitLine() { if (!kit) return ''; if ((window.__kn = (window.__kn || 0) + 1) % 5 && window.__kl) return window.__kl; const k = E.kitStats(); return window.__kl = `\nkit ring ${Math.round(E.kitR ?? CITY.kitR)} m  ${k.buildings} bldgs\nkit ${(k.triangles / 1e6).toFixed(2)} M tris  ${k.drawCalls} calls  ${k.pools} pools`; }
+let tour = null;
+function route(name) {   // world polylines with speeds (m/s); driving keeps right
+  const R = n => map.roads.find(r => r.id === n).line;
+  if (name === 'drive') {
+    const caus = R('bellamar-causeway').slice().reverse(), bw = R('broadway'), east = R('broadway-east'), x9 = R('expressway-9');
+    const seg = [];
+    const add = (L, v) => { for (let i = 0; i + 1 < L.length; i++) seg.push({ a: L[i], b: L[i + 1], v }); };
+    add(caus, 31.29); add(bw, 13.41); add(east.slice(0, 5), 31.29); add([[4800, -1300], [4860, -4600]], 31.29);
+    seg.unshift({ a: [-4547.1, 1000], b: caus[0], v: 13.41 });   // a start on Coquina Key's Gulf Shore side, into Bellamar Circle
+    return { seg, lane: 3.5, eye: EYE.drive, mode: 'drive' };
+  }
+  const F = map.existing.broadway.frame, PT = (u, w) => [F.O[0] + u * F.U[0] + w * F.N[0], F.O[1] + u * F.U[1] + w * F.N[1]];
+  const uAt = x => (x - F.O[0]) / F.U[0];   // u of a point on w ~ 0 for a given x (near enough for the walk's corners)
+  const xw = -96.45 + 7, xe = 311.55 - 7, zA = -190 + 13;
+  const L = [PT(21.74, -2.5), PT(-60, -2.5), PT(-90, -2.5), PT(-90, -19.5), [xw, PT(-90, -19.5)[1] - 8], [xw, zA], [xe, zA], [xe, PT(uAt(xe), -19.5)[1] - 4], PT(uAt(xe) - 4, -19.5), PT(21.74, -19.5), PT(21.74, -2.5)];
+  const seg = []; for (let i = 0; i + 1 < L.length; i++) seg.push({ a: L[i], b: L[i + 1], v: 3.1 });
+  return { seg, lane: 0, eye: EYE.walk, mode: 'walk' };
+}
+function startTour(name, o = {}) {
+  const r = route(name); setMode(r.mode);
+  tour = { name, r, i: 0, s: 0, v: r.seg[0].v, t: 0, done: false, rec: { dt: [], work: [], cpu: [] }, buckets: [], o, resolve: null };
+  FR.rec = tour.rec; E.stats.thrash = 0; E.stats.thrashTiles = [];
+  document.querySelectorAll('[data-tour]').forEach(b => b.classList.toggle('on', b.dataset.tour === name));
+  return new Promise(res => { tour.resolve = res; });
+}
+function tourTick(dt) {
+  const T = tour, R = T.r; let sg = R.seg[T.i];
+  T.v += Math.max(-4 * dt, Math.min(3 * dt, sg.v - T.v)); T.s += T.v * dt; T.t += dt;
+  let L = Math.hypot(sg.b[0] - sg.a[0], sg.b[1] - sg.a[1]);
+  while (T.s > L) { T.s -= L; T.i++; if (T.i >= R.seg.length || (T.o.maxS && T.t > T.o.maxS)) return endTour(); sg = R.seg[T.i]; L = Math.hypot(sg.b[0] - sg.a[0], sg.b[1] - sg.a[1]); }
+  if (T.o.maxS && T.t > T.o.maxS) return endTour();
+  const ux = (sg.b[0] - sg.a[0]) / L, uz = (sg.b[1] - sg.a[1]) / L, x = sg.a[0] + ux * T.s - uz * R.lane, z = sg.a[1] + uz * T.s + ux * R.lane;
+  const want = Math.atan2(-ux, -uz); let d = want - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * Math.min(1, dt * 2.5); P.pitch = R.mode === 'drive' ? -0.03 : 0;
+  P.pos.set(x, E.heightAt(x, z, P.pos.y - R.eye + 0.6).y + R.eye, z); P.speed = T.v;
+}
+function endTour() {
+  const T = tour; tour = null; FR.rec = null; document.querySelectorAll('[data-tour]').forEach(b => b.classList.remove('on'));
+  const R = T.rec, n = R.dt.length, ms = Float64Array.from(R.dt, v => v * 1000).sort(), wk = Float64Array.from(R.work).sort(), cpu = Float64Array.from(R.cpu).sort();
+  const q = (A, p) => A[Math.min(A.length - 1, Math.floor(p * A.length))], mx = (A) => A.length ? A[A.length - 1] : 0, B = T.buckets;
+  const res = { tour: T.name, seconds: +T.t.toFixed(1), frames: n, fps: +(n / T.t).toFixed(1), p50: +q(ms, 0.5).toFixed(2), p95: +q(ms, 0.95).toFixed(2), p99: +q(ms, 0.99).toFixed(2), max: +mx(ms).toFixed(1),
+    over33: ms.filter(v => v > 33.4).length, over50: ms.filter(v => v > 50).length, workMax: +mx(wk).toFixed(2), workP99: +q(wk, 0.99).toFixed(2), work8: wk.filter(v => v > 8).length, cpuP99: +q(cpu, 0.99).toFixed(2), cpuMax: +mx(cpu).toFixed(1),
+    thrashTiles: E.stats.thrashTiles.slice(0, 10), memMax: +B.reduce((m, b) => Math.max(m, b.mem), 0).toFixed(0), trisMax: B.reduce((m, b) => Math.max(m, b.tris), 0), callsMax: B.reduce((m, b) => Math.max(m, b.calls), 0), thrash: E.stats.thrash, scaleMin: B.reduce((m, b) => Math.min(m, b.scale), 1), budgetMs: CITY.budgetMs };
+  TOURS[T.name] = { res, frames: B }; drawGraph(T.name); T.resolve && T.resolve(res); return res;
+}
+const TOURS = {};
+document.querySelectorAll('[data-tour]').forEach(b => b.onclick = () => startTour(b.dataset.tour));
+function drawGraph(name) {
+  const g = document.getElementById('graph'), T = TOURS[name]; if (!T) return; g.style.display = 'block';
+  const W = 760, H = 250; g.width = W * 2; g.height = H * 2; const c = g.getContext('2d'); c.scale(2, 2);
+  c.fillStyle = '#faf6ed'; c.fillRect(0, 0, W, H); const f = T.frames, t1 = f[f.length - 1].t, X = t => 40 + (W - 60) * t / t1, Y = ms => H - 30 - (H - 60) * Math.min(ms, 60) / 60;
+  c.strokeStyle = '#ddd2bf'; c.fillStyle = '#7a6a52'; c.font = '11px Segoe UI';
+  for (const v of [0, 16.7, 33.3, 50]) { c.beginPath(); c.moveTo(40, Y(v)); c.lineTo(W - 20, Y(v)); c.stroke(); c.fillText(v + ' ms', 4, Y(v) + 4); }
+  c.strokeStyle = 'rgba(60,90,160,.85)'; c.beginPath(); f.forEach((x, i) => i ? c.lineTo(X(x.t), Y(x.dt * 1000)) : c.moveTo(X(x.t), Y(x.dt * 1000))); c.stroke();
+  c.strokeStyle = 'rgba(214,120,30,.95)'; c.beginPath(); f.forEach((x, i) => i ? c.lineTo(X(x.t), Y(x.work)) : c.moveTo(X(x.t), Y(x.work))); c.stroke();
+  c.strokeStyle = 'rgba(40,140,70,.9)'; c.beginPath(); f.forEach((x, i) => { const y = H - 30 - (H - 60) * x.mem / CITY.memCapMB; i ? c.lineTo(X(x.t), y) : c.moveTo(X(x.t), y); }); c.stroke();
+  const r = T.res; c.fillStyle = '#2f2a24'; c.font = '600 12px Segoe UI';
+  c.fillText(`${name} tour: ${r.seconds} s, ${r.frames} frames — frame p50 ${r.p50} / p99 ${r.p99} / max ${r.max} ms (blue, worst per ¼ s)`, 44, 16); c.fillText(`engine work max ${r.workMax} ms of its ${CITY.budgetMs} ms budget (orange) · memory max ${r.memMax} of ${CITY.memCapMB} MB (green, scale 0..cap)`, 44, 32);
+  c.fillStyle = '#7a6a52'; c.font = '11px Segoe UI'; c.fillText('seconds →  0', 40, H - 10); c.fillText(t1.toFixed(0), W - 40, H - 10);
+}
+document.getElementById('gr').onclick = () => { const g = document.getElementById('graph'); g.style.display = g.style.display === 'block' ? 'none' : (TOURS.drive || TOURS.walk ? 'block' : 'none'); };
+
+// ---- the loop
+let lastT = performance.now(), cpuMs = 0, SIM = false;
+function frame() {
+  requestAnimationFrame(frame);
+  const t = performance.now(), real = (t - lastT) / 1000; lastT = t;
+  const dt = Math.min(real, 0.1);
+  if (clock.rate) { clock.d = new Date(clock.d.getTime() + dt * clock.rate * 1000); E.setTime(clock.d); }
+  if (tour) tourTick(dt); else if (!travelling) movePlayer(dt);
+  camera.position.copy(P.pos); camera.rotation.set(P.pitch, P.yaw, 0);
+  const c0 = performance.now();
+  if (SIM) { cpuMs = 0; return; }   // the fast-forwarded drive owns the engine while it runs
+  E.update(dt, camera, { realDt: real });
+  travelTick();
+  E.render(renderer, camera);
+  cpuMs = performance.now() - c0;
+  FR.log.push([t / 1000, real]); while (FR.log.length && FR.log[0][0] < t / 1000 - 10) FR.log.shift();
+  if (FR.rec && tour) {   // every frame's interval, engine work and CPU time; the graph keeps the worst of each quarter second
+    FR.rec.dt.push(real); FR.rec.work.push(E.stats.workMs); FR.rec.cpu.push(cpuMs);
+    const k = Math.floor(tour.t * 4), B = tour.buckets; let b = B[B.length - 1];
+    if (!b || b.k !== k) { const r = E.readout(); B.push(b = { k, t: tour.t, dt: 0, work: 0, mem: r.memMB, tris: r.tris, calls: r.calls, scale: r.scale }); }
+    b.dt = Math.max(b.dt, real); b.work = Math.max(b.work, E.stats.workMs);
+  }
+  if ((window.__n = (window.__n || 0) + 1) % 10 === 0) readout(real);
+  tmap.update(camera);
+}
+// settle before showing: the rings round the start loaded behind the card
+E.travel(startPlace);
+await new Promise(res => { const w = () => { E.update(1 / 60, camera, { realDt: 1 / 60, budgetMs: 30 }); card.set(0.5 + 0.5 * E.travelProgress(), 'Loading round the Midtown'); if (E.travelState.done) { E.travelEnd(); res(); } else requestAnimationFrame(w); }; w(); });
+card.hide(); requestAnimationFrame(frame);
+
+// ---- the console API and the checks
+function frames(n) { return new Promise(res => { let k = 0; const w = () => (++k >= n ? res() : requestAnimationFrame(w)); requestAnimationFrame(w); }); }
+async function settle(maxS = 60) { const t0 = performance.now(); await frames(3); while (E.jobs.some(j => j.kind !== 'hz') && performance.now() - t0 < maxS * 1000) await frames(5); await frames(4); }
+function pose(o) {
+  if (o.mode) setMode(o.mode);
+  if (o.time) setTime(o.time);
+  if (o.x !== undefined) { P.pos.set(o.x, o.y ?? (E.heightAt(o.x, o.z).y + EYE[P.mode] || 1.6), o.z); }
+  if (o.yaw !== undefined) P.yaw = o.yaw; if (o.pitch !== undefined) P.pitch = o.pitch;
+  camera.position.copy(P.pos); camera.rotation.set(P.pitch, P.yaw, 0); E.focus.last = null; E.focus.wantT = -1;
+}
+async function simulate(minutes = 20, dt = 1 / 20) {   // a 20-minute drive on a fast-forwarded clock (by dt, not by wall time); no drawing
+  const r = route('drive'), cam = new THREE.PerspectiveCamera(65, camera.aspect, 0.1, CITY.split); cam.rotation.order = 'YXZ';
+  const gov = E.o.governor; E.o.governor = false; E.stats.thrash = 0; E.stats.thrashTiles = []; SIM = true;
+  let i = 0, s = 0, dir = 1, memMax = 0, n = 0, workMax = 0, t = 0; const samples = [];
+  const seg = r.seg, steps = Math.round(minutes * 60 / dt), t0 = performance.now();
+  for (let k = 0; k < steps; k++) {
+    const sg = seg[i], L = Math.hypot(sg.b[0] - sg.a[0], sg.b[1] - sg.a[1]); s += sg.v * dt * dir; t += dt;
+    if (s > L) { if (i + 1 < seg.length) { s -= L; i++; } else { dir = -1; s = L; } }
+    if (s < 0) { if (i > 0) { i--; s += Math.hypot(seg[i].b[0] - seg[i].a[0], seg[i].b[1] - seg[i].a[1]); } else { dir = 1; s = 0; } }
+    const g2 = seg[i], L2 = Math.hypot(g2.b[0] - g2.a[0], g2.b[1] - g2.a[1]), ux = (g2.b[0] - g2.a[0]) / L2, uz = (g2.b[1] - g2.a[1]) / L2;
+    cam.position.set(g2.a[0] + ux * s, CITY.datum + 1.3, g2.a[1] + uz * s); cam.rotation.set(0, Math.atan2(-ux * dir, -uz * dir), 0); cam.updateMatrixWorld();
+    E.update(dt, cam, { realDt: dt, budgetMs: CITY.budgetMs });
+    workMax = Math.max(workMax, E.stats.workMs);
+    if (k % 20 === 0) { const m = E.memMB(); memMax = Math.max(memMax, m); samples.push([+t.toFixed(0), +m.toFixed(0)]); }
+    if (k % 400 === 0) await frames(1);
+  }
+  E.o.governor = gov; E.focus.last = null; E.focus.wantT = -1; SIM = false;
+  return { minutes, dt, steps, simSeconds: +t.toFixed(0), wallSeconds: +((performance.now() - t0) / 1000).toFixed(1), memMaxMB: +memMax.toFixed(0), memCapMB: CITY.memCapMB, workMax: +workMax.toFixed(2), thrash: E.stats.thrash, thrashTiles: E.stats.thrashTiles.slice(0, 8), samples: samples.filter((_, j) => j % 30 === 0) };
+}
+async function ensureCol(x, z) { travel({ id: 'test', name: 'a test point', kind: 'other', at: [x, z] }); while (travelling) await frames(2); }
+async function check(o = {}) {
+  const rows = [], row = (name, pass, detail) => { rows.push({ check: name, pass: !!pass, detail }); };
+  // 1, 2: the tours (run now unless already run on this page)
+  const drive = TOURS.drive ? TOURS.drive.res : await startTour('drive', o.short ? { maxS: 150 } : {});
+  const walk = TOURS.walk ? TOURS.walk.res : await startTour('walk', o.short ? { maxS: 120 } : {});
+  for (const r of [drive, walk]) {
+    row(`${r.tour} tour: engine work never over its budget (${CITY.budgetMs} ms + 1 ms)`, r.workMax <= CITY.budgetMs + 1, `max ${r.workMax} ms, p99 ${r.workP99} ms over ${r.frames} frames (${r.seconds} s)`);
+    row(`${r.tour} tour: engine work over 8 ms in under 0.01 % of frames (one indivisible step: a kit call, a GC)`, r.work8 <= r.frames * 0.0001, `${r.work8} frames over 8 ms`);
+    row(`${r.tour} tour: no frame over 50 ms; under 1 % over 33 ms`, r.over50 === 0 && r.over33 <= r.frames * 0.01, `frame p50 ${r.p50} / p95 ${r.p95} / p99 ${r.p99} / max ${r.max} ms; ${r.over33} over 33 ms, ${r.over50} over 50 ms; ${r.fps} fps`);
+    row(`${r.tour} tour: no tile thrash`, r.thrash === 0, `${r.thrash} up-down-up within 6 s`);
+  }
+  // 3: memory over a 20-minute scripted drive (fast-forwarded by dt)
+  const sim = await simulate(o.short ? 5 : 20);
+  row(`memory under the cap over a ${sim.minutes}-minute drive (by dt)`, sim.memMaxMB < CITY.memCapMB, `max ${sim.memMaxMB} MB of ${CITY.memCapMB}; ${sim.simSeconds} s simulated in ${sim.wallSeconds} s; engine work max ${sim.workMax} ms`);
+  row('no thrash over that drive', sim.thrash === 0, `${sim.thrash} ${sim.thrashTiles.join(' ')}`);
+  // 4: an edge dither — walking back and forth over a near ring's edge for 30 s
+  { pose({ mode: 'walk', x: 600, z: 1500, yaw: 0 }); await settle(); E.stats.thrash = 0; const R0 = E.radii.near; const x0 = 600;
+    for (let k = 0; k < 900; k++) { const off = Math.sin(k / 30) * 40; pose({ x: x0 + off, z: 1500 + CITY.tile / 2 }); await frames(1); }
+    row('no thrash walking a tile edge back and forth (30 s, ±40 m)', E.stats.thrash === 0, `${E.stats.thrash}`); }
+  // 5: deterministic loads
+  { const tiles = [[1, -1], [-2, 2], [8, 12], [-19, 3], [4, -30]], out = []; let ok = true;
+    for (const [ix, iz] of tiles) { const a = E.tileHash(ix, iz), b = E.tileHash(ix, iz); out.push(`${ix},${iz}: ${a.hash} ×${a.lots} lots`); if (a.hash !== b.hash || a.tris !== b.tris) ok = false; }
+    row('tile builds deterministic (built twice, hashed)', ok, out.join(' · ')); }
+  // 6: the sample section passes the validator (the in-page subset; tools/city-section.py check is the full one)
+  { const S = [...E.sections.values()].find(s => /sample/.test(s.url)); const rep = S && S.report;
+    row('sample section passes the validator', rep && rep.ok, rep ? rep.rows.map(r => (r.pass ? '✓ ' : '✗ ') + r.check).join(' · ') : 'not loaded'); }
+  // 6b: a section RULE lays out kit houses on land, off the roads, facing them
+  { const rs = { format: 'midtown-city-section', version: 1, id: 's09-ruletest', name: 'rule test', districts: ['mill-creek'], lots: [],
+      rules: [{ id: 's09-R001', kind: 'houses', districts: ['mill-creek'], seed: 9001, pitch: 30, setback: 7, treesPerLot: [1, 2], mix: [{ weight: 3, spec: { piece: 'house/ranch' } }, { weight: 1, spec: { piece: 'house/cracker' } }, { weight: 1, spec: { piece: 'house/colonial' } }] }] };
+    const S = { url: 'test:rule', state: 'loading' }; E.sections.set(S.url, S); E.sectionAdd(S, rs);
+    const md = map.districts.find(d => d.id === 'mill-creek'), c = centroidOf(md.poly), ix = Math.floor(c[0] / CITY.tile), iz = Math.floor(c[1] / CITY.tile);
+    let n = 0, bad = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const L = E.lotsFor(ix + a, iz + b, false); for (const l of L.lots) if (l.src === 'rule') { n++; if (l.poly.some(p => E.R.isWater(p[0], p[1]) || E.R.roadAt(p[0], p[1]))) bad++; } }
+    E.sections.delete(S.url); E.lotCache.clear(); for (const T of E.tiles.values()) T.stale = true; E.focus.wantT = -1;
+    row('a RULE lays out kit houses (Mill Creek, 25 tiles)', n > 100 && bad === 0, `${n} houses from the rule, ${bad} on a road or water`); }
+  // 7: collision against the map
+  { const t = [];
+    const blk = map.blocks.find(b => b.id === 'block--4-1s'), lot = E.stand.cutBlock(blk)[0];
+    await ensureCol(lot.c[0], lot.c[1]);
+    t.push(['inside a downtown lot', E.queryCollision(lot.c[0], lot.c[1]).hit === true]);
+    const ax = 5.55 + 102 * -6, az = -190 + 264 * 1; await ensureCol(ax, az);   // 6th Street at Curtain Avenue: an empty crossing
+    t.push(['an empty crossing', E.queryCollision(ax, az, 0.4).hit === false]);
+    t.push(['the bay is water', E.heightAt(-3000, -2200).kind === 'water']);
+    const cw = map.roads.find(r => r.id === 'bellamar-causeway').line, mid = [(cw[1][0] + cw[2][0]) / 2, (cw[1][1] + cw[2][1]) / 2];   // over the bay, between the bayfront and Heron Island
+    const hb = E.heightAt(mid[0], mid[1]); t.push([`the causeway is a bridge (deck ${hb.y.toFixed(1)} m)`, hb.kind === 'bridge' && hb.y > CITY.datum + 3]);
+    await ensureCol(-1240, -300); const shore = E.moveCircle(-1240, -300, -400, 0, 0.3); t.push([`walking west off the bayfront stops at the water (x ${shore.x.toFixed(0)})`, shore.blocked && !E.R.isWater(shore.x, shore.z)]);
+    const mt = map.existing.theatres[0].poly, mc = centroidOf(mt); await ensureCol(mc[0], mc[1]);
+    t.push(["inside the Midtown (stand-in) and in the page's zone", E.queryCollision(mc[0], mc[1]).hit && E.inPageZone(mc[0], mc[1])]);
+    let onRoad = 0, n = 0; for (const L of E.lotCache.values()) for (const l of L.lots) { if (l.src !== 'stand-in') continue; n++; if (E.R.roadAt(l.c[0], l.c[1])) onRoad++; }
+    t.push([`no stand-in lot's middle on a road (${n} lots)`, onRoad === 0]);
+    row('collision and height queries agree with the map', t.every(x => x[1]), t.map(x => (x[1] ? '✓ ' : '✗ ') + x[0]).join(' · ')); }
+  // 8: fast travel lands on walkable ground
+  { const PL = E.places.filter((p, i) => p.kind !== 'district' || i % 4 === 0), bad = []; let worst = 0;
+    for (const p of PL) { travel(p); while (travelling) await frames(2); const L = LAST_TRAVEL.landed; worst = Math.max(worst, LAST_TRAVEL.s);
+      if (L.failed || !E.walkable(L.x, L.z) || E.R.isWater(L.x, L.z)) bad.push(p.name); }
+    row(`fast travel lands on walkable ground (${PL.length} places)`, !bad.length, (bad.length ? 'not: ' + bad.slice(0, 6).join(', ') + '; ' : '') + `slowest arrival ${worst.toFixed(1)} s (game time behind the card)`); }
+  const ok = rows.every(r => r.pass);
+  const el = document.getElementById('check'); el.style.display = 'block';
+  el.innerHTML = `<b>CITY_ENGINE.check() — ${ok ? '<span class=pass>PASS</span>' : '<span class=fail>FAIL</span>'}</b> <button onclick="this.parentNode.style.display='none'">close</button><table>` + rows.map(r => `<tr><td class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</td><td>${r.check}</td><td>${r.detail}</td></tr>`).join('') + '</table>';
+  return { pass: ok, rows, tours: { drive, walk }, sim };
+}
+document.getElementById('chk').onclick = () => check();
+window.CITY_ENGINE = { engine: E, THREE, camera, renderer, check, tour: startTour, tours: TOURS, simulate, pose, settle, frames, travel, tmap, setTime, setMode, drawGraph, P, map, index, route };
+</script>
+</body>
+</html>
