@@ -39867,17 +39867,60 @@ function bldCmLevel() {
   if (onStage || cmhWhere(camera.position) === 'in') return 1;
   return cmbSees(camera.position).back ? 0.08 : 0;
 }
+/* THE RECORDING FROM HIS OWN DISK (2026-12-22; Jack, watching on the public site: "the music doesn't play for beetlejuice"). The
+   recording is a commercial one and never on the server, so on GitHub Pages (and any copy without assets/audio/local/) the evening
+   ran on a silent clock. The Show panel's "Choose my Beetlejuice recording (3 files)" (in the pattern of The Understudy's closing
+   songs) takes the three files from his disk — bj-act1.m4a, bj-act2.m4a, bj-preshow.mp3, or the Palace's act1.m4a, act2.m4a,
+   preshow.mp3 — in any order (matched by name, else by length against the show file), checks each length against the show file,
+   and KEEPS A COPY IN THIS BROWSER (IndexedDB, the page's own 'midtown' store, one key each: ~180 MB): one choice per browser, read
+   back at every visit before the folder is looked at. Nothing is uploaded anywhere. */
+const BJ_REC = { key: k => 'beetlejuice-rec-' + k, match: { act1: /act\W*_?1(?!\d)/i, act2: /act\W*_?2(?!\d)/i, preshow: /pre\W*_?show/i },
+  label: { act1: 'Act One', act2: 'Act Two', preshow: 'the pre-show music' }, tol: 2.0, input: null, note: '', busy: false };
 async function bjProbe() {
   if (BJA.probing) return BJA.probing;
   return BJA.probing = (async () => {
     const files = BJS.d ? BJS.d.files : null; if (!files) return;
-    const names = /\.github\.io$/i.test(location.hostname) ? [] : await t2List(BJ.url.audio);
-    for (const [k, f] of Object.entries(files)) { const name = f.file.split('/').pop(), had = BJA.files.get(k); BJA.files.set(k, had && had.state !== 'absent' ? had : { file: f.file, state: names && names.includes(name) ? 'here' : 'absent', url: null, wait: null }); }
+    for (const k of Object.keys(files)) {                       // a copy kept in this browser first (the one-time choice)
+      const had = BJA.files.get(k); if (had && had.state === 'ok') continue;
+      try { const b = await sndKv('get', undefined, BJ_REC.key(k)); if (b && b.size > 1e5) BJA.files.set(k, { file: b.name || k, state: 'ok', url: URL.createObjectURL(b), wait: null, from: 'browser' }); } catch (e) { /* no store here */ }
+    }
+    const need = Object.keys(files).filter(k => !(BJA.files.get(k) && BJA.files.get(k).state === 'ok'));
+    const names = !need.length || /\.github\.io$/i.test(location.hostname) ? [] : await t2List(BJ.url.audio);
+    for (const [k, f] of Object.entries(files)) { if (!need.includes(k)) continue; const name = f.file.split('/').pop(), had = BJA.files.get(k); BJA.files.set(k, had && had.state !== 'absent' ? had : { file: f.file, state: names && names.includes(name) ? 'here' : 'absent', url: null, wait: null, from: 'folder' }); }
     BJA.probed = true;
     const here = [...BJA.files.values()].filter(f => f.state !== 'absent').length;
     console.info(`beetlejuice: ${here} of ${BJA.files.size} recordings in ${BJ.url.audio}${here < BJA.files.size ? ' — the rest of the evening runs on a silent clock' : ''}`);
   })().finally(() => { BJA.probing = null; });
 }
+// his three files → the evening's: by name, else by length (the show file's seconds); each length checked; a copy kept in this browser
+async function bjRecFiles(list) {
+  const files = BJS.d ? BJS.d.files : null; if (!files || !list || !list.length) return null;
+  BJ_REC.busy = true; BJ_REC.note = 'reading the files you chose…'; bjUI(true);
+  const got = await Promise.all([...list].map(f => new Promise(res => { const u = URL.createObjectURL(f), a = new Audio(); a.preload = 'metadata';
+    a.addEventListener('loadedmetadata', () => res({ f, u, dur: a.duration }), { once: true }); a.addEventListener('error', () => res({ f, u, dur: NaN }), { once: true }); a.src = u; })));
+  const out = {}, left = got.slice();
+  for (const k of Object.keys(files)) { const i = left.findIndex(g => BJ_REC.match[k].test(g.f.name)); if (i >= 0) out[k] = left.splice(i, 1)[0]; }
+  for (const k of Object.keys(files)) { if (out[k]) continue; let best = -1, bd = Infinity; left.forEach((g, i) => { const d = Math.abs(g.dur - files[k].seconds); if (d < bd) { bd = d; best = i; } }); if (best >= 0 && bd <= BJ_REC.tol) out[k] = left.splice(best, 1)[0]; }
+  const said = [];
+  for (const [k, g] of Object.entries(out)) {
+    const want = files[k].seconds, ok = Number.isFinite(g.dur) && Math.abs(g.dur - want) <= BJ_REC.tol;
+    if (!ok) { said.push(`${g.f.name} is ${Number.isFinite(g.dur) ? showFmt(g.dur) : 'unreadable'}, ${BJ_REC.label[k]} should be ${showFmt(want)} — not used`); URL.revokeObjectURL(g.u); continue; }
+    const had = BJA.files.get(k); if (had && had.url && had.from !== 'folder') URL.revokeObjectURL(had.url);
+    BJA.files.set(k, { file: g.f.name, state: 'ok', url: g.u, wait: null, from: 'chosen', dur: g.dur });
+    try { await sndKv('set', g.f, BJ_REC.key(k)); said.push(`${BJ_REC.label[k]}: ${g.f.name} (${showFmt(g.dur)}, kept in this browser)`); }
+    catch (e) { said.push(`${BJ_REC.label[k]}: ${g.f.name} (this visit only: the browser would not keep it — ${e && (e.name || e.message)})`); }
+  }
+  for (const g of left) { said.push(`${g.f.name}: not one of the three`); URL.revokeObjectURL(g.u); }
+  BJA.probed = true; BJ_REC.busy = false; BJ_REC.note = said.join('; '); BJS.dirty = true; BJA.track = null;
+  console.info(`beetlejuice: the recording chosen — ${BJ_REC.note}`); bjUI(true);
+  return out;
+}
+function bjRecPick() {
+  if (!BJ_REC.input) { const i = BJ_REC.input = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'audio/*,.m4a,.mp3,.aac'; i.hidden = true; i.addEventListener('change', () => { bjRecFiles(i.files).finally(() => { i.value = ''; }); }); document.body.appendChild(i); }
+  if (!BJS.d) { bjLoad().then(() => BJ_REC.input.click()); return; }
+  BJ_REC.input.click();
+}
+const bjRecMissing = () => !BJS.d || Object.keys(BJS.d.files).some(k => !(BJA.files.get(k) && BJA.files.get(k).state !== 'absent' && BJA.files.get(k).state !== 'failed'));
 function bjFetch(k) {
   const f = BJA.files.get(k); if (!f || f.state !== 'here' || f.wait) return;
   f.state = 'fetching';
@@ -39888,13 +39931,13 @@ function bjAudio() {
   const panel = THREE.MathUtils.clamp(typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1, 0, 1), lv = bjLevel();
   const pa = bjTofP(BJS.P), playing = BJS.mode === 'play' && BJS.loaded;
   let want = null, at = 0, gain = 1;
-  if (pa.part === 'house' || pa.part === 'interval') { want = 'preshow'; at = pa.part === 'house' ? BJS.P + DOORS_OPEN * 60 : BJS.P - (CM_TIMING.a1[1] - CM_TIMING.a1[0]); at = ((at % 2620) + 2620) % 2620; gain = 0.55; }
+  if (pa.part === 'house' || pa.part === 'interval') { want = 'preshow'; at = pa.part === 'house' ? BJS.P + DOORS_OPEN * 60 : BJS.P - (CM_TIMING.a1[1] - CM_TIMING.a1[0]); const L = BJS.d ? BJS.d.files.preshow.seconds - 0.5 : 2620; at = ((at % L) + L) % L; gain = 0.55; }
   else if (BJS.d && (pa.part === 'act1' || pa.part === 'act2')) { want = pa.part; at = pa.T - BJS.d.files[want].offset; if (pa.part === 'act2' && pa.T > BJS.d.a2[1] - 10) gain = Math.max(0, (BJS.d.a2[1] - pa.T) / 10); }
   if (BJA.probed && want && BJS.mode !== 'dark') { bjFetch(want); if (pa.part === 'house') bjFetch('act1'); if (pa.part === 'interval' || (pa.part === 'act1' && pa.T > CM_TIMING.a1[1] - 120)) bjFetch('act2'); }
   const f = want && BJA.files.get(want), vol = panel * lv * gain;
   if (!want || !f || !f.url || !playing || lv <= 0.001) {
     if (BJA.el && !BJA.el.paused) BJA.el.pause();
-    BJA.note = !BJS.loaded || !want || BJS.mode === 'dark' ? '' : !BJA.probed ? 'looking for the recording…' : !f || f.state === 'absent' ? 'silent: Jack\'s recording is not on this computer (assets/audio/local/) — the show runs on a silent clock' : f.state === 'failed' ? 'silent: the recording would not load' : !f.url ? 'loading the recording…' : '';
+    BJA.note = !BJS.loaded || !want || BJS.mode === 'dark' ? '' : !BJA.probed ? 'looking for the recording…' : !f || f.state === 'absent' ? '' : f.state === 'failed' ? 'silent: the recording would not load' : !f.url ? 'loading the recording…' : !playing ? '' : lv <= 0.001 ? 'heard only in the hall and on its stage' : '';
     return;
   }
   let A = BJA.el; if (!A) { A = BJA.el = new Audio(); A.preload = 'auto'; }
@@ -39962,6 +40005,7 @@ function bjPanelBuild() {
 <div class="st"></div>
 <div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show (the house open), held for Play">■ Stop</button><button class="bk" title="Give the show back to the timetable (a dark house: dark)">Back to the clock</button><button class="vw" title="The centre stalls">Seats view</button></div>
 <input class="sc" type="range" min="-60" max="${CM_TIMING.perf}" step="1" value="-60" aria-label="Where the show is (seconds from the curtain)">
+<div class="au"></div><div class="row"><button class="rec" title="Pick bj-act1.m4a, bj-act2.m4a and bj-preshow.mp3 (or act1.m4a, act2.m4a, preshow.mp3) from your computer: a copy is kept in this browser">Choose my Beetlejuice recording (3 files)</button></div>
 <div class="row sj"></div><div class="ro"></div><div class="note nt"></div>`;
   const sj = el.querySelector('.sj');
   for (const [n, T] of BJ.scenes) { const b = document.createElement('button'); b.textContent = n; b.title = `Go to ${n}`; b.addEventListener('click', () => bjSeek(T)); sj.appendChild(b); }
@@ -39971,6 +40015,7 @@ function bjPanelBuild() {
   el.querySelector('.so').addEventListener('click', () => bjStop());
   el.querySelector('.bk').addEventListener('click', () => bjBack());
   el.querySelector('.vw').addEventListener('click', () => go('v-cmseats'));
+  el.querySelector('.rec').addEventListener('click', () => bjRecPick());
   const sc = el.querySelector('.sc'); sc.addEventListener('input', () => { BJS.drag = true; }); sc.addEventListener('change', () => { BJS.drag = false; bjSeekP(+sc.value); });
   document.getElementById('stage').appendChild(el);
 }
@@ -39990,8 +40035,14 @@ function bjUI(force) {
   el.querySelector('.bk').hidden = !s.manual;
   if (!BJS.drag) sc.value = String(Math.round(BJS.P));
   const cur = s.item ? s.item.i : -1; for (const b of el.querySelectorAll('.ro button')) b.setAttribute('aria-current', String(+b.dataset.i === cur));
-  const aud = BJA.note || (BJA.probed ? ([...BJA.files.values()].some(f => f.state !== 'absent') ? 'Sound: Jack\'s recording' : 'Silent: Jack\'s recording is not on this computer — the show runs on a silent clock') : '');
-  el.querySelector('.nt').textContent = `${aud ? aud + '. ' : ''}Performances 7:30 pm daily and 2:00 pm Saturday and Sunday — ${s.dark ? s.dark : 'on the timetable'}. 2 h 29 min with the interval.${BJS.loaded && BJP.why !== 'ready' ? ' People: ' + BJP.why + '.' : ''}`;
+  // THE MUSIC, in plain words: what is loaded, from where, or what to do
+  const fs = BJS.d ? Object.keys(BJS.d.files).map(k => [k, BJA.files.get(k)]) : [], have = fs.filter(([, f]) => f && f.state !== 'absent' && f.state !== 'failed'), miss = fs.filter(([, f]) => !f || f.state === 'absent' || f.state === 'failed');
+  const from = f => f.from === 'chosen' || f.from === 'browser' ? 'kept in this browser' : 'this computer\'s copy of the game';
+  const au = !BJS.d ? '' : !BJA.probed ? 'Music: looking for the recording…' : !have.length ? 'No music: the recording is not on this computer\'s copy of the game — press Choose my Beetlejuice recording (3 files) and pick bj-act1.m4a, bj-act2.m4a and bj-preshow.mp3 (once per browser).'
+    : miss.length ? `Music: ${have.map(([k, f]) => `${BJ_REC.label[k]} (${from(f)})`).join(', ')}. Missing: ${miss.map(([k]) => BJ_REC.label[k]).join(', ')} — press Choose… to add ${miss.length > 1 ? 'them' : 'it'}.` : `Music: Jack's recording — Act One, Act Two and the pre-show music (${from(have[0][1])}).`;
+  const auEl = el.querySelector('.au'); auEl.textContent = BJ_REC.busy ? 'Reading the files you chose…' : au + (BJ_REC.note ? `\n${BJ_REC.note}` : '') + (BJA.note ? `\n${BJA.note}` : ''); auEl.style.whiteSpace = 'pre-wrap';
+  el.querySelector('.rec').hidden = !BJS.d || (!bjRecMissing() && !BJ_REC.busy);
+  el.querySelector('.nt').textContent = `Performances 7:30 pm daily and 2:00 pm Saturday and Sunday — ${s.dark ? s.dark : 'on the timetable'}. 2 h 29 min with the interval.${BJS.loaded && BJP.why !== 'ready' ? ' People: ' + BJP.why + '.' : ''}`;
 }
 // the hooks: the frame (after THE BUILDING has set where the camera is), the header button, the views, MIDTOWN
 { const lxPanelTickBJ = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickBJ(dt); let b = false; try { b = bjTick(dt); } catch (e) { if (!BJS.failed) { BJS.failed = true; console.error('beetlejuice: its evening failed —', e); } } return a || b; }; }
