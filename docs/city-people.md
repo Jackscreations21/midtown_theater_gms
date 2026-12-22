@@ -350,3 +350,117 @@ Weak points of round three (seen in the pictures):
 Pictures (main checkout, `.claude/progress-shots/today/`): `city-people3-closeups.png`, `-closeups-hips.png`,
 `city-people3-lineup.png` (`-left`, `-right`), and round two above round three: `city-people3-r2-vs-r3-closeups.png`,
 `-closeups-hips.png`, `-lineup-left.png`, `-lineup-right.png`.
+
+---
+
+## Round four (2026-12-22, branch `city-people-4`): street life — `pedestrians`
+
+People walking the pavements near the camera, for Broadway in `midtown.html` (the street the theatres are on) and later the
+city. `assets/city/people/pedestrians.js`, re-exported by `people.js`; drawn by `crowd(n, { mode: 'ext' })` (the owner moves the
+members), so the levels are as before: near people (the crowd's near pool: full bodies, tailored clothes, fingers, feet planted
+by IK), mid and far instances, cross-faded by dither.
+
+### The API
+
+```js
+import { loadPeople, pedestrians } from './assets/city/people.js';
+await loadPeople();
+const peds = pedestrians({
+  seed: 11,                    // everything follows from it (and from the camera's path)
+  count: 300,                  // walkers kept round the camera at density 1
+  radius: 80,                  // metres: spawned out of sight inside it, gone beyond 1.12 × it
+  density: h => 0.9,           // 0..1 of count for the clock hour h (0–24); or 24 numbers; default defaultDensity
+  pavements: [                 // polylines along each pavement's middle, world x/z; width in metres; y the pavement's top;
+    { id: 'north', pts: [[-130, -8.25], [130, -8.25]], width: 4.5, y: 0.15, kerb: 1 },   // kerb: the road is on the right (+1)
+    { id: 'south', pts: [[-130, 8.25], [130, 8.25]], width: 4.5, y: 0.15, kerb: -1 },   //   or left (−1) of the points' order
+  ],
+  crossings: [{ id: 'x1', a: [0, -6], b: [0, 6], width: 4 }],     // a, b: the kerb edges at each end; width of the stripes
+  roadY: 0,                    // the carriageway's height (people step down off the kerb)
+  anchors: [                   // where people stop (each a place on or at the edge of a pavement; yaw = the way they face)
+    { id: 'bus1', kind: 'bus', x: 30, z: 6.95, yaw: Math.PI, width: 3.6, board: [30, 6.2] },
+    { id: 'b1', kind: 'bench', x: -20, z: -9.95, yaw: 0, seats: 3, seatH: 0.45 },     // x, z: the seat's front edge, middle
+    { id: 'w1', kind: 'window', x: -36, z: -9.95, yaw: Math.PI, width: 3.2 },
+    { id: 'kiosk', kind: 'queue', x: 50, z: -10, line: [[50, -9.8], [60, -9.8]], admitPerMin: 2 },
+  ],
+  exclude: [{ id: 'cafe', x0: 58, z0: 9, x1: 67, z1: 10.5 }],    // boxes, { poly: [[x,z]…] } or { seg: [a, b], r } capsules
+  near: 30, nearDist: 16, midDist: 32,                          // near people at most / within m; mid level within m
+  context: 'city',             // the looks: Florida city clothes (makeLook contexts)
+  hour: 18, rain: false,
+});
+scene.add(peds.group);                         // world space: do not move or scale it
+// every frame, after the camera moved:
+peds.update(dt, camera, clockHours);           // dt from the frame, never setTimeout
+peds.setCrossing('x1', walkSignalIsOn);        // red: they wait at the kerb; green: they cross
+peds.setExclusion('door-h1', { seg: [[x0, z0], [x1, z1]], r: 0.6 });   // add / move / (null) remove a kept-clear zone
+peds.bus('bus1');                              // the bus came: those waiting walk to `board` and are gone
+const th = peds.theatreQueue({ id: 'h1', door: [-60, -10.45], line: [[-60.5, -9.85], [-100, -9.85]],
+  count: 70, over: 900, at: 0 });              // an evening audience arrives over 900 s and lines up along `line`
+th.open(30);  th.close();  th.admit(5);  th.stats;   // { coming, queued, admitted }
+peds.stats;                                    // { active, want, near, mid, far, draws, tris }
+peds.dispose();
+```
+
+What the walkers do: each has somewhere to go — on along the pavement, to the other side by a crossing, to a free bench seat,
+a shop window, a bus stop, a queue, or a stop on the building side (a call, a look round) — and a pace of its own (0.95–1.55 m/s,
+slower old, quicker young), keeps right (US), passes oncoming on the right and overtakes on the left, slows behind others,
+steps round exclusion zones and standing people (a sampled steering of 20 candidate velocities scored by progress, the lane and
+the nearest approach to every neighbour over 1.6 s, plus a hard rule that no move may close two people below 0.55 m). At a red
+crossing they take waiting places a row or two back from the kerb on their own right half of the stripes (those arriving use
+the other half), further along the kerb when crowded; on green they cross inside the stripes and step down and up the kerb.
+Standing in small groups (2–4, talking), sitting on benches (the library's sit-down, seated variants, stand-up), at windows,
+at bus stops and in queues they vary their idle (talking, phone with the phone in the hand, arms folded, looking round) every
+8–20 s with a cross-fade. By day (8 am – 6:30 pm, not in rain) about a third wear sunglasses and some sun hats or caps; none
+at night. Walkers turn along the pavement's curves (the direction eased over 1.5 m at each corner). The walk is the gait
+family blended by the speed actually moved (stride matched), with its arm swing and bob; at the near level the feet are
+held by IK. Umbrellas for `rain` are not built (the flag only takes hats and sunglasses off).
+
+Rules for the caller (Broadway): give each pavement as one polyline (a corner is a bend in it, not two paths); put crossings'
+ends on the kerb edges; keep any zone narrower than the pavement less about 1.2 m, or walkers stop at it; the game's own
+door queues can be `exclude` capsules (`seg`) moved with `setExclusion` as they grow.
+
+### The clothes build queue (round three's stutter)
+
+A new outfit's clothes cost 10–80 ms to drape and cut. They are now generators that yield inside their loops; a crowd's near
+pool asks `clothReady(L, S, look)` and promotes a member only when its clothes (and its kit at each level) exist; the queue is
+run by `pumpBuilds(ms)` about 3 ms a frame (by the crowd, or once by `pedestrians`). `makePerson` still builds at once.
+
+### Measured (2:40 pm, `CITY_PEOPLE.check()` — every row passes)
+
+`nvidia-smi` during the runs: RTX 5060 Laptop GPU 37–61 % busy, 4.8–7.4 GB in use — other helpers' browsers; frame and step
+times moved a lot run to run (an earlier run had frames of 20–120 ms with no build running at all: the machine, not the page).
+
+| Check | Result |
+|---|---|
+| nobody on the carriageway (except on the crossing, inside its stripes) | 0 of 218,050 samples (70 s, every walker) |
+| nobody off the pavements | 0 |
+| no two people overlapping (centres ≥ 0.45 m) | closest 0.469 m |
+| waits at red | 0 started on red; 50 waited; 70 crossings |
+| exclusion zones (the café's tables, the door queue) kept clear | 0, 0 |
+| theatre queue forms, in evening dress, spaced | 12 queued, 5 admitted after 70 s (50 coming over 40 s) |
+| CPU a frame, 300 + 50 (sim, crowds, near people, builds) ≤ 1 ms | median 0.90 ms, 90th 1.5 ms, worst 7.0 ms |
+| density follows the curve | 3 am 12, 6 pm 285 |
+| deterministic (same seed and camera path) | true |
+| feet at the near level ≤ 1 cm a step | 0.21 cm over 25 stances |
+| 16+ new near people: no frame over 8 ms of people work | worst 6.2 ms; 16 near after 11 s |
+| 300 people GPU time ≤ 3 ms at 1920 × 1080 (timer query) | 2.62 ms (near 14, mid 28, far 101) |
+| (round one–three rows) | all pass; 2,500 seated 4.46 ms GPU |
+
+Near people cost ~14 µs of CPU each now (forward kinematics written out in plain arithmetic and recomputed only below a joint
+that changed; was ~67 µs). Counts on the Street mode from the pavement: ~14–22 near, ~30–50 mid, the rest far — fewer near than
+the brief's 30 because only that many stand within 16 m at this density; `near`/`nearDist` raise it (and the GPU time).
+
+### Weak points of round four (honestly)
+
+- **Not seen moving.** Stills and numbers only: the steering, kerb waits and crossings, the cross-fades between idles, the
+  sit-downs on benches have not been watched.
+- **Crowded crossings jam a little**: at 300 people on two 4.5 m pavements, 10–15 % of walkers are briefly stopped near the
+  crossing when it turns green (both flows meet the waiting crowd); some give up after 12 s and turn back.
+- Mid-level people near 15 m still show the painted clothes (seams, flat shirts) and the dither of the near/mid cross-fade
+  is visible in a still taken mid-fade.
+- Walking companions (couples side by side) are not built: groups stand together but walk apart.
+- No umbrellas; `rain` only removes sunglasses and sun hats.
+- A clothes build step can still take 5–8 ms (the first build of a body type); on a busy machine single frames spike.
+- Part A of the brief (white streaks on dark trousers, the floating prop, the seam and notch, faces, folds) — see below.
+
+Pictures (main checkout, `.claude/progress-shots/today/`): `city-people4-street-pavement.png`, `-street-above.png`,
+`-street-crossing.png`, `-street-bus.png`, `-theatre-queue.png`, `-walk-sequence.png`.
