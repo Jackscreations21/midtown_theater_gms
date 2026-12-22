@@ -19,21 +19,21 @@ import { Kit, col, rectPoly, circlePoly, roundPoly, offsetPoly, setNight as kitN
 
 export const PLACEMENTS = /*JSON-BEGIN*/[
  {"id": "city-hall", "name": "City Hall", "site": "city-hall", "district": "Old Town", "at": [-351.4, 500], "rot": 180, "h": 52,
-  "foot": [{"r": [0, 0, 78, 42]}, {"r": [0, 26.5, 30, 12]}], "style": "Domed Mediterranean-revival hall: a tiled drum and dome over a loggia'd front, two arcaded wings"},
+  "foot": [{"r": [0, 0, 78, 42]}, {"r": [0, 26.5, 30, 12]}, {"r": [0, 67, 78, 68]}], "style": "Domed Mediterranean-revival hall: a tiled drum and dome over a loggia'd front, two arcaded wings"},
  {"id": "courthouse", "name": "County Courthouse", "site": "courthouse", "district": "Old Town", "at": [-147.4, 500], "rot": 180, "h": 43,
-  "foot": [{"r": [0, 0, 68, 46]}, {"r": [0, 28.5, 42, 13]}], "style": "Neoclassical: a six-column portico and pediment up a flight of steps, a clock cupola"},
+  "foot": [{"r": [0, 0, 68, 46]}, {"r": [0, 28.5, 42, 13]}, {"r": [0, 48, 60, 26]}], "style": "Neoclassical: a six-column portico and pediment up a flight of steps, a clock cupola"},
  {"id": "library", "name": "Central Library", "site": "library", "district": "Old Town", "at": [-555.5, 230], "rot": 180, "h": 24,
-  "foot": [{"r": [0, 0, 76, 52]}, {"r": [0, 27.5, 32, 3.4]}, {"c": [0, -38, 17]}], "style": "Beaux-arts stone hall with tall arched reading-room windows, a glass rotunda behind"},
+  "foot": [{"r": [0, 0, 76, 52]}, {"r": [0, 27.5, 32, 3.4]}, {"r": [0, 45, 72, 30]}, {"c": [0, -38, 17]}], "style": "Beaux-arts stone hall with tall arched reading-room windows, a glass rotunda behind"},
  {"id": "market", "name": "Eastside Market", "site": "market", "district": "Eastside", "at": [1281, -58], "rot": 0, "h": 36,
   "foot": [{"r": [0, 0, 60, 150]}, {"r": [0, 80, 14, 10]}], "style": "Iron-and-glass barrel-vaulted market shed between brick end-gables, a clock tower on the street"},
- {"id": "arts-college", "name": "Gulf School of Art", "site": "arts-college", "district": "Eastside", "at": [1383, -586], "rot": -90, "h": 21,
-  "foot": [{"r": [0, 0, 120, 44]}, {"r": [20, 23.5, 24, 3.4]}, {"r": [-30, -28, 50, 14]}], "style": "Modernist studios: a sawtooth north-light roof, a cantilevered coloured gallery box"},
- {"id": "meridian-building", "name": "The Meridian Building", "site": null, "district": "The Exchange", "at": [465, -850], "rot": 0, "h": 263,
-  "foot": [{"r": [0, 0, 72, 72]}], "style": "Art-deco setback tower in pale limestone: piers, chevron crown, a stainless spire"},
- {"id": "exchange-tower", "name": "Exchange Tower", "site": null, "district": "The Exchange", "at": [159, -850], "rot": 0, "h": 294,
-  "foot": [{"r": [0, 0, 74, 74]}], "style": "Blue glass tower with chamfered corners, tapering to a lit open-frame crown"},
- {"id": "palmetto-trust", "name": "Palmetto Trust Tower", "site": null, "district": "The Exchange", "at": [363, -586], "rot": 0, "h": 222,
-  "foot": [{"r": [0, 0, 66, 66]}], "style": "Bronze glass tower in three twisted setbacks with a sloped glass top"},
+ {"id": "arts-college", "name": "Gulf School of Art", "site": "arts-college", "district": "Eastside", "at": [1383, -586], "rot": -90, "h": 22,
+  "foot": [{"r": [0, 0, 120, 44]}, {"r": [22, 26, 34, 9]}, {"r": [-30, -28, 50, 14]}], "style": "Modernist studios: a sawtooth north-light roof, a cantilevered coloured gallery box"},
+ {"id": "meridian-building", "name": "The Meridian Building", "site": null, "district": "The Exchange", "at": [465, -850], "rot": 0, "h": 277,
+  "foot": [{"r": [0, 0, 72, 72]}, {"r": [0, 40, 26, 10]}], "style": "Art-deco setback tower in pale limestone: piers, chevron crown, a stainless spire"},
+ {"id": "exchange-tower", "name": "Exchange Tower", "site": null, "district": "The Exchange", "at": [159, -850], "rot": 0, "h": 320,
+  "foot": [{"r": [0, 0, 74, 74]}, {"r": [0, 40, 38, 8]}], "style": "Blue glass tower with chamfered corners, tapering to a lit open-frame crown"},
+ {"id": "palmetto-trust", "name": "Palmetto Trust Tower", "site": null, "district": "The Exchange", "at": [363, -586], "rot": 0, "h": 238,
+  "foot": [{"r": [0, 0, 66, 66]}, {"r": [0, 36, 22, 8]}], "style": "Bronze glass tower in three twisted setbacks with a sloped glass top"},
  {"id": "bellamar-grand", "name": "Bellamar Grand Hotel", "site": null, "district": "Bellamar", "at": [-4925, 780], "rot": -90, "h": 46,
   "foot": [{"r": [0, 0, 164, 34]}, {"r": [0, 29, 72, 28]}], "style": "Pink Mediterranean beach resort: a bell-towered centre, tiled roofs, arcaded wings"},
  {"id": "bayfront-pavilion", "name": "Bayfront Pavilion", "site": "bayfront-park", "district": "Bayfront", "at": [-1310, -760], "rot": -90, "h": 24,
@@ -44,8 +44,8 @@ export const PLACEMENTS = /*JSON-BEGIN*/[
   "focus": [0, -10, 34], "foot": [{"r": [0, 0, 30, 24], "wet": true}, {"r": [0, -48, 6, 72], "wet": true}], "style": "White clubhouse on its jetty: wrap-round decks, a hipped standing-seam roof, a flag mast"},
  {"id": "fire-station", "name": "Fire Station No. 1", "site": null, "district": "Old Town", "at": [-249, 640], "rot": 180, "h": 25,
   "foot": [{"r": [0, 0, 34, 30]}], "style": "Red-brick firehouse: three arched engine doors, a hose tower"},
- {"id": "police-hq", "name": "Police Headquarters", "site": null, "district": "Old Town", "at": [57, 470], "rot": 180, "h": 39,
-  "foot": [{"r": [0, 0, 72, 46]}, {"r": [0, 24.5, 24, 3.4]}], "style": "Stripped-classical civic block in stone and bronze glass, a raised entrance terrace"},
+ {"id": "police-hq", "name": "Police Headquarters", "site": null, "district": "Old Town", "at": [57, 470], "rot": 180, "h": 58,
+  "foot": [{"r": [0, 0, 72, 46]}, {"r": [0, 24.5, 26, 8]}, {"r": [0, -43, 72, 40]}], "style": "Stripped-classical civic block in stone and bronze glass, a raised entrance terrace"},
  {"id": "st-brendans", "name": "St. Brendan's Church", "site": null, "district": "Old Town", "at": [-45, 660], "rot": 180, "h": 66,
   "foot": [{"r": [0, -4, 26, 56]}, {"r": [0, 28, 11, 11]}], "style": "Gothic-revival stone church with a tall broach spire"},
  {"id": "riverton-courthouse", "name": "Old Riverton Courthouse", "site": "riverton-courthouse", "district": "Old Riverton", "at": [-768, -6000], "rot": 90, "h": 36,
@@ -61,17 +61,17 @@ export const PLACEMENTS = /*JSON-BEGIN*/[
  {"id": "hangars", "name": "Airport hangars", "site": null, "district": "Tamarind International Airport", "at": [470, -2790], "rot": 180, "h": 20,
   "foot": [{"r": [-70, 0, 64, 52]}, {"r": [0, 0, 64, 52]}, {"r": [70, 0, 64, 52]}], "style": "Three barrel-roofed steel hangars with sliding doors"},
  {"id": "union-station", "name": "Union Station", "site": "union-station", "district": "Union Yards", "at": [1545, -1915], "rot": 90, "h": 33,
-  "foot": [{"r": [0, 0, 96, 26]}, {"r": [0, -26, 120, 14]}], "style": "Mission-revival depot: twin towers, a tiled waiting hall, long platform canopies"},
+  "foot": [{"r": [0, 0, 96, 26]}, {"r": [0, 29, 60, 30]}, {"r": [0, -26, 120, 14]}], "style": "Mission-revival depot: twin towers, a tiled waiting hall, long platform canopies"},
  {"id": "ballpark", "name": "Tamarind Ballpark", "site": "ballpark", "district": "Fairgrounds & Ballpark", "at": [2250, 550], "rot": 225, "h": 37,
   "focus": [0, 0, 100], "foot": [{"c": [0, 0, 112]}], "style": "Spring-training ballpark: a stuccoed grandstand round the infield, a tiled entry tower, light banks"},
- {"id": "fair-grandstand", "name": "County Fairgrounds grandstand", "site": "fairgrounds", "district": "Fairgrounds & Ballpark", "at": [2440, 30], "rot": 0, "h": 20,
-  "foot": [{"r": [0, 0, 112, 32]}, {"r": [-62, 10, 8, 6]}], "style": "Steel-roofed wooden grandstand with a lettered fascia"},
+ {"id": "fair-grandstand", "name": "County Fairgrounds grandstand", "site": "fairgrounds", "district": "Fairgrounds & Ballpark", "at": [2440, 30], "rot": 0, "h": 26,
+  "foot": [{"r": [0, 0, 120, 32]}, {"r": [0, -20, 80, 6]}, {"r": [-62, 10, 8, 6]}], "style": "Steel-roofed wooden grandstand with a lettered fascia"},
  {"id": "ferris-wheel", "name": "Fairgrounds Ferris wheel", "site": null, "district": "Fairgrounds & Ballpark", "at": [2575, 140], "rot": 90, "h": 46,
   "over": 8, "foot": [{"r": [0, 0, 30, 14]}], "style": "A 42 m wheel of white steel, its gondolas and rim lit at night"},
- {"id": "hospital", "name": "Bay General Hospital", "site": "hospital", "district": "Bay General & Tamarind College", "at": [2050, 1400], "rot": 0, "h": 55,
-  "foot": [{"r": [0, 0, 120, 44]}, {"r": [0, 40, 50, 36]}], "style": "White ward tower on a podium, ribbon windows, a helipad"},
+ {"id": "hospital", "name": "Bay General Hospital", "site": "hospital", "district": "Bay General & Tamarind College", "at": [2050, 1400], "rot": 0, "h": 65,
+  "foot": [{"r": [0, 0, 120, 44]}, {"r": [0, 42, 50, 42]}, {"r": [0, -42, 120, 42]}, {"r": [-67, 10, 16, 24]}], "style": "White ward tower on a podium, ribbon windows, a helipad"},
  {"id": "college", "name": "Tamarind College", "site": "college", "district": "Bay General & Tamarind College", "at": [2450, 2400], "rot": 0, "h": 40,
-  "foot": [{"r": [0, 0, 100, 30]}, {"r": [-38, -30, 24, 34]}, {"r": [38, -30, 24, 34]}], "style": "Collegiate hall in brick and stone round a court, a clock tower"},
+  "foot": [{"r": [0, 0, 100, 30]}, {"r": [0, -38, 100, 58]}], "style": "Collegiate hall in brick and stone round a court, a clock tower"},
  {"id": "fish-house", "name": "Snapper Village fish docks", "site": "snapper-docks", "district": "Snapper Village", "at": [-2655, -9070], "rot": -90, "h": 11,
   "focus": [0, -10, 34], "foot": [{"r": [0, 0, 40, 22], "wet": true}, {"r": [0, -40, 8, 50], "wet": true}], "style": "Tin-roofed fish house and ice house on pilings, a dock"},
  {"id": "port-cranes", "name": "Port Tamarind container terminal", "site": "port-terminal", "district": "Port Tamarind", "at": [-2715, -11225], "rot": -60, "h": 104, "why": "the map point is inland; the cranes stand on the nearest quay, on the bay",
@@ -82,8 +82,8 @@ export const PLACEMENTS = /*JSON-BEGIN*/[
   "foot": [{"r": [0, 0, 190, 110]}], "style": "Open-air outlet village: stucco arcades round a lane, an entry tower"},
  {"id": "expressway-mall", "name": "Expressway Center mall", "site": "expressway-mall", "district": "Expressway Center", "at": [5300, 1200], "rot": 0, "h": 22,
   "focus": [0, -40, 150], "foot": [{"r": [0, -60, 300, 140]}, {"r": [0, 110, 300, 190]}], "style": "Enclosed mall: three anchor stores, a glass-vaulted entry court, its car park"},
- {"id": "big-box", "name": "Southgate big-box store", "site": null, "district": "Southgate Commons", "at": [5200, 4200], "rot": 0, "h": 22,
-  "focus": [0, -30, 90], "foot": [{"r": [0, -50, 140, 92]}, {"r": [0, 73, 170, 154]}], "style": "Big-box store: a tall entry gable, a long panel box, its car park"},
+ {"id": "big-box", "name": "Southgate big-box store", "site": null, "district": "Southgate Commons", "at": [5200, 4200], "rot": 0, "h": 23,
+  "focus": [0, -30, 90], "foot": [{"r": [0, -50, 140, 96]}, {"r": [0, 73, 170, 154]}], "style": "Big-box store: a tall entry gable, a long panel box, its car park"},
  {"id": "golf-clubhouse", "name": "Royal Palm clubhouse", "site": "golf-clubhouse", "district": "Royal Palm Golf Club", "at": [470, 5210], "rot": 0, "h": 13,
   "foot": [{"r": [0, 0, 56, 34]}, {"r": [0, 19, 14, 9]}, {"r": [0, -20, 40, 8]}], "style": "Low Florida clubhouse: deep hipped tile roofs, verandas, a porte-cochère"},
  {"id": "harbour-master", "name": "Osprey Point marina", "site": "osprey-marina", "district": "Osprey Point", "at": [-3700, 5545], "rot": 210, "h": 27,
@@ -94,8 +94,8 @@ export const PLACEMENTS = /*JSON-BEGIN*/[
   "foot": [{"c": [0, 0, 5]}, {"r": [0, -14, 14, 10]}], "style": "Black-and-white banded conical tower, a lantern and gallery, the keeper's cottage"},
  {"id": "coquina-pier", "name": "Coquina Beach Park pier", "site": "coquina-beach-park", "district": "Coquina Beach", "at": [-5125, 1900], "rot": -90, "h": 13,
   "focus": [0, 150, 34], "foot": [{"r": [0, 0, 8, 300], "wet": true}, {"r": [0, 158, 30, 22], "wet": true}, {"r": [0, -164, 34, 14]}], "style": "Timber fishing pier with a tiled pavilion at its end, a bathhouse on the beach"},
- {"id": "turtle-pavilion", "name": "Turtle Beach Park pavilion", "site": "turtle-beach-park", "district": "Turtle Beach", "at": [-4705, 6610], "rot": -90, "h": 7,
-  "foot": [{"r": [0, 0, 34, 16]}], "style": "Beach pavilion: a long butterfly roof on white columns, showers and a snack bar"}
+ {"id": "turtle-pavilion", "name": "Turtle Beach Park pavilion", "site": "turtle-beach-park", "district": "Turtle Beach", "at": [-4705, 6610], "rot": -90, "h": 9,
+  "foot": [{"r": [0, 0, 34, 16]}, {"r": [0, 14, 3, 12]}, {"r": [24, 4, 8, 8]}], "style": "Beach pavilion: a long butterfly roof on white columns, showers and a snack bar"}
 ]/*JSON-END*/;
 
 // The map's sites that are not buildings (and what stands nearest), for the check.
@@ -117,8 +117,11 @@ export const NOT_BUILDINGS = /*JSON2-BEGIN*/{
 const DEG = Math.PI / 180;
 const BUILDERS = {};
 const LEVELS = { near: 2, mid: 1, far: 0 };
-export const BUDGETS = { near: 40000, mid: 12000, far: 800 };             // triangles per level, per landmark (the check holds them)
+export const BUDGETS = { near: 90000, mid: 20000, far: 900 };             // triangles per level, per landmark (the check holds them)
 export const LOD_DISTANCES = { near: 0, mid: 350, far: 1500 };            // metres from the camera at which each level takes over
+// The ground a landmark stands on: the city's ground is y 0.71, Broadway's road surface (docs/city-sections.md, "Frames and
+// units"); a placement's "base" overrides it (the pavement of the existing street is 0.86, STREET.top).
+export const BASE_Y = 0.71;
 export const LANDMARKS = PLACEMENTS;
 export const setNight = kitNight;
 export { disposeShared, materials };
@@ -138,7 +141,7 @@ export function build(id, level = 'near') {
   (BUILDERS[id] || placeholder)(k, pl);
   const out = k.finish();
   out.group.name = 'landmark:' + id + ':' + level;
-  out.group.position.set(pl.at[0], 0, pl.at[1]); out.group.rotation.y = pl.rot * DEG;
+  out.group.position.set(pl.at[0], pl.base ?? BASE_Y, pl.at[1]); out.group.rotation.y = pl.rot * DEG;
   out.group.userData = { landmark: id, level };
   const fp = footPolys(pl);
   out.footprint = fp; out.collision = fp.filter(f => !f.noCollide).map(f => f.world); out.height = pl.h; out.id = id; out.level = level;
@@ -154,12 +157,16 @@ export function buildLOD(id, dist = LOD_DISTANCES) {
     lod.addLevel(b.group, dist[lv]);
   }
   const pl = PLACEMENTS.find(p => p.id === id);
-  lod.position.set(pl.at[0], 0, pl.at[1]); lod.rotation.y = pl.rot * DEG; lod.name = 'landmark:' + id;
+  lod.position.set(pl.at[0], pl.base ?? BASE_Y, pl.at[1]); lod.rotation.y = pl.rot * DEG; lod.name = 'landmark:' + id;
   lod.userData = { landmark: id, parts };
   return { lod, parts, dispose: () => Object.values(parts).forEach(p => p.dispose()) };
 }
 function placeholder(k, pl) {                                   // (a landmark with no builder yet: its footprint as grey prisms)
   for (const f of pl.foot) { const P = f.r ? rectPoly(f.r[0], f.r[1], f.r[2], f.r[3]) : f.c ? circlePoly(f.c[0], f.c[1], f.c[2], 16) : f.p; k.prism(P, 0, pl.h * 0.6, 'concrete', 0x888888); }
+}
+// Moving parts (the lighthouse's beam): call each frame with the time in seconds (from the frame clock, never a timer).
+export function animate(root, t) {
+  root.traverse(o => { if (o.isMesh && o.name.endsWith(':beam')) o.rotation.y = t * 0.9; });
 }
 // The catalogue: id, name, site, position, footprint, height, and (built once, then cached) triangles and draw calls per level.
 let CAT = null;
@@ -275,10 +282,54 @@ function ribbon(k, cx, cz, w, d, y, h, color, o = {}) {
   }
 }
 
+// ================================================================================================ FORECOURTS
+// A palm: a slightly curved ringed trunk and a crown of drooping fronds (two-sided), at (x, z), h tall.
+function palm(k, x, z, h, o = {}) {
+  if (k.q === 0) { k.lathe([[0.25, 0], [0.18, h], [0, h]], 4, 'trim', 0x8a7458, { x, z }); return; }
+  const R = k.R, lean = (R() - 0.5) * 1.2, pts = [];
+  for (let i = 0; i <= 4; i++) { const t = i / 4; pts.push([x + lean * t * t, t * h, z + lean * 0.5 * t * t]); }
+  k.tube(pts, 0.2, 'trim', 0x8a7458, { segs: 8, radial: 6 });
+  const top = pts[4], n = k.q === 2 ? 9 : 6;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2 + R(), L = 3.2 + R() * 1.0, dx = Math.sin(a), dz = Math.cos(a), px = -dz * 0.45, pz = dx * 0.45;
+    const mid = [top[0] + dx * L * 0.5, top[1] + 0.5, top[2] + dz * L * 0.5], tip = [top[0] + dx * L, top[1] - 1.4, top[2] + dz * L];
+    for (const P of [[top, [mid[0] + px, mid[1], mid[2] + pz], tip, [mid[0] - px, mid[1], mid[2] - pz]]]) { k.face(P, 'trim', o.leaf || 0x4f8a3c); k.face(P.slice().reverse(), 'trim', o.leaf || 0x3f7a30); }
+  }
+}
+// A forecourt at (cx, cz), w x d: paving with a kerb, planters with shrubs or palms along the sides, flagpoles, bollard
+// lights, and a fountain in the middle if asked. o: { fountain, flags: n, palms, colour }
+function forecourt(k, cx, cz, w, d, o = {}) {
+  const pav = o.colour || 0xd9d1c1;
+  k.box(cx, 0, cz, w, 0.18, d, 'concrete', pav, { uv: [3, 3] });
+  if (k.q === 2) { for (let x = -w / 2 + 3; x < w / 2; x += 6) k.box(cx + x, 0.18, cz, 0.12, 0.01, d, 'trim', 0xbfb6a4); }
+  if (k.q > 0) for (const sx of [-1, 1]) for (let z = -d / 2 + 4; z <= d / 2 - 4; z += o.pitch || 10) {
+    const x = cx + sx * (w / 2 - 2.2);
+    k.box(x, 0.18, cz + z, 2.6, 0.7, 2.6, 'stucco', 0xcfc6b4);
+    if (o.palms) palm(k, x, cz + z, 7 + k.R() * 3); else k.lathe([[0, 0], [1.2, 0.3], [1.1, 1.3], [0, 1.7]], 7, 'trim', 0x4d7a3e, { x, y: 0.88, z: cz + z, smooth: true });
+    k.lathe([[0, 0], [0.12, 0], [0.12, 1.0], [0.2, 1.0], [0.2, 1.25], [0, 1.3]], 6, 'paint', 0x3a3d40, { x: x - sx * 2.0, y: 0.18, z: cz + z + 2, min: 2 });
+    k.lathe([[0, 0], [0.18, 0], [0, 0.05]], 6, 'lamp', col(0xfff0d0), { x: x - sx * 2.0, y: 1.25, z: cz + z + 2, min: 2 });
+  }
+  if (o.fountain) {
+    const r = o.fountain, f = k.night.slice();
+    k.lathe([[r, 0], [r, 0.7], [r - 0.4, 0.7], [r - 0.4, 0.4], [0, 0.4]], k.seg(32, 8), 'stucco', 0xe6dccb, { x: cx, y: 0.18, z: cz });
+    k.flood(0.9, 2, 0);
+    k.lathe([[r - 0.4, 0], [0, 0]], k.seg(32, 8), 'paint', 0x3f8fb4, { x: cx, y: 0.75, z: cz });
+    k.lathe([[0.9, 0], [0.5, 1.2], [1.6, 1.4], [1.7, 1.7], [0.3, 1.8], [0.25, 3.2], [0.8, 3.4], [0, 3.6]], k.seg(16, 6), 'stucco', 0xe6dccb, { x: cx, y: 0.6, z: cz });
+    if (k.q > 0) k.lathe([[0.15, 0], [0.5, 1.2], [1.0, 1.6], [0, 1.4]], 10, 'lamp', col(0xcfeaff).multiplyScalar(0.55), { x: cx, y: 4.2, z: cz, smooth: true });
+    k.night = f;
+  }
+  if (o.flags && k.q > 0) for (let i = 0; i < o.flags; i++) {
+    const x = cx + (i - (o.flags - 1) / 2) * 4, z = cz - d / 2 + 2.5, c = [0x2b4a8c, 0xb03a2e, 0x2f7a5a][i % 3];
+    k.cyl(x, 0.18, z, 0.1, 12, 6, 'paint', C.steel); k.box(x + 1.3, 10.4, z, 2.4, 1.5, 0.05, 'trim', c);
+  }
+}
+
 // ================================================================================================ CIVIC (downtown)
 // City Hall: a domed Mediterranean-revival hall on its own square. A three-storey centre block carries a windowed drum and
 // a glazed-tile dome with a lantern; two arcaded wings under hipped tile roofs; a triple-arched entrance loggia.
 BUILDERS['city-hall'] = (k) => {
+  k.flood(1.1, 16, 0);
+  forecourt(k, 0, 67, 78, 68, { fountain: 5, flags: 3, palms: true, pitch: 12 });
   const wall = C.sand, stone = C.limestone;
   k.box(0, 0, 0, 80, 1.2, 44, 'concrete', C.stone);                                   // the plinth
   steps(k, 0, 29.5, 24, 1.2, 5, 0.5, C.stone);
@@ -319,6 +370,8 @@ BUILDERS['city-hall'] = (k) => {
 // County Courthouse: neoclassical. A stone block on a rusticated base, a six-column Corinthian-ish portico with a pediment up
 // a broad flight of steps, a copper-roofed clock cupola.
 BUILDERS['courthouse'] = (k) => {
+  k.flood(1.2, 18, 0);
+  forecourt(k, 0, 48, 60, 26, { flags: 2 });
   const st = C.limestone;
   k.box(0, 0, 0, 68, 4.2, 46, 'concrete', 0xc9bfac);                                    // rusticated base
   if (k.q === 2) for (let y = 0.7; y < 4.2; y += 0.7) k.box(0, y - 0.04, 0, 68.2, 0.08, 46.2, 'trim', 0xa79c88);
@@ -361,6 +414,8 @@ BUILDERS['courthouse'] = (k) => {
 // Central Library: Beaux-arts. A long stone hall with five great arched reading-room windows between paired columns, a
 // balustraded attic, and behind it a modern glass rotunda (the new wing).
 BUILDERS['library'] = (k) => {
+  k.flood(1.0, 14, 0);
+  forecourt(k, 0, 45, 72, 30, { fountain: 4, palms: false, pitch: 9 });
   const st = 0xe2d8c4;
   k.box(0, 0, 0, 76, 2.4, 52, 'concrete', 0xc8bea9);
   steps(k, 0, 26, 30, 2.4, 6, 0.5, 0xcfc6b4);
@@ -387,28 +442,55 @@ BUILDERS['library'] = (k) => {
   k.lathe([[16.8, 0], [16.8, 0.8], [15.0, 1.4], [0, 2.4]], k.seg(48, 10), 'paint', C.white, { y: 18 });
 };
 
+// Roof plant: a plant room with louvred screens, packaged units, cooling towers, a mast. At (cx, y, cz), w x d.
+function roofPlant(k, cx, y, cz, w, d, o = {}) {
+  if (k.q === 0) { k.box(cx, y, cz, w, 3.2, d, 'concrete', 0xb9b4ab); return; }
+  k.box(cx, y, cz, w, 3.6, d, 'concrete', 0xc4bfb6);
+  if (k.q === 2) { for (let x = -w / 2 + 0.6; x < w / 2; x += 0.6) for (const sz of [-1, 1]) k.box(cx + x, y + 0.3, cz + sz * (d / 2 + 0.08), 0.08, 3.0, 0.12, 'paint', 0x8a8f94); }
+  k.box(cx, y + 3.6, cz, w + 0.3, 0.3, d + 0.3, 'trim', 0xd8d5ce);
+  const n = o.towers || 2;
+  for (let i = 0; i < n; i++) { const x = cx - w / 2 + (i + 0.5) * w / n; k.box(x, y + 3.9, cz, 3.2, 2.2, 3.2, 'metal', 0xb6bcc0, { uv: [2, 2] }); k.cyl(x, y + 6.1, cz, 1.2, 0.5, 12, 'paint', 0x6f777c); }
+  if (o.mast) { k.lathe([[0.25, 0], [0.08, o.mast], [0, o.mast]], 6, 'paint', 0xb5bcc0, { x: cx + w / 2 - 1, y: y + 3.9, z: cz }); k.lathe([[0, 0], [0.22, 0], [0.22, 0.3], [0, 0.3]], 6, 'lamp', col(0xff3020), { x: cx + w / 2 - 1, y: y + 3.9 + o.mast, z: cz }); }
+}
+// A curved glass-edged canopy on slim columns: a quarter-to-half disc of roof at height y, radius r, opening toward +z.
+function canopy(k, cx, y, cz, r, color = 0xf2f2ee, o = {}) {
+  k.lathe([[r, 0], [r, 0.5], [0, 0.5]], k.seg(24, 6), 'paint', color, { x: cx, y, z: cz, phi0: -Math.PI / 2, phiLen: Math.PI });
+  k.lathe([[r - 0.4, 0], [r - 0.4, -0.05], [0, -0.05]], k.seg(24, 6), 'lamp', col(0xfff4e0).multiplyScalar(0.5), { x: cx, y, z: cz, phi0: -Math.PI / 2, phiLen: Math.PI, min: 1 });
+  if (k.q > 0) for (let i = 1; i < 6; i++) { const a = -Math.PI / 2 + Math.PI * i / 6; k.cyl(cx + Math.sin(a) * (r - 1), 0, cz + Math.cos(a) * (r - 1), 0.16, y, 8, 'paint', 0xd8dcde); }
+  if (o.text) k.letters(o.text, cx, y + 0.9, cz + r + 0.05, 0.6, 0, col(o.textColor || 0x1f4f8a), { curve: r });
+}
+
 // Police Headquarters: stripped classical. A two-storey granite base, a six-storey limestone shaft of continuous piers with
-// bronze spandrels between them, a deep cornice, a square-pier portico over the entrance terrace, three flagpoles.
+// bronze spandrels, a deep cornice, a square-pier portico over the entrance terrace with a bronze canopy and three flags; a
+// U of lower wings behind round a court; a sally-port door; roof plant and a radio mast. Night: floodlit stone.
 BUILDERS['police-hq'] = (k) => {
   const st = 0xdcd2bf, gr = 0x9d958a, bronze = 0x5e4a33;
+  k.flood(1.0, 16, 0);
   k.box(0, 0, 0, 72, 1.5, 46, 'concrete', 0xb8b0a2);
   steps(k, 0, 23, 24, 1.5, 4, 0.55, 0xc8c0b0);
   k.box(0, 1.5, 0, 70, 8.5, 44, 'stucco', gr, { r: 0.15 });
   if (k.q === 2) for (let y = 2.6; y < 10; y += 1.4) k.box(0, y, 0, 70.15, 0.07, 44.15, 'trim', 0x7d766c);
   k.windowsBox(0, 0, 70, 44, 1.5, 2, 4.2, 5.0, 2.4, 2.6, { lit: 0.5, frame: bronze, skip: [] });
   k.box(0, 10, 0, 71, 0.8, 45, 'trim', st);
-  decoStage(k, rectPoly(0, 0, 66, 40), 10.8, 35, 3.0, st);
-  if (k.q === 2) for (let f = 0; f < 6; f++) k.box(0, 14.4 + f * 4.0, 0, 66.3, 0.9, 40.3, 'paint', bronze, { cap: false });
+  pierGrid(k, rectPoly(0, 0, 66, 40), 10.8, 35, { mat: 'win', color: st, bay: 3.0, fh: 4, pd: 0.7, pw: 0.8, pierColor: st, spandColor: bronze });
   cornice(k, 0, 35, 0, 66, 40, st, { p: 0.9 });
   parapet(k, 0, 35.8, 0, 67, 41, 1.2, st);
-  k.box(0, 35.8, -4, 20, 3.2, 12, 'concrete', 0xc4bdb0, { min: 1 });
-  // the portico
+  roofPlant(k, 0, 35.8, -6, 22, 12, { towers: 2, mast: 18 });
+  // the portico and its canopy
   k.box(0, 1.5, 25, 26, 0.3, 6, 'concrete', 0xc8c0b0);
   for (let i = 0; i < 4; i++) k.box(-9 + i * 6, 1.5, 26.8, 1.6, 9.0, 1.6, 'stucco', st);
   k.box(0, 10.5, 25, 26.4, 1.6, 6.4, 'stucco', st);
+  k.box(0, 7.4, 26.2, 10, 0.35, 5.8, 'paint', bronze); if (k.q > 0) k.box(0, 7.3, 26.2, 9, 0.05, 5, 'lamp', col(0xfff0d0).multiplyScalar(0.7));
   k.letters('POLICE HEADQUARTERS', 0, 11.3, 28.25, 0.95, 0, col(0x3a3328));
   k.face([[-6.5, 1.5, 22.06], [6.5, 1.5, 22.06], [6.5, 8.2, 22.06], [-6.5, 8.2, 22.06]], 'pane', col(0xffe2b0).multiplyScalar(0.55));
   for (const [x, c] of [[-16, 0x2b4a8c], [-19, 0xb03a2e], [-22, 0x2b4a8c]]) { k.cyl(x, 1.5, 26.5, 0.11, 15, 6, 'paint', C.steel); k.box(x + 1.4, 13.6, 26.5, 2.6, 1.6, 0.05, 'trim', c, { min: 1 }); }
+  // the wings behind, round a court
+  k.flood(0.5, 10, 0);
+  for (const sx of [-1, 1]) { k.box(sx * 28, 0, -36, 16, 13, 26, 'stucco', gr); k.windowsBox(sx * 28, -36, 16, 26, 0, 3, 4.2, 4.0, 1.8, 2.4, { lit: 0.4, frame: bronze, skip: [sx > 0 ? 3 : 2] }); cornice(k, sx * 28, 13, -36, 16, 26, st, { p: 0.4 }); }
+  k.box(0, 0, -56, 72, 13, 12, 'stucco', gr); k.windowsBox(0, -56, 72, 12, 0, 3, 4.2, 4.0, 1.8, 2.4, { lit: 0.4, frame: bronze });
+  cornice(k, 0, 13, -56, 72, 12, st, { p: 0.4 });
+  k.face([[36.06, 0, -60], [36.06, 0, -52], [36.06, 4.6, -52], [36.06, 4.6, -60]], 'metal', 0x8e959a, 2, 2);
+  if (k.q > 0) { k.box(0, 0, -36, 40, 0.2, 26, 'trim', 0x6f9a58); k.cyl(0, 0.2, -36, 2.4, 0.7, 16, 'stucco', st); }
 };
 
 // Fire Station No. 1: red brick, three round-arched engine-house doors with red folding doors, stone bands, a hose tower.
@@ -441,6 +523,7 @@ BUILDERS['fire-station'] = (k) => {
 // Old Riverton Courthouse: the river town's 1910s courthouse in red brick with limestone quoins and bands, a pedimented
 // entrance porch on four columns, and a square clock stage under an octagonal domed cupola.
 BUILDERS['riverton-courthouse'] = (k) => {
+  k.flood(1.0, 16, 0);
   const br = C.brick, st = C.limestone;
   k.box(0, 0, 0, 40, 2.0, 40, 'concrete', 0xbfb5a2);
   k.box(0, 2.0, 0, 38, 13, 38, 'brick', br, { uv: [3, 3], r: 0.1 });
@@ -473,97 +556,196 @@ BUILDERS['riverton-courthouse'] = (k) => {
 // ================================================================================================ THE EXCHANGE'S TOWERS
 function chamfer(w, d, c) { const W = w / 2, D = d / 2; return [[-W + c, -D], [W - c, -D], [W, -D + c], [W, D - c], [W - c, D], [-W + c, D], [-W, D - c], [-W, -D + c]]; }
 function rotP(P, a) { const c = Math.cos(a), s = Math.sin(a); return P.map(([x, z]) => [x * c + z * s, -x * s + z * c]); }
-// a stone tower stage: a windowed core with stone piers proud of it (near), a band at the top
-function decoStage(k, P, y0, y1, pierEvery, stone) {
-  k.prism(P, y0, y1, 'win', stone, { uv: [3 * 4, 4 * 4], vy0: 0 });
+// A tower stage with real depth: a core of windows (a lit texture) behind a grid of piers (every bay) and spandrels (every
+// floor) standing proud of it, so each window sits in a reveal. Near: every pier and spandrel; mid: every other pier, no
+// spandrels; far: the core alone. o: { mat, color, bay, fh, pier, pierColor, pd (depth), pw (width), spand, spandColor, sh }
+function pierGrid(k, P, y0, y1, o = {}) {
+  const bay = o.bay || 3, fh = o.fh || 4, pd = o.pd || 0.55, pw = o.pw || 0.7, sh = o.sh || 1.0;
+  k.prism(P, y0, y1, o.mat || 'win', o.color || 0xffffff, { uv: o.uv || [bay * 4, fh * 4], vy0: o.vy0 || 0 });
   if (k.q === 0) return;
   for (let i = 0; i < P.length; i++) {
-    const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 4) continue;
-    const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = uz, nz = -ux, n = Math.max(1, Math.round(L / pierEvery));
+    const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2.5) continue;
+    const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = uz, nz = -ux, n = Math.max(1, Math.round(L / bay)), rot = Math.atan2(ux, uz);
     for (let j = 0; j <= n; j++) {
-      if (k.q === 1 && j % 2) continue;
-      const t = j / n * L, x = a[0] + ux * t + nx * 0.35, z = a[1] + uz * t + nz * 0.35;
-      k.at(x, 0, z, Math.atan2(ux, uz)); k.box(0, y0, 0, 0.7, y1 - y0 + 0.6, 0.9, 'stucco', stone, { cap: true }); k.pop();
+      if (k.q === 1 && j % 2 && j !== n) continue;
+      const t = j / n * L, x = a[0] + ux * t + nx * pd / 2, z = a[1] + uz * t + nz * pd / 2;
+      const wide = (j === 0 || j === n) ? pw * 1.6 : pw;
+      k.at(x, 0, z, rot); k.box(0, y0, 0, pd, y1 - y0, wide, 'stucco', o.pierColor || 0xe6dcc6, { cap: true }); k.pop();
+    }
+    if (k.q === 2 && o.spand !== false) {
+      for (let y = y0 + fh; y < y1 - 0.5; y += fh) {
+        k.at(a[0] + ux * L / 2 + nx * pd * 0.3, 0, a[1] + uz * L / 2 + nz * pd * 0.3, rot);
+        k.box(0, y - sh / 2, 0, pd * 0.6, sh, L, o.spandMat || 'paint', o.spandColor || 0x6b5236, { cap: true });
+        k.pop();
+      }
     }
   }
 }
-// The Meridian Building: an art-deco setback tower in pale limestone. A podium with a great arched entrance, a chamfered
-// shaft of continuous piers, three setbacks with chevron crowns that glow at night, and a stainless spire.
-BUILDERS['meridian-building'] = (k) => {
-  const st = 0xe6dcc6, steel = 0xd9dde0;
-  k.prism(roundPoly(chamfer(72, 72, 6), 0.4, 1), 0, 24, 'win', st, { uv: [12, 16], vy0: 0 });
-  k.box(0, 23.6, 0, 73, 1.0, 73, 'trim', 0xd4c8ae);
-  // the entrance: a tall arched portal with a bronze-and-glass screen
-  k.box(0, 0, 35.6, 16, 18, 1.6, 'stucco', st);
-  arcade(k, 0, 0, 36.6, 14, 17, 0.8, 1, 9, 15, 'trim', 0xcfc2a5, 0, { bevel: 0.1 });
-  k.face([[-4.5, 0, 36.15], [4.5, 0, 36.15], [4.5, 10.5, 36.15], [-4.5, 10.5, 36.15]], 'pane', col(0xffd9a0).multiplyScalar(0.8));
-  if (k.q > 0) k.face([[-4.5, 10.5, 36.12], [4.5, 10.5, 36.12], [3.2, 13.6, 36.12], [0, 14.5, 36.12], [-3.2, 13.6, 36.12]], 'lamp', col(0xc89b4a));
-  k.letters('THE MERIDIAN BUILDING', 0, 19.5, 36.45, 1.25, 0, col(0x9a7a3c));
-  // the shaft and setbacks
-  const S = [[46, 24, 168, 5], [40, 168, 196, 4.5], [32, 196, 220, 4], [24, 220, 236, 3]];
-  for (const [w, y0, y1, c] of S) {
-    decoStage(k, chamfer(w, w, c), y0, y1, 3.2, st);
-    k.prism(chamfer(w + 1.2, w + 1.2, c + 0.4), y1, y1 + 0.9, 'trim', 0xd8ccb2);
+// A terrace on a setback: paving, a parapet with a rail, planters with shrubs (near).
+function terrace(k, P, y, color) {
+  k.prism(offsetPoly(P, 0.0), y, y + 1.1, 'stucco', color, { cap: false, min: 1 });
+  if (k.q === 2) {
+    k.prism(offsetPoly(P, -0.25), y, y + 1.1, 'stucco', color, { cap: false });
+    for (let i = 0; i < P.length; i += 2) { const p = P[i], q = P[(i + 1) % P.length], m = [(p[0] * 0.9 + q[0] * 0.1), (p[1] * 0.9 + q[1] * 0.1)]; const s = 0.93; k.box(m[0] * s, y, m[1] * s, 1.4, 0.8, 1.4, 'stucco', 0x9c948a); k.lathe([[0, 0], [0.9, 0.3], [0.8, 1.2], [0, 1.6]], 7, 'trim', 0x4d7a3e, { x: m[0] * s, y: y + 0.8, z: m[1] * s, smooth: true }); }
   }
-  // the chevron crown: stepped stainless arches on each face, lit at night
+}
+// A stylised deco pelican, wings raised, on a pedestal: invented ornament for the Meridian's portal. Faces +z.
+function pelican(k, x, y, z, s, color) {
+  if (k.q === 0) return;
+  k.box(x, y, z, 2.2 * s, 1.4 * s, 2.2 * s, 'stucco', 0x4f4a45);
+  const w = new THREE.Shape();
+  w.moveTo(0, 0); w.lineTo(0.5, 0.2); w.lineTo(2.6, 3.2); w.lineTo(2.2, 3.4); w.lineTo(1.6, 2.6); w.lineTo(1.9, 3.5); w.lineTo(1.4, 3.4); w.lineTo(1.0, 2.4); w.lineTo(1.1, 3.3); w.lineTo(0.6, 3.0); w.lineTo(0.35, 1.6); w.lineTo(0, 1.2);
+  w.lineTo(-0.35, 1.6); w.lineTo(-0.6, 3.0); w.lineTo(-1.1, 3.3); w.lineTo(-1.0, 2.4); w.lineTo(-1.4, 3.4); w.lineTo(-1.9, 3.5); w.lineTo(-1.6, 2.6); w.lineTo(-2.2, 3.4); w.lineTo(-2.6, 3.2); w.lineTo(-0.5, 0.2); w.closePath();
+  const m = new THREE.Matrix4().makeTranslation(x, y + 1.4 * s, z - 0.3 * s).multiply(new THREE.Matrix4().makeScale(s, s, s));
+  k.extrude(w, 0.6, 'paint', color, m, { bevel: 0.05 });
+  k.lathe([[0, 0], [0.45, 0.2], [0.5, 1.2], [0.3, 1.8], [0.25, 2.3], [0, 2.5]], 10, 'paint', color, { x, y: y + 1.4 * s, z: z, s, smooth: true });
+  const bk = new THREE.Shape(); bk.moveTo(0, 0); bk.lineTo(0.25, 0); bk.lineTo(1.6, -0.5); bk.lineTo(0.2, -0.35); bk.closePath();
+  k.extrude(bk, 0.25, 'paint', color, new THREE.Matrix4().makeTranslation(x - 0.12 * s, y + 3.7 * s, z).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2)).multiply(new THREE.Matrix4().makeScale(s, s, s)));
+}
+
+// The Meridian Building: an art-deco setback tower in pale limestone. A granite plinth; a three-storey podium of tall arched
+// windows; a 34 m portal arch with a bronze screen, a marquee canopy and two bronze pelicans; a chamfered shaft of
+// continuous piers with bronze spandrels; four setbacks, each a planted terrace; a crown of buttress fins, glowing sunburst
+// arches and a lit glass lantern under a stainless spire. At night: the base washed, the shaft dark, the crown floodlit.
+BUILDERS['meridian-building'] = (k) => {
+  const st = 0xe6dcc6, gran = 0x4f4a45, bronze = 0x7a5a32, steel = 0xdfe3e6;
+  k.flood(0.55, 16, 0);
+  k.prism(roundPoly(chamfer(72, 72, 7), 0.4, 1), 0, 4.5, 'stucco', gran);
+  // the podium: a lit glass core behind arcades of tall arches, stone pylons at the chamfers
+  k.prism(chamfer(68, 68, 7), 4.5, 30, 'pane', col(0xffd9a0).multiplyScalar(0.45));
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    arcade(k, Math.sin(a) * 34.6, 4.5, Math.cos(a) * 34.6, 54, 25.5, 1.4, 7, 5.0, 19.5, 'stucco', st, a, { bevel: 0.08 });
+    k.at(0, 0, 0, a + Math.PI / 4); k.box(0, 4.5, 45.2, 10.6, 25.5, 4.2, 'stucco', st); k.pop();
+    if (k.q === 2) for (let j = 0; j < 7; j++) { const x = -27 + 54 / 7 * (j + 0.5); k.at(Math.sin(a) * 35.4 + Math.cos(a) * x, 0, Math.cos(a) * 35.4 - Math.sin(a) * x, a); k.box(0, 4.5 + 14, 0, 4.4, 0.35, 0.3, 'paint', bronze); k.box(0, 4.5, 0, 0.18, 19.5, 0.25, 'paint', bronze); k.pop(); }
+  }
+  k.prism(chamfer(73.5, 73.5, 7.4), 30, 31.6, 'stucco', 0xd8ccb0);
+  k.prism(chamfer(75, 75, 7.6), 31.6, 32.2, 'trim', 0xd8ccb0);
+  // the portal: a tall arch proud of the front, the bronze screen, a canopy, the name, two pelicans
+  for (const sx of [-1, 1]) k.box(sx * 9.4, 0, 37.6, 5.2, 36, 4, 'stucco', st);
+  k.box(0, 31, 37.6, 24, 5, 4, 'stucco', st);
+  arcade(k, 0, 0, 39.7, 24.4, 36, 0.5, 1, 13, 31, 'stucco', 0xefe6d2, 0, { bevel: 0.15 });
+  k.box(0, 0, 37.6, 13.6, 0.3, 4, 'stucco', 0x6f6a64);
+  k.box(0, 0, 35.8, 13.4, 31.2, 0.4, 'trim', 0x2b2420, { cap: false });
+  k.face([[-6.2, 0, 36.05], [6.2, 0, 36.05], [6.2, 12, 36.05], [-6.2, 12, 36.05]], 'pane', col(0xffd9a0).multiplyScalar(0.9));
+  k.face([[-6.2, 12, 36.05], [6.2, 12, 36.05], [6.2, 24.5, 36.05], [-6.2, 24.5, 36.05]], 'pane', col(0xffc880).multiplyScalar(0.6));
+  if (k.q > 0) { for (let x = -5; x <= 5; x += 2.5) k.box(x, 0, 36.2, 0.25, 24.5, 0.3, 'paint', bronze); for (const y of [4, 12, 18, 24.5]) k.box(0, y, 36.2, 12.4, 0.35, 0.3, 'paint', bronze); }
+  k.box(0, 8.5, 43, 18, 0.9, 8, 'paint', bronze); k.box(0, 9.4, 46.6, 18, 1.2, 0.6, 'lamp', col(0xffe3b0).multiplyScalar(0.7));
+  if (k.q > 0) for (const sx of [-1, 1]) k.strut([sx * 8, 9.4, 46.5], [sx * 8, 22, 39.8], 0.08, 'paint', bronze);
+  k.letters('THE MERIDIAN BUILDING', 0, 33.6, 39.95, 1.3, 0, col(0x9a7a3c));
+  for (const sx of [-1, 1]) pelican(k, sx * 16.5, 32.2, 34, 1.8, 0x8a6a3a);
+  // the shaft and setbacks
+  k.flood(0.12, 10, 32);
+  const S = [[48, 32.2, 150, 6], [42, 150, 182, 5.4], [35, 182, 208, 4.8], [28, 208, 226, 4]];
+  S.forEach(([w, y0, y1, c], i) => {
+    pierGrid(k, chamfer(w, w, c), y0, y1, { mat: 'win', color: st, bay: 3.0, fh: 4, pd: 0.6, pw: 0.75, pierColor: st, spandColor: bronze });
+    k.prism(chamfer(w + 1.0, w + 1.0, c + 0.3), y1, y1 + 0.9, 'stucco', 0xd8ccb0);
+    if (i < S.length - 1) terrace(k, chamfer(w + 0.8, w + 0.8, c + 0.3), y1 + 0.9, st);
+  });
+  // the crown: buttress fins, sunburst arches, the lantern, the spire; floodlit from its foot
+  k.flood(1.5, 26, 208);
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, r = i % 2 ? 12.5 : 13.8, fin = new THREE.Shape();
+    fin.moveTo(0, 0); fin.lineTo(4.2, 0); fin.lineTo(3.4, 8); fin.lineTo(2.2, 18); fin.lineTo(0.9, 30); fin.lineTo(0, 34); fin.closePath();
+    const m = new THREE.Matrix4().makeRotationY(a - Math.PI / 2).premultiply(new THREE.Matrix4().makeTranslation(Math.sin(a) * (r - 1.5), 226.9, Math.cos(a) * (r - 1.5))).multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.35));
+    k.extrude(fin, 0.7, 'stucco', st, m, { bevel: 0.06 });
+  }
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2;
     k.at(0, 0, 0, a);
-    for (let j = 0; j < 4; j++) {
-      const w = 22 - j * 5, y = 236.9 + j * 4.2, z = 12 - j * 2.6;
-      k.face([[-w / 2, y, z], [w / 2, y, z], [w / 2 - 1.5, y + 4.2, z - 1.2], [0, y + 6.5, z - 1.4], [-w / 2 + 1.5, y + 4.2, z - 1.2]], 'lamp', col(steel).multiplyScalar(0.55));
-      if (k.q > 0) for (let m = -2; m <= 2; m++) k.face([[m * w / 6 - 0.35, y + 0.8, z + 0.02], [m * w / 6 + 0.35, y + 0.8, z + 0.02], [m * w / 6 + 0.35, y + 3.2 - Math.abs(m) * 0.5, z + 0.02], [m * w / 6 - 0.35, y + 3.2 - Math.abs(m) * 0.5, z + 0.02]], 'pane', col(0xffe9c0).multiplyScalar(0.9));
+    for (let j = 0; j < 3; j++) {
+      const w = 20 - j * 5.5, y = 227 + j * 6, z = 12.6 - j * 2.8;
+      k.face([[-w / 2, y, z], [w / 2, y, z], [w / 2 - 1.5, y + 4.5, z - 1.2], [0, y + 7, z - 1.4], [-w / 2 + 1.5, y + 4.5, z - 1.2]], 'lamp', col(steel).multiplyScalar(0.6));
+      if (k.q > 0) for (let m = -2; m <= 2; m++) k.face([[m * w / 6 - 0.3, y + 0.8, z + 0.03], [m * w / 6 + 0.3, y + 0.8, z + 0.03], [m * w / 6 + 0.3, y + 3.6 - Math.abs(m) * 0.6, z + 0.03], [m * w / 6 - 0.3, y + 3.6 - Math.abs(m) * 0.6, z + 0.03]], 'pane', col(0xffe9c0).multiplyScalar(0.9));
     }
     k.pop();
   }
-  k.lathe([[11.5, 0], [11.5, 0.5], [8, 6], [6, 12], [3.4, 18], [0, 19]], 8, 'paint', steel, { y: 236.9, flat: true, phi0: Math.PI / 8 });
-  k.lathe([[0.9, 0], [0.5, 18], [0.12, 26], [0, 27]], k.seg(8, 4), 'paint', steel, { y: 235 });
-  if (k.q > 0) k.lathe([[0.4, 0], [0.4, 0.6], [0, 0.6]], 8, 'lamp', col(0xff3b2a), { y: 262.0 });
+  k.lathe([[12.5, 0], [12.5, 0.6], [9, 7], [7, 14], [4.6, 18]], 8, 'paint', steel, { y: 226.9, flat: true, phi0: Math.PI / 8 });
+  k.lathe([[4.6, 0], [4.6, 6], [4.2, 6], [4.2, 6.6], [0, 6.6]], 8, 'lamp', col(0xffe2a8).multiplyScalar(0.8), { y: 244.9, flat: true, phi0: Math.PI / 8 });
+  if (k.q > 0) for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2; k.box(Math.sin(a) * 4.55, 244.9, Math.cos(a) * 4.55, 0.35, 6, 0.35, 'paint', steel); }
+  k.lathe([[3.2, 0], [1.2, 4], [0.6, 14], [0.12, 24], [0, 25]], k.seg(8, 4), 'paint', steel, { y: 251.5, flat: k.q < 2 });
+  if (k.q > 0) for (const y of [254, 258, 262]) k.lathe([[1.0 - (y - 254) * 0.06, 0], [1.0 - (y - 254) * 0.06, 0.4], [0, 0.4]], 8, 'paint', steel, { y });
+  if (k.q > 0) k.lathe([[0.4, 0], [0.4, 0.6], [0, 0.6]], 8, 'lamp', col(0xff3b2a), { y: 276.6 });
 };
-// Exchange Tower: a blue glass tower, chamfered corners, a gentle taper in six stages, white fins at the chamfers, and an
-// open steel crown that carries on the tower's faceted line and glows at night.
+// Exchange Tower: blue glass with chamfered corners and white fins. A double-height glass lobby behind raking V-columns
+// under a long blade canopy; six tapering stages separated by planted sky terraces; a faceted glass crown sloping to a ridge,
+// its edges lit at night, and a mast.
 BUILDERS['exchange-tower'] = (k) => {
-  // podium: a stone base with a double-height glass lobby
-  k.box(0, 0, 0, 74, 2, 74, 'concrete', 0xb7b2a9);
-  k.prism(chamfer(72, 72, 10), 2, 16, 'glass', C.glassBlue, { uv: [12, 28], vy0: 2 });
-  k.prism(chamfer(73, 73, 10.3), 16, 17.2, 'trim', 0xe8e8e6);
-  k.letters('EXCHANGE TOWER', 0, 14.2, 36.62, 1.2, 0, col(0xf1f1f1));
-  const n = 6, H0 = 17.2, H1 = 248;
+  k.flood(0.3, 8, 0);
+  k.box(0, 0, 0, 74, 1.2, 74, 'stucco', 0x8f8a84);
+  steps(k, 0, 33, 30, 1.2, 3, 0.5, 0xbab4aa);
+  k.prism(chamfer(62, 62, 10), 1.2, 18, 'pane', col(0xfff0d8).multiplyScalar(0.55));
+  if (k.q > 0) { const P = chamfer(62.2, 62.2, 10); for (let i = 0; i < 8; i++) { const a = P[i], b = P[(i + 1) % 8], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(L / 3); for (let j = 0; j <= n; j += k.q === 2 ? 1 : 2) { const t = j / n; k.box(a[0] + (b[0] - a[0]) * t, 1.2, a[1] + (b[1] - a[1]) * t, 0.22, 16.8, 0.22, 'paint', 0xe8eaec); } } }
+  // V-columns along the front and the back, the blade canopy
+  for (const sz of [-1, 1]) for (let x = -24; x <= 24; x += 12) { k.strut([x - 3, 1.2, sz * 33.5], [x, 18, sz * 33.0], 0.45, 'paint', 0xeef0f2); k.strut([x + 3, 1.2, sz * 33.5], [x, 18, sz * 33.0], 0.45, 'paint', 0xeef0f2); }
+  k.box(0, 9, 38.5, 36, 0.45, 9, 'paint', 0xf2f4f6);
+  if (k.q > 0) for (let x = -14; x <= 14; x += 4) k.box(x, 8.85, 41, 1.6, 0.15, 0.4, 'lamp', col(0xfff4e0));
+  k.letters('EXCHANGE TOWER', 0, 10.2, 42.95, 0.9, 0, col(0x24324a));
+  k.prism(chamfer(66, 66, 10.6), 18, 21.5, 'trim', 0xeef0f2);
+  // the stages, fins, sky terraces
+  const n = 6, H0 = 21.5, H1 = 250; let last = null;
   for (let i = 0; i < n; i++) {
-    const t0 = i / n, t1 = (i + 1) / n, w0 = 50 - 9 * t0 * t0, y0 = H0 + (H1 - H0) * t0, y1 = H0 + (H1 - H0) * t1, c = 9 - 2 * t0;
-    k.prism(chamfer(w0, w0, c), y0, y1, 'glass', C.glassBlue, { uv: [3 * 4, 4 * 4], vy0: 0 });
-    k.prism(chamfer(w0 + 0.6, w0 + 0.6, c + 0.2), y1 - 0.5, y1 + 0.3, 'trim', 0xeef0f2, { min: 1 });
-    if (k.q > 0) for (const P of chamfer(w0, w0, c).filter((_, j) => true)) k.box(P[0] * 1.004, y0, P[1] * 1.004, 0.5, y1 - y0, 0.5, 'paint', 0xf2f4f6, { min: 2 });
+    const t0 = i / n, t1 = (i + 1) / n, w = 50 - 9 * t0 * t0, y0 = H0 + (H1 - H0) * t0 + (i ? 4.5 : 0), y1 = H0 + (H1 - H0) * t1, c = 9 - 2 * t0, P = chamfer(w, w, c);
+    if (i) {                                                       // the sky terrace: an inset lit band, a rail, trees
+      const Pi = chamfer(w - 3.5, w - 3.5, c - 0.6);
+      k.prism(Pi, y0 - 4.5, y0, 'pane', col(0xfff0d8).multiplyScalar(0.7));
+      k.prism(chamfer(w + 0.4, w + 0.4, c + 0.1), y0 - 4.5, y0 - 4.2, 'paint', 0xeef0f2);
+      k.prism(chamfer(w + 0.2, w + 0.2, c + 0.05), y0 - 4.2, y0 - 3.1, 'glass', 0xd8e8f0, { cap: false, min: 1 });
+      if (k.q === 2) for (let j = 0; j < 8; j++) { const p = P[j]; k.lathe([[0, 0], [1.4, 0.8], [1.2, 2.6], [0, 3.2]], 7, 'trim', 0x4d7a3e, { x: p[0] * 0.86, y: y0 - 4.2, z: p[1] * 0.86, smooth: true }); }
+    }
+    pierGrid(k, P, y0, y1, { mat: 'glass', color: C.glassBlue, bay: 3, fh: 4, pd: 0.25, pw: 0.18, pierColor: 0xdfe6ea, spandColor: 0xcfd8de, spandMat: 'paint', sh: 0.35, spand: i < 2 });
+    if (k.q > 0) for (let j = 0; j < 8; j++) {
+      const a = P[j], b = P[(j + 1) % 8], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 8) { k.box(a[0] * 1.01, y0, a[1] * 1.01, 0.7, y1 - y0, 0.7, 'paint', 0xf2f4f6); continue; }
+      const m = Math.round(L / 6); for (let q2 = 1; q2 < m; q2 += k.q === 2 ? 1 : 2) { const t = q2 / m, nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; k.at(a[0] + (b[0] - a[0]) * t + nx * 0.45, 0, a[1] + (b[1] - a[1]) * t + nz * 0.45, Math.atan2(b[0] - a[0], b[1] - a[1])); k.box(0, y0, 0, 0.9, y1 - y0, 0.28, 'paint', 0xf2f4f6); k.pop(); }
+    }
+    last = { P, y1, w, c };
   }
-  // the crown: a faceted open frame, 38 m, lit edges
-  const wT = 50 - 9 * 1, cT = 7, yC = H1 + 0.3, hC = 38;
-  const P0 = chamfer(wT, wT, cT), apex = [0, yC + hC, 0];
+  // the crown: faceted glass sloping in to a ridge, lit edges, a mast
+  k.flood(1.2, 30, H1);
+  const { P, y1, w } = last, ridge = [[-w * 0.22, y1 + 40, 0], [w * 0.22, y1 + 40, 0]];
+  k.prism(chamfer(w + 0.8, w + 0.8, 7.2), y1, y1 + 1.2, 'paint', 0xeef0f2);
+  const T = P.map(([x, z]) => [x, y1 + 1.2, z]);
   for (let i = 0; i < 8; i++) {
-    const a = P0[i], b = P0[(i + 1) % 8];
-    k.strut([a[0], yC, a[1]], [a[0] * 0.25, yC + hC * 0.82, a[1] * 0.25], 0.45, 'lamp', col(0xbfd9ff).multiplyScalar(0.55));
-    if (k.q > 0) for (let j = 1; j <= 4; j++) { const t = j / 5, s = 1 - 0.75 * t * 1.0; k.strut([a[0] * s, yC + hC * 0.82 * t, a[1] * s], [b[0] * s, yC + hC * 0.82 * t, b[1] * s], 0.25, 'paint', 0xe5e9ee); }
+    const a = T[i], b = T[(i + 1) % 8], ra = a[0] < 0 ? ridge[0] : ridge[1], rb = b[0] < 0 ? ridge[0] : ridge[1];
+    if (ra === rb) k.face([ra, b, a], 'glass', 0xcfe4f2, 12, 16); else k.face([ra, rb, b, a], 'glass', 0xcfe4f2, 12, 16);
+    if (k.q > 0) k.strut(a, ra, 0.32, 'lamp', col(0xcfe6ff).multiplyScalar(0.7));
   }
-  k.prism(chamfer(wT * 0.92, wT * 0.92, cT * 0.9), yC, yC + 6, 'glass', C.glassBlue, { uv: [12, 16] });
-  k.lathe([[2.5, 0], [0.4, 14], [0, 15]], 8, 'paint', 0xe5e9ee, { y: yC + hC * 0.8 });
+  k.strut(ridge[0], ridge[1], 0.4, 'lamp', col(0xcfe6ff).multiplyScalar(0.7));
+  k.lathe([[1.0, 0], [0.3, 30], [0, 30]], k.seg(8, 4), 'paint', 0xe5e9ee, { y: y1 + 40 });
+  if (k.q > 0) k.lathe([[0, 0], [0.35, 0], [0.35, 0.5], [0, 0.5]], 8, 'lamp', col(0xff3020), { y: y1 + 70 });
 };
-// Palmetto Trust Tower: bronze glass in three square stages, each turned a further 9 degrees, ending in a sloped glass roof.
+// Palmetto Trust Tower: a 1980s tower in bronze glass and rose granite. A four-storey colonnade of granite piers round a lit
+// lobby; three square stages, each turned a further 9 degrees, with granite corner piers and bands and planted setbacks;
+// a stepped granite top and a copper pyramid with a glowing glass lantern.
 BUILDERS['palmetto-trust'] = (k) => {
-  k.box(0, 0, 0, 66, 12, 66, 'stucco', 0x8f7c68, { r: 0.5 });
-  k.prism(rectPoly(0, 0, 66.4, 66.4), 4, 11, 'glass', C.glassBronze, { uv: [12, 28], cap: false });
-  k.letters('PALMETTO TRUST', 0, 9.2, 33.3, 1.2, 0, col(0xf1e3c6));
-  const st = [[44, 12, 92, 0], [38, 92, 156, 9], [32, 156, 200, 18]];
+  const gr = 0xc79a8a, dk = 0x8a6658;
+  k.flood(0.6, 14, 0);
+  k.box(0, 0, 0, 66, 1.0, 66, 'stucco', dk);
+  k.prism(chamfer(58, 58, 4), 1, 20, 'pane', col(0xffe0b0).multiplyScalar(0.5));
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; k.at(0, 0, 0, a); for (let x = -30; x <= 30; x += 5) k.box(x, 1, 31.6, 1.7, 19, 1.7, 'stucco', gr); k.pop(); }
+  k.prism(rectPoly(0, 0, 66, 66), 20, 23, 'stucco', gr); k.prism(rectPoly(0, 0, 67, 67), 23, 23.6, 'trim', 0xe3cfc4);
+  k.box(0, 6, 36, 20, 0.6, 7, 'paint', C.copper); k.box(0, 6.6, 39.2, 20, 0.6, 0.4, 'lamp', col(0xffe3b0).multiplyScalar(0.6));
+  k.letters('PALMETTO TRUST', 0, 21.5, 33.55, 1.3, 0, col(0xf6efe4));
+  const st = [[44, 23.6, 96, 0], [38, 96, 156, 9], [32, 156, 196, 18]];
+  k.flood(0.18, 12, 24);
   for (const [w, y0, y1, a] of st) {
     const P = rotP(chamfer(w, w, 3), a * DEG);
-    k.prism(P, y0, y1, 'glass', C.glassBronze, { uv: [12, 16], vy0: 0 });
-    k.prism(rotP(chamfer(w + 0.8, w + 0.8, 3.2), a * DEG), y0 - 0.6, y0 + 0.4, 'trim', 0xd9cbb5);
-    if (k.q > 0) for (const p of P) k.box(p[0], y0, p[1], 0.6, y1 - y0, 0.6, 'paint', 0x6b5236, { min: 2 });
+    pierGrid(k, P, y0, y1, { mat: 'glass', color: C.glassBronze, bay: 3, fh: 4, pd: 0.35, pw: 0.28, pierColor: 0x6b5236, spandColor: 0x6b5236, sh: 0.5, spand: y0 < 30 });
+    if (k.q > 0) for (const p of P.filter((_, j) => j % 2 === 0)) { const q = P[P.indexOf(p) + 1]; const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; k.at(m[0] * 1.01, 0, m[1] * 1.01, Math.atan2(q[0] - p[0], q[1] - p[1]) + Math.PI / 2); k.box(0, y0, 0, 1.4, y1 - y0, 5.2, 'stucco', gr); k.pop(); }
+    if (k.q > 0) for (let y = y0 + 32; y < y1 - 4; y += 32) k.prism(rotP(chamfer(w + 0.8, w + 0.8, 3.3), a * DEG), y, y + 1.6, 'stucco', gr);
+    k.prism(rotP(chamfer(w + 1.4, w + 1.4, 3.6), a * DEG), y1, y1 + 1.2, 'stucco', gr);
+    if (y1 < 190) terrace(k, rotP(chamfer(w + 1.0, w + 1.0, 3.4), a * DEG), y1 + 1.2, gr);
   }
-  // the sloped top: a wedge of glass rising to the south, its ridge lit at night
-  const P = rotP(chamfer(32, 32, 3), 18 * DEG), y = 200;
-  const top = P.map(([x, z]) => [x, y + 6 + (z + 16) / 32 * 14 * -1 + 14, z]);
-  for (let i = 0; i < 8; i++) { const a = P[i], b = P[(i + 1) % 8]; k.face([[a[0], y, a[1]], [b[0], y, b[1]], top[(i + 1) % 8], top[i]], 'glass', C.glassBronze, 12, 16); }
-  k.face(top.slice().reverse(), 'glass', C.glassBronze, 12, 12);
-  if (k.q > 0) for (let i = 0; i < 8; i++) k.strut(top[i], top[(i + 1) % 8], 0.3, 'lamp', col(0xffc27a).multiplyScalar(0.6));
+  // the stepped top and the copper pyramid
+  k.flood(1.3, 22, 197);
+  const A = 18 * DEG;
+  k.prism(rotP(chamfer(30, 30, 3), A), 197.2, 202, 'stucco', gr);
+  k.prism(rotP(chamfer(26, 26, 2.6), A), 202, 206, 'stucco', gr);
+  k.prism(rotP(chamfer(22, 22, 2.2), A), 206, 209, 'stucco', gr);
+  k.lathe([[15.6, 0], [15.6, 0.5], [0.8, 17], [0, 17]], 4, 'paint', C.copper, { y: 209, flat: true, phi0: Math.PI / 4 + A });
+  k.lathe([[2.2, 0], [2.2, 4.5], [0, 4.5]], 8, 'lamp', col(0xffe2a8).multiplyScalar(0.8), { y: 225 });
+  k.lathe([[2.6, 0], [0, 2.4]], 8, 'paint', C.copper, { y: 229.5 });
+  k.lathe([[0.15, 0], [0.06, 6], [0, 6]], 6, 'paint', C.gold, { y: 231.9 });
 };
 
 // ================================================================================================ EASTSIDE
@@ -610,32 +792,41 @@ BUILDERS['market'] = (k) => {
   k.box(0, 0, 77, 16, 4.5, 4, 'trim', 0x3e5048);                                    // the entry canopy
   k.letters('EASTSIDE MARKET', 0, 10.2, 84.6, 1.0, 0, col(0xf3e8cf));
 };
-// Gulf School of Art: white concrete studios with a sawtooth north-light roof (its glass facing north), ribbon windows,
-// and a cantilevered coral gallery box over the courtyard; the school's name in big letters along the street.
+
+// Gulf School of Art: white precast studios. A facade of deep vertical fins with glass behind; a true north-light roof
+// (steep glazed faces with mullions facing north, solid slopes, gutters, closed gable ends) over the studios; a sculptural
+// coral canopy tilting out over the entrance beside a glass-block stair drum; the coral gallery box cantilevered on V-legs
+// over the court behind; the school's name in big letters on the fins. Night: the studios glow through the north lights.
 BUILDERS['arts-college'] = (k) => {
   const wh = 0xeeece6;
-  k.box(0, 0, 0, 120, 16, 44, 'concrete', wh);
-  for (let f = 0; f < 3; f++) ribbon(k, 0, 0, 120, 44, 2.0 + f * 4.8, 2.6, null, { seg: 4 });
-  for (let f = 0; f < 3; f++) k.box(0, 4.8 + f * 4.8 - 0.25, 0, 120.6, 0.35, 44.6, 'trim', 0xd8d6d0, { min: 1 });
-  // sawtooth roof: 10 teeth across the length, glass on the steep (north, local -x after the turn: world north) face
-  const n = 10, p = 120 / n;
-  k.at(0, 0, 0, Math.PI);                                         // turned so the glass faces north
+  k.flood(0.3, 8, 0);
+  k.box(0, 0, 0, 120, 1.0, 44, 'concrete', 0xc9c5bd);
+  pierGrid(k, rectPoly(0, 0, 118, 42), 1.0, 16, { mat: 'glass', color: 0xe6eef2, bay: 2.4, fh: 3.75, pd: 1.0, pw: 0.35, pierColor: wh, spandMat: 'concrete', spandColor: 0xdedbd4, sh: 0.6, uv: [9.6, 15] });
+  k.box(0, 16, 0, 119.6, 0.9, 43.6, 'concrete', wh);
+  // the north lights: the glass faces local -x (world north after the turn)
+  const n = 12, p = 108 / n, h = 4.8;
   for (let i = 0; i < n; i++) {
-    const x0 = -60 + i * p, x1 = x0 + p, y = 16, h = 5;
-    k.face([[x0, y, 22], [x1, y + h, 22], [x1, y + h, -22], [x0, y, -22]], 'metal', 0xb9c0c4, 4, 4);
-    k.face([[x1, y + h, 22], [x1, y, 22], [x1, y, -22], [x1, y + h, -22]], 'glass', 0xcfe3ee, 8, 8);
-    k.face([[x0, y, 22], [x1, y, 22], [x1, y + h, 22]], 'concrete', wh, 4, 4);
-    k.face([[x1, y, -22], [x0, y, -22], [x1, y + h, -22]], 'concrete', wh, 4, 4);
+    const x0 = -54 + i * p, x1 = x0 + p, y = 16.9;
+    k.face([[x0, y + h, 20], [x1, y, 20], [x1, y, -20], [x0, y + h, -20]], 'metal', 0xd6dadc, 3, 3);
+    k.face([[x0, y + h, -20], [x0, y, -20], [x0, y, 20], [x0, y + h, 20]], 'glass', 0xd8eaf2, 8, 8);
+    k.face([[x1, y, 20], [x0, y + h, 20], [x0, y, 20]], 'concrete', wh, 4, 4);
+    k.face([[x0, y + h, -20], [x1, y, -20], [x0, y, -20]], 'concrete', wh, 4, 4);
+    if (k.q > 0) { for (let z = -20; z <= 20; z += k.q === 2 ? 2.5 : 5) k.box(x0 - 0.06, y, z, 0.12, h, 0.12, 'paint', 0x6f7a80); k.box(x1, y - 0.1, 0, 0.5, 0.3, 40, 'paint', 0x8f989c); k.box(x0 + 0.15, y + h, 0, 0.3, 0.25, 40.4, 'paint', 0xf2f2ee); }
   }
-  k.pop();
-  // the gallery box: coral, cantilevered on two cores
+  if (k.q > 0) k.face([[-54, 16.95, -20], [-54, 16.95, 20], [-54, 21.7, 20], [-54, 21.7, -20]].reverse(), 'pane', col(0xfff0d8).multiplyScalar(0.8), 1, 1, { min: 3 });
+  // the entrance: the tilted coral canopy and the glass-block stair drum
+  const w = new THREE.Shape(); w.moveTo(-12, 0); w.lineTo(12, 0); w.lineTo(9, 13); w.lineTo(-14, 10); w.closePath();
+  const m = new THREE.Matrix4().makeTranslation(20, 9.0, 21.6).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 - 0.42));
+  k.extrude(w, 0.9, 'stucco', C.coral, m, { bevel: 0.12 });
+  if (k.q > 0) for (const x of [10, 30]) k.strut([x, 0, 29.6], [x, 9.2, 26.5], 0.22, 'paint', 0xf2f2ee);
+  k.cyl(36, 0, 22, 4.2, 18, k.seg(24, 8), 'glass', 0xf2f4f2, { su: 4, sv: 4 });
+  k.cyl(36, 18, 22, 4.5, 0.6, k.seg(24, 8), 'stucco', wh);
+  k.face([[13, 1, 22.06], [27, 1, 22.06], [27, 5, 22.06], [13, 5, 22.06]], 'pane', col(0xfff0d8).multiplyScalar(0.7));
+  k.letters('GULF SCHOOL OF ART', -22, 13.4, 23.05, 2.4, 0, col(0x2b2b2b));
+  // the gallery box on V-legs behind
   k.box(-30, 10, -28, 50, 9, 14, 'stucco', C.coral);
   k.face([[-54, 12.5, -35.06], [-6, 12.5, -35.06], [-6, 16.5, -35.06], [-54, 16.5, -35.06]].reverse(), 'pane', col(0xfff0d8).multiplyScalar(0.7), 1, 1, { min: 1 });
-  k.box(-48, 0, -27, 5, 10, 6, 'concrete', 0xcfcdc7); k.box(-14, 0, -27, 5, 10, 6, 'concrete', 0xcfcdc7);
-  // the entrance and the name
-  k.box(20, 0, 23.5, 22, 5, 3, 'trim', 0x30363c);
-  k.face([[10, 0, 25.05], [30, 0, 25.05], [30, 4.6, 25.05], [10, 4.6, 25.05]], 'pane', col(0xfff0d8).multiplyScalar(0.7));
-  k.letters('GULF SCHOOL OF ART', -20, 14.2, 22.06, 2.0, 0, col(0x2b2b2b));
+  for (const x of [-48, -30, -12]) { k.strut([x - 3, 0, -30], [x, 10, -28], 0.4, 'paint', 0xf2f2ee); k.strut([x + 3, 0, -30], [x, 10, -28], 0.4, 'paint', 0xf2f2ee); }
 };
 
 // ================================================================================================ THE BAYFRONT AND THE KEYS
@@ -889,6 +1080,8 @@ BUILDERS['hangars'] = (k) => {
 // A Mission-revival depot: a tall waiting hall under a tiled hip roof with arched windows, twin square towers with domed
 // belfries, arcaded wings, and long steel platform canopies along the tracks behind (local -z).
 BUILDERS['union-station'] = (k) => {
+  k.flood(0.9, 14, 0);
+  forecourt(k, 0, 29, 60, 30, { fountain: 3.5, palms: true, pitch: 10 });
   const wall = 0xf0dcc0, trim = 0xf7efe2;
   k.box(0, 0, 0, 96, 0.8, 26, 'concrete', 0xcabfae);
   k.box(0, 0.8, 0, 40, 14, 22, 'stucco', wall);
@@ -933,8 +1126,10 @@ BUILDERS['ballpark'] = (k) => {
   const wall = 0xf1dcc0, R0 = 58, R1 = 86, a0 = -2.25, a1 = 2.25;      // the stands' arc round home plate (angle 0 = behind home, +z)
   const seg = k.seg(36, 8);
   // the field: grass, the dirt infield, the warning track (flat)
+  k.flood(1.7, 3, 0);
   k.cyl(0, 0, -4, 100, 0.06, k.seg(64, 16), 'trim', 0x5e8f48, { min: 0 });
   k.at(0, 0.07, -0, Math.PI / 4); k.box(-14, 0, -14, 29, 0.03, 29, 'trim', 0xb98a5a, { min: 1 }); k.box(-14, 0.031, -14, 23, 0.02, 23, 'trim', 0x5e8f48, { min: 1 }); k.pop();
+  k.flood(0.5, 12, 0);
   // the stands: a raked bowl (seat rows as steps), its back wall, the roof
   for (let j = 0; j < seg; j++) {
     const A = a0 + (a1 - a0) * j / seg, B = a0 + (a1 - a0) * (j + 1) / seg;
@@ -971,25 +1166,38 @@ BUILDERS['ballpark'] = (k) => {
   for (const a of [-2.1, -1.3, -0.5, 0.5, 1.3, 2.1]) {
     const x = Math.sin(a) * (R1 + 6), z = Math.cos(a) * (R1 + 6) - 6;
     k.lathe([[0.9, 0], [0.5, 34], [0, 34]], k.seg(8, 4), 'paint', 0xb5bcc0, { x, z });
-    k.at(x, 33, z, a + Math.PI); k.box(0, 0, 0, 8, 4, 0.6, 'paint', 0x8a9096); k.face([[-3.8, 0.2, 0.31], [3.8, 0.2, 0.31], [3.8, 3.8, 0.31], [-3.8, 3.8, 0.31]], 'lamp', col(0xf6f2e2)); k.pop();
+    k.at(x, 33, z, a + Math.PI); k.box(0, 0, 0, 8, 4, 0.6, 'paint', 0x8a9096); k.face([[-3.8, 0.2, 0.31], [3.8, 0.2, 0.31], [3.8, 3.8, 0.31], [-3.8, 3.8, 0.31]], 'lamp', col(0xf6f2e2)); k.face([[3.8, 0.2, -0.31], [-3.8, 0.2, -0.31], [-3.8, 3.8, -0.31], [3.8, 3.8, -0.31]], 'lamp', col(0xf6f2e2)); k.pop();
+    if (k.q > 0) k.strut([x * 0.97, 35, z * 0.97 - 0.2], [x * 0.25, 1, (z + 6) * 0.25 - 10], 1.2, 'beam', col(0xfff6e0).multiplyScalar(0.06), { r1: 16, open: true, sides: 12 });
   }
 };
-// The fairgrounds' grandstand: a timber-and-steel stand under a steel roof, lettered fascia, ramps and a ticket kiosk.
+// The fairgrounds' grandstand: a timber stand under a red steel roof on white posts, a glazed press box on the roof, stairs
+// at the ends, a back wall of lettered arches, concession stands, flags with pennants on the roof, its bulb-lit fascia.
 BUILDERS['fair-grandstand'] = (k) => {
+  k.flood(0.5, 12, 0);
   const rows = k.q === 2 ? 12 : k.q === 1 ? 6 : 1;
   for (let i = 0; i < rows; i++) {
     const z0 = 12 - 22 * i / rows, z1 = 12 - 22 * (i + 1) / rows, y0 = 1 + 9 * i / rows, y1 = 1 + 9 * (i + 1) / rows;
     k.face([[-54, y0, z0], [54, y0, z0], [54, y1, z0], [-54, y1, z0]], 'trim', 0xb9a888);
     k.face([[-54, y1, z0], [54, y1, z0], [54, y1, z1], [-54, y1, z1]], 'trim', i % 2 ? 0x8d6a48 : 0x9a7553);
   }
-  k.box(0, 0, -12, 110, 12, 8, 'trim', 0x8d6a48, { min: 0 });
+  if (k.q === 2) for (let i = 0; i < 12; i++) { const z = 12 - 22 * (i + 0.5) / 12, y = 1 + 9 * (i + 1) / 12; for (let x = -52; x < 53; x += 0.8) if ((x * 7 + i * 3) % 5 < 1.2) k.box(x, y, z, 0.5, 0.45, 0.5, 'paint', [0xc9473a, 0x2f6c9c, 0xe3b04a, 0xf2efe6][(i + Math.round(x)) & 3]); }
+  k.box(0, 0, -12, 110, 12, 8, 'stucco', 0xf0e6d2);
+  arcade(k, 0, 0, -16.2, 110, 10, 0.6, 11, 6, 8, 'stucco', 0xf0e6d2, 0, { min: 1 });
   k.box(-55, 0, -1, 1.0, 12, 26, 'trim', 0x7d5a3a); k.box(55, 0, -1, 1.0, 12, 26, 'trim', 0x7d5a3a);
   if (k.q > 0) for (let x = -50; x <= 50; x += 10) { k.cyl(x, 0, -15.5, 0.25, 20, 6, 'paint', 0xe6e6e2); k.strut([x, 10, -15.5], [x, 19.5, 12], 0.15, 'paint', 0xe6e6e2); }
   k.face([[-56, 18.5, 15], [56, 18.5, 15], [56, 20.5, -16], [-56, 20.5, -16]], 'metal', 0xc9473a, 3, 3);
   k.face([[-56, 18.3, 15], [56, 18.3, 15], [56, 20.3, -16], [-56, 20.3, -16]].reverse(), 'trim', 0xe2e2de, 3, 3, { min: 1 });
   k.box(0, 17.4, 14.6, 112, 1.8, 0.5, 'trim', 0xf2efe6);
   k.letters('COUNTY FAIR GRANDSTAND', 0, 18.3, 14.9, 1.3, 0, col(0xb8352a));
-  if (k.q > 0) for (let x = -52; x <= 52; x += 4) k.lathe([[0, 0], [0.25, 0], [0, 0.3]], 6, 'lamp', col(0xffe0a0), { x, y: 17.1, z: 14.9 });
+  if (k.q > 0) for (let x = -52; x <= 52; x += 2) k.lathe([[0, 0], [0.22, 0], [0, 0.3]], 6, 'lamp', col([0xffe0a0, 0xff6a5a, 0x7ab8ff, 0xffd23a][(x / 2 + 26) & 3]), { x, y: 17.1, z: 14.9 });
+  // the press box on the roof
+  k.box(0, 19.6, -4, 22, 4, 7, 'trim', 0xf2efe6); k.face([[-10, 20.2, -0.45], [10, 20.2, -0.45], [10, 23, -0.45], [-10, 23, -0.45]], 'pane', col(0xfff0d8).multiplyScalar(0.7)); k.box(0, 23.6, -4, 23, 0.4, 8, 'paint', 0xc9473a);
+  // flags and pennants
+  if (k.q > 0) for (const x of [-50, -25, 25, 50]) { k.cyl(x, 20.4, -15, 0.08, 6, 6, 'paint', 0xe6e6e2); k.face([[x, 26.2, -15], [x + 2.6, 25.6, -15], [x, 25.0, -15]], 'trim', 0xc9473a); k.face([[x, 25.0, -15], [x + 2.6, 25.6, -15], [x, 26.2, -15]], 'trim', 0xc9473a); }
+  if (k.q > 0) { const P = []; for (let x = -56; x <= 56; x += 4) P.push([x, 18.0 - 0.6 * Math.abs(Math.sin(x / 4 * Math.PI / 2)), 15.3]); for (let i = 0; i < P.length - 1; i++) k.face([P[i], [P[i][0] + 2, P[i][1] - 1.2, 15.3], P[i + 1]].reverse(), 'trim', [0xc9473a, 0xe3b04a, 0x2f6c9c][i % 3]); }
+  // stairs at the ends, concessions, the ticket kiosk
+  for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) k.box(sx * 57.5, 0, 10 - i * 3.4, 3, 1 + i * 1.6, 3.4, 'trim', 0x8d6a48, { min: 1 });
+  for (const x of [-30, 0, 30]) { k.box(x, 0, -19.5, 8, 3.4, 4, 'stucco', 0xf2d9b0, { min: 1 }); k.box(x, 2.6, -21.8, 8.6, 0.25, 1.6, 'trim', [0xc9473a, 0x2f6c9c, 0xe3b04a][(x / 30 + 1)], { min: 1 }); }
   k.box(-62, 0, 10, 5, 3.4, 4, 'stucco', 0xf2d9b0, { min: 1 });
   k.hipRoof(-62, 3.4, 10, 5, 4, 1.4, 'metal', 0xc9473a, { over: 0.4, fascia: false, min: 1 });
 };
@@ -1008,7 +1216,7 @@ BUILDERS['ferris-wheel'] = (k) => {
     for (let i = 0; i <= m; i++) { const a = i / m * Math.PI * 2; ring.push([Math.cos(a) * R, Math.sin(a) * R, sz]); ring2.push([Math.cos(a) * (R - 1.4), Math.sin(a) * (R - 1.4), sz]); }
     k.tube(ring, 0.32, 'lamp', col(0xf6f1e8).multiplyScalar(0.85), { closed: true, segs: m * 2, radial: 6 });
     if (k.q > 0) k.tube(ring2, 0.2, 'paint', 0xf2f2ee, { closed: true, segs: m, radial: 5 });
-    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; k.strut([0, 0, sz * 0.7], [Math.cos(a) * R, Math.sin(a) * R, sz], 0.1, 'lamp', col(0xfff1dc).multiplyScalar(0.8), { sides: 4 }); }
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; k.strut([0, 0, sz * 0.7], [Math.cos(a) * R, Math.sin(a) * R, sz], 0.1, 'lamp', col([0xff5a4a, 0xffb03a, 0xfff06a, 0x5adf7a, 0x4ab0ff, 0xc070ff][i % 6]).multiplyScalar(0.8), { sides: 4 }); }
   }
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2, x = Math.cos(a) * R, y = Math.sin(a) * R;
@@ -1020,40 +1228,77 @@ BUILDERS['ferris-wheel'] = (k) => {
 };
 
 // ================================================================================================ BAY GENERAL AND THE COLLEGE
-// Bay General Hospital: a white ward slab on a three-storey podium, long ribbon windows with sun fins, a glazed entrance
-// pavilion with a canopy, the red emergency sign, a helipad on the roof.
+// Bay General Hospital: a white ward slab on a three-storey podium, with two lower wings behind round a garden court. The
+// slab's windows sit between white fins under deep sun shades; a curved drop-off canopy at the entrance pavilion, an
+// ambulance bay with EMERGENCY, roof plant with cooling towers, a helipad with its lit ring. Night: a low wash, lit wards.
 BUILDERS['hospital'] = (k) => {
-  const wh = 0xf2f1ec;
+  const wh = 0xf2f1ec, glassT = 0xcfe3ee;
+  k.flood(0.25, 8, 0);
+  // the podium
   k.box(0, 0, 0, 120, 13, 44, 'concrete', wh);
-  for (let f = 0; f < 3; f++) ribbon(k, 0, 0, 120, 44, 1.6 + f * 4.2, 2.4, null, { seg: 5 });
-  k.box(0, 13, 0, 121, 0.6, 45, 'trim', 0xd9d8d2);
-  k.box(0, 13, -2, 96, 38, 22, 'concrete', wh);
-  for (let f = 0; f < 9; f++) { ribbon(k, 0, -2, 96, 22, 14.8 + f * 4.0, 2.2, null, { seg: 4 }); k.box(0, 14.4 + f * 4, -2, 96.8, 0.3, 22.8, 'trim', 0xdcdcd6, { min: 1 }); }
-  if (k.q === 2) for (let x = -46; x <= 46; x += 4) for (const z of [-13.3, 9.3]) k.box(x, 13.6, z, 0.25, 37, 0.8, 'trim', 0xe7e6e0);
-  k.box(0, 51, -2, 30, 4, 14, 'concrete', 0xd9d8d2);
-  k.cyl(30, 51, -2, 9, 0.6, k.seg(24, 8), 'concrete', 0x8e9196);
-  if (k.q > 0) k.lathe([[7.5, 0], [8, 0], [8, 0.05], [7.5, 0.05]], 24, 'lamp', col(0xf1f1f1), { x: 30, y: 51.62, z: -2 });
-  if (k.q > 0) { k.box(30, 51.62, -2, 1.2, 0.04, 7, 'lamp', col(0xffffff)); k.box(30, 51.62, -2, 4.5, 0.04, 1.2, 'lamp', col(0xffffff)); }
-  // the entrance pavilion (+z)
-  k.box(0, 0, 35, 50, 9, 26, 'glass', 0xcfe3ee, { uv: [12, 20] });
+  for (let f = 0; f < 3; f++) { ribbon(k, 0, 0, 120, 44, 1.6 + f * 4.2, 2.5, null, { seg: 3 }); k.box(0, 4.3 + f * 4.2, 0, 121.6, 0.25, 45.6, 'trim', 0xe2e1dc, { min: 1 }); }
+  k.box(0, 13, 0, 121, 0.7, 45, 'trim', 0xd9d8d2);
+  // the slab: lit ward windows behind white fins and sun shades
+  pierGrid(k, rectPoly(0, -2, 96, 22), 13.7, 51, { mat: 'win', color: 0xe8edf0, bay: 3.6, fh: 4.15, pd: 0.9, pw: 0.35, pierColor: 0xf6f6f3, spandMat: 'trim', spandColor: 0xf6f6f3, sh: 0.4 });
+  k.box(0, 51, -2, 97, 0.8, 23, 'trim', 0xe0dfda);
+  roofPlant(k, -24, 51.8, -2, 30, 14, { towers: 3, mast: 9 });
+  // the helipad over the east end of the slab
+  k.box(30, 51.8, -2, 20, 1.4, 20, 'concrete', 0x8e9196);
+  if (k.q > 0) { k.lathe([[7.5, 0], [8, 0], [8, 0.05], [7.5, 0.05]], 24, 'lamp', col(0xf1f1f1), { x: 30, y: 53.22, z: -2 }); k.box(28.2, 53.22, -2, 0.9, 0.04, 6, 'lamp', col(0xffffff)); k.box(31.8, 53.22, -2, 0.9, 0.04, 6, 'lamp', col(0xffffff)); k.box(30, 53.22, -2, 4.5, 0.04, 0.9, 'lamp', col(0xffffff)); }
+  if (k.q > 0) for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; k.lathe([[0, 0], [0.18, 0], [0, 0.25]], 6, 'lamp', col(0x30ff60), { x: 30 + Math.sin(a) * 9.4, y: 53.2, z: -2 + Math.cos(a) * 9.4 }); }
+  // the wings behind and the garden court
+  for (const sx of [-1, 1]) {
+    k.box(sx * 48, 0, -42, 24, 17, 40, 'concrete', 0xeeede8);
+    for (let f = 0; f < 4; f++) ribbon(k, sx * 48, -42, 24, 40, 1.6 + f * 4.2, 2.4, null, { seg: 3 });
+    k.box(sx * 48, 17, -42, 24.6, 0.6, 40.6, 'trim', 0xd9d8d2);
+    roofPlant(k, sx * 48, 17.6, -46, 12, 10, { towers: 1 });
+  }
+  k.box(0, 0, -21, 70, 0.35, 0.01, 'trim', wh, { min: 3 });
+  if (k.q > 0) { k.box(0, 0, -42, 70, 0.25, 40, 'trim', 0x6f9a58); for (const [x, z] of [[-20, -34], [0, -46], [20, -34], [-12, -54], [12, -54]]) { k.cyl(x, 0, z, 0.2, 2.4, 6, 'trim', 0x6b5a46); k.lathe([[0, 0], [2.2, 0.6], [2.0, 2.6], [0, 3.4]], 8, 'trim', 0x4f7f3e, { x, y: 2.2, z, smooth: true }); } k.box(0, 0.25, -42, 3, 0.05, 38, 'concrete', 0xd8d2c4); k.box(0, 0.25, -42, 66, 0.05, 3, 'concrete', 0xd8d2c4); }
+  // the entrance pavilion, the canopy, the name
+  k.box(0, 0, 35, 50, 9, 26, 'glass', glassT, { uv: [12, 20] });
+  if (k.q > 0) for (let x = -24; x <= 24; x += 3) k.box(x, 0, 48.1, 0.2, 9, 0.2, 'paint', 0xe8eaec);
   k.box(0, 9, 35, 51, 0.8, 27, 'trim', 0xe9e8e2);
-  k.box(0, 5, 51, 30, 0.6, 7, 'trim', 0xe9e8e2);
+  canopy(k, 0, 5.2, 48.2, 13, 0xf2f2ee);
   k.letters('BAY GENERAL HOSPITAL', 0, 11.4, 22.06, 1.6, 0, col(0x1f4f8a));
-  k.letters('EMERGENCY', 40, 7.0, 22.06, 1.2, 0, col(0xd0281e));
+  // the ambulance bay on the west side
+  k.box(-66, 0, 10, 12, 5.4, 20, 'concrete', 0xe9e8e2, { min: 3 });
+  k.box(-67, 5.0, 10, 14, 0.6, 22, 'trim', 0xe9e8e2);
+  if (k.q > 0) for (const z of [0, 20]) k.cyl(-73, 0, z, 0.2, 5.0, 8, 'paint', 0xd8dcde);
+  k.at(-74.1, 0, 10, -Math.PI / 2); k.letters('EMERGENCY', 0, 5.3, 0, 1.0, 0, col(0xd0281e)); k.pop();
+  k.box(-74.05, 5.65, 10, 0.12, 0.2, 9, 'lamp', col(0xff2a1a), { min: 1 });
 };
-// Tamarind College: collegiate Gothic in brick and limestone round a court: a long hall with a central gate tower and clock,
-// two wings forward... (behind, local -z), steep slate roofs, stone-mullioned windows.
+// Tamarind College: collegiate Gothic in brick and stone. A long hall with a gate tower and clocks, two wings forward round a
+// quad, and the library closing the quad's far side under a lantern; a cloister along the hall's court side; dormers and
+// chimneys on the slate roofs; the quad's lawn with crossing paths and trees. Night: floodlit stone tower, lit windows.
 BUILDERS['college'] = (k) => {
   const br = 0xb4644a, st = 0xded3bd, slate = 0x59606a;
+  k.flood(0.45, 10, 0);
   k.box(0, 0, 0, 100, 13, 18, 'brick', br, { uv: [3, 3] });
   k.gableRoof(0, 13, 0, 100, 18, 6.5, 'paint', slate, { over: 0.5, gableMat: 'brick', gableColor: br });
-  k.windowsBox(0, 0, 100, 18, 0, 3, 4.2, 4.0, 1.6, 2.8, { lit: 0.45, frame: st, skip: [] });
+  k.windowsBox(0, 0, 100, 18, 0, 3, 4.2, 4.0, 1.6, 2.8, { lit: 0.45, frame: st });
+  if (k.q > 0) for (const sz of [-1, 1]) for (let x = -44; x <= 44; x += 11) { if (Math.abs(x) < 9) continue; k.at(x, 0, sz * 6.2, sz > 0 ? 0 : Math.PI); k.box(0, 13.6, 0, 2.6, 2.6, 2.4, 'brick', br); k.gableRoof(0, 16.2, 0, 2.6, 2.4, 1.4, 'paint', slate, { over: 0.15, gableMat: 'brick', gableColor: br }); k.face([[-0.8, 14.0, 1.25], [0.8, 14.0, 1.25], [0.8, 15.9, 1.25], [-0.8, 15.9, 1.25]], 'pane', k.R() < 0.5 ? col(0xffd9a0).multiplyScalar(0.6) : col(0)); k.pop(); }
+  for (const x of [-46, -24, 24, 46]) k.box(x, 16, 0, 1.6, 5.6, 1.2, 'brick', 0x9a5440, { min: 1 });
   for (const sx of [-1, 1]) {
     k.box(sx * 38, 0, -26, 18, 11, 34, 'brick', br, { uv: [3, 3] });
     k.at(sx * 38, 0, -26, Math.PI / 2); k.gableRoof(0, 11, 0, 34, 18, 6, 'paint', slate, { over: 0.5, gableMat: 'brick', gableColor: br }); k.pop();
     k.windowsBox(sx * 38, -26, 18, 34, 0, 2, 4.6, 4.0, 1.6, 3.0, { lit: 0.45, frame: st, skip: [0] });
   }
+  // the library closing the quad: tall windows, a lantern
+  k.box(0, 0, -58, 58, 14, 16, 'brick', br, { uv: [3, 3] });
+  k.gableRoof(0, 14, -58, 58, 16, 6, 'paint', slate, { over: 0.5, gableMat: 'brick', gableColor: br });
+  k.windows([-29, -49.95], [1, 0], [0, 1], 7, 8, 5, 2.4, 2.6, 8.6, { arch: true, lit: 0.7, frame: st });
+  k.windows([29, -66.05], [-1, 0], [0, -1], 7, 8, 5, 2.4, 2.6, 8.6, { arch: true, lit: 0.6, frame: st });
+  k.lathe([[2.4, 0], [2.4, 3.4], [0, 3.4]], 8, 'stucco', st, { y: 19.6, z: -58, flat: true });
+  k.lathe([[2.7, 0], [0.2, 4.4], [0, 4.6]], 8, 'paint', 0x6e8f86, { y: 23, z: -58, flat: true });
+  // the cloister along the hall's court side
+  k.at(0, 0, -11.5, 0); k.box(0, 4.6, 0, 76, 0.5, 5, 'stucco', st); k.pop();
+  arcade(k, -24, 0, -13.8, 30, 4.6, 0.6, 7, 2.6, 3.8, 'stucco', st, 0, { min: 1 }); arcade(k, 24, 0, -13.8, 30, 4.6, 0.6, 7, 2.6, 3.8, 'stucco', st, 0, { min: 1 });
+  // the quad
+  if (k.q > 0) { k.box(0, 0, -32, 56, 0.2, 30, 'trim', 0x6f9a58); k.box(0, 0.2, -32, 2.6, 0.05, 30, 'concrete', 0xd8cdb8); k.box(0, 0.2, -32, 56, 0.05, 2.6, 'concrete', 0xd8cdb8);
+    for (const [x, z] of [[-18, -24], [18, -24], [-18, -40], [18, -40]]) { k.cyl(x, 0, z, 0.3, 3, 6, 'trim', 0x5f4b3a); k.lathe([[0, 0], [3.2, 1], [3.0, 4], [0, 5.2]], 9, 'trim', 0x48703a, { x, y: 2.6, z, smooth: true }); } }
   // the gate tower
+  k.flood(1.1, 24, 0);
   k.box(0, 0, 2, 14, 32, 14, 'brick', br, { uv: [3, 3] });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box(sx * 7, 0, 2 + sz * 7, 1.8, 35, 1.8, 'stucco', st);
   arcade(k, 0, 0, 9.2, 14, 9, 0.6, 1, 5, 8, 'stucco', st, 0, { bevel: 0.06 });
@@ -1155,27 +1400,35 @@ BUILDERS['outlets'] = (k) => {
   k.cyl(0, 0.6, 0, 4.4, 0.25, k.seg(24, 8), 'paint', 0x3aa6c4, { min: 1 });
   k.lathe([[0.6, 0], [0.4, 2.4], [1.6, 2.8], [0.2, 3.2], [0, 3.6]], k.seg(12, 6), 'stucco', 0xf7f1e6, { min: 1 });
 };
-// Expressway Center: an enclosed regional mall: a long two-storey galleria with a glass barrel-vaulted roof, three anchor stores
-// (a stone one, a white one, a red one) with their names, a glass entry court, and the car park in front with its light poles.
+// Expressway Center: an enclosed regional mall: a two-storey galleria under a glass barrel vault with pyramid skylights at
+// its crossings, three anchor stores with pilasters, cornices and canopies, arched glass entrance portals, rooftop units, the
+// glass entry court, the car park with its light poles and cars.
 BUILDERS['expressway-mall'] = (k) => {
+  k.flood(0.35, 10, 0);
   k.box(0, 0, -60, 220, 13, 60, 'concrete', 0xe3ddd2);
+  ribbon(k, 0, -60, 220, 60, 3.0, 3.2, null, { seg: 8 });
   k.box(0, 13, -60, 221, 1.0, 61, 'trim', 0xcac3b6);
   k.at(0, 0, -60, 0); k.barrel(0, 14, 0, 200, 16, 6, 'glass', 0xd6e6ee, { segs: 10, su: 8 }); k.pop();
+  if (k.q > 0) for (let x = -90; x <= 90; x += 10) { const P = []; for (let j = 0; j <= 10; j++) { const a = Math.PI * j / 10; P.push([x, 14 + Math.sin(a) * 6.05, -60 - Math.cos(a) * 8.05]); } k.tube(P, 0.15, 'paint', 0xeeeeea, { segs: 10, radial: 4 }); }
+  for (const x of [-60, 60]) k.lathe([[7, 0], [0.4, 6], [0, 6]], 4, 'glass', 0xd6e6ee, { x, y: 14, z: -60, flat: true, phi0: Math.PI / 4, su: 6, sv: 6 });
+  if (k.q > 0) for (let i = 0; i < 10; i++) k.box(-100 + i * 22, 14, -82 + (i % 2) * 42, 5, 2, 3.4, 'metal', 0xb6bcc0, { uv: [2, 2] });
   const anchors = [[-128, 0xd8cdb6, 'HALLORAN\u2019S', 18], [128, 0xf3f2ee, 'BRIGHTWATER', 18], [0, 0xb8483a, 'MERCER & DALE', 16]];
   for (const [x, c, name, h] of anchors) {
-    const z = x === 0 ? -112 : -60, w = x === 0 ? 70 : 44, d = x === 0 ? 34 : 70;
+    const z = x === 0 ? -112 : -60, w = x === 0 ? 70 : 44, d = x === 0 ? 34 : 70, front = x === 0 ? z - d / 2 : z + d / 2, sgn = x === 0 ? -1 : 1;
     k.box(x, 0, z, w, h, d, 'stucco', c);
     k.box(x, h, z, w + 0.6, 1.2, d + 0.6, 'trim', 0xf2efe8);
-    if (x !== 0) k.letters(name, x, h - 4, z + d / 2 + 0.1, 2.6, 0, col(0x2b2b2b));
-    else { k.at(x, 0, z - d / 2 - 0.1, Math.PI); k.letters(name, 0, h - 4, 0, 2.6, 0, col(0xf6efe0)); k.pop(); }
+    if (k.q > 0) for (let px = -w / 2 + 2; px <= w / 2 - 2; px += 6) k.box(x + px, 0, front + sgn * 0.3, 1.2, h, 0.6, 'stucco', 0xf2efe8);
+    k.box(x, 6, front + sgn * 2.5, 20, 0.5, 5, 'paint', 0x2b2b2b);
+    k.face(sgn > 0 ? [[x - 8, 0, front + sgn * 0.05], [x + 8, 0, front + sgn * 0.05], [x + 8, 5.6, front + sgn * 0.05], [x - 8, 5.6, front + sgn * 0.05]] : [[x + 8, 0, front - 0.05], [x - 8, 0, front - 0.05], [x - 8, 5.6, front - 0.05], [x + 8, 5.6, front - 0.05]], 'pane', col(0xfff4e0).multiplyScalar(0.7));
+    k.at(x, 0, front + sgn * 0.12, sgn > 0 ? 0 : Math.PI); k.letters(name, 0, h - 4, 0, 2.6, 0, col(x === 0 ? 0xf6efe0 : 0x2b2b2b)); k.pop();
   }
-  // the entry court
+  // the entry court and its arched portals
   k.box(0, 0, -24, 40, 18, 12, 'glass', 0xd6e6ee, { uv: [12, 20] });
   k.at(0, 0, -24, Math.PI / 2); k.gableRoof(0, 18, 0, 12, 40, 4, 'glass', 0xd6e6ee, { over: 0.6, gableMat: 'glass', gableColor: 0xd6e6ee }); k.pop();
-  k.box(0, 9, -16.6, 30, 0.8, 3.6, 'trim', 0xf2efe8);
-  k.letters('EXPRESSWAY CENTER', 0, 15.5, -17.9, 2.0, 0, col(0x1f3f6a));
-  ribbon(k, 0, -60, 220, 60, 3.0, 3.2, null, { seg: 8, min: 1 });
-  // the car park: asphalt with bays, light poles
+  arcade(k, 0, 0, -17.6, 40, 18, 0.8, 3, 9, 14, 'stucco', 0xeae3d6, 0, {});
+  for (const x of [-80, 80]) { arcade(k, x, 0, -29.6, 16, 12, 0.8, 1, 9, 10, 'stucco', 0xeae3d6, 0, {}); k.face([[x - 4.5, 0, -29.9], [x + 4.5, 0, -29.9], [x + 4.5, 5.5, -29.9], [x - 4.5, 5.5, -29.9]], 'pane', col(0xfff4e0).multiplyScalar(0.7)); }
+  k.box(0, 9, -16.0, 30, 0.6, 3.6, 'trim', 0xf2efe8);
+  k.letters('EXPRESSWAY CENTER', 0, 15.6, -17.1, 1.9, 0, col(0x1f3f6a));
   carPark(k, 0, 110, 300, 190, 24);
 };
 function carPark(k, cx, cz, w, d, every) {
@@ -1187,17 +1440,32 @@ function carPark(k, cx, cz, w, d, every) {
   }
   if (k.q === 2) { const R = k.R; const cc = [0xc9c9c9, 0x2b2b2b, 0x8a1e1e, 0x1f3f6a, 0xe8e8e8, 0x5a6066]; for (let i = 0; i < Math.floor(w * d / 600); i++) { const x = cx - w / 2 + 3 + R() * (w - 6), z = cz - d / 2 + 3 + R() * (d - 6); k.at(x, 0, z, Math.floor(R() * 2) * Math.PI); k.box(0, 0.25, 0, 1.8, 0.8, 4.4, 'paint', cc[Math.floor(R() * cc.length)], { r: 0.4, rn: 1 }); k.box(0, 1.05, -0.2, 1.6, 0.5, 2.2, 'pane', col(0x000000), { min: 2 }); k.pop(); } }
 }
-// The big-box store at Southgate Commons: a long panel box with a tall entrance gable and canopy, a garden centre, its car park.
+// The big-box store: a long panel box with pilaster bands and a stepped parapet, a tall arched entrance tower with a canopy,
+// a glass-roofed garden centre, cart corrals, rooftop units, loading docks behind, its car park.
 BUILDERS['big-box'] = (k) => {
-  k.box(0, 0, -50, 140, 10, 90, 'concrete', 0xdcd6c8);
-  k.box(0, 10, -50, 140.4, 1.2, 90.4, 'trim', 0x2f5f8f);
-  k.box(0, 0, -4.5, 30, 15, 2, 'stucco', 0x2f5f8f);
-  const s = new THREE.Shape(); s.moveTo(-15, 0); s.lineTo(15, 0); s.lineTo(15, 2); s.lineTo(0, 7); s.lineTo(-15, 2); s.closePath();
-  k.extrude(s, 2.0, 'stucco', 0x2f5f8f, new THREE.Matrix4().makeTranslation(0, 15, -5.5), { bevel: 0.05 });
-  k.box(0, 4.5, -2, 34, 0.6, 6, 'trim', 0xf0efea);
-  k.face([[-10, 0, -3.45], [10, 0, -3.45], [10, 4.2, -3.45], [-10, 4.2, -3.45]], 'pane', col(0xfff4e0).multiplyScalar(0.8));
-  k.letters('SOUTHGATE HOME & GARDEN', 0, 11.0, -3.4, 2.0, 0, col(0xf6efe0));
-  k.box(56, 0, -2, 28, 5, 10, 'paint', 0x3f7a4a, { min: 1 });                          // the garden centre fence
+  const blue = 0x2f5f8f, wall = 0xdcd6c8;
+  k.flood(0.35, 9, 0);
+  k.box(0, 0, -50, 140, 10, 90, 'concrete', wall);
+  for (let x = -66; x <= 66; x += 12) k.box(x, 0, -4.7, 1.6, 11.2, 0.8, 'stucco', 0xc9c2b2, { min: 1 });
+  k.box(0, 10, -50, 140.4, 1.2, 90.4, 'trim', blue);
+  for (const sx of [-1, 1]) k.box(sx * 40, 11.2, -5.6, 24, 1.6, 1.4, 'stucco', wall);
+  // the entrance tower
+  k.box(0, 0, -4.2, 30, 16, 3, 'stucco', blue);
+  const s = new THREE.Shape(); s.moveTo(-15, 0); s.lineTo(15, 0); s.lineTo(15, 2.4); s.lineTo(0, 7); s.lineTo(-15, 2.4); s.closePath();
+  k.extrude(s, 3.0, 'stucco', blue, new THREE.Matrix4().makeTranslation(0, 16, -5.7), { bevel: 0.05 });
+  arcade(k, 0, 0, -2.4, 30, 16, 0.5, 1, 18, 14.5, 'stucco', 0x3a6fa0, 0, {});
+  k.face([[-9, 0, -2.75], [9, 0, -2.75], [9, 8, -2.75], [-9, 8, -2.75]], 'pane', col(0xfff4e0).multiplyScalar(0.8));
+  k.face([[-9, 8, -2.75], [9, 8, -2.75], [9, 11.5, -2.75], [0, 14.4, -2.75], [-9, 11.5, -2.75]], 'pane', col(0xfff4e0).multiplyScalar(0.5));
+  k.box(0, 4.5, 1.0, 26, 0.6, 6, 'trim', 0xf0efea); if (k.q > 0) k.box(0, 4.4, 1, 24, 0.05, 5, 'lamp', col(0xfff4e0).multiplyScalar(0.6));
+  k.letters('SOUTHGATE HOME & GARDEN', 0, 18.5, -2.1, 1.7, 0, col(0xf6efe0));
+  // the garden centre: a glass-roofed shed and its fence
+  k.box(56, 0, -14, 28, 4.5, 20, 'glass', 0xe4f0ec, { uv: [6, 8] });
+  k.at(56, 0, -14, Math.PI / 2); k.barrel(0, 4.5, 0, 20, 28, 3.2, 'glass', 0xe4f0ec, { segs: 8, su: 6 }); k.pop();
+  k.box(56, 0, -2.5, 28, 2.4, 0.3, 'paint', 0x3f7a4a, { min: 1 });
+  // cart corrals, rooftop units, loading docks
+  if (k.q > 0) for (const x of [-30, 30]) { k.box(x, 0, 22, 3, 1.1, 8, 'paint', 0x8a9096); k.box(x, 2.2, 22, 3.4, 0.2, 8.4, 'paint', blue); }
+  if (k.q > 0) for (let i = 0; i < 6; i++) k.box(-45 + i * 18, 11.2, -55 + (i % 2) * 12, 4, 1.8, 3, 'metal', 0xb6bcc0, { uv: [2, 2] });
+  for (let i = 0; i < 6; i++) { const x = -30 + i * 12; k.face([[x - 2, 0.6, -95.06], [x + 2, 0.6, -95.06], [x + 2, 4.4, -95.06], [x - 2, 4.4, -95.06]].reverse(), 'metal', 0x9aa1a6, 2, 2); k.box(x, 0, -96.4, 4.4, 1.2, 2.6, 'concrete', 0x8e8a84, { min: 1 }); }
   carPark(k, 0, 75, 170, 150, 24);
 };
 // Royal Palm clubhouse: a low Florida-Mediterranean clubhouse: cream stucco, deep hipped tile roofs over verandas on slim
@@ -1266,6 +1534,8 @@ BUILDERS['northpoint-light'] = (k) => {
   k.balustrade(circlePoly(0, 0, 3.2, k.q === 2 ? 16 : 8).concat([[3.2, 0]]), 31.7, 1.0, 0x202428, { min: 1, pitch: 0.4 });
   k.cyl(0, 31.7, 0, 1.9, 0.8, k.seg(16, 6), 'paint', 0x202428);
   k.lathe([[1.75, 0], [1.75, 3.0], [0, 3.0]], k.seg(12, 6), 'lamp', col(0xfff1c8), { y: 32.5 });
+  // the beam: two long cones from the lens, turned by animate()
+  for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) { const t0 = i / 5, t1 = (i + 1) / 5; k.strut([sx * (1.2 + 160 * t0), 34 - 4 * t0, 0], [sx * (1.2 + 160 * t1), 34 - 4 * t1, 0], 0.5 + 8.5 * t0, 'beam', col(0xfff4d8).multiplyScalar(0.22 * (1 - t0) * (1 - t0)), { r1: 0.5 + 8.5 * t1, open: true, sides: 10 }); }
   if (k.q > 0) for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; k.cyl(Math.sin(a) * 1.8, 32.5, Math.cos(a) * 1.8, 0.06, 3, 4, 'paint', 0x202428); }
   dome(k, 0, 35.5, 0, 2.1, 2.2, 'paint', 0x202428, { segs: 16 });
   k.lathe([[0.2, 0], [0.05, 1.6], [0, 1.6]], 6, 'paint', 0x202428, { y: 37.8, min: 1 });
@@ -1297,20 +1567,31 @@ BUILDERS['coquina-pier'] = (k) => {
   k.hipRoof(0, 4.6, -164, 34, 14, 2.4, 'tile', C.tile, { over: 0.4 });
   k.letters('COQUINA BEACH PIER', 0, 5.6, -156.95, 0.9, 0, col(0x2a5f7a));
 };
-// Turtle Beach Park pavilion: a long butterfly roof on white steel columns over picnic tables, a stucco block with showers
-// and a snack bar, the park's name on the fascia.
+// Turtle Beach Park pavilion: a butterfly roof of slatted timber on white columns over picnic tables, a coquina-stone
+// shower and snack block with a teal roof band, outdoor showers, a dune walkover to the sand and a red lifeguard tower.
 BUILDERS['turtle-pavilion'] = (k) => {
-  const wh = 0xf6f4ee;
+  const wh = 0xf6f4ee, coq = 0xd9c8a6;
+  k.flood(0.4, 6, 0);
   k.box(0, 0, 0, 34, 0.5, 16, 'concrete', 0xe7dfcf);
-  k.box(-10, 0.5, -2, 10, 3.4, 8, 'stucco', 0x8cc7c0);
+  k.box(-10, 0.5, -2, 10, 3.4, 8, 'stucco', coq);
   k.windowsBox(-10, -2, 10, 8, 0.5, 1, 3.4, 3, 1.4, 1.2, { lit: 0.6, frame: wh });
-  if (k.q > 0) for (let x = -15; x <= 15; x += 5) for (const z of [-6.5, 6.5]) k.cyl(x, 0.5, z, 0.16, 4.2 + (z > 0 ? 0.6 : 0.6) - Math.abs(z) * 0.06 + 1.1, 6, 'paint', wh);
-  // the butterfly roof: two wings tilting up from a valley along the middle
+  k.box(-10, 3.9, -2, 10.4, 0.5, 8.4, 'paint', 0x3a9aa6);
+  if (k.q > 0) for (let x = -15; x <= 15; x += 5) for (const z of [-6.5, 6.5]) k.cyl(x, 0.5, z, 0.16, 5.6, 8, 'paint', wh);
   k.face([[-17, 5.0, 0], [17, 5.0, 0], [17, 6.4, 8], [-17, 6.4, 8]].reverse(), 'trim', 0xeeeeea, 3, 3);
   k.face([[17, 5.0, 0], [-17, 5.0, 0], [-17, 6.4, -8], [17, 6.4, -8]].reverse(), 'trim', 0xeeeeea, 3, 3);
-  k.face([[-17, 4.8, 0], [17, 4.8, 0], [17, 6.2, 8], [-17, 6.2, 8]], 'trim', 0x4aa3b0, 3, 3);
-  k.face([[17, 4.8, 0], [-17, 4.8, 0], [-17, 6.2, -8], [17, 6.2, -8]], 'trim', 0x4aa3b0, 3, 3);
-  k.box(0, 6.0, 8.05, 34.4, 0.6, 0.15, 'trim', wh);
+  k.face([[-17, 4.8, 0], [17, 4.8, 0], [17, 6.2, 8], [-17, 6.2, 8]], 'trim', 0xb08a5c, 3, 3);
+  k.face([[17, 4.8, 0], [-17, 4.8, 0], [-17, 6.2, -8], [17, 6.2, -8]], 'trim', 0xb08a5c, 3, 3);
+  if (k.q === 2) for (let x = -16.5; x <= 16.5; x += 0.75) for (const sz of [-1, 1]) k.strut([x, 4.72, 0], [x, 6.12, sz * 8], 0.06, 'trim', 0x8a6a46, { sides: 4 });
+  k.box(0, 6.0, 8.05, 34.4, 0.6, 0.15, 'trim', wh); k.box(0, 6.0, -8.05, 34.4, 0.6, 0.15, 'trim', wh);
   k.letters('TURTLE BEACH PARK', 0, 5.45, 8.2, 0.55, 0, col(0x2a5f7a));
   if (k.q > 0) for (let x = -2; x <= 14; x += 4) { k.box(x, 0.5, 2, 2.0, 0.75, 0.8, 'trim', 0x9a7553); k.box(x, 0.5, 0.9, 2.0, 0.45, 0.3, 'trim', 0x9a7553, { min: 2 }); k.box(x, 0.5, 3.1, 2.0, 0.45, 0.3, 'trim', 0x9a7553, { min: 2 }); }
+  if (k.q > 0) for (const x of [-15.5, -13.5]) { k.cyl(x, 0.5, 4, 0.08, 2.4, 6, 'paint', 0xc9cdd0); k.box(x, 2.8, 4.3, 0.2, 0.1, 0.6, 'paint', 0xc9cdd0); }
+  // the dune walkover and the lifeguard tower
+  k.box(0, 0.6, 14, 2.4, 0.2, 12, 'trim', 0xa08a6c);
+  k.balustrade([[-1.2, 8.2], [-1.2, 19.8]], 0.8, 0.9, 0xa08a6c, { min: 2, pitch: 2 }); k.balustrade([[1.2, 8.2], [1.2, 19.8]], 0.8, 0.9, 0xa08a6c, { min: 2, pitch: 2 });
+  for (const [dx, dz] of [[-1.3, -1.3], [1.3, -1.3], [1.3, 1.3], [-1.3, 1.3]]) k.cyl(24 + dx, 0, 4 + dz, 0.12, 3.2, 6, 'paint', wh);
+  k.box(24, 3.2, 4, 3.4, 2.4, 3.4, 'paint', 0xd0342a);
+  k.face([[22.3, 3.8, 5.72], [25.7, 3.8, 5.72], [25.7, 5.2, 5.72], [22.3, 5.2, 5.72]], 'pane', col(0));
+  k.hipRoof(24, 5.6, 4, 3.6, 3.6, 1.0, 'paint', 0xf2efe6, { over: 0.3, fascia: false });
+  if (k.q > 0) { k.strut([24, 0, 7.6], [24, 3.2, 5.7], 0.15, 'trim', 0xa08a6c); k.cyl(25.6, 6.6, 2.4, 0.05, 2.4, 4, 'paint', wh); k.face([[25.6, 8.9, 2.4], [26.9, 8.5, 2.4], [25.6, 8.1, 2.4]], 'trim', 0xd0342a); k.face([[25.6, 8.1, 2.4], [26.9, 8.5, 2.4], [25.6, 8.9, 2.4]], 'trim', 0xd0342a); }
 };
