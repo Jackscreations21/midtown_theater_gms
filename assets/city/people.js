@@ -555,6 +555,16 @@ function fk(S, pose, out) {
   return out;
 }
 const _mw = new THREE.Matrix4();
+// the same for joint i and its descendants only (after a change to joint i's rotation); joints are ordered parents first
+function fkSub(S, pose, out, i) {
+  if (!S.desc) { S.desc = []; for (let j = 0; j < S.nJ; j++) { const d = []; for (let k = j + 1; k < S.nJ; k++) { let a = S.parent[k]; while (a >= 0 && a !== j) a = S.parent[a]; if (a === j) d.push(k); } S.desc.push(Int16Array.from(d)); } }
+  const pb = S.nJ * 4, one = j => {
+    _q.fromArray(pose, j * 4); if (S.names[j] === 'pelvis') _v.set(pose[pb], pose[pb + 1], pose[pb + 2]); else _v.fromArray(S.restPos, j * 3);
+    _m.compose(_v, _q, _s1); const p = S.parent[j]; if (p >= 0) { _mw.fromArray(out, p * 16); _mw.multiply(_m); _mw.toArray(out, j * 16); } else _m.toArray(out, j * 16);
+  };
+  one(i); const d = S.desc[i]; for (let k = 0; k < d.length; k++) one(d[k]);
+  return out;
+}
 function jointWorldPos(S, W, name, v = new THREE.Vector3()) { const i = S.idx[name]; return v.set(W[i * 16 + 12], W[i * 16 + 13], W[i * 16 + 14]); }
 
 // the locomotion clips: stride (m per cycle at scale 1, the planted foot's travel) and the phase of the left foot's contact
@@ -749,11 +759,11 @@ function legIK(S, pose, W, side, T) {
   const ca = clamp((a * a + dl * dl - b * b) / (2 * a * dl), -1, 1), sa = Math.sqrt(1 - ca * ca);
   const Kn = H.clone().addScaledVector(d, a * ca).addScaledVector(pn, a * sa);
   const tq = worldQ(W, it, new THREE.Quaternion()).premultiply(_fl.s.setFromUnitVectors(K.clone().sub(H).normalize(), Kn.clone().sub(H).normalize()));
-  setWorldQ(S, pose, W, it, tq); fk(S, pose, W);
+  setWorldQ(S, pose, W, it, tq); fkSub(S, pose, W, it);
   const K2 = jointWorldPos(S, W, 'calf_' + side, new THREE.Vector3()), A2 = jointWorldPos(S, W, 'foot_' + side, new THREE.Vector3());
   const cq = worldQ(W, ic, new THREE.Quaternion()).premultiply(_fl.s.setFromUnitVectors(A2.sub(K2).normalize(), T.clone().sub(K2).normalize()));
-  setWorldQ(S, pose, W, ic, cq); fk(S, pose, W);
-  setWorldQ(S, pose, W, iff, footW); fk(S, pose, W);
+  setWorldQ(S, pose, W, ic, cq); fkSub(S, pose, W, ic);
+  setWorldQ(S, pose, W, iff, footW); fkSub(S, pose, W, iff);
 }
 function clapIK(S, pose, W, together, opts) {
   fk(S, pose, W);
@@ -2187,6 +2197,7 @@ class Person {
     if (this.fadeT < this.fadeDur) { this.fadeT += dt; blendPose(S, out, this.from, out, smooth(0, 1, this.fadeT / this.fadeDur)); }
     // the game's pose on top
     if (this.poseOverride) { gamePoseToBody(S, this.poseOverride, this.over); blendPose(S, out, out, this.over, this.poseW); }
+    _fkFor = null;                                             // (the pose changed: the shared world matrices are stale)
     // turning leads with the head: the body turns toward targetYaw at a capped rate; the head and chest look there first
     if (this.targetYaw !== null) {
       let dy = this.targetYaw - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
@@ -2198,12 +2209,13 @@ class Person {
     // a skirt: standing, the arms a touch out from the sides (a hand rests on the skirt rather than in it)
     // (and wider hips or a heavier build: the arms out by as much, the hands beside the hips rather than in them)
     if (this.armOut === undefined) { const lk = this.look; this.armOut = Math.min(0.2, Math.max((lk.flags & F.skirt) ? 0.19 : 0, (S.kid ? 0.02 : lk.sex === 'f' ? 0.07 : 0.045) + 0.14 * lk.heavy)); this.armOutL = [['upperarm_l', 1], ['upperarm_r', -1]]; }
-    if (this.armOut > 0.005 && !/^sit|applaud|drive|car_/.test(this.anim) && !this.poseOverride) addRoll(S, out, this.armOutL, this.armOut);
+    if (this.armOut > 0.005 && !/^sit|applaud|drive|car_/.test(this.anim) && !this.poseOverride && !(this.mirror && (this.mirror.seated || this.mirror.loco))) addRoll(S, out, this.armOutL, this.armOut);
     // age: a stoop
     const age = this.look.age; if (age > 62) addPitch(S, out, [['spine_02', 0.5], ['spine_03', 0.6], ['neck_01', -0.3]], clamp((age - 62) / 25, 0, 1) * 0.16);
     // feet planted: while a walking foot is on the ground its ball is held where it landed (two-bone leg IK, the foot's own
     // rotation kept); the small error left by the clip is let go over 0.15 s when the foot lifts
-    if (A.loco && this.footLock !== false && this.lod === 0) this._footLock(dt, out);
+    if ((A.loco || (this.mirror && this.mirror.loco)) && this.footLock !== false && this.lod === 0) this._footLock(dt, out);
+    else if (this._locks) { const l = this._locks.l, r = this._locks.r; l.on = r.on = false; l.e.set(0, 0, 0); r.e.set(0, 0, 0); }
     // write the bones
     const pb = nJ * 4, pel = S.idx.pelvis;
     for (let i = 0; i < nJ; i++) this.bones[i].quaternion.set(out[i * 4], out[i * 4 + 1], out[i * 4 + 2], out[i * 4 + 3]);
@@ -2228,7 +2240,7 @@ class Person {
     } else this.setLod(this.lodCur);
   }
   _footLock(dt, out) {
-    const S = this.S, W = _fkTmp(S, out), g = this.group; g.updateWorldMatrix(true, false);
+    const S = this.S, W = _fkCur(S, out), g = this.group; g.updateWorldMatrix(true, false);
     const M = g.matrixWorld, inv = _fl.inv.copy(M).invert();
     this._locks = this._locks || { l: { on: false, p: new THREE.Vector3(), e: new THREE.Vector3() }, r: { on: false, p: new THREE.Vector3(), e: new THREE.Vector3() } };
     if (S.contactY === undefined) S.contactY = Math.min(...['Walk_Loop'].map(n => S.clips[n].footY));
@@ -2282,19 +2294,16 @@ class Person {
 }
 function cloneBones(src) { const b = src.clone(true); b.traverse(o => { o.name = stripDup(o.name); }); return b; }
 const _ay = new THREE.Quaternion(), _ax = new THREE.Vector3();
-function addYaw(S, out, list, ang) {                           // turn about the body's up axis (world Y, the person's own frame)
-  const W = _fkTmp(S, out);
-  for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(0, 1, 0), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fk(S, out, W); }
+function addAxis(S, out, list, ang, ax, ay, az) {               // turn joints about a body axis (the person's own frame), the world matrices kept current
+  const W = _fkCur(S, out);
+  for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(ax, ay, az), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fkSub(S, out, W, i); }
 }
-function addRoll(S, out, list, ang) {                         // turn about the body's forward axis (z)
-  const W = _fkTmp(S, out);
-  for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(0, 0, 1), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fk(S, out, W); }
-}
-function addPitch(S, out, list, ang) {
-  const W = _fkTmp(S, out);
-  for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(1, 0, 0), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fk(S, out, W); }
-}
-const _fkW = {}; function _fkTmp(S, pose) { const W = _fkW[S.key] || (_fkW[S.key] = new Float32Array(S.nJ * 16)); return fk(S, pose, W); }
+const addYaw = (S, out, list, ang) => addAxis(S, out, list, ang, 0, 1, 0);       // about the body's up axis
+const addRoll = (S, out, list, ang) => addAxis(S, out, list, ang, 0, 0, 1);      // about its forward axis
+const addPitch = (S, out, list, ang) => addAxis(S, out, list, ang, 1, 0, 0);
+const _fkW = {}; function _fkTmp(S, pose) { const W = _fkW[S.key] || (_fkW[S.key] = new Float32Array(S.nJ * 16)); _fkFor = pose; return fk(S, pose, W); }
+// the world matrices of the pose being finished in Person.update: computed once, then kept current by fkSub (invalidated per update)
+let _fkFor = null; function _fkCur(S, pose) { return _fkFor === pose && _fkW[S.key] ? _fkW[S.key] : _fkTmp(S, pose); }
 
 // the per-person kit at a level: hair, brows, eyes, facial hair, glasses, hats, headset, skirt, bags, props (hidden by flags)
 const KIT_CACHE = new Map();
@@ -2336,13 +2345,13 @@ class Crowd {
     // members (structure of arrays)
     const M = this.m = { sex: new Uint8Array(n), style: new Uint8Array(n), x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), yaw: new Float32Array(n), sc: new Float32Array(n),
       clip: new Int16Array(n), t: new Float32Array(n), rate: new Float32Array(n), state: new Uint8Array(n), st: new Float32Array(n), path: new Int16Array(n), s: new Float32Array(n), speed: new Float32Array(n),
-      clipB: new Int16Array(n), wB: new Float32Array(n), base: new Int16Array(n), tB: new Float32Array(n), ph: new Float32Array(n), lod: new Uint8Array(n).fill(0), lodT: new Float32Array(n).fill(1), enth: new Float32Array(n), rank: new Float32Array(n), lane: new Float32Array(n) };
+      clipB: new Int16Array(n), wB: new Float32Array(n), base: new Int16Array(n), tB: new Float32Array(n), ph: new Float32Array(n), lod: new Uint8Array(n).fill(0), lodT: new Float32Array(n).fill(1), enth: new Float32Array(n), rank: new Float32Array(n), lane: new Float32Array(n), hide: new Uint8Array(n) };
     this.clipNames = Object.keys(L.sexes.f.clips); this.ci = Object.fromEntries(this.clipNames.map((c, i) => [c, i]));
     const seats = this.mode === 'seated' ? (opts.seats || defaultSeats(n)) : null;
     this.paths = this.mode === 'walk' ? (opts.paths || defaultPaths()) : null;
     if (this.paths) this.pathLen = this.paths.map(p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; });
     for (let i = 0; i < n; i++) {
-      const lk = makeLook((seed * 100003 + i) >>> 0, { context: ctx, ...(opts.lookOpts || {}) }); this.looks.push(lk);
+      const lk = opts.looks ? opts.looks[i] : makeLook((seed * 100003 + i) >>> 0, { context: ctx, ...(opts.lookOpts || {}) }); this.looks.push(lk);
       this.app.set(lk.rows, i * NA * 4);
       M.sex[i] = TYPES.indexOf(lk.body); M.style[i] = HAIR_STYLES.indexOf(lk.style); M.sc[i] = lk.height / L.sexes[lk.body].lm.height;
       M.rate[i] = 0.85 + 0.3 * r(); M.t[i] = r() * 20; M.enth[i] = 0.5 + 0.5 * r(); M.rank[i] = r();
@@ -2357,7 +2366,8 @@ class Crowd {
         const age = lk.age, base = age > 70 ? 0.95 : age < 12 ? 1.15 : 1.3;
         M.speed[i] = kind === 'jog' ? 2.4 + r() * 0.6 : kind === 'stroll' ? 0.8 + r() * 0.2 : kind === 'carry' ? 0.85 : kind === 'stand' ? 0 : base + (r() - 0.5) * 0.3;
         if (kind === 'carry') this.app[i * NA * 4 + 36] = lk.flags | F.box;
-      } else if (this.mode === 'queue') { M.x[i] = 0; M.z[i] = -i * 0.75; M.yaw[i] = 0; M.clip[i] = this.ci.Idle_Loop; M.st[i] = r() * 3; }
+      } else if (this.mode === 'ext') { M.hide[i] = 1; M.clip[i] = this.ci.Idle_Loop; }
+      else if (this.mode === 'queue') { M.x[i] = 0; M.z[i] = -i * 0.75; M.yaw[i] = 0; M.clip[i] = this.ci.Idle_Loop; M.st[i] = r() * 3; }
       else { const a = opts.area || { x0: -10, z0: -10, x1: 10, z1: 10 }; M.x[i] = lerp(a.x0, a.x1, r()); M.z[i] = lerp(a.z0, a.z1, r()); M.yaw[i] = r() * Math.PI * 2; M.clip[i] = this.ci[pick(r, ['Idle_Loop', 'Idle_Talking_Loop', 'Idle_TalkingPhone_Loop', 'Idle_FoldArms_Loop', 'Idle_Loop'])]; }
       M.clipB[i] = -1;
     }
@@ -2393,8 +2403,9 @@ class Crowd {
     const mw = this.group.matrixWorld, gx = mw.elements[12], gy = mw.elements[13], gz = mw.elements[14];
     const D1 = this.midDist;
     for (let i = 0; i < n; i++) {
+      if (M.hide[i]) continue;                                   // (mode 'ext': a member the owner is not using)
       const sex = M.sex[i], S = L.sexes[TYPES[sex]];
-      this._sim(i, dt, S);
+      if (this.mode !== 'ext') this._sim(i, dt, S);
       // the clip frames
       const ca = this.clipNames[M.clip[i]], c = S.clips[ca], row0 = S.clipRow[ca];
       const fa = frameOf(c, M.t[i]), f0 = fa[0], f1 = fa[1], fr = fa[2];
@@ -2483,7 +2494,9 @@ class Crowd {
     for (const [i, e] of this.pool) {
       e.t = clamp(e.t + (e.want ? 1 : -1) * dt / LOD_DIST.fade, 0, 1);
       if (!e.want && e.t <= 0) { e.p.dispose(); this.pool.delete(i); continue; }
-      const p = e.p, m = p.mirror; m.clip = this.clipNames[M.clip[i]]; m.t = M.t[i]; m.clipB = M.clipB[i] >= 0 ? this.clipNames[M.clipB[i]] : null; m.tB = M.tB[i]; m.wB = M.wB[i];
+      const p = e.p, m = p.mirror; m.clip = this.clipNames[M.clip[i]]; m.t = M.t[i]; m.clipB = M.clipB[i] >= 0 && M.wB[i] > 0 ? this.clipNames[M.clipB[i]] : null; m.tB = M.tB[i]; m.wB = M.wB[i];
+      m.loco = this.mode === 'ext' && M.speed[i] > 0.15 && GAIT.has(m.clip); p.speed = M.speed[i]; p.app[9].x = this.app[i * NA * 4 + 36];   // (walking: the feet planted by IK; props as the member's)
+      m.seated = /^Sitting|Driving/.test(m.clip);
       p.group.position.set(M.x[i], M.y[i], M.z[i]); p.group.rotation.set(0, M.yaw[i], 0);
       p.update(dt); p.mats[0].userData.cp.uFade.value = e.t >= 1 ? 1 : -Math.max(1e-4, 1 - e.t);   // draws where the mid instance does not
     }
@@ -2540,3 +2553,8 @@ export function disposePeople() {
   for (const t of Object.values(LIB.tex)) { if (t.isTexture) t.dispose(); else for (const u of Object.values(t)) u.dispose(); }
   LIB.boneTex.dispose(); for (const m of LIB.mats) m.dispose(); LIB = null;
 }
+
+// ------------------------------------------------------------------------------------------------------------ street life
+// pedestrians(opts): walkers on pavements near the camera (crossings, benches, windows, bus stops, queues, a theatre's audience
+// arriving): assets/city/people/pedestrians.js, docs/city-people.md "Round four".
+export { pedestrians, defaultDensity, PED_STATES } from './people/pedestrians.js';
