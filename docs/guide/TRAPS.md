@@ -3586,3 +3586,12 @@ include the place a failure would show — the corridor behind the house, not on
 - **A replacement that ends in a `// comment` swallows the rest of a one-line statement run.** Carol Morsani's planner had
   `through(door, …); for (const q of door) q.p.tHub = q.t;` on one line; an edit appended a comment after the first call and the loop
   went into the comment — `node --check` passed, every plan had NaN times. Check what follows an edited call on its line.
+
+- A pose function that returns one shared object (loBodyAt's LO_Q) read into a list gives every entry the last one's values:
+  copy the fields out before the next call (a probe counted 2.4 M "pairs within 0.45 m" that way).
+- The browser kept the old `storage.js` across reloads (python's http.server sends no cache headers): fetch it with
+  `{ cache: 'reload' }` before reloading when testing an edited classic script.
+- A thing posed only when the load-out poses (its group's visibility copied from the scenery's gate then) goes stale when it is
+  paused and the camera moves: copy the gate every frame.
+- A bridging step that pushes a hold's start late leaves the body behind the piece it holds (the piece does not wait): bridge by
+  taking the time from a wait before it, or walk back to where the next job starts.
