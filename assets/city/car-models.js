@@ -171,7 +171,7 @@ export function atlasTexture() {
     const t = A[Math.floor(r() * 22)] + A[Math.floor(r() * 22)] + A[Math.floor(r() * 22)] + ' ' + String(Math.floor(r() * 900 + 100));
     x.fillStyle = '#1a2f55'; x.font = 'bold 26px Arial'; x.fillText(t.slice(0, 3), cx + 12, cy + 47); x.fillText(t.slice(4), cx + 76, cy + 47);
   }
-  ATLAS = new THREE.CanvasTexture(c); ATLAS.colorSpace = THREE.SRGBColorSpace; ATLAS.anisotropy = 8;
+  ATLAS = new THREE.CanvasTexture(c); ATLAS.colorSpace = THREE.SRGBColorSpace; ATLAS.anisotropy = 1;
   return ATLAS;
 }
 
@@ -454,7 +454,6 @@ function details(m, t, detail, tall) {
     if (t.livery) {   // liveries on both sides, reading front to back
       const [x0, x1, y0, y1] = t.livery, g = new THREE.PlaneGeometry((x1 - x0) * L, y1 - y0);
       const zs = s * ((t.box ? W / 2 : halfW(t, (x0 + x1) / 2) * 1.022) + 0.03);
-      if (s < 0) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
       m.add(g, PART.decal, trs(((x0 + x1) / 2 - 0.5) * L, (y0 + y1) / 2, zs, 0, s > 0 ? 0 : Math.PI, 0));
     }
   }
@@ -566,9 +565,9 @@ export function carMaterial(envMap) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         float pp = vPart; vec3 pc; cEmis = vec3(0.0); cCoat = 0.0;
         // the atlas, sampled outside the branches (inside them the mip level is undefined: the text turned to noise)
-        float pli = vVary.x, lli = vVary.y;
-        vec3 plateC = texture2D(map, vec2((mod(pli, 8.0) + vUv2.x) / 8.0, 1.0 - (0.75 + (floor(pli / 8.0) + 1.0 - vUv2.y) * 0.0625))).rgb;
-        vec3 decalC = texture2D(map, vec2((mod(lli, 2.0) + vUv2.x) * 0.5, 1.0 - (floor(lli / 2.0) + 1.0 - vUv2.y) * 0.125)).rgb;
+        float pli = floor(vVary.x + 0.5), lli = floor(vVary.y + 0.5);   // rounded: interpolated, they land a hair either side of the whole number and floor() flickered between rows
+        vec3 plateC = texture2D(map, vec2((mod(pli, 8.0) + vUv2.x) / 8.0, 1.0 - (0.75 + (floor(pli / 8.0) + 1.0 - vUv2.y) * 0.0625)), 0.5).rgb;
+        vec3 decalC = texture2D(map, vec2((mod(lli, 2.0) + vUv2.x) * 0.5, 1.0 - (floor(lli / 2.0) + 1.0 - vUv2.y) * 0.125), 0.5).rgb;
         float flash = vVary.w > 0.5 ? step(0.0, sin(uTime * 13.0)) : -1.0;
         if (pp < 0.5) { pc = vPaint.rgb; cMetal = vPaint.a > 0.5 ? 0.62 : 0.0; cRough = vPaint.a > 0.5 ? 0.32 : 0.38; cCoat = 1.0;
           float dirt = vVary.z * (1.0 - smoothstep(0.2, 0.95, vLy)); pc = mix(pc, vec3(0.16, 0.13, 0.09), dirt * 0.55); cCoat *= 1.0 - dirt; }

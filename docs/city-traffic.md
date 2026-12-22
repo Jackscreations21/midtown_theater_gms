@@ -212,7 +212,7 @@ or a kerb space or a garage, and seats its person on `onArrive`.
    kit draws its hydrants (the kit places street furniture of its own).
 7. **The vehicles are still built from lofts and boxes**: at a few metres the bodies are smooth but simple, the lamps are
    lozenges, and the drivers are mannequins (not `people.js`: each person there is too heavy for a few hundred instances).
-   Livery text shimmers slightly at mid distance.
+   The liveries are flat decals with small text; at more than ~40 m their lettering softens to a blur.
 8. **The farthest level is a box**; at 2–2.6 km it reads as a car-sized block of colour, not a car.
 9. **The frame cost is CPU only, headless**; Jack's laptop with four theatres on screen was not measured.
 10. **The local streets are the kit's, and so are their gaps** (above): traffic cannot reach the 50 unconnected streets.
