@@ -11,6 +11,29 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   Van Wezel, or a ↗ view, reloads into The Understudy behind a "Walking over…" card, and back. Every show is on one real clock
   (`?clock=` injects one). `?sides=0` is the old fixed Understudy page (a way back, for a while); `?production=` the fixed test
   pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GV (GW next).**
+<<<<<<< HEAD
+- **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Mon 21 Dec 2026 (19:30, tonight: moved from the 22nd at his word), Hamilton's
+  Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a
+  'YYYY-MM-DD' on its line in banner THE OPENING NIGHTS to open it). Before its date a house is dark (no performance, nobody of its
+  day, no audience, the ghost light); "Preview a show night" in the Skip to box opens it for the tab's session; manual Play still
+  runs the show; `?openings=0` (and every fixed `?production=`) turns the dates off. `houses.check()` has the dates' rows; a dark
+  house's evening / day / audience checks say "dark: opens …" and run as a show night.
+- **THE DOORS AT THE HALF (branch `openings`, second commit).** Jack: doors open 30 min before the curtain and people line up before
+  that. `DOORS_OPEN = 30` beside the timetable drives every house's street and house doors (house 1's and Theatre 2's street doors
+  were 42 before). House 1's and Theatre 2's early audience (from an hour before) queue on Broadway in two files along the Midtown
+  front (house 1's west, bending along the north row; Theatre 2's east, then down the Van Wezel's west wall), file in from the
+  half (one every 1.4 s; ~60 in line at T-35, gone by ~T-28). The Van Wezel already lined up outside from T-45 with its street
+  doors at T-30 (unchanged but for the constant). Weak: nobody is seen opening the doors or taking tickets; the people in line
+  only sway and look round (the instanced crowd has no clips).
+=======
+- **Carol Morsani Hall's back of house is built (2026-12-22, branch `morsani-backstage`, not merged):** `docs/carol-morsani-backstage.md`.
+  The stage house fitted (53 line sets, fly and loading galleries, grid 27.5, masking, four electrics at 13.6, the house curtain
+  on line 1, the iron), a rear stage (20 × 14.3 × 13.95, opening 14.0 × 13.15), a stage-left bay and the side stage for
+  Beetlejuice's set, a crossover over and one under the stage, the stage door and twenty rooms, a trap room, a back lane; Carol
+  Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: Beetlejuice's sign and show curtain must move
+  upstage of the proscenium wall (lines 1–2) and its sets 0.6 m upstage (the doc says how); the electrics' units clear the
+  houses' roofline by 0.09 m; no pit; the galleries by ladder only; nobody has walked it but the check.
+>>>>>>> origin/main
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**
@@ -39,15 +62,16 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   cross-fade (`xfade`), four new effects, two props. His to check: the new songs by ear (no one has listened; one ACE-Step voice per
   song, so Opal's and Fitch's verses in Marge's song are in Marge's voice), the bear's new place, the new staging.
 - **THE STREET'S FILL (branch `street-fill`, not merged yet; 2026-12-21, Jack: "make the strip flow better. on the side with all
-  the theaters there are just big gaps"):** the theatre side's gaps measured: west of the Van Wezel a forecourt u 41–58 (all of it
-  inside the Midtown and Van Wezel door zones: left open), east of it a 42 m hole u 112–154 back to the plain wedge block. Built in
-  the part outside the door zones (u 125.2–144.0, 18.8 m) and 10 m clear of Carol Morsani's sides: a forecourt (the BOX OFFICE kiosk,
-  benches, planters), a one-storey diner with a curved glass corner, a three-storey brick bar, a gated STAGE DOOR alley, a four-storey
-  sandstone cafe with a hoarding of each hall's bill. Both pavements furnished end to end in the kerb zone (trees, bins, cycle hoops,
-  bollards at the zebras, fingerposts, columns, lamp banners, drain grates); the 3.4 m by each building line left clear (the
-  `openings` branch's queues). One mesh + one pools mesh (2 draws, ~30k triangles), `assets/street/fill-atlas.jpg`; the "Broadway
-  east" view; `MIDTOWN.street.fill.check()`, a `checkAll` row (`street.fill`). His to judge: the look, the names (Stage Door Diner, The
-  Green Room, Interval Café), whether the forecourt west of the Van Wezel should get anything once the queues are in.
+  the theaters there are just big gaps"; round two the same day):** the theatre side is continuous from the Van Wezel's east doors to
+  the wedge block before Carol Morsani (pocket plaza, ticket shop, bookshop, box office forecourt, diner, bar, stage door alley,
+  cafe, hotel); the west forecourt has a fountain, lamps and a poster drum; the Van Wezel's plain glass west of its doors a planted
+  edge, lit bill vitrines and a name band; Carol Morsani's flank over the wedge a mural; both pavements furnished end to end (25 trees,
+  were 9). Kept clear: 6 m either side of every street door, 8 m round the marquees over the pavement, the queues as `mdaQueue` and
+  `VWA.queue` stand them, the 3.4 m strip. One mesh + one pools mesh (2 draws, ~52k triangles), `assets/street/fill-atlas.jpg`;
+  "Broadway east" view; `MIDTOWN.street.check()` (THE STREET's and the fill's, blank walls included) is a `checkAll` row and passes
+  on both sides (the north row's last lot no longer reaches into house 1's back lane). His to judge: the look, the names (Stage Door
+  Diner, The Green Room, Interval Café, The Prompt Book, Hotel Marquee), the mural; the Van Wezel's foyer glass east of its doors is
+  now behind the shops.
 - **Theatre 2's desk crew (branch `heist-long`, its own commit):** the stage manager (lights) and the sound operator in the two
   chairs of Theatre 2's stalls desk (x 19.48 / 20.48, z −8.47), on duty exactly when Theatre 2's audience is (`MDA.houses.t2` avail
   and perfAt), on the house-1 desk operators' code (opsBody / opsDeskPose); a GO reach on each light change, a laptop tap at each
