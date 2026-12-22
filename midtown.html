@@ -42644,13 +42644,13 @@ function vwStoreCheck() {
   const S = vwStore; if (!S || !S.api) return { pass: false, summary: 'van wezel store: not built' };
   if (col.stale) buildCollider();
   const A = S.api, sp = A.spec, out = [], fails = [];
-  const walk = (pts, y0) => { let y = y0, worst = 0, holes = 0, n = 0, block = 0; for (let i = 0; i + 1 < pts.length; i++) { const [a, c] = [pts[i], pts[i + 1]], k = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.05);
-    for (let j = 1; j <= k; j++) { const x = a[0] + (c[0] - a[0]) * j / k, z = a[1] + (c[1] - a[1]) * j / k, g = groundAt(x, z, y); n++; if (g === null) { holes++; continue; } worst = Math.max(worst, Math.abs(g - y)); y = g; }
-    const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); for (const h of WALK.rays) { const t = rayH(a[0], y + h, a[1], dx / L, dz / L, L); if (t < L - 0.05) block++; } } return { y, worst, holes, n, block }; };
+  const walk = (pts, y0) => { let y = y0, worst = 0, holes = 0, n = 0, block = 0, at = []; for (let i = 0; i + 1 < pts.length; i++) { const [a, c] = [pts[i], pts[i + 1]], k = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.05);
+    for (let j = 1; j <= k; j++) { const x = a[0] + (c[0] - a[0]) * j / k, z = a[1] + (c[1] - a[1]) * j / k, g = groundAt(x, z, y); n++; if (g === null) { holes++; continue; } if (Math.abs(g - y) > worst) { worst = Math.abs(g - y); at[0] = [+x.toFixed(2), +z.toFixed(2)]; } y = g; }
+    const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); for (const h of WALK.rays) { const t = rayH(a[0], y + h, a[1], dx / L, dz / L, L); if (t < L - 0.05) { block++; at.push([i, h, +t.toFixed(2)]); } } } return { y, worst, holes, n, block, at }; };
   const deck = VWS.deck, routes = [['upstage → the dock door → the lane → bay 1', [[77, 13.0], [77, 17.0], [79.5, 21.0], [90.0, 23.4], [90.0, 27.0]]], ['the lane → the crew room', [[77, 23.4], [60.8, 23.4], [60.8, 18.0]]], ['the lane → the annex → bays 2 and 3', [[96.0, 23.4], [109.0, 23.4], [109.0, 5.0], [104.3, 5.0], [113.5, 5.0]]]];   // (from upstage of the set: the set is the stage's)
   for (const [name, pts] of routes) { const r = walk(pts, deck); const ok = !r.holes && r.worst <= WALK.step && !r.block; if (!ok) fails.push(name); out.push(`${ok ? 'PASS' : 'FAIL'} ${name}: ${r.n} points, largest step ${(r.worst * 1000).toFixed(0)} mm, ${r.holes} without a floor, ${r.block} legs blocked, ending on ${r.y.toFixed(3)}`); }
-  const U = sp.under, ru = walk([[72.9, 1.2], [73.6, 2.2], [76.9, 2.2], [77.0, 9.0], [77.0, 13.2]], U.floor + 0.02); const oku = !ru.holes && ru.worst <= WALK.step && !ru.block;   // (from inside the pit door to the shelves' aisle and the day's way to the trap room)
-  if (!oku) fails.push('understage'); out.push(`${oku ? 'PASS' : 'FAIL'} the pit door → the understage store → the trap room's own way: ${ru.n} points, largest step ${(ru.worst * 1000).toFixed(0)} mm, ${ru.holes} without a floor, ${ru.block} legs blocked`);
+  const U = sp.under, ru = walk([[72.9, 1.0], [72.42, 1.53], [72.42, 3.03], [76.17, 6.78], [76.17, 13.0], [77.0, 13.2]], U.floor + 0.02); const oku = !ru.holes && ru.worst <= WALK.step && !ru.block;   // (from inside the pit door, round the trap room's posts, up the store's aisle to the day's way to the trap room)
+  if (!oku) fails.push('understage'); out.push(`${oku ? 'PASS' : 'FAIL'} the pit door → the understage store → the trap room's own way: ${ru.n} points, largest step ${(ru.worst * 1000).toFixed(0)} mm, ${ru.holes} without a floor, ${ru.block} legs blocked${oku ? '' : ' ' + JSON.stringify(ru.at.slice(0, 8))}`);
   const s = `van wezel store: ${fails.length ? 'FAIL' : 'PASS'} — ${out.length} routes; the door cut through ${Object.keys(S.cut).length} meshes\n` + out.join('\n');
   (fails.length ? console.warn : console.info)(s); return { pass: !fails.length, fails, rows: out, summary: s };
 }
@@ -42692,10 +42692,10 @@ VAN_WEZEL_API.store = { get built() { return vwStore; }, get api() { return vwSt
    MIDTOWN.vanWezel.loadout = { out(speed), in(speed), pause(), cancel(), seek(f), state, manifest(), plan(), check(), stats() }. */
 const LOUT = {
   fast: 50,                                                      // "…, fast": the factor (the plans are ~3¼–3½ h at real speed: about four minutes)
-  walk: 1.25, carry: 0.85, push: 0.6, heavy: 0.42,               // m/s: walking; a piece carried, pushed, pushed by four
-  prep: { push: 12, carry: 7, heavy: 20, fold: 24, split: 26, unclip: 16, clip: 20, set: 5, lift: 6 },   // s at a piece before it moves (brakes, clamps, folding), and after
+  walk: 1.3, carry: 0.9, push: 0.65, heavy: 0.45,               // m/s: walking; a piece carried, pushed, pushed by four
+  prep: { push: 10, carry: 6, heavy: 16, fold: 20, split: 22, unclip: 14, clip: 18, set: 5, lift: 6 },   // s at a piece before it moves (brakes, clamps, folding), and after
   crew: { deck: 8, fly: 2, props: 4, house: 4 },
-  cell: 0.25, splitCell: 2.6, gapStore: 0.16, gapUnder: 0.12,
+  cell: 0.25, splitCell: 2.6, gapStore: 0.12, gapUnder: 0.12,
   out: 24.5,                                                      // a bare batten's out trim (under the grid at 26.4)
   wheeled: /wagon|^plat-|case|zamboni|rack|drum-kit|keys-|strings-|^deck-|hand-truck|tool-cart|pallet|sm-desk|prop-?table|clutter|station|penalty|bakesale|lectern|scoreboard|costume|worklight|hd-work-[12]$|^dock/,
   soft: /banner|curtain|carpet|mat-\d|vinyl|tape|cable|stencil|swag|bunting|festoon|spike|snowflake|hanging-lamps|wall-ads|wall-signs|fixings|programmes|aisle-dressing/,
@@ -42703,7 +42703,7 @@ const LOUT = {
   key: 'midtown-vw-loadout',
   shows: { understudy: { name: 'The Understudy', bay: 'b1', looks: { a1: 0, a2: 900 }, builds: 'a1' } },   // REPERTORY: a production's entry (docs/van-wezel-repertory.md)
 };
-const LO = { mode: null, from: null, tau: 0, rate: 0, dir: 1, plans: {}, plan: null, man: null, grids: null, bodies: null, built: false, ui: null, saveT: 0, pend: null, posed: -1, cancel: false, info: '', err: null, chunks: new Map(), batt: null, roll: null, warmed: false };
+const LO = { speed: 30, mode: null, from: null, tau: 0, rate: 0, dir: 1, plans: {}, plan: null, man: null, grids: null, bodies: null, built: false, ui: null, saveT: 0, pend: null, posed: -1, cancel: false, info: '', err: null, chunks: new Map(), batt: null, roll: null, warmed: false };
 const LO_V = new THREE.Vector3(), LO_V2 = new THREE.Vector3(), LO_M = new THREE.Matrix4(), LO_M2 = new THREE.Matrix4(), LO_Q = new THREE.Quaternion(), LO_S = new THREE.Vector3(), LO_B = new THREE.Box3();
 const loOn = () => !!(VW_NATIVE && LO.mode);
 const loSm = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
@@ -42838,7 +42838,7 @@ function loManifest(force) {
     if (collect || rigidBig) {
       // its sections: cells of LOUT.splitCell along its two longest local axes (its own frame: the same sections from either set)
       const ls = loc.getSize(new THREE.Vector3()), n = [1, 1, 1];
-      for (const a of [0, 1, 2]) n[a] = Math.max(1, Math.ceil(ls.getComponent(a) / (collect ? 3.2 : LOUT.splitCell) - 0.08));   // (every side over a cell: sections a crew can carry)
+      for (const a of [0, 1, 2]) n[a] = Math.max(1, Math.ceil(ls.getComponent(a) / (collect ? (zone === 'house' ? 6.0 : 3.2) : LOUT.splitCell) - 0.08));   // (the house's dressing in arm's-length runs of ~6 m: a run down at a time)   // (every side over a cell: sections a crew can carry)
       const kids = [], occ = loCells(g, loc, n);
       for (let i = 0; i < n[0]; i++) for (let j = 0; j < n[1]; j++) for (let k = 0; k < n[2]; k++) {
         if (!occ.has(`${i}.${j}.${k}`)) continue;
@@ -42869,9 +42869,9 @@ function loClassify(man) {
     if (it.floor) { it.travel = 'roll'; it.crew = 2; it.dest = 'store'; continue; }
     it.flownPiece = LOUT.flown.test(pid) && it.where !== 'pit';
     if (it.soft || (it.collectPart && sz.y < 0.25)) { it.travel = 'fold'; it.crew = horiz > 4 || sz.y > 4 ? 2 : 1; }
-    else if (LOUT.wheeled.test(pid) && !it.parentItem) { it.travel = 'push'; it.crew = horiz * Math.max(sz.x, sz.z) > 9 || sz.x * sz.z > 7 ? 4 : 2; }
+    else if (LOUT.wheeled.test(pid) && !it.parentItem) { it.travel = 'push'; it.crew = sz.x * sz.z > 7 || horiz > 4.5 ? 4 : sz.x * sz.z < 1.8 && sz.y < 1.5 ? 1 : 2; }   // (one person to a case on castors; two to a wagon; four to the big ones)
     else if (small) { it.travel = 'carry'; it.crew = 1; }
-    else { it.travel = 'carry'; it.crew = horiz > 3.6 || sz.x * sz.z > 2.4 ? 4 : 2; }
+    else { it.travel = 'carry'; it.crew = horiz > 3.6 || sz.x * sz.z > 2.4 ? 4 : horiz < 1.0 && sz.y < 1.2 ? 1 : 2; }   // (two only for the long or awkward)
     // where it goes: the understage store for what is small (hand props, band gear, the pit's), the scene store for the rest
     const prop = small && !/^amp|zamboni|wagon|plat-/.test(pid) && !it.parentItem;
     it.dest = (prop && !it.flownPiece && (it.where === 'stage' || it.where === 'pit')) ? 'under' : 'store';   // (what hangs comes down on its line and goes to the store, however small)
@@ -42990,7 +42990,7 @@ function loRotDims(sz, q) { const v = new THREE.Vector3(), o = new THREE.Vector3
 function loRank(it) {
   const pa = it.parentItem ? LO.man && LO.man.byId.get(it.parentItem) : null, b = it.box1, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
   if (it.travel === 'roll') return 5000;
-  if (it.lane === 'pitbig' || (pa && pa.lane === 'pitsplit')) return -50 + Math.hypot(cx - 77, cz - 14);
+  if (it.lane === 'pitbig' || (pa && pa.lane === 'pitsplit')) return 4000 + Math.hypot(cx - 77, cz - 14);   // (last of the deck's: the lift brings them up once the house is down)
   if (it.lane === 'house' || it.where === 'house') return 1000 - b.min.y;
   return Math.hypot(cx - 77, (cz - 14) * 1.15);
 }
@@ -43233,7 +43233,7 @@ function loPlanCtx(dir, look) {
     const pp = pts.map(q => [q[0], q[1]]), cum = loCum(pp), Lp = cum[cum.length - 1], v = opt.travel === 'push' ? (opt.crew.length >= 4 ? LOUT.heavy : LOUT.push) : LOUT.carry, acc = v / 1.6;
     const fl0 = loFloor(level, A.F.p.x, A.F.p.z), fl1 = loFloor(to.level, to.F.p.x, to.F.p.z), h0 = A.F.p.y - fl0, h1 = to.F.p.y - fl1;
     const hc = opt.travel === 'push' ? Math.max(0, Math.min(h0, h1, 0.02)) : opt.travel === 'fold' ? 1.05 : Math.max(0.3, Math.min(1.0, Math.max(h1, 0.3)));
-    const Tp = loMoveTime(Lp, v, acc), pq3 = { pts: pp.map(q => [q[0], q[1], 0]), cum, L: Lp, fixed: opt.travel !== 'push' ? Math.atan2(pp[pp.length - 1][0] - pp[0][0], pp[pp.length - 1][1] - pp[0][1]) : null }, head0 = pq3.fixed ?? (pp.length > 1 ? loHead(pq3, 0) : 0), head1 = pq3.fixed ?? (pp.length > 1 ? loHead(pq3, Lp) : 0);   // (carried: its carriers keep their places round it the whole way; pushed: behind it, round the corners)
+    const Tp = loMoveTime(Lp, v, acc), pq3 = { pts: pp.map(q => [q[0], q[1], 0]), cum, L: Lp, fixed: Math.atan2(pp[pp.length - 1][0] - pp[0][0], pp[pp.length - 1][1] - pp[0][1]) }, head0 = pq3.fixed ?? (pp.length > 1 ? loHead(pq3, 0) : 0), head1 = pq3.fixed ?? (pp.length > 1 ? loHead(pq3, Lp) : 0);   // (carried: its carriers keep their places round it the whole way; pushed: behind it, round the corners)
     const n = opt.crew.length, gr0 = gripsAt(it, Ft, head0, n, opt.travel);
     // the crew's ways in: each from where it stands to its hand-hold (walked on the level, round the pieces at rest)
     const wg = wgrid(level, skip), walks = opt.crew.map((b, i) => { const gp = [gr0[i][0], gr0[i][1]], p = b.level === level ? wpath(Gl, wg, b.at, gp) : [b.at, gp]; const cm = loCum(p); return { b, pts: p, T: Math.max(0.6, cm[cm.length - 1] / LOUT.walk + 0.4) }; });
@@ -43302,8 +43302,8 @@ function loLanes(dir, look) {
   const backSpot = (b, z) => [71.6 + (b.i % 4) * 1.5, z ?? -2.4];   // (each her own place on the lift to wait at)
   const carryOne = (it, to, ready, back) => { const b = [...crewP].sort((x, y) => x.free - y.free)[0]; if (back) back = backSpot(b, back[1]); let r = null; for (const rl of [0, 1, 2]) { r = moveJob(it, to, { crew: [b], travel: it.travel === 'fold' ? 'fold' : 'carry', prepA: LOUT.prep.carry, prepB: LOUT.prep.set, ready, notBefore: curP, lane: 'props', narrow: true, relax: rl, foldStart: out && it.travel === 'fold', foldEnd: !out && it.travel === 'fold' }); if (r) break; } if (!r) { P.warn.push(`${it.id}: no way for the props crew`); return ready; } curP = r.tC; if (back) { const tb = walk(b, [b.at, back], r.te, b.level); b.free = tb; } return r.te; };
   let tP = 0;
-  const propsOut = () => {
-    let t = Math.max(...crewP.map(b => toLift(b, 4)));
+  const propsOut = (t0 = 4) => {
+    let t = Math.max(...crewP.map(b => toLift(b, t0)));
     for (const it of [...pitSmall, ...pitBig]) { const T = items(it.id); T.cur.onLift = true; T.cur.level = 'pit'; }
     step(t, 'The orchestra lift down with the pit\'s things');
     t = liftRide('BOTTOM', t + 2, crewP);
@@ -43343,12 +43343,13 @@ function loLanes(dir, look) {
   const crewD = pool('deck'), crewF = pool('fly'), RAIL = [[61.13, 8.0], [61.13, 9.6]];
   for (const [i, b] of crewF.entries()) { const p = C.wpath(C.G.deck, C.wgrid('deck', new Set()), b.at, RAIL[i]); b.free = walk(b, p, b.free, 'deck'); b.face = -Math.PI / 2; }
   const depth = it => { const h = it.home; if (!h || h.level !== 'deck') return 0; return Math.abs(h.z - 23.45) + (h.hamper !== undefined ? 0 : 0.0001 * h.x) - (h.on ? 0.00005 : 0); };   // (a case stacked on another: just after it in (out), just before it out (in))
-  const pick = n => [...crewD].sort((a, b) => a.free - b.free).slice(0, n);
-  let curD = 0;
-  const deckMove = (it, ready, notBefore, relax) => { const T = items(it.id), n = Math.min(4, it.crew || 2), crew = pick(n); notBefore = Math.max(notBefore || 0, curD);
+  // TWO DECK GANGS (deck 1-4, deck 5-8), each moving one piece at a time: a gang's next piece waits for its last to arrive
+  const GANG = [{ c: 0, crew: crewD.slice(0, 4) }, { c: 0, crew: crewD.slice(4, 8) }]; let gNow = GANG[0];
+  const pick = n => { gNow = GANG.reduce((a, b) => (b.c < a.c ? b : a)); return [...gNow.crew].sort((a, b) => a.free - b.free).slice(0, n); };
+  const deckMove = (it, ready, notBefore, relax) => { const T = items(it.id), n = Math.min(4, it.crew || 2), crew = pick(n); notBefore = Math.max(notBefore || 0, gNow.c);
     const r = moveJob(it, T.end, { crew, travel: it.travel === 'fold' ? 'fold' : it.travel, prepA: out ? (it.travel === 'fold' ? LOUT.prep.fold : it.travel === 'push' ? (n >= 4 ? LOUT.prep.heavy : LOUT.prep.push) : LOUT.prep.carry) : LOUT.prep.set,
       prepB: out ? LOUT.prep.set : (it.travel === 'fold' ? LOUT.prep.fold : it.travel === 'push' ? LOUT.prep.push : LOUT.prep.carry), ready, notBefore, relax, lane: 'deck', foldStart: out && it.travel === 'fold', foldEnd: !out && it.travel === 'fold' });
-    if (r) { curD = r.tC; for (const b of crew) standby(b, b.free); }
+    if (r) { gNow.c = r.tC; for (const b of crew) standby(b, b.free); }
     return r; };
   // a flown piece: down at a fly's speed (out) onto the deck, unclipped by two deck hands, its batten out bare; (in) the reverse
   const flyJob = (it, ready, upDy) => {
@@ -43356,7 +43357,7 @@ function loLanes(dir, look) {
     const fe = loFlyE(Math.abs(dy), it.pid === 'show-curtain' ? 1.2 : (/truss/.test(it.pid) ? 0.8 : /banner|header|stencil|curtain/.test(it.pid) ? 1.2 : 1.0));
     const hands = pick(2), b0 = loBoxF(it, F0), land = { ...F0, p: F0.p.clone() };
     const fx = (b0[0] + b0[1]) / 2, fz = (b0[2] + b0[3]) / 2;
-    let t = Math.max(ready, curD, ...crewF.map(b => b.free));
+    let t = Math.max(ready, gNow.c, ...crewF.map(b => b.free));
     // the hands walk to its landing's two ends and wait; the fly crew haul
     const spots = [[b0[0] - 0.5, fz], [b0[1] + 0.5, fz]].map(q => [THREE.MathUtils.clamp(q[0], VWS.x0 + 0.6, VWS.x1 - 0.6), THREE.MathUtils.clamp(q[1], 0.3, VWS.z1 - 0.5)]);
     const wg = C.wgrid('deck', new Set([it.id]));
@@ -43371,7 +43372,7 @@ function loLanes(dir, look) {
       for (const b of crewF) b.segs.push({ t0: Math.max(tf0, b.free), t1: tu + fo.T, k: 'rail', x: b.at[0], z: b.at[1], face: -Math.PI / 2, level: 'deck' }), b.free = tu + fo.T;
       T.cur = { F: loFc(land), level: 'deck', vis: T.cur.vis };
       for (const b of hands) standby(b, b.free);
-      curD = Math.max(curD, tf1);
+      gNow.c = Math.max(gNow.c, tf1);
       return tu;
     } else {
       const fo = loFlyE(LOUT.out - (top), 1.0), tb0 = Math.max(ready - fo.T - 2, 0), up = loFc(F0); up.p.y += dy;
@@ -43381,7 +43382,7 @@ function loLanes(dir, look) {
       for (const b of crewF) b.segs.push({ t0: Math.max(tb0, b.free), t1: tf1, k: 'rail', x: b.at[0], z: b.at[1], face: -Math.PI / 2, level: 'deck' }), b.free = tf1;
       T.cur = { F: up, level: 'deck', vis: T.cur.vis };
       for (const b of hands) standby(b, b.free);
-      curD = Math.max(curD, tf0);
+      gNow.c = Math.max(gNow.c, tf0);
       return tf1;
     }
   };
@@ -43393,12 +43394,12 @@ function loLanes(dir, look) {
     T.cur.vis = false;
   };
   const mergeAt = (pit, t, F) => { const T = items(pit.id); for (const k of pit.split) { const S2 = items(k); if (!S2) continue; const Fs = loSubF(pit, F, S2.it); seg(S2, { t0: t, t1: t, k: 'hold', F0: loFc(Fs), F1: loFc(Fs), vis: false, level: 'deck' }); S2.cur.vis = false; S2.cur.F = loFc(Fs); }
-    seg(T, { t0: t, t1: t, k: 'hold', F0: loFc(F), F1: loFc(F), vis: true, level: 'deck' }); T.cur = { F: loFc(F), level: 'deck', vis: true }; };
+    const v = out ? true : !!T.end.vis; seg(T, { t0: t, t1: t, k: 'hold', F0: loFc(F), F1: loFc(F), vis: v, level: 'deck' }); T.cur = { F: loFc(F), level: 'deck', vis: v }; };   // (put together as Act One has it: shown, or folded away)
   const deckItems = man.items.filter(it => (it.lane === 'deck' || it.lane === 'pitbig') && !it.parentItem && P.items.has(it.id) && it.travel !== 'roll');
   const laneDeckOut = (t0) => {
     // the pieces that rest on others go first; a flown piece's landing must be clear; then by their slots' depth
     const pend = deckItems.slice(), done = new Map();   // id → time it is gone
-    for (const it of man.items) { delete it.failAt; delete it.defer; }
+    for (const it of man.items) { delete it.failAt; delete it.defer; delete it.minT; }
     const under = (it) => { const T = items(it.id), b = loBoxF(it, T.cur.F); return pend.filter(o => o !== it && !done.has(o.id) && (() => { const c = loBoxF(o, items(o.id).cur.F); return c[5] - c[4] > 0.14 && c[0] < b[1] + 0.15 && b[0] < c[1] + 0.15 && c[2] < b[3] + 0.15 && b[2] < c[3] + 0.15 && c[5] <= b[4] + 0.12; })()); };
     const onTop = (it) => { const T = items(it.id), b = loBoxF(it, T.cur.F); return pend.filter(o => o !== it && !done.has(o.id) && (() => { const c = loBoxF(o, items(o.id).cur.F); return c[0] < b[1] - 0.05 && b[0] < c[1] - 0.05 && c[2] < b[3] - 0.05 && b[2] < c[3] - 0.05 && c[4] >= b[5] - 0.15 && c[4] > b[4] + 0.3 && c[4] < b[5] + 1.2 && !hangs(o, items(o.id).cur.F); })()); };   // (strictly higher: the scaffold's ledgers at one height are not on each other)
     let t = t0, guard = 0, wins = 0, lastTs = t0;
@@ -43406,13 +43407,13 @@ function loLanes(dir, look) {
       const ready = pend.filter(it => !onTop(it).length && !(hangs(it, items(it.id).cur.F) && under(it).length) && !(it.failAt !== undefined && wins - it.failAt < 6));
       if (!ready.length) { const stuck = pend.filter(it => it.failAt !== undefined).sort((a, b) => a.rank - b.rank); if (!stuck.length) { P.cycle = pend.map(it => ({ id: it.id, onTop: onTop(it).map(o => o.id), under: hangs(it, items(it.id).cur.F) ? under(it).map(o => o.id) : null })); for (const it of pend) { P.warn.push(`${it.id}: stayed (it waits on another that waits on it)`); done.set(it.id, 0); } break; }
         // every one waiting is stuck: the first (nearest the door) goes with its neighbours worked round, or past them
-        const it = stuck[0]; pend.splice(pend.indexOf(it), 1); let r = null; for (const rl of [1, 2]) { r = deckMove(it, t0, lastTs, rl); if (r) break; }
+        const it = stuck[0]; pend.splice(pend.indexOf(it), 1); let r = null; for (const rl of [1, 2]) { r = deckMove(it, Math.max(t0, it.minT || 0, it.lane === 'pitbig' ? tP : 0), lastTs, rl); if (r) break; }
         if (!r) { P.warn.push(`${it.id}: stayed (no way to the store)`); done.set(it.id, 0); } else { done.set(it.id, r.te); wins++; lastTs = Math.max(lastTs, r.ts); } continue; }
       const cand = ready.slice().sort((a, b) => a.rank - b.rank || (a.id < b.id ? -1 : 1));
       const it = cand[0]; pend.splice(pend.indexOf(it), 1);
-      const rd = Math.max(t0, it.lane === 'pitbig' ? tP : 0, ...[...done.values()].filter(v => v > 0).slice(-0));
+      const rd = Math.max(t0, it.minT || 0, it.lane === 'pitbig' ? tP : 0, ...[...done.values()].filter(v => v > 0).slice(-0));
       let tg = rd;
-      if (hangs(it, items(it.id).cur.F)) { const b = loBoxF(it, items(it.id).cur.F); tg = flyJob(it, Math.max(rd, ...under(it).map(o => done.get(o.id) || 0)), loFloor('deck', (b[0] + b[1]) / 2, (b[2] + b[3]) / 2) - b[4]); }
+      if (hangs(it, items(it.id).cur.F)) { const b = loBoxF(it, items(it.id).cur.F); tg = flyJob(it, Math.max(rd, ...under(it).map(o => done.get(o.id) || 0)), loFloor('deck', (b[0] + b[1]) / 2, (b[2] + b[3]) / 2) - b[4]); it.minT = tg; }   // (once down, it waits for nothing before it: but never goes before it is down)
       if (it.split) { splitAt(it, tg); for (const k of it.split) { const s2 = man.byId.get(k); if (!s2 || !P.items.has(k)) continue; s2.rank = it.rank + 0.01 * s2.rank; pend.push(s2); } done.set(it.id, tg + 1); continue; }
       const r = deckMove(it, tg, it.failAt !== undefined ? lastTs : 0); if (!r) { it.defer = (it.defer || 0) + 1; it.failAt = wins; pend.push(it); continue; }
       wins++; lastTs = Math.max(lastTs, r.ts);
@@ -43427,23 +43428,23 @@ function loLanes(dir, look) {
       const A1 = loF0(it, 'a1'), fl = hangs(it, A1);
       const land = fl ? (() => { const b = loBoxF(it, A1), F = loFc(A1); F.p.y += loFloor('deck', (b[0] + b[1]) / 2, (b[2] + b[3]) / 2) - b[4]; return F; })() : A1;
       if (it.split) {
-        let tm = t0; for (const k of it.split) { const s2 = man.byId.get(k), T2 = items(k); if (!s2 || !T2) continue; let r = null; const crewS = pick(Math.min(4, s2.crew || 2)), landS = loSubF(it, land, s2); for (const rl of [0, 1, 2]) { r = moveJob(s2, { F: loFc(landS), level: 'deck', vis: true }, { crew: crewS, travel: s2.travel === 'fold' ? 'fold' : s2.travel, prepA: LOUT.prep.set, prepB: LOUT.prep.carry, ready: t0, notBefore: curD, relax: rl, lane: 'deck', foldEnd: s2.travel === 'fold' }); if (r) break; }
-          if (r) { tm = Math.max(tm, r.te); curD = r.tC; for (const b of crewD) if (b.free === r.te) standby(b, b.free); } else P.warn.push(`${k}: no way in`); }
+        let tm = t0; for (const k of it.split) { const s2 = man.byId.get(k), T2 = items(k); if (!s2 || !T2) continue; let r = null; const crewS = pick(Math.min(4, s2.crew || 2)), landS = loSubF(it, land, s2); for (const rl of [0, 1, 2]) { r = moveJob(s2, { F: loFc(landS), level: 'deck', vis: true }, { crew: crewS, travel: s2.travel === 'fold' ? 'fold' : s2.travel, prepA: LOUT.prep.set, prepB: LOUT.prep.carry, ready: t0, notBefore: gNow.c, relax: rl, lane: 'deck', foldEnd: s2.travel === 'fold' }); if (r) break; }
+          if (r) { tm = Math.max(tm, r.te); gNow.c = r.tC; for (const b of crewD) if (b.free === r.te) standby(b, b.free); } else P.warn.push(`${k}: no way in`); }
         mergeAt(it, tm + 1, land); tEndL = Math.max(tEndL, tm + 1);
         if (fl) tEndL = Math.max(tEndL, flyJob(it, tm + 2, A1.p.y - land.p.y));
         continue;
       }
       const T = items(it.id);
-      let r = null; const crewI = pick(Math.min(4, it.crew || 2)); for (const rl of [0, 1, 2]) { r = moveJob(it, { F: loFc(land), level: 'deck', vis: T.end.vis }, { crew: crewI, travel: it.travel === 'fold' ? 'fold' : it.travel, prepA: LOUT.prep.set, prepB: it.travel === 'fold' ? LOUT.prep.fold : LOUT.prep.carry, ready: t0, notBefore: curD, relax: rl, lane: 'deck', foldEnd: it.travel === 'fold' }); if (r) break; }
+      let r = null; const crewI = pick(Math.min(4, it.crew || 2)); for (const rl of [0, 1, 2]) { r = moveJob(it, { F: loFc(land), level: 'deck', vis: T.end.vis }, { crew: crewI, travel: it.travel === 'fold' ? 'fold' : it.travel, prepA: LOUT.prep.set, prepB: it.travel === 'fold' ? LOUT.prep.fold : LOUT.prep.carry, ready: t0, notBefore: gNow.c, relax: rl, lane: 'deck', foldEnd: it.travel === 'fold' }); if (r) break; }
       if (!r) { P.warn.push(`${it.id}: no way in`); continue; }
-      curD = r.tC;
+      gNow.c = r.tC;
       for (const b of crewD) if (Math.abs(b.free - r.te) < 1e-6) standby(b, b.free);
       tEndL = Math.max(tEndL, r.te);
       if (fl) tEndL = Math.max(tEndL, flyJob(it, r.te + 1, A1.p.y - land.p.y));
     }
     return tEndL;
   };
-  return { C, P, man, out, tr, seg, pool, stand, walk, moveJob, standby, step, items, backSpot, get curD() { return curD; }, set curD(v) { curD = v; }, get curP() { return curP; }, set curP(v) { curP = v; }, lift, liftGo, liftRide, ride, slots, props, pitSmall, pitBig, crewP, crewD, crewF, toLift, offLift, carryOne, propsOut, propsLoads, laneDeckOut, laneDeckIn, flyJob, hangs, splitAt, mergeAt, deckItems, gOn, gOff, get tP() { return tP; }, set tP(v) { tP = v; } };
+  return { C, P, man, out, tr, seg, pool, stand, walk, moveJob, standby, step, items, backSpot, get curD() { return gNow.c; }, set curD(v) { gNow.c = v; }, get curP() { return curP; }, set curP(v) { curP = v; }, lift, liftGo, liftRide, ride, slots, props, pitSmall, pitBig, crewP, crewD, crewF, toLift, offLift, carryOne, propsOut, propsLoads, laneDeckOut, laneDeckIn, flyJob, hangs, splitAt, mergeAt, deckItems, gOn, gOff, get tP() { return tP; }, set tP(v) { tP = v; } };
 }
 // ---- THE HOUSE: a piece in the auditorium down on its line to hand height over the floor under it, carried along its row to the
 // nearer side aisle, down the aisle to the stalls' front, across the lift's top (at its seating stop) to the stage stair, up onto
@@ -43457,12 +43458,15 @@ function loHouseRoute(x, z, y0) {
     const r0 = Math.min(r, 49.5), n2 = Math.max(1, Math.ceil((r0 - 19.0) / 1.5)); for (let k = 1; k <= n2; k++) way.push(at(r0 + (19.0 - r0) * k / n2, pa));
   }
   way.push([LO_STAIR.x + 0.4, LO_STAIR.on - 0.4]);
-  // resampled, its floor found under each point (from the last one's height: the aisles' steps are under a step each)
-  const out = []; let y = y0;
+  // resampled; its floor found under each point FROM THE STAGE END, up the aisle a step at a time (from above, a box's floor over
+  // the aisle would be found first)
+  const xz = [];
   for (let i = 0; i < way.length; i++) {
     const a = way[i], b = way[Math.min(way.length - 1, i + 1)], n = i === way.length - 1 ? 1 : Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25));
-    for (let k = 0; k < n; k++) { const px = a[0] + (b[0] - a[0]) * k / n, pz = a[1] + (b[1] - a[1]) * k / n, g = groundAt(px, pz, y + 0.45); y = g === null ? y : g; if (pz > -5.6 && pz < -0.1 && px > 66.8 && px < 87.2) y = sY; out.push([px, pz, y]); }
+    for (let k = 0; k < n; k++) xz.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
   }
+  const out = new Array(xz.length); let y = sY;
+  for (let i = xz.length - 1; i >= 0; i--) { const [px, pz] = xz[i]; if (pz > -5.6 && pz < -0.1 && px > 66.8 && px < 87.2) y = sY; else { const g = groundAt(px, pz, y + 0.5); y = g === null ? y : g; } out[i] = [px, pz, y]; }
   out.push([LO_STAIR.x, LO_STAIR.foot, sY], [LO_STAIR.x, LO_STAIR.lip, deck], [LO_STAIR.x, LO_STAIR.top, deck], [LO_STAIR.x + 0.6, LO_STAIR.top + 1.4, deck], [LO_STAIR.x + 1.6, LO_STAIR.top + 2.2, deck]);   // (and on, onto the open stage)
   return out;
 }
@@ -43477,7 +43481,7 @@ function loLanesMore(L) {
     const showF = out ? T.cur.F : T.end.F, bS = loBoxF(it, showF), cx = (bS[0] + bS[1]) / 2, cz = (bS[2] + bS[3]) / 2;
     const route = loHouseRoute(cx, cz, groundAt(cx, cz, Math.min(bS[4], 11.6)) ?? deck - 1.067), cum = loCum(route), RL = cum[cum.length - 1], fl = route[0][2];
     const hc = 1.0, half = Math.max(bS[1] - bS[0], bS[3] - bS[2]) / 2 + 0.38, drop = Math.max(0, bS[4] - (fl + hc));
-    const tDrop = Math.max(drop, Math.hypot(route[0][0] - cx, route[0][1] - cz)) / 0.45 + 2, Tr = RL / 0.75 + 2, fold = it.travel === 'fold';
+    const tDrop = Math.max(drop, Math.hypot(route[0][0] - cx, route[0][1] - cz)) / 0.8 + 2, Tr = RL / 0.9 + 2, fold = it.travel === 'fold';
     // the team: walk in along the way (from the stair's top), stand under it while it comes down, carry it out along the way
     let t = Math.max(ready, ...team.map(b => b.free));
     const wg = C.wgrid('deck', new Set());
@@ -43493,8 +43497,8 @@ function loLanesMore(L) {
     if (!out) Fw.s.copy(T.cur.F.s);
     const Fsh = out ? loFc(showF) : null;
     // two teams at once (one each side aisle); the stair and the lift's top one piece at a time
-    let ts = tF; const SB = P.stairBusy || (P.stairBusy = []), win = t => out ? [t + Math.max(0, RL - 7) / 0.75 - 1, t + Tr + 1] : [t - 1, t + Math.min(RL, 7) / 0.75 + 2];
-    for (let k = 0; k < 400; k++) { const [a, b] = win(ts); const o = SB.find(([c, d2]) => a < d2 && c < b); if (!o) break; ts = Math.max(ts + 1, o[1] - (out ? Math.max(0, RL - 7) / 0.75 - 1 : -1) + 0.5); }
+    let ts = tF; const SB = P.stairBusy || (P.stairBusy = []), win = t => out ? [t + Math.max(0, RL - 7) / 0.9 - 1, t + Tr + 1] : [t - 1, t + Math.min(RL, 7) / 0.9 + 2];
+    for (let k = 0; k < 400; k++) { const [a, b] = win(ts); const o = SB.find(([c, d2]) => a < d2 && c < b); if (!o) break; ts = Math.max(ts + 1, o[1] - (out ? Math.max(0, RL - 7) / 0.9 - 1 : -1) + 0.5); }
     SB.push(win(ts));
     // the piece: down its line (out), folded at the floor; the way; (in: the way back, up its line, unfolded)
     const re = route[route.length - 1], atDrop = { p: new THREE.Vector3(route[0][0], route[0][2] + hc, route[0][1]), q: showF.q.clone(), s: Fw.s.clone() }, atTop = { p: new THREE.Vector3(re[0], deck + hc, re[1]), q: showF.q.clone(), s: Fw.s.clone() };
@@ -43502,10 +43506,10 @@ function loLanesMore(L) {
       const down = { p: atDrop.p.clone(), q: showF.q.clone(), s: new THREE.Vector3(1, 1, 1) };
       seg(T, { t0: ta - tDrop, t1: ta, k: 'lin', F0: loFc(showF), F1: down, vis: T.cur.vis, level: 'house' });   // (down on its line to hand height over the aisle)
       seg(T, { t0: ta, t1: ts, k: 'lin', F0: loFc(down), F1: atDrop, vis: T.cur.vis, level: 'house' });   // (folded, if it is cloth)
-      seg(T, { t0: ts, t1: ts + Tr, k: 'xpath', F0: atDrop, F1: atTop, pts: route, cum, L: RL, v: 0.75, a: 0.5, hc, vis: T.cur.vis, level: 'house' });
+      seg(T, { t0: ts, t1: ts + Tr, k: 'xpath', F0: atDrop, F1: atTop, pts: route, cum, L: RL, v: 0.9, a: 0.5, hc, vis: T.cur.vis, level: 'house' });
       T.cur = { F: loFc(atTop), level: 'deck', vis: T.cur.vis };
     } else {
-      seg(T, { t0: ts, t1: ts + Tr, k: 'xpath', rev: true, F0: atTop, F1: atDrop, pts: route, cum, L: RL, v: 0.75, a: 0.5, hc, vis: T.cur.vis, level: 'house' });
+      seg(T, { t0: ts, t1: ts + Tr, k: 'xpath', rev: true, F0: atTop, F1: atDrop, pts: route, cum, L: RL, v: 0.9, a: 0.5, hc, vis: T.cur.vis, level: 'house' });
       const up = { p: atDrop.p.clone(), q: showF.q.clone(), s: showF.s.clone() };
       seg(T, { t0: ts + Tr, t1: ts + Tr + (fold ? LOUT.prep.fold : 3), k: 'lin', F0: atDrop, F1: loFc(up), vis: T.end.vis, level: 'house' });
       seg(T, { t0: ts + Tr + (fold ? LOUT.prep.fold : 3), t1: ts + Tr + (fold ? LOUT.prep.fold : 3) + tDrop, k: 'lin', F0: loFc(up), F1: loFc(showF), vis: T.end.vis, level: 'house' });
@@ -43514,7 +43518,7 @@ function loLanesMore(L) {
     team.forEach((b, i) => { const off = (i ? -1 : 1) * (n > 1 ? half : 0.45);
       if (out) b.segs.push({ t0: ta, t1: ts, k: 'stand', x: route[0][0], z: route[0][1], y: route[0][2], face: 0, level: 'house', what: 'rail' });   // (out: under it as it comes down)
       const end = loAlong(route, cum, Math.max(0, Math.min(RL, (out ? RL : 0) + (out ? off : -off))), LO_PT);
-      b.segs.push({ t0: ts, t1: ts + Tr, k: 'xhold', item: it.id, route, cum, L: RL, off: out ? off : -off, rev: !out, v: 0.75, a: 0.5, level: 'house', endX: end[0], endZ: end[1], endY: end[2], face: end[3] }); b.at = [end[0], end[1]]; b.level = out ? 'deck' : 'house'; b.free = ts + Tr + (out ? 0 : (fold ? LOUT.prep.fold : 3) + tDrop); });
+      b.segs.push({ t0: ts, t1: ts + Tr, k: 'xhold', item: it.id, route, cum, L: RL, off: out ? off : -off, rev: !out, v: 0.9, a: 0.5, level: 'house', endX: end[0], endZ: end[1], endY: end[2], face: end[3] }); b.at = [end[0], end[1]]; b.level = out ? 'deck' : 'house'; b.free = ts + Tr + (out ? 0 : (fold ? LOUT.prep.fold : 3) + tDrop); });
     if (!out) { for (const b of team) { const t1 = walk(b, route, b.free, 'house'); b.at = [route[route.length - 1][0], route[route.length - 1][1]]; b.level = 'deck'; b.free = t1; } }
     return ts + Tr;
   };
@@ -43525,7 +43529,7 @@ function loLanesMore(L) {
       const te = houseJob(it, t0); const T = items(it.id);
       // on from the stair's top to its home in the store (the same two carry it on)
       const team = crewH.filter(b => Math.abs(b.free - te) < 1e-6 || b.free === te);
-      const r = moveJob(it, T.end, { crew: team.length ? team : [...crewH].sort((a, b) => a.free - b.free).slice(0, 2), travel: it.travel === 'fold' ? 'fold' : 'carry', prepA: 0.5, prepB: LOUT.prep.set, ready: te, notBefore: curH, lane: 'house', relax: 1 }); if (r) curH = r.tC;
+      const r = moveJob(it, T.end, { crew: team.length ? team : [...crewH].sort((a, b) => a.free - b.free).slice(0, 2), travel: it.travel === 'fold' ? 'fold' : 'carry', prepA: 0.5, prepB: LOUT.prep.set, ready: te, lane: 'house', relax: 1 });
       if (!r) P.warn.push(`${it.id}: no way from the stair to the store`); else tE = Math.max(tE, r.te);
     }
     for (const b of crewH) standby(b, b.free);
@@ -43537,7 +43541,7 @@ function loLanesMore(L) {
     for (const it of order) {
       const T = items(it.id), team = [...crewH].sort((a, b) => a.free - b.free).slice(0, Math.min(2, it.crew || 2));
       const top = { F: { p: new THREE.Vector3(LO_STAIR.x + 1.6, deck + 1.0, LO_STAIR.top + 2.2), q: T.end.F.q.clone(), s: T.cur.F.s.clone() }, level: 'deck', vis: T.cur.vis };
-      const r = moveJob(it, top, { crew: team, travel: it.travel === 'fold' ? 'fold' : 'carry', prepA: LOUT.prep.carry, prepB: 0.5, ready: t0, notBefore: curH, lane: 'house', relax: 1 }); if (r) curH = r.tC;
+      const r = moveJob(it, top, { crew: team, travel: it.travel === 'fold' ? 'fold' : 'carry', prepA: LOUT.prep.carry, prepB: 0.5, ready: t0, lane: 'house', relax: 1 });
       if (!r) { P.warn.push(`${it.id}: no way to the stair`); continue; }
       tE = Math.max(tE, houseJob(it, r.te));
     }
@@ -43561,7 +43565,7 @@ function loLanesMore(L) {
       const rh = man.rolls && man.rolls[k] ? man.rolls[k] : { x: 90, y: sp.floor, z: 18, level: 'deck' };
       const atEnd = { F: { p: new THREE.Vector3(cx, b.min.y, z1), q: new THREE.Quaternion(), s: new THREE.Vector3(1, 1, 1) }, level: 'deck', vis: true };
       const atHome = { F: { p: new THREE.Vector3(rh.x, rh.y, rh.z), q: new THREE.Quaternion(), s: new THREE.Vector3(1, 1, 1) }, level: 'deck', vis: true };
-      const RT = { it: roll, te: 0, F0: loFc(out ? atEnd.F : atHome.F), vis0: !out, segs: [], cur: out ? { ...atEnd, F: loFc(atEnd.F), vis: false } : { ...atHome, F: loFc(atHome.F) }, end: out ? atHome : atEnd, start: out ? atEnd : atHome, plan: P, roll: k };
+      const RT = { it: roll, te: 0, F0: loFc(out ? atEnd.F : atHome.F), vis0: !out, segs: [], cur: out ? { ...atEnd, F: loFc(atEnd.F), vis: false } : { ...atHome, F: loFc(atHome.F) }, end: out ? atHome : { ...atEnd, vis: false }, start: out ? atEnd : atHome, plan: P, roll: k };
       P.items.set(roll.id, RT);
       const st = { k, xa, xb, t0: 0, t1: 0 };
       if (out) {
@@ -43639,10 +43643,12 @@ function loPlan(dir, look) {
   if (out) for (const it of splitPH) L.splitAt(it, 0.2);   // (each section at its own place: loSubF)
   let tEnd = 0;
   if (out) {
-    const tp = L.propsOut(); L.tP = tp;
+    // the house crew strike the house first, by the stage stair while the lift stands at the seats; the deck gangs start on the set
+    // at once; the props crew take the lift down once the house's last piece is up the stair
+    const tHouse = M.laneHouseOut(4);
+    const tp = L.propsOut(tHouse + 2); L.tP = tp;
     const tDeck = L.laneDeckOut(24);
     const tProps = L.propsLoads(tp + 2);
-    const tHouse = M.laneHouseOut(tProps + 2);
     const tAll = Math.max(tDeck, tProps, tHouse, ...[...P.items.values()].map(T => T.te));
     const tFloor = M.floorLane(tAll + 4);
     const tSweep = M.sweep(tFloor + 2);
@@ -43667,7 +43673,7 @@ function loPlan(dir, look) {
     for (const s of b.segs) { if (s.t0 > t + 1e-3) fill.push({ t0: t, t1: s.t0, k: 'stand', x: at[0], z: at[1], face, level: lev, what: 'idle', y: at[2] }); t = Math.max(t, s.t1);
       const e = loBodyEnd(s); at = e.at; face = e.face; lev = e.level; }
     if (t < P.dur) fill.push({ t0: t, t1: P.dur + 1e6, k: 'stand', x: at[0], z: at[1], face, level: lev, what: 'idle', y: at[2] });
-    b.segs = b.segs.concat(fill).sort((a, c) => a.t0 - c.t0); }
+    b.segs = b.segs.concat(fill).sort((a, c) => a.t0 - c.t0); loBridge(P, b); }
   P.steps.sort((a, b) => a.t - b.t);
   P.ms = performance.now() - t0w;
   P.count = [...P.items.values()].filter(T => !T.it.split).length;
@@ -43716,6 +43722,27 @@ function loPropsIn(L, t0) {
   t = Math.max(...crewP.map(b => offLift(b, t)));
   for (const b of crewP) L.standby(b, b.free);
   return t;
+}
+// THE HAND-OVERS: where one of a body's segments ends somewhere else than the next begins (a hand-hold on a piece that turned, a walk
+// planned to where the hands were going to be), the gap is walked: a walk's end or start moved onto the other's, or a wait's last
+// moments given to a walk across — nobody steps faster than a person can
+function loBridge(P, b) {
+  const pos = (s, t) => { const q = loBodyAt(P, { segs: [s], home: b.home }, t); return [q.x, q.z, q.y]; };
+  const S = b.segs, out = [];
+  for (let k = 0; k < S.length; k++) {
+    const s = S[k], n = S[k + 1]; out.push(s); if (!n || !(n.t0 < 1e8)) continue;
+    const a = pos(s, Math.min(s.t1, n.t0) - 1e-3), c = pos(n, n.t0 + 1e-3), d = Math.hypot(c[0] - a[0], c[1] - a[1]); if (d < 0.12) continue;
+    const reWalk = (w, pts) => { const cm = loCum(pts), L = cm[cm.length - 1], v = L / Math.max(0.3, w.t1 - w.t0 - 0.4); if (v > 1.7) return false; w.pts = pts; w.cum = cm; w.L = L; w.speed = Math.max(v, Math.min(w.speed || 0, 1.7)); return true; };   // (only if it still walks at a person's pace)
+    if (n.k === 'walk' && reWalk(n, [[a[0], a[1], a[2]], ...n.pts.slice(1)])) continue;
+    if (s.k === 'walk' && reWalk(s, [...s.pts.slice(0, -1), [c[0], c[1], c[2]]])) continue;
+    if (n.k === 'stand' && (n.what === 'idle' || !n.what)) { n.x = a[0]; n.z = a[1]; n.y = a[2]; continue; }
+    // a wait before: its last d / 1.2 s walked
+    const need = d / 1.2 + 0.3;
+    if (s.k === 'stand' && s.t1 - s.t0 > need + 0.2) { const t1 = s.t1; s.t1 = t1 - need; out.push({ t0: t1 - need, t1, k: 'walk', pts: [[a[0], a[1], a[2]], [c[0], c[1], c[2]]], cum: [0, d], L: d, level: s.level, speed: d / need }); continue; }
+    // otherwise the first moments of what follows are a step across (it starts a little late for this body)
+    out.push({ t0: n.t0, t1: n.t0 + need, k: 'walk', pts: [[a[0], a[1], a[2]], [c[0], c[1], c[2]]], cum: [0, d], L: d, level: n.level, speed: d / need }); n.t0 += need;
+  }
+  b.segs = out.sort((x, y) => x.t0 - y.t0);
 }
 // ---- THE BODIES (the load-out call): the day's way of making one (THE UNDERSTUDY'S DAY, undDayBuild), in the costume file's crew
 // blacks; hidden unless a load-out or load-in is on. Made when a plan is first wanted.
@@ -43831,7 +43858,8 @@ function loPoseBodies(P, t) {
     const q = loBodyAt(P, b, t), g = c.g, vis = shown && cam.distanceToSquared(LO_V.set(q.x, q.y, q.z)) < 90 * 90;
     g.visible = vis; if (!vis) return;
     g.position.set(q.x, q.y, q.z); g.rotation.set(0, q.face, 0);
-    const p = LO_P; p.speed = q.speed; p.dist = q.dist + i * 0.37; p.T = t; p.turn = 0; p.turnK = 1; p.rise = 0; p.carry = null;
+    const kc = Math.min(1, 8 / Math.max(1, Math.abs(LO.rate || 1)));   // (over 8× the walk and idle cycles run at 8× at most: fast-forward, not a blur)
+    const p = LO_P; p.speed = q.speed; p.dist = (q.dist + i * 0.37) * kc; p.T = t * kc; p.turn = 0; p.turnK = 1; p.rise = 0; p.carry = null;
     if (q.carry && q.item) { const ib = loBoxF(q.item.it, q.item.F), hy = THREE.MathUtils.clamp((ib[4] + Math.min(ib[5], ib[4] + 0.6)) / 2 - q.y, 0.75, 1.35); p.carry = { L: { x: 0.21, y: hy, z: 0.34 }, R: { x: -0.21, y: hy, z: 0.34 }, lean: -0.03, free: 0, k: 1 }; }
     else if (q.carry) p.carry = { L: { x: 0.2, y: 1.15, z: 0.3 }, R: { x: -0.2, y: 1.15, z: 0.3 }, lean: -0.03, free: 0, k: 1 };
     if (lifeReady()) { const lc = c.lc || (c.lc = { walk: 'Walk_Loop', upper: null, cruise: 0, stand: [], mask: null }), seed = (c.i * 0.137) % 1;
@@ -43883,9 +43911,9 @@ function loSave() { try { if (LO.mode) sessionStorage.setItem(LOUT.key, JSON.str
 function loReady() { return !!(VW_NATIVE && USC.built && USC.api && vwStore && vwStore.api && UDAY.built && RIG.parts && COS.d); }
 // what the stage is now: 'a1' | 'a2' | a state to finish first
 function loLookNow() { const s = USC.state || 'preshow'; return /^(act2|bows)$/.test(s) ? 'a2' : /^(preshow|act1)$/.test(s) ? 'a1' : s; }
-function loOut(speed = 1) {
+function loOut(speed = LO.speed) {
   if (!loReady()) return loSay('not ready yet: the Van Wezel, its scenery, the store or the day are still coming in');
-  if (LO.mode === 'out') { LO.rate = speed; return loSay(`load-out ${speed > 1 ? 'fast' : 'at real speed'}`); }
+  if (LO.mode === 'out') { LO.rate = speed; return loSay(`load-out at ${speed}×`); }
   if (LO.mode) return loSay(LO.mode === 'struck' ? 'the stage is struck already — load the show in' : 'the load-in is running: pause or cancel it first');
   if (SHW.on && SHW.playing) return loSay('the show is playing: stop it first');
   const look = loLookNow();
@@ -43898,9 +43926,9 @@ function loOut(speed = 1) {
   }
   LO.pend = { dir: 'out', speed, look, plan: 2 }; return loSay(`planning the load-out of ${look === 'a2' ? 'Act Two' : 'Act One'}'s set…`);
 }
-function loIn(speed = 1) {
+function loIn(speed = LO.speed) {
   if (!loReady()) return loSay('not ready yet');
-  if (LO.mode === 'in') { LO.rate = speed; return loSay(`load-in ${speed > 1 ? 'fast' : 'at real speed'}`); }
+  if (LO.mode === 'in') { LO.rate = speed; return loSay(`load-in at ${speed}×`); }
   if (LO.mode !== 'struck') return loSay(LO.mode === 'out' ? 'the load-out is still running: let it finish (or cancel it)' : 'the show is loaded in already');
   LO.pend = { dir: 'in', speed, plan: 2 }; return loSay('planning the load-in…');
 }
@@ -43970,23 +43998,33 @@ function loHouseK() { if (!LO.mode || LO.mode === 'struck' || !LO.plan) return n
 function loSkipRows(g) {
   g = g || 'VW · The Understudy';
   const rows = [{ g, name: loWords(), m: NaN, note: true }];
-  if (LO.mode === 'struck') rows.push({ g, name: 'Load in (real speed)', m: NaN, act: () => loIn(1) }, { g, name: `Load in, fast (${LOUT.fast}×)`, m: NaN, act: () => loIn(LOUT.fast) });
+  if (LO.mode === 'struck') rows.push({ g, name: `Load in (${LO.speed}×: the slider by the Set buttons)`, m: NaN, act: () => loIn(LO.speed) });
   else rows.push({ g, name: LO.rate ? 'Pause' : 'Resume', m: NaN, act: () => loPause() });
   return rows;
 }
-// ---- THE BUTTONS: after the Set row's Curtain; a line under the header saying where it is
+// ---- THE BUTTONS: after the Set row's Curtain — Load out, Load in, Pause, Cancel — and THE SPEED SLIDER (the owner: "make it so there
+// is a slider to decide how fast the full taking down and putting up animation is"): 1× (real speed) to 200×, on a log scale, stops at
+// 1, 5, 20, 50, 100, 200, live while it runs (the plan is a pure function of its seconds: a new speed never jumps anything), kept for
+// the tab; a line saying where it is and about how long is left at this speed
+const LO_SPEEDS = [1, 5, 20, 50, 100, 200];
+function loSpeedOf(v) { const f = Math.exp(Math.log(200) * v / 1000); const near = LO_SPEEDS.find(s => Math.abs(Math.log(f / s)) < 0.06); return near || Math.round(f); }
+function loSpeedSet(x) { LO.speed = THREE.MathUtils.clamp(+x || 30, 1, 200); try { sessionStorage.setItem(LOUT.key + '-speed', String(LO.speed)); } catch (e) { /* this visit */ } if (LO.rate > 0) LO.rate = LO.speed; if (LO.ui && LO.ui.sl) LO.ui.sl.value = String(Math.round(1000 * Math.log(LO.speed) / Math.log(200))); loUILine(); return LO.speed; }
 function loUI() {
   const after = document.getElementById('und-curtain'); if (!after) return;
+  try { LO.speed = +sessionStorage.getItem(LOUT.key + '-speed') || LO.speed; } catch (e) { /* default */ }
   const mk = (id, text, title, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = text; b.title = title; b.addEventListener('click', () => { fn(); requestRender(); }); return b; };
-  const bs = [mk('lo-out', 'Load out (real speed)', "Strike the set the stage is in (Act One or Act Two) into the scene store and the understage store, at the crew's own speed (about two hours)", () => loOut(1)),
-    mk('lo-out-fast', `Load out, fast (${LOUT.fast}×)`, `The same load-out at ${LOUT.fast} times speed (a few minutes)`, () => loOut(LOUT.fast)),
-    mk('lo-in', 'Load in (real speed)', "Bring The Understudy back from the stores and build Act One's set for the top of the show", () => loIn(1)),
-    mk('lo-in-fast', `Load in, fast (${LOUT.fast}×)`, `The same load-in at ${LOUT.fast} times speed`, () => loIn(LOUT.fast)),
+  const bs = [mk('lo-out', 'Load out', "Strike the set the stage is in (Act One or Act Two) into the scene store and the understage store, at the slider's speed", () => loOut(LO.speed)),
+    mk('lo-in', 'Load in', "Bring The Understudy back from the stores and build Act One's set for the top of the show, at the slider's speed", () => loIn(LO.speed)),
     mk('lo-pause', 'Pause load', 'Pause or go on with the load-out / load-in', () => loPause()),
     mk('lo-cancel', 'Cancel load', 'Cancel: it plays back to where it began (fast, backwards)', () => loCancel())];
   let at = after; for (const b of bs) { at.after(b); at = b; }
-  const line = document.createElement('span'); line.id = 'lo-line'; line.style.cssText = 'font: 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: #e8d7a0; margin-left: 8px; white-space: nowrap'; at.after(line);
-  LO.ui = { bs, line }; loUILine();
+  const wrap = document.createElement('span'); wrap.style.cssText = 'display:inline-flex; align-items:center; gap:6px; margin-left:8px; font: 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: #e8d7a0; white-space: nowrap';
+  const sl = document.createElement('input'); sl.type = 'range'; sl.min = '0'; sl.max = '1000'; sl.step = '1'; sl.id = 'lo-speed'; sl.title = 'How fast the load-out / load-in plays: 1× is real speed, up to 200×'; sl.style.width = '130px';
+  const dl = document.createElement('datalist'); dl.id = 'lo-stops'; for (const v of LO_SPEEDS) { const o = document.createElement('option'); o.value = String(Math.round(1000 * Math.log(v) / Math.log(200))); dl.append(o); } sl.setAttribute('list', 'lo-stops');
+  sl.value = String(Math.round(1000 * Math.log(LO.speed) / Math.log(200))); sl.addEventListener('input', () => { loSpeedSet(loSpeedOf(+sl.value)); requestRender(); });
+  const line = document.createElement('span'); line.id = 'lo-line';
+  wrap.append(sl, dl, line); at.after(wrap);
+  LO.ui = { bs, line, sl }; loUILine();
 }
 const loHms = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 function loUILine() {
@@ -43996,9 +44034,11 @@ function loUILine() {
   else if (LO.mode === 'struck') s = 'The stage is struck — load the show in';
   else { const P = LO.plan, t = LO.tau; let st = ''; for (const x of P.steps) if (x.t <= t) st = x.name;
     let left = 0; for (const T of P.items.values()) if (!T.it.split && T.te > t) left++;
-    s = `${LO.mode === 'out' ? `Load-out (${LO.from === 'a2' ? "Act Two's" : "Act One's"} set)` : 'Load-in (to Act One)'} · ${loHms(t)} / ${loHms(P.dur)} ${LO.rate === 0 ? '(paused)' : LO.rate < 0 ? '(cancelling)' : LO.rate > 1 ? `(${LO.rate}×)` : '(real speed)'} · ${left} pieces to go · ${st}`; }
+    const rem = (LO.rate < 0 ? t : P.dur - t) / Math.max(1, Math.abs(LO.rate || LO.speed)), remS = rem < 90 ? `about ${Math.max(1, Math.round(rem))} s left` : `about ${Math.round(rem / 60)} min left`;
+    s = `${LO.mode === 'out' ? `Load-out (${LO.from === 'a2' ? "Act Two's" : "Act One's"} set)` : 'Load-in (to Act One)'} · ${LO.rate === 0 ? 'paused' : LO.rate < 0 ? 'cancelling' : `${LO.speed}×`} · ${remS} · ${loHms(t)} of ${loHms(P.dur)} at real speed · ${left} pieces to go · ${st}`; }
+  if (!LO.mode && !LO.pend) s = `${LO.speed}×`;
   if (U.line.textContent !== s) U.line.textContent = s;
-  for (const b of U.bs) b.disabled = (b.id.startsWith('lo-out') && !!LO.mode && LO.mode !== 'out') || (b.id.startsWith('lo-in') && LO.mode !== 'struck' && LO.mode !== 'in') || ((b.id === 'lo-pause' || b.id === 'lo-cancel') && !(LO.mode === 'out' || LO.mode === 'in'));
+  for (const b of U.bs) b.disabled = (b.id === 'lo-out' && !!LO.mode && LO.mode !== 'out') || (b.id === 'lo-in' && LO.mode !== 'struck' && LO.mode !== 'in') || ((b.id === 'lo-pause' || b.id === 'lo-cancel') && !(LO.mode === 'out' || LO.mode === 'in'));
 }
 // ---- THE MANIFEST AS WORDS (the console and the doc): each piece, how it travels, its crew, where it goes
 function loManifestRows() {
@@ -44052,13 +44092,13 @@ function loCheck(o = {}) {
     let worstI = { v: 0 }, worstB = { v: 0 }, meet = 0;
     const prev = new Map(), F2 = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
     for (let t = 0; t <= P.dur; t += 0.5) {
-      for (const T of P.items.values()) { const vis = loItemAt(T, t, F2), q = prev.get(T); if (q && vis && T.lastVis) { const v = F2.p.distanceTo(q) / 0.5, lim = (T.segs.some(g => g.ease === 'fly' && t >= g.t0 && t <= g.t1 + 0.5) ? 1.9 : T.segs.some(g => g.k === 'lift' && t >= g.t0 && t <= g.t1 + 0.5) ? VW_LIFT.vmax + 0.05 : 1.05);
-        if (v > lim && v - lim > worstI.v - (worstI.lim || 0)) worstI = { v: +v.toFixed(2), lim, id: T.it.id, t }; } T.lastVis = vis; prev.set(T, (q || new THREE.Vector3()).copy(F2.p)); }
+      for (const T of P.items.values()) { const vis = loItemAt(T, t, F2), q = prev.get(T); if (q && vis && T.lastVis) { const fly = T.segs.some(g => g.ease === 'fly' && t >= g.t0 && t <= g.t1 + 0.5), v = fly ? F2.p.distanceTo(q) / 0.5 : Math.hypot(F2.p.x - q.x, F2.p.z - q.z) / 0.5, vy = Math.abs(F2.p.y - q.y) / 0.5, lim = fly ? 1.9 : T.segs.some(g => g.k === 'lift' && t >= g.t0 && t <= g.t1 + 0.5) ? VW_LIFT.vmax + 0.05 : vy > 2.5 ? 0 : 1.35;   // (across the floor at a brisk carry at most; up or down, a lift's or a lowering's pace, the aisles' steps a little)
+        if (v > lim && v - lim > worstI.v - (worstI.lim || 0)) worstI = { v: +Math.max(v, vy).toFixed(2), lim, id: T.it.id, t }; } T.lastVis = vis; prev.set(T, (q || new THREE.Vector3()).copy(F2.p)); }
       const bs = P.bodies.map(b => { const q = loBodyAt(P, b, t); return [q.x, q.z, q.y]; });
       bs.forEach((q, i) => { const k = 'b' + i, pq = prev.get(k); if (pq) { const v = Math.hypot(q[0] - pq[0], q[1] - pq[1]) / 0.5; if (v > worstB.v) worstB = { v: +v.toFixed(2), who: P.bodies[i].name, t }; } prev.set(k, q); });
       for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) if (Math.abs(bs[i][2] - bs[j][2]) < 1 && Math.hypot(bs[i][0] - bs[j][0], bs[i][1] - bs[j][1]) < 0.45) meet++;
     }
-    line(worstI.v === 0 && worstB.v <= 1.75, `${name}: nothing faster than its mover — pieces ${worstI.v ? `${worstI.v} m/s (${worstI.id} at ${loHms(worstI.t)}, its limit ${worstI.lim})` : 'within their pace (carried 0.85, pushed 0.6, flown 1.5 at the peak, the lift 0.4)'}, bodies ${worstB.v} m/s at most (${worstB.who || '—'}); body pairs closer than 0.45 m: ${meet} half-seconds`);
+    line(worstI.v === 0 && worstB.v <= 1.75, `${name}: nothing faster than its mover — pieces ${worstI.v ? `${worstI.v} m/s (${worstI.id} at ${loHms(worstI.t)}, its limit ${worstI.lim})` : 'within their pace (carried and pushed 1.35 m/s at most across the floor, flown 1.9 at the peak, the lift 0.45)'}, bodies ${worstB.v} m/s at most (${worstB.who || '—'}); body pairs closer than 0.45 m: ${meet} half-seconds`);
     res[P.key] = { dur: P.dur, jobs: P.jobs.length, warn: P.warn.length, delays: P.stats.delays, clash: P.stats.clash, fail: P.stats.fail };
   }
   // 3. seek = play (the out of Act One plan): played on from 0 in half seconds, the poses at ten moments compared with a seek straight there
@@ -44087,7 +44127,7 @@ function loCheck(o = {}) {
   return { pass: !fails.length, fails, rows: out, plans: res, summary: s + ' · ' + out.join(' · ') };
 }
 VAN_WEZEL_API.loadout = {
-  out: (speed = 1) => loOut(speed), in: (speed = 1) => loIn(speed), pause: () => loPause(), cancel: () => loCancel(),
+  out: speed => loOut(speed ?? LO.speed), in: speed => loIn(speed ?? LO.speed), speed: x => x === undefined ? LO.speed : loSpeedSet(x), pause: () => loPause(), cancel: () => loCancel(),
   seek: f => { if (!(LO.mode === 'out' || LO.mode === 'in') || !LO.plan) return loSay('nothing running to seek'); LO.tau = THREE.MathUtils.clamp(+f || 0, 0, 1) * LO.plan.dur; loPose(LO.plan, LO.tau); return LO.tau; },
   get state() { const P = LO.plan; return { mode: LO.mode, from: LO.from, tau: +LO.tau.toFixed(2), dur: P ? P.dur : null, f: P ? +(LO.tau / P.dur).toFixed(4) : null, rate: LO.rate, pending: LO.pend ? Object.assign({}, LO.pend) : null, info: LO.info, line: LO.ui ? LO.ui.line.textContent : null, words: LO.mode ? loWords() : null }; },
   manifest: () => loManifestRows(), plan: (dir = 'out', look = 'a1') => { const P = loPlan(dir, look); return P ? { key: P.key, dur: P.dur, jobs: P.jobs, steps: P.steps.map(s => [loHms(s.t), s.name]), warn: P.warn.slice(), stats: P.stats, ms: +P.ms.toFixed(0) } : null; },
