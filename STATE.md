@@ -16,12 +16,18 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   `tools/houses-timing.py`'s `CM_TIMING` block). DARK: `OPENINGS.cm = null` (Jack: "dotn start shows for it yet") — nothing loaded or
   run; the header's "Carol Morsani: audience" (= "Preview a show night" for `cm`, or `?cmaud=1`) runs tonight's. Van Wezel side only.
   Seats and ways measured off the hall by `tools/carol-morsani-audience.py <port>` (in-page, the walk's rays) into
-  `assets/carol-morsani-audience.json` (2 MB, fetched when first wanted): **2,574 of 3,203 seats sold-able** — orchestra 1,234,
-  mezzanine 585 (+24 boxes), balcony 429, gallery 302; not sold: 278 no way (gallery side wings, some balcony), 250 not seeing the
-  stage, 101 no floor in front. Re-run the tool whenever the hall's model, cuts or doors change (the backstage's pass doors were in).
-  `carolMorsani.audience.check()` PASSES: 11 moments of two people within 0.2 m among ~3,360 on their feet, nobody in a wall (lines
-  that move up at the gates and street doors, one walking pace, each direction its own half of the pavement; its queue is in the
-  street fill's kept-clear list, `fillQueues`). Not used: the house-left side spiral stair and the middle stair's last turn to the
+  `assets/carol-morsani-audience.json` (2 MB, fetched when first wanted): **2,551 of 3,203 seats sold** (2,563 with a way; 20
+  held for the gallery desk). Re-run the tool whenever the hall's model, cuts or doors change.
+  `carolMorsani.audience.check()` PASSES over 10 performances (today and 9 dates through 2027, two matinees): worst 0 in a wall, 4
+  moments of two people within 0.2 m, 0 left at the house lights out (7 pavement lanes, lines through the gates and street doors both
+  ways, interval spots off every way, jambs and newels kept 0.11–0.16 m clear). Not used: the house-left side spiral stair and the
+  middle stair's last turn to the gallery.
+  **The gallery desk** (Jack: "an actual desk for the tech at the front of the 4th level" — the 4th level is the gallery): centred
+  on the front row against the parapet, a lighting console with wings and two monitors, the SM's lectern, cue lights and comms, a
+  sound mixer and laptop, littlites, cable drops, three chairs on row 2; 13 seats replaced, 7 held for their view (sight test: 46
+  seats behind, 0 blocked). Its crew (lighting, SM, sound) walk in by the gallery doorway 52 min before, sit with small cue reaches,
+  leave before the house lights out; nobody in a dark house. Pictures in `.claude/progress-shots/today/cm-gallery-desk-*.png`.
+  Only one show readout at a time on the Van Wezel side (Beetlejuice's panel hides The Understudy's).
   gallery. Frame cost of a full house ~2–3 ms over the Van Wezel's (2,574 bodies posed a frame).
   Joined to Beetlejuice (#87): one `HOUSES.cm` and `cmLine()` (theirs, with a 'bows' part and the items from `CM_EVENING`, the
   generated table), the audience on the show's own clock when its panel drives it, as dim as `bjHouseDim` makes the hall; the "CM
