@@ -243,7 +243,7 @@ export function prepare(map, opts = {}) {
   // 1. ROADS: the outline roads (smoothed) and the downtown grid (expanded from its rule)
   const addRoad = (r) => {
     const C = CLASSES[r.cls]; const pts = filletLine(r.line, r.smoothR ?? SMOOTH_R[r.cls] ?? 0);
-    const road = { id: r.id, name: r.name || '', cls: r.cls, C, L: new Line(pts), hr: C.hr, hw: C.hw, ends: r.ends || [null, null], bridgeNames: r.bridgeNames || [], local: !!r.local, district: r.district || null, cuts: [], bridges: [], over: [], under: [], aprons: [] };
+    const road = { id: r.id, name: r.name || '', cls: r.cls, C, line0: r.line, L: new Line(pts), hr: C.hr, hw: C.hw, ends: r.ends || [null, null], bridgeNames: r.bridgeNames || [], local: !!r.local, district: r.district || null, cuts: [], bridges: [], over: [], under: [], aprons: [] };
     road.walkBlocks = []; road.idx = NET.roads.length; NET.roads.push(road); return road;
   };
   for (const r of map.roads) addRoad({ ...r, cls: r.class });
@@ -407,12 +407,22 @@ export function prepare(map, opts = {}) {
   // the square's edge (the map's squares are paved), so the square is one clean two-road junction.
   for (const N of nodes) {
     if (N.skip) continue;
-    const roads = [...new Set(N.on.map(o => o.road))]; if (roads.length !== 2) continue;
-    const [ra, rb] = roads, pa = ra.L.at(N.on.find(o => o.road === ra).s), pb = rb.L.at(N.on.find(o => o.road === rb).s), c = Math.abs(pa.dx * pb.dx + pa.dz * pb.dz);
-    if (c < Math.cos(30 * Math.PI / 180)) continue;
+    const roads = [...new Set(N.on.map(o => o.road))]; if (roads.length < 2) continue;
+    // the pair that crosses at a shallow angle (a third road through the same point is cut back like the others below)
+    let pair = null;
+    for (let i = 0; i < roads.length && !pair; i++) for (let j = i + 1; j < roads.length; j++) { const p1 = roads[i].L.at(N.on.find(o => o.road === roads[i]).s), p2 = roads[j].L.at(N.on.find(o => o.road === roads[j]).s), cc = Math.abs(p1.dx * p2.dx + p1.dz * p2.dz); if (cc >= Math.cos(30 * Math.PI / 180) && cc < 0.9999) { pair = [roads[i], roads[j], cc]; break; } }
+    if (!pair) continue;
+    const [ra, rb, c] = pair;
     const R = (ra.hw + rb.hw) / Math.sqrt(1 - c * c) + 10;
-    N.bowtie = { roads, R };
+    N.bowtie = { roads: [ra, rb], R };
     const inZone = (x, z) => { if (Math.hypot(x - N.x, z - N.z) > R) return false; let hit = false; segs.near(x, z, 20, (sg, d2) => { if ((sg.road === ra || sg.road === rb) && d2 < (sg.road.hw + 0.5) ** 2) hit = true; }); return hit; };
+    for (const o of N.on.filter(o => o.road !== ra && o.road !== rb)) {
+      let s0 = o.s, s1 = o.s; const r3 = o.road;
+      while (s0 > 0 && inZone(...(q => [q.x, q.z])(r3.L.at(s0 - 1)))) s0 -= 1;
+      while (s1 < r3.L.len && inZone(...(q => [q.x, q.z])(r3.L.at(s1 + 1)))) s1 += 1;
+      (r3.cutOut ||= []).push([Math.max(0, s0 - 0.5), Math.min(r3.L.len, s1 + 0.5)]);
+    }
+    N.on = N.on.filter(o => o.road === ra || o.road === rb);
     for (const M of nodes) {
       if (M === N || M.skip || M.bowtie || Math.hypot(M.x - N.x, M.z - N.z) > R) continue;
       if (!M.on.some(o => o.road === ra || o.road === rb)) continue;
@@ -443,6 +453,8 @@ export function prepare(map, opts = {}) {
     for (const a of arms) { a.ang = Math.atan2(a.dz, a.dx); a.nx = -a.dz; a.nz = a.dx; a.hr = a.road.hr; a.hw = a.road.hw; a.cut = 2; }
     arms.sort((p, q) => p.ang - q.ang);
     const J = { id: null, x: N.x, z: N.z, arms, corners: [], node: N };
+    // a bow-tie square: the avenue carries the traffic straight through; the other road (Broadway) is closed across the square
+    if (N.bowtie && new Set(arms.map(a => a.road)).size === 2) { const rs = [...new Set(arms.map(a => a.road))], keep = rs.find(r => r.cls === 'avenue') || rs[0]; if (arms.filter(a => a.road === keep).length === 2) J.bowtie = { keep, closed: rs.find(r => r !== keep), name: (map.downtownGrid.squares || []).find(q => Math.hypot(q.at[0] - N.x, q.at[1] - N.z) < 60)?.name || null }; }
     const n = arms.length;
     for (let i = 0; i < n; i++) {
       const a = arms[i], b = arms[(i + 1) % n];

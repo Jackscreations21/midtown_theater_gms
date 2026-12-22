@@ -11,6 +11,8 @@ This is everything on the ground that is not a building or a car, built from the
 | `assets/city/streets/net.js` | the network from the map (pure data, no three.js): roads smoothed, the downtown grid expanded, local streets and lots made, junctions, bridges, the shore, spatial queries |
 | `assets/city/streets/kit.js` | the pieces (79 geometries), the foliage atlas, the kit and tree materials |
 | `assets/city/streets/*.jpg` | eight CC0 ground textures (Poly Haven; `assets/city/CREDITS.md`) |
+| `assets/city/streets/foliage-color.jpg`, `foliage-alpha.png` | the foliage atlas: photographed CC0 leaves plus painted leaflets, fans, needles, grass, moss, blossoms and the far cards (`tools/city-foliage-atlas.py`) |
+| `assets/city/local-streets.json` | the suburbs' local streets and the expressway's ramps as data (`node tools/city-local-streets.mjs`; `--check` says if it is stale) |
 | `city-streets.html` | the preview: `http://localhost:8080/city-streets.html` (`?scene=junction` … `?night=1`) |
 
 ## The contract
@@ -291,3 +293,60 @@ this build all 13 rows **PASS**:
 - The checks sample three 1 km chunks and every bridge; the rest of the city's 3,191 junctions are built by the same code
   but were not each looked at. The overlap test samples triangle centres, not a dense grid.
 - Shadows are on in the preview's sample scenes; their cost on a full streaming ring was not measured.
+
+## Round two (2026-12-22): trees, ground detail, squares, night
+
+What changed, after the first pictures were judged "blocky and dull" in places:
+
+- **Trees and palms rebuilt.** Palms are built leaflet by leaflet: each of 14–18 fronds is a drooping rachis with ~56 leaflets
+  in a V (the royal palm's ringed grey trunk and green crownshaft; the coconut's leaning ringed trunk, nuts and hanging dead
+  fronds; the sabal's bootjacks and pleated costapalmate fans with split tips, a few brown ones hanging). Broadleaf trees
+  have branched trunks (scaffold limbs and twigs) and dense crowns of 80–120 leaf clusters made of **photographed CC0 leaves**
+  (Poly Haven), each cluster a different shade, the crown's normals out from its centre so it shades as a mass. Live oaks
+  have wide low limbs, sub-branches, ~150 clusters and hanging Spanish moss; mangroves their prop roots; pines whorls of
+  needle tufts; shrubs, hedges (leaf cards on a clipped core) and flower beds (hibiscus and bougainvillea) likewise. The
+  far cards are composed from the same leaves (`tools/city-foliage-atlas.py`). Alpha-to-coverage softens the leaf edges.
+- **Ground detail.** Lawns get large dry and lush patches, asphalt old and new stretches; every stretch of road gets manhole
+  covers, drain grates at the kerbs and before each crossing, patches, cracks, oil in the parking lanes and at the stop lines,
+  tyre marks; NYC tree pits get cast-iron grates; utility covers on the walks; **kerb ramps are cut at every crossing**
+  (a sloped concrete ramp with flared sides and a yellow tactile pad); Florida bus stops get a concrete pad.
+- **The promenade**: a turned-baluster stone balustrade on a plinth with coped rail and posts, acorn lamps every 18 m with a
+  bench between, lit bollards, cast-stone planters with royal palms every 36 m, granite bands across the paving every 6 m,
+  galvanised ladders down the seawall every 54 m.
+- **The bascule bridge**: piers across the channel with rounded ends, the counterweight housings behind them, timber fender
+  piles and wales along the channel faces, the leaves' seams and their meeting joint, and four tender houses designed as
+  such (a stucco base on a cantilevered landing, a glazed operator's cabin with a balcony rail, deep hipped eaves, a lantern
+  with its lamp; windows lit at night). Pile caps and arch piers now lie across the deck.
+- **The squares** (Marquee, Curtain, Exchange): the avenue runs straight through as the carriageway (with its lane lines);
+  Broadway is closed across the square, its roadway and the corners paved as one square at the walk's level, kerbed only
+  along the avenue, with granite bands, planter boxes with trees, café tables under parasols, benches, lit bollards and
+  bishop's-crook lamps, and a central feature each: **red steps** over a ticket booth (Marquee), a bronze **statue** on a
+  granite plinth (Curtain), a four-faced **street clock** (Exchange). Streets that crossed inside a square stop at its edge.
+- **Night**: the lamps' pools are 60 % wider and overlap along a street; lit bollards on the promenade and in the squares;
+  the bridge houses and the red steps glow; bus shelters' panels and kiosks were already lit.
+- **Far levels for the lights and signals** (`<id>@far`, 12–60 triangles) and the small things left out at lod 2.
+- **`assets/city/local-streets.json`**: the 679 local streets, 44 ramps and the 2,874 junctions that involve them, as data the
+  city work can share (made by `tools/city-local-streets.mjs` from `net.js`; the ground builds exactly these).
+- **A new check row: stoplights and lines** — every signalled junction has a signal pole and heads, a crossing and a stop
+  bar on every arm; every marked road stretch over 20 m has its lane lines (32 signalled junctions, 68 stretches: PASS).
+
+The catalogue is now 99 pieces: light 14 (7 + their far levels), signal 8, sign 3, furniture 17, utility 2, planting 29,
+fence 7, water 7, beach 2, park 5, square 5.
+
+Costs, the same 1 km downtown chunk (RTX 5060 laptop, headless Chrome, real frames):
+
+| lod | build | triangles | draw calls | instances | geometry | frame (mean / worst) |
+|---|---|---|---|---|---|---|
+| 0 | 281 ms | 2.61 M | 27 | 9,629 | 29.4 MB | 6.7 / 18 ms |
+| 1 | 112 ms | 1.60 M | 25 | 9,358 | 22.7 MB | 6.1 / 6 ms |
+| 2 | 112 ms | **0.17 M** | 14 | 3,082 | 19.1 MB | 6.1 / 6 ms |
+
+(Round one: 1.71 / 1.42 / 1.06 M.) Lod 0 grew with the trees (a street tree is now ~920 triangles, a royal palm 3,100, a
+coconut 4,200, a live oak 2,700) and the decals; lod 2 fell to 0.17 M. Other 1 km chunks at lod 0: bayfront and causeway
+1.59 M, suburb 1.68 M. All 14 check rows pass.
+
+Weak points of round two: the sabal's bootjacks are boxes; the squares' paved wedges are narrow (they are Broadway's
+roadway, as Times Square's are) and the avenue carries the traffic, so traffic.js — which builds from the map, where Broadway
+runs through — would drive through the squares unless told; the tree crowns are cards (good from the street and the air,
+not leaf-for-leaf up close); the lod 0 triangle count is near the 3 M budget downtown.
+
