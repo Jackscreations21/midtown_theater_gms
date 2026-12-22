@@ -19,9 +19,10 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   `assets/carol-morsani-audience.json` (2 MB, fetched when first wanted): **2,574 of 3,203 seats sold-able** — orchestra 1,234,
   mezzanine 585 (+24 boxes), balcony 429, gallery 302; not sold: 278 no way (gallery side wings, some balcony), 250 not seeing the
   stage, 101 no floor in front. Re-run the tool whenever the hall's model, cuts or doors change (the backstage's pass doors were in).
-  Open: `carolMorsani.audience.check()` FAILS one line — ~55 moments of two people within 0.2 m (1.7 %, at the gate queues and the
-  doors; 1 % allowed); the house-left side spiral stair and the middle stair's last turn to the gallery are not used (the walk's body
-  does not fit the middle one's last turn); frame cost a full house ~2–3 ms over the Van Wezel's (2,574 bodies posed a frame).
+  `carolMorsani.audience.check()` PASSES: 11 moments of two people within 0.2 m among ~3,360 on their feet, nobody in a wall (lines
+  that move up at the gates and street doors, one walking pace, each direction its own half of the pavement; its queue is in the
+  street fill's kept-clear list, `fillQueues`). Not used: the house-left side spiral stair and the middle stair's last turn to the
+  gallery. Frame cost of a full house ~2–3 ms over the Van Wezel's (2,574 bodies posed a frame).
   Nobody has watched it move. FUTURE: hold seats for a mix position (`CMA_SPEC.hold`) when one is cut into the house.
 - **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Mon 21 Dec 2026 (19:30, tonight: moved from the 22nd at his word), Hamilton's
   Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a
