@@ -3378,6 +3378,29 @@ include the place a failure would show — the corridor behind the house, not on
   through the air to centre stage (`house1.day.check()` failed only after such a crossing). Read posts from what does not move
   (the followspot head in the rig, the desk chair's own place: `h1OpsAt`), and test a day after arriving somewhere far away.
 
+## From the opening nights (2026-12-21: a house dark before its opening date)
+
+- **A stopped show on a dark day "held at places".** The Van Wezel's day zeroes `UDAY.mb` whenever the show runs ("everyone
+  where the show needs them"); his Play in a dark house did that, and once he stopped it `undHolding()` (phase before, mb 0, the
+  show at its top) was true: the clock stood "held at places" in a house with no performance, and the hold branch of `urcTick`
+  returned before anything could land the dark day again. A dark day keeps `mb` at `UND_DAY.max`, `undHolding()` is false there,
+  and `urcTick`'s dark test runs before the hold branch.
+- **"Preview a show night" lives in sessionStorage (`midtown-preview`) so it survives a crossing — and a reload, and the next
+  test in the same headless tab.** A test of a dark house that follows a preview test sees an open house: clear it first
+  (`MIDTOWN.houses.opening.preview(h, false)`).
+- **A check that sweeps "this week" goes quiet when a house is dark all week.** `houses.check()`'s sweep, `house1.check()`'s
+  twenty landings and the audiences' moments all compare two answers that are both "dark" before an opening, and pass. They run
+  with the dates suspended (`opCheck`, `OPN.suspend`) and say so ("dark: opens …"); the dates have rows of their own.
+- **`sed -i` in Git Bash rewrote `midtown.html` with LF line ends** (the checkout's are CRLF): every later CRLF-pattern
+  replacement then failed to match, and git warned only in passing. Edit the page with a script that reads and writes bytes, or
+  convert back at once.
+- **The street frame (`stBuilt.F`) is not the Midtown front.** Its building line runs through the block's west corner toward the
+  Van Wezel at an angle: in front of house 1 it is ~1.6 m south of the front, in front of Theatre 2 ~5 m (the plaza). A queue laid
+  out along `F` from the doors stood half-way across the pavement, and west of the corner it ran into the next building (the
+  audience counted it as "in the lobby": `mdaZone` is z only). Lay things by the front (`STREET.skin`) to the corner, then by `F`.
+- **A queue head beside a pair of street doors walks into the open leaf** (`Midtown street doors` swing out over the pavement):
+  the audience check's ways test, with the doors snapped open, found it. In round a point 0.8 m out.
+
 ## From Carol Morsani's back of house (2026-12-22; Jack: "build out the backstage area of the Carol Morsani hall")
 
 - **A mesh on camera layer 31 is invisible to a `Raycaster` too.** three 0.160's `intersectObject` tests `object.layers`
@@ -3395,6 +3418,9 @@ include the place a failure would show — the corridor behind the house, not on
   into the room or the stage.
 - **The model's proscenium is 1.0 m thick (z 1.2 … 2.2)**: nothing flies between those planes; plans made against "the plane
   z 1.2" (the Beetlejuice preparation's sign and show curtain) must move upstage of z 2.6.
+
+### From the longer Heist (2026-12-21, main)
+
 - **(The Heist, the longer evening, 2026-12-21) Places hung off a piece move with it, and closer together if it shrinks.** The wrap
   counter went from 2.30 to 1.60 m: `crayon-plan-1` and `-3` (fixed offsets along it) came 0.40 m apart. `show.check()` looks at
   one second; `MIDTOWN.theatre2.people.check(3000)` found it. Run the fine check after moving any piece the set's places hang off.
