@@ -232,6 +232,7 @@ header h1 { white-space: nowrap; font-size: 14px; margin: 0 6px 0 2px; }
 header h1 #h1-sub { display: none; }                              /* (its words, kept up to date by the page, are in Help) */
 .mt-here { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; margin-right: 8px; padding-left: 10px; border-left: 1px solid var(--line); }
 .mt-here b { color: var(--fg); font-weight: 500; }
+.mt-bar { display: flex; align-items: center; gap: 2px; flex: none; }
 .mt-item { position: relative; flex: none; }
 .mt-top { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 11px; border-color: transparent; font-size: 13px; white-space: nowrap; }
 .mt-top:hover { background: #221f27; border-color: var(--line); }
@@ -798,9 +799,9 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     for (const [k, list] of byMenu) {
       if (k) openMenu(k);
       for (const c of list) {
-        const pageHid = (() => { for (let e = c; e && e !== header; e = e.parentElement) { if (e.classList.contains('mt-sec') || e.classList.contains('mt-pop') || e.classList.contains('mt-col') || e.classList.contains('mt-item')) break; if (e.hidden || getComputedStyle(e).display === 'none') return true; } return false; })();
+        const pageHid = (() => { for (let e = c; e && e !== header; e = e.parentElement) { if (e.classList.contains('mt-sec') || e.classList.contains('mt-pop') || e.classList.contains('mt-col')) break; if (e.hidden || getComputedStyle(e).display === 'none') return true; } return false; })();   // (More's word is hidden while nothing is in it)
         if (pageHid) { pageHidden.push(c.id || c.textContent.trim()); continue; }
-        c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const pp = c.closest('.mt-pop'); if (pp) { const a = c.getBoundingClientRect(), b = pp.getBoundingClientRect(); if (a.bottom > b.bottom || a.top < b.top) pp.scrollTop += a.top - b.top - 8; }   // (a tall panel scrolls itself; the page never)
         const r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
         const onScreen = r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5;
         const top = onScreen ? document.elementFromPoint(x, y) : null, hit = !!top && (top === c || c.contains(top) || (top.tagName === 'LABEL' && top.contains(c)));
@@ -812,7 +813,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     }
     if (bad.length) fails.push(`not visible or not clickable with its menu open: ${bad.slice(0, 12).join('; ')}`);
     // the bar: one row, and its natural width within 1366 px
-    const kids = [...header.children].filter(vis), tops = new Set(kids.map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
+    const kids = [...header.children].filter(vis), row = kids.concat([...bar.children].filter(vis)), tops = new Set(row.map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
     const cs = getComputedStyle(header), gap = parseFloat(cs.columnGap) || 0, natural = kids.reduce((s, e) => s + e.getBoundingClientRect().width, 0) + gap * (kids.length - 1) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     const hh = header.getBoundingClientRect().height;
     if (tops.size > 1 || hh > 50) fails.push(`the bar is not one row (${tops.size} rows, ${Math.round(hh)} px high)`);
