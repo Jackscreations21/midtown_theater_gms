@@ -3377,3 +3377,21 @@ include the place a failure would show — the corridor behind the house, not on
   in Theatre 2 compiled the day with all three at the world origin, and spot 1's operator would have walked from the booth
   through the air to centre stage (`house1.day.check()` failed only after such a crossing). Read posts from what does not move
   (the followspot head in the rig, the desk chair's own place: `h1OpsAt`), and test a day after arriving somewhere far away.
+
+## From Carol Morsani's back of house (2026-12-22; Jack: "build out the backstage area of the Carol Morsani hall")
+
+- **A mesh on camera layer 31 is invisible to a `Raycaster` too.** three 0.160's `intersectObject` tests `object.layers`
+  against the raycaster's. The walk's door test (`doorsHit`) ray-casts the leaves, so leaves gated by layers walked through
+  shut doors while the camera was away; gate leaves with `visible` (the walk's grid reads no layers and keeps the zones).
+- **PowerShell 5.1's `Get-Content -Raw` reads UTF-8 as the ANSI code page** and `WriteAllText` writes that back as UTF-8: every
+  `→ × · ↑` became mojibake (twice over after a second pass). Edit text files with a Python script that opens them `utf-8`.
+- **Furniture built "behind" its frame ends up in the wall or the next room.** In a frame turned to face into a room, the
+  room is local +z; a helper that builds toward −z (shelves, lockers, kitchen counters) sinks into the wall, and a row built
+  along local x runs out of the room when the turn maps x to −z (16 lockers ran 5 m across the crossover and stopped every
+  route). The check's routes found both; build wall-standing things at z 0 … depth.
+- **Holes in one wall can overlap** (an opening to the ceiling and a window over it): cutting them one after another left a
+  wall across the opening. `wall()` now splits the span at every hole's edge and keeps what no hole over it takes.
+- **A door that opens into a corridor blocks it when open** (the upstage corner doors swung into the crossover); open them
+  into the room or the stage.
+- **The model's proscenium is 1.0 m thick (z 1.2 … 2.2)**: nothing flies between those planes; plans made against "the plane
+  z 1.2" (the Beetlejuice preparation's sign and show curtain) must move upstage of z 2.6.
