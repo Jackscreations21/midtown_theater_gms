@@ -1203,13 +1203,13 @@ for h, (tee, green) in enumerate(HOLES):
 PLACES.append({'id': nid('P'), 'name': 'Royal Palm Golf Club', 'kind': 'park', 'at': [r2(ck_b[0] - 20), 5250.0], 'facing': PI})
 # the cart paths between the holes and the tunnel under Beneva Road
 for z in (5230, 5450, 5640, 5930, 6180, 6410):
-    path((-735, z), (xBw2 + 6, z), 2.4, note='cart path', occ=False); path((xBe2 - 6, z), (1630, z), 2.4, note='cart path', occ=False)
+    path((-735, z), (xBw2 + 6, z), 2.4, note='cart path'); path((xBe2 - 6, z), (1630, z), 2.4, note='cart path')
 # (the rough between the holes is the streets kit's golf park, style "golf": no ground here, so the map's ponds show)
 
 # ==================================================================================================== 9. what is left: marked ground
 def fill_leftovers(cell=40.0, dists=('medical', 'fairgrounds', 'gulf-gate', 'pinecrest', 'trail-south')):
     x0, z0, x1, z1 = SEC['bbox']; nx = int((x1 - x0) // cell) + 1; nz = int((z1 - z0) // cell) + 1
-    used = [l for l in KLOTS if l['id'] not in DROP]
+    used = [l for l in KLOTS if l['id'] not in DROP and l['id'] not in CLAIM_IDS]
     KG2 = {}
     for l in used:
         Q = l.get('whole') or l['poly']
@@ -1238,8 +1238,8 @@ def fill_leftovers(cell=40.0, dists=('medical', 'fairgrounds', 'gulf-gate', 'pin
             for a in range(w):
                 for b in range(h): done.add((i + a, j + b))
             P = rect_poly(x0 + i * cell, z0 + j * cell, x0 + (i + w) * cell, z0 + (j + h) * cell)
-            kind = 'lawn' if dd in ('medical', 'fairgrounds', 'pinecrest', 'gulf-gate') else 'field'
-            GROUND.append({'kind': kind, 'poly': [pt(p) for p in P], 'note': {'lawn': 'lawn and verge', 'field': 'scrub, pines and palmetto'}[kind]})
+            kind = 'lawn' if dd in ('medical', 'fairgrounds', 'pinecrest', 'gulf-gate') else 'park' if dd == 'royal-palm' else 'field'
+            GROUND.append({'kind': kind, 'poly': [pt(p) for p in P], 'note': {'lawn': 'lawn and verge', 'field': 'scrub, pines and palmetto', 'park': 'the rough between the holes (the streets kit\'s golf park)'}[kind]})
             rr = rng(i * 7919 + j * 31 + 17)
             area = w * h * cell * cell
             for k in range(min(14, int(area / 2200))):
@@ -1277,7 +1277,7 @@ def yards():
         flush()
     return n
 n_yards = yards()
-n_fill = fill_leftovers()
+n_fill = fill_leftovers() + fill_leftovers(20.0, ('royal-palm',))
 
 # ==================================================================================================== 10. the arterials: bus stops, median palms on Beneva Road and Orange Boulevard
 for rid, step, zone_ok in (('beneva-road', 520, lambda q: district_of(q) in ('gulf-gate', 'royal-palm')), ('orange-boulevard', 480, lambda q: district_of(q) in ('medical',)),
