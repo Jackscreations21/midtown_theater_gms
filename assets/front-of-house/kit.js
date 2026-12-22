@@ -151,18 +151,28 @@ export function makeKit(THREE, renderer, opts = {}) {
   // ---- THE ATLAS: a canvas of w × h; alloc(pw, ph, draw(g, x, y, w, h)) → uv rect [u0, v0, u1, v1]; material() once filled
   function atlas(W = 2048, H = 2048, lit = true) {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d'); let sx = 0, sy = 0, sh = 0; const jobs = [];
+    const g = c.getContext('2d'), reqs = [], byKey = {}; let packed = false;
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    // requests are packed together (tallest first, in shelves) the first time a rect is read or the atlas drawn; a request
+    // with a key already asked for shares its rect. A rect is an array [u0, v0, u1, v1] filled in place.
+    const pack = () => {
+      if (packed) return; packed = true;
+      let sx = 0, sy = 0, sh = 0;
+      for (const q of reqs.slice().sort((p, r) => r.ph - p.ph)) {
+        if (sx + q.pw > W) { sx = 0; sy += sh + 4; sh = 0; }
+        if (sy + q.ph > H) { console.warn('front of house: atlas full'); q.rect.splice(0, 4, 0, 0, 0.001, 0.001); continue; }
+        q.x = sx; q.y = sy; sx += q.pw + 4; sh = Math.max(sh, q.ph);
+        q.rect.splice(0, 4, q.x / W, 1 - (q.y + q.ph) / H, (q.x + q.pw) / W, 1 - q.y / H);
+      }
+    };
     const A = {
-      canvas: c, tex: t,
-      alloc(pw, ph, draw) {
-        if (sx + pw > W) { sx = 0; sy += sh + 4; sh = 0; }
-        if (sy + ph > H) { console.warn('front of house: atlas full'); return [0, 0, 0.001, 0.001]; }
-        const x = sx, y = sy; sx += pw + 4; sh = Math.max(sh, ph);
-        jobs.push(() => { g.save(); g.beginPath(); g.rect(x, y, pw, ph); g.clip(); draw(g, x, y, pw, ph); g.restore(); });
-        return [x / W, 1 - (y + ph) / H, (x + pw) / W, 1 - y / H];
+      canvas: c, tex: t, pack,
+      alloc(pw, ph, draw, key) {
+        if (key && byKey[key]) return byKey[key];
+        if (packed) console.warn('front of house: an atlas request after packing');
+        const rect = [0, 0, 0, 0]; reqs.push({ pw, ph, draw, rect }); if (key) byKey[key] = rect; return rect;
       },
-      redraw() { g.clearRect(0, 0, W, H); for (const j of jobs) j(); t.needsUpdate = true; },
+      redraw() { pack(); g.clearRect(0, 0, W, H); for (const q of reqs) if (q.x !== undefined) { g.save(); g.beginPath(); g.rect(q.x, q.y, q.pw, q.ph); g.clip(); q.draw(g, q.x, q.y, q.pw, q.ph); g.restore(); } t.needsUpdate = true; },
       // the posters are lit prints: a little glow so they read in the dim, the lit cases brighter (lit)
       material(glow = lit ? 0.55 : 0.2) {
         const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.45, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: glow, envMap: ENV, envMapIntensity: 0.25 });
@@ -206,7 +216,9 @@ export function makeKit(THREE, renderer, opts = {}) {
     return true;
   };
 
-  return { THREE, mat, builder, atlas, tex, night, env: ENV, outdoor, poolTex, scallopTex };
+  const addGlow = (m, d, n) => { if (outdoor) glows.push([m, d, n]); lastK = -1; };
+  const addDim = m => { if (outdoor) dims.push([m, m.color.clone(), m.envMapIntensity]); lastK = -1; };
+  return { THREE, mat, builder, atlas, tex, night, addGlow, addDim, env: ENV, outdoor, poolTex, scallopTex };
 }
 
 // ---- FLOOR AND WALL POOLS into a builder (keys 'poolFloor' / 'poolWall')

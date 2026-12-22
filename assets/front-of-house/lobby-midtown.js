@@ -283,6 +283,7 @@ export function build(kit, ctx = {}) {
   }
 
   // ---- the atlas planes
+  A.pack();
   const am = A.material();
   { const g0 = []; for (const [w, h, x, y, z, ry, rect] of atl) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, rect[0] + (rect[2] - rect[0]) * uv.getX(i), rect[1] + (rect[3] - rect[1]) * uv.getY(i)); g.rotateY(ry).translate(x, y, z); g0.push(g); }
     const pos = [], uvs = [], nor = []; for (const g of g0) { const ng = g.toNonIndexed(); pos.push(...ng.attributes.position.array); uvs.push(...ng.attributes.uv.array); nor.push(...ng.attributes.normal.array); }

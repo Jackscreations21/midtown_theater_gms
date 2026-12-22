@@ -16240,6 +16240,7 @@ const FOH = {
   // where each place is wanted: the camera in the box [x0, x1, z0, z1] under y (world); key → module, its build's context
   places: {
     'midtown lobby': { mod: 'lobby-midtown.js', box: [-22, 42, -48, -14.95], y: 12 },
+    'fronts': { mod: 'fronts.js', box: [-60, 260, -140, 30], y: 60, outdoor: true, when: () => !!(stBuilt && stBuilt.shown) },
   },
   built: {}, loading: null, kit: null, kitOut: null, errors: [],
   off: new URLSearchParams(location.search).get('foh') === '0',   // ?foh=0: none of it (the page as it was: for measuring)
@@ -16247,6 +16248,7 @@ const FOH = {
 function fohIn(b, p, y) { return p.x > b[0] && p.x < b[1] && p.z > b[2] && p.z < b[3] && p.y < y; }
 function fohCtx(key) {
   if (key === 'midtown lobby') return { carpetMat: lobbyMat.carpet };
+  if (key === 'fronts') return stFohFronts() || {};
   return {};
 }
 async function fohLoad(key) {
@@ -42895,6 +42897,23 @@ function stCheck() {
   const s = `street: ${fails ? fails + ' FAIL' : 'PASS'}\n` + out.join('\n');
   console.info(s); requestRender();
   return s;
+}
+// THE FRONT OF HOUSE's fronts (assets/front-of-house/fronts.js) read our four theatres' fronts from the street's own numbers:
+// each marquee's frame (stFrameAt: local x along the front, z out to the street) and box, its blade, its doors, the ground,
+// and the queues' lines (fillQueues). → [{ key, M, marq: [x0, x1, y0, y1, d], blade, band, doors, G }], queues
+function stFohFronts() {
+  const S = stBuilt; if (!S) return null;
+  const Q = STREET, K = Q.skin, Lf = LOBBY.floor, out = [];
+  const G = Q.top;
+  Q.lobbyDoors.forEach((d, i) => out.push({ key: i ? 't2' : 'h1', M: stFrameAt(d.x, K.z0, 0, -1).toArray(), marq: [-5.4, 5.4, Lf + 3.15, Lf + 5.05, 3.2],
+    blade: { x: -((i ? 28.45 : -9.5) - d.x), y0: 6.6, y1: 15.4, z0: 0.3, z1: 1.9 }, band: [-4.6, 4.6, 13.2, 14.9], doors: [[0, d.w, Lf + d.head]], G: Lf - 0.02, wall: 0 }));
+  if (!VW.missing && S.vwDoorZ !== undefined) { const VD = Q.vwDoor, top = 0.875 + VD.head; out.push({ key: 'vw', M: stFrameAt(VD.x, S.vwDoorZ - VD.depth, 0, -1).toArray(), marq: [-4.6, 4.6, top + 0.35, top + 2.25, 3.0], blade: null, doors: [[0, VD.w, top]], G: Q.top, wall: 0, glassR: S.glassR }); }
+  if (S.cmh && CMH.root && !CMH.missing) {
+    const F = S.F, p = cmhW(0, CMH.lobby, CMH.glassZ - CMH.doorDepth), Gc = CMH.at.y + CMH.lobby, top = Gc + CMH.doorHead;
+    out.push({ key: 'cm', M: stFrameAt(p.x, p.z, -F.N[0], -F.N[1]).toArray(), marq: [-4.6, 4.6, top + 0.35, top + 2.25, 3.0], blade: null, doors: CMH.doors.map(d => [d.x, CMH.doorW, top]), G: Gc, wall: 0 });
+  }
+  let queues = []; try { queues = fillQueues(S.F).map(q => ({ who: q.who, pts: q.pts.map(([u, w]) => S.F.P(u, w)) })); } catch (e) { /* the fill not built: no lines */ }
+  return { fronts: out, queues, U: S.F.U, N: S.F.N };
 }
 const STREET_API = {
   spec: STREET, houses: ST_HOUSES, tick: stTick, check: stCheck, where: () => stWhere(camera.position),
