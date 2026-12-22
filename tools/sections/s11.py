@@ -294,6 +294,13 @@ def frame(outer, inner, kind, note=None):
             g = {'kind': kind, 'poly': [pt(p) for p in rect(*q)]}
             if note: g['note'] = note
             GROUND.append(g)
+def rounded(R, rad, n=4):
+    """A rectangle with rounded corners (radius rad, n segments a corner), as a ring."""
+    x0, z0, x1, z1 = bbox(R); out = []
+    for cx, cz, a0 in ((x1 - rad, z0 + rad, -PI / 2), (x1 - rad, z1 - rad, 0.0), (x0 + rad, z1 - rad, PI / 2), (x0 + rad, z0 + rad, PI)):
+        for k in range(n + 1):
+            a = a0 + (PI / 2) * k / n; out.append([cx + rad * math.cos(a), cz + rad * math.sin(a)])
+    return out
 def lamps_along(a, b, step=36.0, off=(0, 0), rot=0.0):
     L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(1, int(L // step))
     for k in range(n + 1):
@@ -437,7 +444,7 @@ def K(kind, r, **kw):
     if kind == 'gas': return {'piece': 'commercial/gas-station', 'seed': seed(), 'variant': v(5)}, 'petrol', None
     if kind == 'outparcel': return {'piece': 'commercial/outparcel', 'seed': seed(), 'variant': v(5)}, kw.get('use', 'restaurant'), None
     if kind == 'bank': return {'style': 'modern', 'w': 4, 'd': 3, 'storeys': 1 + v(2), 'seed': seed(), 'variant': v(4), 'top': 'slab'}, 'office', None
-    if kind == 'dealer': return {'style': 'modern', 'w': 7 + v(4), 'd': 4 + v(2), 'storeys': 1 + (1 if r() < 0.3 else 0), 'seed': seed(), 'variant': v(4), 'top': ['slab', 'fascia'][v(2)]}, 'shop', None
+    if kind == 'dealer': return {'style': 'modern', 'w': 9 + v(4), 'd': 6 + v(2), 'storeys': 1 + (1 if r() < 0.4 else 0), 'seed': seed(), 'variant': v(4), 'top': ['slab', 'fascia'][v(2)]}, 'shop', None
     if kind == 'bigbox': return {'style': 'strip', 'w': kw.get('w', 16 + v(4)), 'd': kw.get('d', 12 + v(3)), 'storeys': 2, 'seed': seed(), 'variant': v(4), 'top': ['tower', 'parapet'][v(2)]}, 'shop', None
     if kind == 'junior': return {'style': 'strip', 'w': kw.get('w', 8 + v(4)), 'd': kw.get('d', 7 + v(3)), 'storeys': 1 + (1 if r() < 0.4 else 0), 'seed': seed(), 'variant': v(4), 'top': ['tower', 'parapet', 'mansard'][v(3)]}, 'shop', None
     if kind == 'plaza': return {'style': 'strip', 'w': kw.get('w', 10 + v(5)), 'd': kw.get('d', 4 + v(2)), 'storeys': 1, 'seed': seed(), 'variant': v(4), 'top': kw.get('top', ['parapet', 'mansard', 'tower'][v(3)])}, 'shop', None
@@ -463,6 +470,40 @@ def S(P, face, kind, name, place_kind=None, seed0=None, sb=None, why=None, **kw)
     if o is None: MISSED.append((name, kind, WHY_MISS[0], [round(v) for v in bbox(P)]))
     return o
 MISSED = []
+def storage(P, face, name):
+    """A self-storage complex: an office by the entrance, then long one-storey rows of units (each its own lot) with drive
+    aisles between, behind a fence."""
+    P = [list(p) for p in P]; b = bbox(P)
+    if not clear_ground(P, 0.4, MINE) or occupied(P) or kit_hit(P): MISSED.append((name, 'storage', 'ground', [round(v) for v in b])); return None
+    along_x = face in ('E', 'W')                # the rows run across the depth, parallel to the front
+    depth = (b[2] - b[0]) if along_x else (b[3] - b[1]); wide = (b[3] - b[1]) if along_x else (b[2] - b[0])
+    nrow = int((depth - 40) // 24); first = None; r = rng(hstr(name))
+    w = max(4, min(18, int((wide - 16) // 6)))
+    for k in range(nrow):
+        d0 = 36 + k * 24                        # 12 m of units, 12 m of aisle
+        if along_x:
+            x0 = b[0] + d0 if face == 'W' else b[2] - d0 - 12; Q = rect(x0, b[1] + 6, x0 + 12, b[3] - 6)
+        else:
+            z0 = b[1] + d0 if face == 'N' else b[3] - d0 - 12; Q = rect(b[0] + 6, z0, b[2] - 6, z0 + 12)
+        qb = bbox(Q); L = (qb[3] - qb[1]) if along_x else (qb[2] - qb[0])
+        spec = {'style': 'strip', 'w': int(L // 6), 'd': 2, 'storeys': 1, 'seed': seed(), 'variant': int(r() * 4), 'top': 'parapet'}
+        W, Dp = size_of(spec)
+        fm = edge_mid(Q, face); got = place(Q, fm, NF[face], spec, 0.0 if False else 0.01)
+        if not got: continue
+        o = add_lot(Q, 'warehouse', spec, got[0], got[1], name=(name + ', building %d' % (k + 1)) if k else name, note='a row of storage units' if k else 'the storage complex\'s first row and its office')
+        first = first or o
+    # the office at the front, the aisles, the fence
+    ab = bbox(P)
+    if along_x:
+        A = rect(b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2)
+    else:
+        A = rect(b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2)
+    PARKING.append({'id': nid('K'), 'kind': 'lot', 'poly': [pt(q) for q in rect(*([b[0] + 4, b[1] + 4, b[0] + 30, b[3] - 4] if face == 'W' else [b[2] - 30, b[1] + 4, b[2] - 4, b[3] - 4] if face == 'E' else [b[0] + 4, b[1] + 4, b[2] - 4, b[1] + 30] if face == 'N' else [b[0] + 4, b[3] - 30, b[2] - 4, b[3] - 4]))], 'spaces': 12, 'entrance': pt(edge_mid(P, face)), 'note': name + ': the office car park and the drive aisles beyond the gate'})
+    COLL.append({'kind': 'fence', 'line': [pt(q) for q in rect(b[0] + 1, b[1] + 1, b[2] - 1, b[3] - 1) + [[b[0] + 1, b[1] + 1]]], 'height': 2.4, 'note': name + ': the security fence'})
+    FURN.append({'kind': 'sign', 'at': pt(edge_mid(P, face)), 'rot': round(rot_of(NF[face]), 4), 'note': name + ' sign'})
+    occupy(None, P)
+    if first: PLACES.append({'id': nid('P'), 'name': name, 'kind': 'work', 'at': pt(add(edge_mid(P, face), mul(NF[face], -2.0))), 'facing': round(rot_of((-NF[face][0], -NF[face][1])), 4)})
+    return first
 WHY_MISS = ['']
 def row(x0, z0, x1, z1, axis, face, items, gap=6.0, **kw):
     """Pads in a row: along x (axis 'x') or along z, each item (length, kind, name[, place kind[, dict]]). Returns lots."""
@@ -486,8 +527,13 @@ def row(x0, z0, x1, z1, axis, face, items, gap=6.0, **kw):
                 carpark(P, face, o['id'], note=ex.get('note'))
                 if name and pk: PLACES.append({'id': nid('P'), 'name': name, 'kind': pk, 'at': pt(edge_mid(P, face)), 'facing': 0.0})
                 out.append(o)
+        elif kind == 'storage':
+            out.append(storage(P, face, name))
         elif kind:
             out.append(S(P, face, kind, name, pk, **ex))
+        G = rect(s + L, z0, s + L + gap, z1) if axis == 'x' else rect(x0, s + L, x1, s + L + gap)
+        if gap > 0.5 and out and out[-1] and ((s + L + gap) <= (x1 if axis == 'x' else z1)) and clear_ground(G, 0.2) and not occupied(G):
+            GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in G], 'note': 'a verge between pads'}); occupy(None, G)
         s += L + gap
     return out
 
@@ -631,7 +677,7 @@ drive_ns(5400.0, 5412.0, zA1, 300.0 - 15.6, 'Corporate Way (to Sabal Road)')
 row(xA0, zA0, 5170.0, -336.6, 'z', 'E', [(150, 'hotel', 'Palmetto Interchange Inn', 'work'), (130, 'hotel-med', 'La Palma Hotel', 'work'), (176, 'outparcel', 'Grouper & Grits', 'restaurant')], gap=6)
 LK = rect(5215.0, -700.0, 5360.0, -420.0)
 frame(rect(5185.0, -730.0, 5390.0, -390.0), LK, 'lawn', 'Palmetto Pointe\'s lake lawn'); occupy(None, rect(5185.0, -730.0, 5390.0, -390.0))
-GROUND.append({'kind': 'water', 'poly': [pt(p) for p in LK], 'note': 'Palmetto Pointe lake (stormwater retention)'})
+GROUND.append({'kind': 'water', 'poly': [pt(p) for p in rounded(LK, 30.0)], 'note': 'Palmetto Pointe lake (stormwater retention)'})
 COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in LK + [LK[0]]], 'height': 0.3})
 FURN.append({'kind': 'fountain', 'at': [5287.5, -560.0], 'rot': 0.0, 'note': 'the lake\'s aerating fountain'})
 for k in range(8): PLANT.append({'kind': ['sabal-palm', 'live-oak', 'cypress', 'sabal-palm'][k % 4], 'at': [r2(5195.0 + (k % 2) * 185), r2(-715.0 + (k // 2) * 95)], 'scale': 1.1})
@@ -643,7 +689,7 @@ row(5412.6, zA0, 5995.0, -336.6, 'x', 'W', [(300, 'church', 'Crossroads Communit
 row(xA0, -323.4, 5170.0, zA1, 'z', 'E', [(170, 'suites', 'Sabal Interchange Suites', 'work'), (150, 'hotel', 'Pointe Hotel & Conference Center', 'work'), (160, 'gas', 'Pointe Parkway Fuel', None)], gap=6)
 LK2 = rect(5560.0, -230.0, 5800.0, 40.0)
 frame(rect(5520.0, -260.0, 5840.0, 70.0), LK2, 'lawn', 'Sabal Pointe\'s lake lawn'); occupy(None, rect(5520.0, -260.0, 5840.0, 70.0))
-GROUND.append({'kind': 'water', 'poly': [pt(p) for p in LK2], 'note': 'Sabal Pointe lake (stormwater retention)'})
+GROUND.append({'kind': 'water', 'poly': [pt(p) for p in rounded(LK2, 40.0)], 'note': 'Sabal Pointe lake (stormwater retention)'})
 COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in LK2 + [LK2[0]]], 'height': 0.3})
 FURN.append({'kind': 'fountain', 'at': [5680.0, -95.0], 'rot': 0.0, 'note': 'the lake\'s aerating fountain'})
 for k in range(10): PLANT.append({'kind': ['cypress', 'sabal-palm', 'live-oak'][k % 3], 'at': [r2(5530.0 + (k % 2) * 300), r2(-250.0 + (k // 2) * 75)], 'scale': 1.1})
@@ -658,8 +704,8 @@ PLACES.append({'id': nid('P'), 'name': 'Sabal Pointe Corporate Center', 'kind': 
 def west_band(z0, z1, items, face='E', gap=6.0):
     x1 = exp_clear_x(z0, z1, -1, 6.0) - 2
     return row(4503.0, z0, x1, z1, 'z', face, items, gap=gap)
-west_band(zA0, zA1, [(190, 'dealer', 'Palmetto Motor Company', 'shop'), (180, 'dealer', 'Bayshore Imports', 'shop'), (200, 'dealer', 'Gator Auto Plaza', 'shop'),
-                     (200, 'dealer', 'Sun Coast Trucks', 'shop'), (200, 'dealer', 'Expressway Pre-Owned', 'shop')])
+west_band(zA0, zA1, [(140, 'dealer', 'Palmetto Motor Company', 'shop'), (130, 'dealer', 'Bayshore Imports', 'shop'), (140, 'dealer', 'Gator Auto Plaza', 'shop'), (120, 'outparcel', 'Auto Row Detailing', 'shop', {'use': 'shop'}),
+                     (140, 'dealer', 'Sun Coast Trucks', 'shop'), (140, 'dealer', 'Expressway Pre-Owned', 'shop'), (130, 'dealer', 'Tamarind Luxury Motors', 'shop'), (110, 'outparcel', 'Auto Row Collision Center', 'shop', {'use': 'shop'})])
 west_band(422.0, 1880.0, [(180, 'gas', 'Sabal Interchange Fuel', None), (150, 'motel', 'Sabal Motor Inn', 'work'), (240, 'dealer', 'Gulfside RV Center', 'shop'),
                           (200, 'dealer', 'Manatee Marine & Boats', 'shop'), (230, 'storage', 'Interchange Self Storage', 'work', {'w': 16}), (230, 'dealer', 'Tamarind Powersports', 'shop'), (170, 'outparcel', 'Cypress Diner', 'restaurant')])
 # --- EC3 (z 2115 .. 3000): hotels at the Mill Road interchange, a self-storage, a trampoline park, the academy, garden apartments
@@ -722,7 +768,7 @@ drive_ew(5666.6, 5995.0, 3960.0, 3972.0, 'the power centre\'s truck court (east)
 PD = rect(5060.0, 3740.0, 5600.0, 3930.0)
 PDi = rect(5080.0, 3760.0, 5580.0, 3910.0)
 frame(rect(5020.0, zP0 + 2, 5645.0, 3955.0), PDi, 'lawn', 'the power centre\'s berm and pond lawn'); occupy(None, rect(5020.0, zP0 + 2, 5645.0, 3955.0))
-GROUND.append({'kind': 'water', 'poly': [pt(p) for p in PDi], 'note': 'Southgate Commons retention pond'})
+GROUND.append({'kind': 'water', 'poly': [pt(p) for p in rounded(PDi, 25.0)], 'note': 'Southgate Commons retention pond'})
 COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in PDi + [PDi[0]]], 'height': 0.3})
 for k in range(16): PLANT.append({'kind': ['cypress', 'sabal-palm', 'pine', 'live-oak'][k % 4], 'at': [r2(5040.0 + k * 37), r2(3742.0 if k % 2 else 3935.0)], 'scale': 1.1})
 FURN.append({'kind': 'fountain', 'at': [5330.0, 3835.0], 'rot': 0.0})
@@ -772,7 +818,7 @@ occupy(None, OUTR)
 frame(OUTR, LOOPO, 'park', 'Southgate Lake park: a walking loop round the lake')
 frame(LOOPO, LOOPI, 'sand', 'the lake loop path')
 frame(LOOPI, SL, 'lawn', 'the lake\'s bank')
-GROUND.append({'kind': 'water', 'poly': [pt(p) for p in SL], 'note': 'Southgate Lake'})
+GROUND.append({'kind': 'water', 'poly': [pt(p) for p in rounded(SL, 60.0, 6)], 'note': 'Southgate Lake'})
 COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in SL + [SL[0]]], 'height': 0.3})
 for k in range(40):
     a = 2 * PI * k / 40; q = (5660.0 + 255 * math.cos(a), 6140.0 + 255 * math.sin(a))
@@ -799,8 +845,9 @@ def lake(x0, x1, z0, z1, name, district, rows='both'):
     claim(P)
     o = add_lot(P, 'other', name=name, note='A stormwater retention lake in place of the kit\'s lots (claimed: no driveway aprons); the houses round it back onto it.')
     b = bbox(P); inner = rect(b[0] + 6, b[1] + 8, b[2] - 6, b[3] - 8)
-    frame(P, inner, 'lawn', 'the lake\'s bank'); GROUND.append({'kind': 'water', 'poly': [pt(p) for p in inner], 'note': name})
-    COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in inner + [inner[0]]], 'height': 0.3})
+    water = rounded(inner, min(14.0, (b[2] - b[0] - 12) / 2 - 1))
+    frame(P, inner, 'lawn', 'the lake\'s bank'); GROUND.append({'kind': 'water', 'poly': [pt(p) for p in water], 'note': name})
+    COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in water + [water[0]]], 'height': 0.3})
     rr = rng(hstr(name))
     for k in range(int((b[3] - b[1]) // 22)):
         PLANT.append({'kind': ['cypress', 'sabal-palm', 'cypress', 'live-oak'][k % 4], 'at': [r2(b[0] + 2.5 if k % 2 else b[2] - 2.5), r2(b[1] + 8 + k * 22 + rr() * 6)], 'scale': round(0.9 + rr() * 0.4, 2)})
