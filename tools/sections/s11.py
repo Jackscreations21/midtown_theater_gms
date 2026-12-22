@@ -410,7 +410,7 @@ def site(P, face, spec, name, use, sb=None, why=None, parking=True, lateral=0.0,
     for (ea, eb) in ((P[(i - 1) % 4], P[i]) for i in range(4)):
         mid_e = ((ea[0] + eb[0]) / 2, (ea[1] + eb[1]) / 2)
         if math.hypot(mid_e[0] - fmid[0], mid_e[1] - fmid[1]) < 1.0: continue          # not along the front
-        L = math.hypot(eb[0] - ea[0], eb[1] - ea[1]); n = int(L // 26)
+        L = math.hypot(eb[0] - ea[0], eb[1] - ea[1]); n = int(L // 32)
         for k in range(1, n):
             q = (ea[0] + (eb[0] - ea[0]) * k / n, ea[1] + (eb[1] - ea[1]) * k / n)
             q = (q[0] + (fmid[0] - q[0]) * 0.0, q[1])
@@ -802,6 +802,11 @@ for side, z0, z1, face in ((0, 4700.0, 4781.4, 'S'), (1, 4812.6, 4894.0, 'N')):
               w=int((L - 4) // 6), d=[4, 5, 4, 6][k % 4], storeys=[1, 2, 1, 1, 2][k % 5], parking=False, sign=False, palms=None)
         x += L + 4; k += 1
 PLACES.append({'id': nid('P'), 'name': 'Southgate Outlet Village', 'kind': 'shop', 'at': [5160.0, 4797.0], 'facing': -PI / 2})
+# between the expressway and the outlet village: Outlet Drive and its hotel, restaurants and a fuel stop
+xO0 = exp_clear_x(4413.0, 5180.0, 1, 6.0) + 2
+drive_ns(OV[0] - 14.0, OV[0] - 2.0, 4492.6, 5186.0, 'Outlet Drive', palms='sabal-palm')
+row(xO0, 4498.0, OV[0] - 14.6, 5180.0, 'z', 'E', [(150, 'hotel', 'Outlet Village Inn', 'work'), (90, 'outparcel', 'Calusa Crab House', 'restaurant'), (90, 'outparcel', 'Shopper\'s Stop Cafe', 'restaurant'),
+                                              (110, 'gas', 'Outlet Drive Fuel', None), (120, 'suites', 'Southgate Suites', 'work'), (90, 'outparcel', 'Orange Blossom Ice Cream', 'restaurant'), (90, 'bank', 'Outlet Village Bank', 'work')], gap=6)
 for P, face in ((rect(OV[0], 4500.0, OV[2], 4694.0), 'N'), (rect(OV[0], 4900.0, OV[2], 5170.0), 'S')):
     o = add_lot(P, 'mall', name='Southgate Outlet Village car park', note='rows between planted islands')
     carpark(P, face, o['id'], trees=('sabal-palm', 'live-oak'))
@@ -1086,27 +1091,43 @@ if clear_ground(TH, 0.4):
     PARKING.append({'id': nid('K'), 'kind': 'lot', 'poly': [pt(p) for p in TH], 'spaces': 60, 'entrance': pt(edge_mid(TH, 'N')), 'lot': o['id']})
     PLACES.append({'id': nid('P'), 'name': 'Sawgrass Preserve trailhead', 'kind': 'park', 'at': pt(add(edge_mid(TH, 'E'), (2.0, 0))), 'facing': -PI / 2})
     FURN.append({'kind': 'sign', 'at': pt(add(edge_mid(TH, 'E'), (3.0, 0))), 'rot': round(-PI / 2, 4), 'note': 'the trail map board'})
-# the trails: sand paths (3 m) as polylines through the preserve, kept off the roads and the water
-def trail(pts, note, width=3.0):
-    for a, b in zip(pts, pts[1:]):
-        L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(1, int(L // 40))
-        for k in range(n):
-            p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); q = (a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n)
-            if road_near(p, 3) or road_near(q, 3) or wet(p, 2) or wet(q, 2) or district_of(p) != SG or district_of(q) != SG: continue
-            d = norm(sub(q, p)); m = (-d[1] * width / 2, d[0] * width / 2)
-            GROUND.append({'kind': 'sand', 'poly': [pt(add(p, m)), pt(add(q, m)), pt(sub(q, mul(m, 1))), pt(sub(p, mul(m, 1)))], 'note': note})
-r_tr = rng(1107)
-def wiggle(a, b, n, amp):
-    out = [a]
-    for k in range(1, n):
-        t = k / n; d = norm(sub(b, a)); m = (-d[1], d[0]); w = (r_tr() - 0.5) * 2 * amp
-        out.append((a[0] + (b[0] - a[0]) * t + m[0] * w, a[1] + (b[1] - a[1]) * t + m[1] * w))
-    out.append(b); return out
-trail(wiggle((3460.0, 7230.0), (3420.0, 8150.0), 10, 40) + wiggle((3420.0, 8150.0), (4300.0, 8180.0), 10, 30)[1:], 'the Flatwoods Trail')
-trail(wiggle((3460.0, 7180.0), (4600.0, 7150.0), 14, 50) + wiggle((4600.0, 7150.0), (4650.0, 8150.0), 12, 40)[1:], 'the Slough Loop')
-trail(wiggle((3320.0, 9000.0), (4700.0, 9200.0), 16, 60), 'the Lakeside Trail')
-trail(wiggle((2560.0, 6700.0), (3270.0, 7600.0), 12, 50) + wiggle((3270.0, 7600.0), (2650.0, 10800.0), 30, 70)[1:], 'the Pine Island Trail (west of Ranch Road)')
-trail(wiggle((4980.0, 6650.0), (5900.0, 8000.0), 16, 60) + wiggle((5900.0, 8000.0), (5100.0, 10800.0), 30, 70)[1:], 'the Gator Slough Trail (east of the expressway)')
+# the trails: straight sand firebreaks and old tram roads (4 m) on the preserve's 40 m ground grid, so the ground tiles
+# exactly round them (the viewer draws all ground at one height: pieces must not overlap)
+GX0, GZ0, GC = 2500.0, 6500.0, 40.0
+TRAILS = [('the Flatwoods Loop', [(3500, 7220), (4300, 7220), (4300, 8140), (3500, 8140), (3500, 7220)]),
+          ('the Lakeside Trail', [(3340, 8980), (4700, 8980)]),
+          ('the Pine Island Trail', [(2900, 6540), (2900, 10940)]), ('the Pine Island cross trail', [(2540, 8540), (3260, 8540)]),
+          ('the Gator Slough Trail', [(5500, 6540), (5500, 10940)]), ('the Gator Slough cross trails', [(4900, 7980), (5940, 7980)]), ('the Gator Slough south cross trail', [(4900, 10020), (5940, 10020)]),
+          ('the canoe launch spur', [(3940, 8140), (3940, 8220)])]
+TV, TH_ = set(), set()               # trail boundaries: (x, j) a vertical piece at x over cell row j; (z, i) a horizontal piece
+for nm, L in TRAILS:
+    for (ax, az), (bx, bz) in zip(L, L[1:]):
+        if ax == bx:
+            for j in range(int((min(az, bz) - GZ0) // GC), int((max(az, bz) - GZ0) // GC)): TV.add((ax, j))
+        else:
+            for i in range(int((min(ax, bx) - GX0) // GC), int((max(ax, bx) - GX0) // GC)): TH_.add((az, i))
+def trail_strip(nm, a, b):
+    """The sand strip of one straight trail, cut where a road or water crosses it."""
+    vert = a[0] == b[0]; L = abs((b[1] - a[1]) if vert else (b[0] - a[0])); n = int(L // GC); run = None
+    def flush(r):
+        if not r: return
+        R = rect(a[0] - 2, r[0], a[0] + 2, r[1]) if vert else rect(r[0], a[1] - 2, r[1], a[1] + 2)
+        GROUND.append({'kind': 'sand', 'poly': [pt(p) for p in R], 'note': nm})
+    for k in range(n):
+        s0 = (min(a[1], b[1]) if vert else min(a[0], b[0])) + k * GC; s1 = s0 + GC
+        R = rect(a[0] - 2, s0, a[0] + 2, s1) if vert else rect(s0, a[1] - 2, s1, a[1] + 2)
+        ok = clear_ground(R, 1.0) and all(district_of(q) == SG for q in R) and not occupied(R)
+        ok = ok and all(not occupied(rect(*c)) for c in ())
+        if ok: run = [run[0], s1] if run else [s0, s1]
+        else: flush(run); run = None
+    flush(run)
+for nm, L in TRAILS:
+    for a_, b_ in zip(L, L[1:]): trail_strip(nm, a_, b_)
+def near_trail(q, d=4.0):
+    for nm, L in TRAILS:
+        for a_, b_ in zip(L, L[1:]):
+            if cs.seg_dist(list(q), list(a_), list(b_)) < d: return True
+    return False
 # a boardwalk across the slough (Mill Creek) and an observation deck; the canoe launch on Upper Sawgrass Lake
 for k in range(14): FURN.append({'kind': 'dock', 'at': [r2(3950.0), r2(8070.0 + k * 9)], 'rot': 0.0, 'note': 'the boardwalk over the slough'})
 FURN.append({'kind': 'other', 'at': [3990.0, 7980.0], 'rot': 0.0, 'note': 'an observation tower (timber, 9 m)'})
@@ -1121,29 +1142,19 @@ PLACES.append({'id': nid('P'), 'name': 'Upper Sawgrass Lake canoe launch', 'kind
 PLACES.append({'id': nid('P'), 'name': 'Slough boardwalk', 'kind': 'viewpoint', 'at': [3958.0, 8040.0], 'facing': 0.0})
 # the woods: pine flatwoods on the dry ground, cypress domes by the water, sabal hammocks, saw palmetto (shrub) under them
 r_w = rng(1111); n_tree = 0
-for gz in range(int(SB[1]) + 30, int(SB[3]) - 20, 95):
-    for gx in range(int(SB[0]) + 30, int(SB[2]) - 20, 95):
+for gz in range(int(SB[1]) + 30, int(SB[3]) - 20, 105):
+    for gx in range(int(SB[0]) + 30, int(SB[2]) - 20, 105):
         q = (gx + (r_w() - 0.5) * 60, gz + (r_w() - 0.5) * 60)
-        if district_of(q) != SG or road_near(q, 8) or wet(q, 3) or occupied(rect(q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2)): r_w(); r_w(); continue
+        if district_of(q) != SG or road_near(q, 8) or wet(q, 3) or near_trail(q, 12) or occupied(rect(q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2)): r_w(); r_w(); continue
         near_water = wet((q[0] + 40, q[1]), 0) or wet((q[0] - 40, q[1]), 0) or wet((q[0], q[1] + 40), 0) or wet((q[0], q[1] - 40), 0)
         hammock = (int(gx / 700) + int(gz / 900)) % 5 == 0
         kind = 'cypress' if near_water else ('sabal-palm' if hammock else ('pine' if r_w() < 0.85 else 'live-oak'))
-        clump = 2 + int(r_w() * 3)
+        clump = 3 + int(r_w() * 5)
         for k in range(clump):
             p = (q[0] + (r_w() - 0.5) * 18, q[1] + (r_w() - 0.5) * 18)
-            if wet(p, 1) or road_near(p, 4): continue
-            PLANT.append({'kind': kind if k else kind, 'at': pt(p), 'scale': round(0.85 + r_w() * 0.5, 2)}); n_tree += 1
+            if wet(p, 1) or road_near(p, 4) or near_trail(p, 3): continue
+            PLANT.append({'kind': kind, 'at': pt(p), 'scale': round(0.8 + r_w() * 0.6, 1)}); n_tree += 1
         if not near_water and r_w() < 0.5: PLANT.append({'kind': 'shrub', 'at': pt((q[0] + 6, q[1] + 4)), 'scale': 1.2})
-# the slough's wet prairie: open ground either side of the creek
-for w in CREEKS:
-    if w['id'] != 'mill-creek': continue
-    for a, b in zip(w['line'], w['line'][1:]):
-        if not (district_of(a) == SG and district_of(b) == SG): continue
-        d = norm(sub(b, a)); m = (-d[1], d[0])
-        for side in (1, -1):
-            o1 = w['width'] / 2 + 2; o2 = w['width'] / 2 + 40
-            P = [add(a, mul(m, side * o1)), add(b, mul(m, side * o1)), add(b, mul(m, side * o2)), add(a, mul(m, side * o2))]
-            if not any(road_near(q, 2) for q in P): GROUND.append({'kind': 'field', 'poly': [pt(p) for p in (P if side > 0 else P[::-1])], 'note': 'the slough\'s wet prairie (sawgrass, maidencane)'})
 PLACES.append({'id': nid('P'), 'name': 'Sawgrass Preserve, Bayou Road', 'kind': 'park', 'at': [4200.0, 7000.0 + 22.0], 'facing': 0.0})
 
 # ================================================================== 8. THE RULES: houses, apartment courts and frontage plazas on the kit's lots (v1.2)
@@ -1245,7 +1256,7 @@ def fill_leftovers(cell=40.0):
     free = {}
     for j in range(nz):
         zc = z0 + (j + 0.5) * cell
-        if zc > 6500: continue                          # the preserve is the kit's wild park
+
         for i in range(nx):
             P = rect(x0 + i * cell, z0 + j * cell, x0 + (i + 1) * cell, z0 + (j + 1) * cell)
             ds = {district_of(q) for q in P}
@@ -1266,6 +1277,10 @@ def fill_leftovers(cell=40.0):
                 for b in range(h): done.add((i + a, j + b))
             P = rect(x0 + i * cell, z0 + j * cell, x0 + (i + w) * cell, z0 + (j + h) * cell)
             zone = DIST[dd]['zone']
+            if dd == SG:
+                c = cs.centroid(P); wetland = any(wet((c[0] + dx, c[1] + dz), 0) for dx, dz in ((90, 0), (-90, 0), (0, 90), (0, -90), (60, 60), (-60, -60), (60, -60), (-60, 60)))
+                GROUND.append({'kind': 'field' if wetland else 'park', 'poly': [pt(p) for p in P], 'note': 'the slough\'s wet prairie (sawgrass, maidencane)' if wetland else 'pine flatwoods (saw palmetto under slash pine)'})
+                n += 1; continue
             kind = 'park' if zone == 'suburb-house' else 'lawn'
             GROUND.append({'kind': kind, 'poly': [pt(p) for p in P], 'note': {'park': 'green space (greenbelts and wooded buffers between the streets kit\'s lots)', 'lawn': 'lawn, swales and verges'}[kind]})
             rr = rng(i * 7919 + j)
@@ -1276,6 +1291,38 @@ def fill_leftovers(cell=40.0):
             n += 1
     return n
 n_fill = fill_leftovers()
+def preserve_ground():
+    x0, z0, x1, z1 = SB; nx = int((x1 - x0) // GC); nz = int((z1 - z0) // GC); free = {}
+    for j in range(nz):
+        for i in range(nx):
+            P = rect(GX0 + i * GC, GZ0 + j * GC, GX0 + (i + 1) * GC, GZ0 + (j + 1) * GC)
+            if not all(district_of(q) == SG for q in P): continue
+            if not clear_ground(P, 0.3) or occupied(P): continue
+            c = cs.centroid(P); wetland = any(wet((c[0] + dx, c[1] + dz), 0) for dx, dz in ((90, 0), (-90, 0), (0, 90), (0, -90), (60, 60), (-60, -60), (60, -60), (-60, 60)))
+            free[(i, j)] = 'field' if wetland else 'park'
+    vx = lambda i: GX0 + i * GC; vz = lambda j: GZ0 + j * GC
+    def can_join_x(i, j): return (vx(i), j) not in TV          # the boundary at the left of cell i in row j
+    def can_join_z(i, j): return (vz(j), i) not in TH_
+    done = set(); n = 0
+    for j in range(nz):
+        for i in range(nx):
+            if (i, j) not in free or (i, j) in done: continue
+            k = free[(i, j)]; w = 1
+            while (i + w, j) in free and (i + w, j) not in done and free[(i + w, j)] == k and can_join_x(i + w, j): w += 1
+            h = 1
+            while all((i + a, j + h) in free and (i + a, j + h) not in done and free[(i + a, j + h)] == k and can_join_z(i + a, j + h) for a in range(w)) and \
+                  all(can_join_x(i + a, j + h) for a in range(1, w)): h += 1
+            for a in range(w):
+                for b in range(h): done.add((i + a, j + b))
+            X0, Z0, X1, Z1 = vx(i), vz(j), vx(i + w), vz(j + h)
+            if any((X0, jj) in TV for jj in range(j, j + h)): X0 += 2
+            if any((X1, jj) in TV for jj in range(j, j + h)): X1 -= 2
+            if any((Z0, ii) in TH_ for ii in range(i, i + w)): Z0 += 2
+            if any((Z1, ii) in TH_ for ii in range(i, i + w)): Z1 -= 2
+            GROUND.append({'kind': k, 'poly': [pt(p) for p in rect(X0, Z0, X1, Z1)], 'note': 'the slough\'s wet prairie (sawgrass, maidencane)' if k == 'field' else 'pine flatwoods (saw palmetto under slash pine)'})
+            n += 1
+    return n
+n_pres = preserve_ground()
 
 # ================================================================== 10. BUS STOPS, STREET PLANTING AND PLACES ALONG THE ARTERIALS
 for rid, step in (('ranch-road', 480), ('palmetto-avenue', 520), ('sabal-road', 520), ('mill-road', 560), ('coquina-road', 560), ('broadway-east', 520), ('airport-road', 520)):
@@ -1329,11 +1376,14 @@ S_ = {'format': 'midtown-city-section', 'version': 1.2, 'id': SID, 'name': SEC['
       'claims': {'areas': CLAIMS},
       'lots': LOTS, 'rules': RULES, 'landmarks': LANDMARKS, 'ground': GROUND, 'furniture': FURN, 'planting': PLANT,
       'places': PLACES, 'parking': PARKING, 'collision': COLL}
+for q in PLANT:
+    q['at'] = [round(q['at'][0], 1), round(q['at'][1], 1)]
+    if q.get('scale') == 1.0: q.pop('scale')
 json.dump(S_, open(OUT, 'w', encoding='utf-8'), separators=(',', ':'))
 from collections import Counter
 bp = Counter((l['building']['spec'].get('piece') or l['building']['spec'].get('style')) for l in LOTS if l.get('building'))
 print('wrote', os.path.relpath(OUT, ROOT), '%.2f MB' % (os.path.getsize(OUT) / 1e6))
-print('lots %d (built %d), rules %d, kit lots %d (dropped/claimed %d), ground %d (leftover fill %d), planting %d (preserve %d), furniture %d, places %d, parking %d, collision %d'
+print('preserve ground', n_pres); print('lots %d (built %d), rules %d, kit lots %d (dropped/claimed %d), ground %d (leftover fill %d), planting %d (preserve %d), furniture %d, places %d, parking %d, collision %d'
       % (len(LOTS), sum(1 for l in LOTS if l.get('building')), len(RULES), len(KLOTS), len(DROP), len(GROUND), n_fill, len(PLANT), n_tree, len(FURN), len(PLACES), len(PARKING), len(COLL)))
 print(dict(bp.most_common()))
 if MISSED:
