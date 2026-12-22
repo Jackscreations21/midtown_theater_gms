@@ -861,11 +861,44 @@
    "why": "the Palace's picture, 13.6 x 9.2 (BJ.opW, BJ.opH): every set was fitted to it and Jack ruled on what he saw through it (CB, CD, CT, DD). A black false portal with the neon tube frame (RULINGS AX, CH, DG) closes Carol Morsani's 18.3 x 12.2 down to it."
   },
   "lines": {
-   "sign": 1.6,
-   "showCurtain": 2.0,
-   "setFace": 3.0,
-   "sky": 13.0,
-   "backdrop": 13.6
+   "sign": 2.75,
+   "showCurtain": 3.0,
+   "setFace": 3.6,
+   "atticFace": 3.25,
+   "sky": 13.75,
+   "backdrop": 14.25,
+   "usBlack": 15.75,
+   "legSR": 8.5
+  },
+  "lineSets": "docs/carol-morsani-backstage.md: line n at z 2.75 + 0.25 (n - 1), pipes 1.0 ... 26.0 under a grid at 27.5. The wiring (2026-12-22) moved the sign onto line 1 and the show curtain onto line 2 (z 1.6 and 2.0 were inside the 1.0 m proscenium wall), every set 0.6 m upstage (face 3.6; the attic 0.25, face 3.25, so its 10 m depth stays inside the stage-left bay's opening), the sky and the backdrop onto lines 45 and 47 flown to the pipes' top (bottoms 14.4), the rear stage's black onto line 53 (15.75), the leg onto line 24.",
+  "flown": {
+   "sign": [
+    1
+   ],
+   "showCurtain": [
+    2
+   ],
+   "roof": [
+    6,
+    14
+   ],
+   "exterior": [
+    7,
+    11
+   ],
+   "netherworld": [
+    8,
+    22
+   ],
+   "sky": [
+    45
+   ],
+   "backdrop": [
+    47
+   ],
+   "usBlack": [
+    53
+   ]
   },
   "flyOutBottom": 13.2,
   "needs": [
@@ -900,7 +933,7 @@
     "why": "parked out of the centre seats' sight (inner edges at x 9.3) the closet reaches x 18.32 and the bedroom 17.92: 1.1 m through the stage-right wall."
    }
   ],
-  "masking": "one black leg stage right at z 7.85, x 6.85 ... 9.8, between the closet's lane (z 3.0 ... 7.6) and the bedroom's (8.1 ... 12.7): it hides the parked bedroom; no leg can stand stage left (the attic's lane is z 3.0 ... 13.0), so the attic parks out of sight instead.",
+  "masking": "one black leg stage right on line 24 (z 8.5), x 6.85 ... 9.85, between the closet's lane (z 3.6 ... 8.21) and the parked bedroom (8.85 ... 13.46): it hides the parked bedroom; no leg can stand stage left (the attic's lane is z 3.25 ... 13.25), so the attic parks out of sight instead. The hall's own legs and borders are struck for this show (a flown set passes their lines).",
   "fits": [
    "the roof, the netherworld and the exterior fly (bottom 13.2 m when out; tops 19.9 ... 22.4 m under a 27 m grid)"
   ]
@@ -915,7 +948,7 @@
    "centre": [
     0.0,
     6.0,
-    1.6
+    2.75
    ]
   },
   "showCurtain": {
@@ -928,14 +961,14 @@
   "backdrop": {
    "how": "fly",
    "axis": "y",
-   "off": 12.6,
+   "off": 14.4,
    "speed": 1.8,
    "built": "the graveyard's painted cloth: clouds and an enormous cratered moon; 19.6 x 11.5 m"
   },
   "sky": {
    "how": "fly",
    "axis": "y",
-   "off": 12.6,
+   "off": 14.4,
    "speed": 1.8,
    "built": "act two's sky behind the exterior; 19.6 x 11.5 m"
   },
@@ -970,7 +1003,7 @@
     "deetz": "models/house-deetz.glb",
     "bj": "models/house-beetlejuice.glb"
    },
-   "face": 3.0
+   "face": 3.6
   },
   "exterior": {
    "how": "fly",
@@ -978,7 +1011,7 @@
    "off": 13.2,
    "speed": 1.8,
    "model": "models/house-exterior.glb",
-   "face": 3.0
+   "face": 3.6
   },
   "attic": {
    "how": "track",
@@ -986,7 +1019,7 @@
    "off": -17.53,
    "speed": 2.0,
    "model": "models/attic.glb",
-   "face": 3.0
+   "face": 3.25
   },
   "closet": {
    "how": "track",
@@ -994,16 +1027,16 @@
    "off": 13.81,
    "speed": 2.0,
    "built": "bright pink walls, the spiral door; 9.02 x 4.61 x 5.6 m",
-   "face": 3.0
+   "face": 3.6
   },
   "bedroom": {
    "how": "track",
    "axis": "xz",
    "off": 13.61,
-   "offZ": 5.1,
+   "offZ": 5.25,
    "speed": 2.0,
    "built": "Lydia's room: purple walls, the bed, two doors, picture frames, a hanging lamp; 8.62 x 4.61 x 5.6 m",
-   "face": 3.0
+   "face": 3.6
   },
   "roof": {
    "how": "fly",
@@ -1011,14 +1044,14 @@
    "off": 13.2,
    "speed": 1.8,
    "model": "models/roof.glb",
-   "face": 3.0
+   "face": 3.6
   },
   "usBlack": {
    "how": "fly",
    "axis": "y",
-   "off": 13.0,
+   "off": 12.78,
    "speed": 4.4,
-   "built": "a black drape across the rear stage's opening (z 16.1), in whenever the house wagon is parked there, out while it travels or plays"
+   "built": "a black drape 15 x 13.2 m on line 53 (z 15.75) across the rear stage's opening, in whenever the house wagon is parked there, out while it travels or plays"
   },
   "netherworld": {
    "how": "fly",
@@ -1026,7 +1059,7 @@
    "off": 13.2,
    "speed": 1.8,
    "built": "nested blue neon trapezoids receding upstage over black; 13.4 x 9.0 x 4.34 m",
-   "face": 3.0
+   "face": 3.6
   }
  },
  "scenes": {
@@ -1556,13 +1589,13 @@
     "piece": "backdrop",
     "k": 1.0
    },
-   "secs": 7.0,
+   "secs": 8.0,
    "note": "10:38 ? backdrop out, the house slides on behind it, light brown"
   },
   {
-   "T": 641.5,
+   "T": 642.5,
    "item": "bj-104",
-   "at": 56.5,
+   "at": 57.5,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -1572,9 +1605,9 @@
    "note": "the rear stage opens for the house"
   },
   {
-   "T": 645.0,
+   "T": 646.0,
    "item": "bj-104",
-   "at": 60.0,
+   "at": 61.0,
    "call": "piece",
    "args": {
     "piece": "house",
@@ -1761,7 +1794,7 @@
     "piece": "backdrop",
     "k": 0.0
    },
-   "secs": 7.0,
+   "secs": 8.0,
    "note": "32:50 ? backdrop in, the attic"
   },
   {
@@ -1934,7 +1967,7 @@
     "piece": "bedroom",
     "k": 0.0
    },
-   "secs": 9.36,
+   "secs": 9.43,
    "note": "52:00 ? the bedroom",
    "after": "clear"
   },
@@ -1969,7 +2002,7 @@
     "piece": "bedroom",
     "k": 1.0
    },
-   "secs": 9.36,
+   "secs": 9.43,
    "note": "55:55 ? the roof comes on, in the light that is up"
   },
   {
@@ -1984,9 +2017,9 @@
    "note": "56:00 ? the roof, lit (no portal field: the frame goes dark, RULING CH)"
   },
   {
-   "T": 3364.36,
+   "T": 3364.43,
    "item": "bj-120",
-   "at": 31.36,
+   "at": 31.43,
    "call": "piece",
    "args": {
     "piece": "roof",
@@ -2050,7 +2083,7 @@
     "piece": "backdrop",
     "k": 1.0
    },
-   "secs": 7.0,
+   "secs": 8.0,
    "note": "1:02:51 ? backdrop out, the Deetz house slides on"
   },
   {
@@ -2065,9 +2098,9 @@
    "note": "1:02:51 ? backdrop out, the Deetz house slides on (the wagon is parked in the rear stage: an instant change is honest there, RULING AY)"
   },
   {
-   "T": 3774.83,
+   "T": 3775.5,
    "item": "bj-123",
-   "at": 75.83,
+   "at": 76.5,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -2077,9 +2110,9 @@
    "note": "the rear stage opens for the house"
   },
   {
-   "T": 3778.33,
+   "T": 3779.0,
    "item": "bj-123",
-   "at": 79.33,
+   "at": 80.0,
    "call": "piece",
    "args": {
     "piece": "house",
@@ -2349,13 +2382,13 @@
     "piece": "sky",
     "k": 1.0
    },
-   "secs": 7.0,
+   "secs": 8.0,
    "note": "1:14:30 ? the sky flies out, the house slides on"
   },
   {
-   "T": 4473.83,
+   "T": 4474.5,
    "item": "bj-203",
-   "at": 3.83,
+   "at": 4.5,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -2365,9 +2398,9 @@
    "note": "the rear stage opens for the house"
   },
   {
-   "T": 4477.33,
+   "T": 4478.0,
    "item": "bj-203",
-   "at": 7.33,
+   "at": 8.0,
    "call": "piece",
    "args": {
     "piece": "house",
@@ -2464,7 +2497,7 @@
     "piece": "backdrop",
     "k": 0.0
    },
-   "secs": 7.0,
+   "secs": 8.0,
    "note": "1:25:00 ? house back, backdrop in, the attic, in the blue that is up"
   },
   {
@@ -2546,7 +2579,7 @@
     "piece": "backdrop",
     "k": 1.0
    },
-   "secs": 7.0,
+   "secs": 8.0,
    "note": "1:30:55 ? backdrop out, the house slides on"
   },
   {

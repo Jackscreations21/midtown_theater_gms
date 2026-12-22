@@ -20,7 +20,8 @@ import json, math, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = lambda *p: os.path.join(ROOT, *p)
-TRIM = 13.6
+TRIM = 13.6                 # (the prepared rig's; kept as the file's `trim` note)
+TRIM_PIPE = 13.85           # the electrics' pipes in the hall (line sets 3, 25, 26, 39, 41)
 
 
 def quat_from(pos, focus):
@@ -41,23 +42,31 @@ def rig():
         U.append({'id': f'ch{ch}', 'channels': [ch], 'label': label, 'type': typ, 'model': f'assets/fixtures/{typ}.glb',
                   'hung': True, 'pos': [round(v, 3) for v in pos], 'quat': q, 'beam': beam, 'focus': [round(v, 3) for v in focus],
                   'gel': None, 'tags': list(tags), 'position': position})
+    # (2026-12-22, wired into the hall: every unit on a position Carol Morsani Hall has — docs/carol-morsani-backstage.md. The
+    # electrics on the hall's own line sets (pipe 13.85: their units hang to ~13.1, 0.3 m over the houses' 12.76 roofline), the
+    # house's 2nd electric (line 13) flown out for this show because the roof, the exterior and the Netherworld fly through its
+    # line, so the show's 2nd electric is line 25 (z 8.75), just clear of the Netherworld's depth; the cyc lights from over the
+    # cloths on line 41 (the hall's legs 4, struck); the booms are tormentor booms just upstage of the iron (z 2.65: no boom can
+    # stand in the side lanes the attic, the closet and the bedroom track through); the FOH bridge in the hall's ceiling slot
+    # (y 21.0, 12.5 m out from the proscenium); the follow spots in the hall's spot booth (its floor 26.2, 47 m out).)
+    PIPE = TRIM_PIPE; Y = PIPE - 0.45                                   # a unit's lens centre under its pipe
     xs8 = [-10.5 + 3 * i for i in range(8)]
-    for i, x in enumerate(xs8): unit(1 + i, f'FOH front {i + 1}', 'glp-x4', [x, 13.0, 14.0], [x * 0.55, 1.6, -3.0], 'FOH bridge')
-    for i in range(6): x = -7.5 + 3 * i; unit(11 + i, f'FOH mover {i + 1}', 'mac-viper', [x, 13.4, 13.0], [x * 0.4, 0.0, -5.0], 'FOH bridge')
+    for i, x in enumerate(xs8): unit(1 + i, f'FOH front {i + 1}', 'glp-x4', [x, 21.0, 12.5], [x * 0.55, 1.6, -3.2], 'FOH bridge')
+    for i in range(6): x = -7.5 + 3 * i; unit(11 + i, f'FOH mover {i + 1}', 'mac-viper', [x, 20.6, 12.0], [x * 0.4, 0.0, -5.6], 'FOH bridge')
     for side, sx, base in (('SR', -1, 21), ('SL', 1, 25)):
-        for k, z in enumerate([-3.5, -6.5, -9.5, -12.5]):
-            unit(base + k, f'Boom {side} {k + 1}', 'glp-x4', [sx * 8.6, 2.2 + 0.6 * (k % 2), z], [-sx * 3.0, 1.4, z], f'Boom {side}', ['side'])
-    for i in range(8): x = -10.5 + 3 * i; unit(31 + i, f'1st electric wash {i + 1}', 'glp-x4', [x, TRIM, -2.6], [x * 0.8, 0.0, -2.0], '1st Electric')
-    for i in range(6): x = -7.5 + 3 * i; unit(41 + i, f'2nd electric spot {i + 1}', 'mac-viper', [x, TRIM, -5.8], [x * 0.8, 0.0, -6.0], '2nd Electric')
-    for i in range(8): x = -10.5 + 3 * i; unit(51 + i, f'3rd electric wash {i + 1}', 'glp-x4', [x, TRIM, -9.0], [x * 0.8, 0.0, -9.5], '3rd Electric')
-    for i in range(6): x = -7.5 + 3 * i; unit(61 + i, f'4th electric back {i + 1}', 'glp-x4', [x, TRIM, -12.2], [x * 0.8, 0.0, -6.0], '4th Electric', ['back'])
-    for i in range(8): x = -10.5 + 3 * i; unit(71 + i, f'Cyc ground row {i + 1}', 'colorblaze-72', [x, 0.3, -13.2], [x, 6.0, -13.6], 'Ground row', ['cyc'])
-    for i in range(3): x = [-4.0, 0.0, 4.0][i]; unit(81 + i, f'Follow spot {i + 1}', 'lycian', [x, 15.5, 44.0], [0.0, 1.6, -2.0], 'Spot booth', ['follow'])
+        for k, (y, fz) in enumerate([(1.6, -3.0), (2.8, -5.0), (4.0, -7.0), (5.2, -9.0)]):
+            unit(base + k, f'Boom {side} {k + 1}', 'glp-x4', [sx * 8.3, y, -2.65], [-sx * 3.0, 1.4, fz], f'Boom {side} (tormentor)', ['side'])
+    for i in range(8): x = -10.5 + 3 * i; unit(31 + i, f'1st electric wash {i + 1}', 'glp-x4', [x, Y, -3.25], [x * 0.8, 0.0, -4.2], '1st Electric (line 3)')
+    for i in range(6): x = -7.5 + 3 * i; unit(41 + i, f'2nd electric spot {i + 1}', 'mac-viper', [x, Y, -8.75], [x * 0.8, 0.0, -7.0], '2nd Electric (line 25)')
+    for i in range(8): x = -10.5 + 3 * i; unit(51 + i, f'3rd electric wash {i + 1}', 'glp-x4', [x, Y, -9.0], [x * 0.8, 0.0, -10.0], '3rd Electric (line 26)')
+    for i in range(6): x = -7.5 + 3 * i; unit(61 + i, f'4th electric back {i + 1}', 'glp-x4', [x, Y, -12.25], [x * 0.8, 0.0, -6.0], '4th Electric (line 39)', ['back'])
+    for i in range(8): x = -10.5 + 3 * i; unit(71 + i, f'Cyc light {i + 1}', 'colorblaze-72', [x, Y, -12.75], [x, 4.5, -14.0], 'Cyc pipe (line 41)', ['cyc'])
+    for i in range(3): x = [2.0, 0.0, -2.0][i]; unit(81 + i, f'Follow spot {i + 1}', 'lycian', [x, 27.4, 47.0], [0.0, 1.6, -2.5], 'Spot booth', ['follow'])
     # blinders round the show portal (opening 13.6 x 9.2, its face at scenery z 0.55 = stage z -0.55), facing the house
     bl = [(-7.4, 2.5), (-7.4, 5.5), (-7.4, 8.5), (-3.0, 9.8), (3.0, 9.8), (7.4, 8.5), (7.4, 5.5), (7.4, 2.5)]
     for i, (x, y) in enumerate(bl): unit(91 + i, f'Portal blinder {i + 1}', 'par64', [x, y, -0.45], [x * 1.6, 4.0, 20.0], 'Show portal', ['blinder', 'audience'])
-    for i in range(6): x = [-12, -4, 4, 12, -8, 8][i]; z = [16, 16, 16, 16, 28, 28][i]; unit(101 + i, f'House mover {i + 1}', 'mac-viper', [x, 16.0, z], [x * 0.7, 2.0, z + 2], 'House truss', ['audience'])
-    for i in range(8): x = -10.5 + 3 * i; z = -5.8 if i % 2 == 0 else -9.0; unit(111 + i, f'Overhead mover {i + 1}', 'mac-viper', [x, TRIM - 0.4, z], [x * 0.5, 0.0, -3.0], '2nd/3rd Electric', ['beams'])
+    for i in range(6): x = [-12, -4, 4, 12, -8, 8][i]; z = [12.5, 12.5, 12.5, 12.5, 24.0, 24.0][i]; y = [20.6, 20.6, 20.6, 20.6, 22.0, 22.0][i]; unit(101 + i, f'House mover {i + 1}', 'mac-viper', [x, y, z], [x * 0.7, 2.0, z + 6], 'House (FOH bridge, balcony rail)', ['audience'])
+    for i in range(8): x = -10.5 + 3 * i; z = -3.25 if i % 2 == 0 else -8.75; unit(111 + i, f'Overhead mover {i + 1}', 'mac-viper', [x, Y - 0.15, z], [x * 0.5, 0.0, -3.5], '1st / 2nd Electric (lines 3, 25)', ['beams'])
     groups = {
         '1': {'label': 'FOH front (LED)', 'ch': list(range(1, 9))}, '2': {'label': 'FOH movers', 'ch': list(range(11, 17))},
         '3': {'label': 'Booms SR', 'ch': list(range(21, 25))}, '4': {'label': 'Booms SL', 'ch': list(range(25, 29))},
@@ -139,8 +148,8 @@ def main():
         'timing': 'Each cue has `T` (seconds into Jack\'s recording, the Palace\'s own `at`) and `track` + `at` (seconds into that item of the show file). The times are Jack\'s, to the second. A cue at T 33 (the preset) sits at -2 in the first item\'s lead-in; the interval cue at T 4269 at the end of act one\'s last item.',
         'cueShape': 'Each cue states a FULL look (every group or unit). PARAMS: i (0-100), rgb (LED units, 0-100), cmy (movers), focus [x, y, z] stage frame. Added, all from the Palace and all optional: house (house lights 0-1; RULING CG: 0.15 at the pre-show, the interval and the end), haze, lobby (the foyer, on at the pre-show and the interval, RULING BH), portal {col, lvl} (the neon frame; missing = dark, RULING CH), signCol (the marquee\'s lamps; null = its own colours; absent = leave it), neon (the netherworld\'s tubes), fx (the audience rig\'s patterns, RULING BD: wander / sweep / random / flash / strobe on aud / blind / movers / stage / front), hold (waits for GO: the pre-show and the interval, RULING AU), houseAfterCurtain and afterHouse (the house waits for the cloth; the frame and the music wait for the house, RULINGS CJ, CZ), confetti.',
         'palaceMap': {str(k): v for k, v in PMAP.items()},
-        'rig': {'frame': 'the stage frame above', 'trim': TRIM,
-                'note': 'A generic rig on positions Carol Morsani has or a touring show brings: the FOH bridge over the stalls, four electrics at 13.6 m (above the houses\' 12.76 m roofline), booms in the four side openings each side, a ground row before the backdrop, three follow spots in the booth, eight blinders on the show portal, six movers on a house truss.',
+        'rig': {'frame': 'the stage frame above', 'trim': TRIM_PIPE,
+                'note': 'On Carol Morsani Hall\'s own positions (2026-12-22, the wiring): the FOH bridge in its ceiling slot, the electrics on line sets 3, 25, 26 and 39 at pipe 13.85 (their units clear the houses\' 12.76 m roofline by 0.3 m; the house\'s 2nd electric on line 13 flown out, the flown sets pass its line), the cyc lights on line 41 over the cloths, tormentor booms just upstage of the iron, the follow spots in the hall\'s spot booth, eight blinders on the show portal, six movers over the house.',
                 'units': units},
         'eos': {'source': 'written for this production; no console file', 'frame': 'focus points are stage-frame metres',
                 'channels': {str(u['channels'][0]): {'type': u['type'], 'label': u['label'], 'gel': None} for u in units},

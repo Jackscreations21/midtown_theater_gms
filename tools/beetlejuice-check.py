@@ -164,7 +164,7 @@ def main():
             X, Z, walking = ps[0], ps[1], ps[2]
             samples += 1
             if sc and sc != 'curtain':
-                if not P2.free(sc, X, Z):
+                if not P2.free(sc, X, Z - P2.delta(sc)):   # (the design frame: the sets play DELTA further upstage)
                     if walking: crossings += 1
                     else: inwall.append((round(T, 1), it['id'], who, round(-X, 2), round(-Z, 2)))
                 lim = 8.4 if Z < 0.8 else 6.8 * (Z + 19.0) / (0.8 + 19.0)

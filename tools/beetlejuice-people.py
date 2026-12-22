@@ -32,7 +32,12 @@ H = lambda s: sum(ord(c) * (k + 1) for k, c in enumerate(s))   # a stable hash (
 CELL = 0.2
 GX0, GX1, GZ0, GZ1 = -9.6, 9.6, -2.2, 13.0          # the walk grid, scenery frame
 NX, NZ = int(round((GX1 - GX0) / CELL)), int(round((GZ1 - GZ0) / CELL))
-FACE = 3.0
+FACE = 3.0                                          # the DESIGN frame's set face: the script below is written against it
+# (2026-12-22, the wiring into the hall: the sets play further upstage than the preparation had them — face 3.6, the attic 3.25,
+# docs/carol-morsani-backstage.md — so every waypoint on a set is written here in the design frame, its grid as before, and
+# moved upstage by its scene's DELTA as it is stored; the graveyard, the bare stage and the wings are where they were)
+DELTA = {'attic': 0.25, 'closet': 0.6, 'bedroom': 0.6, 'roof': 0.6, 'exterior': 0.6, 'netherworld': 0.6}
+def delta(scene): return 0.6 if scene.startswith('house') else DELTA.get(scene, 0.0)
 SPEED, RUN = 1.3, 2.6
 
 # ======================================================================================================== THE CAST (roles only)
@@ -276,17 +281,17 @@ def astar(scene, a, b):
 
 
 # the doors and the wings of each picture (scenery frame); an `off` waypoint stands just through it
-WINGS = {'SR': (9.0, 2.2), 'SL': (-9.0, 2.2), 'SRapron': (9.2, -1.0), 'SLapron': (-9.2, -1.0)}
+WINGS = {'SR': (10.6, 2.8), 'SL': (-10.0, 2.9), 'SRapron': (9.2, -1.0), 'SLapron': (-9.2, -1.0)}
 DOORS = {
-    'graveyard': {'SR': (7.0, 4.5, 9.4, 4.5), 'SL': (-7.0, 4.5, -9.4, 4.5), 'gate': (0.0, 8.4, 0.0, 9.6), 'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2)},
-    'house': {'front door': (1.6, 6.4, 1.6, 7.4), 'kitchen': (-2.8, 6.4, -2.8, 7.4), 'stair': (-0.6, 6.2, -0.6, 7.6), 'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2)},
-    'attic': {'trapdoor': (0.0, 3.6, 0.0, 4.4), 'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2)},
-    'closet': {'spiral': (0.0, 6.4, 0.0, 7.5), 'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2)},
-    'bedroom': {'door': (2.2, 6.8, 2.2, 7.5), 'side door': (-3.6, 5.6, -4.6, 5.6), 'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2)},
-    'roof': {'chimney': (4.6, 2.4, 9.0, 2.4), 'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2)},
-    'exterior': {'front door': (0.0, 2.6, 0.0, 2.6), 'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2)},
-    'netherworld': {'frames': (0.0, 6.2, 0.0, 7.6), 'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2)},
-    'bare': {'SRd': (6.2, 2.2, 9.0, 2.2), 'SLd': (-6.2, 2.2, -9.0, 2.2), 'US': (0.0, 10.5, 0.0, 12.5)},
+    'graveyard': {'SR': (7.0, 4.5, 9.4, 4.5), 'SL': (-7.0, 4.5, -9.4, 4.5), 'gate': (0.0, 8.4, 0.0, 9.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
+    'house': {'front door': (1.6, 6.4, 1.6, 7.4), 'kitchen': (-2.8, 6.4, -2.8, 7.4), 'stair': (-0.6, 6.2, -0.6, 7.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
+    'attic': {'trapdoor': (0.0, 3.6, 0.0, 4.4), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
+    'closet': {'spiral': (0.0, 6.4, 0.0, 7.5), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
+    'bedroom': {'door': (2.2, 6.8, 2.2, 7.5), 'side door': (-3.6, 5.6, -4.6, 5.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
+    'roof': {'chimney': (4.6, 2.4, 9.0, 2.4), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
+    'exterior': {'front door': (0.0, 2.6, 0.0, 2.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
+    'netherworld': {'frames': (0.0, 6.2, 0.0, 7.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
+    'bare': {'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9), 'US': (0.0, 10.5, 0.0, 12.5)},
 }
 
 
@@ -313,9 +318,10 @@ NUMBERS = {}
 
 
 def wp(who, item, at, X, Z, **kw):
-    """a waypoint, given in the scenery frame, stored in the stage frame (x = -X, z = -Z)"""
-    sc = SCENE_OF[item]; y = floor_y(sc, X, Z) if not kw.get('off') else 0.0
-    w = {'track': item, 'at': round(at, 2), 'x': round(-X, 3), 'z': round(-Z, 3)}
+    """a waypoint, given in the scenery frame (the design frame: FACE 3.0), stored in the stage frame (x = -X, z = -(Z + delta))"""
+    sc = kw.pop('scene', None) or SCENE_OF[item]; y = floor_y(sc, X, Z) if not kw.get('off') else 0.0
+    d = 0.0 if kw.get('off') else delta(sc)
+    w = {'track': item, 'at': round(at, 2), 'x': round(-X, 3), 'z': round(-(Z + d), 3), '_X': X, '_Z': Z, '_sc': sc}
     if y > 0.06: w['y'] = round(y, 3)
     for k, v in kw.items():
         if v is None: continue
@@ -329,7 +335,7 @@ def last(who):
 
 
 def pos(who):
-    w = last(who); return (-w['x'], -w['z']) if w else None
+    w = last(who); return (w['_X'], w['_Z']) if w else None
 
 
 def T_of(w): return IT[w['track']]['from'] + w['at']
@@ -346,8 +352,8 @@ def occupied(who, item, at):
             t = T_of(w)
             if t <= T + 1.5 and (prev is None or t >= T_of(prev)): prev = w
             elif t > T + 1.5 and (nxt is None or t < T_of(nxt)): nxt = w
-        if prev is not None and not prev.get('off'): out.append((-prev['x'], -prev['z']))
-        if nxt is not None and not nxt.get('off') and T_of(nxt) - T < 20: out.append((-nxt['x'], -nxt['z']))
+        if prev is not None and not prev.get('off'): out.append((prev['_X'], prev['_Z']))
+        if nxt is not None and not nxt.get('off') and T_of(nxt) - T < 20: out.append((nxt['_X'], nxt['_Z']))
     return out
 
 
@@ -373,7 +379,7 @@ def walk_to(who, item, at, X, Z, facing=None, scene=None, speed=SPEED, exact=Fal
             acc += math.hypot(v[0] - pts[k][0], v[1] - pts[k][1])
             tv = IT[item]['from'] + at - (dist - acc) / speed
             iv = locate(tv); wp(who, iv['id'], tv - iv['from'], v[0], v[1], dwell=0)
-    return wp(who, item, at, X, Z, facing=facing, **kw)
+    return wp(who, item, at, X, Z, facing=facing, scene=sc, **kw)
 
 
 def locate(T):
@@ -387,8 +393,10 @@ def enter(who, item, at, door, X, Z, facing=0, **kw):
     fam = DOORS[door_family(SCENE_OF[item])]
     dx, dz, ox, oz = fam.get(door, fam['SRd'])
     t_in = max(0.0, at - (math.hypot(X - dx, Z - dz) / SPEED) - 1.6)
-    wp(who, item, max(0.0, t_in - 0.3), ox, oz, off=True, door=door)
-    wp(who, item, t_in + 1.2, dx, dz, dwell=0)
+    lead = max(1.5, math.hypot(dx - ox, dz - oz) / 2.2)            # (from the wing proper through the masking: at most a brisk walk)
+    t_off = max(0.0, t_in + 1.2 - lead)
+    wp(who, item, t_off, ox, oz, off=True, door=door)
+    wp(who, item, t_off + lead, dx, dz, dwell=0)
     return walk_to(who, item, at, X, Z, facing=facing, **kw)
 
 
@@ -403,7 +411,7 @@ def gone(who, item, at=0.0):
     """unseen offstage from here (a dressing room); no walk shown"""
     if last(who) and last(who).get('off'):
         return
-    wp(who, item, at, 9.6 if R.random() < 0.5 else -9.6, 2.2, off=True)
+    wp(who, item, at, 10.6 if R.random() < 0.5 else -10.0, 2.85, off=True)
 
 
 # ---------------------------------------------------------------------------------------------- staging vocabulary
@@ -523,7 +531,7 @@ def everyone_off(item, at=0.0, who=None):
 
 def stage():
     # ----- ACT ONE
-    for a in ALL: wp(a, 'bj-101', 0.0, 9.6 if H(a) % 2 else -9.6, 2.2, off=True)
+    for a in ALL: wp(a, 'bj-101', 0.0, 10.6 if H(a) % 2 else -10.0, 2.85, off=True)
     # Prologue: Invisible — the funeral: Lydia DSC by the coffin, Charles a step behind, the mourners in an arc upstage of the grave
     enter('lydia', 'bj-102', 14.0, 'SLd', -1.6, 2.6, facing=10)
     enter('charles', 'bj-102', 16.0, 'SLd', -3.0, 3.2, facing=-20)
@@ -757,12 +765,12 @@ def main():
                     if b == a: continue
                     for u0, u1, v in ST[b]:
                         if u1 < t0 or u0 > t1: continue
-                        near_others.append((-v['x'], -v['z']))
+                        near_others.append((v['_X'], v['_Z']))
                         if math.hypot(v['x'] - w['x'], v['z'] - w['z']) < 0.6 and u0 <= t0: clash.append(b)
                 if clash:
-                    it = w['track']; X, Z = snap(SCENE_OF[it], -w['x'], -w['z'], near_others, sep=0.7)
-                    w['x'], w['z'] = round(-X, 3), round(-Z, 3)
-                    y = floor_y(SCENE_OF[it], X, Z)
+                    it = w['track']; sc = w['_sc']; X, Z = snap(sc, w['_X'], w['_Z'], near_others, sep=0.7)
+                    w['_X'], w['_Z'] = X, Z; w['x'], w['z'] = round(-X, 3), round(-(Z + delta(sc)), 3)
+                    y = floor_y(sc, X, Z)
                     if y > 0.06: w['y'] = round(y, 3)
                     else: w.pop('y', None)
                     moved += 1
@@ -776,11 +784,11 @@ def main():
         'generated_by': 'tools/beetlejuice-people.py (edit the script, not this file)',
         'frame': {'name': 'stage', 'what': 'metres, x stage LEFT +, z toward the HOUSE +, y over the deck; the origin the middle of Carol Morsani Hall\'s proscenium on the deck (assets/carol-morsani-hall.glb\'s origin). The scenery frame is x and z negated.',
                   'toScenery': 'X = -x; Z = -z', 'toWorld': 'cmhW(-x, y, -z) (midtown.html, THE FOURTH HOUSE)',
-                  'landmarks': {'showPortalOpening': {'x': [-6.8, 6.8], 'z': -0.55, 'top': 9.2}, 'setFace': {'z': -3.0}, 'apronEdge': {'z': 2.2},
+                  'landmarks': {'showPortalOpening': {'x': [-6.8, 6.8], 'z': -0.55, 'top': 9.2}, 'setFace': {'z': -3.6, 'attic': -3.25, 'designFrame': -3.0}, 'apronEdge': {'z': 2.2},
                                 'proscenium': {'x': [-9.15, 9.15], 'z': -1.2, 'top': 12.2}}},
         'tracks': 'every `track` is an item id of assets/beetlejuice-show.json; `at` is seconds into it',
         'timing': 'Item bounds: Jack\'s timestamps where a set change makes one (high confidence), else read off the recording (medium/low; each item says). Inside songs the formations change every 16 counts at a tempo estimated off the recording\'s loudness, folded into 96-160 bpm (`numbers[id].bpm`; `bpmStrength` under 0.2 means the estimate is weak). Nobody has listened against any of it.',
-        'actors': [{'id': a, 'name': names[a], 'color': cols[a], 'principal': a in names and not a.startswith('ens'), 'path': PATH[a]} for a in ALL],
+        'actors': [{'id': a, 'name': names[a], 'color': cols[a], 'principal': a in names and not a.startswith('ens'), 'path': [{k: v for k, v in w.items() if k[0] != '_'} for w in PATH[a]]} for a in ALL],
         'numbers': NUMBERS,
         'bows': {'order': order, 'calls': BOWS, 'note': 'bj-220 (the curtain call): the company in two lines, each group comes down to bow and goes back; then all of them at the lip, a bow and arms up; at 104 s back upstage of the show curtain\'s line, waving under the confetti (2:14:52) as the curtain comes in at 2:15:00.'},
     }

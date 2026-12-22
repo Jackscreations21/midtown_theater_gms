@@ -136,7 +136,12 @@ STAGE = {
                  'source': 'assets/carol-morsani-hall.glb meshes house: tex 16 (the opening), curtain: lit, house: tex 11 (the deck), house: lit'},
     'showPortal': {'opening': {'x': [-6.8, 6.8], 'top': 9.2}, 'z': [0.55, 1.1], 'neonZ': 0.5,
                    'why': 'the Palace\'s picture, 13.6 x 9.2 (BJ.opW, BJ.opH): every set was fitted to it and Jack ruled on what he saw through it (CB, CD, CT, DD). A black false portal with the neon tube frame (RULINGS AX, CH, DG) closes Carol Morsani\'s 18.3 x 12.2 down to it.'},
-    'lines': {'sign': 1.6, 'showCurtain': 2.0, 'setFace': 3.0, 'sky': 13.0, 'backdrop': 13.6},
+    'lines': {'sign': 2.75, 'showCurtain': 3.0, 'setFace': 3.6, 'atticFace': 3.25, 'sky': 13.75, 'backdrop': 14.25, 'usBlack': 15.75, 'legSR': 8.5},
+    'lineSets': 'docs/carol-morsani-backstage.md: line n at z 2.75 + 0.25 (n - 1), pipes 1.0 ... 26.0 under a grid at 27.5. The wiring (2026-12-22) moved '
+                'the sign onto line 1 and the show curtain onto line 2 (z 1.6 and 2.0 were inside the 1.0 m proscenium wall), every set 0.6 m '
+                'upstage (face 3.6; the attic 0.25, face 3.25, so its 10 m depth stays inside the stage-left bay\'s opening), the sky and the '
+                'backdrop onto lines 45 and 47 flown to the pipes\' top (bottoms 14.4), the rear stage\'s black onto line 53 (15.75), the leg onto line 24.',
+    'flown': {'sign': [1], 'showCurtain': [2], 'roof': [6, 14], 'exterior': [7, 11], 'netherworld': [8, 22], 'sky': [45], 'backdrop': [47], 'usBlack': [53]},
     'flyOutBottom': 13.2,
     'needs': [
         {'what': 'a REAR STAGE behind the back wall, for the house wagon (Jack\'s traffic plan: the house is the one set stored '
@@ -151,28 +156,28 @@ STAGE = {
          'size': [1.4, 5.8, 10.2], 'opening': 'the stage-right wall (x 17.25) opened from z 2.8 to 13.0, 5.8 m tall',
          'why': 'parked out of the centre seats\' sight (inner edges at x 9.3) the closet reaches x 18.32 and the bedroom 17.92: 1.1 m through the stage-right wall.'},
     ],
-    'masking': 'one black leg stage right at z 7.85, x 6.85 ... 9.8, between the closet\'s lane (z 3.0 ... 7.6) and the bedroom\'s (8.1 ... 12.7): it hides the parked bedroom; no leg can stand stage left (the attic\'s lane is z 3.0 ... 13.0), so the attic parks out of sight instead.',
+    'masking': 'one black leg stage right on line 24 (z 8.5), x 6.85 ... 9.85, between the closet\'s lane (z 3.6 ... 8.21) and the parked bedroom (8.85 ... 13.46): it hides the parked bedroom; no leg can stand stage left (the attic\'s lane is z 3.25 ... 13.25), so the attic parks out of sight instead. The hall\'s own legs and borders are struck for this show (a flown set passes their lines).',
     'fits': ['the roof, the netherworld and the exterior fly (bottom 13.2 m when out; tops 19.9 ... 22.4 m under a 27 m grid)'],
 }
 
 TRACK, FLY, HILL, WAGON, SIGN, CURT = 2.0, 1.8, 2.0, 1.2, 2.6, 2.2   # m/s (the Palace's speeds; WAGON and CURT are mine)
 # each piece: where it acts (offset 0) and where it is parked (the offset `k = 1` moves it by), and how
 PIECES = {
-    'sign':        {'how': 'fly',   'axis': 'y', 'off': 9.0,   'speed': SIGN, 'model': 'models/sign.glb', 'centre': [0.0, 6.0, 1.6]},
+    'sign':        {'how': 'fly',   'axis': 'y', 'off': 9.0,   'speed': SIGN, 'model': 'models/sign.glb', 'centre': [0.0, 6.0, 2.75]},
     'showCurtain': {'how': 'fly',   'axis': 'y', 'off': 12.6,  'speed': CURT, 'built': 'purple-blue cloth, black scrollwork; 17.2 x 13 m, two halves'},
-    'backdrop':    {'how': 'fly',   'axis': 'y', 'off': 12.6,  'speed': FLY,  'built': 'the graveyard\'s painted cloth: clouds and an enormous cratered moon; 19.6 x 11.5 m'},
-    'sky':         {'how': 'fly',   'axis': 'y', 'off': 12.6,  'speed': FLY,  'built': 'act two\'s sky behind the exterior; 19.6 x 11.5 m'},
+    'backdrop':    {'how': 'fly',   'axis': 'y', 'off': 14.4,  'speed': FLY,  'built': 'the graveyard\'s painted cloth: clouds and an enormous cratered moon; 19.6 x 11.5 m'},
+    'sky':         {'how': 'fly',   'axis': 'y', 'off': 14.4,  'speed': FLY,  'built': 'act two\'s sky behind the exterior; 19.6 x 11.5 m'},
     'hillL':       {'how': 'track', 'axis': 'x', 'off': -9.5,  'speed': HILL, 'built': 'the graveyard\'s stage-left hill: crooked crosses, a small mausoleum'},
     'hillR':       {'how': 'track', 'axis': 'x', 'off': 9.5,   'speed': HILL, 'built': 'the graveyard\'s stage-right hill: the bare black tree, headstones'},
     'graves':      {'how': 'track', 'axis': 'x', 'off': 9.5,   'speed': HILL,  'built': 'the open grave and the coffin, downstage centre (a trap is not assumed: the grave is a raised mound)'},
-    'house':       {'how': 'wagon', 'axis': 'z', 'off': 14.0,  'speed': WAGON, 'models': {'maitland': 'models/house-maitland.glb', 'deetz': 'models/house-deetz.glb', 'bj': 'models/house-beetlejuice.glb'}, 'face': 3.0},
-    'exterior':    {'how': 'fly',   'axis': 'y', 'off': 13.2,  'speed': FLY,  'model': 'models/house-exterior.glb', 'face': 3.0},
-    'attic':       {'how': 'track', 'axis': 'x', 'off': -17.53, 'speed': TRACK, 'model': 'models/attic.glb', 'face': 3.0},
-    'closet':      {'how': 'track', 'axis': 'x', 'off': 13.81, 'speed': TRACK, 'built': 'bright pink walls, the spiral door; 9.02 x 4.61 x 5.6 m', 'face': 3.0},
-    'bedroom':     {'how': 'track', 'axis': 'xz', 'off': 13.61, 'offZ': 5.1, 'speed': TRACK, 'built': 'Lydia\'s room: purple walls, the bed, two doors, picture frames, a hanging lamp; 8.62 x 4.61 x 5.6 m', 'face': 3.0},
-    'roof':        {'how': 'fly',   'axis': 'y', 'off': 13.2,  'speed': FLY,  'model': 'models/roof.glb', 'face': 3.0},
-    'usBlack':     {'how': 'fly',   'axis': 'y', 'off': 13.0,  'speed': 4.4,  'built': 'a black drape across the rear stage\'s opening (z 16.1), in whenever the house wagon is parked there, out while it travels or plays'},
-    'netherworld': {'how': 'fly',   'axis': 'y', 'off': 13.2,  'speed': FLY,  'built': 'nested blue neon trapezoids receding upstage over black; 13.4 x 9.0 x 4.34 m', 'face': 3.0},
+    'house':       {'how': 'wagon', 'axis': 'z', 'off': 14.0,  'speed': WAGON, 'models': {'maitland': 'models/house-maitland.glb', 'deetz': 'models/house-deetz.glb', 'bj': 'models/house-beetlejuice.glb'}, 'face': 3.6},
+    'exterior':    {'how': 'fly',   'axis': 'y', 'off': 13.2,  'speed': FLY,  'model': 'models/house-exterior.glb', 'face': 3.6},
+    'attic':       {'how': 'track', 'axis': 'x', 'off': -17.53, 'speed': TRACK, 'model': 'models/attic.glb', 'face': 3.25},
+    'closet':      {'how': 'track', 'axis': 'x', 'off': 13.81, 'speed': TRACK, 'built': 'bright pink walls, the spiral door; 9.02 x 4.61 x 5.6 m', 'face': 3.6},
+    'bedroom':     {'how': 'track', 'axis': 'xz', 'off': 13.61, 'offZ': 5.25, 'speed': TRACK, 'built': 'Lydia\'s room: purple walls, the bed, two doors, picture frames, a hanging lamp; 8.62 x 4.61 x 5.6 m', 'face': 3.6},
+    'roof':        {'how': 'fly',   'axis': 'y', 'off': 13.2,  'speed': FLY,  'model': 'models/roof.glb', 'face': 3.6},
+    'usBlack':     {'how': 'fly',   'axis': 'y', 'off': 12.78, 'speed': 4.4,  'built': 'a black drape 15 x 13.2 m on line 53 (z 15.75) across the rear stage\'s opening, in whenever the house wagon is parked there, out while it travels or plays'},
+    'netherworld': {'how': 'fly',   'axis': 'y', 'off': 13.2,  'speed': FLY,  'built': 'nested blue neon trapezoids receding upstage over black; 13.4 x 9.0 x 4.34 m', 'face': 3.6},
 }
 # the Palace's scene names -> the pieces that make the picture
 SCENE_PIECES = {'cemetery': ['backdrop', 'hillL', 'hillR', 'graves'], 'interior': ['house'], 'attic': ['attic', 'backdrop'],
