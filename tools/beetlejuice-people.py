@@ -36,7 +36,7 @@ FACE = 3.0                                          # the DESIGN frame's set fac
 # (2026-12-22, the wiring into the hall: the sets play further upstage than the preparation had them — face 3.6, the attic 3.25,
 # docs/carol-morsani-backstage.md — so every waypoint on a set is written here in the design frame, its grid as before, and
 # moved upstage by its scene's DELTA as it is stored; the graveyard, the bare stage and the wings are where they were)
-DELTA = {'attic': 0.25, 'closet': 0.6, 'bedroom': 0.6, 'roof': 0.6, 'exterior': 0.6, 'netherworld': 0.6}
+DELTA = {'attic': 0.25, 'closet': 0.6, 'bedroom': 0.6, 'roof': 0.6, 'exterior': 5.4, 'netherworld': 0.6}   # (the exterior plays at face 8.4: its own band of the fly space)
 def delta(scene): return 0.6 if scene.startswith('house') else DELTA.get(scene, 0.0)
 SPEED, RUN = 1.3, 2.6
 
@@ -393,7 +393,7 @@ def enter(who, item, at, door, X, Z, facing=0, **kw):
     fam = DOORS[door_family(SCENE_OF[item])]
     dx, dz, ox, oz = fam.get(door, fam['SRd'])
     t_in = max(0.0, at - (math.hypot(X - dx, Z - dz) / SPEED) - 1.6)
-    lead = max(1.5, math.hypot(dx - ox, dz - oz) / 2.2)            # (from the wing proper through the masking: at most a brisk walk)
+    lead = max(1.5, math.hypot(dx - ox, dz + delta(SCENE_OF[item]) - oz) / 2.0)   # (from the wing proper through the masking, the set's shift counted: at most a brisk walk)
     t_off = max(0.0, t_in + 1.2 - lead)
     wp(who, item, t_off, ox, oz, off=True, door=door)
     wp(who, item, t_off + lead, dx, dz, dwell=0)
@@ -403,7 +403,8 @@ def enter(who, item, at, door, X, Z, facing=0, **kw):
 def leave(who, item, at, door):
     fam = DOORS[door_family(SCENE_OF[item])]
     dx, dz, ox, oz = fam.get(door, fam['SRd'])
-    walk_to(who, item, at - 1.0, dx, dz, dwell=0, exact=True)
+    lead = max(1.0, math.hypot(dx - ox, dz + delta(SCENE_OF[item]) - oz) / 2.0)
+    walk_to(who, item, at - lead, dx, dz, dwell=0, exact=True)
     wp(who, item, at, ox, oz, off=True, door=door)
 
 
@@ -454,13 +455,13 @@ def place_group(scene, ids, spots, taken):
     return res
 
 
-def number(item, lead, chorus, kinds, lead_spot=(0.0, 2.3), partners=(), energy=None, idea=''):
+def number(item, lead, chorus, kinds, lead_spot=(0.0, 2.3), partners=(), energy=None, idea='', moves=None, lmoves=None):
     """a song: the leads downstage, the chorus through a run of formations, each held a phrase of 16 counts and travelled
     between in 4; everyone on the move or dancing, never standing still through it"""
     it = IT[item]; sc = SCENE_OF[item]; bpm = it.get('danceBpm') or 120.0; beat = 60.0 / bpm
     phrase = 16 * beat; trav = 4 * beat
     E = energy or it['energy']
-    moves = ENERGY_MOVES[max(2, min(5, E))]
+    moves = moves or ENERGY_MOVES[max(2, min(5, E))]
     n_ph = max(1, int((it['seconds'] - 4) // phrase))
     secs = []
     zc = 4.0 if sc in ('graveyard', 'bare') else (2.1 if sc in ('roof', 'attic', 'exterior') else 3.9)
@@ -482,14 +483,16 @@ def number(item, lead, chorus, kinds, lead_spot=(0.0, 2.3), partners=(), energy=
         for who, (X, Z) in list(lead_pos.items()) + list(cpos.items()):
             if last(who) and T_of(last(who)) > it['from'] + at - 1.0: continue
             leadmv = who in lead
-            m = (['sway', 'point', 'arm-sweep', 'reach-up', 'spin-half', 'beckon'][k % 6] if leadmv and E < 5 else
+            m = (lmoves[k % len(lmoves)] if leadmv and lmoves else ['sway', 'point', 'arm-sweep', 'reach-up', 'spin-half', 'beckon'][k % 6] if leadmv and E < 5 else
                  ['arm-sweep', 'kick', 'point', 'spin-half', 'jump', 'reach-up'][k % 6] if leadmv else mv)
-            facing = 0.0
+            # (the wiring's restaging, 2026-12-22) the chorus cheats in toward the centre, the leads to each other a little — and both
+            # out to the house; partners face each other on every other phrase only, so nobody plays a whole number in profile
+            facing = round(max(-18.0, min(18.0, X * 3.0)), 1) if not leadmv else round(max(-12.0, min(12.0, -X * 4.0)), 1) if len(lead) > 1 else 0.0
             for a, b in partners:
-                if who in (a, b):
+                if who in (a, b) and k % 2 == 1:
                     o = b if who == a else a
                     oth = lead_pos.get(o) or cpos.get(o)
-                    if oth: facing = round(math.degrees(math.atan2(-(oth[0] - X), -(oth[1] - Z))), 1); m = 'sway' if E < 4 else 'two-step'
+                    if oth: facing = round(math.degrees(math.atan2(-(oth[0] - X), -(oth[1] - Z))) * 0.75, 1); m = 'sway' if E < 4 else 'two-step'
             walk_to(who, item, at, X, Z, facing=facing, move=m, mirror=bool((H(who) + k) % 2), dwell=max(0.5, phrase - trav - 0.3))
         secs.append({'phrase': k + 1, 'from': round(t, 2), 'to': round(min(it['seconds'], t + phrase), 2), 'formation': kind,
                      'chorusMove': mv, 'leads': {w: [round(-p[0], 2), round(-p[1], 2)] for w, p in lead_pos.items()}})
@@ -529,6 +532,72 @@ def everyone_off(item, at=0.0, who=None):
         if last(a) and not last(a).get('off'): leave(a, item, at + 2.5 + R.random() * 2, 'SRd' if pos(a)[0] > 0 else 'SLd')
 
 
+
+def wedding():
+    """Creepy Old Guy (bj-216), restaged at the wiring (2026-12-22; the preparation had the guests in two plain lines facing upstage).
+    A wedding of the dead in four parts, each a run of 16-count phrases on the song's beat:
+      I   the aisle: the twelve dead in couples down two diagonal rows that open upstage (a V), turned in across the aisle and out to
+          the house; Otho, the officiant, at its head; Beetlejuice leads Lydia, in red, slowly down it from the house's stair to centre;
+      II  the dance: the couples break into a ring round the bride and groom, partners turned to each other, a two-step; the
+          bride and groom face each other at its heart; Otho blesses from upstage;
+      III the number: everyone out front in a wedge behind the two leads, the whole company in unison, a new move each phrase;
+      IV  the tableau: the dead down on one knee round them, the leads' arms up.
+    The Maitlands and the Deetzes are pushed to the edges, turned in to watch."""
+    item = 'bj-216'; it = IT[item]; sc = SCENE_OF[item]; bpm = it.get('danceBpm') or 120.0; beat = 60.0 / bpm; ph = 16 * beat; trav = 4 * beat
+    L = it['seconds']; n = max(4, int((L - 4) // ph)); cut = [0, max(1, round(n * 0.25)), max(2, round(n * 0.55)), max(3, round(n * 0.85)), n]
+    couples = [(ENS_W[k], ENS_M[k]) for k in range(6)]; secs = []
+    def face_to(X, Z, tx, tz, k=1.0): return round(math.degrees(math.atan2(-(tx - X), -(tz - Z))) * k, 1)
+    # the guests come on into the aisle's rows while the scene before ends
+    for j, (w, m) in enumerate(couples):
+        for side, who in ((-1, w), (1, m)):
+            X, Z = side * (1.3 + 0.55 * j), 2.6 + 0.62 * j
+            enter(who, item, 6.0 + j * 0.9 + (0.4 if side > 0 else 0), 'SLd' if side < 0 else 'SRd', X, Z, facing=round(-side * 55.0, 1), move='sway', dwell=8.0)
+    enter('otho', item, 12.0, 'front door', 0.0, 6.4, facing=0.0)
+    for w, x in (('adam', -5.4), ('barbara', -4.7), ('charles', 4.7), ('delia', 5.4)):
+        walk_to(w, item, 15.0, x, 4.6, facing=round(-math.copysign(40.0, x), 1), move='breath', dwell=L - 25)
+    t = 2.0
+    for k in range(n):
+        at = min(L - 1.0, t + trav); part = 0 if k < cut[1] else 1 if k < cut[2] else 2 if k < cut[3] else 3; taken = []
+        if part == 0:      # the aisle: the leads walk down it, a little each phrase
+            u = (k + 1) / cut[1]
+            for who, dx in (('beetlejuice', 0.45), ('lydia', -0.45)):
+                X, Z = snap(sc, dx, 6.2 - (6.2 - 2.1) * u, taken); taken.append((X, Z))
+                walk_to(who, item, at, X, Z, facing=0.0 if u < 1 else face_to(X, Z, -dx, Z, 0.7), speed=0.7, move=None if u < 1 else 'sway', dwell=max(0.5, ph - trav - 0.3))
+            for j, (w, m) in enumerate(couples):
+                for side, who in ((-1, w), (1, m)):
+                    X, Z = snap(sc, side * (1.3 + 0.55 * j), 2.6 + 0.62 * j, taken); taken.append((X, Z))
+                    walk_to(who, item, at, X, Z, facing=round(-side * 55.0, 1), move=['sway', 'breath', 'arm-sweep'][k % 3], mirror=side > 0, dwell=max(0.5, ph - trav - 0.3))
+            walk_to('otho', item, at, *snap(sc, 0.0, 6.4, taken), facing=0.0, move='arm-sweep' if k % 2 else 'breath', dwell=max(0.5, ph - trav - 0.3))
+            form = 'aisle'
+        elif part == 1:    # the dance: couples in a ring round the bride and groom
+            for who, dx in (('beetlejuice', 0.5), ('lydia', -0.5)):
+                X, Z = snap(sc, dx, 3.4, taken); taken.append((X, Z)); walk_to(who, item, at, X, Z, facing=face_to(X, Z, -dx, 3.4, 0.8), move='sway', dwell=max(0.5, ph - trav - 0.3))
+            for j, (w, m) in enumerate(couples):
+                a = math.pi * (0.08 + 0.84 * j / 5) + (k - cut[1]) * 0.35
+                cx, cz = 3.9 * math.cos(a), 3.4 + 1.9 * math.sin(a)
+                for who, d in ((w, -0.38), (m, 0.38)):
+                    tx, tz = cx + d * math.sin(a), cz - d * math.cos(a)
+                    X, Z = snap(sc, tx, tz, taken, sep=0.6); taken.append((X, Z))
+                    walk_to(who, item, at, X, Z, facing=face_to(X, Z, cx - d * math.sin(a), cz + d * math.cos(a), 0.8), move='two-step' if (k + j) % 2 else 'sway', mirror=d > 0, dwell=max(0.5, ph - trav - 0.3))
+            walk_to('otho', item, at, *snap(sc, 0.0, 6.0, taken), facing=0.0, move='arm-sweep', dwell=max(0.5, ph - trav - 0.3))
+            form = 'ring of couples'
+        else:              # the number, then the tableau: a wedge out front behind the leads
+            for who, dx in (('beetlejuice', 0.55), ('lydia', -0.55)):
+                X, Z = snap(sc, dx, 1.9, taken); taken.append((X, Z))
+                walk_to(who, item, at, X, Z, facing=round(-dx * 14, 1), move=(['point', 'arm-sweep', 'strut', 'spin-half', 'reach-up'][k % 5] if part == 2 else 'reach-up'), mirror=dx < 0, dwell=max(0.5, ph - trav - 0.3))
+            spots = formation('wedge', 13, 0.0, 2.9, 9.0, 3.0)
+            for who, (x, z) in zip(['otho'] + [p for c in couples for p in c], spots):
+                X, Z = snap(sc, x, z, taken); taken.append((X, Z))
+                mv = (['step-touch', 'arm-sweep', 'shimmy', 'jazz-roll', 'clap', 'kick'][k % 6] if part == 2 else ('kneel' if who != 'otho' else 'arm-sweep'))
+                walk_to(who, item, at, X, Z, facing=round(max(-15.0, min(15.0, X * 3.0)), 1), move=mv, mirror=bool(H(who) % 2), dwell=max(0.5, ph - trav - 0.3))
+            form = 'wedge' if part == 2 else 'tableau'
+        secs.append({'phrase': k + 1, 'from': round(t, 2), 'to': round(min(L, t + ph), 2), 'formation': form, 'part': ['the aisle', 'the dance', 'the number', 'the tableau'][part]})
+        t += ph
+    NUMBERS[item] = {'title': it['title'], 'bpm': bpm, 'bpmFromRecording': it.get('bpm'), 'bpmStrength': it.get('bpmStrength'), 'energy': it['energy'],
+                     'idea': 'The wedding of the dead: an aisle of couples, Beetlejuice leading Lydia in red down it, a ring dance round them, the whole company out front, a tableau (wedding(), restaged at the wiring).',
+                     'lead': ['beetlejuice', 'lydia'], 'chorus': ENS_IDS + ['otho'], 'partners': [['beetlejuice', 'lydia']] + [list(c) for c in couples], 'phraseSeconds': round(ph, 2), 'phrases': secs}
+
+
 def stage():
     # ----- ACT ONE
     for a in ALL: wp(a, 'bj-101', 0.0, 10.6 if H(a) % 2 else -10.0, 2.85, off=True)
@@ -546,7 +615,7 @@ def stage():
     leave('charles', 'bj-102', 225.0, 'SLd'); leave('lydia', 'bj-102', 228.0, 'SLd')
     # The Whole "Being Dead" Thing — Beetlejuice up out of the grave; the mourners become the dead
     enter('beetlejuice', 'bj-103', 3.0, 'gate', 0.6, 3.0, facing=0)
-    number('bj-103', ['beetlejuice'], ENS_IDS, ['clusters', 'wedge', 'line', 'two-lines', 'diagonal', 'arc'], lead_spot=(0.0, 1.8), idea='Beetlejuice takes the stage and the audience; the dead pour out of the hills and turn the funeral into a party.')
+    number('bj-103', ['beetlejuice'], ENS_IDS, ['clusters', 'wedge', 'line', 'two-lines', 'diagonal', 'arc'], lead_spot=(0.0, 1.8), moves=['shoulder-pop', 'jazz-roll', 'strut', 'head-bob', 'wall-ooze', 'chest-pump', 'make-it-rain', 'step-touch'], lmoves=['strut', 'point', 'beckon', 'arm-sweep', 'spin-half', 'finger-wag'], idea='Beetlejuice takes the stage and the audience; the dead pour out of the hills and turn the funeral into a party.')
     everyone_off('bj-103', IT['bj-103']['seconds'] - 9)
     # the house slides on: the Maitlands come home
     enter('barbara', 'bj-104', 80.0, 'front door', 0.8, 4.2, facing=0)
@@ -560,7 +629,7 @@ def stage():
     dead6 = ENS_IDS[:3] + ENS_IDS[6:9]
     for k, e in enumerate(dead6): enter(e, 'bj-107', 6.0 + k, 'SRd' if k % 2 else 'SLd', [-5, 5, -4, 4, -3, 3][k], 2.4)
     walk_to('adam', 'bj-107', 10.0, -3.0, 3.8, move='breath', dwell=90.0); walk_to('barbara', 'bj-107', 10.0, 3.0, 3.8, move='breath', dwell=90.0)
-    number('bj-107', ['beetlejuice'], dead6, ['line', 'wedge', 'clusters'], lead_spot=(0.0, 1.9), idea='Beetlejuice explains being dead to the newly dead, with a backing line of the long dead.')
+    number('bj-107', ['beetlejuice'], dead6, ['line', 'wedge', 'clusters'], lead_spot=(0.0, 1.9), moves=['head-bob', 'shoulder-pop', 'sway', 'point', 'jazz-roll'], lmoves=['beckon', 'air-quotes', 'point', 'shoo', 'arm-sweep'], idea='Beetlejuice explains being dead to the newly dead, with a backing line of the long dead.')
     everyone_off('bj-107', IT['bj-107']['seconds'] - 6, ['beetlejuice'] + dead6)
     # the Deetzes move in: the removal men with boxes, Delia directing, Charles on the phone, Lydia apart
     enter('delia', 'bj-108', 6.0, 'front door', 1.0, 3.6, facing=0)
@@ -589,7 +658,7 @@ def stage():
     enter('beetlejuice', 'bj-113', 2.0, 'SLd', -3.0, 1.8)
     dead6b = ENS_IDS[3:6] + ENS_IDS[9:12]
     for k, e in enumerate(dead6b): enter(e, 'bj-113', 10.0 + k, 'SRd' if k % 2 else 'SLd', [-5, 5, -4, 4, -2.5, 2.5][k], 2.0)
-    number('bj-113', ['beetlejuice', 'adam', 'barbara'], dead6b, ['line', 'clusters', 'wedge', 'two-lines'], lead_spot=(0.0, 1.6), idea='A scaring masterclass: Beetlejuice demonstrates, the Maitlands try and fail; the dead play the victims.')
+    number('bj-113', ['beetlejuice', 'adam', 'barbara'], dead6b, ['line', 'clusters', 'wedge', 'two-lines'], lead_spot=(0.0, 1.6), moves=['wall-ooze', 'stomp', 'beckon', 'jazz-roll', 'shoo', 'point'], lmoves=['point', 'stomp', 'beckon', 'arm-sweep', 'shoo', 'finger-wag'], idea='A scaring masterclass: Beetlejuice demonstrates, the Maitlands try and fail; the dead play the victims.')
     everyone_off('bj-113', IT['bj-113']['seconds'] - 6, dead6b)
     scene_talk('bj-114', ['beetlejuice', 'adam', 'barbara'], [(0.0, 1.8), (-2.0, 2.2), (2.0, 2.2)], beats=6)
     for w in ('beetlejuice', 'adam', 'barbara'): leave(w, 'bj-114', IT['bj-114']['seconds'] - 3, 'SLd' if pos(w)[0] < 0 else 'SRd')
@@ -634,7 +703,7 @@ def stage():
     enter('adam', 'bj-125', 20.0, 'kitchen', -3.6, 4.8); enter('barbara', 'bj-125', 21.0, 'front door', 3.6, 4.8)
     walk_to('adam', 'bj-125', 60.0, -5.0, 4.6, move='point', dwell=160); walk_to('barbara', 'bj-125', 60.0, 5.0, 4.6, move='point', mirror=True, dwell=160)
     number('bj-125', ['delia', 'charles', 'otho', 'maxie', 'maxine'], ['lydia'] + ENS_IDS, ['line', 'two-lines', 'wedge', 'circle', 'diagonal', 'clusters', 'line'],
-           lead_spot=(0.0, 2.0), partners=[('maxie', 'maxine'), ('charles', 'delia')], idea='The dinner guests possessed: they cannot stop dancing; the Maitlands, unseen, work them like puppets from the edges; the dead join in.')
+           lead_spot=(0.0, 2.0), partners=[('maxie', 'maxine'), ('charles', 'delia')], moves=['sway', 'step-touch', 'shimmy', 'tootsie-roll', 'bounce', 'arm-sweep', 'clap'], lmoves=['shimmy', 'sway', 'arm-sweep', 'step-touch', 'bounce', 'reach-up'], idea='The dinner guests possessed: they cannot stop dancing; the Maitlands, unseen, work them like puppets from the edges; the dead join in.')
     # the blackout: everyone goes where they stand is dark; they leave in it
     for a in ALL:
         if last(a) and not last(a).get('off'): leave(a, 'bj-126', 6.9, 'SRd' if pos(a)[0] > 0 else 'SLd')
@@ -651,7 +720,7 @@ def stage():
     for k, w in enumerate(['charles', 'delia', 'otho']): enter(w, 'bj-204', 3.0 + k * 2, 'front door', [-1.6, 0.0, 1.6][k], 3.2)
     chorus6 = ENS_W[2:] + ENS_M[2:4]
     for k, e in enumerate(chorus6): enter(e, 'bj-204', 12.0 + k, 'SRd' if k % 2 else 'SLd', [-5, 5, -4, 4, -3, 3][k], 2.2)
-    number('bj-204', ['otho', 'delia', 'charles'], chorus6, ['two-lines', 'arc', 'clusters', 'line'], lead_spot=(0.0, 2.0), idea='Otho sells the dead as a business; Delia and Charles buy it; a chorus of believers.')
+    number('bj-204', ['otho', 'delia', 'charles'], chorus6, ['two-lines', 'arc', 'clusters', 'line'], lead_spot=(0.0, 2.0), moves=['strut', 'point', 'arm-sweep', 'make-it-rain', 'shoulder-pop', 'clap'], lmoves=['strut', 'make-it-rain', 'point', 'arm-sweep', 'chest-pump'], idea='Otho sells the dead as a business; Delia and Charles buy it; a chorus of believers.')
     everyone_off('bj-204', IT['bj-204']['seconds'] - 5, chorus6 + ['otho'])
     enter('lydia', 'bj-205', 10.0, 'stair', -1.2, 3.0)
     scene_talk('bj-205', ['lydia', 'charles', 'delia'], [(-1.2, 3.0), (1.2, 3.4), (2.6, 4.0)], beats=7)
@@ -660,14 +729,14 @@ def stage():
     scene_talk('bj-206', ['adam', 'barbara', 'lydia'], [(-1.0, 2.2), (1.0, 2.2), (3.2, 1.8)], beats=6)
     for k, e in enumerate(ENS_W): enter(e, 'bj-207', 20.0 + k, 'SRd' if k % 2 else 'SLd', [-5, 5, -4, 4, -3, 3][k], 2.0)
     walk_to('adam', 'bj-207', 15.0, -4.6, 2.4, move='clap', dwell=140); walk_to('lydia', 'bj-207', 15.0, 4.6, 2.4, move='clap', dwell=140)
-    number('bj-207', ['barbara'], ENS_W, ['wedge', 'line', 'diagonal', 'clusters'], lead_spot=(0.0, 1.6), idea='Barbara finds her nerve and her power; the women of the company behind her in a wedge.')
+    number('bj-207', ['barbara'], ENS_W, ['wedge', 'line', 'diagonal', 'clusters'], lead_spot=(0.0, 1.6), moves=['strut', 'chest-pump', 'arm-sweep', 'stomp', 'point', 'reach-up'], lmoves=['stomp', 'chest-pump', 'point', 'arm-sweep', 'reach-up'], idea='Barbara finds her nerve and her power; the women of the company behind her in a wedge.')
     everyone_off('bj-207', IT['bj-207']['seconds'] - 5)
     for k, w in enumerate(['otho', 'delia', 'charles', 'lydia']): enter(w, 'bj-208', 8.0 + 4 * k, 'front door' if w != 'lydia' else 'stair', [0.0, 1.8, 3.0, -2.4][k], [3.4, 3.8, 3.0, 2.8][k])
     scene_talk('bj-208', ['otho', 'delia', 'charles', 'lydia'], [(0.0, 3.4), (1.8, 3.8), (3.0, 3.0), (-2.4, 2.8)], beats=9)
     enter('adam', 'bj-209', 4.0, 'kitchen', -3.0, 4.6); enter('barbara', 'bj-209', 5.0, 'kitchen', -1.6, 4.8)
     ring = ENS_IDS[:8]
     for k, e in enumerate(ring): enter(e, 'bj-209', 10.0 + k, 'SRd' if k % 2 else 'SLd', *formation('circle', 8, 0.0, 3.6, 8.5, 2.4)[k])
-    number('bj-209', ['otho'], ring, ['circle', 'circle', 'arc'], lead_spot=(0.0, 3.4), energy=4, idea='The ritual: a ring of hooded figures round Otho; Barbara is pulled into the centre and taken.')
+    number('bj-209', ['otho'], ring, ['circle', 'circle', 'arc'], lead_spot=(0.0, 3.4), energy=4, moves=['breath', 'arm-sweep', 'wall-ooze', 'reach-up'], idea='The ritual: a ring of hooded figures round Otho; Barbara is pulled into the centre and taken.')
     walk_to('barbara', 'bj-209', 120.0, 0.0, 4.4, move='kneel', dwell=40)
     everyone_off('bj-209', IT['bj-209']['seconds'] - 6)
     # the Netherworld
@@ -679,7 +748,7 @@ def stage():
     scene_talk('bj-210', ['juno', 'lydia'], [(0.0, 5.0), (-2.0, 3.6)], beats=6)
     enter('missArgentina', 'bj-211', 2.0, 'frames', 0.0, 4.6)
     walk_to('lydia', 'bj-211', 10.0, -4.2, 3.6, move='sway', dwell=160); walk_to('juno', 'bj-211', 10.0, 4.4, 4.0, dwell=170)
-    number('bj-211', ['missArgentina'], waiting, ['arc', 'two-lines', 'wedge', 'line'], lead_spot=(0.0, 2.6), idea='Miss Argentina, pageant-perfect and dead, shows the waiting room how it is done; the dead become her backing line.')
+    number('bj-211', ['missArgentina'], waiting, ['arc', 'two-lines', 'wedge', 'line'], lead_spot=(0.0, 2.6), moves=['sway', 'arm-sweep', 'strut', 'reach-up', 'angel-wings', 'step-touch'], lmoves=['strut', 'arm-sweep', 'sway', 'reach-up', 'angel-wings'], idea='Miss Argentina, pageant-perfect and dead, shows the waiting room how it is done; the dead become her backing line.')
     leave('missArgentina', 'bj-211', IT['bj-211']['seconds'] - 2, 'frames')
     scene_talk('bj-212', ['lydia', 'juno'], [(-1.2, 3.4), (1.6, 4.2)], beats=3)
     leave('juno', 'bj-212', IT['bj-212']['seconds'] - 2, 'frames')
@@ -693,11 +762,7 @@ def stage():
     for k, w in enumerate(['beetlejuice', 'lydia', 'adam', 'barbara', 'charles', 'delia']):
         enter(w, 'bj-215', 12.0 + 5 * k, ['front door', 'stair', 'kitchen', 'kitchen', 'front door', 'front door'][k], [0.0, -1.6, -3.4, -2.2, 2.6, 3.6][k], [2.8, 3.2, 4.4, 4.8, 3.6, 4.0][k])
     scene_talk('bj-215', ['beetlejuice', 'lydia', 'adam', 'barbara', 'charles', 'delia'], [(0.0, 2.8), (-1.6, 3.2), (-3.4, 4.4), (-2.2, 4.8), (2.6, 3.6), (3.6, 4.0)], beats=8)
-    for k, e in enumerate(ENS_IDS): enter(e, 'bj-216', 6.0 + k * 0.8, 'SRd' if k % 2 else 'SLd', *formation('two-lines', 12, 0.0, 4.4, 10.0, 3.0)[k])
-    enter('otho', 'bj-216', 20.0, 'front door', 2.0, 4.6)
-    for w, x in (('adam', -5.4), ('barbara', -4.6), ('charles', 4.6), ('delia', 5.4)): walk_to(w, 'bj-216', 15.0, x, 4.8, move='breath', dwell=250)
-    number('bj-216', ['beetlejuice', 'lydia'], ENS_IDS + ['otho'], ['two-lines', 'arc', 'wedge', 'clusters', 'circle', 'line'], lead_spot=(0.0, 2.0),
-           partners=[('beetlejuice', 'lydia')] + [(ENS_W[k], ENS_M[k]) for k in range(6)], idea='The wedding of the dead: Beetlejuice leads Lydia, in red, through a gauntlet of the dead in couples; the Maitlands and the Deetzes pushed to the edges.')
+    wedding()
     enter('juno', 'bj-217', 20.0, 'stair', 1.0, 4.4)
     scene_talk('bj-217', ['beetlejuice', 'lydia', 'adam', 'barbara', 'charles', 'delia', 'juno'], [(0.0, 2.4), (-2.0, 3.0), (-3.6, 4.0), (-4.4, 3.2), (3.0, 3.6), (4.2, 3.0), (1.0, 4.4)], beats=8)
     for k, e in enumerate(ENS_IDS + ['otho']): walk_to(e, 'bj-217', 30.0 + k, *formation('arc', 13, 0.0, 6.0, 12.0, 2.0)[k], move='breath', dwell=150)
@@ -706,7 +771,7 @@ def stage():
     for k, w in enumerate([x for x in ALL if x not in ('lydia', 'adam', 'barbara', 'charles', 'delia')]):
         enter(w, 'bj-219', 2.0 + k * 0.6, 'SRd' if k % 2 else 'SLd', *formation('two-lines', 19, 0.0, 4.2, 11.0, 3.0)[k])
     number('bj-219', ['beetlejuice', 'lydia', 'barbara', 'adam'], [x for x in ALL if x not in ('beetlejuice', 'lydia', 'barbara', 'adam')], ['two-lines', 'line', 'wedge'],
-           lead_spot=(0.0, 1.9), idea='The finale: everyone, living and dead, one line dance.')
+           lead_spot=(0.0, 1.9), moves=['step-touch', 'grapevine', 'bounce', 'jump', 'clap', 'shimmy', 'kick', 'spin-half'], lmoves=['grapevine', 'step-touch', 'kick', 'arm-sweep', 'jump', 'spin-half'], idea='The finale: everyone, living and dead, one line dance.')
     # the bows: the bare stage, in order, then the company
     order = ENS_IDS + ['girlScout', 'maxie', 'maxine', 'missArgentina', 'juno', 'otho', 'charles', 'delia', 'adam', 'barbara', 'lydia', 'beetlejuice']
     line = formation('two-lines', len(order), 0.0, 4.6, 11.5, 3.0)

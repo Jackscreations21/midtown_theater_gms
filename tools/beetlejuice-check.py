@@ -53,7 +53,7 @@ def main():
     if abs(env / 50 - whole) > 0.1: fail(f'envelope {env / 50} s != the recording {whole} s')
     else: ok(f'envelope: {env} bins = {env / 50:.2f} s = the whole recording')
     # ---- 2. the set plot
-    P = S['pieces']; calls = {'preset', 'piece', 'dress', 'portal', 'signLamps', 'neon', 'confetti'}
+    P = S['pieces']; calls = {'preset', 'piece', 'dress', 'portal', 'signLamps', 'neon', 'confetti', 'strike'}
     for c in S['setCues']:
         if c['call'] not in calls: fail(f"set cue at {c['T']}: unknown call {c['call']}")
         it = IT.get(c['item'])

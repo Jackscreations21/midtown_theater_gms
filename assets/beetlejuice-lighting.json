@@ -223,7 +223,7 @@
  "rig": {
   "frame": "the stage frame above",
   "trim": 13.85,
-  "note": "On Carol Morsani Hall's own positions (2026-12-22, the wiring): the FOH bridge in its ceiling slot, the electrics on line sets 3, 25, 26 and 39 at pipe 13.85 (their units clear the houses' 12.76 m roofline by 0.3 m; the house's 2nd electric on line 13 flown out, the flown sets pass its line), the cyc lights on line 41 over the cloths, tormentor booms just upstage of the iron, the follow spots in the hall's spot booth, eight blinders on the show portal, six movers over the house.",
+  "note": "On Carol Morsani Hall's own positions (2026-12-22, the wiring): the FOH bridge in its ceiling slot, the electrics on line sets 3, 25, 26 and 39 at pipe 13.85 (their units clear the houses' 12.76 m roofline by 0.3 m; the house's 2nd and 3rd electrics on lines 13 and 26 flown out: the flown sets pass their lines; the show's 2nd electric on line 35), the cyc lights on line 41 over the cloths, tormentor booms just upstage of the iron, the follow spots in the hall's spot booth, eight blinders on the show portal, six movers over the house.",
   "units": [
    {
     "id": "ch1",
@@ -1271,20 +1271,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     -7.5,
+     -6.75,
      13.4,
-     -8.75
+     -11.25
     ],
     "quat": [
-     0.60437,
-     0.26531,
-     -0.22357,
-     0.7172
+     0.58659,
+     0.0705,
+     -0.05136,
+     0.80518
     ],
     "beam": [
-     0.1103,
-     -0.9855,
-     0.1287
+     0.0533,
+     -0.9519,
+     0.3019
     ],
     "focus": [
      -6.0,
@@ -1293,7 +1293,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "2nd Electric (line 25)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch42",
@@ -1305,20 +1305,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     -4.5,
+     -3.75,
      13.4,
-     -8.75
+     -11.25
     ],
     "quat": [
-     0.63537,
-     0.17804,
-     -0.15381,
-     0.73549
+     0.59046,
+     0.01423,
+     -0.01042,
+     0.80687
     ],
     "beam": [
-     0.0665,
-     -0.9894,
-     0.1292
+     0.0107,
+     -0.9532,
+     0.3023
     ],
     "focus": [
      -3.6,
@@ -1327,7 +1327,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "2nd Electric (line 25)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch43",
@@ -1339,20 +1339,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     -1.5,
+     -0.75,
      13.4,
-     -8.75
+     -11.25
     ],
     "quat": [
-     0.65666,
-     0.06377,
-     -0.05588,
-     0.74941
+     0.58916,
+     -0.04257,
+     0.0311,
+     0.8063
     ],
     "beam": [
-     0.0222,
-     -0.9913,
-     0.1295
+     -0.032,
+     -0.9527,
+     0.3022
     ],
     "focus": [
      -1.2,
@@ -1361,7 +1361,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "2nd Electric (line 25)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch44",
@@ -1373,20 +1373,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     1.5,
+     2.25,
      13.4,
-     -8.75
+     -11.25
     ],
     "quat": [
-     0.65666,
-     -0.06377,
-     0.05588,
-     0.74941
+     0.58283,
+     -0.09779,
+     0.07093,
+     0.80356
     ],
     "beam": [
-     -0.0222,
-     -0.9913,
-     0.1295
+     -0.0745,
+     -0.9506,
+     0.3015
     ],
     "focus": [
      1.2,
@@ -1395,7 +1395,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "2nd Electric (line 25)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch45",
@@ -1407,20 +1407,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     4.5,
+     5.25,
      13.4,
-     -8.75
+     -11.25
     ],
     "quat": [
-     0.63537,
-     -0.17804,
-     0.15381,
-     0.73549
+     0.57224,
+     -0.14969,
+     0.10719,
+     0.79915
     ],
     "beam": [
-     -0.0665,
-     -0.9894,
-     0.1292
+     -0.1166,
+     -0.9467,
+     0.3003
     ],
     "focus": [
      3.6,
@@ -1429,7 +1429,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "2nd Electric (line 25)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch46",
@@ -1441,20 +1441,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     7.5,
+     8.25,
      13.4,
-     -8.75
+     -11.25
     ],
     "quat": [
-     0.60437,
-     -0.26531,
-     0.22357,
-     0.7172
+     0.55845,
+     -0.19715,
+     0.13871,
+     0.79374
     ],
     "beam": [
-     -0.1103,
-     -0.9855,
-     0.1287
+     -0.158,
+     -0.9412,
+     0.2985
     ],
     "focus": [
      6.0,
@@ -1463,7 +1463,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "2nd Electric (line 25)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch51",
@@ -1477,18 +1477,18 @@
     "pos": [
      -10.5,
      13.4,
-     -9.0
+     -11.25
     ],
     "quat": [
-     0.34372,
-     0.64701,
-     -0.54438,
-     0.40852
+     0.55684,
+     0.37953,
+     -0.31657,
+     0.66758
     ],
     "beam": [
-     0.1544,
-     -0.9853,
-     -0.0735
+     0.1542,
+     -0.9838,
+     0.0918
     ],
     "focus": [
      -8.4,
@@ -1497,7 +1497,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "3rd Electric (line 26)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch52",
@@ -1511,18 +1511,18 @@
     "pos": [
      -7.5,
      13.4,
-     -9.0
+     -11.25
     ],
     "quat": [
-     0.31061,
-     0.6637,
-     -0.58039,
-     0.3552
+     0.59239,
+     0.32082,
+     -0.27746,
+     0.68496
     ],
     "beam": [
-     0.1109,
-     -0.9911,
-     -0.074
+     0.1108,
+     -0.9895,
+     0.0923
     ],
     "focus": [
      -6.0,
@@ -1531,7 +1531,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "3rd Electric (line 26)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch53",
@@ -1545,18 +1545,18 @@
     "pos": [
      -4.5,
      13.4,
-     -9.0
+     -11.25
     ],
     "quat": [
-     0.24034,
-     0.69236,
-     -0.62633,
-     0.26568
+     0.63338,
+     0.22912,
+     -0.20429,
+     0.71035
     ],
     "beam": [
-     0.0668,
-     -0.995,
-     -0.0743
+     0.0667,
+     -0.9935,
+     0.0927
     ],
     "focus": [
      -3.6,
@@ -1565,7 +1565,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "3rd Electric (line 26)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch54",
@@ -1579,18 +1579,18 @@
     "pos": [
      -1.5,
      13.4,
-     -9.0
+     -11.25
     ],
     "quat": [
-     0.09861,
-     0.72628,
-     -0.67189,
-     0.10659
+     0.66784,
+     0.08696,
+     -0.07902,
+     0.73497
     ],
     "beam": [
      0.0223,
-     -0.997,
-     -0.0744
+     -0.9954,
+     0.0929
     ],
     "focus": [
      -1.2,
@@ -1599,7 +1599,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "3rd Electric (line 26)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch55",
@@ -1613,18 +1613,18 @@
     "pos": [
      1.5,
      13.4,
-     -9.0
+     -11.25
     ],
     "quat": [
-     0.09861,
-     -0.72628,
-     0.67189,
-     0.10659
+     0.66784,
+     -0.08696,
+     0.07902,
+     0.73497
     ],
     "beam": [
      -0.0223,
-     -0.997,
-     -0.0744
+     -0.9954,
+     0.0929
     ],
     "focus": [
      1.2,
@@ -1633,7 +1633,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "3rd Electric (line 26)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch56",
@@ -1647,18 +1647,18 @@
     "pos": [
      4.5,
      13.4,
-     -9.0
+     -11.25
     ],
     "quat": [
-     0.24034,
-     -0.69236,
-     0.62633,
-     0.26568
+     0.63338,
+     -0.22912,
+     0.20429,
+     0.71035
     ],
     "beam": [
-     -0.0668,
-     -0.995,
-     -0.0743
+     -0.0667,
+     -0.9935,
+     0.0927
     ],
     "focus": [
      3.6,
@@ -1667,7 +1667,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "3rd Electric (line 26)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch57",
@@ -1681,18 +1681,18 @@
     "pos": [
      7.5,
      13.4,
-     -9.0
+     -11.25
     ],
     "quat": [
-     0.31061,
-     -0.6637,
-     0.58039,
-     0.3552
+     0.59239,
+     -0.32082,
+     0.27746,
+     0.68496
     ],
     "beam": [
-     -0.1109,
-     -0.9911,
-     -0.074
+     -0.1108,
+     -0.9895,
+     0.0923
     ],
     "focus": [
      6.0,
@@ -1701,7 +1701,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "3rd Electric (line 26)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch58",
@@ -1715,18 +1715,18 @@
     "pos": [
      10.5,
      13.4,
-     -9.0
+     -11.25
     ],
     "quat": [
-     0.34372,
-     -0.64701,
-     0.54438,
-     0.40852
+     0.55684,
+     -0.37953,
+     0.31657,
+     0.66758
     ],
     "beam": [
-     -0.1544,
-     -0.9853,
-     -0.0735
+     -0.1542,
+     -0.9838,
+     0.0918
     ],
     "focus": [
      8.4,
@@ -1735,7 +1735,7 @@
     ],
     "gel": null,
     "tags": [],
-    "position": "3rd Electric (line 26)"
+    "position": "2nd Electric (line 35)"
    },
    {
     "id": "ch61",
@@ -2252,19 +2252,19 @@
     "hung": true,
     "pos": [
      2.0,
-     27.4,
-     47.0
+     27.9,
+     46.3
     ],
     "quat": [
-     0.0048,
-     -0.97112,
-     0.23772,
-     0.01961
+     0.00501,
+     -0.96945,
+     0.24442,
+     0.01986
     ],
     "beam": [
-     -0.0358,
-     -0.4619,
-     -0.8862
+     -0.0361,
+     -0.4741,
+     -0.8797
     ],
     "focus": [
      0.0,
@@ -2288,19 +2288,19 @@
     "hung": true,
     "pos": [
      0.0,
-     27.4,
-     47.0
+     27.9,
+     46.3
     ],
     "quat": [
      0.0,
-     0.97128,
-     -0.23793,
+     0.96961,
+     -0.24465,
      0.0
     ],
     "beam": [
      0.0,
-     -0.4622,
-     -0.8868
+     -0.4744,
+     -0.8803
     ],
     "focus": [
      0.0,
@@ -2324,19 +2324,19 @@
     "hung": true,
     "pos": [
      -2.0,
-     27.4,
-     47.0
+     27.9,
+     46.3
     ],
     "quat": [
-     0.0048,
-     0.97112,
-     -0.23772,
-     0.01961
+     0.00501,
+     0.96945,
+     -0.24442,
+     0.01986
     ],
     "beam": [
-     0.0358,
-     -0.4619,
-     -0.8862
+     0.0361,
+     -0.4741,
+     -0.8797
     ],
     "focus": [
      0.0,
@@ -2871,19 +2871,19 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     -10.5,
-     13.25,
+     -10.1,
+     13.4,
      -3.25
     ],
     "quat": [
-     0.3877,
-     0.59871,
-     -0.4066,
-     0.57088
+     0.39539,
+     0.59366,
+     -0.41629,
+     0.56385
     ],
     "beam": [
-     0.3683,
-     -0.9295,
+     0.3403,
+     -0.9402,
      -0.0175
     ],
     "focus": [
@@ -2895,7 +2895,7 @@
     "tags": [
      "beams"
     ],
-    "position": "1st / 2nd Electric (lines 3, 25)"
+    "position": "1st / 2nd Electric (lines 3, 35)"
    },
    {
     "id": "ch112",
@@ -2907,20 +2907,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     -7.5,
-     13.25,
-     -8.75
+     -7.1,
+     13.4,
+     -11.25
     ],
     "quat": [
-     0.5049,
-     0.25875,
-     -0.1618,
-     0.80743
+     0.47316,
+     0.17737,
+     -0.09789,
+     0.85737
     ],
     "beam": [
-     0.2545,
-     -0.8991,
-     0.3562
+     0.2115,
+     -0.8461,
+     0.4893
     ],
     "focus": [
      -3.75,
@@ -2931,7 +2931,7 @@
     "tags": [
      "beams"
     ],
-    "position": "1st / 2nd Electric (lines 3, 25)"
+    "position": "1st / 2nd Electric (lines 3, 35)"
    },
    {
     "id": "ch113",
@@ -2943,20 +2943,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     -4.5,
-     13.25,
+     -4.1,
+     13.4,
      -3.25
     ],
     "quat": [
-     0.43004,
-     0.56953,
-     -0.48047,
-     0.50975
+     0.43202,
+     0.56797,
+     -0.49433,
+     0.49638
     ],
     "beam": [
-     0.1674,
-     -0.9857,
-     -0.0186
+     0.1367,
+     -0.9904,
+     -0.0185
     ],
     "focus": [
      -2.25,
@@ -2967,7 +2967,7 @@
     "tags": [
      "beams"
     ],
-    "position": "1st / 2nd Electric (lines 3, 25)"
+    "position": "1st / 2nd Electric (lines 3, 35)"
    },
    {
     "id": "ch114",
@@ -2979,20 +2979,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     -1.5,
-     13.25,
-     -8.75
+     -1.1,
+     13.4,
+     -11.25
     ],
     "quat": [
-     0.55913,
-     0.05871,
-     -0.03974,
-     0.82604
+     0.49935,
+     0.01955,
+     -0.01127,
+     0.8661
     ],
     "beam": [
-     0.0526,
-     -0.9284,
-     0.3679
+     0.0226,
+     -0.8654,
+     0.5005
     ],
     "focus": [
      -0.75,
@@ -3003,7 +3003,7 @@
     "tags": [
      "beams"
     ],
-    "position": "1st / 2nd Electric (lines 3, 25)"
+    "position": "1st / 2nd Electric (lines 3, 35)"
    },
    {
     "id": "ch115",
@@ -3015,20 +3015,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     1.5,
-     13.25,
+     1.9,
+     13.4,
      -3.25
     ],
     "quat": [
-     0.40095,
-     -0.59047,
-     0.55629,
-     0.42559
+     0.42387,
+     -0.57413,
+     0.52592,
+     0.46273
     ],
     "beam": [
-     -0.0565,
-     -0.9982,
-     -0.0188
+     -0.0855,
+     -0.9962,
+     -0.0186
     ],
     "focus": [
      0.75,
@@ -3039,7 +3039,7 @@
     "tags": [
      "beams"
     ],
-    "position": "1st / 2nd Electric (lines 3, 25)"
+    "position": "1st / 2nd Electric (lines 3, 35)"
    },
    {
     "id": "ch116",
@@ -3051,20 +3051,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     4.5,
-     13.25,
-     -8.75
+     4.9,
+     13.4,
+     -11.25
     ],
     "quat": [
-     0.53838,
-     -0.16798,
-     0.11051,
-     0.81836
+     0.4825,
+     -0.14304,
+     0.08021,
+     0.86041
     ],
     "beam": [
-     -0.1559,
-     -0.9183,
-     0.3639
+     -0.1687,
+     -0.8532,
+     0.4935
     ],
     "focus": [
      2.25,
@@ -3075,7 +3075,7 @@
     "tags": [
      "beams"
     ],
-    "position": "1st / 2nd Electric (lines 3, 25)"
+    "position": "1st / 2nd Electric (lines 3, 35)"
    },
    {
     "id": "ch117",
@@ -3087,20 +3087,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     7.5,
-     13.25,
+     7.9,
+     13.4,
      -3.25
     ],
     "quat": [
-     0.41193,
-     -0.58257,
-     0.44031,
-     0.54503
+     0.40662,
+     -0.58615,
+     0.43185,
+     0.5519
     ],
     "beam": [
-     -0.2723,
-     -0.962,
-     -0.0182
+     -0.2958,
+     -0.9551,
+     -0.0178
     ],
     "focus": [
      3.75,
@@ -3111,7 +3111,7 @@
     "tags": [
      "beams"
     ],
-    "position": "1st / 2nd Electric (lines 3, 25)"
+    "position": "1st / 2nd Electric (lines 3, 35)"
    },
    {
     "id": "ch118",
@@ -3123,20 +3123,20 @@
     "model": "assets/fixtures/mac-viper.glb",
     "hung": true,
     "pos": [
-     10.5,
-     13.25,
-     -8.75
+     10.9,
+     13.4,
+     -11.25
     ],
     "quat": [
-     0.46707,
-     -0.33018,
-     0.19347,
-     0.79712
+     0.43466,
+     -0.27552,
+     0.14162,
+     0.84563
     ],
     "beam": [
-     -0.3457,
-     -0.8724,
-     0.3457
+     -0.3429,
+     -0.8132,
+     0.4703
     ],
     "focus": [
      5.25,
@@ -3147,7 +3147,7 @@
     "tags": [
      "beams"
     ],
-    "position": "1st / 2nd Electric (lines 3, 25)"
+    "position": "1st / 2nd Electric (lines 3, 35)"
    }
   ]
  },
