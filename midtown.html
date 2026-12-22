@@ -45866,7 +45866,7 @@ function wsPropOf(key, house, name, obj, kind, more = {}) {
   const box = wsLocalBox(obj); if (box.isEmpty() || box.max.y - box.min.y > 6 || Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 9) return null;
   const par = more.par || obj.parent, P = {
     key, house, name, obj, kind, box,
-    read() { const q = obj.parent || par; q.updateMatrixWorld(); const p = obj.position.clone().applyMatrix4(q.matrixWorld); return { p, yaw: wsYaw(q) + obj.rotation.y }; },
+    read() { const q = obj.parent || par; const p = obj.position.clone().applyMatrix4(q.matrixWorld); return { p, yaw: wsYaw(q) + obj.rotation.y }; },
     apply(p, yaw) { if (obj.parent !== par) par.add(obj); const l = par.worldToLocal(wsV.copy(p)); obj.position.copy(l); obj.rotation.set(0, yaw - wsYaw(par), 0); if (!obj.visible) { P.vis0 = false; obj.visible = true; } requestRender(); },   // (a prop the show had put in a hand comes back to the set's frame)
     release() { if (P.q0) obj.quaternion.copy(P.q0); if (P.vis0 === false) { obj.visible = false; delete P.vis0; } delete obj.userData.noCollide; wsUnghost(P); requestRender(); },
     ...more,
