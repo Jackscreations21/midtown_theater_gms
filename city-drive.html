@@ -205,7 +205,7 @@ function nodeNear(x, z) { let b = null, bd = Infinity; for (const n of G.nodes) 
   VIEWS.bridge = { target: [bx, 8, bz], cam: [bx + 140, 45, bz + 160] };
   const ex = G.roads.find(r => r.id === 'expressway-9'); const exz = -300, exx = ex.line0.reduce((a, p, k) => k && (p[1] - exz) * (ex.line0[k - 1][1] - exz) <= 0 ? ex.line0[k - 1][0] + (p[0] - ex.line0[k - 1][0]) * (exz - ex.line0[k - 1][1]) / (p[1] - ex.line0[k - 1][1]) : a, 4800);
   VIEWS.expressway = { target: [exx, 0, exz], cam: [exx + 120, 60, exz + 160] };
-  VIEWS.square = { target: [523.8, 0, -190], cam: [523.8 + 95, 70, -190 + 115] };   // Marquee Square: Broadway closed, the avenue through
+  VIEWS.square = { target: [523.8, 0, -190], cam: [523.8 + 25, 420, -190 + 45] };   // Marquee Square: Broadway closed, the avenue through
   { let b = null, bd = Infinity; for (const n of G.nodes) if (n.control === 'allstop') { const d = Math.hypot(n.x - 700, n.z - 4300); if (d < bd) { bd = d; b = n; } } if (b) VIEWS.local = { target: [b.x, 0, b.z], cam: [b.x + 55, 30, b.z + 70] }; }
   const sb = nodeNear(310, 3600);
   VIEWS.suburb = { target: [sb.x, 0, sb.z], cam: [sb.x + 70, 40, sb.z + 90] };
