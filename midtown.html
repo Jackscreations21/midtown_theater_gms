@@ -149,6 +149,13 @@
   VWHAM.empty1, "THE THIRD HOUSE: HAMILTON ON ITS STAGE" below): Hamilton is seen in the Van Wezel only. It still runs in house 1
   (the Van Wezel's is a mirror of it, and the light lands on house 1's set), but house 1's set, rig, company, pit band and the
   light's beams and pools are hidden whenever the camera is not in the Van Wezel; the walk passes through where the set stands.
+  THE WATCH-THROUGH FIXES (2026-12-21; Jack, watching The Understudy: "sometimes it lags bad and the lights start to flash
+  randomly. also the people sound like snare drums sometimes. also make it so the doors close automatically at the start";
+  "dont use military time"): THE STEADY GOVERNOR (in THE LAG PASS: wide hysteresis, a hold, the extras cross-faded), THE STROBE
+  (in THE UNDERSTUDY'S AIR: 2.5 flashes a second, each seen at any frame rate), THE KIT'S REHEARSAL and THE AIR'S GATE (programs
+  compiled off the frame), THE APPLAUSE, ROUND 2 (a crowd, built a few people a frame; the foyer's footsteps softened), THE
+  DOORS BY THE SHOW (the Van Wezel's stalls doors shut for each act, open for the interval and the end; MIDTOWN.vanWezel.
+  doorsAuto), THE TWELVE-HOUR CLOCK (clock12: every clock time shown as "7:30 pm"; MIDTOWN.clock.check12()).
 -->
 <!-- THE START-UP (the second load pass): the three halls' models, which every page needs first, asked for while this 3.5 MB page
      is still being read (the module asked for them only when it ran, ~1.2 s in); its own loads find them in flight or in the
@@ -5961,7 +5968,7 @@ buildLightsPanel = () => {
       get tracks() { return SHW.d ? SHW.d.tracks.map(t => ({ id: t.id, title: t.title, len: t.len, start: t.start, pre: t.pre, post: Number.isFinite(t.post) ? t.post : 'open', hold: t.hold, audio: SHW.files.has(t.i) ? SHW.files.get(t.i).name : null })) : []; },
       check: opts => showCheck(opts), matchFiles: files => showMatchFiles(files), parseName: name => { const p = showParseFile({ name, webkitRelativePath: name }); return { disc: p.disc, n: p.n, rest: p.rest }; },
       get perf() { return Object.assign({}, SHW.perf); }, urls: SHW_URLS, production: PRODUCTION ? PRODUCTION.key : null,
-      get evening() { return undState(); }, get closing() { return uclState(); }, pickClosing: () => uclPick(true), closingAt: (k, sec = 0) => { const C = uclTail(); if (!SHW.d || !C.on) return false; const L = SHW.d.tracks[SHW.d.tracks.length - 1], b = k === 'wiz' || k === 1 ? C.wiz : k === 'sar' || k === 0 ? C.sar : null; return b === null ? false : showSeek(L.i, L.len + b + (+sec || 0)); }, closingFiles: files => uclFiles(files), /* THE CLOSING SONGS */ item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); const s = undState(); return s ? s.houseMusic : null; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR, _hdr: UHDR, _ush: USH, _deckShadow: UND_SHADOW, get _out() { return UHDR.mat && UHDR.mat.out ? UHDR.mat.out.uniforms : null; }, _ssr: USSR, _fx: UFX, headroom: o => { if (o === true || o === false) UHDR.on = o; else if (o && typeof o === 'object') { for (const k of ['knee', 'top', 'key', 'emin', 'tau']) if (+o[k] > 0) UHDR[k] = +o[k]; UHDR.snap = true; } requestRender(); let ex = null; if (UHDR.e[0] && UHDR.on && UAIR.on) { const f = new Uint16Array(4); renderer.readRenderTargetPixels(UHDR.e[1 - UHDR.ei], 0, 0, 1, 1, f); ex = { exposure: +THREE.DataUtils.fromHalfFloat(f[0]).toFixed(3), mean: +THREE.DataUtils.fromHalfFloat(f[1]).toFixed(3) }; } return { on: UHDR.on, knee: UHDR.knee, top: UHDR.top, key: UHDR.key, emin: UHDR.emin, tau: UHDR.tau, ms: +UHDR.ms.toFixed(2), now: ex }; }, /* THE HEADROOM */ airFlush: () => { UAIR_FC.clear(); UAIR.key = ''; requestRender(); return true; } },   // (airFlush: after editing _air.d's looks from the console, the flattened looks again)   // THE UNDERSTUDY'S EVENING
+      get evening() { return undState(); }, get closing() { return uclState(); }, pickClosing: () => uclPick(true), closingAt: (k, sec = 0) => { const C = uclTail(); if (!SHW.d || !C.on) return false; const L = SHW.d.tracks[SHW.d.tracks.length - 1], b = k === 'wiz' || k === 1 ? C.wiz : k === 'sar' || k === 0 ? C.sar : null; return b === null ? false : showSeek(L.i, L.len + b + (+sec || 0)); }, closingFiles: files => uclFiles(files), /* THE CLOSING SONGS */ item: (id, sec) => showSeek(id, sec), houseMusic: on => undHouseMusic(on), houseMusicNext: () => { undNext(); const s = undState(); return s ? s.houseMusic : null; }, intermission: sec => undInterval(sec), evenCheck: () => undCheck(), practical: ch => undPractical(ch), light: { get state() { return undLightState(); }, auto: on => { UNDL.auto = on === undefined ? !UNDL.auto : !!on; return UNDL.auto; }, beat: id => undBeat(id), beats: UND_BEAT, spec: UND_LX, quality: q => { if (q !== undefined) { UAIR.q = THREE.MathUtils.clamp(Math.round(+q), 0, 2); UAIR.key = ''; requestRender(); } return UAIR.q; }, get air() { return undAirState(); }, _air: UAIR, _hdr: UHDR, _ush: USH, _deckShadow: UND_SHADOW, get _out() { return UHDR.mat && UHDR.mat.out ? UHDR.mat.out.uniforms : null; }, _ssr: USSR, _fx: UFX, headroom: o => { if (o === true || o === false) UHDR.on = o; else if (o && typeof o === 'object') { for (const k of ['knee', 'top', 'key', 'emin', 'tau']) if (+o[k] > 0) UHDR[k] = +o[k]; UHDR.snap = true; } requestRender(); let ex = null; if (UHDR.e[0] && UHDR.on && UAIR.on) { const f = new Uint16Array(4); renderer.readRenderTargetPixels(UHDR.e[1 - UHDR.ei], 0, 0, 1, 1, f); ex = { exposure: +THREE.DataUtils.fromHalfFloat(f[0]).toFixed(3), mean: +THREE.DataUtils.fromHalfFloat(f[1]).toFixed(3) }; } return { on: UHDR.on, knee: UHDR.knee, top: UHDR.top, key: UHDR.key, emin: UHDR.emin, tau: UHDR.tau, ms: +UHDR.ms.toFixed(2), now: ex }; }, /* THE HEADROOM */ airFlush: () => { UAIR_FC.clear(); UAIR.key = ''; requestRender(); return true; }, flashCheck: uairFlashCheck },   // (airFlush: after editing _air.d's looks from the console, the flattened looks again)   // THE UNDERSTUDY'S EVENING
       beatAt: (id, t) => beatAt(id, t), beatTime: (id, b) => beatTime(id, b), get beats() { return BEAT.d; },   // FV: the beat grid
       get announce() { return ANN.d ? { url: ANN.d.url, gap: ANN.d.gap, on: ANN.on, t: ANN.el ? ANN.el.currentTime : null, len: ANN.el ? ANN.el.duration : null, paused: ANN.el ? ANN.el.paused : null } : null; },   // THE ANNOUNCEMENT, for the console
       get exit() { return EXM.d ? { url: EXM.d.url, track: SHW.d.tracks[EXM.d.ti].id, at: EXM.d.at, t: EXM.el ? EXM.el.currentTime : null, paused: EXM.el ? EXM.el.paused : null } : null; },   // THE EXIT MUSIC, for the console
@@ -6859,9 +6866,9 @@ function undLightTick(dt) {
       switch (w.fx) {
         case 'bump': lv = Math.max(base, t < 0.15 ? 1 : Math.max(0, 1 - (t - 0.15) / 0.8)); break;
         case 'flash': lv = Math.max(base, (t >= 0 && t < 0.1) || (t >= 0.35 && t < 0.45) ? 1 : 0); break;
-        case 'flicker': lv = base * (0.6 + 0.4 * undHash(Math.floor(T * 8) + w.i * 17)); break;
+        case 'flicker': { const q = T * 8, f = q - Math.floor(q), e = f * f * (3 - 2 * f), h0 = undHash(Math.floor(q) + w.i * 17), h1 = undHash(Math.floor(q) + 1 + w.i * 17); lv = base * (0.6 + 0.4 * (h0 + (h1 - h0) * e)); } break;   // (an unsteady lamp: its random levels eased into each other — stepped, a slow frame landed on any of them: THE STROBE's round)
         case 'shimmer': if (base > 0.01) lv = THREE.MathUtils.clamp(base * (1 + 0.15 * Math.sin(T * 12 * 2 * Math.PI + w.i)), 0, 1); break;
-        case 'chase': lv = Math.floor(T * 8) % Math.max(1, w.n) === w.i ? 1 : base * 0.15; break;
+        case 'chase': { const n = Math.max(1, w.n), q = T * 8, d = ((q - w.i - 0.5) % n + n) % n, x = Math.min(d, n - d), on = x < 0.85 ? 0.5 + 0.5 * Math.cos(Math.PI * x / 0.85) : 0; lv = base * 0.15 + (1 - base * 0.15) * on; } break;   // (each unit's step a soft bump, not a cut: a slow frame shows a unit easing, not one at random — THE STROBE's round)
         case 'sweep': aim = [15 * Math.sin(t * 2 * Math.PI / 6 + w.i * 0.5), 0]; break;
         case 'wobble': aim = [1.6 * Math.sin(T * 2 * Math.PI + w.i), 1.2 * Math.sin(T * 2 * Math.PI * 0.83 + 1 + w.i)]; break;
         case 'fan': case 'nod': {                            // the section's pattern (UND_PAT), the last section's blended out over its first beats; the nodding electrics a smaller copy
@@ -7125,11 +7132,50 @@ function uairBeat(id, t) {
 }
 // The hits (strobe / blinder / pyro / confetti) → the strongest one's envelope now and the pyro's / confetti's seconds since
 const UAIR_HAZE_K = 0.5;
-function uairHits(id, t) {
+// THE STROBE (2026-12-21; Jack, watching: "the lights start to flash randomly"). It was a 12 Hz square wave over the whole frame
+// (six full flashes a second — over the 3 a second that is a photosensitivity line), sampled once a drawn frame: at 60 fps it
+// strobed, at the 5–20 fps of a slow moment the samples landed anywhere in it, so the flashes came at random. Now a strobe is a
+// run of flashes at UAIR_STROBE.hz (2.5 a second, the first on the written hit), each a 15 ms rise and a 70 ms fall, and a
+// frame shows the MEAN of that light over the time it stands for (its dt, up to 0.25 s): every flash is seen, at any frame rate,
+// none twice. uairStrobe(s, len, w) is that mean, a pure function (seek-safe).
+const UAIR_STROBE = { hz: 2.5, rise: 0.015, fall: 0.07 };
+function uairStrobeEnv(s) { const S = UAIR_STROBE; return s < 0 ? 0 : s < S.rise ? s / S.rise : Math.exp(-(s - S.rise) / S.fall); }
+function uairStrobe(s, len, w) {
+  const S = UAIR_STROBE, P = 1 / S.hz, n = Math.max(1, Math.round(len * S.hz)), a = s - w, N = 8; let sum = 0;
+  for (let j = 0; j < N; j++) { const u = a + (j + 0.5) * w / N; if (u < 0) continue; const k = Math.min(n - 1, Math.floor(u / P)); sum += Math.max(uairStrobeEnv(u - k * P), k > 0 ? uairStrobeEnv(u - (k - 1) * P) : 0); }
+  return sum / N;
+}
+// THE STROBE's check (pure): every item's written strobes played at random frame lengths (1/60 to 0.4 s — a slow machine's stalls)
+// and at a steady 60 fps. No light from a strobe outside its written run (+0.5 s for the last flash's fall); never more than 3
+// flashes in any second; every written flash seen at 60 fps (a frame covering it, or the next, shows some of it).
+function uairFlashCheck() {
+  if (!UAIR.d || !UAIR.d.hits) return { pass: true, skipped: 'no hits (not the Understudy)' };
+  const fails = [], lines = []; let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [id, H] of Object.entries(UAIR.d.hits)) {
+    const S = H.filter(h => h.kind === 'strobe'); if (!S.length) continue;
+    for (const mode of ['60 fps', 'stalls']) {
+      const t0 = Math.min(...S.map(h => h.at)) - 2, t1 = Math.max(...S.map(h => h.at + (h.len || 1.2))) + 3; let t = t0, prev = 0, rises = [], stray = 0, seen = new Set();
+      while (t < t1) { const dt = mode === '60 fps' ? 1 / 60 : 1 / 60 + rnd() * (rnd() < 0.2 ? 0.38 : 0.03); t += dt;
+        const v = uairHits(id, t, dt).strobe, inRun = S.some(h => t >= h.at && t < h.at + (h.len || 1.2) + 0.5);
+        if (v > 0.02 && !inRun) stray++;
+        if (v >= 0.25 && prev < 0.1) rises.push(t); prev = v;
+        for (const h of S) { const n = Math.max(1, Math.round((h.len || 1.2) * UAIR_STROBE.hz)); for (let k = 0; k < n; k++) { const f = h.at + k / UAIR_STROBE.hz; if (f > t - dt - 0.05 && f <= t && v > 0.02) seen.add(h.at + ':' + k); } } }
+      const want = S.reduce((a, h) => a + Math.max(1, Math.round((h.len || 1.2) * UAIR_STROBE.hz)), 0);
+      let most = 0; for (let i = 0; i < rises.length; i++) { let n = 0; for (let j = i; j < rises.length && rises[j] - rises[i] < 1; j++) n++; most = Math.max(most, n); }
+      if (stray) fails.push(`${id} (${mode}): ${stray} frames of strobe light outside a written run`);
+      if (most > 3) fails.push(`${id} (${mode}): ${most} flashes in one second`);
+      if (mode === '60 fps' && seen.size < want) fails.push(`${id}: ${want - seen.size} of ${want} written flashes not seen at 60 fps`);
+      lines.push(`${id} ${mode}: ${rises.length} flashes, at most ${most} in a second, ${seen.size}/${want} seen`);
+    }
+  }
+  const r = { pass: !fails.length, fails, lines }; console.info(`show.light.flashCheck: ${r.pass ? 'PASS' : 'FAIL ' + fails.slice(0, 4).join('; ')}`); return r;
+}
+function uairHits(id, t, w = 1 / 60) {
   const H = (UAIR.d.hits && UAIR.d.hits[id]) || [], o = { flash: 0, col: [1, 1, 1], pyro: -1, conf: -1, strobe: 0 };
+  w = THREE.MathUtils.clamp(w, 1 / 240, 0.25);
   for (const h of H) {
     const s = t - h.at; if (s < 0) continue;
-    if (h.kind === 'strobe') { const len = h.len || 1.2; if (s < len) o.strobe = Math.max(o.strobe, (Math.floor(s * 12) % 2 === 0 ? 1 : 0) * (h.k ?? 1)); }
+    if (h.kind === 'strobe') { const len = h.len || 1.2; if (s < len + 0.5) o.strobe = Math.max(o.strobe, uairStrobe(s, len, Math.min(w, s + 1e-3)) * (h.k ?? 1)); }
     else if (h.kind === 'blinder') { const e = Math.exp(-s * 2.2) * (h.k ?? 1) * 0.72; if (e > o.flash) { o.flash = e; o.col = [1, 0.6, 0.26]; } }   // (a tungsten blinder's amber, capped: near white it washed the house milky on the encore's last hit — the polish round)
     else if (h.kind === 'pyro') { if (s < 3) o.pyro = s; const e = Math.exp(-s * 3) * (h.k ?? 1); if (e > o.flash) { o.flash = e; o.col = [1, 0.55, 0.2]; } }
     else if (h.kind === 'confetti') { if (s < 9) o.conf = s; }
@@ -7143,7 +7189,12 @@ function undAir(dt) {
   if (!UAIR.d) return;
   const want = VW_NATIVE && SHW.on && !!SHW.d && UAIR.q > 0 && (!vwBack || vwBack.shown) && !!LX.group;
   if (!want) { if (UAIR.on) undAirOff(); return; }
-  if (!UAIR.light) undAirBuild();
+  if (!UAIR.light) { undAirBuild(); UAIR.gate = 1; }
+  // THE AIR'S GATE (2026-12-21; Jack: "sometimes it lags bad"): the air built in front of the camera (a page that landed in the
+  // show before its data was in, so the warm-up had nothing to build it from) compiled its three programs in its first frame,
+  // 0.6–0.9 s frozen, three landings out of three. Built now, it stays out until THE LAG PASS's warm-up has compiled it off the frame.
+  if (UAIR.gate) { if (UAIR.gate === 1 && !PERF_WARM.busy) { UAIR.gate = 2; perfWarm(); } else if (UAIR.gate === 2 && !PERF_WARM.busy) UAIR.gate = 0;
+    if (UAIR.gate) { if (UAIR.on) undAirOff(); UAIR.light.visible = UAIR.haze.visible = false; requestRender(); return; } }
   const t0 = performance.now(), D = UAIR.d, U = UAIR.U, tr = SHW.d.tracks[SHW.ti], IT = uclItemNow(), it = IT.id ? IT : null, id = IT.id, lt = IT.t;   // (THE ENCORE: the item and its seconds)
   const pre = !SHW.playing && !SHW.hold && SHW.ti === 0 && SHW.lt < -8 + 1e-3;
   const Lk = pre ? uairFlatC(D.preshow || null, 1) : uairLookNow(), act = undInInt() || pre ? 0 : tr.act;
@@ -7160,7 +7211,7 @@ function undAir(dt) {
   const bkT = anyLit || pre || act === 0 ? 1 : 0, bst = Math.max(dt, 1 / 60) * 4; UAIR.bk = UAIR.bk === undefined || !SHW.playing ? bkT : bkT > UAIR.bk ? Math.min(1, UAIR.bk + bst) : Math.max(0, UAIR.bk - bst * 2);
   const stageLit = Math.min(1, wn / 18), wl = Math.max(1e-3, Math.max(wr, wg, wb)), auto = [wr / wl * stageLit, wg / wl * stageLit, wb / wl * stageLit];
   // hits
-  const H = act === 2 && it ? uairHits(id, lt) : { flash: 0, col: [1, 1, 1], pyro: -1, conf: -1, strobe: 0 };
+  const H = act === 2 && it ? uairHits(id, lt, SHW.playing ? dt * SHW.rate : 1 / 60) : { flash: 0, col: [1, 1, 1], pyro: -1, conf: -1, strobe: 0 };
   const FX = UAIR.fx = act === 2 && it && UAIR.q > 0 && UAIR.x !== false ?uairFx(id, lt) : null;   // THE EFFECTS (UFX)
   const ff = FX && FX.flame ? FX.flame.f * FX.flame.k * 0.22 : 0;
   if (ff * 0.35 > H.flash) { H.flash = ff * 0.35; H.col = [1, 0.6, 0.25]; }    // a flame burst warms the front rows a little (more washed the house pale)
@@ -7233,7 +7284,7 @@ function undAir(dt) {
   renderer.toneMappingExposure = Lk.exposure;
   UAIR.dress = Lk.dress; UAIR.festoon = Lk.festoon; UAIR.led = Lk.led; UAIR.hits = H;
   undPyroConf(H);
-  UAIR.gloss = UAIR.q > 0 && UAIR.x !== false && !(UAIR.lite >= 1) ? (Lk.gloss ?? 0.14) * (G.gloss ?? 1) * (UAIR.bk ?? 1) : 0;   // THE GLOSS (USSR)
+  UAIR.gloss = UAIR.q > 0 && UAIR.x !== false && !(UAIR.liteK >= 1) ? (Lk.gloss ?? 0.14) * (G.gloss ?? 1) * (UAIR.bk ?? 1) * (1 - THREE.MathUtils.clamp(UAIR.liteK || 0, 0, 1)) : 0;   // THE GLOSS (USSR); faded by THE STEADY GOVERNOR's step
   undFxDraw(FX, auto, act);
   if (FX && (FX.flame || FX.snow > 0 || FX.laser > 0 || FX.cannon >= 0 || FX.fog > 0)) requestRender();
   if (SHW.playing || U.uBall.value.w > 0 || fl > 0) requestRender();
@@ -7307,7 +7358,7 @@ void main(){ vec3 c = texture2D(uT, vU).rgb * 0.2270; c += (texture2D(uT, vU + u
   UBLOOM.quad = new THREE.Mesh(tri, UBLOOM.mat.pick); UBLOOM.quad.frustumCulled = false; UBLOOM.scene.add(UBLOOM.quad);
 }
 function undBloom() {
-  const k = UAIR.on && UAIR.q >= 1 && !(UAIR.lite >= 2) ? (UAIR.bloomK || 0) : 0;
+  const k = UAIR.on && UAIR.q >= 1 && !(UAIR.liteK >= 2) ? (UAIR.bloomK || 0) * (1 - THREE.MathUtils.clamp((UAIR.liteK || 0) - 1, 0, 1)) : 0;   // (THE STEADY GOVERNOR: faded over its step)
   if (k <= 0.01) return;
   const t0 = performance.now();
   renderer.getDrawingBufferSize(lxDV);
@@ -7420,7 +7471,7 @@ function undRender() {
   scene.background = bg; renderer.setClearColor(UHDR.cc, ca);
   renderer.toneMapping = THREE.NoToneMapping;
   const run = (m, target) => { UHDR.quad.material = m; renderer.setRenderTarget(target); renderer.render(UHDR.scene, UHDR.cam); };
-  const k = UAIR.q >= 1 && !(UAIR.lite >= 2) ? (UAIR.bloomK || 0) : 0;
+  const k = UAIR.q >= 1 && !(UAIR.liteK >= 2) ? (UAIR.bloomK || 0) * (1 - THREE.MathUtils.clamp((UAIR.liteK || 0) - 1, 0, 1)) : 0;   // (THE STEADY GOVERNOR: faded over its step)
   if (k > 0.01) {
     UHDR.mat.pick.uniforms.uT.value = UHDR.rt.texture; UHDR.mat.pick.uniforms.uPx.value.set(1.5 / W, 1.5 / Hh); run(UHDR.mat.pick, UHDR.a);
     for (let i = 0; i < 2; i++) {
@@ -7482,7 +7533,7 @@ function ushCasters() {                                      // the set frame's 
 }
 function undShadowPass() {
   if (LXDEP.mon) return;                                     // (a booth monitor's picture: the maps are the lights' own, not the camera's — this frame's main pass made them; THE BOOTH'S SHOW CAMERAS)
-  const n =UAIR.on && UAIR.x !== false && !(UAIR.lite >= 1) && LX.group && LX.group.visible ? USH.n[UAIR.q] || 0 : 0;   // (UAIR.lite: THE LAG PASS's step-down)   // (UAIR.x false: the second pass's extras off, for measuring)
+  const n =UAIR.on && UAIR.x !== false && !((UAIR.liteK ?? UAIR.lite) >= 0.5) && LX.group && LX.group.visible ? USH.n[UAIR.q] || 0 : 0;   // (UAIR.lite: THE LAG PASS's step-down)   // (UAIR.x false: the second pass's extras off, for measuring)
   const prevOn = USH.on; USH.on = new Set(); USH.picked.length = 0;
   if (UAIR.U && UAIR.U.uShI) UAIR.U.uShI.value.set([-1, -1]);
   if (n) {
@@ -10581,7 +10632,7 @@ function utexMat(set, col = '#ffffff', rep = 1, o = {}) {
   const key = `${set}|${col}|${rep}|${JSON.stringify(o)}`; let m = UTEX.mats.get(key); if (m) return m;
   const S = UTEX_SETS[set];
   m = new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(col), metalness: S.metalness, roughness: S.roughness, map: utexMap(S.map, true, rep), normalMap: utexMap(S.normal, false, rep) }, S.rough ? { roughnessMap: utexMap(S.rough, false, rep) } : {}, o));
-  m.normalScale.set(0.6, 0.6); lxBodyMat(m); UTEX.mats.set(key, m); return m;
+  m.normalScale.set(0.6, 0.6); lxBodyMat(m); ukitPatch(m); UTEX.mats.set(key, m); return m;
 }
 // FUR: a long-pile texture drawn once on a canvas (no fur among the CC0 maps): strands combed down with darker roots, and a
 // normal map from the same strands, so the coat reads as pile from the house rather than as a painted cone
@@ -10613,7 +10664,22 @@ function ufurMaps() {
 function ufurMat(col) {
   const key = 'fur|' + col; let m = UTEX.mats.get(key); if (m) return m;
   const F = ufurMaps(); m = new THREE.MeshStandardMaterial({ color: new THREE.Color(col), map: F.map, normalMap: F.normal, roughness: 1, metalness: 0 });
-  m.normalScale.set(1.4, 1.4); lxBodyMat(m); UTEX.mats.set(key, m); return m;
+  m.normalScale.set(1.4, 1.4); lxBodyMat(m); ukitPatch(m); UTEX.mats.set(key, m); return m;
+}
+// THE KIT'S REHEARSAL (2026-12-21; Jack, watching: "sometimes it lags bad"). A kit model is made the first time its carrier
+// holds it, its materials then compiled in that frame: Act Two's first song (Places) froze 0.6–1.2 s on its first evening, three
+// runs out of three, on Glenda's pen (a new program for its material). One of every kind is made once here, hidden, under the
+// scene, so THE LAG PASS's warm-up (perfWarm, which compiles every mesh in the scene seen or not, after the worklights' patches)
+// compiles their programs off the frame. The materials are shared (utexMat, upmMat), so the held ones find them compiled.
+const UKIT_REH = { done: false, kinds: ['guitar', 'bass', 'violin', 'bow', 'stick', 'beater', 'triangle', 'kazoo', 'clipboard', 'notebook', 'pen', 'hockey-stick', 'headset', 'case', 'cable', 'hammer', 'tape', 'accordion', 'rope', 'strap-web', 'strap', 'broom', 'broom-head'], group: null };
+// (and each such material takes the worklights' and Theatre 2's patches as it is made, in the warm-up's order: a prop of a new
+// colour, Lars's white guitar at I Am the Lightning (Reprise), was drawn first unpatched and then patched by whichever scan came
+// first — two programs in two frames, neither of them the warmed one's)
+function ukitPatch(m) { try { wlPatchLit(m); jtlPatchLit(m); } catch (e) { /* (made while the page is still being built: the scans patch it) */ } return m; }
+function ukitRehearse() {
+  UKIT_REH.done = true; const g = UKIT_REH.group = new THREE.Group(); g.name = 'understudy: kit rehearsal'; g.visible = false;
+  for (const k of UKIT_REH.kinds) { try { const m = ukitModel(k); if (m) g.add(m); } catch (e) { /* a kind that needs its carrier: made when held */ } }
+  scene.add(g);
 }
 // THE KIT MODELS, each in its own frame with its origin where it is held (noted per kind)
 function ukitModel(kind, col) {
@@ -11151,7 +11217,7 @@ function propParts(kind, [w, h, d]) {            // → [[sx, sy, sz, x, y, z], 
 const UPM = new Map();
 function upmMat(col, o = {}) {
   const key = col + JSON.stringify(o); let m = UPM.get(key);
-  if (!m) { m = o.glow ? new THREE.MeshBasicMaterial({ color: col, toneMapped: false }) : lxBodyMat(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.6, metalness: 0 }, o))); UPM.set(key, m); }
+  if (!m) { m = o.glow ? new THREE.MeshBasicMaterial({ color: col, toneMapped: false }) : lxBodyMat(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.6, metalness: 0 }, o))); ukitPatch(m); UPM.set(key, m); }
   return m;
 }
 function undPropModel(p) {
@@ -19615,7 +19681,7 @@ function buildHouse2(src) {
     walls: { cuts: WALL_CUTS, set: WALL_SET, margin: WALL_MARGIN, split: wallSplitInfo, report: wallReport, check: wallCheck, checked: wallChecked, placeSet },
     lobby: { group: lobby, spec: LOBBY, measured: lobby.userData.measured, lights: lobby.userData.lights, triangles: lobby.userData.triangles },
     player, walk: { WALK, keys, setMode, step: walkStep, groundAt, rayDown, rayUp, rayH, col, perf: walkPerf, look: (y, p) => { yaw = y; pitch = p; } } };   // a handle for measuring from the console
-  MIDTOWN.vanWezel = VAN_WEZEL_API;                          // the third house: .root, .works, .built, check() (THE THIRD HOUSE)
+  MIDTOWN.vanWezel = VAN_WEZEL_API; VAN_WEZEL_API.doorsAuto = { get state() { return vwDoorsAutoState(); }, check: vwDoorsAutoCheck, get spec() { return VWD; } };   // THE DOORS BY THE SHOW                          // the third house: .root, .works, .built, check() (THE THIRD HOUSE)
   MIDTOWN.doors = DOORS_API;                                 // MIDTOWN.doors.state(), .check(), .toggle(name)
   MIDTOWN.street = STREET_API;                               // the street outside: mode('actual' | 'day' | 'night'), state(), check(), view() (THE STREET)
   MIDTOWN.carolMorsani = CMH_API;                             // the fourth house: .root, .built, check(), view() (THE FOURTH HOUSE)
@@ -25807,7 +25873,7 @@ function undDayJumpUI(el) {
   UDJ.follow = mk('Follow the schedule again', () => { UDAY.mode = 'schedule'; UDAY.wasSched = false; undSchedFetch(true); }, '.ud-jr', 'Back to the public schedule\'s real time');
   UDJ.el = box; el.append(box);
 }
-const undDayClock = m => { const d = Math.floor(m / 1440), mm = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}${d >= 1 ? ' +1d' : ''}`; };
+const undDayClock = m => { const d = Math.floor(m / 1440); return `${clock12(Math.round(m))}${d >= 1 ? ' +1d' : ''}`; };   // (THE TWELVE-HOUR CLOCK's)
 // the panel's moment buttons, (re)built whenever the list of moments changes (2026-12-21: built once when the panel first opened, a
 // panel opened before the closing songs were found never showed "Encore" and "Going home"; the Skip to box rebuilds each time)
 function undDayJumpBtns(box = UDJ.el) {
@@ -26005,6 +26071,19 @@ function urcReal() { return Date.now() + WCLK.skew; }
 function urcDate(ms) { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function urcMin(ms) { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 60000; }
 function urcMod(m) { return ((m % 1440) + 1440) % 1440; }
+// THE TWELVE-HOUR CLOCK (2026-12-21; Jack: "dont use military time"). Every clock time a player READS is clock12's: "6:32 pm".
+// urcClock's 'HH:MM' stays for the data, the URL's ?clock=, the console and the checks' summaries; clock12s turns one of those
+// into the words at the moment it is shown. Durations (a song's 2:56, a timer's 0:40.6) are not clock times: showFmt's.
+function clock12(m) { const mm = Math.floor(urcMod(m) + 1e-9); let h = Math.floor(mm / 60); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(mm % 60).padStart(2, '0')} ${ap}`; }
+function clock12s(s) { const q = /^(\d{1,2}):(\d{2})$/.exec(String(s ?? '')); return q ? clock12(+q[1] * 60 + +q[2]) : s; }
+// The check: the visible words of the page, at the moment, for a 24-hour time (13:00–23:59, or an hour written with a leading 0).
+// A running time ("21:30 / 46:36", "−0:10", "2:56") is a duration and is passed: one followed or led by a " / ", or by a decimal.
+function clock12Scan() {
+  const txt = (document.body.innerText || '').replace(/\d{1,2}:\d{2}(?:\.\d+)?\s*\/\s*\d{1,2}:\d{2}(?:\.\d+)?/g, ' ').replace(/\d+:\d{2}\.\d/g, ' ');
+  const bad = []; const re = /(^|[^\d:.\-−])((?:1[3-9]|2[0-3]|0\d):[0-5]\d)(?![\d:.])(?!\s*(?:am|pm))/g; let q;
+  while ((q = re.exec(txt))) { const at = q.index, ctx = txt.slice(Math.max(0, at - 30), at + 40).replace(/\s+/g, ' '); if (/\b(?:left|in|for|remaining|elapsed)\s*$/i.test(txt.slice(Math.max(0, at - 12), at + 1))) continue; bad.push(ctx); }
+  return bad;
+}
 function urcClock(m) { const mm = Math.floor(urcMod(m) + 1e-9); return `${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`; }
 function urcNight0() { const L = undDayShowLen(); return undDayCurtainMin() + (L ? L.end / 60 : 76); }   // the night's start (undDayNowMin's own sum)
 function urcGame() { return (WCLK.ready || !VW_NATIVE) && !wclkSched() ? urcMin(urcReal()) + WCLK.off : undDayNowMin(); }   // the game's time of day, minutes (past 1440: tomorrow's)
@@ -26128,7 +26207,7 @@ function urcUI(force) {
   if (!WCLK.el) return;
   const g = urcGame(), note = urcNote(), off = WCLK.ready && !wclkSched() && Math.abs(WCLK.off) >= 0.5, back = off && !undHolding() && !h1Holding();   // (and house 1's: HOUSE 1'S EVENING)   // (no Back while the curtain holds for his GO: real time would start the show)
   const s = `${urcClock(g)}|${note}|${off}|${back}`; if (!force && s === WCLK.s) return; WCLK.s = s;
-  for (const el of [WCLK.el, WCLK.rc]) { if (!el) continue; el.querySelector('.urc-t').textContent = urcClock(g); el.querySelector('.urc-n').textContent = note; el.querySelector('.urc-b').hidden = !back; el.classList.toggle('urc-off', off); }
+  for (const el of [WCLK.el, WCLK.rc]) { if (!el) continue; el.querySelector('.urc-t').textContent = clock12(g); el.querySelector('.urc-n').textContent = note; el.querySelector('.urc-b').hidden = !back; el.classList.toggle('urc-off', off); }
 }
 function urcBox(cls) {
   const el = document.createElement('div'); el.className = 'urc ' + (cls || ''); el.setAttribute('role', 'status');
@@ -26176,7 +26255,7 @@ WCLK.events.push(() => {                                             // THEATRE 
   if (!T2S.ok) return [];
   const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), L = d ? d.len / 60 : T2_LEN_FALLBACK / 60, g = urcGame(), dow = new Date(urcReal() + (g - urcMin(urcReal())) * 60000).getDay(), perfs = t2Perfs(dow), out = [];
   for (const C of perfs) {
-    const grp = `Theatre 2 · ${THEATRE2.name}${perfs.length > 1 ? ' · ' + urcClock(C) : ''}`;
+    const grp = `Theatre 2 · ${THEATRE2.name}${perfs.length > 1 ? ' · ' + clock12(C) : ''}`;
     out.push({ g: grp, name: 'House opens', m: C - T2_DAY.open }, { g: grp, name: 'Curtain up', m: C }, { g: grp, name: 'Show ends', m: C + L }, { g: grp, name: 'House lights out', m: C + L + T2_DAY.after });
   }
   return out;
@@ -26184,7 +26263,13 @@ WCLK.events.push(() => {                                             // THEATRE 
 const CLOCK_API = {
   get now() { return urcClock(urcGame()); }, get game() { return +urcGame().toFixed(3); }, get offset() { return +WCLK.off.toFixed(3); },
   get state() { return urcState(); }, skip: wclkSkip, backToReal: () => { const r = urcBack(); urcUI(true); return r; }, realNow: wclkRealNow,
-  list: () => (VW_NATIVE ? uskList().concat(wclkList()) : wclkList()).map(e => ({ group: e.g, name: e.name, at: undDayClock(e.m) })), get raw() { return WCLK; }
+  list: () => (VW_NATIVE ? uskList().concat(wclkList()) : wclkList()).map(e => ({ group: e.g, name: e.name, at: undDayClock(e.m) })), get raw() { return WCLK; },
+  // THE TWELVE-HOUR CLOCK's check: the visible words now, and (async: true) at a few moments of the day, skipped to and back
+  check12: async (o = {}) => { const found = [], at = o.at || ['9:30', '13:45', '18:40', '19:50', '21:20', '23:10'], frames = n => new Promise(r => { let k = 0; const f = () => ++k >= n ? r() : requestAnimationFrame(f); requestAnimationFrame(f); });
+    const scan = label => { for (const s of clock12Scan()) found.push(`${label}: …${s}…`); };
+    scan('now');
+    if (o.async !== false) { const was = urcGame(); try { for (const t of at) { const [h, m] = t.split(':').map(Number); wclkSkip(h * 60 + m); await frames(20); urcUI(true); await frames(5); scan(t); } } finally { wclkSkip(was); } }
+    const r = { pass: !found.length, found: found.slice(0, 20) }; console.info(`clock.check12: ${r.pass ? 'PASS — no 24-hour time on screen' : 'FAIL — ' + found.slice(0, 5).join(' | ')}`); return r; }
 };
 {
   const st = document.createElement('style');
@@ -28234,7 +28319,76 @@ function vwAudCounter(A, act) {
   el.children[0].textContent = `Seated ${f(c[0])} / ${f(A.people.length)}`;
   el.children[1].textContent = c[4] || c[5] ? `Leaving ${f(c[4])} · Gone home ${f(c[5])}` : `In line ${f(c[1])} · In the foyer ${f(c[2])} · On their way in ${f(c[3])}`;
 }
-{ const lxPanelTickVWA = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickVWA(dt); vwApplauseTick(dt); return vwAudTick(dt) || a; }; }
+{ const lxPanelTickVWA = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickVWA(dt); vwApplauseTick(dt); const d = vwDoorsAuto(dt); return vwAudTick(dt) || a || d; }; }
+// THE DOORS BY THE SHOW (2026-12-21; Jack: "make it so the doors close automatically at the start"). The house's stalls doors were
+// shut at the curtain only on the day's own automatic start, the stage manager's GO, or the interval's own clock with an audience;
+// a show started from the Show panel, a Skip-to or a crossing left them as the ushers had them (open since 40 minutes before).
+// Now the show's phase decides at each change of it: an ACT running → shut (once those still on their way down the aisles are in
+// their seats, VWD.wait s at most; those still in the foyer wait for the interval, as THE AUDIENCE has them); the INTERVAL → open,
+// and shut again VWA_INT.doorsShut into it (THE INTERVAL IN THE HOUSE does both when there is an audience; here, without one);
+// the END (the house going home, or the night) → open. Only at a change: a pair worked by hand (E, the VW doors button) stays as
+// it was put until the next. A landing (the page opened, a Skip-to, a seek or a crossing) puts them where the evening would have
+// them at once, no swing: as if it had played. Each swing is the doors' own (DOORS.tOpen / tClose, eased). The preshow is the
+// day's (THE HOUSE: the ushers open them at 40). MIDTOWN.vanWezel.doorsAuto: state(), check().
+const VWD = { phase: undefined, T: null, held: 0, wait: 40, snaps: 0, changes: 0, log: [] };
+function vwDoorPhase() {
+  if (!VW_NATIVE || !SHW.on || !SHW.d || !UND.d) return null;   // (the show off: the day's and the night's own — THE HOUSE, THE NIGHT)
+  const d = SHW.d, last = d.tracks.length - 1;
+  if (undAtEnd() || (SHW.ti === last && SHW.lt >= (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + uclTail().home))) return 'out';   // (the show's own going home: not undNightOn, which a page landed in the night still says while a check plays the show)
+  if (undInInt()) { const L = UND.d.int.seconds, T = L - UND.left; return T < VWA_INT.doorsShut * L / 900 ? 'int' : 'int-end'; }
+  if (undShowRunning() && !undAtTop()) return 'act';
+  return null;
+}
+function vwDoorsSet(open, snap) {
+  let moved = false;
+  for (const e of DOORS.list) { if (e.use || !/^Van Wezel stalls/.test(e.name)) continue;
+    const w = open ? 1 : 0; if (e.want !== w) { e.want = w; moved = true; }
+    if (snap && e.u !== w) { e.u = w; e.angle = w * DOORS.swing; for (const l of e.leaves) { l.rotation.y = -l.userData.s * e.angle; l.updateMatrixWorld(true); } moved = true; } }
+  if (moved) requestRender(); return moved;
+}
+function vwDoorsAuto(dt) {
+  const ph = vwDoorPhase(), T = ph !== null ? showT() : null;
+  const jump = VWD.T === null || Math.abs(T - VWD.T) > 5 + dt * 4;   // (a landing: the first frame with a show, or the show's clock jumped)
+  VWD.T = T;
+  if (ph === null) { VWD.phase = null; return false; }
+  const want = ph === 'int' || ph === 'out';
+  if (ph === VWD.phase && !jump) {                           // no change: only the held shut of an act's top (those coming down the aisles)
+    if (ph === 'act' && VWD.held > 0) { const A = vwAud, still = A && A.people.some(p => p.state === 'toSeat'); if (!still || (VWD.held += dt) > VWD.wait) { VWD.held = 0; return vwDoorsSet(false, false); } }
+    return false;
+  }
+  const was = VWD.phase; VWD.phase = ph; VWD.changes++; if (jump) VWD.snaps++;
+  VWD.log.push(`${was} → ${ph}${jump ? ' (landed)' : ''}`); if (VWD.log.length > 12) VWD.log.shift();
+  if (ph === 'act' && !jump && vwAud && vwAud.people.some(p => p.state === 'toSeat')) { VWD.held = 1e-3; return false; }   // the last ones down the aisles first
+  VWD.held = 0; return vwDoorsSet(want, jump);
+}
+function vwDoorsAutoState() {
+  const st = DOORS.list.filter(e => !e.use && /^Van Wezel stalls/.test(e.name));
+  return { phase: VWD.phase, held: +VWD.held.toFixed(1), changes: VWD.changes, landings: VWD.snaps, log: VWD.log.slice(), open: st.filter(e => e.u > 0.5).length, shut: st.filter(e => e.u <= 0.5).length, pairs: st.length };
+}
+// The check (the show and the doors put back after): a landing in Act One shuts them at once; the interval opens them; its last
+// minute shuts them; Act Two shut; the end open; a pair opened by hand mid-act stays open until the next change.
+function vwDoorsAutoCheck() {
+  if (!VW_NATIVE || !SHW.d || !UND.d) return { pass: true, skipped: 'not the Understudy' };
+  const st = DOORS.list.filter(e => !e.use && /^Van Wezel stalls/.test(e.name)), keep = st.map(e => [e.u, e.want]), was = { on: SHW.on, ti: SHW.ti, lt: SHW.lt, playing: SHW.playing, left: UND.left, ph: VWD.phase, T: VWD.T, held: VWD.held }, out = [], fails = [];
+  const one = (label, wantOpen) => { vwDoorsAuto(0); doorsTick(0); const o = st.filter(e => e.u > 0.5).length, ok = wantOpen ? o === st.length : o === 0; out.push(`${label}: ${o}/${st.length} open${ok ? '' : ' ✗'}`); if (!ok) fails.push(label); };
+  try {
+    if (!SHW.on) showStart(false); if (SHW.playing) showPause(true);
+    const t1 = SHW.d.tracks.findIndex(t => t.act === 1 && t.len > 20), t2 = SHW.d.tracks.findIndex(t => t.act === 2 && t.len > 20 && !t.hold);
+    VWD.T = null; showSeek(t1, 10); one('Act One, landed', false);
+    const e0 = st[0]; e0.want = 1; for (let k = 0; k < 40; k++) { vwDoorsAuto(0.05); doorsTick(0.05); } { const ok = e0.u === 1; out.push(`a pair opened by hand mid-act: ${ok ? 'stays open' : 'shut again ✗'}`); if (!ok) fails.push('manual'); }
+    const L = SHW.d.tracks.findIndex(t => t.act === 2) - 1; showSeek(L, SHW.d.tracks[L].len + SHW.d.tracks[L].post - 0.05); showAdvance(0.2);
+    if (undInInt()) { undInterval(UND.d.int.seconds - 30); VWD.T = null; one('the interval, landed', true); undInterval(UND.d.int.seconds - VWA_INT.doorsShut * UND.d.int.seconds / 900 - 2); VWD.T = showT(); vwDoorsAuto(0); for (let k = 0; k < 30; k++) doorsTick(0.05); one('the interval, its last minutes', false); }
+    else { out.push('the interval: not reached ✗'); fails.push('interval'); }
+    VWD.T = null; showSeek(t2, 5); one('Act Two, landed', false);
+    const last = SHW.d.tracks.length - 1; VWD.T = null; showSeek(last, SHW.d.tracks[last].len + (EXM.d && EXM.d.ti === last ? EXM.d.at - SHW.d.tracks[last].len : uclTail().home) + 2); one('the end, the house going home', true);
+  } catch (e) { fails.push('threw: ' + e.message); }
+  finally {
+    if (was.on) { showSeek(was.ti, was.lt); if (was.playing) showPause(false); } else showStop(false);
+    UND.left = was.left; st.forEach((e, i) => { [e.u, e.want] = keep[i]; e.angle = e.u * e.u * (3 - 2 * e.u) * DOORS.swing; for (const l of e.leaves) { l.rotation.y = -l.userData.s * e.angle; l.updateMatrixWorld(true); } });
+    VWD.T = was.T; VWD.phase = was.ph; VWD.held = was.held; requestRender();   // (as the evening had it: no landing after a check)
+  }
+  const r = { pass: !fails.length, fails, lines: out }; console.info(`vanWezel.doorsAuto.check: ${r.pass ? 'PASS' : 'FAIL'} — ${out.join('; ')}`); return r;
+}
 // THE APPLAUSE (Jack, 2026-10-25: "also add the apluase one", then "only add it during bows" and "just add the noise there
 // arms are fine"): a sound only, at the bows only — from 2-23's last note (its len) through the company filing off (the exit
 // music's at: tools/blocking/gen_seg8.py EXIT_AT) and VWA.clap.tail s on, rising over rise s and dying over fade. A crowd of
@@ -28242,39 +28396,62 @@ function vwAudCounter(A, act) {
 // pure function of the show's time (a seek lands in it, a pause
 // stops it), times the share of the house seated (an empty house is silent), the show's volume, and where the camera is
 // (full within near m of the house's middle, nothing past far, nothing west of the Midtown block).
-VWA.clap = { rise: 1.5, tail: 12, fade: 8, hands: 120, near: 14, loop: 8, close: 35, far: 75, centre: [77.0, -20.0], gain: 0.45 };   // hands: people heard, near of them loud; close…far: the camera's distance it fades over
+VWA.clap = { rise: 1.5, tail: 12, fade: 8, crowd: 240, near: 10, loop: 12, close: 35, far: 75, centre: [77.0, -20.0], gain: 0.45 };   // hands: people heard, near of them loud; close…far: the camera's distance it fades over
 const APL = { ctx: null, src: null, gain: null, buf: null, want: 0, level: 0, test: 0 };
 // The crowd: VWA.clap.hands people each clapping steadily (their own rate, a little loose), each clap a short burst of
 // noise rung through a band-pass at their own pitch (the "pop" of cupped or flat hands, 0.6–2.2 kHz) — a few near and loud,
 // the rest far and soft — then the whole softened over 4.5 kHz. (The first try, 700 bursts a second of near-white noise at
 // random times, was static: Jack, "sounds like static".)
-function vwApplauseBuffer(ctx) {
-  const C = VWA.clap, sr = ctx.sampleRate, N = Math.round(C.loop * sr), buf = ctx.createBuffer(2, N, sr), L = buf.getChannelData(0), R = buf.getChannelData(1), rnd = vwAudRng(VWA.seed + 7);
-  const len = Math.round(0.022 * sr), env = new Float32Array(len);
-  for (let h = 0; h < C.hands; h++) {
-    const near = h < C.near, amp = near ? 0.35 + 0.65 * rnd() : 0.05 + 0.18 * rnd(), pan = near ? rnd() : 0.25 + 0.5 * rnd();
-    const f0 = 600 + 1600 * rnd(), Q = 1.2 + 1.6 * rnd(), tau = (0.004 + 0.005 * rnd()) * sr;
-    for (let i = 0; i < len; i++) env[i] = Math.exp(-i / tau) * Math.min(1, i / 12);   // this person's clap's shape
-    const w = 2 * Math.PI * f0 / sr, al = Math.sin(w) / (2 * Q), a0 = 1 + al, b0 = al / a0, b2 = -al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0;   // RBJ band-pass, 0 dB at its peak
-    const rate = 3.0 + 2.2 * rnd(), period = sr / rate, n = Math.floor(N / period);   // claps a second; whole claps in the loop, so it loops without a seam
-    const per = N / n;
-    for (let c = 0; c < n; c++) {
-      const t0 = Math.floor((c + rnd() * 0.12) * per + h * 997) % N, ca = amp * (0.75 + 0.5 * rnd());
-      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-      for (let i = 0; i < len; i++) {
-        const x = (Math.random() * 2 - 1) * env[i];
-        const y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y;
-        const j = (t0 + i) % N, v = y * ca * 3;
-        L[j] += v * (1 - pan); R[j] += v * pan;
-      }
-    }
+// THE APPLAUSE, ROUND 2 (2026-12-21; Jack, watching: "the people sound like snare drums sometimes"). Measured offline (an
+// OfflineAudioContext-free render of the buffer, its 5 ms envelope and its spectrum): the first crowd was 14 loud near people
+// clapping almost metronomically (12 % jitter) with a 0.3 ms attack and nothing under 300 Hz — 5 distinct hard hits a second, a
+// crest factor of 13, no swell — and it was made in one frame (~150 ms: a hitch at the bows, and at every song's end in house 1
+// and Theatre 2, which use the same buffer). Now: VWA.clap.crowd people over a 12 s loop, each clap one of a bank of 48 shapes
+// (a band-passed burst at 0.9–2.6 kHz with a raised-cosine attack of 1.5–4 ms and a 5–13 ms decay, and a low "body" of cupped
+// hands at 220–450 Hz); each person's claps loose in time (±9 % a clap, their tempo drifting), their loudness swelling and
+// thinning on slow cycles that close over the loop (no seam), the whole house swelling and thinning together a little; nobody
+// much louder than the rest; levelled by RMS and soft-limited. Built a few people a frame (aplStep) from the show's start, never
+// in one frame; vwApplauseBuffer finishes it at once only if it is wanted before it is done.
+const APL_GEN = { buf: null, h: 0, bank: null, rnd: null, done: false, ms: 0 };
+function aplClap(sr, rnd) {                                   // one clap's shape (mono): the slap's band and the hands' body
+  const len = Math.round(0.045 * sr), y = new Float32Array(len), att = (0.0015 + 0.0025 * rnd()) * sr, tau = (0.005 + 0.008 * rnd()) * sr;
+  const f0 = 900 + 1700 * rnd(), Q = 0.7 + 0.7 * rnd(), w = 2 * Math.PI * f0 / sr, al = Math.sin(w) / (2 * Q), a0 = 1 + al, b0 = al / a0, b2 = -al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0;
+  const body = 0.15 + 0.3 * rnd(), kb = 1 - Math.exp(-2 * Math.PI * (220 + 230 * rnd()) / sr), tb = (0.008 + 0.006 * rnd()) * sr;
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0, l1 = 0, l2 = 0, h1 = 0, h2 = 0; const kh = 1 - Math.exp(-2 * Math.PI * (3200 + 900 * rnd()) / sr);
+  for (let i = 0; i < len; i++) {
+    const e = (i < att ? 0.5 - 0.5 * Math.cos(Math.PI * i / att) : Math.exp(-(i - att) / tau)), eb = (i < att ? 0.5 - 0.5 * Math.cos(Math.PI * i / att) : Math.exp(-(i - att) / tb));
+    const n = rnd() * 2 - 1, x = n * e, v = b0 * x + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = v;
+    l1 += kb * (n * eb - l1); l2 += kb * (l1 - l2); h1 += kh * (v - h1); h2 += kh * (h1 - h2);   // (the slap's top rolled off over ~3.5 kHz: bare, it hissed)
+    y[i] = h2 + body * l2 * 1.6;
   }
-  const k = 1 - Math.exp(-2 * Math.PI * 4500 / sr);         // the whole softened over 4.5 kHz (round the loop twice so its start has settled)
-  for (const ch of [L, R]) { let lp = 0; for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) { lp += k * (ch[i] - lp); if (pass) ch[i] = lp; } }
-  let peak = 0; for (let i = 0; i < N; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
-  const s = 0.9 / Math.max(peak, 1e-6); for (let i = 0; i < N; i++) { L[i] *= s; R[i] *= s; }
-  return buf;
+  return y;
 }
+function aplStep(budgetMs) {                                  // → the buffer when it is finished, else null (budgetMs: how long this call may take; Infinity: all of it)
+  const G = APL_GEN; if (G.done) return G.buf;
+  const t0 = performance.now(), C = VWA.clap, sr = 44100, N = Math.round(C.loop * sr);
+  if (!G.buf) { G.buf = new AudioBuffer({ numberOfChannels: 2, length: N, sampleRate: sr }); G.rnd = vwAudRng(VWA.seed + 7); G.bank = []; G.h = 0; G.ph = G.rnd() * 2 * Math.PI; }
+  const rnd = G.rnd, L = G.buf.getChannelData(0), R = G.buf.getChannelData(1);
+  while (G.bank.length < 48) { G.bank.push(aplClap(sr, rnd)); if (performance.now() - t0 > budgetMs) { G.ms += performance.now() - t0; return null; } }
+  for (; G.h < C.crowd; ) {
+    const h = G.h++, near = h < C.near, amp = near ? 0.32 + 0.28 * rnd() : 0.1 + 0.24 * rnd(), pan = near ? 0.1 + 0.8 * rnd() : 0.2 + 0.6 * rnd();
+    const shapes = [0, 1, 2].map(() => G.bank[Math.floor(rnd() * G.bank.length)]);
+    const rate = 2.4 + 2.2 * rnd(), drift = 0.06 * rnd(), kd = 1 + Math.floor(rnd() * 3), pd = rnd() * 2 * Math.PI;   // claps a second, and the tempo's slow wander (closing over the loop)
+    const ks = 1 + Math.floor(rnd() * 3), ps = rnd() * 2 * Math.PI, depth = 0.35 + 0.5 * rnd();   // her own swell
+    let t = rnd() / rate;
+    while (t < C.loop) {
+      const u = t / C.loop, g = amp * (1 - depth * (0.5 + 0.5 * Math.sin(2 * Math.PI * ks * u + ps))) * (0.8 + 0.2 * Math.sin(2 * Math.PI * u + G.ph)) * (0.8 + 0.4 * rnd());
+      const y = shapes[Math.floor(rnd() * 3)], i0 = Math.round(t * sr);
+      for (let i = 0; i < y.length; i++) { const j = (i0 + i) % N, v = y[i] * g; L[j] += v * (1 - pan); R[j] += v * pan; }
+      t += (1 + drift * Math.sin(2 * Math.PI * kd * u + pd)) * (1 + 0.09 * (rnd() + rnd() - 1) * 1.4) / rate;
+    }
+    if (performance.now() - t0 > budgetMs) { G.ms += performance.now() - t0; return null; }
+  }
+  let e = 0; for (let i = 0; i < N; i++) e += L[i] * L[i] + R[i] * R[i];
+  const s = 0.13 / Math.sqrt(e / (2 * N) || 1e-9);            // levelled by RMS, then a soft limit over 0.6 (no clap stands out as a crack)
+  for (const ch of [L, R]) for (let i = 0; i < N; i++) { const v = ch[i] * s, a = Math.abs(v); ch[i] = a < 0.6 ? v : Math.sign(v) * (0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35)); }
+  G.done = true; G.bank = null; G.ms += performance.now() - t0; return G.buf;
+}
+function vwApplauseBuffer() { return aplStep(Infinity); }
 // The bows' level now, 0…1, from the show's clock
 function vwApplauseLevel() {
   if (APL.test > 0) return 1;
@@ -28291,7 +28468,8 @@ function vwApplauseLevel() {
 function vwApplauseTick(dt) {
   if (APL.test > 0) APL.test = Math.max(0, APL.test - dt);
   const C = VWA.clap, level = APL.level = vwApplauseLevel();
-  if (level === 0 && APL.want === 0) return;                  // not the bows, and silent already: nothing to do
+  if (!APL_GEN.done && (SHW.on || (typeof MDA !== 'undefined' && MDA.snd))) aplStep(2);   // THE APPLAUSE, ROUND 2: made a few people a frame, ahead of its first need
+  if (level === 0 && APL.want === 0) return;                // not the bows, and silent already: nothing to do
   const A = vwAud, seated = A ? A.people.filter(p => p.state === 'seated').length / A.people.length : 0;
   const p = camera.position, d = Math.hypot(p.x - C.centre[0], p.z - C.centre[1]);
   const routed = SOP.on && !!sopShared() && (!APL.ctx || APL.ctx === SOP.ctx);   // THE SOUND OF THE PLACE: the graph does the distance
@@ -33420,7 +33598,7 @@ function sideOf(x, y, z) { return sideOfWhere(bldWhere(x, y, z)); }
 function sideViewEye(id) { const r = SIDES.remote[id]; if (r) return r.at()[0]; const v = VIEWS[id]; return v ? v[0] : null; }
 function sideOfView(id) { const r = SIDES.remote[id]; if (r) return r.side; const e = sideViewEye(id); return e ? sideOf(e[0], e[1], e[2]) : null; }
 // 12-hour clock for the card ("7:00 pm")
-function sideT12(m) { const mm = Math.round(urcMod(m)) % 1440; let h = Math.floor(mm / 60); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(mm % 60).padStart(2, '0')} ${ap}`; }
+function sideT12(m) { return clock12(Math.round(urcMod(m)) % 1440); }   // (THE TWELVE-HOUR CLOCK's)
 // where house h's show is now, in words (MIDTOWN.houses.at): "The Understudy · Act One, 'More Fog', 12 minutes in" / "… · house opens at 7:00 pm"
 function sideLineOf(h, t) {
   const a = hsAt(h, t); if (!a || !a.show) return '';
@@ -33742,6 +33920,8 @@ const CHECK_ALL = [
   ['house1', 'midtown', M => M.house1.check()], ['house1.day', 'midtown', M => M.house1.day.check()], ['house1.audience', 'midtown', M => M.house1.audience.check()],
   ['building', 'both', M => M.building.check()], ['sound', 'both', M => M.sound.check()], ['houses', 'both', M => M.houses.check()], ['portal', 'both', M => M.portal.check()],
   ['carolMorsani.backstage', 'both', M => M.carolMorsani.backstage.check()],   // (the Van Wezel side's: on the Midtown page it says it is not built there)
+  ['perf', 'both', M => M.perf.check()], ['show.light.flashCheck', 'vw', M => M.show.light.flashCheck()], ['vanWezel.doorsAuto', 'vw', M => M.vanWezel.doorsAuto.check()],   // (the watch-through fixes, 2026-12-21)
+  ['clock.check12', 'both', M => M.clock.check12({ async: false })],   // (the words on screen now; check12() alone also visits six moments of the day)
 ];
 function checkSideLoaded() { return SIDES.on ? SIDES.side : VW_NATIVE ? 'vw' : H1_NATIVE ? 'midtown' : null; }
 function checkVerdict(r) {
@@ -34242,7 +34422,7 @@ function h1Now() {
   if (H1E.hold) return `Places: the house is at half and waiting — press Play (or GO) to start ${PRODUCTION.name}`;
   if (H1E.perfC !== null && H1E.left !== null && SHW.hold) return `Intermission ${showFmt(H1E.left)} — ${SM.engaged ? "the prompt desk's GO starts Act Two" : H1E.left > 0 ? 'Act Two starts by itself; Play starts it now' : 'Act Two'}`;
   if (H1E.perfC === null && SHW.on && !SHW.playing && H1E.phase === 'after') return 'The show is over: the house lights are up';
-  if (H1E.perfC === null && SHW.on && !SHW.playing && H1E.phase === 'house') { const a = hsAt('h1'); return a.perf ? `The house is open: the curtain at ${a.perf.at}` : ''; }
+  if (H1E.perfC === null && SHW.on && !SHW.playing && H1E.phase === 'house') { const a = hsAt('h1'); return a.perf ? `The house is open: the curtain at ${clock12s(a.perf.at)}` : ''; }
   return '';
 }
 { const lxPanelTickH1 = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickH1(dt); let b = false; try { b = h1Tick(dt); } catch (e) { if (!H1E.failed) { H1E.failed = true; console.error("house 1: its evening failed —", e); } } return a || b; }; }
@@ -35741,7 +35921,7 @@ function mdaSound(dt) {
     S = MDA.snd = { ctx: new AudioContext({ latencyHint: 'playback' }), h: {}, made: false };
     S.out = S.ctx.createGain(); S.out.connect(S.ctx.destination);
     const B = typeof SOP !== 'undefined' && SOP.babble ? Promise.resolve(SOP.babble) : Promise.all([sopBabble(4, 8, 111, false, 0.08), sopBabble(22, 8, 222, true, 0.1)]).then(([few, many]) => ({ few, many }));
-    B.then(b => { S.buf = { few: b.few, many: b.many, apl: (typeof APL !== 'undefined' && APL.buf) || vwApplauseBuffer(new OfflineAudioContext(2, 1, 44100)) }; mdaSoundSources(S); }, e => console.info('midtown audiences: no crowd voices —', e && (e.message || e.name)));
+    B.then(b => { S.buf = { few: b.few, many: b.many, apl: vwApplauseBuffer() }; mdaSoundSources(S); }, e => console.info('midtown audiences: no crowd voices —', e && (e.message || e.name)));
   }
   if (S.ctx.state === 'suspended' && navigator.userActivation && navigator.userActivation.isActive) S.ctx.resume().catch(() => {});
   if (!S.made) return;
@@ -35766,6 +35946,7 @@ function mdaSoundSources(S) {
     const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; }, lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; lp.connect(S.out);
     const N = S.h[key] = { many: g(0), few: g(0), apl: g(0), lp, want: null };
     many.connect(N.many); few.connect(N.few); apl.connect(N.apl); N.many.connect(lp); N.few.connect(lp); N.apl.connect(lp);
+    { const cv = ctx.createConvolver(), wet = g(0.45); cv.normalize = false; cv.buffer = sopIR(ctx, key === 't2' ? 1.1 : 1.5); N.apl.connect(wet); wet.connect(cv); cv.connect(lp); N.rev = cv; }   // (THE APPLAUSE, ROUND 2: the clapping in its room — it went in dry, every clap a crack)
   }
   S.made = true;
 }
@@ -36255,12 +36436,18 @@ function sopClinks(sec, seed) {                               // glasses at the 
     const one = t => P.reduce((s, [m, g, tau]) => s + g * Math.sin(2 * Math.PI * f * m * t) * Math.exp(-t / tau), 0) * a;
     put(t0, one, 0.6, pan); if (rnd() < 0.35) put(t0 + 0.07 + 0.05 * rnd(), one, 0.6, pan);
   }
-  for (let k = 0; k < 9; k++) {                              // someone walking: 4–8 steps 0.5–0.6 s apart, a heel's click and a soft thud
-    let t = rnd() * sec; const n = 4 + Math.floor(rnd() * 5), gap = 0.5 + 0.1 * rnd(), a = 0.08 + 0.1 * rnd(), pan0 = rnd() * 1.6 - 0.8, dp = (rnd() - 0.5) * 0.3;
+  // someone walking: 4–8 steps 0.5–0.65 s apart, each a heel then a toe on carpeted stone — a soft scuff (noise under ~1.8 kHz,
+  // a 4 ms rise) over a dull low knock. (THE APPLAUSE, ROUND 2: it was a high-passed click with no rise over a 95 Hz thump —
+  // a snare and a kick drum, ~2 hard hits a second, steady: "the people sound like snare drums")
+  for (let k = 0; k < 9; k++) {
+    let t = rnd() * sec; const n = 4 + Math.floor(rnd() * 5), gap = 0.5 + 0.15 * rnd(), a = 0.045 + 0.05 * rnd(), pan0 = rnd() * 1.6 - 0.8, dp = (rnd() - 0.5) * 0.3, fk = 70 + 40 * rnd(), kl = 1 - Math.exp(-2 * Math.PI * (1200 + 600 * rnd()) / sr);
     for (let s = 0; s < n; s++) {
-      let hp = 0, prev = 0; const pan = THREE.MathUtils.clamp(pan0 + dp * s, -0.9, 0.9);
-      put(t, tt => { const w = rnd() * 2 - 1; hp = 0.6 * (hp + w - prev); prev = w; return a * (0.7 * hp * Math.exp(-tt / 0.012) + 0.8 * Math.sin(2 * Math.PI * 95 * tt) * Math.exp(-tt / 0.03)); }, 0.12, pan);
-      t += gap * (0.95 + 0.1 * rnd());
+      const pan = THREE.MathUtils.clamp(pan0 + dp * s, -0.9, 0.9), sa = a * (0.7 + 0.5 * rnd());
+      for (const [dt0, part] of [[0, 1], [0.06 + 0.04 * rnd(), 0.55]]) {
+        let l1 = 0, l2 = 0;
+        put(t + dt0, tt => { const rise = Math.min(1, tt / 0.004), w = rnd() * 2 - 1; l1 += kl * (w - l1); l2 += kl * (l1 - l2); return sa * part * rise * (1.6 * l2 * Math.exp(-tt / 0.02) + 0.35 * Math.sin(2 * Math.PI * fk * tt) * Math.exp(-tt / 0.025)); }, 0.1, pan);
+      }
+      t += gap * (0.92 + 0.16 * rnd());
     }
   }
   return b;
@@ -37122,7 +37309,7 @@ function t2State() {
     clock: urcClock(ph.gm), curtain: ph.C !== null ? urcClock(ph.C) : null, offMin: +T2S.off.toFixed(3), sharedOffMin: +t2SharedOff().toFixed(3),
     where: BLD.where, heard: +bldLevel('t2').toFixed(2), audio: { here: T2A.here ?? null, of: T2A.of ?? t2Sources(T2S.d).filter(x => x[1]).length, overlay: T2A.ovKey || null, item: T2A.item, note: T2A.note, playing: !!(T2A.el && !T2A.el.paused) } };
 }
-function t2StateLine() { const s = t2State(); if (!s.ok) return s.why; return `${s.clock} — ${s.state}${s.item ? `, ${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}${s.curtain ? ` (curtain ${s.curtain})` : ''}`; }
+function t2StateLine() { const s = t2State(); if (!s.ok) return s.why; return `${clock12s(s.clock)} — ${s.state}${s.item ? `, ${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}${s.curtain ? ` (curtain ${clock12s(s.curtain)})` : ''}`; }
 // ---- THE PANEL: the transport and the running order, shown while the camera is in Theatre 2 (or opened by the header button)
 function t2NoteSet(s) {
   if (!T2S.note) { const n = T2S.note = document.createElement('div'); n.id = 't2-note'; n.style.cssText = 'position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font:12px var(--mono);color:var(--fg);background:rgba(13,12,15,.82);border:1px solid var(--line);padding:6px 12px;border-radius:4px;pointer-events:none'; document.getElementById('stage').appendChild(n); }
@@ -37169,12 +37356,12 @@ function t2UI(force) {
   const now = performance.now(); if (!force && now - T2S.uiAt < 250) return; T2S.uiAt = now;
   const s = t2State(), ph = T2S.perf;
   const tm = ph && ph.C !== null ? t2Times(ph.C) : null;
-  el.querySelector('.st').textContent = !s.ok ? s.why : `${s.clock}  ${s.state === 'holding at places' ? 'At places: Play starts the show' : s.phase === 'house' ? `The house is open — curtain ${s.curtain}` : s.phase === 'after' ? 'After the show: the house lights are up' : s.phase === 'dark' ? `Dark${s.curtain ? ` — the house opens at ${tm.houseOpen} (curtain ${s.curtain})` : ' until tomorrow'}` : `${s.state === 'paused' ? 'Paused' : 'Playing'}: ${s.item ? `${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}`}${s.loaded ? '' : '\nLoading…'}`;
+  el.querySelector('.st').textContent = !s.ok ? s.why : `${clock12s(s.clock)}  ${s.state === 'holding at places' ? 'At places: Play starts the show' : s.phase === 'house' ? `The house is open — curtain ${clock12s(s.curtain)}` : s.phase === 'after' ? 'After the show: the house lights are up' : s.phase === 'dark' ? `Dark${s.curtain ? ` — the house opens at ${clock12s(tm.houseOpen)} (curtain ${clock12s(s.curtain)})` : ' until tomorrow'}` : `${s.state === 'paused' ? 'Paused' : 'Playing'}: ${s.item ? `${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}`}${s.loaded ? '' : '\nLoading…'}`;
   el.querySelector('.bk').hidden = Math.abs(s.offMin - s.sharedOffMin) < 0.5 || s.state === 'holding at places';
   el.querySelector('.pa').disabled = s.state !== 'playing';
   const sc = el.querySelector('.sc'); if (!T2S.drag) sc.value = String(s.phase === 'show' ? Math.max(0, s.t) : s.phase === 'house' ? 0 : s.len);
   const cur = s.item ? s.item.i : -1; for (const b of el.querySelectorAll('.ro button')) b.setAttribute('aria-current', String(+b.dataset.i === cur));
-  el.querySelector('.nt').textContent = `${s.set}. Recordings: ${s.audio.here ?? '…'} of ${s.audio.of}${s.audio.note ? ` · ${s.audio.note}` : ''}. Performances ${urcClock(T2_DAY.curtain)} daily, ${urcClock(T2_DAY.matinee)} Saturday and Sunday.`;
+  el.querySelector('.nt').textContent = `${s.set}. Recordings: ${s.audio.here ?? '…'} of ${s.audio.of}${s.audio.note ? ` · ${s.audio.note}` : ''}. Performances ${clock12(T2_DAY.curtain)} daily, ${clock12(T2_DAY.matinee)} Saturday and Sunday.`;
 }
 // ---- THE CHECK: the file well formed, every cue's target in the set (or the stand-in), the items contiguous, the stage at 20
 // random seconds the same seeked as played to, and the clock's landing rule
@@ -40479,6 +40666,7 @@ new ResizeObserver(resize).observe(canvas.parentElement); resize();
      same picture: a pane's two faces are one surface, an additive sum has no order). Scanned now and then. */
 const PERF = { auto: true, lite: 0, ema: 1 / 60, hi: 0, lo: 0, saved: [0, 0, 0], tau: 60, meas: null, last: -1e9, frames: 0, acc: 0, fps: 0, drawn: 0, scan: 2, el: null, steps: 0, t: 0 };
 const PERF_SLOW = 1 / 40, PERF_NAMES = ['full', 'lite', 'lighter'];
+const PERF_CAP = 0.05, PERF_HOLD = 20, PERF_DOWN = 4, PERF_UP = 15, PERF_BAR = 120;   // THE STEADY GOVERNOR (perfTick)
 function perfApply() {
   const L = PERF.lite;
   LIFE_FACE.near = L >= 1 ? 9 : 14; LIFE_HAND.near = L >= 1 ? 9 : 16;
@@ -40495,7 +40683,7 @@ function perfStep(n, why) {
 }
 function perfSinglePass() {
   const thin = g => { if (!g.boundingBox) g.computeBoundingBox(); const s = g.boundingBox.getSize(perfV); return Math.min(s.x, s.y, s.z) < 0.02 * Math.max(s.x, s.y, s.z) + 0.005; };
-  scene.traverseVisible(o => { if (!o.isMesh || !o.geometry) return; for (const m of [].concat(o.material)) {
+  scene.traverse(o => { if (!o.isMesh || !o.geometry) return; for (const m of [].concat(o.material)) {   // (every mesh, hidden ones too: a hidden one was warmed two-pass and flagged when it first showed — a new program in that frame, the goal light's beam at Stage Fright: THE KIT'S REHEARSAL's round)
     if (!m || !m.transparent || m.side !== THREE.DoubleSide || m.forceSinglePass) continue;
     if (m.blending === THREE.AdditiveBlending || /glass|pane|window/i.test(m.name + ' ' + o.name) || thin(o.geometry)) m.forceSinglePass = true; } });
 }
@@ -40522,15 +40710,19 @@ function perfWarm() {
   // that was for the unpatched material, and the patched one compiled in the frame it was first seen: the Van Wezel's lobby
   // dressing, 0.9 s, going to the Van Wezel. The scans run first now, and a material's own program key (customProgramCacheKey: a
   // patch's mark) is in the warm-up's, so a material patched since is warmed again; not its version, which some bump every frame)
+  if (VW_NATIVE && !UKIT_REH.done) ukitRehearse();             // THE KIT'S REHEARSAL (below): every hand prop's materials in the scene, hidden, before the first is held
   wlPatchScene(); if (typeof jtlPatchScene === 'function') jtlPatchScene();
   // (and ONE PASS FOR SEE-THROUGH TWO-SIDED SURFACES first: a material flagged forceSinglePass after it was warmed is a new
   // program — the Van Wezel's lobby glass and glows, 0.9 s on the first visit. Its side and the flag are in the key)
   perfSinglePass();
   if (VW_NATIVE && UAIR.d && !UAIR.light && LX.group) undAirBuild();   // (the air's passes, built at the first Play: built hidden now)
+  if (VW_NATIVE && UAIR.d && UAIR.light && LX.group && !UAIR.fxPre) { UAIR.fxPre = true; try {   // (the pyro's sparks, the confetti, the flame jets, the snow, the lasers and the cannons, made at their first use — 2-04's first pyro compiled two programs in the frame, every evening, and a landing in The Duel the lasers': made here, hidden, and warmed with the rest; THE KIT'S REHEARSAL's round)
+    undPyroConf({ pyro: 0, conf: 0 }); if (UAIR.pyro) UAIR.pyro.visible = false; if (UAIR.conf) UAIR.conf.visible = false;
+    if (UAIR.d.pyro && UAIR.d.pyro.length && UAIR.q > 0) { undFxDraw({ flame: { s0: -9, s1: -9, on: 0, k: 0, f: 0 }, snow: 0.02, laser: 0.02, cannon: 0, fog: 0 }, [1, 1, 1], 2); undFxOff(); } } catch (e) { console.info('perfWarm: the effects not made ahead —', e && e.message); } }
   const inLx = new Set(); if (LX.group) LX.group.traverse(o => inLx.add(o));
   scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
     for (const m of [].concat(o.material)) { if (!m) continue; add(o, m, lit, '');
-      if (inLx.has(o)) { add(o, m, alb, 'L'); continue; }   // (the rig's pools draw into the linear light target, its beams and air into the frame)
+      if (inLx.has(o)) { add(o, m, alb, 'L'); if (m.isShaderMaterial && !m.lights) { add(o, m, pl, 's'); add(o, m, pa, 'S'); } continue; }   // (THE AIR'S GATE's round: the air's sources, a lightless shader in the rig's group, are drawn lightless into the linear target too)   // (the rig's pools draw into the linear light target, its beams and air into the frame)
       if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a');
       else if (!o.isMesh || m.isShaderMaterial) add(o, m, alb, 'p');
       if (m.isShaderMaterial && !m.lights) { add(o, m, pl, 's'); add(o, m, pa, 'S'); } } });   // (a shader of its own may be drawn in a pass of its own, with no lights: the air's sources)   // (the load pass: a sprite, points, a line or a shader of its own is drawn by the pools' depth pass in its OWN material into the linear target — the stage's worklight heads, the house's snow: 9 programs, 0.7 s the first time the Van Wezel was seen)
@@ -40583,6 +40775,7 @@ function perfUI() {
 }
 function perfTick(dt, drew) {
   PERF.t += dt; PERF.frames++; PERF.acc += dt; if (drew) PERF.drawn++;
+  if (UAIR.liteK !== PERF.lite) { const k = UAIR.liteK ?? PERF.lite; UAIR.liteK = PERF.lite > k ? Math.min(PERF.lite, k + dt * 0.5) : Math.max(PERF.lite, k - dt * 0.5); requestRender(); }   // THE STEADY GOVERNOR's cross-fade: 2 s a step
   if (window.MIDTOWN && !window.MIDTOWN.perf) window.MIDTOWN.perf = PERF_API;
   if (PERF.acc >= 0.5) { PERF.fps = PERF.drawn / PERF.acc; PERF.frames0 = PERF.frames; perfUI(); PERF.frames = PERF.drawn = 0; PERF.acc = 0; }
   if (goPending) { goWaited += dt; requestRender(); if (PERF.scan > 2) PERF.scan = 2; if (perfWarmReady() || goWaited > 60) { const id = goPending; go(id, true); perfUI(); } }   // (THE EARLY BOOTH)
@@ -40592,14 +40785,48 @@ function perfTick(dt, drew) {
     while (q.length && performance.now() - t0 < budget) { const t = q.shift(); if (!renderer.properties.get(t).__webglInit) { try { renderer.initTexture(t); } catch (e) {} } }
     PERF_WARM.texN = (PERF_WARM.texN || 0) + 1; }
   if (!drew) { PERF.hi = PERF.lo = 0; return; }              // an idle page draws nothing: no verdict
-  PERF.ema += (Math.min(dt, 0.1) - PERF.ema) * 0.06;
+  perfGovern(dt);
+}
+function perfGovern(dt) {
+  // THE STEADY GOVERNOR (2026-12-21; Jack, watching: "sometimes it lags bad and the lights start to flash randomly"). The step
+  // went down after 3 s over the line and back up after 6 s under it, at once, so a borderline evening (or another program on
+  // the machine stalling a few frames) flipped the glow, the gloss and the shadows off and on every ~10 s — a flash each way.
+  // Now: one stall counts as a slow frame, not as ten (the mean takes a frame at most PERF_CAP); after any change nothing more
+  // for PERF_HOLD s; down after PERF_DOWN s over the line, up only after PERF_UP s with the predicted frame under 70 % of it; a
+  // step up that fails within a minute bars the next for PERF_BAR × its count; and the extras cross-fade (UAIR.liteK, ~2 s).
+  PERF.ema += (Math.min(dt, PERF_CAP) - PERF.ema) * 0.06;
   for (let i = 1; i < 3; i++) PERF.saved[i] *= Math.exp(-dt / PERF.tau);
   if (PERF.meas && (PERF.meas.t += dt) > 2) { PERF.saved[PERF.meas.step] = Math.max(0.002, PERF.meas.from - PERF.ema); PERF.meas = null; }
-  if (!PERF.auto || PERF.meas) return;
-  if (PERF.ema > PERF_SLOW && PERF.lite < 2) { if ((PERF.hi += dt) > 3) perfStep(PERF.lite + 1, `${(1 / PERF.ema).toFixed(0)} fps`); } else PERF.hi = 0;
-  if (PERF.lite > 0 && PERF.ema + PERF.saved[PERF.lite] < PERF_SLOW * 0.85) { if ((PERF.lo += dt) > 6) perfStep(PERF.lite - 1, 'headroom'); } else PERF.lo = 0;
+  if (!PERF.auto || PERF.meas || PERF.t - PERF.last < PERF_HOLD) return;
+  if (PERF.ema > PERF_SLOW && PERF.lite < 2) { if ((PERF.hi += dt) > PERF_DOWN) { if (PERF.upAt !== undefined && PERF.t - PERF.upAt < 60) { PERF.fails = (PERF.fails || 0) + 1; PERF.barUntil = PERF.t + PERF_BAR * PERF.fails; } perfStep(PERF.lite + 1, `${(1 / PERF.ema).toFixed(0)} fps`); } } else PERF.hi = 0;
+  if (PERF.lite > 0 && !(PERF.t < (PERF.barUntil || 0)) && PERF.ema + PERF.saved[PERF.lite] < PERF_SLOW * 0.7) { if ((PERF.lo += dt) > PERF_UP) { PERF.upAt = PERF.t; perfStep(PERF.lite - 1, 'headroom'); } } else PERF.lo = 0;
 }
-const PERF_API = { get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft(), marks: BOOT.marks }, warm: perfWarmReady() }; },
+// THE STEADY GOVERNOR's check (pure: PERF is put back): 3 minutes of frames — a steady 20 ms with a stall of 150–400 ms one frame in
+// twelve (another program on the machine), then 3 minutes hovering either side of the 40 fps line (24–27 ms) — through perfTick's
+// own verdict, its warm-up and readout left out. The step may change at most once per PERF_HOLD s, never back within it, and the
+// stalls alone may not step it at all.
+function perfCheck() {
+  const keep = JSON.stringify(PERF), keepL = UAIR.liteK, fails = [], lines = [];
+  const run = (label, sec, dtOf) => {
+    Object.assign(PERF, { auto: true, lite: 0, ema: 1 / 60, hi: 0, lo: 0, saved: [0, 0, 0], tau: 60, meas: null, last: -1e9, t: 0, upAt: undefined, fails: 0, barUntil: 0, steps: 0 });
+    const ch = []; let t = 0, i = 0, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let prev = 0;
+    while (t < sec) { const dt = dtOf(i++, rnd); t += dt; PERF.t += dt; perfGovern(dt); if (PERF.lite !== prev) { ch.push([+t.toFixed(1), prev, PERF.lite]); prev = PERF.lite; } }
+    let minGap = Infinity; for (let k = 1; k < ch.length; k++) minGap = Math.min(minGap, ch[k][0] - ch[k - 1][0]);
+    lines.push(`${label}: ${ch.length} change${ch.length === 1 ? '' : 's'}${ch.length ? ' ' + ch.map(c => `${c[1]}→${c[2]} at ${c[0]} s`).join(', ') : ''}`);
+    return { ch, minGap };
+  };
+  try {
+    const a = run('steady 20 ms frames with 150–400 ms stalls (1 in 12)', 180, (i, r) => i % 12 === 5 ? 0.15 + 0.25 * r() : 0.02);
+    if (a.ch.length) fails.push('stalls alone stepped it');
+    const b = run('hovering at the 40 fps line (24–27 ms)', 180, (i, r) => 0.024 + 0.003 * r() + (i % 12 === 5 ? 0.2 : 0));
+    if (b.minGap < PERF_HOLD) fails.push(`two changes ${b.minGap.toFixed(1)} s apart (hold ${PERF_HOLD} s)`);
+    if (b.ch.length > 2) fails.push(`${b.ch.length} changes in 3 minutes`);
+    const c = run('slow (45 ms)', 60, () => 0.045); if (c.ch.length < 1) fails.push('a slow page never stepped down');
+  } finally { Object.assign(PERF, JSON.parse(keep)); UAIR.liteK = keepL; perfApply(); }
+  const r = { pass: !fails.length, fails, lines }; console.info(`perf.check: ${r.pass ? 'PASS' : 'FAIL ' + fails.join('; ')} — ${lines.join('; ')}`); return r;
+}
+const PERF_API = { check: perfCheck, get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft(), marks: BOOT.marks }, warm: perfWarmReady() }; },
   auto: on => { PERF.auto = on === undefined ? !PERF.auto : !!on; if (!PERF.auto) perfUI(); return PERF.auto; }, step: n => { PERF.auto = false; return perfStep(n, 'by hand'); } };
 
 /* ---------------------------------------------------------------- THE START-UP (2026-12-21, the load pass; the owner: "Make the page
