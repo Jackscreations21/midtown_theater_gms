@@ -181,6 +181,9 @@
   compiled off the frame), THE APPLAUSE, ROUND 2 (a crowd, built a few people a frame; the foyer's footsteps softened), THE
   DOORS BY THE SHOW (the Van Wezel's stalls doors shut for each act, open for the interval and the end; MIDTOWN.vanWezel.
   doorsAuto), THE TWELVE-HOUR CLOCK (clock12: every clock time shown as "7:30 pm"; MIDTOWN.clock.check12()).
+  THE NIGHT RESET (2026-12-22; Jack: "make it so they do reset the stage as soon as all the audiance is gone"; beside UND_RESET):
+  the reset runs the same night, the moment the last of the audience is out of the auditorium (undAudInHall; a cap), the crew's
+  night after it, the morning a check only; MIDTOWN.vanWezel.day.nightReset, .nightCheck().
 -->
 <!-- THE START-UP (the second load pass): the three halls' models, which every page needs first, asked for while this 3.5 MB page
      is still being read (the module asked for them only when it ran, ~1.2 s in); its own loads find them in flight or in the
@@ -26971,7 +26974,7 @@ function undNightResetSnap(m) {
   const N = undNightReset(); if (!N) return;
   const d = N.r0 + UND_NRESET.snap - UDAY.am; if (Math.abs(d) > 1e-3) undDayJump(m + d);
 }
-function undNightResetGuess() { return UDAY.goneKeep ? Math.max(UDAY.goneKeep.g, UDAY.nrReady || 0) + UND_NRESET.ready : 4; }   // (a guess for the lists: the last night seen, else the usual: the crew ready ~4 min in)
+function undNightResetGuess() { return UDAY.goneKeep ? Math.max(UDAY.goneKeep.g, UDAY.nrReady || 0) + UND_NRESET.ready : 3; }   // (a guess for the lists: the last night seen, else the usual: the house empty ~3 min into the night)
 // the crew's night pushed past the reset: the reset's deck crew to their spots first, every crew task after its end (the order kept);
 // the stage manager's last look after it; home no sooner than after the last task
 function undNightResetPush(c, P) {
@@ -27057,13 +27060,13 @@ async function undNightResetCheck() {
     // 6. a practice: no audience, the reset as soon as the crew are at their spots
     UDAY.practice = true; land(0.02); { const Q = undNightReset(); rows.push({ row: 'a practice', goneAm: UDAY.goneAm, r0: Q && +Q.r0.toFixed(3) }); if (!Q || UDAY.goneAm !== 0) fails.push('a practice did not reset at once'); } UDAY.practice = false;
     // 7. the next morning: the stage set, the crew check it (no reset)
-    undDayJump(1440 + C - (R.from - 3)); { const W = undScenWant(); rows.push({ row: 'the next morning', clock: urcClock(urcMod(urcGame())), dirty: !!USC.dirty, state: W.s, check: !!W.check }); if (USC.dirty || W.s === 'intermission') fails.push('the next morning resets the stage again'); }
+    undDayJump(1440 + C - (R.from - 3)); { const W = undScenWant(); rows.push({ row: 'the next morning', clock: clock12(urcMod(urcGame())), dirty: !!USC.dirty, state: W.s, check: !!W.check }); if (USC.dirty || W.s === 'intermission') fails.push('the next morning resets the stage again'); }
     // 8. a dark night (before the opening): nothing
     { const r = urcReal(), d = opDark('vw', r - 86400000 * 30); if (d) { undDayJump(-30 * 1440 + n0() + 5); const W = undScenWant(); rows.push({ row: 'a dark night', dark: !!UDAY.dark, phase: UDAY.phase, state: W.s }); if (!UDAY.dark || W.s === 'intermission' || undNightReset()) fails.push('a dark night reset the stage'); } else rows.push({ row: 'a dark night', skipped: 'no dark day 30 days back' }); }
     // 9. a Saturday: the matinee's reset between the shows, done before the evening's street doors
     { const now = new Date(urcReal()), toSat = (6 - now.getDay() + 7) % 7 || 7, SL = undPerfList(6);
       if (SL.length > 1) { const base = toSat * 1440; undDayJump(base + SL[0] + undShowEndM() + 0.02); play(UND_NRESET.cap + 0.1); const S = undNightReset(), doors = SL[1] - DOORS_OPEN, end = S ? SL[0] + undShowEndM() + S.r1 : null;
-        rows.push({ row: 'Saturday: the matinee reset before the evening doors', between: undBetween(), r0: S && urcClock(SL[0] + undShowEndM() + S.r0), done: end && urcClock(end), doors: urcClock(doors), marginMin: end && +(doors - end).toFixed(1), worstMarginMin: +(doors - (SL[0] + undShowEndM() + UND_NRESET.cap + R.from - R.to)).toFixed(1) });
+        rows.push({ row: 'Saturday: the matinee reset before the evening doors', between: undBetween(), r0: S && clock12(SL[0] + undShowEndM() + S.r0), done: end && clock12(end), doors: clock12(doors), marginMin: end && +(doors - end).toFixed(1), worstMarginMin: +(doors - (SL[0] + undShowEndM() + UND_NRESET.cap + R.from - R.to)).toFixed(1) });
         if (!S || !undBetween() || !(end < doors)) fails.push('the matinee reset is not done before the evening doors');
         undDayJump(base + SL[1] - (R.from - 3)); const W = undScenWant(); rows.push({ row: 'Saturday: the evening\'s afternoon', dirty: !!USC.dirty, state: W.s }); if (USC.dirty || W.s === 'intermission') fails.push('the evening resets the stage again'); } }
     await yieldF();
