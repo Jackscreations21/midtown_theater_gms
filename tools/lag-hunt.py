@@ -38,11 +38,12 @@ INIT = r"""
   for (const k of ['info', 'warn', 'error']) { const f = console[k]; console[k] = function () { try { L.logs.push([performance.now(), k, String(arguments[0]).slice(0, 140)]); } catch (e) {} return f.apply(this, arguments); }; }
   const tick = () => { const now = performance.now();
     if (L.on) { const dt = now - L.last; L.dts.push(+dt.toFixed(1)); L.frames++;
-      const hp = performance.memory ? performance.memory.usedJSHeapSize : 0, gc = L.heap && hp < L.heap - 4e6 ? Math.round((L.heap - hp) / 1e6) : 0; L.heap = hp;
+      const hp = L.frames % 30 === 0 && performance.memory ? performance.memory.usedJSHeapSize : 0, gc = hp && L.heap && hp < L.heap - 4e6 ? Math.round((L.heap - hp) / 1e6) : 0; if (hp) L.heap = hp;   // (the heap read is not free: every 30th frame)
+      let np = []; try { const P = MIDTOWN.renderer.info.programs; if (L.np !== undefined && P.length > L.np) np = P.slice(L.np).map(p => p.name + ':' + String(p.cacheKey).slice(0, 40) + '…' + String(p.cacheKey).slice(-60)); L.np = P.length; } catch (e) {}
       if (dt > 33) {
         const a = L.last, inW = x => x[0] > a && x[0] <= now;
         L.slow.push({ t: Math.round(now), i: L.dts.length - 1, dt: Math.round(dt), gl: Object.fromEntries(Object.entries(G).map(([k, v]) => [k, [v[0], Math.round(v[1])]])),
-          res: L.res.filter(inW).map(x => x[1]).slice(0, 6), log: L.logs.filter(inW).map(x => x[2]).slice(0, 4), mark: L.marks.filter(inW).map(x => x[1]), gcMB: gc,
+          res: L.res.filter(inW).map(x => x[1]).slice(0, 6), log: L.logs.filter(inW).map(x => x[2]).slice(0, 4), mark: L.marks.filter(inW).map(x => x[1]), gcMB: gc, progs: np.slice(0, 6), nprogs: np.length,
           where: (() => { try { return MIDTOWN.building.where || null; } catch (e) { return null; } })() });
       }
     }
@@ -77,7 +78,7 @@ SCEN = {
 def run(a):
     sc = SCEN[a.scen]; secs = a.secs or sc['secs']
     url = f'http://127.0.0.1:{LT.SPORT}/midtown.html' + sc['q']
-    pd = os.path.join(ROOT, '.claude', 'lt-profiles', f'lag{os.getpid()}'); os.makedirs(pd, exist_ok=True)
+    pd = os.path.join(ROOT, '.claude', 'lt-profiles', f'lag{os.getpid()}-{a.scen}-{int(time.time())}'); os.makedirs(pd, exist_ok=True)
     proc = subprocess.Popen([PL.CHROME, '--headless=new', f'--remote-debugging-port={LT.CPORT}', f'--user-data-dir={pd}', '--use-angle=d3d11', '--enable-gpu',
         '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--window-size=1600,900', '--no-first-run',
         '--no-default-browser-check', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
@@ -190,7 +191,7 @@ def main():
             with open(os.path.join(ROOT, '.claude', 'loadtime', 'lag.jsonl'), 'a') as f: f.write(json.dumps(res) + '\n')
             print(json.dumps({k: res[k] for k in ('tag', 'scen', 'frames', 'med', 'p95', 'over33', 'over100', 'worst', 'hitches', 'busy', 'hitchMs')}), flush=True)
             for h in sorted(res['slow'], key=lambda f: -f['dt'])[:12]:
-                print('   ', json.dumps({k: h[k] for k in ('t', 'dt', 'gl', 'res', 'log', 'mark', 'gcMB', 'where', 'cpu') if h.get(k)})[:400], flush=True)
+                print('   ', json.dumps({k: h[k] for k in ('t', 'dt', 'gl', 'res', 'log', 'mark', 'gcMB', 'where', 'cpu', 'nprogs', 'progs') if h.get(k)})[:400], flush=True)
     finally:
         srv.shutdown()
 

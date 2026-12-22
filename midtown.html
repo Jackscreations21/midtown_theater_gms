@@ -46179,7 +46179,12 @@ function perfWarm() {
     else if (o.isSprite) p = new THREE.Sprite(m);   // (the load pass: sprites were left out — the stage's worklight heads, ~0.7 s the first time the Van Wezel was seen)
     else if (o.isPoints) p = new THREE.Points(o.geometry, m); else if (o.isLine) p = new THREE.LineSegments(o.geometry, m); else p = new THREE.Mesh(o.geometry, m);
     p.receiveShadow = o.receiveShadow; p.frustumCulled = false; return p; };
-  const add = (o, m, into, tag) => { const g = o.geometry, key = m.uuid + '.' + m.customProgramCacheKey() + m.side + (m.forceSinglePass ? 'f' : '') + tag + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'I' : 'i') : 'm') + (g.attributes.color ? g.attributes.color.itemSize : 0) + (g.attributes.tangent ? 't' : '') + (g.morphAttributes.position ? 'p' : '') + (o.receiveShadow ? 'r' : '');
+  // (THE LAG HUNT, 2026-12-22: a material's customProgramCacheKey() is, by default and in several patches, its onBeforeCompile's
+  // SOURCE TEXT — every material of every mesh, every pass: 0.2 s of a frame every 10 s, 1.4 s of Theatre 2's arrival. Kept per
+  // material while its two functions are the same ones: a patch replaces them, and its key is read again)
+  const PK = PERF_WARM.pk || (PERF_WARM.pk = new WeakMap()), cpk = m => { const f = m.customProgramCacheKey, b = m.onBeforeCompile; let e = PK.get(m);
+    if (!e || e.f !== f || e.b !== b) PK.set(m, e = { f, b, k: m.customProgramCacheKey() }); return e.k; };
+  const add = (o, m, into, tag) => { const g = o.geometry, key = m.uuid + '.' + cpk(m) + m.side + (m.forceSinglePass ? 'f' : '') + tag + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'I' : 'i') : 'm') + (g.attributes.color ? g.attributes.color.itemSize : 0) + (g.attributes.tangent ? 't' : '') + (g.morphAttributes.position ? 'p' : '') + (o.receiveShadow ? 'r' : '');
     if (seen.has(key)) return; seen.add(key); into.add(proxy(o, m)); };
   let meshes = 0;
   // (the load pass: THE WORKLIGHTS' scan patches a lit material once a second after it is made — a program compiled here before
@@ -46202,7 +46207,7 @@ function perfWarm() {
       if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a');
       else if (!o.isMesh || m.isShaderMaterial) add(o, m, alb, 'p');
       if (m.isShaderMaterial && !m.lights) { add(o, m, pl, 's'); add(o, m, pa, 'S'); } } });   // (a shader of its own may be drawn in a pass of its own, with no lights: the air's sources)   // (the load pass: a sprite, points, a line or a shader of its own is drawn by the pools' depth pass in its OWN material into the linear target — the stage's worklight heads, the house's snow: 9 programs, 0.7 s the first time the Van Wezel was seen)
-  PERF_WARM.meshes = meshes;
+  PERF_WARM.meshes = meshes; PERF_WARM.scanMs = +(performance.now() - t0).toFixed(1);   // (the scan's own cost: THE LAG HUNT)
   // THE TEXTURES (the booth pass, 2026-12-20): a texture is sent to the GPU the first time something drawn uses it — stepping into
   // the Van Wezel's booth sent 175 at once (its own gear, and everything the window and the show cameras see: ~1.8 s in two
   // frames). Every texture not yet sent is queued here and sent a few a frame by perfTick (PERF_WARM.texQ, ≤ ~3 ms a frame).
@@ -46302,7 +46307,7 @@ function perfCheck() {
   } finally { Object.assign(PERF, JSON.parse(keep)); UAIR.liteK = keepL; perfApply(); }
   const r = { pass: !fails.length, fails, lines }; console.info(`perf.check: ${r.pass ? 'PASS' : 'FAIL ' + fails.join('; ')} — ${lines.join('; ')}`); return r;
 }
-const PERF_API = { check: perfCheck, get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft(), marks: BOOT.marks }, warm: perfWarmReady() }; },
+const PERF_API = { check: perfCheck, get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft(), marks: BOOT.marks }, warm: perfWarmReady(), warmScanMs: PERF_WARM.scanMs }; },
   auto: on => { PERF.auto = on === undefined ? !PERF.auto : !!on; if (!PERF.auto) perfUI(); return PERF.auto; }, step: n => { PERF.auto = false; return perfStep(n, 'by hand'); } };
 
 /* ---------------------------------------------------------------- THE START-UP (2026-12-21, the load pass; the owner: "Make the page
