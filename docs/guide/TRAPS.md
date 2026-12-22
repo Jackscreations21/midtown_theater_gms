@@ -3595,3 +3595,16 @@ include the place a failure would show — the corridor behind the house, not on
   paused and the camera moves: copy the gate every frame.
 - A bridging step that pushes a hold's start late leaves the body behind the piece it holds (the piece does not wait): bridge by
   taking the time from a wait before it, or walk back to where the next job starts.
+
+## From the city engine (2026-12-22, `city-engine`)
+
+- **A distance computed per vertex and interpolated is wrong over a big triangle.** The city's fog took `length(mvPosition)` in the
+  vertex shader as a varying: over the city-wide ground quad (13 x 25 km, two triangles) and 250 m ground tiles the interpolated
+  length was kilometres too long and the ground beyond the near ring came out pure fog colour while buildings at the same distance
+  did not. Interpolate the world position (it is linear) and take the length per fragment.
+- **A hash of an interpolated "constant" is not constant.** The windows' lit/unlit pattern hashed a per-building seed (up to
+  65535) passed as a vertex attribute; barycentric interpolation gave 39999.998 and 40000.003 across one triangle and the hash
+  flipped, striping every window. Pass it as a `flat varying` and round it.
+- **`Math.max(...array)` on a tour's frames throws** (`RangeError`) past ~100 k entries — an uncapped headless page records
+  1,700 frames a second; inside a `requestAnimationFrame` callback the throw only stops that callback and the promise waiting on it
+  never settles. Reduce instead of spreading.

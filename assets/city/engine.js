@@ -30,6 +30,12 @@ export const CITY = {
   hzBlock: 4,             // horizon meshes merge 4 x 4 super-tiles (4 km)
   datum: 0.71,            // the city's ground = Broadway's road surface (STREET.top 0.86 - kerb 0.15)
   rings: { near: 330, mid: 950, far: 2700 },      // to the nearest point of the tile; × the governor's scale
+  kitR: 170,              // m: inside this the building kit draws section buildings at full detail (its own ring is 150 m)
+  kitLow: 5,              // storeys of a tower drawn at full detail from the street (plus its top rows and crown);
+  kitTop: 14,             //   m at the top kept at full detail; the shaft between is the kit's own mid-level box
+  kitSplitH: 34,          // m: buildings taller than this are split so
+  kitTriBudget: 1.4e6,    // triangles the kit may draw; over it the kit ring shrinks (to 60 m), under 60 % it grows back
+  kitPerTile: true,       // one kit pool per tile: the kit's instanced meshes are culled whole, so a tile-sized pool culls by tile
   hyst: { near: 80, mid: 150, far: 350 },         // drop a level only this much further out (no thrash on a tile edge)
   dwell: 1.5,             // s: a level stays at least this long before it is dropped
   split: 2400,            // m: the depth split — the main pass draws 0..split, the horizon pass split..40 km
@@ -253,6 +259,7 @@ const ZONE_LOTS = {   // outside downtown: pitch of the jittered grid, footprint
   'fl-resort': { pitch: 58, w: [24, 42], d: [15, 24], st: [[3, 0.3], [6, 0.65], [12, 1]], kind: 'hotel', set: 12 },
   'industrial': { pitch: 82, w: [40, 72], d: [30, 52], st: [[1, 0.55], [2, 1]], kind: 'warehouse', set: 14 },
 };
+const RULE_ZONE = { houses: 'suburb-house', apartments: 'suburb-apartment', strip: 'fl-commercial-strip', civic: 'fl-civic', industrial: 'industrial', resort: 'fl-resort', waterfront: 'fl-waterfront' };
 const DT_BAYS = { 'downtown-tower': [5, 9], 'downtown-midrise': [3, 6], 'theatre-district': [3, 6], 'downtown-shopfront': [2, 4] };
 
 class StandInLots {
@@ -296,9 +303,11 @@ class StandInLots {
     }
     return out;
   }
-  tileLots(ix, iz) {   // deterministic from (ix, iz) and the map only
+  tileLots(ix, iz, rule = null) {   // deterministic from (ix, iz), the map and (for a section's RULE) the rule only
     const T = CITY.tile, out = [], key = ix + ',' + iz;
-    const dt = this.dt.get(key); if (dt) out.push(...dt);
+    const dt = rule ? null : this.dt.get(key); if (dt) out.push(...dt);
+    const RZ = rule ? ZONE_LOTS[RULE_ZONE[rule.kind]] : null;
+    if (rule && rule.bb && !aabbOverlap(rule.bb, [ix * T, iz * T, ix * T + T, iz * T + T])) return { lots: out, trees: [] };
     const R = this.R, segs = R.roadsNear(ix, iz);
     // the jittered grid: cells keyed on world positions (so a lot's seed never depends on which tile asked)
     const x0 = ix * T, z0 = iz * T;
@@ -306,11 +315,12 @@ class StandInLots {
     const pitchMin = 30;
     for (let gx = Math.floor(x0 / pitchMin); gx * pitchMin < x0 + T; gx++) for (let gz = Math.floor(z0 / pitchMin); gz * pitchMin < z0 + T; gz++) {
       const cx = (gx + 0.5) * pitchMin, cz = (gz + 0.5) * pitchMin;
-      const d = R.districtAt(cx, cz); if (!d || d.downtown) continue;
-      const Z = ZONE_LOTS[d.zone]; if (!Z) continue;
-      const step = Math.round(Z.pitch / pitchMin);          // coarser zones use every step-th cell
+      const d = R.districtAt(cx, cz); if (!d || (d.downtown && !rule)) continue;
+      if (rule && !(rule.dset.has(d.id) || (rule.poly && inPoly(cx, cz, rule.poly)))) continue;
+      const Z = rule ? { ...RZ, pitch: rule.pitch || RZ.pitch, set: rule.setback ?? RZ.set } : ZONE_LOTS[d.zone]; if (!Z) continue;
+      const step = Math.max(1, Math.round(Z.pitch / pitchMin));          // coarser zones use every step-th cell
       if (((gx % step) + step) % step || ((gz % step) + step) % step) continue;
-      const r = rng(hash2(gx, gz) ^ 0x9e3779b9);
+      const r = rng(hash2(gx, gz) ^ (rule ? rule.seed * 2654435761 : 0x9e3779b9));
       const px = (gx + 0.5 * step) * pitchMin + (r() - 0.5) * Z.pitch * 0.3, pz = (gz + 0.5 * step) * pitchMin + (r() - 0.5) * Z.pitch * 0.3;
       if (px < x0 || px >= x0 + T || pz < z0 || pz >= z0 + T) continue;   // the lot belongs to the tile holding its centre
       const dd = R.districtAt(px, pz); if (!dd || dd.idx !== d.idx) continue;
@@ -331,12 +341,27 @@ class StandInLots {
       const ca = Math.cos(ang), sa = Math.sin(ang), hw = w / 2, hd = dep / 2;
       const poly = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([a, b]) => [px + a * ca - b * sa, pz + a * sa + b * ca]);
       if (poly.some(p => R.isWater(p[0], p[1]) || R.roadAt(p[0], p[1]) >= 1)) continue;
+      if (rule) {   // a kit building from the rule's weighted mix, its front turned to the nearest road
+        const mix = rule.mix || [], tot = mix.reduce((a, m) => a + (m.weight ?? 1), 0); let pick = r() * tot, m = mix[0];
+        for (const q of mix) { pick -= (q.weight ?? 1); if (pick <= 0) { m = q; break; } }
+        if (!m) continue;
+        const sp = { lettering: false, ...m.spec, seed: (rule.seed * 7919 + gx * 31 + gz * 17) >>> 0 };
+        if (Array.isArray(sp.storeys)) sp.storeys = sp.storeys[0] + Math.floor(r() * (sp.storeys[1] - sp.storeys[0] + 1));
+        const pc = KIT_PIECES[sp.piece], W = (pc ? pc[0] : sp.w || 3) * 6, D = (pc ? pc[1] : sp.d || 3) * 6;
+        let vx = 0, vz = -1; if (nr) { const q = nr.seg, L2 = (q.bx - q.ax) ** 2 + (q.bz - q.az) ** 2; let t = L2 ? ((px - q.ax) * (q.bx - q.ax) + (pz - q.az) * (q.bz - q.az)) / L2 : 0; t = clamp(t, 0, 1); vx = q.ax + t * (q.bx - q.ax) - px; vz = q.az + t * (q.bz - q.az) - pz; const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l; }
+        const rot = Math.atan2(-vx, -vz), c = Math.cos(rot), sn = Math.sin(rot);
+        const at = [px - (c * W / 2 + sn * D / 2), pz - (-sn * W / 2 + c * D / 2)];
+        const lot = kitLot({ id: 'r' + rule.id + ':' + gx + '_' + gz, poly: [[0, 0], [1, 0], [1, 1]], use: rule.kind === 'houses' ? 'house' : rule.kind, building: { spec: sp, at, rot } }, 'rule', R);
+        if (lot.poly.some(p => R.isWater(p[0], p[1]) || R.roadAt(p[0], p[1]) >= 1)) continue;
+        lot.lotPoly = lot.poly; lot.trees = rule.treesPerLot ? rule.treesPerLot[0] + ((r() * (rule.treesPerLot[1] - rule.treesPerLot[0] + 1)) | 0) : 0;
+        out.push(lot); continue;
+      }
       const style = kind === 'house' || kind === 'townhouse' ? STYLE.house : kind === 'warehouse' ? STYLE.industrial : kind === 'shop' ? STYLE.shop : kind === 'hotel' ? STYLE.hotel : STYLE.masonry;
       out.push({ id: 'g' + gx + '_' + gz, poly, c: [px, pz], ang, w, d: dep, zone: d.zone, kind, storeys: st, h: lotHeight(kind, st), seed: (r() * 65535) | 0, style, col: (r() * 8) | 0, district: d.idx, src: 'stand-in', trees: kind === 'house' || kind === 'townhouse' ? 1 + ((r() * 2) | 0) : 0 });
     }
     // trees in parks, preserves and along the keys' beaches (near level only draws them)
     const trees = [];
-    if (d0 || true) {
+    if (!rule) {
       const rt = rng(hash2(ix * 7 + 3, iz * 13 + 5));
       for (let k = 0; k < 70; k++) {
         const x = x0 + rt() * T, z = z0 + rt() * T, d = R.districtAt(x, z);
@@ -349,6 +374,33 @@ class StandInLots {
     return { lots: out, trees };
   }
 }
+
+// A section lot (docs/city-sections.md, format v1) as an engine lot. Its building is the kit's SPEC, placed at `at` turned
+// by `rot` exactly as KIT.pool().add places it; the footprint, height and stand-in look come from the spec.
+const KIT_PIECES = { 'house/ranch': [3, 2, 5.4], 'house/ranch-tile': [3, 2, 5.8], 'house/bungalow': [2, 2, 6.6], 'house/cracker': [2, 2, 7.6], 'house/midcentury': [3, 2, 3.8],
+  'house/mediterranean': [3, 2, 8.8], 'house/colonial': [3, 2, 9.2], 'house/duplex': [3, 2, 5.0], 'apartment/townhouses': [4, 2, 9.5], 'apartment/garden': [5, 2, 9.2],
+  'commercial/motel': [5, 2, 8.0], 'commercial/gas-station': [4, 3, 5.6], 'commercial/outparcel': [3, 3, 5.6], 'industrial/shed': [5, 4, 9.0], 'industrial/sawtooth': [5, 4, 10.5],
+  'industrial/tanks': [2, 2, 11.0], 'civic/portico': [3, 1, 12.5] };
+const KIT_STYLE_LOOK = { glass: STYLE.office, deco: STYLE.masonry, prewar: STYLE.masonry, tenement: STYLE.masonry, brownstone: STYLE.masonry, castiron: STYLE.shop, theatre: STYLE.theatre,
+  medrev: STYLE.shop, modern: STYLE.office, strip: STYLE.shop, condo: STYLE.hotel, civic: STYLE.masonry, industrial: STYLE.industrial };
+export function kitRect(b) {   // the world footprint of a placed kit building: [[x, z] x 4], W, D
+  const sp = b.spec || {}, pc = KIT_PIECES[sp.piece];
+  const W = (pc ? pc[0] : Math.max(2, sp.w | 0 || 3)) * 6, D = (pc ? pc[1] : Math.max(2, sp.d | 0 || 3)) * 6;
+  const [x, z] = b.at, r = b.rot || 0, c = Math.cos(r), s = Math.sin(r), P = (px, pz) => [x + c * px + s * pz, z - s * px + c * pz];
+  return { P: [P(0, 0), P(W, 0), P(W, D), P(0, D)], W, D };
+}
+export function kitHeight(sp) { const pc = KIT_PIECES[sp.piece]; return pc ? pc[2] : 5 + 4 * ((sp.storeys || 1) - 1) + 2; }
+function kitLot(L, src, R) {
+  const c = centroidOf(L.poly), dist = R.districtAt(c[0], c[1]), b = L.building;
+  const base = { id: L.id, lotPoly: L.poly, c, zone: L.zone || (dist ? dist.zone : 'downtown-midrise'), district: dist ? dist.idx : -1, block: L.block, src, name: L.name, use: L.use, seed: strSeed(L.id) & 65535, col: strSeed(L.id) & 7 };
+  if (!b || !b.spec || !b.at) return { ...base, poly: L.poly, kind: 'empty', storeys: 0, h: 0, style: 0, empty: true };
+  const sp = b.spec, R4 = kitRect(b), piece = KIT_PIECES[sp.piece];
+  const house = sp.piece && /^house\//.test(sp.piece);
+  return { ...base, poly: R4.P, c: centroidOf(R4.P), kind: house ? 'house' : (L.use || 'office'), storeys: sp.storeys || (piece ? Math.max(1, Math.round(piece[2] / 4)) : 1), h: kitHeight(sp),
+    style: house ? STYLE.house : sp.piece ? (/industrial/.test(sp.piece) ? STYLE.industrial : STYLE.shop) : (KIT_STYLE_LOOK[sp.style] ?? STYLE.masonry),
+    w: R4.W, d: R4.D, ang: -(b.rot || 0), kit: { spec: { lettering: false, ...sp }, at: b.at, rot: b.rot || 0 } };
+}
+const aabbOverlap = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
 // ============================================================================================== THE WRITER
 // vertex colours are linear in three; every colour in this file is written as sRGB 0..255 and goes through this table
@@ -893,13 +945,13 @@ class CityEngine {
     const key = c => Math.floor(c[0] / CITY.tile) + ',' + Math.floor(c[1] / CITY.tile);
     for (const L of d.lots || []) {
       if (!L.poly || L.poly.length < 3) continue;
-      const c = centroidOf(L.poly), b = L.building || null, kind = b ? b.kind : 'empty', st = b ? (b.storeys || 1) : 0, dist = this.R.districtAt(c[0], c[1]);
-      const style = !b ? 0 : kind === 'house' || kind === 'townhouse' ? STYLE.house : kind === 'warehouse' || kind === 'factory' ? STYLE.industrial : kind === 'shop' || kind === 'mixed' || kind === 'restaurant' ? STYLE.shop : kind === 'hotel' || kind === 'motel' ? STYLE.hotel : kind === 'office' && st > 12 ? STYLE.office : kind === 'theatre-front' ? STYLE.theatre : STYLE.masonry;
-      const lot = { id: L.id, poly: L.poly, c, zone: L.zone || (dist ? dist.zone : 'downtown-midrise'), kind, storeys: st, h: b ? (b.height || lotHeight(kind, st)) : 0, seed: strSeed(L.id) & 65535, style, col: strSeed(L.id) & 7, district: dist ? dist.idx : -1, block: L.block, src: d.id, spec: b, name: L.name, empty: !b };
-      if (kind === 'house' || kind === 'townhouse') { const bb = bboxOf(L.poly); lot.w = bb[2] - bb[0]; lot.d = bb[3] - bb[1]; lot.ang = 0; }
-      put(key(c), lot);
+      const lot = kitLot(L, d.id, this.R);
+      if (lot) put(key(lot.c), lot);
     }
-    for (const L of d.landmarks || []) { const c = L.at || centroidOf(L.footprint); put(key(c), { id: L.id, poly: L.footprint, c, zone: 'landmark', kind: 'landmark', storeys: Math.round(L.height / 4), h: L.height, seed: strSeed(L.id) & 65535, style: STYLE.masonry, col: 3, src: d.id, name: L.name, model: L.model, spec: L.spec, district: -1 }); }
+    S.rules = (d.rules || []).map(r => ({ ...r, bb: r.poly ? bboxOf(r.poly) : null, dset: new Set(r.districts || []) }));
+    for (const L of d.landmarks || []) {   // v1.1: a landmark with a kit stand-in (spec at specAt / specRot) is a kit building until the landmarks kit draws it
+      if (L.spec && (L.spec.style || L.spec.piece) && (L.specAt || L.at)) { const lot = kitLot({ id: L.id, poly: L.footprint, use: 'office', name: L.name, building: { spec: L.spec, at: L.specAt || L.at, rot: L.specRot ?? L.rot ?? 0 } }, d.id, this.R); if (lot) { lot.landmark = L.landmarkKit || L.landmarkId || null; put(key(lot.c), lot); continue; } }
+      const c = L.at || centroidOf(L.footprint); put(key(c), { id: L.id, poly: L.footprint, c, zone: 'landmark', kind: 'landmark', storeys: Math.round(L.height / 4), h: L.height, seed: strSeed(L.id) & 65535, style: STYLE.masonry, col: 3, src: d.id, name: L.name, model: L.model, spec: L.spec, district: -1 }); }
     for (const p of d.planting || []) if (p.at) put(key(p.at), { x: p.at[0], z: p.at[1], kind: /oak|banyan/.test(p.kind) ? 'oak' : 'palm', s: p.scale || 1, seed: strSeed(p.at.join(',')) & 65535 }, true);
     for (const p of d.places || []) if (!this.places.some(q => q.id === p.id)) this.places.push({ id: p.id, name: p.name, kind: p.kind, at: p.at, facing: p.facing, section: d.id });
     S.extra = { parking: d.parking || [], furniture: d.furniture || [], collision: d.collision || [], ground: d.ground || [] };
@@ -951,7 +1003,13 @@ class CityEngine {
     for (const S of this.sections.values()) {
       if (S.state !== 'loaded') continue;
       lots = lots.filter(l => !this.sectionCovers(S, l));
-      const tl = S.tileLots.get(k); if (tl) { lots = lots.concat(tl.lots.filter(l => !l.empty)); trees = trees.concat(tl.trees); }
+      const tl = S.tileLots.get(k), mine = tl ? tl.lots : [];
+      if (tl) { lots = lots.concat(mine.filter(l => !l.empty)); trees = trees.concat(tl.trees); }
+      for (const r of S.rules || []) {   // RULES: lots laid out here from the rule, kept clear of the listed ones
+        const got = this.stand.tileLots(ix, iz, r);
+        const clear = got.lots.filter(l => !mine.some(m => m.poly && aabbOverlap(bboxOf(m.poly), bboxOf(l.poly))));
+        lots = lots.concat(clear); trees = trees.concat(got.trees);
+      }
     }
     if (this.o.pageStandIns) lots = lots.concat(this.pageStandIns(ix, iz));
     L = { lots, trees, key: k };
@@ -972,8 +1030,18 @@ class CityEngine {
   *buildTile(T, level) {
     const L = this.lotsFor(T.ix, T.iz); yield 'lots';
     const w = new GeoWriter(level === LV.NEAR ? 8192 : 2048), A = this.o.adapter;
-    let n = 0;
-    for (const lot of L.lots) { A.build(lot, level, w); if (++n % (level === LV.NEAR ? 8 : 32) === 0) yield level === LV.NEAR ? 'lot-near' : 'lot-mid'; }
+    let n = 0; const plans = [], K = this.o.kit;
+    for (const lot of L.lots) {
+      if (level === LV.NEAR && K && lot.kit && T.kitOn) {   // THE BUILDING KIT draws this one at full detail, in its shared pool
+        let plan = null;
+        try { plan = K.planBuilding(lot.kit.spec); const sp = this.kitSplit(plan); plans.push({ lot, plan: sp.full, shaft: sp.shaft }); plan = sp.full; } catch (e) { console.warn('city: kit plan failed for', lot.id, e); A.build(lot, level, w); }
+        yield 'kit-plan';
+        // warm the kit's piece cache here, a few pieces a step, so the commit (pool.add) only places instances
+        if (plan && K.segmentGeometry) { let k = 0; for (const pl of plan.placements) { K.segmentGeometry(pl.id, ...(pl.param || [])); if (++k % 6 === 0) yield 'kit-piece'; } }
+        continue;
+      }
+      A.build(lot, level, w); if (++n % (level === LV.NEAR ? 8 : 32) === 0) yield level === LV.NEAR ? 'lot-near' : 'lot-mid';
+    }
     if (level === LV.NEAR) {
       for (const t of L.trees) t.kind === 'oak' ? w.oak(t.x, t.z, t.s, t.seed) : w.palm(t.x, t.z, t.s, t.seed);
       for (const l of L.lots) if (l.trees) for (let i = 0; i < l.trees; i++) { const a = l.ang + (i ? 2.2 : -0.9), r = Math.max(l.w, l.d) * 0.78; w.palm(l.c[0] + Math.cos(a) * r, l.c[1] + Math.sin(a) * r, 0.8, l.seed + i * 7); }
@@ -990,7 +1058,20 @@ class CityEngine {
       tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = level === LV.NEAR ? 8 : 2; tex.minFilter = THREE.LinearMipmapLinearFilter;
       texBytes = px * px * 4 * 2.33;   // the canvas, and the texture with its mips
     }
-    return { geo, tex, tris: w.tris, bytes: (geo ? w.bytes : 0) + texBytes, lots: L };
+    return { geo, tex, tris: w.tris, bytes: (geo ? w.bytes : 0) + texBytes, lots: L, plans };
+  }
+  // A TALL BUILDING FROM THE STREET: full detail for its lowest storeys and its top (rows, crown, roof items), the kit's
+  // own mid-level box for the shaft between (clipped from the plan's boxes, so its windows and lights follow the kit's rule)
+  kitSplit(plan) {
+    if (!CITY.kitSplitH || plan.height <= CITY.kitSplitH || !plan.boxes || !plan.boxes.length || (plan.info && plan.info.piece)) return { full: plan, shaft: null };
+    const lowY = 5 + 4 * (CITY.kitLow - 1);
+    const starts = plan.placements.map(p => p.o[1]).filter(y => y >= plan.height - CITY.kitTop - 2 * 0);
+    let hiY = Infinity; for (const p of plan.placements) { const y = p.o[1]; if (y >= Math.max(lowY + 4, (plan.boxes.filter(b => b.style !== 0).reduce((m, b) => Math.max(m, b.y1), 0)) - CITY.kitTop) && y < hiY) hiY = y; }
+    if (!(hiY > lowY + 4)) return { full: plan, shaft: null };
+    const full = { ...plan, placements: plan.placements.filter(p => p.o[1] < lowY - 0.01 || p.o[1] >= hiY - 0.01), boxes: [] };
+    const shaft = plan.boxes.filter(b => b.style !== 0).map(b => ({ ...b, y0: Math.max(b.y0, lowY), y1: Math.min(b.y1, hiY), cornice: b.y1 <= hiY ? b.cornice : 0 })).filter(b => b.y1 - b.y0 > 1);
+    void starts;
+    return { full, shaft: shaft.length ? { placements: [], boxes: shaft, anchors: [] } : null };
   }
   writeBridges(T, w, level) {
     const segs = this.R.tileBridges.get(T.key); if (!segs) return;
@@ -1090,6 +1171,8 @@ class CityEngine {
       if (T.have === LV.NEAR && want < LV.NEAR && (d < Rr.near + CITY.hyst.near || t - T.since < CITY.dwell)) want = LV.NEAR;
       if (T.have >= LV.MID && want < LV.MID && (d < Rr.mid + CITY.hyst.mid || t - T.since < CITY.dwell)) want = LV.MID;
       if (T.stale && T.have && want === T.have) { T.stale = false; T.rebuild = true; }
+      const kr = (this.kitR ?? CITY.kitR) * Math.min(1, Rr.s / 0.8), kitOn = d < kr || (T.kitOn && d < kr + 40);
+      if (kitOn !== !!T.kitOn) { T.kitOn = kitOn; if (T.have === LV.NEAR && want === LV.NEAR && this.o.kit && T.lots && T.lots.lots.some(l => l.kit)) T.rebuild = true; }
       T.want = want; T.d = d; T.prio = (want === LV.NEAR ? 0 : 1500) + d * (1 - 0.45 * view(bb));
     }
     for (const T of this.tiles.values()) if (!seen.has(T.key)) { T.want = 0; T.d = 1e9; }
@@ -1171,6 +1254,7 @@ class CityEngine {
       if (dt > (this.stats.worstStep?.ms || 0) && this.t > 3) this.stats.worstStep = { kind, ms: dt };
       steps++;
     }
+    if (this.kitDirty && this.o.kit) { for (const P of this.kitDirtyPools || []) P.flush(); this.kitDirtyPools = new Set(); this.kitDirty = false; }
     return now() - t0;
   }
   commit(j) {
@@ -1181,6 +1265,7 @@ class CityEngine {
       if (r.geo) { const m = new THREE.Mesh(r.geo, this.mats.building()); m.castShadow = m.receiveShadow = near; m.matrixAutoUpdate = false; m.name = 'city: tile ' + T.key + (near ? ' near' : ' mid'); this.main.add(m); T.mesh = m; } else T.mesh = null;
       if (r.tex) { this.renderer && this.renderer.initTexture(r.tex); const g = new THREE.Mesh(this.groundGeo, this.mats.ground(r.tex)); g.position.set(T.bb[0] + CITY.tile / 2, CITY.datum, T.bb[1] + CITY.tile / 2); g.updateMatrix(); g.matrixAutoUpdate = false; g.receiveShadow = near; g.renderOrder = -1; g.name = 'city: ground ' + T.key; this.main.add(g); T.gmesh = g; } else T.gmesh = null;
       this.disposeMeshes(old);
+      if (this.o.kit) this.kitCommit(T, r.plans || []);
       this.stats.uploadsMB += r.bytes / 1048576;
       this.transition(T, j.level); T.have = j.level; T.bytes = r.bytes; T.tris = r.tris; T.lots = r.lots;
       this.farMask(T); if (near) this.shadow.want = true;
@@ -1201,6 +1286,27 @@ class CityEngine {
       H.bytes = r.bytes; H.tris = r.tris; this.hzBlocks.set(H.key, H);
     }
   }
+  // the kit's part of a tile: its pool (one per tile, or the shared one) and the tall buildings' shaft boxes
+  kitCommit(T, plans) {
+    const K = this.o.kit, per = CITY.kitPerTile && K.makePool;
+    this.kitDirtyPools = this.kitDirtyPools || new Set();
+    // out with the old
+    if (T.kitPool && per) { T.kitPool.group.parent && T.kitPool.group.parent.remove(T.kitPool.group); T.kitPool.dispose(); T.kitPool = null; }
+    else if (T.kit && T.kit.length) { for (const h of T.kit) K.pool.remove(h); this.kitDirtyPools.add(K.pool); }
+    T.kit = [];
+    if (T.kitShaft) { T.kitShaft.parent && T.kitShaft.parent.remove(T.kitShaft); T.kitShaft.geometry.dispose(); T.kitShaft = null; }
+    if (!plans.length) { this.kitDirty = true; return; }
+    const P = per ? (T.kitPool = K.makePool()) : K.pool;
+    if (per) { P.group.name = 'city: kit ' + T.key; this.main.add(P.group); }
+    const shafts = K.batch ? K.batch() : null; let ns = 0;
+    for (const p of plans) {
+      T.kit.push(P.add(p.plan, p.lot.kit.at[0], p.lot.kit.at[1], p.lot.kit.rot, CITY.datum));
+      if (p.shaft && shafts) { shafts.add(p.shaft, p.lot.kit.at[0], p.lot.kit.at[1], p.lot.kit.rot); ns++; }
+    }
+    if (ns) { const m = shafts.buildBoxes(false); m.position.y += CITY.datum; m.updateMatrix(); m.name = 'city: kit shafts ' + T.key; this.main.add(m); T.kitShaft = m; }
+    this.kitDirtyPools.add(P); this.kitDirty = true;
+  }
+  kitStats() { const K = this.o.kit; if (!K) return null; const pools = CITY.kitPerTile && K.makePool ? [...this.tiles.values()].map(T => T.kitPool).filter(Boolean) : [K.pool]; const o = { pools: pools.length, drawCalls: 0, triangles: 0, instances: 0, buildings: 0, MB: 0 }; for (const P of pools) { const st = P.stats(); for (const k of ['drawCalls', 'triangles', 'instances', 'buildings', 'MB']) o[k] += st[k] || 0; } return o; }
   transition(T, level) {   // thrash watch: a tile that goes up, down and up again (or the reverse) inside 6 s
     T.hist.push([this.t, level]); while (T.hist.length > 4) T.hist.shift();
     T.since = this.t;
@@ -1214,6 +1320,7 @@ class CityEngine {
   disposeMeshes(o) { for (const k in o) { const m = o[k]; if (!m) continue; m.parent && m.parent.remove(m); if (m.geometry !== this.groundGeo) m.geometry.dispose(); if (m.material && m.material.map) m.material.map.dispose(); if (m.material && ![...this.mats.m.values()].includes(m.material)) m.material.dispose(); } }
   unloadTile(T) {
     this.disposeMeshes({ mesh: T.mesh, gmesh: T.gmesh }); T.mesh = T.gmesh = null;
+    if (this.o.kit) this.kitCommit(T, []);
     if (T.have) { this.transition(T, 0); this.emit('unload', { key: T.key, ix: T.ix, iz: T.iz, level: 'tile' }); }
     T.have = 0; T.bytes = 0; T.tris = 0; T.lots = null; this.farMask(T);
     if (T.want === 0 && T.d > 1e8) this.tiles.delete(T.key);
@@ -1235,6 +1342,11 @@ class CityEngine {
     if (g.over > 1.5 && g.hold <= 0 && g.scale > 0.45) { g.scale = Math.max(0.45, +(g.scale - 0.1).toFixed(2)); g.hold = 4; g.over = 0; }
     if (g.under > 8 && g.hold <= 0 && g.scale < g.cap) { g.scale = Math.min(g.cap, +(g.scale + 0.05).toFixed(2)); g.hold = 4; g.under = 0; }
     if (g.scale > g.cap) g.scale = g.cap;
+    if (this.o.kit && (this._kitT = (this._kitT || 0) + realDt) > 0.5) {   // the kit's ring answers to its own triangle budget
+      this._kitT = 0; const ks = this.kitStats(), kr = this.kitR ?? CITY.kitR; this.kitTris = ks ? ks.triangles : 0;
+      if (this.kitTris > CITY.kitTriBudget && kr > 60) { this.kitR = Math.max(60, kr * 0.85); this.focus.wantT = -1; g.log.push({ t: +this.t.toFixed(1), kitR: Math.round(this.kitR), why: 'kit triangles ' + (this.kitTris / 1e6).toFixed(2) + ' M' }); this._kitCool = 0; }
+      else if (this.kitTris < CITY.kitTriBudget * 0.6 && kr < CITY.kitR) { this._kitCool = (this._kitCool || 0) + 0.5; if (this._kitCool > 8) { this.kitR = Math.min(CITY.kitR, kr * 1.1); this._kitCool = 0; this.focus.wantT = -1; } }
+    }
     if (g.scale !== was) { g.log.push({ t: +this.t.toFixed(1), from: was, to: g.scale, why: hot ? (g.ema > CITY.frameTarget * 0.85 ? 'frame ' + (g.ema * 1000).toFixed(1) + ' ms' : tris > CITY.triBudget ? 'triangles' : 'memory') : 'cool' }); this.focus.wantT = -1; }
   }
   memMB() {
@@ -1273,6 +1385,7 @@ class CityEngine {
     this.U.uLit.value = night < 0.2 ? 0.06 : hr >= 17 && hr < 23 ? 0.42 : hr >= 23 || hr < 1 ? 0.3 : hr < 5 ? 0.16 : 0.3;
     if (camera) { const gx = 300 - camera.position.x, gz = -300 - camera.position.z, L = Math.hypot(gx, gz) || 1; this.skyU.uGlowDir.value.set(gx / L, gz / L); this.skyU.uGlow.value = 0.3 + 0.25 * Math.exp(-L / 6000); }
     this.U.uTime.value = this.t;
+    if (this.o.kit) { this.o.kit.setNight && this.o.kit.setNight(night); if (this.o.kit.UNI) this.o.kit.UNI.uLit.value = this.U.uLit.value; }
   }
   updateShadow(camera) {
     const S = this.shadow, sun = this.sun, dir = this.U.uSunDir.value.y > -0.04 ? this.U.uSunDir.value : this.skyU.uMoonDir.value;

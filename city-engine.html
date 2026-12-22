@@ -59,7 +59,25 @@ addEventListener('resize', resize); resize();
 const card = createTravelCard();
 card.show('Building the city…', 'The map, the stand-in lots, the ground');
 const { map, index } = await loadCityData('assets/city/');
-const E = createCityEngine({ map, index, renderer, sections: Q.get('sample') === '0' ? [] : ['assets/city/sections/sample.json'], pageStandIns: true });
+// THE BUILDING KIT (assets/city/segments.js): section buildings near the camera are drawn by it, in its shared pool
+let KIT = null, kit = null;
+if (Q.get('kit') !== '0') {
+  card.set(0.02, 'Painting the building kit’s atlas');
+  KIT = await import('./assets/city/segments.js'); KIT.materials(); KIT.setGround(CITY.datum);
+  const pool = KIT.pool(); kit = { pool, makePool: KIT.pool, batch: KIT.batch, planBuilding: KIT.planBuilding, segmentGeometry: KIT.segmentGeometry, setNight: KIT.setNight, UNI: KIT.UNI };
+  // "before" switches, for measuring: ?kitsplit=0 (whole towers at full detail), ?kitpools=global (one shared pool), ?kitbudget=0
+  if (Q.get('kitsplit') === '0') CITY.kitSplitH = 0;
+  if (Q.get('kitpools') === 'global') CITY.kitPerTile = false;
+  if (Q.get('kitbudget') === '0') CITY.kitTriBudget = Infinity;
+}
+const SECTIONS = Q.get('sections') ? Q.get('sections').split(',').map(s => 'assets/city/sections/' + s + '.json') : Q.get('sample') === '0' ? [] : ['assets/city/sections/sample.json'];
+const E = createCityEngine({ map, index, renderer, sections: SECTIONS, pageStandIns: true, kit });
+if (kit) E.main.add(kit.pool.group);
+if (kit) {   // compile the kit's programs now, behind the card (a first draw compiling them was a 400 ms hitch)
+  const probe = KIT.planBuilding({ style: 'tenement', w: 3, d: 3, storeys: 5, seed: 1 }), h = kit.pool.add(probe, 0, 0, 0, -500); kit.pool.flush();
+  const bx = KIT.batch(); bx.add(probe, 0, 0, 0); const bm = bx.buildBoxes(false); bm.position.y = -500; E.main.add(bm);
+  await renderer.compileAsync(E.main, camera); kit.pool.remove(h); kit.pool.flush(); E.main.remove(bm); bm.geometry.dispose();
+}
 { const g = E.init(); let r, n = 0; for (;;) { const t = performance.now(); do { r = g.next(); n++; } while (!r.done && performance.now() - t < 40); card.set(Math.min(0.5, n / 260), r.value || ''); if (r.done) break; await new Promise(res => requestAnimationFrame(res)); } }
 
 // ---- the clock (the game's own would drive this: MIDTOWN.clock)
@@ -139,8 +157,9 @@ triangles ${(r.tris / 1000).toFixed(0)}k  calls ${r.calls}
 memory ~${r.memMB.toFixed(0)} MB (cap ${CITY.memCapMB})
 frame ${(avg * 1000).toFixed(1)} ms avg  ${(worst * 1000).toFixed(1)} worst 10 s
 engine ${r.workMs.toFixed(2)} ms  worst 10 s ${r.worstWork10s.toFixed(2)}
-thrash ${r.thrash}  lots cached ${r.lotCache}`;
+thrash ${r.thrash}  lots cached ${r.lotCache}${kitLine()}`;
 }
+function kitLine() { if (!kit) return ''; if ((window.__kn = (window.__kn || 0) + 1) % 5 && window.__kl) return window.__kl; const k = E.kitStats(); return window.__kl = `\nkit ring ${Math.round(E.kitR ?? CITY.kitR)} m  ${k.buildings} bldgs\nkit ${(k.triangles / 1e6).toFixed(2)} M tris  ${k.drawCalls} calls  ${k.pools} pools`; }
 let tour = null;
 function route(name) {   // world polylines with speeds (m/s); driving keeps right
   const R = n => map.roads.find(r => r.id === n).line;
@@ -260,7 +279,7 @@ async function simulate(minutes = 20, dt = 1 / 20) {   // a 20-minute drive on a
   E.o.governor = gov; E.focus.last = null; E.focus.wantT = -1;
   return { minutes, dt, steps, simSeconds: +t.toFixed(0), wallSeconds: +((performance.now() - t0) / 1000).toFixed(1), memMaxMB: +memMax.toFixed(0), memCapMB: CITY.memCapMB, workMax: +workMax.toFixed(2), thrash: E.stats.thrash, thrashTiles: E.stats.thrashTiles.slice(0, 8), samples: samples.filter((_, j) => j % 30 === 0) };
 }
-async function ensureCol(x, z) { E.travel([x, z]); while (!E.travelState.done) { await frames(2); } E.travelEnd(); }
+async function ensureCol(x, z) { travel({ id: 'test', name: 'a test point', kind: 'other', at: [x, z] }); while (travelling) await frames(2); }
 async function check(o = {}) {
   const rows = [], row = (name, pass, detail) => { rows.push({ check: name, pass: !!pass, detail }); };
   // 1, 2: the tours (run now unless already run on this page)
@@ -286,6 +305,14 @@ async function check(o = {}) {
   // 6: the sample section passes the validator (the in-page subset; tools/city-section.py check is the full one)
   { const S = [...E.sections.values()].find(s => /sample/.test(s.url)); const rep = S && S.report;
     row('sample section passes the validator', rep && rep.ok, rep ? rep.rows.map(r => (r.pass ? '✓ ' : '✗ ') + r.check).join(' · ') : 'not loaded'); }
+  // 6b: a section RULE lays out kit houses on land, off the roads, facing them
+  { const rs = { format: 'midtown-city-section', version: 1, id: 's09-ruletest', name: 'rule test', districts: ['mill-creek'], lots: [],
+      rules: [{ id: 's09-R001', kind: 'houses', districts: ['mill-creek'], seed: 9001, pitch: 30, setback: 7, treesPerLot: [1, 2], mix: [{ weight: 3, spec: { piece: 'house/ranch' } }, { weight: 1, spec: { piece: 'house/cracker' } }, { weight: 1, spec: { piece: 'house/colonial' } }] }] };
+    const S = { url: 'test:rule', state: 'loading' }; E.sections.set(S.url, S); E.sectionAdd(S, rs);
+    const md = map.districts.find(d => d.id === 'mill-creek'), c = centroidOf(md.poly), ix = Math.floor(c[0] / CITY.tile), iz = Math.floor(c[1] / CITY.tile);
+    let n = 0, bad = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const L = E.lotsFor(ix + a, iz + b, false); for (const l of L.lots) if (l.src === 'rule') { n++; if (l.poly.some(p => E.R.isWater(p[0], p[1]) || E.R.roadAt(p[0], p[1]))) bad++; } }
+    E.sections.delete(S.url); E.lotCache.clear(); for (const T of E.tiles.values()) T.stale = true; E.focus.wantT = -1;
+    row('a RULE lays out kit houses (Mill Creek, 25 tiles)', n > 100 && bad === 0, `${n} houses from the rule, ${bad} on a road or water`); }
   // 7: collision against the map
   { const t = [];
     const blk = map.blocks.find(b => b.id === 'block--4-1s'), lot = E.stand.cutBlock(blk)[0];
