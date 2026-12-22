@@ -145,7 +145,7 @@ class Pedestrians {
     this.crossings = (o.crossings || []).map((c, i) => {
       const a = project(this.paves, c.a[0], c.a[1], {}), b = project(this.paves, c.b[0], c.b[1], {});
       const dx = c.b[0] - c.a[0], dz = c.b[1] - c.a[1], L = Math.hypot(dx, dz);
-      return { id: c.id ?? 'x' + i, i, a: c.a, b: c.b, pa: a.p, sa: a.s, pb: b.p, sb: b.s, w: c.width ?? 3, walk: c.walk ?? true, ux: dx / L, uz: dz / L, L, slots: [[], []], y: c.y ?? this.roadY };
+      return { id: c.id ?? 'x' + i, i, a: c.a, b: c.b, pa: a.p, sa: a.s, pb: b.p, sb: b.s, w: c.width ?? 3, walk: c.walk ?? true, ux: dx / L, uz: dz / L, L, slots: [[], []], n: 0, cap: c.cap ?? 10, y: c.y ?? this.roadY };
     });
     this.adj = this.paves.map(() => []); for (const c of this.crossings) { this.adj[c.pa].push(c); this.adj[c.pb].push(c); }
     // anchors
@@ -176,14 +176,14 @@ class Pedestrians {
     return { cr, ci: i, S, look: lk, sc: lk.height / S.lm.height, r, state: OFF, p: 0, s: 0, d: 0, dir: 1, v: 0, vPref: vBase + (r() - 0.5) * 0.36, lane: 0.25 + 0.6 * r(),
       x: 0, z: 0, y: 0, yaw: 0, vx: 0, vz: 0, goal: { kind: 'end', p: 0, s: 0, d: 0, a: null, slot: -1, q: null, cx: null, side: 0 }, route: [], timer: 0, stuck: 0,
       moving: false, still: 0, clip: 'Idle_Loop', t: 0, once: false, ph: r(), rate: 0.85 + 0.3 * r(), fromClip: 'Idle_Loop', fromT: 0, fade: 1, vary: 0, acts: null, steerK: 1 + (i % 3), cvs: 0, cvd: 0, vr: 0,
-      tx: 0, tz: 0, tyaw: null, stepV: 0.9, after: null, qk: -1, theatre: null, crossT: 0, cx0: 0, cz0: 0, cx1: 0, cz1: 0, waited: 0, seatY: 0, enteredRed: false };
+      noCross: 0, crossAge: 0, tx: 0, tz: 0, tyaw: null, stepV: 0.9, after: null, qk: -1, theatre: null, crossT: 0, cx0: 0, cz0: 0, cx1: 0, cz1: 0, waited: 0, seatY: 0, enteredRed: false };
   }
   _anchor(a, i) {
     const o = { ...a, id: a.id ?? 'a' + i, kind: a.kind, x: a.x, z: a.z, yaw: a.yaw ?? 0, spots: [], used: [] };
     const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw), rx = -fz, rz = fx;
     if (o.kind === 'bench') { const n = a.seats ?? 3; o.seatH = a.seatH ?? 0.45; for (let k = 0; k < n; k++) { const off = (k - (n - 1) / 2) * (a.pitch ?? 0.62); o.spots.push([o.x + rx * off, o.z + rz * off]); } }
     else if (o.kind === 'window') { const w = a.width ?? 3, n = Math.max(1, Math.floor(w / 0.85)); for (let k = 0; k < n; k++) { const off = (k - (n - 1) / 2) * (w / n); o.spots.push([o.x + rx * off, o.z + rz * off]); } }
-    else if (o.kind === 'bus') { const w = a.width ?? 3.5, n = Math.max(2, Math.floor(w / 0.8)); for (let row = 0; row < 2; row++) for (let k = 0; k < n; k++) { const off = (k - (n - 1) / 2) * (w / n) + (row ? 0.35 : 0); o.spots.push([o.x + rx * off - fx * row * 0.8, o.z + rz * off - fz * row * 0.8]); } }
+    else if (o.kind === 'bus') { const w = a.width ?? 3.5, n = Math.max(2, Math.floor(w / 0.8)); for (let row = 0; row < (a.rows ?? 1); row++) for (let k = 0; k < n; k++) { const off = (k - (n - 1) / 2) * (w / n) + (row ? 0.35 : 0); o.spots.push([o.x + rx * off - fx * row * 0.8, o.z + rz * off - fz * row * 0.8]); } }
     else if (o.kind === 'queue') { o.q = new Queue(this, { id: o.id, door: [o.x, o.z], line: a.line, admitPerMin: a.admitPerMin ?? 2, spacing: a.spacing }); }
     o.used = o.spots.map(() => null);
     o.cap = o.kind === 'queue' ? (a.cap ?? 20) : o.spots.length;
@@ -232,6 +232,8 @@ class Pedestrians {
     }
     for (const q of this.queues.values()) { q.tick(dt); if (q.arrivals) while (q.arrivals.length && q.arrivals[0].t <= this.time) { const a = q.arrivals.shift(); this._spawnTheatre(a.w, q); } }
     this._grid();
+    for (const c of this.crossings) c.n = 0;                      // how many are bound for each crossing (a crowded kerb puts others off)
+    for (const w of this.W) if (w.state !== OFF) { const c = w.state === CROSS ? w.goal.cx : w.route.length ? w.route[0] : null; if (c) c.n++; }
     for (const w of this.W) if (w.state !== OFF) this._step(w, dt);
     for (const w of this.W) if (w.state !== OFF) this._animate(w, dt);
     pumpBuilds(this.opts.buildMs ?? 3);                         // (new outfits' clothes, a few ms a frame: near people appear when theirs exist)
@@ -288,7 +290,8 @@ class Pedestrians {
   _spawnTheatre(w, q) {
     let o = null;
     for (let tries = 0; tries < 12 && !o; tries++) {                // somewhere along the pavements 12–60 m from the door, out of sight if possible
-      const P = this.paves[Math.floor(this.r() * this.paves.length)]; project([P], q.door[0], q.door[1], this._pr);
+      project(this.paves, q.door[0], q.door[1], this._pr);           // (most come along the door's own pavement; some from across the street)
+      const P = this.r() < 0.75 || this.paves.length < 2 ? this.paves[this._pr.p] : this.paves[Math.floor(this.r() * this.paves.length)]; project([P], q.door[0], q.door[1], this._pr);
       const s = clamp(this._pr.s + lerp(q.spawnR[0], q.spawnR[1], this.r()) * (this.r() < 0.5 ? -1 : 1), 0, P.len), d = (this.r() * 2 - 1) * (P.half - 0.35);
       paveAt(P, s, d, this._p); if (this._blocked(this._p.x, this._p.z, 0.7, null)) continue;
       this._sph.center.set(this._p.x, P.y + 0.9, this._p.z); if (tries < 8 && this.frustum.intersectsSphere(this._sph) && Math.hypot(this._p.x - this.cam.x, this._p.z - this.cam.z) < 30) continue;
@@ -297,12 +300,16 @@ class Pedestrians {
     if (!o) { q.arrivals.push({ w, t: this.time + 1 }); q.arrivals.sort((a, b) => a.t - b.t); return; }
     const P = this.paves[o.p]; w.p = o.p; w.s = o.s; w.d = o.d; w.x = o.x; w.z = o.z; w.y = P.y; w.v = w.vPref; w.stuck = 0; w.route.length = 0;
     this._show(w); this._gridAdd(w); this._walkOn(w);
-    const g = w.goal; g.kind = 'queue'; g.q = q; g.a = null; const pr = project(this.paves, q.line[q.line.length - 1][0], q.line[q.line.length - 1][1], {}); g.p = pr.p;
-    q.spot(q.members.length, _q); const pr2 = project(this.paves, _q.x, _q.z, {}); g.p = pr2.p; g.s = pr2.s; g.d = clamp(pr2.d, -P.half + 0.3, P.half - 0.3);
-    this._route(w); w.dir = this._dirTo(w);
+    const g = w.goal; g.kind = 'queue'; g.q = q; g.a = null; this._queueGoal(w, q);
     w.yaw = Math.atan2(o.tx * w.dir, o.tz * w.dir);
   }
   _gridAdd(w) { const h = cellHash(Math.floor(w.x / 2), Math.floor(w.z / 2)); this.next[w.gi] = this.head[h]; this.head[h] = w.gi; }
+  // a queue's tail, as a place on the pavement beside the line (on the road side of it: the line itself is kept clear)
+  _queueGoal(w, q) {
+    const g = w.goal; q.spot(q.members.length, _q); const pr = project(this.paves, _q.x, _q.z, this._pr), P = this.paves[pr.p];
+    const side = P.kerb, d = clamp(pr.d + side * 0.95, -P.half + 0.3, P.half - 0.3);
+    g.p = pr.p; g.s = pr.s; g.d = d; this._route(w); w.dir = this._dirTo(w);
+  }
   _show(w) { w.state = WALK; const M = w.cr.crowd.m; M.hide[w.ci] = 0; M.lod[w.ci] = 0; M.lodT[w.ci] = 1; w.fade = 1; w.moving = true; w.clip = 'Walk_Loop'; }
   _off(w) {
     this._release(w); w.state = OFF; w.cr.crowd.m.hide[w.ci] = 1; w.v = 0; w.vx = w.vz = 0;
@@ -335,11 +342,17 @@ class Pedestrians {
   _dirTo(w) { const tgtS = w.route.length ? (w.route[0].pa === w.p ? w.route[0].sa : w.route[0].sb) : w.goal.s; return tgtS >= w.s ? 1 : -1; }
   _route(w) {                                                   // crossings from w.p to w.goal.p (breadth first over the pavements)
     w.route.length = 0; if (w.goal.p === w.p) return true;
+    let best = null, bc = Infinity;                               // one crossing away: the one that makes the walk shortest
+    for (const c of this.adj[w.p]) { const o = c.pa === w.p ? c.pb : c.pa; if (o !== w.goal.p) continue; const sh = c.pa === w.p ? c.sa : c.sb, so = c.pa === w.p ? c.sb : c.sa, cost = Math.abs(sh - w.s) + Math.abs(so - w.goal.s); if (cost < bc) { bc = cost; best = c; } }
+    if (best) { w.route.push(best); return true; }
     const prev = new Array(this.paves.length).fill(null), seen = new Set([w.p]), qq = [w.p];
     while (qq.length) { const p = qq.shift(); if (p === w.goal.p) break; for (const c of this.adj[p]) { const o = c.pa === p ? c.pb : c.pa; if (!seen.has(o)) { seen.add(o); prev[o] = [p, c]; qq.push(o); } } }
     if (!seen.has(w.goal.p)) return false;
     for (let p = w.goal.p; p !== w.p; p = prev[p][0]) w.route.unshift(prev[p][1]);
     return true;
+  }
+  _crossOK(w, c) {                                             // not when it just gave up crossing, nor when the kerb is crowded
+    return !(w.noCross > 0) && c.n < (c.cap ?? 10);
   }
   _freeAnchor(w) {
     const cand = [];
@@ -360,13 +373,13 @@ class Pedestrians {
     g.a = null; g.slot = -1; g.q = null; g.cx = null; g.side = -1;
     if (r < 0.26) { const f = this._freeAnchor(w); if (f) {
       g.kind = 'anchor'; g.a = f.a; g.slot = f.k;
-      if (f.a.kind === 'queue') { g.kind = 'queue'; g.q = f.a.q; f.a.q.spot(f.a.q.members.length, _q); project(this.paves, _q.x, _q.z, this._pr); }
-      else { f.a.used[f.k] = w; project(this.paves, f.a.spots[f.k][0], f.a.spots[f.k][1], this._pr); }
-      const G = this.paves[this._pr.p]; g.p = this._pr.p; g.s = this._pr.s; g.d = clamp(this._pr.d, -G.half + 0.3, G.half - 0.3);
-      if (this._route(w)) { w.dir = this._dirTo(w); return; }
-      this._release(w);
+      if (f.a.kind === 'queue') { g.kind = 'queue'; g.q = f.a.q; this._queueGoal(w, f.a.q); }
+      else { f.a.used[f.k] = w; project(this.paves, f.a.spots[f.k][0], f.a.spots[f.k][1], this._pr);
+        const G = this.paves[this._pr.p]; g.p = this._pr.p; g.s = this._pr.s; g.d = clamp(this._pr.d, -G.half + 0.3, G.half - 0.3); }
+      if (this._route(w) && (!w.route.length || this._crossOK(w, w.route[0]))) { w.dir = this._dirTo(w); return; }
+      this._release(w); w.route.length = 0;
     } }
-    if (r < 0.34 && this.adj[w.p].length) {                       // to the other side of the street
+    if (r < 0.34 && this.adj[w.p].length && this._crossOK(w, this.adj[w.p][Math.floor(w.r() * this.adj[w.p].length)])) {   // to the other side of the street
       const c = this.adj[w.p][Math.floor(w.r() * this.adj[w.p].length)], o = c.pa === w.p ? c.pb : c.pa, so = c.pa === w.p ? c.sb : c.sa, Q = this.paves[o];
       g.kind = 'walk'; g.p = o; g.s = clamp(so + (w.r() - 0.5) * 60, 0, Q.len); g.d = (w.r() * 2 - 1) * (Q.half - 0.4);
       if (this._route(w)) { w.dir = this._dirTo(w); return; }
@@ -434,30 +447,40 @@ class Pedestrians {
 
   // -------------------------------------------------------------------------------- one walker, one frame
   _step(w, dt) {
-    const px = w.x, pz = w.z;
+    const px = w.x, pz = w.z; if (w.noCross > 0) w.noCross -= dt;
     if (w.state === WALK) this._walk(w, dt);
     else if (w.state === WAIT) {
       const c = w.goal.cx; w.waited += dt;
       if (w.tyaw !== null) this._face(w, w.tyaw, dt);
-      if (c.walk) this._beginCross(w);
+      if (c.walk) {                                              // green: from a place out along the kerb, first to the stripes
+        const a = w.goal.side ? c.b : c.a, ux = w.goal.side ? -c.ux : c.ux, uz = w.goal.side ? -c.uz : c.uz, lo = (w.x - a[0]) * -uz + (w.z - a[1]) * ux;
+        if (Math.abs(lo) > c.w / 2 - 0.3) { const sl = c.slots[w.goal.side], k = sl.indexOf(w); if (k >= 0) sl[k] = null; w.slotK = -1; w.state = WALK; this._startMove(w); }
+        else this._beginCross(w);
+      }
     }
     else if (w.state === CROSS) {
       // in the crossing's own frame (along it from the near kerb, and to the walker's right): forward at its pace, drifting to
       // its own right-hand side so the two directions pass; inside the striped width whenever it is off the kerb; a sidestep
       // when someone is in the way
+      w.crossAge += dt;
       const c = w.goal.cx, v = w.vPref * (c.walk ? 1 : 1.25), band = c.w / 2 - 0.35, f = v * dt, dl = clamp(w.clot - w.clo, -0.9 * dt, 0.9 * dt), sdl = 0.5 * dt;
       let moved = false;
       for (let k = 0; k < CROSS_TRY.length && !moved; k += 2) {
         const nal = w.cal + f * CROSS_TRY[k], m = CROSS_TRY[k + 1], nlo = w.clo + (m === 9 ? dl : m * sdl);
+        if (Math.abs(nal - w.cal) + Math.abs(nlo - w.clo) < 1e-5) continue;   // (standing still is not a move)
         if (nal > -0.3 && nal < c.L + 0.3 && Math.abs(nlo) > band && (!(w.cal > -0.3 && w.cal < c.L + 0.3) || Math.abs(nlo) >= Math.abs(w.clo))) continue;   // (off the kerb only inside the stripes)
         const nx = w.ka[0] + w.kux * nal + w.klx * nlo, nz = w.ka[1] + w.kuz * nal + w.klz * nlo;
-        if (this._free(w, nx, nz, w.stuck > 3 ? 0.47 : MIN_SEP * 0.9)) { w.x = nx; w.z = nz; w.cal = nal; w.clo = nlo; moved = true; w.v = v * CROSS_TRY[k]; }
+        if (this._free(w, nx, nz, w.stuck > 3 || w.crossAge > 20 ? 0.455 : w.stuck > 1 ? 0.47 : MIN_SEP * 0.9)) { w.x = nx; w.z = nz; w.cal = nal; w.clo = nlo; moved = true; w.v = v * CROSS_TRY[k]; }
       }
       if (moved) w.stuck = 0; else { w.v = 0; w.stuck += dt; }
+      if ((w.stuck > 4 || w.crossAge > 10 || !c.walk && w.crossAge > 2) && w.cal < -0.25) {                        // can't get off the kerb (the crowd): not crossing after all
+        const sl = c.slots[w.goal.side], k = sl.indexOf(w); if (k >= 0) sl[k] = null; w.goal.cx = null; w.goal.side = -1; w.route.length = 0; w.noCross = 30;
+        const pr = project(this.paves, w.x, w.z, this._pr), P = this.paves[pr.p]; w.p = pr.p; w.s = pr.s; w.d = clamp(pr.d, -P.half + 0.35, P.half - 0.35); w.y = P.y; w.state = WALK; w.stuck = 0;
+        this._pickGoal(w); return; }
       const along = w.cal, far = c.L - along;
       w.y = along < 0 ? w.crossY0 : along < 0.3 ? lerp(w.crossY0, c.y, along / 0.3) : far < 0 ? w.crossY1 : far < 0.3 ? lerp(w.crossY1, c.y, far / 0.3) : c.y;
       this._face(w, Math.atan2(w.kux, w.kuz), dt);
-      const u = w.cal >= c.L + 0.45 ? 1 : 0;
+      const u = w.cal >= c.L + 0.45 || w.cal >= c.L + 0.1 && !moved ? 1 : 0;   // (up on the far kerb: walking on from there, however crowded)
       if (u >= 1) { const sl = c.slots[w.goal.side]; const k = sl.indexOf(w); if (k >= 0) sl[k] = null; w.route.shift(); w.goal.cx = null; w.goal.side = -1;
         const pr = project(this.paves, w.x, w.z, this._pr), P = this.paves[pr.p]; w.p = pr.p; w.s = pr.s; w.d = clamp(pr.d, -P.half + 0.35, P.half - 0.35); w.y = P.y; w.state = WALK; w.dir = this._dirTo(w);
         paveAt(P, w.s, w.d, this._p2); if (this._free(w, this._p2.x, this._p2.z, 0.47)) { w.x = this._p2.x; w.z = this._p2.z; } else { project([P], w.x, w.z, this._pr); w.s = this._pr.s; w.d = this._pr.d; } }
@@ -510,13 +533,19 @@ class Pedestrians {
         const sl = c.slots[side]; let k = sl.indexOf(null); if (k < 0) { k = sl.length; sl.push(null); } sl[k] = w; g.cx = c; g.side = side; w.slotK = k; }
       // where to stand: on the walker's own right of the stripes (those coming the other way land on the other half), a row or
       // two back from the kerb, further along the kerb when it is crowded; on green the front row's place, then straight on
-      const rows = Math.max(1, Math.floor((P.half - 0.3) / 0.75)), k = g.cx === c ? w.slotK : 0, row = k % rows, col = Math.floor(k / rows);
-      const band = c.w / 2 - 0.35, lat = g.cx === c ? Math.min(band, 0.3 + col * 0.72) + Math.max(0, 0.3 + col * 0.72 - band) : band * (0.2 + 0.7 * w.lane);
+      const slot = g.cx === c && w.slotK >= 0, rows = Math.max(1, Math.floor((P.half - 0.3) / 0.75)), k = slot ? w.slotK : 0, row = k % rows, col = Math.floor(k / rows);
+      const band = c.w / 2 - 0.35, lat = slot ? Math.min(band, 0.3 + col * 0.72) + Math.max(0, 0.3 + col * 0.72 - band) : band * (0.2 + 0.7 * w.lane);
       const a = side ? c.b : c.a, ux = side ? -c.ux : c.ux, uz = side ? -c.uz : c.uz, along = -(0.4 + row * 0.75);
       project([P], a[0] + ux * along - uz * lat, a[1] + uz * along + ux * lat, this._pr); tS = this._pr.s; tD = clamp(this._pr.d, -P.half + 0.3, P.half - 0.3);
-    } else { tS = g.s; tD = g.d; kind = g.kind; }
+    } else {
+      if (g.kind === 'queue' && g.q && (w.qT = (w.qT || 0) - dt) <= 0) {   // (the line grows and shrinks: its tail followed, twice a second)
+        w.qT = 0.5; g.q.spot(g.q.members.length, _q); project([P], _q.x, _q.z, this._pr); g.s = this._pr.s; g.d = clamp(this._pr.d + P.kerb * 0.95, -P.half + 0.3, P.half - 0.3); w.dir = g.s >= w.s ? 1 : -1; }
+      tS = g.s; tD = g.d; kind = g.kind;
+    }
     const rem = (tS - w.s) * w.dir;
-    if (rem <= 0.06 && Math.abs(tD - w.d) < 0.15 || rem < -0.5) { this._arrive(w, kind); return; }
+    // arrived: at the place; or near it (within 1.2 m at a kerb, 0.8 m elsewhere) and held up there by others for a moment
+    const near = Math.hypot(rem, tD - w.d), close = kind === 'kerb' ? 1.2 : kind === 'queue' ? 1.8 : 0.8;
+    if (rem <= 0.06 && Math.abs(tD - w.d) < 0.15 || rem < -0.5 || near < close && w.still > (kind === 'kerb' ? 0.4 : 1.5)) { this._arrive(w, kind); return; }
     if (rem < -0.5) w.dir = -w.dir;
     // pace: one's own, slowing for a stop
     const stops = kind !== 'end' && kind !== 'walk';
@@ -533,12 +562,14 @@ class Pedestrians {
     if (--w.steerK <= 0) { w.steerK = 3; this._steer(w, P, fx, fz, rx, rz, vWant, dT, lim); }
     w.v = lerp(w.v, w.cvs, 1 - Math.exp(-dt * 3.5)); w.vr = lerp(w.vr || 0, w.cvd, 1 - Math.exp(-dt * 5));
     const ns = w.s + w.dir * w.v * dt, nd = clamp(w.d + w.dir * w.vr * dt, -lim, lim), dd = nd - w.d;
-    const sep = w.stuck > 4 ? 0.47 : MIN_SEP, ig = g.q;
+    const sep = w.stuck > 4 ? 0.47 : MIN_SEP, ig = null;
     const tryMove = (s, d) => { paveAt(P, s, d, this._p2); if (!this._free(w, this._p2.x, this._p2.z, sep, ig)) return false; w.s = s; w.d = d; w.x = this._p2.x; w.z = this._p2.z; w.y = P.y; return true; };
     if (tryMove(ns, nd)) w.stuck = 0;
     else if (tryMove(w.s, nd) || tryMove(ns, w.d)) { w.stuck = 0; w.v *= 0.7; }
     else { w.v *= 0.5; w.stuck += dt; w.steerK = 0; }
-    if (w.still > 12 && !w.route.length && g.kind !== 'queue') { w.still = 0; w.dir = -w.dir; this._pickGoal(w); }   // given up: another way
+    if (w.still > 12 && g.kind !== 'queue' || w.still > 8 && w.route.length) {          // given up: another way (and not across, for a while)
+      w.still = 0; if (w.route.length) { w.noCross = 30; const c = w.route[0]; if (g.cx === c) { const sl = c.slots[g.side], k = sl.indexOf(w); if (k >= 0) sl[k] = null; g.cx = null; } w.route.length = 0; } else w.dir = -w.dir;
+      this._pickGoal(w); }
     // facing: along the pavement, turned by the sideways step
     const lat = dd / Math.max(dt, 1e-4);
     if (w.v > 0.05 || Math.abs(lat) > 0.05) this._face(w, Math.atan2(fx * w.v + rx * lat * w.dir, fz * w.v + rz * lat * w.dir), dt);
@@ -574,7 +605,7 @@ class Pedestrians {
     }
     w.cvs = bf; w.cvd = br;
   }
-  _zoneAt(P, s, d, w) { if (s < 0 || s > P.len) return false; paveAt(P, s, d, this._pr); for (const Z of this.zones) { if (Z.segs ? Z.owner !== w.goal.q && inQueueZone(Z, this._pr.x, this._pr.z) : inZone(Z, this._pr.x, this._pr.z)) return true; } return false; }
+  _zoneAt(P, s, d, w) { if (s < 0 || s > P.len) return false; paveAt(P, s, d, this._pr); for (const Z of this.zones) { if (Z.segs ? inQueueZone(Z, this._pr.x, this._pr.z) : inZone(Z, this._pr.x, this._pr.z)) return true; } return false; }
   _freeD(P, s, dT, w) { let best = dT, bd = Infinity; for (let d = -P.half + 0.3; d <= P.half - 0.3; d += 0.2) { if (this._zoneAt(P, s, d, w)) continue; const c = Math.abs(d - dT); if (c < bd) { bd = c; best = d; } } return best; }
   _arrive(w, kind) {
     const g = w.goal;
@@ -582,7 +613,10 @@ class Pedestrians {
       if (c.walk) this._beginCross(w); else { w.state = WAIT; w.waited = 0; this._stopMove(w); w.v = 0; w.tyaw = Math.atan2((g.side ? -1 : 1) * c.ux, (g.side ? -1 : 1) * c.uz); w.yaw = lerp(w.yaw, w.yaw + angDiff(w.yaw, w.tyaw), 0.5); w.acts = ACT_CLIPS.kerb; this._setClip(w, pickClip(w), false); }
       return; }
     if (kind === 'anchor' && g.a) { this._occupy(w, g.a, g.slot, false); return; }
-    if (kind === 'queue' && g.q) { const s = g.q.join(w); this._stepTo(w, s.x, s.z, s.yaw, false, 0.8); return; }
+    if (kind === 'queue' && g.q) {                              // beside the tail: join (or, the line having grown, walk on beside it)
+      g.q.spot(g.q.members.length, _q); const pr = project(this.paves, _q.x, _q.z, this._pr);
+      if (pr.p === w.p && Math.abs(pr.s - w.s) > 1.6) { this._queueGoal(w, g.q); return; }
+      const s = g.q.join(w); this._stepTo(w, s.x, s.z, s.yaw, false, 0.8); return; }
     if (kind === 'stop') { w.tyaw = null; this._arriveAct(w); return; }
     if (kind === 'end') { if (!this._seen(w) && !w.theatre) { this._off(w); return; } }
     this._pickGoal(w);
@@ -594,7 +628,7 @@ class Pedestrians {
     w.cal = (w.x - a[0]) * ux + (w.z - a[1]) * uz; w.clo = (w.x - a[0]) * lx + (w.z - a[1]) * lz;
     w.clot = (c.w / 2 - 0.35) * (0.2 + 0.7 * w.lane);              // its place across the stripes: on its own right
     w.crossY0 = this.paves[side ? c.pb : c.pa].y; w.crossY1 = this.paves[side ? c.pa : c.pb].y;
-    w.state = CROSS; w.enteredRed = !c.walk; this._phone(w, false); this._startMove(w);
+    w.state = CROSS; w.enteredRed = !c.walk; w.crossAge = 0; this._phone(w, false); this._startMove(w);
     w.d = 0; // (off the pavement while crossing)
   }
 

@@ -231,15 +231,15 @@ const MODES = {
     MODES._theatre = th;
     const sig = { auto: true, walk: false, t: 0 };
     tickers.push(dt => {
-      if (sig.auto) { sig.t = (sig.t + dt) % 40; const w = sig.t >= 25; if (w !== sig.walk) { sig.walk = w; peds.setCrossing('x1', w); } }
+      if (sig.auto) { sig.t = (sig.t + dt) % 40; const w = sig.t >= 25; if (w !== sig.walk) { sig.walk = w; peds.setCrossing('x1', w); peds.setCrossing('x2', w); } }
       st.lamp(sig.walk); peds.update(dt, camera, st.hour);
     });
-    peds.setCrossing('x1', false);
+    peds.setCrossing('x1', false); peds.setCrossing('x2', false);
     view(...st.views.pavement);
     h2('Views'); const r = rowDiv();
     for (const [k, lab] of [['pavement', 'pavement level'], ['crossing', 'the crossing'], ['bus', 'bus stop'], ['queue', 'theatre queue'], ['above', 'from above'], ['high', 'the whole street']]) btn(r, lab, () => view(...st.views[k]));
     h2('Crossing'); const c = rowDiv();
-    btn(c, 'auto (25 s wait, 15 s walk)', () => { sig.auto = true; }); btn(c, 'hold red', () => { sig.auto = false; sig.walk = false; peds.setCrossing('x1', false); }); btn(c, 'walk', () => { sig.auto = false; sig.walk = true; peds.setCrossing('x1', true); });
+    btn(c, 'auto (25 s wait, 15 s walk)', () => { sig.auto = true; }); btn(c, 'hold red', () => { sig.auto = false; sig.walk = false; peds.setCrossing('x1', false); peds.setCrossing('x2', false); }); btn(c, 'walk', () => { sig.auto = false; sig.walk = true; peds.setCrossing('x1', true); peds.setCrossing('x2', true); });
     h2('Theatre'); const t = rowDiv(); btn(t, 'doors open (30 a minute)', () => th.open(30)); btn(t, 'doors shut', () => th.close());
     h2('Bus'); const b = rowDiv(); btn(b, 'the bus comes', () => peds.bus('bus1'));
     slider('hour', 0, 23.9, 0.1, st.hour, v => { st.hour = v; });
@@ -317,7 +317,7 @@ const STREET = {
 function streetOpts(o = {}) {
   const st = STREET;
   return { seed: 11, count: 300, radius: 80, pavements: [st.north, st.south], roadY: 0,
-    crossings: [{ id: 'x1', a: [0, -6], b: [0, 6], width: 4 }],
+    crossings: [{ id: 'x1', a: [0, -6], b: [0, 6], width: 4 }, { id: 'x2', a: [-48, -6], b: [-48, 6], width: 4 }],
     anchors: [
       { id: 'bus1', kind: 'bus', x: 30, z: 6.95, yaw: Math.PI, width: 3.6, board: [30, 6.2] },
       { id: 'shelter', kind: 'bench', x: 33.2, z: 9.55, yaw: Math.PI, seats: 3, seatH: 0.45 },
@@ -339,8 +339,8 @@ function pavementProps(st) {
   for (let x = -130; x <= 130; x += 1.5) for (const z of [-8.25, 8.25]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.02, 4.4).rotateX(-Math.PI / 2), lm); m.position.set(x, 0.152, z); lines.add(m); }
   add(lines);
   const paint = new THREE.MeshStandardMaterial({ color: '#e9e6dc', roughness: 0.7 });
-  for (let x = -150; x < 150; x += 6) { if (Math.abs(x) < 4) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.12).rotateX(-Math.PI / 2), paint); m.position.set(x, 0.004, 0); add(m); }
-  for (let z = -5.4; z <= 5.4; z += 0.9) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.45).rotateX(-Math.PI / 2), paint); m.position.set(0, 0.004, z); add(m); }
+  for (let x = -150; x < 150; x += 6) { if (Math.abs(x) < 4 || Math.abs(x + 48) < 4) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.12).rotateX(-Math.PI / 2), paint); m.position.set(x, 0.004, 0); add(m); }
+  for (const cx of [0, -48]) for (let z = -5.4; z <= 5.4; z += 0.9) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.45).rotateX(-Math.PI / 2), paint); m.position.set(cx, 0.004, z); add(m); }
   // buildings with shop windows at street level
   const r = (a => () => { a = (a * 16807) % 2147483647; return a / 2147483647; })(11);
   const glass = new THREE.MeshStandardMaterial({ color: '#2a3440', roughness: 0.15, metalness: 0.6 });
@@ -376,10 +376,10 @@ function pavementProps(st) {
   const awn = new THREE.Mesh(new THREE.BoxGeometry(10, 0.1, 2), mat('#2f5a4a', 0.6)); awn.position.set(62.5, 3, 9.6); awn.rotation.x = 0.2; add(awn);
   // the crossing's signal heads (a red hand / a white walker), both sides
   const heads = [];
-  for (const z of [-6.4, 6.4]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3), mat('#2a2a2a')); pl.position.set(2.3, 1.65, z); add(pl);
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.5, 0.25), mat('#1a1a1a')); box.position.set(2.3, 2.8, z); add(box);
+  for (const cx of [2.3, -45.7]) for (const z of [-6.4, 6.4]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3), mat('#2a2a2a')); pl.position.set(cx, 1.65, z); add(pl);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.5, 0.25), mat('#1a1a1a')); box.position.set(cx, 2.8, z); add(box);
     const red = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.18), new THREE.MeshBasicMaterial({ color: '#ff4a1a' })), wht = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.18), new THREE.MeshBasicMaterial({ color: '#f4f4f4' }));
-    for (const [m, y] of [[red, 2.9], [wht, 2.7]]) { m.position.set(2.3, y, z + (z < 0 ? 0.13 : -0.13)); m.rotation.y = z < 0 ? 0 : Math.PI; add(m); }
+    for (const [m, y] of [[red, 2.9], [wht, 2.7]]) { m.position.set(cx, y, z + (z < 0 ? 0.13 : -0.13)); m.rotation.y = z < 0 ? 0 : Math.PI; add(m); }
     heads.push([red, wht]); }
   st.lamp = walk => { for (const [red, wht] of heads) { red.material.color.set(walk ? '#2a1a14' : '#ff4a1a'); wht.material.color.set(walk ? '#f4f4f4' : '#2a2a2a'); } };
   sun.shadow.camera.left = -60; sun.shadow.camera.right = 60; sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60; sun.shadow.camera.far = 160; sun.position.set(-30, 60, 25); sun.shadow.camera.updateProjectionMatrix();
@@ -541,15 +541,15 @@ async function checkStreet(opt = {}) {
   const st = STREET, mk = (o = {}) => CP.pedestrians(streetOpts(o));
   const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 500);
   const camAt = t => { cam.position.set(16 - t * 1.2, 1.62, 8.9); cam.lookAt(-12 - t * 1.2, 1.35, 4.2); cam.updateMatrixWorld(); };
-  const onRoad = p => Math.abs(p.z) < 6.0, inCrosswalk = p => Math.abs(p.x) <= 2.0, onPave = p => Math.abs(p.z) >= 6.0 && Math.abs(p.z) <= 10.5;
+  const onRoad = p => Math.abs(p.z) < 6.0, inCrosswalk = p => Math.abs(p.x) <= 2.0 || Math.abs(p.x + 48) <= 2.0, onPave = p => Math.abs(p.z) >= 6.0 && Math.abs(p.z) <= 10.5;
   // a. nobody on the carriageway (except on the crossing, crossing); nobody outside the pavements; no two overlapping; zones clear
   const P = mk({ seed: 21 }); const th = P.theatreQueue({ id: 'th', door: st.door, line: st.line, count: 50, over: 40 }); th.open(6);
   let road = 0, out = 0, minD = Infinity, minPair = null, zone = 0, qzone = 0, frames = 0, red = 0, waited = new Set(), crossedRed = 0, crossings = 0, nSamples = 0;
   const qZ = P.zones.find(z => z.segs);
-  P.setCrossing('x1', false);
+  P.setCrossing('x1', false); P.setCrossing('x2', false);
   const t0 = performance.now(), cpu = [];
   for (let k = 0; k < 60 * 70; k++) {
-    const t = k / 60, walk = t > 30 && t < 40 || t > 55 && t < 62; P.setCrossing('x1', walk); camAt(t);
+    const t = k / 60, walk = t > 30 && t < 40 || t > 55 && t < 62; P.setCrossing('x1', walk); P.setCrossing('x2', walk); camAt(t);
     const a = performance.now(); P.update(1 / 60, cam, 18.2); if (k > 120) cpu.push(performance.now() - a);
     if (k % 6) continue; frames++;
     const pos = P.positions(); nSamples += pos.length;
@@ -565,7 +565,7 @@ async function checkStreet(opt = {}) {
     for (const p of pos) if (p.state !== 'cross') p.w._counted = false;
   }
   cpu.sort((a, b) => a - b);
-  row('street: nobody on the carriageway (except on the crossing)', road === 0, `${road} of ${nSamples} samples`, `70 s, ${frames} samples × all walkers; the road is |z| < 6 m, the crossing |x| ≤ 2 m`);
+  row('street: nobody on the carriageway (except on the crossing)', road === 0, `${road} of ${nSamples} samples`, `70 s, ${frames} samples × all walkers; the road is |z| < 6 m, the crossings |x| ≤ 2 m and |x + 48| ≤ 2 m`);
   row('street: nobody off the pavements', out === 0, `${out}`, 'pavements 6–10.5 m each side');
   row('street: no two people overlapping (centres ≥ 0.45 m)', minD >= 0.45, minD.toFixed(3) + ' m', `closest pair ${minPair}`);
   row('street: waits at red — nobody steps off while the crossing is red', crossedRed === 0 && waited.size >= 3, `${crossedRed} started on red; ${waited.size} waited at the kerb; ${crossings} crossings`, 'red 0–30 s, walk 30–40 s, red, walk 55–62 s');
@@ -576,6 +576,12 @@ async function checkStreet(opt = {}) {
     row('street: the queue is a line (spacing, evening dress)', q.length < 2 || gap >= 0.45 && evening, `${q.length} in line, nearest ${gap === Infinity ? '—' : gap.toFixed(2)} m, dressed for the theatre ${evening}`); }
   row('street: CPU per frame (300 + 50, sim + crowds + near people) ≤ 1 ms', cpu[cpu.length >> 1] <= 1, `median ${cpu[cpu.length >> 1].toFixed(2)} ms, 90th ${cpu[Math.floor(cpu.length * 0.9)].toFixed(2)} ms, worst ${cpu[cpu.length - 1].toFixed(1)} ms`, `${P.stats.active} walking: near ${P.stats.near}, mid ${P.stats.mid}, far ${P.stats.far}`);
   P.dispose();
+  // a2. five minutes on the auto signal (25 s wait, 15 s walk, both crossings): nobody stuck crossing, nobody stuck for long
+  { const Q = mk({ seed: 31 }); const qt = Q.theatreQueue({ id: 'q', door: st.door, line: st.line, count: 60, over: 200 }); qt.open(8); let worstCross = 0, stuck = 0, stoppedFrac = 0, ns = 0;
+    for (let k = 0; k < 30 * 300; k++) { const t = k / 30, walk = (t % 40) >= 25; Q.setCrossing('x1', walk); Q.setCrossing('x2', walk); camAt(Math.min(60, t / 5)); Q.update(1 / 30, cam, 18.2);
+      if (k % 30 === 0) { let n = 0, st0 = 0; for (const w of Q.W) { if (!w.state) continue; n++; if (w.state === 3) worstCross = Math.max(worstCross, w.crossAge); if (w.state === 1 && w.still > 20) stuck++; if (w.state === 1 && w.v < 0.05) st0++; } stoppedFrac += st0 / Math.max(1, n); ns++; } }
+    row('street: five minutes — crossings flow, nobody stuck', worstCross < 30 && stuck === 0, `longest crossing ${worstCross.toFixed(1)} s, stuck > 20 s: ${stuck}; walkers stopped on average ${(100 * stoppedFrac / ns).toFixed(1)} %`, `${qt.stats.queued} queued, ${qt.stats.admitted} in at the theatre`);
+    Q.dispose(); }
   // b. density follows the hour's curve
   { const D = mk({ seed: 3 }); camAt(0); D.update(1 / 60, cam, 3); const a = D.stats.want; D.update(1 / 60, cam, 18); const b = D.stats.want; D.dispose();
     row('street: density by the hour (the curve passed in)', a < b * 0.2, `03:00 → ${a}, 6 pm → ${b}`); }
