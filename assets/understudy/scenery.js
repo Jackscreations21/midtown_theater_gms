@@ -4250,16 +4250,14 @@ function build(THREE, opts) {
     list.forEach(function (pc) {
       if ((NOFREEZE[pc.id] && key !== 'a2') || !pc.group.visible) return;   // (Act Two never rolls a wagon: parked in the wing, they merge with the rest)
       if (key === 'a1li' && LI.set[pc.id]) return;                         // (the overture's load-in: its pieces stay live, posed by setLoadIn)
-      if (HAND.set[pc.id]) return;                                          // (WORKING THE STAGE: a piece in the player's hands stays live)
       (function walk(o) { for (var i = 0; i < o.children.length; i++) { var c = o.children[i]; if ((c.userData.live && !c.userData.freeze) || !c.visible) continue;
-        if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp && (!pc.freezeExtra || pc.track || pc.liftRider || c.userData.freeze || inFreeze(c, pc.group))) out.push(c); if (c.children.length) walk(c); } })(pc.group);
+        if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp && (!pc.freezeExtra || pc.track || pc.liftRider || c.userData.freeze || inFreeze(c, pc.group))) { c.userData.pcId = pc.id; out.push(c); } if (c.children.length) walk(c); } })(pc.group);
     });
     return out;
   }
   function freeze(base) {
     unfreeze();
-    var key = HAND.key ? base + '|' + HAND.key : base;
-    if (HAND.key && !FROZEN[key]) for (var fk in FROZEN) if (fk.indexOf(base + '|') === 0) { FROZEN[fk].groups.forEach(function (g) { g.traverse(function (o) { if (o.isMesh) o.geometry.dispose(); }); if (g.parent) g.parent.remove(g); }); delete FROZEN[fk]; }   // (one hand set kept a look: the last)
+    var key = base;
     if (!FROZEN[key]) {
       ROOT.updateMatrixWorld(true);
       var list = freezeMeshes(key), zones = [[J, grp(J, 'understudy: frozen ' + key)], [HOUSE, grp(HOUSE, 'understudy: frozen house ' + key)]], made = [];
@@ -4271,14 +4269,23 @@ function build(THREE, opts) {
           var k = m.material.uuid; (buckets[k] || (buckets[k] = { m: m.material, g: [] })).g.push(m);
         });
         for (var k in buckets) {
-          var b = buckets[k], parts = b.g.map(function (m) { var gg = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); gg.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); if (!gg.attributes.uv) gg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(gg.attributes.position.count * 2), 2)); if (!gg.attributes.normal) gg.computeVertexNormals(); return gg; });
-          var M = new THREE.Mesh(mergeGeos(parts), b.m); M.castShadow = SHADOWS; M.receiveShadow = SHADOWS; if (b.m.transparent) M.renderOrder = 2; z[1].add(M);
+          var b = buckets[k], ranges = [], at = 0, parts = b.g.map(function (m) { var gg = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); gg.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); if (!gg.attributes.uv) gg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(gg.attributes.position.count * 2), 2)); if (!gg.attributes.normal) gg.computeVertexNormals(); ranges.push({ id: m.userData.pcId, start: at, count: gg.attributes.position.count }); at += gg.attributes.position.count; return gg; });
+          var M = new THREE.Mesh(mergeGeos(parts), b.m); M.castShadow = SHADOWS; M.receiveShadow = SHADOWS; if (b.m.transparent) M.renderOrder = 2; M.userData.ranges = ranges; z[1].add(M);
         }
         made.push(z[1]);
       });
       FROZEN[key] = { list: list, groups: made };
     }
-    CUR = FROZEN[key]; CUR.base = base; CUR.list.forEach(function (m) { m.visible = false; }); CUR.groups.forEach(function (g) { g.visible = true; });
+    CUR = FROZEN[key]; CUR.base = base; CUR.list.forEach(function (m) { m.visible = !!HAND.set[m.userData.pcId]; }); CUR.groups.forEach(function (g) { g.visible = true; });
+    // WORKING THE STAGE, round two: the pieces in hand are cut out of the look's merge without merging again (that cost ~150 ms a
+    // new hand set): each merged mesh that holds one of them draws through a geometry of its own that shares its buffers (nothing
+    // uploaded again) and whose groups skip the pieces' vertex ranges; their own meshes are drawn live
+    if (HAND.key) CUR.groups.forEach(function (g) { g.children.forEach(function (M) {
+      var R = M.userData.ranges; if (!R || !R.some(function (r) { return HAND.set[r.id]; })) return;
+      var V = M.userData.handGeo; if (!V) { V = M.userData.handGeo = new THREE.BufferGeometry(); for (var an in M.geometry.attributes) V.setAttribute(an, M.geometry.attributes[an]); V.boundingSphere = M.geometry.boundingSphere; M.userData.geo0 = M.geometry; M.userData.mat0 = M.material; }
+      V.clearGroups(); var s0 = 0; R.forEach(function (r) { if (HAND.set[r.id]) { if (r.start > s0) V.addGroup(s0, r.start - s0, 0); s0 = r.start + r.count; } }); var n = M.userData.geo0.attributes.position.count; if (n > s0) V.addGroup(s0, n - s0, 0);
+      M.geometry = V; M.material = [M.userData.mat0]; CUR.cut = CUR.cut || []; CUR.cut.push(M);
+    }); });
     // what is out of sight in this look (flown out, or a wagon in Act Two) is not drawn at all
     CUR.away = [];
     // (2026-12-20, the owner's walk-around: a wagon parked in the wing is in sight from backstage, and the house's flown trusses
@@ -4317,7 +4324,7 @@ function build(THREE, opts) {
     return api;
   };
   api.loadIn = function () { var o = {}; for (var id in LI.set) o[id] = api.pieces[id].group.position.toArray(); return { on: LI.on, pieces: o }; };
-  function unfreeze() { if (!CUR) return; CUR.list.forEach(function (m) { m.visible = true; }); CUR.groups.forEach(function (g) { g.visible = false; }); (CUR.away || []).forEach(function (g) { g.visible = true; }); CUR = null; }
+  function unfreeze() { if (!CUR) return; (CUR.cut || []).forEach(function (M) { M.geometry = M.userData.geo0; M.material = M.userData.mat0; }); CUR.cut = null; CUR.list.forEach(function (m) { m.visible = true; }); CUR.groups.forEach(function (g) { g.visible = false; }); (CUR.away || []).forEach(function (g) { g.visible = true; }); CUR = null; }
   api.freezing = opts.freeze !== false;
 
   /* ---- THE SHOW CURTAIN (2026-12-20, the owner: "give the show its own curtain"). The production's own front curtain, hung in
