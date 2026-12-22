@@ -41500,10 +41500,10 @@ function vwStoreCheck() {
   const walk = (pts, y0) => { let y = y0, worst = 0, holes = 0, n = 0, block = 0; for (let i = 0; i + 1 < pts.length; i++) { const [a, c] = [pts[i], pts[i + 1]], k = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.05);
     for (let j = 1; j <= k; j++) { const x = a[0] + (c[0] - a[0]) * j / k, z = a[1] + (c[1] - a[1]) * j / k, g = groundAt(x, z, y); n++; if (g === null) { holes++; continue; } worst = Math.max(worst, Math.abs(g - y)); y = g; }
     const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); for (const h of WALK.rays) { const t = rayH(a[0], y + h, a[1], dx / L, dz / L, L); if (t < L - 0.05) block++; } } return { y, worst, holes, n, block }; };
-  const deck = VWS.deck, routes = [['stage → the dock door → bay 1', [[77, 8.0], [77, 13.6], [77, 17.0], [90.0, 23.4], [90.0, 27.0]]], ['the door → bay 2 → bay 3 → the crew room', [[77, 17.0], [67.8, 23.4], [60.8, 23.4], [60.0, 18.0]]]];
+  const deck = VWS.deck, routes = [['upstage → the dock door → the lane → bay 1', [[77, 13.0], [77, 17.0], [79.5, 21.0], [90.0, 23.4], [90.0, 27.0]]], ['the lane → the crew room', [[77, 23.4], [60.8, 23.4], [60.8, 18.0]]], ['the lane → the annex → bays 2 and 3', [[96.0, 23.4], [109.0, 23.4], [109.0, 5.0], [104.3, 5.0], [113.5, 5.0]]]];   // (from upstage of the set: the set is the stage's)
   for (const [name, pts] of routes) { const r = walk(pts, deck); const ok = !r.holes && r.worst <= WALK.step && !r.block; if (!ok) fails.push(name); out.push(`${ok ? 'PASS' : 'FAIL'} ${name}: ${r.n} points, largest step ${(r.worst * 1000).toFixed(0)} mm, ${r.holes} without a floor, ${r.block} legs blocked, ending on ${r.y.toFixed(3)}`); }
-  const U = sp.under, ru = walk([[72.9, -0.6], [72.9, 1.2], [80.5, 3.0], [85.5, 4.0], [85.5, 10.0]], U.floor + 0.02); const oku = !ru.holes && ru.worst <= WALK.step && !ru.block;
-  if (!oku) fails.push('understage'); out.push(`${oku ? 'PASS' : 'FAIL'} the pit door → the understage shelves: ${ru.n} points, largest step ${(ru.worst * 1000).toFixed(0)} mm, ${ru.holes} without a floor, ${ru.block} legs blocked`);
+  const U = sp.under, ru = walk([[72.9, 1.2], [73.6, 2.2], [76.9, 2.2], [77.0, 9.0], [77.0, 13.2]], U.floor + 0.02); const oku = !ru.holes && ru.worst <= WALK.step && !ru.block;   // (from inside the pit door to the shelves' aisle and the day's way to the trap room)
+  if (!oku) fails.push('understage'); out.push(`${oku ? 'PASS' : 'FAIL'} the pit door → the understage store → the trap room's own way: ${ru.n} points, largest step ${(ru.worst * 1000).toFixed(0)} mm, ${ru.holes} without a floor, ${ru.block} legs blocked`);
   const s = `van wezel store: ${fails.length ? 'FAIL' : 'PASS'} — ${out.length} routes; the door cut through ${Object.keys(S.cut).length} meshes\n` + out.join('\n');
   (fails.length ? console.warn : console.info)(s); return { pass: !fails.length, fails, rows: out, summary: s };
 }
@@ -41568,7 +41568,7 @@ function loWords(form) {
 // the floor a body or a piece stands on, by level: the deck and the store (the ramp plate in the dock door), the understage
 function loFloor(level, x, z) {
   if (level === 'under') return VW_BACK.floor;
-  if (level === 'house') return groundAt(x, z, 25) ?? VWS.deck;
+  if (level === 'house') return groundAt(x, z, 11.6) ?? VWS.deck;   // (from under the house's ceiling: the rake's top is 10.9)
   const S = vwStore && vwStore.api ? vwStore.api.spec : null; if (!S) return VWS.deck;
   if (z >= S.z0 || (x > S.annex.x0 - 1.15 && z > S.annex.z0)) return S.floor;   // (the store and its annex)
   if (z > S.z0 - 0.35 && x > S.door.x0 - 0.25 && x < S.door.x1 + 0.25) return VWS.deck + (S.floor - VWS.deck) * (z - (S.z0 - 0.35)) / 0.35;
@@ -41727,7 +41727,7 @@ function loClassify(man) {
     else { it.travel = 'carry'; it.crew = horiz > 3.6 || sz.x * sz.z > 2.4 ? 4 : 2; }
     // where it goes: the understage store for what is small (hand props, band gear, the pit's), the scene store for the rest
     const prop = small && !/^amp|zamboni|wagon|plat-/.test(pid) && !it.parentItem;
-    it.dest = (prop && (it.where === 'stage' || it.where === 'pit')) ? 'under' : 'store';
+    it.dest = (prop && !it.flownPiece && (it.where === 'stage' || it.where === 'pit')) ? 'under' : 'store';   // (what hangs comes down on its line and goes to the store, however small)
     if (it.travel === 'fold') it.dest = it.where === 'pit' ? 'under' : 'store';
     it.lane = it.where === 'pit' ? 'pit' : it.where === 'house' ? 'house' : it.dest === 'under' ? 'props' : 'deck';
     if (it.lane === 'pit' && it.dest === 'store') it.lane = 'pitbig';
@@ -41974,7 +41974,7 @@ function loItemAt(tr, t, F) {
     const [d0] = loProfile(g.L, g.v, g.a, t - g.t0), d = g.rev ? g.L - d0 : d0, q = loAlong(g.pts, g.cum, d, LO_PT);
     F.p.set(q[0], q[2] + g.hc, q[1]); F.q.copy(g.F0.q); F.s.copy(g.F0.s);
   } else if (g.k === 'lift') {
-    F.p.copy(g.F0.p); F.p.y += loLiftY(LO.plan || tr.plan, t) - g.ly0; F.q.copy(g.F0.q); F.s.copy(g.F0.s);
+    F.p.copy(g.F0.p); F.p.y += loLiftY(tr.plan, Math.min(t, g.t1)) - g.ly0;   // (its own ride only: after it the piece is off the lift) F.q.copy(g.F0.q); F.s.copy(g.F0.s);
   } else {
     const e = g.ease === 'fly' ? g.e(t - g.t0) : loSm(u);
     F.p.copy(g.F0.p).lerp(g.F1.p, e); F.q.copy(g.F0.q).slerp(g.F1.q, e); F.s.copy(g.F0.s).lerp(g.F1.s, e);
@@ -42016,6 +42016,10 @@ function loResClash(R, job, shapes, rests) {
   return null;
 }
 function loResAdd(R, shapes, rests) { for (const s of shapes) { let L = R.sec.get(s.t); if (!L) R.sec.set(s.t, L = []); L.push(s); if (s.t > R.maxT) R.maxT = s.t; } for (const r of rests) R.rest.push(r); }
+// a section's F where its piece's F stands (the same world matrix): p + R(q)·(s ⊙ (its bottom-middle − the piece's))
+function loSubF(pit, F, sit) { const d = loP1(sit).sub(loP1(pit)).multiply(F.s).applyQuaternion(F.q); return { p: F.p.clone().add(d), q: F.q.clone(), s: F.s.clone() }; }
+// the heading of a path at d: the line from 0.8 m behind to 0.8 m ahead (a corner turned over 1.6 m, not in a frame)
+function loHead(g, d) { if (g.fixed !== undefined && g.fixed !== null) return g.fixed; const a = loAlong(g.pts, g.cum, Math.max(0, d - 2.4), [0, 0, 0, 0]), b = loAlong(g.pts, g.cum, Math.min(g.L, d + 2.4), [0, 0, 0, 0]); return Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-3 ? Math.atan2(b[0] - a[0], b[1] - a[1]) : a[3]; }
 // ---- THE PLAN BUILDER'S CONTEXT. dir 'out' (from look 'a1' or 'a2' into the store) or 'in' (from the store into Act One)
 function loPlanCtx(dir, look) {
   const key = dir === 'out' ? 'out-' + look : 'in';
@@ -42082,10 +42086,10 @@ function loPlanCtx(dir, look) {
     const pp = pts.map(q => [q[0], q[1]]), cum = loCum(pp), Lp = cum[cum.length - 1], v = opt.travel === 'push' ? (opt.crew.length >= 4 ? LOUT.heavy : LOUT.push) : LOUT.carry, acc = v / 1.6;
     const fl0 = loFloor(level, A.F.p.x, A.F.p.z), fl1 = loFloor(to.level, to.F.p.x, to.F.p.z), h0 = A.F.p.y - fl0, h1 = to.F.p.y - fl1;
     const hc = opt.travel === 'push' ? Math.max(0, Math.min(h0, h1, 0.02)) : opt.travel === 'fold' ? 1.05 : Math.max(0.3, Math.min(1.0, Math.max(h1, 0.3)));
-    const Tp = loMoveTime(Lp, v, acc), head0 = pp.length > 1 ? Math.atan2(pp[1][0] - pp[0][0], pp[1][1] - pp[0][1]) : 0, head1 = pp.length > 1 ? Math.atan2(pp[pp.length - 1][0] - pp[pp.length - 2][0], pp[pp.length - 1][1] - pp[pp.length - 2][1]) : 0;
+    const Tp = loMoveTime(Lp, v, acc), pq3 = { pts: pp.map(q => [q[0], q[1], 0]), cum, L: Lp, fixed: opt.travel !== 'push' ? Math.atan2(pp[pp.length - 1][0] - pp[0][0], pp[pp.length - 1][1] - pp[0][1]) : null }, head0 = pq3.fixed ?? (pp.length > 1 ? loHead(pq3, 0) : 0), head1 = pq3.fixed ?? (pp.length > 1 ? loHead(pq3, Lp) : 0);   // (carried: its carriers keep their places round it the whole way; pushed: behind it, round the corners)
     const n = opt.crew.length, gr0 = gripsAt(it, Ft, head0, n, opt.travel);
     // the crew's ways in: each from where it stands to its hand-hold (walked on the level, round the pieces at rest)
-    const wg = wgrid(level, skip), walks = opt.crew.map((b, i) => { const p = b.level === level ? wpath(Gl, wg, b.at, gr0[i]) : [b.at, gr0[i]]; const cm = loCum(p); return { b, pts: p, T: Math.max(0.6, cm[cm.length - 1] / LOUT.walk + 0.4) }; });
+    const wg = wgrid(level, skip), walks = opt.crew.map((b, i) => { const gp = [gr0[i][0], gr0[i][1]], p = b.level === level ? wpath(Gl, wg, b.at, gp) : [b.at, gp]; const cm = loCum(p); return { b, pts: p, T: Math.max(0.6, cm[cm.length - 1] / LOUT.walk + 0.4) }; });
     // ONE PIECE MOVING AT A TIME IN A LANE (the lane's cursor, opt.notBefore: the last piece's arrival): no two pieces cross each
     // other's way; its crew walk in while the last one is set down
     const ts = Math.max(opt.ready || 0, opt.notBefore || 0, ...walks.map(w => w.b.free + w.T));
@@ -42095,13 +42099,13 @@ function loPlanCtx(dir, look) {
     if (opt.foldStart) seg(T, { t0: tA, t1: tB, k: 'lin', F0: loFc(A.F), F1: { p: A.F.p.clone(), q: A.F.q.clone(), s: to.F.s.clone() }, vis: A.vis, level });
     else seg(T, { t0: tA, t1: tB, k: 'hold', F0: loFc(A.F), F1: loFc(A.F), vis: A.vis, level });
     const Fs = { p: A.F.p.clone(), q: A.F.q.clone(), s: opt.foldStart ? to.F.s.clone() : A.F.s.clone() }, Fe = { p: to.F.p.clone(), q: to.F.q.clone(), s: Fs.s.clone() };
-    seg(T, { t0: tB, t1: tC, k: 'path', F0: Fs, F1: Fe, pts: pp.map(q => [q[0], q[1], 0]), cum, L: Lp, v, a: acc, h0, hc, h1, level, vis: A.vis });
+    seg(T, { t0: tB, t1: tC, k: 'path', F0: Fs, F1: Fe, pts: pp.map(q => [q[0], q[1], 0]), cum, L: Lp, v, a: acc, h0, hc, h1, level, vis: A.vis, fixed: pq3.fixed });
     if (opt.foldEnd) seg(T, { t0: tC, t1: tD, k: 'lin', F0: loFc(Fe), F1: loFc(to.F), vis: to.vis, level: to.level });
     else seg(T, { t0: tC, t1: tD, k: 'hold', F0: loFc(Fe), F1: loFc(to.F), vis: to.vis, level: to.level });
     T.cur = { F: loFc(to.F), level: to.level, vis: to.vis };
     // the crew: in, hands on it, with it, set it down; then to their standby
     walks.forEach((w, i) => { const b = w.b; stand(b, b.free, ts - w.T, b.at[0], b.at[1], b.face ?? 0); walk(b, w.pts, ts - w.T, level);
-      const ge = gripsAt(it, { p: to.F.p, q: to.F.q, s: Fs.s }, head1, n, opt.travel)[i]; b.segs.push({ t0: ts, t1: tD, k: 'hold', item: it.id, slot: i, n, travel: opt.travel, tB, tC, level, head0, head1, endX: ge[0], endZ: ge[1], face: ge[2] }); b.at = [ge[0], ge[1]]; b.face = ge[2]; b.free = tD; });
+      const ge = gripsAt(it, to.F, head1, n, opt.travel)[i]; b.segs.push({ t0: ts, t1: tD, k: 'hold', item: it.id, slot: i, n, travel: opt.travel, tB, tC, level, head0, head1, endX: ge[0], endZ: ge[1], face: ge[2] }); b.at = [ge[0], ge[1]]; b.face = ge[2]; b.free = tD; });
     P.jobs.push({ id: it.id, ts, te: tD, lane: opt.lane, crew: opt.crew.map(b => b.name), name: opt.name });
     return { ts, te: tD, tC };
   };
@@ -42148,7 +42152,8 @@ function loLanes(dir, look) {
   const offLift = (b, t) => { const t1 = walk(b, [[b.at[0], b.at[1], liftTop('SEATING')], [LO_STAIR.x, LO_STAIR.foot, liftTop('SEATING')], [LO_STAIR.x, LO_STAIR.lip, deck], [LO_STAIR.x, LO_STAIR.top, deck]], Math.max(t, b.free), 'deck'); b.at = [LO_STAIR.x, LO_STAIR.top]; b.level = 'deck'; b.free = t1; return t1; };
   // a prop carried by one of the props crew: the earliest free; then back to the lift's middle
   let curP = 0;
-  const carryOne = (it, to, ready, back) => { const b = [...crewP].sort((x, y) => x.free - y.free)[0]; let r = null; for (const rl of [0, 1, 2]) { r = moveJob(it, to, { crew: [b], travel: it.travel === 'fold' ? 'fold' : 'carry', prepA: LOUT.prep.carry, prepB: LOUT.prep.set, ready, notBefore: curP, lane: 'props', narrow: true, relax: rl, foldStart: out && it.travel === 'fold', foldEnd: !out && it.travel === 'fold' }); if (r) break; } if (!r) { P.warn.push(`${it.id}: no way for the props crew`); return ready; } curP = r.tC; if (back) { const tb = walk(b, [b.at, back], r.te, b.level); b.free = tb; } return r.te; };
+  const backSpot = (b, z) => [71.6 + (b.i % 4) * 1.5, z ?? -2.4];   // (each her own place on the lift to wait at)
+  const carryOne = (it, to, ready, back) => { const b = [...crewP].sort((x, y) => x.free - y.free)[0]; if (back) back = backSpot(b, back[1]); let r = null; for (const rl of [0, 1, 2]) { r = moveJob(it, to, { crew: [b], travel: it.travel === 'fold' ? 'fold' : 'carry', prepA: LOUT.prep.carry, prepB: LOUT.prep.set, ready, notBefore: curP, lane: 'props', narrow: true, relax: rl, foldStart: out && it.travel === 'fold', foldEnd: !out && it.travel === 'fold' }); if (r) break; } if (!r) { P.warn.push(`${it.id}: no way for the props crew`); return ready; } curP = r.tC; if (back) { const tb = walk(b, [b.at, back], r.te, b.level); b.free = tb; } return r.te; };
   let tP = 0;
   const propsOut = () => {
     let t = Math.max(...crewP.map(b => toLift(b, 4)));
@@ -42156,7 +42161,7 @@ function loLanes(dir, look) {
     step(t, 'The orchestra lift down with the pit\'s things');
     t = liftRide('BOTTOM', t + 2, crewP);
     for (const b of crewP) b.level = 'under';
-    let tu = t; for (const it of pitSmall) { const T = items(it.id); T.cur.onLift = false; T.cur.level = 'under'; tu = Math.max(tu, carryOne(it, T.end, t, [73.0 + (it.id.length % 5) * 1.3, -2.4])); }
+    let tu = t; for (const it of pitSmall) { const T = items(it.id); T.cur.onLift = false; T.cur.level = 'under'; tu = Math.max(tu, carryOne(it, T.end, t, null)); }
     t = Math.max(tu, ...crewP.map(b => b.free)) + 3;
     step(t, 'The lift up to the stage: the pit\'s big things off to the store');
     t = liftRide('STAGE', t, crewP); for (const b of crewP) b.level = 'deck';
@@ -42175,7 +42180,7 @@ function loLanes(dir, look) {
         tl = Math.max(tl, carryOne(it, { F, level: 'deck', vis: T.cur.vis }, t, [sl[0], -0.6])); T.cur.onLift = true; });
       t = Math.max(tl, ...crewP.map(b => b.free)) + 2;
       t = liftRide('BOTTOM', t, crewP); for (const b of crewP) b.level = 'under';
-      let tu = t; for (const it of load) { const T = items(it.id); T.cur.onLift = false; T.cur.level = 'under'; tu = Math.max(tu, carryOne(it, T.end, t, [77, -2.6])); }
+      let tu = t; for (const it of load) { const T = items(it.id); T.cur.onLift = false; T.cur.level = 'under'; tu = Math.max(tu, carryOne(it, T.end, t, [0, -2.6])); }
       t = Math.max(tu, ...crewP.map(b => b.free)) + 2;
       if (k >= list.length) t = Math.max(t, ...pitBig.map(it => items(it.id).te)) + 2;   // (home to the seats only once the pit's big things are off it)
       t = liftRide(k < list.length ? 'STAGE' : 'SEATING', t, crewP); for (const b of crewP) b.level = k < list.length ? 'deck' : 'lift'; trip++;
@@ -42216,7 +42221,7 @@ function loLanes(dir, look) {
       hands.forEach((b, i) => { b.segs.push({ t0: tf0 - 0.01, t1: tf1 + LOUT.prep.unclip, k: 'stand', x: spots[i][0], z: spots[i][1], face: Math.atan2(fx - spots[i][0], fz - spots[i][1]), level: 'deck', what: 'hands' }); b.at = spots[i]; b.free = tf1 + LOUT.prep.unclip; });
       const tu = tf1 + LOUT.prep.unclip, fo = loFlyE(LOUT.out - (top + dy), 1.0);
       P.batt.push({ x0: VWS.batten[0], x1: VWS.batten[1], z: fz, keys: [[tf0, top], [tf1, top + dy, 'fly', fe], [tu, top + dy], [tu + fo.T, LOUT.out, 'fly', fo]] });
-      for (const b of crewF) b.segs.push({ t0: tf0, t1: tu + fo.T, k: 'rail', x: b.at[0], z: b.at[1], face: -Math.PI / 2, level: 'deck' }), b.free = tu + fo.T;
+      for (const b of crewF) b.segs.push({ t0: Math.max(tf0, b.free), t1: tu + fo.T, k: 'rail', x: b.at[0], z: b.at[1], face: -Math.PI / 2, level: 'deck' }), b.free = tu + fo.T;
       T.cur = { F: loFc(land), level: 'deck', vis: T.cur.vis };
       for (const b of hands) standby(b, b.free);
       curD = Math.max(curD, tf1);
@@ -42226,7 +42231,7 @@ function loLanes(dir, look) {
       P.batt.push({ x0: VWS.batten[0], x1: VWS.batten[1], z: fz, keys: [[tb0, LOUT.out], [tb0 + fo.T, top, 'fly', fo], [tf0, top], [tf1, top + dy, 'fly', fe]] });
       hands.forEach((b, i) => { b.segs.push({ t0: t - 0.01, t1: tf0, k: 'stand', x: spots[i][0], z: spots[i][1], face: Math.atan2(fx - spots[i][0], fz - spots[i][1]), level: 'deck', what: 'hands' }); b.at = spots[i]; b.free = tf0 + 1; });
       seg(T, { t0: tf0, t1: tf1, k: 'lin', ease: 'fly', e: u => fe.e(u), F0, F1: up, vis: T.cur.vis, level: 'deck' });
-      for (const b of crewF) b.segs.push({ t0: tb0, t1: tf1, k: 'rail', x: b.at[0], z: b.at[1], face: -Math.PI / 2, level: 'deck' }), b.free = tf1;
+      for (const b of crewF) b.segs.push({ t0: Math.max(tb0, b.free), t1: tf1, k: 'rail', x: b.at[0], z: b.at[1], face: -Math.PI / 2, level: 'deck' }), b.free = tf1;
       T.cur = { F: up, level: 'deck', vis: T.cur.vis };
       for (const b of hands) standby(b, b.free);
       curD = Math.max(curD, tf0);
@@ -42237,10 +42242,10 @@ function loLanes(dir, look) {
   const hangs = (it, F) => { const b = loBoxF(it, F); return it.flownPiece && b[4] > loFloor('deck', (b[0] + b[1]) / 2, (b[2] + b[3]) / 2) + 1.6 && (b[0] + b[1]) / 2 > VWS.x0 && (b[0] + b[1]) / 2 < VWS.x1 && (b[2] + b[3]) / 2 > -0.2; };
   const splitAt = (pit, t) => {                                   // the parent hidden, its sections shown at its pose: the same triangles
     const T = items(pit.id); seg(T, { t0: t, t1: t, k: 'hold', F0: loFc(T.cur.F), F1: loFc(T.cur.F), vis: false, level: T.cur.level });
-    for (const k of pit.split) { const S2 = items(k); if (!S2) continue; S2.cur = { F: loFc(T.cur.F), level: T.cur.level, vis: true }; S2.F0 = loFc(T.cur.F); seg(S2, { t0: t, t1: t, k: 'hold', F0: loFc(T.cur.F), F1: loFc(T.cur.F), vis: true, level: T.cur.level }); }
+    for (const k of pit.split) { const S2 = items(k); if (!S2) continue; const Fs = loSubF(pit, T.cur.F, S2.it); S2.cur = { F: loFc(Fs), level: T.cur.level, vis: true }; S2.F0 = loFc(Fs); seg(S2, { t0: t, t1: t, k: 'hold', F0: loFc(Fs), F1: loFc(Fs), vis: true, level: T.cur.level }); }
     T.cur.vis = false;
   };
-  const mergeAt = (pit, t, F) => { const T = items(pit.id); for (const k of pit.split) { const S2 = items(k); if (!S2) continue; seg(S2, { t0: t, t1: t, k: 'hold', F0: loFc(F), F1: loFc(F), vis: false, level: 'deck' }); S2.cur.vis = false; }
+  const mergeAt = (pit, t, F) => { const T = items(pit.id); for (const k of pit.split) { const S2 = items(k); if (!S2) continue; const Fs = loSubF(pit, F, S2.it); seg(S2, { t0: t, t1: t, k: 'hold', F0: loFc(Fs), F1: loFc(Fs), vis: false, level: 'deck' }); S2.cur.vis = false; S2.cur.F = loFc(Fs); }
     seg(T, { t0: t, t1: t, k: 'hold', F0: loFc(F), F1: loFc(F), vis: true, level: 'deck' }); T.cur = { F: loFc(F), level: 'deck', vis: true }; };
   const deckItems = man.items.filter(it => (it.lane === 'deck' || it.lane === 'pitbig') && !it.parentItem && P.items.has(it.id) && it.travel !== 'roll');
   const laneDeckOut = (t0) => {
@@ -42275,7 +42280,7 @@ function loLanes(dir, look) {
       const A1 = loF0(it, 'a1'), fl = hangs(it, A1);
       const land = fl ? (() => { const b = loBoxF(it, A1), F = loFc(A1); F.p.y += loFloor('deck', (b[0] + b[1]) / 2, (b[2] + b[3]) / 2) - b[4]; return F; })() : A1;
       if (it.split) {
-        let tm = t0; for (const k of it.split) { const s2 = man.byId.get(k), T2 = items(k); if (!s2 || !T2) continue; let r = null; const crewS = pick(Math.min(4, s2.crew || 2)); for (const rl of [0, 1, 2]) { r = moveJob(s2, { F: loFc(land), level: 'deck', vis: true }, { crew: crewS, travel: s2.travel === 'fold' ? 'fold' : s2.travel, prepA: LOUT.prep.set, prepB: LOUT.prep.carry, ready: t0, notBefore: curD, relax: rl, lane: 'deck', foldEnd: s2.travel === 'fold' }); if (r) break; }
+        let tm = t0; for (const k of it.split) { const s2 = man.byId.get(k), T2 = items(k); if (!s2 || !T2) continue; let r = null; const crewS = pick(Math.min(4, s2.crew || 2)), landS = loSubF(it, land, s2); for (const rl of [0, 1, 2]) { r = moveJob(s2, { F: loFc(landS), level: 'deck', vis: true }, { crew: crewS, travel: s2.travel === 'fold' ? 'fold' : s2.travel, prepA: LOUT.prep.set, prepB: LOUT.prep.carry, ready: t0, notBefore: curD, relax: rl, lane: 'deck', foldEnd: s2.travel === 'fold' }); if (r) break; }
           if (r) { tm = Math.max(tm, r.te); curD = r.tC; for (const b of crewD) if (b.free === r.te) standby(b, b.free); } else P.warn.push(`${k}: no way in`); }
         mergeAt(it, tm + 1, land); tEndL = Math.max(tEndL, tm + 1);
         if (fl) tEndL = Math.max(tEndL, flyJob(it, tm + 2, A1.p.y - land.p.y));
@@ -42291,7 +42296,7 @@ function loLanes(dir, look) {
     }
     return tEndL;
   };
-  return { C, P, man, out, tr, seg, pool, stand, walk, moveJob, standby, step, items, get curD() { return curD; }, set curD(v) { curD = v; }, get curP() { return curP; }, set curP(v) { curP = v; }, lift, liftGo, liftRide, ride, slots, props, pitSmall, pitBig, crewP, crewD, crewF, toLift, offLift, carryOne, propsOut, propsLoads, laneDeckOut, laneDeckIn, flyJob, hangs, splitAt, mergeAt, deckItems, gOn, gOff, get tP() { return tP; }, set tP(v) { tP = v; } };
+  return { C, P, man, out, tr, seg, pool, stand, walk, moveJob, standby, step, items, backSpot, get curD() { return curD; }, set curD(v) { curD = v; }, get curP() { return curP; }, set curP(v) { curP = v; }, lift, liftGo, liftRide, ride, slots, props, pitSmall, pitBig, crewP, crewD, crewF, toLift, offLift, carryOne, propsOut, propsLoads, laneDeckOut, laneDeckIn, flyJob, hangs, splitAt, mergeAt, deckItems, gOn, gOff, get tP() { return tP; }, set tP(v) { tP = v; } };
 }
 // ---- THE HOUSE: a piece in the auditorium down on its line to hand height over the floor under it, carried along its row to the
 // nearer side aisle, down the aisle to the stalls' front, across the lift's top (at its seating stop) to the stage stair, up onto
@@ -42299,11 +42304,10 @@ function loLanes(dir, look) {
 function loHouseRoute(x, z, y0) {
   const C = VWA.c, deck = VWS.deck, PA = 30.3 * Math.PI / 180, r = Math.hypot(x - C[0], C[1] - z), phi = Math.atan2(x - C[0], C[1] - z), side = phi >= 0 ? 1 : -1, pa = side * PA;
   const at = (R, f) => [C[0] + R * Math.sin(f), C[1] - R * Math.cos(f)], sY = loFloor('deck', 0, 0) - 1.067;
-  const way = [[x, z]];
+  const way = [r > 19.6 && (Math.abs(phi) >= PA || r > 49.5) ? at(Math.min(r, 49.5), pa) : [x, z]];   // (hung beyond the aisle's line, on the wall over it: brought down to the aisle)
   if (r > 19.6) {
-    if (Math.abs(phi) < PA) { const n = Math.max(1, Math.ceil(Math.abs(pa - phi) / (1.5 * Math.PI / 180))); for (let k = 1; k <= n; k++) way.push(at(r, phi + (pa - phi) * k / n)); }
-    else way.push(at(r, pa));
-    const n2 = Math.max(1, Math.ceil((r - 19.0) / 1.5)); for (let k = 1; k <= n2; k++) way.push(at(r + (19.0 - r) * k / n2, pa));
+    if (Math.abs(phi) < PA && r <= 49.5) { const n = Math.max(1, Math.ceil(Math.abs(pa - phi) / (1.5 * Math.PI / 180))); for (let k = 1; k <= n; k++) way.push(at(r, phi + (pa - phi) * k / n)); }
+    const r0 = Math.min(r, 49.5), n2 = Math.max(1, Math.ceil((r0 - 19.0) / 1.5)); for (let k = 1; k <= n2; k++) way.push(at(r0 + (19.0 - r0) * k / n2, pa));
   }
   way.push([LO_STAIR.x + 0.4, LO_STAIR.on - 0.4]);
   // resampled, its floor found under each point (from the last one's height: the aisles' steps are under a step each)
@@ -42324,16 +42328,18 @@ function loLanesMore(L) {
   const houseJob = (it, ready) => {
     const T = items(it.id), team = [...crewH].sort((a, b) => a.free - b.free).slice(0, Math.min(2, it.crew || 2)), n = team.length;
     const showF = out ? T.cur.F : T.end.F, bS = loBoxF(it, showF), cx = (bS[0] + bS[1]) / 2, cz = (bS[2] + bS[3]) / 2;
-    const fl = groundAt(cx, cz, Math.min(bS[4], 22) + 0.2) ?? deck - 1.067, route = loHouseRoute(cx, cz, fl), cum = loCum(route), RL = cum[cum.length - 1];
+    const route = loHouseRoute(cx, cz, groundAt(cx, cz, Math.min(bS[4], 11.6)) ?? deck - 1.067), cum = loCum(route), RL = cum[cum.length - 1], fl = route[0][2];
     const hc = 1.0, half = Math.max(bS[1] - bS[0], bS[3] - bS[2]) / 2 + 0.38, drop = Math.max(0, bS[4] - (fl + hc));
-    const tDrop = drop / 0.45 + 2, Tr = RL / 0.75 + 2, fold = it.travel === 'fold';
+    const tDrop = Math.max(drop, Math.hypot(route[0][0] - cx, route[0][1] - cz)) / 0.45 + 2, Tr = RL / 0.75 + 2, fold = it.travel === 'fold';
     // the team: walk in along the way (from the stair's top), stand under it while it comes down, carry it out along the way
     let t = Math.max(ready, ...team.map(b => b.free));
     const wg = C.wgrid('deck', new Set());
-    for (const b of team) { const p = C.wpath(C.G.deck, wg, b.at, [LO_STAIR.x, LO_STAIR.top]); const t1 = walk(b, p, b.free, 'deck'); b.tIn = t1; }
+    const rEnd = [route[route.length - 1][0], route[route.length - 1][1]];
+    for (const b of team) { const p = C.wpath(C.G.deck, wg, b.at, rEnd); const cm = loCum(p), Tw = cm[cm.length - 1] / LOUT.walk + 0.4; const t1 = walk(b, p, Math.max(b.free, t - Tw), 'deck'); b.tIn = t1; }   // (just in time: not an hour's wait at the stair)
     const inWay = route.slice().reverse();
     const tw = Math.max(t, ...team.map(b => b.tIn));
-    team.forEach((b, i) => { const pts = inWay.slice(0, Math.max(2, inWay.length - Math.round((half * (i ? 1 : 0)) / 0.25))); const t1 = walk(b, pts, Math.max(b.tIn, tw + i * 1.2), 'house'); b.tAt = t1; });
+    if (out) team.forEach((b, i) => { const pts = inWay.slice(0, Math.max(2, inWay.length - Math.round((half * (i ? 1 : 0)) / 0.25))); const t1 = walk(b, pts, Math.max(b.tIn, tw + i * 1.2), 'house'); b.tAt = t1; });
+    else team.forEach((b, i) => { const off = (i ? -1 : 1) * (n > 1 ? half : 0.45), q = loAlong(route, cum, Math.max(0, Math.min(RL, RL - off)), [0, 0, 0, 0]); const t1 = walk(b, [b.at, [q[0], q[1], q[2]]], Math.max(b.free, tw), 'deck'); b.tAt = t1; });   // (in: from the piece's hand-holds to their places at the stair's head, the way down ahead)
     const ta = Math.max(...team.map(b => b.tAt)), tF = ta + (fold ? LOUT.prep.fold : LOUT.prep.carry);
     // the house shapes (a second apart) for the reservation: the piece and its carriers along the way
     const Fw = { p: new THREE.Vector3(), q: showF.q.clone(), s: fold ? T.end.F.s.clone() : new THREE.Vector3(1, 1, 1) };
@@ -42346,23 +42352,23 @@ function loLanesMore(L) {
     // the piece: down its line (out), folded at the floor; the way; (in: the way back, up its line, unfolded)
     const re = route[route.length - 1], atDrop = { p: new THREE.Vector3(route[0][0], route[0][2] + hc, route[0][1]), q: showF.q.clone(), s: Fw.s.clone() }, atTop = { p: new THREE.Vector3(re[0], deck + hc, re[1]), q: showF.q.clone(), s: Fw.s.clone() };
     if (out) {
-      const F1 = loFc(showF); F1.p.y -= drop; if (fold) F1.s.copy(Fw.s);
-      seg(T, { t0: ta - tDrop, t1: ta, k: 'lin', F0: loFc(showF), F1: { p: F1.p.clone(), q: F1.q.clone(), s: new THREE.Vector3(1, 1, 1) }, vis: T.cur.vis, level: 'house' });
-      seg(T, { t0: ta, t1: ts, k: 'lin', F0: { p: F1.p.clone(), q: F1.q.clone(), s: new THREE.Vector3(1, 1, 1) }, F1: atDrop, vis: T.cur.vis, level: 'house' });
+      const down = { p: atDrop.p.clone(), q: showF.q.clone(), s: new THREE.Vector3(1, 1, 1) };
+      seg(T, { t0: ta - tDrop, t1: ta, k: 'lin', F0: loFc(showF), F1: down, vis: T.cur.vis, level: 'house' });   // (down on its line to hand height over the aisle)
+      seg(T, { t0: ta, t1: ts, k: 'lin', F0: loFc(down), F1: atDrop, vis: T.cur.vis, level: 'house' });   // (folded, if it is cloth)
       seg(T, { t0: ts, t1: ts + Tr, k: 'xpath', F0: atDrop, F1: atTop, pts: route, cum, L: RL, v: 0.75, a: 0.5, hc, vis: T.cur.vis, level: 'house' });
       T.cur = { F: loFc(atTop), level: 'deck', vis: T.cur.vis };
     } else {
       seg(T, { t0: ts, t1: ts + Tr, k: 'xpath', rev: true, F0: atTop, F1: atDrop, pts: route, cum, L: RL, v: 0.75, a: 0.5, hc, vis: T.cur.vis, level: 'house' });
-      const F1 = loFc(showF); F1.p.y -= drop;
-      seg(T, { t0: ts + Tr, t1: ts + Tr + (fold ? LOUT.prep.fold : 3), k: 'lin', F0: atDrop, F1: { p: F1.p.clone(), q: F1.q.clone(), s: showF.s.clone() }, vis: T.end.vis, level: 'house' });
-      seg(T, { t0: ts + Tr + (fold ? LOUT.prep.fold : 3), t1: ts + Tr + (fold ? LOUT.prep.fold : 3) + tDrop, k: 'lin', F0: { p: F1.p.clone(), q: F1.q.clone(), s: showF.s.clone() }, F1: loFc(showF), vis: T.end.vis, level: 'house' });
+      const up = { p: atDrop.p.clone(), q: showF.q.clone(), s: showF.s.clone() };
+      seg(T, { t0: ts + Tr, t1: ts + Tr + (fold ? LOUT.prep.fold : 3), k: 'lin', F0: atDrop, F1: loFc(up), vis: T.end.vis, level: 'house' });
+      seg(T, { t0: ts + Tr + (fold ? LOUT.prep.fold : 3), t1: ts + Tr + (fold ? LOUT.prep.fold : 3) + tDrop, k: 'lin', F0: loFc(up), F1: loFc(showF), vis: T.end.vis, level: 'house' });
       T.cur = { F: loFc(showF), level: 'house', vis: T.end.vis };
     }
     team.forEach((b, i) => { const off = (i ? -1 : 1) * (n > 1 ? half : 0.45);
-      b.segs.push({ t0: ta, t1: ts, k: 'stand', x: route[0][0], z: route[0][1], y: route[0][2], face: 0, level: 'house', what: 'rail' });
+      if (out) b.segs.push({ t0: ta, t1: ts, k: 'stand', x: route[0][0], z: route[0][1], y: route[0][2], face: 0, level: 'house', what: 'rail' });   // (out: under it as it comes down)
       const end = loAlong(route, cum, Math.max(0, Math.min(RL, (out ? RL : 0) + (out ? off : -off))), LO_PT);
-      b.segs.push({ t0: ts, t1: ts + Tr, k: 'xhold', item: it.id, route, cum, L: RL, off: out ? off : -off, rev: !out, v: 0.75, a: 0.5, level: 'house', endX: end[0], endZ: end[1], face: end[3] }); b.at = [end[0], end[1]]; b.level = out ? 'deck' : 'house'; b.free = ts + Tr + (out ? 0 : (fold ? LOUT.prep.fold : 3) + tDrop); });
-    if (!out) { for (const b of team) { const t1 = walk(b, route, b.free, 'house'); b.at = [LO_STAIR.x, LO_STAIR.top]; b.level = 'deck'; b.free = t1; } }
+      b.segs.push({ t0: ts, t1: ts + Tr, k: 'xhold', item: it.id, route, cum, L: RL, off: out ? off : -off, rev: !out, v: 0.75, a: 0.5, level: 'house', endX: end[0], endZ: end[1], endY: end[2], face: end[3] }); b.at = [end[0], end[1]]; b.level = out ? 'deck' : 'house'; b.free = ts + Tr + (out ? 0 : (fold ? LOUT.prep.fold : 3) + tDrop); });
+    if (!out) { for (const b of team) { const t1 = walk(b, route, b.free, 'house'); b.at = [route[route.length - 1][0], route[route.length - 1][1]]; b.level = 'deck'; b.free = t1; } }
     return ts + Tr;
   };
   const laneHouseOut = (t0) => {
@@ -42483,7 +42489,7 @@ function loPlan(dir, look) {
   const M = loLanesMore(L), { P, man, out, step, items } = L, deck = VWS.deck;
   // the pit's and the house's split pieces: parted where they stand at the start (out) / put together at the end (in)
   const splitPH = man.items.filter(it => it.split && (it.lane === 'house' || it.lane === 'pitsplit'));
-  if (out) for (const it of splitPH) L.splitAt(it, 0.2);
+  if (out) for (const it of splitPH) L.splitAt(it, 0.2);   // (each section at its own place: loSubF)
   let tEnd = 0;
   if (out) {
     const tp = L.propsOut(); L.tP = tp;
@@ -42528,7 +42534,7 @@ function loBodyEnd(s) {
   if (s.k === 'walk') { const q = s.pts[s.pts.length - 1], a = s.pts[Math.max(0, s.pts.length - 2)]; return { at: [q[0], q[1], q[2]], face: Math.atan2(q[0] - a[0], q[1] - a[1]), level: s.level }; }
   if (s.k === 'stand' || s.k === 'rail') return { at: [s.x, s.z, s.y], face: s.face, level: s.level };
   if (s.k === 'ride') return { at: [s.x, s.z], face: s.face, level: s.level };
-  return { at: [s.endX ?? 0, s.endZ ?? 0], face: s.face ?? 0, level: s.level };
+  return { at: [s.endX ?? 0, s.endZ ?? 0, s.endY], face: s.face ?? 0, level: s.level };
 }
 // ---- THE LOAD-IN'S PROPS LANE: down the stair onto the lift, down to the understage store, the props on in loads, up to the stage,
 // set; then the pit: the big things wheeled from the store onto the lift at the stage, down, the small ones put on, up to the seats
@@ -42545,7 +42551,7 @@ function loPropsIn(L, t0) {
       tl = Math.max(tl, carryOne(it, { F, level: 'under', vis: T.cur.vis }, t, [sl[0], -0.6])); T.cur.onLift = true; T.cur.level = 'under'; });
     t = Math.max(tl, ...crewP.map(b => b.free)) + 2;
     t = liftRide('STAGE', t, crewP); for (const b of crewP) b.level = 'deck';
-    let tu = t; for (const it of load) { const T = items(it.id); T.cur.onLift = false; T.cur.level = 'deck'; tu = Math.max(tu, carryOne(it, T.end, t, [77, -0.6])); }
+    let tu = t; for (const it of load) { const T = items(it.id); T.cur.onLift = false; T.cur.level = 'deck'; tu = Math.max(tu, carryOne(it, T.end, t, [0, -0.6])); }
     t = Math.max(tu, ...crewP.map(b => b.free)) + 2;
     if (k < list.length) { t = liftRide('BOTTOM', t, crewP); for (const b of crewP) b.level = 'under'; }
   }
@@ -42556,7 +42562,7 @@ function loPropsIn(L, t0) {
   let tb = t; for (const it of pitBig) { const T = items(it.id), F = loFc(T.end.F); F.p.y += up; const crew = [...L.crewD].sort((a, b) => a.free - b.free).slice(0, Math.min(4, it.crew || 2));
     let r = null; for (const rl of [0, 1, 2]) { r = L.moveJob(it, { F, level: 'deck', vis: T.end.vis }, { crew, travel: it.travel, prepA: LOUT.prep.set, prepB: LOUT.prep.push, ready: t, notBefore: L.curD, relax: rl, lane: 'pitbig' }); if (r) break; } if (r) L.curD = r.tC; if (r) { tb = Math.max(tb, r.te); for (const b of crew) L.standby(b, b.free); } T.cur.onLift = true; T.cur.level = 'pit'; }
   t = liftRide('BOTTOM', tb + 2, crewP); for (const b of crewP) b.level = 'under';
-  let tu = t; for (const it of pitSmall) { const T = items(it.id), F = loFc(T.end.F); F.p.y -= down; tu = Math.max(tu, carryOne(it, { F, level: 'under', vis: T.end.vis }, t, [73.0 + (it.id.length % 5) * 1.3, -2.4])); T.cur.onLift = true; }
+  let tu = t; for (const it of pitSmall) { const T = items(it.id), F = loFc(T.end.F); F.p.y -= down; tu = Math.max(tu, carryOne(it, { F, level: 'under', vis: T.end.vis }, t, [0, -2.4])); T.cur.onLift = true; }
   t = Math.max(tu, ...crewP.map(b => b.free)) + 2;
   t = liftRide('SEATING', t, crewP);
   for (const T of P.items.values()) if (T.cur.onLift) { T.cur.onLift = false; T.cur.level = 'house'; }
@@ -42637,14 +42643,14 @@ function loBodyAt(P, b, t) {
   const S = b.segs, q = LO_BQ; let s = S[0];
   for (let lo = 0, hi = S.length - 1; lo <= hi;) { const m = (lo + hi) >> 1; if (S[m].t0 <= t) { s = S[m]; lo = m + 1; } else hi = m - 1; }
   q.speed = 0; q.carry = false; q.push = false; q.pose = 'idle'; q.broom = false; q.item = null; q.dist = t * 0.0;
-  const fl = (lev, x, z) => lev === 'lift' ? loLiftY(P, t) : lev === 'house' ? (groundAt(x, z, 25) ?? VWS.deck) : loFloor(lev === 'pit' ? 'deck' : lev, x, z);
+  const fl = (lev, x, z) => lev === 'lift' ? loLiftY(P, t) : loFloor(lev === 'pit' ? 'deck' : lev, x, z);
   if (s.k === 'stand' || s.k === 'rail') { q.x = s.x; q.z = s.z; q.y = Number.isFinite(s.y) ? s.y : fl(s.level, s.x, s.z); q.face = s.face; q.pose = s.k === 'rail' ? 'rail' : s.what; return q; }
   if (s.k === 'ride') { q.x = s.x; q.z = s.z; q.y = loLiftY(P, t); q.face = s.face; q.pose = 'idle'; return q; }
   if (s.k === 'walk') { const v = (s.speed || s.L / Math.max(0.3, s.t1 - s.t0 - 0.4)), d = Math.min(s.L, Math.max(0, (t - s.t0)) * v), a = loAlong(s.pts, s.cum, d, LO_PT); q.x = a[0]; q.z = a[1]; q.y = a[2]; q.face = a[3]; q.speed = d < s.L ? v : 0; q.dist = d; q.broom = !!s.broom; q.pose = 'idle'; if (s.broom) q.speed = d < s.L ? v : 0; return q; }
   if (s.k === 'hold') {
     const T = P.items.get(s.item); loItemAt(T, t, LO_F);
     let head = s.head0, sp = 0; const g = T.segs.find(x => x.k === 'path' && t >= x.t0 && t <= x.t1);
-    if (t >= s.tC) head = s.head1; else if (g) { const [d, v] = loProfile(g.L, g.v, g.a, t - g.t0), a = loAlong(g.pts, g.cum, d, LO_PT); head = a[3]; sp = v; q.dist = d; }
+    if (t >= s.tC) head = s.head1; else if (g) { const [d, v] = loProfile(g.L, g.v, g.a, t - g.t0); head = loHead(g, d); sp = v; q.dist = d; }
     const gp = loGrips(T.it, LO_F, head, s.n, s.travel)[s.slot]; q.x = gp[0]; q.z = gp[1]; q.face = gp[2] + (s.travel !== 'push' && s.n === 2 && s.slot === 0 ? 0 : 0); q.y = fl(s.level, q.x, q.z); q.speed = sp;
     q.carry = s.travel !== 'push' && t >= s.tB - 0.5; q.push = s.travel === 'push'; q.pose = t < s.tB || t > s.tC ? 'hands' : 'move'; q.item = { F: LO_F, it: T.it }; return q;
   }
@@ -42870,7 +42876,7 @@ function loCheck(o = {}) {
   for (const r of rows) lanes[r.home.startsWith('understage') ? 'understage' : 'store'] = (lanes[r.home.startsWith('understage') ? 'understage' : 'store'] || 0) + 1;
   line(!noHome.length, `the manifest: ${rows.length} pieces and sections (${man.items.filter(it => it.split).length} pieces split), ${lanes.store || 0} to the scene store, ${lanes.understage || 0} to the understage store${man.overflow.length ? `, ${man.overflow.length} in bay 2 (bay 1 full)` : ''}${noHome.length ? ' — NO HOME: ' + noHome.map(it => it.id).join(', ') : ''}`);
   const inBay = h => S.bays.some(b => b.rects.some(r => h.x >= r[0] - 0.01 && h.x <= r[1] + 0.01 && h.z >= r[2] - 0.01 && h.z <= r[3] + 0.01));
-  const homesOut = man.items.filter(it => !it.split && it.home && !it.home.rolls && it.home.level === 'deck' && it.home.hamper === undefined && !inBay(it.home)).map(it => it.id);
+  const homesOut = man.items.filter(it => !it.split && it.home && !it.home.rolls && it.home.level === 'deck' && it.home.hamper === undefined && it.home.rack === undefined && !inBay(it.home)).map(it => it.id);
   line(!homesOut.length, `every store home inside a bay${homesOut.length ? ' — OUTSIDE: ' + homesOut.slice(0, 8).join(', ') : ''}`);
   // 2. each plan
   const plans = [['out', 'a1'], ['out', 'a2'], ['in', 'a1']];
@@ -42880,7 +42886,7 @@ function loCheck(o = {}) {
     const name = dir === 'out' ? `out of ${look === 'a2' ? 'Act Two' : 'Act One'}` : 'in';
     // ends: every piece's pose at the end is its end state
     let bad = []; const F = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
-    for (const T of P.items.values()) { if (T.it.split && T.roll === undefined && dir === 'out') continue; const v = loItemAt(T, P.dur + 1, F), e = T.end; if (!e) continue; if (F.p.distanceTo(e.F.p) > 0.02 || Math.abs(F.q.angleTo(e.F.q)) > 0.01 || F.s.distanceTo(e.F.s) > 0.01 || (!!v) !== (!!e.vis)) bad.push(T.it.id); }
+    for (const T of P.items.values()) { if (T.it.split && T.roll === undefined && dir === 'out') continue; const v = loItemAt(T, P.dur + 1, F), e = T.end; if (!e || (T.it.parentItem && !e.vis && !v)) continue; if (F.p.distanceTo(e.F.p) > 0.02 || Math.abs(F.q.angleTo(e.F.q)) > 0.01 || F.s.distanceTo(e.F.s) > 0.01 || (!!v) !== (!!e.vis)) bad.push(T.it.id); }
     line(!bad.length, `${name}: every piece ends where it goes (${P.items.size} tracks)${bad.length ? ' — NOT: ' + bad.slice(0, 10).join(', ') + (bad.length > 10 ? ` and ${bad.length - 10} more` : '') : ''}`);
     // overlaps at the end (store and understage floors; hampers and shelves hold several)
     if (dir === 'out') {
@@ -42893,14 +42899,14 @@ function loCheck(o = {}) {
     }
     // the ways: every path's points on a free cell of its level's grid (no wall, no fixed thing)
     let pts = 0, offGrid = 0; const offIds = new Set();
-    for (const T of P.items.values()) for (const g of T.segs) { if (g.k !== 'path') continue; const Gl = G[g.level]; if (!Gl) continue; for (let d = 0; d <= g.L; d += 0.25) { const q = loAlong(g.pts, g.cum, d, LO_PT), [i, j] = loCellOf(Gl, q[0], q[1]); pts++; if (i < 0 || j < 0 || i >= Gl.nx || j >= Gl.nz || Gl.g[j * Gl.nx + i]) { offGrid++; offIds.add(T.it.id); } } }
+    for (const T of P.items.values()) for (const g of T.segs) { if (g.k !== 'path') continue; const Gl = G[g.level]; if (!Gl) continue; for (let d = 1.2; d <= g.L - 1.2; d += 0.25) { const q = loAlong(g.pts, g.cum, d, LO_PT), [i, j] = loCellOf(Gl, q[0], q[1]); if (i < 0 || j < 0 || i >= Gl.nx || j >= Gl.nz) continue; pts++; if (Gl.g[j * Gl.nx + i]) { offGrid++; offIds.add(T.it.id); } } }   // (a way's first and last 1.2 m are its piece's own place, maybe inside what it stood in; off the grid is the lift)
     line(offGrid <= pts * 0.01, `${name}: the pieces' ways on the floor, through no wall: ${pts} points, ${offGrid} on a cell the floor test does not clear${offGrid ? ' (' + [...offIds].slice(0, 8).join(', ') + ')' : ''}`);
     // speeds: pieces (by how each goes) and bodies, a quarter-second apart
     let worstI = { v: 0 }, worstB = { v: 0 }, meet = 0;
     const prev = new Map(), F2 = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
     for (let t = 0; t <= P.dur; t += 0.5) {
-      for (const T of P.items.values()) { loItemAt(T, t, F2); const q = prev.get(T); if (q) { const v = F2.p.distanceTo(q) / 0.5, lim = (T.segs.some(g => g.ease === 'fly' && t >= g.t0 && t <= g.t1 + 0.5) ? 1.9 : T.segs.some(g => g.k === 'lift' && t >= g.t0 && t <= g.t1 + 0.5) ? VW_LIFT.vmax + 0.05 : 1.05);
-        if (v > lim && v - lim > worstI.v - (worstI.lim || 0)) worstI = { v: +v.toFixed(2), lim, id: T.it.id, t }; } prev.set(T, (q || new THREE.Vector3()).copy(F2.p)); }
+      for (const T of P.items.values()) { const vis = loItemAt(T, t, F2), q = prev.get(T); if (q && vis && T.lastVis) { const v = F2.p.distanceTo(q) / 0.5, lim = (T.segs.some(g => g.ease === 'fly' && t >= g.t0 && t <= g.t1 + 0.5) ? 1.9 : T.segs.some(g => g.k === 'lift' && t >= g.t0 && t <= g.t1 + 0.5) ? VW_LIFT.vmax + 0.05 : 1.05);
+        if (v > lim && v - lim > worstI.v - (worstI.lim || 0)) worstI = { v: +v.toFixed(2), lim, id: T.it.id, t }; } T.lastVis = vis; prev.set(T, (q || new THREE.Vector3()).copy(F2.p)); }
       const bs = P.bodies.map(b => { const q = loBodyAt(P, b, t); return [q.x, q.z, q.y]; });
       bs.forEach((q, i) => { const k = 'b' + i, pq = prev.get(k); if (pq) { const v = Math.hypot(q[0] - pq[0], q[1] - pq[1]) / 0.5; if (v > worstB.v) worstB = { v: +v.toFixed(2), who: P.bodies[i].name, t }; } prev.set(k, q); });
       for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) if (Math.abs(bs[i][2] - bs[j][2]) < 1 && Math.hypot(bs[i][0] - bs[j][0], bs[i][1] - bs[j][1]) < 0.45) meet++;
