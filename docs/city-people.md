@@ -1,0 +1,238 @@
+# The city's people — a better people model
+
+Status, 2026-12-22: **a module and a preview page, not wired into `midtown.html`.** Nobody in the game changed.
+
+- `assets/city/people.js` — the module (ES, three.js 0.160).
+- `city-people.html` — the preview: a 40-person line-up, a turntable close-up with sliders (seed, sex, age, build, outfit),
+  every animation on a button, old vs new, a street crowd of 300, a seated house of 2,500, a readout of triangles, draws and
+  measured frame time, and `window.CITY_PEOPLE.check()`.
+- `assets/city/people/` — the assets (3.8 MB); `assets/city/CREDITS.md` "People" — where they came from.
+- `tools/city-people-build.py` (Blender), `tools/city-people-clips.py`, `tools/city-people-textures.py` — how they were made.
+
+Jack's brief: "make a better people model" — he finds the 3D "super blockey and dull"; he wants "the dancing and movements to
+look real"; and later "people will actuall drive to placses and do stuff", "people actuall drive to the theaterr".
+
+## 1. Today's people (studied before designing)
+
+All line numbers are `midtown.html` as of `origin/main` 45fee61.
+
+**The rig.** One woman: a decimated scan of Jack's STL, 1.65 m (`assets/mannequin-woman.glb` → `tools/mannequin-rig.py` →
+`assets/mannequin-woman-rig.glb`), cut into **15 rigid parts** in this order (`RIG_NAMES`, 8380): `pelvis, spine, head,
+thigh_L, shin_L, foot_L, thigh_R, shin_R, foot_R, upperarm_L, forearm_L, hand_L, upperarm_R, forearm_R, hand_R`. Hierarchy
+pelvis → spine → head, pelvis → thigh → shin → foot, spine → upperarm → forearm → hand; every part's origin is its joint and
+its rest rotation identity (arms hanging). Rest joints (metres): pelvis 0.845, spine 0.985, head 1.4325, knees 0.43–0.44,
+ankles 0.095–0.10, shoulders 1.32, elbows 1.05, wrists 0.81. 23,156 triangles, a voxel liner under each cut and a ball at
+each joint. There is no man or heavy GLB: those exist only as offsets in the smooth body.
+
+**The smooth body** (`SMOOTH`, 12598; `assets/understudy/body/smooth-body.json`, `tools/smooth-body.py`): one continuous
+mesh, 12,411 vertices / 24,820 triangles, made from a distance field on the same 15 joints, skinned to those 15 parts (4
+weights), with `dMan` and `dHeavy` offsets. A dressed body is ONE `SkinnedMesh` whose bones are the 15 part objects plus 4
+sway bones (`cosSkin`, 12769); clothes are vertex colours painted by zones in the rest frame (`cosZone`, 12175) plus piece
+geometry (skirts, tails, hats); one shared material `cosMat`. Hands are capsule fingers within 16 m (`lifeHandGeo`), the face
+a painted shell within 14 m (`lifeFaceOf`).
+
+**The pose interface the shows drive** — what a replacement must honour:
+- `rigAnimate(p, g)` (8500) writes every part's `rotation` (Euler **XYZ**) and `P.pelvis.position` from the pose object
+  (`actPose`, `actUpdate`: `{x, y, z, yaw, speed, dist, carry, dance, gait, lockL/R, lc, …}`); gait phase `p.dist / 1.3 m`.
+- The recorded clips (`LIFE`, 8578; `assets/understudy/anim/clips.json`): per frame 45 Euler values (15 × XYZ) + a pelvis
+  offset; `lcSample` makes 15 quaternions + 3, `lifeWrite` writes `part.quaternion` and the pelvis.
+- The choreography vector `DV` (9176): 15 × XYZ, the pelvis offset, a body offset, yaw; `rigRead`/`rigWrite` (9949).
+- 2-D and 3-D IK helpers on the parts: `rigIK`, `rigLeg`, `rigArm`, `rigArmTo`, `pitLeg`, `pitSit`, `opsSit`, `opsArmTo`.
+- Checks that read the parts: `MIDTOWN.actors.check()` snapshots every RIG_NAMES `rotation.x/y/z` and `pelvis.position`
+  (1e-4 tolerance); `t2pCheck` and `bjCheck` read the 15 `quaternion`s (NaN, seek-equivalence); `smoothLoad` and
+  `lifeCompile` throw if the part list differs.
+
+**Audiences** (`VWA` 27889, `MDA` 36008, Carol Morsani 40006): one instanced mesh per piece, `MeshBasicMaterial` with light
+baked into vertex colour; standing ≈ 240 triangles (four boxes, an icosahedron head, a cap of hair), seated ≈ 290; "nine draws
+for the whole house"; clapping, standing, head turns and phone lights in a vertex shader (`vwLiveMat`). No LOD, no impostors.
+Carol Morsani seats 3,203. **Crowds** in the street: none yet.
+
+**Costs stated in the code and TRAPS:** a part-built body ≈ 19 draws; 25 part bodies were 1,228 draws before one-draw
+skinning; building a smooth body ≈ 15 ms warm / 75 ms cold; 44 day bodies cost 21 ms to draw (7.6 ms culled).
+
+**What looks worst** (the code's own words, and the pictures `city-people-old-vs-new*.png`): "looking like jointed dolls … a
+ball in every joint … one baggy sweatshirt for everybody"; "the mannequin's hand was a mitten"; the smooth head "has no
+sculpted features"; the audience is "boxes and a ball"; idles "like a metronome". Every person is the same woman, scaled.
+
+## 2. The choice: a rigged CC0 base, adapted
+
+**Quaternius's Universal Base Characters** (free Standard tier, CC0): two sculpted bodies (a woman 1.77 m, a man 1.81 m), real
+heads (eyes as meshes, brows, lips, ears, nose), hands with five jointed fingers, normal-mapped skin, 6 hair pieces — on
+**the same 65-joint skeleton as the Universal Animation Library** the Understudy already uses. Choosing it over building
+our own: the faces and hands are far beyond what a distance-field body gives, the skeleton already has 23 matching CC0 clips
+(walk, sit, drive, phone, push, carry …), and it is CC0 with no account. Mixamo (better clips) was ruled out (sign-in).
+
+What the bases needed (the free tier's bodies are "superheroes"), all done in code at load, the same field at every level:
+- **"Everyday" bodies**: Taubin-smoothed trunk and limbs, then deltoids, lats, traps, biceps, quads and the male pecs taken
+  off along the normals (`everydayAmount`); the shoulders moved in 3 cm (man) / 1.4 cm (woman) by editing the skeleton's rest
+  and the skin together; the groin smoothed flat; the toes melted into one smooth foot.
+- **Build**: `heavy` (belly, hips, thighs, upper arms, jowls) and `thin` offsets as vertex attributes, mixed per person.
+- **Age**: children 1.05–1.5 m with a 1.12–1.28× head (scaled about the head joint in the shader) and the thin build;
+  teens; the elderly greyer, a little heavier, with a stoop added to the pose.
+- **Faces**: nose, jaw, cheek and face length moved per person in the shader; 10 skin tones; 6 eye colours; stubble.
+- **Hair**: the 6 pieces moved between the sexes through head-local space and fitted to each head, plus 5 made from them:
+  `none, buzzed, pixie, parted, long, bob, buns, ponytail, bun, curly, balding` (11), beard / moustache / goatee / stubble,
+  14 hair colours (grey and white with age, a few dyed).
+- **Clothes** — one shader, `cpPaint`, on the body's own bind-pose coordinates: tops (tee, shirt, polo, tank, blouse, sweater,
+  hoodie, dress, gown, blazer over a shirt, vest over a shirt, uniform shirt), sleeve and trouser lengths as numbers, necklines
+  (crew, V, deep V, collar, scoop, turtle), tucked or untucked hems, belts and buckles, ties, lapels, badges, name tags,
+  aprons, bag straps, prints (stripes, plaid, tropical, pinstripe, dots, floral), denim, a crease at elbows and knees, a shade
+  at hems. Clothes stand off the body (shirts hang straight from the chest, trousers as straight tubes round the leg's axis).
+  Real geometry where a silhouette needs it: skirts (rings from the waist, cut to any hem in the shader, legs moved inside),
+  shoes and boots (a loaf on each foot), glasses and sunglasses, cap / sun hat / fedora / police cap, a stagehand's headset,
+  backpack / shoulder bag / handbag, a phone, a carried box.
+- **Contexts and uniforms** (`makeLook(seed, { context, uniform, sex, age, build, … })`): `city` (Florida: tees, shorts, sun
+  dresses, tropical shirts, sandals, sun hats), `office`, `theatre` / `evening` (gowns, dresses, suits and ties, heels),
+  `beach`; uniforms `usher`, `stagehand` (blacks, boots, headset), `police`, `waiter` (vest, apron), `bus` (driver).
+
+## 3. Levels of detail
+
+| Level | What | Triangles (body + worst dressing) | Draws | Skinning |
+|---|---|---|---|---|
+| near (`makePerson`) | `SkinnedMesh`, 65 joints with fingers | body 12,566–12,812; worst look 20,258 | **2** per person (body, kit) | three.js, CPU pose |
+| mid (crowds; a person 14–38 m) | instanced | body 2,200; worst 4,161 | 1 per sex × hair style | GPU, from the bone texture (23 joints) |
+| far (crowds; a person beyond 38 m) | instanced | body ≈ 460; worst 1,064 | 1 per sex × hair style | GPU, from the bone texture |
+
+Today, for comparison: the jointed body 23,156 tris / ~19 draws (or 1 skinned); the smooth body 24,820 tris / 1 draw;
+an audience member ≈ 240–290 tris unlit.
+
+- **One shader for every level** (`cpMaterial`): `MeshStandardMaterial` patched, so the game's lights, shadows and fog apply.
+  Near people read their look from 12 uniform `vec4`s; crowds from two float textures (appearance, 12 texels a person,
+  uploaded once; motion, 4 texels a person, uploaded each frame) and a third, the **bone texture**: every clip baked at 30 fps
+  for both sexes on 23 joints (3,104 frames, 3.3 MB of GPU memory). Each crowd member can blend two clips (walk + run by
+  speed; idle + clap by enthusiasm).
+- A crowd draws **one mesh per sex × hair style × level that has members** — 16 to 32 draws for 2,500 people, whatever n is.
+  Parts a person does not wear (hats, bags, skirts, facial hair) are in the bucket's geometry and collapsed to one point.
+- **No popping**: levels change with hysteresis (±1 m) as a 0.35 s cross-fade; the two levels draw complementary screen-door
+  dither patterns (one value per person, opposite tests), so the outline never holes or doubles and nobody stays dithered.
+- No per-frame allocation in `update` (pose buffers, scratch quaternions and the frame lookup are preallocated);
+  `dispose()` on a person, a crowd, and `disposePeople()` for the library.
+- Deterministic: the look from `rng(seed)` (mulberry32, the game's own), motion only from `update(dt)`.
+
+## 4. Animation
+
+Clips (library, 23): idle, talking, phone, arms folded, yes, no, leaning on a rail, crouch, dance, walk, formal walk, jog,
+sprint, carry (a box), push, sit down / sit / sit talking / stand up, drive (hands on the wheel), door (Interact), pick up,
+drink. Made in code: **clapping** seated and standing (two-bone IK on each arm toward the chest, palms turned to meet, a
+whole number of claps per loop), **stairs** up and down (the walk with the swing leg lifted, a 0.56 m stride), **car in /
+out** (turn the back to the seat, sit, swing the legs in, blend to driving; the root moves 0.5 m into the seat), **queue**
+(idle with a two-step shuffle forward every 3–8 s; `person.queueAdvance` tells the caller how far).
+
+How it is played (`Person.update(dt, camera)`):
+- **Retarget** at load: each joint takes the clip's world rotation with its rest offset kept (the two T-poses' bone axes
+  differ by up to 17°); the pelvis's travel scaled by the pelvis heights; legs 2.6° closer and arms 3.4° in (the everyday
+  stance); idle fists opened to a relaxed half-curl (grips — wheel, box, phone, rail — kept).
+- **Gaits**: walk, the library's "jog" (in place its planted foot travels 5.4 m a cycle: really a run) and sprint are one
+  family; for a speed the two neighbours are mixed with the weight whose blended stride over blended cycle time is that speed,
+  sampled at one shared phase, so cadence rises naturally and nothing plays in slow motion.
+- **Feet planted**: near people hold each walking foot's ball where it landed (two-bone leg IK, the foot's rotation kept) and
+  let the clip's small residual go over 0.15 s as it lifts. Measured in world space at 120 Hz (`check()`): **≤ 0.6 cm** a
+  stance for walks 0.85–1.4 m/s, 0.0 cm jog, 0.2 cm run. Crowds have no IK: the clips alone, stride matched, **1.7–4.2 cm**.
+- **Blends**: a state change cross-fades from the last pose (0.3 s default); one-shots chain to their `next`.
+- **Turning leads with the head**: set `person.targetYaw`; the body turns at a capped rate while the head and chest look
+  there first (head 35 %, neck 30 %, chest 15 %, spine 12 % of the remaining turn).
+
+### The pose interface for the shows (`person.setPose(pose, weight)`)
+
+Accepts exactly what the shows hold today: the **DV vector** (`[rx, ry, rz] × 15` in RIG_NAMES order, Euler XYZ, then the
+pelvis offset — the body offset and yaw belong on the group), a **clips.json frame** (`rot` 45 + `pelvis` 3), or the
+**lifeWrite form** (15 quaternions + pelvis offset). Mapping (`RIG_MAP`): pelvis → pelvis; spine → spine_01/02/03 (⅓, ⅔,
+all of its local rotation, cumulative); head → neck_01 (40 %) and Head; thigh/shin/foot → thigh/calf/foot; upperarm/forearm/
+hand → upperarm/lowerarm/hand. Each body joint's world rotation is the game part's world rotation applied to that joint's
+"game rest" (this body bent from its T-pose to the game's rest directions, taken from the RIG_J joints); clavicles, fingers
+and toes keep their game-rest relation to their parent. The pelvis offset is scaled by the pelvis heights (0.93 / 0.845).
+Check: 250 frames of all 27 Understudy clips through `setPose`, every limb's direction against the game rig's: worst
+cosine **1.0000**.
+
+## 5. Measured (2026-12-22, `CITY_PEOPLE.check()` and the readout)
+
+Machine: the laptop's NVIDIA GeForce RTX 5060 Laptop GPU (ANGLE / D3D11), headless Chrome. **The GPU was shared** with the
+other helpers' browsers during these runs (`nvidia-smi`: 99 % busy, 4 GB in use by others) — frame times moved between
+6.2 ms and 36 ms run to run; treat them as upper bounds.
+
+| Check | Result |
+|---|---|
+| near ≤ 22,000 tris (worst of 200 looks) | 20,258 — pass |
+| mid ≤ 4,500 | 4,161 — pass |
+| far ≤ 1,300 | 1,064 — pass |
+| near draws ≤ 2 | 2 — pass |
+| no NaN bones, every animation, both sexes | 0 of 62 runs — pass |
+| no NaN in the bone texture | 0 of 856,704 — pass |
+| feet planted (near, foot IK) ≤ 2 / 3 / 5 cm walk / jog / run | 0.0–0.6 cm — pass |
+| crowds (no IK) ≤ 5 cm | 1.7–4.2 cm — pass |
+| deterministic (person, crowd) | pass |
+| variety: first 200 all different | 200 distinct, 11 hair styles, 10 skin tones, ages 6–85 — pass |
+| 2,500 seated: draws ≤ 40 | 16 (all far) – 32 (mixed) — pass |
+| 2,500 seated: ≤ 3.5 M tris, all in view | 2.67 M all far; 3.80 M with 400 at mid — pass |
+| 2,500 seated: CPU update ≤ 2 ms | 0.3–0.7 ms — pass |
+| 2,500 seated: GPU time ≤ 8 ms (timer query) | 18.5 ms on the shared GPU — **fail** as measured (see weak points) |
+| setPose lands the game's poses | cos 1.0000 over 250 frames — pass |
+| dispose leaves no geometry | pass |
+
+Load: 3.8 MB of assets; the library builds in ≈ 0.3–0.4 s (both sexes, every clip retargeted and baked). Street crowd of
+300: ≈ 28–45 draws, 0.6 M triangles in view. The line-up of 40 near people: 41 draws (+ shadows), 0.47 M triangles.
+
+How the motion was judged — I cannot watch motion, only stills: (1) frame sequences rendered at fixed steps
+(`CITY_PEOPLE.advance`) — the walk cycle sheet `city-people-walk-sequence.png`, every animation in `city-people-animations.png`;
+(2) the foot-slide numbers above, measured on the ball joints in world space at 120 Hz over 5 s; (3) the clap / stair clips
+read back as poses; (4) the NaN and determinism checks. Smoothness of blends, the clap rhythm and the stair steps have not
+been seen moving.
+
+## 6. Switching the game over — in this order
+
+1. **Audiences** (Van Wezel, the two Midtown houses, Carol Morsani's 3,203). Replace `vwAudMeshes` with `crowd(n, { mode:
+   'seated', seats })`; the seat list exists in each plan. Drive `crowd.applause` / `crowd.standing` from the same clock
+   values `vwLiveTick` / `mdaAlive` use. Risks: `mdaCheck` / `cmaCheck` count seats and ways, not geometry — safe; the
+   house-light dimming (`material.color.setScalar(houseLevel)`) needs a uniform on the new material; walking-in queues use
+   standing instances today (move them to `mode: 'stand'` / `'queue'` or near people).
+2. **The city** (new: nothing to break). Pedestrians as `crowd(…, { mode: 'walk', paths })` from the city map's sidewalks,
+   drivers and passengers as near people in `drive` inside the cars, theatre-goers as near people walking to the doors.
+3. **Crews** (`opsBody`, the desk crews, `pitSkeleton` bands, the VW crew folk). Their poses come from `opsDeskPose`,
+   `pitSit`, … in the 15-part form: feed `setPose`. `opsCheck` snapshots RIG_NAMES rotations — keep the 15 part objects
+   as the pose source and copy into the new skeleton, or move the check to the pose vector.
+4. **The casts** last (Hamilton, The Understudy, The Heist, Beetlejuice). Keep the whole pose pipeline (`rigAnimate`, DANCE,
+   LIFE, IK) writing the 15 parts as today, and drive the new body from those parts each frame with `setPose(quats +
+   pelvis)`. Costumes (`cosZone` looks) need a translation to the new look rows (a mapping table per look field), the
+   costume pieces re-fitted. Risks: `actCheck`, `t2pCheck`, `bjCheck` read part rotations/quaternions — unchanged if the parts
+   remain the source; `smoothLoad` / `lifeCompile` part-list checks — unchanged; the Hamilton archive must stay "exactly as
+   it was" (`?production=hamilton`) — leave it on the old body; the Van Wezel mirror re-clones on mesh add/remove (TRAPS) —
+   build every person before the show starts; follow-spot materials need `lxBodyMat` patched into the new shader; first-use
+   shader compiles (two programs: near, instanced) need `perfWarm`; scene raycasts must keep skipping `userData.body`
+   (set on every new mesh).
+
+## 7. Weak points — honestly
+
+- **The GPU time of the full 2,500-seat house was not shown under 8 ms** here: 18.5 ms by timer query with the GPU 99 % busy
+  with other work (6.2 ms frames in a quieter run). The fragment shader reads ~12 appearance texels per pixel; a far-level
+  shader with fewer rules (or the rows passed as flat varyings) is the next optimisation. Re-measure on an idle GPU.
+- **Stylised, not photoreal.** The faces are Quaternius's sculpted "game" heads — good, but a stylised look, two base faces
+  varied in the shader. Only two body bases exist in the free tier (the paid tier has 8, plus 20 hair styles).
+- **Clothes are painted, not modelled.** Shirts, jackets and trousers are colour on the body with an offset; there are no
+  collars, cuffs, pockets or folds in the geometry, and a jacket's lapels are a shade. At a metre they read as smart
+  bodysuits more than cloth; at 3 m and beyond they read as clothes.
+- **Skirts** follow the thighs by weights; a big step or sitting pushes a knee through a long skirt (legs are moved inside to
+  hide most of it). No cloth simulation; nothing sways.
+- **Painting edges** follow mesh zones in a few places (the neck, the armpit) and can show a small notch.
+- **Mid level up close**: in a theatre the nearest rows are 2,200-triangle bodies with faceted hair; a promotion pool (the
+  nearest few crowd members swapped to near people) is designed for but not built.
+- **Hands**: crowds have no finger bones (the hand is one joint: fingers as in the bind pose, slightly open).
+- **Clips**: the free library has no real clap, wave, bow, point or stair climb — clapping and stairs are made by IK/offsets
+  and are plausible, not captured; car in / out is a scripted blend, not a captured get-in; the jog is a run.
+- **Crowd feet slide 2–4 cm a step** (no IK on the GPU path).
+- **Hats** are simple shapes (a cap reads a little like a beret). Glasses are frequent with age.
+- Rendered and checked in headless Chrome on one machine; not yet seen in the Claude app's Browser pane.
+
+## Pictures
+
+`.claude/progress-shots/today/` (git-ignored): `city-people-lineup*.png`, `city-people-faces.png`, `city-people-old-vs-new*.png`,
+`city-people-walk-side.png`, `city-people-walk-sequence.png`, `city-people-animations.png`, `city-people-driver*.png`,
+`city-people-audience*.png` (from the stage, front rows, applause, standing ovation, side), `city-people-crowd*.png`.
+
+## Rebuilding the assets
+
+```
+blender -b --factory-startup --python tools/city-people-build.py -- "<Universal Base Characters[Standard]>" assets/city/people/people.glb
+python -E -P tools/city-people-textures.py "<Universal Base Characters[Standard]>" assets/city/people
+python -E -P tools/city-people-clips.py <UAL1_Standard.glb> <UAL2_Standard.glb> assets/city/people/people-clips.glb
+```
+(Downloaded data: keep each zip in its own folder and run the tools from outside it.)

@@ -1,5 +1,45 @@
 # assets/city/ — credits
 
+Each helper on the city adds its own headed section here.
+
+## Signs
+
+`assets/city/signs.js` and everything in `assets/city/signs/` (the business generator, the sign painters, the emblems, the
+interiors, the advert library, the banned list) are the project's own. Every business, name, product and advert in them is
+invented; Jack's four productions (Hamilton, The Understudy, The Heist at Pemberton's, Beetlejuice) appear on posters by title only,
+in plain lettering, with no artwork from them.
+
+### Fonts (`assets/city/signs/fonts/`)
+
+From the Google Fonts repository (https://github.com/google/fonts, the files Google Fonts serves), downloaded 2026-12-22. Each
+font's licence is beside it (`<name>-OFL.txt` / `yellowtail-LICENSE.txt`). The two variable fonts were renamed on disk
+(`Oswald[wght].ttf` → `Oswald-Variable.ttf`, `PlayfairDisplay[wght].ttf` → `PlayfairDisplay-Variable.ttf`); the fonts themselves are
+unmodified. The page registers them under its own family names (`CS Bebas` …), not the Reserved Font Names.
+
+| File | Font | Author | Licence | Size |
+|---|---|---|---|---|
+| BebasNeue-Regular.ttf | Bebas Neue | Dharma Type | SIL OFL 1.1 | 61 KB |
+| Oswald-Variable.ttf | Oswald | The Oswald Project Authors (Vernon Adams et al.) | SIL OFL 1.1 | 172 KB |
+| PlayfairDisplay-Variable.ttf | Playfair Display | Claus Eggers Sørensen | SIL OFL 1.1 | 301 KB |
+| AbrilFatface-Regular.ttf | Abril Fatface | TypeTogether | SIL OFL 1.1 | 67 KB |
+| AlfaSlabOne-Regular.ttf | Alfa Slab One | JM Solé | SIL OFL 1.1 | 97 KB |
+| ArchivoBlack-Regular.ttf | Archivo Black | Omnibus-Type | SIL OFL 1.1 | 91 KB |
+| Limelight-Regular.ttf | Limelight | Sorkin Type Co | SIL OFL 1.1 | 132 KB |
+| Righteous-Regular.ttf | Righteous | Astigmatic (AOETI) | SIL OFL 1.1 | 43 KB |
+| Rye-Regular.ttf | Rye | Sorkin Type Co | SIL OFL 1.1 | 183 KB |
+| Monoton-Regular.ttf | Monoton | Vernon Adams | SIL OFL 1.1 | 52 KB |
+| Lobster-Regular.ttf | Lobster | Pablo Impallari (The Lobster Project Authors) | SIL OFL 1.1 | 406 KB |
+| Pacifico-Regular.ttf | Pacifico | Vernon Adams (The Pacifico Project Authors) | SIL OFL 1.1 | 329 KB |
+| Yellowtail-Regular.ttf | Yellowtail | Astigmatic (AOETI) | Apache License 2.0 | 62 KB |
+
+### Textures (`assets/city/signs/textures/`, the preview page's stand-in fronts only)
+
+| File | Source | Author | Licence | Size |
+|---|---|---|---|---|
+| red_brick_03_diff_1k.jpg, red_brick_03_nor_gl_1k.jpg | https://polyhaven.com/a/red_brick_03 (1k JPG) | Rob Tuytel (Poly Haven) | CC0 1.0 | 0.69 + 0.96 MB |
+| painted_plaster_wall_diff_1k.jpg | https://polyhaven.com/a/painted_plaster_wall (1k JPG) | Amal Kumar (Poly Haven) | CC0 1.0 | 0.69 MB |
+
+Downloaded 2026-12-22. Nothing else was downloaded (no models).
 Each piece of the city work credits what it uses under its own heading.
 
 ## Building segments (`segments.js`, `city-segments.html`, `docs/city-segments.md`)
@@ -70,3 +110,28 @@ downloads themselves are not committed.
 
 Also downloaded and not used (not committed): Poly Haven `palm_tree_bark` and `bark_platanus` diffuse maps (2.9 MB, CC0).
 
+## People
+
+Used by `assets/city/people.js` (the preview page `city-people.html`; not in the game yet). Design and costs:
+`docs/city-people.md`. Downloaded 2026-12-22 from Quaternius's own itch.io pages (quaternius.com links there), the free
+**Standard** tier, through "No thanks, just take me to the downloads" — no account, no payment, no email. Each zip went to
+its own empty folder outside the repository; only what the game draws was kept, shrunk, as listed below.
+
+| File | What | Source | Author | Licence | Size |
+|---|---|---|---|---|---|
+| `people/people.glb` | The two base bodies (Superhero_Female / _Male, the free tier's two), their eyes and brows, the six hair pieces (Long, Buns, BuzzedFemale, Buzzed, SimpleParted, Beard), each at three levels (as authored; ~2.2k; ~0.46k tris for the bodies), on the 65-joint UE5-style skeleton. No materials, no images. Made by `tools/city-people-build.py` (Blender 5.2, Decimate collapse) | https://quaternius.itch.io/universal-base-characters — `Universal Base Characters[Standard].zip` (122 MB) | Quaternius | CC0 1.0 | 2.1 MB |
+| `people/skin_f.jpg`, `skin_m.jpg`, `norm_f.jpg`, `norm_m.jpg`, `hair1.jpg`, `hair2.jpg`, `hairn1.jpg`, `hairn2.jpg`, `eye.png` | The bodies' 'Light' base colours and OpenGL normal maps (1024), the two hair base colours and normals (512), the eye (128). Made by `tools/city-people-textures.py` | the same zip | Quaternius | CC0 1.0 | 0.6 MB |
+| `people/people-clips.glb` | 23 clips (skeleton only, rotations as normalised int16, the pelvis's travel): Idle, Idle_Talking, Walk, Walk_Formal, Jog_Fwd, Sprint, Sitting_Enter / _Idle / _Talking / _Exit, Driving, Push, Interact, PickUp_Table, Crouch_Idle, Dance (UAL 1); Idle_TalkingPhone, Idle_FoldArms, Walk_Carry, Consume, Yes, Idle_No, Idle_Rail (UAL 2). Made by `tools/city-people-clips.py` | https://quaternius.itch.io/universal-animation-library and https://quaternius.itch.io/universal-animation-library-2 — `Universal Animation Library[Standard].zip` (15.9 MB), `Universal Animation Library 2[Standard].zip` (18.7 MB) | Quaternius (with Gonzalo Furnier, animator, credited on the UAL 1 page) | CC0 1.0 | 1.1 MB |
+| `people/QUATERNIUS-UBC-License.txt`, `people/QUATERNIUS-UAL-License.txt` | The packs' own licence files, verbatim | the zips | — | — | 1 KB |
+
+Licence checked 2026-12-22: the Universal Base Characters page reads "Free to use in personal, educational and commercial
+projects. (CC0 License)" and the zip's `License_Standard.txt` "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication"; the two
+animation libraries as recorded in `assets/understudy/CREDITS.md` (the same packs; the Understudy keeps its own subset).
+
+Downloaded in all: 163.6 MB (the three zips), under the 200 MB allowed. Not kept: the FBX and Unity copies, the DirectX
+normal maps, the roughness maps, the root-motion GLBs, the 'Origin at 0' hair, the preview image.
+
+Made in code by `people.js` (the project's own, no third-party data): the clothes (painted by the shader on the body's
+bind-pose coordinates), skirts, shoes and boots, glasses, hats (cap, sun hat, fedora, police cap), the headset, bags, the
+phone and the box, the bob / curly / balding / ponytail / bun hair (cut and shaped from the pieces above), moustache and
+goatee (cut from the beard), the clapping and stair clips (from the library's idle and walk by IK), relaxed hands.
