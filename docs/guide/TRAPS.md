@@ -3492,3 +3492,41 @@ include the place a failure would show — the corridor behind the house, not on
 - **Clock times on screen go through `clock12` / `clock12s`;** `urcClock`'s 'HH:MM' is data (the URL, the console, the checks,
   the hsMs parser). `MIDTOWN.clock.check12()` scans the visible words for 13:00–23:59 or a leading-zero hour; running times
   ("21:30 / 46:36", "0:40.6") are durations and pass.
+
+## From Beetlejuice on Carol Morsani's stage (2026-12-22; Jack: "add it to the carol morsani hall when its ready")
+
+- **Flown sets stored out over the same strip of stage stand in each other.** The prepared plan flew the roof, the exterior and the
+  Netherworld all from face 3.0 to a bottom of 13.2: parked, all three occupied z 3 … 8 between 13.2 and 22 m. A fly space holds one
+  set per band of depth; stack-check every pair of flown pieces at k 1, not only against what is on stage. They fly in bands now.
+- **A batten cannot pass a hung electric.** Any flown piece deeper than the gap between two electrics flies through one; the house's
+  2nd and 3rd electrics are flown out for this show and the show's 2nd electric hangs upstage of the flown bands (line 35).
+- **The back of house's check boxes a line's load by its geometry alone** (`m.geometry.boundingBox` translated by the pipe), not by
+  the mesh's position: a load hung with `F.hang` whose z is in its position read as z 0, "outside the stage house". Bake the line's
+  z into the geometry and take it back off the position.
+- **A line's lowest pipe is its original load's** (`ln.low`, its goods' bottom on the deck): striking the house curtain (hiding its
+  goods) leaves line 1's pipe at ≥ 13.02, so the sign hangs 5.1 m under it. Pick an empty line for a short load where you can.
+- **A tick that only acts when the stage changes never builds what waits for its pieces.** Paused, T never changed, so the company
+  (waiting for the jointed body, the clips and the smooth body) was not built for ~25 s until something dirtied the stage. Poll a
+  pending build every frame until it is done.
+- **A whole piece's box is not the piece.** A graveyard hill's box (its cut-outs, crosses, a tree) met a leg and a parked bedroom
+  it never touched; test each mesh's box, and only between pieces whose own boxes meet.
+- **`color.multiplyScalar` on an unlit material is linear:** 0.16 is 44 % on screen. The house "dimmed" to 0.16 still read as lit;
+  the house out is 0.03.
+- **`main` had merge markers committed in STATE.md** (the openings / morsani-backstage merge): grep for `<<<<<<<` after a merge.
+
+## From the night reset (2026-12-22; Jack: "make it so they do reset the stage as soon as all the audiance is gone")
+
+- **The audience's landing ran in 0.4 s steps and played in 0.1 s ones, and the steps are not the same sim.** `vwAudStep` caps
+  its out-flow's accumulator at 2 a step: at 0.4 s the house went home a fifth slower than at 1×, so a landing found more of them
+  still in than playing to the same moment. `undAudLeaveAt` and `undAudGonePredict` now run `vwAudRun` (0.1 s inside).
+- **A landing's crowd and a played crowd draw from the same seeded random at different points**, so "the house is empty" came
+  ±10 s apart. The going home is seeded afresh at its start (`A.outOrder` made): played, landed or foreseen, the same house empties
+  at the same moment (0.2 s apart in `nightCheck`).
+- **The night's start moves when the closing songs are found after the landing** (`uclTail` counts them only once found; a load at
+  night lands first). A moment kept in minutes of the night goes stale: the house's emptying is kept as seconds from the house
+  starting to go (`UDAY.goneRun`) and turned into the night's minutes each time (`undGone`).
+- **`undNightSet` runs inside `undDayJumpAt` before the house is placed.** Anything that reads the audience there reads the last
+  page's (or a cleared) house: the reset's start was foreseen from an empty house. Read it after `undAudLeaveAt`.
+- **`go()` in `undNightCompile` relabelled the wait before a task as the task when she was already there**: a crew member waiting
+  out the reset read as checking the scaffold from the bows on. The crew push a zero-length seg instead.
+- **A synchronous "play" in a check moves no doors**: the stalls doors open over frames (`doorsTick`), so nobody left. Step them too.

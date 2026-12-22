@@ -97,6 +97,14 @@
   and one under the stage, the stage door and twenty rooms on two floors, a trap room, pass doors to the house; built only
   on the Van Wezel side (Carol Morsani is that side's: bldWhere 'cm'); drawn by zone, only near; "CM Stage", "CM Backstage",
   "CM Dock", "CM Dressing rooms", "CM Booth"; MIDTOWN.carolMorsani.backstage.check().
+  BEETLEJUICE ON ITS STAGE (Jack, 2026-12-21: "this should have beetlejuice's full show in it … add it to the carol morsani hall";
+  "do beetlejuice at 7:30 with 2 pm matinees. don't start shows for it yet"; "THE FOURTH HOUSE: BEETLEJUICE" below,
+  docs/beetlejuice-production.md): the Palace's production with people made for it, on the Van Wezel side only, loaded lazily
+  when the camera is in the hall — the set (assets/beetlejuice/scenery.js, Jack's seven models) driven from show time with its
+  flown pieces on the hall's own line sets, the light plot as a light field of 26 lamps with beams and blinders, the 24 of the
+  company on the actors' pieces (smooth bodies, the costume engine's new stripes, veils, tiara, hats, wild and long hair, the
+  dance library), Jack's recording heard only in the hall (local only; a silent clock without it). Dark: OPENINGS.cm null —
+  the "Beetlejuice" button's Show panel plays it on demand; "CM Seats"; MIDTOWN.carolMorsani.show (check()).
 
   BACKSTAGE (Jack: "add an area behind both stages for dressing rooms and stuff and make it be one big area not 2 separate
   ones"): ONE block behind both stage houses (BACKSTAGE, "HOUSE WORKS: BACKSTAGE" below), its floor level with both decks
@@ -173,6 +181,9 @@
   compiled off the frame), THE APPLAUSE, ROUND 2 (a crowd, built a few people a frame; the foyer's footsteps softened), THE
   DOORS BY THE SHOW (the Van Wezel's stalls doors shut for each act, open for the interval and the end; MIDTOWN.vanWezel.
   doorsAuto), THE TWELVE-HOUR CLOCK (clock12: every clock time shown as "7:30 pm"; MIDTOWN.clock.check12()).
+  THE NIGHT RESET (2026-12-22; Jack: "make it so they do reset the stage as soon as all the audiance is gone"; beside UND_RESET):
+  the reset runs the same night, the moment the last of the audience is out of the auditorium (undAudInHall; a cap), the crew's
+  night after it, the morning a check only; MIDTOWN.vanWezel.day.nightReset, .nightCheck().
 -->
 <!-- THE START-UP (the second load pass): the three halls' models, which every page needs first, asked for while this 3.5 MB page
      is still being read (the module asked for them only when it ran, ~1.2 s in); its own loads find them in flight or in the
@@ -12143,6 +12154,7 @@ function cosEnv(y) {
 // ---- THE PAINT: what she wears at a point of her body at rest (world metres at rest, y up from her feet, z her front; nz the
 // normal's forward part) → a colour
 function cosZone(name, x, y, z, nz, L) {
+  if (L.pattern && L.pattern.kind === 'stripes' && !L.__plain) return cosPattern(name, x, y, z, cosZone(name, x, y, z, nz, L.__p || (L.__p = Object.assign({}, L, { __plain: true }))), L);   // (BEETLEJUICE: a printed pattern over its garments)
   const part = name.replace(/_[LR]$/, ''), side = name.slice(-1), ax = Math.abs(x), fr = nz > 0.3 && z > 0.02;
   const sleeve = L.coat || (L.sleeves === 'skin' ? L.skin : (L.sleeves === 'bodice' || L.sleeves === 'elbow') && L.bodice ? L.bodice : L.shirt);
   const breeches = L.breeches || L.vest || '#e3d5b8';
@@ -12176,6 +12188,7 @@ function cosZone(name, x, y, z, nz, L) {
         if (fr && y > 1.29 && ax < 0.135) return L.neck === 'high' ? L.shirt : L.skin;
         if (y > 1.385) return L.neck === 'high' ? L.shirt : sleeve;
         if (L.stomacher && fr && ax < 0.045) return L.stomacher;
+        if (L.sash && Math.abs(x - (y - 1.17) * 0.75) < 0.03 && z > -0.2) return L.sash;   // (BEETLEJUICE: Miss Argentina's, the Girl Scout's)
         return L.bodice;
       }
       return fr && y > 1.36 && ax < 0.045 && L.stock ? L.stock : L.shirt;
@@ -12196,6 +12209,20 @@ function cosZone(name, x, y, z, nz, L) {
   return L.shirt;
 }
 
+// BEETLEJUICE (2026-12-22): a look's `pattern` { kind: 'stripes', dir: 'v' | 'h', cols: [a, b], width (m), legs?, on? } printed over the
+// garment it names — the coat (and with legs the trousers: Beetlejuice's black-and-white suit), or on: 'stockings' (Lydia's tights).
+// Vertical stripes run round each part from its own axis (the trunk's centre line, a limb's joint), so they stay upright on her.
+const COS_PAT_R = { spine: 0.16, pelvis: 0.17, upperarm: 0.05, forearm: 0.045, thigh: 0.08, shin: 0.055, foot: 0.05, hand: 0.04, head: 0.1 };
+function cosPattern(name, x, y, z, hex, L) {
+  const pt = L.pattern, on = pt.on === 'stockings' ? hex === L.stockings : (hex === L.coat || (pt.legs && hex === L.breeches));
+  if (!on) return hex;
+  const w = +pt.width || 0.06, part = name.replace(/_[LR]$/, '');
+  if (pt.dir === 'h') return Math.floor(y / w) % 2 ? pt.cols[1] : pt.cols[0];
+  const J = RIG.J[name], trunk = part === 'spine' || part === 'pelvis' || part === 'head', cx = trunk || !J ? 0 : J.x, cz = trunk || !J ? 0 : J.z;
+  const n = Math.max(2, Math.round(Math.PI * (COS_PAT_R[part] || 0.1) / w)), a = Math.atan2(x - cx, z - cz) / (2 * Math.PI) + 1;
+  return Math.floor(a * 2 * n) % 2 ? pt.cols[1] : pt.cols[0];
+}
+const cosPatU = (L, u, n, hex) => L.pattern && L.pattern.kind === 'stripes' && L.pattern.dir !== 'h' && !L.pattern.on && hex === L.coat ? L.pattern.cols[Math.floor(u * n) % 2] : hex;   // (a piece's own stripes round it: the coat's tails)
 // ---- THE PIECES: built in her rest frame as plain arrays, then one geometry per part they ride on (its joint taken off)
 function cosBuf() { return { p: [], c: [], i: [], w: [], f: [] }; }
 // THE SWING and THE FUR (2026-12-20, the polish round 2): what is being built hangs loose (COS_SW.fn(x, y, z, u, v) → 0…1, how far
@@ -12234,7 +12261,8 @@ function cosPieces(L) {
   const pel = cosBuf(), sp = cosBuf(), hd = cosBuf();
   const swV = (x, y, z, u, v) => Math.pow(v, 1.15);          // THE SWING: a skirt, a coat's tails, a cape, the hair — more the further down
   if (L.skirt) {                                           // a gown: closed, from the waist to the floor, belled
-    const short = +L.skirtHem > 0.1, y1 = short ? +L.skirtHem : T.gownHem, H = top - y1, bell = short ? T.bell * 0.62 : T.bell;   // (THE HEIST: a 1962 skirt to the knee — skirtHem, m over the floor)
+    const B0 = Number.isFinite(+L.skirtFull) && L.skirtFull !== null && L.skirtFull !== undefined ? 0.12 + +L.skirtFull : T.bell;   // (BEETLEJUICE: skirtFull, how far the skirt stands out at its hem)
+    const short = +L.skirtHem > 0.1, y1 = short ? +L.skirtHem : T.gownHem, H = top - y1, bell = short ? B0 * 0.62 : B0;   // (THE HEIST: a 1962 skirt to the knee — skirtHem, m over the floor)
     cosSwSet(0, swV, !!L.fur);
     cosGrid(pel, 48, 14, (u, v) => {
       const y = top - v * H, e = cosEnv(y), b = bell * Math.pow(v, T.bellPow);
@@ -12248,7 +12276,7 @@ function cosPieces(L) {
       const y = top - v * H, e = cosEnv(y), f = T.margin + T.flare * (top - y), lap = T.tailsHem * v;
       const th = T.tails[0] - lap + u * (T.tails[1] - T.tails[0] + 2 * lap);
       const [x, z] = cosRound(th, { rx: e.rx + f, zf: e.zf + f, zb: e.zb + f }); return [x, y, z];
-    }, (u, v) => (u < 0.06 || u > 0.94) ? (L.facing || L.coat) : (L.trim && v > 0.94) ? L.trim : L.coat);
+    }, (u, v) => (u < 0.06 || u > 0.94) ? (L.facing || L.coat) : (L.trim && v > 0.94) ? L.trim : cosPatU(L, u, 14, L.coat));
   }
   cosSwSet(0, null);
   if (L.cape) {                                            // a cape from her shoulders to the floor, behind; an ermine collar
@@ -12361,6 +12389,46 @@ function cosModern(L, ex, pel, sp, hd) {
   }
   if (ex.has('ponytail')) { cosSwSet(3, (x, y) => (1.6 - y) / 0.2); cosSolid(hd, new G.CylinderGeometry(0.02, 0.012, 0.2, 8, 4).rotateX(0.25).translate(0, 1.5, -0.11), L.hair); cosSwSet(0, null); }
   if (ex.has('beard')) cosSolid(hd, new G.SphereGeometry(0.075, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.9, 0.7).translate(0, 1.5, 0.05), L.hair);
+  // BEETLEJUICE (2026-12-22, Carol Morsani's company): a wide-brimmed hat (Lydia's), a battered top hat (Beetlejuice's at the wedding),
+  // a pageant tiara, a veil hanging from the crown (a bride's to her calves, a mourner's to her shoulders), hair that stands up and out
+  // ('wild': Beetlejuice's moss and some of the dead) and hair to the middle of her back ('long')
+  if (ex.has('brimhat')) {
+    const c = L.hat || '#111';
+    cosSolid(hd, new G.SphereGeometry(0.108, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.72, 1.06).translate(0, 1.615, 0.0), c);
+    cosSolid(hd, new G.CylinderGeometry(0.27, 0.275, 0.012, 32).translate(0, 1.615, 0.0), c);
+    cosSolid(hd, new G.CylinderGeometry(0.111, 0.111, 0.028, 24, 1, true).scale(1, 1, 1.06).translate(0, 1.63, 0.0), L.hatband || '#2a0a0e');
+  }
+  if (ex.has('tophat')) {
+    const c = L.hat || '#151515';
+    cosSolid(hd, new G.CylinderGeometry(0.098, 0.092, 0.19, 22).scale(1, 1, 1.08).rotateZ(0.06).translate(0.004, 1.72, -0.005), c);
+    cosSolid(hd, new G.CylinderGeometry(0.17, 0.17, 0.012, 26).scale(1, 1, 1.05).rotateZ(0.06).translate(0, 1.628, -0.005), c);
+    cosSolid(hd, new G.CylinderGeometry(0.094, 0.094, 0.03, 22, 1, true).scale(1, 1, 1.08).translate(0.003, 1.65, -0.005), L.hatband || '#3a3a3a');
+  }
+  if (ex.has('tiara')) {
+    const c = L.tiara || '#e8eef4';
+    cosSolid(hd, new G.TorusGeometry(0.098, 0.006, 6, 24, Math.PI).rotateX(Math.PI / 2).translate(0, 1.64, 0.01), c);
+    for (let k = -3; k <= 3; k++) { const th = k * 0.32; cosSolid(hd, new G.ConeGeometry(0.009, k ? 0.03 : 0.055, 4).translate(Math.sin(th) * 0.098, 1.665 + (k ? 0 : 0.012), Math.cos(th) * 0.098 * 0.94), c); }
+  }
+  if (ex.has('veil') && L.veil) {
+    const long = +L.skirtFull >= 0.45, y0 = 1.68, y1 = long ? 0.5 : 1.3;
+    cosSwSet(3, (x, y) => Math.pow((y0 - y) / (y0 - y1), 1.1));
+    cosGrid(hd, 16, long ? 14 : 6, (u, v) => { const th = 1.9 + u * 2.48, y = y0 - v * (y0 - y1), rr = 0.11 + (long ? 0.2 : 0.07) * Math.pow(v, 0.8) + 0.01 * Math.sin(u * 23 + v * 5); return [Math.sin(th) * rr, y, Math.cos(th) * rr * 0.9 - 0.02 - (long ? 0.05 * v : 0)]; }, () => L.veil);
+    cosSwSet(0, null);
+  }
+  if (L.hairdo === 'wild') {
+    const hair = L.wig || L.hair;
+    cosSolid(hd, new G.SphereGeometry(0.114, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.6).scale(1.06, 0.9, 1.08).translate(0, 1.58, -0.008), hair);
+    for (let k = 0; k < 26; k++) { const a = k * 2.399, e = 0.25 + 0.65 * ((k * 0.618) % 1), dir = new G.Vector3(Math.sin(a) * Math.sin(e * 1.3), Math.cos(e * 1.3) + 0.25, Math.cos(a) * Math.sin(e * 1.3) - 0.15).normalize(), len = 0.07 + 0.06 * ((k * 0.37) % 1);
+      const g = new G.ConeGeometry(0.024, len, 5).translate(0, len / 2, 0).applyQuaternion(new G.Quaternion().setFromUnitVectors(new G.Vector3(0, 1, 0), dir)).translate(dir.x * 0.085, 1.6 + dir.y * 0.07, dir.z * 0.09 - 0.01);
+      cosSolid(hd, g, k % 3 ? hair : new THREE.Color(hair).multiplyScalar(0.75).getHexString().replace(/^/, '#')); }
+  }
+  if (L.hairdo === 'long') {
+    const hair = L.wig || L.hair;
+    cosSolid(hd, new G.SphereGeometry(0.108, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1.0, 0.72, 1.05).translate(0, 1.6, -0.006), hair);
+    cosSwSet(3, (x, y, z, u, v) => Math.pow(v, 1.15));
+    cosGrid(hd, 14, 8, (u, v) => { const th = 1.7 + u * 2.88, y = 1.615 - v * 0.42, rr = 0.104 + 0.05 * v * v + 0.008 * Math.sin(u * 29); return [Math.sin(th) * rr, y, Math.cos(th) * rr * 0.92 - 0.012 - 0.03 * v]; }, (u) => Math.round(u * 14) % 3 ? hair : new THREE.Color(hair).multiplyScalar(0.85).getHexString().replace(/^/, '#'));
+    cosSwSet(0, null);
+  }
   // THE HEIST AT PEMBERTON'S (2026-12-21, Theatre 2's company): a uniform's brass buttons, a stockroom apron, glasses on a chain,
   // a guard's peaked cap, a 1962 felt hat with a band, a driver's cap with a short peak
   if (ex.has('buttons')) for (let k = 0; k < 5; k++) { const y = 1.33 - k * 0.075, e = at(y); cosSolid(sp, new G.SphereGeometry(0.011, 8, 6).scale(1, 1, 0.6).translate(0.035, y, e.zf + (L.coat ? 0.028 : 0.006)), L.trim || '#c8a24a'); }
@@ -12561,7 +12629,7 @@ function smoothWarm() {
 const smoothW = (D, v, b) => { for (let k = 0; k < 4; k++) if (D.si[v * 4 + k] === b) return D.sw[v * 4 + k] / 255; return 0; };   // a vertex's weight on part b
 // her shape: { form, heavy, key } from the costume file's bodies[id] or the look
 function smoothShape(a, k) {
-  const id = a && (a.id || (a.p && a.p.id)) || '', bd = (COS.d && COS.d.bodies && COS.d.bodies[id]) || (typeof T2P !== 'undefined' && T2P.cos && T2P.cos.bodies && T2P.cos.bodies[id]) || {};
+  const id = a && (a.id || (a.p && a.p.id)) || '', bd = (COS.d && COS.d.bodies && COS.d.bodies[id]) || (typeof T2P !== 'undefined' && T2P.cos && T2P.cos.bodies && T2P.cos.bodies[id]) || (typeof BJP !== 'undefined' && BJP.bodies && BJP.bodies[id]) || {};
   const L = k && k.L, ex = L && L.extras || [];
   const first = H1_NATIVE && !Number.isFinite(+bd.form) && COS.d && COS.d.plot && COS.d.plot[id] && COS.d.plot[id][0] && cosLook(COS.d.plot[id][0].costume);   // (HAMILTON IN HOUSE 1: her form from her first look, the same all evening)
   const FL = first ? first.L : L, fex = FL && FL.extras || [];
@@ -25223,7 +25291,7 @@ function undPersonCompile(p, i, from) {                           // from: { t0,
   // own wing spots (or the rail) as soon as they have signed in, held there until the reset is done (`until`: what the file has
   // them do in its minutes waits for it)
   if (p.id === UND_LIGHTS.who && !H) tasks.push({ T: t, where: UND_LIGHTS.where, what: UND_LIGHTS.what, lights: true });
-  { const ri = UND_RESET.crew.indexOf(p.id); if (ri >= 0) { const s = undResetSpot(p.id); tasks.push({ T: H ? -(UND_RESET.from + UND_MAT.resetLead) * 60 : t, where: s.where, what: s.fly ? 'The reset: the truss and the flown pieces back to their trims' : 'The reset: the stage back to Act One (checks it, when it is set)', until: -UND_RESET.to * 60, spot: s.at, face: s.face }); } }
+  { const ri = UND_RESET.crew.indexOf(p.id); if (ri >= 0) { const s = undResetSpot(p.id); tasks.push({ T: H ? -(UND_RESET.from + UND_MAT.resetLead) * 60 : t, where: s.where, what: s.fly ? 'The check: the truss and the flown pieces at their trims (reset them, if the stage was left)' : 'The check: hands on every piece where Act One has it (resets it, if the stage was left)', until: -UND_RESET.to * 60, spot: s.at, face: s.face }); } }
   if (H && p.kind === 'cast') {                                    // THE WEEKEND MATINEE: the company's meal in the green room between the shows, in waves
     const rank = UDAY.data.people.filter(q => q.kind === 'cast').findIndex(q => q.id === p.id), [at, len] = UND_MAT.waves[Math.max(0, rank) % UND_MAT.waves.length];
     tasks.push({ T: -at * 60 + (rank % 4) * 20, where: 'green-room', what: 'Between the shows: a sandwich and a chat in the green room' }, { T: -(at - len) * 60 + (rank % 4) * 20, where: p.destination, what: 'Between the shows: resting in the room' });
@@ -25523,7 +25591,7 @@ function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
     if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.dayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { for (const r of UDLX.touched) lxSet(r.unit, { level: 0 }, 0); UDLX.touched = new Set(); UDLX.key = ''; lxFlush(); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.dayWrapped = true; }   // (the rig's own check finds the day's channel check's lamp up: it goes out first)
-    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: () => opCheck('vw', undDayCheck),
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: () => opCheck('vw', undDayCheck), nightCheck: undNightResetCheck, get nightReset() { const N = undNightReset(); return { reset: N, goneAm: UDAY.goneAm, forced: !!UDAY.goneForced, crewReady: UDAY.phase === 'after' ? undNightReady() : null, inHall: undAudInHall(), cap: UND_NRESET.cap, leadS: +undAudLeadS().toFixed(1), predicted: UDAY.predDbg || null }; },
  schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get perfs() { return undDayPerfs(); }, get crowd() { return vwAud ? vwAud.cast ?? null : null; }, map: (m, dow) => undDayMap(typeof m === 'string' ? undClockMin(m) : m, dow ?? UDAY.dow), home: id => { const c = UDAY.people.find(q => q.p.id === id); return c ? undBetweenHome(c) : null; }, poseAt: (id, d) => { const c = UDAY.people.find(q => q.p.id === id); if (!c) return null; const o = undPersonPose(c, d); return { x: +o.x.toFixed(3), y: +o.y.toFixed(3), z: +o.z.toFixed(3), visible: o.visible, speed: +o.speed.toFixed(2), where: o.seg && o.seg.task ? o.seg.task.where : null, what: o.seg && o.seg.task ? o.seg.task.what : null }; }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get moves() { return (USC.moves || []).map(x => ({ id: x.m.id, t0: x.t0, t1: x.t1, fly: x.fly, who: x.who })); }, get plan() { const P = USC.planAM; return P ? [...P.jobs].map(([c, L]) => [c.p.id, L.map(j => [j.x.m.id, j.x.t0, j.x.t1])]) : null; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; }, loadIn: { get plan() { const P = undLoadInPlan(); return P ? P.E.map(e => ({ id: e.id, leaves: +e.dep.toFixed(1), home: e.at, rate: +e.rate.toFixed(2), hands: [...P.jobs].filter(([, L]) => L.some(j => j.e === e)).map(([c]) => c.p.id) })) : null; }, at: (tau, back = false) => { const n = undLoadInAt(tau, back, 0); return n ? { pieces: Object.fromEntries(n.PL.E.map(e => [e.id, uscAt(e.x, Math.max(e.x.t0, n.pieces[e.id])).map(v => +v.toFixed(2))])), T: n.pieces, hands: Object.fromEntries([...n.hands].map(([c, o]) => [c.p.id, o ? o.at.map(v => +v.toFixed(2)) : null])) } : null; }, check: undLoadInCheck, get now() { return USC.liNow ? { pieces: USC.liNow.pieces, skip: !!USC.liSkip } : { skip: !!USC.liSkip }; }, get api() { return USC.api && USC.api.loadIn ? USC.api.loadIn() : null; } } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
@@ -25657,7 +25725,7 @@ function undSchedTick() {
   if (undShowRunning()) { UDAY.schedSync = S.p.id; return; }      // (he started it himself: the evening is his from here, not snapped back)
   if (!UDAY.autoStart && UDAY.sawPre === S.p.id) { UDAY.mb = 0; return; }   // holding for him
   const w = undSchedShowAt((now - S.curtain) / 1000); if (!w) return;
-  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) { undNightStart(Math.min(UND_NIGHT.end, w.am)); if (w.am < 9) undAudLeaveAt(); } return; }
+  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) { undNightStart(Math.min(UND_NIGHT.end, w.am)); if (w.am < 9) undAudLeaveAt(); else if (vwAud) vwAudClear(); undNightGoneLand(); } return; }
   UDAY.schedSync = S.p.id;
   if (!vwAud || !vwAud.people.some(p => p.state === 'seated')) undDayHouseAt(0);   // (2026-12-21: joined late, the house seated — as undDayJumpAt)
   UDAY.mb = 0; showStart(false);
@@ -25677,6 +25745,7 @@ function undShowHome() {
 function undDaySet(mb, rate) { if (Number.isFinite(+mb)) { UDAY.mb = THREE.MathUtils.clamp(+mb, 0, undMbMax()); if (UDAY.phase === 'after') { UDAY.phase = 'before'; ACT.dirty = true; } UDAY.ghostWant = undefined; undShowHome(); undDayHouseAt(UDAY.mb); } if (rate !== undefined) UDAY.rate = Math.max(0, +rate || 0); UDAY.mode = 'manual'; if (Number.isFinite(+mb)) urcMark(undDayCurtainMin() - +mb); requestRender(); undDayUI(true); return undDayState(); }
 function undNightSet(am, rate) { if (UDAY.phase !== 'after') undNightStart(Math.max(0, +am || 0)); else if (Number.isFinite(+am)) { UDAY.am = THREE.MathUtils.clamp(+am, 0, UND_NIGHT.end); UDAY.ghostWant = undefined; UDAY.shutLx = false; UDAY.shutSnap = true; }
   if (Number.isFinite(+am) && +am >= 9 && vwAud) vwAudClear();   // (a jump past the house going home: gone home)
+  if (Number.isFinite(+am) && +am >= 9) undNightGoneLand();         // (THE NIGHT RESET: its start, the jump past the house emptying — a jump into the house going home finds it as it goes)
   if (rate !== undefined) UDAY.rate = Math.max(0, +rate || 0); if (Number.isFinite(+am)) urcMark(urcNight0() + Math.min(UND_NIGHT.end, Math.max(0, +am))); requestRender(); undDayUI(true); return undDayState(); }
 function undDayState() { const n = k => UDAY.people.filter(c => c.g.visible && c.p.kind === k).length, P = undDayPerfs(); return { phase: UDAY.phase, perf: { pi: P.pi, of: P.list.length, curtain: urcClock(P.list[P.pi]), list: P.list.map(urcClock), between: UDAY.phase === 'after' ? P.pi < P.list.length - 1 : P.pi > 0 && UDAY.mb > 180 }, am: +UDAY.am.toFixed(2), autoStart: UDAY.autoStart, mb: +UDAY.mb.toFixed(2), rate: UDAY.rate, mode: UDAY.mode, built: UDAY.built, seen: { crew: n('crew'), foh: n('foh'), cast: n('cast') }, people: UDAY.people.length, ms: +UDAY.ms.toFixed(2), sched: UDAY.sched ? { id: UDAY.sched.p.id, curtain: UDAY.sched.curtain.toISOString(), local: `${UDAY.sched.p.date} ${UDAY.sched.p.curtainText} (${UDAY.sched.timezone})` } : null, schedSkipped: UDAY.schedFile ? UDAY.schedFile.skipped : null, schedErr: UDAY.schedErr }; }
 function undDayPanel(on) {
@@ -25698,9 +25767,9 @@ let undDayUIs = '';
 function undDayUI(force) {
   if (!UDAY.el || UDAY.el.hidden) return;
   undDayJumpShow();
-  if (UDAY.phase === 'after') { const a = UDAY.am, s2 = `${Math.floor(a)}:${String(Math.floor((a % 1) * 60)).padStart(2, '0')} after the curtain · ${UDAY.rate === 0 ? 'paused' : UDAY.rate + '×'} · ${undBetween() ? (a < 8 ? 'the house going home' : a < UND_NIGHT.stop ? 'the company to their rooms' : 'between the shows: the company resting, the crew on a break') : a < 8 ? 'the house going home' : a < UND_NIGHT.work ? 'the company out of costume' : a < UND_NIGHT.ghost ? 'the strike' : a < 30 ? 'the ghost light' : 'gone home'}`;
+  if (UDAY.phase === 'after') { const a = UDAY.am, NR = undNightReset(), rs = NR && a >= NR.r0 && a < NR.r1 ? 'the crew reset the stage for the next show' : !NR && !UDAY.dark && USC.dirty && a >= 1 ? 'the crew in the wings, waiting for the house to empty' : '', s2 = `${Math.floor(a)}:${String(Math.floor((a % 1) * 60)).padStart(2, '0')} after the curtain · ${UDAY.rate === 0 ? 'paused' : UDAY.rate + '×'} · ${rs || (undBetween() ? (a < 8 ? 'the house going home' : a < UND_NIGHT.stop ? 'the company to their rooms' : 'between the shows: the company resting, the crew on a break') : a < 8 ? 'the house going home' : a < UND_NIGHT.work ? 'the company out of costume' : a < UND_NIGHT.ghost ? 'the strike' : a < 30 ? 'the ghost light' : 'gone home')}`;
     if (!force && s2 === undDayUIs) return; undDayUIs = s2; UDAY.el.querySelector('.ud-t').textContent = s2; const st = undDayState(); UDAY.el.querySelector('.ud-c').textContent = `In the building: ${st.seen.crew} crew, ${st.seen.foh} front of house, ${st.seen.cast} of the company`; return; }
-  const m = UDAY.mb, two = undSecond(), call = two && m > 180 ? 'between the shows: the company resting, eating in the green room' : two && m > UND_RESET.from ? 'between the shows: the crew to the wings' : two && m > UND_RESET.to ? 'the crew reset the stage for the evening' : two && m > 90 ? 'between the shows: the crew at work, the company resting' : two && m > 35 ? 'the company warming up, the microphones fitted' : m > UND_RESET.from ? 'crew call: the house lights on' : m > UND_RESET.to ? 'the crew reset the stage' : m > 90 ? 'the crew at work' : m > 35 ? 'the company coming in' : m > 30 ? 'the half is called at 30' : m > 15 ? 'the half hour: house open' : m > 5 ? 'fifteen' : m > 0 ? 'five: places' : SHW.on ? 'the show is on' : 'places: waiting for the GO';
+  const m = UDAY.mb, two = undSecond(), call = two && m > 180 ? 'between the shows: the company resting, eating in the green room' : two && m > UND_RESET.from ? 'between the shows: the crew to the wings' : two && m > UND_RESET.to ? (USC.dirty ? 'the crew reset the stage for the evening' : 'the crew check the set for the evening') : two && m > 90 ? 'between the shows: the crew at work, the company resting' : two && m > 35 ? 'the company warming up, the microphones fitted' : m > UND_RESET.from ? 'crew call: the house lights on' : m > UND_RESET.to ? (USC.dirty ? 'the crew reset the stage (left un-reset)' : 'the crew check the set') : m > 90 ? 'the crew at work' : m > 35 ? 'the company coming in' : m > 30 ? 'the half is called at 30' : m > 15 ? 'the half hour: house open' : m > 5 ? 'fifteen' : m > 0 ? 'five: places' : SHW.on ? 'the show is on' : 'places: waiting for the GO';
   const s = `${undDayPerfs().list.length > 1 ? (undSecond() ? 'Evening · ' : 'Matinee · ') : ''}${Math.floor(m)}:${String(Math.floor((m % 1) * 60)).padStart(2, '0')} before curtain · ${UDAY.mode === 'schedule' ? 'following the schedule' + (UDAY.schedErr ? ` (${UDAY.schedErr})` : '') : UDAY.rate === 0 ? 'paused' : UDAY.rate + '×'} · ${call}`;
   if (!force && s === undDayUIs) return; undDayUIs = s;
   UDAY.el.querySelector('.ud-t').textContent = s;
@@ -25851,10 +25920,10 @@ function undDayJumpAt(m) {
   if (UDAY.dark) { if (SHW.on) showStop(false); undPerfSet(0); if (vwAud) vwAudClear(); undDaySet(UND_DAY.max); return undDayState(); }   // THE OPENING NIGHTS: a dark day — the building as before anyone's call, all day
   undPerfSet(undDayMap(m, UDAY.dow ?? new Date(urcReal()).getDay()).pi);   // THE WEEKEND MATINEE: the performance this minute belongs to
   const c = undDayCurtainMin(), mb = c - m, L = undDayShowLen();
-  if (mb > 0 || !L) { if (SHW.on) showStop(false); if (undSecond() && mb > UND_RESET.to) { USC.dirty = true; USC.quick = null; } undDaySet(Math.min(undMbMax(), Math.max(0, mb))); return undDayState(); }   // (before the crew: the building as at their call, the stage as last left) (THE WEEKEND MATINEE: between the shows, before the reset is done, the stage as the matinee's bows left it)
+  if (mb > 0 || !L) { if (SHW.on) showStop(false); USC.dirty = !!USC.darkDirty; USC.quick = null; undDaySet(Math.min(undMbMax(), Math.max(0, mb))); return undDayState(); }   // (before the crew: the building as at their call) (THE NIGHT RESET: before a curtain the stage is set — last night's, or the matinee's after, reset it; only his Play on a dark day leaves it for the morning crew)
   const w = undSchedShowAt((m - c) * 60);
   if (!w) return null;
-  if (w.after) { USC.dirty = true; USC.quick = null; if (SHW.on) showStop(false); if (UDAY.phase !== 'after') undNightStart(Math.min(UND_NIGHT.end, w.am)); else undNightSet(Math.min(UND_NIGHT.end, w.am)); if (w.am >= 9 && vwAud) vwAudClear(); else undAudLeaveAt(); return undDayState(); }   // (after a show: the stage as its bows left it; the show closed — a show left on its last item took the night back to before it)
+  if (w.after) { USC.dirty = true; USC.quick = null; if (SHW.on) showStop(false); if (UDAY.phase !== 'after') undNightStart(Math.min(UND_NIGHT.end, w.am)); else undNightSet(Math.min(UND_NIGHT.end, w.am)); if (w.am >= 9 && vwAud) vwAudClear(); else undAudLeaveAt(); undNightGoneLand(); return undDayState(); }   // (after a show: the stage as its bows left it; the show closed — a show left on its last item took the night back to before it)
   if (UDAY.phase === 'after') { UDAY.phase = 'before'; UDAY.ghostWant = undefined; ACT.dirty = true; }
   UDAY.mb = 0; USC.quick = null;
   { const st = vwAud && !undPractice() ? MIDTOWN.vanWezel.audience.state() : null;   // (THE REAL CLOCK, 2026-12-21: landed in the show from a house not yet in — a page opened late — the house seated and its doors shut, as at places)
@@ -25877,12 +25946,13 @@ function undDayMomentsAt(c, kind = 'one') {
   // (2026-12-20: the stage reset moved from "Next morning", after the night, to the morning itself, after the crew arrive and the
   // house lights come on: THE MORNING RESET)
   const lights = Number.isFinite(UDAY.houseOn) ? c + (UDAY.houseOn - 3 - UND_LIGHTS.skipLead) / 60 : c - 178.8;   // (2026-12-21: a few seconds before he reaches the board — houseOn is his arrival + 3 s at the faders; at his walk's start the Skip left 20 s of a dark hall)
-  const pre = kind === 'one' || kind === 'mat' ? [['Crew call', c - 180], ['House lights on', lights], ['Stage reset', c - UND_RESET.from], ['Lighting check', c - UND_DAYLX.checks[0].from + 0.3], ['Cast arrive', c - 90], ['Sound check', c - UND_DAYSND.band[0] + 0.2]]
-    : [['Stage reset', c - UND_RESET.from], ['Dimmer check', c - UND_DAYLX.checks[2].from + 0.3]];   // (a later show of the day: they are in; the stage reset between the shows, the short check)
+  const pre = kind === 'one' || kind === 'mat' ? [['Crew call', c - 180], ['House lights on', lights], ['Lighting check', c - UND_DAYLX.checks[0].from + 0.3], ['Cast arrive', c - 90], ['Sound check', c - UND_DAYSND.band[0] + 0.2]]
+    : [['Dimmer check', c - UND_DAYLX.checks[2].from + 0.3]];   // (a later show of the day: they are in; the short check) (THE NIGHT RESET: the stage was reset after the last show, in its night or between the shows)
   const out = [...pre, ['Half-hour / house opens', c - DOORS_OPEN], ['Places', c - 5],
     ['Curtain up', e(0.5)], ['Intermission', e(10 + L.a1 + 20)], ['Act Two', e(10 + L.a1 + L.int + 11)], ['Bows', e(undDayItemE('und-spoken-act2-scene6', 23.5))],
     ...(U.enc ? [['Encore', e(undDayItemE('und-spoken-act2-scene6', U.len + U.wiz + 1.5))]] : []), ...(U.on ? [['Going home', e(undDayItemE('und-spoken-act2-scene6', U.len + U.home + 0.5))]] : []),   // (THE CLOSING SONGS)
     ['Audience out', e(L.end) + 1]];
+  { const k = UDAY.phase === 'after' && Math.abs(undDayCurtainMin() - c) < 1e-6 ? undNightReset() : null; out.push(['Stage reset', e(L.end) + (k ? k.r0 + UND_NRESET.snap : undNightResetGuess())]); }   // THE NIGHT RESET: once the house is empty (tonight's own start once it is known; else a guess the Skip to puts right)
   if (kind === 'one' || kind === 'eve') out.push(['Cast out', e(L.end) + 8], ['Lock-up / ghost light', e(L.end) + UND_NIGHT.ghost]);
   else out.push(['Between shows', e(L.end) + UND_NIGHT.stop]);   // (the board has closed the show: the house lights and the work light up, the company in their rooms)
   return out;
@@ -25905,7 +25975,7 @@ function undDayJumpBtns(box = UDJ.el) {
   if (!box || !UDJ.mk) return;
   const names = undDayMoments().map(q => q[0]), key = names.join('|'); if (key === UDJ.key) return; UDJ.key = key;
   box.querySelector('.ud-jm').replaceChildren();
-  for (const name of names) UDJ.mk(name, () => { const m = undDayMoments().find(q => q[0] === name); if (m) undDayJump(m[1]); }, '.ud-jm', 'Skip the day to: ' + name);
+  for (const name of names) UDJ.mk(name, () => { const m = undDayMoments().find(q => q[0] === name); if (m) { undDayJump(m[1]); if (/Stage reset$/.test(name)) undNightResetSnap(m[1]); } }, '.ud-jm', 'Skip the day to: ' + name);
 }
 function undDayJumpShow() {
   if (!UDJ.el) return;
@@ -25928,9 +25998,9 @@ function uskList() {                                                 // [{ g: gr
 function uskListAt(c, kind, pre) {
   const M = new Map(undDayMomentsAt(c, kind)), L = undDayShowLen(), at = (id, s) => c + undDayItemE(id, s) / 60, out = [];
   const add = (g, name, m, sub) => { if (Number.isFinite(m)) out.push({ g: g === 'Between shows' ? g : pre + g, name, m, sub }); };
-  if (kind === 'eve' || kind === 'mid') { add('Between shows', 'Techs reset the stage', M.get('Stage reset')); add('Between shows', 'Dimmer check', M.get('Dimmer check')); }
+  if (kind === 'eve' || kind === 'mid') add('Between shows', 'Dimmer check', M.get('Dimmer check'));
   add('Before the show', 'Techs arrive (crew call)', M.get('Crew call')); add('Before the show', 'House lights on', M.get('House lights on'));
-  if (kind === 'one' || kind === 'mat') add('Before the show', 'Techs reset the stage', M.get('Stage reset')); add('Before the show', 'Lighting check', M.get('Lighting check'));
+  add('Before the show', 'Lighting check', M.get('Lighting check'));
   add('Before the show', 'Cast arrive', M.get('Cast arrive')); add('Before the show', 'Sound check', M.get('Sound check'));
   add('Before the show', 'House opens', M.get('Half-hour / house opens')); add('Before the show', 'Places', M.get('Places'));
   out.splice(0, out.length, ...out.slice().sort((a, b) => a.m - b.m));
@@ -25943,7 +26013,7 @@ function uskListAt(c, kind, pre) {
   for (const it of songs(2)) add('The show', title(it), at(it.id, 0.5), 'a2');
   if (L) add('The show', 'The encore', at('und-19', 0.5));
   add('The show', 'Bows', M.get('Bows')); add('The show', 'Encore: Wizards in Winter', M.get('Encore')); add('After the show', 'Going home', M.get('Going home'));   // (THE CLOSING SONGS: only with them)
-  add('After the show', 'Audience leaves', M.get('Audience out')); add('After the show', 'Cast leave', M.get('Cast out'));
+  add('After the show', 'Audience leaves', M.get('Audience out')); add(kind === 'one' || kind === 'eve' ? 'After the show' : 'Between shows', 'Techs reset the stage', M.get('Stage reset')); add('After the show', 'Cast leave', M.get('Cast out'));   // (THE NIGHT RESET: as soon as the house is empty — after a matinee, between the shows)
   add('After the show', 'Lock-up and ghost light', M.get('Lock-up / ghost light'));
   add('Between shows', 'Between shows: the company resting', M.get('Between shows'));
   return out;
@@ -25954,7 +26024,7 @@ function uskGo(e) {
   if (!VW_NATIVE) { wclkSkip(e.m); USK.picked = { name: e.name, m: e.m }; USK.acc = 1; uskLabel(); return true; }   // (THE WORLD CLOCK: no Understudy here)
   if (!UDAY.built) return false;
   if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; }   // (as the Day panel's own controls: a jump leaves the schedule)
-  undDayJump(e.m);
+  undDayJump(e.m); if (e.name === 'Techs reset the stage') undNightResetSnap(e.m);   // (THE NIGHT RESET: its own start, found there)
   USK.picked = { name: e.name, m: e.m }; USK.acc = 1; requestRender(); undDayUI(true); uskLabel(); return true;
 }
 function uskItems() { return [...USK.menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')].filter(b => !b.closest('[hidden]')); }
@@ -26155,7 +26225,7 @@ function urcLand(g, first) {
   const c = undDayCurtainMin();
   URC.landing++;
   try {
-    if (first && (gn >= urcNight0() || gn < c - UND_RESET.to)) USC.dirty = true;   // (opened in the night or the morning: last night's show left the stage, and it stays so till the techs reset it)
+    if (first) USC.dirty = !UDAY.dark && gn >= urcNight0();          // (opened in the night: the show left the stage, until THE NIGHT RESET is done — undScenWant; before a curtain it is set)
     undDayJump(gn);
   } finally { URC.landing--; }
   URC.mode = UDAY.mode; URC.prevShow = NaN; ACT.dirty = true; requestRender();
@@ -26373,8 +26443,19 @@ function undDayCheck() {
     if (!c.booth && !(c.p.tasks || []).some(k => UND_BOOTH[k.where])) for (const s of undDayCheckSegs(c)) if (s.pts) for (let j = 1; j < s.pts.length; j++) { const a = s.pts[j - 1], b = s.pts[j]; if (Math.abs(b[1] - a[1]) > 0.5 && Math.hypot(b[0] - a[0], b[2] - a[2]) < 0.9 * Math.abs(b[1] - a[1])) { fails.push(`${c.p.id}: a climb of ${(b[1] - a[1]).toFixed(2)} m over ${Math.hypot(b[0] - a[0], b[2] - a[2]).toFixed(2)} m`); break; } }
   }
   const X = undDayCrossings(); UDAY.checkSegs = null;
+  // THE NIGHT RESET's order (pure: compiled on copies): done before any of the crew's night goes on and before the lock-up, at the
+  // straggler's cap (the latest it can start); the Skip to lists it after the house empties; a Saturday's matinee reset before the evening's doors
+  const NR = {}; try {
+    let O = undNightOrderAt(UND_NRESET.cap); if (O.ready + UND_NRESET.ready > UND_NRESET.cap) O = undNightOrderAt(O.ready + UND_NRESET.ready); NR.cap = O;
+    if (!(O.firstJobAfter >= O.r1 - 1e-6)) fails.push(`the night reset: a crew job at ${O.firstJobAfter} min before it is done (${O.r1})`);
+    if (!(O.ghost < UND_NIGHT.end)) fails.push(`the night reset: the lock-up at ${O.ghost} min, past the night's ${UND_NIGHT.end}`);
+    const SL = undPerfList(6), K = undDayPerfs(), names = (c, k, pre) => uskListAt(c, k, pre).filter(e => e.name === 'Techs reset the stage').map(e => e.g);
+    NR.skipTo = { weekday: names(K.list[K.list.length - 1], K.list.length > 1 ? 'eve' : 'one', K.list.length > 1 ? 'Evening · ' : ''), matinee: SL.length > 1 ? names(SL[0], 'mat', 'Matinee · ') : null };
+    if (NR.skipTo.weekday.join() !== (K.list.length > 1 ? 'Evening · After the show' : 'After the show') || (SL.length > 1 && NR.skipTo.matinee.join() !== 'Between shows')) fails.push(`the night reset's Skip to entries: ${JSON.stringify(NR.skipTo)}`);
+    if (SL.length > 1) { NR.saturdayWorstMarginMin = +((SL[1] - DOORS_OPEN) - (SL[0] + undShowEndM() + O.r1)).toFixed(1); if (!(NR.saturdayWorstMarginMin > 0)) fails.push(`the matinee reset not done before the evening's doors (${NR.saturdayWorstMarginMin} min)`); }
+  } catch (e) { fails.push('the night reset rows threw: ' + (e && e.message || e)); }
   const pass = !fails.length && !X.crossings;
-  return { pass, people: UDAY.people.length, walks, unknownPlaces: [...unknown], fails: fails.slice(0, 20), crossings: X, summary: `day: ${pass ? 'PASS' : 'FAIL'} — ${UDAY.people.length} people, ${walks} walks, every one from outside; ${X.segs} straight runs sampled against the walls and the furniture at knee and chest height: ${X.crossings} through something solid (${X.doors} through a door, which opens for her)${unknown.size ? `; places the ways do not know (she stays put): ${[...unknown].join(', ')}` : ''}` };
+  return { pass, people: UDAY.people.length, walks, unknownPlaces: [...unknown], fails: fails.slice(0, 20), crossings: X, nightReset: NR, summary: `day: ${pass ? 'PASS' : 'FAIL'} — ${UDAY.people.length} people, ${walks} walks, every one from outside; ${X.segs} straight runs sampled against the walls and the furniture at knee and chest height: ${X.crossings} through something solid (${X.doors} through a door, which opens for her)${unknown.size ? `; places the ways do not know (she stays put): ${[...unknown].join(', ')}` : ''}` };
 }
 /* ---------------------------------------------------------------- THE UNDERSTUDY'S DAY: ITS EVENTS, AND THE NIGHT AFTER THE SHOW
    The stage manager's watch-through (2026-12-19; Jack: "from the tech workers coming in in the morning and getting thigs ready
@@ -26567,14 +26648,15 @@ function undAudLeaveAt() {
   const A = vwAud || vwAudBuild(); if (!A || undPractice() || !vwAudLeaving()) return false;
   if (A.people.some(p => /^(toLobby|lobby|toOut|left)$/.test(p.state))) return false;
   const T = uclTail(), d = SHW.d, last = d ? d.tracks.length - 1 : -1;
-  const sec = UDAY.phase === 'after' ? Math.max(0, T.night - T.home) + UDAY.am * 60 : d && SHW.ti === last ? SHW.lt - (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + T.home) : 0;
+  const sec = UDAY.phase === 'after' ? undAudLeadS() + UDAY.am * 60 : d && SHW.ti === last ? SHW.lt - (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + T.home) : 0;
   if (!(sec > 0)) return false;
   if (!A.people.some(p => p.state === 'seated')) MIDTOWN.vanWezel.audience.fill();
   DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true);
   const all = DOORS.list.filter(e => !e.use && /^Van Wezel (stalls|street doors)/.test(e.name)), keep = all.map(e => e.u), step = 0.4, t0 = performance.now();
   for (const e of all) e.u = 1;
   A.outOrder = null; A.outNext = 0;
-  for (let t = 0; t < sec; t += step) vwAudStep(A, Math.min(step, sec - t));
+  const watch = UDAY.phase === 'after' && UDAY.goneAm == null && !UDAY.dark, lead = undAudLeadS();   // (THE NIGHT RESET: the moment the auditorium empties, as playing would see it)
+  for (let t = 0; t < sec; t += step) { vwAudRun(A, Math.min(step, sec - t)); if (watch && UDAY.goneAm == null && !undAudInHall(A)) undNightGoneSet(Math.max(0, (Math.min(sec, t + step) - lead) / 60), false); }
   all.forEach((e, i) => { e.u = keep[i]; });
   A.fillMs = performance.now() - t0; A.dirty = A.seatedDirty = true; vwAudButton(); requestRender(); return true;
 }
@@ -26611,11 +26693,18 @@ function undNightPhase() {
 }
 function undNightStart(am = 0) {
   UDAY.phase = 'after'; UDAY.am = am; UDAY.stopped = false; UDAY.ghostWant = undefined; UDAY.ghostT = null; UDAY.mb = 0;
+  { const K = UDAY.goneKeep, reuse = am > 0 && K && K.key === undNightKey(); UDAY.goneAm = reuse ? K.g : null; UDAY.goneForced = reuse ? K.forced : false; UDAY.goneRun = reuse ? K.run : null; }   // THE NIGHT RESET: a night played live finds its own start; a landing keeps the one this night had
+  UDAY.nrPlan = undefined; UDAY.nrReady = null; UDAY.nrPlan = undNightR0Plan();
   for (const c of UDAY.people) undNightCompile(c);
+  undNightFix();                                                    // (the crew's walks to their spots known: the start never before they are there)
   DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true);   // the ushers open the house's doors: they leave (THE AUDIENCE goes home only through an open stalls door; they stayed seated)
   UDAY.shutDone = false; UDAY.shutLx = false; UDAY.shutSnap = am > 0; ACT.dirty = true; requestRender();   // (THE HOUSE CLOSED: a night skipped into closes the house at once)
 }
 function undNightTick() {
+  if (UDAY.goneAm == null && !UDAY.dark) {                         // THE NIGHT RESET: the last of the audience out of the auditorium (or the straggler's cap)
+    if (!undAudInHall()) undNightGoneSet(Math.max(0, UDAY.am), false, undPractice() || !vwAud); else if (UDAY.am >= UND_NRESET.cap) undNightGoneSet(UND_NRESET.cap, true);
+    else if (vwAud && UDAY.rate > 1) { const sp = Math.min(10, UDAY.rate); if (vwAudSpeed !== sp) MIDTOWN.vanWezel.audience.speed(sp); }   // (a fast night: the house goes home faster too, as the day's line-up does)
+  } else if (UDAY.goneAm != null) undNightFix();                    // (the crew's night follows if the night's shape moved: a string of compares)
   if (UDAY.am >= UND_NIGHT.shut && !UDAY.shutDone && (!vwAud || !vwAud.people.some(p => p.state !== 'home' && p.state !== 'left'))) { UDAY.shutDone = true; DOORS_API.all(/^Van Wezel stalls/, false); DOORS_API.all(/^Van Wezel street doors/, false); }   // the house manager shuts the house once it is empty
   if (UDAY.am >= UND_NIGHT.stop && SHW.on && !UDAY.stopped) { UDAY.stopped = true; showStop(false); for (const r of LX.recs) lxSet(r.unit, { level: 0 }, 3); lxFlush(); }   // the board closes the show: the rig out, the working light
   if (UDAY.am >= UND_NIGHT.reset[0] && UDAY.am < UND_NIGHT.reset[0] + 1) ACT.dirty = true;   // (the props go)
@@ -26661,7 +26750,7 @@ function undNightPlan(c) {
 }
 // append the night to c.segs (after the show's hold, which ends at UND_AFT): from where she is, her plan, then home
 function undNightCompile(c, between = undBetween()) {             // between: THE WEEKEND MATINEE's after — to her place between the shows, and she stays
-  c.segs = c.segs.filter(s => s.t0 < UND_AFT); const e = c.segs[c.segs.length - 1]; e.t1 = UND_AFT;
+  c.segs = c.segs.filter(s => s.t0 < UND_AFT); const e = c.segs[c.segs.length - 1]; e.t1 = UND_AFT; UDAY.nrReady = null;
   const W = UND_WAYS, segs = c.segs, spd = UND_DAY.speed * (0.92 + 0.16 * ((c.i * 0.618) % 1));
   let t = UND_AFT, here = e.task ? e.task.where : c.p.destination, pos = (e.at || e.pts[e.pts.length - 1]).slice();
   if (c.p.kind === 'cast') {                                        // from where the bows left her (the actor's body), into the nearer wing
@@ -26676,21 +26765,22 @@ function undNightCompile(c, between = undBetween()) {             // between: TH
     if (route && H.pos) {
       const pts = [pos.slice(), ...(route.length && Math.hypot(pos[0] - route[0][0], pos[2] - route[0][2]) > 0.05 && Math.abs(pos[1] - route[0][1]) < 0.3 ? route : route.slice(1))];
       const q = pts[pts.length - 1]; if (Math.hypot(q[0] - H.pos[0], q[1] - H.pos[1], q[2] - H.pos[2]) > 0.01) pts.push(H.pos.slice());
-      if (pts.length > 1) { const dep = c.p.kind === 'crew' ? Math.max(t, UND_AFT + (1 + (c.i % 5) * 0.4) * 60) : t; if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task: segs[segs.length - 1].task || task }); t = dep; } const sg = undWalkSeg(pts, t, spd, task); segs.push(sg); t = sg.t1; pos = H.pos.slice(); }
+      if (pts.length > 1) { const dep = c.p.kind === 'crew' ? Math.max(t, UND_AFT + (UND_RESET.crew.includes(c.p.id) ? 0.3 + (c.i % 5) * 0.25 : 1 + (c.i % 5) * 0.4) * 60) : t;   /* (THE NIGHT RESET: the reset's crew to their spots first, ready as the house empties) */ if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task: segs[segs.length - 1].task || task }); t = dep; } const sg = undWalkSeg(pts, t, spd, task); segs.push(sg); t = sg.t1; pos = H.pos.slice(); }
     } else if (H.pos) console.warn(`the day: ${c.p.id} has no way from ${here} to ${H.where} between the shows`);
     segs.push({ t0: t, t1: Infinity, at: pos.slice(), task, end: true });
     UDAY.ghostT = null; return;
   }
-  const { plan, leave, back } = undNightPlan(c);
+  const { plan, leave, back } = undNightResetPush(c, undNightPlan(c));   // (THE NIGHT RESET: the crew's after it)
   const go = (to, T, task) => {
     const dep = Math.max(t, T), route = to === here ? [] : undWay(here, to, c.booth); if (!route) return false;
     if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task: segs[segs.length - 1].task || task }); t = dep; }
-    if (to === here) { segs[segs.length - 1].task = task; return true; }
+    if (to === here && !task.spot) { if (c.p.kind === 'crew') segs.push({ t0: t, t1: t, at: pos.slice(), task }); else segs[segs.length - 1].task = task; return true; }   // (THE NIGHT RESET: the crew's wait for it stays a wait — relabelled, it read as the task from the bows on)
     // (2026-12-21, the checks at any hour: she stands a step off her place's node — undSpot, the room's pitch — so the way home starts back
     // at that node; dropping it walked the box office through the foyer's wall and the ushers through the entrances' panels: day.check() at night)
-    const pts = [pos.slice(), ...(Math.hypot(pos[0] - route[0][0], pos[2] - route[0][2]) > 0.05 && Math.abs(pos[1] - route[0][1]) < 0.3 ? route : route.slice(1))];
+    const pts = [pos.slice(), ...(route.length && Math.hypot(pos[0] - route[0][0], pos[2] - route[0][2]) > 0.05 && Math.abs(pos[1] - route[0][1]) < 0.3 ? route : route.slice(1))];
     const room = VW_BACK.rooms.find(r => r.key === to);
-    if (room) { const pitch = (room.x1 - room.x0 - 0.6) / 3; pts.push([(room.x0 + room.x1) / 2 + ((c.i % 3) - 1) * pitch, VW_BACK.floor, room.z1 - 0.95]); }
+    if (task.spot) pts.push(task.spot.slice());                     // (THE NIGHT RESET: her own wing spot, the morning's)
+    else if (room) { const pitch = (room.x1 - room.x0 - 0.6) / 3; pts.push([(room.x0 + room.x1) / 2 + ((c.i % 3) - 1) * pitch, VW_BACK.floor, room.z1 - 0.95]); }
     else { const o = undSpot(to, c.p.id); if (o && !/^(ghost|street)/.test(to)) { const q = pts[pts.length - 1]; pts.push([q[0] + o[0], q[1], q[2] + o[1]]); } }
     const sg = undWalkSeg(pts, dep, spd, task); if (task.carry) sg.carry = true; segs.push(sg);
     t = sg.t1; pos = pts[pts.length - 1].slice(); here = to; return true;
@@ -26807,6 +26897,186 @@ function undResetSpot(id) {
   const n = UND_RESET.crew.filter(q => !/^fly-/.test(q)).indexOf(id), side = n % 2 ? 'sl' : 'sr', j = Math.floor(n / 2), w = UND_SCEN.wing[side];
   return { where: side === 'sr' ? 'wing-sr' : 'wing-sl', at: [w[0] + (side === 'sr' ? 1 : -1) * 0.5 * Math.floor(j / 4), VWS.deck, w[2] + 0.55 * (j % 4)], face: side === 'sr' ? -Math.PI / 2 : Math.PI / 2, fly: false };
 }
+// THE NIGHT RESET (2026-12-22, the owner: "make it so they do reset the stage as soon as all the audiance is gone" — it was THE
+// MORNING RESET's, on the next day's clock). After the show the reset's crew walk to their wing spots (the fly crew are at their
+// rail) as the stage clears, and wait. The moment the last of the audience has left the auditorium (THE AUDIENCE's own state,
+// undAudInHall: nobody seated or still inside the back wall on the way out), or at `cap` minutes into the night if a straggler
+// holds it, or at once with no audience (a practice), the same reset runs — the interval's changeover backwards, its working span
+// only, UND_RESET's 12.5 minutes, the same crew code and fly speeds — on the night's clock: undNightReset() gives its start r0
+// (UDAY.am; never before the last of the crew is at her spot) and the "minutes before the curtain" vmb = UND_RESET.from − (am − r0)
+// that THE MORNING RESET's functions read. The crew's night (the strike, the sweep, the ghost light, home) comes after it
+// (undNightResetPush); the cast leave as before. The morning finds the stage set: only the check (a stage left un-reset — his Play
+// on a dark day, USC.darkDirty — is still reset in the morning). The start is fixed once a night (UDAY.goneAm): seen live
+// (undNightTick), or on a landing from THE AUDIENCE's own leaving run (undAudLeaveAt; undAudGonePredict when the landing is past it).
+const UND_NRESET = { cap: 10, ready: 0.25, snap: 0.05 };   // minutes into the night: the latest it waits for a straggler; after the last of the crew is at her spot; the Skip to lands this far into it
+function undAudInHall(A = vwAud) {                                  // the audience still in the auditorium (seated, or not yet past the stalls doors on the way out)
+  if (!A || (VW_NATIVE && undPractice())) return 0;
+  let n = 0; for (const p of A.people) { const s = p.state; if (s === 'seated' || s === 'toSeat' || ((s === 'toOut' || s === 'toLobby') && p.s < (p.outS ?? Infinity))) n++; }
+  return n;
+}
+function undNightReady() {                                          // the minute of the night the last of the reset's deck crew is at her wing spot
+  if (UDAY.nrReady != null) return UDAY.nrReady;
+  let r = 0;
+  for (const c of UDAY.people) { if (!UND_RESET.crew.includes(c.p.id) || /^fly-/.test(c.p.id)) continue; const w = undResetSpot(c.p.id).where, s = c.segs.find(q => q.t0 >= UND_AFT && q.pts && q.task && q.task.where === w); if (s) r = Math.max(r, (s.t1 - UND_AFT) / 60); }
+  return (UDAY.nrReady = r);
+}
+const undNightKey = () => `${UDAY.dow}:${undDayPerfs().pi}:${undDayCurtainMin()}`;
+// the house's emptying in minutes of the night: kept as seconds from the house starting to go (goneRun), so a night whose start
+// moves (the closing songs found after the landing) keeps it where the audience put it
+function undGone() { if (UDAY.goneAm == null) return null; return UDAY.goneRun == null ? UDAY.goneAm : THREE.MathUtils.clamp((UDAY.goneRun - undAudLeadS()) / 60, 0, UND_NRESET.cap); }
+function undNightR0Plan() { return Math.max(undGone() ?? UND_NRESET.cap, undNightReady() + UND_NRESET.ready); }
+function undNightFix() {                                            // the crew's nights compiled for the reset's start as now known (before it is: the cap)
+  if (UDAY.phase !== 'after') return;
+  const want = undNightR0Plan(); if (Math.abs(want - (UDAY.nrPlan ?? -1)) < 1e-6) return;
+  UDAY.nrPlan = want; for (const c of UDAY.people) if (c.p.kind === 'crew') undNightCompile(c);
+}
+function undNightGoneSet(g, forced, fixed) {                     // fixed: no audience (a practice) — at once, whatever the night's shape
+  UDAY.goneAm = g; UDAY.goneForced = !!forced; UDAY.goneRun = forced || fixed ? null : g * 60 + undAudLeadS(); UDAY.goneKeep = { key: undNightKey(), g, forced: !!forced, run: UDAY.goneRun };
+  if (vwAud && vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1);
+  undNightFix(); ACT.dirty = true; requestRender();
+}
+// → { r0, r1, vmb, forced } in minutes of the night, or null (not tonight, or not started: the house not yet empty)
+function undNightReset() {
+  if (!VW_NATIVE || !UDAY.built || UDAY.phase !== 'after' || UDAY.dark || UDAY.goneAm == null) return null;
+  const R = UND_RESET, r0 = Math.max(undGone(), undNightReady() + UND_NRESET.ready);
+  return { r0, r1: r0 + (R.from - R.to), vmb: R.from - (UDAY.am - r0), forced: !!UDAY.goneForced };
+}
+// THE AUDIENCE's leaving run from a full house (the doors open, its own steps), to the moment the last is out of the auditorium
+// → minutes of the night (0 … cap). Leaves the house empty: the caller places it again
+// the seconds from the house starting to go home (vwAudLeaving's own moment: the exit music's, else the closing songs') to the night's start
+function undAudLeadS() {
+  const T = uclTail(), d = SHW.d; if (!d) return Math.max(0, T.night - T.home);
+  const last = d.tracks.length - 1, len = d.tracks[last].len; return Math.max(0, len + T.night - (EXM.d && EXM.d.ti === last ? EXM.d.at : len + T.home));
+}
+function undAudGonePredict() {
+  const A = vwAud || vwAudBuild(); if (!A || undPractice()) return 0;
+  const lead = undAudLeadS(), step = 0.4, max = lead + UND_NRESET.cap * 60, t0 = performance.now();
+  MIDTOWN.vanWezel.audience.fill();
+  const all = DOORS.list.filter(e => !e.use && /^Van Wezel (stalls|street doors)/.test(e.name)), keep = all.map(e => e.u);
+  for (const e of all) e.u = 1;
+  A.outOrder = null; A.outNext = 0;
+  let t = 0; while (t < max && undAudInHall(A) > 0) { vwAudRun(A, step); t += step; }   // (in THE AUDIENCE's own 0.1 s steps, as the page plays it: at 0.4 s its out-rate's cap held them back a fifth)
+  all.forEach((e, i) => { e.u = keep[i]; });
+  vwAudClear(); UDAY.predMs = performance.now() - t0; UDAY.predDbg = { lead: +lead.toFixed(1), runS: +t.toFixed(1), ms: +UDAY.predMs.toFixed(0) };
+  return THREE.MathUtils.clamp((t - lead) / 60, 0, UND_NRESET.cap);
+}
+// a landing in the night: the reset's start known when the landing is past the house emptying (as playing up to it would have it)
+function undNightGoneLand() {
+  if (UDAY.phase !== 'after' || UDAY.dark || UDAY.goneAm != null) return;
+  if (undPractice() || !vwAud) { undNightGoneSet(0, false, true); return; }
+  if (undAudInHall() > 0 && UDAY.am < UND_NRESET.cap) return;       // (still going: seen live, as playing)
+  const keepAm = UDAY.am, g = undAudGonePredict(); undNightGoneSet(g, g >= UND_NRESET.cap);
+  if (keepAm < 9) undAudLeaveAt();                                  // (the house placed again at the landing's minute)
+}
+// THE SKIP TO "Techs reset the stage": its listed minute is a guess (the house's emptying is known only in the night); landed
+// there, the night's own start is found and the clock put just after it — the crew stepping out of the wings to the first pieces
+function undNightResetSnap(m) {
+  if (UDAY.phase !== 'after') return;
+  if (UDAY.goneAm == null) { const g = undAudGonePredict(); undNightGoneSet(g, g >= UND_NRESET.cap); }
+  const N = undNightReset(); if (!N) return;
+  const d = N.r0 + UND_NRESET.snap - UDAY.am; if (Math.abs(d) > 1e-3) undDayJump(m + d);
+}
+function undNightResetGuess() { return UDAY.goneKeep ? Math.max(UDAY.goneKeep.g, UDAY.nrReady || 0) + UND_NRESET.ready : 3; }   // (a guess for the lists: the last night seen, else the usual: the house empty ~3 min into the night)
+// the crew's night pushed past the reset: the reset's deck crew to their spots first, every crew task after its end (the order kept);
+// the stage manager's last look after it; home no sooner than after the last task
+function undNightResetPush(c, P) {
+  if (c.p.kind !== 'crew' || UDAY.dark) return P;
+  const id = c.p.id, r1 = (UDAY.nrPlan ?? undNightR0Plan()) + (UND_RESET.from - UND_RESET.to), plan = P.plan.map(s => Object.assign({}, s)), last0 = plan.length ? plan[plan.length - 1].at : 0;
+  let moved = false;
+  if (UND_RESET.crew.includes(id)) {
+    const s = undResetSpot(id);
+    if (!s.fly) { let t = r1 + 0.3; for (const q of plan) { if (q.at < t) { q.at = t; moved = true; } t = q.at + 0.25; } plan.unshift({ at: 0.3 + (c.i % 5) * 0.25, where: s.where, what: 'Waits in the wing for the house to empty, then the stage back for the next show', spot: s.at, face: s.face }); }
+    else moved = true;                                              // (the fly crew: at the rail through it)
+  } else if (id === 'sm') for (const q of plan) if (/last look/i.test(q.what) && q.at < r1 + 0.5) { q.at = r1 + 0.5; moved = true; }
+  if (!moved) return P;
+  const last = plan.length ? plan[plan.length - 1].at : 0, gap = THREE.MathUtils.clamp(P.leave - last0, 1.2, 4);
+  return { plan, leave: Math.max(P.leave, (UND_RESET.crew.includes(id) && /^fly-/.test(id) ? r1 : last) + gap), back: P.back };
+}
+// the night's order with the reset at r0 (minutes of the night) → { r0, r1, ready, lastOut, ghost } (a compile on copies: nobody moves)
+function undNightOrderAt(r0) {
+  const keep = { plan: UDAY.nrPlan, ready: UDAY.nrReady, ghostT: UDAY.ghostT, ph: UDAY.phase }, tmp = UDAY.people.map(c => Object.assign({}, c, { segs: (c.base || c).segs.filter(q => q.t0 < UND_AFT) }));
+  try {
+    UDAY.nrPlan = r0; tmp.forEach(c => undNightCompile(c, false));
+    let ready = 0, lastOut = 0;
+    for (const c of tmp) { if (UND_RESET.crew.includes(c.p.id) && !/^fly-/.test(c.p.id)) { const w = undResetSpot(c.p.id).where, s = c.segs.find(q => q.t0 >= UND_AFT && q.pts && q.task && q.task.where === w); if (s) ready = Math.max(ready, (s.t1 - UND_AFT) / 60); }
+      const g = c.segs.find(q => q.gone); if (g) lastOut = Math.max(lastOut, (g.t0 - UND_AFT) / 60); }
+    const crewT = c => c.segs.filter(q => q.t0 >= UND_AFT && q.task && q.task.where !== 'gone' && !/the house to empty/.test(q.task.what || '')).map(q => (q.t0 - UND_AFT) / 60);
+    const firstJob = Math.min(...tmp.filter(c => c.p.kind === 'crew' && UND_RESET.crew.includes(c.p.id) && !/^fly-/.test(c.p.id)).map(c => Math.min(...crewT(c).filter(t => t > 1.5))));
+    return { r0, r1: r0 + (UND_RESET.from - UND_RESET.to), ready: +ready.toFixed(2), firstJobAfter: +firstJob.toFixed(2), lastOut: +lastOut.toFixed(2), ghost: +(lastOut + 2 / 60).toFixed(2) };
+  } finally { UDAY.nrPlan = keep.plan; UDAY.nrReady = keep.ready; UDAY.ghostT = keep.ghostT; }
+}
+// MIDTOWN.vanWezel.day.nightCheck() (a Promise; it moves the clock and puts it back): THE NIGHT RESET played and landed — the start
+// against the audience's last exit (and a straggler held to the cap), five moments of the night landed against playing up to them,
+// the Skip to's entry, the next morning, a practice, a dark night, a Saturday's matinee against the evening's doors
+async function undNightResetCheck() {
+  if (!VW_NATIVE || !UDAY.built || !USC.built) return { pass: false, summary: 'night reset: not built' };
+  const offKeep = WCLK.off, whyKeep = WCLK.why, rows = [], fails = [], C = undDayCurtainMin(), n0 = () => urcNight0(), step = 0.25, R = UND_RESET, keepPrac = UDAY.practice, keepRate = UDAY.rate;
+  const yieldF = () => new Promise(r => requestAnimationFrame(() => r()));
+  const play = (toAm, onStep) => { let exit = null; while (UDAY.am < toAm - 1e-9) { UDAY.am = Math.min(UND_NIGHT.end, UDAY.am + step / 60); doorsTick(step); if (vwAud) vwAudRun(vwAud, step); if (exit === null && !undAudInHall()) exit = UDAY.am; undNightTick(); if (onStep) onStep(); } return exit; };
+  const snap = () => { const W = undScenWant(); undScenCrew(W); const crew = {}; for (const c of UDAY.people) if (c.p.kind === 'crew' && c.p.id !== 'sm') { const o = c.change && c.scen ? c.scen.p : (() => { const q = undPersonPose(c, undDayD()); return q.visible ? [q.x, q.y, q.z] : null; })(); crew[c.p.id] = o && o.slice(); }
+    const N = undNightReset(); return { am: UDAY.am, W: { s: W.s, ip: W.ip ?? null }, crew, r0: N ? N.r0 : null, house: undDayHouse(), curtain: undCurtainAt(showT()), shut: undNightShut(), lift: W.s === 'intermission' && USC.api.liftK ? USC.api.liftK(W.ip * 900) : 0, dirty: !!USC.dirty }; };
+  const land = am => { UDAY.goneKeep = null; UDAY.goneAm = null; UDAY.goneRun = null; UDAY.goneForced = false; if (vwAud) vwAudClear(); undDayJump(n0() + am); };   // (fresh: the start found again, as a new page would)
+  try {
+    UDAY.rate = 1; UDAY.practice = false;
+    // 1. played from the night's start: the reset starts at the last exit (or when the crew are at their spots, if later)
+    land(0.02); if (UDAY.phase !== 'after') fails.push('the night did not start');
+    const trace = []; let tk = 0; const h0 = undAudInHall();
+    const exit = play(UND_NRESET.cap + 0.1, () => { if (UDAY.am >= tk) { trace.push([+UDAY.am.toFixed(2), undAudInHall()]); tk += 1; } }), N = undNightReset(), ready = undNightReady();
+    { const lead = undAudLeadS(), g = undAudGonePredict(); land(0.02); rows.push({ row: 'the house emptying, played and foreseen', leadS: +lead.toFixed(1), atLanding: h0, perMinute: trace.slice(0, 12), foreseen: +g.toFixed(3), played: exit && +exit.toFixed(3), diffS: exit !== null ? +((g - exit) * 60).toFixed(1) : null }); if (exit !== null && Math.abs(g - exit) * 60 > 5) fails.push(`the house's emptying foreseen ${((g - exit) * 60).toFixed(1)} s off playing`); }
+    const lag = N && exit !== null ? (N.r0 - Math.max(exit, ready + UND_NRESET.ready)) * 60 : null;
+    rows.push({ row: 'played: the reset starts at the last exit', exitAm: exit && +exit.toFixed(3), crewReadyAm: +ready.toFixed(3), r0: N && +N.r0.toFixed(3), lagS: lag && +lag.toFixed(2), forced: N && N.forced });
+    if (!N || N.forced || !(Math.abs(lag) <= step + 0.01)) fails.push(`the reset did not start within ${step} s of the last exit (${lag} s)`);
+    // 2. five moments, played, then each landed fresh (its start from THE AUDIENCE's own run)
+    const r0 = N ? N.r0 : 5, r1 = r0 + (R.from - R.to), at = [Math.max(0.5, r0 - 1), r0 + 0.5, r0 + 4, r0 + 9, r1 + 2], P = [];
+    land(0.02); for (const a of at) { play(a); P.push(snap()); }
+    let worst = { r0: 0, crew: 0, ip: 0, mism: [] };
+    at.forEach((a, k) => { land(a); const Lq = snap(), Pq = P[k];
+      if (Pq.W.s !== Lq.W.s) worst.mism.push(`${a.toFixed(2)}: ${Pq.W.s} vs ${Lq.W.s}`);
+      worst.ip = Math.max(worst.ip, Math.abs((Pq.W.ip ?? 0) - (Lq.W.ip ?? 0)) * 900);
+      worst.r0 = Math.max(worst.r0, Math.abs((Pq.r0 ?? -1) - (Lq.r0 ?? -1)) * 60);
+      for (const id in Pq.crew) { const a1 = Pq.crew[id], b1 = Lq.crew[id]; if (!a1 || !b1) { if (!!a1 !== !!b1) worst.mism.push(`${a.toFixed(2)} ${id} seen ${!!a1} vs ${!!b1}`); continue; } worst.crew = Math.max(worst.crew, Math.hypot(a1[0] - b1[0], a1[2] - b1[2])); }
+      for (const f of ['house', 'curtain', 'shut', 'dirty']) if (Pq[f] !== Lq[f] && !(typeof Pq[f] === 'number' && Math.abs(Pq[f] - Lq[f]) < 1e-3)) worst.mism.push(`${a.toFixed(2)} ${f} ${Pq[f]} vs ${Lq[f]}`);
+      if (Math.abs(Pq.lift - Lq.lift) > 0.02) worst.mism.push(`${a.toFixed(2)} lift ${Pq.lift.toFixed(3)} vs ${Lq.lift.toFixed(3)}`); });
+    rows.push({ row: 'landed = played at five moments', at: at.map(a => +a.toFixed(2)), states: P.map(q => q.W.s + (q.W.ip != null ? `@${(q.W.ip * 900).toFixed(0)}s` : '')), r0DiffS: +worst.r0.toFixed(2), crewM: +worst.crew.toFixed(2), ipS: +worst.ip.toFixed(1), mism: worst.mism.slice(0, 8) });
+    if (worst.mism.length || worst.crew > 1.0 || worst.r0 > 20) fails.push(`landing ≠ playing: ${worst.mism.slice(0, 3).join('; ') || `crew ${worst.crew.toFixed(2)} m, start ${worst.r0.toFixed(1)} s`}`);
+    // 3. a straggler held: the reset at the cap
+    land(0.02);
+    { const A = vwAud, s = A ? A.people.find(p => p.state === 'seated' || ((p.state === 'toOut' || p.state === 'toLobby') && p.s < (p.outS ?? Infinity))) : null, sp = s ? s.speed : 0;
+      if (s) s.speed = 0;
+      try { play(UND_NRESET.cap + 0.1); } finally { if (s) s.speed = sp; }
+      const F = undNightReset(); rows.push({ row: 'a straggler held: the reset at the cap', who: !!s, r0: F && +F.r0.toFixed(3), forced: F && F.forced });
+      if (!s || !F || !F.forced || Math.abs(F.r0 - Math.max(UND_NRESET.cap, undNightReady() + UND_NRESET.ready)) > 1e-6) fails.push('a straggler did not hold the reset to the cap'); }
+    // 4. the order: the reset done before the crew's night goes on and before the lock-up (the cap's worst case and tonight's)
+    for (const [k, r] of [['tonight', r0], ['the cap', Math.max(UND_NRESET.cap, ready + UND_NRESET.ready)]]) { const O = undNightOrderAt(r); rows.push(Object.assign({ row: `the night's order (${k})`, lockUpBy: +(UND_NIGHT.end).toFixed(1) }, O));
+      if (!(O.firstJobAfter >= O.r1 - 1e-6) || !(O.ghost < UND_NIGHT.end)) fails.push(`the night's order (${k}): ${JSON.stringify(O)}`); }
+    // 5. the Skip to's entry: lands in the reset, the crew out of the wings to the pieces, no actor on the stage
+    { const e = uskList().find(q => q.name === 'Techs reset the stage'); land(0.02); if (e) uskGo(e);
+      await yieldF(); await yieldF(); await yieldF();
+      const A0 = snap(), spots = {}; for (const c of UDAY.people) if (UND_RESET.crew.includes(c.p.id) && !/^fly-/.test(c.p.id)) { const s = undResetSpot(c.p.id); spots[c.p.id] = s.at; }
+      play(UDAY.am + 0.75); const A1 = snap();
+      const out = Object.keys(spots).filter(id => A1.crew[id] && Math.hypot(A1.crew[id][0] - spots[id][0], A1.crew[id][2] - spots[id][2]) > 1.0).length;
+      const onStage = UDAY.people.filter(c => c.p.kind === 'cast').filter(c => { const q = undPersonPose(c, undDayD()); return q.visible && Math.abs(q.y - VWS.deck) < 0.3 && Math.abs(q.x - 77) < 8 && q.z > -1.5 && q.z < 12; }).length;
+      const actors = ACT.actors.filter(a => a.obj && a.obj.visible && (() => { for (let o = a.obj; o; o = o.parent) if (!o.visible) return false; return true; })()).length;
+      rows.push({ row: 'the Skip to "Techs reset the stage"', listed: e ? undDayClock(e.m) : null, landedAm: +A0.am.toFixed(3), r0: A0.r0 && +A0.r0.toFixed(3), state: A0.W.s, deckHandsOutOfTheWingsAfter45s: out, of: Object.keys(spots).length, castOnTheDeck: onStage, actorsShown: actors });
+      if (!e || A0.W.s !== 'intermission' || A0.r0 === null || A0.am < A0.r0 || A0.am - A0.r0 > 0.2 || out < Object.keys(spots).length / 2 || onStage || actors) fails.push('the Skip to "Techs reset the stage" did not land in the reset with the crew at work'); }
+    // 6. a practice: no audience, the reset as soon as the crew are at their spots
+    UDAY.practice = true; land(0.02); { const Q = undNightReset(); rows.push({ row: 'a practice', goneAm: UDAY.goneAm, r0: Q && +Q.r0.toFixed(3) }); if (!Q || UDAY.goneAm !== 0) fails.push('a practice did not reset at once'); } UDAY.practice = false;
+    // 7. the next morning: the stage set, the crew check it (no reset)
+    undDayJump(1440 + C - (R.from - 3)); { const W = undScenWant(); rows.push({ row: 'the next morning', clock: clock12(urcMod(urcGame())), dirty: !!USC.dirty, state: W.s, check: !!W.check }); if (USC.dirty || W.s === 'intermission') fails.push('the next morning resets the stage again'); }
+    // 8. a dark night (before the opening): nothing
+    { const r = urcReal(), d = opDark('vw', r - 86400000 * 30); if (d) { undDayJump(-30 * 1440 + n0() + 5); const W = undScenWant(); rows.push({ row: 'a dark night', dark: !!UDAY.dark, phase: UDAY.phase, state: W.s }); if (!UDAY.dark || W.s === 'intermission' || undNightReset()) fails.push('a dark night reset the stage'); } else rows.push({ row: 'a dark night', skipped: 'no dark day 30 days back' }); }
+    // 9. a Saturday: the matinee's reset between the shows, done before the evening's street doors
+    { const now = new Date(urcReal()), toSat = (6 - now.getDay() + 7) % 7 || 7, SL = undPerfList(6);
+      if (SL.length > 1) { const base = toSat * 1440; undDayJump(base + SL[0] + undShowEndM() + 0.02); play(UND_NRESET.cap + 0.1); const S = undNightReset(), doors = SL[1] - DOORS_OPEN, end = S ? SL[0] + undShowEndM() + S.r1 : null;
+        rows.push({ row: 'Saturday: the matinee reset before the evening doors', between: undBetween(), r0: S && clock12(SL[0] + undShowEndM() + S.r0), done: end && clock12(end), doors: clock12(doors), marginMin: end && +(doors - end).toFixed(1), worstMarginMin: +(doors - (SL[0] + undShowEndM() + UND_NRESET.cap + R.from - R.to)).toFixed(1) });
+        if (!S || !undBetween() || !(end < doors)) fails.push('the matinee reset is not done before the evening doors');
+        undDayJump(base + SL[1] - (R.from - 3)); const W = undScenWant(); rows.push({ row: 'Saturday: the evening\'s afternoon', dirty: !!USC.dirty, state: W.s }); if (USC.dirty || W.s === 'intermission') fails.push('the evening resets the stage again'); } }
+    await yieldF();
+  } catch (e) { fails.push('threw: ' + (e && e.message || e)); }
+  finally { UDAY.practice = keepPrac; UDAY.goneKeep = null; undDayJump(urcMin(urcReal()) + offKeep); WCLK.off = offKeep; WCLK.why = whyKeep; urcSave(true); UDAY.rate = keepRate; }
+  const pass = !fails.length;
+  return { pass, rows, fails, summary: `night reset: ${pass ? 'PASS' : 'FAIL'} — ${rows.length} rows${fails.length ? ': ' + fails.slice(0, 3).join('; ') : ''}` };
+}
 // THE HOUSE LIGHTS ON (2026-12-20, the owner: "make it so the first thing the techs do is go up and turn on the house lights"): the
 // head electrician signs in and climbs THE CREW's way to the lighting board in the tech booth; the house lights come up (over `fade`
 // s, to `level`) when he reaches it (UDAY.houseOn: the day's second, from his compiled walk). Until then the hall is as the night
@@ -26820,13 +27090,21 @@ function undScenWant() {
   // techs come in on the next day"): through the night it stands — the concert, the fallen truss — and the crew reset it once they
   // are in the next day and the house lights are on (THE MORNING RESET: the interval's changeover run backwards, hands on every piece, over UND_RESET's minutes of
   // the day clock: a pure function of it, so skipping about the day lands it where it would be), or now with "Reset the stage"
+  if (VW_NATIVE && undNightOn() && UDAY.built && !UDAY.dark) {     // THE NIGHT RESET (above): once the house is empty, on the night's clock — a pure function of it and its start
+    const N = undNightReset(), R = UND_RESET;
+    if (!N || N.vmb > R.from) return { s: USC.dirty ? 'bows' : 'preshow' };
+    if (N.vmb <= R.to) { if (USC.dirty) { USC.dirty = false; USC.darkDirty = false; if (USC.markSet) USC.markSet(); } return { s: 'preshow' }; }   // (done: set for tomorrow)
+    if (USC.api && (!USC.moves || !USC.moves.length)) undScenSample();
+    const T = undResetT(N.vmb), ip = THREE.MathUtils.clamp(T / 900, 0, 1);
+    return USC.dirty ? { s: 'intermission', ip, T, rev: true, am: true, d: undDayD() } : { s: 'preshow', ip, T, rev: true, am: true, check: true, d: undDayD() };
+  }
   if (VW_NATIVE && undNightOn() && !SHW.on) return { s: USC.dirty ? 'bows' : 'preshow' };
   if (VW_NATIVE && !undShowRunning() && UDAY.built && UDAY.phase !== 'after') {   // THE MORNING RESET (above): am, the day's pose at its ends; check, a set stage walked
     const R = UND_RESET, mb = UDAY.mb, win = mb <= R.from && mb > R.to;
     // the window's seconds on the changeover's clock, run backwards: its working span only (undResetSpan, above)
     if (win && USC.api && (!USC.moves || !USC.moves.length)) undScenSample();
     const T = win ? undResetT(mb) : 0, ip = THREE.MathUtils.clamp(T / 900, 0, 1);
-    if (USC.dirty) { if (mb > R.from) return { s: 'bows' }; if (win) return { s: 'intermission', ip, T, rev: true, am: true, d: -mb * 60 }; return { s: 'preshow' }; }
+    if (USC.dirty) { if (mb > R.from) return { s: 'bows' }; if (win) return { s: 'intermission', ip, T, rev: true, am: true, d: -mb * 60 }; USC.darkDirty = false; return { s: 'preshow' }; }   // (THE NIGHT RESET: only a stage left un-reset — his Play on a dark day — is reset here now)
     if (win) return { s: 'preshow', ip, T, rev: true, am: true, check: true, d: -mb * 60 };
   }
   if (!SHW.on || !SHW.d || !UND.d) return { s: 'preshow' };
@@ -26846,18 +27124,19 @@ function undScenTick(dt) {
   if (!USC.built) { if (USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) { if (UPRE.done) undScenBuild(); else upreLoad(); } return false; }   // (its pre-sized maps' list first: a few kB, asked for at the start)
   if (!USC.ui) undSetUI();
   { const M = USC.man, C = UND_CURTAIN;                             // the Set buttons' own motion, off the frame's dt
-    if (M && M.play && M.rev) { M.ip = Math.max(0, M.ip - dt / M.play); if (M.ip <= 0) { USC.man = null; USC.manName = null; USC.dirty = false; if (USC.markSet) USC.markSet(); } }   // "Reset the stage": the changeover backwards, then the clock's again on a clean stage
+    if (M && M.play && M.rev) { M.ip = Math.max(0, M.ip - dt / M.play); if (M.ip <= 0) { USC.man = null; USC.manName = null; USC.dirty = false; USC.darkDirty = false; if (USC.markSet) USC.markSet(); } }   // "Reset the stage": the changeover backwards, then the clock's again on a clean stage
     else if (M && M.play) { M.ip = Math.min(1, M.ip + dt / M.play); if (M.ip >= 1) M.play = 0; }
     if (M && M.s === 'trussFall' && M.u < 1) M.u = Math.min(1, M.u + dt / UND_SCEN.fall);
     if (C.man != null && C.manK !== C.man) { const d = dt / (C.man < C.manK ? C.riseSec : 5); C.manK = C.man > C.manK ? Math.min(C.man, C.manK + d) : Math.max(C.man, C.manK - d); } }
   // a Play from the top on a stage the last show left: the curtain is in; the show waits at its top while the crew reset it
   // (UND_RESET.quick s, off the frame's dt), then goes on (2026-12-20: nothing jumps back to Act One's set at the GO)
   if (!USC.man && USC.dirty && !USC.quick && SHW.on && SHW.d && SHW.ti === 0 && undShowRunning() && USC.state !== 'preshow' && USC.state !== 'act1' && USC.state !== 'trussFall') { USC.quick = { ip: 1, held: SHW.playing }; if (SHW.playing) showPause(true); }
-  if (USC.quick) { USC.quick.ip = Math.max(0, USC.quick.ip - dt / UND_RESET.quick); if (USC.quick.ip <= 0) { const q = USC.quick; USC.quick = null; USC.dirty = false; if (q.held && SHW.on && !SHW.playing) showPause(false); } else if (SHW.playing) showPause(true); }
+  if (USC.quick) { USC.quick.ip = Math.max(0, USC.quick.ip - dt / UND_RESET.quick); if (USC.quick.ip <= 0) { const q = USC.quick; USC.quick = null; USC.dirty = false; USC.darkDirty = false; if (q.held && SHW.on && !SHW.playing) showPause(false); } else if (SHW.playing) showPause(true); }
   const A = USC.api, t0 = performance.now(), W = undScenWant();
   if (!USC.man && !USC.quick && SHW.on && SHW.d && !undNightOn()) { if (/^(act2|bows)$/.test(W.s) || (W.s === 'intermission' && W.ip > 0 && !W.rev)) USC.dirty = true; else if (W.s === 'act1' || W.s === 'trussFall') USC.dirty = false; }   // (the show's own clock says what the stage is)
+  if (UDAY.built && UDAY.dark && SHW.on) USC.darkDirty = !!USC.dirty;   // (THE NIGHT RESET: his Play on a dark day leaves the stage for the next morning's crew — no night, no reset)
   let moved = false;
-  if (W.s !== USC.state) { if (W.s === 'intermission' && !/^(trussFall|intermission)$/.test(USC.state || '') && !undNightOn()) { A.setState('trussFall'); A._falling = false; A.setTrussFall(1); }   // (a seek into the interval: the truss down first — the scenery's note, 2026-12-20)
+  if (W.s !== USC.state) { if (W.s === 'intermission' && !/^(trussFall|intermission)$/.test(USC.state || '') && (!undNightOn() || W.am)) { A.setState('trussFall'); A._falling = false; A.setTrussFall(1); }   // (a seek into the interval: the truss down first — the scenery's note, 2026-12-20)
     A.setState(W.s); USC.state = W.s; moved = true; USC.ip = -1; }
   if (W.s === 'act1') {                                            // events.truss: in low for scene 9 (7.4 → 3.4 over its seconds) on the clock (code review: never flown, it jumped 4 m at the snap)
     const ev = USC.trussEv || (USC.trussEv = (() => { const e = (A.events && A.events.truss && A.events.truss[0]) || { track: 'und-09', at: 171.84, trim: 3.4, seconds: 7 }; return { track: String(e.track), at: +e.at || 0, trim: +e.trim || 3.4, sec: Math.max(0.1, +e.seconds || 7) }; })());
@@ -28045,7 +28324,7 @@ function vwAudLeave(A, p) {
     const tail = spot.G ? [...spot.G.corr.filter(c => c.s > spot.s).map(c => c.pt), [...spot.G.F.w3(spot.s, VWF.floor, VWA.route.d).toArray(), VWA.ways.corridor]] : [];
     p.path = vwAudPath([...back, ...tail, [spot.x, VWF.floor, spot.z, 0]]); p.state = 'toLobby';
   } else { p.path = vwAudPath(back); p.state = 'toLobby'; }
-  p.s = 0; p.archS = -1;
+  p.s = 0; p.archS = -1; p.outS = p.path.cum[Math.max(0, back.length - 1)];   // (THE NIGHT RESET: past outS she is out of the auditorium, on the foyer's ring)
   const z = vwAudM.makeScale(0, 0, 0); for (const m of A.seat) m.setMatrixAt(p.seat, z); A.seatedDirty = true;
   return true;
 }
@@ -28057,7 +28336,7 @@ function vwAudOut(A, p) {
   else { const ph = spot ? spot.ap : vwAudPhi(p.pos.x, p.pos.z); pts.push(vwAudRingPt(ph), ...vwAudArc(VWA.route.ringR, ph, E.phi, VWF.floor, VWA.ways.ring)); }
   pts.push(...vwAudOutPts(A, E, p).slice(1));
   if (spot) { spot.taken = null; p.spot = null; }
-  p.path = vwAudPath(pts); p.s = 0; p.state = 'toOut'; p.archS = -1;
+  p.path = vwAudPath(pts); p.s = 0; p.state = 'toOut'; p.archS = -1; p.outS = 0;
   return true;
 }
 function vwAudSit(A, p) {
@@ -28110,7 +28389,8 @@ function vwAudStep(A, dt) {
   // those stopped in the foyer on out once a street door opens
   if (vwAudLeaving()) {
     for (const E of A.gates) E.open = vwAudOpen(vwAudGateDoor(E));
-    if (!A.outOrder) { A.outOrder = A.people.filter(p => p.state === 'seated'); for (let i = A.outOrder.length - 1; i > 0; i--) { const j = Math.floor(A.rnd() * (i + 1)); [A.outOrder[i], A.outOrder[j]] = [A.outOrder[j], A.outOrder[i]]; } A.outNext = 0; }
+    if (!A.outOrder) { A.rnd = vwAudRng(VWA.seed + 977 + 31 * (A.cast || 0)); A.outOrder = A.people.filter(p => p.state === 'seated');   // (THE NIGHT RESET: the going home seeded afresh at its start — played, landed or foreseen (undAudGonePredict), the same house empties at the same moment)
+      for (let i = A.outOrder.length - 1; i > 0; i--) { const j = Math.floor(A.rnd() * (i + 1)); [A.outOrder[i], A.outOrder[j]] = [A.outOrder[j], A.outOrder[i]]; } A.outNext = 0; }
     if (vwAudAnyOpen(A)) {
       A.acc.out = Math.min((A.acc.out || 0) + dt * VWA.out.rate, 2);
       while (A.acc.out >= 1 && A.outNext < A.outOrder.length) {
@@ -33514,7 +33794,7 @@ const JTL_API = {
    before.) House 1's Hamilton on its own page (?production=hamilton-h1, THE SIDES' Midtown side) takes house 1's level: HOUSE 1'S
    SOUND, in HOUSE 1'S EVENING.
    MIDTOWN.building = { where, levels, houses, at(x, y, z), check() }. */
-const BLD = { where: null, fade: 0.5, lv: { vw: 0, h1: 0, t2: 0 }, init: false, under: false,
+const BLD = { where: null, fade: 0.5, lv: { vw: 0, h1: 0, t2: 0, cm: 0 }, init: false, under: false,
   houses: {
     vw: { name: 'Van Wezel', box: [50.5, 104.0, -52, 34] }, h1: { name: 'house 1', x: [-9.80, 10.23] }, t2: { name: 'Theatre 2', x: [10.23, 30.0] },
     lobby: { name: 'the lobby' }, backstage: { name: 'backstage' }, street: { name: 'the street' },
@@ -33535,7 +33815,7 @@ function bldWhere(x, y, z) {
   if (x >= H.t2.x[0] && x < H.t2.x[1] && z < BACKSTAGE.stageZ.h2) return 't2';
   return z >= BACKSTAGE.stageZ.h2 ? 'backstage' : 'lobby';
 }
-function bldTargets(where, y) { return { vw: where === 'vw' ? 1 : 0, h1: where === 'h1' ? 1 : 0, t2: where === 't2' ? (y < 0.7 ? T2_UNDER : 1) : 0 }; }
+function bldTargets(where, y) { return { vw: where === 'vw' ? 1 : 0, h1: where === 'h1' ? 1 : 0, t2: where === 't2' ? (y < 0.7 ? T2_UNDER : 1) : 0, cm: where === 'cm' ? bldCmLevel() : 0 }; }   // (cm: THE FOURTH HOUSE: BEETLEJUICE — its hall and stage; a relay's murmur behind)
 function bldStep(lv, tg, dt, fade = BLD.fade) { const k = dt / Math.max(1e-3, fade); for (const h in tg) lv[h] = tg[h] > lv[h] ? Math.min(tg[h], lv[h] + k) : Math.max(tg[h], lv[h] - k); return lv; }
 function bldTick(dt) {
   const p = camera.position, w = bldWhere(p.x, p.y, p.z), tg = bldTargets(w, p.y);
@@ -34062,6 +34342,7 @@ const OPENINGS = {
   vw: '2026-12-21',   // The Understudy at the Van Wezel: Monday 21 December 2026, its 19:30 evening the first (Jack, that day: "make opening night toinight for undestudy"; was the 22nd)
   h1: '2027-01-01',   // Hamilton in house 1: Friday 1 January 2027, its 20:00 evening the first
   t2: '2027-01-17',   // The Heist at Pemberton's in Theatre 2: Sunday 17 January 2027, its 19:00 evening the first (Jack, 2026-12-21: "make the heist open on january 17"; null here = opening to be announced)
+  cm: null,           // Beetlejuice at Carol Morsani Hall: opening to be announced (Jack, 2026-12-21: "don't start shows for it yet") — THE FOURTH HOUSE: BEETLEJUICE
 };
 const OPN = { off: /[?&]openings=0\b/.test(location.search) || (!SIDES_ON && !/[?&]openings=1\b/.test(location.search)), suspend: 0, manual: {}, key: 'midtown-preview',
   preview: (() => { try { return JSON.parse(sessionStorage.getItem('midtown-preview') || '{}') || {}; } catch (e) { return {}; } })() };
@@ -34161,6 +34442,7 @@ function hsLine(h) {
     };
     return (HS.lines.h1 = { end: p6, parts, at, T0, A1end, Tx, Tend, interval: I, announce: ann, gap });
   }
+  if (h === 'cm') return cmLine();                                   // THE FOURTH HOUSE: BEETLEJUICE
   if (h === 't2') {
     if (!T2S.ok) return null;
     const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), len = d ? d.len : T2_LEN_FALLBACK;
@@ -34222,6 +34504,7 @@ function hsMoments(h, t) {
   for (const w of W) {
     const C = w.C, c = H.calls;
     if (h === 't2') { add('House opens', C - c.open, w); add('Curtain up', C, w); add('Show ends', w.end, w); add('House lights out', w.out, w); continue; }
+    if (h === 'cm') { add('House opens', C - c.open, w); add('Curtain up', C, w); add('Intermission', C + part('interval'), w); add('Act Two', C + part('act2'), w); add('Show ends', w.end, w); add('House lights out', w.out, w); continue; }   // (THE FOURTH HOUSE: BEETLEJUICE)
     if (C - c.crew >= w.from - 1e-6) add('Crew call', C - c.crew, w); add('Cast arrive', C - c.cast, w); add('House opens', C - c.open, w); add('Places', C - c.places, w);
     add('Curtain up', C, w);
     if (h === 'h1') add('Act One', C + part('act1') + (L.gap || 0) / 60, w);
@@ -39387,6 +39670,870 @@ function cmhUI() {
   b.addEventListener('click', () => go('v-morsani'));
   if (after) after.after(b); else document.querySelector('header .views').appendChild(b);
 }
+
+/* ---------------------------------------------------------------- THE FOURTH HOUSE: BEETLEJUICE
+   Jack (2026-12-21): "this should have beetlejuice's full show in it … add it to the carol morsani hall when its ready … the only
+   thing it shouldn't have is the people which you will have to make yourself"; then "do beetlejuice at 7:30 with 2 pm matinees.
+   don't start shows for it yet." The Palace's Beetlejuice (gms-theater) carried over and prepared (docs/beetlejuice-production.md),
+   wired here onto Carol Morsani Hall's stage as the back-of-house build made it (docs/carol-morsani-backstage.md).
+   ON THE VAN WEZEL SIDE ONLY (THE SIDES: Carol Morsani is that side's; its back of house is built only there — BJ.on), ?bj=0 off.
+   THE LAZY LOAD: nothing of the production is fetched or built until the camera has been in the hall's ground (THE BUILDING says
+   'cm': its lobby, hall, stage or back of house) for BJ.load.dwell s with no view's flight under way, BJ.load.after s of frames
+   after the page is ready — or its header button, or MIDTOWN.carolMorsani.show.load(). Then the show file, the light plot, the
+   blocking and the costume plot (~1 MB of JSON), the set module (assets/beetlejuice/scenery.js) and Jack's seven models (30 MB):
+   the set is built under CMH.root in the hall's own turned frame, hidden, its programs compiled off the frame (t2Warm: THE LAG
+   PASS's warm-up), then shown. The company (24) is built once the jointed body, the clips and the smooth body are in (the
+   Understudy's page has them), their looks skinned in idle time before they are shown. Loaded, it stays: drawn and ticked only
+   while the camera can see the stage (cmbSees: the hall or the stage house); its clock always runs.
+   THE CLOCK. T is seconds into Jack's recording (what every cue is keyed to). A performance runs from its curtain: the house open
+   DOORS_OPEN min before (the preset T 33: the sign in and lit, the frame blue, the house at 15, the pre-show music), Act One
+   T 35 … 4269 (70:34), a 15-minute interval (the stage held at the interval reset, T 4280, the pre-show music again), Act Two
+   T 4292 … 8100 (63:28), the house up 15 min after. Curtains 7:30 pm every day and 2:00 pm on Saturday and Sunday (HOUSES.cm) —
+   but THE HOUSE IS DARK: THE OPENING NIGHTS' table has `cm: null` (Jack: "don't start shows for it yet"), so no performance comes
+   by itself ("Opening to be announced" and "Preview a show night" in the Skip to box). It plays ON DEMAND: the Show panel's Play
+   starts one now from the top (or from where it is paused), the scrubber, the running order and the scene buttons seek, Stop puts
+   it at the top held. When the house is open (a date in OPENINGS, a preview, or the dates off: ?openings=0, the fixed test pages)
+   it follows the timetable until he takes it in hand (Play, Pause, a seek; "Back to the clock" gives it back). While it plays the
+   playing recording is the clock (T = its offset + currentTime), else the frame's dt.
+   THE STAGE AT T IS A FUNCTION OF T (bjStateAt, the preview's setStateAt): each piece at its last cue's k part way through that
+   cue's eased travel, the house wagon's dressing, the portal's neon, the sign's lamps, the Netherworld's tubes, the confetti; what
+   flies rides the hall's real line sets (CMB's fly API: the battens set each frame to the height that carries the piece — the sign
+   line 1, the show curtain 2, the roof 6 and 14, the exterior 7 and 11, the Netherworld 8 and 22, the sky 45, the backdrop 47,
+   the rear stage's black 53), the house wagon tracks through the back wall into the rear stage, the attic into the stage-left bay,
+   the closet and the bedroom into the side stage. The hall's own hang is set for the show while it is loaded: the house curtain,
+   the grand border, the legs, the borders and the upstage black struck (their goods hidden, their lines out), the 2nd electric
+   flown out (the flown sets pass its line), the 1st, 3rd and 4th electrics at pipe 13.85, the show's own 2nd electric on line 25
+   and cyc pipe on line 41.
+   THE LIGHT (assets/beetlejuice-lighting.json: 83 units on the hall's positions, 97 full looks): not the page's lighting engine
+   (bound to the Van Wezel's rig on this page) but a small player as Theatre 2's: each look per channel, cross-faded over its up
+   time, summed per group into BJ_NL virtual lamps whose light is added in the set's and the people's own shader (a light field:
+   no real lights, so no program of the rest of the page changes), the follow spots on whoever leads, the beams of the movers and
+   the spots as additive cones in the haze (one instanced draw), the blinders on the portal's face, the hall's house lights dimmed
+   to the look's `house`. The people also carry a soft fill and rim of their own (faces read from the back of the stalls).
+   THE PEOPLE (assets/beetlejuice-blocking.json, -costumes.json): the actors' waypoint format compiled as THE AUTOMATIC ACTORS'
+   (centripetal Catmull-Rom legs, eased stops, turns into a facing) on this show's T, in the stage frame (a group turned π under
+   CMH.root); the jointed body, the recorded movement (rigAnimate → lifeBody), the smooth body and the costume engine (cosZone,
+   cosPieces and their new fields: stripes, the veil, the tiara, the top hat, the wide-brimmed hat, wild and long hair), one draw a
+   body (cosSkin); the dance library's moves on the song's beat (t2pMove); faces and fingers. A pure function of T.
+   THE SOUND: Jack's recording (assets/audio/local/bj-act1.m4a, bj-act2.m4a, bj-preshow.mp3 — local only, never committed) found by
+   the folder's listing (no request for a missing file); absent (the public site), a silent clock and one plain line in the panel.
+   Heard only in the hall and on its stage (THE BUILDING's level 'cm'; a relay's murmur in its back of house).
+   MIDTOWN.carolMorsani.show = { state, play(), pause(), stop(), seek(T), seekP(P), item(i), back(), load(), check(), stateAt(T),
+   lightAt(T), people, d, api, spec }. */
+const CM_TIMING = { preset: 33, a1: [35, 4269], hold: 4280, a2: [4292, 8100], interval: 900, after: 15, perf: 8942 };   // T and seconds, read from assets/beetlejuice-show.json (bjCheck compares them with the file)
+const BJ = { on: !!(CMB.on && VW_NATIVE && !/[?&]bj=0\b/.test(location.search)), base: 'assets/beetlejuice/', name: 'Beetlejuice',
+  url: { show: 'assets/beetlejuice-show.json', lighting: 'assets/beetlejuice-lighting.json', blocking: 'assets/beetlejuice-blocking.json', costumes: 'assets/beetlejuice-costumes.json', scenery: 'assets/beetlejuice/scenery.js', audio: 'assets/audio/local/' },
+  load: { after: 2.0, dwell: 0.4 },
+  trims: { elec: 13.85, out: 26.0, struck: [1, 2, 4, 5, 15, 16, 28, 29, 41, 42, 49, 53], elecLines: [3, 35, 39, 41], elecOut: [13, 26], legs: [4, 24] },
+  scenes: [['Graveyard', 300], ['The Maitlands\' house', 800], ['The attic', 2100], ['The closet', 2600], ['The bedroom', 3200], ['The roof', 3450], ['The dinner party', 4100], ['Act Two: the exterior', 4400], ['Beetlejuice\'s house', 4700], ['The attic again', 5300], ['The Netherworld', 6250], ['The wedding', 7100], ['Curtain call', 8050]] };
+const BJS = { raw: null, lx: null, blk: null, cos: null, d: null, loaded: false, loading: null, api: null, err: '', why: 'not loaded', steps: {}, loadMs: 0, since: 0, dwell: 0,
+  mode: 'dark', manual: false, P: -60, T: CM_TIMING.preset, applied: null, dirty: true, visible: false, group: null, flies: null, tops: {}, el: null, btn: null, uiAt: 0, panelHidden: false, inside: null, ms: 0, msMax: 0, house: 1, hallMats: null };
+// ---- the show file compiled: the items on T, the set cues sorted, the performance's map P (s from the curtain) ↔ T
+function bjCompile(j) {
+  const items = [], ids = new Map();
+  for (const a of j.acts) for (const it of a.items) { const o = { i: items.length, id: it.id, title: it.title, kind: it.kind, scene: it.scene, from: it.from, to: it.to, seconds: it.seconds, act: a.act, bpm: it.bpm || null }; items.push(o); ids.set(o.id, o); }
+  const cues = j.setCues.slice().sort((a, b) => a.T - b.T);
+  const A1 = j.acts[0], A2 = j.acts[1], I = (j.intermission && j.intermission.minutes || 15) * 60;
+  return { items, ids, cues, a1: [A1.from, A1.to], a2: [A2.from, A2.to], interval: I, len: (A1.to - A1.from) + I + (A2.to - A2.from), pieces: j.pieces, files: j.recording.files };
+}
+function bjItemAt(T) { const d = BJS.d; if (!d) return null; for (const it of d.items) if (T >= it.from && T < it.to) return it; return null; }
+// P (seconds from the curtain; negative: the house open) → T and the part of the evening
+function bjTofP(P, d = BJS.d) {
+  const a1 = d ? d.a1 : CM_TIMING.a1, a2 = d ? d.a2 : CM_TIMING.a2, I = d ? d.interval : CM_TIMING.interval, L1 = a1[1] - a1[0], L2 = a2[1] - a2[0];
+  if (P < 0) return { T: CM_TIMING.preset, part: 'house' };
+  if (P < L1) return { T: a1[0] + P, part: 'act1' };
+  if (P < L1 + I) return { T: CM_TIMING.hold, part: 'interval', left: L1 + I - P };
+  if (P < L1 + I + L2) return { T: a2[0] + (P - L1 - I), part: 'act2' };
+  return { T: a2[1] + Math.min(60, P - L1 - I - L2), part: 'after' };
+}
+function bjPofT(T, d = BJS.d) {
+  const a1 = d ? d.a1 : CM_TIMING.a1, a2 = d ? d.a2 : CM_TIMING.a2, I = d ? d.interval : CM_TIMING.interval;
+  if (T < a1[0]) return -1; if (T <= a1[1]) return T - a1[0]; if (T < a2[0]) return a1[1] - a1[0] + I * 0.5; return (a1[1] - a1[0]) + I + (T - a2[0]);
+}
+// ---- THE STAGE AT T (pure; the preview's setStateAt)
+const bjEase = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+function bjStateAt(T, d = BJS.d) {
+  const S = { pieces: {}, struck: {}, dress: 'maitland', portal: { col: '#4fa8ff', lvl: 0 }, signCol: null, neon: 1, confettiT: -1 };
+  if (!d) return S;
+  for (const c of d.cues) {
+    if (c.T > T) break;
+    const u = c.secs > 0 ? bjEase((T - c.T) / c.secs) : 1;
+    if (c.call === 'piece') { const p = c.args.piece, a = S.pieces[p] ?? c.args.k; S.pieces[p] = a + (c.args.k - a) * u; }
+    else if (c.call === 'dress') S.dress = c.args.name;
+    else if (c.call === 'portal') S.portal = { col: c.args.col || S.portal.col, lvl: c.args.lvl ?? 0 };
+    else if (c.call === 'signLamps') S.signCol = c.args.col;
+    else if (c.call === 'neon') S.neon = c.args.lvl;
+    else if (c.call === 'confetti') S.confettiT = T - c.T;
+    else if (c.call === 'strike') S.struck[c.args.piece] = !!c.args.on;   // (the wiring: a piece in the scene dock, not on the stage at all)
+  }
+  S.signDark = (S.pieces.sign ?? 0) > 0.05;
+  return S;
+}
+// ---- THE FLIES: the pipe for a flown piece at k (its top at k 0 + its pick-up + its travel); the battens set to it
+function bjPipe(name, k) { const P = BJS.api.PIECES[name], f = BJS.api.STAGE.flown[name]; return BJS.tops[name] + f.pipe + P.off * k; }
+function bjFliesSet(S, force) {
+  const F = BJS.flies; if (!F) return 0; let n = 0;
+  for (const [name, f] of Object.entries(BJS.api.STAGE.flown)) {
+    const y = bjPipe(name, S.pieces[name] ?? 1);
+    for (const ln of f.lines) { const L = F.lines[ln - 1]; if (force || Math.abs(L.y - y) > 1e-4) { F.set(ln, y); n++; } }
+  }
+  return n;
+}
+// the hall's hang for the show: struck goods hidden and their lines out; the electrics trimmed; the house's 2nd electric out
+function bjHang(on) {
+  const F = BJS.flies; if (!F) return;
+  for (const n of BJ.trims.struck) { const L = F.lines[n - 1]; if (L.group) for (const m of L.group.children) if (!m.userData.bj) m.visible = !on; }
+  if (!on) return;
+  const mine = new Set(Object.values(BJS.api.STAGE.flown).flatMap(f => f.lines));
+  for (const n of BJ.trims.struck) if (!mine.has(n)) F.set(n, BJ.trims.out);
+  for (const n of BJ.trims.elecLines) F.set(n, BJ.trims.elec);
+  for (const n of BJ.trims.elecOut) F.set(n, BJ.trims.out);
+  for (const n of BJ.trims.legs) F.set(n, 12.42);                  // (the show's two masking legs stage right hang from lines 4 and 24)
+}
+/* ---- THE LIGHT FIELD: BJ_NL virtual lamps (world space) shared by the set's and the people's materials. Per lamp: pos (xyz; w r0:
+   inside it full strength), col (rgb × intensity; w the range), dir (xyz; w the cos of the outer cone), aux (x the cos of the inner
+   cone, y wrap, z specular share). Plus a sky / ground ambient (the house's spill, the stage's bounce); uBjScene: how much of the
+   page's own lights (the work light's hemisphere) the set still takes — none. */
+const BJ_NL = 26;
+const BJL = { pos: { value: Array.from({ length: BJ_NL }, () => new THREE.Vector4()) }, col: { value: Array.from({ length: BJ_NL }, () => new THREE.Vector4()) },
+  dir: { value: Array.from({ length: BJ_NL }, () => new THREE.Vector4()) }, aux: { value: Array.from({ length: BJ_NL }, () => new THREE.Vector4()) },
+  sky: { value: new THREE.Color(0, 0, 0) }, ground: { value: new THREE.Color(0, 0, 0) }, scene: { value: 0.0 }, gain: { value: 1.0 } };
+const BJL_HEAD = `#define BJN ${BJ_NL}\nuniform vec4 uBjPos[BJN]; uniform vec4 uBjCol[BJN]; uniform vec4 uBjDir[BJN]; uniform vec4 uBjAux[BJN]; uniform vec3 uBjSky; uniform vec3 uBjGround; uniform float uBjScene; uniform float uBjGain; varying vec3 vBjW;\n`;
+const BJL_BODY = `{
+  vec3 bN = normalize(inverseTransformDirection(normal, viewMatrix)), bV = normalize(cameraPosition - vBjW), bD = vec3(0.0), bS = vec3(0.0);
+  float bSh = mix(2.0, 300.0, pow(1.0 - clamp(material.roughness, 0.04, 1.0), 2.5));
+  for (int i = 0; i < BJN; i++) {
+    vec4 C = uBjCol[i]; if (C.w <= 0.0) continue;
+    vec4 P = uBjPos[i]; vec3 L = P.xyz - vBjW; float d = length(L); if (d > C.w) continue; L /= max(d, 1e-4);
+    float q = d / C.w; q = 1.0 - q * q * q * q; float att = q * q / (1.0 + (d * d) / max(P.w * P.w, 1e-4));
+    vec4 D = uBjDir[i]; vec4 A = uBjAux[i];
+    att *= smoothstep(D.w, A.x, dot(-L, D.xyz)); if (att <= 0.0) continue;
+    float nl = dot(bN, L), ndl = clamp((nl + A.y) / (1.0 + A.y), 0.0, 1.0);
+    bD += C.rgb * att * ndl;
+    vec3 H = normalize(L + bV); bS += C.rgb * att * clamp(nl, 0.0, 1.0) * pow(max(dot(bN, H), 0.0), bSh) * (bSh + 8.0) / 25.0 * A.z;
+  }
+  vec3 bAmb = mix(uBjGround, uBjSky, bN.y * 0.5 + 0.5);
+  reflectedLight.directDiffuse *= uBjScene; reflectedLight.directSpecular *= uBjScene; reflectedLight.indirectDiffuse *= uBjScene; reflectedLight.indirectSpecular *= uBjScene;
+  reflectedLight.indirectDiffuse += material.diffuseColor * bAmb * uBjGain;
+  reflectedLight.directDiffuse += material.diffuseColor * bD * uBjGain;
+  reflectedLight.directSpecular += material.specularColor * bS * uBjGain;
+}\n`;
+function bjPatch(m, tag = 'set') {
+  if (!m || m.userData.bjLit || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return m;
+  const ob = m.onBeforeCompile, own = ob && ob !== THREE.Material.prototype.onBeforeCompile, pk = m.customProgramCacheKey, ownKey = pk && pk !== THREE.Material.prototype.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (own) ob.call(m, sh, r);
+    Object.assign(sh.uniforms, { uBjPos: BJL.pos, uBjCol: BJL.col, uBjDir: BJL.dir, uBjAux: BJL.aux, uBjSky: BJL.sky, uBjGround: BJL.ground, uBjScene: BJL.scene, uBjGain: BJL.gain });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBjW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 bW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n bW = instanceMatrix * bW;\n#endif\n vBjW = (modelMatrix * bW).xyz; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + BJL_HEAD).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + BJL_BODY);
+  };
+  m.customProgramCacheKey = () => 'bj-' + tag + '|' + (ownKey ? pk.call(m) : own ? ob.toString() : '');
+  m.userData.bjLit = true; m.needsUpdate = true;
+  return m;
+}
+// THE LAMPS: the light plot's groups summed, split left / centre / right: [name, channels, gain, cone (half, deg), inner k, wrap, spec, follow]
+const BJ_LAMPS = [
+  ['FOH front SR', [1, 2, 3], 2.2, 26, 0.55, 0.25, 0.2], ['FOH front C', [4, 5], 2.2, 26, 0.55, 0.25, 0.2], ['FOH front SL', [6, 7, 8], 2.2, 26, 0.55, 0.25, 0.2],
+  ['FOH movers SR', [11, 12, 13], 1.6, 18, 0.6, 0.1, 0.3], ['FOH movers SL', [14, 15, 16], 1.6, 18, 0.6, 0.1, 0.3],
+  ['Boom SR low', [21, 22], 1.5, 34, 0.5, 0.3, 0.2], ['Boom SR high', [23, 24], 1.5, 34, 0.5, 0.3, 0.2], ['Boom SL low', [25, 26], 1.5, 34, 0.5, 0.3, 0.2], ['Boom SL high', [27, 28], 1.5, 34, 0.5, 0.3, 0.2],
+  ['1st elec SR', [31, 32, 33], 1.7, 40, 0.45, 0.3, 0.15], ['1st elec C', [34, 35], 1.7, 40, 0.45, 0.3, 0.15], ['1st elec SL', [36, 37, 38], 1.7, 40, 0.45, 0.3, 0.15],
+  ['2nd elec SR', [41, 42, 43], 1.6, 30, 0.5, 0.2, 0.2], ['2nd elec SL', [44, 45, 46], 1.6, 30, 0.5, 0.2, 0.2],
+  ['3rd elec SR', [51, 52, 53], 1.5, 40, 0.45, 0.3, 0.15], ['3rd elec C', [54, 55], 1.5, 40, 0.45, 0.3, 0.15], ['3rd elec SL', [56, 57, 58], 1.5, 40, 0.45, 0.3, 0.15],
+  ['4th back SR', [61, 62, 63], 1.6, 38, 0.45, 0.2, 0.3], ['4th back SL', [64, 65, 66], 1.6, 38, 0.45, 0.2, 0.3],
+  ['Cyc SR', [71, 72, 73, 74], 1.5, 55, 0.3, 0.5, 0.0], ['Cyc SL', [75, 76, 77, 78], 1.5, 55, 0.3, 0.5, 0.0],
+  ['Follow 1', [81], 3.2, 2.4, 0.55, 0.15, 0.25, true], ['Follow 2', [82], 3.2, 2.4, 0.55, 0.15, 0.25, true], ['Follow 3', [83], 3.2, 2.4, 0.55, 0.15, 0.25, true],
+  ['Overhead movers DS', [111, 113, 115, 117], 1.0, 22, 0.55, 0.1, 0.2], ['Overhead movers US', [112, 114, 116, 118], 1.0, 22, 0.55, 0.1, 0.2],
+];
+// the light plot compiled: each look per channel [level 0…1, r, g, b, focus | null] (the preview's lookOf)
+function bjLxCompile(L) {
+  const units = new Map(L.rig.units.map(u => [u.channels[0], u])), groups = L.eos.groups, chs = [...units.keys()];
+  const par = (cue, ch) => { const k = String(ch); if (cue.ch[k]) return cue.ch[k]; for (const [g, G] of Object.entries(groups)) if (G.ch.includes(ch) && cue.ch['g:' + g]) return cue.ch['g:' + g]; return { i: 0 }; };
+  const colOf = p => p.rgb ? p.rgb.map(v => v / 100) : p.cmy ? p.cmy.map(v => 1 - v / 100) : [1, 0.95, 0.86];
+  const cues = L.show.cues.map(c => { const look = new Map(); for (const ch of chs) { const p = par(c, ch), col = colOf(p); look.set(ch, [(+p.i || 0) / 100, col[0], col[1], col[2], p.focus || null]); }
+    return { q: c.q, T: c.T, up: (c.time && c.time.up) || 0, look, house: c.house ?? 0, haze: c.haze ?? 0.4, fx: c.fx ? [].concat(c.fx) : [], label: c.label }; }).sort((a, b) => a.T - b.T);
+  return { units, groups, chs, cues };
+}
+// the light at T (pure): per channel [level, r, g, b], the house, the haze, the cue's effects and its age
+function bjLightAt(T, X = BJS.lxc) {
+  const C = X.cues; let i = -1; for (let k = 0; k < C.length; k++) if (C[k].T <= T) i = k; else break;
+  if (i < 0) return { look: C[0].look, house: C[0].house, haze: C[0].haze, fx: C[0].fx, t: 0, cue: C[0] };
+  const c = C[i], p = i > 0 ? C[i - 1] : c, u = c.up > 0 ? Math.min(1, Math.max(0, (T - c.T) / c.up)) : 1;
+  if (u >= 1) return { look: c.look, house: c.house, haze: c.haze, fx: c.fx, t: T - c.T, cue: c };
+  const look = new Map(); for (const [ch, b] of c.look) { const a = p.look.get(ch); look.set(ch, [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u, b[4]]); }
+  return { look, house: p.house + (c.house - p.house) * u, haze: p.haze + (c.haze - p.haze) * u, fx: c.fx, t: T - c.T, cue: c };
+}
+// the stage frame (x stage left +, z toward the house +) → the hall's (CMH.root's) → world
+const bjSt2W = (x, y, z) => CMH.root.localToWorld(new THREE.Vector3(-x, y, -z));
+function bjLampsBuild() {
+  const X = BJS.lxc, out = [];
+  for (const [name, chs, gain, cone, inner, wrap, spec, follow] of BJ_LAMPS) {
+    const us = chs.map(c => X.units.get(c)).filter(Boolean); if (!us.length) continue;
+    const p = us.reduce((a, u) => a.add(new THREE.Vector3(...u.pos)), new THREE.Vector3()).divideScalar(us.length);
+    const f = us.reduce((a, u) => a.add(new THREE.Vector3(...u.focus)), new THREE.Vector3()).divideScalar(us.length);
+    const spread = Math.max(...us.map(u => Math.hypot(u.focus[0] - f.x, u.focus[2] - f.z)));   // (the group's focus points spread: the lamp's cone opens to take them in)
+    const W = bjSt2W(p.x, p.y, p.z), FW = bjSt2W(f.x, f.y, f.z), dist = W.distanceTo(FW);
+    const half = follow ? cone : Math.max(cone, Math.atan2(spread + 3.0, dist) * 180 / Math.PI);
+    out.push({ name, chs, gain, half, inner, wrap, spec, follow: !!follow, k: follow ? +name.slice(-1) - 1 : -1, W, FW, dist, dirW: FW.clone().sub(W).normalize() });
+  }
+  BJS.lamps = out;
+}
+const bjV = new THREE.Vector3();
+// the light onto the uniforms, the beams, the blinders, the house (T; the follow spots' targets in the world)
+function bjLightApply(T, followW) {
+  const L = bjLightAt(T), lamps = BJS.lamps, n = Math.min(lamps.length, BJ_NL);
+  const flash = (f, t) => f.kind === 'flash' ? (t < (f.secs || 0.7) ? 1 : 0) : f.kind === 'strobe' ? ((f.secs ? t < f.secs : true) ? (Math.floor(t * 12 * (f.rate || 1)) % 2) : 0) : f.kind === 'random' ? (Math.sin(t * 23.1) * Math.sin(t * 7.7) > 0 ? 1 : 0.3) : 1;
+  let stageStrobe = 1, frontFlash = 0;
+  for (const f of L.fx) { if (f.on === 'stage') stageStrobe = flash(f, L.t); if (f.on === 'front' && L.t < (f.secs || 0.4)) frontFlash = 1; }
+  for (let i = 0; i < BJ_NL; i++) {
+    const U = BJL.col.value[i];
+    if (i >= n) { U.set(0, 0, 0, 0); continue; }
+    const lp = lamps[i]; let lv = 0, r = 0, g = 0, b = 0, foc = null;
+    for (const ch of lp.chs) { const v = L.look.get(ch); if (!v) continue; lv += v[0]; r += v[0] * v[1]; g += v[0] * v[2]; b += v[0] * v[3]; if (v[4]) foc = v[4]; }
+    let cr = lv > 1e-5 ? r / lv : 1, cg = lv > 1e-5 ? g / lv : 1, cb = lv > 1e-5 ? b / lv : 1; lv /= lp.chs.length;
+    if (/^FOH front/.test(lp.name) && frontFlash) { lv = 1; cr = cg = cb = 1; }
+    let lvl = lv * lp.gain * (lp.follow ? 1 : stageStrobe), P = lp.W, D = lp.dirW, dist = lp.dist, half = lp.half;
+    if (lp.follow) {
+      const tg = followW && followW[lp.k];
+      if (tg && lvl > 0) { D = bjV.copy(tg).sub(P).normalize().clone(); dist = P.distanceTo(tg); half = Math.atan2(0.85, dist) * 180 / Math.PI; } else lvl = 0;
+    } else if (foc && /^FOH front/.test(lp.name)) { const FW = bjSt2W(foc[0], foc[1], foc[2]); dist = P.distanceTo(FW); D = FW.sub(P).normalize(); }
+    BJL.pos.value[i].set(P.x, P.y, P.z, dist * 0.85);
+    U.set(cr * lvl, cg * lvl, cb * lvl, lvl > 0 ? dist * 2.6 + 8 : 0);
+    BJL.dir.value[i].set(D.x, D.y, D.z, Math.cos(half * Math.PI / 180)); BJL.aux.value[i].set(Math.cos(half * lp.inner * Math.PI / 180), lp.wrap, lp.spec, 0);
+  }
+  let sum = 0; for (let i = 0; i < n; i++) { const c = BJL.col.value[i]; sum += (c.x + c.y + c.z) / 3; }
+  const bounce = Math.min(0.06, 0.004 * sum), hs = L.house;   // (the house lights' spill on the stage; a little bounce off the lit deck)
+  BJL.sky.value.setRGB(0.02 + 0.22 * hs + bounce, 0.02 + 0.2 * hs + bounce, 0.03 + 0.17 * hs + bounce); BJL.ground.value.setRGB(0.012 + 0.08 * hs + bounce * 0.6, 0.01 + 0.07 * hs + bounce * 0.6, 0.012 + 0.06 * hs + bounce * 0.6);
+  BJS.light = L; BJS.house = hs;
+  bjBeams(T, L, followW); bjBlinders(L); bjHouseDim(hs);
+  return L;
+}
+// THE BEAMS: the movers' (FOH 2, house 12, overhead 13) and the follow spots' cones in the haze — one instanced, additive draw
+function bjBeamsBuild() {
+  const X = BJS.lxc, list = [];
+  for (const g of ['2', '12', '13']) for (const ch of X.groups[g].ch) { const u = X.units.get(ch); if (u) list.push({ ch, g, st: u.pos, focus: u.focus }); }
+  for (const ch of [81, 82, 83]) list.push({ ch, g: '10', st: X.units.get(ch).pos, focus: X.units.get(ch).focus });
+  const geo = new THREE.ConeGeometry(1, 1, 20, 1, true); geo.translate(0, -0.5, 0); geo.rotateX(-Math.PI / 2);   // the apex at the origin, opening along +z
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }); mat.name = 'beetlejuice: beams';
+  const im = new THREE.InstancedMesh(geo, mat, list.length); im.name = 'beetlejuice: beams'; im.frustumCulled = false; im.userData.noCollide = true; im.userData.rig = true;
+  im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3);
+  im.userData.list = list; BJS.group.add(im); BJS.beams = im;
+}
+const bjM4 = new THREE.Matrix4(), bjQ = new THREE.Quaternion(), bjS3 = new THREE.Vector3(), bjC = new THREE.Color(), bjZ = new THREE.Vector3(0, 0, 1);
+function bjBeams(T, L, followW) {
+  const im = BJS.beams; if (!im) return;
+  const inv = BJS.invRoot, haze = Math.max(0.12, L.haze);
+  im.userData.list.forEach((b, i) => {
+    const v = (L.look.get(b.ch) || [0, 1, 1, 1]).slice(); let lvl = v[0], tx = b.focus[0], ty = b.focus[1], tz = b.focus[2];
+    const wander = L.fx.find(f => (f.on === 'aud' && b.g === '12') || (f.on === 'movers' && (b.g === '2' || b.g === '13')));
+    if (wander) { const ph = b.ch * 1.7, rate = wander.kind === 'random' ? 2.5 : (wander.rate || 0.3); tx += 6 * Math.sin(T * rate * 0.6 + ph); tz += 4 * Math.cos(T * rate * 0.45 + ph);
+      if (wander.kind === 'sweep') { lvl = 1; ty += 10 * Math.min(1, L.t / (wander.secs || 2)); }
+      const wc = wander.col || (wander.cols && wander.cols[b.ch % wander.cols.length]); if (wc) { bjC.set(wc); v[1] = bjC.r; v[2] = bjC.g; v[3] = bjC.b; } }
+    let B; if (b.g === '10') { const tg = followW && followW[b.ch - 81]; if (!tg) lvl = 0; B = tg ? tg.clone() : bjSt2W(tx, ty, tz); } else B = bjSt2W(tx, ty, tz);
+    const a = new THREE.Vector3(-b.st[0], b.st[1], -b.st[2]), bb = B.applyMatrix4(inv), dir = bb.sub(a), len = Math.min(dir.length(), 50);
+    bjQ.setFromUnitVectors(bjZ, dir.normalize());
+    const r = b.g === '10' ? 0.7 : len * 0.055;
+    bjM4.compose(a, bjQ, bjS3.set(r, r, len)); im.setMatrixAt(i, bjM4);
+    const k = lvl * haze * (b.g === '10' ? 0.035 : 0.045); bjC.setRGB(v[1] * k, v[2] * k, v[3] * k); im.setColorAt(i, bjC);
+  });
+  im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
+}
+// THE BLINDERS: eight lamps on the portal's face, facing the house; lit by their level and the effects
+function bjBlindersBuild() {
+  const X = BJS.lxc, g = new THREE.Group(); g.name = 'beetlejuice: blinders';
+  const body = bjPatch(new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.5, metalness: 0.6 }), 'fix');
+  const lens = BJS.blindLens = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
+  const cyl = new THREE.CylinderGeometry(0.16, 0.19, 0.26, 18); cyl.rotateX(Math.PI / 2); const disc = new THREE.CircleGeometry(0.15, 18);
+  for (const ch of X.groups['11'].ch) { const u = X.units.get(ch), p = new THREE.Vector3(-u.pos[0], u.pos[1], -u.pos[2]);
+    const c = new THREE.Mesh(cyl, body); c.position.copy(p).add(new THREE.Vector3(0, 0, 0.1)); g.add(c);
+    const d = new THREE.Mesh(disc, lens); d.position.copy(p).add(new THREE.Vector3(0, 0, -0.035)); d.rotation.y = Math.PI; g.add(d); }
+  g.traverse(o => { o.userData.noCollide = true; }); BJS.group.add(g);
+}
+function bjBlinders(L) {
+  if (!BJS.blindLens) return;
+  let lv = 0; for (const ch of BJS.lxc.groups['11'].ch) lv += (L.look.get(ch) || [0])[0]; lv /= 8;
+  for (const f of L.fx) if (f.on === 'blind') lv = f.kind === 'flash' ? (L.t < (f.secs || 0.7) ? 1 : 0) : f.kind === 'strobe' ? (L.t < (f.secs || 1) ? Math.floor(L.t * 12) % 2 : 0) : f.kind === 'random' ? (0.3 + 0.7 * (Math.sin(L.t * 23.1) * Math.sin(L.t * 7.7) > 0 ? 1 : 0)) : lv;
+  BJS.blindLens.color.setRGB(1.6 * lv, 1.5 * lv, 1.3 * lv);
+}
+// THE HOUSE: the hall's own (baked, unlit) look dimmed to the cue's house level while a performance is on, and the stage house's
+// baked work light out (its stage-zone meshes on materials of their own, so the back of house's rooms keep theirs); the deck then
+// takes the rig's light (a painted deck of the show's over the hall's). Restored after.
+function bjStageMats() {
+  if (BJS.stageMats || !cmbBuilt) return BJS.stageMats;
+  const own = new Map(); BJS.stageMats = [];
+  for (const m of cmbBuilt.zones.stage) { if (m.isInstancedMesh || !m.material || !m.material.color || m.userData.bj) continue; let c = own.get(m.material); if (!c) { c = m.material.clone(); c.name = m.material.name + ' (Beetlejuice: dimmable)'; own.set(m.material, c); BJS.stageMats.push([c, c.color.clone()]); } m.material = c; }
+  const deck = new THREE.Mesh(new THREE.PlaneGeometry(33.4, 18.3).rotateX(-Math.PI / 2).translate(0, 0.003, 6.95), bjPatch(new THREE.MeshStandardMaterial({ color: 0x24211e, roughness: 0.82, metalness: 0 }), 'deck'));
+  deck.name = 'beetlejuice: the deck'; deck.userData.noCollide = true; deck.visible = false; BJS.group.add(deck); BJS.deck = deck;
+  return BJS.stageMats;
+}
+function bjHouseDim(hs) {
+  if (!BJS.hallMats) { const set = new Set(cmhBuilt && cmhBuilt.model ? cmhBuilt.model.mats : []); if (cmhBuilt && cmhBuilt.chairs && cmhBuilt.chairs.group) cmhBuilt.chairs.group.traverse(o => { if (o.material && o.material.color) set.add(o.material); }); BJS.hallMats = [...set].map(m => [m, m.color.clone()]); }
+  const on = BJS.mode === 'play' || BJS.mode === 'pause' || BJS.mode === 'hold', k = on ? 0.03 + 0.4 * Math.min(1, hs / 0.15) + 0.57 * Math.max(0, Math.min(1, (hs - 0.15) / 0.85)) : 1;   // (linear: 0.03 is the house out, 0.43 its 15 %)
+  if (Math.abs((BJS.dimK ?? 1) - k) < 1e-3) return; BJS.dimK = k;
+  for (const [m, c] of BJS.hallMats) m.color.copy(c).multiplyScalar(k);
+  const S = bjStageMats() || [], ks = on ? 0.07 : 1; for (const [m, c] of S) m.color.copy(c).multiplyScalar(ks);
+  if (BJS.deck) BJS.deck.visible = on;
+}
+// THE FIXTURES the hall does not have: the show's 2nd electric (line 25) and cyc pipe (line 41) hung on the hall's battens; the
+// tormentor booms; the FOH bridge in the ceiling slot. One merged mesh each, on the light field.
+function bjFixturesBuild() {
+  const X = BJS.lxc, F = BJS.flies, steel = bjPatch(new THREE.MeshStandardMaterial({ color: 0x1a1b1e, roughness: 0.45, metalness: 0.7 }), 'fix'); steel.name = 'beetlejuice: fixtures';
+  const aim = (p, f, len, r) => { const g = new THREE.CylinderGeometry(r, r * 1.15, len, 14); g.rotateX(Math.PI / 2); const q = new THREE.Quaternion().setFromUnitVectors(bjZ, f.clone().sub(p).normalize()); g.applyQuaternion(q); g.translate(p.x, p.y, p.z); return g.toNonIndexed(); };
+  const merge = (parts, name) => { const m = new THREE.Mesh(mergeGeometries(parts, false), steel); m.name = name; m.userData.bj = true; m.userData.noCollide = true; return m; };
+  const hangOn = (line, chs) => {   // units under the batten of `line` (its own frame: y 0 the pipe, z 0 the pipe), aimed at their focus
+    const parts = [], pz = F.lines[line - 1].z;
+    for (const ch of chs) { const u = X.units.get(ch); if (!u) continue; const p = new THREE.Vector3(-u.pos[0], u.pos[1] - BJ.trims.elec, -u.pos[2] - pz), f = new THREE.Vector3(-u.focus[0], u.focus[1] - BJ.trims.elec, -u.focus[2] - pz);
+      const yoke = new THREE.BoxGeometry(0.04, -p.y, 0.04); yoke.translate(p.x, p.y / 2, p.z); parts.push(yoke.toNonIndexed(), aim(p, f, 0.48, 0.14)); }
+    const m = merge(parts, `beetlejuice: line ${line} fixtures`); m.geometry.translate(0, 0, pz); F.hang(line, m); m.position.z -= pz; m.visible = false; (BJS.hung || (BJS.hung = [])).push(m); return m;   // (shown once the warm-up has compiled it: on the flies, outside the show's own hidden group)   // (the line's z in the geometry, not the mesh's position: the back of house's check boxes a load by its geometry alone)
+  };
+  if (F) { hangOn(35, [41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56, 57, 58, 112, 114, 116, 118]); hangOn(41, [71, 72, 73, 74, 75, 76, 77, 78]); }
+  const parts = [];
+  for (const sx of [-1, 1]) { const pole = new THREE.CylinderGeometry(0.03, 0.03, 6.0, 8); pole.translate(sx * 8.3, 3.0, 2.65); parts.push(pole.toNonIndexed()); const base = new THREE.CylinderGeometry(0.28, 0.3, 0.04, 16); base.translate(sx * 8.3, 0.02, 2.65); parts.push(base.toNonIndexed()); }
+  for (const ch of [21, 22, 23, 24, 25, 26, 27, 28, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 101, 102, 103, 104]) { const u = X.units.get(ch); if (u) parts.push(aim(new THREE.Vector3(-u.pos[0], u.pos[1], -u.pos[2]), new THREE.Vector3(-u.focus[0], u.focus[1], -u.focus[2]), 0.5, 0.15)); }
+  const truss = new THREE.BoxGeometry(24, 0.4, 0.4); truss.translate(0, 21.5, -12.3); parts.push(truss.toNonIndexed());
+  BJS.group.add(merge(parts, 'beetlejuice: booms and FOH bridge'));
+}
+/* ---- THE LAZY LOAD */
+function bjLoad() {
+  if (BJS.loading) return BJS.loading;
+  if (!BJ.on || !cmbBuilt) return Promise.resolve(false);
+  return BJS.loading = (async () => {
+    const t0 = performance.now(), step = k => { BJS.steps[k] = Math.round(performance.now() - t0); };
+    bjNote('Loading Beetlejuice…'); BJS.why = 'loading';
+    const J = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u}: HTTP ${r.status}`)));
+    const [show, lx, blk, cos, ok] = await Promise.all([J(BJ.url.show), J(BJ.url.lighting), J(BJ.url.blocking), J(BJ.url.costumes), t2Script(BJ.url.scenery)]);
+    step('files');
+    if (!ok || !window.BEETLEJUICE_SCENERY) throw new Error('the set module (assets/beetlejuice/scenery.js) did not load');
+    BJS.raw = show; BJS.lx = lx; BJS.blk = blk; BJS.cos = cos; BJS.d = bjCompile(show); BJS.lxc = bjLxCompile(lx);
+    const api = window.BEETLEJUICE_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), base: BJ.base });
+    step('built');
+    BJS.api = api; BJS.flies = cmbBuilt.api.flies;
+    const g = BJS.group = new THREE.Group(); g.name = 'beetlejuice'; g.visible = false; g.userData.noCollide = true;
+    g.add(api.group); CMH.root.add(g); g.updateMatrixWorld(true); BJS.invRoot = new THREE.Matrix4().copy(CMH.root.matrixWorld).invert();
+    await api.ready; step('models');
+    api.group.traverse(o => { o.userData.noCollide = true; if (o.isMesh || o.isPoints) { o.castShadow = false; o.receiveShadow = false; if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => bjPatch(m)); } });
+    // each flown piece's top at k 0, in the hall's frame (its pick-up hangs over it)
+    api.apply({ pieces: Object.fromEntries(Object.keys(api.PIECES).map(n => [n, 0])) }); g.updateMatrixWorld(true);
+    const box = new THREE.Box3(), inv = BJS.invRoot, mw = new THREE.Matrix4();
+    for (const name of Object.keys(api.STAGE.flown)) { box.makeEmpty(); api.pieces[name].traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(mw.multiplyMatrices(inv, o.matrixWorld))); } }); BJS.tops[name] = box.isEmpty() ? 9 : box.max.y; }
+    bjLampsBuild(); bjBeamsBuild(); bjBlindersBuild(); bjFixturesBuild(); step('rig');
+    bjHang(true); bjStageMats(); if (BJS.deck) BJS.deck.visible = true; step('hang');
+    BJS.applied = null; bjTickStage(BJS.T, true); g.visible = false; step('landed');
+    bjpLoad();
+    BJS.warming = true; await bjWarm(step); BJS.warming = false; step('warmed');   // (the set's programs compiled off the frame, then shown)
+    BJS.dimK = undefined; if (BJS.deck) BJS.deck.visible = false; for (const m of BJS.hung || []) m.visible = true;
+    BJS.loaded = true; BJS.dirty = true; BJS.loadMs = performance.now() - t0; BJS.why = 'loaded';
+    bjProbe(); bjNote(''); requestRender();
+    console.info(`beetlejuice: loaded in ${BJS.loadMs.toFixed(0)} ms (${Object.entries(BJS.steps).map(([k, v]) => `${k} ${v}`).join(', ')}) — ${api.check().models.length} models, ${BJS.d.items.length} items, ${BJS.d.cues.length} set cues, ${BJS.lxc.cues.length} light cues, ${BJS.lamps.length} lamps${api.warnings.length ? ' · ' + api.warnings.join('; ') : ''}`);
+    return true;
+  })().catch(e => { BJS.err = String(e && e.message || e); BJS.why = 'failed: ' + BJS.err; console.warn('beetlejuice: loading failed —', e); bjNote(''); return false; });
+}
+// THE WARM-UP (t2Warm's, timed: the scans' patches first, then THE LAG PASS's perfWarm — its programs compiled off the frame)
+async function bjWarm(step) {
+  const frame = () => new Promise(r => requestAnimationFrame(r));
+  const t = performance.now(); try { wlPatchScene(); } catch (e) { /* at its first draw */ } BJS.steps.wl = Math.round(performance.now() - t);
+  const t1 = performance.now(); try { jtlPatchScene(); } catch (e) { /* at its first draw */ } BJS.steps.jtl = Math.round(performance.now() - t1);
+  if (typeof perfWarm !== 'function' || typeof PERF_WARM === 'undefined') { try { await renderer.compileAsync(scene, camera); } catch (e) { /* first draw */ } return; }
+  for (let i = 0; i < 600 && PERF_WARM.busy; i++) await frame();
+  await frame();
+  const t2 = performance.now(); perfWarm(); BJS.steps.perfWarmSync = Math.round(performance.now() - t2); step('perfWarm');
+  for (let i = 0; i < 1800 && PERF_WARM.busy; i++) await frame();
+  for (let i = 0; i < 600 && PERF_WARM.texQ && PERF_WARM.texQ.length; i++) await frame();
+}
+function bjNote(s) {
+  if (!BJS.note) { const n = BJS.note = document.createElement('div'); n.style.cssText = 'position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font:12px var(--mono);color:var(--fg);background:rgba(13,12,15,.82);border:1px solid var(--line);padding:6px 12px;border-radius:4px;pointer-events:none'; document.getElementById('stage').appendChild(n); }
+  BJS.note.textContent = s; BJS.note.hidden = !s;
+}
+/* ---- THE CLOCK AND THE TRANSPORT. mode: 'dark' (no performance: the stage stands as it rests), 'hold' (at the top, the house open,
+   waiting for Play), 'play', 'pause', 'after'. P: seconds from the curtain. Manual (his Play, Pause, a seek) until Back to the clock;
+   otherwise, with the house open (THE OPENING NIGHTS), the timetable's (hsAt('cm')). */
+function bjPlay() { if (!BJ.on) return null; BJS.manual = true; if (BJS.mode === 'dark' || BJS.mode === 'after') BJS.P = 0; BJS.mode = 'play'; bjGesture(); BJS.dirty = true; if (!BJS.loaded) bjLoad(); return bjState(); }
+function bjPause() { BJS.manual = true; if (BJS.mode === 'play') { BJS.mode = 'pause'; bjHush(); } return bjState(); }
+function bjStop() { BJS.manual = true; BJS.mode = 'hold'; BJS.P = -60; bjHush(); BJS.dirty = true; return bjState(); }
+function bjBack() { BJS.manual = false; BJS.dirty = true; if (BJS.mode !== 'play') bjHush(); return bjState(); }
+function bjSeekP(P) { if (!Number.isFinite(+P)) return null; BJS.manual = true; BJS.P = Math.max(-DOORS_OPEN * 60, Math.min(+P, CM_TIMING.perf + 30)); if (BJS.mode === 'dark' || BJS.mode === 'after' || BJS.mode === 'hold') BJS.mode = 'pause'; BJS.dirty = true; if (!BJS.loaded) bjLoad(); return bjState(); }
+function bjSeek(T) { return bjSeekP(bjPofT(+T)); }
+function bjItem(i) { const d = BJS.d; if (!d) { bjLoad(); return null; } const it = typeof i === 'number' ? d.items[i] : d.ids.get(String(i)); return it ? bjSeek(it.from + 0.5) : null; }
+function bjClock(dt) {
+  if (!BJS.manual) {                                           // the timetable's (a dark house: dark)
+    const a = hsAt('cm');
+    if (!a || a.phase === 'dark' || a.phase === 'between' || a.P === null) { if (BJS.mode !== 'dark') { BJS.mode = 'dark'; bjHush(); BJS.dirty = true; } return; }
+    BJS.P = a.P; BJS.mode = a.phase === 'after' ? 'after' : 'play'; return;
+  }
+  if (BJS.mode !== 'play') return;
+  const pa = bjTofP(BJS.P), A = BJA.el;
+  if (A && !A.paused && !A.seeking && A.readyState >= 2 && (BJA.track === 'act1' || BJA.track === 'act2') && (pa.part === 'act1' || pa.part === 'act2')) {   // the recording is the clock while it plays in step
+    const T = BJS.d.files[BJA.track].offset + A.currentTime;
+    if (Math.abs(T - pa.T) < 0.75) { BJS.P = bjPofT(T); return; }
+  }
+  BJS.P += Math.min(dt, 0.25);
+  if (BJS.P > CM_TIMING.perf + CM_TIMING.after * 60) { BJS.mode = 'after'; bjHush(); }
+}
+function bjState() {
+  const pa = bjTofP(BJS.P), it = bjItemAt(pa.T), dk = typeof opDark === 'function' ? opDark('cm') : null;
+  return { on: BJ.on, loaded: BJS.loaded, why: BJS.why, mode: BJS.mode, manual: BJS.manual, dark: dk ? opWords('cm', 'long') : null, P: +BJS.P.toFixed(2), T: +pa.T.toFixed(2), part: pa.part,
+    item: it ? { i: it.i, id: it.id, title: it.title, at: +(pa.T - it.from).toFixed(2), of: it.seconds } : null,
+    where: BLD.where, heard: +bjLevel().toFixed(2), visible: BJS.visible, audio: { files: Object.fromEntries([...BJA.files].map(([k, f]) => [k, f.state])), track: BJA.track, note: BJA.note, playing: !!(BJA.el && !BJA.el.paused), at: BJA.el ? +BJA.el.currentTime.toFixed(2) : null },
+    people: BJP.why, ms: +BJS.ms.toFixed(2) };
+}
+/* ---- THE SOUND: the act playing from the recording at T (file time = T − its offset); the pre-show music through the house open and
+   the interval (looped); heard at the hall's level (THE BUILDING: 'cm'). Which files exist: the folder's listing. */
+const BJA = { el: null, files: new Map(), track: null, note: '', blocked: false, probing: null, probed: false };
+function bjLevel() { return typeof BLD !== 'undefined' && BLD.lv && BLD.lv.cm !== undefined ? BLD.lv.cm : 0; }
+// THE BUILDING's target for this hall (bldTargets): its auditorium and its stage full, its back of house a show relay's murmur, the rest none
+function bldCmLevel() {
+  if (!cmbBuilt || !BJ.on) return 0;
+  const q = camera.position.clone().applyMatrix4(cmbBuilt.inv), onStage = Math.abs(q.x) < 16.85 && q.z > 1.1 && q.z < 16.75 && q.y > -0.5 && q.y < 30;
+  if (onStage || cmhWhere(camera.position) === 'in') return 1;
+  return cmbSees(camera.position).back ? 0.08 : 0;
+}
+async function bjProbe() {
+  if (BJA.probing) return BJA.probing;
+  return BJA.probing = (async () => {
+    const files = BJS.d ? BJS.d.files : null; if (!files) return;
+    const names = /\.github\.io$/i.test(location.hostname) ? [] : await t2List(BJ.url.audio);
+    for (const [k, f] of Object.entries(files)) { const name = f.file.split('/').pop(), had = BJA.files.get(k); BJA.files.set(k, had && had.state !== 'absent' ? had : { file: f.file, state: names && names.includes(name) ? 'here' : 'absent', url: null, wait: null }); }
+    BJA.probed = true;
+    const here = [...BJA.files.values()].filter(f => f.state !== 'absent').length;
+    console.info(`beetlejuice: ${here} of ${BJA.files.size} recordings in ${BJ.url.audio}${here < BJA.files.size ? ' — the rest of the evening runs on a silent clock' : ''}`);
+  })().finally(() => { BJA.probing = null; });
+}
+function bjFetch(k) {
+  const f = BJA.files.get(k); if (!f || f.state !== 'here' || f.wait) return;
+  f.state = 'fetching';
+  f.wait = fetch(f.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); }).then(b => { f.wait = null; f.url = URL.createObjectURL(b); f.state = 'ok'; },
+    e => { f.wait = null; f.state = 'failed'; console.warn(`beetlejuice: ${f.file} could not be fetched (${e && e.message || e}) — it runs silent`); });
+}
+function bjAudio() {
+  const panel = THREE.MathUtils.clamp(typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1, 0, 1), lv = bjLevel();
+  const pa = bjTofP(BJS.P), playing = BJS.mode === 'play' && BJS.loaded;
+  let want = null, at = 0, gain = 1;
+  if (pa.part === 'house' || pa.part === 'interval') { want = 'preshow'; at = pa.part === 'house' ? BJS.P + DOORS_OPEN * 60 : BJS.P - (CM_TIMING.a1[1] - CM_TIMING.a1[0]); at = ((at % 2620) + 2620) % 2620; gain = 0.55; }
+  else if (BJS.d && (pa.part === 'act1' || pa.part === 'act2')) { want = pa.part; at = pa.T - BJS.d.files[want].offset; if (pa.part === 'act2' && pa.T > BJS.d.a2[1] - 10) gain = Math.max(0, (BJS.d.a2[1] - pa.T) / 10); }
+  if (BJA.probed && want && BJS.mode !== 'dark') { bjFetch(want); if (pa.part === 'house') bjFetch('act1'); if (pa.part === 'interval' || (pa.part === 'act1' && pa.T > CM_TIMING.a1[1] - 120)) bjFetch('act2'); }
+  const f = want && BJA.files.get(want), vol = panel * lv * gain;
+  if (!want || !f || !f.url || !playing || lv <= 0.001) {
+    if (BJA.el && !BJA.el.paused) BJA.el.pause();
+    BJA.note = !BJS.loaded || !want || BJS.mode === 'dark' ? '' : !BJA.probed ? 'looking for the recording…' : !f || f.state === 'absent' ? 'silent: Jack\'s recording is not on this computer (assets/audio/local/) — the show runs on a silent clock' : f.state === 'failed' ? 'silent: the recording would not load' : !f.url ? 'loading the recording…' : '';
+    return;
+  }
+  let A = BJA.el; if (!A) { A = BJA.el = new Audio(); A.preload = 'auto'; }
+  if (BJA.track !== want || A.src !== f.url) { BJA.track = want; A.src = f.url; A.currentTime = Math.max(0, at); }
+  else if (A.readyState >= 1 && Math.abs(A.currentTime - at) > 0.75 && !A.seeking) A.currentTime = Math.max(0, at);
+  if (Math.abs(A.volume - vol) > 0.002) A.volume = Math.min(1, vol);
+  if (A.paused && !BJA.starting) { BJA.starting = true; A.play().then(() => { BJA.starting = false; BJA.blocked = false; }, e => { BJA.starting = false; if (e && e.name === 'NotAllowedError') BJA.blocked = true; }); }
+  BJA.note = BJA.blocked ? 'click anywhere to let the sound play' : '';
+}
+function bjGesture() { if (BJA.el && BJA.blocked) BJA.el.play().then(() => { BJA.blocked = false; }, () => {}); }
+function bjHush() { if (BJA.el && !BJA.el.paused) BJA.el.pause(); }
+addEventListener('pointerdown', () => bjGesture()); addEventListener('keydown', () => bjGesture());
+/* ---- EACH FRAME: the clock; the lazy load; seen: the set, the flies, the people, the light */
+function bjTickStage(T, force) {
+  const S = bjStateAt(T), key = JSON.stringify(S);
+  let moved = false;
+  if (force || key !== BJS.applied) { BJS.api.apply(S); for (const [n, on] of Object.entries(S.struck)) if (on && BJS.api.movers[n]) BJS.api.movers[n].visible = false; bjFliesSet(S, force); BJS.applied = key; moved = true; }
+  if (bjpTick(T, force)) moved = true;
+  bjLightApply(T, BJP.followW || null);
+  return moved || true;
+}
+function bjTick(dt) {
+  if (!BJS.views && CMH.root && document.getElementById('v-morsani')) { BJS.views = true; try { bjViews(); } catch (e) { console.warn('beetlejuice: the views —', e); } }   // (the seats view and the button, once the street has placed the hall)
+  if (!BJ.on) return false;
+  const t0 = performance.now();
+  if (ready) BJS.since += dt;
+  BJS.dwell = BLD.where === 'cm' && !tween ? BJS.dwell + dt : 0;
+  if (!BJS.loaded && !BJS.loading && cmbBuilt && ready && BLD.where === 'cm' && BJS.since >= BJ.load.after && BJS.dwell >= BJ.load.dwell) bjLoad();
+  bjClock(dt);
+  BJS.T = bjTofP(BJS.P).T;
+  let moved = false;
+  if (BJS.loaded) {
+    const vis = !!cmbBuilt && cmbSees(camera.position).stage;
+    if (BJS.group.visible !== vis) { BJS.group.visible = vis; moved = true; if (vis) BJS.dirty = true; }
+    BJS.visible = vis;
+    if (vis && (BJS.dirty || BJS.T !== BJS.lastT)) { bjTickStage(BJS.T, BJS.dirty); moved = true; BJS.dirty = false; BJS.lastT = BJS.T; }
+    if (BJP.req && BJP.warm !== 'done' && !BJS.warming) { bjpTick(BJS.T, false); bjpWarmStep(); }   // (the company built and warmed as soon as its pieces are in, not at the next change of the stage)
+    if (BJP.group) { const pv = vis && BJP.warm === 'done'; if (BJP.group.visible !== pv) { BJP.group.visible = pv; moved = true; if (pv) BJS.dirty = true; } }
+  }
+  bjAudio();
+  bjPanel(BLD.where === 'cm' && !!cmbBuilt && (cmhWhere(camera.position) === 'in' || cmbSees(camera.position).back));
+  bjUI();
+  const ms = performance.now() - t0; BJS.ms = BJS.ms * 0.98 + ms * 0.02; BJS.msMax = Math.max(BJS.msMax, ms);
+  return moved;
+}
+/* ---- THE PANEL: the transport, the running order, a jump to each scene (shown while the camera is in the hall, or by the button) */
+function bjPanel(auto, force) {
+  if (force === undefined) { if (auto === BJS.inside) return; BJS.inside = auto; if (auto && BJS.panelHidden) return; }
+  const on = force !== undefined ? force : auto;
+  if (on && !BJS.el) bjPanelBuild();
+  if (BJS.el) BJS.el.hidden = !on;
+  if (BJS.btn) BJS.btn.setAttribute('aria-pressed', String(!!on));
+  if (on) bjUI(true);
+}
+function bjPanelBuild() {
+  const css = document.createElement('style');
+  css.textContent = `#bjp { position: absolute; bottom: 52px; right: 12px; width: 340px; max-height: calc(100% - 120px); overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; font-size: 12px; z-index: 5; }
+#bjp .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } #bjp button { padding: 4px 8px; font-size: 12px; } #bjp .head { display: flex; justify-content: space-between; align-items: center; } #bjp .head b { font-size: 13px; }
+#bjp .st { font: 11px var(--mono); white-space: pre-wrap; } #bjp .note { color: var(--muted); font-size: 11px; } #bjp input[type=range] { width: 100%; }
+#bjp .ro { display: grid; gap: 2px; } #bjp .ro button { text-align: left; display: flex; justify-content: space-between; gap: 6px; } #bjp .ro button[aria-current="true"] { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 640px) { #bjp { width: calc(100% - 24px); } }`;
+  document.head.appendChild(css);
+  const el = BJS.el = document.createElement('div'); el.id = 'bjp'; el.hidden = true;
+  el.innerHTML = `<div class="head"><b>Beetlejuice · Carol Morsani Hall</b><button class="x" title="Hide the panel (the show runs on)">Hide</button></div>
+<div class="st"></div>
+<div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show (the house open), held for Play">■ Stop</button><button class="bk" title="Give the show back to the timetable (a dark house: dark)">Back to the clock</button><button class="vw" title="The centre stalls">Seats view</button></div>
+<input class="sc" type="range" min="-60" max="${CM_TIMING.perf}" step="1" value="-60" aria-label="Where the show is (seconds from the curtain)">
+<div class="row sj"></div><div class="ro"></div><div class="note nt"></div>`;
+  const sj = el.querySelector('.sj');
+  for (const [n, T] of BJ.scenes) { const b = document.createElement('button'); b.textContent = n; b.title = `Go to ${n}`; b.addEventListener('click', () => bjSeek(T)); sj.appendChild(b); }
+  el.querySelector('.x').addEventListener('click', () => { BJS.panelHidden = true; bjPanel(false, false); });
+  el.querySelector('.pl').addEventListener('click', () => bjPlay());
+  el.querySelector('.pa').addEventListener('click', () => bjPause());
+  el.querySelector('.so').addEventListener('click', () => bjStop());
+  el.querySelector('.bk').addEventListener('click', () => bjBack());
+  el.querySelector('.vw').addEventListener('click', () => go('v-cmseats'));
+  const sc = el.querySelector('.sc'); sc.addEventListener('input', () => { BJS.drag = true; }); sc.addEventListener('change', () => { BJS.drag = false; bjSeekP(+sc.value); });
+  document.getElementById('stage').appendChild(el);
+}
+function bjRunningOrder() {
+  const ro = BJS.el && BJS.el.querySelector('.ro'); if (!ro || ro.childElementCount || !BJS.d) return;
+  let act = 0; for (const it of BJS.d.items) { if (it.act !== act) { act = it.act; const h = document.createElement('div'); h.className = 'note'; h.textContent = act === 1 ? 'Act One' : 'Act Two (after a 15-minute interval)'; ro.appendChild(h); }
+    const b = document.createElement('button'); b.dataset.i = it.i; b.innerHTML = `<span>${it.kind === 'song' ? '♪ ' : ''}${it.title}</span><span class="note">${showFmt(it.seconds)}</span>`; b.addEventListener('click', () => bjItem(it.i)); ro.appendChild(b); }
+}
+function bjUI(force) {
+  const el = BJS.el; if (!el || el.hidden) return;
+  const now = performance.now(); if (!force && now - BJS.uiAt < 250) return; BJS.uiAt = now;
+  bjRunningOrder();
+  const s = bjState(), sc = el.querySelector('.sc'), pa = bjTofP(BJS.P);
+  const where = s.part === 'house' ? `the house is open — the curtain in ${showFmt(-BJS.P)}` : s.part === 'interval' ? `the interval — Act Two in ${showFmt(pa.left)}` : s.part === 'after' ? 'after the show: the house lights are up' : s.item ? `${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : '';
+  el.querySelector('.st').textContent = !BJ.on ? 'Not on this page' : `${s.mode === 'dark' ? `Dark tonight${s.dark ? ' — ' + s.dark : ''}. Play plays a performance for you (no audience).` : s.mode === 'hold' ? 'At the top, the house open: Play starts the show' : s.mode === 'pause' ? 'Paused: ' + where : s.mode === 'after' ? 'The performance is over' : 'Playing: ' + where}${s.loaded ? '' : '\n' + (BJS.loading ? 'Loading the set…' : s.why === 'not loaded' ? 'The set loads when you are in the hall' : s.why)}`;
+  el.querySelector('.pa').disabled = s.mode !== 'play';
+  el.querySelector('.bk').hidden = !s.manual;
+  if (!BJS.drag) sc.value = String(Math.round(BJS.P));
+  const cur = s.item ? s.item.i : -1; for (const b of el.querySelectorAll('.ro button')) b.setAttribute('aria-current', String(+b.dataset.i === cur));
+  const aud = BJA.note || (BJA.probed ? ([...BJA.files.values()].some(f => f.state !== 'absent') ? 'Sound: Jack\'s recording' : 'Silent: Jack\'s recording is not on this computer — the show runs on a silent clock') : '');
+  el.querySelector('.nt').textContent = `${aud ? aud + '. ' : ''}Performances 7:30 pm daily and 2:00 pm Saturday and Sunday — ${s.dark ? s.dark : 'on the timetable'}. 2 h 29 min with the interval.${BJS.loaded && BJP.why !== 'ready' ? ' People: ' + BJP.why + '.' : ''}`;
+}
+// the hooks: the frame (after THE BUILDING has set where the camera is), the header button, the views, MIDTOWN
+{ const lxPanelTickBJ = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickBJ(dt); let b = false; try { b = bjTick(dt); } catch (e) { if (!BJS.failed) { BJS.failed = true; console.error('beetlejuice: its evening failed —', e); } } return a || b; }; }
+function bjButton() {
+  if (!BJ.on || BJS.btn || !document.getElementById('v-cmseats')) return;
+  const b = BJS.btn = document.createElement('button'); b.id = 'bj-toggle'; b.textContent = 'Beetlejuice'; b.setAttribute('aria-pressed', 'false');
+  b.title = 'Beetlejuice in Carol Morsani Hall: the transport, the running order and a jump to each scene (takes you to the centre stalls; again to hide the panel)';
+  b.addEventListener('click', () => { const open = !BJS.el || BJS.el.hidden; if (open) { BJS.panelHidden = false; if (BLD.where !== 'cm' && !walking) go('v-cmseats'); if (ready) bjLoad(); } else BJS.panelHidden = true; bjPanel(true, open); });
+  document.getElementById('v-cmseats').after(b);
+}
+// the seats view: the centre stalls at a seated eye (the turned frame: the stage +z); on every page (on the Midtown side it walks you over)
+function bjViews() {
+  if (!CMH.root || document.getElementById('v-cmseats')) return;
+  VIEWS['v-cmseats'] = [cmhW(0.0, 2.6, -21.0).toArray(), cmhW(0, 4.4, 6.0).toArray()];
+  const b = document.createElement('button'); b.id = 'v-cmseats'; b.textContent = 'CM Seats'; b.title = "Carol Morsani Hall from the centre stalls: Beetlejuice's stage";
+  b.addEventListener('click', () => go('v-cmseats'));
+  const at = document.getElementById('v-morsani'); if (at) at.after(b); else document.querySelector('header .views').appendChild(b);
+  bjButton();
+}
+// THE HOUSES' TIMETABLE: Carol Morsani as a house (THE OPENING NIGHTS: OPENINGS.cm null — dark, opening to be announced)
+HOUSES.cm = { name: 'Carol Morsani', short: 'Carol Morsani', get show() { return BJ.name; }, curtain: 19 * 60 + 30, matinee: 14 * 60, matineeDays: [0, 6], liveMatinee: true,
+  calls: { crew: null, cast: null, open: DOORS_OPEN, places: null }, after: CM_TIMING.after };
+function cmLine() {
+  const a1 = CM_TIMING.a1[1] - CM_TIMING.a1[0], I = CM_TIMING.interval, a2 = CM_TIMING.a2[1] - CM_TIMING.a2[0];
+  return { end: a1 + I + a2, parts: [['act1', 0, a1], ['interval', a1, a1 + I], ['act2', a1 + I, a1 + I + a2]],
+    at: P => { const r = bjTofP(P), it = bjItemAt(r.T); return { part: r.part === 'after' ? 'act2' : r.part, T: r.T, item: it ? { id: it.id, title: it.title, sec: r.T - it.from, len: it.seconds } : null, left: r.left }; } };
+}
+WCLK.events.push(() => {   // the Skip to box: its moments today, or (dark) its line and "Preview a show night"
+  const H = HOUSES.cm, ms = hsNowMs(), W = hsWindows('cm', new Date(ms).getDay(), ms);
+  return hsMoments('cm', ms).map(e => ({ g: `${H.short} · ${H.show}${W.length > 1 ? ' · ' + e.perf : ''}`, name: e.name, m: e.m })).concat(opSkipRows('cm'));
+});
+CHECK_ALL.push(['carolMorsani.show', 'vw', M => M.carolMorsani.show.check()]);
+/* ---- THE PEOPLE: the 24 of the company on the actors' engine pieces (see the header). BJP.bodies feeds smoothShape (their forms). */
+const BJP = { group: null, people: [], byId: new Map(), built: false, why: 'not loaded', warm: null, followW: null, looks: new Map(), mat: null, hands: new Map(), bodies: null,
+  T: NaN, ms: 0, faceFill: { value: 0.16 }, req: false };
+const BJP_FILL = { value: 0.12 }, BJP_RIM = { value: 0.18 }, BJP_RIMC = { value: new THREE.Color(0.6, 0.7, 1.0) };
+const BJP_TUNE = { walk: 1.3, ease: 0.6, turn: 0.6, fade: 0.35, sep: 0.3 };
+const BJP_SING = { 'bj-102': 'lead', 'bj-103': 'all', 'bj-105': 'lead', 'bj-107': 'all', 'bj-111': 'lead', 'bj-113': 'all', 'bj-116': 'lead', 'bj-120': 'lead', 'bj-122': 'lead', 'bj-123': 'lead',
+  'bj-125': 'all', 'bj-202': 'lead', 'bj-204': 'all', 'bj-207': 'all', 'bj-211': 'all', 'bj-213': 'lead', 'bj-216': 'all', 'bj-219': 'all', 'bj-220': 'all', 'bj-109': 'none', 'bj-209': 'none' };
+function bjpLoad() { BJP.req = true; BJP.why = 'waiting for the jointed body, its clips and the smooth body'; }
+const bjpT = (track, at) => { const it = BJS.d.ids.get(String(track)); return it ? it.from + (+at || 0) : NaN; };
+// ---- the path compiled (THE AUTOMATIC ACTORS' actCompile on this show's T: Catmull-Rom legs, eased stops, turns into a facing)
+function bjpCompile(path) {
+  const P = [];
+  path.forEach((w, k) => { const T = bjpT(w.track, w.at); if (!Number.isFinite(T)) return;
+    P.push({ k, T, x: +w.x || 0, z: +w.z || 0, y: +w.y || 0, dwell: w.dwell === undefined || w.dwell === null ? null : +w.dwell, facing: w.facing === undefined || w.facing === null ? null : +w.facing, off: !!w.off, move: w.move || null, mirror: !!w.mirror, do: w.do || null, track: w.track }); });
+  P.sort((a, b) => a.T - b.T || a.k - b.k);
+  const n = P.length; P.forEach((p, i) => { p.stop = i === 0 || i === n - 1 || p.off || p.dwell === null || p.dwell > 0; });
+  const segs = [];
+  for (let i = 0; i + 1 < n; i++) {
+    const p1 = P[i], p2 = P[i + 1], p0 = p1.stop || i === 0 ? { x: 2 * p1.x - p2.x, z: 2 * p1.z - p2.z } : P[i - 1], p3 = p2.stop || i + 2 >= n ? { x: 2 * p2.x - p1.x, z: 2 * p2.z - p1.z } : P[i + 2];
+    const s = { i, p0, p1, p2, p3, L: new Float64Array(ACT_SEG_N + 1), len: 0 }; let px = p1.x, pz = p1.z;
+    if (!(p1.off && p2.off)) for (let k = 1; k <= ACT_SEG_N; k++) { const q = actCR(s, k / ACT_SEG_N); s.L[k] = s.L[k - 1] + Math.hypot(q.x - px, q.z - pz); px = q.x; pz = q.z; }
+    s.len = s.L[ACT_SEG_N]; segs.push(s);
+  }
+  let dist = 0;
+  P.forEach((p, i) => { const s = segs[i], q = P[i + 1];
+    p.leave = !q ? p.T + (p.dwell || 0) : p.dwell === null ? Math.max(p.T, q.T - s.len / BJP_TUNE.walk) : p.dwell === 0 ? p.T : Math.min(q.T, Math.max(p.T + p.dwell, q.T - Math.max(s.len / BJP_TUNE.walk, 0.4)));   // (a long gap after a dwell: she stands until she must walk at her pace, not creep the whole way)
+    if (s) { s.t0 = p.leave; s.t1 = q.T; s.dist0 = dist; dist += s.len; } p.dist = s ? s.dist0 : dist; });
+  segs.forEach(s => { s.yaw0 = s.len > 1e-3 ? actTanYaw(s, 0) : null; s.yaw1 = s.len > 1e-3 ? actTanYaw(s, 1) : null; });
+  P.forEach((p, i) => { const before = segs[i - 1], after = segs[i], b = P[i - 1], tan1 = before && before.yaw1 !== null ? before.yaw1 : null;
+    p.arrive = !b ? null : tan1 === null ? b.yawOut : actYawLerp(b.yawOut, tan1, actSmooth((before.t1 - before.t0) / BJP_TUNE.turn));
+    p.yaw = p.facing !== null && p.stop ? p.facing * Math.PI / 180 : !p.stop && p.arrive !== null ? p.arrive : tan1 ?? (after && after.yaw0 !== null ? after.yaw0 : (b ? b.yaw : 0));
+    if (p.stop && p.facing === null && !p.off && b && Math.abs(p.x) < 8.4 && (P[i + 1] ? P[i + 1].T - p.T : 99) > 3 && Math.cos(p.yaw) < -0.2) p.yaw = (Math.sin(p.yaw) < 0 ? -1 : 1) * 0.45;   // (as THE AUTOMATIC ACTORS do for the Understudy: a mark given no facing, reached walking upstage, is played out to the house)
+    const k = p.arrive !== null ? actSmooth((p.leave - p.T) / BJP_TUNE.turn) : 1; p.yawOut = k < 1 ? actYawLerp(p.arrive, p.yaw, k) : p.yaw; p.kOut = k;
+    p.turnAll = p.arrive !== null ? actYawLerp(p.arrive, p.yaw, 1) - p.arrive : 0; p.halt = p.stop || !before || before.len <= 1e-3 || !after || after.len <= 1e-3; });
+  // the moves (from arrival through the stand, on the song's beat) and the business, as events on T
+  const nums = (BJS.blk && BJS.blk.numbers) || {}, moves = [], arms = [];
+  for (const p of P) {
+    const bpm = (nums[p.track] && nums[p.track].bpm) || 120;
+    if (p.move) { moves.push({ T: p.T, v: p.move, bpm, speed: 1, mirror: p.mirror }); moves.push({ T: Math.max(p.T + 0.5, p.leave), v: null, bpm, speed: 1 }); }
+    if (p.do === 'carry' || p.do === 'phone') { arms.push({ T: p.T - 0.3, v: p.do === 'carry' ? 'carry' : 'glass' }); arms.push({ T: Math.max(p.T + 0.5, p.leave), v: null }); }
+  }
+  moves.sort((a, b) => a.T - b.T); arms.sort((a, b) => a.T - b.T);
+  // the unseen spans (for the costume changes): from an off waypoint to the leave of the last off in its run
+  const spans = []; for (let i = 0; i < n; i++) { if (!P[i].off) continue; let j = i; while (j + 1 < n && P[j + 1].off) j++; spans.push([i === 0 ? -Infinity : P[i].T, j + 1 < n ? P[j].leave : Infinity]); i = j; }
+  return { P, segs, moves, arms, spans, talks: P.filter(p => p.do === 'talk').map(p => [p.T, p.leave]) };
+}
+// ---- THE POSE at T (pure; actPose without the walk's floor ray: the waypoints carry their floor)
+function bjpPose(c, T) {
+  const P = c.P; if (!P.length) return { x: 0, y: 0, z: 0, yaw: 0, visible: false, speed: 0, dist: 0, turn: 0, turnK: 1, i: -1 };
+  let lo = 0, hi = P.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P[m].T <= T) lo = m; else hi = m - 1; }
+  const i = lo, p = P[i], q = P[i + 1];
+  if (T < p.T || !q || T < p.leave || q.T - p.leave <= 1e-6) {
+    const k = i > 0 && p.arrive !== null && T >= p.T ? actSmooth((T - p.T) / BJP_TUNE.turn) : 1;
+    return { x: p.x, y: p.y, z: p.z, yaw: k < 1 ? actYawLerp(p.arrive, p.yaw, k) : p.yaw, visible: !p.off, speed: 0, dist: p.dist, turn: k < 1 ? actYawLerp(p.arrive, p.yaw, 1) - p.arrive : 0, turnK: k, i, wp: p };
+  }
+  const s = c.segs[i], D = s.t1 - s.t0, t = T - s.t0;
+  const [f, v] = actWarp(t, D, p.halt ? Math.min(BJP_TUNE.ease, D / 2) : 0, q.halt ? Math.min(BJP_TUNE.ease, D / 2) : 0);
+  const u = actArcU(s, f), at = actCR(s, u);
+  let yaw = s.len > 1e-3 ? actTanYaw(s, u) : p.yaw; yaw = actYawLerp(p.yawOut, yaw, actSmooth(t / BJP_TUNE.turn));
+  const turn = p.kOut < 1 ? p.turnAll : 0, turnK = p.kOut < 1 ? 1 - (1 - p.kOut) * (1 - actSmooth(t / BJP_TUNE.turn)) : 1;
+  const hide = (p.off && f < 0.08) || (q.off && f > 0.92) || (p.off && q.off);   // (from and to an offstage place: unseen at the masking's edge)
+  return { x: at.x, y: p.y + (q.y - p.y) * f, z: at.z, yaw, visible: !hide, speed: v * s.len, dist: s.dist0 + f * s.len, turn, turnK, i, wp: q };
+}
+// ---- a look of the show's costume file (as cosLook makes one; its own cache)
+function bjpLook(id) {
+  let k = BJP.looks.get(id); if (k) return k;
+  const src = BJS.cos && BJS.cos.costumes[id]; if (!src || !RIG.parts) return null;
+  const L = Object.assign({}, COS_DEF, BJS.cos.defaults || {}, src), geo = {};
+  for (const d of RIG.parts) {
+    const J = RIG.J[d.name], Pp = d.geo.attributes.position, N = d.geo.attributes.normal, C = new Uint16Array(Pp.count * 3);
+    for (let v = 0; v < Pp.count; v++) { const c = cosRGB(cosZone(d.name, Pp.getX(v) + J.x, Pp.getY(v) + J.y, Pp.getZ(v) + J.z, N.getZ(v), L)); C[v * 3] = Math.round(c.r * 65535); C[v * 3 + 1] = Math.round(c.g * 65535); C[v * 3 + 2] = Math.round(c.b * 65535); }
+    const g = new THREE.BufferGeometry(); g.setIndex(d.geo.index); g.setAttribute('position', Pp); g.setAttribute('normal', N); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
+    g.boundingSphere = d.geo.boundingSphere; g.name = `${id} ${d.name}`; geo[d.name] = g;
+  }
+  k = { id, L, geo, pieces: cosPieces(L), gown: !!L.skirt && !(+L.skirtHem > 0.2) };
+  BJP.looks.set(id, k); return k;
+}
+function bjpMat() {
+  if (BJP.mat) return BJP.mat;
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, side: THREE.DoubleSide }); m.name = 'beetlejuice: the company';
+  m.defaultAttributeValues = Object.assign({}, m.defaultAttributeValues, { aFur: [0] });
+  bjpFillRim(m, 'body'); bjPatch(m, 'people'); return (BJP.mat = m);
+}
+// a soft fill from the house and a cool rim of their own (THEATRE 2'S COMPANY's t2pFillRim, its own uniforms) — faces read from the back
+function bjpFillRim(m, kind) {
+  const ob = m.onBeforeCompile, own = ob && ob !== THREE.Material.prototype.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { if (own) ob.call(m, sh, r); sh.uniforms.uBjpFill = BJP_FILL; sh.uniforms.uBjpRim = BJP_RIM; sh.uniforms.uBjpRimC = BJP_RIMC;
+    sh.fragmentShader = 'uniform float uBjpFill; uniform float uBjpRim; uniform vec3 uBjpRimC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      '{ vec3 pn = normalize(normal); float pv = clamp(dot(pn, normalize(vViewPosition)), 0.0, 1.0);\n  outgoingLight += diffuseColor.rgb * uBjpFill * (0.45 + 0.55 * pv) + uBjpRimC * uBjpRim * pow(1.0 - pv, 2.4) * (0.3 + 0.7 * clamp(dot(diffuseColor.rgb, vec3(0.6)), 0.0, 1.0)); }\n#include <opaque_fragment>'); };
+  m.userData.bjpKind = kind;
+}
+function bjpHandMat(hex) { let m = BJP.hands.get(hex); if (m) return m; m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.6, metalness: 0 }); m.name = 'beetlejuice: hands'; bjpFillRim(m, 'hands'); bjPatch(m, 'hands'); BJP.hands.set(hex, m); return m; }
+// ---- BUILD (once: the data, the jointed body, the clips and the smooth body in)
+function bjpBuild() {
+  const B = BJS.blk, C = BJS.cos, g = BJP.group = new THREE.Group(); g.name = 'beetlejuice: the company'; g.rotation.y = Math.PI; g.visible = false; g.userData.noCollide = true;   // (the stage frame: x and z the hall's negated)
+  BJP.bodies = Object.fromEntries(Object.entries(C.bodies || {}).map(([k, v]) => ['bj-' + k, v]));
+  for (const a of B.actors) {
+    const P = { id: 'bj-' + a.id, key: a.id, name: a.name, color: a.color || '#888', principal: !!a.principal, look: null };
+    const o = new THREE.Group(); o.name = 'beetlejuice: ' + a.name; o.userData.rig = true; o.userData.actor = P.id; o.visible = false;
+    const body = rigBody(P); body.name = 'body'; o.add(body); o.userData.body = body; P.obj = o;
+    const bd = C.bodies && C.bodies[a.id]; if (bd && Array.isArray(bd.build)) body.scale.set(+bd.build[0] || 1, +bd.build[1] || 1, +bd.build[0] || 1);
+    P.c = bjpCompile(a.path);
+    // her looks and when she changes into each: off stage at the last exit before it (within 5 min), else at its own time
+    const plot = ((C.plot && C.plot[a.id]) || []).map(e => ({ S: bjpT(e.from, e.at), id: e.costume })).filter(e => Number.isFinite(e.S)).sort((x, y) => x.S - y.S);
+    let prev = -Infinity; P.plot = plot.map((e, k) => { let T = k === 0 ? -Infinity : e.S; if (k) { let best = null; for (const s of P.c.spans) if (s[0] <= e.S && s[1] > Math.max(prev, e.S - 300)) best = s; if (best) T = Math.max(best[0], prev + 1e-3); } prev = T; return { T, id: e.id }; });
+    g.add(o); BJP.people.push(P); BJP.byId.set(a.id, P);
+  }
+  BJS.group.add(g);
+  BJP.built = true; BJP.why = 'dressing';
+  // THE WARM-UP: every look of every body skinned in idle time, the programs compiled off the frame — then shown
+  BJP.Q = []; for (const P of BJP.people) for (const e of P.plot) BJP.Q.push([P, e.id]);   // (skinned one a frame by bjpWarmStep, from the frame's tick: an idle callback starved under steady drawing)
+  console.info(`beetlejuice: the company — ${BJP.people.length} people, ${BJP.people.reduce((n, P) => n + P.c.P.length, 0)} waypoints, ${new Set(BJP.people.flatMap(P => P.plot.map(e => e.id))).size} looks`);
+}
+function bjpDress(P, T) {
+  const B = P.obj.userData.body, R = B.userData.parts; let id = null; for (const e of P.plot) { if (e.T <= T) id = e.id; else break; }
+  if (id === P.look) return; P.look = id; const k = id ? bjpLook(id) : null;
+  for (const d of RIG.parts) { const m = R[d.name]; m.geometry = k ? k.geo[d.name] : d.geo; }
+  for (const s of COS_SLOTS) { const m = B.userData.pieces[s], gg = k && k.pieces[s]; m.geometry = gg || cosEmpty(); m.visible = false; }
+  cosSkin(P, B, R, k, bjpMat());
+}
+// THE WARM-UP: one look of one body skinned per frame (a smooth body is ~15–100 ms), then everyone dressed and the programs compiled
+function bjpWarmStep() {
+  const Q = BJP.Q; if (!Q || BJP.warm) return;
+  const t0 = performance.now();
+  while (Q.length && performance.now() - t0 < 12) { const [P, id] = Q.shift(); try { const k = bjpLook(id); if (k) cosSkinGeo(k, SMOOTH.d ? smoothShape(P, k) : null); } catch (e) { (BJP.errs || (BJP.errs = [])).push(`${P.key} ${id}: ${e.message || e}`); console.warn('beetlejuice: a look —', P.key, id, e); } }
+  if (Q.length) return;
+  BJP.warm = 'compiling'; BJP.people.forEach(P => bjpDress(P, BJS.T)); bjpTick(BJS.T, true); t2Warm().then(() => { BJP.warm = 'done'; BJP.why = 'ready'; BJS.dirty = true; requestRender(); });
+}
+// singing and speaking → a mouth's opening; the leads of a number sing, the whole company in a company number
+function bjpMouth(P, T, p) {
+  const it = bjItemAt(T); if (!it) return 0;
+  const N = BJS.blk.numbers && BJS.blk.numbers[it.id], who = BJP_SING[it.id] || (N ? 'lead' : null);
+  if (who && who !== 'none' && (who === 'all' || (N && N.lead.includes(P.key)))) {
+    const bpm = (N && N.bpm) || 120, b = (T - it.from) * bpm / 60, p16 = ((b % 16) + 16) % 16; if (p16 >= 14.5) return 0; if (p16 >= 13) return 0.62;
+    const e = Math.floor(b * 2), ph = b * 2 - e; return (lifeHash(it.id.length * 7 + P.key.length, e) < 0.1 ? 0.05 : 0.4 + 0.5 * lifeHash(e, 11)) * Math.pow(Math.sin(Math.PI * ph), 0.6);
+  }
+  const w = p.wp; if (w && w.do === 'talk' && T >= w.T && T < w.leave) { const t = T - w.T, sy = t * 4.4, e = Math.floor(sy), h = lifeHash(Math.floor(w.T * 10), e); return (h < 0.15 ? 0.06 : 0.3 + 0.45 * lifeHash(e, 7)) * Math.pow(Math.sin(Math.PI * (sy - e)), 0.7) * (((t / 2.6) % 1) < 0.82 ? 1 : 0); }
+  return 0;
+}
+// ---- EACH FRAME (seen): everyone posed at T; the follow spots' targets
+function bjpTick(T, force) {
+  if (!BJP.req) return false;
+  if (!BJP.built) {
+    if (!RIG.parts || !LIFE.C) { t2pNeeds(); return false; }
+    if (SMOOTH.on && !SMOOTH.d) { smoothLoad(); return false; }
+    try { bjpBuild(); } catch (e) { BJP.why = 'could not build: ' + (e.message || e); BJP.req = false; console.warn('beetlejuice: the company —', e); return false; }
+  }
+  if (!BJP.warm) return false;
+  if (T === BJP.T && !force) return false;
+  const t0 = performance.now(); BJP.T = T;
+  const it = bjItemAt(T), N = it && BJS.blk.numbers && BJS.blk.numbers[it.id], fol = [];
+  const all = BJP.people.map(P => bjpPose(P.c, T));
+  // the passing: two bodies nearer than 0.5 m with one walking are eased apart (THEATRE 2'S COMPANY's rule)
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (!a.visible || !b.visible) continue; const wa = a.speed > 0.05 ? 1 : 0, wb = b.speed > 0.05 ? 1 : 0; if (!wa && !wb) continue;
+    let dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz); if (d >= 0.5) continue; if (d < 1e-3) { dx = Math.cos(a.yaw); dz = -Math.sin(a.yaw); d = 1; } else { dx /= d; dz /= d; }
+    const push = 0.5 - (d < 1 ? d : 0), ka = wa / (wa + wb), kb = wb / (wa + wb); a.x += dx * push * ka; a.z += dz * push * ka; b.x -= dx * push * kb; b.z -= dz * push * kb; }
+  const lit = BJL.col.value.reduce((s, c) => s + c.x + c.y + c.z, 0);
+  BJP_FILL.value = lit > 0.05 ? 0.07 + Math.min(0.13, lit * 0.012) : 0.0; BJP_RIM.value = lit > 0.05 ? 0.16 : 0.0; BJP.faceFill.value = 0.05 + BJP_FILL.value;
+  BJP.people.forEach((P, i) => {
+    const p = all[i], g = P.obj, B = g.userData.body, R = B.userData.parts;
+    g.visible = p.visible; if (!p.visible) { if (B.userData.face) B.userData.face.visible = false; return; }
+    g.position.set(p.x, p.y, p.z); g.rotation.set(0, p.yaw, 0);
+    bjpDress(P, T);
+    const open = bjpMouth(P, T, p), w = p.wp, talking = w && w.do === 'talk' && T >= w.T && T < w.leave;
+    const stand = [{ n: talking || open > 0 ? 'Idle_Talking_Loop' : 'Idle_Loop', t: T + (B.userData.seed || 0) * 7, w: 1 }];
+    const pr = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, dist: p.dist, T, turn: p.turn, turnK: p.turnK, rise: 0, carry: null, lc: { walk: 'Walk_Loop', stand, cruise: BJP_TUNE.walk } };
+    rigAnimate(pr, g);
+    if (!LIFE.on) lifeBody(pr, g, B, R, actSmooth(pr.speed / RIG_GAIT.full));
+    t2pMove(P, p, T, B);
+    const ai = t2pLast(P.c.arms, T), ae = ai >= 0 ? P.c.arms[ai] : null, ap = ai > 0 ? P.c.arms[ai - 1] : null;
+    t2pArmsBlend(P, { arms: ae ? ae.v : null, armsT: ae ? ae.T : -Infinity, prevArms: ap ? ap.v : null, rate: 1 }, T, B);
+    if (P.skinMesh) R.head.updateMatrixWorld();
+    const lk = P.look && BJS.cos.costumes[P.look];
+    if (LIFE.C) {
+      lifeFace(B, R, B.userData.seed || 0, T, open, null, p.speed > 0.3, BJP.faceFill, lk && lk.hair ? LFC.set(lk.hair) : null);
+      if (B.userData.face && !B.userData.face.userData.bj) { B.userData.face.userData.bj = true; bjpFillRim(B.userData.face.material, 'face'); bjPatch(B.userData.face.material, 'face'); }
+      bjpHands(P, B, R, lk, ae ? ae.v : null);
+    }
+    if (open > 0 || talking) fol.push([P, p]);
+  });
+  // the follow spots: on the number's leads who are singing, else on whoever speaks — three at most, the principals first
+  const leads = N ? N.lead : [];
+  fol.sort((a, b) => (leads.includes(b[0].key) - leads.includes(a[0].key)) || (b[0].principal - a[0].principal));
+  BJP.followW = fol.slice(0, 3).map(([P, p]) => bjSt2W(p.x, p.y + 1.25, p.z));
+  BJP.ms = performance.now() - t0;
+  return true;
+}
+function bjpHands(P, B, R, lk, arms) {
+  if (!LIFE_HAND.on) return;
+  const m = bjpHandMat(lk ? (lk.gloves || lk.skin || '#c99a7c') : '#c99a7c');
+  let H = B.userData.hands; if (!H) { H = B.userData.hands = {}; for (const s of ['L', 'R']) { const o = new THREE.Mesh(lifeHandGeo('relaxed', s), m); o.name = 'fingers'; o.castShadow = false; R['hand_' + s].add(o); H[s] = o; } }
+  for (const s of ['L', 'R']) { const o = H[s]; o.material = m; o.geometry = lifeHandGeo(arms === 'carry' || (arms === 'glass' && s === 'R') ? 'thick' : 'relaxed', s); }
+}
+/* ---- THE CHECK: the show file and its timing; every piece where its cues put it at every cue's end and at 20 random seconds; seek
+   equals play (the set's movers stepped through frames against landed at once); the flown pieces inside their lines' travel and
+   their battens carrying them; nothing through the proscenium wall, the stage house's walls, the grid or each other (boxes, 400
+   seconds); the light plot's units on their positions, none aimed into what it hangs on; the people inside the stage, not in the
+   proscenium wall, never two in one place, posed without error. */
+function bjCheck() {
+  if (!BJ.on) { const s = `carol morsani show: PASS — not on this page (${!VW_NATIVE ? "Beetlejuice is the Van Wezel side's" : !CMB.on ? 'the back of house is not built' : '?bj=0'})`; console.info(s); return { pass: true, notLoaded: !VW_NATIVE, fails: [], lines: [s], summary: s }; }
+  if (!BJS.loaded) { const s = `carol morsani show: PASS — not loaded yet (it loads when the camera is in the hall: MIDTOWN.carolMorsani.show.load())`; console.info(s); return { pass: true, fails: [], lines: [s], summary: s }; }
+  const fails = [], lines = [], api = BJS.api, d = BJS.d, raw = BJS.raw, F = BJS.flies, line = (ok, s) => { if (!ok) fails.push(s); lines.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  const keep = { T: BJS.T, applied: BJS.applied };
+  try {
+    // 1. the show file
+    let gap = 0; for (const a of raw.acts) a.items.forEach((it, k) => { if (k && Math.abs(it.from - a.items[k - 1].to) > 1e-6) gap++; });
+    line(!gap && d.items.length === 46, `the show file: ${d.items.length} items, both acts contiguous`);
+    const tm = Math.abs(d.a1[0] - CM_TIMING.a1[0]) + Math.abs(d.a1[1] - CM_TIMING.a1[1]) + Math.abs(d.a2[0] - CM_TIMING.a2[0]) + Math.abs(d.a2[1] - CM_TIMING.a2[1]) + Math.abs(d.interval - CM_TIMING.interval) + Math.abs(d.len - CM_TIMING.perf);
+    line(tm < 1e-6, `CM_TIMING agrees with the file: Act One T ${d.a1.join('…')}, Act Two ${d.a2.join('…')}, the interval ${d.interval} s, ${d.len} s from the first GO (the timetable's ${HOUSES.cm.curtain} / ${HOUSES.cm.matinee} min, OPENINGS.cm ${JSON.stringify(OPENINGS.cm)})`);
+    // 2. every piece where its cues say: at each cue's end its k; the movers' offsets at 20 random seconds; seek equals play
+    const offOf = (name, k) => { const P = api.PIECES[name]; if (P.axis !== 'xz') return { [P.axis]: P.off * k }; const tot = Math.abs(P.off) + Math.abs(P.offZ), s = k * tot, zp = Math.min(s, Math.abs(P.offZ)); return { x: Math.sign(P.off) * Math.max(0, s - Math.abs(P.offZ)), z: Math.sign(P.offZ) * zp }; };
+    const moverAt = name => { const m = api.movers[name].position; return { x: m.x, y: m.y, z: m.z }; };
+    let bad = 0, ex = '';
+    for (const c of d.cues) { if (c.call !== 'piece') continue; const S = bjStateAt(c.T + c.secs + 0.01); if (Math.abs((S.pieces[c.args.piece] ?? -1) - c.args.k) > 1e-6) { bad++; ex = ex || `${c.args.piece} at T ${c.T}`; } }
+    line(!bad, `every set cue lands its piece at its k when its travel ends (${d.cues.filter(c => c.call === 'piece').length} cues)${ex ? ' — e.g. ' + ex : ''}`);
+    let rnd = 0x5eed1; const rand = () => { rnd ^= rnd << 13; rnd ^= rnd >>> 17; rnd ^= rnd << 5; return ((rnd >>> 0) % 1e6) / 1e6; };
+    const Ts = Array.from({ length: 20 }, () => +(d.a1[0] + rand() * (d.a2[1] - d.a1[0])).toFixed(2)).sort((a, b) => a - b);
+    let worst = 0, mism = 0, wex = '';
+    for (const T of Ts) {
+      for (let t = T - 6; t < T; t += 1 / 30 + rand() * 0.2) api.apply(bjStateAt(t));   // played up to T
+      api.apply(bjStateAt(T)); const played = Object.fromEntries(Object.keys(api.PIECES).map(n => [n, moverAt(n)]));
+      api.apply(bjStateAt(T + 400)); api.apply(bjStateAt(T)); const S = bjStateAt(T);
+      for (const n of Object.keys(api.PIECES)) { const m = moverAt(n), want = offOf(n, S.pieces[n] ?? 1), pl = played[n];
+        for (const ax of ['x', 'y', 'z']) { const e = Math.abs((want[ax] || 0) - m[ax]), e2 = Math.abs(pl[ax] - m[ax]); if (e > 1e-6) { mism++; wex = wex || `${n} at T ${T}: ${ax} ${m[ax].toFixed(3)} (cue says ${(want[ax] || 0).toFixed(3)})`; } worst = Math.max(worst, e2); } }
+    }
+    line(!mism && worst < 1e-6, `20 random seconds: every piece where its cues put it (${mism} off${wex ? ', e.g. ' + wex : ''}); seek equals play (worst ${worst.toExponential(1)} m); the stage is bjStateAt, the preview's setStateAt verbatim`);
+    // 3. the flies: each flown piece's pipes inside their lines' travel at k 0 and 1; the battens carry it after a landing
+    let fly = 0, fex = '';
+    for (const [name, f] of Object.entries(api.STAGE.flown)) for (const k of [0, 1]) { const y = bjPipe(name, k); for (const ln of f.lines) { const L = F.lines[ln - 1]; if (y < L.low - 1e-6 || y > F.spec.outMax + 1e-6) { fly++; fex = fex || `${name} line ${ln} at k ${k}: pipe ${y.toFixed(2)} (travel ${L.low}…${F.spec.outMax})`; } } }
+    for (const T of Ts.slice(0, 6)) { const S = bjStateAt(T); bjFliesSet(S, true); for (const [name, f] of Object.entries(api.STAGE.flown)) for (const ln of f.lines) if (Math.abs(F.lines[ln - 1].y - bjPipe(name, S.pieces[name] ?? 1)) > 1e-3) { fly++; fex = fex || `line ${ln} not carrying ${name} at T ${T}`; } }
+    line(!fly, `the flown pieces: ${Object.entries(api.STAGE.flown).map(([n, f]) => `${n} on ${f.lines.join(' + ')}`).join(', ')} — inside their lines' travel (1.0…26.0, under the grid at ${F.spec.grid}), their battens set to carry them${fex ? ' — ' + fex : ''}`);
+    // 4. nothing through the walls, the grid or each other: each piece's box (the hall's frame) at 400 seconds
+    const inv = BJS.invRoot, mw = new THREE.Matrix4(), base = {};
+    api.apply(bjStateAt(-1e9)); for (const n of Object.keys(api.PIECES)) api.movers[n].position.set(0, 0, 0);
+    BJS.group.updateMatrixWorld(true);
+    for (const n of [...Object.keys(api.PIECES), 'portal', 'legSR', 'legSR2']) { const b = new THREE.Box3(), parts = []; api.pieces[n].traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); const q = o.geometry.boundingBox.clone().applyMatrix4(mw.multiplyMatrices(inv, o.matrixWorld)); parts.push(q); b.union(q); } }); base[n] = b; base[n].parts = parts; }
+    const GRAVE = new Set(['hillL', 'hillR', 'graves']), inHouse = b => {   // inside the stage house, its rear stage through the back wall's opening, the bays through their openings
+      const e = 0.02; if (b.max.y > 27.5 - e) return 'the grid';
+      if (b.min.z < 2.2 && b.max.z > 1.2 && (b.min.x < -9.15 || b.max.x > 9.15 || b.max.y > 12.2)) return 'the proscenium wall';
+      if (b.max.z > 16.15 + e && !(b.min.x > -7.0 && b.max.x < 7.0 && b.max.y < 13.15 && b.max.z < 31.05)) return 'the back wall';
+      if (b.min.x < -16.75 - e && !(b.min.x > -24.25 && b.min.z > 2.8 && b.max.z < 13.3 && b.max.y < 6.6)) return 'the stage-left wall';
+      if (b.max.x > 16.75 + e && !(b.max.x < 29.2 && b.min.z > 2.8 && b.max.z < 14.5 && b.max.y < 9.0)) return 'the stage-right wall';
+      return null; };
+    let hits = 0; const hx = new Set(), pairs = new Map();
+    for (let s = 0; s < 400; s++) {
+      const T = d.a1[0] - 2 + (s + 0.5) / 400 * (d.a2[1] - d.a1[0] + 2), S = bjStateAt(T), boxes = [];
+      for (const n of Object.keys(base)) { if (S.struck[n]) continue; const k = n in api.PIECES ? (S.pieces[n] ?? 1) : 0, o = n in api.PIECES ? offOf(n, k) : {}, b = base[n].clone().translate(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0));
+        if (n === 'house' && S.dress) { /* (one dressing at a time: the box is the three's union, all 13.6 × 12.76 × 12.98) */ }
+        let w = null; if (n !== 'portal') for (const q of base[n].parts) { w = inHouse(q.clone().translate(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0))); if (w) break; }   // (each mesh's box: a hill is not its outline)
+        if (w) { hits++; if (hx.size < 6) hx.add(`${n} through ${w} at T ${T.toFixed(0)}`); }
+        boxes.push([n, b, k, new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0)]); }
+      const deep = I => !I.isEmpty() && I.max.x - I.min.x > 0.03 && I.max.y - I.min.y > 0.03 && I.max.z - I.min.z > 0.03;
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const [a, A, , oa] = boxes[i], [b, Bx, , ob] = boxes[j]; if (GRAVE.has(a) && GRAVE.has(b)) continue;
+        if (!deep(A.clone().intersect(Bx))) continue;
+        let I = null; for (const pa of base[a].parts) { const qa = pa.clone().translate(oa); for (const pb of base[b].parts) { const J = qa.clone().intersect(pb.clone().translate(ob)); if (deep(J)) { I = J; break; } } if (I) break; }   // (the pieces' own meshes' boxes: a hill's crosses are not its whole outline)
+        if (I) { hits++; const key = `${a} into ${b}`; if (!pairs.has(key)) pairs.set(key, `${key} at T ${T.toFixed(0)} (${(I.max.x - I.min.x).toFixed(2)} × ${(I.max.y - I.min.y).toFixed(2)} × ${(I.max.z - I.min.z).toFixed(2)} at x ${I.min.x.toFixed(1)}…${I.max.x.toFixed(1)}, z ${I.min.z.toFixed(1)}…${I.max.z.toFixed(1)})`); } }
+    }
+    line(!hits, `400 seconds through the evening: no piece through the proscenium wall, the stage house's walls, the grid or another piece (each mesh's box; the rear stage, the bays and the side stage through their openings)${hits ? ' — ' + hits + ': ' + [...hx, ...pairs.values()].join('; ') : ''}`);
+    // 5. the light plot: every unit mapped; none aimed into what it hangs on (a ray 0.6 m from its lens along its beam meets nothing)
+    const rc = new THREE.Raycaster(); rc.layers.enableAll(); rc.far = 0.6;
+    const solid = [], mine = o => { for (let p = o; p; p = p.parent) if (p === BJS.group) return true; return false; };   // (what a unit hangs on: the hall and its back of house, not the show's moving scenery)
+    CMH.root.traverse(o => { if (o.isMesh && o.visible && !o.userData.bj && !mine(o) && !(o.material && o.material.blending === THREE.AdditiveBlending)) solid.push(o); });
+    let aimed = 0; const aex = [];
+    for (const u of BJS.lx.rig.units) { const A = bjSt2W(u.pos[0], u.pos[1], u.pos[2]), B = bjSt2W(u.focus[0], u.focus[1], u.focus[2]), dir = B.sub(A).normalize(); rc.set(A.add(dir.clone().multiplyScalar(0.3)), dir); const h = rc.intersectObjects(solid, false)[0]; if (h) { aimed++; if (aex.length < 4) aex.push(`${u.label} into ${h.object.name}`); } }
+    const elec = BJS.lx.rig.units.filter(u => /Electric|Cyc pipe/.test(u.position)), badE = elec.filter(u => Math.abs(u.pos[1] - (BJ.trims.elec - 0.45)) > 0.2 || u.pos[1] - 0.3 < 12.76 + 0.3 - 0.01);
+    line(!aimed && !badE.length && BJS.lamps.length === BJ_NL, `the light plot: ${BJS.lx.rig.units.length} units on the hall's positions (${[...new Set(BJS.lx.rig.units.map(u => u.position))].join(', ')}), ${BJS.lamps.length} lamps; the electrics' units clear the houses' roofline by ${Math.min(...elec.map(u => u.pos[1] - 0.3 - 12.76)).toFixed(2)} m; aimed into what they hang on: ${aimed}${aex.length ? ' (' + aex.join('; ') + ')' : ''}`);
+    // 6. the people: inside the stage, never in the proscenium wall, never two in one place, posed through the show without error
+    if (BJP.built && BJP.warm === 'done') {
+      let out = 0, wall = 0, close = 0, errs = 0, nan = 0; const pex = [];
+      for (let s = 0; s < 300; s++) {
+        const T = d.a1[0] + (s + 0.5) / 300 * (d.a2[1] - d.a1[0]), ps = BJP.people.map(P => [P, bjpPose(P.c, T)]).filter(q => q[1].visible);
+        for (const [P, p] of ps) { const X = -p.x, Z = -p.z; if (Math.abs(X) > 16.75 || Z < -2.2 || Z > 16.15) { out++; if (pex.length < 5) pex.push(`${P.key} at (${X.toFixed(1)}, ${Z.toFixed(1)}) at T ${T.toFixed(0)}`); } if (Z > 1.2 && Z < 2.2 && Math.abs(X) > 9.0) { wall++; if (pex.length < 5) pex.push(`${P.key} in the proscenium wall at T ${T.toFixed(0)}`); } }
+        for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (Math.hypot(ps[i][1].x - ps[j][1].x, ps[i][1].z - ps[j][1].z) < BJP_TUNE.sep && ps[i][1].speed < 0.05 && ps[j][1].speed < 0.05) { close++; if (pex.length < 5) pex.push(`${ps[i][0].key} and ${ps[j][0].key} at T ${T.toFixed(0)}`); }
+      }
+      const vis = BJS.group.visible; BJS.group.visible = true; BJP.group.visible = true;
+      for (let T = d.a1[0]; T < d.a2[1]; T += 20) { try { bjpTick(T, true); } catch (e) { errs++; if (pex.length < 5) pex.push(`T ${T}: ${e.message}`); continue; } for (const P of BJP.people) { const g = P.obj; if (!g.visible) continue; const R = g.userData.body.userData.parts; if (!Number.isFinite(g.position.x + g.position.z + g.rotation.y) || RIG_NAMES.some(n => !Number.isFinite(R[n].quaternion.w))) nan++; } }
+      BJS.group.visible = vis;
+      line(!out && !wall && !close && !errs && !nan, `the company: ${BJP.people.length} people at 300 seconds inside the stage (${out} out), none in the proscenium wall (${wall}), never two standing within ${BJP_TUNE.sep} m (${close}); posed every 20 s through the show: ${errs} errors, ${nan} NaN${pex.length ? ' — ' + pex.join('; ') : ''}`);
+    } else lines.push(`(the company: ${BJP.why})`);
+  } finally { BJS.applied = null; BJS.dirty = true; BJP.T = NaN; bjTickStage(keep.T, true); }
+  const s = `carol morsani show: ${fails.length ? 'FAIL' : 'PASS'} — ${lines.length} lines${fails.length ? ': ' + fails.slice(0, 3).join(' · ') : ''}`;
+  (fails.length ? console.warn : console.info)(s + '\n' + lines.join('\n'));
+  return { pass: !fails.length, fails, lines, summary: s };
+}
+const BJ_API = {
+  get state() { return bjState(); }, play: () => bjPlay(), pause: () => bjPause(), stop: () => bjStop(), back: () => bjBack(), seek: T => bjSeek(T), seekP: P => bjSeekP(P), item: i => bjItem(i),
+  load: () => bjLoad(), check: () => bjCheck(), stateAt: T => bjStateAt(T), lightAt: T => BJS.lxc ? bjLightAt(T) : null, panel: on => bjPanel(true, on !== false),
+  get people() { return BJP; }, get d() { return BJS.d; }, get api() { return BJS.api; }, spec: BJS, BJ, timing: CM_TIMING,
+};
+CMH_API.show = BJ_API;
 
 /* ---------------------------------------------------------------- THE STREET
    Jack (2026-10-25): "i want to make it so you can walk outside the theaters and it is like you are on broadway and there

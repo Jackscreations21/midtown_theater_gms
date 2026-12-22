@@ -20,25 +20,39 @@
    piece goes is assets/beetlejuice-show.json `pieces` (copied below, PIECES; the check compares them). */
 (function (root) {
 'use strict';
+// (2026-12-22, the wiring into the hall — docs/carol-morsani-backstage.md: the proscenium wall is 1.0 m thick (z 1.2 ... 2.2) and
+// the first line set is at z 2.75, so the sign flies on line 1 (2.75), the show curtain on line 2 (3.0), and every set plays
+// 0.6 m further upstage (face 3.6); the attic only 0.25 (face 3.25: at 3.6 its 10 m depth would run past the stage-left bay's
+// opening, z 2.8 ... 13.3). The cloths on lines 45 and 47 fly out to their pipes' top (26.0: bottoms 14.4 over the deck, clear of
+// the houses' 12.76 roofline); the rear stage's black on line 52 (15.5), 13.2 tall so its bottom flown out (12.8) clears the
+// house wagon passing under it; the masking legs stage right on lines 24 (8.5) and 4 (3.5); the bedroom parks 5.25 upstage
+// (face 8.85) so the leg stands clear of both lanes. The three flown sets each fly in a band of the stage's depth of their own
+// — the roof 3.6 ... 6.65, the Netherworld (1.6 m deep now) 6.7 ... 8.3, the exterior 8.4 ... 10.86 — since two stored out over
+// the same strip would stand in each other; the sign hangs 5.1 m under line 1's pipe (the house curtain's line: its pipe goes
+// no lower than 13.02).)
 var PIECES = {   // axis, offset at k = 1 (m), the downstage face (z) it plays at
   sign:        { axis: 'y', off: 9.0 },
   showCurtain: { axis: 'y', off: 12.6 },
-  backdrop:    { axis: 'y', off: 12.6 },
-  sky:         { axis: 'y', off: 12.6 },
-  hillL:       { axis: 'x', off: -9.5 },
-  hillR:       { axis: 'x', off: 9.5 },
+  backdrop:    { axis: 'y', off: 14.35 },
+  sky:         { axis: 'y', off: 14.35 },
+  hillL:       { axis: 'x', off: -7.6 },
+  hillR:       { axis: 'x', off: 7.6 },
   graves:      { axis: 'x', off: 9.5 },
-  house:       { axis: 'z', off: 14.0, face: 3.0 },
-  exterior:    { axis: 'y', off: 13.2, face: 3.0 },
-  attic:       { axis: 'x', off: -17.53, face: 3.0 },
-  closet:      { axis: 'x', off: 13.81, face: 3.0 },
-  bedroom:     { axis: 'xz', off: 13.61, offZ: 5.1, face: 3.0 },
-  roof:        { axis: 'y', off: 13.2, face: 3.0 },
-  netherworld: { axis: 'y', off: 13.2, face: 3.0 },
-  usBlack:     { axis: 'y', off: 13.0 },
+  house:       { axis: 'z', off: 14.0, face: 3.6 },
+  exterior:    { axis: 'y', off: 13.2, face: 8.4 },
+  attic:       { axis: 'x', off: -17.53, face: 3.25 },
+  closet:      { axis: 'x', off: 13.81, face: 3.6 },
+  bedroom:     { axis: 'xz', off: 13.61, offZ: 5.25, face: 3.6 },
+  roof:        { axis: 'y', off: 13.2, face: 3.6 },
+  netherworld: { axis: 'y', off: 13.2, face: 6.7 },
+  usBlack:     { axis: 'y', off: 12.78 },
 };
 var STAGE = { opening: { x: [-9.15, 9.15], top: 12.2, z: 1.2 }, deck: { x: [-17.0, 17.0], z: [-2.2, 16.2] },
-  portal: { w: 13.6, h: 9.2, z0: 0.55, z1: 1.1 }, lines: { sign: 1.6, showCurtain: 2.0, setFace: 3.0, sky: 13.0, backdrop: 13.6 } };
+  portal: { w: 13.6, h: 9.2, z0: 0.55, z1: 1.1 }, lines: { sign: 2.75, showCurtain: 3.0, setFace: 3.6, sky: 13.75, backdrop: 14.25, usBlack: 15.5, legSR: 8.5, legSR2: 3.5 },
+  // the hall's line sets each flown piece rides (docs/carol-morsani-backstage.md: line n at z 2.75 + 0.25 (n - 1)); a flown set on
+  // two in tandem; `pipe`: the pipe's height over the piece's own top at k 0 (its pick-up)
+  flown: { sign: { lines: [1], pipe: 5.1 }, showCurtain: { lines: [2], pipe: 0.03 }, backdrop: { lines: [47], pipe: 0.02 }, sky: { lines: [45], pipe: 0.02 },
+    roof: { lines: [6, 14], pipe: 0.5 }, exterior: { lines: [25, 33], pipe: 0.5 }, netherworld: { lines: [17, 23], pipe: 0.5 }, usBlack: { lines: [52], pipe: 0.0 } } };
 
 function build(THREE, opts) {
   opts = opts || {};
@@ -113,25 +127,29 @@ function build(THREE, opts) {
     portal.userData.neon = neonMat;
   })();
 
-  /* ---------------------------------------------------------------- THE MASKING LEG stage right (z 7.85, between the closet's lane
-     and the bedroom's): black velour in folds, hiding the parked bedroom from the centre seats */
+  /* ---------------------------------------------------------------- THE MASKING LEG stage right (line 24, z 8.5, between the closet's
+     lane and the bedroom's): black velour in folds, hiding the parked bedroom from the centre seats */
   (function () {
     var p = piece('legSR');
     var geo = new THREE.PlaneGeometry(3.0, 12.4, 40, 1), pos = geo.attributes.position;
-    for (var i = 0; i < pos.count; i++) pos.setZ(i, 0.07 * Math.sin(pos.getX(i) * 9.0));
+    for (var i = 0; i < pos.count; i++) pos.setZ(i, 0.06 * Math.sin(pos.getX(i) * 9.0));
     geo.computeVertexNormals();
     var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 1, side: THREE.DoubleSide }));
-    m.position.set(8.35, 6.2, 7.85); p.add(m);
+    m.position.set(8.35, 6.2 + 0.02, STAGE.lines.legSR); p.add(m);
+    // (2026-12-22, the wiring) a second leg stage right on line 4 (z 3.5, just downstage of the closet's lane): from the front rows
+    // the parked closet showed past the show portal's edge
+    var p2 = piece('legSR2'), m2 = new THREE.Mesh(geo, m.material); m2.scale.x = 1.15; m2.position.set(8.25, 6.2 + 0.02, STAGE.lines.legSR2); p2.add(m2);   // (6.53 ... 9.98: wider, the bedroom's side wall showed past its edge)
   })();
 
-  /* the rear stage's black: across the opening the house wagon parks through (z 16.1), flown out while it travels or plays */
+  /* the rear stage's black (line 52, z 15.5): across the back wall's opening the house wagon parks through, flown out while it
+     travels or plays; 13.2 m tall (the opening is 13.15) so that flown out to the pipe's top its bottom (12.8) clears the house */
   (function () {
     var p = piece('usBlack');
-    var geo = new THREE.PlaneGeometry(15.0, 13.4, 60, 1), pos = geo.attributes.position;
-    for (var i = 0; i < pos.count; i++) pos.setZ(i, 0.08 * Math.sin(pos.getX(i) * 7.0));
+    var geo = new THREE.PlaneGeometry(15.0, 13.2, 60, 1), pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) pos.setZ(i, 0.06 * Math.sin(pos.getX(i) * 7.0));
     geo.computeVertexNormals();
     var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 1, side: THREE.DoubleSide }));
-    m.position.set(0, 6.7, 16.1); p.add(m);
+    m.position.set(0, 6.6 + 0.02, STAGE.lines.usBlack); p.add(m);
   })();
 
   /* ---------------------------------------------------------------- THE SHOW CURTAIN: purple-blue cloth, black scrollwork */
@@ -242,8 +260,8 @@ function build(THREE, opts) {
       front.position.set(s * 4.9, 0, 6.2); p.add(front);
       for (var i = 0; i < 5; i++) { var c = cross(0.9 + rnd() * 0.7, stonePaint ? std(0x2a2d36, 0.85) : black); c.position.set(s * (2.6 + i * 1.05), 0.8 + 1.2 * Math.sin(i * 0.9) * 0.5, 6.0 - 0.1 * i); c.rotation.z = (rnd() - 0.5) * 0.5; c.rotation.y = (rnd() - 0.5) * 0.6; p.add(c); }
       for (var j = 0; j < 4; j++) { var hst = headstone(0.6 + rnd() * 0.3, 0.8 + rnd() * 0.5, new THREE.MeshStandardMaterial({ map: stonePaint, roughness: 0.9 })); hst.position.set(s * (3.0 + j * 1.2), 0, 5.2 + rnd() * 0.6); hst.rotation.z = (rnd() - 0.5) * 0.25; hst.rotation.y = Math.PI + (rnd() - 0.5) * 0.4; p.add(hst); }
-      var mz = mausoleum(new THREE.MeshStandardMaterial({ map: stonePaint, roughness: 0.85 }), std(0x101014, 0.9)); mz.position.set(s * 7.6, 0, 8.0); mz.rotation.y = Math.PI - s * 0.25; p.add(mz);
-      if (s > 0) { var t = tree(std(0x050506, 0.95)); t.position.set(5.6, 1.6, 9.0); t.scale.setScalar(1.35); p.add(t); }
+      var mz = mausoleum(new THREE.MeshStandardMaterial({ map: stonePaint, roughness: 0.85 }), std(0x101014, 0.9)); mz.position.set(s * 7.4, 0, 7.2); mz.rotation.y = Math.PI - s * 0.25; p.add(mz);
+      if (s > 0) { var t = tree(std(0x050506, 0.95)); t.position.set(3.8, 1.6, 9.9); t.scale.setScalar(1.2); p.add(t); }   // (the wiring: clear of the leg on line 24 and, parked, of the stage-right wall)
     });
     var gv = piece('graves');
     var mound = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: hillPaint, roughness: 1, color: 0x6a6070 }));
@@ -325,22 +343,24 @@ function build(THREE, opts) {
   })();
 
   /* ---------------------------------------------------------------- THE NETHERWORLD (RULINGS BV, DD): nested blue trapezoid
-     frames receding upstage, tilted, bright-edged, over black; 4.34 m deep (DD's second ask) */
+     frames receding upstage, tilted, bright-edged, over black. (2026-12-22, the wiring: Carol Morsani's fly space over the acting
+     area holds three flown sets, and the roof, the exterior and the Netherworld cannot all be stored out over the same strip of
+     stage — so each flies in a band of its own: the roof 3.6 ... 6.65, the Netherworld 6.7 ... 8.3, the exterior 8.4 ... 10.86.
+     The frames are 1.6 m deep instead of DD's 4.34, the black behind them and the floor under them dropped: the stage is black
+     there, the rear stage's black in.) */
   var nwMats = [];
   (function () {
-    var p = piece('netherworld');
-    var back = new THREE.Mesh(new THREE.PlaneGeometry(16, 11), std(0x000000, 1)); back.rotation.y = Math.PI; back.position.set(0, 5.5, STAGE.lines.setFace + 4.6); p.add(back);
+    var p = piece('netherworld'), F = PIECES.netherworld.face;
     var n = 5;
     for (var i = 0; i < n; i++) {
-      var u = i / (n - 1), z = STAGE.lines.setFace + 0.2 + u * 4.14, sc = 1 - 0.62 * u, tilt = (i % 2 ? 1 : -1) * 0.06 * (1 - u);
+      var u = i / (n - 1), z = F + 0.2 + u * 1.4, sc = 1 - 0.55 * u, tilt = (i % 2 ? 1 : -1) * 0.06 * (1 - u);
       var w0 = 12.6 * sc, w1 = 10.4 * sc, h = 8.6 * sc, y0 = 0.15 + u * 0.9;
       var m = new THREE.MeshStandardMaterial({ color: 0x0a1a40, emissive: 0x2a6bff, emissiveIntensity: 1.2, roughness: 0.4 }); nwMats.push(m);
-      var pts = [[-w0 / 2, y0, z], [-w1 / 2, y0 + h, z], [w1 / 2, y0 + h + tilt * 10, z], [w0 / 2, y0 + tilt * 10, z]];
-      var t = tube(pts, 0.075 + 0.04 * (1 - u), m, false); p.add(t);
+      var pts = [[-w0 / 2, y0, z], [-w1 / 2, y0 + h, z], [w1 / 2, y0 + h + tilt * 10, z], [w0 / 2, y0, z]];   // (the tilt in the head only: a leg tilted down ran 0.45 m under the deck)
+      var tt = tube(pts, 0.075 + 0.04 * (1 - u), m, false); p.add(tt);
     }
     var chev = new THREE.MeshStandardMaterial({ color: 0x0a1a40, emissive: 0x7aa8ff, emissiveIntensity: 1.4 }); nwMats.push(chev);
-    p.add(tube([[-1.6, 3.4, STAGE.lines.setFace + 4.4], [0, 4.4, STAGE.lines.setFace + 4.4], [1.6, 3.4, STAGE.lines.setFace + 4.4]], 0.06, chev, false));
-    var fl = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.08, 4.4), std(0x05060a, 0.3, { metalness: 0.2 })); fl.position.set(0, 0.04, STAGE.lines.setFace + 2.2); p.add(fl);
+    p.add(tube([[-1.6, 3.4, F + 1.5], [0, 4.4, F + 1.5], [1.6, 3.4, F + 1.5]], 0.06, chev, false));
   })();
 
   /* ---------------------------------------------------------------- THE MODELS (Jack's, shrunk; tools/beetlejuice-optimise.py).
@@ -402,7 +422,7 @@ function build(THREE, opts) {
     var P = S.pieces || {};
     Object.keys(PIECES).forEach(function (n) { if (n in P) offset(n, P[n]); });
     if (S.dress && S.dress !== cur.dress) { Object.keys(dressings).forEach(function (d) { dressings[d].visible = d === S.dress; }); cur.dress = S.dress; }
-    if (S.portal) { var nm = portal.userData.neon; nm.emissive.set(S.portal.col || nm.emissive.getStyle()); nm.emissiveIntensity = 2.2 * (S.portal.lvl || 0); }
+    if (S.portal) { var nm = portal.userData.neon; nm.emissive.set(S.portal.col || nm.emissive.getStyle()); nm.emissiveIntensity = 1.4 * (S.portal.lvl || 0); }
     if ('signCol' in S) signMats.forEach(function (m) { if (S.signCol) { m.emissive.set(S.signCol); m.emissiveIntensity = 2.1; } else { m.emissive.set(0xffffff); m.emissiveIntensity = 0.9; } });
     if (S.signDark) signMats.forEach(function (m) { m.emissiveIntensity = 0.05; });   // RULING CU: dark as it flies
     if ('neon' in S) nwMats.forEach(function (m, i) { m.emissiveIntensity = (S.neon == null ? 1 : S.neon) * (i === nwMats.length - 1 ? 1.4 : 1.2); });

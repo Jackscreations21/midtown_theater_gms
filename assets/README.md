@@ -34,7 +34,10 @@ from Poly Haven and four maps already in `understudy/textures/`, plus drawn ones
 and licence is in **`street/CREDITS.md`**. The lettering on it is drawn by the page: text only, no logo or artwork of any
 real production.
 
-## Beetlejuice, prepared for Carol Morsani Hall (2026-12-21, branch `beetlejuice-prep`: not wired into the page yet)
+## Beetlejuice in Carol Morsani Hall (prepared 2026-12-21; wired into the page 2026-12-22: THE FOURTH HOUSE: BEETLEJUICE)
+
+Nothing new was downloaded for the wiring: the hall's fixtures, the deck, the blinders and the costume pieces (stripes, veil, tiara,
+hats, wild hair) are built in code; Jack's recording (`audio/local/bj-*`) stays local only and is never committed.
 
 Carried over from the Palace's Beetlejuice (gms-theater); `docs/beetlejuice-production.md` is the manual, `beetlejuice/CREDITS.md`
 the credits.
