@@ -46165,11 +46165,11 @@ function wsHull(P) {
 // light: never blowing anything out); in the scene from the first frame (a light added later recompiles every lit material:
 // TRAPS), dark until you take hold of something, faded in and out on the frame's dt.
 const wsFill = new THREE.PointLight(0xfff0dc, 0, 6.5, 2); wsFill.name = 'stagecraft: the work light on what you handle'; wsFill.userData.noCollide = true; scene.add(wsFill);
-WS.fillK = [6, 14];                                             // candela: carried, pushed (tuned by eye on the pictures)
+WS.fillK = [10, 24];                                            // candela: carried, pushed (tuned by eye on the pictures: a wagon's face reads, nothing white)
 function wsFillTick(dt) {
   const P = WS.held, want = P ? (P.kind === 'push' ? WS.fillK[1] : WS.fillK[0]) : 0;
   if (P) { camera.getWorldDirection(wsV2); wsFill.position.copy(camera.position).addScaledVector(wsV2, 0.25); wsFill.position.y += 0.35; }   // (over your shoulder: it lights the faces you see)
-  const k = wsFill.intensity + Math.sign(want - wsFill.intensity) * Math.min(Math.abs(want - wsFill.intensity), dt * 8);
+  let k = wsFill.intensity + (want - wsFill.intensity) * Math.min(1, dt * 5); if (Math.abs(k - want) < 0.02) k = want;   // (eased: ~0.5 s)
   if (k !== wsFill.intensity) { wsFill.intensity = k; requestRender(); }
 }
 // a prop in a performer's hands during the show is not yours: who has it (or null)
