@@ -3560,6 +3560,19 @@ include the place a failure would show — the corridor behind the house, not on
   `userData.noCollide`.
 
 
+## From Beetlejuice's wings and sound (2026-12-21, `beetlejuice-wings`)
+
+- **A media element's `src` reads back ABSOLUTE.** Comparing `A.src !== f.url` with a relative URL is always true, so the
+  recording was re-set every frame: 2,000 range requests a minute and no sound after a seek. Keep the URL absolute
+  (`new URL(path, location.href).href`); Blob URLs were absolute already, which hid it.
+- **python's `http.server` answers no byte ranges.** A media element streams from it but cannot seek; Pages can. Ask with one HEAD
+  (`accept-ranges: bytes`) and read the file into a Blob only where ranges are missing, and only when the show needs it.
+- **A fly line's top is the pipe, not the cloth.** Storing a flown set "higher" ran three pipes past 26.0 (the check's travel row);
+  each piece's highest store is 26 − its own height − its pick-up, not one number for all.
+- **A border hides only what passes under it.** Rays that pass under a downstage border climb steeply and go over the top of the
+  next one: the border's height and its distance from the next have to be worked from the front row's eye, not set by eye.
+- **"Off" is not "out of sight".** An off-point one metre behind a door of a cutaway set is in full view of the side stalls; only
+  the sight-line check (`carolMorsani.show.check()` rows 9 and 10) can tell where a body may be taken away.
 ## From the load-out (2026-12-22; Jack: "make an animation for fully taking everything for the understudy")
 
 - A steel column of the store's portal frame stood in the middle of the dock door: every big piece's way was blocked. Skip a

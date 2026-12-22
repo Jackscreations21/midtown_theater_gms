@@ -33911,7 +33911,7 @@ const SIDES = {
   name: { midtown: 'Midtown', vw: 'the Van Wezel' }, houses: { midtown: ['h1', 't2'], vw: ['vw'] }, home: { midtown: 'v-back', vw: 'v-vanwezel', h1: 'v-back', t2: 'v-house2' },
   commit: 1.2, walkHold: 3, waitCap: 45, offerFor: 25,
   // what each side must never fetch (the other side's production), and what Theatre 2's own company legitimately does
-  forbid: { midtown: [/\/assets\/understudy\//, /\/assets\/audio\/understudy\//, /\/assets\/understudy-[a-z-]+\.json/], vw: [/\/assets\/archive\/hamilton\//, /hamilton-soundtrack/] },
+  forbid: { midtown: [/\/assets\/understudy\//, /\/assets\/audio\/understudy\//, /\/assets\/audio\/beetlejuice\//, /\/assets\/audio\/local\/bj-/, /\/assets\/understudy-[a-z-]+\.json/], vw: [/\/assets\/archive\/hamilton\//, /hamilton-soundtrack/] },
   // SHARED, not the Understudy's production though they live in its folder (J12): the one smooth body every production's people
   // wear (THE SMOOTH BODY: house 1's company and crowd, Theatre 2's) and the recorded movement clips (THE PEOPLE, LIFELIKE: Theatre
   // 2's company, the audiences), and the CC0 texture library (assets/understudy/textures/: The Heist's set takes its parquet, cherry,
@@ -40485,9 +40485,9 @@ CMH_API.audience = Object.assign(mdaApi('cm'), {
    lightAt(T), people, d, api, spec }. */
 const CM_TIMING = { preset: 33, a1: [35, 4269], hold: 4280, a2: [4292, 8100], interval: 900, after: 15, perf: 8942 };   // T and seconds, read from assets/beetlejuice-show.json (bjCheck compares them with the file)
 const BJ = { on: !!(CMB.on && VW_NATIVE && !/[?&]bj=0\b/.test(location.search)), base: 'assets/beetlejuice/', name: 'Beetlejuice',
-  url: { show: 'assets/beetlejuice-show.json', lighting: 'assets/beetlejuice-lighting.json', blocking: 'assets/beetlejuice-blocking.json', costumes: 'assets/beetlejuice-costumes.json', scenery: 'assets/beetlejuice/scenery.js', audio: 'assets/audio/local/' },
+  url: { show: 'assets/beetlejuice-show.json', lighting: 'assets/beetlejuice-lighting.json', blocking: 'assets/beetlejuice-blocking.json', costumes: 'assets/beetlejuice-costumes.json', scenery: 'assets/beetlejuice/scenery.js', audio: 'assets/audio/local/', game: 'assets/audio/beetlejuice/' },
   load: { after: 2.0, dwell: 0.4 },
-  trims: { elec: 13.85, out: 26.0, struck: [1, 2, 4, 5, 15, 16, 28, 29, 41, 42, 49, 53], elecLines: [3, 35, 39, 41], elecOut: [13, 26], legs: [4, 24] },
+  trims: { elec: 16.2, out: 26.0, struck: [1, 2, 4, 5, 15, 16, 28, 29, 41, 42, 49, 53], elecLines: [3, 35, 39, 41], elecOut: [13, 26], legs: [] },
   scenes: [['Graveyard', 300], ['The Maitlands\' house', 800], ['The attic', 2100], ['The closet', 2600], ['The bedroom', 3200], ['The roof', 3450], ['The dinner party', 4100], ['Act Two: the exterior', 4400], ['Beetlejuice\'s house', 4700], ['The attic again', 5300], ['The Netherworld', 6250], ['The wedding', 7100], ['Curtain call', 8050]] };
 const BJS = { raw: null, lx: null, blk: null, cos: null, d: null, loaded: false, loading: null, api: null, err: '', why: 'not loaded', steps: {}, loadMs: 0, since: 0, dwell: 0,
   mode: 'dark', manual: false, P: -60, T: CM_TIMING.preset, applied: null, dirty: true, visible: false, group: null, flies: null, tops: {}, el: null, btn: null, uiAt: 0, panelHidden: false, inside: null, ms: 0, msMax: 0, house: 1, hallMats: null };
@@ -40751,10 +40751,68 @@ function bjFixturesBuild() {
   };
   if (F) { hangOn(35, [41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56, 57, 58, 112, 114, 116, 118]); hangOn(41, [71, 72, 73, 74, 75, 76, 77, 78]); }
   const parts = [];
-  for (const sx of [-1, 1]) { const pole = new THREE.CylinderGeometry(0.03, 0.03, 6.0, 8); pole.translate(sx * 8.3, 3.0, 2.65); parts.push(pole.toNonIndexed()); const base = new THREE.CylinderGeometry(0.28, 0.3, 0.04, 16); base.translate(sx * 8.3, 0.02, 2.65); parts.push(base.toNonIndexed()); }
+  for (const sx of [-1, 1]) { const pole = new THREE.CylinderGeometry(0.03, 0.03, 6.0, 8); pole.translate(sx * 9.3, 3.0, 2.85); parts.push(pole.toNonIndexed()); const base = new THREE.CylinderGeometry(0.28, 0.3, 0.04, 16); base.translate(sx * 9.3, 0.02, 2.85); parts.push(base.toNonIndexed()); }
   for (const ch of [21, 22, 23, 24, 25, 26, 27, 28, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 101, 102, 103, 104]) { const u = X.units.get(ch); if (u) parts.push(aim(new THREE.Vector3(-u.pos[0], u.pos[1], -u.pos[2]), new THREE.Vector3(-u.focus[0], u.focus[1], -u.focus[2]), 0.5, 0.15)); }
   const truss = new THREE.BoxGeometry(24, 0.4, 0.4); truss.translate(0, 21.5, -12.3); parts.push(truss.toNonIndexed());
   BJS.group.add(merge(parts, 'beetlejuice: booms and FOH bridge'));
+}
+/* ---- THE WINGS' MASKING (2026-12-21, Jack: "add wings to the stage"). The legs (nine pairs) and the two traveller borders stand
+   in where the set's pieces travel and park; each is out (a leg flown to the pipe's top, a traveller tracked open to the walls)
+   exactly while a piece's own meshes would meet it, plus the time it takes to get out of the way before and back after — worked
+   out once from the set plot (bjMaskCompile: every second of the evening), so where a leg is at T is a pure function of T. */
+const BJ_MASK = { step: 1.0, leg: { pipe: 12.24, out: 25.0, lead: 5.5 }, border: { lead: 3.5 } };
+function bjOffOf(name, k) { const P = BJS.api.PIECES[name]; if (P.axis !== 'xz') return { [P.axis]: P.off * k }; const tot = Math.abs(P.off) + Math.abs(P.offZ), s = k * tot, zp = Math.min(s, Math.abs(P.offZ)); return { x: Math.sign(P.off) * Math.max(0, s - Math.abs(P.offZ)), z: Math.sign(P.offZ) * zp }; }
+// every piece's meshes' boxes (the hall's frame) with each at rest (k 0, the masking in) — cached
+function bjBase() {
+  if (BJS.base) return BJS.base;
+  const api = BJS.api, inv = BJS.invRoot, mw = new THREE.Matrix4(), base = {};
+  api.apply(bjStateAt(-1e9)); for (const n of Object.keys(api.PIECES)) api.movers[n].position.set(0, 0, 0);
+  for (const L of api.masking.legs) for (const g of L.sides) g.position.set(0, 0, 0); for (const B of api.masking.borders) for (const h of B.halves) h.position.set(0, 0, 0);
+  BJS.group.updateMatrixWorld(true);
+  const take = (name, obj) => { const b = new THREE.Box3(), parts = []; obj.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); const q = o.geometry.boundingBox.clone().applyMatrix4(mw.multiplyMatrices(inv, o.matrixWorld)); parts.push(q); b.union(q); } }); b.parts = parts; base[name] = b; };
+  for (const n of [...Object.keys(api.PIECES), 'portal', 'returns']) take(n, api.pieces[n]);
+  for (const L of api.masking.legs) { take('leg' + L.line + 'L', L.sides[0]); take('leg' + L.line + 'R', L.sides[1]); }
+  for (const B of api.masking.borders) { take('border' + B.line + 'L', B.halves[0]); take('border' + B.line + 'R', B.halves[1]); }
+  BJS.applied = null; BJS.dirty = true;
+  return (BJS.base = base);
+}
+const bjDeep = I => !I.isEmpty() && I.max.x - I.min.x > 0.03 && I.max.y - I.min.y > 0.03 && I.max.z - I.min.z > 0.03;
+function bjMeet(A, oa, B, ob) {   // two pieces' meshes meet (their union boxes first)
+  if (!bjDeep(A.clone().translate(oa).intersect(B.clone().translate(ob)))) return false;
+  for (const pa of A.parts) { const qa = pa.clone().translate(oa); for (const pb of B.parts) if (bjDeep(qa.clone().intersect(pb.clone().translate(ob)))) return true; }
+  return false;
+}
+function bjMaskCompile() {
+  const t0 = performance.now(), api = BJS.api, d = BJS.d, base = bjBase(), Z = new THREE.Vector3(), names = Object.keys(api.PIECES), items = [];
+  api.masking.legs.forEach((L, i) => [0, 1].forEach(side => items.push({ kind: 'leg', i, side, line: L.line, keys: ['leg' + L.line + 'LR'[side]], iv: [] })));
+  api.masking.borders.forEach((B, i) => { if (B.travel) items.push({ kind: 'border', i, line: B.line, keys: ['border' + B.line + 'L', 'border' + B.line + 'R'], iv: [] }); });
+  const open = new Map();
+  for (let T = CM_TIMING.preset; T <= d.a2[1] + 60; T += BJ_MASK.step) {   // (the house open sits at the preset)
+    const S = bjStateAt(T), at = names.filter(n => !S.struck[n]).map(n => { const o = bjOffOf(n, S.pieces[n] ?? 1); return [n, new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0)]; });
+    for (const it of items) {
+      const hit = at.some(([n, o]) => it.keys.some(k => bjMeet(base[n], o, base[k], Z)));
+      if (hit && !open.has(it)) open.set(it, T - BJ_MASK.step); else if (!hit && open.has(it)) { it.iv.push([open.get(it), T]); open.delete(it); }
+    }
+  }
+  for (const [it, a] of open) it.iv.push([a, Infinity]);
+  for (const it of items) { const lead = it.kind === 'leg' ? BJ_MASK.leg.lead : BJ_MASK.border.lead, m = []; for (const v of it.iv) { if (m.length && v[0] - lead <= m[m.length - 1][1] + lead) m[m.length - 1][1] = Math.max(m[m.length - 1][1], v[1]); else m.push(v.slice()); } it.iv = m; }
+  BJS.mask = items; BJS.maskMs = performance.now() - t0;
+  return items;
+}
+// how far out an item is at T (0 in … 1 out), eased over its lead before and after each interval it must be out for
+function bjMaskU(it, T) {
+  const lead = it.kind === 'leg' ? BJ_MASK.leg.lead : BJ_MASK.border.lead; let u = 0;
+  for (const [a, b] of it.iv) { if (T < a - lead || T > b + lead) continue; u = Math.max(u, T < a ? (T - a + lead) / lead : T > b ? (b + lead - T) / lead : 1); }
+  return bjEase(u);
+}
+function bjMaskApply(T, force) {
+  const api = BJS.api, F = BJS.flies; if (!BJS.mask || !api) return;
+  for (const it of BJS.mask) {
+    const u = bjMaskU(it, T);
+    if (it.kind === 'leg') api.maskLeg(it.i, it.side, u * (BJ_MASK.leg.out - BJ_MASK.leg.pipe));
+    else api.maskBorder(it.i, u);
+  }
+  if (force && F) for (const B of api.masking.borders) if (typeof B.line === 'number') F.set(B.line, B.top - 0.04);   // (each border's batten inside its top hem)
 }
 /* ---- THE LAZY LOAD */
 function bjLoad() {
@@ -40780,6 +40838,7 @@ function bjLoad() {
     const box = new THREE.Box3(), inv = BJS.invRoot, mw = new THREE.Matrix4();
     for (const name of Object.keys(api.STAGE.flown)) { box.makeEmpty(); api.pieces[name].traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(mw.multiplyMatrices(inv, o.matrixWorld))); } }); BJS.tops[name] = box.isEmpty() ? 9 : box.max.y; }
     bjLampsBuild(); bjBeamsBuild(); bjBlindersBuild(); bjFixturesBuild(); step('rig');
+    bjMaskCompile(); step('masking');
     bjHang(true); bjStageMats(); if (BJS.deck) BJS.deck.visible = true; step('hang');
     BJS.applied = null; bjTickStage(BJS.T, true); g.visible = false; step('landed');
     bjpLoad();
@@ -40850,17 +40909,67 @@ function bldCmLevel() {
   if (onStage || cmhWhere(camera.position) === 'in') return 1;
   return cmbSees(camera.position).back ? 0.08 : 0;
 }
+/* THE RECORDING FROM HIS OWN DISK (2026-12-21; Jack, watching on the public site: "the music doesn't play for beetlejuice"). The
+   recording was local only, so on GitHub Pages the evening ran on a silent clock. RULING GW (Jack, 2026-12-21, "just do it how the
+   old game did it for the sound", as gms-theater's RULING BI) now commits it, in assets/audio/beetlejuice/, found first (bjProbe);
+   this folder's bj-* copies second; what follows is only the last resort, its button shown only when neither is found. The Show panel's "Choose my Beetlejuice recording (3 files)" (in the pattern of The Understudy's closing
+   songs) takes the three files from his disk — bj-act1.m4a, bj-act2.m4a, bj-preshow.mp3, or the Palace's act1.m4a, act2.m4a,
+   preshow.mp3 — in any order (matched by name, else by length against the show file), checks each length against the show file,
+   and KEEPS A COPY IN THIS BROWSER (IndexedDB, the page's own 'midtown' store, one key each: ~180 MB): one choice per browser, read
+   back at every visit before the folder is looked at. Nothing is uploaded anywhere. */
+const BJ_REC = { key: k => 'beetlejuice-rec-' + k, game: { act1: 'act1.m4a', act2: 'act2.m4a', preshow: 'preshow.mp3' }, match: { act1: /act\W*_?1(?!\d)/i, act2: /act\W*_?2(?!\d)/i, preshow: /pre\W*_?show/i },
+  label: { act1: 'Act One', act2: 'Act Two', preshow: 'the pre-show music' }, tol: 2.0, input: null, note: '', busy: false };
 async function bjProbe() {
   if (BJA.probing) return BJA.probing;
   return BJA.probing = (async () => {
     const files = BJS.d ? BJS.d.files : null; if (!files) return;
-    const names = /\.github\.io$/i.test(location.hostname) ? [] : await t2List(BJ.url.audio);
-    for (const [k, f] of Object.entries(files)) { const name = f.file.split('/').pop(), had = BJA.files.get(k); BJA.files.set(k, had && had.state !== 'absent' ? had : { file: f.file, state: names && names.includes(name) ? 'here' : 'absent', url: null, wait: null }); }
+    const ok = k => { const f = BJA.files.get(k); return !!f && f.state !== 'absent' && f.state !== 'failed'; };
+    // 1. WITH THE GAME (RULING GW): assets/audio/beetlejuice/, one HEAD each (no body). A server that answers byte ranges (GitHub
+    // Pages) is streamed by the media element from the plain URL; one that does not (python's http.server) is read whole into a
+    // Blob, as the local folder's, only once the show needs that file (bjFetch), so that seeking works
+    for (const k of Object.keys(files)) { if (ok(k)) continue; const url = new URL(BJ.url.game + BJ_REC.game[k], location.href).href;   // (absolute: the element's src is compared with it)
+      try { const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' }); if (r.ok) BJA.files.set(k, /bytes/i.test(r.headers.get('accept-ranges') || '') ? { file: url, state: 'ok', url, wait: null, from: 'game', stream: true } : { file: url, state: 'here', url: null, wait: null, from: 'game' }); } catch (e) { /* not served */ } }
+    // 2. this computer's own folder (git-ignored): bj-act1.m4a, bj-act2.m4a, bj-preshow.mp3
+    let need = Object.keys(files).filter(k => !ok(k));
+    const names = !need.length || /\.github\.io$/i.test(location.hostname) ? [] : await t2List(BJ.url.audio);
+    for (const [k, f] of Object.entries(files)) { if (!need.includes(k)) continue; const name = f.file.split('/').pop(); BJA.files.set(k, { file: f.file, state: names && names.includes(name) ? 'here' : 'absent', url: null, wait: null, from: 'folder' }); }
+    // 3. the last resort: a copy kept in this browser (the panel's "Choose my Beetlejuice recording", shown only when 1 and 2 fail)
+    need = Object.keys(files).filter(k => !ok(k));
+    for (const k of need) { try { const b = await sndKv('get', undefined, BJ_REC.key(k)); if (b && b.size > 1e5) BJA.files.set(k, { file: b.name || k, state: 'ok', url: URL.createObjectURL(b), wait: null, from: 'browser' }); } catch (e) { /* no store here */ } }
     BJA.probed = true;
     const here = [...BJA.files.values()].filter(f => f.state !== 'absent').length;
     console.info(`beetlejuice: ${here} of ${BJA.files.size} recordings in ${BJ.url.audio}${here < BJA.files.size ? ' — the rest of the evening runs on a silent clock' : ''}`);
   })().finally(() => { BJA.probing = null; });
 }
+// his three files → the evening's: by name, else by length (the show file's seconds); each length checked; a copy kept in this browser
+async function bjRecFiles(list) {
+  const files = BJS.d ? BJS.d.files : null; if (!files || !list || !list.length) return null;
+  BJ_REC.busy = true; BJ_REC.note = 'reading the files you chose…'; bjUI(true);
+  const got = await Promise.all([...list].map(f => new Promise(res => { const u = URL.createObjectURL(f), a = new Audio(); a.preload = 'metadata';
+    a.addEventListener('loadedmetadata', () => res({ f, u, dur: a.duration }), { once: true }); a.addEventListener('error', () => res({ f, u, dur: NaN }), { once: true }); a.src = u; })));
+  const out = {}, left = got.slice();
+  for (const k of Object.keys(files)) { const i = left.findIndex(g => BJ_REC.match[k].test(g.f.name)); if (i >= 0) out[k] = left.splice(i, 1)[0]; }
+  for (const k of Object.keys(files)) { if (out[k]) continue; let best = -1, bd = Infinity; left.forEach((g, i) => { const d = Math.abs(g.dur - files[k].seconds); if (d < bd) { bd = d; best = i; } }); if (best >= 0 && bd <= BJ_REC.tol) out[k] = left.splice(best, 1)[0]; }
+  const said = [];
+  for (const [k, g] of Object.entries(out)) {
+    const want = files[k].seconds, ok = Number.isFinite(g.dur) && Math.abs(g.dur - want) <= BJ_REC.tol;
+    if (!ok) { said.push(`${g.f.name} is ${Number.isFinite(g.dur) ? showFmt(g.dur) : 'unreadable'}, ${BJ_REC.label[k]} should be ${showFmt(want)} — not used`); URL.revokeObjectURL(g.u); continue; }
+    const had = BJA.files.get(k); if (had && had.url && had.from !== 'folder') URL.revokeObjectURL(had.url);
+    BJA.files.set(k, { file: g.f.name, state: 'ok', url: g.u, wait: null, from: 'chosen', dur: g.dur });
+    try { await sndKv('set', g.f, BJ_REC.key(k)); said.push(`${BJ_REC.label[k]}: ${g.f.name} (${showFmt(g.dur)}, kept in this browser)`); }
+    catch (e) { said.push(`${BJ_REC.label[k]}: ${g.f.name} (this visit only: the browser would not keep it — ${e && (e.name || e.message)})`); }
+  }
+  for (const g of left) { said.push(`${g.f.name}: not one of the three`); URL.revokeObjectURL(g.u); }
+  BJA.probed = true; BJ_REC.busy = false; BJ_REC.note = said.join('; '); BJS.dirty = true; BJA.track = null;
+  console.info(`beetlejuice: the recording chosen — ${BJ_REC.note}`); bjUI(true);
+  return out;
+}
+function bjRecPick() {
+  if (!BJ_REC.input) { const i = BJ_REC.input = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'audio/*,.m4a,.mp3,.aac'; i.hidden = true; i.addEventListener('change', () => { bjRecFiles(i.files).finally(() => { i.value = ''; }); }); document.body.appendChild(i); }
+  if (!BJS.d) { bjLoad().then(() => BJ_REC.input.click()); return; }
+  BJ_REC.input.click();
+}
+const bjRecMissing = () => !BJS.d || Object.keys(BJS.d.files).some(k => !(BJA.files.get(k) && BJA.files.get(k).state !== 'absent' && BJA.files.get(k).state !== 'failed'));
 function bjFetch(k) {
   const f = BJA.files.get(k); if (!f || f.state !== 'here' || f.wait) return;
   f.state = 'fetching';
@@ -40871,13 +40980,13 @@ function bjAudio() {
   const panel = THREE.MathUtils.clamp(typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1, 0, 1), lv = bjLevel();
   const pa = bjTofP(BJS.P), playing = BJS.mode === 'play' && BJS.loaded;
   let want = null, at = 0, gain = 1;
-  if (pa.part === 'house' || pa.part === 'interval') { want = 'preshow'; at = pa.part === 'house' ? BJS.P + DOORS_OPEN * 60 : BJS.P - (CM_TIMING.a1[1] - CM_TIMING.a1[0]); at = ((at % 2620) + 2620) % 2620; gain = 0.55; }
+  if (pa.part === 'house' || pa.part === 'interval') { want = 'preshow'; at = pa.part === 'house' ? BJS.P + DOORS_OPEN * 60 : BJS.P - (CM_TIMING.a1[1] - CM_TIMING.a1[0]); const L = BJS.d ? BJS.d.files.preshow.seconds - 0.5 : 2620; at = ((at % L) + L) % L; gain = 0.55; }
   else if (BJS.d && (pa.part === 'act1' || pa.part === 'act2')) { want = pa.part; at = pa.T - BJS.d.files[want].offset; if (pa.part === 'act2' && pa.T > BJS.d.a2[1] - 10) gain = Math.max(0, (BJS.d.a2[1] - pa.T) / 10); }
   if (BJA.probed && want && BJS.mode !== 'dark') { bjFetch(want); if (pa.part === 'house') bjFetch('act1'); if (pa.part === 'interval' || (pa.part === 'act1' && pa.T > CM_TIMING.a1[1] - 120)) bjFetch('act2'); }
   const f = want && BJA.files.get(want), vol = panel * lv * gain;
   if (!want || !f || !f.url || !playing || lv <= 0.001) {
     if (BJA.el && !BJA.el.paused) BJA.el.pause();
-    BJA.note = !BJS.loaded || !want || BJS.mode === 'dark' ? '' : !BJA.probed ? 'looking for the recording…' : !f || f.state === 'absent' ? 'silent: Jack\'s recording is not on this computer (assets/audio/local/) — the show runs on a silent clock' : f.state === 'failed' ? 'silent: the recording would not load' : !f.url ? 'loading the recording…' : '';
+    BJA.note = !BJS.loaded || !want || BJS.mode === 'dark' ? '' : !BJA.probed ? 'looking for the recording…' : !f || f.state === 'absent' ? '' : f.state === 'failed' ? 'silent: the recording would not load' : !f.url ? 'loading the recording…' : !playing ? '' : lv <= 0.001 ? 'heard only in the hall and on its stage' : '';
     return;
   }
   let A = BJA.el; if (!A) { A = BJA.el = new Audio(); A.preload = 'auto'; }
@@ -40895,6 +41004,7 @@ function bjTickStage(T, force) {
   const S = bjStateAt(T), key = JSON.stringify(S);
   let moved = false;
   if (force || key !== BJS.applied) { BJS.api.apply(S); for (const [n, on] of Object.entries(S.struck)) if (on && BJS.api.movers[n]) BJS.api.movers[n].visible = false; bjFliesSet(S, force); BJS.applied = key; moved = true; }
+  bjMaskApply(T, force);
   if (bjpTick(T, force)) moved = true;
   bjLightApply(T, BJP.followW || null);
   return moved || true;
@@ -40946,6 +41056,7 @@ function bjPanelBuild() {
 <div class="st"></div>
 <div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show (the house open), held for Play">■ Stop</button><button class="bk" title="Give the show back to the timetable (a dark house: dark)">Back to the clock</button><button class="vw" title="The centre stalls">Seats view</button></div>
 <input class="sc" type="range" min="-60" max="${CM_TIMING.perf}" step="1" value="-60" aria-label="Where the show is (seconds from the curtain)">
+<div class="au"></div><div class="row"><button class="rec" title="Pick bj-act1.m4a, bj-act2.m4a and bj-preshow.mp3 (or act1.m4a, act2.m4a, preshow.mp3) from your computer: a copy is kept in this browser">Choose my Beetlejuice recording (3 files)</button></div>
 <div class="row sj"></div><div class="ro"></div><div class="note nt"></div>`;
   const sj = el.querySelector('.sj');
   for (const [n, T] of BJ.scenes) { const b = document.createElement('button'); b.textContent = n; b.title = `Go to ${n}`; b.addEventListener('click', () => bjSeek(T)); sj.appendChild(b); }
@@ -40955,6 +41066,7 @@ function bjPanelBuild() {
   el.querySelector('.so').addEventListener('click', () => bjStop());
   el.querySelector('.bk').addEventListener('click', () => bjBack());
   el.querySelector('.vw').addEventListener('click', () => go('v-cmseats'));
+  el.querySelector('.rec').addEventListener('click', () => bjRecPick());
   const sc = el.querySelector('.sc'); sc.addEventListener('input', () => { BJS.drag = true; }); sc.addEventListener('change', () => { BJS.drag = false; bjSeekP(+sc.value); });
   document.getElementById('stage').appendChild(el);
 }
@@ -40974,8 +41086,14 @@ function bjUI(force) {
   el.querySelector('.bk').hidden = !s.manual;
   if (!BJS.drag) sc.value = String(Math.round(BJS.P));
   const cur = s.item ? s.item.i : -1; for (const b of el.querySelectorAll('.ro button')) b.setAttribute('aria-current', String(+b.dataset.i === cur));
-  const aud = BJA.note || (BJA.probed ? ([...BJA.files.values()].some(f => f.state !== 'absent') ? 'Sound: Jack\'s recording' : 'Silent: Jack\'s recording is not on this computer — the show runs on a silent clock') : '');
-  el.querySelector('.nt').textContent = `${aud ? aud + '. ' : ''}Performances 7:30 pm daily and 2:00 pm Saturday and Sunday — ${s.dark ? s.dark : 'on the timetable'}. 2 h 29 min with the interval.${BJS.loaded && BJP.why !== 'ready' ? ' People: ' + BJP.why + '.' : ''}`;
+  // THE MUSIC, in plain words: what is loaded, from where, or what to do
+  const fs = BJS.d ? Object.keys(BJS.d.files).map(k => [k, BJA.files.get(k)]) : [], have = fs.filter(([, f]) => f && f.state !== 'absent' && f.state !== 'failed'), miss = fs.filter(([, f]) => !f || f.state === 'absent' || f.state === 'failed');
+  const from = f => f.from === 'chosen' || f.from === 'browser' ? 'kept in this browser' : f.from === 'game' ? 'with the game' : 'this computer\'s own folder';
+  const au = !BJS.d ? '' : !BJA.probed ? 'Music: looking for the recording…' : !have.length ? 'No music: the recording did not load (it comes with the game, in assets/audio/beetlejuice/) — press Choose my Beetlejuice recording (3 files) and pick bj-act1.m4a, bj-act2.m4a and bj-preshow.mp3 (once per browser).'
+    : miss.length ? `Music: ${have.map(([k, f]) => `${BJ_REC.label[k]} (${from(f)})`).join(', ')}. Missing: ${miss.map(([k]) => BJ_REC.label[k]).join(', ')} — press Choose… to add ${miss.length > 1 ? 'them' : 'it'}.` : `Music: Jack's recording — Act One, Act Two and the pre-show music (${from(have[0][1])}).`;
+  const auEl = el.querySelector('.au'); auEl.textContent = BJ_REC.busy ? 'Reading the files you chose…' : au + (BJ_REC.note ? `\n${BJ_REC.note}` : '') + (BJA.note ? `\n${BJA.note}` : ''); auEl.style.whiteSpace = 'pre-wrap';
+  el.querySelector('.rec').hidden = !BJS.d || (!bjRecMissing() && !BJ_REC.busy);
+  el.querySelector('.nt').textContent = `Performances 7:30 pm daily and 2:00 pm Saturday and Sunday — ${s.dark ? s.dark : 'on the timetable'}. 2 h 29 min with the interval.${BJS.loaded && BJP.why !== 'ready' ? ' People: ' + BJP.why + '.' : ''}`;
 }
 // the hooks: the frame (after THE BUILDING has set where the camera is), the header button, the views, MIDTOWN
 { const lxPanelTickBJ = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickBJ(dt); let b = false; try { b = bjTick(dt); } catch (e) { if (!BJS.failed) { BJS.failed = true; console.error('beetlejuice: its evening failed —', e); } } return a || b; }; }
@@ -41022,7 +41140,7 @@ const bjpT = (track, at) => { const it = BJS.d.ids.get(String(track)); return it
 function bjpCompile(path) {
   const P = [];
   path.forEach((w, k) => { const T = bjpT(w.track, w.at); if (!Number.isFinite(T)) return;
-    P.push({ k, T, x: +w.x || 0, z: +w.z || 0, y: +w.y || 0, dwell: w.dwell === undefined || w.dwell === null ? null : +w.dwell, facing: w.facing === undefined || w.facing === null ? null : +w.facing, off: !!w.off, move: w.move || null, mirror: !!w.mirror, do: w.do || null, track: w.track }); });
+    P.push({ k, T, x: +w.x || 0, z: +w.z || 0, y: +w.y || 0, dwell: w.dwell === undefined || w.dwell === null ? null : +w.dwell, facing: w.facing === undefined || w.facing === null ? null : +w.facing, off: !!w.off, seen: w.seen === 1 ? 1 : 0, move: w.move || null, mirror: !!w.mirror, do: w.do || null, track: w.track }); });
   P.sort((a, b) => a.T - b.T || a.k - b.k);
   const n = P.length; P.forEach((p, i) => { p.stop = i === 0 || i === n - 1 || p.off || p.dwell === null || p.dwell > 0; });
   const segs = [];
@@ -41053,6 +41171,14 @@ function bjpCompile(path) {
   moves.sort((a, b) => a.T - b.T); arms.sort((a, b) => a.T - b.T);
   // the unseen spans (for the costume changes): from an off waypoint to the leave of the last off in its run
   const spans = []; for (let i = 0; i < n; i++) { if (!P[i].off) continue; let j = i; while (j + 1 < n && P[j + 1].off) j++; spans.push([i === 0 ? -Infinity : P[i].T, j + 1 < n ? P[j].leave : Infinity]); i = j; }
+  // THE WINGS (2026-12-22): an offstage run (exit … entrance) — seen in the wing proper for BJP_WING.after s after the exit and
+  // BJP_WING.before s before the entrance (where the blocking put her: her slot), in the dressing rooms in between; across to the
+  // other side unseen (the crossover, or under the stage)
+  for (let i = 0; i < n; i++) { if (!P[i].off) continue; let j = i; while (j + 1 < n && P[j + 1].off) j++;
+    const a = P[i], b = P[j], exit = i > 0, entry = j + 1 < n, gap = b.T - a.T;
+    const run = { a, b, t0: a.T, t1: b.T, exit, entry, same: exit && entry && Math.sign(a.x) === Math.sign(b.x) && Math.abs(a.x) > 6.5 && Math.abs(b.x) > 6.5,
+      w1: exit && a.seen ? Math.min(BJP_WING.after, Math.max(0, gap) * 0.35) : -1, w2: entry && b.seen ? Math.min(BJP_WING.before, Math.max(0, gap) * 0.5) : -1 };
+    for (let k = i; k <= j; k++) P[k].run = run; i = j; }
   return { P, segs, moves, arms, spans, talks: P.filter(p => p.do === 'talk').map(p => [p.T, p.leave]) };
 }
 // ---- THE POSE at T (pure; actPose without the walk's floor ray: the waypoints carry their floor)
@@ -41062,7 +41188,7 @@ function bjpPose(c, T) {
   const i = lo, p = P[i], q = P[i + 1];
   if (T < p.T || !q || T < p.leave || q.T - p.leave <= 1e-6) {
     const k = i > 0 && p.arrive !== null && T >= p.T ? actSmooth((T - p.T) / BJP_TUNE.turn) : 1;
-    return { x: p.x, y: p.y, z: p.z, yaw: k < 1 ? actYawLerp(p.arrive, p.yaw, k) : p.yaw, visible: !p.off, speed: 0, dist: p.dist, turn: k < 1 ? actYawLerp(p.arrive, p.yaw, 1) - p.arrive : 0, turnK: k, i, wp: p };
+    return bjpWing({ x: p.x, y: p.y, z: p.z, yaw: k < 1 ? actYawLerp(p.arrive, p.yaw, k) : p.yaw, visible: !p.off, speed: 0, dist: p.dist, turn: k < 1 ? actYawLerp(p.arrive, p.yaw, 1) - p.arrive : 0, turnK: k, i, wp: p }, p, null, T);
   }
   const s = c.segs[i], D = s.t1 - s.t0, t = T - s.t0;
   const [f, v] = actWarp(t, D, p.halt ? Math.min(BJP_TUNE.ease, D / 2) : 0, q.halt ? Math.min(BJP_TUNE.ease, D / 2) : 0);
@@ -41070,7 +41196,17 @@ function bjpPose(c, T) {
   let yaw = s.len > 1e-3 ? actTanYaw(s, u) : p.yaw; yaw = actYawLerp(p.yawOut, yaw, actSmooth(t / BJP_TUNE.turn));
   const turn = p.kOut < 1 ? p.turnAll : 0, turnK = p.kOut < 1 ? 1 - (1 - p.kOut) * (1 - actSmooth(t / BJP_TUNE.turn)) : 1;
   const hide = (p.off && f < 0.08) || (q.off && f > 0.92) || (p.off && q.off);   // (from and to an offstage place: unseen at the masking's edge)
-  return { x: at.x, y: p.y + (q.y - p.y) * f, z: at.z, yaw, visible: !hide, speed: v * s.len, dist: s.dist0 + f * s.len, turn, turnK, i, wp: q };
+  return bjpWing({ x: at.x, y: p.y + (q.y - p.y) * f, z: at.z, yaw, visible: !hide, speed: v * s.len, dist: s.dist0 + f * s.len, turn, turnK, i, wp: q }, p, q, T);
+}
+const BJP_WING = { after: 12, before: 30 };
+// an offstage run's pose: seen in her windows, at her slot (from one side to the other: unseen, and no walk across the stage)
+function bjpWing(r, p, q, T) {
+  const run = p.off ? p.run : null; if (!run) { if (q && q.off) r.visible = true; return r; }
+  if (q && !q.off) { r.visible = true; return r; }                 // (coming on from the wing: seen all the way)
+  const inA = run.exit && T <= run.t0 + run.w1, inB = run.entry && T >= run.t1 - run.w2;
+  r.visible = inA || inB;
+  { const mid = ((run.t0 + Math.max(0, run.w1)) + (run.t1 - Math.max(0, run.w2))) / 2, s = T < mid && run.exit ? run.a : run.b; r.x = s.x; r.z = s.z; r.y = s.y; r.speed = 0; if (T >= mid || !run.exit) r.yaw = s.yaw; }
+  return r;
 }
 // ---- a look of the show's costume file (as cosLook makes one; its own cache)
 function bjpLook(id) {
@@ -41241,10 +41377,8 @@ function bjCheck() {
     for (const T of Ts.slice(0, 6)) { const S = bjStateAt(T); bjFliesSet(S, true); for (const [name, f] of Object.entries(api.STAGE.flown)) for (const ln of f.lines) if (Math.abs(F.lines[ln - 1].y - bjPipe(name, S.pieces[name] ?? 1)) > 1e-3) { fly++; fex = fex || `line ${ln} not carrying ${name} at T ${T}`; } }
     line(!fly, `the flown pieces: ${Object.entries(api.STAGE.flown).map(([n, f]) => `${n} on ${f.lines.join(' + ')}`).join(', ')} — inside their lines' travel (1.0…26.0, under the grid at ${F.spec.grid}), their battens set to carry them${fex ? ' — ' + fex : ''}`);
     // 4. nothing through the walls, the grid or each other: each piece's box (the hall's frame) at 400 seconds
-    const inv = BJS.invRoot, mw = new THREE.Matrix4(), base = {};
-    api.apply(bjStateAt(-1e9)); for (const n of Object.keys(api.PIECES)) api.movers[n].position.set(0, 0, 0);
-    BJS.group.updateMatrixWorld(true);
-    for (const n of [...Object.keys(api.PIECES), 'portal', 'legSR', 'legSR2']) { const b = new THREE.Box3(), parts = []; api.pieces[n].traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); const q = o.geometry.boundingBox.clone().applyMatrix4(mw.multiplyMatrices(inv, o.matrixWorld)); parts.push(q); b.union(q); } }); base[n] = b; base[n].parts = parts; }
+    const base = bjBase(), mk = new Map(); for (const it of BJS.mask || []) for (const k of it.keys) mk.set(k, it);   // (the masking: a leg's height, a traveller half's opening at T)
+    const offAt = (n, S, T) => { if (n in api.PIECES) return offOf(n, S.pieces[n] ?? 1); const it = mk.get(n); if (!it) return {}; const u = bjMaskU(it, T); if (it.kind === 'leg') return { y: u * (BJ_MASK.leg.out - BJ_MASK.leg.pipe) }; return { x: (n.endsWith('L') ? -1 : 1) * u * (api.STAGE.masking.openX + 0.05) }; };
     const GRAVE = new Set(['hillL', 'hillR', 'graves']), inHouse = b => {   // inside the stage house, its rear stage through the back wall's opening, the bays through their openings
       const e = 0.02; if (b.max.y > 27.5 - e) return 'the grid';
       if (b.min.z < 2.2 && b.max.z > 1.2 && (b.min.x < -9.15 || b.max.x > 9.15 || b.max.y > 12.2)) return 'the proscenium wall';
@@ -41255,13 +41389,13 @@ function bjCheck() {
     let hits = 0; const hx = new Set(), pairs = new Map();
     for (let s = 0; s < 400; s++) {
       const T = d.a1[0] - 2 + (s + 0.5) / 400 * (d.a2[1] - d.a1[0] + 2), S = bjStateAt(T), boxes = [];
-      for (const n of Object.keys(base)) { if (S.struck[n]) continue; const k = n in api.PIECES ? (S.pieces[n] ?? 1) : 0, o = n in api.PIECES ? offOf(n, k) : {}, b = base[n].clone().translate(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0));
+      for (const n of Object.keys(base)) { if (S.struck[n]) continue; const k = n in api.PIECES ? (S.pieces[n] ?? 1) : 0, o = offAt(n, S, T), b = base[n].clone().translate(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0));
         if (n === 'house' && S.dress) { /* (one dressing at a time: the box is the three's union, all 13.6 × 12.76 × 12.98) */ }
         let w = null; if (n !== 'portal') for (const q of base[n].parts) { w = inHouse(q.clone().translate(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0))); if (w) break; }   // (each mesh's box: a hill is not its outline)
         if (w) { hits++; if (hx.size < 6) hx.add(`${n} through ${w} at T ${T.toFixed(0)}`); }
         boxes.push([n, b, k, new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0)]); }
       const deep = I => !I.isEmpty() && I.max.x - I.min.x > 0.03 && I.max.y - I.min.y > 0.03 && I.max.z - I.min.z > 0.03;
-      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const [a, A, , oa] = boxes[i], [b, Bx, , ob] = boxes[j]; if (GRAVE.has(a) && GRAVE.has(b)) continue;
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const [a, A, , oa] = boxes[i], [b, Bx, , ob] = boxes[j]; if (GRAVE.has(a) && GRAVE.has(b)) continue; if (/^border\d+[LR]$/.test(a) && /^border\d+[LR]$/.test(b) && a.slice(0, -1) === b.slice(0, -1)) continue;   // (a traveller's two halves overlap at the centre when closed)
         if (!deep(A.clone().intersect(Bx))) continue;
         let I = null; for (const pa of base[a].parts) { const qa = pa.clone().translate(oa); for (const pb of base[b].parts) { const J = qa.clone().intersect(pb.clone().translate(ob)); if (deep(J)) { I = J; break; } } if (I) break; }   // (the pieces' own meshes' boxes: a hill's crosses are not its whole outline)
         if (I) { hits++; const key = `${a} into ${b}`; if (!pairs.has(key)) pairs.set(key, `${key} at T ${T.toFixed(0)} (${(I.max.x - I.min.x).toFixed(2)} × ${(I.max.y - I.min.y).toFixed(2)} × ${(I.max.z - I.min.z).toFixed(2)} at x ${I.min.x.toFixed(1)}…${I.max.x.toFixed(1)}, z ${I.min.z.toFixed(1)}…${I.max.z.toFixed(1)})`); } }
@@ -41288,14 +41422,112 @@ function bjCheck() {
       BJS.group.visible = vis;
       line(!out && !wall && !close && !errs && !nan, `the company: ${BJP.people.length} people at 300 seconds inside the stage (${out} out), none in the proscenium wall (${wall}), never two standing within ${BJP_TUNE.sep} m (${close}); posed every 20 s through the show: ${errs} errors, ${nan} NaN${pex.length ? ' — ' + pex.join('; ') : ''}`);
     } else lines.push(`(the company: ${BJP.why})`);
+    // 7–8. THE SIGHT LINES (2026-12-21, the wings): from a spread of seats, nothing offstage seen at 20 times; nobody removed in view
+    const sl = bjSight(d);
+    line(sl.ok, sl.text);
+    if (sl.people) line(sl.people.ok, sl.people.text); else lines.push('(the company\'s exits and entrances: the company is not built)');
   } finally { BJS.applied = null; BJS.dirty = true; BJP.T = NaN; bjTickStage(keep.T, true); }
   const s = `carol morsani show: ${fails.length ? 'FAIL' : 'PASS'} — ${lines.length} lines${fails.length ? ': ' + fails.slice(0, 3).join(' · ') : ''}`;
   (fails.length ? console.warn : console.info)(s + '\n' + lines.join('\n'));
   return { pass: !fails.length, fails, lines, summary: s };
 }
+/* ---- THE SIGHT LINES (bjCheck 7 and 8). Rays in the hall's frame (CMH.root's) from a spread of seats (the model's seat table, a
+   seated eye 1.15 m over each seat's floor point): the front row's ends, each level's ends and middle, the boxes, the top; through
+   the proscenium (its opening x ±9.15, up to 12.2, as the walls check knows it) and over the stage's front edge (z −2.2), then
+   against what stands on the stage at that moment (the show portal, the returns and tormentors, the legs and borders where the
+   clock has them, every piece not parked or struck). Targets: every parked piece (its meshes' boxes: centre and corners drawn in by
+   10 %), the wings' fixtures (the prompt desk, the running lights, the ghost light, the prop table, the work lights under the grid,
+   the electrics, the side walls), the company waiting in the wings — and (8) each body at the moment it is taken off the stage. */
+const BJ_SIGHT_FIX = (() => { const P = [];
+  for (const [x, y, z] of [[-11.4, 1.0, 2.62], [-12.3, 1.1, 2.3], [-10.5, 1.1, 2.95], [-11.4, 1.5, 2.3], [15.4, 1.8, 2.4], [15.4, 0.3, 2.4], [-12.6, 1.0, 15.3], [-12.6, 1.6, 15.2]]) P.push(['the wings: ' + (x < 0 ? 'stage left' : 'stage right'), x, y, z]);
+  for (const s of [-1, 1]) { for (const [x, z] of [[10.6, 2.3], [13.4, 2.3], [9.4, 16.05], [12.4, 16.05], [15.4, 16.05]]) P.push(['a running light', s * x, 0.5, z]);
+    for (const z of [5.5, 12.5]) P.push(['a work light under the grid', s * 6, 21.8, z]);
+    for (let z = 3; z <= 15; z += 2) for (const y of [0.4, 2.5, 6.0]) P.push(['the wing wall', s * 16.6, y, z]);
+    for (const z of [3.2, 6.25, 9.25, 12.5]) for (const x of [11.4, 12.5, 14.0]) P.push(['the wing floor', s * x, 0.15, z]); }
+  return P; })();
+function bjSightSeats() {
+  if (BJS.seats) return BJS.seats;
+  const S = CMH.root.userData.seats || [], n = S.length / 9, all = [];
+  for (let i = 0; i < n; i++) all.push(new THREE.Vector3(S[9 * i], S[9 * i + 1] + 1.15, S[9 * i + 2]));
+  if (!all.length) return (BJS.seats = []);
+  const ys = all.map(v => v.y).sort((a, b) => a - b), pick = new Set(), q = f => ys[Math.min(ys.length - 1, Math.floor(f * ys.length))];
+  const bands = [0, 0.2, 0.4, 0.6, 0.8, 0.9, 1.01].map(q); bands[bands.length - 1] = Infinity;
+  for (let b = 0; b + 1 < bands.length; b++) {
+    const L = all.filter(v => v.y >= bands[b] && v.y < bands[b + 1]); if (!L.length) continue;
+    const by = f => L.reduce((m, v) => f(v) > f(m) ? v : m, L[0]);
+    const near = L.filter(v => v.z > by(v => v.z).z - 1.2);   // (the level's front row)
+    for (const v of [by(v => v.x), by(v => -v.x), by(v => v.z), by(v => -v.z), by(v => v.y), near.reduce((m, v) => v.x > m.x ? v : m, near[0]), near.reduce((m, v) => v.x < m.x ? v : m, near[0]), by(v => Math.abs(v.x) + v.z * 0.5), by(v => Math.abs(v.x) - v.z * 0.5 + 100 * (v.x > 0 ? 1 : 0)), by(v => -Math.abs(v.x) + v.z)]) pick.add(v);
+  }
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 14; k++) pick.add(all[Math.floor(rnd() * all.length)]);
+  return (BJS.seats = [...pick]);
+}
+function bjSight(d, probe) {
+  const api = BJS.api, inv = BJS.invRoot, seats = bjSightSeats(), t0 = performance.now();
+  if (!seats.length) return { ok: false, text: 'the sight lines: no seat table in the hall\'s file' };
+  const mw = new THREE.Matrix4(), ray = new THREE.Ray(), hit = new THREE.Vector3(), base = bjBase(), mk = new Map(); for (const it of BJS.mask || []) for (const k of it.keys) mk.set(k, it);
+  // the frame's own masks: the proscenium wall (z 1.2 … 2.2) and the stage's front edge
+  const frameBlocks = (e, t) => { const zp = 1.7; if (t.z > zp && e.z < zp) { const u = (zp - e.z) / (t.z - e.z), x = e.x + u * (t.x - e.x), y = e.y + u * (t.y - e.y); if (Math.abs(x) > 9.15 || y > 12.2) return true; }
+    const ze = -2.2; if (t.z > ze && e.z < ze) { const u = (ze - e.z) / (t.z - e.z), y = e.y + u * (t.y - e.y); if (y < 0) return true; }
+    const zb = 16.4; if (t.z > zb) { const u = (zb - e.z) / (t.z - e.z), x = e.x + u * (t.x - e.x), y = e.y + u * (t.y - e.y); if (Math.abs(x) > 7.0 || y > 13.15) return true; }   // (the back wall: its opening to the rear stage)
+    for (const s of [-1, 1]) { const xw = s * 16.75; if (s * t.x > 16.75) { const u = (xw - e.x) / (t.x - e.x), z = e.z + u * (t.z - e.z), y = e.y + u * (t.y - e.y); if (s < 0 ? !(z > 2.8 && z < 13.3 && y < 6.6) : !(z > 2.8 && z < 14.5 && y < 9.0)) return true; } }   // (the side walls: the bay's and the side stage's openings)
+    return false; };
+  // the masking as boxes (each mesh's): the show portal, the returns and tormentors, each leg and traveller half where T has it
+  const occ = T => { const L = [...base.portal.parts, ...base.returns.parts];
+    for (const [k, it] of mk) { const u = bjMaskU(it, T), o = it.kind === 'leg' ? new THREE.Vector3(0, u * (BJ_MASK.leg.out - BJ_MASK.leg.pipe), 0) : new THREE.Vector3((k.endsWith('L') ? -1 : 1) * u * (api.STAGE.masking.openX + 0.05), 0, 0); for (const q of base[k].parts) L.push(q.clone().translate(o)); }
+    for (const B of api.masking.borders) if (!B.travel) for (const q of base['border' + B.line + 'L'].parts.concat(base['border' + B.line + 'R'].parts)) L.push(q);
+    return L; };
+  const rc = new THREE.Raycaster(); rc.layers.enableAll(); const Ow = new THREE.Vector3(), Tw = new THREE.Vector3();
+  let setMeshes = [], setOthers = new Map();   // the set's meshes (every piece not struck: what plays and what is parked), for an exact test
+  const setOcc = () => { setMeshes = []; setOthers = new Map(); for (const n of Object.keys(api.PIECES)) { const g = api.pieces[n]; if (!g || !api.movers[n] || !api.movers[n].visible) continue; g.traverseVisible(o => { if (o.isMesh && !(o.material && (o.material.blending === THREE.AdditiveBlending || o.material.transparent || o.material.opacity < 0.5))) { o.userData.bjPiece = n; setMeshes.push(o); } }); } };
+  const seenFrom = (t, boxes, own) => {   // t: a point in the hall's frame; the first seat that sees it, or null (own: the piece the point is on)
+    for (const e of seats) { if (frameBlocks(e, t)) continue;
+      const dist = e.distanceTo(t); ray.origin.copy(e); ray.direction.copy(t).sub(e).normalize(); let blocked = false;
+      for (const q of boxes) { if (q.containsPoint(t)) continue; if (ray.intersectBox(q, hit) && hit.distanceTo(e) < dist - 0.05) { blocked = true; break; } }
+      if (blocked) continue;
+      Ow.copy(e).applyMatrix4(CMH.root.matrixWorld); Tw.copy(t).applyMatrix4(CMH.root.matrixWorld); const dw = Ow.distanceTo(Tw); rc.set(Ow, Tw.clone().sub(Ow).normalize()); rc.far = dw * (1 - 0.06 / Math.max(dist, 0.1));
+      let L = setMeshes; if (own) { L = setOthers.get(own); if (!L) setOthers.set(own, L = setMeshes.filter(o => o.userData.bjPiece !== own)); }
+      rc.firstHitOnly = true; if (rc.intersectObjects(L, false).length) continue;
+      return e; }
+    return null; };
+  const set = T => { const S = bjStateAt(T); api.apply(S); for (const [n, on] of Object.entries(S.struck)) if (on && api.movers[n]) api.movers[n].visible = false; BJS.group.updateMatrixWorld(true); return S; };
+  if (probe) { const r = []; for (const [T, pts] of probe) { set(T); const O = occ(T); setOcc(); r.push(pts.map(p => !!seenFrom(new THREE.Vector3(p[0], p[1], p[2]), O, null))); } BJS.applied = null; BJS.dirty = true; return r; }   // (a tool: which points are seen at T)
+  const fmtSeat = e => `a seat at (${e.x.toFixed(1)}, ${(e.y - 1.15).toFixed(1)}, ${e.z.toFixed(1)})`;
+  let seen = 0, tests = 0; const ex = [];
+  const Ts = []; for (let i = 0; i < 20; i++) Ts.push(d.a1[0] + (i + 0.5) / 20 * (d.a2[1] - d.a1[0]));
+  for (const T of Ts) {
+    const S = set(T), O2 = occ(T); setOcc();
+    const targets = [];
+    for (const n of Object.keys(api.PIECES)) { if (S.struck[n] || (S.pieces[n] ?? 1) < 0.999 || n === 'usBlack') continue;   // (the rear stage's black is masking itself)
+      const own = new Set(); api.pieces[n].traverse(o => own.add(o)); const pts = [];
+      api.pieces[n].traverse(o => { if (!o.isMesh || !o.visible) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(mw.multiplyMatrices(inv, o.matrixWorld)), c = b.getCenter(new THREE.Vector3()), h = b.getSize(new THREE.Vector3()).multiplyScalar(0.4);
+        pts.push(c); for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) pts.push(new THREE.Vector3(c.x + sx * h.x, c.y + sy * h.y, c.z + sz * h.z)); });
+      const step = Math.max(1, Math.floor(pts.length / 24)); for (let i = 0; i < pts.length; i += step) targets.push([`the parked ${n}`, pts[i], n]); }
+    for (const [what, x, y, z] of BJ_SIGHT_FIX) targets.push([what, new THREE.Vector3(x, y, z), null]);
+    for (const L of api.masking.legs) for (const g of L.sides) if (g.position.y < 0.01) { const x = Math.sign(g.children[0].position.x) * 10.8; targets.push(['a leg\'s running light', new THREE.Vector3(x, 0.35, L.z + 0.06), o => o.parent === g]); }
+    for (const ln of [3, 35, 39, 41]) for (const x of [-8, -4, 0, 4, 8]) targets.push([`the electric on line ${ln}`, new THREE.Vector3(x, BJ.trims.elec - 0.5, 2.75 + 0.25 * (ln - 1)), null]);
+    if (BJP.built) for (const P of BJP.people) { const p = bjpPose(P.c, T); if (!p.visible || !(p.wp && (p.wp.off || (P.c.P[p.i] && P.c.P[p.i].off)))) continue; for (const y of [0.3, 1.2, 1.65]) targets.push([`${P.key} waiting in the wing`, new THREE.Vector3(-p.x, (p.y || 0) + y, -p.z), null]); }
+    for (const [what, t, own] of targets) { tests++; const e = seenFrom(t, O2, typeof own === 'string' ? own : null); if (e) { seen++; if (ex.length < (window.BJ_SIGHT_ALL || 6)) ex.push(`${what} (${t.x.toFixed(1)}, ${t.y.toFixed(1)}, ${t.z.toFixed(1)}) from ${fmtSeat(e)} at T ${T.toFixed(0)}`); } }
+  }
+  const out = { ok: !seen, text: `the sight lines: ${seats.length} seats (each level's ends, middle and front row, the boxes, the top, 14 more) × 20 times through the show, ${tests} targets (every parked piece, the wings' fixtures and walls, the electrics, the company waiting in the wings): ${seen} seen${ex.length ? ' — ' + ex.join('; ') : ''} (${((performance.now() - t0) / 1000).toFixed(1)} s)` };
+  // 8. nobody taken off the stage in view: each body at the moment it goes (the end of its wait in the wing, or at the off-point)
+  if (BJP.built) {
+    const ev = [];
+    for (const P of BJP.people) { const Pn = P.c.P; for (let i = 0; i < Pn.length; i++) { const w = Pn[i]; if (!w.off || !w.run || w.run.a !== w) continue; const R = w.run;
+      const vis = T => bjpPose(P.c, T).visible, edge = (T, s) => { for (let k = 0; k < 400 && !vis(T); k++) T += s * 0.05; return T; };   // (the last moment seen, the first)
+      if (R.exit) ev.push([P, edge(R.w1 >= 0 ? R.t0 + R.w1 - 0.02 : R.t0 - 0.02, -1), 'taken off']);
+      if (R.entry) ev.push([P, edge(R.w2 >= 0 ? R.t1 - R.w2 + 0.02 : R.t1 + 0.02, 1), 'put on']); } }
+    let bad = 0; const bx = []; let lastT = NaN, O3 = null;
+    ev.sort((a, b) => a[1] - b[1]);
+    for (const [P, T, what] of ev) { const p = bjpPose(P.c, T); if (!p.visible) continue; if (!(Math.abs(T - lastT) <= 0.5)) { set(T); O3 = occ(T); setOcc(); lastT = T; }
+      for (const y of [0.3, 1.2, 1.65]) { const e = seenFrom(new THREE.Vector3(-p.x, (p.y || 0) + y, -p.z), O3, null); if (e) { bad++; if (bx.length < (window.BJ_SIGHT_ALL || 5)) bx.push(`${P.key} ${what} at (${(-p.x).toFixed(1)}, ${(-p.z).toFixed(1)}), T ${T.toFixed(0)}, from ${fmtSeat(e)}`); break; } } }
+    out.people = { ok: !bad, text: `the company's exits and entrances: ${ev.length} times a body is taken off or put on the stage (at the end of its wait in the wing, or where it goes): ${bad} in view of a seat${bx.length ? ' — ' + bx.join('; ') : ''}` };
+  }
+  return out;
+}
 const BJ_API = {
   get state() { return bjState(); }, play: () => bjPlay(), pause: () => bjPause(), stop: () => bjStop(), back: () => bjBack(), seek: T => bjSeek(T), seekP: P => bjSeekP(P), item: i => bjItem(i),
-  load: () => bjLoad(), check: () => bjCheck(), stateAt: T => bjStateAt(T), lightAt: T => BJS.lxc ? bjLightAt(T) : null, panel: on => bjPanel(true, on !== false),
+  load: () => bjLoad(), check: () => bjCheck(), sight: probe => bjSight(BJS.d, probe), stateAt: T => bjStateAt(T), lightAt: T => BJS.lxc ? bjLightAt(T) : null, panel: on => bjPanel(true, on !== false),
   get people() { return BJP; }, get d() { return BJS.d; }, get api() { return BJS.api; }, spec: BJS, BJ, timing: CM_TIMING,
 };
 CMH_API.show = BJ_API;

@@ -36,6 +36,7 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   generated table), the audience on the show's own clock when its panel drives it, as dim as `bjHouseDim` makes the hall; the "CM
   Seats" view's seats held (6, `CMA_SPEC.hold`).
   Nobody has watched it move. FUTURE: hold seats for a mix position (`CMA_SPEC.hold`) when one is cut into the house.
+  pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GW (GX next).**
 - **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Mon 21 Dec 2026 (19:30, tonight: moved from the 22nd at his word), Hamilton's
   Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a
   'YYYY-MM-DD' on its line in banner THE OPENING NIGHTS to open it). Before its date a house is dark (no performance, nobody of its
@@ -58,6 +59,17 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   houses' roofline by 0.09 m; no pit; the galleries by ladder only; nobody has walked it but the check.
   Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: no pit; the galleries by ladder only; nobody
   has walked it but the check.
+- **Beetlejuice's wings and its sound (2026-12-21, branch `beetlejuice-wings`, not merged).** Jack: "the music doesn't play for
+  beetlejuice. add wings to the stage." **RULING GW** (Jack, 2026-12-21, "just do it how the old game did it for the sound", as
+  gms-theater's RULING BI): Beetlejuice's recording is COMMITTED, `assets/audio/beetlejuice/act1.m4a`, `act2.m4a`, `preshow.mp3`
+  (the Palace's files, 181.6 MB, not re-encoded), streamed by range requests on Pages; it covers this recording only (Hamilton's
+  soundtrack and the Understudy's closing songs stay local only). Then `assets/audio/local/bj-*`, then, last, "Choose my Beetlejuice
+  recording (3 files)" (kept in the browser). THE WINGS: nine pairs of legs flown apart only while a piece passes, two traveller
+  borders, three fixed ones, returns and tormentors; the company waits in the wings (seen from backstage) or goes behind the set;
+  `carolMorsani.show.check()` rows 9 (sight lines, 64 seats × 20 times) and 10 (nobody removed in view). Open, his to see: the
+  doors of the cutaway house and the attic now lead their people behind the set to the wings (seen walking there); the wing slots
+  stage left are two (the prompt desk and the pass door): the rest of a crowd waits out of sight; the legs show the wing while a
+  wagon passes; the hills vanish in their wing during the first change (struck as soon as parked).
 - **Beetlejuice is on Carol Morsani's stage (2026-12-22, branch `beetlejuice-stage`, not merged):** banner THE FOURTH HOUSE:
   BEETLEJUICE, `docs/beetlejuice-production.md` ("WIRED"). The set on the hall's line sets, the rig as a light field, the 24 of the
   company, Jack's local recording gated to the hall; DARK (`OPENINGS.cm = null`), played on demand from the "Beetlejuice" button's

@@ -915,7 +915,8 @@
     52
    ]
   },
-  "flyOutBottom": 13.2,
+  "flyOutBottom": 16.55,
+  "wings": "THE WINGS (2026-12-21, Jack: \"add wings to the stage\"): nine pairs of black legs x 6.9 ... 10.9 on lines 5, 10, 15, 20, 27, 31, 36, 40, 44 (flown out by the page only while a piece passes), traveller borders on lines 12 and 19 (12.8 ... 16.76 and 16.56, tracked open while a flown set flies), fixed borders on 34 and 42 (12.8 ... 25.0), a return each side from the show portal back to the proscenium wall and a tormentor just upstage of the iron; the flown sets stored out at 16.55 ... 16.8 (over the travellers, as high as their lines go), the closet and the bedroom parked 2 m further into the side stage (from x 11.3), the graveyard inside the 13.6 m picture.",
   "needs": [
    {
     "what": "a REAR STAGE behind the back wall, for the house wagon (Jack's traffic plan: the house is the one set stored behind the backdrop, RULINGS CO/CP)",
@@ -990,14 +991,14 @@
   "hillL": {
    "how": "track",
    "axis": "x",
-   "off": -7.6,
+   "off": -6.1,
    "speed": 2.0,
    "built": "the graveyard's stage-left hill: crooked crosses, a small mausoleum"
   },
   "hillR": {
    "how": "track",
    "axis": "x",
-   "off": 7.6,
+   "off": 6.1,
    "speed": 2.0,
    "built": "the graveyard's stage-right hill: the bare black tree, headstones"
   },
@@ -1023,7 +1024,7 @@
   "exterior": {
    "how": "fly",
    "axis": "y",
-   "off": 13.2,
+   "off": 16.55,
    "speed": 1.8,
    "model": "models/house-exterior.glb",
    "face": 8.4
@@ -1039,7 +1040,7 @@
   "closet": {
    "how": "track",
    "axis": "x",
-   "off": 13.81,
+   "off": 15.81,
    "speed": 2.0,
    "built": "bright pink walls, the spiral door; 9.02 x 4.61 x 5.6 m",
    "face": 3.6
@@ -1047,7 +1048,7 @@
   "bedroom": {
    "how": "track",
    "axis": "xz",
-   "off": 13.61,
+   "off": 15.61,
    "offZ": 5.25,
    "speed": 2.0,
    "built": "Lydia's room: purple walls, the bed, two doors, picture frames, a hanging lamp; 8.62 x 4.61 x 5.6 m",
@@ -1056,7 +1057,7 @@
   "roof": {
    "how": "fly",
    "axis": "y",
-   "off": 13.2,
+   "off": 16.8,
    "speed": 1.8,
    "model": "models/roof.glb",
    "face": 3.6
@@ -1071,7 +1072,7 @@
   "netherworld": {
    "how": "fly",
    "axis": "y",
-   "off": 13.2,
+   "off": 16.55,
    "speed": 1.8,
    "built": "nested blue neon trapezoids receding upstage over black; 12.6 x 9.4 x 1.6 m (4.34 in the Palace: Morsani's fly space gives it a band 1.6 deep)",
    "face": 6.7
@@ -1582,7 +1583,7 @@
     "piece": "hillR",
     "k": 1.0
    },
-   "secs": 3.8,
+   "secs": 3.05,
    "note": "9:45 ? the stage empties to the backdrop"
   },
   {
@@ -1606,7 +1607,7 @@
     "piece": "hillL",
     "k": 1.0
    },
-   "secs": 3.8,
+   "secs": 3.05,
    "note": "9:45 ? the stage empties to the backdrop"
   },
   {
@@ -1619,6 +1620,42 @@
    },
    "secs": 0,
    "note": "9:45 ? the stage empties to the backdrop (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 588.35,
+   "item": "bj-104",
+   "at": 3.35,
+   "call": "strike",
+   "args": {
+    "piece": "hillL",
+    "on": true
+   },
+   "secs": 0,
+   "note": "parked in its wing and struck to the scene dock behind the masking"
+  },
+  {
+   "T": 588.35,
+   "item": "bj-104",
+   "at": 3.35,
+   "call": "strike",
+   "args": {
+    "piece": "hillR",
+    "on": true
+   },
+   "secs": 0,
+   "note": "parked in its wing and struck to the scene dock behind the masking"
+  },
+  {
+   "T": 590.05,
+   "item": "bj-104",
+   "at": 5.05,
+   "call": "strike",
+   "args": {
+    "piece": "graves",
+    "on": true
+   },
+   "secs": 0,
+   "note": "parked in its wing and struck to the scene dock behind the masking"
   },
   {
    "T": 638.0,
@@ -1667,42 +1704,6 @@
    "secs": 11.67,
    "note": "10:38 ? backdrop out, the house slides on behind it, light brown",
    "after": "clear"
-  },
-  {
-   "T": 700.0,
-   "item": "bj-104",
-   "at": 115.0,
-   "call": "strike",
-   "args": {
-    "piece": "hillL",
-    "on": true
-   },
-   "secs": 0,
-   "note": "the graveyard struck to the scene dock, the house on (the wings unseen)"
-  },
-  {
-   "T": 700.0,
-   "item": "bj-104",
-   "at": 115.0,
-   "call": "strike",
-   "args": {
-    "piece": "hillR",
-    "on": true
-   },
-   "secs": 0,
-   "note": "the graveyard struck to the scene dock, the house on (the wings unseen)"
-  },
-  {
-   "T": 700.0,
-   "item": "bj-104",
-   "at": 115.0,
-   "call": "strike",
-   "args": {
-    "piece": "graves",
-    "on": true
-   },
-   "secs": 0,
-   "note": "the graveyard struck to the scene dock, the house on (the wings unseen)"
   },
   {
    "T": 700.5,
@@ -2018,7 +2019,7 @@
     "piece": "closet",
     "k": 0.0
    },
-   "secs": 6.91,
+   "secs": 7.91,
    "note": "42:34 ? the closet",
    "after": "clear"
   },
@@ -2042,13 +2043,13 @@
     "piece": "closet",
     "k": 1.0
    },
-   "secs": 6.91,
+   "secs": 7.91,
    "note": "48:49 ? back to the attic"
   },
   {
-   "T": 2935.91,
+   "T": 2936.91,
    "item": "bj-118",
-   "at": 6.91,
+   "at": 7.91,
    "call": "piece",
    "args": {
     "piece": "attic",
@@ -2090,7 +2091,7 @@
     "piece": "bedroom",
     "k": 0.0
    },
-   "secs": 9.43,
+   "secs": 10.43,
    "note": "52:00 ? the bedroom",
    "after": "clear"
   },
@@ -2125,7 +2126,7 @@
     "piece": "bedroom",
     "k": 1.0
    },
-   "secs": 9.43,
+   "secs": 10.43,
    "note": "55:55 ? the roof comes on, in the light that is up"
   },
   {
@@ -2140,15 +2141,15 @@
    "note": "56:00 ? the roof, lit (no portal field: the frame goes dark, RULING CH)"
   },
   {
-   "T": 3364.43,
+   "T": 3365.43,
    "item": "bj-120",
-   "at": 31.43,
+   "at": 32.43,
    "call": "piece",
    "args": {
     "piece": "roof",
     "k": 0.0
    },
-   "secs": 7.33,
+   "secs": 9.33,
    "note": "55:55 ? the roof comes on, in the light that is up",
    "after": "clear"
   },
@@ -2194,7 +2195,7 @@
     "piece": "roof",
     "k": 1.0
    },
-   "secs": 7.33,
+   "secs": 9.33,
    "note": "1:02:51 ? backdrop out, the Deetz house slides on"
   },
   {
@@ -2221,9 +2222,9 @@
    "note": "1:02:51 ? backdrop out, the Deetz house slides on (the wagon is parked in the rear stage: an instant change is honest there, RULING AY)"
   },
   {
-   "T": 3775.47,
+   "T": 3776.83,
    "item": "bj-123",
-   "at": 76.47,
+   "at": 77.83,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -2231,19 +2232,6 @@
    },
    "secs": 2.95,
    "note": "the rear stage opens for the house"
-  },
-  {
-   "T": 3778.97,
-   "item": "bj-123",
-   "at": 79.97,
-   "call": "piece",
-   "args": {
-    "piece": "house",
-    "k": 0.0
-   },
-   "secs": 11.67,
-   "note": "1:02:51 ? backdrop out, the Deetz house slides on",
-   "after": "clear"
   },
   {
    "T": 3780.0,
@@ -2255,6 +2243,19 @@
    },
    "secs": 0,
    "note": "1:03:00 ? all white (no portal field: the frame goes dark, RULING CH)"
+  },
+  {
+   "T": 3780.33,
+   "item": "bj-124",
+   "at": 0.33,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 0.0
+   },
+   "secs": 11.67,
+   "note": "1:02:51 ? backdrop out, the Deetz house slides on",
+   "after": "clear"
   },
   {
    "T": 4033.0,
@@ -2493,7 +2494,7 @@
     "piece": "exterior",
     "k": 1.0
    },
-   "secs": 7.33,
+   "secs": 9.19,
    "note": "1:14:30 ? the sky flies out, the house slides on"
   },
   {
@@ -2509,9 +2510,9 @@
    "note": "1:14:30 ? the sky flies out, the house slides on"
   },
   {
-   "T": 4474.47,
+   "T": 4475.69,
    "item": "bj-203",
-   "at": 4.47,
+   "at": 5.69,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -2521,9 +2522,9 @@
    "note": "the rear stage opens for the house"
   },
   {
-   "T": 4477.97,
+   "T": 4479.19,
    "item": "bj-203",
-   "at": 7.97,
+   "at": 9.19,
    "call": "piece",
    "args": {
     "piece": "house",
@@ -2864,7 +2865,7 @@
     "piece": "netherworld",
     "k": 0.0
    },
-   "secs": 7.33,
+   "secs": 9.19,
    "note": "1:39:19 ? house back, the netherworld",
    "after": "clear"
   },
@@ -2956,13 +2957,13 @@
     "piece": "netherworld",
     "k": 1.0
    },
-   "secs": 7.33,
+   "secs": 9.19,
    "note": "1:53:24 ? the house slides on again, under the black"
   },
   {
-   "T": 6807.83,
+   "T": 6809.69,
    "item": "bj-215",
-   "at": 5.83,
+   "at": 7.69,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -2970,19 +2971,6 @@
    },
    "secs": 2.95,
    "note": "the rear stage opens for the house"
-  },
-  {
-   "T": 6811.33,
-   "item": "bj-215",
-   "at": 9.33,
-   "call": "piece",
-   "args": {
-    "piece": "house",
-    "k": 0.0
-   },
-   "secs": 11.67,
-   "note": "1:53:24 ? the house slides on again, under the black",
-   "after": "clear"
   },
   {
    "T": 6813.0,
@@ -3005,6 +2993,19 @@
    },
    "secs": 0,
    "note": "1:53:33 ? random, at the audience, red and orange"
+  },
+  {
+   "T": 6813.19,
+   "item": "bj-215",
+   "at": 11.19,
+   "call": "piece",
+   "args": {
+    "piece": "house",
+    "k": 0.0
+   },
+   "secs": 11.67,
+   "note": "1:53:24 ? the house slides on again, under the black",
+   "after": "clear"
   },
   {
    "T": 6818.0,
