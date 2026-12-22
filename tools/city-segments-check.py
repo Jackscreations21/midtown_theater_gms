@@ -46,6 +46,8 @@ def main():
         for k, (n, p, m) in sorted(by.items()): print(f'{k:16s} {n:6d} {p:5d} {m:9d}')
         print('\nbuildBuilding determinism:')
         for d in r['determinism']: print(f"  {'pass' if d['pass'] else 'FAIL'}  {d['spec']}")
+        print('\nround-two checks:')
+        for x in r.get('extra', []): print(f"  {'pass' if x['pass'] else 'FAIL'}  {x['name']}: {x['detail']}")
         print(f"\nedge groups: {len(r['groups'])}   segments: {r['segments']}   passed: {r['passed']}   ({r['ms']} ms)")
         print('RESULT:', 'PASS' if r['pass'] else 'FAIL')
         return 0 if r['pass'] else 1
