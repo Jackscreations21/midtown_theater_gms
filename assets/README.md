@@ -37,7 +37,7 @@ real production.
 ## Beetlejuice in Carol Morsani Hall (prepared 2026-12-21; wired into the page 2026-12-22: THE FOURTH HOUSE: BEETLEJUICE)
 
 Nothing new was downloaded for the wiring: the hall's fixtures, the deck, the blinders and the costume pieces (stripes, veil, tiara,
-hats, wild hair) are built in code; Jack's recording (`audio/local/bj-*`) stays local only and is never committed.
+hats, wild hair) are built in code.
 
 Carried over from the Palace's Beetlejuice (gms-theater); `docs/beetlejuice-production.md` is the manual, `beetlejuice/CREDITS.md`
 the credits.
@@ -51,8 +51,10 @@ the credits.
   `beetlejuice-show.json`, `-lighting.json`, `-blocking.json`, `-costumes.json`, `-company.json` — the project's own (written by
   `tools/beetlejuice-*.py`). The people are made here: roles only, no performer's name.
 - `beetlejuice-env.u8` — a coarse loudness envelope of the recording (derived data, no audio).
-- **The recording is LOCAL ONLY, never committed**: Jack's copy of a commercial recording of the show, read from
-  `audio/local/bj-act1.m4a`, `bj-act2.m4a`, `bj-preshow.mp3` (git-ignored). Without it the show runs on a silent clock.
+- `audio/beetlejuice/act1.m4a`, `act2.m4a`, `preshow.mp3` (181.6 MB) — **a commercial recording of the show, committed by
+  RULING GW** (Jack, 2026-12-21: "just do it how the old game did it for the sound", following gms-theater's RULING BI; it covers
+  this recording only — Hamilton's soundtrack and the Understudy's closing songs stay local only). Jack's copies, the Palace's
+  files unchanged. The git-ignored `audio/local/bj-*` copies are read second.
 
 ## Archived: the Hamilton production (2026-12-19)
 
