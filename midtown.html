@@ -16228,6 +16228,108 @@ function lobbyHoles(mesh, holes, dx = 0) {
   return true;
 }
 
+/* ---------------------------------------------------------------- HOUSE WORKS: THE FRONT OF HOUSE
+   The owner (2026-12-22): "i also want to make the theaters more detailed" — the lobbies and front of house, and the outsides on
+   the street. The pieces are modules of their own under assets/front-of-house/ (kit.js shared; a lobby per building, the fronts
+   per theatre; docs/front-of-house-detail.md), each imported the first time the camera comes near its place, compiled off the
+   frame (compileAsync) and only then shown; drawn only while the camera is near. Nothing of them is in the walk's grid: the
+   doors, the audiences' ways and queues, the walls and the portal are as they were. Their floor-standing pieces are listed
+   (footprints) and MIDTOWN.foh.check() walks every planned body of a performance of each house near them (coming in, the
+   interval, going home) against those footprints. Time off the frame dt (fohTick); MIDTOWN.foh. */
+const FOH = {
+  // where each place is wanted: the camera in the box [x0, x1, z0, z1] under y (world); key → module, its build's context
+  places: {
+    'midtown lobby': { mod: 'lobby-midtown.js', box: [-22, 42, -48, -14.95], y: 12 },
+  },
+  built: {}, loading: null, kit: null, kitOut: null, errors: [],
+  off: new URLSearchParams(location.search).get('foh') === '0',   // ?foh=0: none of it (the page as it was: for measuring)
+};
+function fohIn(b, p, y) { return p.x > b[0] && p.x < b[1] && p.z > b[2] && p.z < b[3] && p.y < y; }
+function fohCtx(key) {
+  if (key === 'midtown lobby') return { carpetMat: lobbyMat.carpet };
+  return {};
+}
+async function fohLoad(key) {
+  const P = FOH.places[key], t0 = performance.now();
+  try {
+    const kitMod = await import('./assets/front-of-house/kit.js');
+    const outdoor = !!P.outdoor;
+    const kk = outdoor ? 'kitOut' : 'kit';
+    if (!FOH[kk]) FOH[kk] = kitMod.makeKit(THREE, renderer, { outdoor, onTexture: requestRender });
+    const mod = await import('./assets/front-of-house/' + P.mod);
+    const built = mod.build(FOH[kk], fohCtx(key));
+    await renderer.compileAsync(built.group, camera, scene);   // (its programs linked off the frame: THE LAG PASS's trap)
+    built.group.visible = false; scene.add(built.group); built.group.updateMatrixWorld(true);
+    built.ms = performance.now() - t0; built.kit = FOH[kk];
+    FOH.built[key] = built;
+    console.info(`front of house: ${key} — ${built.group.children.length} meshes, ${Math.round(built.group.userData.triangles || 0)} triangles, ${(built.footprints || []).length} standing pieces · ${built.ms.toFixed(0)} ms`);
+  } catch (e) { FOH.errors.push(`${key}: ${e.message}`); console.error(`front of house: ${key} failed —`, e); FOH.built[key] = { failed: true }; }
+  FOH.loading = null; requestRender();
+}
+function fohTick(dt) {
+  if (FOH.off) return false;
+  let changed = false; const p = camera.position;
+  for (const [key, P] of Object.entries(FOH.places)) {
+    const want = fohIn(P.box, p, P.y) && (!P.when || P.when()), b = FOH.built[key];
+    if (!b) { if (want && !FOH.loading) { FOH.loading = key; fohLoad(key); } continue; }
+    if (b.failed) continue;
+    if (b.group.visible !== want) { b.group.visible = want; changed = true; }
+    if (want && b.tick && b.tick(dt)) changed = true;
+  }
+  if (FOH.kitOut && FOH.kitOut.night(ST_U.k.value)) changed = true;
+  return changed;
+}
+// The check: every built place's standing pieces against every planned body of each Midtown house's performance (tonight's, or
+// a sample one), every 2 s from the first arrival to the last going home: a body (0.22 m round) never inside a piece.
+function fohCheck() {
+  const out = [], R = 0.22; let fails = 0;
+  const foots = Object.entries(FOH.built).filter(([, b]) => b && b.footprints).flatMap(([k, b]) => b.footprints.map(f => ({ ...f, place: k })));
+  out.push(`${Object.keys(FOH.built).length} places built (${Object.keys(FOH.built).join(', ') || 'none'}), ${foots.length} standing pieces${FOH.errors.length ? '; errors: ' + FOH.errors.join('; ') : ''}`);
+  if (FOH.errors.length) fails++;
+  for (const H of Object.values(MDA.houses)) {
+    if (!H.avail || !H.avail() || H.check) continue;
+    if (!mdaBuildNow(H)) { out.push(`${H.name}: its audience not built`); continue; }
+    OPN.suspend++;
+    try {
+      const perfs = [mdaPerf(H, H.now()) || H.samplePerf(), ...MDA_DATES.map(iso => mdaPerf(H, hsMs(iso))).filter(Boolean)];   // tonight's and the audience check's ten dates
+      let n = 0, hits = 0, worst = Infinity, at = '', people = 0;
+      for (const perf of perfs) {
+      const plan = mdaPlan(H, perf), E = H.events(perf); people += plan.people.length;
+      let t0 = Infinity, t1 = -Infinity; for (const q of plan.people) { if (q.seg.length) { t0 = Math.min(t0, q.seg[0].a); t1 = Math.max(t1, q.seg[q.seg.length - 1].b); } }
+      for (let t = t0; t <= Math.min(t1, E.out + 600); t += 2) for (const q of plan.people) {
+        const g = mdaWhere(q, t); if (!g || g.k === 2) continue;
+        let x, z; if (g.k === 1) { x = g.x; z = g.z; } else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, vwAudLat(q, s), MDA_O); x = MDA_O.x; z = MDA_O.z; }
+        n++;
+        for (const f of foots) { const dx = Math.max(f.x0 - x, 0, x - f.x1), dz = Math.max(f.z0 - z, 0, z - f.z1), d = Math.hypot(dx, dz) - R; if (d < worst) { worst = d; at = `${f.name} at t ${t.toFixed(0)} s (${x.toFixed(2)}, ${z.toFixed(2)})`; } if (d < 0) hits++; }
+      }
+      }
+      const ok = !hits; if (!ok) fails++;
+      out.push(`${ok ? 'PASS' : 'FAIL'} ${H.name} (${perfs.length} performances, ${people} people, ${n} body-moments every 2 s from arrival to home): ${hits} inside a piece; nearest ${worst === Infinity ? '—' : worst.toFixed(2) + ' m clear'}${at ? ' (' + at + ')' : ''}`);
+    } finally { OPN.suspend--; }
+  }
+  const s = `front of house: ${fails ? fails + ' FAIL' : 'PASS'} — ` + out.join(' · ');
+  console.info(s); return s;
+}
+// Where the bodies of each Midtown house's performance stand and walk in a box [x0, x1, z0, z1] (every 2 s from arrival to home):
+// a count per cell of `cell` m — for placing a piece where nobody goes. → { x0, z0, cell, nx, nz, n: Uint32Array, rows() }
+function fohOccupancy(box = [-10, 30.2, -22.2, -15.1], cell = 0.25) {
+  const [x0, x1, z0, z1] = box, nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell), n = new Uint32Array(nx * nz);
+  for (const H of Object.values(MDA.houses)) {
+    if (!H.avail || !H.avail() || H.check || !mdaBuildNow(H)) continue;
+    OPN.suspend++;
+    try {
+      const perf = mdaPerf(H, H.now()) || H.samplePerf(), plan = mdaPlan(H, perf), E = H.events(perf);
+      for (let t = -4000; t <= E.out + 600; t += 2) for (const q of plan.people) {
+        const g = mdaWhere(q, t); if (!g || g.k === 2) continue;
+        let x, z; if (g.k === 1) { x = g.x; z = g.z; } else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, vwAudLat(q, s), MDA_O); x = MDA_O.x; z = MDA_O.z; }
+        const i = Math.floor((x - x0) / cell), j = Math.floor((z - z0) / cell); if (i >= 0 && j >= 0 && i < nx && j < nz) n[j * nx + i]++;
+      }
+    } finally { OPN.suspend--; }
+  }
+  return { x0, z0, cell, nx, nz, n, rows: () => { const r = []; for (let j = nz - 1; j >= 0; j--) { let s = ''; for (let i = 0; i < nx; i++) { const v = n[j * nx + i]; s += v === 0 ? '.' : v < 10 ? ':' : v < 100 ? 'o' : '#'; } r.push(s); } return r; } };
+}
+const FOH_API = { spec: FOH, tick: fohTick, check: fohCheck, occupancy: fohOccupancy, get built() { return FOH.built; }, load: k => FOH.built[k] ? Promise.resolve(FOH.built[k]) : fohLoad(k) };
+
 /* ---------------------------------------------------------------- HOUSE WORKS: THE WALLS CUT FOR THE SET AT 1:1
    Jack: "lets change the theater walls so we can fit the hamilton set at full size" — "cut out the area of the
    walls that needs to be, then i will put walls in that are needed on my own." So this only CUTS: no wall is
@@ -19791,6 +19893,7 @@ function buildHouse2(src) {
     player, walk: { WALK, keys, setMode, step: walkStep, groundAt, rayDown, rayUp, rayH, col, perf: walkPerf, look: (y, p) => { yaw = y; pitch = p; } } };   // a handle for measuring from the console
   MIDTOWN.vanWezel = VAN_WEZEL_API; VAN_WEZEL_API.doorsAuto = { get state() { return vwDoorsAutoState(); }, check: vwDoorsAutoCheck, get spec() { return VWD; } };   // THE DOORS BY THE SHOW                          // the third house: .root, .works, .built, check() (THE THIRD HOUSE)
   MIDTOWN.doors = DOORS_API;                                 // MIDTOWN.doors.state(), .check(), .toggle(name)
+  MIDTOWN.foh = FOH_API;                                     // THE FRONT OF HOUSE: built, load(key), check()
   MIDTOWN.street = STREET_API;                               // the street outside: mode('actual' | 'day' | 'night'), state(), check(), view() (THE STREET)
   MIDTOWN.carolMorsani = CMH_API;                             // the fourth house: .root, .built, check(), view() (THE FOURTH HOUSE)
   MIDTOWN.backstage = backstageReport();                     // the block measured as it now stands (the set at real size, the cuts made), one console line
@@ -46429,6 +46532,7 @@ renderer.setAnimationLoop(() => {
   if (ready && ghostTick(dt)) moving = true;                 // the ghost lights coming on or struck, the Van Wezel's house emptying: off this frame's dt (THE GHOST LIGHTS)
   if (ready && jtlTick(dt)) moving = true;
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
+  if (ready && fohTick(dt)) moving = true;                   // THE FRONT OF HOUSE: its places loaded when near, shown only near, the boards by the clock, the fronts by the street's night
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
   perfTick(dt, drewLast);                                    // THE LAG PASS: the step-down and the readout, off the drawn frames' dt
   drewLast = ready && (needsRender || moving) && bootDraw(); // render on demand: an idle page draws nothing (THE START-UP: behind the loading screen, one picture a second)
