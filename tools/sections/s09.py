@@ -289,7 +289,6 @@ def lot_with(R, face, it, row_faces=None):
         A = add(F0, mul(u, 2)); B = add(F1, mul(u, -2)); K = [A, B, add(B, mul(nf, -(sb - 2))), add(A, mul(nf, -(sb - 2)))]
         K = [add(p, mul(nf, -1.0)) for p in K]
         PARKING.append({'id': nid('K'), 'kind': 'lot', 'poly': [pt(p) for p in K], 'spaces': int((L - 4) * (sb - 3) / 28), 'entrance': pt(add(fmid, mul(nf, -0.8))), 'lot': o['id']})
-        GROUND.append({'kind': 'parking', 'poly': [pt(p) for p in K]})
         if it.get('islands', True):
             n = max(1, int(L / 34))
             for k in range(n + 1):
@@ -306,7 +305,6 @@ def lot_with(R, face, it, row_faces=None):
             A = add(F0, mul(u, 1.5)); B = add(F1, mul(u, -1.5))
             K = [add(A, mul(nf, -back)), add(B, mul(nf, -back)), add(B, mul(nf, -(dep - 1.0))), add(A, mul(nf, -(dep - 1.0)))]
             PARKING.append({'id': nid('K'), 'kind': 'lot', 'poly': [pt(p) for p in K], 'spaces': int((L - 3) * (dep - back - 1) / 28), 'entrance': pt(K[0]), 'lot': o['id'], 'note': 'behind the building'})
-            GROUND.append({'kind': 'parking', 'poly': [pt(p) for p in K]})
     return o, R4
 
 def row(R, face, items, gap=0.3, start=0.0, end_pad=0.0, party=False, claim_it=True, what='row'):
@@ -332,7 +330,7 @@ def row(R, face, items, gap=0.3, start=0.0, end_pad=0.0, party=False, claim_it=T
         rf = None
         if party:
             rf = ['street', 'party' if k > 0 else 'side', 'back', 'party' if k < len(items) - 1 else 'side']
-            if face in ('S', 'W'): rf[1], rf[3] = rf[3], rf[1]
+            # (the kit's local x runs from each row's start corner, so faces[1] is always the side toward the row's start)
         o, R4 = lot_with(Rk, face, it, rf)
         if o: out.append(o)
         a = b + gap
@@ -385,7 +383,7 @@ def park_lot(R, name, note, kind='park', trees=('live-oak', 'sabal-palm'), ntree
         if not check_free(P, what or name): return None
         claim(P)
     o = add_lot(P, 'other', name=name, note=note)
-    GROUND.append({'kind': kind, 'poly': [pt(p) for p in P], 'note': note})
+    if kind: GROUND.append({'kind': kind, 'poly': [pt(p) for p in P], 'note': note})
     r = r or rng(hstr(name))
     x0, z0, x1, z1 = R; A = (x1 - x0) * (z1 - z0)
     n = ntrees if ntrees is not None else max(3, int(A / 450))
@@ -408,31 +406,31 @@ ZS = zs_of(SV)                                                        # 920, 100
 z_hib = 866.0 + M_ART                                                 # Hibiscus Avenue's south lot edge
 WX0, WX1 = 226.3, BEN_SV - M_ART                                      # the main street's west parcels (two kit lots deep + the verge)
 EX0, EX1 = BEN_SV + M_ART, 386.8                                      # the east parcels
+MS_WX0, MS_EX1 = 250.3, 362.8                                          # the main street's own parcels: one kit lot deep (the houses behind stay)
 def mainstreet_items(r, L, n_special=None):
     """Two-storey shopfronts of the 1920s with 1950s infill: widths in bays until the block side is full."""
     items = []; used = 0.0
     while True:
-        b = pick_w(r, [(3, 3), (3, 4), (2, 5), (2, 6), (1, 2)])
+        maxb = int((L - 2 - used - 0.3 - 0.4) // BAY)
+        if maxb < 2: break
+        b = min(pick_w(r, [(3, 3), (3, 4), (2, 5), (2, 6), (1, 2)]), maxb)
         k = pick_w(r, [(6, 'medrev'), (2, 'modern'), (1, 'strip')])
-        w = b * BAY + 0.4
-        if used + w + 0.3 > L - 2: break
+        if k == 'strip' and b < 3: k = 'medrev'
         if k == 'medrev': sp = medrev(b, pick_w(r, [(2, 4), (1, 5)]), pick_w(r, [(5, 2), (1, 3), (1, 1)]), top=pick_w(r, [(2, 'mission'), (2, 'eave'), (2, 'coping'), (1, None)]), r=r)
         elif k == 'modern': sp = modern(b, 4, pick_w(r, [(2, 1), (1, 2)]), r=r)
-        else: sp = strip(max(3, b), 4, 1, r=r)
-        if sp.get('w') != b and k == 'strip': w = sp['w'] * BAY + 0.4
-        if used + w + 0.3 > L - 2: break
+        else: sp = strip(b, 4, 1, r=r)
         items.append({'spec': sp, 'use': pick_w(r, [(5, 'shop'), (3, 'restaurant'), (2, 'mixed'), (1, 'office')]), 'sb': 1.5, 'pad': 0.2, 'park': 'rear', 'why': WHY_SHOP[SV]})
-        used += w + 0.3
+        used += b * BAY + 0.4 + 0.3
     return items
 MS_SPECIAL = {   # (block's north street, side) -> the special buildings of the main street
     (920.075, 'W'): [{'spec': medrev(6, 5, 3, top='coping', corner='square'), 'use': 'hotel', 'name': 'Hotel Beneva', 'sb': 1.5, 'pad': 0.2, 'park': 'rear', 'why': 'The village\'s 1926 hotel, three storeys of Mediterranean revival (made for the civic and resort zones; Southside is suburb-house).'}],
-    (1096.075, 'E'): [{'spec': medrev(5, 7, 2, top='mission', crown='crown/campanile'), 'use': 'theatre-front', 'name': 'The Village Picture House', 'sb': 1.5, 'pad': 0.2, 'park': 'rear', 'pkind': 'landmark', 'why': 'The village cinema of 1928, a Mission-revival front with a bell tower (medrev is made for the civic zones).'}],
+    (1096.075, 'W'): [{'spec': medrev(5, 6, 2, top='mission', crown='crown/campanile'), 'use': 'theatre-front', 'name': 'The Village Picture House', 'sb': 1.5, 'pad': 0.2, 'park': 'rear', 'pkind': 'landmark', 'why': 'The village cinema of 1928, a Mission-revival front with a bell tower (medrev is made for the civic zones).'}],
     (1184.075, 'W'): [{'spec': civic(4, 4, 2, top='attic'), 'use': 'office', 'name': 'Southside Savings and Loan', 'sb': 3.0, 'pad': 0.2, 'park': 'rear', 'why': 'The village bank of the 1920s in the civic style (made for fl-civic).'}],
     (1008.075, 'E'): [{'spec': modern(5, 4, 1, variant=2), 'use': 'shop', 'name': 'Tanager Hardware', 'sb': 1.5, 'pad': 0.2, 'park': 'rear', 'why': WHY_SHOP[SV]}],
 }
 for zn in (920.075, 1008.075, 1096.075, 1184.075):
     zs_ = ZS[ZS.index(zn) + 1]; za, zb = blk(zn, zs_)
-    for side, (x0, x1) in (('W', (WX0, WX1)), ('E', (EX0, EX1))):
+    for side, (x0, x1) in (('W', (MS_WX0, WX1)), ('E', (EX0, MS_EX1))):
         R = (x0, za, x1, zb); face = 'E' if side == 'W' else 'W'
         sp = MS_SPECIAL.get((zn, side), [])
         L = zb - za - sum(size_of(i['spec'])[0] + 0.7 for i in sp)
@@ -467,7 +465,7 @@ row((EX0, za, EX1, zb), 'W', [{'spec': civic(6, 4, 2, top='attic', variant=0), '
 row((WX0, za, WX1, zb), 'E', [{'spec': modern(9, 4, 1, variant=1), 'use': 'civic', 'name': 'Southside Community Center', 'sb': 5.0, 'park': 'rear', 'why': WHY_MODERN + ' The 1958 community centre.'}], what='community center')
 za, zb = blk(z1448, z1536)
 row((WX0, za, WX1, zb), 'E', [{'spec': piece('commercial/motel', r, variant=3), 'use': 'motel', 'name': 'Beneva Motor Court', 'sb': 16.0, 'why': 'A 1950s motor court on Beneva Road (the motel piece is made for the strip and waterfront zones; Southside is suburb-house).'}], what='motor court')
-row((EX0, za, EX1, zb), 'W', mainstreet_items(rng(9010), zb - za - 2), start=1.0, end_pad=1.0, party=True, what='main street 1448 E')
+row((EX0, za, MS_EX1, zb), 'W', mainstreet_items(rng(9010), zb - za - 2), start=1.0, end_pad=1.0, party=True, what='main street 1448 E')
 za, zb = blk(1624.075, 1712.075)
 row((EX0, za, EX1, zb), 'W', [{'spec': medrev(5, 8, 2, top='mission', crown='crown/campanile', variant=3), 'use': 'church', 'name': 'St. Agnes Church', 'sb': 8.0, 'park': 'rear', 'why': WHY_CHURCH + ' The Catholic parish church of 1931.'},
                               {'spec': medrev(3, 3, 2, top='eave', variant=3), 'use': 'school', 'name': 'St. Agnes School', 'sb': 5.0, 'park': None, 'why': WHY_CHURCH}], what='st agnes')
@@ -506,7 +504,6 @@ row((XMG1, za, XLO0, zb), 'N', [{'spec': civic(14, 4, 2, top='attic', variant=1)
                                 {'spec': modern(6, 3, 1, variant=1), 'use': 'school', 'name': 'Southside Elementary cafeteria', 'sb': 10.0, 'park': None, 'why': WHY_MODERN, 'place': False}], what='sv elementary')
 za, zb = blk(2240.075, 2328.075)
 park_lot((XMG1, za, XLO0, zb), 'Southside Elementary playing fields', 'The school\'s ball field, a playground and a basketball court.', kind='field', trees=('live-oak', 'live-oak'), ntrees=6, benches=3, place_kind='park')
-GROUND.append({'kind': 'pavement', 'poly': [pt(p) for p in rect_poly(XLO0 - 40, za + 6, XLO0 - 6, za + 26)], 'note': 'basketball court'})
 # pocket parks and Cedar Creek Park
 def pocket(d, z_street, side, x0, n, name, trees, r):
     """n kit lots on one side of a street become a little park (a playground, benches, shade trees)."""
@@ -575,7 +572,7 @@ for k in range(5):
             lot_with(Rb, 'E', {'spec': civic(8, 6, 2, top='balustrade', variant=1), 'use': 'school', 'name': 'Laurel Park High gymnasium', 'sb': 22.0, 'why': WHY_CIVIC})
             lot_with(Ra, 'N', {'spec': modern(9, 5, 2, variant=1), 'use': 'school', 'name': 'Laurel Park High performing arts', 'sb': 8.0, 'park': None, 'why': WHY_MODERN})
     elif k == 2:
-        o = park_lot(R, 'Laurel Park High stadium', 'The football field and its bleachers.', kind='lawn', trees=('sabal-palm',), ntrees=0, benches=0, place_kind='park')
+        o = park_lot(R, 'Laurel Park High stadium', 'The football field and its bleachers.', kind=None, trees=('sabal-palm',), ntrees=0, benches=0, place_kind='park')
         if o:
             cx = (R[0] + R[2]) / 2; F = rect_poly(cx - 55, za + 6, cx + 55, za + 55)
             GROUND.append({'kind': 'field', 'poly': [pt(p) for p in F], 'note': 'football field'})
@@ -593,7 +590,6 @@ for k in range(5):
             o = add_lot(rect_poly(*R), 'school', name='Laurel Park High student car park and courts')
             K = rect_poly(R[2] - 110, za + 2, R[2] - 2, zb - 2)
             PARKING.append({'id': nid('K'), 'kind': 'lot', 'poly': [pt(p) for p in K], 'spaces': 260, 'entrance': [r2(R[2] - 0.8), r2((za + zb) / 2)], 'lot': o['id']})
-            GROUND.append({'kind': 'parking', 'poly': [pt(p) for p in K]})
             GROUND.append({'kind': 'pavement', 'poly': [pt(p) for p in rect_poly(R[0] + 4, za + 4, R[2] - 116, zb - 4)], 'note': 'tennis courts'})
             for k2 in range(6): FURN.append({'kind': 'fence', 'at': [r2(R[0] + 4 + k2 * 12), r2(za + 3)], 'rot': 0.0, 'note': 'court fence post'})
 # the stadium: the bleachers have their own lot, so cut the stadium lot round them (replace it by two lots)
@@ -624,7 +620,6 @@ o = row((XPN1, za, XPN1 + 150.0, zb), 'N', [{'spec': modern(5, 3, 1, variant=0),
 if o:
     x0 = XPN1
     GROUND.append({'kind': 'pool', 'poly': [pt(p) for p in rect_poly(x0 + 8, za + 30, x0 + 33, za + 45)], 'note': 'the club pool'})
-    GROUND.append({'kind': 'plaza', 'poly': [pt(p) for p in rect_poly(x0 + 4, za + 26, x0 + 37, za + 49)], 'note': 'pool deck'})
     GROUND.append({'kind': 'pavement', 'poly': [pt(p) for p in rect_poly(x0 + 44, za + 26, x0 + 144, za + 68)], 'note': 'four tennis courts'})
     for k in range(4): PLANT.append({'kind': 'royal-palm', 'at': [r2(x0 + 6 + k * 10), r2(za + 23)], 'scale': 1.0})
 
@@ -637,10 +632,10 @@ lS0, lS1 = Z_LAU + M_ART, 9717.075 - M_LOC
 XCO = 178.571 + M_LOC; XIB = 642.857 - M_LOC
 bl = x_at('beneva-road', Z_LAU)
 WHY_TC = 'Mill Creek Town Center (2004): Mediterranean-revival shops round a bell tower, a lifestyle centre of the Florida suburbs (medrev is made for the civic and resort zones; Mill Creek is suburb-house).'
-row((bl + M_ART, lS0, XIB, lS1), 'N', [{'spec': medrev(6, 4, 2, top='mission', variant=1), 'use': 'shop', 'name': 'Mill Creek Town Center', 'sb': 30.0, 'why': WHY_TC},
-                                      {'spec': medrev(3, 3, 3, top='coping', crown='crown/campanile', variant=2), 'use': 'shop', 'name': 'Town Center clock tower', 'sb': 30.0, 'why': WHY_TC, 'place': False, 'pylon': False},
-                                      {'spec': strip(11, 6, 1, variant=1), 'use': 'shop', 'name': 'Sunfresh Market', 'sb': 30.0, 'why': WHY_SHOP[MC] + ' The supermarket.', 'pylon': False},
-                                      {'spec': medrev(6, 4, 2, top='eave', variant=4), 'use': 'restaurant', 'name': 'Town Center restaurants', 'sb': 30.0, 'why': WHY_TC, 'place': False, 'pylon': False}], what='town center')
+row((bl + M_ART, lS0, XIB, lS1), 'N', [{'spec': medrev(6, 4, 2, top='mission', variant=1), 'use': 'shop', 'name': 'Mill Creek Town Center', 'sb': None, 'why': WHY_TC},
+                                      {'spec': medrev(3, 3, 3, top='coping', crown='crown/campanile', variant=2), 'use': 'shop', 'name': 'Town Center clock tower', 'sb': None, 'why': WHY_TC, 'place': False, 'pylon': False},
+                                      {'spec': strip(11, 6, 1, variant=1), 'use': 'shop', 'name': 'Sunfresh Market', 'sb': None, 'why': WHY_SHOP[MC] + ' The supermarket.', 'pylon': False},
+                                      {'spec': medrev(6, 4, 2, top='eave', variant=4), 'use': 'restaurant', 'name': 'Town Center restaurants', 'sb': None, 'why': WHY_TC, 'place': False, 'pylon': False}], what='town center')
 row((XCO, lS0, bl - M_ART, lS1), 'N', [{'spec': piece('commercial/gas-station', r, variant=2), 'use': 'petrol', 'name': 'Laurel Road Fuel', 'sb': 10.0, 'park': None, 'why': WHY_SHOP[MC]},
                                       {'spec': modern(4, 4, 1, variant=1), 'use': 'office', 'name': 'Mill Creek Community Bank', 'sb': 24.0, 'why': WHY_SHOP[MC]}], what='laurel SW')
 row((bl + M_ART, lN0, XIB, lN1), 'S', [{'spec': piece('commercial/outparcel', r, variant=3), 'use': 'restaurant', 'name': 'Cypress Coffee House', 'sb': 9.0, 'why': WHY_SHOP[MC]},
@@ -649,7 +644,8 @@ row((bl + M_ART, lN0, XIB, lN1), 'S', [{'spec': piece('commercial/outparcel', r,
                                       {'spec': strip(8, 3, 1, variant=2), 'use': 'shop', 'name': 'Laurel Road Shoppes', 'sb': 9.0, 'park': None, 'why': WHY_SHOP[MC]}], what='laurel NE')
 row((XCO, lN0, bl - M_ART, lN1), 'S', [{'spec': piece('commercial/gas-station', r, variant=4), 'use': 'petrol', 'name': 'Beneva Express', 'sb': 9.0, 'park': None, 'why': WHY_SHOP[MC]}], what='laurel NW')
 za, zb = blk(9717.075, 9805.075); blz = x_at('beneva-road', (za + zb) / 2)
-row((blz + M_ART, za, XIB, zb), 'W', [{'spec': modern(10, 7, 2, variant=2), 'use': 'other', 'name': 'Mill Creek Cinema 12', 'sb': 60.0, 'why': WHY_MODERN + ' A multiplex of 2006.', 'pkind': 'landmark'}], what='cinema')
+xc1 = (lot_x0(MC, 9717.075, 1, blz + 160.0) or (blz + 150.0)) - 0.3
+row((blz + M_ART, za, xc1, zb), 'W', [{'spec': modern(10, 7, 2, variant=2), 'use': 'other', 'name': 'Mill Creek Cinema 12', 'sb': None, 'why': WHY_MODERN + ' A multiplex of 2006.', 'pkind': 'landmark'}], what='cinema')
 # Laurel Road at Orange Boulevard
 XGA = 1571.429 + M_LOC; XPO = 2035.714 - M_LOC
 row((XOR_E, lS0, XPO, lS1), 'N', [{'spec': strip(15, 4, 1, variant=3, top='mansard'), 'use': 'shop', 'name': 'Laurel Crossing', 'why': WHY_SHOP[MC]},
@@ -707,8 +703,10 @@ def pond_block(d, za_st, zb_st, x0, n, name):
     if not clear_ground(P, 0.3) or occupied(P): return False
     claim(P)
     add_lot(P, 'other', name=name, note='A stormwater retention pond in place of %d lots, the houses round it backing on to the water (claimed: no driveway aprons).' % (2 * n))
-    GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in P]})
     inner = [(R[0] + 6, z0 + 7), (R[2] - 6, z0 + 7), (R[2] - 6, z1 - 7), (R[0] + 6, z1 - 7)]
+    # the lawn round the water in four bands (ground areas do not overlap: the viewer draws them all at one height)
+    for B in ((R[0], z0, R[2], z0 + 7), (R[0], z1 - 7, R[2], z1), (R[0], z0 + 7, R[0] + 6, z1 - 7), (R[2] - 6, z0 + 7, R[2], z1 - 7)):
+        GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in rect_poly(*B)]})
     # a softer shape: the corners cut
     c = 9.0
     soft = [(inner[0][0] + c, inner[0][1]), (inner[1][0] - c, inner[1][1]), (inner[1][0], inner[1][1] + c), (inner[2][0], inner[2][1] - c),
@@ -717,14 +715,15 @@ def pond_block(d, za_st, zb_st, x0, n, name):
     COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in soft + [soft[0]]], 'height': 0.3})
     rr = rng(hstr(name + str(x0)))
     for k in range(7):
-        a = rr() * 2 * PI; q = ((R[0] + R[2]) / 2 + math.cos(a) * ((R[2] - R[0]) / 2 - 3), (z0 + z1) / 2 + math.sin(a) * ((z1 - z0) / 2 - 3))
+        t = rr(); W_, H_ = R[2] - R[0] - 6, z1 - z0 - 6; per = 2 * (W_ + H_); u_ = t * per      # a point on the lawn band, 3 m in
+        q = (R[0] + 3 + u_, z0 + 3) if u_ < W_ else (R[2] - 3, z0 + 3 + u_ - W_) if u_ < W_ + H_ else (R[2] - 3 - (u_ - W_ - H_), z1 - 3) if u_ < 2 * W_ + H_ else (R[0] + 3, z1 - 3 - (u_ - 2 * W_ - H_))
         PLANT.append({'kind': pick_w(rr, [(3, 'sabal-palm'), (2, 'cypress'), (1, 'live-oak')]), 'at': pt(q), 'scale': round(0.8 + rr() * 0.4, 2)})
     if rr() < 0.5: FURN.append({'kind': 'fountain', 'at': pt(((R[0] + R[2]) / 2, (z0 + z1) / 2)), 'rot': 0.0, 'note': 'an aerator fountain in the pond'})
     return True
 PONDS = []
 POND_NAMES = (['Heron Pond', 'Egret Pond', 'Lily Pond', 'Turtle Pond', 'Otter Pond', 'Willow Pond', 'Gator Pond', 'Moorhen Pond', 'Cattail Pond',
                    'Anhinga Pond', 'Limpkin Pond', 'Cypress Pond', 'Bream Pond', 'Mullet Pond', 'Tarpon Pond', 'Pickerel Pond', 'Spatterdock Pond',
-                   'Sandhill Pond', 'Wood Stork Pond', 'Snowy Pond', 'Coot Pond', 'Kingfisher Pond', 'Rail Pond', 'Teal Pond', 'Grebe Pond', 'Bittern Pond'])
+                   'Sandhill Pond', 'Wood Stork Pond', 'Snowy Pond', 'Coot Pond', 'Kingfisher Pond', 'Rail Pond', 'Teal Pond', 'Grebe Pond', 'Bittern Pond', 'Gallinule Pond', 'Mallard Pond', 'Crane Pond', 'Ibis Pond', 'Rush Pond', 'Fern Pond', 'Sawgrass Pond', 'Bulrush Pond'])
 def ponds_in(d, cols, want, seed0):
     rr = rng(seed0); zs = zs_of(d); got = 0; tries = 0; placed = []
     while got < want and tries < 400:
@@ -831,7 +830,7 @@ TREES = {'sv-boom': ['live-oak', 'royal-palm', 'live-oak', 'sabal-palm'], 'sv-cr
          'mc-2000s': ['pine', 'sabal-palm', 'palm'], 'mc-2010s': ['pine', 'pine', 'live-oak', 'shrub'], 'mc-starter': ['pine', 'shrub', 'sabal-palm'],
          'mc-estate': ['pine', 'live-oak', 'pine', 'royal-palm'], 'mc-creek': ['cypress', 'pine', 'live-oak', 'sabal-palm']}
 SETBACK = {'sv': (4.5, 7.5), 'sv-postwar': (6.0, 9.5), 'sv-1960s': (6.5, 9.5), 'lp': (7.0, 10.0), 'lp-lake': (9.0, 13.0), 'mc': (6.0, 8.5), 'mc-estate': (8.5, 12.5)}
-TPL = {'sv': [2, 3], 'lp': [1, 2], 'mc': [1, 3]}
+TPL = {'sv': [2, 3], 'lp': [1, 3], 'mc': [2, 3], 'mc-estate': [3, 4], 'lp-lake': [2, 4]}
 RULES = []
 def house_rule(era, note, districts, polys=None, join=None, mix=None, trees=None, extra=None, setback=None, sideYard=None):
     r_ = {'id': '%s-R%03d' % (PFX, len(RULES) + 1), 'kind': 'houses', 'layout': 'street-lots', 'districts': districts, 'seed': 9001 + len(RULES)}
@@ -839,7 +838,7 @@ def house_rule(era, note, districts, polys=None, join=None, mix=None, trees=None
     pre = era.split('-')[0] if era else 'mc'
     sb = setback or SETBACK.get(era) or SETBACK[pre]
     r_.update({'mix': mix or [{'weight': w, 'spec': {'piece': p}} for w, p in ERA[era]], 'variants': 7, 'setback': list(sb), 'sideYard': sideYard if sideYard is not None else 1.5,
-               'treesPerLot': TPL[pre], 'trees': trees or TREES[era], 'note': note})
+               'treesPerLot': TPL.get(era) or TPL[pre], 'trees': trees or TREES[era], 'note': note})
     if join: r_['join'] = join
     if extra: r_.update(extra)
     RULES.append(r_); return r_
@@ -884,7 +883,7 @@ cells_sv = cells_of(SV, [SVb[0], -272.5, BEN_SV, 682.5, 1160.0, SVb[2]], [SVb[1]
 cells_lp = cells_of(LP, [LPb[0], 2114.583, 2591.667, 3068.75, 3290.0, 3545.833, 4022.917, LPb[2]], [LPb[1], Z_COQ, 3976.0, 4416.0, 4856.0, 5296.0, 5736.0, 6176.0, LPb[3]],
                     [(4, 'lp-1980s'), (4, 'lp-1990s'), (3, 'lp-colonial'), (2, 'lp-villas')], seed0=9202)
 cells_mc = cells_of(MC, [MCb[0], -285.714, 311.0, 642.857, 1107.143, 1637.5, 2035.714, MCb[2]], [MCb[1], Z_BAY, 7473.0, 7913.0, 8650.0, 9145.0, Z_LAU, 10025.0, 10465.0, MCb[3]],
-                    [(4, 'mc-2000s'), (4, 'mc-2010s'), (2, 'mc-starter'), (2, 'mc-estate')], seed0=9203)
+                    [(4, 'mc-2000s'), (4, 'mc-2010s'), (2, 'mc-starter'), (1, 'mc-estate')], seed0=9203)
 ERA_NOTE = {'sv-boom': 'the land-boom streets of 1925: bungalows, a few Mediterranean houses, cracker cottages', 'sv-cracker': 'cracker cottages and bungalows under old live oaks',
             'sv-postwar': 'postwar ranches of the late 1940s and 50s', 'sv-workers': 'workers\' duplexes and small bungalows', 'sv-1960s': 'the 1960s infill: mid-century ranches',
             'lp-1980s': '1980s tile-roofed ranches', 'lp-1990s': '1990s stucco Mediterraneans', 'lp-colonial': 'two-storey colonials of the 1990s', 'lp-villas': 'an over-55 villa community (paired villas)',
