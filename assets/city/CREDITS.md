@@ -136,6 +136,22 @@ bind-pose coordinates), skirts, shoes and boots, glasses, hats (cap, sun hat, fe
 phone and the box, the bob / curly / balding / ponytail / bun hair (cut and shaped from the pieces above), moustache and
 goatee (cut from the beard), the clapping and stair clips (from the library's idle and walk by IK), relaxed hands.
 
+## Airport
+
+`assets/city/airport.js` and `assets/city/airport/*.js` (`city-airport.html`, `docs/city-airport.md`). **Nothing was
+downloaded for the airport.** The aircraft, their liveries (every airline, logo and tail number is invented), the
+buildings, jet bridges, ground vehicles, signs, markings, lights and the sound are all made in code: the project's own
+work. It reuses these textures already in the repository (each credited above, all CC0 1.0 Universal):
+
+| file | from | used for |
+|---|---|---|
+| `assets/city/streets/asphalt_02.jpg` | the streets kit (Poly Haven, CC0) | runways, taxiways, shoulders |
+| `assets/city/streets/leafy_grass.jpg` | the streets kit (Poly Haven, CC0) | the infield grass |
+| `assets/city/landmarks-tex/concrete_color.jpg`, `concrete_normal.jpg` | the landmarks kit (ambientCG Concrete034, CC0) | aprons, car park, tower shaft, bund walls |
+| `assets/city/landmarks-tex/corrugated_color.jpg`, `corrugated_normal.jpg` | the landmarks kit (ambientCG CorrugatedSteel005, CC0) | roofs, hangars, cladding |
+| three.js 0.160 (jsDelivr, through the page's importmap) | https://threejs.org | MIT |
+
+
 ## Interiors
 
 `assets/city/interiors.js` and `assets/city/interiors/` (the room kit, the props, the interior types, the assignment rules and
