@@ -3384,3 +3384,19 @@ include the place a failure would show — the corridor behind the house, not on
   o'clock: two people with their arms up through a quiet scene. End every song's moves at its end (or the next scene's start).
 - **A new look came in at once** (`fade` on a state runs that look's own k from 0 — `closing`, `dawn` — it is not a cross-fade).
   State cues take `xfade` (s) since 2026-12-21: the set's `lookBlend` and the people's light lerped between the two looks.
+
+## From the street's fill (2026-12-21; branch `street-fill`)
+
+- **`groundAt(x, z, y)` looks down from `y + WALK.step`.** A low piece's own lid (a planter at 0.55 m, a bench at 0.86) within
+  a step of the probe reads as the ground: a "nothing floats" test that probes on top of a piece finds the piece. Probe beside
+  it (`fillCheck` steps 0.12 m out of its plan).
+- **A texture whose image is swapped after the warm-up is not sent again by it.** `perfWarm` remembers every texture it has
+  seen (`PERF_WARM.texSeen`): a placeholder sent at load and a real 2048-px canvas put in later went to the GPU in the first
+  frame the street was drawn. `renderer.initTexture(tex)` when the real image is in (behind the loader).
+- **THE STREET's own check fails on main** ("nothing inside … its fronts": `h1 stage door: brick2 in AMBASSADOR (3)` — the
+  house 1 stage door's back lane reaches into the north row's last lot). Not the fill's: `checkAll` runs `street.fill` alone,
+  `MIDTOWN.street.check()` runs both.
+- **Facing north on Broadway, east is on your LEFT.** The street's frame (u east-ish, w north) is a proper rotation of x, z, and
+  the world's +z is north: a north-row front's outward normal is −w and a viewer's right on it is −u. Lettering on any face
+  is laid out along `[n_w, −n_u]` (`fSign`, `fillPlanar`), or it reads backwards.
+

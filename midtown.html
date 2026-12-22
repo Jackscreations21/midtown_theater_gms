@@ -128,6 +128,13 @@
   JOHNNY TREMAIN marquees over two new pairs of street doors, a pair through the Van Wezel's glass under its own marquee;
   ACTUAL TIME / DAY / NIGHT (the header's Street buttons, MIDTOWN.street.mode), chaser bulbs, lit signs and lamps at night;
   the Broadway view; MIDTOWN.street.check().
+  THE STREET'S FILL (Jack, 2026-12-21: "make the strip flow better. on the side with all the theaters there are just big gaps";
+  "THE STREET'S FILL" below): the open hole in the theatre side's frontage between the Van Wezel and Carol Morsani Hall built
+  up, clear of both halls' door zones and of Carol Morsani's sides — a forecourt with the halls' box office kiosk, benches and
+  planters, a diner, a brick bar, a gated stage door alley, a sandstone cafe with a hoarding of what each hall plays — and both
+  pavements furnished end to end (trees, bins, cycle hoops, bollards at the zebras, fingerposts, advertising columns, banners on
+  the lamps, drain grates), the walking strip kept clear; one textured mesh (assets/street/fill-atlas.jpg), lit windows at night;
+  the "Broadway east" view; MIDTOWN.street.fill, its check part of MIDTOWN.street.check() (a row of MIDTOWN.checkAll()).
   THE VAN WEZEL'S CREW (Jack, 2026-10-25; "THE THIRD HOUSE: THE CREW WAY", "THE CREW", "THE BOOTH LIGHTS", "THE BOOTH'S SHOW
   CAMERAS", "THE BOOTH'S POWER" below): the stage-right spiral on up to a hallway over the roof and a ladder down to the spots;
   five crew who walk it to the booths at the Five; a light switch in each booth; seven monitors across the tech booth's window
@@ -19581,6 +19588,7 @@ function buildHouse2(src) {
   if (cmhModel) scene.add(cmhModel.root);
   await T2_FILE; if (THEATRE2 && THEATRE2.show && !T2S.ok) ST_OURS[1][1] = 'THEATRE 2';   // (THEATRE 2'S EVENING: no show file, the house's own name on its marquee)
   try { buildStreet(); } catch (e) { console.error('street: building the street failed —', e); }   // Broadway outside the three houses, their street doors (THE STREET)
+  try { buildStreetFill(); } catch (e) { console.error('street fill: building the fill failed —', e); }   // the gap east of the Van Wezel built up, the pavements furnished (THE STREET'S FILL)
   if (cmhModel) try { buildCarolMorsani(cmhModel); } catch (e) { console.error('carol morsani: building the fourth house failed —', e); }   // its street doors, the curtain flown, the spot booth (THE FOURTH HOUSE)
   try { buildVwEntrances(); } catch (e) { console.error('van wezel entrances: building the security failed —', e); }   // the scanners and the metal detectors inside its three street doors (THE THIRD HOUSE: THE ENTRANCES' SECURITY)
   houseRoot = house.scene;
@@ -33730,6 +33738,7 @@ const CHECK_ALL = [
   ['theatre2', 'both', M => M.theatre2.check()], ['theatre2.show', 'both', M => M.theatre2.show.check()], ['theatre2.audience', 'both', M => M.theatre2.audience.check()],
   ['house1', 'midtown', M => M.house1.check()], ['house1.day', 'midtown', M => M.house1.day.check()], ['house1.audience', 'midtown', M => M.house1.audience.check()],
   ['building', 'both', M => M.building.check()], ['sound', 'both', M => M.sound.check()], ['houses', 'both', M => M.houses.check()], ['portal', 'both', M => M.portal.check()],
+  ['street.fill', 'both', M => M.street.fill.check()],   // THE STREET'S FILL (2026-12-21; MIDTOWN.street.check() runs THE STREET's own check before it, which fails on main as well: the house 1 stage door's lane in the Ambassador's lot)
 ];
 function checkSideLoaded() { return SIDES.on ? SIDES.side : VW_NATIVE ? 'vw' : H1_NATIVE ? 'midtown' : null; }
 function checkVerdict(r) {
@@ -39609,6 +39618,750 @@ const STREET_API = {
   view: () => go('v-street'),
   get built() { return stBuilt; },
 };
+
+/* ---------------------------------------------------------------- THE STREET'S FILL
+   Jack (2026-12-21): "make the strip flow better. on the side with all the theaters there are just big gaps and it looks weird."
+   WHAT WAS THERE. The north row stops at the Midtown block and starts again past Carol Morsani Hall's east wedge; between them the
+   three halls stand on their own ground. West of the Van Wezel its glass curves back to Midtown's corner (a paved forecourt from
+   u 41, the front's corner, to u 58, where the glass is 5 m off the line); east of it, from u ~112 to the plain wedge block at
+   uNE (154), its terrace and a paved strip run 15–50 m back from the line to that block's bare 85 m side wall: one open hole in
+   the frontage, 42 m along the street, the widest gap. Both lie inside the halls' door zones except the eastern one's middle.
+   WHAT STANDS THERE NOW (built by buildStreetFill, called after buildStreet; THE STREET's own code untouched):
+   - THE INFILL, in the eastern gap between FILL.keep past the Van Wezel's east street doors and FILL.keep short of Carol
+     Morsani's west ones (and FILL.cmhSide clear of its west side, which its stage house may grow into): a forecourt off the
+     pavement with the halls' BOX OFFICE kiosk, benches and planters; behind it, each set back its own distance, lower than the
+     halls: a one-storey diner on the corner (a curved glass corner, red and cream enamel, a chrome strip that glows at night),
+     a three-storey brick bar (a black timber shopfront, a hanging sign), a gated STAGE DOOR alley, a four-storey sandstone cafe
+     (a striped bowed awning, a poster hoarding on its east side with what each hall is playing). Their backs follow the Van
+     Wezel's terrace edge (FILL.tGap inside it): nothing stands on the hall's ground.
+   - THE PAVEMENTS' FURNITURE, the whole length of both: street trees in iron grates, litter bins, cycle hoops, bollards each side
+     of every zebra, fingerposts to the halls, advertising columns wrapped in the halls' bills, a pair of
+     banners on every street lamp, drain grates in both gutters. All of it in the kerb zone (w FILL.kerbN / kerbS): the
+     pavement from each building line out FILL.strip m is left clear the whole length (the queues and the people arriving), and
+     nothing tall (a tree, a kiosk, a bench, a planter) stands within FILL.keep of a hall's street doors.
+   - THE LETTERING: every hall's current show from the page's own data (stBuilt.houses: what each marquee says), text only.
+   THE LOOK: one merged mesh in one material ('street: fill'), a texture atlas (assets/street/fill-atlas.jpg, tools/street-fill-
+   atlas.py: CC0 brick, sandstone, plaster, timber, steel, plywood, and drawn leaves, bark, awnings, rooms and a grate; the bottom
+   half lettered here) sampled with its own wrap so far mips do not bleed (textureGrad), tinted per vertex, lit by THE STREET's
+   sun, sky and night (ST_U, shared), its fog; the glass reflects the sky and the far side (a fake, no probe) over the room behind
+   it, which is lit at night (the windows' glow is × ST_U.k, so they are dark by day). Bevelled and rounded prisms, curved
+   awnings, round columns and bins: no new real light; the night's pools in front of the shops in THE STREET's pools material.
+   Draws: 2 ('street: fill', 'street: fill pools'), both children of THE STREET's group, so hidden with it indoors (stTick).
+   SOLID: 'street: fill solid' (not drawn; in the walk's grid as THE STREET's are, `userData.collide`): the buildings' walls, the
+   kiosk, benches, planters, the gate, the trunks, posts, bins, columns, hoops and bollards, walls cut in 2.5 m pieces (TRAPS).
+   MIDTOWN.street.fill: built, state(), check(); MIDTOWN.street.check() runs THE STREET's check and this one. The header's
+   "Broadway east" view. */
+const FILL = {
+  url: 'assets/street/fill-atlas.jpg',
+  keep: 25.2,               // m along the line either side of a hall's outermost street doors: nothing tall of ours on the north pavement or behind the line there
+  cmhSide: 10.2,            // m clear beside Carol Morsani Hall behind the building line (its stage house may grow sideways)
+  strip: 3.4,               // m: each pavement from its building line out is left clear the whole length
+  kerbN: -4.1, kerbS: -17.9,   // the furniture's line on each pavement (w): the kerb zone, 0.95 m in from the kerb
+  tGap: 0.5,                // m kept off the Van Wezel's terrace edge by the infill's backs
+  treeEvery: 26, treeAt: 13,     // a tree half way between the lamps (THE STREET's: every 26 m, the south row 13 m on)
+  sink: 0.02,               // every piece stands this far into the pavement (on it, not over it)
+  view: { eye: [157, -17.7, 3.3], at: [127, 6, 5.2] },   // the header's "Broadway east": (u, w, y) in THE STREET's frame
+};
+const FILL_W = 2048, FILL_H = 2304;   // the atlas: the top 1024 rows the file (2048 x 1024), the 1280 under it lettered here
+const FILL_CELLS = { brick: [0, 0, 512], sandstone: [512, 0, 512], plaster: [1024, 0, 512], wood: [1536, 0, 512],
+  planks: [0, 512, 256], metal: [256, 512, 256], plywood: [512, 512, 256], leaves: [768, 512, 256], bark: [1024, 512, 256], concrete: [1280, 512, 256], soil: [1536, 512, 256], awnRed: [1792, 512, 256],
+  win0: [0, 768, 256], win1: [256, 768, 256], win2: [512, 768, 256], win3: [768, 768, 256], win4: [1024, 768, 256], white: [1280, 768, 256], grate: [1536, 768, 256], awnGreen: [1792, 768, 256] };
+let fillBuilt = null;
+const fillRect = (x, y, w, h) => [x / FILL_W, 1 - (y + h) / FILL_H, w / FILL_W, h / FILL_H];
+function fillCell(k) { const [x, y, s] = FILL_CELLS[k], g = s / 16; return fillRect(x + g, y + g, s - 2 * g, s - 2 * g); }
+// A look: its atlas rectangle (a cell's name or a rect), rep [m across, m up] (null: stretched once over the face), mode (0 the
+// texture × colour, 1 glass over the room in the rect, 2 paint: the texture's grain × the colour), colour, the night's glow.
+const fM = (tile, rep, mode, col, glow) => ({ t: typeof tile === 'string' ? fillCell(tile) : tile, rep, mode, col: Array.isArray(col) ? col : stRGB(col), glow: glow || null });
+
+// ---- THE ACCUMULATOR: world-space arrays, non-indexed. Geometry is written in THE STREET's own frame (u along, y up, w north:
+// a proper rotation of the world's x y z) and put into the world vertex by vertex (fillV).
+function fillAcc() { return { p: [], n: [], c: [], g: [], uv: [], t: [], m: [], tris: 0 }; }
+let FX = null;                      // the street's frame while building
+const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
+function fillV(A, L, n, st, M, glow) {
+  const [x, z] = FX.P(L[0], L[2]); A.p.push(x, L[1], z);
+  A.n.push(n[0] * FX.U[0] + n[2] * FX.N[0], n[1], n[0] * FX.U[1] + n[2] * FX.N[1]);
+  A.c.push(M.col[0], M.col[1], M.col[2]); const g = glow || M.glow || [0, 0, 0]; A.g.push(g[0], g[1], g[2]);
+  A.uv.push(M.rep ? st[0] / M.rep[0] : st[0], M.rep ? st[1] / M.rep[1] : st[1]);
+  A.t.push(M.t[0], M.t[1], M.t[2], M.t[3]); A.m.push(M.mode + (M.rep ? 4 : 0));
+}
+// planar texture places: up a wall's height and along it to a viewer's right; u, w on a flat face
+function fillPlanar(n, P) {
+  if (Math.abs(n[1]) > 0.7) return P.map(p => [p[0], p[2]]);
+  const t = v3.norm([n[2], 0, -n[0]]);
+  return P.map(p => [p[0] * t[0] + p[2] * t[2], p[1]]);
+}
+// A quad a b c d ((u, y, w) each), facing `want`; st its four texture places (null: planar); ns per-vertex normals (smooth).
+function fQ(A, a, b, c, d, M, want, st, ns, glow) {
+  let n = v3.cross(v3.sub(b, a), v3.sub(c, a));
+  if (Math.hypot(...n) < 1e-12) n = v3.cross(v3.sub(b, a), v3.sub(d, a));
+  if (want && v3.dot(n, want) < 0) { [b, d] = [d, b]; if (st) st = [st[0], st[3], st[2], st[1]]; if (ns) ns = [ns[0], ns[3], ns[2], ns[1]]; n = [-n[0], -n[1], -n[2]]; }
+  n = v3.norm(n);
+  const P = [a, b, c, d], S = st || fillPlanar(n, P);
+  for (const i of [0, 1, 2, 0, 2, 3]) fillV(A, P[i], ns ? ns[i] : n, S[i], M, glow);
+  A.tris += 2;
+}
+function fT(A, a, b, c, M, want, st) {
+  let n = v3.cross(v3.sub(b, a), v3.sub(c, a));
+  if (want && v3.dot(n, want) < 0) { [b, c] = [c, b]; if (st) st = [st[0], st[2], st[1]]; n = [-n[0], -n[1], -n[2]]; }
+  n = v3.norm(n); const P = [a, b, c], S = st || fillPlanar(n, P);
+  for (let i = 0; i < 3; i++) fillV(A, P[i], n, S[i], M);
+  A.tris++;
+}
+// plans: a rounded rectangle (seg 1: chamfered), a circle; counter-clockwise in (u, w)
+function fRR(u0, u1, w0, w1, r, seg = 4) {
+  r = Math.max(0.005, Math.min(r, (u1 - u0) / 2 - 1e-4, (w1 - w0) / 2 - 1e-4)); const pts = [];
+  for (const [cu, cw, a0] of [[u1 - r, w0 + r, -90], [u1 - r, w1 - r, 0], [u0 + r, w1 - r, 90], [u0 + r, w0 + r, 180]])
+    for (let i = 0; i <= seg; i++) { const a = (a0 + 90 * i / seg) * Math.PI / 180; pts.push([cu + r * Math.cos(a), cw + r * Math.sin(a)]); }
+  return pts;
+}
+const fCirc = (cu, cw, r, n) => Array.from({ length: n }, (_, i) => [cu + r * Math.cos(2 * Math.PI * i / n), cw + r * Math.sin(2 * Math.PI * i / n)]);
+const fArea = P => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
+// A plan in a frame: local (a, b) → o + t·a + n·b, n = t turned +90° (counter-clockwise stays so)
+const fXf = (P, o, t) => P.map(([a, b]) => [o[0] + t[0] * a - t[1] * b, o[1] + t[1] * a + t[0] * b]);
+// A prism on a plan (u, w) from y0 to y1: its sides (st along the perimeter, up the height), a bevelled top (o.bevel; o.top the
+// cap's look, false for none), o.skip the sides left out (by index), o.smooth averaged normals (round things), o.bottom a floor.
+function fPrism(A, poly, y0, y1, M, o = {}) {
+  const n = poly.length, ccw = fArea(poly) > 0;
+  const out = i => { const a = poly[i], b = poly[(i + 1) % n], du = b[0] - a[0], dw = b[1] - a[1], L = Math.hypot(du, dw); if (L < 1e-9) return [0, 0, 0]; return ccw ? [dw / L, 0, -du / L] : [-dw / L, 0, du / L]; };
+  const vn = poly.map((_, i) => { const p = out((i + n - 1) % n), q = out(i); return v3.norm([p[0] + q[0], 0, p[2] + q[2]]); });
+  const b = Math.min(o.bevel || 0, (y1 - y0) * 0.45), yS = y1 - b, skip = o.skip || [];
+  let s = 0;
+  for (let i = 0; i < n; i++) {
+    const a = poly[i], c = poly[(i + 1) % n], L = Math.hypot(c[0] - a[0], c[1] - a[1]), nr = out(i);
+    if (!skip.includes(i) && L > 1e-6) fQ(A, [a[0], y0, a[1]], [c[0], y0, c[1]], [c[0], yS, c[1]], [a[0], yS, a[1]], o.side || M, nr, [[s, y0], [s + L, y0], [s + L, yS], [s, yS]], o.smooth ? [vn[i], vn[(i + 1) % n], vn[(i + 1) % n], vn[i]] : null);
+    s += L;
+  }
+  let top = poly;
+  if (b > 0) {                                                  // the bevel: a ring in to the inset top
+    top = poly.map((p, i) => { const m = vn[i], c = Math.max(0.4, v3.dot(m, out(i)) || 1); return [p[0] - m[0] * b / c, p[1] - m[2] * b / c]; });
+    const TM = o.top || M;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, nr = v3.norm([out(i)[0], 1, out(i)[2]]); if (Math.hypot(poly[j][0] - poly[i][0], poly[j][1] - poly[i][1]) < 1e-6) continue;
+      fQ(A, [poly[i][0], yS, poly[i][1]], [poly[j][0], yS, poly[j][1]], [top[j][0], y1, top[j][1]], [top[i][0], y1, top[i][1]], TM, nr, null, o.smooth ? [v3.norm([vn[i][0], 1, vn[i][2]]), v3.norm([vn[j][0], 1, vn[j][2]]), [0, 1, 0], [0, 1, 0]] : null); }
+  }
+  if (o.top !== false) fillCap(A, top, y1, o.top || M, [0, 1, 0]);
+  if (o.bottom) fillCap(A, poly, y0, o.bottom === true ? M : o.bottom, [0, -1, 0]);
+}
+function fillCap(A, poly, y, M, want) {
+  const tri = THREE.ShapeUtils.triangulateShape(poly.map(p => new THREE.Vector2(p[0], p[1])), []);
+  for (const [i, j, k] of tri) fT(A, [poly[i][0], y, poly[i][1]], [poly[j][0], y, poly[j][1]], [poly[k][0], y, poly[k][1]], M, want);
+}
+const fBox = (A, u0, u1, y0, y1, w0, w1, M, bev = 0.015, o = {}) => fPrism(A, fRR(u0, u1, w0, w1, bev, 1), y0, y1, M, { bevel: bev, ...o });
+// An oriented box: centred at o (u, w), its length along t (unit, (u, w)), half sizes ha along t and hb across, y0…y1
+const fOBox = (A, o, t, ha, hb, y0, y1, M, bev = 0.012, opt = {}) => fPrism(A, fXf(fRR(-ha, ha, -hb, hb, bev, 1), o, t), y0, y1, M, { bevel: bev, ...opt });
+// A round post: a tapering tube, smooth, a cap (flat, or a dome when dome > 0)
+function fTube(A, cu, cw, r0, r1, y0, y1, n, M, dome = 0, capM = null) {
+  const P0 = fCirc(cu, cw, r0, n), P1 = fCirc(cu, cw, r1, n);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, a0 = 2 * Math.PI * i / n, a1 = 2 * Math.PI * (i + 1) / n, sl = (r0 - r1) / Math.max(1e-6, y1 - y0);
+    const na = v3.norm([Math.cos(a0), sl, Math.sin(a0)]), nb = v3.norm([Math.cos(a1), sl, Math.sin(a1)]), L = r0 * 2 * Math.PI;
+    fQ(A, [P0[i][0], y0, P0[i][1]], [P0[j][0], y0, P0[j][1]], [P1[j][0], y1, P1[j][1]], [P1[i][0], y1, P1[i][1]], M, [Math.cos((a0 + a1) / 2), 0, Math.sin((a0 + a1) / 2)],
+      [[L * i / n, y0], [L * (i + 1) / n, y0], [L * (i + 1) / n, y1], [L * i / n, y1]], [na, nb, nb, na]); }
+  if (dome > 0) fBlob(A, cu, y1, cw, r1, dome, r1, capM || M, 0, true);
+  else if (dome === 0) fillCap(A, P1, y1, capM || M, [0, 1, 0]);
+}
+// A blob: an icosphere (detail d), its radius jittered by `jit` (the same at a shared vertex), smooth normals; half: the top only
+const FILL_ICO = [];
+function fBlob(A, cu, cy, cw, rx, ry, rz, M, jit = 0, half = false, seed = 1, d = 1) {
+  if (!FILL_ICO[d]) { const g = new THREE.IcosahedronGeometry(1, d); FILL_ICO[d] = Array.from(g.attributes.position.array); g.dispose(); }
+  const P = FILL_ICO[d], hj = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + seed * 19.3) * 43758.5453; return s - Math.floor(s); };
+  for (let i = 0; i < P.length; i += 9) {
+    const V = [0, 1, 2].map(k => { const x = P[i + 3 * k], y = P[i + 3 * k + 1], z = P[i + 3 * k + 2], f = 1 + jit * (hj(Math.round(x * 1e3), Math.round(y * 1e3), Math.round(z * 1e3)) - 0.5) * 2; return [x * f, half ? Math.max(0, y) * f : y * f, z * f, x, y, z]; });
+    if (half && V.every(v => v[4] < -1e-3)) continue;
+    const L = V.map(v => [cu + v[0] * rx, cy + v[1] * ry, cw + v[2] * rz]), N = V.map(v => v3.norm([v[3] / rx, v[4] / ry, v[5] / rz]));
+    const st = L.map(p => [(p[0] + p[2]) * 0.8, p[1]]), want = v3.norm([V[0][3] + V[1][3] + V[2][3], V[0][4] + V[1][4] + V[2][4], V[0][5] + V[1][5] + V[2][5]]);
+    let a = 0, b = 1, c = 2; const n = v3.cross(v3.sub(L[1], L[0]), v3.sub(L[2], L[0])); if (v3.dot(n, want) < 0) { b = 2; c = 1; }
+    for (const k of [a, b, c]) fillV(A, L[k], N[k], st[k], M);
+    A.tris++;
+  }
+}
+// A wall in a vertical plane: o (u, w) on it, nOut its outward normal (u, w); s along it to an outside viewer's right, y up,
+// d out of it (+). Holes: { s0, s1, y0, y1, d: recess, glass, reveal, sill, frame, bars, glow } — their reveals, a sill, a
+// surround, mullions, the glass at the back of the recess.
+function fillWallFrame(o, nOut) { const t = [nOut[1], -nOut[0]]; return { t, n: nOut, P: (s, y, d = 0) => [o[0] + t[0] * s + nOut[0] * d, y, o[1] + t[1] * s + nOut[1] * d], N: [nOut[0], 0, nOut[1]], T: [t[0], 0, t[1]] }; }
+function fWall(A, W, s0, s1, y0, y1, holes, M) {
+  const xs = [...new Set([s0, s1, ...holes.flatMap(h => [h.s0, h.s1]).filter(x => x > s0 && x < s1)])].sort((a, b) => a - b), N = W.N;
+  const q = (a, b, ya, yb, m = M, d = 0) => fQ(A, W.P(a, ya, d), W.P(b, ya, d), W.P(b, yb, d), W.P(a, yb, d), m, N, [[a, ya], [b, ya], [b, yb], [a, yb]]);
+  for (let i = 0; i + 1 < xs.length; i++) {
+    const a = xs[i], b = xs[i + 1], H = holes.filter(h => h.s0 <= a + 1e-6 && h.s1 >= b - 1e-6).sort((p, r) => p.y0 - r.y0);
+    let y = y0; for (const h of H) { if (h.y0 > y + 1e-4) q(a, b, y, h.y0); y = Math.max(y, h.y1); } if (y1 > y + 1e-4) q(a, b, y, y1);
+  }
+  for (const h of holes) {
+    const d = -(h.d || 0.15), R = h.reveal || M, P = W.P;
+    fQ(A, P(h.s0, h.y0, 0), P(h.s0, h.y0, d), P(h.s0, h.y1, d), P(h.s0, h.y1, 0), R, W.T);                   // the jambs
+    fQ(A, P(h.s1, h.y0, 0), P(h.s1, h.y0, d), P(h.s1, h.y1, d), P(h.s1, h.y1, 0), R, W.T.map(x => -x));
+    fQ(A, P(h.s0, h.y1, 0), P(h.s1, h.y1, 0), P(h.s1, h.y1, d), P(h.s0, h.y1, d), R, [0, -1, 0]);           // the head
+    fQ(A, P(h.s0, h.y0, 0), P(h.s1, h.y0, 0), P(h.s1, h.y0, d), P(h.s0, h.y0, d), R, [0, 1, 0]);            // the sill's floor
+    if (h.glass) fQ(A, P(h.s0, h.y0, d), P(h.s1, h.y0, d), P(h.s1, h.y1, d), P(h.s0, h.y1, d), h.glass, N, h.glass.rep ? [[h.s0, 0], [h.s1, 0], [h.s1, h.y1 - h.y0], [h.s0, h.y1 - h.y0]] : [[0, 0], [1, 0], [1, 1], [0, 1]], null, h.glow);
+    if (h.sill) { const c = W.P((h.s0 + h.s1) / 2, 0, 0.06 + d * 0); fOBox(A, [c[0], c[2]], W.t, (h.s1 - h.s0) / 2 + 0.08, 0.09, h.y0 - 0.09, h.y0 + 0.01, h.sill, 0.015); }
+    if (h.frame) {                                               // a surround: jambs and a head, proud of the wall
+      const f = h.fw || 0.12, c0 = W.P(h.s0 - f / 2, 0, 0.03), c1 = W.P(h.s1 + f / 2, 0, 0.03), ch = W.P((h.s0 + h.s1) / 2, 0, 0.035);
+      fOBox(A, [c0[0], c0[2]], W.t, f / 2, 0.03, h.y0 - (h.sill ? 0.02 : 0.06), h.y1 + f, h.frame, 0.01);
+      fOBox(A, [c1[0], c1[2]], W.t, f / 2, 0.03, h.y0 - (h.sill ? 0.02 : 0.06), h.y1 + f, h.frame, 0.01);
+      fOBox(A, [ch[0], ch[2]], W.t, (h.s1 - h.s0) / 2 + f + 0.04, 0.045, h.y1, h.y1 + f * 1.4, h.frame, 0.015);
+    }
+    if (h.bars) for (let k = 1; k < h.bars; k++) { const s = h.s0 + (h.s1 - h.s0) * k / h.bars, c = W.P(s, 0, d + 0.03); fOBox(A, [c[0], c[2]], W.t, 0.025, 0.03, h.y0, h.y1, h.mull || R, 0.006); }
+    if (h.tbar) { const c = W.P((h.s0 + h.s1) / 2, 0, d + 0.03); fOBox(A, [c[0], c[2]], W.t, (h.s1 - h.s0) / 2, 0.03, h.tbar - 0.03, h.tbar + 0.03, h.mull || R, 0.006); }
+  }
+}
+// A sign: a textured quad centred at c (u, y, w) on a face whose outward normal is n (u, w), w × h, a little proud.
+function fSign(A, M, c, n, w, h, d = 0.012) {
+  const t = [n[1], -n[0]], o = [c[0] + n[0] * d, c[2] + n[1] * d], P = (s, y) => [o[0] + t[0] * s, y, o[1] + t[1] * s];
+  fQ(A, P(-w / 2, c[1] - h / 2), P(w / 2, c[1] - h / 2), P(w / 2, c[1] + h / 2), P(-w / 2, c[1] + h / 2), M, [n[0], 0, n[1]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+}
+// A bowed awning along the face W from s0 to s1: its top on the wall at yTop, out `out` and down `drop`, a quarter round
+// (n steps), a valance hanging `val` at its lip, its two cheeks; the fabric's look M (stripes up it), its underside darker.
+function fAwning(A, W, s0, s1, yTop, out, drop, M, Mu, val = 0.22, n = 7) {
+  const prof = Array.from({ length: n + 1 }, (_, i) => { const a = (Math.PI / 2) * i / n; return [out * Math.sin(a), yTop - drop * (1 - Math.cos(a))]; });
+  let arc = 0;
+  for (let i = 0; i < n; i++) {
+    const [d0, y0] = prof[i], [d1, y1] = prof[i + 1], L = Math.hypot(d1 - d0, y1 - y0), a0 = (Math.PI / 2) * i / n, a1 = (Math.PI / 2) * (i + 1) / n;
+    const nA = v3.norm([W.N[0] * Math.sin(a0) + 0, Math.cos(a0), W.N[2] * Math.sin(a0)]), nB = v3.norm([W.N[0] * Math.sin(a1), Math.cos(a1), W.N[2] * Math.sin(a1)]);
+    const st = [[s0, arc], [s1, arc], [s1, arc + L], [s0, arc + L]];
+    fQ(A, W.P(s0, y0, d0), W.P(s1, y0, d0), W.P(s1, y1, d1), W.P(s0, y1, d1), M, v3.norm([nA[0] + nB[0], nA[1] + nB[1], nA[2] + nB[2]]), st, [nA, nA, nB, nB]);
+    fQ(A, W.P(s0, y0 - 0.01, d0 - 0.01), W.P(s1, y0 - 0.01, d0 - 0.01), W.P(s1, y1 - 0.01, d1 - 0.01), W.P(s0, y1 - 0.01, d1 - 0.01), Mu, [-(nA[0] + nB[0]), -(nA[1] + nB[1]), -(nA[2] + nB[2])], st);
+    arc += L;
+  }
+  const [dL, yL] = prof[n];
+  fQ(A, W.P(s0, yL - val, dL), W.P(s1, yL - val, dL), W.P(s1, yL, dL), W.P(s0, yL, dL), M, W.N, [[s0, arc], [s1, arc], [s1, arc + val], [s0, arc + val]]);   // the valance
+  fQ(A, W.P(s0, yL - val, dL - 0.01), W.P(s1, yL - val, dL - 0.01), W.P(s1, yL, dL - 0.01), W.P(s0, yL, dL - 0.01), Mu, W.N.map(x => -x));
+  for (const [s, sg] of [[s0, -1], [s1, 1]]) {                 // the cheeks: the profile filled down to the wall
+    const want = W.T.map(x => x * sg);
+    for (let i = 0; i < n; i++) fT(A, W.P(s, prof[i][1], prof[i][0]), W.P(s, prof[i + 1][1], prof[i + 1][0]), W.P(s, prof[n][1], 0), M, want, [[prof[i][0], prof[i][1]], [prof[i + 1][0], prof[i + 1][1]], [0, prof[n][1]]]);
+    for (let i = 0; i < n; i++) fT(A, W.P(s, prof[i][1], prof[i][0]), W.P(s, prof[i + 1][1], prof[i + 1][0]), W.P(s, prof[n][1], 0), Mu, want.map(x => -x), [[prof[i][0], prof[i][1]], [prof[i + 1][0], prof[i + 1][1]], [0, prof[n][1]]]);
+  }
+}
+
+// ---- THE LETTERING: the bottom half of the atlas, packed in shelves; every piece drawn by one job, all redrawn when the face
+// and the file are in (a load wait, not game timing). → { rect(key) → [u0, v0, du, dv] }
+function fillLettering(g, houses) {
+  const jobs = [], rects = {}, want = [];
+  const alloc = (key, w, h, draw) => want.push({ key, w, h, draw });
+  const pack = () => {                                           // shelves, the tallest first
+    const shelf = { x: 0, y: 1024, h: 0 };
+    for (const { key, w, h, draw } of want.sort((a, b) => b.h - a.h)) {
+      if (shelf.x + w > FILL_W) { shelf.x = 0; shelf.y += shelf.h + 2; shelf.h = 0; }
+      const x = shelf.x, y = shelf.y; shelf.x += w + 2; shelf.h = Math.max(shelf.h, h);
+      if (y + h > FILL_H) { console.warn('street fill: the lettering is out of room at ' + key); continue; }
+      rects[key] = fillRect(x + 1, y + 1, w - 2, h - 2); jobs.push(() => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); draw(w, h); g.restore(); });
+    }
+  };
+  const say = (text, cx, cy, maxW, font, fill, stroke) => { g.font = font; const m = g.measureText(text).width, k = m > maxW ? maxW / m : 1; g.save(); g.translate(cx, cy); g.scale(k, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; if (stroke) { g.lineWidth = stroke[1]; g.strokeStyle = stroke[0]; g.strokeText(text, 0, 0); } g.fillStyle = fill; g.fillText(text, 0, 0); g.restore(); };
+  const SANS = '"IBM Plex Sans", system-ui, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+  const board = (bg, rim) => (w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); if (rim) { g.strokeStyle = rim; g.lineWidth = Math.max(3, h * 0.06); g.strokeRect(g.lineWidth, g.lineWidth, w - 2 * g.lineWidth, h - 2 * g.lineWidth); } };
+  // the shops' fascias
+  alloc('diner', 1000, 160, (w, h) => { board('#f1e6cc', '#9a1c1c')(w, h); say('Stage Door Diner', w / 2, h / 2 + 4, w - 80, `italic 700 104px ${SERIF}`, '#a3161c', ['#f8f0dc', 6]); });
+  alloc('dinerSide', 512, 128, (w, h) => { board('#f1e6cc', '#9a1c1c')(w, h); say('OPEN LATE', w / 2, h / 2 + 2, w - 60, `700 70px ${SANS}`, '#1b1b1b'); });
+  alloc('bar', 1000, 128, (w, h) => { board('#141414', '#b8923e')(w, h); say('THE GREEN ROOM', w / 2, h / 2 + 3, w - 90, `700 78px ${SERIF}`, '#e3c26a'); });
+  alloc('barHang', 256, 256, (w, h) => { board('#1d3a2a', '#d4b060')(w, h); say('THE', w / 2, 52, w - 50, `700 34px ${SERIF}`, '#e9d39a'); say('GREEN', w / 2, 112, w - 40, `700 64px ${SERIF}`, '#e9d39a'); say('ROOM', w / 2, 178, w - 40, `700 64px ${SERIF}`, '#e9d39a'); say('· bar ·', w / 2, 226, w - 60, `italic 28px ${SERIF}`, '#c9b27a'); });
+  alloc('cafe', 1000, 128, (w, h) => { board('#1f3d2e', '#e2d6b4')(w, h); say('INTERVAL CAFÉ', w / 2, h / 2 + 3, w - 90, `600 80px ${SANS}`, '#f3ead2'); });
+  alloc('box', 512, 96, (w, h) => { board('#7a1418', '#e8c46a')(w, h); say('BOX OFFICE', w / 2, h / 2 + 2, w - 50, `700 62px ${SANS}`, '#fff2d0'); });
+  alloc('tix', 256, 96, (w, h) => { board('#7a1418', '#e8c46a')(w, h); say('TICKETS', w / 2, h / 2 + 2, w - 36, `700 54px ${SANS}`, '#fff2d0'); });
+  alloc('stagedoor', 512, 96, (w, h) => { board('#161616', '#b8923e')(w, h); say('STAGE DOOR', w / 2, h / 2 + 2, w - 50, `700 60px ${SERIF}`, '#e3c26a'); });
+  alloc('nowplaying', 1000, 96, (w, h) => { board('#1a1a1a', null)(w, h); say('NOW PLAYING ON BROADWAY', w / 2, h / 2 + 2, w - 60, `700 60px ${SANS}`, '#f0e2b8'); });
+  // the bills: each hall and what plays there (the marquees' own words: stBuilt.houses 0–3), text only
+  const bare = s => /^(MIDTOWN HOUSE|THEATRE 2|VAN WEZEL HALL|CAROL MORSANI HALL)$/i.test(String(s));   // a hall with no show of its own: its own name, as its marquee
+  const BILLS = [
+    { name: 'MIDTOWN', show: houses[0].show, bg: '#2a1410', ink: '#f2d27a', sub: '#e8dcc0' },
+    { name: 'THEATRE 2 · MIDTOWN', show: houses[1].show, bg: '#0f2340', ink: '#f6efe0', sub: '#9fc0e8' },
+    { name: 'VAN WEZEL HALL', show: houses[2].show, bg: '#3a1446', ink: '#ffe08a', sub: '#e6c8f0' },
+    { name: 'STRAZ CENTER', show: houses[3].show, bg: '#0f3a2a', ink: '#f2f2e6', sub: '#a8d8c0' },
+  ];
+  const poster = b => (w, h) => {
+    g.fillStyle = b.bg; g.fillRect(0, 0, w, h);
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(1, 'rgba(0,0,0,0.25)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = b.ink; g.lineWidth = 6; g.strokeRect(12, 12, w - 24, h - 24);
+    say(bare(b.show) ? 'COMING SOON' : 'NOW PLAYING', w / 2, h * 0.12, w - 60, `600 ${Math.round(w * 0.08)}px ${SANS}`, b.sub);
+    const words = String(b.show).split(/\s+/), lines = []; let cur = '';
+    g.font = `700 ${Math.round(w * 0.16)}px ${SERIF}`;
+    for (const wd of words) { const t = cur ? cur + ' ' + wd : wd; if (g.measureText(t).width > w - 50 && cur) { lines.push(cur); cur = wd; } else cur = t; } if (cur) lines.push(cur);
+    const lh = Math.min(w * 0.17, h * 0.5 / Math.max(1, lines.length));
+    lines.forEach((l, i) => say(l, w / 2, h * 0.45 + (i - (lines.length - 1) / 2) * lh, w - 44, `700 ${Math.round(lh * 0.92)}px ${SERIF}`, b.ink));
+    g.fillStyle = b.ink; g.fillRect(w * 0.25, h * 0.77, w * 0.5, 3);
+    say(b.name, w / 2, h * 0.86, w - 50, `600 ${Math.round(w * 0.075)}px ${SANS}`, b.sub);
+  };
+  BILLS.forEach((b, i) => alloc('poster:' + i, 256, 384, poster(b)));
+  alloc('column', 768, 288, (w, h) => { BILLS.forEach((b, i) => { g.save(); g.translate(i * w / 4, 0); g.beginPath(); g.rect(0, 0, w / 4, h); g.clip(); poster(b)(w / 4, h); g.restore(); }); });
+  // the lamp banners: a hall's name and its show, stacked; and the district's own
+  const BAN = [...BILLS.map(b => ({ top: b.name, mid: b.show, bg: b.bg, ink: b.ink, sub: b.sub })), { top: 'THE', mid: 'THEATRE DISTRICT', bg: '#7a1418', ink: '#fff0c8', sub: '#f0c870' }];
+  BAN.forEach((b, i) => alloc('banner:' + i, 144, 400, (w, h) => {
+    g.fillStyle = b.bg; g.fillRect(0, 0, w, h); g.fillStyle = b.sub; g.fillRect(0, 0, w, 14); g.fillRect(0, h - 14, w, 14);
+    say(b.top, w / 2, 50, w - 22, `600 24px ${SANS}`, b.sub);
+    const words = String(b.mid).split(/\s+/).slice(0, 6), lh = Math.min(58, 270 / words.length);
+    words.forEach((wd, k) => say(wd, w / 2, 96 + lh * 0.5 + k * lh + (270 - lh * words.length) / 2, w - 18, `700 ${Math.round(lh * 0.8)}px ${SERIF}`, b.ink));
+  }));
+  // the fingerposts: each hall twice (its arrow at either end, for either face)
+  const DEST = ['MIDTOWN · THEATRE 2', 'VAN WEZEL HALL', 'CAROL MORSANI HALL'];
+  DEST.forEach((d, i) => { for (const dir of ['L', 'R']) alloc(`finger:${i}:${dir}`, 512, 72, (w, h) => {
+    board('#1e3a2c', '#e8dcb8')(w, h);
+    const ar = dir === 'L' ? '\u2190 ' : '', al = dir === 'R' ? ' \u2192' : '';
+    say(ar + d + al, w / 2, h / 2 + 2, w - 30, `600 40px ${SANS}`, '#f4ecd4');
+  }); });
+  pack();
+  return { rects, draw: () => { g.fillStyle = '#808080'; g.fillRect(0, 1024, FILL_W, FILL_H - 1024); for (const j of jobs) j(); } };
+}
+
+// ---- THE MATERIAL: THE STREET's light (ST_U, the same uniform objects) over the atlas
+function fillMaterial(tex) {
+  const U = Object.assign({}, ST_U, { fMap: { value: tex } });
+  return new THREE.ShaderMaterial({
+    name: 'street: fill', uniforms: U,
+    vertexShader: `attribute vec3 aCol; attribute vec3 aGlow; attribute vec4 aTile; attribute float aMode; uniform vec3 amb; uniform float sun; uniform vec3 sunDir; uniform float k;
+      varying vec3 vCol; varying vec3 vLit; varying vec3 vGlow; varying vec2 vUv; varying vec4 vTile; varying float vMode; varying vec3 vW; varying vec3 vN; ${ST_FOG_V}
+      void main() { vec3 n = normalize(normal); float l = max(dot(n, sunDir), 0.0); vLit = amb + sun * l; vCol = aCol; vGlow = aGlow * k;
+        vUv = uv; vTile = aTile; vMode = aMode; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * n);
+        vec4 mv = viewMatrix * w; ${ST_FOG} gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D fMap; uniform float k; uniform vec3 fogC; uniform vec3 amb;
+      varying vec3 vCol; varying vec3 vLit; varying vec3 vGlow; varying vec2 vUv; varying vec4 vTile; varying float vMode; varying vec3 vW; varying vec3 vN; varying float vFog;
+      void main() {
+        bool rep = vMode > 3.5; float m = rep ? vMode - 4.0 : vMode;
+        vec2 st = rep ? fract(vUv) : clamp(vUv, 0.0, 1.0);
+        vec3 t = textureGrad(fMap, vTile.xy + st * vTile.zw, dFdx(vUv) * vTile.zw, dFdy(vUv) * vTile.zw).rgb;
+        if (m > 1.5) t = vec3(dot(t, vec3(0.30, 0.59, 0.11))) * 1.45;   // paint: the grain under the colour
+        vec3 c = t * vCol * vLit + t * vGlow;
+        if (m > 0.5 && m < 1.5) {                                      // glass: the sky and the street opposite in it, the room behind
+          vec3 V = normalize(vW - cameraPosition), N = normalize(vN); if (dot(V, N) > 0.0) N = -N;
+          vec3 R = reflect(V, N); float up = R.y, az = atan(R.z, R.x);
+          vec3 zen = mix(vec3(0.36, 0.56, 0.84), vec3(0.015, 0.02, 0.06), k), sky = mix(fogC, zen, pow(clamp(up, 0.0, 1.0), 0.55));
+          float h = 0.10 + 0.16 * fract(sin(floor(az * 9.0) * 91.7) * 437.1);
+          vec3 opp = mix(vec3(0.46, 0.42, 0.37), vec3(0.04, 0.04, 0.06), k) * (0.93 + 0.07 * smoothstep(0.35, 0.65, abs(fract(az * 24.0) - 0.5) * 2.0));
+          if (k > 0.5) opp += vec3(0.9, 0.7, 0.4) * step(0.93, fract(sin(floor(az * 40.0) * 12.9 + floor(up * 30.0) * 78.2) * 4375.8)) * 0.35 * k;
+          vec3 refl = mix(sky, opp, 1.0 - smoothstep(h - 0.02, h + 0.02, up));
+          refl = mix(refl, vec3(0.22, 0.21, 0.2) * (amb + 0.3), 1.0 - smoothstep(-0.25, -0.05, up));   // the pavement, under the line of the fronts
+          float f = mix(0.30, 0.06, k) + (1.0 - mix(0.30, 0.06, k)) * pow(1.0 - abs(dot(V, N)), 4.0);
+          vec3 room = t * vCol * (0.16 + 0.22 * vLit) + t * vGlow;
+          c = mix(room, refl, f);
+        }
+        gl_FragColor = vec4(mix(c, fogC, vFog), 1.0);
+      }`,
+  });
+}
+
+// ---- THE BUILD (after buildStreet; THE STREET's frame and what it measured)
+function buildStreetFill() {
+  const S = stBuilt; if (!S) return null;
+  const t0 = performance.now(), F = S.F, Q = STREET, G = Q.top, RD = G - Q.kerb, B = G - FILL.sink, R = stRand(20261221);
+  FX = F;
+  const A = fillAcc(), C = { p: [] }, Po = { p: [], uv: [], c: [] }, items = [];
+  // the halls' street doors along the line → the zones (u0, u1, the hall); Carol Morsani's sides
+  const K = Q.skin, uOf = (x, z) => F.uw(x, z)[0];
+  const doors = { midtown: [...Q.lobbyDoors.map(d => uOf(d.x, K.z0)), S.uMid], vw: VW.missing ? [] : [S.uVW, ...S.vwSides.map(d => uOf(d.gx, d.gz))],
+    cmh: S.cmh && CMH.root ? CMH.doors.map(d => { const p = cmhW(d.x, CMH.lobby, CMH.glassZ - CMH.doorDepth); return uOf(p.x, p.z); }) : [] };
+  const zones = Object.entries(doors).filter(([, us]) => us.length).map(([hall, us]) => ({ hall, u0: Math.min(...us) - FILL.keep, u1: Math.max(...us) + FILL.keep }));
+  const cmhKeep = S.cmh ? [S.cmh.uB0 - FILL.cmhSide, S.cmh.uB1 + FILL.cmhSide] : null;
+  const inZone = (u0, u1 = u0) => zones.some(z => u1 > z.u0 && u0 < z.u1);
+  // the Van Wezel's terrace edge (its south side, w at u) and glass, as THE STREET measured them
+  const [cx, cz] = Q.vw.c, D = [Q.O[0] - cx, Q.O[1] - cz], ca = D[0] * F.U[0] + D[1] * F.U[1], cb = D[0] * F.N[0] + D[1] * F.N[1];
+  const wArc = (u, r) => { const q = r * r - (ca + u) * (ca + u); return q > 0 ? -cb - Math.sqrt(q) : Infinity; };
+  const wT = u => wArc(u, S.terraceR);
+  const note = (kind, name, poly, y0, y1, o = {}) => { items.push({ kind, name, poly, y0, y1, ...o }); };
+  // the solid: a prism's walls in pieces ≤ 2.5 m (the walk's grid), a lid only when asked (small things)
+  const solid = (poly, y0, y1, lid = false) => {
+    const n = poly.length;
+    for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 2.5));
+      for (let j = 0; j < k; j++) { const p = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], q = [a[0] + (b[0] - a[0]) * (j + 1) / k, a[1] + (b[1] - a[1]) * (j + 1) / k];
+        const [x0, z0] = F.P(p[0], p[1]), [x1, z1] = F.P(q[0], q[1]); C.p.push(x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y0, z0, x1, y1, z1, x0, y1, z0); } }
+    if (lid) { const tri = THREE.ShapeUtils.triangulateShape(poly.map(p => new THREE.Vector2(p[0], p[1])), []); for (const t of tri) for (const i of t) { const [x, z] = F.P(poly[i][0], poly[i][1]); C.p.push(x, y1, z); } }
+  };
+  const pool = (u, w, ru, rw, col) => { const q = [[u - ru, w - rw, 0, 0], [u + ru, w - rw, 1, 0], [u + ru, w + rw, 1, 1], [u - ru, w + rw, 0, 1]].map(([a, b, s, t]) => [F.P(a, b), s, t]);
+    for (const i of [0, 1, 2, 0, 2, 3]) { const [[x, z], s, t] = q[i]; Po.p.push(x, G + 0.014, z); Po.uv.push(s, t); Po.c.push(...col); } };
+  // ---- THE LOOKS
+  const L = {
+    brick: fM('brick', [1.6, 1.6], 0, 0xd8cfc8), brickDk: fM('brick', [1.6, 1.6], 0, 0x9a8c84), sand: fM('sandstone', [2.2, 2.2], 0, 0xf2ece0), sandTrim: fM('sandstone', [1.1, 1.1], 0, 0xfff8ea),
+    plasterCream: fM('plaster', [2.5, 2.5], 2, 0xe9dcc0), enamelRed: fM('metal', [1.2, 1.2], 2, 0x9a1f22), chrome: fM('metal', [0.8, 0.8], 0, 0xe8ecf0, [1.0, 0.36, 0.52]),
+    paintGreen: fM('wood', [1.5, 1.5], 2, 0x2c4a36), paintRed: fM('wood', [1.5, 1.5], 2, 0x7a1a1c), paintCream: fM('wood', [1.5, 1.5], 2, 0xe6dcc4), planks: fM('planks', [1.4, 1.4], 0, 0xffffff),
+    iron: fM('metal', [0.8, 0.8], 2, 0x26292b), ironGreen: fM('metal', [0.8, 0.8], 2, 0x1f3a2a), steel: fM('metal', [0.8, 0.8], 0, 0xd0d4d8), gold: fM('metal', [0.6, 0.6], 2, 0xc9a24a),
+    roof: fM('concrete', [3, 3], 0, 0x6a6660), soil: fM('soil', [1.2, 1.2], 0, 0xffffff), concrete: fM('concrete', [1.8, 1.8], 0, 0xe8e4dc), wood: fM('wood', [1.2, 1.2], 2, 0x7a5232),
+    plywood: fM('plywood', [1.2, 1.2], 0, 0xffffff), bark: fM('bark', [0.7, 1.4], 0, 0xffffff), grate: fM('grate', null, 0, 0xc8c8c8), awnR: fM('awnRed', [1.6, 1.6], 0, 0xffffff), awnRu: fM('awnRed', [1.6, 1.6], 0, 0x8a8078),
+    awnG: fM('awnGreen', [1.6, 1.6], 0, 0xffffff), awnGu: fM('awnGreen', [1.6, 1.6], 0, 0x8a8078), white: fM('white', null, 0, 0xffffff),
+  };
+  const leaf = (sh, rep = 1.3) => fM('leaves', [rep, rep], 0, stMix(stRGB(0xffffff), stRGB(0xb8d0a0), sh));
+  const WARM = [0.95, 0.78, 0.5], NIGHT = ST_WIN_NIGHT;
+  const glassOf = (room, lit) => fM('win' + room, null, 1, 0xffffff, lit ? NIGHT[Math.floor(R() * NIGHT.length)].map(v => v * (0.55 + R() * 0.3)) : null);
+  const shopGlass = (room, glow = WARM) => fM('win' + room, [2.6, 2.6], 1, 0xffffff, glow);
+  // the atlas (the lettering needs the houses' words now; the file and the face come later)
+  const canvas = document.createElement('canvas'); canvas.width = FILL_W; canvas.height = FILL_H;
+  const g2 = canvas.getContext('2d'), letters = fillLettering(g2, S.houses), RL = k => letters.rects[k] || fillCell('white');
+  const sign = (k, glow = [0.85, 0.8, 0.7]) => fM(RL(k), null, 0, 0xffffff, glow);
+  // ---- 1. THE INFILL, the eastern gap
+  const vwEast = doors.vw.length ? Math.max(...doors.vw) : -Infinity, cmhWest = doors.cmh.length ? Math.min(...doors.cmh) : Infinity;
+  const gu0 = vwEast + FILL.keep + 0.05, gu1 = Math.min(cmhWest - FILL.keep, cmhKeep ? cmhKeep[0] : Infinity, S.uNE - 0.5) - 0.3;   // (0.3: the hoarding stands proud of the cafe's east side)
+  const infill = { u0: gu0, u1: gu1, built: [] };
+  if (gu1 - gu0 > 14) {
+    const span = gu1 - gu0, back = u => wT(u) - FILL.tGap;
+    // the lots: [u0, u1] from the west, scaled to the gap (designed for 19.2 m): the diner, the bar, the alley, the cafe
+    const cut = [0, 6.2, 10.8, 12.6, 19.2].map(x => gu0 + x * span / 19.2), [uD0, uD1, uA0, uA1, uC1] = cut;
+    const backPts = (u0, u1, cap) => { const pts = []; for (let i = 0; i <= 4; i++) { const u = u1 - (u1 - u0) * i / 4; pts.push([u, Math.min(cap, back(u))]); } return pts; };
+    // ---- the diner: one storey, its west front corner a curve of glass, enamel, a chrome strip, its name on the fascia
+    {
+      const wf = 4.0, r = 2.4, H = G + 5.0, seg = 8, bk = backPts(uD0, uD1, 22);
+      const curve = Array.from({ length: seg + 1 }, (_, i) => { const a = Math.PI + (Math.PI / 2) * i / seg; return [uD0 + r + r * Math.cos(a), wf + r + r * Math.sin(a)]; });   // from the west side round to the front
+      // plan: the curve (west → front), the front east, the east side, the back (following the terrace), the west side
+      const plan = [...curve, [uD1, wf], ...bk.slice(0)].filter((p, i, a) => i === 0 || Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) > 1e-3);
+      // the body: the prism's sides are the plain ones (the back, the east side); the front and the curve are built in bands
+      const skip = [...Array(seg).keys(), seg, plan.length - 1];   // the curve's edges, the front's and the west side's: built in bands below
+      fPrism(A, plan, B - 0.3, H, L.plasterCream, { skip, top: L.roof, bevel: 0 });
+      // the bands round the curve: enamel kick, the glass, the chrome strip, the cream fascia
+      const segL = r * Math.PI / 2 / seg;
+      for (let i = 0; i < seg; i++) {
+        const a = curve[i], b = curve[i + 1], m = [(a[0] + b[0]) / 2 - (uD0 + r), (a[1] + b[1]) / 2 - (wf + r)], ml = Math.hypot(m[0], m[1]), nOut = [m[0] / ml, 0, m[1] / ml];
+        const band = (y0, y1, M, glow, st) => fQ(A, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], M, nOut, st, null, glow);
+        band(B - 0.3, G + 0.85, L.enamelRed); band(G + 3.0, G + 3.22, L.chrome); band(G + 3.22, H, L.plasterCream);
+        band(G + 0.85, G + 3.0, shopGlass(3), WARM, [[i * segL, 0], [(i + 1) * segL, 0], [(i + 1) * segL, 2.15], [i * segL, 2.15]]);
+        const [mx, mz] = [a[0], a[1]]; fOBox(A, [mx, mz], [b[0] - a[0], b[1] - a[1]].map(x => x / Math.hypot(b[0] - a[0], b[1] - a[1])), 0.03, 0.04, G + 0.85, G + 3.0, L.steel, 0.008);   // the mullion at each joint
+      }
+      // the front, from the curve's end east: kick, glass, a door, the strip, the fascia and its sign
+      const s0 = -uD1, s1 = -(uD0 + r), Wf = fillWallFrame([0, wf], [0, -1]);   // s = −u on a north-row front (its right, seen from the street)
+      fWall(A, Wf, s0, s1, B - 0.3, G + 3.0, [{ s0: s0 + 0.15, s1: s0 + 1.25, y0: B, y1: G + 2.95, d: 0.25, glass: shopGlass(3), reveal: L.steel, tbar: G + 2.3, mull: L.steel },
+        { s0: s0 + 1.45, s1: s1 - 0.05, y0: G + 0.85, y1: G + 2.95, d: 0.12, glass: shopGlass(3), reveal: L.steel, bars: 3, mull: L.steel }], L.enamelRed);
+      fWall(A, Wf, s0, s1, G + 3.0, G + 3.22, [], L.chrome);
+      fWall(A, Wf, s0, s1, G + 3.22, H, [], L.plasterCream);
+      fSign(A, sign('diner'), [uD0 + r + (uD1 - uD0 - r) / 2 - 0.2, G + 4.12, wf], [0, -1], Math.min(4.6, uD1 - uD0 - r - 0.4), 0.78, 0.02);
+      // the parapet's cap round the curve and the front, a tall sign on the roof
+      fBox(A, uD0 + r - 0.05, uD1 + 0.05, H, H + 0.18, wf - 0.12, wf + 0.25, L.chrome, 0.03);
+      for (let i = 0; i < seg; i++) { const a = curve[i], b = curve[i + 1], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], t = [b[0] - a[0], b[1] - a[1]], tl = Math.hypot(...t); fOBox(A, c, t.map(x => x / tl), tl / 2 + 0.06, 0.18, H, H + 0.18, L.chrome, 0.03); }
+      // its west side (to the Van Wezel's forecourt): the glass carries on 3 m, then the cream wall and a sign
+      const Ww = fillWallFrame([uD0, 0], [-1, 0]), wy0 = wf + r, wy1 = Math.min(back(uD0), 22);
+      fWall(A, Ww, wy0, wy1, B - 0.3, G + 0.85, [], L.enamelRed); fWall(A, Ww, wy0, wy1, G + 3.0, G + 3.22, [], L.chrome);
+      fWall(A, Ww, wy0, wy1, G + 0.85, G + 3.0, [{ s0: wy0 + 0.05, s1: Math.min(wy1 - 0.4, wy0 + 3.2), y0: G + 0.85, y1: G + 2.95, d: 0.12, glass: shopGlass(3), reveal: L.steel, bars: 2, mull: L.steel }], L.enamelRed);
+      fWall(A, Ww, wy0, wy1, G + 3.22, H, [], L.plasterCream);
+      if (wy1 - wy0 > 3.4) fSign(A, sign('dinerSide'), [uD0, G + 4.1, wy0 + Math.min(2.2, (wy1 - wy0) / 2)], [-1, 0], 2.6, 0.65, 0.02);
+      fBox(A, uD0 - 0.25, uD0 + 0.12, H, H + 0.18, wy0 - 0.05, wy1, L.chrome, 0.03);
+      // the roof sign: a red board on two legs, its name both ways (and lit)
+      const ru = (uD0 + uD1) / 2 + 0.6, rw = wf + 1.2;
+      for (const du of [-1.4, 1.4]) fBox(A, ru + du - 0.05, ru + du + 0.05, H, H + 0.9, rw - 0.05, rw + 0.05, L.iron, 0.01);
+      fBox(A, ru - 1.85, ru + 1.85, H + 0.85, H + 1.75, rw - 0.07, rw + 0.07, L.enamelRed, 0.03);
+      fSign(A, sign('diner', [1.0, 0.85, 0.7]), [ru, H + 1.3, rw - 0.07], [0, -1], 3.5, 0.7, 0.01);
+      const dPlan = plan; solid(dPlan, B - 0.3, G + 2.6); note('building', 'the diner', dPlan, B - 0.3, H + 1.75);
+      pool((uD0 + uD1) / 2, -0.6, (uD1 - uD0) * 0.55, 3.0, [0.5, 0.36, 0.22]);
+      infill.built.push(['diner', uD0, uD1]);
+    }
+    // ---- the bar: three storeys of brick, a black timber shopfront, a hanging sign
+    {
+      const wf = 5.0, H = G + 11.0, plan = [[uD1, wf], [uA0, wf], ...backPts(uD1, uA0, 21)];
+      fPrism(A, plan, B - 0.3, H, L.brick, { skip: [0], top: L.roof });
+      const W = fillWallFrame([0, wf], [0, -1]), s0 = -uA0, s1 = -uD1, w = s1 - s0;
+      // the shopfront: a stall riser, the window, the door and its transom, pilasters and the fascia, all in black timber
+      fWall(A, W, s0, s1, B - 0.3, G + 3.75, [{ s0: s0 + 0.45, s1: s0 + 0.45 + w * 0.5, y0: G + 0.55, y1: G + 2.95, d: 0.16, glass: shopGlass(3, [0.9, 0.62, 0.34]), reveal: L.planks, bars: 2, mull: L.planks, sill: L.planks },
+        { s0: s1 - 1.55, s1: s1 - 0.45, y0: B, y1: G + 2.65, d: 0.22, glass: shopGlass(0, [0.8, 0.55, 0.3]), reveal: L.planks, tbar: G + 2.05, mull: L.planks }], L.planks);
+      fSign(A, sign('bar', [0.95, 0.85, 0.6]), [(uD1 + uA0) / 2, G + 3.35, wf], [0, -1], w - 0.5, 0.5, 0.02);
+      fBox(A, uD1, uA0, G + 3.75, G + 3.95, wf - 0.22, wf + 0.05, L.planks, 0.03);    // the shopfront's cornice
+      for (const u of [uD1 + 0.15, uA0 - 0.15]) fBox(A, u - 0.15, u + 0.15, B, G + 3.75, wf - 0.14, wf + 0.02, L.planks, 0.02);   // its pilasters
+      // the upper floors: two windows a floor, sandstone sills and heads
+      const holes = [];
+      for (const fl of [0, 1]) for (const k of [0, 1]) { const sc = s0 + w * (k + 0.5) / 2, y0 = G + 4.9 + fl * 3.0; holes.push({ s0: sc - 0.55, s1: sc + 0.55, y0, y1: y0 + 1.85, d: 0.2, glass: glassOf(k + fl * 2 === 1 ? 4 : (k + fl) % 3, R() < 0.55), reveal: L.brickDk, sill: L.sandTrim, frame: L.sandTrim, fw: 0.1, tbar: y0 + 1.25, mull: L.paintCream }); }
+      fWall(A, W, s0, s1, G + 3.75, H, holes, L.brick);
+      fBox(A, uD1 - 0.04, uA0 + 0.04, H - 0.7, H - 0.45, wf - 0.28, wf + 0.05, L.sandTrim, 0.04);   // the cornice
+      fBox(A, uD1 - 0.02, uA0 + 0.02, H, H + 0.16, wf - 0.08, wf + 0.3, L.sandTrim, 0.03);         // the parapet's coping
+      // the hanging sign: a bracket out from the wall, the board under it, both faces lettered
+      const hu = uD1 + 0.5, hy = G + 4.3;
+      fBox(A, hu - 0.03, hu + 0.03, hy + 0.55, hy + 0.62, wf - 1.05, wf, L.iron, 0.01);
+      fBox(A, hu - 0.025, hu + 0.025, hy - 0.4, hy + 0.5, wf - 0.95, wf - 0.15, L.paintGreen, 0.012);
+      for (const n of [[-1, 0], [1, 0]]) fSign(A, sign('barHang', [0.6, 0.55, 0.4]), [hu, hy + 0.05, wf - 0.55], n, 0.74, 0.74, 0.027);
+      solid(plan, B - 0.3, G + 2.6); note('building', 'the bar', plan, B - 0.3, H + 0.16);
+      pool((uD1 + uA0) / 2, 0.2, (uA0 - uD1) * 0.6, 2.4, [0.42, 0.28, 0.14]);
+      infill.built.push(['bar', uD1, uA0]);
+    }
+    // ---- the alley: a gate at the bar's front line, a wall at its end with a green door and a lamp over it
+    {
+      const wg = 5.0, aw = Math.min(back(uA0), back(uA1), 21) - 0.6, ug = [uA0, uA1];
+      for (const u of ug) fBox(A, u + (u === uA0 ? 0.0 : -0.2), u + (u === uA0 ? 0.2 : 0.0), B, G + 2.75, wg - 0.1, wg + 0.1, L.iron, 0.02);
+      const nb = Math.round((uA1 - uA0 - 0.4) / 0.12);
+      for (let i = 1; i < nb; i++) { const u = uA0 + 0.2 + (uA1 - uA0 - 0.4) * i / nb; fTube(A, u, wg, 0.013, 0.013, G + 0.06, G + 2.3, 5, L.iron, 0.03); }
+      for (const y of [G + 0.12, G + 1.2, G + 2.25]) fBox(A, uA0 + 0.18, uA1 - 0.18, y - 0.03, y + 0.03, wg - 0.025, wg + 0.025, L.iron, 0.006);
+      fBox(A, uA0 + 0.1, uA1 - 0.1, G + 2.75, G + 3.15, wg - 0.03, wg + 0.03, L.iron, 0.01);
+      fSign(A, sign('stagedoor', [0.6, 0.5, 0.3]), [(uA0 + uA1) / 2, G + 2.95, wg - 0.03], [0, -1], uA1 - uA0 - 0.35, 0.33, 0.005);
+      solid([[uA0, wg - 0.08], [uA1, wg - 0.08], [uA1, wg + 0.08], [uA0, wg + 0.08]], B, G + 2.6, true); note('gate', 'the stage door alley gate', [[uA0, wg - 0.1], [uA1, wg - 0.1], [uA1, wg + 0.1], [uA0, wg + 0.1]], B, G + 3.15);
+      // the end wall and its door, lit
+      fBox(A, uA0 - 0.05, uA1 + 0.05, B - 0.3, G + 6.0, aw + 0.02, aw + 0.32, L.brickDk, 0.02, { top: L.roof });
+      const Wd = fillWallFrame([0, aw], [0, -1]);
+      fWall(A, Wd, -uA1 + 0.2, -uA0 - 0.2, B, G + 2.4, [{ s0: -(uA0 + uA1) / 2 - 0.5, s1: -(uA0 + uA1) / 2 + 0.5, y0: B, y1: G + 2.2, d: 0.08, glass: fM('wood', [1, 1], 2, 0x2c4a36), reveal: L.iron }], L.brickDk);
+      fBox(A, (uA0 + uA1) / 2 - 0.16, (uA0 + uA1) / 2 + 0.16, G + 2.45, G + 2.7, aw - 0.25, aw, L.iron, 0.02);
+      fBox(A, (uA0 + uA1) / 2 - 0.12, (uA0 + uA1) / 2 + 0.12, G + 2.3, G + 2.45, aw - 0.22, aw - 0.03, fM('white', null, 0, 0xfff0d0, [1.0, 0.82, 0.5]), 0.01);
+      infill.built.push(['alley', uA0, uA1]);
+    }
+    // ---- the cafe: four storeys of sandstone, a green timber front under a bowed awning, a poster hoarding on its east side
+    {
+      const wf = 3.6, H = G + 14.2, cap = 20;
+      const P2 = [[uA1, wf], [uC1, wf], [uC1, Math.min(cap, back(uC1))], [uA1, Math.min(cap, back(uA1))]];
+      fPrism(A, P2, B - 0.3, H, L.sand, { skip: [0], top: L.roof });
+      const W = fillWallFrame([0, wf], [0, -1]), s0 = -uC1, s1 = -uA1, w = s1 - s0;
+      fWall(A, W, s0, s1, B - 0.3, G + 3.9, [
+        { s0: s0 + 0.35, s1: s0 + w * 0.42, y0: G + 0.5, y1: G + 3.05, d: 0.15, glass: shopGlass(3), reveal: L.paintGreen, bars: 2, mull: L.paintGreen, sill: L.paintGreen },
+        { s0: s0 + w * 0.42 + 0.25, s1: s0 + w * 0.58 - 0.25 + 0.5, y0: B, y1: G + 2.7, d: 0.22, glass: shopGlass(3), reveal: L.paintGreen, tbar: G + 2.15, mull: L.paintGreen },
+        { s0: s0 + w * 0.58 + 0.45, s1: s1 - 0.35, y0: G + 0.5, y1: G + 3.05, d: 0.15, glass: shopGlass(3), reveal: L.paintGreen, bars: 2, mull: L.paintGreen, sill: L.paintGreen },
+      ], L.paintGreen);
+      fSign(A, sign('cafe', [0.9, 0.86, 0.74]), [(uA1 + uC1) / 2, G + 3.5, wf], [0, -1], w - 0.7, 0.55, 0.02);
+      fAwning(A, W, s0 + 0.2, s1 - 0.2, G + 3.18, 1.55, 0.75, L.awnR, L.awnRu, 0.24);
+      fBox(A, uA1, uC1, G + 3.9, G + 4.12, wf - 0.24, wf + 0.05, L.sandTrim, 0.04);
+      const holes = [];
+      for (let fl = 0; fl < 3; fl++) for (let k = 0; k < 3; k++) { const sc = s0 + w * (k + 0.5) / 3, y0 = G + 5.0 + fl * 3.0; holes.push({ s0: sc - 0.5, s1: sc + 0.5, y0, y1: y0 + 1.8, d: 0.22, glass: glassOf((k * 2 + fl) % 5, R() < 0.5), reveal: L.sandTrim, sill: L.sandTrim, frame: L.sandTrim, fw: 0.14, tbar: y0 + 1.2, mull: L.paintCream }); }
+      fWall(A, W, s0, s1, G + 3.9, H, holes, L.sand);
+      for (const y of [G + 7.6, G + 10.6]) fBox(A, uA1 - 0.02, uC1 + 0.02, y - 0.1, y + 0.06, wf - 0.12, wf + 0.05, L.sandTrim, 0.03);   // string courses
+      fBox(A, uA1 - 0.1, uC1 + 0.1, H - 0.85, H - 0.55, wf - 0.42, wf + 0.05, L.sandTrim, 0.05); fBox(A, uA1 - 0.05, uC1 + 0.05, H - 0.55, H - 0.3, wf - 0.22, wf + 0.05, L.sandTrim, 0.03);
+      fBox(A, uA1 - 0.03, uC1 + 0.03, H, H + 0.2, wf - 0.1, wf + 0.35, L.sandTrim, 0.04);
+      // the hoarding on the east side: a plywood board in a timber frame, the header, a bill for each hall
+      const he0 = wf + 0.6, he1 = Math.min(Math.min(cap, back(uC1)) - 0.6, he0 + 8.6);
+      if (he1 - he0 > 5) {
+        const hc = (he0 + he1) / 2;
+        fBox(A, uC1, uC1 + 0.1, B, G + 3.5, he0, he1, L.plywood, 0.02);
+        for (const [a, b] of [[he0 - 0.06, he0 + 0.06], [he1 - 0.06, he1 + 0.06]]) fBox(A, uC1, uC1 + 0.16, B, G + 3.6, a, b, L.wood, 0.02);
+        fBox(A, uC1, uC1 + 0.16, G + 3.5, G + 3.62, he0 - 0.06, he1 + 0.06, L.wood, 0.02);
+        fSign(A, sign('nowplaying', [0.5, 0.45, 0.35]), [uC1 + 0.1, G + 3.18, hc], [1, 0], Math.min(6.0, he1 - he0 - 0.4), 0.42, 0.004);
+        const pw = Math.min(1.7, (he1 - he0 - 0.8) / 4 - 0.12);
+        for (let i = 0; i < 4; i++) fSign(A, sign('poster:' + i, [0.45, 0.42, 0.36]), [uC1 + 0.1, G + 1.65, he0 + 0.4 + (pw + 0.12) * (3 - i) + pw / 2 + 0.06], [1, 0], pw, pw * 1.5, 0.004);
+        note('hoarding', 'the hoarding', [[uC1, he0], [uC1 + 0.16, he0], [uC1 + 0.16, he1], [uC1, he1]], B, G + 3.62);
+      }
+      solid(P2, B - 0.3, G + 2.6); note('building', 'the cafe', P2, B - 0.3, H + 0.2);
+      pool((uA1 + uC1) / 2, -0.4, (uC1 - uA1) * 0.55, 3.0, [0.48, 0.36, 0.22]);
+      infill.built.push(['cafe', uA1, uC1]);
+    }
+    // ---- the forecourt: the box office kiosk, benches, planters
+    {
+      const ku0 = gu0 + 0.9, ku1 = ku0 + 2.7, kw0 = 0.7, kw1 = 2.6, kp = fRR(ku0, ku1, kw0, kw1, 0.45, 4);
+      fPrism(A, kp, B, G + 1.0, L.paintRed, { top: false });
+      // its glass band: the counter window to the street, the sides glazed
+      fPrism(A, fRR(ku0 + 0.02, ku1 - 0.02, kw0 + 0.02, kw1 - 0.02, 0.43, 4), G + 1.0, G + 2.15, fM('win4', [1.6, 1.6], 1, 0xffffff, [0.72, 0.56, 0.36]), { top: false });
+      fPrism(A, kp, G + 2.15, G + 2.6, L.paintRed, { top: false });
+      fPrism(A, fRR(ku0 - 0.15, ku1 + 0.15, kw0 - 0.15, kw1 + 0.15, 0.55, 4), G + 2.6, G + 3.05, L.ironGreen, { bevel: 0.3, top: L.ironGreen, smooth: true, bottom: L.ironGreen });
+      fBlob(A, (ku0 + ku1) / 2, G + 3.03, (kw0 + kw1) / 2, 0.16, 0.22, 0.16, L.gold, 0, true);
+      fBox(A, ku0 + 0.35, ku1 - 0.35, G + 0.95, G + 1.03, kw0 - 0.2, kw0 + 0.05, L.wood, 0.01);   // the counter's ledge
+      fSign(A, sign('box'), [(ku0 + ku1) / 2, G + 2.38, kw0], [0, -1], ku1 - ku0 - 0.7, 0.36, 0.008);
+      for (const [u, n] of [[ku0, [-1, 0]], [ku1, [1, 0]]]) fSign(A, sign('tix'), [u, G + 2.38, (kw0 + kw1) / 2], n, kw1 - kw0 - 0.7, 0.34, 0.008);
+      solid(kp, B, G + 2.6, true); note('kiosk', 'the box office', kp, B, G + 3.25);
+      pool((ku0 + ku1) / 2, kw0 - 1.2, 2.0, 1.6, [0.4, 0.34, 0.24]);
+      // benches: cast-iron ends, timber slats, facing the street
+      const bench = (u, w) => {
+        for (const du of [-0.78, 0.78]) { fBox(A, u + du - 0.04, u + du + 0.04, B, G + 0.44, w - 0.28, w + 0.22, L.iron, 0.02); fBox(A, u + du - 0.035, u + du + 0.035, G + 0.44, G + 0.86, w + 0.14, w + 0.22, L.iron, 0.015); }
+        for (let i = 0; i < 4; i++) fBox(A, u - 0.92, u + 0.92, G + 0.42, G + 0.46, w - 0.26 + i * 0.12, w - 0.17 + i * 0.12, L.wood, 0.012);
+        for (const y of [G + 0.6, G + 0.75]) fBox(A, u - 0.92, u + 0.92, y - 0.045, y + 0.045, w + 0.18, w + 0.23, L.wood, 0.012);
+        const p = [[u - 0.95, w - 0.3], [u + 0.95, w - 0.3], [u + 0.95, w + 0.25], [u - 0.95, w + 0.25]]; solid(p, B, G + 0.86, true); note('bench', 'a bench', p, B, G + 0.86);
+      };
+      // planters: sandstone troughs of soil, shrubs in them
+      const planter = (u0, u1, w0, w1) => {
+        const p = fRR(u0, u1, w0, w1, 0.18, 3);
+        fPrism(A, p, B, G + 0.55, L.sandTrim, { bevel: 0.04, top: L.soil });
+        const n = Math.max(2, Math.round((u1 - u0) / 0.55));
+        for (let i = 0; i < n; i++) fBlob(A, u0 + (u1 - u0) * (i + 0.5) / n, G + 0.78, (w0 + w1) / 2 + (R() - 0.5) * 0.15, 0.34, 0.32, 0.3, leaf(0.5 + R() * 0.4, 0.55), 0.25, false, i + u0);
+        solid(p, B, G + 0.55, true); note('planter', 'a planter', p, B, G + 1.15);
+      };
+      const benchU = [gu0 + span * 0.42, gu0 + span * 0.79];
+      bench(benchU[0], 2.15); bench(benchU[1], 1.85);
+      planter(gu0 + span * 0.25, gu0 + span * 0.25 + 1.3, 1.4, 2.25);
+      planter(uA0 - 0.2, uA1 + 0.2, 1.35, 2.2);
+      planter(uC1 - 1.6, uC1 - 0.2, 1.2, 2.05);
+    }
+  }
+  // ---- 2. THE PAVEMENTS' FURNITURE
+  const crossings = S.crossings, theatres = S.houses.filter(h => h.u !== undefined);
+  const north = { w: FILL.kerbN, s: -1, side: 'north' }, south = { w: FILL.kerbS, s: 1, side: 'south' };
+  // THE STREET's lamps, as buildStreet placed them (its loop, read here)
+  const doorU = [...Q.lobbyDoors.map(d => uOf(d.x, K.z0)), S.uVW, S.uMid, ...(S.vwSides || []).map(d => uOf(d.gx, d.gz)), ...doors.cmh];
+  const lamps = [];
+  for (const [w, side, off] of [[S.wN + 0.45, 'north', 0], [S.wS - 0.45, 'south', 13]]) for (let u = Q.u0 + 8 + off; u < Q.u1 - 6; u += 26) {
+    if (crossings.some(c => Math.abs(c - u) < 5) || doorU.some(c => Math.abs(c - u) < 3)) continue;
+    lamps.push({ u, w, side });
+  }
+  const taken = [];                                             // what already stands on the kerb line: [u0, u1, side]
+  const free = (u0, u1, side, gap = 0.6) => !taken.some(t => t[2] === side && u1 + gap > t[0] && u0 - gap < t[1]) && !crossings.some(c => u1 > c - 3.6 && u0 < c + 3.6) && u0 > Q.u0 + 4 && u1 < Q.u1 - 4;
+  for (const l of lamps) taken.push([l.u - 0.4, l.u + 0.4, l.side]);
+  const nearTheatre = (u, side, r) => theatres.some(h => h.side === side && Math.abs(h.u - u) < r);
+  const tall = (u0, u1, side) => side === 'south' || !inZone(u0, u1);    // a tree, a column: not within a hall's door zone
+  // the banners on every lamp: a pair on brackets, on the pavement's side of the pole, lettered both faces
+  lamps.forEach((l, i) => {
+    const sw = l.side === 'north' ? 1 : -1, b0 = l.w + sw * 0.12, b1 = l.w + sw * 0.78, k = i % 5, M = sign('banner:' + k, [0, 0, 0]);
+    for (const y of [G + 5.75, G + 3.85]) fBox(A, l.u - 0.02, l.u + 0.02, y - 0.02, y + 0.02, Math.min(b0, b1) - 0.03, Math.max(b0, b1) + 0.03, L.iron, 0.005);
+    for (const n of [[-1, 0], [1, 0]]) fSign(A, M, [l.u, G + 4.8, (b0 + b1) / 2], n, Math.abs(b1 - b0) - 0.04, 1.85, 0.015);
+    fBox(A, l.u - 0.008, l.u + 0.008, G + 3.86, G + 5.74, Math.min(b0, b1) - 0.01, Math.max(b0, b1) + 0.01, fM(RL('banner:' + k), null, 0, 0x404040), 0.002);
+  });
+  // trees: half way between the lamps, in an iron grate, kept off the crossings, the theatres' marquees and the halls' zones
+  const tree = (u, P) => {
+    const h = 3.0 + R() * 0.8, sh = R(), cw = P.w, lean = (R() - 0.5) * 0.25;
+    fBox(A, u - 0.62, u + 0.62, G - 0.01, G + 0.012, cw - 0.62, cw + 0.62, L.grate, 0.01, { top: fM('grate', null, 0, 0x8a8a8a) });
+    fTube(A, u, cw, 0.16, 0.12, B, G + h, 7, L.bark, -1);
+    fTube(A, u + lean, cw, 0.12, 0.07, G + h - 0.05, G + h + 1.4, 6, L.bark, -1);
+    const cy = G + h + 1.6, M = leaf(sh), M2 = leaf(Math.min(1, sh + 0.3));
+    fBlob(A, u + lean, cy, cw, 2.0, 1.55, 2.0, M, 0.22, false, u * 7.1, 1);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + R() * 0.8, r = 1.15 + R() * 0.3; fBlob(A, u + lean + Math.cos(a) * r, cy - 0.3 + R() * 0.7, cw + Math.sin(a) * r * 0.9, 1.25 + R() * 0.3, 1.0, 1.25, i % 2 ? M2 : M, 0.25, false, u * 3.3 + i, 1); }
+    fBlob(A, u + lean, cy + 1.25, cw, 1.15, 0.9, 1.15, M2, 0.22, false, u * 1.7, 1);
+    const p = fRR(u - 0.17, u + 0.17, cw - 0.17, cw + 0.17, 0.04, 1); solid(p, B, G + 2.6, true);
+    note('tree', 'a tree', [[u - 0.62, cw - 0.62], [u + 0.62, cw - 0.62], [u + 0.62, cw + 0.62], [u - 0.62, cw + 0.62]], B, cy + 2.2, { side: P.side, trunk: p });
+    taken.push([u - 0.7, u + 0.7, P.side]);
+  };
+  for (const P of [north, south]) for (let u = Q.u0 + 8 + (P === south ? 13 : 0) + FILL.treeAt; u < Q.u1 - 6; u += FILL.treeEvery) {
+    const uu = u + (R() - 0.5) * 1.2;
+    if (!tall(uu - 2.2, uu + 2.2, P.side) || nearTheatre(uu, P.side, 10.5) || !free(uu - 0.7, uu + 0.7, P.side, 0.8)) continue;   // (10.5: clear of a theatre's marquee, 15 m wide at most)
+    if (P === north && S.cmh && uu > S.cmh.uB0 - 2 && uu < S.cmh.uB1 + 2) continue;   // (Carol Morsani's glass front: its canopy would hide it)
+    tree(uu, P);
+  }
+  // bins, cycle hoops, fingerposts, columns: each where the kerb line is free
+  const place = (u, P, half, fn, gap = 0.5) => { for (const du of [0, 1.5, -1.5, 3, -3, 4.5]) { const uu = u + du; if (free(uu - half, uu + half, P.side, gap)) { fn(uu, P); taken.push([uu - half, uu + half, P.side]); return true; } } return false; };
+  const bin = (u, P) => { const w = P.w + P.s * 0.1;
+    fTube(A, u, w, 0.27, 0.29, B, G + 0.92, 12, L.ironGreen, -1); fTube(A, u, w, 0.31, 0.31, G + 0.86, G + 0.96, 12, L.gold, 0); fTube(A, u, w, 0.2, 0.2, G + 0.96, G + 0.97, 10, fM('metal', [0.5, 0.5], 2, 0x0c0c0c), 0);
+    const p = fCirc(u, w, 0.3, 8); solid(p, B, G + 0.96, true); note('bin', 'a bin', p, B, G + 0.97, { side: P.side }); };
+  const hoops = (u, P) => { const ps = [];
+    for (const du of [-0.9, 0, 0.9]) { const uu = u + du, wa = P.w - 0.38, wb = P.w + 0.38, pts = [];
+      for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; pts.push([wa + (wb - wa) * (1 - Math.cos(a)) / 2, G + 0.55 + 0.32 * Math.sin(a)]); }
+      fTube(A, uu, wa, 0.028, 0.028, B, G + 0.55, 6, L.steel, -1); fTube(A, uu, wb, 0.028, 0.028, B, G + 0.55, 6, L.steel, -1);
+      for (let i = 0; i < 8; i++) { const [w0, y0] = pts[i], [w1, y1] = pts[i + 1], t = [0, 1]; fOBox(A, [uu, (w0 + w1) / 2], t, Math.abs(w1 - w0) / 2 + 0.02, 0.028, Math.min(y0, y1) - 0.02, Math.max(y0, y1) + 0.03, L.steel, 0.01); }
+      ps.push(...fRR(uu - 0.04, uu + 0.04, wa - 0.04, wb + 0.04, 0.01, 1)); solid(fRR(uu - 0.04, uu + 0.04, wa - 0.04, wb + 0.04, 0.01, 1), B, G + 0.9, true); }
+    note('hoops', 'cycle hoops', [[u - 1, P.w - 0.42], [u + 1, P.w - 0.42], [u + 1, P.w + 0.42], [u - 1, P.w + 0.42]], B, G + 0.9, { side: P.side }); };
+  const finger = (u, P) => { const w = P.w;
+    fTube(A, u, w, 0.065, 0.055, B, G + 3.5, 8, L.ironGreen, 0.09, L.gold); fTube(A, u, w, 0.1, 0.09, B, G + 0.5, 8, L.ironGreen, 0);
+    const dests = [S.uMid, S.uVW, S.cmh ? (S.cmh.uB0 + S.cmh.uB1) / 2 : null];
+    dests.forEach((du, i) => { if (du === null || du === undefined) return; const dir = du > u ? 1 : -1, y = G + 3.05 - i * 0.36, a0 = u + dir * 0.08, a1 = u + dir * 1.4, tip = u + dir * 1.62;
+      const Mb = fM('wood', [1, 1], 2, 0x1e3a2c), y0 = y - 0.14, y1 = y + 0.14;
+      for (const [n, wf] of [[-1, w - 0.022], [1, w + 0.022]]) {
+        // which way it points as seen from this face: the face's right is (n_w, −n_u) = (−n, 0)… along u: a face looking south (n −1) has −u on its right
+        const pointsRight = (dir > 0) === (n > 0), M = sign(`finger:${i}:${pointsRight ? 'R' : 'L'}`, [0.25, 0.25, 0.22]);
+        fQ(A, [Math.min(a0, a1), y0, wf], [Math.max(a0, a1), y0, wf], [Math.max(a0, a1), y1, wf], [Math.min(a0, a1), y1, wf], M, [0, 0, n],
+          (n < 0) ? [[1, 0], [0, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]]);
+        fT(A, [a1, y0, wf], [tip, y, wf], [a1, y1, wf], Mb, [0, 0, n]);
+      }
+      fQ(A, [a1, y0, w - 0.022], [tip, y, w - 0.022], [tip, y, w + 0.022], [a1, y0, w + 0.022], Mb, [dir, -1, 0]);
+      fQ(A, [a1, y1, w - 0.022], [tip, y, w - 0.022], [tip, y, w + 0.022], [a1, y1, w + 0.022], Mb, [dir, 1, 0]);
+      fQ(A, [Math.min(a0, a1), y1, w - 0.022], [Math.max(a0, a1), y1, w - 0.022], [Math.max(a0, a1), y1, w + 0.022], [Math.min(a0, a1), y1, w + 0.022], Mb, [0, 1, 0]);
+      fQ(A, [Math.min(a0, a1), y0, w - 0.022], [Math.max(a0, a1), y0, w - 0.022], [Math.max(a0, a1), y0, w + 0.022], [Math.min(a0, a1), y0, w + 0.022], Mb, [0, -1, 0]); });
+    const p = fCirc(u, w, 0.1, 6); solid(p, B, G + 2.6, true); note('fingerpost', 'a fingerpost', [[u - 1.65, w - 0.1], [u + 1.65, w - 0.1], [u + 1.65, w + 0.1], [u - 1.65, w + 0.1]], B, G + 3.6, { side: P.side, foot: p }); };
+  const column = (u, P) => { const w = P.w + P.s * 0.05;
+    fTube(A, u, w, 0.72, 0.68, B, G + 0.42, 16, L.ironGreen, 0); fTube(A, u, w, 0.6, 0.6, G + 0.42, G + 2.62, 18, L.ironGreen, -1);
+    // the bills round it: one strip, a quarter a hall
+    const n = 24, r = 0.615; for (let i = 0; i < n; i++) { const a0 = 2 * Math.PI * i / n, a1 = 2 * Math.PI * (i + 1) / n, p0 = [u + r * Math.cos(a0), w + r * Math.sin(a0)], p1 = [u + r * Math.cos(a1), w + r * Math.sin(a1)];
+      const n0 = [Math.cos(a0), 0, Math.sin(a0)], n1 = [Math.cos(a1), 0, Math.sin(a1)];
+      fQ(A, [p0[0], G + 0.5, p0[1]], [p1[0], G + 0.5, p1[1]], [p1[0], G + 2.55, p1[1]], [p0[0], G + 2.55, p0[1]], sign('column', [0.4, 0.38, 0.32]), [(n0[0] + n1[0]) / 2, 0, (n0[2] + n1[2]) / 2], [[1 - i / n, 0], [1 - (i + 1) / n, 0], [1 - (i + 1) / n, 1], [1 - i / n, 1]], [n0, n1, n1, n0]); }
+    fTube(A, u, w, 0.68, 0.74, G + 2.62, G + 2.78, 16, L.gold, 0); fBlob(A, u, G + 2.78, w, 0.74, 0.55, 0.74, L.ironGreen, 0, true); fBlob(A, u, G + 3.3, w, 0.1, 0.16, 0.1, L.gold, 0, false);
+    const p = fCirc(u, w, 0.72, 10); solid(p, B, G + 2.6, true); note('column', 'an advertising column', p, B, G + 3.5, { side: P.side }); };
+  const bollard = (u, P, wb) => { fTube(A, u, wb, 0.11, 0.1, B, G + 0.85, 10, L.iron, 0.1); fTube(A, u, wb, 0.115, 0.115, G + 0.62, G + 0.68, 10, L.gold, -1);
+    const p = fCirc(u, wb, 0.115, 8); solid(p, B, G + 0.95, true); note('bollard', 'a bollard', p, B, G + 0.95, { side: P.side }); };
+  // the bollards: a pair each side of every zebra, at the kerb
+  for (const c of crossings) for (const P of [north, south]) for (const du of [-3.0, 3.0]) { const wb = P === north ? S.wN + 0.3 : S.wS - 0.3; bollard(c + du, P, wb); taken.push([c + du - 0.2, c + du + 0.2, P.side]); }
+  // the fingerposts: by each hall across the road, and one at each end of the halls' stretch
+  for (const [u, P] of [[-16, north], [S.uMid, south], [S.uVW, south], [S.cmh ? (S.cmh.uB0 + S.cmh.uB1) / 2 : 190, south], [gu1 - 1.5, north], [S.cmh ? S.cmh.uB1 + FILL.cmhSide + 30 : 260, north]])
+    place(u + (P === south ? 6 : 0), P, 1.7, finger, 0.8);
+  // advertising columns: across from the halls, and out along the row
+  for (const [u, P] of [[(S.uMid + S.uVW) / 2, south], [S.uVW + 34, south], [-62, north], [-58, south], [262, south], [300, north]]) if (tall(u - 1, u + 1, P.side)) place(u, P, 0.8, column, 0.8);
+  // bins every second lamp, a step off it; cycle hoops here and there
+  lamps.forEach((l, i) => { if (i % 2) return; const P = l.side === 'north' ? north : south; place(l.u + 2.4, P, 0.35, bin, 0.4); });
+  for (const [u, P] of [[-40, north], [-100, south], [70, south], [166, south], [gu0 + 6, north], [250, north], [230, south]]) place(u, P, 1.0, hoops, 0.6);
+  // the drain grates in both gutters, every 24 m off the crossings
+  for (const [wg, side] of [[S.wN - 0.32, 'n'], [S.wS + 0.32, 's']]) for (let u = Q.u0 + 6 + (side === 's' ? 12 : 0); u < Q.u1 - 4; u += 24) {
+    if (crossings.some(c => Math.abs(c - u) < 4.5)) continue;
+    fBox(A, u - 0.5, u + 0.5, RD - 0.02, RD + 0.018, wg - 0.26, wg + 0.26, fM('metal', [0.6, 0.6], 2, 0x3a3a38), 0.01, { top: L.grate });
+  }
+  // ---- 3. THE MESHES (THE STREET's group: drawn with it, hidden with it indoors)
+  const geo = (attrs) => { const g = new THREE.BufferGeometry(); for (const [k, arr, n] of attrs) g.setAttribute(k, new THREE.Float32BufferAttribute(arr, n)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
+  const tex = new THREE.Texture(); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8; tex.image = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#9a948a'; x.fillRect(0, 0, 4, 4); return c; })(); tex.needsUpdate = true;
+  const mat = fillMaterial(tex);
+  const mesh = new THREE.Mesh(geo([['position', A.p, 3], ['normal', A.n, 3], ['aCol', A.c, 3], ['aGlow', A.g, 3], ['uv', A.uv, 2], ['aTile', A.t, 4], ['aMode', A.m, 1]]), mat);
+  mesh.name = 'street: fill'; mesh.userData.rig = true; mesh.userData.collide = false; mesh.castShadow = mesh.receiveShadow = false;
+  const pools = new THREE.Mesh(geo([['position', Po.p, 3], ['uv', Po.uv, 2], ['aCol', Po.c, 3]]), S.mats.pools); pools.name = 'street: fill pools'; pools.renderOrder = 5; pools.userData.rig = true; pools.userData.collide = false;
+  const sol = new THREE.Mesh(geo([['position', C.p, 3]]), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); sol.name = 'street: fill solid'; sol.visible = false; sol.userData.rig = true; sol.userData.collide = true;
+  S.group.add(mesh, pools, sol);
+  colliderStale();
+  // the atlas: the file into the top half, the lettering under it, once both the file and the page's face are in (one upload)
+  const img = new Image(); img.decoding = 'async';
+  const fileIn = new Promise(res => { img.onload = () => res(true); img.onerror = () => { console.warn('street fill: ' + FILL.url + ' did not load — the infill drawn in plain colour'); res(false); }; img.src = FILL.url; });
+  const faceIn = document.fonts ? document.fonts.load('600 64px "IBM Plex Sans"').catch(() => null) : Promise.resolve();
+  Promise.all([fileIn, faceIn]).then(([ok]) => {
+    g2.fillStyle = '#9a948a'; g2.fillRect(0, 0, FILL_W, 1024); if (ok) g2.drawImage(img, 0, 0, FILL_W, 1024);
+    letters.draw(); tex.image = canvas; tex.needsUpdate = true; try { renderer.initTexture(tex); } catch (e) { /* sent at its first draw */ } fillBuilt.atlas = ok ? 'in' : 'missing'; requestRender();   // (sent now, behind the loader: not in the frame the street is first seen)
+  });
+  // the header's "Broadway east": from the south pavement across from the infill, looking along the row past it
+  { const [ex, ez] = F.P(FILL.view.eye[0], FILL.view.eye[1]), [tx, tz] = F.P(FILL.view.at[0], FILL.view.at[1]); VIEWS['v-street-east'] = [[ex, FILL.view.eye[2], ez], [tx, FILL.view.at[2], tz]];
+    const views = document.querySelector('header .views'), first = document.getElementById('v-street');
+    if (views && !document.getElementById('v-street-east')) { const b = document.createElement('button'); b.id = 'v-street-east'; b.textContent = 'Broadway east'; b.title = 'Out on the street across from the box office, the diner, the bar and the cafe between the Van Wezel and Carol Morsani Hall';
+      b.addEventListener('click', () => go('v-street-east')); if (first) first.after(b); else views.appendChild(b); } }
+  FX = null;
+  fillBuilt = { mesh, pools, solid: sol, mat, tex, items, zones, cmhKeep, infill, lamps, atlas: 'loading', tris: A.tris, solidTris: C.p.length / 9, ms: performance.now() - t0 };
+  console.info(`street fill: the gap east of the Van Wezel u ${gu0.toFixed(1)}…${gu1.toFixed(1)} (${(gu1 - gu0).toFixed(1)} m: ${infill.built.map(b => b[0]).join(', ') || 'nothing — too narrow'}) · ${items.filter(i => i.kind === 'tree').length} trees, ${items.filter(i => i.kind === 'bin').length} bins, ${items.filter(i => i.kind === 'hoops').length} cycle stands, ${items.filter(i => i.kind === 'fingerpost').length} fingerposts, ${items.filter(i => i.kind === 'column').length} columns, ${items.filter(i => i.kind === 'bollard').length} bollards, ${lamps.length} lamps' banners · ${A.tris} triangles drawn, ${fillBuilt.solidTris} solid · ${fillBuilt.ms.toFixed(0)} ms`);
+  return fillBuilt;
+}
+
+// ---- THE CHECK. → the text (PASS / FAIL lines), as THE STREET's
+function fillCheck() {
+  const S = stBuilt, Fb = fillBuilt; if (!S || !Fb) return 'street fill: FAIL not built';
+  if (col.stale) buildCollider();
+  const out = [], F = S.F, Q = STREET, G = Q.top; let fails = 0; const line = (ok, s) => { if (!ok) fails++; out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  const it = Fb.items, f2 = v => v.toFixed(2);
+  // 1. WHERE THINGS STAND: nothing tall in a hall's door zone (north), nothing behind the line within cmhSide of Carol Morsani, the
+  // walking strip clear, nothing on the halls' ground (the Van Wezel's terrace and glass, Carol Morsani, the Midtown block)
+  const north = i => i.side === 'north' || i.poly.some(p => p[1] > -5.05);
+  const tallKinds = new Set(['building', 'kiosk', 'bench', 'planter', 'tree', 'column', 'gate', 'hoarding']);
+  const uSpan = i => [Math.min(...i.poly.map(p => p[0])), Math.max(...i.poly.map(p => p[0]))], wSpan = i => [Math.min(...i.poly.map(p => p[1])), Math.max(...i.poly.map(p => p[1]))];
+  const inZone = it.filter(i => tallKinds.has(i.kind) && north(i) && Fb.zones.some(z => { const [a, b] = uSpan(i); return b > z.u0 && a < z.u1; }));
+  line(!inZone.length, `nothing tall within ${FILL.keep} m of a hall's street doors on the theatre side (${Fb.zones.map(z => `${z.hall} u ${z.u0.toFixed(1)}…${z.u1.toFixed(1)}`).join(', ')})` + (inZone.length ? ' — ' + inZone.slice(0, 6).map(i => `${i.name} at u ${uSpan(i).map(f2).join('…')}`).join('; ') : ''));
+  const byCmh = Fb.cmhKeep ? it.filter(i => { const [a, b] = uSpan(i), [w0, w1] = wSpan(i); return w1 > 0.01 && b > Fb.cmhKeep[0] && a < Fb.cmhKeep[1]; }) : [];
+  line(!byCmh.length, `nothing behind the line within ${FILL.cmhSide} m of Carol Morsani Hall's sides` + (Fb.cmhKeep ? ` (u ${Fb.cmhKeep.map(f2).join('…')})` : ' (no Carol Morsani)') + (byCmh.length ? ' — ' + byCmh.map(i => i.name).join(', ') : ''));
+  const inStrip = it.filter(i => { const [w0, w1] = wSpan(i); return (w1 > -FILL.strip + 1e-3 && w0 < -0.001) || (w0 < S.wB + FILL.strip - 1e-3 && w1 > S.wB + 0.001); });
+  line(!inStrip.length, `the walking strip (${FILL.strip} m from each building line) holds nothing of ours` + (inStrip.length ? ' — ' + inStrip.slice(0, 6).map(i => `${i.name} w ${wSpan(i).map(f2).join('…')}`).join('; ') : ''));
+  // the halls' ground: every vertex of the drawn fill against the Van Wezel's terrace disc and footprint, Carol Morsani, the Midtown block
+  const P = Fb.mesh.geometry.attributes.position, [cx, cz] = Q.vw.c, K = Q.skin, hall = {};
+  let n = 0;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), [, w] = F.uw(x, z); n++;
+    if (w < 0.05) continue;                                       // the pavements and the road are THE STREET's, not a hall's
+    let k = null;
+    if (!VW.missing && Math.hypot(x - cx, z - cz) < S.terraceR - 0.02 && y < 30) k = "the Van Wezel's terrace";
+    else if (!VW.missing && S.vwPoly && stInPoly(x, z, S.vwPoly) && y < 30) k = 'the Van Wezel';
+    else if (cmhWhere(new THREE.Vector3(x, Math.max(y, G + 0.5), z))) k = 'Carol Morsani Hall';
+    else if (x > K.x0 - 0.02 && x < K.x1 + 0.02 && z > K.z0 - 0.02 && z < K.back) k = 'the Midtown block';
+    if (k) hall[k] = (hall[k] || 0) + 1;
+  }
+  const hk = Object.keys(hall);
+  line(!hk.length, `nothing on a hall's ground: ${n} vertices against the Van Wezel's terrace and footprint, Carol Morsani Hall, the Midtown block` + (hk.length ? ' — ' + hk.map(k => `${k} (${hall[k]})`).join('; ') : ''));
+  // 2. ON THE GROUND: under every piece, the ground the walk finds (its own solid aside) is where it stands
+  const off = [];
+  for (const i of it) {
+    // two corners of its plan, 0.12 m out from it (beside the piece, where the ground it stands on carries on)
+    const cu = i.poly.reduce((a, p) => a + p[0], 0) / i.poly.length, cw = i.poly.reduce((a, p) => a + p[1], 0) / i.poly.length;
+    const pts = [i.poly[0], i.poly[Math.floor(i.poly.length / 2)]].map(([u, w]) => { const d = Math.hypot(u - cu, w - cw) || 1; return [u + (u - cu) / d * 0.12, w + (w - cw) / d * 0.12]; });
+    for (const [u, w] of pts) {
+      const [x, z] = F.P(u, w), gnd = groundAt(x, z, i.y0 + 0.3), dy = gnd === null ? null : gnd - i.y0;
+      // the piece's base is FILL.sink (or 0.3 for the buildings' footings) under the ground
+      const want = i.kind === 'building' ? 0.3 + FILL.sink : FILL.sink;
+      if (dy === null || Math.abs(dy - want) > 0.03 + (i.kind === 'building' ? 0.02 : 0)) off.push(`${i.name} at u ${f2(u)} w ${f2(w)} (base ${f2(i.y0)}, ground ${gnd === null ? 'none' : f2(gnd)})`);
+    }
+  }
+  line(!off.length, `every piece on the ground (${it.length} pieces, its base ${FILL.sink} m into the pavement)` + (off.length ? ' — ' + off.slice(0, 6).join('; ') + (off.length > 6 ? ` … ${off.length} in all` : '') : ''));
+  // 3. THE WALKS, with the walk's own step and collision: both pavements end to end, close to the building line and by the kerb
+  // furniture; along the forecourt; and the alley's gate stops you
+  const save = { pos: player.pos.clone(), vel: player.vel.clone(), g: player.onGround, yaw, pitch, cam: camera.position.clone(), q: camera.quaternion.clone(), spawn: player.spawn.clone() };
+  const place = (u, w, y) => { const [x, z] = F.P(u, w), g = groundAt(x, z, y); player.pos.set(x, g === null ? y : g, z); player.vel.set(0, 0, 0); player.onGround = true; player.spawn.copy(player.pos); };
+  const walk = (name, a, b, expect = true) => {
+    place(a[0], a[1], G + 0.5); const [x, z] = F.P(b[0], b[1]), r = stWalkTo(x, z, 400), [ru, rw] = F.uw(r.at[0], r.at[2]);
+    line(r.ok === expect, `walked: ${name} (${r.t.toFixed(1)} s)${r.ok === expect ? '' : expect ? ` — stopped at u ${f2(ru)} w ${f2(rw)}` : ' — it went through'}${!expect && !r.ok ? ` (stopped at w ${f2(rw)})` : ''}`);
+  };
+  const u0 = Q.u0 + 3, u1 = Q.u1 - 3;
+  walk('the north pavement by the building line, end to end', [u0, -1.5], [u1, -1.5]);   // (1.5: clear of a street door's leaves held open, 1.3 m out)
+  walk('the north pavement past the kerb furniture, end to end', [u1, -FILL.strip + 0.3], [u0, -FILL.strip + 0.3]);
+  walk('the south pavement by the building line, end to end', [u0, S.wB + 1.5], [u1, S.wB + 1.5]);
+  walk('the south pavement past the kerb furniture, end to end', [u1, S.wB + FILL.strip - 0.3], [u0, S.wB + FILL.strip - 0.3]);
+  const Inf = Fb.infill;
+  if (Inf.built.length) {
+    walk('along the forecourt in front of the infill', [Inf.u0 + 0.3, 0.2], [Inf.u1 - 0.3, 0.2]);
+    const al = Inf.built.find(b => b[0] === 'alley');
+    if (al) walk('into the stage door alley (the gate shut: it stops you)', [(al[1] + al[2]) / 2, 3.6], [(al[1] + al[2]) / 2, 9.0], false);
+  }
+  player.pos.copy(save.pos); player.vel.copy(save.vel); player.onGround = save.g; player.spawn.copy(save.spawn); yaw = save.yaw; pitch = save.pitch;
+  camera.position.copy(save.cam); camera.quaternion.copy(save.q); camera.updateMatrixWorld();
+  // 4. THE NIGHT: the windows' glow is × the street's k, so dark by day; some are lit, the atlas is in
+  const gl = Fb.mesh.geometry.attributes.aGlow; let glowing = 0; for (let i = 0; i < gl.count; i++) if (gl.getX(i) + gl.getY(i) + gl.getZ(i) > 0) glowing++;
+  const byK = /vGlow = aGlow \* k/.test(Fb.mat.vertexShader) && Fb.mat.uniforms.k === ST_U.k;
+  line(byK && glowing > 0 && stTarget('day') === 0 && stTarget('night') === 1, `the windows lit only at night: ${glowing} glowing vertices, their glow × the street's k (day ${stTarget('day')}, night ${stTarget('night')}; now ${S.k.toFixed(2)})`);
+  line(Fb.atlas === 'in', `the atlas: ${FILL.url} ${Fb.atlas}`);
+  // 5. THE COST
+  const draws = S.group.children.filter(m => m.isMesh && m.visible && /^street: fill/.test(m.name)).length;
+  line(draws <= 2, `draw calls: ${draws} (budget 2: the fill and its pools; no light added) · ${Fb.tris} triangles drawn, ${Fb.solidTris} in the walk's grid · built in ${Fb.ms.toFixed(0)} ms`);
+  const s = `street fill: ${fails ? fails + ' FAIL' : 'PASS'}\n` + out.join('\n');
+  console.info(s); requestRender();
+  return s;
+}
+const FILL_API = {
+  spec: FILL, check: fillCheck, get built() { return fillBuilt; },
+  state() { const B = fillBuilt; if (!B) return 'street fill: not built'; const s = `street fill: the gap u ${B.infill.u0.toFixed(1)}…${B.infill.u1.toFixed(1)} (${B.infill.built.map(b => b[0]).join(', ')}), ${B.items.length} pieces, ${B.tris} triangles, atlas ${B.atlas}, drawn ${stBuilt && stBuilt.shown}`; console.info(s); return s; },
+};
+STREET_API.fill = FILL_API;
+{ const own = STREET_API.check; STREET_API.check = () => { const a = own(), b = fillCheck(); return a + '\n' + b; }; }   // MIDTOWN.street.check(): THE STREET's check, then its fill's
 
 /* ---------------------------------------------------------------- THE THIRD HOUSE: THE ENTRANCES' SECURITY
    Jack (2026-10-25): "make there be multiple doors they can come into the van wezel. make it so they have to walk throught

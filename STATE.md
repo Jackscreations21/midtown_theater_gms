@@ -38,6 +38,16 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   elevator's doors seen from the centre seats. Three new looks (`owed`, `mouse`, `wrap`), the safe's `lamp` brighter, looks can
   cross-fade (`xfade`), four new effects, two props. His to check: the new songs by ear (no one has listened; one ACE-Step voice per
   song, so Opal's and Fitch's verses in Marge's song are in Marge's voice), the bear's new place, the new staging.
+- **THE STREET'S FILL (branch `street-fill`, not merged yet; 2026-12-21, Jack: "make the strip flow better. on the side with all
+  the theaters there are just big gaps"):** the theatre side's gaps measured: west of the Van Wezel a forecourt u 41–58 (all of it
+  inside the Midtown and Van Wezel door zones: left open), east of it a 42 m hole u 112–154 back to the plain wedge block. Built in
+  the part outside the door zones (u 125.2–144.0, 18.8 m) and 10 m clear of Carol Morsani's sides: a forecourt (the BOX OFFICE kiosk,
+  benches, planters), a one-storey diner with a curved glass corner, a three-storey brick bar, a gated STAGE DOOR alley, a four-storey
+  sandstone cafe with a hoarding of each hall's bill. Both pavements furnished end to end in the kerb zone (trees, bins, cycle hoops,
+  bollards at the zebras, fingerposts, columns, lamp banners, drain grates); the 3.4 m by each building line left clear (the
+  `openings` branch's queues). One mesh + one pools mesh (2 draws, ~30k triangles), `assets/street/fill-atlas.jpg`; the "Broadway
+  east" view; `MIDTOWN.street.fill.check()`, a `checkAll` row (`street.fill`). His to judge: the look, the names (Stage Door Diner, The
+  Green Room, Interval Café), whether the forecourt west of the Van Wezel should get anything once the queues are in.
 - **Theatre 2's desk crew (branch `heist-long`, its own commit):** the stage manager (lights) and the sound operator in the two
   chairs of Theatre 2's stalls desk (x 19.48 / 20.48, z −8.47), on duty exactly when Theatre 2's audience is (`MDA.houses.t2` avail
   and perfAt), on the house-1 desk operators' code (opsBody / opsDeskPose); a GO reach on each light change, a laptop tap at each
