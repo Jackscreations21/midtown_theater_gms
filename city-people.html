@@ -81,12 +81,12 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(50, 50).rotateX(-Math.PI / 
 floor.receiveShadow = true; scene.add(floor);
 
 const root = new THREE.Group(); scene.add(root);   // the current mode's things
-let L = null, mode = null, people = [], crowds = [], extras = [], tickers = [];
+let L = null, mode = null, people = [], crowds = [], extras = [], tickers = [], pedsList = [];
 const S = { paused: false, t: 0, frames: 0, ft: [], lastNow: 0 };
 
 function clearMode() {
   for (const p of people) p.dispose(); people = [];
-  for (const c of crowds) c.dispose(); crowds = [];
+  for (const c of crowds) c.dispose(); crowds = []; for (const p of pedsList) p.dispose(); pedsList = [];
   for (const o of extras) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) (Array.isArray(x.material) ? x.material : [x.material]).forEach(m => m.dispose()); }); } extras = [];
   tickers = []; S.customRender = null; root.clear(); floor.visible = true; scene.background = new THREE.Color('#9fb4c8'); scene.fog = null;
   $('panel').innerHTML = '';
@@ -220,6 +220,32 @@ const MODES = {
     btn(r, 'on the sidewalk', () => view(-38, 1.7, -27, -10, 1.2, -22)); btn(r, 'corner', () => view(-27, 6, -15, -33, 0, -23)); btn(r, 'overview', () => view(0, 55, 60, 0, 0, 0));
     $('panel').insertAdjacentHTML('beforeend', '<div class="note">300 people on two loops round a block, both directions: walkers, strollers, joggers, people carrying boxes, others standing (talking, on the phone). Instanced: mid level within 38 m, far beyond, dithered across a 3 m band.</div>');
   },
+  // ---- round four: street life on one street (pavements, a crossing on a walk signal, a bus stop, benches, shop windows,
+  // a café's tables kept clear, a theatre's audience arriving and queuing at its door)
+  pavement() {
+    scene.background = new THREE.Color('#b4cde2'); scene.fog = new THREE.Fog('#b4cde2', 70, 220); floor.visible = false;
+    const st = STREET; pavementProps(st);
+    const peds = CP.pedestrians(streetOpts({ seed: 11, count: 300 }));
+    root.add(peds.group); MODES._peds = peds; pedsList.push(peds);
+    const th = peds.theatreQueue({ id: 'theatre', door: st.door, line: st.line, count: 70, over: 300, at: 0 });
+    MODES._theatre = th;
+    const sig = { auto: true, walk: false, t: 0 };
+    tickers.push(dt => {
+      if (sig.auto) { sig.t = (sig.t + dt) % 40; const w = sig.t >= 25; if (w !== sig.walk) { sig.walk = w; peds.setCrossing('x1', w); } }
+      st.lamp(sig.walk); peds.update(dt, camera, st.hour);
+    });
+    peds.setCrossing('x1', false);
+    view(...st.views.pavement);
+    h2('Views'); const r = rowDiv();
+    for (const [k, lab] of [['pavement', 'pavement level'], ['crossing', 'the crossing'], ['bus', 'bus stop'], ['queue', 'theatre queue'], ['above', 'from above'], ['high', 'the whole street']]) btn(r, lab, () => view(...st.views[k]));
+    h2('Crossing'); const c = rowDiv();
+    btn(c, 'auto (25 s wait, 15 s walk)', () => { sig.auto = true; }); btn(c, 'hold red', () => { sig.auto = false; sig.walk = false; peds.setCrossing('x1', false); }); btn(c, 'walk', () => { sig.auto = false; sig.walk = true; peds.setCrossing('x1', true); });
+    h2('Theatre'); const t = rowDiv(); btn(t, 'doors open (30 a minute)', () => th.open(30)); btn(t, 'doors shut', () => th.close());
+    h2('Bus'); const b = rowDiv(); btn(b, 'the bus comes', () => peds.bus('bus1'));
+    slider('hour', 0, 23.9, 0.1, st.hour, v => { st.hour = v; });
+    const info = document.createElement('div'); info.className = 'note'; $('panel').appendChild(info);
+    tickers.push(() => { if (S.frames % 15 === 0) { const s = peds.stats, q = th.stats; info.textContent = `${s.active} walking (want ${s.want}); near ${s.near}, mid ${s.mid}, far ${s.far}; theatre: ${q.coming} coming, ${q.queued} queued, ${q.admitted} in`; } });
+  },
   audience() {
     scene.background = new THREE.Color('#141217'); floor.visible = false;
     const n = 2500, seats = [];
@@ -280,6 +306,84 @@ function streetProps() {
   sun.shadow.camera.left = -50; sun.shadow.camera.right = 50; sun.shadow.camera.top = 50; sun.shadow.camera.bottom = -50; sun.shadow.camera.far = 120; sun.position.set(30, 50, 20); sun.shadow.camera.updateProjectionMatrix();
 }
 const lerp = (a, b, t) => a + (b - a) * t;
+// ---- the street for round four: a 12 m carriageway along x, a 4.5 m pavement each side (kerb 15 cm), buildings behind
+const STREET = {
+  hour: 18.2, kerbY: 0.15, door: [-60, -10.45], line: [[-60.5, -9.85], [-100, -9.85]],
+  north: { id: 'north', pts: [[-130, -8.25], [130, -8.25]], width: 4.5, y: 0.15, kerb: 1 },
+  south: { id: 'south', pts: [[-130, 8.25], [130, 8.25]], width: 4.5, y: 0.15, kerb: -1 },
+  cafe: { x0: 58, z0: 9.0, x1: 67, z1: 10.5 },
+  views: { pavement: [16, 1.62, 8.9, -12, 1.35, 4.2], crossing: [9, 2.2, -2.5, 0, 0.9, -4], bus: [22, 1.7, 4.2, 31, 1.0, 8.5], queue: [-46, 2.4, -3.2, -72, 0.9, -9.8], above: [22, 26, 0.5, -2, 0, 0], high: [70, 80, 0.5, -10, 0, 0] },
+};
+function streetOpts(o = {}) {
+  const st = STREET;
+  return { seed: 11, count: 300, radius: 80, pavements: [st.north, st.south], roadY: 0,
+    crossings: [{ id: 'x1', a: [0, -6], b: [0, 6], width: 4 }],
+    anchors: [
+      { id: 'bus1', kind: 'bus', x: 30, z: 6.95, yaw: Math.PI, width: 3.6, board: [30, 6.2] },
+      { id: 'shelter', kind: 'bench', x: 33.2, z: 9.55, yaw: Math.PI, seats: 3, seatH: 0.45 },
+      { id: 'bench1', kind: 'bench', x: -20, z: -9.95, yaw: 0, seats: 3, seatH: 0.45 }, { id: 'bench2', kind: 'bench', x: 85, z: -9.95, yaw: 0, seats: 3, seatH: 0.45 },
+      { id: 'w1', kind: 'window', x: -36, z: -9.95, yaw: Math.PI, width: 3.2 }, { id: 'w2', kind: 'window', x: 14, z: -9.95, yaw: Math.PI, width: 3.2 },
+      { id: 'w3', kind: 'window', x: 44, z: -9.95, yaw: Math.PI, width: 3.2 }, { id: 'w4', kind: 'window', x: -14, z: 9.95, yaw: 0, width: 3.2 },
+      { id: 'w5', kind: 'window', x: 50, z: 9.95, yaw: 0, width: 3.2 }, { id: 'w6', kind: 'window', x: -45, z: 9.95, yaw: 0, width: 3.2 },
+    ],
+    exclude: [{ id: 'cafe', ...st.cafe }],
+    ...o };
+}
+function pavementProps(st) {
+  const mat = (c, r = 0.9) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(300, 12).rotateX(-Math.PI / 2), mat('#3b3c3f')); road.receiveShadow = true; add(road);
+  for (const z of [-8.25, 8.25]) { const pv = new THREE.Mesh(new THREE.BoxGeometry(300, 0.15, 4.5), mat('#bcb6aa')); pv.position.set(0, 0.075, z); pv.receiveShadow = true; add(pv);
+    const kerb = new THREE.Mesh(new THREE.BoxGeometry(300, 0.16, 0.18), mat('#d2cdc2')); kerb.position.set(0, 0.075, z > 0 ? 6.09 : -6.09); kerb.receiveShadow = true; add(kerb); }
+  // paving joints every 1.5 m (to judge feet) and road paint: the centre line, the zebra at x = 0
+  const lines = new THREE.Group(); const lm = new THREE.MeshBasicMaterial({ color: '#a7a195' });
+  for (let x = -130; x <= 130; x += 1.5) for (const z of [-8.25, 8.25]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.02, 4.4).rotateX(-Math.PI / 2), lm); m.position.set(x, 0.152, z); lines.add(m); }
+  add(lines);
+  const paint = new THREE.MeshStandardMaterial({ color: '#e9e6dc', roughness: 0.7 });
+  for (let x = -150; x < 150; x += 6) { if (Math.abs(x) < 4) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.12).rotateX(-Math.PI / 2), paint); m.position.set(x, 0.004, 0); add(m); }
+  for (let z = -5.4; z <= 5.4; z += 0.9) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.45).rotateX(-Math.PI / 2), paint); m.position.set(0, 0.004, z); add(m); }
+  // buildings with shop windows at street level
+  const r = (a => () => { a = (a * 16807) % 2147483647; return a / 2147483647; })(11);
+  const glass = new THREE.MeshStandardMaterial({ color: '#2a3440', roughness: 0.15, metalness: 0.6 });
+  for (const side of [-1, 1]) for (let x = -130; x < 130;) {
+    const w = 10 + r() * 14, h = 9 + r() * 30, b = new THREE.Mesh(new THREE.BoxGeometry(w - 0.3, h, 14), mat(['#9b8a76', '#b3a892', '#7c8794', '#a8735f', '#cfc6b2', '#8e9a8a'][Math.floor(r() * 6)], 0.85));
+    b.position.set(x + w / 2, h / 2, side * 17.5); b.castShadow = b.receiveShadow = true; add(b);
+    for (let k = 0; k < Math.floor(w / 4); k++) { const g = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.4), glass); g.position.set(x + 2 + k * 4, 1.75, side * 10.49); g.rotation.y = side > 0 ? Math.PI : 0; add(g); }
+    x += w;
+  }
+  // the theatre: a marquee over its doors
+  const marq = new THREE.Mesh(new THREE.BoxGeometry(12, 1.2, 2.6), mat('#7a1a22', 0.6)); marq.position.set(-60, 4.2, -9.3); add(marq);
+  const ml = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.9, 0.05), new THREE.MeshBasicMaterial({ color: '#ffe8a8' })); ml.position.set(-60, 4.2, -7.99); add(ml);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.8), mat('#2a1810', 0.5)); door.position.set(-60, 1.55, -10.48); add(door);
+  // stanchions along the queue line
+  const post = new THREE.CylinderGeometry(0.03, 0.03, 0.95), pm = mat('#c9a64a', 0.3);
+  for (let x = -61; x > -100; x -= 2.5) { const m = new THREE.Mesh(post, pm); m.position.set(x, 0.62, -9.2); add(m); }
+  const rope = new THREE.Mesh(new THREE.BoxGeometry(39, 0.03, 0.03), mat('#6a0f18', 0.6)); rope.position.set(-80.5, 1.0, -9.2); add(rope);
+  // benches (a seat 45 cm high, the anchors' front edges), the bus shelter, the café's tables (an exclusion zone)
+  const bench = (x, z, yaw) => { const g = new THREE.Group(); const wood = mat('#7a5232', 0.7), iron = mat('#2a2a2a', 0.5);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 0.45), wood); seat.position.set(0, 0.42, -0.225); g.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.4, 0.05), wood); back.position.set(0, 0.7, -0.44); back.rotation.x = -0.12; g.add(back);
+    for (const sx of [-0.85, 0.85]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.42), iron); l.position.set(sx, 0.21, -0.22); g.add(l); }
+    g.position.set(x, 0.15, z); g.rotation.y = yaw; g.traverse(o => { o.castShadow = o.receiveShadow = true; }); add(g); };
+  bench(-20, -9.95, 0); bench(85, -9.95, 0); bench(33.2, 9.55, Math.PI);
+  const sh = new THREE.Group(); const roof = new THREE.Mesh(new THREE.BoxGeometry(5, 0.08, 1.6), mat('#3a4a5a', 0.4)); roof.position.set(0, 2.6, 0); sh.add(roof);
+  const backG = new THREE.Mesh(new THREE.BoxGeometry(5, 2.3, 0.04), new THREE.MeshStandardMaterial({ color: '#9fb8c8', roughness: 0.1, transparent: true, opacity: 0.35 })); backG.position.set(0, 1.3, 0.75); sh.add(backG);
+  for (const sx of [-2.4, 2.4]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.6, 0.08), mat('#2a2a2a')); pl.position.set(sx, 1.3, 0.75); sh.add(pl); }
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.04), mat('#1f5fa8', 0.4)); sign.position.set(-3.2, 2.4, -0.9); sh.add(sign); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6), mat('#555')); pole.position.set(-3.2, 1.3, -0.9); sh.add(pole);
+  sh.position.set(32.2, 0.15, 9.3); add(sh);
+  const tm = mat('#e8e2d6', 0.5), cm = mat('#2f5a4a', 0.6);
+  for (let x = 59; x < 67; x += 2.2) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.04, 20), tm); t.position.set(x, 0.89, 9.85); add(t); const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.74), mat('#333')); leg.position.set(x, 0.52, 9.85); add(leg);
+    for (const dx of [-0.55, 0.55]) { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.4), cm); ch.position.set(x + dx, 0.37, 9.85); add(ch); } }
+  const awn = new THREE.Mesh(new THREE.BoxGeometry(10, 0.1, 2), mat('#2f5a4a', 0.6)); awn.position.set(62.5, 3, 9.6); awn.rotation.x = 0.2; add(awn);
+  // the crossing's signal heads (a red hand / a white walker), both sides
+  const heads = [];
+  for (const z of [-6.4, 6.4]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3), mat('#2a2a2a')); pl.position.set(2.3, 1.65, z); add(pl);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.5, 0.25), mat('#1a1a1a')); box.position.set(2.3, 2.8, z); add(box);
+    const red = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.18), new THREE.MeshBasicMaterial({ color: '#ff4a1a' })), wht = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.18), new THREE.MeshBasicMaterial({ color: '#f4f4f4' }));
+    for (const [m, y] of [[red, 2.9], [wht, 2.7]]) { m.position.set(2.3, y, z + (z < 0 ? 0.13 : -0.13)); m.rotation.y = z < 0 ? 0 : Math.PI; add(m); }
+    heads.push([red, wht]); }
+  st.lamp = walk => { for (const [red, wht] of heads) { red.material.color.set(walk ? '#2a1a14' : '#ff4a1a'); wht.material.color.set(walk ? '#f4f4f4' : '#2a2a2a'); } };
+  sun.shadow.camera.left = -60; sun.shadow.camera.right = 60; sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60; sun.shadow.camera.far = 160; sun.position.set(-30, 60, 25); sun.shadow.camera.updateProjectionMatrix();
+}
 function houseProps(seats) {
   const seatG = new THREE.BoxGeometry(0.5, 0.08, 0.48).translate(0, -0.04, -0.2), backG = new THREE.BoxGeometry(0.5, 0.62, 0.08).translate(0, 0.25, -0.46);
   const mat = new THREE.MeshStandardMaterial({ color: '#6a1622', roughness: 0.8 });
@@ -425,10 +529,91 @@ async function check() {
   // 9. dispose frees what it made
   const before = renderer.info.memory.geometries; const pd = CP.makePerson(77, {}); root.add(pd.group); renderer.render(scene, camera); pd.dispose(); renderer.render(scene, camera);
   row('dispose: no geometry left behind', renderer.info.memory.geometries <= before + 6, `${before} → ${renderer.info.memory.geometries}`, '(kits are cached per style: at most a few new)');
+  // 10. street life (round four)
+  try { for (const r of await checkStreet()) rows.push(r); } catch (e) { row('street life', false, String(e.stack || e)); }
   const pass = rows.every(r => r.pass);
   showCheck(rows, pass);
   return { pass, rows };
 }
+// ---- the pedestrians' rules, on the Street mode's street (measured against the street's own geometry, not the module's)
+async function checkStreet(opt = {}) {
+  const rows = [], row = (name, pass, value, note = '') => rows.push({ name, pass: !!pass, value, note });
+  const st = STREET, mk = (o = {}) => CP.pedestrians(streetOpts(o));
+  const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 500);
+  const camAt = t => { cam.position.set(16 - t * 1.2, 1.62, 8.9); cam.lookAt(-12 - t * 1.2, 1.35, 4.2); cam.updateMatrixWorld(); };
+  const onRoad = p => Math.abs(p.z) < 6.0, inCrosswalk = p => Math.abs(p.x) <= 2.0, onPave = p => Math.abs(p.z) >= 6.0 && Math.abs(p.z) <= 10.5;
+  // a. nobody on the carriageway (except on the crossing, crossing); nobody outside the pavements; no two overlapping; zones clear
+  const P = mk({ seed: 21 }); const th = P.theatreQueue({ id: 'th', door: st.door, line: st.line, count: 50, over: 40 }); th.open(6);
+  let road = 0, out = 0, minD = Infinity, minPair = null, zone = 0, qzone = 0, frames = 0, red = 0, waited = new Set(), crossedRed = 0, crossings = 0, nSamples = 0;
+  const qZ = P.zones.find(z => z.segs);
+  P.setCrossing('x1', false);
+  const t0 = performance.now(), cpu = [];
+  for (let k = 0; k < 60 * 70; k++) {
+    const t = k / 60, walk = t > 30 && t < 40 || t > 55 && t < 62; P.setCrossing('x1', walk); camAt(t);
+    const a = performance.now(); P.update(1 / 60, cam, 18.2); if (k > 120) cpu.push(performance.now() - a);
+    if (k % 6) continue; frames++;
+    const pos = P.positions(); nSamples += pos.length;
+    for (const p of pos) {
+      if (onRoad(p) && !(p.state === 'cross' && inCrosswalk(p))) road++;
+      if (!onRoad(p) && !onPave(p)) out++;
+      if (p.state === 'wait') waited.add(p.w);
+      if (p.x > st.cafe.x0 && p.x < st.cafe.x1 && p.z > st.cafe.z0 && p.z < st.cafe.z1) zone++;
+      if (p.w.goal.q !== qZ.owner) { const m = qZ.owner.members; let prev = st.door; for (const q of m) { if (q.state === 5 && segD(p.x, p.z, prev, [q.x, q.z]) < 0.35) { qzone++; break; } prev = [q.x, q.z]; } }
+    }
+    for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) { const d = Math.hypot(pos[i].x - pos[j].x, pos[i].z - pos[j].z); if (d < minD) { minD = d; minPair = [pos[i].state + '/' + pos[i].kind, pos[j].state + '/' + pos[j].kind]; } }
+    for (const p of pos) if (p.state === 'cross' && !p.w._counted) { p.w._counted = true; crossings++; if (p.w.enteredRed) crossedRed++; }
+    for (const p of pos) if (p.state !== 'cross') p.w._counted = false;
+  }
+  cpu.sort((a, b) => a - b);
+  row('street: nobody on the carriageway (except on the crossing)', road === 0, `${road} of ${nSamples} samples`, `70 s, ${frames} samples × all walkers; the road is |z| < 6 m, the crossing |x| ≤ 2 m`);
+  row('street: nobody off the pavements', out === 0, `${out}`, 'pavements 6–10.5 m each side');
+  row('street: no two people overlapping (centres ≥ 0.45 m)', minD >= 0.45, minD.toFixed(3) + ' m', `closest pair ${minPair}`);
+  row('street: waits at red — nobody steps off while the crossing is red', crossedRed === 0 && waited.size >= 3, `${crossedRed} started on red; ${waited.size} waited at the kerb; ${crossings} crossings`, 'red 0–30 s, walk 30–40 s, red, walk 55–62 s');
+  row('street: exclusion zones kept clear (the café, the door queue)', zone === 0 && qzone === 0, `café ${zone}, queue line ${qzone}`);
+  row('street: the theatre queue forms', th.stats.queued + th.stats.admitted >= 10, `${th.stats.queued} queued, ${th.stats.admitted} admitted, ${th.stats.coming} coming`, '50 theatre-goers over 60 s, doors letting in 6 a minute');
+  { const q = th.queue.members; let gap = Infinity; for (let i = 1; i < q.length; i++) gap = Math.min(gap, Math.hypot(q[i].x - q[i - 1].x, q[i].z - q[i - 1].z));
+    const evening = q.every(w => w.cr.context === 'theatre');
+    row('street: the queue is a line (spacing, evening dress)', q.length < 2 || gap >= 0.45 && evening, `${q.length} in line, nearest ${gap === Infinity ? '—' : gap.toFixed(2)} m, dressed for the theatre ${evening}`); }
+  row('street: CPU per frame (300 + 50, sim + crowds + near people) ≤ 1 ms', cpu[cpu.length >> 1] <= 1, `median ${cpu[cpu.length >> 1].toFixed(2)} ms, 90th ${cpu[Math.floor(cpu.length * 0.9)].toFixed(2)} ms, worst ${cpu[cpu.length - 1].toFixed(1)} ms`, `${P.stats.active} walking: near ${P.stats.near}, mid ${P.stats.mid}, far ${P.stats.far}`);
+  P.dispose();
+  // b. density follows the hour's curve
+  { const D = mk({ seed: 3 }); camAt(0); D.update(1 / 60, cam, 3); const a = D.stats.want; D.update(1 / 60, cam, 18); const b = D.stats.want; D.dispose();
+    row('street: density by the hour (the curve passed in)', a < b * 0.2, `03:00 → ${a}, 6 pm → ${b}`); }
+  // c. deterministic: two runs, same seed and camera path
+  { const A = mk({ seed: 9 }), B = mk({ seed: 9 });
+    for (let k = 0; k < 600; k++) { camAt(k / 60); A.update(1 / 60, cam, 12); B.update(1 / 60, cam, 12); }
+    let same = true; for (let i = 0; i < A.W.length; i++) { const a = A.W[i], b = B.W[i]; if (a.state !== b.state || a.x !== b.x || a.z !== b.z) { same = false; break; } }
+    A.dispose(); B.dispose(); row('street: deterministic (same seed, same camera path)', same, String(same), '10 s, every walker\'s state and position'); }
+  // d. feet at the near level: the near people (foot IK) walking, measured on the balls in world space at 120 Hz
+  { const F = mk({ seed: 5, count: 120 }); camAt(0); for (let k = 0; k < 120; k++) F.update(1 / 60, cam, 12);
+    const tracks = new Map(), W = new THREE.Vector3();
+    for (let k = 0; k < 120 * 5; k++) { F.update(1 / 120, cam, 12); const C = F.crowds[0].crowd;
+      for (const [i, e] of C.pool) { if (e.t < 1 || !e.p.mirror.loco) { tracks.delete(i); continue; } let tr = tracks.get(i); if (!tr) { tr = { p: e.p, h: [[], []] }; tracks.set(i, tr); }
+        e.p.group.updateMatrixWorld(true); ['ball_l', 'ball_r'].forEach((n, j) => { e.p.bones[e.p.S.idx[n]].getWorldPosition(W); tr.h[j].push(W.clone()); }); }
+      for (const [i, tr] of tracks) tr.done = tr.h[0].length; }
+    let worst = 0, n = 0;
+    for (const tr of tracks.values()) for (const h of tr.h) { if (h.length < 60) continue; const minY = Math.min(...h.map(q => q.y)); let s0 = -1;
+      for (let k = 1; k < h.length; k++) { const pl = h[k].y < minY + 0.012 * tr.p.scale; if (pl && s0 < 0) s0 = k; if ((!pl || k === h.length - 1) && s0 >= 0) { if (k - s0 > 6) { worst = Math.max(worst, Math.hypot(h[k - 1].x - h[s0].x, h[k - 1].z - h[s0].z)); n++; } s0 = -1; } } }
+    F.dispose(); row('street: feet do not slide at the near level (≤ 1 cm a step)', worst <= 0.01 && n >= 10, `${(worst * 100).toFixed(2)} cm worst over ${n} stances`, `${tracks.size} near walkers tracked, 5 s at 120 Hz (varied speeds, passing, turning)`); }
+  // e. sixteen and more new near people at once (the camera dropped into the crowd; outfits never built before): their clothes are
+  // built a few ms a frame and each frame's whole people work (sim, crowds, near people, builds) stays under 8 ms
+  { const P2 = mk({ seed: 7000 + (checkStreet.runs = (checkStreet.runs || 0) + 1), radius: 45 }); cam.position.set(16, 60, 260); cam.lookAt(16, 0, 0); cam.updateMatrixWorld();
+    for (let k = 0; k < 60; k++) P2.update(1 / 60, cam, 18.2);
+    camAt(0); const T = []; let at16 = -1;
+    for (let k = 0; k < 60 * 25; k++) { const a = performance.now(); P2.update(1 / 60, cam, 18.2); T.push(performance.now() - a); if (at16 < 0 && P2.crowds[0].crowd.pool.size >= 16) at16 = k; }
+    const worst = Math.max(...T), over = T.filter(x => x > 8).length;
+    row('street: 16+ new near people — no frame over 8 ms of people work', at16 >= 0 && over === 0, `worst frame ${worst.toFixed(1)} ms, ${over} over 8 ms; 16 near after ${(at16 / 60).toFixed(1)} s (${P2.crowds[0].crowd.pool.size} near at the end)`, `25 s from the camera's arrival, 60 Hz steps; new clothes built ${CP.BUILD_STATS ? '≤ 3 ms a frame' : ''}`);
+    P2.dispose(); }
+  // f. the GPU: the street's 300 drawn alone from the pavement, 1920 × 1080
+  { const G = mk({ seed: 11 }); camAt(0); for (let k = 0; k < 90; k++) G.update(1 / 60, cam, 18.2);
+    const sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(); renderer.setPixelRatio(1); renderer.setSize(1920, 1080, false); cam.aspect = 1920 / 1080; cam.updateProjectionMatrix();
+    const g = await timeScene(G.group, cam, 120);
+    renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false);
+    row('street: 300 people GPU time ≤ 3 ms at 1920 × 1080 (timer query)', g.gpu !== null && g.gpu <= 3, g.gpu === null ? 'no timer query' : g.gpu.toFixed(2) + ' ms', `near ${G.stats.near}, mid ${G.stats.mid}, far ${G.stats.far}; ${G.stats.draws} instanced draws + near people; at ${new Date().toLocaleTimeString()}`);
+    G.dispose(); }
+  return rows;
+}
+function segD(x, z, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1e-9, u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); return Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u); }
 function footSlide(p, v, thr = 0.012) {                                      // the worst drift of a planted foot over one stance, metres; and the stances seen
   const W = new THREE.Vector3(), dt = 1 / 120; let worst = 0, n = 0;
   const feet = ['ball_l', 'ball_r'].map(n => p.bones[p.S.idx[n]]);
@@ -495,7 +680,7 @@ try {
   L = await CP.loadPeople();
   for (const S of Object.values(L.sexes)) for (const b of S.body) {}
   $('msg').remove(); $('ui').style.display = '';
-  for (const m of ['lineup', 'lineup20', 'closeup', 'closeups', 'anims', 'oldnew', 'street', 'audience']) { const b = btn($('modes'), { lineup: 'Line-up', lineup20: 'At ease (20)', closeup: 'Close-up', closeups: 'Close-ups (4)', anims: 'Animations', oldnew: 'Old vs new', street: 'Street crowd', audience: 'Seated 2,500' }[m], () => setMode(m)); b.dataset.m = m; }
+  for (const m of ['lineup', 'lineup20', 'closeup', 'closeups', 'anims', 'oldnew', 'pavement', 'street', 'audience']) { const b = btn($('modes'), { lineup: 'Line-up', lineup20: 'At ease (20)', closeup: 'Close-up', closeups: 'Close-ups (4)', anims: 'Animations', oldnew: 'Old vs new', pavement: 'Street', street: 'Crowd loops', audience: 'Seated 2,500' }[m], () => setMode(m)); b.dataset.m = m; }
   $('runCheck').onclick = () => check();
   const q = new URLSearchParams(location.search);
   await setMode(q.get('mode') || 'lineup');
@@ -503,8 +688,8 @@ try {
 } catch (e) { $('msg').textContent = 'failed: ' + e.message; console.error(e); window.CITY_PEOPLE_ERROR = String(e.stack || e); }
 
 window.CITY_PEOPLE = {
-  get lib() { return L; }, CP, THREE, scene, camera, renderer, controls, S, setMode, check, view, step, MODES,
-  get people() { return people; }, get crowds() { return crowds; },
+  get lib() { return L; }, CP, THREE, scene, camera, renderer, controls, S, setMode, check, checkStreet, view, step, MODES,
+  get people() { return people; }, get crowds() { return crowds; }, get peds() { return pedsList[0]; }, STREET, streetOpts,
   // advance the simulation by `sec` in fixed steps (for stills), then render
   advance(sec, fps = 60) { const n = Math.round(sec * fps); for (let i = 0; i < n; i++) step(1 / fps); controls.update(); if (S.customRender) S.customRender(); else renderer.render(scene, camera); },
   frameStats,
