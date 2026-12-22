@@ -3659,7 +3659,9 @@ include the place a failure would show — the corridor behind the house, not on
 - **`getImageData` on a GPU canvas waits for everything the GPU has queued.** A 512 px grey wear map read back during the Van
   Wezel's load took 2.4 s in one task (the GPU was busy with uploads and links); the fur's height map 1.8 s. A canvas that is read
   back is made `getContext('2d', { willReadFrequently: true })` (a CPU canvas: no wait). Its strokes are then drawn on the CPU —
-  the fur still costs ~1 s to draw; it is deterministic and could be a file.
+  the fur still costs ~1 s to draw; it is deterministic and could be a file. **But not a canvas whose numbers set a look:** the
+  Van Wezel ceiling's 16 px colour sample on a CPU canvas averaged its map differently and the hall's upper ceiling band went
+  dark. Compare pictures before and after any such change.
 - **A customProgramCacheKey patch makes `compileAsync` before the patch useless.** The worklights' 1 Hz scan appends
   `|worklight` to every lit material's key; a module that compileAsyncs its group and then adds it to the scene has its programs
   linked again at the first draw (front of house: 3.4 s on Broadway). Add it hidden, run `t2Warm()` (patch, perfWarm, textures),

@@ -160,7 +160,7 @@ Chromes drawing at up to 165 frames a second on the same GPU). What is the page'
 
 `.claude/progress-shots/today/` of the main checkout: `load-before-*.png` / `load-after-*.png` (the first view, house 1, Theatre 2,
 the lobby; the Van Wezel side's arrival, its hall, Carol Morsani's seats), side by side in `load-compare-mt.png` and
-`load-compare-vw.png`; the 2048 px scan test in `load-scan-compare-closeup.png`. The pairs match but for two: the first view's
-worklight pattern on the ceiling (it moves with time), and the Van Wezel hall's upper ceiling band, bright before and dark
-after. The one change that touched that ceiling (its colour sample read from a CPU canvas) was taken back out on suspicion; the
-hall was NOT photographed again after that, so whether the band was that or the house lights' state is not established.
+`load-compare-vw.png`; the 2048 px scan test in `load-scan-compare-closeup.png`. The pairs match but for the first view's
+worklight pattern on the ceiling (it moves with time). The first "after" of the Van Wezel hall had its upper ceiling band dark
+where it was bright: the ceiling's colour sample had been moved to a CPU canvas, which averages the map differently. Taken back
+out, the hall again matches the before picture (mean difference 0.01; `load-after2-vw-*.png`).
