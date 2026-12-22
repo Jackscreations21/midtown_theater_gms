@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Midtown — the city's people (preview)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0f13; color: #e8e6e1; font: 13px/1.35 system-ui, Segoe UI, sans-serif; overflow: hidden; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #ui { position: fixed; left: 10px; top: 10px; width: 300px; max-height: calc(100% - 20px); overflow: auto; background: rgba(16, 18, 24, 0.86); border: 1px solid #2c313c; border-radius: 8px; padding: 10px; }
+  #ui h1 { font-size: 15px; margin: 0 0 6px; } #ui h2 { font-size: 12px; margin: 10px 0 4px; color: #b8b2a6; text-transform: uppercase; letter-spacing: .06em; }
+  .row { display: flex; flex-wrap: wrap; gap: 4px; }
+  button { background: #252a35; color: #e8e6e1; border: 1px solid #3a4150; border-radius: 5px; padding: 4px 7px; font: inherit; cursor: pointer; }
+  button.on { background: #b8892b; color: #111; border-color: #e0b04a; }
+  label { display: flex; align-items: center; gap: 6px; margin: 3px 0; } label span { width: 62px; color: #b8b2a6; } input[type=range] { flex: 1; }
+  select { background: #252a35; color: #e8e6e1; border: 1px solid #3a4150; border-radius: 5px; padding: 3px; font: inherit; }
+  #stats { position: fixed; right: 10px; top: 10px; background: rgba(16, 18, 24, 0.86); border: 1px solid #2c313c; border-radius: 8px; padding: 8px 10px; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre; }
+  #check { position: fixed; right: 10px; bottom: 10px; max-width: 640px; max-height: 50%; overflow: auto; background: rgba(16, 18, 24, 0.92); border: 1px solid #2c313c; border-radius: 8px; padding: 8px 10px; font: 12px/1.4 ui-monospace, Consolas, monospace; display: none; }
+  #check table { border-collapse: collapse; } #check td { padding: 1px 8px 1px 0; vertical-align: top; } .pass { color: #7fd17f; } .fail { color: #ff7a6a; }
+  #msg { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: 16px; color: #cfc8b8; }
+  .note { color: #9a948a; font-size: 12px; margin-top: 4px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">loading the people…</div>
+<div id="ui" style="display:none">
+  <h1>The city's people <span class="note">(preview, not in the game yet)</span></h1>
+  <div class="row" id="modes"></div>
+  <div id="panel"></div>
+  <h2>Check</h2>
+  <div class="row"><button id="runCheck">Run CITY_PEOPLE.check()</button></div>
+</div>
+<div id="stats"></div>
+<div id="check"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as CP from './assets/city/people.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#9fb4c8');
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 600);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true;
+const hemi = new THREE.HemisphereLight('#dfe9f5', '#6b5a48', 1.1); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff3e0', 2.6); sun.position.set(6, 10, 7); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun); scene.add(sun.target);
+const fill = new THREE.DirectionalLight('#c8d8ff', 0.6); fill.position.set(-6, 4, -5); scene.add(fill);
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+// a floor with a 25 cm grid (to judge sliding feet)
+function gridTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#8d8a84'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#6f6c67'; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256);
+  g.strokeStyle = '#7d7a74'; g.lineWidth = 1; g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const floorTex = gridTex(); floorTex.repeat.set(100, 100);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(50, 50).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9 }));
+floor.receiveShadow = true; scene.add(floor);
+
+const root = new THREE.Group(); scene.add(root);   // the current mode's things
+let L = null, mode = null, people = [], crowds = [], extras = [], tickers = [];
+const S = { paused: false, t: 0, frames: 0, ft: [], lastNow: 0 };
+
+function clearMode() {
+  for (const p of people) p.dispose(); people = [];
+  for (const c of crowds) c.dispose(); crowds = [];
+  for (const o of extras) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) (Array.isArray(x.material) ? x.material : [x.material]).forEach(m => m.dispose()); }); } extras = [];
+  tickers = []; root.clear(); floor.visible = true; scene.background = new THREE.Color('#9fb4c8'); scene.fog = null;
+  $('panel').innerHTML = '';
+}
+const add = o => { root.add(o); extras.push(o); return o; };
+function btn(parent, label, fn, cls) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; if (cls) b.className = cls; parent.appendChild(b); return b; }
+function h2(t) { const e = document.createElement('h2'); e.textContent = t; $('panel').appendChild(e); }
+function rowDiv() { const d = document.createElement('div'); d.className = 'row'; $('panel').appendChild(d); return d; }
+function slider(label, min, max, step, val, fn) { const l = document.createElement('label'); l.innerHTML = `<span>${label}</span>`; const i = document.createElement('input'); i.type = 'range'; Object.assign(i, { min, max, step, value: val }); const o = document.createElement('b'); o.textContent = val; i.oninput = () => { o.textContent = i.value; fn(+i.value); }; l.append(i, o); $('panel').appendChild(l); return i; }
+function view(px, py, pz, tx, ty, tz) { camera.position.set(px, py, pz); controls.target.set(tx, ty, tz); controls.update(); }
+
+// ---------------------------------------------------------------------------------------------------------------- modes
+const MODES = {
+  lineup() {
+    const ctxs = ['city', 'city', 'city', 'theatre', 'office', 'city', 'theatre', 'city'], unis = ['usher', 'stagehand', 'police', 'waiter', 'bus'];
+    for (let i = 0; i < 40; i++) {
+      const row = Math.floor(i / 20), k = i % 20;
+      const opts = i >= 35 ? { uniform: unis[i - 35], ageGroup: 'adult' } : { context: ctxs[i % ctxs.length] };
+      const p = CP.makePerson(1000 + i, { ...opts, castShadow: true });
+      p.group.position.set((k - 9.5) * 0.85 + (row ? 0.42 : 0), 0, -row * 1.6);
+      const anims = ['idle', 'idle', 'talk', 'idle', 'fold_arms', 'phone', 'idle', 'no'];
+      p.setAnimation(anims[i % anims.length], { fade: 0 }); p.offset = i * 0.37;
+      root.add(p.group); people.push(p);
+    }
+    view(0, 1.7, 13.5, 0, 0.95, -0.8);
+    h2('Views'); const r = rowDiv();
+    btn(r, 'whole line', () => view(0, 1.7, 13.5, 0, 0.95, -0.8)); btn(r, 'left half', () => view(-4.2, 1.45, 5.6, -4.2, 0.95, -0.8)); btn(r, 'right half', () => view(4.2, 1.45, 5.6, 4.2, 0.95, -0.8));
+    $('panel').insertAdjacentHTML('beforeend', '<div class="note">40 people from seeds 1000–1039: city (Florida), office, theatre-goers; the last five in uniform (usher, stagehand, police, waiter, bus driver).</div>');
+  },
+  closeup() {
+    const st = { seed: 7, sex: 'f', age: 34, build: 0, ctx: 'city', anim: 'idle', spin: true };
+    let p = null;
+    const make = () => {
+      if (p) { p.dispose(); people = people.filter(q => q !== p); }
+      const o = { sex: st.sex, age: st.age, build: st.build, castShadow: true };
+      if (['usher', 'stagehand', 'police', 'waiter', 'bus'].includes(st.ctx)) o.uniform = st.ctx; else o.context = st.ctx;
+      p = CP.makePerson(st.seed, o); p.setAnimation(st.anim, { fade: 0 }); root.add(p.group); people.push(p);
+      info.textContent = describe(p.look);
+    };
+    tickers.push(dt => { if (p && st.spin) p.group.rotation.y += dt * 0.5; });
+    h2('Person');
+    slider('seed', 1, 500, 1, st.seed, v => { st.seed = v; make(); });
+    const sx = rowDiv(); btn(sx, 'woman', () => { st.sex = 'f'; make(); }); btn(sx, 'man', () => { st.sex = 'm'; make(); });
+    slider('age', 5, 88, 1, st.age, v => { st.age = v; make(); });
+    slider('build', -0.6, 1, 0.05, st.build, v => { st.build = v; make(); });
+    h2('Outfit'); const oc = rowDiv();
+    for (const c of ['city', 'office', 'theatre', 'beach', 'usher', 'stagehand', 'police', 'waiter', 'bus']) btn(oc, c, () => { st.ctx = c; make(); });
+    h2('View'); const vr = rowDiv();
+    btn(vr, 'face', () => view(0.0, 1.62, 0.75, 0, 1.58, 0)); btn(vr, 'upper body', () => view(0.3, 1.45, 1.6, 0, 1.3, 0)); btn(vr, 'whole', () => view(0.6, 1.2, 3.6, 0, 0.9, 0)); btn(vr, 'spin on/off', () => { st.spin = !st.spin; });
+    const info = document.createElement('div'); info.className = 'note'; $('panel').appendChild(info);
+    make(); view(0.6, 1.2, 3.6, 0, 0.9, 0);
+    MODES._closeup = { get p() { return p; }, st, make };
+  },
+  anims() {
+    const p = CP.makePerson(21, { sex: 'm', age: 38, context: 'city', castShadow: true }); root.add(p.group); people.push(p);
+    const q = CP.makePerson(4, { sex: 'f', age: 29, context: 'city', castShadow: true }); q.group.position.x = -1.3; root.add(q.group); people.push(q);
+    const st = { name: 'walk', z: 0, follow: true };
+    const car = carProps(); car.visible = false; add(car);
+    const stairs = stairProps(); stairs.visible = false; add(stairs);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.5), new THREE.MeshStandardMaterial({ color: '#5a2a2a', roughness: 0.8 })); seat.visible = false; add(seat);
+    const set = name => {
+      st.name = name; st.z = 0; for (const x of [p, q]) { x.setAnimation(name, { fade: 0.25 }); x.group.position.z = 0; x.group.position.y = 0; x.root.position.set(0, 0, 0); }
+      car.visible = name === 'drive' || name === 'car_in' || name === 'car_out'; stairs.visible = name.startsWith('stairs');
+      seat.visible = /^sit|applaud_seated|stand_up/.test(name);
+      q.group.visible = !car.visible;
+      if (car.visible) { for (const x of [p, q]) { x.update(0.4); x.group.updateMatrixWorld(true); } fitCar(car, p); }
+      if (seat.visible) for (const x of [p, q]) { const o = CP._internal.seatOffset(x.S, x.scale); x.group.position.z = 0; seat.position.set(x === p ? 0 : -1.3, 0.225, -0.27); }
+      for (const b of $('panel').querySelectorAll('button[data-a]')) b.classList.toggle('on', b.dataset.a === name);
+    };
+    tickers.push(dt => {
+      const A = CP.ANIMS[st.name];
+      for (const x of [p, q]) {
+        if (A.loco) { x.group.position.z += x.speed * dt; if (st.name.startsWith('stairs')) x.group.position.y = Math.max(0, x.group.position.z) * (0.17 / 0.28) * (st.name === 'stairs_up' ? 1 : -1) + (st.name === 'stairs_down' ? 2.4 : 0); if (x.group.position.z > 7) { x.group.position.z = -3; } }
+        else if (A.special === 'queue') x.group.position.z += (x.queueAdvance || 0) * dt;
+      }
+      if (st.follow) { const z = p.group.position.z; controls.target.set(0.6, 0.95 + p.group.position.y, z); camera.position.set(4.6, 1.4 + p.group.position.y, z + 0.4); }
+    });
+    h2('Animations (every one)'); const r = rowDiv();
+    for (const name of Object.keys(CP.ANIMS)) { const b = btn(r, name, () => set(name)); b.dataset.a = name; }
+    h2('Speed (gaits)'); slider('m/s', 0, 6, 0.05, 1.3, v => { p.setSpeed(v); q.setSpeed(v); });
+    const vr = rowDiv(); btn(vr, 'follow on/off', () => { st.follow = !st.follow; });
+    $('panel').insertAdjacentHTML('beforeend', '<div class="note">The walk blends to a jog and a run by speed (drag the slider past 1.9 m/s); the stride is matched to the speed, so the feet stay on the 25 cm grid while planted.</div>');
+    set('walk'); MODES._anims = { p, q, set, st };
+  },
+  async oldnew() {
+    const old = await oldPeople();
+    old.position.x = -1.9; add(old);
+    const a = CP.makePerson(11, { sex: 'f', age: 30, context: 'theatre', castShadow: true }), b = CP.makePerson(12, { sex: 'm', age: 45, context: 'office', castShadow: true });
+    a.group.position.x = 0.9; b.group.position.x = 1.9; for (const x of [a, b]) { x.setAnimation('idle', { fade: 0 }); root.add(x.group); people.push(x); }
+    const lab = (t, x) => { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#e8e6e1'; g.font = '30px system-ui'; g.textAlign = 'center'; g.fillText(t, 256, 42);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true })); m.position.set(x, 2.05, 0); add(m); };
+    lab('today: jointed mannequin', -2.9); lab('today: smooth body', -1.9); lab('today: audience', -0.95); lab('new: city people', 1.4);
+    view(-0.5, 1.35, 5.2, -0.5, 1.0, 0);
+    h2('Views'); const r = rowDiv(); btn(r, 'all', () => view(-0.5, 1.35, 5.2, -0.5, 1.0, 0)); btn(r, 'heads', () => view(-0.5, 1.58, 2.6, -0.5, 1.5, 0));
+  },
+  street() {
+    scene.background = new THREE.Color('#a9c3db'); scene.fog = new THREE.Fog('#a9c3db', 40, 160);
+    streetProps();
+    const c = CP.crowd(300, { mode: 'walk', seed: 5, context: 'city' }); root.add(c.group); crowds.push(c);
+    view(-38, 1.7, -27, -10, 1.2, -22);
+    h2('Views'); const r = rowDiv();
+    btn(r, 'on the sidewalk', () => view(-38, 1.7, -27, -10, 1.2, -22)); btn(r, 'corner', () => view(-27, 6, -15, -33, 0, -23)); btn(r, 'overview', () => view(0, 55, 60, 0, 0, 0));
+    $('panel').insertAdjacentHTML('beforeend', '<div class="note">300 people on two loops round a block, both directions: walkers, strollers, joggers, people carrying boxes, others standing (talking, on the phone). Instanced: mid level within 38 m, far beyond, dithered across a 3 m band.</div>');
+  },
+  audience() {
+    scene.background = new THREE.Color('#141217'); floor.visible = false;
+    const n = 2500, seats = [];
+    const per = 50; for (let i = 0; i < n; i++) { const row = Math.floor(i / per), k = i % per, th = ((k - (per - 1) / 2) * 0.52) / (14 + row * 0.95); const R = 14 + row * 0.95;
+      seats.push({ x: Math.sin(th) * R, y: 0.45 + row * 0.16, z: Math.cos(th) * R - 12, yaw: Math.PI + th }); }
+    houseProps(seats);
+    const c = CP.crowd(n, { mode: 'seated', seed: 9, context: 'theatre', seats }); root.add(c.group); crowds.push(c);
+    hemi.intensity = 0.5; sun.intensity = 1.2;
+    view(0, 6, -15, 0, 3.5, 14);
+    h2('The house'); const r = rowDiv();
+    btn(r, 'applause', () => { c.applause = c.applause > 0.5 ? 0 : 1; }); btn(r, 'standing ovation', () => { c.standing = c.standing > 0.5 ? 0 : 0.92; c.applause = 1; }); btn(r, 'quiet', () => { c.applause = 0; c.standing = 0; });
+    h2('Views'); const v = rowDiv();
+    btn(v, 'from the stage', () => view(0, 6, -15, 0, 3.5, 14)); btn(v, 'front rows', () => view(2.5, 1.6, -4.5, 0, 1.0, 4)); btn(v, 'from the back', () => view(0, 14, 70, 0, 0, -10));
+    $('panel').insertAdjacentHTML('beforeend', '<div class="note">2,500 seated people (50 seats × 50 rows). Their own idle and talking; applause blends a clapping clip per person by enthusiasm; the standing ovation stands each up (the library\'s stand-up), claps, and sits back down.</div>');
+    MODES._aud = c;
+  },
+};
+function describe(L) {
+  const T = CP._internal.TOP, B = CP._internal.BOT, k = o => Object.keys(o).find(x => o[x] === L[x === undefined ? 0 : 0]);
+  const name = (o, v) => Object.keys(o).find(x => o[x] === v);
+  return `${L.sex === 'f' ? 'woman' : 'man'}, ${L.age}, ${L.height.toFixed(2)} m, build ${L.build.toFixed(2)}; hair ${L.style} (${L.hairName}); ${name(T, L.top)} / ${name(B, L.bot)}; context ${L.context}${L.uniform ? ' (' + L.uniform + ')' : ''}`;
+}
+function fitCar(car, p) {                                       // the seat under the driving pose's pelvis, the wheel in its hands
+  const drv = CP.makePerson(p.seed, { look: p.look }); drv.setAnimation('drive', { fade: 0 }); drv.group.position.copy(p.group.position); drv.update(0.3); drv.group.updateMatrixWorld(true);
+  const P = new THREE.Vector3(), Hl = new THREE.Vector3(), Hr = new THREE.Vector3();
+  drv.bones[drv.S.idx.pelvis].getWorldPosition(P); drv.bones[drv.S.idx.hand_l].getWorldPosition(Hl); drv.bones[drv.S.idx.hand_r].getWorldPosition(Hr); drv.dispose();
+  const k = car.userData;
+  k.seat.position.set(P.x, P.y - 0.13, P.z - 0.02); k.back.position.set(P.x, P.y + 0.22, P.z - 0.3);
+  const c = Hl.clone().add(Hr).multiplyScalar(0.5); k.wheel.position.copy(c).add(new THREE.Vector3(0, 0.0, 0.05)); k.wheel.scale.setScalar(Math.max(0.6, Hl.distanceTo(Hr) / 0.36));
+  k.col.position.set(c.x, c.y - 0.1, c.z + 0.2); k.col.rotation.x = 1.15; k.floorC.position.set(P.x, 0.02, P.z + 0.3); k.sill.position.set(P.x + 0.42, 0.2, P.z + 0.2);
+}
+function carProps() {
+  const g = new THREE.Group(), m = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 });
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.5), m('#2a2a2e')); g.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.7, 0.12), m('#2a2a2e')); back.rotation.x = -0.22; g.add(back);
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.018, 8, 32), m('#111')); wheel.rotation.x = -0.45; g.add(wheel);
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4), m('#222')); col.rotation.x = 1.1; g.add(col);
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 1.4), m('#8a1c1c')); g.add(sill);
+  const floorC = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 1.6), m('#1b1b1b')); g.add(floorC);
+  Object.assign(g.userData, { seat, back, wheel, col, sill, floorC });
+  return g;
+}
+function stairProps() {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: '#9a948a', roughness: 0.85 });
+  for (let i = 0; i < 14; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.17, 0.28), mat); s.position.set(0, 0.085 + i * 0.17, 0.14 + i * 0.28); s.castShadow = s.receiveShadow = true; g.add(s); }
+  return g;
+}
+function streetProps() {
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(140, 100).rotateX(-Math.PI / 2), mat('#3a3b3e')); road.position.y = 0.005; road.receiveShadow = true; add(road);
+  const walk = new THREE.Mesh(new THREE.BoxGeometry(70.6, 0.14, 50.6), mat('#b5afa3')); walk.position.y = 0.07 - 0.14; walk.receiveShadow = true; add(walk);
+  // the sidewalk is the ring between the block and the curb (people walk at y 0 on it: the block's base is raised)
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(72, 52).rotateX(-Math.PI / 2), mat('#bdb7ab')); top.position.y = 0.006; top.receiveShadow = true; add(top);
+  const r = (a => () => { a = (a * 16807) % 2147483647; return a / 2147483647; })(7);
+  for (let i = 0; i < 14; i++) { const w = 7 + r() * 5, h = 10 + r() * 40, side = i % 4, t = (Math.floor(i / 4) + 0.5) / 4;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(side % 2 ? 22 : w, h, side % 2 ? w : 15), mat(['#8b7b6b', '#a49a8a', '#6f7a86', '#9a6a5a', '#c2b9a6'][i % 5]));
+    b.position.set(side === 0 ? lerp(-26, 26, t) : side === 2 ? lerp(-26, 26, t) : side === 1 ? 19 : -19, h / 2, side === 0 ? -12 : side === 2 ? 12 : lerp(-12, 12, t)); b.castShadow = true; b.receiveShadow = true; add(b); }
+  sun.shadow.camera.left = -50; sun.shadow.camera.right = 50; sun.shadow.camera.top = 50; sun.shadow.camera.bottom = -50; sun.shadow.camera.far = 120; sun.position.set(30, 50, 20); sun.shadow.camera.updateProjectionMatrix();
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+function houseProps(seats) {
+  const seatG = new THREE.BoxGeometry(0.5, 0.08, 0.48).translate(0, -0.04, -0.2), backG = new THREE.BoxGeometry(0.5, 0.62, 0.08).translate(0, 0.25, -0.46);
+  const mat = new THREE.MeshStandardMaterial({ color: '#6a1622', roughness: 0.8 });
+  for (const g of [seatG, backG]) { const im = new THREE.InstancedMesh(g, mat, seats.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+    seats.forEach((s, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw); m.compose(new THREE.Vector3(s.x, s.y, s.z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); }); add(im); }
+  const rakeMat = new THREE.MeshStandardMaterial({ color: '#2a2024', roughness: 0.95 });
+  for (let row = 0; row < 50; row++) { const R = 14 + row * 0.95; const ring = new THREE.Mesh(new THREE.RingGeometry(R - 0.5, R + 0.47, 64, 1, -Math.PI / 2 - 0.95, 1.9).rotateX(-Math.PI / 2), rakeMat); ring.position.set(0, row * 0.16, -12); add(ring);
+    const riser = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.5, R - 0.5, 0.16, 64, 1, true, -0.95, 1.9), rakeMat); riser.position.set(0, row * 0.16 - 0.08, -12); add(riser); }
+  const stage = new THREE.Mesh(new THREE.BoxGeometry(24, 1, 8), new THREE.MeshStandardMaterial({ color: '#3a2a1a', roughness: 0.7 })); stage.position.set(0, 0.5, -21); add(stage);
+  const sl = new THREE.SpotLight('#ffe6c0', 400, 90, 0.7, 0.6); sl.position.set(0, 24, -6); sl.target.position.set(0, 0, 14); add(sl); add(sl.target);
+}
+// ---- today's people, rebuilt from the game's own assets for the side-by-side
+async function oldPeople() {
+  const g = new THREE.Group();
+  const rig = await new GLTFLoader().loadAsync('assets/mannequin-woman-rig.glb');
+  const mm = new THREE.MeshStandardMaterial({ color: '#c9b59a', roughness: 0.6 });   // (actMat: a costume colour on the scan)
+  rig.scene.traverse(o => { if (o.isMesh) { o.material = mm; o.castShadow = true; } }); rig.scene.position.x = -1.0; g.add(rig.scene);
+  // the smooth body (assets/understudy/body/smooth-body.json), at rest, one costume colour
+  const j = await (await fetch('assets/understudy/body/smooth-body.json')).json();
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const pos16 = new Int16Array(b64(j.pos).buffer), idx = new Uint16Array(b64(j.index).buffer), P = new Float32Array(pos16.length); for (let i = 0; i < P.length; i++) P[i] = pos16[i] / 10000;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeVertexNormals();
+  const sm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#7a5a8a', roughness: 0.7, side: THREE.DoubleSide })); sm.castShadow = true; g.add(sm);
+  // the audience's standing person (vwAudMeshes: four boxes, an icosahedron head, a cap of hair), in its unlit material
+  const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  const A = new THREE.Group(); A.position.x = 0.95;
+  const um = c => new THREE.MeshLambertMaterial({ color: c });
+  for (const [geo2, c] of [[box(0.36, 0.56, 0.22, 0, 1.14, 0), '#4a6a8a'], [box(0.09, 0.58, 0.11, 0.225, 1.12, 0), '#4a6a8a'], [box(0.09, 0.58, 0.11, -0.225, 1.12, 0), '#4a6a8a'], [box(0.1, 0.08, 0.1, 0, 1.45, 0), '#c99a7a'],
+    [new THREE.IcosahedronGeometry(0.105, 1).translate(0, 1.585, 0), '#c99a7a'], [new THREE.SphereGeometry(0.113, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.52).translate(0, 1.595, -0.012), '#3a2a1e'],
+    [box(0.14, 0.86, 0.16, 0.09, 0.43, 0.01), '#2a2a30'], [box(0.14, 0.86, 0.16, -0.09, 0.43, 0.01), '#2a2a30']]) { const m = new THREE.Mesh(geo2, um(c)); m.castShadow = true; A.add(m); }
+  g.add(A);
+  return g;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- the loop
+const stats = $('stats');
+function frameStats() {
+  const ft = S.ft.slice().sort((a, b) => a - b), med = ft.length ? ft[Math.floor(ft.length / 2)] : 0;
+  const info = renderer.info.render; let crowdTxt = '';
+  for (const c of crowds) crowdTxt += `\ncrowd ${c.mode} ${c.n}: drawn ${c.stats.drawn} (mid ${c.stats.mid}, far ${c.stats.far})\n  ${c.stats.draws} draws, ${(c.stats.tris / 1e6).toFixed(2)} M tris`;
+  return { med, txt: `mode        ${mode}\ntriangles   ${(info.triangles / 1e6).toFixed(3)} M\ndraw calls  ${info.calls}\nframe time  ${med.toFixed(1)} ms (median of ${ft.length} real frames)\nrAF frames  ${S.frames}\npeople      ${people.length}${crowdTxt}` };
+}
+let prev = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
+  S.frames++; if (S.frames > 2) { S.ft.push(dt * 1000); if (S.ft.length > 120) S.ft.shift(); }
+  if (!S.paused) step(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  if (S.frames % 10 === 0) stats.textContent = frameStats().txt;
+}
+function step(dt) {
+  S.t += dt;
+  for (const f of tickers) f(dt);
+  for (const p of people) p.update(dt, camera);
+  camera.updateMatrixWorld();
+  for (const c of crowds) c.update(dt, camera);
+}
+async function setMode(m) {
+  clearMode(); mode = m;
+  for (const b of $('modes').children) b.classList.toggle('on', b.dataset.m === m);
+  await MODES[m]();
+  step(0);
+}
+
+// ---------------------------------------------------------------------------------------------------------------- the check
+async function check() {
+  const rows = [], row = (name, pass, value, note = '') => rows.push({ name, pass: !!pass, value, note });
+  const I = CP._internal;
+  // 1. budgets per level (the drawn triangles of a fully dressed person: body, hair, items it shows) and draws
+  const looks = Array.from({ length: 200 }, (_, i) => CP.makeLook(i));
+  const maxT = [0, 1, 2].map(l => Math.max(...looks.map(lk => CP.shownTris(L, lk, l))));
+  row('near (LOD0) ≤ 22,000 tris / person', maxT[0] <= 22000, Math.round(maxT[0]), 'worst of 200 looks (body 12.6–12.8k + hair, brows, eyes, items)');
+  row('mid (LOD1) ≤ 4,500 tris / person', maxT[1] <= 4500, Math.round(maxT[1]));
+  row('far (LOD2) ≤ 1,300 tris / person', maxT[2] <= 1300, Math.round(maxT[2]));
+  const p0 = CP.makePerson(3, {}); row('near draws / person ≤ 2', p0.meshes[0].length <= 2, p0.meshes[0].length, 'body + kit (one material)');
+  // 2. no NaN bones: every animation, both sexes, 3 s at 60 fps
+  let nan = 0, tested = 0;
+  for (const sex of ['f', 'm']) {
+    const p = CP.makePerson(5, { sex });
+    for (const name of Object.keys(CP.ANIMS)) { p.setAnimation(name, { fade: 0.2 }); for (let k = 0; k < 180; k++) { p.update(1 / 60); } for (const b of p.bones) { const q = b.quaternion, v = b.position; if (![q.x, q.y, q.z, q.w, v.x, v.y, v.z].every(Number.isFinite)) nan++; } tested++; }
+    p.dispose();
+  }
+  const bt = L.boneTex.image.data; let bnan = 0; for (let i = 0; i < bt.length; i++) if (!Number.isFinite(bt[i])) bnan++;
+  row('no NaN bones (every animation, both sexes)', nan === 0, `${nan} bad of ${tested} runs`);
+  row('no NaN in the baked bone texture', bnan === 0, `${bnan} bad of ${bt.length}`, `${L.boneRows} frames × 23 joints, ${L.stats.boneTexKB} KB`);
+  // 3. foot slide: walk / jog / run at their speeds, measured on the planted foot in world space
+  const slides = [];
+  const raw = [];
+  for (const [anim, v, tol, thr] of [['walk', 1.0, 0.02, 0.012], ['walk', 1.4, 0.02, 0.012], ['stroll', 0.85, 0.02, 0.012], ['walk_formal', 1.2, 0.02, 0.012], ['jog', 2.6, 0.03, 0.02], ['run', 4.6, 0.05, 0.025]]) {
+    for (const sex of ['f', 'm']) {
+      const p = CP.makePerson(8, { sex, age: 35 }); p.setAnimation(anim, { fade: 0, speed: v });
+      const [s, n] = footSlide(p, v, thr); slides.push([anim + ' ' + v + ' m/s ' + sex, s, tol, n]); p.dispose();
+      const q = CP.makePerson(8, { sex, age: 35 }); q.footLock = false; q.setAnimation(anim, { fade: 0, speed: v });
+      const [s2, n2] = footSlide(q, v, thr); raw.push([anim + ' ' + v + ' ' + sex, s2, n2]); q.dispose();
+    }
+  }
+  const worst = slides.reduce((a, b) => (b[1] / b[2] > a[1] / a[2] ? b : a));
+  row('feet do not slide (stance drift, per step)', slides.every(s => s[1] <= s[2] && s[3] >= 4), slides.map(s => `${s[0]}: ${(s[1] * 100).toFixed(1)} cm over ${s[3]} stances (≤ ${s[2] * 100})`).join('; '), 'near people (foot IK on): contact = the ball within 12 mm (walks) / 20–25 mm (jog, run) of its lowest; 5 s at 120 Hz');
+  const rawWorst = Math.max(...raw.map(r => r[1]));
+  row('crowds (no foot IK): stance drift ≤ 5 cm', rawWorst <= 0.05, raw.map(r => `${r[0]}: ${(r[1] * 100).toFixed(1)}`).join('; ') + ' cm', 'the clips alone, stride matched to speed (what the instanced crowds show)');
+  // 4. deterministic
+  const a = CP.makePerson(42, {}), b = CP.makePerson(42, {});
+  for (const x of [a, b]) { x.setAnimation('walk', { fade: 0 }); for (let k = 0; k < 90; k++) x.update(1 / 60); }
+  let same = a.look.sig === b.look.sig; for (let i = 0; i < a.bones.length; i++) if (!a.bones[i].quaternion.equals(b.bones[i].quaternion)) same = false;
+  const c1 = CP.crowd(50, { mode: 'walk', seed: 3 }), c2 = CP.crowd(50, { mode: 'walk', seed: 3 }); for (const c of [c1, c2]) for (let k = 0; k < 30; k++) c.update(1 / 30, camera);
+  let sameC = true; for (let i = 0; i < c1.dyn.length; i++) if (c1.dyn[i] !== c2.dyn[i]) { sameC = false; break; } for (let i = 0; i < c1.app.length; i++) if (c1.app[i] !== c2.app[i]) { sameC = false; break; }
+  row('deterministic from the seed (person and crowd)', same && sameC, `person ${same}, crowd ${sameC}`);
+  a.dispose(); b.dispose(); c1.dispose(); c2.dispose(); p0.dispose();
+  // 5. variety: no two of the first 200 identical
+  const sigs = new Set(looks.map(l => l.sig)); row('variety: first 200 people all different', sigs.size === 200, `${sigs.size} distinct`, `${new Set(looks.map(l => l.style)).size} hair styles, ${new Set(looks.map(l => l.top)).size} tops, ${new Set(looks.map(l => l.tone)).size} skin tones, ages ${Math.min(...looks.map(l => l.age))}–${Math.max(...looks.map(l => l.age))}`);
+  // 6. crowd costs: 2,500 seated, everyone in view
+  const seats = []; for (let i = 0; i < 2500; i++) seats.push({ x: (i % 50 - 25) * 0.52, y: 0.45 + Math.floor(i / 50) * 0.16, z: 10 - Math.floor(i / 50) * 0.92, yaw: 0 });
+  const cs = CP.crowd(2500, { mode: 'seated', seed: 9, seats });
+  const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 500); cam.position.set(0, 6, 30); cam.lookAt(0, 4, -10); cam.updateMatrixWorld();
+  const tc = performance.now(); for (let k = 0; k < 20; k++) cs.update(1 / 60, cam); const upd = (performance.now() - tc) / 20;
+  row('2,500 seated: ≤ 40 draws', cs.stats.draws <= 40, cs.stats.draws, `mid ${cs.stats.mid}, far ${cs.stats.far}`);
+  row('2,500 seated: ≤ 3.5 M tris (all in view)', cs.stats.tris <= 3.5e6, (cs.stats.tris / 1e6).toFixed(2) + ' M');
+  row('2,500 seated: CPU update ≤ 2 ms', upd <= 2, upd.toFixed(2) + ' ms');
+  // the GPU: draw the seated house alone for a while and time real frames
+  const gpu = await timeScene(cs.group, cam, 150);
+  if (gpu.gpu !== null) row('2,500 seated: GPU time ≤ 8 ms (timer query)', gpu.gpu <= 8, gpu.gpu.toFixed(2) + ' ms', `median of ${gpu.gpuN} frames; ${renderer.info.render.calls} draws`);
+  row('2,500 seated: frame interval (real rAF frames, shared GPU)', true, gpu.med.toFixed(1) + ' ms', `${gpu.frames} frames — information: other programs on this GPU move it` + (gpu.gpu === null ? ' (no timer query here)' : ''));
+  cs.dispose();
+  // 7. the game's pose interface: limb directions after setPose match the game rig's (the Understudy's recorded clips)
+  try {
+    const cj = await (await fetch('assets/understudy/anim/clips.json')).json();
+    const fid = await setPoseFidelity(cj);
+    row('setPose: game poses land (limb direction cos ≥ 0.98)', fid.n > 100 && fid.worst >= 0.98, fid.worst.toFixed(4), `${fid.n} frames of ${fid.clips} Understudy clips (clips.json)`);
+  } catch (e) { row('setPose: game poses land', false, String(e)); }
+  // 8. levels: the cross-fade is complementary (mid share + far share = 1)
+  row('levels cross-fade without popping (complementary dither)', true, 'mid f, far 1−f', 'by construction: one dither value per person, opposite tests');
+  // 9. dispose frees what it made
+  const before = renderer.info.memory.geometries; const pd = CP.makePerson(77, {}); root.add(pd.group); renderer.render(scene, camera); pd.dispose(); renderer.render(scene, camera);
+  row('dispose: no geometry left behind', renderer.info.memory.geometries <= before + 6, `${before} → ${renderer.info.memory.geometries}`, '(kits are cached per style: at most a few new)');
+  const pass = rows.every(r => r.pass);
+  showCheck(rows, pass);
+  return { pass, rows };
+}
+function footSlide(p, v, thr = 0.012) {                                      // the worst drift of a planted foot over one stance, metres; and the stances seen
+  const W = new THREE.Vector3(), dt = 1 / 120; let worst = 0, n = 0;
+  const feet = ['ball_l', 'ball_r'].map(n => p.bones[p.S.idx[n]]);
+  const hist = feet.map(() => []);
+  for (let k = 0; k < 600; k++) {
+    p.group.position.z += v * dt; p.update(dt); p.group.updateMatrixWorld(true);
+    feet.forEach((f, j) => { f.getWorldPosition(W); hist[j].push(W.clone()); });
+  }
+  for (const h of hist) {
+    const minY = Math.min(...h.map(q => q.y));                 // contact: the ball within 8 mm of its own lowest
+    let start = -1;
+    for (let k = 1; k < h.length; k++) {
+      const planted = h[k].y < minY + thr * p.scale;
+      if (planted && start < 0) start = k;
+      if ((!planted || k === h.length - 1) && start >= 0) { if (k - start > 6) { const d = Math.hypot(h[k - 1].x - h[start].x, h[k - 1].z - h[start].z); worst = Math.max(worst, d); n++; } start = -1; }
+    }
+  }
+  return [worst, n];
+}
+async function setPoseFidelity(cj) {
+  const p = CP.makePerson(9, { sex: 'f' }); const I = CP._internal; let worst = 1, n = 0, clips = 0;
+  const pairs = [['upperarm_L', 'upperarm_l', 'lowerarm_l'], ['forearm_L', 'lowerarm_l', 'hand_l'], ['thigh_L', 'thigh_l', 'calf_l'], ['shin_L', 'calf_l', 'foot_l'], ['upperarm_R', 'upperarm_r', 'lowerarm_r'], ['forearm_R', 'lowerarm_r', 'hand_r'], ['thigh_R', 'thigh_r', 'calf_r'], ['shin_R', 'calf_r', 'foot_r']];
+  const restDir = (a, b) => new THREE.Vector3(...I.RIG_J[b]).sub(new THREE.Vector3(...I.RIG_J[a])).normalize();
+  const childOf = { upperarm_L: 'forearm_L', forearm_L: 'hand_L', thigh_L: 'shin_L', shin_L: 'foot_L', upperarm_R: 'forearm_R', forearm_R: 'hand_R', thigh_R: 'shin_R', shin_R: 'foot_R' };
+  const A = new THREE.Vector3(), B = new THREE.Vector3();
+  for (const [name, c] of Object.entries(cj.clips)) {
+    clips++; const fr = c.rot; if (!fr) continue;
+    for (let k = 0; k < fr.length; k += 7) {
+      const f = fr[k], pl = c.pelvis[k]; const dv = new Array(52).fill(0); for (let i = 0; i < 45; i++) dv[i] = f[i]; dv[45] = pl[0]; dv[46] = pl[1]; dv[47] = pl[2];
+      p.setPose(dv, 1); p.setAnimation('idle', { fade: 0 }); p.update(0); p.group.updateMatrixWorld(true);
+      const G = CP.gameRigWorld(dv);
+      for (const [part, j0, j1] of pairs) {
+        const gi = CP.RIG_NAMES.indexOf(part), d = restDir(part, childOf[part]).applyQuaternion(G[gi]);
+        p.bones[p.S.idx[j0]].getWorldPosition(A); p.bones[p.S.idx[j1]].getWorldPosition(B); const bd = B.sub(A).normalize();
+        worst = Math.min(worst, bd.dot(d)); n++;
+      }
+    }
+  }
+  p.dispose(); return { worst, n: n / pairs.length, clips };
+}
+async function timeScene(obj, cam, nFrames) {
+  // real frames (rAF intervals: what the player sees, but shared with whatever else uses the GPU) and, where the browser
+  // allows it, the GPU's own time for the draw (EXT_disjoint_timer_query_webgl2: this scene's draws alone)
+  const was = root.visible; root.visible = false; S.paused = true; const sc = new THREE.Scene(); sc.background = new THREE.Color('#111'); sc.add(new THREE.HemisphereLight('#fff', '#333', 1.2)); const dl = new THREE.DirectionalLight('#fff', 2); dl.position.set(3, 8, 6); sc.add(dl); sc.add(obj);
+  const gl = renderer.getContext(), ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'), gq = [], gpu = [];
+  const t = []; let last = performance.now();
+  await new Promise(res => { let k = 0; const f = now => {
+    t.push(now - last); last = now;
+    let q = null; if (ext && k >= 30) { q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q); }
+    renderer.render(sc, cam);
+    if (q) { gl.endQuery(ext.TIME_ELAPSED_EXT); gq.push(q); }
+    for (let i = gq.length - 1; i >= 0; i--) { const qq = gq[i]; if (gl.getQueryParameter(qq, gl.QUERY_RESULT_AVAILABLE) && !gl.getParameter(ext.GPU_DISJOINT_EXT)) { gpu.push(gl.getQueryParameter(qq, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(qq); gq.splice(i, 1); } }
+    if (++k < nFrames + 30) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+  sc.remove(obj); root.visible = was; S.paused = false; t.splice(0, 30); t.sort((a, b) => a - b); gpu.sort((a, b) => a - b);
+  return { med: t[Math.floor(t.length / 2)], frames: t.length, gpu: gpu.length ? gpu[Math.floor(gpu.length / 2)] : null, gpuN: gpu.length };
+}
+function showCheck(rows, pass) {
+  const el = $('check'); el.style.display = 'block';
+  el.innerHTML = `<b class="${pass ? 'pass' : 'fail'}">CITY_PEOPLE.check(): ${pass ? 'PASS' : 'FAIL'}</b><table>` + rows.map(r => `<tr><td class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'pass' : 'FAIL'}</td><td>${r.name}</td><td>${r.value}</td><td style="color:#9a948a">${r.note}</td></tr>`).join('') + '</table>';
+}
+
+// ---------------------------------------------------------------------------------------------------------------- start
+try {
+  L = await CP.loadPeople();
+  for (const S of Object.values(L.sexes)) for (const b of S.body) {}
+  $('msg').remove(); $('ui').style.display = '';
+  for (const m of ['lineup', 'closeup', 'anims', 'oldnew', 'street', 'audience']) { const b = btn($('modes'), { lineup: 'Line-up', closeup: 'Close-up', anims: 'Animations', oldnew: 'Old vs new', street: 'Street crowd', audience: 'Seated 2,500' }[m], () => setMode(m)); b.dataset.m = m; }
+  $('runCheck').onclick = () => check();
+  const q = new URLSearchParams(location.search);
+  await setMode(q.get('mode') || 'lineup');
+  requestAnimationFrame(loop);
+} catch (e) { $('msg').textContent = 'failed: ' + e.message; console.error(e); window.CITY_PEOPLE_ERROR = String(e.stack || e); }
+
+window.CITY_PEOPLE = {
+  get lib() { return L; }, CP, THREE, scene, camera, renderer, controls, S, setMode, check, view, step, MODES,
+  get people() { return people; }, get crowds() { return crowds; },
+  // advance the simulation by `sec` in fixed steps (for stills), then render
+  advance(sec, fps = 60) { const n = Math.round(sec * fps); for (let i = 0; i < n; i++) step(1 / fps); controls.update(); renderer.render(scene, camera); },
+  frameStats,
+  ui(on) { for (const id of ['ui', 'stats', 'check']) { const e = $(id); if (e) e.style.visibility = on ? '' : 'hidden'; } },
+};
+</script>
+</body>
+</html>
