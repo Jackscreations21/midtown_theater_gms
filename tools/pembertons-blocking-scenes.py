@@ -9,6 +9,23 @@
 #   on arrival), faceNow, hideNow (False: hidden on arrival), style ('tiptoe').
 # Line times are the recordings' index's; song times the score's sections (tools/pembertons-show.py lists them).
 S1, P1, S1B, S2, P2, S2B, S3, P3, S3B, S4, P4, S4B, S5, P5, S5B, S6, P6, S7, P7 = ['hp-s1a', 'hp-01', 'hp-s1b', 'hp-s2a', 'hp-02', 'hp-s2b', 'hp-s3a', 'hp-03', 'hp-s3b', 'hp-s4a', 'hp-04', 'hp-s4b', 'hp-s5a', 'hp-05', 'hp-s5b', 'hp-s6a', 'hp-06', 'hp-s7', 'hp-07']
+# (the longer evening, 2026-12-21) the new items: Scene 2 at eleven and What We're Owed; Quarter past twelve, Quiet as a Mouse, the office;
+# five o'clock, Paper and String, before seven; Christmas morning split at step four for the reprise
+S2C, P8, S3C, P9, S3D, S5C, P10, S5D, P11, S6B = ['hp-s2c', 'hp-08', 'hp-s3c', 'hp-09', 'hp-s3d', 'hp-s5c', 'hp-10', 'hp-s5d', 'hp-11', 'hp-s6b']
+S6SPLIT = 32.81                          # hp-s6a's old times past 31.3 are hp-s6b's, less this
+import math as _m
+# THE COUNTER MOVED (2026-12-21: the wrap counter from up right of the old bear to the apron, so the centre seats see the elevator): a
+# point written against the old counter (world, old centre (22.42, 3.15) turned π+8°, 2.3 m long) → the same spot at the new one
+# (centre (23.08, 1.50) turned π+20°, 1.6 m long: along its length scaled 0.7)
+def CT(p, y=None):
+    th0, th1 = _m.pi + _m.radians(8), _m.pi + _m.radians(20)
+    dx, dz = p[0] - 22.42, p[-1] - 3.15
+    lx = dx * _m.cos(th0) - dz * _m.sin(th0); lz = dx * _m.sin(th0) + dz * _m.cos(th0)     # world → the old counter's frame
+    lx *= 0.7
+    x = 23.08 + lx * _m.cos(th1) + lz * _m.sin(th1); z = 1.50 - lx * _m.sin(th1) + lz * _m.cos(th1)
+    out = [round(x, 2), round(z, 2)]
+    if len(p) == 3: out = [out[0], p[1], out[1]]
+    return out
 OFF = [15.6, 5.88]                       # beyond the stairwell door (Walter's way in and out)
 R150, R157, R124 = 150 / 120, 164 / 120, 124 / 120   # Dance_Loop at the song's tempo
 SNAP152 = 152 / 60 / 2                   # a snap every two beats
@@ -26,7 +43,7 @@ b('opal', S1, 0, 'toy-chest-inside', pose='crouch', hide='toyChest')
 b('opal', S1, 25.0, pose='idle', now=True)                                              # stands up in the chest as the lid lifts
 b('opal', S1, 25.6, 'toy-chest-front', direct=True, speed=0.7, hide=False)               # climbs out, the book under her arm
 b('opal', S1, 28.2, [19.35, 3.05], speed=0.8, face='@marge')
-b('opal', S1, 56.6, [23.4, 2.6], speed=1.25, face=-150)                                        # gather round
+b('opal', S1, 56.6, 'crayon-plan-3', speed=1.25, face=-150)                                        # gather round
 b('dez', S1, 0, 'bear-inside', face=18, hide='bearHead')
 b('dez', S1, 38.2, 'bear-front', direct=True, speed=0.55, hide=False)                   # climbing out of the bear
 b('dez', S1, 42.2, face='@marge', faceNow=True)
@@ -55,9 +72,9 @@ b('opal', P1, 72.6, arms='snap', now=True)
 b('fitch', P1, 72.6, arms='snap', now=True)
 for w in ['marge', 'dez', 'opal']: b(w, P1, 72.6, face=0, faceNow=True)
 # to the line: Marge at the stage-left end, Fitch at the stage-right end
-for w, x, t in [('marge', 19.6, 88.4), ('dez', 20.4, 88.4), ('opal', 21.2, 88.6), ('fitch', 22.0, 87.6)]:
+for w, x, t in [('marge', 19.2, 88.4), ('dez', 20.0, 88.4), ('opal', 20.8, 88.6), ('fitch', 21.6, 87.6)]:
     b(w, P1, t, [x, 1.45], speed=1.5 if w == 'fitch' else 1.1, face=90, arms='tiptoe', now=True)
-X = {'marge': 19.6, 'dez': 20.4, 'opal': 21.2, 'fitch': 22.0}
+X = {'marge': 19.2, 'dez': 20.0, 'opal': 20.8, 'fitch': 21.6}
 bar = 4 * 60 / 152
 for t0, dx in [(91.6, -1.2), (91.6 + 4 * bar, -1.2), (91.6 + 8 * bar, 1.2)]:
     walk = 3 * bar
@@ -128,7 +145,7 @@ for w in ALL4: b(w, P2, 160.4, pose='still', arms=None, now=True)
 for w in ALL4: b(w, S2B, 0.2, face='stairwell-door', faceNow=True)
 b('marge', S2B, 3.4, arms='point', now=True)
 b('marge', S2B, 4.6, arms=None, now=True)
-b('dez', S2B, 4.8, 'bear-front', speed=2.3, pose='idle')
+b('dez', S2B, 4.6, 'bear-front', speed=3.0, pose='idle')                           # (the bear is out on the apron's corner now: a run)
 b('dez', S2B, 5.0, 'bear-inside', direct=True, speed=1.3, hide='bearHead', hideNow=False, face=18)   # dives into the bear
 b('opal', S2B, 4.8, 'toy-chest-front', speed=1.6)
 b('opal', S2B, 5.0, 'toy-chest-inside', direct=True, speed=1.0, pose='crouch', hide='toyChest', hideNow=False)
@@ -136,13 +153,13 @@ b('marge', S2B, 4.8, 'mannequin-step-down', speed=1.8)
 b('marge', S2B, 5.0, 'mannequin-fifth', direct=True, speed=1.0, pose='mannequin')
 b('fitch', S2B, 4.8, face=90, faceNow=True)                                             # panics
 b('fitch', S2B, 5.4, face=-90, faceNow=True)
-b('fitch', S2B, 5.9, [23.25, 2.25], speed=1.8, arms='carry', face=8)                     # wraps himself in holly paper
+b('fitch', S2B, 5.9, 'present-by-counter', speed=1.8, arms='carry', face=20)                     # wraps himself in holly paper
 b('fitch', S2B, 9.7, hide=True)
 
 # ================================================================ SCENE 3: THE NIGHT GUARD
 b('walter', S3, 0.0, 'stairwell-door', direct=True, speed=0.8, hide=False, face='centre')   # in by the stairwell door, the beam sweeping
 b('walter', S3, 1.2, [17.9, 5.4], speed=0.6, face='centre')                             # (the polish) out past the mannequins, where the centre seats see him
-b('walter', S3, 9.2, [21.45, 2.4], speed=1.55, arms='reach', face=172)                  # the lunch pail on the wrap counter
+b('walter', S3, 9.2, CT([21.45, 2.4]), speed=1.55, arms='reach', face='prop-lunch-pail')                  # the lunch pail on the wrap counter
 b('walter', S3, 14.9, arms=None, now=True)
 b('walter', S3, 15.0, 'throne-seat', speed=1.45, pose='sit', face=0)                    # sits on Santa's throne
 b('walter', S3, 22.4, arms='count5', now=True)                                          # counts the mannequins: five
@@ -158,7 +175,7 @@ b('walter', S3, 54.5, arms='eat', now=True)
 b('walter', P3, 19.0, arms=None, now=True)
 b('walter', P3, 62.7, pose='idle', now=True)
 b('walter', P3, 64.2, [20.0, 2.6], speed=0.6, face=0)                                   # v3, to the house
-b('walter', P3, 95.0, [23.15, 2.25], speed=0.8, arms='reach', face=-96)                 # rights a fallen soldier
+b('walter', P3, 95.0, [22.95, 3.3], speed=0.8, arms='reach', face=-96)                 # rights a fallen soldier
 b('walter', P3, 100.0, arms=None, now=True)
 b('walter', P3, 100.4, 'rocking-horse-push', speed=0.75, arms='push')                   # gives the rocking horse a push
 b('walter', P3, 109.6, arms=None, now=True)
@@ -169,7 +186,7 @@ b('walter', P3, 146.3, pose='idle', now=True)
 b('walter', P3, 147.6, 'office-glass+0.2,0', speed=0.8, arms='glass', face=180)               # his hand flat on the frosted glass
 b('walter', P3, 172.0, arms=None, now=True)
 b('walter', P3, 172.6, [19.7, 3.0], speed=0.7, face=0)                                  # v7: goodnight to the fourth floor
-b('walter', P3, 197.7, [21.45, 2.4], speed=0.9, arms='reach', face=172)                 # picks up his lunch pail and his flashlight
+b('walter', P3, 197.7, CT([21.45, 2.4]), speed=0.9, arms='reach', face='prop-lunch-pail')                 # picks up his lunch pail and his flashlight
 b('walter', P3, 203.6, arms=None, now=True)
 b('walter', P3, 204.0, 'stairwell-door', speed=1.0, face=-90)                           # at the stairwell door he turns back
 
@@ -180,11 +197,11 @@ b('marge', S3B, 16.8, pose='idle', now=True, face='@fitch', faceNow=True)
 b('marge', S3B, 17.6, 'mannequin-step-down', direct=True, speed=0.6)                    # stepping down, shaken
 b('opal', S3B, 18.0, pose='idle', now=True)
 b('opal', S3B, 18.6, 'toy-chest-front', direct=True, speed=0.8, hide=False)
-b('opal', S3B, 20.0, 'safe-kneel', speed=1.0, pose='kneel', face=180)                    # the stethoscope to the steel
+b('opal', S3B, 20.0, [19.25, 3.7], speed=1.0, face='@marge')
 b('dez', S3B, 18.4, 'bear-front', direct=True, speed=0.8, hide=False)
-b('dez', S3B, 20.2, [17.4, 6.45], speed=1.1)
-b('fitch', S3B, 17.2, 'office-crowd-1', speed=1.05)
-b('marge', S3B, 19.6, [16.95, 6.75], speed=1.0)
+b('dez', S3B, 20.6, [21.15, 3.05], speed=1.2, face='@fitch')
+b('fitch', S3B, 17.2, face='@marge', faceNow=True)
+b('marge', S3B, 19.6, [19.95, 2.65], speed=1.0, face='@fitch')
 
 # ================================================================ SCENE 4: THE SAFE
 for w in ['marge', 'dez', 'fitch']: b(w, S4, 0.0, face='@opal', faceNow=True)
@@ -253,7 +270,7 @@ b('walter', S5, 94.6, arms=None, now=True)
 # shoutA 83.2 (to the grotto), tenorsolo 96, shoutB 108.8 (the throne), trade 121.6 (the rug), spoken 134.4, hits 147.2, door
 # 150.4, hushed 156.8, quiet 160, silence 179.2, kickin 180.8, last 187.2, end 200-209.6)
 b('walter', P5, 12.8, [20.0, 1.9], speed=1.25, pose='swing', rate=R150, face=0)          # light on his feet, for the first time
-b('fitch', P5, 18.0, [22.0, 2.45], speed=1.1, arms='reach', face=172)                    # the fruitcake on the wrap counter
+b('fitch', P5, 18.0, CT([22.0, 2.45]), speed=1.1, arms='reach', face=-160)                    # the fruitcake on the wrap counter
 b('fitch', P5, 26.6, arms=None, now=True)
 for w, x, t in [('marge', 19.2, 44.8), ('opal', 18.4, 48.0), ('dez', 20.8, 51.2), ('fitch', 21.6, 54.4)]:   # the others fall in, one by one
     b(w, P5, t, [x, 1.9], speed=1.4, pose='swing', rate=R150, face=0)
@@ -300,11 +317,13 @@ b('dez', S5B, 3.0, arms=None, now=True, pose='idle')
 b('dez', S5B, 3.4, arms='cap', now=True)                                              # the truck's tune: his driver's cap out of his pocket and on
 b('dez', S5B, 5.0, arms=None, now=True)
 for w in ['marge', 'fitch', 'walter', 'opal']: b(w, S5B, 4.4, pose='idle', now=True)
-b('fitch', S5B, 8.3, 'wrap-counter-behind', speed=1.0, arms='wrap', rate=2.2, face=8)    # wrapping at tremendous speed
-b('dez', S5B, 8.4, [21.78, 3.74], speed=1.1, arms='tear', face=8)                      # tearing paper, behind the counter with Fitch
-b('opal', S5B, 10.2, [20.85, 2.75], speed=1.0, arms='read', face=-90)                  # names from the ledger
-b('marge', S5B, 8.5, 'crayon-plan-2', speed=1.0, arms='count', face=-60)               # money into envelopes
-b('walter', S5B, 8.6, 'crayon-plan-1', speed=1.0, arms='write', face=60)              # the tags
+b('fitch', S5B, 8.3, 'wrap-counter-behind', speed=1.0, arms='wrap', rate=1.4, face=20)   # (the longer evening) five o'clock: wrapping, calm
+b('dez', S5B, 8.4, 'bear-front', speed=1.4, pose='idle', arms=None)                    # Dez, yawning, to sleep in the bear
+b('dez', S5B, 10.3, 'bear-inside', direct=True, speed=1.0, hide='bearHead', hideNow=False, face=34)
+b('opal', S5B, 10.2, 'tree-reading', speed=1.0, pose='sitread', arms='read')            # names from the ledger, to herself
+b('marge', S5B, 8.5, 'crayon-plan-2', speed=1.0, arms='count', face=-160)              # money into envelopes
+b('walter', S5B, 9.0, [20.6, 5.2], speed=1.0, face=180)
+b('walter', S5B, 12.6, 'throne-seat', speed=0.8, pose='sit', face=0)                   # the throne back: he sits with his thermos
 
 # ================================================================ SCENE 6: CHRISTMAS MORNING
 for w in ALL5: b(w, S6, 18.4, arms=None, now=True, pose='still', face='wrap-counter-behind', faceNow=True)   # they all stop
@@ -312,15 +331,15 @@ b('fitch', S6, 18.4, face=8, faceNow=True)
 for w in ['marge', 'fitch', 'walter', 'opal']: b(w, S6, 21.0, pose='idle', now=True)
 b('marge', S6, 21.0, face='@dez', faceNow=True)
 b('dez', S6, 21.0, pose='idle', now=True, face='@marge', faceNow=True)
-b('dez', S6, 31.3, arms='tear', now=True, face=8, faceNow=True)                       # tears a sheet to size
-b('marge', S6, 32.0, arms='count', now=True, face=-60, faceNow=True)
-b('opal', S6, 32.4, arms='page', now=True)
-b('fitch', S6, 32.0, arms='wrap', rate=2.2, now=True)
-b('walter', S6, 33.0, arms='write', now=True, face=60, faceNow=True)
-b('walter', S6, 39.5, arms='readR', now=True)                                           # he looks at the tag
-b('walter', S6, 46.6, arms=None, now=True)
-for w in ALL5: b(w, S6, 48.0, arms=None, now=True)                                      # the clock strikes seven
-for w in ALL5: b(w, S6, 58.4, face='elevator-door', faceNow=True)                       # the doors open by themselves
+b('dez', S6B, 0.0, arms='tear', now=True, face=8, faceNow=True)                       # tears a sheet to size
+b('marge', S6B, 0.0, arms='count', now=True, face=-60, faceNow=True)
+b('opal', S6B, 0.0, arms='page', now=True)
+b('fitch', S6B, 0.0, arms='wrap', rate=2.2, now=True)
+b('walter', S6B, 0.19, arms='write', now=True, face=60, faceNow=True)
+b('walter', S6B, 6.69, arms='readR', now=True)                                           # he looks at the tag
+b('walter', S6B, 13.79, arms=None, now=True)
+for w in ALL5: b(w, S6B, 15.19, arms=None, now=True)                                      # the clock strikes seven
+for w in ALL5: b(w, S6B, 25.59, face='elevator-door', faceNow=True)                       # the doors open by themselves
 
 # ================================================================ CHRISTMAS MORNING AT PEMBERTON'S (124; intro 0, verse1 31, chorus1 46.5, verse2
 # 69.7 ("Which?" 83.3), chorus2 89, the parcels 112.3-147.1, quiet 147.1, last 170.3)
@@ -340,9 +359,9 @@ for w in ['marge', 'dez', 'walter', 'opal']: b(w, P6, 89.0, pose='swing', rate=R
 b('fitch', P6, 103.0, pose='swing', rate=R124, now=True)
 # the parcels down a line into the elevator: Fitch at the counter, Dez, Opal, Marge, Walter at the doors
 for w in ALL5: b(w, P6, 110.0, pose='idle', now=True)
-b('dez', P6, 110.6, [20.7, 4.6], speed=1.2, arms='pass', face=180)
-b('opal', P6, 110.2, [20.95, 5.95], speed=1.2, arms='pass', face=150)
-b('marge', P6, 112.6, [22.35, 6.5], speed=1.4, arms='pass', face=-150)
+b('dez', P6, 110.6, [22.35, 3.15], speed=1.2, arms='pass', face=160)
+b('opal', P6, 110.2, [22.1, 4.85], speed=1.2, arms='pass', face=170)
+b('marge', P6, 112.6, [22.4, 6.2], speed=1.4, arms='pass', face=-170)
 b('walter', P6, 109.8, 'elevator-door', speed=1.35, arms='pass', face=180)
 b('fitch', P6, 112.3, arms='pass', now=True)
 b('walter', P6, 133.0, arms=None, now=True)
@@ -381,28 +400,28 @@ for w in ALL5: b(w, P7, 50.2, arms='snap', rate=172 / 60 / 2, now=True)
 for w in ALL5: b(w, P7, 62.0, arms='wave', now=True)
 
 # ================================================================ THE PROPS
-prop('book', 'book', (S1, 0, {'hold': 'opal:L'}), (S3B, 25.0, {'place': [16.85, 0.83, 7.38], 'yaw': 90}), (S4B, 3.4, {'hold': 'opal:L'}),
-     (S5B, 12.0, {'place': [23.55, 1.765, 2.95], 'yaw': -20}), (P6, 150.0, {'hold': 'opal:L'}))
-prop('stethoscope', 'stethoscope', (S3B, 22.0, {'hold': 'opal:R'}), (S4B, 3.0, {'place': [16.95, 0.82, 7.75]}), (S5B, 8.3, {'off': True}))
+prop('book', 'book', (S1, 0, {'hold': 'opal:L'}), (S3D, 52.6, {'place': [16.85, 0.83, 7.38], 'yaw': 90}), (S4B, 3.4, {'hold': 'opal:L'}),
+     (S5B, 12.0, {'place': CT([23.55, 1.765, 2.95]), 'yaw': -20}), (P6, 150.0, {'hold': 'opal:L'}))
+prop('stethoscope', 'stethoscope', (S3D, 54.0, {'hold': 'opal:R'}), (S4B, 3.0, {'place': [16.95, 0.82, 7.75]}), (S5B, 8.3, {'off': True}))
 prop('planroll', 'planroll', (S1, 57.0, {'hold': 'marge:R'}), (S1, 61.6, {'off': True}))
-prop('plansheet', 'plansheet', (S1, 61.6, {'place': [22.45, 1.753, 3.12], 'yaw': 188}), (S5B, 9.0, {'off': True}))
+prop('plansheet', 'plansheet', (S1, 61.6, {'place': CT([22.45, 1.753, 3.12]), 'yaw': 188}), (S5B, 9.0, {'off': True}))
 prop('ribbon', 'ribbon', (S1, 0, {'hold': 'fitch:R'}), (S6, 0, {'hold': 'fitch:L'}))
-prop('drum', 'drum', (S1B, 12.0, {'place': [22.2, 1.752, 3.1]}), (S5B, 8.3, {'off': True}))
-prop('present', 'present', (S2B, 7.9, {'place': [23.25, 2.25], 'yaw': 188, 'grow': 1.8}), (S3B, 15.0, {'place': [23.25, 2.25], 'yaw': 188, 'shrink': 1.4}))
+prop('drum', 'drum', (S1B, 12.0, {'place': CT([22.2, 1.752, 3.1])}), (S5B, 8.3, {'off': True}))
+prop('present', 'present', (S2B, 7.9, {'place': 'present-by-counter', 'yaw': 200, 'grow': 1.8}), (S3B, 15.0, {'place': 'present-by-counter', 'yaw': 200, 'shrink': 1.4}))
 prop('flashlight', 'flashlight', (S3, 0, {'hold': 'walter:R'}), (S3, 18.8, {'place': [19.38, 1.47, 6.4], 'yaw': 90}), (P3, 147.0, {'hold': 'walter:R'}),
      (P5, 12.8, {'hold': 'walter:belt'}), (P6, 141.4, {'place': [23.42, 1.62, 7.12], 'yaw': -90}), (P6, 142.6, {'hold': 'walter:R'}))
 prop('keys', 'keys', (S3, 0, {'hold': 'walter:belt'}), (P5, 126.2, {'hold': 'walter:L'}), (P5, 131.2, {'hold': 'walter:belt'}), (P6, 140.2, {'place': [23.62, 1.95, 7.4]}))
 prop('lunchpail', 'lunchpail', (S3, 0, {'hold': 'walter:L'}), (S3, 14.4, {'place': 'prop-lunch-pail'}), (P3, 202.8, {'hold': 'walter:L'}), (S3B, 14.0, {'off': True}))
 prop('notebook', 'notebook', (S3, 25.8, {'hold': 'walter:L'}), (S3, 31.2, {'off': True}))
 prop('sandwich', 'sandwich', (S3, 32.0, {'hold': 'walter:R'}), (P3, 20.0, {'place': [20.22, 1.47, 6.4]}), (P3, 150.0, {'off': True}))
-prop('fruitcake', 'fruitcake', (S1, 0, {'place': 'prop-fruitcake'}), (S4B, 9.0, {'hold': 'marge:R'}), (S4B, 14.4, {'hold': 'fitch:R'}), (P5, 25.6, {'place': [22.1, 1.752, 3.02]}), (S5B, 8.3, {'off': True}))
-prop('cakewrapped', 'cakewrapped', (S5B, 8.3, {'place': [22.75, 1.752, 3.02]}), (P6, 116.0, {'off': True}))
+prop('fruitcake', 'fruitcake', (S1, 0, {'place': 'prop-fruitcake'}), (S4B, 9.0, {'hold': 'marge:R'}), (S4B, 14.4, {'hold': 'fitch:R'}), (P5, 25.6, {'place': CT([22.1, 1.752, 3.02])}), (S5B, 8.3, {'off': True}))
+prop('cakewrapped', 'cakewrapped', (S5B, 8.3, {'place': CT([22.75, 1.752, 3.02])}), (P6, 116.0, {'off': True}))
 prop('card', 'card', (S1, 0, {'place': 'prop-fruitcake+0.1,-0.05', 'y': 1.33}), (S4B, 9.0, {'hold': 'marge:L'}), (S4B, 12.6, {'place': 'prop-fruitcake+0.0,-0.25', 'y': 1.33}),
      (S5, 39.0, {'hold': 'walter:L'}), (S5, 40.8, {'place': 'prop-fruitcake+0.0,-0.25', 'y': 1.33}))
-prop('ledger', 'ledger', (P5, 150.4, {'place': [19.8, 0.86, 6.15]}), (P5, 159.2, {'hold': 'marge:R'}), (S5B, 9.0, {'hold': 'opal:R'}), (P6, 2.0, {'place': [21.45, 1.765, 3.0], 'yaw': 20}), (P6, 147.0, {'off': True}))
-prop('envelopes', 'envelopes', (S5B, 9.0, {'hold': 'marge:L'}), (P6, 2.0, {'place': [22.2, 1.752, 2.95]}), (P6, 112.0, {'off': True}))
-prop('money', 'money', (S5B, 8.3, {'place': [21.9, 1.752, 2.98]}), (P6, 112.0, {'off': True}))
-prop('tag', 'tag', (S5B, 9.0, {'hold': 'walter:R'}), (P6, 2.0, {'off': True}))
+prop('ledger', 'ledger', (P5, 150.4, {'place': [19.8, 0.86, 6.15]}), (P5, 159.2, {'hold': 'marge:R'}), (S5B, 9.0, {'hold': 'opal:R'}), (P6, 2.0, {'place': CT([21.45, 1.765, 3.0]), 'yaw': 20}), (P6, 147.0, {'off': True}))
+prop('envelopes', 'envelopes', (S5B, 9.0, {'hold': 'marge:L'}), (P6, 2.0, {'place': CT([22.2, 1.752, 2.95])}), (P6, 112.0, {'off': True}))
+prop('money', 'money', (S5B, 8.3, {'place': CT([21.9, 1.752, 2.98])}), (P6, 112.0, {'off': True}))
+prop('tag', 'tag', (S5D, 39.5, {'hold': 'walter:R'}), (P6, 2.0, {'off': True}))
 prop('cap', 'cap', (S5, 58.9, {'hold': 'walter:L'}), (S5, 93.6, {'off': True}))
 for w in ['fitch', 'dez', 'opal', 'marge', 'walter']:
     prop('parcel-' + w, 'parcel', (P6, 112.3, {'hold': w + ':R'}), (P6, 132.8 if w == 'walter' else 147.0, {'off': True}))
@@ -519,3 +538,275 @@ mv(ALL5, P7, 43.4, 'bow', mspeed=0.5)
 mv(ALL5, P7, 46.2, None)
 mv(ALL5, P7, 50.2, 'bounce', mspeed=0.5)
 mv(ALL5, P7, 62.0, None)
+
+# ================================================================ THE LONGER EVENING (2026-12-21): the new scenes and songs
+# (times: the recordings' index for the scenes; the scores' sections for the songs — hp-08 96 swung, hp-09 132, hp-10 84, hp-11 84)
+CTR = 'wrap-counter-behind'
+
+# ---- SCENE 2: ELEVEN O'CLOCK (Dez on the grotto's edge staring up; Fitch wrapping; Opal reading; Marge by the window display)
+b('dez', S2C, 0.0, [19.3, 1.0, 5.5], speed=1.0, pose='sit', face=0)                    # lies back on the grotto's step, staring at the ceiling
+b('opal', S2C, 0.0, 'tree-reading', speed=1.0, pose='sitread', arms='page')
+b('fitch', S2C, 0.0, [22.05, 2.95], speed=0.9, arms='wrap', rate=1.0, face=-30)           # wrapping the Games shelf, one toy at a time
+b('marge', S2C, 0.0, 'mannequin-step-down', speed=0.9, face='gladys')
+b('opal', S2C, 4.8, face='@dez', faceNow=True)
+b('fitch', S2C, 8.6, arms='lift', now=True, face='@dez', faceNow=True)                 # holds up something round and wrapped
+b('fitch', S2C, 13.2, arms=None, pose='no', now=True)                                  # crushed
+b('fitch', S2C, 15.0, pose='idle', arms='wrap', rate=0.8, now=True)
+b('dez', S2C, 15.4, pose='idle', now=True, face='@marge', faceNow=True)               # sits up
+b('dez', S2C, 16.4, [19.6, 4.3], speed=0.8, face='@marge')
+b('marge', S2C, 17.4, face='@dez', faceNow=True)
+b('marge', S2C, 30.5, arms='pat', now=True); b('marge', S2C, 32.6, arms=None, now=True)   # "It was a Pemberton's pencil."
+b('opal', S2C, 38.4, pose='idle', arms=None, now=True, face='@dez', faceNow=True)      # "No. We're owed." (closing her book on a finger)
+b('marge', S2C, 40.4, arms='read', now=True)                                           # the back of the plan: columns of figures
+b('marge', S2C, 54.6, arms=None, now=True, face='@fitch', faceNow=True)
+b('fitch', S2C, 54.6, arms=None, now=True, face='@marge', faceNow=True)
+b('dez', S2C, 61.9, face='@marge', faceNow=True)
+b('marge', S2C, 63.5, [19.8, 1.6], speed=0.7, face=0)                                  # looks out at the dark window she dressed (the house)
+
+# ---- WHAT WE'RE OWED (96: a bar 2.5 s. intro 0, v1 Marge 15, ch1 35, v2 Fitch 55, v3 Opal 75, ch2 all 95, v4 Dez 115, sax 135,
+# bridge 145, final 165, outro 190)
+b('dez', P8, 0.5, [18.8, 2.9], speed=0.8, face='@marge')
+b('opal', P8, 0.5, [21.2, 3.0], speed=0.7, face='@marge')
+b('fitch', P8, 0.5, arms=None, now=True); b('fitch', P8, 1.0, [21.7, 2.35], speed=0.7, face='@marge')
+b('marge', P8, 15.0, [20.7, 1.45], speed=0.35, face=0)                                  # v1, slowly across the front
+b('marge', P8, 35.0, [20.05, 1.9], speed=0.5, face=0)
+b('fitch', P8, 54.0, [21.0, 1.55], speed=0.8, face=0, arms='wrap', rate=0.7)            # v2: "Eleven Decembers I wrapped for the man"
+b('marge', P8, 54.5, [19.0, 2.25], speed=0.6, face='@fitch')
+b('fitch', P8, 66.0, arms='finish', now=True); b('fitch', P8, 69.0, arms=None, now=True)   # "So I'd tie one more bow."
+b('opal', P8, 74.0, [19.9, 1.5], speed=0.8, face=0, arms='count')                       # v3: everything that was lost
+b('fitch', P8, 74.5, [21.7, 2.6], speed=0.7, face='@opal')
+b('opal', P8, 86.0, arms=None, now=True)
+for w, x, z in [('marge', 18.9, 2.05), ('opal', 19.7, 1.95), ('fitch', 20.5, 1.95), ('dez', 21.3, 2.05)]: b(w, P8, 93.0, [x, z], speed=0.8, face=0)   # ch2: four in a line
+b('dez', P8, 114.0, [20.1, 1.3], speed=0.7, face=0)                                     # v4: Dez steps forward
+for w in ['marge', 'opal', 'fitch']: b(w, P8, 115.5, face='@dez', faceNow=True)
+b('dez', P8, 127.5, face='@marge', faceNow=True)                                        # "But you're owed, Aunt Marge."
+b('marge', P8, 135.5, [19.6, 1.45], speed=0.6, face='@dez')                              # the sax: she goes to him
+b('marge', P8, 137.6, arms='pat', now=True); b('marge', P8, 141.5, arms=None, now=True)
+b('marge', P8, 144.0, 'mannequin-step-down', speed=0.6, face='gladys')                  # the bridge: to her window
+b('marge', P8, 155.0, arms='pat', now=True); b('marge', P8, 159.0, arms=None, now=True, face=0, faceNow=True)   # "I'll have dressed it myself."
+for w in ['dez', 'opal', 'fitch']: b(w, P8, 146.0, face='@marge', faceNow=True)
+for w, x in [('marge', 19.4), ('dez', 20.2), ('opal', 18.6), ('fitch', 21.0)]: b(w, P8, 162.5, [x, 1.35], speed=0.9, face=0)   # the final chorus, a line downstage
+for w in ALL4: b(w, P8, 190.0, pose='still', now=True)
+b('marge', P8, 192.0, pose='idle', now=True)
+
+# ---- SCENE 3: QUARTER PAST TWELVE
+b('fitch', S3C, 1.0, pose='frantic', now=True, face=0, faceNow=True)                    # "He knows I'm a present."
+b('fitch', S3C, 5.2, pose='idle', now=True, face='@marge', faceNow=True)
+b('marge', S3C, 5.4, face='@fitch', faceNow=True)
+b('dez', S3C, 10.5, face='@marge', faceNow=True)
+b('marge', S3C, 13.0, arms='point', now=True, face='office-glass', faceNow=True); b('marge', S3C, 15.5, arms=None, now=True)
+b('opal', S3C, 16.9, 'office-glass+0.25,0', speed=0.9, face=180)                         # peers at the frosted glass
+b('opal', S3C, 18.9, face='@marge', faceNow=True)
+b('marge', S3C, 22.2, face='@fitch', faceNow=True)
+b('fitch', S3C, 25.5, arms='count', now=True); b('fitch', S3C, 29.3, arms=None, now=True)
+b('opal', S3C, 31.6, [18.2, 6.95], speed=0.6, pose='kneel', arms='key', face=-160)      # the hairpin at the lock (clear of the door's swing)
+b('marge', S3C, 31.8, [18.9, 5.6], speed=0.6, face=[18.2, 6.95])
+b('dez', S3C, 32.0, [19.6, 5.0], speed=0.6, face=[18.2, 6.95])
+b('fitch', S3C, 32.2, [20.3, 4.4], speed=0.6, face=[18.2, 6.95])
+for w in ['marge', 'dez', 'fitch']: b(w, S3C, 34.0, pose='freeze', now=True)            # the steps below: everyone freezes
+b('opal', S3C, 34.0, arms=None, now=True)
+for w in ['marge', 'dez', 'fitch']: b(w, S3C, 38.4, pose='idle', now=True)
+b('dez', S3C, 38.5, face='@marge', faceNow=True)
+b('marge', S3C, 44.6, face='@dez', faceNow=True)
+for w in ['marge', 'opal', 'fitch']: b(w, S3C, 48.6, face='@dez', faceNow=True)        # they all look at Dez
+b('dez', S3C, 50.1, arms='point', now=True, face='bear-inside', faceNow=True); b('dez', S3C, 51.4, arms=None, now=True, face='@marge', faceNow=True)   # "That was the bear."
+b('opal', S3C, 51.0, arms='key', now=True)
+
+# ---- QUIET AS A MOUSE (132: a bar 1.818 s. intro 0, v1 Dez 14.55, ch1 29.09, STOP 1 43.64 (the blocks; Fitch), inter 47.27, v2 Opal 54.55,
+# v3 Fitch 69.09, ch2 83.64, STOP 2 98.18 (the jack; Dez), the break 101.82-130.91 (the train; loud from 116.4), vamp 130.91, v4 Marge 138.18,
+# final 152.73, the dead stop 170.91, outro 172.73)
+for w, p in [('marge', [19.1, 4.6]), ('dez', [20.2, 3.9]), ('fitch', [21.3, 3.3])]: b(w, P9, 0.5, p, speed=0.5, style='tiptoe', face=[18.2, 6.95])
+b('dez', P9, 14.6, [21.4, 2.6], speed=0.6, style='tiptoe', face=0, arms='point')       # v1: mind the drum, the doll, the jack
+b('dez', P9, 22.0, [20.6, 2.0], speed=0.6, style='tiptoe', face=0, arms='tiptoe')
+b('marge', P9, 26.0, [19.3, 2.4], speed=0.7, style='tiptoe', face=0, arms='tiptoe')
+b('fitch', P9, 27.5, [18.2, 2.2], speed=0.7, style='tiptoe', face=0, arms='tiptoe')
+b('fitch', P9, 36.5, [17.15, 1.95], speed=0.6, style='tiptoe', face=20)                # ch1: drifting back, back… into the blocks
+for w in ['marge', 'dez', 'fitch']: b(w, P9, 43.64, pose='freeze', arms=None, now=True)
+b('fitch', P9, 43.64, face=[16.45, 1.55], faceNow=True, pose='frantic')                 # CRASH
+b('fitch', P9, 45.2, pose='idle', face=0, faceNow=True)                                # "They were on special."
+for w in ['marge', 'dez']: b(w, P9, 44.2, face='@fitch', faceNow=True)
+for w in ['marge', 'dez', 'fitch']: b(w, P9, 47.27, pose='idle', now=True)
+b('fitch', P9, 47.5, [19.6, 3.0], speed=0.7, style='tiptoe', face=[18.2, 6.95])
+b('marge', P9, 48.0, [18.95, 5.55], speed=0.7, style='tiptoe', face=[18.2, 6.95])
+b('dez', P9, 48.5, [19.75, 4.9], speed=0.7, style='tiptoe', face=[18.2, 6.95])
+b('opal', P9, 54.55, arms='key', rate=1.4, now=True)                                   # v2: chapter two, a pin
+b('fitch', P9, 67.5, [17.1, 5.15], speed=0.7, style='tiptoe', face='stairwell-door')   # v3: the lookout at the stairwell door
+b('fitch', P9, 75.0, face=0, faceNow=True)
+b('fitch', P9, 80.5, arms='pat', now=True); b('fitch', P9, 83.4, arms=None, now=True) # "my heart going boom at the door"
+for w, p in [('marge', [19.1, 3.4]), ('dez', [19.9, 3.3]), ('fitch', [20.7, 3.4])]: b(w, P9, 82.0, p, speed=1.2, style='tiptoe', face=0)   # ch2
+for w in ['marge', 'dez', 'fitch']: b(w, P9, 98.18, pose='freeze', now=True)
+for w in ['marge', 'dez', 'fitch']: b(w, P9, 98.4, face=[23.86, 2.99], faceNow=True)    # BOING: the jack-in-the-box
+b('opal', P9, 98.4, arms=None, now=True)
+for w in ['marge', 'dez', 'fitch']: b(w, P9, 101.82, pose='idle', now=True)
+# the break: the train starts by itself, Dez chases it along the apron on tiptoe, dives at it as it stops; then the loud eight bars
+b('dez', P9, 102.6, [17.6, 0.85], speed=2.2, face=-90)
+b('dez', P9, 106.4, [21.0, 0.95], speed=2.4, face=-90)
+b('dez', P9, 113.0, [19.9, 0.9], speed=1.6, pose='crouch', face=180)
+b('dez', P9, 116.0, pose='idle', now=True)
+for w in ['marge', 'fitch']: b(w, P9, 102.6, face=[20.0, 0.3], faceNow=True)
+b('opal', P9, 115.5, pose='idle', now=True)
+for w, p in [('marge', [18.8, 2.6]), ('opal', [19.6, 2.5]), ('dez', [20.4, 2.5]), ('fitch', [21.2, 2.6])]: b(w, P9, 115.0, p, speed=1.8, face=0)
+for w in ALL4: b(w, P9, 130.9, pose='freeze', now=True)
+for w in ALL4: b(w, P9, 132.3, pose='idle', now=True)
+b('opal', P9, 132.5, [18.2, 6.95], speed=0.9, style='tiptoe', pose='kneel', arms='key', face=-160)   # back to the lock
+for w, p in [('dez', [20.4, 3.6]), ('fitch', [21.2, 3.0])]: b(w, P9, 132.5, p, speed=0.6, style='tiptoe', face=0)
+b('marge', P9, 137.5, [19.6, 2.6], speed=0.6, style='tiptoe', face=0)                   # v4: "Now nobody move"
+b('marge', P9, 142.0, arms='point', now=True, face='throne-seat', faceNow=True); b('marge', P9, 144.5, arms=None, now=True, face=0, faceNow=True)
+for w in ['dez', 'fitch']: b(w, P9, 140.0, pose='freeze', now=True)
+for w in ['dez', 'fitch']: b(w, P9, 149.0, pose='idle', now=True)
+for w, x in [('marge', 19.0), ('dez', 19.8), ('fitch', 20.6), ('opal', 21.4)]: b(w, P9, 150.5, [x, 1.75], speed=1.5, face=0)   # the final chorus, out loud
+b('opal', P9, 150.5, pose='idle', arms=None, now=True)
+for w in ALL4: b(w, P9, 170.91, pose='freeze', now=True)                              # the dead stop: they have shouted it
+for w in ALL4: b(w, P9, 172.6, pose='still', now=True)
+
+# ---- MR. PEMBERTON'S OFFICE (the steps go away 0-3.5; the handle 10.77; the creak 13.27; in, the photograph, the calendar, the diary; to two)
+for w in ALL4: b(w, S3D, 3.5, pose='idle', now=True)
+b('opal', S3D, 3.8, [18.2, 6.95], speed=1.2, pose='kneel', arms='key', face=-160)
+b('marge', S3D, 5.4, [18.75, 6.35], speed=0.9, face=[18.2, 6.95])
+b('dez', S3D, 6.0, [19.5, 5.65], speed=0.8, face='office-glass')
+b('fitch', S3D, 6.4, [20.2, 5.15], speed=0.8, face='office-glass')
+b('opal', S3D, 7.7, arms=None, now=True)
+b('marge', S3D, 10.8, [18.3, 6.45], speed=0.6, arms='handle', face=-150)                # reaches past her and turns the handle
+b('marge', S3D, 14.0, arms=None, now=True)
+b('opal', S3D, 15.5, pose='idle', now=True)
+b('opal', S3D, 16.7, face='@marge', faceNow=True)
+b('marge', S3D, 21.7, 'office-doorway', speed=0.7, face=180)                            # in, slowly
+b('dez', S3D, 22.0, 'office-crowd-1', speed=0.7, face=-170)
+b('fitch', S3D, 22.4, 'office-crowd-3', speed=0.7, face=180)
+b('opal', S3D, 22.6, [16.75, 6.75], speed=0.7, face=160)
+b('dez', S3D, 24.6, arms='readR', now=True); b('dez', S3D, 28.9, arms=None, now=True)  # the photograph on the golf course
+b('fitch', S3D, 29.1, arms='read', now=True); b('fitch', S3D, 33.8, arms=None, now=True)   # the calendar
+b('marge', S3D, 34.0, arms='read', now=True); b('marge', S3D, 41.6, arms=None, now=True)   # the diary
+b('dez', S3D, 41.9, face='@marge', faceNow=True)
+b('opal', S3D, 43.6, face='@dez', faceNow=True)
+b('marge', S3D, 44.9, face='@opal', faceNow=True)
+b('opal', S3D, 50.4, 'safe-kneel', speed=0.8, pose='kneel', face=180)                   # down on the floor with the book
+b('fitch', S3D, 51.0, 'office-crowd-1', speed=0.8)                                      # (the desk lamp)
+b('dez', S3D, 51.2, [17.4, 6.45], speed=0.9)
+b('marge', S3D, 51.4, [16.95, 6.75], speed=0.9)
+
+# ---- FIVE O'CLOCK (the clock strikes five 3.0-9.0; the snore 39.6)
+b('walter', S5C, 16.0, arms='lift', now=True); b('walter', S5C, 21.5, arms=None, now=True)   # the thermos offered
+b('fitch', S5C, 22.5, face='@walter', faceNow=True, arms=None, now=True)
+b('fitch', S5C, 25.0, face=20, faceNow=True, arms='wrap', rate=1.4, now=True)
+b('marge', S5C, 31.1, face='@fitch', faceNow=True, arms=None, now=True)
+b('marge', S5C, 37.0, arms='count', now=True)
+for w in ['opal', 'marge', 'walter']: b(w, S5C, 40.0, face='bear-inside', faceNow=True)   # a snore from the bear
+b('marge', S5C, 49.0, face='@walter', faceNow=True)
+b('opal', S5C, 52.0, face='@walter', faceNow=True)
+b('walter', S5C, 55.6, pose='idle', now=True)
+b('walter', S5C, 56.0, [21.75, 2.35], speed=0.8, face='@fitch')                        # to the counter: "Why every one different, son?"
+b('fitch', S5C, 61.2, face='@walter', faceNow=True, arms=None, now=True)
+b('fitch', S5C, 64.1, arms='finish', now=True); b('fitch', S5C, 65.6, arms=None, now=True, face='@walter', faceNow=True)
+b('opal', S5C, 60.0, arms='read', now=True)
+
+# ---- PAPER AND STRING (84: a bar 2.857 s. intro 0, v1 11.43, ch1 34.29, v2 57.14, ch2 80.0, the clarinet 102.86, bridge 114.29, v3 Walter
+# 137.14, final Fitch and Walter 160.0, outro 188.57)
+b('fitch', P10, 0.0, arms='wrap', rate=0.7, now=True)                                   # smoothing a sheet flat
+b('walter', P10, 1.0, [21.4, 3.0], speed=0.5, face='@fitch')
+b('fitch', P10, 10.0, arms=None, now=True)
+b('fitch', P10, 10.4, [21.35, 1.3], speed=0.5, face=0)                                  # v1: out round the counter's end, a parcel in his hands
+b('fitch', P10, 33.0, [20.55, 1.5], speed=0.35, face=0)
+b('fitch', P10, 49.5, arms='lift', now=True); b('fitch', P10, 56.5, arms=None, now=True)   # "Somebody thought of you today."
+b('fitch', P10, 57.5, [21.65, 2.0], speed=0.4, face=-20)                                # v2: back toward the counter
+b('fitch', P10, 79.0, face=0, faceNow=True)
+b('fitch', P10, 103.0, [21.95, 1.3], speed=0.6, face='@marge')                          # the clarinet: the parcel to Marge
+b('fitch', P10, 105.5, arms='pass', now=True); b('fitch', P10, 108.0, arms=None, now=True)
+b('marge', P10, 105.8, arms='pass', now=True, face='@fitch', faceNow=True); b('marge', P10, 108.5, arms='count', now=True, face=-160, faceNow=True)
+b('fitch', P10, 111.0, [20.4, 1.95], speed=0.6, face=0)                                 # the bridge, centre
+b('fitch', P10, 120.0, arms='sway', now=True); b('fitch', P10, 135.0, arms=None, now=True)
+b('walter', P10, 134.0, [19.7, 1.85], speed=0.55, face='@fitch')                        # v3: Walter comes down to him
+b('fitch', P10, 137.0, face='@walter', faceNow=True)
+b('walter', P10, 152.0, face=0, faceNow=True)
+b('fitch', P10, 158.5, [20.45, 1.7], speed=0.5, face=0)                                 # the last chorus, side by side
+b('walter', P10, 174.0, arms='pat', now=True); b('walter', P10, 178.5, arms=None, now=True)
+b('fitch', P10, 189.0, CTR, speed=0.5, face=20, arms='wrap', rate=0.6)                   # back to the counter
+b('opal', P10, 11.0, face='@fitch', faceNow=True, arms=None, now=True)
+b('opal', P10, 160.0, arms='page', now=True)
+b('marge', P10, 34.0, face='@fitch', faceNow=True, arms=None, now=True)
+b('marge', P10, 60.0, arms='count', now=True, face=-160, faceNow=True)
+b('marge', P10, 137.0, face='@walter', faceNow=True, arms=None, now=True)
+
+# ---- BEFORE SEVEN (Walter to the bear 31.4; the sneeze 33.9; "Bless you." 35.7) and 8 s to nearly seven
+b('walter', S5D, 0.5, [21.5, 2.45], speed=0.6, face='@marge')
+b('marge', S5D, 7.5, face='@walter', faceNow=True, arms=None, now=True)
+b('marge', S5D, 23.3, arms='carry', now=True)
+b('walter', S5D, 31.3, [23.45, 2.7], speed=1.0, face=[25.12, 1.25])
+b('walter', S5D, 33.0, arms='push', now=True); b('walter', S5D, 34.0, arms=None, now=True)   # knocks on its tummy
+b('dez', S5D, 37.4, 'bear-front', direct=True, speed=0.6, hide=False, pose='idle')       # out of the bear, yawning
+# nearly seven: to the wrapping line
+b('fitch', S5D, 38.0, CTR, speed=1.0, arms='wrap', rate=2.2, face=20)
+b('dez', S5D, 40.6, CT([21.78, 3.74]), speed=1.0, arms='tear', face=20)
+b('opal', S5D, 38.4, pose='idle', now=True)
+b('opal', S5D, 38.6, [20.85, 2.75], speed=1.0, arms='read', face=-90)
+b('marge', S5D, 38.4, 'crayon-plan-2', speed=1.0, arms='count', face=-160)
+b('walter', S5D, 38.8, 'crayon-plan-1', speed=1.0, arms='write', face=-160)
+
+# ---- WHAT WE'RE OWED (reprise) (84: intro 0, Dez 5.71, Marge 28.57, all 51.43, end 62.86)
+b('dez', P11, 4.0, arms=None, now=True)
+b('dez', P11, 4.4, [21.1, 1.45], speed=0.4, face=0)                                     # out round the counter, to the money's side
+b('dez', P11, 20.0, face=-150, faceNow=True)                                           # "a pile on a counter that nobody knows"
+for w in ['marge', 'opal', 'fitch', 'walter']: b(w, P11, 5.0, arms=None, now=True, face='@dez', faceNow=True)
+b('marge', P11, 27.5, [20.35, 1.65], speed=0.5, face='@dez')
+b('dez', P11, 29.0, face='@marge', faceNow=True)
+b('marge', P11, 44.5, arms='pat', now=True); b('marge', P11, 49.0, arms=None, now=True)
+b('opal', P11, 50.0, [19.55, 2.0], speed=0.6, face=0)
+b('walter', P11, 50.0, [21.75, 2.55], speed=0.6, face=0)
+for w in ['marge', 'dez']: b(w, P11, 51.4, face=0, faceNow=True)
+b('fitch', P11, 51.4, face=0, faceNow=True)
+# back to the line for Bell, Elevators
+b('dez', P11, 63.0, CT([21.78, 3.74]), speed=0.8, face=20)
+b('marge', P11, 63.2, 'crayon-plan-2', speed=0.8, face=-160)
+b('opal', P11, 63.4, [20.85, 2.75], speed=0.8, face=-90)
+b('walter', P11, 63.6, 'crayon-plan-1', speed=0.8, face=-160)
+b('fitch', P11, 63.0, arms='wrap', rate=1.2, now=True)
+
+# ---- the dances of the new songs
+B8, B9, B10 = 96, 132, 84
+mv(['dez', 'opal', 'fitch'], P8, 15.0, 'sway', mspeed=0.5, moveAt='arrive')
+mv('marge', P8, 15.0, 'sway', mspeed=0.5)
+mv(ALL4, P8, 95.0, 'sway', mspeed=0.5, moveAt='arrive')
+mv(ALL4, P8, barT(95.0, B8, 4), 'two-step', mspeed=0.5)
+mv(ALL4, P8, 115.0, 'sway', mspeed=0.5)
+mv(ALL4, P8, 145.0, None)
+mv(['dez', 'opal', 'fitch'], P8, 146.0, 'sway', mspeed=0.5)
+mv(ALL4, P8, 165.0, 'step-touch', mspeed=0.5, moveAt='arrive')
+mv(ALL4, P8, barT(165.0, B8, 4), 'two-step', mspeed=0.5)
+mv(ALL4, P8, barT(165.0, B8, 8), 'reach-up', mspeed=0.5)
+mv(ALL4, P8, 190.0, None)
+mv(['marge', 'dez', 'fitch'], P9, 29.09, 'bounce', mspeed=0.5, moveAt='arrive')
+mv(['marge', 'dez', 'fitch'], P9, 43.64, None)
+mv(['marge', 'dez'], P9, 54.55, 'sway', mspeed=0.5)
+mv(['marge', 'dez'], P9, 82.0, None)
+mv(['marge', 'dez', 'fitch'], P9, 83.64, 'step-touch', moveAt='arrive')
+mv(['marge', 'dez', 'fitch'], P9, 98.18, None)
+mv(ALL4, P9, 116.4, 'kick')
+mv(ALL4, P9, barT(116.4, B9, 2), 'spin-half')
+mv(ALL4, P9, barT(116.4, B9, 4), 'clap')
+mv(ALL4, P9, barT(116.4, B9, 6), 'reach-up')
+mv(ALL4, P9, 130.91, None)
+mv(ALL4, P9, 152.73, 'step-touch', moveAt='arrive')
+mv(ALL4, P9, barT(152.73, B9, 4), 'kick')
+mv(ALL4, P9, barT(152.73, B9, 6), 'clap')
+mv(ALL4, P9, barT(152.73, B9, 8), 'reach-up')
+mv(ALL4, P9, 170.91, None)
+mv('fitch', P10, 34.29, 'sway', mspeed=0.5, moveAt='arrive')
+mv('fitch', P10, 57.14, None)
+mv('fitch', P10, 80.0, 'sway', mspeed=0.5)
+mv('fitch', P10, 102.86, None)
+mv('walter', P10, 160.0, 'sway', mspeed=0.5)
+mv('fitch', P10, 160.0, 'sway', mspeed=0.5, moveAt='arrive')
+mv(['fitch', 'walter'], P10, 188.57, None)
+mv(['opal', 'marge'], P10, 34.29, 'sway', mspeed=0.5); mv(['opal', 'marge'], P10, 57.14, None)
+mv(['opal', 'marge'], P10, 160.0, 'sway', mspeed=0.5); mv(['opal', 'marge'], P10, 188.57, None)
+mv('dez', P11, 5.71, 'sway', mspeed=0.5, moveAt='arrive')
+mv('marge', P11, 28.57, 'sway', mspeed=0.5, moveAt='arrive')
+mv(['opal', 'walter', 'fitch'], P11, 51.43, 'sway', mspeed=0.5, moveAt='arrive')
+mv(ALL5, P11, 62.86, None)
+
+# ---- the new props: Walter's thermos, Mr. Pemberton's diary, Fitch's parcel for Marge
+prop('thermos', 'thermos', (S5B, 12.6, {'hold': 'walter:L'}), (P10, 132.0, {'place': [19.35, 1.47, 6.38], 'yaw': 0}), (S5D, 38.0, {'off': True}))
+prop('diary', 'diary', (S3D, 33.9, {'hold': 'marge:R'}), (S3D, 52.0, {'off': True}))
+prop('parcel-song', 'parcel', (P10, 10.0, {'hold': 'fitch:R'}), (P10, 106.5, {'hold': 'marge:L'}), (P10, 109.0, {'place': CT([22.6, 1.752, 3.05])}), (S5D, 38.0, {'off': True}))
+
+mv(ALL5, S5B, 0.5, None)                                                               # (Inside Job's last move ends with the truck's tune)

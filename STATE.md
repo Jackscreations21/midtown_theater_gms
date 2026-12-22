@@ -38,12 +38,22 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
     299, 640, 641, 764–766, 803–806, 3803–3806: a data fact of the archive); `lx.check()` 301 / 313 — three boom units' lenses
     under the trimmed stage floor (234, 239, 240) and nine deck / on-set Colorblaze strips landing on the piece they sit on.
   - A skip offset drifts back a little if checks run mid-show (the show is the clock while it plays; the checks pause it).
-- **Open, his to decide:** The Heist runs 28 minutes against the 45 planned (lengthen it?); the Heist's bear hides the elevator
-  from the dead-centre seats (a set change); the programme page for the schedule site is built on branch `programme` in
+- **The Heist, the longer evening (branch `heist-long`, not merged yet; 2026-12-21, Jack: "lengthen it. whatever you think is best"):**
+  44 min 4 s (29 items, 11 songs; was 28 min 15 s). New: Scene 2 at eleven and *What We're Owed*; Quarter past twelve, *Quiet as a
+  Mouse*, Mr. Pemberton's office; five o'clock, *Paper and String*, Before seven; *What We're Owed (reprise)* in Christmas morning.
+  The bear moved to the apron's down-right corner (scaled 0.78), the wrap counter onto the apron, the tree, horse and easel aside: the
+  elevator's doors seen from the centre seats. Three new looks (`owed`, `mouse`, `wrap`), the safe's `lamp` brighter, looks can
+  cross-fade (`xfade`), four new effects, two props. His to check: the new songs by ear (no one has listened; one ACE-Step voice per
+  song, so Opal's and Fitch's verses in Marge's song are in Marge's voice), the bear's new place, the new staging.
+- **Theatre 2's desk crew (branch `heist-long`, its own commit):** the stage manager (lights) and the sound operator in the two
+  chairs of Theatre 2's stalls desk (x 19.48 / 20.48, z −8.47), on duty exactly when Theatre 2's audience is (`MDA.houses.t2` avail
+  and perfAt), on the house-1 desk operators' code (opsBody / opsDeskPose); a GO reach on each light change, a laptop tap at each
+  recording's start. `MIDTOWN.theatre2.crew.check()`. No deck hand yet. Mind the `openings` branch's dark-house rule when merging.
+- **Open, his to decide:** the programme page for the schedule site is built on branch `programme` in
   `C:\Users\jackf\Documents\test555` and NOT pushed (needs his yes); no real performances on the schedule (his instruction);
   twenty new feature ideas in his to-do queue artifact to tick; the Unity rebuild (`C:\Users\jackf\Documents\midtown-theater-unity`)
   paused at his word.
-- **Open, known faults:** the Heist's safe scene is dim; the tango's feet slide; faces are simple; Hamilton's turntable does not
+- **Open, known faults:** the tango's feet slide; faces are simple; Hamilton's turntable does not
   turn; the box office is unstaffed; house 1's sound has no muffled leak through its doors (not through the place graph); the
   wardrobe at Midtown is too full for its crew (they wait in the crossover by its door).
 - **Not tried:** YouTube actually playing (headless refuses the embed; unreachable, the page was checked to stay quiet);

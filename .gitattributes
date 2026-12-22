@@ -22,3 +22,5 @@
 # The Midtown scan source (assets/source/midtown/) is glTF + .bin + .jpeg.
 *.jpeg binary
 *.bin binary
+# Beetlejuice's loudness envelope (assets/beetlejuice-env.u8), like the archived Hamilton one: bytes, not text
+*.u8 binary

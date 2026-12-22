@@ -2,20 +2,13 @@ tests/node_modules/
 .claude/settings.local.json
 .claude/
 
-# The show's recorded audio is COMMITTED — RULING BI, which amends BA.  It was
-# ignored here until the show track was split at the act break: one 134MB file
-# could not be pushed at all (GitHub's hard limit is 100MB), and the halves are
-# 69.4MB and 70.1MB.  The other two reasons BA gave — off a video, and a
-# commercial recording on a repo with Pages on — were the owner's to overrule,
-# and he did.  docs/AUDIO.md is the contract and carries the whole reasoning.
-#
-# Anything ELSE that lands in assets/audio/ is still an accident: the three
-# files are named, nothing else is.
+# Everything in assets/audio/ is ignored unless named below.  (2026-12-21: the Palace's three Beetlejuice
+# exceptions — !preshow.mp3, !act1.m4a, !act2.m4a, from gms-theater's RULING BI — were taken out. In THIS
+# repository that recording is LOCAL ONLY: Beetlejuice for Carol Morsani reads Jack's copies from
+# assets/audio/local/bj-act1.m4a, bj-act2.m4a, bj-preshow.mp3 (docs/beetlejuice-production.md), and an
+# exception at the old names would have committed a commercial recording the moment one was copied there.)
 assets/audio/*
 !assets/audio/README.md
-!assets/audio/preshow.mp3
-!assets/audio/act1.m4a
-!assets/audio/act2.m4a
 # The Understudy (2026-12-19): the production's own original recordings, made for this
 # game, 41 files / 55 MB at 128 kbps. Named as a folder on purpose.
 !assets/audio/understudy/
