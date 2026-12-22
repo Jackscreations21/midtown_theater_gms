@@ -49,11 +49,14 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   checks: `perf.check()`, `show.light.flashCheck()`, `vanWezel.doorsAuto.check()`, `clock.check12()` (all in `checkAll`).
   Still open: a landing mid-Act-Two can still stall 0.4–0.6 s (three programs for the pools' linear-target pass, not yet
   traced); the 2-04 / 2-13 / 2-15 transition stalls are gone in the runs, but the machine was shared — run it again alone.
-  **Jack's sixth ask is NOT done:** "make it so they do reset the stage as soon as all the audience is gone" — the reset
-  (UND_RESET: the day clock's mb 173.5–161, the crew's day tasks, `undScenWant`'s morning branch, the Skip-to's "Techs reset the
-  stage") must move into the night (UDAY.am), started when `vwAud` has nobody left in (a cap), the crew's night plans
-  (`undNightPlan`) pushed after it, the stage manager out after it, the matinee's between-shows reset likewise, the morning's
-  reset dropped (checks only), landings and `day.check()` to match. A job of its own.
+- **THE NIGHT RESET (2026-12-22, branch `und-night-reset`, not merged; Jack: "make it so they do reset the stage as soon as all
+  the audience is gone").** The reset left the morning clock: the crew wait in the wings as the night starts and reset the stage
+  the moment the last of the audience is out of the auditorium (a 10-minute cap for a straggler; at once in a practice; nothing
+  on a dark night), the crew's night after it, the next morning a check only, a matinee's reset between the shows (done ~3:24
+  pm, the evening's doors 7:00). Landing anywhere in the night equals playing (the house's emptying foreseen by its own leaving
+  run, seeded at its start). `vanWezel.day.nightCheck()` PASS (12 rows); `day.check()` has the order's rows (it FAILS as before
+  on the crossings, none added: 19 = 19 at 7:10 pm, 59 = 59 at 9 pm with the same set). Weak: watched only in stills; the reset
+  starts before the board closes the show (am 12), so it runs under the going-home wash, not the work light.
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**
