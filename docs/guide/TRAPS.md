@@ -3666,6 +3666,11 @@ include the place a failure would show — the corridor behind the house, not on
 - **Test harness: with the laptop out of memory a headless page draws no frames** (no `requestAnimationFrame` at all, timers
   still run, screenshots hang), so `MIDTOWN.portal.go()` sets `leaving` and never reloads (the reload waits two frames). Count
   frames before trusting a run; free memory first (one Chrome, closed between runs).
+- **Test harness: SwiftShader (`--use-angle=swiftshader`) can no longer draw the merged page** (after #129–#131): its GPU
+  process burned ~13 CPU-seconds a second and the page got 0 frames in 15 s. Headless Chrome with the laptop's own GPU
+  (`--use-angle=d3d11`) draws it at ~150 fps; keep such a page loaded only while shooting (about:blank between runs).
+
+## From working the stage, round two (2026-12-22, `backstage-detail`)
 
 ## From the load clock and the lag hunt (2026-12-22, `faster-load`; Jack: "it takes forever to load", "its also lagging really bad somtimes")
 
@@ -3695,13 +3700,6 @@ include the place a failure would show — the corridor behind the house, not on
   views and were plainly softer on the near seats with the house light up: compare textures with the light on them.
 - **The 4096 px scan maps are kept** (six, 8 MB of JPEG, ~0.7 s of uploads, ~0.5 GB of GPU memory with mips): halving them was
   visibly softer close up. KTX2 would keep them sharp at a quarter of the memory (a tool download: docs/load-time.md).
-- **Test harness: SwiftShader (`--use-angle=swiftshader`) can no longer draw the merged page** (after #129–#131): its GPU
-  process burned ~13 CPU-seconds a second and the page got 0 frames in 15 s. Headless Chrome with the laptop's own GPU
-  (`--use-angle=d3d11`) draws it at ~150 fps; keep such a page loaded only while shooting (about:blank between runs).
-
-
-## From working the stage, round two (2026-12-22, `backstage-detail`)
-
 - **"A one-off hitch the first time" was every time.** Taking an Understudy piece re-merged the whole act's look without it
   (~150 ms) for each new set of pieces in hand; only the last set was kept. Measure the second and third take, not just the first.
   Cut a piece out of a merged mesh by a geometry that shares the merged buffers and skips its vertex ranges with `groups` (the
