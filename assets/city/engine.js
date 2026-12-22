@@ -983,7 +983,7 @@ class CityEngine {
     row('lot rings', !bad.length, bad.slice(0, 3).join(', '));
     const wet = (d.lots || []).filter(L => L.poly && this.R.isWater(...centroidOf(L.poly))).map(L => L.id);
     row('no lot on water', !wet.length, wet.slice(0, 3).join(', '));
-    const pz = (d.lots || []).filter(L => L.poly && L.poly.some(p => this.R.inPageZone(p[0], p[1]))).map(L => L.id);
+    const pz = (d.lots || []).filter(L => L.poly && scalePoly(L.poly, 0.9).some(p => this.R.inPageZone(p[0], p[1]))).map(L => L.id);   // corners pulled in a little: a lot may share an edge with the superblock
     row("nothing on the page's street or theatres", !pz.length, pz.slice(0, 3).join(', '));
     const rd = (d.lots || []).filter(L => L.poly && L.building && this.R.roadAt(...centroidOf(L.poly))).map(L => L.id);
     row('no building on a road', !rd.length, rd.slice(0, 3).join(', '));
@@ -1187,7 +1187,7 @@ class CityEngine {
       if (T.have === LV.NEAR && want < LV.NEAR && (d < Rr.near + CITY.hyst.near || t - T.since < CITY.dwell)) want = LV.NEAR;
       if (T.have >= LV.MID && want < LV.MID && (d < Rr.mid + CITY.hyst.mid || t - T.since < CITY.dwell)) want = LV.MID;
       if (T.stale && T.have && want === T.have) { T.stale = false; T.rebuild = true; }
-      const kr = (this.kitR ?? CITY.kitR) * Math.min(1, Rr.s / 0.8), kitOn = d < kr || (T.kitOn && d < kr + 40);
+      const kr = (this.kitR ?? CITY.kitR) * Math.min(1, Rr.s / 0.8), d3 = Math.hypot(d, Math.max(0, (this.focusY ?? 0) - CITY.datum - 30)), kitOn = d3 < kr || (T.kitOn && d3 < kr + 40);   // from the air, the kit's detail is further away
       if (kitOn !== !!T.kitOn) { T.kitOn = kitOn; if (T.have === LV.NEAR && want === LV.NEAR && this.o.kit && T.lots && T.lots.lots.some(l => l.kit)) T.rebuild = true; }
       T.want = want; T.d = d; T.prio = (want === LV.NEAR ? 0 : 1500) + d * (1 - 0.45 * view(bb));
     }
@@ -1439,6 +1439,7 @@ class CityEngine {
     this.govern(info.realDt ?? dt);
     if (this.where === 'in') { this.stats.workMs = 0; return; }
     const T = this.travelState;
+    this.focusY = T ? CITY.datum : p.y;
     if (T) { F.p.set(T.target[0], CITY.datum, T.target[1]); F.q.copy(F.p); }
     else { F.p.copy(p); F.q.copy(p).addScaledVector(F.v, CITY.lookAhead); }
     if (this.t - F.wantT > 0.2 || F.p.distanceTo(F.wantAt) > 12) { F.wantT = this.t; F.wantAt.copy(F.p); this.computeWants(); }
