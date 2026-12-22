@@ -66,3 +66,20 @@ its own mesh (collision only); a copy without the 21,336 triangles of its arm bl
   (the patterned textures are made but not laid: the aisles' outlines need measuring), handrails at the steps.
 - Light from real fixtures: warm pools from the downlights/coves at house half.
 - The scan's front-row lumps show under the pans in house 1 / Theatre 2 (a riser kick panel would hide them).
+
+## Cost (measured 2026-12-22)
+
+Headless Chrome, 1600 × 900, pixel ratio 1, uncapped rAF, `?production=none&openings=0`, Chrome at below-normal priority, the
+detail toggled off and on in ONE page (`MIDTOWN.auditoriums.show(key, on)`), median ms a frame over 2.5 s, twice each:
+
+| House (rear stalls) | off | on | draws off → on | triangles off → on (both passes) |
+|---|---|---|---|---|
+| Van Wezel | 14.4, 13.1 | 14.1, 13.0 | 401 → 411 | 9.5 M → 13.1 M |
+| Carol Morsani | 6.7, 7.4 | 7.0, 7.3 | 196 → 204 | 7.0 M → 13.3 M |
+| House 1 | 21.2, 21.1 | 21.0, 20.1 | 564 → 576 | 11.8 M → 12.6 M |
+| Theatre 2 | 17.4, 20.8 | 22.2, 23.8 | 579 → 591 | 11.9 M → 12.7 M |
+
+Theatre 2's pair is noisy (its "off" runs differ by 3.4 ms on their own; its set was loading in that page). Memory: the four
+modules' geometry is one chair (~2,050 triangles, five parts) instanced per house plus merged plates and lamps; textures 5 × 512 px
+JPEGs (~0.2 MB on disk, ~5 MB on the GPU with mipmaps) shared by all houses, and a plate atlas per house. Not measured: with a full
+audience and a show playing (the numbers above are empty, show stopped).
