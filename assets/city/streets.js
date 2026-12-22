@@ -15,7 +15,7 @@
 // The contract, the catalogue, the measured costs and the weak points: docs/city-streets.md.
 import * as THREE from 'three';
 import { prepare, LEVEL, CLASSES, hash2, hashStr, rng, pip, smooth, polyArea, geo } from './streets/net.js';
-import { U, GB, T, materials, geometryOf, pieceList, pieceInfo, nameAtlas, SIGNAL_LENS_Y, cyl, rbox, box, lathe, sweep, tube } from './streets/kit.js';
+import { U, GB, T, materials, foliageAtlas, decalAtlas, decalRect, geometryOf, pieceList, pieceInfo, nameAtlas, SIGNAL_LENS_Y, cyl, rbox, box, lathe, sweep, tube, sph } from './streets/kit.js';
 export { prepare, LEVEL, CLASSES, U, pieceList, geometryOf, pieceInfo };
 
 const clamp = THREE.MathUtils.clamp;
@@ -66,7 +66,7 @@ async function loadLayers() {
   A.tex.needsUpdate = true;
   return true;
 }
-export const ready = (typeof document !== 'undefined') ? loadLayers().catch(e => { console.warn('streets: ground textures not loaded —', e); return false; }) : Promise.resolve(false);
+export const ready = (typeof document !== 'undefined') ? Promise.all([loadLayers().catch(e => { console.warn('streets: ground textures not loaded —', e); return false; }), foliageAtlas().ready]).then(r => r.every(Boolean)) : Promise.resolve(false);
 
 const SURF_GLSL = `
 float sN_h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -108,6 +108,10 @@ vec3 sCol = sLayer(sLa, vUVm);
 if (sBl > 0.004) sCol = mix(sCol, sLayer(sLb, vUVm), sBl);
 float sMac = sN(vWPs.xz * 0.045) * 0.6 + sN(vWPs.xz * 0.17) * 0.4;
 sCol *= 0.86 + 0.28 * sMac;
+float sBig = sN(vWPs.xz * 0.011) * 0.65 + sN(vWPs.xz * 0.043 + 7.1) * 0.35;
+if (abs(sLa - 4.0) < 0.5) sCol *= mix(vec3(1.1, 1.03, 0.78), vec3(0.82, 1.02, 0.86), smoothstep(0.25, 0.75, sBig));   // lawns: dry patches and lush ones
+else if (abs(sLa - 0.0) < 0.5) sCol *= 0.9 + 0.2 * sBig + 0.06 * sN(vWPs.xz * 0.6);                                       // asphalt: old and new stretches
+else sCol *= 0.92 + 0.16 * sBig;
 float sH = dot(sCol, vec3(0.3, 0.59, 0.11));
 diffuseColor.rgb *= sCol * 1.6;`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(uRough[int(sLa + 0.5)], uRough[int(sLb + 0.5)], sBl) * (0.9 + 0.2 * sMac);`)
@@ -214,6 +218,7 @@ class Surf {   // the ground's surfaces: position, normal, uv in metres, tint, l
 class Inst {
   constructor() { this.m = new Map(); this.items = []; }
   add(id, x, y, z, ry = 0, s = 1, tint = null, fam = null, extra = null) {
+    if (this.lod >= 2) { if (FAR_SKIP.has(id)) return T(x, y, z); if (pieceInfo(id + '@far')) id = id + '@far'; }
     let L = this.m.get(id); if (!L) this.m.set(id, L = []);
     const mat = T(x, y, z, ry, 0, 0, s, s, s); L.push({ m: mat, c: tint });
     this.items.push({ id, x, y, z, ry, fam: fam || (pieceInfo(id) || {}).family, ...extra });
@@ -222,6 +227,8 @@ class Inst {
   addM(id, mat, tint = null, x = 0, z = 0, fam = null) { let L = this.m.get(id); if (!L) this.m.set(id, L = []); L.push({ m: mat, c: tint }); this.items.push({ id, x, z, fam: fam || (pieceInfo(id) || {}).family }); }
 }
 
+// (lod 2: the small things are left out, lights and signals use their far level)
+const FAR_SKIP = new Set(['seawall-ladder', 'railing-promenade', 'bollard-lit', 'tree-pit', 'newsbox-row', 'parking-meter', 'hydrant-nyc', 'hydrant-fl', 'mailbox-usps', 'mailbox-post', 'bin-nyc', 'bin-fl', 'bollard', 'bollard-concrete', 'name-sign', 'stop-sign', 'bus-stop-sign', 'link-kiosk', 'dock-pile', 'beach-umbrella', 'picnic-table', 'flower-bed', 'sea-oats', 'palmetto']);
 const RGB = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const TINT = { asphalt: RGB(0x8c8c8c), asphaltNYC: RGB(0x808082), flags: RGB(0xa3a39f), concrete: RGB(0xbab8b2), granite: RGB(0x8e8e8c), pavers: RGB(0xc2b2a4), grass: RGB(0x7f9a5e), sand: RGB(0xc2b8a2), mud: RGB(0x8a8478), gravel: RGB(0xc0bab0), white: RGB(0xe8e8e2), yellow: RGB(0xd8b23a), tactile: RGB(0xd8b23a), lot: RGB(0x8e8a84), clay: RGB(0xb06a48), gutter: RGB(0xc4c0b8), plaza: RGB(0xb6aaa0) };
 
@@ -231,7 +238,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
   const R = { x0: region.x0, z0: region.z0, x1: region.x1, z1: region.z1 };
   const own = (x, z) => x >= R.x0 && x < R.x1 && z >= R.z0 && z < R.z1;
   const near = (x, z, m) => x >= R.x0 - m && x < R.x1 + m && z >= R.z0 - m && z < R.z1 + m;
-  const S = new Surf(), MK = new Surf(), I = new Inst(), ST = new GB(), W = NET.water;
+  const S = new Surf(), MK = new Surf(), I = new Inst(), ST = new GB(), W = NET.water; I.lod = lod;
   const H = (a, b, c = 0) => hash2(a + seed * 7919, b, c);
   const dbg = { carriage: [], kerbs: [], walks: [], bridges: [], decks: [] };
   const lights = [];   // lamp heads: { x, y, z, col, r } — the glows
@@ -243,7 +250,8 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
   const P3 = (x, y, z) => [x, y, z];
   const treeId = sp => lod === 0 ? sp : `${sp}@${lod}`;
   const tint = (a, b) => { const h = H(a, Math.round(b * 10), 77); return new THREE.Color().setRGB(0.88 + h * 0.2, 0.9 + H(a, b, 78) * 0.16, 0.86 + H(a, b, 79) * 0.18); };
-  const BL = [], LENS = [];
+  const BL = [], LENS = [], DC = [];
+  const decal = (kind, x, y, z, ry, sx, sz) => { if (lod < 2 && own(x, z)) DC.push({ kind, x, y, z, ry, sx, sz }); };
 
   // ---------------------------------------------------------------- roads
   // the stations of a piece (deterministic: from the piece's own ends)
@@ -264,7 +272,15 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       // aprons on each side (the lots' driveways)
       const aprons = { 1: [], [-1]: [] };
       for (const a of r.aprons || []) if (a.s > pc.s0 + 4 && a.s < pc.s1 - 4) aprons[a.side].push(a);
-      const blockedSide = side => [...aprons[side].map(a => [a.s - a.w / 2 - 0.8, a.s + a.w / 2 + 0.8]), ...r.walkBlocks.filter(b => b.side === side).map(b => [b.s0, b.s1])];
+      // kerb ramps where a crossing meets the kerb (both sides, both ends that have a junction)
+      const ramps = { 1: [], [-1]: [] };
+      if (!C.noWalk) for (const [J, s0, dirIn, arm] of [[pc.j0, pc.s0, 1, pc.a0], [pc.j1, pc.s1, -1, pc.a1]]) {
+        if (!J || !arm || arm.through || J.bowtie) continue;
+        if (Math.max(arm.wcL || 0, arm.wcR || 0) > arm.cut + 0.7) continue;   // (acute corners: the crossing meets the corner's walk)
+        const cw = J.nyc ? 4.2 : 3.6, s = s0 + dirIn * (0.6 + cw / 2);
+        for (const side of [1, -1]) ramps[side].push({ s, w: cw - 0.6, ramp: true });
+      }
+      const blockedSide = side => [...aprons[side].map(a => [a.s - a.w / 2 - 0.8, a.s + a.w / 2 + 0.8]), ...ramps[side].map(a => [a.s - a.w / 2 - 0.8, a.s + a.w / 2 + 0.8]), ...r.walkBlocks.filter(b => b.side === side).map(b => [b.s0, b.s1])];
       // cul-de-sac ends
       const bulb0 = !endJ0 && pc.s0 < 0.5 && r.ends[0] === 'cul-de-sac', bulb1 = !endJ1 && pc.s1 > r.L.len - 0.5 && r.ends[1] === 'cul-de-sac';
       const RB = 11.5;
@@ -317,7 +333,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         if (raised || wet) structureSpan(r, sa, sb, ea, eb, wet, onBridge);
       }
       // aprons (driveways): concrete from the road to the walk, flared
-      if (!C.noWalk) for (const side of [1, -1]) for (const a of aprons[side]) {
+      if (!C.noWalk) for (const side of [1, -1]) for (const a of [...aprons[side], ...ramps[side]]) {
         const pm = r.L.at(a.s); if (!own(pm.x, pm.z)) continue;
         apron(r, a, side);
       }
@@ -417,9 +433,9 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       const p = r.L.at(s); if (!own(p.x, p.z) || !W.isWater(p.x, p.z)) continue;
       if (br.nav && Math.abs(s - br.nav.s) < br.nav.half + 2) continue;
       const y = e(s), ry = Math.atan2(p.dx, p.dz), under = y - (d === 'girder' ? 1.9 : 1.05);
-      if (d === 'girder') { ST.add(rbox(2.4, under + 6, 3.0, 0.4), 0xb5afa3, { m: T(p.x, -6, p.z, ry), rough: 0.85, vary: 0.03 }); ST.add(rbox(hw * 1.7, 1.6, 2.6, 0.3), 0xb5afa3, { m: T(p.x, under - 1.6, p.z, ry + Math.PI / 2), rough: 0.85 }); }
-      else if (d === 'arch') { ST.add(rbox(hw * 2 + 1, under + 4, 2.4, 0.5), 0xbab3a4, { m: T(p.x, -4, p.z, ry + Math.PI / 2), rough: 0.85, vary: 0.03 }); }
-      else { for (const o of [-hw * 0.7, 0, hw * 0.7]) ST.add(cyl(0.42, 0.42, under + 5, 14), 0xb5afa3, { m: T(p.x + p.nx * o, -5, p.z + p.nz * o), rough: 0.85, grad: [0.35, -5, LEVEL.water + 0.3] }); ST.add(rbox(hw * 2 - 0.6, 0.9, 1.3, 0.12), 0xb5afa3, { m: T(p.x, under - 0.9, p.z, ry + Math.PI / 2), rough: 0.85 }); }
+      if (d === 'girder') { ST.add(rbox(2.4, under + 6, 3.0, 0.4), 0xb5afa3, { m: T(p.x, -6, p.z, ry), rough: 0.85, vary: 0.03 }); ST.add(rbox(hw * 1.7, 1.6, 2.6, 0.3), 0xb5afa3, { m: T(p.x, under - 1.6, p.z, ry), rough: 0.85 }); }
+      else if (d === 'arch') { ST.add(rbox(hw * 2 + 1, under + 4, 2.4, 0.5), 0xbab3a4, { m: T(p.x, -4, p.z, ry), rough: 0.85, vary: 0.03 }); }
+      else { for (const o of [-hw * 0.7, 0, hw * 0.7]) ST.add(cyl(0.42, 0.42, under + 5, 14), 0xb5afa3, { m: T(p.x + p.nx * o, -5, p.z + p.nz * o), rough: 0.85, grad: [0.35, -5, LEVEL.water + 0.3] }); ST.add(rbox(hw * 2 - 0.6, 0.9, 1.3, 0.12), 0xb5afa3, { m: T(p.x, under - 0.9, p.z, ry), rough: 0.85 }); }
     }
     // the arch bridge: a barrel arch between each pair of piers (spandrel faces and the soffit)
     if (d === 'arch') {
@@ -440,13 +456,32 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         for (const k of [-1, 1]) {
           const s = n.s + k * n.half, p = r.L.at(s); if (!own(p.x, p.z)) continue;
           const y = e(s), ry = Math.atan2(p.dx, p.dz);
-          ST.add(rbox(hw * 2 + 3, y - 1.05 + 4.5, 6.5, 2.2, 4), 0xb9b2a4, { m: T(p.x + p.dx * k * 3.3, -4.5, p.z + p.dz * k * 3.3, ry + Math.PI / 2), rough: 0.85, vary: 0.03, grad: [0.4, -4.5, LEVEL.water + 0.4] });   // the leaf's pier and counterweight pit, rounded
-          for (const side of [1, -1]) {   // the tender houses
-            const hx = p.x + p.nx * side * (hw + 2.6) + p.dx * k * 3.5, hz = p.z + p.nz * side * (hw + 2.6) + p.dz * k * 3.5;
-            ST.add(rbox(4.2, 3.4, 4.2, 0.08), 0xe8e0cc, { m: T(hx, y, hz, ry), rough: 0.7 });
-            for (const f of [0, 1, 2, 3]) ST.add(box(3.0, 1.2, 0.05), 0x2a3a48, { m: T(hx + Math.sin(ry + f * Math.PI / 2) * 2.11, y + 1.7, hz + Math.cos(ry + f * Math.PI / 2) * 2.11, ry + f * Math.PI / 2), rough: 0.1, metal: 0.3, emit: 0.35 });
-            ST.add(new THREE.ConeGeometry(3.6, 1.6, 4).rotateY(Math.PI / 4), 0x9a4a32, { m: T(hx, y + 3.4 + 0.8, hz, ry), rough: 0.6 });
+          const pier = (along, w, d, h0, h1, col, rad) => ST.add(rbox(w, h1 - h0, d, rad, 4), col, { m: T(p.x + p.dx * along, h0, p.z + p.dz * along, ry), rough: 0.85, vary: 0.03, grad: [0.4, h0, LEVEL.water + 0.4] });
+          pier(k * 4.0, hw * 2 + 15, 8.5, -4.5, y - 1.05, 0xbcb5a7, 3.0);                       // the leaf's pier, rounded at both ends
+          pier(k * 11.5, hw * 2 + 1, 11, -4.5, y - 1.3, 0xa9a294, 0.6);                        // the counterweight's housing behind it, landward
+          for (const yy of [y - 2.2, y - 3.6]) pier(-k * 0.35, hw * 2 + 15.4, 0.22, yy, yy + 0.4, 0x8a5a36, 0.05);   // timber wales across the channel face
+          { // the fender: timber piles along the channel face of the pier
+            const fx = p.x - p.dx * k * 0.2, fz = p.z - p.dz * k * 0.2;
+            for (let o = -hw - 7.4; o <= hw + 7.4; o += 1.2) ST.add(cyl(0.18, 0.2, y + 3.4, 8), 0x7a5232, { m: T(fx + p.nx * o, -4.4, fz + p.nz * o), rough: 0.95, grad: [0.5, -4, LEVEL.water + 0.5] });
           }
+          for (const side of [1, -1]) {   // the tender houses: a stucco base, the operator's glazed cabin, deep hipped eaves, a lantern
+            const hx = p.x + p.nx * side * (hw + 4.2) + p.dx * k * 4.2, hz = p.z + p.nz * side * (hw + 4.2) + p.dz * k * 4.2, M = (dy, extra = 0) => T(hx, y + dy, hz, ry + extra);
+            ST.add(rbox(6.4, 0.5, 6.4, 0.08), 0xbcb5a7, { m: T(hx, y - 0.5, hz, ry), rough: 0.85 });   // the cantilevered landing
+            ST.add(rbox(5.2, 3.0, 4.6, 0.1, 2), 0xece2c8, { m: M(0), rough: 0.75, vary: 0.03 });
+            for (const f of [0, 1, 2, 3]) { const fx = Math.sin(ry + f * Math.PI / 2), fz = Math.cos(ry + f * Math.PI / 2), half = f % 2 ? 2.62 : 2.32; ST.add(box(f % 2 ? 3.6 : 4.0, 1.1, 0.06), 0x34495a, { m: T(hx + fx * half, y + 1.2, hz + fz * half, ry + f * Math.PI / 2), rough: 0.08, metal: 0.4, emit: 0.55 }); }
+            ST.add(rbox(5.6, 0.22, 5.0, 0.05), 0xd8ceb6, { m: M(3.0), rough: 0.8 });                // the floor band
+            ST.add(rbox(4.6, 2.2, 4.0, 0.08), 0xf2ead6, { m: M(3.2), rough: 0.7 });                 // the cabin
+            ST.add(box(4.7, 1.3, 4.1), 0x2c4152, { m: M(3.65), rough: 0.05, metal: 0.5, emit: 0.7 });  // its glazing all round
+            for (const cx of [-2.25, 2.25]) for (const cz of [-1.95, 1.95]) ST.add(box(0.16, 1.35, 0.16), 0xf2ead6, { m: T(hx + Math.cos(ry) * cx + Math.sin(ry) * cz, y + 3.62, hz - Math.sin(ry) * cx + Math.cos(ry) * cz, ry), rough: 0.7 });
+            ST.add(new THREE.ConeGeometry(4.3, 1.5, 4, 1).rotateY(Math.PI / 4).scale(1.08, 1, 0.96), 0x8f3e2a, { m: M(5.4 + 0.75), rough: 0.6 });   // the hipped roof, its eaves well out
+            ST.add(cyl(0.35, 0.35, 0.7, 8), 0xf2ead6, { m: M(6.9), rough: 0.7 }); ST.add(new THREE.ConeGeometry(0.5, 0.6, 8), 0x8f3e2a, { m: M(7.6 + 0.3), rough: 0.6 });
+            ST.add(sph(0.18, 10, 8), 0xfff0c0, { m: M(7.2), emit: 1 });                              // the lantern's lamp
+            for (let t = -2.4; t <= 2.4; t += 0.4) for (const q of [[t, 2.55], [t, -2.55], [2.85, t * 0.9], [-2.85, t * 0.9]]) ST.add(cyl(0.025, 0.025, 1.0, 5), 0xe8e2d0, { m: T(hx + Math.cos(ry) * q[0] + Math.sin(ry) * q[1], y + 3.2, hz - Math.sin(ry) * q[0] + Math.cos(ry) * q[1]), rough: 0.5 });
+            ST.add(box(5.8, 0.06, 5.2), 0xe8e2d0, { m: M(4.2), rough: 0.5 });   // the balcony's rail (as a thin frame)
+            ST.add(box(1.0, 2.1, 0.08), 0x5a3a26, { m: T(hx - Math.sin(ry) * side * 2.3, y, hz - Math.cos(ry) * side * 2.3, ry), rough: 0.6 });
+          }
+          // the leaves' meeting joint over the channel's middle
+          if (k > 0) { const pm = r.L.at(n.s), q0 = [pm.x - pm.nx * r.hr, pm.z - pm.nz * r.hr], q1 = [pm.x + pm.nx * r.hr, pm.z + pm.nz * r.hr], ym = e(n.s) + 0.007; MK.quad([q0[0] - pm.dx * 0.06, ym, q0[1] - pm.dz * 0.06], [q1[0] - pm.dx * 0.06, ym, q1[1] - pm.dz * 0.06], [q1[0] + pm.dx * 0.06, ym, q1[1] + pm.dz * 0.06], [q0[0] + pm.dx * 0.06, ym, q0[1] + pm.dz * 0.06], RGB(0x16171a), LY.asphalt); }
           // the leaf's seam and the gates' booms
           const q0 = [p.x - p.nx * r.hr, p.z - p.nz * r.hr], q1 = [p.x + p.nx * r.hr, p.z + p.nz * r.hr];
           MK.quad([q0[0] - p.dx * 0.1, y + 0.006, q0[1] - p.dz * 0.1], [q1[0] - p.dx * 0.1, y + 0.006, q1[1] - p.dz * 0.1], [q1[0] + p.dx * 0.1, y + 0.006, q1[1] + p.dz * 0.1], [q0[0] + p.dx * 0.1, y + 0.006, q0[1] + p.dz * 0.1], RGB(0x202020), LY.asphalt);
@@ -490,7 +525,16 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         if (K.straight) { const m = meet(K, a.hr, arms[K.b].hr); if (m && m.ta < a.cut && m.tb < arms[K.b].cut) poly.push(m.p); }
         if (!K.straight) { const pts = arcPts(K); if (K.ta < a.cut - 0.01) poly.push(pts[0]); for (let k = 1; k < pts.length - 1; k++) poly.push(pts[k]); const b = arms[K.b]; if (K.tb < b.cut - 0.01) poly.push(pts[pts.length - 1]); }
       }
-      rings.push(dedupe(poly));
+      if (!J.bowtie) rings.push(dedupe(poly));
+      else {
+        // a bow-tie square: the avenue straight through as carriageway; the rest of the junction a paved square at the walk's
+        // level (the closed road's arms end at its edge with a kerb across)
+        const keep = arms.filter(a => a.road === J.bowtie.keep), [aw, ae] = keep;
+        rings.push([A(aw, aw.cut, -aw.hr), A(aw, aw.cut, aw.hr), A(ae, ae.cut, -ae.hr), A(ae, ae.cut, ae.hr)]);
+        const ring = dedupe(poly), dist = (x, z) => (x - aw.ox) * aw.nx + (z - aw.oz) * aw.nz;
+        J._plazas = [clipHalfP(ring, (x, z) => dist(x, z) - aw.hr), clipHalfP(ring, (x, z) => -aw.hr - dist(x, z))].filter(P => P.length >= 3 && Math.abs(polyArea(P)) > 5);
+        J._dist = dist; J._hr = aw.hr;
+      }
     } else {
       // a mouth for each minor arm, from the major road's kerb line
       for (let i = 0; i < n; i++) {
@@ -508,6 +552,8 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       const tris = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(p[0], p[1])), []);
       for (const [i0, i1, i2] of tris) { const a = [ring[i0][0], y, ring[i0][1]], b = [ring[i1][0], y, ring[i1][1]], c = [ring[i2][0], y, ring[i2][1]]; S.tri(a, b, c, J.nyc ? TINT.asphaltNYC : TINT.asphalt, LY.asphalt); dbg.carriage.push(Object.assign([a, b, c], { src: J.id })); }
     }
+    // the square's two halves: pavers at the walk's level, a kerb along the avenue, the closed road's ends kerbed across
+    if (J.bowtie) squareDressing(J, A, y);
     // the corners: kerb chains and walk polygons
     for (let i = 0; i < n; i++) {
       const K = J.corners[i], a = arms[K.a], b = arms[K.b];
@@ -517,8 +563,10 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       if (!K.straight) { const pts = arcPts(K); if (K.ta < a.wcL - 0.01) chain.push(pts[0]); for (let k = 1; k < pts.length - 1; k++) chain.push(pts[k]); if (K.tb < b.wcR - 0.01) chain.push(pts[pts.length - 1]); }
       chain.push(A(b, b.wcR, -b.hr));
       const ch = dedupe(chain);
-      // kerb faces: the walk is on the left of the chain's travel (a's left side to b's right side, round the corner)
-      kerbChainOut(ch, y);
+      // kerb faces: the walk is on the left of the chain's travel (a's left side to b's right side, round the corner); in a
+      // square only along the avenue (the rest of the chain meets the square's paving at the same level)
+      if (!J.bowtie) kerbChainOut(ch, y);
+      else for (let k = 0; k + 1 < ch.length; k++) if (Math.abs(Math.abs(J._dist(...ch[k])) - J._hr) < 0.06 && Math.abs(Math.abs(J._dist(...ch[k + 1])) - J._hr) < 0.06) kerbChainOut([ch[k], ch[k + 1]], y);
       // the walk: the chain offset 0.3 (the kerb stone), then the building lines
       const inner = offsetChain(ch, 0.3);
       const outer = [A(b, b.wcR, -b.hw)];
@@ -528,8 +576,8 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       const wpoly = dedupe([...inner, ...outer]);
       if (wpoly.length >= 3 && Math.abs(polyArea(wpoly)) > 0.05) {
         const tr = THREE.ShapeUtils.triangulateShape(wpoly.map(p => new THREE.Vector2(p[0], p[1])), []);
-        const tint = fl ? TINT.concrete : TINT.flags;
-        for (const [i0, i1, i2] of tr) S.tri([wpoly[i0][0], y + 0.15, wpoly[i0][1]], [wpoly[i1][0], y + 0.15, wpoly[i1][1]], [wpoly[i2][0], y + 0.15, wpoly[i2][1]], tint, LY.flags);
+        const tint = J.bowtie ? TINT.plaza : fl ? TINT.concrete : TINT.flags;
+        for (const [i0, i1, i2] of tr) S.tri([wpoly[i0][0], y + 0.15, wpoly[i0][1]], [wpoly[i1][0], y + 0.15, wpoly[i1][1]], [wpoly[i2][0], y + 0.15, wpoly[i2][1]], tint, J.bowtie ? LY.pavers : LY.flags);
         // the kerb stone ring
         for (let k = 0; k + 1 < ch.length; k++) S.quad([ch[k][0], y + 0.15, ch[k][1]], [ch[k + 1][0], y + 0.15, ch[k + 1][1]], [inner[k + 1][0], y + 0.15, inner[k + 1][1]], [inner[k][0], y + 0.15, inner[k][1]], fl ? TINT.concrete : TINT.granite, LY.flags);
         // the outer step (NYC: down to the lot pad / ground)
@@ -555,17 +603,49 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
     }
   }
 
+  function clipHalfP(P, f) { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], fa = f(a[0], a[1]), fb = f(b[0], b[1]); if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return dedupe(out); }
+  function squareDressing(J, A, y) {
+    const yw = y + 0.15, name = J.bowtie.name || '', closed = J.bowtie.closed, keep = J.bowtie.keep;
+    const feature = /Marquee/.test(name) ? 'tkts-steps' : /Curtain/.test(name) ? 'statue' : 'clock-column';
+    let biggest = null;
+    for (const P of J._plazas) {
+      const tr = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []);
+      for (const [a, b, c] of tr) S.tri([P[a][0], yw, P[a][1]], [P[b][0], yw, P[b][1]], [P[c][0], yw, P[c][1]], TINT.plaza, LY.pavers);
+      dbg.walks.push(P.map(p => [p[0], yw, p[1]]));
+      // the kerb along the avenue: the edges that lie on its kerb line
+      for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (Math.abs(Math.abs(J._dist(...a)) - J._hr) < 0.05 && Math.abs(Math.abs(J._dist(...b)) - J._hr) < 0.05) { const sgn = Math.sign(J._dist((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)), aw = J.arms.find(q => q.road === keep); kerbFace(S, [a[0], y, a[1]], [b[0], y, b[1]], [aw.nx * sgn, 0, aw.nz * sgn], y, y, false, dbg); } }
+      const area = Math.abs(polyArea(P)); if (!biggest || area > biggest.area) biggest = { P, area };
+      // a paving pattern: granite bands across the square every 7.5 m, square to the avenue
+      const aw = J.arms.find(q => q.road === keep), ux = aw.dx, uz = aw.dz, ts = P.map(p => (p[0] - J.x) * ux + (p[1] - J.z) * uz), t0 = Math.min(...ts), t1 = Math.max(...ts);
+      for (let t = Math.ceil(t0 / 7.5) * 7.5; t < t1; t += 7.5) { const band = clipHalfP(clipHalfP(P, (x, z) => (x - J.x) * ux + (z - J.z) * uz - (t - 0.35)), (x, z) => (t + 0.35) - ((x - J.x) * ux + (z - J.z) * uz)); if (band.length < 3) continue; const tb = THREE.ShapeUtils.triangulateShape(band.map(p => new THREE.Vector2(p[0], p[1])), []); for (const [a, b, c] of tb) MK.tri([band[a][0], yw + 0.003, band[a][1]], [band[b][0], yw + 0.003, band[b][1]], [band[c][0], yw + 0.003, band[c][1]], RGB(0x8e8c88), LY.granite); }
+      // planters with trees down the long axis, café tables, benches, lit bollards along the avenue's kerb
+      const cx = P.reduce((q, p) => q + p[0], 0) / P.length, cz = P.reduce((q, p) => q + p[1], 0) / P.length, rr = rng(hashStr(J.id) + Math.round(cx));
+      const inside = (x, z, m) => pip(P, x, z) && edgeDist(P, x, z) > m;
+      for (let t = Math.ceil(t0 / 15) * 15 + 7.5; t < t1; t += 15) for (const o of [-1, 1]) { const off = (J._dist(cx, cz) > 0 ? 1 : -1) * (J._hr + 4 + (o > 0 ? 7 : 0)), x = J.x + ux * t + aw.nx * off, z = J.z + uz * t + aw.nz * off; if (!inside(x, z, 1.8)) continue; I.add('planter-box', x, yw, z, Math.atan2(ux, uz)); I.add(treeId('tree-street'), x, yw + 0.5, z, rr() * 6.28, 0.9 + rr() * 0.2, tint(Math.round(x), Math.round(z))); furnitureOK.push([x, z, 'planter-box']); }
+      for (let k = 0; k < Math.min(14, area / 120); k++) { const x = cx + (rr() - 0.5) * 30, z = cz + (rr() - 0.5) * 30; if (!inside(x, z, 2.5) || Math.hypot(x - cx, z - cz) < 9) continue; I.add(rr() < 0.65 ? 'cafe-set' : 'bench-nyc', x, yw, z, rr() * 6.28); furnitureOK.push([x, z, 'cafe-set']); }
+      for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (!(Math.abs(Math.abs(J._dist(...a)) - J._hr) < 0.05 && Math.abs(Math.abs(J._dist(...b)) - J._hr) < 0.05)) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 2.25; t < L - 1; t += 4.5) { const x = a[0] + (b[0] - a[0]) * t / L, z = a[1] + (b[1] - a[1]) * t / L, sg = Math.sign(J._dist(x, z)), bx = x + aw.nx * sg * 0.6, bz = z + aw.nz * sg * 0.6; if (Math.round(t / 4.5) % 7 === 3) { I.add('nyc-bishop', bx, yw, bz, Math.atan2(-aw.nx * sg, -aw.nz * sg)); lamp('nyc-bishop', bx, yw, bz, -aw.nx * sg, -aw.nz * sg); } else { I.add('bollard-lit', bx, yw, bz, 0); lamp('bollard-lit', bx, yw, bz, 0, 0); } } }
+    }
+    if (biggest) { const P = biggest.P, cx = P.reduce((q, p) => q + p[0], 0) / P.length, cz = P.reduce((q, p) => q + p[1], 0) / P.length, aw = J.arms.find(q => q.road === keep); const cl = J.arms.find(q => q.road === closed); I.add(feature, cx, yw, cz, Math.atan2(cl.dx, cl.dz) + (feature === 'tkts-steps' ? Math.PI / 2 : 0)); furnitureOK.push([cx, cz, feature]); (dbg.features ||= []).push({ id: feature, x: cx, z: cz, square: name }); }
+    // the avenue's markings through the square: a double yellow centre, dashed lane lines
+    { const aw = J.arms.find(q => q.road === keep), ae = J.arms.find(q => q.road === keep && q !== aw), E0 = A(aw, aw.cut, 0), E1 = A(ae, ae.cut, 0), L = Math.hypot(E1[0] - E0[0], E1[1] - E0[1]), ux = (E1[0] - E0[0]) / L, uz = (E1[1] - E0[1]) / L, nx = -uz, nz = ux, ym = y + 0.004;
+      const strip = (t0, t1, o0, o1, col) => MK.quad([E0[0] + ux * t0 + nx * o0, ym, E0[1] + uz * t0 + nz * o0], [E0[0] + ux * t1 + nx * o0, ym, E0[1] + uz * t1 + nz * o0], [E0[0] + ux * t1 + nx * o1, ym, E0[1] + uz * t1 + nz * o1], [E0[0] + ux * t0 + nx * o1, ym, E0[1] + uz * t0 + nz * o1], col, LY.paint);
+      strip(2, L - 2, 0.08, 0.2, TINT.yellow); strip(2, L - 2, -0.2, -0.08, TINT.yellow);
+      for (const o of [keep.C.laneW, -keep.C.laneW]) for (let t = 4; t + 3 < L - 4; t += 9) strip(t, t + 3, o - 0.06, o + 0.06, TINT.white); }
+    // the closed road's ends: a kerb across, at the square's edge
+    for (const a of J.arms) if (a.road === closed) { const L0 = A(a, a.cut, -a.hr), L1 = A(a, a.cut, a.hr); kerbFace(S, [L0[0], y, L0[1]], [L1[0], y, L1[1]], [-a.dx, 0, -a.dz], y, y, false, dbg); }
+  }
+  function edgeDist(P, x, z) { let d = Infinity; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const dx = P[i][0] - P[j][0], dz = P[i][1] - P[j][1], L = dx * dx + dz * dz; let t = L ? ((x - P[j][0]) * dx + (z - P[j][1]) * dz) / L : 0; t = clamp(t, 0, 1); d = Math.min(d, Math.hypot(P[j][0] + dx * t - x, P[j][1] + dz * t - z)); } return d; }
   function junctionDressing(J) {
     const arms = J.arms, y = LEVEL.road;
     const A = (a, t, o) => [a.ox + a.dx * t + a.nx * o, a.oz + a.dz * t + a.nz * o];
     const quadT = (a, t0, t1, o0, o1, col, ly = LY.paint, yy = y + 0.004) => { const p = [A(a, t0, o0), A(a, t1, o0), A(a, t1, o1), A(a, t0, o1)]; MK.quad(...p.map(q => [q[0], yy, q[1]]), col, ly); };
     for (const a of arms) {
-      const C = a.road.C; if (C.noWalk || a.through) continue;
+      const C = a.road.C; if (C.noWalk || a.through || (J.bowtie && a.road === J.bowtie.closed)) continue;
       const cw = J.nyc ? 4.2 : 3.6, t0 = a.cut + 0.6;
       // the crossing: continental bars
       for (let o = -a.hr + 0.45; o + 0.55 <= a.hr - 0.3; o += 1.15) quadT(a, t0, t0 + cw, o, o + 0.55, TINT.white);
       // tactile pads at both ends, on the walk
-      for (const s of [1, -1]) quadT(a, t0 + 0.4, t0 + cw - 0.4, s * (a.hr + 0.32), s * (a.hr + 0.95), TINT.tactile, LY.paint, y + 0.154);
+      if (Math.max(a.wcL || 0, a.wcR || 0) > a.cut + 0.7) for (const s of [1, -1]) quadT(a, t0 + 0.4, t0 + cw - 0.4, s * (a.hr + 0.32), s * (a.hr + 0.95), TINT.tactile, LY.paint, y + 0.154);   // (no ramp there: pads on the walk)
       // the stop bar on the approach side (−n)
       const ts = t0 + cw + 1.2, inner = C.median && C.medianKind !== 'barrier' ? 0.15 : (C.centre === 'double-yellow' ? 0.25 : 0.15);
       if (a.road.C.lanes) quadT(a, ts, ts + 0.6, -a.hr + (C.set === 'fl' ? 0.5 : 0.3), -inner, TINT.white);
@@ -592,7 +672,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         const hry = Math.atan2(-b.dx, -b.dz);   // the head faces back into the junction (toward drivers coming at it across the junction)
         const hm = I.add('signal-head', hx, hy, hz, hry);
         const lens = {};
-        ['red', 'amber', 'green'].forEach((c, li) => { lens[c] = signalLens(hx, hy + SIGNAL_LENS_Y[li], hz, hry); });
+        if (lod < 2) ['red', 'amber', 'green'].forEach((c, li) => { lens[c] = signalLens(hx, hy + SIGNAL_LENS_Y[li], hz, hry); });
         signals.push({ id: `${J.id}:${bi}:${k}`, junction: J.id, arm: bi, road: b.road.id, x: hx, y: hy, z: hz, heading: hry, lens, state: null });
       }
     });
@@ -614,7 +694,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
     if (kind === 'straight') MK.tri(A(t - 1.4, 0), A(t, -0.5), A(t, 0.5), TINT.white, LY.paint);
     else { MK.quad(A(t, 0.1), A(t - 0.2, 0.1), A(t - 0.2, 1.0), A(t, 1.0), TINT.white, LY.paint); MK.tri(A(t - 0.1, 1.6), A(t - 0.6, 0.9), A(t + 0.4, 0.9), TINT.white, LY.paint); MK.tri(A(t - 1.4, 0), A(t, -0.5), A(t, 0.5), TINT.white, LY.paint); }
   }
-  function blade(x, y, z, ry, name) { BL.push({ x, y, z, ry, name }); }
+  function blade(x, y, z, ry, name) { if (lod < 2) BL.push({ x, y, z, ry, name }); }
   function signalLens(x, y, z, ry) { LENS.push({ x: x + Math.sin(ry) * 0.142, y, z: z + Math.cos(ry) * 0.142, ry }); return LENS.length - 1; }
 
   // ---------------------------------------------------------------- markings along a piece
@@ -659,6 +739,20 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       }
     }
     if (r.cls === 'ramp') { strip(a0, a1, -hr + 1.0 - 0.07, -hr + 1.0 + 0.07, yel); strip(a0, a1, hr - 1.0 - 0.08, hr - 1.0 + 0.08, wht); }
+    // the road's wear: manholes, drains at the kerbs, patches, oil in the parking lanes and at the stop lines, cracks, tyre marks
+    if (lod >= 2) return;
+    const at = (s, o) => { const p = r.L.at(s); return [p.x + p.nx * o, e(s) + 0.008, p.z + p.nz * o, Math.atan2(p.dx, p.dz)]; };
+    const lw = C.laneW || 3.5, off = (C.median || 0) / 2 + (C.centre === 'double-yellow' ? 0.2 : 0);
+    for (let s = a0 + 12, k = 0; s < a1 - 6; s += 37, k++) { const side = hash2(r.idx, k, 1) < 0.5 ? 1 : -1, [x, y, z, ry] = at(s, side * (off + lw * 0.5)); decal('manhole', x, y, z, ry + k, 0.85, 0.85); }
+    if (!C.noWalk) for (const side of [1, -1]) { for (let s = a0 + 2.5; s < a1 - 1; s += 58) { const [x, y, z, ry] = at(s, side * (hr - 0.32)); decal('drain', x, y, z, ry + Math.PI / 2, 1.15, 1.15); } const [x, y, z, ry] = at(a1 - 2.5, side * (hr - 0.32)); if (a1 - a0 > 8) decal('drain', x, y, z, ry + Math.PI / 2, 1.15, 1.15); }
+    for (let s = a0 + 18, k = 0; s < a1 - 10; s += 23, k++) {
+      const h = hash2(r.idx, k, 7); if (h > 0.55) continue;
+      const o = (hash2(r.idx, k, 8) - 0.5) * (2 * hr - 2), [x, y, z, ry] = at(s, o);
+      decal(h < 0.25 ? 'patch' : h < 0.42 ? 'crack' : 'oil', x, y, z, ry + (h < 0.25 ? 0 : k), h < 0.25 ? 2.5 + hash2(r.idx, k, 9) * 3.5 : 2.2, h < 0.25 ? 1.6 + hash2(r.idx, k, 10) * 2 : 2.2);
+    }
+    if (C.park) for (const side of [1, -1]) for (let s = a0 + 6, k = 0; s < a1 - 4; s += 6.1, k++) if (hash2(r.idx, k, side + 20) < 0.35) { const [x, y, z, ry] = at(s, side * (hr - C.park / 2)); decal('oil', x, y, z, ry + k, 1.4, 2.8); }
+    if (C.lanes && pc.j1) for (let k = 0; k < C.lanes; k++) { const [x, y, z, ry] = at(a1 - 3, (off + lw * (k + 0.5))); decal('oil', x, y, z, ry, 1.6, 3.2); const [x2, y2, z2, ry2] = at(a1 - 12, (off + lw * (k + 0.5))); decal('tyre', x2, y2, z2, ry2, 2.0, 9); }
+    if (C.lanes && pc.j0) for (let k = 0; k < C.lanes; k++) { const [x, y, z, ry] = at(a0 + 3, -(off + lw * (k + 0.5))); decal('oil', x, y, z, ry, 1.6, 3.2); }
   }
 
   // ---------------------------------------------------------------- furniture along a piece
@@ -729,7 +823,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         if (C.tree !== 'street' && H(r.idx, Math.round(s), side + 5) < 0.35) continue;
         const sp = species(side, s), o = nyc ? hr + 1.15 : hr + 0.3 + (C.verge || 1) / 2;
         const q = placeAt(side, s, o, treeId(sp), H(r.idx, s, 9) * 6.28, { scale: 0.85 + H(r.idx, s, 3) * 0.35, tint: tint(r.idx, s) });
-        if (q) { take(side, s, nyc ? 1.5 : 3); if (nyc) I.add('tree-pit', q.x, q.y, q.z, Math.atan2(r.L.at(s).dx, r.L.at(s).dz)); }
+        if (q) { take(side, s, nyc ? 1.5 : 3); if (nyc) { const ry = Math.atan2(r.L.at(s).dx, r.L.at(s).dz); I.add('tree-pit', q.x, q.y, q.z, ry); decal('treegrate', q.x, q.y + 0.012, q.z, ry, 1.42, 1.42); } }
       }
       // median palms
       if (med) for (let s = med[0] + 7; s < med[1] - 5; s += 15) { const p = r.L.at(s); if (!own(p.x, p.z)) continue; if (Math.abs(((s - med[0]) % C.lampGap)) < 3) continue; const sp = (r.idx % 3) ? 'palm-royal' : 'palm-sabal'; I.add(treeId(sp), p.x, e(s) + 0.15, p.z, H(r.idx, s) * 6.28, 0.9 + H(r.idx, s, 2) * 0.25, tint(r.idx, s)); furnitureOK.push([p.x, p.z, sp]); }
@@ -744,6 +838,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         if (H(r.idx, pc.s0, side) < 0.45 && isFree(side, a1 - 4.5, 1.4) && lod === 0) { placeAt(side, a1 - 4.5, hw - 0.6, 'newsbox-row', 'road'); take(side, a1 - 4.5, 1.4); }
         if (H(r.idx, pc.s0, side + 3) < 0.25 && isFree(side, a0 + 5)) { placeAt(side, a0 + 5, hr + 0.7, 'mailbox-usps', 'road'); take(side, a0 + 5, 1); }
         if (C.park && lod === 0) for (let s = a0 + 12; s < a1 - 10; s += 30) if (isFree(side, s)) { placeAt(side, s, hr + 0.45, 'parking-meter', 'road'); take(side, s, 0.8); }
+        for (let s = a0 + 7, k = 0; s < a1 - 4; s += 19, k++) if (hash2(r.idx, k, side + 40) < 0.4) { const p = r.L.at(s), o = side * (hr + 2.2 + hash2(r.idx, k, 41) * (hw - hr - 3)); decal(hash2(r.idx, k, 42) < 0.5 ? 'utility' : 'manhole', p.x + p.nx * o, e(s) + 0.158, p.z + p.nz * o, Math.atan2(p.dx, p.dz), 0.75, 0.75); }
       }
       if (r.cls === 'avenue' || r.cls === 'broadway') {
         // Link kiosks, bus shelters, subway entrances
@@ -758,7 +853,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         if (r.cls === 'local') for (const a of aprons[side]) { const s = a.s + a.w / 2 + 1.2; if (s < a1 && isFree(side, s, 0.4)) { placeAt(side, s, hr + 0.45, 'mailbox-post', 'road'); take(side, s, 0.5); } }
       }
       // bus stops on the arterials and mains
-      if ((r.cls === 'arterial' || r.cls === 'main') && len > 120) for (let s = a0 + 60; s < a1 - 40; s += 420) { const side = H(r.idx, s) < 0.5 ? 1 : -1; if (!isFree(side, s, 3)) continue; const q = placeAt(side, s, hw - 1.0, 'bus-shelter-fl', 'out'); if (q) { placeAt(side, s - 3, hr + 0.6, 'bus-stop-sign', 'road'); placeAt(side, s + 2.8, hw - 0.5, 'bin-fl', 'road'); take(side, s, 4); } }
+      if ((r.cls === 'arterial' || r.cls === 'main') && len > 120) for (let s = a0 + 60; s < a1 - 40; s += 420) { const side = H(r.idx, s) < 0.5 ? 1 : -1; if (!isFree(side, s, 3)) continue; const q = placeAt(side, s, hw - 1.0, 'bus-shelter-fl', 'out'); if (q) { { const P = (ss, o) => { const p = r.L.at(ss); return [p.x + p.nx * side * o, e(ss) + 0.155, p.z + p.nz * side * o]; }; MK.quad(P(s - 3, hr + 0.3), P(s + 3, hr + 0.3), P(s + 3, hw), P(s - 3, hw), TINT.concrete, LY.flags); } placeAt(side, s - 3, hr + 0.6, 'bus-stop-sign', 'road'); placeAt(side, s + 2.8, hw - 0.5, 'bin-fl', 'road'); take(side, s, 4); } }
     }
   }
   function wires(p, q, W3) {
@@ -806,6 +901,10 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       S.quad(P(sa, hr + 1.0, 0.15), P(sb, hr + 1.0, 0.15), P(sb, hw, 0.15), P(sa, hw, 0.15), col, LY.flags);
       const out = (() => { const p = r.L.at(sb); return [-p.nx * side, 0, -p.nz * side]; })();
       S.wall(P(sb, hr, 0), P(sa, hr, 0), P(sa, hr, 0.15), P(sb, hr, 0.02), col, LY.flags, out);
+    }
+    if (a.ramp) {   // the tactile pad down the ramp, its yellow truncated domes as a paint
+      const y = o => 0.02 + Math.min(1, (o - hr) / 1.0) * 0.13 + 0.006;
+      MK.quad(P(s0 + 0.2, hr + 0.12, y(hr + 0.12)), P(s1 - 0.2, hr + 0.12, y(hr + 0.12)), P(s1 - 0.2, hr + 0.75, y(hr + 0.75)), P(s0 + 0.2, hr + 0.75, y(hr + 0.75)), TINT.tactile, LY.paint);
     }
     if (!r.C.noWalk) { const p = r.L.at(a.s); S.wall(P(s0 - f, hw, 0.15), P(s1 + f, hw, 0.15), P(s1 + f, hw, LEVEL.ground - r.elev(a.s)), P(s0 - f, hw, LEVEL.ground - r.elev(a.s)), col, LY.flags, [p.nx * side, 0, p.nz * side]); }
   }
@@ -925,12 +1024,17 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         S.quad(Pq(a, o0, LEVEL.walk), Pq(b, o0, LEVEL.walk), Pq(b, o1, LEVEL.walk), Pq(a, o1, LEVEL.walk), TINT.pavers, LY.pavers, [[0, 0], [len, 0], [len, o1], [0, o1]].map(([u, v]) => [u + hashStr(L.id) % 7 + i * len, v]));
         S.wall(Pq(a, o1, LEVEL.walk), Pq(b, o1, LEVEL.walk), Pq(b, o1, LEVEL.ground), Pq(a, o1, LEVEL.ground), TINT.granite, LY.granite, [nx, 0, nz]);
         S.quad(Pq(a, 0, LEVEL.ground + 0.2), Pq(b, 0, LEVEL.ground + 0.2), Pq(b, o0, LEVEL.walk), Pq(a, o0, LEVEL.walk), TINT.granite, LY.granite);
-        const ry = Math.atan2(b[0] - a[0], b[1] - a[1]);
-        for (let s = 1.25; s < len; s += 2.5) { const x = a[0] + (b[0] - a[0]) * s / len + nx * 0.35, z = a[1] + (b[1] - a[1]) * s / len + nz * 0.35; I.add('railing-promenade', x, LEVEL.walk, z, ry + Math.PI / 2); }
-        const g = (i * 7) % 4;
-        if (g === 0 || g === 2) { const x = mx + nx * 1.2, z = mz + nz * 1.2; I.add('fl-acorn', x, LEVEL.walk, z, 0); lamp('fl-acorn', x, LEVEL.walk, z, 0, 0); furnitureOK.push([x, z, 'fl-acorn']); }
-        if (g === 1) { const x = mx + nx * 2.4 + (b[0] - a[0]) / len * 4, z = mz + nz * 2.4 + (b[1] - a[1]) / len * 4; I.add('bench-fl', x, LEVEL.walk, z, Math.atan2(-nx, -nz)); furnitureOK.push([x, z, 'bench-fl']); }
-        if (g === 1 || g === 3) { const x = mx + nx * 7.6, z = mz + nz * 7.6; I.add(treeId('palm-royal'), x, LEVEL.walk, z, H(i, 3) * 6.28, 0.85 + H(i, 4) * 0.3, tint(i, 5)); }
+        const ry = Math.atan2(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
+        for (let s = 1.25; s < len; s += 2.5) { const x = a[0] + ux * s + nx * 0.35, z = a[1] + uz * s + nz * 0.35; I.add('railing-promenade', x, LEVEL.walk, z, ry + Math.PI / 2); }
+        // the rhythm by distance along the shore (not by edge): lamps every 18 m, a bench between, planters with palms
+        // every 36 m, a granite band every 6 m in the paving, ladders down the wall every 54 m
+        const cum = L.cum || (L.cum = (() => { const c = [0]; for (let k = 1; k <= L.P.length; k++) { const p0 = L.P[k - 1], p1 = L.P[k % L.P.length]; c.push(c[k - 1] + Math.hypot(p1[0] - p0[0], p1[1] - p0[1])); } return c; })());
+        const c0 = cum[i], at = (d, o) => [a[0] + ux * (d - c0) + nx * o, a[1] + uz * (d - c0) + nz * o];
+        for (let d = Math.ceil(c0 / 6) * 6; d < c0 + len; d += 6) { const p0 = at(d - 0.2, 0.4), p1 = at(d + 0.2, 0.4), p2 = at(d + 0.2, o1), p3 = at(d - 0.2, o1); MK.quad([p0[0], LEVEL.walk + 0.004, p0[1]], [p1[0], LEVEL.walk + 0.004, p1[1]], [p2[0], LEVEL.walk + 0.004, p2[1]], [p3[0], LEVEL.walk + 0.004, p3[1]], RGB(0xc9c1b4), LY.flags); }
+        for (let d = Math.ceil(c0 / 18) * 18; d < c0 + len; d += 18) { const [x, z] = at(d, 1.3); I.add('fl-acorn', x, LEVEL.walk, z, 0); lamp('fl-acorn', x, LEVEL.walk, z, 0, 0); furnitureOK.push([x, z, 'fl-acorn']); const [bx, bz] = at(d, 8.2); I.add('bollard-lit', bx, LEVEL.walk, bz, 0); lamp('bollard-lit', bx, LEVEL.walk, bz, 0, 0); }
+        for (let d = Math.ceil((c0 - 9) / 18) * 18 + 9; d < c0 + len; d += 18) { if (d < c0) continue; const [x, z] = at(d, 2.2); I.add('bench-fl', x, LEVEL.walk, z, Math.atan2(-nx, -nz)); furnitureOK.push([x, z, 'bench-fl']); }
+        for (let d = Math.ceil((c0 - 4.5) / 36) * 36 + 4.5; d < c0 + len; d += 36) { if (d < c0) continue; const [x, z] = at(d, 6.6); I.add('planter-round', x, LEVEL.walk, z, 0); I.add(treeId('palm-royal'), x, LEVEL.walk + 0.6, z, H(Math.round(d), 3) * 6.28, 0.8 + H(Math.round(d), 4) * 0.3, tint(Math.round(d), 5)); furnitureOK.push([x, z, 'planter-round']); }
+        for (let d = Math.ceil(c0 / 54) * 54 + 27; d < c0 + len; d += 54) { if (d < c0) continue; const [x, z] = at(d, -0.32); I.add('seawall-ladder', x, LEVEL.ground + 0.2, z, Math.atan2(nx, nz)); }
       }
     } else if (t === 'mangrove') {
       for (let s = 2; s < len; s += 6.5) {
@@ -1151,6 +1255,14 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
     im.name = 'kit: name blades'; group.add(im); meshes.push(im); ownedGeoms.push(g); void uv;
     famCount.sign = (famCount.sign || 0) + BL.length;
   }
+  // the decals: one instanced mesh, each its cell of the decal atlas
+  if (DC.length) {
+    const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), D = decalAtlas(), rects = new Float32Array(DC.length * 4);
+    const im = new THREE.InstancedMesh(g, D.mat, DC.length); im.name = 'kit: ground decals'; im.renderOrder = 2;
+    DC.forEach((d, i) => { im.setMatrixAt(i, T(d.x, d.y, d.z, d.ry, 0, 0, d.sx, 1, d.sz)); rects.set(decalRect(d.kind), i * 4); });
+    g.setAttribute('aRect', new THREE.InstancedBufferAttribute(rects, 4)); group.add(im); meshes.push(im); ownedGeoms.push(g);
+    famCount.decal = DC.length;
+  }
   // the signal lenses: one instanced mesh, coloured per instance (the hook traffic.js drives)
   let lensMesh = null;
   if (LENS.length) {
@@ -1160,14 +1272,14 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
     group.add(lensMesh); meshes.push(lensMesh); ownedGeoms.push(g);
   }
   const LIT = { red: new THREE.Color(4, 0.25, 0.15), amber: new THREE.Color(4, 2.2, 0.2), green: new THREE.Color(0.3, 4, 1.6) }, DARK = { red: new THREE.Color(0.18, 0.04, 0.03), amber: new THREE.Color(0.2, 0.12, 0.02), green: new THREE.Color(0.03, 0.15, 0.08) };
-  const setSignal = (i, state) => { const sg = signals[i]; if (!sg || !lensMesh) return false; for (const c of ['red', 'amber', 'green']) lensMesh.setColorAt(sg.lens[c], c === state ? LIT[c] : DARK[c]); sg.state = state; lensMesh.instanceColor.needsUpdate = true; return true; };
+  const setSignal = (i, state) => { const sg = signals[i]; if (!sg || !lensMesh || sg.lens.red === undefined) { if (sg) sg.state = state; return !!sg; } for (const c of ['red', 'amber', 'green']) lensMesh.setColorAt(sg.lens[c], c === state ? LIT[c] : DARK[c]); sg.state = state; lensMesh.instanceColor.needsUpdate = true; return true; };
   signals.forEach((sg, i) => setSignal(i, (sg.arm % 2) ? 'red' : 'green'));
   // the lamps' pools on the ground
   let glowMesh = null;
   if (lights.length) {
     const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     glowMesh = new THREE.InstancedMesh(g, M.glow, lights.length); glowMesh.name = 'kit: lamp pools'; glowMesh.renderOrder = 3;
-    lights.forEach((l, i) => { const gy = groundY(l.x, l.z); glowMesh.setMatrixAt(i, T(l.x, gy + 0.03, l.z, 0, 0, 0, l.r * 2, 1, l.r * 2)); glowMesh.setColorAt(i, new THREE.Color(l.col).multiplyScalar(0.55 * l.dim)); });
+    lights.forEach((l, i) => { const gy = groundY(l.x, l.z); glowMesh.setMatrixAt(i, T(l.x, gy + 0.03, l.z, 0, 0, 0, l.r * 3.2, 1, l.r * 3.2)); glowMesh.setColorAt(i, new THREE.Color(l.col).multiplyScalar(0.42 * l.dim)); });
     group.add(glowMesh); meshes.push(glowMesh); ownedGeoms.push(g);
   }
   function groundY(x, z) { let y = LEVEL.ground; NET.roadSegs.near(x, z, 30, (sg, d2, t) => { const r = sg.road, s = r.L.cum[sg.i] + t * (r.L.cum[sg.i + 1] - r.L.cum[sg.i]), d = Math.sqrt(d2); if (d < r.hr + 0.2) y = Math.max(y, r.elev(s)); else if (d < r.hw) y = Math.max(y, r.elev(s) + 0.15); }); return y; }

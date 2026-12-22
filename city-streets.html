@@ -111,6 +111,8 @@ SCENES.junction = { name: 'Downtown junction', x: xs[4], z: zs[-1], cam: [xs[4] 
   SCENES.marina = { name: 'Bayfront Marina', x: px + nx * 70, z: pz + nz * 70, cam: [px - nz * 70 - nx * 15, 20, pz + nx * 70 - nz * 15], look: [px + nx * 60, 0, pz + nz * 60], walk: [px - nx * 6, pz - nz * 6], R: 200 }; }
 SCENES.kerb = { name: 'Close-up: kerb and corner', x: xs[4], z: zs[-1], cam: [xs[4] + 4.2, 1.15, zs[-1] + 8.2], look: [xs[4] + 7.4, 0.8, zs[-1] + 11.9], walk: [xs[4] + 12, zs[-1] + 16], R: 60 };
 { const J = NET.junctions.find(J => J.signal && J.arms.length === 4 && J.arms.every(a => a.road.cls === 'arterial')); if (J) SCENES.arterial = { name: 'Florida arterial junction', x: J.x, z: J.z, cam: [J.x + 60, 26, J.z + 70], look: [J.x, 1, J.z], walk: [J.x + 25, J.z + 25], R: 190 }; }
+for (const q of map.downtownGrid.squares) { const k = 'sq-' + q.name.split(' ')[0].toLowerCase(); SCENES[k] = { name: q.name, x: q.at[0], z: q.at[1], cam: [q.at[0] + 55, 30, q.at[1] + 70], look: [q.at[0], 1, q.at[1]], walk: [q.at[0] + 18, q.at[1] + 14], R: 190 }; }
+{ const b = findBridgeCentre('Bayfront Bridge'); if (b) { const p = b.b.road.L.at(b.b.nav.s); SCENES.bascule = { name: 'Bayfront Bridge: the bascule', x: p.x, z: p.z, cam: [p.x + p.nx * 48 + p.dx * 26, 10, p.z + p.nz * 48 + p.dz * 26], look: [p.x, 4, p.z], walk: [p.x + p.dx * 20, p.z + p.dz * 20], R: 120 }; } }
 SCENES.broadwayEnd = { name: 'Where it meets the existing Broadway', x: -190, z: 30, cam: [-250, 18, 70], look: [-170, 1, 20], walk: [-215, 40], R: 170 };
 SCENES.catalogue = { name: 'Catalogue (every piece)', catalogue: true };
 
@@ -275,7 +277,7 @@ async function check() {
         samples++; const cv = coverAt(H, tris, x, z); if (!cv.ys.length && !cv.edge) gaps.push(`${r.id} s ${s.toFixed(0)} o ${o.toFixed(1)} (${x.toFixed(1)}, ${z.toFixed(1)})`);
       }
     }
-    for (const J of NET.junctions) { if (!(J.x >= R.x0 + 1 && J.x < R.x1 - 1 && J.z >= R.z0 + 1 && J.z < R.z1 - 1)) continue; if (J.minor) continue; for (const a of J.arms) for (let t = 0; t < a.cut; t += 1.5) for (const f of [-0.7, 0, 0.7]) { const x = a.ox + a.dx * t + a.nx * f * a.hr, z = a.oz + a.dz * t + a.nz * f * a.hr; samples++; const cv = coverAt(H, tris, x, z); if (!cv.ys.length && !cv.edge) gaps.push(`junction ${J.id} (${x.toFixed(1)}, ${z.toFixed(1)})`); } }
+    for (const J of NET.junctions) { if (!(J.x >= R.x0 + 1 && J.x < R.x1 - 1 && J.z >= R.z0 + 1 && J.z < R.z1 - 1)) continue; if (J.minor) continue; for (const a of J.arms) if (!(J.bowtie && a.road === J.bowtie.closed)) for (let t = 0; t < a.cut; t += 1.5) for (const f of [-0.7, 0, 0.7]) { const x = a.ox + a.dx * t + a.nx * f * a.hr, z = a.oz + a.dz * t + a.nz * f * a.hr; samples++; const cv = coverAt(H, tris, x, z); if (!cv.ys.length && !cv.edge) gaps.push(`junction ${J.id} (${x.toFixed(1)}, ${z.toFixed(1)})`); } }
     // overlaps: a jittered 0.7 m grid over every carriageway cell
     for (const [k, L] of H.m) { const X = Math.floor(k / 1e6 + (k < 0 ? -0 : 0)); }
     const seen = new Set();
