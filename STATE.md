@@ -61,6 +61,17 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   elevator's doors seen from the centre seats. Three new looks (`owed`, `mouse`, `wrap`), the safe's `lamp` brighter, looks can
   cross-fade (`xfade`), four new effects, two props. His to check: the new songs by ear (no one has listened; one ACE-Step voice per
   song, so Opal's and Fitch's verses in Marge's song are in Marge's voice), the bear's new place, the new staging.
+- **THE STREET'S FILL (branch `street-fill`, not merged yet; 2026-12-21, Jack: "make the strip flow better. on the side with all
+  the theaters there are just big gaps"; round two the same day):** the theatre side is continuous from the Van Wezel's east doors to
+  the wedge block before Carol Morsani (pocket plaza, ticket shop, bookshop, box office forecourt, diner, bar, stage door alley,
+  cafe, hotel); the west forecourt has a fountain, lamps and a poster drum; the Van Wezel's plain glass west of its doors a planted
+  edge, lit bill vitrines and a name band; Carol Morsani's flank over the wedge a mural; both pavements furnished end to end (25 trees,
+  were 9). Kept clear: 6 m either side of every street door, 8 m round the marquees over the pavement, the queues as `mdaQueue` and
+  `VWA.queue` stand them, the 3.4 m strip. One mesh + one pools mesh (2 draws, ~52k triangles), `assets/street/fill-atlas.jpg`;
+  "Broadway east" view; `MIDTOWN.street.check()` (THE STREET's and the fill's, blank walls included) is a `checkAll` row and passes
+  on both sides (the north row's last lot no longer reaches into house 1's back lane). His to judge: the look, the names (Stage Door
+  Diner, The Green Room, Interval Café, The Prompt Book, Hotel Marquee), the mural; the Van Wezel's foyer glass east of its doors is
+  now behind the shops.
 - **Theatre 2's desk crew (branch `heist-long`, its own commit):** the stage manager (lights) and the sound operator in the two
   chairs of Theatre 2's stalls desk (x 19.48 / 20.48, z −8.47), on duty exactly when Theatre 2's audience is (`MDA.houses.t2` avail
   and perfAt), on the house-1 desk operators' code (opsBody / opsDeskPose); a GO reach on each light change, a laptop tap at each

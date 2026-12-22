@@ -26,6 +26,14 @@ the Midtown side, The Understudy on the Van Wezel side. The licences in one plac
   `und-closing-2-wizards.mp3`; another band's commercial recordings). The page finds them by the folder's listing, so a copy
   without them asks for nothing and logs no 404; on GitHub Pages it asks for nothing at all.
 
+## The street's fill (2026-12-21, branch `street-fill`)
+
+`street/fill-atlas.jpg` — the materials of the infill between the Van Wezel and Carol Morsani Hall and of the pavements'
+furniture (THE STREET'S FILL in `midtown.html`), built by `tools/street-fill-atlas.py`: **CC0** brick, sandstone and plaster
+from Poly Haven and four maps already in `understudy/textures/`, plus drawn ones (the project's own). Every source, author
+and licence is in **`street/CREDITS.md`**. The lettering on it is drawn by the page: text only, no logo or artwork of any
+real production.
+
 ## Beetlejuice, prepared for Carol Morsani Hall (2026-12-21, branch `beetlejuice-prep`: not wired into the page yet)
 
 Carried over from the Palace's Beetlejuice (gms-theater); `docs/beetlejuice-production.md` is the manual, `beetlejuice/CREDITS.md`
