@@ -51,7 +51,7 @@
   </div>
   <div class="row"><button id="drive">Take a car (F)</button><button id="cam">Camera (C)</button><button id="snd">Sound: off</button><button id="chk">Run checks</button></div>
   <div id="read">…</div>
-  <div id="help">Free camera: drag to orbit, right-drag to pan, wheel to zoom. Driving: W/S or ↑/↓ throttle and brake (hold S when stopped to reverse), A/D steer, Space handbrake, H horn, L lights, Q/E indicators, C camera, F out. A gamepad works too.</div>
+  <div id="help">Free camera: drag to orbit, right-drag to pan, wheel to zoom. (Driving is off: ?driving=1 for the old test) W/S or ↑/↓ throttle and brake (hold S when stopped to reverse), A/D steer, Space handbrake, H horn, L lights, Q/E indicators, C camera, F out. A gamepad works too.</div>
 </div>
 <div id="speedo"><span id="mph">0</span><small>mph · <span id="gear">D</span></small></div>
 <div id="miniBar"><button id="mCity" class="on">City</button><button id="mLocal">Local</button></div>
@@ -61,14 +61,16 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Traffic, buildRoadGraph, roadMeshes, clock12, demand, demandTable, CLASSES, carriageHalf, signalState } from './assets/city/traffic.js';
+import { Traffic, buildRoadGraph, buildStreetGraph, roadMeshes, clock12, demand, demandTable, CLASSES, carriageHalf, signalState } from './assets/city/traffic.js';
 import { TYPES, TYPE_KEYS } from './assets/city/car-models.js';
 
 const Q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 const M = await (await fetch('assets/city/city-map.json')).json();
 const tg0 = performance.now();
-const G = buildRoadGraph(M);
+// ?street=1: the game's Broadway alone (buildStreetGraph: no city map needed), its five zebra crossings as signals
+const STREET = Q.get('street') === '1', BW = M.existing.broadway;
+const G = STREET ? buildStreetGraph({ line: BW.centre, y: 0.71, crossings: BW.crossingsU.map((u, i) => ({ s: u - BW.builtU[0], name: ['the west crossing', 'the Midtown doors', 'the Van Wezel doors', 'Carol Morsani doors', 'the east crossing'][i] })) }) : buildRoadGraph(M);
 const graphMs = performance.now() - tg0;
 
 // ---------------------------------------------------------------- renderer, scene, camera
@@ -173,13 +175,15 @@ const lampTex = (() => { const c = document.createElement('canvas'); c.width = c
 const lamps = new THREE.Points(lampGeo, new THREE.PointsMaterial({ size: 9, map: lampTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffc98a })); scene.add(lamps);
 
 // ---------------------------------------------------------------- the traffic
+const VIEWS_EARLY = STREET ? {} : { square: [523.8, -190], local: (() => { let b = null, bd = Infinity; for (const n of G.nodes) if (n.control === 'allstop') { const d = Math.hypot(n.x - 700, n.z - 4300); if (d < bd) { bd = d; b = n; } } return b ? [b.x, b.z] : [700, 4300]; })() };
 const KIT = Q.get('kit') === '1';   // ?kit=1: the streets kit's ground (assets/city/streets.js) round downtown, its signal heads driven by the traffic
-const T = new Traffic({ map: M, graph: G, scene, camera, seed: +(Q.get('seed') || 1), y0: KIT ? 0.71 : 0 });
+const T = new Traffic({ map: M, graph: G, scene, camera, seed: +(Q.get('seed') || 1) });
 if (KIT) {
   const STREETS = await import('./assets/city/streets.js');
   await STREETS.ready;
   roads.visible = false; lamps.visible = false; for (const o of [T.sigPole, T.sigBox, T.sigLamp, T.sigArm, T.stopOct, T.stopPost]) o.visible = false;
-  const R0 = (Q.get('kitRegion') || '-450,-700,650,350').split(',').map(Number), kitStats = [];
+  const kv = Q.get('kitAt') && VIEWS_EARLY[Q.get('kitAt')];
+  const R0 = kv ? [kv[0] - 550, kv[1] - 525, kv[0] + 550, kv[1] + 525] : (Q.get('kitRegion') || '-450,-700,650,350').split(',').map(Number), kitStats = [];
   for (let x = R0[0]; x < R0[2]; x += 550) for (let z = R0[1]; z < R0[3]; z += 525) {
     const ch = STREETS.buildGround(M, { x0: x, z0: z, x1: Math.min(R0[2], x + 550), z1: Math.min(R0[3], z + 525) }, 1, 0);
     scene.add(ch.group); const b = T.bindStreetSignals(ch); kitStats.push({ ms: ch.stats.ms, signals: b.total, matched: b.matched });
@@ -194,16 +198,18 @@ let player = null;
 // ---------------------------------------------------------------- places to go
 const VIEWS = {};
 function nodeNear(x, z) { let b = null, bd = Infinity; for (const n of G.nodes) { const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; b = n; } } return b; }
-{
+if (STREET) { const c = G.crossings[1]; VIEWS.junction = VIEWS.downtown = VIEWS.bridge = VIEWS.expressway = VIEWS.suburb = { target: [c.x - 20, 1.2, c.z + 5], cam: [c.x + 12, 2.5, c.z + 9] }; }
+else {
   const j = nodeNear(107.55, -190);   // 13th Street × Marquee Avenue, across Broadway from the Van Wezel
   VIEWS.junction = { target: [j.x, 0, j.z], cam: [j.x + 48, 34, j.z + 58] };
   VIEWS.downtown = { target: [80, 0, -120], cam: [520, 420, 520] };
   const cw = G.roads.find(r => r.id === 'bellamar-causeway'), sp = cw.spans[0], s = (sp[0] + sp[1]) / 2;
-  const P = cw.line, cum = cw.cum; let i = 0; while (i < cum.length - 2 && cum[i + 1] < s) i++; const t = (s - cum[i]) / (cum[i + 1] - cum[i]);
-  const bx = P[i][0] + (P[i + 1][0] - P[i][0]) * t, bz = P[i][1] + (P[i + 1][1] - P[i][1]) * t;
+  const bp = cw.L.at(s), bx = bp.x, bz = bp.z;
   VIEWS.bridge = { target: [bx, 8, bz], cam: [bx + 140, 45, bz + 160] };
-  const ex = G.roads.find(r => r.id === 'expressway-9'); const exz = -300, exx = ex.line.reduce((a, p, k) => k && (p[1] - exz) * (ex.line[k - 1][1] - exz) <= 0 ? ex.line[k - 1][0] + (p[0] - ex.line[k - 1][0]) * (exz - ex.line[k - 1][1]) / (p[1] - ex.line[k - 1][1]) : a, 4800);
+  const ex = G.roads.find(r => r.id === 'expressway-9'); const exz = -300, exx = ex.line0.reduce((a, p, k) => k && (p[1] - exz) * (ex.line0[k - 1][1] - exz) <= 0 ? ex.line0[k - 1][0] + (p[0] - ex.line0[k - 1][0]) * (exz - ex.line0[k - 1][1]) / (p[1] - ex.line0[k - 1][1]) : a, 4800);
   VIEWS.expressway = { target: [exx, 0, exz], cam: [exx + 120, 60, exz + 160] };
+  VIEWS.square = { target: [523.8, 0, -190], cam: [523.8 + 25, 420, -190 + 45] };   // Marquee Square: Broadway closed, the avenue through
+  { let b = null, bd = Infinity; for (const n of G.nodes) if (n.control === 'allstop') { const d = Math.hypot(n.x - 700, n.z - 4300); if (d < bd) { bd = d; b = n; } } if (b) VIEWS.local = { target: [b.x, 0, b.z], cam: [b.x + 55, 30, b.z + 70] }; }
   const sb = nodeNear(310, 3600);
   VIEWS.suburb = { target: [sb.x, 0, sb.z], cam: [sb.x + 70, 40, sb.z + 90] };
 }
@@ -229,7 +235,7 @@ function exitCar() {
 $('drive').onclick = () => (player && player.active) ? exitCar() : enterCar();
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
-  if (e.code === 'KeyF') { (player && player.active) ? exitCar() : enterCar(); }
+  if (e.code === 'KeyF' && Q.get('driving') === '1') { (player && player.active) ? exitCar() : enterCar(); }
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
 });
 $('cam').onclick = () => { if (player) player.camMode = player.camMode === 'chase' ? 'bonnet' : 'chase'; };
@@ -294,11 +300,22 @@ function drawMini() {
 }
 
 // ---------------------------------------------------------------- the garage (one car type close up, for pictures)
+if (Q.get('lineup')) {   // every type in a row on the avenue (traffic held still), for pictures
+  const L = G.links.find(l => l.cls === 'avenue' && l.end - l.t0 > 300 && l.px[0] > 0 && l.px[0] < 900 && Math.abs(l.pz[0] + 454) < 3) || G.links.find(l => l.cls === 'avenue');
+  const p = {}, lp = (await import('./assets/city/traffic.js')).linkPos; let s0 = L.t0 + 20;
+  T.setTime(hour, { weekend, snap: true }); T.updateNear(true);
+  for (let c = 0; c < T.CAP; c++) if (T.mode[c] >= 2) T.removeCar(c);
+  TYPE_KEYS.forEach((k, i) => { const t = TYPES[k]; lp(L, s0 + t.L / 2, L.offs[L.n - 1] + (i % 2 ? 0 : 0), p); T.statics.push({ x: p.x, z: p.z, y: p.y, h: p.h, L: t.L, W: t.W, type: i, paint: 7 + i * 13, driver: true, id: 11 + i * 7 }); s0 += t.L + 2.5; });
+  lp(L, (L.t0 + 20 + s0) / 2, 0, p);
+  const ang = +(Q.get('ang') || 0.5), dist = +(Q.get('dist') || 60);
+  controls.target.set(p.x, 1, p.z); camera.position.set(p.x + Math.cos(p.h + ang) * dist, +(Q.get('camy') || 14), p.z + Math.sin(p.h + ang) * dist); controls.update();
+  T.focus = { x: p.x, z: p.z }; T.paused = true; window.__garage = true;
+}
 if (Q.get('garage')) {
   const k = Q.get('garage'), t = TYPES[k], j = nodeNear(5.55, -400);
   const L = G.links.find(l => l.cls === 'avenue' && Math.abs(l.pz[0] - (-454)) < 2 && l.px[0] < 300 && l.px[0] > 0) || G.links[0];
-  const p = {}; (await import('./assets/city/traffic.js')).linkPos(L, (L.t0 + L.end) / 2, L.park[0] ?? L.offs[L.n - 1], p);
-  T.statics.push({ x: p.x, z: p.z, y: p.y, h: p.h, L: t.L, W: t.W, type: TYPE_KEYS.indexOf(k), paint: +(Q.get('paint') || 8) });
+  const p = {}; (await import('./assets/city/traffic.js')).linkPos(L, (L.t0 + L.end) / 2, L.offs[L.n - 1], p);
+  T.statics.push({ x: p.x, z: p.z, y: p.y, h: p.h, L: t.L, W: t.W, type: TYPE_KEYS.indexOf(k), paint: +(Q.get('paint') || 8), driver: Q.get('driver') !== '0', id: +(Q.get('id') || 7) });
   const a = +(Q.get('ang') || 0.65), dist = Math.max(7.5, t.L * 1.35);
   controls.target.set(p.x, 0.9 + t.H * 0.25, p.z); camera.position.set(p.x + Math.cos(p.h + a) * dist, 2.1 + t.H * 0.3, p.z + Math.sin(p.h + a) * dist); controls.update();
   T.focus = { x: p.x, z: p.z };
@@ -312,9 +329,9 @@ if (Q.get('garage')) {
 // ---------------------------------------------------------------- the frame
 let last = performance.now(), frames = 0, fpsT = 0, fps = 0, frameMs = 0, readT = 0;
 if (!window.__garage) T.setTime(hour, { weekend, snap: true });
-if (Q.get('view')) go(Q.get('view')); else if (!Q.get('garage')) go('junction');
+if (Q.get('view')) go(Q.get('view')); else if (!Q.get('garage') && !Q.get('lineup')) go('junction');
 paintTime(); applyHour();
-if (Q.get('drive') === '1') { enterCar(); }
+if (Q.get('drive') === '1' && Q.get('driving') === '1') { enterCar(); }
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000); last = now; frames++; fpsT += dt; frameMs = frameMs * 0.9 + dt * 1000 * 0.1;
@@ -347,6 +364,8 @@ async function runChecks() {
 }
 window.CITY_TRAFFIC = { T, G, M, camera, controls, renderer, scene, go, setHour, enterCar, exitCar, check: runChecks, demandTable, clock12, get player() { return player; }, setWeekend(w) { weekend = w; setHour(hour, true); }, setSpeed(i) { si = i; }, drawMini, VIEWS, graphMs, ready: true };
 if (Q.get('checks') === '1') runChecks();
+// driving is off in the test page unless ?driving=1 (Jack: "i dont want the cars to be drivable i just want it to have traffic")
+const DRIVING = Q.get('driving') === '1'; if (!DRIVING) { $('drive').style.display = 'none'; $('cam').style.display = 'none'; }
 if (Q.get('hud') === '0') for (const id of ['hud', 'mini', 'miniBar']) $(id).style.display = 'none';
 </script>
 </body>
