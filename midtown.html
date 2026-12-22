@@ -23909,6 +23909,61 @@ function vwHouseCheck() {
 const VW_HOUSE_API = { spec: VWH, get built() { return vwHouse; }, check: vwHouseCheck };
 VAN_WEZEL_API.house = VW_HOUSE_API;                           // MIDTOWN.vanWezel.house
 
+/* ---- THE AUDITORIUMS' DETAIL: THE LOADER (2026-12-22; Jack: "i also want to make the theaters more detailed" — the auditoriums;
+   docs/auditoriums-detail.md). Each house's detail is a module of its own under assets/auditoriums/ (the chairs, the row ends and
+   their aisle lights, the exit signs…; common.js what they share), asked for the first time the camera is in or near that house
+   (H.near), built, its programs compiled off the frame (compileAsync) and its textures in, then shown: what it replaces of the
+   model (its seat boxes) is made collision only at that moment (b.swap). Nothing of it is in the walk's grid (top-level groups
+   named 'aud detail: …'; colliderMeshes takes none). Its materials take the house's lights (H.dim); its lamps never dim. The seat
+   pans tip up when nobody sits in them: H.taken(), read every 8 drawn frames. Each house registers itself in its own banner
+   (audDetailHouse). MIDTOWN.auditoriums: { state(), houses, load(key) }. */
+const AUDD = { houses: {}, base: 'assets/auditoriums/' };
+function audDetailHouse(key, o) { AUDD.houses[key] = Object.assign({ key, state: 'idle', built: null, err: null, n: 0, ms: 0 }, o); }
+const AUDD_API = { houses: AUDD.houses, where: () => bldWhere(camera.position.x, camera.position.y, camera.position.z), load: k => AUDD.houses[k] && AUDD.houses[k].state === 'idle' ? audDetailLoad(AUDD.houses[k]) : null,
+  state: () => Object.fromEntries(Object.values(AUDD.houses).map(H => [H.key, { state: H.state, ms: +H.ms.toFixed(0), stats: H.built ? H.built.stats : null, err: H.err }])) };
+function audDetailTick() {
+  if (window.MIDTOWN && !MIDTOWN.auditoriums) MIDTOWN.auditoriums = AUDD_API;
+  const p = camera.position;
+  for (const H of Object.values(AUDD.houses)) {
+    if (H.state === 'idle') { if (H.near(p)) audDetailLoad(H); continue; }
+    if (H.state !== 'ready') continue;
+    if (H.sync) H.sync(H.built);
+    if ((++H.n & 7) === 0 && H.taken) { const t = H.taken(); if (t && H.built.tick(t)) requestRender(); }
+  }
+}
+async function audDetailLoad(H) {
+  H.state = 'loading'; const t0 = performance.now();
+  try {
+    const mod = await import('./' + AUDD.base + H.file);
+    const ctx = Object.assign({ mergeGeometries, base: AUDD.base, renderer, requestRender, invisible: VW_GLASS_BLOCK }, H.ctx());
+    const b = mod.build(THREE, ctx);
+    await Promise.all(b.textures.map(t => t.userData.ready || true));
+    for (const m of b.dimmed) m.userData.base = m.color.clone();
+    await renderer.compileAsync(b.group, camera, scene); await renderer.compileAsync(b.lamps, camera, scene);   // (its programs off the frame, lit as the scene is; not yet in it)
+    scene.add(b.group, b.lamps);
+    if (b.swap) b.swap();
+    if (H.dim) H.dim(b);
+    H.built = b; H.state = 'ready'; H.ms = performance.now() - t0; colliderStale(); requestRender();
+    console.info(`auditoriums: ${H.key} — ${JSON.stringify(b.stats)}; built in ${b.ms.toFixed(0)} ms, shown ${H.ms.toFixed(0)} ms after it was asked for`);
+  } catch (e) { H.state = 'failed'; H.err = String(e && e.stack || e); console.error(`auditoriums: ${H.key} — its detail failed:`, e); }
+}
+{ const lxDrawnAud = lxDrawn; lxDrawn = time => { audDetailTick(); lxDrawnAud(time); }; }
+// THE VAN WEZEL'S: the stalls' chairs (assets/auditoriums/van-wezel.js), in the model's own colours (RULING GT)
+audDetailHouse('vw', {
+  file: 'van-wezel.js',
+  near: p => !!VW.root && p.x > 50.5 && p.x < 104.0 && p.z > -52 && p.z < 34,     // (vwHamGate's box: the building)
+  ctx: () => {
+    let cu = null, bk = null; VW.root.traverse(o => { if (o.name === VWA.cushion) cu = o; if (o.name === 'vw: house_tex_43') bk = o; });
+    const S = vwAud ? vwAud.seats : vwAudSeats().seats, base = m => (m.userData.base || m.color).clone();
+    let lit = null; VW.root.traverse(o => { if (o.name === 'vw: house_lit') lit = o; });
+    const walls = []; VW.root.traverse(o => { if (o.isMesh && /^vw: house_(tex|lit)/.test(o.name) && o !== cu && o !== bk) walls.push(o); });
+    return { seats: S, hide: [cu, bk].filter(Boolean), lit, cushionColour: base(cu.material), backColour: base(bk.material), doors: DOORS.list.filter(e => /^Van Wezel stalls/.test(e.name)), walls };
+  },
+  dim: b => { for (const m of b.dimmed) m.userData.vwDim = true; },
+  sync: b => { if (!vwHam || b.dimIn === vwHam) return; b.dimIn = vwHam; for (const m of b.dimmed) { vwHam.dims.push(m); m.color.copy(m.userData.base).multiplyScalar(vwHam.house >= 0 ? vwHam.house : 1); } },
+  taken: () => { if (!vwAud) return null; const t = AUDD.vwTaken || (AUDD.vwTaken = new Uint8Array(vwAud.seats.length)); t.fill(0); for (const p of vwAud.people) if (p.state === 'seated' && p.seat >= 0) t[p.seat] = 1; return t; },
+});
+
 /* ---------------------------------------------------------------- THE THIRD HOUSE: THE HAMILTON HOUSE
    Jack (2026-10-25): "make the who inside of the auditorium thmed for hamilton.. put up bricks and ropes and woode beams and
    a bunch of stuff to make it hamitlon themed (in the van wezel". The Van Wezel's auditorium dressed as the set on its stage
@@ -39366,6 +39421,25 @@ mdaHouse({
 });
 THEATRE2_API.audience = mdaApi('t2');
 
+// THE HOUSES' DETAIL, house 1's and Theatre 2's (THE AUDITORIUMS' DETAIL, its loader in THE THIRD HOUSE: THE HOUSE AS IT IS): the
+// scan's lumps of chairs dressed as real theatre seats on these audiences' own seat maps, the row ends lettered with aisle lights,
+// EXIT over the house's doorways (assets/auditoriums/midtown-scan.js, one module for both: Theatre 2 is the scan's copy). Loaded
+// the first time the camera is in the house (bldWhere); on the House light slider with the scan (houseMats); the pans down where
+// this engine has someone seated.
+for (const [key, root, dx, doors] of [['h1', () => houseRoot, 0, ['house right', 'house left']], ['t2', () => house2Root, HOUSE2.dx, ['Theatre 2 house right', 'Theatre 2 house left']]]) audDetailHouse(key, {
+  file: 'midtown-scan.js',
+  near: p => !!root() && !!MDA.houses[key] && bldWhere(p.x, p.y, p.z) === key,
+  ctx: () => {
+    const own = MDA.houses[key].seats, S = own || (col.stale && buildCollider(), mdaSeats(dx).seats), walls = [];   // (the engine's own map, or measured now as it measures it)
+    root().traverse(o => { if (o.isMesh) walls.push(o); });
+    return { seats: S, name: key === 'h1' ? 'house 1' : 'theatre 2', doors: DOORS.list.filter(e => doors.includes(e.name)), centre: [dx, -8], walls, own: !!own };
+  },
+  dim: b => { const k = houseMats.length ? houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r) : 1; for (const m of b.dimmed) { houseMats.push(m); m.color.copy(m.userData.base).multiplyScalar(k); } },
+  taken: () => { const H = MDA.houses[key]; if (!H || !H.plan || H.t === null || !H.seats) return null;
+    const t = AUDD['taken' + key] || (AUDD['taken' + key] = new Uint8Array(H.seats.length)); t.fill(0);
+    for (const p of H.plan.people) { const g = mdaWhere(p, H.t); if (g && g.k === 2 && p.seat >= 0) t[p.seat] = 1; } return t; },
+});
+
 /* ---------------------------------------------------------------- THE FOURTH HOUSE: CAROL MORSANI HALL
    Jack (2026-10-26), with the model: "can you put this theater into the game. it was created by cluade. can you go to every
    door way and make sure it goes all the wy trought if not fix it. also just look if anything else is wrong. also there is
@@ -39581,6 +39655,19 @@ function cmhChairsBuild(model) {
   console.info(`carol morsani chairs: ${n} chairs (${tris} triangles each, ${(n * tris / 1000).toFixed(0)}k in all, 2 draw calls); the file's blocks kept for the walk, undrawn`);
   return { group, n, up, frame: fr };
 }
+// THE HALL'S DETAIL (THE AUDITORIUMS' DETAIL, its loader in THE THIRD HOUSE: THE HOUSE AS IT IS): these chairs made real theatre
+// seats (assets/auditoriums/carol-morsani.js) the first time the camera is in or by the hall; the boxes above hidden then (the
+// walk's blocks untouched). Their pans down where THE FOURTH HOUSE: THE AUDIENCE has someone seated; dimmed with the hall (bjHouseDim).
+const cmhLevel = y => y < 4.5 ? 0 : y < 11.0 ? 1 : y < 17.5 ? 2 : 3;   // the file's floor heights: orchestra, mezzanine, balcony, gallery
+audDetailHouse('cm', {
+  file: 'carol-morsani.js',
+  near: p => !!(cmhBuilt && cmhBuilt.chairs) && cmhWhere(p) !== null,
+  ctx: () => ({ table: cmhBuilt.model.root.userData.seats, frame: cmhBuilt.model.root, level: cmhLevel, old: cmhBuilt.chairs.group }),
+  sync: b => { if (typeof BJS === 'undefined' || !BJS.hallMats || b.dimIn) return; b.dimIn = true; const k = BJS.dimK ?? 1; for (const m of b.dimmed) { BJS.hallMats.push([m, m.userData.base.clone()]); m.color.copy(m.userData.base).multiplyScalar(k); } },
+  taken: () => { const H = MDA.houses.cm; if (!H || !H.plan || H.t === null) return AUDD.cmNone || (AUDD.cmNone = new Uint8Array(0));
+    const t = AUDD.cmTaken || (AUDD.cmTaken = new Uint8Array(cmhBuilt.model.root.userData.seats.length / 9)); t.fill(0);
+    for (const p of H.plan.people) { const g = mdaWhere(p, H.t); if (g && g.k === 2 && p.seat >= 0) t[p.seat] = 1; } return t; },
+});
 
 /* ---------------------------------------------------------------- THE FOURTH HOUSE: THE SPOT BOOTH AND THE STAGE STAIRS
    Jack: "there is a spot marked out for a spot booth so add that." The model marked it at the back of the hall in its
