@@ -21,7 +21,7 @@ import json, math, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = lambda *p: os.path.join(ROOT, *p)
 TRIM = 13.6                 # (the prepared rig's; kept as the file's `trim` note)
-TRIM_PIPE = 13.85           # the electrics' pipes in the hall (line sets 3, 25, 26, 39, 41)
+TRIM_PIPE = 16.2            # the electrics' pipes in the hall (line sets 3, 25, 26, 39, 41)
 
 
 def quat_from(pos, focus):
@@ -56,7 +56,7 @@ def rig():
     for i in range(6): x = -7.5 + 3 * i; unit(11 + i, f'FOH mover {i + 1}', 'mac-viper', [x, 20.6, 12.0], [x * 0.4, 0.0, -5.6], 'FOH bridge')
     for side, sx, base in (('SR', -1, 21), ('SL', 1, 25)):
         for k, (y, fz) in enumerate([(1.6, -3.0), (2.8, -5.0), (4.0, -7.0), (5.2, -9.0)]):
-            unit(base + k, f'Boom {side} {k + 1}', 'glp-x4', [sx * 8.3, y, -2.65], [-sx * 3.0, 1.4, fz], f'Boom {side} (tormentor)', ['side'])
+            unit(base + k, f'Boom {side} {k + 1}', 'glp-x4', [sx * 9.3, y, -2.85], [-sx * 3.0, 1.4, fz], f'Boom {side} (behind the tormentor)', ['side'])
     for i in range(8): x = -10.5 + 3 * i; unit(31 + i, f'1st electric wash {i + 1}', 'glp-x4', [x, Y, -3.25], [x * 0.8, 0.0, -4.2], '1st Electric (line 3)')
     for i in range(6): x = -7.5 + 3 * i; unit(41 + i, f'2nd electric spot {i + 1}', 'mac-viper', [x + 0.75, Y, -11.25], [x * 0.8, 0.0, -7.0], '2nd Electric (line 35)')
     for i in range(8): x = -10.5 + 3 * i; unit(51 + i, f'3rd electric wash {i + 1}', 'glp-x4', [x, Y, -11.25], [x * 0.8, 0.0, -10.0], '2nd Electric (line 35)')
