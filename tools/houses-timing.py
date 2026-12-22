@@ -123,7 +123,7 @@ def main():
     # Carol Morsani's (THE FOURTH HOUSE: THE AUDIENCE), its own block so the line above is untouched by it
     cm = beetlejuice()
     m2 = re.search(r'(// <cm-timing>[^\n]*\n)(.*?)(\n[ \t]*// </cm-timing>)', new_page, re.S)
-    if m2: new_page = new_page[:m2.start(2)] + 'const CM_TIMING = ' + json.dumps(lean(cm), separators=(',', ':'), ensure_ascii=False) + ';' + new_page[m2.end(2):]
+    if m2: new_page = new_page[:m2.start(2)] + 'const CM_EVENING = ' + json.dumps(lean(cm), separators=(',', ':'), ensure_ascii=False) + ';' + new_page[m2.end(2):]
     else: print('midtown.html: no // <cm-timing> block (Carol Morsani\'s timing not written)')
     old_js = open(js_path, encoding='utf-8').read() if os.path.exists(js_path) else ''
     if check:

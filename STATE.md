@@ -23,6 +23,9 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   that move up at the gates and street doors, one walking pace, each direction its own half of the pavement; its queue is in the
   street fill's kept-clear list, `fillQueues`). Not used: the house-left side spiral stair and the middle stair's last turn to the
   gallery. Frame cost of a full house ~2–3 ms over the Van Wezel's (2,574 bodies posed a frame).
+  Joined to Beetlejuice (#87): one `HOUSES.cm` and `cmLine()` (theirs, with a 'bows' part and the items from `CM_EVENING`, the
+  generated table), the audience on the show's own clock when its panel drives it, as dim as `bjHouseDim` makes the hall; the "CM
+  Seats" view's seats held (6, `CMA_SPEC.hold`).
   Nobody has watched it move. FUTURE: hold seats for a mix position (`CMA_SPEC.hold`) when one is cut into the house.
 - **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Mon 21 Dec 2026 (19:30, tonight: moved from the 22nd at his word), Hamilton's
   Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a
@@ -44,6 +47,32 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: Beetlejuice's sign and show curtain must move
   upstage of the proscenium wall (lines 1–2) and its sets 0.6 m upstage (the doc says how); the electrics' units clear the
   houses' roofline by 0.09 m; no pit; the galleries by ladder only; nobody has walked it but the check.
+  Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: no pit; the galleries by ladder only; nobody
+  has walked it but the check.
+- **Beetlejuice is on Carol Morsani's stage (2026-12-22, branch `beetlejuice-stage`, not merged):** banner THE FOURTH HOUSE:
+  BEETLEJUICE, `docs/beetlejuice-production.md` ("WIRED"). The set on the hall's line sets, the rig as a light field, the 24 of the
+  company, Jack's local recording gated to the hall; DARK (`OPENINGS.cm = null`), played on demand from the "Beetlejuice" button's
+  Show panel; "CM Seats" view; `MIDTOWN.carolMorsani.show.check()` (a checkAll row). Open, his to see: the whole evening by eye and
+  ear (nobody has heard it against the staging; song bounds are a reading of the recording); the Netherworld is 1.6 m deep (not
+  DD's 4.34: the fly space) and the act-two exterior plays 5.4 m upstage; the parked attic shows past the portal from the
+  front-right rows (no leg can stand in its lane); the electrics are seen from the front rows (no borders: flown sets pass their
+  lines); off stage the company just vanishes in the wings (their day is a later job); joining the audience branch (`morsani-
+  audience`) — the "CM Seats" eye's seat and the one in front must not be sold; the house dimming is Beetlejuice's own.
+- **The watch-through fixes (2026-12-21, branch `und-watch-fixes`, not merged; Jack: lag, lights flashing at random, "people sound
+  like snare drums", the doors to close at the start, no military time).** Causes found and fixed: Act Two's first song froze
+  0.6–1.2 s on its first evening (a hand prop's program compiled in the frame: THE KIT'S REHEARSAL), the first pyro / lasers / goal
+  light likewise, a landing's air (THE AIR'S GATE); the strobe was a 12 Hz square wave sampled per frame (random under lag; now
+  2.5 Hz, each flash seen at any frame rate); the governor flipped glow/gloss/shadows off and on (THE STEADY GOVERNOR); the
+  applause and the foyer's footsteps were snare-like (THE APPLAUSE, ROUND 2 — measured offline, **not heard**); the Van Wezel's
+  stalls doors shut/open by the show's phase (THE DOORS BY THE SHOW); clock times shown 12-hour (THE TWELVE-HOUR CLOCK). New
+  checks: `perf.check()`, `show.light.flashCheck()`, `vanWezel.doorsAuto.check()`, `clock.check12()` (all in `checkAll`).
+  Still open: a landing mid-Act-Two can still stall 0.4–0.6 s (three programs for the pools' linear-target pass, not yet
+  traced); the 2-04 / 2-13 / 2-15 transition stalls are gone in the runs, but the machine was shared — run it again alone.
+  **Jack's sixth ask is NOT done:** "make it so they do reset the stage as soon as all the audience is gone" — the reset
+  (UND_RESET: the day clock's mb 173.5–161, the crew's day tasks, `undScenWant`'s morning branch, the Skip-to's "Techs reset the
+  stage") must move into the night (UDAY.am), started when `vwAud` has nobody left in (a cap), the crew's night plans
+  (`undNightPlan`) pushed after it, the stage manager out after it, the matinee's between-shows reset likewise, the morning's
+  reset dropped (checks only), landings and `day.check()` to match. A job of its own.
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**
