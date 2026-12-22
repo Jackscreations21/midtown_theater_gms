@@ -3378,6 +3378,29 @@ include the place a failure would show — the corridor behind the house, not on
   through the air to centre stage (`house1.day.check()` failed only after such a crossing). Read posts from what does not move
   (the followspot head in the rig, the desk chair's own place: `h1OpsAt`), and test a day after arriving somewhere far away.
 
+## From the opening nights (2026-12-21: a house dark before its opening date)
+
+- **A stopped show on a dark day "held at places".** The Van Wezel's day zeroes `UDAY.mb` whenever the show runs ("everyone
+  where the show needs them"); his Play in a dark house did that, and once he stopped it `undHolding()` (phase before, mb 0, the
+  show at its top) was true: the clock stood "held at places" in a house with no performance, and the hold branch of `urcTick`
+  returned before anything could land the dark day again. A dark day keeps `mb` at `UND_DAY.max`, `undHolding()` is false there,
+  and `urcTick`'s dark test runs before the hold branch.
+- **"Preview a show night" lives in sessionStorage (`midtown-preview`) so it survives a crossing — and a reload, and the next
+  test in the same headless tab.** A test of a dark house that follows a preview test sees an open house: clear it first
+  (`MIDTOWN.houses.opening.preview(h, false)`).
+- **A check that sweeps "this week" goes quiet when a house is dark all week.** `houses.check()`'s sweep, `house1.check()`'s
+  twenty landings and the audiences' moments all compare two answers that are both "dark" before an opening, and pass. They run
+  with the dates suspended (`opCheck`, `OPN.suspend`) and say so ("dark: opens …"); the dates have rows of their own.
+- **`sed -i` in Git Bash rewrote `midtown.html` with LF line ends** (the checkout's are CRLF): every later CRLF-pattern
+  replacement then failed to match, and git warned only in passing. Edit the page with a script that reads and writes bytes, or
+  convert back at once.
+- **The street frame (`stBuilt.F`) is not the Midtown front.** Its building line runs through the block's west corner toward the
+  Van Wezel at an angle: in front of house 1 it is ~1.6 m south of the front, in front of Theatre 2 ~5 m (the plaza). A queue laid
+  out along `F` from the doors stood half-way across the pavement, and west of the corner it ran into the next building (the
+  audience counted it as "in the lobby": `mdaZone` is z only). Lay things by the front (`STREET.skin`) to the corner, then by `F`.
+- **A queue head beside a pair of street doors walks into the open leaf** (`Midtown street doors` swing out over the pavement):
+  the audience check's ways test, with the doors snapped open, found it. In round a point 0.8 m out.
+
 ## From Carol Morsani's back of house (2026-12-22; Jack: "build out the backstage area of the Carol Morsani hall")
 
 - **A mesh on camera layer 31 is invisible to a `Raycaster` too.** three 0.160's `intersectObject` tests `object.layers`
@@ -3395,6 +3418,9 @@ include the place a failure would show — the corridor behind the house, not on
   into the room or the stage.
 - **The model's proscenium is 1.0 m thick (z 1.2 … 2.2)**: nothing flies between those planes; plans made against "the plane
   z 1.2" (the Beetlejuice preparation's sign and show curtain) must move upstage of z 2.6.
+
+### From the longer Heist (2026-12-21, main)
+
 - **(The Heist, the longer evening, 2026-12-21) Places hung off a piece move with it, and closer together if it shrinks.** The wrap
   counter went from 2.30 to 1.60 m: `crayon-plan-1` and `-3` (fixed offsets along it) came 0.40 m apart. `show.check()` looks at
   one second; `MIDTOWN.theatre2.people.check(3000)` found it. Run the fine check after moving any piece the set's places hang off.
@@ -3402,6 +3428,28 @@ include the place a failure would show — the corridor behind the house, not on
   o'clock: two people with their arms up through a quiet scene. End every song's moves at its end (or the next scene's start).
 - **A new look came in at once** (`fade` on a state runs that look's own k from 0 — `closing`, `dawn` — it is not a cross-fade).
   State cues take `xfade` (s) since 2026-12-21: the set's `lookBlend` and the people's light lerped between the two looks.
+
+## From the street's fill (2026-12-21; branch `street-fill`)
+
+- **`groundAt(x, z, y)` looks down from `y + WALK.step`.** A low piece's own lid (a planter at 0.55 m, a bench at 0.86) within
+  a step of the probe reads as the ground: a "nothing floats" test that probes on top of a piece finds the piece. Probe beside
+  it (`fillCheck` steps 0.12 m out of its plan).
+- **A texture whose image is swapped after the warm-up is not sent again by it.** `perfWarm` remembers every texture it has
+  seen (`PERF_WARM.texSeen`): a placeholder sent at load and a real 2048-px canvas put in later went to the GPU in the first
+  frame the street was drawn. `renderer.initTexture(tex)` when the real image is in (behind the loader).
+- **THE STREET's own check failed on main** ("nothing inside … its fronts": `h1 stage door: brick2 in AMBASSADOR (3)`): the north
+  row's last lot ran 2 m past the Midtown block's back, into house 1's back lane (`H1_LANE.z0`). The lot now stops at the lane.
+- **A check that raycasts the street from indoors sees nothing of it.** `stTick` hides THE STREET's group whenever the camera is
+  in a house (back of house at load): the blank-wall sampling found "nothing within 70 m" until it counted that group as there.
+- **A curved wall is not flat over 8 m.** The Van Wezel's glass (r 57 m) bends 0.14 m from the middle of an 8 m patch, 0.56 m from
+  its edge: a flatness test measured from one corner calls it dressed. Measure from the patch's middle.
+- **A symmetric keep-out round a queue's building-side line blocks the wrong side.** mdaQueue's `base` runs along the building;
+  its files stand 0.75 and 1.4 m out to the street side. Offset the line to the files' middle (as mdaQueue does) and keep a body's
+  width round that, or a forecourt behind the line reads as "in the queue".
+- **Facing north on Broadway, east is on your LEFT.** The street's frame (u east-ish, w north) is a proper rotation of x, z, and
+  the world's +z is north: a north-row front's outward normal is −w and a viewer's right on it is −u. Lettering on any face
+  is laid out along `[n_w, −n_u]` (`fSign`, `fillPlanar`), or it reads backwards.
+
 
 ## From the watch-through fixes (2026-12-21; Jack, watching The Understudy: "sometimes it lags bad and the lights start to flash randomly. also the people sound like snare drums sometimes. also make it so the doors close automatically at the start"; "dont use military time")
 
