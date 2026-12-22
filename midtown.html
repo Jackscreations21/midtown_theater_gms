@@ -23926,7 +23926,7 @@ function audDetailTick() {
   if (window.MIDTOWN && !MIDTOWN.auditoriums) MIDTOWN.auditoriums = AUDD_API;
   const p = camera.position;
   for (const H of Object.values(AUDD.houses)) {
-    if (H.state === 'idle') { if (H.near(p)) audDetailLoad(H); continue; }
+    if (H.state === 'idle') { if (H.wait > 0) { H.wait--; continue; } if (H.near(p)) audDetailLoad(H); continue; }
     if (H.state !== 'ready') continue;
     if (H.sync) H.sync(H.built);
     if ((++H.n & 7) === 0 && H.taken) { const t = H.taken(); if (t && H.built.tick(t)) requestRender(); }
@@ -23935,7 +23935,7 @@ function audDetailTick() {
 async function audDetailLoad(H) {
   H.state = 'loading'; const t0 = performance.now();
   try {
-    const mod = await import('./' + AUDD.base + H.file);
+    const mod = await import('./' + AUDD.base + H.file + (H.tries ? '?try=' + H.tries : ''));
     const ctx = Object.assign({ mergeGeometries, base: AUDD.base, renderer, requestRender, invisible: VW_GLASS_BLOCK }, H.ctx());
     const b = mod.build(THREE, ctx);
     await Promise.all(b.textures.map(t => t.userData.ready || true));
@@ -23946,7 +23946,11 @@ async function audDetailLoad(H) {
     if (H.dim) H.dim(b);
     H.built = b; H.state = 'ready'; H.ms = performance.now() - t0; requestRender();   // (the walk's grid unchanged: nothing to rebuild)
     console.info(`auditoriums: ${H.key} — ${JSON.stringify(b.stats)}; built in ${b.ms.toFixed(0)} ms, shown ${H.ms.toFixed(0)} ms after it was asked for`);
-  } catch (e) { H.state = 'failed'; H.err = String(e && e.stack || e); console.error(`auditoriums: ${H.key} — its detail failed:`, e); }
+  } catch (e) {
+    H.err = String(e && e.stack || e); H.tries = (H.tries || 0) + 1;
+    if (H.tries < 4 && /fetch|import/i.test(H.err)) { H.state = 'idle'; H.wait = 120 * H.tries; console.info(`auditoriums: ${H.key} — its module not fetched (${e.message}); asked again in ${H.wait} drawn frames`); return; }   // (a fetch cut off by the crossing's reload, a busy server: again, a few times)
+    H.state = 'failed'; console.error(`auditoriums: ${H.key} — its detail failed:`, e);
+  }
 }
 { const lxDrawnAud = lxDrawn; lxDrawn = time => { audDetailTick(); lxDrawnAud(time); }; }
 // THE VAN WEZEL'S: the stalls' chairs (assets/auditoriums/van-wezel.js), in the model's own colours (RULING GT)
