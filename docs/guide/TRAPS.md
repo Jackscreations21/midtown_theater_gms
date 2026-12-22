@@ -3608,3 +3608,24 @@ include the place a failure would show — the corridor behind the house, not on
 - **`Math.max(...array)` on a tour's frames throws** (`RangeError`) past ~100 k entries — an uncapped headless page records
   1,700 frames a second; inside a `requestAnimationFrame` callback the throw only stops that callback and the promise waiting on it
   never settles. Reduce instead of spreading.
+
+## From working the stage (2026-12-22, `operate-flys-props`; Jack: "make it so i can actually operate the flys and move around props")
+
+- **A parent's `updateMatrixWorld()` in a per-frame read walks its whole subtree.** Reading 76 props' world poses each frame with
+  `parent.updateMatrixWorld()` (the Understudy's stage frame holds the whole set) cost 16 ms a frame at the fly rail. Read
+  `parent.matrixWorld` as the last frame left it (sets do not move their frames).
+- **The walk's collision grid takes 0.25 s to build on the Van Wezel side (1.37 M triangles):** never rebuild it to pick up or put
+  down a prop. Ghost the prop's old triangles (`col.ghost`, only the walk's own rays pass them) and make the moved prop solid as a
+  turned box through `builtHit`.
+- **A ray from inside the held prop hits the held prop.** Every floor and wall test for a carried or pushed thing runs with
+  `colPlayer` on (the ghosts skipped) and the prop itself skipped in `builtHit` (`WS.skip`), or it stands in its own way.
+- **A wall test straight ahead stops a pull as well as a push** (walking backwards with a wagon): test only when the move is
+  forward.
+- **The comment trap again** (From the load-out): an edit appended `// …` after `try { … }` on one line and swallowed its
+  `finally` — `node --check` the extracted module after every scripted edit.
+- **A material's `onBeforeCompile` may be wrapped later** by another pass (`prev.call(this, sh, r); fn(sh)`): add uniforms and
+  attributes there, but check the compiled source (`gl.getShaderSource`) rather than the function when something does not move.
+- **The scenery's show pieces carry their own rigging lines up past the grid**, so a piece's box is 15–19 m tall: a show line's
+  height is shown as its bottom over the deck, and its low trim is the show's own lowest (else give-back clamps it off its mark).
+- **A view across the street reloads the page** (`go()` → the portal): a check that visits houses to build their props must only
+  visit views on its own side.
