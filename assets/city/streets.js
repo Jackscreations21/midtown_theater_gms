@@ -271,7 +271,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       const mh = C.median / 2;
       // aprons on each side (the lots' driveways)
       const aprons = { 1: [], [-1]: [] };
-      for (const a of r.aprons || []) if (a.s > pc.s0 + 4 && a.s < pc.s1 - 4) aprons[a.side].push(a);
+      for (const a of lotsHere ? NET.apronsOf(r) : r.aprons || []) if (a.s > pc.s0 + 4 && a.s < pc.s1 - 4) aprons[a.side].push(a);   // (not a claimed lot's: v1.2)
       // kerb ramps where a crossing meets the kerb (both sides, both ends that have a junction)
       const ramps = { 1: [], [-1]: [] };
       if (!C.noWalk) for (const [J, s0, dirIn, arm] of [[pc.j0, pc.s0, 1, pc.a0], [pc.j1, pc.s1, -1, pc.a1]]) {
@@ -955,8 +955,9 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
     const P = l.poly, cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length;
     if (l.kind === 'block' || l.kind === 'park') { const Q = clipR(P); if (Q.length >= 3 && Math.abs(polyArea(Q)) > 0.5) pad(Q, LEVEL.lot, l.kind === 'park' ? LY.grass : LY.flags, l.kind === 'park' ? TINT.grass : TINT.lot, P); }
     if (!own(cx, cz)) continue;
-    lotsOwned.push({ id: l.id, kind: l.kind, zone: l.zone, district: l.district, poly: l.poly.map(p => [p[0], p[1]]), front: l.front || null, storeys: l.storeys || null, name: l.name || null, groundY: l.kind === 'block' || l.kind === 'park' ? LEVEL.lot : LEVEL.ground });
-    if (l.carpark) carpark(l);
+    const claimed = NET.claimed ? NET.claimed(l.id) : false;
+    lotsOwned.push({ id: l.id, kind: l.kind, zone: l.zone, district: l.district, poly: l.poly.map(p => [p[0], p[1]]), front: l.front || null, storeys: l.storeys || null, name: l.name || null, groundY: l.kind === 'block' || l.kind === 'park' ? LEVEL.lot : LEVEL.ground, ...(claimed ? { claimed: true } : {}) });
+    if (l.carpark && !claimed) carpark(l);   // (a section claimed it for something else: its own ground, v1.2)
   }
   for (const sv of NET.slivers) { const P = sv.poly, cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; const Q = clipR(P); if (Q.length >= 3 && Math.abs(polyArea(Q)) > 0.5) pad(Q, LEVEL.lot + 0.004, LY.pavers, TINT.plaza, P); if (!own(cx, cz)) continue; plazaDressing(sv); }
   function pad(P, y, ly, tn, whole = P) {
