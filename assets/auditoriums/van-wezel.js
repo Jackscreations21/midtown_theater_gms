@@ -53,7 +53,9 @@ export function build(THREE, ctx) {
   // EXIT over every stalls door, on the hall's side, lit with the house out
   const ex = exitSigns(THREE, mergeGeometries, exitAtDoors(THREE, ctx.doors || [], [77, -20], ctx.walls || [], { up: 0.30 }), 'vw exits');
   out.lamps.add(ex); out.stats_exits = (ctx.doors || []).length;
-  out.swap = () => { for (const m of ctx.hide || []) m.material = ctx.invisible; if (litCopy) ctx.lit.material = ctx.invisible; };   // once it is shown: the model's boxes the walk's and the audience's, never drawn
+  const orig = [...(ctx.hide || []), ctx.lit].filter(Boolean).map(m => [m, m.material]);
+  out.swap = () => { for (const m of ctx.hide || []) m.material = ctx.invisible; if (litCopy) ctx.lit.material = ctx.invisible; };
+  out.unswap = () => { for (const [m, mat] of orig) m.material = mat; };   // (the model as it was: MIDTOWN.auditoriums.show('vw', false))   // once it is shown: the model's boxes the walk's and the audience's, never drawn
   out.tick = (taken) => ch.set(taken);
   out.ms = performance.now() - t0;
   out.stats = { seats: seats.length, rows: rows.filter(Boolean).length, ends: ch.nEnds, chairTris: ch.tris, armBlocksCut: cut, exits: out.stats_exits };

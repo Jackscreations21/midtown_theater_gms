@@ -315,7 +315,9 @@ export function exitAtDoors(THREE, doors, centre, meshes, o = {}) {
     const fr = e.leaves && e.leaves[0] && e.leaves[0].parent; if (!fr) continue;
     fr.updateMatrixWorld(true); const n = new THREE.Vector3(0, 0, 1).transformDirection(fr.matrixWorld); n.y = 0; n.normalize();
     if ((centre[0] - e.cx) * n.x + (centre[1] - e.cz) * n.z < 0) n.negate();
-    const y = e.headY + up; q.set(e.cx + n.x * 2.0, y, e.cz + n.z * 2.0); d.copy(n).negate();
+    const head = Number.isFinite(e.headY) ? e.headY : (e.y0 ?? e.fy) + (e.H || 2.1);   // (house 1's doorways carry their height, not a head)
+    if (!Number.isFinite(head) || !Number.isFinite(e.cx)) continue;
+    const y = head + up; q.set(e.cx + n.x * 2.0, y, e.cz + n.z * 2.0); d.copy(n).negate();
     ray.set(q, d); ray.far = 2.6; const h = ray.intersectObjects(meshes, false)[0];
     const at = h ? 2.0 - h.distance : 0.1;                                // the wall's face, out from the door's line
     out.push({ p: [e.cx + n.x * (at + 0.04), y, e.cz + n.z * (at + 0.04)], n: [n.x, n.z] });

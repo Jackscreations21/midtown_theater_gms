@@ -23920,6 +23920,7 @@ VAN_WEZEL_API.house = VW_HOUSE_API;                           // MIDTOWN.vanWeze
 const AUDD = { houses: {}, base: 'assets/auditoriums/' };
 function audDetailHouse(key, o) { AUDD.houses[key] = Object.assign({ key, state: 'idle', built: null, err: null, n: 0, ms: 0 }, o); }
 const AUDD_API = { houses: AUDD.houses, where: () => bldWhere(camera.position.x, camera.position.y, camera.position.z), load: k => AUDD.houses[k] && AUDD.houses[k].state === 'idle' ? audDetailLoad(AUDD.houses[k]) : null,
+  show: (k, on) => { const H = AUDD.houses[k], b = H && H.built; if (!b) return null; b.group.visible = b.lamps.visible = !!on; if (on) b.swap && b.swap(); else b.unswap && b.unswap(); requestRender(); return !!on; },   // (before / after in one page)
   state: () => Object.fromEntries(Object.values(AUDD.houses).map(H => [H.key, { state: H.state, ms: +H.ms.toFixed(0), stats: H.built ? H.built.stats : null, err: H.err }])) };
 function audDetailTick() {
   if (window.MIDTOWN && !MIDTOWN.auditoriums) MIDTOWN.auditoriums = AUDD_API;
@@ -23943,7 +23944,7 @@ async function audDetailLoad(H) {
     scene.add(b.group, b.lamps);
     if (b.swap) b.swap();
     if (H.dim) H.dim(b);
-    H.built = b; H.state = 'ready'; H.ms = performance.now() - t0; colliderStale(); requestRender();
+    H.built = b; H.state = 'ready'; H.ms = performance.now() - t0; requestRender();   // (the walk's grid unchanged: nothing to rebuild)
     console.info(`auditoriums: ${H.key} — ${JSON.stringify(b.stats)}; built in ${b.ms.toFixed(0)} ms, shown ${H.ms.toFixed(0)} ms after it was asked for`);
   } catch (e) { H.state = 'failed'; H.err = String(e && e.stack || e); console.error(`auditoriums: ${H.key} — its detail failed:`, e); }
 }

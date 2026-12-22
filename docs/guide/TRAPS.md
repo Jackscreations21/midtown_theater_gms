@@ -3608,3 +3608,23 @@ include the place a failure would show — the corridor behind the house, not on
 - **`Math.max(...array)` on a tour's frames throws** (`RangeError`) past ~100 k entries — an uncapped headless page records
   1,700 frames a second; inside a `requestAnimationFrame` callback the throw only stops that callback and the promise waiting on it
   never settles. Reduce instead of spreading.
+
+## From the auditoriums' detail (2026-12-22, `auditoriums-detail`; Jack: "i also want to make the theaters more detailed")
+
+- **A colour written as `new THREE.Color(0.13, 0.12, 0.16)` is LINEAR.** Meant as a near-black standard, it drew a light grey
+  (0.13 linear is ~0.40 on screen). Give hand-picked colours as hex (`new THREE.Color(0x2b2731)`: read as sRGB and converted).
+- **`python -m http.server` lets Chrome cache `midtown.html` and its modules**: a reload ran the old code (the hook not there at
+  all). Serve with `Cache-Control: no-store` and navigate with a fresh query each time.
+- **`renderer.compileAsync(obj, camera, scene)` compiles a group that is not in the scene yet**, lit as `scene` is: build, wait for
+  the textures, compile, THEN add — no flag to hide it from the frame meanwhile, no frame drawn with it half-ready.
+- **A function declaration can be wrapped (`lxDrawn = …`), but a top-level call that reads a `const` declared further down the file
+  is a TDZ error at load.** Register a house's detail AFTER `AUDD` in file order (house 1's and Theatre 2's sit after THEATRE 2'S
+  AUDIENCE for that reason, not in THE SECOND HOUSE).
+- **House 1's doorways have no `headY`** (THE DOORS' `kind: 'doors'` entries carry `y0` and `H`): an EXIT placed at `headY + 0.3`
+  was NaN, and three's bounding box said so in the console. Fall back to `y0 + H`.
+- **The Midtown audiences' seat maps are made when the audience is first built** (`MDA.houses.h1.seats` is null on a fresh page
+  until then): measure them with `mdaSeats(dx)` (it rays the walk's grid: `buildCollider()` first if stale). Their `floor` is the
+  row's floor index, not a height; `y` is the floor.
+- **The Van Wezel's standards are not where its seats are**: its seats were two boxes (`house_tex_43` backs, `house_tex_44`
+  cushions) and each side's arm a 0.28 m box in `house_lit` (with 45,000 other triangles). Hiding a whole mesh would take the walk's
+  collision with it: draw a copy of the mesh without the triangles to go, and give the original `VW_GLASS_BLOCK` (`visible: false`).

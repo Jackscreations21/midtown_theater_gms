@@ -38,7 +38,8 @@ export function build(THREE, ctx) {
   out.group.add(ch.group); out.lamps.add(ch.lampGroup);
   out.dimmed.push(...ch.dimmed); out.textures.push(...ch.textures);
   out.chairs = ch;
-  out.swap = () => { if (ctx.old) ctx.old.visible = false; };          // THE CHAIRS' boxes go (the walk keeps the file's blocks, as it did)
+  out.swap = () => { if (ctx.old) ctx.old.visible = false; };
+  out.unswap = () => { if (ctx.old) ctx.old.visible = true; };          // THE CHAIRS' boxes go (the walk keeps the file's blocks, as it did)
   out.tick = (taken) => ch.set(taken);
   out.ms = performance.now() - t0;
   out.stats = { seats: n, rows: R.rows.length, ends: ch.nEnds, chairTris: ch.tris, byLevel: byLevel.map(L => L.length) };
