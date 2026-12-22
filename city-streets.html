@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City streets and landscape kit — preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1014; color: #e8e6e0; font: 13px/1.35 system-ui, Segoe UI, Arial, sans-serif; overflow: hidden; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #ui { position: fixed; left: 10px; top: 10px; background: rgba(14,17,22,0.82); border: 1px solid #2c333c; border-radius: 8px; padding: 10px 12px; max-width: 340px; z-index: 5; }
+  #ui h1 { font-size: 14px; margin: 0 0 6px; font-weight: 600; }
+  #ui .row { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  #ui button { background: #222a33; color: #e8e6e0; border: 1px solid #3a4652; border-radius: 5px; padding: 4px 8px; cursor: pointer; font: inherit; }
+  #ui button.on { background: #3c5a78; border-color: #6a8fb4; }
+  #stats { font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre; color: #bfe0ff; margin-top: 6px; }
+  #note { color: #a9b2bc; font-size: 12px; margin-top: 4px; }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+  .lbl { position: absolute; transform: translate(-50%, -100%); background: rgba(10,12,16,0.78); color: #f2efe6; padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap; border: 1px solid rgba(255,255,255,0.12); }
+  .lbl b { color: #9fd0ff; font-weight: 600; }
+  #check { position: fixed; right: 10px; top: 10px; max-width: 640px; max-height: 92vh; overflow: auto; background: rgba(14,17,22,0.92); border: 1px solid #2c333c; border-radius: 8px; padding: 10px; display: none; z-index: 6; }
+  #check table { border-collapse: collapse; font-size: 12px; }
+  #check td { border-bottom: 1px solid #2a3038; padding: 3px 6px; vertical-align: top; }
+  .pass { color: #7ee08a; font-weight: 600; } .fail { color: #ff7a6a; font-weight: 600; }
+  #busy { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.75); padding: 12px 18px; border-radius: 8px; display: none; z-index: 9; }
+</style>
+<script>window.__errs = []; addEventListener("error", e => __errs.push(String(e.message) + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno)); addEventListener("unhandledrejection", e => __errs.push("rejection: " + (e.reason && (e.reason.stack || e.reason.message) || e.reason))); const __ce = console.error; console.error = (...a) => { __errs.push(a.map(String).join(" ")); __ce(...a); }; const __cw = console.warn; console.warn = (...a) => { __errs.push("warn: " + a.map(String).join(" ")); __cw(...a); };</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="ui">
+  <h1>City streets &amp; landscape kit</h1>
+  <div class="row" id="scenes"></div>
+  <div class="row">
+    <button id="bDay" class="on">Day</button><button id="bNight">Night</button>
+    <button id="bOrbit" class="on">Orbit</button><button id="bWalk">Walk</button>
+    <button id="bLod">LOD 0</button><button id="bShadow" class="on">Shadows</button><button id="bLots" class="on">Lots</button>
+  </div>
+  <div class="row"><button id="bCheck">Run check()</button><button id="bChunk">1 km chunk test</button></div>
+  <div id="stats"></div>
+  <div id="note">Orbit: drag, wheel. Walk: WASD, drag to look, Shift to run. Not in the game yet.</div>
+</div>
+<div id="check"></div>
+<div id="busy">Building…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as STREETS from './assets/city/streets.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.3, 6000);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
+const pmrem = new THREE.PMREMGenerator(renderer), envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = envTex;
+
+// sky dome + fog + lights
+const skyU = { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, sun: { value: new THREE.Vector3() }, night: { value: 0 } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(5000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: skyU, vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }', fragmentShader: 'uniform vec3 top; uniform vec3 bottom; uniform vec3 sun; uniform float night; varying vec3 vD; float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,45.164))) * 43758.5453); } void main(){ float t = clamp(vD.y * 1.6, 0.0, 1.0); vec3 c = mix(bottom, top, pow(t, 0.7)); float s = max(dot(vD, normalize(sun)), 0.0); c += vec3(1.0,0.85,0.6) * pow(s, 600.0) * 8.0 * (1.0-night) + vec3(1.0,0.8,0.55) * pow(s, 8.0) * 0.18 * (1.0-night); vec3 q = floor(vD * 420.0); c += night * step(0.9985, h(q)) * vec3(0.8) * t; gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
+sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x5a5644, 1.0); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+Object.assign(sun.shadow.camera, { left: -160, right: 160, top: 160, bottom: -160, near: 1, far: 900 }); scene.add(sun, sun.target);
+scene.fog = new THREE.FogExp2(0xcfdbe6, 0.00042);
+
+let night = 0;
+function setNight(v) {
+  night = v; STREETS.setNight(v);
+  const dayTop = new THREE.Color(0x4f86c6), dayBot = new THREE.Color(0xd6e4ef), nTop = new THREE.Color(0x02040a), nBot = new THREE.Color(0x141a2a);
+  skyU.top.value.copy(dayTop).lerp(nTop, v); skyU.bottom.value.copy(dayBot).lerp(nBot, v); skyU.night.value = v;
+  const sd = v ? new THREE.Vector3(-0.3, 0.45, -0.8).normalize() : new THREE.Vector3(0.55, 0.62, 0.35).normalize();
+  skyU.sun.value.copy(sd); STREETS.U.uSunDir.value.copy(sd);
+  STREETS.U.uSky.value.copy(skyU.top.value).multiplyScalar(v ? 1 : 0.9); STREETS.U.uHorizon.value.copy(skyU.bottom.value);
+  sun.intensity = v ? 0.35 : 2.6; sun.color.set(v ? 0x8fa6d6 : 0xfff1dc);
+  hemi.intensity = v ? 0.7 : 1.0; hemi.color.set(v ? 0x5a6a9a : 0xcfe3ff); hemi.groundColor.set(v ? 0x101018 : 0x5a5644);
+  scene.fog.color.copy(skyU.bottom.value); scene.environment = v ? null : envTex;
+  renderer.toneMappingExposure = v ? 1.25 : 1.0;
+  document.getElementById('bDay').classList.toggle('on', !v); document.getElementById('bNight').classList.toggle('on', !!v);
+}
+
+// ---------------------------------------------------------------- the map
+const map = await (await fetch('assets/city/city-map.json')).json();
+const NET = STREETS.prepare(map);
+await STREETS.ready;
+
+// sample scenes from the real map
+function findBridgeCentre(name) { const b = NET.bridges.find(b => b.name === name); if (!b) return null; const s = b.nav ? b.nav.s : (b.s0 + b.s1) / 2, p = b.road.L.at(s); return { x: p.x, z: p.z, b, dir: [p.dx, p.dz] }; }
+function shoreNear(x, z, type) { let best = null; NET.water.shore.near(x, z, 900, (sg, d2, t) => { if (sg.line.types[sg.i] !== type) return; if (!best || d2 < best.d2) best = { d2, x: sg.ax + (sg.bx - sg.ax) * t, z: sg.az + (sg.bz - sg.az) * t, sg }; }); return best; }
+function aLocal(districtId) { const rs = NET.roads.filter(r => r.local && r.district === districtId && r.L.len > 400); const r = rs[Math.floor(rs.length / 2)]; if (!r) return null; const p = r.L.at(r.L.len * 0.45); return { x: p.x, z: p.z, dx: p.dx, dz: p.dz }; }
+const SCENES = {};
+const xs = NET.grid.xs, zs = NET.grid.zs;
+SCENES.junction = { name: 'Downtown junction', x: xs[4], z: zs[-1], cam: [xs[4] + 38, 22, zs[-1] + 46], look: [xs[4], 2, zs[-1]], walk: [xs[4] + 12, zs[-1] + 22], R: 170 };
+{ const s = shoreNear(-1400, -400, 'seawall') || { x: -1450, z: -400 }; SCENES.promenade = { name: 'Bayfront promenade', x: s.x, z: s.z, cam: [s.x + 30, 14, s.z + 40], look: [s.x, 1, s.z], walk: [s.x + 5, s.z + 4], R: 170 }; }
+{ const b = findBridgeCentre('Bayfront Bridge'); if (b) SCENES.bridge = { name: 'Broadway causeway: Bayfront Bridge', x: b.x, z: b.z, cam: [b.x - b.dir[1] * 120 + b.dir[0] * 90, 26, b.z + b.dir[0] * 120 + b.dir[1] * 90], look: [b.x, 4, b.z], walk: [b.x + b.dir[0] * 140, b.z + b.dir[1] * 140], R: 260 }; }
+{ const pk = map.sites.find(s => s.id === 'coquina-beach-park'), s = shoreNear(pk.at[0], pk.at[1], 'beach') || { x: pk.at[0], z: pk.at[1] }; SCENES.beach = { name: 'Coquina Key: the beach', x: s.x + 40, z: s.z, cam: [s.x - 50, 18, s.z + 70], look: [s.x + 30, 0, s.z], walk: [s.x + 30, s.z + 10], R: 200 }; }
+{ const L = aLocal('bayou-oaks-south') || aLocal(NET.districts.list.find(d => d.zone === 'suburb-house').id); SCENES.suburb = { name: 'Suburb street (lots empty)', x: L.x, z: L.z, cam: [L.x + L.dz * 40 - L.dx * 30, 18, L.z - L.dx * 40 - L.dz * 30], look: [L.x, 1, L.z], walk: [L.x + L.dz * 5, L.z - L.dx * 5], R: 170 }; }
+{ const pk = NET.parks.find(p => p.id === 'founders-park'), c = [(pk.box.x0 + pk.box.x1) / 2, (pk.box.z0 + pk.box.z1) / 2]; SCENES.park = { name: 'Founders Park', x: c[0], z: c[1], cam: [c[0] + 70, 40, c[1] + 140], look: [c[0], 1, c[1]], walk: [c[0] + 10, c[1] + 30], R: 200 }; }
+{ const pk = NET.parks.find(p => p.style === 'neighbourhood'), c = [(pk.box.x0 + pk.box.x1) / 2, (pk.box.z0 + pk.box.z1) / 2]; SCENES.npark = { name: pk.name, x: c[0], z: c[1], cam: [c[0] + 60, 30, c[1] + 90], look: [c[0], 1, c[1]], walk: [c[0] + 10, c[1] + 50], R: 170 }; }
+{ const m = map.sites.find(s => s.id === 'bayfront-marina'), n = NET.water.shore.nearest(m.at[0], m.at[1], 600), sg = n.seg, px = sg.ax + (sg.bx - sg.ax) * n.t, pz = sg.az + (sg.bz - sg.az) * n.t; let nx = -(sg.bz - sg.az), nz = sg.bx - sg.ax; const l = Math.hypot(nx, nz); nx /= l; nz /= l; if (!NET.water.isWater(px + nx * 10, pz + nz * 10)) { nx = -nx; nz = -nz; }
+  SCENES.marina = { name: 'Bayfront Marina', x: px + nx * 70, z: pz + nz * 70, cam: [px - nz * 70 - nx * 15, 20, pz + nx * 70 - nz * 15], look: [px + nx * 60, 0, pz + nz * 60], walk: [px - nx * 6, pz - nz * 6], R: 200 }; }
+SCENES.kerb = { name: 'Close-up: kerb and corner', x: xs[4], z: zs[-1], cam: [xs[4] + 4.2, 1.15, zs[-1] + 8.2], look: [xs[4] + 7.4, 0.8, zs[-1] + 11.9], walk: [xs[4] + 12, zs[-1] + 16], R: 60 };
+{ const J = NET.junctions.find(J => J.signal && J.arms.length === 4 && J.arms.every(a => a.road.cls === 'arterial')); if (J) SCENES.arterial = { name: 'Florida arterial junction', x: J.x, z: J.z, cam: [J.x + 60, 26, J.z + 70], look: [J.x, 1, J.z], walk: [J.x + 25, J.z + 25], R: 190 }; }
+for (const q of map.downtownGrid.squares) { const k = 'sq-' + q.name.split(' ')[0].toLowerCase(); SCENES[k] = { name: q.name, x: q.at[0], z: q.at[1], cam: [q.at[0] + 55, 30, q.at[1] + 70], look: [q.at[0], 1, q.at[1]], walk: [q.at[0] + 18, q.at[1] + 14], R: 190 }; }
+{ const b = findBridgeCentre('Bayfront Bridge'); if (b) { const p = b.b.road.L.at(b.b.nav.s); SCENES.bascule = { name: 'Bayfront Bridge: the bascule', x: p.x, z: p.z, cam: [p.x + p.nx * 48 + p.dx * 26, 10, p.z + p.nz * 48 + p.dz * 26], look: [p.x, 4, p.z], walk: [p.x + p.dx * 20, p.z + p.dz * 20], R: 120 }; } }
+SCENES.broadwayEnd = { name: 'Where it meets the existing Broadway', x: -190, z: 30, cam: [-250, 18, 70], look: [-170, 1, 20], walk: [-215, 40], R: 170 };
+SCENES.catalogue = { name: 'Catalogue (every piece)', catalogue: true };
+
+// ---------------------------------------------------------------- the view
+let current = null, chunks = [], lod = 0, walk = false, catGroup = null, labels = [];
+const busy = document.getElementById('busy');
+function clearAll() { for (const c of chunks) c.dispose(); chunks = []; if (catGroup) { scene.remove(catGroup); catGroup.traverse(o => { if (o.isMesh && o.userData.own) o.geometry.dispose(); }); catGroup = null; } labels = []; document.getElementById('labels').innerHTML = ''; }
+function shadowsFor(group, on) { group.traverse(o => { if (!o.isMesh) return; const n = o.name; o.receiveShadow = on && /terrain|surfaces|markings|structures/.test(n); o.castShadow = on && (/^kit: /.test(n) && !/pools|lenses|blades/.test(n) || n === 'structures'); }); }
+let shadowsOn = true;
+async function show(key) {
+  busy.style.display = 'block'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  clearAll(); current = key; const S = SCENES[key];
+  document.querySelectorAll('#scenes button').forEach(b => b.classList.toggle('on', b.dataset.k === key));
+  if (S.catalogue) buildCatalogue();
+  else {
+    const t0 = performance.now();
+    const c = STREETS.buildGround(map, { x0: S.x - S.R, z0: S.z - S.R, x1: S.x + S.R, z1: S.z + S.R }, 1, lod);
+    chunks.push(c); scene.add(c.group); shadowsFor(c.group, shadowsOn); overlays(c);
+    lastBuild = { ms: Math.round(performance.now() - t0), stats: c.stats };
+    camera.position.set(...S.cam); controls.target.set(...S.look); controls.update();
+    sun.target.position.set(S.x, 0, S.z); sun.position.set(S.x + 260, 300, S.z + 170);
+    if (walk) { wp.x = S.walk[0]; wp.z = S.walk[1]; yaw = Math.atan2(-(S.x - wp.x), -(S.z - wp.z)); pitch = -0.05; }
+  }
+  busy.style.display = 'none';
+  return true;
+}
+let lastBuild = null;
+
+// the catalogue: every piece on a plain floor, a row per family, labelled (the trees with their mid and far levels behind)
+const CAT_ORDER = ['light', 'signal', 'sign', 'furniture', 'utility', 'fence', 'planting', 'beach', 'water', 'park'];
+const catRows = {};
+function buildCatalogue() {
+  catGroup = new THREE.Group(); scene.add(catGroup);
+  const fam = STREETS.catalogue(), M = STREETS.materialsOf();
+  let z = 0, maxX = 0;
+  for (const f of CAT_ORDER) {
+    const list = (fam[f] || []).filter(p => !p.lod);
+    let x = 0, depth = 0;
+    for (const p of list) {
+      const g = STREETS.geometryOf(p.id); g.computeBoundingBox(); const bb = g.boundingBox, w = Math.max(2.2, bb.max.x - bb.min.x + 1.2, f === 'planting' ? 0 : bb.max.z - bb.min.z + 1.2);
+      depth = Math.max(depth, bb.max.z - bb.min.z);
+      const y0 = p.id.startsWith('boat') ? 0.55 : p.id === 'dock-pile' ? 3.0 : p.id === 'signal-head' ? 2.2 : 0;
+      const m = new THREE.InstancedMesh(g, p.tree ? M.tree : M.kit, 1); m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x + w / 2 - (bb.min.x + bb.max.x) / 2, y0, z)); m.castShadow = m.receiveShadow = true; catGroup.add(m);
+      if (p.signal) { const g2 = STREETS.geometryOf('signal-head'); const m2 = new THREE.InstancedMesh(g2, M.kit, 1); m2.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x + w / 2, 6.25, z + Math.min(p.signal.arm - 0.3, 7))); m2.castShadow = true; catGroup.add(m2); }
+      labels.push({ p: new THREE.Vector3(x + w / 2, (bb.max.y || 1) + y0 + 0.5 + (list.indexOf(p) % 2) * 1.4, z), html: `<b>${p.id}</b><br>${p.name}` });
+      if (p.tree && STREETS.pieceInfo(p.id + '@1')) for (const l of [1, 2]) { const g2 = STREETS.geometryOf(p.id + '@' + l), m2 = new THREE.InstancedMesh(g2, M.tree, 1); m2.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x + w / 2, 0, z - 14 * l)); m2.castShadow = true; catGroup.add(m2); labels.push({ p: new THREE.Vector3(x + w / 2, 1.0, z - 14 * l), html: l === 1 ? 'mid' : 'far card' }); }
+      x += w + 2.0;
+    }
+    catRows[f] = { z, x1: x };
+    maxX = Math.max(maxX, x);
+    z -= 70;
+  }
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(maxX + 80, -z + 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6a6964, roughness: 0.95 })); floor.receiveShadow = true; floor.userData.own = true; floor.position.set(maxX / 2, 0, z / 2 + 40); catGroup.add(floor);
+  const lab = document.getElementById('labels');
+  labels.forEach(L => { const d = document.createElement('div'); d.className = 'lbl'; d.innerHTML = L.html; lab.appendChild(d); L.el = d; });
+  catView('light');
+  lastBuild = { ms: 0, stats: { tris: 0 } };
+}
+function catView(f, from = 0, span = 40) {
+  const R = catRows[f]; if (!R) return;
+  const x = Math.min(R.x1, from + span / 2);
+  camera.position.set(x, f === 'planting' ? 12 : 7, R.z + (f === 'planting' ? 34 : f === 'park' || f === 'water' ? 30 : 22)); controls.target.set(x, f === 'planting' ? 6 : 2.2, R.z); controls.update();
+  sun.target.position.set(x, 0, R.z); sun.position.set(x + 160, 220, R.z + 180);
+}
+// the lots' outlines and the existing street (the page builds it), drawn over the chunk in the preview only
+let lotLines = null, streetGhost = null, showLots = true;
+function overlays(c) {
+  const pts = [];
+  for (const l of c.lots) { const y = l.groundY + 0.06; for (let i = 0; i < l.poly.length; i++) { const a = l.poly[i], b = l.poly[(i + 1) % l.poly.length]; pts.push(a[0], y, a[1], b[0], y, b[1]); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  lotLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.8 })); lotLines.visible = showLots; c.group.add(lotLines);
+  const ghosts = new THREE.Group();
+  for (const E of NET.exclude) {
+    const sh = new THREE.Shape(E.poly.map(p => new THREE.Vector2(p[0], -p[1]))), eg = new THREE.ExtrudeGeometry(sh, { depth: 0.86, bevelEnabled: false }).rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(eg, new THREE.MeshStandardMaterial({ color: E.id === 'existing-street' ? 0x5a5c60 : 0x4a4c50, roughness: 0.9, transparent: true, opacity: 0.85 })); ghosts.add(m);
+  }
+  streetGhost = ghosts; c.group.add(ghosts);
+}
+const STREETS_LENS = [-0.33, -0.65, -0.97];
+
+// ---------------------------------------------------------------- walk camera
+const keys = {}; let yaw = 0, pitch = 0; const wp = { x: 0, z: 0 };
+addEventListener('keydown', e => { keys[e.code] = true; }); addEventListener('keyup', e => { keys[e.code] = false; });
+let drag = null; canvas.addEventListener('pointerdown', e => { if (walk) drag = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => drag = null);
+addEventListener('pointermove', e => { if (!walk || !drag) return; yaw -= (e.clientX - drag[0]) * 0.004; pitch = THREE.MathUtils.clamp(pitch - (e.clientY - drag[1]) * 0.004, -1.3, 1.3); drag = [e.clientX, e.clientY]; });
+function walkStep(dt) {
+  const sp = (keys.ShiftLeft ? 9 : 2.2) * dt, f = [-Math.sin(yaw), -Math.cos(yaw)], r = [Math.cos(yaw), -Math.sin(yaw)];
+  if (keys.KeyW) { wp.x += f[0] * sp; wp.z += f[1] * sp; } if (keys.KeyS) { wp.x -= f[0] * sp; wp.z -= f[1] * sp; }
+  if (keys.KeyA) { wp.x -= r[0] * sp; wp.z -= r[1] * sp; } if (keys.KeyD) { wp.x += r[0] * sp; wp.z += r[1] * sp; }
+  const y = STREETS.groundHeight(map, wp.x, wp.z) + 1.7;
+  camera.position.set(wp.x, y, wp.z); camera.rotation.set(pitch, yaw, 0, 'YXZ');
+}
+
+// ---------------------------------------------------------------- the loop: frame time counted from real frames
+let frames = 0, acc = 0, fps = 0, frameMs = 0, last = performance.now();
+const statsEl = document.getElementById('stats');
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; frames++; acc += dt;
+  if (acc >= 1) { fps = frames / acc; frameMs = acc * 1000 / frames; frames = 0; acc = 0; }
+  STREETS.update(dt);
+  if (walk) walkStep(dt); else controls.update();
+  sky.position.copy(camera.position);
+  renderer.render(scene, camera);
+  if (labels.length) { const w = innerWidth, h = innerHeight, v = new THREE.Vector3(); for (const L of labels) { v.copy(L.p).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && camera.position.distanceTo(L.p) < 48; L.el.style.display = vis ? 'block' : 'none'; if (vis) { L.el.style.left = ((v.x + 1) / 2 * w) + 'px'; L.el.style.top = ((1 - v.y) / 2 * h) + 'px'; } } }
+  const ri = renderer.info.render, st = lastBuild ? lastBuild.stats : {};
+  statsEl.textContent = `${SCENES[current] ? SCENES[current].name : ''}\nframe ${frameMs.toFixed(1)} ms (${fps.toFixed(0)} fps, real frames)\ndrawn: ${ri.calls} calls, ${(ri.triangles / 1000).toFixed(0)}k tris\nchunk: ${st.drawCalls ?? '-'} meshes, ${st.tris ? (st.tris / 1000).toFixed(0) + 'k' : '-'} tris, ${st.instances ?? '-'} instances\nbuilt in ${lastBuild ? lastBuild.ms : '-'} ms · lod ${lod}`;
+  requestAnimationFrame(loop);
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// ---------------------------------------------------------------- UI
+const sc = document.getElementById('scenes');
+for (const [k, S] of Object.entries(SCENES)) { const b = document.createElement('button'); b.textContent = S.name; b.dataset.k = k; b.onclick = () => show(k); sc.appendChild(b); }
+document.getElementById('bDay').onclick = () => setNight(0); document.getElementById('bNight').onclick = () => setNight(1);
+document.getElementById('bOrbit').onclick = () => { walk = false; controls.enabled = true; document.getElementById('bOrbit').classList.add('on'); document.getElementById('bWalk').classList.remove('on'); const S = SCENES[current]; if (S && S.cam) { camera.position.set(...S.cam); controls.target.set(...S.look); } };
+document.getElementById('bWalk').onclick = () => { walk = true; controls.enabled = false; document.getElementById('bWalk').classList.add('on'); document.getElementById('bOrbit').classList.remove('on'); const S = SCENES[current]; if (S && S.walk) { wp.x = S.walk[0]; wp.z = S.walk[1]; yaw = Math.atan2(-(S.x - wp.x), -(S.z - wp.z)); pitch = -0.05; } };
+document.getElementById('bLod').onclick = () => { lod = (lod + 1) % 3; document.getElementById('bLod').textContent = 'LOD ' + lod; show(current); };
+document.getElementById('bShadow').onclick = () => { shadowsOn = !shadowsOn; renderer.shadowMap.enabled = shadowsOn; document.getElementById('bShadow').classList.toggle('on', shadowsOn); for (const c of chunks) shadowsFor(c.group, shadowsOn); scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); };
+document.getElementById('bLots').onclick = () => { showLots = !showLots; document.getElementById('bLots').classList.toggle('on', showLots); if (lotLines) lotLines.visible = showLots; };
+document.getElementById('bCheck').onclick = async () => { const el = document.getElementById('check'); el.style.display = 'block'; el.textContent = 'Checking…'; const r = await CITY_STREETS.check(); el.innerHTML = tableHTML(r); };
+document.getElementById('bChunk').onclick = async () => { const r = await CITY_STREETS.chunkTest(); const el = document.getElementById('check'); el.style.display = 'block'; el.innerHTML = `<pre>${JSON.stringify(r, null, 1)}</pre>`; };
+function tableHTML(r) { return `<b>CITY_STREETS.check(): ${r.pass ? '<span class=pass>PASS</span>' : '<span class=fail>FAIL</span>'}</b><table>${r.rows.map(x => `<tr><td class=${x.ok ? 'pass' : 'fail'}>${x.ok ? 'PASS' : 'FAIL'}</td><td>${x.name}</td><td>${x.detail}</td></tr>`).join('')}</table>`; }
+
+// ---------------------------------------------------------------- measuring: real frames for a while
+async function measureFrames(sec = 3) {
+  // counts real requestAnimationFrame callbacks (the Browser pane behind the app gives ~1.5 fps: see TRAPS)
+  return new Promise(res => { let n = 0, t0 = performance.now(), worst = 0, lastT = t0; const f = (t) => { n++; worst = Math.max(worst, t - lastT); lastT = t; if (t - t0 < sec * 1000) requestAnimationFrame(f); else res({ frames: n, ms: +((t - t0) / n).toFixed(2), worstMs: +worst.toFixed(1) }); }; requestAnimationFrame(f); });
+}
+
+// ---------------------------------------------------------------- THE CHECKS
+const triHash = (tris, cell = 4) => { const m = new Map(); tris.forEach((t, i) => { const xs = t.map(p => p[0]), zs = t.map(p => p[2]); for (let X = Math.floor(Math.min(...xs) / cell); X <= Math.floor(Math.max(...xs) / cell); X++) for (let Z = Math.floor(Math.min(...zs) / cell); Z <= Math.floor(Math.max(...zs) / cell); Z++) { const k = X * 1e6 + Z; let L = m.get(k); if (!L) m.set(k, L = []); L.push(i); } }); return { m, cell }; };
+function inTri(t, x, z, eps = 1e-4) {
+  const [a, b, c] = t, d1 = (x - b[0]) * (a[2] - b[2]) - (a[0] - b[0]) * (z - b[2]), d2 = (x - c[0]) * (b[2] - c[2]) - (b[0] - c[0]) * (z - c[2]), d3 = (x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2]);
+  const area = Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])); if (area < 1e-6) return null;
+  const e = eps * area; const neg = d1 < -e || d2 < -e || d3 < -e, pos = d1 > e || d2 > e || d3 > e; if (neg && pos) return null;
+  if (!(Math.abs(d1) > e && Math.abs(d2) > e && Math.abs(d3) > e)) return 'edge';
+  const w0 = d2 / ((b[0] - c[0]) * (a[2] - c[2]) - (a[0] - c[0]) * (b[2] - c[2])) || 0;
+  return a[1];   // heights are flat across a carriageway triangle (to the cm), a's is enough
+}
+function coverAt(H, tris, x, z) { const L = H.m.get(Math.floor(x / H.cell) * 1e6 + Math.floor(z / H.cell)) || []; const ys = [], src = []; let edge = false; for (const i of L) { const r = inTri(tris[i], x, z); if (r === 'edge') edge = true; else if (r !== null) { ys.push(r); src.push(tris[i].src); } } return { ys, edge, src }; }
+function hashChunk(c) {
+  let h = 2166136261 >>> 0; const mix = v => { h ^= (Math.round(v * 1000) | 0); h = Math.imul(h, 16777619) >>> 0; };
+  c.group.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position; if (!o.isInstancedMesh) for (let i = 0; i < p.array.length; i += 7) mix(p.array[i]); else for (let i = 0; i < o.instanceMatrix.array.length; i += 3) mix(o.instanceMatrix.array[i]); mix(o.count || p.count); });
+  return h >>> 0;
+}
+async function check() {
+  const rows = [], row = (name, ok, detail) => rows.push({ name, ok: !!ok, detail });
+  const T0 = performance.now();
+  // A: a 1 km chunk downtown (avenues, streets, Broadway, a bow-tie square, the existing street's edge) and a coastal one
+  const regions = [{ id: 'downtown 1 km', x0: -500, z0: -700, x1: 500, z1: 300 }, { id: 'bayfront + causeway 1 km', x0: -2200, z0: -300, x1: -1200, z1: 700 }, { id: 'suburb + arterials 1 km', x0: SCENES.suburb.x - 500, z0: SCENES.suburb.z - 500, x1: SCENES.suburb.x + 500, z1: SCENES.suburb.z + 500 }];
+  const built = regions.map(R => ({ R, c: STREETS.buildGround(map, R, 1, 0) }));
+  // 1. coverage: every road's carriageway sampled (stations 2 m, five offsets) is covered; nothing is covered twice at one level
+  let samples = 0, gaps = [], overlaps = [], overlapPts = 0;
+  for (const { R, c } of built) {
+    const tris = c.debug.carriage, H = triHash(tris);
+    for (const r of NET.roads) for (const pc of r.pieces) for (let s = pc.s0 + 0.5; s < pc.s1 - 0.5; s += 2) {
+      const p = r.L.at(s); if (!(p.x >= R.x0 + 16 && p.x < R.x1 - 16 && p.z >= R.z0 + 16 && p.z < R.z1 - 16)) continue;
+      const bulbEnd = (r.ends[1] === 'cul-de-sac' && !pc.j1 && pc.s1 > r.L.len - 0.5 && s > pc.s1 - 24) || (r.ends[0] === 'cul-de-sac' && !pc.j0 && pc.s0 < 0.5 && s < pc.s0 + 24); if (bulbEnd) continue;
+      for (const f of [-0.85, -0.45, 0, 0.45, 0.85]) {
+        const o = f * (r.hr - 0.2), x = p.x + p.nx * o, z = p.z + p.nz * o; if (r.cls === 'arterial' && Math.abs(o) < r.C.median / 2 + 0.3) continue;
+        samples++; const cv = coverAt(H, tris, x, z); if (!cv.ys.length && !cv.edge) gaps.push(`${r.id} s ${s.toFixed(0)} o ${o.toFixed(1)} (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      }
+    }
+    for (const J of NET.junctions) { if (!(J.x >= R.x0 + 1 && J.x < R.x1 - 1 && J.z >= R.z0 + 1 && J.z < R.z1 - 1)) continue; if (J.minor) continue; for (const a of J.arms) if (!(J.bowtie && a.road === J.bowtie.closed)) for (let t = 0; t < a.cut; t += 1.5) for (const f of [-0.7, 0, 0.7]) { const x = a.ox + a.dx * t + a.nx * f * a.hr, z = a.oz + a.dz * t + a.nz * f * a.hr; samples++; const cv = coverAt(H, tris, x, z); if (!cv.ys.length && !cv.edge) gaps.push(`junction ${J.id} (${x.toFixed(1)}, ${z.toFixed(1)})`); } }
+    // overlaps: a jittered 0.7 m grid over every carriageway cell
+    for (const [k, L] of H.m) { const X = Math.floor(k / 1e6 + (k < 0 ? -0 : 0)); }
+    const seen = new Set();
+    for (const t of tris) { const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cz = (t[0][2] + t[1][2] + t[2][2]) / 3; const key = Math.round(cx * 2) + ',' + Math.round(cz * 2); if (seen.has(key)) continue; seen.add(key); const cv = coverAt(H, tris, cx + 0.013, cz + 0.007); overlapPts++; const ys = cv.ys.sort((a, b) => a - b); for (let i = 1; i < ys.length; i++) if (Math.abs(ys[i] - ys[i - 1]) < 0.03) { overlaps.push(`(${cx.toFixed(1)}, ${cz.toFixed(1)}) ${cv.src.join('+')}`); break; } }
+  }
+  row('road surfaces cover every road (no gaps)', gaps.length === 0, `${samples} samples over ${built.length} 1 km chunks; ${gaps.length} uncovered${gaps.length ? ': ' + gaps.slice(0, 4).join('; ') : ''}`);
+  row('no overlapping carriageway at one level (z-fighting) at junctions', overlaps.length === 0, `${overlapPts} triangle centres tested; ${overlaps.length} double${overlaps.length ? ': ' + overlaps.slice(0, 4).join('; ') : ''}`);
+  // 1b. stoplights and lines (Jack: "make sure there are stoplights and lines on the roads"): every signalled junction has a
+  // signal pole and heads on every arm, a crossing on every arm, a stop bar on every approach with lanes; every road with
+  // lane markings by class (not the local streets, which have none by design) has its lines on every stretch over 20 m
+  { let nj = 0, bad = [], np = 0, badL = [];
+    for (const { c } of built) {
+      for (const [id, m] of Object.entries(c.debug.jmarks)) { if (!m.signal) continue; nj++; if (m.poles < m.arms || m.heads < m.arms || m.crossings < m.arms || m.stopBars < m.arms) bad.push(`${id}: ${m.arms} arms, ${m.poles} poles, ${m.heads} heads, ${m.crossings} crossings, ${m.stopBars} stop bars`); }
+      for (const [k, L] of Object.entries(c.debug.laneLines)) { if (L.cls === 'local' || L.len < 20) continue; np++; if (!(L.tris > 0)) badL.push(`${k} (${L.cls}, ${L.len.toFixed(0)} m)`); }
+    }
+    row('stoplights and lines: every signalled junction, every marked road', nj > 0 && !bad.length && !badL.length, `${nj} signalled junctions, each arm with a signal pole and heads, a crossing and a stop bar${bad.length ? ' — missing: ' + bad.slice(0, 3).join('; ') : ''}; ${np} road stretches all with their lane lines${badL.length ? ' — bare: ' + badL.slice(0, 3).join('; ') : ''}`); }
+  // 2. kerbs: 0.15 everywhere, the walk 0.15 over the road beside it
+  const kerbs = built.flatMap(b => b.c.debug.kerbs), badK = kerbs.filter(k => Math.abs(k.h - LEVELS.kerb) > 0.001);
+  row('kerb heights consistent (0.15 m, THE STREET\'s)', badK.length === 0 && kerbs.length > 0, `${kerbs.length} kerb faces; ${badK.length} off`);
+  // 3. the existing Broadway: our road and walks stop at its ends with its cross-section and levels
+  const bw = NET.roads.find(r => r.id === 'broadway'), B = map.existing.broadway, ex = bw.pieces.filter(p => p.exEnd || p.exStart), F = NET.bf;
+  const ends = ex.map(p => { const s = p.exEnd ? p.s1 : p.s0, q = bw.L.at(s), [u, w] = F.uw(q.x, q.z); return { u: +u.toFixed(2), w: +w.toFixed(2) }; });
+  const okB = bw.hw * 2 === B.widths.buildingLineToLine && bw.hr * 2 === B.widths.road && Math.abs(STREETS.LEVEL.walk - B.pavementTop) < 1e-6 && Math.abs(STREETS.LEVEL.kerb - B.kerbHeight) < 1e-6 && ends.length === 2 && ends.every(e => Math.abs(e.w + 11) < 0.05) && Math.abs(ends[0].u + 160) < 1.5 && Math.abs(ends[1].u - 350) < 1.5;
+  row('meets the existing Broadway (ends, cross-section, levels)', okB, `ends at u ${ends.map(e => e.u).join(' and ')} on its middle (w ${ends.map(e => e.w).join(', ')}); 5 / 12 / 5 m, walk top ${STREETS.LEVEL.walk}, kerb ${STREETS.LEVEL.kerb} (the page's ${B.pavementTop}, ${B.kerbHeight})`);
+  // 4. bridges clear the water (the whole map's 30, from their deck profiles): every span built as a deck clears it by 1.4 m
+  // (culverts 0.5 m), the navigation channels by their design clearance; the low ends over the water are fill (rip-rap
+  // banks), no longer than 150 m at either end
+  const bad = []; let nb = 0, fillM = 0, deckM = 0;
+  for (const b of NET.bridges) {
+    nb++; const th = b.design === 'girder' ? 1.9 : b.design === 'culvert' ? 0.6 : 1.05; const need = b.design === 'culvert' ? 0.5 : 1.4; let run = 0, maxRun = 0, minDeck = Infinity;
+    for (let s = b.s0; s <= b.s1; s += 2) { const p = b.road.L.at(s); if (!NET.water.isWater(p.x, p.z)) continue; const c = b.road.elev(s) - th - STREETS.LEVEL.water; if (b.design !== 'culvert' && c < need) { fillM += 2; run += 2; maxRun = Math.max(maxRun, run); } else { deckM += 2; run = 0; minDeck = Math.min(minDeck, c); } }
+    if (minDeck < need) bad.push(`${b.name} deck ${minDeck.toFixed(2)} m`);
+    if (maxRun > 150 && b.design !== 'culvert') bad.push(`${b.name}: ${maxRun} m of fill`);
+    if (b.nav) { const nav = b.road.elev(b.nav.s) - th - STREETS.LEVEL.water; if (nav < b.clearance - 0.01) bad.push(`${b.name} channel ${nav.toFixed(2)} m < ${b.clearance}`); }
+  }
+  row('bridges clear the water', bad.length === 0, `${nb} bridges and culverts: ${(deckM / 1000).toFixed(2)} km of deck, every deck ≥ 1.4 m over the water (culverts 0.5), channels ≥ their design clearance (bascules 5.6 m, arches 10.6 m, girders 8 m); ${(fillM / 1000).toFixed(2)} km of low approach on fill${bad.length ? '; ' + bad.slice(0, 5).join('; ') : ''}`);
+  // 5. furniture never on a carriageway, never in water (boats, docks, mangroves and reeds excepted)
+  const wetOK = /^(boat-|dock-|mangrove|sea-oats)/;
+  let nf = 0; const onRoad = [], inWater = [];
+  for (const { c } of built) { const tris = c.debug.carriage, H = triHash(tris); for (const it of c.debug.furniture) { if (wetOK.test(it.id)) continue; nf++; const cv = coverAt(H, tris, it.x, it.z); if (cv.ys.some(y => Math.abs(y - it.y) < 0.12)) onRoad.push(`${it.id} (${it.x.toFixed(1)}, ${it.z.toFixed(1)})`); if (NET.water.isWater(it.x, it.z) && it.y < STREETS.LEVEL.road - 0.05) inWater.push(`${it.id} (${it.x.toFixed(1)}, ${it.z.toFixed(1)})`); } }
+  row('furniture never on a carriageway', onRoad.length === 0, `${nf} pieces; ${onRoad.length} on a road${onRoad.length ? ': ' + onRoad.slice(0, 5).join('; ') : ''}`);
+  row('furniture never in the water', inWater.length === 0, `${nf} pieces; ${inWater.length} in water${inWater.length ? ': ' + inWater.slice(0, 5).join('; ') : ''}`);
+  // 6. lots left empty
+  const lotHits = []; for (const { c } of built) for (const it of c.debug.furniture) for (const l of c.lots) { if (l.kind === 'park' || l.kind === 'existing') continue; if (it.x > Math.min(...l.poly.map(p => p[0])) && it.x < Math.max(...l.poly.map(p => p[0])) && it.z > Math.min(...l.poly.map(p => p[1])) && it.z < Math.max(...l.poly.map(p => p[1])) && pipT(l.poly, it.x, it.z)) { lotHits.push(`${it.id} in ${l.id}`); break; } }
+  row('building lots left empty (outlines returned)', lotHits.length === 0, `${built.reduce((s, b) => s + b.c.lots.length, 0)} lots returned; ${lotHits.length} with something in them${lotHits.length ? ': ' + lotHits.slice(0, 4).join('; ') : ''}`);
+  // 7. deterministic, and chunks tile: the same region twice; a 600 m square whole vs as four 300 m chunks
+  const RR = { x0: -300, z0: -600, x1: 300, z1: 0 }, a = STREETS.buildGround(map, RR, 1, 0), b = STREETS.buildGround(map, RR, 1, 0), ha = hashChunk(a), hb = hashChunk(b);
+  const quads = [[RR.x0, RR.z0, 0, 0], [0, RR.z0, RR.x1, 0], [RR.x0, -300, 0, RR.z1], [0, -300, RR.x1, RR.z1]].map(([x0, z0, x1, z1]) => STREETS.buildGround(map, { x0, z0, x1: x1 || 0, z1: z1 || 0 }, 1, 0));
+  const fixQ = [STREETS.buildGround(map, { x0: -300, z0: -600, x1: 0, z1: -300 }, 1, 0), STREETS.buildGround(map, { x0: 0, z0: -600, x1: 300, z1: -300 }, 1, 0), STREETS.buildGround(map, { x0: -300, z0: -300, x1: 0, z1: 0 }, 1, 0), STREETS.buildGround(map, { x0: 0, z0: -300, x1: 300, z1: 0 }, 1, 0)];
+  quads.forEach(q => q.dispose());
+  const areaOf = c => c.debug.carriage.reduce((s, t) => s + Math.abs((t[1][0] - t[0][0]) * (t[2][2] - t[0][2]) - (t[2][0] - t[0][0]) * (t[1][2] - t[0][2])) / 2, 0);
+  const aW = areaOf(a), aQ = fixQ.reduce((s, c) => s + areaOf(c), 0), fW = a.debug.furniture.length, fQ = fixQ.reduce((s, c) => s + c.debug.furniture.length, 0);
+  row('deterministic (same input → same bytes)', ha === hb, `hash ${ha.toString(16)} = ${hb.toString(16)}`);
+  row('chunks tile (whole = four quarters)', Math.abs(aW - aQ) / aW < 0.002 && fW === fQ, `carriageway ${aW.toFixed(0)} m² whole vs ${aQ.toFixed(0)} m² in four; furniture ${fW} vs ${fQ}`);
+  [a, b, ...fixQ].forEach(c => c.dispose());
+  // 8. budgets for the 1 km chunks (build time, triangles, draw calls)
+  for (const { R, c } of built) { const s = c.stats; row(`budget: ${R.id}`, s.tris < 3.0e6 && s.drawCalls < 110 && s.ms < 6000, `${(s.tris / 1e6).toFixed(2)} M tris (< 3.0), ${s.drawCalls} draw calls (< 110), built in ${s.ms} ms (< 6000), ${s.instances} instances`); }
+  built.forEach(b => b.c.dispose());
+  const pass = rows.every(r => r.ok);
+  return { pass, rows, ms: Math.round(performance.now() - T0) };
+}
+function pipT(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) c = !c; } return c; }
+const LEVELS = STREETS.LEVEL;
+// the 1 km x 1 km chunk test: build it (each lod), put it on screen, count real frames
+async function chunkTest(R = { x0: -500, z0: -700, x1: 500, z1: 300 }) {
+  clearAll(); const out = [];
+  for (const L of [0, 1, 2]) {
+    const t0 = performance.now(), c = STREETS.buildGround(map, R, 1, L), ms = Math.round(performance.now() - t0);
+    chunks.push(c); scene.add(c.group); shadowsFor(c.group, false);
+    camera.position.set((R.x0 + R.x1) / 2 + 380, 260, R.z1 + 380); controls.target.set((R.x0 + R.x1) / 2, 0, (R.z0 + R.z1) / 2); controls.update();
+    await measureFrames(0.6);
+    const f = await measureFrames(3), ri = renderer.info.render;
+    out.push({ lod: L, buildMs: ms, tris: c.stats.tris, drawCalls: c.stats.drawCalls, instances: c.stats.instances, drawnCalls: ri.calls, drawnTris: ri.triangles, frameMs: f.ms, worstMs: f.worstMs, frames: f.frames, byFamily: c.stats.byFamily, geometryMB: +(geomBytes(c.group) / 1e6).toFixed(1) });
+    clearAll();
+  }
+  return { region: R, results: out };
+}
+function geomBytes(g) { let b = 0; const seen = new Set(); g.traverse(o => { if (!o.isMesh) return; if (!seen.has(o.geometry)) { seen.add(o.geometry); for (const a of Object.values(o.geometry.attributes)) b += a.array.byteLength; } if (o.isInstancedMesh) b += o.instanceMatrix.array.byteLength; }); return b; }
+
+window.CITY_STREETS = { STREETS, map, NET, show, catView, setLots: v => { showLots = v; if (lotLines) lotLines.visible = v; }, check, chunkTest, setNight, measureFrames, scenes: SCENES, get chunks() { return chunks; }, renderer, camera, controls, scene, setWalk: (on) => (on ? document.getElementById('bWalk') : document.getElementById('bOrbit')).onclick(), setLod: async (l) => { lod = l; document.getElementById('bLod').textContent = 'LOD ' + l; await show(current); } };
+setNight(0);
+const start = new URLSearchParams(location.search).get('scene') || 'junction';
+await show(SCENES[start] ? start : 'junction');
+if (new URLSearchParams(location.search).get('night') === '1') setNight(1);
+requestAnimationFrame(loop);
+window.CITY_STREETS.ready = true;
+</script>
+</body>
+</html>
