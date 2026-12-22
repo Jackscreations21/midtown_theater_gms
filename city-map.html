@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The city: outline map</title>
+<!--
+  THE CITY'S OUTLINE MAP: a plain 2D viewer for assets/city/city-map.json (built and checked by tools/city-map.py; the design
+  is docs/city-map.md). No libraries: one canvas, the JSON fetched. North is up (the game's -z), x runs east, in the game's own
+  metres. Drag to pan, wheel or the + / - buttons to zoom, the three view buttons to jump; hover anything for its name.
+  #view=city | downtown | theatres in the address opens at that view (the pictures in docs/city-map.md are taken that way).
+  Not part of the game: midtown.html does not load the map yet.
+-->
+<style>
+  :root { --ink: #2f2a24; --paper: #f4efe4; --line: #cdbfa5; }
+  html, body { margin: 0; height: 100%; background: #efeadf; color: var(--ink); font: 14px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+  canvas.drag { cursor: grabbing; }
+  header { position: fixed; left: 12px; top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: calc(100vw - 300px); }
+  .card { background: rgba(250, 246, 237, 0.94); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(60, 45, 20, 0.12); }
+  .title { padding: 8px 14px; }
+  .title b { font-size: 16px; letter-spacing: 0.02em; }
+  .title span { display: block; font-size: 12px; color: #6b5f4f; }
+  .btns { display: flex; gap: 4px; padding: 5px; }
+  button { font: inherit; font-size: 13px; border: 1px solid #cdbfa5; background: #fffaf0; color: var(--ink); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+  button:hover { background: #f3e6cc; }
+  button.on { background: #6b3f2a; color: #fff6e6; border-color: #6b3f2a; }
+  #legend { position: fixed; right: 12px; top: 12px; width: 250px; max-height: calc(100vh - 24px); overflow: auto; padding: 10px 12px; font-size: 12.5px; }
+  #legend h3 { margin: 4px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #7a6a52; }
+  #legend .row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  #legend .sw { width: 22px; height: 13px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.18); flex: none; }
+  #legend .ln { width: 22px; height: 0; flex: none; }
+  #legend.hide .body { display: none; }
+  #legend .top { display: flex; justify-content: space-between; align-items: center; }
+  #tip { position: fixed; pointer-events: none; padding: 6px 9px; font-size: 12.5px; display: none; max-width: 320px; }
+  #tip b { display: block; }
+  #tip i { color: #6b5f4f; font-style: normal; }
+  #status { position: fixed; left: 12px; bottom: 12px; padding: 4px 10px; font-size: 12px; color: #6b5f4f; }
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+<header>
+  <div class="card title"><b id="ttl">The city</b><span id="sub">Outline map · not in the game yet</span></div>
+  <div class="card btns">
+    <button data-view="city">Whole city</button><button data-view="downtown">Downtown</button><button data-view="theatres">Theatre District</button>
+  </div>
+  <div class="card btns"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button></div>
+</header>
+<div id="legend" class="card"><div class="top"><h3>Legend</h3><button id="lgbtn">Hide</button></div><div class="body" id="lgbody"></div></div>
+<div id="tip" class="card"></div>
+<div id="status" class="card">Loading the map…</div>
+<script>
+'use strict';
+const ZONE = {
+  'downtown-tower': ['#bfb0a2', 'Downtown towers'], 'downtown-midrise': ['#d2c1ad', 'Downtown midrise'],
+  'theatre-district': ['#e8b8a6', 'Theatre district'], 'downtown-shopfront': ['#e2cba6', 'Downtown shopfronts'],
+  'fl-commercial-strip': ['#efd59b', 'Commercial strip'], 'fl-civic': ['#cbc0db', 'Civic and campus'],
+  'fl-waterfront': ['#b7ddd2', 'Waterfront'], 'fl-resort': ['#f4e0ae', 'Beach resort'],
+  'suburb-house': ['#ebe2c8', 'Houses'], 'suburb-apartment': ['#e0cfb6', 'Apartments'],
+  'industrial': ['#cdc8c1', 'Industrial and port'], 'park': ['#bcd8a2', 'Parks and preserves'], 'water': ['#a9d3e5', 'Water'],
+};
+const ROAD = {   // fill, casing, smallest width on screen (px), its name in the legend
+  expressway: ['#f6c46a', '#b9792c', 3.2, 'Expressway'], arterial: ['#fff4d6', '#b8a77f', 2.2, 'Arterial road'],
+  causeway: ['#fff4d6', '#8f8a80', 2.2, 'Causeway'], broadway: ['#fff0d0', '#a8442e', 2.6, 'Broadway'],
+  main: ['#ffffff', '#bdb29b', 1.6, 'Main road'], avenue: ['#ffffff', '#c3b69c', 1.3, 'Downtown avenue'], street: ['#ffffff', '#cdbfa5', 0.7, 'Downtown street'],
+};
+const VIEWS = { city: null, downtown: [-1500, -1330, 1720, 960], theatres: [-215, -215, 420, 95] };
+const cv = document.getElementById('map'), g = cv.getContext('2d');
+let M = null, W = 0, H = 0, DPR = 1, cam = { x: 0, z: 0, s: 0.05 }, view = 'city', paths = null;
+const sx = x => (x - cam.x) * cam.s + W / 2, sz = z => (z - cam.z) * cam.s + H / 2;
+const wx = px => (px - W / 2) / cam.s + cam.x, wz = py => (py - H / 2) / cam.s + cam.z;
+
+function resize() { DPR = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; draw(); }
+function fit(b, pad = 40) {
+  const [x0, z0, x1, z1] = b, sw = (W - pad * 2 - (W > 900 ? 270 : 0)) / (x1 - x0), sh = (H - pad * 2 - 60) / (z1 - z0);
+  cam.s = Math.min(sw, sh); cam.x = (x0 + x1) / 2 + (W > 900 ? 135 / cam.s : 0); cam.z = (z0 + z1) / 2 - 30 / cam.s;
+}
+function go(v) {
+  view = v; const B = M.bounds;
+  fit(v === 'city' || !VIEWS[v] ? [B.x0, B.z0, B.x1, B.z1] : VIEWS[v]);
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  draw();
+}
+// world polygons → Path2D in world units (drawn under a transform: no rebuilding on pan or zoom)
+function poly(P) { const p = new Path2D(); P.forEach(([x, z], i) => i ? p.lineTo(x, z) : p.moveTo(x, z)); p.closePath(); return p; }
+function line(L) { const p = new Path2D(); L.forEach(([x, z], i) => i ? p.lineTo(x, z) : p.moveTo(x, z)); return p; }
+function bbox(P) { let a = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, z] of P) { a[0] = Math.min(a[0], x); a[1] = Math.min(a[1], z); a[2] = Math.max(a[2], x); a[3] = Math.max(a[3], z); } return a; }
+function area(P) { let s = 0; for (let i = 0; i < P.length; i++) { const [a, b] = P[i], [c, d] = P[(i + 1) % P.length]; s += a * d - c * b; } return Math.abs(s / 2); }
+function centroid(P) {   // the label's place: the polygon's centroid, or its bbox middle if that falls outside it
+  let a = 0, cx = 0, cz = 0;
+  for (let i = 0; i < P.length; i++) { const [x0, z0] = P[i], [x1, z1] = P[(i + 1) % P.length], k = x0 * z1 - x1 * z0; a += k; cx += (x0 + x1) * k; cz += (z0 + z1) * k; }
+  const c = [cx / (3 * a), cz / (3 * a)];
+  if (inside(c, P)) return c;
+  const b = bbox(P); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+}
+function inside([x, z], P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < xi + (z - zi) * (xj - xi) / (zj - zi)) c = !c; } return c; }
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(c * k))); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; }
+// the bridges: where a road's line is over open water (and not over a key)
+function wet(x, z) {
+  if (!paths.open.some(w => inside([x, z], w.poly))) return false;
+  return !M.islands.some(i => inside([x, z], i.poly));
+}
+function spans(L) {
+  const out = []; let cur = null;
+  for (let i = 0; i + 1 < L.length; i++) {
+    const [ax, az] = L[i], [bx, bz] = L[i + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 20));
+    for (let t = 0; t <= n; t++) {
+      const p = [ax + (bx - ax) * t / n, az + (bz - az) * t / n];
+      if (wet(p[0], p[1])) { if (!cur) { cur = [p]; out.push(cur); } else cur.push(p); } else cur = null;
+    }
+  }
+  return out.filter(s => s.length > 1);
+}
+function gridRoads() {   // the downtown grid from its rule and exceptions (as tools/city-map.py's grid_roads)
+  const G = M.downtownGrid, B = M.existing.broadway.frame, out = [];
+  const xs = {}, zs = {};
+  for (let k = G.streetK[0]; k <= G.streetK[1]; k++) xs[k] = G.streetX0 + G.streetPitch * k;
+  for (let j = G.avenueJ[0]; j <= G.avenueJ[1]; j++) zs[j] = G.avenueZ0 + G.avenuePitch * j;
+  const zN = zs[G.avenueJ[0]], zS = zs[G.avenueJ[1]], sup = G.exceptions[0].streetsK;
+  const bx = B.O[0] - 11 * B.N[0], bz = B.O[1] - 11 * B.N[1];
+  for (const k in xs) {
+    const x = xs[k];
+    if (sup.includes(+k)) { const u = (x - bx) / B.U[0], zb = bz + u * B.U[1]; out.push({ cls: 'street', w: G.streetWidth, line: [[x, zN], [x, zb]] }, { cls: 'street', w: G.streetWidth, line: [[x, zs[1]], [x, zS]] }); }
+    else out.push({ cls: 'street', w: G.streetWidth, line: [[x, zN], [x, zS]] });
+  }
+  for (const j in zs) out.push({ cls: 'avenue', w: G.avenueWidth, line: [[xs[G.streetK[0]], zs[j]], [xs[G.streetK[1]], zs[j]]] });
+  return out;
+}
+function prepare() {
+  const P = { creeks: [], water: [], open: [], ponds: [], islands: [], districts: [], blocks: [], roads: [], grid: [], fronts: [], theatres: [], sites: [] };
+  for (const w of M.water) { if (w.kind === 'creek') { P.creeks = P.creeks || []; P.creeks.push({ ...w, path: line(w.line) }); continue; }
+    const o = { ...w, path: poly(w.poly), bb: bbox(w.poly) }; (w.kind === 'pond' || w.kind === 'lake' ? P.ponds : P.water).push(o); if (['gulf', 'bay', 'river'].includes(w.kind)) P.open.push(o); }
+  paths = P;
+  for (const i of M.islands) P.islands.push({ ...i, path: poly(i.poly) });
+  for (const d of M.districts) P.districts.push({ ...d, path: poly(d.poly), bb: bbox(d.poly), a: area(d.poly), c: centroid(d.poly) });
+  for (const b of M.blocks) P.blocks.push({ ...b, path: poly(b.poly), bb: bbox(b.poly), a: area(b.poly) });
+  for (const r of M.roads) P.roads.push({ ...r, path: line(r.line), bridges: spans(r.line).map(line) });
+  for (const r of gridRoads()) P.grid.push({ ...r, path: line(r.line) });
+  for (const d of P.districts) d.texture = texture(d);
+  for (const f of M.existing.fronts) P.fronts.push({ ...f, path: poly(f.poly) });
+  for (const t of M.existing.theatres) P.theatres.push({ ...t, path: poly(t.poly), c: centroid(t.poly), houses: (t.houses || []).map(h => ({ ...h, path: poly(h.poly), c: centroid(h.poly) })) });
+  for (const s of M.sites) P.sites.push({ ...s, path: s.poly ? poly(s.poly) : s.line ? line(s.line) : null });
+  const B = M.existing.broadway; P.built = line([B.centre[0], B.centre[1]]);
+  P.rail = M.rail.map(r => ({ ...r, path: line(r.line) }));
+  P.coast = (M.coastlines || []).map(c => line(c.line));
+}
+// ---- THE LOCAL STREETS: a sketch, not data. Each district is hatched with the pattern its kind of place has (curving
+// subdivision streets, a garden-apartment grid, big industrial plots, parking fields), seeded by its name, clipped to it.
+function rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function texture(d) {
+  if (d.downtown || ['park', 'water', 'fl-civic'].includes(d.zone)) return null;
+  const R = rnd([...d.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)), p = new Path2D(), [x0, z0, x1, z1] = d.bb;
+  const pitch = { 'suburb-house': 115, 'suburb-apartment': 160, 'fl-commercial-strip': 170, 'industrial': 260, 'fl-resort': 120, 'fl-waterfront': 120 }[d.zone] || 150;
+  const across = { 'suburb-house': 420, 'suburb-apartment': 320, 'fl-commercial-strip': 260, 'industrial': 420, 'fl-resort': 380, 'fl-waterfront': 300 }[d.zone] || 400;
+  const curvy = d.zone === 'suburb-house' || d.zone === 'fl-resort', turn = R() < 0.5;   // the long streets run east-west or north-south
+  const A = turn ? [x0, x1, z0, z1] : [z0, z1, x0, x1];
+  const pt = (a, b) => turn ? [a, b] : [b, a];
+  // the long streets: wavy in the subdivisions, straight elsewhere, in pockets between the cross streets
+  for (let b = A[2] + pitch * (0.3 + R() * 0.7); b < A[3]; b += pitch * (0.8 + R() * 0.4)) {
+    const amp = curvy ? 18 + R() * 26 : 0, wl = 180 + R() * 160, ph = R() * 6.28;
+    let first = true;
+    for (let a = A[0]; a <= A[1]; a += curvy ? 30 : (A[1] - A[0])) {
+      const [x, z] = pt(a, b + amp * Math.sin(a / wl + ph));
+      if (first) { p.moveTo(x, z); first = false; } else p.lineTo(x, z);
+    }
+    if (!curvy) { const [x, z] = pt(A[1], b); p.lineTo(x, z); }
+  }
+  // the cross streets (collectors), and in the subdivisions a cul-de-sac or two off each
+  for (let a = A[0] + across * (0.2 + R() * 0.8); a < A[1]; a += across * (0.75 + R() * 0.5)) {
+    const s0 = pt(a, A[2]), s1 = pt(a, A[3]); p.moveTo(...s0); p.lineTo(...s1);
+    if (curvy) for (let b = A[2] + pitch * 0.5; b < A[3]; b += pitch * (1.5 + R())) {
+      const dir = R() < 0.5 ? -1 : 1, L = 50 + R() * 60, [x, z] = pt(a + dir * L, b), [xa, za] = pt(a, b);
+      p.moveTo(xa, za); p.lineTo(x, z); p.moveTo(x + 9, z); p.arc(x, z, 9, 0, Math.PI * 2);
+    }
+  }
+  return p;
+}
+// ---- DRAWING
+function world() { g.setTransform(DPR * cam.s, 0, 0, DPR * cam.s, DPR * (W / 2 - cam.x * cam.s), DPR * (H / 2 - cam.z * cam.s)); }
+function screen() { g.setTransform(DPR, 0, 0, DPR, 0, 0); g.setLineDash([]); }
+function stroke(path, px, col, dash) { g.lineWidth = px / cam.s; g.strokeStyle = col; g.setLineDash(dash ? dash.map(d => d / cam.s) : []); g.stroke(path); }
+function draw() {
+  if (!M || !paths) return;
+  const s = cam.s, P = paths;
+  screen(); g.fillStyle = '#efeadf'; g.fillRect(0, 0, W, H);
+  world(); g.lineJoin = g.lineCap = 'round';
+  // the water and the land on it
+  for (const w of P.water) { g.fillStyle = w.kind === 'gulf' ? '#93c4dc' : '#a9d3e5'; g.fill(w.path); }
+  for (const c of P.coast) { stroke(c, 4, 'rgba(169,211,229,0.6)'); stroke(c, 1.1, 'rgba(70,120,150,0.6)'); }
+  for (const i of P.islands) { g.fillStyle = '#efeadf'; g.fill(i.path); stroke(i.path, 1.1, 'rgba(70,120,150,0.55)'); }
+  // the districts
+  for (const d of P.districts) { g.fillStyle = ZONE[d.zone][0]; g.globalAlpha = d.downtown && s > 0.25 ? 0.45 : 0.9; g.fill(d.path); }
+  g.globalAlpha = 1;
+  if (s > 0.018) for (const d of P.districts) if (d.texture) {
+    g.save(); g.clip(d.path); stroke(d.texture, s > 0.12 ? 2.2 : s > 0.05 ? 1.2 : 0.7, s > 0.05 ? 'rgba(255,253,247,0.95)' : 'rgba(255,253,247,0.75)'); g.restore();
+  }
+  for (const c of P.creeks) { stroke(c.path, Math.max(1.4, c.width * s) + 1.2, 'rgba(70,120,150,0.45)'); stroke(c.path, Math.max(1.4, c.width * s), '#a9d3e5'); }
+  for (const w of P.ponds) { g.fillStyle = '#a9d3e5'; g.fill(w.path); stroke(w.path, 0.6, 'rgba(70,120,150,0.45)'); }
+  // the downtown blocks (from about a block to 4 px)
+  if (s > 0.045) for (const b of P.blocks) {
+    const col = ZONE[b.zone][0], tall = b.storeys[1];
+    g.fillStyle = b.zone === 'park' ? '#a9cf8a' : shade(col, 1.02 - Math.min(0.32, tall / 160)); g.fill(b.path);
+    if (s > 0.2) stroke(b.path, 0.6, 'rgba(70,55,35,0.35)');
+  }
+  for (const d of P.districts) stroke(d.path, d.downtown ? 1.2 : 0.9, d.downtown ? 'rgba(120,70,50,0.55)' : 'rgba(90,75,55,0.35)', d.downtown ? [5, 4] : null);
+  // the existing fronts and the four theatres
+  if (s > 0.5) for (const f of P.fronts) { g.fillStyle = /end$/.test(f.name) ? '#cbc3b6' : '#bba996'; g.fill(f.path); stroke(f.path, 0.5, 'rgba(60,45,30,0.5)'); }
+  // the roads: casings, then fills, smallest first
+  const order = ['street', 'avenue', 'main', 'arterial', 'causeway', 'broadway', 'expressway'];
+  const all = [...P.grid.map(r => ({ ...r, class: r.cls, width: r.w })), ...P.roads];
+  const vis = r => r.class !== 'street' || s > 0.06;
+  g.setLineDash([]);
+  for (const c of order) for (const r of all) if (r.class === c && vis(r)) stroke(r.path, Math.max(ROAD[c][2], r.width * s) + 1.6, ROAD[c][1]);
+  for (const r of P.roads) for (const b of r.bridges) stroke(b, Math.max(ROAD[r.class][2], r.width * s) + 3.2, '#6f6a62');
+  for (const c of order) for (const r of all) if (r.class === c && vis(r)) stroke(r.path, Math.max(ROAD[c][2], r.width * s), ROAD[c][0]);
+  for (const r of P.roads) for (const b of r.bridges) stroke(b, Math.max(ROAD[r.class][2], r.width * s), '#fbfaf6');
+  for (const r of P.rail) { stroke(r.path, 2.4, '#5d564d'); stroke(r.path, 1.4, '#f4efe4', [5, 5]); }
+  // the theatre street (the stretch the game builds): a lit band
+  if (s > 0.6) {   // near: its pavements and road as they are, ringed in the theatre red
+    stroke(P.built, 22 * s + 6, 'rgba(214,64,38,0.55)'); stroke(P.built, 22 * s, '#e6ded0'); stroke(P.built, 12 * s, '#4b4a48');
+    stroke(P.built, Math.max(0.8, 0.3 * s), '#d8b23a', [8, 6]);
+  } else { stroke(P.built, Math.max(5, 22 * s) + 4, 'rgba(214,64,38,0.35)'); stroke(P.built, Math.max(2.4, 12 * s), '#d8402a'); }
+  for (const t of P.theatres) {
+    g.fillStyle = '#f2c14e'; g.fill(t.path); stroke(t.path, 1.4, '#8a5200');
+    for (const h of t.houses) stroke(h.path, 0.8, 'rgba(138,82,0,0.7)', [3, 2]);
+  }
+  // the sites: runways, the riverwalk, then points
+  for (const st of P.sites) if (st.line) stroke(st.path, st.kind === 'runway' ? Math.max(3, 45 * s) : 2, st.kind === 'runway' ? '#8e8a84' : '#2e8a7a', st.kind === 'runway' ? null : [4, 3]);
+  screen();
+  labels();
+  if (s > 0.012) for (const st of P.sites) if (st.at && st.kind !== 'pass') {
+    const x = sx(st.at[0]), y = sz(st.at[1]);
+    g.beginPath(); g.arc(x, y, 3.6, 0, Math.PI * 2); g.fillStyle = st.kind === 'square' ? '#d8402a' : '#5a3d2b'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fffaf0'; g.stroke();
+  }
+  scaleBar(); north();
+}
+function text(t, x, y, o = {}) {
+  g.font = o.font || '600 12px "Segoe UI", system-ui, sans-serif'; g.textAlign = o.align || 'center'; g.textBaseline = 'middle';
+  g.lineWidth = o.halo || 3.5; g.strokeStyle = o.haloCol || 'rgba(250,246,237,0.92)'; g.lineJoin = 'round';
+  if (o.rot) { g.save(); g.translate(x, y); g.rotate(o.rot); g.strokeText(t, 0, 0); g.fillStyle = o.col || '#2f2a24'; g.fillText(t, 0, 0); g.restore(); return; }
+  g.strokeText(t, x, y); g.fillStyle = o.col || '#2f2a24'; g.fillText(t, x, y);
+}
+function labels() {
+  const s = cam.s, P = paths, taken = [];
+  const free = (x, y, w, h) => { const r = [x - w / 2 - 3, y - h / 2 - 2, x + w / 2 + 3, y + h / 2 + 2]; if (taken.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) return false; taken.push(r); return true; };
+  const put = (t, x, y, o = {}) => { g.font = o.font || '600 12px "Segoe UI", system-ui, sans-serif'; const w = g.measureText(t).width; if (x < -50 || x > W + 50 || y < -20 || y > H + 20) return; if (free(x, y, w, 14)) text(t, x, y, o); };
+  // the theatres first (always)
+  for (const t of P.theatres) {
+    const name = t.id === 'midtown' ? 'The Midtown' : t.name;
+    put(name, sx(t.c[0]), sz(t.c[1]) + (s > 1.5 ? 0 : -14), { font: '700 12.5px "Segoe UI", system-ui, sans-serif', col: '#7a3a00' });
+    if (s > 2.2) for (const h of t.houses) put(h.name, sx(h.c[0]), sz(h.c[1]) + 16, { font: '600 11px "Segoe UI", system-ui, sans-serif', col: '#7a3a00' });
+  }
+  if (s > 0.6) { const B = M.existing.broadway, a = B.centre[0], b = B.centre[1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    put('BROADWAY — the street the game builds', sx((a[0] + b[0]) / 2 - 70), sz((a[1] + b[1]) / 2 + 20), { rot: ang, col: '#a32a14', font: '700 12px "Segoe UI", system-ui, sans-serif' }); }
+  if (s > 0.9) for (const f of P.fronts) { if (/^front|end$/.test(f.name)) continue; const c = centroid(f.poly); put(f.name, sx(c[0]), sz(c[1]), { font: '600 9.5px "Segoe UI", system-ui, sans-serif', col: '#5a4632' }); }
+  // the water's names
+  const wl = { gulf: [-6200, 2000], bay: [-3100, -2200], river: [2600, -5300] };
+  for (const w of P.water) if (wl[w.kind]) put(w.name, sx(wl[w.kind][0]), sz(wl[w.kind][1]), { font: 'italic 600 15px Georgia, serif', col: '#2d6a8c' });
+  if (s > 0.02) for (const st of P.sites) if (st.kind === 'pass') put(st.name, sx(st.at[0]), sz(st.at[1]), { font: 'italic 600 11.5px Georgia, serif', col: '#2d6a8c' });
+  // the sites' names at the nearer views
+  if (s > 0.08) for (const st of P.sites) if (st.at && st.kind !== 'pass') put(st.name, sx(st.at[0]) + 7, sz(st.at[1]), { align: 'left', font: '600 11px "Segoe UI", system-ui, sans-serif', col: st.kind === 'square' ? '#a32a14' : '#4a3626' });
+  // the districts' names: big districts first, only where the name fits inside
+  const ds = [...P.districts].sort((a, b) => b.a - a.a);
+  for (const d of ds) {
+    const w = (d.bb[2] - d.bb[0]) * s, h = (d.bb[3] - d.bb[1]) * s; if (w < 46 || h < 14) continue;
+    const big = d.a * s * s > 30000, t = d.name.toUpperCase();
+    g.font = `700 ${big ? 12 : 10.5}px "Segoe UI", system-ui, sans-serif`;
+    if (g.measureText(t).width > Math.max(w, 60) * 1.15) continue;
+    put(t, sx(d.c[0]), sz(d.c[1]), { font: g.font, col: d.downtown ? '#6a2f1c' : '#5d5141' });
+  }
+  // the downtown grid's names, at the nearer views: the avenues near the left of the screen, the streets near the top
+  if (s > 0.12) {
+    const G = M.downtownGrid;
+    for (const j in G.avenueNames) { const z = G.avenueZ0 + G.avenuePitch * j, x = Math.max(G.streetX0 + G.streetPitch * G.streetK[0], wx(160)); if (x < G.streetX0 + G.streetPitch * G.streetK[1]) put(G.avenueNames[j], sx(x) + 60, sz(z), { font: '600 10.5px "Segoe UI", system-ui, sans-serif', col: '#5a4a36' }); }
+    if (s > 0.2) for (const k in G.streetNames) { const x = G.streetX0 + G.streetPitch * k, z = Math.max(G.avenueZ0 + G.avenuePitch * G.avenueJ[0], wz(110)); put(G.streetNames[k], sx(x), sz(z) + 50, { rot: -Math.PI / 2, font: '600 10px "Segoe UI", system-ui, sans-serif', col: '#5a4a36' }); }
+  }
+  // the roads' names, along their longest piece
+  if (s > 0.012) for (const r of P.roads) {
+    let best = null;
+    for (let i = 0; i + 1 < r.line.length; i++) { const a = r.line[i], b = r.line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!best || L > best.L) best = { a, b, L }; }
+    if (!best || best.L * s < 120) continue;
+    let ang = Math.atan2(best.b[1] - best.a[1], best.b[0] - best.a[0]); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+    const x = sx((best.a[0] + best.b[0]) / 2), y = sz((best.a[1] + best.b[1]) / 2);
+    put(r.name, x, y, { rot: ang, font: `600 ${r.class === 'expressway' ? 11.5 : 10.5}px "Segoe UI", system-ui, sans-serif`, col: r.class === 'expressway' ? '#8a4f12' : '#5a4a36' });
+  }
+}
+function scaleBar() {
+  const want = 140 / cam.s, p = Math.pow(10, Math.floor(Math.log10(want))), n = [1, 2, 5, 10].map(k => k * p).filter(v => v <= want).pop(), w = n * cam.s;
+  const x = 22, y = H - 70;
+  g.fillStyle = 'rgba(250,246,237,0.92)'; g.strokeStyle = '#cdbfa5'; g.lineWidth = 1; g.beginPath(); g.roundRect(x - 8, y - 22, w + 70, 38, 8); g.fill(); g.stroke();
+  g.fillStyle = '#2f2a24'; g.fillRect(x, y, w / 2, 5); g.fillStyle = '#fffaf0'; g.fillRect(x + w / 2, y, w / 2, 5); g.strokeStyle = '#2f2a24'; g.strokeRect(x, y, w, 5);
+  text('0', x, y - 9, { font: '600 11px "Segoe UI", system-ui, sans-serif' });
+  text(n >= 1000 ? `${n / 1000} km` : `${n} m`, x + w, y - 9, { font: '600 11px "Segoe UI", system-ui, sans-serif' });
+}
+function north() {
+  const x = W - (W > 900 ? 300 : 40), y = H - 60;
+  g.fillStyle = 'rgba(250,246,237,0.92)'; g.strokeStyle = '#cdbfa5'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 24, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x, y - 17); g.lineTo(x + 7, y + 8); g.lineTo(x, y + 3); g.closePath(); g.fillStyle = '#a32a14'; g.fill();
+  g.beginPath(); g.moveTo(x, y - 17); g.lineTo(x - 7, y + 8); g.lineTo(x, y + 3); g.closePath(); g.fillStyle = '#5a4632'; g.fill();
+  text('N', x, y - 31, { font: '700 12px "Segoe UI", system-ui, sans-serif' });
+}
+function legend() {
+  const used = new Set(M.districts.map(d => d.zone).concat(M.blocks.map(b => b.zone)));
+  let h = '<h3>Districts</h3>';
+  for (const z of M.zoneTypes) if (used.has(z) || z === 'water') h += `<div class="row"><span class="sw" style="background:${ZONE[z][0]}"></span>${ZONE[z][1]}</div>`;
+  h += '<h3 style="margin-top:10px">Roads</h3>';
+  for (const c of ['expressway', 'arterial', 'causeway', 'main', 'avenue', 'street']) h += `<div class="row"><span class="ln" style="border-top:${Math.max(3, ROAD[c][2] + 1)}px solid ${ROAD[c][0]};outline:1px solid ${ROAD[c][1]}"></span>${ROAD[c][3]}</div>`;
+  h += `<div class="row"><span class="ln" style="border-top:4px solid #d8402a"></span>Broadway as the game builds it</div>`;
+  h += `<div class="row"><span class="ln" style="border-top:3px dashed #5d564d"></span>Freight railway</div>`;
+  h += `<div class="row"><span class="ln" style="border-top:2px solid #fffdf7;outline:1px solid #ddd2bd"></span>Local streets: sketched by the viewer, not in the map data</div>`;
+  h += `<div class="row"><span class="ln" style="border-top:3px solid #a9d3e5"></span>Creek or bayou</div>`;
+  h += `<div class="row"><span class="ln" style="border-top:5px solid #6f6a62"></span>Bridge</div>`;
+  h += '<h3 style="margin-top:10px">Buildings</h3>';
+  h += `<div class="row"><span class="sw" style="background:#f2c14e;border-color:#8a5200"></span>The four theatres (the only ones you can go into)</div>`;
+  h += `<div class="row"><span class="sw" style="background:#bba996"></span>The street's other fronts (zoom in)</div>`;
+  h += `<div class="row"><span class="sw" style="background:#9c8b7b"></span>Downtown blocks: darker is taller</div>`;
+  h += `<p style="margin:10px 0 0;color:#6b5f4f">${M.sizeKm.eastWest} × ${M.sizeKm.northSouth} km · ${M.districts.length} districts · ${M.blocks.length} downtown blocks · north is up. City name: Jack's call.</p>`;
+  document.getElementById('lgbody').innerHTML = h;
+}
+// ---- HOVER: what is under the pointer
+function under(px, py) {
+  const x = wx(px), z = wz(py), P = paths;
+  for (const t of P.theatres) { for (const h of t.houses) if (inside([x, z], h.poly)) return `<b>${h.name}</b><i>in the Midtown · you can go in</i>`; if (inside([x, z], t.poly)) return `<b>${t.name}</b><i>a theatre · you can go in</i>`; }
+  if (cam.s > 0.5) for (const f of P.fronts) if (inside([x, z], f.poly)) return `<b>${/^front/.test(f.name) ? 'A front on Broadway' : f.name}</b><i>on the street as the game builds it · outside only · ${Math.round(f.top)} m high</i>`;
+  for (const st of P.sites) if (st.at && Math.hypot(sx(st.at[0]) - px, sz(st.at[1]) - py) < 7) return `<b>${st.name}</b><i>${st.note || st.kind}</i>`;
+  if (cam.s > 0.045) for (const b of P.blocks) if (inside([x, z], b.poly)) return `<b>${b.name || 'Downtown block'}</b><i>${ZONE[b.zone][1]} · ${b.storeys[0] === b.storeys[1] ? 'open ground' : b.storeys[0] + ' to ' + b.storeys[1] + ' storeys'}${b.note ? '<br>' + b.note : ''}</i>`;
+  for (const d of P.districts) if (inside([x, z], d.poly)) return `<b>${d.name}</b><i>${ZONE[d.zone][1]} · ${d.character}</i>`;
+  for (const w of P.ponds) if (inside([x, z], w.poly)) return `<b>${w.name || 'A pond'}</b>`;
+  if (wet(x, z)) { const w = P.open.filter(w => inside([x, z], w.poly)).pop(); return `<b>${w.name}</b>`; }
+  return null;
+}
+// ---- INPUT
+let dragging = null;
+cv.addEventListener('pointerdown', e => { dragging = { x: e.clientX, y: e.clientY, cx: cam.x, cz: cam.z }; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); });
+cv.addEventListener('pointerup', e => { dragging = null; cv.classList.remove('drag'); });
+cv.addEventListener('pointermove', e => {
+  const tip = document.getElementById('tip');
+  if (dragging) { cam.x = dragging.cx - (e.clientX - dragging.x) / cam.s; cam.z = dragging.cz - (e.clientY - dragging.y) / cam.s; tip.style.display = 'none'; draw(); return; }
+  const h = M && under(e.clientX, e.clientY);
+  if (h) { tip.innerHTML = h; tip.style.display = 'block'; tip.style.left = Math.min(W - 330, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; } else tip.style.display = 'none';
+  document.getElementById('status').textContent = `x ${Math.round(wx(e.clientX))} m, z ${Math.round(wz(e.clientY))} m (game metres) · ${cam.s >= 1 ? cam.s.toFixed(1) + ' px per m' : Math.round(1 / cam.s) + ' m per px'}`;
+});
+function zoomAt(k, px = W / 2, py = H / 2) { const x = wx(px), z = wz(py); cam.s = Math.max(0.01, Math.min(12, cam.s * k)); cam.x = x - (px - W / 2) / cam.s; cam.z = z - (py - H / 2) / cam.s; draw(); }
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, { passive: false });
+document.getElementById('zin').onclick = () => zoomAt(1.6);
+document.getElementById('zout').onclick = () => zoomAt(1 / 1.6);
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
+document.getElementById('lgbtn').onclick = e => { const L = document.getElementById('legend'); L.classList.toggle('hide'); e.target.textContent = L.classList.contains('hide') ? 'Show' : 'Hide'; };
+addEventListener('resize', resize);
+fetch('assets/city/city-map.json').then(r => { if (!r.ok) throw new Error(r.status + ' ' + r.statusText); return r.json(); }).then(d => {
+  M = d; prepare(); legend();
+  document.getElementById('ttl').textContent = d.cityName || 'The city (name to come)';
+  document.getElementById('sub').textContent = `Outline map · ${d.sizeKm.eastWest} × ${d.sizeKm.northSouth} km · not in the game yet`;
+  document.getElementById('status').textContent = 'Drag to move · wheel to zoom · hover for names';
+  W = innerWidth; H = innerHeight; resize();
+  const v = (location.hash.match(/view=(\w+)/) || [])[1];
+  go(v && (v === 'city' || VIEWS[v]) ? v : 'city');
+  window.CITY_MAP_READY = true;
+}).catch(e => { document.getElementById('status').textContent = 'The map could not load: ' + e.message + ' (serve the folder over http; file:// will not fetch)'; });
+</script>
+</body>
+</html>
