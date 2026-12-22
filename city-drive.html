@@ -174,7 +174,7 @@ const lamps = new THREE.Points(lampGeo, new THREE.PointsMaterial({ size: 9, map:
 
 // ---------------------------------------------------------------- the traffic
 const KIT = Q.get('kit') === '1';   // ?kit=1: the streets kit's ground (assets/city/streets.js) round downtown, its signal heads driven by the traffic
-const T = new Traffic({ map: M, graph: G, scene, camera, seed: +(Q.get('seed') || 1), y0: KIT ? 0.71 : 0 });
+const T = new Traffic({ map: M, graph: G, scene, camera, seed: +(Q.get('seed') || 1) });
 if (KIT) {
   const STREETS = await import('./assets/city/streets.js');
   await STREETS.ready;
@@ -199,10 +199,9 @@ function nodeNear(x, z) { let b = null, bd = Infinity; for (const n of G.nodes) 
   VIEWS.junction = { target: [j.x, 0, j.z], cam: [j.x + 48, 34, j.z + 58] };
   VIEWS.downtown = { target: [80, 0, -120], cam: [520, 420, 520] };
   const cw = G.roads.find(r => r.id === 'bellamar-causeway'), sp = cw.spans[0], s = (sp[0] + sp[1]) / 2;
-  const P = cw.line, cum = cw.cum; let i = 0; while (i < cum.length - 2 && cum[i + 1] < s) i++; const t = (s - cum[i]) / (cum[i + 1] - cum[i]);
-  const bx = P[i][0] + (P[i + 1][0] - P[i][0]) * t, bz = P[i][1] + (P[i + 1][1] - P[i][1]) * t;
+  const bp = cw.L.at(s), bx = bp.x, bz = bp.z;
   VIEWS.bridge = { target: [bx, 8, bz], cam: [bx + 140, 45, bz + 160] };
-  const ex = G.roads.find(r => r.id === 'expressway-9'); const exz = -300, exx = ex.line.reduce((a, p, k) => k && (p[1] - exz) * (ex.line[k - 1][1] - exz) <= 0 ? ex.line[k - 1][0] + (p[0] - ex.line[k - 1][0]) * (exz - ex.line[k - 1][1]) / (p[1] - ex.line[k - 1][1]) : a, 4800);
+  const ex = G.roads.find(r => r.id === 'expressway-9'); const exz = -300, exx = ex.line0.reduce((a, p, k) => k && (p[1] - exz) * (ex.line0[k - 1][1] - exz) <= 0 ? ex.line0[k - 1][0] + (p[0] - ex.line0[k - 1][0]) * (exz - ex.line0[k - 1][1]) / (p[1] - ex.line0[k - 1][1]) : a, 4800);
   VIEWS.expressway = { target: [exx, 0, exz], cam: [exx + 120, 60, exz + 160] };
   const sb = nodeNear(310, 3600);
   VIEWS.suburb = { target: [sb.x, 0, sb.z], cam: [sb.x + 70, 40, sb.z + 90] };
@@ -294,11 +293,22 @@ function drawMini() {
 }
 
 // ---------------------------------------------------------------- the garage (one car type close up, for pictures)
+if (Q.get('lineup')) {   // every type in a row on the avenue (traffic held still), for pictures
+  const L = G.links.find(l => l.cls === 'avenue' && l.end - l.t0 > 300 && l.px[0] > 0 && l.px[0] < 900 && Math.abs(l.pz[0] + 454) < 3) || G.links.find(l => l.cls === 'avenue');
+  const p = {}, lp = (await import('./assets/city/traffic.js')).linkPos; let s0 = L.t0 + 20;
+  T.setTime(hour, { weekend, snap: true }); T.updateNear(true);
+  for (let c = 0; c < T.CAP; c++) if (T.mode[c] >= 2) T.removeCar(c);
+  TYPE_KEYS.forEach((k, i) => { const t = TYPES[k]; lp(L, s0 + t.L / 2, L.offs[L.n - 1] + (i % 2 ? 0 : 0), p); T.statics.push({ x: p.x, z: p.z, y: p.y, h: p.h, L: t.L, W: t.W, type: i, paint: 7 + i * 13, driver: true, id: 11 + i * 7 }); s0 += t.L + 2.5; });
+  lp(L, (L.t0 + 20 + s0) / 2, 0, p);
+  const ang = +(Q.get('ang') || 0.5), dist = +(Q.get('dist') || 60);
+  controls.target.set(p.x, 1, p.z); camera.position.set(p.x + Math.cos(p.h + ang) * dist, +(Q.get('camy') || 14), p.z + Math.sin(p.h + ang) * dist); controls.update();
+  T.focus = { x: p.x, z: p.z }; T.paused = true; window.__garage = true;
+}
 if (Q.get('garage')) {
   const k = Q.get('garage'), t = TYPES[k], j = nodeNear(5.55, -400);
   const L = G.links.find(l => l.cls === 'avenue' && Math.abs(l.pz[0] - (-454)) < 2 && l.px[0] < 300 && l.px[0] > 0) || G.links[0];
   const p = {}; (await import('./assets/city/traffic.js')).linkPos(L, (L.t0 + L.end) / 2, L.park[0] ?? L.offs[L.n - 1], p);
-  T.statics.push({ x: p.x, z: p.z, y: p.y, h: p.h, L: t.L, W: t.W, type: TYPE_KEYS.indexOf(k), paint: +(Q.get('paint') || 8) });
+  T.statics.push({ x: p.x, z: p.z, y: p.y, h: p.h, L: t.L, W: t.W, type: TYPE_KEYS.indexOf(k), paint: +(Q.get('paint') || 8), driver: Q.get('driver') !== '0', id: +(Q.get('id') || 7) });
   const a = +(Q.get('ang') || 0.65), dist = Math.max(7.5, t.L * 1.35);
   controls.target.set(p.x, 0.9 + t.H * 0.25, p.z); camera.position.set(p.x + Math.cos(p.h + a) * dist, 2.1 + t.H * 0.3, p.z + Math.sin(p.h + a) * dist); controls.update();
   T.focus = { x: p.x, z: p.z };
@@ -312,7 +322,7 @@ if (Q.get('garage')) {
 // ---------------------------------------------------------------- the frame
 let last = performance.now(), frames = 0, fpsT = 0, fps = 0, frameMs = 0, readT = 0;
 if (!window.__garage) T.setTime(hour, { weekend, snap: true });
-if (Q.get('view')) go(Q.get('view')); else if (!Q.get('garage')) go('junction');
+if (Q.get('view')) go(Q.get('view')); else if (!Q.get('garage') && !Q.get('lineup')) go('junction');
 paintTime(); applyHour();
 if (Q.get('drive') === '1') { enterCar(); }
 function frame(now) {
