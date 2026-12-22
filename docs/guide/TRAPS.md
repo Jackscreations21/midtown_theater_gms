@@ -3541,3 +3541,11 @@ include the place a failure would show — the corridor behind the house, not on
 - A retry after a piece was flown in must keep its "not before it is down" time; and a pit piece waits for the lift, in every path.
 - groundAt from above finds a box's floor over a side aisle: walk an aisle's floor from the stage end up, a step at a time.
 - Extending a walk's path without its time makes the walker arrive late and jump: re-time it, or insert a walk across.
+- A pose function that returns one shared object (loBodyAt's LO_Q) read into a list gives every entry the last one's values:
+  copy the fields out before the next call (a probe counted 2.4 M "pairs within 0.45 m" that way).
+- The browser kept the old `storage.js` across reloads (python's http.server sends no cache headers): fetch it with
+  `{ cache: 'reload' }` before reloading when testing an edited classic script.
+- A thing posed only when the load-out poses (its group's visibility copied from the scenery's gate then) goes stale when it is
+  paused and the camera moves: copy the gate every frame.
+- A bridging step that pushes a hold's start late leaves the body behind the piece it holds (the piece does not wait): bridge by
+  taking the time from a wait before it, or walk back to where the next job starts.
