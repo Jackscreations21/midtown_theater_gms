@@ -28,6 +28,9 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   seats behind, 0 blocked). Its crew (lighting, SM, sound) walk in by the gallery doorway 52 min before, sit with small cue reaches,
   leave before the house lights out; nobody in a dark house. Pictures in `.claude/progress-shots/today/cm-gallery-desk-*.png`.
   Only one show readout at a time on the Van Wezel side (Beetlejuice's panel hides The Understudy's).
+  House 1's and Theatre 2's audience checks also play 10 more dates (`MDA_DATES`); at 2026-12-24 house 1 failed on main too (the
+  interval's standers in others' ways, the two house doors' streams meeting at the street doors): fixed by a spots' guard at the
+  interval, the going-home stream slotted again at the street doors, and a narrower wander through the street doors.
   gallery. Frame cost of a full house ~2–3 ms over the Van Wezel's (2,574 bodies posed a frame).
   Joined to Beetlejuice (#87): one `HOUSES.cm` and `cmLine()` (theirs, with a 'bows' part and the items from `CM_EVENING`, the
   generated table), the audience on the show's own clock when its panel drives it, as dim as `bjHouseDim` makes the hall; the "CM

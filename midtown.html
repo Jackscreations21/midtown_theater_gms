@@ -36029,6 +36029,7 @@ function mdaLobbyWay(x, z, key, rev) {
   const pts = mdaDescend(G, F, mdaSnap(G, x, z, 0.8), 0.06, MDA_SPEC.ways.lobby, 0.25);
   if (!pts) return null;
   for (const q of pts) if (q[2] < -22.3) q[3] = MDA_SPEC.ways.out;   // (out on the pavement: wider)
+  for (const q of pts) if (q[2] >= -22.9 && q[2] <= -21.5) q[3] = Math.min(q[3], 0.15);   // (through the street doors: a way crossing their line at a slant kept to the leaves' middle — 2026-12-24, a shoulder in a jamb on one date)
   return rev ? pts.reverse() : pts;
 }
 // ---- A HOUSE: its seats, its grid and fields, its ways, its bodies (built a slice a frame once wanted)
@@ -36157,6 +36158,21 @@ function mdaQueueJoin(QL, r, k, tOpen) {
   p.wayIn = { Q: segs, tHead: Math.max(tHead, tMove), A: vwAudPath([[head[0], head[1], head[2], 0], [...by, 0], ...r.toDoor]) }; p.qk = k;
   return true;
 }
+// THE SPOTS' GUARD (the Midtown houses' interval): spots {x, y, z} and the ways to them; ok() when no taken way passes within 0.45 m of
+// the spot and the spot's own way passes no taken spot
+// the dates the Midtown audiences' checks also play (weekdays, two Saturdays, a Sunday matinee, across the year: the time is only the
+// evening's: mdaPerf finds that day's performance from it)
+const MDA_DATES = ['2026-12-22T19:00', '2026-12-24T19:00', '2027-01-06T19:00', '2027-01-09T13:30', '2027-01-09T19:00', '2027-02-17T19:00', '2027-03-05T19:00', '2027-04-10T19:00', '2027-06-13T13:30', '2027-08-24T19:00'];
+function mdaSpotGuard() {
+  const pts = [], segs = [], M2 = 0.45;
+  const dSeg = (x, z, a, b) => { const vx = b[0] - a[0], vz = b[2] - a[2], l2 = vx * vx + vz * vz || 1e-9, t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[2]) * vz) / l2)); return Math.hypot(a[0] + vx * t - x, a[2] + vz * t - z); };
+  const pairs = w => { const o = []; for (let i = 1; i < w.length; i++) o.push([w[i - 1], w[i]]); return o; };
+  return {
+    ok(sp, way) { for (const [a, b] of segs) if (Math.abs(a[1] - sp.y) < 1.2 && dSeg(sp.x, sp.z, a, b) < M2) return false;
+      for (const [a, b] of pairs(way)) for (const q of pts) if (Math.abs(q.y - a[1]) < 1.2 && dSeg(q.x, q.z, a, b) < M2) return false; return true; },
+    add(sp, way) { pts.push(sp); segs.push(...pairs(way)); },
+  };
+}
 function mdaPlan(H, perf) {
   const t0 = performance.now(), M = MDA_SPEC, rnd = vwAudRng(mdaSeed(perf.key)), E = H.events(perf), seats = H.seats;
   const fill = Math.min(0.97, H.fill(perf)), kids = perf.matinee && (perf.dow === 0 || perf.dow === 6) ? M.kids.matinee : M.kids.other;
@@ -36230,11 +36246,16 @@ function mdaPlan(H, perf) {
   const live = people.filter(p => !p.skip);
   // 2. THE INTERVALS: a share out to the lobby (and the bar), back before it ends — a door at a time each way
   for (const [i0, i1] of E.intervals) {
-    const outs = [], backs = [], IM = M.interval;
+    const outs = [], backs = [], IM = M.interval, gI = mdaSpotGuard();
     for (const p of live) {
       if (vwaHash(p.seat * 7 + 3 + Math.round(i0)) > IM.share) continue;
-      const s = seats[p.seat], sd = H.sides[p.side], spot = spotFor(p, p.u3 < 0.4 && free.bar.length ? ['bar', 'lobby'] : ['lobby', 'bar']); if (!spot) continue;
-      const toSpot = mdaLobbyWay(spot.x, spot.z, 'd:' + sd.name, true); if (!toSpot) continue;
+      const s = seats[p.seat], sd = H.sides[p.side], kinds = p.u3 < 0.4 && free.bar.length ? ['bar', 'lobby'] : ['lobby', 'bar'];
+      // (THE SPOTS' GUARD, 2026-12-24: a spot only where nobody else's way to theirs passes within 0.45 m, and its own way passes nobody's
+      // spot — at some dates two of the interval's crowd stood in another's way)
+      let spot = null, toSpot = null; const back = [];
+      for (let n = 0; n < 12 && !spot; n++) { const q = spotFor(p, kinds); if (!q) break; const w = mdaLobbyWay(q.x, q.z, 'd:' + sd.name, true); if (w && gI.ok(q, w)) { spot = q; toSpot = w; } else back.push(q); }
+      for (const q of back) free[q.kind].push(q);
+      if (!spot) continue; gI.add(spot, toSpot);
       const B = vwAudPath(toSpot), Bb = vwAudPath([...toSpot].reverse()), IR = vwAudPath(vwAudPts(s.way).reverse());
       const e = i0 + IM.out[0] + p.u1 * (IM.out[1] - IM.out[0]) + IR.len / inner;
       const q = { p, side: p.side, e, spot, B, Bb, IR }; outs.push(q);
@@ -36260,6 +36281,15 @@ function mdaPlan(H, perf) {
     outs.push({ p, side: p.side, e: E.leave + M.leave.delay + p.u1 * M.leave.spread + IR.len / inner, IR, Out });
   }
   mdaSlots(outs, M.gapOut, E.leave + 2);
+  // (THE STREET DOORS, 2026-12-24: the two house doors' streams meet in the lobby — slotted again where they meet, the street doors,
+  // a person every gapOut there too; a slot moved later keeps its house door's order and spacing)
+  for (const q of outs) { const P = q.Out; let k = 1; while (k < P.n - 1 && P.p[k * 3 + 2] > -21.0) k++; q.dS = P.cum[k] / q.p.v; }
+  for (let pass = 0; pass < 6; pass++) {
+    let moved = false; const all = outs.slice().sort((a, b) => (a.t + a.dS) - (b.t + b.dS)); let last = -Infinity;
+    for (const q of all) { const need = last + M.gapOut - q.dS; if (q.t < need - 1e-6) { q.t = need; moved = true; } last = q.t + q.dS; }
+    for (const L of [0, 1].map(sd => outs.filter(q => q.side === sd).sort((a, b) => a.t - b.t))) { let l2 = -Infinity; for (const q of L) { if (q.t < l2 + M.gapOut) { q.t = l2 + M.gapOut; moved = true; } l2 = q.t; } }
+    if (!moved) break;
+  }
   for (const q of outs) { const p = q.p, up = q.t - q.IR.len / inner; p.tUp = up; p.seg.push({ a: up, b: q.t, k: 0, P: q.IR }, { a: q.t, b: q.t + q.Out.len / p.v, k: 0, P: q.Out }); }
   // the seated spans between the walks
   for (const p of live) {
@@ -36526,7 +36556,11 @@ function mdaCheck(H) {
   // 3. a performance: nobody twice in a seat; the house by the clock; standing people clear of walls and of one another
   const seatsSold = new Set(plan.people.map(p => p.seat));
   line(seatsSold.size === plan.people.length, `${plan.sold} sold of ${S.length} (${(plan.fill * 100).toFixed(1)} %, ${plan.people.filter(p => p.kid).length} children's heights), no seat sold twice; ${plan.late} not seated two minutes before the curtain`);
-  const E = H.events(perf), T = H.sampleTimes(E), rows = [];
+  const E = H.events(perf), rows = [];
+  // (the moments of a performance as a function: this one, then the same on ten more dates — 2026-12-24: the interval's standers and the
+  // going home's two streams met on some dates and not others)
+  const moments = (plan, E, rows) => {
+  const T = H.sampleTimes(E);
   let inWall = 0, pairs = 0, stood = 0, wallAt = ''; const pairAt = [];
   for (const [label, t] of T) {
     const c = mdaCounts(H, plan, t), pts = [];
@@ -36534,11 +36568,18 @@ function mdaCheck(H) {
     stood += pts.length;
     for (const [x, y, z] of pts) { const f = rayDown(x, y + 0.4, z); let w = f === null || Math.abs(f - y) > 0.25; for (const hh of [1.0, 1.5]) for (let a = 0; a < 8 && !w; a++) if (rayH(x, y + hh, z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.1) < 0.1) w = true; if (w) { inWall++; wallAt = wallAt || ` (${label} at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`; } }
     for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i][0] - pts[j][0], pts[i][2] - pts[j][2]) < 0.2 && Math.abs(pts[i][1] - pts[j][1]) < 0.5) { pairs++; if (pairAt.length < 4) pairAt.push(`${label} at (${pts[i][0].toFixed(2)}, ${pts[i][2].toFixed(2)}): ${pts[i][4] === 1 ? 'standing' : 'walking'} and ${pts[j][4] === 1 ? 'standing' : 'walking'}${pts[i][3].party !== undefined && pts[i][3].party === pts[j][3].party ? ', one party' : ''}`); }
-    rows.push(`${label}: seated ${c.seated}, in the house ${c.house}, the lobby ${c.lobby}, outside ${c.out}, not yet ${c.notYet}, gone ${c.gone}`);
+    if (rows) rows.push(`${label}: seated ${c.seated}, in the house ${c.house}, the lobby ${c.lobby}, outside ${c.out}, not yet ${c.notYet}, gone ${c.gone}`);
   }
+  return { inWall, pairs, stood, wallAt, pairAt, T };
+  };
+  const { inWall, pairs, stood, wallAt, pairAt, T } = moments(plan, E, rows);
+  const more = []; OPN.suspend++;
+  try { for (const iso of MDA_DATES) { const pf = mdaPerf(H, hsMs(iso)); if (!pf) continue; const pl = mdaPlan(H, pf), r = moments(pl, H.events(pf), null);
+      more.push({ when: pf.key, ...r, ok: !r.inWall && r.pairs <= Math.max(2, r.stood * 0.01) }); } } finally { OPN.suspend--; }
   keep.forEach(([e, u, w]) => { if (e.leaves) snap(e, u); else { e.u = u; curtainShape(e); } e.want = w; });   // (the doors as they were: people only pass them open)
   line(!inWall, `${stood} people on their feet at ${T.length} moments: ${inWall} inside a wall or off the floor (0.1 m round at 1.0 and 1.5 m)${wallAt}`);
   line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them${pairAt.length ? ' (' + pairAt.join('; ') + ')' : ''}`);
+  line(more.length >= 9 && more.every(r => r.ok), `${more.length} more performances (${more.map(r => r.when).join(', ')}): nobody in a wall (worst ${Math.max(0, ...more.map(r => r.inWall))}), two people within 0.2 m at most ${Math.max(0, ...more.map(r => r.pairs))} times in one (1 % allowed)${more.filter(r => !r.ok).map(r => ' · ' + r.when + ': ' + r.inWall + ' in a wall' + r.wallAt + ', ' + r.pairs + ' pairs (' + r.pairAt.join('; ') + ')').join('')}`);
   const seat2 = mdaCounts(H, plan, -120), out = mdaCounts(H, plan, E.out - 1);
   line(seat2.seated >= plan.sold * 0.97 && out.seated + out.house + out.lobby + out.out === 0, `two minutes before the curtain ${seat2.seated} / ${plan.sold} seated; at the house lights out ${out.seated + out.house + out.lobby + out.out} left in the building or on Broadway`);
   // 3b. THE QUEUE (THE DOORS AT THE HALF): 35 minutes before the curtain nobody of the public inside and the early ones in line on
@@ -36584,6 +36625,7 @@ function mdaApi(key) {
   return {
     get state() { return H() ? mdaState(H()) : null; }, at: when => H() ? mdaAt(H(), when) : null, build: () => H() ? (mdaBuildNow(H()), mdaState(H())) : null,
     practice(on) { const h = H(); return h ? mdaPractice(h, on === undefined ? !h.practice : on) : null; }, clear() { return H() ? mdaClear(H()) : null; },
+    planAt(when) { const h = H(); if (!h || !mdaBuildNow(h)) return null; OPN.suspend++; try { const pf = mdaPerf(h, hsMs(when)); return pf ? mdaPlan(h, pf) : null; } finally { OPN.suspend--; } },   // (a date's plan, the dates off: for looking into)
     check: () => H() ? opCheck(key, () => mdaCheck(H())) : null,   // (THE OPENING NIGHTS: a dark house's says so, and checks a show night) get sound() { return MDA.snd ? { context: MDA.snd.ctx.state, made: MDA.snd.made, now: MDA.snd.h[key] ? MDA.snd.h[key].want : null } : { context: 'not made (waits for a click)' }; },
     sound_enable() { MDA.sndForce = true; return 'the crowd sound will be made on the next frame'; },
     get seats() { const h = H(); return h && h.seats ? h.seats.map(s => ({ x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2), yaw: +(s.yaw * 180 / Math.PI).toFixed(1), row: s.row, side: s.side })) : null; },
@@ -40235,7 +40277,7 @@ function cmaCrewBuild() {
   CMC.tried = true;
   try {
     if (!OPS_S.hsMat) OPS_S.hsMat = opsMat(0x202024);
-    const hs = opsHeadsetGeo(), group = new THREE.Group(); group.name = 'carol morsani: the desk crew'; group.userData.rig = true; group.visible = false;
+    const hs = opsHeadsetGeo(), group = new THREE.Group(); group.name = 'carol morsani: the desk crew'; group.userData.rig = true; group.userData.noCollide = true; group.visible = false;   // (noCollide: people, not scenery — in the hall's subtree they were in the walk's grid whenever it was rebuilt while they sat, and the ways to their chairs ran 'through something solid')
     const W = (x, y, z) => new THREE.Vector3(...cmaW(x, y, z)), H = dk.H, kz = (dk.zF + dk.zB) / 2;
     const mk = (name, colr, seed, role, x, rest, go) => { const op = opsBody(name, opsMat(colr), seed, hs); Object.assign(op, { role: role === 'sound' ? 'sound' : 'lights', crewRole: role, x, z: dk.zC + 0.06, y: dk.y2, seat: 0.50, rest, go }); group.add(op.g); return op; };
     CMC.ops = [

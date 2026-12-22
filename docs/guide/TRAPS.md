@@ -3554,3 +3554,7 @@ include the place a failure would show — the corridor behind the house, not on
 - **`go()` in `undNightCompile` relabelled the wait before a task as the task when she was already there**: a crew member waiting
   out the reset read as checking the scaffold from the bows on. The crew push a zero-length seg instead.
 - **A synchronous "play" in a check moves no doors**: the stalls doors open over frames (`doorsTick`), so nobody left. Step them too.
+- **People under a scenery root join the walk's collision grid.** Carol Morsani's desk crew hung under `CMH.root` (named
+  'carol morsani', traversed whole by `colliderMeshes`): a grid rebuilt while they sat (any earlier check in `checkAll` marks it
+  stale) put their bodies in it, and the ways to their chairs failed "through something solid" — only inside `checkAll`. Bodies get
+  `userData.noCollide`.
