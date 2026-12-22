@@ -75,6 +75,17 @@ sawtooth buzz through three moving formants, syllables 0.11–0.27 s in phrases 
 loop of glasses and footsteps (`sopClinks`). Level: near voices up to six people, the far babble as √(n/400), glasses with
 the foyer's count.
 
+**The applause (round 2, 2026-12-21; Jack: "the people sound like snare drums sometimes").** One 12 s stereo loop shared by
+the Van Wezel's bows and house 1's and Theatre 2's clapping (`aplStep`, built a few people a frame from the first frame a show
+is on — never in one frame): 240 people (`VWA.clap.crowd`), 10 of them near, each clap one of 48 shapes (a band-pass burst at
+0.9–2.6 kHz rolled off over ~3.5 kHz, a 1.5–4 ms raised-cosine rise, a 5–13 ms fall, and a low body at 220–450 Hz), each person
+loose in time (±9 % a clap, a drifting tempo, 2.4–4.6 claps a second), their own swell and the house's, levelled by RMS and
+soft-limited; house 1's and Theatre 2's go through a room (a convolver on `sopIR`, 1.5 / 1.1 s) — they went in dry. Measured
+offline on the buffer itself (its 5 ms envelope and spectrum): crest factor 12.3 → 6.4, distinct hard hits 5.1 a second → 0,
+the envelope's 0.5 s swell 3 % → 18 %, energy under 300 Hz 0 → 5 %, centroid 2.0 → 2.1 kHz. The foyer's footsteps were a
+high-passed click with no rise over a 95 Hz thump (a snare and a kick): now a scuff under ~1.8 kHz with a 4 ms rise, heel
+then toe, over a soft knock, at about half the level. **Nobody has heard either.**
+
 ## The props
 
 A small black box high on the wall by the door of each dressing room, the green room, the chorus rooms, wardrobe, the

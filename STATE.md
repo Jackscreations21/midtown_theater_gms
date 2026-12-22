@@ -39,6 +39,21 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   front-right rows (no leg can stand in its lane); the electrics are seen from the front rows (no borders: flown sets pass their
   lines); off stage the company just vanishes in the wings (their day is a later job); joining the audience branch (`morsani-
   audience`) — the "CM Seats" eye's seat and the one in front must not be sold; the house dimming is Beetlejuice's own.
+- **The watch-through fixes (2026-12-21, branch `und-watch-fixes`, not merged; Jack: lag, lights flashing at random, "people sound
+  like snare drums", the doors to close at the start, no military time).** Causes found and fixed: Act Two's first song froze
+  0.6–1.2 s on its first evening (a hand prop's program compiled in the frame: THE KIT'S REHEARSAL), the first pyro / lasers / goal
+  light likewise, a landing's air (THE AIR'S GATE); the strobe was a 12 Hz square wave sampled per frame (random under lag; now
+  2.5 Hz, each flash seen at any frame rate); the governor flipped glow/gloss/shadows off and on (THE STEADY GOVERNOR); the
+  applause and the foyer's footsteps were snare-like (THE APPLAUSE, ROUND 2 — measured offline, **not heard**); the Van Wezel's
+  stalls doors shut/open by the show's phase (THE DOORS BY THE SHOW); clock times shown 12-hour (THE TWELVE-HOUR CLOCK). New
+  checks: `perf.check()`, `show.light.flashCheck()`, `vanWezel.doorsAuto.check()`, `clock.check12()` (all in `checkAll`).
+  Still open: a landing mid-Act-Two can still stall 0.4–0.6 s (three programs for the pools' linear-target pass, not yet
+  traced); the 2-04 / 2-13 / 2-15 transition stalls are gone in the runs, but the machine was shared — run it again alone.
+  **Jack's sixth ask is NOT done:** "make it so they do reset the stage as soon as all the audience is gone" — the reset
+  (UND_RESET: the day clock's mb 173.5–161, the crew's day tasks, `undScenWant`'s morning branch, the Skip-to's "Techs reset the
+  stage") must move into the night (UDAY.am), started when `vwAud` has nobody left in (a cap), the crew's night plans
+  (`undNightPlan`) pushed after it, the stage manager out after it, the matinee's between-shows reset likewise, the morning's
+  reset dropped (checks only), landings and `day.check()` to match. A job of its own.
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**
@@ -66,6 +81,17 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   elevator's doors seen from the centre seats. Three new looks (`owed`, `mouse`, `wrap`), the safe's `lamp` brighter, looks can
   cross-fade (`xfade`), four new effects, two props. His to check: the new songs by ear (no one has listened; one ACE-Step voice per
   song, so Opal's and Fitch's verses in Marge's song are in Marge's voice), the bear's new place, the new staging.
+- **THE STREET'S FILL (branch `street-fill`, not merged yet; 2026-12-21, Jack: "make the strip flow better. on the side with all
+  the theaters there are just big gaps"; round two the same day):** the theatre side is continuous from the Van Wezel's east doors to
+  the wedge block before Carol Morsani (pocket plaza, ticket shop, bookshop, box office forecourt, diner, bar, stage door alley,
+  cafe, hotel); the west forecourt has a fountain, lamps and a poster drum; the Van Wezel's plain glass west of its doors a planted
+  edge, lit bill vitrines and a name band; Carol Morsani's flank over the wedge a mural; both pavements furnished end to end (25 trees,
+  were 9). Kept clear: 6 m either side of every street door, 8 m round the marquees over the pavement, the queues as `mdaQueue` and
+  `VWA.queue` stand them, the 3.4 m strip. One mesh + one pools mesh (2 draws, ~52k triangles), `assets/street/fill-atlas.jpg`;
+  "Broadway east" view; `MIDTOWN.street.check()` (THE STREET's and the fill's, blank walls included) is a `checkAll` row and passes
+  on both sides (the north row's last lot no longer reaches into house 1's back lane). His to judge: the look, the names (Stage Door
+  Diner, The Green Room, Interval Café, The Prompt Book, Hotel Marquee), the mural; the Van Wezel's foyer glass east of its doors is
+  now behind the shops.
 - **Theatre 2's desk crew (branch `heist-long`, its own commit):** the stage manager (lights) and the sound operator in the two
   chairs of Theatre 2's stalls desk (x 19.48 / 20.48, z −8.47), on duty exactly when Theatre 2's audience is (`MDA.houses.t2` avail
   and perfAt), on the house-1 desk operators' code (opsBody / opsDeskPose); a GO reach on each light change, a laptop tap at each

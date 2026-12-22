@@ -3429,6 +3429,70 @@ include the place a failure would show — the corridor behind the house, not on
 - **A new look came in at once** (`fade` on a state runs that look's own k from 0 — `closing`, `dawn` — it is not a cross-fade).
   State cues take `xfade` (s) since 2026-12-21: the set's `lookBlend` and the people's light lerped between the two looks.
 
+## From the street's fill (2026-12-21; branch `street-fill`)
+
+- **`groundAt(x, z, y)` looks down from `y + WALK.step`.** A low piece's own lid (a planter at 0.55 m, a bench at 0.86) within
+  a step of the probe reads as the ground: a "nothing floats" test that probes on top of a piece finds the piece. Probe beside
+  it (`fillCheck` steps 0.12 m out of its plan).
+- **A texture whose image is swapped after the warm-up is not sent again by it.** `perfWarm` remembers every texture it has
+  seen (`PERF_WARM.texSeen`): a placeholder sent at load and a real 2048-px canvas put in later went to the GPU in the first
+  frame the street was drawn. `renderer.initTexture(tex)` when the real image is in (behind the loader).
+- **THE STREET's own check failed on main** ("nothing inside … its fronts": `h1 stage door: brick2 in AMBASSADOR (3)`): the north
+  row's last lot ran 2 m past the Midtown block's back, into house 1's back lane (`H1_LANE.z0`). The lot now stops at the lane.
+- **A check that raycasts the street from indoors sees nothing of it.** `stTick` hides THE STREET's group whenever the camera is
+  in a house (back of house at load): the blank-wall sampling found "nothing within 70 m" until it counted that group as there.
+- **A curved wall is not flat over 8 m.** The Van Wezel's glass (r 57 m) bends 0.14 m from the middle of an 8 m patch, 0.56 m from
+  its edge: a flatness test measured from one corner calls it dressed. Measure from the patch's middle.
+- **A symmetric keep-out round a queue's building-side line blocks the wrong side.** mdaQueue's `base` runs along the building;
+  its files stand 0.75 and 1.4 m out to the street side. Offset the line to the files' middle (as mdaQueue does) and keep a body's
+  width round that, or a forecourt behind the line reads as "in the queue".
+- **Facing north on Broadway, east is on your LEFT.** The street's frame (u east-ish, w north) is a proper rotation of x, z, and
+  the world's +z is north: a north-row front's outward normal is −w and a viewer's right on it is −u. Lettering on any face
+  is laid out along `[n_w, −n_u]` (`fSign`, `fillPlanar`), or it reads backwards.
+
+
+## From the watch-through fixes (2026-12-21; Jack, watching The Understudy: "sometimes it lags bad and the lights start to flash randomly. also the people sound like snare drums sometimes. also make it so the doors close automatically at the start"; "dont use military time")
+
+- **A strobe written as a square wave sampled once a frame flashes at random when frames are slow.** `uairHits`' strobe was
+  `floor(s × 12) % 2` over the whole frame: six full flashes a second at 60 fps (over the 3 a second photosensitivity line), and
+  at the 5–20 fps of a stall the samples landed anywhere in it — flashes 0.15 s, then 0.34 s apart, with slow frames injected.
+  Write a flash as an envelope (rise, fall) on a rate under 3 Hz and show a frame the MEAN of it over the time the frame stands
+  for (`uairStrobe`), so every flash is seen once at any frame rate. `MIDTOWN.show.light.flashCheck()`.
+- **A governor that steps back up after 6 s pops the picture every ~10 s on a borderline machine.** THE LAG PASS's step went down
+  after 3 s over 40 fps and up after 6 s under it, instantly: the glow, the gloss and the shadows went off and on. And one
+  400 ms stall counted as four slow frames (the mean took `min(dt, 0.1)`), so another program on the machine could step it.
+  Now `PERF_CAP` 0.05, a 20 s hold after any change, 15 s and 70 % of the line to come back, a bar after a failed return, and
+  the extras cross-faded over 2 s (`UAIR.liteK`). `MIDTOWN.perf.check()` drives `perfGovern` with stalls and a hover.
+- **A hand prop's material compiles in the frame its carrier first holds it.** Act Two's first song froze 0.6–1.2 s every first
+  evening (three runs of three): Glenda's pen. The warm-up compiles only what is in the scene; a kit is made when held. One of
+  every kit kind is made hidden at the warm-up (THE KIT'S REHEARSAL), and kit materials take the worklight and Theatre 2
+  patches as they are made (`ukitPatch`) — a new colour's material drawn unpatched, then patched by whichever scan came first,
+  was two programs in two frames (Lars's white guitar). Same for the effects made at their first use (pyro, confetti, flame,
+  snow, lasers, cannons): made hidden in `perfWarm`.
+- **`perfSinglePass` flagged only visible materials,** so a hidden additive beam (the goal light's) was warmed two-pass and
+  flagged — a new program — the frame it first showed. It walks every mesh now.
+- **A pass built in front of the camera compiles in that frame even when the warm-up exists:** THE UNDERSTUDY'S AIR built at a
+  landing (its data in after the start-up's last warm-up) froze 0.6–0.9 s. THE AIR'S GATE keeps it out until `perfWarm` has
+  compiled it. And a lightless shader in the rig's group needs its lightless variants warmed too (the `inLx` branch skipped them).
+- **Not every new program is a hitch:** `renderer.info.programs` grows when `compileAsync` finishes as well. Tie a new program
+  to a long frame (and to the material whose `currentProgram` it is) before blaming it.
+- **Applause made of near, loud, metronomic claps with a 0.3 ms attack and nothing under 300 Hz is a snare section,** and
+  house 1's and Theatre 2's went in dry. Many people, loose, soft attacks, a body, a room (THE APPLAUSE, ROUND 2). A
+  high-passed click over a 95 Hz thump is a snare and a kick: that was the foyer's footsteps. Built in one frame it was also a
+  150 ms hitch at the first clapping: built a few people a frame now (`aplStep`). Measure a sound offline (its envelope's crest
+  factor, its onsets, its spectrum) — nobody here can hear it.
+- **An object literal on `MIDTOWN` naming a `const` declared further down the module throws at load** (TDZ) when the code
+  runs before that line: `spec: VWD` killed the page. Use a getter.
+- **The Van Wezel's stalls doors were shut by three separate paths** (the day's automatic start, the prompt desk's GO, the
+  interval's clock with an audience); a Play from the Show panel left them open all act. One edge-triggered rule on the show's
+  phase now (THE DOORS BY THE SHOW); a page that landed in the night still says `undNightOn()` while a check plays the show —
+  take the show's own end, not the night's, for "going home".
+- **A local `python -m http.server` can vanish under a shared machine's other jobs** (twice this round, nothing in its log): a
+  page then loads as Chrome's error page and every MIDTOWN call says "not defined". Run it in a restart loop and check it first.
+- **Clock times on screen go through `clock12` / `clock12s`;** `urcClock`'s 'HH:MM' is data (the URL, the console, the checks,
+  the hsMs parser). `MIDTOWN.clock.check12()` scans the visible words for 13:00–23:59 or a leading-zero hour; running times
+  ("21:30 / 46:36", "0:40.6") are durations and pass.
+
 ## From Beetlejuice on Carol Morsani's stage (2026-12-22; Jack: "add it to the carol morsani hall when its ready")
 
 - **Flown sets stored out over the same strip of stage stand in each other.** The prepared plan flew the roof, the exterior and the

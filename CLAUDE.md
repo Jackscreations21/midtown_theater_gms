@@ -29,7 +29,7 @@ real clock (`MIDTOWN.clock`: local time plus a skip offset cleared at midnight; 
 `?clock=2026-12-23T19:40` injects one for tests): Hamilton at 20:00, The Understudy at 19:30, The Heist at
 19:00, and weekend matinees (14:30, 14:00, 13:00); each house's crew, company and audience on the same clock.
 Each production has an opening date (`OPENINGS`, banner THE OPENING NIGHTS beside the timetable: The Understudy
-2026-12-21, Hamilton 2027-01-01, The Heist `null`, not announced): before it the house is dark, with "Preview a
+2026-12-21, Hamilton 2027-01-01, The Heist 2027-01-17): before it the house is dark, with "Preview a
 show night" in the Skip to box; `?openings=0` (and every fixed `?production=` page) turns the dates off.
 Without Jack's own soundtrack (local only) Hamilton falls back to the YouTube uploads. `?sides=0` is the old
 fixed Understudy page (kept for a while as a way back). An explicit `?production=` is a fixed page for
