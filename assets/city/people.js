@@ -9,8 +9,9 @@
 // silhouette needs it (skirts, hats, glasses, bags), so thousands differ for the cost of a few numbers each.
 //
 // LEVELS OF DETAIL (docs/city-people.md has the measured costs):
-//   near  — makePerson(): a THREE.SkinnedMesh on the full 65-joint skeleton (fingers), two draws (the body; a per-person "kit"
-//           of hair, eyes, brows, hats, glasses, skirt, bag, props), any clip, blends, IK clapping, head-led turns, setPose().
+//   near  — makePerson(): a THREE.SkinnedMesh on the full 65-joint skeleton (fingers), three draws (the body; a per-person "kit"
+//           of hair, eyes, brows, hats, glasses, bag, props; the tailored clothes — garments draped and cut by geometry at load,
+//           see TAILORED CLOTHES), any clip, blends, IK clapping, head-led turns, setPose().
 //   mid   — crowd(): instanced, skinned on the GPU from a baked bone texture (23 joints, the clips baked at 30 fps), ~3.1k tris.
 //   far   — crowd(): the same, ~0.8k tris. Mid and far cross-fade by a screen-door dither (complementary, so no popping or holes).
 //   seated audience — crowd(n, { mode: 'seated' }): 2,500 seated people with their own idle, talking, applause and a standing
@@ -647,7 +648,7 @@ function relaxStand(S, pose, W, arms, u) {
     const ank = {}, gain = []; for (const side of ['l', 'r']) { const hip = jointWorldPos(S, W, 'thigh_' + side, _v3()), kn = jointWorldPos(S, W, 'calf_' + side, _v3()), a = jointWorldPos(S, W, 'foot_' + side, _v3());
       a.z = lerp(a.z, hip.z + 0.035, 0.8); ank[side] = a;          // (the feet drawn back under the hips: the library stands with its hips sat back)
       const L = hip.distanceTo(kn) + kn.distanceTo(a), h = Math.hypot(hip.x - a.x, hip.z - a.z); gain.push(Math.sqrt(Math.max(0, (L * 0.996) ** 2 - h * h)) - (hip.y - a.y)); }
-    const up = Math.max(0, Math.min(...gain)), pb = S.nJ * 4;
+    const up = Math.max(0, Math.min(...gain) * 0.6 + Math.max(...gain) * 0.4), pb = S.nJ * 4;   // (the straighter leg's foot may lift a few mm: the IK clamps)
     pose[pb + 2] += up; fk(S, pose, W); for (const side of ['l', 'r']) legIK(S, pose, W, side, ank[side]);
   }
   for (const side of ['l', 'r']) {
@@ -1041,7 +1042,7 @@ function skirtGeo(S, lod) {
   return o;
 }
 
-// --------------------------------------------------------------- tailored clothes (the near level): garments cut from the body
+// --------------------------------------------------------------- TAILORED CLOTHES (the near level): garments cut from the body
 // Round three. A garment is the body's trunk, limbs and neck (welded), DRAPED in bind space — each trunk slice replaced by its
 // convex hull (cloth bridges the bust, the navel, the groin), the hull carried straight down from the bust (shirts, jackets and
 // dresses hang; a tucked shirt or a fitted dress tapers in), the sleeves and trouser legs made smooth tubes round their bones —
@@ -1146,7 +1147,6 @@ function drapeLayer(S, spec) {
     const tmp = new Float32Array(H.length);                    // smoothed round and down (never inside the hull)
     for (let it = 0; it < 8; it++) { for (let b = 0; b < C.ny; b++) for (let k = 0; k < K2; k++) { let s = 0; for (let d = -2; d <= 2; d++) s += H[b * K2 + (k + d + K2) % K2]; let sv = 0; for (let d = -2; d <= 2; d++) sv += H[clamp(b + d, 0, C.ny - 1) * K2 + k]; const v = (s / 5 + sv / 5) / 2; tmp[b * K2 + k] = Math.max(C.R[b * K2 + k], v); } H.set(tmp); }
   }
-  if (spec.debug) spec.debug.H = H;
   const grid = (y, th) => { const fb = clamp((y - C.y0) / C.dy, 0, C.ny - 1.001), b0 = Math.floor(fb), u = fb - b0, fk = ((th / (Math.PI * 2)) % 1 + 1) % 1 * K2, k0 = Math.floor(fk) % K2, k1 = (k0 + 1) % K2, w = fk - Math.floor(fk);
     const r0 = H[b0 * K2 + k0] * (1 - w) + H[b0 * K2 + k1] * w, r1 = H[(b0 + 1) * K2 + k0] * (1 - w) + H[(b0 + 1) * K2 + k1] * w; return r0 * (1 - u) + r1 * u; };
   // the legs' hang: the largest radius carried down the leg, tapering to the hem
@@ -1428,7 +1428,7 @@ function clothGeometry(L, S, lk) {
     fns.push((x, y, z) => hemY - y - (tucked || dress ? 0 : 0.012 * Math.abs(Math.cos(Math.atan2(x, z - cz)))));
     const rigid = dress ? i => smooth(lm.waist + 0.02, lm.waist - 0.04, B.p[i * 3 + 1]) : null, opt = dress ? { loopBelow: hemY + 0.025 } : {};
     const topG = cutGarment(S, ord.top, fns, hoodie ? 4 : 1, 0.0028, rigid, opt); parts.push(topG);
-    if (tucked && hasBot) for (let i = 0; i < topG.n; i++) topG.sk[i * 4 + 3] = 1;          // (tucked in: under the trousers)
+    if (tucked && (hasBot || bot === BOT.skirt)) for (let i = 0; i < topG.n; i++) topG.sk[i * 4 + 3] = 1;          // (tucked in: under the trousers or the skirt)
     if (dress && opt.loop) parts.push(skirtFromLoop(S, opt.g, opt.loop, skirtHemY, flare, 1, opt.walked));
   }
   if (jacket || vest) {
@@ -2197,7 +2197,7 @@ class Person {
     if (Math.abs(this.lookYaw) > 1e-4) addYaw(S, out, [['spine_02', 0.12], ['spine_03', 0.15], ['neck_01', 0.3], ['Head', 0.35]], this.lookYaw);
     // a skirt: standing, the arms a touch out from the sides (a hand rests on the skirt rather than in it)
     // (and wider hips or a heavier build: the arms out by as much, the hands beside the hips rather than in them)
-    if (this.armOut === undefined) { const lk = this.look; this.armOut = Math.min(0.2, Math.max((lk.flags & F.skirt) ? 0.19 : 0, (lk.sex === 'f' && !S.kid ? 0.07 : 0) + 0.14 * lk.heavy)); this.armOutL = [['upperarm_l', 1], ['upperarm_r', -1]]; }
+    if (this.armOut === undefined) { const lk = this.look; this.armOut = Math.min(0.2, Math.max((lk.flags & F.skirt) ? 0.19 : 0, (S.kid ? 0.02 : lk.sex === 'f' ? 0.07 : 0.045) + 0.14 * lk.heavy)); this.armOutL = [['upperarm_l', 1], ['upperarm_r', -1]]; }
     if (this.armOut > 0.005 && !/^sit|applaud|drive|car_/.test(this.anim) && !this.poseOverride) addRoll(S, out, this.armOutL, this.armOut);
     // age: a stoop
     const age = this.look.age; if (age > 62) addPitch(S, out, [['spine_02', 0.5], ['spine_03', 0.6], ['neck_01', -0.3]], clamp((age - 62) / 25, 0, 1) * 0.16);

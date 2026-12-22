@@ -356,7 +356,7 @@ async function check() {
   row('near (LOD0) ≤ 22,000 tris / person', maxT[0] <= 22000, Math.round(maxT[0]), 'worst of 200 looks (body 12.6–12.8k + hair, brows, eyes, items)');
   row('mid (LOD1) ≤ 4,500 tris / person', maxT[1] <= 4500, Math.round(maxT[1]));
   row('far (LOD2) ≤ 1,300 tris / person', maxT[2] <= 1300, Math.round(maxT[2]));
-  const p0 = CP.makePerson(3, { context: 'office', sex: 'm', age: 40 }); row('near draws / person ≤ 4', p0.meshes[0].length <= 4, p0.meshes[0].length, 'body + kit + cloth shells (inner, outer)');
+  const p0 = CP.makePerson(3, { context: 'office', sex: 'm', age: 40 }); row('near draws / person ≤ 4', p0.meshes[0].length <= 4, p0.meshes[0].length, 'body + kit + tailored clothes (one geometry for every garment)');
   // 2. no NaN bones: every animation, both sexes, 3 s at 60 fps
   let nan = 0, tested = 0;
   for (const sex of ['f', 'm']) {
