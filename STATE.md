@@ -11,6 +11,18 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   Van Wezel, or a ↗ view, reloads into The Understudy behind a "Walking over…" card, and back. Every show is on one real clock
   (`?clock=` injects one). `?sides=0` is the old fixed Understudy page (a way back, for a while); `?production=` the fixed test
   pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GV (GW next).**
+- **Carol Morsani's audience (branch `morsani-audience`, not merged; banner THE FOURTH HOUSE: THE AUDIENCE).** Beetlejuice's public
+  on THE HOUSES' TIMETABLE (house `cm`: 7:30 pm, 2:00 pm Saturday and Sunday, 2:29:02 from `assets/beetlejuice-show.json` via
+  `tools/houses-timing.py`'s `CM_TIMING` block). DARK: `OPENINGS.cm = null` (Jack: "dotn start shows for it yet") — nothing loaded or
+  run; the header's "Carol Morsani: audience" (= "Preview a show night" for `cm`, or `?cmaud=1`) runs tonight's. Van Wezel side only.
+  Seats and ways measured off the hall by `tools/carol-morsani-audience.py <port>` (in-page, the walk's rays) into
+  `assets/carol-morsani-audience.json` (2 MB, fetched when first wanted): **2,574 of 3,203 seats sold-able** — orchestra 1,234,
+  mezzanine 585 (+24 boxes), balcony 429, gallery 302; not sold: 278 no way (gallery side wings, some balcony), 250 not seeing the
+  stage, 101 no floor in front. Re-run the tool whenever the hall's model, cuts or doors change (the backstage's pass doors were in).
+  Open: `carolMorsani.audience.check()` FAILS one line — ~55 moments of two people within 0.2 m (1.7 %, at the gate queues and the
+  doors; 1 % allowed); the house-left side spiral stair and the middle stair's last turn to the gallery are not used (the walk's body
+  does not fit the middle one's last turn); frame cost a full house ~2–3 ms over the Van Wezel's (2,574 bodies posed a frame).
+  Nobody has watched it move. FUTURE: hold seats for a mix position (`CMA_SPEC.hold`) when one is cut into the house.
 <<<<<<< HEAD
 - **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Mon 21 Dec 2026 (19:30, tonight: moved from the 22nd at his word), Hamilton's
   Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a

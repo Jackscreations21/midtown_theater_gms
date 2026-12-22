@@ -39250,8 +39250,8 @@ const CMA_SPEC = {
   inner: 0.85, walk: [1.15, 1.3],              // m/s: everyone's pace from their gate on (stairs, landings, aisles, rows); outside it, each their own
   step: 0.6,                    // m between two people waiting their turn at a gate
   arrive: { early: 0.14, late: 0.03 },         // the share who come 30–58 min before (the doors still shut: THE QUEUE) and 3–6 min before
-  lane: [-2.0, -3.5], spotW: [-0.6, -1.3], away: [32, 48],   // across Broadway's pavement (the building line 0, the street −): walking, waiting by the glass; m along it they come from
-  ways: { lobby: 0.9, out: 1.6 },             // m: a way's width to wander across in the lobby and on the pavement (0 on stairs and in the hall)
+  lane: [-1.9, -4.3], spotW: [-0.6, -1.3], away: [32, 48],   // across Broadway's pavement (the building line 0, the street −): walking, waiting by the glass; m along it they come from
+  ways: { lobby: 1.2, out: 1.2 },             // m: a way's width to wander across in the lobby and on the pavement (0 on stairs and in the hall)
   linger: { share: 0.4, dur: [120, 480], until: 4 },   // after the doors open: the share who stand in the lobby first, for how long (s), in by minutes before
   interval: { share: 0.45, out: [10, 150], back: [80, 300], seated: 30 },
   leave: { delay: 12, spread: 240 },          // going home: the first this many s after the bows end, all up over this many

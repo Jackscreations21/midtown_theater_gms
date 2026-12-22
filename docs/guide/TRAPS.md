@@ -3428,3 +3428,20 @@ include the place a failure would show — the corridor behind the house, not on
   o'clock: two people with their arms up through a quiet scene. End every song's moves at its end (or the next scene's start).
 - **A new look came in at once** (`fade` on a state runs that look's own k from 0 — `closing`, `dawn` — it is not a cross-fade).
   State cues take `xfade` (s) since 2026-12-21: the set's `lookBlend` and the people's light lerped between the two looks.
+
+## Carol Morsani's audience (2026-12-22, branch morsani-audience)
+
+- **PowerShell `Get-Content -Raw` / `Set-Content` re-encodes a UTF-8 file as cp1252 mojibake** (an em dash became three
+  characters) and adds a BOM. Edit with the Edit tool or Python (`encoding='utf-8', newline=''`); to repair, encode the text as
+  cp1252 and decode it as UTF-8.
+- **A Dijkstra over a Float32Array distance re-relaxes forever**: the double sum `nd < d[b]` stays true after `d[b] = nd` rounds
+  up to float32, so nodes are pushed again and again (a 0.2 s field ran for many minutes). Compare `Math.fround(nd) < d[b]`.
+- **`setTimeout(0)` yields in a long in-page tool are throttled in a headless or hidden tab** (to a second, later a minute): yield
+  with a MessageChannel post; and a CDP evaluate cannot get in while the page's thread is busy.
+- **The hall model's floors connect only with the walk's own numbers**: a 0.3 m clearance round every floor node shut the gallery
+  off (the way from the house-right spiral stair onto the gallery's landing is a metre wide past a glass balustrade's end); 1.9 m
+  headroom and three wall heights were not the walk's (its head 1.75, its rays 0.46 / 0.8 / 1.2 / 1.7).
+- **A doorway's distance field that may run back into the lobby is not that doorway's**: gallery seats came out "orchestra" (the
+  orchestra door's field reached them round the lobby and up the stair). Keep a doorway's seat field inside the hall.
+- **A `//` note after the opening `{` of a one-line `for` body** (again): the pavement's loop lost its body; `node --check`
+  reported an "already declared" 3,000 lines on.
