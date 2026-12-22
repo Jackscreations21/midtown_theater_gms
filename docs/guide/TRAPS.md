@@ -3698,3 +3698,23 @@ include the place a failure would show — the corridor behind the house, not on
 - **Headless Chrome left on the game page renders at up to 165 fps and the laptop ran out of memory (16 GB) with several helpers'
   pages open**: one Chrome, below-normal priority, 1280×720, `about:blank` or closed between runs.
 
+## From the menu bar (2026-12-22, `condensed-menu`; Jack: "can you find a way to condens down that menu at the top")
+
+- **The header's controls now live in panels, not in the header's own rows.** Code that inserts beside a control with
+  `parent.insertBefore(new, ref)` (pitUI, underUI) throws when `ref` has moved; `header.insertBefore` and `.views.insertBefore`
+  are patched to insert beside `ref` wherever it is. New code: use `ref.after(b)` / `ref.before(b)`, or append to the header —
+  the bar sorts it (`MIDTOWN.menu.home(el)`; unknown → More).
+- **A control in a closed menu has a zero rectangle.** Anything that positions itself from a header button's
+  `getBoundingClientRect()` (the Audience panel did) lands at the window's corner: anchor it under the bar instead
+  (`#aud-pop.mt-anchored` uses `--mt-bottom` and `--mt-show-left`).
+- **`header .views button` still finds every view button** (they sit in sections inside `.views`), but the Set row, the load-out
+  and Beetlejuice are no longer in `.views`.
+- **Test harness: `Emulation.setDeviceMetricsOverride` lasts only while the DevTools session that set it is attached.** A
+  one-shot CDP script that sets the size, disconnects, then screenshots from a new connection gets the window's own size
+  (1348 × 672 for `--window-size=1366,768`). Set the size and take the picture on the same connection.
+- **Test harness: with the laptop out of memory a headless page draws no frames** (no `requestAnimationFrame` at all, timers
+  still run, screenshots hang), so `MIDTOWN.portal.go()` sets `leaving` and never reloads (the reload waits two frames). Count
+  frames before trusting a run; free memory first (one Chrome, closed between runs).
+- **Test harness: SwiftShader (`--use-angle=swiftshader`) can no longer draw the merged page** (after #129–#131): its GPU
+  process burned ~13 CPU-seconds a second and the page got 0 frames in 15 s. Headless Chrome with the laptop's own GPU
+  (`--use-angle=d3d11`) draws it at ~150 fps; keep such a page loaded only while shooting (about:blank between runs).
