@@ -80,6 +80,11 @@
   STREET places it); its side passages cut back so they reach their aisles, a stair each side onto its stage, a chair drawn at
   each of its 3,203 seats (THE CHAIRS), the spot booth where the model marked it, up a ship's ladder from the gallery landing
   (THE SPOT BOOTH AND THE STAGE STAIRS); the "Carol Morsani" view; MIDTOWN.carolMorsani.check().
+  ITS AUDIENCE (Jack, 2026-12-21; "THE FOURTH HOUSE: THE AUDIENCE" below): Beetlejuice's public at 19:30 (14:00 Saturday and Sunday)
+  on THE HOUSES' TIMETABLE (house 'cm') — DARK until CM_OPEN names the opening night; the header's "Carol Morsani: audience" (or
+  ?cmaud=1) runs tonight's anyway. From Broadway through the three street doors, the lobby, the spiral stairs and landings, each
+  tier's doorways, down the aisles to the seat table's seats (assets/carol-morsani-audience.json, measured by
+  tools/carol-morsani-audience.js), the interval, the bows, home; ushers at the doorways. MIDTOWN.carolMorsani.audience.check().
 
   BACKSTAGE (Jack: "add an area behind both stages for dressing rooms and stuff and make it be one big area not 2 separate
   ones"): ONE block behind both stage houses (BACKSTAGE, "HOUSE WORKS: BACKSTAGE" below), its floor level with both decks
@@ -33730,6 +33735,7 @@ const CHECK_ALL = [
   ['theatre2', 'both', M => M.theatre2.check()], ['theatre2.show', 'both', M => M.theatre2.show.check()], ['theatre2.audience', 'both', M => M.theatre2.audience.check()],
   ['house1', 'midtown', M => M.house1.check()], ['house1.day', 'midtown', M => M.house1.day.check()], ['house1.audience', 'midtown', M => M.house1.audience.check()],
   ['building', 'both', M => M.building.check()], ['sound', 'both', M => M.sound.check()], ['houses', 'both', M => M.houses.check()], ['portal', 'both', M => M.portal.check()],
+  ['carolMorsani.audience', 'both', M => M.carolMorsani.audience.check()],
 ];
 function checkSideLoaded() { return SIDES.on ? SIDES.side : VW_NATIVE ? 'vw' : H1_NATIVE ? 'midtown' : null; }
 function checkVerdict(r) {
@@ -33816,6 +33822,8 @@ const HOUSES = {
     calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 15 },
   t2: { name: 'Theatre 2', short: 'Theatre 2', get show() { return THEATRE2 ? THEATRE2.name : null; }, get curtain() { return T2_DAY.curtain; }, get matinee() { return T2_DAY.matinee; },
     get matineeDays() { return T2_DAY.matineeDays; }, liveMatinee: true, get calls() { return { crew: null, cast: null, open: T2_DAY.open, places: null }; }, get after() { return T2_DAY.after; } },
+  cm: { name: 'Carol Morsani', short: 'Carol Morsani', get show() { return CM_TIMING ? CM_TIMING.title : 'Beetlejuice'; }, curtain: 19 * 60 + 30, matinee: 14 * 60, matineeDays: [0, 6], liveMatinee: true,   // (THE FOURTH HOUSE: THE AUDIENCE: dark before CM_OPEN)
+    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 15 },
 };
 const HS = { tailKey: 'midtown-vw-tail', lines: {}, order: ['dark', 'crew', 'house', 'show', 'after'], parts: ['announce', 'act1', 'interval', 'act2', 'bows', 'exit', 'show'] };
 // the Understudy's closing tail (s): the live one on its page (kept for the other side's page), else the last kept, else none
@@ -33865,10 +33873,23 @@ function hsLine(h) {
     const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), len = d ? d.len : T2_LEN_FALLBACK;
     return { end: len, parts: [['show', 0, len]], at: P => { const it = d ? t2ItemAt(P) : null; return { part: 'show', item: it ? { id: it.id, title: it.title, sec: P - it.start, len: it.seconds } : null }; } };
   }
+  if (h === 'cm') {                                                   // Carol Morsani's Beetlejuice (THE FOURTH HOUSE: THE AUDIENCE; CM_TIMING)
+    if (HS.lines.cm) return HS.lines.cm;
+    const C = CM_TIMING; if (!C || !C.items) return null;
+    const A1 = C.acts[0].seconds, I = C.interval, bows = C.items.find(it => it.kind === 'bows'), B = bows ? bows.P : C.end;
+    const parts = [['act1', 0, A1], ['interval', A1, A1 + I], ['act2', A1 + I, B], ['bows', B, C.end]];
+    const at = P => {
+      if (P >= A1 && P < A1 + I) return { part: 'interval', left: A1 + I - P };
+      let it = null; for (const q of C.items) { if (q.P > P) break; it = q; }
+      return { part: P < A1 ? 'act1' : P >= B ? 'bows' : 'act2', item: it ? { id: it.id, title: it.title, sec: P - it.P, len: it.seconds, kind: it.kind } : null };
+    };
+    return (HS.lines.cm = { end: C.end, parts, at, interval: I, items: C.items });
+  }
   return null;
 }
 function hsPerfs(h, dow) {
   if (h === 't2') return t2Perfs(dow);
+  if (h === 'cm' && !CMA.force && !CM_OPEN) return [];   // (dark until its opening night: THE FOURTH HOUSE: THE AUDIENCE)
   const H = HOUSES[h]; return H.matineeDays.includes(dow) ? [H.matinee, H.curtain] : [H.curtain];
 }
 // a time → game-clock ms (number: ms; Date; 'HH:MM' today on the game's clock; an ISO string; nothing: now)
@@ -33894,7 +33915,7 @@ const HS_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function hsAt(h, t) {
   const H = HOUSES[h]; if (!H) return null;
   const ms = hsMs(t); if (!Number.isFinite(ms)) return null;
-  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = hsLine(h), W = hsWindows(h, dow);
+  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = hsLine(h), W = h === 'cm' && !cmaOpenOn(ms) ? [] : hsWindows(h, dow);
   const out = { house: h, show: H.show, day: HS_DAYS[dow], clock: urcClock(gm), gm: +gm.toFixed(4), perfs: W.map(w => urcClock(w.C)), phase: 'dark', part: null, perf: null, P: null, mb: null, am: null, item: null, T: null, left: null, next: null, loaded: !!L };
   if (!L) { out.why = h === 't2' ? (THEATRE2 ? 'its show file is not loaded' : NO_THEATRE2) : 'no timing table'; return out; }
   const C0 = W.findIndex(w => gm >= w.from && gm < w.out);
@@ -33913,12 +33934,13 @@ function hsAt(h, t) {
 }
 // the house's moments on the day of t: [{ name, m (minutes of that day), perf: 'HH:MM', live }]
 function hsMoments(h, t) {
-  const ms = hsMs(t), dow = new Date(ms).getDay(), H = HOUSES[h], L = hsLine(h), W = hsWindows(h, dow), out = [];
+  const ms = hsMs(t), dow = new Date(ms).getDay(), H = HOUSES[h], L = hsLine(h), W = h === 'cm' && !cmaOpenOn(ms) ? [] : hsWindows(h, dow), out = [];
   if (!L) return out;
   const part = n => { const q = L.parts.find(p => p[0] === n); return q ? q[1] / 60 : null; }, add = (name, m, w) => { if (Number.isFinite(m)) out.push({ name, m, perf: urcClock(w.C), live: w.live }); };
   for (const w of W) {
     const C = w.C, c = H.calls;
     if (h === 't2') { add('House opens', C - c.open, w); add('Curtain up', C, w); add('Show ends', w.end, w); add('House lights out', w.out, w); continue; }
+    if (h === 'cm') { add('House opens', C - c.open, w); add('Curtain up', C, w); add('Intermission', C + part('interval'), w); add('Act Two', C + part('act2'), w); add('Bows', C + part('bows'), w); add('Show ends', w.end, w); add('House lights out', w.out, w); continue; }
     if (C - c.crew >= w.from - 1e-6) add('Crew call', C - c.crew, w); add('Cast arrive', C - c.cast, w); add('House opens', C - c.open, w); add('Places', C - c.places, w);
     add('Curtain up', C, w);
     if (h === 'h1') add('Act One', C + part('act1') + (L.gap || 0) / 60, w);
@@ -34021,7 +34043,7 @@ function hsCheck() {
   return { pass: !fails.length, fails, notes, sweep, summary: s };
 }
 const HOUSES_API = {
-  table: HOUSES, timing: HOUSES_TIMING, at: hsAt, now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2'].map(k => [k, hsAt(k)])),
+  table: HOUSES, timing: HOUSES_TIMING, at: hsAt, now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2', 'cm'].map(k => [k, hsAt(k)])),
   moments: (h, t) => hsMoments(h, t).map(e => ({ name: e.name, at: urcClock(e.m), perf: e.perf, live: e.live })), line: hsLine, check: hsCheck,
 };
 
@@ -35602,8 +35624,8 @@ function mdaCounts(H, plan, t) {
     const g = mdaWhere(p, t);
     if (!g) { if (t < p.seg[0].a) c.notYet++; else c.gone++; continue; }
     if (g.k === 2) { c.seated++; continue; }
-    const z = g.k === 1 ? g.z : (vwAudAt(g.P, Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len), MDA_O), MDA_O.z);
-    c[mdaZone(z)]++;
+    const q = g.k === 1 ? g : (vwAudAt(g.P, Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len), MDA_O), MDA_O);
+    c[H.zoneOf ? H.zoneOf(q.x, q.y, q.z) : mdaZone(q.z)]++;
   }
   return c;
 }
@@ -35667,7 +35689,7 @@ function mdaAlive(H, t) {
   return lv;
 }
 function mdaLevels(H) {
-  const k = houseMats.length ? THREE.MathUtils.clamp(houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r), 0.08, 1) : 1;
+  const k = H.seatLevel ? H.seatLevel() : houseMats.length ? THREE.MathUtils.clamp(houseMats[0].color.r / Math.max(1e-6, houseMats[0].userData.base.r), 0.08, 1) : 1;
   const out = stBuilt && stWhere(camera.position) === 'street' ? 1 - 0.45 * (stBuilt.k || 0) : 1;
   let ch = false;
   for (const m of H.seat) if (Math.abs(m.material.color.r - k) > 1e-3) { m.material.color.setScalar(k); ch = true; }
@@ -35689,17 +35711,17 @@ function mdaDoors(H, t, perf, landed) {
 }
 function mdaHouseTick(H, dt) {
   if (!H.avail()) { if (H.group && H.group.visible) { H.group.visible = false; return true; } return false; }
-  const vis = mdaVisible(H);
-  if (!H.ready) { if (vis && H.wanted() && ready && (H.since += dt) >= 2.0) mdaHouseStep(H); return false; }
+  const vis = (H.visible || mdaVisible)(H);   // (a house's own hooks — THE FOURTH HOUSE: THE AUDIENCE's — else the Midtown houses')
+  if (!H.ready) { if (vis && H.wanted() && ready && (H.since += dt) >= 2.0) (H.step || mdaHouseStep)(H); return false; }
   if (!vis) { if (H.group.visible) { H.group.visible = false; return true; } H.counts = null; return false; }
   const ms = H.now(), perf = mdaPerf(H, ms);
   let moved = false;
   if (!perf) { if (H.plan) { mdaUnseat(H, H.plan); H.plan = null; moved = true; } if (H.group.visible) { H.group.visible = false; moved = true; } H.counts = mdaCounts(H, null, 0); H.t = null; return moved; }
   const fresh = !H.plan || H.plan.key !== perf.key;
-  if (fresh) { mdaUnseat(H, H.plan); H.plan = mdaPlan(H, perf); }
+  if (fresh) { mdaUnseat(H, H.plan); H.plan = (H.planFor || mdaPlan)(H, perf); }
   const t = perf.P, jumped = fresh || H.t === null || Math.abs(t - H.t - dt) > 5;
   H.t = t;
-  mdaDoors(H, t, perf, jumped);
+  (H.doorsBy || mdaDoors)(H, t, perf, jumped);
   if (!H.group.visible) { H.group.visible = true; moved = true; }
   moved = mdaPose(H, t) || moved;
   const lv = mdaAlive(H, t); if (lv.clap > 0 || lv.stand > 0) moved = true;
@@ -35736,7 +35758,7 @@ function mdaSound(dt) {
   const vol = typeof SHW !== 'undefined' && Number.isFinite(SHW.vol) ? SHW.vol : 1, now = S.ctx.currentTime, Sp = MDA_SPEC.sound;
   for (const H of houses) {
     const N = S.h[H.key]; if (!N) continue;
-    const c = H.counts || { seated: 0, house: 0, lobby: 0 }, off = H.practice || !H.plan || H.cleared === H.plan.key, lv = bldLevel(H.where), lob = MDA.lob * (H.lobbySide() ? 1 : 0.5);
+    const c = H.counts || { seated: 0, house: 0, lobby: 0 }, off = H.practice || !H.plan || H.cleared === H.plan.key, lv = H.level ? H.level() : bldLevel(H.where), lob = H.level ? 0 : MDA.lob * (H.lobbySide() ? 1 : 0.5);
     const talk = off || H.t === null ? 0 : H.talk(H.t), hall = c.seated * talk + c.house, apl = off || H.t === null ? 0 : H.alive(H.t).clap;
     const share = H.plan.sold ? c.seated / H.plan.sold : 0;
     const many = off ? 0 : vol * Sp.murmur * (lv * sopMany(hall) + lob * (Sp.lobby * sopMany(hall) + 0.8 * sopMany(c.lobby)) + 0.15 * lv * sopMany(c.lobby));
@@ -35750,7 +35772,7 @@ function mdaSound(dt) {
 function mdaSoundSources(S) {
   const ctx = S.ctx, src = buf => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, Math.random() * buf.duration); return s; };
   const many = src(S.buf.many), few = src(S.buf.few), apl = src(S.buf.apl);
-  for (const key of ['h1', 't2']) {
+  for (const key of Object.keys(MDA.houses)) {
     const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; }, lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; lp.connect(S.out);
     const N = S.h[key] = { many: g(0), few: g(0), apl: g(0), lp, want: null };
     many.connect(N.many); few.connect(N.few); apl.connect(N.apl); N.many.connect(lp); N.few.connect(lp); N.apl.connect(lp);
@@ -35797,11 +35819,12 @@ function mdaState(H) {
 function mdaAt(H, when) {
   if (!H.ready) mdaBuildNow(H);
   const ms = hsMs(when), perf = mdaPerf(H, ms); if (!perf) return { clock: urcClock(urcMin(ms)), performance: null, ...mdaCounts(H, null, 0) };
-  const plan = H.plan && H.plan.key === perf.key ? H.plan : mdaPlan(H, perf);
+  const plan = H.plan && H.plan.key === perf.key ? H.plan : (H.planFor || mdaPlan)(H, perf);
   return { clock: urcClock(urcMin(ms)), performance: urcClock(perf.C), at: +(perf.P / 60).toFixed(2), ...mdaCounts(H, plan, perf.P) };
 }
-function mdaBuildNow(H) { let n = 0; while (!H.ready && n++ < 2000) mdaHouseStep(H); return H.ready; }
+function mdaBuildNow(H) { let n = 0; while (!H.ready && n++ < 2000) (H.step || mdaHouseStep)(H); return H.ready; }
 function mdaCheck(H) {
+  if (H.check) return H.check(H);   // (a house with its own: THE FOURTH HOUSE: THE AUDIENCE)
   if (!H.avail()) return { pass: true, none: true, summary: `${H.name} audience: not on this page` };
   if (!mdaBuildNow(H)) return { pass: false, summary: `${H.name} audience: not built` };
   const t0 = performance.now(), fails = [], notes = [], line = (ok, s) => { if (!ok) fails.push(s); notes.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
@@ -38729,6 +38752,420 @@ function cmhUI() {
   b.addEventListener('click', () => go('v-morsani'));
   if (after) after.after(b); else document.querySelector('header .views').appendChild(b);
 }
+
+/* ---------------------------------------------------------------- THE FOURTH HOUSE: THE AUDIENCE
+   Jack (2026-12-21): "have a helper make the code for people to actually go in and sit in the carol morsani hall"; Beetlejuice will
+   play there at 19:30, and 14:00 on Saturday and Sunday — "dotn start shows for it yet". So THE HALL IS DARK until he names an
+   opening date: CM_OPEN (below) null, nobody comes, nothing of this is loaded or run. The header's "Carol Morsani: audience" (or
+   ?cmaud=1, or MIDTOWN.carolMorsani.audience.force(true)) runs tonight's audience on the timetable anyway, to see it now.
+   THE TIMETABLE: THE HOUSES' TIMETABLE's house 'cm' (HOUSES.cm, hsLine('cm')): the curtain 19:30, 14:00 on Saturday and Sunday, the
+   house open 30 min before, its evening CM_TIMING (tools/houses-timing.py from assets/beetlejuice-show.json: act one 70:34, a 15
+   minute interval, act two 63:28 — 2:29:02 from the first GO — each item's second, kind and title), the house lights up 15 min
+   after; dark on every day before CM_OPEN. Its moments are in the Skip to box (Carol Morsani · Beetlejuice) on the nights it plays.
+   THE SEATS AND THE WAYS are measured off the hall by tools/carol-morsani-audience.js (in the page, with the walk's own rays; it
+   says how) into assets/carol-morsani-audience.json, fetched the first time a performance is wanted with the camera near the hall:
+   every one of the file's 3,203 seats (its floor, facing and width from the seat table, THE CHAIRS'), each one's way along its row
+   and its aisle to the doorway it comes in by, of its own tier — the orchestra's two at the lobby floor, the mezzanine's,
+   balcony's and gallery's back and side doorways off their landings —; the lobby's ways from each of the three pairs of street
+   doors to the orchestra's doorways and to the foot of each spiral stair, and up each stair to the doorways it serves; the spots
+   where people stand (the lobby, each landing). A seat with no way to it, or that does not see the stage, is not sold (the file
+   lists them); nor are the seats in CMA_SPEC.hold (empty: where a mix position or a booth is cut into the house, its seats go there).
+   THE EVENING (THE MIDTOWN AUDIENCES' engine — mdaHouse's record with its own hooks: the bodies, the clock's landing, the house
+   alive, the sound, the counts and the Clear are that engine's): a performance's people planned once from its date's seed (86–95 %
+   full): along Broadway's pavement from either side, through the street door nearest their way (the doors shut until the house
+   opens: the early wait along the glass), a share stopping in the lobby, then each in turn through their GATE — their orchestra
+   doorway, or the foot of the stair they go up — one at a time (CMA_SPEC.gap; the rest wait a step apart behind), at one pace from
+   there up the stair, along the landing, in through the doorway, down the aisle and along the row to their seat. Seated and settled
+   by the curtain; heads to the stage, clapping at the songs' ends, on their feet through the bows; at the interval a share out to
+   the lobby or their landing and back by its end; after the bows out a gate at a time — each getting up when there is room — down
+   the stairs, out of the doors and away along Broadway. An usher at each doorway in use, from before the house opens to the end.
+   Pure in the clock: a page opened, a Skip or a landing finds the house as playing up to it would.
+   COST: built when first wanted (a fetch, then one frame's work), drawn and run only with the camera in the hall, its lobby, or on
+   Broadway in front of it; seated bodies one instance each (four draws), standing ones five (THE AUDIENCE's bodies).
+   MIDTOWN.carolMorsani.audience = { state, at(when), build(), force(on), practice(on), clear(), check() (a Promise), data, seats }. */
+// <cm-timing> generated by tools/houses-timing.py from assets/beetlejuice-show.json — do not edit by hand
+const CM_TIMING = null;
+// </cm-timing>
+const CM_OPEN = null;   // ← THE HALL'S OPENING NIGHT: 'YYYY-MM-DD' (Beetlejuice plays from that date on), or null: dark, nobody comes
+const CMA_SPEC = {
+  url: 'assets/carol-morsani-audience.json',
+  sit: 0.45,                    // m over the seat's floor: the seated body's origin (its cushion's top, sat in)
+  gap: { gate: 0.62, out: 0.55, back: 0.7 },   // s between two people through one gate: going in, going home and out at the interval, back from it
+  inner: 0.85, walk: [1.05, 1.45],             // m/s: everyone's pace from their gate on (stairs, landings, aisles, rows); outside it, each their own
+  step: 0.6,                    // m between two people waiting their turn at a gate
+  arrive: { early: 0.07, late: 0.1 },          // the share who come 30–35 min before (the doors still shut) and in the last 6 min
+  lane: [-2.0, -3.5], spotW: [-0.6, -1.3], away: [32, 48],   // across Broadway's pavement (the building line 0, the street −): walking, waiting by the glass; m along it they come from
+  ways: { lobby: 0.4, out: 1.4 },             // m: a way's width to wander across in the lobby and on the pavement (0 on stairs and in the hall)
+  linger: { share: 0.4, dur: [120, 480], until: 4 },   // after the doors open: the share who stand in the lobby first, for how long (s), in by minutes before
+  interval: { share: 0.45, out: [10, 150], back: [80, 300], seated: 30 },
+  leave: { delay: 12, spread: 240 },          // going home: the first this many s after the bows end, all up over this many
+  ushers: { from: 45, to: 10 },               // min before the curtain the ushers come in; min after the bows they go
+  hold: [],                     // boxes in the hall's frame [x0, z0, x1, z1, y0, y1] whose seats are never sold (a mix position, a booth)
+  near: { x: 90, z: [-125, -72] },             // the camera on Broadway in front of the hall (its frame): drawn and run
+};
+const CMA = { force: /[?&]cmaud=1\b/.test(location.search), data: null, loading: null, failed: null };
+function cmaOpenOn(ms) { return CMA.force || (!!CM_OPEN && urcDate(ms) >= CM_OPEN); }
+// THE TIMETABLE's moments of the hall, on the nights it plays (THE WORLD CLOCK's Skip to box)
+WCLK.events.push(() => {
+  const ms = hsNowMs(); if (!cmaOpenOn(ms) || !CM_TIMING) return [];
+  const W = hsWindows('cm', new Date(ms).getDay());
+  return hsMoments('cm', ms).map(e => ({ g: `${HOUSES.cm.short} · ${HOUSES.cm.show}${W.length > 1 ? ' · ' + e.perf : ''}`, name: e.name, m: e.m }));
+});
+// the hall's frame (CMH.root's) → world, by its matrix (no allocation)
+function cmaW(x, y, z) { const e = CMH.root.matrixWorld.elements; return [e[0] * x + e[8] * z + e[12], y + e[13], e[2] * x + e[10] * z + e[14]]; }
+function cmaLocal(x, z) { const e = CMH.root.matrixWorld.elements, dx = x - e[12], dz = z - e[14]; return [e[0] * dx + e[2] * dz, e[8] * dx + e[10] * dz]; }   // (a rotation: its transpose)
+const cmaInHall = (lx, lz) => lz > CMH.hall.z1 || (Math.abs(lx) < CMH.hall.x && lz > CMH.hall.z0);
+function cmaLoad() {
+  if (CMA.data || CMA.loading || CMA.failed) return CMA.loading;
+  CMA.loading = fetch(CMA_SPEC.url).then(r => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); })
+    .then(d => { CMA.data = d; requestRender(); return d; }, e => { CMA.failed = String(e && e.message || e); console.warn(`carol morsani audience: ${CMA_SPEC.url} not loaded (${CMA.failed}) — no audience in the hall`); return null; });
+  return CMA.loading;
+}
+// a way of the file (hall frame, [x, y, z] points) → a walked way (world, vwAudPath), its width by where each point is
+function cmaPath(pts, rev) {
+  const out = pts.map(([x, y, z]) => { const [X, Y, Z] = cmaW(x, y, z), lob = Math.abs(y - CMH.lobby) < 0.08 && !cmaInHall(x, z); return [X, Y, Z, z < CMH.glassZ ? CMA_SPEC.ways.out : lob ? CMA_SPEC.ways.lobby : 0]; });
+  return vwAudPath(rev ? out.reverse() : out);
+}
+// ---- THE BUILD: the seats, the ways, the spots, the bodies (one frame's work, once the file is in)
+function cmaStep(H) {
+  if (H.ready) return true;
+  if (!H.t0) H.t0 = performance.now();
+  if (!CMA.data) { cmaLoad(); return false; }
+  const t0 = performance.now(), D = CMA.data, S = CMH.root.userData.seats || [], th = CMH.th, Q = CMH;
+  CMH.root.updateMatrixWorld(true);
+  // the hubs (street doors, doorways, stair feet), in the world
+  H.hubs = {}; for (const h of D.hubs) if (h.at) H.hubs[h.id] = { ...h, w: cmaW(...h.at) };
+  // the seats: every one of the table's (sold or not), its way in reversed off the file's (the doorway → the gap in front of it)
+  const by = new Map(D.seats.map(s => [s.i, s]));
+  H.seats = []; H.reach = []; H.drop = [];
+  const held = (x, y, z) => CMA_SPEC.hold.some(([x0, z0, x1, z1, y0, y1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && y >= y0 && y <= y1);
+  for (let i = 0; i < S.length / 9; i++) {
+    const o = 9 * i, [X, Y, Z] = cmaW(S[o], S[o + 1] + CMA_SPEC.sit, S[o + 2]), f = by.get(i);
+    const s = { i, x: X, y: Y, z: Z, yaw: Math.atan2(S[o + 3], S[o + 4]) + th, floor: S[o + 1], level: f && f.level || null, door: f && f.door || null, side: 0, way: null, row: Math.round(S[o + 1] * 4) };
+    if (f && f.way && !held(S[o], S[o + 1], S[o + 2])) { s.way = cmaPath(f.way, true); s.wy = f.leg[1] + Q.at.y; H.reach.push(i); } else H.drop.push(i);
+    H.seats.push(s);
+  }
+  // the lobby's ways (street door → gate, stair foot → doorway), each walked either way
+  H.ways = {}; for (const [k, p] of Object.entries(D.ways)) H.ways[k] = cmaPath(p);
+  // the spots: each with its ways to the hubs of its floor (spot → hub)
+  H.spotsAll = D.spots.map(sp => ({ id: sp.id, level: sp.level, w: cmaW(...sp.at), to: Object.fromEntries(Object.entries(sp.to).map(([k, p]) => [k, cmaPath(p)])) }));
+  // the pavement by the glass: where the early wait for the doors (clear of the doors' lanes, on the floor, nothing within 0.3 m)
+  H.spotsOut = [];
+  for (const w of [CMA_SPEC.spotW[0], CMA_SPEC.spotW[1]]) for (let x = -28; x <= 28; x += 0.62) {
+    const lx = x + (w < -1 ? 0.31 : 0), lz = Q.glassZ - Q.setBack + w;
+    if (Q.doors.some(d => Math.abs(d.x - lx) < 1.9)) continue;
+    const [X, , Z] = cmaW(lx, 0, lz), y = rayDown(X, STREET.top + 2, Z); if (y === null || Math.abs(y - STREET.top) > 0.2) continue;
+    if ([0, 1, 2, 3].some(a => rayH(X, y + 1.0, Z, Math.sin(a * Math.PI / 2), Math.cos(a * Math.PI / 2), 0.3) < 0.3)) continue;
+    H.spotsOut.push({ x: X, y, z: Z, lx, yaw: th });   // (facing the glass)
+  }
+  // the bodies: standing (everyone at once at most, and the ushers), seated (one a seat)
+  const group = new THREE.Group(); group.name = 'cm audience'; group.visible = false; scene.add(group);
+  const meshes = vwAudMeshes(group, H.reach.length + 40, H.seats.length);
+  for (const m of [...meshes.stand, ...meshes.seat]) m.name = m.name.replace(/^vw audience/, 'cm audience');
+  for (const m of meshes.seat) { vwLiveMat(m.material); const ob = m.material.onBeforeCompile; m.material.onBeforeCompile = (sh, r) => { ob(sh, r); for (const k of ['uClap', 'uStand', 'uTime', 'uLook', 'uPhone']) sh.uniforms[k] = H.U[k]; }; }
+  const z0 = new THREE.Matrix4().makeScale(0, 0, 0); for (const m of meshes.seat) { for (let i = 0; i < H.seats.length; i++) m.setMatrixAt(i, z0); m.instanceMatrix.needsUpdate = true; }
+  H.U.uLook.value.set(...cmaW(0, 1.6, 3.5));
+  Object.assign(H, { group, stand: meshes.stand, seat: meshes.seat, ready: true, built: performance.now() - H.t0 });
+  H.ms += performance.now() - t0;
+  if (!MDA.frameWrapped && window.MIDTOWN && MIDTOWN.frame) { MDA.frameWrapped = true; const frame = MIDTOWN.frame; MIDTOWN.frame = () => { mdaTick(0); frame(); }; }   // (a synchronous frame poses the audiences first)
+  const lv = {}; for (const i of H.reach) { const l = H.seats[i].level; lv[l] = (lv[l] || 0) + 1; }
+  console.info(`carol morsani audience: ${H.seats.length} seats, ${H.reach.length} with a way in (${Object.entries(lv).map(([k, v]) => `${k} ${v}`).join(', ')}), ${H.drop.length} not sold; ${Object.keys(H.ways).length} lobby ways, ${H.spotsAll.length} spots inside, ${H.spotsOut.length} by the glass · built in ${Math.round(H.ms)} ms (the file fetched over ${Math.round(performance.now() - H.t0)} ms)`);
+  return true;
+}
+// ---- THE PERFORMANCE'S PEOPLE (planned once a performance, from its date's seed)
+function cmaPlan(H, perf) {
+  const t0 = performance.now(), M = CMA_SPEC, rnd = vwAudRng(mdaSeed(perf.key)), E = H.events(perf), seats = H.seats, inner = M.inner, Q = CMH;
+  const fill = Math.min(0.97, H.fill(perf)), kids = perf.matinee && (perf.dow === 0 || perf.dow === 6) ? MDA_SPEC.kids.matinee : MDA_SPEC.kids.other;
+  const sold = H.reach.slice(); for (let i = sold.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [sold[i], sold[j]] = [sold[j], sold[i]]; }
+  sold.length = Math.min(sold.length, Math.round(seats.length * fill));
+  const pick = a => a[Math.floor(rnd() * a.length)], wr = vwAudRng(mdaSeed(perf.key) + 5), [wl, ws] = VWA.ways.waves, tOpen = -60 * HOUSES.cm.calls.open;
+  const mk = (si, o) => ({ seat: si, side: 0, sc: 0.92 + rnd() * 0.15, kid: false, look: rnd() * 2 - 1, v: M.walk[0] + rnd() * (M.walk[1] - M.walk[0]), cols: [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)],
+    dir: rnd() < 0.5 ? -1 : 1, away: M.away[0] + rnd() * (M.away[1] - M.away[0]), w: M.lane[0] + rnd() * (M.lane[1] - M.lane[0]), u1: rnd(), u2: rnd(), u3: rnd(),
+    wav: [2 * Math.PI / (wl[0] + wr() * (wl[1] - wl[0])), wr() * 6.283, 2 * Math.PI / (ws[0] + wr() * (ws[1] - ws[0])), wr() * 6.283, wr() * 2 - 1, wr() * 6.283], seg: [], si: 0, sat: false, ...o });
+  const people = sold.map(si => { const p = mk(si, {}); p.kid = rnd() < kids; if (p.kid) p.sc = MDA_SPEC.kids.sc[0] + rnd() * (MDA_SPEC.kids.sc[1] - MDA_SPEC.kids.sc[0]);
+    const u = rnd(), mb = u < M.arrive.early ? 30 + 5 * rnd() : u < 1 - M.arrive.late ? 6 + 24 * Math.pow(rnd(), 0.85) : 1.5 + 4.5 * rnd(); p.tA = -60 * mb; return p; });
+  // each one's doorway (D), gate (G: D itself on the lobby floor, else the foot of D's stair) and street door (k: the shortest walk)
+  const streets = Object.values(H.hubs).filter(h => h.kind === 'street');
+  const route = (p, D) => {
+    const d = H.hubs[D], G = d.stair || D, best = { k: null, c: Infinity };
+    for (const s of streets) { const L = H.ways[`${s.id}>${G}`]; if (!L) continue; const c = L.len + Math.abs(s.at[0] - p.dir * 40) * 0.6; if (c < best.c) { best.c = c; best.k = s.id; } }   // (the lobby's way, and the pavement from their side)
+    return { D, G, k: best.k, up: d.stair ? H.ways[`${d.stair}>${D}`] : null };
+  };
+  // Broadway's pavement: from p.away along it to the street door's outside, and in through the doors to just inside them
+  const pave = (k, dir, dist, w) => {
+    const h = H.hubs[k], [hx] = h.at, lz = Q.glassZ - Q.setBack + w, pts = [];
+    for (const [lx, lzz, ww] of [[hx + dir * dist, lz, M.ways.out], [hx + dir * 4, lz, M.ways.out], [hx, Q.glassZ - 1.3, 0]]) { const [X, , Z] = cmaW(lx, 0, lzz); pts.push([X, rayDown(X, STREET.top + 2, Z) ?? STREET.top, Z, ww]); }
+    pts.push([...h.w, 0]);   // (in through the doors to the street door's hub, where the lobby's ways begin)
+    return pts;
+  };
+  const walkSeg = (p, a, P, v) => { const b = a + P.len / v; p.seg.push({ a, b, k: 0, P }); return b; };
+  const stand = (p, a, b, x, y, z, yaw) => { if (b > a + 0.05) p.seg.push({ a, b, k: 1, x, y, z, yaw }); };
+  const atEnd = P => vwAudAt(P, P.len, {});
+  const free = { lobby: [], mezzanine: [], balcony: [], gallery: [] }; for (const sp of H.spotsAll) free[sp.level].push(sp);
+  const takeSpot = (level, hub, p) => { const L = free[level]; let bi = -1, bd = Infinity; for (let n = 0; n < Math.min(L.length, 30); n++) { const j = Math.floor(rnd() * L.length), q = L[j]; if (!q.to[hub]) continue; const d = q.to[hub].len * (0.6 + 0.8 * rnd()); if (d < bd) { bd = d; bi = j; } } if (bi < 0) { bi = L.findIndex(q => q.to[hub]); if (bi < 0) return null; } return L.splice(bi, 1)[0]; };
+  // 1. IN: Broadway, the doors (or a wait by the glass for them), the lobby (a share stopping), the gate in turn, the stair, the doorway, the seat
+  const gates = new Map(), outFree = H.spotsOut.slice(), early = [];
+  for (const p of people) {
+    const s = seats[p.seat], R = p.r = route(p, s.door); if (!R.k) { p.skip = true; continue; }
+    const legs = pave(R.k, p.dir, p.away, p.w), L = H.ways[`${R.k}>${R.G}`];
+    const legP = vwAudPath(legs.slice(0, 3)), tDoor = p.tA + legP.len / p.v;   // (to just outside the doors)
+    if (tDoor < tOpen + 1 && outFree.length) {   // THE DOORS SHUT: to a spot by the glass, nearest the door, and wait
+      let bi = 0, bd = Infinity; const hx = H.hubs[R.k].at[0]; outFree.forEach((q, j) => { const d = Math.abs(q.lx - hx) + rnd() * 3; if (d < bd) { bd = d; bi = j; } });
+      const sp = outFree.splice(bi, 1)[0], A = vwAudPath([legs[0], legs[1], [sp.x, sp.y, sp.z, 0]]);
+      const tS = walkSeg(p, p.tA, A, p.v); p.waitOut = { sp, tS }; early.push(p); continue;
+    }
+    p.tIn = walkSeg(p, p.tA, vwAudPath(legs), p.v);
+  }
+  // the early in at the doors' opening, nearest the door first, a door at a time
+  { const byDoor = {}; for (const p of early) (byDoor[p.r.k] = byDoor[p.r.k] || []).push(p);
+    for (const L of Object.values(byDoor)) { const hx = H.hubs[L[0].r.k].at[0]; L.sort((a, b) => Math.abs(a.waitOut.sp.lx - hx) - Math.abs(b.waitOut.sp.lx - hx));
+      L.forEach((p, n) => { const { sp, tS } = p.waitOut, go = Math.max(tS + 2, tOpen + 1 + n * 0.75); stand(p, tS, go, sp.x, sp.y, sp.z, sp.yaw + p.look * 0.4);
+        const h = H.hubs[p.r.k], [ox, , oz] = cmaW(h.at[0], 0, Q.glassZ - 1.3);
+        p.tIn = walkSeg(p, go, vwAudPath([[sp.x, sp.y, sp.z, 0], [ox, rayDown(ox, STREET.top + 2, oz) ?? STREET.top, oz, 0], [...h.w, 0]]), p.v); delete p.waitOut; }); } }
+  const live = people.filter(p => !p.skip);
+  // the lobby: straight to the gate, or a few minutes at a spot first (from the street door's way to it)
+  const ins = [];
+  for (const p of live) {
+    const R = p.r, L = H.ways[`${R.k}>${R.G}`];
+    if (p.u3 < M.linger.share && p.tIn < -60 * M.linger.until - 90) {
+      const sp = takeSpot('lobby', R.G, p);
+      if (sp && sp.to[R.k]) {
+        const A = vwAudPath(vwAudPts(sp.to[R.k]).reverse()), tS = walkSeg(p, p.tIn, A, p.v), go = Math.max(tS + 20, Math.min(tS + M.linger.dur[0] + p.u2 * (M.linger.dur[1] - M.linger.dur[0]), -60 * M.linger.until));
+        stand(p, tS, go, sp.w[0], sp.w[1], sp.w[2], Math.atan2(H.hubs[R.G].w[0] - sp.w[0], H.hubs[R.G].w[2] - sp.w[2]) + (rnd() - 0.5) * 2.0);
+        p.pre = { a: go, P: sp.to[R.G] }; free.lobby.push(sp); ins.push(p); continue;
+      }
+      if (sp) free.lobby.push(sp);
+    }
+    p.pre = { a: p.tIn, P: L }; ins.push(p);
+  }
+  // THE GATES: each takes one every gap s in the order they reach it; a person early for their turn waits a step apart behind the one before
+  const byGate = {}; for (const p of ins) { p.reach = p.pre.a + p.pre.P.len / p.v; (byGate[p.r.G] = byGate[p.r.G] || []).push(p); }
+  for (const L of Object.values(byGate)) {
+    L.sort((a, b) => a.reach - b.reach); let last = -Infinity;
+    L.forEach((p, n) => {
+      p.tG = Math.max(p.reach, tOpen + 2, last + M.gap.gate); last = p.tG;
+      const wait = p.tG - p.reach, P = p.pre.P;
+      if (wait < 0.3) { p.seg.push({ a: p.pre.a, b: p.tG, k: 0, P }); return; }
+      const ahead = L.slice(0, n).filter(q => q.tG > p.reach).length, back = Math.min(P.len, ahead * M.step), at = vwAudAt(P, P.len - back, {}), tQ = p.pre.a + (P.len - back) / p.v, go = p.tG - back / inner;
+      const P1 = vwAudPath(vwAudPts(P).filter((_, i) => P.cum[i] <= P.len - back + 1e-6).concat([[at.x, at.y, at.z, 0]]));
+      p.seg.push({ a: p.pre.a, b: tQ, k: 0, P: P1 }); stand(p, tQ, go, at.x, at.y, at.z, at.yaw);
+      if (back > 0.01) p.seg.push({ a: Math.max(tQ, go), b: p.tG, k: 0, P: vwAudPath([[at.x, at.y, at.z, 0], ...vwAudPts(P).filter((_, i) => P.cum[i] > P.len - back + 1e-6)]) });
+    });
+  }
+  for (const p of ins) {
+    const s = seats[p.seat]; let t = p.tG;
+    if (p.r.up) t = walkSeg(p, t, p.r.up, inner);
+    p.tSeat = walkSeg(p, t, s.way, inner); p.seg[p.seg.length - 1].seat = true;
+    delete p.pre;
+  }
+  const out = (p, s) => vwAudPath(vwAudPts(s.way).reverse());
+  // 2. THE INTERVAL: a share out to the lobby or their landing and back before its end, a doorway at a time each way
+  for (const [i0, i1] of E.intervals) {
+    const outs = [], IM = M.interval;
+    for (const p of live) {
+      if (vwaHash(p.seat * 7 + 3 + Math.round(i0)) > IM.share) continue;
+      const s = seats[p.seat], d = H.hubs[s.door], sp = takeSpot(d.level === 'orchestra' ? 'lobby' : d.level, s.door, p); if (!sp) continue;
+      const IR = out(p, s), B = vwAudPath(vwAudPts(sp.to[s.door]).reverse());
+      outs.push({ p, sp, IR, B, e: i0 + IM.out[0] + p.u1 * (IM.out[1] - IM.out[0]) + IR.len / inner, door: s.door });
+    }
+    const slot = (L, gap, t0_) => { const by = {}; for (const q of L) (by[q.door] = by[q.door] || []).push(q); for (const Ld of Object.values(by)) { Ld.sort((a, b) => a.e - b.e); let last = -Infinity; for (const q of Ld) { q.t = Math.max(q.e, t0_, last + gap); last = q.t; } } };
+    slot(outs, M.gap.out, i0 + 4);
+    const backs = outs.map(q => { q.reach = q.t + q.B.len / q.p.v; const back = i1 - (IM.back[0] + q.p.u2 * (IM.back[1] - IM.back[0])); return { q, door: q.door, e: Math.max(back, q.reach + 20) + q.sp.to[q.door].len / q.p.v }; });
+    slot(backs, M.gap.back, i0 + 60);
+    for (const b of backs) {
+      const q = b.q, p = q.p, s = seats[p.seat], up = q.t - q.IR.len / inner, dep = b.t - q.sp.to[q.door].len / p.v, sit = b.t + s.way.len / inner;
+      if (sit > i1 - M.interval.seated || dep < q.reach) { free[q.sp.level].push(q.sp); continue; }   // (no time: stays in)
+      p.seg.push({ a: up, b: q.t, k: 0, P: q.IR }, { a: q.t, b: q.reach, k: 0, P: q.B });
+      stand(p, q.reach, dep, q.sp.w[0], q.sp.w[1], q.sp.w[2], Math.atan2(H.hubs[q.door].w[0] - q.sp.w[0], H.hubs[q.door].w[2] - q.sp.w[2]) + p.look * 0.8);
+      p.seg.push({ a: dep, b: b.t, k: 0, P: q.sp.to[q.door] }, { a: b.t, b: sit, k: 0, P: s.way, seat: true });
+      free[q.sp.level].push(q.sp);
+    }
+  }
+  // 3. GOING HOME: up when their gate has room, the doorway, the stair down, the lobby, a street door, away along Broadway
+  const homes = [];
+  for (const p of live) {
+    const s = seats[p.seat], R = p.r, IR = out(p, s), dn = R.up ? vwAudPath(vwAudPts(R.up).reverse()) : null;
+    const k = p.u2 < 0.75 ? R.k : route({ dir: -p.dir }, s.door).k || R.k, L = H.ways[`${k}>${R.G}`]; if (!L) continue;
+    const legs = pave(k, p.u2 < 0.75 ? p.dir : -p.dir, p.away, p.w), Out = vwAudPath([...vwAudPts(L).reverse(), ...legs.slice(0, 3).reverse()]);
+    const pre = IR.len + (dn ? dn.len : 0);
+    homes.push({ p, G: R.G, IR, dn, Out, pre, e: E.leave + M.leave.delay + p.u1 * M.leave.spread + pre / inner });
+  }
+  { const by = {}; for (const q of homes) (by[q.G] = by[q.G] || []).push(q);
+    for (const L of Object.values(by)) { L.sort((a, b) => a.e - b.e); let last = -Infinity; for (const q of L) { q.t = Math.max(q.e, E.leave + 2, last + M.gap.out); last = q.t; } } }
+  for (const q of homes) { const p = q.p; let t = q.t - q.pre / inner; p.tUp = t; t = walkSeg(p, t, q.IR, inner); if (q.dn) t = walkSeg(p, t, q.dn, inner); walkSeg(p, t, q.Out, p.v); }
+  // the seated spans between the walks
+  for (const p of live) {
+    p.seg.sort((a, b) => a.a - b.a);
+    const S2 = []; for (let k = 0; k < p.seg.length; k++) { S2.push(p.seg[k]); const nx = p.seg[k + 1]; if (p.seg[k].seat && nx && nx.a > p.seg[k].b) S2.push({ a: p.seg[k].b, b: nx.a, k: 2 }); }
+    p.seg = S2; const last = p.seg[p.seg.length - 1]; if (last && last.seat) p.seg.push({ a: last.b, b: Infinity, k: 2 });
+  }
+  // THE USHERS: one at each doorway in use, at a spot of its floor nearest it; in before the house opens, home after the audience
+  const ushers = [];
+  for (const D of [...new Set(live.map(p => seats[p.seat].door))]) {
+    const d = H.hubs[D], lvl = d.level === 'orchestra' ? 'lobby' : d.level, L = free[lvl]; let bi = -1, bd = Infinity;
+    L.forEach((q, j) => { if (q.to[D] && q.to[D].len < bd) { bd = q.to[D].len; bi = j; } }); if (bi < 0) continue;
+    const sp = L.splice(bi, 1)[0], u = mk(-1, { usher: true, cols: [0x15161a, 0x121316, pick(VWA.skins), pick(VWA.hairs)], v: 1.2 }), R = route(u, D); if (!R.k) continue;
+    const L1 = H.ways[`${R.k}>${R.G}`], legs = pave(R.k, u.dir, u.away, u.w), toD = vwAudPath(vwAudPts(sp.to[D]).reverse());
+    let t = -60 * M.ushers.from - ushers.length * 6; t = walkSeg(u, t, vwAudPath(legs), u.v); t = walkSeg(u, t, L1, u.v); if (R.up) t = walkSeg(u, t, R.up, u.v); t = walkSeg(u, t, toD, u.v);
+    const t1 = E.leave + M.leave.spread + 60 * M.ushers.to + ushers.length * 4; stand(u, t, t1, sp.w[0], sp.w[1], sp.w[2], Math.atan2(d.w[0] - sp.w[0], d.w[2] - sp.w[2]));
+    t = walkSeg(u, t1, sp.to[D], u.v); if (R.up) t = walkSeg(u, t, vwAudPath(vwAudPts(R.up).reverse()), u.v); walkSeg(u, t, vwAudPath([...vwAudPts(L1).reverse(), ...legs.slice(0, 3).reverse()]), u.v);
+    ushers.push(u);
+  }
+  const late = live.filter(p => !(p.tSeat <= -120)).length;
+  return { key: perf.key, perf, E, people: [...live, ...ushers], sold: live.length, ushers: ushers.length, fill, kids, late, spots: { inside: H.spotsAll.length, out: H.spotsOut.length - outFree.length }, ms: performance.now() - t0 };
+}
+// THE DOORS by the evening: the street doors open from the house opening to 5 min after the curtain, and for the going home
+function cmaDoors(H, t, perf, landed) {
+  if (H.practice) return;
+  const E = H.events(perf), inside = (a, b) => t >= a && t < b;
+  const street = inside(-60 * HOUSES.cm.calls.open, 300) || inside(E.leave - 10, E.out);
+  const want = `${+street}`;
+  if (want === H.doorWant && !landed) return;
+  H.doorWant = want;
+  for (const e of DOORS.list) if (/^Carol Morsani street doors/.test(e.name)) e.want = street ? 1 : 0;
+  requestRender();
+}
+// drawn and run with the camera in the hall, its lobby, or on Broadway in front of it
+// (no allocation: the hall's frame by its matrix, as cmhWhere's box)
+function cmaWhere(p) {
+  const [lx, lz] = cmaLocal(p.x, p.z), Q = CMH, y = p.y - Q.at.y;
+  if (Math.abs(lx) < Q.half + 0.3 && lz > Q.glassZ - 0.3 && lz < Q.back + 0.3 && y < Q.top && y > -6) return cmaInHall(lx, lz) ? 'in' : 'foyer';
+  const N = CMA_SPEC.near; return Math.abs(lx) < N.x && lz > N.z[0] && lz < N.z[1] && y < 40 ? 'street' : null;
+}
+function cmaVisible() { return !CMH.missing && !!CMH.at && !!cmaWhere(camera.position); }
+function cmaZone(x, y, z) { const [lx, lz] = cmaLocal(x, z); return lz < CMH.glassZ ? 'out' : cmaInHall(lx, lz) ? 'house' : 'lobby'; }
+function cmaLevel() { const w = cmaWhere(camera.position); return w === 'in' ? 1 : w === 'foyer' ? 0.35 : 0.08; }
+mdaHouse({
+  key: 'cm', name: 'Carol Morsani', short: 'Carol Morsani', where: 'cm', dx: 0, seed: 4401,
+  avail: () => !!cmhBuilt && !CMA.failed && !!CM_TIMING && (CMA.force || !!CM_OPEN),   // (dark: nothing at all, not even a look at the camera)
+  wanted: () => !!mdaPerf(MDA.houses.cm, hsNowMs()),
+  now: () => hsNowMs(), lobbySide: () => false,
+  perfAt(ms) {
+    if (!cmaOpenOn(ms)) return null;
+    const L = hsLine('cm'); if (!L) return null;
+    const gm = urcMin(ms), dow = new Date(ms).getDay();
+    for (const w of hsWindows('cm', dow)) if (gm >= w.C - MDA_SPEC.pre && gm < w.C + L.end / 60 + HOUSES.cm.after) return { C: w.C, P: (gm - w.C) * 60, dow, matinee: w.matinee };
+    return null;
+  },
+  events() { const L = hsLine('cm'), p = Object.fromEntries(L.parts.map(q => [q[0], q])); return { intervals: [[p.interval[1], p.interval[2]]], bows: p.bows[1], leave: L.end + 6, end: L.end, out: L.end + HOUSES.cm.after * 60 }; },
+  fill(perf) { const f = 0.86 + 0.09 * vwaHash(mdaSeed(perf.key) + 41); return perf.matinee ? f + 0.02 : f; },
+  talk(t) { const L = hsLine('cm'); if (t < 0 || t >= L.end) return 1; const a = L.at(t); return a.part === 'interval' ? (t - L.parts[1][1] < 8 ? 0.3 : 1) : 0; },
+  alive(t) {
+    const L = hsLine('cm'), C = MDA_SPEC.clap, out = { clap: 0, stand: 0 }; if (!L || t < 0 || t > L.end + 60) return out;
+    for (const it of L.items) if (it.kind === 'song') { const u = t - (it.P + it.seconds); if (u > -C.song && u < C.after) out.clap = Math.max(out.clap, u < 0 ? Math.min(1, (u + C.song) / 0.6) : 0.8 * (1 - u / C.after)); }
+    const I0 = L.parts[1][1]; if (t >= I0 && t < I0 + 14) out.clap = Math.max(out.clap, Math.min(1, (t - I0) / 1.0) * Math.min(1, (I0 + 14 - t) / 6));   // (the act's end)
+    const B0 = L.parts[3][1] + 4, B1 = L.end + 6;   // the curtain call (its 'bows' item): on their feet, clapping, until they turn to go
+    if (t >= B0) { const v = Math.min(1, (t - B0) / C.rise) * Math.min(1, Math.max(0, B1 + C.tail - t) / C.fade); out.clap = Math.max(out.clap, v); out.stand = v; }
+    return out;
+  },
+  look() { return cmaW(0, 1.6, 3.5); },
+  samplePerf() { const d = new Date(hsNowMs()); d.setHours(19, 30, 0, 0); const f = CMA.force; CMA.force = true; try { return mdaPerf(MDA.houses.cm, d.getTime() - 20 * 60000); } finally { CMA.force = f; } },
+  sampleTimes(E) { return [['−34 min', -2040], ['−25 min', -1500], ['−15 min', -900], ['−5 min', -300], ['−2 min', -120], ['the interval, 2 min', E.intervals[0][0] + 120], ['the interval, 9 min', E.intervals[0][0] + 540], ['the bows', E.bows + 20], ['going home, 1 min', E.leave + 60], ['going home, 4 min', E.leave + 240], ['10 min after', E.end + 600]]; },
+  // THE MIDTOWN AUDIENCES' hooks: this house's own build, plan, doors, sight, zones, light, sound and check
+  step: cmaStep, planFor: cmaPlan, doorsBy: cmaDoors, visible: cmaVisible, zoneOf: cmaZone, seatLevel: () => 1, level: cmaLevel, check: H => cmaCheck(H),
+});
+// the header's "Carol Morsani: audience": the dark hall's audience on demand (tonight's, on the timetable)
+function cmaForce(on) { CMA.force = on === undefined ? !CMA.force : !!on; const H = MDA.houses.cm; if (H) { H.doorWant = null; if (!CMA.force && H.plan && !cmaOpenOn(hsNowMs())) { mdaUnseat(H, H.plan); H.plan = null; } } cmaUI(); requestRender(); return H ? mdaState(H) : null; }
+function cmaUI() {
+  let b = document.getElementById('cma-aud');
+  if (!b) {
+    if (!cmhBuilt) return;
+    const after = document.getElementById('mda-clear') || document.getElementById('vw-aud-speed') || document.getElementById('vw-audience'); if (!after) return;
+    b = document.createElement('button'); b.id = 'cma-aud'; b.type = 'button'; b.textContent = 'Carol Morsani: audience';
+    b.addEventListener('click', () => cmaForce());
+    after.after(b);
+  }
+  const open = !!CM_OPEN && cmaOpenOn(hsNowMs()) && !CMA.force;
+  b.setAttribute('aria-pressed', String(CMA.force || open));
+  b.title = CMA.force ? 'Carol Morsani Hall\'s audience runs on its timetable (Beetlejuice, 19:30; 14:00 Saturday and Sunday) though the hall has not opened. Click to make it dark again'
+    : open ? `Beetlejuice is playing at Carol Morsani Hall (since ${CM_OPEN}): its audience comes by the clock` : `Carol Morsani Hall is dark until its opening night (CM_OPEN). Click to run tonight's audience on its timetable anyway`;
+}
+{ const lxPanelTickCMA = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickCMA(dt); try { if (!document.getElementById('cma-aud')) cmaUI(); } catch (e) { /* the header not there yet */ } return a; }; }
+// ---- THE CHECK (a Promise): the seats, every way against the walk's own collision, a performance by the clock, the landing, the dark
+async function cmaCheck(H) {
+  const t0 = performance.now(), fails = [], notes = [], line = (ok, s) => { if (!ok) fails.push(s); notes.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  if (!cmhBuilt) return { pass: true, none: true, summary: 'carol morsani audience: the hall is not on this page' };
+  // 0. the dark default: no opening date, not forced → no performance today, the timetable dark, nobody planned
+  { const f = CMA.force; CMA.force = false;
+    try { const ms = hsNowMs(), a = hsAt('cm', ms), dark = !CM_OPEN ? !H.perfAt(ms) && a.phase === 'dark' && !hsMoments('cm', ms).length : true;
+      line(dark, CM_OPEN ? `opening night ${CM_OPEN}: today ${urcDate(ms)} ${cmaOpenOn(ms) ? 'plays' : 'is dark'}` : `dark by default (CM_OPEN null): no performance today (${a.day} ${a.clock}), the timetable says '${a.phase}', no moments in the Skip to box — nobody comes`);
+    } finally { CMA.force = f; } }
+  await cmaLoad();
+  if (!CMA.data) return { pass: false, fails: ['not loaded'], summary: `carol morsani audience: FAIL — ${CMA_SPEC.url} not loaded (${CMA.failed})` };
+  mdaBuildNow(H);
+  if (col.stale) buildCollider();
+  const S = H.seats, D = CMA.data;
+  // 1. THE SEATS: on their chairs (the cushion over the table's floor; the gap in front on the floor at that floor), sold only with a way
+  const lv = {}, unsold = { ...Object.fromEntries(Object.entries(D.unsold).map(([k, v]) => [k, v.length])) };
+  let onChair = 0, legOk = 0, close = 0;
+  const Tb = CMH.root.userData.seats;
+  for (const s of S) {
+    const o = 9 * s.i, top = rayDown(s.x, s.y + 0.9, s.z);   // (the file's chair block: its top a metre over the floor)
+    if (top !== null && top > s.y + 0.3 && top < s.y + 0.75 && Math.abs(s.y - CMA_SPEC.sit - (Tb[o + 1] + CMH.at.y)) < 1e-3) onChair++;
+    if (s.way) { lv[s.level] = (lv[s.level] || 0) + 1; const e = vwAudAt(s.way, s.way.len, {}), f = rayDown(e.x, e.y + 0.4, e.z); if (f !== null && Math.abs(f - (Tb[o + 1] + CMH.at.y)) < 0.13) legOk++; }
+  }
+  const grid = new Map(); for (const s of S) { const k = `${Math.floor(s.x / 0.5)},${Math.floor(s.z / 0.5)}`; (grid.get(k) || grid.set(k, []).get(k)).push(s); }
+  for (const s of S) { const gx = Math.floor(s.x / 0.5), gz = Math.floor(s.z / 0.5); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of grid.get(`${gx + a},${gz + b}`) || []) if (q.i > s.i && Math.hypot(q.x - s.x, q.z - s.z) < 0.4 && Math.abs(q.y - s.y) < 0.5) close++; }
+  line(onChair >= S.length * 0.99 && legOk === H.reach.length && !close, `${S.length} seats: ${onChair} sat on their chairs (the file's block under each, the body ${CMA_SPEC.sit} m over its floor), ${close} pairs nearer than 0.4 m; ${H.reach.length} with a way in, by level ${Object.entries(lv).map(([k, v]) => `${k} ${v}`).join(', ')} — each way ending on the floor in front of its seat (${legOk}); not sold: ${unsold.noWay} with no way, ${unsold.view} not seeing the stage, ${unsold.legroom} with no floor in front, ${S.length - H.reach.length - unsold.noWay - unsold.view - unsold.legroom} held`);
+  // 2. THE WAYS: every seat's, every lobby way, every spot's, and a quarter of a performance's — straight runs at a knee, the waist and the
+  //    chest, the street doors open as people pass them; the floor under every point
+  const keep = DOORS.list.map(e => [e, e.u, e.want, e.angle]);
+  const snap = (e, u) => { e.u = e.want = u; e.angle = u * u * (3 - 2 * u) * DOORS.swing; for (const l of e.leaves) { l.rotation.y = -l.userData.s * e.angle; l.updateMatrixWorld(true); } };
+  for (const e of DOORS.list) if (/^Carol Morsani street doors/.test(e.name)) snap(e, 1);
+  let segs = 0, cross = 0, off = 0, worst = 0; const bad = [];
+  const test = (name, P) => {
+    for (let i = 1; i < P.n; i++) {
+      const ax = P.p[i * 3 - 3], ay = P.p[i * 3 - 2], az = P.p[i * 3 - 1], bx = P.p[i * 3], by = P.p[i * 3 + 1], bz = P.p[i * 3 + 2], L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue;
+      segs++; const y = Math.max(ay, by);
+      if ([0.5, 0.9, 1.3].some(hh => rayH(ax, y + hh, az, (bx - ax) / L, (bz - az) / L, L) < L)) { cross++; if (bad.length < 6) bad.push(`${name} (${ax.toFixed(2)}, ${ay.toFixed(2)}, ${az.toFixed(2)})→(${bx.toFixed(2)}, ${bz.toFixed(2)})`); }
+      for (let k = 1; k <= Math.max(1, Math.ceil(L / 0.25)); k++) { const u = k / Math.max(1, Math.ceil(L / 0.25)), x = ax + (bx - ax) * u, z = az + (bz - az) * u, yy = ay + (by - ay) * u, f = rayDown(x, yy + 0.4, z), d = f === null ? 9 : Math.abs(f - yy); worst = Math.max(worst, Math.min(d, 9)); if (d > 0.25) off++; }
+    }
+  };
+  for (const s of S) if (s.way) test(`seat ${s.i} (${s.level})`, s.way);
+  for (const [k, P] of Object.entries(H.ways)) test(k, P);
+  for (const sp of H.spotsAll) for (const [k, P] of Object.entries(sp.to)) test(`${sp.id}>${k}`, P);
+  const perf = mdaPerf(H, H.now()) || H.samplePerf(), plan = cmaPlan(H, perf);
+  for (const p of plan.people.filter((_, i) => i % 4 === 0)) for (const g of p.seg) if (g.k === 0 && !(p.seat >= 0 && g.P === S[p.seat].way)) test(p.usher ? 'an usher' : `${p.seat}'s way`, g.P);
+  line(!cross && !off, `every way walked: ${segs} straight runs (every seat's way in, the lobby's, the stairs', the spots', and a quarter of a performance's on Broadway) tested at 0.5, 0.9 and 1.3 m over the floor: ${cross} through something solid${bad.length ? ' (' + bad.join('; ') + ')' : ''}; the floor under them every 0.25 m within ${(worst * 1000).toFixed(0)} mm (${off} over 0.25 m)`);
+  // 3. A PERFORMANCE: nobody twice in a seat; the house by the clock; people on their feet clear of walls and of one another
+  const seatsSold = new Set(plan.people.filter(p => !p.usher).map(p => p.seat));
+  line(seatsSold.size === plan.sold, `${plan.sold} sold of ${S.length} (${(plan.fill * 100).toFixed(1)} %, ${plan.people.filter(p => p.kid).length} children's heights), no seat sold twice; ${plan.ushers} ushers; ${plan.late} not seated two minutes before the curtain; planned in ${plan.ms.toFixed(0)} ms`);
+  const E = H.events(perf), T = H.sampleTimes(E), rows = [];
+  let inWall = 0, pairs = 0, stood = 0, wallAt = ''; const pairAt = [];
+  for (const [label, t] of T) {
+    const c = mdaCounts(H, plan, t), pts = [];
+    for (const p of plan.people) { const g = mdaWhere(p, t); if (!g || g.k === 2) continue; let x, y, z; if (g.k === 1) { x = g.x; y = g.y; z = g.z; } else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, vwAudLat(p, s), MDA_O); x = MDA_O.x; y = MDA_O.y; z = MDA_O.z; } pts.push([x, y, z, p, g.k]); }
+    stood += pts.length;
+    for (const [x, y, z] of pts) { const f = rayDown(x, y + 0.4, z); let w = f === null || Math.abs(f - y) > 0.25; for (const hh of [1.0, 1.5]) for (let a = 0; a < 8 && !w; a++) if (rayH(x, y + hh, z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.1) < 0.1) w = true; if (w) { inWall++; if (!wallAt) wallAt = ` (${label} at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`; } }
+    const cell = new Map(); for (const q of pts) { const k = `${Math.floor(q[0] / 0.2)},${Math.floor(q[2] / 0.2)}`; (cell.get(k) || cell.set(k, []).get(k)).push(q); }
+    for (const q of pts) { const gx = Math.floor(q[0] / 0.2), gz = Math.floor(q[2] / 0.2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const r of cell.get(`${gx + a},${gz + b}`) || []) if (r !== q && r[3].seat + (r[3].usher ? 1e5 : 0) > q[3].seat + (q[3].usher ? 1e5 : 0) && Math.hypot(q[0] - r[0], q[2] - r[2]) < 0.2 && Math.abs(q[1] - r[1]) < 0.5) { pairs++; if (pairAt.length < 4) pairAt.push(`${label} at (${q[0].toFixed(2)}, ${q[1].toFixed(2)}, ${q[2].toFixed(2)}): ${q[4] === 1 ? 'standing' : 'walking'} and ${r[4] === 1 ? 'standing' : 'walking'}`); } }
+    rows.push(`${label}: seated ${c.seated}, in the house ${c.house}, the lobby ${c.lobby}, outside ${c.out}, not yet ${c.notYet}, gone ${c.gone}`);
+  }
+  keep.forEach(([e, u, w, a]) => { e.u = u; e.want = w; e.angle = a; for (const l of e.leaves) { l.rotation.y = -l.userData.s * a; l.updateMatrixWorld(true); } });
+  line(!inWall, `${stood} people on their feet at ${T.length} moments: ${inWall} inside a wall or off the floor (0.1 m round at 1.0 and 1.5 m)${wallAt}`);
+  line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them${pairAt.length ? ' (' + pairAt.join('; ') + ')' : ''}`);
+  const seat2 = mdaCounts(H, plan, -120), cur = mdaCounts(H, plan, 0), gone = mdaCounts(H, plan, E.out - 1);
+  line(seat2.seated >= plan.sold * 0.97 && cur.seated >= plan.sold * 0.995 && gone.seated + gone.house + gone.lobby + gone.out === 0, `two minutes before the curtain ${seat2.seated} / ${plan.sold} seated, at the curtain ${cur.seated}; at the house lights out ${gone.seated + gone.house + gone.lobby + gone.out} left in the hall, its lobby or on Broadway`);
+  // 4. BY THE CLOCK: a landing equals playing up to it (a minute at 30 frames a second, the bodies posed)
+  const keepPlan = H.plan, lab = T[3][0], tL = T[3][1];
+  mdaUnseat(H, keepPlan); H.plan = plan; mdaUnseat(H, plan);
+  for (let t = tL - 60; t <= tL + 1e-6; t += 1 / 30) mdaPose(H, t);
+  const played = mdaCounts(H, plan, tL), seatsA = plan.people.filter(p => p.sat).map(p => p.seat).join(), standA = H.standing;
+  mdaUnseat(H, plan); mdaPose(H, tL);
+  const landed = mdaCounts(H, plan, tL), seatsB = plan.people.filter(p => p.sat).map(p => p.seat).join(), standB = H.standing;
+  line(JSON.stringify(played) === JSON.stringify(landed) && seatsA === seatsB && standA === standB, `played a minute (30 frames a second) up to ${lab} and landed there: the same — ${landed.seated} seated (the same seats), ${standB} on their feet (${landed.house} in the hall, ${landed.lobby} in the lobby, ${landed.out} outside)`);
+  mdaUnseat(H, plan); H.plan = keepPlan; H.t = null;
+  // 5. THE TIMETABLE: the evening's length is the show file's
+  const L = hsLine('cm');
+  line(!!L && Math.abs(L.end - (CM_TIMING.acts[0].seconds + CM_TIMING.interval + CM_TIMING.acts[1].seconds)) < 1e-6 && HOUSES.cm.curtain === 19 * 60 + 30 && HOUSES.cm.matinee === 14 * 60, `the timetable: ${HOUSES.cm.show} at ${urcClock(HOUSES.cm.curtain)} (and ${urcClock(HOUSES.cm.matinee)} on Saturday and Sunday), ${(L.end / 60).toFixed(2)} min from the curtain (act one ${(CM_TIMING.acts[0].seconds / 60).toFixed(2)}, the interval ${CM_TIMING.interval / 60}, act two ${(CM_TIMING.acts[1].seconds / 60).toFixed(2)}), the house open ${HOUSES.cm.calls.open} min before`);
+  const s = `carol morsani audience: ${fails.length ? 'FAIL' : 'PASS'} — ` + notes.join(' · ') + ` (${Math.round(performance.now() - t0)} ms)`;
+  (fails.length ? console.warn : console.info)(s);
+  return { pass: !fails.length, fails, notes, counts: rows, summary: s };
+}
+CMH_API.audience = Object.assign(mdaApi('cm'), {
+  force: on => cmaForce(on), get data() { return CMA.data; }, get open() { return CM_OPEN; },
+  check: () => MDA.houses.cm ? cmaCheck(MDA.houses.cm) : null,
+});
 
 /* ---------------------------------------------------------------- THE STREET
    Jack (2026-10-25): "i want to make it so you can walk outside the theaters and it is like you are on broadway and there
