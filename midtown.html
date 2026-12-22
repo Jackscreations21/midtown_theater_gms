@@ -17,6 +17,10 @@
   by itself — its Skip to rows "Dark tonight · Opens …" and "Preview a show night" (that house open for this tab's session); on
   the opening day the evening only, then every day as the timetable. Manual Play still runs a dark house's show. ?openings=0:
   the dates off (every house every day); fixed ?production= pages have them off too (?openings=1 on). MIDTOWN.houses.opening.
+  THE DOORS AT THE HALF (2026-12-21; DOORS_OPEN = 30, beside it): every house's public doors open 30 minutes before its curtain;
+  before that its early audience lines up outside — the Van Wezel's at its own doors (from 45 before), house 1's and Theatre 2's
+  on Broadway along the Midtown front (THE QUEUE in THE MIDTOWN AUDIENCES: two files, arriving from an hour before, filing in
+  from the half, one every 1.4 s).
   HOUSE 1'S EVENING (2026-12-21; banner HOUSE 1'S EVENING, MIDTOWN.house1): on 'hamilton-h1' Hamilton runs on the game's
   clock — curtain 20:00, and 14:30 on Saturday and Sunday; the house open 30 min before; held at places for his GO when he is in
   house 1 at the curtain, else where the clock says; a timed 15-minute interval; dark with the ghost light after — and is heard
@@ -25572,7 +25576,7 @@ function undDayMap(gn, dow) {
   const list = undPerfListNow(dow), endM = undShowEndM(); let pi = 0;
   while (pi < list.length - 1 && gn >= undHandoff(list, pi)) pi++;
   const C = list[pi], o = { pi, C, n: list.length, phase: 'dark', mb: null, am: null };
-  if (gn < C) { o.mb = Math.min(pi > 0 ? 1440 : UND_DAY.max, C - gn); o.phase = C - gn > 180 ? (pi > 0 ? 'between' : 'dark') : C - gn > 30 ? 'crew' : 'house'; }
+  if (gn < C) { o.mb = Math.min(pi > 0 ? 1440 : UND_DAY.max, C - gn); o.phase = C - gn > 180 ? (pi > 0 ? 'between' : 'dark') : C - gn > DOORS_OPEN ? 'crew' : 'house'; }
   else if (gn < C + endM) o.phase = 'show';
   else { o.am = Math.min(UND_NIGHT.end, gn - C - endM); o.phase = gn - C - endM < UND_NIGHT.end ? 'after' : 'dark'; }
   return o;
@@ -25678,7 +25682,7 @@ function undDayMomentsAt(c, kind = 'one') {
   const lights = Number.isFinite(UDAY.houseOn) ? c + (UDAY.houseOn - 3 - UND_LIGHTS.skipLead) / 60 : c - 178.8;   // (2026-12-21: a few seconds before he reaches the board — houseOn is his arrival + 3 s at the faders; at his walk's start the Skip left 20 s of a dark hall)
   const pre = kind === 'one' || kind === 'mat' ? [['Crew call', c - 180], ['House lights on', lights], ['Stage reset', c - UND_RESET.from], ['Lighting check', c - UND_DAYLX.checks[0].from + 0.3], ['Cast arrive', c - 90], ['Sound check', c - UND_DAYSND.band[0] + 0.2]]
     : [['Stage reset', c - UND_RESET.from], ['Dimmer check', c - UND_DAYLX.checks[2].from + 0.3]];   // (a later show of the day: they are in; the stage reset between the shows, the short check)
-  const out = [...pre, ['Half-hour / house opens', c - 30], ['Places', c - 5],
+  const out = [...pre, ['Half-hour / house opens', c - DOORS_OPEN], ['Places', c - 5],
     ['Curtain up', e(0.5)], ['Intermission', e(10 + L.a1 + 20)], ['Act Two', e(10 + L.a1 + L.int + 11)], ['Bows', e(undDayItemE('und-spoken-act2-scene6', 23.5))],
     ...(U.enc ? [['Encore', e(undDayItemE('und-spoken-act2-scene6', U.len + U.wiz + 1.5))]] : []), ...(U.on ? [['Going home', e(undDayItemE('und-spoken-act2-scene6', U.len + U.home + 0.5))]] : []),   // (THE CLOSING SONGS)
     ['Audience out', e(L.end) + 1]];
@@ -26184,7 +26188,7 @@ const UND_DAYLX = { work: 0.42, preshow: 35, checks: [
   { from: 90, to: 84, kind: 'dimmer', step: 0.9, level: 0.7, who: 'lx-board' }] };        // "Dimmer check with the board operator"
 const UND_DAYSND = { line: [155, 151], band: [60, 54], bandFile: 'und-03', bandFrom: 8, gain: 0.16, noise: 0.05, speakers: 6 };
 const UND_PLAYS_DAY = Object.assign({}, typeof UND_PLAYS !== 'undefined' ? UND_PLAYS : {}, { dot: 'guitar', tiny: 'clap' });   // (the drummer's move wants a throne: none in the day, so she keeps time with her sticks)
-const UND_HOUSE_DAY = { lineUp: 45, ushers: 40, street: 30, shut: 3 };
+const UND_HOUSE_DAY = { lineUp: 45, ushers: 40, get street() { return DOORS_OPEN; }, shut: 3 };   // (minutes before the curtain: the line-up starts; the ushers open the stalls doors; the street doors — THE DOORS AT THE HALF, DOORS_OPEN; shut)
 const UND_NIGHT = { end: 36, stop: 12, work: 14, ghost: 30, up: 0.4, reset: [13, 28], shut: 22 };   // minutes after: the end of the night's clock, the board closes the show, the working light, the ghost light (about), the house up over; the reset (the interval's changeover run backwards: Act Two's stage back to Act One's for tomorrow)
 const UDSC = { band: false, el: null, ctx: null, noise: null, ng: null, on: '', want: 0 };
 const UDLX = { touched: new Set(), key: '' };
@@ -33714,7 +33718,14 @@ const HOUSES_TIMING = {"h1":{"source":"assets/archive/hamilton/hamilton-show.jso
    - ?openings=0 turns the dates off (every house plays every day, as before them); a fixed test page (?production=…) has them off
      too, so its checks keep their meaning; ?openings=1 forces them on there.
    - The checks of a dark house's evening, day and audience say "dark: opens …" and test what they can with the dates off (opCheck). */
+/* ---- THE DOORS AT THE HALF (2026-12-21; Jack: "make it so doors open 30 minutes beofer show time and people line up befor that"):
+   every house's public doors — the street doors and the house doors — open DOORS_OPEN minutes before its curtain, evenings and
+   matinees alike: the Van Wezel's (UND_HOUSE_DAY.street; its line-up from 45 before, its stalls doors from 40), house 1's and
+   Theatre 2's (MDA_SPEC.open / streetOpen; THE QUEUE: the early ones line up on Broadway outside their own street doors),
+   the timetable's "House opens" (HOUSES.*.calls.open, T2_DAY.open), the Van Wezel's day and its Skip to moment. */
+const DOORS_OPEN = 30;
 const OPENINGS = {
+
   vw: '2026-12-22',   // The Understudy at the Van Wezel: Tuesday 22 December 2026, its 19:30 evening the first
   h1: '2027-01-01',   // Hamilton in house 1: Friday 1 January 2027, its 20:00 evening the first
   t2: null,           // The Heist at Pemberton's in Theatre 2: opening to be announced — its date here ('YYYY-MM-DD') opens it
@@ -33763,9 +33774,9 @@ function opCheck(h, fn) {
 }
 const HOUSES = {
   vw: { name: 'Van Wezel', short: 'Van Wezel', get show() { return PRODUCTIONS.understudy.name; }, curtain: 19 * 60 + 30, matinee: 14 * 60, matineeDays: [0, 6], liveMatinee: true,   // (J3: the live day runs the matinee: THE WEEKEND MATINEE)
-    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 36, ghost: 30 },
+    calls: { crew: 180, cast: 90, open: DOORS_OPEN, places: 5 }, after: 36, ghost: 30 },
   h1: { name: 'house 1', short: 'House 1', get show() { return PRODUCTIONS.hamilton.name; }, curtain: 20 * 60, matinee: 14 * 60 + 30, matineeDays: [0, 6], liveMatinee: true,
-    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 15 },
+    calls: { crew: 180, cast: 90, open: DOORS_OPEN, places: 5 }, after: 15 },
   t2: { name: 'Theatre 2', short: 'Theatre 2', get show() { return THEATRE2 ? THEATRE2.name : null; }, get curtain() { return T2_DAY.curtain; }, get matinee() { return T2_DAY.matinee; },
     get matineeDays() { return T2_DAY.matineeDays; }, liveMatinee: true, get calls() { return { crew: null, cast: null, open: T2_DAY.open, places: null }; }, get after() { return T2_DAY.after; } },
 };
@@ -35242,14 +35253,15 @@ function h1DayCheck(opts = {}) {
 const H1_SEATS = [[-0.5,1.77,[-2.11,-13.43,2.33,-1.68,-13.43,2.34,-1.23,-13.43,2.34,-0.79,-13.43,2.34,-0.36,-13.43,2.34,0.09,-13.43,2.35,0.53,-13.43,2.35,0.98,-13.43,2.35,1.43,-13.43,2.35,1.86,-13.4,2.35,2.31,-13.4,2.34]],[22.6,1.81,[-8.07,-12.2,2.36,-7.64,-12.38,2.36,-7.2,-12.57,2.37,-6.75,-12.76,2.38,-6.31,-12.95,2.39,-5.9,-13.09,2.38]],[-0.3,1.53,[-2.08,-12.62,2.04,-1.65,-12.62,2.05,-1.21,-12.62,2.05,-0.76,-12.62,2.05,-0.31,-12.62,2.05,0.12,-12.62,2.06,0.56,-12.62,2.06,1.01,-12.62,2.06,1.44,-12.59,2.06,1.89,-12.59,2.06,2.34,-12.59,2.05]],[-22.3,1.81,[6.21,-12.96,2.38,6.63,-12.79,2.37,7.08,-12.61,2.38,7.52,-12.43,2.38,7.97,-12.25,2.38,8.37,-12.06,2.35]],[-0.2,1.31,[-2.05,-11.81,1.8,-1.63,-11.84,1.82,-1.18,-11.84,1.82,-0.74,-11.81,1.82,-0.29,-11.81,1.82,0.14,-11.81,1.82,0.59,-11.81,1.82,1.02,-11.81,1.82,1.48,-11.81,1.82,1.91,-11.81,1.83,2.36,-11.81,1.82]],[23.2,1.54,[-8.25,-11.07,2.07,-7.82,-11.24,2.06,-7.43,-11.41,2.07,-7.02,-11.59,2.08,-6.61,-11.77,2.08,-6.2,-11.95,2.08,-5.82,-12.09,2.09]],[-21.6,1.54,[6.15,-12.07,2.13,6.58,-11.89,2.11,7.0,-11.72,2.1,7.39,-11.57,2.1,7.81,-11.41,2.1,8.24,-11.24,2.09,8.66,-11.06,2.09]],[-0.2,1.08,[-2.04,-11.0,1.58,-1.6,-11.03,1.59,-1.17,-11.0,1.59,-0.73,-11.0,1.59,-0.28,-11.0,1.59,0.15,-11.0,1.6,0.6,-11.0,1.6,1.04,-11.0,1.6,1.49,-11.0,1.6,1.94,-11.0,1.6,2.39,-10.98,1.59]],[23.6,1.31,[-7.85,-10.12,1.31,-7.55,-10.54,1.82,-7.14,-10.71,1.82,-6.74,-10.89,1.82,-6.35,-11.06,1.83,-5.94,-11.24,1.83,-5.56,-11.38,1.84]],[-21.7,1.31,[5.85,-11.34,1.85,6.26,-11.17,1.83,6.67,-11.01,1.82,7.08,-10.85,1.82,7.51,-10.68,1.81,7.92,-10.52,1.81,8.29,-10.36,1.81]],[23.7,1.07,[-6.99,-9.9,1.6,-6.6,-10.08,1.6,-6.18,-10.27,1.61,-5.77,-10.45,1.62,-5.37,-10.61,1.61]],[-0.4,0.83,[-1.96,-10.19,1.35,-1.47,-10.22,1.36,-1.0,-10.22,1.36,-0.55,-10.22,1.36,-0.09,-10.22,1.37,0.38,-10.22,1.37,0.84,-10.22,1.37,1.31,-10.22,1.37,1.76,-10.19,1.37,2.22,-10.16,1.37]],[-21.9,1.07,[5.63,-10.55,1.6,6.03,-10.4,1.59,6.45,-10.24,1.6,6.87,-10.07,1.59,7.25,-9.9,1.58]],[24.3,0.83,[-6.41,-9.18,1.33,-5.98,-9.38,1.32,-5.57,-9.56,1.33,-5.15,-9.75,1.34]],[-21.0,0.81,[5.45,-9.66,1.35,5.88,-9.54,1.34,6.32,-9.34,1.34,6.73,-9.21,1.34]],[-0.1,0.85,[-2.48,-9.17,1.26,-2.08,-9.17,1.26,-1.65,-9.17,1.26,-1.2,-9.17,1.26,-0.74,-9.17,1.26,-0.29,-9.17,1.26,0.15,-9.17,1.27,0.6,-9.17,1.27,1.05,-9.17,1.27,1.5,-9.17,1.27,1.96,-9.17,1.27,2.4,-9.17,1.27,2.85,-9.17,1.26]],[0.0,0.65,[-2.41,-8.35,1.18]],[0.0,0.68,[2.33,-8.31,1.21,2.78,-8.31,1.2]],[24.3,0.75,[-8.36,-7.3,1.26,-7.94,-7.51,1.27,-7.56,-7.68,1.27,-7.15,-7.87,1.28,-6.74,-8.06,1.27,-6.33,-8.24,1.28,-5.92,-8.43,1.28,-5.51,-8.61,1.27,-5.1,-8.79,1.28,-4.69,-8.98,1.28,-4.28,-9.13,1.28]],[-23.0,0.73,[4.62,-9.06,1.31,5.05,-8.89,1.32,5.47,-8.71,1.31,5.88,-8.55,1.3,6.3,-8.37,1.28,6.68,-8.2,1.28,7.1,-8.03,1.27,7.53,-7.85,1.26,7.93,-7.68,1.25,8.34,-7.5,1.24,8.73,-7.31,1.23]],[0.0,0.56,[-2.33,-7.5,1.1]],[0.0,0.58,[2.27,-7.55,1.14,2.72,-7.5,1.08]],[23.5,0.64,[-8.48,-6.38,1.18,-8.07,-6.58,1.19,-7.65,-6.76,1.19,-7.23,-6.95,1.19,-6.77,-7.14,1.19,-6.37,-7.35,1.19,-5.96,-7.53,1.19,-5.51,-7.7,1.19,-5.09,-7.87,1.19,-4.65,-8.06,1.19,-4.25,-8.21,1.19]],[-23.8,0.63,[4.56,-8.21,1.23,4.98,-8.05,1.23,5.4,-7.86,1.22,5.83,-7.68,1.21,6.24,-7.5,1.2,6.68,-7.3,1.19,7.12,-7.11,1.17,7.53,-6.93,1.16,7.97,-6.73,1.16,8.38,-6.56,1.15,8.77,-6.36,1.13]],[0.3,0.47,[-2.26,-6.71,1.01,-1.82,-6.74,1.02,-1.38,-6.74,1.02,-0.94,-6.74,1.02,-0.49,-6.74,1.02,-0.06,-6.74,1.03,0.4,-6.74,1.03,0.83,-6.74,1.03,1.28,-6.74,1.03,1.73,-6.74,1.03,2.17,-6.74,1.03,2.65,-6.74,1.02]],[23.4,0.55,[-8.34,-5.57,1.03,-7.93,-5.77,1.05,-7.5,-5.96,1.06,-7.09,-6.13,1.06,-6.65,-6.33,1.06,-6.22,-6.54,1.07,-5.81,-6.72,1.08,-5.36,-6.88,1.08,-4.95,-7.06,1.08,-4.5,-7.25,1.09,-4.09,-7.4,1.09]],[-23.9,0.53,[4.47,-7.32,1.09,4.89,-7.16,1.1,5.3,-6.97,1.09,5.74,-6.78,1.08,6.18,-6.58,1.08,6.59,-6.4,1.07,7.03,-6.21,1.06,7.44,-6.02,1.05,7.88,-5.83,1.05,8.29,-5.65,1.04,8.68,-5.45,1.03]],[0.3,0.38,[-2.25,-5.9,0.87,-1.79,-5.93,0.88,-1.36,-5.93,0.88,-0.91,-5.93,0.89,-0.47,-5.93,0.89,-0.03,-5.93,0.89,0.41,-5.93,0.89,0.86,-5.93,0.89,1.29,-5.93,0.9,1.75,-5.93,0.9,2.17,-5.93,0.9,2.58,-5.92,0.89]],[23.4,0.44,[-8.28,-4.71,0.91,-7.89,-4.91,0.93,-7.45,-5.1,0.93,-7.04,-5.28,0.94,-6.6,-5.47,0.94,-6.16,-5.66,0.95,-5.74,-5.84,0.95,-5.3,-6.03,0.95,-4.89,-6.21,0.96,-4.46,-6.42,0.96,-4.04,-6.55,0.97]],[-23.8,0.44,[4.33,-6.51,0.99,4.77,-6.35,1.0,5.19,-6.16,1.0,5.62,-5.97,0.98,6.03,-5.79,0.98,6.47,-5.59,0.97,6.88,-5.41,0.97,7.32,-5.22,0.96,7.76,-5.02,0.95,8.17,-4.84,0.94,8.56,-4.64,0.93]],[-0.3,0.29,[-2.14,-5.12,0.8,-1.69,-5.15,0.81,-1.24,-5.15,0.81,-0.78,-5.15,0.82,-0.31,-5.15,0.82,0.15,-5.15,0.82,0.62,-5.12,0.82,1.07,-5.12,0.82,1.53,-5.12,0.82,2.0,-5.12,0.82,2.48,-5.12,0.82]],[23.4,0.36,[-7.38,-4.25,0.84,-6.94,-4.42,0.85,-6.5,-4.61,0.85,-6.09,-4.79,0.86,-5.65,-4.98,0.86,-5.21,-5.17,0.87,-4.77,-5.36,0.87,-4.35,-5.54,0.88,-3.96,-5.72,0.88]],[-22.8,0.36,[4.23,-5.73,0.9,4.65,-5.54,0.89,5.1,-5.35,0.88,5.54,-5.17,0.88,5.95,-4.99,0.87,6.4,-4.8,0.86,6.84,-4.62,0.85,7.26,-4.47,0.85,7.66,-4.28,0.84]],[22.7,0.28,[-6.05,-3.97,0.79,-5.62,-4.15,0.78,-5.18,-4.33,0.79,-4.74,-4.51,0.8,-4.29,-4.7,0.8,-3.87,-4.89,0.8]],[-21.9,0.27,[4.17,-4.87,0.81,4.62,-4.7,0.79,5.06,-4.51,0.78,5.47,-4.34,0.78,5.92,-4.16,0.78,6.35,-4.0,0.76]],[-0.2,0.2,[-2.08,-4.33,0.71,-1.6,-4.34,0.72,-1.17,-4.34,0.72,-0.71,-4.34,0.72,-0.28,-4.34,0.72,0.17,-4.34,0.72,0.6,-4.34,0.73,1.05,-4.34,0.73,1.49,-4.31,0.72,1.94,-4.31,0.73]],[0.0,0.19,[2.44,-4.31,0.72]],[23.0,0.19,[-5.47,-3.32,0.66,-5.07,-3.52,0.66,-4.64,-3.69,0.66,-4.19,-3.87,0.67,-3.78,-4.05,0.68]],[-21.3,0.19,[4.09,-4.03,0.68,4.51,-3.88,0.66,4.94,-3.71,0.66,5.39,-3.53,0.65,5.82,-3.36,0.65]],[-0.2,0.11,[-2.04,-3.53,0.6,-1.61,-3.53,0.61,-1.18,-3.53,0.61,-0.73,-3.53,0.61,-0.29,-3.53,0.62,0.15,-3.53,0.62,0.59,-3.53,0.62,1.04,-3.53,0.62,1.49,-3.53,0.62,1.92,-3.53,0.63,2.37,-3.5,0.62]],[23.7,0.1,[-4.92,-2.67,0.59,-4.53,-2.85,0.58,-4.08,-3.04,0.59,-3.67,-3.22,0.6]],[-23.7,0.1,[3.96,-3.21,0.62,4.36,-3.04,0.61,4.8,-2.85,0.61,5.21,-2.67,0.61]],[-0.7,0.04,[-1.93,-2.78,0.52,-1.5,-2.75,0.53,-1.03,-2.75,0.54,-0.55,-2.75,0.54,-0.09,-2.75,0.54,0.38,-2.75,0.54,0.86,-2.75,0.55,1.32,-2.76,0.55,1.8,-2.75,0.55]],[0.0,0.04,[2.29,-2.72,0.53]],[22.7,0.02,[-4.41,-2.05,0.5,-3.98,-2.23,0.5,-3.58,-2.4,0.51]],[-23.1,0.02,[3.88,-2.4,0.54,4.3,-2.22,0.54,4.72,-2.04,0.55]]];
 // </h1-seats>
 const MDA_SPEC = {
-  pre: 45,                      // minutes before the curtain that a performance's people are planned from
-  arrive: [-40, -6],            // minutes: the first and the last arrival on Broadway (most between −32 and −10)
-  open: 30, streetOpen: 42,     // minutes before the curtain: the house doors open; the street doors
+  pre: 62,                      // minutes before the curtain that a performance's people are planned from (THE QUEUE: the first from an hour before)
+  arrive: [-60, -6],            // minutes: the first and the last arrival on Broadway (a few from an hour before, most between −32 and −10)
+  queue: { step: 0.325, gap: 1.4, head: 1.7, w: [-0.75, -1.4] },   // THE QUEUE: m back along the line per person (two files 0.65 m apart in each, staggered), s per person through the doors, m from the doors' middle to its head, the files' w (the street frame's: 0 the building line)
+  open: DOORS_OPEN, streetOpen: DOORS_OPEN,   // minutes before the curtain: the house doors open; the street doors (THE DOORS AT THE HALF: both at DOORS_OPEN; the street doors were 42 before)
   queueFor: 150,                // s after the house opens that a new arrival still waits at a spot (the queue at the doors)
   inner: 0.85, walk: [1.05, 1.45],   // m/s: everyone's pace inside a house (the aisles, the rows); on Broadway and in the lobby, each their own
   gap: 0.8, gapOut: 0.55,       // s between two people through one house door, going in and coming out
   legroom: 0.335,               // m in front of a seat's middle: its row's legroom (the way along the row)
-  away: [32, 48], lane: [-1.2, -3.4],   // m along Broadway that people come from and go to; across the pavement (the street frame's w)
+  away: [32, 48], lane: [-2.2, -3.6],   // m along Broadway that people come from and go to; across the pavement (the street frame's w; THE QUEUE: out past the line's two files, from −1.2…−3.4)
   ways: { lobby: 0.36, out: 1.4 },       // m: a way's width to wander across (LIKE REAL PEOPLE): the lobby, the pavement; 0 in a house
   grid: { house: 0.05, lobby: 0.1, rise: 0.26, room: 0.10, lobbyRoom: 0.3, lobbyY: [0.83, 0.91], spotRoom: 0.32, budget: 9000 },
   spot: { step: 0.62, jit: 0.08, lane: 0.6 },
@@ -35474,6 +35486,53 @@ function mdaStreetLeg(H, dir, dist, w) {
   pts.push([H.streetX, rayDown(H.streetX, 2.0, -23.6) ?? STREET.top, -23.6, MDA_SPEC.ways.out]);
   return pts;
 }
+// THE QUEUE (THE DOORS AT THE HALF, 2026-12-21; Jack: "people line up befor that"): a house's line on Broadway outside its own
+// street doors, along the building line away from the other house's (house 1's west, Theatre 2's east: H.queueDir) — two files
+// (w MDA_SPEC.queue.w, off the passers-by's lane), 0.65 m apart in each and staggered, so the k-th in line stands step × k back
+// from its head (file k % 2), facing the doors. Before the doors open it stands (each shifting about, looking round: mdaPose);
+// from DOORS_OPEN it files in, one through the doors every gap s, the whole line moving up together; whoever arrives while it is
+// still going in joins its back where the back is then, and after it has gone in they walk straight in. Pure in t, as the rest.
+function mdaQueue(H) {
+  if (H.queueLine) return H.queueLine;
+  if (!stBuilt || !stBuilt.F) return null;
+  const F = stBuilt.F, Q = MDA_SPEC.queue, sk = STREET.skin, dir = H.queueDir || -1, sg = dir < 0 ? 1 : -1;
+  const zf = x => sk.z0 + (sk.z1 - sk.z0) * (x - sk.x0) / (sk.x1 - sk.x0);   // the Midtown block's front
+  // the building side of the line: along the Midtown front from the head to the block's corner, then (house 1) west along the north
+  // row's building line (the street frame's w 0, which meets the front at that corner), or (Theatre 2) south down the Van Wezel's
+  // west wall to that line and east along it
+  const hx = H.streetX + dir * Q.head, base = [[hx, zf(hx)]];
+  if (dir < 0) { base.push([sk.x0 + 0.3, zf(sk.x0 + 0.3)]); const [u0] = F.uw(sk.x0, sk.z0); for (let k = 1; k <= 6; k++) base.push(F.P(u0 - 10 * k, 0)); }
+  else { const xe = sk.x1 - 0.6; let z = zf(xe); base.push([xe - 1.5, zf(xe - 1.5)], [xe, z - 1.5]); while (F.uw(xe, z)[1] > 0.3 && z > zf(xe) - 14) z -= 0.25; base.push([xe, z]); const [u1] = F.uw(xe, z); for (let k = 1; k <= 6; k++) base.push(F.P(u1 + 10 * k, 0)); }
+  const files = Q.w.map(w => {
+    const d = -w, pts = base.map((p, i) => {   // each vertex out to the street side by d (the mean of its two segments' normals)
+      let nx = 0, nz = 0;
+      for (const [a, b] of [[base[i - 1], p], [p, base[i + 1]]]) { if (!a || !b) continue; const tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1; nx += sg * -tz / L; nz += sg * tx / L; }
+      const L = Math.hypot(nx, nz) || 1; return [p[0] + nx / L * d, p[1] + nz / L * d];
+    });
+    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts, cum };
+  });
+  const ground = (x, z) => rayDown(x, 2.0, z) ?? STREET.top;
+  // a point c metres back along file col → [x, y, z, yaw (facing the head)]; the file's points from c up to its head (a walk)
+  const pt = (col, c) => { const f = files[col]; let i = 1; while (i < f.cum.length - 1 && f.cum[i] < c) i++; const a = f.pts[i - 1], b = f.pts[i], L = f.cum[i] - f.cum[i - 1] || 1, u = Math.min(1, Math.max(0, (c - f.cum[i - 1]) / L)), x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u; return [x, ground(x, z), z, Math.atan2(a[0] - b[0], a[1] - b[1])]; };
+  const walk = (col, c) => { const f = files[col], out = [pt(col, c)]; for (let i = f.cum.length - 1; i >= 0; i--) if (f.cum[i] < c - 0.05) out.push([f.pts[i][0], ground(f.pts[i][0], f.pts[i][1]), f.pts[i][1]]); if (out.length < 2 || Math.hypot(out[out.length - 1][0] - f.pts[0][0], out[out.length - 1][2] - f.pts[0][1]) > 0.01) out.push(pt(col, 0)); return out.map(q => [q[0], q[1], q[2], 0]); };
+  const lane = (x, z, w) => { const [u] = F.uw(x, z), [lx, lz] = F.P(u, w); return [lx, ground(lx, lz), lz]; };
+  return (H.queueLine = { F, dir, base, files, pt, walk, lane, street: { x: H.streetX, z: -23.6 } });
+}
+// the r-th arrival (r: { p, legs, toDoor }) as the k-th in line, if there is still a line when they reach its back → p.wayIn
+function mdaQueueJoin(QL, r, k, tOpen) {
+  const Q = MDA_SPEC.queue, p = r.p, col = k % 2, v = Q.step / Q.gap, c0 = k * Q.step, back = t => Math.max(0, c0 - v * Math.max(0, t - tOpen));
+  const way = c => { const s = QL.pt(col, c), l = QL.lane(s[0], s[2], p.w); return vwAudPath([r.legs[0], [...l, 0.4], [s[0], s[1], s[2], 0]]); };
+  let c = back(r.tIn), A = way(c), tr = p.tA + A.len / p.v;
+  for (let i = 0; i < 3; i++) { c = back(tr); A = way(c); tr = p.tA + A.len / p.v; }   // (the back moves up while they walk to it)
+  if (tr >= tOpen + k * Q.gap - 0.5) return false;                   // the line has gone in (their turn at the doors already past)
+  const tHead = tOpen + k * Q.gap, tMove = Math.max(tr, tOpen), here = QL.pt(col, c), head = QL.pt(col, 0), segs = [{ a: p.tA, b: tr, k: 0, P: A, q: 2 }];   // (q 2: on the way to the line; 1: in it)
+  if (tMove > tr + 0.05) segs.push({ a: tr, b: tMove, k: 1, x: here[0], y: here[1], z: here[2], yaw: here[3], q: 1 });
+  if (tHead > tMove + 0.05) segs.push({ a: tMove, b: tHead, k: 0, P: vwAudPath(QL.walk(col, c)), q: 1 });
+  const by = [QL.street.x + QL.dir * 0.9, 0, QL.street.z - 0.8]; by[1] = rayDown(by[0], 2.0, by[2]) ?? STREET.top;   // (in round the open street-door leaf, which swings out over the pavement)
+  p.wayIn = { Q: segs, tHead: Math.max(tHead, tMove), A: vwAudPath([[head[0], head[1], head[2], 0], [...by, 0], ...r.toDoor]) }; p.qk = k;
+  return true;
+}
 function mdaPlan(H, perf) {
   const t0 = performance.now(), M = MDA_SPEC, rnd = vwAudRng(mdaSeed(perf.key)), E = H.events(perf), seats = H.seats;
   const fill = Math.min(0.97, H.fill(perf)), kids = perf.matinee && (perf.dow === 0 || perf.dow === 6) ? M.kids.matinee : M.kids.other;
@@ -35482,7 +35541,7 @@ function mdaPlan(H, perf) {
   const pick = a => a[Math.floor(rnd() * a.length)], wr = vwAudRng(mdaSeed(perf.key) + 5), [wl, ws] = VWA.ways.waves;
   const people = sold.map(si => {
     const kid = rnd() < kids, s = seats[si];
-    const u = rnd(), mb = u < 0.22 ? 30 + 10 * rnd() : u < 0.88 ? 10 + 22 * Math.pow(rnd(), 0.8) : -M.arrive[1] + 4 * rnd(), tA = -60 * Math.min(-M.arrive[0], Math.max(-M.arrive[1], mb));   // (minutes before: a few early, most 10–32, a few late)
+    const u = rnd(), mb = u < 0.08 ? 45 + 15 * rnd() : u < 0.25 ? 30 + 15 * rnd() : u < 0.88 ? 10 + 22 * Math.pow(rnd(), 0.8) : -M.arrive[1] + 4 * rnd(), tA = -60 * Math.min(-M.arrive[0], Math.max(-M.arrive[1], mb));   // (minutes before: a few early, most 10–32, a few late)
     return { seat: si, side: s.side, sc: kid ? M.kids.sc[0] + rnd() * (M.kids.sc[1] - M.kids.sc[0]) : 0.92 + rnd() * 0.15, kid, look: rnd() * 2 - 1, v: M.walk[0] + rnd() * (M.walk[1] - M.walk[0]),
       cols: [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)], tA, dir: rnd() < 0.5 ? -1 : 1,
       away: M.away[0] + rnd() * (M.away[1] - M.away[0]), w: M.lane[0] + rnd() * (M.lane[1] - M.lane[0]), u1: rnd(), u2: rnd(), u3: rnd(),
@@ -35491,9 +35550,10 @@ function mdaPlan(H, perf) {
   const tOpen = -60 * M.open, inner = M.inner, free = { lobby: H.spots.slice(), out: H.spotsOut.slice(), bar: H.spotsBar.slice() }, used = new Set();
   const spotFor = (p, kinds) => { for (const k of kinds) { const L = free[k]; if (!L.length) continue; const sd = H.sides[p.side]; let bi = -1, bd = Infinity; for (let n = 0; n < Math.min(L.length, 40); n++) { const j = Math.floor(rnd() * L.length), q = L[j], d = Math.hypot(q.x - sd.x, q.z - MDA_LOBBY.door) * (0.6 + 0.8 * rnd()); if (d < bd) { bd = d; bi = j; } } const q = L[bi]; L.splice(bi, 1); return q; } return null; };
   const sk = 's:' + H.streetDoor;
-  // 1. ARRIVING: Broadway to the street doors; the early ones (the house not open yet, or its queue) wait at a spot of their own;
-  //    after that a share stop in the lobby a few minutes (at a spot free by then) before going in; the rest straight to their door
-  const ins = [], arr = [], release = new Map();
+  // 1. ARRIVING: Broadway to the street doors; the early ones (before the doors open, or while the line is still going in) join THE
+  //    QUEUE outside them and file in from the doors' opening; after that a share stop in the lobby a few minutes (at a spot free
+  //    by then) before going in; the rest straight to their door. (No queue — the street not built —: the early ones wait at a spot.)
+  const ins = [], arr = [], release = new Map(), QL = mdaQueue(H); let qn = 0;
   for (const p of people) {
     const sd = H.sides[p.side], legs = mdaStreetLeg(H, p.dir, p.away, p.w);
     const toDoor = mdaLobbyWay(legs[2][0], legs[2][2], 'd:' + sd.name);   // from the pavement in front, through the street doors, to the house door
@@ -35513,7 +35573,8 @@ function mdaPlan(H, perf) {
     return null;
   };
   for (const r of arr) {
-    const p = r.p, sd = H.sides[p.side], legs = r.legs, early = r.tIn < tOpen + M.queueFor, linger = !early && p.u3 < M.linger.share && r.tIn < -60 * M.linger.until - 60;
+    if (QL && mdaQueueJoin(QL, r, qn, tOpen)) { const W = r.p.wayIn; ins.push({ p: r.p, side: r.p.side, e: W.tHead + W.A.len / r.p.v }); qn++; continue; }   // THE QUEUE
+    const p = r.p, sd = H.sides[p.side], legs = r.legs, early = !QL && r.tIn < tOpen + M.queueFor, linger = !early && p.u3 < M.linger.share && r.tIn < -60 * M.linger.until - 60;
     const spot = early || linger ? spotAt(p, early ? ['lobby', 'out'] : ['lobby'], r.tIn) : null;
     if (spot) {
       const A = spot.kind === 'out' ? vwAudPath([legs[0], legs[1], [spot.x, spot.y, spot.z, MDA_SPEC.ways.out]])   // along Broadway to a spot outside (the lobby full)
@@ -35533,9 +35594,10 @@ function mdaPlan(H, perf) {
       const dep = q.t - W.B.len / p.v;
       p.seg.push({ a: p.tA, b: W.tSpot, k: 0, P: W.A }, { a: W.tSpot, b: dep, k: 1, x: p.spot.x, y: p.spot.y, z: p.spot.z, yaw: p.spot.yaw + p.look * 0.4 }, { a: dep, b: q.t, k: 0, P: W.B });
     } else {
-      const reach = p.tA + W.A.len / p.v, end = W.A.p.length / 3 - 1;
-      if (q.t - reach > 0.5) { const at = vwAudAt(W.A, W.A.len, {}); p.seg.push({ a: p.tA, b: reach, k: 0, P: W.A }, { a: reach, b: q.t, k: 1, x: at.x, y: at.y, z: at.z, yaw: at.yaw }); }   // (held a moment at the door: the queue)
-      else p.seg.push({ a: p.tA, b: q.t, k: 0, P: W.A });
+      if (W.Q) p.seg.push(...W.Q);                                    // (THE QUEUE: in line on Broadway, then through the street doors from its head)
+      const t0w = W.Q ? W.tHead : p.tA, reach = t0w + W.A.len / p.v;
+      if (q.t - reach > 0.5) { const at = vwAudAt(W.A, W.A.len, {}); p.seg.push({ a: t0w, b: reach, k: 0, P: W.A }, { a: reach, b: q.t, k: 1, x: at.x, y: at.y, z: at.z, yaw: at.yaw }); }   // (held a moment at the door: the queue)
+      else p.seg.push({ a: t0w, b: q.t, k: 0, P: W.A });
     }
     p.tSeat = q.t + I.len / inner;
     p.seg.push({ a: q.t, b: p.tSeat, k: 0, P: I });
@@ -35593,16 +35655,17 @@ function mdaWhere(p, t) {
   p.si = k; const g = S[k]; if (t >= g.b) return null;   // gone home
   return g;
 }
-const mdaZone = z => z < -22.3 ? 'out' : z < -15.1 ? 'lobby' : 'house';
+const mdaZone = (z, x) => z < -22.3 || (x !== undefined && (x < MDA_LOBBY.box[0] || x > MDA_LOBBY.box[2])) ? 'out' : z < -15.1 ? 'lobby' : 'house';   // (x: THE QUEUE's line past the block's west corner, where the north row stands further back)
 function mdaCounts(H, plan, t) {
-  const c = { seated: 0, house: 0, lobby: 0, out: 0, notYet: 0, gone: 0, sold: plan ? plan.sold : 0 };
+  const c = { seated: 0, house: 0, lobby: 0, out: 0, queue: 0, notYet: 0, gone: 0, sold: plan ? plan.sold : 0 };
   if (!plan) return c;
   for (const p of plan.people) {
     const g = mdaWhere(p, t);
     if (!g) { if (t < p.seg[0].a) c.notYet++; else c.gone++; continue; }
     if (g.k === 2) { c.seated++; continue; }
-    const z = g.k === 1 ? g.z : (vwAudAt(g.P, Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len), MDA_O), MDA_O.z);
-    c[mdaZone(z)]++;
+    if (g.q === 1) c.queue++;                                          // (THE QUEUE: in line on Broadway — counted outside too)
+    const z = g.k === 1 ? g.z : (vwAudAt(g.P, Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len), MDA_O), MDA_O.z), x = g.k === 1 ? g.x : MDA_O.x;
+    c[mdaZone(z, x)]++;
   }
   return c;
 }
@@ -35642,7 +35705,7 @@ function mdaPose(H, t) {
       if (sat) H.seat.forEach((m, k) => m.setColorAt(p.seat, mdaC.setHex(p.cols[k])));
     }
     if (!g || g.k === 2) continue;
-    if (g.k === 1) { put(p, g.x, g.y, g.z, g.yaw, false, 0); continue; }
+    if (g.k === 1) { if (g.q === 1) { const w = p.wav, s = Math.sin(t * w[2] * 0.6 + w[3]); put(p, g.x + 0.03 * Math.sin(t * 0.9 + w[1]), g.y, g.z, g.yaw + 0.3 * s * w[4] + 0.12 * Math.sin(t * 0.37 + w[5]), false, 0); } else put(p, g.x, g.y, g.z, g.yaw, false, 0); continue; }   // (THE QUEUE: in line, shifting their weight, looking round)
     const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len);
     vwAudPlace(g.P, s, vwAudLat(p, s), MDA_O); put(p, MDA_O.x, MDA_O.y, MDA_O.z, MDA_O.yaw, true, s);
   }
@@ -35851,7 +35914,24 @@ function mdaCheck(H) {
   line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them${pairAt.length ? ' (' + pairAt.join('; ') + ')' : ''}`);
   const seat2 = mdaCounts(H, plan, -120), out = mdaCounts(H, plan, E.out - 1);
   line(seat2.seated >= plan.sold * 0.97 && out.seated + out.house + out.lobby + out.out === 0, `two minutes before the curtain ${seat2.seated} / ${plan.sold} seated; at the house lights out ${out.seated + out.house + out.lobby + out.out} left in the building or on Broadway`);
+  // 3b. THE QUEUE (THE DOORS AT THE HALF): 35 minutes before the curtain nobody of the public inside and the early ones in line on
+  //     Broadway (none nearer another than 0.45 m, none in a wall, a door or the road); just after the doors open the head going in;
+  //     25 minutes before the line shorter, people in the lobby and the house
+  if (H.queueLine) {
+    const QLn = H.queueLine, inLine = t => { const pts = []; for (const p of plan.people) { const g = mdaWhere(p, t); if (!g || g.q !== 1) continue;
+ if (g.k === 1) pts.push([g.x, g.y, g.z]); else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, 0, MDA_O); pts.push([MDA_O.x, MDA_O.y, MDA_O.z]); } } return pts; };
+    const q35 = inLine(-60 * (M.open + 5)), c35 = mdaCounts(H, plan, -60 * (M.open + 5)), q29 = inLine(-60 * (M.open - 1)), c29 = mdaCounts(H, plan, -60 * (M.open - 1)), q25 = inLine(-60 * (M.open - 5)), c25 = mdaCounts(H, plan, -60 * (M.open - 5));
+    let near = Infinity, wall = 0, road = 0, wallAt = '';
+    for (const pts of [q35, q29, q25]) {
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) near = Math.min(near, Math.hypot(pts[i][0] - pts[j][0], pts[i][2] - pts[j][2]));
+      for (const [x, y, z] of pts) { const f = rayDown(x, y + 0.4, z); let w = f === null || Math.abs(f - y) > 0.25; for (const hh of [1.0, 1.5]) for (let a = 0; a < 8 && !w; a++) if (rayH(x, y + hh, z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.2) < 0.2) w = true; if (w) { wall++; wallAt = wallAt || ` (at ${x.toFixed(2)}, ${z.toFixed(2)})`; } if (QLn.F.uw(x, z)[1] < -(STREET.walk - 0.3)) road++; }
+    }
+    const long = q35.length * M.queue.step;
+    line(c35.house + c35.lobby === 0 && q35.length >= 10 && near >= 0.45 && !wall && !road && c29.lobby + c29.house > 0 && q25.length < q29.length && c25.lobby + c25.house + c25.seated > 0,
+      `the queue on Broadway: ${M.open + 5} min before ${q35.length} in line (${long.toFixed(1)} m from the doors' middle; ${c35.house + c35.lobby} inside), ${M.open - 1} min before ${q29.length} (the doors open at ${M.open}: ${c29.lobby + c29.house} through them), ${M.open - 5} min before ${q25.length} with ${c25.lobby} in the lobby, ${c25.house} in the aisles, ${c25.seated} seated; the nearest two in line ${Number.isFinite(near) ? near.toFixed(2) : '—'} m apart; ${wall} in a wall or off the pavement (0.2 m round at 1.0 and 1.5 m)${wallAt}, ${road} in the road`);
+  }
   // 4. by the clock: a landing equals playing up to it (the plan stepped a frame at a time over a minute, the bodies posed)
+
   const keepPlan = H.plan, keepT = H.t, lab = T[Math.min(2, T.length - 1)][0], tL = T[Math.min(2, T.length - 1)][1];
   mdaUnseat(H, keepPlan); H.plan = plan; mdaUnseat(H, plan);
   for (let t = tL - 60; t <= tL + 1e-6; t += 1 / 30) mdaPose(H, t);
@@ -35891,7 +35971,7 @@ function mdaHouse(o) {
 }
 // ---- HOUSE 1: Hamilton on its own clock (HOUSE 1'S EVENING), on hamilton-h1 and THE SIDES' Midtown side
 mdaHouse({
-  key: 'h1', name: 'house 1', short: 'House 1', where: 'h1', dx: 0, seed: 1301, streetX: 0, streetDoor: 'Midtown street doors', doorNames: ['house right', 'house left'],
+  key: 'h1', name: 'house 1', short: 'House 1', where: 'h1', dx: 0, seed: 1301, streetX: 0, queueDir: -1, streetDoor: 'Midtown street doors', doorNames: ['house right', 'house left'],
   zone: [-9.3, 8.6], bar: [19.5, 26.6],
   avail: () => !!H1E.on, wanted: () => true, now: () => hsNowMs(), lobbySide: () => camera.position.x < HOUSE2.dx / 2,
   perfAt(ms) {
@@ -36564,7 +36644,7 @@ const SOUND_API = {
    `seconds` in silence (one quiet note, never an error). Volume: the Show panel's (SHW.vol) × Theatre 2's level.
    MIDTOWN.theatre2.show = { state, play(), pause(), stop(), seek(t), item(i), load(), back(), check(), stateAt(t), d, api };
    MIDTOWN.theatre2.day = { state, times, people (empty: the crews, cast and audience walking in are a later job), at(when) }. */
-const T2_DAY = { curtain: 19 * 60, matinee: 13 * 60, matineeDays: [0, 6], open: 30, after: 15, jump: 0.25, stall: 90, people: [] };
+const T2_DAY = { curtain: 19 * 60, matinee: 13 * 60, matineeDays: [0, 6], open: DOORS_OPEN, after: 15, jump: 0.25, stall: 90, people: [] };
 const T2_LOAD = { after: 2.0, probe: 60 };                   // s of frames after ready before a load may start; s between looks for missing recordings
 // the set module's calls (assets/pembertons/scenery.js: its api, as built on branch heist on 2026-12-21) — the stand-in has the same
 const T2_CALLS = ['state', 'closing', 'dawn', 'train', 'trainOn', 'bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'elevatorBulb', 'toyChest', 'toy', 'toysAll', 'toyMotion', 'toysBow', 'parcels', 'snow', 'flashlight', 'clock', 'gladysRibbon'];
@@ -38162,7 +38242,8 @@ const THEATRE2_API = {
 const T2_AUD = { seen: false };
 function t2AudD() { return T2S.d || (T2S.ok ? (T2S.d = t2Compile(T2S.raw)) : null); }
 mdaHouse({
-  key: 't2', name: 'Theatre 2', short: 'Theatre 2', where: 't2', dx: HOUSE2.dx, seed: 2307, streetX: HOUSE2.dx, streetDoor: 'Theatre 2 street doors', doorNames: ['Theatre 2 house right', 'Theatre 2 house left'],
+  key: 't2', name: 'Theatre 2', short: 'Theatre 2', where: 't2', dx: HOUSE2.dx, seed: 2307, streetX: HOUSE2.dx, queueDir: 1,
+ streetDoor: 'Theatre 2 street doors', doorNames: ['Theatre 2 house right', 'Theatre 2 house left'],
   zone: [11.2, 26.6], bar: null,
   avail: () => !!(THEATRE2 && T2S.ok),
   wanted: () => T2_AUD.seen || (T2_AUD.seen = BLD.where === 't2' || BLD.where === 'lobby'),

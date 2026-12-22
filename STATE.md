@@ -17,6 +17,13 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   day, no audience, the ghost light); "Preview a show night" in the Skip to box opens it for the tab's session; manual Play still
   runs the show; `?openings=0` (and every fixed `?production=`) turns the dates off. `houses.check()` has the dates' rows; a dark
   house's evening / day / audience checks say "dark: opens …" and run as a show night.
+- **THE DOORS AT THE HALF (branch `openings`, second commit).** Jack: doors open 30 min before the curtain and people line up before
+  that. `DOORS_OPEN = 30` beside the timetable drives every house's street and house doors (house 1's and Theatre 2's street doors
+  were 42 before). House 1's and Theatre 2's early audience (from an hour before) queue on Broadway in two files along the Midtown
+  front (house 1's west, bending along the north row; Theatre 2's east, then down the Van Wezel's west wall), file in from the
+  half (one every 1.4 s; ~60 in line at T-35, gone by ~T-28). The Van Wezel already lined up outside from T-45 with its street
+  doors at T-30 (unchanged but for the constant). Weak: nobody is seen opening the doors or taking tickets; the people in line
+  only sway and look round (the instanced crowd has no clips).
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**

@@ -3355,3 +3355,12 @@ include the place a failure would show — the corridor behind the house, not on
 - **A check that sweeps "this week" goes quiet when a house is dark all week.** `houses.check()`'s sweep, `house1.check()`'s
   twenty landings and the audiences' moments all compare two answers that are both "dark" before an opening, and pass. They run
   with the dates suspended (`opCheck`, `OPN.suspend`) and say so ("dark: opens …"); the dates have rows of their own.
+- **`sed -i` in Git Bash rewrote `midtown.html` with LF line ends** (the checkout's are CRLF): every later CRLF-pattern
+  replacement then failed to match, and git warned only in passing. Edit the page with a script that reads and writes bytes, or
+  convert back at once.
+- **The street frame (`stBuilt.F`) is not the Midtown front.** Its building line runs through the block's west corner toward the
+  Van Wezel at an angle: in front of house 1 it is ~1.6 m south of the front, in front of Theatre 2 ~5 m (the plaza). A queue laid
+  out along `F` from the doors stood half-way across the pavement, and west of the corner it ran into the next building (the
+  audience counted it as "in the lobby": `mdaZone` is z only). Lay things by the front (`STREET.skin`) to the corner, then by `F`.
+- **A queue head beside a pair of street doors walks into the open leaf** (`Midtown street doors` swing out over the pavement):
+  the audience check's ways test, with the doors snapped open, found it. In round a point 0.8 m out.
