@@ -3677,3 +3677,24 @@ include the place a failure would show — the corridor behind the house, not on
   views and were plainly softer on the near seats with the house light up: compare textures with the light on them.
 - **The 4096 px scan maps are kept** (six, 8 MB of JPEG, ~0.7 s of uploads, ~0.5 GB of GPU memory with mips): halving them was
   visibly softer close up. KTX2 would keep them sharp at a quarter of the memory (a tool download: docs/load-time.md).
+
+## From working the stage, round two (2026-12-22, `backstage-detail`)
+
+- **"A one-off hitch the first time" was every time.** Taking an Understudy piece re-merged the whole act's look without it
+  (~150 ms) for each new set of pieces in hand; only the last set was kept. Measure the second and third take, not just the first.
+  Cut a piece out of a merged mesh by a geometry that shares the merged buffers and skips its vertex ranges with `groups` (the
+  material as a one-entry array): no merge, no upload, ~1 ms.
+- **Never `dispose()` a geometry that shares another's attributes**: three's dispose removes the attributes' GPU buffers, and the
+  original uploads again. Keep one such geometry per mesh and rewrite its groups.
+- **A light that is ramped by a fixed rate per second never got there in a picture** (0.4 s of frames reached 3 of 24 cd): ease
+  by a fraction of the gap, and wait for it before judging a light by eye.
+- **A test that teleports the player then takes hold of a pushed thing was sent back to the last frame's place** — (0, 0, 0),
+  across the street on the Van Wezel side, which is the portal: the page reloaded to the Midtown side and every later probe ran on
+  a page still loading. Never restore a "last frame" position across a jump.
+- **A box's centre is not where a thing is**: a guitar set's box holds its case and lead lying on the floor beside the stand. The
+  centre of the vertices over a quarter of its height is.
+- **Python's text mode on Windows writes CRLF**: open files with `newline=''` when editing them by script (git normalised it here,
+  but a working copy of 47 000 CRLF lines is a whole-file diff to anything else that reads it).
+- **Headless Chrome left on the game page renders at up to 165 fps and the laptop ran out of memory (16 GB) with several helpers'
+  pages open**: one Chrome, below-normal priority, 1280×720, `about:blank` or closed between runs.
+
