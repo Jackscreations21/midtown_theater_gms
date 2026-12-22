@@ -49,6 +49,15 @@ def scenery_wants():
             packs.append(([a[6] and f + a[6], a[4] and f + a[4], a[5] and f + a[5]], 256))
     return tex, packs, 256
 
+def kit_wants():
+    """THE KITS' MAPS (THE LOAD CLOCK, 2026-12-22): midtown.html's UTEX_SETS (the hand props' surfaces) fetched their 1k/2k originals
+    — 23.5 MB, 41 % of the Van Wezel side's first visit, all waited for behind the loading card. Each at most KIT_PX pixels across
+    (the 1k maps keep their size; the four 2k maps are halved), JPEG q95 4:4:4: 8.7 MB."""
+    s = rd(os.path.join(ROOT, 'midtown.html')).decode('utf-8')
+    body = re.search(r'const UTEX_SETS = \{(.*?)\n\};', s, re.S).group(1)
+    L = int(re.search(r"const UTEX = \{ dir: 'assets/understudy/textures/', px: (\d+),", s).group(1))
+    return sorted(set('textures/' + x for x in re.findall(r"(?:map|normal|rough): '([^']+)'", body))), L
+
 def usd_size():
     s = rd(os.path.join(ROOT, 'midtown.html')).decode('utf-8')
     return int(re.search(r'\n  tex: (\d+), texHero', s).group(1))
@@ -84,7 +93,7 @@ def main():
     man_p = os.path.join(OUT, 'manifest.json')
     old = json.loads(rd(man_p)) if os.path.isfile(man_p) else {}
     man = {'v': 1, 'about': 'derived from the credited originals in assets/understudy/ (CREDITS.md) by tools/presize-textures.py; keys: what the page would shrink, at the size it shrinks to',
-           'tex': {}, 'pack': {}, 'models': {}}
+           'tex': {}, 'pack': {}, 'models': {}, 'kit': {}}
     stale, saved, W = [], [0, 0], [0]
     def emit(section, key, srcs, out_rel, make):
         hs = '+'.join(sha(rd(os.path.join(U, p))) if p else '-' for p in srcs)
@@ -129,6 +138,12 @@ def main():
             return shrink(im, w, h)
         emit('models', path, [path], f'textures-s/models/{base}@{L}{ext.lower()}', mk)
 
+    kits, KL = kit_wants()
+    for path in kits:   # (every one re-encoded, even at its own size: the originals are high-quality 1-3 MB files)
+        im0 = Image.open(os.path.join(U, path)); w, h = dims(*im0.size, KL)
+        base, ext = os.path.splitext(path[len('textures/'):])
+        emit('kit', f'{path}@{KL}', [path], f'textures-s/{base}@{KL}k{ext.lower()}', lambda p=path, w=w, h=h: shrink(Image.open(os.path.join(U, p)), w, h))
+
     # THE BUILD PALETTE'S BRICK, graded as midtown.html's gradeBrickMap grades it at load (the same sums in the same order, stored
     # as a Uint8ClampedArray stores them: rounded half to even), named by its grade so the page finds it only while it matches
     brick_out = None
@@ -152,7 +167,7 @@ def main():
                 else: os.remove(os.path.join(bdir, f))
 
     # what is in the folder that no entry names: removed (only files this tool writes)
-    keep = {os.path.normpath(os.path.join(U, e['f'])) for sec in ('tex', 'pack', 'models') for e in man[sec].values()}
+    keep = {os.path.normpath(os.path.join(U, e['f'])) for sec in ('tex', 'pack', 'models', 'kit') for e in man[sec].values()}
     orphans = []
     for dp, dn, fn in os.walk(OUT):
         for f in fn:
@@ -162,8 +177,8 @@ def main():
         print(json.dumps({'stale_or_missing': stale, 'orphans': orphans}, indent=1)); sys.exit(1 if stale or orphans else 0)
     for p in orphans: os.remove(os.path.join(ROOT, p))
     with open(man_p, 'w', encoding='utf-8', newline='\n') as f: json.dump(man, f, indent=0, sort_keys=True); f.write('\n')
-    n = sum(len(man[s]) for s in ('tex', 'pack', 'models'))
-    print(f'{n} entries ({len(man["tex"])} maps, {len(man["pack"])} packed, {len(man["models"])} model maps); wrote {W[0]}, removed {len(orphans)}; '
+    n = sum(len(man[s]) for s in ('tex', 'pack', 'models', 'kit'))
+    print(f'{n} entries ({len(man["tex"])} maps, {len(man["pack"])} packed, {len(man["models"])} model maps, {len(man["kit"])} kit maps); wrote {W[0]}, removed {len(orphans)}; '
           f'originals {saved[0] / 1e6:.1f} MB -> pre-sized {saved[1] / 1e6:.1f} MB')
 
 if __name__ == '__main__':

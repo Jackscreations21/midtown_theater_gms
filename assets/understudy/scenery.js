@@ -79,7 +79,7 @@ function build(THREE, opts) {
     if (PROC[name]) return PROC[name];
     var c = cnv(size[0], size[1]), g = c.getContext('2d'); paint(g, c.width, c.height);
     var r = { map: ctex(c, true, true) };
-    if (bump) { var hc = cnv(size[0], size[1]); bump(hc.getContext('2d'), hc.width, hc.height); r.normalMap = normalFrom(hc, bump.k || 2); }
+    if (bump) { var hc = cnv(size[0], size[1]); bump(hc.getContext('2d', { willReadFrequently: true }), hc.width, hc.height); r.normalMap = normalFrom(hc, bump.k || 2); }   // (read back: a CPU canvas, no wait on the GPU — THE LOAD CLOCK)
     return (PROC[name] = r);
   }
 
@@ -101,7 +101,9 @@ function build(THREE, opts) {
       t = texLoader.load(BASE + (pre ? pre.f : path), function (tx) { decoded(tx.image, function () {
         var im = tx.image, L = limit || 512;
         if (im && im.width && (grey || Math.max(im.width, im.height) > L)) {       // the GPU budget: resample big maps down
-          var k = Math.min(1, L / Math.max(im.width, im.height)), c = cnv(Math.round(im.width * k), Math.round(im.height * k)), cg = c.getContext('2d');
+          // (THE LOAD CLOCK, 2026-12-22: a grey map is read back with getImageData — on a GPU canvas that waited for everything the
+          // GPU had queued, 2.4 s of the Van Wezel's load in one task. Read back, it is a CPU canvas from the start: no wait)
+          var k = Math.min(1, L / Math.max(im.width, im.height)), c = cnv(Math.round(im.width * k), Math.round(im.height * k)), cg = c.getContext('2d', grey ? { willReadFrequently: true } : undefined);
           cg.drawImage(im, 0, 0, c.width, c.height);
           if (grey) {                                                    // (the look of the set, 2026-12-20) a coloured scan made a tint-able wear map:
             var id = cg.getImageData(0, 0, c.width, c.height), d = id.data, n = d.length / 4, sum = 0, q;   // its light and shade only, about 0.86
