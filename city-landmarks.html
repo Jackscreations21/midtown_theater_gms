@@ -58,7 +58,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { PLACEMENTS, NOT_BUILDINGS, BUDGETS, LOD_DISTANCES, build, buildLOD, setNight, materials } from './assets/city/landmarks.js';
+import { PLACEMENTS, NOT_BUILDINGS, BUDGETS, LOD_DISTANCES, BASE_Y, build, buildLOD, setNight, materials, animate } from './assets/city/landmarks.js';
 
 // ------------------------------------------------------------------------------------------------ renderer, sky, lights
 const canvas = document.getElementById('c');
@@ -110,10 +110,10 @@ const ground = new THREE.Mesh(new THREE.CircleGeometry(3000, 64), new THREE.Mesh
 { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#7d8f5e'; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 4000; i++) { const v = Math.random() * 30 | 0; g.fillStyle = `rgba(${90 + v},${110 + v},${60 + v},0.6)`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(600, 600); t.colorSpace = THREE.SRGBColorSpace; ground.material.map = t; }
-ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
+ground.rotation.x = -Math.PI / 2; ground.position.y = BASE_Y - 0.02; ground.receiveShadow = true; scene.add(ground);
 // in "one at a time": water under the landmarks that stand on piles, sand under the ones on the keys' beaches
 const water = new THREE.Mesh(new THREE.CircleGeometry(3000, 64), new THREE.MeshStandardMaterial({ color: 0x2f6f8f, roughness: 0.12, metalness: 0.3 }));
-water.rotation.x = -Math.PI / 2; water.position.y = -0.6; water.receiveShadow = true; water.visible = false; scene.add(water);
+water.rotation.x = -Math.PI / 2; water.position.y = BASE_Y - 0.9; water.receiveShadow = true; water.visible = false; scene.add(water);
 const SAND = new Set(['northpoint-light', 'turtle-pavilion', 'bellamar-grand', 'coquina-pier']);
 function groundFor(pl) {
   const wet = pl && pl.foot.some(f => f.wet);
@@ -125,7 +125,7 @@ function groundFor(pl) {
     const g = [];
     for (const f of pl.foot) if (!f.wet && f.r) { const b = new THREE.PlaneGeometry(f.r[2] + 40, f.r[3] + 30); b.rotateX(-Math.PI / 2); b.translate(f.r[0], 0, f.r[1] - 8); g.push(b); }
     if (pl.id === 'yacht-club' || pl.id === 'fish-house') { const b = new THREE.PlaneGeometry(200, 60); b.rotateX(-Math.PI / 2); b.translate(0, 0, -100); g.push(b); }
-    if (g.length) { sandPatch = new THREE.Mesh(g[0], new THREE.MeshStandardMaterial({ color: night ? 0x3a3830 : 0xeedcae, roughness: 0.95 })); sandPatch.position.y = -0.01; sandPatch.receiveShadow = true; scene.add(sandPatch); }
+    if (g.length) { sandPatch = new THREE.Mesh(g[0], new THREE.MeshStandardMaterial({ color: night ? 0x3a3830 : 0xeedcae, roughness: 0.95 })); sandPatch.position.y = BASE_Y - 0.01; sandPatch.receiveShadow = true; scene.add(sandPatch); }
   }
 }
 let sandPatch = null;
@@ -181,7 +181,7 @@ function addOne(id, at, rot, lvl) {
   let obj, dispose;
   if (lvl === 'auto') { const L = buildLOD(id); obj = L.lod; dispose = L.dispose; }
   else { const b = build(id, lvl); obj = b.group; dispose = b.dispose; }
-  if (at) { obj.position.set(at[0], 0, at[1]); obj.rotation.y = rot || 0; }
+  if (at) { const pl = PLACEMENTS.find(p => p.id === id); obj.position.set(at[0], pl.base ?? BASE_Y, at[1]); obj.rotation.y = rot || 0; }
   holder.add(obj);
   const rec = { id, obj, dispose, rot0: obj.rotation.y };
   live.push(rec); return rec;
@@ -254,17 +254,18 @@ addEventListener('pointermove', e => { if (!walk.on || !drag) return; walk.yaw -
 // ------------------------------------------------------------------------------------------------ readouts and the frame loop
 const read = document.getElementById('read');
 const frames = { n: 0, t0: performance.now(), fps: 0, ms: 0, worst: 0, last: performance.now() };
-let tAcc = 0;
+let tAcc = 0, clockT = 0;
 function tick() {
   requestAnimationFrame(tick);
   const now = performance.now(), dt = Math.min(0.1, (now - frames.last) / 1000); frames.worst = Math.max(frames.worst, now - frames.last); frames.last = now; frames.n++;
   if (now - frames.t0 >= 1000) { frames.fps = frames.n * 1000 / (now - frames.t0); frames.ms = (now - frames.t0) / frames.n; frames.n = 0; frames.t0 = now; frames.shownWorst = frames.worst; frames.worst = 0; }
   if (state.spin && state.mode !== 'map') for (const l of live) l.obj.rotation.y += dt * 0.15;
+  clockT += dt; animate(holder, clockT);
   if (walk.on) {
     const sp = (walk.keys.ShiftLeft || walk.keys.ShiftRight ? 40 : 6) * dt, f = new THREE.Vector3(-Math.sin(walk.yaw), 0, -Math.cos(walk.yaw)), r = new THREE.Vector3(Math.cos(walk.yaw), 0, -Math.sin(walk.yaw));
     if (walk.keys.KeyW) camera.position.addScaledVector(f, sp); if (walk.keys.KeyS) camera.position.addScaledVector(f, -sp);
     if (walk.keys.KeyD) camera.position.addScaledVector(r, sp); if (walk.keys.KeyA) camera.position.addScaledVector(r, -sp);
-    camera.position.y = 1.7; camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
+    camera.position.y = BASE_Y + 1.7; camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
   } else controls.update();
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
@@ -338,10 +339,10 @@ async function check() {
       });
       if (L === 'mid') {
         const tol = pl.over || 4; let bad = 0, tot = 0; const loc = b.footprint.map(f => f.local);
-        b.group.traverse(o => { if (!o.geometry) return; const p = o.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 9) { tot++; const q = [p[i], p[i + 2]]; if (!loc.some(P => insideP(q, P) || P.some((a, j) => segD(q, a, P[(j + 1) % P.length]) < (p[i + 1] < 1 ? 1.5 : tol)))) bad++; } });
+        b.group.traverse(o => { if (!o.geometry || o.name.endsWith(':beam')) return; const p = o.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 9) { tot++; const q = [p[i], p[i + 2]]; if (!loc.some(P => insideP(q, P) || P.some((a, j) => segD(q, a, P[(j + 1) % P.length]) < (p[i + 1] < 1 ? 1.5 : tol)))) bad++; } });
         if (bad > tot * 0.002) spill.push(`${pl.id} ${bad}/${tot}`);
         const b2 = build(pl.id, 'mid'); if (geomHash(b.group) !== geomHash(b2.group)) det.push(pl.id); b2.dispose();
-        const top = new THREE.Box3().setFromObject(b.group).max.y; if (Math.abs(top - pl.h) > Math.max(1.5, pl.h * 0.05)) heights.push(`${pl.id} says ${pl.h} m, is ${top.toFixed(1)} m`);
+        const bx = new THREE.Box3(); b.group.updateMatrixWorld(true); b.group.traverse(o => { if (o.isMesh && !o.name.endsWith(':beam')) bx.expandByObject(o); }); const top = bx.max.y - (pl.base ?? BASE_Y); if (Math.abs(top - pl.h) > Math.max(1.5, pl.h * 0.05)) heights.push(`${pl.id} says ${pl.h} m, is ${top.toFixed(1)} m`);
       }
       b.dispose();
     }
@@ -381,9 +382,9 @@ function focusOnMap() { const pl = PLACEMENTS[state.idx]; const r = radius(pl); 
 async function ensureMap() {
   if (mapPlane) return; const d = await loadMap(); const M = drawMap(d);
   mapPlane = new THREE.Mesh(new THREE.PlaneGeometry(M.w, M.h), new THREE.MeshStandardMaterial({ map: M.tex, roughness: 0.95 }));
-  mapPlane.rotation.x = -Math.PI / 2; mapPlane.position.set(M.cx, -0.05, M.cz); mapPlane.receiveShadow = true; scene.add(mapPlane);
+  mapPlane.rotation.x = -Math.PI / 2; mapPlane.position.set(M.cx, BASE_Y - 0.05, M.cz); mapPlane.receiveShadow = true; scene.add(mapPlane);
   const ocean = new THREE.Mesh(new THREE.PlaneGeometry(120000, 120000), new THREE.MeshStandardMaterial({ color: 0x3f7da3, roughness: 0.2, metalness: 0.2 }));
-  ocean.rotation.x = -Math.PI / 2; ocean.position.y = -0.4; scene.add(ocean); mapPlane.userData.ocean = ocean;
+  ocean.rotation.x = -Math.PI / 2; ocean.position.y = BASE_Y - 0.5; scene.add(ocean); mapPlane.userData.ocean = ocean;
   mapPlane.material.color.set(night ? 0x30343c : 0xffffff);
 }
 

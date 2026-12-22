@@ -1,5 +1,45 @@
 # assets/city/ — credits
 
+Each helper on the city adds its own headed section here.
+
+## Signs
+
+`assets/city/signs.js` and everything in `assets/city/signs/` (the business generator, the sign painters, the emblems, the
+interiors, the advert library, the banned list) are the project's own. Every business, name, product and advert in them is
+invented; Jack's four productions (Hamilton, The Understudy, The Heist at Pemberton's, Beetlejuice) appear on posters by title only,
+in plain lettering, with no artwork from them.
+
+### Fonts (`assets/city/signs/fonts/`)
+
+From the Google Fonts repository (https://github.com/google/fonts, the files Google Fonts serves), downloaded 2026-12-22. Each
+font's licence is beside it (`<name>-OFL.txt` / `yellowtail-LICENSE.txt`). The two variable fonts were renamed on disk
+(`Oswald[wght].ttf` → `Oswald-Variable.ttf`, `PlayfairDisplay[wght].ttf` → `PlayfairDisplay-Variable.ttf`); the fonts themselves are
+unmodified. The page registers them under its own family names (`CS Bebas` …), not the Reserved Font Names.
+
+| File | Font | Author | Licence | Size |
+|---|---|---|---|---|
+| BebasNeue-Regular.ttf | Bebas Neue | Dharma Type | SIL OFL 1.1 | 61 KB |
+| Oswald-Variable.ttf | Oswald | The Oswald Project Authors (Vernon Adams et al.) | SIL OFL 1.1 | 172 KB |
+| PlayfairDisplay-Variable.ttf | Playfair Display | Claus Eggers Sørensen | SIL OFL 1.1 | 301 KB |
+| AbrilFatface-Regular.ttf | Abril Fatface | TypeTogether | SIL OFL 1.1 | 67 KB |
+| AlfaSlabOne-Regular.ttf | Alfa Slab One | JM Solé | SIL OFL 1.1 | 97 KB |
+| ArchivoBlack-Regular.ttf | Archivo Black | Omnibus-Type | SIL OFL 1.1 | 91 KB |
+| Limelight-Regular.ttf | Limelight | Sorkin Type Co | SIL OFL 1.1 | 132 KB |
+| Righteous-Regular.ttf | Righteous | Astigmatic (AOETI) | SIL OFL 1.1 | 43 KB |
+| Rye-Regular.ttf | Rye | Sorkin Type Co | SIL OFL 1.1 | 183 KB |
+| Monoton-Regular.ttf | Monoton | Vernon Adams | SIL OFL 1.1 | 52 KB |
+| Lobster-Regular.ttf | Lobster | Pablo Impallari (The Lobster Project Authors) | SIL OFL 1.1 | 406 KB |
+| Pacifico-Regular.ttf | Pacifico | Vernon Adams (The Pacifico Project Authors) | SIL OFL 1.1 | 329 KB |
+| Yellowtail-Regular.ttf | Yellowtail | Astigmatic (AOETI) | Apache License 2.0 | 62 KB |
+
+### Textures (`assets/city/signs/textures/`, the preview page's stand-in fronts only)
+
+| File | Source | Author | Licence | Size |
+|---|---|---|---|---|
+| red_brick_03_diff_1k.jpg, red_brick_03_nor_gl_1k.jpg | https://polyhaven.com/a/red_brick_03 (1k JPG) | Rob Tuytel (Poly Haven) | CC0 1.0 | 0.69 + 0.96 MB |
+| painted_plaster_wall_diff_1k.jpg | https://polyhaven.com/a/painted_plaster_wall (1k JPG) | Amal Kumar (Poly Haven) | CC0 1.0 | 0.69 MB |
+
+Downloaded 2026-12-22. Nothing else was downloaded (no models).
 Each piece of the city work credits what it uses under its own heading.
 
 ## Building segments (`segments.js`, `city-segments.html`, `docs/city-segments.md`)
@@ -56,6 +96,20 @@ colour's luminance in the shader). Total committed: 0.5 MB.
 Everything else in the kit — every street light, signal, sign, bench, tree, palm, boat, bridge, the foliage atlas (painted on
 a canvas at load), the street-name atlas, the water's ripples — is made in code (the project's own).
 
+### Streets and landscape, round two: the leaves
+
+The trees' and shrubs' leaves are photographs from two Poly Haven models (CC0 1.0, https://polyhaven.com/license), downloaded
+2026-12-22 as their 1K leaf colour and alpha maps only (no meshes). `tools/city-foliage-atlas.py` composes them, with leaves
+and fronds it paints itself, into `streets/foliage-color.jpg` (0.7 MB) and `streets/foliage-alpha.png` (0.35 MB); the
+downloads themselves are not committed.
+
+| Used | Poly Haven asset | Author | Downloaded |
+|---|---|---|---|
+| the leaf sprays (`spray` cell) | [Tree Small 02](https://polyhaven.com/a/tree_small_02) leaves_diff + leaves_alpha | Rico Cilliers | 2.6 MB |
+| the single leaves every broadleaf, oak, mangrove and shrub cluster is built from | [Island Tree 02](https://polyhaven.com/a/island_tree_02) leaves_diff + leaves_alpha | Rob Tuytel, Rico Cilliers | 1.7 MB |
+
+Also downloaded and not used (not committed): Poly Haven `palm_tree_bark` and `bark_platanus` diffuse maps (2.9 MB, CC0).
+
 ## People
 
 Used by `assets/city/people.js` (the preview page `city-people.html`; not in the game yet). Design and costs:
@@ -97,3 +151,29 @@ work. It reuses these textures already in the repository (each credited above, a
 | `assets/city/landmarks-tex/corrugated_color.jpg`, `corrugated_normal.jpg` | the landmarks kit (ambientCG CorrugatedSteel005, CC0) | roofs, hangars, cladding |
 | three.js 0.160 (jsDelivr, through the page's importmap) | https://threejs.org | MIT |
 
+
+## Interiors
+
+`assets/city/interiors.js` and `assets/city/interiors/` (the room kit, the props, the interior types, the assignment rules and
+the generated data `assets/city/interiors/<section>.json`) are the project's own. Every business name in the data comes from
+the signs kit's generator (invented; checked against its banned list). **Nothing was downloaded for the interiors.** Every
+pattern that repeats (plaster, five wallpapers, pressed tin, a dropped-ceiling tile, hex and checker tiles, penny rounds,
+subway tile, terrazzo, two marbles, quarry tile, four carpets, wood grain, a weave, brick, concrete, the contact shadow and the
+64-cell goods atlas of shelves, crates and eight paintings) is painted in code by `interiors/paint.js`. The photographic
+surfaces are the repository's existing CC0 sets, read where they already are (not copied):
+
+| Used for | File (read from) | Source | Author | Licence |
+|---|---|---|---|---|
+| plank floors | `assets/understudy/textures-s/wood_floor_worn/` | https://polyhaven.com/a/wood_floor_worn | Dimitrios Savva | CC0 1.0 |
+| parquet floors | `assets/understudy/textures/herringbone_parquet/` | https://polyhaven.com/a/herringbone_parquet | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 |
+| office and bedroom carpet | `assets/understudy/textures-s/dirty_carpet/` | https://polyhaven.com/a/dirty_carpet | Rohit Seervi | CC0 1.0 |
+| upholstery (turned grey, tinted) | `assets/understudy/textures-s/acg_Fabric079/` | https://ambientcg.com/view?id=Fabric079 | ambientCG (Lennart Demes) | CC0 1.0 |
+| velvet seats and headboards (turned grey, tinted) | `assets/understudy/textures-s/velour_velvet/` | https://polyhaven.com/a/velour_velvet | colormass, Rico Cilliers | CC0 1.0 |
+| leather and vinyl seats (turned grey, tinted) | `assets/understudy/textures-s/acg_Leather027/` | https://ambientcg.com/view?id=Leather027 | ambientCG (Lennart Demes) | CC0 1.0 |
+| brushed steel (lift doors, kitchens) | `assets/understudy/textures-s/acg_Metal009/` | https://ambientcg.com/view?id=Metal009 | ambientCG (Lennart Demes) | CC0 1.0 |
+| laundromat rubber floor | `assets/understudy/textures-s/rubber_tiles/` | https://polyhaven.com/a/rubber_tiles | Amal Kumar | CC0 1.0 |
+| garage asphalt | `assets/city/streets/asphalt_02.jpg` | https://polyhaven.com/a/asphalt_02 | Rob Tuytel | CC0 1.0 |
+| granite lobby floors | `assets/city/streets/granite_tile.jpg` | https://polyhaven.com/a/granite_tile | Charlotte Baglioni | CC0 1.0 |
+
+Committed for the interiors: code only, plus the seven assignment files (4.1 MB of JSON, rules and seeds, no geometry).
+three.js 0.160 (MIT) and its RoomEnvironment and RoundedBoxGeometry add-ons load from jsDelivr as in the game.

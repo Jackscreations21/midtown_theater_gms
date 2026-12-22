@@ -13,7 +13,9 @@
   More URL options: night=1, walk=1, place=<place id or name>, cam=x,y,z,tx,ty,tz, labels=0, lod=full|mid|far (force a level),
   ui=0 (hide the panel, for pictures).
   Console: window.CITY_SECTION — check(), stats(), measure(ms), view(pos, target), jump(i | id), night(v), walk(v), settle(),
-  force(level), section, map, pool.
+  force(level), section, map, pool, expanded (the street-lot rules laid out), expandedHash.
+  v1.2: the streets kit's local streets and driveway aprons are drawn (from assets/city/streets/net.js), and the section's
+  `layout: "street-lots"` rules are laid out by assets/city/street-lots.js, the same function the checker and the engine use.
   Frames: the LOD ring and the walk camera take their time from the frame's dt (requestAnimationFrame), never setTimeout.
 -->
 <style>
@@ -55,6 +57,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import * as KIT from './assets/city/segments.js';
+import { prepare } from './assets/city/streets/net.js';                       // the streets kit's network (local streets, lots)
+import { expandSection, expansionHash, sizeOf } from './assets/city/street-lots.js';   // street-lot rules: the one shared expansion
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -91,11 +95,12 @@ const MAT = {
   plaza: mat(0xc9c0ae), park: mat(0x4f7a3c), sand: mat(0xd8c9a0), parking: mat(0x2e2f31), track: mat(0x9a4a38), rail: mat(0x5a4a3a),
   theatre: mat(0xd9a520, { roughness: 0.55, metalness: 0.25 }), front: mat(0x8f897e, { transparent: true, opacity: 0.85 }),
   landmark: mat(0xc06a5a, { roughness: 0.6 }), garage: mat(0x9a9892), wall: mat(0x8a857c),
+  verge: mat(0x7d8a5a), apron: mat(0xc9c4b8),
   pole: mat(0x2c2e30, { metalness: 0.5, roughness: 0.5 }), lamp: new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd890, emissiveIntensity: 0 }),
   trunk: mat(0x6b5440), crown: mat(0x3d6b2e), palm: mat(0x4f7d35), furn: mat(0x4a4d50),
 };
 for (const k of ['water', 'road', 'pave', 'block', 'plaza', 'park', 'sand', 'parking', 'track', 'rail']) { MAT[k].polygonOffset = true; }
-MAT.water.polygonOffsetFactor = -1; MAT.road.polygonOffsetFactor = -2; MAT.block.polygonOffsetFactor = -3;
+MAT.water.polygonOffsetFactor = -1; MAT.verge.polygonOffset = true; MAT.verge.polygonOffsetFactor = -1; MAT.road.polygonOffsetFactor = -2; MAT.block.polygonOffsetFactor = -3;
 for (const k of ['plaza', 'park', 'sand', 'parking', 'track', 'rail', 'pave']) MAT[k].polygonOffsetFactor = -4;
 
 let night = false, envRT = null;
@@ -130,14 +135,14 @@ function ribbon(lines, y, material, group) {   // polylines with widths as one f
     const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * w / 2, nz = ux * w / 2, e = w / 2, b = pos.length / 3;
     const A = [ax - ux * e, az - uz * e], B = [bx + ux * e, bz + uz * e];
     pos.push(A[0] + nx, y, A[1] + nz, B[0] + nx, y, B[1] + nz, B[0] - nx, y, B[1] - nz, A[0] - nx, y, A[1] - nz);
-    idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);   // (counter-clockwise from above: the ribbons face up; they faced down, culled, before v1.2)
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, material); m.receiveShadow = true; group.add(m); return m;
 }
 
 /* ---------------------------------------------------------------- the map's roads and water (as tools/city-section.py reads them) */
-let MAP, INDEX, S, SEC, ROADS = [], OPEN = [], PONDS = [], ISLANDS = [], CREEKS = [], THEATRES = [];
+let MAP, INDEX, S, SEC, ROADS = [], OPEN = [], PONDS = [], ISLANDS = [], CREEKS = [], THEATRES = [], NET = null, XP = null, APRONS = [];
 function gridRoads(M) {   // the downtown grid from its rule and exceptions (as tools/city-map.py's grid_roads)
   const G = M.downtownGrid, B = M.existing.broadway.frame, out = [], xs = {}, zs = {};
   for (let k = G.streetK[0]; k <= G.streetK[1]; k++) xs[k] = G.streetX0 + G.streetPitch * k;
@@ -180,7 +185,12 @@ function drawMap() {
   for (const w of MAP.water) { if (w.poly) { flat(w.poly, MAT.water, G0 - 0.08, world); } }
   for (const i of MAP.islands) flat(i.poly, MAT.land, G0 - 0.06, world);
   ribbon(MAP.water.filter(w => w.kind === 'creek').map(c => ({ line: c.line, w: c.width })), G0 - 0.05, MAT.water, world);
-  ribbon(ROADS.map(r => ({ line: r.line, w: r.width })), G0, MAT.road, world);
+  ribbon(ROADS.map(r => ({ line: r.line, w: r.local ? r.carriage : r.width })), G0, MAT.road, world);
+  // the kit's local streets: their walks and verges, and the driveway aprons it draws (not on a dropped or claimed lot)
+  ribbon(ROADS.filter(r => r.local).map(r => ({ line: r.line, w: r.width })), G0 - 0.01, MAT.verge, world);
+  const ap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.06, 1), MAT.apron, Math.max(1, APRONS.length)), o = new THREE.Object3D();
+  APRONS.forEach((a, i) => { o.position.set(a.x, G0 + 0.03, a.z); o.rotation.set(0, a.ry, 0); o.scale.set(a.w, 1, a.len); o.updateMatrix(); ap.setMatrixAt(i, o.matrix); });
+  ap.count = APRONS.length; ap.receiveShadow = true; world.add(ap);
   for (const b of MAP.blocks) if (near(b)) flat(b.poly, MAT.block, PAVE, world);
   // the outline of the section's districts
   const pts = []; for (const id of SEC.districts || []) { const d = MAP.districts.find(x => x.id === id); if (!d) continue; for (let i = 0; i < d.poly.length; i++) { const a = d.poly[i], b = d.poly[(i + 1) % d.poly.length]; pts.push(a[0], PAVE + 0.3, a[1], b[0], PAVE + 0.3, b[1]); } }
@@ -206,7 +216,7 @@ function drawExtras() {
   }
   for (const l of S.landmarks || []) { if (!l.footprint) continue; prism(l.footprint, l.height || 6, MAT.landmark, PAVE, world); const c = centroid(l.footprint); label(l.name || l.id, c[0], (l.height || 6) + 4, c[1]); }
   // furniture and planting as simple instanced stand-ins
-  const F = S.furniture || [], P = S.planting || [], lights = F.filter(f => f.kind === 'streetlight'), other = F.filter(f => f.kind !== 'streetlight');
+  const F = S.furniture || [], P = [...(S.planting || []), ...(XP ? XP.houses.flatMap(h => h.trees) : [])], lights = F.filter(f => f.kind === 'streetlight'), other = F.filter(f => f.kind !== 'streetlight');
   const inst = (geo, material, list, fn) => { if (!list.length) return; const m = new THREE.InstancedMesh(geo, material, list.length), o = new THREE.Object3D(); list.forEach((it, i) => { fn(it, o); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = true; world.add(m); };
   inst(new THREE.CylinderGeometry(0.09, 0.13, 7, 6), MAT.pole, lights, (f, o) => { o.position.set(f.at[0], PAVE + 3.5, f.at[1]); o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); });
   inst(new THREE.BoxGeometry(0.5, 0.25, 1.2), MAT.lamp, lights, (f, o) => { o.position.set(f.at[0], PAVE + 7, f.at[1]); o.rotation.set(0, f.rot || 0, 0); });
@@ -226,7 +236,12 @@ function expandRules() {
   const out = [], listed = (S.lots || []).filter(l => l.poly).map(l => ({ P: l.poly, bb: bboxOf(l.poly) })), placed = new Map(), PC = 60;
   const clash = R4 => { const bb = bboxOf(R4); for (const l of listed) if (bbHit(bb, l.bb) && polysOverlap(R4, l.P)) return true;
     for (let gx = Math.floor(bb[0] / PC) - 1; gx <= Math.floor(bb[2] / PC) + 1; gx++) for (let gz = Math.floor(bb[1] / PC) - 1; gz <= Math.floor(bb[3] / PC) + 1; gz++) for (const o of placed.get(gx + ',' + gz) || []) if (bbHit(bb, o.bb) && polysOverlap(R4, o.R4)) return true; return false; };
-  for (const r of S.rules || []) {
+  // street-lot rules (v1.2): exactly as the shared function laid them out (XP), the kit's own plan for each
+  for (const h of XP ? XP.houses : []) {
+    let plan; try { plan = KIT.planBuilding(h.spec); } catch (e) { continue; }
+    out.push({ rule: h.rule, plan, at: h.at, rot: h.rot, R4: h.foot, spec: h.spec, lot: h, street: true });
+  }
+  for (const r of (S.rules || []).filter(r => r.layout !== 'street-lots')) {
     const polys = r.poly ? [r.poly] : (r.districts || []).map(id => (MAP.districts.find(d => d.id === id) || {}).poly).filter(Boolean);
     const R = KIT.rng(r.seed | 0), pitch = Math.max(12, r.pitch || 30), setback = r.setback ?? 6, mix = r.mix || [], tot = mix.reduce((a, m) => a + (m.weight ?? 1), 0);
     let n = 0;
@@ -307,8 +322,17 @@ function check() {
   row('none on water', !onWater.length, onWater.slice(0, 6).join(', '));
   row("none on a theatre or the street's fronts", !onTh.length, onTh.slice(0, 6).join(', '));
   row('each footprint inside its lot', !outLot.length, outLot.slice(0, 6).join(', '));
-  const rr = RULED.filter(it => it.R4.some(q => roadHit(q, 0) || wet(q)));
-  row('rule lots off roads and water', !rr.length, `${RULED.length} laid out by rules`);
+  const rr = RULED.filter(it => { const c = centroid(it.R4); return [c, ...it.R4.map(q => [(q[0] * 3 + c[0]) / 4, (q[1] * 3 + c[1]) / 4])].some(q => roadHit(q, -0.5) || wet(q)); });
+  row('rule lots off roads (the local streets too) and water', !rr.length, `${RULED.length} laid out by rules${rr.length ? '; on a road or water: ' + rr.slice(0, 4).map(it => it.lot?.id || it.rule).join(', ') : ''}`);
+  // v1.2: the street-lot houses are the kit's (its footprint = the shared function's sizes), and inside their kit lots
+  const SL = RULED.filter(it => it.street), badSize = SL.filter(it => { const [W, D] = sizeOf(it.spec), [w, d] = it.plan.footprint; return Math.abs(W - w) > 0.01 || Math.abs(D - d) > 0.01; });
+  const outL = SL.filter(it => it.R4.some(q => !inside(q, it.lot.poly) && Math.min(...it.lot.poly.map((a, i) => segDist(q, a, it.lot.poly[(i + 1) % it.lot.poly.length]))) > 0.3));
+  if (SL.length) row('street-lot houses: the kit\'s footprints, inside their lots', !badSize.length && !outL.length, `${SL.length} houses (hash ${XP && expansionHash(XP)}); ${badSize.length} sizes differ from KIT.planBuilding${badSize.length ? ' (' + badSize[0].spec.piece + ')' : ''}; ${outL.length} leave their lot`);
+  // no orphan aprons: none on a lot the section claimed, none on a kit lot the kit dropped at a corner
+  const claimedA = APRONS.filter(a => NET.claimed(a.lot)), builtLots = new Set([...SL.flatMap(it => it.lot.lots), ...(S.lots || []).flatMap(l => [].concat(l.streetsLot || []))]);
+  const lotDist = new Map(); if (NET) for (const r of NET.roads) if (r.local) for (const l of NET.lotsOf(r)) lotDist.set(l.id, l.district);
+  const ds = new Set(SEC.districts || S.districts || []), mineA = APRONS.filter(a => ds.has(lotDist.get(a.lot))), emptyA = mineA.filter(a => !builtLots.has(a.lot));
+  if (NET) row('driveway aprons only on built lots (none on a claimed one)', !claimedA.length && !emptyA.length, `${APRONS.length} aprons drawn round the section, ${mineA.length} on its own districts' lots; ${claimedA.length} on a claimed lot; ${emptyA.length} of its own on a kit lot with nothing on it${emptyA.length ? ' (' + emptyA.slice(0, 3).map(a => a.lot).join(', ') + ')' : ''}`);
   const pass = rows.every(r => r.ok); console.table(rows); return { pass, rows };
 }
 
@@ -377,7 +401,14 @@ async function start() {
   const id = Q.get('id'), file = Q.get('file') || (id ? `assets/city/sections/${id}.json` : 'assets/city/sections/sample.json');
   [MAP, INDEX, S] = await Promise.all([getJ('assets/city/city-map.json'), getJ('assets/city/sections/index.json').catch(() => null), getJ(file)]);
   SEC = (INDEX && INDEX.sections.find(s => s.id === S.id)) || { districts: S.districts || [], bbox: null };
-  ROADS = [...MAP.roads, ...gridRoads(MAP)]; hashRoads();
+  NET = prepare(MAP);
+  XP = (S.rules || []).some(r => r.layout === 'street-lots') || S.claims ? expandSection(S, NET) : null;
+  if (XP) NET.claim(XP.claimed);
+  const secBox = SEC.bbox || bboxOf([...(S.lots || []).flatMap(l => l.poly || []), [0, 0]]);
+  const near = P => P.some(([x, z]) => x > secBox[0] - 400 && x < secBox[2] + 400 && z > secBox[1] - 400 && z < secBox[3] + 400);
+  const locals = NET.roads.filter(r => r.local && near(r.L.P));
+  ROADS = [...MAP.roads, ...gridRoads(MAP), ...locals.map(r => ({ id: r.id, class: 'local', local: true, width: r.hw * 2, carriage: r.hr * 2, line: r.L.P }))]; hashRoads();
+  APRONS = locals.flatMap(r => NET.apronsOf(r).map(a => { const p = r.L.at(a.s), len = r.hw - r.hr, o = (r.hr + r.hw) / 2 * a.side; return { lot: a.lot, w: a.w, len, x: p.x + p.nx * o, z: p.z + p.nz * o, ry: Math.atan2(p.nx, p.nz) }; }));
   OPEN = MAP.water.filter(w => ['gulf', 'bay', 'river'].includes(w.kind)).map(w => ({ ...w, bb: bboxOf(w.poly) }));
   PONDS = MAP.water.filter(w => ['lake', 'pond'].includes(w.kind)).map(w => ({ ...w, bb: bboxOf(w.poly) }));
   CREEKS = MAP.water.filter(w => w.kind === 'creek'); ISLANDS = MAP.islands.map(i => ({ ...i, bb: bboxOf(i.poly) }));
@@ -405,7 +436,7 @@ const ready = start().catch(e => { $('busy').textContent = 'Could not load: ' + 
 
 window.CITY_SECTION = {
   KIT, THREE, scene, camera, controls, renderer, frames: FR, LOD, ready,
-  get section() { return S; }, get map() { return MAP; }, get pool() { return pool; }, get built() { return BUILT; }, get ruled() { return RULED; },
+  get section() { return S; }, get map() { return MAP; }, get net() { return NET; }, get expanded() { return XP; }, get expandedHash() { return XP ? expansionHash(XP) : null; }, get aprons() { return APRONS; }, get pool() { return pool; }, get built() { return BUILT; }, get ruled() { return RULED; },
   check, stats, measure, view, jump, overview, skyline,
   night: v => { night = !!v; setSky(); }, walk: (v, at) => setWalk(v, at), look: (yaw, pitch = 0) => { look.yaw = yaw; look.pitch = pitch; applyLook(); },
   labels: v => { if (labelRoot.visible !== !!v) $('bLabels').onclick(); }, ui: v => { $('ui').style.display = v ? '' : 'none'; },

@@ -40,6 +40,40 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const smooth = t => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 export function pip(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) c = !c; } return c; }
 export function segDist2(px, pz, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz; let t = L ? ((px - ax) * dx + (pz - az) * dz) / L : 0; t = clamp(t, 0, 1); const x = ax + t * dx - px, z = az + t * dz - pz; return [x * x + z * z, t]; }
+// the distance from a segment to a polygon (0 when it touches or enters it)
+export function segPolyDist(ax, az, bx, bz, P) {
+  if (pip(P, ax, az) || pip(P, bx, bz)) return 0;
+  let d2 = Infinity;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const p = P[j], q = P[i];
+    if (lineX([ax, az], [bx, bz], p, q)?.every(t => t >= 0 && t <= 1)) return 0;
+    d2 = Math.min(d2, segDist2(p[0], p[1], ax, az, bx, bz)[0], segDist2(ax, az, p[0], p[1], q[0], q[1])[0], segDist2(bx, bz, p[0], p[1], q[0], q[1])[0]);
+  }
+  return Math.sqrt(d2);
+}
+// convex polygons overlapping by more than eps (separating axes; touching edges do not count)
+export function convexOverlap(A, B, eps = 0.05) {
+  for (const P of [A, B]) for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const nx = -(P[i][1] - P[j][1]), nz = P[i][0] - P[j][0], l = Math.hypot(nx, nz); if (!l) continue;
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const p of A) { const v = (p[0] * nx + p[1] * nz) / l; a0 = Math.min(a0, v); a1 = Math.max(a1, v); }
+    for (const p of B) { const v = (p[0] * nx + p[1] * nz) / l; b0 = Math.min(b0, v); b1 = Math.max(b1, v); }
+    if (Math.min(a1, b1) - Math.max(a0, b0) <= eps) return false;
+  }
+  return true;
+}
+// any two simple polygons sharing interior (proper edge crossings, or a point well inside one in the other; touching does not count)
+export function polysOverlap(A, B) {
+  const ba = bboxOf(A), bb = bboxOf(B);
+  if (ba.x1 <= bb.x0 || bb.x1 <= ba.x0 || ba.z1 <= bb.z0 || bb.z1 <= ba.z0) return false;
+  const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  for (let i = 0, j = A.length - 1; i < A.length; j = i++) for (let k = 0, m = B.length - 1; k < B.length; m = k++) {
+    const a = A[j], b = A[i], c = B[m], d = B[k], d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d);
+    if (d1 * d2 < -1e-6 && d3 * d4 < -1e-6) return true;
+  }
+  const inner = P => { const c = [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length]; return [c, ...P.map(p => [p[0] + (c[0] - p[0]) * 0.02, p[1] + (c[1] - p[1]) * 0.02])].filter(q => pip(P, q[0], q[1])); };
+  return inner(A).some(q => pip(B, q[0], q[1])) || inner(B).some(q => pip(A, q[0], q[1]));
+}
 export function polyArea(P) { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += (P[j][0] + P[i][0]) * (P[j][1] - P[i][1]); return a / 2; }
 const bboxOf = P => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const [x, z] of P) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } return { x0, x1, z0, z1 }; };
 const inBox = (b, x, z, m = 0) => x >= b.x0 - m && x <= b.x1 + m && z >= b.z0 - m && z <= b.z1 + m;
@@ -243,7 +277,7 @@ export function prepare(map, opts = {}) {
   // 1. ROADS: the outline roads (smoothed) and the downtown grid (expanded from its rule)
   const addRoad = (r) => {
     const C = CLASSES[r.cls]; const pts = filletLine(r.line, r.smoothR ?? SMOOTH_R[r.cls] ?? 0);
-    const road = { id: r.id, name: r.name || '', cls: r.cls, C, L: new Line(pts), hr: C.hr, hw: C.hw, ends: r.ends || [null, null], bridgeNames: r.bridgeNames || [], local: !!r.local, district: r.district || null, cuts: [], bridges: [], over: [], under: [], aprons: [] };
+    const road = { id: r.id, name: r.name || '', cls: r.cls, C, line0: r.line, L: new Line(pts), hr: C.hr, hw: C.hw, ends: r.ends || [null, null], bridgeNames: r.bridgeNames || [], local: !!r.local, district: r.district || null, cuts: [], bridges: [], over: [], under: [], aprons: [] };
     road.walkBlocks = []; road.idx = NET.roads.length; NET.roads.push(road); return road;
   };
   for (const r of map.roads) addRoad({ ...r, cls: r.class });
@@ -407,12 +441,22 @@ export function prepare(map, opts = {}) {
   // the square's edge (the map's squares are paved), so the square is one clean two-road junction.
   for (const N of nodes) {
     if (N.skip) continue;
-    const roads = [...new Set(N.on.map(o => o.road))]; if (roads.length !== 2) continue;
-    const [ra, rb] = roads, pa = ra.L.at(N.on.find(o => o.road === ra).s), pb = rb.L.at(N.on.find(o => o.road === rb).s), c = Math.abs(pa.dx * pb.dx + pa.dz * pb.dz);
-    if (c < Math.cos(30 * Math.PI / 180)) continue;
+    const roads = [...new Set(N.on.map(o => o.road))]; if (roads.length < 2) continue;
+    // the pair that crosses at a shallow angle (a third road through the same point is cut back like the others below)
+    let pair = null;
+    for (let i = 0; i < roads.length && !pair; i++) for (let j = i + 1; j < roads.length; j++) { const p1 = roads[i].L.at(N.on.find(o => o.road === roads[i]).s), p2 = roads[j].L.at(N.on.find(o => o.road === roads[j]).s), cc = Math.abs(p1.dx * p2.dx + p1.dz * p2.dz); if (cc >= Math.cos(30 * Math.PI / 180) && cc < 0.9999) { pair = [roads[i], roads[j], cc]; break; } }
+    if (!pair) continue;
+    const [ra, rb, c] = pair;
     const R = (ra.hw + rb.hw) / Math.sqrt(1 - c * c) + 10;
-    N.bowtie = { roads, R };
+    N.bowtie = { roads: [ra, rb], R };
     const inZone = (x, z) => { if (Math.hypot(x - N.x, z - N.z) > R) return false; let hit = false; segs.near(x, z, 20, (sg, d2) => { if ((sg.road === ra || sg.road === rb) && d2 < (sg.road.hw + 0.5) ** 2) hit = true; }); return hit; };
+    for (const o of N.on.filter(o => o.road !== ra && o.road !== rb)) {
+      let s0 = o.s, s1 = o.s; const r3 = o.road;
+      while (s0 > 0 && inZone(...(q => [q.x, q.z])(r3.L.at(s0 - 1)))) s0 -= 1;
+      while (s1 < r3.L.len && inZone(...(q => [q.x, q.z])(r3.L.at(s1 + 1)))) s1 += 1;
+      (r3.cutOut ||= []).push([Math.max(0, s0 - 0.5), Math.min(r3.L.len, s1 + 0.5)]);
+    }
+    N.on = N.on.filter(o => o.road === ra || o.road === rb);
     for (const M of nodes) {
       if (M === N || M.skip || M.bowtie || Math.hypot(M.x - N.x, M.z - N.z) > R) continue;
       if (!M.on.some(o => o.road === ra || o.road === rb)) continue;
@@ -443,6 +487,8 @@ export function prepare(map, opts = {}) {
     for (const a of arms) { a.ang = Math.atan2(a.dz, a.dx); a.nx = -a.dz; a.nz = a.dx; a.hr = a.road.hr; a.hw = a.road.hw; a.cut = 2; }
     arms.sort((p, q) => p.ang - q.ang);
     const J = { id: null, x: N.x, z: N.z, arms, corners: [], node: N };
+    // a bow-tie square: the avenue carries the traffic straight through; the other road (Broadway) is closed across the square
+    if (N.bowtie && new Set(arms.map(a => a.road)).size === 2) { const rs = [...new Set(arms.map(a => a.road))], keep = rs.find(r => r.cls === 'avenue') || rs[0]; if (arms.filter(a => a.road === keep).length === 2) J.bowtie = { keep, closed: rs.find(r => r !== keep), name: (map.downtownGrid.squares || []).find(q => Math.hypot(q.at[0] - N.x, q.at[1] - N.z) < 60)?.name || null }; }
     const n = arms.length;
     for (let i = 0; i < n; i++) {
       const a = arms[i], b = arms[(i + 1) % n];
@@ -587,7 +633,18 @@ export function prepare(map, opts = {}) {
   // ramps follow their expressway's level at their start (both are on the ground there by construction)
 
   // 6. PARKS: polygons the park layout uses (map sites with a point get the block or the land round them)
-  const clearOfRoads = (pts, self) => pts.every(([x, z]) => { let ok = true; segs.near(x, z, 32, (sg, d2) => { if (sg.road !== self && d2 < (sg.road.hw + 0.5) ** 2) ok = false; }); return ok; });
+  // clear of every road's corridor (half its width + 0.5 m), but `self`: the WHOLE polygon (v1.2, 2026-12-22: it tested only
+  // the points given, so a park's square could straddle a street between its corners). A segment is in the way when it
+  // crosses the polygon, an end of it is inside, or it passes within the corridor of an edge.
+  const clearOfRoads = (P, self) => {
+    const bb = bboxOf(P); let ok = true;
+    segs.inBox(bb.x0 - 32, bb.z0 - 32, bb.x1 + 32, bb.z1 + 32, sg => {
+      if (!ok || sg.road === self) return;
+      if (segPolyDist(sg.ax, sg.az, sg.bx, sg.bz, P) < sg.road.hw + 0.5) ok = false;
+    });
+    return ok;
+  };
+  NET.clearOfRoads = clearOfRoads;
   const dry = pts => pts.every(([x, z]) => !NET.water.isWater(x, z));
   NET.parks = [];
   // Founders Park: its two blocks, each laid out (the grid's street between them stays: it is the map's)
@@ -597,10 +654,28 @@ export function prepare(map, opts = {}) {
   for (const s of map.sites.filter(s => s.kind === 'beach')) NET.parks.push({ id: s.id, name: s.name, poly: [[s.at[0] - 90, s.at[1] - 150], [s.at[0] + 120, s.at[1] - 150], [s.at[0] + 120, s.at[1] + 150], [s.at[0] - 90, s.at[1] + 150]], style: 'beach', clipWater: true });
   for (const D of NET.districts.list.filter(d => d.zone === 'park')) NET.parks.push({ id: D.id, name: D.name, poly: D.poly, style: D.id === 'royal-palm' ? 'golf' : 'wild', district: true });
   // a neighbourhood park in every suburb of houses (140 x 110 m of land at its middle, if it is dry and clear of roads)
+  // (v1.2: the whole green must be clear of the roads; if the middle is not, the nearest clear spot on a 4 m grid within
+  // 240 m of it, its middle inside the district as before, 140 x 110 m or, failing that, a green one block deep, 150 x 62 m)
   for (const D of NET.districts.list.filter(d => d.zone === 'suburb-house')) {
-    const cx = (D.box.x0 + D.box.x1) / 2, cz = (D.box.z0 + D.box.z1) / 2, P = [[cx - 70, cz - 55], [cx + 70, cz - 55], [cx + 70, cz + 55], [cx - 70, cz + 55]];
-    if (!pip(D.poly, cx, cz) || !dry(P) || !clearOfRoads(P, null)) continue;
-    NET.parks.push({ id: `park-${D.id}`, name: /park$/i.test(D.name) ? `${D.name} Green` : `${D.name} Park`, poly: P, style: 'neighbourhood' });
+    const cx0 = (D.box.x0 + D.box.x1) / 2, cz0 = (D.box.z0 + D.box.z1) / 2, P0 = [[cx0 - 70, cz0 - 55], [cx0 + 70, cz0 - 55], [cx0 + 70, cz0 + 55], [cx0 - 70, cz0 + 55]];
+    // (only where the old test, the corners alone, gave the district a park: no district gains or loses one)
+    if (!pip(D.poly, cx0, cz0) || !dry(P0) || !P0.every(([x, z]) => { let ok = true; segs.near(x, z, 32, (sg, d2) => { if (d2 < (sg.road.hw + 0.5) ** 2) ok = false; }); return ok; })) continue;
+    let found = null;
+    for (let k = 0; k <= 60 && !found; k++) {           // rings of a 4 m grid, nearest first (k: the ring, 240 m at most)
+      const ring = [];
+      for (let i = -k; i <= k; i++) for (let j = -k; j <= k; j++) if (Math.max(Math.abs(i), Math.abs(j)) === k) ring.push([i * 4, j * 4]);
+      ring.sort((a, b) => (a[0] * a[0] + a[1] * a[1]) - (b[0] * b[0] + b[1] * b[1]) || a[0] - b[0] || a[1] - b[1]);
+      for (const [ox, oz] of ring) {
+        const cx = cx0 + ox, cz = cz0 + oz; if (!pip(D.poly, cx, cz)) continue;
+        // the full square, or a green one block deep (the locals are 88 m apart): along either way
+        for (const [hx, hz] of [[70, 55], [75, 31], [31, 75]]) {
+          const P = [[cx - hx, cz - hz], [cx + hx, cz - hz], [cx + hx, cz + hz], [cx - hx, cz + hz]];
+          if (dry([...P, [cx, cz]]) && clearOfRoads(P, null)) { found = P; break; }
+        }
+        if (found) break;
+      }
+    }
+    if (found) NET.parks.push({ id: `park-${D.id}`, name: /park$/i.test(D.name) ? `${D.name} Green` : `${D.name} Park`, poly: found, style: 'neighbourhood' });
   }
   for (const pk of NET.parks) pk.box = bboxOf(pk.poly);
   NET.parkAt = (x, z, m = 0) => NET.parks.find(p => !p.district && inBox(p.box, x, z, m) && (pip(p.poly, x, z) || (m && edgeNearP(p.poly, x, z, m)))) || null;
@@ -611,9 +686,10 @@ export function prepare(map, opts = {}) {
   // { id, kind, zone, district, poly, front: {x, z, dx, dz} (the street side, facing out), driveway?, carpark?, whole? }.
   // Every lot is clear of every road corridor, of water, of the parks and of the existing street.
   NET.blockLots = map.blocks.map(b => ({ id: b.id, kind: b.id === 'block-super' ? 'existing' : (b.zone === 'park' ? 'park' : 'block'), zone: b.zone, district: b.district, poly: b.poly, storeys: b.storeys, name: b.name || null, box: bboxOf(b.poly) }));
-  NET.lotsOf = (r) => {
-    if (r.lots) return r.lots;
-    const lots = []; r.aprons = [];
+  // the lots of one road as it lays them out, before another road is looked at (cached)
+  const rawLotsOf = (r) => {
+    if (r._raw) return r._raw;
+    const lots = [], aprons = [];
     for (const pc of r.pieces || []) {
       const lk = r.lotKind;
       if (r.local && lk) {
@@ -622,11 +698,11 @@ export function prepare(map, opts = {}) {
             const a = r.L.at(s), b = r.L.at(s + lk.front), o0 = r.hw + 0.2, o1 = r.hw + lk.depth;
             const P = [[a.x + a.nx * o0 * side, a.z + a.nz * o0 * side], [b.x + b.nx * o0 * side, b.z + b.nz * o0 * side], [b.x + b.nx * o1 * side, b.z + b.nz * o1 * side], [a.x + a.nx * o1 * side, a.z + a.nz * o1 * side]];
             const mid = [(P[0][0] + P[2][0]) / 2, (P[0][1] + P[2][1]) / 2], test = [...P, mid];
-            if (!dry(test) || !clearOfRoads(test, r) || test.some(p => NET.excluded(p[0], p[1], 2) || NET.parkAt(p[0], p[1], 1))) continue;
+            if (!dry(test) || !clearOfRoads(P, r) || test.some(p => NET.excluded(p[0], p[1], 2) || NET.parkAt(p[0], p[1], 1))) continue;
             const D = NET.districts.at(mid[0], mid[1]); if (!D || (D.zone !== 'suburb-house' && D.zone !== 'suburb-apartment')) continue;
             const dw = s + lk.front * (hash2(r.idx, Math.round(s), side) < 0.5 ? 0.22 : 0.78);
             const lot = { id: `lot-${r.idx}-${side > 0 ? 'l' : 'r'}-${Math.round(s)}`, kind: D.zone === 'suburb-apartment' ? 'apartment' : 'house', zone: D.zone, district: D.id, poly: side > 0 ? P : [P[1], P[0], P[3], P[2]], road: r.id, front: { x: (P[0][0] + P[1][0]) / 2, z: (P[0][1] + P[1][1]) / 2, dx: -a.nx * side, dz: -a.nz * side }, driveway: { s: dw, side } };
-            lots.push(lot); r.aprons.push({ s: dw, side, w: lk.front > 40 ? 7.5 : 4.2, lot: lot.id });
+            lots.push(lot); aprons.push({ s: dw, side, w: lk.front > 40 ? 7.5 : 4.2, lot: lot.id });
           }
         }
       } else if (!r.local && (r.cls === 'arterial' || r.cls === 'main')) {
@@ -638,20 +714,58 @@ export function prepare(map, opts = {}) {
             const q0 = r.L.at(s), q1 = r.L.at(s + 80), off = (q, o) => [q.x + q.nx * o * side, q.z + q.nz * o * side];
             const o0 = r.hw + 0.2, om = r.hw + park, o1 = r.hw + depth;
             const Pall = [off(q0, o0), off(q1, o0), off(q1, o1), off(q0, o1)], mid = off(a, (o0 + o1) / 2), test = [...Pall, mid, off(a, o1 - 2)];
-            if (!dry(test) || !clearOfRoads(test, r) || test.some(p => NET.excluded(p[0], p[1], 2) || NET.parkAt(p[0], p[1], 1))) continue;
+            if (!dry(test) || !clearOfRoads(Pall, r) || test.some(p => NET.excluded(p[0], p[1], 2) || NET.parkAt(p[0], p[1], 1))) continue;
             const ord = P => side > 0 ? P : [P[1], P[0], P[3], P[2]];
             const lot = { id: `lot-${r.idx}-${side > 0 ? 'l' : 'r'}-${Math.round(s)}`, kind: ind ? 'industrial' : 'strip', zone: D.zone, district: D.id, road: r.id,
               poly: ord([off(q0, om), off(q1, om), off(q1, o1), off(q0, o1)]), carpark: ord([off(q0, o0), off(q1, o0), off(q1, om), off(q0, om)]), whole: Pall,
               front: { x: off(a, o0)[0], z: off(a, o0)[1], dx: -a.nx * side, dz: -a.nz * side }, driveway: { s: s + 18, side } };
-            lots.push(lot); r.aprons.push({ s: s + 18, side, w: 9, lot: lot.id }); r.aprons.push({ s: s + 62, side, w: 9, lot: lot.id });
+            lots.push(lot); aprons.push({ s: s + 18, side, w: 9, lot: lot.id }); aprons.push({ s: s + 62, side, w: 9, lot: lot.id });
           }
         }
       }
     }
     for (const l of lots) l.box = bboxOf(l.whole || l.poly);
-    r.aprons.sort((p, q) => p.s - q.s);
-    return (r.lots = lots);
+    return (r._raw = { lots, aprons });
   };
+  // A road's lots (v1.2, 2026-12-22): its own, less any that overlaps a lot of a road made before it (a lower index: the map's
+  // roads, then the locals in the order they were laid). Lots are made road by road, so at a corner a cross street's lots
+  // ran into the long street's. Deterministic and order-free: a lot is tested against the other roads' lots as they lay
+  // them out (rawLotsOf), whatever has been asked for before. A dropped lot draws no driveway apron and no mailbox.
+  const LOT_ROADS = r => r.local ? !!r.lotKind : (r.cls === 'arterial' || r.cls === 'main');
+  NET.lotsOf = (r) => {
+    if (r.lots) return r.lots;
+    const { lots: raw, aprons } = rawLotsOf(r), keep = [], dropped = [];
+    for (const l of raw) {
+      const b = l.box, A = l.whole || l.poly, lower = new Set();
+      segs.inBox(b.x0 - 130, b.z0 - 130, b.x1 + 130, b.z1 + 130, sg => { if (sg.road.idx < r.idx && LOT_ROADS(sg.road)) lower.add(sg.road); });
+      let hit = null;
+      for (const q of [...lower].sort((p, q2) => p.idx - q2.idx)) {
+        for (const m of rawLotsOf(q).lots) if (m.box.x1 > b.x0 && m.box.x0 < b.x1 && m.box.z1 > b.z0 && m.box.z0 < b.z1 && convexOverlap(A, m.whole || m.poly)) { hit = m.id; break; }
+        if (hit) break;
+      }
+      if (hit) dropped.push({ id: l.id, by: hit }); else keep.push(l);
+    }
+    const ids = new Set(keep.map(l => l.id));
+    r.aprons = aprons.filter(a => ids.has(a.lot)).sort((p, q) => p.s - q.s);
+    r.droppedLots = dropped;
+    return (r.lots = keep);
+  };
+  // CLAIMS (v1.2): kit lots a section has taken for something else (a school, a pond, a shopping corner). They stay in
+  // lotsOf (a section's rules and listed lots refer to them by id) but draw no driveway apron and no mailbox.
+  // NET.claim(ids, areas) adds lot ids, and polygons (every kit lot overlapping one is claimed). A chunk built before a
+  // claim keeps what it drew. NET.claimed(lotId) and NET.apronsOf(road) are what the ground builder reads.
+  NET.claims = { ids: new Set(), areas: [] };
+  NET.claim = (ids = [], areas = []) => {
+    for (const id of ids) NET.claims.ids.add(id);
+    for (const P of areas) {
+      if (!P || P.length < 3) continue;
+      NET.claims.areas.push(P); const b = bboxOf(P);
+      for (const l of NET.lotsIn(b.x0, b.z0, b.x1, b.z1)) if (l.road && polysOverlap(l.whole || l.poly, P)) NET.claims.ids.add(l.id);
+    }
+    return NET.claims.ids.size;
+  };
+  NET.claimed = id => NET.claims.ids.has(id);
+  NET.apronsOf = r => { NET.lotsOf(r); return NET.claims.ids.size ? r.aprons.filter(a => !NET.claims.ids.has(a.lot)) : r.aprons; };
   // every lot touching a box (the blocks, and the lots of every road near it)
   NET.lotsIn = (x0, z0, x1, z1) => {
     const out = NET.blockLots.filter(l => l.box.x1 >= x0 && l.box.x0 <= x1 && l.box.z1 >= z0 && l.box.z0 <= z1), roads = new Set();

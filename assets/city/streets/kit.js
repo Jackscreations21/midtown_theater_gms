@@ -23,11 +23,12 @@ export function T(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, 
   return new THREE.Matrix4().compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz));
 }
 export const C = h => new THREE.Color(h);
-const WHITE_RECT = [0.02, 0.77, 0.2, 0.2];   // the atlas's white cell (top left; the canvas is flipped into v)
+const WHITE_RECT = [0.02, 0.77, 0.2, 0.2];   // (the atlas's white cell)   // the atlas's white cell (top left; the canvas is flipped into v)
 // the foliage atlas: 4 x 4 cells
-export const CELL = { white: [0, 0], frond: [1, 0], fan: [2, 0], leaves: [3, 0], pine: [0, 1], flowers: [1, 1], mangrove: [2, 1], grass: [3, 1],
-  farRoyal: [0, 2], farSabal: [1, 2], farCoconut: [2, 2], farOak: [3, 2], farPine: [0, 3], farStreet: [1, 3], farMangrove: [2, 3], farShrub: [3, 3] };
-export const cellRect = (k, pad = 0.004) => { const [i, j] = CELL[k]; return [i / 4 + pad, 1 - (j + 1) / 4 + pad, 0.25 - 2 * pad, 0.25 - 2 * pad]; };
+export const CELL = { white: [0, 0], spray: [1, 0], broadleaf: [2, 0], oakleaf: [3, 0], leaflet: [0, 1], frond: [1, 1], fan: [2, 1], pine: [3, 1], flowers: [0, 2], grass: [1, 2], moss: [2, 2], mangrove: [3, 2],
+  farStreet: [0, 3, 1], farRoyal: [1, 3, 1], farCoconut: [2, 3, 1], farSabal: [3, 3, 1], farOak: [4, 3, 1], farPine: [5, 3, 1], farMangrove: [6, 3, 1], farShrub: [7, 3, 1],
+  leaves: [3, 0] };   // (rows 0-2: 4 cells of 512 px in a 2048 atlas; row 3: 8 tall cells of 256 x 512 — tools/city-foliage-atlas.py)
+export const cellRect = (k, pad = 0.003) => { const [i, j, half] = CELL[k], w = half ? 0.125 : 0.25; return [i * w + pad, 1 - (j + 1) / 4 + pad, w - 2 * pad, 0.25 - 2 * pad]; };
 
 export class GB {
   constructor() { this.parts = []; }
@@ -53,7 +54,7 @@ export class GB {
       rm[i * 2] = o.rough ?? 0.7; rm[i * 2 + 1] = o.metal ?? 0;
       em[i] = o.emit || 0;
       sw[i] = o.sway === undefined ? 0 : typeof o.sway === 'function' ? o.sway(P.getX(i), P.getY(i), P.getZ(i)) : o.sway;
-      if (o.rect || !o.keepUV) uv.setXY(i, rect[0] + (o.rect ? uv.getX(i) : 0.5) * rect[2], rect[1] + (o.rect ? uv.getY(i) : 0.5) * rect[3]);
+      if (!o.uvAsIs && (o.rect || !o.keepUV)) uv.setXY(i, rect[0] + (o.rect ? uv.getX(i) : 0.5) * rect[2], rect[1] + (o.rect ? uv.getY(i) : 0.5) * rect[3]);
     }
     g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.setAttribute('aRM', new THREE.BufferAttribute(rm, 2));
     g.setAttribute('aEmit', new THREE.BufferAttribute(em, 1)); g.setAttribute('aSway', new THREE.BufferAttribute(sw, 1));
@@ -374,13 +375,24 @@ piece('fence-picket', 'fence', 'fl', 'Picket fence (2.5 m)', () => { const g = n
 piece('fence-chain', 'fence', 'both', 'Chain-link fence (2.5 m)', () => { const g = new GB(); g.add(cyl(0.03, 0.03, 2.0, 8), COL.galv, { m: T(-1.25, 0, 0), rough: 0.4, metal: 0.8 }); g.add(tube([[-1.25, 1.95, 0], [1.25, 1.95, 0]], 0.02, 2, 6), COL.galv, { rough: 0.4, metal: 0.8 }); const p = box(2.5, 1.9, 0.005); g.add(p, 0x8f969c, { m: T(0, 0.05, 0), rough: 0.5, metal: 0.6 }); return g.build(); }, { mesh: true });
 piece('fence-iron', 'fence', 'nyc', 'Iron park railing (2.5 m, finials)', () => { const g = new GB(), c = 0x1c1f1d; for (let k = 0; k < 20; k++) { const x = -1.2 + k * 0.125; g.add(cyl(0.012, 0.012, 1.15, 6), c, { m: T(x, 0, 0), rough: 0.4, metal: 0.6 }); g.add(new THREE.ConeGeometry(0.03, 0.09, 6).translate(0, 1.19, 0), c, { m: T(x, 0, 0), rough: 0.4, metal: 0.6 }); } for (const y of [0.12, 1.0]) g.add(box(2.5, 0.04, 0.02), c, { m: T(0, y, 0), rough: 0.4, metal: 0.6 }); g.add(rbox(0.12, 1.3, 0.12, 0.02), c, { m: T(-1.25, 0, 0), rough: 0.4, metal: 0.6 }); g.add(sph(0.07, 10, 8), c, { m: T(-1.25, 1.36, 0) }); return g.build(); });
 piece('fence-dune', 'fence', 'fl', 'Dune fence (split slats, 2.5 m)', () => { const g = new GB(), r = rng(7); for (let k = 0; k < 24; k++) g.add(box(0.04, 1.0 + r() * 0.2, 0.012), 0x9a8566, { m: T(-1.2 + k * 0.105, -0.1, 0, 0, 0, (r() - 0.5) * 0.08), rough: 0.9 }); for (const y of [0.2, 0.75]) g.add(cyl(0.008, 0.008, 2.5, 4), 0x6a6a6a, { m: T(-1.25, y, 0.01, 0, 0, -Math.PI / 2), metal: 0.6 }); g.add(cyl(0.04, 0.04, 1.2, 6), 0x7a6648, { m: T(-1.25, -0.15, 0.03), rough: 0.9 }); return g.build(); });
-piece('hedge', 'fence', 'both', 'Hedge (clipped, 2.5 m)', () => {
-  const g = new GB(), s = new RoundedBoxGeometry(2.55, 1.2, 0.9, 3, 0.25).translate(0, 0.6, 0), P = s.attributes.position;
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.sin(x * 5.3 + y * 3.1) * 0.04 + Math.sin(z * 7.7 + x * 2.1) * 0.035 + Math.sin(y * 9.1 + z * 4.3) * 0.03; P.setXYZ(i, x, y + (y > 0.6 ? n : 0), z + Math.sign(z) * n); }
-  s.computeVertexNormals(); g.add(s, 0x3f6a2c, { rough: 0.95, vary: 0.2 });
+piece('hedge', 'fence', 'both', 'Hedge (clipped, 2.5 m, leaf cards on a core)', () => {
+  const g = new GB(), r = rng(151), s = new RoundedBoxGeometry(2.5, 1.1, 0.8, 2, 0.22).translate(0, 0.55, 0);
+  g.add(s, 0x3e5a2c, { rough: 0.95, vary: 0.2, sphereN: [0, 0.2, 0], up: 0.4 });
+  for (let k = 0; k < 34; k++) { const x = -1.2 + r() * 2.4, top = r() < 0.45, z = top ? (r() - 0.5) * 0.7 : (r() < 0.5 ? -0.42 : 0.42), y = top ? 1.12 : 0.15 + r() * 0.9; leafCard(g, 'oakleaf', x, y - 0.3, z, 0.65, new THREE.Color(0x7d9a56).offsetHSL(0, 0, (r() - 0.5) * 0.08), r, [0, 0.3, 0], 0.1, 0.4); }
+  return g.build();
+}, { tree: true });
+piece('railing-promenade', 'fence', 'fl', 'Promenade balustrade (2.5 m: plinth, turned balusters, coped rail, a post)', () => {
+  const g = new GB(), stone = 0xdcd3c2;
+  g.add(rbox(2.5, 0.16, 0.3, 0.03), stone, { m: T(0, 0, 0), rough: 0.85, vary: 0.04 });   // the plinth
+  for (let k = 0; k < 9; k++) g.add(lathe([[0.055, 0], [0.06, 0.05], [0.04, 0.12], [0.075, 0.32], [0.085, 0.42], [0.05, 0.6], [0.04, 0.66], [0.06, 0.7]], 8), stone, { m: T(-1.0 + k * 0.25, 0.16, 0), rough: 0.8 });
+  g.add(rbox(2.5, 0.14, 0.32, 0.04), stone, { m: T(0, 0.86, 0), rough: 0.8 });   // the coped rail
+  g.add(rbox(0.36, 1.08, 0.36, 0.04), stone, { m: T(-1.25, 0, 0), rough: 0.85 });   // the post, its cap
+  g.add(rbox(0.44, 0.08, 0.44, 0.03), stone, { m: T(-1.25, 1.08, 0), rough: 0.85 });
   return g.build();
 });
-piece('railing-promenade', 'fence', 'fl', 'Promenade balustrade (2.5 m, concrete posts, steel rail)', () => { const g = new GB(); g.add(rbox(0.24, 1.05, 0.24, 0.03), 0xd8d0c0, { m: T(-1.25, 0, 0), rough: 0.85 }); g.add(sph(0.1, 10, 8), 0xd8d0c0, { m: T(-1.25, 1.12, 0, 0, 0, 0, 1, 0.7, 1), rough: 0.85 }); for (const y of [0.35, 0.7]) g.add(tube([[-1.25, y, 0], [1.25, y, 0]], 0.022, 2, 8), COL.steel, { rough: 0.25, metal: 0.9 }); g.add(tube([[-1.25, 1.02, 0], [1.25, 1.02, 0]], 0.035, 2, 8), COL.steel, { rough: 0.25, metal: 0.9 }); return g.build(); });
+piece('planter-round', 'planting', 'both', 'Planter (round, cast stone, for a palm)', () => { const g = new GB(); g.add(lathe([[0, 0.05], [0.8, 0.05], [0.85, 0.1], [0.95, 0.55], [1.0, 0.6], [0.88, 0.62], [0, 0.6]], 24), 0xd6ccb8, { rough: 0.85, vary: 0.04 }); g.add(cyl(0.86, 0.86, 0.01, 24), 0x3a2e22, { m: T(0, 0.58, 0), rough: 1 }); return g.build(); });
+piece('seawall-ladder', 'water', 'fl', 'Seawall ladder (galvanised, over the cap into the water)', () => { const g = new GB(), c = 0xa7adb2, o = { rough: 0.35, metal: 0.8 }; for (const x of [-0.22, 0.22]) g.add(tube([[x, -3.2, -0.05], [x, 0.1, -0.05], [x, 0.45, 0.1], [x, 0.4, 0.45]], 0.025, 10, 6), c, o); for (let k = 0; k < 10; k++) g.add(cyl(0.016, 0.016, 0.44, 6), c, { ...o, m: T(0, -3.0 + k * 0.32, -0.05, 0, 0, Math.PI / 2) }); return g.build(); });
+piece('bollard-lit', 'furniture', 'both', 'Lit bollard (a glowing band at night)', () => { const g = new GB(); g.add(lathe([[0.11, 0], [0.11, 0.7], [0.1, 0.78], [0.05, 0.86], [0, 0.87]], 14), 0x30343a, { rough: 0.4, metal: 0.7 }); g.add(cyl(0.112, 0.112, 0.08, 14, true), 0xfff0d0, { m: T(0, 0.6, 0), emit: 1, rough: 0.2 }); return g.build(); }, { lamp: { h: 0.65, reach: 0, col: 0xffe2b0, r: 1.6 } });
 piece('railing-bridge', 'fence', 'fl', 'Bridge railing on parapet (2.5 m)', () => { const g = new GB(); g.add(rbox(2.5, 0.55, 0.35, 0.05), 0xc8c2b4, { m: T(0, 0, 0), rough: 0.85, vary: 0.04 }); g.add(box(0.12, 0.5, 0.12), COL.galv, { m: T(-1.25, 0.55, 0), rough: 0.35, metal: 0.8 }); for (const y of [0.78, 1.02]) g.add(tube([[-1.25, y, 0], [1.25, y, 0]], 0.04, 2, 8), COL.galv, { rough: 0.35, metal: 0.8 }); return g.build(); });
 
 // -- beach and water
@@ -495,116 +507,252 @@ piece('backstop', 'park', 'both', 'Ball-field backstop and bleachers', () => {
   return g.build();
 });
 
-// -- planting
+// -- planting. The leaves are photographs (Poly Haven CC0 leaf sheets, composed into assets/city/streets/foliage-*.* by
+// tools/city-foliage-atlas.py); palms are built leaflet by leaflet; every crown's normals point out from its centre so it
+// shades as a mass. Three levels each: near (full), mid (fewer cards, fronds as textured strips), far (three crossed cards).
 const sw = h => (x, y) => Math.pow(Math.max(0, y / h), 1.6);
-function palmRoyal(lod) {
-  const g = new GB(), r = rng(21), H = 15;
-  if (lod >= 2) return farCard('farRoyal', 7, 17);
-  g.add(lathe([[0.42, 0], [0.36, 0.6], [0.3, 2], [0.33, 6], [0.38, 8.5], [0.3, 11], [0.26, 12.5]], lod ? 10 : 18), 0x9e998e, { rough: 0.85, vary: 0.05, sway: sw(H * 2) });
-  g.add(lathe([[0.26, 0], [0.3, 0.5], [0.3, 1.8], [0.22, 2.4], [0.1, 2.7]], lod ? 8 : 14), 0x6f8a44, { m: T(0, 12.5, 0), rough: 0.6, sway: sw(H * 1.5) });
-  const n = lod ? 9 : 16;
-  for (let k = 0; k < n; k++) {
-    const a = k / n * Math.PI * 2 + r() * 0.3, up = k % 3 === 0 ? 0.6 : (r() - 0.2) * 0.5;
-    g.add(frond(4.2, 1.6, 2.2 - up * 1.5, lod ? 5 : 8, 0.3), 0x8cae5c, { m: T(0, 15.0, 0, a, 0, up), rect: cellRect('frond'), sway: (x, y) => 0.6 + Math.max(0, 15 - y) * 0.2, vary: 0.1, rough: 0.7, sphereN: [0, 13.5, 0], up: 0.6 });
+// a leaf card: w x h, centred on (x, y, z), turned at random, its normals from the crown's centre c
+function leafCard(g, cell, x, y, z, s, col, rnd, c, sway, up = 0.3) {
+  const q = card(s, s, 1).translate(0, -s / 2, 0);
+  g.add(q, col, { m: T(x, y + s * 0.45, z, rnd() * Math.PI * 2, (rnd() - 0.5) * 1.6, (rnd() - 0.5) * 1.0), rect: cellRect(cell), sway: () => sway, vary: 0.1, rough: 0.72, sphereN: c, up });
+}
+// a crown: n cards scattered in an ellipsoid (rx, ry, rz) about (cx, cy, cz), colours varied card by card
+function crown(g, cell, cx, cy, cz, rx, ry, rz, n, s, base, rnd, sway = 0.35, flat = 0) {
+  const C = new THREE.Color(base);
+  for (let i = 0; i < n; i++) {
+    let x, y, z; do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; } while (x * x + y * y + z * z > 1);
+    const shell = 0.55 + 0.45 * Math.sqrt(x * x + y * y + z * z);   // more on the outside
+    const k = 0.82 + rnd() * 0.3, hue = (rnd() - 0.5) * 0.05;
+    const col = C.clone().offsetHSL(hue, (rnd() - 0.5) * 0.1, (rnd() - 0.5) * 0.06).multiplyScalar(k * (0.85 + 0.25 * (y * 0.5 + 0.5)));
+    leafCard(g, cell, cx + x * rx * shell, cy + y * ry * shell - flat * Math.abs(y), cz + z * rz * shell, s * (0.8 + rnd() * 0.45), col, rnd, [cx, cy - ry * 0.4, cz], sway);
   }
+}
+function branch(g, a, b, r0, r1, col, rad = 6, sway = 0) {
+  const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.15 * Math.hypot(b[0] - a[0], b[2] - a[2]) * 0.2, (a[2] + b[2]) / 2];
+  g.add(tube([a, mid, b], t => r0 + (r1 - r0) * t, 4, rad), col, { rough: 0.95, vary: 0.15, sway: (x, y, z) => sway * Math.hypot(x, z) / 12 });
+}
+// one pinnate frond, leaflet by leaflet: rachis along local +x drooping, leaflets in a V, swept toward the tip
+function pinnate(len, droop, n, maxL, lift = 0.25) {
+  const pos = [], uv = [], idx = [], R = cellRect('leaflet'), rach = [];
+  const P = t => [len * t, lift * len * Math.sin(Math.PI * t * 0.7) - droop * t * t, 0];
+  for (let i = 0; i < n; i++) {
+    const t = 0.08 + 0.9 * i / n, b = P(t), L = maxL * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.05 + 0.03)), 0.75);
+    const t2 = Math.min(1, t + 0.02), b2 = P(t2), fx = b2[0] - b[0], fy = b2[1] - b[1], fl = Math.hypot(fx, fy) || 1;
+    for (const s of [1, -1]) {
+      const sweep = 0.9 - 0.4 * t, hang = 0.45 + 0.5 * t;   // forward angle, droop of the leaflet
+      const dx = Math.cos(sweep) * fx / fl, dy = Math.cos(sweep) * fy / fl - Math.sin(hang) * 0.6, dz = s * Math.sin(sweep) * Math.cos(hang);
+      const dl = Math.hypot(dx, dy, dz), tip = [b[0] + dx / dl * L, b[1] + dy / dl * L, b[2] + dz / dl * L];
+      const w = 0.055 + 0.03 * Math.sin(Math.PI * t), wx = 0, wy = w * 0.9, wz = 0;   // width across, mostly vertical so it reads from the side and above
+      const k = pos.length / 3;
+      pos.push(b[0] - wx, b[1] - wy, b[2], b[0] + wx, b[1] + wy, b[2], tip[0] + wx, tip[1] + wy, tip[2], tip[0] - wx, tip[1] - wy, tip[2]);
+      uv.push(R[0], R[1], R[0], R[1] + R[3], R[0] + R[2], R[1] + R[3], R[0] + R[2], R[1]);
+      idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const rg = tube([P(0), P(0.33), P(0.66), P(1)], t => 0.05 * (1 - 0.75 * t), 8, 4);
+  return { leaves: g, rachis: rg, P };
+}
+const PALM_BARK = (lo, hi, ring = 0.22) => (x, y) => { const k = (y % ring) / ring, c = new THREE.Color(lo).lerp(new THREE.Color(hi), 0.5 + 0.5 * Math.sin(y * 1.7)); return k < 0.12 ? c.clone().multiplyScalar(0.72) : c; };
+function palmCrown(g, cx, cy, cz, n, len, droop, maxL, lod, col, rnd, tilt = 0) {
+  for (let k = 0; k < n; k++) {
+    const a = k / n * Math.PI * 2 + rnd() * 0.25, up = (k % 3 === 0 ? 0.55 : k % 3 === 1 ? 0.15 : -0.15) + (rnd() - 0.5) * 0.25;
+    const L = len * (0.85 + rnd() * 0.25), m = T(cx, cy, cz, a, 0, up + tilt);
+    if (lod === 0) {
+      const f = pinnate(L, droop * (1.1 - up), 28, maxL);
+      g.add(f.leaves, new THREE.Color(col).offsetHSL((rnd() - 0.5) * 0.03, 0, (rnd() - 0.5) * 0.05), { m, keepUV: true, rect: null, sway: (x, y) => 0.6 + Math.max(0, cy - y) * 0.25, rough: 0.6, sphereN: [cx, cy - 1.2, cz], up: 0.7, uvAsIs: true });
+      g.add(f.rachis, 0x9a9468, { m, rough: 0.7, sway: (x, y) => 0.6 + Math.max(0, cy - y) * 0.25 });
+    } else {
+      const fr = frond(L, maxL * 1.7, droop * (1.1 - up), 6, 0.35);
+      g.add(fr, col, { m, rect: cellRect('frond'), sway: (x, y) => 0.6 + Math.max(0, cy - y) * 0.25, rough: 0.6, sphereN: [cx, cy - 1.2, cz], up: 0.7 });
+    }
+  }
+}
+function palmRoyal(lod) {
+  if (lod >= 2) return farCard('farRoyal', 8, 17.5);
+  const g = new GB(), r = rng(21), H = 13.2;
+  g.add(lathe([[0.48, 0], [0.4, 0.5], [0.33, 2], [0.36, 6.5], [0.4, 9], [0.33, 11.5], [0.29, H]], lod ? 10 : 16), 0x8e8a82, { rough: 0.85, sway: sw(H * 2), colFn: PALM_BARK(0x86827a, 0x9c988e, 0.3) });
+  g.add(lathe([[0.29, 0], [0.33, 0.4], [0.33, 2.0], [0.26, 2.5], [0.12, 2.75]], lod ? 8 : 14), 0x6f8f46, { m: T(0, H, 0), rough: 0.55, sway: sw(H * 1.6) });
+  palmCrown(g, 0, H + 2.3, 0, lod ? 10 : 16, 4.6, 2.6, 1.05, lod, 0x86a85a, r);
   return g.build();
 }
 function palmCoconut(lod) {
+  if (lod >= 2) return farCard('farCoconut', 8, 12.5);
   const g = new GB(), r = rng(33);
-  if (lod >= 2) return farCard('farCoconut', 7, 12);
-  const pts = [[0, 0, 0], [0.3, 3, 0], [1.1, 6, 0], [2.2, 8.5, 0], [2.9, 10.5, 0]];
-  g.add(tube(pts, t => 0.24 - t * 0.08, lod ? 8 : 16, lod ? 6 : 10), 0x8f8070, { rough: 0.9, vary: 0.1, sway: (x, y) => Math.pow(y / 22, 1.6) });
-  const n = lod ? 9 : 15;
-  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + r(), up = (r() - 0.4) * 0.5; g.add(frond(4.4, 1.5, 2.8 - up, lod ? 5 : 8, 0.35), 0x8aaa58, { m: T(2.9, 10.6, 0, a, 0, up), rect: cellRect('frond'), sway: (x, y) => 0.7 + Math.max(0, 10.6 - y) * 0.2, vary: 0.12, rough: 0.7, sphereN: [2.9, 9.4, 0], up: 0.6 }); }
-  if (!lod) for (let k = 0; k < 5; k++) g.add(sph(0.16, 8, 6), 0x7a6a2a, { m: T(2.9 + Math.cos(k * 1.3) * 0.25, 10.3, Math.sin(k * 1.3) * 0.25), rough: 0.6, sway: 0.5 });
+  const pts = [[0, 0, 0], [0.35, 3, 0], [1.1, 6, 0], [2.1, 8.5, 0], [2.85, 10.4, 0]];
+  g.add(tube(pts, t => 0.3 - t * 0.11, lod ? 8 : 18, lod ? 7 : 12), 0x8f8070, { rough: 0.9, sway: (x, y) => Math.pow(y / 22, 1.6), colFn: PALM_BARK(0x857868, 0x9c8e7c, 0.2) });
+  palmCrown(g, 2.85, 10.5, 0, lod ? 11 : 18, 4.4, 3.4, 0.95, lod, 0x8cab5c, r, -0.1);
+  // the dead fronds hanging under the crown and the nuts
+  for (let k = 0; k < (lod ? 2 : 4); k++) g.add(frond(3.0, 0.9, 2.6, 5, 0.4), 0x8a6e44, { m: T(2.85, 10.2, 0, k * 1.6 + 0.4, 0, -0.9), rect: cellRect('frond'), sway: 0.6, rough: 0.9 });
+  if (!lod) for (let k = 0; k < 7; k++) g.add(sph(0.15, 8, 6), k % 3 ? 0x7a6a2a : 0x5e7a2a, { m: T(2.85 + Math.cos(k * 0.9) * 0.28, 10.15 - (k % 2) * 0.18, Math.sin(k * 0.9) * 0.28), rough: 0.5, sway: 0.5 });
   return g.build();
 }
+function pleatedFan(R, segs) {   // a costapalmate fan: a half disc, its segments folded up and down, split at the rim
+  const pos = [], uv = [], idx = [], C = cellRect('fan');
+  pos.push(0, 0, 0); uv.push(C[0] + C[2] * 0.5, C[1] + C[3] * 0.5);
+  for (let i = 0; i <= segs * 2; i++) {
+    const a = -Math.PI / 2 + i / (segs * 2) * Math.PI, rr = i % 2 ? R * 0.96 : R, fold = (i % 2 ? 1 : -1) * R * 0.07;
+    pos.push(Math.cos(a) * rr, Math.sin(a) * rr * 0.98, fold + Math.cos(a) * R * 0.12);
+    uv.push(C[0] + C[2] * (0.5 + 0.5 * Math.cos(a) * rr / R), C[1] + C[3] * (0.5 + 0.5 * Math.sin(a) * rr / R));
+  }
+  for (let i = 1; i <= segs * 2; i++) idx.push(0, i, i + 1);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 function palmSabal(lod) {
-  const g = new GB(), r = rng(45), H = 9;
-  if (lod >= 2) return farCard('farSabal', 5.5, 10.5);
-  g.add(lathe([[0.3, 0], [0.27, 1], [0.27, 6], [0.3, 7.5], [0.34, 8.5]], lod ? 8 : 14), 0x8c8170, { rough: 0.95, vary: 0.18, sway: sw(H * 2) });
-  if (!lod) for (let k = 0; k < 26; k++) { const y = 3.5 + k * 0.19, a = k * 2.4; g.add(box(0.1, 0.35, 0.06), 0x7a6a56, { m: T(Math.cos(a) * 0.3, y, Math.sin(a) * 0.3, -a, 0.5), rough: 0.95, sway: sw(H * 2) }); }   // the bootjacks
-  const n = lod ? 12 : 24;
+  if (lod >= 2) return farCard('farSabal', 6, 10.5);
+  const g = new GB(), r = rng(45), H = 8.4;
+  g.add(lathe([[0.32, 0], [0.28, 1], [0.27, 6], [0.3, 7.5], [0.34, H]], lod ? 8 : 14), 0x8c8170, { rough: 0.95, vary: 0.18, sway: sw(H * 2), colFn: PALM_BARK(0x7c7262, 0x968a78, 0.35) });
+  if (!lod) for (let k = 0; k < 40; k++) { const y = 2.5 + k * 0.15, a = k * 2.4; g.add(box(0.12, 0.38, 0.07), k % 2 ? 0x7a6a56 : 0x6a5c4a, { m: T(Math.cos(a) * 0.3, y, Math.sin(a) * 0.3, -a, 0.55), rough: 0.95, sway: sw(H * 2) }); }
+  const n = lod ? 14 : 26;
   for (let k = 0; k < n; k++) {
-    const u = (k + 0.5) / n, el = Math.acos(1 - u * 1.4) - 0.2, a = k * 2.399;
-    const L = 1.7, ex = Math.cos(a) * Math.sin(el), ez = Math.sin(a) * Math.sin(el), ey = Math.cos(el);
-    g.add(tube([[0, 8.6, 0], [ex * L * 0.5, 8.6 + ey * L * 0.5, ez * L * 0.5], [ex * L, 8.6 + ey * L * 0.8, ez * L]], 0.02, 3, 4), 0x6f7a46, { sway: 0.5 });
-    const fan = new THREE.CircleGeometry(1.35, lod ? 6 : 10, 0, Math.PI).rotateZ(-Math.PI / 2);
-    const P = fan.attributes.position, uv = fan.attributes.uv; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setZ(i, Math.abs(y) * 0.25 + x * x * 0.18); uv.setXY(i, x / 1.35 * 0.5 + 0.5 * 0 + 0.5, y / 2.7 + 0.5); }
-    fan.computeVertexNormals();
-    g.add(fan, 0x86a256, { m: T(ex * L, 8.6 + ey * L * 0.8, ez * L, -a + Math.PI / 2, -(Math.PI / 2 - el) * 0.9, 0), rect: cellRect('fan'), sway: 0.9, vary: 0.12, rough: 0.7, sphereN: [0, 8.8, 0], up: 0.3 });
+    const u = (k + 0.5) / n, el = Math.acos(1 - u * 1.5) - 0.15, a = k * 2.399, L = 1.6 + r() * 0.4;
+    const ex = Math.cos(a) * Math.sin(el), ez = Math.sin(a) * Math.sin(el), ey = Math.cos(el);
+    g.add(tube([[0, H + 0.2, 0], [ex * L * 0.5, H + 0.2 + ey * L * 0.5, ez * L * 0.5], [ex * L, H + 0.2 + ey * L * 0.75, ez * L]], 0.025, 3, 4), 0x7a8a4a, { sway: 0.5, rough: 0.7 });
+    const dead = !lod && el > 1.9 && k % 2;
+    g.add(pleatedFan(1.4, lod ? 6 : 11), dead ? 0x8f7a50 : new THREE.Color(0x8aa65a).offsetHSL((r() - 0.5) * 0.03, 0, (r() - 0.5) * 0.06), { m: T(ex * L, H + 0.2 + ey * L * 0.75, ez * L, -a + Math.PI / 2, -(Math.PI / 2 - el) * 0.95, 0), keepUV: true, uvAsIs: true, sway: 0.9, rough: 0.65, sphereN: [0, H, 0], up: 0.4 });
   }
   return g.build();
 }
 function liveOak(lod) {
-  const g = new GB(), r = rng(57);
-  if (lod >= 2) return farCard('farOak', 18, 11);
-  g.add(lathe([[0.9, 0], [0.7, 0.4], [0.6, 1.5], [0.65, 2.6], [0.4, 3.2]], lod ? 8 : 14), 0x5a4c40, { rough: 0.95, vary: 0.2 });
+  if (lod >= 2) return farCard('farOak', 20, 11, 3);
+  const g = new GB(), r = rng(57), bark = 0x5c5046;
+  g.add(lathe([[1.0, 0], [0.75, 0.35], [0.62, 1.4], [0.68, 2.4], [0.45, 3.0]], lod ? 8 : 14), bark, { rough: 0.95, vary: 0.25 });
   const limbs = lod ? 5 : 8;
   for (let k = 0; k < limbs; k++) {
-    const a = k / limbs * Math.PI * 2 + r() * 0.5, L = 6 + r() * 3.5, dx = Math.cos(a), dz = Math.sin(a);
-    const pts = [[0, 2.6, 0], [dx * L * 0.35, 3.6 + r(), dz * L * 0.35], [dx * L * 0.7, 4.6 + r() * 1.5, dz * L * 0.7], [dx * L, 4.2 + r() * 2.5, dz * L]];
-    g.add(tube(pts, t => 0.35 * (1 - t * 0.75), lod ? 5 : 8, lod ? 5 : 7), 0x5a4c40, { rough: 0.95, vary: 0.2, sway: (x, y, z) => Math.hypot(x, z) / 30 });
-    for (let c = 0; c < (lod ? 3 : 5); c++) { const t = 0.45 + c * 0.14, p = [dx * L * t, 5.2 + r() * 2.5 + t * 1.2, dz * L * t]; clump(g, p[0] + (r() - 0.5) * 2, p[1], p[2] + (r() - 0.5) * 2, 3.2 + r() * 1.6, 'leaves', r() < 0.5 ? 0x6e8a4c : 0x7a9452, r, lod ? 2 : 3, 0.35); }
-    if (!lod) for (let m = 0; m < 2; m++) { const t = 0.5 + r() * 0.4; g.add(card(0.5, 1.6, 1).translate(0, -1.6, 0), 0x9aa48a, { m: T(dx * L * t, 4.0 + t * 1.5, dz * L * t, r() * 3), rect: cellRect('grass'), sway: 0.8, rough: 0.9 }); }   // Spanish moss
+    const a = k / limbs * Math.PI * 2 + r() * 0.5, L = 6.5 + r() * 3.5, dx = Math.cos(a), dz = Math.sin(a);
+    const p0 = [0, 2.4, 0], p1 = [dx * L * 0.35, 3.6 + r() * 0.6, dz * L * 0.35], p2 = [dx * L * 0.7, 3.6 + r() * 0.8, dz * L * 0.7], p3 = [dx * L, 4.6 + r() * 1.6, dz * L];
+    g.add(tube([p0, p1, p2, p3], t => 0.36 * (1 - t * 0.78), lod ? 5 : 9, lod ? 5 : 7), bark, { rough: 0.95, vary: 0.25, sway: (x, y, z) => Math.hypot(x, z) / 40 });
+    if (!lod) for (const t of [0.5, 0.8]) { const b = [dx * L * t, 4 + t * 1.2, dz * L * t], a2 = a + (r() - 0.5) * 1.8, l2 = 2.5 + r() * 2; branch(g, b, [b[0] + Math.cos(a2) * l2, b[1] + 1.2 + r() * 1.2, b[2] + Math.sin(a2) * l2], 0.12, 0.04, bark, 5, 0.5); }
+    crown(g, 'oakleaf', dx * L * 0.72, 6.0 + r() * 0.8, dz * L * 0.72, 3.6, 1.6, 3.6, lod ? 18 : 48, 2.3, 0x8aa262, r, 0.3);
+    if (!lod) for (let m = 0; m < 3; m++) { const t = 0.4 + r() * 0.5; g.add(card(0.7, 1.9, 1).translate(0, -1.9, 0), 0xa8ae96, { m: T(dx * L * t + (r() - 0.5), 4.3 + t * 1.3, dz * L * t + (r() - 0.5), r() * 3), rect: cellRect('moss'), sway: 0.8, rough: 0.9 }); }
   }
-  clump(g, 0, 7.5, 0, 5, 'leaves', 0x74904e, r, lod ? 2 : 4, 0.3);
+  crown(g, 'oakleaf', 0, 7.6, 0, 5, 1.9, 5, lod ? 16 : 50, 2.5, 0x86a060, r, 0.3);
   return g.build();
 }
 function streetTree(lod) {
-  const g = new GB(), r = rng(69);
-  if (lod >= 2) return farCard('farStreet', 6, 9.5);
-  g.add(lathe([[0.2, 0], [0.16, 0.3], [0.14, 2.5], [0.1, 3.2]], lod ? 6 : 10), 0x5a5048, { rough: 0.95, vary: 0.15 });
-  for (let k = 0; k < (lod ? 3 : 5); k++) { const a = k * 2.3, dx = Math.cos(a), dz = Math.sin(a); g.add(tube([[0, 2.8, 0], [dx * 0.8, 4.2, dz * 0.8], [dx * 1.6, 6.0, dz * 1.6]], t => 0.09 * (1 - t * 0.6), 4, 5), 0x5a5048, { rough: 0.95, sway: (x, y) => y / 40 }); }
-  for (let k = 0; k < (lod ? 5 : 10); k++) { const a = r() * Math.PI * 2, rr = r() * 1.8, y = 4.5 + r() * 3.5; clump(g, Math.cos(a) * rr, y, Math.sin(a) * rr, 2.4 + r(), 'leaves', r() < 0.5 ? 0x7a9650 : 0x6e8a4a, r, lod ? 2 : 3, 0.4); }
+  if (lod >= 2) return farCard('farStreet', 6.5, 10);
+  const g = new GB(), r = rng(69), bark = 0x6a6258;
+  g.add(lathe([[0.22, 0], [0.17, 0.3], [0.15, 2.4], [0.12, 3.0]], lod ? 6 : 10), bark, { rough: 0.95, vary: 0.2, colFn: (x, y, z) => new THREE.Color(Math.sin(x * 40 + y * 3) > 0.3 ? 0x8a8474 : 0x5e564c) });
+  const tips = [];
+  for (let k = 0; k < (lod ? 3 : 4); k++) {
+    const a = k / 4 * Math.PI * 2 + r() * 0.6, dx = Math.cos(a), dz = Math.sin(a), b = [dx * 1.3, 5.0, dz * 1.3];
+    branch(g, [0, 2.8, 0], b, 0.11, 0.06, bark, 6, 0.3);
+    for (let j = 0; j < (lod ? 1 : 3); j++) { const a2 = a + (r() - 0.5) * 1.6, t = [b[0] + Math.cos(a2) * 1.4, b[1] + 1.2 + r() * 1.6, b[2] + Math.sin(a2) * 1.4]; if (!lod) branch(g, b, t, 0.05, 0.02, bark, 4, 0.5); tips.push(t); }
+  }
+  crown(g, 'broadleaf', 0, 6.4, 0, 2.8, 2.5, 2.8, lod ? 34 : 84, 1.9, 0x9ab46a, r, 0.4);
+  for (const t of tips) crown(g, 'broadleaf', t[0], t[1], t[2], 0.9, 0.8, 0.9, lod ? 2 : 5, 1.4, 0x92ae64, r, 0.45);
   return g.build();
 }
 function slashPine(lod) {
-  const g = new GB(), r = rng(81);
   if (lod >= 2) return farCard('farPine', 6.5, 18);
-  g.add(lathe([[0.3, 0], [0.24, 1], [0.16, 10], [0.1, 15], [0.04, 17.5]], lod ? 6 : 10), 0x8a5a3c, { rough: 0.95, vary: 0.25, sway: sw(36) });
-  for (let k = 0; k < (lod ? 6 : 12); k++) { const y = 11 + k * 0.5, a = k * 2.4, L = 1.4 + r() * 1.4 - k * 0.06, dx = Math.cos(a), dz = Math.sin(a); g.add(tube([[0, y, 0], [dx * L, y + 0.4, dz * L]], 0.05, 2, 4), 0x6a4a34, { sway: y / 30 }); clump(g, dx * L, y + 0.9, dz * L, 1.9, 'pine', 0x7f9a5c, r, 2, y / 25); }
-  clump(g, 0, 17.2, 0, 2.2, 'pine', 0x7f9a5c, r, 3, 0.8);
+  const g = new GB(), r = rng(81);
+  g.add(lathe([[0.32, 0], [0.25, 1], [0.17, 10], [0.1, 15], [0.04, 17.5]], lod ? 6 : 12), 0x8a5a3c, { rough: 0.95, sway: sw(36), colFn: (x, y, z) => new THREE.Color(Math.sin(y * 9 + Math.atan2(z, x) * 3) > 0.2 ? 0x9a6a48 : 0x6a4430) });
+  for (let k = 0; k < (lod ? 7 : 14); k++) {
+    const y = 10.5 + k * 0.48, a = k * 2.4, L = 1.6 + r() * 1.4 - k * 0.06, dx = Math.cos(a), dz = Math.sin(a), tip = [dx * L, y + 0.5, dz * L];
+    branch(g, [0, y, 0], tip, 0.07, 0.03, 0x6a4a34, 4, 0.4);
+    crown(g, 'pine', tip[0], tip[1] + 0.3, tip[2], 0.7, 0.35, 0.7, lod ? 2 : 4, 1.5, 0x7d9a58, r, y / 25);
+  }
+  crown(g, 'pine', 0, 17.2, 0, 0.7, 0.6, 0.7, 4, 1.8, 0x7d9a58, r, 0.8);
   return g.build();
 }
 function mangrove(lod) {
+  if (lod >= 2) return farCard('farMangrove', 6.5, 4.8);
   const g = new GB(), r = rng(93);
-  if (lod >= 2) return farCard('farMangrove', 6, 4.5);
-  for (let k = 0; k < (lod ? 4 : 9); k++) { const a = k / 9 * Math.PI * 2 + r() * 0.4, R = 1.2 + r() * 1.0; g.add(tube([[Math.cos(a) * R, -0.6, Math.sin(a) * R], [Math.cos(a) * R * 0.6, 0.6 + r() * 0.3, Math.sin(a) * R * 0.6], [Math.cos(a) * 0.2, 1.3, Math.sin(a) * 0.2]], t => 0.06 * (1 - t * 0.3), 5, 5), 0x6a5a48, { rough: 0.95 }); }
-  g.add(tube([[0, 1.2, 0], [0.2, 2.2, 0.1], [0.1, 3.0, -0.1]], 0.12, 4, 6), 0x5e5040, { rough: 0.95 });
-  for (let k = 0; k < (lod ? 4 : 8); k++) { const a = r() * Math.PI * 2, rr = r() * 2.0; clump(g, Math.cos(a) * rr, 2.4 + r() * 1.6, Math.sin(a) * rr, 2.4, 'mangrove', 0x7d9e58, r, 2, 0.3); }
+  for (let k = 0; k < (lod ? 5 : 12); k++) { const a = k / 12 * Math.PI * 2 + r() * 0.4, R = 1.3 + r() * 1.1; g.add(tube([[Math.cos(a) * R, -0.7, Math.sin(a) * R], [Math.cos(a) * R * 0.75, 0.5 + r() * 0.4, Math.sin(a) * R * 0.75], [Math.cos(a) * R * 0.3, 1.2, Math.sin(a) * R * 0.3], [0, 1.4, 0]], t => 0.055 * (1 - t * 0.3), 6, 5), 0x6a5c4a, { rough: 0.95, vary: 0.2 }); }
+  g.add(tube([[0, 1.3, 0], [0.2, 2.2, 0.1], [0.1, 3.0, -0.1]], 0.13, 4, 6), 0x5e5040, { rough: 0.95 });
+  crown(g, 'mangrove', 0, 3.2, 0, 2.6, 1.2, 2.6, lod ? 18 : 60, 1.7, 0x7a9858, r, 0.3);
   return g.build();
 }
-function shrub(lod, col = 0x86aa5e) {
+function shrub(lod) {
+  if (lod >= 2) return farCard('farShrub', 1.8, 1.5);
   const g = new GB(), r = rng(105);
-  if (lod >= 2) return farCard('farShrub', 1.6, 1.3);
-  for (let k = 0; k < (lod ? 2 : 4); k++) clump(g, (r() - 0.5) * 0.6, 0.9 + r() * 0.3, (r() - 0.5) * 0.6, 1.4, 'leaves', col, r, 2, 0.2);
+  crown(g, 'oakleaf', 0, 0.8, 0, 0.85, 0.6, 0.85, lod ? 10 : 30, 1.0, 0x86a25e, r, 0.15);
   return g.build();
 }
 function palmetto(lod) {
   const g = new GB(), r = rng(117);
-  for (let k = 0; k < (lod ? 5 : 10); k++) { const a = k * 2.4, el = 0.5 + r() * 0.7, ex = Math.cos(a) * Math.sin(el), ez = Math.sin(a) * Math.sin(el); const fan = new THREE.CircleGeometry(0.7, 8, 0, Math.PI).rotateZ(-Math.PI / 2); const uv = fan.attributes.uv, P = fan.attributes.position; for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / 0.7 * 0.5 + 0.5, P.getY(i) / 1.4 + 0.5); g.add(fan, 0x9aae66, { m: T(ex * 0.9, 0.5 + Math.cos(el) * 0.8, ez * 0.9, -a + Math.PI / 2, -(Math.PI / 2 - el)), rect: cellRect('fan'), sway: 0.4, sphereN: [0, 0.3, 0], up: 0.5 }); }
+  for (let k = 0; k < (lod ? 6 : 12); k++) { const a = k * 2.4, el = 0.5 + r() * 0.8, ex = Math.cos(a) * Math.sin(el), ez = Math.sin(a) * Math.sin(el); g.add(pleatedFan(0.6, 7), new THREE.Color(0x98a868).offsetHSL(0, 0, (r() - 0.5) * 0.08), { m: T(ex * 0.8, 0.35 + Math.cos(el) * 0.7, ez * 0.8, -a + Math.PI / 2, -(Math.PI / 2 - el)), keepUV: true, uvAsIs: true, sway: 0.4, sphereN: [0, 0, 0], up: 0.5 }); }
   return g.build();
 }
 function flowerBed() {
   const g = new GB(), r = rng(129);
-  g.add(rbox(3.0, 0.45, 1.4, 0.08), 0xcfc6b4, { rough: 0.85 });
+  g.add(rbox(3.0, 0.45, 1.4, 0.08, 2), 0xcfc6b4, { rough: 0.85 });
   g.add(box(2.8, 0.02, 1.2), 0x3a2e22, { m: T(0, 0.42, 0), rough: 1 });
-  for (let k = 0; k < 9; k++) g.add(card(0.7, 0.55), 0xffffff, { m: T(-1.1 + (k % 5) * 0.55, 0.42, (k < 5 ? -0.25 : 0.25), r() * 3), rect: cellRect('flowers'), sway: 0.15 });
+  for (let k = 0; k < 16; k++) leafCard(g, 'flowers', -1.2 + (k % 8) * 0.34, 0.55 + r() * 0.15, k < 8 ? -0.28 : 0.28, 0.7, 0xffffff, r, [0, 0, 0], 0.15, 0.7);
   return g.build();
 }
-function seaOats() { const g = new GB(), r = rng(141); for (let k = 0; k < 5; k++) g.add(card(0.9, 1.1), 0xd8cf98, { m: T((r() - 0.5) * 0.6, 0, (r() - 0.5) * 0.6, r() * 3), rect: cellRect('grass'), sway: (x, y) => y * 0.6, sphereN: [0, -0.5, 0], up: 0.8 }); return g.build(); }
-function farCard(cell, w, h) { const g = new GB(); for (const a of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].slice(0, 3)) g.add(card(w, h), 0xe8f0dc, { m: T(0, 0, 0, a), rect: cellRect(cell), sway: (x, y) => (y / h) * 0.4, sphereN: [0, h * 0.35, 0], up: 0.5 }); return g.build(); }
+function seaOats() { const g = new GB(), r = rng(141); for (let k = 0; k < 6; k++) g.add(card(0.9, 1.15), 0xffffff, { m: T((r() - 0.5) * 0.6, 0, (r() - 0.5) * 0.6, r() * 3), rect: cellRect('grass'), sway: (x, y) => y * 0.6, sphereN: [0, -0.5, 0], up: 0.8 }); return g.build(); }
+function farCard(cell, w, h, n = 3) { const g = new GB(); for (let i = 0; i < n; i++) g.add(card(w, h), 0xffffff, { m: T(0, 0, 0, i * Math.PI / n), rect: cellRect(cell), sway: (x, y) => (y / h) * 0.4, sphereN: [0, h * 0.35, 0], up: 0.5 }); return g.build(); }
 
 const TREES = {
-  'palm-royal': ['Royal palm', palmRoyal], 'palm-coconut': ['Coconut palm (leaning)', palmCoconut], 'palm-sabal': ['Sabal (cabbage) palm', palmSabal],
-  'oak-live': ['Live oak (spreading, Spanish moss)', liveOak], 'tree-street': ['Street tree (honey locust / plane)', streetTree], 'pine-slash': ['Slash pine', slashPine],
+  'palm-royal': ['Royal palm (ringed grey trunk, green crownshaft, leaflet fronds)', palmRoyal], 'palm-coconut': ['Coconut palm (leaning, nuts, dead fronds)', palmCoconut], 'palm-sabal': ['Sabal (cabbage) palm (bootjacks, pleated fans)', palmSabal],
+  'oak-live': ['Live oak (low spreading limbs, Spanish moss)', liveOak], 'tree-street': ['Street tree (plane / honey locust, branched)', streetTree], 'pine-slash': ['Slash pine', slashPine],
   'mangrove': ['Red mangrove (prop roots)', mangrove], 'shrub': ['Shrub (sea grape / pittosporum)', shrub],
 };
 for (const [id, [name, f]] of Object.entries(TREES)) for (const lod of [0, 1, 2]) piece(lod ? `${id}@${lod}` : id, 'planting', 'both', name + (lod ? ` (${['', 'mid', 'far card'][lod]})` : ''), () => f(lod), { tree: true, lod, base: id });
-piece('palmetto', 'planting', 'fl', 'Saw palmetto (low fans)', () => palmetto(0), { tree: true });
-piece('flower-bed', 'planting', 'both', 'Flower bed (raised planter)', () => flowerBed(), { tree: true });
+piece('palmetto', 'planting', 'fl', 'Saw palmetto (low pleated fans)', () => palmetto(0), { tree: true });
+piece('flower-bed', 'planting', 'both', 'Flower bed (raised planter, hibiscus and bougainvillea)', () => flowerBed(), { tree: true });
 piece('sea-oats', 'planting', 'fl', 'Sea oats / dune grass tuft', () => seaOats(), { tree: true });
+
+
+// -- far levels for the lights and signals (lod 2): a few prisms each, the lens still lit
+function farLamp(h, reach, col, poleC, twin = false, post = false) {
+  const g = new GB(), o = { rough: 0.5, metal: 0.5 };
+  g.add(cyl(0.07, 0.11, h, 5), poleC, o);
+  for (const s of twin ? [1, -1] : [1]) {
+    if (!post) g.add(box(0.06, 0.06, reach), poleC, { ...o, m: T(0, h, s * reach / 2) });
+    g.add(box(0.36, 0.14, 0.5), poleC, { ...o, m: T(0, h - 0.12, s * reach) });
+    g.add(box(0.3, 0.02, 0.42), col, { m: T(0, h - 0.13, s * reach), emit: 1 });
+  }
+  return g.build();
+}
+piece('nyc-davit@far', 'light', 'nyc', 'NYC davit (far)', () => farLamp(8.9, 2.35, COL.lensCool, COL.poleNYC), { lod: 2, lamp: PIECES['nyc-davit'].lamp });
+piece('nyc-bishop@far', 'light', 'nyc', "Bishop's crook (far)", () => farLamp(6.0, 0.95, COL.lensWarm, COL.poleGreen), { lod: 2, lamp: PIECES['nyc-bishop'].lamp });
+piece('fl-cobra@far', 'light', 'fl', 'Cobra-head (far)', () => farLamp(9.6, 3.3, COL.lensWarm, COL.concrete), { lod: 2, lamp: PIECES['fl-cobra'].lamp });
+piece('fl-cobra-twin@far', 'light', 'fl', 'Twin cobra-head (far)', () => farLamp(10.6, 3.5, COL.lensWarm, COL.concrete, true), { lod: 2, lamp: PIECES['fl-cobra-twin'].lamp });
+piece('fl-acorn@far', 'light', 'fl', 'Acorn (far)', () => farLamp(4.9, 0, COL.lensWarm, 0x1d2a24, false, true), { lod: 2, lamp: PIECES['fl-acorn'].lamp });
+piece('bridge-lamp@far', 'light', 'fl', 'Bridge lamp (far)', () => farLamp(8.0, 1.75, COL.lensWarm, COL.galv), { lod: 2, lamp: PIECES['bridge-lamp'].lamp });
+piece('park-lamp@far', 'light', 'both', 'Park lantern (far)', () => farLamp(3.5, 0, COL.lensWarm, 0x22262a, false, true), { lod: 2, lamp: PIECES['park-lamp'].lamp });
+piece('utility-pole@far', 'utility', 'fl', 'Utility pole (far)', () => { const g = new GB(); g.add(cyl(0.12, 0.16, 11.6, 5), 0x6d5a45, { rough: 0.95 }); g.add(box(2.4, 0.12, 0.12), 0x6a5640, { m: T(0, 10.8, 0.14) }); return g.build(); }, { lod: 2, lamp: PIECES['utility-pole'].lamp, wires: PIECES['utility-pole'].wires });
+for (const [id, arm] of [['signal-mast-short', 2.2], ['signal-mast', 8], ['signal-mast-long', 13]]) piece(id + '@far', 'signal', 'both', 'Signal pole (far)', () => { const g = new GB(); g.add(cyl(0.11, 0.15, 7.3, 5), COL.galv, { rough: 0.4, metal: 0.7 }); g.add(box(0.12, 0.12, arm), COL.galv, { m: T(0, 6.2, arm / 2), rough: 0.4, metal: 0.7 }); return g.build(); }, { lod: 2, signal: PIECES[id].signal });
+piece('signal-head@far', 'signal', 'both', 'Signal head (far)', () => { const g = new GB(); g.add(box(0.5, 1.1, 0.25), COL.signalY, { m: T(0, -1.1, 0), rough: 0.5 }); return g.build(); }, { lod: 2 });
+
+
+// -- the squares' set pieces
+piece('tkts-steps', 'square', 'nyc', 'Red steps (a stepped glass grandstand over a ticket booth, lit from inside)', () => {
+  const g = new GB(), W = 9, D = 13, n = 14;
+  for (let k = 0; k < n; k++) { const y = k * 0.33, z = -D / 2 + k * (D / n); g.add(box(W, 0.06, D / n + 0.02), 0xc4202a, { m: T(0, y + 0.3, z + D / n / 2), rough: 0.15, metal: 0.1, emit: 0.6 }); g.add(box(W, 0.33, 0.04), 0xd83038, { m: T(0, y, z), rough: 0.1, emit: 0.85 }); }
+  g.add(box(W + 0.2, 0.08, 0.1), 0xb8bcc0, { m: T(0, n * 0.33 + 0.35, D / 2), rough: 0.3, metal: 0.8 });
+  for (const s of [1, -1]) { g.add(box(0.1, n * 0.33 + 1.2, D), 0x9fb8c4, { m: T(s * (W / 2 + 0.05), 0, 0), rough: 0.05, metal: 0.2 }); for (let k = 0; k <= 6; k++) g.add(cyl(0.03, 0.03, 1.0, 6), 0xb8bcc0, { m: T(s * (W / 2 - 0.1), (k / 6) * n * 0.33 + 0.3, -D / 2 + k / 6 * D), rough: 0.3, metal: 0.8 }); }
+  g.add(box(W - 0.4, 2.6, 3.2), 0x1c1c22, { m: T(0, 0, -D / 2 + 1.7), rough: 0.4 });
+  g.add(box(W - 0.6, 0.6, 0.05), 0xff3a3a, { m: T(0, 2.0, -D / 2 + 0.08), emit: 1.2 });
+  return g.build();
+});
+piece('statue', 'square', 'both', 'Statue on a granite plinth (bronze, a figure with a raised arm)', () => {
+  const g = new GB(), granite = 0x8e8a84, bronze = 0x5a4a32, o = { rough: 0.35, metal: 0.9 };
+  g.add(rbox(4.2, 0.5, 4.2, 0.06), granite, { rough: 0.55 }); g.add(rbox(3.2, 0.4, 3.2, 0.05), granite, { m: T(0, 0.5, 0), rough: 0.55 }); g.add(rbox(2.2, 2.6, 2.2, 0.08), 0x9a958e, { m: T(0, 0.9, 0), rough: 0.5 }); g.add(rbox(2.6, 0.35, 2.6, 0.06), granite, { m: T(0, 3.5, 0), rough: 0.55 });
+  const y = 3.85; g.add(lathe([[0.32, 0], [0.36, 0.9], [0.3, 1.0], [0.36, 1.6], [0.42, 2.1], [0.2, 2.3], [0.17, 2.45], [0.2, 2.6], [0.17, 2.85], [0, 2.9]], 14), bronze, { ...o, m: T(0, y, 0, 0, 0, 0, 1, 1, 0.75) });
+  g.add(tube([[0.35, y + 2.05, 0], [0.6, y + 2.6, 0.1], [0.75, y + 3.25, 0.15]], 0.09, 6, 6), bronze, o); g.add(tube([[-0.35, y + 2.0, 0], [-0.5, y + 1.5, 0.15], [-0.45, y + 1.05, 0.25]], 0.09, 6, 6), bronze, o);
+  g.add(lathe([[0, 0], [0.5, 0.05], [0.55, 0.3], [0.3, 1.4], [0, 1.45]], 12), bronze, { ...o, m: T(0.35, y + 0.0, 0.05, 0, 0, 0, 0.5, 1, 0.5) });
+  return g.build();
+});
+piece('clock-column', 'square', 'nyc', 'Four-faced street clock on a fluted column', () => {
+  const g = new GB(), c = 0x2b3a32, o = { rough: 0.35, metal: 0.7 };
+  g.add(lathe([[0.55, 0], [0.55, 0.3], [0.4, 0.45], [0.3, 0.7], [0.22, 0.9], [0.2, 4.6], [0.28, 4.8], [0.3, 5.0]], 20), c, o);
+  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.add(cyl(0.025, 0.025, 3.6, 4), 0x3a4a42, { ...o, m: T(Math.cos(a) * 0.2, 1.0, Math.sin(a) * 0.2) }); }
+  g.add(rbox(1.3, 1.3, 1.3, 0.12, 2), c, { ...o, m: T(0, 5.0, 0) });
+  for (const f of [0, 1, 2, 3]) { const a = f * Math.PI / 2; g.add(cyl(0.52, 0.52, 0.04, 28).rotateX(Math.PI / 2), 0xf4efe0, { m: T(Math.sin(a) * 0.66, 5.65, Math.cos(a) * 0.66, a), emit: 0.5, rough: 0.3 }); g.add(box(0.04, 0.4, 0.02), 0x111111, { m: T(Math.sin(a) * 0.69, 5.62, Math.cos(a) * 0.69, a, 0, 0.6) }); g.add(box(0.03, 0.3, 0.02), 0x111111, { m: T(Math.sin(a) * 0.69, 5.62, Math.cos(a) * 0.69, a, 0, -1.9) }); }
+  g.add(lathe([[0.75, 0], [0.5, 0.3], [0.2, 0.6], [0.08, 0.9], [0, 1.0]], 16), c, { ...o, m: T(0, 6.3, 0) }); g.add(sph(0.12, 10, 8), 0xc8a040, { m: T(0, 7.35, 0), rough: 0.3, metal: 1 });
+  return g.build();
+});
+piece('cafe-set', 'square', 'both', 'Café table and four chairs (bistro, the squares)', () => {
+  const g = new GB(), c = 0x3a4a3e, o = { rough: 0.4, metal: 0.7 };
+  g.add(cyl(0.38, 0.38, 0.03, 18), c, { ...o, m: T(0, 0.72, 0) }); g.add(cyl(0.03, 0.03, 0.72, 6), c, o); g.add(cyl(0.22, 0.24, 0.03, 12), c, o);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, x = Math.cos(a) * 0.72, z = Math.sin(a) * 0.72; g.add(rbox(0.42, 0.03, 0.42, 0.01), c, { ...o, m: T(x, 0.45, z, -a) }); g.add(rbox(0.42, 0.42, 0.03, 0.01), c, { ...o, m: T(x + Math.cos(a) * 0.2, 0.47, z + Math.sin(a) * 0.2, -a + Math.PI / 2, -0.15) }); for (const d of [[-0.17, -0.17], [0.17, -0.17], [0.17, 0.17], [-0.17, 0.17]]) g.add(cyl(0.012, 0.012, 0.45, 4), c, { ...o, m: T(x + d[0], 0, z + d[1]) }); }
+  g.add(cyl(0.025, 0.025, 2.4, 6), 0xdddddd, { m: T(0, 0.72, 0) }); for (let k = 0; k < 8; k++) g.add(new THREE.ConeGeometry(1.25, 0.4, 2, 1, true, k / 8 * Math.PI * 2, Math.PI / 4).translate(0, 2.95, 0), k % 2 ? 0xf2ede0 : 0x2f5a4a, { rough: 0.7 });
+  return g.build();
+});
+piece('planter-box', 'square', 'both', 'Planter box (granite, 2.4 m, with a tree pit)', () => { const g = new GB(); g.add(rbox(2.4, 0.55, 2.4, 0.06, 2), 0x9a958e, { rough: 0.55 }); g.add(box(2.1, 0.02, 2.1), 0x3a2e22, { m: T(0, 0.52, 0), rough: 1 }); return g.build(); });
 
 export function pieceList() { return Object.values(PIECES); }
 const GEOM = new Map();
@@ -613,47 +761,55 @@ export const pieceInfo = id => PIECES[id];
 
 // ---------------------------------------------------------------- the foliage atlas (painted once on a canvas)
 let ATLAS = null;
+const ASSETS = new URL('./', import.meta.url).href;
+// the foliage atlas: photographed leaves (assets/city/streets/foliage-color.jpg + foliage-alpha.png, built by
+// tools/city-foliage-atlas.py), joined on a canvas at load. Until it arrives the trees are invisible (alpha 0).
 export function foliageAtlas() {
   if (ATLAS) return ATLAS;
-  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S * 4; const x = cv.getContext('2d'), r = rng(2026);
-  const cell = (k, f) => { const [i, j] = CELL[k]; x.save(); x.translate(i * S, j * S); x.beginPath(); x.rect(0, 0, S, S); x.clip(); f(); x.restore(); };
-  const hsl = (h, s, l, a = 1) => `hsla(${h},${s}%,${l}%,${a})`;
-  cell('white', () => { x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); });
-  cell('frond', () => {   // along u (x) the rachis, leaflets either side (v 0..1)
-    x.strokeStyle = hsl(70, 35, 45); x.lineWidth = 3; x.beginPath(); x.moveTo(0, S / 2); x.lineTo(S, S / 2); x.stroke();
-    for (let i = 0; i < 70; i++) { const t = i / 70, u = t * S, L = S * 0.48 * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.05)); for (const s of [1, -1]) { x.strokeStyle = hsl(80 + r() * 25, 45 + r() * 15, 36 + r() * 16); x.lineWidth = 2.2 + r() * 1.5; x.beginPath(); x.moveTo(u, S / 2); x.quadraticCurveTo(u + 10, S / 2 + s * L * 0.5, u + 22, S / 2 + s * L); x.stroke(); } }
+  const cv = document.createElement('canvas'); cv.width = cv.height = 2048;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  const ready = (async () => {
+    const load = async f => { const i = new Image(); i.src = ASSETS + f; await i.decode(); return i; };
+    const [col, alp] = await Promise.all([load('foliage-color.jpg'), load('foliage-alpha.png')]);
+    const x = cv.getContext('2d'); x.drawImage(col, 0, 0, 2048, 2048);
+    const a = document.createElement('canvas'); a.width = a.height = 2048; const ax = a.getContext('2d'); ax.drawImage(alp, 0, 0, 2048, 2048);
+    const C = x.getImageData(0, 0, 2048, 2048), A = ax.getImageData(0, 0, 2048, 2048).data;
+    for (let i = 0; i < A.length; i += 4) C.data[i + 3] = A[i];
+    // the white cell stays opaque white (trunks and stems sample it)
+    for (let y = 0; y < 512; y++) for (let xx = 0; xx < 512; xx++) { const k = (y * 2048 + xx) * 4; C.data[k] = C.data[k + 1] = C.data[k + 2] = C.data[k + 3] = 255; }
+    x.putImageData(C, 0, 0); tex.needsUpdate = true; return true;
+  })().catch(e => { console.warn('streets: foliage atlas not loaded —', e); return false; });
+  ATLAS = { tex, canvas: cv, ready }; return ATLAS;
+}
+
+// ---------------------------------------------------------------- the ground's decals (painted once): manhole covers, drain
+// grates, oil stains, asphalt patches, tree grates, cracks — flat quads over the surfaces, alpha-blended
+export const DECAL = { manhole: 0, drain: 1, oil: 2, patch: 3, treegrate: 4, crack: 5, tyre: 6, utility: 7 };
+export const decalRect = k => { const i = DECAL[k] % 4, j = Math.floor(DECAL[k] / 4); return [i / 4 + 0.002, 1 - (j + 1) / 2 + 0.002, 0.25 - 0.004, 0.5 - 0.004]; };
+let DECALS = null;
+export function decalAtlas() {
+  if (DECALS) return DECALS;
+  const S = 256, cv = document.createElement('canvas'); cv.width = S * 4; cv.height = S * 2; const x = cv.getContext('2d'), r = rng(404);
+  const cell = (k, f) => { const i = DECAL[k] % 4, j = Math.floor(DECAL[k] / 4); x.save(); x.translate(i * S, j * S); x.beginPath(); x.rect(0, 0, S, S); x.clip(); f(); x.restore(); };
+  cell('manhole', () => {   // a cast-iron cover: rim, a diamond tread, the word
+    const c = S / 2; x.fillStyle = '#2f2c29'; x.beginPath(); x.arc(c, c, S * 0.47, 0, 7); x.fill();
+    x.fillStyle = '#4a4640'; x.beginPath(); x.arc(c, c, S * 0.42, 0, 7); x.fill();
+    x.strokeStyle = '#2c2925'; x.lineWidth = 3; for (let k = -12; k <= 12; k++) { x.beginPath(); x.moveTo(c + k * 14 - 120, c - 120); x.lineTo(c + k * 14 + 120, c + 120); x.stroke(); x.beginPath(); x.moveTo(c + k * 14 + 120, c - 120); x.lineTo(c + k * 14 - 120, c + 120); x.stroke(); }
+    x.fillStyle = '#5a554d'; x.beginPath(); x.arc(c, c, S * 0.13, 0, 7); x.fill(); x.fillStyle = '#28251f'; x.font = 'bold 20px Arial'; x.textAlign = 'center'; x.fillText('SEWER', c, c + 7);
+    const g = x.createRadialGradient(c, c, S * 0.3, c, c, S * 0.5); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(20,18,15,0.0)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
   });
-  cell('fan', () => {   // a fan: segments radiating from the left middle over a half disc
-    for (let i = 0; i < 46; i++) { const a = -Math.PI / 2 + i / 45 * Math.PI, L = S * (0.46 + r() * 0.04); x.strokeStyle = hsl(78 + r() * 25, 40 + r() * 15, 34 + r() * 16); x.lineWidth = 6; x.beginPath(); x.moveTo(S / 2, S / 2); x.lineTo(S / 2 + Math.cos(a) * L, S / 2 + Math.sin(a) * L); x.stroke(); }
-  });
-  const blobLeaves = (h0, hr, l0, n, sz) => { for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * S * 0.44, cx = S / 2 + Math.cos(a) * rr, cy = S / 2 + Math.sin(a) * rr * 0.9; x.fillStyle = hsl(h0 + r() * hr, 40 + r() * 20, l0 + r() * 16 + (1 - cy / S) * 10); x.beginPath(); x.ellipse(cx, cy, sz * (0.6 + r() * 0.6), sz * (0.3 + r() * 0.3), r() * 3, 0, Math.PI * 2); x.fill(); } };
-  const twigs = (h0, hr, l0, n, per, sz) => {
-    for (let t = 0; t < n; t++) {
-      const a = (t / n) * Math.PI * 2 + r() * 0.4, L = S * (0.25 + r() * 0.22), bx = S / 2 + (r() - 0.5) * 30, by = S / 2 + (r() - 0.5) * 30;
-      x.strokeStyle = hsl(30, 25, 30); x.lineWidth = 2; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.cos(a) * L, by + Math.sin(a) * L); x.stroke();
-      for (let k = 0; k < per; k++) { const u = 0.15 + 0.85 * k / per, px = bx + Math.cos(a) * L * u, py = by + Math.sin(a) * L * u, side = k % 2 ? 1 : -1, la = a + side * (0.7 + r() * 0.5);
-        x.fillStyle = hsl(h0 + r() * hr, 38 + r() * 22, l0 + r() * 18 + (1 - py / S) * 12); x.beginPath(); x.ellipse(px + Math.cos(la) * sz, py + Math.sin(la) * sz, sz * (1 + r() * 0.5), sz * (0.45 + r() * 0.2), la, 0, Math.PI * 2); x.fill(); }
-    }
-  };
-  cell('leaves', () => twigs(78, 34, 34, 16, 26, 9));
-  cell('mangrove', () => twigs(92, 22, 28, 14, 22, 11));
-  cell('pine', () => { for (let i = 0; i < 500; i++) { const a = r() * Math.PI * 2, L = S * (0.2 + r() * 0.28); x.strokeStyle = hsl(80 + r() * 20, 35, 30 + r() * 20); x.lineWidth = 1.6; x.beginPath(); x.moveTo(S / 2, S / 2); x.lineTo(S / 2 + Math.cos(a) * L, S / 2 + Math.sin(a) * L); x.stroke(); } });
-  cell('flowers', () => { blobLeaves(90, 25, 34, 250, 9); for (let i = 0; i < 160; i++) { x.fillStyle = [hsl(340, 80, 55), hsl(0, 75, 50), hsl(48, 90, 60), hsl(300, 60, 60), hsl(20, 85, 60)][i % 5]; x.beginPath(); x.arc(S * 0.1 + r() * S * 0.8, S * 0.05 + r() * S * 0.6, 4 + r() * 4, 0, Math.PI * 2); x.fill(); } });
-  cell('grass', () => { for (let i = 0; i < 140; i++) { const bx = S * 0.1 + r() * S * 0.8, h = S * (0.5 + r() * 0.48); x.strokeStyle = hsl(55 + r() * 25, 30 + r() * 20, 45 + r() * 20); x.lineWidth = 2; x.beginPath(); x.moveTo(bx, S); x.quadraticCurveTo(bx + (r() - 0.5) * 30, S - h * 0.6, bx + (r() - 0.5) * 60, S - h); x.stroke(); } });
-  // far cards: silhouettes with shading (bottom of the cell = the ground)
-  const trunk = (w, h, col) => { x.fillStyle = col; x.fillRect(S / 2 - w / 2, S - h, w, h); };
-  const crown = (cx, cy, rx, ry, h0, n) => { for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, rr = Math.sqrt(r()), px = cx + Math.cos(a) * rr * rx, py = cy + Math.sin(a) * rr * ry; x.fillStyle = hsl(h0 + r() * 20, 35 + r() * 15, 28 + r() * 16 + (cy - py) / ry * 12); x.beginPath(); x.arc(px, py, 6 + r() * 8, 0, Math.PI * 2); x.fill(); } };
-  const palmTop = (cx, cy, L, droop, h0) => { for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, dx = Math.cos(a), up = Math.sin(a); x.strokeStyle = hsl(h0 + r() * 20, 45, 28 + r() * 10); x.lineWidth = 7; x.beginPath(); x.moveTo(cx, cy); x.quadraticCurveTo(cx + dx * L * 0.6, cy - up * L * 0.4 - 8, cx + dx * L, cy + droop - up * L * 0.2); x.stroke(); } };
-  cell('farRoyal', () => { trunk(10, S * 0.78, '#b2ada2'); x.fillStyle = hsl(80, 40, 35); x.fillRect(S / 2 - 6, S * 0.12, 12, S * 0.12); palmTop(S / 2, S * 0.14, S * 0.4, 40, 80); });
-  cell('farCoconut', () => { x.strokeStyle = '#8f8070'; x.lineWidth = 12; x.beginPath(); x.moveTo(S * 0.45, S); x.quadraticCurveTo(S * 0.5, S * 0.4, S * 0.62, S * 0.2); x.stroke(); palmTop(S * 0.62, S * 0.2, S * 0.36, 45, 78); });
-  cell('farSabal', () => { trunk(14, S * 0.75, '#857a6a'); for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, L = S * (0.18 + r() * 0.12); x.fillStyle = hsl(80 + r() * 20, 35, 26 + r() * 12); x.beginPath(); x.moveTo(S / 2, S * 0.22); x.arc(S / 2 + Math.cos(a) * L * 0.6, S * 0.22 + Math.sin(a) * L * 0.6, L * 0.5, a - 0.6, a + 0.6); x.fill(); } });
-  cell('farOak', () => { trunk(18, S * 0.45, '#5a4c40'); crown(S / 2, S * 0.38, S * 0.48, S * 0.3, 85, 520); });
-  cell('farPine', () => { trunk(8, S * 0.9, '#8a5a3c'); crown(S / 2, S * 0.2, S * 0.2, S * 0.17, 85, 220); });
-  cell('farStreet', () => { trunk(10, S * 0.45, '#5a5048'); crown(S / 2, S * 0.36, S * 0.32, S * 0.32, 85, 420); });
-  cell('farMangrove', () => { crown(S / 2, S * 0.45, S * 0.46, S * 0.32, 95, 500); });
-  cell('farShrub', () => { crown(S / 2, S * 0.6, S * 0.45, S * 0.36, 90, 300); });
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
-  ATLAS = { tex, canvas: cv }; return ATLAS;
+  cell('drain', () => { x.fillStyle = '#3a3733'; x.fillRect(S * 0.08, S * 0.3, S * 0.84, S * 0.4); x.fillStyle = '#0e0d0c'; for (let k = 0; k < 11; k++) x.fillRect(S * 0.13 + k * S * 0.07, S * 0.34, S * 0.035, S * 0.32); x.strokeStyle = '#55504a'; x.lineWidth = 4; x.strokeRect(S * 0.08, S * 0.3, S * 0.84, S * 0.4); });
+  cell('oil', () => { for (let k = 0; k < 14; k++) { const g = x.createRadialGradient(S / 2 + (r() - 0.5) * 90, S / 2 + (r() - 0.5) * 60, 2, S / 2, S / 2, S * (0.15 + r() * 0.25)); g.addColorStop(0, 'rgba(14,12,10,0.22)'); g.addColorStop(1, 'rgba(14,12,10,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); } });
+  cell('patch', () => { x.fillStyle = 'rgba(40,40,42,0.78)'; x.beginPath(); const n = 14; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, rr = S * (0.34 + r() * 0.12); x.lineTo(S / 2 + Math.cos(a) * rr * 1.15, S / 2 + Math.sin(a) * rr * 0.8); } x.closePath(); x.fill(); x.strokeStyle = 'rgba(20,20,20,0.6)'; x.lineWidth = 4; x.stroke(); for (let k = 0; k < 400; k++) { x.fillStyle = `rgba(${90 + r() * 60},${90 + r() * 60},${90 + r() * 60},0.25)`; x.fillRect(S * 0.2 + r() * S * 0.6, S * 0.25 + r() * S * 0.5, 2, 2); } });
+  cell('treegrate', () => { const c = S / 2; x.fillStyle = '#25221f'; x.fillRect(4, 4, S - 8, S - 8); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(c, c, S * 0.13, 0, 7); x.fill(); for (let ring = 0; ring < 5; ring++) for (let k = 0; k < 16 + ring * 6; k++) { const a = k / (16 + ring * 6) * Math.PI * 2, rr = S * (0.18 + ring * 0.065); x.beginPath(); x.ellipse(c + Math.cos(a) * rr, c + Math.sin(a) * rr, 6, 2.5, a, 0, 7); x.fill(); } x.globalCompositeOperation = 'source-over'; });
+  cell('crack', () => { x.strokeStyle = 'rgba(15,15,15,0.7)'; x.lineWidth = 2; for (let k = 0; k < 5; k++) { let px = r() * S, py = 0; x.beginPath(); x.moveTo(px, py); while (py < S) { px += (r() - 0.5) * 30; py += 10 + r() * 14; x.lineTo(px, py); } x.stroke(); } });
+  cell('tyre', () => { for (const cx0 of [S * 0.3, S * 0.7]) { const g = x.createLinearGradient(cx0 - 22, 0, cx0 + 22, 0); g.addColorStop(0, 'rgba(10,10,10,0)'); g.addColorStop(0.5, 'rgba(10,10,10,0.16)'); g.addColorStop(1, 'rgba(10,10,10,0)'); x.fillStyle = g; x.fillRect(cx0 - 22, 0, 44, S); } });
+  cell('utility', () => { x.fillStyle = '#3d3a36'; x.fillRect(S * 0.2, S * 0.2, S * 0.6, S * 0.6); x.strokeStyle = '#26231f'; x.lineWidth = 6; x.strokeRect(S * 0.22, S * 0.22, S * 0.56, S * 0.56); x.fillStyle = '#2a2723'; x.font = 'bold 22px Arial'; x.textAlign = 'center'; x.fillText('WATER', S / 2, S / 2 + 8); });
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.75, metalness: 0.15, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+  mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRect;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = aRect.xy + uv * aRect.zw;\n#endif'); };
+  mat.customProgramCacheKey = () => 'city-decal';
+  DECALS = { tex, mat }; return DECALS;
 }
 
 // ---------------------------------------------------------------- MATERIALS
@@ -703,7 +859,7 @@ totalEmissiveRadiance += vColor.rgb * vEmit * (0.06 + uNight * 3.2);`);
     return m;
   };
   patchKit(kit);
-  const tree = patchKit(new THREE.MeshStandardMaterial({ vertexColors: true, map: atlas.tex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 1, metalness: 1 }), { sway: true });
+  const tree = patchKit(new THREE.MeshStandardMaterial({ vertexColors: true, map: atlas.tex, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 1, metalness: 1 }), { sway: true });
   { const ob = tree.onBeforeCompile; tree.onBeforeCompile = (sh, r) => { ob(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(0.10, 0.14, 0.05) * (1.0 - uNight);'); }; }
   // the street-name blades: an atlas of names, per-instance uv rect
   const blade = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.2 });

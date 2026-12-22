@@ -236,3 +236,117 @@ python -E -P tools/city-people-textures.py "<Universal Base Characters[Standard]
 python -E -P tools/city-people-clips.py <UAL1_Standard.glb> <UAL2_Standard.glb> assets/city/people/people-clips.glb
 ```
 (Downloaded data: keep each zip in its own folder and run the tools from outside it.)
+
+---
+
+## Round two (2026-12-22, branch `city-people-2`): ordinary builds, real clothes, expressions
+
+What changed, against the round-one review:
+
+- **Four body types** (`TYPES`: woman, man, girl, boy). A type is a base whose skeleton rest is edited, and every vertex of
+  every mesh is carried to the new rest by its own skin weights, each segment's flesh scaled with it (`prepSex`, `VARIANT`).
+  Adults: shoulders in 4.8 cm (man) / 2.6 cm (woman), slimmer arms, neck, traps and lats (`everydayAmount`). Children: legs
+  ×0.79, trunk ×0.84, arms ×0.81, an adult-sized head, the bust flattened — child proportions, not small adults. The
+  crowds' bone texture now holds all four (7,228 frames, 7.8 MB).
+- **At ease**: the library's idles stood like the mannequin. `restPoses()` re-makes them: legs swung in about the hip (feet under
+  the hips, toes less turned out), arms hanging at the sides with soft elbows and palms in (arm IK), a slight sway.
+- **Seated at rest**: hands on the thighs instead of hovering at the chest, and five variants the crowd picks between: lap,
+  armrests, leaning to a neighbour, holding a programme (a booklet prop), legs crossed; the talking clip as a sixth. Clapping
+  is built from the rest pose. New `setAnimation` names: `sit_armrest`, `sit_lean`, `sit_programme`, `sit_crossed`.
+- **Real clothes at the near level — cloth shells**: the body's trunk, limbs and neck drawn a second time as clothing, offset
+  in the vertex shader by the same rules that shape the painted clothes (straight trouser legs, shirts hanging from the chest)
+  plus thickness, and cut per pixel by the clothing paint (`discard` where it is skin), drawn double-sided with a darker
+  inside. An inner layer (tops, trousers, shorts: collars standing off the neck, cuffs, the trousers' break over the shoe,
+  shorts flared at the hem) and an outer layer for blazers, vests and hoodies (lapels raised along the opening, the jacket's
+  skirts hanging off the hips, a hood). The body under them is pulled 3 mm inside. Skirts and dresses: a wider cone and a
+  cheap pendulum sway (`uSway`, larger walking). The mid level keeps the painted silhouette; far stays painted.
+- **Faces**: a resting expression per person (neutral, slight smile, smiling, attentive; `look.expr`), blinking every
+  3–5.5 s, the eyes' small glances, and a crowd `laugh` value that opens mouths; all in the vertex shader from face
+  landmarks (mouth corners, eye centres). Skin is rougher (0.62–0.68: no harsh highlight); the grey underwear rims in the
+  skin texture are suppressed. Hair normals are smoothed at every level (no facets); long hair is kept outside a cone round
+  the neck so it falls over the shoulders; two new styles (`lob`, `thinning`, 13 in all); dyed hair keeps natural brows and
+  beard.
+- **The near pool** (`crowd(n, { nearPool: N, poolDist })`): each frame the nearest N members within `poolDist` (7 m) become
+  full near people driven by the member's own clip times (`person.mirror`), cross-faded against the member's mid instance
+  by complementary dither over 0.35 s; members leaving the pool fade back. At most two are created per frame.
+- **The light far shader** (`CP_FAR`): flat colours by region, a quarter of the bone reads (the nearer frame, one clip, two
+  bones), no textures, no face work; and far geometry without hats or props. `crowd(…, { lightFar: false })` keeps the full one.
+- **Seams**: long sleeves now reach the wrist whatever the mesh's zone says; head-weighted vertices below the neck and
+  clavicle-weighted ones at the breastbone are painted as the chest.
+
+Measured 11:39 EST with the GPU at 99 % busy (other helpers): `check()` all pass — 2,500 seated **5.1 ms GPU time with the
+light far shader, 6.5 ms with the full one** (timer query; earlier runs the same hour: 4.3 / 5.3 ms); 34 draws (four body types
+× hair styles × levels); 1.84 M triangles all at far; CPU update 0.5–0.9 ms; near pool 12 of 12 in the front-row test; near
+person 3 draws (body, kit, cloth shell; 4 with a jacket).
+
+Weak points of round two:
+- Shell edges along a V opening and at the strapless bodice-to-skirt join are still triangle-stepped in places; a hand resting
+  on a skirt can still poke through it, and the front of a long skirt can show a sliver between the knees.
+- Shells cling to the body's shape (busts, the groin under light trousers) — they are offsets of the body, not tailored cloth.
+- Expressions are small vertex moves; at mid distance they read only as a softer face.
+- Draw calls for a full house went from 16 to 34 (two more body types); each is an instanced draw.
+- Not yet seen moving: blinks, glances, the skirt sway, the pool's cross-fade, the seated variants' loops.
+
+Pictures (main checkout, `.claude/progress-shots/today/`): `city-people2-lineup.png` (20 at ease), `city-people2-closeups.png`
+(suit, dress, casual, elderly), `city-people2-old-vs-new-lineup.png`, `city-people2-old-vs-new-audience.png` (round one left,
+round two right), `city-people2-audience-front-rest.png`, `-applause.png`, `-laughing.png`, `city-people2-walk-sequence.png`.
+
+---
+
+## Round three (2026-12-22, branch `city-people-3`): tailored clothes cut by geometry
+
+Against round two's close-ups (torn, stepped edges; cloth that clung like painted skin; a gap between bodice and skirt; slits
+in skirts; bodybuilder stances):
+
+- **Garments are geometry, cut along their lines** (`prepCloth`, `drapeLayer`, `cutGarment`, `clothGeometry`). A near person's
+  clothes are ONE extra `SkinnedMesh` (near draws still 3): the body's trunk, limbs and neck, welded, then
+  - **draped** in bind space: every 1 cm trunk slice replaced by its convex hull (bridges the bust, navel, groin, the cleft of the
+    seat), that hull carried straight down from the bust and tapered (a tucked shirt or a dress fits in at the waist, a T-shirt
+    falls straight, a jacket hangs from the chest), trousers hung from the belly and seat; sleeves and trouser legs made smooth
+    tubes round each slice's own centre (fitted at the thigh, straight from the knee to the hem); Taubin smoothing; an
+    "unfold" pass smooths any region the drape turned over; every vertex kept at least its thickness outside the body; layers
+    kept in order per vertex (jacket outside shirt, untucked shirt outside trousers, lapel outside jacket, trousers outside a
+    tucked shirt).
+  - **cut by geometry**: each garment line is a smooth function of the body's bind position (crew, V, deep V, scoop, collar,
+    turtle necklines that never cross a shoulder; sleeves and cuffs as planes across the arm; armholes as a smooth union with
+    the armpit height; hems, the waistband, trouser hems with a lower back; a jacket's V opening, its cutaway below the button,
+    its lapels as a second band beside the opening; a vest's points; a hood). The mesh is split exactly on the zero line
+    (marching triangles, edge vertices shared), the boundary loops smoothed, and **a rim of real thickness** (2.5–5 mm, darker)
+    added at every edge. No per-pixel cut remains; painted details (tie, belt and buckle, badge, name tag, buttons, the apron,
+    jeans' seams) are anti-aliased by their own screen-space width.
+  - **Skirts and dresses are one piece**: the skirt is extruded from the bodice's (or the skirt yoke's) own hem loop — its top
+    ring IS the loop's vertices, carried by the pelvis like them, so no seam can open — then rings hang with an A-line flare
+    (pencil skirts for the office), clear of the legs (the trunk hulls go down to the ankles), ease from the pelvis to the
+    thighs, sway, and a turned-in hem. The kit skirt is not drawn at the near level when the clothes carry their own.
+  - **What surely lies under cloth is not drawn**: the body's fragments in regions a garment always covers (trunk under a top,
+    upper arms in sleeves, thighs in trousers, legs under a skirt) and the shirt under a jacket or tucked into trousers or a
+    skirt are discarded, so a shoulder or a hip that bulges in a pose cannot show through.
+  - Each cloth vertex is skinned like the body vertex nearest to where the drape put it.
+  - Built once per (body type, quantised outfit) and cached: **10–140 ms per new outfit** (main thread). The street/house near
+    pool can therefore hitch when it promotes members whose outfits are new — pre-warm with `_internal.clothGeometry` for the
+    looks a scene will show, or spread creation (not done yet).
+- **Builds and stance**: slimmer arms, lats and traps, less male pec and a little less bust (`everydayAmount`); the library's
+  idles stood with the hips sat back and the knees bent ~30° — `relaxStand` now draws the feet back under the hips and raises
+  the pelvis so the knees are soft (16–24°); feet under the hips; arms hang close, with a little outward roll by build (wider
+  hips, heavier, a skirt) so hands rest beside the hips instead of in them.
+- Preview page: `Close-ups (4)` mode (four tiles, `?seeds=2000:city,…` for any four; views torso, neck, hip, legs, whole; front,
+  ¾, side, back) and `?lib=` to load another copy of the module beside `people.js` (used for the round-two comparison pictures).
+
+Measured 12:39 pm with the GPU 98 % busy and 2.2–3.4 GB in use by other programs (`nvidia-smi`): `check()` all pass — 2,500
+seated **6.1–6.4 ms GPU time with the light far shader** (6.9–8.8 ms with the full one), 34 draws, 1.84 M triangles, CPU update
+0.7 ms; near draws 3; setPose cos 1.0000; feet 0.0–0.6 cm.
+
+Weak points of round three (seen in the pictures):
+- A thin seam line shows where a dress's skirt is sewn on (at the hip); a fitted dress still shows the bust's shape strongly
+  under a glossy fabric.
+- Trousers still show a small notch where the legs meet the crotch; light trousers show a soft shadow there.
+- A T-shirt's untucked hem is slightly wavy; small skin flecks can show at a short sleeve's top in some poses.
+- The lapels have a light rim line along their edge; the shirt collar under a jacket is a plain stand, not a folded collar.
+- No folds or wrinkles in the geometry; cloth does not move except the skirt's sway.
+- Bodies under the cloth are now quite thin (arms, ribs); fine dressed, stark undressed.
+- Hands can still touch a wide skirt or wide trousers in some clips other than the idle; seated poses not re-checked closely.
+- Cloth builds cost 10–140 ms each on first use (see above). Not seen moving.
+
+Pictures (main checkout, `.claude/progress-shots/today/`): `city-people3-closeups.png`, `-closeups-hips.png`,
+`city-people3-lineup.png` (`-left`, `-right`), and round two above round three: `city-people3-r2-vs-r3-closeups.png`,
+`-closeups-hips.png`, `-lineup-left.png`, `-lineup-right.png`.

@@ -1,0 +1,56 @@
+{
+  "about": "Words and names no generated business, sign, tagline or advert may contain (CITY_SIGNS.check(); signs.js bannedHit). Matched case-blind on whole words after punctuation is dropped ('mcdonalds' matches McDonald's). 'brands' are real chains, brands and well-known single shops; 'theatres' are the real Broadway houses already on THE STREET's fronts and other real halls (no more real theatre names); 'places' are real named businesses round Sarasota and Bradenton; 'rude' is kept short and plain. Add to it freely.",
+  "brands": [
+    "starbucks", "mcdonalds", "walmart", "target", "cvs", "walgreens", "publix", "dunkin", "subway", "wendys", "burger king", "taco bell", "chipotle",
+    "shell", "exxon", "mobil", "chevron", "bp", "sunoco", "wawa", "marathon", "citgo", "racetrac", "speedway", "circle k", "7 eleven", "seven eleven",
+    "bank of america", "chase", "wells fargo", "citibank", "citi", "pnc", "td bank", "truist", "suntrust", "capital one", "hsbc", "barclays", "regions bank",
+    "hilton", "marriott", "holiday inn", "best western", "motel 6", "days inn", "super 8", "comfort inn", "econo lodge", "quality inn", "sleep inn", "hampton inn",
+    "embassy suites", "sheraton", "westin", "hyatt", "ritz", "four seasons", "waldorf", "howard johnson", "hojo", "travelodge", "red roof", "la quinta", "ramada",
+    "hooters", "applebees", "dennys", "ihop", "waffle house", "olive garden", "red lobster", "outback", "home depot", "lowes", "ace hardware", "true value",
+    "kmart", "macys", "gap", "nike", "adidas", "apple", "coca cola", "coke", "pepsi", "sprite", "fanta", "budweiser", "bud light", "coors", "heineken", "corona",
+    "hallmark", "sephora", "ulta", "barnes noble", "kodak", "pizza hut", "dominos", "papa johns", "little caesars", "kfc", "popeyes", "chick fil a", "arbys",
+    "sonic", "dairy queen", "baskin robbins", "cold stone", "krispy kreme", "panera", "jimmy johns", "jersey mikes", "firehouse subs", "five guys", "shake shack",
+    "in n out", "whataburger", "culvers", "steak n shake", "cracker barrel", "bob evans", "perkins", "ruby tuesday", "tgi fridays", "chilis", "bonefish",
+    "hard rock", "margaritaville", "bubba gump", "planet hollywood", "sbarro", "nathans", "katzs", "carnegie deli", "juniors", "sardis", "joe allen",
+    "duane reade", "rite aid", "whole foods", "trader joes", "aldi", "kroger", "winn dixie", "sweetbay", "costco", "sams club", "dollar general", "dollar tree",
+    "family dollar", "big lots", "tj maxx", "marshalls", "burlington", "kohls", "jcpenney", "sears", "dillards", "nordstrom", "saks", "bloomingdales",
+    "tiffany", "cartier", "rolex", "zales", "jared", "pandora", "claires", "bath body works", "victorias secret", "foot locker", "old navy", "h m", "zara",
+    "uniqlo", "forever 21", "autozone", "pep boys", "jiffy lube", "midas", "meineke", "firestone", "goodyear", "discount tire", "enterprise", "hertz", "avis",
+    "ford", "chevrolet", "chevy", "toyota", "honda", "nissan", "hyundai", "kia", "bmw", "mercedes", "lexus", "tesla", "jeep", "dodge", "gmc", "cadillac",
+    "buick", "lincoln", "subaru", "mazda", "volkswagen", "audi", "porsche", "ferrari", "h r block", "jackson hewitt", "state farm", "allstate", "geico",
+    "century 21", "remax", "coldwell banker", "keller williams", "sothebys", "edward jones", "fidelity", "schwab", "morgan stanley", "goldman",
+    "at t", "verizon", "t mobile", "comcast", "xfinity", "spectrum", "best buy", "gamestop", "radioshack", "staples", "office depot", "fedex", "ups", "usps",
+    "kinkos", "petsmart", "petco", "michaels", "hobby lobby", "joann", "party city", "ikea", "pottery barn", "williams sonoma", "crate barrel", "la z boy",
+    "mattress firm", "sleep number", "ben jerrys", "haagen dazs", "carvel", "friendlys", "tropicana", "minute maid", "disney", "universal", "seaworld",
+    "busch gardens", "ticketmaster", "tkts", "playbill", "hershey", "lego", "toys r us", "fao schwarz", "espn", "coach", "gucci", "prada", "louis vuitton",
+    "chanel", "hermes", "dior", "versace", "armani", "ralph lauren", "tommy hilfiger", "calvin klein", "levis", "wrangler", "ray ban", "oakley", "quiksilver",
+    "billabong", "ron jon", "roxy", "hurley", "oneill", "rip curl", "patagonia", "north face", "bass pro", "cabelas", "west marine", "tractor supply",
+    "sherwin williams", "benjamin moore", "valspar", "airbnb", "uber", "lyft", "amazon", "google", "microsoft", "facebook", "netflix", "spotify", "sony",
+    "samsung", "panasonic", "nintendo", "xbox", "playstation", "canon", "nikon", "polaroid", "xerox", "ibm", "intel", "visa", "mastercard", "amex", "paypal",
+    "western union", "moneygram", "zaxbys", "checkers", "rallys", "hardees", "carls jr", "jack in the box", "wingstop", "buffalo wild wings", "red robin",
+    "cheesecake factory", "pf changs", "panda express", "benihana", "long john silvers", "captain ds", "joes crab shack", "golden corral", "ruths chris",
+    "mortons", "smith wollensky", "peter luger", "gallaghers", "carmines", "lombardis", "rays pizza", "grays papaya", "papaya king", "magnolia bakery",
+    "levain", "zabars", "russ daughters", "eataly", "dean deluca", "balduccis", "fairway", "gristedes", "citarella", "halal guys", "black tap", "ellens stardust",
+    "supercuts", "great clips", "sport clips", "fantastic sams", "hair cuttery", "putt putt", "drama book shop", "algonquin", "row nyc", "lucky strike",
+    "gulfstream", "gulfstar", "frosty", "slurpee", "icee", "jello", "kleenex", "band aid", "xerox", "velcro", "post it", "frisbee", "jacuzzi", "popsicle",
+    "maxwell house", "good to the last drop", "just do it", "think different", "im lovin it", "have it your way", "finger lickin", "eat fresh"
+  ],
+  "theatres": [
+    "shubert", "minskoff", "gershwin", "ambassador theatre", "new amsterdam", "eugene oneill", "neil simon", "al hirschfeld", "hirschfeld", "walter kerr",
+    "lena horne", "stephen sondheim", "sondheim", "lyric theatre", "bernard b jacobs", "lunt fontanne", "belasco", "lyceum", "marquis theatre", "winter garden",
+    "gerald schoenfeld", "schoenfeld", "circle in the square", "majestic", "broadhurst", "booth theatre", "golden theatre", "imperial theatre", "music box",
+    "nederlander", "palace theatre", "richard rodgers", "st james", "august wilson", "brooks atkinson", "cort", "hayes", "hudson theatre", "longacre",
+    "samuel j friedman", "studio 54", "vivian beaumont", "radio city", "apollo", "carnegie hall", "lincoln center", "van wezel", "straz", "morsani",
+    "asolo", "florida studio theatre", "manatee players", "orpheum", "pantages", "fox theatre", "ziegfeld", "roxy theatre", "paramount"
+  ],
+  "places": [
+    "columbia restaurant", "owens fish camp", "yoders", "der dutchman", "starlite room", "siesta key oyster bar", "daiquiri deck", "geckos", "mattisons",
+    "marina jack", "ringling", "selby", "westfield", "ca d zan", "anna maria oyster bar", "the beach house", "sandbar restaurant", "mar vista", "star fish company",
+    "the old salty dog", "phillippi creek", "walt's fish market", "walts fish market", "the crab plant", "pop's sunset grill", "pops sunset grill"
+  ],
+  "rude": [
+    "fuck", "shit", "piss", "cunt", "cock", "dick", "pussy", "bitch", "bastard", "arse", "ass", "asshole", "damn", "hell", "crap", "tits", "boob", "boobs",
+    "booty", "butt", "sexy", "sex", "xxx", "nude", "naked", "strip club", "slut", "whore", "porn", "weed", "stoner", "kush", "vape", "drunk", "booze",
+    "hooker", "pimp", "screw", "balls", "nuts", "wiener", "weiner", "fart", "poop", "pee", "kill", "dead", "die", "gun", "nazi", "devil", "satan"
+  ]
+}
