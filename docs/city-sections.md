@@ -1,6 +1,6 @@
 # The city's sections: what each section helper hands in
 
-Status: **design data and a checker.** `midtown.html` does not load any of it yet. The approved map
+Status: **design data and a checker** (format v1.2: rules on the streets kit's own lots, below). `midtown.html` does not load any of it yet. The approved map
 (`assets/city/city-map.json`, `docs/city-map.md`) is cut into 16 sections along its district lines, one helper each.
 Each helper builds the outsides of every building in their section with the approved building kit
 (`assets/city/segments.js`, `docs/city-segments.md`) and hands in **one JSON file**. The streaming engine (being built
@@ -13,7 +13,9 @@ engine fills it with stand-in boxes.
 | `assets/city/sections/split.svg` | the split drawn over the map |
 | `assets/city/sections/<id>.json` | one section, handed in by its helper (the format below) |
 | `assets/city/sections/sample.json` | a small worked sample (one block north of Marquee Avenue) that passes the checker |
-| `tools/city-section.py` | `split` writes the index and the picture; `check FILE…` (or `check --all`) checks section files. Stdlib only |
+| `tools/city-section.py` | `split` writes the index and the picture; `check FILE…` (or `check --all`) checks section files. Stdlib only, plus node for the streets kit (v1.2) |
+| `assets/city/street-lots.js` | v1.2: `expandSection`, the one shared layout of `layout: "street-lots"` rules (viewer, checker, engine) |
+| `tools/city-streets-export.mjs` | v1.2: the streets kit's local streets and lots round a section, and its rules laid out, for the checker (`.claude/city-streets/`) |
 
 ## The split
 
@@ -196,6 +198,105 @@ Files at version 1 still pass; `"version": 1.1` says a file uses these.
   15, shopfronts 21: what sections 2–4 came to), and a building's kit instances count its tiers (the setbacks), not the
   full footprint on every storey.
 
+## Version 1.2 (2026-12-22, after section 8): rules on the streets kit's lots
+
+Files at 1 and 1.1 still pass; `"version": 1.2` says a file uses these. Section 8 is the worked case (its eight rules
+replace 7,000 listed houses: the file went from 3.9 MB to 0.66 MB).
+
+**Why.** The suburbs' local streets are not in the map: the streets kit (`assets/city/streets/net.js`, `docs/city-streets.md`)
+makes them, and their lots, from the districts. A v1 rule (a jittered grid facing the nearest *map* road) does not know them,
+so its houses land on local streets. A v1.2 rule fills **the kit's own lots** instead.
+
+**`layout: "street-lots"`** on a rule. It fills the kit's lots of the rule's kind (`houses` → the kit's house lots,
+`apartments` → apartment lots, `strip`, `industrial`) whose centroid is in its `districts` and its `poly` / `polys` (all
+that are given), in the section's own districts. One pure function lays every rule out: **`expandSection(section, NET)`
+in `assets/city/street-lots.js`**. The viewer, the checker (through node) and the engine all call it, so they all build the
+same houses. Per lot, everything comes from a hash of (lot id, rule seed):
+
+- **Rules in order.** A lot an earlier rule took is not used again.
+- **Excluded lots.** A lot is left out when:
+  - a listed lot names it in **`streetsLot`** (the listed lot uses it as it is);
+  - **`claims`** lists it or covers it (`"claims": { "lots": [kit lot ids], "areas": [rings] }` at the top of the file);
+  - a listed lot's polygon overlaps it (hand-placed lots win).
+  Claimed and covered lots are also **claimed in the kit**: `NET.claim(X.claimed)` stops it drawing a driveway apron, a
+  mailbox or a strip car park there.
+- **The mix.** An entry is picked by weight, then a variant (`variants`, default 1). If that gives the same piece and variant
+  as the lot before it on the same street side, the rule steps to the next variant (with one variant, the next entry). An
+  entry too wide or too deep for the lot gives way to the next one that fits. A lot that nothing fits stays empty, and the
+  checker reports it.
+- **Placement.** The front faces the lot's `front` (its street). It is set back `setback` (metres, or `[min, max]`) from the
+  lot's front edge, and moved along the front within `sideYard` (the least yard each side, or `[min, max]` for the left yard).
+- **`join: 2`.** Neighbouring pairs of lots on a street side become one wider lot (grand houses, townhouse rows). A lot left
+  without a neighbour is left for the rules after this one.
+- **Other keys.** `maxHeight` (m) leaves out the taller entries (under a runway's approach). `treesPerLot` and `trees` put yard
+  trees in front (and behind) of each house; they are part of the expansion, not `planting`. `use` sets the lot use;
+  `styleOverride: true` with a `note` lets the mix's pieces stand outside the zone.
+
+**The streets kit** (v1.2):
+- **Corner lots.** A lot that overlaps a lot of a road made before it (a lower road index) is dropped, with its apron.
+  Before, at corners a cross street's lots ran into the long street's. This drops 4,191 of 97,232 lots city-wide (527 round
+  section 8); no other lot changed.
+- **Parks.** `clearOfRoads` tests the whole polygon, not its corners. Seven neighbourhood greens that straddled a street moved
+  to the nearest clear spot; Myrtle Park Green is now at x 3231–3293, z −3475…−3325. No district gained or lost a green.
+- **Claims.** `NET.claim(ids, areas)`, `NET.claimed(id)` and `NET.apronsOf(road)`.
+
+**The checker** runs `tools/city-streets-export.mjs` (node) for each section. It writes `.claude/city-streets/<id>.streets.json`
+(the local streets, the kit's lots) and `<id>.expanded.json` (the rules laid out), and makes them again when an input
+changes. The rule houses go through the same rows as listed buildings: zone, inside the lot, overlaps, road corridors (the
+local streets now count), `street` fronts (a local street counts), water, and the tile budget, within the section and
+across sections. A new row says how many were laid out, how many lots stayed empty, and the expansion's hash. `lowrise: true`
+on a lot with no `block` now passes (no band to go under).
+
+**A worked example**: a neighbourhood of houses, a pair-lot rule along the main road, and a school that claims its ground.
+
+```jsonc
+{ "format": "midtown-city-section", "version": 1.2, "id": "s09-mill-creek", "name": "…", "districts": ["mill-creek"],
+  "claims": { "areas": [ [[1200, 5400], [1380, 5400], [1380, 5530], [1200, 5530]] ] },   // the school's block
+  "lots": [ { "id": "s09-L00001", "poly": [[1200, 5400], [1380, 5400], [1380, 5530], [1200, 5530]], "use": "school",
+              "styleOverride": true, "note": "a 1950s school (civic style) in a suburb",
+              "building": { "spec": { "style": "civic", "w": 12, "d": 4, "storeys": 2, "seed": 9001, "faces": ["street", "side", "back", "side"], "lettering": false },
+                            "at": [1218, 5408], "rot": 0 } } ],
+  "rules": [
+    { "id": "s09-R001", "kind": "houses", "layout": "street-lots", "districts": ["mill-creek"],
+      "polys": [ [[900, 5000], [1020, 5000], [1020, 6400], [900, 6400]] ],          // 120 m along the main road
+      "join": 2, "seed": 9101, "styleOverride": true, "note": "townhouse rows on pairs of lots by the main road",
+      "mix": [ { "weight": 3, "spec": { "piece": "apartment/townhouses" } }, { "weight": 2, "spec": { "piece": "apartment/garden" } } ],
+      "variants": 7, "setback": [7, 9], "sideYard": 1.5, "treesPerLot": [1, 2], "trees": ["sabal-palm"] },
+    { "id": "s09-R002", "kind": "houses", "layout": "street-lots", "districts": ["mill-creek"], "seed": 9102,
+      "mix": [ { "weight": 4, "spec": { "piece": "house/ranch" } }, { "weight": 3, "spec": { "piece": "house/ranch-tile" } },
+               { "weight": 2, "spec": { "piece": "house/bungalow" } }, { "weight": 1, "spec": { "piece": "house/colonial" } } ],
+      "variants": 7, "setback": [5.5, 10.5], "sideYard": 1.5, "treesPerLot": [1, 3], "trees": ["live-oak", "sabal-palm"] } ] }
+```
+
+The second rule takes every house lot the first did not, including the single lots it left. Look at it in
+`/city-section.html?id=<id>` (the local streets, the aprons and every rule house are drawn; **Check** lists the viewer's rows,
+and `CITY_SECTION.expandedHash` must equal the hash in the checker's row).
+
+### Writing a suburb section: the checklist
+
+1. **Read the kit's ground first.** Run `node tools/city-streets-export.mjs <id> --streets-only` and read
+   `.claude/city-streets/<id>.streets.json`: the local streets (their names and lines), the kit's lots (`kind`, `district`,
+   `front`) and its parks. Your houses go on those lots. Do not lay your own grid in a suburb.
+2. **List only what is special:**
+   - the shopping corners, schools, churches, ponds and landmarks;
+   - the commercial strips along the arterials (their own frontage lots);
+   - the industrial yards;
+   - any kit lot you build on as it is: name it in `streetsLot` (Northgate's apartments in s08).
+3. **Claim what you built over.** Put every area you built across kit lots in `claims.areas`, so that no rule builds there and
+   the kit draws no driveway there. This covers areas that are not a listed lot's polygon too: an airfield, a park you drew.
+4. **Write the rules from the most particular to the most general.** First pairs along a main road, the bay front and the old
+   streets by the river. Then one catch-all per district or era. Use `polys` for bands and patchworks, and `join: 2` for
+   wide lots.
+5. **Fit the mix to the lot.** House lots are 24 m wide and 36 m deep; apartment lots are 56 × 66 m. A piece wider than the
+   frontage less both side yards is skipped. Use `maxHeight` under a runway's approach.
+6. **Check.**
+   - `python -I tools/city-section.py check assets/city/sections/<id>.json` and `check --all`, all PASS. The rules' row says
+     how many lots stayed empty: keep it near 0.
+   - The viewer: no house on a street, no driveway on a claimed lot (its last row), and its hash equal to the checker's.
+   - Pictures: an aerial, a street view and a picture of a claimed corner.
+7. **Keep the file small.** The houses, their trees and their seeds come from the rules. `planting` is for the streets, parks
+   and set pieces only. Section 8 is 0.66 MB with 973 listed lots and 7,325 rule buildings.
+
 ## The sample
 
 `assets/city/sections/sample.json` (id `s01-sample`, marked `"sample": true`) covers one block,
@@ -235,7 +336,7 @@ All 23 rows pass. A copy broken on purpose fails 8 of them. The broken copy has:
   heights. If the kit changes, the checker's `KIT_STYLES` and `KIT_PIECES` must change with it.
 - **Heights.** The checker reckons a building's height as 5 m + 4 m a storey + 2 m. Crowns and roof items are on top of
   that.
-- **Rules are a format only on this branch.** The engine's support for them comes with the engine's PR.
+- **Rules are a format only on this branch.** The engine's support for them comes with the engine's PR; for street-lot rules it must call `expandSection` (v1.2), not lay its own grid.
 - **Signs are not in a section file.** The kit keeps the anchors, and a signs kit will fill them.
 - **The far row of fronts along Broadway, the street's end blocks and the side streets that cut the fronts are the
   page's business** (`docs/city-map.md`, open questions 3 and 4). Section 1 must leave them alone. The checker fails any
