@@ -229,7 +229,41 @@ compare the *same* production across stages instead.
 
 ---
 
-## NEXT SESSION: **AFTER THE SWITCH — HIS EYE ON THE THREE SHOWS, THEN THE LOADER** (2026-12-22; PRs #60–#77 merged, `ham-j12` its PR; the plain URL is THE SIDES)
+## NEXT SESSION: **HIS EYE AND EARS ON FOUR HOUSES; THEN THE UNDERSTUDY'S DAY PEOPLE AND A SECOND `checkAll`** (2026-12-22; PRs #79–#93 merged, main `61af811`)
+
+PRs #79–#93 are in (the DONE block of 2026-12-22 below the superseded blocks). Four houses have productions: Hamilton in house 1
+and The Heist at Pemberton's in Theatre 2 on the Midtown side; The Understudy at the Van Wezel and Beetlejuice at Carol Morsani
+Hall on the other side. **Rulings at GW (GX next).** What is open, in this order:
+1. **Jack's eye and ears.** Nobody has heard any of the audio or watched motion in real time: Beetlejuice against its music (song
+   bounds are a reading of the recording), THE APPLAUSE, ROUND 2 and the foyer's new footsteps (measured offline only), the lag
+   fixes of #86 on his own machine (the governor, the strobe at 2.5 Hz, the kit's rehearsal), the Heist's four new songs, the
+   night reset, the load-out and load-in, the queues at the half, Carol Morsani's audience and the on-demand audiences. Ask him to
+   watch one show night on each side and say what is wrong.
+2. **`vanWezel.day.check()` still FAILS** on the Understudy's day people walking through things (15–44 short runs by the moment:
+   the stage manager's way to the production office and from the sign-in desk, the stage-left wing past the legs, behind the
+   prompt desk, a parked wagon, basement fittings). Re-route them against a floor map taken with rays (TRAPS).
+3. **A second `MIDTOWN.checkAll()` in one page fails `house1`** (the Midtown side) and has failed `show` (the Van Wezel side):
+   something a first run leaves behind. Find it; until then run `checkAll` once per page load.
+4. **Hamilton's archive failures stand:** `show.check()` pass false (16 cue channels with no unit in the archived rig) and
+   `lx.check()` 301 / 313 (three boom lenses under the trimmed floor, nine Colorblaze strips on their pieces).
+5. **Dates:** Beetlejuice has no opening (`OPENINGS.cm = null`, Jack: "dotn start shows for it yet"); the Heist opens
+   2027-01-17, Hamilton 2027-01-01, The Understudy opened 2026-12-21.
+6. **Repertory at the Van Wezel:** the load-out and load-in are run by hand; nothing schedules which production plays which
+   night, and there is no second production for bay 2 (`docs/van-wezel-repertory.md`, "What a second production must provide"
+   and "What is missing for real repertory").
+7. **Known weak, his to see:** Carol Morsani's backstage rooms are plain (no pit, galleries by ladder, roll-up doors still, the
+   light baked, nobody walks there but Beetlejuice's company); a full on-demand audience takes about 10 min to walk into Carol
+   Morsani and about 18 min into the Van Wezel; Beetlejuice's stage-left wing has two waiting places (the rest of a crowd waits
+   out of sight), the legs show the wing while a wagon passes, walking behind the cutaway house is seen, its company vanishes
+   off stage (no day for them yet); the same-night reset runs under the going-home wash, not the work light (it starts before
+   the board closes the show); the house cyc is baked colour (the stage's lights do not change it); a landing mid-Act-Two can
+   still stall 0.4–0.6 s; nobody is seen opening the doors or taking tickets at the half, and the people in the queue only sway.
+8. **His open questions (no change):** the programme page for the schedule site stays off (branch `programme` in
+   `C:\Users\jackf\Documents\test555`, NOT pushed, needs his yes); no real performances on the schedule site until he says; the
+   Unity rebuild stays paused at his word; twenty feature ideas wait in his to-do queue artifact.
+Checks: `MIDTOWN.checkAll()` once on the plain page and once after `MIDTOWN.portal.go('vw')`; inject times with `?clock=`.
+
+## SUPERSEDED — NEXT SESSION: **AFTER THE SWITCH — HIS EYE ON THE THREE SHOWS, THEN THE LOADER** (2026-12-22; PRs #60–#77 merged, `ham-j12` its PR; the plain URL is THE SIDES)
 
 The plan "Hamilton alongside" (`.claude/handoffs/hamilton-alongside.md` in the main checkout, gitignored) is finished: J0–J12 are
 in, and the plain URL opens at Midtown with Hamilton in house 1 and The Heist at Pemberton's in Theatre 2; walking to the Van
@@ -281,6 +315,126 @@ What the builder found for it (line numbers as of this commit; they move):
   `userData.base` and pushed to `vwHam.dims` (or its name added to the dims regex) so it goes down with the house.
 - **Cues:** a cue list in THE SHOW's format can name the playlist's track ids (`1-01`…); `undShow` is where it would be read.
 - **Still open from before:** the list in STATE.md; `ghost.check()` fails in headless Chrome on main.
+
+## DONE — 2026-12-22: The load pass, the longer Heist, Beetlejuice in Carol Morsani Hall and its back of house, opening nights, the street's fill, the night reset, the load-out, the audience on demand (PRs #79–#93, merged 2026-12-21 to -22)
+
+Fifteen PRs merged in one evening, each its own branch; this block covers them all, in order. Jack's asks in his words where the
+commits, STATE and the docs quote them; banner names in capitals, the API on `window.MIDTOWN`:
+- **#79 `load2`, the second load pass.** `tools/presize-textures.py` writes the Understudy's maps at the size the page shrinks
+  them to (`assets/understudy/textures-s/` and a manifest; the originals untouched; the plain page's transfer 131 → 66 MB); the
+  Carol Morsani booth's cut written once into a typed array (1.4 → 0.47 s); house 1's hall drawn once behind the loader; Theatre
+  2 loads only once the camera dwells there (a view's flight passed through it and built the Heist mid-flight); preload links for
+  the three halls and modulepreload for three.js after the import map (one BEFORE the import map kills the page, TRAPS); the
+  actors' files asked for at once (`ACT_EARLY`); fast downward rays (`fastDown`) for the pit guards and the desks, every hit the
+  same; the canvas keeps its size behind the loader; the brick graded ahead. The Understudy's set built with the houses was
+  tried and taken out (it made `ready` ~5 s later: the compile waited for its programs). Measured (`perf-load.py`, idle,
+  interleaved with main): the plain page's loader gone 14.7 / 15.4 s against 18.1 / 19.6; `?sides=1` 9.0 / 9.6 against 12.6 /
+  14.4. All checks as main's.
+- **#80 `heist-long`, the longer Heist and Theatre 2's desk crew.** Jack: "lengthen it. whatever you think is best." 44 min 4 s
+  (29 items, 11 songs; was 28 min 15 s): Scene 2 at eleven and *What We're Owed*; Quarter past twelve, *Quiet as a Mouse*, Mr.
+  Pemberton's office; Five o'clock, *Paper and String*, Before seven; *What We're Owed (reprise)* in Christmas morning (Kokoro and
+  ACE-Step as before, one voice per song). Three new looks (`owed`, `mouse`, `wrap`), cross-fading cues (`xfade`), four effects,
+  two props; `T2_LEN_FALLBACK` follows the show file. The bear to the apron's down-right corner (0.78), the wrap counter onto the
+  apron, the tree, horse and easel aside: the elevator's doors seen from the centre seats (4 and 9 of 165 door points still
+  touched mid-house and at the back). Jack, of a picture: "why wasn't anyone at the tech desk" — the stage manager and the sound
+  operator at Theatre 2's stalls desk on house 1's operators' code, on duty exactly when Theatre 2's audience is, a GO reach per
+  light change and a laptop tap per recording; `theatre2.crew.check()` (a `checkAll` row). Weak: the new songs unheard (Opal's and
+  Fitch's verses in Marge's song are in Marge's voice); no deck hand.
+- **#81 `beetlejuice-prep`, Beetlejuice prepared** (no `midtown.html` change). The Palace's Beetlejuice as data and assets:
+  Jack's seven Meshy models 190 → 30.6 MB (`tools/beetlejuice-optimise.py`), `assets/beetlejuice/scenery.js`, the evening
+  (`assets/beetlejuice-show.json`, 46 items), the Palace's 97 looks on an 83-unit rig, 12 principals and 12 ensemble (79 looks,
+  20 numbers), `tools/beetlejuice-check.py`, `beetlejuice-preview.html`; `docs/beetlejuice-production.md`. The girl by the
+  exterior's porch removed ("the only thing it shouldn't have is the people"); the roof's fused figure stays. Weak: song bounds
+  and titles a reading of the recording, tempos weak; the models' licence beyond "his" unknown.
+- **#82 `morsani-backstage`, Carol Morsani's back of house** (`assets/carol-morsani/backstage.js`, banner THE FOURTH HOUSE:
+  BACKSTAGE, `docs/carol-morsani-backstage.md`): 53 line sets on a stage-left fly gallery, a loading gallery, grid 27.5, four
+  electrics, the house curtain on line 1, the iron; a rear stage and scene dock (20 × 14.3 × 13.95), a stage-left bay and the
+  stage-right side stage for Beetlejuice's set; crossovers over and under the stage; the stage door and twenty rooms on two
+  floors, a trap room, a back lane. Carol Morsani is now on THE SIDES' Van Wezel side (`bldWhere` 'cm'), built only there;
+  `carolMorsani.backstage.check()` (a `checkAll` row). Weak: no pit; the galleries by ladder only; the roll-up doors do not move;
+  the light baked; the rooms plain.
+- **#83 `openings`, opening nights and the doors at the half.** THE OPENING NIGHTS (`OPENINGS`): before its date a house is dark
+  (no performance, nobody of its day, no audience, the ghost light); "Preview a show night" in Skip to opens it for the tab's
+  session; manual Play still runs the show; `?openings=0` and every fixed `?production=` turn the dates off. The commit set The
+  Understudy for 22 Dec; the code now says Mon 21 Dec (Jack, that day: "make opening night toinight for undestudy"). Hamilton
+  1 Jan 2027. Then Jack: "make it so doors open 30 minutes before show time and people line up before that" — `DOORS_OPEN = 30`
+  drives every house's doors (house 1's and Theatre 2's street doors were 42); THE QUEUE: house 1's and Theatre 2's early
+  audience in two files on Broadway, filing in from the half one each 1.4 s. `houses.check()` gained the dates' rows, the
+  audience check a queue row. Weak: nobody opens the doors or takes tickets; the line only sways and looks round.
+- **#84 `heist-opens`.** Jack: "make the heist open on january 17" — `OPENINGS.t2 = '2027-01-17'`.
+- **#85 `street-fill`, THE STREET'S FILL.** Jack: "make the strip flow better. on the side with all the theaters there are just
+  big gaps" (and a second round the same day): the theatre side continuous from the Van Wezel's east doors to the wedge before
+  Carol Morsani (pocket plaza, ticket shop, bookshop, box office forecourt, diner, bar, stage door alley, cafe, hotel), the west
+  forecourt's fountain, the Van Wezel's plain glass dressed, a mural on Carol Morsani's flank, both pavements furnished (25
+  trees); the doors, marquees and queues kept clear; 2 draws, `assets/street/fill-atlas.jpg`; the "Broadway east" view;
+  `street.check()` a `checkAll` row. His to judge: the look, the names, the mural.
+- **#86 `und-watch-fixes`, the Understudy watched through.** Jack: "sometimes it lags bad and the lights start to flash
+  randomly. also the people sound like snare drums sometimes. also make it so the doors close automatically at the start";
+  "dont use military time". THE KIT'S REHEARSAL and THE AIR'S GATE (Act Two's first song froze 0.6–1.2 s on a first evening: a
+  hand prop's program compiled in the frame; the first pyro likewise); THE STROBE at 2.5 Hz, each flash seen at any frame rate
+  (was a 12 Hz square wave sampled per frame); THE STEADY GOVERNOR (it flipped glow, gloss and shadows off and on); THE APPLAUSE,
+  ROUND 2 and the foyer's footsteps no longer a snare and a kick; THE DOORS BY THE SHOW (the stalls doors shut for each act);
+  THE TWELVE-HOUR CLOCK. Checks: `perf.check()`, `show.light.flashCheck()`, `vanWezel.doorsAuto.check()`, `clock.check12()` (all
+  in `checkAll`). Weak: the applause measured offline, **not heard**; a landing mid-Act-Two can still stall 0.4–0.6 s.
+- **#87 `beetlejuice-stage`, Beetlejuice on Carol Morsani's stage** (banner THE FOURTH HOUSE: BEETLEJUICE; Jack: "add it to the
+  carol morsani hall when its ready"). Loaded only with the camera in the hall: the set on the hall's real line sets (sign line 1,
+  show curtain line 2, everything 0.6 m upstage of the 1.0 m proscenium wall), the wagons into the rear stage and bays, the three
+  flown sets each in a band of their own, the graveyard struck to the dock; the plot as a light field on the hall's positions;
+  the 24 of the company; the recording gated to the hall; dark in the timetable (`OPENINGS.cm = null`), played from the
+  "Beetlejuice" button's Show panel; the "CM Seats" view; `carolMorsani.show.check()`. Arrival's longest frame 214 ms (the hall's
+  own 219). Weak: the Netherworld 1.6 m deep (not 4.34: the fly space), the act-two exterior 5.4 m upstage; the parked attic seen
+  from the front-right rows; the company vanishes off stage.
+- **#88 `und-night-reset`, THE NIGHT RESET.** Jack: "make it so they do reset the stage as soon as all the audience is gone."
+  The crew wait in the wings and reset the moment the last of the audience is out (a 10-minute cap for a straggler, at once in a
+  practice, nothing on a dark night); after a matinee between the shows; the next morning a check only; landing anywhere in the
+  night equals playing. `vanWezel.day.nightCheck()` (12 rows). Weak: watched in stills; it runs under the going-home wash, not the
+  work light.
+- **#89 `und-loadout`, the load-out, the load-in and the scene store.** Jack: "make an animation for fully taking everything for
+  the understudy including flys off the stage and bringing the smaller props on the pit elevator and storing them down there and
+  making a storage place attached to the van wezel to store the big stuff then make an animation for loading it all back on. i
+  want to eventually be able to run shows there in repertory"; "it can do the take down from either the act 1 or 2 set but it
+  always builds the act 1 set"; "a slider to decide how fast". The back block is the scene store (a dock door through the
+  stage's back wall, bays, racks, a cloth store, a crew room), an annex for repertory bays 2 and 3, an understage prop store;
+  THE LOAD-OUT (a manifest, a planner on the walk's own grid, one piece at a time per lane, crew sized by the piece, nobody faster
+  than a person); the Set row's Load out / Load in / Pause / Cancel and the speed slider (1× to 200×, default 30×); a struck stage
+  is a dark house. `vanWezel.loadout.check()`, `vanWezel.store.check()` (`checkAll` rows); `docs/van-wezel-repertory.md`.
+- **#90 `beetlejuice-wings`, RULING GW and the wings.** Jack: "the music doesn't play for beetlejuice. add wings to the stage."
+  **RULING GW** (Jack, 2026-12-21: "just do it how the old game did it for the sound", as gms-theater's RULING BI): Beetlejuice's
+  recording is COMMITTED, `assets/audio/beetlejuice/act1.m4a`, `act2.m4a`, `preshow.mp3` (the Palace's files, not re-encoded,
+  181.6 MB, streamed by range requests on Pages), this recording only — Hamilton's soundtrack and the Understudy's closing songs
+  stay local only; then the git-ignored `bj-*` copies, then "Choose my Beetlejuice recording (3 files)" (kept in the browser). THE
+  WINGS: nine pairs of legs flown apart only while a piece passes, traveller borders on lines 12 and 19, fixed borders, returns
+  and tormentors; the company exits to waiting places in the wings or behind the set. `carolMorsani.show.check()` 10 of 10 (the
+  sight lines from 64 seats × 20 times, nobody taken off or put on in view, 314 times). Weak: two waiting places stage left (the
+  prompt desk and the pass door; the rest wait out of sight); the legs show the wing while a wagon passes; walking behind the
+  cutaway house is seen; the hills vanish in their wing during the first change.
+- **#91 `morsani-audience`, Carol Morsani's audience and the gallery desk** (banner THE FOURTH HOUSE: THE AUDIENCE). Beetlejuice's
+  public on the timetable (house `cm`: 7:30 pm, 2:00 pm Saturday and Sunday, 2:29:02); seats and ways measured off the hall by
+  `tools/carol-morsani-audience.py` into `assets/carol-morsani-audience.json` (2,551 of 3,203 seats sold); lines that move up at
+  the gates and street doors, the interval spread over the floors. Jack: "an actual desk for the tech at the front of the 4th
+  level" — the gallery desk (a console, the SM's lectern, a sound mixer; 13 seats replaced, 7 held for its view) and its crew of
+  three. `carolMorsani.audience.check()` passes over 10 performances. House 1's and Theatre 2's audience checks now also play ten
+  more dates (`MDA_DATES`) and pass (the interval's spots guarded, the going-home stream slotted at the street doors). Weak:
+  nobody has watched it move; the house-left spiral stair and the middle stair's last turn unused; ~2–3 ms a frame over the Van
+  Wezel's full house.
+- **#92 `und-loadout-2`, the load-out's second round and the house cyc.** Jack: "for now make it so just a cyc gets put up at mid
+  stage". `LO_REST`: the house's cyc on lineset 29 as the resting look after a load-out, struck first at a load-in; three gangs
+  on the set, the house struck over a clear stage, the props crew on the floor through the pit door; idle crew walk off the
+  stage; nobody stands in another; bay 3 dressed with the house's stock, bay 2 kept free. Real speed about 2h15–2h25 out, 2h28
+  in. `vanWezel.loadout.check()` 28 rows. Weak: judged in stills; the cyc is baked colour.
+- **#93 `audience-button`, THE AUDIENCE ON DEMAND.** Jack: "a button to have an audience come and you can choose how many
+  people" — every theatre. The header's **Audience**: for the theatre the camera is in, how many (0 to its sellable seats: house 1
+  325, Theatre 2 330, Carol Morsani 2,551, the Van Wezel 1,600; ¼, ½, Full), come in, seat them now, go home, and that theatre's
+  timetable buttons (moved off the header). The Midtown houses and Carol Morsani on their own planners (a changed number adds or
+  sends home only the difference; a scheduled performance sends them home first); the Van Wezel's simulation with a limit, the
+  Understudy's line-up taking them over. Check rows for 10, half and full in each audience check; the checks independent of the
+  hour. Weak: a full hall takes about 10 min to walk into Carol Morsani (two outer doorways per orchestra seat) and about 18 min
+  into the Van Wezel; nobody follows a whole show (no interval walk-out).
+**Checks at the end** (`MIDTOWN.checkAll()`, its rows now with `theatre2.crew`, `carolMorsani.audience`, `.backstage`, `.show`,
+`street`, `perf`, `show.light.flashCheck`, `vanWezel.doorsAuto`, `clock.check12`, `vanWezel.store`, `vanWezel.loadout`): as each
+PR recorded them, everything passing but the standing failures — Hamilton's `show` and `lx`, and `vanWezel.day` on the Van Wezel
+side. A second `checkAll` in the same page fails `house1` (Midtown) and has failed `show` (the Van Wezel). **Not verified:**
+nobody has listened to any audio or watched any motion in real time. **Open** is in STATE.md.
 
 ## DONE — 2026-12-22: Three productions at once — Hamilton back in house 1, The Heist in Theatre 2, The Understudy at the Van Wezel, the sides switched on (PRs #60–#77, merged 2026-12-20 to -21; and `ham-j12`, this block's own)
 

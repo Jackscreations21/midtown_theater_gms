@@ -5,14 +5,16 @@ ES modules through an importmap from the jsDelivr CDN, no framework, no build st
 auditorium, `assets/midtown-auditorium.glb`, CC BY 4.0), Theatre 2 beside it, a lobby and backstage
 behind both, **Van Wezel Hall** (`assets/van-wezel-hall.glb`) and **Carol Morsani Hall**
 (`assets/carol-morsani-hall.glb`) east along the street, a first-person walk, a Build mode, a lighting
-engine, and three productions playing at once on one game clock (below). This repository was split out of `gms-theater` (the Palace / "THE HOUSE" game) on
+engine, and four houses with productions on one game clock (below; Beetlejuice dark until it has a date). This repository was split out of `gms-theater` (the Palace / "THE HOUSE" game) on
 2026-10-15 with its history; the Palace stays there. GitHub Pages serves this repository's root, so the
 page is `/midtown.html`. Carol Morsani Hall's back of house (its stage house fitted with 53 line sets, a rear stage and scene
 dock, a stage-left bay, twenty rooms on two floors, a trap room; `assets/carol-morsani/backstage.js`,
 `docs/carol-morsani-backstage.md`, check `MIDTOWN.carolMorsani.backstage.check()`) is built only on the Van Wezel side of THE SIDES.
 **Beetlejuice** plays on that stage (banner THE FOURTH HOUSE: BEETLEJUICE; `docs/beetlejuice-production.md`; the set, light plot,
 company and its recording — committed by RULING GW, the one exception to the rule on his soundtrack, `assets/audio/beetlejuice/` — loaded only when the camera is in the hall), dark for now (`OPENINGS.cm` null: the
-"Beetlejuice" button's Show panel plays it on demand); check `MIDTOWN.carolMorsani.show.check()`.
+"Beetlejuice" button's Show panel plays it on demand); its audience and the gallery's tech desk are THE FOURTH HOUSE: THE
+AUDIENCE (`assets/carol-morsani-audience.json`, measured by `tools/carol-morsani-audience.py`); checks
+`MIDTOWN.carolMorsani.show.check()`, `.audience.check()`.
 
 **The production.** One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
 top of the module), overridden by the URL's `?production=`. As shipped it is **`'sides'`** (banner THE
@@ -27,10 +29,14 @@ a header view marked ↗, reloads the page into the other production behind a "W
 (`MIDTOWN.portal`); the other side's show is only a clock there (`MIDTOWN.houses`). Every show runs on the
 real clock (`MIDTOWN.clock`: local time plus a skip offset cleared at midnight; `?clock=HH:MM` or
 `?clock=2026-12-23T19:40` injects one for tests): Hamilton at 20:00, The Understudy at 19:30, The Heist at
-19:00, and weekend matinees (14:30, 14:00, 13:00); each house's crew, company and audience on the same clock.
+19:00, Beetlejuice at 19:30 once it opens, and weekend matinees (14:30, 14:00, 13:00, 14:00); each house's crew, company and
+audience on the same clock, clock times shown 12-hour.
 Each production has an opening date (`OPENINGS`, banner THE OPENING NIGHTS beside the timetable: The Understudy
 2026-12-21, Hamilton 2027-01-01, The Heist 2027-01-17): before it the house is dark, with "Preview a
-show night" in the Skip to box; `?openings=0` (and every fixed `?production=` page) turns the dates off.
+show night" in the Skip to box; `?openings=0` (and every fixed `?production=` page) turns the dates off. Every house's doors
+open 30 min before the curtain (`DOORS_OPEN`). The header's **Audience** brings an audience of any size into the theatre the
+camera is in (THE AUDIENCE ON DEMAND); the Van Wezel's Set row loads The Understudy out to its scene store and back in, at a
+chosen speed (THE LOAD-OUT, `docs/van-wezel-repertory.md`).
 Without Jack's own soundtrack (local only) Hamilton falls back to the YouTube uploads. `?sides=0` is the old
 fixed Understudy page (kept for a while as a way back). An explicit `?production=` is a fixed page for
 testing (the portal off): `understudy` (the Van Wezel's page as it was), `hamilton-h1` (Hamilton in house 1
@@ -85,7 +91,9 @@ every check below that applies to the side loaded, one table; the other side's s
 It runs `show`, `lx` (wants the show STOPPED), `actors`, `walls`, `vanWezel`, `theatre2`, `theatre2.show`,
 `theatre2.audience`, `building`, `sound`, `houses`, `portal`; on the Van Wezel side `show.evenCheck`,
 `vanWezel.production`, `vanWezel.day`, `vanWezel.scenery`; on the Midtown side `house1`, `house1.day`,
-`house1.audience`. Hamilton's two standing results: `show.check()` pass false (16 cue channels with no unit in
+`house1.audience`; and `theatre2.crew`, `carolMorsani.audience`, `carolMorsani.backstage`, `street`, `perf`, `clock.check12`,
+with on the Van Wezel side `carolMorsani.show`, `show.light.flashCheck`, `vanWezel.doorsAuto`, `vanWezel.store`,
+`vanWezel.loadout`. Run it once per page load (a second run in the same page has failed rows). Hamilton's two standing results: `show.check()` pass false (16 cue channels with no unit in
 the rig) and `lx.check()` 301 / 313. Test times with `?clock=`; console clean. Render what you changed and look
 at it.
 
@@ -94,7 +102,7 @@ at it.
 Any static server over the repository root: `python -m http.server 8080` then
 `http://localhost:8080/midtown.html`. The GLBs are fetched, so `file://` will not do. The Understudy's
 41 recordings (`assets/audio/understudy/`) and the Heist's 26 (`assets/audio/pembertons/`) are the owner's
-own and ARE committed. Jack's Hamilton soundtrack (`assets/audio/hamilton-soundtrack.mp3`) and his two
+own and ARE committed, and so is Beetlejuice's recording (`assets/audio/beetlejuice/`, RULING GW). Jack's Hamilton soundtrack (`assets/audio/hamilton-soundtrack.mp3`) and his two
 closing recordings for The Understudy (`assets/audio/local/`) are local only and never committed (both
 gitignored: `git ls-files` before every commit); on Pages Hamilton falls back to the official YouTube uploads
 and The Understudy ends with its original bows. The page finds his local files through the folder listing,

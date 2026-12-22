@@ -489,12 +489,12 @@ Understudy at the Van Wezel, one game clock, one big production loaded per side 
 them. What is still wanted, none of it ruled or specced:
 
 - **No loading screen between the sides (the plan's "B2").** Jack accepted a 10–15 s card; the crossing to the Van Wezel takes
-  about 18–20 s. A loader-shortening job (pre-sized textures) is running on branch `load2`; beyond it, B2 is in-page loading and
+  about 18–20 s. The loader-shortening job (pre-sized textures) merged as #79 (the crossing not re-measured since); beyond it, B2 is in-page loading and
   unloading of each side's production (`lxAddRig` / `lxRemoveRig`, `actUnload`, `cosUnload`, `folUnload`, `showUnload` revoking
   its Blobs, the scenery's unload, the `const` switches made live, a 20-crossing leak test): about 10–16 jobs, the plan's list.
 - ~~**The Heist's length.** It runs 28 minutes against the 45 planned.~~ Lengthened to 44 min on branch `heist-long` (2026-12-21).
-- **The Heist's bear** hides the elevator from the dead-centre seats (moving it is a set change for Jack's word); its safe scene and
-  "Left Thirty-One" are dim and small from the seats.
+- ~~**The Heist's bear** hides the elevator from the dead-centre seats.~~ Moved to the apron's down-right corner in #80. Its safe
+  scene and "Left Thirty-One" are dim and small from the seats.
 - **People:** the tango's feet still slide; faces are simple; shoes are blobs; the stage manager's calls in house 1 are not spoken.
 - **Hamilton's turntable does not turn** (it is part of one deck model): split it out of the set GLB and drive it from the cues.
 - **The box office** is a sealed room in the Midtown lobby and nobody staffs it; no latecomers or box-office queues.
@@ -512,6 +512,28 @@ them. What is still wanted, none of it ruled or specced:
   pushed (it needs Jack's yes); no real performances go on the schedule until he says.
 - **The Unity rebuild** (`C:\Users\jackf\Documents\midtown-theater-unity`) is paused at his word.
 - Twenty new feature ideas wait in his to-do queue artifact for him to tick.
+
+### FOUR HOUSES — what is wanted and not built (2026-12-22, after PRs #79–#93)
+
+Beetlejuice is wired into Carol Morsani Hall (dark), its back of house and audience built; The Understudy loads out and in; an
+audience comes on demand (HANDOFF's DONE block of 2026-12-22, #79–#93). None of this is ruled or specced:
+
+- **Repertory at the Van Wezel.** Scheduling which production plays which night (today the load-out and load-in are run by hand
+  and the daily clock sees a struck stage as a dark house), a second production for bay 2, a resting look per night, a changeover
+  from one show straight into another (`docs/van-wezel-repertory.md`, "What is missing for real repertory").
+- **The Understudy's props loading in alongside the set** (the hand props and prop tables with the load-in, not only the scenery
+  and the house dressing).
+- **A looks pass on Carol Morsani's backstage:** the twenty rooms are plain; the stage's light is baked; the roll-up doors do not
+  move; no pit; the galleries by ladder only (`docs/carol-morsani-backstage.md`, "Weak or not done").
+- **More doorways measured so Carol Morsani fills faster:** a full on-demand house takes about 10 minutes (each orchestra seat has
+  one of two outer doorways); five would want more doorways per seat in `tools/carol-morsani-audience.py`. The Van Wezel's full
+  on-demand house takes about 18.
+- **The on-demand audience following every show:** seated for the whole performance, out at the interval and back, and home at
+  the end, in each theatre, as a scheduled performance's audience is.
+- **Beetlejuice's off-stage life and its crew's day:** today the company waits in the wings or behind the set and otherwise
+  vanishes; nobody arrives by the stage door, dresses, warms up or goes home, and no crew works the show from the wings, flies
+  or deck (the stage-left wing has two waiting places).
+- **Seats held for a mix position** in Carol Morsani's house (`CMA_SPEC.hold`) when one is cut in.
 
 ### THE HAMILTON GAME — a second game from the same engine (2026-10-11, Jack's brief, NOT specced)
 
