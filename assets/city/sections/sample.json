@@ -1,0 +1,777 @@
+{
+ "format": "midtown-city-section",
+ "version": 1,
+ "id": "s01-sample",
+ "sample": true,
+ "name": "A worked sample: one block north of Marquee Avenue",
+ "note": "An example of the format for the section helpers (docs/city-sections.md), checked by tools/city-section.py. Not the real Theatre District section: it covers one block (coverage.blocks); the engine fills the rest with stand-ins.",
+ "districts": [
+  "dt-theatre-district"
+ ],
+ "coverage": {
+  "blocks": [
+   "block-0--1"
+  ]
+ },
+ "author": "city engine (sample)",
+ "made": "2026-12-22",
+ "status": "sample",
+ "lots": [
+  {
+   "id": "s01-L001",
+   "block": "block-0--1",
+   "poly": [
+    [
+     14.7,
+     -438.85
+    ],
+    [
+     56.4,
+     -438.85
+    ],
+    [
+     56.4,
+     -397.15
+    ],
+    [
+     14.7,
+     -397.15
+    ]
+   ],
+   "name": "Marquee Tower",
+   "use": "office",
+   "building": {
+    "spec": {
+     "style": "deco",
+     "w": 6,
+     "d": 6,
+     "storeys": 24,
+     "seed": 1037,
+     "faces": [
+      "street",
+      "party",
+      "back",
+      "side"
+     ],
+     "lettering": false,
+     "corner": "chamfer"
+    },
+    "at": [
+     14.85,
+     -397.3
+    ],
+    "rot": 1.570796
+   }
+  },
+  {
+   "id": "s01-L002",
+   "block": "block-0--1",
+   "poly": [
+    [
+     14.7,
+     -396.85
+    ],
+    [
+     56.4,
+     -396.85
+    ],
+    [
+     56.4,
+     -361.15
+    ],
+    [
+     14.7,
+     -361.15
+    ]
+   ],
+   "use": "apartments",
+   "building": {
+    "spec": {
+     "style": "tenement",
+     "w": 5,
+     "d": 5,
+     "storeys": 6,
+     "seed": 1074,
+     "faces": [
+      "street",
+      "party",
+      "back",
+      "party"
+     ],
+     "lettering": false
+    },
+    "at": [
+     14.85,
+     -361.3
+    ],
+    "rot": 1.570796
+   }
+  },
+  {
+   "id": "s01-L003",
+   "block": "block-0--1",
+   "poly": [
+    [
+     14.7,
+     -360.85
+    ],
+    [
+     56.4,
+     -360.85
+    ],
+    [
+     56.4,
+     -325.15
+    ],
+    [
+     14.7,
+     -325.15
+    ]
+   ],
+   "name": "Marquee Garage",
+   "use": "garage",
+   "building": {
+    "spec": {
+     "style": "tenement",
+     "w": 5,
+     "d": 5,
+     "storeys": 5,
+     "seed": 1111,
+     "faces": [
+      "street",
+      "party",
+      "back",
+      "party"
+     ],
+     "lettering": false
+    },
+    "at": [
+     14.85,
+     -325.3
+    ],
+    "rot": 1.570796
+   }
+  },
+  {
+   "id": "s01-L004",
+   "block": "block-0--1",
+   "poly": [
+    [
+     14.7,
+     -324.85
+    ],
+    [
+     56.4,
+     -324.85
+    ],
+    [
+     56.4,
+     -277.15
+    ],
+    [
+     14.7,
+     -277.15
+    ]
+   ],
+   "name": "The Lyric Hotel",
+   "use": "hotel",
+   "building": {
+    "spec": {
+     "style": "deco",
+     "w": 7,
+     "d": 6,
+     "storeys": 18,
+     "seed": 1148,
+     "faces": [
+      "street",
+      "party",
+      "back",
+      "party"
+     ],
+     "lettering": false
+    },
+    "at": [
+     14.85,
+     -277.3
+    ],
+    "rot": 1.570796
+   }
+  },
+  {
+   "id": "s01-L005",
+   "block": "block-0--1",
+   "poly": [
+    [
+     14.7,
+     -276.85
+    ],
+    [
+     56.4,
+     -276.85
+    ],
+    [
+     56.4,
+     -247.15
+    ],
+    [
+     14.7,
+     -247.15
+    ]
+   ],
+   "name": "Marquee Plaza",
+   "building": null
+  },
+  {
+   "id": "s01-L006",
+   "block": "block-0--1",
+   "poly": [
+    [
+     14.7,
+     -246.85
+    ],
+    [
+     56.4,
+     -246.85
+    ],
+    [
+     56.4,
+     -205.15
+    ],
+    [
+     14.7,
+     -205.15
+    ]
+   ],
+   "name": "Marquee Corner",
+   "use": "mixed",
+   "building": {
+    "spec": {
+     "style": "tenement",
+     "w": 6,
+     "d": 5,
+     "storeys": 6,
+     "seed": 1222,
+     "faces": [
+      "street",
+      "side",
+      "back",
+      "party"
+     ],
+     "lettering": false
+    },
+    "at": [
+     14.85,
+     -205.3
+    ],
+    "rot": 1.570796
+   }
+  },
+  {
+   "id": "s01-L007",
+   "block": "block-0--1",
+   "poly": [
+    [
+     56.7,
+     -438.85
+    ],
+    [
+     98.4,
+     -438.85
+    ],
+    [
+     98.4,
+     -385.15
+    ],
+    [
+     56.7,
+     -385.15
+    ]
+   ],
+   "use": "office",
+   "building": {
+    "spec": {
+     "style": "deco",
+     "w": 8,
+     "d": 6,
+     "storeys": 22,
+     "seed": 1259,
+     "faces": [
+      "street",
+      "side",
+      "back",
+      "party"
+     ],
+     "lettering": false
+    },
+    "at": [
+     98.25,
+     -438.7
+    ],
+    "rot": -1.570796
+   }
+  },
+  {
+   "id": "s01-L008",
+   "block": "block-0--1",
+   "poly": [
+    [
+     56.7,
+     -384.85
+    ],
+    [
+     98.4,
+     -384.85
+    ],
+    [
+     98.4,
+     -337.15
+    ],
+    [
+     56.7,
+     -337.15
+    ]
+   ],
+   "use": "apartments",
+   "building": {
+    "spec": {
+     "style": "tenement",
+     "w": 7,
+     "d": 5,
+     "storeys": 7,
+     "seed": 1296,
+     "faces": [
+      "street",
+      "party",
+      "back",
+      "party"
+     ],
+     "lettering": false
+    },
+    "at": [
+     98.25,
+     -384.7
+    ],
+    "rot": -1.570796
+   }
+  },
+  {
+   "id": "s01-L009",
+   "block": "block-0--1",
+   "poly": [
+    [
+     56.7,
+     -336.85
+    ],
+    [
+     98.4,
+     -336.85
+    ],
+    [
+     98.4,
+     -289.15
+    ],
+    [
+     56.7,
+     -289.15
+    ]
+   ],
+   "name": "The Bijou",
+   "use": "theatre-front",
+   "building": {
+    "spec": {
+     "style": "theatre",
+     "w": 5,
+     "d": 6,
+     "storeys": 4,
+     "seed": 1333,
+     "faces": [
+      "street",
+      "party",
+      "back",
+      "party"
+     ],
+     "lettering": false
+    },
+    "at": [
+     98.25,
+     -336.7
+    ],
+    "rot": -1.570796
+   }
+  },
+  {
+   "id": "s01-L010",
+   "block": "block-0--1",
+   "poly": [
+    [
+     56.7,
+     -288.85
+    ],
+    [
+     98.4,
+     -288.85
+    ],
+    [
+     98.4,
+     -241.15
+    ],
+    [
+     56.7,
+     -241.15
+    ]
+   ],
+   "name": "Sardi's South",
+   "use": "restaurant",
+   "building": {
+    "spec": {
+     "style": "tenement",
+     "w": 6,
+     "d": 5,
+     "storeys": 5,
+     "seed": 1370,
+     "faces": [
+      "street",
+      "party",
+      "back",
+      "party"
+     ],
+     "lettering": false
+    },
+    "at": [
+     98.25,
+     -288.7
+    ],
+    "rot": -1.570796
+   }
+  },
+  {
+   "id": "s01-L011",
+   "block": "block-0--1",
+   "poly": [
+    [
+     56.7,
+     -240.85
+    ],
+    [
+     98.4,
+     -240.85
+    ],
+    [
+     98.4,
+     -205.15
+    ],
+    [
+     56.7,
+     -205.15
+    ]
+   ],
+   "use": "shop",
+   "building": {
+    "spec": {
+     "style": "tenement",
+     "w": 5,
+     "d": 5,
+     "storeys": 4,
+     "seed": 1407,
+     "faces": [
+      "street",
+      "party",
+      "back",
+      "side"
+     ],
+     "lettering": false
+    },
+    "at": [
+     98.25,
+     -240.7
+    ],
+    "rot": -1.570796
+   }
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "s01-M001",
+   "name": "The Marquee Muse (statue)",
+   "at": [
+    35.55,
+    -262.0
+   ],
+   "footprint": [
+    [
+     33.55,
+     -264.0
+    ],
+    [
+     37.55,
+     -264.0
+    ],
+    [
+     37.55,
+     -260.0
+    ],
+    [
+     33.55,
+     -260.0
+    ]
+   ],
+   "height": 6,
+   "spec": {
+    "kind": "statue",
+    "plinth": 2.2
+   },
+   "rot": 0
+  }
+ ],
+ "ground": [
+  {
+   "kind": "plaza",
+   "poly": [
+    [
+     14.7,
+     -276.85
+    ],
+    [
+     56.4,
+     -276.85
+    ],
+    [
+     56.4,
+     -247.15
+    ],
+    [
+     14.7,
+     -247.15
+    ]
+   ]
+  }
+ ],
+ "furniture": [
+  {
+   "kind": "streetlight",
+   "at": [
+    12.05,
+    -430
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "streetlight",
+   "at": [
+    12.05,
+    -400
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "streetlight",
+   "at": [
+    12.05,
+    -370
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "streetlight",
+   "at": [
+    12.05,
+    -340
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "streetlight",
+   "at": [
+    12.05,
+    -310
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "streetlight",
+   "at": [
+    12.05,
+    -280
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "streetlight",
+   "at": [
+    12.05,
+    -250
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "streetlight",
+   "at": [
+    12.05,
+    -220
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "bench",
+   "at": [
+    41.55,
+    -268.0
+   ],
+   "rot": 0
+  },
+  {
+   "kind": "bin",
+   "at": [
+    27.549999999999997,
+    -257.0
+   ]
+  }
+ ],
+ "planting": [
+  {
+   "kind": "royal-palm",
+   "at": [
+    23.549999999999997,
+    -270.0
+   ],
+   "scale": 1.1
+  },
+  {
+   "kind": "royal-palm",
+   "at": [
+    47.55,
+    -270.0
+   ],
+   "scale": 1.1
+  },
+  {
+   "kind": "royal-palm",
+   "at": [
+    23.549999999999997,
+    -254.0
+   ],
+   "scale": 1.1
+  },
+  {
+   "kind": "royal-palm",
+   "at": [
+    47.55,
+    -254.0
+   ],
+   "scale": 1.1
+  }
+ ],
+ "places": [
+  {
+   "id": "s01-P001",
+   "name": "Marquee Plaza",
+   "kind": "square",
+   "at": [
+    43.55,
+    -262.0
+   ],
+   "facing": -1.5708
+  },
+  {
+   "id": "s01-P002",
+   "name": "The Lyric Hotel",
+   "kind": "landmark",
+   "at": [
+    11.55,
+    -301
+   ],
+   "facing": 1.5708
+  }
+ ],
+ "parking": [
+  {
+   "id": "s01-K001",
+   "kind": "garage",
+   "poly": [
+    [
+     14.7,
+     -360.85
+    ],
+    [
+     56.4,
+     -360.85
+    ],
+    [
+     56.4,
+     -325.15
+    ],
+    [
+     14.7,
+     -325.15
+    ]
+   ],
+   "spaces": 300,
+   "entrance": [
+    13.55,
+    -343
+   ],
+   "levels": 5
+  }
+ ],
+ "collision": [
+  {
+   "kind": "wall",
+   "line": [
+    [
+     20.549999999999997,
+     -250.0
+    ],
+    [
+     50.55,
+     -250.0
+    ]
+   ],
+   "height": 0.6
+  }
+ ],
+ "rules": [],
+ "rulesExample": {
+  "note": "How a suburban section lays out thousands of houses without listing them (see docs/city-sections.md, RULES). Not used by this sample: it would read \"rules\": [ ... ].",
+  "rule": {
+   "id": "s09-R001",
+   "kind": "houses",
+   "districts": [
+    "mill-creek"
+   ],
+   "seed": 9001,
+   "pitch": 30,
+   "setback": 7,
+   "faceRoad": true,
+   "treesPerLot": [
+    1,
+    2
+   ],
+   "mix": [
+    {
+     "weight": 3,
+     "spec": {
+      "piece": "house/ranch"
+     }
+    },
+    {
+     "weight": 2,
+     "spec": {
+      "piece": "house/ranch-tile"
+     }
+    },
+    {
+     "weight": 1,
+     "spec": {
+      "piece": "house/cracker"
+     }
+    },
+    {
+     "weight": 1,
+     "spec": {
+      "piece": "house/mediterranean"
+     }
+    }
+   ]
+  }
+ }
+}

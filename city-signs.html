@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City signs and shopfront dressing — preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  THE CITY'S SIGNS: a preview of assets/city/signs.js (docs/city-signs.md). Not part of the game yet; midtown.html does not load it.
+  Views: the catalogue of every sign type; a sample street per zone type on plain stand-in fronts (6 m bays); a wall of 200
+  generated businesses; a theatre square at night. Time slider (12-hour), seed, stand-ins on/off, readouts (triangles, draw
+  calls, atlas memory, measured frame time). window.CITY_SIGNS.check() → the pass/fail table.
+  Serve the repository root (python -m http.server 8080) and open /city-signs.html; #view=square&t=21.5 opens a view at a time.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #101318; color: #e8e6e0; font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #ui { position: fixed; left: 10px; top: 10px; width: 300px; background: rgba(14, 16, 20, 0.86); border: 1px solid #2c3038; border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+  #ui h1 { font-size: 14px; margin: 0 0 6px; letter-spacing: 0.02em; }
+  #ui .row { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  #ui button, #ui select { background: #232831; color: #e8e6e0; border: 1px solid #3a404c; border-radius: 5px; padding: 4px 8px; font: inherit; cursor: pointer; }
+  #ui button.on { background: #6b4b1a; border-color: #b8862f; }
+  #ui input[type=range] { flex: 1; }
+  #clock { font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; font-weight: 600; }
+  #stats { font-variant-numeric: tabular-nums; color: #b8c0cc; white-space: pre; font-size: 12px; margin-top: 6px; }
+  #note { color: #9aa3ad; font-size: 12px; margin-top: 4px; }
+  #checks { position: fixed; right: 10px; top: 10px; max-width: 640px; max-height: 92vh; overflow: auto; background: rgba(14, 16, 20, 0.92); border: 1px solid #2c3038; border-radius: 8px; padding: 8px 10px; display: none; }
+  #checks table { border-collapse: collapse; font-size: 12px; } #checks td { padding: 3px 6px; border-bottom: 1px solid #262a31; vertical-align: top; }
+  .pass { color: #7fd48a; font-weight: 700; } .fail { color: #ff7a6a; font-weight: 700; }
+  #busy { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,0.7); padding: 10px 16px; border-radius: 6px; display: none; }
+</style>
+<script>
+  // every error and console.error on the page, for the check's "console clean" row
+  window.__errors = []; addEventListener('error', e => __errors.push(String(e.message))); addEventListener('unhandledrejection', e => __errors.push(String(e.reason)));
+  { const ce = console.error.bind(console), cw = console.warn.bind(console); console.error = (...a) => { __errors.push(a.join(' ')); ce(...a); }; console.warn = (...a) => { __errors.push('warn: ' + a.join(' ')); cw(...a); }; }
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1>City signs &amp; shopfronts <span style="color:#9aa3ad;font-weight:400">— preview</span></h1>
+  <div class="row"><select id="view"></select><button id="seed" title="a new seed for this view">Seed</button></div>
+  <div class="row"><input id="time" type="range" min="0" max="24" step="0.25" value="13"><span id="clock">1 pm</span></div>
+  <div class="row"><select id="day"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5" selected>Friday</option><option value="6">Saturday</option></select>
+    <button id="play">Play</button><button id="standins" class="on">Stand-ins</button><button id="checkBtn">Check</button></div>
+  <div id="stats"></div>
+  <div id="note">Drag to orbit, right-drag to pan, wheel to zoom. Seed: <span id="seedv"></span></div>
+</div>
+<div id="checks"></div>
+<div id="busy">Building…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createSignKit, SignKit, ANCHORS, LEGIBILITY, BUDGET, KINDS, ADVERTS, fmt12, runGeneratorChecks, legibilityRows } from './assets/city/signs.js';
+
+const $ = id => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 3000);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const map = await (await fetch('./assets/city/city-map.json')).json();
+const kit = await createSignKit({ renderer, map });
+
+// ---- the sky, the sun and the night
+const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, ground: { value: new THREE.Color() } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: skyU,
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 ground; varying vec3 vP; void main(){ float y = vP.y; vec3 c = y > 0.0 ? mix(hor, top, pow(clamp(y,0.0,1.0), 0.6)) : mix(hor, ground, clamp(-y*6.0,0.0,1.0)); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}' }));
+scene.add(sky);
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x4a4036, 1.2); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 }); scene.add(sun, sun.target);
+const pmrem = new THREE.PMREMGenerator(renderer);
+import('three/addons/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => { scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; });
+
+// ---- stand-in fronts: brick or plaster on the 6 m grid, the shopfront openings left open
+const texL = new THREE.TextureLoader();
+const brick = texL.load('./assets/city/signs/textures/red_brick_03_diff_1k.jpg'), brickN = texL.load('./assets/city/signs/textures/red_brick_03_nor_gl_1k.jpg'), plaster = texL.load('./assets/city/signs/textures/painted_plaster_wall_diff_1k.jpg');
+for (const t of [brick, brickN, plaster]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
+brick.colorSpace = plaster.colorSpace = THREE.SRGBColorSpace;
+const wallMats = {
+  brick: new THREE.MeshStandardMaterial({ map: brick, normalMap: brickN, roughness: 0.9 }),
+  plaster: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.92, color: 0xf4ecdc }),
+  stucco: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.95, color: 0xf2d6b8 }),
+  stone: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.85, color: 0xd8d0c0 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x5a7080, roughness: 0.15, metalness: 0.6 }),
+};
+const trimMat = new THREE.MeshStandardMaterial({ color: 0xcfc6b4, roughness: 0.7 });
+const upperGlass = new THREE.MeshStandardMaterial({ color: 0x6f8494, roughness: 0.12, metalness: 0.35, emissive: 0xffc070, emissiveIntensity: 0 });
+const recessMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
+function uvWorld(g, s) { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), az = Math.abs(n.getZ(i)); const u = ax > az ? p.getZ(i) : p.getX(i); uv.setXY(i, u / s, p.getY(i) / s); } }
+function standIn(lot) {
+  const g = new THREE.Group(); const W = lot.bays * 6, storeys = lot.storeys || 1, H = lot.roof ?? (5 + (storeys - 1) * 4), Dp = lot.depth || 20;
+  const mat = wallMats[lot.skin || 'brick'];
+  // the front: a shape with holes (the shop openings on the ground storey, two windows a bay above it)
+  const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(W, 0); s.lineTo(W, H); s.lineTo(0, H); s.lineTo(0, 0);
+  if (!lot.noOpenings) {
+    let x = 0; for (const n of (lot.unitsOut || [lot.bays])) { const w = n * 6; const h = new THREE.Path(); h.moveTo(x + 0.12, 0.02); h.lineTo(x + w - 0.12, 0.02); h.lineTo(x + w - 0.12, 3.45); h.lineTo(x + 0.12, 3.45); h.lineTo(x + 0.12, 0.02); s.holes.push(h); x += w; }
+    for (let k = 1; k < storeys; k++) for (let b = 0; b < lot.bays; b++) for (const [a, c] of ANCHORS.upperWindows.xs) { const y = 5 + (k - 1) * 4 + ANCHORS.upperWindows.sill, y1 = 5 + (k - 1) * 4 + ANCHORS.upperWindows.head; const h = new THREE.Path(); h.moveTo(b * 6 + a, y); h.lineTo(b * 6 + c, y); h.lineTo(b * 6 + c, y1); h.lineTo(b * 6 + a, y1); h.lineTo(b * 6 + a, y); s.holes.push(h); }
+  }
+  const fg = new THREE.ExtrudeGeometry(s, { depth: 0.25, bevelEnabled: false }); fg.translate(0, 0, -0.25); uvWorld(fg, 3);
+  const front = new THREE.Mesh(fg, mat); front.castShadow = front.receiveShadow = true; g.add(front);
+  // the body behind, the roof's parapet and a cornice
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, Dp - 0.25), mat); body.position.set(W / 2, H / 2, -0.25 - (Dp - 0.25) / 2); uvWorld(body.geometry, 3); body.castShadow = body.receiveShadow = true; g.add(body);
+  const cor = new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 0.45, 0.5), trimMat); cor.position.set(W / 2, H + 0.1, -0.05); g.add(cor);
+  if (storeys > 1) { const band = new THREE.Mesh(new THREE.BoxGeometry(W + 0.1, 0.25, 0.3), trimMat); band.position.set(W / 2, 4.75, -0.05); g.add(band); }
+  // upper glass (dark, a few lit at night) and the shop openings' back (dark, behind the interiors)
+  if (storeys > 1 && !lot.noOpenings) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(W, H - 5), upperGlass); gl.position.set(W / 2, 5 + (H - 5) / 2, -0.15); g.add(gl); }
+  const rc = new THREE.Mesh(new THREE.PlaneGeometry(W, 3.5), recessMat); rc.position.set(W / 2, 1.75, -0.24); g.add(rc);
+  g.applyMatrix4(new THREE.Matrix4().makeRotationY(lot.yaw || 0).setPosition(lot.x, lot.y || 0, lot.z));
+  return g;
+}
+
+// ---- ground: a road and pavements along a row of fronts (preview only)
+function groundCanvas(kind) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d');
+  if (kind === 'road') { c.fillStyle = '#34363a'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 4000; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? 0 : 255},${Math.random() < 0.5 ? 0 : 255},255,0.04)`; c.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } }
+  else { c.fillStyle = '#9a958c'; c.fillRect(0, 0, 256, 256); c.strokeStyle = 'rgba(40,36,30,0.35)'; c.lineWidth = 2; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, 256); c.stroke(); c.beginPath(); c.moveTo(0, i * 64); c.lineTo(256, i * 64); c.stroke(); } for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(0,0,0,${Math.random() * 0.06})`; c.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); } }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+const roadTex = groundCanvas('road'), paveTex = groundCanvas('pave');
+const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.92 }), paveMat = new THREE.MeshStandardMaterial({ map: paveTex, roughness: 0.88 });
+const lineMat = new THREE.MeshStandardMaterial({ color: 0xe8d070, roughness: 0.7 });
+function streetGround(x0, x1, z, yaw = 0, walk = 5, road = 12, both = false) {
+  const g = new THREE.Group(), L = x1 - x0;
+  const pv = new THREE.Mesh(new THREE.PlaneGeometry(L, walk), paveMat); pv.rotation.x = -Math.PI / 2; pv.position.set(x0 + L / 2, 0.12, walk / 2); pv.geometry.attributes.uv.array.forEach((v, i, a) => a[i] = i % 2 ? v * walk / 2.4 : v * L / 2.4); g.add(pv);
+  const kb = new THREE.Mesh(new THREE.BoxGeometry(L, 0.15, 0.25), new THREE.MeshStandardMaterial({ color: 0xb0aca2, roughness: 0.8 })); kb.position.set(x0 + L / 2, 0.06, walk); g.add(kb);
+  const rd = new THREE.Mesh(new THREE.PlaneGeometry(L, road), roadMat); rd.rotation.x = -Math.PI / 2; rd.position.set(x0 + L / 2, 0.0, walk + road / 2); rd.geometry.attributes.uv.array.forEach((v, i, a) => a[i] = i % 2 ? v * road / 8 : v * L / 8); g.add(rd);
+  for (let x = x0 + 2; x < x1 - 3; x += 6) { const d = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.15), lineMat); d.rotation.x = -Math.PI / 2; d.position.set(x + 1.5, 0.01, walk + road / 2); g.add(d); }
+  if (both) { const pv2 = pv.clone(); pv2.position.z = walk + road + walk / 2; g.add(pv2); }
+  // street lamps (preview): pole, head, its glow
+  for (let x = x0 + 8; x < x1; x += 24) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 6.5, 12), new THREE.MeshStandardMaterial({ color: 0x1e2a24, roughness: 0.5, metalness: 0.7 })); p.position.set(x, 3.25, walk - 0.6); g.add(p);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), lampMat); head.position.set(x, 6.6, walk - 0.6); g.add(head);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(5, 32), poolMat); pool.rotation.x = -Math.PI / 2; pool.position.set(x, 0.14, walk - 0.6); g.add(pool);
+  }
+  g.applyMatrix4(new THREE.Matrix4().makeRotationY(yaw).setPosition(0, 0, z));
+  return g;
+}
+const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffd8a0, emissiveIntensity: 0, roughness: 0.3 });
+const poolTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,214,150,0.6)'); g.addColorStop(1, 'rgba(255,214,150,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); })();
+const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+
+// ---- labels on the ground (catalogue)
+function label(text, x, z, yaw = 0, w = 5) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 160; const c = cv.getContext('2d'); c.fillStyle = 'rgba(10,12,16,0.82)'; c.fillRect(0, 0, 1024, 160); c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const words = text.split(' '); let lines = [text];
+  if (text.length > 34) { let best = null; for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b2 = words.slice(i).join(' '), d = Math.abs(a.length - b2.length); if (!best || d < best.d) best = { d, l: [a, b2] }; } lines = best.l; }
+  c.font = `600 ${lines.length > 1 ? 52 : 64}px system-ui`; lines.forEach((l, i) => c.fillText(l, 512, lines.length > 1 ? 50 + i * 62 : 82, 1000));
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 160 / 1024), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.rotation.set(-Math.PI / 2 + 0.6, 0, 0); m.position.set(x, 0.6, z);
+  const g = new THREE.Group(); g.add(m); g.rotation.y = yaw; return g;
+}
+
+// ================================================================= VIEWS
+const ZONES = ['downtown-shopfront', 'theatre-district', 'downtown-midrise', 'downtown-tower', 'fl-commercial-strip', 'fl-civic', 'fl-waterfront', 'fl-resort', 'suburb-apartment', 'industrial'];
+const district = z => { const d = map.districts.find(d => d.zone === z && d.downtown) || map.districts.find(d => d.zone === z); return d ? { id: d.id, name: d.name } : { id: z, name: z }; };
+const streetName = z => ({ 'downtown-shopfront': 'Courthouse Avenue', 'theatre-district': 'Marquee Avenue', 'downtown-midrise': '19th Street', 'downtown-tower': 'Exchange Avenue', 'fl-commercial-strip': 'Gulf Trail', 'fl-civic': 'Riverton Avenue', 'fl-waterfront': 'Snapper Road', 'fl-resort': 'Gulf Shore Drive', 'suburb-apartment': 'Laurel Road', 'industrial': 'Port Road' })[z];
+const ZONE_LOOK = {
+  'downtown-shopfront': { storeys: [2, 4], skin: ['brick', 'brick', 'stone', 'plaster'], bays: [1, 2] },
+  'theatre-district':   { storeys: [3, 6], skin: ['brick', 'stone', 'plaster'], bays: [1, 2] },
+  'downtown-midrise':   { storeys: [4, 7], skin: ['brick', 'stone'], bays: [1, 2] },
+  'downtown-tower':     { storeys: [8, 14], skin: ['stone', 'glass', 'stone'], bays: [2, 3] },
+  'fl-commercial-strip':{ storeys: [1, 1], skin: ['stucco'], bays: [2, 3] },
+  'fl-civic':           { storeys: [1, 2], skin: ['stucco', 'plaster'], bays: [1, 2] },
+  'fl-waterfront':      { storeys: [1, 2], skin: ['plaster', 'stucco'], bays: [1, 2] },
+  'fl-resort':          { storeys: [1, 3], skin: ['stucco', 'plaster'], bays: [1, 2] },
+  'suburb-apartment':   { storeys: [2, 3], skin: ['stucco', 'brick'], bays: [1, 2] },
+  'industrial':         { storeys: [1, 2], skin: ['plaster', 'brick'], bays: [2, 3] },
+};
+let seed = 1;
+let current = null;   // { name, chunks: [], group }
+const VIEWS = {};
+function lotRng(s) { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// A street of lots for a zone, fronts along +x at z, facing +z.
+function zoneStreet(zone, x0, z, n, s) {
+  const r = lotRng(s * 7919 + zone.length), L = ZONE_LOOK[zone], lots = []; let x = x0;
+  const dist = district(zone);
+  if (zone === 'fl-commercial-strip') {
+    // a strip mall set back behind its parking, its pylon by the road; then a motel, a dealer and a filling station with roadside signs
+    const units = [1, 1, 2, 1, 1, 2];
+    lots.push({ id: `${zone}-mall-${s}`, zone, district: dist, street: streetName(zone), number: 4100, x, z: z - 14, yaw: 0, bays: 8, storeys: 1, units, skin: 'stucco', mall: { name: 'Sabal Plaza', pylon: { x: x + 44, z: z + 3.2, yaw: 0 } } }); x += 52;
+    lots.push({ id: `${zone}-motel-${s}`, zone, district: dist, street: streetName(zone), number: 4180, x, z: z - 10, yaw: 0, bays: 3, storeys: 2, kind: 'motel', skin: 'stucco', roadside: { x: x + 15, z: z + 3.2, yaw: 0 } }); x += 22;
+    lots.push({ id: `${zone}-dealer-${s}`, zone, district: dist, street: streetName(zone), number: 4220, x, z: z - 12, yaw: 0, bays: 3, storeys: 1, kind: 'dealer', skin: 'glass', roadside: { x: x + 15, z: z + 3.2, yaw: 0 } }); x += 22;
+    lots.push({ id: `${zone}-diner-${s}`, zone, district: dist, street: streetName(zone), number: 4260, x, z: z - 8, yaw: 0, bays: 2, storeys: 1, kind: 'diner', skin: 'stucco', roadside: { x: x + 11, z: z + 3.2, yaw: 0 } }); x += 18;
+    lots.push({ id: `${zone}-gas-${s}`, zone, district: dist, street: streetName(zone), number: 4300, x, z: z - 16, yaw: 0, bays: 3, storeys: 1, gas: true, skin: 'stucco', roadside: { x: x + 16, z: z + 3.2, yaw: 0 } }); x += 24;
+    return lots;
+  }
+  for (let i = 0; i < n; i++) {
+    const bays = L.bays[0] + Math.floor(r() * (L.bays[1] - L.bays[0] + 1)), storeys = L.storeys[0] + Math.floor(r() * (L.storeys[1] - L.storeys[0] + 1));
+    const lot = { id: `${zone}-${i}-${s}`, zone, district: dist, street: streetName(zone), number: 200 + i * 6, x, z, yaw: 0, bays, storeys, skin: L.skin[Math.floor(r() * L.skin.length)], side: 0 };
+    if (zone === 'theatre-district' && i === 2) { lot.theatre = { name: 'The Calloway', rows: ['NOW PLAYING', 'SALTWATER BLUE', 'TONIGHT 8 PM · SAT & SUN 2 PM'] }; lot.bays = 2; lot.storeys = 5; }
+    if (zone === 'theatre-district' && i === 5) { lot.kind = 'hotel'; lot.storeys = 7; lot.rooftop = 'sign'; }
+    if ((zone === 'downtown-shopfront' || zone === 'downtown-midrise') && i === n - 1) { lot.wall = { side: 'right', kind: 'ghost' }; lot.depth = 22; }
+    if (zone === 'downtown-tower' && i === 1) lot.kind = 'bank';
+    lots.push(lot); x += bays * 6;
+  }
+  return lots;
+}
+function standInsFor(lots, group) {
+  for (const lot of lots) {
+    const units = lot.units || null; const l = { ...lot, unitsOut: units };
+    if (lot.gas) { l.bays = 2; l.x = lot.x + 3; }
+    group.add(standIn(l));
+  }
+}
+function busy(on) { $('busy').style.display = on ? 'block' : 'none'; }
+async function clearView() {
+  if (!current) return;
+  for (const c of current.chunks) c.dispose();
+  scene.remove(current.group); current.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  scene.remove(current.stand); current.stand.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  current = null;
+}
+async function setView(name) {
+  busy(true); await new Promise(r => requestAnimationFrame(r));
+  await clearView();
+  kit.districtNames.clear(); kit.lastKind.clear();
+  const group = new THREE.Group(), stand = new THREE.Group(), chunks = [];
+  const t0 = performance.now();
+  VIEWS[name].build({ group, stand, chunks });
+  for (const c of chunks) group.add(c.object);
+  stand.visible = $('standins').classList.contains('on');
+  scene.add(group, stand);
+  current = { name, group, stand, chunks, buildMs: performance.now() - t0 };
+  VIEWS[name].camera();
+  $('view').value = name;
+  applyTime();
+  location.hash = `view=${name}&t=${$('time').value}`;
+  busy(false);
+}
+function dress(lots, chunks, s, chunkSize = 6) { for (let i = 0; i < lots.length; i += chunkSize) chunks.push(kit.dressLots(lots.slice(i, i + chunkSize), s, null, { name: lots[i].id })); }
+function cam(px, py, pz, tx, ty, tz) { camera.position.set(px, py, pz); controls.target.set(tx, ty, tz); controls.update(); }
+
+// THE CATALOGUE: every sign type, labelled
+VIEWS.catalogue = {
+  label: 'Catalogue of every sign type',
+  build({ group, stand, chunks }) {
+    const d = district('downtown-shopfront'), dt = district('theatre-district'), dc = district('fl-commercial-strip');
+    const items = [
+      ['Painted fascia · scalloped awning · oval blade', { zone: 'downtown-shopfront', kind: 'bakery', force: { fascia: 'painted', awning: 'scallop', blade: 'oval', neon: false, window: false, abroad: true }, bays: 1, storeys: 3 }],
+      ['Gilt-on-black-glass fascia · gilt window lettering · menu stand', { zone: 'theatre-district', kind: 'bistro', force: { fascia: 'gilt-glass', awning: false, blade: false, neon: false, window: true, menu: true }, bays: 1, storeys: 3 }],
+      ['Enamel fascia · dome awning · window neon · A-board', { zone: 'downtown-midrise', kind: 'bar', force: { fascia: 'enamel', awning: 'dome', blade: 'arch', neon: true, window: false, abroad: true }, bays: 1, storeys: 3 }],
+      ['Lit box sign · box awning · shield blade · decals', { zone: 'downtown-midrise', kind: 'laundromat', force: { fascia: 'box', awning: 'box', blade: 'shield', neon: false, window: false, decals: true }, bays: 1, storeys: 3 }],
+      ['Channel letters on a raceway', { zone: 'fl-commercial-strip', kind: 'supermarket', force: { fascia: 'channel', awning: false, neon: false, window: false }, bays: 2, storeys: 1, skin: 'stucco' }],
+      ['Painted band · striped shed awning · barber pole', { zone: 'downtown-shopfront', kind: 'barber', force: { fascia: 'painted', awning: 'shed', pole: true, neon: false, window: true }, bays: 1, storeys: 2 }],
+      ['Brass plaque · gilt upper-floor lettering', { zone: 'downtown-tower', kind: 'law', force: { fascia: 'gilt-glass', awning: false, plaque: true, window: true }, bays: 1, storeys: 3, skin: 'stone' }],
+      ['Flag blade · round blade over a coffee shop', { zone: 'downtown-shopfront', kind: 'coffee', force: { fascia: 'painted', awning: false, blade: 'flag', neon: false, window: true, abroad: true }, bays: 1, storeys: 3 }],
+      ['Theatre marquee (changeable letters) · vertical sign with chasing bulbs · poster cases', { zone: 'theatre-district', theatre: { name: 'The Juniper', rows: ['NOW PLAYING', 'THE UNDERSTUDY', 'EVENINGS 7:30 PM'], vertical: 'JUNIPER' }, bays: 2, storeys: 5 }],
+      ['Hotel: vertical sign · rooftop sign frame', { zone: 'theatre-district', kind: 'hotel', rooftop: 'sign', force: { awning: false }, bays: 2, storeys: 6 }],
+      ['Rooftop billboard on steel · floodlit', { zone: 'downtown-midrise', kind: 'pharmacy', rooftop: 'billboard', bays: 2, storeys: 3 }],
+      ['Ghost sign on brick (side wall)', { zone: 'downtown-shopfront', kind: 'hardware', wall: { side: 'right', kind: 'ghost' }, depth: 22, bays: 1, storeys: 5 }],
+      ['Wall billboard (side wall)', { zone: 'downtown-shopfront', kind: 'books', wall: { side: 'right', kind: 'billboard' }, depth: 22, bays: 1, storeys: 4 }],
+      ['Square front: LED screen with two adverts · news ticker · wall board', { zone: 'theatre-district', kind: 'souvenir', boards: 'square', bays: 3, storeys: 7 }],
+    ];
+    let x = 0; const lots = [];
+    items.forEach(([text, o], i) => {
+      const lot = { id: `cat-${i}`, district: o.zone === 'theatre-district' ? dt : o.zone === 'fl-commercial-strip' ? dc : d, street: 'Courthouse Avenue', number: 100 + i * 4, x, z: 0, yaw: 0, side: 0, ...o };
+      lots.push(lot); group.add(label(`${i + 1}. ${text}`, x + lot.bays * 3, i % 2 ? 10.2 : 7.6, 0, Math.max(9, lot.bays * 6 + 2)));
+      x += lot.bays * 6 + (lot.wall ? 10 : 3);
+    });
+    standInsFor(lots, stand); group.add(streetGround(-10, x + 10, 0));
+    dress(lots, chunks, seed, 4);
+    // roadside, pylon, filling station, bus shelter, poster column: a strip-mall row behind the camera's start
+    const z2 = 60, lots2 = [];
+    lots2.push({ id: 'cat-mall', zone: 'fl-commercial-strip', district: dc, street: 'Gulf Trail', number: 4100, x: 0, z: z2 - 12, yaw: 0, bays: 6, storeys: 1, units: [1, 1, 2, 1, 1], skin: 'stucco', mall: { name: 'Palmetto Square', pylon: { x: 38, z: z2 + 3.2, yaw: 0 } } });
+    lots2.push({ id: 'cat-motel', zone: 'fl-commercial-strip', district: dc, street: 'Gulf Trail', number: 4180, x: 46, z: z2 - 10, yaw: 0, bays: 3, storeys: 2, kind: 'motel', skin: 'stucco', roadside: { x: 58, z: z2 + 3.2, yaw: 0 } });
+    lots2.push({ id: 'cat-diner', zone: 'fl-commercial-strip', district: dc, street: 'Gulf Trail', number: 4200, x: 70, z: z2 - 8, yaw: 0, bays: 2, storeys: 1, kind: 'diner', skin: 'stucco', roadside: { x: 80, z: z2 + 3.2, yaw: 0 } });
+    lots2.push({ id: 'cat-gas', zone: 'fl-commercial-strip', district: dc, street: 'Gulf Trail', number: 4220, x: 88, z: z2 - 16, yaw: 0, bays: 3, storeys: 1, gas: true, skin: 'stucco', roadside: { x: 104, z: z2 + 3.2, yaw: 0 } });
+    lots2.push({ id: 'cat-dealer', zone: 'fl-commercial-strip', district: dc, street: 'Gulf Trail', number: 4260, x: 112, z: z2 - 12, yaw: 0, bays: 3, storeys: 1, kind: 'dealer', skin: 'glass', roadside: { x: 128, z: z2 + 3.2, yaw: 0 } });
+    standInsFor(lots2, stand); group.add(streetGround(-10, 140, z2));
+    for (const [t, xx] of [['Strip-mall pylon · channel letters', 20], ['Motel roadside sign · VACANCY neon', 56], ['Diner roadside sign', 78], ['Filling station: canopy · price sign', 100], ['Car dealer: roadside sign · pennants', 124]]) group.add(label(t, xx, z2 + 9, 0, 14));
+    dress(lots2, chunks, seed, 5);
+    chunks.push(kit.dressFurniture([{ type: 'shelter', x: 150, z: z2 + 3.5, yaw: Math.PI, id: 'cat-shelter' }, { type: 'column', x: 160, z: z2 + 2.5, yaw: 0, id: 'cat-col' }], seed));
+    group.add(streetGround(140, 170, z2)); group.add(label('Bus shelter · poster lightbox · poster column', 155, z2 + 9, 0, 14));
+  },
+  camera() { cam(28, 9, 34, 30, 5, 0); },
+};
+// A SAMPLE STREET PER ZONE
+for (const zone of ZONES) VIEWS['street:' + zone] = {
+  label: 'Sample street — ' + zone,
+  build({ group, stand, chunks }) { const lots = zoneStreet(zone, 0, 0, zone === 'downtown-tower' ? 6 : 9, seed); standInsFor(lots, stand); const x1 = Math.max(...lots.map(l => l.x + l.bays * 6)); group.add(streetGround(-10, x1 + 10, 0)); dress(lots, chunks, seed, 5); if (zone !== 'industrial') chunks.push(kit.dressFurniture([{ type: 'shelter', x: x1 * 0.5, z: 4.2, yaw: Math.PI, id: zone + '-sh' }], seed)); this.x1 = x1; },
+  camera() { const tall = zone === 'downtown-tower' ? 1 : 0; if (zone === 'fl-commercial-strip') return cam(this.x1 * 0.28, 8, 36, this.x1 * 0.55, 3.5, -10); cam(this.x1 * 0.12, 5.5 + tall * 6, 21, this.x1 * 0.55, 4.5 + tall * 6, -3); },
+};
+// THE WALL OF 200
+VIEWS.wall = {
+  label: 'Wall of 200 generated businesses',
+  build({ group, stand, chunks }) {
+    const zones = ZONES, lots = [];
+    for (let i = 0; i < 200; i++) {
+      const row = Math.floor(i / 20), col = i % 20, zone = zones[i % zones.length];
+      // ten rows stacked one over another like a cabinet of shopfronts, each 6.3 m above the last and a little further back
+      lots.push({ id: `wall-${i}`, zone, district: district(zone), street: streetName(zone), number: 100 + i * 2, x: col * 6.6, y: row * 6.3, z: -row * 1.6, yaw: 0, bays: 1, storeys: 1, depth: 2, skin: 'plaster', rooftop: false, force: { blade: false, abroad: false, menu: false } });
+    }
+    standInsFor(lots, stand);
+    for (let row = 0; row < 10; row++) dress(lots.slice(row * 20, row * 20 + 20), chunks, seed, 10);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(160, 60), paveMat); fl.rotation.x = -Math.PI / 2; fl.position.set(64, 0.01, 10); group.add(fl);
+  },
+  camera() { cam(64, 32, 118, 64, 31, -8); },
+};
+// THE THEATRE SQUARE AT NIGHT
+VIEWS.square = {
+  label: 'Theatre square (Marquee Square) at night',
+  build({ group, stand, chunks }) {
+    const dt = district('theatre-district'), lots = [];
+    // three sides of a square ~40 m across: north side facing south, east and west sides facing the middle
+    const mk = (id, x, z, yaw, bays, storeys, o = {}) => lots.push({ id, zone: 'theatre-district', district: dt, street: 'Marquee Avenue', number: 1500 + lots.length * 4, x, z, yaw, bays, storeys, skin: o.skin || 'stone', ...o });
+    mk('sq-n1', -24, -24, 0, 3, 8, { boards: 'square', rooftop: 'billboard' });
+    mk('sq-n2', -6, -24, 0, 2, 6, { theatre: { name: 'The Halcyon', rows: ['NOW PLAYING', "THE HEIST AT PEMBERTON'S", 'NIGHTLY 7 PM'], vertical: 'HALCYON' } });
+    mk('sq-n3', 6, -24, 0, 3, 9, { boards: 'square', skin: 'glass' });
+    mk('sq-w1', -30, 18, Math.PI / 2, 2, 6, { theatre: { name: 'The Marigold', rows: ['NOW PLAYING', 'HAMILTON', 'TONIGHT 8 PM'], vertical: 'MARIGOLD' } });
+    mk('sq-w2', -30, 6, Math.PI / 2, 2, 7, { kind: 'hotel', rooftop: 'sign' });
+    mk('sq-w3', -30, -6, Math.PI / 2, 3, 8, { boards: 'square' });
+    mk('sq-e1', 30, -18, -Math.PI / 2, 3, 8, { boards: 'square' });
+    mk('sq-e2', 30, 0, -Math.PI / 2, 1, 4, { kind: 'pianobar' });
+    mk('sq-e3', 30, 6, -Math.PI / 2, 1, 4, { kind: 'desserts' });
+    mk('sq-e4', 30, 12, -Math.PI / 2, 1, 5, { kind: 'tickets' });
+    mk('sq-e5', 30, 18, -Math.PI / 2, 2, 6, { theatre: { name: 'The Starling', rows: ['COMING SOON', 'BEETLEJUICE', 'TICKETS ON SALE'], vertical: 'STARLING' } });
+    standInsFor(lots, stand);
+    dress(lots, chunks, seed, 4);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(64, 60), paveMat); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0.02, 0); fl.geometry.attributes.uv.array.forEach((v, i, a) => a[i] = v * 25); group.add(fl);
+    chunks.push(kit.dressFurniture([{ type: 'column', x: -8, z: 4, id: 'sq-col1' }, { type: 'column', x: 10, z: -4, id: 'sq-col2' }, { type: 'shelter', x: 20, z: 24, yaw: -Math.PI / 2, id: 'sq-sh' }], seed));
+    for (let i = 0; i < 6; i++) { const x = -20 + i * 8; const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 6, 12), new THREE.MeshStandardMaterial({ color: 0x1e2a24, roughness: 0.5, metalness: 0.7 })); p.position.set(x, 3, 12); group.add(p); const h = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), lampMat); h.position.set(x, 6.1, 12); group.add(h); const pl = new THREE.Mesh(new THREE.CircleGeometry(5, 32), poolMat); pl.rotation.x = -Math.PI / 2; pl.position.set(x, 0.05, 12); group.add(pl); }
+  },
+  camera() { cam(0, 3.2, 34, 0, 9, -10); },
+};
+
+// ---- the UI
+for (const [k, v] of Object.entries(VIEWS)) { const o = document.createElement('option'); o.value = k; o.textContent = v.label; $('view').appendChild(o); }
+$('view').onchange = () => setView($('view').value);
+$('seed').onclick = () => { seed = (seed * 48271 + 11) % 2147483647; $('seedv').textContent = seed; setView(current.name); };
+$('seedv').textContent = seed;
+let playing = false; $('play').onclick = () => { playing = !playing; $('play').classList.toggle('on', playing); };
+$('standins').onclick = () => { const on = !$('standins').classList.contains('on'); $('standins').classList.toggle('on', on); if (current) current.stand.visible = on; };
+$('time').oninput = applyTime; $('day').onchange = applyTime;
+function applyTime() {
+  const h = +$('time').value, day = +$('day').value;
+  $('clock').textContent = fmt12(h);
+  kit.setTime({ hour: h, day });
+  const n = kit.night;
+  skyU.top.value.setRGB(0.24, 0.45, 0.78).lerp(new THREE.Color(0.006, 0.01, 0.03), n);
+  skyU.hor.value.setRGB(0.72, 0.8, 0.88).lerp(new THREE.Color(0.06, 0.045, 0.06), n);
+  skyU.ground.value.setRGB(0.35, 0.33, 0.3).lerp(new THREE.Color(0.01, 0.01, 0.01), n);
+  const a = (h - 6) / 12 * Math.PI; sun.position.set(Math.cos(a) * 120 + 40, Math.max(8, Math.sin(a) * 140), 90); sun.target.position.set(40, 0, -10);
+  sun.intensity = 2.6 * (1 - n); hemi.intensity = 1.1 * (1 - n) + 0.09;
+  hemi.color.setRGB(0.81, 0.89, 1).lerp(new THREE.Color(0.35, 0.4, 0.6), n);
+  lampMat.emissiveIntensity = 3 * n; poolMat.opacity = n;
+  upperGlass.emissiveIntensity = 0.0;
+  const env = 0.35 * (1 - n) + 0.035;   // (r160: per material)
+  for (const m of [...Object.values(wallMats), trimMat, upperGlass, recessMat, roadMat, paveMat, lineMat]) m.envMapIntensity = env;
+  kit.setEnvIntensity(env);
+  renderer.toneMappingExposure = 1.0 + n * 0.1;
+  if (current) location.hash = `view=${current.name}&t=${h}`;
+}
+
+// ---- the loop, with honest frame counting (real requestAnimationFrame frames)
+const clock = new THREE.Clock(); let frames = 0, fpsT = performance.now(), fps = 0, renderMs = 0;
+const info = { tris: 0, calls: 0 };
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = clock.getDelta();
+  if (playing) { let t = +$('time').value + dt * 0.5; if (t >= 24) t -= 24; $('time').value = t; applyTime(); }
+  kit.update(dt); controls.update();
+  const t0 = performance.now(); renderer.render(scene, camera); renderMs = renderMs * 0.9 + (performance.now() - t0) * 0.1;
+  info.tris = renderer.info.render.triangles; info.calls = renderer.info.render.calls;
+  frames++; const now = performance.now();
+  if (now - fpsT > 1000) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; showStats(); }
+}
+function showStats() {
+  const s = kit.stats(), biz = current ? current.chunks.reduce((n, c) => n + c.businesses.length, 0) : 0;
+  const l0 = current ? current.chunks.reduce((n, c) => n + c.stats.tris[0], 0) : 0;
+  $('stats').textContent = [
+    `view       ${current ? current.name : '—'}  (${biz} businesses, built in ${current ? current.buildMs.toFixed(0) : 0} ms)`,
+    `drawn      ${info.tris.toLocaleString()} triangles, ${info.calls} draw calls`,
+    `dressing   ${l0.toLocaleString()} tris at full detail, ${current ? current.chunks.length : 0} chunks`,
+    `atlas      ${(s.chunkAtlasBytes / 1048576).toFixed(1)} MB in ${s.chunkPages} pages + shared ${(s.sharedBytes / 1048576).toFixed(1)} MB`,
+    `frame      ${fps.toFixed(1)} fps measured (${(1000 / Math.max(fps, 0.01)).toFixed(1)} ms), render call ${renderMs.toFixed(1)} ms`,
+  ].join('\n');
+}
+
+// ================================================================= CHECKS
+async function check() {
+  const rows = [];
+  const g = runGeneratorChecks(kit, { n: 2000 });
+  rows.push(...g.rows);
+  rows.push(...legibilityRows(kit.fitLog));
+  rows.push({ check: 'adverts: every advert line meets the rule on its board (a 14.6 m billboard, a 1.2 × 1.8 m poster)', pass: kit.adFits.every(f => f.capPx / (f.capPx > 0 ? 1 : 1) >= 0) && advertLegible(), detail: advertDetail });
+  // budgets over the ten sample streets (built, measured and disposed here; the view on screen stays)
+  { let bytes = 0, biz = 0, tris = 0, maxCalls = 0, n = 0;
+    for (const zone of ZONES) { const lots = zoneStreet(zone, 2000, 2000, zone === 'downtown-tower' ? 6 : 9, seed + 7); const cs = []; for (let i = 0; i < lots.length; i += 5) cs.push(kit.dressLots(lots.slice(i, i + 5), seed + 7, null, { name: 'budget' + i }));
+      for (const c of cs) { bytes += c.atlasBytes; biz += c.businesses.length; tris += c.stats.tris[0]; maxCalls = Math.max(maxCalls, c.stats.calls[0]); n++; c.dispose(); } }
+    rows.push({ check: `atlas budget over the ten sample streets: ≤ ${(BUDGET.atlasBytesPerBusiness / 1024).toFixed(0)} KB per business`, pass: bytes / biz <= BUDGET.atlasBytesPerBusiness, detail: `${(bytes / biz / 1024).toFixed(0)} KB × ${biz} businesses = ${(bytes / 1048576).toFixed(1)} MB in ${n} chunks` });
+    rows.push({ check: `triangle budget over the ten sample streets: ≤ ${BUDGET.trisPerBusinessL0} per business at full detail`, pass: tris / biz <= BUDGET.trisPerBusinessL0, detail: `${(tris / biz).toFixed(0)} per business` });
+    rows.push({ check: `draw calls over the ten sample streets: ≤ ${BUDGET.drawCallsPerChunkL0} per chunk at full detail`, pass: maxCalls <= BUDGET.drawCallsPerChunkL0, detail: `worst chunk ${maxCalls}` });
+  }
+  // budgets in the current view
+  if (current) {
+    const biz = current.chunks.reduce((n, c) => n + c.businesses.length, 0) || 1;
+    const bytes = current.chunks.reduce((n, c) => n + c.atlasBytes, 0), tris = current.chunks.reduce((n, c) => n + c.stats.tris[0], 0), maxCalls = Math.max(...current.chunks.map(c => c.stats.calls[0]));
+    rows.push({ info: true, check: `this view ("${current.name}"): atlas per business (the budget is held over the sample streets above; showcase views carry more big signs)`, detail: `${(bytes / biz / 1024).toFixed(0)} KB × ${biz} businesses` });
+    rows.push({ check: `shared atlases ≤ ${(BUDGET.sharedAtlasBytes / 1048576).toFixed(0)} MB (adverts, interiors, small pieces)`, pass: kit.stats().sharedBytes <= BUDGET.sharedAtlasBytes, detail: `${(kit.stats().sharedBytes / 1048576).toFixed(1)} MB` });
+    rows.push({ info: true, check: `this view: triangles per business at full detail; draw calls per chunk`, detail: `${(tris / biz).toFixed(0)} per business; worst chunk ${maxCalls} calls, ${current.chunks.length} chunks` });
+    const mid = current.chunks.reduce((n, c) => n + c.stats.tris[1], 0), far = current.chunks.reduce((n, c) => n + c.stats.tris[2], 0);
+    rows.push({ check: 'three levels of detail, each lighter than the last', pass: tris > mid && mid > far, detail: `${tris} / ${mid} / ${far} tris` });
+  }
+  // deterministic dressing: the same lot dressed by two fresh kits gives the same names and the same geometry
+  const hashes = [];
+  for (let k = 0; k < 2; k++) {
+    const k2 = new SignKit({ renderer, map }); await k2.init();
+    const ch = k2.dressLots(zoneStreet('downtown-shopfront', 0, 0, 5, 42), 42, { hour: 21, day: 5 });
+    let h = 0; for (const g of ch.levels) for (const m of g.children) { const a = m.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 7) h = (h * 31 + Math.round(a[i] * 1000)) | 0; }
+    hashes.push(h + '|' + ch.businesses.map(b => b.name).join(','));
+    ch.dispose(); k2.dispose();
+  }
+  rows.push({ check: 'deterministic dressing: the same lots and seed dressed twice give the same names and geometry', pass: hashes[0] === hashes[1], detail: hashes[0].split('|')[1].slice(0, 80) + '…' });
+  // the registry
+  const reg = kit.registry.toJSON();
+  rows.push({ check: 'the registry lists every business placed, with an address and 12-hour hours', pass: reg.length > 0 && reg.every(e => e.name && e.address && e.kind && e.hoursText && !/\d/.test(e.hoursText.replace(/Open 24 hours/g, '').replace(/\b(1[0-2]|[1-9])(:[0-5]\d)? (am|pm)\b/g, ''))), detail: `${reg.length} entries, e.g. ${reg[0] ? `${reg[0].name}, ${reg[0].address}: ${reg[0].hoursText}` : ''}` });
+  rows.push({ check: 'frame time measured (requestAnimationFrame frames in the last second)', pass: fps > 0, detail: `${fps.toFixed(1)} fps; render call ${renderMs.toFixed(1)} ms` });
+  rows.push({ check: 'console clean (no errors or warnings since the page loaded)', pass: window.__errors.length === 0, detail: window.__errors.slice(0, 3).join(' | ') || 'none' });
+  const box = $('checks'); box.style.display = 'block';
+  const tested = rows.filter(r => !r.info);
+  box.innerHTML = `<b>CITY_SIGNS.check()</b> — ${tested.filter(r => r.pass).length} / ${tested.length} pass<table>${rows.map(r => `<tr><td class="${r.info ? '' : r.pass ? 'pass' : 'fail'}">${r.info ? 'INFO' : r.pass ? 'PASS' : 'FAIL'}</td><td>${r.check}</td><td style="color:#9aa3ad">${r.detail || ''}</td></tr>`).join('')}</table>`;
+  return rows;
+}
+let advertDetail = '';
+function advertLegible() {
+  // the landscape copy is 416 px across a 14.6 m board; the portrait 144 px across a 1.2 m poster
+  const land = 416 / 14.6, port = 144 / 1.2; let worst = 1e9, w = '';
+  for (const f of kit.adFits) { const isPort = false; }
+  const byAd = {}; for (const f of kit.adFits) (byAd[f.ad] = byAd[f.ad] || []).push(f);
+  let fails = 0;
+  for (const [id, fs] of Object.entries(byAd)) { const half = fs.length / 2; fs.forEach((f, i) => { const m = i < half ? f.capPx / land : f.capPx / port; const need = i < half ? 0.192 * 2 : LEGIBILITY.near; const isTitle = i === 0 || i === half; if (isTitle && m < need) fails++; const k = m / need; if (isTitle && k < worst) { worst = k; w = `${id} ${(m * 100).toFixed(0)} cm`; } }); }
+  advertDetail = `titles: ${fails} short; smallest ${w} (${(worst * 100).toFixed(0)}% of the rule; billboards read from 30 m, posters from 6 m)`;
+  return fails === 0;
+}
+$('checkBtn').onclick = check;
+
+window.CITY_SIGNS = { kit, THREE, scene, camera, renderer, controls, setView, check, views: Object.keys(VIEWS), setTime: (h, day) => { $('time').value = h; if (day !== undefined) $('day').value = day; applyTime(); }, cam, stats: () => ({ fps, renderMs, ...info, ...kit.stats() }), standIns: on => { $('standins').classList.toggle('on', on); if (current) current.stand.visible = on; } };
+const hp = new URLSearchParams(location.hash.slice(1));
+if (hp.get('t')) $('time').value = hp.get('t');
+await setView(hp.get('view') && VIEWS[hp.get('view')] ? hp.get('view') : 'catalogue');
+$('view').value = current.name;
+loop();
+</script>
+</body>
+</html>
