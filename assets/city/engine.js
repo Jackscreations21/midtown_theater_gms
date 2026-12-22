@@ -22,6 +22,8 @@
  * scene is never given a light or a fog (they would recompile every material in it): the city draws in its own scenes.
  */
 import * as THREE from 'three';
+import { prepare as prepareStreets } from './streets/net.js';
+import { expandSection, streetLotRules } from './street-lots.js';
 
 // ============================================================================================== THE NUMBERS
 export const CITY = {
@@ -949,7 +951,15 @@ class CityEngine {
       const lot = kitLot(L, d.id, this.R);
       if (lot) put(key(lot.c), lot);
     }
-    S.rules = (d.rules || []).map(r => ({ ...r, bb: r.poly ? bboxOf(r.poly) : null, dset: new Set(r.districts || []) }));
+    // RULES. Format v1.2's `layout: "street-lots"` rules are laid out by the shared expander (assets/city/street-lots.js) on
+    // the streets kit's own lots, so the viewer, the checker and the engine build the same houses; older grid rules (no layout)
+    // still go through this engine's own jittered grid (StandInLots.tileLots(ix, iz, rule)).
+    if (streetLotRules(d).length) {
+      const t0 = now(); this.NET = this.NET || prepareStreets(this.M); const X = expandSection(d, this.NET); this.NET.claim(X.claimed);
+      for (const h of X.houses) { const lot = kitLot({ id: h.id, poly: h.poly, use: h.use, building: { spec: h.spec, at: h.at, rot: h.rot } }, d.id, this.R); if (lot) { lot.lotPoly = h.poly; put(key(lot.c), lot); } for (const t of h.trees || []) put(key(t.at), { x: t.at[0], z: t.at[1], kind: /oak|banyan/.test(t.kind) ? 'oak' : 'palm', s: t.scale || 1, seed: strSeed(t.at.join(',')) & 65535 }, true); }
+      S.streetLots = { houses: X.houses.length, skipped: X.skipped.length, ms: Math.round(now() - t0) };
+    }
+    S.rules = (d.rules || []).filter(r => r.layout !== 'street-lots').map(r => ({ ...r, bb: r.poly ? bboxOf(r.poly) : null, dset: new Set(r.districts || []) }));
     for (const L of d.landmarks || []) {   // v1.1: a landmark with a kit stand-in (spec at specAt / specRot) is a kit building until the landmarks kit draws it
       if (L.spec && (L.spec.style || L.spec.piece) && (L.specAt || L.at)) { const lot = kitLot({ id: L.id, poly: L.footprint, use: 'office', name: L.name, building: { spec: L.spec, at: L.specAt || L.at, rot: L.specRot ?? L.rot ?? 0 } }, d.id, this.R); if (lot) { lot.landmark = L.landmarkKit || L.landmarkId || null; put(key(lot.c), lot); continue; } }
       const c = L.at || centroidOf(L.footprint); put(key(c), { id: L.id, poly: L.footprint, c, zone: 'landmark', kind: 'landmark', storeys: Math.round(L.height / 4), h: L.height, seed: strSeed(L.id) & 65535, style: STYLE.masonry, col: 3, src: d.id, name: L.name, model: L.model, spec: L.spec, district: -1 }); }
@@ -974,7 +984,7 @@ class CityEngine {
   }
   validateSection(d) {   // the in-page subset of tools/city-section.py check (the Python one is the full one)
     const rows = [], row = (n, ok, det = '') => rows.push({ check: n, pass: !!ok, detail: det });
-    row('format and version', d.format === 'midtown-city-section' && (d.version === 1 || d.version === 1.1), `${d.format} v${d.version}`);
+    row('format and version', d.format === 'midtown-city-section' && [1, 1.1, 1.2].includes(d.version), `${d.format} v${d.version}`);
     const pre = String(d.id || '').split('-')[0] + '-', ids = [];
     for (const k of ['lots', 'landmarks', 'places', 'parking']) for (const o of d[k] || []) ids.push(o.id);
     const dup = ids.filter((x, i) => ids.indexOf(x) !== i);

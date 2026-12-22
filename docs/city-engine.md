@@ -69,7 +69,7 @@ Line numbers are `midtown.html` on main at 45fee61.
   - `perf.check` is pure.
 - **The map helper's flags still stand** (`docs/city-map.md`): north is −z; the two end blocks must come out; five side streets would cut far-row fronts; the street's fill east of the Van Wezel is unmeasured.
 
-**Frame cost of the game today:** measured in §6.
+**Frame cost of the game today:** see §6 (7.5 / 6.1 ms with the shows stopped, 11.2 / 10.0 ms with them playing).
 
 ## 2. The design
 
@@ -313,6 +313,85 @@ Not done: **occlusion by block** for the canyon streets (see the weak points).
 
 Use the switches `?kitsplit=0`, `?kitpools=global` and `?kitbudget=0` to reproduce the "before" columns.
 
+**With the built sections** (s01, s02, s03, s04 and s06 together, `?sample=0&sections=…`, after all three changes):
+
+| view | frame | triangles | kit buildings at full detail |
+|---|---|---|---|
+| Broadway at Marquee Square | 27.4 ms (37 fps), p95 44.7 | 1.84 M | 196 (the kit ring is at its 60 m floor; the governor also cut the rings to × 0.6) |
+| an Old Town street | 8.6 ms (117 fps) | 0.67 M | 70 |
+| an aerial over downtown, 300 m up | 12.8 ms (78 fps) | 1.53 M | 332 (since then, the kit ring counts the camera's height) |
+
+**Section 8** (format v1.2: eight street-lot rules) goes through the shared expander,
+`expandSection(section, NET)` from `assets/city/street-lots.js`, followed by `NET.claim(X.claimed)`. It lays out
+**7,325 houses in 941 ms**, once, when the file loads. The engine's own grid expander is kept only for rules that have no
+`layout`.
+
+## 5. `CITY_ENGINE.check()`
+
+The full run is 9.6 minutes of driving, 5.7 minutes of walking and a 20-minute drive simulated by dt. On the final code
+it was cut short by the laptop's cooling pause, so the table below is the **short run** (`check({ short: true })`: a
+150 s drive, a 120 s walk, a 5-minute simulated drive) on the final code. The full run's figures on the code just before
+(the kit adds not yet chunked) are given after it.
+
+| row | result | detail (short run, final code) |
+|---|---|---|
+| drive: engine work never over its budget (4 ms + 1 ms) | PASS | max 4.0 ms, p99 0.1 ms over 24,712 frames |
+| drive: engine work over 8 ms in under 0.01 % of frames | PASS | 0 frames |
+| drive: no frame over 50 ms, under 1 % over 33 ms | **FAIL** | p50 6.1, p95 6.2, p99 6.3 ms; **1 frame of 1,666 ms** with no engine work in it (cause unknown: see the weak points); 2 over 33 ms |
+| drive: no tile thrash | PASS | 0 |
+| walk: engine work never over its budget | **FAIL** | max 9.5 ms (one kit step; p99 0.8 ms) |
+| walk: engine work over 8 ms in under 0.01 % of frames | **FAIL** | 2 frames out of 19,742 |
+| walk: no frame over 50 ms … | **FAIL** | p99 6.3 ms, max 97.5 ms; 2 frames over 50 ms |
+| walk: no tile thrash | PASS | 0 |
+| memory under the cap over the simulated drive | PASS | max 95 MB of 700 (the full 20-minute run: max 105 MB) |
+| no thrash over that drive | PASS | 0 (the full 20-minute run: 0) |
+| no thrash walking a tile edge back and forth (30 s, ±40 m) | PASS | 0 |
+| tile builds deterministic (built twice, hashed) | PASS | 5 tiles: downtown, suburb, keys, water edge, north |
+| sample section passes the validator | PASS | in-page subset; `tools/city-section.py check` passes 23/23 |
+| a RULE lays out kit houses | PASS | 1,627 houses in Mill Creek, 0 on a road or water (the grid rule) |
+| collision and height agree with the map | PASS | in a lot: hit; an empty crossing: clear; the bay: water; the causeway: a bridge deck at 7.2 m; walking off the bayfront stops at the water; inside the Midtown and the page's zone; no stand-in lot on a road (3,412) |
+| fast travel lands on walkable ground | PASS | 48 places, slowest arrival 0.3 s of game time behind the card |
+
+**The full run, the code before the kit chunking** (`check()`):
+- **Drive**: 577 s, 94,910 frames at 164.5 fps. Frame time p50 6.1, p95 6.2, p99 6.3 ms, max 243.8 ms. 14 frames went
+  over 50 ms. Engine work maxed at 10 ms with p99 0.1 ms; the cause was single kit calls, since chunked.
+- **Walk**: 343 s. Frame time p99 6.3 ms, max 74.6 ms. 5 frames went over 50 ms. Engine work maxed at 13.7 ms.
+- **The 20-minute drive by dt**: 105 MB, no thrash.
+- **Other rows**: all as in the table.
+- **Where the over-50 ms frames came from**: almost all landed where the engine did **no work** that frame. A repeat of
+  the first 70 s of the drive, with a watch on shader programs and frame times, had none: no frame over 45 ms and no new
+  program. The laptop was shared with other helpers' Chrome sessions and was running hot. Treat these frames as
+  unexplained, and remeasure them on a quiet machine.
+
+## 6. Measured numbers
+
+**The tile size and the rings** are in §2: 250 m tiles, near 330 m, mid 950 m, far 2,700 m (1 km super-tiles), the
+split at 2,400 m, horizon to 40 km, and the kit ring 170 m (down to 60 m).
+
+**The stand-in city, on the tours** (full run). It drew 70–220 k triangles and up to 200 draw calls. Memory peaked at
+158 MB (driving) and 96 MB (walking), against a 700 MB cap. Init took 62–80 ms; the kit's atlas takes about 1.4 s on
+top. The horizon (28 blocks of 4 km) was built in the background within the first few seconds.
+
+**The game today** (`midtown.html` on main):
+- Headless Chrome on the RTX 5060 Laptop, 1600 × 900, capped at 165 Hz.
+- 15 s of counted `requestAnimationFrame` intervals after a 10 s settle, each side at its arrival view, inside the
+  building (`stWhere` says `in`).
+- Other helpers were running.
+
+| | Midtown side | Van Wezel side |
+|---|---|---|
+| show stopped (`?clock=18:30`) | 7.5 ms mean (134 fps), p95 9.0, p99 10.4, max 29 | 6.1 ms (165 fps: the cap), p95 6.7, p99 7.5, max 25 |
+| show playing (`?clock=20:30`) | 11.2 ms (89 fps), p95 12.7, p99 13.6, max 32 | 10.0 ms (100 fps), p95 13.2, p99 18.3, max 188 |
+
+So a show leaves about 14 ms of a 25 ms frame (the `PERF_SLOW` line) on this laptop. The city's main pass alone costs
+6–8 ms at street level in the stand-in city, and 9–27 ms in the built downtown. **Downtown and a show together would
+cross the line.** Inside a theatre, the city is not drawn at all (`setWhere('in')`), so a show inside costs what it costs
+today. The street, the lobby and the foyer views are where the two meet. That is integration step 8, and it must be
+measured there.
+
+**Not measured:** the game's street views and its lobby views; the page and the city together (the integration is not
+done); Jack's laptop in a visible window.
+
 ## 7. Weak points (honest) and questions for Jack
 
 **Weak points:**
@@ -336,6 +415,8 @@ Use the switches `?kitsplit=0`, `?kitpools=global` and `?kitbudget=0` to reprodu
   took 400 ms, until the test page warmed them behind the card. The game must warm them the same way (`perfWarm`).
 - **Frame-time spikes in the tours** that the engine's work does not explain: render stalls of 50–300 ms. They appeared
   while other helpers' Chrome sessions shared the GPU. They need measuring again in a visible window on Jack's laptop.
+- **A street-lot section costs about 1 s when it loads.** s08's 7,325 houses are expanded in one go (941 ms), and the streets network is prepared on first use. It belongs behind a loading card, or in a worker.
+- **One kit call cannot be split.** A pool add is chunked into 40 placements a step, but a single step still ran to 8–12 ms now and then (that, or a garbage collection), past the 4 ms budget.
 - **Every tile build is generated in the page.** No baked data is used yet: the section format allows a baked `far` GLB,
   but the engine does not load it.
 - **`furniture`, `parking` and `ground` from the sections are kept but not drawn.** That waits for the streets kit
