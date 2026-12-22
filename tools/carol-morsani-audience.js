@@ -119,7 +119,11 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
         if (Math.abs(di) > 1 || Math.abs(dj) > 1 || nx_ < 0 || !P[nx_] || dist[nx_] < need) return null;
         cur = nx_; ci = c;
       }
-      return cur === b ? true : null;
+      if (cur !== b) return null;
+      // and the walk's own wall rays along the straight line itself, from the higher end (as the page's check tests a way)
+      const X0 = wx(ax, az), Z0 = wz(ax, az), X1 = wx(bx, bz), Z1 = wz(bx, bz), L2 = Math.hypot(X1 - X0, Z1 - Z0), y0 = Math.max(Y[a], Y[b]) + OY;
+      if (L2 > 1e-3 && [0.46, 0.5, 0.8, 0.9, 1.2, 1.3, 1.7].some(h => W.rayH(X0, y0 + h, Z0, (X1 - X0) / L2, (Z1 - Z0) / L2, L2) < L2)) return null;
+      return true;
     };
     // the floor under the straight line a → b (the nodes walked), as [s, y]
     const along = (a, b) => {
@@ -155,6 +159,24 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
         }
         out.push([x, y, z]);
       }
+      return refine(out);
+    };
+    // the way as the page walks it (straight between its points, y between theirs) against the walk's own floor every 0.1 m: a point
+    // added where the floor leaves that line by more than 0.2 m (a row's edge, a step's nosing); null if any straight run, so walked,
+    // meets something standing (the page's check's own test: 0.5, 0.9 and 1.3 m over its higher end)
+    const refine = pts => {
+      const out = [pts[0]];
+      for (let k = 1; k < pts.length; k++) {
+        let a = out[out.length - 1]; const b = pts[k];
+        for (let guard = 0; guard < 400; guard++) {
+          const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 0.1)); let hit = null;
+          for (let s = 1; s < n; s++) { const u = s / n, x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u, yl = a[1] + (b[1] - a[1]) * u, f = W.rayDown(wx(x, z), yl + 0.4 + OY, wz(x, z)), fy = f === null ? null : f - OY; if (fy === null || Math.abs(fy - yl) > 0.2) { hit = [x, fy === null ? yl : fy, z]; break; } }
+          if (!hit) break;
+          out.push(hit); a = hit;
+        }
+        out.push(b);
+      }
+      for (let k = 1; k < out.length; k++) { const a = out[k - 1], b = out[k], X0 = wx(a[0], a[2]), Z0 = wz(a[0], a[2]), X1 = wx(b[0], b[2]), Z1 = wz(b[0], b[2]), L = Math.hypot(X1 - X0, Z1 - Z0); if (L < 1e-3) continue; const y0 = Math.max(a[1], b[1]) + OY; if ([0.5, 0.9, 1.3].some(h => W.rayH(X0, y0 + h, Z0, (X1 - X0) / L, (Z1 - Z0) / L, L) < L)) return null; }
       return out;
     };
     const rnd = p => p.map(q => [+q[0].toFixed(2), +q[1].toFixed(2), +q[2].toFixed(2)]);
@@ -223,6 +245,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
       const eye = toW(x - fx * 0.1, y + 1.24, z - fz * 0.1), seen = stageAt.filter(p => !blocked(eye, toW(...p))).length;
       if (!seen) { unsold.view.push(i); continue; }
       const p = way(Fin[bh.id], leg);
+      if (!p) { unsold.noWay.push(i); continue; }
       seat.door = bh.id; seat.way = rnd(p); seat.seen = seen; seat.leg = rnd([xyz(leg)])[0];
       seat.level = Math.abs(x) > boxSide && z > boxZ && bh.level !== 'orchestra' ? bh.level + ' boxes' : bh.level;
       if (i % 100 === 0) { window.__cmaProg = `seat ${i}`; await yieldNow(); }
