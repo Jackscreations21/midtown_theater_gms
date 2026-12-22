@@ -87,13 +87,13 @@ export function makeKit(THREE, renderer, opts = {}) {
       // a box x0…x1 × y0…y1 × z0…z1 (world, axis-aligned), its edges rounded r (0: sharp)
       box(key, x0, x1, y0, y1, z0, z1, r = 0.01) {
         const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0), rr = Math.min(r, w / 2.01, h / 2.01, d / 2.01);
-        const g = rr > 0.002 ? new RoundedBoxGeometry(w, h, d, 2, rr) : new THREE.BoxGeometry(w, h, d);
+        const g = rr > 0.002 ? new RoundedBoxGeometry(w, h, d, 1, rr) : new THREE.BoxGeometry(w, h, d);
         return file(key, g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
       },
       // a box in a local frame M (Matrix4: local → world), local x0…x1 × y0…y1 × z0…z1
       lbox(key, M, x0, x1, y0, y1, z0, z1, r = 0.01) {
         const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0), rr = Math.min(r, w / 2.01, h / 2.01, d / 2.01);
-        const g = rr > 0.002 ? new RoundedBoxGeometry(w, h, d, 2, rr) : new THREE.BoxGeometry(w, h, d);
+        const g = rr > 0.002 ? new RoundedBoxGeometry(w, h, d, 1, rr) : new THREE.BoxGeometry(w, h, d);
         return file(key, g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).applyMatrix4(M));
       },
       lput(key, M, g) { return file(key, g.applyMatrix4(M)); },

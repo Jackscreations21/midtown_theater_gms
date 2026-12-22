@@ -39,7 +39,7 @@ export function build(kit, ctx = {}) {
     if (St.fins) for (const s of [-1, 1]) for (let k = 0; k < 4; k++) lb(St.trim, s > 0 ? X1 + 0.02 + k * 0.08 : X0 - 0.06 - k * 0.08, s > 0 ? X1 + 0.06 + k * 0.08 : X0 - 0.02 - k * 0.08, Y0 + 0.2 + k * 0.12, Y1 - 0.2 - k * 0.12, 0.3, D - 0.2, 0.01);   // stepped deco fins
     // the soffit: a grid of bulbs under the whole box, and a pool on the pavement at night
     const sb = St.bulb;
-    for (let x = X0 + 0.25; x < X1 - 0.2; x += 0.36) for (let z = 0.3; z < D - 0.15; z += 0.36) B.lput(sb, M, new THREE.SphereGeometry(St.thin ? 0.025 : 0.04, 8, 4, 0, 2 * PI, PI / 2, PI / 2).translate(x, Y0 - 0.005, z));
+    for (let x = X0 + 0.25; x < X1 - 0.2; x += 0.36) for (let z = 0.3; z < D - 0.15; z += 0.36) B.lput(sb, M, new THREE.CircleGeometry(St.thin ? 0.028 : 0.045, 6).rotateX(PI / 2).translate(x, Y0 - 0.006, z));
     B.lput('poolFloor', M, new THREE.PlaneGeometry(X1 - X0 + 1.5, D + 1.6).rotateX(-PI / 2).translate((X0 + X1) / 2, f.G + 0.02, D / 2 + 0.4));
     // the face: the letter board (what plays tonight), the name band over it, bulbs round both
     const S = showInfo(f.key), tw = Math.round((X1 - X0 - 0.7) * 120), th = Math.round((Y1 - Y0) * 0.58 * 120);
@@ -50,7 +50,7 @@ export function build(kit, ctx = {}) {
     const nm = A.alloc(1000, 100, (g, x, y, w, h) => drawSign(g, x, y, w, h, St.name, 'gold'));
     lb('black', X0 + 0.5, X1 - 0.5, ny0, Y1 - 0.18, D - 0.01, D + 0.03, 0.01);
     aplane(M, nm, X1 - X0 - 1.1, Y1 - 0.24 - ny0, (X0 + X1) / 2, (ny0 + Y1 - 0.18) / 2, D + 0.032);
-    for (let x = X0 + 0.15; x <= X1 - 0.14; x += 0.22) { B.lput(sb, M, new THREE.SphereGeometry(0.035, 8, 6).translate(x, Y0 + 0.07, D + 0.05)); B.lput(sb, M, new THREE.SphereGeometry(0.035, 8, 6).translate(x, Y1 - 0.07, D + 0.07)); }
+    for (let x = X0 + 0.15; x <= X1 - 0.14; x += 0.22) { B.lput(sb, M, new THREE.CircleGeometry(0.04, 6).translate(x, Y0 + 0.07, D + 0.035)); B.lput(sb, M, new THREE.CircleGeometry(0.04, 6).translate(x, Y1 - 0.07, D + 0.065)); }
     // the sides: the house's name read up and down the street
     for (const s of [-1, 1]) {
       const sideM = M.clone().multiply(new THREE.Matrix4().makeTranslation(s > 0 ? X1 + 0.005 : X0 - 0.005, 0, D / 2)).multiply(new THREE.Matrix4().makeRotationY(s * PI / 2));
@@ -67,7 +67,7 @@ export function build(kit, ctx = {}) {
       for (const s of [-1, 1]) {
         const fM = M.clone().multiply(new THREE.Matrix4().makeTranslation(bx + s * (t + 0.003), 0, (bz0 + bz1) / 2)).multiply(new THREE.Matrix4().makeRotationY(s * PI / 2));
         aplane(fM, word, bz1 - bz0 - 0.3, by1b - by0 - 0.4, 0, (by0 + by1b) / 2, 0);
-        for (let y = by0 + 0.15; y <= by1b - 0.14; y += 0.24) for (const zz of [bz0 + 0.08, bz1 - 0.08]) B.lput(sb, M, new THREE.SphereGeometry(0.035, 8, 6).translate(bx + s * (t + 0.02), y, zz));
+        for (let y = by0 + 0.15; y <= by1b - 0.14; y += 0.24) for (const zz of [bz0 + 0.08, bz1 - 0.08]) B.lput(sb, M, new THREE.CircleGeometry(0.04, 6).rotateY(s * PI / 2).translate(bx + s * (t + 0.004), y, zz));
       }
     }
     // ---- THE DOORS: brass lanterns either side of each pair, a brass threshold, a coir mat; poster cases on the wall
