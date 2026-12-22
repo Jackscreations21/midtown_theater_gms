@@ -153,8 +153,8 @@ export function buildAirport(mapData = null, opts = {}) {
   const lpts = new THREE.Points(lg, lmat); lpts.frustumCulled = false; lpts.renderOrder = 6; field.add(lpts);
   const beamGeo = new THREE.ConeGeometry(9, 70, 18, 1, true); beamGeo.translate(0, -35, 0); beamGeo.rotateZ(Math.PI / 2);
   const beamMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uI: { value: 0 } },
-    vertexShader: 'varying float vx; void main(){ vx = position.x; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform float uI; varying float vx; void main(){ float a = uI * 0.10 * smoothstep(70.0, 0.0, vx); gl_FragColor = vec4(vec3(1.0,0.96,0.85)*a, a); }' });
+    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying float vx; void main(){ vx = position.x; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.0);\n#include <logdepthbuf_vertex>\n}',
+    fragmentShader: '#include <logdepthbuf_pars_fragment>\nuniform float uI; varying float vx; void main(){\n#include <logdepthbuf_fragment>\n float a = uI * 0.10 * smoothstep(70.0, 0.0, vx); gl_FragColor = vec4(vec3(1.0,0.96,0.85)*a, a); }' });
   const beams = new THREE.InstancedMesh(beamGeo, beamMat, 24); beams.count = 0; beams.frustumCulled = false; beams.renderOrder = 7; field.add(beams);
   // static lights: tower beacon (green/white), obstruction reds, apron floodlights (big warm points)
   {
@@ -176,6 +176,32 @@ export function buildAirport(mapData = null, opts = {}) {
     const pools = new THREE.InstancedMesh(pg, poolMat, blds.landside.masts.length); const mm = new THREE.Matrix4();
     blds.landside.masts.forEach((m, i) => { mm.makeTranslation(m[0], Y.pave + 0.06, m[2] + 70); pools.setMatrixAt(i, mm); });
     pools.renderOrder = 3; field.add(pools);
+  }
+  // tyre smoke at touchdown: soft puffs (instanced quads turned to the camera), from the record only
+  const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const smokeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: smokeTex } },
+    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vUv; varying float vA; void main(){ vUv = uv; vA = instanceColor.r; vec4 mv = modelViewMatrix * instanceMatrix * vec4(0.0,0.0,0.0,1.0); float sz = instanceColor.g; mv.xy += position.xy * sz; gl_Position = projectionMatrix * mv;\n#include <logdepthbuf_vertex>\n}',
+    fragmentShader: '#include <logdepthbuf_pars_fragment>\nuniform sampler2D map; varying vec2 vUv; varying float vA; void main(){\n#include <logdepthbuf_fragment>\n vec4 t = texture2D(map, vUv); gl_FragColor = vec4(vec3(0.86, 0.86, 0.84), t.a * vA); if (gl_FragColor.a < 0.01) discard; }' });
+  const smoke = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), smokeMat, 120); smoke.count = 0; smoke.frustumCulled = false; smoke.renderOrder = 8;
+  smoke.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(120 * 3), 3); field.add(smoke);
+  const smokeP = newPose(), smokeC = new THREE.Color();
+  function updateSmoke() {
+    let n = 0;
+    for (const v of ops.visits) {
+      if (v.tTd == null || t < v.tTd || t > v.tTd + 6 || v.type === 'piston') continue;
+      const T = TYPES[v.type];
+      for (let i = 0; i < 14 && n < 120; i++) {
+        const born = v.tTd + i * 0.12; if (t < born) break;
+        const age = t - born; if (age > 5) continue;
+        if (!pose(v, born, smokeP)) continue;
+        const side = i % 2 ? 1 : -1, hx = Math.cos(smokeP.psi), hz = Math.sin(smokeP.psi);
+        const drift = age * 6;                                  // left behind as the aircraft rolls on, spreading
+        const x = smokeP.s - hz * side * T.track / 2 - hx * drift, z = smokeP.n + hx * side * T.track / 2 - hz * drift;
+        Mx.makeTranslation(x, Y.pave + 0.8 + age * 0.9, z); smoke.setMatrixAt(n, Mx);
+        smoke.setColorAt(n, smokeC.setRGB(Math.max(0, 0.7 * (1 - age / 5)), 2.5 + age * 4.5 * (T.cls === 'wide' ? 1.3 : 1), 0)); n++;
+      }
+    }
+    smoke.count = n; smoke.instanceMatrix.needsUpdate = true; if (smoke.instanceColor) smoke.instanceColor.needsUpdate = true;
   }
   // static aircraft (hangars, the maintenance apron, the GA tie-downs not flying today, the GA hangar)
   const statics = [
@@ -277,6 +303,7 @@ export function buildAirport(mapData = null, opts = {}) {
     beams.count = nb; beams.instanceMatrix.needsUpdate = true; beamMat.uniforms.uI.value = night;
     // jet bridges and vehicles round the stands near the camera
     updateBridges();
+    updateSmoke();
     vehOut.length = 0;
     for (const v of nearSet) { const st = STAND_BY_ID[v.stand], park = v.phases.find(p => p.k === 'park' && t >= p.t0 && t <= p.t1); if (park) turnaround(vehOut, v, st, t, park, v.onBlock ?? -1, v.offBlock ?? (v.offPlan ?? DAY)); }
     tugs();
@@ -295,7 +322,8 @@ export function buildAirport(mapData = null, opts = {}) {
     for (const m of [F.lights.mat, lmat, smat]) { m.uniforms.uTime.value = elapsed; m.uniforms.uCamLocal.value.copy(camLocal); }
     F.lights.mat.uniforms.uNight.value = night; smat.uniforms.uNight.value = Math.max(0.25, night); lmat.uniforms.uNight.value = 1;
     if (F.signs) F.signs.mat.emissiveIntensity = night * 0.9;
-    M.floor.emissiveIntensity = night * 0.55; M.interior.emissiveIntensity = night * 0.6; M.soffit.emissiveIntensity = night * 0.35; M.lamp.emissiveIntensity = 0.2 + night * 2.5;
+    M.floor.emissiveIntensity = night * 0.9; M.interior.emissiveIntensity = night * 0.9; M.soffit.emissiveIntensity = night * 0.55; M.lamp.emissiveIntensity = 0.2 + night * 3.0;
+    M.glass.emissiveIntensity = night * 0.32; M.glassDark.emissive?.setHex(0xffd7a0); M.glassDark.emissiveIntensity = night * 0.22;
     poolMat.opacity = night * 0.22;
     animateWindsocks(F.windsocks, windDir(), 6 + 4 * Math.sin(t / 2000), elapsed);
     sound.update(dt, camera);
@@ -404,6 +432,7 @@ export function fitRows(mapData) {
   const pts = [];
   for (const r of Object.values(RUNWAYS)) for (const s of [r.s0 - r.blast, r.s1 + r.blast]) for (const n of [r.n - r.width / 2 - r.shoulder, r.n + r.width / 2 + r.shoulder]) pts.push(['runway ' + r.names.join('/'), s, n]);
   for (const [k, v] of Object.entries(PLAN)) {
+    if (k === 'spine') continue;                       // the access road: it is meant to meet Airport Road (its own row below)
     const list = Array.isArray(v) && Array.isArray(v[0]) ? v : [v];
     for (const b of list) if (Array.isArray(b) && b.length >= 4) for (const s of [b[0], b[1]]) for (const n of [b[2], b[3]]) pts.push([k, s, n]);
   }
@@ -417,6 +446,10 @@ export function fitRows(mapData) {
     const segD = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L2)); return Math.hypot(p[0] - a[0] - dx * u, p[1] - a[1] - dz * u); };
     for (const [what, s, n] of pts) { const p = toWorld(s, n); for (const r of mapData.roads) for (let i = 0; i + 1 < r.line.length; i++) { const d = segD(p, r.line[i], r.line[i + 1]) - r.width / 2; if (d < worst) { worst = d; wroad = r.name + ' (from ' + what + ')'; } } }
     rows.push(['clear of the map\'s roads', worst > 10, `nearest: ${worst.toFixed(0)} m to ${wroad}`]);
+    // the access road's end meets Airport Road
+    const ar = mapData.roads.find(r => r.id === 'airport-road'), end = toWorld(PLAN.spine[0] + 30, PLAN.spine[3]);
+    let dm = Infinity; if (ar) for (let i = 0; i + 1 < ar.line.length; i++) dm = Math.min(dm, segD(end, ar.line[i], ar.line[i + 1]));
+    rows.push(['the terminal access road meets Airport Road', dm < 20, ar ? `its end is ${dm.toFixed(1)} m from Airport Road's centreline (x ${end[0].toFixed(0)}, z ${end[1].toFixed(0)})` : 'no Airport Road on the map']);
     // water
     const inPoly = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
     let wet = [];

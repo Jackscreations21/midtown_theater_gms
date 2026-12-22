@@ -105,8 +105,20 @@ export function buildField(opts = {}) {
   // --- grass: the whole district (world box) turned into the field frame, with a little margin
   {
     const corners = DISTRICT.map(([x, z]) => toField(x, z));
-    const f = new Flat(); f.quad(corners[0], corners[1], corners[2], corners[3], Y.grass, null);
-    const g = f.geo(); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.5, uv.getY(i) / 2.5);
+    const NG = 120, pos = [], col = [], uv = [], idx = [];
+    const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const noise = (x, z) => Math.sin(x * 0.0061 + Math.sin(z * 0.0043) * 2.1) * 0.5 + Math.sin(z * 0.0072 - x * 0.0021) * 0.35 + Math.sin((x + z) * 0.019) * 0.15;
+    for (let j = 0; j <= NG; j++) for (let i = 0; i <= NG; i++) {
+      const p = lerp2(lerp2(corners[0], corners[1], i / NG), lerp2(corners[3], corners[2], i / NG), j / NG);
+      pos.push(p[0], Y.grass, p[1]); uv.push(p[0] / 20, p[1] / 20);
+      const nz = noise(p[0], p[1]), stripe = Math.abs(p[1]) < 140 || Math.abs(p[1] + 300) < 70 ? (Math.floor(p[1] / 18) % 2 ? 0.06 : -0.04) : 0;
+      const dry = Math.max(0, nz) * 0.18;
+      col.push(0.86 + nz * 0.1 + stripe + dry * 0.6, 0.95 + nz * 0.07 + stripe, 0.8 + stripe - dry * 0.3);
+    }
+    for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const a = j * (NG + 1) + i; idx.push(a, a + NG + 1, a + NG + 2, a, a + NG + 2, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    if (g.attributes.normal.getY(0) < 0) { g.setIndex(idx.map((v, k) => idx[k - (k % 3) + (2 - (k % 3))])); g.computeVertexNormals(); }
+    mats.grass.vertexColors = true;
     const m = new THREE.Mesh(g, mats.grass); m.receiveShadow = true; m.name = 'grass'; group.add(m);
   }
   // --- runways, shoulders, blast pads
@@ -349,6 +361,8 @@ function buildSigns(group, holds) {
 // One Points cloud. Per light: colour A (seen looking along +dir), colour B (seen looking along -dir; null dir = same both
 // ways), size, kind (0 steady, 1 approach flasher (phase = its place in the run), 2 PAPI (angle), 3 beacon).
 const LIGHT_VS = `
+#include <common>
+#include <logdepthbuf_pars_vertex>
 attribute vec3 colA; attribute vec3 colB; attribute vec3 ldir; attribute float lsize; attribute float kind; attribute float phase;
 uniform float uTime; uniform float uNight; uniform float uPix; uniform vec3 uCamLocal;
 varying vec3 vCol; varying float vI;
@@ -367,13 +381,16 @@ void main() {
   if (kind > 2.5) { float a = fract(uTime * 0.2 + phase); I *= 0.25 + 2.5 * pow(max(0.0, cos(a * 6.2832)), 24.0); col = mod(floor(uTime * 0.4 + phase), 2.0) < 1.0 ? colA : colB; }
   vCol = col; vI = I;
   float dist = -mv.z;
-  gl_PointSize = max(uPix * lsize * 300.0 / dist, 1.6 * min(1.0, I * 1.5));
+  gl_PointSize = max(uPix * lsize * 420.0 / dist, 2.6 * min(1.0, I * 1.5));
   if (I < 0.01 || dot(col, col) < 0.001) gl_PointSize = 0.0;
   gl_Position = projectionMatrix * mv;
+  #include <logdepthbuf_vertex>
 }`;
 const LIGHT_FS = `
+#include <logdepthbuf_pars_fragment>
 varying vec3 vCol; varying float vI;
 void main() {
+  #include <logdepthbuf_fragment>
   vec2 p = gl_PointCoord - 0.5; float r = dot(p, p) * 4.0;
   float a = exp(-r * 3.5) * vI;
   if (a < 0.01) discard;

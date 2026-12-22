@@ -124,7 +124,7 @@ pierStand('5', -1, 432, 'narrow'); pierStand('6', -1, 352, 'wide');
 pierStand('7', 1, 352, 'wide'); pierStand('8', 1, 432, 'narrow');
 wingStand('9', 210, 'narrow'); wingStand('10', 260, 'narrow'); wingStand('11', 310, 'narrow'); wingStand('12', 380, 'wide');
 // remote (bus) stands for regionals and turboprops, stairs not bridges
-for (const [id, s] of [['13', -540], ['14', -480], ['15', 480], ['16', 540]]) STANDS.push({ id, s, cls: 'regional', kind: 'remote', lane: 'B', at: [s, B_N], hdg: Math.PI / 2, noseTip: [s, 440], bridge: false, side: 'remote' });
+for (const [id, s] of [['13', -540], ['14', -480], ['15', 480], ['16', 540]]) STANDS.push({ id, s, cls: 'narrow', kind: 'remote', lane: 'B', at: [s, B_N], hdg: Math.PI / 2, noseTip: [s, 440], bridge: false, side: 'remote' });
 // cargo
 for (const [id, s] of [['C1', 690], ['C2', 770]]) STANDS.push({ id, s, cls: 'wide', kind: 'cargo', lane: 'B', at: [s, B_N], hdg: Math.PI / 2, noseTip: [s, 446], bridge: false, side: 'cargo' });
 // GA: business-jet stands and piston tie-downs on the GA apron (nose toward the GA terminal, heading -n)

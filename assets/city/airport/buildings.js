@@ -14,7 +14,7 @@ export function makeMaterials(base = '') {
   const concreteC = tex('assets/city/landmarks-tex/concrete_color.jpg'), concreteN = nrm('assets/city/landmarks-tex/concrete_normal.jpg');
   const corrC = tex('assets/city/landmarks-tex/corrugated_color.jpg'), corrN = nrm('assets/city/landmarks-tex/corrugated_normal.jpg');
   return {
-    glass: new THREE.MeshStandardMaterial({ color: 0x8fb4c6, roughness: 0.06, metalness: 0.85, transparent: true, opacity: 0.38, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x8fb4c6, roughness: 0.06, metalness: 0.85, transparent: true, opacity: 0.38, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide, emissive: new THREE.Color(0xffd7a0), emissiveIntensity: 0 }),
     glassDark: new THREE.MeshStandardMaterial({ color: 0x2e4752, roughness: 0.08, metalness: 0.9, transparent: true, opacity: 0.62, envMapIntensity: 1.5, depthWrite: false, side: THREE.DoubleSide }),
     mullion: new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 0.35, metalness: 0.6 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xf2f3f2, roughness: 0.38, metalness: 0.35 }),
@@ -279,7 +279,8 @@ export function buildTower(M, q = 2) {
   const { c, base } = PLAN.tower, [x, z] = c;
   k.box('panel', base[0], base[1], G0, G0 + 9, base[2], base[3]);
   k.box('glassDark', base[0] + 1, base[1] - 1, G0 + 3.6, G0 + 8, base[2] - 0.2, base[3] + 0.2);
-  k.box('accent', base[0] - 0.5, base[1] + 0.5, G0 + 9, G0 + 9.6, base[2] - 0.5, base[3] + 0.5);
+  k.box('panel', base[0] - 0.5, base[1] + 0.5, G0 + 9, G0 + 9.5, base[2] - 0.5, base[3] + 0.5);
+  k.box('accent', base[0] - 0.6, base[1] + 0.6, G0 + 8.6, G0 + 9.0, base[2] - 0.6, base[3] + 0.6);
   const seg = q === 2 ? 64 : q === 1 ? 24 : 8, NR = q === 2 ? 14 : 4, H = 56;
   const pos = [], idx = [], uv = [];
   for (let j = 0; j <= NR; j++) {

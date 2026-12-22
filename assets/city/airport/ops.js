@@ -385,7 +385,7 @@ function climbAir(T, p0, hdg0, v0, destDir) {
 
 // ------------------------------------------------------------------------------------------------------------ the timetable
 // Pax departures per hour (the morning and evening banks), the night is quiet but for cargo.
-const DEP_CURVE = [0, 0, 0, 0, 0, 2, 7, 8, 6, 5, 4, 4, 4, 4, 4, 4, 5, 6, 6, 5, 4, 2, 0, 0];
+const DEP_CURVE = [0, 0, 0, 0, 0, 2, 7, 8, 7, 6, 5, 5, 5, 5, 5, 5, 6, 7, 7, 6, 5, 3, 1, 0];
 const TURN = { narrow: [45, 65], regional: [35, 45], turboprop: [30, 40], wide: [125, 160] };
 function pick(r, a) { return a[Math.floor(r() * a.length)]; }
 
@@ -488,10 +488,10 @@ function standPrefs(v) {
   const t = v.type;
   const contact = STANDS.filter(s => s.kind === 'contact'), remote = STANDS.filter(s => s.kind === 'remote');
   if (v.cargo) return STANDS.filter(s => s.kind === 'cargo' && fits(s, t));
-  if (t === 'wide') return contact.filter(s => s.cls === 'wide');
-  if (t === 'narrow') return contact.filter(s => s.cls === 'narrow').concat(contact.filter(s => s.cls === 'wide'));
-  if (t === 'regional') return remote.concat(contact.filter(s => s.cls === 'narrow'));
-  return remote.concat(contact.filter(s => s.cls === 'narrow'));
+  const cargoSt = STANDS.filter(s => s.kind === 'cargo');
+  if (t === 'wide') return contact.filter(s => s.cls === 'wide').concat(cargoSt);                         // overflow: the cargo stands
+  if (t === 'narrow') return contact.filter(s => s.cls === 'narrow').concat(contact.filter(s => s.cls === 'wide'), remote, cargoSt);
+  return remote.concat(contact.filter(s => s.cls === 'narrow'), contact.filter(s => s.cls === 'wide'));
 }
 function allocate(visits, r) {
   const res = {};      // stand id -> [[t0, t1, visit id]]
@@ -677,7 +677,9 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
     if (busy(st.id) && !v.wantStand) {
       const res = visits.reservations;
       const alt = standPrefs(v).find(s => !busy(s.id) && !(res[s.id] || []).some(([a, b, id]) => id !== v.id && a < (v.offPlan || DAY) + 1200 && b > now));
-      const alt2 = alt || standPrefs(v).find(s => !busy(s.id) && !(res[s.id] || []).some(([a, b, id]) => id !== v.id && a < now + 1800 && b > now));
+      const nightRes = (sid) => (res[sid] || []).some(([a, b, id]) => id !== v.id && b >= DAY);       // never a night-stopper's stand
+      const alt2 = alt || standPrefs(v).find(s => !busy(s.id) && !(res[s.id] || []).some(([a, b, id]) => id !== v.id && a < now + 1800 && b > now))
+        || standPrefs(v).find(s => !busy(s.id) && !nightRes(s.id));                                  // any free one: later arrivals move on in turn
       if (alt2) { out.log.push(['stand change', clock12(now), v.arrNo, v.stand + ' -> ' + alt2.id]); v.stand = alt2.id; st = alt2; (res[alt2.id] = res[alt2.id] || []).push([now, (v.offPlan || DAY) + 1500, v.id]); v.gateChanged = true; }
     }
     const nodes = [];
@@ -826,8 +828,18 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
     for (let d = 0; d <= pp.path.len; d += 5) { pp.path.at(d, tmpP); myRes.push(footprint(T, tmpP[0], tmpP[1], tmpP[2] + Math.PI, newFP(), 2)); }
     for (const m of movers) {
       if (m.v === v || m.ms === undefined) continue;
-      if (Math.abs(m.ms - v.park.s) > 260 || Math.abs(m.mn - v.park.n) > 260) continue;
+      if (Math.abs(m.ms - v.park.s) > 400 || Math.abs(m.mn - v.park.n) > 400) continue;
       for (const f of myRes) { if (fpHit(f, m.fp)) return false; if (m.reserve) for (let j = Math.floor(m.d / 5); j < m.reserve.length; j++) if (fpHit(f, m.reserve[j])) return false; }
+      // a mover whose next 250 m of path crosses this push area: let it pass first
+      if (m.kind === 'in' || m.kind === 'out') {
+        const fp2 = m.tmp;
+        for (let dd = m.d; dd < Math.min(m.path.len, m.d + 250); dd += 10) {
+          m.path.at(dd, tmpP); m.path.at(Math.max(0, dd - m.T.wb), tmpQ); const ps = Math.atan2(tmpP[1] - tmpQ[1], tmpP[0] - tmpQ[0]);
+          footprint(m.T, tmpP[0] - Math.cos(ps) * m.T.wb, tmpP[1] - Math.sin(ps) * m.T.wb, ps, fp2, 2);
+          let hit = false; for (const f of myRes) if (fpHit(f, fp2)) { hit = true; break; }
+          if (hit) return false;
+        }
+      }
     }
     // the taxi-out route must exist; build it now so its zones can be held from the start
     const to = taxiOutPath(v, st, T, cfg, pp.end, pp.heading);
@@ -835,9 +847,10 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
     parked.delete(st.id);
     v.offBlock = now; v.cfg = cfg;
     const m = newMover(v, rwFor(v), pp.path, null, 'push', T);
-    m.d = 0; m.vel = 0; m.psi = v.park.psi; m.next = to; m.st = st;
+    m.d = 0; m.vel = 0; m.psi = v.park.psi; m.next = to; m.st = st; m.cfg = cfg;
     for (const z of zs) m.owned.add(z.z);
     m.reserve = myRes;
+    { let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (let d = 0; d <= pp.path.len; d += 5) { pp.path.at(d, tmpP); a0 = Math.min(a0, tmpP[0]); a1 = Math.max(a1, tmpP[0]); b0 = Math.min(b0, tmpP[1]); b1 = Math.max(b1, tmpP[1]); } m.rbox = [a0, a1, b0, b1]; }
     m.rec = ph(v, { k: 'gnd', t0: now, mode: 'main', path: pp.path, wb: T.wb, d: [], psi: [] });
     if (v.lastPark) v.lastPark.t1 = now;
     const tug = v.type !== 'piston';
@@ -885,8 +898,8 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
     const R = m.R;
     m.onRunway = (m.kind === 'in' || m.kind === 'out' || m.kind === 'tng') && Math.abs(m.mn - R.n) < (R === rw.main ? 60 : 35) && m.ms > R.s0 - 80 && m.ms < R.s1 + 80;
   }
-  function blockedAhead(m) {          // the free distance ahead along the path before something is in the way
-    const T = m.T, L = m.vel * m.vel / (2 * 0.8) + 30;
+  function blockedAhead(m, look = null) {          // the free distance ahead along the path before something is in the way
+    const T = m.T, L = look ?? m.vel * m.vel / (2 * 0.8) + 30;
     const step = 6, K = Math.ceil(L / step);
     const fp = m.tmp;
     for (let k = 1; k <= K; k++) {
@@ -896,9 +909,13 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
       else { m.path.at(d, tmpP); m.path.at(Math.max(0, d - T.wb * 0.8), tmpQ); psi = Math.atan2(tmpP[1] - tmpQ[1], tmpP[0] - tmpQ[0]); ms = tmpP[0] - Math.cos(psi) * T.wb; mn = tmpP[1] - Math.sin(psi) * T.wb; }
       footprint(T, ms, mn, psi, fp, 2.5, m.kind === 'push' ? 0 : 18);
       for (const o of movers) {
-        if (o === m || o.v === m.v) continue; if (Math.abs(o.ms - ms) > 160 || Math.abs(o.mn - mn) > 160) continue;
+        if (o === m || o.v === m.v) continue;
+        if (o.reserve && o.rbox && ms > o.rbox[0] - 70 && ms < o.rbox[1] + 70 && mn > o.rbox[2] - 70 && mn < o.rbox[3] + 70) {
+          for (let j = Math.floor(o.d / 5); j < o.reserve.length; j++) if (fpHit(fp, o.reserve[j])) { m.blockBy = o.v.id + ':pusharea'; m.blockByM = o; return (k - 1) * step; }
+        }
+        if (Math.abs(o.ms - ms) > 160 || Math.abs(o.mn - mn) > 160) continue;
         if (fpHit(fp, o.fp)) { m.blockBy = o.v.id + ':' + o.kind; m.blockByM = o; return (k - 1) * step; }
-        if (o.reserve) for (let j = Math.floor(o.d / 5); j < o.reserve.length; j++) if (fpHit(fp, o.reserve[j])) { m.blockBy = o.v.id + ':pusharea'; m.blockByM = o; return (k - 1) * step; }
+        if (o.reserve && !o.rbox) for (let j = Math.floor(o.d / 5); j < o.reserve.length; j++) if (fpHit(fp, o.reserve[j])) { m.blockBy = o.v.id + ':pusharea'; m.blockByM = o; return (k - 1) * step; }
       }
       for (const pv of parked.values()) { if (pv === m.v) continue; if (Math.abs(pv.park.s - ms) > 120 || Math.abs(pv.park.n - mn) > 120) continue; if (fpHit(fp, pv.fp)) { m.blockBy = pv.id + ':parked@' + pv.stand; m.blockByM = null; return (k - 1) * step; } }
     }
@@ -908,12 +925,15 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
   function stepMover(m) {
     const T = m.T;
     // locks: request every zone whose entry is close; stop short of one not held
-    let cap = m.hold;
-    if (m.kind === 'in' && m.standWait != null) {
-      const st = m.stand, occ = parked.get(st.id), pushing = movers.some(o => o !== m && o.kind === 'push' && o.v.stand === st.id);
-      if ((occ && occ !== m.v) || pushing) cap = Math.min(cap, m.standWait);
+    let cap = m.hold, waitingStand = false;
+    if (m.kind === 'in' && m.standWait != null && m.d <= m.standWait + 1) {
+      const st = m.stand, occ = parked.get(st.id), pushing = movers.some(o => o !== m && (o.kind === 'push' || o.kind === 'start') && o.v.stand === st.id);
+      if ((occ && occ !== m.v) || pushing) { cap = Math.min(cap, m.standWait); waitingStand = true; }
     }
+    m.waitingStand = waitingStand && m.d >= m.standWait - 30;
     for (const z of m.zones) {
+      // waiting for a stand: hold nothing ahead (the aircraft that has to leave that stand may need it)
+      if (waitingStand && z.d0 > m.d) { if (m.owned.has(z.z)) { m.owned.delete(z.z); if (zoneOwner[z.z] === m.v) zoneOwner[z.z] = null; } cap = Math.min(cap, z.d0 - 3); continue; }
       if (m.owned.has(z.z)) continue;
       if (m.d > z.d1) continue;
       if (z.d0 - m.d < m.vel * m.vel / 1.6 + 12) {      // just in time: the lock goes to whoever is about to enter
@@ -939,11 +959,11 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
       m.vel += T.a0 * (1 - 0.3 * (m.vel / T.vr) ** 2) * DT; target = m.vel;
       if (!m.rolling) { m.rolling = now; chan(m.v, 'eng', now, 0.3); chan(m.v, 'eng', now + 4, 1); chan(m.v, 'strobe', now, 1); chan(m.v, 'land', now - 1, 1); }
     } else {
-      const free = ((m.kind === 'in' && m.onRunway) || m.kind === 'push') ? Infinity : blockedAhead(m);
+      const free = m.kind === 'push' ? Infinity : blockedAhead(m, m.kind === 'in' && m.onRunway ? Math.min(400, m.vel * m.vel / (2 * T.dec) + 60) : null);
       m.blockedNow = free < 20;
       cap = Math.min(cap, m.d + free);
       const lim = m.kind === 'push' ? Math.min(1.25, m.d < 4 ? 0.4 : 1.25) : m.prof[m.path.idx(m.d)];
-      const bk = m.kind === 'push' ? 0.25 : 0.8;
+      const bk = m.kind === 'push' ? 0.25 : m.kind === 'in' && m.onRunway ? T.dec : 0.8;
       const stopV = Math.sqrt(Math.max(0, 2 * bk * (cap - m.d)));
       target = Math.min(lim, stopV, m.kind === 'push' ? 1.25 : 99);
       if (m.kind === 'push' && m.path.len - m.d < 6) target = Math.min(target, Math.sqrt(2 * 0.12 * Math.max(0, m.path.len - m.d)) + 0.05);
@@ -1041,7 +1061,7 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
     // runway configuration change: complete when nothing of the old configuration moves or is still to land
     const pend = pendingCfg();
     if (pend && now >= pend.t && cfgActive !== pend.c) {
-      const oldBusy = movers.some(m => m.cfg === cfgActive && m.kind !== 'push') || movers.some(m => m.kind === 'push') || rw.main.arrivals.some(a => !a.done && a.cfg === cfgActive) || rw.ga.arrivals.some(a => !a.done && a.cfg === cfgActive);
+      const oldBusy = movers.some(m => m.cfg !== pend.c) || rw.main.arrivals.some(a => !a.done && a.cfg === cfgActive) || rw.ga.arrivals.some(a => !a.done && a.cfg === cfgActive);
       changeDone = false;
       if (!oldBusy) { cfgActive = pend.c; changeDone = true; ci++; out.changes.push([now, pend.c]); out.log.push(['runway change', clock12(now), 'now ' + pend.c]); }
     }
@@ -1067,7 +1087,8 @@ export function simulate(visits, wind = AUTO_WIND, opts = {}) {
       // pushed back: the tug is unhooked and the engines started where it stopped (it stays an obstacle meanwhile)
       if (m.kind === 'push' && m.d >= m.path.len - 0.6 && m.vel < 0.6) { m.kind = 'start'; m.vel = 0; m.startUntil = now + 45; m.reserve = null; }
       if (m.kind === 'start' && now >= m.startUntil) { m.rec.t1 = now; startTaxiOut(m); movers.splice(i, 1); i--; continue; }
-      if (m.waitT > 1200 && !m.stuckLogged) { m.stuckLogged = true; out.log.push(['STUCK', clock12(now), m.v.id, m.kind, m.v.arrNo || m.v.depNo || m.v.tail, 'd', m.d.toFixed(1), '/', m.path.len.toFixed(1), 'hold', m.hold, 'sw', m.standWait, 'at', m.ms.toFixed(0), m.mn.toFixed(0), 'zones', JSON.stringify(m.zones.map(z => [ZONES[z.z].id, z.d0, Math.round(z.d1), m.owned.has(z.z), zoneOwner[z.z] && zoneOwner[z.z].id])), 'free', blockedAhead(m), m.blockBy || '']); if (!out.dump) out.dump = movers.map(o => [o.v.id, o.kind, o.d.toFixed(0), o.path.len.toFixed(0), o.vel.toFixed(1), 'at', o.ms.toFixed(0), o.mn.toFixed(0), 'own', [...o.owned].map(z => ZONES[z].id).join(','), 'by', o.blockBy, 'cap?', o.hold, o.waitT]); }
+      if (m.waitingStand) { m.standWaitT = (m.standWaitT || 0) + DT; m.v.heldForStand = m.standWaitT; }
+      if ((m.waitingStand ? m.standWaitT > 2700 : m.waitT > 1200) && !m.stuckLogged) { m.stuckLogged = true; out.log.push(['STUCK', clock12(now), m.v.id, m.kind, m.v.arrNo || m.v.depNo || m.v.tail, 'd', m.d.toFixed(1), '/', m.path.len.toFixed(1), 'hold', m.hold, 'sw', m.standWait, 'at', m.ms.toFixed(0), m.mn.toFixed(0), 'zones', JSON.stringify(m.zones.map(z => [ZONES[z.z].id, z.d0, Math.round(z.d1), m.owned.has(z.z), zoneOwner[z.z] && zoneOwner[z.z].id])), 'free', blockedAhead(m), m.blockBy || '']); if (!out.dump) out.dump = movers.map(o => [o.v.id, o.kind, o.d.toFixed(0), o.path.len.toFixed(0), o.vel.toFixed(1), 'at', o.ms.toFixed(0), o.mn.toFixed(0), 'own', [...o.owned].map(z => ZONES[z].id).join(','), 'by', o.blockBy, 'cap?', o.hold, o.waitT]); }
     }
   }
   // finish records
@@ -1122,7 +1143,7 @@ export function pose(v, t, P) {
     if (ph.mode === 'main') { P.s = _p[0]; P.n = _p[1]; P.psi = _p[2] + Math.PI; P.steer = 0; }
     else { P.psi = ps; P.s = _p[0] - Math.cos(ps) * T.wb; P.n = _p[1] - Math.sin(ps) * T.wb; P.steer = clamp(wrapPi(_p[2] - ps), -1.2, 1.2); }
     const k = Math.max(0, Math.min(ph.d.length - 1, Math.floor(f)));
-    P.v = ph.d.length > 1 ? Math.abs(ph.d[Math.min(ph.d.length - 1, k + 1)] - ph.d[Math.max(0, k - 1)]) / (DT * 2) : 0;
+    { const k1 = Math.min(ph.d.length - 1, k + 1), k0 = Math.max(0, k - 1); P.v = k1 > k0 ? Math.abs(ph.d[k1] - ph.d[k0]) / (DT * (k1 - k0)) : 0; }
     P.h = 0; P.pitch = chanAt(v.ch.pitch, t, 0); P.onGround = true;
   }
   const ch = v.ch;
@@ -1290,7 +1311,8 @@ export function checkOps(ops, opt = {}) {
   // 3. every arrival reaches a stand (or held for one)
   const arrivals = V.filter(v => v.arrNo || (v.ga === 'visit' && v.arrTarget != null));
   const noStand = arrivals.filter(v => v.onBlock == null);
-  rows.push(['every arrival gets a stand (or holds for one)', noStand.length === 0, noStand.length ? noStand.map(v => v.arrNo || v.tail).join(', ') : `${arrivals.length} arrivals, all on stands; ${ops.log.filter(l => l[0] === 'stand change').length} stand changes`]);
+  const held = V.filter(v => v.heldForStand > 0), longest = held.length ? Math.max(...held.map(v => v.heldForStand)) : 0;
+  rows.push(['every arrival gets a stand (or holds for one)', noStand.length === 0, noStand.length ? noStand.map(v => v.arrNo || v.tail).join(', ') : `${arrivals.length} arrivals, all on stands; ${ops.log.filter(l => l[0] === 'stand change').length} stand changes; ${held.length} held for a stand (longest ${Math.round(longest / 60)} min)`]);
   // 4. landings: touchdown in the touchdown zone, on a sane glide path
   let badTd = [], badGs = [], tdx = [];
   for (const v of V) for (const ph of v.phases) {
@@ -1337,7 +1359,7 @@ export function checkOps(ops, opt = {}) {
   }
   rows.push(['statistical and animated stand occupancy agree (every 5 min)', dis === 0, dis ? dis + ', first ' + firstDis : 'agree']);
   // 8. no deadlock in the simulation
-  rows.push(['nothing stuck on the ground (no wait over 20 min)', ops.stuck.length === 0, ops.stuck.length ? ops.stuck.map(l => l.slice(1, 5).join(' ')).join('; ') : 'none']);
+  rows.push(['nothing stuck on the ground (no wait over 20 min; a hold for a stand under 45 min)', ops.stuck.length === 0, ops.stuck.length ? ops.stuck.map(l => l.slice(1, 5).join(' ')).join('; ') : 'none']);
   // 9. 12-hour text only
   const texts = [];
   for (const row of tt) texts.push(row.schedText, row.estText, row.status);
