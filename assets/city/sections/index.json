@@ -5,7 +5,7 @@
  "tile": 250.0,
  "made": "2026-12-22",
  "by": "tools/city-section.py split",
- "rule": "A lot belongs to the section whose districts hold its centroid (and, for a clipped section, whose z range holds it). A section file holds only its own lots. Status: not-started | in-progress | done (done = the fast-travel map shows it and the engine loads it).",
+ "rule": "A lot belongs to the section whose districts hold its centroid (and, for a clipped section, whose z range holds it). A section file holds only its own lots. Status is derived, not kept here: a section is built when its file exists and passes tools/city-section.py check (`status` lists them).",
  "targetWork": 1653,
  "totalWork": 26446,
  "sections": [
@@ -27,7 +27,7 @@
    "areaKm2": 0.67,
    "work": 1715,
    "blocks": 28,
-   "lotsEstimate": 540,
+   "lotsEstimate": 370,
    "buildOrder": 1,
    "wave": 1,
    "waveNote": "next to the theatres: build first",
@@ -36,7 +36,6 @@
    ],
    "tiles": 20,
    "file": "assets/city/sections/s01-theatre-district.json",
-   "status": "not-started",
    "note": "First: the blocks round the four theatres, both squares, the far row along Broadway (the game keeps its own fronts on the built stretch, u -130 to 320)."
   },
   {
@@ -60,7 +59,7 @@
    "areaKm2": 0.91,
    "work": 2215,
    "blocks": 37,
-   "lotsEstimate": 740,
+   "lotsEstimate": 350,
    "buildOrder": 2,
    "wave": 2,
    "waveNote": "the rest of downtown",
@@ -69,7 +68,6 @@
    ],
    "tiles": 36,
    "file": "assets/city/sections/s02-the-exchange-south.json",
-   "status": "not-started",
    "note": "The tower core round Founders Park: 20-60 storeys. Split from its north half along Exchange Avenue (z -718)."
   },
   {
@@ -93,7 +91,7 @@
    "areaKm2": 1.08,
    "work": 2629,
    "blocks": 40,
-   "lotsEstimate": 880,
+   "lotsEstimate": 430,
    "buildOrder": 3,
    "wave": 2,
    "waveNote": "the rest of downtown",
@@ -102,7 +100,6 @@
    ],
    "tiles": 27,
    "file": "assets/city/sections/s03-the-exchange-north.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -123,7 +120,7 @@
    "areaKm2": 0.81,
    "work": 1178,
    "blocks": 33,
-   "lotsEstimate": 650,
+   "lotsEstimate": 620,
    "buildOrder": 4,
    "wave": 2,
    "waveNote": "the rest of downtown",
@@ -132,7 +129,6 @@
    ],
    "tiles": 24,
    "file": "assets/city/sections/s04-old-town.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -154,7 +150,7 @@
    "areaKm2": 1.25,
    "work": 1487,
    "blocks": 36,
-   "lotsEstimate": 830,
+   "lotsEstimate": 640,
    "buildOrder": 5,
    "wave": 2,
    "waveNote": "the rest of downtown",
@@ -164,7 +160,6 @@
    ],
    "tiles": 27,
    "file": "assets/city/sections/s05-bayside.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -188,7 +183,7 @@
    "areaKm2": 0.72,
    "work": 1224,
    "blocks": 31,
-   "lotsEstimate": 580,
+   "lotsEstimate": 420,
    "buildOrder": 6,
    "wave": 2,
    "waveNote": "the rest of downtown",
@@ -197,7 +192,6 @@
    ],
    "tiles": 36,
    "file": "assets/city/sections/s06-eastside-north.json",
-   "status": "not-started",
    "note": "Lofts, the market and the art school; split from its south half along Curtain Avenue (z 74)."
   },
   {
@@ -221,7 +215,7 @@
    "areaKm2": 0.98,
    "work": 1662,
    "blocks": 36,
-   "lotsEstimate": 790,
+   "lotsEstimate": 580,
    "buildOrder": 7,
    "wave": 2,
    "waveNote": "the rest of downtown",
@@ -230,7 +224,6 @@
    ],
    "tiles": 24,
    "file": "assets/city/sections/s07-eastside-south.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -268,7 +261,6 @@
    ],
    "tiles": 532,
    "file": "assets/city/sections/s08-tamarind-international-airport.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -300,7 +292,6 @@
    ],
    "tiles": 924,
    "file": "assets/city/sections/s09-mill-creek.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -338,7 +329,6 @@
    ],
    "tiles": 1104,
    "file": "assets/city/sections/s10-bay-general-tamarind-college.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -376,7 +366,6 @@
    ],
    "tiles": 1311,
    "file": "assets/city/sections/s11-expressway-center.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -410,7 +399,6 @@
    ],
    "tiles": 588,
    "file": "assets/city/sections/s12-south-bay-estates.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -444,7 +432,6 @@
    ],
    "tiles": 910,
    "file": "assets/city/sections/s13-elm-grove.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -477,7 +464,6 @@
    ],
    "tiles": 525,
    "file": "assets/city/sections/s14-fox-run.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -516,7 +502,6 @@
    ],
    "tiles": 782,
    "file": "assets/city/sections/s15-riverton-north.json",
-   "status": "not-started",
    "note": null
   },
   {
@@ -559,7 +544,6 @@
    ],
    "tiles": 1188,
    "file": "assets/city/sections/s16-long-shoal.json",
-   "status": "not-started",
    "note": null
   }
  ]

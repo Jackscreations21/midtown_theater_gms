@@ -5,7 +5,9 @@ file each helper hands in. Stdlib only (the picture also comes out as a PNG when
                                                  assets/city/sections/split.svg (and split.png with Pillow)
   python tools/city-section.py check FILE...    checks section files (assets/city/sections/<id>.json) against the map
                                                  and the index; prints a PASS/FAIL table per file, exit 1 on any FAIL
-  python tools/city-section.py check --all      checks every section file the index lists that exists
+  python tools/city-section.py check --all      checks every section file the index lists that exists, and then the
+                                                 files together (shared tiles, overlaps, furniture doubled at a boundary)
+  python tools/city-section.py status           each section's status, derived: built / in-progress / not-started
 
 The format and what a section helper hands in: docs/city-sections.md. The engine that reads these files: assets/city/engine.js (branch city-engine).
 Everything is in the game's world metres: x east, north is -z (the map's own frame, docs/city-map.md).
@@ -89,7 +91,9 @@ def broadway_corridor(d):
 # times how hard its zone's buildings are; outside downtown the lots are laid out by rules, so the work goes with the area
 # (rules, streets, planting, landmarks) and the sites in it. The figures are a judgement, not a measurement: the point is
 # that sections come out comparable.
-BLOCK_LOTS = 22
+BLOCK_LOTS = 22   # work weighting only (kept so the split does not move)
+# lots per full 84 x 234 m block, by zone, for the planning estimate (s02, s03, s04 measured: towers ~10.5, midrise ~16, Old Town ~21)
+BLOCK_LOTS_ZONE = {'downtown-tower': 10.5, 'downtown-midrise': 16, 'theatre-district': 15, 'downtown-shopfront': 21}
 ZONE_EFFORT = {'downtown-tower': 3.0, 'downtown-midrise': 2.0, 'theatre-district': 3.0, 'downtown-shopfront': 1.6}
 ZONE_RATE = {'suburb-house': 55, 'suburb-apartment': 85, 'fl-commercial-strip': 75, 'fl-civic': 120, 'fl-waterfront': 130,
              'fl-resort': 140, 'industrial': 55, 'park': 14}
@@ -208,7 +212,7 @@ def split():
         for x in ds:
             if x.get('downtown'):
                 bl = [b for b in d['blocks'] if b['district'] == x['id'] and (not p['clip'] or p['clip']['z0'] <= centroid(b['poly'])[1] < p['clip']['z1'])]
-                lots_est += sum(BLOCK_LOTS * area(b['poly']) / (84 * 234) for b in bl)
+                lots_est += sum(BLOCK_LOTS_ZONE.get(b['zone'], 16) * area(b['poly']) / (84 * 234) for b in bl)
             else:
                 lots_est += area(x['poly']) / 1e6 * LOT_DENSITY.get(x['zone'], 50)
         reg = ds[0]['_region'] if ds[0]['id'] != 'bayfront' else 'downtown'
@@ -218,12 +222,12 @@ def split():
                     'areaKm2': round(a / 1e6, 2), 'work': round(w), 'blocks': len(blocks), 'lotsEstimate': int(round(lots_est, -1)),
                     'buildOrder': i + 1, 'wave': wave, 'waveNote': WAVE_NOTE[wave],
                     'zones': sorted({x['zone'] for x in ds}), 'tiles': len(tiles),
-                    'file': 'assets/city/sections/%s.json' % sid, 'status': 'not-started', 'note': p['note']})
+                    'file': 'assets/city/sections/%s.json' % sid, 'note': p['note']})
     idx = {'format': 'midtown-city-sections', 'version': 1, 'map': 'assets/city/city-map.json', 'tile': TILE,
            'made': '2026-12-22', 'by': 'tools/city-section.py split',
            'rule': 'A lot belongs to the section whose districts hold its centroid (and, for a clipped section, whose z range '
-                   'holds it). A section file holds only its own lots. Status: not-started | in-progress | done (done = the '
-                   'fast-travel map shows it and the engine loads it).',
+                   'holds it). A section file holds only its own lots. Status is derived, not kept '
+                   'here: a section is built when its file exists and passes tools/city-section.py check (`status` lists them).',
            'targetWork': round(target), 'totalWork': round(total), 'sections': out}
     os.makedirs(SECT, exist_ok=True)
     json.dump(idx, open(INDEX, 'w', encoding='utf-8'), indent=1)
@@ -335,6 +339,7 @@ KINDS = {
 # 2(w+d) bays x storeys + w x d roof cells per building (the kit's 41 downtown buildings came to 10,752 instances: ~262 each)
 TILE_BUILDINGS = 150
 TILE_INSTANCES = 30000
+LOWRISE_SHARE = 0.25   # lots marked lowrise (a bank hall, a church among towers) may go under the block's band: this share of a block's buildings
 
 def load_index():
     return json.load(open(INDEX, encoding='utf-8')) if os.path.exists(INDEX) else None
@@ -359,6 +364,27 @@ def front_out(b):
     out = [-s, -c]           # the local front normal (0, -1), turned as the kit turns directions
     return mid, out
 
+def tiers_of(spec):
+    """The kit's tiers for a style spec: as given, or its automatic setbacks (prewar, deco, glass at 14+ storeys: segments.js planBuilding)."""
+    n, w, d = spec['storeys'], spec['w'], spec['d']
+    if spec.get('tiers'): return [(int(t[0]), int(t[1])) for t in spec['tiers']]
+    if spec['style'] in ('prewar', 'deco', 'glass') and n >= 14 and w >= 4 and d >= 4:
+        a = round(n * 0.55); t = [(a, 0), (n - a, 1)]
+        if n >= 30 and w >= 6 and d >= 6: b = round((n - a) * 0.6); t = [(a, 0), (b, 1), (n - a - b, 2)]
+        return t
+    return [(n, 0)]
+
+def instances(spec):
+    """Kit instances a building adds (an estimate): per tier, its facade bays (2(w+d) less the insets) x its storeys, plus
+    its roof cells once; whole pieces count as a few dozen."""
+    if spec.get('piece'): bw, bd = KIT_PIECES[spec['piece']][1]; return 2 * (bw + bd) + bw * bd + 6
+    out, w, d = 0, spec['w'], spec['d']
+    for n, inset in tiers_of(spec):
+        tw, td = w - 2 * inset, d - 2 * inset
+        if tw < 2 or td < 2: break
+        out += 2 * (tw + td) * n + 2 * (tw + td)   # the bays, and the top row
+    return out + w * d // 2 + 4                   # roof surface and items
+
 def building_height(spec):
     if spec.get('piece') in KIT_PIECES: return KIT_PIECES[spec['piece']][2]
     n = int(spec.get('storeys', 1)); return 5.0 + 4.0 * (n - 1) + 2.0   # ground 5 m, upper 4 m, a top row ~2 m (crowns extra)
@@ -374,7 +400,7 @@ def check(path, d=None, idx=None):
     except Exception as e:
         row('reads as JSON', False, str(e)); return rows
     row('reads as JSON', True, os.path.relpath(path, ROOT))
-    row('format and version', S.get('format') == 'midtown-city-section' and S.get('version') == 1, '%s v%s' % (S.get('format'), S.get('version')))
+    row('format and version (1 or 1.1)', S.get('format') == 'midtown-city-section' and S.get('version') in (1, 1.1), '%s v%s' % (S.get('format'), S.get('version')))
     sec = next((s for s in idx['sections'] if s['id'] == S.get('id')), None) if idx else None
     sample = S.get('sample') is True
     row('id in the index (or a marked sample)', sec is not None or sample, S.get('id'))
@@ -402,6 +428,7 @@ def check(path, d=None, idx=None):
     row("lots' centroids in the section's districts", not out, ', '.join(out[:6]) or 'all %d' % len(lots))
     # the building spec, against the kit
     badspec, badzone, badh, notin, uses = [], [], [], [], []
+    lowr = {}
     built = [o for o in lots if o.get('building')]
     rects = []
     for o in built:
@@ -424,14 +451,19 @@ def check(path, d=None, idx=None):
             lo, hi = KIT_STYLES[spec['style']][1]; n = spec['storeys']
             if not (max(1, lo // 2) <= n <= hi + max(2, hi // 4)): badh.append('%s %s storeys for %s (%d-%d)' % (lid, n, spec['style'], lo, hi))
             blk = next((k for k in d['blocks'] if k['id'] == o.get('block')), None)
-            if blk and not (blk['storeys'][0] * 0.5 <= n <= blk['storeys'][1] * 1.25): badh.append('%s %s outside block %s' % (lid, n, blk['storeys']))
+            if blk and not ((o.get('lowrise') or blk['storeys'][0] * 0.5 <= n) and n <= blk['storeys'][1] * 1.25): badh.append('%s %s outside block %s' % (lid, n, blk['storeys']))
+            if o.get('lowrise'): lowr.setdefault(o.get('block'), 0); lowr[o.get('block')] += 1
         R4, size, _ = building_rect(b)
         if any(not inside_tol(p, o['poly']) for p in R4): notin.append(lid)
         rects.append((lid, R4, bbox(R4), spec, b))
     row('every building lot has a use from the list', not uses, ', '.join(uses[:6]))
     row("building specs are the kit's (style or piece, w/d bays, storeys, seed, faces)", not badspec, '; '.join(badspec[:4]) or '%d buildings' % len(built))
     row("style or piece made for the lot's zone (or styleOverride)", not badzone, ', '.join(badzone[:5]))
-    row("storeys in the style's range and the block's band", not badh, ', '.join(badh[:5]))
+    per_blk = {}
+    for o in built: per_blk[o.get('block')] = per_blk.get(o.get('block'), 0) + 1
+    for k, v in lowr.items():
+        if k is None or v > max(1, int(per_blk.get(k, 0) * LOWRISE_SHARE)): badh.append('%s: %d lowrise of %d (at most %d%%, or one)' % (k, v, per_blk.get(k, 0), LOWRISE_SHARE * 100))
+    row("storeys in the style's range and the block's band (lowrise: true for a few)", not badh, ', '.join(badh[:5]))
     row('each footprint (at, rot, w x d bays) inside its lot', not notin, ', '.join(notin[:6]))
     # footprints apart, lots apart
     ov = []
@@ -479,14 +511,29 @@ def check(path, d=None, idx=None):
             if o.get('kind') not in KINDS[kind]: badk.append('%s:%s' % (key, o.get('kind')))
     row('ground, furniture, planting, parking, collision kinds known', not badk, ', '.join(badk[:6]))
     badl = [l.get('id') for l in S.get('landmarks') or [] if not (l.get('footprint') and (l.get('model') or l.get('spec')) and l.get('height'))]
-    row('landmarks have a footprint, a height and a model or a spec', not badl, ', '.join(map(str, badl[:6])))
+    lot_ids = {o.get('id'): o for o in lots}; site_ids = {x['id'] for x in d['sites']}
+    for l in S.get('landmarks') or []:
+        lid = l.get('id')
+        if l.get('lot') and (l['lot'] not in lot_ids or (lot_ids[l['lot']].get('building'))): badl.append('%s lot %s (a lot of this file, building null)' % (lid, l['lot']))
+        m = l.get('model')
+        if m and not (m.startswith('assets/city/landmarks.js#') or os.path.exists(os.path.join(ROOT, m.split('#')[0]))): badl.append('%s model %s' % (lid, m))
+        if l.get('site') and l['site'] not in site_ids: badl.append('%s site %s' % (lid, l['site']))
+        sp = l.get('spec')
+        if sp and (sp.get('style') or sp.get('piece')):
+            if (sp.get('style') and sp['style'] not in KIT_STYLES) or (sp.get('piece') and sp['piece'] not in KIT_PIECES) or not isinstance(sp.get('seed'), int): badl.append(lid + ' spec not the kit\'s'); continue
+            at = l.get('specAt') or l.get('at'); rot = l.get('specRot', l.get('rot', 0))
+            R4, _, _ = building_rect({'spec': sp, 'at': at, 'rot': rot})
+            home = lot_ids[l['lot']]['poly'] if l.get('lot') in lot_ids else l['footprint']
+            if any(not inside_tol(q, home, 1.0) for q in R4): badl.append(lid + ' its kit stand-in (spec at specAt/specRot) leaves its lot or footprint')
+    for o in lots:
+        if o.get('landmark') and o['landmark'] not in {l.get('id') for l in S.get('landmarks') or []}: badl.append('%s landmark %s' % (o['id'], o['landmark']))
+        if o.get('site') and o['site'] not in site_ids: badl.append('%s site %s' % (o['id'], o['site']))
+    row('landmarks: footprint, height, model or spec; lot / landmark / site links resolve; kit stand-ins fit', not badl, ', '.join(map(str, badl[:6])))
     # the budget per 250 m tile
     per = {}
     for lid, R4, bb, spec, b in rects:
         c = centroid(R4); k = (int(math.floor(c[0] / TILE)), int(math.floor(c[1] / TILE)))
-        if spec.get('piece'): bw, bd = KIT_PIECES[spec['piece']][1]; n = 2
-        else: bw, bd, n = spec['w'], spec['d'], spec['storeys']
-        a = per.setdefault(k, [0, 0]); a[0] += 1; a[1] += 2 * (bw + bd) * n + bw * bd
+        a = per.setdefault(k, [0, 0]); a[0] += 1; a[1] += instances(spec)
     over = ['%s: %d buildings, ~%d instances' % (k, a[0], a[1]) for k, a in per.items() if a[0] > TILE_BUILDINGS or a[1] > TILE_INSTANCES]
     worst = max(per.values(), key=lambda a: a[1]) if per else [0, 0]
     row('per 250 m tile: <= %d buildings, <= %d kit instances (estimate)' % (TILE_BUILDINGS, TILE_INSTANCES), not over, '; '.join(over[:3]) or 'busiest tile %d buildings, ~%d instances' % tuple(worst))
@@ -510,6 +557,63 @@ def check(path, d=None, idx=None):
     row('baked far level (optional) exists', not far or os.path.exists(os.path.join(ROOT, far.get('uri', ''))), (far or {}).get('uri', 'none'))
     return rows
 
+def cross(files, d):
+    """Checks across section files: two sections share 250 m tiles at their edges, and nothing else sees both."""
+    rows = []
+    def row(name, ok, detail=''): rows.append((name, bool(ok), detail))
+    per, rects, lots, furn = {}, [], [], []
+    for f in files:
+        try: S = json.load(open(f, encoding='utf-8'))
+        except Exception: continue
+        sid = S.get('id')
+        for o in S.get('lots') or []:
+            if o.get('poly') and len(o['poly']) >= 3: lots.append((sid, o['id'], o['poly'], bbox(o['poly'])))
+            b = o.get('building')
+            if b and b.get('spec') and b.get('at') and (b['spec'].get('style') in KIT_STYLES or b['spec'].get('piece') in KIT_PIECES):
+                R4 = building_rect(b)[0]; rects.append((sid, o['id'], R4, bbox(R4)))
+                c = centroid(R4); k = (int(math.floor(c[0] / TILE)), int(math.floor(c[1] / TILE)))
+                a = per.setdefault(k, [0, 0, set()]); a[0] += 1; a[2].add(sid)
+                try: a[1] += instances(b['spec'])
+                except Exception: pass
+        for l in S.get('landmarks') or []:
+            if l.get('footprint'): rects.append((sid, l.get('id'), l['footprint'], bbox(l['footprint'])))
+        for x in S.get('furniture') or []:
+            if x.get('at'): furn.append((sid, x.get('kind'), x['at']))
+    over = ['%s (%s): %d buildings, ~%d instances' % (k, '+'.join(sorted(a[2])), a[0], a[1]) for k, a in per.items() if len(a[2]) > 1 and (a[0] > TILE_BUILDINGS or a[1] > TILE_INSTANCES)]
+    shared = sum(1 for a in per.values() if len(a[2]) > 1)
+    row('shared tiles within the budget, all sections together', not over, '; '.join(over[:3]) or '%d tiles shared by two or more sections' % shared)
+    def pairs(items, P, B):
+        items = sorted(items, key=lambda t: t[B][0]); out = []
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                if items[j][B][0] >= items[i][B][2]: break
+                if items[i][0] != items[j][0] and bb_overlap(items[i][B], items[j][B], -0.05) and polys_overlap(items[i][P], items[j][P]): out.append('%s/%s' % (items[i][1], items[j][1]))
+                if len(out) > 20: return out
+        return out
+    ov = pairs(rects, 2, 3); lov = pairs(lots, 2, 3)
+    row('no building or landmark overlaps one from another section', not ov, ', '.join(ov[:5]))
+    row('no lot overlaps a lot of another section', not lov, ', '.join(lov[:5]))
+    cell = {}; dup = []
+    for sid, kind, at in furn:
+        k = (kind, int(at[0] // 4), int(at[1] // 4))
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                for sid2, at2 in cell.get((kind, k[1] + dx, k[2] + dz), []):
+                    if sid2 != sid and math.hypot(at[0] - at2[0], at[1] - at2[1]) < 2.0: dup.append('%s %s/%s at %.0f,%.0f' % (kind, sid, sid2, at[0], at[1]))
+        cell.setdefault(k, []).append((sid, at))
+    row('no furniture doubled across a boundary (same kind within 2 m: traffic lights at shared corners)', not dup, '; '.join(dup[:4]) + (' (+%d)' % (len(dup) - 4) if len(dup) > 4 else ''))
+    return rows
+
+def status(d, idx):
+    """A section's status, derived: built (its file exists and passes), in-progress (exists, fails), not-started."""
+    out = []
+    for sec in idx['sections']:
+        f = os.path.join(ROOT, sec['file'])
+        if not os.path.exists(f): out.append((sec['id'], 'not-started', '')); continue
+        rows = check(f, d, idx); bad = [r[0] for r in rows if not r[1]]
+        out.append((sec['id'], 'built' if not bad else 'in-progress', '%d checks fail' % len(bad) if bad else ''))
+    return out
+
 def table(path, rows):
     print('\n' + path)
     w = max(len(r[0]) for r in rows)
@@ -520,13 +624,16 @@ if __name__ == '__main__':
     try: sys.stdout.reconfigure(encoding='utf-8')
     except Exception: pass
     a = sys.argv[1:]
-    if not a or a[0] not in ('split', 'check'): print(__doc__); sys.exit(2)
+    if not a or a[0] not in ('split', 'check', 'status'): print(__doc__); sys.exit(2)
     if a[0] == 'split': split(); sys.exit(0)
+    if a[0] == 'status':
+        for sid, st, det in status(load_map(), load_index()): print('  %-38s %-12s %s' % (sid, st, det))
+        sys.exit(0)
     files = a[1:]
     if files == ['--all']:
         idx = load_index(); files = [os.path.join(ROOT, s['file']) for s in idx['sections'] if os.path.exists(os.path.join(ROOT, s['file']))]
     if not files: print('no section files to check'); sys.exit(0)
     d = load_map(); idx = load_index(); ok = True
     for f in files: ok = table(f, check(f, d, idx)) and ok
-    if '--json' in a: pass
+    if a[1:] == ['--all'] and len(files) > 1: ok = table('across the %d section files' % len(files), cross(files, d)) and ok
     sys.exit(0 if ok else 1)

@@ -29,13 +29,13 @@ each section holds.
 
 | order | id | name | wave | districts | lots ~ | km² | work |
 |---|---|---|---|---|---|---|---|
-| 1 | `s01-theatre-district` | Theatre District | 1 | dt-theatre-district | 540 | 0.67 | 1715 |
-| 2 | `s02-the-exchange-south` | The Exchange South (Exchange Avenue to Broadway) | 2 | dt-exchange (z ≥ −718) | 740 | 0.91 | 2215 |
-| 3 | `s03-the-exchange-north` | The Exchange North (Tamarind to Exchange Avenue) | 2 | dt-exchange (z < −718) | 880 | 1.08 | 2629 |
-| 4 | `s04-old-town` | Old Town | 2 | dt-old-town | 650 | 0.81 | 1178 |
-| 5 | `s05-bayside` | Bayside and the Bayfront | 2 | dt-bayside, bayfront | 830 | 1.25 | 1487 |
-| 6 | `s06-eastside-north` | Eastside North (the market, the art school) | 2 | dt-eastside (z < 74) | 580 | 0.72 | 1224 |
-| 7 | `s07-eastside-south` | Eastside South (Curtain Avenue to Hibiscus) | 2 | dt-eastside (z ≥ 74) | 790 | 0.98 | 1662 |
+| 1 | `s01-theatre-district` | Theatre District | 1 | dt-theatre-district | 370 | 0.67 | 1715 |
+| 2 | `s02-the-exchange-south` | The Exchange South (Exchange Avenue to Broadway) | 2 | dt-exchange (z ≥ −718) | 350 | 0.91 | 2215 |
+| 3 | `s03-the-exchange-north` | The Exchange North (Tamarind to Exchange Avenue) | 2 | dt-exchange (z < −718) | 430 | 1.08 | 2629 |
+| 4 | `s04-old-town` | Old Town | 2 | dt-old-town | 620 | 0.81 | 1178 |
+| 5 | `s05-bayside` | Bayside and the Bayfront | 2 | dt-bayside, bayfront | 640 | 1.25 | 1487 |
+| 6 | `s06-eastside-north` | Eastside North (the market, the art school) | 2 | dt-eastside (z < 74) | 420 | 0.72 | 1224 |
+| 7 | `s07-eastside-south` | Eastside South (Curtain Avenue to Hibiscus) | 2 | dt-eastside (z ≥ 74) | 580 | 0.98 | 1662 |
 | 8 | `s08-tamarind-international-airport` | The airport, Myrtle Park, Union Yards, Northgate, Sapphire Shores, Riverside Works | 3 | airport, bayou-oaks-north, rail-yards, northgate, sapphire-shores, riverside-works | 8,610 | 23.7 | 1714 |
 | 9 | `s09-mill-creek` | Mill Creek, Laurel Park, Southside Village | 3 | mill-creek, laurel-park, southside | 20,820 | 29.7 | 1636 |
 | 10 | `s10-bay-general-tamarind-college` | Bay General and the college, Gulf Gate, the South Trail, Pinecrest, the fairgrounds, Royal Palm | 3 | medical, gulf-gate, trail-south, pinecrest, fairgrounds, royal-palm | 1,580 | 20.9 | 1836 |
@@ -49,7 +49,10 @@ each section holds.
 **Which section owns a lot.** A lot belongs to the section whose districts hold its centroid. For a split section, the
 centroid must also be inside its z range (the index's `clip`). A section file holds only its own lots.
 
-**Status** in the index: `not-started`, `in-progress` or `done`. The fast-travel map reveals a section when it is `done`.
+**Status is derived, not hand-set** (v1.1): a section is **built** when its file exists and passes the checker,
+**in-progress** when it exists and fails, **not-started** when there is no file. `python tools/city-section.py status`
+lists them; the engine and the fast-travel map treat a section as built when its file loads and validates. Helpers do not
+edit `index.json`.
 
 ## Frames and units
 
@@ -142,7 +145,8 @@ landmarks, main streets, plazas and malls. Keep a file under about 5,000 listed 
    - its parks and plazas as `ground`;
    - streetlights and planting along its streets;
    - its car parks as `parking`.
-2. **`python tools/city-section.py check assets/city/sections/<id>.json` all PASS.** These are the rows:
+2. **`python tools/city-section.py check assets/city/sections/<id>.json` all PASS, and `check --all` too** (the files
+   together: a shared tile's budget, overlaps with a neighbour's lots or buildings, furniture doubled at a shared corner). These are the rows:
    - The format, the ids and their prefix, and simple rings.
    - Each lot belongs to the section.
    - The building specs are the kit's: style or piece, bays, storeys, seed, faces.
@@ -158,15 +162,39 @@ landmarks, main streets, plazas and malls. Keep a file under about 5,000 listed 
    - Landmarks are complete.
    - Rules are complete.
    - The budget per 250 m tile is met: at most 150 buildings, and at most 30,000 kit instances. Instances are estimated
-     as 2(w + d) × storeys + w × d per building; the kit's 41 downtown buildings came to 10,752.
+     as each tier's facade bays × its storeys, so setbacks count less (v1.1).
 3. **A look in 3D.** Load the file in the engine's test page (the `city-engine` branch: `/city-engine.html`, which loads
    section files listed in its `sections` option). Walk your streets, and render a street view and an aerial of the section
    to `.claude/progress-shots/today/` (`city-<id>-*.png`).
-4. **The index:** set your section's `status` (`in-progress`, then `done`) in `assets/city/sections/index.json`, and
-   nothing else in it.
+4. **The index:** leave it alone. Your section's status follows from your file (see above).
 5. **No edits elsewhere.** Do not edit `midtown.html`, `assets/city/city-map.json`, `segments.js` or another section's
    file. If the map is wrong where you are (a road through a lot, a district edge in the wrong place), say so in your
    report. Do not fix it yourself.
+
+## Version 1.1 (2026-12-22, after sections 2, 3 and 4)
+
+Files at version 1 still pass; `"version": 1.1` says a file uses these.
+
+- **`lowrise: true`** on a lot lets a building stand under its block's band (a bank hall, a church, a club among towers).
+  At most a quarter of a block's buildings (or one) may be lowrise. The style's own range still applies.
+- **`styleOverride: true`** on a lot lets a style stand outside its zone's list (in a tower zone the kit lists only prewar,
+  deco and glass): give a `note` saying why.
+- **`note`** may go on anything. **`site`** on a lot, a landmark or a ground area names the map's site it builds (an id
+  of `city-map.json` `sites`); the checker makes sure it exists.
+- **Landmarks** (the landmarks kit, `assets/city/landmarks.js`):
+  - `lot`: the id of the lot it stands on, a lot of this file with `building: null` (and that lot carries
+    `landmark: <the landmark's id>`).
+  - `landmarkKit`: the landmarks kit's id; `model: "assets/city/landmarks.js#<id>"`. (`landmarkId`, which section 2 used,
+    is read as the same thing.)
+  - `spec` + `specAt` + `specRot`: a kit building that stands in until the landmarks kit is loaded, placed exactly as a
+    lot's building is. The checker makes sure it is the kit's and fits its lot (or footprint).
+- **Parking:** `below: true` (levels under a building; it draws nothing at street level but its `entrance`), `lot` (the lot
+  it is under or on), `levels`, `note`.
+- **`rot` on furniture, planting and landmarks** is the buildings' convention: radians about y, 0 = the item's front
+  faces −z (north), π/2 faces −x (west), −π/2 faces +x (east). A streetlight's or a bench's front is the side you use.
+- **The estimates are fixed.** Lots per block now go by zone (towers 10.5 a full block, midrise 16, the theatre district
+  15, shopfronts 21: what sections 2–4 came to), and a building's kit instances count its tiers (the setbacks), not the
+  full footprint on every storey.
 
 ## The sample
 
@@ -192,6 +220,12 @@ All 23 rows pass. A copy broken on purpose fails 8 of them. The broken copy has:
 - a front turned away from its street.
 
 ## Weak points and open questions
+
+- **15th Street through Founders Park.** The map's grid runs 15th Street between Founders Park's two blocks. Until Jack
+  says otherwise it is a **park drive** (two lanes, no parking, the park's planting either side); the streets kit and the
+  engine follow that. A question for Jack.
+- **The kit's night at the mid level** lights nearly every window of its boxes, so a skyline reads as an orange quilt; the
+  lit share must match the full level's. That is the kit's shader (passed to the kit).
 
 - **The work figures are a judgement, not a measurement.** The rates per zone are guesses, so the suburban sections may
   turn out lighter than the downtown ones.
