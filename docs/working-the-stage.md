@@ -106,11 +106,41 @@ fly speed; *Put everything back* glides the props home (1.2 s).
   them, then puts the camera back); every one picked up and carried, set down on the floor under it (its place or within 3 m),
   nothing floating, put back home; one in hand left alone while the show moves it; the load-out's call puts it back.
 
+## Round two (2026-12-22, `backstage-detail`): what round one left
+
+- **The outline is the thing's own silhouette** (an inverted hull: each of its meshes drawn again, back faces only, pushed out
+  1.1 cm along their normals, with one shared material; the geometry is shared, its world matrix taken at draw time so a carried
+  thing's outline never trails it). Over 400 meshes keeps the box. Its shader is warmed by an empty triangle from the first frame.
+- **The hand's work light**: one warm `PointLight` (`stagecraft: the work light on what you handle`) over your shoulder, dark until
+  you hold something, eased in on the frame's dt to 10 cd carried, 24 cd pushed (`MIDTOWN.props.fill`). It is in the scene from
+  the first frame (a light added later recompiles every lit material). A wagon pushed into the dark wing reads; nothing goes white.
+- **Carried things are centred on their bulk**: the centre of their vertices over a quarter of their height (a guitar's case and
+  lead lying beside its stand no longer pull it off centre). Pushed things keep the box's centre.
+- **A prop in a performer's hands is not yours**: a blocking prop with a carrier (hand, pair, side, front) or a Heist prop with a
+  holder says so on the look line and the hint ("… is in her hands — it is in the scene: not yours to take"); F and
+  `MIDTOWN.props.take` refuse it. `MIDTOWN.props.inUse(key)`.
+- **No hitch on taking an Understudy piece**: the set used to merge its look again round what is in hand (~150 ms every new hand
+  set, measured; not only the first). Now each merged mesh records its pieces' vertex ranges, and a piece in hand is cut out of the
+  look by a second geometry that shares the merged buffers (nothing uploaded) and whose groups skip its ranges. Taking one costs
+  ~1–8 ms.
+- **Show pieces on sane battens**: a show piece's box runs up its own rigging past the grid (to 37 m), so its pipe is now the
+  lineset's batten `off` over the piece's bottom, chosen so the highest the show flies it puts the batten at the house's high trim
+  (grid − 1.25 m): nothing above the grid. The lineset's own house batten (it was parked at its old trim forever) now rides as that
+  pipe. The trims set (over the deck): concrete deck sections 29′ 10″…74′ 1″ (batten 9.09 m over the piece); the console logs
+  every line's (`the Understudy's flown pieces on lines — …`).
+- **Fouls named before you run**: each Flys row says where the line would stop each way and on what — "▲ out fouled by THE DOCK
+  WALL at …" — and a line stopped by one says "stopped: fouled by <piece> (line n)"; the toast says the height it stopped at.
+- A pushed prop is never stepped back across a jump (a view or the ladder moved you): the push's "back to last frame" only applies
+  within a metre.
+
 ## Not done / weak
 
 - Nobody has worked it by hand at real speed; the motion (the ease, the sway, the soft stops) was judged from numbers.
-- The Understudy's flown pieces have no house batten of their own visible (their own rigging lines go up out of sight, as built);
-  their positions out are the scenery's (above the grid for some).
-- The Van Wezel's dock wall stands across many lines' paths in Act One, so most battens at stage right stop on it (realistic).
-- Hand props carried by an actor (a book) can be taken from her: she then mimes without it until it is given back.
+- The Understudy's pieces' own rigging lines still run up out of sight past the grid (the scenery's, as built); their battens
+  are the linesets' own now (round two).
+- The Van Wezel's dock wall stands across many lines' paths in Act One, so most battens at stage right stop on it (realistic; the
+  panel names it, round two).
+- BACKSTAGE DETAIL (round two's Part B: the fly floor's surroundings, the wings' dressing, the stage manager's desk, house by
+  house) was not built in this round: the before pictures of the Van Wezel's wings are in `.claude/progress-shots/today/
+  backstage-before-vw-*.png`.
 - Carol Morsani's caged ladder is climbed by F (a short climb), not walked.
