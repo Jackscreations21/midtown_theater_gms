@@ -45,7 +45,7 @@ AVENUE_NAME = {-1246: 'Tamarind Avenue', -982: 'Palmetto Avenue', -718: 'Exchang
                -190: 'Marquee Avenue', 74: 'Curtain Avenue', 338: 'Sabal Avenue', 602: 'Courthouse Avenue', 866: 'Hibiscus Avenue'}
 COL_X = {1: -1167.5, 2: -1065.5, 3: -963.5, 4: -861.5}       # block centres: 1 on Bayfront Drive ... 4 on 4th Street
 ROW_ADJ = {'n4': 0, 'n3': 0, 'n2': 1, 'n1': 1, 'n0': 0, 'b1': 0, 'b1s': 0, 's2': -1, 's3': -2}
-COL_BASE = {1: 8, 2: 8, 3: 9, 4: 11}
+COL_BASE = {1: 8, 2: 8, 3: 9, 4: 12}
 COL_CAP = {1: 14, 2: 13, 3: 15, 4: 20}                      # the skyline rises inland
 # a street run's theme: (street k, the side it is on: the block's column) and the row
 def street_theme(k, col, row):
@@ -601,6 +601,10 @@ class Section:
         park = [(-1300.0, z0 + 6), (-1240.0, z0 + 6), (-1240.0, z1 - 6), (-1300.0, z1 - 6)]
         self.ground.append({'kind': 'parking', 'poly': [r4(p) for p in park]})
         self.ground.append({'kind': 'plaza', 'poly': [r4(p) for p in [(xb, -70.0), (-1306.0, -70.0), (-1306.0, -30.0), (xb, -30.0)]], 'note': 'the marina plaza at the head of the jetty'})
+        for x in range(int(xb) + 6, -1300, 9):
+            for z in (-74.0, -26.0): self.planting.append({'kind': 'royal-palm', 'at': [float(x), z], 'scale': 1.1})
+        self.ground.append({'kind': 'lawn', 'poly': [r4(p) for p in [(xb, z0 + 2), (-1306.0, z0 + 2), (-1306.0, -80.0), (xb, -80.0)]], 'note': 'the marina lawn'})
+        self.ground.append({'kind': 'lawn', 'poly': [r4(p) for p in [(xb, -20.0), (-1306.0, -20.0), (-1306.0, z1 - 2), (xb, z1 - 2)]], 'note': 'the marina lawn'})
         self.parking.append({'id': 's05-K%03d' % (len(self.parking) + 1), 'kind': 'lot', 'poly': [r4(p) for p in park], 'lot': lid,
                              'spaces': 140, 'entrance': [-1237.0, -40.0], 'levels': 1, 'note': 'the marina car park'})
         for x in range(-1294, -1240, 18):
