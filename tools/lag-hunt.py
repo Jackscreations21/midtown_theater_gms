@@ -64,15 +64,15 @@ WALK = r"""(() => { const M = MIDTOWN, C = M.camera, O = M.orbit, V = M.THREE.Ve
     const A = P[seg], B = P[seg + 1]; C.position.lerpVectors(A, B, u); const d = B.clone().sub(A).normalize(); O.target.copy(C.position).addScaledVector(d, 4); O.update(); M.requestRender(); requestAnimationFrame(step); };
   requestAnimationFrame(step); return 'walking'; })()"""
 SCEN = {
-    'broadway': {'q': '?clock=19:40&openings=0', 'secs': 180, 'steps': [(0, "document.getElementById('v-street').click(); __lag.mark('view Broadway'); 1")]},
+    'broadway': {'q': '?clock=19:40&openings=0', 'secs': 90, 'steps': [(0, "document.getElementById('v-street').click(); __lag.mark('view Broadway'); 1")]},
     'walk': {'q': '?clock=19:40&openings=0', 'secs': 120, 'steps': [(0, WALK)]},
-    'h1': {'q': '?clock=19:56&openings=0', 'secs': 300, 'steps': [(0, "document.getElementById('v-back').click(); __lag.mark('view house 1'); 1")]},
-    't2': {'q': '?clock=18:56&openings=0', 'secs': 300, 'steps': [(0, "document.getElementById('v-house2').click(); __lag.mark('view Theatre 2'); 1")]},
-    'vw': {'q': '?clock=19:26&openings=0', 'secs': 300, 'side': 'vw', 'steps': []},
-    'cm': {'q': '?clock=19:26&openings=0', 'secs': 300, 'side': 'vw', 'view': 'v-cmseats',
-           'steps': [(2, "MIDTOWN.carolMorsani.audience.come(800); __lag.mark('cm audience 800'); 1"), (90, "MIDTOWN.carolMorsani.show.play(); __lag.mark('cm play'); 1")]},
-    'cross': {'q': '?clock=19:26&openings=0', 'secs': 90, 'side': 'vw', 'steps': []},
-    'booth': {'q': '?clock=19:40&openings=0', 'secs': 180, 'side': 'vw', 'view': 'v-vwbooth', 'steps': []},
+    'h1': {'q': '?clock=19:58&openings=0', 'secs': 180, 'steps': [(0, "document.getElementById('v-back').click(); __lag.mark('view house 1'); 1")]},
+    't2': {'q': '?clock=18:58&openings=0', 'secs': 180, 'steps': [(0, "document.getElementById('v-house2').click(); __lag.mark('view Theatre 2'); 1")]},
+    'vw': {'q': '?clock=19:28&openings=0', 'secs': 180, 'side': 'vw', 'steps': []},
+    'cm': {'q': '?clock=19:26&openings=0', 'secs': 150, 'side': 'vw', 'view': 'v-cmseats',
+           'steps': [(2, "MIDTOWN.carolMorsani.audience.come(800); __lag.mark('cm audience 800'); 1"), (60, "MIDTOWN.carolMorsani.show.play(); __lag.mark('cm play'); 1")]},
+    'cross': {'q': '?clock=19:26&openings=0', 'secs': 60, 'side': 'vw', 'steps': []},
+    'booth': {'q': '?clock=19:40&openings=0', 'secs': 90, 'side': 'vw', 'view': 'v-vwbooth', 'steps': []},
 }
 
 def run(a):
@@ -120,8 +120,10 @@ def run(a):
                 try: c.ev(js, 30)
                 except Exception as e: print('step failed:', str(e)[:200], flush=True)
         c.ev('__lag.on = false; 1')
+        prof_done = None
         prof = c.call('Profiler.stop', timeout=300)['profile']
         L = c.ev('({ dts: __lag.dts, slow: __lag.slow, marks: __lag.marks })', 120)
+        c.call('Page.navigate', {'url': 'about:blank'})   # (nothing left drawing while the results are worked out)
         attrib(prof, L['slow'], pnow0)
         return L
     finally:

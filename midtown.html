@@ -47002,7 +47002,7 @@ const perfV = new THREE.Vector3();
 // the scene — seen or not — gets its program (and its albedo's, for the pools' depth pass) compiled in the background
 // (compileAsync, KHR_parallel_shader_compile), through a stand-in of its own kind (mesh, instanced, skinned) in a scratch
 // scene lit by the real one; and the faces' and fingers' materials, made on first need, are made and compiled here first.
-const PERF_WARM = { done: new Set(), n: 0, busy: false, meshes: 0, ms: 0 };
+const PERF_WARM = { done: new Set(), n: 0, busy: false, meshes: 0, ms: 0, slice: 6 };   // slice: ms of program building a frame once the page is up (THE WARM-UP IN SLICES)
 function perfWarm() {
   if (PERF_WARM.busy) return; const t0 = performance.now();
   const lit = new THREE.Scene(), alb = new THREE.Scene(), seen = PERF_WARM.done, pl = new THREE.Scene(), pa = new THREE.Scene();   // (pl, pa: lightless, for the passes — below)
@@ -47070,14 +47070,37 @@ function perfWarm() {
       const o = new THREE.SkinnedMesh(sg, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); } }
   PERF_WARM.n = lit.children.length + alb.children.length + pl.children.length + pa.children.length; if (!PERF_WARM.n) { PERF_WARM.settled = true; return; }   // (a pass that found nothing new: THE EARLY BOOTH waits for one)
   PERF_WARM.busy = true; if (BOOT.on) PERF_WARM.settled = false;   // (behind the loading screen a pass that found something is not the last: THE START-UP waits for one that finds nothing)
-  const prevT = renderer.getRenderTarget();
-  renderer.setRenderTarget(null); const a = renderer.compileAsync(lit, camera, scene);
-  renderer.setRenderTarget(PERF_WARM.rt || (PERF_WARM.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }))); const b = renderer.compileAsync(alb, camera, scene);   // (the albedo pass draws into a linear target: its programs keyed so)
-  const c = renderer.compileAsync(pa, camera);
-  renderer.setRenderTarget(null); const d = renderer.compileAsync(pl, camera);
-  renderer.setRenderTarget(prevT);
+  const prevT = renderer.getRenderTarget(), RT = PERF_WARM.rt || (PERF_WARM.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));   // (the albedo pass draws into a linear target: its programs keyed so)
+  const KINDS = [[lit, null, scene], [alb, RT, scene], [pa, RT, null], [pl, null, null]];
+  let all;
+  if (BOOT.on) {                                             // behind the loading screen: everything at once (nobody sees the frames)
+    all = Promise.all(KINDS.map(([sc, rt, env]) => { renderer.setRenderTarget(rt); const p = env ? renderer.compileAsync(sc, camera, env) : renderer.compileAsync(sc, camera); return p; }));
+    renderer.setRenderTarget(prevT);
+  } else {
+    // THE WARM-UP IN SLICES (THE LAG HUNT, 2026-12-22): a pass that found a lot — Theatre 2's set and company on arriving, 124
+    // programs — built every program's source in ONE frame (three's compile is synchronous up to the GPU's own linking): 1.4 s of
+    // a 3.7 s frame. With the page up it now hands the stand-ins to compileAsync a few at a time, PERF_WARM.slice ms of it a
+    // frame, the same stand-ins in the same scenes' keys (lights from the real scene, the same targets); `busy` till all are in.
+    all = (async () => {
+      const ps = [];
+      for (const [sc, rt, env] of KINDS) {
+        const kids = sc.children.slice();
+        while (kids.length) {
+          const t1 = performance.now();
+          while (kids.length && performance.now() - t1 < PERF_WARM.slice) {
+            const part = new THREE.Scene(); for (let k = 0; k < 4 && kids.length; k++) part.add(kids.shift());
+            const was = renderer.getRenderTarget(); renderer.setRenderTarget(rt);
+            ps.push((env ? renderer.compileAsync(part, camera, env) : renderer.compileAsync(part, camera)).then(() => part.clear()));
+            renderer.setRenderTarget(was);
+          }
+          if (kids.length) await new Promise(r => requestAnimationFrame(r));
+        }
+      }
+      return Promise.all(ps);
+    })();
+  }
   PERF_WARM.ms = performance.now() - t0;
-  Promise.all([a, b, c, d]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); pl.clear(); pa.clear(); requestRender(); if (BOOT.on) PERF.scan = 0; });   // (behind the loading screen the next pass at once: the one that finds nothing ends the wait)
+  all.catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); pl.clear(); pa.clear(); requestRender(); if (BOOT.on) PERF.scan = 0; });   // (behind the loading screen the next pass at once: the one that finds nothing ends the wait)
 }
 // (THE EARLY BOOTH, by `go`: a warm-up pass has found nothing left to compile, and the queued textures are sent)
 function perfWarmReady() { return !!PERF_WARM.settled && !PERF_WARM.busy && !(PERF_WARM.texQ && PERF_WARM.texQ.length); }
