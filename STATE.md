@@ -85,6 +85,19 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   run, seeded at its start). `vanWezel.day.nightCheck()` PASS (12 rows); `day.check()` has the order's rows (it FAILS as before
   on the crossings, none added: 19 = 19 at 7:10 pm, 59 = 59 at 9 pm with the same set). Weak: watched only in stills; the reset
   starts before the board closes the show (am 12), so it runs under the going-home wash, not the work light.
+- **THE LOAD-OUT AND THE SCENE STORE (2026-12-22, branch `und-loadout`, not merged; Jack: "make an animation for fully taking
+  everything for the understudy ... then make an animation for loading it all back on. i want to eventually be able to run
+  shows there in repertory"; "it can do the take down from either the act 1 or 2 set but it always builds the act 1 set"; "a
+  slider to decide how fast").** The back block behind the Van Wezel's stage is a scene store (`assets/van-wezel/storage.js`: a
+  dock door through the stage's back wall, bay 1 THE UNDERSTUDY, an annex east with repertory bays 2 and 3, racks, cloth store,
+  crew room); the trap room is an understage prop store. Load out / Load in in the Set row with a speed slider (1x-200x, log,
+  default 30x): 18 crew (two deck gangs of 4, 2 fly, 4 props, 4 house) strike 208 pieces and sections (172 to the store, 36
+  under; the lift 3-4 trips); real speed ~2h15 (Act One) / ~2h50 (Act Two) out, ~2h55 in. Struck = a dark house (the show does
+  not run; Skip to offers the load-in). `vanWezel.loadout.check()` PASS (19 rows: homes, bare stage, ways, speeds, seek = play,
+  the load-in ends at Act One's top of show, scenery.check()). DEFERRED to a second PR: the plan's further tightening, the idle
+  person-seconds number, `docs/van-wezel-repertory.md`, the second contact sheet and the fuller frame-cost table, the annex bays'
+  dressing, the pit door's leaf opening while the props crew pass. Weak: judged in stills only; crew pass close by one another
+  (a pairs-within-0.45 m count is in the check, not a fail).
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**
