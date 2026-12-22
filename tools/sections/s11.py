@@ -264,14 +264,18 @@ def z_at(rid, x):
         if (a[0] - x) * (b[0] - x) <= 0 and a[0] != b[0]: return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
     return min(L, key=lambda p: abs(p[0] - x))[1]
 def XE(z): return x_at('expressway-9', z)
+def exp_near(p, margin):
+    for a, b, r in RG.get((int(math.floor(p[0] / RC)), int(math.floor(p[1] / RC))), []):
+        if ('expressway' in r['id']) and cs.seg_dist(list(p), a, b) < r['hw'] + margin: return r
+    return None
 def exp_clear_x(z0, z1, side, margin=6.0):
     """The first x (east: side 1, west: -1) clear of the expressway and its ramps between z0 and z1."""
     best = None
-    for k in range(0, 11):
-        z = z0 + (z1 - z0) * k / 10; x = XE(z)
+    for k in range(0, 21):
+        z = z0 + 2 + (z1 - z0 - 4) * k / 20; x = XE(z)
         for d in range(20, 200, 2):
             q = (x + side * d, z)
-            if not road_near(q, margin): break
+            if not exp_near(q, margin): break
         v = x + side * d
         best = v if best is None else (max(best, v) if side > 0 else min(best, v))
     return best
@@ -281,6 +285,15 @@ for r in E['roads']:
 HW_LOCAL, HW_ART = 7.5, 15.0
 
 # ------------------------------------------------------------------ the set-piece tools
+def frame(outer, inner, kind, note=None):
+    """Ground over the rectangle `outer` less the rectangle `inner` (four strips): the viewer draws all ground at one height,
+    so ground pieces must not overlap."""
+    o = bbox(outer); i = bbox(inner)
+    for q in ((o[0], o[1], o[2], i[1]), (o[0], i[3], o[2], o[3]), (o[0], i[1], i[0], i[3]), (i[2], i[1], o[2], i[3])):
+        if q[2] - q[0] > 0.5 and q[3] - q[1] > 0.5:
+            g = {'kind': kind, 'poly': [pt(p) for p in rect(*q)]}
+            if note: g['note'] = note
+            GROUND.append(g)
 def lamps_along(a, b, step=36.0, off=(0, 0), rot=0.0):
     L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(1, int(L // step))
     for k in range(n + 1):
@@ -337,10 +350,10 @@ def site(P, face, spec, name, use, sb=None, why=None, parking=True, lateral=0.0,
     """A pad: the building in rectangle P facing `face` ('N','S','E','W'), set back sb from that edge (None: at the back
     of the pad, its car park in front), its car park with planted islands in front. Returns the lot or None."""
     P = [list(p) for p in P]
-    if not clear_ground(P, 0.4, districts or MINE): return None
-    if occupied(P): return None
+    if not clear_ground(P, 0.4, districts or MINE): WHY_MISS[0] = 'ground (road, water or district)'; return None
+    if occupied(P): WHY_MISS[0] = 'occupied'; return None
     if claim_kit: claim(P)
-    elif kit_hit(P): return None
+    elif kit_hit(P): WHY_MISS[0] = 'kit lot'; return None
     nf = NF[face]; fmid = edge_mid(P, face)
     b = bbox(P); depth = (b[3] - b[1]) if face in ('N', 'S') else (b[2] - b[0]); wide = (b[2] - b[0]) if face in ('N', 'S') else (b[3] - b[1])
     W, Dp = size_of(spec)
@@ -350,17 +363,24 @@ def site(P, face, spec, name, use, sb=None, why=None, parking=True, lateral=0.0,
         if s < 2: continue
         got = place(P, fmid, nf, spec, s, lateral)
         if got: s0 = s; break
-    if not got: return None
+    if not got: WHY_MISS[0] = 'does not fit (%.0f x %.0f in %.0f wide, %.0f deep)' % (W, Dp, wide, depth); return None
     at, rot, R4 = got
-    if any(road_near(q, 0.3) for q in samples(R4, 6)): return None
+    if any(road_near(q, 0.3) for q in samples(R4, 6)): WHY_MISS[0] = 'building on a road'; return None
     o = add_lot(P, use, spec, at, rot, name=name, styleOverride=why, note=note, extra=extra)
     u = (math.cos(rot), -math.sin(rot))
+    Kbb = None
     if parking and s0 > 14:
-        # the car park between the building's front and the pad's front edge
-        lo = -wide / 2 + 2; hi = wide / 2 - 2
-        A = add(fmid, mul(u, lo)); B = add(fmid, mul(u, hi)); inner = mul(nf, -(s0 - 3)); outer = mul(nf, -1.5)
+        # the car park in front of the building: its frontage plus 30 m each side, at most 70 m deep from the building
+        cx = lateral; half = min(wide / 2 - 2, W / 2 + 30)
+        lo = max(-wide / 2 + 2, cx - half); hi = min(wide / 2 - 2, cx + half)
+        A = add(fmid, mul(u, lo)); B = add(fmid, mul(u, hi)); inner = mul(nf, -(s0 - 3)); outer = mul(nf, -max(1.5, s0 - 73))
         K = [add(A, outer), add(B, outer), add(B, inner), add(A, inner)]
-        carpark([list(q) for q in K], face, o['id'])
+        carpark([list(q) for q in K], face, o['id']); Kbb = bbox(K)
+    # the pad's lawn, round its car park (never under it: the two would fight in depth)
+    if Kbb is None: lawns = [b]
+    else: lawns = [(b[0], b[1], b[2], Kbb[1]), (b[0], Kbb[3], b[2], b[3]), (b[0], Kbb[1], Kbb[0], Kbb[3]), (Kbb[2], Kbb[1], b[2], Kbb[3])]
+    for q in lawns:
+        if q[2] - q[0] > 1.0 and q[3] - q[1] > 1.0: GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in rect(*q)], 'note': 'the pad\'s lawn, verges and swales'})
     if back_parking:
         bk = bbox(R4)
         if face in ('N', 'S'):
@@ -375,10 +395,20 @@ def site(P, face, spec, name, use, sb=None, why=None, parking=True, lateral=0.0,
         bk = bbox(R4)
         Q = {'N': rect(b[0] + 1, bk[3] + 2, b[2] - 1, b[3] - 1), 'S': rect(b[0] + 1, b[1] + 1, b[2] - 1, bk[1] - 2),
              'W': rect(bk[2] + 2, b[1] + 1, b[2] - 1, b[3] - 1), 'E': rect(b[0] + 1, b[1] + 1, bk[0] - 2, b[3] - 1)}[face]
-        GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in Q], 'note': 'the service yard\'s lawn and its buffer planting'})
         qb = bbox(Q); rr = rng(hstr(o['id']))
         for k in range(min(8, int(abs(cs.area(Q)) / 1500))):
             PLANT.append({'kind': ['live-oak', 'sabal-palm', 'pine', 'shrub'][int(rr() * 4)], 'at': pt((qb[0] + 2 + rr() * (qb[2] - qb[0] - 4), qb[1] + 2 + rr() * (qb[3] - qb[1] - 4))), 'scale': round(0.9 + rr() * 0.4, 2)})
+    rb = rng(hstr(o['id']) ^ 0x5bd1)
+    sp = ['live-oak', 'sabal-palm', 'live-oak', 'pine', 'shrub']
+    for (ea, eb) in ((P[(i - 1) % 4], P[i]) for i in range(4)):
+        mid_e = ((ea[0] + eb[0]) / 2, (ea[1] + eb[1]) / 2)
+        if math.hypot(mid_e[0] - fmid[0], mid_e[1] - fmid[1]) < 1.0: continue          # not along the front
+        L = math.hypot(eb[0] - ea[0], eb[1] - ea[1]); n = int(L // 26)
+        for k in range(1, n):
+            q = (ea[0] + (eb[0] - ea[0]) * k / n, ea[1] + (eb[1] - ea[1]) * k / n)
+            q = (q[0] + (fmid[0] - q[0]) * 0.0, q[1])
+            if any(cs.inside_tol(list(q), R4, 3.0) for _ in (0,)): continue
+            PLANT.append({'kind': sp[int(rb() * len(sp))], 'at': pt((q[0] + (cs.centroid(P)[0] - q[0]) * 2.5 / max(1.0, abs(cs.centroid(P)[0] - q[0]) + abs(cs.centroid(P)[1] - q[1])) , q[1] + (cs.centroid(P)[1] - q[1]) * 2.5 / max(1.0, abs(cs.centroid(P)[0] - q[0]) + abs(cs.centroid(P)[1] - q[1])))), 'scale': round(0.9 + rb() * 0.4, 2)})
     if sign:
         FURN.append({'kind': 'sign', 'at': pt(add(add(fmid, mul(u, -wide / 2 + 4)), mul(nf, -1.0))), 'rot': round(rot, 4), 'note': 'the pylon sign (an anchor for the signs kit)'})
     if palms:
@@ -430,14 +460,17 @@ def S(P, face, kind, name, place_kind=None, seed0=None, sb=None, why=None, **kw)
     if 'use' in kw: use = kw['use']
     extra_kw = {k: kw[k] for k in ('parking', 'lateral', 'note', 'sign', 'districts', 'claim_kit', 'palms', 'back_parking') if k in kw}
     o = site(P, face, spec, name, use, sb=sb, why=why or w0, place_kind=place_kind, **extra_kw)
-    if o is None: MISSED.append((name, kind))
+    if o is None: MISSED.append((name, kind, WHY_MISS[0], [round(v) for v in bbox(P)]))
     return o
 MISSED = []
+WHY_MISS = ['']
 def row(x0, z0, x1, z1, axis, face, items, gap=6.0, **kw):
     """Pads in a row: along x (axis 'x') or along z, each item (length, kind, name[, place kind[, dict]]). Returns lots."""
     out = []; s = x0 if axis == 'x' else z0
     for it in items:
         L, kind, name = it[0], it[1], it[2]; pk = it[3] if len(it) > 3 else None; ex = dict(kw); ex.update(it[4] if len(it) > 4 else {})
+        L = min(L, (x1 if axis == 'x' else z1) - s)
+        if L < 30: break
         P = rect(s, z0, s + L, z1) if axis == 'x' else rect(x0, s, x1, s + L)
         if kind == 'park':
             if clear_ground(P, 0.4, MINE) and not occupied(P) and not kit_hit(P):
@@ -560,26 +593,28 @@ x0w, x1w = MALL[0] + RW + 0.6, 5323.0 - 0.6; x0e, x1e = 5337.0 + 0.6, MALL[2] - 
 zN0 = 415.0 + 0.6; zN1 = MALL[1] - 0.6
 S(rect(x0w, zN0, x1w - 100, 720.0), 'S', 'bigbox', 'Bayline Home Center', 'shop', w=18, d=13)
 row(x0w, 726.0, x1w - 100, zN1, 'x', 'S', [(100, 'junior', 'Seashore Garden Center', 'shop', {'w': 9, 'd': 6}), (100, 'outparcel', 'Ring Road Car Care', 'shop', {'use': 'shop'})], gap=6)
-row(x1w - 96, zN0, x1w, zN1, 'z', 'E', [(150, 'outparcel', 'Coastline Tire & Auto', 'shop', {'use': 'shop'}), (150, 'bank', 'Pelican State Savings', 'work'), (150, 'outparcel', 'Snook Shack Seafood', 'restaurant')], gap=4)
+row(x1w - 96, zN0, x1w, zN1, 'z', 'E', [(92, 'outparcel', 'Coastline Tire & Auto', 'shop', {'use': 'shop'}), (92, 'bank', 'Pelican State Savings', 'work'), (92, 'outparcel', 'Snook Shack Seafood', 'restaurant'), (92, 'outparcel', 'Shell Point Pizza', 'restaurant'), (92, 'outparcel', 'Sabal Family Dental', 'shop', {'use': 'shop'})], gap=4)
 S(rect(x0e + 96, zN0, x1e, 720.0), 'S', 'bigbox', 'Sun Coast Wholesale Club', 'shop', w=20, d=13)
 row(x0e + 96, 726.0, x1e, zN1, 'x', 'S', [(80, 'outparcel', 'Wholesale Club Fuel Kiosk', None, {'use': 'petrol'}), (90, 'bank', 'Pelican State Savings, Ring Road', 'work')], gap=6)
-row(x0e, zN0, x0e + 92, zN1, 'z', 'W', [(150, 'outparcel', 'Mangrove Taco Co.', 'restaurant'), (150, 'outparcel', 'Kumquat Coffee Roasters', 'restaurant'), (150, 'outparcel', 'Pelican Pancake House', 'restaurant')], gap=4)
+row(x0e, zN0, x0e + 92, zN1, 'z', 'W', [(92, 'outparcel', 'Mangrove Taco Co.', 'restaurant'), (92, 'outparcel', 'Kumquat Coffee Roasters', 'restaurant'), (92, 'outparcel', 'Pelican Pancake House', 'restaurant'), (92, 'outparcel', 'Gulf Shrimp Shack', 'restaurant'), (92, 'outparcel', 'Pointe Urgent Care', 'civic', {'use': 'hospital'})], gap=4)
 # --- south of the ring (z 1530 .. 1985 less the Mill Road frontage): junior anchors facing the ring, outparcels on Mall Drive
 zS0 = MALL[3] + 0.6; zS1 = 1885.0 - 0.6
 row(x0w, zS0, x1w - 96, zS1, 'x', 'N', [(118, 'junior', 'Tidewater Sports', 'shop', {'w': 15, 'd': 9}), (98, 'junior', 'Seagrape Books & Music', 'shop', {'w': 12, 'd': 8})], gap=4, sb=110.0)
-row(x1w - 92, zS0, x1w, zS1, 'z', 'E', [(110, 'outparcel', 'Gator Grill', 'restaurant'), (110, 'outparcel', 'Sunbelt Steakhouse', 'restaurant'), (110, 'bank', 'Mangrove Coast Credit Union', 'work')], gap=4)
-row(x0e, zS0, x0e + 92, zS1, 'z', 'W', [(110, 'outparcel', 'Island Smoothie Bar', 'restaurant'), (110, 'outparcel', 'Brine & Barrel Oyster Bar', 'restaurant'), (110, 'outparcel', 'Coquina Brick Oven', 'restaurant')], gap=4)
+row(x1w - 92, zS0, x1w, zS1, 'z', 'E', [(84, 'outparcel', 'Gator Grill', 'restaurant'), (84, 'outparcel', 'Sunbelt Steakhouse', 'restaurant'), (84, 'bank', 'Mangrove Coast Credit Union', 'work'), (84, 'outparcel', 'Noodle Bowl Express', 'restaurant')], gap=4)
+row(x0e, zS0, x0e + 92, zS1, 'z', 'W', [(84, 'outparcel', 'Island Smoothie Bar', 'restaurant'), (84, 'outparcel', 'Brine & Barrel Oyster Bar', 'restaurant'), (84, 'outparcel', 'Coquina Brick Oven', 'restaurant'), (84, 'outparcel', 'Seabreeze Frozen Custard', 'restaurant')], gap=4)
 row(x0e + 96, zS0, x1e, zS1, 'x', 'N', [(84, 'junior', 'Harbor Home Goods', 'shop', {'w': 12, 'd': 8}), (84, 'junior', 'Pinewood Crafts', 'shop', {'w': 11, 'd': 7})], gap=4, sb=110.0)
 # --- east of the ring (x 5620 .. 6000): the cinema and the bowling centre on Center Parkway East, restaurants
 xE0 = MALL[2] + 0.6; xE1 = 5995.0
-row(xE0, zN0, xE1, 1880.0, 'z', 'W', [(190, 'cinema', 'Gulfview 16 Cinemas', 'shop'), (110, 'junior', 'Sawgrass Lanes', 'shop', {'w': 10, 'd': 9}), (110, 'outparcel', 'Bayou Barbecue', 'restaurant'),
-                                     (150, 'office', 'Expressway Center Professional Building', 'work', {'w': 9, 'd': 5, 'storeys': 3}), (120, 'junior', 'Sea Oats Fitness', 'shop', {'w': 9, 'd': 8}), (120, 'outparcel', 'Tamarind Tire & Lube', 'shop', {'use': 'shop'}),
-                                     (120, 'outparcel', 'Shell Island Seafood', 'restaurant'), (120, 'bank', 'Gulf Harbor Bank', 'work'), (200, 'lot', 'Overflow car park', None, {'note': 'the mall\'s overflow car park, full at Christmas'})], gap=4)
+row(xE0, zN0, xE1, 1880.0, 'z', 'W', [(190, 'cinema', 'Gulfview 16 Cinemas', 'shop'), (110, 'junior', 'Sawgrass Lanes', 'shop', {'w': 10, 'd': 9}), (84, 'outparcel', 'Bayou Barbecue', 'restaurant'), (84, 'outparcel', 'Ring Road Veterinary Clinic', 'shop', {'use': 'shop'}),
+                                     (130, 'office', 'Expressway Center Professional Building', 'work', {'w': 9, 'd': 5, 'storeys': 3}), (110, 'junior', 'Sea Oats Fitness', 'shop', {'w': 9, 'd': 8}), (84, 'outparcel', 'Tamarind Tire & Lube', 'shop', {'use': 'shop'}),
+                                     (84, 'outparcel', 'Shell Island Seafood', 'restaurant'), (84, 'bank', 'Gulf Harbor Bank', 'work'), (110, 'junior', 'Expressway Center Car Wash', 'shop', {'w': 7, 'd': 4}), (140, 'lot', 'Overflow car park', None, {'note': 'the mall\'s overflow car park, full at Christmas'}),
+                                     (120, 'office', 'Ring Road Medical Offices', 'work', {'w': 8, 'd': 4, 'storeys': 2})], gap=4)
 # --- west of the ring: hotels and an office tower facing Center Parkway West, the expressway behind them
 xW1 = MALL[0] - 0.6; xW0 = exp_clear_x(SAB_N, MILL_S, 1, 6.0) + 2
-row(xW0, zN0, xW1, 1880.0, 'z', 'E', [(150, 'hotel', 'Expressway Center Hotel', 'work'), (130, 'suites', 'Galleria Suites', 'work'), (160, 'office', 'Center Tower', 'work', {'w': 10, 'd': 5, 'storeys': 4}),
-                                     (150, 'hotel-med', 'Hotel Coquina', 'work'), (140, 'office', 'Sabal Professional Plaza', 'work', {'w': 9, 'd': 4, 'storeys': 2}), (150, 'suites', 'Mill Road Residence Suites', 'work'),
-                                     (150, 'outparcel', 'Waffle & Grits', 'restaurant')], gap=6)
+row(xW0, zN0, xW1, 1880.0, 'z', 'E', [(150, 'hotel', 'Expressway Center Hotel', 'work'), (120, 'suites', 'Galleria Suites', 'work'), (130, 'office', 'Center Tower', 'work', {'w': 10, 'd': 5, 'storeys': 4}),
+                                     (140, 'hotel-med', 'Hotel Coquina', 'work'), (110, 'office', 'Sabal Professional Plaza', 'work', {'w': 9, 'd': 4, 'storeys': 2}), (130, 'suites', 'Mill Road Residence Suites', 'work'),
+                                     (84, 'outparcel', 'Waffle & Grits', 'restaurant'), (90, 'office', 'Interchange Urgent Care', 'civic', {'w': 6, 'd': 4, 'storeys': 1, 'use': 'hospital'}), (100, 'junior', 'Galleria Auto Spa', 'shop', {'w': 7, 'd': 4}),
+                                     (130, 'hotel', 'Center Inn Express', 'work'), (150, 'hotel-med', 'Casa Galleria Inn', 'work')], gap=6)
 PLACES.append({'id': nid('P'), 'name': 'Expressway Center hotels', 'kind': 'work', 'at': [r2(xW1 - 4), 1000.0], 'facing': PI / 2})
 
 # --- EC1 (z -830 .. 185, between Palmetto Avenue's frontage and Sabal Road's): office parks, hotels, a church, a medical pavilion
@@ -595,7 +630,7 @@ drive_ns(5400.0, 5412.0, zA1, 300.0 - 15.6, 'Corporate Way (to Sabal Road)')
 # hotels at the Palmetto interchange; Palmetto Pointe office park round its lake; restaurants on Pointe Parkway
 row(xA0, zA0, 5170.0, -336.6, 'z', 'E', [(150, 'hotel', 'Palmetto Interchange Inn', 'work'), (130, 'hotel-med', 'La Palma Hotel', 'work'), (176, 'outparcel', 'Grouper & Grits', 'restaurant')], gap=6)
 LK = rect(5215.0, -700.0, 5360.0, -420.0)
-GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in rect(5185.0, -730.0, 5390.0, -390.0)], 'note': 'Palmetto Pointe\'s lake lawn'}); occupy(None, rect(5185.0, -730.0, 5390.0, -390.0))
+frame(rect(5185.0, -730.0, 5390.0, -390.0), LK, 'lawn', 'Palmetto Pointe\'s lake lawn'); occupy(None, rect(5185.0, -730.0, 5390.0, -390.0))
 GROUND.append({'kind': 'water', 'poly': [pt(p) for p in LK], 'note': 'Palmetto Pointe lake (stormwater retention)'})
 COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in LK + [LK[0]]], 'height': 0.3})
 FURN.append({'kind': 'fountain', 'at': [5287.5, -560.0], 'rot': 0.0, 'note': 'the lake\'s aerating fountain'})
@@ -607,7 +642,7 @@ row(5412.6, zA0, 5995.0, -336.6, 'x', 'W', [(300, 'church', 'Crossroads Communit
 # south of Pointe Parkway: hotels by the Sabal interchange; Sabal Pointe Corporate Center round its lake
 row(xA0, -323.4, 5170.0, zA1, 'z', 'E', [(170, 'suites', 'Sabal Interchange Suites', 'work'), (150, 'hotel', 'Pointe Hotel & Conference Center', 'work'), (160, 'gas', 'Pointe Parkway Fuel', None)], gap=6)
 LK2 = rect(5560.0, -230.0, 5800.0, 40.0)
-GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in rect(5520.0, -260.0, 5840.0, 70.0)], 'note': 'Sabal Pointe\'s lake lawn'}); occupy(None, rect(5520.0, -260.0, 5840.0, 70.0))
+frame(rect(5520.0, -260.0, 5840.0, 70.0), LK2, 'lawn', 'Sabal Pointe\'s lake lawn'); occupy(None, rect(5520.0, -260.0, 5840.0, 70.0))
 GROUND.append({'kind': 'water', 'poly': [pt(p) for p in LK2], 'note': 'Sabal Pointe lake (stormwater retention)'})
 COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in LK2 + [LK2[0]]], 'height': 0.3})
 FURN.append({'kind': 'fountain', 'at': [5680.0, -95.0], 'rot': 0.0, 'note': 'the lake\'s aerating fountain'})
@@ -625,7 +660,7 @@ def west_band(z0, z1, items, face='E', gap=6.0):
     return row(4503.0, z0, x1, z1, 'z', face, items, gap=gap)
 west_band(zA0, zA1, [(190, 'dealer', 'Palmetto Motor Company', 'shop'), (180, 'dealer', 'Bayshore Imports', 'shop'), (200, 'dealer', 'Gator Auto Plaza', 'shop'),
                      (200, 'dealer', 'Sun Coast Trucks', 'shop'), (200, 'dealer', 'Expressway Pre-Owned', 'shop')])
-west_band(415.6, 1884.4, [(180, 'gas', 'Sabal Interchange Fuel', None), (150, 'motel', 'Sabal Motor Inn', 'work'), (240, 'dealer', 'Gulfside RV Center', 'shop'),
+west_band(422.0, 1880.0, [(180, 'gas', 'Sabal Interchange Fuel', None), (150, 'motel', 'Sabal Motor Inn', 'work'), (240, 'dealer', 'Gulfside RV Center', 'shop'),
                           (200, 'dealer', 'Manatee Marine & Boats', 'shop'), (230, 'storage', 'Interchange Self Storage', 'work', {'w': 16}), (230, 'dealer', 'Tamarind Powersports', 'shop'), (170, 'outparcel', 'Cypress Diner', 'restaurant')])
 # --- EC3 (z 2115 .. 3000): hotels at the Mill Road interchange, a self-storage, a trampoline park, the academy, garden apartments
 z30 = 2115.6
@@ -637,24 +672,23 @@ row(5337.6, z30, 5995.0, 2549.4, 'x', 'S', [(260, 'storage', 'Southgate Self Sto
 row(xC0, 2562.6, 5322.4, 2995.0, 'x', 'N', [(240, 'school-modern', 'Expressway Christian Academy', 'civic', {'w': 15, 'd': 5}), (180, 'park', 'Academy playing field', None, {'note': 'the academy\'s ball field'})], gap=6)
 # the Reserve at Mill Road: garden apartment buildings round courts and a pool, east of Mall Drive
 RES = (5345.0, 2575.0, 5990.0, 2990.0)
-GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in rect(*RES)], 'note': 'the Reserve at Mill Road\'s courts'})
 k_res = 0
-for j, zz in enumerate((2580.0, 2700.0, 2820.0)):
+for j in range(6):
+    zz = 2578.0 + j * 68.0
     for i in range(6):
         x = RES[0] + 6 + i * 106
-        P = rect(x, zz, x + 100, zz + 112)
-        if i == 2 and j == 1:
-            o = add_lot(P, 'apartments', name='The Reserve at Mill Road pool and clubhouse', note='the complex\'s pool deck')
-            GROUND.append({'kind': 'pool', 'poly': [pt(p) for p in rect(x + 30, zz + 40, x + 70, zz + 62)], 'note': 'the pool'})
-            for k in range(6): PLANT.append({'kind': 'royal-palm', 'at': [r2(x + 26 + k * 10), r2(zz + 36)], 'scale': 1.0})
-            PLACES.append({'id': nid('P'), 'name': 'The Reserve at Mill Road', 'kind': 'home', 'at': [r2(x + 50), r2(zz + 30)], 'facing': 0.0})
+        P = rect(x, zz, x + 100, zz + 62)
+        if i == 2 and j in (2, 3):
+            if j == 2:
+                PP = rect(x, zz, x + 100, zz + 130)
+                o = add_lot(PP, 'apartments', name='The Reserve at Mill Road pool and clubhouse', note='the complex\'s pool deck and its lawn')
+                POOL = rect(x + 30, zz + 50, x + 70, zz + 76)
+                frame(PP, POOL, 'lawn', 'the pool deck\'s lawn'); GROUND.append({'kind': 'pool', 'poly': [pt(p) for p in POOL], 'note': 'the pool'})
+                for k in range(6): PLANT.append({'kind': 'royal-palm', 'at': [r2(x + 26 + k * 10), r2(zz + 44)], 'scale': 1.0})
+                PLACES.append({'id': nid('P'), 'name': 'The Reserve at Mill Road', 'kind': 'home', 'at': [r2(x + 50), r2(zz + 30)], 'facing': 0.0})
             continue
-        o = S(P, 'N' if j % 2 == 0 else 'S', 'garden', 'The Reserve at Mill Road, building %d' % (k_res + 1), seed0=hstr('res%d%d' % (i, j)), sb=50.0, sign=False, palms=('sabal-palm',), lateral=-18.0)
+        o = S(P, 'S' if j % 2 == 0 else 'N', 'garden', 'The Reserve at Mill Road, building %d' % (k_res + 1), seed0=hstr('res%d%d' % (i, j)), sb=24.0, sign=False, palms=('sabal-palm',), lateral=(-12.0 if (i + j) % 2 else 12.0))
         if o: k_res += 1
-        if o:
-            # its parking bay at the court's front
-            b = bbox(P); Q = rect(b[0] + 4, b[1] + 4, b[2] - 4, b[1] + 22) if j % 2 == 0 else rect(b[0] + 4, b[3] - 22, b[2] - 4, b[3] - 4)
-            PARKING.append({'id': nid('K'), 'kind': 'lot', 'poly': [pt(p) for p in Q], 'spaces': 28, 'entrance': pt(edge_mid(Q, 'N' if j % 2 == 0 else 'S')), 'lot': o['id']})
 west_band(z30, 2995.0, [(200, 'gas', 'Mill Road Travel Plaza', None), (200, 'motel', 'Expressway Motor Lodge', 'work'), (190, 'dealer', 'Sunbelt Boat & RV', 'shop'), (200, 'school-modern', 'Mill Road Montessori School', 'civic', {'w': 9, 'd': 5})])
 
 # ================================================================== 3. SOUTHGATE COMMONS (z 3000 .. 6500)
@@ -686,8 +720,8 @@ row(xP0, zP0, 4999.4, 4399.4, 'z', 'E', [(200, 'junior', 'Bargain Barn', 'shop',
 drive_ew(5012.6, 5653.4, 3960.0, 3972.0, 'the power centre\'s truck court', palms=None)
 drive_ew(5666.6, 5995.0, 3960.0, 3972.0, 'the power centre\'s truck court (east)', palms=None)
 PD = rect(5060.0, 3740.0, 5600.0, 3930.0)
-GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in rect(5020.0, zP0 + 2, 5645.0, 3955.0)], 'note': 'the power centre\'s berm and pond lawn'}); occupy(None, rect(5020.0, zP0 + 2, 5645.0, 3955.0))
 PDi = rect(5080.0, 3760.0, 5580.0, 3910.0)
+frame(rect(5020.0, zP0 + 2, 5645.0, 3955.0), PDi, 'lawn', 'the power centre\'s berm and pond lawn'); occupy(None, rect(5020.0, zP0 + 2, 5645.0, 3955.0))
 GROUND.append({'kind': 'water', 'poly': [pt(p) for p in PDi], 'note': 'Southgate Commons retention pond'})
 COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in PDi + [PDi[0]]], 'height': 0.3})
 for k in range(16): PLANT.append({'kind': ['cypress', 'sabal-palm', 'pine', 'live-oak'][k % 4], 'at': [r2(5040.0 + k * 37), r2(3742.0 if k % 2 else 3935.0)], 'scale': 1.1})
@@ -732,14 +766,14 @@ drive_ew(xS0, 5995.0, 5800.0, 5812.0, 'Lakeview Drive')
 row(xS0, 5186.0, 5322.4, 5799.4, 'z', 'E', [(180, 'medical', 'Southgate Medical Park North', 'civic'), (170, 'office', 'Southgate Medical Park South', 'work', {'storeys': 2, 'w': 10}), (230, 'office-med', 'Coquina Surgical Center', 'civic')], gap=6)
 row(5337.6, 5186.0, 5995.0, 5799.4, 'x', 'S', [(300, 'church', 'Sawgrass Community Church', 'civic', {'w': 16, 'd': 10}), (330, 'school-modern', 'Southgate Charter School', 'civic', {'w': 14, 'd': 5})], gap=6)
 SL = rect(5420.0, 5900.0, 5900.0, 6380.0)
-GROUND.append({'kind': 'park', 'poly': [pt(p) for p in rect(5350.0, 5830.0, 5990.0, 6490.0)], 'note': 'Southgate Lake park: a walking loop round the lake'})
-occupy(None, rect(5350.0, 5830.0, 5990.0, 6490.0))
+OUTR = rect(5350.0, 5830.0, 5990.0, 6490.0); LOOP = rect(5395.0, 5875.0, 5925.0, 6405.0)
+LOOPO = rect(5393.5, 5873.5, 5926.5, 6406.5); LOOPI = rect(5396.5, 5876.5, 5923.5, 6403.5)
+occupy(None, OUTR)
+frame(OUTR, LOOPO, 'park', 'Southgate Lake park: a walking loop round the lake')
+frame(LOOPO, LOOPI, 'sand', 'the lake loop path')
+frame(LOOPI, SL, 'lawn', 'the lake\'s bank')
 GROUND.append({'kind': 'water', 'poly': [pt(p) for p in SL], 'note': 'Southgate Lake'})
 COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in SL + [SL[0]]], 'height': 0.3})
-LOOP = rect(5395.0, 5875.0, 5925.0, 6405.0)
-for a, b in zip(LOOP, LOOP[1:] + LOOP[:1]):
-    if a[1] == b[1]: GROUND.append({'kind': 'sand', 'poly': [pt(p) for p in rect(min(a[0], b[0]), a[1] - 1.5, max(a[0], b[0]), a[1] + 1.5)], 'note': 'the lake loop path'})
-    else: GROUND.append({'kind': 'sand', 'poly': [pt(p) for p in rect(a[0] - 1.5, min(a[1], b[1]), a[0] + 1.5, max(a[1], b[1]))], 'note': 'the lake loop path'})
 for k in range(40):
     a = 2 * PI * k / 40; q = (5660.0 + 255 * math.cos(a), 6140.0 + 255 * math.sin(a))
     q = (max(5360.0, min(5980.0, q[0])), max(5840.0, min(6480.0, q[1])))
@@ -765,7 +799,7 @@ def lake(x0, x1, z0, z1, name, district, rows='both'):
     claim(P)
     o = add_lot(P, 'other', name=name, note='A stormwater retention lake in place of the kit\'s lots (claimed: no driveway aprons); the houses round it back onto it.')
     b = bbox(P); inner = rect(b[0] + 6, b[1] + 8, b[2] - 6, b[3] - 8)
-    GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in P]}); GROUND.append({'kind': 'water', 'poly': [pt(p) for p in inner], 'note': name})
+    frame(P, inner, 'lawn', 'the lake\'s bank'); GROUND.append({'kind': 'water', 'poly': [pt(p) for p in inner], 'note': name})
     COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in inner + [inner[0]]], 'height': 0.3})
     rr = rng(hstr(name))
     for k in range(int((b[3] - b[1]) // 22)):
@@ -892,8 +926,8 @@ if P1 and P2:
         add_lot(P2, 'school', spec, got[0], got[1], name='Cypress Lakes Middle School', styleOverride=why)
         PLACES.append({'id': nid('P'), 'name': 'Cypress Lakes Middle School', 'kind': 'civic', 'at': pt(add(edge_mid(P2, 'W'), (-1.0, 0))), 'facing': PI / 2})
     add_lot(P1, 'school', name='Cypress Lakes Middle School fields', note='the ball field and the track')
-    GROUND.append({'kind': 'field', 'poly': [pt(p) for p in P1]})
-    b = bbox(P1); GROUND.append({'kind': 'track', 'poly': [pt(p) for p in rect(b[0] + 6, b[1] + 30, b[2] - 6, b[1] + 140)], 'note': 'running track'})
+    b = bbox(P1); TR = rect(b[0] + 6, b[1] + 30, b[2] - 6, b[1] + 140)
+    frame(P1, TR, 'field', 'the school\'s playing field'); GROUND.append({'kind': 'track', 'poly': [pt(p) for p in TR], 'note': 'running track'})
 
 # ================================================================== 5. EASTGATE: the plaza, schools, churches, the park round its pond
 EG = 'eastgate'
@@ -905,16 +939,16 @@ def corner(xa, xb, za, zb, items):
     if not clear_ground(P, 0.3) or occupied(P): return None
     claim(P)
     return P
-EGZ = sorted(round(r['line'][0][1]) for k, r in LOCAL.items() if k[0] == EG and abs(r['line'][0][1] - r['line'][-1][1]) < 1)
+EGZ = sorted((r['line'][0][1]) for k, r in LOCAL.items() if k[0] == EG and abs(r['line'][0][1] - r['line'][-1][1]) < 1)
 def between(z):
     """The block (z0, z1) between the kit's east-west streets that holds z, less the corridors."""
     lo = max([q for q in EGZ if q <= z], default=None); hi = min([q for q in EGZ if q > z], default=None)
-    return (lo + HW_LOCAL + 0.6 if lo is not None else None), (hi - HW_LOCAL - 0.6 if hi is not None else None)
+    return (lo + HW_LOCAL + 1.5 if lo is not None else None), (hi - HW_LOCAL - 1.5 if hi is not None else None)
 zsN = between(zs - 40)[0]; zsS = between(zs + 30)[1]
-cE = corner(rx(zs) + HW_ART + 0.6, 3520.0, zsN, zs - HW_ART - 0.6, None)
-cW = corner(3080.0, rx(zs) - HW_ART - 0.6, zsN, zs - HW_ART - 0.6, None)
-cSE = corner(rx(zs) + HW_ART + 0.6, 3450.0, zs + HW_ART + 0.6, zsS, None)
-cSW = corner(3150.0, rx(zs) - HW_ART - 0.6, zs + HW_ART + 0.6, zsS, None)
+cE = corner(rx(zs) + HW_ART + 1.5, 3520.0, zsN, zs - HW_ART - 1.5, None)
+cW = corner(3080.0, rx(zs) - HW_ART - 1.5, zsN, zs - HW_ART - 1.5, None)
+cSE = corner(rx(zs) + HW_ART + 1.5, 3450.0, zs + HW_ART + 1.5, zsS, None)
+cSW = corner(3150.0, rx(zs) - HW_ART - 1.5, zs + HW_ART + 1.5, zsS, None)
 for P, items in ((cE, [(150, 'plaza', 'Eastgate Plaza', 'shop', {'w': 14, 'd': 5, 'top': 'mansard'}), (60, 'gas', 'Eastgate Fuel', None)]),
                  (cW, [(70, 'outparcel', 'Eastgate Pharmacy', 'shop', {'use': 'shop'}), (130, 'plaza', 'Sabal Square', 'shop', {'w': 11, 'd': 4, 'top': 'parapet'})]),
                  (cSE, [(70, 'gas', 'Ranch Road Service', None), (60, 'outparcel', 'The Eastgate Diner', 'restaurant')]),
@@ -930,7 +964,7 @@ for P, items in ((cE, [(150, 'plaza', 'Eastgate Plaza', 'shop', {'w': 14, 'd': 5
     PLACES.append({'id': nid('P'), 'name': 'Eastgate Plaza' if P is cE else 'Ranch Road and Sabal Road', 'kind': 'shop', 'at': [r2(b[0] + 30), r2(b[3] + 1 if face == 'S' else b[1] - 1)], 'facing': 0.0}) if P is cE else None
 # Eastgate Elementary: a block by Ranch Road (Laurel Court to Hickory Lane), its field beside it
 z0e, z1e = between(430.0)
-P = corner(rx(430) + HW_ART + 0.6, 3700.0 - HW_LOCAL - 0.6, z0e, z1e, None)
+P = corner(rx(430) + HW_ART + 1.5, 3700.0 - HW_LOCAL - 1.5, z0e, z1e, None)
 if P:
     b = bbox(P)
     S(rect(b[0], b[1], b[0] + 110, b[3]), 'W', 'school', 'Eastgate Elementary School', 'civic', why='A 1957 public school in the civic style (made for fl-civic) in a house zone.', w=10, d=4, sb=8.0, parking=False)
@@ -938,20 +972,21 @@ if P:
     GROUND.append({'kind': 'field', 'poly': [pt(p) for p in rect(b[0] + 114, b[1], b[2], b[3])]})
 # churches on Ranch Road and Palmetto Avenue
 z0c, z1c = between(-450.0)
-P = corner(rx(-450) - HW_ART - 0.6 - 110, rx(-450) - HW_ART - 0.6, z0c, z1c, None)
+P = corner(rx(-450) - HW_ART - 1.5 - 110, rx(-450) - HW_ART - 1.5, z0c, z1c, None)
 if P: S(P, 'E', 'church-med', 'St. Jude\'s Catholic Church', 'civic', why='A 1960 Mission-revival parish church on Ranch Road (medrev: made for civic, resort and waterfront) in a house zone.', sb=6.0)
 zp = z_at('palmetto-avenue', 3900.0)
-z0m = zp + HW_ART + 0.6; z1m = between(zp + 60)[1]
+z0m = zp + HW_ART + 1.5; z1m = between(zp + 60)[1]
 P = corner(3880.0, 4020.0, z0m, z1m, None)
 if P: S(P, 'N', 'church', 'Eastgate Methodist Church', 'civic', why=WHY_HOUSE_ZONE, w=8, d=6, sb=6.0)
 # Ranch Road and Palmetto Avenue: a petrol station and a little strip at the corner
 zp2 = z_at('palmetto-avenue', 3320.0)
-P = corner(rx(zp2) + HW_ART + 0.6, rx(zp2) + 160, zp2 + HW_ART + 0.6, between(zp2 + 60)[1], None)
+P = corner(rx(zp2) + HW_ART + 1.5, rx(zp2) + 160, zp2 + HW_ART + 1.5, between(zp2 + 60)[1], None)
 if P: row(bbox(P)[0], bbox(P)[1], bbox(P)[2], bbox(P)[3], 'x', 'N', [(60, 'gas', 'Palmetto Gas', None), (90, 'plaza', 'Palmetto Corners', 'shop', {'w': 9, 'd': 4})], gap=4, why=WHY_HOUSE_ZONE, sb=4.0)
 # Eastgate Park round its pond (the map's pond, x 3509..3699, z -362..-244): the lots round it are the park's
 PK = rect(3474.0, -394.0, 3722.0, -234.0)       # between Harbor Lane and Seaside Avenue
 claim(PK); occupy(None, PK)
-GROUND.append({'kind': 'park', 'poly': [pt(p) for p in PK], 'note': 'Eastgate Park round its pond: a ball field, a playground, a picnic shelter (ground only: the pond is the map\'s)'})
+_pond = next(w for w in D['water'] if w.get('id') == 'pond-13'); _pb = bbox(_pond['poly'])
+frame(PK, rect(_pb[0] - 2, _pb[1] - 2, _pb[2] + 2, _pb[3] + 2), 'park', 'Eastgate Park round its pond: a ball field, a playground, a picnic shelter (the pond is the map\'s)')
 for k in range(18):
     a = 2 * PI * k / 18; q = (3604.0 + 118 * math.cos(a), -303.0 + 92 * math.sin(a))
     PLANT.append({'kind': ['live-oak', 'sabal-palm', 'cypress'][k % 3], 'at': pt(q), 'scale': 1.1})
@@ -1254,4 +1289,6 @@ print('wrote', os.path.relpath(OUT, ROOT), '%.2f MB' % (os.path.getsize(OUT) / 1
 print('lots %d (built %d), rules %d, kit lots %d (dropped/claimed %d), ground %d (leftover fill %d), planting %d (preserve %d), furniture %d, places %d, parking %d, collision %d'
       % (len(LOTS), sum(1 for l in LOTS if l.get('building')), len(RULES), len(KLOTS), len(DROP), len(GROUND), n_fill, len(PLANT), n_tree, len(FURN), len(PLACES), len(PARKING), len(COLL)))
 print(dict(bp.most_common()))
-if MISSED: print('MISSED pads (%d):' % len(MISSED), MISSED)
+if MISSED:
+    print('MISSED pads (%d):' % len(MISSED))
+    for m in MISSED: print('  ', m)
