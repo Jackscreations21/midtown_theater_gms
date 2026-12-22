@@ -461,10 +461,10 @@ export function buildFar(type) {
   const wy = F.hc + W.y;
   const P = [W.x, wy, 0, W.x - half * sw, wy + half * 0.06, half, W.x - half * sw - W.tip, wy + half * 0.06, half, W.x - W.root, wy, 0, W.x - half * sw, wy + half * 0.06, -half, W.x - half * sw - W.tip, wy + half * 0.06, -half];
   wing.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); wing.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 5, 0, 5, 4, 0, 2, 1, 0, 3, 2, 0, 5, 3, 0, 4, 5]);
-  setUV(wing, 'wing'); g.push(wing.toNonIndexed());
+  setUV(wing, 'wing'); wing.computeVertexNormals(); g.push(wing.toNonIndexed());
   const fin = new THREE.BufferGeometry(), fx = A.fin.x, top = F.hc + F.ry;
   fin.setAttribute('position', new THREE.Float32BufferAttribute([fx, top, 0, fx - A.fin.h * Math.tan(A.fin.sweep * DEG), top + A.fin.h, 0, fx - A.fin.h * Math.tan(A.fin.sweep * DEG) - A.fin.tip, top + A.fin.h, 0, fx - A.fin.root, top, 0], 3));
-  fin.setIndex([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]); fin.setAttribute('uv', new THREE.Float32BufferAttribute([0.87, 0.2, 0.87, 0.8, 0.87, 0.8, 0.87, 0.2], 2)); g.push(fin.toNonIndexed());
+  fin.setIndex([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]); fin.setAttribute('uv', new THREE.Float32BufferAttribute([0.87, 0.2, 0.87, 0.8, 0.87, 0.8, 0.87, 0.2], 2)); fin.computeVertexNormals(); g.push(fin.toNonIndexed());
   const st = new THREE.BoxGeometry(A.stab.root, 0.15, A.stab.span); st.translate(A.stab.x - A.stab.root / 2, F.hc + A.stab.y, 0); setUV(st, 'wing'); g.push(st.toNonIndexed());
   return mergeGeometries(g);
 }
@@ -579,13 +579,14 @@ function paintSlot(ctx, emi, type, code, y0, W, H, reg) {
   // nose: radome grey, cockpit windows
   ctx.fillStyle = type === 'piston' ? L.top : '#c9ccd0'; ctx.fillRect(0, y0, ux(0.25), H);
   ctx.fillStyle = '#20262c';
-  const cw = type === 'piston' ? [0.9, 2.0] : type === 'biz' ? [1.2, 2.6] : [T.len * 0.045, T.len * 0.085];
+  // cockpit: the windscreen and two side panes each side, a slim band above the cabin window line
+  const ck0 = type === 'piston' ? 1.0 : type === 'biz' ? 1.3 : T.len * 0.055, ckL = type === 'piston' ? 1.2 : A0dia(type) * 0.62;
   for (const side of [0.25, 0.75]) {
-    const sgn = side < 0.5 ? 1 : -1, top = side - sgn * 0.15;
-    ctx.beginPath(); ctx.moveTo(ux(cw[0]), vy(side - sgn * 0.02)); ctx.lineTo(ux(cw[0] + 0.25), vy(top)); ctx.lineTo(ux(cw[1]), vy(top - sgn * 0.01)); ctx.lineTo(ux(cw[1] + 0.25), vy(side - sgn * 0.03)); ctx.closePath(); ctx.fill();
+    const sgn = side < 0.5 ? 1 : -1, lo = side - sgn * 0.062, hi = side - sgn * 0.102;
+    const panes = [[ck0, ck0 + ckL * 0.38], [ck0 + ckL * 0.42, ck0 + ckL * 0.75], [ck0 + ckL * 0.79, ck0 + ckL]];
+    for (const [a, b] of panes) { ctx.beginPath(); ctx.moveTo(ux(a), vy(lo)); ctx.lineTo(ux(a + 0.08), vy(hi)); ctx.lineTo(ux(b), vy(hi + sgn * 0.004)); ctx.lineTo(ux(b), vy(lo + sgn * 0.01)); ctx.closePath(); ctx.fill(); }
   }
-  // windscreen at the top front
-  ctx.beginPath(); ctx.moveTo(ux(cw[0] + 0.2), vy(0.12)); ctx.lineTo(ux(cw[0] + 0.5), vy(0.0)); ctx.lineTo(ux(cw[0] + 0.5), vy(1.0)); ctx.lineTo(ux(cw[0] + 0.2), vy(0.88)); ctx.closePath(); ctx.fill();
+  for (const [v0, v1] of [[0.015, 0.105], [0.895, 0.985]]) { ctx.beginPath(); ctx.moveTo(ux(ck0 - 0.25), vy(v0)); ctx.lineTo(ux(ck0 + ckL * 0.3), vy(v0)); ctx.lineTo(ux(ck0 + ckL * 0.3), vy(v1)); ctx.lineTo(ux(ck0 - 0.25), vy(v1)); ctx.closePath(); ctx.fill(); }
   // windows and doors (and on the emissive canvas, the windows glowing)
   const cargo = L.cargo;
   emi.save(); emi.beginPath(); emi.rect(0, y0, W, H); emi.clip();
@@ -610,8 +611,8 @@ function paintSlot(ctx, emi, type, code, y0, W, H, reg) {
     for (const side of [0.25, 0.75]) {
       const sgn = side < 0.5 ? 1 : -1, vv = side - sgn * 0.13;
       ctx.save(); ctx.translate(ux(T.len * (type === 'piston' ? 0.42 : 0.3)) , vy(vv));
-      // fuselage "up" is canvas down on both sides (see the header); starboard also runs right-to-left
-      if (side < 0.5) ctx.scale(-1, -1); else ctx.scale(1, -1);
+      // on the starboard side fuselage 'up' is canvas down and the text runs right-to-left (turned 180 deg); port reads as drawn
+      if (side < 0.5) ctx.scale(-1, -1);
       ctx.font = `${L.font || '600'} ${fs}px ${L.serif ? 'Georgia, serif' : '"Segoe UI", Arial, sans-serif'}`;
       ctx.fillStyle = L.titleCol; ctx.textAlign = side < 0.5 ? 'right' : 'left'; ctx.textBaseline = 'middle';
       if (L.spaced) ctx.letterSpacing = (fs * 0.3) + 'px';
@@ -622,7 +623,7 @@ function paintSlot(ctx, emi, type, code, y0, W, H, reg) {
   // registration near the tail
   for (const side of [0.25, 0.75]) {
     const sgn = side < 0.5 ? 1 : -1;
-    ctx.save(); ctx.translate(ux(T.len * 0.8), vy(side - sgn * 0.12)); if (side < 0.5) ctx.scale(-1, -1); else ctx.scale(1, -1);
+    ctx.save(); ctx.translate(ux(T.len * 0.8), vy(side - sgn * 0.12)); if (side < 0.5) ctx.scale(-1, -1);
     ctx.font = `600 ${H * 0.035}px "Segoe UI", Arial, sans-serif`; ctx.fillStyle = 'rgba(30,34,40,0.75)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(reg, 0, 0); ctx.restore();
   }
@@ -638,6 +639,7 @@ function paintSlot(ctx, emi, type, code, y0, W, H, reg) {
   ctx.globalAlpha = 1;
   ctx.restore();
 }
+function A0dia(type) { return TYPES[type].dia; }
 // the atlas of one type: SLOTS horizontal slots (FLEET[type][i] in slot i)
 export function makeAtlas(type) {
   const big = type === 'narrow' || type === 'wide' || type === 'regional';

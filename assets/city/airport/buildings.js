@@ -229,11 +229,12 @@ export function bridgeRotundas(M) {
 }
 export function bridgeParts() {
   const W = 2.9, H = 2.9;
-  const tunnel = (w, h) => {
-    const g = new THREE.BoxGeometry(1, h, w); g.translate(0.5, 0, 0);
-    const ribs = [];
-    for (let i = 0; i <= 4; i++) { const r = new THREE.BoxGeometry(0.02, h + 0.12, w + 0.12); r.translate(i / 4, 0, 0); ribs.push(r.toNonIndexed()); }
-    return mergeGeometries([g.toNonIndexed(), ...ribs]);
+  const tunnel = (w, h) => {        // a unit-length tunnel (scaled along x): a slightly rounded box, a window strip each side
+    const s = new THREE.Shape(), r = 0.35;
+    s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+    s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 3 }); g.rotateY(Math.PI / 2);
+    return g.toNonIndexed();
   };
   const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g.toNonIndexed(); };
   const wheel = (x, z) => { const g = new THREE.CylinderGeometry(0.5, 0.5, 0.4, 12); g.rotateX(Math.PI / 2); g.translate(x, -0.35, z); return g.toNonIndexed(); };

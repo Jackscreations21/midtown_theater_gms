@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tamarind International Airport: preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1217; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e8e4da; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #bar { position: fixed; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 7px 10px; background: rgba(14, 18, 24, 0.84); backdrop-filter: blur(4px); z-index: 5; }
+  #bar b { font-weight: 600; margin-right: 4px; }
+  #bar button, #bar select { background: #26303b; color: #eee; border: 1px solid #3b4856; border-radius: 6px; padding: 3px 8px; font: inherit; cursor: pointer; }
+  #bar button.on { background: #2a8c82; color: #fff; border-color: #48b3a8; }
+  #bar .sep { width: 1px; height: 22px; background: #3b4856; margin: 0 3px; }
+  #bar input[type=range] { width: 200px; }
+  #clock { font: 600 15px ui-monospace, Consolas, monospace; min-width: 92px; display: inline-block; }
+  #read { position: fixed; right: 10px; bottom: 10px; background: rgba(14, 18, 24, 0.84); padding: 8px 10px; border-radius: 8px; font: 12px/1.5 ui-monospace, Consolas, monospace; z-index: 5; white-space: pre; }
+  #board { position: fixed; left: 10px; top: 52px; width: 560px; max-height: calc(100vh - 120px); overflow: auto; background: rgba(8, 12, 18, 0.9); border: 1px solid #2c3a48; border-radius: 8px; z-index: 6; display: none; font: 12px/1.45 ui-monospace, Consolas, monospace; }
+  #board h3 { margin: 0; padding: 6px 10px; font: 600 13px system-ui; background: #10202c; color: #f2c12e; letter-spacing: 0.08em; }
+  #board table { width: 100%; border-collapse: collapse; } #board td { padding: 2px 8px; border-bottom: 1px solid #16222e; white-space: nowrap; }
+  #board td.st { color: #9fe0c8; } #board td.dl { color: #ffb86b; }
+  #checkOut { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); max-width: 94vw; max-height: 80vh; overflow: auto; background: rgba(12, 16, 22, 0.97); border: 1px solid #3b4856; border-radius: 8px; padding: 10px 14px; z-index: 9; display: none; }
+  #checkOut table { border-collapse: collapse; } #checkOut td { padding: 2px 8px; border-bottom: 1px solid #2a3440; vertical-align: top; }
+  .pass { color: #7fd18b; font-weight: 600; } .fail { color: #ff7b6b; font-weight: 600; }
+  #help { position: fixed; left: 10px; bottom: 10px; background: rgba(14, 18, 24, 0.84); padding: 6px 10px; border-radius: 8px; z-index: 5; color: #9aa4ae; font-size: 12px; max-width: 520px; }
+  #label { position: fixed; z-index: 4; pointer-events: none; background: rgba(10,14,20,0.75); padding: 2px 6px; border-radius: 4px; font-size: 11px; display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar">
+  <b>Tamarind International</b>
+  <button data-cam="orbit" class="on">Orbit</button><button data-cam="walk">Walk</button><button data-cam="tower">Tower cab</button><button data-cam="spotter">Spotter</button><button data-cam="follow">Follow</button>
+  <select id="ac" title="aircraft to follow"></select>
+  <select id="fv"><option value="chase">chase</option><option value="wing">wing</option><option value="cockpit">cockpit</option></select>
+  <span class="sep"></span>
+  <span id="clock">8:00 am</span><input id="time" type="range" min="0" max="1439" step="1" value="480">
+  <select id="speed"><option value="1">1x</option><option value="5">5x</option><option value="20" selected>20x</option><option value="60">60x</option><option value="300">300x</option><option value="0">paused</option></select>
+  <select id="wind"><option value="auto">wind: auto (sea breeze)</option><option value="14">wind from the south-east (14)</option><option value="32">wind from the north-west (32)</option></select>
+  <select id="light"><option value="auto">light: by the clock</option><option value="day">day</option><option value="night">night</option></select>
+  <span class="sep"></span>
+  <button id="boardBtn">Board</button><button id="checkBtn">Check</button><button id="soundBtn">Sound off</button>
+</div>
+<div id="board"></div>
+<div id="checkOut"></div>
+<div id="label"></div>
+<div id="read"></div>
+<div id="help">Orbit: drag to turn, right-drag to pan, wheel to zoom. Walk: W A S D, drag to look, Shift to run. Follow: pick an aircraft (moving ones first). Times are the airport's clock; the day is simulated from a seed and replayed.</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildAirport, clock12, nightFactor } from './assets/city/airport.js';
+import { toWorld, toField, ALPHA, Y, TYPES } from './assets/city/airport/layout.js';
+
+const Q = new URLSearchParams(location.search);
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, preserveDrawingBuffer: Q.has('shots') });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 60000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.fog = new THREE.Fog(0xb9cbd8, 4000, 30000);
+// the sky: a gradient dome (zenith, horizon, a glow round the sun), its colours set by the hour
+const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, glow: { value: new THREE.Color() } },
+  vertexShader: 'varying vec3 vd; void main(){ vd = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
+  fragmentShader: 'uniform vec3 zen; uniform vec3 hor; uniform vec3 glow; uniform vec3 sunDir; varying vec3 vd; void main(){ float h = max(vd.y, 0.0); vec3 c = mix(hor, zen, pow(h, 0.55)); float s = max(dot(vd, sunDir), 0.0); c += glow * (pow(s, 8.0) * 0.35 + pow(s, 900.0) * 3.0); if (vd.y < 0.0) c = hor * 0.92; gl_FragColor = vec4(c, 1.0); }' });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(45000, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
+const su = { sunPosition: { value: new THREE.Vector3() } };
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+Object.assign(sun.shadow.camera, { left: -500, right: 500, top: 500, bottom: -500, near: 10, far: 5000 });
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x6b7a52, 0.6); scene.add(hemi);
+const moon = new THREE.AmbientLight(0x3a4a70, 0); scene.add(moon);
+
+// the map: surroundings sketched (ground, water, roads)
+const map = await fetch('assets/city/city-map.json').then(r => r.json()).catch(() => null);
+{
+  const g = new THREE.PlaneGeometry(40000, 40000); g.rotateX(-Math.PI / 2);
+  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x6f8455, roughness: 1 })); ground.position.set(-100, 0.55, -3050); ground.receiveShadow = true; scene.add(ground);
+  if (map) {
+    const near = (p) => Math.abs(p[0] + 100) < 9000 && Math.abs(p[1] + 3050) < 9000;
+    const wm = new THREE.MeshStandardMaterial({ color: 0x2f6680, roughness: 0.15, metalness: 0.4 });
+    for (const w of map.water) if (w.poly && w.poly.some(near)) {
+      const sh = new THREE.Shape(w.poly.map(([x, z]) => new THREE.Vector2(x, -z))); const wg = new THREE.ShapeGeometry(sh); wg.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(wg, wm); m.position.y = 0.62; scene.add(m);
+    }
+    const rm = new THREE.MeshStandardMaterial({ color: 0x4a4c4f, roughness: 0.9 }), lm = new THREE.MeshBasicMaterial({ color: 0xd8c27a });
+    for (const r of map.roads) for (let i = 0; i + 1 < r.line.length; i++) {
+      const a = r.line[i], b = r.line[i + 1]; if (!near(a) && !near(b)) continue;
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), g2 = new THREE.BoxGeometry(L + r.width * 0.5, 0.1, r.width);
+      const m = new THREE.Mesh(g2, rm); m.position.set((a[0] + b[0]) / 2, 0.68, (a[1] + b[1]) / 2); m.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); m.receiveShadow = true; scene.add(m);
+      const c = new THREE.Mesh(new THREE.BoxGeometry(L, 0.02, 0.3), lm); c.position.copy(m.position); c.position.y = 0.74; c.rotation.y = m.rotation.y; scene.add(c);
+    }
+    // neighbouring districts as faint blocks of town (a sketch: low boxes in their zone colours)
+    const zc = { 'suburb-house': 0xc9b99a, 'suburb-apartment': 0xb9a98a, 'industrial': 0x9a9a92, 'fl-commercial-strip': 0xc7b28c };
+    let seed = 5; const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
+    const towns = []; for (const d of map.districts) if (zc[d.zone] && d.poly.some(near)) towns.push(d);
+    const im = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ roughness: 0.9 }), 6000); let n = 0; const M = new THREE.Matrix4(), C = new THREE.Color();
+    const inP = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    for (const d of towns) for (let k = 0; k < 1500 && n < 6000; k++) {
+      const xs = d.poly.map(p => p[0]), zs = d.poly.map(p => p[1]);
+      const p = [Math.min(...xs) + rr() * (Math.max(...xs) - Math.min(...xs)), Math.min(...zs) + rr() * (Math.max(...zs) - Math.min(...zs))];
+      if (!inP(p, d.poly) || !near(p) || (p[0] > -1100 && p[0] < 900 && p[1] > -4100 && p[1] < -2000)) continue;
+      const big = d.zone === 'industrial' || d.zone === 'fl-commercial-strip', w = big ? 30 + rr() * 40 : 12 + rr() * 8, h = big ? 8 + rr() * 6 : 5 + rr() * 4;
+      M.makeScale(w, h, w * (0.7 + rr() * 0.6)); M.setPosition(p[0], 0.6, p[1]); im.setMatrixAt(n, M); im.setColorAt(n, C.setHex(zc[d.zone]).offsetHSL(0, 0, (rr() - 0.5) * 0.1)); n++;
+    }
+    im.count = n; im.castShadow = true; im.receiveShadow = true; scene.add(im);
+  }
+}
+// the airport
+const seed = +(Q.get('seed') || 1);
+const ap = buildAirport(map, { seed, wind: Q.get('wind') ? +Q.get('wind') : 'auto' });
+scene.add(ap.group);
+const startMin = Q.get('t') ? (([h, m]) => +h * 60 + +m)(Q.get('t').split(':')) : 8 * 60;
+ap.setTime(startMin * 60);
+
+// ------------------------------------------------------------------------------------------------ cameras
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.maxDistance = 20000;
+const centre = toWorld(0, 200);
+camera.position.set(centre[0] + 1400, 900, centre[1] + 1500); controls.target.set(centre[0], 0, centre[1]);
+let camMode = 'orbit', follow = null, fview = 'chase';
+const keys = {}; addEventListener('keydown', e => keys[e.code] = true); addEventListener('keyup', e => keys[e.code] = false);
+let yaw = 0, pitch = 0, dragging = false, lx = 0, ly = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+addEventListener('pointerup', () => dragging = false);
+addEventListener('pointermove', e => { if (!dragging || camMode === 'orbit') return; yaw -= (e.clientX - lx) * 0.004; pitch = Math.max(-1.4, Math.min(1.4, pitch - (e.clientY - ly) * 0.004)); lx = e.clientX; ly = e.clientY; });
+function setCam(m) {
+  camMode = m; controls.enabled = m === 'orbit';
+  document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === m));
+  if (m === 'walk') { const p = toWorld(0, 680); camera.position.set(p[0], Y.pave + 1.7, p[1]); yaw = ALPHA + Math.PI / 2; pitch = 0.05; }
+  if (m === 'tower') { camera.position.copy(ap.towerCab()); yaw = ALPHA + Math.PI / 2 + 0.5; pitch = -0.12; }
+  if (m === 'spotter') { const p = toWorld(-1050, 120); camera.position.set(p[0], Y.pave + 1.7, p[1]); yaw = Math.atan2(-(toWorld(-2000, 0)[1] - p[1]), toWorld(-2000, 0)[0] - p[0]); pitch = 0.08; }
+}
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => setCam(b.dataset.cam));
+const acSel = document.getElementById('ac'), fvSel = document.getElementById('fv');
+fvSel.onchange = () => fview = fvSel.value;
+acSel.onchange = () => { follow = ap.ops().visits.find(v => v.id === acSel.value) || null; if (follow) setCam('follow'); };
+function refreshAircraftList() {
+  const t = ap.time, ops = ap.ops(), cur = acSel.value;
+  const P = {}, list = ops.visits.filter(v => t >= v.t0 && t <= v.t1);
+  const rows = list.map(v => { const w = ap.worldPose(v, t, P); const ph = w ? w.pose.phase : ''; return [v, ph === 'park' ? 2 : ph === 'air' ? 0 : 1]; }).sort((a, b) => a[1] - b[1]);
+  acSel.innerHTML = rows.map(([v, k]) => `<option value="${v.id}">${['flying', 'taxiing', 'parked'][k]}: ${v.depNo || v.arrNo || v.tail} ${TYPES[v.type].name}</option>`).join('');
+  if (rows.some(([v]) => v.id === cur)) acSel.value = cur;
+}
+const camTmp = new THREE.Vector3(), camTmp2 = new THREE.Vector3(), wpOut = {};
+function updateCamera(dt) {
+  if (camMode === 'orbit') { controls.update(); return; }
+  const dir = new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), -Math.cos(pitch) * Math.sin(yaw));
+  if (camMode === 'walk') {
+    const sp = (keys.ShiftLeft ? 12 : 3) * dt, f = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), r = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    if (keys.KeyW) camera.position.addScaledVector(f, sp); if (keys.KeyS) camera.position.addScaledVector(f, -sp);
+    if (keys.KeyD) camera.position.addScaledVector(r, sp); if (keys.KeyA) camera.position.addScaledVector(r, -sp);
+    camera.position.y = Y.pave + 1.7;
+  }
+  if (camMode === 'follow' && follow) {
+    const w = ap.worldPose(follow, ap.time, wpOut);
+    if (w) {
+      const M = w.matrix, T = TYPES[follow.type], fwd = new THREE.Vector3(1, 0, 0).transformDirection(M), up = new THREE.Vector3(0, 1, 0).transformDirection(M);
+      const at = new THREE.Vector3().setFromMatrixPosition(M);
+      if (fview === 'chase') { camTmp.copy(at).addScaledVector(fwd, -T.len * 1.6).add(camTmp2.set(0, T.len * 0.45 + 4, 0)); camera.position.lerp(camTmp, Math.min(1, dt * 4)); camera.up.set(0, 1, 0); camera.lookAt(camTmp2.copy(at).addScaledVector(fwd, T.len * 0.3).add(new THREE.Vector3(0, T.len * 0.1, 0))); return; }
+      if (fview === 'wing') { const loc = new THREE.Vector3(-T.len * 0.15, T.h * 0.55, -T.span * 0.62).applyMatrix4(M); camera.position.copy(loc); camera.up.copy(up); camera.lookAt(new THREE.Vector3(T.mainX * 0.6, T.h * 0.25, -T.span * 0.25).applyMatrix4(M)); return; }
+      const ck = new THREE.Vector3(T.mainX - (T.cls === 'piston' ? 1.6 : 2.6), (T.cls === 'piston' ? 1.6 : T.h * 0.36), -0.45).applyMatrix4(M); camera.position.copy(ck); camera.up.copy(up);
+      camera.lookAt(new THREE.Vector3(T.mainX + 60, T.h * 0.3 - 4, 0).applyMatrix4(M)); return;
+    }
+  }
+  camera.up.set(0, 1, 0);
+  camera.lookAt(camTmp.copy(camera.position).add(dir));
+}
+
+// ------------------------------------------------------------------------------------------------ sky, sun, night
+function setLook() {
+  const lightSel = document.getElementById('light').value;
+  ap.setNight(lightSel === 'day' ? 0 : lightSel === 'night' ? 1 : null);
+  const night = ap.nightFactor(), h = ap.time / 3600;
+  const elev = lightSel === 'night' ? -10 : lightSel === 'day' ? 40 : Math.max(-12, 55 * Math.sin(Math.PI * (h - 6.6) / 11.4));
+  const az = 110 + (h - 6.5) / 11.5 * 140;
+  const phi = THREE.MathUtils.degToRad(90 - elev), th = THREE.MathUtils.degToRad(az);
+  const sv = new THREE.Vector3().setFromSphericalCoords(1, phi, th); su.sunPosition.value.copy(sv);
+  const day = 1 - night, low = Math.max(0, 1 - Math.max(0, elev) / 18) * day;
+  sun.intensity = 3.4 * Math.max(0, Math.min(1, elev / 10)); hemi.intensity = 0.08 + 0.55 * day; moon.intensity = 0.35 * night;
+  sun.color.setHSL(0.08, 0.7, 0.62 + 0.3 * Math.min(1, elev / 30));
+  renderer.toneMappingExposure = 0.62 + 0.38 * day;
+  skyMat.uniforms.zen.value.setRGB(0.13 + 0.12 * day, 0.30 * day + 0.03, 0.62 * day + 0.08).multiplyScalar(1);
+  skyMat.uniforms.hor.value.setRGB(0.55 * day + 0.04 + 0.35 * low, 0.66 * day + 0.05 + 0.12 * low, 0.78 * day + 0.09 - 0.1 * low);
+  skyMat.uniforms.glow.value.setRGB(1, 0.75 + 0.2 * (1 - low), 0.5 + 0.4 * (1 - low)).multiplyScalar(day);
+  skyMat.uniforms.sunDir.value.copy(sv);
+  sky.position.copy(camera.position);
+  scene.fog.color.copy(skyMat.uniforms.hor.value);
+  scene.environmentIntensity = 0.25 + 0.75 * day;
+  // shadows follow the camera's focus
+  const focus = camMode === 'orbit' ? controls.target : camera.position;
+  sun.position.copy(focus).addScaledVector(sv, 2000); sun.target.position.copy(focus);
+  const span = Math.min(1600, Math.max(300, camera.position.distanceTo(focus) * 0.9));
+  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span }); sun.shadow.camera.updateProjectionMatrix();
+}
+
+// ------------------------------------------------------------------------------------------------ the board
+const board = document.getElementById('board');
+document.getElementById('boardBtn').onclick = () => { board.style.display = board.style.display === 'block' ? 'none' : 'block'; drawBoard(); };
+function drawBoard() {
+  if (board.style.display !== 'block') return;
+  const t = ap.time, rows = ap.timetable(t);
+  const dep = rows.filter(r => r.kind === 'departure' && (r.takeoff == null || t - r.takeoff < 1200) && r.sched > t - 3600 * 2).slice(0, 14);
+  const arr = rows.filter(r => r.kind === 'arrival' && (r.onBlock == null || t - r.onBlock < 1200) && r.sched > t - 3600 * 2).slice(0, 14);
+  const cls = (s) => /Delayed|go-around/.test(s) ? 'dl' : 'st';
+  board.innerHTML = `<h3>DEPARTURES  ${clock12(t)}</h3><table>${dep.map(r => `<tr><td>${r.schedText}</td><td>${r.flight}</td><td>${r.to}</td><td>Gate ${r.gate}</td><td class="${cls(r.status)}">${r.status}</td></tr>`).join('')}</table>
+  <h3>ARRIVALS</h3><table>${arr.map(r => `<tr><td>${r.schedText}</td><td>${r.flight}</td><td>${r.from}</td><td>Gate ${r.gate}</td><td class="${cls(r.status)}">${r.status}</td></tr>`).join('')}</table>`;
+}
+
+// ------------------------------------------------------------------------------------------------ controls
+const timeIn = document.getElementById('time'), clockEl = document.getElementById('clock'), speedSel = document.getElementById('speed');
+timeIn.oninput = () => { ap.setTime(+timeIn.value * 60); };
+document.getElementById('wind').onchange = (e) => { const v = e.target.value; ap.setWind(v === 'auto' ? 'auto' : +v); };
+document.getElementById('soundBtn').onclick = (e) => { const m = !ap.sound.muted; ap.sound.setMuted(m); e.target.textContent = m ? 'Sound off' : 'Sound on'; };
+document.getElementById('checkBtn').onclick = async () => { const out = document.getElementById('checkOut'); out.style.display = 'block'; out.textContent = 'Running the checks (three simulated days and the costs)...'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const res = await window.CITY_AIRPORT.check(); out.innerHTML = '<table>' + res.rows.map(r => `<tr><td class="${r[1] ? 'pass' : 'fail'}">${r[1] ? 'PASS' : 'FAIL'}</td><td>${r[0]}</td><td>${r[2]}</td></tr>`).join('') + '</table><p>click to close</p>'; out.onclick = () => out.style.display = 'none'; };
+
+// ------------------------------------------------------------------------------------------------ the loop (time off the frames' dt)
+const clock = new THREE.Clock();
+let frames = 0, fpsT = performance.now(), fps = 0, msAvg = 0, listT = 0, boardT = 0, paused = false;
+const readEl = document.getElementById('read');
+function frame() {
+  const dtReal = Math.min(0.1, clock.getDelta());
+  const speed = +speedSel.value;
+  ap.update(dtReal * speed, camera);
+  updateCamera(dtReal);
+  setLook();
+  renderer.render(scene, camera);
+  frames++; const now = performance.now();
+  if (now - fpsT >= 1000) { fps = frames * 1000 / (now - fpsT); msAvg = (now - fpsT) / frames; frames = 0; fpsT = now; }
+  if (now - listT > 3000) { listT = now; refreshAircraftList(); }
+  if (now - boardT > 1000) { boardT = now; drawBoard(); }
+  clockEl.textContent = clock12(ap.time); if (document.activeElement !== timeIn) timeIn.value = Math.floor(ap.time / 60);
+  const i = renderer.info.render, s = ap.stats;
+  readEl.textContent = `aircraft simulated ${s.simulated}${s.statistical ? ' (statistical: far away)' : ''}\ndrawn near ${s.drawn.near} mid ${s.drawn.mid} far ${s.drawn.far}\ntriangles ${(i.triangles / 1e6).toFixed(2)} M  draw calls ${i.calls}\nframe ${msAvg.toFixed(1)} ms (${fps.toFixed(0)} fps, counted frames)\nrunway config ${ap.config === 14 ? '14L/14R' : '32L/32R'}  day sim ${s.simMs.toFixed(0)} ms`;
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// ------------------------------------------------------------------------------------------------ the console API and the check
+async function measure(view) {           // render one view and read the triangle and draw counts
+  view(); ap.update(0, camera); setLook(); renderer.render(scene, camera);
+  return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls };
+}
+window.CITY_AIRPORT = {
+  ap, scene, camera, renderer, controls, THREE, toWorld, toField, setCam,
+  follow(id, view = 'chase') { follow = ap.ops().visits.find(v => v.id === id || v.depNo === id || v.arrNo === id); fview = view; fvSel.value = view; setCam('follow'); return !!follow; },
+  look(fs, fn, h, ts, tn, th = 0) { setCam('orbit'); const a = toWorld(fs, fn), b = toWorld(ts, tn); camera.position.set(a[0], h, a[1]); controls.target.set(b[0], th, b[1]); controls.update(); },
+  setSpeed(x) { speedSel.value = String(x); },
+  // orbit camera round an aircraft: dist (m), elevation and azimuth (radians, 0 = from ahead, + = from its right)
+  around(id, dist = 60, elev = 0.25, az = 0.8, at = null) {
+    const v = typeof id === 'object' ? id : ap.ops().visits.find(x => x.id === id || x.depNo === id || x.arrNo === id); if (!v) return false;
+    const w = ap.worldPose(v, at ?? ap.time, {}); if (!w) return false;
+    setCam('orbit'); const M = w.matrix, T = TYPES[v.type];
+    const c = new THREE.Vector3(T.mainX - T.len / 2, T.h * 0.35, 0).applyMatrix4(M);
+    const off = new THREE.Vector3(Math.cos(az) * Math.cos(elev), Math.sin(elev), Math.sin(az) * Math.cos(elev)).multiplyScalar(dist);
+    const dirM = new THREE.Matrix4().extractRotation(M); off.applyMatrix4(dirM); off.y = Math.abs(off.y);
+    controls.target.copy(c); camera.position.copy(c).add(off); controls.update(); return v.id;
+  },
+  present(kind) { const t = ap.time, out = []; for (const v of ap.ops().visits) { const w = ap.worldPose(v, t, {}); if (w && (!kind || w.pose.phase === kind)) out.push([v.id, v.type, v.depNo || v.arrNo || v.tail, w.pose.phase, v.stand]); } return out; },
+  async check() {
+    const res = ap.check({ seeds: [1, 2, 3], step: 2 });
+    const keep = [camera.position.clone(), controls.target.clone()];
+    const over = await measure(() => window.CITY_AIRPORT.look(1500, 1600, 1400, 0, 200));
+    const apron = await measure(() => window.CITY_AIRPORT.look(150, 260, 60, 0, 420, 5));
+    camera.position.copy(keep[0]); controls.target.copy(keep[1]);
+    res.rows.push(['budget: overview of the whole field', over.tris < 3.0e6 && over.calls < 450, `${(over.tris / 1e6).toFixed(2)} M triangles, ${over.calls} draw calls (budget 3.0 M, 450)`]);
+    res.rows.push(['budget: the busy apron close up', apron.tris < 3.5e6 && apron.calls < 450, `${(apron.tris / 1e6).toFixed(2)} M triangles, ${apron.calls} draw calls (budget 3.5 M, 450)`]);
+    const texts = [...document.querySelectorAll('#bar, #board, #read')].map(e => e.textContent).join(' ');
+    const mil = /\b([01]?\d|2[0-3]):[0-5]\d\b(?! ?(am|pm))/.test(texts.replace(/\d+\.\d+ ?ms/g, ''));
+    res.rows.push(['12-hour times only on the page', !mil, mil ? 'found a 24-hour time' : 'all am/pm']);
+    res.pass = res.rows.every(r => r[1]);
+    console.table(res.rows.map(r => ({ pass: r[1] ? 'PASS' : 'FAIL', check: r[0], detail: r[2] })));
+    return res;
+  },
+};
+setCam(Q.get('view') || 'orbit');
+frame();
+</script>
+</body>
+</html>

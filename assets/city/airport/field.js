@@ -25,14 +25,14 @@ class Flat {
   strip(a, b, w, y, col) {
     const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 1e-6) return;
     const nx = -dz / L * w / 2, nz = dx / L * w / 2;
-    this.quad([a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz], y, col);
+    this.quad([a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz], y, col);
   }
   // a ribbon along a polyline [[s, n], ...] with half widths (left, right)
   ribbon(pts, wl, wr, y, col) {
     for (let i = 0; i + 1 < pts.length; i++) {
       const a = pts[i], b = pts[i + 1];
       const na = normAt(pts, i), nb = normAt(pts, i + 1);
-      this.quad([a[0] + na[0] * wl, a[1] + na[1] * wl], [b[0] + nb[0] * wl, b[1] + nb[1] * wl], [b[0] - nb[0] * wr, b[1] - nb[1] * wr], [a[0] - na[0] * wr, a[1] - na[1] * wr], y, col);
+      this.quad([a[0] - na[0] * wr, a[1] - na[1] * wr], [b[0] - nb[0] * wr, b[1] - nb[1] * wr], [b[0] + nb[0] * wl, b[1] + nb[1] * wl], [a[0] + na[0] * wl, a[1] + na[1] * wl], y, col);
     }
   }
   geo() {
@@ -88,7 +88,7 @@ export function buildField(opts = {}) {
   const P = pavement();
   const base = opts.base || '';
   const asphalt = loadTex(base + 'assets/city/streets/asphalt_02.jpg');
-  const concrete = loadTex(base + 'assets/city/streets/concrete_pavement.jpg');
+  const concrete = loadTex(base + 'assets/city/landmarks-tex/concrete_color.jpg');
   const grass = loadTex(base + 'assets/city/streets/leafy_grass.jpg');
   const mats = {
     runway: new THREE.MeshStandardMaterial({ map: asphalt, color: 0x6d6d6b, roughness: 0.92, bumpMap: grooveTex(), bumpScale: 0.6 }),
@@ -96,8 +96,8 @@ export function buildField(opts = {}) {
     shoulder: new THREE.MeshStandardMaterial({ map: asphalt, color: 0xa8a49a, roughness: 0.95 }),
     apron: new THREE.MeshStandardMaterial({ map: concrete, color: 0xc9c5bb, roughness: 0.85 }),
     grass: new THREE.MeshStandardMaterial({ map: grass, color: 0x9bb07a, roughness: 1 }),
-    paint: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    rubber: new THREE.MeshBasicMaterial({ map: rubberTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    paint: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    rubber: new THREE.MeshBasicMaterial({ map: rubberTex(), transparent: true, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
   };
   asphalt.repeat.set(1, 1);
   const out = { group, mats, lights: null, windsocks: [], tris: 0, draws: 0, signs: null };
@@ -224,7 +224,7 @@ export function buildField(opts = {}) {
   }
   {
     const pm = new THREE.Mesh(paint.geo(), mats.paint); pm.name = 'paint'; pm.receiveShadow = true; group.add(pm);
-    const gm = new THREE.Mesh(gly.geo(), new THREE.MeshStandardMaterial({ map: glyph.tex, vertexColors: true, transparent: true, alphaTest: 0.35, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    const gm = new THREE.Mesh(gly.geo(), new THREE.MeshStandardMaterial({ map: glyph.tex, vertexColors: true, side: THREE.DoubleSide, transparent: true, alphaTest: 0.35, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
     gm.name = 'glyphs'; group.add(gm);
   }
   // --- signs, lights, windsocks, fence, ILS, approach structures
