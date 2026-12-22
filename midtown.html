@@ -43361,8 +43361,9 @@ function loLanes(dir, look) {
   const crewD = pool('deck'), crewF = pool('fly'), RAIL = [[61.13, 8.0], [61.13, 9.6]];
   for (const [i, b] of crewF.entries()) { const p = C.wpath(C.G.deck, C.wgrid('deck', new Set()), b.at, RAIL[i]); b.free = walk(b, p, b.free, 'deck'); b.face = -Math.PI / 2; }
   const depth = it => { const h = it.home; if (!h || h.level !== 'deck') return 0; return Math.abs(h.z - 23.45) + (h.hamper !== undefined ? 0 : 0.0001 * h.x) - (h.on ? 0.00005 : 0); };   // (a case stacked on another: just after it in (out), just before it out (in))
-  // TWO DECK GANGS (deck 1-4, deck 5-8), each moving one piece at a time: a gang's next piece waits for its last to arrive
-  const GANG = [{ c: 0, crew: crewD.slice(0, 4) }, { c: 0, crew: crewD.slice(4, 8) }]; let gNow = GANG[0];
+  // THREE GANGS (deck 1-4, deck 5-8, house 1-4), each moving one piece at a time: a gang's next piece waits for its last to arrive
+  // (a third gang: the house crew, whose own work is before (in) or after (out) the set's — the house strikes over a clear stage)
+  const GANG = [{ c: 0, crew: crewD.slice(0, 4) }, { c: 0, crew: crewD.slice(4, 8) }, { c: 0, crew: pool('house').slice(0, 4) }]; let gNow = GANG[0];
   const pick = n => { gNow = GANG.reduce((a, b) => (b.c < a.c ? b : a)); return [...gNow.crew].sort((a, b) => a.free - b.free).slice(0, n); };
   const deckMove = (it, ready, notBefore, relax) => { const T = items(it.id), n = Math.min(4, it.crew || 2), crew = pick(n); notBefore = Math.max(notBefore || 0, gNow.c);
     const r = moveJob(it, T.end, { crew, travel: it.travel === 'fold' ? 'fold' : it.travel, prepA: out ? (it.travel === 'fold' ? LOUT.prep.fold : it.travel === 'push' ? (n >= 4 ? LOUT.prep.heavy : LOUT.prep.push) : LOUT.prep.carry) : LOUT.prep.set,
@@ -43492,7 +43493,8 @@ function loLanesMore(L) {
   const { C, P, man, out, seg, pool, walk, moveJob, standby, step, items } = L, S = vwStore.api, sp = S.spec, deck = VWS.deck;
   const stand = C.stand;
   // ---------------------------------------------------------------- THE HOUSE LANE
-  const crewH = pool('house'), house = man.items.filter(it => it.lane === 'house' && !it.split && P.items.has(it.id));
+  // (the house crew, joined by the deck crew once the stage is clear (out) / before the set goes in (in): six pairs, two aisles, one stair)
+  let crewH = pool('house'); const house = man.items.filter(it => it.lane === 'house' && !it.split && P.items.has(it.id));
   let curH = 0;
   const houseJob = (it, ready) => {
     const T = items(it.id), team = [...crewH].sort((a, b) => a.free - b.free).slice(0, Math.min(2, it.crew || 2)), n = team.length;
@@ -43541,7 +43543,7 @@ function loLanesMore(L) {
     return ts + Tr;
   };
   const laneHouseOut = (t0) => {
-    let tE = t0; step(t0, `The house dressing down: ${house.length} pieces by the side aisles and the stage stair`);
+    crewH = pool('house').concat(pool('deck')); let tE = t0; step(t0, `The house dressing down: ${house.length} pieces by the side aisles and the stage stair, the deck crew helping`);
     const order = house.slice().sort((a, b) => { const fa = items(a.id).cur.F.p, fb = items(b.id).cur.F.p; return (fb.y - fa.y) || (a.id < b.id ? -1 : 1); });
     for (const it of order) {
       const te = houseJob(it, t0); const T = items(it.id);
@@ -43554,7 +43556,7 @@ function loLanesMore(L) {
     return tE;
   };
   const laneHouseIn = (t0) => {
-    let tE = t0; step(t0, `The house dressing up again: ${house.length} pieces`);
+    crewH = pool('house').concat(pool('deck')); let tE = t0; step(t0, `The house dressing up again: ${house.length} pieces, the deck crew helping`);
     const order = house.slice().sort((a, b) => { const fa = items(a.id).end.F.p, fb = items(b.id).end.F.p; return (fa.y - fb.y) || (a.id < b.id ? -1 : 1); });
     for (const it of order) {
       const T = items(it.id), team = [...crewH].sort((a, b) => a.free - b.free).slice(0, Math.min(2, it.crew || 2));
@@ -43574,7 +43576,7 @@ function loLanesMore(L) {
     const T = items(ice.id), b = ice.box1, w = b.max.x - b.min.x, n = Math.max(1, Math.ceil(w / 2.3)), sw = w / n, z0 = b.min.z, z1 = b.max.z, r0 = 0.06, th = 0.011;
     const rFull = Math.sqrt(r0 * r0 + (z1 - z0) * th / Math.PI), v = 0.22, Troll = (z1 - z0) / v + 2;
     P.floor = { id: ice.id, n, x0: b.min.x, sw, z0, z1, y: b.min.y, r0, th, rFull, strips: [] };
-    const teams = [pool('deck').slice(0, 2), pool('deck').slice(2, 4)];
+    const teams = [pool('props').slice(0, 2), pool('props').slice(2, 4)];   // (the props crew: their lift work done (out) / not begun (in); the deck crew on the house)
     let tE = t0; const half = Math.ceil(n / 2);
     step(t0, out ? `The floor: the ice cover rolled up in ${n} strips` : `The floor: the ice cover unrolled, ${n} strips`);
     for (let k = 0; k < n; k++) {
@@ -43711,12 +43713,14 @@ function loPlan(dir, look) {
   if (out) {
     // the house crew strike the house first, by the stage stair while the lift stands at the seats; the deck gangs start on the set
     // at once; the props crew take the lift down once the house's last piece is up the stair
-    const tHouse = M.laneHouseOut(4);
-    const tp = L.propsOut(tHouse + 2); L.tP = tp;
+    // the props crew take the pit's things and the props down on the lift; the two deck gangs strike the set; then the house, the house
+    // crew and the deck crew together, over a clear stage (its ways clean), by the side aisles and the stage stair on the lift at the seats
+    const tp = L.propsOut(4); L.tP = tp;
     const tDeck = L.laneDeckOut(24);
     const tProps = L.propsLoads(tp + 2);
-    const tAll = Math.max(tDeck, tProps, tHouse, ...[...P.items.values()].map(T => T.te));
-    const tFloor = M.floorLane(tAll + 4);
+    const tHouse = M.laneHouseOut(Math.max(tDeck, tProps) + 2);
+    const tFl0 = M.floorLane(Math.max(tDeck, tProps, ...[...P.items.values()].filter(T => T.it.lane !== 'house').map(T => T.te)) + 4);   // (the props crew roll the floor up while the house comes down)
+    const tFloor = Math.max(tFl0, tHouse, ...[...P.items.values()].map(T => T.te));
     const tSweep = M.sweep(tFloor + 2);
     const tRest = M.restLane(tSweep + 2);
     const tG = M.ghostOut(tRest + 2);
@@ -43726,9 +43730,9 @@ function loPlan(dir, look) {
     const tFl = L.laneDeckIn(Math.max(24, tR + 2), true);
     step(Math.max(24, tR + 2), 'The flown pieces hung and flown out to their trims');
     const tFloor = M.floorLane(tFl + 4);
-    step(tFloor + 2, 'The set: wagons, platforms and the big pieces on');
-    const tDeck = L.laneDeckIn(tFloor + 2, false);
-    const tHouse = M.laneHouseIn(tFloor + 2);
+    const tHouse = M.laneHouseIn(tFloor + 2);   // (the house first, over the clear stage: the house crew and the deck crew)
+    step(tHouse + 2, 'The set: wagons, platforms and the big pieces on');
+    const tDeck = L.laneDeckIn(tHouse + 2, false);
     const tProps = loPropsIn(L, Math.max(tDeck, tHouse) + 4);
     tEnd = tProps;
     for (const it of splitPH) { const kids = it.split.map(k => items(k)).filter(Boolean), tm = Math.max(tEnd, ...kids.map(k => k.te)); L.mergeAt(it, tm + 0.5, loF0(it, 'a1')); }
