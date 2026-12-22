@@ -34595,17 +34595,26 @@ const OPENINGS = {
   t2: '2027-01-17',   // The Heist at Pemberton's in Theatre 2: Sunday 17 January 2027, its 19:00 evening the first (Jack, 2026-12-21: "make the heist open on january 17"; null here = opening to be announced)
   cm: null,           // Beetlejuice at Carol Morsani Hall: opening to be announced (Jack, 2026-12-21: "don't start shows for it yet") — THE FOURTH HOUSE: BEETLEJUICE
 };
+/* ---- THE DARK DATES (2026-12-22; Jack: "make it so the understudy doesnt have shows on new years eve"): single dates on which an
+   open house does not play — no matinee, no evening, nobody of its day, exactly as on a day before its opening (opDark answers
+   'off'); his Play and "Preview a show night" still run it for him. The date is the game clock's local date; the word is said in
+   the Skip to box ("Dark tonight · No show today (New Year's Eve)"). ?openings=0 turns these off with the opening dates. */
+const DARK_DATES = {
+  vw: { '2026-12-31': "New Year's Eve" },   // The Understudy: no performance on New Year's Eve
+};
+function opOffDay(h, t) { const m = DARK_DATES[h]; return (m && m[urcDate(hsMs(t))]) || null; }   // the word for a dark date of house h, or null
 const OPN = { off: /[?&]openings=0\b/.test(location.search) || (!SIDES_ON && !/[?&]openings=1\b/.test(location.search)), suspend: 0, manual: {}, key: 'midtown-preview',
   preview: (() => { try { return JSON.parse(sessionStorage.getItem('midtown-preview') || '{}') || {}; } catch (e) { return {}; } })() };
 const OPN_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], OPN_DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 function opOn(h) { return !OPN.off && !OPN.suspend && !OPN.preview[h] && Object.prototype.hasOwnProperty.call(OPENINGS, h); }
 // house h dark on the date of t (game-clock ms, a Date, an ISO time; nothing: now)? → its opening date, 'tba' (not announced), or null (it plays)
-function opDark(h, t) { if (h === 'vw' && loOn()) return 'struck'; if (!opOn(h)) return null;   /* THE LOAD-OUT: a struck stage (or one being struck or loaded in) is a dark house */ const d = OPENINGS[h]; if (!d) return 'tba'; return urcDate(hsMs(t)) < d ? d : null; }
+function opDark(h, t) { if (h === 'vw' && loOn()) return 'struck'; if (!opOn(h)) return null;   /* THE LOAD-OUT: a struck stage (or one being struck or loaded in) is a dark house */ const d = OPENINGS[h]; if (!d) return 'tba'; return urcDate(hsMs(t)) < d ? d : opOffDay(h, t) ? 'off' : null; }   /* THE DARK DATES: 'off' */
 function opFirst(h, t) { return opOn(h) && !!OPENINGS[h] && urcDate(hsMs(t)) === OPENINGS[h]; }   // the opening day: its evening only
 // the words: 'short' "Opens Fri 1 Jan" | 'long' "opens Friday 1 January" (not announced: "Opening to be announced")
 function opWords(h, form = 'short') {
   if (h === 'vw' && loOn()) return loWords(form);                  // THE LOAD-OUT
   const d = OPENINGS[h]; if (!d) return form === 'short' ? 'Opening to be announced' : 'opening to be announced';
+  { const off = urcDate(hsNowMs()) >= d && opOffDay(h, hsNowMs()); if (off) return form === 'short' ? `No show today (${off})` : `no show today (${off})`; }   // THE DARK DATES
   const x = new Date(d + 'T12:00'), day = OPN_DAY[x.getDay()], mon = OPN_MON[x.getMonth()];
   return form === 'short' ? `Opens ${day.slice(0, 3)} ${x.getDate()} ${mon.slice(0, 3)}` : `opens ${day} ${x.getDate()} ${mon}`;
 }
@@ -34624,7 +34633,7 @@ function opPreview(h, on) {
 function opSkipRows(h, g) {
   if (h === 'vw' && loOn()) return loSkipRows(g);                  // THE LOAD-OUT: its line and its own buttons
   g = g || `${HOUSES[h].short} · ${HOUSES[h].show}`;
-  if (OPN.preview[h] && !OPN.off && OPENINGS.hasOwnProperty(h) && (OPENINGS[h] === null || urcDate(hsNowMs()) < OPENINGS[h])) return [{ g, name: `Back to the dark house (${opWords(h)})`, m: NaN, act: () => opPreview(h, false) }];
+  if (OPN.preview[h] && !OPN.off && OPENINGS.hasOwnProperty(h) && (OPENINGS[h] === null || urcDate(hsNowMs()) < OPENINGS[h] || opOffDay(h, hsNowMs()))) return [{ g, name: `Back to the dark house (${opWords(h)})`, m: NaN, act: () => opPreview(h, false) }];
   if (!opDark(h)) return [];
   return [{ g, name: `Dark tonight · ${opWords(h)}`, m: NaN, note: true }, { g, name: 'Preview a show night', m: NaN, act: () => opPreview(h, true) }];
 }
@@ -34731,7 +34740,7 @@ function hsAt(h, t) {
   const ms = hsMs(t); if (!Number.isFinite(ms)) return null;
   const gm = urcMin(ms), dow = new Date(ms).getDay(), L = hsLine(h), W = hsWindows(h, dow, ms), dk = opDark(h, ms);
   const out = { house: h, show: H.show, day: HS_DAYS[dow], clock: urcClock(gm), gm: +gm.toFixed(4), perfs: W.map(w => urcClock(w.C)), phase: 'dark', part: null, perf: null, P: null, mb: null, am: null, item: null, T: null, left: null, next: null, loaded: !!L };
-  if (dk) { out.dark = true; out.opens = dk === 'tba' ? null : dk; out.why = opWords(h, 'long'); }   // THE OPENING NIGHTS: dark before its opening
+  if (dk) { out.dark = true; out.opens = dk === 'tba' || dk === 'off' ? null : dk; out.why = opWords(h, 'long'); }   // THE OPENING NIGHTS: dark before its opening
   if (!L) { out.why = h === 't2' ? (THEATRE2 ? 'its show file is not loaded' : NO_THEATRE2) : 'no timing table'; return out; }
   const C0 = W.findIndex(w => gm >= w.from && gm < w.out);
   if (C0 >= 0) {
