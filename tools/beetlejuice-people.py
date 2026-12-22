@@ -300,7 +300,7 @@ DOORS = {
 # the prompt desk), where they wait, seen from backstage and never from a seat. Each waiting spot is a SLOT held for the seconds a
 # body is seen there (12 s after an exit, 30 s before an entrance: the page's windows; the rest of a long wait in the dressing rooms).
 # (stage left is short: the prompt desk x -12.3 ... -10.5 against the wall, the pass door at -14, the attic parked from z 3.25)
-WING_SLOTS = {'SR': [(round(9.95 + 0.62 * i, 2), z) for z in (2.95, 3.38) for i in range(8)],
+WING_SLOTS = {'SR': [(round(10.5 + 0.6 * i, 2), z) for z in (2.95, 3.38) for i in range(8)],
               'SL': [(-9.95, 3.0), (-12.85, 2.95), (-10.0, 3.0 + 0.0)][:2]}
 WING_OCC = {k: [[] for _ in v] for k, v in WING_SLOTS.items()}
 SEEN_AFTER_EXIT, SEEN_BEFORE_ENTRY = 12.0, 30.0
@@ -413,8 +413,8 @@ def locate(T):
 # (found from the page's sight lines: MIDTOWN.carolMorsani.show.sight(probe)) goes there; every other door — and the wings — goes
 # through the door, along behind the set to its side and out through the legs to a waiting place in the wing (WING_SLOTS), where the
 # body is seen from backstage and goes on to the dressing rooms out of every seat's sight. Places in the scenery frame (no shift).
-OFF_HIDE = {('graveyard', 'gate'): [(2.4, 9.8), (-2.4, 9.8)], ('house', 'front door'): [(6.0, 8.9)], ('house', 'kitchen'): [(-6.0, 8.9)],
-            ('house', 'stair'): [(-6.0, 9.4)], ('exterior', 'front door'): [(0.0, 9.9)], ('attic', 'trapdoor'): [(-4.8, 6.4)]}
+# (the house's cutaway rooms and the attic hide nobody from every seat at every moment: their doors go to the wings)
+OFF_HIDE = {('graveyard', 'gate'): [(2.4, 9.8), (-2.4, 9.8)], ('exterior', 'front door'): [(0.0, 9.9)]}
 
 
 def way_off(who, item, door, t0, t1):

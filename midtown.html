@@ -39992,7 +39992,7 @@ function bjFixturesBuild() {
    in where the set's pieces travel and park; each is out (a leg flown to the pipe's top, a traveller tracked open to the walls)
    exactly while a piece's own meshes would meet it, plus the time it takes to get out of the way before and back after — worked
    out once from the set plot (bjMaskCompile: every second of the evening), so where a leg is at T is a pure function of T. */
-const BJ_MASK = { step: 1.0, leg: { pipe: 12.24, out: 25.0, lead: 5.5 }, border: { lead: 3.5, pipe: 16.87, fixed: 25.02 } };
+const BJ_MASK = { step: 1.0, leg: { pipe: 12.24, out: 25.0, lead: 5.5 }, border: { lead: 3.5 } };
 function bjOffOf(name, k) { const P = BJS.api.PIECES[name]; if (P.axis !== 'xz') return { [P.axis]: P.off * k }; const tot = Math.abs(P.off) + Math.abs(P.offZ), s = k * tot, zp = Math.min(s, Math.abs(P.offZ)); return { x: Math.sign(P.off) * Math.max(0, s - Math.abs(P.offZ)), z: Math.sign(P.offZ) * zp }; }
 // every piece's meshes' boxes (the hall's frame) with each at rest (k 0, the masking in) — cached
 function bjBase() {
@@ -40044,7 +40044,7 @@ function bjMaskApply(T, force) {
     if (it.kind === 'leg') api.maskLeg(it.i, it.side, u * (BJ_MASK.leg.out - BJ_MASK.leg.pipe));
     else api.maskBorder(it.i, u);
   }
-  if (force && F) for (const B of api.masking.borders) F.set(B.line, B.travel ? BJ_MASK.border.pipe : BJ_MASK.border.fixed);
+  if (force && F) for (const B of api.masking.borders) if (typeof B.line === 'number') F.set(B.line, B.top - 0.04);   // (each border's batten inside its top hem)
 }
 /* ---- THE LAZY LOAD */
 function bjLoad() {
@@ -40673,7 +40673,7 @@ const BJ_SIGHT_FIX = (() => { const P = [];
   for (const s of [-1, 1]) { for (const [x, z] of [[10.6, 2.3], [13.4, 2.3], [9.4, 16.05], [12.4, 16.05], [15.4, 16.05]]) P.push(['a running light', s * x, 0.5, z]);
     for (const z of [5.5, 12.5]) P.push(['a work light under the grid', s * 6, 21.8, z]);
     for (let z = 3; z <= 15; z += 2) for (const y of [0.4, 2.5, 6.0]) P.push(['the wing wall', s * 16.6, y, z]);
-    for (const z of [3.2, 6.25, 9.25, 12.5]) for (const x of [10.9, 12.0, 14.0]) P.push(['the wing floor', s * x, 0.15, z]); }
+    for (const z of [3.2, 6.25, 9.25, 12.5]) for (const x of [11.4, 12.5, 14.0]) P.push(['the wing floor', s * x, 0.15, z]); }
   return P; })();
 function bjSightSeats() {
   if (BJS.seats) return BJS.seats;
@@ -40708,15 +40708,16 @@ function bjSight(d, probe) {
     for (const B of api.masking.borders) if (!B.travel) for (const q of base['border' + B.line + 'L'].parts.concat(base['border' + B.line + 'R'].parts)) L.push(q);
     return L; };
   const rc = new THREE.Raycaster(); rc.layers.enableAll(); const Ow = new THREE.Vector3(), Tw = new THREE.Vector3();
-  let setMeshes = [];   // the set's meshes (every piece not struck: what plays and what is parked), for an exact test
-  const setOcc = () => { setMeshes = []; for (const n of Object.keys(api.PIECES)) { const g = api.pieces[n]; if (!g || !api.movers[n] || !api.movers[n].visible) continue; g.traverseVisible(o => { if (o.isMesh && !(o.material && (o.material.blending === THREE.AdditiveBlending || o.material.transparent || o.material.opacity < 0.5))) { o.userData.bjPiece = n; setMeshes.push(o); } }); } };
+  let setMeshes = [], setOthers = new Map();   // the set's meshes (every piece not struck: what plays and what is parked), for an exact test
+  const setOcc = () => { setMeshes = []; setOthers = new Map(); for (const n of Object.keys(api.PIECES)) { const g = api.pieces[n]; if (!g || !api.movers[n] || !api.movers[n].visible) continue; g.traverseVisible(o => { if (o.isMesh && !(o.material && (o.material.blending === THREE.AdditiveBlending || o.material.transparent || o.material.opacity < 0.5))) { o.userData.bjPiece = n; setMeshes.push(o); } }); } };
   const seenFrom = (t, boxes, own) => {   // t: a point in the hall's frame; the first seat that sees it, or null (own: the piece the point is on)
     for (const e of seats) { if (frameBlocks(e, t)) continue;
       const dist = e.distanceTo(t); ray.origin.copy(e); ray.direction.copy(t).sub(e).normalize(); let blocked = false;
       for (const q of boxes) { if (q.containsPoint(t)) continue; if (ray.intersectBox(q, hit) && hit.distanceTo(e) < dist - 0.05) { blocked = true; break; } }
       if (blocked) continue;
       Ow.copy(e).applyMatrix4(CMH.root.matrixWorld); Tw.copy(t).applyMatrix4(CMH.root.matrixWorld); const dw = Ow.distanceTo(Tw); rc.set(Ow, Tw.clone().sub(Ow).normalize()); rc.far = dw * (1 - 0.06 / Math.max(dist, 0.1));
-      const h = rc.intersectObjects(setMeshes, false); if (h.some(x => x.object.userData.bjPiece !== own)) continue;
+      let L = setMeshes; if (own) { L = setOthers.get(own); if (!L) setOthers.set(own, L = setMeshes.filter(o => o.userData.bjPiece !== own)); }
+      rc.firstHitOnly = true; if (rc.intersectObjects(L, false).length) continue;
       return e; }
     return null; };
   const set = T => { const S = bjStateAt(T); api.apply(S); for (const [n, on] of Object.entries(S.struck)) if (on && api.movers[n]) api.movers[n].visible = false; BJS.group.updateMatrixWorld(true); return S; };
@@ -40731,7 +40732,7 @@ function bjSight(d, probe) {
       const own = new Set(); api.pieces[n].traverse(o => own.add(o)); const pts = [];
       api.pieces[n].traverse(o => { if (!o.isMesh || !o.visible) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(mw.multiplyMatrices(inv, o.matrixWorld)), c = b.getCenter(new THREE.Vector3()), h = b.getSize(new THREE.Vector3()).multiplyScalar(0.4);
         pts.push(c); for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) pts.push(new THREE.Vector3(c.x + sx * h.x, c.y + sy * h.y, c.z + sz * h.z)); });
-      const step = Math.max(1, Math.floor(pts.length / 40)); for (let i = 0; i < pts.length; i += step) targets.push([`the parked ${n}`, pts[i], n]); }
+      const step = Math.max(1, Math.floor(pts.length / 24)); for (let i = 0; i < pts.length; i += step) targets.push([`the parked ${n}`, pts[i], n]); }
     for (const [what, x, y, z] of BJ_SIGHT_FIX) targets.push([what, new THREE.Vector3(x, y, z), null]);
     for (const L of api.masking.legs) for (const g of L.sides) if (g.position.y < 0.01) { const x = Math.sign(g.children[0].position.x) * 10.8; targets.push(['a leg\'s running light', new THREE.Vector3(x, 0.35, L.z + 0.06), o => o.parent === g]); }
     for (const ln of [3, 35, 39, 41]) for (const x of [-8, -4, 0, 4, 8]) targets.push([`the electric on line ${ln}`, new THREE.Vector3(x, BJ.trims.elec - 0.5, 2.75 + 0.25 * (ln - 1)), null]);

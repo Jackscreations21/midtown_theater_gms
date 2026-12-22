@@ -39,25 +39,26 @@ var PIECES = {   // axis, offset at k = 1 (m), the downstage face (z) it plays a
   hillR:       { axis: 'x', off: 6.1 },
   graves:      { axis: 'x', off: 9.5 },
   house:       { axis: 'z', off: 14.0, face: 3.6 },
-  exterior:    { axis: 'y', off: 16.9, face: 8.4 },
+  exterior:    { axis: 'y', off: 16.55, face: 8.4 },
   attic:       { axis: 'x', off: -17.53, face: 3.25 },
   closet:      { axis: 'x', off: 15.81, face: 3.6 },
   bedroom:     { axis: 'xz', off: 15.61, offZ: 5.25, face: 3.6 },
-  roof:        { axis: 'y', off: 16.9, face: 3.6 },
-  netherworld: { axis: 'y', off: 16.9, face: 6.7 },
+  roof:        { axis: 'y', off: 16.8, face: 3.6 },
+  netherworld: { axis: 'y', off: 16.55, face: 6.7 },
   usBlack:     { axis: 'y', off: 12.78 },
 };
 var STAGE = { opening: { x: [-9.15, 9.15], top: 12.2, z: 1.2 }, deck: { x: [-17.0, 17.0], z: [-2.2, 16.2] },
   portal: { w: 13.6, h: 9.2, z0: 0.55, z1: 1.1 }, lines: { sign: 2.75, showCurtain: 3.0, setFace: 3.6, sky: 13.75, backdrop: 14.25, usBlack: 15.5 },
   // THE WINGS' MASKING (2026-12-21, Jack: "add wings to the stage"): nine pairs of black legs, x 6.9 ... 10.9 each side (the
   // houses fill the picture to 6.8; the attic parks from -11.0, the closet and the bedroom now from 11.3), on line sets 1.25 m
-  // apart, each flown out by the page only while a piece passes through its place; two TRAVELLER borders (12.8 ... 16.85) over the flown sets'
+  // apart, each flown out by the page only while a piece passes through its place; two TRAVELLER borders (12.8 up to the stored set over each, 16.76 and 16.56) over the flown sets'
   // bands (tracked open to the walls while one flies) and two fixed borders upstage of them, under the flown sets stored out
-  // (16.9, as high as their lines go) and over the houses (12.76); a black RETURN each side from the show portal's leg back to the proscenium wall's upstage
-  // face, and a TORMENTOR just upstage of the iron's line: nothing of the wings downstage of the sets is seen from the side seats.
+  // (16.55 ... 16.8, as high as their lines go) and over the houses (12.76); a black RETURN each side from the show portal's leg back to the proscenium wall's upstage
+  // face, and a TORMENTOR just upstage of the iron's line: nothing of the wings downstage of the sets is seen from the side seats;
+  // and a flat border on two spot lines in the 13 cm between the stored roof and the stored Netherworld (the front row, the roof in).
   masking: { legs: [[5, 3.75], [10, 5.0], [15, 6.25], [20, 7.5], [27, 9.25], [31, 10.25], [36, 11.5], [40, 12.5], [44, 13.5]], legX: [6.9, 10.9], legH: 12.2,
-    borders: [[9, 4.75, true], [19, 7.25, true], [34, 11.0, false], [42, 13.0, false]], borderY: [12.8, 16.85, 25.0], borderHalf: 9.95, openX: 6.73,
-    returns: { x: 6.85, z: [1.1, 2.2], h: 12.6 }, torms: { x: [6.85, 9.6], z: [2.25, 2.7], h: 12.6 } },
+    borders: [[12, 5.5, true, 16.76], [19, 7.25, true, 16.56], [34, 11.0, false], [42, 13.0, false], ['S', 6.715, false, 25.0, true]], borderY: [12.8, 16.85, 25.0], borderHalf: 9.95, openX: 6.73,
+    returns: { x: 6.85, z: [1.15, 2.2], h: 12.15 }, torms: { x: [6.85, 9.6], z: [2.25, 2.7], h: 12.6 } },
   // the hall's line sets each flown piece rides (docs/carol-morsani-backstage.md: line n at z 2.75 + 0.25 (n - 1)); a flown set on
   // two in tandem; `pipe`: the pipe's height over the piece's own top at k 0 (its pick-up)
   flown: { sign: { lines: [1], pipe: 5.1 }, showCurtain: { lines: [2], pipe: 0.03 }, backdrop: { lines: [47], pipe: 0.02 }, sky: { lines: [45], pipe: 0.02 },
@@ -154,7 +155,7 @@ function build(THREE, opts) {
       masking.legs.push({ line: L[0], z: L[1], sides: sides });
     });
     M.borders.forEach(function (B) {
-      var h = (B[2] ? M.borderY[1] : M.borderY[2]) - M.borderY[0], geo = drape(M.borderHalf + 0.1, h, 6, 0.04), g = new THREE.Group(); g.name = 'bj: border, line ' + B[0];
+      var h = (B[3] || (B[2] ? M.borderY[1] : M.borderY[2])) - M.borderY[0], geo = drape(M.borderHalf + 0.1, h, 6, B[4] ? 0.004 : 0.04), g = new THREE.Group(); g.name = B[0] === 'S' ? 'bj: border on spot lines (between the roof and the Netherworld stored)' : 'bj: border, line ' + B[0];
       var halves = [-1, 1].map(function (s) { var hg = new THREE.Group(), m = new THREE.Mesh(geo, velour); m.position.set(s * (M.borderHalf / 2 - 0.05), M.borderY[0] + h / 2, B[1]); hg.add(m); g.add(hg); return hg; });
       group.add(g); masking.borders.push({ line: B[0], z: B[1], travel: B[2], group: g, halves: halves, top: M.borderY[0] + h });
     });

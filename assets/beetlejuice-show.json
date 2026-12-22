@@ -915,8 +915,8 @@
     52
    ]
   },
-  "flyOutBottom": 16.9,
-  "wings": "THE WINGS (2026-12-22, Jack: \"add wings to the stage\"): nine pairs of black legs x 6.9 ... 10.9 on lines 5, 10, 15, 20, 27, 31, 36, 40, 44 (flown out by the page only while a piece passes), traveller borders on lines 9 and 19 (12.8 ... 16.85, tracked open while a flown set flies), fixed borders on 34 and 42 (12.8 ... 25.0), a return each side from the show portal back to the proscenium wall and a tormentor just upstage of the iron; the flown sets stored out at 16.9 (over the travellers, as high as their lines go), the closet and the bedroom parked 2 m further into the side stage (from x 11.3), the graveyard inside the 13.6 m picture.",
+  "flyOutBottom": 16.55,
+  "wings": "THE WINGS (2026-12-21, Jack: \"add wings to the stage\"): nine pairs of black legs x 6.9 ... 10.9 on lines 5, 10, 15, 20, 27, 31, 36, 40, 44 (flown out by the page only while a piece passes), traveller borders on lines 12 and 19 (12.8 ... 16.76 and 16.56, tracked open while a flown set flies), fixed borders on 34 and 42 (12.8 ... 25.0), a return each side from the show portal back to the proscenium wall and a tormentor just upstage of the iron; the flown sets stored out at 16.55 ... 16.8 (over the travellers, as high as their lines go), the closet and the bedroom parked 2 m further into the side stage (from x 11.3), the graveyard inside the 13.6 m picture.",
   "needs": [
    {
     "what": "a REAR STAGE behind the back wall, for the house wagon (Jack's traffic plan: the house is the one set stored behind the backdrop, RULINGS CO/CP)",
@@ -1024,7 +1024,7 @@
   "exterior": {
    "how": "fly",
    "axis": "y",
-   "off": 16.9,
+   "off": 16.55,
    "speed": 1.8,
    "model": "models/house-exterior.glb",
    "face": 8.4
@@ -1057,7 +1057,7 @@
   "roof": {
    "how": "fly",
    "axis": "y",
-   "off": 16.9,
+   "off": 16.8,
    "speed": 1.8,
    "model": "models/roof.glb",
    "face": 3.6
@@ -1072,7 +1072,7 @@
   "netherworld": {
    "how": "fly",
    "axis": "y",
-   "off": 16.9,
+   "off": 16.55,
    "speed": 1.8,
    "built": "nested blue neon trapezoids receding upstage over black; 12.6 x 9.4 x 1.6 m (4.34 in the Palace: Morsani's fly space gives it a band 1.6 deep)",
    "face": 6.7
@@ -2149,7 +2149,7 @@
     "piece": "roof",
     "k": 0.0
    },
-   "secs": 9.39,
+   "secs": 9.33,
    "note": "55:55 ? the roof comes on, in the light that is up",
    "after": "clear"
   },
@@ -2195,7 +2195,7 @@
     "piece": "roof",
     "k": 1.0
    },
-   "secs": 9.39,
+   "secs": 9.33,
    "note": "1:02:51 ? backdrop out, the Deetz house slides on"
   },
   {
@@ -2222,9 +2222,9 @@
    "note": "1:02:51 ? backdrop out, the Deetz house slides on (the wagon is parked in the rear stage: an instant change is honest there, RULING AY)"
   },
   {
-   "T": 3776.89,
+   "T": 3776.83,
    "item": "bj-123",
-   "at": 77.89,
+   "at": 77.83,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -2245,9 +2245,9 @@
    "note": "1:03:00 ? all white (no portal field: the frame goes dark, RULING CH)"
   },
   {
-   "T": 3780.39,
+   "T": 3780.33,
    "item": "bj-124",
-   "at": 0.39,
+   "at": 0.33,
    "call": "piece",
    "args": {
     "piece": "house",
@@ -2494,7 +2494,7 @@
     "piece": "exterior",
     "k": 1.0
    },
-   "secs": 9.39,
+   "secs": 9.19,
    "note": "1:14:30 ? the sky flies out, the house slides on"
   },
   {
@@ -2510,9 +2510,9 @@
    "note": "1:14:30 ? the sky flies out, the house slides on"
   },
   {
-   "T": 4475.89,
+   "T": 4475.69,
    "item": "bj-203",
-   "at": 5.89,
+   "at": 5.69,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -2522,9 +2522,9 @@
    "note": "the rear stage opens for the house"
   },
   {
-   "T": 4479.39,
+   "T": 4479.19,
    "item": "bj-203",
-   "at": 9.39,
+   "at": 9.19,
    "call": "piece",
    "args": {
     "piece": "house",
@@ -2865,7 +2865,7 @@
     "piece": "netherworld",
     "k": 0.0
    },
-   "secs": 9.39,
+   "secs": 9.19,
    "note": "1:39:19 ? house back, the netherworld",
    "after": "clear"
   },
@@ -2957,13 +2957,13 @@
     "piece": "netherworld",
     "k": 1.0
    },
-   "secs": 9.39,
+   "secs": 9.19,
    "note": "1:53:24 ? the house slides on again, under the black"
   },
   {
-   "T": 6809.89,
+   "T": 6809.69,
    "item": "bj-215",
-   "at": 7.89,
+   "at": 7.69,
    "call": "piece",
    "args": {
     "piece": "usBlack",
@@ -2995,9 +2995,9 @@
    "note": "1:53:33 ? random, at the audience, red and orange"
   },
   {
-   "T": 6813.39,
+   "T": 6813.19,
    "item": "bj-215",
-   "at": 11.39,
+   "at": 11.19,
    "call": "piece",
    "args": {
     "piece": "house",
