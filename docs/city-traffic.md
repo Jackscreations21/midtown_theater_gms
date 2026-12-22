@@ -26,14 +26,11 @@ URL: `?hour=17.5` `?weekend=1` `?view=…` `?drive=1` `?type=suv` `?garage=coupe
 traffic held) `?lineup=1` (every type in a row) `?kit=1` `?hud=0` `?checks=1` `?seed=2`. `CITY_TRAFFIC.check()` runs the
 checks (about four minutes now: the trips and the buses run for simulated minutes).
 
-### Driving
+### Driving: not wanted
 
-F gets in (the nearest car within 40 m, or a new one in the nearest lane) and out; W/S or ↑/↓ throttle and brake (hold
-brake when stopped to reverse); A/D steer; Space handbrake; H horn; L lights; Q/E indicators; C chase/bonnet camera. A
-standard gamepad: left stick, triggers, A handbrake, B horn, Y camera. The handling is a bicycle model with each type's mass,
-power and grip, drag, brakes, reverse, lock that falls with speed, a grip limit (it slides; the handbrake lets the back step
-out), roll and pitch on springs; collisions with the blocks, the theatres, the seawall, bridge rails, kerbs and other cars.
-**Nobody has driven it or heard it** (built and checked headless).
+Jack (round two): "i dont want the cars to be drivable i just want it to have traffic". The player's car from round one is
+still in `traffic.js` (`PlayerCar`, `enterCar`/`exitCar`) but nothing calls it: the test page hides it unless `?driving=1`,
+and the traffic needs no player car at all. Nothing in the game should wire it up.
 
 ## One street on its own (the game's Broadway): the minimal example
 
@@ -207,7 +204,8 @@ flows before curtain at 5:30 and 7:15 pm (no queue longer than one green clears,
 signal heads (with `?kit=1`), the far layer conserves cars, determinism, and the frame cost.
 
 **The budget**: 3.0 ms of CPU a frame for the whole traffic module (simulation + instance updates), downtown at the evening
-peak, measured over real `requestAnimationFrame` frames in headless Chrome (software GPU: frame rates there mean nothing for
+peak, measured over real `requestAnimationFrame` frames after a two-second warm-up, in headless Chrome. Measured: **2.24 ms**
+on the kit page at 5:30 pm (251 near + 20,086 far cars), 1.47 ms on the plain page, **0.12 ms on the one street** (24 cars) (software GPU: frame rates there mean nothing for
 Jack's RTX 5060). Draw calls of its own: 18 types × (near body, glass, wheels, far body) + drivers + far boxes + shadows +
 light points + signals ≈ 80 (up from ~30 in round one: the glass and the new types).
 

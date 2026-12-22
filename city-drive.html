@@ -51,7 +51,7 @@
   </div>
   <div class="row"><button id="drive">Take a car (F)</button><button id="cam">Camera (C)</button><button id="snd">Sound: off</button><button id="chk">Run checks</button></div>
   <div id="read">…</div>
-  <div id="help">Free camera: drag to orbit, right-drag to pan, wheel to zoom. Driving: W/S or ↑/↓ throttle and brake (hold S when stopped to reverse), A/D steer, Space handbrake, H horn, L lights, Q/E indicators, C camera, F out. A gamepad works too.</div>
+  <div id="help">Free camera: drag to orbit, right-drag to pan, wheel to zoom. (Driving is off: ?driving=1 for the old test) W/S or ↑/↓ throttle and brake (hold S when stopped to reverse), A/D steer, Space handbrake, H horn, L lights, Q/E indicators, C camera, F out. A gamepad works too.</div>
 </div>
 <div id="speedo"><span id="mph">0</span><small>mph · <span id="gear">D</span></small></div>
 <div id="miniBar"><button id="mCity" class="on">City</button><button id="mLocal">Local</button></div>
@@ -235,7 +235,7 @@ function exitCar() {
 $('drive').onclick = () => (player && player.active) ? exitCar() : enterCar();
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
-  if (e.code === 'KeyF') { (player && player.active) ? exitCar() : enterCar(); }
+  if (e.code === 'KeyF' && Q.get('driving') === '1') { (player && player.active) ? exitCar() : enterCar(); }
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
 });
 $('cam').onclick = () => { if (player) player.camMode = player.camMode === 'chase' ? 'bonnet' : 'chase'; };
@@ -331,7 +331,7 @@ let last = performance.now(), frames = 0, fpsT = 0, fps = 0, frameMs = 0, readT 
 if (!window.__garage) T.setTime(hour, { weekend, snap: true });
 if (Q.get('view')) go(Q.get('view')); else if (!Q.get('garage') && !Q.get('lineup')) go('junction');
 paintTime(); applyHour();
-if (Q.get('drive') === '1') { enterCar(); }
+if (Q.get('drive') === '1' && Q.get('driving') === '1') { enterCar(); }
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000); last = now; frames++; fpsT += dt; frameMs = frameMs * 0.9 + dt * 1000 * 0.1;
@@ -364,6 +364,8 @@ async function runChecks() {
 }
 window.CITY_TRAFFIC = { T, G, M, camera, controls, renderer, scene, go, setHour, enterCar, exitCar, check: runChecks, demandTable, clock12, get player() { return player; }, setWeekend(w) { weekend = w; setHour(hour, true); }, setSpeed(i) { si = i; }, drawMini, VIEWS, graphMs, ready: true };
 if (Q.get('checks') === '1') runChecks();
+// driving is off in the test page unless ?driving=1 (Jack: "i dont want the cars to be drivable i just want it to have traffic")
+const DRIVING = Q.get('driving') === '1'; if (!DRIVING) { $('drive').style.display = 'none'; $('cam').style.display = 'none'; }
 if (Q.get('hud') === '0') for (const id of ['hud', 'mini', 'miniBar']) $(id).style.display = 'none';
 </script>
 </body>

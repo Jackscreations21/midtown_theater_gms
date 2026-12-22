@@ -947,6 +947,7 @@ export class Traffic {
   // ---------------------------------------------------------------- the frame
   update(dt, o = {}) {
     if (this.busy) return;   // the checks are using the road graph
+    this._frameDt = this.paused ? 0 : Math.min(dt, 0.1);
     if (o.focus) { this.focus.x = o.focus.x; this.focus.z = o.focus.z; }
     if (o.camera) this.camera = o.camera;
     if (o.date) this.setTime(o.date);
@@ -1848,7 +1849,7 @@ export class Traffic {
       if (!this._smallLink && !this.inView(x, y + 1, z, t.L * 0.6 + 1)) return;
       const hi = d2 < HD * HD && nHi[ti] < D.hi[ti].cap;
       const pk = this.mode[c] === MODE.PARKED;
-      if (hi) this.spin[c] = (this.spin[c] + this.v[c] * 0.016 / t.R) % (Math.PI * 2);
+      if (hi) this.spin[c] = (this.spin[c] + this.v[c] * (this._frameDt || 0.016) / t.R) % (Math.PI * 2);
       const blink = (this.simT % 0.8) < 0.4 ? 1 : 0, ind = this.ind[c], bumped = this.phase[c] === PH.BUMPED;
       const L4 = this._l4 || (this._l4 = [0, 0, 0, 0]);
       L4[0] = night && !pk ? 1 : 0; L4[1] = !pk && (this.acc[c] < -0.8 || (this.v[c] < 0.15 && this.mode[c] === MODE.NEAR)) ? 1 : 0;
@@ -2610,6 +2611,7 @@ function laneViolations(U) {
   return bad;
 }
 async function frameCost(T, frames) {
+  await new Promise(res => { let w = 0; const f = () => { if (++w >= 120) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });   // warm-up: the one-off work after a refill (junction conflict tables, first fills) is not a frame's cost
   let n = 0, simMs = 0, totMs = 0; const t0 = performance.now();
   const near0 = T.counts();
   await new Promise(res => { const f = () => { if (T.lastMs) { simMs += T.lastMs.sim; totMs += T.lastMs.total; } n++; if (n >= frames) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
