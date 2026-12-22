@@ -715,7 +715,7 @@ function build(THREE, opts) {
     rod('rubber', 0xb7a17a, 0.011, [RX - 0.02, FG + 0.34, z], [RX - 0.02, S.grid - 0.2, z], 5);                   // the purchase line, gallery to head block
     ball('steel', 0xe8e4dc, 0.012, RX + 0.25, FG + 1.38, z);
   }
-  { // the index strip along the rail's top, its numbers (a texture of its own)
+  if (!opts.railKit) { // the index strip along the rail's top, its numbers (a texture of its own; with opts.railKit the kit's, read from the gallery)
     const c = cnv(2048, 64), g = c.getContext('2d'); g.fillStyle = '#efeee8'; g.fillRect(0, 0, 2048, 64); g.textAlign = 'center'; g.textBaseline = 'middle';
     const step = 2048 / LN.n; for (let i = 0; i < LN.n; i++) { g.strokeStyle = '#555'; g.lineWidth = 1; g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 64); g.stroke(); g.fillStyle = '#111'; g.font = '700 20px "IBM Plex Sans", system-ui, sans-serif'; g.fillText(String(i + 1), i * step + step / 2, 22); }
     MAT.index.map = ctex(c, false); const g2 = new THREE.PlaneGeometry(LZ1 - LZ0, 0.1); g2.rotateX(-PI / 2); g2.rotateY(-PI / 2); g2.translate(RX, FG + 1.063, (LZ0 + LZ1) / 2);

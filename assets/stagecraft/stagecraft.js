@@ -208,7 +208,7 @@ export class FlyEngine {
   fouls(L, y) {
     const a0 = y - L.drop, a1 = y + 0.05;
     for (const M of this.lines) {
-      if (M === L || M.house !== L.house || M.zs[1] < L.zs[0] - 0.01 || M.zs[0] > L.zs[1] + 0.01) continue;
+      if (M === L || M.house !== L.house || M.zs[1] < L.zs[0] + 0.005 || M.zs[0] > L.zs[1] - 0.005) continue;
       if (M.x1 < L.x0 || M.x0 > L.x1) continue;
       const b0 = M.y - M.drop, b1 = M.y + 0.05;
       if (a0 < b1 && a1 > b0) return M;
@@ -276,7 +276,7 @@ export class FlyEngine {
    read() (its pose in the scene: { p: Vector3 world, yaw }), apply(p, yaw) (put it there), release() }.
    The page gives the engine its floor (floorAt(x, z, fromY) → y | null) and the player. In hand: the show does not snatch it. */
 export class PropEngine {
-  constructor(o) { this.props = []; this.floorAt = o.floorAt; this.say = o.say || (() => {}); this.held = null; this.spikes = []; this.log = []; this.box = new THREE.Box3(); this.edge = o.edge || 0.12; this.drop = o.drop || 0.55; }
+  constructor(o) { this.props = []; this.floorAt = o.floorAt; this.say = o.say || (() => {}); this.held = null; this.spikes = []; this.log = []; this.box = new THREE.Box3(); this.edge = o.edge || 0.2; this.drop = o.drop || 0.55; }
   add(P) { Object.assign(P, { hand: false, written: null, want: null, glide: null, lift: null }); const r = P.read(); P.want = { p: r.p.clone(), yaw: r.yaw }; this.props.push(P); return P; }
   byKey(k) { return this.props.find(p => p.key === k); }
   note(P, s) { this.log.unshift(`${P.name}: ${s}`); if (this.log.length > 30) this.log.length = 30; }
@@ -321,7 +321,7 @@ const CSS = `
 .sc-panel .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid #303238}
 .sc-panel button{background:#33353b;color:#eee;border:1px solid #4a4d55;border-radius:3px;padding:2px 7px;font:inherit;cursor:pointer}
 .sc-panel button:hover{background:#40434a}.sc-panel button.on{background:#7a5c18;border-color:#b58b2a}
-.sc-panel select,.sc-panel input[type=range]{font:inherit;max-width:150px}
+.sc-panel select,.sc-panel input[type=range]{font:inherit;max-width:118px}
 .sc-panel table{border-collapse:collapse;width:100%}
 .sc-panel td,.sc-panel th{padding:2px 5px;border-bottom:1px solid #2a2c31;white-space:nowrap;text-align:left}
 .sc-panel th{position:sticky;top:0;background:#1d1e22;font-weight:600}

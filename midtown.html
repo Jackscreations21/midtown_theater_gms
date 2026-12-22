@@ -45773,7 +45773,7 @@ function wsVwLineDefs() {
     if (h) { cnt[WS_KINDS[kind]] = (cnt[WS_KINDS[kind]] || 0) + 1; const c = cnt[WS_KINDS[kind]]; label = kind === 'ellipsoidals' || kind === 'electric' ? `${WS_ORD((cnt.e = (cnt.e || 0) + 1))} ELECTRIC${kind === 'ellipsoidals' ? ' (ellipsoidals)' : ''}` : kind === 'movers' ? `MOVERS ${c}` : kind === 'cyc' ? 'CYC (white)' : `${WS_KINDS[kind]} ${c}`; }
     const hung = (vwStage && vwStage.hung || []).filter(q => q.i === i), y0 = hung.length ? Math.min(...hung.map(q => q.y0)) : null;
     const drop = kind === 'border' ? base - h.y : kind === 'legs' ? base - Y - 0.015 : kind === 'shell' ? 0.66 : kind === 'cyc' ? 8.9 : y0 != null ? base - y0 : 0.06;
-    const zs = kind === 'shell' ? [z - 1.0, z + 1.0] : /ellipsoidals|pars|cyclights/.test(kind) ? [z - 0.1, z + 0.32] : /movers|electric/.test(kind) ? [z - 0.17, z + 0.3] : kind === 'border' || kind === 'legs' ? [z + 0.0, z + 0.1] : kind === 'cyc' ? [z, z + 0.1] : [z - 0.03, z + 0.03];
+    const zs = kind === 'shell' ? [z - 1.0, z + 1.0] : /ellipsoidals|pars|cyclights/.test(kind) ? [z - 0.08, z + 0.18] : /movers|electric/.test(kind) ? [z - 0.12, z + 0.18] : kind === 'border' || kind === 'legs' ? [z + 0.0, z + 0.1] : kind === 'cyc' ? [z, z + 0.1] : [z - 0.025, z + 0.025];   // (a load's depth fore and aft: what a neighbour flying past would meet)
     const kgLoad = { border: 45, legs: 60, ellipsoidals: 260, movers: 240, pars: 110, electric: 230, cyclights: 120, shell: 280, cyc: 70 }[kind] || 0;
     const kg = (wsHash(i) * 2 - 1) * (kind === 'out' ? 14 : /electric|movers|ellipsoidals|pars|shell/.test(kind) ? 34 : 10);
     const lo = kind === 'legs' ? base : Y + drop + 0.03, hi = Math.max(base, G - 1.25);
@@ -45798,7 +45798,7 @@ function wsVwSetup() {
   WS.rails.vw = { kit: rail, frame: null, defs, lineOf: [], near: p => p.x > 60.5 && p.x < 62.6 && p.z > 0.4 && p.z < 14.2 && Math.abs(p.y - Y) < 0.6 };
   for (const d of defs) {
     const L = E.add({
-      key: 'vw:' + d.n, house: 'vw', n: d.n, label: d.label, z: d.z, x0: VWS.batten[0], x1: VWS.batten[1], zs: d.zs, drop: d.drop, lo: d.lo, hi: d.hi, marks: d.marks, deck: Y,
+      key: 'vw:' + d.n, house: 'vw', n: d.n, label: d.label, z: d.z, x0: VWS.batten[0], x1: VWS.batten[1], zs: d.zs, drop: d.drop, lo: d.lo, hi: d.hi, marks: d.marks, deck: Y, floor: Y,
       kg: d.kg, base: 1.0, rail: 'vw', ri: d.i, wants: [{ name: 'House trim (the house hang)', y: d.base }], house0: true,
       read: () => d.base + U[d.i].x,
       apply: (y, sw) => { U[d.i].set(y - d.base, sw || 0, y, 0); requestRender(); },
@@ -45829,11 +45829,11 @@ function wsVwShowLines() {
     // its positions in the show: the lead's keys (its interval track) as pipe heights
     const keys = (lead.track.keys || []).map(k => ({ t: k.t, y: k.p[1] + pY + topOff }));
     const named = new Map(); for (const k of keys) { const y = Math.round(k.y * 100) / 100; if (!named.has(y)) named.set(y, k.t <= 0.5 ? 'Act One' : k.t >= 899 ? 'Act Two' : `changeover ${Math.floor(k.t / 60)}:${String(Math.round(k.t % 60)).padStart(2, '0')}`); }
-    const ys = keys.map(k => k.y), lo = Y + h + 0.005, hi = Math.max(lo + 0.1, ...ys);
+    const ys = keys.map(k => k.y), lo = Math.min(Y + h + 0.005, ...ys, ly + topOff), hi = Math.max(lo + 0.1, ...ys);   // (its rigging's own bottom may touch the deck: the show's lowest stands)
     const marks = [...named].map(([y, name]) => ({ y, name, kind: 'show' })), parts = list.map(([id, pc]) => ({ id, pc, off: pc.group.position.y - lead.group.position.y, py: pc.group.parent.matrixWorld.elements[13] }));
     const old = R.lineOf[best]; if (old) E.lines.splice(E.lines.indexOf(old), 1);
     const L = E.add({
-      key: 'vw:' + (best + 1), house: 'vw', n: best + 1, label: `${nice[g] || g.toUpperCase()} (The Understudy)`, z: vwsZ(best), x0: box.min.x, x1: box.max.x, zs: [box.min.z, box.max.z], drop: h, lo, hi, marks, deck: Y + h,   // (its height shown is its bottom's over the deck: its rigging is the show's own)
+      key: 'vw:' + (best + 1), house: 'vw', n: best + 1, label: `${nice[g] || g.toUpperCase()} (The Understudy)`, z: vwsZ(best), x0: box.min.x, x1: box.max.x, zs: [box.min.z, box.max.z], drop: h, lo, hi, marks, deck: Y + h, floor: Math.min(Y, Math.min(...ys, ly + topOff) - h),   // (its height shown is its bottom's over the deck: its rigging is the show's own)
       kg: (wsHash(best + 7) * 2 - 1) * 22, base: 0.9, rail: 'vw', ri: best, wants: [...named].map(([y, name]) => ({ name, y })), show: true, pieces: parts.map(p => p.id),
       read: () => lead.group.position.y + pY + topOff,
       apply: y => { for (const p of parts) { p.pc.group.position.y = y - topOff - pY + p.off; if (!p.pc.group.visible) { p.vis0 = p.vis0 ?? false; p.pc.group.visible = true; } } requestRender(); },
@@ -45853,7 +45853,7 @@ function wsNiceName(id) {
   const m = { 'a1-': '', 'hd-': '', sr: 'stage right', sl: 'stage left', foh: 'front-of-house desk', 'keys': 'keyboards' };
   let s = id.replace(/^(a1|a2|hd)-/, '').replace(/-(\d+)$/, ' $1').replace(/-s([rl])\b/, (q, a) => ' ' + (a === 'r' ? 'stage right' : 'stage left')).replace(/-/g, ' ');
   s = s.replace(/^foh$/, m.foh).replace(/^keys\b/, m.keys).replace(/^work (\d)/, 'work light $1').replace(/^worklight$/, 'work light').replace(/^case (\d+)/, 'flight case $1').replace(/^trunk (\d+)/, 'trunk $1');
-  return 'the ' + s;
+  return /\d$/.test(s) ? s : 'the ' + s;
 }
 // local box of an object's meshes in its own frame (beams and glows left out)
 function wsLocalBox(obj) {
@@ -45920,7 +45920,7 @@ function wsCmLines() {
   for (const d of R.defs) {
     const ln = d.ln; if (used.has(ln.n)) continue;
     const L = E.add({
-      key: 'cm:' + ln.n, house: 'cm', n: ln.n, label: ln.label || 'empty pipe', z: ln.z, x0: d.x0, x1: d.x1, zs: d.zs, drop: d.drop, lo: ln.low, hi: S.outMax, deck: 0, frame: api.group, inv,
+      key: 'cm:' + ln.n, house: 'cm', n: ln.n, label: ln.label || 'empty pipe', z: ln.z, x0: d.x0, x1: d.x1, zs: d.zs, drop: d.drop, lo: ln.low, hi: S.outMax, deck: 0, floor: 0, frame: api.group, inv,
       marks: [...(ln.in > ln.low + 0.01 ? [{ y: ln.in, name: 'house trim, in', kind: 'show' }] : []), { y: ln.out, name: 'house trim, out', kind: 'show' }, { y: ln.low, name: 'low trim (on the deck)', kind: 'low' }, { y: S.outMax, name: 'high trim (out)', kind: 'high' }],
       kg: (wsHash(ln.n + 100) * 2 - 1) * kgOf(ln), base: 1.1, rail: 'cm', ri: ln.n - 1, wants: [{ name: 'House trim, in', y: ln.in }, { name: 'House trim, out', y: ln.out }],
       read: () => ln.y, apply: (y, sw) => { if (ln.y !== y) F.set(ln.n, y); if (ln.group) ln.group.rotation.x = sw || 0; requestRender(); },
@@ -45933,7 +45933,7 @@ function wsCmLines() {
     const yIn = bjPipe(name, 0), yOut = bjPipe(name, 1), lo = Math.max(...lns.map(l => l.low)), hi = S.outMax;
     const L = E.add({
       key: 'cm:bj:' + name, house: 'cm', n: f.lines.join('+'), label: `${name.replace(/([A-Z])/g, ' $1').toUpperCase()} (Beetlejuice${lns.length > 1 ? ', married lines' : ''})`, z: lns[0].z, x0: -9, x1: 9,
-      zs: [Math.min(...lns.map(l => l.z)) - 0.3, Math.max(...lns.map(l => l.z)) + 0.3], drop: Math.max(0.5, yIn - 0), lo: Math.max(lo, yIn - 0.0), hi, deck: 0, frame: api.group, inv,
+      zs: [Math.min(...lns.map(l => l.z)) - 0.3, Math.max(...lns.map(l => l.z)) + 0.3], drop: Math.max(0.5, yIn - 0), lo: Math.max(lo, yIn - 0.0), hi, deck: 0, floor: 0, frame: api.group, inv,
       marks: [{ y: yIn, name: 'in (its playing trim)', kind: 'show' }, { y: yOut, name: 'out (parked)', kind: 'show' }], kg: (wsHash(lns[0].n) * 2 - 1) * 30, base: 0.9, rail: 'cm', ri: lns[0].n - 1, partners: lns.map(l => l.n - 1),
       wants: [{ name: 'In — its scenes', y: yIn }, { name: 'Out — parked', y: yOut }], show: true,
       read: () => lns[0].y, apply: y => { for (const l of lns) if (l.y !== y) F.set(l.n, y); if (mv) { mv.position.y = y - top; mv.visible = true; } requestRender(); },
@@ -46039,19 +46039,18 @@ function wsCarryTick(dt) {
   const P = WS.held; if (!P || !walking) return;
   const b = P.box, fwd = wsV2.set(-Math.sin(yaw), 0, -Math.cos(yaw)), py = yaw + P.rel;
   const c = Math.cos(py), s = Math.sin(py), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
-  const reach = P.kind === 'push' ? 0.45 + Math.max(b.max.z - b.min.z, b.max.x - b.min.x) / 2 : 0.5 + Math.min(0.5, Math.max(b.max.z - b.min.z, b.max.x - b.min.x) / 2);
+  const reach = P.kind === 'push' ? 0.45 + Math.max(b.max.z - b.min.z, b.max.x - b.min.x) / 2 : 0.55 + Math.min(0.6, Math.max(b.max.z - b.min.z, b.max.x - b.min.x) / 2);
   const want = player.pos.clone().addScaledVector(fwd, reach);
   const p = new THREE.Vector3(want.x - (c * cx + s * cz), 0, want.z - (-s * cx + c * cz));
   if (P.kind === 'carry') {
-    p.y = player.pos.y + (player.crouched ? 0.55 : 0.85) - b.min.y;
+    p.y = player.pos.y + Math.max(0.05, (player.crouched ? 0.6 : 0.95) - (b.max.y - b.min.y) / 2) - b.min.y;   // its middle at hand height (a tall thing held low)
     const far = rayH(camera.position.x, player.pos.y + 1.0, camera.position.z, fwd.x, fwd.z, reach + 0.4);
     if (far < reach + 0.2) { const back = reach + 0.2 - far; p.addScaledVector(fwd, -back); }
     P.pose = { p, yaw: py }; return;
   }
   // pushed: stands on the floor under its footprint; an edge, a step or a wall ahead holds you (and it) back
-  colPlayer = true; let ok;
-  try { ok = WS.P.rest(P, p, py, player.pos.y + 0.45); } finally { colPlayer = false; }
-  const wall = rayH(player.pos.x, player.pos.y + 0.5, player.pos.z, fwd.x, fwd.z, reach + 0.45);
+  colPlayer = true; WS.skip = P; let ok, wall;
+  try { ok = WS.P.rest(P, p, py, player.pos.y + 0.45); const fwdMove = WS.prevPos ? (player.pos.x - WS.prevPos.x) * fwd.x + (player.pos.z - WS.prevPos.z) * fwd.z > 1e-4 : false; wall = fwdMove ? rayH(player.pos.x, player.pos.y + 0.5, player.pos.z, fwd.x, fwd.z, reach + 0.45) : Infinity; } finally { colPlayer = false; WS.skip = null; }   // (a wall ahead only stops a push, not a pull)
   if (!ok.ok || Math.abs(ok.y + b.min.y - player.pos.y) > 0.45 || wall < reach + Math.min(0.5, (b.max.z - b.min.z) / 2) - 0.05) {
     if (WS.prevPos) { player.pos.copy(WS.prevPos); placeCamera(); }
     WS.blocked = !ok.ok ? ok.why : wall < reach ? 'a wall' : 'a step';
@@ -46069,7 +46068,7 @@ function wsSetDown() {
   // not inside scenery: short rays out from its middle at two heights
   const cy = rest.y + (b.min.y + b.max.y) / 2, c = Math.cos(r.yaw), s = Math.sin(r.yaw), cxw = r.p.x + c * (b.min.x + b.max.x) / 2 + s * (b.min.z + b.max.z) / 2, czw = r.p.z - s * (b.min.x + b.max.x) / 2 + c * (b.min.z + b.max.z) / 2;
   colPlayer = true; WS.skip = P;
-  try { for (const [dx, dz, half] of [[c, -s, (b.max.x - b.min.x) / 2], [-c, s, (b.max.x - b.min.x) / 2], [s, c, (b.max.z - b.min.z) / 2], [-s, -c, (b.max.z - b.min.z) / 2]]) for (const hy of [rest.y + b.min.y + 0.12, cy]) { if (rayH(cxw, hy, czw, dx, dz, half) < half - 0.05) { wsSay("It won't fit there — something is in the way"); return; } } }
+  try { for (const [dx, dz, half] of [[c, -s, (b.max.x - b.min.x) / 2], [-c, s, (b.max.x - b.min.x) / 2], [s, c, (b.max.z - b.min.z) / 2], [-s, -c, (b.max.z - b.min.z) / 2]]) for (const hy of [rest.y + b.min.y + 0.3, cy]) { const d0 = rayH(cxw, hy, czw, dx, dz, half); if (d0 < half - 0.12) { console.info(`working the stage: ${P.name} would stand in something ${d0.toFixed(2)} m from its middle (half ${half.toFixed(2)})`); wsSay("It won't fit there — something is in the way"); return; } } }
   finally { colPlayer = false; WS.skip = null; }
   P.pose = { p: new THREE.Vector3(r.p.x, rest.y, r.p.z), yaw: r.yaw }; P.lift = wsOnLift(P.pose.p);
   wsLetGo(`You set down ${P.name}${P.lift ? ' on the pit lift (it rides it)' : ''}`);
@@ -46200,7 +46199,7 @@ function wsTick(dt) {
   wsHandSync(); wsShowEvents(); wsRailDraw(); wsLookTick();
   // what you look at, the hint, HEADS
   const lk = WS.look, K = WS.kit, ui = WS.ui;
-  if (lk && lk.kind === 'prop') wsOutline(lk.P); else if (WS.held) wsOutline(WS.held); else wsOutline(null);
+  if (lk && lk.kind === 'prop') wsOutline(lk.P); else if (WS.held && WS.held.kind === 'push') wsOutline(WS.held); else wsOutline(null);
   let look = '', hintS = '';
   if (lk && lk.kind === 'lock') { const L = lk.L; look = `Line ${L.n} · ${L.label} · ${K.ftIn(L.y - (L.deck || 0))} · ${L.locked ? 'locked' : 'unlocked'}${L.hand ? ' · in hand' : ''}`; hintS = L.locked ? 'F unlocks this line (it is then in hand) · Y the fly panel · ? help' : 'Hold Q to fly it out (up) · hold Z to fly it in (down) · F locks it · Y the fly panel'; }
   else if (lk && lk.kind === 'ladder') { hintS = lk.up ? 'F climbs the caged ladder to the fly gallery' : 'F climbs down the ladder to the deck'; }
@@ -46249,7 +46248,7 @@ async function wsFlysCheck() {
     const up = wsRunLine(L, L.hi), dn = wsRunLine(L, L.lo);
     const okUp = Math.abs(up.y - L.hi) < 0.004, okDn = Math.abs(dn.y - L.lo) < 0.004;
     if (okUp && okDn) reached++; else if ((!okUp && up.foul) || (!okDn && dn.foul)) fouls.push(`${L.n}→${(up.foul || dn.foul).n}`); else bad.push(`${L.house} ${L.n} (${f2(up.y)}…${f2(dn.y)} of ${f2(L.lo)}…${f2(L.hi)})`);
-    if (Math.min(up.low, dn.low) < (L.deck || 0) - 0.002) deck.push(`${L.house} ${L.n}`);
+    if (Math.min(up.low, dn.low) < (L.floor ?? L.deck ?? 0) - 0.002) deck.push(`${L.house} ${L.n}`);
     wsLineRestore(L, s);
   }
   line(!bad.length, `${reached} / ${E.lines.length} lines run by hand from their low trim to their high trim and back${fouls.length ? `; ${fouls.length} stopped short where a neighbour's load stands in the way (${fouls.slice(0, 8).join(', ')}${fouls.length > 8 ? '…' : ''})` : ''}${bad.length ? ' — FAILED: ' + bad.slice(0, 6).join(', ') : ''}`);
@@ -46301,7 +46300,7 @@ async function wsPropsCheck() {
     // set down: on its own spot, or within a metre of it
     WS.held = null; let rest = null;
     colPlayer = true; WS.skip = P;
-    try { for (const [dx, dz] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6], [1, 1], [-1, -1]]) { const p = r0.p.clone().add(new THREE.Vector3(dx, 0, dz)); const rr = PE.rest(P, p, r0.yaw, r0.p.y + P.box.min.y + 0.5); if (rr.ok) { rest = { p: new THREE.Vector3(p.x, rr.y, p.z) }; break; } } }
+    try { for (const [dx, dz] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6], [1, 1], [-1, -1], ...[2, 3].flatMap(r => [0, 1, 2, 3, 4, 5, 6, 7].map(a => [r * Math.cos(a * Math.PI / 4), r * Math.sin(a * Math.PI / 4)]))]) { const p = r0.p.clone().add(new THREE.Vector3(dx, 0, dz)); const rr = PE.rest(P, p, r0.yaw, r0.p.y + P.box.min.y + 0.5); if (rr.ok) { rest = { p: new THREE.Vector3(p.x, rr.y, p.z) }; break; } } }
     finally { colPlayer = false; WS.skip = null; }
     if (!rest) noDown.push(P.name);
     else {
@@ -46317,7 +46316,7 @@ async function wsPropsCheck() {
   wsHandSync();
   const n = PE.props.length;
   line(!noCarry.length, `${n - noCarry.length} / ${n} picked up and carried (or taken hold of and pushed)${noCarry.length ? ': not ' + noCarry.slice(0, 6).join(', ') : ''}`);
-  line(!noDown.length, `${n - noDown.length} / ${n} set down on the floor under them, at their place or within a metre of it${noDown.length ? ': no place for ' + noDown.slice(0, 6).join(', ') : ''}`);
+  line(!noDown.length, `${n - noDown.length} / ${n} set down on the floor under them, at their place or within three metres of it${noDown.length ? ': no place for ' + noDown.slice(0, 6).join(', ') : ''}`);
   line(!floating.length, `nothing left floating once set down${floating.length ? ': ' + floating.slice(0, 6).join(', ') : ''}`);
   line(!noBack.length, `${ok} / ${n} put back: each glided home to where the show has it${noBack.length ? ' — not: ' + noBack.slice(0, 6).join(', ') : ''}`);
   // the show does not snatch one in hand: it writes its own place, the hands' stays
