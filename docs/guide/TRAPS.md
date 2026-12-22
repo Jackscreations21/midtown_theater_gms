@@ -3492,3 +3492,24 @@ include the place a failure would show — the corridor behind the house, not on
 - **Clock times on screen go through `clock12` / `clock12s`;** `urcClock`'s 'HH:MM' is data (the URL, the console, the checks,
   the hsMs parser). `MIDTOWN.clock.check12()` scans the visible words for 13:00–23:59 or a leading-zero hour; running times
   ("21:30 / 46:36", "0:40.6") are durations and pass.
+
+## From Beetlejuice on Carol Morsani's stage (2026-12-22; Jack: "add it to the carol morsani hall when its ready")
+
+- **Flown sets stored out over the same strip of stage stand in each other.** The prepared plan flew the roof, the exterior and the
+  Netherworld all from face 3.0 to a bottom of 13.2: parked, all three occupied z 3 … 8 between 13.2 and 22 m. A fly space holds one
+  set per band of depth; stack-check every pair of flown pieces at k 1, not only against what is on stage. They fly in bands now.
+- **A batten cannot pass a hung electric.** Any flown piece deeper than the gap between two electrics flies through one; the house's
+  2nd and 3rd electrics are flown out for this show and the show's 2nd electric hangs upstage of the flown bands (line 35).
+- **The back of house's check boxes a line's load by its geometry alone** (`m.geometry.boundingBox` translated by the pipe), not by
+  the mesh's position: a load hung with `F.hang` whose z is in its position read as z 0, "outside the stage house". Bake the line's
+  z into the geometry and take it back off the position.
+- **A line's lowest pipe is its original load's** (`ln.low`, its goods' bottom on the deck): striking the house curtain (hiding its
+  goods) leaves line 1's pipe at ≥ 13.02, so the sign hangs 5.1 m under it. Pick an empty line for a short load where you can.
+- **A tick that only acts when the stage changes never builds what waits for its pieces.** Paused, T never changed, so the company
+  (waiting for the jointed body, the clips and the smooth body) was not built for ~25 s until something dirtied the stage. Poll a
+  pending build every frame until it is done.
+- **A whole piece's box is not the piece.** A graveyard hill's box (its cut-outs, crosses, a tree) met a leg and a parked bedroom
+  it never touched; test each mesh's box, and only between pieces whose own boxes meet.
+- **`color.multiplyScalar` on an unlit material is linear:** 0.16 is 44 % on screen. The house "dimmed" to 0.16 still read as lit;
+  the house out is 0.03.
+- **`main` had merge markers committed in STATE.md** (the openings / morsani-backstage merge): grep for `<<<<<<<` after a merge.

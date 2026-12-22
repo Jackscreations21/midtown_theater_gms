@@ -28,9 +28,17 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   The stage house fitted (53 line sets, fly and loading galleries, grid 27.5, masking, four electrics at 13.6, the house curtain
   on line 1, the iron), a rear stage (20 × 14.3 × 13.95, opening 14.0 × 13.15), a stage-left bay and the side stage for
   Beetlejuice's set, a crossover over and one under the stage, the stage door and twenty rooms, a trap room, a back lane; Carol
-  Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: Beetlejuice's sign and show curtain must move
-  upstage of the proscenium wall (lines 1–2) and its sets 0.6 m upstage (the doc says how); the electrics' units clear the
-  houses' roofline by 0.09 m; no pit; the galleries by ladder only; nobody has walked it but the check.
+  Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: no pit; the galleries by ladder only; nobody
+  has walked it but the check.
+- **Beetlejuice is on Carol Morsani's stage (2026-12-22, branch `beetlejuice-stage`, not merged):** banner THE FOURTH HOUSE:
+  BEETLEJUICE, `docs/beetlejuice-production.md` ("WIRED"). The set on the hall's line sets, the rig as a light field, the 24 of the
+  company, Jack's local recording gated to the hall; DARK (`OPENINGS.cm = null`), played on demand from the "Beetlejuice" button's
+  Show panel; "CM Seats" view; `MIDTOWN.carolMorsani.show.check()` (a checkAll row). Open, his to see: the whole evening by eye and
+  ear (nobody has heard it against the staging; song bounds are a reading of the recording); the Netherworld is 1.6 m deep (not
+  DD's 4.34: the fly space) and the act-two exterior plays 5.4 m upstage; the parked attic shows past the portal from the
+  front-right rows (no leg can stand in its lane); the electrics are seen from the front rows (no borders: flown sets pass their
+  lines); off stage the company just vanishes in the wings (their day is a later job); joining the audience branch (`morsani-
+  audience`) — the "CM Seats" eye's seat and the one in front must not be sold; the house dimming is Beetlejuice's own.
 - **The watch-through fixes (2026-12-21, branch `und-watch-fixes`, not merged; Jack: lag, lights flashing at random, "people sound
   like snare drums", the doors to close at the start, no military time).** Causes found and fixed: Act Two's first song froze
   0.6–1.2 s on its first evening (a hand prop's program compiled in the frame: THE KIT'S REHEARSAL), the first pyro / lasers / goal

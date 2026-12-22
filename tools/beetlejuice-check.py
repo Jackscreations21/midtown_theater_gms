@@ -53,7 +53,7 @@ def main():
     if abs(env / 50 - whole) > 0.1: fail(f'envelope {env / 50} s != the recording {whole} s')
     else: ok(f'envelope: {env} bins = {env / 50:.2f} s = the whole recording')
     # ---- 2. the set plot
-    P = S['pieces']; calls = {'preset', 'piece', 'dress', 'portal', 'signLamps', 'neon', 'confetti'}
+    P = S['pieces']; calls = {'preset', 'piece', 'dress', 'portal', 'signLamps', 'neon', 'confetti', 'strike'}
     for c in S['setCues']:
         if c['call'] not in calls: fail(f"set cue at {c['T']}: unknown call {c['call']}")
         it = IT.get(c['item'])
@@ -164,7 +164,7 @@ def main():
             X, Z, walking = ps[0], ps[1], ps[2]
             samples += 1
             if sc and sc != 'curtain':
-                if not P2.free(sc, X, Z):
+                if not P2.free(sc, X, Z - P2.delta(sc)):   # (the design frame: the sets play DELTA further upstage)
                     if walking: crossings += 1
                     else: inwall.append((round(T, 1), it['id'], who, round(-X, 2), round(-Z, 2)))
                 lim = 8.4 if Z < 0.8 else 6.8 * (Z + 19.0) / (0.8 + 19.0)
