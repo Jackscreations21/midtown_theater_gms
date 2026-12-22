@@ -708,7 +708,7 @@ function build(THREE, opts) {
   for (const z of [LZ0, (LZ0 + LZ1) / 2, LZ1]) { cb('steel', 0x3c3e42, RX - 0.06, RX + 0.06, FG, FG + 1.05, z - 0.06, z + 0.06, 0.008); }
   cb('steel', 0x3c3e42, RX - 0.08, RX + 0.08, FG + 0.92, FG + 1.06, LZ0, LZ1, 0.01);                                 // the rail
   cb('steel', 0x2b2c2f, RX - 0.1, RX + 0.1, FG + 0.30, FG + 0.36, LZ0, LZ1, 0.01);                                   // the tension-block beam
-  for (let i = 0; i < LN.n; i++) {
+  for (let i = 0; i < LN.n && !opts.railKit; i++) {                                                             // (opts.railKit: the page's stagecraft kit draws the locks, levers and lines, and works them)
     const z = lineZ(i);
     cb('steel', 0x8a1c1c, RX + 0.06, RX + 0.16, FG + 0.98, FG + 1.10, z - 0.04, z + 0.04, 0.008);                      // the rope lock, its lever up
     rod('steel', 0xd8d0c0, 0.012, [RX + 0.12, FG + 1.08, z], [RX + 0.25, FG + 1.38, z], 6);
@@ -1150,6 +1150,7 @@ function build(THREE, opts) {
   const arbG = new THREE.BoxGeometry(0.14, 2.0, 0.16); arbG.translate(0, -1.0, 0); disposables.push(arbG);
   const arbors = new THREE.InstancedMesh(arbG, arbM, LN.n);
   for (const im of [pipes, ropes, arbors]) { im.frustumCulled = false; im.userData.zone = 'stage'; im.userData.noCollide = true; flies.add(im); zones.stage.push(im); draws++; }
+  if (opts.railKit) arbors.visible = false;                                                                      // (the kit's arbors, with their bricks, run instead)
   pipes.name = 'cmh backstage: battens'; ropes.name = 'cmh backstage: lift lines'; arbors.name = 'cmh backstage: arbors';
   const m4 = new THREE.Matrix4(), arborTop = y => S.grid - 0.9 - (y - LN.inMin) / 2;   // double purchase: the arbor rises half as far as the batten falls (all of its travel over the fly gallery)
   function placeLine(ln) {
