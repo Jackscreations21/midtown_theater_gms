@@ -45864,10 +45864,10 @@ function wsLocalBox(obj) {
 // a prop entry over any Object3D whose parent turns only about y
 function wsPropOf(key, house, name, obj, kind, more = {}) {
   const box = wsLocalBox(obj); if (box.isEmpty() || box.max.y - box.min.y > 6 || Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 9) return null;
-  const par = obj.parent, P = {
+  const par = more.par || obj.parent, P = {
     key, house, name, obj, kind, box,
-    read() { par.updateMatrixWorld(); const p = obj.position.clone().applyMatrix4(par.matrixWorld); return { p, yaw: wsYaw(par) + obj.rotation.y }; },
-    apply(p, yaw) { const l = par.worldToLocal(wsV.copy(p)); obj.position.copy(l); obj.rotation.set(0, yaw - wsYaw(par), 0); if (!obj.visible) { P.vis0 = false; obj.visible = true; } requestRender(); },
+    read() { const q = obj.parent || par; q.updateMatrixWorld(); const p = obj.position.clone().applyMatrix4(q.matrixWorld); return { p, yaw: wsYaw(q) + obj.rotation.y }; },
+    apply(p, yaw) { if (obj.parent !== par) par.add(obj); const l = par.worldToLocal(wsV.copy(p)); obj.position.copy(l); obj.rotation.set(0, yaw - wsYaw(par), 0); if (!obj.visible) { P.vis0 = false; obj.visible = true; } requestRender(); },   // (a prop the show had put in a hand comes back to the set's frame)
     release() { if (P.q0) obj.quaternion.copy(P.q0); if (P.vis0 === false) { obj.visible = false; delete P.vis0; } delete obj.userData.noCollide; wsUnghost(P); requestRender(); },
     ...more,
   };
@@ -46024,9 +46024,10 @@ function wsLookTick() {
   if (WS.held) return;
   let best = null, bt = 3.2;
   const house = bldWhere(player.pos.x, player.pos.y, player.pos.z);
-  for (const P of WS.P.props) { if (P.house !== house || P.glide) continue; const r = P.pose || P.read(); if (Math.abs(r.p.x - o.x) > 8 || Math.abs(r.p.z - o.z) > 8) continue; const t = wsHitProp(P, o, d, bt); if (t < bt) { bt = t; best = P; } }
+  for (const P of WS.P.props) { if (P.house !== house || P.glide || !wsShown(P.obj)) continue; const r = P.pose || P.read(); if (Math.abs(r.p.x - o.x) > 8 || Math.abs(r.p.z - o.z) > 8) continue; const t = wsHitProp(P, o, d, bt); if (t < bt) { bt = t; best = P; } }
   if (best) WS.look = { kind: 'prop', P: best, t: bt };
 }
+const wsShown = o => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
 function wsTake(P) {
   const E = WS.P; E.take(P); const r = P.read(); P.q0 = P.q0 || P.obj.quaternion.clone(); P.pose = { p: r.p.clone(), yaw: r.yaw }; P.rel = r.yaw - yaw; P.lift = null;
   wsGhost(P); WS.held = P; wsHandSync();
@@ -46217,8 +46218,31 @@ function wsTick(dt) {
 }
 { const lxPanelTickWS = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickWS(dt); let b = false; try { b = wsTick(dt); } catch (e) { if (!WS.failed) { WS.failed = true; console.error('working the stage: failed —', e); } } return a || b; }; }
 // house 1 and Theatre 2: their props (their shows' own data: wsH1Props, wsT2Props — below)
-function wsH1Props() { WS.h1Props = true; }
-function wsT2Props() { WS.t2Props = true; }
+// the blocking's own props (house 1's Hamilton, or the Understudy's): chairs, stools, boxes, crates, lanterns, buckets and hand props
+// are carried; tables, desks, benches and the made pieces (a street lamp) pushed. Built as the actors' engine makes them: looked for
+// once a second until there.
+function wsH1Props() {
+  if ((WS.actT = (WS.actT || 0) - 1) > 0) return; WS.actT = 60;
+  const list = ACT.props; if (!list || !list.length) return;
+  const house = VW_NATIVE ? 'vw' : H1_NATIVE ? 'h1' : null; if (!house) { WS.h1Props = true; return; }
+  WS.P.props = WS.P.props.filter(q => !q.act || q.hand || list.some(p => p.obj === q.obj));   // (the blocking loaded again: its props are new)
+  let n = 0;
+  for (const p of list) {
+    if (!p.obj || WS.P.byKey(house + ':act:' + p.id)) continue;
+    const kind = /^(desk|table|bench|custom)$/.test(p.kind) ? 'push' : 'carry';
+    const P = wsPropOf(house + ':act:' + p.id, house, 'the ' + p.id.replace(/-/g, ' '), p.obj, kind, { act: p.id }); if (P) { WS.P.add(P); n++; }
+  }
+  if (n) console.info(`working the stage: ${n} of ${house === 'h1' ? "Hamilton's" : "the Understudy's"} blocking props to move (${WS.P.props.filter(q => q.act && q.house === house).length} in all)`);
+}
+// Theatre 2: the Heist's own props (its show file's props: the torch, the jewels, the parcels…), as its people's engine builds them
+function wsT2Props() {
+  if ((WS.t2T = (WS.t2T || 0) - 1) > 0) return; WS.t2T = 60;
+  if (typeof T2P === 'undefined' || !T2P.built) return;
+  let n = 0;
+  for (const pr of T2P.props) { if (WS.P.byKey('t2:' + pr.id)) continue; const P = wsPropOf('t2:' + pr.id, 't2', pr.id.replace(/-/g, ' '), pr.obj, 'carry', { t2: pr.id, par: T2P.group }); if (P) { WS.P.add(P); n++; } }
+  if (n) console.info(`working the stage: the Heist's props — ${n}`);
+  WS.t2Props = true;
+}
 
 /* ---- THE CHECKS (each puts back what it moved) */
 // a line run alone by its own steps (dt), to y: → { y, foul, steps, maxStep }
@@ -46285,6 +46309,12 @@ async function wsPropsCheck() {
   const out = [], line = (ok, s) => out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`), PE = WS.P;
   if (!PE) return { pass: false, summary: 'FAIL the stagecraft kit is not loaded', lines: [] };
   if (WS.held) wsLetGo();
+  // each house's props are built when the camera first goes in: visit those of this side not built yet, then come back
+  const cam = { p: camera.position.clone(), t: orbit.target.clone() }, side = checkSideLoaded(), visited = [];
+  const visit = async (id, ok, sec) => { if (ok() || !VIEWS[id]) return; visited.push(id); go(id, true); for (let t = 0; t < sec * 10 && !ok(); t++) await new Promise(r => setTimeout(r, 100)); WS.actT = 0; WS.t2T = 0; for (let k = 0; k < 3; k++) await new Promise(r => requestAnimationFrame(r)); };
+  if (side === 'vw') { await visit('v-vwstage', () => !!(USC.built && WS.vwProps), 20); await visit('v-cmstage', () => WS.cmProps, 25); }
+  else { await visit('v-stage', () => PE.props.some(q => q.house === 'h1'), 20); await visit('v-house2', () => PE.props.some(q => q.house === 't2'), 20); }   // (never a view across the street: that is the portal's reload)
+  if (visited.length) { if (walking) { player.pos.set(cam.p.x, cam.p.y - player.eyeH, cam.p.z); placeCamera(); } else { camera.position.copy(cam.p); orbit.target.copy(cam.t); orbit.update(); } requestRender(); }
   const by = {}; for (const P of PE.props) (by[P.house] = by[P.house] || []).push(P);
   line(PE.props.length > 0, `props tagged from the shows' own data: ${Object.entries(by).map(([h, l]) => `${WS_HOUSES[h]} ${l.length} (${l.filter(p => p.kind === 'push').length} pushed)`).join(', ') || 'none loaded yet'}`);
   let ok = 0, floating = [], noDown = [], noBack = [], noCarry = [];
