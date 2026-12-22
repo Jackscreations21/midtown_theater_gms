@@ -35,7 +35,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
   const DOORS = M.doors.spec, keep = DOORS.list.map(d => [d, d.u, d.want, d.angle]);
   const snap = (d, u) => { d.u = d.want = u; d.angle = u * u * (3 - 2 * u) * DOORS.swing; for (const l of d.leaves) { l.rotation.y = -l.userData.s * d.angle; l.updateMatrixWorld(true); } };
   for (const d of DOORS.list) if (/^Carol Morsani street doors/.test(d.name)) snap(d, 1);
-  const RISE = 0.34, HEAD = 1.9, TOP = 26.0, BOT = -2.6, WALLH = [0.5, 1.0, 1.6];
+  const RISE = 0.34, HEAD = 1.76, TOP = 26.0, BOT = -2.6, WALLH = [0.46, 0.8, 1.2, 1.7];   // (the walk's own: its step 0.40 and the rise here under it, its head 1.75, its wall rays)
   const G = { x0: -29.45, z0: -76.5, cell: 0.1 }; G.nx = Math.round((29.45 - G.x0) / G.cell) + 1; G.nz = Math.round((0.5 - G.z0) / G.cell) + 1;
   const NC = G.nx * G.nz, CX = i => G.x0 + i * G.cell, CZ = j => G.z0 + j * G.cell;
   const inHall = (x, z) => z > Q.hall.z1 || (Math.abs(x) < Q.hall.x && z > Q.hall.z0);
@@ -80,7 +80,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
     const dist = new Uint8Array(N).fill(255), qu = new Int32Array(N); let qh = 0, qt = 0;
     for (let n = 0; n < N; n++) if (J[n * 4] < 0 || J[n * 4 + 1] < 0 || J[n * 4 + 2] < 0 || J[n * 4 + 3] < 0) { dist[n] = 0; qu[qt++] = n; }
     while (qh < qt) { const n = qu[qh++], dn = dist[n]; if (dn >= 4) continue; for (let k = 0; k < 4; k++) { const b = J[n * 4 + k]; if (b >= 0 && dist[b] > dn + 1) { dist[b] = dn + 1; qu[qt++] = b; } } }
-    const ROOM = n => { const c = COL[n], i = c % G.nx, j = (c - i) / G.nx; return inHall(CX(i), CZ(j)) ? 0 : 3; };
+    const ROOM = n => { const c = COL[n], i = c % G.nx, j = (c - i) / G.nx; if (inHall(CX(i), CZ(j))) return 0; const y = Y[n]; return [Q.lobby, 10.15, 16.16, 22.32].some(f => Math.abs(y - f) < 0.06) || CZ(j) < Q.glassZ ? 2 : 1; };   // (the hall 0, a stair 1: their treads are narrow wedges; a floor 2 — the landings' way past a glass balustrade's end onto the gallery's side stair is a metre wide)
     const P = new Uint8Array(N); let np = 0; for (let n = 0; n < N; n++) if (dist[n] >= ROOM(n)) { P[n] = 1; np++; }
     say(`${np} walkable`);
     const xyz = n => { const c = COL[n], i = c % G.nx; return [CX(i), Y[n], CZ((c - i) / G.nx)]; };
@@ -92,7 +92,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
     const diag = (n, kx, kz) => { const a = J[n * 4 + kx], b = J[n * 4 + kz]; if (a < 0 || b < 0 || !P[a] || !P[b]) return -1; const p = J[a * 4 + kz], q = J[b * 4 + kx]; return p >= 0 && p === q && P[p] ? p : -1; };
     // 4. THE FIELDS (a step onto a node near something costs more: the ways keep to the middle of an aisle where they can)
     const PEN = [1.5, 0.6, 0.2, 0];
-    const field = src => {
+    const field = (src, ok) => {
       const d = new Float32Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), hk0 = new Float32Array(N * 4 + 16), hv0 = new Int32Array(N * 4 + 16); let hn = 0, hk = hk0, hv = hv0;
       const push = (k, v) => { if (hn >= hk.length) { const a = new Float32Array(hk.length * 2), b = new Int32Array(hv.length * 2); a.set(hk); b.set(hv); hk = a; hv = b; } let i = hn++; while (i > 0) { const p = (i - 1) >> 1; if (hk[p] <= k) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = k; hv[i] = v; };
       const pop = () => { const v = hv[0], k = hk[--hn], w = hv[hn]; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= hn) break; if (c + 1 < hn && hk[c + 1] < hk[c]) c++; if (hk[c] >= k) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; } hk[i] = k; hv[i] = w; return v; };
@@ -101,8 +101,8 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
       while (hn) {
         const n = pop(), dn = d[n];
         if (dn > d[n]) continue;
-        for (let k = 0; k < 4; k++) { const b = J[n * 4 + k]; if (b < 0 || !P[b]) continue; const nd = dn + Math.hypot(1, (Y[b] - Y[n]) / G.cell * 0.5) + PEN[Math.min(3, dist[b])]; if (nd < d[b]) { d[b] = nd; prev[b] = n; push(nd, b); } }
-        for (const [kx, kz] of [[0, 2], [0, 3], [1, 2], [1, 3]]) { const b = diag(n, kx, kz); if (b < 0) continue; const nd = dn + Math.SQRT2 + PEN[Math.min(3, dist[b])]; if (nd < d[b]) { d[b] = nd; prev[b] = n; push(nd, b); } }
+        for (let k = 0; k < 4; k++) { const b = J[n * 4 + k]; if (b < 0 || !P[b] || (ok && !ok(b))) continue; const nd = dn + Math.hypot(1, (Y[b] - Y[n]) / G.cell * 0.5) + PEN[Math.min(3, dist[b])]; if (Math.fround(nd) < d[b]) { d[b] = nd; prev[b] = n; push(d[b], b); } }
+        for (const [kx, kz] of [[0, 2], [0, 3], [1, 2], [1, 3]]) { const b = diag(n, kx, kz); if (b < 0 || (ok && !ok(b))) continue; const nd = dn + Math.SQRT2 + PEN[Math.min(3, dist[b])]; if (Math.fround(nd) < d[b]) { d[b] = nd; prev[b] = n; push(d[b], b); } }
       }
       return { d, prev };
     };
@@ -195,7 +195,8 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
     say(`stairs: ${stairs.map(s => `${s.name} foot (${s.at.map(v => v.toFixed(2)).join(', ')})`).join('; ')}`);
     // 6. THE SEATS
     const S = R.userData.seats, ns = S.length / 9, doors = hubs.filter(h => h.kind === 'door' && h.node >= 0 && !h.unreached);
-    for (const h of doors) { getF(h); await yieldNow(); }
+    // each doorway's own field INTO the hall (from its lobby side, never back out into the lobby: a seat's doorway is the one it is reached through)
+    const Fin = {}; for (const h of doors) { const [hx, , hz] = h.at; Fin[h.id] = field(h.node, b => { const [x, , z] = xyz(b); return inHall(x, z) || Math.hypot(x - hx, z - hz) < 3.0; }); await yieldNow(); }
     const lobbyCost = h => Fm.d[h.node] * G.cell;
     const seats = [], unsold = { noWay: [], view: [], legroom: [] };
     // a general ray through the walk's grid (its triangles, both faces): blocked before far?
@@ -217,11 +218,11 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
       seats.push(seat);
       if (leg < 0) { unsold.legroom.push(i); continue; }
       let bh = null, bc = Infinity;
-      for (const h of doors) { const d = Fs[h.id].d[leg]; if (!(d < Infinity)) continue; const cost = d * G.cell + lobbyCost(h); if (cost < bc) { bc = cost; bh = h; } }
+      for (const h of doors) { const d = Fin[h.id].d[leg]; if (!(d < Infinity)) continue; const cost = d * G.cell + lobbyCost(h); if (cost < bc) { bc = cost; bh = h; } }
       if (!bh) { unsold.noWay.push(i); continue; }
       const eye = toW(x - fx * 0.1, y + 1.24, z - fz * 0.1), seen = stageAt.filter(p => !blocked(eye, toW(...p))).length;
       if (!seen) { unsold.view.push(i); continue; }
-      const p = way(Fs[bh.id], leg);
+      const p = way(Fin[bh.id], leg);
       seat.door = bh.id; seat.way = rnd(p); seat.seen = seen; seat.leg = rnd([xyz(leg)])[0];
       seat.level = Math.abs(x) > boxSide && z > boxZ && bh.level !== 'orchestra' ? bh.level + ' boxes' : bh.level;
       if (i % 100 === 0) { window.__cmaProg = `seat ${i}`; await yieldNow(); }
@@ -245,7 +246,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
     const nearWay = (x, y, z, m) => { const gx = Math.floor(x / HB), gz = Math.floor(z / HB); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b] of segH.get(`${gx + i},${gz + j}`) || []) { if (Math.abs(a[1] - y) > 1.5 && Math.abs(b[1] - y) > 1.5) continue; const vx = b[0] - a[0], vz = b[2] - a[2], L2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[2]) * vz) / L2)); if (Math.hypot(a[0] + vx * t - x, a[2] + vz * t - z) < m) return true; } return false; };
     const spots = [], rng = (() => { let a = 1736; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
     const levelsY = [['lobby', Q.lobby], ['mezzanine', 10.15], ['balcony', 16.16], ['gallery', 22.32]], step = 0.66;
-    const CAP = { lobby: 900, mezzanine: 240, balcony: 240, gallery: 240 }, REACH = 26;   // spots a floor; a spot's ways only to the hubs within REACH m of it
+    const CAP = { lobby: 520, mezzanine: 200, balcony: 200, gallery: 200 }, REACH = 20;   // spots a floor; a spot's ways only to the hubs within REACH m of it
     for (const [lv, ly] of levelsY) {
       const its = lv === 'lobby' ? gates : doors.filter(h => h.level === lv && h.kind === 'door');
       if (!its.length) continue;
@@ -279,7 +280,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
     const out = {
       format: 'carol-morsani-audience 1', generated_by: 'tools/carol-morsani-audience.js (python -I tools/carol-morsani-audience.py <port>) — re-run it when the hall changes; MIDTOWN.carolMorsani.audience.check() says when it must',
       frame: "CMH.root's (the hall's turned file frame): metres, the stage toward +z, the glass front at z -72, the lobby floor y 3.2",
-      grid: { cell: G.cell, rise: RISE, head: HEAD, room: { seats: 0.1, lobby: 0.3 }, nodes: N, walkable: np },
+      grid: { cell: G.cell, rise: RISE, head: HEAD, room: { seats: 0, stairs: 0.1, floors: 0.2 }, nodes: N, walkable: np },
       hubs: hubs.map(h => ({ id: h.id, kind: h.kind, level: h.level, name: h.name, side: h.side, at: h.at && rnd([h.at])[0], mouth: h.mouth, out: h.out, stair: h.stair, unreached: h.unreached || undefined })),
       seats: seats.map(s => s.way ? { i: s.i, level: s.level, door: s.door, seen: s.seen, leg: s.leg, way: s.way } : { i: s.i }),
       unsold, ways, spots: spots.map(s => ({ id: s.id, level: s.level, at: s.at, to: s.to })), log,

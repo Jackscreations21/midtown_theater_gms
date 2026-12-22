@@ -11,6 +11,29 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   Van Wezel, or a ↗ view, reloads into The Understudy behind a "Walking over…" card, and back. Every show is on one real clock
   (`?clock=` injects one). `?sides=0` is the old fixed Understudy page (a way back, for a while); `?production=` the fixed test
   pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GV (GW next).**
+<<<<<<< HEAD
+- **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Mon 21 Dec 2026 (19:30, tonight: moved from the 22nd at his word), Hamilton's
+  Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a
+  'YYYY-MM-DD' on its line in banner THE OPENING NIGHTS to open it). Before its date a house is dark (no performance, nobody of its
+  day, no audience, the ghost light); "Preview a show night" in the Skip to box opens it for the tab's session; manual Play still
+  runs the show; `?openings=0` (and every fixed `?production=`) turns the dates off. `houses.check()` has the dates' rows; a dark
+  house's evening / day / audience checks say "dark: opens …" and run as a show night.
+- **THE DOORS AT THE HALF (branch `openings`, second commit).** Jack: doors open 30 min before the curtain and people line up before
+  that. `DOORS_OPEN = 30` beside the timetable drives every house's street and house doors (house 1's and Theatre 2's street doors
+  were 42 before). House 1's and Theatre 2's early audience (from an hour before) queue on Broadway in two files along the Midtown
+  front (house 1's west, bending along the north row; Theatre 2's east, then down the Van Wezel's west wall), file in from the
+  half (one every 1.4 s; ~60 in line at T-35, gone by ~T-28). The Van Wezel already lined up outside from T-45 with its street
+  doors at T-30 (unchanged but for the constant). Weak: nobody is seen opening the doors or taking tickets; the people in line
+  only sway and look round (the instanced crowd has no clips).
+=======
+- **Carol Morsani Hall's back of house is built (2026-12-22, branch `morsani-backstage`, not merged):** `docs/carol-morsani-backstage.md`.
+  The stage house fitted (53 line sets, fly and loading galleries, grid 27.5, masking, four electrics at 13.6, the house curtain
+  on line 1, the iron), a rear stage (20 × 14.3 × 13.95, opening 14.0 × 13.15), a stage-left bay and the side stage for
+  Beetlejuice's set, a crossover over and one under the stage, the stage door and twenty rooms, a trap room, a back lane; Carol
+  Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: Beetlejuice's sign and show curtain must move
+  upstage of the proscenium wall (lines 1–2) and its sets 0.6 m upstage (the doc says how); the electrics' units clear the
+  houses' roofline by 0.09 m; no pit; the galleries by ladder only; nobody has walked it but the check.
+>>>>>>> origin/main
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**
