@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midtown House</title>
+<link rel="icon" href="data:,"><!-- (THE LOAD CLOCK: no icon of its own, so the browser asked the Pages domain's root for /favicon.ico, a 404 every visit) -->
 <!--
   THE SIDES (2026-12-21, the plain URL since 2026-12-22; PRODUCTION_KEY = 'sides'; banner THE SIDES; ?sides=0 the old fixed
   Understudy page): one big production per side of the street, all three shows on one real clock (THE WORLD CLOCK, THE HOUSES'
@@ -10658,12 +10659,16 @@ function undPartner(T) {
 }
 // ---- E: the kits. Materials from the CC0 maps in assets/understudy/textures (ambientCG and Poly Haven), one per surface, shared
 // by every prop that wears it, lit like the bodies (lxBodyMat). A map arrives a moment after the material is made.
-const UTEX = { dir: 'assets/understudy/textures/', cache: new Map(), mats: new Map() };
+const UTEX = { dir: 'assets/understudy/textures/', px: 1024, cache: new Map(), mats: new Map() };
 function utexMap(path, srgb, rep = 1) {
   const key = path + rep; let t = UTEX.cache.get(key); if (t) return t;
+  // (THE LOAD CLOCK, 2026-12-22: the kits' maps were the 1k/2k originals, 23.5 MB — 41 % of the Van Wezel side's first visit, all
+  // waited for behind the loading card. tools/presize-textures.py writes each at most UTEX.px across (the 1k ones keep their size,
+  // the four 2k ones are halved; JPEG q95 4:4:4), 8.7 MB, listed in the pre-sized manifest's `kit`; the original if it is not there)
+  const pre = UPRE.man && UPRE.man.kit && UPRE.man.kit['textures/' + path + '@' + UTEX.px];
   // (the second load pass: the picture decoded off the main thread before the texture is given it — sent as it came, the 1k/2k
   // JPEG was decoded at its upload, in a frame)
-  t = new THREE.Texture(); new THREE.ImageLoader().load(UTEX.dir + path, im => { const put = () => { t.image = im; t.needsUpdate = true; requestRender(); }; if (im.decode) im.decode().then(put, put); else put(); });
+  t = new THREE.Texture(); new THREE.ImageLoader().load(pre ? 'assets/understudy/' + pre.f : UTEX.dir + path, im => { const put = () => { t.image = im; t.needsUpdate = true; requestRender(); }; if (im.decode) im.decode().then(put, put); else put(); });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; UTEX.cache.set(key, t); return t;
 }
@@ -10692,7 +10697,7 @@ function ufurMaps() {
   const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   g.fillStyle = '#8a8070'; g.fillRect(0, 0, N, N);
-  const H = document.createElement('canvas'); H.width = H.height = N; const h = H.getContext('2d'); h.fillStyle = '#000'; h.fillRect(0, 0, N, N);
+  const H = document.createElement('canvas'); H.width = H.height = N; const h = H.getContext('2d', { willReadFrequently: true });   // (read back below: a CPU canvas. On the GPU its getImageData waited for all the GPU had queued — up to 1.8 s of the Van Wezel's load: THE LOAD CLOCK) h.fillStyle = '#000'; h.fillRect(0, 0, N, N);
   for (let i = 0; i < 9000; i++) {
     const x = rnd() * N, y = rnd() * N, L = 14 + rnd() * 30, sway = (rnd() - 0.5) * 10, v = 150 + rnd() * 105 | 0, w = 1 + rnd() * 1.6;
     for (const [c, col] of [[g, `rgba(${v},${v - 8},${v - 26},0.55)`], [h, `rgba(255,255,255,${0.25 + rnd() * 0.3})`]]) {
@@ -16269,6 +16274,10 @@ async function fohLoad(key) {
     const built = mod.build(FOH[kk], fohCtx(key));
     await renderer.compileAsync(built.group, camera, scene);   // (its programs linked off the frame: THE LAG PASS's trap)
     built.group.visible = false; scene.add(built.group); built.group.updateMatrixWorld(true);
+    // (THE LAG HUNT, 2026-12-22: the worklights' scan patches every lit material it finds, and the patch is in the program's key —
+    // so what compileAsync linked above was not what is drawn: six programs linked in the first frame on Broadway, 3.4 s frozen.
+    // Patched and warmed hidden, as Theatre 2's set is (t2Warm), and only then shown)
+    await t2Warm();
     built.ms = performance.now() - t0; built.kit = FOH[kk];
     FOH.built[key] = built;
     console.info(`front of house: ${key} — ${built.group.children.length} meshes, ${Math.round(built.group.userData.triangles || 0)} triangles, ${(built.footprints || []).length} standing pieces · ${built.ms.toFixed(0)} ms`);
@@ -26993,7 +27002,7 @@ function upreLoad() {
   return (UPRE.p = fetch('assets/understudy/textures-s/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { UPRE.man = j && j.v === 1 ? j : null; UPRE.done = true;
     // the set's own maps (every one is used: the tool lists only what the scenery asks for) asked for now, at low priority, so they
     // come in while the houses are built instead of after (the scenery finds them in the HTTP cache)
-    if (UPRE.man) for (const e of [...Object.values(UPRE.man.tex || {}), ...Object.values(UPRE.man.pack || {})]) fetch('assets/understudy/' + e.f, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }));
+    if (UPRE.man) for (const e of [...Object.values(UPRE.man.tex || {}), ...Object.values(UPRE.man.pack || {}), ...Object.values(UPRE.man.kit || {})]) fetch('assets/understudy/' + e.f, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }));
 }
 function undScenLoad() {
   if (USC.loading || !PRODUCTION || !PRODUCTION.scenery) return;
@@ -46997,7 +47006,7 @@ const perfV = new THREE.Vector3();
 // the scene — seen or not — gets its program (and its albedo's, for the pools' depth pass) compiled in the background
 // (compileAsync, KHR_parallel_shader_compile), through a stand-in of its own kind (mesh, instanced, skinned) in a scratch
 // scene lit by the real one; and the faces' and fingers' materials, made on first need, are made and compiled here first.
-const PERF_WARM = { done: new Set(), n: 0, busy: false, meshes: 0, ms: 0 };
+const PERF_WARM = { done: new Set(), n: 0, busy: false, meshes: 0, ms: 0, slice: 6 };   // slice: ms of program building a frame once the page is up (THE WARM-UP IN SLICES)
 function perfWarm() {
   if (PERF_WARM.busy) return; const t0 = performance.now();
   const lit = new THREE.Scene(), alb = new THREE.Scene(), seen = PERF_WARM.done, pl = new THREE.Scene(), pa = new THREE.Scene();   // (pl, pa: lightless, for the passes — below)
@@ -47007,7 +47016,12 @@ function perfWarm() {
     else if (o.isSprite) p = new THREE.Sprite(m);   // (the load pass: sprites were left out — the stage's worklight heads, ~0.7 s the first time the Van Wezel was seen)
     else if (o.isPoints) p = new THREE.Points(o.geometry, m); else if (o.isLine) p = new THREE.LineSegments(o.geometry, m); else p = new THREE.Mesh(o.geometry, m);
     p.receiveShadow = o.receiveShadow; p.frustumCulled = false; return p; };
-  const add = (o, m, into, tag) => { const g = o.geometry, key = m.uuid + '.' + m.customProgramCacheKey() + m.side + (m.forceSinglePass ? 'f' : '') + tag + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'I' : 'i') : 'm') + (g.attributes.color ? g.attributes.color.itemSize : 0) + (g.attributes.tangent ? 't' : '') + (g.morphAttributes.position ? 'p' : '') + (o.receiveShadow ? 'r' : '');
+  // (THE LAG HUNT, 2026-12-22: a material's customProgramCacheKey() is, by default and in several patches, its onBeforeCompile's
+  // SOURCE TEXT — every material of every mesh, every pass: 0.2 s of a frame every 10 s, 1.4 s of Theatre 2's arrival. Kept per
+  // material while its two functions are the same ones: a patch replaces them, and its key is read again)
+  const PK = PERF_WARM.pk || (PERF_WARM.pk = new WeakMap()), cpk = m => { const f = m.customProgramCacheKey, b = m.onBeforeCompile; let e = PK.get(m);
+    if (!e || e.f !== f || e.b !== b) PK.set(m, e = { f, b, k: m.customProgramCacheKey() }); return e.k; };
+  const add = (o, m, into, tag) => { const g = o.geometry, key = m.uuid + '.' + cpk(m) + m.side + (m.forceSinglePass ? 'f' : '') + tag + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'I' : 'i') : 'm') + (g.attributes.color ? g.attributes.color.itemSize : 0) + (g.attributes.tangent ? 't' : '') + (g.morphAttributes.position ? 'p' : '') + (o.receiveShadow ? 'r' : '');
     if (seen.has(key)) return; seen.add(key); into.add(proxy(o, m)); };
   let meshes = 0;
   // (the load pass: THE WORKLIGHTS' scan patches a lit material once a second after it is made — a program compiled here before
@@ -47030,7 +47044,7 @@ function perfWarm() {
       if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a');
       else if (!o.isMesh || m.isShaderMaterial) add(o, m, alb, 'p');
       if (m.isShaderMaterial && !m.lights) { add(o, m, pl, 's'); add(o, m, pa, 'S'); } } });   // (a shader of its own may be drawn in a pass of its own, with no lights: the air's sources)   // (the load pass: a sprite, points, a line or a shader of its own is drawn by the pools' depth pass in its OWN material into the linear target — the stage's worklight heads, the house's snow: 9 programs, 0.7 s the first time the Van Wezel was seen)
-  PERF_WARM.meshes = meshes;
+  PERF_WARM.meshes = meshes; PERF_WARM.scanMs = +(performance.now() - t0).toFixed(1);   // (the scan's own cost: THE LAG HUNT)
   // THE TEXTURES (the booth pass, 2026-12-20): a texture is sent to the GPU the first time something drawn uses it — stepping into
   // the Van Wezel's booth sent 175 at once (its own gear, and everything the window and the show cameras see: ~1.8 s in two
   // frames). Every texture not yet sent is queued here and sent a few a frame by perfTick (PERF_WARM.texQ, ≤ ~3 ms a frame).
@@ -47060,14 +47074,37 @@ function perfWarm() {
       const o = new THREE.SkinnedMesh(sg, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.receiveShadow = true; add(o, m, lit, ''); add(o, lxAlbedoOf(m, o), alb, 'a'); } }
   PERF_WARM.n = lit.children.length + alb.children.length + pl.children.length + pa.children.length; if (!PERF_WARM.n) { PERF_WARM.settled = true; return; }   // (a pass that found nothing new: THE EARLY BOOTH waits for one)
   PERF_WARM.busy = true; if (BOOT.on) PERF_WARM.settled = false;   // (behind the loading screen a pass that found something is not the last: THE START-UP waits for one that finds nothing)
-  const prevT = renderer.getRenderTarget();
-  renderer.setRenderTarget(null); const a = renderer.compileAsync(lit, camera, scene);
-  renderer.setRenderTarget(PERF_WARM.rt || (PERF_WARM.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }))); const b = renderer.compileAsync(alb, camera, scene);   // (the albedo pass draws into a linear target: its programs keyed so)
-  const c = renderer.compileAsync(pa, camera);
-  renderer.setRenderTarget(null); const d = renderer.compileAsync(pl, camera);
-  renderer.setRenderTarget(prevT);
+  const prevT = renderer.getRenderTarget(), RT = PERF_WARM.rt || (PERF_WARM.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));   // (the albedo pass draws into a linear target: its programs keyed so)
+  const KINDS = [[lit, null, scene], [alb, RT, scene], [pa, RT, null], [pl, null, null]];
+  let all;
+  if (BOOT.on) {                                             // behind the loading screen: everything at once (nobody sees the frames)
+    all = Promise.all(KINDS.map(([sc, rt, env]) => { renderer.setRenderTarget(rt); const p = env ? renderer.compileAsync(sc, camera, env) : renderer.compileAsync(sc, camera); return p; }));
+    renderer.setRenderTarget(prevT);
+  } else {
+    // THE WARM-UP IN SLICES (THE LAG HUNT, 2026-12-22): a pass that found a lot — Theatre 2's set and company on arriving, 124
+    // programs — built every program's source in ONE frame (three's compile is synchronous up to the GPU's own linking): 1.4 s of
+    // a 3.7 s frame. With the page up it now hands the stand-ins to compileAsync a few at a time, PERF_WARM.slice ms of it a
+    // frame, the same stand-ins in the same scenes' keys (lights from the real scene, the same targets); `busy` till all are in.
+    all = (async () => {
+      const ps = [];
+      for (const [sc, rt, env] of KINDS) {
+        const kids = sc.children.slice();
+        while (kids.length) {
+          const t1 = performance.now();
+          while (kids.length && performance.now() - t1 < PERF_WARM.slice) {
+            const part = new THREE.Scene(); for (let k = 0; k < 4 && kids.length; k++) part.add(kids.shift());
+            const was = renderer.getRenderTarget(); renderer.setRenderTarget(rt);
+            ps.push((env ? renderer.compileAsync(part, camera, env) : renderer.compileAsync(part, camera)).then(() => part.clear()));
+            renderer.setRenderTarget(was);
+          }
+          if (kids.length) await new Promise(r => requestAnimationFrame(r));
+        }
+      }
+      return Promise.all(ps);
+    })();
+  }
   PERF_WARM.ms = performance.now() - t0;
-  Promise.all([a, b, c, d]).catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); pl.clear(); pa.clear(); requestRender(); if (BOOT.on) PERF.scan = 0; });   // (behind the loading screen the next pass at once: the one that finds nothing ends the wait)
+  all.catch(e => console.warn('perfWarm: compile failed —', e)).then(() => { PERF_WARM.busy = false; lit.clear(); alb.clear(); pl.clear(); pa.clear(); requestRender(); if (BOOT.on) PERF.scan = 0; });   // (behind the loading screen the next pass at once: the one that finds nothing ends the wait)
 }
 // (THE EARLY BOOTH, by `go`: a warm-up pass has found nothing left to compile, and the queued textures are sent)
 function perfWarmReady() { return !!PERF_WARM.settled && !PERF_WARM.busy && !(PERF_WARM.texQ && PERF_WARM.texQ.length); }
@@ -47130,7 +47167,7 @@ function perfCheck() {
   } finally { Object.assign(PERF, JSON.parse(keep)); UAIR.liteK = keepL; perfApply(); }
   const r = { pass: !fails.length, fails, lines }; console.info(`perf.check: ${r.pass ? 'PASS' : 'FAIL ' + fails.join('; ')} — ${lines.join('; ')}`); return r;
 }
-const PERF_API = { check: perfCheck, get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft(), marks: BOOT.marks }, warm: perfWarmReady() }; },
+const PERF_API = { check: perfCheck, get state() { return { auto: PERF.auto, step: PERF.lite, name: PERF_NAMES[PERF.lite], fps: +PERF.fps.toFixed(1), frameMs: +(PERF.ema * 1000).toFixed(1), saved: PERF.saved.map(x => +(x * 1000).toFixed(1)), wait: PERF.tau, steps: PERF.steps, casts: { full: LX_CASTB.full, est: LX_CASTB.est }, boot: { on: BOOT.on, held: +BOOT.t.toFixed(1), why: BOOT.why, left: bootLeft(), marks: BOOT.marks }, warm: perfWarmReady(), warmScanMs: PERF_WARM.scanMs }; },
   auto: on => { PERF.auto = on === undefined ? !PERF.auto : !!on; if (!PERF.auto) perfUI(); return PERF.auto; }, step: n => { PERF.auto = false; return perfStep(n, 'by hand'); } };
 
 /* ---------------------------------------------------------------- THE START-UP (2026-12-21, the load pass; the owner: "Make the page
@@ -47169,6 +47206,9 @@ function bootPrefetch() {
 async function bootStill() {
   try {
     const [p, t] = VIEWS['v-back']; camera.position.set(...p); camera.lookAt(...t); camera.updateMatrixWorld();
+    // (THE LOAD CLOCK, 2026-12-22: drawn straight away, this picture compiled its programs on the main thread — 0.5–2.1 s frozen,
+    // measured, while the other halls' models waited to be parsed. Compiled off the thread first; the picture is the same)
+    try { await renderer.compileAsync(scene, camera); } catch (e) { /* drawn as before: it compiles them itself */ }
     renderer.render(scene, camera);
     // (kept as a picture of its own: the canvas is cleared whenever the page's header grows while the houses are built)
     const L = document.getElementById('load'), c2 = document.createElement('canvas'); c2.id = 'loadstill';
