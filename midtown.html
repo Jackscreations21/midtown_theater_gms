@@ -23570,7 +23570,7 @@ function vwGearBuild(model) {
     if (ceil) try {
       const m = ceil.material, g = ceil.geometry, C = g.attributes.color, N = g.attributes.normal; CEIL.copy(m.color);
       if (m.map && m.map.image) {
-        const cv = document.createElement('canvas'); cv.width = cv.height = 16; const c2 = cv.getContext('2d', { willReadFrequently: true });   // (read back: THE LOAD CLOCK) c2.drawImage(m.map.image, 0, 0, 16, 16);
+        const cv = document.createElement('canvas'); cv.width = cv.height = 16; const c2 = cv.getContext('2d'); c2.drawImage(m.map.image, 0, 0, 16, 16);
         const d = c2.getImageData(0, 0, 16, 16).data, s = [0, 0, 0], lin = m.map.colorSpace === THREE.SRGBColorSpace ? c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) : c => c;
         for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += lin(d[i + k] / 255);
         CEIL.multiply(new THREE.Color(s[0] / 256, s[1] / 256, s[2] / 256));

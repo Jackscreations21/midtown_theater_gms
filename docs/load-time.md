@@ -89,8 +89,9 @@ From the CPU profiles of a cold Midtown and a cold Van Wezel load (`--prof`):
 - **The kits' maps pre-sized** (`tools/presize-textures.py`, section `kit`; `utexMap`): at most 1024 px (the 1k maps keep their
   size, the four 2k maps are halved), JPEG q95 4:4:4: 23.5 → 8.7 MB, and prefetched with the set's. The kits are hand props
   and small pieces at 1.5–6 repeats a metre.
-- **Read-back canvases on the CPU** (`willReadFrequently`): the fur's height, the scenery's grey wear map and procedural bumps, the
-  Van Wezel ceiling's 16 px sample.
+- **Read-back canvases on the CPU** (`willReadFrequently`): the fur's height, the scenery's grey wear map and procedural bumps. (The Van
+  Wezel ceiling's 16 px colour sample is left on the GPU canvas: a CPU canvas averages a map's pixels a little differently, and
+  that sample sets the ceiling's colour.)
 - **The first picture compiled off the thread** (`bootStill`: `compileAsync`, then draw).
 - **No /favicon.ico 404** (a `data:` icon).
 - **Lag:** the warm-up's program keys kept per material; the warm-up handing its stand-ins over a few at a time once the page is
@@ -154,3 +155,12 @@ Chromes drawing at up to 165 frames a second on the same GPU). What is the page'
   body material in a variant the warm-up did not make), and two on the walk ("Color_008" in the lobby, "Color_000" in house 1:
   ~0.5–0.6 s each; materials that appear the frame they are drawn). The audience's way-finding grid (0.1–0.3 s frames as an
   audience is built). Left for whoever owns those parts.
+
+## Pictures
+
+`.claude/progress-shots/today/` of the main checkout: `load-before-*.png` / `load-after-*.png` (the first view, house 1, Theatre 2,
+the lobby; the Van Wezel side's arrival, its hall, Carol Morsani's seats), side by side in `load-compare-mt.png` and
+`load-compare-vw.png`; the 2048 px scan test in `load-scan-compare-closeup.png`. The pairs match but for two: the first view's
+worklight pattern on the ceiling (it moves with time), and the Van Wezel hall's upper ceiling band, bright before and dark
+after. The one change that touched that ceiling (its colour sample read from a CPU canvas) was taken back out on suspicion; the
+hall was NOT photographed again after that, so whether the band was that or the house lights' state is not established.
