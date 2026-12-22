@@ -3609,6 +3609,25 @@ include the place a failure would show — the corridor behind the house, not on
   1,700 frames a second; inside a `requestAnimationFrame` callback the throw only stops that callback and the promise waiting on it
   never settles. Reduce instead of spreading.
 
+## From the front of house (2026-12-22, `front-of-house-detail`)
+
+- **Python's text mode on Windows writes CRLF (again).** The Broadway round's trap still bites: read and write with
+  `newline=''`. And a script that cuts a file between two `index()` hits must search after the round's own header — the same
+  bullet title already stood 1,300 lines earlier and the cut took everything between.
+- **The audience's plan walks through the belt lanes' posts.** The Midtown lobby's planned bodies pass within 0.17 m of the
+  existing stanchion posts (the grid's room is 0.3 m, the way's lateral spread puts shoulders on them): a scanner hung on a post
+  was "inside" 300+ times. Anything new by a house door goes on the wall past the casing (0.17 m out), and `MIDTOWN.foh.check()`
+  walks every body of eleven performances against it — one performance passed where eleven did not.
+- **An atlas packed as you go runs out.** Tall blade words in a shelf packer leave each shelf 980 px tall: the fourth front's
+  prints fell off a 2048 canvas silently (black faces). Pack all requests at once, tallest first, and share a rect between
+  requests with the same key.
+- **A headless reload of the Van Wezel side lands on Midtown.** `location.reload()` after `MIDTOWN.portal.go('vw')` opens the
+  plain page again (THE SIDES); go over with the portal each time, and wait for the side card to be gone, not only the loader.
+- **The street's ACTUAL TIME reads the real clock, not `?clock=`.** A 9 pm `?clock=` still draws Broadway by day; pictures at
+  night need `MIDTOWN.street.mode('night')` (and put it back to 'actual': it is remembered in localStorage).
+- **Bulbs as spheres cost more than the marquee.** 92 k triangles of fronts were three quarters bulbs; flat 6-sided discs read
+  the same at street distance for an eighth.
+
 ## From working the stage (2026-12-22, `operate-flys-props`; Jack: "make it so i can actually operate the flys and move around props")
 
 - **A parent's `updateMatrixWorld()` in a per-frame read walks its whole subtree.** Reading 76 props' world poses each frame with
