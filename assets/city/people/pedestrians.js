@@ -9,7 +9,7 @@
 // Rules kept: time only from update(dt) (never setTimeout); deterministic for a seed and the same camera path; positions are
 // world metres (put peds.group in the scene untransformed); yaw 0 faces +z, as the game's people.
 import * as THREE from 'three';
-import { crowd, makeLook, rng, hashStr, gaitBlend, seatOffset, TYPES, HAIR_STYLES, _internal } from '../people.js';
+import { crowd, makeLook, rng, hashStr, gaitBlend, seatOffset, pumpBuilds, _internal } from '../people.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -165,7 +165,7 @@ class Pedestrians {
   }
   _crowd(n, context, seed, nearPool, lookOpts) {
     const looks = []; for (let i = 0; i < n; i++) looks.push(makeLook((hashStr('pedlook' + seed + context) + i * 7919) >>> 0, { context, ...(lookOpts || {}) }));
-    const c = crowd(n, { mode: 'ext', looks, nearPool, poolDist: this.opts.nearDist ?? 13, midDist: this.opts.midDist ?? 32 });
+    const c = crowd(n, { mode: 'ext', looks, nearPool, poolDist: this.opts.nearDist ?? 16, midDist: this.opts.midDist ?? 32, pump: false });
     this.group.add(c.group);
     const e = { crowd: c, n, context, looks, base: looks.map(l => l.flags) };
     this.crowds.push(e); return e;
@@ -175,7 +175,7 @@ class Pedestrians {
     const age = lk.age, vBase = age > 72 ? 0.95 : age > 60 ? 1.15 : age < 12 ? 1.2 : 1.36;
     return { cr, ci: i, S, look: lk, sc: lk.height / S.lm.height, r, state: OFF, p: 0, s: 0, d: 0, dir: 1, v: 0, vPref: vBase + (r() - 0.5) * 0.36, lane: 0.25 + 0.6 * r(),
       x: 0, z: 0, y: 0, yaw: 0, vx: 0, vz: 0, goal: { kind: 'end', p: 0, s: 0, d: 0, a: null, slot: -1, q: null, cx: null, side: 0 }, route: [], timer: 0, stuck: 0,
-      moving: false, still: 0, clip: 'Idle_Loop', t: 0, once: false, ph: r(), rate: 0.85 + 0.3 * r(), fromClip: 'Idle_Loop', fromT: 0, fade: 1, vary: 0, acts: null, steerK: 0, cvs: 0, cvd: 0, vr: 0,
+      moving: false, still: 0, clip: 'Idle_Loop', t: 0, once: false, ph: r(), rate: 0.85 + 0.3 * r(), fromClip: 'Idle_Loop', fromT: 0, fade: 1, vary: 0, acts: null, steerK: 1 + (i % 3), cvs: 0, cvd: 0, vr: 0,
       tx: 0, tz: 0, tyaw: null, stepV: 0.9, after: null, qk: -1, theatre: null, crossT: 0, cx0: 0, cz0: 0, cx1: 0, cz1: 0, waited: 0, seatY: 0, enteredRed: false };
   }
   _anchor(a, i) {
@@ -234,9 +234,10 @@ class Pedestrians {
     this._grid();
     for (const w of this.W) if (w.state !== OFF) this._step(w, dt);
     for (const w of this.W) if (w.state !== OFF) this._animate(w, dt);
+    pumpBuilds(this.opts.buildMs ?? 3);                         // (new outfits' clothes, a few ms a frame: near people appear when theirs exist)
     for (const e of this.crowds) { if (e.dirty) { e.crowd.appTex.needsUpdate = true; e.dirty = false; } e.crowd.update(dt, camera); }
     let near = 0, mid = 0, far = 0, draws = 0, tris = 0; for (const e of this.crowds) { const s = e.crowd.stats; near += s.near || 0; mid += s.mid; far += s.far; draws += s.draws; tris += s.tris; }
-    this.stats = { active, want, near, mid: mid - near, far, draws, tris };
+    this.stats = { active, want, near, mid, far, draws, tris };   // (mid, far: instances drawn at each level; one fading between two counts in both)
   }
   _seen(w) { this._sph.center.set(w.x, w.y + 0.9, w.z); return this.frustum.intersectsSphere(this._sph) && Math.hypot(w.x - this.cam.x, w.z - this.cam.z) < this.radius * 0.8; }
   _grid() {

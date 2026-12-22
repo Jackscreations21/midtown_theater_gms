@@ -312,7 +312,7 @@ const STREET = {
   north: { id: 'north', pts: [[-130, -8.25], [130, -8.25]], width: 4.5, y: 0.15, kerb: 1 },
   south: { id: 'south', pts: [[-130, 8.25], [130, 8.25]], width: 4.5, y: 0.15, kerb: -1 },
   cafe: { x0: 58, z0: 9.0, x1: 67, z1: 10.5 },
-  views: { pavement: [16, 1.62, 8.9, -12, 1.35, 4.2], crossing: [9, 2.2, -2.5, 0, 0.9, -4], bus: [22, 1.7, 4.2, 31, 1.0, 8.5], queue: [-46, 2.4, -3.2, -72, 0.9, -9.8], above: [6, 34, 30, 0, 0, -2], high: [0, 75, 70, 0, 0, -5] },
+  views: { pavement: [16, 1.62, 8.9, -12, 1.35, 4.2], crossing: [9, 2.2, -2.5, 0, 0.9, -4], bus: [22, 1.7, 4.2, 31, 1.0, 8.5], queue: [-46, 2.4, -3.2, -72, 0.9, -9.8], above: [22, 26, 0.5, -2, 0, 0], high: [70, 80, 0.5, -10, 0, 0] },
 };
 function streetOpts(o = {}) {
   const st = STREET;
@@ -595,7 +595,16 @@ async function checkStreet(opt = {}) {
     for (const tr of tracks.values()) for (const h of tr.h) { if (h.length < 60) continue; const minY = Math.min(...h.map(q => q.y)); let s0 = -1;
       for (let k = 1; k < h.length; k++) { const pl = h[k].y < minY + 0.012 * tr.p.scale; if (pl && s0 < 0) s0 = k; if ((!pl || k === h.length - 1) && s0 >= 0) { if (k - s0 > 6) { worst = Math.max(worst, Math.hypot(h[k - 1].x - h[s0].x, h[k - 1].z - h[s0].z)); n++; } s0 = -1; } } }
     F.dispose(); row('street: feet do not slide at the near level (≤ 1 cm a step)', worst <= 0.01 && n >= 10, `${(worst * 100).toFixed(2)} cm worst over ${n} stances`, `${tracks.size} near walkers tracked, 5 s at 120 Hz (varied speeds, passing, turning)`); }
-  // e. the GPU: the street's 300 drawn alone from the pavement, 1920 × 1080
+  // e. sixteen and more new near people at once (the camera dropped into the crowd; outfits never built before): their clothes are
+  // built a few ms a frame and each frame's whole people work (sim, crowds, near people, builds) stays under 8 ms
+  { const P2 = mk({ seed: 7000 + (checkStreet.runs = (checkStreet.runs || 0) + 1), radius: 45 }); cam.position.set(16, 60, 260); cam.lookAt(16, 0, 0); cam.updateMatrixWorld();
+    for (let k = 0; k < 60; k++) P2.update(1 / 60, cam, 18.2);
+    camAt(0); const T = []; let at16 = -1;
+    for (let k = 0; k < 60 * 25; k++) { const a = performance.now(); P2.update(1 / 60, cam, 18.2); T.push(performance.now() - a); if (at16 < 0 && P2.crowds[0].crowd.pool.size >= 16) at16 = k; }
+    const worst = Math.max(...T), over = T.filter(x => x > 8).length;
+    row('street: 16+ new near people — no frame over 8 ms of people work', at16 >= 0 && over === 0, `worst frame ${worst.toFixed(1)} ms, ${over} over 8 ms; 16 near after ${(at16 / 60).toFixed(1)} s (${P2.crowds[0].crowd.pool.size} near at the end)`, `25 s from the camera's arrival, 60 Hz steps; new clothes built ${CP.BUILD_STATS ? '≤ 3 ms a frame' : ''}`);
+    P2.dispose(); }
+  // f. the GPU: the street's 300 drawn alone from the pavement, 1920 × 1080
   { const G = mk({ seed: 11 }); camAt(0); for (let k = 0; k < 90; k++) G.update(1 / 60, cam, 18.2);
     const sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(); renderer.setPixelRatio(1); renderer.setSize(1920, 1080, false); cam.aspect = 1920 / 1080; cam.updateProjectionMatrix();
     const g = await timeScene(G.group, cam, 120);

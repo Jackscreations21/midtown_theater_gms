@@ -544,26 +544,30 @@ function blendPose(S, out, a, b, w) {                          // out = mix(a, b
 // forward kinematics of a pose buffer → world matrices (Float32Array nJ×16), skeleton space (the person's own frame)
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s1 = new THREE.Vector3(1, 1, 1);
 function fk(S, pose, out) {
-  const nJ = S.nJ, pb = nJ * 4;
-  for (let i = 0; i < nJ; i++) {
-    _q.fromArray(pose, i * 4);
-    if (S.names[i] === 'pelvis') _v.set(pose[pb], pose[pb + 1], pose[pb + 2]); else _v.fromArray(S.restPos, i * 3);
-    _m.compose(_v, _q, _s1);
-    const p = S.parent[i];
-    if (p >= 0) { const M = _mw; M.fromArray(out, p * 16); M.multiply(_m); M.toArray(out, i * 16); } else _m.toArray(out, i * 16);
-  }
+  if (S.pelvisI === undefined) S.pelvisI = S.names.indexOf('pelvis');
+  for (let i = 0, nJ = S.nJ; i < nJ; i++) fkOne(S, pose, out, i);
   return out;
 }
 const _mw = new THREE.Matrix4();
 // the same for joint i and its descendants only (after a change to joint i's rotation); joints are ordered parents first
 function fkSub(S, pose, out, i) {
+  if (S.pelvisI === undefined) S.pelvisI = S.names.indexOf('pelvis');
   if (!S.desc) { S.desc = []; for (let j = 0; j < S.nJ; j++) { const d = []; for (let k = j + 1; k < S.nJ; k++) { let a = S.parent[k]; while (a >= 0 && a !== j) a = S.parent[a]; if (a === j) d.push(k); } S.desc.push(Int16Array.from(d)); } }
-  const pb = S.nJ * 4, one = j => {
-    _q.fromArray(pose, j * 4); if (S.names[j] === 'pelvis') _v.set(pose[pb], pose[pb + 1], pose[pb + 2]); else _v.fromArray(S.restPos, j * 3);
-    _m.compose(_v, _q, _s1); const p = S.parent[j]; if (p >= 0) { _mw.fromArray(out, p * 16); _mw.multiply(_m); _mw.toArray(out, j * 16); } else _m.toArray(out, j * 16);
-  };
-  one(i); const d = S.desc[i]; for (let k = 0; k < d.length; k++) one(d[k]);
+  fkOne(S, pose, out, i); const d = S.desc[i]; for (let k = 0; k < d.length; k++) fkOne(S, pose, out, d[k]);
   return out;
+}
+function fkOne(S, pose, out, j) {                              // (plain arithmetic: rigid transforms, column-major like THREE.Matrix4)
+  const pb = S.nJ * 4, q = j * 4, x = pose[q], y = pose[q + 1], z = pose[q + 2], w = pose[q + 3];
+  let tx, ty, tz; if (j === S.pelvisI) { tx = pose[pb]; ty = pose[pb + 1]; tz = pose[pb + 2]; } else { tx = S.restPos[j * 3]; ty = S.restPos[j * 3 + 1]; tz = S.restPos[j * 3 + 2]; }
+  const x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
+  const a0 = 1 - (yy + zz), a1 = xy + wz, a2 = xz - wy, a4 = xy - wz, a5 = 1 - (xx + zz), a6 = yz + wx, a8 = xz + wy, a9 = yz - wx, a10 = 1 - (xx + yy);
+  const o = j * 16, p = S.parent[j];
+  if (p < 0) { out[o] = a0; out[o + 1] = a1; out[o + 2] = a2; out[o + 3] = 0; out[o + 4] = a4; out[o + 5] = a5; out[o + 6] = a6; out[o + 7] = 0; out[o + 8] = a8; out[o + 9] = a9; out[o + 10] = a10; out[o + 11] = 0; out[o + 12] = tx; out[o + 13] = ty; out[o + 14] = tz; out[o + 15] = 1; return; }
+  const P = p * 16, b0 = out[P], b1 = out[P + 1], b2 = out[P + 2], b4 = out[P + 4], b5 = out[P + 5], b6 = out[P + 6], b8 = out[P + 8], b9 = out[P + 9], b10 = out[P + 10];
+  out[o] = b0 * a0 + b4 * a1 + b8 * a2; out[o + 1] = b1 * a0 + b5 * a1 + b9 * a2; out[o + 2] = b2 * a0 + b6 * a1 + b10 * a2; out[o + 3] = 0;
+  out[o + 4] = b0 * a4 + b4 * a5 + b8 * a6; out[o + 5] = b1 * a4 + b5 * a5 + b9 * a6; out[o + 6] = b2 * a4 + b6 * a5 + b10 * a6; out[o + 7] = 0;
+  out[o + 8] = b0 * a8 + b4 * a9 + b8 * a10; out[o + 9] = b1 * a8 + b5 * a9 + b9 * a10; out[o + 10] = b2 * a8 + b6 * a9 + b10 * a10; out[o + 11] = 0;
+  out[o + 12] = b0 * tx + b4 * ty + b8 * tz + out[P + 12]; out[o + 13] = b1 * tx + b5 * ty + b9 * tz + out[P + 13]; out[o + 14] = b2 * tx + b6 * ty + b10 * tz + out[P + 14]; out[o + 15] = 1;
 }
 function jointWorldPos(S, W, name, v = new THREE.Vector3()) { const i = S.idx[name]; return v.set(W[i * 16 + 12], W[i * 16 + 13], W[i * 16 + 14]); }
 
@@ -1135,17 +1139,19 @@ function adjacency(tris, n) {
   const adj = new Int32Array(off[n]); for (let i = 0; i < n; i++) { let k = off[i]; for (const j of sets[i]) adj[k++] = j; }
   return { off, adj };
 }
-function smoothPos(p, adj, n, iters, mask) {                   // Taubin smoothing (no shrinking), weighted by mask (0..1)
+function* smoothPosG(p, adj, n, iters, mask) {                 // Taubin smoothing (no shrinking), weighted by mask (0..1)
   const { off, adj: A } = adj, tmp = new Float32Array(p.length);
-  const step = lam => { for (let i = 0; i < n; i++) { const f = lam * (mask ? mask[i] : 1); let sx = 0, sy = 0, sz = 0; const c = off[i + 1] - off[i];
+  for (let it = 0; it < iters * 2; it++) { const lam = it & 1 ? -0.58 : 0.55; for (let i = 0; i < n; i++) { if ((i & 4095) === 4095) yield 'smooth'; const f = lam * (mask ? mask[i] : 1); let sx = 0, sy = 0, sz = 0; const c = off[i + 1] - off[i];
       if (!c || !f) { tmp[i * 3] = p[i * 3]; tmp[i * 3 + 1] = p[i * 3 + 1]; tmp[i * 3 + 2] = p[i * 3 + 2]; continue; }
       for (let k = off[i]; k < off[i + 1]; k++) { const j = A[k] * 3; sx += p[j]; sy += p[j + 1]; sz += p[j + 2]; }
       tmp[i * 3] = p[i * 3] + (sx / c - p[i * 3]) * f; tmp[i * 3 + 1] = p[i * 3 + 1] + (sy / c - p[i * 3 + 1]) * f; tmp[i * 3 + 2] = p[i * 3 + 2] + (sz / c - p[i * 3 + 2]) * f; }
-    p.set(tmp); };
-  for (let it = 0; it < iters; it++) { step(0.55); step(-0.58); }
+    p.set(tmp); yield 'L1148'; }
 }
+// generators run to the end at once (the build functions below yield often, so a frame can run them for a few ms at a time)
+function runSync(g) { let r; do r = g.next(); while (!r.done); return r.value; }
 // the drape of one layer over the whole base (bind space): spec { off, trunk: { ease, easeF, taper, hangTop, hangBot }, arms: { ease }, legs: { ease, hemR, tight }, collar }
-function drapeLayer(S, spec) {
+function drapeLayer(S, spec) { return runSync(drapeLayerG(S, spec)); }
+function* drapeLayerG(S, spec) {
   const C = S.cloth, B = C.base, lm = S.lm, n = B.n, P = B.p, N = B.nr, out = new Float32Array(n * 3), K2 = CL_K;
   let H = null;
   if (spec.trunk) {                                            // the hang: each slice's hull carried down from the bust, tapering
@@ -1155,7 +1161,7 @@ function drapeLayer(S, spec) {
     if (T.hang2) { const t2 = Math.round((T.hang2[0] - C.y0) / C.dy), b2 = Math.round((T.hang2[1] - C.y0) / C.dy);   // a second hang (from the waist: over the lower belly)
       for (let b = Math.min(t2, C.ny - 1) - 1; b >= Math.max(0, b2); b--) for (let k = 0; k < K2; k++) H[b * K2 + k] = Math.max(H[b * K2 + k], H[(b + 1) * K2 + k] - T.hang2[2] * C.dy); }
     const tmp = new Float32Array(H.length);                    // smoothed round and down (never inside the hull)
-    for (let it = 0; it < 8; it++) { for (let b = 0; b < C.ny; b++) for (let k = 0; k < K2; k++) { let s = 0; for (let d = -2; d <= 2; d++) s += H[b * K2 + (k + d + K2) % K2]; let sv = 0; for (let d = -2; d <= 2; d++) sv += H[clamp(b + d, 0, C.ny - 1) * K2 + k]; const v = (s / 5 + sv / 5) / 2; tmp[b * K2 + k] = Math.max(C.R[b * K2 + k], v); } H.set(tmp); }
+    for (let it = 0; it < 8; it++) { for (let b = 0; b < C.ny; b++) for (let k = 0; k < K2; k++) { let s = 0; for (let d = -2; d <= 2; d++) s += H[b * K2 + (k + d + K2) % K2]; let sv = 0; for (let d = -2; d <= 2; d++) sv += H[clamp(b + d, 0, C.ny - 1) * K2 + k]; const v = (s / 5 + sv / 5) / 2; tmp[b * K2 + k] = Math.max(C.R[b * K2 + k], v); } H.set(tmp); yield 'L1164'; }
   }
   const grid = (y, th) => { const fb = clamp((y - C.y0) / C.dy, 0, C.ny - 1.001), b0 = Math.floor(fb), u = fb - b0, fk = ((th / (Math.PI * 2)) % 1 + 1) % 1 * K2, k0 = Math.floor(fk) % K2, k1 = (k0 + 1) % K2, w = fk - Math.floor(fk);
     const r0 = H[b0 * K2 + k0] * (1 - w) + H[b0 * K2 + k1] * w, r1 = H[(b0 + 1) * K2 + k0] * (1 - w) + H[(b0 + 1) * K2 + k1] * w; return r0 * (1 - u) + r1 * u; };
@@ -1168,6 +1174,7 @@ function drapeLayer(S, spec) {
     legH[s] = R; }
   const v = new THREE.Vector3(), q = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
+    if ((i & 1023) === 1023) yield 'L1177';
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], wH = B.zw[i * 4], wA = B.zw[i * 4 + 1], wL = B.zw[i * 4 + 2], wF = B.zw[i * 4 + 3];
     let off = spec.off;
     { const a = C.limb['arm' + (x > 0 ? 'l' : 'r')].a, d2 = (x - a.x) ** 2 + (y - a.y) ** 2 + (z - a.z) ** 2; off += 0.007 * Math.exp(-d2 / (0.09 * 0.09)); }   // (room round the shoulder joint)
@@ -1191,32 +1198,32 @@ function drapeLayer(S, spec) {
     if (spec.hood) { const k = spec.hood * smooth(lm.neck - 0.13, lm.neck - 0.05, y) * smooth(lm.neck + 0.06, lm.neck + 0.0, y) * smooth(C.cz + 0.0, C.cz - 0.06, z); dx += N[i * 3] * k; dy += N[i * 3 + 1] * k; dz += N[i * 3 + 2] * k; }
     out[i * 3] = x + dx; out[i * 3 + 1] = y + dy; out[i * 3 + 2] = z + dz;
   }
-  smoothPos(out, B.adj, n, spec.smooth ?? 6);
-  unfold(S, out);
+  yield* smoothPosG(out, B.adj, n, spec.smooth ?? 6);
+  yield* unfoldG(S, out);
   if (spec.crotch) {                                           // the groin: cloth falls across it (its creases filled), not into them
     const mask = new Float32Array(n); for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; mask[i] = Math.exp(-((x / 0.12) ** 2) - ((y - lm.crotch - 0.0) / 0.11) ** 2) * smooth(C.cz - 0.06, C.cz + 0.0, z); }
     const { off: O2, adj: A2 } = B.adj, tmp = new Float32Array(out.length);
     for (let it = 0; it < 20; it++) { for (let i = 0; i < n; i++) { const f = 0.6 * mask[i]; let sx = 0, sy = 0, sz = 0; const c = O2[i + 1] - O2[i]; for (let k = O2[i]; k < O2[i + 1]; k++) { const j = A2[k] * 3; sx += out[j]; sy += out[j + 1]; sz += out[j + 2]; }
-      tmp[i * 3] = out[i * 3] + (sx / c - out[i * 3]) * f; tmp[i * 3 + 1] = out[i * 3 + 1] + (sy / c - out[i * 3 + 1]) * f; tmp[i * 3 + 2] = out[i * 3 + 2] + (sz / c - out[i * 3 + 2]) * f; } out.set(tmp); keepOut(S, out, (spec.minOff ?? spec.off * 0.8) + 0.004 * 0); }
+      tmp[i * 3] = out[i * 3] + (sx / c - out[i * 3]) * f; tmp[i * 3 + 1] = out[i * 3 + 1] + (sy / c - out[i * 3 + 1]) * f; tmp[i * 3 + 2] = out[i * 3 + 2] + (sz / c - out[i * 3 + 2]) * f; } out.set(tmp); keepOut(S, out, (spec.minOff ?? spec.off * 0.8) + 0.004 * 0); yield 'L1207'; }
     // the fly: the cloth across the crotch's front kept forward, a shallow arc from one thigh's front to the other (no pocket)
     const y0 = lm.crotch - 0.1, nb = 20, zf = new Float32Array(nb).fill(-9);
     for (let i = 0; i < n; i++) { const y = P[i * 3 + 1], b = Math.round((y - y0) / 0.01), ax = Math.abs(out[i * 3]); if (b < 0 || b >= nb || P[i * 3 + 2] < C.cz - 0.03 || ax < 0.035 || ax > 0.12) continue; zf[b] = Math.max(zf[b], out[i * 3 + 2]); }
     for (let b = 1; b < nb; b++) if (zf[b] < -8) zf[b] = zf[b - 1];
     for (let i = 0; i < n; i++) { const y = P[i * 3 + 1], fb = (y - y0) / 0.01; if (fb < 7 || fb > nb - 1 || P[i * 3 + 2] < C.cz - 0.03 || N[i * 3 + 2] < 0.3) continue; const x = out[i * 3], b = Math.round(fb);
       const w = Math.exp(-((x / 0.075) ** 2)) * smooth(7, 10, fb) * smooth(nb - 1, nb - 6, fb), tz = zf[b] - 0.01 - 2.2 * x * x; if (out[i * 3 + 2] < tz) out[i * 3 + 2] = lerp(out[i * 3 + 2], tz, w); }
-    unfold(S, out);
+    yield* unfoldG(S, out);
   }
   return keepOut(S, out, spec.minOff ?? spec.off * 0.8);
 }
-function unfold(S, out) {                                      // triangles the drape turned over (crossed folds): their region smoothed flat
+function* unfoldG(S, out) {                                    // triangles the drape turned over (crossed folds): their region smoothed flat
   const B = S.cloth.base, T = B.tris, n = B.n, P = B.p, bad = new Float32Array(n);
-  for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3;
+  for (let t = 0; t < T.length; t += 3) { if (t % 6000 === 5997) yield 'L1220'; const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3;
     const n0 = cross3(P, a, b, c), n1 = cross3(out, a, b, c); if (n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] <= 0.15 * Math.hypot(...n0) * Math.hypot(...n1)) { bad[T[t]] = bad[T[t + 1]] = bad[T[t + 2]] = 1; } }
   const { off, adj } = B.adj; for (let d = 0; d < 1; d++) { const b2 = bad.slice(); for (let i = 0; i < n; i++) if (!bad[i]) for (let k = off[i]; k < off[i + 1]; k++) if (bad[adj[k]]) { b2[i] = 0.6 + 0 * d; break; } bad.set(b2); }
   let any = 0; for (let i = 0; i < n; i++) any += bad[i]; if (!any) return;
   const tmp = new Float32Array(out.length);
   for (let it = 0; it < 25; it++) { for (let i = 0; i < n; i++) { const f = 0.6 * bad[i], c = off[i + 1] - off[i]; let sx = 0, sy = 0, sz = 0; for (let k = off[i]; k < off[i + 1]; k++) { const j = adj[k] * 3; sx += out[j]; sy += out[j + 1]; sz += out[j + 2]; }
-    tmp[i * 3] = out[i * 3] + (c ? sx / c - out[i * 3] : 0) * f; tmp[i * 3 + 1] = out[i * 3 + 1] + (c ? sy / c - out[i * 3 + 1] : 0) * f; tmp[i * 3 + 2] = out[i * 3 + 2] + (c ? sz / c - out[i * 3 + 2] : 0) * f; } out.set(tmp); }
+    tmp[i * 3] = out[i * 3] + (c ? sx / c - out[i * 3] : 0) * f; tmp[i * 3 + 1] = out[i * 3 + 1] + (c ? sy / c - out[i * 3 + 1] : 0) * f; tmp[i * 3 + 2] = out[i * 3 + 2] + (c ? sz / c - out[i * 3 + 2] : 0) * f; } out.set(tmp); yield 'L1226'; }
 }
 function nearestBase(S) {                                     // → (x, y, z, fallback) the nearest base vertex (a 2 cm grid)
   const C = S.cloth; if (C.near) return C.near;
@@ -1236,20 +1243,21 @@ function keepOut(S, out, minOff, ref, gap = 0) {             // every vertex at 
 }
 // one garment: the base draped (pos), kept where every cut function is ≤ 0 (functions of the body's bind position), exact edges,
 // smoothed boundary loops, a rim of thickness `rim` turned in at every edge. → G (kind 26, aSkirt.x = garment id, .y = rim)
-function cutGarment(S, pos, fns, gid, rim, rigid, opt = {}) {
+function cutGarment(...a) { return runSync(cutGarmentG(...a)); }
+function* cutGarmentG(S, pos, fns, gid, rim, rigid, opt = {}) {
   const B = S.cloth.base, n0 = B.n, nf = fns.length;
   // vertex arrays (grown by the cuts); rigid(i) → 0..1: that much of the vertex carried by the pelvis alone (cloth under a skirt's
   // waistband moves with the skirt, not with the thighs)
   // each cloth vertex skinned like the body where the drape put it (the nearest body vertex: a sleeve's cap moved over the shoulder
   // follows the shoulder, not the arm it was smoothed off)
   const si0 = Array.from(B.si), sw0 = Array.from(B.sw), near = nearestBase(S);
-  for (let i = 0; i < n0; i++) { const j = near(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], i); if (j !== i) for (let k = 0; k < 4; k++) { si0[i * 4 + k] = B.si[j * 4 + k]; sw0[i * 4 + k] = B.sw[j * 4 + k]; } }
+  for (let i = 0; i < n0; i++) { if ((i & 255) === 255) yield 'near'; const j = near(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], i); if (j !== i) for (let k = 0; k < 4; k++) { si0[i * 4 + k] = B.si[j * 4 + k]; sw0[i * 4 + k] = B.sw[j * 4 + k]; } }
   if (rigid) { const pel = S.idx.pelvis; for (let i = 0; i < n0; i++) { const w = rigid(i); if (w <= 0) continue; let has = -1;
     for (let k = 0; k < 4; k++) { sw0[i * 4 + k] *= 1 - w; if (si0[i * 4 + k] === pel) has = k; }
     if (has < 0) { let m = 0; for (let k = 1; k < 4; k++) if (sw0[i * 4 + k] < sw0[i * 4 + m]) m = k; has = m; const lost = sw0[i * 4 + m]; si0[i * 4 + m] = pel; sw0[i * 4 + m] = 0; const s = 1 - lost; if (s > 1e-6) for (let k = 0; k < 4; k++) if (k !== m) sw0[i * 4 + k] /= s; for (let k = 0; k < 4; k++) if (k !== m) sw0[i * 4 + k] *= 1 - w; }
     sw0[i * 4 + has] += w; } }
   let V = { p: Array.from(pos), b: Array.from(B.p), si: si0, sw: sw0, zw: Array.from(B.zw), hv: Array.from(B.hv), th: Array.from(B.th), zone: Array.from(B.zone), f: [] };
-  for (let i = 0; i < n0; i++) for (let k = 0; k < nf; k++) V.f.push(fns[k](B.p[i * 3], B.p[i * 3 + 1], B.p[i * 3 + 2], i));
+  for (let i = 0; i < n0; i++) { if ((i & 2047) === 2047) yield 'L1260'; for (let k = 0; k < nf; k++) V.f.push(fns[k](B.p[i * 3], B.p[i * 3 + 1], B.p[i * 3 + 2], i)); }
   let nV = n0, T = Array.from(B.tris);
   const lerpV = (a, b, t) => {                                 // a new vertex on edge a–b at t
     for (const [arr, d] of [[V.p, 3], [V.b, 3], [V.zw, 4], [V.hv, 3], [V.th, 3]]) for (let k = 0; k < d; k++) arr.push(arr[a * d + k] * (1 - t) + arr[b * d + k] * t);
@@ -1263,6 +1271,7 @@ function cutGarment(S, pos, fns, gid, rim, rigid, opt = {}) {
     const val = i => { const f = V.f[i * nf + k]; return Math.abs(f) < 1e-7 ? 1e-7 : f; }, cache = new Map(), NT = [];
     const ev = (a, b) => { const key = a < b ? a * 1e7 + b : b * 1e7 + a; let r = cache.get(key); if (r === undefined) { const fa = val(a), fb = val(b); r = lerpV(a, b, fa / (fa - fb)); cache.set(key, r); } return r; };
     for (let t = 0; t < T.length; t += 3) {
+      if (t % 6000 === 5997) yield 'L1274';
       const tri = [T[t], T[t + 1], T[t + 2]], ins = tri.map(i => val(i) <= 0), c = ins.filter(Boolean).length;
       if (c === 0) continue; if (c === 3) { NT.push(...tri); continue; }
       for (let r = 0; r < 3; r++) {                            // rotate so the odd one is first
@@ -1271,7 +1280,7 @@ function cutGarment(S, pos, fns, gid, rim, rigid, opt = {}) {
         if (c === 2 && !ia) { const ab = ev(a, b), ca = ev(cc, a); NT.push(ab, b, cc, ab, cc, ca); break; }
       }
     }
-    T = NT;
+    T = NT; yield 'L1283';
   }
   // compact
   const used = new Int32Array(nV).fill(-1); let m = 0; for (const i of T) if (used[i] < 0) used[i] = m++;
@@ -1282,13 +1291,15 @@ function cutGarment(S, pos, fns, gid, rim, rigid, opt = {}) {
     g.zk[j * 2] = V.zone[i]; g.zk[j * 2 + 1] = K.shell; g.sk[j * 4] = gid;
     g.uv[j * 2] = (V.b[i * 3] + 0.6 * V.b[i * 3 + 2]) * 4; g.uv[j * 2 + 1] = V.b[i * 3 + 1] * 4; }   // (a tangent frame for the weave)
   if (!m) return g;
+  yield 'L1294';
   // the boundary: edges used by one triangle; its loops smoothed along themselves (the cut is exact; the drape can wiggle it)
-  const ec = new Map(); for (let t = 0; t < g.idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = g.idx[t + e], b = g.idx[t + (e + 1) % 3], key = a < b ? a * 1e7 + b : b * 1e7 + a; const r = ec.get(key); if (r) r.c++; else ec.set(key, { a, b, c: 1, t }); }
+  const ec = new Map(); for (let t = 0; t < g.idx.length; t += 3) { if (t % 4500 === 4497) yield 'edges'; for (let e = 0; e < 3; e++) { const a = g.idx[t + e], b = g.idx[t + (e + 1) % 3], key = a < b ? a * 1e7 + b : b * 1e7 + a; const r = ec.get(key); if (r) r.c++; else ec.set(key, { a, b, c: 1, t }); }}
+  yield 'edges2';
   const bnd = [...ec.values()].filter(e => e.c === 1), nb = new Map();
   for (const e of bnd) { for (const [x, y] of [[e.a, e.b], [e.b, e.a]]) { if (!nb.has(x)) nb.set(x, []); nb.get(x).push(y); } }
   for (let it = 0; it < 4; it++) { const np = new Map(); for (const [i, ns] of nb) { if (ns.length !== 2) continue; const o = [0, 1, 2].map(k => (g.p[ns[0] * 3 + k] + g.p[ns[1] * 3 + k]) / 2); np.set(i, o); }
     for (const [i, o] of np) for (let k = 0; k < 3; k++) g.p[i * 3 + k] = g.p[i * 3 + k] * 0.5 + o[k] * 0.5; }
-  triNormals(g.p, g.idx, g.n, g.nr);
+  triNormals(g.p, g.idx, g.n, g.nr); yield 'L1301';
   if (opt.loopBelow !== undefined) {                             // the hem loop a skirt is sewn on: collected, and given no rim
     const yl = opt.loopBelow, inLoop = e => g.p[e.a * 3 + 1] < yl && g.p[e.b * 3 + 1] < yl, set = new Set();
     const nbr = new Map(); for (const e of bnd) if (inLoop(e)) { set.add(e.a); set.add(e.b); for (const [x, y] of [[e.a, e.b], [e.b, e.a]]) { if (!nbr.has(x)) nbr.set(x, []); nbr.get(x).push(y); } }
@@ -1372,7 +1383,36 @@ function clothKey(S, lk) {
   return [S.key, lk.top, lk.neck, q(lk.sleeve, 0.02), q(lk.topHem, 0.05), lk.bot, q(lk.legCut, 0.02), lk.cloth & (C.collar | C.untucked | C.lapel), lk.bot === BOT.skirt ? 1 : 0, q(lk.skirtHem, 0.02), lk.context === 'office' ? 'o' : ''].join('/');
 }
 function clothGeometry(L, S, lk) {
-  const key = clothKey(S, lk); let geo = CLOTH_CACHE.get(key); if (geo !== undefined) return geo;
+  const key = clothKey(S, lk), geo = CLOTH_CACHE.get(key); if (geo !== undefined) return geo;
+  return runSync(clothGeometryG(L, S, lk, key));
+}
+// THE BUILD QUEUE — a new outfit's clothes cost 10–80 ms to drape and cut, so crowds and the pedestrians ask for them here and
+// they are built a few milliseconds a frame (pumpBuilds), never all in one frame; a near person is made once its clothes exist
+const BUILD_JOBS = new Map();
+export const BUILD_STATS = { built: 0, worstStep: 0, worstPump: 0, worstPerson: 0 };
+export function clothReady(L, S, lk) {                        // true when the look's clothes (and its kit at each level) are built; else queued
+  if (lk.flags === undefined || !S.cloth) return true;
+  const key = clothKey(S, lk), kk = S.key + lk.style + ((lk.flags & F.skirt) ? 's' : '');
+  if (CLOTH_CACHE.has(key) && KIT_CACHE.has(S.key + 0 + lk.style + '') && KIT_CACHE.has(S.key + 1 + lk.style + ((lk.flags & F.skirt) ? 's' : '')) && KIT_CACHE.has(S.key + 2 + lk.style + ((lk.flags & F.skirt) ? 's' : ''))) return true;
+  if (!BUILD_JOBS.has(key + '|' + kk)) BUILD_JOBS.set(key + '|' + kk, { g: readyG(L, S, lk, key) });
+  return false;
+}
+function* readyG(L, S, lk, key) {
+  if (!CLOTH_CACHE.has(key)) yield* clothGeometryG(L, S, lk, key);
+  const cg = CLOTH_CACHE.get(key);
+  for (const lod of [0, 1, 2]) { kitGeometry(L, S, lk, lod, lod === 0 && cg !== null && (lk.flags & F.skirt)); yield 'kit'; }
+}
+export function pumpBuilds(ms = 3) {                          // run queued builds for about ms milliseconds; → jobs left
+  const t0 = performance.now();
+  for (const [key, job] of BUILD_JOBS) {
+    while (performance.now() - t0 < ms) { const a = performance.now(), r = job.g.next(), d = performance.now() - a; if (d > 4) (BUILD_STATS.long || (BUILD_STATS.long = [])).push((r.value || '?') + ' ' + d.toFixed(1)); if (d > BUILD_STATS.worstStep) { BUILD_STATS.worstStep = d; BUILD_STATS.worstAt = r.value || (r.done ? 'end' : '?'); } if (r.done) { BUILD_JOBS.delete(key); BUILD_STATS.built++; break; } }
+    if (performance.now() - t0 >= ms) break;
+  }
+  const d = performance.now() - t0; if (d > BUILD_STATS.worstPump) BUILD_STATS.worstPump = d;
+  return BUILD_JOBS.size;
+}
+function* clothGeometryG(L, S, lk, key) {
+  let geo;
   const t0 = performance.now(), lm = S.lm, cz = S.cloth.cz, neckZ = S.jpos(S.idx.neck_01).z, kid = S.kid;
   const top = lk.top, bot = lk.bot, cl = lk.cloth, parts = [];
   const hasTop = top !== TOP.none, hasBot = bot === BOT.trousers || bot === BOT.jeans || bot === BOT.shorts || bot === BOT.leggings;
@@ -1403,30 +1443,30 @@ function clothGeometry(L, S, lk) {
   const ease = kid ? 0.7 : 1, B = S.cloth.base;
   if (hasBot) {
     const tight = bot === BOT.leggings;
-    ord.bot = drapeLayer(S, { crotch: !tight, off: tight ? 0.0025 : 0.004, trunk: { ease: (tight ? 0.002 : 0.006) * ease, easeF: tight ? 0 : 0.004, taper: tight ? 0 : 0.45, hangTop: lm.waist + 0.01, hangBot: tight ? lm.waist + 0.01 : lm.crotch - 0.06 },   // (hung from the belly and seat: no shape of the groin)
+    ord.bot = yield* drapeLayerG(S, { crotch: !tight, off: tight ? 0.0025 : 0.004, trunk: { ease: (tight ? 0.002 : 0.006) * ease, easeF: tight ? 0 : 0.004, taper: tight ? 0 : 0.45, hangTop: lm.waist + 0.01, hangBot: tight ? lm.waist + 0.01 : lm.crotch - 0.06 },   // (hung from the belly and seat: no shape of the groin)
       legs: { ease: tight ? 0.002 : (bot === BOT.jeans ? 0.008 : 0.014) * ease, hemR: tight ? 0 : lm.hemR * (bot === BOT.jeans ? 0.92 : bot === BOT.shorts ? 1.25 : 1.0), tight }, smooth: tight ? 3 : 6 });
   }
   if (hasTop) {
     const knit = top === TOP.sweater || top === TOP.hoodie, taper = dress ? 0.55 : tucked ? 0.3 : knit ? 0.12 : top === TOP.blouse || top === TOP.tank ? 0.18 : 0.08;
-    ord.top = drapeLayer(S, { off: 0.0035, collar: innerCollar && lk.neck === NECK.collar ? 0.007 : lk.neck === NECK.turtle ? 0.005 : 0, trunk: { ease: (dress ? 0.004 : 0.008) * ease, easeF: (dress ? 0.004 : 0.01) * ease, easeB: 0.006 * ease, taper, hangTop: ch + (S.sex === 'f' ? 0.0 : 0.04), hang2: dress ? [lm.waist, lm.crotch - 0.04, 0.4] : null },
+    ord.top = yield* drapeLayerG(S, { off: 0.0035, collar: innerCollar && lk.neck === NECK.collar ? 0.007 : lk.neck === NECK.turtle ? 0.005 : 0, trunk: { ease: (dress ? 0.004 : 0.008) * ease, easeF: (dress ? 0.004 : 0.01) * ease, easeB: 0.006 * ease, taper, hangTop: ch + (S.sex === 'f' ? 0.0 : 0.04), hang2: dress ? [lm.waist, lm.crotch - 0.04, 0.4] : null },
       arms: { ease: (knit ? 0.01 : 0.005) * ease }, smooth: dress ? 14 : 8 });
     if (ord.bot) { if (tucked) keepOut(S, ord.bot, 0, ord.top, 0.003); else keepOut(S, ord.top, 0, ord.bot, 0.004); }
 
   }
   if (bot === BOT.skirt && !dress) {                            // a skirt's yoke (waist to hip), over the top tucked into it
-    ord.yoke = drapeLayer(S, { off: 0.004, trunk: { ease: 0.006 * ease, easeF: 0.004, taper: 0, hangTop: lm.waist + 0.03, hangBot: lm.waist + 0.03 }, smooth: 8 });
+    ord.yoke = yield* drapeLayerG(S, { off: 0.004, trunk: { ease: 0.006 * ease, easeF: 0.004, taper: 0, hangTop: lm.waist + 0.03, hangBot: lm.waist + 0.03 }, smooth: 8 });
     if (ord.top) keepOut(S, ord.yoke, 0, ord.top, 0.003);
   }
   if (jacket || vest) {
-    ord.out = drapeLayer(S, { off: 0.009, trunk: { ease: 0.014, easeF: 0.012, easeB: 0.008, taper: 0.1, hangTop: ch + 0.03 }, arms: jacket ? { ease: 0.012 } : null, collar: 0.006, smooth: 8 });
+    ord.out = yield* drapeLayerG(S, { off: 0.009, trunk: { ease: 0.014, easeF: 0.012, easeB: 0.008, taper: 0.1, hangTop: ch + 0.03 }, arms: jacket ? { ease: 0.012 } : null, collar: 0.006, smooth: 8 });
     keepOut(S, ord.out, 0.008, ord.top, 0.006); if (ord.bot) keepOut(S, ord.out, 0.008, ord.bot, 0.007);
     if (jacket) { ord.lap = new Float32Array(ord.out); keepOut(S, ord.lap, 0, ord.out, 0.0035); }
   }
-  if (hoodie) { ord.hood = drapeLayer(S, { off: 0.008, hood: 0.03, trunk: { ease: 0.012, easeF: 0.01, taper: 0.12, hangTop: ch + 0.03 }, arms: { ease: 0.014 }, smooth: 8 }); keepOut(S, ord.hood, 0, ord.top, 0.006); }
+  if (hoodie) { ord.hood = yield* drapeLayerG(S, { off: 0.008, hood: 0.03, trunk: { ease: 0.012, easeF: 0.01, taper: 0.12, hangTop: ch + 0.03 }, arms: { ease: 0.014 }, smooth: 8 }); keepOut(S, ord.hood, 0, ord.top, 0.006); }
   // the cuts
   if (hasBot) {
     const full = lk.legCut > 0.95, cutT = full ? 1.035 : lk.legCut;
-    parts.push(cutGarment(S, ord.bot, [(x, y, z) => y - (lm.waist + 0.014), (x, y, z) => legT(y) - cutT - (full ? 0.02 * smooth(0.0, -0.04, z - S.cloth.limb.legl.a.z) : 0)], 2, 0.003));
+    parts.push(yield* cutGarmentG(S, ord.bot, [(x, y, z) => y - (lm.waist + 0.014), (x, y, z) => legT(y) - cutT - (full ? 0.02 * smooth(0.0, -0.04, z - S.cloth.limb.legl.a.z) : 0)], 2, 0.003));
   }
   if (hasTop) {
     const fns = [];
@@ -1437,7 +1477,7 @@ function clothGeometry(L, S, lk) {
     fns.push(sleeveCut(jacket ? 0.985 : lk.sleeve, top === TOP.tank ? -0.05 : top === TOP.gown ? -0.008 : -0.03));
     fns.push((x, y, z) => hemY - y - (tucked || dress ? 0 : 0.012 * Math.abs(Math.cos(Math.atan2(x, z - cz)))));
     const rigid = dress ? i => smooth(lm.waist + 0.02, lm.waist - 0.04, B.p[i * 3 + 1]) : null, opt = dress ? { loopBelow: hemY + 0.025 } : {};
-    const topG = cutGarment(S, ord.top, fns, hoodie ? 4 : 1, 0.0028, rigid, opt); parts.push(topG);
+    const topG = yield* cutGarmentG(S, ord.top, fns, hoodie ? 4 : 1, 0.0028, rigid, opt); parts.push(topG);
     if (tucked && (hasBot || bot === BOT.skirt)) for (let i = 0; i < topG.n; i++) topG.sk[i * 4 + 3] = 1;          // (tucked in: under the trousers or the skirt)
     if (dress && opt.loop) parts.push(skirtFromLoop(S, opt.g, opt.loop, skirtHemY, flare, 1, opt.walked));
   }
@@ -1448,18 +1488,20 @@ function clothGeometry(L, S, lk) {
     if (jacket) { fns.push((x, y, z) => (lm.crotch - 0.015) - y);
       fns.push((x, y, z) => -Math.max(Math.abs(x) - (open - y) * 0.42 - 0.004, y - open, cz - 0.02 - z)); }    // the cutaway below the button
     else fns.push((x, y, z) => (lm.waist - 0.05 - 0.045 * fz(z) * Math.max(0, 1 - Math.abs(x) / 0.11)) - y);
-    parts.push(cutGarment(S, ord.out, fns, 3, 0.005));
+    parts.push(yield* cutGarmentG(S, ord.out, fns, 3, 0.005));
     if (jacket && (cl & C.lapel)) {                            // the lapels: a band beside the opening, folded back (a second, thicker layer)
       const wl = y => 0.058 * smooth(open, open + 0.1, y) * (1 - 0.45 * smooth(nl - 0.07, nl - 0.01, y)) + 0.004;
-      parts.push(cutGarment(S, ord.lap, [(x, y, z) => -dV(x, y, z), (x, y, z) => dV(x, y, z) - wl(y), (x, y, z) => open - y, (x, y, z) => cz + 0.0 - z, (x, y, z) => y - (nl + 0.0)], 5, 0.004));
+      parts.push(yield* cutGarmentG(S, ord.lap, [(x, y, z) => -dV(x, y, z), (x, y, z) => dV(x, y, z) - wl(y), (x, y, z) => open - y, (x, y, z) => cz + 0.0 - z, (x, y, z) => y - (nl + 0.0)], 5, 0.004));
     }
   }
   if (ord.yoke) { const opt = { loopBelow: lm.crotch + 0.085 };
-    parts.push(cutGarment(S, ord.yoke, [(x, y, z) => y - (lm.waist + 0.012), (x, y, z) => (lm.crotch + 0.06) - y], 2, 0.003, () => 1, opt));
+    parts.push(yield* cutGarmentG(S, ord.yoke, [(x, y, z) => y - (lm.waist + 0.012), (x, y, z) => (lm.crotch + 0.06) - y], 2, 0.003, () => 1, opt));
     if (opt.loop) parts.push(skirtFromLoop(S, opt.g, opt.loop, skirtHemY, flare, 2, opt.walked)); }
-  if (hoodie) parts.push(cutGarment(S, ord.hood, [(x, y, z) => (lm.neck - 0.125) - y, (x, y, z) => y - (lm.neck + 0.055), (x, y, z) => z - (neckZ - 0.005), (x, y, z) => Math.abs(x) - 0.13], 4, 0.004));
+  if (hoodie) parts.push(yield* cutGarmentG(S, ord.hood, [(x, y, z) => (lm.neck - 0.125) - y, (x, y, z) => y - (lm.neck + 0.055), (x, y, z) => z - (neckZ - 0.005), (x, y, z) => Math.abs(x) - 0.13], 4, 0.004));
   const g = gMerge(parts.filter(p => p && p.n));
+  yield 'L1496';
   geo = g.n ? gToGeometry(g) : null; if (geo) { geo.userData.shared = true; geo.userData.tris = g.idx.length / 3; geo.userData.ms = performance.now() - t0; }
+  if (CLOTH_CACHE.has(key)) { if (geo) geo.dispose(); return CLOTH_CACHE.get(key); }   // (built meanwhile by a direct call)
   CLOTH_CACHE.set(key, geo); return geo;
 }
 
@@ -2205,13 +2247,13 @@ class Person {
       this.lookYaw = lerp(this.lookYaw, clamp(dy, -1.1, 1.1), 1 - Math.exp(-dt * 10));
       this.group.rotation.y = this.yaw;
     } else this.lookYaw = lerp(this.lookYaw, 0, 1 - Math.exp(-dt * 6));
-    if (Math.abs(this.lookYaw) > 1e-4) addYaw(S, out, [['spine_02', 0.12], ['spine_03', 0.15], ['neck_01', 0.3], ['Head', 0.35]], this.lookYaw);
+    if (Math.abs(this.lookYaw) > 1e-4) addYaw(S, out, S.lookList || (S.lookList = [['spine_02', 0.12], ['spine_03', 0.15], ['neck_01', 0.3], ['Head', 0.35]]), this.lookYaw);
     // a skirt: standing, the arms a touch out from the sides (a hand rests on the skirt rather than in it)
     // (and wider hips or a heavier build: the arms out by as much, the hands beside the hips rather than in them)
     if (this.armOut === undefined) { const lk = this.look; this.armOut = Math.min(0.2, Math.max((lk.flags & F.skirt) ? 0.19 : 0, (S.kid ? 0.02 : lk.sex === 'f' ? 0.07 : 0.045) + 0.14 * lk.heavy)); this.armOutL = [['upperarm_l', 1], ['upperarm_r', -1]]; }
     if (this.armOut > 0.005 && !/^sit|applaud|drive|car_/.test(this.anim) && !this.poseOverride && !(this.mirror && (this.mirror.seated || this.mirror.loco))) addRoll(S, out, this.armOutL, this.armOut);
     // age: a stoop
-    const age = this.look.age; if (age > 62) addPitch(S, out, [['spine_02', 0.5], ['spine_03', 0.6], ['neck_01', -0.3]], clamp((age - 62) / 25, 0, 1) * 0.16);
+    const age = this.look.age; if (age > 62) addPitch(S, out, S.stoopList || (S.stoopList = [['spine_02', 0.5], ['spine_03', 0.6], ['neck_01', -0.3]]), clamp((age - 62) / 25, 0, 1) * 0.16);
     // feet planted: while a walking foot is on the ground its ball is held where it landed (two-bone leg IK, the foot's own
     // rotation kept); the small error left by the clip is let go over 0.15 s when the foot lifts
     if ((A.loco || (this.mirror && this.mirror.loco)) && this.footLock !== false && this.lod === 0) this._footLock(dt, out);
@@ -2246,7 +2288,7 @@ class Person {
     if (S.contactY === undefined) S.contactY = Math.min(...['Walk_Loop'].map(n => S.clips[n].footY));
     for (const side of ['l', 'r']) {
       const Lk = this._locks[side], ball = jointWorldPos(S, W, 'ball_' + side, _fl.b), wb = _fl.w.copy(ball).applyMatrix4(M);
-      const contact = ball.y < S.contactY + 0.012 && this.speed > 0.15;
+      const contact = ball.y < S.contactY + 0.016 && this.speed > 0.15;
       if (contact) { if (!Lk.on || Lk.p.distanceTo(wb) > 0.2) { Lk.on = true; Lk.p.copy(wb).sub(Lk.e); } Lk.e.copy(Lk.p).sub(wb); Lk.e.y = 0; }
       else { Lk.on = false; Lk.e.multiplyScalar(Math.max(0, 1 - dt / 0.15)); }
       if (Lk.e.lengthSq() < 1e-8) continue;
@@ -2296,8 +2338,15 @@ function cloneBones(src) { const b = src.clone(true); b.traverse(o => { o.name =
 const _ay = new THREE.Quaternion(), _ax = new THREE.Vector3();
 function addAxis(S, out, list, ang, ax, ay, az) {               // turn joints about a body axis (the person's own frame), the world matrices kept current
   const W = _fkCur(S, out);
-  for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(ax, ay, az), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fkSub(S, out, W, i); }
+  // (a chain — spine, neck, head — updates only its own joints as it goes, then the subtree once from its top)
+  if (!list.tops) { list.idx = list.map(([n]) => S.idx[n]); list.tops = list.idx.filter(i => !list.idx.some(j => j !== i && isAnc(S, j, i))); list.chainOK = list.idx.every((i, k) => k === 0 || isAnc(S, list.idx[k - 1], i)); }
+  for (let e = 0; e < list.length; e++) { const i = list.idx[e];
+    if (e > 0 && list.chainOK) { const path = []; for (let a = S.parent[i]; a !== list.idx[e - 1]; a = S.parent[a]) path.push(a); for (let q = path.length - 1; q >= 0; q--) fkOne(S, out, W, path[q]); }
+    worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(ax, ay, az), ang * list[e][1]); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq);
+    if (list.chainOK) fkOne(S, out, W, i); else fkSub(S, out, W, i); }
+  if (list.chainOK) fkSub(S, out, W, list.idx[0]);
 }
+function isAnc(S, a, i) { for (let p = S.parent[i]; p >= 0; p = S.parent[p]) if (p === a) return true; return false; }
 const addYaw = (S, out, list, ang) => addAxis(S, out, list, ang, 0, 1, 0);       // about the body's up axis
 const addRoll = (S, out, list, ang) => addAxis(S, out, list, ang, 0, 0, 1);      // about its forward axis
 const addPitch = (S, out, list, ang) => addAxis(S, out, list, ang, 1, 0, 0);
@@ -2433,7 +2482,7 @@ class Crowd {
       if (f > 0) { const b = this.bkey.get(key * 4 + 1); b.ids[b.count++] = i; mid++; }
       if (f < 1) { const b = this.bkey.get(key * 4 + 2); b.ids[b.count++] = i; far++; }
     }
-    if (this.poolN) this._poolUpdate(dt);
+    if (this.poolN) { if (this.opts.pump !== false) pumpBuilds(this.opts.buildMs ?? 3); this._poolUpdate(dt); }
     let tris = 0, draws = 0;
     for (const b of this.buckets) { b.mesh.geometry.instanceCount = b.count; b.mesh.visible = b.count > 0; if (b.count) { b.ia.needsUpdate = true; tris += b.count * b.tris; draws++; } }
     this.dynTex.needsUpdate = true;
@@ -2487,8 +2536,8 @@ class Crowd {
   _poolUpdate(dt) {
     const M = this.m, made = { n: 0 };
     for (const [i, e] of this.pool) e.want = false;
-    for (let k = 0; k < this.candN; k++) { const i = this.candI[k], e = this.pool.get(i); if (e) e.want = true; else if (made.n < 2) {
-      made.n++; const p = new Person(this.L, this.looks[i].seed, { look: this.looks[i], lod: 0 }); p.mirror = { clip: '', t: 0, clipB: null, tB: 0, wB: 0 };
+    for (let k = 0; k < this.candN; k++) { const i = this.candI[k], e = this.pool.get(i); if (e) e.want = true; else if (made.n < 1 && clothReady(this.L, this.L.sexes[this.looks[i].body], this.looks[i])) {
+      made.n++; const tp = performance.now(); const p = new Person(this.L, this.looks[i].seed, { look: this.looks[i], lod: 0 }); BUILD_STATS.worstPerson = Math.max(BUILD_STATS.worstPerson, performance.now() - tp); p.mirror = { clip: '', t: 0, clipB: null, tB: 0, wB: 0 };
       this.group.add(p.group); this.pool.set(i, { p, t: 0, want: true }); } }
     this.candN = 0;
     for (const [i, e] of this.pool) {
@@ -2546,10 +2595,10 @@ export function shownTris(L, look, lod) {
   if (f & F.cap) add(I.cap); if (f & F.sunhat) add(I.sunhat); if (f & F.fedora) add(I.fedora); if (f & F.police) add(I.police); if (f & F.backpack) add(I.backpack); if (f & F.sbag) add(I.sbag); if (f & F.handbag) add(I.handbag); if (f & F.skirt) add(I.skirt); if (f & F.headset) add(I.headset);
   return t;
 }
-export const _internal = { K, F, C, TOP, BOT, SHOE, NECK, PAT, CJ, NA, ND, fk, sampleClip, poseSize, jointWorldPos, gamePoseToBody, frameOf, crowdGeometry, kitGeometry, clothGeometry, clothKey, drapeLayer, seatOffset, RIG_J, RIG_PARENT, CLOTH_CACHE };
+export const _internal = { K, F, C, TOP, BOT, SHOE, NECK, PAT, CJ, NA, ND, fk, sampleClip, poseSize, jointWorldPos, gamePoseToBody, frameOf, crowdGeometry, kitGeometry, clothGeometry, clothKey, drapeLayer, seatOffset, BUILD_JOBS, RIG_J, RIG_PARENT, CLOTH_CACHE };
 export function disposePeople() {
   if (!LIB) return; for (const S of Object.values(LIB.sexes)) for (const b of S.body) b.geo.dispose();
-  for (const g of KIT_CACHE.values()) g.dispose(); KIT_CACHE.clear(); for (const g of CLOTH_CACHE.values()) if (g) g.dispose(); CLOTH_CACHE.clear(); for (const g of CROWD_GEO.values()) g.dispose(); CROWD_GEO.clear();
+  for (const g of KIT_CACHE.values()) g.dispose(); KIT_CACHE.clear(); for (const g of CLOTH_CACHE.values()) if (g) g.dispose(); CLOTH_CACHE.clear(); BUILD_JOBS.clear(); for (const g of CROWD_GEO.values()) g.dispose(); CROWD_GEO.clear();
   for (const t of Object.values(LIB.tex)) { if (t.isTexture) t.dispose(); else for (const u of Object.values(t)) u.dispose(); }
   LIB.boneTex.dispose(); for (const m of LIB.mats) m.dispose(); LIB = null;
 }
