@@ -16274,6 +16274,10 @@ async function fohLoad(key) {
     const built = mod.build(FOH[kk], fohCtx(key));
     await renderer.compileAsync(built.group, camera, scene);   // (its programs linked off the frame: THE LAG PASS's trap)
     built.group.visible = false; scene.add(built.group); built.group.updateMatrixWorld(true);
+    // (THE LAG HUNT, 2026-12-22: the worklights' scan patches every lit material it finds, and the patch is in the program's key —
+    // so what compileAsync linked above was not what is drawn: six programs linked in the first frame on Broadway, 3.4 s frozen.
+    // Patched and warmed hidden, as Theatre 2's set is (t2Warm), and only then shown)
+    await t2Warm();
     built.ms = performance.now() - t0; built.kit = FOH[kk];
     FOH.built[key] = built;
     console.info(`front of house: ${key} — ${built.group.children.length} meshes, ${Math.round(built.group.userData.triangles || 0)} triangles, ${(built.footprints || []).length} standing pieces · ${built.ms.toFixed(0)} ms`);
