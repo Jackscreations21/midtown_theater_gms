@@ -3663,3 +3663,6 @@ include the place a failure would show — the corridor behind the house, not on
 - **Test harness: `Emulation.setDeviceMetricsOverride` lasts only while the DevTools session that set it is attached.** A
   one-shot CDP script that sets the size, disconnects, then screenshots from a new connection gets the window's own size
   (1348 × 672 for `--window-size=1366,768`). Set the size and take the picture on the same connection.
+- **Test harness: with the laptop out of memory a headless page draws no frames** (no `requestAnimationFrame` at all, timers
+  still run, screenshots hang), so `MIDTOWN.portal.go()` sets `leaving` and never reloads (the reload waits two frames). Count
+  frames before trusting a run; free memory first (one Chrome, closed between runs).
