@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midtown House</title>
+<link rel="icon" href="data:,"><!-- (THE LOAD CLOCK: no icon of its own, so the browser asked the Pages domain's root for /favicon.ico, a 404 every visit) -->
 <!--
   THE SIDES (2026-12-21, the plain URL since 2026-12-22; PRODUCTION_KEY = 'sides'; banner THE SIDES; ?sides=0 the old fixed
   Understudy page): one big production per side of the street, all three shows on one real clock (THE WORLD CLOCK, THE HOUSES'
@@ -10658,12 +10659,16 @@ function undPartner(T) {
 }
 // ---- E: the kits. Materials from the CC0 maps in assets/understudy/textures (ambientCG and Poly Haven), one per surface, shared
 // by every prop that wears it, lit like the bodies (lxBodyMat). A map arrives a moment after the material is made.
-const UTEX = { dir: 'assets/understudy/textures/', cache: new Map(), mats: new Map() };
+const UTEX = { dir: 'assets/understudy/textures/', px: 1024, cache: new Map(), mats: new Map() };
 function utexMap(path, srgb, rep = 1) {
   const key = path + rep; let t = UTEX.cache.get(key); if (t) return t;
+  // (THE LOAD CLOCK, 2026-12-22: the kits' maps were the 1k/2k originals, 23.5 MB — 41 % of the Van Wezel side's first visit, all
+  // waited for behind the loading card. tools/presize-textures.py writes each at most UTEX.px across (the 1k ones keep their size,
+  // the four 2k ones are halved; JPEG q95 4:4:4), 8.7 MB, listed in the pre-sized manifest's `kit`; the original if it is not there)
+  const pre = UPRE.man && UPRE.man.kit && UPRE.man.kit['textures/' + path + '@' + UTEX.px];
   // (the second load pass: the picture decoded off the main thread before the texture is given it — sent as it came, the 1k/2k
   // JPEG was decoded at its upload, in a frame)
-  t = new THREE.Texture(); new THREE.ImageLoader().load(UTEX.dir + path, im => { const put = () => { t.image = im; t.needsUpdate = true; requestRender(); }; if (im.decode) im.decode().then(put, put); else put(); });
+  t = new THREE.Texture(); new THREE.ImageLoader().load(pre ? 'assets/understudy/' + pre.f : UTEX.dir + path, im => { const put = () => { t.image = im; t.needsUpdate = true; requestRender(); }; if (im.decode) im.decode().then(put, put); else put(); });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; UTEX.cache.set(key, t); return t;
 }
@@ -10692,7 +10697,7 @@ function ufurMaps() {
   const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   g.fillStyle = '#8a8070'; g.fillRect(0, 0, N, N);
-  const H = document.createElement('canvas'); H.width = H.height = N; const h = H.getContext('2d'); h.fillStyle = '#000'; h.fillRect(0, 0, N, N);
+  const H = document.createElement('canvas'); H.width = H.height = N; const h = H.getContext('2d', { willReadFrequently: true });   // (read back below: a CPU canvas. On the GPU its getImageData waited for all the GPU had queued — up to 1.8 s of the Van Wezel's load: THE LOAD CLOCK) h.fillStyle = '#000'; h.fillRect(0, 0, N, N);
   for (let i = 0; i < 9000; i++) {
     const x = rnd() * N, y = rnd() * N, L = 14 + rnd() * 30, sway = (rnd() - 0.5) * 10, v = 150 + rnd() * 105 | 0, w = 1 + rnd() * 1.6;
     for (const [c, col] of [[g, `rgba(${v},${v - 8},${v - 26},0.55)`], [h, `rgba(255,255,255,${0.25 + rnd() * 0.3})`]]) {
@@ -23449,7 +23454,7 @@ function vwGearBuild(model) {
     if (ceil) try {
       const m = ceil.material, g = ceil.geometry, C = g.attributes.color, N = g.attributes.normal; CEIL.copy(m.color);
       if (m.map && m.map.image) {
-        const cv = document.createElement('canvas'); cv.width = cv.height = 16; const c2 = cv.getContext('2d'); c2.drawImage(m.map.image, 0, 0, 16, 16);
+        const cv = document.createElement('canvas'); cv.width = cv.height = 16; const c2 = cv.getContext('2d', { willReadFrequently: true });   // (read back: THE LOAD CLOCK) c2.drawImage(m.map.image, 0, 0, 16, 16);
         const d = c2.getImageData(0, 0, 16, 16).data, s = [0, 0, 0], lin = m.map.colorSpace === THREE.SRGBColorSpace ? c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) : c => c;
         for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += lin(d[i + k] / 255);
         CEIL.multiply(new THREE.Color(s[0] / 256, s[1] / 256, s[2] / 256));
@@ -26854,7 +26859,7 @@ function upreLoad() {
   return (UPRE.p = fetch('assets/understudy/textures-s/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { UPRE.man = j && j.v === 1 ? j : null; UPRE.done = true;
     // the set's own maps (every one is used: the tool lists only what the scenery asks for) asked for now, at low priority, so they
     // come in while the houses are built instead of after (the scenery finds them in the HTTP cache)
-    if (UPRE.man) for (const e of [...Object.values(UPRE.man.tex || {}), ...Object.values(UPRE.man.pack || {})]) fetch('assets/understudy/' + e.f, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }));
+    if (UPRE.man) for (const e of [...Object.values(UPRE.man.tex || {}), ...Object.values(UPRE.man.pack || {}), ...Object.values(UPRE.man.kit || {})]) fetch('assets/understudy/' + e.f, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }));
 }
 function undScenLoad() {
   if (USC.loading || !PRODUCTION || !PRODUCTION.scenery) return;
@@ -46336,6 +46341,9 @@ function bootPrefetch() {
 async function bootStill() {
   try {
     const [p, t] = VIEWS['v-back']; camera.position.set(...p); camera.lookAt(...t); camera.updateMatrixWorld();
+    // (THE LOAD CLOCK, 2026-12-22: drawn straight away, this picture compiled its programs on the main thread — 0.5–2.1 s frozen,
+    // measured, while the other halls' models waited to be parsed. Compiled off the thread first; the picture is the same)
+    try { await renderer.compileAsync(scene, camera); } catch (e) { /* drawn as before: it compiles them itself */ }
     renderer.render(scene, camera);
     // (kept as a picture of its own: the canvas is cleared whenever the page's header grows while the houses are built)
     const L = document.getElementById('load'), c2 = document.createElement('canvas'); c2.id = 'loadstill';
