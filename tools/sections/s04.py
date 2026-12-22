@@ -8,8 +8,9 @@ Old Town is the oldest, lowest part of downtown (zone downtown-shopfront, every 
 village scale. Brownstone rows with stoops on the quiet southern streets, tenements with fire escapes over shops, cast-iron
 lofts toward the Eastside and behind the theatres, pre-war apartment houses on the avenue corners, Florida boom-time stucco
 (medrev) through it and round the civic squares, water towers on the roofs. City Hall, the County Courthouse and the Central
-Library are the set pieces, each on a generous lot left open for the landmarks kit (a footprint, a height, and a stand-in
-kit spec under spec.standIn).
+Library are the set pieces, with Police Headquarters, Fire Station No. 1 and St. Brendan's Church: the landmarks kit's own
+models (assets/city/landmarks.js, placed where its PLACEMENTS put them), each on a lot with building null, with a kit
+stand-in (spec, specAt, specRot: format 1.1).
 
 How a block is built (docs/city-sections.md for the format; docs/city-segments.md for the kit):
   * every block edge on a road is a RUN: a front line with an outward normal. The avenue runs (the block's short ends) go
@@ -60,20 +61,42 @@ STREET_THEME = {
 AVENUE_THEME = {74: 'avenue-tall', 338: 'avenue-tall', 602: 'avenue', 866: 'avenue-low'}
 ROW_BASE = {1: 5, 2: 4, 3: 3}
 
+# The civic set pieces: the landmarks kit's own (assets/city/landmarks.js PLACEMENTS: position, turn, footprint and height
+# are read from there), each on a lot with building null cut out of its block. 'lot' says how: ('z', z0, z1) keeps the
+# block between two lines of z; ('rect', x0, z0, x1, z1) a rectangle on the block's bay grid. 'stand' is a kit building of
+# about the same footprint (spec + specAt + specRot, format 1.1) for anything that has not loaded the landmarks kit.
 CIVIC = {
-    'city-hall': {'block': 'block--4-2s', 'name': 'City Hall', 'square': 'City Hall Square', 'w': 8, 'd': 7, 'height': 30.0,
-                  'facing': (0.0, -1.0), 'kind': 'city-hall',
+    'city-hall': {'block': 'block--4-2s', 'kind': 'city-hall', 'lot': ('z', -1e9, 545.0), 'square': 'City Hall Square',
                   'note': 'A domed Mediterranean-revival hall on its own square, facing north up the square to Sabal Avenue and the theatres.',
-                  'standIn': {'style': 'medrev', 'storeys': 4, 'top': 'mission', 'crown': 'campanile', 'corner': 'round', 'variant': 4}},
-    'courthouse': {'block': 'block--2-2s', 'name': 'County Courthouse', 'square': 'Courthouse Green', 'w': 11, 'd': 8, 'height': 26.0,
-                   'facing': (0.0, 1.0), 'kind': 'courthouse',
-                   'note': 'A limestone county courthouse with a two-storey portico and a cupola, facing south over its green to Courthouse Avenue.',
-                   'standIn': {'style': 'civic', 'storeys': 4, 'top': 'balustrade', 'corner': 'square', 'variant': 0}},
-    'library': {'block': 'block--6-1s', 'name': 'Central Library', 'square': 'Library Steps', 'w': 11, 'd': 7, 'height': 22.0,
-                'facing': 'broadway', 'kind': 'library',
-                'note': 'A Beaux-Arts public library square to Broadway, behind a terrace of steps and lawns.',
-                'standIn': {'style': 'civic', 'storeys': 3, 'top': 'attic', 'corner': 'square', 'variant': 2}},
+                  'stand': {'style': 'medrev', 'storeys': 4, 'top': 'mission', 'crown': 'crown/campanile', 'corner': 'round', 'variant': 4}},
+    'courthouse': {'block': 'block--2-2s', 'kind': 'courthouse', 'lot': ('z', -1e9, 545.0), 'square': 'Courthouse Green',
+                   'note': 'The neoclassical county courthouse, facing north over its green to Sabal Avenue; Courthouse Avenue runs behind it.',
+                   'stand': {'style': 'civic', 'storeys': 4, 'top': 'balustrade', 'corner': 'square', 'variant': 0}},
+    'library': {'block': 'block--6-1s', 'kind': 'library', 'lot': ('z', -1e9, 293.0), 'square': 'Library Steps',
+                'note': 'The Beaux-Arts library facing Broadway across a terrace of lawns, its glass rotunda behind.',
+                'stand': {'style': 'civic', 'storeys': 3, 'top': 'attic', 'corner': 'square', 'variant': 2}},
+    'police-hq': {'block': 'block-0-2s', 'kind': 'police', 'lot': ('z', 395.0, 497.0), 'square': 'Police Plaza',
+                  'note': 'Police Headquarters behind its own plaza between 12th and 13th Streets: the high street opens out to it.',
+                  'stand': {'style': 'civic', 'storeys': 5, 'top': 'attic', 'corner': 'square', 'variant': 1}},
+    'fire-station': {'block': 'block--3-3s', 'kind': 'fire-station', 'lot': ('rect', -273.4, 617.0, -225.4, 665.0), 'square': None,
+                     'note': 'Fire Station No. 1 on Courthouse Avenue, its engine doors on an apron to the avenue, between two corner buildings.',
+                     'stand': {'style': 'tenement', 'storeys': 3, 'top': 'cornice', 'corner': 'square', 'variant': 0}},
+    'st-brendans': {'block': 'block--1-3s', 'kind': 'church', 'lot': ('rect', -63.5, 617.0, -27.5, 701.0), 'square': "St. Brendan's Churchyard",
+                    'note': "St. Brendan's, set back on its churchyard on Courthouse Avenue between two corner buildings; brownstone rows behind.",
+                    'stand': {'style': 'civic', 'storeys': 3, 'top': 'attic', 'corner': 'square', 'variant': 2}},
 }
+LANDMARKS_JS = os.path.join(ROOT, 'assets', 'city', 'landmarks.js')
+def kit_placements():
+    t = open(LANDMARKS_JS, encoding='utf-8').read()
+    return {p['id']: p for p in json.loads(t.split('/*JSON-BEGIN*/', 1)[1].split('/*JSON-END*/', 1)[0])}
+OVERRIDE_NOTE = {
+    'brownstone': "Brownstone rows are Old Town's quiet residential streets (the kit makes brownstone for downtown-midrise only).",
+    'prewar': "A pre-war apartment house or hotel on an Old Town avenue corner (the kit makes prewar for tower and midrise zones only)."}
+def norm_ang(a):
+    a = math.fmod(a, 2 * PI)
+    if a <= -PI: a += 2 * PI
+    if a > PI: a -= 2 * PI
+    return round(a, 4) + 0.0
 
 STYLE_CORNERS = {'tenement': ['chamfer', 'round', 'square', 'chamfer'], 'castiron': ['square', 'chamfer'], 'medrev': ['round', 'chamfer'],
                  'prewar': ['round', 'chamfer', 'square'], 'brownstone': ['square']}
@@ -213,7 +236,7 @@ class Section:
         des = {'style': style, 'd': rng.randint(d0, d1), 'storeys': max(lo, min(hi, base + rng.randint(-1, 1), 6)),
                'variant': self.variant(style, rng, prev), 'top': rng.choice(STYLE_TOPS[style]),
                'corner': rng.choice(STYLE_CORNERS[style]), 'cornerLot': corner}
-        if style == 'medrev': des['crown'] = 'tile-hip' if (des['storeys'] >= 3 and rng.random() < 0.3) else False
+        if style == 'medrev': des['crown'] = 'crown/tile-hip' if (des['storeys'] >= 3 and rng.random() < 0.3) else False
         if style == 'prewar': des['crown'] = False
         return des
 
@@ -312,7 +335,7 @@ class Section:
             ent = add(mul(add(R[0], R[1]), 0.5), mul(run['n'], 2.5))
             self.parking.append({'id': 's04-K%03d' % (len(self.parking) + 1), 'kind': 'lot', 'poly': poly,
                                  'spaces': int(w * BAY * D / 28), 'entrance': r4(ent), 'levels': 1})
-            self.places.append({'id': self.place_id(), 'name': name, 'kind': 'parking', 'at': r4(ent), 'facing': round(rot_of(run['n']) + PI, 4)})
+            self.places.append({'id': self.place_id(), 'name': name, 'kind': 'parking', 'at': r4(ent), 'facing': norm_ang(rot_of(run['n']) + PI)})
             self.collision.append({'kind': 'fence', 'line': [r4(R[1]), r4(R[2]), r4(R[3]), r4(R[0])], 'height': 1.2})
         else:
             name = 'Garden on %s' % street
@@ -323,10 +346,10 @@ class Section:
                 self.planting.append({'kind': k, 'at': r4(p), 'scale': 1.0})
             for fx in (0.25, 0.75):
                 p = add(add(R[0], mul(sub(R[1], R[0]), fx)), mul(sub(R[3], R[0]), 0.15))
-                self.furniture.append({'kind': 'bench', 'at': r4(p), 'rot': round(rot_of(run['n']), 4)})
+                self.furniture.append({'kind': 'bench', 'at': r4(p), 'rot': norm_ang(rot_of(run['n']))})
             self.collision.append({'kind': 'fence', 'line': [r4(R[0]), r4(R[1])], 'height': 1.0})
             c = cs.centroid([list(p) for p in R])
-            self.places.append({'id': self.place_id(), 'name': name, 'kind': 'park', 'at': r4(c), 'facing': round(rot_of(run['n']), 4)})
+            self.places.append({'id': self.place_id(), 'name': name, 'kind': 'park', 'at': r4(c), 'facing': norm_ang(rot_of(run['n']) + PI)})
 
     def add_building(self, blk, run, R, O, w, D, des):
         d = max(2, min(des['d'], int(D // BAY)))
@@ -336,8 +359,8 @@ class Section:
         if 'crown' in des: spec['crown'] = des['crown']
         use = random.Random(spec['seed']).choice(USES[des['style']])
         lot = {'id': self.lot_id(), 'block': blk['id'], 'poly': [r4(p) for p in R], 'use': use}
-        if des['style'] in OVERRIDE: lot['styleOverride'] = True
-        lot['building'] = {'spec': spec, 'at': r4(O), 'rot': round(rot_of(run['n']), 7)}
+        if des['style'] in OVERRIDE: lot['styleOverride'] = True; lot['note'] = OVERRIDE_NOTE[des['style']]
+        lot['building'] = {'spec': spec, 'at': r4(O), 'rot': norm_ang(rot_of(run['n']))}
         self.lots.append(lot)
         self.bld.append({'lot': lot, 'O': O, 'u': run['u'], 'n': run['n'], 'W': w * BAY, 'D': d * BAY, 'run': run, 'des': des})
 
@@ -365,78 +388,109 @@ class Section:
             b['faces'] = fl
 
     def civic(self):
-        blocks = {b['id']: b for b in self.d['blocks']}; sites = {s['id']: s for s in self.d['sites']}
+        blocks = {b['id']: b for b in self.d['blocks']}; sites = {s['id'] for s in self.d['sites']}
+        KP = kit_placements()
         for key, cv in CIVIC.items():
-            blk = blocks[cv['block']]; at = tuple(sites[key]['at']); W, D = cv['w'] * BAY, cv['d'] * BAY
-            P = [tuple(p) for p in blk['poly']]
-            if cv['facing'] == 'broadway':
-                N = self.d['existing']['broadway']['frame']['N']; n = (-N[0], -N[1])
-            else: n = cv['facing']
-            u = (-n[1], n[0])
-            O = add(add(at, mul(u, -W / 2)), mul(n, D / 2)); FP = rect(O, u, n, W, D)
-            if key == 'city-hall': keep = clip_half(P, (0, 545.0), (0, 1))
-            elif key == 'courthouse': keep = clip_half(P, (0, 440.0), (0, -1))
-            else: keep = clip_half(P, add(at, mul(n, -(D / 2 + 9))), (-n[0], -n[1]))
+            pl = KP[key]; blk = blocks[cv['block']]; P = [tuple(p) for p in blk['poly']]
+            t = pl['rot'] * PI / 180; c, s_ = math.cos(t), math.sin(t)
+            W2 = lambda x, z: (pl['at'][0] + x * c + z * s_, pl['at'][1] - x * s_ + z * c)
+            # the kit's plan, every part, and the box round it in the landmark's own frame: the footprint ring
+            pts = []
+            for f in pl['foot']:
+                if 'r' in f: cx, cz, w, dd = f['r']; pts += [(cx - w / 2, cz - dd / 2), (cx + w / 2, cz + dd / 2)]
+                elif 'c' in f: cx, cz, r = f['c']; pts += [(cx - r, cz - r), (cx + r, cz + r)]
+                else: pts += [tuple(q) for q in f['p']]
+            lx0, lx1 = min(q[0] for q in pts), max(q[0] for q in pts); lz0, lz1 = min(q[1] for q in pts), max(q[1] for q in pts)
+            FP = [W2(lx0, lz0), W2(lx1, lz0), W2(lx1, lz1), W2(lx0, lz1)]
+            front = (math.sin(t), math.cos(t))                    # the kit's front: its local +z
+            n = front; rot = norm_ang(rot_of(n))                   # the buildings' convention (format 1.1)
+            mx, mz = pl['foot'][0]['r'][:2]; mw, md = pl['foot'][0]['r'][2:]
+            main_c = W2(mx, mz); front_mid = W2(mx, lz1)          # the main block's centre; the middle of the plan's front
+            # the lot
+            L = cv['lot']
+            if L[0] == 'z': keep = clip_half(clip_half(P, (0, L[2]), (0, 1)), (0, L[1]), (0, -1))
+            else: keep = [(L[1], L[2]), (L[3], L[2]), (L[3], L[4]), (L[1], L[4])]
             keep = [r4(p) for p in keep]
             self.reserved.append([tuple(p) for p in keep])
             lid = self.lot_id(); mid = 's04-M%03d' % (len(self.landmarks) + 1)
-            self.lots.append({'id': lid, 'block': blk['id'], 'poly': keep, 'use': 'civic', 'name': cv['name'], 'building': None, 'landmark': mid})
-            stand = dict(cv['standIn']); stand.update({'w': cv['w'], 'd': cv['d'], 'seed': self.seed(), 'faces': ['street', 'side', 'side', 'side'], 'lettering': False})
-            self.landmarks.append({'id': mid, 'name': cv['name'], 'site': key, 'at': r4(at), 'footprint': [r4(p) for p in FP],
-                                   'height': cv['height'], 'rot': round(rot_of(n), 7), 'lot': lid,
-                                   'spec': {'kind': cv['kind'], 'note': cv['note'],
-                                            'standIn': {'spec': stand, 'at': r4(O), 'rot': round(rot_of(n), 7),
-                                                        'note': 'A kit building on the same footprint, for viewers until the landmarks kit has this one: KIT.pool().add(KIT.planBuilding(spec), at[0], at[1], rot).'}}})
-            self.ground.append({'kind': 'plaza', 'poly': keep})
-            front_mid = add(O, mul(u, W / 2))
-            if key == 'city-hall':
+            lot = {'id': lid, 'block': blk['id'], 'poly': keep, 'use': 'civic' if cv['kind'] != 'church' else 'church', 'name': pl['name'],
+                   'building': None, 'landmark': mid}
+            if pl.get('site') in sites: lot['site'] = pl['site']
+            self.lots.append(lot)
+            # a kit stand-in on the main block, facing the way the landmark does (north for all six)
+            sw, sd = max(2, int(mw // BAY)), max(2, int(md // BAY))
+            if abs(rot) < 1e-6: sat = (main_c[0] - sw * BAY / 2, main_c[1] - sd * BAY / 2)
+            else: raise SystemExit('stand-in placement assumes a north-facing landmark: ' + key)
+            stand = dict(cv['stand']); stand.update({'w': sw, 'd': sd, 'seed': self.seed(), 'faces': ['street', 'side', 'side', 'side'], 'lettering': False})
+            lm = {'id': mid, 'name': pl['name'], 'lot': lid, 'landmarkKit': key, 'model': 'assets/city/landmarks.js#' + key,
+                  'kind': cv['kind'], 'at': r4(pl['at']), 'rot': rot, 'footprint': [r4(p) for p in FP], 'height': pl['h'],
+                  'note': cv['note'], 'spec': stand, 'specAt': r4(sat), 'specRot': 0.0}
+            if pl.get('site') in sites: lm['site'] = pl['site']
+            self.landmarks.append(lm)
+            self.ground.append({'kind': 'plaza', 'poly': keep, 'note': pl['name']})
+            ax = pl['at'][0]; fz = FP[0][1] if FP[0][1] < FP[2][1] else FP[2][1]    # the plan's north edge (all face north)
+            fz = min(FP[i][1] for i in range(4))
+            if key in ('city-hall', 'courthouse'):
+                z0 = 362.0; z1 = fz - 22                                         # lawns from Sabal Avenue to short of the steps
                 for sx in (-1, 1):
-                    xa, xb = sorted((at[0] + sx * 10, at[0] + sx * 34))
-                    L = [r4((xa, 362)), r4((xb, 362)), r4((xb, 440)), r4((xa, 440))]
-                    self.ground.append({'kind': 'lawn', 'poly': L})
-                    for z in range(366, 441, 15): self.planting.append({'kind': 'royal-palm', 'at': r4((at[0] + sx * 7, z)), 'scale': 1.15})
-                    for z in (380, 420): self.planting.append({'kind': 'flowerbed', 'at': r4((at[0] + sx * 22, z)), 'scale': 1.0})
-                    self.collision.append({'kind': 'kerb', 'line': L + [L[0]], 'height': 0.3})
-                    for z in (505, 530): self.planting.append({'kind': 'live-oak', 'at': r4((at[0] + sx * 30, z)), 'scale': 1.2})
-                    for z in (372, 430): self.furniture.append({'kind': 'bench', 'at': r4((at[0] + sx * 8.5, z)), 'rot': round(sx * PI / 2, 4)})
-                for sx in (-1, 1):                                # an avenue of live oaks down both flanks of the square
-                    for z in range(368, 541, 14): self.planting.append({'kind': 'live-oak', 'at': r4((at[0] + sx * 38, z)), 'scale': 1.1})
-                self.furniture.append({'kind': 'fountain', 'at': r4((at[0], 400)), 'rot': 0})
-                self.collision.append({'kind': 'solid', 'poly': [r4((at[0] - 5, 395)), r4((at[0] + 5, 395)), r4((at[0] + 5, 405)), r4((at[0] - 5, 405))], 'top': 0.6})
-                self.furniture.append({'kind': 'statue', 'at': r4((at[0], 364)), 'rot': PI})
-                self.places.append({'id': self.place_id(), 'name': cv['square'], 'kind': 'square', 'at': r4((at[0], 385)), 'facing': 0.0})
-            elif key == 'courthouse':
-                fz = O[1] + 8
+                    xa, xb = sorted((ax + sx * 9, ax + sx * 34))
+                    Lw = [r4((xa, z0)), r4((xb, z0)), r4((xb, z1)), r4((xa, z1))]
+                    self.ground.append({'kind': 'lawn', 'poly': Lw})
+                    self.collision.append({'kind': 'kerb', 'line': Lw + [Lw[0]], 'height': 0.3})
+                    if key == 'city-hall':
+                        for z in range(366, int(z1) + 1, 15): self.planting.append({'kind': 'royal-palm', 'at': r4((ax + sx * 6.5, z)), 'scale': 1.15})
+                        for z in (380, 420): self.planting.append({'kind': 'flowerbed', 'at': r4((ax + sx * 22, z)), 'scale': 1.0})
+                    else:
+                        for z in range(370, int(z1) - 3, 17): self.planting.append({'kind': 'live-oak', 'at': r4((ax + sx * 22, z)), 'scale': 1.25})
+                    for z in range(368, int(fz) - 6, 14): self.planting.append({'kind': 'live-oak' if key == 'city-hall' else 'sabal-palm', 'at': r4((ax + sx * 38.5, z)), 'scale': 1.1})
+                    for z in (372, z1 - 8): self.furniture.append({'kind': 'bench', 'at': r4((ax + sx * 7.5, z)), 'rot': norm_ang(sx * PI / 2)})
+                    self.planting.append({'kind': 'live-oak', 'at': r4((ax + sx * 30, 535)), 'scale': 1.1})
+                if key == 'city-hall':
+                    self.furniture.append({'kind': 'fountain', 'at': r4((ax, 400)), 'rot': 0.0})
+                    self.collision.append({'kind': 'solid', 'poly': [r4((ax - 5, 395)), r4((ax + 5, 395)), r4((ax + 5, 405)), r4((ax - 5, 405))], 'top': 0.6})
+                    self.furniture.append({'kind': 'statue', 'at': r4((ax, 364)), 'rot': 0.0})
+                else:
+                    self.furniture.append({'kind': 'statue', 'at': r4((ax, 400)), 'rot': 0.0, 'note': 'war memorial'})
+                    for sx in (-1, 1): self.furniture.append({'kind': 'other', 'at': r4((ax + sx * 12, fz - 6)), 'rot': 0.0, 'note': 'flagpole'})
+                self.places.append({'id': self.place_id(), 'name': cv['square'], 'kind': 'square' if key == 'city-hall' else 'park', 'at': r4((ax, 385)), 'facing': PI if False else norm_ang(PI)})
+            elif key == 'library':
                 for sx in (-1, 1):
-                    xa, xb = sorted((at[0] + sx * 5, at[0] + sx * 38))
-                    L = [r4((xa, fz)), r4((xb, fz)), r4((xb, 582)), r4((xa, 582))]
-                    self.ground.append({'kind': 'lawn', 'poly': L})
-                    for z in range(int(fz) + 8, 580, 18): self.planting.append({'kind': 'live-oak', 'at': r4((at[0] + sx * 24, z)), 'scale': 1.25})
-                    self.collision.append({'kind': 'wall', 'line': [L[3], L[0]] if sx < 0 else [L[1], L[2]], 'height': 0.6})
-                    for z in (447, 470, 493): self.planting.append({'kind': 'sabal-palm', 'at': r4((at[0] + sx * 39, z)), 'scale': 1.0})
-                    for z in (520, 565): self.furniture.append({'kind': 'bench', 'at': r4((at[0] + sx * 3.5, z)), 'rot': round(sx * PI / 2, 4)})
-                self.furniture.append({'kind': 'statue', 'at': r4((at[0], 548)), 'rot': 0.0})
-                self.furniture.append({'kind': 'other', 'at': r4((at[0] - 30, 445)), 'rot': 0.0, 'note': 'flagpole'})
-                self.places.append({'id': self.place_id(), 'name': cv['square'], 'kind': 'park', 'at': r4((at[0], 575)), 'facing': 0.0})
-            else:
-                for s in (-1, 1):
-                    c = add(front_mid, add(mul(u, s * 20), mul(n, 18)))
-                    L = rect(add(c, add(mul(u, -12), mul(n, 9))), u, n, 24, 18)
-                    self.ground.append({'kind': 'lawn', 'poly': [r4(p) for p in L]})
-                    self.planting.append({'kind': 'street-tree', 'at': r4(add(c, mul(u, -5))), 'scale': 1.1})
-                    self.planting.append({'kind': 'street-tree', 'at': r4(add(c, mul(u, 5))), 'scale': 1.1})
-                    self.furniture.append({'kind': 'statue', 'at': r4(add(front_mid, add(mul(u, s * 7), mul(n, 3)))), 'rot': round(rot_of(n), 4)})
-                for s in (-1.5, -0.5, 0.5, 1.5):
-                    self.furniture.append({'kind': 'bench', 'at': r4(add(front_mid, add(mul(u, s * 14), mul(n, 30)))), 'rot': round(rot_of(n), 4)})
-                self.places.append({'id': self.place_id(), 'name': cv['square'], 'kind': 'square', 'at': r4(add(front_mid, mul(n, 12))), 'facing': round(rot_of(n) + PI, 4)})
-            self.places.append({'id': self.place_id(), 'name': cv['name'], 'kind': 'civic', 'at': r4(add(front_mid, mul(n, 4))), 'facing': round(rot_of(n) + PI, 4)})
+                    Lw = [r4((ax + sx * 10, 168)), r4((ax + sx * 34, 168)), r4((ax + sx * 34, fz - 8)), r4((ax + sx * 10, fz - 8))]
+                    if sx < 0: Lw = [Lw[1], Lw[0], Lw[3], Lw[2]]
+                    self.ground.append({'kind': 'lawn', 'poly': Lw})
+                    for z in (174, 188): self.planting.append({'kind': 'street-tree', 'at': r4((ax + sx * 22, z)), 'scale': 1.1})
+                    self.furniture.append({'kind': 'statue', 'at': r4((ax + sx * 7, fz - 3)), 'rot': 0.0, 'note': 'a stone lion'})
+                    self.furniture.append({'kind': 'bench', 'at': r4((ax + sx * 6, 180)), 'rot': norm_ang(sx * PI / 2)})
+                self.places.append({'id': self.place_id(), 'name': cv['square'], 'kind': 'square', 'at': r4((ax, fz - 12)), 'facing': norm_ang(PI)})
+            elif key == 'police-hq':
+                for sx in (-1, 1):
+                    for z in (405, 420, 435):
+                        self.planting.append({'kind': 'street-tree', 'at': r4((ax + sx * 30, z)), 'scale': 1.0})
+                        self.furniture.append({'kind': 'planter', 'at': r4((ax + sx * 18, z)), 'rot': 0.0})
+                    self.furniture.append({'kind': 'bench', 'at': r4((ax + sx * 24, 412)), 'rot': norm_ang(sx * PI / 2)})
+                for k in (-1, 0, 1): self.furniture.append({'kind': 'other', 'at': r4((ax + k * 8, fz - 9)), 'rot': 0.0, 'note': 'flagpole'})
+                for k in range(-5, 6): self.furniture.append({'kind': 'bollard', 'at': r4((ax + k * 3.5, fz - 4)), 'rot': 0.0})
+                self.places.append({'id': self.place_id(), 'name': cv['square'], 'kind': 'square', 'at': r4((ax, 410)), 'facing': norm_ang(PI)})
+            elif key == 'fire-station':
+                self.ground.append({'kind': 'pavement', 'poly': [r4((-266.0, 617.0)), r4((-232.0, 617.0)), r4((-232.0, fz)), r4((-266.0, fz))], 'note': 'the engine apron'})
+                self.furniture.append({'kind': 'hydrant', 'at': r4((-229.0, 619.0)), 'rot': 0.0})
+                self.furniture.append({'kind': 'other', 'at': r4((-270.5, 620.0)), 'rot': 0.0, 'note': 'flagpole'})
+            else:   # the church: its churchyard
+                for (xa, xb) in ((-63.5, -58.5), (-31.5, -27.5)):
+                    self.ground.append({'kind': 'lawn', 'poly': [r4((xa, 622.0)), r4((xb, 622.0)), r4((xb, 699.0)), r4((xa, 699.0))]})
+                    for z in (640, 660, 680): self.planting.append({'kind': 'cypress', 'at': r4(((xa + xb) / 2, z)), 'scale': 0.9})
+                self.collision.append({'kind': 'fence', 'line': [r4((-63.3, 617.4)), r4((-52.0, 617.4))], 'height': 1.1})
+                self.collision.append({'kind': 'fence', 'line': [r4((-38.0, 617.4)), r4((-27.7, 617.4))], 'height': 1.1})
+                self.places.append({'id': self.place_id(), 'name': cv['square'], 'kind': 'park', 'at': r4((-61.0, 696.0)), 'facing': norm_ang(0.0)})
+            self.places.append({'id': self.place_id(), 'name': pl['name'], 'kind': 'civic' if cv['kind'] != 'church' else 'landmark',
+                                'at': r4((front_mid[0], fz - 4)), 'facing': norm_ang(PI)})
 
     def street_dressing(self, blk):
         for run in self.runs_of(blk):
             A, B, n, u, L = run['A'], run['B'], run['n'], run['u'], run['L']
             theme = self.theme(blk, run)
             for t in [8 + 30 * i for i in range(int((L - 14) // 30) + 1)]:
-                self.furniture.append({'kind': 'streetlight', 'at': r4(add(add(A, mul(u, t)), mul(n, 2.4))), 'rot': round(rot_of(n), 4)})
+                self.furniture.append({'kind': 'streetlight', 'at': r4(add(add(A, mul(u, t)), mul(n, 2.4))), 'rot': norm_ang(rot_of(n))})
             if theme in ('brownstone', 'mixed'):
                 for t in [15 + 12 * i for i in range(int((L - 24) // 12) + 1)]:
                     if abs(((t - 8) % 30) - 15) > 11: continue
@@ -448,16 +502,16 @@ class Section:
             if L > 60: self.furniture.append({'kind': 'bin', 'at': r4(add(add(A, mul(u, L / 2 + 3)), mul(n, 1.4))), 'rot': 0.0})
             if run['kind'] in ('avenue', 'broadway'):
                 for p in (add(add(A, mul(u, 1.5)), mul(n, 1.5)), add(add(B, mul(u, -1.5)), mul(n, 1.5))):
-                    self.furniture.append({'kind': 'traffic-light', 'at': r4(p), 'rot': round(rot_of(n), 4)})
+                    self.furniture.append({'kind': 'traffic-light', 'at': r4(p), 'rot': norm_ang(rot_of(n))})
             if run['kind'] == 'avenue' and run['key'] in (338, 602) and L > 60:
                 p = add(add(A, mul(u, L * 0.35)), mul(n, 2.0))
-                self.furniture.append({'kind': 'bus-stop', 'at': r4(p), 'rot': round(rot_of(n), 4)})
+                self.furniture.append({'kind': 'bus-stop', 'at': r4(p), 'rot': norm_ang(rot_of(n))})
                 k = round((A[0] - 5.55) / 102.0) + (1 if u[0] > 0 else 0)
                 self.places.append({'id': self.place_id(), 'name': '%s at %s' % (AVENUE_NAME[run['key']], STREET_NAME.get(k, 'Bayfront Drive')),
-                                    'kind': 'stop', 'at': r4(add(p, mul(n, 1.0))), 'facing': round(rot_of(n) + PI, 4)})
+                                    'kind': 'stop', 'at': r4(add(p, mul(n, 1.0))), 'facing': norm_ang(rot_of(n) + PI)})
             if theme == 'high' and L > 100:
                 for t, kind in ((L * 0.3, 'newsstand'), (L * 0.7, 'planter')):
-                    self.furniture.append({'kind': kind, 'at': r4(add(add(A, mul(u, t)), mul(n, 3.0))), 'rot': round(rot_of(n), 4)})
+                    self.furniture.append({'kind': kind, 'at': r4(add(add(A, mul(u, t)), mul(n, 3.0))), 'rot': norm_ang(rot_of(n))})
             if theme == 'brownstone' and run['kind'] == 'street':
                 a = add(add(A, mul(u, 10)), mul(n, 5.5)); b = add(add(B, mul(u, -10)), mul(n, 5.5))
                 self.parking.append({'id': 's04-K%03d' % (len(self.parking) + 1), 'kind': 'street', 'line': [r4(a), r4(b)],
@@ -475,7 +529,7 @@ class Section:
                 lot['name'] = name; used.add(i)
                 kind = {'hotel': 'landmark', 'restaurant': 'restaurant', 'shop': 'shop', 'office': 'work', 'warehouse': 'work', 'apartments': 'home'}[use]
                 fm = add(b['O'], mul(b['u'], b['W'] / 2))
-                self.places.append({'id': self.place_id(), 'name': name, 'kind': kind, 'at': r4(add(fm, mul(b['n'], 3.2))), 'facing': round(rot_of(b['n']) + PI, 4)})
+                self.places.append({'id': self.place_id(), 'name': name, 'kind': kind, 'at': r4(add(fm, mul(b['n'], 3.2))), 'facing': norm_ang(rot_of(b['n']) + PI)})
                 break
         lofts = [b for b in self.bld if b['des']['style'] == 'castiron' and b['run']['kind'] == 'street' and not b['lot'].get('name')]
         if lofts:
@@ -484,7 +538,7 @@ class Section:
             ent = add(add(g['O'], mul(g['u'], g['W'] / 2)), mul(g['n'], 2.5))
             self.parking.append({'id': 's04-K%03d' % (len(self.parking) + 1), 'kind': 'garage', 'poly': g['lot']['poly'],
                                  'spaces': int(g['W'] * g['D'] / 30 * sp['storeys']), 'entrance': r4(ent), 'levels': sp['storeys']})
-            self.places.append({'id': self.place_id(), 'name': 'Old Town Garage', 'kind': 'parking', 'at': r4(ent), 'facing': round(rot_of(g['n']) + PI, 4)})
+            self.places.append({'id': self.place_id(), 'name': 'Old Town Garage', 'kind': 'parking', 'at': r4(ent), 'facing': norm_ang(rot_of(g['n']) + PI)})
 
     def build(self):
         blocks = [b for b in self.d['blocks'] if b['district'] == 'dt-old-town']
@@ -495,11 +549,12 @@ class Section:
             self.street_dressing(blk)
         self.faces(); self.name_lots()
         for b in self.bld: b['lot']['building']['spec'] = {k: v for k, v in b['lot']['building']['spec'].items()}
-        return {'format': 'midtown-city-section', 'version': 1, 'id': SID, 'name': 'Old Town',
+        return {'format': 'midtown-city-section', 'version': 1.1, 'id': SID, 'name': 'Old Town',
                 'note': 'Written by tools/sections/s04.py from the approved map and its design tables; regenerate rather than edit by hand. '
-                        'City Hall, the County Courthouse and the Central Library are landmarks (footprint, height, and a stand-in kit '
-                        'spec under spec.standIn) on lots left open for the landmarks kit.',
-                'districts': ['dt-old-town'], 'author': 'section 4 helper (Claude)', 'made': '2026-12-22', 'status': 'done',
+                        'Six landmarks from the landmarks kit (assets/city/landmarks.js: City Hall, the County Courthouse, the Central Library, '
+                        'Police Headquarters, Fire Station No. 1, St. Brendan\'s Church) stand on lots with building null, placed where the kit '
+                        'puts them, each with a kit stand-in (spec, specAt, specRot).',
+                'districts': ['dt-old-town'], 'author': 'section 4 helper (Claude)', 'made': '2026-12-22',
                 'lots': self.lots, 'rules': [], 'landmarks': self.landmarks, 'ground': self.ground, 'furniture': self.furniture,
                 'planting': self.planting, 'places': self.places, 'parking': self.parking, 'collision': self.collision}
 
