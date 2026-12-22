@@ -3544,3 +3544,13 @@ include the place a failure would show — the corridor behind the house, not on
   next one: the border's height and its distance from the next have to be worked from the front row's eye, not set by eye.
 - **"Off" is not "out of sight".** An off-point one metre behind a door of a cutaway set is in full view of the side stalls; only
   the sight-line check (`carolMorsani.show.check()` rows 9 and 10) can tell where a body may be taken away.
+## From the load-out (2026-12-22; Jack: "make an animation for fully taking everything for the understudy")
+
+- A steel column of the store's portal frame stood in the middle of the dock door: every big piece's way was blocked. Skip a
+  frame's columns where a door span crosses it.
+- Occupancy from a mesh's vertices misses a big quad's middle: count cells by triangle-box overlap (loCells), solid meshes only.
+- A reservation table for crossing ways deadlocked into hours of waiting; one piece moving at a time per gang/lane (a cursor) does not.
+- "Resting on" by bounding boxes makes cycles in a scaffold (ledgers at one height "on" each other): the upper must be strictly higher.
+- A retry after a piece was flown in must keep its "not before it is down" time; and a pit piece waits for the lift, in every path.
+- groundAt from above finds a box's floor over a side aisle: walk an aisle's floor from the stage end up, a step at a time.
+- Extending a walk's path without its time makes the walker arrive late and jump: re-time it, or insert a walk across.

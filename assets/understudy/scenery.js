@@ -4158,6 +4158,43 @@ function build(THREE, opts) {
     }
   });
 
+  /* ---- THE LOAD-OUT'S HANDLES (2026-12-22, the owner: "make an animation for fully taking everything for the understudy ... and
+     loading it all back on"; midtown.html, THE LOAD-OUT). The static pieces below are merged across pieces by material, so no one
+     of them could ever move again. Before that merge each static piece's own meshes (as bake() will take them) are remembered with
+     their parents (LO.parts), and after it the merged meshes (LO.merged). api.setLoadout(true, T) puts the scenery in the state
+     'loadout': everything live and unmerged (the tracked pieces at the interval's T — 0, the Act One set, or 900, the Act Two set
+     — the static pieces' own meshes back in their own groups, the zone merges hidden), so the page can move any piece by its
+     group. Any other setState leaves it (the merges come back). Costs nothing until it is used (references only). */
+  var LO = { parts: {}, merged: [], unbaked: false, T: 0 };
+  function loRecord(holder) {
+    holder.children.forEach(function (pg) {
+      var list = LO.parts[pg.name] = [];
+      (function walk(o) { for (var i = 0; i < o.children.length; i++) { var c = o.children[i]; if (c.userData.live) continue;
+        if (c.isMesh && !c.isInstancedMesh && !c.isSkinnedMesh && c.material && !Array.isArray(c.material) && !c.userData.lamp) list.push({ m: c, p: o });
+        if (c.children.length) walk(c); } })(pg);
+    });
+  }
+  function loRecordMerged(holder) { holder.children.forEach(function (c) { if (c.isMesh) LO.merged.push(c); }); }
+  function loUnbake(on) {
+    for (var id in LO.parts) LO.parts[id].forEach(function (e) { if (on) { if (e.m.parent !== e.p) e.p.add(e.m); } else if (e.m.parent) e.m.parent.remove(e.m); });
+    LO.merged.forEach(function (m) { m.visible = !on; });
+    LO.unbaked = on;
+  }
+  api.loadoutParts = function (id) { return (LO.parts[id] || []).map(function (e) { return e.m; }); };
+  api.setLoadout = function (on, T) {
+    if (!on) { if (LO.unbaked) loUnbake(false); return api; }
+    LO.T = T > 0 ? INTERVAL : 0;
+    api.state = 'loadout'; ROOT.visible = true; LI.on = false; api._falling = false;
+    unfreeze();
+    Object.keys(PLATS).forEach(function (k) { PLATS[k].override = false; });
+    applyT(LO.T);
+    if (LO.T) { trussPose(3.4, 1); act(2); } else { trussPose(7.4, 0); act(1); }
+    setDock(0); api.setPlow(LO.T ? 1 : 0);
+    if (!LO.unbaked) loUnbake(true);
+    return api;
+  };
+  api.loadoutT = function () { return LO.T; };
+
   // ---- one more merge: every piece that never moves joins one group a zone (stage, house), so its meshes merge across
   //      pieces by material (the draw-call budget).  The house's rules are checked on them first and kept.
   var MOVES = { zamboni: 1, 'truss-a': 1, 'truss-b': 1, lectern: 1, 'hd-proptable': 1, 'hd-pit-tape': 1, 'hd-bakesale': 1, 'penalty-box': 1 }, staticIds = [];   // (the pit's own furniture rides the lift: LIFTX)
@@ -4196,7 +4233,9 @@ function build(THREE, opts) {
   [[J, 'stage'], [HOUSE, 'house']].forEach(function (z) {
     var holder = grp(z[0], 'understudy: static ' + z[1]);
     staticIds.forEach(function (sid) { var spc = api.pieces[sid]; if (spc.group.parent === z[0]) { holder.add(spc.group); spc.static = true; } });
+    loRecord(holder);                                                          // THE LOAD-OUT'S HANDLES (below): each static piece's own meshes, kept before they merge
     bake(holder);
+    loRecordMerged(holder);
   });
   /* ---- freezing: outside the interval nothing on the timeline moves, so the tracked pieces' meshes are merged once per
      look (Act One at T 0, Act Two at T 900) into one mesh a material and zone, and the originals hidden.  The interval
@@ -4377,6 +4416,8 @@ function build(THREE, opts) {
     if (n === 2) api.setClock('20:00');
   }
   api.setState = function (s) {
+    if (s === 'loadout') return api.setLoadout(true, LO.T);                // THE LOAD-OUT'S HANDLES (above)
+    if (LO.unbaked) loUnbake(false);
     if (s === 'intermission' && api.state !== 'intermission') {             // what the act left out is brought home over the interval's first seconds, not snapped
       DOCK.u0 = DOCK.u; for (var wid in WAGONS) WAGONS[wid].u0 = WAGONS[wid].u;
       Object.keys(PLATS).forEach(function (k) { PLATS[k].top0 = PLATS[k].override ? PLATS[k].top : null; });
