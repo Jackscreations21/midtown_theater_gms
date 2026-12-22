@@ -18,7 +18,7 @@
 //   pieces, raised }], lots: [{ id, kind, zone, district, road, poly, front, driveway?, carpark?, whole? }], parks, junctions }
 // expanded.json: { made, id, inputs, hash, houses: [...], claimed: [...], skipped: [...], rules: {...} }
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname, join, resolve, basename } from 'node:path';
+import { dirname, join, resolve, basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { prepare } from '../assets/city/streets/net.js';
@@ -34,7 +34,7 @@ const file = existsSync(target) ? resolve(target) : join(ROOT, 'assets', 'city',
 const sid = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).id || basename(file, '.json')) : target;
 const sec = index.sections.find(s => s.id === sid);
 const sha = p => createHash('sha1').update(readFileSync(p)).digest('hex');
-const rel = p => p.slice(ROOT.length + 1).replace(/\\/g, '/');
+const rel = p => relative(ROOT, p).replace(/\\/g, '/');
 const KIT_IN = ['assets/city/city-map.json', 'assets/city/streets/net.js', 'tools/city-streets-export.mjs'];
 const kitInputs = Object.fromEntries(KIT_IN.map(p => [p, sha(join(ROOT, p))]));
 const map = JSON.parse(readFileSync(join(ROOT, 'assets', 'city', 'city-map.json'), 'utf8'));

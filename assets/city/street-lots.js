@@ -81,6 +81,8 @@ function polyGrid(list, cell = 120) {
   return (P, f) => { const b = bboxOf(P), seen = new Set(); for (let i = Math.floor(b[0] / cell); i <= Math.floor(b[2] / cell); i++) for (let j = Math.floor(b[1] / cell); j <= Math.floor(b[3] / cell); j++) for (const n of m.get(key(i, j)) || []) { if (seen.has(n)) continue; seen.add(n); const o = list[n]; if (hit(b, o.bb) && polysOverlap(P, o.P) && f(o)) return true; } return false; };
 }
 
+// a rule's areas: `poly` (one ring) and/or `polys` (a list of rings); a lot's centroid must be in one of them
+export const rulePolys = r => [...(r.poly ? [r.poly] : []), ...(r.polys || [])].filter(P => P && P.length >= 3);
 // The rules of a section that this function lays out
 export const streetLotRules = section => (section.rules || []).filter(r => r.layout === 'street-lots');
 
@@ -105,7 +107,7 @@ export function expandSection(section, NET, opts = {}) {
   // every kit lot in the section's ground (the union of the rules' areas is enough): decide once which are taken
   const box = [Infinity, Infinity, -Infinity, -Infinity];
   const districtPoly = id => (NET.map.districts.find(d => d.id === id) || {}).poly;
-  for (const r of rules) for (const P of [r.poly, ...listOf(r.districts).map(districtPoly)]) if (P) { const b = bboxOf(P); box[0] = Math.min(box[0], b[0]); box[1] = Math.min(box[1], b[1]); box[2] = Math.max(box[2], b[2]); box[3] = Math.max(box[3], b[3]); }
+  for (const r of rules) for (const P of [...rulePolys(r), ...listOf(r.districts).map(districtPoly)]) if (P) { const b = bboxOf(P); box[0] = Math.min(box[0], b[0]); box[1] = Math.min(box[1], b[1]); box[2] = Math.max(box[2], b[2]); box[3] = Math.max(box[3], b[3]); }
   if (!rules.length || !(box[0] < box[2])) return out;
   const kit = NET.lotsIn(box[0], box[1], box[2], box[3]).filter(l => l.road && parseId(l.id));
   const taken = new Set(), claimed = new Set();
@@ -120,25 +122,30 @@ export function expandSection(section, NET, opts = {}) {
   for (const r of rules) {
     const want = RULE_LOT_KIND[r.kind], dists = new Set(listOf(r.districts)), seed = r.seed | 0, stat = out.rules[r.id] = { lots: 0, built: 0, skipped: 0 };
     if (!want) { out.skipped.push({ rule: r.id, lot: null, why: `kind ${r.kind} has no street lots` }); continue; }
+    const polys = rulePolys(r);
     const mine = kit.filter(l => {
       if (l.kind !== want || taken.has(l.id)) return false;
       const c = centroid(l.poly);
       if (dists.size && !dists.has(l.district)) return false;
-      if (r.poly && !pip(r.poly, c[0], c[1])) return false;
+      if (polys.length && !polys.some(P => pip(P, c[0], c[1]))) return false;
       return owns(c[0], c[1], l);
     });
-    for (const l of mine) taken.add(l.id);
-    stat.lots = mine.length;
-    // street sides, each in order along the street; joined pairs
+    // street sides, each in order along the street; with join 2, neighbouring pairs (a lot left without a neighbour is left
+    // for the rules after this one)
     const sides = new Map();
     for (const l of mine) { const p = parseId(l.id), k = p.road + p.side; if (!sides.has(k)) sides.set(k, []); sides.get(k).push({ l, p }); }
-    for (const list of sides.values()) {
+    const groupsOf = new Map();
+    for (const [k, list] of sides) {
       const groups = [];
       for (let i = 0; i < list.length; i++) {
         const a = list[i], b = list[i + 1];
-        if ((r.join | 0) === 2 && b && b.p.s - a.p.s === Math.round(dist(a.l.poly[0], a.l.poly[1]))) { groups.push([a, b]); i++; }
+        if ((r.join | 0) === 2) { if (b && b.p.s - a.p.s === Math.round(dist(a.l.poly[0], a.l.poly[1]))) { groups.push([a, b]); i++; } }
         else groups.push([a]);
       }
+      for (const g of groups) for (const x of g) { taken.add(x.l.id); stat.lots++; }
+      groupsOf.set(k, groups);
+    }
+    for (const groups of groupsOf.values()) {
       let prev = null;   // { key, variant, s1 }: the lot before on this side, as built
       for (const g of groups) {
         const h = layLot(r, seed, g, prev);

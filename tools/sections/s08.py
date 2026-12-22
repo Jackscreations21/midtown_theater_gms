@@ -1,9 +1,9 @@
 """SECTION 8, THE AIRPORT AND THE NORTH SIDE (2026-12-22): writes assets/city/sections/s08-tamarind-international-airport.json.
 Stdlib only, deterministic: the same map, the same streets-kit export and these tables always write the same file.
 
-  node tools/sections/s08-streets-export.mjs          the streets kit's local streets and empty lots in s08's bounds
-                                                      (.claude/s08-streets.json, about 3 MB, not committed)
-  python -I tools/sections/s08.py                     writes the section file
+  python -I tools/sections/s08.py                     writes the section file (it runs tools/city-streets-export.mjs
+                                                      for the streets kit's local streets and lots in s08's bounds,
+                                                      .claude/city-streets/<id>.streets.json, about 3 MB, not committed)
   python -I tools/city-section.py check assets/city/sections/s08-tamarind-international-airport.json
 
 The first mainland section: where the New York downtown gives way to the Gulf coast (Bradenton, Sarasota). Six districts:
@@ -22,14 +22,14 @@ The first mainland section: where the New York downtown gives way to the Gulf co
   Sapphire Shores (suburb-house) older and grander bayside houses (Mediterranean toward the bay, paired lots), the Gulf
                                 Trail's strip of motels, plazas and petrol stations.
 
-HOW THE HOUSES ARE TIED TO THE STREETS: the streets kit (assets/city/streets/net.js) makes the suburbs' local streets and
-their lots on demand. s08-streets-export.mjs runs it in node and exports exactly NET.lotsIn() over s08's bounds. Every
-house below stands on one of THOSE lots (its poly is the kit's lot, unchanged), set back from the lot's front edge, facing
-the kit's own street (the lot's `front`). The format's `rules` (a jittered grid facing the nearest MAP road) cannot do that:
-the viewer's and the engine's expansions both ignore the local streets and would put houses on them. So the houses are
-listed, each tagged with the street-lot rule that chose it (`rule`), and the rules themselves are kept under `ruleSources`
-(not `rules`, which every reader would expand a second time). See the PR for the format change that would let a file say
-just the rules.
+HOW THE HOUSES ARE TIED TO THE STREETS (format v1.2): the streets kit (assets/city/streets/net.js) makes the suburbs' local
+streets and their lots on demand. tools/city-streets-export.mjs runs it in node and exports exactly NET.lotsIn() over s08's
+bounds (.claude/city-streets/<id>.streets.json): the listed lots below (Northgate's apartments, the industrial pads, the
+set pieces) are placed against THOSE streets and lots. The houses are not listed: eight `layout: "street-lots"` rules fill
+the kit's house lots, and the one shared function (assets/city/street-lots.js expandSection) lays them out the same way in
+the viewer, the checker and the engine. Everything the section built over kit lots (the shopping corners, the school, the
+ponds, the airfield) is in `claims`, so no rule builds there and the kit draws no driveway or mailbox there.
+(Until v1.2 the 7,000 houses were listed one by one, 3.9 MB, with the rules parked under `ruleSources`.)
 """
 import importlib.util, json, math, os, subprocess, sys
 
@@ -40,7 +40,7 @@ cs = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(cs)
 
 SID = 's08-tamarind-international-airport'
 OUT = os.path.join(ROOT, 'assets', 'city', 'sections', SID + '.json')
-EXPORT = os.path.join(ROOT, '.claude', 's08-streets.json')
+EXPORT = os.path.join(ROOT, '.claude', 'city-streets', SID + '.streets.json')
 BAY = 6.0
 PI = math.pi
 MINE = ['airport', 'bayou-oaks-north', 'rail-yards', 'northgate', 'sapphire-shores', 'riverside-works']
@@ -77,8 +77,7 @@ def bbox(P): return cs.bbox(P)
 def rect_poly(x0, z0, x1, z1): return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
 
 # ------------------------------------------------------------------ the inputs
-if not os.path.exists(EXPORT):
-    subprocess.run(['node', os.path.join(HERE, 's08-streets-export.mjs'), EXPORT], check=True)
+cs.ensure_streets(SID, streets_only=True)          # (re)made when missing or when the map or the kit changed
 E = json.load(open(EXPORT, encoding='utf-8'))
 D = cs.load_map()
 IDX = cs.load_index()
@@ -177,7 +176,7 @@ def occupy(key, P):
     for c in occ_cells(bb): OCC.setdefault(c, []).append((key, P, bb))
 
 # ------------------------------------------------------------------ the file's parts
-LOTS, LANDMARKS, GROUND, FURN, PLANT, PLACES, PARKING, COLL, RULESRC = [], [], [], [], [], [], [], [], []
+LOTS, LANDMARKS, GROUND, FURN, PLANT, PLACES, PARKING, COLL = [], [], [], [], [], [], [], []
 CNT = {'L': 0, 'P': 0, 'K': 0, 'M': 0}
 def nid(k):
     CNT[k] += 1; return '%s-%s%05d' % ('s08', k, CNT[k]) if k == 'L' else '%s-%s%03d' % ('s08', k, CNT[k])
@@ -185,9 +184,12 @@ SEED = [80000]
 def seed(): SEED[0] += 1; return SEED[0]
 
 def front_test(at, rot, W):
-    """The checker's own test of a 'street' front: a MAP road within 30 m straight out of the front's middle."""
+    """The checker's own test of a 'street' front: a map road or a local street within 30 m straight out of the front's middle."""
     c, s = math.cos(rot), math.sin(rot); mid = [at[0] + c * W / 2, at[1] - s * W / 2]; out = [-s, -c]
-    return any(cs.road_hit(D, [mid[0] + out[0] * t, mid[1] + out[1] * t], 0) for t in (3, 8, 14, 22, 30))
+    def hit(q):
+        r = road_near(q, 0.0)
+        return cs.road_hit(D, q, 0) is not None or (r is not None and r['local'])
+    return any(hit([mid[0] + out[0] * t, mid[1] + out[1] * t]) for t in (3, 8, 14, 22, 30))
 def foot(at, rot, W, Dp):
     c, s = math.cos(rot), math.sin(rot); P = lambda px, pz: [at[0] + c * px + s * pz, at[1] - s * px + c * pz]
     return [P(0, 0), P(W, 0), P(W, Dp), P(0, Dp)]
@@ -265,26 +267,16 @@ us_lot, us_b = landmark('union-station', 'terminal', ((us_b := bbox(lm_world(LMK
 # ------------------------------------------------------------------ 2. the streets kit's lots
 KLOTS = [l for l in E['lots'] if l['district'] in MINE and mine(cs.centroid(l.get('whole') or l['poly']))]
 DROP = set()
+CLAIMS = []          # the section's `claims.areas` (v1.2): no rule builds there, the kit draws no driveway or mailbox there
 def claim(P):
-    """Hand-placed ground wins: drop every kit lot under P."""
+    """Hand-placed ground wins: drop every kit lot under P (and claim the area in the file)."""
+    CLAIMS.append([pt(p) for p in P])
     bb = bbox(P)
     for l in KLOTS:
         Q = l.get('whole') or l['poly']
         if l['id'] not in DROP and cs.bb_overlap(bb, bbox(Q), -0.05) and cs.polys_overlap(P, Q): DROP.add(l['id'])
-for l in KLOTS:
-    if cs.polys_overlap(AIRFIELD, l.get('whole') or l['poly']) or cs.polys_overlap(us_lot['poly'], l.get('whole') or l['poly']): DROP.add(l['id'])
-# the kit makes lots road by road and does not see another road's lots: at a corner a cross street's lots can overlap
-# the long street's (a streets-kit weak point). The first one (by the kit's own id order) keeps the corner.
-KIT_CORNER_OVERLAPS = []
-_acc = {}
-for l in sorted(KLOTS, key=lambda l: l['id']):
-    Q = l.get('whole') or l['poly']; bb = bbox(Q); hit = False
-    for c in occ_cells(bb):
-        for Q2 in _acc.get(c, []):
-            if cs.bb_overlap(bb, bbox(Q2), -0.05) and cs.polys_overlap(Q, Q2): hit = True; break
-        if hit: break
-    if hit: DROP.add(l['id']); KIT_CORNER_OVERLAPS.append(l['id']); continue
-    for c in occ_cells(bb): _acc.setdefault(c, []).append(Q)
+claim(AIRFIELD); claim(us_lot['poly'])
+# (the kit's corner overlaps, a cross street's lots running into the long street's, are dropped by the kit itself since v1.2)
 KG = {}
 for l in KLOTS:
     Q = l.get('whole') or l['poly']
@@ -416,16 +408,17 @@ for name, zc, side in POND_AT:
     P = rect_poly(min(x0, x1), zc - 48, max(x0, x1), zc + 48)
     if not clear_ground(P, 0.4, MINE): continue
     claim(P)
-    lot = add_lot(P, 'other', name='retention pond', note='A stormwater retention pond in place of four lots (the streets kit still draws their driveway aprons).')
+    lot = add_lot(P, 'other', name='retention pond', note='A stormwater retention pond in place of four lots (claimed: no driveway aprons).')
     inner = rect_poly(min(x0, x1) + 5, zc - 42, max(x0, x1) - 4, zc + 42)
     GROUND.append({'kind': 'lawn', 'poly': [pt(p) for p in P]}); GROUND.append({'kind': 'water', 'poly': [pt(p) for p in inner], 'note': 'retention pond'})
     for k in range(6):
         PLANT.append({'kind': 'sabal-palm' if k % 3 else 'live-oak', 'at': [r2(max(x0, x1) - 2 if side > 0 else min(x0, x1) + 2), r2(zc - 40 + k * 16)], 'scale': 1.0})
     COLL.append({'kind': 'water-edge', 'line': [pt(p) for p in inner + [inner[0]]], 'height': 0.3})
 
-# ------------------------------------------------------------------ 4. THE HOUSES on the kit's lots (the street-lot rules)
-MP_MAIN = 'Townhouse rows and garden apartments on two of the streets kit\'s lots, near Ranch Road and Airport Road (these pieces are made for suburb-apartment; Myrtle Park is suburb-house).'
-ERA = {   # weighted mixes of the kit's eight houses: one per street stretch (between cross streets), seeded
+# ------------------------------------------------------------------ 4. THE HOUSES: street-lot rules on the kit's lots (v1.2)
+# Eight rules, applied in order (a lot an earlier rule took is not used again); assets/city/street-lots.js lays them out.
+MP_MAIN = 'Townhouse rows and garden apartments on pairs of the streets kit\'s lots near Ranch Road and Airport Road, the denser housing along the main roads (these pieces are made for suburb-apartment; Myrtle Park is suburb-house).'
+ERA = {   # weighted mixes of the kit's eight houses
     'ranch-1950s': [(4, 'house/ranch'), (2, 'house/midcentury'), (1, 'house/duplex'), (2, 'house/bungalow'), (1, 'house/ranch-tile'), (1, 'house/cracker')],
     'ranch-1970s': [(3, 'house/ranch'), (3, 'house/ranch-tile'), (2, 'house/duplex'), (1, 'house/midcentury'), (2, 'house/colonial')],
     'old-river': [(3, 'house/bungalow'), (3, 'house/cracker'), (2, 'house/ranch'), (1, 'house/colonial'), (1, 'house/midcentury')],
@@ -435,99 +428,49 @@ ERA = {   # weighted mixes of the kit's eight houses: one per street stretch (be
 }
 TREES = {'ranch-1950s': ['live-oak', 'sabal-palm', 'oak'], 'ranch-1970s': ['live-oak', 'palm', 'sabal-palm'], 'old-river': ['live-oak', 'live-oak', 'sabal-palm'],
          'infill-1990s': ['royal-palm', 'palm', 'shrub'], 'shores-bay': ['royal-palm', 'palm', 'sabal-palm'], 'shores-old': ['live-oak', 'live-oak', 'sabal-palm']}
-RULE_IDS = {}
-def rule_id(district, era):
-    k = (district, era)
-    if k not in RULE_IDS:
-        rid = 's08-R%03d' % (len(RULE_IDS) + 1); RULE_IDS[k] = rid
-        RULESRC.append({'id': rid, 'kind': 'houses', 'layout': 'street-lots', 'districts': [district], 'seed': 8000 + len(RULE_IDS), 'pitch': 24,
-                        'lots': 'the streets kit\'s house lots (STREETS.prepare(map).lotsIn, kind "house") in the district, this stretch\'s era',
-                        'era': era, 'setback': [5.5, 10.5], 'sideYard': 1.5, 'noTwinNeighbours': True, 'treesPerLot': [1, 2],
-                        'mix': [{'weight': w, 'spec': {'piece': p}} for w, p in ERA[era]], 'variants': 7})
-    return RULE_IDS[k]
-def era_of(l, r):
-    c = cs.centroid(l['poly'])
-    if l['district'] == 'sapphire-shores':
-        return 'shores-bay' if c[0] < -1680 else 'shores-old'
-    if c[1] < -4650: return 'old-river'
-    band = int((c[1] + 1246) // -478)          # the stretches between the kit's cross streets (~478 m apart)
-    return ['ranch-1970s', 'ranch-1950s', 'infill-1990s', 'ranch-1950s', 'ranch-1970s', 'ranch-1950s', 'infill-1990s', 'ranch-1950s'][(band * 3 + int(c[0] // 88) // 3 + hstr(l['road'])) % 8]
-
-# order each street side's lots along it, so neighbours are known
+RULES = []
+def house_rule(era, note, districts, polys=None, join=None, setback=(5.5, 10.5), mix=None, trees=None, extra=None):
+    r = {'id': 's08-R%03d' % (len(RULES) + 1), 'kind': 'houses', 'layout': 'street-lots', 'districts': districts, 'seed': 8001 + len(RULES)}
+    if polys: r['polys'] = [[pt(p) for p in P] for P in polys]
+    r.update({'mix': mix or [{'weight': w, 'spec': {'piece': p}} for w, p in ERA[era]], 'variants': 7, 'setback': list(setback), 'sideYard': 1.5,
+              'treesPerLot': [1, 3], 'trees': trees or TREES[era], 'note': note})
+    if join: r['join'] = join
+    if extra: r.update(extra)
+    RULES.append(r); return r
+def band_x(L, half):
+    """A band `half` m either side (in x) of a road running north-south (its points in order of z)."""
+    L = sorted(L, key=lambda p: p[1]); return [(p[0] - half, p[1]) for p in L] + [(p[0] + half, p[1]) for p in reversed(L)]
+def band_z(L, half):
+    L = sorted(L, key=lambda p: p[0]); return [(p[0], p[1] - half) for p in L] + [(p[0], p[1] + half) for p in reversed(L)]
+MPB = DIST['bayou-oaks-north']['_bb']; SSB = DIST['sapphire-shores']['_bb']
+ranchL = [p for p in ROADBY['ranch-road']['line'] if MPB[1] - 200 < p[1] < MPB[3] + 200]
+airL = [p for p in ROADBY['airport-road']['line'] if MPB[0] - 200 < p[0] < MPB[2] + 200]
+house_rule(None, MP_MAIN, ['bayou-oaks-north'], [band_x(ranchL, 120), band_z(airL, 110)], join=2, setback=(7, 9),
+           mix=[{'weight': 3, 'spec': {'piece': 'apartment/townhouses'}}, {'weight': 2, 'spec': {'piece': 'apartment/garden'}}],
+           trees=['sabal-palm'], extra={'styleOverride': True})
+BAY_SIDE = [rect_poly(SSB[0] - 10, SSB[1] - 10, -1680.0, SSB[3] + 10)]
+house_rule('shores-bay', 'Sapphire Shores toward the bay: pairs of lots as one wider lot, the grander houses.', ['sapphire-shores'], BAY_SIDE, join=2, setback=(8, 13))
+house_rule('shores-bay', 'Sapphire Shores toward the bay: the lots left single.', ['sapphire-shores'], BAY_SIDE)
+house_rule('shores-old', 'Sapphire Shores inland: the old bayside streets.', ['sapphire-shores'])
+house_rule('old-river', 'Myrtle Park by the river (south of z -4650): the oldest streets.', ['bayou-oaks-north'], [rect_poly(MPB[0] - 10, MPB[1] - 10, MPB[2] + 10, -4650.0)])
+# the rest of Myrtle Park: stretches between the kit's cross streets (~478 m apart from z -1246) in three columns, each an era
+ERAS_MP = ['ranch-1970s', 'ranch-1950s', 'infill-1990s', 'ranch-1950s', 'ranch-1970s', 'ranch-1950s', 'infill-1990s', 'ranch-1950s']
+cells = {}
+cw = (MPB[2] - MPB[0] + 20) / 3
+for band in range(8):
+    za = -1246.0 - 478.0 * band; zb = za - 478.0          # za its south edge, zb its north edge (north is -z)
+    if band == 0: za = max(za, MPB[3] + 10)
+    if za < -4650.0: continue                              # (north of z -4650 is the old-river rule's)
+    for col in range(3):
+        x0 = MPB[0] - 10 + col * cw
+        cells.setdefault(ERAS_MP[(band * 3 + col) % 8], []).append(rect_poly(x0, zb, x0 + cw, za))
+for era in ('ranch-1970s', 'ranch-1950s', 'infill-1990s'):
+    house_rule(era, 'Myrtle Park: the %s streets (stretches between the cross streets, in three columns).' % era.replace('-', ' '), ['bayou-oaks-north'], cells[era])
+# under the runways' approach nothing over the cap: every house lot here is below it (checked, not assumed)
 HL = [l for l in KLOTS if l['kind'] == 'house' and l['id'] not in DROP]
-by_side = {}
-for l in HL:
-    side = l['id'].split('-')[2]; s0 = float(l['id'].split('-')[3]); by_side.setdefault((l['road'], side), []).append((s0, l))
-# Sapphire Shores toward the bay: pairs of lots become one wider lot (grander houses); in Myrtle Park, pairs near Ranch Road
-# and Airport Road become townhouse rows and garden apartments (the denser housing along the main roads)
-def near_main(l):
-    if l['district'] != 'bayou-oaks-north': return False
-    c = cs.centroid(l['poly'])
-    return abs(c[0] - ranch_x(c[1])) < 120 or abs(c[1] - airport_z(c[0])) < 110
-def pair_up(lst):
-    out = []; i = 0
-    while i < len(lst):
-        s0, l = lst[i]
-        if i + 1 < len(lst) and abs(lst[i + 1][0] - s0 - 24) < 0.6 and lst[i + 1][1]['district'] == l['district'] and (
-                (l['district'] == 'sapphire-shores' and cs.centroid(l['poly'])[0] < -1680) or near_main(l)):
-            out.append((s0, [l, lst[i + 1][1]])); i += 2
-        else: out.append((s0, [l])); i += 1
-    return out
-house_count = 0
-for key in sorted(by_side):
-    lst = sorted(by_side[key], key=lambda t: t[0])
-    prev = None
-    rr = rng(hstr(key[0] + key[1]))
-    sb_base = 6.0 + rr() * 3.0
-    for s0, grp in pair_up(lst):
-        l = grp[0]
-        if len(grp) == 1: P = [tuple(p) for p in l['poly']]
-        else:
-            A, B = grp[0]['poly'], grp[1]['poly']
-            # both lots share an edge: the union is the outer corners (front edge from A's start to B's end)
-            pa = [tuple(p) for p in A]; pb = [tuple(p) for p in B]
-            if math.hypot(pa[1][0] - pb[0][0], pa[1][1] - pb[0][1]) < 0.05: P = [pa[0], pb[1], pb[2], pa[3]]
-            elif math.hypot(pb[1][0] - pa[0][0], pb[1][1] - pa[0][1]) < 0.05: P = [pb[0], pa[1], pa[2], pb[3]]
-            else: P = pa
-        fr = l['front']; nf = (fr['dx'], fr['dz']); fmid = ((P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2)
-        era = era_of(l, rr); mix = ERA[era]
-        if len(grp) > 1 and l['district'] == 'bayou-oaks-north':
-            pc = 'apartment/townhouses' if rr() < 0.6 else 'apartment/garden'
-            spec = {'piece': pc, 'seed': seed(), 'variant': int(rr() * 7)}
-            got = place(P, fmid, nf, spec, 7.0 + rr() * 2, (rr() - 0.5) * 8)
-            if got:
-                add_lot(P, 'townhouse' if pc.endswith('townhouses') else 'apartments', spec, got[0], got[1], styleOverride=MP_MAIN, extra={'streetsLot': [g['id'] for g in grp]}, occ=False)
-                house_count += 1; prev = None
-                for k in range(2): PLANT.append({'kind': 'sabal-palm', 'at': pt(add(fmid, add(mul(nf, -3.0), mul((math.cos(got[1]), -math.sin(got[1])), -20 + 40 * k)))), 'scale': 1.0})
-                continue
-        # pick a piece and a palette that differ from the neighbour's
-        for tries in range(8):
-            pc = pick_w(rr, mix); var = int(rr() * 7)
-            if prev is None or (pc, var) != prev and not (pc == prev[0] and tries < 3): break
-        prev = (pc, var)
-        spec = {'piece': pc, 'seed': seed(), 'variant': var}
-        W, Dp = size_of(spec); frontage = 24.0 * len(grp)
-        slack = frontage - W - 3.0
-        lat = (rr() - 0.5) * max(0.0, slack)
-        sb = sb_base + (rr() - 0.5) * 2.4 + (3.0 if len(grp) > 1 else 0.0)
-        got = place(P, fmid, nf, spec, sb, lat)
-        if not got: got = place(P, fmid, nf, spec, 6.0, 0.0)
-        if not got: continue
-        at, rot, R4 = got
-        if height(spec) > height_cap(cs.centroid(R4)): spec['piece'] = 'house/ranch'; got = place(P, fmid, nf, spec, sb, 0.0); at, rot, R4 = got
-        rid = rule_id(l['district'], era)
-        o = add_lot(P, 'house', spec, at, rot, rule=rid, extra={'streetsLot': [g['id'] for g in grp] if len(grp) > 1 else l['id']}, occ=False)
-        house_count += 1
-        # yard trees: one or two, in the front yard clear of the house, and one at the back
-        u = (math.cos(rot), -math.sin(rot)); kinds = TREES[era]
-        nt = 1 + int(rr() * 2)
-        for k in range(nt):
-            along = (-frontage / 2 + 2.5) if (lat > 0) == (k == 0) else (frontage / 2 - 2.5)
-            q = add(add(fmid, mul(u, along * 0.85)), mul(nf, -(min(sb, 6.0) * 0.5 + 1.0)))
-            PLANT.append({'kind': kinds[int(rr() * len(kinds))], 'at': pt(q), 'scale': round(0.8 + rr() * 0.45, 2)})
-        if rr() < 0.55:
-            q = add(add(fmid, mul(u, (rr() - 0.5) * frontage * 0.6)), mul(nf, -(sb + Dp + 5.0)))
-            if cs.inside_tol(q, P, 0): PLANT.append({'kind': kinds[0], 'at': pt(q), 'scale': round(0.9 + rr() * 0.4, 2)})
+low = [l['id'] for l in HL if height_cap(cs.centroid(l['poly'])) < 9.5]
+assert not low, 'house lots under a runway approach: %s' % low[:5]
+house_count = len(HL)
 
 # ------------------------------------------------------------------ 5. NORTHGATE on the kit's apartment lots
 NG_WHY_COM = 'Northgate (suburb-apartment) is the transition from the towers: its avenue and Airport Road frontages carry low commercial buildings, a Florida pattern the zone list leaves out.'
@@ -884,29 +827,27 @@ for nm, at, f in (('Northgate, Tamarind Avenue', (0.0, -1264.0), 0.0), ('Sapphir
                   ('Myrtle Park, Ranch Road', (3282.0, -2900.0), -PI / 2), ('Airport Road hotels', (-300.0, -2018.0), PI)):
     PLACES.append({'id': nid('P'), 'name': nm, 'kind': 'stop', 'at': [r2(at[0]), r2(at[1])], 'facing': round(f, 4)})
 # a few named homes and streets as places for people and traffic
-for l in LOTS[::900]:
-    if l['use'] == 'house' and l.get('building'):
-        b = l['building']; c = cs.centroid(l['poly']); rot = b['rot']
-        PLACES.append({'id': nid('P'), 'name': 'a house in ' + DIST[district_of(c)]['name'], 'kind': 'home', 'at': pt(add((l['poly'][0][0], l['poly'][0][1]), mul((l['poly'][1][0] - l['poly'][0][0], l['poly'][1][1] - l['poly'][0][1]), 0.5))), 'facing': round(rot + PI, 4)})
+for l in HL[::900]:
+    nf = (l['front']['dx'], l['front']['dz']); c = cs.centroid(l['poly'])
+    PLACES.append({'id': nid('P'), 'name': 'a house in ' + DIST[district_of(c)]['name'], 'kind': 'home', 'at': pt(add((l['poly'][0][0], l['poly'][0][1]), mul((l['poly'][1][0] - l['poly'][0][0], l['poly'][1][1] - l['poly'][0][1]), 0.5))), 'facing': round(rot_of((-nf[0], -nf[1])), 4)})
 
 # ------------------------------------------------------------------ write
 for g in GROUND: g.pop('site', None) if g.get('site') is None else None
-S = {'format': 'midtown-city-section', 'version': 1.1, 'id': SID, 'name': SEC['name'], 'districts': MINE,
+S = {'format': 'midtown-city-section', 'version': 1.2, 'id': SID, 'name': SEC['name'], 'districts': MINE,
      'author': 'section 8 helper (Claude)', 'made': '2026-12-22', 'status': 'done',
-     'note': ('The first mainland section, built on the streets kit\'s own local streets and lots (tools/sections/s08-streets-export.mjs, '
-              'NET.lotsIn): every house, apartment and industrial lot whose id is in `streetsLot` is the kit\'s lot, unchanged. The '
-              'format\'s `rules` cannot tie houses to those streets (both the viewer and the engine lay a jittered grid facing the '
-              'nearest MAP road), so the houses are listed, each tagged with its street-lot rule (`rule`); the rules are under '
-              '`ruleSources`, not `rules`, so no reader lays them out twice. Fronts on the kit\'s local streets are marked '
-              '"side" (the checker only knows the map\'s roads, so a "street" front on a local street fails it). The airfield inside '
+     'note': ('The first mainland section, built on the streets kit\'s own local streets and lots (tools/city-streets-export.mjs, '
+              'NET.lotsIn). The houses are eight street-lot rules (format v1.2, assets/city/street-lots.js lays them out); every '
+              'listed apartment and industrial lot whose id is in `streetsLot` is the kit\'s lot, unchanged; `claims` holds the '
+              'ground the section built over kit lots (no rule builds there, the kit draws no driveway there). The airfield inside '
               'the fence is the airport helper\'s (one ground polygon, site "airport").'),
-     'lots': LOTS, 'rules': [], 'ruleSources': RULESRC, 'landmarks': LANDMARKS, 'ground': GROUND, 'furniture': FURN, 'planting': PLANT,
+     'claims': {'areas': CLAIMS},
+     'lots': LOTS, 'rules': RULES, 'landmarks': LANDMARKS, 'ground': GROUND, 'furniture': FURN, 'planting': PLANT,
      'places': PLACES, 'parking': PARKING, 'collision': COLL}
 json.dump(S, open(OUT, 'w', encoding='utf-8'), separators=(',', ':'))
 from collections import Counter
 bp = Counter((l['building']['spec'].get('piece') or l['building']['spec'].get('style')) for l in LOTS if l.get('building'))
-print('kit lots dropped for overlapping another road\'s lot at a corner:', len(KIT_CORNER_OVERLAPS))
+print('kit lots the kit dropped at corners (in the export\'s bounds):', E.get('dropped'))
 print('wrote', os.path.relpath(OUT, ROOT), '%.1f MB' % (os.path.getsize(OUT) / 1e6))
-print('lots %d (built %d, houses %d), kit lots used %d of %d (dropped %d), ground %d (leftover fill %d), planting %d, furniture %d, places %d, parking %d'
+print('lots %d (built %d, house lots for the rules %d), kit lots used %d of %d (dropped %d), ground %d (leftover fill %d), planting %d, furniture %d, places %d, parking %d'
       % (len(LOTS), sum(1 for l in LOTS if l.get('building')), house_count, len(KLOTS) - len(DROP), len(KLOTS), len(DROP), len(GROUND), n_fill, len(PLANT), len(FURN), len(PLACES), len(PARKING)))
 print(dict(bp.most_common()))
