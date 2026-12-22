@@ -497,6 +497,64 @@ function buildKerbRules(G, M) {
   return { rules, byLink, routes, dropoffs, ranks, count: rules.reduce((o, r) => (o[r.kind] = (o[r.kind] || 0) + 1, o), {}) };
 }
 
+// =====================================================================================================================
+// ONE STREET, WITHOUT THE CITY: a lane graph for a single road (the game's Broadway), so the traffic can run on it alone.
+//   buildStreetGraph({ line: [[x, z], …], cls: 'broadway', y: 0.71, crossings: [{ s, name, carGreen, walkGreen }], parking })
+// The two ends are PORTALS (cars come in there, at the hour's density, and leave there). Each crossing is a signal with a
+// car phase and a walk phase (all cars red); `T.setCrossingBlocked(i, true)` holds the cars for people on it at any time.
+// =====================================================================================================================
+export function buildStreetGraph(o) {
+  const cls = o.cls || 'broadway', C = { ...CLASSES[cls] }, y = o.y ?? 0.71;
+  if (o.offs) C.offs = o.offs; if (o.parking != null) C.park = o.parking;
+  const P = o.line, cum = cumOf(P), len = cum[cum.length - 1];
+  const road = { id: o.id || 'street', name: o.name || 'Broadway', cls, class: cls, len, line0: P, ends: [null, null], bridges: [], spans: [], pieces: [], local: false, yAt: () => y, elev: () => y };
+  const nodes = [], edges = [], links = [], moves = [], conns = [];
+  const mk = (s, extra) => { const [x, z] = atS(P, cum, s); const n = { id: nodes.length, x, z, edges: [], inL: [], outL: [], s, ...extra }; nodes.push(n); return n; };
+  const stops = [{ s: 0, portal: true }, ...(o.crossings || []).map((c, i) => ({ ...c, crossing: i })).sort((a, b) => a.s - b.s), { s: len, portal: true }];
+  const ns = stops.map(st => mk(st.s, st.portal ? { portal: true } : { crossing: st.crossing, name: st.name || `crossing ${st.crossing}`, carGreen: st.carGreen ?? 40, walkGreen: st.walkGreen ?? 16, blocked: false }));
+  for (let i = 0; i + 1 < ns.length; i++) {
+    const a = ns[i], b = ns[i + 1], n = Math.max(1, Math.ceil((b.s - a.s) / 12)), pts = [];
+    for (let k = 0; k <= n; k++) { const sk = a.s + (b.s - a.s) * k / n, q = atS(P, cum, sk); pts.push([q[0], q[1], y, sk]); }
+    const back = nd => nd.portal ? 0.5 : 4.5;   // a crossing: the stop line 4.5 m back from its middle
+    const e = { id: edges.length, road, cls, a: a.id, b: b.id, s0: a.s, s1: b.s, pts, len: b.s - a.s, oneway: 0, links: [], trimA: back(a), trimB: back(b) };
+    edges.push(e); a.edges.push(e.id); b.edges.push(e.id);
+  }
+  for (const e of edges) for (const dir of [1, -1]) {
+    const Q = dir === 1 ? e.pts : [...e.pts].reverse(), m = Q.length;
+    const L = { id: links.length, edge: e.id, cls, from: dir === 1 ? e.a : e.b, to: dir === 1 ? e.b : e.a, dir, lw: C.lw, half: C.hr, speed: o.speed ?? C.speed, rank: C.rank, roadDir: dir };
+    L.px = new Float32Array(m); L.pz = new Float32Array(m); L.py = new Float32Array(m); L.cum = new Float32Array(m); L.tx = new Float32Array(m); L.tz = new Float32Array(m);
+    for (let i = 0; i < m; i++) { L.px[i] = Q[i][0]; L.pz[i] = Q[i][1]; L.py[i] = Q[i][2]; if (i) L.cum[i] = L.cum[i - 1] + Math.hypot(L.px[i] - L.px[i - 1], L.pz[i] - L.pz[i - 1]); }
+    for (let i = 0; i < m; i++) { const a = Math.max(0, i - 1), b = Math.min(m - 1, i + 1), dx = L.px[b] - L.px[a], dz = L.pz[b] - L.pz[a], d = Math.hypot(dx, dz) || 1; L.tx[i] = dx / d; L.tz[i] = dz / d; }
+    L.len = L.cum[m - 1]; L.t0 = dir === 1 ? e.trimA : e.trimB; L.t1 = dir === 1 ? e.trimB : e.trimA; L.end = L.len - L.t1;
+    L.pocket = false; L.p0 = 0; L.nT = C.offs.length; L.n = L.nT; L.offs = Float32Array.from(C.offs); L.pocketS0 = Infinity; L.park = C.park ? [C.park] : [];
+    L.lanes = Array.from({ length: L.n }, () => []); L.ghosts = Array.from({ length: L.n }, () => []); L.parked = []; L.spaces = []; L.near = false; L.moves = []; L.laneMoves = Array.from({ length: L.n }, () => []);
+    L.bx0 = Math.min(...L.px); L.bx1 = Math.max(...L.px); L.bz0 = Math.min(...L.pz); L.bz1 = Math.max(...L.pz);
+    L.zone = o.zone || 'theatre-district'; L.district = null; L.bridge = false; L.isolated = false;
+    links.push(L); e.links.push(L.id); nodes[L.from].outL.push(L.id); nodes[L.to].inL.push(L.id);
+  }
+  for (const n of nodes) {
+    n.degree = n.edges.length; n.conns = []; n.moves = []; n.box = []; n.conflict = null; n.farBusy = new Map(); n.interchange = false; n.downtown = false; n.edge = n.portal;
+    for (const li of n.inL) for (const lo of n.outL) {
+      const A = links[li], B = links[lo]; if (B.edge === A.edge) continue;
+      const mv = { id: moves.length, node: n.id, inLink: li, outLink: lo, turn: 'S', rank: 3, conns: [], fromLane: new Int32Array(A.n).fill(-1) };
+      for (let i = 0; i < A.n; i++) { const c = makeConn(conns.length, n, mv, A, i, B, Math.min(i, B.n - 1), edges); conns.push(c); mv.conns.push(c.id); mv.fromLane[i] = c.id; n.conns.push(c.id); A.laneMoves[i].push(mv.id); }
+      moves.push(mv); n.moves.push(mv.id); A.moves.push(mv.id);
+    }
+    n.control = n.portal ? 'end' : 'signal';
+    n.appr = n.inL.map(li => ({ link: li, major: 1, axis: 0 })); for (const a of n.appr) links[a.link].appr = a;
+    if (!n.portal) {   // a car phase and a walk phase: while people walk, every car is held
+      n.amber = 3.5; n.allred = 2; n.axes = [{ green: n.carGreen, n: n.appr.length, rank: 4 }, { green: n.walkGreen, n: 0, rank: 0, walk: true }];
+      n.cycle = n.axes.reduce((t, x) => t + x.green + n.amber + n.allred, 0); n.offset = (o.offsets && o.offsets[n.crossing]) ?? hrand(n.id, 91) * n.cycle;
+    }
+  }
+  const spaces = [];
+  for (const L of links) if (L.park.length) for (let s = L.t0 + 9; s <= L.end - 9; s += 6.1) { const sp = { id: spaces.length, link: L.id, s, off: L.park[0], side: 1, occ: 0, car: -1, trip: -1, rule: null }; spaces.push(sp); L.spaces.push(sp.id); }
+  const nearestLink = (x, z, pred) => { let best = null, bd = Infinity; for (const L of links) { if (pred && !pred(L)) continue; for (let i = 0; i + 1 < L.px.length; i++) { const [t, d] = projSeg(x, z, L.px[i], L.pz[i], L.px[i + 1], L.pz[i + 1]); if (d < bd) { const s = L.cum[i] + t * (L.cum[i + 1] - L.cum[i]); bd = d; best = { link: L.id, s: Math.max(L.t0 + 4, Math.min(L.end - 4, s)), d }; } } } return best; };
+  const EH = 60, ehash = new Map();
+  for (const e of edges) for (let i = 0; i + 1 < e.pts.length; i++) { const a = e.pts[i], k2 = Math.floor(a[0] / EH) * 100003 + Math.floor(a[1] / EH); let l = ehash.get(k2); if (!l) ehash.set(k2, l = []); l.push(e.id * 4096 + i); }
+  return { net: null, street: true, nodes, edges, links, moves, conns, spaces, lots: [], roads: [road], districts: [], wet: () => false, zoneAt: () => null, nearestLink, ehash, EH, isolated: [],
+    kerb: { rules: [], byLink: new Map(), routes: [], dropoffs: [], ranks: [], count: {} }, crossings: nodes.filter(n => n.crossing != null), buildMs: 0 };
+}
 // the signal plan of a junction: approaches grouped into axes (opposite approaches together), the bigger road's green
 // longer, downtown on one 70 s cycle with green waves along the avenues (east–west, at 25 mph) and else along Broadway
 function setSignalPlan(n, links, M) {
@@ -655,11 +713,12 @@ export class Traffic {
     this.opts = opts;
     this.M = opts.map;
     this.seed = opts.seed ?? 1;
-    this.G = opts.graph || buildRoadGraph(this.M);
+    this.G = opts.graph || (opts.street ? buildStreetGraph(opts.street) : buildRoadGraph(this.M));
+    this.densityFn = opts.density || null;   // (hour, weekend) → cars per km per lane: overrides the city's demand curve
     this.scene = opts.scene || null;
     this.camera = opts.camera || null;
     this.y0 = opts.y0 ?? 0;
-    this.R = opts.nearRadius ?? 400;
+    this.R = opts.nearRadius ?? (this.G.street ? 5000 : 400);
     this.drawDist = opts.drawDist ?? 1800;
     this.detailDist = opts.detailDist ?? 150;
     this.shows = SHOWS;
@@ -708,7 +767,18 @@ export class Traffic {
     let d = this._dz.get(L.zone); if (d == null) { d = demand(this.hour, this.weekend, L.zone, this.shows); this._dz.set(L.zone, d); }
     return d;
   }
-  targetCount(L, lane) { const C = CLASSES[L.cls]; return C.density * (L.end - L.t0) / 1000 * this.demandFor(L); }
+  targetCount(L, lane) { if (this.densityFn) return this.densityFn(this.hour, this.weekend, L) * (L.end - L.t0) / 1000; const C = CLASSES[L.cls]; return C.density * (L.end - L.t0) / 1000 * this.demandFor(L); }
+  setDensity(fn) { this.densityFn = fn; }   // per-hour density, public
+  // ---- the street's crossings: hold the cars for people on a crossing (on top of its own walk phase), and its state
+  setCrossingBlocked(i, blocked = true) { const n = this.G.crossings ? this.G.crossings[i] : this.G.nodes[i]; if (n) n.blocked = !!blocked; return !!n; }
+  crossingState(i) { const n = this.G.crossings ? this.G.crossings[i] : this.G.nodes[i]; if (!n || n.control !== 'signal') return null; const car = signalState(n, this.simT, 0), walk = signalState(n, this.simT, 1) === 2; return { name: n.name, x: n.x, z: n.z, cars: ['red', 'amber', 'green'][car], walk, blocked: !!n.blocked }; }
+  // ---- obstacles cars stop behind (a person in the road, the player standing, a dropped trunk): public
+  setObstacle(id, o) { this.clearObstacle(id); this.statics.push({ id, x: o.x, z: o.z, y: o.y ?? 0, h: o.h ?? 0, L: o.L ?? 0.6, W: o.W ?? 0.6, type: 0, paint: 0, noDraw: true, obstacle: true }); }
+  clearObstacle(id) { this.statics = this.statics.filter(st => !(st.obstacle && st.id === id)); }
+  // ---- a car that stops at a kerb point for a while (a drop-off or a pick-up), then drives on: public
+  kerbStop({ x, z, dwell = 25, kind = 'dropoff', type = null, depart = null, from = null, onDone = null } = {}) {
+    return this.tripRequest({ from: from || { x, z }, to: { kerb: { x, z, dwell } }, depart: depart ?? this.hour, kind, type, onArrive: onDone });
+  }
   get daylight() { const h = this.hour; return smooth(6.4, 7.4, h) * (1 - smooth(17.5, 18.5, h)); }
   get lightsOn() { return this.daylight < 0.55; }
 
@@ -937,7 +1007,8 @@ export class Traffic {
           if (i === 0 && s >= L.end) {
             // the junction: wait for green; then hop to the next link (a short glide across the box)
             const n = G.nodes[L.to];
-            if (n.control === 'signal' && signalState(n, this.simT, L.appr.axis) !== 2) { this.s[c] = L.end; this.v[c] = 0; continue; }
+            if (n.portal) { list.splice(i, 1); i--; this.release(c); continue; }
+            if ((n.control === 'signal' && signalState(n, this.simT, L.appr.axis) !== 2) || n.blocked) { this.s[c] = L.end; this.v[c] = 0; continue; }
             // stop signs: a real stop first; then give way to whatever is crossing (far or near)
             if ((n.control === 'allstop' || (n.control === 'priority' && !L.appr.major)) && this.wait[c] < 1.5) { this.s[c] = L.end; this.v[c] = 0; this.wait[c] += dt; continue; }
             if (this.transferFar(c, L, list)) { i--; this.wait[c] = 0; }
@@ -1008,6 +1079,15 @@ export class Traffic {
   adjustLink(L, near) {
     if (L.isolated) return;
     const target = this.targetCount(L) * L.nT, span = L.end - L.t0; if (span < 20) return;
+    if (this.G.nodes[L.from].portal) {   // a street's end: cars come in here, one at a time, when there is room
+      let have = 0; for (const l of L.lanes) have += l.length;
+      if (have < target && this.rand() < 0.6) {
+        const lane = L.p0 + Math.floor(this.rand() * L.nT), list = L.lanes[lane], tail = list.length ? list[list.length - 1] : -1;
+        if (tail < 0 || this.s[tail] - this.halfLen(tail) - L.t0 > 14) { const c = this.alloc(); if (c < 0) return; this.initCar(c, L, lane, L.t0 + 3, Math.min(L.speed * 0.8, 9), near ? MODE.NEAR : MODE.FAR, this.rand(), this.rand()); this.insertLane(list, c); this.stats.enteredStreet = (this.stats.enteredStreet || 0) + 1; }
+      }
+      return;
+    }
+    if (this.G.street) return;   // on one street cars only come and go at its ends
     let have = 0; for (const l of L.lanes) for (const c of l) if (this.trip[c] < 0) have++;
     const r = this.rand;
     if (have < Math.floor(target)) {
@@ -1170,7 +1250,7 @@ export class Traffic {
         const want = L.n - 1; if (lane !== want) { this.tryLaneChange(c, L, lane, list, i, want, true); if (this.lane[c] !== lane) return true; }
         stopAt = tr.destS - this.s[c];
         if (stopAt < -3) this.reroute(c, L, tr);
-        else if (lane === want && stopAt < 2 && this.v[c] < 0.5) { this.phase[c] = PH.DWELL; this.ptime[c] = tr.dwell; return false; }
+        else if ((lane === want && stopAt < 2 && this.v[c] < 0.5) || (stopAt < 3 && this.v[c] < 0.3 && this.wait[c] > 4)) { this.phase[c] = PH.DWELL; this.ptime[c] = tr.dwell; return false; }   // (in the lane it is in, if it could not get across: double-parked)
       } else if (tr.destLink === L.id) {
         const want = tr.space >= 0 ? (G.spaces[tr.space].side > 0 ? L.n - 1 : 0) : L.n - 1;
         if (lane !== want) this.tryLaneChange(c, L, lane, list, i, want, true);
@@ -1205,6 +1285,9 @@ export class Traffic {
       }
       const reqDist = Math.max(14, this.v[c] * this.v[c] / (2 * 2.2) + 6);
       if (!this.res[c] && dEnd < reqDist) this.tryReserve(c, n, cn, dEnd);
+      else if (this.res[c] && n.blocked && dEnd > this.v[c] * this.v[c] / (2 * 5) + 0.5) {   // people stepped out: stop if it can be done
+        const bi = n.box.findIndex(b => b.car === c); if (bi >= 0) n.box.splice(bi, 1); this.res[c] = 0;
+      }
       else if (this.res[c] && this.wait[c] > 8) {   // a reservation held by a car standing short of the junction lapses (others may go)
         const bi = n.box.findIndex(b => b.car === c); if (bi >= 0) n.box.splice(bi, 1); this.res[c] = 0; this.wait[c] = 4;
       }
@@ -1230,6 +1313,11 @@ export class Traffic {
     this.age[c] += dt;
     // indicators: a turn ahead, or a lane change
     this.ind[c] = this.lat[c] > 0.05 ? -1 : this.lat[c] < -0.05 ? 1 : (mv && dEnd < 45 && (mv.turn === 'L' || mv.turn === 'R')) ? (mv.turn === 'L' ? -1 : 1) : 0;
+    if (i === 0 && G.nodes[L.to].portal && this.s[c] >= L.end - 1) {   // out at the street's end
+      list.splice(i, 1); if (this.ghost[c] >= 0) this.removeFrom(L.ghosts[this.ghost[c]], c);
+      if (this.trip[c] >= 0) { const tr = this.trips[this.trip[c]]; if (tr && tr.state === 'driving') tr.state = 'left'; }
+      this.release(c); this.stats.leftStreet = (this.stats.leftStreet || 0) + 1; return true;
+    }
     if (i === 0 && this.s[c] >= L.end) {
       if (!this.res[c]) { this.s[c] = L.end; this.v[c] = 0; return false; }
       const cid = mv.fromLane[lane] >= 0 ? mv.fromLane[lane] : mv.conns[0], cn = G.conns[cid];
@@ -1279,6 +1367,7 @@ export class Traffic {
     const G = this.G, L = G.links[cn.inLink];
     // the light
     let amberAtLine = false;
+    if (n.blocked) return 'people crossing';
     if (n.control === 'signal') {
       const st = signalState(n, this.simT, L.appr.axis);
       if (st === 0) return 'red';
@@ -1371,9 +1460,18 @@ export class Traffic {
   tripRequest({ from, to, depart, kind = 'trip', type = null, onArrive = null, onDepart = null, radius = 350 } = {}) {
     const G = this.G, id = this.trips.length;
     const lotById = id2 => G.lots.find(l => l.id === id2);
-    const fromLot = typeof from === 'string' ? lotById(from) : from && from.lot ? lotById(from.lot) : this.nearestLot(from.x, from.z);
+    let fromLot = typeof from === 'string' ? lotById(from) : from && from.lot ? lotById(from.lot) : G.lots.length ? this.nearestLot(from.x, from.z) : null;
+    if (!fromLot) {   // no car parks (one street): it comes in at the portal behind the kerb point
+      const ins = G.links.filter(L => G.nodes[L.from].portal), tgt = to && to.kerb ? G.nearestLink(to.kerb.x, to.kerb.z, L => !G.nodes[L.from].portal || true) : null;
+      const pick = tgt ? (ins.find(L => G.edges[L.edge].road === G.edges[G.links[tgt.link].edge].road && L.dir === G.links[tgt.link].dir) || ins[0]) : ins[0];
+      fromLot = { id: 'portal', link: pick.id, s: pick.t0 + 3 };
+    }
     let dest = null;
-    if (to && to.dropoff) {   // kerbside drop-off: a theatre's doors ('midtown', 'vanwezel', 'morsani'), 'airport-terminal', 'union-station'
+    if (to && to.kerb) {   // a kerb point: the nearest lane whose right side is that kerb
+      const lk = G.nearestLink(to.kerb.x, to.kerb.z, L => { const p = {}; linkPos(L, Math.max(L.t0, Math.min(L.end, L.len / 2)), 0, p); return true; });
+      let best = null, bd = Infinity; for (const L of G.links) { const q = G.nearestLink(to.kerb.x, to.kerb.z, M2 => M2 === L); if (!q) continue; const p = {}; linkPos(L, q.s, L.offs[L.n - 1] + 2, p); const d = Math.hypot(p.x - to.kerb.x, p.z - to.kerb.z); if (d < bd) { bd = d; best = q; } }
+      void lk; dest = { dropoff: { id: 'kerb', place: 'kerb', link: best.link, s: best.s, dwell: to.kerb.dwell }, link: best.link, s: best.s };
+    } else if (to && to.dropoff) {   // kerbside drop-off: a theatre's doors ('midtown', 'vanwezel', 'morsani'), 'airport-terminal', 'union-station'
       const d = G.kerb.dropoffs.find(q => q.place === to.dropoff) || G.kerb.dropoffs[0]; dest = { dropoff: d, link: d.link, s: d.s };
     } else if (typeof to === 'string' || (to && to.lot)) { const l = lotById(typeof to === 'string' ? to : to.lot); dest = { lot: l, link: l.link, s: l.s }; }
     else { const sp = this.findSpace(to.x, to.z, radius); if (sp) { sp.occ = 2; sp.trip = id; dest = { space: sp, link: sp.link, s: sp.s }; } else { const l = this.nearestLot(to.x, to.z); dest = { lot: l, link: l.link, s: l.s }; } }
@@ -1776,7 +1874,7 @@ export class Traffic {
     this._smallLink = false;
     for (const cid of this.activeConns) for (const c of this.G.conns[cid].list) drawCar(c, MODE.NEAR);
     // abandoned cars (left by the player)
-    for (const st of this.statics) this.putCar(st.type, true, st.x, st.y + this.y0, st.z, st.h, 0, 0, st.id ?? 7, st.paint, [0, 0, 0, 0], 0, 0, !!st.driver, nHi, nLo);
+    for (const st of this.statics) if (!st.noDraw) this.putCar(st.type, true, st.x, st.y + this.y0, st.z, st.h, 0, 0, st.id ?? 7, st.paint, [0, 0, 0, 0], 0, 0, !!st.driver, nHi, nLo);
     if (this.player && this.player.active) { this.player.draw(nHi, nSh, nLo); if (this.player._shadowM) this.player._shadowM.toArray(D.shadow.instanceMatrix.array, Math.min(nSh, 1199) * 16); }
     let hiTot = 0, loTot = 0;
     for (let i = 0; i < TYPE_KEYS.length; i++) {
@@ -1875,9 +1973,9 @@ export class PlayerCar {
   }
   buildColliders() {   // the block outlines (downtown), the theatres and the street's fronts: polygons in a hash
     const M = this.T.M, polys = [];
-    for (const b of M.blocks) polys.push(b.poly);
-    for (const t of M.existing.theatres) polys.push(t.poly);
-    for (const f of M.existing.fronts) polys.push(f.poly);
+    if (M) for (const b of M.blocks) polys.push(b.poly);
+    if (M) for (const t of M.existing.theatres) polys.push(t.poly);
+    if (M) for (const f of M.existing.fronts) polys.push(f.poly);
     const H = 50, hash = new Map();
     polys.forEach((P, pi) => {
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }

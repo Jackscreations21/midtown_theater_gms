@@ -35,6 +35,41 @@ power and grip, drag, brakes, reverse, lock that falls with speed, a grip limit 
 out), roll and pitch on springs; collisions with the blocks, the theatres, the seawall, bridge rails, kerbs and other cars.
 **Nobody has driven it or heard it** (built and checked headless).
 
+## One street on its own (the game's Broadway): the minimal example
+
+The traffic does not need the city map. `buildStreetGraph` makes the lane graph for one road; its two ends are portals
+(cars come in at the hour's density and leave there); each crossing is a signal with a car phase and a walk phase.
+
+```js
+import { Traffic, buildStreetGraph } from './assets/city/traffic.js';
+const B = cityMap.existing.broadway;   // or any centreline: [[x, z], …] in world metres
+const graph = buildStreetGraph({
+  line: B.centre, y: 0.71, cls: 'broadway',                  // the game's road surface; the kit's Broadway lanes (2 each way)
+  crossings: B.crossingsU.map((u, i) => ({ s: u - B.builtU[0], name: `crossing ${i}`, carGreen: 40, walkGreen: 16 })),
+  // optional: offs: [1.5, 4.5] (lane centres, m right of the centreline), parking: 0, speed: 11 (m/s), offsets: [s, …]
+});
+const T = new Traffic({ scene, camera, graph, map: null, seed: 1,
+  density: (hour, weekend) => hour >= 18.5 && hour < 20 ? 30 : hour >= 7 && hour < 19 ? 18 : 6 });   // cars per km per lane
+T.setTime(MIDTOWN.clock.now(), { snap: true });
+// each frame:  T.update(dt, { focus: camera.position, camera });
+```
+
+The public calls for the street:
+
+| call | what |
+|---|---|
+| `T.setDensity((hour, weekend, link) => carsPerKmPerLane)` | per-hour density (overrides the city curve) |
+| `T.kerbStop({ x, z, dwell, kind: 'dropoff' \| 'pickup', type, depart, onDone })` | a car comes in at the nearer end, stops at that kerb point for `dwell` s (hazards on; double-parked if it cannot reach the kerb lane), calls `onDone({ trip, hour, time })`, drives on and out |
+| `T.setCrossingBlocked(i, true \| false)` | hold every car at crossing `i` (people on it, any time); a car that can still stop gives up its way through |
+| `T.crossingState(i)` | `{ name, x, z, cars: 'red' \| 'amber' \| 'green', walk, blocked }` — the walk phase for the people simulation |
+| `T.setObstacle(id, { x, z, h, L, W })` / `T.clearObstacle(id)` | anything in the road cars must stop behind (a person, the player standing, a trunk) |
+| `T.enterCar(at)` / `T.exitCar()` | the player gets in and out |
+| `T.stats.enteredStreet`, `T.stats.leftStreet`, `T.events` | counts and events (`dropoff`, …) |
+
+Checked on the street (headless, 150 s at 7:00 pm): cars came in and left at both ends; a drop-off by the Van Wezel's doors
+arrived and called back; with people on the Midtown crossing for 20 s, 14 cars waited and none entered the crossing.
+`city-drive.html?street=1` shows it.
+
 ## The vehicles
 
 Saloon, hatchback, estate, coupé, SUV, minivan, pickup, van, taxi, police car, ambulance, fire engine, bus, school bus,

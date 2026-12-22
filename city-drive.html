@@ -61,14 +61,16 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Traffic, buildRoadGraph, roadMeshes, clock12, demand, demandTable, CLASSES, carriageHalf, signalState } from './assets/city/traffic.js';
+import { Traffic, buildRoadGraph, buildStreetGraph, roadMeshes, clock12, demand, demandTable, CLASSES, carriageHalf, signalState } from './assets/city/traffic.js';
 import { TYPES, TYPE_KEYS } from './assets/city/car-models.js';
 
 const Q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 const M = await (await fetch('assets/city/city-map.json')).json();
 const tg0 = performance.now();
-const G = buildRoadGraph(M);
+// ?street=1: the game's Broadway alone (buildStreetGraph: no city map needed), its five zebra crossings as signals
+const STREET = Q.get('street') === '1', BW = M.existing.broadway;
+const G = STREET ? buildStreetGraph({ line: BW.centre, y: 0.71, crossings: BW.crossingsU.map((u, i) => ({ s: u - BW.builtU[0], name: ['the west crossing', 'the Midtown doors', 'the Van Wezel doors', 'Carol Morsani doors', 'the east crossing'][i] })) }) : buildRoadGraph(M);
 const graphMs = performance.now() - tg0;
 
 // ---------------------------------------------------------------- renderer, scene, camera
@@ -173,7 +175,7 @@ const lampTex = (() => { const c = document.createElement('canvas'); c.width = c
 const lamps = new THREE.Points(lampGeo, new THREE.PointsMaterial({ size: 9, map: lampTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffc98a })); scene.add(lamps);
 
 // ---------------------------------------------------------------- the traffic
-const VIEWS_EARLY = { square: [523.8, -190], local: (() => { let b = null, bd = Infinity; for (const n of G.nodes) if (n.control === 'allstop') { const d = Math.hypot(n.x - 700, n.z - 4300); if (d < bd) { bd = d; b = n; } } return b ? [b.x, b.z] : [700, 4300]; })() };
+const VIEWS_EARLY = STREET ? {} : { square: [523.8, -190], local: (() => { let b = null, bd = Infinity; for (const n of G.nodes) if (n.control === 'allstop') { const d = Math.hypot(n.x - 700, n.z - 4300); if (d < bd) { bd = d; b = n; } } return b ? [b.x, b.z] : [700, 4300]; })() };
 const KIT = Q.get('kit') === '1';   // ?kit=1: the streets kit's ground (assets/city/streets.js) round downtown, its signal heads driven by the traffic
 const T = new Traffic({ map: M, graph: G, scene, camera, seed: +(Q.get('seed') || 1) });
 if (KIT) {
@@ -196,7 +198,8 @@ let player = null;
 // ---------------------------------------------------------------- places to go
 const VIEWS = {};
 function nodeNear(x, z) { let b = null, bd = Infinity; for (const n of G.nodes) { const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; b = n; } } return b; }
-{
+if (STREET) { const c = G.crossings[1]; VIEWS.junction = VIEWS.downtown = VIEWS.bridge = VIEWS.expressway = VIEWS.suburb = { target: [c.x - 20, 1.2, c.z + 5], cam: [c.x + 12, 2.5, c.z + 9] }; }
+else {
   const j = nodeNear(107.55, -190);   // 13th Street × Marquee Avenue, across Broadway from the Van Wezel
   VIEWS.junction = { target: [j.x, 0, j.z], cam: [j.x + 48, 34, j.z + 58] };
   VIEWS.downtown = { target: [80, 0, -120], cam: [520, 420, 520] };
