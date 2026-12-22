@@ -3695,3 +3695,6 @@ include the place a failure would show — the corridor behind the house, not on
   views and were plainly softer on the near seats with the house light up: compare textures with the light on them.
 - **The 4096 px scan maps are kept** (six, 8 MB of JPEG, ~0.7 s of uploads, ~0.5 GB of GPU memory with mips): halving them was
   visibly softer close up. KTX2 would keep them sharp at a quarter of the memory (a tool download: docs/load-time.md).
+- **Test harness: SwiftShader (`--use-angle=swiftshader`) can no longer draw the merged page** (after #129–#131): its GPU
+  process burned ~13 CPU-seconds a second and the page got 0 frames in 15 s. Headless Chrome with the laptop's own GPU
+  (`--use-angle=d3d11`) draws it at ~150 fps; keep such a page loaded only while shooting (about:blank between runs).
