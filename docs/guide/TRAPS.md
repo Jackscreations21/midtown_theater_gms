@@ -3609,6 +3609,46 @@ include the place a failure would show — the corridor behind the house, not on
   1,700 frames a second; inside a `requestAnimationFrame` callback the throw only stops that callback and the promise waiting on it
   never settles. Reduce instead of spreading.
 
+## From the front of house (2026-12-22, `front-of-house-detail`)
+
+- **Python's text mode on Windows writes CRLF (again).** The Broadway round's trap still bites: read and write with
+  `newline=''`. And a script that cuts a file between two `index()` hits must search after the round's own header — the same
+  bullet title already stood 1,300 lines earlier and the cut took everything between.
+- **The audience's plan walks through the belt lanes' posts.** The Midtown lobby's planned bodies pass within 0.17 m of the
+  existing stanchion posts (the grid's room is 0.3 m, the way's lateral spread puts shoulders on them): a scanner hung on a post
+  was "inside" 300+ times. Anything new by a house door goes on the wall past the casing (0.17 m out), and `MIDTOWN.foh.check()`
+  walks every body of eleven performances against it — one performance passed where eleven did not.
+- **An atlas packed as you go runs out.** Tall blade words in a shelf packer leave each shelf 980 px tall: the fourth front's
+  prints fell off a 2048 canvas silently (black faces). Pack all requests at once, tallest first, and share a rect between
+  requests with the same key.
+- **A headless reload of the Van Wezel side lands on Midtown.** `location.reload()` after `MIDTOWN.portal.go('vw')` opens the
+  plain page again (THE SIDES); go over with the portal each time, and wait for the side card to be gone, not only the loader.
+- **The street's ACTUAL TIME reads the real clock, not `?clock=`.** A 9 pm `?clock=` still draws Broadway by day; pictures at
+  night need `MIDTOWN.street.mode('night')` (and put it back to 'actual': it is remembered in localStorage).
+- **Bulbs as spheres cost more than the marquee.** 92 k triangles of fronts were three quarters bulbs; flat 6-sided discs read
+  the same at street distance for an eighth.
+
+## From working the stage (2026-12-22, `operate-flys-props`; Jack: "make it so i can actually operate the flys and move around props")
+
+- **A parent's `updateMatrixWorld()` in a per-frame read walks its whole subtree.** Reading 76 props' world poses each frame with
+  `parent.updateMatrixWorld()` (the Understudy's stage frame holds the whole set) cost 16 ms a frame at the fly rail. Read
+  `parent.matrixWorld` as the last frame left it (sets do not move their frames).
+- **The walk's collision grid takes 0.25 s to build on the Van Wezel side (1.37 M triangles):** never rebuild it to pick up or put
+  down a prop. Ghost the prop's old triangles (`col.ghost`, only the walk's own rays pass them) and make the moved prop solid as a
+  turned box through `builtHit`.
+- **A ray from inside the held prop hits the held prop.** Every floor and wall test for a carried or pushed thing runs with
+  `colPlayer` on (the ghosts skipped) and the prop itself skipped in `builtHit` (`WS.skip`), or it stands in its own way.
+- **A wall test straight ahead stops a pull as well as a push** (walking backwards with a wagon): test only when the move is
+  forward.
+- **The comment trap again** (From the load-out): an edit appended `// …` after `try { … }` on one line and swallowed its
+  `finally` — `node --check` the extracted module after every scripted edit.
+- **A material's `onBeforeCompile` may be wrapped later** by another pass (`prev.call(this, sh, r); fn(sh)`): add uniforms and
+  attributes there, but check the compiled source (`gl.getShaderSource`) rather than the function when something does not move.
+- **The scenery's show pieces carry their own rigging lines up past the grid**, so a piece's box is 15–19 m tall: a show line's
+  height is shown as its bottom over the deck, and its low trim is the show's own lowest (else give-back clamps it off its mark).
+- **A view across the street reloads the page** (`go()` → the portal): a check that visits houses to build their props must only
+  visit views on its own side.
+
 ## From the auditoriums' detail (2026-12-22, `auditoriums-detail`; Jack: "i also want to make the theaters more detailed")
 
 - **A colour written as `new THREE.Color(0.13, 0.12, 0.16)` is LINEAR.** Meant as a near-black standard, it drew a light grey

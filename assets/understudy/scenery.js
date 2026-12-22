@@ -4248,13 +4248,16 @@ function build(THREE, opts) {
     list.forEach(function (pc) {
       if ((NOFREEZE[pc.id] && key !== 'a2') || !pc.group.visible) return;   // (Act Two never rolls a wagon: parked in the wing, they merge with the rest)
       if (key === 'a1li' && LI.set[pc.id]) return;                         // (the overture's load-in: its pieces stay live, posed by setLoadIn)
+      if (HAND.set[pc.id]) return;                                          // (WORKING THE STAGE: a piece in the player's hands stays live)
       (function walk(o) { for (var i = 0; i < o.children.length; i++) { var c = o.children[i]; if ((c.userData.live && !c.userData.freeze) || !c.visible) continue;
         if (c.isMesh && !c.isInstancedMesh && !c.userData.lamp && (!pc.freezeExtra || pc.track || pc.liftRider || c.userData.freeze || inFreeze(c, pc.group))) out.push(c); if (c.children.length) walk(c); } })(pc.group);
     });
     return out;
   }
-  function freeze(key) {
+  function freeze(base) {
     unfreeze();
+    var key = HAND.key ? base + '|' + HAND.key : base;
+    if (HAND.key && !FROZEN[key]) for (var fk in FROZEN) if (fk.indexOf(base + '|') === 0) { FROZEN[fk].groups.forEach(function (g) { g.traverse(function (o) { if (o.isMesh) o.geometry.dispose(); }); if (g.parent) g.parent.remove(g); }); delete FROZEN[fk]; }   // (one hand set kept a look: the last)
     if (!FROZEN[key]) {
       ROOT.updateMatrixWorld(true);
       var list = freezeMeshes(key), zones = [[J, grp(J, 'understudy: frozen ' + key)], [HOUSE, grp(HOUSE, 'understudy: frozen house ' + key)]], made = [];
@@ -4273,13 +4276,25 @@ function build(THREE, opts) {
       });
       FROZEN[key] = { list: list, groups: made };
     }
-    CUR = FROZEN[key]; CUR.list.forEach(function (m) { m.visible = false; }); CUR.groups.forEach(function (g) { g.visible = true; });
+    CUR = FROZEN[key]; CUR.base = base; CUR.list.forEach(function (m) { m.visible = false; }); CUR.groups.forEach(function (g) { g.visible = true; });
     // what is out of sight in this look (flown out, or a wagon in Act Two) is not drawn at all
     CUR.away = [];
     // (2026-12-20, the owner's walk-around: a wagon parked in the wing is in sight from backstage, and the house's flown trusses
     // hang in the house's own sight: neither is hidden by an act's look any more — only the stage's pieces up in its flies)
-    TRACKS.forEach(function (tr) { var g = tr.pc.group; if (g.visible && tr.pc.zone !== 'house' && g.position.y >= FLY - 0.6) { g.visible = false; CUR.away.push(g); } });
+    TRACKS.forEach(function (tr) { var g = tr.pc.group; if (g.visible && tr.pc.zone !== 'house' && g.position.y >= FLY - 0.6 && !HAND.set[tr.pc.id]) { g.visible = false; CUR.away.push(g); } });
   }
+  /* ---- WORKING THE STAGE (2026-12-22, midtown.html: the owner works the flies and moves the props by hand). api.setHand(ids): the
+     pieces named are in the player's hands — left out of the act's merge (drawn live, so the page can move them by their group) and
+     never hidden as flown away. The look is merged again without them (once per hand set, the last kept); [] gives them all back. */
+  var HAND = { set: {}, key: '' };
+  api.setHand = function (ids) {
+    var set = {}; (ids || []).forEach(function (id) { if (api.pieces[id]) set[id] = 1; });
+    var key = Object.keys(set).sort().join(','); if (key === HAND.key) return api;
+    HAND.set = set; HAND.key = key;
+    if (CUR && CUR.base && api.freezing) freeze(CUR.base);
+    return api;
+  };
+  api.handIds = function () { return Object.keys(HAND.set); };
   /* ---- THE OVERTURE'S LOAD-IN (2026-12-21, the owner: "make it so a bunch of the props arent on stage when it starts nd they get
      brung out during the overture"). setLoadIn({ id: T | null, ... }) in Act One's look (preshow, act1): each named piece stands where
      its own interval track has it at T (its strike run backwards is the way it comes on: the page picks T from the show's clock, or
