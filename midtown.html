@@ -12,7 +12,7 @@
   and back. The other side's show is a clock only (THE HOUSES' TIMETABLE). ?production=understudy | hamilton-h1 | hamilton |
   none is a fixed page (the portal off): what follows describes each as it was.
   THE OPENING NIGHTS (2026-12-21; banner THE OPENING NIGHTS beside THE HOUSES' TIMETABLE, the table OPENINGS): The Understudy
-  opens Tue 22 Dec 2026 (its 19:30), Hamilton Fri 1 Jan 2027 (its 20:00), The Heist not announced (null: dark until a date is
+  opens Mon 21 Dec 2026 (its 19:30), Hamilton Fri 1 Jan 2027 (its 20:00), The Heist not announced (null: dark until a date is
   set); before its opening a house is DARK — no performance, nobody of its day in, no audience, the ghost light, nothing starting
   by itself — its Skip to rows "Dark tonight · Opens …" and "Preview a show night" (that house open for this tab's session); on
   the opening day the evening only, then every day as the timetable. Manual Play still runs a dark house's show. ?openings=0:
@@ -90,6 +90,13 @@
   STREET places it); its side passages cut back so they reach their aisles, a stair each side onto its stage, a chair drawn at
   each of its 3,203 seats (THE CHAIRS), the spot booth where the model marked it, up a ship's ladder from the gallery landing
   (THE SPOT BOOTH AND THE STAGE STAIRS); the "Carol Morsani" view; MIDTOWN.carolMorsani.check().
+  ITS BACK OF HOUSE (Jack, 2026-12-22: "build out the backstage area of the Carol Morsani hall"; "THE FOURTH HOUSE: BACKSTAGE"
+  below, assets/carol-morsani/backstage.js, docs/carol-morsani-backstage.md): the stage house fitted (53 line sets, a fly
+  gallery and loading gallery, masking, four electrics, the house curtain on line 1, the iron), a rear stage and scene dock
+  behind it onto a back lane, a stage-left bay and a stage-right side stage (room for Beetlejuice's set), a crossover above
+  and one under the stage, the stage door and twenty rooms on two floors, a trap room, pass doors to the house; built only
+  on the Van Wezel side (Carol Morsani is that side's: bldWhere 'cm'); drawn by zone, only near; "CM Stage", "CM Backstage",
+  "CM Dock", "CM Dressing rooms", "CM Booth"; MIDTOWN.carolMorsani.backstage.check().
 
   BACKSTAGE (Jack: "add an area behind both stages for dressing rooms and stuff and make it be one big area not 2 separate
   ones"): ONE block behind both stage houses (BACKSTAGE, "HOUSE WORKS: BACKSTAGE" below), its floor level with both decks
@@ -28686,6 +28693,7 @@ function h1Cull() {
 function vwMonCull(on, list) {
   if (!on) { if (list) for (const o of list) o.visible = true; return null; }
   if (H1_CULL.on) { const h = h1Cull(); if (h) return h; }      // HOUSE 1'S CULL (J5)
+  { const c = cmbCull(); if (c) return c; }                   // CAROL MORSANI'S CULL (THE FOURTH HOUSE: BACKSTAGE)
   const M = vwMon; if (!M || !M.inside) return null;
   if (!M.far) {
     // the hall, its stage house, backstage and foyer (the GLB's own box runs from Broadway's kerb to the next block: no use here)
@@ -33326,6 +33334,7 @@ const T2_UNDER = 0.45;                                      // Theatre 2's sound
 const BLD_BLOCK = [-12.25, 30.40, -22.47, 17.40];           // the Midtown block's outer skins (STREET.skin)
 function bldWhere(x, y, z) {
   const H = BLD.houses;
+  if (x > 120 && cmbIn(x, y, z)) return 'cm';                // Carol Morsani Hall, the Van Wezel side's (THE FOURTH HOUSE: BACKSTAGE)
   if (x > H.vw.box[0] && x < H.vw.box[1] && z > H.vw.box[2] && z < H.vw.box[3]) return 'vw';
   if (!(x > BLD_BLOCK[0] && x < BLD_BLOCK[1] && z > BLD_BLOCK[2] && z < BLD_BLOCK[3])) return 'street';
   if (z < LOBBY.wallZ) {                                     // the lobby's side of the house walls: the two booths up over it
@@ -33358,6 +33367,7 @@ function bldCheck() {
     ['Theatre 2 door, house side', [(L.x0 + L.x1) / 2, 2.4, -14.5], 't2'], ['Theatre 2 door, lobby side', [(L.x0 + L.x1) / 2, 2.4, -15.4], 'lobby'],
     ['the lobby', VIEWS['v-lobby'][0], 'lobby'], ['the hallway to the Van Wezel', [40, 2.4, -18], 'street'], ['backstage corridor', VIEWS['v-backstage'][0], 'backstage'],
     ['Broadway', [20, 2.5, -30], 'street'], ['the Van Wezel street doors, outside', [77, 2.5, -60], 'street'],
+    ...(CMH.at ? [['Carol Morsani Hall, its crossover', cmhW(0, 1.6, 17.7).toArray(), 'cm'], ['Carol Morsani Hall, its stalls', cmhW(0, 1.0, -20).toArray(), 'cm']] : []),   // (THE FOURTH HOUSE: BACKSTAGE)
   ];
   for (const [name, [x, y, z], want] of S) {
     const w = bldWhere(x, y, z), tg = bldTargets(w, y), heard = [tg.vw ? `Van Wezel ${tg.vw}` : '', tg.h1 ? `house 1 ${tg.h1}` : '', tg.t2 ? `Theatre 2 ${tg.t2}` : ''].filter(Boolean).join(', ') || 'no show';
@@ -33430,7 +33440,7 @@ const SIDES = {
   remote: { 'v-vwham': { side: 'vw', label: `VW ${PRODUCTIONS.understudy.name}`, title: `${PRODUCTIONS.understudy.name} on the Van Wezel's stage, from its stalls`, at: () => VWHAM.view } },   // a view only the other side's page has
   P: { pend: null }, rec: PORTAL_IN, arriving: !!PORTAL_IN, placed: false, leaving: null, waitT: 0, crossMs: null, gate: '', crossings: 0, cancels: 0, offer: null, acc: 1, el: null, peek: null, marked: 0, lineAcc: 0,
 };
-function sideOfWhere(w) { return w === 'vw' ? 'vw' : w === 'street' || !w ? null : 'midtown'; }
+function sideOfWhere(w) { return w === 'vw' || w === 'cm' ? 'vw' : w === 'street' || !w ? null : 'midtown'; }
 function sideOf(x, y, z) { return sideOfWhere(bldWhere(x, y, z)); }
 function sideViewEye(id) { const r = SIDES.remote[id]; if (r) return r.at()[0]; const v = VIEWS[id]; return v ? v[0] : null; }
 function sideOfView(id) { const r = SIDES.remote[id]; if (r) return r.side; const e = sideViewEye(id); return e ? sideOf(e[0], e[1], e[2]) : null; }
@@ -33698,7 +33708,8 @@ function sideCheck() {
     ['Broadway', [20, 2.5, -30], null], ['the Van Wezel street doors, outside', [77, 2.5, -60], null],
   ];
   if (VIEWS['v-street']) PL.push(['the Broadway view', VIEWS['v-street'][0], null]);
-  if (VIEWS['v-morsani']) PL.push(['the Carol Morsani view', VIEWS['v-morsani'][0], null]);
+  if (VIEWS['v-morsani']) PL.push(['the Carol Morsani view', VIEWS['v-morsani'][0], 'vw']);   // (Carol Morsani Hall is the Van Wezel side's: THE FOURTH HOUSE: BACKSTAGE)
+  if (VIEWS['v-cmback']) PL.push(['the Carol Morsani crossover', VIEWS['v-cmback'][0], 'vw']);
   const wrong = PL.filter(([, p, want]) => sideOf(p[0], p[1], p[2]) !== want).map(([n, p]) => `${n} → ${sideOf(p[0], p[1], p[2])}`);
   line(!wrong.length, `the side of ${PL.length} places (the street keeps whichever side is loaded)${wrong.length ? ': ' + wrong.join('; ') : ''}`);
   const vs = [...document.querySelectorAll('header .views button, #t2-toggle')].map(b => [b.id, b.id === 'v-vwund' ? 'vw' : b.id === 't2-toggle' ? 'midtown' : VIEWS[b.id] ? sideOfView(b.id) : null, !!b.dataset.xside]);
@@ -33756,6 +33767,7 @@ const CHECK_ALL = [
   ['theatre2', 'both', M => M.theatre2.check()], ['theatre2.show', 'both', M => M.theatre2.show.check()], ['theatre2.audience', 'both', M => M.theatre2.audience.check()], ['theatre2.crew', 'both', M => M.theatre2.crew.check()],
   ['house1', 'midtown', M => M.house1.check()], ['house1.day', 'midtown', M => M.house1.day.check()], ['house1.audience', 'midtown', M => M.house1.audience.check()],
   ['building', 'both', M => M.building.check()], ['sound', 'both', M => M.sound.check()], ['houses', 'both', M => M.houses.check()], ['portal', 'both', M => M.portal.check()],
+  ['carolMorsani.backstage', 'both', M => M.carolMorsani.backstage.check()],   // (the Van Wezel side's: on the Midtown page it says it is not built there)
 ];
 function checkSideLoaded() { return SIDES.on ? SIDES.side : VW_NATIVE ? 'vw' : H1_NATIVE ? 'midtown' : null; }
 function checkVerdict(r) {
@@ -33837,7 +33849,7 @@ const HOUSES_TIMING = {"h1":{"source":"assets/archive/hamilton/hamilton-show.jso
    Each house's first performance: the date (the game clock's own local date, YYYY-MM-DD) its evening first plays. Before it the
    house is DARK: no performance on the timetable (hsAt: phase 'dark', dark: true, opens: the date or null), so nobody of its day
    comes in (crew, company, band, front of house, audience), the stage rests as at night (the ghost light on) and nothing starts by
-   itself; its Skip to entries are one line ("Opens Tue 22 Dec") and "Preview a show night". On the opening day only the evening
+   itself; its Skip to entries are one line ("Opens Fri 1 Jan") and "Preview a show night". On the opening day only the evening
    plays (no matinee, whatever the day); from the next day every day plays as the timetable says. null: not announced — dark every
    day until a date is put here (Theatre 2's The Heist: TO OPEN IT, PUT ITS DATE ON ITS LINE BELOW). A house not listed plays daily.
    - Manual Play (the Show panel, the desks) still runs a dark house's show for him: no audience (the Van Wezel's crew stand at their
@@ -33855,7 +33867,7 @@ const HOUSES_TIMING = {"h1":{"source":"assets/archive/hamilton/hamilton-show.jso
 const DOORS_OPEN = 30;
 const OPENINGS = {
 
-  vw: '2026-12-22',   // The Understudy at the Van Wezel: Tuesday 22 December 2026, its 19:30 evening the first
+  vw: '2026-12-21',   // The Understudy at the Van Wezel: Monday 21 December 2026, its 19:30 evening the first (Jack, that day: "make opening night toinight for undestudy"; was the 22nd)
   h1: '2027-01-01',   // Hamilton in house 1: Friday 1 January 2027, its 20:00 evening the first
   t2: null,           // The Heist at Pemberton's in Theatre 2: opening to be announced — its date here ('YYYY-MM-DD') opens it
 };
@@ -33866,7 +33878,7 @@ function opOn(h) { return !OPN.off && !OPN.suspend && !OPN.preview[h] && Object.
 // house h dark on the date of t (game-clock ms, a Date, an ISO time; nothing: now)? → its opening date, 'tba' (not announced), or null (it plays)
 function opDark(h, t) { if (!opOn(h)) return null; const d = OPENINGS[h]; if (!d) return 'tba'; return urcDate(hsMs(t)) < d ? d : null; }
 function opFirst(h, t) { return opOn(h) && !!OPENINGS[h] && urcDate(hsMs(t)) === OPENINGS[h]; }   // the opening day: its evening only
-// the words: 'short' "Opens Tue 22 Dec" | 'long' "opens Tuesday 22 December" (not announced: "Opening to be announced")
+// the words: 'short' "Opens Fri 1 Jan" | 'long' "opens Friday 1 January" (not announced: "Opening to be announced")
 function opWords(h, form = 'short') {
   const d = OPENINGS[h]; if (!d) return form === 'short' ? 'Opening to be announced' : 'opening to be announced';
   const x = new Date(d + 'T12:00'), day = OPN_DAY[x.getDay()], mon = OPN_MON[x.getMonth()];
@@ -34126,11 +34138,11 @@ function opCheckRows(line) {
   Object.assign(OPN, { off: false, preview: {}, manual: {}, suspend: 0 });
   try {
     const A = (h, t) => hsAt(h, t), P = (h, d) => { const ms = hsMs(d + 'T12:00'); return hsWindows(h, new Date(ms).getDay(), ms).map(w => urcClock(w.C)).join(' + ') || 'none'; };
-    const a = A('vw', '2026-12-21T19:40'), a2 = A('vw', '2026-12-21T18:30'), b = A('t2', '2026-12-21T19:10'), c = A('h1', '2026-12-21T20:10');
-    line(a.dark && a.opens === '2026-12-22' && a.phase === 'dark' && !a.perfs.length && a2.dark && a2.phase === 'dark' && !hsMoments('vw', '2026-12-21T12:00').length, `openings: Mon 21 Dec 2026 the Van Wezel dark (18:30 ${a2.phase}, 19:40 ${a.phase}: "${opWords('vw')}"), no moments of its day`);
+    const a = A('vw', '2026-12-20T19:40'), a2 = A('vw', '2026-12-20T18:30'), b = A('t2', '2026-12-21T19:10'), c = A('h1', '2026-12-21T20:10');
+    line(a.dark && a.opens === '2026-12-21' && a.phase === 'dark' && !a.perfs.length && a2.dark && a2.phase === 'dark' && !hsMoments('vw', '2026-12-20T12:00').length, `openings: Sun 20 Dec 2026 the Van Wezel dark (18:30 ${a2.phase}, 19:40 ${a.phase}: "${opWords('vw')}"), no moments of its day`);
     line(b.dark && b.opens === null && b.phase === 'dark' && c.dark && c.phase === 'dark', `openings: Mon 21 Dec Theatre 2 dark ("${opWords('t2')}"), house 1 dark ("${opWords('h1')}")`);
-    const u0 = A('vw', '2026-12-22T00:01'), u1 = A('vw', '2026-12-22T17:00'), u2 = A('vw', '2026-12-22T19:25'), u3 = A('vw', '2026-12-22T19:40');
-    line(!u0.dark && !u1.dark && u1.phase === 'crew' && u2.phase === 'house' && u3.phase === 'show' && u3.perf.at === '19:30' && P('vw', '2026-12-22') === '19:30' && !!u0.next && u0.next.name === 'Crew call', `openings: Tue 22 Dec (the Understudy's opening night) 00:01 ${u0.phase} (next: ${u0.next ? u0.next.name + ' ' + u0.next.at : '—'}), 17:00 ${u1.phase}, 19:25 ${u2.phase}, 19:40 ${u3.phase} / ${u3.part} (the ${u3.perf ? u3.perf.at : '—'}); performances ${P('vw', '2026-12-22')}; house 1 ${A('h1', '2026-12-22T20:10').phase}`);
+    const u0 = A('vw', '2026-12-21T00:01'), u1 = A('vw', '2026-12-21T17:00'), u2 = A('vw', '2026-12-21T19:25'), u3 = A('vw', '2026-12-21T19:40');
+    line(!u0.dark && !u1.dark && u1.phase === 'crew' && u2.phase === 'house' && u3.phase === 'show' && u3.perf.at === '19:30' && P('vw', '2026-12-21') === '19:30' && !!u0.next && u0.next.name === 'Crew call', `openings: Mon 21 Dec (the Understudy's opening night) 00:01 ${u0.phase} (next: ${u0.next ? u0.next.name + ' ' + u0.next.at : '—'}), 17:00 ${u1.phase}, 19:25 ${u2.phase}, 19:40 ${u3.phase} / ${u3.part} (the ${u3.perf ? u3.perf.at : '—'}); performances ${P('vw', '2026-12-21')}; house 1 ${A('h1', '2026-12-21T20:10').phase}`);
     let dk = 0, n = 0; for (let d = 21; d <= 31; d++) { n++; const x = A('h1', `2026-12-${d}T20:10`), y = A('h1', `2026-12-${d}T14:40`), z = A('h1', `2026-12-${d}T18:00`); if (x.dark && y.dark && z.dark && x.phase === 'dark' && y.phase === 'dark' && z.phase === 'dark') dk++; }
     line(dk === n, `openings: house 1 dark at 14:40, 18:00 and 20:10 on ${dk} / ${n} days, 21–31 December`);
     const h0 = A('h1', '2027-01-01T18:45'), h1 = A('h1', '2027-01-01T20:10');
@@ -34140,10 +34152,10 @@ function opCheckRows(line) {
     OPENINGS.vw = '2026-12-26'; const w1 = P('vw', '2026-12-26'), w2 = P('vw', '2026-12-27'); OPENINGS.vw = keep.vw;
     line(w1 === '19:30' && w2 === '14:00 + 19:30', `openings: an opening on a Saturday (the Understudy's tried on 26 Dec) plays ${w1}, its evening only; the Sunday after ${w2}`);
     line(P('t2', '2026-12-21') === 'none' && P('t2', '2027-06-05') === 'none', `openings: Theatre 2 (not announced) has no performance on 21 Dec 2026 or 5 Jun 2027`);
-    OPN.off = true; const o1 = A('vw', '2026-12-21T19:40'), o2 = A('h1', '2026-12-21T20:10'), o3 = P('t2', '2026-12-21'); OPN.off = false;
-    line(!o1.dark && o1.phase === 'show' && !o2.dark && o2.phase === 'show' && o3 === urcClock(T2_DAY.curtain), `openings off (?openings=0): 21 Dec 19:40 the Van Wezel ${o1.phase}, 20:10 house 1 ${o2.phase}, Theatre 2 ${o3}`);
-    OPN.preview = { vw: true, t2: true }; const pv = A('vw', '2026-12-21T19:40'), pt = P('t2', '2026-12-21'); OPN.preview = {};
-    line(!pv.dark && pv.phase === 'show' && pt === urcClock(T2_DAY.curtain), `openings: "Preview a show night" on 21 Dec — the Van Wezel at 19:40 ${pv.phase}, Theatre 2 ${pt}`);
+    OPN.off = true; const o1 = A('vw', '2026-12-20T19:40'), o2 = A('h1', '2026-12-21T20:10'), o3 = P('t2', '2026-12-21'); OPN.off = false;
+    line(!o1.dark && o1.phase === 'show' && !o2.dark && o2.phase === 'show' && o3 === urcClock(T2_DAY.curtain), `openings off (?openings=0): 20 Dec 19:40 the Van Wezel ${o1.phase}, 20:10 house 1 ${o2.phase}, Theatre 2 ${o3}`);
+    OPN.preview = { vw: true, t2: true }; const pv = A('vw', '2026-12-20T19:40'), pt = P('t2', '2026-12-21'); OPN.preview = {};
+    line(!pv.dark && pv.phase === 'show' && pt === urcClock(T2_DAY.curtain), `openings: "Preview a show night" on 20 Dec — the Van Wezel at 19:40 ${pv.phase}, Theatre 2 ${pt}`);
   } finally { Object.assign(OPN, { off: keep.off, preview: keep.preview, manual: keep.manual, suspend: keep.suspend }); OPENINGS.vw = keep.vw; }
   // this page today: each dark house's Skip to rows are its line and the preview
   const sv = OPN.suspend; OPN.suspend = 0;
@@ -38676,6 +38688,7 @@ function buildCarolMorsani(model) {
   cmhBuilt = { model, group, doors, cut, curtain: cur, booth: null, chairs: null };
   try { cmhBuilt.chairs = cmhChairsBuild(model); } catch (e) { console.error('carol morsani: drawing the chairs failed —', e); }
   try { cmhBuilt.booth = cmhBoothBuild(model); } catch (e) { console.error('carol morsani: building the spot booth failed —', e); }
+  try { cmbStart(model); } catch (e) { console.error('carol morsani backstage: starting it failed —', e); }   // its views; its build once its script is in (THE FOURTH HOUSE: BACKSTAGE)
   const wb = new THREE.Box3().setFromObject(root);
   console.info(`carol morsani: at (${Q.at.x.toFixed(2)}, ${Q.at.y.toFixed(3)}, ${Q.at.z.toFixed(2)}) turned ${(Q.th * 180 / Math.PI).toFixed(2)}° — world x ${wb.min.x.toFixed(1)}…${wb.max.x.toFixed(1)} y ${wb.min.y.toFixed(2)}…${wb.max.y.toFixed(2)} z ${wb.min.z.toFixed(1)}…${wb.max.z.toFixed(1)}`
     + ` · ${doors.length} street doors (cut: ${Object.entries(cut).map(([k, v]) => `${k.replace(/^cmh: /, '')} ${v}`).join(', ')}) · the curtain flown ${Q.curtainFly} m (${cur.length} meshes) · ${model.mats.length} materials · ${Q.ms.toFixed(0)} ms`);
@@ -38878,10 +38891,232 @@ function cmhBoothBuild(model) {
   console.info(`carol morsani booth: x ±${Q.x} from z ${Q.front} to the back wall (its inner face z ${wallZ(0).toFixed(2)} at the middle, ${wallZ(Q.x).toFixed(2)} at the sides), floor ${Q.floor}, ceiling ${Q.ceil}; ${Q.spots.length} follow spots; a ladder of ${Lk.n} risers (${(rise * 1000).toFixed(0)} mm) from the gallery landing; the door on E; the stage stairs ${stairs.map(s => `${s.side} ${s.risers} × ${(s.rise * 1000).toFixed(0)} mm from ${s.foot}`).join(', ')}; cut ${Object.entries(cut).map(([k, n]) => `${k} ${n}`).join(', ')} · ${(geo.attributes.position.count / 3)} triangles · ${ms.toFixed(0)} ms`);
   return { mesh, door, stairs, cut, inner, ms };
 }
+/* ---------------------------------------------------------------- THE FOURTH HOUSE: BACKSTAGE
+   Jack (2026-12-22): "start a helper to build out the backstage area of the Carol Morsani hall" (Beetlejuice goes on its stage
+   next). The model had nothing behind its proscenium but a bare box (measured: inside x ±16.75, z 2.20…16.15, the roof's
+   underside y 29.75, the deck a solid slab −1.6…0) and nothing beside or behind it at all. assets/carol-morsani/backstage.js
+   (a plain script, three.js handed in, as the Understudy's scenery) builds, in the hall's own turned frame (deck y 0, upstage
+   +z, +x stage right): the stage house fitted out (its walls lined, the deck, 51 counterweight line sets with a locking rail
+   stage left, a loading gallery and grid, masking, four electrics, the house curtain on line 1, the iron in its smoke pockets,
+   the prompt desk, prop tables, quick-change booths), a side stage stage right, a crossover and a scene dock behind with two
+   dock doors onto a back lane at the truck's level (a trailer on dock 1), the stage door, green room, crew room, electrics
+   shop, prop room, quick-change room, two stairs up to a first floor of dressing rooms (three principals', two chorus rooms,
+   wigs), wardrobe, the production office and the band room, a stair down to the trap room under the stage, and a pass door
+   each side through the proscenium wall to the house. docs/carol-morsani-backstage.md is the manual (and what Beetlejuice needs).
+   THIS PAGE'S SIDE: Carol Morsani Hall belongs to THE SIDES' Van Wezel side (it stands past the Van Wezel): bldWhere says
+   'cm' in it (its lobby, hall, stage, the new back of house, the lane), sideOfWhere takes 'cm' to 'vw', so its views carry a
+   ↗ on the Midtown page and walking into it from Midtown crosses. The backstage is BUILT ONLY on a page that is not THE
+   SIDES' Midtown side (the Van Wezel's, and the fixed ?production= pages); ?cmback=0 never builds it (to measure without it).
+   Built at the end of buildCarolMorsani once its script is in (fetched from the start, in parallel with the models); the cuts
+   it needs in the model made there (vwCutBox); its doors hung (hangLeafAt, on E); the model's own curtain hidden (line 1 is
+   the house curtain now). DRAWN only near: every mesh sits in a zone ('stage', 'back', 'under', 'shell') shown on camera
+   layer 0 only while the camera is where it can be seen (cmbGate, before each render) and on layer 31 otherwise; the walk's
+   grid keeps them all (it reads no layers). MIDTOWN.carolMorsani.backstage = { built, api, flies, curtain, iron, check(),
+   gate(), view(id) }; the header's "CM Stage", "CM Backstage", "CM Dock", "CM Dressing rooms", "CM Booth". */
+const CMB = {
+  url: 'assets/carol-morsani/backstage.js',
+  on: !/[?&]cmback=0\b/.test(location.search) && !(SIDES_ON && SIDES.side === 'midtown'),
+  booth: { eye: [0, 27.85, -47.4], at: [0, 3.0, 8.0] },   // the spot booth's view (THE SPOT BOOTH: its floor 26.2, the turned frame)
+  near: 200,                                               // the outside (walls, roof, the lane) drawn from an orbit over it within this (m)
+  ms: 0, loadMs: 0,
+};
+let cmbBuilt = null;
+const CMB_SCRIPT = CMB.on ? new Promise(res => {          // asked for at once, beside the models (a plain script: no module, no import)
+  const t0 = performance.now(), s = document.createElement('script'); s.src = CMB.url; s.async = true;
+  s.onload = () => { CMB.loadMs = performance.now() - t0; res(true); }; s.onerror = () => { console.info(`carol morsani backstage: ${CMB.url} not loaded — the stage house stays bare`); res(false); };
+  document.head.appendChild(s);
+}) : Promise.resolve(false);
+// Inside the Carol Morsani's ground (its lobby and hall: cmhWhere; the new back of house and the lane: their boxes), world x, y, z
+function cmbIn(x, y, z) {
+  if (CMH.missing || !CMH.at) return false;
+  const q = cmhL(new THREE.Vector3(x, y, z));
+  if (cmhWhere(new THREE.Vector3(x, y, z))) return true;
+  return Math.abs(q.x) < 29.9 && q.z > -2.1 && q.z < 49.8 && q.y > -4.8 && q.y < 31;
+}
+// The views (on every page: on the Midtown side they walk you over)
+function cmbViews() {
+  if (!CMH.root || document.getElementById('v-cmstage')) return;
+  const V = { 'v-cmstage': { label: 'CM Stage', title: "On Carol Morsani Hall's stage, stage right: the masking, the prompt desk and the fly rail across the stage", eye: [10.6, 1.65, 4.4], at: [-16.0, 4.5, 9.4] },
+    'v-cmback': { label: 'CM Backstage', title: "Carol Morsani Hall's crossover behind the stage, from the stage door's end", eye: [28.4, 1.65, 17.7], at: [-12.0, 1.3, 17.6] },
+    'v-cmdock': { label: 'CM Dock', title: "Carol Morsani Hall's rear stage and scene dock: dock 1 open onto the trailer, the cases, the pipe rack", eye: [9.2, 2.4, 30.4], at: [-2.0, 2.0, 18.5] },
+    'v-cmdress': { label: 'CM Dressing rooms', title: 'Carol Morsani Hall: dressing room 1, its mirrors, on the first floor', eye: [-26.7, 6.15, 4.3], at: [-29.2, 5.6, 2.9] },
+    'v-cmbooth': { label: 'CM Booth', title: "Carol Morsani Hall's spot booth at the back of the hall, its three follow spots", eye: CMB.booth.eye, at: CMB.booth.at } };
+  let after = document.getElementById('v-morsani');
+  for (const [id, v] of Object.entries(V)) {
+    VIEWS[id] = [cmhW(...v.eye).toArray(), cmhW(...v.at).toArray()];
+    const b = document.createElement('button'); b.id = id; b.textContent = v.label; b.title = v.title; b.addEventListener('click', () => go(id));
+    if (after) after.after(b); else document.querySelector('header .views').appendChild(b); after = b;
+  }
+}
+// After buildCarolMorsani: the views always; the build once its script is in
+function cmbStart(model) {
+  cmbViews();
+  if (!CMB.on) return;
+  CMB_SCRIPT.then(ok => { if (!ok || !window.CMH_BACKSTAGE) return; try { cmbBuild(model); } catch (e) { console.error('carol morsani backstage: the build failed —', e); } });
+}
+function cmbBuild(model) {
+  if (cmbBuilt || !model || CMH.missing || !CMH.at) return cmbBuilt;
+  const t0 = performance.now(), root = model.root, V3 = THREE.Vector3;
+  const meshes = []; root.traverse(o => { if (o.isMesh && /^cmh: /.test(o.name) && !/seatcol|glass|booth/.test(o.name)) meshes.push(o); });
+  const ray = new THREE.Raycaster();
+  const floorAt = (x, z, y) => { ray.set(root.localToWorld(new V3(x, y, z)), DOWN); ray.far = 6; const h = ray.intersectObjects(meshes, false)[0]; return h ? root.worldToLocal(h.point.clone()).y : null; };
+  const api = window.CMH_BACKSTAGE.build(THREE, { base: 'assets/understudy/', door: { frame: DOORS.frame, headH: DOORS.headH }, floorAt, onTexture: () => requestRender() });
+  // the model cut where the new rooms meet it (boxes in the turned frame = the meshes' own)
+  const cut = {};
+  for (const [name, x0, x1, y0, y1, z0, z1] of api.cuts) { const b = new THREE.Box3(new V3(x0, y0, z0), new V3(x1, y1, z1)); for (const o of meshes) { const k = vwCutBox(o, b, true); if (k) cut[name] = (cut[name] || 0) + k; } }
+  root.traverse(o => { if (o.isMesh && /^cmh: curtain_/.test(o.name)) o.visible = false; });   // line 1 carries the house curtain now
+  root.add(api.group); api.group.updateMatrixWorld(true);
+  // the doors on E (their frames, casings and signs are the script's)
+  const mats = { wood: backstageMat.door, glass: backstageMat.panel, brass: backstageMat.kick };
+  const doors = api.doors.map(d => { const p = root.localToWorld(new V3(d.px, 0, d.pz)); const e = hangLeafAt({ name: d.name, px: p.x, pz: p.z, th: CMH.th + d.th, x0: d.x0, x1: d.x1, floor: CMH.at.y + d.floor, head: CMH.at.y + d.head, zhi: d.zhi, pair: d.pair, mats }); e.cmb = d; return e; });
+  const leaves = doors.flatMap(e => e.leaves);
+  const zoneMeshes = { stage: [], back: [], under: [], shell: [] };
+  for (const [z, list] of Object.entries(api.zones)) for (const m of list) zoneMeshes[z].push(m);
+  cmbBuilt = { api, model, doors, leaves, zones: zoneMeshes, cut, shown: { stage: true, back: true, under: true, shell: true, leaves: true }, inv: new THREE.Matrix4().copy(root.matrixWorld).invert(), ms: 0 };
+  const prev = scene.onBeforeRender;
+  scene.onBeforeRender = function (...a) { cmbGate(); return prev.apply(this, a); };
+  cmbGate();
+  colliderStale(); requestRender();
+  CMB.ms = cmbBuilt.ms = performance.now() - t0;
+  const S = api.stats;
+  console.info(`carol morsani backstage: ${Object.keys(api.rooms).length} rooms, ${api.doors.length} doors on E, ${S.lines} line sets, ${S.bulbs} mirror bulbs · ${S.draws} meshes (${Object.entries(zoneMeshes).map(([k, v]) => `${k} ${v.length}`).join(', ')}), ${S.triangles} triangles · cut ${Object.entries(cut).map(([k, v]) => `${k} ${v}`).join(', ')} · the pass doors' steps ${api.pass.map(p => `${p.side} ${p.risers} × ${(p.rise * 1000).toFixed(0)} mm to ${p.foot}`).join(', ')} · script ${CMB.loadMs.toFixed(0)} ms in, built ${S.ms} ms, here ${CMB.ms.toFixed(0)} ms${api.warnings.length ? ' · ' + api.warnings.join('; ') : ''}`);
+  return cmbBuilt;
+}
+// Where the camera is, for drawing: which zones can be seen from there (the turned frame's boxes)
+function cmbSees(p) {
+  const B = cmbBuilt, q = p.clone().applyMatrix4(B.inv), ax = Math.abs(q.x);
+  const house = q.y > -4.8 && q.y < 30.4 && ax < 16.85 && q.z > 1.1 && q.z < 16.75;
+  const side = ax > 17.1 && ax < 29.6 && q.z > -2.1 && q.z < 16.75 && q.y > -0.5 && q.y < 10.6;
+  const rear = (ax < 29.6 && q.z > 16.6 && q.z < 28.75 && q.y > -4.8 && q.y < 10.6) || (ax < 10.4 && q.z > 16.6 && q.z < 31.4 && q.y > -4.8 && q.y < 15.2);   // (the rear stage stands out of the block, 14.5 m tall)
+  const lane = ax < 30.0 && q.z > 28.6 && q.z < 49.8 && q.y > -1.7 && q.y < 12 && !(ax < 10.4 && q.z < 31.4);
+  const hall = !house && !side && !rear && !lane && cmhWhere(p) !== null;
+  const inside = house || side || rear || lane;
+  const under = (house || rear) && (q.y < -0.3 || (ax > 13.3 && ax < 16.9 && q.z > 18.5 && q.z < 28.5));   // (or at either stair down)
+  const over = q.y > 9.9 && Math.hypot(q.x, q.z - 10) < CMB.near && !hall && bldWhere(p.x, p.y, p.z) === 'street';   // (out of doors over its roof: not from inside another house)
+  return { stage: inside || hall, back: inside, under, shell: lane || rear || side || over, leaves: inside || hall };
+}
+function cmbGate() {
+  const B = cmbBuilt; if (!B) return;
+  const s = cmbSees(camera.position);
+  for (const k of ['stage', 'back', 'under', 'shell']) if (s[k] !== B.shown[k]) { B.shown[k] = s[k]; for (const m of B.zones[k]) m.layers.set(s[k] ? 0 : 31); }
+  if (s.leaves !== B.shown.leaves) { B.shown.leaves = s.leaves; for (const l of B.leaves) l.visible = s.leaves; }   // (visible, not a layer: the walk's doorsHit ray-tests the leaves, and a Raycaster skips what is not on its layer)
+}
+// CAROL MORSANI'S CULL: inside its hall or its back of house the rest of the street (the other three houses, the Midtown block,
+// the fronts) is behind its walls but in the frustum — ~800 draws a frame. As HOUSE 1'S CULL: every top-level group whose box
+// misses the hall's own (its whole site, the lane included) is hidden for the frame's drawing only, and shown straight after.
+const CMB_CULL = { far: null, n: -1, hid: 0 };
+function cmbCull() {
+  const B = cmbBuilt; if (!B) return null;
+  const p = camera.position, s = cmbSees(p);
+  if (!(s.back || cmhWhere(p) === 'in')) return null;
+  const C = CMB_CULL;
+  if (!C.far || C.n !== scene.children.length) {
+    const box = new THREE.Box3(), b = new THREE.Box3(); C.far = []; C.n = scene.children.length;
+    for (const [x, z] of [[-30, -73], [30, -73], [-30, 50], [30, 50]]) for (const y of [-5, 31]) box.expandByPoint(CMH.root.localToWorld(new THREE.Vector3(x, y, z)));
+    const keep = o => { let k = o === LX.group || o === rig || o.isLight || o.isCamera || o === CMH.root || (RIG_INST.group && o === RIG_INST.group);
+      if (!k) o.traverse(x => { if (x.isLight || x.isSkinnedMesh || x.isInstancedMesh || x.isPoints || x.isSprite) k = true; }); return k; };
+    const test = (o, deep) => { if (keep(o)) return; b.setFromObject(o); if (b.isEmpty()) return;
+      if (!b.intersectsBox(box)) C.far.push(o); else if (deep && o.children.length >= 8) for (const c of o.children) test(c, false); };
+    for (const o of scene.children) test(o, true);
+  }
+  const out = []; for (const o of C.far) if (o.visible && o.parent) { o.visible = false; out.push(o); }
+  C.hid = out.length; return out;
+}
+{ const lxPanelTickCMB = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickCMB(dt); const b = cmbBuilt ? cmbBuilt.api.tick(dt) : false; return a || b; }; }   // the flies move off the frame's dt
+// THE CHECK: every room's floor under the walk, every route walked (doors open: through; its door shut: stopped), the line sets
+// flown to both ends inside the grid, the curtain and the iron run, nothing of the build outside its volumes or in the
+// auditorium, nothing of the model or the street poking into its rooms, and the zones drawn only near. → { pass, fails, lines, summary }
+function cmbCheck() {
+  if (!cmbBuilt) {
+    const why = !CMB.on ? (SIDES_ON && SIDES.side === 'midtown' ? "not built on the Midtown side (Carol Morsani Hall is the Van Wezel side's) — MIDTOWN.portal.go('vw')" : '?cmback=0') : 'not built (its script or the model missing)';
+    const s = `carol morsani backstage: PASS — ${why}`; console.info(s); return { pass: true, notLoaded: !CMB.on, fails: [], lines: [], summary: s };
+  }
+  if (col.stale) buildCollider();
+  scene.updateMatrixWorld(true);
+  const B = cmbBuilt, api = B.api, root = CMH.root, out = [], fails = [], f2 = v => v.toFixed(2), V3 = THREE.Vector3;
+  const line = (ok, s) => { if (!ok) fails.push(s); out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
+  const W = (x, y, z) => root.localToWorld(new V3(x, y, z));
+  const save = { pos: player.pos.clone(), vel: player.vel.clone(), g: player.onGround, yaw, pitch, cam: camera.position.clone(), q: camera.quaternion.clone(), want: DOORS.list.map(e => e.want), u: DOORS.list.map(e => e.u), spawn: player.spawn.clone() };
+  const door = (e, open) => { e.want = e.u = open ? 1 : 0; e.angle = e.u * DOORS.swing; for (const l of e.leaves) { l.rotation.y = -l.userData.s * e.angle; l.updateMatrixWorld(true); } };
+  try {
+    // 1. FLOORS: each room's floor, sampled on a 3 × 3 grid inside its walls (a sample may land on furniture: 5 of 9 will do)
+    for (const p of api.places) {
+      if (!p.box) continue; const [x0, x1, z0, z1] = p.floorBox || [p.box[0], p.box[1], p.box[4], p.box[5]]; let ok = 0;
+      for (const u of [0.2, 0.5, 0.8]) for (const v of [0.2, 0.5, 0.8]) { const w = W(x0 + (x1 - x0) * u, p.level, z0 + (z1 - z0) * v), g = groundAt(w.x, w.z, w.y + 0.3); if (g !== null && Math.abs(g - w.y) < 0.03) ok++; }
+      line(ok >= 5, `${p.name}: floor at ${f2(p.level)} under ${ok} of 9 samples`);
+    }
+    // 2. ROUTES: from the stage door every room, from the house the stage; then each route's own door shut stops it
+    for (const e of B.doors) door(e, true);
+    const place = p => { const g = groundAt(p.x, p.z, p.y + 0.6); player.pos.set(p.x, g === null ? p.y : g, p.z); player.vel.set(0, 0, 0); player.onGround = true; player.spawn.copy(player.pos); };
+    const walkTo = (x, z) => { const p = player.pos; let t = 0, best = Infinity, stall = 0; keys.add('KeyW');
+      while (t < 60) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < 0.35) break; yaw = Math.atan2(-dx, -dz); walkStep(0.05); t += 0.05; if (d < best - 0.02) { best = d; stall = 0; } else if ((stall += 0.05) > 3) break; }
+      keys.delete('KeyW'); return Math.hypot(x - p.x, z - p.z) < 0.35; };
+    const here = () => { const q = root.worldToLocal(player.pos.clone()); return `(${f2(q.x)}, ${f2(q.y)}, ${f2(q.z)})`; };
+    const walk = pts => { place(W(...pts[0])); for (let i = 1; i < pts.length; i++) { const p = W(...pts[i]); if (!walkTo(p.x, p.z)) return `stopped on leg ${i} at ${here()}`; } return ''; };
+    for (const r of api.routes) { const res = walk(r.pts); line(!res, `${r.from || 'the stage door'} → ${r.to}${r.via.length ? ' by ' + r.via.join(', ') : ''}: ${res || 'through, feet at ' + here()}`); }
+    for (const r of api.routes) { if (!r.via.length) continue; const k = r.via[r.via.length - 1], e = B.doors.find(q => q.cmb.key === k); if (!e) continue;
+      door(e, false); const res = walk(r.pts); door(e, true); line(!!res, `${e.name} shut: ${res ? 'stopped, as it should (' + res.replace(/^stopped on /, '') + ')' : 'walked through it'}`); }
+    // 3. THE LINE SETS: each flown to its top and bottom (inside the stage house, under the grid), one flown by the clock
+    const F = api.flies, SH = api.spec.sh, box = new THREE.Box3(), inv = B.inv; let bad = 0, worst = '';
+    for (const ln of F.lines) { const y0 = ln.y;
+      for (const y of [F.spec.outMax, F.spec.inMin]) { F.set(ln.n, y); if (ln.group) { box.makeEmpty(); for (const m of ln.group.children) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().translate(new V3(0, ln.y, 0))); } if (box.min.x < -SH.x || box.max.x > SH.x || box.min.y < -0.01 || box.max.y > F.spec.grid || box.min.z < SH.z0 || box.max.z > SH.z1) { bad++; worst = `line ${ln.n} at ${y}: x ${f2(box.min.x)}…${f2(box.max.x)} y ${f2(box.min.y)}…${f2(box.max.y)} z ${f2(box.min.z)}…${f2(box.max.z)}`; } } }
+      F.set(ln.n, y0); }
+    line(!bad, `the ${F.lines.length} line sets flown from ${F.spec.inMin} to ${F.spec.outMax} m: ${bad ? bad + ' outside the stage house — ' + worst : 'every load inside the stage house and under the grid (' + F.spec.grid + ')'}`);
+    { const ln = F.lines[9], y0 = ln.y; let done = false, t = 0; F.fly(ln.n, 8.0).then(() => { done = true; }); while (ln.y !== 8.0 && t < 60) { api.tick(0.1); t += 0.1; }
+      line(ln.y === 8.0, `line ${ln.n} flown from ${f2(y0)} to 8.00 by tick(dt) in ${t.toFixed(1)} s of frames`); F.set(ln.n, y0); }
+    { const c = api.curtain, ln = F.lines[0], y0 = ln.y; c.close(); let t = 0; while (ln.y !== ln.in && t < 60) { api.tick(0.1); t += 0.1; } const shut = ln.y === ln.in; c.open(); while (ln.y !== ln.out && t < 120) { api.tick(0.1); t += 0.1; }
+      line(shut && ln.y === ln.out, `the house curtain: in to ${f2(ln.in)} and out to ${f2(ln.out)}`); F.set(1, y0); }
+    { const ir = api.iron; ir.drop(); let t = 0; while (ir.state !== 'in' && t < 60) { api.tick(0.1); t += 0.1; } const down = ir.state === 'in'; ir.raise(); while (ir.state !== 'stored' && t < 120) { api.tick(0.1); t += 0.1; } line(down && ir.state === 'stored', `the iron: down to the deck and back (${t.toFixed(0)} s)`); }
+    // 4. NOTHING OUTSIDE ITS VOLUMES (the static zones; the flies above), NOTHING IN THE AUDITORIUM
+    { const v = new V3(); let n = 0, outN = 0, ex = '';
+      for (const list of Object.values(api.zones)) for (const m of list) { if (m.isInstancedMesh || !m.geometry.attributes.position || m.parent !== api.group) continue; const P = m.geometry.attributes.position;
+        for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); n++; if (!api.allowed.some(a => v.x >= a[1] && v.x <= a[2] && v.y >= a[3] && v.y <= a[4] && v.z >= a[5] && v.z <= a[6])) { outN++; if (!ex) ex = `${m.name} at (${f2(v.x)}, ${f2(v.y)}, ${f2(v.z)})`; } } }
+      line(!outN, `the build inside its volumes (the side and rear blocks, the stage house, the lane, the pass doors' steps): ${outN} of ${n} vertices outside${ex ? ' — e.g. ' + ex : ''}`); }
+    // 5. NOTHING POKING IN: the model's surfaces, the street's and every other house's, into a room (each room's clear box, 5 cm in)
+    { const rooms = api.places.filter(p => p.box && p.key !== 'lane'), A = new V3(), Bv = new V3(), C = new V3(), hits = {};
+      const test = (m, label) => { const P = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : P.count, mw = new THREE.Matrix4().multiplyMatrices(B.inv, m.matrixWorld);
+        for (let t = 0; t + 2 < n; t += 3) { A.fromBufferAttribute(P, I ? I.getX(t) : t).applyMatrix4(mw); Bv.fromBufferAttribute(P, I ? I.getX(t + 1) : t + 1).applyMatrix4(mw); C.fromBufferAttribute(P, I ? I.getX(t + 2) : t + 2).applyMatrix4(mw);
+          for (const r of rooms) { const b = r.box; if (cmbTriBox(A, Bv, C, b[0] + 0.05, b[1] - 0.05, b[2] + 0.05, b[3] - 0.05, b[4] + 0.05, b[5] - 0.05)) { const k = `${label} in ${r.name}`; hits[k] = (hits[k] || 0) + 1; } } } };
+      const wb = new THREE.Box3(new V3(-30, -5, -2.2), new V3(30, 31, 47.2)), mb = new THREE.Box3();
+      for (const o of colliderMeshes()) { let mine = false; for (let p = o; p; p = p.parent) if (p === api.group) mine = true; if (mine) continue;   // what the walk stands on and walks into, but this build
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); mb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(B.inv); if (mb.intersectsBox(wb)) test(o, /^cmh: /.test(o.name) ? 'the model' : o.name || o.type); }
+      const k = Object.entries(hits); line(!k.length, `nothing of the model, the street or the other houses inside a room: ${k.length ? k.map(([a, b]) => `${a} (${b})`).join('; ') : 'none'}`); }
+    // 6. DRAWN ONLY NEAR: from Broadway, from house 1, from Carol Morsani's hall, from its crossover
+    { const probe = (name, p, want) => { camera.position.copy(p); camera.updateMatrixWorld(); cmbGate(); const got = Object.keys(B.zones).filter(z => B.zones[z].length && B.zones[z][0].layers.mask === 1);
+        const ok = got.join(',') === want.join(','); line(ok, `drawn from ${name}: ${got.join(', ') || 'nothing'}${ok ? '' : ' (wanted ' + (want.join(', ') || 'nothing') + ')'}`); };
+      probe('Broadway', new V3(...(VIEWS['v-street'] ? VIEWS['v-street'][0] : [120, 3, -70])), []); probe('house 1', new V3(...VIEWS['v-back'][0]), []); probe('the Van Wezel hall', new V3(...VIEWS['v-vanwezel'][0]), []);
+      probe("Carol Morsani's hall", new V3(...VIEWS['v-morsani'][0]), ['stage']); probe('its crossover', W(0, 1.65, 17.7), ['stage', 'back', 'shell']); probe('its trap room', W(0, -2.6, 9.0), ['stage', 'back', 'under']); }
+  } finally {
+    DOORS.list.forEach((e, i) => { e.want = save.want[i]; e.u = save.u[i]; });
+    doorsTick(0); DOORS.list.forEach(e => { e.angle = e.u * e.u * (3 - 2 * e.u) * DOORS.swing; for (const l of e.leaves) { l.rotation.y = -l.userData.s * e.angle; l.updateMatrixWorld(true); } });
+    player.pos.copy(save.pos); player.vel.copy(save.vel); player.onGround = save.g; player.spawn.copy(save.spawn); yaw = save.yaw; pitch = save.pitch;
+    camera.position.copy(save.cam); camera.quaternion.copy(save.q); camera.updateMatrixWorld(); cmbGate(); requestRender();
+  }
+  const s = `carol morsani backstage: ${fails.length ? `FAIL (${fails.length})` : 'PASS'} — ${out.length} lines`;
+  console.info(s + '\n' + out.join('\n'));
+  return { pass: !fails.length, fails, lines: out, summary: fails.length ? s + ': ' + fails.slice(0, 3).join(' · ') : s };
+}
+// a triangle against an axis-aligned box (separating axes: the box's three, the triangle's normal, the nine edge crosses)
+function cmbTriBox(a, b, c, x0, x1, y0, y1, z0, z1) {
+  if (Math.max(a.x, b.x, c.x) < x0 || Math.min(a.x, b.x, c.x) > x1 || Math.max(a.y, b.y, c.y) < y0 || Math.min(a.y, b.y, c.y) > y1 || Math.max(a.z, b.z, c.z) < z0 || Math.min(a.z, b.z, c.z) > z1) return false;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, h = [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2];
+  const v = [[a.x - cx, a.y - cy, a.z - cz], [b.x - cx, b.y - cy, b.z - cz], [c.x - cx, c.y - cy, c.z - cz]];
+  const e = [0, 1, 2].map(i => v[(i + 1) % 3].map((q, k) => q - v[i][k])), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const sep = ax => { const p = v.map(q => dot(q, ax)), r = h[0] * Math.abs(ax[0]) + h[1] * Math.abs(ax[1]) + h[2] * Math.abs(ax[2]); return Math.min(...p) > r || Math.max(...p) < -r; };
+  for (const u of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) for (const ed of e) { const ax = cross(u, ed); if ((ax[0] || ax[1] || ax[2]) && sep(ax)) return false; }
+  return !sep(cross(e[0], e[1]));
+}
+const CMB_API = {
+  get built() { return !!cmbBuilt; }, get api() { return cmbBuilt ? cmbBuilt.api : null; }, spec: CMB,
+  get flies() { return cmbBuilt ? cmbBuilt.api.flies : null; }, get curtain() { return cmbBuilt ? cmbBuilt.api.curtain : null; }, get iron() { return cmbBuilt ? cmbBuilt.api.iron : null; },
+  check: cmbCheck, gate: () => { cmbGate(); return cmbBuilt ? Object.assign({}, cmbBuilt.shown) : null; }, view: id => go(id || 'v-cmstage'),
+};
 const CMH_API = {
   spec: CMH, get root() { return CMH.root; }, get built() { return cmhBuilt; },
   view: () => go('v-morsani'),
   check: cmhCheck,
+  backstage: CMB_API,                                        // THE FOURTH HOUSE: BACKSTAGE
 };
 // THE CHECK (Jack: "go to every door way and make sure it goes all the wy trought"): with the walk's own step, every doorway
 // in and back out (the orchestra's two, each tier's two side doors and four back doorways), the three street doors (shut:

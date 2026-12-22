@@ -7,7 +7,9 @@ behind both, **Van Wezel Hall** (`assets/van-wezel-hall.glb`) and **Carol Morsan
 (`assets/carol-morsani-hall.glb`) east along the street, a first-person walk, a Build mode, a lighting
 engine, and three productions playing at once on one game clock (below). This repository was split out of `gms-theater` (the Palace / "THE HOUSE" game) on
 2026-10-15 with its history; the Palace stays there. GitHub Pages serves this repository's root, so the
-page is `/midtown.html`.
+page is `/midtown.html`. Carol Morsani Hall's back of house (its stage house fitted with 53 line sets, a rear stage and scene
+dock, a stage-left bay, twenty rooms on two floors, a trap room; `assets/carol-morsani/backstage.js`,
+`docs/carol-morsani-backstage.md`, check `MIDTOWN.carolMorsani.backstage.check()`) is built only on the Van Wezel side of THE SIDES.
 
 **The production.** One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
 top of the module), overridden by the URL's `?production=`. As shipped it is **`'sides'`** (banner THE
@@ -24,7 +26,7 @@ real clock (`MIDTOWN.clock`: local time plus a skip offset cleared at midnight; 
 `?clock=2026-12-23T19:40` injects one for tests): Hamilton at 20:00, The Understudy at 19:30, The Heist at
 19:00, and weekend matinees (14:30, 14:00, 13:00); each house's crew, company and audience on the same clock.
 Each production has an opening date (`OPENINGS`, banner THE OPENING NIGHTS beside the timetable: The Understudy
-2026-12-22, Hamilton 2027-01-01, The Heist `null`, not announced): before it the house is dark, with "Preview a
+2026-12-21, Hamilton 2027-01-01, The Heist `null`, not announced): before it the house is dark, with "Preview a
 show night" in the Skip to box; `?openings=0` (and every fixed `?production=` page) turns the dates off.
 Without Jack's own soundtrack (local only) Hamilton falls back to the YouTube uploads. `?sides=0` is the old
 fixed Understudy page (kept for a while as a way back). An explicit `?production=` is a fixed page for
