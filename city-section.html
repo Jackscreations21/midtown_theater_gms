@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City section viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  THE SECTION VIEWER (2026-12-22). Loads one city section file (docs/city-sections.md) and builds it with the building kit
+  (assets/city/segments.js) over the map (assets/city/city-map.json) drawn flat underneath. For the section helpers: look at
+  your section, walk it, check it. Not loaded by midtown.html.
+    /city-section.html?id=s01-theatre-district      assets/city/sections/<id>.json
+    /city-section.html?file=assets/city/sections/sample.json
+  More URL options: night=1, walk=1, place=<place id or name>, cam=x,y,z,tx,ty,tz, labels=0, lod=full|mid|far (force a level),
+  ui=0 (hide the panel, for pictures).
+  Console: window.CITY_SECTION — check(), stats(), measure(ms), view(pos, target), jump(i | id), night(v), walk(v), settle(),
+  force(level), section, map, pool.
+  Frames: the LOD ring and the walk camera take their time from the frame's dt (requestAnimationFrame), never setTimeout.
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1014; font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #e8e6e0; }
+  #ui { position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(14, 17, 22, 0.86); border: 1px solid #2a3038; border-radius: 8px; padding: 10px 12px; width: 300px; max-height: calc(100% - 40px); overflow: auto; }
+  #ui h1 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
+  #ui .sub { color: #9aa6b2; font-size: 12px; margin-bottom: 6px; }
+  #ui .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  #ui button { background: #222a33; color: #e8e6e0; border: 1px solid #3a4450; border-radius: 5px; padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+  #ui button.on { background: #3b5a7a; border-color: #6a8fb5; }
+  #places button { margin: 2px 2px 0 0; }
+  #stats { font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre; color: #b8c4d0; margin-top: 6px; }
+  #note { color: #8a96a2; font-size: 12px; margin-top: 6px; white-space: pre-wrap; }
+  .lab { font: 11px/1.15 system-ui, sans-serif; color: #fff; background: rgba(0, 0, 0, 0.6); padding: 1px 5px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+  .lab.th { background: rgba(120, 86, 10, 0.88); font-weight: 600; }
+  .lab.pl { background: rgba(30, 60, 100, 0.85); }
+  #busy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #cfd8e0; background: rgba(10, 12, 16, 0.55); z-index: 6; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="ui">
+  <h1 id="title">City section</h1>
+  <div class="sub" id="sub">loading…</div>
+  <div class="row"><button id="bOrbit" class="on">Orbit</button><button id="bWalk">Walk</button><button id="bNight">Night</button><button id="bLabels" class="on">Labels</button><button id="bLots">Lots</button><button id="bCheck">Check</button></div>
+  <div class="row"><button id="bTop">Whole section</button><button id="bSky">Skyline</button></div>
+  <div id="places"></div>
+  <div id="stats"></div>
+  <div id="note">Orbit: drag, right-drag pans, wheel zooms. Walk: WASD or arrows, drag to look, Shift runs.</div>
+</div>
+<div id="busy">Loading…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import * as KIT from './assets/city/segments.js';
+
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const G0 = 0.71;                        // the city's ground: Broadway's road surface (docs/city-sections.md, frames and units)
+const PAVE = 0.86;                      // pavement top (STREET.top)
+const LOD = { fullIn: 150, fullOut: 185, far: 650, cell: 80 };
+const THEATRE_H = { 'house-1': 19, 'theatre-2': 17, 'van-wezel': 24, 'carol-morsani': 30 };
+
+/* ---------------------------------------------------------------- renderer, sky, light */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer(); labels.setSize(innerWidth, innerHeight); Object.assign(labels.domElement.style, { position: 'absolute', top: '0', left: '0', pointerEvents: 'none' }); document.body.appendChild(labels.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 1.0, 9000);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
+const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0.5, 0.55, -0.62).normalize() }, sunC: { value: new THREE.Color() } };
+const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+  vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 bot; uniform vec3 sunC; uniform vec3 sun; varying vec3 vD;\nvoid main(){ float h = normalize(vD).y; vec3 c = h > 0.0 ? mix(hor, top, pow(clamp(h, 0.0, 1.0), 0.55)) : mix(hor, bot, clamp(-h * 6.0, 0.0, 1.0)); float s = max(dot(normalize(vD), sun), 0.0); c += sunC * (pow(s, 600.0) * 6.0 + pow(s, 12.0) * 0.25); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}' });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(8000, 32, 16), skyMat); sky.frustumCulled = false; scene.add(sky);
+const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyMat));
+const envGround = new THREE.Mesh(new THREE.CircleGeometry(90, 24), new THREE.MeshBasicMaterial({ color: 0x5a5852 })); envGround.rotation.x = -Math.PI / 2; envGround.position.y = -5; envScene.add(envGround);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x6a5e50, 0.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2e0, 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.5;
+Object.assign(sun.shadow.camera, { left: -220, right: 220, top: 220, bottom: -220, near: 10, far: 1800 }); scene.add(sun, sun.target);
+
+/* materials for the flat map and the stand-ins (the kit has its own three) */
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.92, ...o });
+const MAT = {
+  land: mat(0x6f6a5c), water: mat(0x2f5f7c, { roughness: 0.25, metalness: 0.1 }), road: mat(0x3b3c3f), pave: mat(0xb2ada3), block: mat(0xa8a398),
+  plaza: mat(0xc9c0ae), park: mat(0x4f7a3c), sand: mat(0xd8c9a0), parking: mat(0x2e2f31), track: mat(0x9a4a38), rail: mat(0x5a4a3a),
+  theatre: mat(0xd9a520, { roughness: 0.55, metalness: 0.25 }), front: mat(0x8f897e, { transparent: true, opacity: 0.85 }),
+  landmark: mat(0xc06a5a, { roughness: 0.6 }), garage: mat(0x9a9892), wall: mat(0x8a857c),
+  pole: mat(0x2c2e30, { metalness: 0.5, roughness: 0.5 }), lamp: new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd890, emissiveIntensity: 0 }),
+  trunk: mat(0x6b5440), crown: mat(0x3d6b2e), palm: mat(0x4f7d35), furn: mat(0x4a4d50),
+};
+for (const k of ['water', 'road', 'pave', 'block', 'plaza', 'park', 'sand', 'parking', 'track', 'rail']) { MAT[k].polygonOffset = true; }
+MAT.water.polygonOffsetFactor = -1; MAT.road.polygonOffsetFactor = -2; MAT.block.polygonOffsetFactor = -3;
+for (const k of ['plaza', 'park', 'sand', 'parking', 'track', 'rail', 'pave']) MAT[k].polygonOffsetFactor = -4;
+
+let night = false, envRT = null;
+function setSky() {
+  if (!night) { skyU.top.value.set(0x3f78c4); skyU.hor.value.set(0xc8dcec); skyU.bot.value.set(0x8a8a84); skyU.sunC.value.set(0xfff0d0); sun.intensity = 2.7; hemi.intensity = 0.85; renderer.toneMappingExposure = 1.05; scene.fog = new THREE.Fog(0xc4d6e6, 900, 6000); envGround.material.color.set(0x5a5852); MAT.lamp.emissiveIntensity = 0; }
+  else { skyU.top.value.set(0x03060e); skyU.hor.value.set(0x141b2c); skyU.bot.value.set(0x08080a); skyU.sunC.value.set(0x1a2438); sun.intensity = 0.3; hemi.intensity = 0.28; renderer.toneMappingExposure = 1.2; scene.fog = new THREE.Fog(0x0e1320, 600, 4500); envGround.material.color.set(0x2a2018); MAT.lamp.emissiveIntensity = 3; }
+  if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene, 0.02); scene.environment = envRT.texture;
+  KIT.setNight(night ? 1 : 0); $('bNight').classList.toggle('on', night);
+}
+
+/* ---------------------------------------------------------------- geometry helpers ([x, z] rings listed once) */
+const bboxOf = P => { let a = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, z] of P) { a[0] = Math.min(a[0], x); a[1] = Math.min(a[1], z); a[2] = Math.max(a[2], x); a[3] = Math.max(a[3], z); } return a; };
+const bbHit = (a, b, m = 0) => a[0] - m < b[2] && b[0] - m < a[2] && a[1] - m < b[3] && b[1] - m < a[3];
+function inside(p, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [x0, z0] = P[i], [x1, z1] = P[j]; if ((z0 > p[1]) !== (z1 > p[1]) && p[0] < x0 + (p[1] - z0) * (x1 - x0) / (z1 - z0)) c = !c; } return c; }
+function segDist(p, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz); }
+function centroid(P) { let a = 0, cx = 0, cz = 0; for (let i = 0; i < P.length; i++) { const [x0, z0] = P[i], [x1, z1] = P[(i + 1) % P.length], k = x0 * z1 - x1 * z0; a += k; cx += (x0 + x1) * k; cz += (z0 + z1) * k; } if (Math.abs(a) < 1e-9) return [P[0][0], P[0][1]]; return [cx / (3 * a), cz / (3 * a)]; }
+function segsCross(a, b, c, d) { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); const d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d); return d1 * d2 < 0 && d3 * d4 < 0; }
+function polysOverlap(A, B) {   // shared interior: edges crossing, or one inside the other (touching edges do not count)
+  if (!bbHit(bboxOf(A), bboxOf(B), -0.01)) return false;
+  for (let i = 0; i < A.length; i++) for (let j = 0; j < B.length; j++) if (segsCross(A[i], A[(i + 1) % A.length], B[j], B[(j + 1) % B.length])) return true;
+  const ca = centroid(A), cb = centroid(B); return (inside(ca, A) && inside(ca, B)) || (inside(cb, B) && inside(cb, A));
+}
+// a building's footprint exactly as the kit places it: local x 0..W along the front, z 0..D back, at `at`, turned by rot
+function rectOf(at, rot, W, D) { const c = Math.cos(rot), s = Math.sin(rot), P = (px, pz) => [at[0] + c * px + s * pz, at[1] - s * px + c * pz]; return [P(0, 0), P(W, 0), P(W, D), P(0, D)]; }
+const shapeOf = P => new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)));
+function flat(P, material, y, group) { const g = new THREE.ShapeGeometry(shapeOf(P)); const m = new THREE.Mesh(g, material); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; group.add(m); return m; }
+function prism(P, h, material, y, group) { const g = new THREE.ExtrudeGeometry(shapeOf(P), { depth: h, bevelEnabled: false }); const m = new THREE.Mesh(g, material); m.rotation.x = -Math.PI / 2; m.position.y = y; m.castShadow = m.receiveShadow = true; group.add(m); return m; }
+function ribbon(lines, y, material, group) {   // polylines with widths as one flat mesh (each segment a quad, extended half a width each end)
+  const pos = [], idx = [];
+  for (const { line, w } of lines) for (let i = 0; i + 1 < line.length; i++) {
+    const [ax, az] = line[i], [bx, bz] = line[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue;
+    const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * w / 2, nz = ux * w / 2, e = w / 2, b = pos.length / 3;
+    const A = [ax - ux * e, az - uz * e], B = [bx + ux * e, bz + uz * e];
+    pos.push(A[0] + nx, y, A[1] + nz, B[0] + nx, y, B[1] + nz, B[0] - nx, y, B[1] - nz, A[0] - nx, y, A[1] - nz);
+    idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, material); m.receiveShadow = true; group.add(m); return m;
+}
+
+/* ---------------------------------------------------------------- the map's roads and water (as tools/city-section.py reads them) */
+let MAP, INDEX, S, SEC, ROADS = [], OPEN = [], PONDS = [], ISLANDS = [], CREEKS = [], THEATRES = [];
+function gridRoads(M) {   // the downtown grid from its rule and exceptions (as tools/city-map.py's grid_roads)
+  const G = M.downtownGrid, B = M.existing.broadway.frame, out = [], xs = {}, zs = {};
+  for (let k = G.streetK[0]; k <= G.streetK[1]; k++) xs[k] = G.streetX0 + G.streetPitch * k;
+  for (let j = G.avenueJ[0]; j <= G.avenueJ[1]; j++) zs[j] = G.avenueZ0 + G.avenuePitch * j;
+  const zN = zs[G.avenueJ[0]], zS = zs[G.avenueJ[1]], sup = G.exceptions[0].streetsK, bx = B.O[0] - 11 * B.N[0], bz = B.O[1] - 11 * B.N[1];
+  for (const k in xs) { const x = xs[k];
+    if (sup.includes(+k)) { const u = (x - bx) / B.U[0], zb = bz + u * B.U[1]; out.push({ id: `street-${k}a`, class: 'street', width: G.streetWidth, line: [[x, zN], [x, zb]] }, { id: `street-${k}b`, class: 'street', width: G.streetWidth, line: [[x, zs[1]], [x, zS]] }); }
+    else out.push({ id: `street-${k}`, class: 'street', width: G.streetWidth, line: [[x, zN], [x, zS]] }); }
+  for (const j in zs) out.push({ id: `avenue-${j}`, class: 'avenue', width: G.avenueWidth, line: [[xs[G.streetK[0]], zs[j]], [xs[G.streetK[1]], zs[j]]] });
+  return out;
+}
+// a spatial hash of road segments, for "on a road" and "nearest road"
+const RH = new Map(), RHC = 200;
+function hashRoads() { for (const r of ROADS) for (let i = 0; i + 1 < r.line.length; i++) { const a = r.line[i], b = r.line[i + 1], h = r.width / 2 + 2, seg = { a, b, r };
+  for (let gx = Math.floor((Math.min(a[0], b[0]) - h) / RHC); gx <= Math.floor((Math.max(a[0], b[0]) + h) / RHC); gx++)
+    for (let gz = Math.floor((Math.min(a[1], b[1]) - h) / RHC); gz <= Math.floor((Math.max(a[1], b[1]) + h) / RHC); gz++) { const k = gx + ',' + gz; if (!RH.has(k)) RH.set(k, []); RH.get(k).push(seg); } } }
+function roadHit(p, margin = 0) { const segs = RH.get(Math.floor(p[0] / RHC) + ',' + Math.floor(p[1] / RHC)) || []; for (const s of segs) if (segDist(p, s.a, s.b) < s.r.width / 2 + margin) return s.r; return null; }
+function nearestRoad(p, reach) { let best = null; const r = Math.ceil(reach / RHC);
+  for (let gx = -r; gx <= r; gx++) for (let gz = -r; gz <= r; gz++) for (const s of RH.get((Math.floor(p[0] / RHC) + gx) + ',' + (Math.floor(p[1] / RHC) + gz)) || []) {
+    const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L = dx * dx + dz * dz, t = L ? Math.max(0, Math.min(1, ((p[0] - s.a[0]) * dx + (p[1] - s.a[1]) * dz) / L)) : 0, q = [s.a[0] + t * dx, s.a[1] + t * dz], d = Math.hypot(p[0] - q[0], p[1] - q[1]) - s.r.width / 2;
+    if (d < reach && (!best || d < best.d)) best = { d, q, r: s.r }; }
+  return best; }
+function wet(p) {
+  for (const w of PONDS) if (bbHit(w.bb, [p[0], p[1], p[0], p[1]]) && inside(p, w.poly)) return true;
+  for (const c of CREEKS) for (let i = 0; i + 1 < c.line.length; i++) if (segDist(p, c.line[i], c.line[i + 1]) < c.width / 2) return true;
+  if (!OPEN.some(w => bbHit(w.bb, [p[0], p[1], p[0], p[1]]) && inside(p, w.poly))) return false;
+  return !ISLANDS.some(i => bbHit(i.bb, [p[0], p[1], p[0], p[1]]) && inside(p, i.poly));
+}
+
+/* ---------------------------------------------------------------- the world */
+const world = new THREE.Group(); scene.add(world);
+const labelRoot = new THREE.Group(); scene.add(labelRoot);
+const lotLines = new THREE.Group(); lotLines.visible = false; scene.add(lotLines);
+function label(text, x, y, z, cls = '') { const d = document.createElement('div'); d.className = 'lab ' + cls; d.textContent = text; const o = new CSS2DObject(d); o.position.set(x, y, z); labelRoot.add(o); return o; }
+let pool = null, cells = [], BUILT = [], RULED = [], forceLevel = Q.get('lod') || null, area = null;
+
+function drawMap() {
+  const [x0, z0, x1, z1] = area, near = o => bbHit(bboxOf(o.poly), area, 0);
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 4000, z1 - z0 + 4000), MAT.land); land.rotation.x = -Math.PI / 2; land.position.set((x0 + x1) / 2, G0 - 0.12, (z0 + z1) / 2); land.receiveShadow = true; world.add(land);
+  for (const w of MAP.water) { if (w.poly) { flat(w.poly, MAT.water, G0 - 0.08, world); } }
+  for (const i of MAP.islands) flat(i.poly, MAT.land, G0 - 0.06, world);
+  ribbon(MAP.water.filter(w => w.kind === 'creek').map(c => ({ line: c.line, w: c.width })), G0 - 0.05, MAT.water, world);
+  ribbon(ROADS.map(r => ({ line: r.line, w: r.width })), G0, MAT.road, world);
+  for (const b of MAP.blocks) if (near(b)) flat(b.poly, MAT.block, PAVE, world);
+  // the outline of the section's districts
+  const pts = []; for (const id of SEC.districts || []) { const d = MAP.districts.find(x => x.id === id); if (!d) continue; for (let i = 0; i < d.poly.length; i++) { const a = d.poly[i], b = d.poly[(i + 1) % d.poly.length]; pts.push(a[0], PAVE + 0.3, a[1], b[0], PAVE + 0.3, b[1]); } }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); world.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xffd35a })));
+  // the game's own buildings: the four theatres as gold boxes, the street's other fronts as grey prisms
+  for (const t of MAP.existing.theatres) {
+    const parts = t.houses && t.houses.length ? t.houses : [t];
+    for (const h of parts) { prism(h.poly, THEATRE_H[h.id] || 20, MAT.theatre, G0, world); const c = centroid(h.poly); label(h.name, c[0], (THEATRE_H[h.id] || 20) + 4, c[1], 'th'); }
+  }
+  for (const f of MAP.existing.fronts) prism(f.poly, Math.max(3, f.top - G0), MAT.front, G0, world);
+}
+const GROUND_MAT = { plaza: 'plaza', pavement: 'pave', park: 'park', lawn: 'park', field: 'park', parking: 'parking', sand: 'sand', water: 'water', pool: 'water', track: 'track', 'road-override': 'road', rail: 'rail' };
+function drawExtras() {
+  for (const g of S.ground || []) if (g.poly) flat(g.poly, MAT[GROUND_MAT[g.kind] || 'plaza'], PAVE + 0.02, world);
+  for (const k of S.parking || []) {
+    if (k.poly && k.kind === 'garage') { prism(k.poly, Math.max(1, k.levels || 3) * 3, MAT.garage, G0, world); const c = centroid(k.poly); label('garage ' + (k.spaces || ''), c[0], (k.levels || 3) * 3 + 3, c[1]); }
+    else if (k.poly) flat(k.poly, MAT.parking, PAVE + 0.025, world);
+  }
+  for (const c of S.collision || []) {
+    if (c.poly) prism(c.poly, c.top || c.height || 1, MAT.wall, PAVE, world);
+    else if (c.line) for (let i = 0; i + 1 < c.line.length; i++) { const [ax, az] = c.line[i], [bx, bz] = c.line[i + 1], L = Math.hypot(bx - ax, bz - az), h = c.height || 0.8;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(L, h, 0.3), MAT.wall); m.position.set((ax + bx) / 2, PAVE + h / 2, (az + bz) / 2); m.rotation.y = -Math.atan2(bz - az, bx - ax); m.castShadow = true; world.add(m); }
+  }
+  for (const l of S.landmarks || []) { if (!l.footprint) continue; prism(l.footprint, l.height || 6, MAT.landmark, PAVE, world); const c = centroid(l.footprint); label(l.name || l.id, c[0], (l.height || 6) + 4, c[1]); }
+  // furniture and planting as simple instanced stand-ins
+  const F = S.furniture || [], P = S.planting || [], lights = F.filter(f => f.kind === 'streetlight'), other = F.filter(f => f.kind !== 'streetlight');
+  const inst = (geo, material, list, fn) => { if (!list.length) return; const m = new THREE.InstancedMesh(geo, material, list.length), o = new THREE.Object3D(); list.forEach((it, i) => { fn(it, o); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = true; world.add(m); };
+  inst(new THREE.CylinderGeometry(0.09, 0.13, 7, 6), MAT.pole, lights, (f, o) => { o.position.set(f.at[0], PAVE + 3.5, f.at[1]); o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); });
+  inst(new THREE.BoxGeometry(0.5, 0.25, 1.2), MAT.lamp, lights, (f, o) => { o.position.set(f.at[0], PAVE + 7, f.at[1]); o.rotation.set(0, f.rot || 0, 0); });
+  inst(new THREE.BoxGeometry(0.8, 1.2, 0.8), MAT.furn, other, (f, o) => { o.position.set(f.at[0], PAVE + 0.6, f.at[1]); o.rotation.set(0, f.rot || 0, 0); o.scale.set(1, f.kind === 'traffic-light' ? 4 : 1, 1); });
+  const palms = P.filter(p => /palm/.test(p.kind)), trees = P.filter(p => !/palm/.test(p.kind) && !/hedge|shrub|grass|flowerbed/.test(p.kind)), low = P.filter(p => /hedge|shrub|grass|flowerbed/.test(p.kind));
+  inst(new THREE.CylinderGeometry(0.22, 0.3, 1, 6), MAT.trunk, palms, (p, o) => { const s = p.scale || 1; o.position.set(p.at[0], PAVE + 5 * s, p.at[1]); o.scale.set(s, 10 * s, s); });
+  inst(new THREE.SphereGeometry(2.6, 8, 5), MAT.palm, palms, (p, o) => { const s = p.scale || 1; o.position.set(p.at[0], PAVE + 10 * s, p.at[1]); o.scale.set(s, 0.45 * s, s); });
+  inst(new THREE.CylinderGeometry(0.2, 0.28, 1, 6), MAT.trunk, trees, (p, o) => { const s = p.scale || 1; o.position.set(p.at[0], PAVE + 1.5 * s, p.at[1]); o.scale.set(s, 3 * s, s); });
+  inst(new THREE.SphereGeometry(2.4, 8, 6), MAT.crown, trees, (p, o) => { const s = p.scale || 1; o.position.set(p.at[0], PAVE + 4.6 * s, p.at[1]); o.scale.set(s, s, s); });
+  inst(new THREE.SphereGeometry(0.8, 6, 4), MAT.crown, low, (p, o) => { const s = p.scale || 1; o.position.set(p.at[0], PAVE + 0.4, p.at[1]); o.scale.set(s, 0.7 * s, s); });
+}
+
+/* ---------------------------------------------------------------- RULES: the engine's lots, laid out (docs/city-sections.md, RULES)
+   A jittered grid at the rule's pitch over its districts (or poly); each house faces its nearest road (faceRoad) and is kept
+   back from it (setback); never on water or a road, never on a listed lot (hand-placed lots win), never on another house. */
+function expandRules() {
+  const out = [], listed = (S.lots || []).filter(l => l.poly).map(l => ({ P: l.poly, bb: bboxOf(l.poly) })), placed = new Map(), PC = 60;
+  const clash = R4 => { const bb = bboxOf(R4); for (const l of listed) if (bbHit(bb, l.bb) && polysOverlap(R4, l.P)) return true;
+    for (let gx = Math.floor(bb[0] / PC) - 1; gx <= Math.floor(bb[2] / PC) + 1; gx++) for (let gz = Math.floor(bb[1] / PC) - 1; gz <= Math.floor(bb[3] / PC) + 1; gz++) for (const o of placed.get(gx + ',' + gz) || []) if (bbHit(bb, o.bb) && polysOverlap(R4, o.R4)) return true; return false; };
+  for (const r of S.rules || []) {
+    const polys = r.poly ? [r.poly] : (r.districts || []).map(id => (MAP.districts.find(d => d.id === id) || {}).poly).filter(Boolean);
+    const R = KIT.rng(r.seed | 0), pitch = Math.max(12, r.pitch || 30), setback = r.setback ?? 6, mix = r.mix || [], tot = mix.reduce((a, m) => a + (m.weight ?? 1), 0);
+    let n = 0;
+    for (const P of polys) { const [px0, pz0, px1, pz1] = bboxOf(P);
+      for (let gx = px0 + pitch / 2; gx < px1; gx += pitch) for (let gz = pz0 + pitch / 2; gz < pz1; gz += pitch) {
+        const p = [gx + (R() - 0.5) * pitch * 0.3, gz + (R() - 0.5) * pitch * 0.3], pick = R() * tot; n++;
+        if (!inside(p, P) || wet(p)) continue;
+        let acc = 0, m = mix[mix.length - 1]; for (const mm of mix) { acc += mm.weight ?? 1; if (pick < acc) { m = mm; break; } }
+        const spec = { ...m.spec, seed: (r.seed | 0) * 7919 + n, lettering: m.spec.lettering ?? false };
+        if (Array.isArray(spec.storeys)) spec.storeys = spec.storeys[0] + Math.floor(R() * (spec.storeys[1] - spec.storeys[0] + 1));
+        let plan; try { plan = KIT.planBuilding(spec); } catch (e) { continue; }
+        const [W, D] = plan.footprint, nr = r.faceRoad !== false ? nearestRoad(p, pitch * 2.5) : null;
+        let rot = 0, at;
+        if (nr && nr.d > 0) { const dx = nr.q[0] - p[0], dz = nr.q[1] - p[1], L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L; rot = Math.atan2(-ux, -uz);
+          const fc = [nr.q[0] - ux * (nr.r.width / 2 + setback), nr.q[1] - uz * (nr.r.width / 2 + setback)], c = Math.cos(rot), s = Math.sin(rot); at = [fc[0] - c * W / 2, fc[1] + s * W / 2]; }
+        else at = [p[0] - W / 2, p[1] - D / 2];
+        const R4 = rectOf(at, rot, W, D), c = centroid(R4);
+        if (!inside(c, P) || R4.some(q => roadHit(q, 0.5) || wet(q)) || roadHit(c, 0.5) || clash(R4)) continue;
+        const bb = bboxOf(R4), k = Math.floor(c[0] / PC) + ',' + Math.floor(c[1] / PC); if (!placed.has(k)) placed.set(k, []); placed.get(k).push({ R4, bb });
+        out.push({ rule: r.id, plan, at, rot, R4, spec });
+      } }
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------- the buildings: one shared pool, a level-of-detail ring by cell */
+function buildSection() {
+  pool = KIT.pool(); world.add(pool.group);
+  const items = [], errors = [];
+  for (const l of S.lots || []) {
+    if (!l.building) continue;
+    try { const b = l.building, plan = KIT.planBuilding(b.spec), [W, D] = plan.footprint, rot = b.rot || 0; items.push({ lot: l, plan, at: b.at, rot, R4: rectOf(b.at, rot, W, D) }); }
+    catch (e) { errors.push(l.id + ': ' + e.message); }
+  }
+  BUILT = items; RULED = expandRules();
+  const byCell = new Map();
+  for (const it of [...items, ...RULED]) { const c = centroid(it.R4), k = Math.floor(c[0] / LOD.cell) + ',' + Math.floor(c[1] / LOD.cell); if (!byCell.has(k)) byCell.set(k, []); byCell.get(k).push(it); }
+  for (const [k, list] of byCell) {
+    const B = KIT.batch(); for (const it of list) B.add(it.plan, it.at[0], it.at[1], it.rot);
+    const mid = B.buildBoxes(false), far = B.buildBoxes(true); mid.position.y = far.position.y = G0; far.visible = false; world.add(mid, far);
+    const bb = bboxOf(list.flatMap(it => it.R4));
+    cells.push({ k, list, mid, far, full: null, bb });
+  }
+  for (const it of items) { const pts = it.lot.poly; const arr = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; arr.push(a[0], PAVE + 0.15, a[1], b[0], PAVE + 0.15, b[1]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); lotLines.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x40e0ff }))); }
+  return errors;
+}
+function cellDist(c, p) { const dx = Math.max(c.bb[0] - p.x, 0, p.x - c.bb[2]), dz = Math.max(c.bb[1] - p.z, 0, p.z - c.bb[3]); return Math.hypot(dx, dz, Math.max(0, p.y - 60) * 0.6); }
+function updateCells(budget = 2) {
+  let built = 0; const cam = camera.position;
+  const order = cells.map(c => [c, cellDist(c, cam)]).sort((a, b) => a[1] - b[1]);
+  for (const [c, d] of order) {
+    const wantFull = forceLevel ? forceLevel === 'full' : d < LOD.fullIn, dropFull = forceLevel ? forceLevel !== 'full' : d > LOD.fullOut;
+    if (wantFull && !c.full && built < budget) { c.full = c.list.map(it => pool.add(it.plan, it.at[0], it.at[1], it.rot, G0)); built++; }
+    if (c.full && dropFull) { for (const h of c.full) pool.remove(h); c.full = null; }
+    const farL = forceLevel ? forceLevel === 'far' : d >= LOD.far; c.mid.visible = !c.full && !farL; c.far.visible = !c.full && farL;
+  }
+  if (pool) pool.flush();
+  return built;
+}
+
+/* ---------------------------------------------------------------- the check: the page's own sanity rows */
+function check() {
+  const rows = [], row = (name, ok, detail = '') => rows.push({ name, ok: !!ok, detail });
+  const lots = (S.lots || []).filter(l => l.building);
+  row('every building lot built', BUILT.length === lots.length, `${BUILT.length} / ${lots.length}`);
+  const ov = [], R = BUILT.map(it => ({ id: it.lot.id, R4: it.R4, bb: bboxOf(it.R4) })).sort((a, b) => a.bb[0] - b.bb[0]);
+  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length && R[j].bb[0] < R[i].bb[2]; j++) if (bbHit(R[i].bb, R[j].bb, -0.05) && polysOverlap(R[i].R4, R[j].R4)) ov.push(R[i].id + '/' + R[j].id);
+  row("no footprint overlaps another's", !ov.length, ov.slice(0, 6).join(', '));
+  const onRoad = [], onWater = [], onTh = [], outLot = [];
+  const TH = THEATRES;
+  for (const it of BUILT) { const c = centroid(it.R4), probe = [c, ...it.R4.map(q => [(q[0] * 3 + c[0]) / 4, (q[1] * 3 + c[1]) / 4])];
+    if (probe.some(q => roadHit(q, -0.5))) onRoad.push(it.lot.id);
+    if (probe.some(q => wet(q))) onWater.push(it.lot.id);
+    if (TH.some(T => polysOverlap(it.R4, T))) onTh.push(it.lot.id);
+    if (it.R4.some(q => !inside(q, it.lot.poly) && Math.min(...it.lot.poly.map((a, i) => segDist(q, a, it.lot.poly[(i + 1) % it.lot.poly.length]))) > 0.3)) outLot.push(it.lot.id); }
+  row('none on a road', !onRoad.length, onRoad.slice(0, 6).join(', '));
+  row('none on water', !onWater.length, onWater.slice(0, 6).join(', '));
+  row("none on a theatre or the street's fronts", !onTh.length, onTh.slice(0, 6).join(', '));
+  row('each footprint inside its lot', !outLot.length, outLot.slice(0, 6).join(', '));
+  const rr = RULED.filter(it => it.R4.some(q => roadHit(q, 0) || wet(q)));
+  row('rule lots off roads and water', !rr.length, `${RULED.length} laid out by rules`);
+  const pass = rows.every(r => r.ok); console.table(rows); return { pass, rows };
+}
+
+/* ---------------------------------------------------------------- cameras: orbit, and walk height (time from the frame's dt) */
+let walking = false; const keys = new Set(), look = { yaw: 0, pitch: 0, drag: null };
+function setWalk(v, at) {
+  walking = !!v; controls.enabled = !walking; $('bWalk').classList.toggle('on', walking); $('bOrbit').classList.toggle('on', !walking);
+  if (walking) { const p = at || [controls.target.x, controls.target.z]; camera.position.set(p[0], PAVE + 1.7, p[1]); const d = new THREE.Vector3(); camera.getWorldDirection(d); look.yaw = Math.atan2(-d.x, -d.z); look.pitch = 0; applyLook(); }
+  else { const d = new THREE.Vector3(); camera.getWorldDirection(d); controls.target.copy(camera.position).addScaledVector(d, 60); controls.target.y = 5; camera.position.y = Math.max(camera.position.y, 30); controls.update(); }
+}
+function applyLook() { camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ'); }
+addEventListener('keydown', e => keys.add(e.code)); addEventListener('keyup', e => keys.delete(e.code));
+renderer.domElement.addEventListener('pointerdown', e => { if (walking) look.drag = [e.clientX, e.clientY]; });
+addEventListener('pointerup', () => { look.drag = null; });
+addEventListener('pointermove', e => { if (!walking || !look.drag) return; look.yaw -= (e.clientX - look.drag[0]) * 0.004; look.pitch = Math.max(-1.2, Math.min(1.2, look.pitch - (e.clientY - look.drag[1]) * 0.004)); look.drag = [e.clientX, e.clientY]; applyLook(); });
+function walkStep(dt) {
+  if (!walking) return; const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 24 : 6) * dt, f = [-Math.sin(look.yaw), -Math.cos(look.yaw)], r = [-f[1], f[0]];
+  let mx = 0, mz = 0; if (keys.has('KeyW') || keys.has('ArrowUp')) { mx += f[0]; mz += f[1]; } if (keys.has('KeyS') || keys.has('ArrowDown')) { mx -= f[0]; mz -= f[1]; }
+  if (keys.has('KeyD') || keys.has('ArrowRight')) { mx -= r[0]; mz -= r[1]; } if (keys.has('KeyA') || keys.has('ArrowLeft')) { mx += r[0]; mz += r[1]; }
+  camera.position.x += mx * sp; camera.position.z += mz * sp;
+}
+function view(pos, tgt) { if (walking) setWalk(false); camera.position.set(...pos); controls.target.set(...tgt); controls.update(); }
+// a place's facing uses the kit's convention for rot: it looks along (-sin f, -cos f)
+function jump(which) {
+  const pl = typeof which === 'number' ? (S.places || [])[which] : (S.places || []).find(p => p.id === which || p.name === which); if (!pl) return null;
+  const f = pl.facing || 0, d = [-Math.sin(f), -Math.cos(f)];
+  if (walking) { camera.position.set(pl.at[0], PAVE + 1.7, pl.at[1]); look.yaw = Math.atan2(-d[0], -d[1]); look.pitch = 0.08; applyLook(); }
+  else view([pl.at[0] - d[0] * 70, 45, pl.at[1] - d[1] * 70], [pl.at[0] + d[0] * 20, 6, pl.at[1] + d[1] * 20]);
+  return pl.name;
+}
+function overview() { const [x0, z0, x1, z1] = area, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = Math.max(x1 - x0, z1 - z0); view([cx, r * 0.75, cz + r * 0.55], [cx, 0, cz]); }
+function skyline() { const [x0, z0, x1, z1] = area, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; view([cx + 120, 70, z1 + 600], [cx, 40, cz]); }
+
+/* ---------------------------------------------------------------- the loop and the readout (frames counted, not assumed) */
+const FR = { n: 0 }; let frames = 0, tWin = performance.now(), fps = 0, last = performance.now();
+function loop() {
+  requestAnimationFrame(loop); FR.n++;
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (walking) walkStep(dt); else controls.update();
+  if (cells.length) updateCells();
+  const t = walking ? camera.position : controls.target;
+  sun.target.position.set(t.x, 0, t.z); sun.position.copy(sun.target.position).addScaledVector(skyU.sun.value, 900); sky.position.copy(camera.position);
+  renderer.render(scene, camera); if (labelRoot.visible) labels.render(scene, camera);
+  frames++; if (now - tWin > 1000) { fps = frames * 1000 / (now - tWin); frames = 0; tWin = now; readout(); }
+}
+function stats() {
+  const ps = pool ? pool.stats() : {}, i = renderer.info.render;
+  return { buildings: BUILT.length, ruleBuildings: RULED.length, fullBuildings: ps.buildings || 0, instances: ps.instances || 0, pieces: ps.pieces || 0, poolMB: ps.MB || 0,
+    triangles: i.triangles, drawCalls: i.calls, fps: +fps.toFixed(1), frameMs: fps ? +(1000 / fps).toFixed(1) : null, cells: cells.length, fullCells: cells.filter(c => c.full).length };
+}
+function readout() { const s = stats(); $('stats').textContent =
+  `buildings  ${s.buildings}${s.ruleBuildings ? ' + ' + s.ruleBuildings + ' by rules' : ''}\nfull now   ${s.fullBuildings} (${s.fullCells}/${s.cells} cells)\nkit inst.  ${s.instances.toLocaleString()} of ${s.pieces} pieces\npool       ${s.poolMB} MB\ntriangles  ${s.triangles.toLocaleString()}\ndraw calls ${s.drawCalls}\nframe      ${s.frameMs ?? '-'} ms  (${s.fps} fps, counted)`; }
+const measure = (ms = 3000) => new Promise(res => { const f0 = FR.n, t0 = performance.now(); const tick = () => { if (performance.now() - t0 < ms) return requestAnimationFrame(tick); const s = (performance.now() - t0) / 1000, n = FR.n - f0, i = renderer.info.render; res({ frames: n, seconds: +s.toFixed(2), fps: +(n / s).toFixed(1), frameMs: +(1000 * s / n).toFixed(2), triangles: i.triangles, calls: i.calls, ...(pool ? { pool: pool.stats() } : {}) }); }; requestAnimationFrame(tick); });
+
+/* ---------------------------------------------------------------- UI */
+$('bOrbit').onclick = () => setWalk(false); $('bWalk').onclick = () => setWalk(true);
+$('bNight').onclick = () => { night = !night; setSky(); };
+$('bLabels').onclick = () => { labelRoot.visible = !labelRoot.visible; labels.domElement.style.display = labelRoot.visible ? '' : 'none'; $('bLabels').classList.toggle('on', labelRoot.visible); };
+$('bLots').onclick = () => { lotLines.visible = !lotLines.visible; $('bLots').classList.toggle('on', lotLines.visible); };
+$('bCheck').onclick = () => { const r = check(); $('note').textContent = r.rows.map(x => (x.ok ? 'PASS ' : 'FAIL ') + x.name + (x.detail ? ' — ' + x.detail : '')).join('\n'); };
+$('bTop').onclick = () => overview(); $('bSky').onclick = () => skyline();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight); });
+
+async function start() {
+  const getJ = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); };
+  const id = Q.get('id'), file = Q.get('file') || (id ? `assets/city/sections/${id}.json` : 'assets/city/sections/sample.json');
+  [MAP, INDEX, S] = await Promise.all([getJ('assets/city/city-map.json'), getJ('assets/city/sections/index.json').catch(() => null), getJ(file)]);
+  SEC = (INDEX && INDEX.sections.find(s => s.id === S.id)) || { districts: S.districts || [], bbox: null };
+  ROADS = [...MAP.roads, ...gridRoads(MAP)]; hashRoads();
+  OPEN = MAP.water.filter(w => ['gulf', 'bay', 'river'].includes(w.kind)).map(w => ({ ...w, bb: bboxOf(w.poly) }));
+  PONDS = MAP.water.filter(w => ['lake', 'pond'].includes(w.kind)).map(w => ({ ...w, bb: bboxOf(w.poly) }));
+  CREEKS = MAP.water.filter(w => w.kind === 'creek'); ISLANDS = MAP.islands.map(i => ({ ...i, bb: bboxOf(i.poly) }));
+  const B = MAP.existing.broadway, corridor = [B.northLine[0], B.northLine[1], B.southLine[1], B.southLine[0]];
+  THEATRES = [...MAP.existing.theatres.map(t => t.poly), ...MAP.existing.fronts.map(f => f.poly), corridor];
+  const allPts = [...(S.lots || []).flatMap(l => l.poly || []), ...(S.landmarks || []).flatMap(l => l.footprint || [])];
+  area = SEC.bbox ? [...SEC.bbox] : allPts.length ? bboxOf(allPts) : [-500, -500, 500, 500];
+  if (allPts.length) { const b = bboxOf(allPts); area = [Math.min(area[0], b[0]), Math.min(area[1], b[1]), Math.max(area[2], b[2]), Math.max(area[3], b[3])]; }
+  area = [area[0] - 300, area[1] - 300, area[2] + 300, area[3] + 300];
+  $('title').textContent = S.name || S.id; $('sub').textContent = `${S.id} · ${(S.lots || []).length} lots · ${S.status || ''}${S.sample ? ' · sample' : ''}`;
+  KIT.materials(); night = Q.get('night') === '1'; setSky();
+  drawMap(); drawExtras();
+  const errors = buildSection(); if (errors.length) { console.warn('lots that did not build', errors); $('note').textContent = errors.length + ' lots did not build: ' + errors.slice(0, 4).join('; '); }
+  (S.places || []).forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.name; b.onclick = () => jump(i); $('places').appendChild(b); label(p.name, p.at[0], 12, p.at[1], 'pl'); });
+  if (Q.get('labels') === '0') $('bLabels').onclick();
+  if (Q.get('ui') === '0') $('ui').style.display = 'none';
+  overview();
+  if (Q.get('place')) jump(isNaN(+Q.get('place')) ? Q.get('place') : +Q.get('place'));
+  if (Q.get('walk') === '1') setWalk(true);
+  if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); view(c.slice(0, 3), c.slice(3, 6)); }
+  $('busy').style.display = 'none';
+}
+loop();
+const ready = start().catch(e => { $('busy').textContent = 'Could not load: ' + e.message; console.error(e); throw e; });
+
+window.CITY_SECTION = {
+  KIT, THREE, scene, camera, controls, renderer, frames: FR, LOD, ready,
+  get section() { return S; }, get map() { return MAP; }, get pool() { return pool; }, get built() { return BUILT; }, get ruled() { return RULED; },
+  check, stats, measure, view, jump, overview, skyline,
+  night: v => { night = !!v; setSky(); }, walk: (v, at) => setWalk(v, at), look: (yaw, pitch = 0) => { look.yaw = yaw; look.pitch = pitch; applyLook(); },
+  labels: v => { if (labelRoot.visible !== !!v) $('bLabels').onclick(); }, ui: v => { $('ui').style.display = v ? '' : 'none'; },
+  force: f => { forceLevel = f || null; }, settle: () => { let k = 0; while (updateCells(99) && k < 60) k++; return cells.filter(c => c.full).length; },
+};
+</script>
+</body>
+</html>

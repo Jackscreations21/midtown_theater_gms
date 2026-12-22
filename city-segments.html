@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City building segments — the kit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1014; font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #e8e6e0; }
+  #ui { position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(14, 17, 22, 0.86); border: 1px solid #2a3038; border-radius: 8px; padding: 10px 12px; width: 300px; }
+  #ui h1 { font-size: 14px; margin: 0 0 6px; font-weight: 600; letter-spacing: 0.02em; }
+  #ui .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  #ui button, #ui select { background: #222a33; color: #e8e6e0; border: 1px solid #3a4450; border-radius: 5px; padding: 5px 8px; font: inherit; cursor: pointer; }
+  #ui button.on { background: #3b5a7a; border-color: #6a8fb5; }
+  #ui select { flex: 1; min-width: 0; }
+  #stats { font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre; color: #b8c4d0; margin-top: 6px; }
+  #note { color: #8a96a2; font-size: 12px; margin-top: 4px; }
+  .lab { font: 10px/1.15 ui-monospace, Consolas, monospace; color: #fff; background: rgba(0, 0, 0, 0.62); padding: 1px 4px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+  .lab.style { font: 600 13px/1.2 system-ui, sans-serif; background: rgba(30, 50, 80, 0.85); }
+  #busy { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 16px; color: #cfd8e0; background: rgba(10, 12, 16, 0.55); z-index: 6; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="ui">
+  <h1>City building segments</h1>
+  <div class="row"><button id="bCat">Catalogue</button><button id="bStreet">Streets</button><button id="bDist">1 km district</button></div>
+  <div class="row"><select id="street"></select></div>
+  <div class="row"><button id="bNight">Night</button><button id="bSeed">New seed</button><button id="bCheck">Check</button><button id="bLabels" class="on">Labels</button></div>
+  <div id="stats"></div>
+  <div id="note">Drag to orbit, right-drag to pan, wheel to zoom. A design preview: not in the game yet.</div>
+</div>
+<div id="busy">Building…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import * as KIT from './assets/city/segments.js';
+
+const $ = id => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer(); labels.setSize(innerWidth, innerHeight); Object.assign(labels.domElement.style, { position: 'absolute', top: '0', left: '0', pointerEvents: 'none' }); document.body.appendChild(labels.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 6000);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
+
+/* the sky: a gradient dome for the background and, through PMREM, the reflections */
+const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0.45, 0.55, -0.55).normalize() }, sunC: { value: new THREE.Color() } };
+const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+  vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 bot; uniform vec3 sunC; uniform vec3 sun; varying vec3 vD;\nvoid main(){ float h = normalize(vD).y; vec3 c = h > 0.0 ? mix(hor, top, pow(clamp(h, 0.0, 1.0), 0.55)) : mix(hor, bot, clamp(-h * 6.0, 0.0, 1.0)); float s = max(dot(normalize(vD), sun), 0.0); c += sunC * (pow(s, 600.0) * 6.0 + pow(s, 12.0) * 0.25); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}' });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 16), skyMat); sky.frustumCulled = false; scene.add(sky);
+const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyMat));
+const envGround = new THREE.Mesh(new THREE.CircleGeometry(90, 24), new THREE.MeshBasicMaterial({ color: 0x5a5852 })); envGround.rotation.x = -Math.PI / 2; envGround.position.y = -5; envScene.add(envGround);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x6a5e50, 0.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2e0, 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.5;
+Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 10, far: 1400 }); scene.add(sun, sun.target);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: 0x55575a, roughness: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.03; ground.receiveShadow = true; scene.add(ground);
+let night = false, envRT = null;
+function setSky() {
+  if (!night) { skyU.top.value.set(0x3f78c4); skyU.hor.value.set(0xc8dcec); skyU.bot.value.set(0x8a8a84); skyU.sunC.value.set(0xfff0d0); sun.intensity = 2.7; sun.color.set(0xfff0dc); hemi.intensity = 0.85; renderer.toneMappingExposure = 1.05; scene.fog = new THREE.Fog(0xc4d6e6, 700, 4200); envGround.material.color.set(0x5a5852); }
+  else { skyU.top.value.set(0x03060e); skyU.hor.value.set(0x141b2c); skyU.bot.value.set(0x08080a); skyU.sunC.value.set(0x1a2438); sun.intensity = 0.35; sun.color.set(0x9ab0e0); hemi.intensity = 0.3; renderer.toneMappingExposure = 1.2; scene.fog = new THREE.Fog(0x0e1320, 500, 3400); envGround.material.color.set(0x2a2018); }
+  if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene, 0.02); scene.environment = envRT.texture;
+  KIT.setNight(night ? 1 : 0); $('bNight').classList.toggle('on', night); ground.material.color.set(night ? 0x1c1d20 : 0x55575a); pavMat.color.set(night ? 0x3a3936 : 0xb4b0a8);
+}
+const world = new THREE.Group(); scene.add(world);
+const labelRoot = new THREE.Group(); scene.add(labelRoot);
+const pavMat = new THREE.MeshStandardMaterial({ color: 0xb4b0a8, roughness: 0.9 });
+let mode = 'catalogue', seed = 1, labelsOn = true, chunks = [], pool = null, force = null;
+const busy = on => { $('busy').style.display = on ? 'flex' : 'none'; };
+function clearWorld() { if (pool) { world.remove(pool.group); pool.dispose(); pool = null; } KIT.dispose(world); for (const c of [...world.children]) world.remove(c); for (const l of [...labelRoot.children]) { labelRoot.remove(l); l.element.remove(); } chunks = []; }
+function label(text, x, y, z, cls = '') { const d = document.createElement('div'); d.className = 'lab ' + cls; d.textContent = text; const o = new CSS2DObject(d); o.position.set(x, y, z); labelRoot.add(o); return o; }
+function pavement(x0, x1, z0, z1, h = 0.15) { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, z1 - z0), pavMat); m.position.set((x0 + x1) / 2, h / 2 - 0.02, (z0 + z1) / 2); m.receiveShadow = true; world.add(m); }
+const palOf = p => ({ wall: KIT.lin(p.wall), trim: KIT.lin(p.trim), accent: KIT.lin(p.accent), glass: KIT.lin(p.glass) });
+
+/* ---------------------------------------------------------------- THE CATALOGUE: every piece, labelled, one row of rows per style */
+function buildCatalogue() {
+  clearWorld(); const B = KIT.batch(), cat = KIT.catalogue(); let z = 0;
+  const groups = new Map(); for (const c of cat) { const k = c.style; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+  for (const [style, list] of groups) {
+    const S = KIT.STYLES[style], p = (S ? S.palettes[0] : null) || { wall: 0xe8e0d0, trim: 0xf4f0e8, accent: 0x3a5a6a, glass: 0x34444c }, pal = palOf(p);
+    label(S ? S.name : style, -16, 4, z + 3, 'style');
+    let x = 0, rowD = 0;
+    for (const c of list) {
+      const s = KIT.segment(c.id), r = s.row;
+      const wide = r === 'whole' ? s.bays[0] * 6 : r === 'crown' ? 20 : r === 'sign' ? Math.max(6, s.bays[0] * 6) : r === 'roof' ? Math.max(4, (s.size || [4])[0] + 1) : r.startsWith('corner') ? 7.5 : 6;
+      const deep = r === 'whole' ? s.bays[1] * 6 : r === 'crown' ? 20 : r.startsWith('corner') ? 7 : r === 'roof' ? (s.size || [4, 4])[1] + 1 : 5;
+      if (x + wide > 270) { x = 0; z += rowD + 16; rowD = 0; }
+      const ox = x + (r === 'roof' || r === 'crown' ? wide / 2 : 0), oz = z + (r.startsWith('corner') ? 6 : r === 'roof' || r === 'crown' ? deep / 2 : 0);
+      const param = s.param ? (r === 'crown' ? [18, 18] : r === 'fill' ? (c.id.includes('roof') ? [6, 6] : [6, 4]) : []) : undefined;
+      const turn = r === 'whole' || r === 'roof' || r === 'crown';   // whole pieces front on -z: turn them to face the camera (+z) like the bays
+      B.add({ placements: [{ id: c.id, o: [0, 0, 0], a: [1, 0], du: 0, pal, seed: 7, param }], boxes: [], footprint: [6, 6], height: 5 }, turn ? (r === 'whole' ? ox + wide : ox) : ox, turn ? (r === 'whole' ? oz + deep : oz) : oz, turn ? Math.PI : 0);
+      label(c.id.replace(style + '/', ''), x + wide / 2, (s.h || 4) + 1.4, oz - 1, ''); x += wide + 3; rowD = Math.max(rowD, deep);
+    }
+    z += rowD + 24;
+  }
+  world.add(B.buildFull());
+  pavement(-24, 280, -12, z + 8, 0.03);
+  camera.position.set(135, 160, z + 120); controls.target.set(135, 0, z * 0.6); controls.update();
+  return { pieces: cat.length, depth: z };
+}
+
+/* ---------------------------------------------------------------- STREETS: a street for every zone and every style */
+const STREETS = [];
+for (const z of KIT.ZONES) STREETS.push({ name: 'zone: ' + z, zone: z });
+for (const s of Object.keys(KIT.STYLES)) STREETS.push({ name: 'style: ' + KIT.STYLES[s].name, style: s });
+STREETS.push({ name: 'whole: houses', pieces: ['house/ranch', 'house/ranch-tile', 'house/bungalow', 'house/cracker', 'house/midcentury', 'house/mediterranean', 'house/colonial', 'house/duplex'] });
+STREETS.push({ name: 'whole: apartments, commercial, industrial', pieces: ['apartment/townhouses', 'apartment/garden', 'commercial/motel', 'commercial/gas-station', 'commercial/outparcel', 'industrial/shed', 'industrial/sawtooth', 'industrial/tanks'] });
+for (const s of STREETS) { const o = document.createElement('option'); o.textContent = s.name; $('street').appendChild(o); }
+const STREET_GAP = 160;
+function streetSpecs(st, sd) {
+  const R = KIT.rng(sd * 977 + 13), out = [];
+  if (st.pieces) return st.pieces.map((p, i) => ({ piece: p, seed: sd * 31 + i }));
+  const style = st.style, zone = st.zone, S = style && KIT.STYLES[style];
+  const tall = zone === 'downtown-tower' || style === 'glass' || style === 'deco';
+  const row = ['tenement', 'brownstone', 'castiron', 'theatre', 'prewar', 'strip'].includes(style) || ['downtown-midrise', 'theatre-district', 'downtown-shopfront', 'fl-commercial-strip'].includes(zone);
+  for (let i = 0; i < (tall ? 4 : 6); i++) {
+    const sp = { seed: sd * 101 + i * 7, w: 2 + Math.floor(R() * 3), d: 4 };
+    if (style) { sp.style = style; sp.storeys = Math.round(S.storeys[0] + R() * (Math.min(S.storeys[1], tall ? 42 : 10) - S.storeys[0])); }
+    else { sp.zone = zone; sp.storeys = zone === 'downtown-tower' ? 20 + Math.floor(R() * 26) : zone === 'downtown-midrise' || zone === 'theatre-district' ? 5 + Math.floor(R() * 8) : zone === 'fl-resort' || zone === 'fl-waterfront' ? 6 + Math.floor(R() * 12) : 1 + Math.floor(R() * 3); }
+    if (tall) { sp.w = 5 + Math.floor(R() * 2); sp.d = 5; } else if (style === 'condo' || zone === 'fl-resort' || zone === 'fl-waterfront') { sp.w = 4; sp.d = 3; }
+    if (row) sp.row = true;
+    out.push(sp);
+  }
+  return out;
+}
+function buildStreets() {
+  clearWorld(); let n = 0;
+  STREETS.forEach((st, si) => {
+    const z0 = si * STREET_GAP, specs = streetSpecs(st, seed); let x = 0; if (!pool) { pool = KIT.pool(); world.add(pool.group); }
+    specs.forEach((sp, i) => {
+      if (sp.row) sp.faces = ['street', i === specs.length - 1 ? 'side' : 'party', 'back', i === 0 ? 'side' : 'party'];
+      const plan = KIT.planBuilding(sp), [W] = plan.footprint;
+      pool.add(plan, x, z0, 0); x += W + (sp.row ? 0 : 6); n++;
+    });
+    pavement(-12, x + 12, z0 - 5, z0 - 0.0); label(st.name, -10, 3, z0 - 9, 'style');
+  });
+  pool.flush(); return n;
+}
+
+/* ---------------------------------------------------------------- THE 1 KM DISTRICT: 10 x 10 blocks of 100 m, levels of detail per block */
+const BLK = 100, LOTB = 13, STW = 22, S13 = LOTB * 6;
+function districtZone(i, j, n) {
+  const c = (n - 1) / 2, d = Math.hypot(i - c, j - c);
+  if (j === n - 1) return i % 3 === 0 ? 'fl-resort' : 'fl-waterfront';
+  if (i === 0 && j < 4) return 'industrial';
+  if (d < 1.3) return 'downtown-tower';
+  if (d < 2.3) return (i + j) % 3 === 0 ? 'theatre-district' : 'downtown-midrise';
+  if (d < 3.0) return (i + j) % 2 ? 'downtown-shopfront' : 'fl-civic';
+  if (d < 3.8) return (i * 7 + j) % 3 === 0 ? 'suburb-apartment' : 'fl-commercial-strip';
+  return 'suburb-house';
+}
+// a lot placed with its front on a street: side 0 south (front faces -z), 1 west (-x), 2 north (+z), 3 east (+x); u = along that street from the block's corner
+function onStreet(out, plan, ox, oz, side, u) {
+  const [W] = plan.footprint;
+  if (side === 0) out.push({ plan, x: ox + u, z: oz, rot: 0 });
+  else if (side === 2) out.push({ plan, x: ox + S13 - u, z: oz + S13, rot: Math.PI });
+  else if (side === 1) out.push({ plan, x: ox, z: oz + S13 - u, rot: Math.PI / 2 });
+  else out.push({ plan, x: ox + S13, z: oz + u, rot: -Math.PI / 2 });
+  void W;
+}
+function blockPlans(zone, ox, oz, sd) {
+  const R = KIT.rng(sd), out = [], sdn = () => Math.floor(R() * 1e6);
+  const free = (spec, x, z) => out.push({ plan: KIT.planBuilding(spec), x, z, rot: 0 });
+  if (zone === 'downtown-tower') { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) free({ zone, w: 5 + Math.floor(R() * 2), d: 5 + Math.floor(R() * 2), storeys: 18 + Math.floor(R() * 40), seed: sdn() }, ox + a * 42, oz + b * 42); return out; }
+  if (zone === 'suburb-house') { for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) { const p = KIT.planBuilding({ zone, seed: sdn() }); onStreet(out, p, ox, oz, b ? 2 : 0, a * 19.5); } for (let b = 0; b < 2; b++) { const p = KIT.planBuilding({ zone, seed: sdn() }); onStreet(out, p, ox, oz, 1, 21 + b * 19); const q = KIT.planBuilding({ zone, seed: sdn() }); onStreet(out, q, ox, oz, 3, 21 + b * 19); } return out; }
+  if (zone === 'suburb-apartment') { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) free(R() < 0.5 ? { zone, seed: sdn() } : { style: R() < 0.5 ? 'condo' : 'modern', w: 4, d: 2, storeys: 3 + Math.floor(R() * 4), seed: sdn() }, ox + a * 40, oz + b * 40); return out; }
+  if (zone === 'industrial') { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) free(R() < 0.5 ? { zone, seed: sdn() } : { style: 'industrial', w: 5, d: 4, storeys: 1 + Math.floor(R() * 3), seed: sdn() }, ox + a * 40, oz + b * 40); return out; }
+  if (zone === 'fl-commercial-strip') { free({ style: 'strip', w: 9, d: 3, storeys: 1 + (R() < 0.3 ? 1 : 0), seed: sdn(), faces: ['street', 'side', 'back', 'side'] }, ox + 12, oz + 52); free({ zone, seed: sdn() }, ox, oz); free({ zone, seed: sdn() }, ox + 42, oz); return out; }
+  if (zone === 'fl-resort' || zone === 'fl-waterfront' || zone === 'fl-civic') { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) free({ zone, w: 3 + Math.floor(R() * 2), d: 3 + Math.floor(R() * 2), storeys: zone === 'fl-civic' ? 2 + Math.floor(R() * 3) : 4 + Math.floor(R() * 14), seed: sdn() }, ox + a * 42, oz + b * 42); return out; }
+  // the row city: buildings 2-4 bays wide and 4 deep round the block's four streets, party walls between, a corner building at each corner
+  for (let side = 0; side < 4; side++) {
+    let s = 0; const n = LOTB - 8;   // bays between the two corner lots (each corner lot is 4 x 4)
+    while (s < n) { const w = Math.min(n - s, 2 + Math.floor(R() * 3)); const spec = { zone, w, d: 4, storeys: 4 + Math.floor(R() * (zone === 'downtown-midrise' ? 12 : 6)), seed: sdn(), faces: ['street', 'party', 'back', 'party'] };
+      if (zone === 'theatre-district' && R() < 0.45) spec.style = 'theatre';
+      onStreet(out, KIT.planBuilding(spec), ox, oz, side, 24 + s * 6); s += w; }
+    const c = KIT.planBuilding({ zone, w: 4, d: 4, storeys: 5 + Math.floor(R() * 10), seed: sdn(), corner: R() < 0.5 ? 'chamfer' : 'round', faces: ['street', 'street', 'party', 'party'] });
+    onStreet(out, c, ox, oz, side, 0);
+  }
+  return out;
+}
+function buildDistrict() {
+  clearWorld(); pool = KIT.pool(); world.add(pool.group); const n = 10, t0 = performance.now(); let nb = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const zone = districtZone(i, j, n), ox = -500 + i * BLK + STW / 2, oz = -500 + j * BLK + STW / 2, plans = blockPlans(zone, ox, oz, seed * 1000 + i * 37 + j);
+    const B = KIT.batch(); for (const p of plans) B.add(p.plan, p.x, p.z, p.rot); nb += plans.length;
+    const mid = B.buildBoxes(false), far = B.buildBoxes(true); world.add(mid, far); far.visible = false;
+    pavement(ox - 4, ox + S13 + 4, oz - 4, oz + S13 + 4);
+    chunks.push({ B, plans, mid, far, full: null, c: new THREE.Vector3(ox + S13 / 2, 0, oz + S13 / 2), zone, n: plans.length });
+  }
+  camera.position.set(0, 900, 750); controls.target.set(0, 0, 0); controls.update();
+  return { buildings: nb, blocks: chunks.length, ms: Math.round(performance.now() - t0) };
+}
+const LOD = { fullIn: 150, fullOut: 185, far: 650 };
+function updateChunks(budget = 1) {
+  if (mode !== 'district') return 0;
+  let built = 0; const cam = camera.position;
+  const order = chunks.map(c => [c, Math.hypot(c.c.x - cam.x, c.c.z - cam.z, Math.max(0, cam.y - 60) * 0.6)]).sort((a, b) => a[1] - b[1]);
+  for (const [c, d] of order) {
+    const wantFull = force ? force === 'full' : d < LOD.fullIn, dropFull = force ? force !== 'full' : d > LOD.fullOut;
+    if (wantFull && !c.full && built < budget) { c.full = c.plans.map(p => pool.add(p.plan, p.x, p.z, p.rot)); built++; }
+    if (c.full && dropFull) { for (const h of c.full) pool.remove(h); c.full = null; }
+    const showFull = !!c.full, far = force ? force === 'far' : d >= LOD.far; c.mid.visible = !showFull && !far; c.far.visible = !showFull && far;
+  }
+  if (pool) pool.flush();
+  return built;
+}
+
+/* ---------------------------------------------------------------- the loop and the readout (frames counted, not assumed) */
+let frames = 0, tWin = performance.now(), fps = 0, frameMs = 0, last = performance.now();
+const FR = { n: 0 };
+function loop() {
+  requestAnimationFrame(loop); FR.n++;
+  const now = performance.now(); frameMs = frameMs * 0.9 + (now - last) * 0.1; last = now;
+  controls.update(); updateChunks();
+  sun.target.position.copy(controls.target); sun.position.copy(controls.target).addScaledVector(skyU.sun.value, 700); sky.position.copy(camera.position);
+  renderer.render(scene, camera); if (labelsOn && mode !== 'district') labels.render(scene, camera);
+  frames++; if (now - tWin > 1000) { fps = frames * 1000 / (now - tWin); frames = 0; tWin = now; readout(); }
+}
+function readout() {
+  const i = renderer.info.render, m = renderer.info.memory;
+  $('stats').textContent = `mode       ${mode}\nseed       ${seed}\ntriangles  ${i.triangles.toLocaleString()}\ndraw calls ${i.calls}\ngeometries ${m.geometries}  textures ${m.textures}\nframes/s   ${fps.toFixed(1)} (counted)  ${frameMs.toFixed(1)} ms\nsegments   ${KIT.segmentIds().length}`;
+}
+function setMode(m) { mode = m; skyU.sun.value.set(0.5, 0.55, m === 'catalogue' ? 0.62 : -0.62).normalize(); if (envRT) setSky(); for (const [b, k] of [['bCat', 'catalogue'], ['bStreet', 'streets'], ['bDist', 'district']]) $(b).classList.toggle('on', m === k); labels.domElement.style.display = labelsOn && m !== 'district' ? '' : 'none'; }
+function run(fn) { busy(true); requestAnimationFrame(() => requestAnimationFrame(() => { try { fn(); } finally { busy(false); } })); }
+function showStreet(k) { const z0 = k * STREET_GAP; camera.position.set(-24, 22, z0 - 62); controls.target.set(60, 9, z0 + 6); controls.update(); }
+$('bCat').onclick = () => run(() => { setMode('catalogue'); buildCatalogue(); });
+$('bStreet').onclick = () => run(() => { setMode('streets'); buildStreets(); showStreet($('street').selectedIndex); });
+$('street').onchange = () => { if (mode !== 'streets') $('bStreet').onclick(); else showStreet($('street').selectedIndex); };
+$('bDist').onclick = () => run(() => { setMode('district'); buildDistrict(); });
+$('bNight').onclick = () => { night = !night; setSky(); };
+$('bSeed').onclick = () => { seed = (seed * 48271) % 2147483647 || 3; if (mode === 'district') $('bDist').onclick(); else if (mode === 'streets') $('bStreet').onclick(); };
+$('bCheck').onclick = () => { const r = KIT.checkKit(); console.table(r.failed); $('note').textContent = `check: ${r.passed}/${r.segments} segments pass, determinism ${r.determinism.every(d => d.pass) ? 'pass' : 'FAIL'} (${r.ms} ms); failures in the console`; };
+$('bLabels').onclick = () => { labelsOn = !labelsOn; $('bLabels').classList.toggle('on', labelsOn); labels.domElement.style.display = labelsOn && mode !== 'district' ? '' : 'none'; };
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight); });
+
+KIT.materials(); setSky();
+const params = new URLSearchParams(location.search);
+seed = +(params.get('seed') || 1);
+if (params.get('night') === '1') { night = true; setSky(); }
+setMode(params.get('mode') || 'catalogue');
+if (mode === 'catalogue') buildCatalogue(); else if (mode === 'streets') { buildStreets(); const k = +(params.get('street') || 0); $('street').selectedIndex = k; showStreet(k); } else buildDistrict();
+loop();
+
+/* the console API (and the headless checks) */
+window.CITY_SEGMENTS = {
+  KIT, THREE, scene, camera, controls, renderer, frames: FR, LOD,
+  check: () => KIT.checkKit(),
+  catalogue: () => KIT.catalogue(),
+  mode: m => { setMode(m); return m === 'catalogue' ? buildCatalogue() : m === 'streets' ? buildStreets() : buildDistrict(); },
+  street: k => { showStreet(k); $('street').selectedIndex = k; return STREETS[k].name; }, streets: () => STREETS.map(s => s.name),
+  night: v => { night = !!v; setSky(); }, seed: s => { seed = s; },
+  view: (pos, tgt) => { camera.position.set(...pos); controls.target.set(...tgt); controls.update(); },
+  labels: v => { labelsOn = !!v; labels.domElement.style.display = labelsOn && mode !== 'district' ? '' : 'none'; },
+  chunks: () => chunks.map(c => ({ zone: c.zone, full: !!c.full, mid: c.mid.visible, far: c.far.visible })), force: f => { force = f; }, pool: () => pool, poolStats: () => pool && pool.stats(),
+  boxMB: () => { let b = 0; for (const c of chunks) for (const m of [c.mid, c.far]) for (const a of Object.values(m.geometry.attributes)) b += a.array.byteLength; for (const c of chunks) for (const m of [c.mid, c.far]) b += m.geometry.index.array.byteLength; return +(b / 1e6).toFixed(2); },
+  // the round-one way (every full block merged, every piece copied) for the same blocks, for a before/after in the same session
+  mergedCompare: async (ms = 3000) => { const full = chunks.filter(c => c.full), g = new THREE.Group(); let bytes = 0;
+    for (const c of full) { const m = c.B.buildFull(); bytes += m.userData.bytes; g.add(m); } pool.group.visible = false; scene.add(g);
+    const r = await window.CITY_SEGMENTS.measure(ms); scene.remove(g); KIT.dispose(g); pool.group.visible = true; return { blocks: full.length, MB: +(bytes / 1e6).toFixed(1), ...r }; },
+  settle: () => { let k = 0; while (updateChunks(99) && k < 50) k++; return chunks.filter(c => c.full).length; },
+  // count real frames over `ms` (requestAnimationFrame); the renderer's numbers are the last frame's
+  measure: (ms = 3000) => new Promise(res => { const f0 = FR.n, t0 = performance.now(); const tick = () => { if (performance.now() - t0 < ms) return requestAnimationFrame(tick); const i = renderer.info.render, s = (performance.now() - t0) / 1000; res({ frames: FR.n - f0, seconds: +s.toFixed(2), fps: +((FR.n - f0) / s).toFixed(1), triangles: i.triangles, calls: i.calls, geometries: renderer.info.memory.geometries }); }; requestAnimationFrame(tick); }),
+};
+</script>
+</body>
+</html>
