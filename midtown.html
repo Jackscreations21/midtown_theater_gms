@@ -33869,7 +33869,7 @@ const OPENINGS = {
 
   vw: '2026-12-21',   // The Understudy at the Van Wezel: Monday 21 December 2026, its 19:30 evening the first (Jack, that day: "make opening night toinight for undestudy"; was the 22nd)
   h1: '2027-01-01',   // Hamilton in house 1: Friday 1 January 2027, its 20:00 evening the first
-  t2: null,           // The Heist at Pemberton's in Theatre 2: opening to be announced — its date here ('YYYY-MM-DD') opens it
+  t2: '2027-01-17',   // The Heist at Pemberton's in Theatre 2: Sunday 17 January 2027, its 19:00 evening the first (Jack, 2026-12-21: "make the heist open on january 17"; null here = opening to be announced)
 };
 const OPN = { off: /[?&]openings=0\b/.test(location.search) || (!SIDES_ON && !/[?&]openings=1\b/.test(location.search)), suspend: 0, manual: {}, key: 'midtown-preview',
   preview: (() => { try { return JSON.parse(sessionStorage.getItem('midtown-preview') || '{}') || {}; } catch (e) { return {}; } })() };
@@ -34140,7 +34140,7 @@ function opCheckRows(line) {
     const A = (h, t) => hsAt(h, t), P = (h, d) => { const ms = hsMs(d + 'T12:00'); return hsWindows(h, new Date(ms).getDay(), ms).map(w => urcClock(w.C)).join(' + ') || 'none'; };
     const a = A('vw', '2026-12-20T19:40'), a2 = A('vw', '2026-12-20T18:30'), b = A('t2', '2026-12-21T19:10'), c = A('h1', '2026-12-21T20:10');
     line(a.dark && a.opens === '2026-12-21' && a.phase === 'dark' && !a.perfs.length && a2.dark && a2.phase === 'dark' && !hsMoments('vw', '2026-12-20T12:00').length, `openings: Sun 20 Dec 2026 the Van Wezel dark (18:30 ${a2.phase}, 19:40 ${a.phase}: "${opWords('vw')}"), no moments of its day`);
-    line(b.dark && b.opens === null && b.phase === 'dark' && c.dark && c.phase === 'dark', `openings: Mon 21 Dec Theatre 2 dark ("${opWords('t2')}"), house 1 dark ("${opWords('h1')}")`);
+    line(b.dark && b.opens === OPENINGS.t2 && b.phase === 'dark' && c.dark && c.phase === 'dark', `openings: Mon 21 Dec Theatre 2 dark ("${opWords('t2')}"), house 1 dark ("${opWords('h1')}")`);
     const u0 = A('vw', '2026-12-21T00:01'), u1 = A('vw', '2026-12-21T17:00'), u2 = A('vw', '2026-12-21T19:25'), u3 = A('vw', '2026-12-21T19:40');
     line(!u0.dark && !u1.dark && u1.phase === 'crew' && u2.phase === 'house' && u3.phase === 'show' && u3.perf.at === '19:30' && P('vw', '2026-12-21') === '19:30' && !!u0.next && u0.next.name === 'Crew call', `openings: Mon 21 Dec (the Understudy's opening night) 00:01 ${u0.phase} (next: ${u0.next ? u0.next.name + ' ' + u0.next.at : '—'}), 17:00 ${u1.phase}, 19:25 ${u2.phase}, 19:40 ${u3.phase} / ${u3.part} (the ${u3.perf ? u3.perf.at : '—'}); performances ${P('vw', '2026-12-21')}; house 1 ${A('h1', '2026-12-21T20:10').phase}`);
     let dk = 0, n = 0; for (let d = 21; d <= 31; d++) { n++; const x = A('h1', `2026-12-${d}T20:10`), y = A('h1', `2026-12-${d}T14:40`), z = A('h1', `2026-12-${d}T18:00`); if (x.dark && y.dark && z.dark && x.phase === 'dark' && y.phase === 'dark' && z.phase === 'dark') dk++; }
@@ -34151,7 +34151,7 @@ function opCheckRows(line) {
     line(P('h1', '2027-01-02') === '14:30 + 20:00' && P('vw', '2027-01-02') === '14:00 + 19:30' && s1.phase === 'show' && s2.phase === 'show', `openings: Sat 2 Jan house 1 ${P('h1', '2027-01-02')} (14:40 ${s1.phase}), the Van Wezel ${P('vw', '2027-01-02')} (14:10 ${s2.phase}), Theatre 2 ${P('t2', '2027-01-02')}`);
     OPENINGS.vw = '2026-12-26'; const w1 = P('vw', '2026-12-26'), w2 = P('vw', '2026-12-27'); OPENINGS.vw = keep.vw;
     line(w1 === '19:30' && w2 === '14:00 + 19:30', `openings: an opening on a Saturday (the Understudy's tried on 26 Dec) plays ${w1}, its evening only; the Sunday after ${w2}`);
-    line(P('t2', '2026-12-21') === 'none' && P('t2', '2027-06-05') === 'none', `openings: Theatre 2 (not announced) has no performance on 21 Dec 2026 or 5 Jun 2027`);
+    line(P('t2', '2026-12-21') === 'none' && P('t2', '2027-01-16') === 'none' && P('t2', '2027-06-05') !== 'none', `openings: Theatre 2 (opens ${OPENINGS.t2}) has no performance on 21 Dec 2026 or 16 Jan 2027, and plays on 5 Jun 2027`);
     OPN.off = true; const o1 = A('vw', '2026-12-20T19:40'), o2 = A('h1', '2026-12-21T20:10'), o3 = P('t2', '2026-12-21'); OPN.off = false;
     line(!o1.dark && o1.phase === 'show' && !o2.dark && o2.phase === 'show' && o3 === urcClock(T2_DAY.curtain), `openings off (?openings=0): 20 Dec 19:40 the Van Wezel ${o1.phase}, 20:10 house 1 ${o2.phase}, Theatre 2 ${o3}`);
     OPN.preview = { vw: true, t2: true }; const pv = A('vw', '2026-12-20T19:40'), pt = P('t2', '2026-12-21'); OPN.preview = {};
