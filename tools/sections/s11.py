@@ -814,8 +814,14 @@ for P, face in ((rect(OV[0], 4500.0, OV[2], 4694.0), 'N'), (rect(OV[0], 4900.0, 
 xS0 = exp_clear_x(5180, 6495, 1, 6.0) + 2
 drive_ns(5323.0, 5337.0, 5172.0, 6480.0, 'Southgate Parkway (south)', palms='royal-palm')
 drive_ew(xS0, 5995.0, 5800.0, 5812.0, 'Lakeview Drive')
-row(xS0, 5186.0, 5322.4, 5799.4, 'z', 'E', [(180, 'medical', 'Southgate Medical Park North', 'civic'), (170, 'office', 'Southgate Medical Park South', 'work', {'storeys': 2, 'w': 10}), (230, 'office-med', 'Coquina Surgical Center', 'civic')], gap=6)
-row(5337.6, 5186.0, 5995.0, 5799.4, 'x', 'S', [(300, 'church', 'Sawgrass Community Church', 'civic', {'w': 16, 'd': 10}), (330, 'school-modern', 'Southgate Charter School', 'civic', {'w': 14, 'd': 5})], gap=6)
+drive_ns(5076.0, 5088.0, 5186.0, 6480.0, 'Medical Park Drive', palms='sabal-palm')
+row(xS0, 5186.0, 5075.4, 5799.4, 'z', 'E', [(120, 'medical', 'Southgate Medical Park North', 'civic'), (100, 'office', 'Southgate Dialysis Center', 'civic', {'storeys': 1, 'w': 7, 'use': 'hospital'}), (110, 'office', 'Southgate Medical Park South', 'work', {'storeys': 2, 'w': 9}),
+                                              (90, 'bank', 'Medical Park Pharmacy', 'shop', {'use': 'shop'}), (130, 'office-med', 'Coquina Surgical Center', 'civic')], gap=6)
+row(5088.6, 5186.0, 5322.4, 5799.4, 'z', 'W', [(110, 'office', 'Gulf Coast Orthopedics', 'work', {'storeys': 2, 'w': 8}), (110, 'office', 'Southgate Pediatrics', 'work', {'storeys': 1, 'w': 7}), (120, 'medical', 'Southgate Rehabilitation Hospital', 'civic'),
+                                                (100, 'office', 'Sawgrass Eye Institute', 'work', {'storeys': 2, 'w': 7}), (120, 'office-med', 'Lakeview Medical Arts', 'work')], gap=6)
+row(5337.6, 5186.0, 5995.0, 5470.0, 'x', 'W', [(150, 'school-modern', 'Southgate Community Center', 'civic', {'w': 12, 'd': 6, 'use': 'civic'}), (130, 'office', 'Southgate Branch Library', 'civic', {'w': 9, 'd': 6, 'storeys': 1, 'use': 'civic'}),
+                                               (130, 'junior', 'Southgate Aquatic Center', 'civic', {'w': 9, 'd': 8, 'use': 'civic'}), (130, 'office', 'Sheriff\'s Substation South', 'civic', {'w': 6, 'd': 4, 'storeys': 2, 'use': 'civic'})], gap=6, sb=40.0)
+row(5337.6, 5476.0, 5995.0, 5799.4, 'x', 'S', [(300, 'church', 'Sawgrass Community Church', 'civic', {'w': 16, 'd': 10}), (330, 'school-modern', 'Southgate Charter School', 'civic', {'w': 14, 'd': 5})], gap=6)
 SL = rect(5420.0, 5900.0, 5900.0, 6380.0)
 OUTR = rect(5350.0, 5830.0, 5990.0, 6490.0); LOOP = rect(5395.0, 5875.0, 5925.0, 6405.0)
 LOOPO = rect(5393.5, 5873.5, 5926.5, 6406.5); LOOPI = rect(5396.5, 5876.5, 5923.5, 6403.5)
@@ -832,7 +838,8 @@ for k in range(40):
     if k % 5 == 0: FURN.append({'kind': 'bench', 'at': pt((5660.0 + 245 * math.cos(a + 0.05), 6140.0 + 245 * math.sin(a + 0.05))), 'rot': round(a, 4)})
 FURN.append({'kind': 'dock', 'at': [5660.0, 6385.0], 'rot': 0.0, 'note': 'a fishing pier'})
 PLACES.append({'id': nid('P'), 'name': 'Southgate Lake', 'kind': 'park', 'at': [5660.0, 6440.0], 'facing': 0.0})
-row(xS0, 5818.0, 5322.4, 6490.0, 'z', 'E', [(200, 'hotel', 'Southgate Conference Hotel', 'work'), (150, 'outparcel', 'Lakeview Grill', 'restaurant'), (180, 'lot', 'Southgate Lake car park', 'parking')], gap=6)
+row(xS0, 5818.0, 5075.4, 6490.0, 'z', 'E', [(200, 'hotel', 'Southgate Conference Hotel', 'work'), (120, 'outparcel', 'Lakeview Grill', 'restaurant'), (150, 'suites', 'Lakeview Suites', 'work'), (150, 'office', 'Lakeview Corporate Center', 'work', {'storeys': 3, 'w': 9})], gap=6)
+row(5088.6, 5818.0, 5322.4, 6490.0, 'z', 'W', [(180, 'lot', 'Southgate Lake car park', 'parking'), (140, 'office', 'Lakeview Insurance Offices', 'work', {'storeys': 2, 'w': 8}), (150, 'junior', 'Southgate Ice Rink', 'shop', {'w': 11, 'd': 10}), (150, 'outparcel', 'Lakeside Cafe', 'restaurant')], gap=6)
 west_band(3715.6, 6495.0, [(200, 'dealer', 'Southgate Trucks & Equipment', 'shop'), (220, 'storage', 'Coquina Self Storage', 'work', {'w': 15}), (220, 'junior', 'Gator Alley Family Fun', 'shop', {'w': 9, 'd': 7}),
                            (180, 'dealer', 'Southgate Mobile Homes', 'shop'), (220, 'motel', 'Sawgrass Motel', 'work'), (200, 'outparcel', 'Swamp Cabbage Cafe', 'restaurant'),
                            (240, 'dealer', 'Expressway Auto Outlet', 'shop'), (220, 'lot', 'Southgate truck parking', None, {'note': 'overnight truck parking'}), (200, 'church-med', 'Iglesia Santa Rosa', 'civic')])
