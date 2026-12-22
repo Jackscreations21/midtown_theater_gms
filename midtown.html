@@ -221,11 +221,60 @@
 html, body { height: 100%; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 14px; display: flex; flex-direction: column; overflow: hidden; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 112px 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header { position: relative; z-index: 30; flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; height: 48px; padding: 0 112px 0 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
 header[hidden] { display: none; }
 /* THE MENU TOGGLE: hides the whole header so the view fills the window (H too); #stage is flex:1, so the canvas's ResizeObserver refits it */
-#menu-toggle { position: fixed; top: 8px; right: 10px; z-index: 2147483000; background: var(--panel); }
-@media (max-width: 640px) { header { gap: 4px 8px; padding: 6px 104px 6px 8px; } header button { padding: 4px 8px; } #menu-toggle { top: 5px; right: 6px; } }
+#menu-toggle { position: fixed; top: 7px; right: 10px; z-index: 2147483000; background: var(--panel); min-height: 34px; }
+/* THE MENU BAR (2026-12-22; Jack: "can you find a way to condens down that menu at the top"): one slim row — Go to, Show, Stage,
+   View, (More), Help, then the clock and Skip to. The header's old controls live in the menus' panels (moved, never renamed: the
+   script after the header sorts them, and anything added to the header later); docs/menu.md lists where each one went. */
+header h1 { white-space: nowrap; font-size: 14px; margin: 0 6px 0 2px; }
+header h1 #h1-sub { display: none; }                              /* (its words, kept up to date by the page, are in Help) */
+.mt-here { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; margin-right: 8px; padding-left: 10px; border-left: 1px solid var(--line); }
+.mt-here b { color: var(--fg); font-weight: 500; }
+.mt-item { position: relative; flex: none; }
+.mt-top { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 11px; border-color: transparent; font-size: 13px; white-space: nowrap; }
+.mt-top:hover { background: #221f27; border-color: var(--line); }
+.mt-top[aria-expanded="true"] { background: #2a2630; border-color: var(--muted); }
+.mt-caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; opacity: .6; }
+.mt-top[aria-expanded="true"] .mt-caret { transform: rotate(180deg); }
+.mt-pop { position: absolute; top: calc(100% + 7px); left: 0; z-index: 31; width: max-content; min-width: 250px; max-width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 64px); overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px 10px; box-shadow: 0 10px 30px rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 2px; }
+.mt-pop[hidden] { display: none; }
+.mt-sec { display: grid; gap: 5px; padding: 6px 0 4px; }
+.mt-sec[hidden] { display: none; }
+.mt-sec + .mt-sec { border-top: 1px solid var(--line); }
+.mt-sec > h3 { margin: 2px 0 0; font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.mt-sec.mt-at > h3 { color: var(--accent); }
+.mt-sec.mt-at > h3::after { content: ' · you are here'; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.mt-sec.mt-far > h3 { font-weight: 500; }
+.mt-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.mt-note { font-size: 12px; color: var(--muted); line-height: 1.45; max-width: 420px; }
+.mt-keys { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 12px; color: var(--muted); }
+.mt-keys kbd { font: 500 11px var(--mono); color: var(--fg); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; justify-self: start; }
+header .mt-pop button { min-height: 32px; }
+header .mt-pop .mode { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+header .mt-pop .bright { margin-left: 0; min-height: 32px; }
+header .mt-pop .views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; width: min(600px, calc(100vw - 48px)); }
+header .mt-pop .views.mt-one { grid-template-columns: minmax(0, 1fr); width: min(320px, calc(100vw - 48px)); }
+.mt-col { display: flex; flex-direction: column; min-width: 0; }
+.mt-col > h4 { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--fg); }
+.mt-col > .mt-sub { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.mt-col.mt-across .mt-sec { opacity: .92; }
+header .views button[aria-current="true"] { border-color: var(--accent); color: var(--accent); }
+header .views button[aria-current="true"]::before { content: ''; display: inline-block; width: 7px; height: 4px; margin: 0 6px 3px 0; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+.mt-time { margin-left: auto; display: flex; align-items: center; min-width: 0; }
+header #usk { position: relative; top: auto; left: auto; display: flex; align-items: center; gap: 8px; max-width: none; z-index: auto; }
+header #usk > button { background: transparent; min-height: 34px; max-width: 230px; }
+header #usk-menu { left: auto; right: 0; }
+header #usk-clock { margin: 0; background: none; padding: 0; max-width: none; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; }
+header #usk-clock .urc-t { font-size: 13px; }
+header #usk-clock .urc-n { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+header #usk-clock .urc-b { min-height: 28px; }
+#usk-note.mt-float { position: absolute; top: 12px; left: 12px; z-index: 3; margin: 0; }
+#aud-pop.mt-anchored { top: calc(var(--mt-bottom, 0px) + 6px) !important; left: var(--mt-show-left, 12px) !important; }
+@media (max-width: 1180px) { .mt-here { display: none; } header #usk-clock .urc-n { max-width: 110px; } }
+@media (max-width: 900px) { header h1 { display: none; } header #usk-clock .urc-n { display: none; } header #usk > button { max-width: 120px; } }
+@media (max-width: 640px) { header { padding: 0 96px 0 6px; } .mt-top { padding: 0 7px; } #menu-toggle { right: 6px; } }
 h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .01em; }
 h1 span { color: var(--muted); font-weight: 400; }
 .views, .mode { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -523,6 +572,266 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   <div id="lights" hidden></div>
   <div id="load"><div><span id="loadtxt">Loading the house…</span><div id="bar"><i></i></div></div></div>
 </div>
+<script>
+/* THE MENU BAR's wiring (2026-12-22; Jack: "can you find a way to condens down that menu at the top"; the CSS's banner above).
+   The header's controls are MOVED into small panels under six words — Go to, Show, Stage, View, More (only when something is in
+   it), Help — and the Skip to box with the clock is moved up into the bar's right end. Nothing is renamed or rewired: every id,
+   handler and console path is the one it was. A MutationObserver sorts whatever the page (or a later round) adds to the header,
+   wherever it lands, by its id (menuHome below; anything unknown goes to More). header.insertBefore and .views.insertBefore are
+   made safe for a reference control that now lives in a panel (pitUI, underUI insert beside one). The house the camera is in comes
+   first (its section marked "you are here", the view it stands at ticked); the other side of the street's places (↗, a reload)
+   sit in their own column. Menus close on a click away and on Escape. MIDTOWN.menu.check() (a row of checkAll). UI only: nothing
+   here times the game. */
+(function () {
+  const header = document.getElementById('menu-header'), stage = document.getElementById('stage'), M = window.MIDTOWN_MENU;
+  const h1 = header.querySelector('h1'), views = header.querySelector('.views');
+  const safe = el => { if (!el || el.__mtSafe) return; el.__mtSafe = true;
+    el.insertBefore = function (n, ref) { if (ref && ref.parentNode !== this) { if (ref.parentNode) return ref.parentNode.insertBefore(n, ref); ref = null; } return Node.prototype.insertBefore.call(this, n, ref); }; };
+  safe(header); safe(views);
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+  // ---- the menus and their sections ([key, heading, close the menu after a click in it])
+  const SPEC = {
+    go: { label: 'Go to', tip: 'Go to a place: every house and view on this side of the street, and across it (↗: a short walk over)' },
+    show: { label: 'Show', tip: 'The shows: the one in the house you are in first (its panel, the audience), then the other houses\' shows',
+      secs: [['here', 'The house you are in', true], ['h1', 'House 1', true], ['t2', 'Theatre 2', true], ['vw', 'Van Wezel', true], ['cm', 'Carol Morsani Hall', true]] },
+    stage: { label: 'Stage', tip: 'Work the stage: Build, the lighting desk, the fly rail, props, the lifts, the sets and the load-out',
+      secs: [['tools', 'Tools', true], ['light', 'Lights and set size'], ['h1', 'House 1'], ['t2', 'Theatre 2'], ['vw', 'Van Wezel'], ['vwset', 'Van Wezel: the set for each moment'], ['vwload', 'Van Wezel: load out and load in']] },
+    view: { label: 'View', tip: 'How you look and move: walk or orbit, the cameras, the light in the houses and on Broadway, voices and name tags',
+      secs: [['move', 'Moving about'], ['cam', 'Cameras', true], ['light', 'Light in the houses'], ['street', 'Light on Broadway'], ['sound', 'While you watch']] },
+    more: { label: 'More', tip: 'Other controls', secs: [['more', 'More', true]] },
+    help: { label: 'Help', tip: 'Help: working the stage, the keys, what is on', secs: [['stage', 'Working the stage', true], ['keys', 'Keys'], ['about', 'What is on']] },
+  };
+  const PLACES = [['h1', 'House 1'], ['t2', 'Theatre 2'], ['lobby', 'Lobby and backstage'], ['street', 'Broadway'], ['vw', 'Van Wezel'], ['cm', 'Carol Morsani Hall'], ['other', 'Other places']];
+  const MENU = {}, ROW = {};
+  const bar = mk('nav', 'mt-bar'); bar.setAttribute('aria-label', 'Menu');
+  const here = mk('span', 'mt-here'); here.id = 'mt-here'; here.setAttribute('aria-live', 'off');
+  const time = mk('div', 'mt-time'); time.id = 'mt-time';
+  const sec = (menu, key, head, close) => { const s = mk('section', 'mt-sec'); s.dataset.sec = key; if (close) s.dataset.close = '1'; const h = mk('h3', '', head); const r = mk('div', 'mt-row'); s.append(h, r); ROW[menu + ':' + key] = r; s.hidden = true; return s; };
+  for (const k of Object.keys(SPEC)) {
+    const S = SPEC[k], item = mk('div', 'mt-item'); item.dataset.menu = k;
+    const b = mk('button', 'mt-top'); b.type = 'button'; b.id = 'mt-' + k; b.title = S.tip; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'mt-pop-' + k);
+    b.append(document.createTextNode(S.label), mk('span', 'mt-caret'));
+    const pop = mk('div', 'mt-pop'); pop.id = 'mt-pop-' + k; pop.hidden = true; pop.setAttribute('role', 'group'); pop.setAttribute('aria-label', S.label);
+    if (k === 'go') {
+      const c1 = mk('div', 'mt-col mt-this'), c2 = mk('div', 'mt-col mt-across');
+      c1.append(mk('h4', '', 'This side of the street')); c2.append(mk('h4', '', 'Across the street ↗'), mk('div', 'mt-sub', 'A short walk over: the page loads the other side'));
+      const cols = mk('div', 'mt-cols'); cols.style.display = 'contents'; cols.append(c1, c2);
+      for (const [p, t] of PLACES) c1.append(sec('go', p, t, true));
+      views.prepend(cols); pop.append(views); MENU.go = { item, btn: b, pop, c1, c2 };
+    } else {
+      for (const [key, head, close] of S.secs) pop.append(sec(k, key, head, close));
+      MENU[k] = { item, btn: b, pop };
+    }
+    item.append(b, pop); bar.append(item);
+  }
+  // Help's own words: the keys, and what is on (h1's line, kept up to date by the page)
+  ROW['help:keys'].append(Object.assign(mk('div', 'mt-keys'), { innerHTML: '<kbd>H</kbd><span>Hide or show this menu bar</span><kbd>Esc</kbd><span>Close a menu</span><kbd>W A S D</kbd><span>Walk (with Walk on, in View); the arrow keys too</span><kbd>E</kbd><span>Use the switch or door in front of you</span><kbd>Y</kbd><span>The fly panel</span><kbd>?</kbd><span>Working the stage: the fly rail, the props, their keys</span>' }));
+  const about = mk('div', 'mt-note'); ROW['help:about'].append(about);
+  ROW['help:keys'].parentNode.hidden = false; ROW['help:about'].parentNode.hidden = false;
+  MENU.more.item.hidden = true;
+  h1.after(here, bar); header.append(time);
+  // ---- where things go
+  const placeOf = id => {
+    if (/^v-(vw|vanwezel)/.test(id)) return 'vw';
+    if (/^v-(cm|morsani)/.test(id)) return 'cm';
+    if (/^v-street/.test(id)) return 'street';
+    if (/^v-(house2|under)$/.test(id)) return 't2';
+    if (/^v-(lobby|backstage)$/.test(id)) return 'lobby';
+    if (/^v-(back|front|stage|gallery|wing|fly|pit)$/.test(id)) return 'h1';
+    let p = null; try { p = M.placeOf && M.placeOf(id); } catch (e) { /* not ready */ }
+    return p === 'backstage' ? 'lobby' : PLACES.some(q => q[0] === p) ? p : 'other';
+  };
+  const shHouse = () => { try { if (M.shHouse) return M.shHouse(); } catch (e) { /* not ready */ } const s = document.getElementById('sh-toggle'); return s && /Van Wezel/.test(s.title) ? 'vw' : 'h1'; };
+  const LEAVE = /^(mda-aud|mda-clear|cma-aud|vw-audience|vw-aud-speed)$/;   // (hidden by THE AUDIENCE ON DEMAND: reached through Audience)
+  function menuHome(el) {
+    if (el.nodeType !== 1 || el.matches('h1, .mt-bar, .mt-here, .mt-time, .mt-cols, script, style')) return null;
+    const id = el.id || '', lab = el.getAttribute('aria-label');
+    if (LEAVE.test(id)) return null;
+    if (/^v-/.test(id)) return ['go', placeOf(id)];
+    if (id === 'sh-toggle' || id === 'bk-toggle') return ['show', shHouse()];
+    if (id === 't2-toggle') return ['show', 't2'];
+    if (id === 'bj-toggle') return ['show', 'cm'];
+    if (id === 'aud-btn') return ['show', 'here'];
+    if (el.tagName === 'BUTTON' && !id && /^The day at the Van Wezel/.test(el.title || '')) return ['show', 'vw'];
+    if (/^(b-toggle|l-toggle|p-toggle|ws-flys|ws-spikes)$/.test(id)) return ['stage', 'tools'];
+    if (id === 'ws-help') return ['help', 'stage'];
+    if (lab === 'Set size' || lab === 'Lighting rig' || lab === 'Worklights') return ['stage', 'light'];
+    if (id === 'u-group') return ['stage', 't2'];
+    if (/^vw-(lift|guards|doors|dress)/.test(id)) return ['stage', 'vw'];
+    if (/^und-/.test(id)) return ['stage', 'vwset'];
+    if (/^lo-/.test(id) || el.querySelector('#lo-speed')) return ['stage', 'vwload'];
+    if (lab === 'Movement') return ['view', 'move'];
+    if (lab === 'Cameras') return ['view', 'cam'];
+    if (el.classList.contains('bright')) return ['view', 'light'];
+    if (id === 'st-modes') return ['view', 'street'];
+    if (lab === 'Stage manager voices') return ['view', 'sound'];
+    return ['more', 'more'];
+  }
+  let mo = null;
+  function sortAll() {
+    if (mo) mo.disconnect();
+    try {
+      const cand = [...header.children, ...views.children];
+      const ug = document.getElementById('u-group'); if (ug) cand.push(...[...ug.children].filter(c => c.id && !/^u-/.test(c.id)));
+      for (const r of Object.values(ROW)) cand.push(...r.children);
+      for (const el of cand) {
+        if (el.closest('.mt-keys') || el === about) continue;
+        const h = menuHome(el); if (!h) continue;
+        const row = ROW[h[0] + ':' + h[1]] || ROW['more:more'];
+        if (el.parentNode !== row) row.append(el);
+      }
+      const nMore = [...ROW['more:more'].children].filter(c => !c.hidden && getComputedStyle(c).display !== 'none').length;
+      MENU.more.item.hidden = !nMore;
+      if (!time.contains(document.getElementById('usk'))) grabUsk();
+    } finally { if (mo) watch(); }
+  }
+  function watch() { mo.observe(header, { childList: true, subtree: true }); mo.observe(stage, { childList: true }); mo.observe(document.body, { childList: true }); }
+  mo = new MutationObserver(recs => {
+    let need = false;
+    for (const r of recs) {
+      if (r.target === document.body) { for (const n of r.addedNodes) if (n.id === 'aud-pop') n.classList.add('mt-anchored'); continue; }
+      if (r.target === stage) { if ([...r.addedNodes].some(n => n.id === 'usk')) need = true; continue; }
+      if (r.target.closest && (r.target.closest('#usk, button, select, .mt-keys') || r.target.tagName === 'SPAN' && r.target.closest('.mt-row'))) continue;
+      if ([...r.addedNodes].some(n => n.nodeType === 1)) need = true;
+    }
+    if (need) sortAll();
+  });
+  function grabUsk() {
+    const u = document.getElementById('usk'); if (!u) return;
+    time.append(u);
+    const n = document.getElementById('usk-note'); if (n) { n.classList.add('mt-float'); stage.append(n); }
+  }
+  // ---- opening and closing
+  let open = null;
+  const vis = c => !c.hidden && getComputedStyle(c).display !== 'none';
+  function houses() { try { return (M.houses && M.houses()) || {}; } catch (e) { return {}; } }
+  function where() { try { return M.where ? M.where() : null; } catch (e) { return null; } }
+  const HOUSE_WORD = { h1: 'House 1', t2: 'Theatre 2', vw: 'Van Wezel', cm: 'Carol Morsani Hall' };
+  function houseHead(k) { const H = houses()[k]; return HOUSE_WORD[k] + (H && H.show ? ' · ' + H.show : ''); }
+  function arrange(k) {
+    const w = where(), hk = w === 'backstage' ? 'lobby' : w, M0 = MENU[k];
+    if (k === 'go') {
+      const across = [];
+      for (const [p] of PLACES) {
+        const row = ROW['go:' + p], s = row.parentNode, kids = [...row.children].filter(vis);
+        s.hidden = !kids.length; s.classList.toggle('mt-at', p === hk && !!kids.length);
+        (kids.length && kids.every(b => b.dataset.xside) ? M0.c2 : M0.c1).append(s);
+        if (kids.length && kids.every(b => b.dataset.xside)) across.push(p);
+        for (const b of kids) { let at = false; try { at = !b.dataset.xside && !!(M.atView && M.atView(b.id)); } catch (e) { /* not ready */ } if (at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+      }
+      M0.c2.hidden = !across.length; views.classList.toggle('mt-one', !across.length);
+      const first = [...M0.c1.querySelectorAll('.mt-sec')].find(s => s.classList.contains('mt-at')); if (first) M0.c1.insertBefore(first, M0.c1.children[1] || null);
+      return;
+    }
+    const secs = [...M0.pop.querySelectorAll(':scope > .mt-sec')];
+    for (const s of secs) {
+      const key = s.dataset.sec, row = ROW[k + ':' + key];
+      s.hidden = !(key === 'keys' || key === 'about') && ![...row.children].some(vis);
+      const isHouse = !!HOUSE_WORD[key] || /^vw/.test(key), at = isHouse && (key === hk || (hk === 'vw' && /^vw/.test(key)));
+      s.classList.toggle('mt-at', at && !s.hidden); s.classList.toggle('mt-far', isHouse && !at);
+      if (k === 'show' && HOUSE_WORD[key]) s.firstChild.textContent = houseHead(key);
+      s.style.order = key === 'here' ? -3 : at ? -2 : 0;
+    }
+    if (k === 'show') { const s = ROW['show:here'].parentNode; s.firstChild.textContent = HOUSE_WORD[hk] ? 'The house you are in: ' + HOUSE_WORD[hk] : 'The house you are in'; }
+    if (k === 'help') about.textContent = (h1.textContent || '').replace(/\s+/g, ' ').trim().replace(/^Midtown House\s*·\s*/, 'Midtown House: ');
+  }
+  function place(m) {
+    m.pop.style.left = '0px';
+    const r = m.pop.getBoundingClientRect(), over = r.right - (innerWidth - 8);
+    if (over > 0) m.pop.style.left = `${-Math.min(over, r.left - 8)}px`;
+  }
+  function anchors() {
+    const hb = header.hidden ? 0 : header.getBoundingClientRect().bottom, sb = MENU.show.btn.getBoundingClientRect();
+    document.documentElement.style.setProperty('--mt-bottom', `${Math.round(hb)}px`);
+    document.documentElement.style.setProperty('--mt-show-left', `${Math.round(Math.max(12, Math.min(innerWidth - 312, sb.left)))}px`);
+  }
+  function openMenu(k, focusFirst) {
+    if (open && open !== k) closeMenu();
+    const m = MENU[k]; arrange(k); m.pop.hidden = false; m.btn.setAttribute('aria-expanded', 'true'); open = k; place(m);
+    if (focusFirst) { const f = m.pop.querySelector('button:not([disabled]), input, select'); const vf = f && [...m.pop.querySelectorAll('button:not([disabled]), input, select')].find(x => x.offsetParent); (vf || f) && (vf || f).focus(); }
+  }
+  function closeMenu(refocus) {
+    if (!open) return; const m = MENU[open]; m.pop.hidden = true; m.btn.setAttribute('aria-expanded', 'false'); open = null;
+    if (refocus) m.btn.focus();
+  }
+  for (const [k, m] of Object.entries(MENU)) {
+    m.btn.addEventListener('click', () => (open === k ? closeMenu() : openMenu(k)));
+    m.btn.addEventListener('pointerenter', () => { if (open && open !== k) openMenu(k); });
+    m.btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); openMenu(k, true); } });
+    m.pop.addEventListener('click', e => { const b = e.target.closest('button'); const s = b && b.closest('.mt-sec'); if (s && s.dataset.close === '1') closeMenu(); });
+  }
+  document.addEventListener('pointerdown', e => { if (open && !MENU[open].item.contains(e.target)) closeMenu(); }, true);
+  window.addEventListener('keydown', e => { if (open && (e.key === 'Escape' || e.code === 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); closeMenu(true); } }, true);
+  window.addEventListener('resize', () => { anchors(); if (open) place(MENU[open]); });
+  const set0 = M.set; M.set = hide => { if (hide) closeMenu(); set0(hide); anchors(); };
+  // ---- the bar's "where you are" words, a couple of times a second (UI only)
+  let fr = 0, hereS = '';
+  (function tick() {
+    if (++fr % 20 === 0) {
+      const w = where(), H = houses(), t = !w ? '' : HOUSE_WORD[w] ? `<b>${HOUSE_WORD[w]}</b>${H[w] && H[w].show ? ' · ' + H[w].show : ''}` : `<b>${{ lobby: 'Lobby', backstage: 'Backstage', street: 'Broadway' }[w] || ''}</b>`;
+      if (t !== hereS) { hereS = t; here.innerHTML = t; here.title = t ? 'Where you are: ' + here.textContent : ''; here.hidden = !t; }
+      anchors();
+    }
+    requestAnimationFrame(tick);
+  })();
+  // ---- THE CHECK: every control the header had is in the bar or a menu; with its menu open each is on screen and the topmost thing
+  // at its middle (clickable), on this side; the bar is one row and fits 1366 px; Escape and a click away close a menu.
+  const CORE = ['v-back', 'v-front', 'v-stage', 'v-gallery', 'v-wing', 'v-fly', 'v-lobby', 'v-house2', 'v-vanwezel', 'v-backstage', 'v-under', 'v-pit', 'v-street', 'v-street-east',
+    'v-morsani', 'v-cmseats', 'v-cmstage', 'v-cmback', 'v-cmdock', 'v-cmdress', 'v-cmbooth', 'v-vwback', 'v-vwbooth', 'v-vwcrew', 'v-vwstage', 'r-rig', 'w-1', 'w-2', 'sm-voices', 'act-tags',
+    'rumble', 'st-modes', 'bright', 'vw-bright', 'u-front-up', 'u-front-down', 'u-back-up', 'u-back-down', 'vw-lift-down', 'vw-lift-up', 'vw-guards', 'vw-doors', 'aud-btn', 'm-orbit', 'm-walk',
+    'c-director', 'c-photo', 'b-toggle', 'l-toggle', 'ws-flys', 'ws-spikes', 'ws-help', 'p-toggle', 'sh-toggle', 'bk-toggle', 't2-toggle', 'usk', 'menu-toggle'];
+  const SIDE_IDS = { midtown: ['v-vwund', 's-fit', 's-real'], vw: ['bj-toggle', 'v-vwstore', 'v-vwunder', 'v-vwham', 'und-set-0', 'und-set-1', 'und-set-2', 'und-set-3', 'und-set-4', 'und-set-5', 'und-set-6', 'und-set-clock', 'und-set-reset', 'und-curtain', 'lo-out', 'lo-in', 'lo-pause', 'lo-cancel', 'lo-speed'] };
+  function check() {
+    const fails = [], notes = [], hid0 = M.hidden, open0 = open;
+    if (hid0) M.set(false);
+    closeMenu(); sortAll();
+    let side = null; try { side = window.MIDTOWN && MIDTOWN.portal && MIDTOWN.portal.state && MIDTOWN.portal.state.side; } catch (e) { /* none */ }
+    const want = CORE.concat(side && SIDE_IDS[side] ? SIDE_IDS[side] : []);
+    const missing = want.filter(id => !document.getElementById(id));
+    if (missing.length) fails.push('missing: ' + missing.join(', '));
+    const outside = want.filter(id => { const e = document.getElementById(id); return e && id !== 'menu-toggle' && !header.contains(e); });
+    if (outside.length) fails.push('outside the bar: ' + outside.join(', '));
+    // every control in the header, by its menu
+    const ctrls = [...header.querySelectorAll('button, input:not([type=hidden]), select')].filter(c => !c.closest('#usk-menu, .mt-keys'));
+    const byMenu = new Map(); for (const c of ctrls) { const p = c.closest('.mt-pop'); const k = p ? p.id.replace('mt-pop-', '') : ''; if (!byMenu.has(k)) byMenu.set(k, []); byMenu.get(k).push(c); }
+    let seen = 0, pageHidden = [], bad = [];
+    for (const [k, list] of byMenu) {
+      if (k) openMenu(k);
+      for (const c of list) {
+        const pageHid = (() => { for (let e = c; e && e !== header; e = e.parentElement) { if (e.classList.contains('mt-sec') || e.classList.contains('mt-pop') || e.classList.contains('mt-col') || e.classList.contains('mt-item')) break; if (e.hidden || getComputedStyle(e).display === 'none') return true; } return false; })();
+        if (pageHid) { pageHidden.push(c.id || c.textContent.trim()); continue; }
+        c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const onScreen = r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5;
+        const top = onScreen ? document.elementFromPoint(x, y) : null, hit = !!top && (top === c || c.contains(top) || (top.tagName === 'LABEL' && top.contains(c)));
+        if (!onScreen || !hit) bad.push(`${c.id || c.textContent.trim().slice(0, 20)} (${k || 'bar'}: ${!onScreen ? 'off screen' : 'covered by ' + (top ? top.tagName.toLowerCase() + (top.id ? '#' + top.id : '') : 'nothing')})`);
+        else seen++;
+        const tall = r.height; if (c.tagName === 'BUTTON' && onScreen && tall < 28) notes.push(`${c.id || c.textContent.trim()} ${Math.round(tall)} px high`);
+      }
+      if (k) closeMenu();
+    }
+    if (bad.length) fails.push(`not visible or not clickable with its menu open: ${bad.slice(0, 12).join('; ')}`);
+    // the bar: one row, and its natural width within 1366 px
+    const kids = [...header.children].filter(vis), tops = new Set(kids.map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
+    const cs = getComputedStyle(header), gap = parseFloat(cs.columnGap) || 0, natural = kids.reduce((s, e) => s + e.getBoundingClientRect().width, 0) + gap * (kids.length - 1) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const hh = header.getBoundingClientRect().height;
+    if (tops.size > 1 || hh > 50) fails.push(`the bar is not one row (${tops.size} rows, ${Math.round(hh)} px high)`);
+    if (natural > 1366) fails.push(`the bar needs ${Math.round(natural)} px: over 1366`);
+    if (header.scrollWidth > header.clientWidth + 1) fails.push(`the bar overflows the window (${header.scrollWidth} > ${header.clientWidth})`);
+    // closing: Escape, and a click away
+    openMenu('go'); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true })); if (open) fails.push('Escape did not close a menu'); closeMenu();
+    openMenu('show'); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); if (open) fails.push('a click away did not close a menu'); closeMenu();
+    if (open0) openMenu(open0); if (hid0) M.set(true);
+    const menus = [...byMenu.keys()].filter(Boolean);
+    const summary = `${fails.length ? 'FAIL — ' + fails.join(' | ') : 'PASS'} — ${side || 'fixed'} page: ${want.length - missing.length} of ${want.length} known controls present; ${seen} controls in the bar and ${menus.length} menus (${menus.join(', ')}) each on screen and clickable with its menu open${pageHidden.length ? `; ${pageHidden.length} hidden by the page itself, as before (${pageHidden.slice(0, 8).join(', ')}${pageHidden.length > 8 ? '…' : ''})` : ''}; the bar one row, ${Math.round(hh)} px high, needs ${Math.round(natural)} of 1366 px${notes.length ? '; short: ' + notes.slice(0, 4).join(', ') : ''}`;
+    console.info('menu.check: ' + summary);
+    return { pass: !fails.length, summary, fails, seen, pageHidden, natural: Math.round(natural) };
+  }
+  Object.assign(M, { open: openMenu, close: closeMenu, sort: sortAll, home: menuHome, check });
+  Object.defineProperty(M, 'current', { get: () => open, configurable: true });
+  sortAll(); watch(); anchors();
+})();
+</script>
 
 <script>
 /* THE START-UP's count of what is still coming (2026-12-21, the load pass): every same-origin fetch and image in flight, so the
@@ -34255,6 +34564,7 @@ function sideOfferFor(item) {
 function sideTick(dt) {
   if (window.MIDTOWN && !MIDTOWN.portal) {
     MIDTOWN.portal = MIDTOWN.sides = SIDES_API; MIDTOWN.checkAll = checkAll;
+    if (window.MIDTOWN_MENU) MIDTOWN.menu = window.MIDTOWN_MENU;   // THE MENU BAR (its wiring is the script after the header)
     if (SIDES.on && SIDES.side === 'midtown' && MIDTOWN.vanWezel) {   // the Understudy's checks, on the side it is not loaded on: a clear pass-through
       for (const k of ['day', 'scenery']) if (!MIDTOWN.vanWezel[k]) MIDTOWN.vanWezel[k] = { notLoaded: true, check: () => sideNotLoaded(`vanWezel.${k}`) };
     }
@@ -34379,6 +34689,7 @@ const CHECK_ALL = [
   ['street', 'both', M => M.street.check()],   // THE STREET's walks and THE STREET'S FILL (2026-12-21)
   ['perf', 'both', M => M.perf.check()], ['show.light.flashCheck', 'vw', M => M.show.light.flashCheck()], ['vanWezel.doorsAuto', 'vw', M => M.vanWezel.doorsAuto.check()],   // (the watch-through fixes, 2026-12-21)
   ['clock.check12', 'both', M => M.clock.check12({ async: false })],   // (the words on screen now; check12() alone also visits six moments of the day)
+  ['menu', 'both', M => M.menu.check()],   // THE MENU BAR (2026-12-22): every control the header had, in the bar or a menu, on screen and clickable
 ];
 function checkSideLoaded() { return SIDES.on ? SIDES.side : VW_NATIVE ? 'vw' : H1_NATIVE ? 'midtown' : null; }
 function checkVerdict(r) {
@@ -34391,6 +34702,15 @@ function checkVerdict(r) {
   }
   const s = String(r); return [/\bFAIL/.test(s) ? 'FAIL' : /\bPASS/.test(s) ? 'PASS' : '?', s];
 }
+// THE MENU BAR's questions to the page (its wiring is the script after the header, which runs before this module): where the camera
+// is (BLD.where), the place a view looks from, whether the camera stands at a view, whose show the Show button's panel is, the houses
+if (window.MIDTOWN_MENU) Object.assign(window.MIDTOWN_MENU, {
+  where: () => BLD.where || null,
+  placeOf: id => { const r = SIDES.remote[id], e = r ? r.at()[0] : VIEWS[id] && VIEWS[id][0]; return e ? bldWhere(e[0], e[1], e[2]) : null; },
+  atView: id => { const v = VIEWS[id], p = camera.position; return !!v && Math.hypot(p.x - v[0][0], p.y - v[0][1], p.z - v[0][2]) < 1.2; },
+  shHouse: () => VW_NATIVE ? 'vw' : 'h1',
+  houses: () => { const o = {}; for (const k of Object.keys(HOUSES)) { let show = null; try { show = HOUSES[k].show; } catch (e) { /* not loaded */ } o[k] = { name: HOUSES[k].name, show }; } return o; },
+});
 async function checkAll(opts = {}) {
   const M = window.MIDTOWN, side = checkSideLoaded(), rows = [];
   let list = CHECK_ALL.slice();
