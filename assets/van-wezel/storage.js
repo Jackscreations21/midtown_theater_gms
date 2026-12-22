@@ -611,7 +611,7 @@ function build(THREE, opts) {
   smallG.add(shutter); zones.store.push(shutter); draws++;
   const api = { group, small: smallG, zones, spec: S, bays: BAYS, shelves, under: UNDER_AREAS, hampers: HAMPERS, crates: CRATES, skips: SKIPS, door: 0, warnings, rack: { x0: RK.x0, x1: RK.x1, z0: RK.z0, z1: RK.z1, levels: RK.levels.slice(0, 3) },
     crewRoom: { door: [S.crew[1] + 0.6, (dz0 + dz1) / 2], inside: [[56.2, 16.4], [57.6, 16.4], [56.2, 19.2], [57.6, 19.2], [58.6, 16.6], [58.6, 19.5], [55.4, 18.0], [58.9, 18.0]] },
-    standby: (() => { const o = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) o.push([56.4 + i * 0.8, 22.5 + j * 0.6]); return o; })(),
+    standby: (() => { const o = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) o.push([56.4 + i * 0.8, 22.5 + j * 0.65]); return o; })(),   // (18: one each)
     stats: { draws, triangles: Math.round(tris), ms: 0 } };
   api.setDoor = function (u) { u = Math.max(0, Math.min(1, +u || 0)); if (u === api.door && shutter.userData.set) return api; api.door = u; shutter.userData.set = true; const h = Math.max(0.02, 1 - u); shutter.scale.set(1, h, 1); if (shM.map) shM.map.offset.y = u * (SH.y1 - SH.y0) / 1.6; shutter.visible = u < 0.995; return api; };
   api.setDoor(0);

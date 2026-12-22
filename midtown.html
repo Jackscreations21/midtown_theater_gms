@@ -43224,7 +43224,7 @@ function loPlanCtx(dir, look) {
     if (travel === 'push' || n === 1) { const k = Math.min(n, Math.max(1, Math.floor(lat * 2 / 0.62)));
       for (let i = 0; i < n; i++) { if (i < k) out2.push(at(-(along + 0.38), k > 1 ? -lat + 0.31 + i * (2 * lat - 0.62) / (k - 1) : 0)); else out2.push(at(-along + 0.3 + (i - k) * 0.7, (i % 2 ? 1 : -1) * (lat + 0.36))); } return out2; }
     if (n === 2) return [at(along + 0.36, 0), at(-(along + 0.36), 0)];
-    return [at(along + 0.36, -lat * 0.5), at(along + 0.36, lat * 0.5), at(-(along + 0.36), -lat * 0.5), at(-(along + 0.36), lat * 0.5)];
+    const l2 = Math.max(lat * 0.5, 0.3); return [at(along + 0.36, -l2), at(along + 0.36, l2), at(-(along + 0.36), -l2), at(-(along + 0.36), l2)];   // (two at an end at least 0.6 m apart)
   };
   const moveJob = (it, to, opt) => {
     const T = tr(it.id), A = T.cur, level = A.level, Gl = G[level], skip = new Set([it.id, it.parentItem, ...(it.split || [])].filter(Boolean)); T.relax = opt.relax || 0;
@@ -43240,7 +43240,7 @@ function loPlanCtx(dir, look) {
     const fl0 = loFloor(level, A.F.p.x, A.F.p.z), fl1 = loFloor(to.level, to.F.p.x, to.F.p.z), h0 = A.F.p.y - fl0, h1 = to.F.p.y - fl1;
     const hc = opt.travel === 'push' ? Math.max(0, Math.min(h0, h1, 0.02)) : opt.travel === 'fold' ? 1.05 : Math.max(0.3, Math.min(1.0, Math.max(h1, 0.3)));
     const Tp = loMoveTime(Lp, v, acc), pq3 = { pts: pp.map(q => [q[0], q[1], 0]), cum, L: Lp, fixed: Math.atan2(pp[pp.length - 1][0] - pp[0][0], pp[pp.length - 1][1] - pp[0][1]) }, head0 = pq3.fixed ?? (pp.length > 1 ? loHead(pq3, 0) : 0), head1 = pq3.fixed ?? (pp.length > 1 ? loHead(pq3, Lp) : 0);   // (carried: its carriers keep their places round it the whole way; pushed: behind it, round the corners)
-    const n = opt.crew.length, gr0 = gripsAt(it, Ft, head0, n, opt.travel);
+    const n = opt.crew.length, gr0 = gripsAt(it, A.F, head0, n, opt.travel);   // (where the hands go on it as it lies: a cloth or a cable folded up from its ends)
     // the crew's ways in: each from where it stands to its hand-hold (walked on the level, round the pieces at rest)
     const wg = wgrid(level, skip), walks = opt.crew.map((b, i) => { const gp = [gr0[i][0], gr0[i][1]], p = b.level === level ? wpath(Gl, wg, b.at, gp) : [b.at, gp]; const cm = loCum(p); return { b, pts: p, T: Math.max(0.6, cm[cm.length - 1] / LOUT.walk + 0.4) }; });
     // ONE PIECE MOVING AT A TIME IN A LANE (the lane's cursor, opt.notBefore: the last piece's arrival): no two pieces cross each
@@ -43264,7 +43264,7 @@ function loPlanCtx(dir, look) {
   };
   const travelM = tv => tv === 'push' ? 0.25 : 0.2;
   // crew back to standby (the store's lane, west) after a job, on the deck; or to a spot given
-  const standby = (b, t, spot) => { const sb = spot || S.standby[b.i % S.standby.length], Gl = G[b.level] || G.deck; if (b.level !== 'deck') return t; const p = wpath(Gl, wgrid('deck', new Set()), b.at, sb); const te = walk(b, p, Math.max(t, b.free), 'deck'); b.free = te; b.face = Math.PI; return te; };
+  const standby = (b, t, spot) => { const sb = spot || S.standby[Math.max(0, P.bodies.indexOf(b)) % S.standby.length], Gl = G[b.level] || G.deck; if (b.level !== 'deck') return t; const p = wpath(Gl, wgrid('deck', new Set()), b.at, sb); const te = walk(b, p, Math.max(t, b.free), 'deck'); b.free = te; b.face = Math.PI; return te; };
   return { P, man, G, sp, out, tr, seg, pool, stand, walk, moveJob, standby, wgrid, wpath, home, show, liftTop, both, t0w };
 }
 // ---- THE LANES, and the plan put together
@@ -43679,8 +43679,11 @@ function loPlan(dir, look) {
     for (const s of b.segs) { if (s.t0 > t + 1e-3) fill.push({ t0: t, t1: s.t0, k: 'stand', x: at[0], z: at[1], face, level: lev, what: 'idle', y: at[2] }); t = Math.max(t, s.t1);
       const e = loBodyEnd(s); at = e.at; face = e.face; lev = e.level; }
     if (t < P.dur) fill.push({ t0: t, t1: P.dur + 1e6, k: 'stand', x: at[0], z: at[1], face, level: lev, what: 'idle', y: at[2] });
-    b.segs = b.segs.concat(fill).sort((a, c) => a.t0 - c.t0); loBridge(P, b); }
+    b.segs = b.segs.concat(fill).sort((a, c) => a.t0 - c.t0); }
+  loIdleOff(P, L.C, out); loSpread(P); for (const b of P.bodies) loBridge(P, b);
   P.steps.sort((a, b) => a.t - b.t);
+  // the pit door (between the pit's floor and the trap room): open from the props crew's first time below to their last
+  { let a = Infinity, z = -Infinity; for (const b of P.bodies) if (/^lo-props/.test(b.name) || /^props/.test(b.name)) for (const s of b.segs) if (s.level === 'under' && s.t1 < 1e8) { a = Math.min(a, s.t0); z = Math.max(z, s.t1); } P.pitOpen = a < z ? [a - 8, z + 4] : null; }
   P.ms = performance.now() - t0w;
   P.count = [...P.items.values()].filter(T => !T.it.split).length;
   delete P.R.sec; P.R.rest = [];                                  // (the reservation's work is done: let it go)
@@ -43741,7 +43744,7 @@ function loBridge(P, b) {
     const reWalk = (w, pts) => { const cm = loCum(pts), L = cm[cm.length - 1], v = L / Math.max(0.3, w.t1 - w.t0 - 0.4); if (v > 1.7) return false; w.pts = pts; w.cum = cm; w.L = L; w.speed = Math.max(v, Math.min(w.speed || 0, 1.7)); return true; };   // (only if it still walks at a person's pace)
     if (n.k === 'walk' && reWalk(n, [[a[0], a[1], a[2]], ...n.pts.slice(1)])) continue;
     if (s.k === 'walk' && reWalk(s, [...s.pts.slice(0, -1), [c[0], c[1], c[2]]])) continue;
-    if (n.k === 'stand' && (n.what === 'idle' || !n.what)) { n.x = a[0]; n.z = a[1]; n.y = a[2]; continue; }
+    if (n.k === 'stand' && (n.what === 'idle' || !n.what)) { const nd = d / 1.2 + 0.3; if (n.t1 - n.t0 > nd + 0.2) { out.push({ t0: n.t0, t1: n.t0 + nd, k: 'walk', pts: [[a[0], a[1], a[2]], [c[0], c[1], c[2]]], cum: [0, d], L: d, level: n.level, speed: d / nd }); n.t0 += nd; } else { n.x = a[0]; n.z = a[1]; n.y = a[2]; } continue; }   // (stepped aside to its own place: THE ROOM TO STAND)
     // a wait before: its last d / 1.2 s walked
     const need = d / 1.2 + 0.3;
     if (s.k === 'stand' && s.t1 - s.t0 > need + 0.2) { const t1 = s.t1; s.t1 = t1 - need; out.push({ t0: t1 - need, t1, k: 'walk', pts: [[a[0], a[1], a[2]], [c[0], c[1], c[2]]], cum: [0, d], L: d, level: s.level, speed: d / need }); continue; }
@@ -43750,6 +43753,46 @@ function loBridge(P, b) {
   }
   b.segs = out.sort((x, y) => x.t0 - y.t0);
 }
+// THE ROOM TO STAND: two of the crew waiting on one spot (the stair's head, a gang's place by a piece) — each after the first
+// stands aside, 0.6 m to 1.8 m, on a cell the walk's grid clears and clear of every other one waiting then
+function loSpread(P) {
+  const G = LO.grids, placed = [], R = 0.55;
+  const free = (lev, x, z) => { if (lev === 'house') return true; const Gl = G[lev === 'lift' || lev === 'pit' ? 'under' : lev]; if (!Gl) return true; const [i, j] = loCellOf(Gl, x, z); return i >= 0 && j >= 0 && i < Gl.nx && j < Gl.nz && !Gl.g[j * Gl.nx + i]; };
+  const lv = l => (l === 'under' ? 'u' : 't'), clash = (s, x, z) => placed.some(q => q.lev === lv(s.level) && q.t0 < s.t1 && s.t0 < q.t1 && Math.hypot(q.x - x, q.z - z) < R);
+  for (const b of P.bodies) for (const s of b.segs) {
+    if (s.k !== 'stand' || s.t1 - s.t0 < 1 || s.level === 'lift') continue;
+    if (clash(s, s.x, s.z)) { let done = false;
+      for (const r of [0.6, 0.9, 1.2, 1.8]) { for (let k = 0; k < 8 && !done; k++) { const a = k * Math.PI / 4 + (b.i || 0) * 0.3, x = s.x + r * Math.cos(a), z = s.z + r * Math.sin(a); if (free(s.level, x, z) && !clash(s, x, z)) { s.x = x; s.z = z; if (s.level === 'house' && s.y !== undefined) s.y = groundAt(x, z, s.y + 0.5) ?? s.y; done = true; } } if (done) break; } }
+    placed.push({ x: s.x, z: s.z, t0: s.t0, t1: s.t1, lev: lv(s.level) });
+  }
+}
+// THE DECK CLEARED BETWEEN JOBS (the owner: "some techs just watched"): one of the deck, house or props crew with more than
+// ~25 s to wait on the stage walks off to her own place by the store's bench and back in time for the next piece (the fly crew
+// stay at the rail: that is their place). The ways: round the whole set (out: as it stood; in: as it ends), so clear at any time
+const LO_IDLE = { max: 20, area: [60.3, 96.7, -0.3, 14.1] };
+function loIdleOff(P, C, out) {
+  const A = LO_IDLE.area, S = vwStore.api, saved = [];
+  for (const T of P.items.values()) { saved.push([T, T.cur]); const st = out ? T.start : T.end; if (st && st.F) T.cur = { F: st.F, level: st.level, vis: st.vis }; }
+  let wg = null; try { wg = C.wgrid('deck', new Set()); } finally { for (const [T, c] of saved) T.cur = c; }
+  const Gl = C.G.deck, path = (a, b) => { const p = C.wpath(Gl, wg, a, b).map(q => [q[0], q[1], loFloor('deck', q[0], q[1])]); return { pts: p, cum: loCum(p) }; };
+  P.idleOff = 0;
+  for (const b of P.bodies) { if (/^fly/.test(b.name)) continue; const sb = S.standby[Math.max(0, P.bodies.indexOf(b)) % S.standby.length], add = [];
+    for (const s of b.segs) { if (s.k !== 'stand' || (s.what && s.what !== 'idle') || s.level !== 'deck' || !(s.x > A[0] && s.x < A[1] && s.z > A[2] && s.z < A[3])) continue;
+      const D = Math.min(s.t1, P.dur) - s.t0; if (D <= LO_IDLE.max + 5) continue;
+      const w = path([s.x, s.z], sb); const L = w.cum[w.cum.length - 1], Tw = L / LOUT.walk + 0.4, last = s.t1 > P.dur;
+      const nx = last ? null : b.segs.filter(x => x !== s && x.t0 >= s.t1 - 1e-6).sort((x, y) => x.t0 - y.t0)[0], nq = nx ? loBodyAt(P, { segs: [nx], home: b.home }, nx.t0 + 1e-3) : null;
+      const wb = nq ? path(sb, [nq.x, nq.z]) : null, Lb = wb ? wb.cum[wb.cum.length - 1] : L, Tb = Lb / LOUT.walk + 0.4; if (!last && D < Tw + Tb + 10) continue;   // (back to where the next job starts, not where she stood)
+      const t0 = s.t0, t1 = s.t1, back = wb ? { pts: wb.pts, cum: wb.cum } : { pts: w.pts.slice().reverse(), cum: null };
+      add.push({ t0, t1: t0 + Tw, k: 'walk', pts: w.pts, cum: w.cum, L, level: 'deck', speed: LOUT.walk });
+      if (last) { s.t0 = t0 + Tw; s.x = sb[0]; s.z = sb[1]; s.y = undefined; s.face = Math.PI; }
+      else { back.cum = back.cum || loCum(back.pts); add.push({ t0: t1 - Tb, t1, k: 'walk', pts: back.pts, cum: back.cum, L: Lb, level: 'deck', speed: LOUT.walk }); add.push({ t0: t0 + Tw, t1: t1 - Tb, k: 'stand', x: sb[0], z: sb[1], face: Math.PI, level: 'deck', what: 'idle' }); s.t0 = s.t1 = t1; s.dead = true; }
+      P.idleOff++; }
+    b.segs = b.segs.filter(s => !s.dead).concat(add).sort((x, y) => x.t0 - y.t0); }
+}
+// the check's measure: person-seconds of the deck, house and props crew standing idle on the stage beyond LO_IDLE.max at a time
+function loIdleOver(P) { const A = LO_IDLE.area; let tot = 0, worst = null;
+  for (const b of P.bodies) { if (/^fly/.test(b.name)) continue; for (const s of b.segs) { if (s.k !== 'stand' || (s.what && s.what !== 'idle') || s.level !== 'deck' || !(s.x > A[0] && s.x < A[1] && s.z > A[2] && s.z < A[3])) continue; const D = Math.min(s.t1, P.dur) - s.t0; if (D > LO_IDLE.max) { tot += D - LO_IDLE.max; if (!worst || D > worst.D) worst = { who: b.name, t: s.t0, D }; } } }
+  return { tot, worst }; }
 // ---- THE BODIES (the load-out call): the day's way of making one (THE UNDERSTUDY'S DAY, undDayBuild), in the costume file's crew
 // blacks; hidden unless a load-out or load-in is on. Made when a plan is first wanted.
 function loBodies() {
@@ -43907,6 +43950,7 @@ function loPoseHall(P, t) {
   const L = vwLift; if (L) { const y = loLiftY(P, t), su = P.stair.length ? loKeysAt(P.stair, t, 1) : 1;
     if (Math.abs(L.y - y) > 1e-5) { L.y = y; vwLiftAt(L); } if (Math.abs(L.stairU - su) > 1e-5) { L.stairU = su; vwStairAt(L); } L.v = 0; L.state = L.target = 'SEATING'; }
   if (vwStore && vwStore.api) vwStore.api.setDoor(P.door.length ? loKeysAt(P.door, t, 0) : 0);
+  const pd = LO.pitDoor || (LO.pitDoor = DOORS.list.find(e => e.name === 'Van Wezel orchestra pit')); if (pd) { const w = !!(P.pitOpen && t >= P.pitOpen[0] && t <= P.pitOpen[1]); if (!!pd.want !== w) pd.want = w; }   // (THE DOORS animate it, off dt)
   const r = GHOST.list[2]; if (r) { const g = loGhostAt(P, t); if (r.want !== (g.on ? 1 : 0)) ghostSet(2, g.on, g.on ? 'the load-out: the ghost light set' : 'the load-out: the work lights on', g.on ? 4 : 1.2);
     const k = `${g.x.toFixed(3)},${g.z.toFixed(3)},${g.rot.toFixed(3)}`; if (LO.ghostKey !== k) { LO.ghostKey = k; ghostPlace(r, { x: g.x, y: g.y, z: g.z, rot: g.rot }); } }
 }
@@ -43967,6 +44011,7 @@ function loRelease(look) {
   if (man) for (const it of man.items) { if (it.parentItem) { const s = LO.chunks.get(it.id); if (s) s.visible = false; continue; } const g = it.group; g.matrixAutoUpdate = true; g.position.copy(it.rest.pos); g.quaternion.copy(it.rest.quat); g.scale.copy(it.rest.scl); g.visible = true; }
   for (const T of (LO.plan ? LO.plan.items.values() : [])) T.cache = null;
   if (LO.group) LO.group.visible = false; for (const c of LO.bodies || []) c.g.visible = false;
+  if (LO.pitDoor) LO.pitDoor.want = false;
   LO.mode = null; LO.plan = null; LO.rate = 0; LO.tau = 0;
   A.setState(look === 'a2' ? 'act2' : 'preshow'); USC.state = null; USC.ip = -1; USC.trim = null; USC.liKey = null; USC.kS = USC.kH = -1;
   USC.dirty = look === 'a2' ? true : false;
@@ -44095,16 +44140,19 @@ function loCheck(o = {}) {
     for (const T of P.items.values()) for (const g of T.segs) { if (g.k !== 'path') continue; const Gl = G[g.level]; if (!Gl) continue; for (let d = 1.2; d <= g.L - 1.2; d += 0.25) { const q = loAlong(g.pts, g.cum, d, LO_PT), [i, j] = loCellOf(Gl, q[0], q[1]); if (i < 0 || j < 0 || i >= Gl.nx || j >= Gl.nz) continue; pts++; if (Gl.g[j * Gl.nx + i]) { offGrid++; offIds.add(T.it.id); } } }   // (a way's first and last 1.2 m are its piece's own place, maybe inside what it stood in; off the grid is the lift)
     line(offGrid <= pts * 0.01, `${name}: the pieces' ways on the floor, through no wall: ${pts} points, ${offGrid} on a cell the floor test does not clear${offGrid ? ' (' + [...offIds].slice(0, 8).join(', ') + ')' : ''}`);
     // speeds: pieces (by how each goes) and bodies, a quarter-second apart
-    let worstI = { v: 0 }, worstB = { v: 0 }, meet = 0;
+    let worstI = { v: 0 }, worstB = { v: 0 }, meet = 0, meetS = 0; const meetAt = {};
     const prev = new Map(), F2 = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
     for (let t = 0; t <= P.dur; t += 0.5) {
       for (const T of P.items.values()) { const vis = loItemAt(T, t, F2), q = prev.get(T); if (q && vis && T.lastVis) { const fly = T.segs.some(g => g.ease === 'fly' && t >= g.t0 && t <= g.t1 + 0.5), v = fly ? F2.p.distanceTo(q) / 0.5 : Math.hypot(F2.p.x - q.x, F2.p.z - q.z) / 0.5, vy = Math.abs(F2.p.y - q.y) / 0.5, lim = fly ? 1.9 : T.segs.some(g => g.k === 'lift' && t >= g.t0 && t <= g.t1 + 0.5) ? VW_LIFT.vmax + 0.05 : vy > 2.5 ? 0 : 1.35;   // (across the floor at a brisk carry at most; up or down, a lift's or a lowering's pace, the aisles' steps a little)
         if (v > lim && v - lim > worstI.v - (worstI.lim || 0)) worstI = { v: +Math.max(v, vy).toFixed(2), lim, id: T.it.id, t }; } T.lastVis = vis; prev.set(T, (q || new THREE.Vector3()).copy(F2.p)); }
-      const bs = P.bodies.map(b => { const q = loBodyAt(P, b, t); return [q.x, q.z, q.y]; });
+      const bs = P.bodies.map(b => { const q = loBodyAt(P, b, t); return [q.x, q.z, q.y, (q.speed || 0) > 0.05]; });
       bs.forEach((q, i) => { const k = 'b' + i, pq = prev.get(k); if (pq) { const v = Math.hypot(q[0] - pq[0], q[1] - pq[1]) / 0.5; if (v > worstB.v) worstB = { v: +v.toFixed(2), who: P.bodies[i].name, t }; } prev.set(k, q); });
-      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) if (Math.abs(bs[i][2] - bs[j][2]) < 1 && Math.hypot(bs[i][0] - bs[j][0], bs[i][1] - bs[j][1]) < 0.45) meet++;
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) if (Math.abs(bs[i][2] - bs[j][2]) < 1 && Math.hypot(bs[i][0] - bs[j][0], bs[i][1] - bs[j][1]) < 0.45) { meet++; if (!bs[i][3] && !bs[j][3]) { meetS++; const k = `${P.bodies[i].name}+${P.bodies[j].name}`; meetAt[k] = (meetAt[k] || 0) + 0.5; } }
     }
-    line(worstI.v === 0 && worstB.v <= 1.75, `${name}: nothing faster than its mover — pieces ${worstI.v ? `${worstI.v} m/s (${worstI.id} at ${loHms(worstI.t)}, its limit ${worstI.lim})` : 'within their pace (carried and pushed 1.35 m/s at most across the floor, flown 1.9 at the peak, the lift 0.45)'}, bodies ${worstB.v} m/s at most (${worstB.who || '—'}); body pairs closer than 0.45 m: ${meet} half-seconds`);
+    line(worstI.v === 0 && worstB.v <= 1.75, `${name}: nothing faster than its mover — pieces ${worstI.v ? `${worstI.v} m/s (${worstI.id} at ${loHms(worstI.t)}, its limit ${worstI.lim})` : 'within their pace (carried and pushed 1.35 m/s at most across the floor, flown 1.9 at the peak, the lift 0.45)'}, bodies ${worstB.v} m/s at most (${worstB.who || '—'})`);
+    const mw = Object.entries(meetAt).sort((x, y) => y[1] - x[1])[0];
+    line(meetS * 0.5 <= 180, `${name}: nobody stands in another — ${(meetS * 0.5).toFixed(0)} person-seconds of two still within 0.45 m (allowed 180; the most ${mw ? mw[0] + ' ' + mw[1] + ' s' : '—'}); passing on the move ${((meet - meetS) * 0.5).toFixed(0)} s`);
+    const io = loIdleOver(P); line(io.tot <= 900, `${name}: nobody idle on the stage — ${io.tot.toFixed(0)} person-seconds of the deck, house and props crew standing there past ${LO_IDLE.max} s at a time (allowed 900; the longest ${io.worst ? io.worst.who + ' ' + io.worst.D.toFixed(0) + ' s at ' + loHms(io.worst.t) : '—'}); ${P.idleOff || 0} waits walked off to the store`);
     res[P.key] = { dur: P.dur, jobs: P.jobs.length, warn: P.warn.length, delays: P.stats.delays, clash: P.stats.clash, fail: P.stats.fail };
   }
   // 3. seek = play (the out of Act One plan): played on from 0 in half seconds, the poses at ten moments compared with a seek straight there
