@@ -67,10 +67,10 @@ function jointZone(n) {
   return ZONE.hand;                                          // hand_* and every finger
 }
 // part kinds (the kit and crowd geometry carry one per vertex; the shader paints and shows/hides by it)
-const K = { shoe: 23, boot: 24, body: 0, hair1: 1, hair2: 2, eye: 3, brow1: 4, brow2: 5, beard: 6, moust: 7, goatee: 8, frame: 9, lens: 10, cap: 11,
+const K = { shell: 26, prog: 25, shoe: 23, boot: 24, body: 0, hair1: 1, hair2: 2, eye: 3, brow1: 4, brow2: 5, beard: 6, moust: 7, goatee: 8, frame: 9, lens: 10, cap: 11,
   sunhat: 12, fedora: 13, police: 14, band: 15, skirt: 16, backpack: 17, sbag: 18, handbag: 19, phone: 20, box: 21, headset: 22 };
 // head-item flags (appearance row A9.x) — which kinds a person shows
-const F = { shoe: 65536, boot: 131072, beard: 1, moust: 2, goatee: 4, glasses: 8, sun: 16, cap: 32, sunhat: 64, fedora: 128, police: 256, backpack: 512,
+const F = { prog: 262144, shoe: 65536, boot: 131072, beard: 1, moust: 2, goatee: 4, glasses: 8, sun: 16, cap: 32, sunhat: 64, fedora: 128, police: 256, backpack: 512,
   sbag: 1024, headset: 2048, skirt: 4096, phone: 8192, box: 16384, handbag: 32768 };
 // clothing flags (A3.w)
 const C = { belt: 1, tie: 2, badge: 4, apron: 8, nametag: 16, strap: 32, untucked: 64, lapel: 128, tights: 256, collar: 512, shoulder: 1024 };
@@ -79,7 +79,7 @@ const BOT = { none: 0, trousers: 1, jeans: 2, shorts: 3, skirt: 4, leggings: 5 }
 const SHOE = { sneaker: 0, dress: 1, sandal: 2, boot: 3, heel: 4, loafer: 5 };
 const PAT = { plain: 0, stripes: 1, plaid: 2, tropical: 3, pinstripe: 4, dots: 5, floral: 6 };
 const NECK = { crew: 0, v: 1, deepv: 2, collar: 3, scoop: 4, turtle: 5 };
-export const HAIR_STYLES = ['none', 'buzzed', 'pixie', 'parted', 'long', 'bob', 'buns', 'ponytail', 'bun', 'curly', 'balding'];
+export const HAIR_STYLES = ['none', 'buzzed', 'pixie', 'parted', 'long', 'bob', 'buns', 'ponytail', 'bun', 'curly', 'balding', 'lob', 'thinning'];
 const NA = 12;                                               // appearance rows per person (vec4)
 const ND = 4;                                                // dynamic rows per person (vec4)
 
@@ -94,8 +94,9 @@ export const ANIMS = {
   carry: { loco: 'Walk_Carry_Loop', speed: 0.9, prop: 'box' }, push: { loco: 'Push_Loop', speed: 0.7 },
   stairs_up: { loco: 'Stairs_Up_Loop', speed: 0.55 }, stairs_down: { loco: 'Stairs_Down_Loop', speed: 0.6 },
   queue: { special: 'queue' },
-  sit_down: { clip: 'Sitting_Enter', once: true, next: 'sit' }, sit: { clip: 'Sitting_Idle_Loop' }, sit_talk: { clip: 'Sitting_Talking_Loop' },
-  stand_up: { clip: 'Sitting_Exit', once: true, next: 'idle' }, applaud_seated: { clip: 'Sitting_Clap_Loop' }, applaud: { clip: 'Clap_Loop' },
+  sit_down: { clip: 'Sitting_Enter', once: true, next: 'sit' }, sit: { clip: 'Sitting_Rest_Loop' }, sit_talk: { clip: 'Sitting_Talking_Loop' },
+  stand_up: { clip: 'Sitting_Exit', once: true, next: 'idle' }, sit_armrest: { clip: 'Sitting_Armrest_Loop' }, sit_lean: { clip: 'Sitting_Lean_Loop' },
+  sit_programme: { clip: 'Sitting_Programme_Loop', prop: 'prog' }, sit_crossed: { clip: 'Sitting_Crossed_Loop' }, applaud_seated: { clip: 'Sitting_Clap_Loop' }, applaud: { clip: 'Clap_Loop' },
   car_in: { special: 'car_in', next: 'drive' }, drive: { clip: 'Driving_Loop' }, car_out: { special: 'car_out', next: 'idle' },
   door: { clip: 'Interact', once: true, next: 'idle' }, pickup: { clip: 'PickUp_Table', once: true, next: 'idle' },
   drink: { clip: 'Consume', once: true, next: 'idle' },
@@ -152,10 +153,10 @@ export async function loadPeople(opts = {}) {
   const L = LIB = { base, sexes: {}, tex: { skin: { f: skinF, m: skinM }, norm: { f: normF, m: normM }, hair1, hair2, hairn1, hairn2, eye }, mats: new Set(), stats: {} };
   L.ref = { f: imageMeanLinear(skinF.image, true), m: imageMeanLinear(skinM.image, true), hair1: imageMeanLinear(hair1.image), hair2: imageMeanLinear(hair2.image), eye: imageMeanLinear(eye.image) };
   gBodies.scene.updateMatrixWorld(true);
-  for (const sex of ['f', 'm']) L.sexes[sex] = prepSex(L, gBodies.scene, sex);
+  for (const key of TYPES) L.sexes[key] = prepSex(L, gBodies.scene, key);
   L.clipSkel = readClipSkeleton(gClips.scene);
-  for (const sex of ['f', 'm']) {
-    const S = L.sexes[sex];
+  for (const key of TYPES) {
+    const S = L.sexes[key];
     S.clips = {};
     for (const a of gClips.animations) S.clips[a.name] = retarget(L, S, a);
     measureLoco(S);
@@ -163,6 +164,11 @@ export async function loadPeople(opts = {}) {
     prepGameRest(S);
   }
   buildHair(L);
+  for (const S of Object.values(L.sexes)) {                  // the cloth shell: the body's trunk, limbs and neck, drawn offset as clothes
+    const g = S.body[0].g, nk = S.lm.neck + 0.07, keep = v => { const z = g.zk[v * 2]; return z === ZONE.torso || z === ZONE.arm || z === ZONE.leg || (z === ZONE.head && g.p[v * 3 + 1] < nk) || (z === ZONE.foot && g.p[v * 3 + 1] > S.lm.ankle - 0.035); };
+    const sh = gSubset(g, (a, b, c) => keep(a) && keep(b) && keep(c)); for (let i = 0; i < sh.n; i++) sh.zk[i * 2 + 1] = K.shell;
+    S.shellGeo = gToGeometry(sh); S.shellTris = sh.idx.length / 3;
+  }
   bakeBones(L);
   L.stats.loadMs = Math.round(performance.now() - t0);
   return L;
@@ -181,16 +187,32 @@ function imageMeanLinear(img, skinOnly) {                      // the texture's 
   return n ? [r / n, gg / n, b / n] : [0.5, 0.5, 0.5];
 }
 
-// one sex: its skeleton (canonical joint order), rest pose, bind matrices, landmarks and the processed body / head geometry
-function prepSex(L, scene, sex) {
+// The body types: the two bases, made ordinary, and a girl and a boy made from them. A type is the base with its skeleton's
+// rest edited (each bone segment scaled, the shoulders brought in, the feet put back on the floor) and every vertex of every
+// mesh carried to the new rest by its own skin weights, each segment's flesh scaled with it (so children are children, not
+// small adults: shorter legs and arms, a narrower trunk, an adult-sized head).
+export const TYPES = ['f', 'm', 'fc', 'mc'];
+const KID_K = { leg: 0.79, foot: 0.84, pelvis: 0.8, spine: 0.84, arm: 0.81, hand: 0.84, neck: 0.8, head: 0.96 };
+const VARIANT = { f: { shoulder: 0.026, k: {} }, m: { shoulder: 0.048, k: {} }, fc: { shoulder: 0.03, k: KID_K, kid: true }, mc: { shoulder: 0.05, k: KID_K, kid: true } };
+function jointGroup(n) {
+  if (/^(thigh|calf)_/.test(n)) return 'leg'; if (/^(foot|ball)/.test(n)) return 'foot'; if (n === 'pelvis') return 'pelvis'; if (/^spine_/.test(n)) return 'spine';
+  if (/^(clavicle|upperarm|lowerarm)_/.test(n)) return 'arm'; if (n === 'neck_01') return 'neck'; if (n === 'Head') return 'head'; if (n === 'root') return 'root'; return 'hand';
+}
+function fkRest(S, pos) {                                     // rest-pose world matrices from local positions and the rest rotations
+  const out = [], q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  for (let i = 0; i < S.nJ; i++) { const m = new THREE.Matrix4().compose(v.fromArray(pos, i * 3), q.fromArray(S.restQuat, i * 4), one); out[i] = S.parent[i] < 0 ? m : out[S.parent[i]].clone().multiply(m); }
+  return out;
+}
+// one body type: its skeleton (canonical joint order), rest pose, bind matrices, landmarks and the processed body / head geometry
+function prepSex(L, scene, key) {
+  const sex = key[0], V = VARIANT[key];
   const body0 = scene.getObjectByName('body_' + sex + '_0');
   const sk = body0.skeleton;
   const names = sk.bones.map(b => stripDup(b.name));
-  const S = { sex, names, idx: Object.fromEntries(names.map((n, i) => [n, i])), nJ: names.length, arm: body0.parent };
+  const S = { key, sex, kid: !!V.kid, names, idx: Object.fromEntries(names.map((n, i) => [n, i])), nJ: names.length, arm: body0.parent };
   S.parent = new Int16Array(S.nJ); S.restPos = new Float32Array(S.nJ * 3); S.restQuat = new Float32Array(S.nJ * 4);
   sk.bones.forEach((b, i) => { S.parent[i] = b.parent && b.parent.isBone ? S.idx[stripDup(b.parent.name)] : -1; b.position.toArray(S.restPos, i * 3); b.quaternion.toArray(S.restQuat, i * 4); });
-  S.boneInv = sk.boneInverses.map(m => m.clone());
-  S.bindWorld = sk.boneInverses.map(m => m.clone().invert());
+  const bind0 = sk.boneInverses.map(m => m.clone().invert()), inv0 = sk.boneInverses.map(m => m.clone());
   S.jpos = i => new THREE.Vector3().setFromMatrixPosition(S.bindWorld[i]);
   S.rootBone = sk.bones[0];
   // rest world quaternions (bind)
@@ -198,21 +220,43 @@ function prepSex(L, scene, sex) {
   S.cjMap = new Int16Array(S.nJ);                            // full joint → crowd joint
   for (let i = 0; i < S.nJ; i++) { let j = i; while (j >= 0 && CJ.indexOf(S.names[j]) < 0) j = S.parent[j]; S.cjMap[i] = j < 0 ? 0 : CJ.indexOf(S.names[j]); }
   S.cjFull = CJ.map(n => S.idx[n]);
-  // narrower shoulders (the bases are superheroes): each arm, from the upper arm down, moved in toward the body; the skin follows
-  S.shift = new Float32Array(S.nJ * 3);
-  const dx = sex === 'm' ? 0.03 : 0.014;
+  // ---- the type's rest: segments scaled, shoulders in, feet back on the floor
+  const kOf = i => V.k[jointGroup(S.names[i])] ?? 1;
+  const F0 = fkRest(S, S.restPos);
+  for (let i = 0; i < S.nJ; i++) { const p = S.parent[i]; if (p < 0) continue; const k = kOf(p); if (k !== 1 && S.names[i] !== 'pelvis') for (let a = 0; a < 3; a++) S.restPos[i * 3 + a] *= k; }
   for (const side of ['l', 'r']) {
     const sgn = side === 'l' ? 1 : -1, ua = S.idx['upperarm_' + side], cl = S.idx['clavicle_' + side];
-    const dW = new THREE.Vector3(-sgn * dx, -0.008, 0), dL = dW.clone().applyQuaternion(S.restWorldQ[cl].clone().invert());
+    const dL = new THREE.Vector3(-sgn * V.shoulder, -0.01, 0).applyQuaternion(S.restWorldQ[cl].clone().invert());
     S.restPos[ua * 3] += dL.x; S.restPos[ua * 3 + 1] += dL.y; S.restPos[ua * 3 + 2] += dL.z;
-    const T = new THREE.Matrix4().makeTranslation(dW.x, dW.y, dW.z);
-    for (let i = 0; i < S.nJ; i++) { let j = i; while (j >= 0 && j !== ua) j = S.parent[j]; if (j !== ua) continue;
-      S.bindWorld[i].premultiply(T); S.boneInv[i].copy(S.bindWorld[i]).invert(); dW.toArray(S.shift, i * 3); }
-    S.shift[cl * 3] = dW.x * 0.45; S.shift[cl * 3 + 1] = dW.y * 0.45;
+  }
+  let F1 = fkRest(S, S.restPos);
+  { const bi = S.idx.ball_l, dy = new THREE.Vector3().setFromMatrixPosition(F1[bi]).y - new THREE.Vector3().setFromMatrixPosition(F0[bi]).y, pi = S.idx.pelvis;
+    const dL = new THREE.Vector3(0, -dy, 0).applyQuaternion(S.restWorldQ[S.parent[pi]].clone().invert());
+    S.restPos[pi * 3] += dL.x; S.restPos[pi * 3 + 1] += dL.y; S.restPos[pi * 3 + 2] += dL.z; F1 = fkRest(S, S.restPos); }
+  // the deformation of each joint's flesh: carried rigidly by the new rest, scaled about its joint by its segment's factor
+  S.bindWorld = []; S.boneInv = []; const D = [];
+  for (let i = 0; i < S.nJ; i++) {
+    const R = F1[i].clone().multiply(F0[i].clone().invert());   // the rigid move of this joint
+    S.bindWorld[i] = R.clone().multiply(bind0[i]); S.boneInv[i] = S.bindWorld[i].clone().invert();
+    const k = kOf(i); D[i] = S.bindWorld[i].clone().multiply(new THREE.Matrix4().makeScale(k, k, k)).multiply(inv0[i]);
+  }
+  S.deform = D;
+  // every mesh of this base, carried to the type's rest
+  S.proxies = {};
+  for (const o of scene.getObjectByName('arm_' + sex).children) {
+    if (!o.isSkinnedMesh) continue;
+    const g = o.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, remap = boneRemap(S, o.skeleton);
+    const v = new THREE.Vector3(), n = new THREE.Vector3(), acc = new THREE.Vector3(), an = new THREE.Vector3(), t = new THREE.Vector3(), nm = new THREE.Matrix3();
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i); acc.set(0, 0, 0); an.set(0, 0, 0);
+      for (let k = 0; k < 4; k++) { const w = SW.getComponent(i, k); if (!w) continue; const M = D[remap[SI.getComponent(i, k)]]; acc.addScaledVector(t.copy(v).applyMatrix4(M), w); an.addScaledVector(t.copy(n).applyMatrix3(nm.getNormalMatrix(M)), w); }
+      P.setXYZ(i, acc.x, acc.y, acc.z); an.normalize(); N.setXYZ(i, an.x, an.y, an.z);
+    }
+    S.proxies[o.name.replace('_' + sex + '_', '_')] = { name: o.name, skeleton: o.skeleton, geometry: g };
   }
   // landmarks (bind space, metres)
   const J = n => S.jpos(S.idx[n]);
-  const geo = body0.geometry, P = geo.attributes.position, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight;
+  const geo = S.proxies.body_0.geometry, P = geo.attributes.position, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight;
   const remap = boneRemap(S, body0.skeleton);
   const zoneOf = i => { const acc = [0, 0, 0, 0, 0, 0]; for (let k = 0; k < 4; k++) acc[jointZone(S.names[remap[SI.getComponent(i, k)]])] += SW.getComponent(i, k); let z = 0; for (let k = 1; k < 6; k++) if (acc[k] > acc[z]) z = k; return z; };
   let crotch = 9, chin = 9, nose = null, top = 0, headHalfW = 0, mouth = 0;
@@ -232,16 +276,16 @@ function prepSex(L, scene, sex) {
     shoulder: J('upperarm_l').y, neck: J('neck_01').y - 0.012, chin, headJ: hj, top, headHalfW, nose, mouth,
     shX: J('upperarm_l').x, elX: J('lowerarm_l').x, wrX: J('hand_l').x, pelvisY: J('pelvis').y, height: top };
   // the processed body at each level
-  S.body = [0, 1, 2].map(l => prepBody(L, S, scene.getObjectByName('body_' + sex + '_' + l), l));
+  S.body = [0, 1, 2].map(l => prepBody(L, S, S.proxies['body_' + l], l));
   { // the chest's half-width and depth (for shirts hanging straight) and the thigh's radius (for trousers), from the smoothed body
     const g = S.body[0].g; let rx = 0, z0 = 9, z1 = -9, tr = 0; const a0 = S.jpos(S.idx.thigh_l), a1 = S.jpos(S.idx.foot_l), ax = a1.clone().sub(a0).normalize(), v = new THREE.Vector3();
     for (let i = 0; i < g.n; i++) { const x = g.p[i * 3], y = g.p[i * 3 + 1], z = g.p[i * 3 + 2], zn = g.zk[i * 2];
       if (zn === ZONE.torso && Math.abs(y - S.lm.chest) < 0.03) { rx = Math.max(rx, Math.abs(x)); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       if (zn === ZONE.leg && x > 0 && Math.abs(y - (S.lm.crotch - 0.06)) < 0.02) { v.set(x, y, z).sub(a0); const h = v.dot(ax); tr = Math.max(tr, v.sub(ax.clone().multiplyScalar(h)).length()); } }
-    Object.assign(S.lm, { chestRx: rx + 0.012, chestRz: (z1 - z0) / 2 + 0.015, chestCz: (z0 + z1) / 2, thighR: tr * 0.92, hemR: S.sex === 'f' ? 0.058 : 0.068 });
+    Object.assign(S.lm, { chestRx: rx + 0.012, chestRz: (z1 - z0) / 2 + 0.015, chestCz: (z0 + z1) / 2, thighR: tr * 0.92, hemR: (S.sex === 'f' ? 0.058 : 0.068) * (S.kid ? 0.8 : 1) });
   }
-  S.headSrc = {};                                            // eyes, brows, the hair pieces made on this sex (head-local later)
-  for (const o of scene.getObjectByName('arm_' + sex).children) if (o.isSkinnedMesh && !/^body_/.test(o.name)) S.headSrc[o.name.replace('_' + sex + '_', '_')] = o;
+  S.headSrc = {};                                            // eyes, brows, the hair pieces made on this base (head-local later)
+  for (const [k, o] of Object.entries(S.proxies)) if (!/^body_/.test(k)) S.headSrc[k] = o;
   return S;
 }
 function stripDup(n) {                                       // GLTFLoader renames the second skeleton's joints 'root_1', 'spine_01_1'…
@@ -283,6 +327,14 @@ function gSubset(g, keepTri) {                               // keep the triangl
   return o;
 }
 function gClone(g) { return gMerge([g]); }
+function gSmoothNormals(g) {                                   // vertex normals averaged over coincident positions
+  if (!g || !g.n) return g; const { wid, nW } = weld(g, 1e-4), acc = new Float32Array(nW * 3);
+  for (let t = 0; t < g.idx.length; t += 3) { const a = g.idx[t], b = g.idx[t + 1], c = g.idx[t + 2];
+    const ux = g.p[b * 3] - g.p[a * 3], uy = g.p[b * 3 + 1] - g.p[a * 3 + 1], uz = g.p[b * 3 + 2] - g.p[a * 3 + 2], vx = g.p[c * 3] - g.p[a * 3], vy = g.p[c * 3 + 1] - g.p[a * 3 + 1], vz = g.p[c * 3 + 2] - g.p[a * 3 + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const v of [a, b, c]) { const w = wid[v]; acc[w * 3] += nx; acc[w * 3 + 1] += ny; acc[w * 3 + 2] += nz; } }
+  for (let i = 0; i < g.n; i++) { const w = wid[i], l = Math.hypot(acc[w * 3], acc[w * 3 + 1], acc[w * 3 + 2]) || 1; g.nr[i * 3] = acc[w * 3] / l; g.nr[i * 3 + 1] = acc[w * 3 + 1] / l; g.nr[i * 3 + 2] = acc[w * 3 + 2] / l; }
+  return g;
+}
 function gSetKind(g, kind, zone = 0) { for (let i = 0; i < g.n; i++) { g.zk[i * 2] = zone; g.zk[i * 2 + 1] = kind; } return g; }
 function gRigid(g, joint, w2, joint2) {                       // every vertex on one joint (or two, weights w2)
   for (let i = 0; i < g.n; i++) { g.si[i * 4] = joint; g.sw[i * 4] = w2 ? 1 - w2[i] : 1; g.si[i * 4 + 1] = joint2 || 0; g.sw[i * 4 + 1] = w2 ? w2[i] : 0; for (let k = 2; k < 4; k++) { g.si[i * 4 + k] = 0; g.sw[i * 4 + k] = 0; } }
@@ -321,7 +373,6 @@ function weld(g, eps = 1e-5) {
 }
 function prepBody(L, S, mesh, lod) {
   const g = gFromMesh(S, mesh), lm = S.lm;
-  for (let i = 0; i < g.n; i++) for (let k = 0; k < 4; k++) { const j = g.si[i * 4 + k], w = g.sw[i * 4 + k]; if (!w) continue; g.p[i * 3] += S.shift[j * 3] * w; g.p[i * 3 + 1] += S.shift[j * 3 + 1] * w; g.p[i * 3 + 2] += S.shift[j * 3 + 2] * w; }
   // zones
   for (let i = 0; i < g.n; i++) { const acc = [0, 0, 0, 0, 0, 0]; for (let k = 0; k < 4; k++) acc[jointZone(S.names[g.si[i * 4 + k]])] += g.sw[i * 4 + k]; let z = 0; for (let k = 1; k < 6; k++) if (acc[k] > acc[z]) z = k; g.zk[i * 2] = z; g.zk[i * 2 + 1] = K.body;
     // the zone weights, smooth across the mesh (the shader takes the largest per pixel: clean clothing edges at zone borders)
@@ -379,17 +430,18 @@ function prepBody(L, S, mesh, lod) {
   return { g, geo, tris: g.idx.length / 3 };
 }
 function everydayAmount(S, zn, x, y, z, nx, ny, nz) {          // metres taken off along the normal (always)
-  const lm = S.lm, g = (c, w, v) => Math.exp(-((v - c) * (v - c)) / (2 * w * w)), fem = S.sex === 'f', k = fem ? 0.75 : 1;
-  if (zn === ZONE.arm) { const t = (Math.abs(x) - lm.shX) / (lm.wrX - lm.shX); return k * (0.016 * g(0.05, 0.12, t) + 0.010 * g(0.35, 0.15, t) + 0.006 * g(0.62, 0.1, t)) * (0.6 + 0.4 * Math.abs(ny) + 0.3 * Math.abs(nz)); }
+  const lm = S.lm, g = (c, w, v) => Math.exp(-((v - c) * (v - c)) / (2 * w * w)), fem = S.sex === 'f', k = (fem ? 0.8 : 1.15) * (S.kid ? 0.6 : 1);
+  if (zn === ZONE.arm) { const t = (Math.abs(x) - lm.shX) / (lm.wrX - lm.shX); return k * (0.02 * g(0.02, 0.12, t) + 0.014 * g(0.33, 0.16, t) + 0.009 * g(0.62, 0.12, t)) * (0.6 + 0.4 * Math.abs(ny) + 0.3 * Math.abs(nz)); }
   if (zn === ZONE.torso) {
-    const lats = 0.024 * Math.abs(nx) * g(lm.chest - 0.06, 0.09, y) * smooth(0.08, 0.15, Math.abs(x));
-    const pecs = fem ? 0 : 0.012 * Math.max(0, nz) * g(lm.chest + 0.02, 0.06, y);
-    const traps = 0.02 * g(lm.shoulder + 0.03, 0.04, y) * smooth(0.04, 0.1, Math.abs(x)) * Math.max(0, ny + 0.3);
+    const lats = 0.03 * Math.abs(nx) * g(lm.chest - 0.06, 0.09, y) * smooth(0.07, 0.14, Math.abs(x));
+    const pecs = fem && !S.kid ? 0 : 0.014 * Math.max(0, nz) * g(lm.chest + 0.02, 0.06, y);
+    const bust = fem && S.kid ? 0.04 * Math.max(0, nz) * g(lm.chest - 0.01, 0.06, y) * smooth(0.0, 0.05, Math.abs(x)) : 0;
+    const traps = 0.026 * g(lm.shoulder + 0.03, 0.045, y) * smooth(0.04, 0.1, Math.abs(x)) * Math.max(0, ny + 0.3);
     const abs = 0.006 * Math.max(0, nz) * g(lm.waist + 0.08, 0.1, y);
-    return k * (lats + pecs + traps + abs);
+    return k * (lats + pecs + traps + abs) + bust;
   }
-  if (zn === ZONE.leg) { const t = (lm.crotch - y) / (lm.crotch - lm.ankle); return k * (0.012 * g(0.3, 0.2, t) + 0.007 * g(0.7, 0.12, t)); }
-  if (zn === ZONE.head) return (fem ? 0.4 : 1) * 0.014 * g(lm.headJ.y - 0.07, 0.035, y) * smooth(0.035, 0.07, Math.abs(x));   // the neck's traps
+  if (zn === ZONE.leg) { const t = (lm.crotch - y) / (lm.crotch - lm.ankle); return k * (0.014 * g(0.3, 0.2, t) + 0.008 * g(0.7, 0.12, t)); }
+  if (zn === ZONE.head) return (fem ? 0.5 : 1) * (0.018 * g(lm.headJ.y - 0.07, 0.04, y) * smooth(0.03, 0.07, Math.abs(x)) + 0.006 * g(lm.headJ.y - 0.04, 0.035, y));   // the neck: traps and girth
   return 0;
 }
 function buildAmount(S, zn, x, y, z, nx, ny, nz) {             // metres along the normal for 'heavy' (+) and 'thin' (−)
@@ -547,7 +599,8 @@ function deriveClips(S) {
     }
     S.clips[name] = c;
   };
-  make('Sitting_Idle_Loop', 'Sitting_Clap_Loop', 5, { seated: true });
+  restPoses(S);
+  make('Sitting_Rest_Loop', 'Sitting_Clap_Loop', 5, { seated: true });
   make('Idle_Loop', 'Clap_Loop', 8, {});
   // stairs: the walk with the swing leg lifted (hip and knee flexed by the swing phase) and its stride halved
   for (const [name, dir] of [['Stairs_Up_Loop', 1], ['Stairs_Down_Loop', -1]]) {
@@ -578,6 +631,77 @@ function deriveClips(S) {
     S.clips[name] = { name, n, dur: src.dur, loop: true, Q, P, stride: 0.56, speed: 0.56 / src.dur, phase0: src.phase0 };
     S.loco[name] = { stride: 0.56, speed: 0.56 / src.dur, phase0: src.phase0 };
   }
+}
+// a copy of a clip, every frame changed by fn(pose, W, frame, u)
+function modClip(S, srcName, name, fn) {
+  const src = S.clips[srcName], nJ = S.nJ, n = src.n, Q = new Float32Array(src.Q), P = new Float32Array(src.P);
+  const pose = new Float32Array(poseSize(S)), W = new Float32Array(nJ * 16);
+  for (let f = 0; f < n; f++) {
+    for (let i = 0; i < nJ * 4; i++) pose[i] = Q[f * nJ * 4 + i]; for (let k = 0; k < 3; k++) pose[nJ * 4 + k] = P[f * 3 + k];
+    fk(S, pose, W); fn(pose, W, f, f / (n - 1));
+    for (let i = 0; i < nJ * 4; i++) Q[f * nJ * 4 + i] = pose[i]; for (let k = 0; k < 3; k++) P[f * 3 + k] = pose[nJ * 4 + k];
+  }
+  const c = Object.assign({}, src, { name, Q, P }); S.clips[name] = c; return c;
+}
+const _v3 = () => new THREE.Vector3();
+// standing at ease: feet under the hips, toes less turned out; arms hanging at the sides, elbows soft, palms in (the library's
+// idles stand like the mannequin: wide, arms held out)
+function relaxStand(S, pose, W, arms, u) {
+  for (const side of ['l', 'r']) {
+    const s = side === 'l' ? 1 : -1, hip = jointWorldPos(S, W, 'thigh_' + side, _v3()), ank = jointWorldPos(S, W, 'foot_' + side, _v3());
+    // the whole leg swung in about the hip (knee and foot keep their bend; the foot stays flat)
+    const iT = S.idx['thigh_' + side], iF0 = S.idx['foot_' + side], footW = worldQ(W, iF0, new THREE.Quaternion()), len = Math.max(0.3, hip.y - ank.y);
+    const want = lerp(ank.x, hip.x * 0.85, 0.75), ang = -Math.atan2(ank.x - want, len);
+    const tq = worldQ(W, iT, new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), ang)); setWorldQ(S, pose, W, iT, tq); fk(S, pose, W);
+    setWorldQ(S, pose, W, iF0, footW); fk(S, pose, W);
+    // the toes turned in a little toward forward
+    const iF = S.idx['foot_' + side], ball = jointWorldPos(S, W, 'ball_' + side, _v3()), a2 = jointWorldPos(S, W, 'foot_' + side, _v3());
+    const yaw = Math.atan2(ball.x - a2.x, ball.z - a2.z), fq = worldQ(W, iF, new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -yaw * 0.55));
+    setWorldQ(S, pose, W, iF, fq); fk(S, pose, W);
+  }
+  if (!arms) return;
+  for (const side of ['l', 'r']) {
+    const s = side === 'l' ? 1 : -1, sh = jointWorldPos(S, W, 'upperarm_' + side, _v3()), el = jointWorldPos(S, W, 'lowerarm_' + side, _v3()), wr = jointWorldPos(S, W, 'hand_' + side, _v3());
+    const len = sh.distanceTo(el) + el.distanceTo(wr), sway = 0.015 * Math.sin(u * Math.PI * 2 + (s > 0 ? 0 : 1.3));
+    const T = sh.clone().add(new THREE.Vector3(s * 0.045, -len * 0.955, 0.035 + sway));
+    T.lerp(wr, 0.12);
+    armIK(S, pose, W, side, T, new THREE.Vector3(s * 0.25, 0, -1), new THREE.Vector3(s * 0.06, -1, 0.1), new THREE.Vector3(-s, 0, 0.2));
+  }
+}
+// seated at rest, by variant: 'lap' (hands on the thighs), 'armrest', 'lean' (toward a neighbour), 'programme' (one hand holds it
+// up), 'crossed' (right leg over the left)
+function relaxSeat(S, pose, W, kind, u) {
+  const turn = (j, axis, ang) => { const i = S.idx[j], q = worldQ(W, i, new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, ang)); setWorldQ(S, pose, W, i, q); fk(S, pose, W); };
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+  if (kind === 'lean') { const b = 0.07 + 0.01 * Math.sin(u * Math.PI * 2); turn('spine_02', Z, -b); turn('spine_03', Z, -b); turn('neck_01', Z, 0.1); turn('Head', Y, -0.35); turn('Head', Z, -0.12); }
+  if (kind === 'programme') { turn('neck_01', X, 0.18); turn('Head', X, 0.22); }
+  if (kind === 'crossed') {
+    const kl = jointWorldPos(S, W, 'calf_l', _v3()), T = kl.clone().add(new THREE.Vector3(0.11, 0.13, 0.05)); legIK(S, pose, W, 'r', T);
+    const iF = S.idx.foot_r, fq = worldQ(W, iF, new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(X, 0.35)); setWorldQ(S, pose, W, iF, fq); fk(S, pose, W);
+  }
+  for (const side of ['l', 'r']) {
+    const s = side === 'l' ? 1 : -1, hip = jointWorldPos(S, W, 'thigh_' + side, _v3()), knee = jointWorldPos(S, W, 'calf_' + side, _v3()), pel = jointWorldPos(S, W, 'pelvis', _v3());
+    const thigh = knee.clone().sub(hip).normalize();
+    if (kind === 'programme' && side === 'l') {
+      const ch = jointWorldPos(S, W, 'spine_03', _v3());
+      armIK(S, pose, W, side, new THREE.Vector3(0.05, ch.y - 0.16, ch.z + 0.27), new THREE.Vector3(0.6, -0.6, -0.3), new THREE.Vector3(-0.3, 0.5, 0.8), new THREE.Vector3(0.1, 0.6, -0.8));
+      continue;
+    }
+    if (kind === 'armrest') { armIK(S, pose, W, side, new THREE.Vector3(pel.x + s * 0.29, pel.y + 0.13, pel.z + 0.2), new THREE.Vector3(s * 0.5, -0.5, -0.7), new THREE.Vector3(s * 0.1, -0.25, 1), new THREE.Vector3(0, -1, 0)); continue; }
+    // the hand on the thigh, a little to the inside, fingers toward the knee, palm down (both on the crossed knee when crossed)
+    let T = hip.clone().lerp(knee, 0.5).add(new THREE.Vector3(-s * 0.02, 0.085, 0));
+    if (kind === 'crossed') { const kr = jointWorldPos(S, W, 'calf_r', _v3()); T = kr.clone().add(new THREE.Vector3(s * 0.07, 0.07, -0.06)); }
+    armIK(S, pose, W, side, T, new THREE.Vector3(s * 0.7, 0, -0.7), thigh.clone().add(new THREE.Vector3(-s * 0.15, -0.3, 0)), new THREE.Vector3(0, -1, 0));
+  }
+}
+function restPoses(S) {
+  modClip(S, 'Idle_Loop', 'Idle_Loop', (p, W, f, u) => relaxStand(S, p, W, true, u));
+  for (const n of ['Idle_Talking_Loop', 'Idle_TalkingPhone_Loop', 'Idle_FoldArms_Loop', 'Idle_No_Loop', 'Yes', 'Consume']) modClip(S, n, n, (p, W, f, u) => relaxStand(S, p, W, false, u));
+  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Rest_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'lap', u));
+  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Armrest_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'armrest', u));
+  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Lean_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'lean', u));
+  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Programme_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'programme', u));
+  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Crossed_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'crossed', u));
 }
 const _ik = { S: new THREE.Vector3(), E: new THREE.Vector3(), Wr: new THREE.Vector3(), T: new THREE.Vector3(), d: new THREE.Vector3(), pole: new THREE.Vector3(), nrm: new THREE.Vector3(),
   q: new THREE.Quaternion(), wq: new THREE.Quaternion(), pq: new THREE.Quaternion(), a: new THREE.Vector3(), b: new THREE.Vector3(), M: new THREE.Matrix4() };
@@ -703,7 +827,7 @@ function headExtent(S) {                                       // head size in h
 }
 function buildHair(L) {
   const sx = { f: L.sexes.f, m: L.sexes.m };
-  for (const S of Object.values(sx)) S.hext = headExtent(S);
+  for (const S of Object.values(L.sexes)) S.hext = headExtent(S);
   // a piece made on sex A, moved to sex B through head-local space, fitted to B's head size
   const move = (gsrc, A, B) => {
     const g = gClone(gsrc);
@@ -712,7 +836,7 @@ function buildHair(L) {
     gApply(g, M); gRigid(g, B.idx.Head); return g;
   };
   const src = (S, nm, lod) => { const o = S.headSrc[nm + '_' + lod]; return o ? gFromMesh(S, o) : null; };
-  for (const B of Object.values(sx)) {
+  for (const B of Object.values(L.sexes)) {
     B.hair = {}; B.items = {};
     const get = (nm, A, lod) => { const g = src(A, nm, lod); return g ? (A === B ? gRigid(gClone(g), B.idx.Head) : move(g, A, B)) : null; };
     const hj = B.lm.headJ, top = B.lm.top;
@@ -722,7 +846,16 @@ function buildHair(L) {
       const buzz = get('hair_Buzzed', sx.m, lod), parted = get('hair_SimpleParted', sx.m, lod), beard = get('hair_Beard', sx.m, lod);
       H.none = gEmpty();
       H.buzzed = gSetKind(buzz, K.hair1); H.pixie = gSetKind(pix, K.hair1); H.parted = gSetKind(parted, K.hair1);
+      // long hair falls over the shoulders, not into them: below the chin it is kept outside a cone round the neck
+      { const cz = hj.z - 0.02, y0 = B.lm.chin, y1 = B.lm.shoulder - 0.03;
+        for (let i = 0; i < long.n; i++) { const y = long.p[i * 3 + 1]; if (y > y0) continue; const x = long.p[i * 3], z = long.p[i * 3 + 2] - cz, r = Math.hypot(x, z) || 1e-6;
+          const rmin = lerp(0.085, B.lm.shX * 1.05 + 0.03, smooth(y0, y1, y)) * (z < 0 ? 0.9 : 1); if (r < rmin) { long.p[i * 3] = x / r * rmin; long.p[i * 3 + 2] = cz + z / r * rmin; } } }
       H.long = gSetKind(long, K.hair2); H.buns = gSetKind(buns, K.hair2);
+      // lob: the long hair cut at the shoulder
+      const lob = gClone(long); { const cut = B.lm.shoulder + 0.03; for (let i = 0; i < lob.n; i++) { const y = lob.p[i * 3 + 1]; if (y < cut) lob.p[i * 3 + 1] = cut + (y - cut) * 0.2; } }
+      H.lob = gSetKind(lob, K.hair2);
+      // thinning: the parted cut, sparse over the crown
+      H.thinning = gSetKind(gSubset(parted, (a, b, c) => { const y = (parted.p[a * 3 + 1] + parted.p[b * 3 + 1] + parted.p[c * 3 + 1]) / 3, z = (parted.p[a * 3 + 2] + parted.p[b * 3 + 2] + parted.p[c * 3 + 2]) / 3; return !(y > top - 0.06 && z > hj.z - 0.05 && noise3(a * 0.37, b * 0.11, 3) > -0.2); }), K.hair1);
       // bob: the long hair cut at the jaw (lengths below pulled up)
       const bob = gClone(long); const cut = B.lm.chin + 0.01;
       for (let i = 0; i < bob.n; i++) { const y = bob.p[i * 3 + 1]; if (y < cut) { bob.p[i * 3 + 1] = cut + (y - cut) * 0.18; bob.p[i * 3] *= 0.97; bob.p[i * 3 + 2] = lerp(bob.p[i * 3 + 2], hj.z - 0.02, 0.15); } }
@@ -739,6 +872,7 @@ function buildHair(L) {
       const back = new THREE.Vector3(0, B.lm.nose.y + 0.02, B.hext.lo.z + hj.z - 0.005);
       H.ponytail = gMerge([gSetKind(gClone(pix), K.hair1), gSetKind(tube(back, [0, -1, -0.35], 0.24, 0.028, 0.012, seg, rings, B.idx.Head), K.hair1)]);
       H.bun = gMerge([gSetKind(gClone(pix), K.hair1), gSetKind(gRigid(gFromThree(new THREE.SphereGeometry(0.045, seg + 2, Math.max(4, seg - 2)).scale(1, 0.85, 1).translate(0, top + 0.012, hj.z - 0.045)), B.idx.Head), K.hair1)]);
+      for (const g of Object.values(H)) gSmoothNormals(g);         // (decimated hair had hard facets)
       B.hair[lod] = H;
       // facial hair (shown per person by flags)
       const mouthY = B.lm.mouth;
@@ -747,8 +881,14 @@ function buildHair(L) {
       I.moust = gSetKind(gSubset(beard, (a, b, c) => { const y = (beard.p[a * 3 + 1] + beard.p[b * 3 + 1] + beard.p[c * 3 + 1]) / 3, x = Math.abs(beard.p[a * 3] + beard.p[b * 3] + beard.p[c * 3]) / 3; return y > mouthY - 0.004 && x < 0.04; }), K.moust);
       I.goatee = gSetKind(gSubset(beard, (a, b, c) => { const y = (beard.p[a * 3 + 1] + beard.p[b * 3 + 1] + beard.p[c * 3 + 1]) / 3, x = Math.abs(beard.p[a * 3] + beard.p[b * 3] + beard.p[c * 3]) / 3; return (y > mouthY - 0.004 && x < 0.04) || (x < 0.028 && y < mouthY); }), K.goatee);
       // brows and eyes (their own)
-      const brows = src(B, 'brows', lod === 2 ? 1 : lod); I.brows = brows ? gSetKind(gRigid(brows, B.idx.Head), B === sx.f ? K.brow2 : K.brow1) : gEmpty();
+      const brows = src(B, 'brows', lod === 2 ? 1 : lod); I.brows = brows ? gSetKind(gRigid(brows, B.idx.Head), B.sex === 'f' ? K.brow2 : K.brow1) : gEmpty();
       const eyes = lod === 0 ? src(B, 'eyes', 0) : null; I.eyes = eyes ? gSetKind(gRigid(eyes, B.idx.Head), K.eye) : gEmpty();
+      if (eyes) { // the left eye's centre and size, the mouth's corners (for expressions, blinking and glances)
+        let sx2 = 0, sy = 0, n = 0, z0 = 9, z1 = -9, x0 = 9, x1 = -9; for (let i = 0; i < eyes.n; i++) { if (eyes.p[i * 3] <= 0) continue; const x = eyes.p[i * 3], y = eyes.p[i * 3 + 1], z = eyes.p[i * 3 + 2]; sx2 += x; sy += y; n++; z0 = Math.min(z0, z); z1 = Math.max(z1, z); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+        const r = Math.max(z1 - z0, (x1 - x0) / 2) * 0.5; B.lm.eyeC = [sx2 / n, sy / n, z1, Math.max(0.009, r)];
+        const g0 = B.body[0].g; let mz = -9; for (let i = 0; i < g0.n; i++) { if (g0.zk[i * 2] !== ZONE.head || Math.abs(g0.p[i * 3]) > 0.006 || Math.abs(g0.p[i * 3 + 1] - B.lm.mouth) > 0.006) continue; mz = Math.max(mz, g0.p[i * 3 + 2]); }
+        B.lm.mouthV = [0.022 * (B.hext.size.x / 0.16), B.lm.mouth, mz - 0.006, B.lm.chin];
+      }
       // glasses, hats, headset (on the head), bags (on the body), props (in the hands), the skirt
       Object.assign(I, headItems(B, lod), bodyItems(B, lod));
       B.items[lod] = I;
@@ -822,6 +962,7 @@ function bodyItems(S, lod) {
   // in the hands the hand is in T-pose (fingers along ±x), so the props are placed along the hand's bind axes
   const hb = new THREE.BoxGeometry(0.24, 0.18, 0.09, 2, 2, 1); roundBox(hb, 0.03);
   I.handbag = gSetKind(gRigid(gFromThree(hb.translate(hl.x + 0.10, hl.y - 0.16, hl.z)), S.idx.hand_l), K.handbag);
+  I.prog = gSetKind(gRigid(gFromThree(new THREE.BoxGeometry(0.16, 0.007, 0.22).translate(hl.x + 0.1, hl.y + 0.012, hl.z + 0.02)), S.idx.hand_l), K.prog);
   I.phone = gSetKind(gRigid(gFromThree(new THREE.BoxGeometry(0.075, 0.008, 0.15).translate(hr.x - 0.085, hr.y - 0.022, hr.z + 0.02)), S.idx.hand_r), K.phone);
   const bx = new THREE.BoxGeometry(0.42, 0.30, 0.34); I.box = gSetKind(gRigid(gFromThree(bx.translate(0, sp3.y - 0.25, 0.32)), S.idx.spine_03), K.box);
   I.skirt = lod < 3 ? skirtGeo(S, lod) : gEmpty();
@@ -862,7 +1003,7 @@ function skirtGeo(S, lod) {
   const yTop = lm.waist - 0.01, yBot = lm.ankle + 0.03;
   const prof = y => {                                         // body half-width, front, back at height y (torso + legs, near the middle)
     let xm = 0.05, zf = 0.05, zb = -0.05;
-    for (let i = 0; i < g.n; i++) { const vy = g.p[i * 3 + 1]; if (Math.abs(vy - y) > 0.025) continue; const z = g.zk[i * 2]; if (z !== ZONE.torso && z !== ZONE.leg) continue; const x = g.p[i * 3], vz = g.p[i * 3 + 2]; if (Math.abs(x) > 0.3) continue; xm = Math.max(xm, Math.abs(x) + 0.025); zf = Math.max(zf, vz + 0.03); zb = Math.min(zb, vz - 0.022); }
+    for (let i = 0; i < g.n; i++) { const vy = g.p[i * 3 + 1]; if (Math.abs(vy - y) > 0.025) continue; const z = g.zk[i * 2]; if (z !== ZONE.torso && z !== ZONE.leg) continue; const x = g.p[i * 3], vz = g.p[i * 3 + 2]; if (Math.abs(x) > 0.3) continue; xm = Math.max(xm, Math.abs(x) + 0.03); zf = Math.max(zf, vz + 0.05); zb = Math.min(zb, vz - 0.025); }
     return [xm, zf, zb];
   };
   const tHip = (yTop - (lm.crotch - 0.02)) / (yTop - yBot);
@@ -895,12 +1036,12 @@ function skirtGeo(S, lod) {
 // --------------------------------------------------------------- bake the clips to a bone texture (the crowds' skinning)
 function bakeBones(L) {
   const names = Object.keys(L.sexes.f.clips);
-  let rows = 0; for (const sex of ['f', 'm']) for (const nm of names) rows += L.sexes[sex].clips[nm].n;
+  let rows = 0; for (const key of TYPES) for (const nm of names) rows += L.sexes[key].clips[nm].n;
   const w = CJ.length * 3, data = new Float32Array(w * rows * 4);
   const M = new THREE.Matrix4(), B = new THREE.Matrix4();
   let row = 0;
-  for (const sex of ['f', 'm']) {
-    const S = L.sexes[sex], W = new Float32Array(S.nJ * 16), pose = new Float32Array(poseSize(S)); S.clipRow = {};
+  for (const key of TYPES) {
+    const S = L.sexes[key], W = new Float32Array(S.nJ * 16), pose = new Float32Array(poseSize(S)); S.clipRow = {};
     for (const nm of names) {
       const c = S.clips[nm]; S.clipRow[nm] = row;
       for (let f = 0; f < c.n; f++, row++) {
@@ -948,8 +1089,8 @@ export function makeLook(seed, opts = {}) {
   const hAdult = sex === 'f' ? 1.62 + 0.07 * gauss(r) : 1.76 + 0.075 * gauss(r);
   const height = opts.height || (kid ? lerp(1.05, 1.52, (age - 5) / 7) + 0.04 * gauss(r) : teen ? lerp(1.52, hAdult, (age - 13) / 6) : hAdult - (old ? 0.03 : 0));
   let build = opts.build !== undefined ? opts.build : clamp(0.15 * gauss(r) + (old ? 0.18 : 0) + (age > 40 ? 0.1 : 0) - (kid || teen ? 0.15 : 0) + (r() < 0.22 ? 0.45 : 0), -0.6, 1);
-  const heavy = Math.max(0, build), thin = Math.max(0, -build) + (kid ? 0.7 : teen ? 0.35 : 0.15);
-  const headScale = kid ? lerp(1.28, 1.12, (age - 5) / 7) : teen ? 1.04 : 1;
+  const heavy = Math.max(0, build), thin = Math.max(0, -build) + (kid ? 0.25 : teen ? 0.35 : 0.15);
+  const headScale = kid ? lerp(1.06, 1.0, (age - 5) / 7) : teen ? 1.03 : 1;   // (children have their own body type)
   // skin, eyes, hair
   const tone = opts.skin !== undefined ? opts.skin : Math.floor(Math.pow(r(), 0.9) * SKIN.length);
   const skinC = mixc(SKIN[clamp(tone, 0, 9)], SKIN[clamp(tone + 1, 0, 9)], r() * 0.6);
@@ -958,10 +1099,10 @@ export function makeLook(seed, opts = {}) {
   let hairName = darkSkin ? wpick(r, [['black', 6], ['dkbrown', 3], ['brown', 1]]) : wpick(r, [['black', 2], ['dkbrown', 3], ['brown', 3], ['chestnut', 2], ['auburn', 1], ['ginger', 0.7], ['dkblonde', 1.5], ['blonde', 1.5], ['platinum', 0.4]]);
   if (old) hairName = r() < 0.6 ? 'grey' : r() < 0.6 ? 'white' : hairName; else if (age > 45 && r() < 0.35) hairName = 'grey';
   if ((teen || (age < 35 && !old)) && r() < 0.05) hairName = pick(r, ['blue', 'pink', 'purple']);
-  const hairC = lin(HAIRC[hairName]);
+  const hairC = lin(HAIRC[hairName]), dyed = hairName === 'blue' || hairName === 'pink' || hairName === 'purple';
   let style = opts.hair || (sex === 'f'
-    ? wpick(r, [['long', 5], ['bob', 3], ['ponytail', 3], ['bun', 2], ['buns', kid ? 2 : 0.5], ['pixie', 1.5], ['curly', darkSkin ? 3 : 0.8], ['parted', 0.4]])
-    : wpick(r, [['parted', 4], ['buzzed', 4], ['curly', darkSkin ? 2.5 : 0.6], ['none', age > 30 ? 1.2 : 0.2], ['balding', age > 40 ? 2.5 : 0], ['pixie', 1], ['long', 0.3], ['ponytail', 0.2]]));
+    ? wpick(r, [['long', 4], ['lob', 2.5], ['bob', 3], ['ponytail', 3], ['bun', 2], ['buns', kid ? 2 : 0.5], ['pixie', 1.5], ['curly', darkSkin ? 3 : 0.8], ['parted', 0.4]])
+    : wpick(r, [['parted', 4], ['buzzed', 4], ['curly', darkSkin ? 2.5 : 0.6], ['none', age > 30 ? 1.2 : 0.2], ['balding', age > 40 ? 2.5 : 0], ['thinning', age > 45 ? 2 : 0], ['pixie', 1], ['long', 0.3], ['ponytail', 0.2]]));
   let flags = 0, cloth = 0;
   if (sex === 'm' && !kid && !teen && !opts.noBeard) { const f = wpick(r, [['none', 5], ['beard', 2], ['moust', 0.8], ['goatee', 0.8], ['stubble', 2]]); if (f === 'beard') flags |= F.beard; else if (f === 'moust') flags |= F.moust; else if (f === 'goatee') flags |= F.goatee; else if (f === 'stubble') cloth |= 0; }
   const stubble = sex === 'm' && !kid && !teen && !(flags & (F.beard)) ? r() * 0.7 : 0;
@@ -1033,8 +1174,10 @@ export function makeLook(seed, opts = {}) {
   if (top === TOP.blazer) topHem = 0.0;
   if (sex === 'f' && (top === TOP.tank || top === TOP.blouse)) topHem = Math.max(topHem, 0.6);
   if (shoe !== SHOE.sandal) flags |= shoe === SHOE.boot ? F.boot : F.shoe;
+  // the face's resting expression: neutral, a slight smile, smiling, attentive (+ its strength in the fraction)
+  const expr = (opts.expr ?? wpick(r, [[0, 3], [1, 4], [2, 1.2], [3, 1.8]])) + Math.min(0.99, 0.3 + 0.6 * r());
   const look = {
-    seed, sex, age, height, build, heavy, thin, headScale, tone, eye, hairName, style, flags, cloth, uniform: uni, context: ctxPick,
+    seed, sex, body: sex + (kid ? 'c' : ''), expr, age, height, build, heavy, thin, headScale, tone, eye, hairName, style, flags, cloth, uniform: uni, context: ctxPick,
     top, bot, shoe, pat, neck, sleeve, legCut, topHem, skirtHem, nose, jaw, cheek, faceLen, stubble,
     colors: { skin: skinC, top: topC, bottom: botC, accent: accC, shoe: shoeC, hair: hairC, item: itemC, pattern: patC, sock: sockC },
   };
@@ -1070,7 +1213,7 @@ function lookRows(L) {
   a.set([L.nose, L.jaw, L.cheek, L.faceLen], 32);
   a.set([L.flags, L.skirtHem, L.eye, L.age], 36);
   set(10, c.pattern, 1);
-  set(11, c.sock, 0);
+  set(11, c.sock, L.expr);
   return a;
 }
 function sigOf(rows) { let h = 2166136261; for (let i = 0; i < rows.length; i++) { const v = Math.round(rows[i] * 1000); h ^= v & 0xffff; h = Math.imul(h, 16777619); h ^= v >>> 16; h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -1080,6 +1223,7 @@ function sigOf(rows) { let h = 2166136261; for (let i = 0; i < rows.length; i++)
 // in, from uniforms (near: a SkinnedMesh) or from two data textures (crowds: an instanced mesh skinned from the bone texture).
 const GLSL_COMMON = /* glsl */`
 uniform vec4 uLm0; uniform vec4 uLm1; uniform vec4 uLm2; uniform vec4 uLm3; uniform vec3 uHeadJ; uniform float uSkirtHip; uniform float uShoes; uniform vec3 uLegA; uniform vec3 uLegB; uniform vec2 uLegR; uniform vec3 uChest;
+uniform float uShell; uniform float uLayer; uniform float uTime; uniform float uSway; uniform vec4 uEyeC; uniform vec4 uMouth; uniform float uLaugh;
 #ifdef CP_INSTANCED
   uniform highp sampler2D uApp; uniform highp sampler2D uDyn; uniform float uLodSide;
   flat varying float vId;
@@ -1101,8 +1245,13 @@ attribute vec2 aZK; attribute vec4 aZW; attribute vec3 aHeavy; attribute vec3 aT
   mat4 cpBoneAt(float row, float b) { int x = int(b) * 3, y = int(row); vec4 r0 = texelFetch(uBones, ivec2(x, y), 0), r1 = texelFetch(uBones, ivec2(x + 1, y), 0), r2 = texelFetch(uBones, ivec2(x + 2, y), 0);
     return mat4(r0.x, r1.x, r2.x, 0.0, r0.y, r1.y, r2.y, 0.0, r0.z, r1.z, r2.z, 0.0, r0.w, r1.w, r2.w, 1.0); }
   vec4 cpAnimA; vec4 cpAnimB;
+#ifdef CP_FAR
+  // far: the nearer of the two frames, and the second clip only when it outweighs the first (a quarter of the reads)
+  mat4 cpBone(float b) { return cpAnimA.w > 0.5 ? cpBoneAt(cpAnimB.z < 0.5 ? cpAnimB.x : cpAnimB.y, b) : cpBoneAt(cpAnimA.z < 0.5 ? cpAnimA.x : cpAnimA.y, b); }
+#else
   mat4 cpBone(float b) { mat4 m = cpBoneAt(cpAnimA.x, b) * (1.0 - cpAnimA.z) + cpBoneAt(cpAnimA.y, b) * cpAnimA.z;
     if (cpAnimA.w > 0.001) { mat4 n = cpBoneAt(cpAnimB.x, b) * (1.0 - cpAnimB.z) + cpBoneAt(cpAnimB.y, b) * cpAnimB.z; m = m * (1.0 - cpAnimA.w) + n * cpAnimA.w; } return m; }
+#endif
 #endif
 float cpHeadW() { float w = 0.0; ${'' /* the Head joint's index differs: full skeleton vs the crowd's 23 */}
   #ifdef CP_INSTANCED
@@ -1119,7 +1268,7 @@ bool cpShown(float kind, int fl) {
   if (kind == 11.0) return (fl & 32) != 0; if (kind == 12.0) return (fl & 64) != 0; if (kind == 13.0) return (fl & 128) != 0; if (kind == 14.0) return (fl & 256) != 0;
   if (kind == 15.0) return (fl & (64 | 128 | 256)) != 0; if (kind == 16.0) return (fl & 4096) != 0; if (kind == 17.0) return (fl & 512) != 0;
   if (kind == 18.0) return (fl & 1024) != 0; if (kind == 19.0) return (fl & 32768) != 0; if (kind == 20.0) return (fl & 8192) != 0; if (kind == 21.0) return (fl & 16384) != 0;
-  if (kind == 22.0) return (fl & 2048) != 0; if (kind == 23.0) return (fl & 65536) != 0 || (uShoes > 1.5 && (fl & 131072) != 0); if (kind == 24.0) return (fl & 131072) != 0; return true; }
+  if (kind == 22.0) return (fl & 2048) != 0; if (kind == 25.0) return (fl & 262144) != 0; if (kind == 23.0) return (fl & 65536) != 0 || (uShoes > 1.5 && (fl & 131072) != 0); if (kind == 24.0) return (fl & 131072) != 0; return true; }
 `;
 const GLSL_DISPLACE = /* glsl */`
 {
@@ -1129,10 +1278,12 @@ const GLSL_DISPLACE = /* glsl */`
   if (!cpShown(kind, fl)) cpHide = true;
   else {
     // the skirt cut to its hem (columns are straight below the hip ring)
-    if (kind == 16.0) { float t = aSkirt.w, hem = clamp(A9.y, uSkirtHip + 0.03, 1.0); if (t > hem) transformed = aSkirt.xyz + (transformed - aSkirt.xyz) * (hem - uSkirtHip) / max(t - uSkirtHip, 0.001); }
+    if (kind == 16.0) { float t = aSkirt.w, hem = clamp(A9.y, uSkirtHip + 0.03, 1.0); if (t > hem) transformed = aSkirt.xyz + (transformed - aSkirt.xyz) * (hem - uSkirtHip) / max(t - uSkirtHip, 0.001);
+      float sw = max(t - uSkirtHip, 0.0); sw *= sw; float ph = uTime * 5.3 + A8.x * 3.0;   // a cheap pendulum sway, larger walking
+      transformed += vec3(sin(ph) * 0.6, 0.0, sin(ph * 0.5 + 1.0)) * sw * uSway; }
     transformed += aHeavy * A7.x + aThin * A7.y;
     // clothes stand off the body: shirts hang straight from the chest (filling the waist), jackets more, trousers a little
-    if (kind < 0.5) {
+    if (kind < 0.5 || kind == 26.0) {
       vec4 A1 = cpA(1), A2 = cpA(2), A4 = cpA(4), A5 = cpA(5), A6 = cpA(6);
       int topT = int(A1.w + 0.5) / 64, botT = int(A2.w + 0.5) / 8; float zone = aZK.x; vec3 P = transformed; float ease = 0.0;
       float hemY = mix(uLm0.w - 0.01, uLm0.z + 0.14, clamp(1.0 - A6.w, 0.0, 1.0)); if (topT == 0) hemY = 9.0; if (topT == 5 || topT == 10) hemY = uLm0.w - 0.03;
@@ -1143,7 +1294,16 @@ const GLSL_DISPLACE = /* glsl */`
         if (topT == 4 && P.y <= hemY && P.y > uLm0.z - 0.01) ease = 0.017;
       } else if (zone > 1.5 && zone < 2.5) { float armT = (abs(P.x) - uLm2.x) / (uLm2.z - uLm2.x); if (topT != 0 && topT != 3 && topT != 10 && armT < A4.w) ease = (topT == 4 ? 0.011 : 0.005) + 0.006 * clamp(1.0 - armT, 0.0, 1.0); }
       else if (zone > 3.5 && zone < 4.5) { float legT = (uLm0.z - P.y) / (uLm0.z - uLm0.x); if (botT != 0 && botT != 4 && legT < A5.w) ease = botT == 5 ? 0.001 : botT == 2 ? 0.006 : 0.010 + 0.008 * smoothstep(0.55, 1.0, legT); }
+#ifdef CP_FAR
+      bool under = true; ease *= 1.4;                          // (far: the ease alone; no fill)
+#else
+      bool under = kind < 0.5 && uShell > 0.5;
+#endif                 // the body under a near person's clothes: just inside them
+#ifndef CP_FAR
+      if (under) ease = ease > 0.0 ? -0.003 : 0.0;
+#endif
       transformed += normal * ease;
+      if (!under) {
       // trousers hang straight (filled toward a tube round the leg's axis); shirts and jackets hang straight from the chest
       P = transformed;
       if (zone > 3.5 && zone < 4.5 && (botT == 1 || botT == 2) && (uLm0.z - P.y) / (uLm0.z - uLm0.x) < A5.w) {
@@ -1157,10 +1317,30 @@ const GLSL_DISPLACE = /* glsl */`
         vec2 q = vec2(P.x, P.z - uChest.z); float e = length(q / R);
         if (e > 0.001 && e < 1.0) { vec2 q2 = q / e * mix(e, 1.0, 0.85); transformed.x = q2.x; transformed.z = q2.y + uChest.z; }
       }
+      }
+      // the clothes' own shape (the near level's cloth shells): thickness, collars, cuffs, the trousers' break, hems, lapels, a hood
+      if (kind == 26.0) {
+        int cl = int(cpA(3).w + 0.5); float legT = (uLm0.z - P.y) / (uLm0.z - uLm0.x), armT = (abs(P.x) - uLm2.x) / (uLm2.z - uLm2.x), legCut = A5.w, sleeve = A4.w;
+        float off = 0.004 + uLayer * 0.009;
+        if (zone < 0.5 && (cl & 512) != 0) off += 0.009 + 0.012 * smoothstep(uLm1.z - 0.01, uLm1.z + 0.035, P.y);       // a collar standing off the neck
+        if (zone > 1.5 && zone < 2.5 && sleeve > 0.5 && armT > sleeve - 0.07) off += 0.0035;                              // cuffs
+        if (zone > 3.5 && zone < 4.5) {
+          if (legCut > 0.95 && legT > 0.9) { float b = smoothstep(0.9, 1.0, legT); transformed.y -= 0.02 * b; off += 0.006 * b; transformed.z += 0.008 * b * step(0.0, normal.z); }   // the break over the shoe
+          if (legCut < 0.8 && legT > legCut - 0.06) off += 0.009 * smoothstep(legCut - 0.06, legCut, legT);                 // shorts flare at the hem
+        }
+        if (uLayer > 0.5 && zone > 0.5 && zone < 1.5) {
+          if (P.y < uLm0.w) off += 0.008 * clamp((uLm0.w - P.y) / 0.12, 0.0, 1.0);                                         // a jacket's skirts hang off the hips
+          if (topT == 4 && normal.z > 0.2) { float open = uLm1.x - 0.06, hw = 0.012 + 0.11 * clamp((P.y - open) / (uLm1.z - open), 0.0, 1.0); float dd = abs(P.x) - hw;
+            if (P.y > open - 0.02 && dd > 0.0 && dd < 0.05) off += 0.007 * (1.0 - dd / 0.05); }                              // lapels
+          if (topT == 11 && normal.z < 0.1 && P.y > uLm1.z - 0.09) off += 0.032 * smoothstep(uLm1.z - 0.09, uLm1.z - 0.02, P.y);   // the hood, down
+        }
+        transformed += normal * off;
+      }
     }
     if (kind < 0.5 && aZW.w > 0.3 && transformed.y < 0.45 && (fl & (65536 | 131072)) != 0) transformed -= normal * 0.012 * aZW.w * uShoes;
     if (kind < 0.5 && (fl & 131072) != 0 && aZW.z > 0.5 && transformed.y < uLm0.y - 0.05) transformed -= normal * 0.006;
     if (kind < 0.5 && (fl & 4096) != 0 && aZW.z + (1.0 - aZW.x - aZW.y - aZW.z - aZW.w) > 0.5 && transformed.y < uLm0.w && transformed.y > uLm0.z - (uLm0.z - uLm0.x) * (A9.y * 1.25 - 0.3)) transformed -= normal * 0.016;   // legs under a skirt: inside it
+#ifndef CP_FAR
     // the face: nose, jaw, cheeks, length (bind space, around the head)
     if (aZK.x < 0.5 && kind < 0.5) {
       vec3 n = uLm3.xyz; vec3 d = transformed - n; float g = exp(-dot(d, d) / (2.0 * 0.016 * 0.016));
@@ -1171,6 +1351,31 @@ const GLSL_DISPLACE = /* glsl */`
       transformed.x += sign(transformed.x) * 0.006 * A8.z * ch;
       transformed.y -= 0.012 * A8.w * smoothstep(uLm3.y, uLm1.w, transformed.y);
     }
+    // the face's expression (neutral, a slight smile, smiling / laughing, attentive), blinking and the eyes' glances
+    if ((aZK.x < 0.5 && kind < 0.5) || kind == 3.0) {
+      vec4 A11 = cpA(11); float ex = floor(A11.w), inten = fract(A11.w) * 1.4 + 0.3;
+      float sd = fract(sin(dot(A8.xy + A8.zw, vec2(12.9898, 78.233))) * 43758.5453), per = 3.0 + 2.5 * sd, ph = fract(uTime / per + sd);
+      float blink = 1.0 - smoothstep(0.0, 0.022, abs(ph - 0.5));
+      float smile = ex == 1.0 ? 0.55 * inten : ex == 2.0 ? inten : 0.0, open = ex == 2.0 ? 0.35 * inten + uLaugh * inten * (0.5 + 0.5 * sin(uTime * 8.0 + sd * 20.0)) : 0.0, att = ex == 3.0 ? inten : 0.0;
+      vec3 Pq = transformed; float side = sign(Pq.x);
+      if (kind < 0.5) {
+        vec3 dc = Pq - vec3(side * uMouth.x, uMouth.y, uMouth.z); float gc = exp(-dot(dc, dc) / (2.0 * 0.012 * 0.012));
+        transformed += vec3(side * 0.003, 0.0045, -0.002) * gc * smile;
+        vec3 dk = Pq - vec3(side * (uMouth.x + 0.014), uMouth.y + 0.024, uMouth.z - 0.01); transformed.y += 0.0025 * exp(-dot(dk, dk) / (2.0 * 0.014 * 0.014)) * smile;
+        float jaw = step(Pq.y, uMouth.y - 0.002) * smoothstep(uMouth.w - 0.03, uMouth.w + 0.01, Pq.y) * smoothstep(0.06, 0.02, abs(Pq.x)) * step(uHeadJ.z, Pq.z);
+        transformed.y -= 0.009 * jaw * open;
+        vec3 db = Pq - vec3(side * (uEyeC.x + 0.004), uEyeC.y + 0.02, uEyeC.z); transformed.y += 0.0035 * exp(-dot(db, db) / (2.0 * 0.014 * 0.014)) * att;
+        vec3 dl = Pq - vec3(side * uEyeC.x, uEyeC.y + 0.006, uEyeC.z + 0.004); float gl = exp(-dot(dl.xy, dl.xy) / (2.0 * 0.009 * 0.009)) * step(uEyeC.y, Pq.y) * step(uEyeC.z - 0.012, Pq.z);
+        transformed.y -= gl * (blink * 0.0085 - att * 0.0012);
+      } else {
+        vec3 c = vec3(side * uEyeC.x, uEyeC.y, uEyeC.z - uEyeC.w);              // the eyeball's centre
+        float g1 = fract(sin(floor(uTime / 1.9 + sd) * 91.7 + sd) * 4375.5) - 0.5, g2 = fract(sin(floor(uTime / 2.3 + sd * 3.0) * 53.1) * 2375.5) - 0.5;
+        float yw = g1 * 0.35, pt = g2 * 0.12; vec3 d = transformed - c;
+        d = vec3(d.x * cos(yw) + d.z * sin(yw), d.y, -d.x * sin(yw) + d.z * cos(yw)); d = vec3(d.x, d.y * cos(pt) - d.z * sin(pt), d.y * sin(pt) + d.z * cos(pt));
+        d.y *= 1.0 - 0.85 * blink; transformed = c + d;
+      }
+    }
+#endif
     // head size (children): about the head joint, by the vertex's head weight
     float hw = cpHeadW(); if (A7.z != 1.0 && hw > 0.0) transformed = uHeadJ + (transformed - uHeadJ) * (1.0 + (A7.z - 1.0) * hw);
   }
@@ -1184,6 +1389,7 @@ float cpN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
 float cpBayer(vec2 p) { ivec2 q = ivec2(mod(p, 4.0)); int i = q.x + q.y * 4;
   float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0); return (m[i] + 0.5) / 16.0; }
 vec3 cpRough; // x roughness, y normal strength, z sheen
+int cpWhat = -1;
 vec3 cpPattern(vec3 base, int pat, vec3 P, vec3 alt) {
   if (pat == 1) return mix(base, alt, step(0.5, fract(P.y * 22.0)));
   if (pat == 2) { float a = step(0.62, fract(P.y * 14.0)), b = step(0.62, fract(P.x * 14.0 + 0.3)); return base * (1.0 - 0.28 * a) * (1.0 - 0.28 * b) + alt * 0.18 * a * b; }
@@ -1192,6 +1398,22 @@ vec3 cpPattern(vec3 base, int pat, vec3 P, vec3 alt) {
   if (pat == 5) { vec2 g = fract(P.xy * vec2(30.0, 30.0)) - 0.5; return mix(base, alt, step(length(g), 0.22)); }
   if (pat == 6) { float n = cpN(P.xy * 34.0 + P.z * 12.0); return mix(mix(base, alt, smoothstep(0.62, 0.66, n)), vec3(0.95, 0.92, 0.85), smoothstep(0.78, 0.8, cpN(P.yx * 47.0))); }
   return base;
+}
+// the far level's paint: flat colours by region, a handful of reads, no textures
+vec3 cpPaintFar() {
+  vec3 P = vBind; float kind = floor(vZK.y + 0.5); cpRough = vec3(0.75, 0.0, 0.0);
+  vec4 A0 = cpA(0), A1 = cpA(1), A2 = cpA(2), A4 = cpA(4), A5 = cpA(5), A6 = cpA(6);
+  int topT = int(A1.w + 0.5) / 64, botT = int(A2.w + 0.5) / 8;
+  if (kind > 0.5) { if (kind < 8.5) return A5.rgb; if (kind == 16.0) return (topT == 5 || topT == 10) ? A1.rgb : A2.rgb; return A6.rgb; }
+  float zone = 1.0, zb = 1.0 - (vZW.x + vZW.y + vZW.z + vZW.w);
+  if (vZW.x > zb) { zone = 0.0; zb = vZW.x; } if (vZW.y > zb) { zone = 2.0; zb = vZW.y; } if (vZW.z > zb) { zone = 4.0; zb = vZW.z; } if (vZW.w > zb) zone = P.y > 0.45 ? 3.0 : 5.0;
+  if (zone < 0.5) return P.y < uLm1.z && topT != 0 ? A1.rgb : A0.rgb;
+  if (zone > 4.5) return A4.rgb;
+  if (zone > 2.5) return A0.rgb;
+  if (zone > 3.5) { float legT = (uLm0.z - P.y) / (uLm0.z - uLm0.x); return (botT != 0 && botT != 4 && legT < A5.w) ? A2.rgb : A0.rgb; }
+  if (zone > 1.5) { float armT = (abs(P.x) - uLm2.x) / (uLm2.z - uLm2.x); return (topT != 0 && topT != 3 && topT != 10 && armT < A4.w) ? (topT == 4 ? cpA(3).rgb : A1.rgb) : A0.rgb; }
+  float hemY = mix(uLm0.w - 0.01, uLm0.z + 0.14, clamp(1.0 - A6.w, 0.0, 1.0)); if (topT == 0) hemY = 9.0;
+  return P.y > hemY ? (topT == 4 || topT == 8 ? cpA(3).rgb : A1.rgb) : (botT == 0 ? A0.rgb : A2.rgb);
 }
 vec3 cpPaint(vec2 uv, out vec3 nmap) {
   vec3 P = vBind; float kind = floor(vZK.y + 0.5);
@@ -1202,10 +1424,10 @@ vec3 cpPaint(vec2 uv, out vec3 nmap) {
   vec4 A0 = cpA(0), A1 = cpA(1), A2 = cpA(2), A3 = cpA(3), A4 = cpA(4), A5 = cpA(5), A6 = cpA(6), A9 = cpA(9), A10 = cpA(10), A11 = cpA(11);
   cpRough = vec3(0.85, 0.15, 0.0); nmap = vec3(0.0, 0.0, 1.0);
   // ---- items
-  if (kind > 0.5) {
+  if (kind > 0.5 && kind != 26.0) {
     if (kind < 2.5 || (kind > 3.5 && kind < 8.5)) {             // hair, brows, beard
       bool t2 = kind == 2.0 || kind == 5.0; vec3 tx = t2 ? texture2D(uHair2, uv).rgb : texture2D(uHair1, uv).rgb; vec3 ref = t2 ? uHairRef2 : uHairRef1;
-      float l = dot(tx, vec3(0.333)) / dot(ref, vec3(0.333)); vec3 hc = A5.rgb; if (kind > 3.5 && kind < 5.5) hc = mix(hc, vec3(0.05, 0.04, 0.03), A5.r > 0.3 ? 0.5 : 0.0);
+      float l = dot(tx, vec3(0.333)) / dot(ref, vec3(0.333)); vec3 hc = A5.rgb; if (kind > 3.5 && kind < 5.5) hc = mix(hc, vec3(0.05, 0.04, 0.03), A5.r > 0.3 ? 0.5 : 0.0); if (kind > 3.5 && max(hc.r, max(hc.g, hc.b)) - min(hc.r, min(hc.g, hc.b)) > 0.1 && hc.b > hc.r * 0.6) hc = vec3(0.045, 0.03, 0.02);   // (dyed hair: natural brows and beard)
       nmap = (t2 ? texture2D(uHairN2, uv).xyz : texture2D(uHairN1, uv).xyz) * 2.0 - 1.0; cpRough = vec3(0.55, 1.0, 0.35); return hc * clamp(l, 0.35, 1.8);
     }
     if (kind == 3.0) { vec3 e = texture2D(uEye, uv).rgb; float sat = max(e.r, max(e.g, e.b)) - min(e.r, min(e.g, e.b)); int ei = int(A9.z + 0.5);
@@ -1221,6 +1443,7 @@ vec3 cpPaint(vec2 uv, out vec3 nmap) {
     if (kind == 20.0) { cpRough = vec3(0.15, 0.0, 0.0); return vec3(0.01); }
     if (kind == 21.0) { cpRough = vec3(0.9, 0.0, 0.0); return vec3(0.42, 0.29, 0.16) * (0.85 + 0.2 * cpN(uv * 30.0)); }
     if (kind == 22.0) { cpRough = vec3(0.4, 0.0, 0.0); return vec3(0.02); }
+    if (kind == 25.0) { cpRough = vec3(0.6, 0.0, 0.0); return P.y > uLm2.w * 0.0 + 0.0 && abs(P.z) > 9.0 ? vec3(0.0) : vec3(0.32, 0.05, 0.07) * (0.9 + 0.2 * step(0.5, fract(uv.x * 3.0))); }
     if (kind == 23.0 || kind == 24.0) { int shoeT = int(A2.w + 0.5) % 8; vec3 c = A4.rgb; bool shiny = shoeT == 1 || shoeT == 4 || shoeT == 5; cpRough = vec3(shiny ? 0.25 : 0.7, 0.0, 0.0);
       if (P.y < 0.022) { c = shoeT == 0 ? vec3(0.86) : vec3(0.025, 0.02, 0.018); cpRough.x = 0.6; }             // the sole
       else if (shoeT == 0) { c *= 0.92 + 0.12 * step(0.5, fract(P.z * 40.0)) * step(0.04, P.y) * step(abs(P.x - sign(P.x) * 0.1), 0.02); }   // laces
@@ -1230,7 +1453,8 @@ vec3 cpPaint(vec2 uv, out vec3 nmap) {
   // ---- the body
   vec3 tex = texture2D(uSkinTex, uv).rgb; nmap = texture2D(uNormTex, uv).xyz * 2.0 - 1.0;
   { float sat = max(tex.r, max(tex.g, tex.b)) - min(tex.r, min(tex.g, tex.b)); tex = mix(uSkinRef * (0.9 + 0.2 * cpN(uv * 300.0)), tex, smoothstep(0.02, 0.07, sat)); }   // the base's grey underwear: skin
-  vec3 skin = tex / uSkinRef * A0.rgb;
+  vec3 rr = tex / uSkinRef; { float sat = max(tex.r, max(tex.g, tex.b)) - min(tex.r, min(tex.g, tex.b)), l = dot(rr, vec3(0.333)); rr = clamp(mix(vec3(min(l, 1.0)), rr, smoothstep(0.03, 0.1, sat)), 0.5, 1.2); }   // (no pale rims where the underwear was)
+  vec3 skin = rr * A0.rgb;
   float age = cpA(7).w;
   skin = mix(skin, vec3(dot(skin, vec3(0.3, 0.55, 0.15))), 0.12 * age);
   int topCode = int(A1.w + 0.5), topT = topCode / 64, pat = (topCode / 8) % 8, neck = topCode % 8;
@@ -1249,8 +1473,9 @@ vec3 cpPaint(vec2 uv, out vec3 nmap) {
     if (topT == 9 || topT == 2 || topT == 4 || topT == 8 || topT == 7) if (P.y < neckY + 0.02 && ((cl & 512) != 0) && P.z < 0.035) what = 1;
     // stubble
     float stub = A0.w * smoothstep(uLm3.y - 0.005, uLm3.y - 0.02, P.y) * step(-0.01, P.z - uHeadJ.z) * (0.6 + 0.4 * cpN(P.xy * 900.0));
-    if (what == 0) { col = mix(col, A5.rgb * 0.6, clamp(stub, 0.0, 0.55)); cpRough = vec3(0.5, 1.0, 0.0); }
-  } else if (zone > 2.5 && zone < 3.5) { cpRough = vec3(0.5, 0.8, 0.0); }
+    if (what == 0) { col = mix(col, A5.rgb * 0.6, clamp(stub, 0.0, 0.55)); cpRough = vec3(0.62, 0.9, 0.0); }
+  } else if (zone > 2.5 && zone < 3.5) { cpRough = vec3(0.62, 0.8, 0.0); if (topT != 0 && sleeve > 0.9 && armT < sleeve) what = topT == 4 ? 3 : 1; }   // (long sleeves to the wrist, whatever the mesh's zone says)
+  else if (zone > 4.5 && kind == 26.0) { if (botT != 0 && botT != 4 && legCut > 0.95) what = 2; }   // (a trouser shell over the instep)
   else if (zone > 4.5) {                                         // feet
     what = 4; if (shoeT == 2) { float strap = step(0.75, fract(P.z * 14.0)) + step(P.y, 0.018); what = strap > 0.5 ? 4 : 0; }
   } else if (zone > 3.5) {                                       // legs
@@ -1294,9 +1519,10 @@ vec3 cpPaint(vec2 uv, out vec3 nmap) {
     if ((cl & 4) != 0 && (what == 1 || what == 3) && P.z > 0.0 && abs(P.x - 0.075) < 0.018 && abs(P.y - (chestY + 0.035)) < 0.022) what = 8;
     if ((cl & 16) != 0 && (what == 1 || what == 3) && P.z > 0.0 && abs(P.x + 0.08) < 0.03 && abs(P.y - (chestY + 0.025)) < 0.01) what = 10;
   }
+  cpWhat = what;
   // colours and cloth
   vec3 alt = A10.rgb;
-  if (what == 0) { cpRough = vec3(zone < 0.5 ? 0.48 : 0.55, zone < 0.5 ? 1.0 : 0.55, 0.0); col = (zone < 0.5 || zone > 2.5) ? col : col; }
+  if (what == 0) { cpRough = vec3(zone < 0.5 ? 0.62 : 0.68, zone < 0.5 ? 0.9 : 0.5, 0.0); }
   else if (what == 1) { col = cpPattern(A1.rgb, pat, P, alt); cpRough = vec3(topT == 10 ? 0.3 : 0.82, 0.12, topT == 10 ? 0.8 : 0.15);
     if (topT == 6 || topT == 11) { col *= 0.9 + 0.12 * step(0.5, fract(P.x * 90.0)); } }
   else if (what == 2) { col = A2.rgb; cpRough = vec3(0.85, 0.12, 0.1); if (botT == 2) { col *= 0.86 + 0.22 * cpN(vec2(P.x * 400.0 + P.y * 400.0, P.z * 300.0)); }
@@ -1319,14 +1545,16 @@ vec3 cpPaint(vec2 uv, out vec3 nmap) {
   return col;
 }
 `;
-function cpMaterial(L, S, instanced) {
+function cpMaterial(L, S, instanced, far) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.FrontSide });
-  m.normalMap = L.tex.norm[S.sex];                             // (defines the tangent-space path; the shader picks its own maps)
+  if (!far) m.normalMap = L.tex.norm[S.sex];                             // (defines the tangent-space path; the shader picks its own maps)
   const lm = S.lm;
   const U = {
     uLm0: { value: new THREE.Vector4(lm.ankle, lm.knee, lm.crotch, lm.waist) }, uLm1: { value: new THREE.Vector4(lm.chest, lm.shoulder, lm.neck, lm.chin) },
     uLm2: { value: new THREE.Vector4(lm.shX, lm.elX, lm.wrX, lm.headJ.y) }, uLm3: { value: new THREE.Vector4(lm.nose.x, lm.nose.y, lm.nose.z, S.idx.Head) },
     uHeadJ: { value: lm.headJ.clone() }, uSkirtHip: { value: S.items[0].skirt.tHip }, uShoes: { value: 1 },
+    uShell: { value: 0 }, uLayer: { value: 0 }, uTime: { value: 0 }, uSway: { value: 0.02 }, uLaugh: { value: 0 },
+    uEyeC: { value: new THREE.Vector4(...(lm.eyeC || [0.03, 1.66, 0.08, 0.012])) }, uMouth: { value: new THREE.Vector4(...(lm.mouthV || [0.022, 1.6, 0.09, 1.54])) },
     uLegA: { value: S.jpos(S.idx.thigh_l) }, uLegB: { value: S.jpos(S.idx.foot_l) }, uLegR: { value: new THREE.Vector2(lm.thighR, lm.hemR) }, uChest: { value: new THREE.Vector3(lm.chestRx, lm.chestRz, lm.chestCz) },
     uSkinTex: { value: L.tex.skin[S.sex] }, uNormTex: { value: L.tex.norm[S.sex] }, uHair1: { value: L.tex.hair1 }, uHair2: { value: L.tex.hair2 }, uHairN1: { value: L.tex.hairn1 }, uHairN2: { value: L.tex.hairn2 }, uEye: { value: L.tex.eye },
     uSkinRef: { value: new THREE.Vector3(...L.ref[S.sex]) }, uHairRef1: { value: new THREE.Vector3(...L.ref.hair1) }, uHairRef2: { value: new THREE.Vector3(...L.ref.hair2) },
@@ -1334,8 +1562,8 @@ function cpMaterial(L, S, instanced) {
   if (instanced) Object.assign(U, { uApp: { value: null }, uDyn: { value: null }, uBones: { value: L.boneTex }, uLodSide: { value: 0 } });
   else Object.assign(U, { uApp: { value: Array.from({ length: NA }, () => new THREE.Vector4()) }, uFade: { value: 1 } });
   m.userData.cp = U;
-  if (instanced) m.defines = { CP_INSTANCED: '' };
-  m.customProgramCacheKey = () => 'city-people/' + (instanced ? 'inst' : 'near');
+  if (instanced) m.defines = far ? { CP_INSTANCED: '', CP_FAR: '' } : { CP_INSTANCED: '' };
+  m.customProgramCacheKey = () => 'city-people/' + (instanced ? (far ? 'far' : 'inst') : 'near');
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     let vs = sh.vertexShader, fs = sh.fragmentShader;
@@ -1345,7 +1573,11 @@ function cpMaterial(L, S, instanced) {
     if (instanced) {
       vs = vs.replace('#include <skinning_pars_vertex>', '');
       vs = vs.replace('#include <skinbase_vertex>', `vId = aId; cpAnimA = cpD(2); cpAnimB = cpD(3);
+        #ifdef CP_FAR
+        mat4 boneMatX = cpBone(skinIndex.x), boneMatY = skinWeight.y > 0.15 ? cpBone(skinIndex.y) : boneMatX, boneMatZ = boneMatX, boneMatW = boneMatX;   // (far: two bones)
+        #else
         mat4 boneMatX = cpBone(skinIndex.x), boneMatY = cpBone(skinIndex.y), boneMatZ = cpBone(skinIndex.z), boneMatW = cpBone(skinIndex.w);
+        #endif
         vec4 cpPos = cpD(0), cpSc = cpD(1); float cy = cos(cpPos.w), sy = sin(cpPos.w); mat3 cpYaw = mat3(cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy);`);
       vs = vs.replace('#include <skinnormal_vertex>', `mat4 skinMatrix = skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW;
         objectNormal = cpYaw * (skinMatrix * vec4(objectNormal, 0.0)).xyz;`);
@@ -1360,7 +1592,14 @@ function cpMaterial(L, S, instanced) {
       #else
         if (uFade < 0.999) { float b = cpBayer(gl_FragCoord.xy); if (uFade >= 0.0 ? (b > uFade) : (b <= -uFade)) discard; }
       #endif`);
-    fs = fs.replace('#include <map_fragment>', `vec3 cpNm; diffuseColor.rgb = cpPaint(vNormalMapUv, cpNm);`);
+    if (far) fs = fs.replace('#include <map_fragment>', `diffuseColor.rgb = cpPaintFar();`);
+    fs = fs.replace('#include <map_fragment>', `vec3 cpNm; diffuseColor.rgb = cpPaint(vNormalMapUv, cpNm);
+      if (vZK.y > 25.5 && vZK.y < 26.5) {                    // a cloth shell: only where it is cloth; its inside darker
+        int tt = int(cpA(1).w + 0.5) / 64;
+        if (uLayer < 0.5) { if (cpWhat == 0 || cpWhat == 4 || cpWhat == 5 || cpWhat == 3) discard; }
+        else { bool hood = tt == 11 && vBind.y > uLm1.z - 0.12 && vBind.z < uHeadJ.z + 0.02; if (cpWhat != 3 && !hood) discard; if (hood && cpWhat != 3) diffuseColor.rgb = cpA(1).rgb; }
+        if (!gl_FrontFacing) diffuseColor.rgb *= 0.4;
+      }`);
     fs = fs.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n roughnessFactor = cpRough.x;`);
     fs = fs.replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE\n vec3 mapN = cpNm; mapN.xy *= cpRough.y; normal = normalize(tbn * mapN);\n#endif`);
     sh.vertexShader = vs; sh.fragmentShader = fs;
@@ -1379,7 +1618,7 @@ export function makePerson(seed, opts = {}) {
 class Person {
   constructor(L, seed, opts) {
     this.L = L; this.seed = seed; this.look = opts.look || makeLook(seed, opts);
-    const S = this.S = L.sexes[this.look.sex];
+    const S = this.S = L.sexes[this.look.body];
     this.group = new THREE.Group(); this.group.name = 'city person ' + seed; this.group.userData.noCollide = true; this.group.userData.body = true; this.group.userData.person = this;
     // the skeleton: a clone of the sex's armature bones
     this.root = cloneBones(S.rootBone); this.group.add(this.root);
@@ -1397,6 +1636,19 @@ class Person {
       const body = new THREE.SkinnedMesh(S.body[lod].geo, this.mats[lod]), kit = new THREE.SkinnedMesh(kitGeometry(L, S, this.look, lod), this.mats[lod]);
       for (const m of [body, kit]) { m.bind(this.skeleton, new THREE.Matrix4()); m.frustumCulled = true; m.userData.rig = true; m.userData.body = true; m.castShadow = !!opts.castShadow; m.receiveShadow = false; m.name = 'person ' + seed + ' lod' + lod; this.group.add(m); }
       this.meshes.push([body, kit]);
+    }
+    // near: the clothes as shells (an inner layer for tops and trousers; an outer one for jackets, vests, hoods)
+    const lk = this.look, layers = [];
+    if (lk.top !== TOP.none || (lk.bot !== BOT.none && lk.bot !== BOT.skirt)) layers.push(0);
+    if (lk.top === TOP.blazer || lk.top === TOP.vest || lk.top === TOP.hoodie) layers.push(1);
+    if (layers.length && opts.shells !== false) {
+      this.mats[0].userData.cp.uShell.value = 1;
+      for (const layer of layers) {
+        const m = cpMaterial(L, S, false); m.side = THREE.DoubleSide; m.userData.cp.uApp.value = this.app; m.userData.cp.uFade = this.mats[0].userData.cp.uFade; m.userData.cp.uLayer.value = layer;
+        this.shellMats = this.shellMats || []; this.shellMats.push(m);
+        const sm = new THREE.SkinnedMesh(S.shellGeo, m); sm.bind(this.skeleton, new THREE.Matrix4()); sm.userData.rig = true; sm.userData.body = true; sm.castShadow = false; sm.name = 'person ' + seed + ' cloth ' + layer;
+        this.group.add(sm); this.meshes[0].push(sm);
+      }
     }
     this.lod = -1; this.fade = 1; this.setLod(opts.lod ?? 0);
     // animation state
@@ -1424,8 +1676,8 @@ class Person {
     this.queue = A.special === 'queue' ? { next: 1.5 + this.r() * 3, step: 0 } : null;
     this.car = A.special === 'car_in' || A.special === 'car_out' ? { dir: A.special === 'car_in' ? 1 : -1 } : null;
     // props shown by the animation
-    const fl = this.look.rows[36] & ~(F.phone | F.box);
-    this.app[9].x = fl | (A.prop === 'phone' ? F.phone : 0) | (A.prop === 'box' ? F.box : 0);
+    const fl = this.look.rows[36] & ~(F.phone | F.box | F.prog);
+    this.app[9].x = fl | (A.prop === 'phone' ? F.phone : 0) | (A.prop === 'box' ? F.box : 0) | (A.prop === 'prog' ? F.prog : 0);
     return this;
   }
   setSpeed(v) { this.speed = v; return this; }
@@ -1436,6 +1688,9 @@ class Person {
   update(dt, camera) {
     const S = this.S, A = this.A, nJ = S.nJ;
     this.time += dt; this.stateT += dt;
+    const sway = 0.015 + 0.05 * Math.min(1, this.speed / 1.6);
+    for (const m of this.mats) { m.userData.cp.uTime.value = this.time; m.userData.cp.uSway.value = sway; }
+    if (this.shellMats) for (const m of this.shellMats) m.userData.cp.uTime.value = this.time;
     // level of detail by distance, cross-faded over LOD_DIST.band (the two levels dither in complementary patterns)
     if (camera) {
       this.group.getWorldPosition(_v); this.dist = _v.distanceTo(camera.position);
@@ -1443,7 +1698,10 @@ class Person {
     }
     // gait / clip
     const out = this.pose;
-    if (A.loco) {
+    if (this.mirror) {                                         // driven from outside (a crowd member promoted to a near person)
+      const m = this.mirror, ca = S.clips[m.clip]; sampleClip(S, ca, m.t, out);
+      if (m.clipB && m.wB > 0.001) { sampleClip(S, S.clips[m.clipB], m.tB, this.tmp); blendPose(S, out, out, this.tmp, m.wB); }
+    } else if (A.loco) {
       const c = S.clips[A.loco];
       if (GAIT.has(A.loco)) {                                    // walk / jog / run: one gait family, blended by speed
         const g = gaitBlend(S, this.speed / this.scale, this._gb);
@@ -1537,7 +1795,7 @@ class Person {
   // turn the back to the seat, sit, swing the legs in; the root moves sideways into the car (rootOffset, metres, person frame)
   _car(dt, out) {
     const S = this.S, c = this.car, T = 2.6, t = this.stateT, u = c.dir > 0 ? clamp(t / T, 0, 1) : clamp(1 - t / T, 0, 1);
-    const sit = S.clips.Sitting_Idle_Loop, enter = S.clips.Sitting_Enter, drive = S.clips.Driving_Loop, idle = S.clips.Idle_Loop;
+    const sit = S.clips.Sitting_Rest_Loop, enter = S.clips.Sitting_Enter, drive = S.clips.Driving_Loop, idle = S.clips.Idle_Loop;
     // phases (u from 0 standing outside to 1 driving): 0–.25 turn; .25–.6 sit down; .6–1 swing in
     const a = smooth(0, 0.25, u), b = smooth(0.25, 0.6, u), d = smooth(0.6, 1, u);
     sampleClip(S, idle, this.time, out);
@@ -1554,7 +1812,7 @@ class Person {
   dispose() {
     this.group.removeFromParent();
     // (the bodies' and kits' geometry is shared by the library: disposePeople() frees it)
-    for (const m of this.mats) { m.dispose(); this.L.mats.delete(m); } this.skeleton.dispose();
+    for (const m of [...this.mats, ...(this.shellMats || [])]) { m.dispose(); this.L.mats.delete(m); } this.skeleton.dispose();
   }
 }
 function cloneBones(src) { const b = src.clone(true); b.traverse(o => { o.name = stripDup(o.name); }); return b; }
@@ -1567,16 +1825,16 @@ function addPitch(S, out, list, ang) {
   const W = _fkTmp(S, out);
   for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(1, 0, 0), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fk(S, out, W); }
 }
-const _fkW = {}; function _fkTmp(S, pose) { const W = _fkW[S.sex] || (_fkW[S.sex] = new Float32Array(S.nJ * 16)); return fk(S, pose, W); }
+const _fkW = {}; function _fkTmp(S, pose) { const W = _fkW[S.key] || (_fkW[S.key] = new Float32Array(S.nJ * 16)); return fk(S, pose, W); }
 
 // the per-person kit at a level: hair, brows, eyes, facial hair, glasses, hats, headset, skirt, bags, props (hidden by flags)
 const KIT_CACHE = new Map();
 function kitGeometry(L, S, look, lod) {
-  const key = S.sex + lod + look.style + ((look.flags & (F.skirt)) ? 's' : '');
+  const key = S.key + lod + look.style + ((look.flags & (F.skirt)) ? 's' : '');
   let g = KIT_CACHE.get(key);
   if (!g) {
     const I = S.items[lod];
-    const parts = [S.hair[lod][look.style] || gEmpty(), I.brows, I.eyes, I.frame, I.lens, I.cap, I.sunhat, I.fedora, I.police, I.headset, I.backpack, I.sbag, I.handbag, I.phone, I.box, I.shoe, I.boot];
+    const parts = [S.hair[lod][look.style] || gEmpty(), I.brows, I.eyes, I.frame, I.lens, I.cap, I.sunhat, I.fedora, I.police, I.headset, I.backpack, I.sbag, I.handbag, I.phone, I.box, I.shoe, I.boot, I.prog];
     if (S.sex === 'm' || lod >= 0) parts.push(I.beard, I.moust, I.goatee);
     if (look.flags & F.skirt) parts.push(I.skirt);
     g = gToGeometry(gMerge(parts)); g.userData.shared = true; KIT_CACHE.set(key, g);
@@ -1593,6 +1851,10 @@ class Crowd {
   constructor(L, n, opts) {
     this.L = L; this.n = n; this.opts = opts; this.mode = opts.mode || 'walk';
     this.midDist = opts.midDist ?? (this.mode === 'seated' ? 16 : LOD_DIST.far);   // metres: mid level nearer, far beyond
+    this.lightFar = opts.lightFar !== false;                  // the far level's lighter shader (flat colours, no textures)
+    // the near pool: the nearest few members drawn as full people (cloth shells, fingers, faces), cross-faded, no pop
+    this.poolN = opts.nearPool ?? 0; this.poolDist = opts.poolDist ?? 7; this.pool = new Map();
+    this.candI = new Int32Array(Math.max(1, this.poolN)); this.candD = new Float32Array(Math.max(1, this.poolN)); this.candN = 0;
     this.group = new THREE.Group(); this.group.name = 'city crowd (' + this.mode + ', ' + n + ')'; this.group.userData.noCollide = true; this.group.userData.body = true;
     const seed = opts.seed ?? 1, ctx = opts.context || (this.mode === 'seated' ? 'theatre' : 'city');
     this.looks = []; this.applause = 0; this.standing = 0; this.time = 0;
@@ -1605,7 +1867,7 @@ class Crowd {
     // members (structure of arrays)
     const M = this.m = { sex: new Uint8Array(n), style: new Uint8Array(n), x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), yaw: new Float32Array(n), sc: new Float32Array(n),
       clip: new Int16Array(n), t: new Float32Array(n), rate: new Float32Array(n), state: new Uint8Array(n), st: new Float32Array(n), path: new Int16Array(n), s: new Float32Array(n), speed: new Float32Array(n),
-      clipB: new Int16Array(n), wB: new Float32Array(n), tB: new Float32Array(n), ph: new Float32Array(n), lod: new Uint8Array(n).fill(0), lodT: new Float32Array(n).fill(1), enth: new Float32Array(n), rank: new Float32Array(n), lane: new Float32Array(n) };
+      clipB: new Int16Array(n), wB: new Float32Array(n), base: new Int16Array(n), tB: new Float32Array(n), ph: new Float32Array(n), lod: new Uint8Array(n).fill(0), lodT: new Float32Array(n).fill(1), enth: new Float32Array(n), rank: new Float32Array(n), lane: new Float32Array(n) };
     this.clipNames = Object.keys(L.sexes.f.clips); this.ci = Object.fromEntries(this.clipNames.map((c, i) => [c, i]));
     const seats = this.mode === 'seated' ? (opts.seats || defaultSeats(n)) : null;
     this.paths = this.mode === 'walk' ? (opts.paths || defaultPaths()) : null;
@@ -1613,10 +1875,11 @@ class Crowd {
     for (let i = 0; i < n; i++) {
       const lk = makeLook((seed * 100003 + i) >>> 0, { context: ctx, ...(opts.lookOpts || {}) }); this.looks.push(lk);
       this.app.set(lk.rows, i * NA * 4);
-      M.sex[i] = lk.sex === 'f' ? 0 : 1; M.style[i] = HAIR_STYLES.indexOf(lk.style); M.sc[i] = lk.height / L.sexes[lk.sex].lm.height;
+      M.sex[i] = TYPES.indexOf(lk.body); M.style[i] = HAIR_STYLES.indexOf(lk.style); M.sc[i] = lk.height / L.sexes[lk.body].lm.height;
       M.rate[i] = 0.85 + 0.3 * r(); M.t[i] = r() * 20; M.enth[i] = 0.5 + 0.5 * r(); M.rank[i] = r();
-      if (seats) { const s = seats[i % seats.length]; const S = L.sexes[lk.sex], o = seatOffset(S, M.sc[i]); const cy = Math.cos(s.yaw), sy = Math.sin(s.yaw);
-        M.x[i] = s.x + sy * o.z + 0; M.z[i] = s.z + cy * o.z; M.y[i] = s.y + o.y; M.yaw[i] = s.yaw; M.clip[i] = this.ci[r() < 0.18 ? 'Sitting_Talking_Loop' : 'Sitting_Idle_Loop']; }
+      if (seats) { const s = seats[i % seats.length]; const S = L.sexes[lk.body], o = seatOffset(S, M.sc[i]); const cy = Math.cos(s.yaw), sy = Math.sin(s.yaw);
+        M.x[i] = s.x + sy * o.z + 0; M.z[i] = s.z + cy * o.z; M.y[i] = s.y + o.y; M.yaw[i] = s.yaw; M.base[i] = M.clip[i] = this.ci[wpick(r, [['Sitting_Rest_Loop', 40], ['Sitting_Armrest_Loop', 18], ['Sitting_Lean_Loop', 13], ['Sitting_Programme_Loop', 10], ['Sitting_Crossed_Loop', 11], ['Sitting_Talking_Loop', 8]])];
+        if (M.base[i] === this.ci.Sitting_Programme_Loop) this.app[i * NA * 4 + 36] = lk.flags | F.prog; }
       else if (this.paths) {
         M.path[i] = Math.floor(r() * this.paths.length); M.s[i] = r() * this.pathLen[M.path[i]]; M.lane[i] = (r() - 0.5) * 2.2;
         const kind = wpick(r, [['walk', 8], ['stroll', 2], ['jog', 0.5], ['carry', 0.4], ['stand', 1.4]]);
@@ -1635,12 +1898,12 @@ class Crowd {
     const counts = {}; for (let i = 0; i < n; i++) { const k = M.sex[i] * 32 + M.style[i]; counts[k] = (counts[k] || 0) + 1; }
     this.bucketOf = new Int16Array(n * 2);
     for (const k of Object.keys(counts).map(Number)) {
-      const sex = k >= 32 ? 'm' : 'f', style = HAIR_STYLES[k % 32], S = L.sexes[sex];
+      const sex = TYPES[k >> 5], style = HAIR_STYLES[k % 32], S = L.sexes[sex];
       for (const lod of [1, 2]) {
         const geo = crowdGeometry(L, S, style, lod), ig = new THREE.InstancedBufferGeometry();
         for (const [nm, at] of Object.entries(geo.attributes)) ig.setAttribute(nm, at); ig.setIndex(geo.index);
         const ids = new Float32Array(counts[k]); const ia = new THREE.InstancedBufferAttribute(ids, 1); ia.setUsage(THREE.DynamicDrawUsage); ig.setAttribute('aId', ia); ig.instanceCount = 0;
-        const mat = cpMaterial(L, S, true); mat.userData.cp.uApp.value = this.appTex; mat.userData.cp.uDyn.value = this.dynTex; mat.userData.cp.uLodSide.value = lod === 1 ? 0 : 1;
+        const mat = cpMaterial(L, S, true, lod === 2 && this.lightFar); mat.userData.cp.uApp.value = this.appTex; mat.userData.cp.uDyn.value = this.dynTex; mat.userData.cp.uLodSide.value = lod === 1 ? 0 : 1;
         mat.userData.cp.uShoes.value = lod === 1 ? 2 : 0;          // (mid: boots drawn as shoes; far: shoes painted on the feet)
         const mesh = new THREE.Mesh(ig, mat); mesh.frustumCulled = false; mesh.userData.rig = true; mesh.userData.body = true; mesh.name = 'crowd ' + sex + ' ' + style + ' lod' + lod; mesh.raycast = () => {};
         this.group.add(mesh);
@@ -1654,13 +1917,14 @@ class Crowd {
   update(dt, camera) {
     const L = this.L, M = this.m, n = this.n, dyn = this.dyn, cam = camera.position;
     this.time += dt;
+    for (const b of this.buckets) { const u = b.mesh.material.userData.cp; u.uTime.value = this.time; u.uLaugh.value = this.laugh || 0; }
     if (camera) { this.pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pm); }
     for (const b of this.buckets) b.count = 0;
     let mid = 0, far = 0;
     const mw = this.group.matrixWorld, gx = mw.elements[12], gy = mw.elements[13], gz = mw.elements[14];
     const D1 = this.midDist;
     for (let i = 0; i < n; i++) {
-      const sex = M.sex[i], S = sex ? L.sexes.m : L.sexes.f;
+      const sex = M.sex[i], S = L.sexes[TYPES[sex]];
       this._sim(i, dt, S);
       // the clip frames
       const ca = this.clipNames[M.clip[i]], c = S.clips[ca], row0 = S.clipRow[ca];
@@ -1679,16 +1943,21 @@ class Crowd {
       if (M.lod[i] === 0) M.lod[i] = d < D1 ? 1 : 2;
       if (M.lodT[i] >= 1) { if (M.lod[i] === 1 && d > D1 + LOD_DIST.hyst) { M.lod[i] = 2; M.lodT[i] = 0; } else if (M.lod[i] === 2 && d < D1 - LOD_DIST.hyst) { M.lod[i] = 1; M.lodT[i] = 0; } }
       else M.lodT[i] = Math.min(1, M.lodT[i] + dt / LOD_DIST.fade);
-      const f = M.lodT[i] >= 1 ? (M.lod[i] === 1 ? 1 : 0) : (M.lod[i] === 2 ? 1 - M.lodT[i] : M.lodT[i]);
+      let f = M.lodT[i] >= 1 ? (M.lod[i] === 1 ? 1 : 0) : (M.lod[i] === 2 ? 1 - M.lodT[i] : M.lodT[i]);
+      if (this.poolN && d < this.poolDist && M.lod[i] === 1) {   // a candidate for the near pool: keep the nearest poolN (insertion)
+        let k = Math.min(this.candN, this.poolN - 1); if (this.candN < this.poolN || d < this.candD[k]) { while (k > 0 && this.candD[k - 1] > d) { this.candD[k] = this.candD[k - 1]; this.candI[k] = this.candI[k - 1]; k--; } this.candD[k] = d; this.candI[k] = i; if (this.candN < this.poolN) this.candN++; } }
+      const pe = this.pool.get(i);
+      if (pe) { if (pe.t >= 1) continue; f = 1 - pe.t; }        // promoted: the mid instance dithers out as the near person dithers in
       dyn[o + 6] = f;
       const key = sex * 32 + M.style[i];
       if (f > 0) { const b = this.bkey.get(key * 4 + 1); b.ids[b.count++] = i; mid++; }
       if (f < 1) { const b = this.bkey.get(key * 4 + 2); b.ids[b.count++] = i; far++; }
     }
+    if (this.poolN) this._poolUpdate(dt);
     let tris = 0, draws = 0;
     for (const b of this.buckets) { b.mesh.geometry.instanceCount = b.count; b.mesh.visible = b.count > 0; if (b.count) { b.ia.needsUpdate = true; tris += b.count * b.tris; draws++; } }
     this.dynTex.needsUpdate = true;
-    this.stats = { drawn: mid + far, mid, far, tris, draws };
+    this.stats = { drawn: mid + far, mid, far, tris, draws, near: this.pool.size };
   }
   _sim(i, dt, S) {
     const M = this.m;
@@ -1699,7 +1968,7 @@ class Crowd {
       if (M.state[i] === 0 && wantUp) { M.state[i] = 1; M.clip[i] = ci.Sitting_Exit; M.t[i] = 0; M.st[i] = 0; M.wB[i] = 0; }
       else if (M.state[i] === 1) { M.t[i] += dt; if (M.t[i] >= S.clips.Sitting_Exit.dur) { M.state[i] = 2; M.clip[i] = ci.Clap_Loop; M.t[i] = M.rank[i] * 2; } }
       else if (M.state[i] === 2) { M.t[i] += dt * M.rate[i]; if (!wantUp) { M.state[i] = 3; M.clip[i] = ci.Sitting_Enter; M.t[i] = 0; } }
-      else if (M.state[i] === 3) { M.t[i] += dt; if (M.t[i] >= S.clips.Sitting_Enter.dur) { M.state[i] = 0; M.clip[i] = ci.Sitting_Idle_Loop; M.t[i] = M.rank[i] * 5; } }
+      else if (M.state[i] === 3) { M.t[i] += dt; if (M.t[i] >= S.clips.Sitting_Enter.dur) { M.state[i] = 0; M.clip[i] = M.base[i]; M.t[i] = M.rank[i] * 5; } }
       else { M.t[i] += dt * M.rate[i]; M.tB[i] = M.t[i] + M.rank[i] * 3; const a = clamp(this.applause * (0.6 + 0.6 * M.enth[i]) - (M.enth[i] < 0.55 ? 0.15 : 0), 0, 1); M.clipB[i] = ci.Sitting_Clap_Loop; M.wB[i] = lerp(M.wB[i], a, 1 - Math.exp(-dt * 6)); }
       if (M.state[i] !== 0) M.wB[i] = 0;
       return;
@@ -1735,7 +2004,23 @@ class Crowd {
     }
     M.t[i] += dt * M.rate[i];
   }
-  dispose() { this.group.removeFromParent(); for (const b of this.buckets) { b.mesh.geometry.dispose(); b.mesh.material.dispose(); this.L.mats.delete(b.mesh.material); } this.appTex.dispose(); this.dynTex.dispose(); }
+  _poolUpdate(dt) {
+    const M = this.m, made = { n: 0 };
+    for (const [i, e] of this.pool) e.want = false;
+    for (let k = 0; k < this.candN; k++) { const i = this.candI[k], e = this.pool.get(i); if (e) e.want = true; else if (made.n < 2) {
+      made.n++; const p = new Person(this.L, this.looks[i].seed, { look: this.looks[i], lod: 0 }); p.mirror = { clip: '', t: 0, clipB: null, tB: 0, wB: 0 };
+      this.group.add(p.group); this.pool.set(i, { p, t: 0, want: true }); } }
+    this.candN = 0;
+    for (const [i, e] of this.pool) {
+      e.t = clamp(e.t + (e.want ? 1 : -1) * dt / LOD_DIST.fade, 0, 1);
+      if (!e.want && e.t <= 0) { e.p.dispose(); this.pool.delete(i); continue; }
+      const p = e.p, m = p.mirror; m.clip = this.clipNames[M.clip[i]]; m.t = M.t[i]; m.clipB = M.clipB[i] >= 0 ? this.clipNames[M.clipB[i]] : null; m.tB = M.tB[i]; m.wB = M.wB[i];
+      p.group.position.set(M.x[i], M.y[i], M.z[i]); p.group.rotation.set(0, M.yaw[i], 0);
+      p.update(dt); p.mats[0].userData.cp.uFade.value = e.t >= 1 ? 1 : -Math.max(1e-4, 1 - e.t);   // draws where the mid instance does not
+    }
+    this.stats.near = this.pool.size;
+  }
+  dispose() { for (const e of this.pool.values()) e.p.dispose(); this.pool.clear(); this.group.removeFromParent(); for (const b of this.buckets) { b.mesh.geometry.dispose(); b.mesh.material.dispose(); this.L.mats.delete(b.mesh.material); } this.appTex.dispose(); this.dynTex.dispose(); }
 }
 const _fr = [0, 0, 0];
 function frameOf(c, t) {                                       // → the shared scratch [f0, f1, fraction] (no allocation)
@@ -1744,18 +2029,18 @@ function frameOf(c, t) {                                       // → the shared
 }
 const CROWD_GEO = new Map();
 function crowdGeometry(L, S, style, lod) {
-  const key = S.sex + style + lod; let g = CROWD_GEO.get(key); if (g) return g;
+  const key = S.key + style + lod; let g = CROWD_GEO.get(key); if (g) return g;
   const I = S.items[lod];
   // mid: the body, hair, brows, facial hair, glasses, hats, bags, the carried box, skirts, shoes; far: body, hair, beard, hats, skirt
-  const parts = lod === 1 ? [S.body[1].g, S.hair[1][style] || gEmpty(), I.brows, I.beard, I.moust, I.goatee, I.frame, I.lens, I.cap, I.sunhat, I.fedora, I.police, I.backpack, I.sbag, I.box, I.skirt, I.shoe, I.headset]
-    : [S.body[2].g, S.hair[2][style] || gEmpty(), I.beard, I.cap, I.sunhat, I.police, I.skirt];
+  const parts = lod === 1 ? [S.body[1].g, S.hair[1][style] || gEmpty(), I.brows, I.beard, I.moust, I.goatee, I.frame, I.lens, I.cap, I.sunhat, I.fedora, I.police, I.backpack, I.sbag, I.box, I.skirt, I.shoe, I.headset, I.prog]
+    : [S.body[2].g, S.hair[2][style] || gEmpty(), I.beard, I.skirt];
   g = gToGeometry(gMerge(parts), S); CROWD_GEO.set(key, g); return g;
 }
 // where a seated person's origin goes for a seat (front edge, cushion height), from the seated clip's pelvis
 const _so = {};
 export function seatOffset(S, sc) {
-  if (!_so[S.sex]) { const pose = sampleClip(S, S.clips.Sitting_Idle_Loop, 0, new Float32Array(poseSize(S))), W = fk(S, pose, new Float32Array(S.nJ * 16)); const p = jointWorldPos(S, W, 'pelvis', new THREE.Vector3()); _so[S.sex] = p; }
-  const p = _so[S.sex];
+  if (!_so[S.key]) { const pose = sampleClip(S, S.clips.Sitting_Rest_Loop, 0, new Float32Array(poseSize(S))), W = fk(S, pose, new Float32Array(S.nJ * 16)); const p = jointWorldPos(S, W, 'pelvis', new THREE.Vector3()); _so[S.key] = p; }
+  const p = _so[S.key];
   return { y: -(p.y - 0.10) * sc, z: -(p.z + 0.12) * sc };     // the pelvis ~10 cm above the cushion, ~12 cm behind its front edge
 }
 function defaultSeats(n) {                                     // a raked house: rows of 50, 0.52 m apart, 0.92 m row pitch, 0.15 m rise
@@ -1772,7 +2057,7 @@ function defaultPaths() {                                      // two sidewalks 
 export function personTris(p, lod = 0) { return p.meshes[lod].reduce((s, m) => s + m.geometry.index.count / 3, 0); }
 // the drawn triangles of a person at a level, the shown items only (the kit carries hidden ones as degenerate triangles)
 export function shownTris(L, look, lod) {
-  const S = L.sexes[look.sex], I = S.items[lod];
+  const S = L.sexes[look.body], I = S.items[lod];
   let t = S.body[lod].tris + ((S.hair[lod][look.style] || { idx: [] }).idx.length / 3) + I.brows.idx.length / 3 + I.eyes.idx.length / 3;
   const f = look.flags, add = (g) => { t += g.idx.length / 3; };
   if (f & F.beard) add(I.beard); if (f & F.moust) add(I.moust); if (f & F.goatee) add(I.goatee); if (f & (F.glasses | F.sun)) { add(I.frame); add(I.lens); }

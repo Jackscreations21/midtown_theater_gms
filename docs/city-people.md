@@ -236,3 +236,57 @@ python -E -P tools/city-people-textures.py "<Universal Base Characters[Standard]
 python -E -P tools/city-people-clips.py <UAL1_Standard.glb> <UAL2_Standard.glb> assets/city/people/people-clips.glb
 ```
 (Downloaded data: keep each zip in its own folder and run the tools from outside it.)
+
+---
+
+## Round two (2026-12-22, branch `city-people-2`): ordinary builds, real clothes, expressions
+
+What changed, against the round-one review:
+
+- **Four body types** (`TYPES`: woman, man, girl, boy). A type is a base whose skeleton rest is edited, and every vertex of
+  every mesh is carried to the new rest by its own skin weights, each segment's flesh scaled with it (`prepSex`, `VARIANT`).
+  Adults: shoulders in 4.8 cm (man) / 2.6 cm (woman), slimmer arms, neck, traps and lats (`everydayAmount`). Children: legs
+  ×0.79, trunk ×0.84, arms ×0.81, an adult-sized head, the bust flattened — child proportions, not small adults. The
+  crowds' bone texture now holds all four (7,228 frames, 7.8 MB).
+- **At ease**: the library's idles stood like the mannequin. `restPoses()` re-makes them: legs swung in about the hip (feet under
+  the hips, toes less turned out), arms hanging at the sides with soft elbows and palms in (arm IK), a slight sway.
+- **Seated at rest**: hands on the thighs instead of hovering at the chest, and five variants the crowd picks between: lap,
+  armrests, leaning to a neighbour, holding a programme (a booklet prop), legs crossed; the talking clip as a sixth. Clapping
+  is built from the rest pose. New `setAnimation` names: `sit_armrest`, `sit_lean`, `sit_programme`, `sit_crossed`.
+- **Real clothes at the near level — cloth shells**: the body's trunk, limbs and neck drawn a second time as clothing, offset
+  in the vertex shader by the same rules that shape the painted clothes (straight trouser legs, shirts hanging from the chest)
+  plus thickness, and cut per pixel by the clothing paint (`discard` where it is skin), drawn double-sided with a darker
+  inside. An inner layer (tops, trousers, shorts: collars standing off the neck, cuffs, the trousers' break over the shoe,
+  shorts flared at the hem) and an outer layer for blazers, vests and hoodies (lapels raised along the opening, the jacket's
+  skirts hanging off the hips, a hood). The body under them is pulled 3 mm inside. Skirts and dresses: a wider cone and a
+  cheap pendulum sway (`uSway`, larger walking). The mid level keeps the painted silhouette; far stays painted.
+- **Faces**: a resting expression per person (neutral, slight smile, smiling, attentive; `look.expr`), blinking every
+  3–5.5 s, the eyes' small glances, and a crowd `laugh` value that opens mouths; all in the vertex shader from face
+  landmarks (mouth corners, eye centres). Skin is rougher (0.62–0.68: no harsh highlight); the grey underwear rims in the
+  skin texture are suppressed. Hair normals are smoothed at every level (no facets); long hair is kept outside a cone round
+  the neck so it falls over the shoulders; two new styles (`lob`, `thinning`, 13 in all); dyed hair keeps natural brows and
+  beard.
+- **The near pool** (`crowd(n, { nearPool: N, poolDist })`): each frame the nearest N members within `poolDist` (7 m) become
+  full near people driven by the member's own clip times (`person.mirror`), cross-faded against the member's mid instance
+  by complementary dither over 0.35 s; members leaving the pool fade back. At most two are created per frame.
+- **The light far shader** (`CP_FAR`): flat colours by region, a quarter of the bone reads (the nearer frame, one clip, two
+  bones), no textures, no face work; and far geometry without hats or props. `crowd(…, { lightFar: false })` keeps the full one.
+- **Seams**: long sleeves now reach the wrist whatever the mesh's zone says; head-weighted vertices below the neck and
+  clavicle-weighted ones at the breastbone are painted as the chest.
+
+Measured 11:39 EST with the GPU at 99 % busy (other helpers): `check()` all pass — 2,500 seated **5.1 ms GPU time with the
+light far shader, 6.5 ms with the full one** (timer query; earlier runs the same hour: 4.3 / 5.3 ms); 34 draws (four body types
+× hair styles × levels); 1.84 M triangles all at far; CPU update 0.5–0.9 ms; near pool 12 of 12 in the front-row test; near
+person 3 draws (body, kit, cloth shell; 4 with a jacket).
+
+Weak points of round two:
+- Shell edges along a V opening and at the strapless bodice-to-skirt join are still triangle-stepped in places; a hand resting
+  on a skirt can still poke through it, and the front of a long skirt can show a sliver between the knees.
+- Shells cling to the body's shape (busts, the groin under light trousers) — they are offsets of the body, not tailored cloth.
+- Expressions are small vertex moves; at mid distance they read only as a softer face.
+- Draw calls for a full house went from 16 to 34 (two more body types); each is an instanced draw.
+- Not yet seen moving: blinks, glances, the skirt sway, the pool's cross-fade, the seated variants' loops.
+
+Pictures (main checkout, `.claude/progress-shots/today/`): `city-people2-lineup.png` (20 at ease), `city-people2-closeups.png`
+(suit, dress, casual, elderly), `city-people2-old-vs-new-lineup.png`, `city-people2-old-vs-new-audience.png` (round one left,
+round two right), `city-people2-audience-front-rest.png`, `-applause.png`, `-laughing.png`, `city-people2-walk-sequence.png`.
