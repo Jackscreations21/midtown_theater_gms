@@ -3627,6 +3627,7 @@ include the place a failure would show — the corridor behind the house, not on
   night need `MIDTOWN.street.mode('night')` (and put it back to 'actual': it is remembered in localStorage).
 - **Bulbs as spheres cost more than the marquee.** 92 k triangles of fronts were three quarters bulbs; flat 6-sided discs read
   the same at street distance for an eighth.
+
 ## From working the stage (2026-12-22, `operate-flys-props`; Jack: "make it so i can actually operate the flys and move around props")
 
 - **A parent's `updateMatrixWorld()` in a per-frame read walks its whole subtree.** Reading 76 props' world poses each frame with
