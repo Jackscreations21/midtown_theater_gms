@@ -187,3 +187,10 @@ textures). The committed file is the shrunk copy, made by `tools/carol-morsani-o
 site, the skyline picture and the marked-out booth dropped, the light baked into byte vertex colours, merged to 22 meshes by
 region and look, the seats' 3,203 box triples kept as collision with a seat table in the scene's extras — 303,790
 triangles, 15 images, 12.1 MB. Re-run the script on a new source to redo it.
+
+`carol-morsani/backstage.js` — Carol Morsani Hall's back of house (THE FOURTH HOUSE: BACKSTAGE, 2026-12-22), written for this
+project; all its geometry is made in code. It downloads nothing new: its image textures are the CC0 library already in
+`understudy/textures-s/` (Poly Haven and ambientCG, listed in `understudy/CREDITS.md`: black painted planks, plywood, velour
+velvet, dirty carpet, worn wood floor, painted metal shutter, hessian, lacquered cherry; ambientCG SheetMetal001,
+Metal009, Fabric079, Leather027, Bricks088, PaintedWood006B, Rubber004); its block, concrete, vinyl tile, velour, signs,
+posters (made-up shows, no real brand) and boards are drawn on canvases. `docs/carol-morsani-backstage.md` is its manual.

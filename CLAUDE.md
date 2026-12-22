@@ -7,7 +7,9 @@ behind both, **Van Wezel Hall** (`assets/van-wezel-hall.glb`) and **Carol Morsan
 (`assets/carol-morsani-hall.glb`) east along the street, a first-person walk, a Build mode, a lighting
 engine, and three productions playing at once on one game clock (below). This repository was split out of `gms-theater` (the Palace / "THE HOUSE" game) on
 2026-10-15 with its history; the Palace stays there. GitHub Pages serves this repository's root, so the
-page is `/midtown.html`.
+page is `/midtown.html`. Carol Morsani Hall's back of house (its stage house fitted with 53 line sets, a rear stage and scene
+dock, a stage-left bay, twenty rooms on two floors, a trap room; `assets/carol-morsani/backstage.js`,
+`docs/carol-morsani-backstage.md`, check `MIDTOWN.carolMorsani.backstage.check()`) is built only on the Van Wezel side of THE SIDES.
 
 **The production.** One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
 top of the module), overridden by the URL's `?production=`. As shipped it is **`'sides'`** (banner THE
