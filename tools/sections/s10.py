@@ -104,12 +104,20 @@ PONDW = [BandPoly(w['poly']) for w in D['_ponds']]
 ISLW = [BandPoly(i['poly']) for i in D['islands']]
 CREEKS = [w for w in D['water'] if w['kind'] == 'creek']
 CEDAR = next(w for w in CREEKS if w['id'] == 'cedar-creek')
-MYPONDS = []          # the section's own ponds (ground water): nothing is built in them
+MYPONDS = []
+CG = {}             # the creeks' segments by 50 m cell (with a 30 m reach)
+for c in CREEKS:
+    L = c['line']
+    for i in range(len(L) - 1):
+        a, b = L[i], L[i + 1]
+        for gx in range(int(math.floor((min(a[0], b[0]) - 30) / 50.0)), int(math.floor((max(a[0], b[0]) + 30) / 50.0)) + 1):
+            for gz in range(int(math.floor((min(a[1], b[1]) - 30) / 50.0)), int(math.floor((max(a[1], b[1]) + 30) / 50.0)) + 1):
+                CG.setdefault((gx, gz), []).append((a, b, c['width']))          # the section's own ponds (ground water): nothing is built in them
 def wet(p, margin=0.0):
     x, z = p[0], p[1]
     if any(w.inside(x, z) for w in PONDW): return True
-    for c in CREEKS:
-        if cs.line_dist([x, z], c['line']) < c['width'] / 2 + margin: return True
+    for a, b, w in CG.get((int(math.floor(x / 50.0)), int(math.floor(z / 50.0))), ()):
+        if cs.seg_dist([x, z], a, b) < w / 2 + margin: return True
     for P in MYPONDS:
         if cs.inside([x, z], P): return True
     if not any(w.inside(x, z) for w in OPENW): return False
@@ -251,11 +259,11 @@ def frange(a, b, step):
     out = []; x = a
     while x <= b + 1e-6: out.append(x); x += step
     return out
-def car_park(P, name=None, lot=None, note=None, islands=True, lights=True, entrance=None, kind_tree='sabal-palm'):
+def car_park(P, name=None, lot=None, note=None, islands=True, lights=True, entrance=None, kind_tree='sabal-palm', surface='parking'):
     """A surface car park: parking ground, a parking entry, palm islands every ~40 m and lamps."""
     b = bbox(P)
     if occupied(P, GOCC): PROBLEMS.append('car park %s overlaps hand-laid ground at %.0f,%.0f' % (name, b[0], b[1]))
-    ground('parking', P, note=name)
+    ground(surface, P, note=name + (' (grass parking)' if surface != 'parking' else ''))
     k = {'id': nid('K'), 'kind': 'lot', 'poly': [pt(p) for p in P], 'spaces': int(abs(cs.area(P)) / 32), 'entrance': pt(entrance or ((b[0] + b[2]) / 2, b[1]))}
     if lot: k['lot'] = lot
     if name: k['note'] = name + ('; ' + note if note else '')
@@ -420,8 +428,8 @@ bld(2290, FS + 12 + 4, 'N', {'piece': 'industrial/shed', 'seed': seed(), 'varian
 ground('lawn', rect_poly(1660, FS + 48, 2340, zSn - 2), note='fair lawns: picnic grove and the old oaks')
 clump(1820, 255, 45, 14, ['live-oak', 'live-oak', 'sabal-palm'], rng(1003), 1.2)
 clump(2120, 255, 50, 12, ['live-oak', 'sabal-palm', 'oak'], rng(1004), 1.1)
-car_park(rect_poly(1660, -195, 2360, -58), 'Fairgrounds north parking field', note='grass parking on fair days')
-car_park(rect_poly(2390, -195, 2890, -40), 'Fairgrounds east parking field')
+car_park(rect_poly(1660, -195, 2360, -58), 'Fairgrounds north parking field', note='grass parking on fair days', surface='field', islands=False)
+car_park(rect_poly(2390, -195, 2890, -40), 'Fairgrounds east parking field', note='grass parking on fair days', surface='field', islands=False)
 ground('field', rect_poly(2790, 40, 2890, 300), note='the carnival crews\' RV park and the horse ring')
 row_trees((1662, -50), (1662, 95), 18, ['royal-palm'])
 row_trees((1662, 165), (1662, 318), 18, ['royal-palm'])
@@ -431,7 +439,7 @@ ground('plaza', rect_poly(2050, zSs + 4, bp_b[0] - 10, 470), note='the ballpark\
 place_pt('Tamarind Ballpark, home plate gate', 'landmark', (2090.0, 420.0), PI / 4)
 row_trees((2055, zSs + 10), (2055, 465), 14, ['royal-palm'])
 car_park(rect_poly(1660, zSs + 4, 2040, 600), 'Ballpark lot A')
-car_park(rect_poly(1660, 615, 2040, 855), 'Ballpark lot B')
+car_park(rect_poly(1660, 615, 2040, 855), 'Ballpark lot B', note='grass overflow parking', surface='field')
 car_park(rect_poly(2060, bp_b[3] + 12, 2400, 855), 'Ballpark lot C (players and staff)')
 diam = [(2440, zSs + 6, 2650, 560), (2670, zSs + 6, 2885, 560), (2440, 575, 2650, 760), (2670, 575, 2885, 760)]
 for i, (x0, z0, x1, z1) in enumerate(diam):
@@ -469,7 +477,7 @@ bld(OB + 15, 1300, 'W', {'style': 'medrev', 'w': 7, 'd': 5, 'storeys': 2, 'seed'
 bld(OB + 12, 1660, 'W', {'style': 'modern', 'w': 6, 'd': 4, 'storeys': 1, 'seed': seed(), 'variant': 2, 'top': 'fascia'}, 'hospital', 'Orange Boulevard Urgent Care', place_kind='civic')
 bld(OB + 18, 1790, 'W', {'style': 'modern', 'w': 10, 'd': 6, 'storeys': 3, 'seed': seed(), 'variant': 3, 'top': 'slab'}, 'hospital', 'Bay General Outpatient Surgery Center')
 # east of the hospital: the institutes
-bld(2215, 1355, 'W', {'style': 'modern', 'w': 12, 'd': 6, 'storeys': 5, 'seed': seed(), 'variant': 1, 'top': 'fascia'}, 'hospital', 'Gulfview Heart & Vascular Institute', place_kind='civic')
+bld(2215, 1355, 'W', {'style': 'medrev', 'w': 12, 'd': 6, 'storeys': 9, 'seed': seed(), 'variant': 1, 'top': 'eave', 'crown': 'crown/tile-hip'}, 'hospital', 'Bay General East Tower (Gulfview Heart & Vascular Institute)', place_kind='civic')
 bld(2345, 1380, 'S', {'style': 'medrev', 'w': 10, 'd': 6, 'storeys': 3, 'seed': seed(), 'variant': 4, 'top': 'eave', 'crown': 'crown/tile-hip'}, 'hospital', 'Coquina Cancer Center', place_kind='civic')
 bld(2490, 1370, 'S', {'style': 'medrev', 'w': 12, 'd': 7, 'storeys': 4, 'seed': seed(), 'variant': 0, 'top': 'coping'}, 'hospital', 'Women\'s & Children\'s Pavilion')
 # north of the hospital: guest house, chapel, energy plant, the staff car parks
@@ -477,8 +485,15 @@ bld(1745, 1265, 'S', {'style': 'medrev', 'w': 8, 'd': 3, 'storeys': 3, 'seed': s
 bld(1868, 1270, 'S', {'style': 'medrev', 'w': 3, 'd': 6, 'storeys': 1, 'seed': seed(), 'variant': 0, 'top': 'mission', 'crown': 'crown/campanile'}, 'church', 'Chapel of St. Luke', place_kind='civic')
 bld(2270, 1255, 'S', {'style': 'modern', 'w': 7, 'd': 5, 'storeys': 2, 'seed': seed(), 'variant': 3, 'top': 'slab'}, 'other', 'Central Energy Plant')
 bld(2420, 1255, 'S', {'style': 'modern', 'w': 8, 'd': 4, 'storeys': 3, 'seed': seed(), 'variant': 0, 'top': 'fascia'}, 'office', 'Bay General Foundation & Administration')
-car_park(rect_poly(1700, 875, 2140, 1190), 'Bay General staff lot north')
-car_park(rect_poly(2160, 875, 2560, 1190), 'Bay General staff lot east')
+garage(1762, 940, 'S', {'style': 'modern', 'w': 14, 'd': 9, 'storeys': 6, 'seed': seed(), 'variant': 1, 'top': 'slab'}, 'Bay General Garage North', 6)
+bld(1905, 945, 'S', {'style': 'medrev', 'w': 10, 'd': 6, 'storeys': 7, 'seed': seed(), 'variant': 2, 'top': 'eave', 'crown': 'crown/tile-hip'}, 'office', 'Gulf Medical Tower', place_kind='work')
+bld(2050, 940, 'S', {'style': 'modern', 'w': 9, 'd': 5, 'storeys': 3, 'seed': seed(), 'variant': 0, 'top': 'fascia'}, 'office', 'Bay General Education & Conference Center')
+bld(2235, 945, 'S', {'style': 'medrev', 'w': 10, 'd': 6, 'storeys': 6, 'seed': seed(), 'variant': 4, 'top': 'mission'}, 'office', 'Sabal Palm Medical Office Tower', place_kind='work')
+bld(2400, 940, 'S', {'style': 'modern', 'w': 10, 'd': 6, 'storeys': 2, 'seed': seed(), 'variant': 2, 'top': 'slab'}, 'office', 'Bay General Laboratory & Pharmacy Services')
+bld(2510, 935, 'S', {'style': 'modern', 'w': 6, 'd': 5, 'storeys': 2, 'seed': seed(), 'variant': 3, 'top': 'fascia'}, 'office', 'Bay General Credit Union')
+car_park(rect_poly(1700, 1040, 2140, 1150), 'Bay General staff lot north')
+car_park(rect_poly(2160, 1040, 2560, 1150), 'Bay General staff lot east')
+row_trees((1700, 1003), (2560, 1003), 22, ['live-oak', 'royal-palm'])
 car_park(rect_poly(1700, 1575, 1990, 1700), 'Bay General visitor lot')
 # the healing garden south-east of the hospital, by the cancer centre
 hg = rect_poly(2140, 1575, 2300, 1700)
@@ -493,9 +508,12 @@ bld(2495, 1690, 'W', {'style': 'medrev', 'w': 10, 'd': 5, 'storeys': 3, 'seed': 
 MZ = zMn - 2.0
 bld(1745, MZ - 12, 'S', {'style': 'modern', 'w': 10, 'd': 4, 'storeys': 2, 'seed': seed(), 'variant': 1, 'top': 'fascia'}, 'office', 'Mill Road Medical Plaza', place_kind='work')
 bld(1855, MZ - 9, 'S', {'style': 'modern', 'w': 4, 'd': 3, 'storeys': 1, 'seed': seed(), 'variant': 0, 'top': 'fascia'}, 'shop', 'Medical Arts Pharmacy', place_kind='shop')
-car_park(rect_poly(1700, 1720, 1990, 1945), 'Mill Road medical lot')
+car_park(rect_poly(1700, 1720, 1850, 1900), 'Mill Road medical lot')
+bld(1935, 1780, 'W', {'style': 'modern', 'w': 8, 'd': 5, 'storeys': 2, 'seed': seed(), 'variant': 1, 'top': 'slab'}, 'hospital', 'Women\'s Imaging Center')
 bld(1950, MZ - 12, 'S', {'style': 'civic', 'w': 5, 'd': 4, 'storeys': 2, 'seed': seed(), 'variant': 0, 'top': 'attic'}, 'civic', 'Fire & Rescue Station 9', place_kind='civic')
-car_park(rect_poly(2075, 1720, 2330, 1945), 'Medical Center Drive lot')
+car_park(rect_poly(2075, 1840, 2330, 1945), 'Medical Center Drive lot')
+bld(2150, 1760, 'N', {'style': 'modern', 'w': 10, 'd': 5, 'storeys': 2, 'seed': seed(), 'variant': 0, 'top': 'fascia'}, 'hospital', 'Bay General Wellness & Fitness Center')
+bld(2280, 1765, 'N', {'style': 'medrev', 'w': 6, 'd': 4, 'storeys': 2, 'seed': seed(), 'variant': 2, 'top': 'mission'}, 'office', 'Palmetto Pediatrics')
 bld(2420, MZ - 15, 'S', {'style': 'modern', 'w': 8, 'd': 5, 'storeys': 3, 'seed': seed(), 'variant': 3, 'top': 'slab'}, 'office', 'Cedar Creek Professional Center')
 # the medical park east of the hospital (Sabal Palm Drive and Healing Way)
 drive((2700.0, 1212.0), (2700.0, 1520.0), 12.0, 'Healing Way')
@@ -585,7 +603,17 @@ for q in ((2740, 2590), (2780, 2590), (2740, 2520), (2780, 2520)): PLANT.append(
 # the arts centre and its plaza on College Drive near Mill Road; the north lot
 bld(2520, 2130, 'E', {'style': 'modern', 'w': 12, 'd': 8, 'storeys': 3, 'seed': seed(), 'variant': 1, 'top': 'slab'}, 'theatre-front', 'Tamarind College Center for the Arts', place_kind='landmark')
 ground('plaza', rect_poly(2578, 2080, XC - 8, 2180), note='the arts centre\'s plaza')
-car_park(rect_poly(XC + 9, zMs + 6, 2890, 2370), 'College lot A (Mill Road)')
+car_park(rect_poly(XC + 9, zMs + 6, 2890, 2200), 'College lot A (Mill Road)')
+bld(2700, 2300, 'S', {'style': 'medrev', 'w': 10, 'd': 6, 'storeys': 2, 'seed': seed(), 'variant': 3, 'top': 'mission', 'crown': 'crown/tile-hip'}, 'restaurant', 'Hammock Dining Commons', place_kind='restaurant')
+bld(2830, 2300, 'S', {'style': 'modern', 'w': 7, 'd': 5, 'storeys': 2, 'seed': seed(), 'variant': 1, 'top': 'slab'}, 'shop', 'College Bookstore & Welcome Center')
+bld(1820, 2330, 'S', {'style': 'modern', 'w': 12, 'd': 6, 'storeys': 4, 'seed': seed(), 'variant': 2, 'top': 'fascia'}, 'school', 'Engineering & Technology Center', place_kind='civic')
+garage(1975, 2265, 'S', {'style': 'modern', 'w': 12, 'd': 8, 'storeys': 5, 'seed': seed(), 'variant': 3, 'top': 'slab'}, 'College Garage West', 5)
+bld(2225, 2330, 'S', {'style': 'modern', 'w': 12, 'd': 5, 'storeys': 4, 'seed': seed(), 'variant': 0, 'top': 'slab'}, 'school', 'Academic Center')
+bld(1990, 2520, 'E', {'style': 'modern', 'w': 10, 'd': 8, 'storeys': 2, 'seed': seed(), 'variant': 1, 'top': 'slab'}, 'school', 'Student Recreation Center')
+bld(2350, 2720, 'E', {'style': 'modern', 'w': 6, 'd': 4, 'storeys': 2, 'seed': seed(), 'variant': 2, 'top': 'fascia'}, 'school', 'Music Hall')
+bld(2560, 2720, 'W', {'style': 'medrev', 'w': 8, 'd': 4, 'storeys': 2, 'seed': seed(), 'variant': 0, 'top': 'eave'}, 'school', 'Fine Arts Studios')
+for i, (cx, cz) in enumerate(((2700, 2820), (2835, 2830))):
+    bld(cx, cz, 'N', {'style': 'modern', 'w': 9, 'd': 3, 'storeys': 4, 'seed': seed(), 'variant': (i + 1) % 4, 'top': 'slab'}, 'apartments', ['Coquina Hall', 'Sabal Hall'][i], note='a residence hall')
 # the west part between Mill Road and the creek: the simulation centre, admissions, the conservatory, the west lot
 bld(1745, zMs + 2 + 24, 'N', {'style': 'modern', 'w': 10, 'd': 5, 'storeys': 3, 'seed': seed(), 'variant': 0, 'top': 'fascia'}, 'school', 'Clinical Simulation Center')
 bld(1870, zMs + 2 + 15, 'N', {'style': 'medrev', 'w': 6, 'd': 4, 'storeys': 2, 'seed': seed(), 'variant': 2, 'top': 'mission', 'crown': 'crown/tile-hip'}, 'school', 'Admissions & Visitor Center', place_kind='civic')
@@ -766,6 +794,7 @@ else: PROBLEMS.append('Pinecrest Pool Park')
 POOL_MIX = [(4, {'piece': 'apartment/garden'}), (2, {'piece': 'apartment/townhouses'}), (2, {'style': 'modern', 'w': 6, 'd': 3, 'storeys': 2, 'top': 'slab'}),
             (1, {'style': 'condo', 'w': 5, 'd': 3, 'storeys': 4, 'top': 'wave'})]
 n_pools = 0
+POOLDECK = {}
 for l in sorted([l for l in KLOTS if l['kind'] == 'apartment'], key=lambda l: l['id']):
     if l['id'] in DROP or hstr(l['id'] + 'pool') % 6: continue
     P = [tuple(p) for p in l['poly']]
@@ -785,8 +814,11 @@ for l in sorted([l for l in KLOTS if l['kind'] == 'apartment'], key=lambda l: l[
     pool = rect_poly(*bbox([add(c0, mul(u, -9)), add(c0, mul(u, 9)), add(c1, mul(u, 9)), add(c1, mul(u, -9))]))
     deck = rect_poly(*bbox([add(c0, mul(u, -15)), add(c0, mul(u, 15)), add(add(c1, mul(nf, -5)), mul(u, 15)), add(add(c1, mul(nf, -5)), mul(u, -15))]))
     if all(cs.inside_tol(q, [list(p) for p in P], 0.1) for q in deck):
-        ground('plaza', [deck[0], deck[1], deck[2], deck[3]], note='pool deck', occ=False)
-        ground('pool', pool, note='the shared pool', occ=False)
+        pb, db = bbox(pool), bbox(deck)
+        for R in ((db[0], db[1], db[2], pb[1]), (db[0], pb[3], db[2], db[3]), (db[0], pb[1], pb[0], pb[3]), (pb[2], pb[1], db[2], pb[3])):
+            if R[2] - R[0] > 0.5 and R[3] - R[1] > 0.5: ground('plaza', rect_poly(*R), note='pool deck')
+        ground('pool', pool, note='the shared pool')
+        POOLDECK[l['id']] = db
         for k in (-1, 1):
             PLANT.append({'kind': 'royal-palm' if k > 0 else 'sabal-palm', 'at': pt(add(add(c1, mul(nf, -8)), mul(u, k * 20))), 'scale': 1.0})
     n_pools += 1
@@ -910,7 +942,7 @@ def trail_strip():
             K = [add(add(fmid, mul(u, -span / 2 + 2)), mul(nf, -1.5)), add(add(fmid, mul(u, span / 2 - 2)), mul(nf, -1.5)),
                  add(add(fmid, mul(u, span / 2 - 2)), mul(nf, -(sb - 1.5))), add(add(fmid, mul(u, -span / 2 + 2)), mul(nf, -(sb - 1.5)))]
             if cs.area(K) < 0: K = K[::-1]
-            ground('parking', K, note='a Trail car park', occ=False)
+            ground('parking', K, note='a Trail car park')
             PARKING.append({'id': nid('K'), 'kind': 'lot', 'poly': [pt(p) for p in K], 'spaces': int(abs(cs.area(K)) / 30), 'entrance': pt(add(fmid, mul(nf, -1.0))), 'lot': o['id']})
         FURN.append({'kind': 'sign', 'at': pt(add(add(fmid, mul(u, -span / 2 + 4)), mul(nf, -1.5))), 'rot': round(got[1], 4), 'note': 'pole sign (an anchor for the signs kit)'})
         for i in range(1 + int(r() * 2)):
@@ -973,13 +1005,17 @@ def mhp(side, z0, z1, name, r):
     xa, xb = band_rect(side, z0, z1)
     if xb - xa < 70: return 0
     spine = (xa, xa + 8) if side > 0 else (xb - 8, xb)
-    g = rect_poly(spine[0], z0, spine[1], z1)
-    if occupied(g) or not clear_ground(g, 0.4, MINE) or kit_hit(g): return 0
-    ground('pavement', g, note=name + ': the park\'s main lane')
+    nsp = 0
+    for zz in frange(z0, z1 - 24, 24):
+        g = rect_poly(spine[0], zz, spine[1], zz + 24)
+        if occupied(g) or not clear_ground(g, 0.4, MINE) or kit_hit(g): continue
+        ground('pavement', g, note=name + ': the park\'s main lane'); nsp += 1
+    if nsp < 4: return 0
     hx0, hx1 = (xa + 10, xb - 2) if side > 0 else (xa + 2, xb - 10)
     n = 0; zl = z0 + 25
     while zl + 22 < z1:
         lane = rect_poly(hx0 - (2 if side > 0 else 0), zl - 3.5, hx1 + (0 if side > 0 else 2), zl + 3.5)
+        if occupied(lane) or not clear_ground(lane, 0.4, MINE) or kit_hit(lane): zl += 46; continue
         ground('pavement', lane, note=name + ': a lane')
         for sgn in (-1, 1):
             x = hx0
@@ -1167,9 +1203,8 @@ for h, (tee, green) in enumerate(HOLES):
 PLACES.append({'id': nid('P'), 'name': 'Royal Palm Golf Club', 'kind': 'park', 'at': [r2(ck_b[0] - 20), 5250.0], 'facing': PI})
 # the cart paths between the holes and the tunnel under Beneva Road
 for z in (5230, 5450, 5640, 5930, 6180, 6410):
-    path((-735, z), (xBw2 + 6, z), 3.0, note='cart path', occ=False); path((xBe2 - 6, z), (1630, z), 3.0, note='cart path', occ=False)
-GROUND.append({'kind': 'park', 'poly': [pt(p) for p in DIST['royal-palm']['poly']], 'note': 'Royal Palm Golf Club: the streets kit lays this district out as its golf park (style "golf"); the rough between the holes. Drawn first, under the holes.'})
-GROUND.insert(0, GROUND.pop())
+    path((-735, z), (xBw2 + 6, z), 2.4, note='cart path', occ=False); path((xBe2 - 6, z), (1630, z), 2.4, note='cart path', occ=False)
+# (the rough between the holes is the streets kit's golf park, style "golf": no ground here, so the map's ponds show)
 
 # ==================================================================================================== 9. what is left: marked ground
 def fill_leftovers(cell=40.0, dists=('medical', 'fairgrounds', 'gulf-gate', 'pinecrest', 'trail-south')):
@@ -1187,10 +1222,10 @@ def fill_leftovers(cell=40.0, dists=('medical', 'fairgrounds', 'gulf-gate', 'pin
                 if (i, j) in free: continue
                 P = rect_poly(x0 + i * cell, z0 + j * cell, x0 + (i + 1) * cell, z0 + (j + 1) * cell)
                 if not all(district_of(q) == d0 for q in P): continue
-                if occupied(P) or occupied(P, GOCC): continue
-                if not clear_ground(P, 0.3): continue
+                if occupied(P, GOCC) or occupied(P, LAWNLESS): continue
                 bb = bbox(P)
                 if any(cs.polys_overlap(P, Q) for cc in occ_cells(bb) for Q in KG2.get(cc, [])): continue
+                if not clear_ground(P, 0.3): continue
                 free[(i, j)] = d0
     done = set(); n = 0
     for j in range(nz):
@@ -1212,6 +1247,36 @@ def fill_leftovers(cell=40.0, dists=('medical', 'fairgrounds', 'gulf-gate', 'pin
                 PLANT.append({'kind': ['live-oak', 'sabal-palm', 'pine', 'shrub', 'live-oak'][int(rr() * 5)] if kind == 'lawn' else ['pine', 'shrub', 'sabal-palm', 'pine'][int(rr() * 4)], 'at': pt(q), 'scale': round(0.8 + rr() * 0.5, 2)})
             n += 1
     return n
+LAWNLESS = {}
+for o in LOTS:
+    if o.get('use') in ('petrol',) or (o.get('name') or '').endswith('pond') or o.get('landmark'): occupy(o['id'], [tuple(p) for p in o['poly']], LAWNLESS)
+# the yards: one lawn per run of the kit's apartment lots along a street side (a pool lot's lawn goes round its deck)
+def yards():
+    n = 0; runs = {}
+    for l in KLOTS:
+        if l['kind'] != 'apartment' or l['id'] in DROP or l['id'] in CLAIM_IDS: continue
+        if any(wet(q) for q in samples(l['poly'], 6)): continue
+        rd, sd, st = l['id'].split('-')[1], l['id'].split('-')[2], int(l['id'].split('-')[3])
+        runs.setdefault((rd, sd), []).append((st, l))
+    for key in sorted(runs):
+        L = sorted(runs[key], key=lambda t: t[0]); cur = []
+        def flush():
+            nonlocal n
+            if cur:
+                b = bbox([p for l in cur for p in l['poly']]); ground('lawn', rect_poly(*b), note='the yards of the apartment lots on this side of the street', occ=False); n += 1
+        for st, l in L:
+            b = bbox(l['poly'])
+            if l['id'] in POOLDECK:
+                flush(); cur = []
+                d = POOLDECK[l['id']]
+                for R in ((b[0], b[1], b[2], d[1]), (b[0], d[3], b[2], b[3]), (b[0], d[1], d[0], d[3]), (d[2], d[1], b[2], d[3])):
+                    if R[2] - R[0] > 0.5 and R[3] - R[1] > 0.5: ground('lawn', rect_poly(*R), note='the complex\'s lawn', occ=False); n += 1
+                continue
+            if cur and abs(bbox(cur[-1]['poly'])[2] - b[0]) > 1.0 and abs(bbox(cur[-1]['poly'])[0] - b[2]) > 1.0: flush(); cur = []
+            cur.append(l)
+        flush()
+    return n
+n_yards = yards()
 n_fill = fill_leftovers()
 
 # ==================================================================================================== 10. the arterials: bus stops, median palms on Beneva Road and Orange Boulevard
