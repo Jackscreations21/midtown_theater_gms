@@ -135,3 +135,29 @@ Made in code by `people.js` (the project's own, no third-party data): the clothe
 bind-pose coordinates), skirts, shoes and boots, glasses, hats (cap, sun hat, fedora, police cap), the headset, bags, the
 phone and the box, the bob / curly / balding / ponytail / bun hair (cut and shaped from the pieces above), moustache and
 goatee (cut from the beard), the clapping and stair clips (from the library's idle and walk by IK), relaxed hands.
+
+## Interiors
+
+`assets/city/interiors.js` and `assets/city/interiors/` (the room kit, the props, the interior types, the assignment rules and
+the generated data `assets/city/interiors/<section>.json`) are the project's own. Every business name in the data comes from
+the signs kit's generator (invented; checked against its banned list). **Nothing was downloaded for the interiors.** Every
+pattern that repeats (plaster, five wallpapers, pressed tin, a dropped-ceiling tile, hex and checker tiles, penny rounds,
+subway tile, terrazzo, two marbles, quarry tile, four carpets, wood grain, a weave, brick, concrete, the contact shadow and the
+64-cell goods atlas of shelves, crates and eight paintings) is painted in code by `interiors/paint.js`. The photographic
+surfaces are the repository's existing CC0 sets, read where they already are (not copied):
+
+| Used for | File (read from) | Source | Author | Licence |
+|---|---|---|---|---|
+| plank floors | `assets/understudy/textures-s/wood_floor_worn/` | https://polyhaven.com/a/wood_floor_worn | Dimitrios Savva | CC0 1.0 |
+| parquet floors | `assets/understudy/textures/herringbone_parquet/` | https://polyhaven.com/a/herringbone_parquet | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 |
+| office and bedroom carpet | `assets/understudy/textures-s/dirty_carpet/` | https://polyhaven.com/a/dirty_carpet | Rohit Seervi | CC0 1.0 |
+| upholstery (turned grey, tinted) | `assets/understudy/textures-s/acg_Fabric079/` | https://ambientcg.com/view?id=Fabric079 | ambientCG (Lennart Demes) | CC0 1.0 |
+| velvet seats and headboards (turned grey, tinted) | `assets/understudy/textures-s/velour_velvet/` | https://polyhaven.com/a/velour_velvet | colormass, Rico Cilliers | CC0 1.0 |
+| leather and vinyl seats (turned grey, tinted) | `assets/understudy/textures-s/acg_Leather027/` | https://ambientcg.com/view?id=Leather027 | ambientCG (Lennart Demes) | CC0 1.0 |
+| brushed steel (lift doors, kitchens) | `assets/understudy/textures-s/acg_Metal009/` | https://ambientcg.com/view?id=Metal009 | ambientCG (Lennart Demes) | CC0 1.0 |
+| laundromat rubber floor | `assets/understudy/textures-s/rubber_tiles/` | https://polyhaven.com/a/rubber_tiles | Amal Kumar | CC0 1.0 |
+| garage asphalt | `assets/city/streets/asphalt_02.jpg` | https://polyhaven.com/a/asphalt_02 | Rob Tuytel | CC0 1.0 |
+| granite lobby floors | `assets/city/streets/granite_tile.jpg` | https://polyhaven.com/a/granite_tile | Charlotte Baglioni | CC0 1.0 |
+
+Committed for the interiors: code only, plus the seven assignment files (4.1 MB of JSON, rules and seeds, no geometry).
+three.js 0.160 (MIT) and its RoomEnvironment and RoundedBoxGeometry add-ons load from jsDelivr as in the game.
