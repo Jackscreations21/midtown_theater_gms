@@ -211,7 +211,7 @@ function nacelleGeo(E, q, liv) {
   const inner = lathe([[0, r * 0.80], [-0.6, r * 0.76], [-1.0, r * 0.74]], seg, ...patchUV('metal'));
   inner.index.array.reverse?.call(inner.index.array);
   // exhaust plug
-  const plug = lathe([[-L * 0.95, r * 0.42], [-L * 1.08, r * 0.26], [-L * 1.2, 0.02]], seg, ...patchUV('metal'));
+  const plug = lathe([[-L * 0.92, r * 0.42], [-L * 0.99, r * 0.3], [-L * 1.06, 0.03]], seg, ...patchUV('metal'));
   void liv;
   return mergeGeometries([cowl, inner, plug].map(g => g.toNonIndexed()));
 }

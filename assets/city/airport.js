@@ -320,10 +320,10 @@ export function buildAirport(mapData = null, opts = {}) {
     for (const im of Object.values(VEH)) { im.instanceMatrix.needsUpdate = true; im.visible = im.count > 0; }
     // lights and night looks
     for (const m of [F.lights.mat, lmat, smat]) { m.uniforms.uTime.value = elapsed; m.uniforms.uCamLocal.value.copy(camLocal); }
-    F.lights.mat.uniforms.uNight.value = night; smat.uniforms.uNight.value = Math.max(0.25, night); lmat.uniforms.uNight.value = 1;
+    F.lights.mat.uniforms.uNight.value = night; smat.uniforms.uNight.value = Math.max(0.25, night); lmat.uniforms.uNight.value = 0.4 + 0.6 * night;
     if (F.signs) F.signs.mat.emissiveIntensity = night * 0.9;
     M.floor.emissiveIntensity = night * 0.9; M.interior.emissiveIntensity = night * 0.9; M.soffit.emissiveIntensity = night * 0.55; M.lamp.emissiveIntensity = 0.2 + night * 3.0;
-    M.glass.emissiveIntensity = night * 0.32; M.glassDark.emissive?.setHex(0xffd7a0); M.glassDark.emissiveIntensity = night * 0.22;
+    M.glass.emissiveIntensity = night * 0.32; if (blds.terminal.signMat) blds.terminal.signMat.emissiveIntensity = 0.1 + night * 1.6; M.glassDark.emissive?.setHex(0xffd7a0); M.glassDark.emissiveIntensity = night * 0.22;
     poolMat.opacity = night * 0.22;
     animateWindsocks(F.windsocks, windDir(), 6 + 4 * Math.sin(t / 2000), elapsed);
     sound.update(dt, camera);

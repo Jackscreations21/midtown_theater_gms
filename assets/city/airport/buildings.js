@@ -18,8 +18,8 @@ export function makeMaterials(base = '') {
     glassDark: new THREE.MeshStandardMaterial({ color: 0x2e4752, roughness: 0.08, metalness: 0.9, transparent: true, opacity: 0.62, envMapIntensity: 1.5, depthWrite: false, side: THREE.DoubleSide }),
     mullion: new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 0.35, metalness: 0.6 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xf2f3f2, roughness: 0.38, metalness: 0.35 }),
-    roof: new THREE.MeshStandardMaterial({ map: corrC, normalMap: corrN, color: 0xdfe4e8, roughness: 0.38, metalness: 0.55 }),
-    soffit: new THREE.MeshStandardMaterial({ color: 0xc89b6a, roughness: 0.65, emissive: new THREE.Color(0xffd9a0), emissiveIntensity: 0, side: THREE.DoubleSide }),
+    roof: new THREE.MeshStandardMaterial({ map: corrC, normalMap: corrN, color: 0xf0f3f4, roughness: 0.34, metalness: 0.5 }),
+    soffit: new THREE.MeshStandardMaterial({ color: 0xe6c59a, roughness: 0.65, emissive: new THREE.Color(0xffd9a0), emissiveIntensity: 0, side: THREE.DoubleSide }),
     concrete: new THREE.MeshStandardMaterial({ map: concreteC, normalMap: concreteN, color: 0xe6e2da, roughness: 0.9 }),
     panel: new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.55, metalness: 0.25 }),
     cladding: new THREE.MeshStandardMaterial({ map: corrC, normalMap: corrN, color: 0xcfd6da, roughness: 0.5, metalness: 0.45, side: THREE.DoubleSide }),
@@ -130,6 +130,13 @@ export function buildTerminal(M, q = 2) {
   k.box('floor', hs0, hs1, G0 - 0.05, G0 + 0.25, hn0, hn1);
   k.box('floor', hs0, hs1, DEP - 0.45, DEP, hn0, hn1);
   roofSurface(k, hs0 - 12, hs1 + 12, 512, 652, hallRoof, q === 2 ? 1.4 : 1.0, q === 2 ? 40 : q === 1 ? 16 : 6, q === 2 ? 24 : q === 1 ? 10 : 4);
+  // skylight bands across the hall roof (glass raised a little on the roof's back, framed)
+  if (q >= 1) for (const nc of [532, 552, 572, 592]) {
+    const th = q === 2 ? 1.4 : 1.0, N = 24, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) { const sx = hs0 + 4 + (hs1 - hs0 - 8) * i / N; for (const dn of [-1.6, 1.6]) pos.push(sx, hallRoof(sx, nc + dn) + th + 0.12, nc + dn); if (i < N) { const b = i * 2; idx.push(b, b + 1, b + 3, b, b + 3, b + 2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); k.add('glassDark', g);
+    for (const dn of [-1.75, 1.75]) for (let i = 0; i < N; i++) { const a = hs0 + 4 + (hs1 - hs0 - 8) * i / N, b = hs0 + 4 + (hs1 - hs0 - 8) * (i + 1) / N; k.wall('steel', a, nc + dn, b, nc + dn, hallRoof(a, nc + dn) + th, hallRoof(a, nc + dn) + th + 0.25, hallRoof(b, nc + dn) + th + 0.25); }
+  }
   const landDoors = q >= 1 ? DOORS.filter(d => d.n === 604).map(d => ({ s: d.s, n: 604, y: d.y, w: d.w, h: d.h })) : [];
   curtain(k, hs0, hn1, hs1, hn1, G0 + 0.25, (t) => hallRoof(hs0 + (hs1 - hs0) * t, hn1) - 0.1, 3.6, [DEP, DEP - 3.3, DEP + 4.2, DEP + 9], landDoors);
   curtain(k, hs0, hn0, hs0, hn1, G0 + 0.25, (t) => hallRoof(hs0, hn0 + (hn1 - hn0) * t) - 0.1, 4.2, [DEP]);
@@ -179,6 +186,7 @@ export function buildTerminal(M, q = 2) {
     k.box('floor', a0, a1, GATE - 0.4, GATE, cn0 - 0.5, cn1);
     curtain(k, a0, cn0, a1, cn0, GATE, GATE + 7.4, 3.0, [GATE + 3.2]);
     roofSurface(k, a0 - (a0 === cs0 ? 3 : 0), a1 + (a1 === cs1 ? 3 : 0), cn0 - 3, cn1 + 1, concRoof, 0.7, segsC, q === 2 ? 6 : 3);
+    if (q >= 1) k.box('glassDark', a0 + 3, a1 - 3, concRoof(0, (cn0 + cn1) / 2) + 0.72, concRoof(0, (cn0 + cn1) / 2) + 0.9, (cn0 + cn1) / 2 - 2, (cn0 + cn1) / 2 + 2);
   }
   k.box('cladding', ps0, ps1, G0, GATE, cn0, cn1);
   roofSurface(k, ps0 - 1, ps1 + 1, cn0 - 3, cn1 + 1, concRoof, 0.7, 4, q === 2 ? 6 : 3);
@@ -188,6 +196,7 @@ export function buildTerminal(M, q = 2) {
   curtain(k, ps0, pn1, ps0, pn0, GATE, GATE + 7.4, 3.0, [GATE + 3.2]);
   curtain(k, ps1, pn0, ps1, pn1, GATE, GATE + 7.4, 3.0, [GATE + 3.2]);
   roofSurface(k, ps0 - 3, ps1 + 3, pn0, cn0, pierRoof, 0.7, q === 2 ? 6 : 3, q === 2 ? 30 : 10);
+  if (q >= 1) k.box('glassDark', -2, 2, pierRoof(0) + 0.72, pierRoof(0) + 0.9, pn0 + 3, cn0 - 3);
   {
     const { c, r } = PLAN.rotunda, seg = q === 2 ? 48 : q === 1 ? 24 : 10;
     k.cyl('cladding', c[0], c[1], G0, GATE, r - 1, r - 1, seg);
@@ -207,7 +216,19 @@ export function buildTerminal(M, q = 2) {
     }
   }
   k.box('accent', hs0 - 12, hs1 + 12, hallRoof(0, 652) - 0.2, hallRoof(0, 652) + 0.25, 651, 652.5);
-  return k.finish('terminal');
+  // downlights in the soffit over the kerb (lit strips)
+  if (q >= 1) for (let n = 612; n <= 646; n += 8.5) for (let s = hs0 - 8; s < hs1 + 8; s += 12) k.box('lamp', s, s + 6, hallRoof(s + 3, n) - 0.12, hallRoof(s + 3, n) - 0.02, n - 0.3, n + 0.3);
+  const out = k.finish('terminal');
+  // the airport's name over the departures doors (a lettered panel, lit at night)
+  const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 192; const x = cv.getContext('2d');
+  x.clearRect(0, 0, 2048, 192); x.fillStyle = '#ffffff'; x.font = '600 118px "Segoe UI", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (x.letterSpacing !== undefined) x.letterSpacing = '18px';
+  x.fillText('TAMARIND INTERNATIONAL', 1024, 100, 1980);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const signMat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.2, color: 0xf4f6f6, emissive: new THREE.Color(0xfff4dc), emissiveMap: tex, emissiveIntensity: 0, roughness: 0.4, metalness: 0.3 });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(96, 9), signMat); sign.position.set(0, DEP + 10.5, hn1 + 0.6); sign.name = 'terminal-sign';
+  out.group.add(sign); out.signMat = signMat;
+  return out;
 }
 
 // ------------------------------------------------------------------------------------------------------------ jet bridges
@@ -466,9 +487,12 @@ export function buildCars(M) {
   let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const d of [0, 3.1, 6.2, 9.3, 12.4]) for (let s = s0 + 6; s < s1 - 6; s += 2.6) for (const n of [n0 + 7, n0 + 13, n0 + 30, n0 + 36, n0 + 53, n0 + 59, n0 + 76, n0 + 82, n0 + 99, n0 + 105]) if (n < n1 - 4 && r() < (d === 12.4 ? 0.45 : 0.8)) spots.push([s, Y.pave + d, n, Math.PI / 2]);
   for (let s = -320; s < -170; s += 2.6) for (const n of [-600, -606]) if (r() < 0.6) spots.push([s, Y.road, n, Math.PI / 2]);
+  // at the kerbs: drop-offs on the departures deck, pick-ups and taxis below
+  for (let s = -190; s < 190; s += 5.6) if (r() < 0.45) spots.push([s, Y.pave + 6.5, 611, 0, r() < 0.3 ? 0xf2c12e : null]);
+  for (let s = -300; s < 300; s += 5.6) if (r() < 0.4) spots.push([s, Y.pave, 640, Math.PI, r() < 0.5 ? 0xf2c12e : null]);
   const im = new THREE.InstancedMesh(g, M.car, spots.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
   const cols = [0xf2f2f2, 0x1d1d1f, 0x8a9097, 0xb5bcc2, 0x1f3f6e, 0x8e1b1b, 0x2f5d3a, 0xc9b28a, 0x3e4a56];
-  spots.forEach(([x, y, z, a], i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a + (r() - 0.5) * 0.05); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, c.setHex(cols[Math.floor(r() * cols.length)])); });
+  spots.forEach(([x, y, z, a, col], i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a + (r() - 0.5) * 0.05); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, c.setHex(col ?? cols[Math.floor(r() * cols.length)])); });
   im.castShadow = true; im.name = 'parked-cars';
   return im;
 }

@@ -50,12 +50,21 @@
 <div id="board"></div>
 <div id="checkOut"></div>
 <div id="label"></div>
+<svg id="cockpit" viewBox="0 0 1600 1000" preserveAspectRatio="none" style="position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none">
+  <path d="M0 0 H1600 V140 Q800 70 0 140 Z" fill="#14181c"/>
+  <path d="M0 0 L0 1000 L300 1000 L250 640 Q180 330 40 150 Z" fill="#1b2025"/>
+  <path d="M1600 0 L1600 1000 L1300 1000 L1350 640 Q1420 330 1560 150 Z" fill="#1b2025"/>
+  <path d="M770 110 L830 110 L850 690 L750 690 Z" fill="#1b2025"/>
+  <path d="M0 760 Q800 610 1600 760 V1000 H0 Z" fill="#20262c"/>
+  <path d="M120 780 Q800 650 1480 780" stroke="#3a434b" stroke-width="10" fill="none"/>
+  <g fill="#0c1a22" stroke="#2c3a44" stroke-width="3"><rect x="360" y="800" width="150" height="120" rx="8"/><rect x="530" y="800" width="150" height="120" rx="8"/><rect x="920" y="800" width="150" height="120" rx="8"/><rect x="1090" y="800" width="150" height="120" rx="8"/></g>
+  <g fill="#47c1ff" opacity="0.65"><rect x="378" y="830" width="114" height="4"/><rect x="548" y="850" width="114" height="4"/><rect x="938" y="830" width="114" height="4"/><rect x="1108" y="860" width="114" height="4"/></g>
+</svg>
 <div id="read"></div>
 <div id="help">Orbit: drag to turn, right-drag to pan, wheel to zoom. Walk: W A S D, drag to look, Shift to run. Follow: pick an aircraft (moving ones first). Times are the airport's clock; the day is simulated from a seed and replayed.</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildAirport, clock12, nightFactor } from './assets/city/airport.js';
 import { toWorld, toField, ALPHA, Y, TYPES } from './assets/city/airport/layout.js';
 
@@ -68,7 +77,14 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 60000);
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+// the reflections: an environment rendered from a sky-and-ground gradient (not a studio room, whose lights show in glass)
+{
+  const envScene = new THREE.Scene(), g = new THREE.SphereGeometry(100, 48, 24), col = [], p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 100, c = y > 0 ? new THREE.Color(0xd2d9de).lerp(new THREE.Color(0x8fa9c6), Math.pow(y, 0.6)) : new THREE.Color(0x9c9b8c).lerp(new THREE.Color(0x6f7360), Math.min(1, -y * 3)); if (y > 0 && y < 0.08) c.lerp(new THREE.Color(0xe6eef2), 1 - y / 0.08); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  envScene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+}
 scene.fog = new THREE.Fog(0xb9cbd8, 4000, 30000);
 // the sky: a gradient dome (zenith, horizon, a glow round the sun), its colours set by the hour
 const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
@@ -140,8 +156,9 @@ addEventListener('pointermove', e => { if (!dragging || camMode === 'orbit') ret
 function setCam(m) {
   camMode = m; controls.enabled = m === 'orbit';
   document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === m));
-  if (m === 'walk') { const p = toWorld(0, 680); camera.position.set(p[0], Y.pave + 1.7, p[1]); yaw = ALPHA + Math.PI / 2; pitch = 0.05; }
-  if (m === 'tower') { camera.position.copy(ap.towerCab()); yaw = ALPHA + Math.PI / 2 + 0.5; pitch = -0.12; }
+  // yaw: the world direction (cos yaw, -sin yaw); toward the airside (-n of the field frame) is yaw = pi/2 - ALPHA
+  if (m === 'walk') { const p = toWorld(-40, 646); camera.position.set(p[0], Y.pave + 1.7, p[1]); yaw = Math.PI / 2 - ALPHA - 0.35; pitch = 0.12; }
+  if (m === 'tower') { const c = ap.towerCab(), f = toField(c.x, c.z), p = toWorld(f[0] - 2.5, f[1] - 7.2); camera.position.set(p[0], c.y + 0.3, p[1]); yaw = Math.PI / 2 - ALPHA + 0.3; pitch = -0.16; }
   if (m === 'spotter') { const p = toWorld(-1050, 120); camera.position.set(p[0], Y.pave + 1.7, p[1]); yaw = Math.atan2(-(toWorld(-2000, 0)[1] - p[1]), toWorld(-2000, 0)[0] - p[0]); pitch = 0.08; }
 }
 document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => setCam(b.dataset.cam));
@@ -179,6 +196,7 @@ function updateCamera(dt) {
   camera.up.set(0, 1, 0);
   camera.lookAt(camTmp.copy(camera.position).add(dir));
 }
+const cockpitSvg = document.getElementById('cockpit');
 
 // ------------------------------------------------------------------------------------------------ sky, sun, night
 // three 0.160 has no scene.environmentIntensity: scale every material's own envMapIntensity instead
@@ -243,6 +261,7 @@ function frame() {
   const speed = +speedSel.value;
   ap.update(dtReal * speed, camera);
   updateCamera(dtReal);
+  cockpitSvg.style.display = camMode === 'follow' && fview === 'cockpit' && follow ? 'block' : 'none';
   setLook();
   renderer.render(scene, camera);
   frames++; const now = performance.now();
