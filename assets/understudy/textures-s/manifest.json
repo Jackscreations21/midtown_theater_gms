@@ -1,5 +1,133 @@
 {
 "about": "derived from the credited originals in assets/understudy/ (CREDITS.md) by tools/presize-textures.py; keys: what the page would shrink, at the size it shrinks to",
+"kit": {
+"textures/acg_Metal009/Metal009_1K-JPG_Color.jpg@1024": {
+"f": "textures-s/acg_Metal009/Metal009_1K-JPG_Color@1024k.jpg",
+"h": 1024,
+"sha": "b7be734626be6deb",
+"src": "e066e240ad0eaab6",
+"w": 1024
+},
+"textures/acg_Metal009/Metal009_1K-JPG_NormalGL.jpg@1024": {
+"f": "textures-s/acg_Metal009/Metal009_1K-JPG_NormalGL@1024k.jpg",
+"h": 1024,
+"sha": "60cbf058d2018209",
+"src": "45c7c88685e6b44d",
+"w": 1024
+},
+"textures/acg_Metal009/Metal009_1K-JPG_Roughness.jpg@1024": {
+"f": "textures-s/acg_Metal009/Metal009_1K-JPG_Roughness@1024k.jpg",
+"h": 1024,
+"sha": "a4354b035a3a7412",
+"src": "6d06dfe8c240d3b6",
+"w": 1024
+},
+"textures/acg_Rubber004/Rubber004_1K-JPG_Color.jpg@1024": {
+"f": "textures-s/acg_Rubber004/Rubber004_1K-JPG_Color@1024k.jpg",
+"h": 1024,
+"sha": "19714340ada3c1f9",
+"src": "95f9182e8564db9a",
+"w": 1024
+},
+"textures/acg_Rubber004/Rubber004_1K-JPG_NormalGL.jpg@1024": {
+"f": "textures-s/acg_Rubber004/Rubber004_1K-JPG_NormalGL@1024k.jpg",
+"h": 1024,
+"sha": "9e659dbc8f53e323",
+"src": "a22ee35f51fa7bd9",
+"w": 1024
+},
+"textures/acg_Rubber004/Rubber004_1K-JPG_Roughness.jpg@1024": {
+"f": "textures-s/acg_Rubber004/Rubber004_1K-JPG_Roughness@1024k.jpg",
+"h": 1024,
+"sha": "b955d6ccb39a35ef",
+"src": "fd8171577db5a593",
+"w": 1024
+},
+"textures/black_painted_planks/black_painted_planks_diff_2k.jpg@1024": {
+"f": "textures-s/black_painted_planks/black_painted_planks_diff_2k@1024k.jpg",
+"h": 1024,
+"sha": "cdfcacb64eceb1c2",
+"src": "36d7fa384d81d52d",
+"w": 1024
+},
+"textures/black_painted_planks/black_painted_planks_nor_gl_2k.jpg@1024": {
+"f": "textures-s/black_painted_planks/black_painted_planks_nor_gl_2k@1024k.jpg",
+"h": 1024,
+"sha": "64044c63b19a24a2",
+"src": "b02246c35bb5ac40",
+"w": 1024
+},
+"textures/hessian_230/hessian_230_diff_1k.jpg@1024": {
+"f": "textures-s/hessian_230/hessian_230_diff_1k@1024k.jpg",
+"h": 1018,
+"sha": "225542a752c20409",
+"src": "ef9ac1a0129b6d0f",
+"w": 1024
+},
+"textures/hessian_230/hessian_230_nor_gl_1k.jpg@1024": {
+"f": "textures-s/hessian_230/hessian_230_nor_gl_1k@1024k.jpg",
+"h": 1018,
+"sha": "6031f0387cf8d104",
+"src": "6d5a6d23c880dbaa",
+"w": 1024
+},
+"textures/metal_plate/metal_plate_diff_1k.jpg@1024": {
+"f": "textures-s/metal_plate/metal_plate_diff_1k@1024k.jpg",
+"h": 1024,
+"sha": "cc3942eeb92c1a45",
+"src": "c6b6739eac2c75cc",
+"w": 1024
+},
+"textures/metal_plate/metal_plate_nor_gl_1k.jpg@1024": {
+"f": "textures-s/metal_plate/metal_plate_nor_gl_1k@1024k.jpg",
+"h": 1024,
+"sha": "aa8373ac689d7c72",
+"src": "994f851a84d52b51",
+"w": 1024
+},
+"textures/plywood/plywood_diff_1k.jpg@1024": {
+"f": "textures-s/plywood/plywood_diff_1k@1024k.jpg",
+"h": 1024,
+"sha": "b7821e59a7b70fb9",
+"src": "800905650fc6cab2",
+"w": 1024
+},
+"textures/plywood/plywood_nor_gl_1k.jpg@1024": {
+"f": "textures-s/plywood/plywood_nor_gl_1k@1024k.jpg",
+"h": 1024,
+"sha": "83795aef707154e6",
+"src": "a0d8459eb2586435",
+"w": 1024
+},
+"textures/velour_velvet/velour_velvet_diff_1k.jpg@1024": {
+"f": "textures-s/velour_velvet/velour_velvet_diff_1k@1024k.jpg",
+"h": 985,
+"sha": "e44f49e1da06ace1",
+"src": "e6e92d808b3456de",
+"w": 1024
+},
+"textures/velour_velvet/velour_velvet_nor_gl_1k.jpg@1024": {
+"f": "textures-s/velour_velvet/velour_velvet_nor_gl_1k@1024k.jpg",
+"h": 985,
+"sha": "92982482b08af2ca",
+"src": "046c92c48c1cb366",
+"w": 1024
+},
+"textures/wood_floor_worn/wood_floor_worn_diff_2k.jpg@1024": {
+"f": "textures-s/wood_floor_worn/wood_floor_worn_diff_2k@1024k.jpg",
+"h": 1024,
+"sha": "f465eb16ad0cef6c",
+"src": "aff7c4037c3d4d90",
+"w": 1024
+},
+"textures/wood_floor_worn/wood_floor_worn_nor_gl_2k.jpg@1024": {
+"f": "textures-s/wood_floor_worn/wood_floor_worn_nor_gl_2k@1024k.jpg",
+"h": 1024,
+"sha": "441fd3226b1b589f",
+"src": "f9b32fe92b13b4a1",
+"w": 1024
+}
+},
 "models": {
 "models/BarberShopChair_01/textures/BarberShopChair_01_arm_1k.jpg": {
 "f": "textures-s/models/BarberShopChair_01/textures/BarberShopChair_01_arm_1k@256.jpg",

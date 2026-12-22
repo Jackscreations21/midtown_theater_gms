@@ -3666,3 +3666,32 @@ include the place a failure would show — the corridor behind the house, not on
 - **Test harness: with the laptop out of memory a headless page draws no frames** (no `requestAnimationFrame` at all, timers
   still run, screenshots hang), so `MIDTOWN.portal.go()` sets `leaving` and never reloads (the reload waits two frames). Count
   frames before trusting a run; free memory first (one Chrome, closed between runs).
+
+## From the load clock and the lag hunt (2026-12-22, `faster-load`; Jack: "it takes forever to load", "its also lagging really bad somtimes")
+
+- **A disabled HTTP cache is not a cold visit.** `Network.setCacheDisabled` made the page's own early fetches (bootPrefetch, the
+  pre-sized maps) count twice — once by the prefetch, once by the engine that wanted them — and inflated a "cold" load by ~7 MB.
+  A fresh profile is already cold; to make the Van Wezel side cold after the Midtown page, `Network.clearBrowserCache`.
+- **GitHub Pages gives every file the deploy's ETag.** `W/"<deploy>-<size>"` and `max-age=600`: after any merge every file —
+  the 9.4 MB scan included — is fetched again in full on the next visit. Within 10 minutes of a visit nothing is asked for.
+- **`getImageData` on a GPU canvas waits for everything the GPU has queued.** A 512 px grey wear map read back during the Van
+  Wezel's load took 2.4 s in one task (the GPU was busy with uploads and links); the fur's height map 1.8 s. A canvas that is read
+  back is made `getContext('2d', { willReadFrequently: true })` (a CPU canvas: no wait). Its strokes are then drawn on the CPU —
+  the fur still costs ~1 s to draw; it is deterministic and could be a file. **But not a canvas whose numbers set a look:** the
+  Van Wezel ceiling's 16 px colour sample on a CPU canvas averaged its map differently and the hall's upper ceiling band went
+  dark. Compare pictures before and after any such change.
+- **A customProgramCacheKey patch makes `compileAsync` before the patch useless.** The worklights' 1 Hz scan appends
+  `|worklight` to every lit material's key; a module that compileAsyncs its group and then adds it to the scene has its programs
+  linked again at the first draw (front of house: 3.4 s on Broadway). Add it hidden, run `t2Warm()` (patch, perfWarm, textures),
+  then show it.
+- **three's `compile` builds every program's source on the main thread**; only the GPU's linking is parallel. 124 new programs
+  (Theatre 2 on arrival) is ~1.4 s of JS in one frame. With the page up, perfWarm now hands its stand-ins over a few at a time
+  (`PERF_WARM.slice` ms a frame); behind the loading screen it still does them at once.
+- **A long frame whose CPU samples are not the page's is the machine, not the page.** With eight helpers' Chromes on the GPU,
+  render passes took 0.3–4 s in single frames (GL calls waiting) while the median stayed 12–22 ms; the same Broadway run with the
+  machine quieter had 9 frames over 33 ms in 90 s instead of 497. Count the profile's samples inside a slow frame: under ~40 % of
+  its time means the main thread was not running (tools/lag-hunt.py, `.claude/lagsum.py`'s "starved").
+- **A pixel comparison at noon in a dark house says nothing.** The 2048 px scan maps differed by 0.0 in the house-light-off
+  views and were plainly softer on the near seats with the house light up: compare textures with the light on them.
+- **The 4096 px scan maps are kept** (six, 8 MB of JPEG, ~0.7 s of uploads, ~0.5 GB of GPU memory with mips): halving them was
+  visibly softer close up. KTX2 would keep them sharp at a quarter of the memory (a tool download: docs/load-time.md).
