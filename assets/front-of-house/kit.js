@@ -205,7 +205,7 @@ export function makeKit(THREE, renderer, opts = {}) {
   };
   const poolMats = { floor: poolMat(poolTex, 0xffc890, outdoor ? 0.0 : 0.30), wall: poolMat(scallopTex, 0xffc890, outdoor ? 0.0 : 0.32) };
   if (outdoor) { glows.push([poolMats.floor, 0, 0], [poolMats.wall, 0, 0]); poolMats.floor.userData.nightColor = new THREE.Color(0xffc890).multiplyScalar(0.55); poolMats.wall.userData.nightColor = new THREE.Color(0xffc890).multiplyScalar(0.6); }
-  mat.poolFloor = poolMats.floor; mat.poolWall = poolMats.wall;
+  mat.poolFloor = poolMats.floor; mat.poolWall = poolMats.wall; mat.poolFloorDim = poolMat(poolTex, 0xffb878, outdoor ? 0.0 : 0.10);
 
   // the street's night: k 0 (day) … 1 (night). Outdoors only: the surfaces dim, the lamps and lit cases come up.
   let lastK = -1;

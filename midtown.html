@@ -16240,6 +16240,8 @@ const FOH = {
   // where each place is wanted: the camera in the box [x0, x1, z0, z1] under y (world); key → module, its build's context
   places: {
     'midtown lobby': { mod: 'lobby-midtown.js', box: [-22, 42, -48, -14.95], y: 12 },
+    'van wezel foyer': { mod: 'lobby-vanwezel.js', box: [25, 130, -50, 5], y: 14, when: () => !!(vwFoyer && stInPoly(camera.position.x, camera.position.z, vwFoyer.outline.pts)) },
+    'carol morsani lobby': { mod: 'lobby-carolmorsani.js', box: [120, 230, -110, -30], y: 30, when: () => { if (!CMH.root || CMH.missing) return false; const q = cmhL(camera.position); return q.z > -84 && q.z < -46 && Math.abs(q.x) < 30 && q.y < CMH.lobby + 14; } },
     'fronts': { mod: 'fronts.js', box: [-60, 260, -140, 30], y: 60, outdoor: true, when: () => !!(stBuilt && stBuilt.shown) },
   },
   built: {}, loading: null, kit: null, kitOut: null, errors: [],
@@ -16249,6 +16251,11 @@ function fohIn(b, p, y) { return p.x > b[0] && p.x < b[1] && p.z > b[2] && p.z <
 function fohCtx(key) {
   if (key === 'midtown lobby') return { carpetMat: lobbyMat.carpet };
   if (key === 'fronts') return stFohFronts() || {};
+  if (key === 'carol morsani lobby') {   // the café counter's top measured (the walk's grid), the round wall's circle from rays at x ±12 and ±16 (z −41.24, −31.98)
+    const Wm = CMH.root.matrixWorld, inv = new THREE.Matrix4().copy(Wm).invert(), p = cmhW(0, 9, -64.0), h = rayDown(p.x, p.y, p.z), top = h === null ? CMH.lobby + 1.1 : new THREE.Vector3(p.x, h, p.z).applyMatrix4(inv).y;
+    return { M: Wm.toArray(), floor: CMH.lobby, ceil: CMH.lobby + 12, counter: [-4.5, 4.5, -64.6, -63.4, top], drum: [-30.56, 16.12], doors: CMH.doors.map(d => d.x), doorHead: CMH.doorHead, glassZ: CMH.glassZ };
+  }
+  if (key === 'van wezel foyer') { const O = vwFoyer.outline, cm = scene.getObjectByName('vw foyer: carpet'); return { VWF, cx: VW.at.x, frame: vwfFrame, glassD: vwfGlassD, onGlassFront: O.onGlass(VWF.front)[0], onWallFront: O.onWall(VWF.front)[0], glassR: stBuilt ? stBuilt.glassR : 57.086, carpetMat: cm && cm.material }; }
   return {};
 }
 async function fohLoad(key) {
