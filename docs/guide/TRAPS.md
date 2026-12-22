@@ -3530,3 +3530,14 @@ include the place a failure would show — the corridor behind the house, not on
 - **`go()` in `undNightCompile` relabelled the wait before a task as the task when she was already there**: a crew member waiting
   out the reset read as checking the scaffold from the bows on. The crew push a zero-length seg instead.
 - **A synchronous "play" in a check moves no doors**: the stalls doors open over frames (`doorsTick`), so nobody left. Step them too.
+
+## From the load-out (2026-12-22; Jack: "make an animation for fully taking everything for the understudy")
+
+- A steel column of the store's portal frame stood in the middle of the dock door: every big piece's way was blocked. Skip a
+  frame's columns where a door span crosses it.
+- Occupancy from a mesh's vertices misses a big quad's middle: count cells by triangle-box overlap (loCells), solid meshes only.
+- A reservation table for crossing ways deadlocked into hours of waiting; one piece moving at a time per gang/lane (a cursor) does not.
+- "Resting on" by bounding boxes makes cycles in a scaffold (ledgers at one height "on" each other): the upper must be strictly higher.
+- A retry after a piece was flown in must keep its "not before it is down" time; and a pit piece waits for the lift, in every path.
+- groundAt from above finds a box's floor over a side aisle: walk an aisle's floor from the stage end up, a step at a time.
+- Extending a walk's path without its time makes the walker arrive late and jump: re-time it, or insert a walk across.

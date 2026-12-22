@@ -184,6 +184,12 @@
   THE NIGHT RESET (2026-12-22; Jack: "make it so they do reset the stage as soon as all the audiance is gone"; beside UND_RESET):
   the reset runs the same night, the moment the last of the audience is out of the auditorium (undAudInHall; a cap), the crew's
   night after it, the morning a check only; MIDTOWN.vanWezel.day.nightReset, .nightCheck().
+  THE VAN WEZEL'S SCENE STORE and THE LOAD-OUT (2026-12-22; Jack: "make an animation for fully taking everything for the
+  understudy ... storing them ... then an animation for loading it all back on"): the store in the back block behind the stage
+  (assets/van-wezel/storage.js: a dock door through the stage's back wall, bay 1, an annex east with repertory bays 2 and 3, a crew
+  room), an understage prop store in the trap room; the strike of either act's set and the build of Act One's, planned (lanes,
+  A* on the walk's grid, the lift) and posed as a pure function of its seconds; Load out / Load in and a speed slider in the Set row;
+  struck = a dark house. MIDTOWN.vanWezel.store, MIDTOWN.vanWezel.loadout (out, in, speed, seek, state, check).
 -->
 <!-- THE START-UP (the second load pass): the three halls' models, which every page needs first, asked for while this 3.5 MB page
      is still being read (the module asked for them only when it ran, ~1.2 s in); its own loads find them in flight or in the
@@ -42647,7 +42653,7 @@ function vwStoreCheck() {
   const walk = (pts, y0) => { let y = y0, worst = 0, holes = 0, n = 0, block = 0, at = []; for (let i = 0; i + 1 < pts.length; i++) { const [a, c] = [pts[i], pts[i + 1]], k = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.05);
     for (let j = 1; j <= k; j++) { const x = a[0] + (c[0] - a[0]) * j / k, z = a[1] + (c[1] - a[1]) * j / k, g = groundAt(x, z, y); n++; if (g === null) { holes++; continue; } if (Math.abs(g - y) > worst) { worst = Math.abs(g - y); at[0] = [+x.toFixed(2), +z.toFixed(2)]; } y = g; }
     const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); for (const h of WALK.rays) { const t = rayH(a[0], y + h, a[1], dx / L, dz / L, L); if (t < L - 0.05) { block++; at.push([i, h, +t.toFixed(2)]); } } } return { y, worst, holes, n, block, at }; };
-  const deck = VWS.deck, routes = [['upstage → the dock door → the lane → bay 1', [[77, 13.0], [77, 17.0], [79.5, 21.0], [90.0, 23.4], [90.0, 27.0]]], ['the lane → the crew room', [[77, 23.4], [60.8, 23.4], [60.8, 18.0]]], ['the lane → the annex → bays 2 and 3', [[96.0, 23.4], [109.0, 23.4], [109.0, 5.0], [104.3, 5.0], [113.5, 5.0]]]];   // (from upstage of the set: the set is the stage's)
+  const deck = VWS.deck, routes = [['the dock door → the lane → bay 1', [[77, 14.3], [77, 17.0], [79.5, 21.0], [90.0, 23.4], [90.0, 27.0]]], ['the lane → the crew room', [[77, 23.4], [60.8, 23.4], [60.8, 18.0]]], ['the lane → the annex → bays 2 and 3', [[96.0, 23.4], [109.0, 23.4], [109.0, 5.0], [104.3, 5.0], [113.5, 5.0]]]];   // (from the door's own threshold: the stage's side of it is the set's, whatever is on it)
   for (const [name, pts] of routes) { const r = walk(pts, deck); const ok = !r.holes && r.worst <= WALK.step && !r.block; if (!ok) fails.push(name); out.push(`${ok ? 'PASS' : 'FAIL'} ${name}: ${r.n} points, largest step ${(r.worst * 1000).toFixed(0)} mm, ${r.holes} without a floor, ${r.block} legs blocked, ending on ${r.y.toFixed(3)}`); }
   const U = sp.under, ru = walk([[72.9, 1.0], [72.42, 1.53], [72.42, 3.03], [76.17, 6.78], [76.17, 13.0], [77.0, 13.2]], U.floor + 0.02); const oku = !ru.holes && ru.worst <= WALK.step && !ru.block;   // (from inside the pit door, round the trap room's posts, up the store's aisle to the day's way to the trap room)
   if (!oku) fails.push('understage'); out.push(`${oku ? 'PASS' : 'FAIL'} the pit door → the understage store → the trap room's own way: ${ru.n} points, largest step ${(ru.worst * 1000).toFixed(0)} mm, ${ru.holes} without a floor, ${ru.block} legs blocked${oku ? '' : ' ' + JSON.stringify(ru.at.slice(0, 8))}`);
@@ -42655,7 +42661,7 @@ function vwStoreCheck() {
   (fails.length ? console.warn : console.info)(s); return { pass: !fails.length, fails, rows: out, summary: s };
 }
 VAN_WEZEL_API.store = { get built() { return vwStore; }, get api() { return vwStore && vwStore.api; }, check: vwStoreCheck, view: id => go(id || 'v-vwstore'), spec: VWST };
-{ const lxPanelTickVST = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickVST(dt); if (!vwStore && vwStoreScript) vwStoreBuild(); return a; }; }
+{ const lxPanelTickVST = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickVST(dt); if (!vwStore && vwStoreScript && VW_NATIVE) vwStoreBuild(); return a; }; }   // (the Van Wezel side's page only: its textures are the production's)
 
 /* ---------------------------------------------------------------- THE LOAD-OUT (The Understudy into the store, and back: repertory)
    The owner (2026-12-22): "make an animation for fully taking everything for the understudy including flys off the stage and
@@ -43932,7 +43938,7 @@ function loIn(speed = LO.speed) {
   if (LO.mode !== 'struck') return loSay(LO.mode === 'out' ? 'the load-out is still running: let it finish (or cancel it)' : 'the show is loaded in already');
   LO.pend = { dir: 'in', speed, plan: 2 }; return loSay('planning the load-in…');
 }
-function loPause() { if (!LO.mode || LO.mode === 'struck') return loSay('nothing running'); if (LO.rate) { LO.keepRate = LO.rate; LO.rate = 0; return loSay('paused'); } LO.rate = LO.keepRate || 1; return loSay('running'); }
+function loPause() { if (!LO.mode || LO.mode === 'struck') return loSay('nothing running'); if (LO.rate) { LO.keepRate = LO.rate; LO.rate = 0; return loSay('paused'); } LO.rate = LO.speed; return loSay(`running at ${LO.speed}×`); }
 function loCancel() {
   if (LO.mode === 'out' || LO.mode === 'in') { LO.rate = -LOUT.fast; LO.cancel = true; return loSay(`cancelled: played back to where it began (${LOUT.fast}× backwards)`); }
   return loSay('nothing to cancel');
@@ -44110,8 +44116,10 @@ function loCheck(o = {}) {
     line(worst < 1e-5, `seek = play: the load-out of Act One played on in half seconds and sought straight to ten moments — the largest difference in any piece's matrix or any body's place ${worst.toExponential(1)}`);
     LO.tau = was.tau; for (const T of P.items.values()) T.cache = null; }
   // 4. the load-in ends in the top of the show: its end posed, handed back (the scenery's preshow), every piece's matrix as Act One's
-  { const P = loPlan('in'); loPoseItems(P, P.dur + 1); A.group.updateMatrixWorld(true);
+  { const P = loPlan('in'), wasS = A.state; if (wasS !== 'loadout') A.setLoadout(true, 0);   // (posed as the load-in poses it: the scenery live, unmerged — not as the day has it now)
+    for (const T of P.items.values()) T.cache = null; loPoseItems(P, P.dur + 1); A.group.updateMatrixWorld(true);
     let worst = 0, who = ''; for (const it of man.items) { if (it.split || it.parentItem || it.travel === 'roll') continue; const T = P.items.get(it.id), ob = it.group; ob.updateMatrixWorld(true); const W = ob.matrixWorld.elements, E = man.looks.a1[it.pid].M.elements; let d = 0; for (let i = 0; i < 16; i++) d = Math.max(d, Math.abs(W[i] - E[i])); if (d > worst) { worst = d; who = it.id; } }
+    if (wasS !== 'loadout' && !LO.mode) { loRelease('a1'); if (wasS && wasS !== 'preshow') A.setState(wasS); }
     line(worst < 1e-3, `the load-in's end is Act One's top of show: every piece's world matrix within ${worst.toExponential(1)} of the set's own (${who || '—'})`);
     // hand back to the scenery as a real end does, and its own check
     const keepS = A.state; loRelease('a1'); let own = null; try { own = A.check(); } catch (e) { own = { ok: false, errors: [String(e.message || e)] }; }
