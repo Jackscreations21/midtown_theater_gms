@@ -10,6 +10,32 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   Midtown, house 1's back of house: Hamilton in house 1 (`hamilton-h1`), The Heist at Pemberton's in Theatre 2; walking to the
   Van Wezel, or a ↗ view, reloads into The Understudy behind a "Walking over…" card, and back. Every show is on one real clock
   (`?clock=` injects one). `?sides=0` is the old fixed Understudy page (a way back, for a while); `?production=` the fixed test
+  pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GV (GW next).**
+- **Carol Morsani's audience (branch `morsani-audience`, not merged; banner THE FOURTH HOUSE: THE AUDIENCE).** Beetlejuice's public
+  on THE HOUSES' TIMETABLE (house `cm`: 7:30 pm, 2:00 pm Saturday and Sunday, 2:29:02 from `assets/beetlejuice-show.json` via
+  `tools/houses-timing.py`'s `CM_TIMING` block). DARK: `OPENINGS.cm = null` (Jack: "dotn start shows for it yet") — nothing loaded or
+  run; the header's "Carol Morsani: audience" (= "Preview a show night" for `cm`, or `?cmaud=1`) runs tonight's. Van Wezel side only.
+  Seats and ways measured off the hall by `tools/carol-morsani-audience.py <port>` (in-page, the walk's rays) into
+  `assets/carol-morsani-audience.json` (2 MB, fetched when first wanted): **2,551 of 3,203 seats sold** (2,563 with a way; 20
+  held for the gallery desk). Re-run the tool whenever the hall's model, cuts or doors change.
+  `carolMorsani.audience.check()` PASSES over 10 performances (today and 9 dates through 2027, two matinees): worst 0 in a wall, 4
+  moments of two people within 0.2 m, 0 left at the house lights out (7 pavement lanes, lines through the gates and street doors both
+  ways, interval spots off every way, jambs and newels kept 0.11–0.16 m clear). Not used: the house-left side spiral stair and the
+  middle stair's last turn to the gallery.
+  **The gallery desk** (Jack: "an actual desk for the tech at the front of the 4th level" — the 4th level is the gallery): centred
+  on the front row against the parapet, a lighting console with wings and two monitors, the SM's lectern, cue lights and comms, a
+  sound mixer and laptop, littlites, cable drops, three chairs on row 2; 13 seats replaced, 7 held for their view (sight test: 46
+  seats behind, 0 blocked). Its crew (lighting, SM, sound) walk in by the gallery doorway 52 min before, sit with small cue reaches,
+  leave before the house lights out; nobody in a dark house. Pictures in `.claude/progress-shots/today/cm-gallery-desk-*.png`.
+  Only one show readout at a time on the Van Wezel side (Beetlejuice's panel hides The Understudy's).
+  House 1's and Theatre 2's audience checks also play 10 more dates (`MDA_DATES`); at 2026-12-24 house 1 failed on main too (the
+  interval's standers in others' ways, the two house doors' streams meeting at the street doors): fixed by a spots' guard at the
+  interval, the going-home stream slotted again at the street doors, and a narrower wander through the street doors.
+  gallery. Frame cost of a full house ~2–3 ms over the Van Wezel's (2,574 bodies posed a frame).
+  Joined to Beetlejuice (#87): one `HOUSES.cm` and `cmLine()` (theirs, with a 'bows' part and the items from `CM_EVENING`, the
+  generated table), the audience on the show's own clock when its panel drives it, as dim as `bjHouseDim` makes the hall; the "CM
+  Seats" view's seats held (6, `CMA_SPEC.hold`).
+  Nobody has watched it move. FUTURE: hold seats for a mix position (`CMA_SPEC.hold`) when one is cut into the house.
   pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GW (GX next).**
 - **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Mon 21 Dec 2026 (19:30, tonight: moved from the 22nd at his word), Hamilton's
   Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a
@@ -28,6 +54,9 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   The stage house fitted (53 line sets, fly and loading galleries, grid 27.5, masking, four electrics at 13.6, the house curtain
   on line 1, the iron), a rear stage (20 × 14.3 × 13.95, opening 14.0 × 13.15), a stage-left bay and the side stage for
   Beetlejuice's set, a crossover over and one under the stage, the stage door and twenty rooms, a trap room, a back lane; Carol
+  Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: Beetlejuice's sign and show curtain must move
+  upstage of the proscenium wall (lines 1–2) and its sets 0.6 m upstage (the doc says how); the electrics' units clear the
+  houses' roofline by 0.09 m; no pit; the galleries by ladder only; nobody has walked it but the check.
   Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: no pit; the galleries by ladder only; nobody
   has walked it but the check.
 - **Beetlejuice's wings and its sound (2026-12-21, branch `beetlejuice-wings`, not merged).** Jack: "the music doesn't play for

@@ -3429,6 +3429,23 @@ include the place a failure would show — the corridor behind the house, not on
 - **A new look came in at once** (`fade` on a state runs that look's own k from 0 — `closing`, `dawn` — it is not a cross-fade).
   State cues take `xfade` (s) since 2026-12-21: the set's `lookBlend` and the people's light lerped between the two looks.
 
+## Carol Morsani's audience (2026-12-22, branch morsani-audience)
+
+- **PowerShell `Get-Content -Raw` / `Set-Content` re-encodes a UTF-8 file as cp1252 mojibake** (an em dash became three
+  characters) and adds a BOM. Edit with the Edit tool or Python (`encoding='utf-8', newline=''`); to repair, encode the text as
+  cp1252 and decode it as UTF-8.
+- **A Dijkstra over a Float32Array distance re-relaxes forever**: the double sum `nd < d[b]` stays true after `d[b] = nd` rounds
+  up to float32, so nodes are pushed again and again (a 0.2 s field ran for many minutes). Compare `Math.fround(nd) < d[b]`.
+- **`setTimeout(0)` yields in a long in-page tool are throttled in a headless or hidden tab** (to a second, later a minute): yield
+  with a MessageChannel post; and a CDP evaluate cannot get in while the page's thread is busy.
+- **The hall model's floors connect only with the walk's own numbers**: a 0.3 m clearance round every floor node shut the gallery
+  off (the way from the house-right spiral stair onto the gallery's landing is a metre wide past a glass balustrade's end); 1.9 m
+  headroom and three wall heights were not the walk's (its head 1.75, its rays 0.46 / 0.8 / 1.2 / 1.7).
+- **A doorway's distance field that may run back into the lobby is not that doorway's**: gallery seats came out "orchestra" (the
+  orchestra door's field reached them round the lobby and up the stair). Keep a doorway's seat field inside the hall.
+- **A `//` note after the opening `{` of a one-line `for` body** (again): the pavement's loop lost its body; `node --check`
+  reported an "already declared" 3,000 lines on.
+
 ## From the street's fill (2026-12-21; branch `street-fill`)
 
 - **`groundAt(x, z, y)` looks down from `y + WALK.step`.** A low piece's own lid (a planter at 0.55 m, a bench at 0.86) within
@@ -3513,6 +3530,13 @@ include the place a failure would show — the corridor behind the house, not on
 - **`color.multiplyScalar` on an unlit material is linear:** 0.16 is 44 % on screen. The house "dimmed" to 0.16 still read as lit;
   the house out is 0.03.
 - **`main` had merge markers committed in STATE.md** (the openings / morsani-backstage merge): grep for `<<<<<<<` after a merge.
+- **Another helper drove my headless Chrome through the same debugging port** (both used 9394; my page turned up on their server's
+  URL and their files in the shared scratchpad overwrote mine, `nav.js` and all). Pick an unusual port pair, keep your scripts in a
+  folder of your own under the scratchpad, and check `location.href` before trusting a result.
+- **A person's moment "in a wall" can be a floor test, not a wall**: the moments' test took 0.25 m off the floor where the ways' test
+  took the walk's step (0.4 m); a way along a row's front edge passed both the ways' test and the walls, then failed the moments'.
+  Test both with the walk's own numbers.
+
 
 ## From the night reset (2026-12-22; Jack: "make it so they do reset the stage as soon as all the audiance is gone")
 
@@ -3530,6 +3554,11 @@ include the place a failure would show — the corridor behind the house, not on
 - **`go()` in `undNightCompile` relabelled the wait before a task as the task when she was already there**: a crew member waiting
   out the reset read as checking the scaffold from the bows on. The crew push a zero-length seg instead.
 - **A synchronous "play" in a check moves no doors**: the stalls doors open over frames (`doorsTick`), so nobody left. Step them too.
+- **People under a scenery root join the walk's collision grid.** Carol Morsani's desk crew hung under `CMH.root` (named
+  'carol morsani', traversed whole by `colliderMeshes`): a grid rebuilt while they sat (any earlier check in `checkAll` marks it
+  stale) put their bodies in it, and the ways to their chairs failed "through something solid" — only inside `checkAll`. Bodies get
+  `userData.noCollide`.
+
 
 ## From Beetlejuice's wings and sound (2026-12-21, `beetlejuice-wings`)
 
