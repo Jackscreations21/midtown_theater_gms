@@ -55,3 +55,18 @@ colour's luminance in the shader). Total committed: 0.5 MB.
 
 Everything else in the kit — every street light, signal, sign, bench, tree, palm, boat, bridge, the foliage atlas (painted on
 a canvas at load), the street-name atlas, the water's ripples — is made in code (the project's own).
+
+### Streets and landscape, round two: the leaves
+
+The trees' and shrubs' leaves are photographs from two Poly Haven models (CC0 1.0, https://polyhaven.com/license), downloaded
+2026-12-22 as their 1K leaf colour and alpha maps only (no meshes). `tools/city-foliage-atlas.py` composes them, with leaves
+and fronds it paints itself, into `streets/foliage-color.jpg` (0.7 MB) and `streets/foliage-alpha.png` (0.35 MB); the
+downloads themselves are not committed.
+
+| Used | Poly Haven asset | Author | Downloaded |
+|---|---|---|---|
+| the leaf sprays (`spray` cell) | [Tree Small 02](https://polyhaven.com/a/tree_small_02) leaves_diff + leaves_alpha | Rico Cilliers | 2.6 MB |
+| the single leaves every broadleaf, oak, mangrove and shrub cluster is built from | [Island Tree 02](https://polyhaven.com/a/island_tree_02) leaves_diff + leaves_alpha | Rob Tuytel, Rico Cilliers | 1.7 MB |
+
+Also downloaded and not used (not committed): Poly Haven `palm_tree_bark` and `bark_platanus` diffuse maps (2.9 MB, CC0).
+

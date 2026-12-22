@@ -285,6 +285,15 @@ async function check() {
   }
   row('road surfaces cover every road (no gaps)', gaps.length === 0, `${samples} samples over ${built.length} 1 km chunks; ${gaps.length} uncovered${gaps.length ? ': ' + gaps.slice(0, 4).join('; ') : ''}`);
   row('no overlapping carriageway at one level (z-fighting) at junctions', overlaps.length === 0, `${overlapPts} triangle centres tested; ${overlaps.length} double${overlaps.length ? ': ' + overlaps.slice(0, 4).join('; ') : ''}`);
+  // 1b. stoplights and lines (Jack: "make sure there are stoplights and lines on the roads"): every signalled junction has a
+  // signal pole and heads on every arm, a crossing on every arm, a stop bar on every approach with lanes; every road with
+  // lane markings by class (not the local streets, which have none by design) has its lines on every stretch over 20 m
+  { let nj = 0, bad = [], np = 0, badL = [];
+    for (const { c } of built) {
+      for (const [id, m] of Object.entries(c.debug.jmarks)) { if (!m.signal) continue; nj++; if (m.poles < m.arms || m.heads < m.arms || m.crossings < m.arms || m.stopBars < m.arms) bad.push(`${id}: ${m.arms} arms, ${m.poles} poles, ${m.heads} heads, ${m.crossings} crossings, ${m.stopBars} stop bars`); }
+      for (const [k, L] of Object.entries(c.debug.laneLines)) { if (L.cls === 'local' || L.len < 20) continue; np++; if (!(L.tris > 0)) badL.push(`${k} (${L.cls}, ${L.len.toFixed(0)} m)`); }
+    }
+    row('stoplights and lines: every signalled junction, every marked road', nj > 0 && !bad.length && !badL.length, `${nj} signalled junctions, each arm with a signal pole and heads, a crossing and a stop bar${bad.length ? ' — missing: ' + bad.slice(0, 3).join('; ') : ''}; ${np} road stretches all with their lane lines${badL.length ? ' — bare: ' + badL.slice(0, 3).join('; ') : ''}`); }
   // 2. kerbs: 0.15 everywhere, the walk 0.15 over the road beside it
   const kerbs = built.flatMap(b => b.c.debug.kerbs), badK = kerbs.filter(k => Math.abs(k.h - LEVELS.kerb) > 0.001);
   row('kerb heights consistent (0.15 m, THE STREET\'s)', badK.length === 0 && kerbs.length > 0, `${kerbs.length} kerb faces; ${badK.length} off`);

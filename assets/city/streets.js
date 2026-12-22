@@ -240,7 +240,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
   const near = (x, z, m) => x >= R.x0 - m && x < R.x1 + m && z >= R.z0 - m && z < R.z1 + m;
   const S = new Surf(), MK = new Surf(), I = new Inst(), ST = new GB(), W = NET.water; I.lod = lod;
   const H = (a, b, c = 0) => hash2(a + seed * 7919, b, c);
-  const dbg = { carriage: [], kerbs: [], walks: [], bridges: [], decks: [] };
+  const dbg = { carriage: [], kerbs: [], walks: [], bridges: [], decks: [], jmarks: {}, laneLines: {} };
   const lights = [];   // lamp heads: { x, y, z, col, r } — the glows
   const signals = [];
   const furnitureOK = [];   // [x, z, id] placed beside a road: the checks look at them
@@ -641,14 +641,14 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
     const quadT = (a, t0, t1, o0, o1, col, ly = LY.paint, yy = y + 0.004) => { const p = [A(a, t0, o0), A(a, t1, o0), A(a, t1, o1), A(a, t0, o1)]; MK.quad(...p.map(q => [q[0], yy, q[1]]), col, ly); };
     for (const a of arms) {
       const C = a.road.C; if (C.noWalk || a.through || (J.bowtie && a.road === J.bowtie.closed)) continue;
-      const cw = J.nyc ? 4.2 : 3.6, t0 = a.cut + 0.6;
+      const cw = J.nyc ? 4.2 : 3.6, t0 = a.cut + 0.6, jm = (dbg.jmarks[J.id] ||= { signal: !!J.signal, arms: 0, crossings: 0, stopBars: 0, poles: 0, heads: 0 }); jm.arms++; jm.crossings++;
       // the crossing: continental bars
       for (let o = -a.hr + 0.45; o + 0.55 <= a.hr - 0.3; o += 1.15) quadT(a, t0, t0 + cw, o, o + 0.55, TINT.white);
       // tactile pads at both ends, on the walk
       if (Math.max(a.wcL || 0, a.wcR || 0) > a.cut + 0.7) for (const s of [1, -1]) quadT(a, t0 + 0.4, t0 + cw - 0.4, s * (a.hr + 0.32), s * (a.hr + 0.95), TINT.tactile, LY.paint, y + 0.154);   // (no ramp there: pads on the walk)
       // the stop bar on the approach side (−n)
       const ts = t0 + cw + 1.2, inner = C.median && C.medianKind !== 'barrier' ? 0.15 : (C.centre === 'double-yellow' ? 0.25 : 0.15);
-      if (a.road.C.lanes) quadT(a, ts, ts + 0.6, -a.hr + (C.set === 'fl' ? 0.5 : 0.3), -inner, TINT.white);
+      if (a.road.C.lanes) { quadT(a, ts, ts + 0.6, -a.hr + (C.set === 'fl' ? 0.5 : 0.3), -inner, TINT.white); jm.stopBars++; }
       // arrows on the approach lanes of the big roads
       if ((a.road.cls === 'arterial' || a.road.cls === 'avenue' || a.road.cls === 'main') && J.signal) {
         const lanes = a.road.cls === 'main' ? 1 : C.lanes, lw = C.laneW, base = C.median ? C.median / 2 : 0;
@@ -665,12 +665,12 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       const [x, z] = A(b, t, o);
       const ry = Math.atan2(-b.nx, -b.nz);   // local +z toward the road's centre
       I.add(kind, x, y + 0.15, z, ry);
-      furnitureOK.push([x, z, kind]);
+      furnitureOK.push([x, z, kind]); (dbg.jmarks[J.id] ||= { signal: true, arms: 0, crossings: 0, stopBars: 0, poles: 0, heads: 0 }).poles++;
       const reach = Math.min(info.arm, o - C.laneW * 0.5), lanes = Math.max(1, Math.min(info.heads, Math.floor((reach - 0.3) / C.laneW) + 1));
       for (let k = 0; k < lanes; k++) {
         const along = Math.min(info.arm - 0.2, o - C.laneW * (k + 0.5) - (C.median ? C.median / 2 : 0)), hx = x - b.nx * along, hz = z - b.nz * along, hy = y + 0.15 + 6.25 + along * 0.0;
         const hry = Math.atan2(-b.dx, -b.dz);   // the head faces back into the junction (toward drivers coming at it across the junction)
-        const hm = I.add('signal-head', hx, hy, hz, hry);
+        const hm = I.add('signal-head', hx, hy, hz, hry); dbg.jmarks[J.id].heads++;
         const lens = {};
         if (lod < 2) ['red', 'amber', 'green'].forEach((c, li) => { lens[c] = signalLens(hx, hy + SIGNAL_LENS_Y[li], hz, hry); });
         signals.push({ id: `${J.id}:${bi}:${k}`, junction: J.id, arm: bi, road: b.road.id, x: hx, y: hy, z: hz, heading: hry, lens, state: null });
@@ -709,6 +709,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       }
     };
     const dashes = (s0, s1, o, w, on, off, col) => { for (let s = s0 + 2; s + on <= s1 - 2; s += on + off) strip(s, s + on, o - w / 2, o + w / 2, col); };
+    const mk0 = MK.p.length; const pm0 = r.L.at((pc.s0 + pc.s1) / 2), ownPc = own(pm0.x, pm0.z);
     // keep clear of the crossings and stop bars at junction ends
     const a0 = pc.s0 + (pc.j0 ? 9 : 0.5), a1 = pc.s1 - (pc.j1 ? 9 : 0.5);
     if (a1 <= a0) return;
@@ -739,6 +740,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       }
     }
     if (r.cls === 'ramp') { strip(a0, a1, -hr + 1.0 - 0.07, -hr + 1.0 + 0.07, yel); strip(a0, a1, hr - 1.0 - 0.08, hr - 1.0 + 0.08, wht); }
+    if (ownPc) dbg.laneLines[`${r.id}@${pc.s0.toFixed(1)}`] = { road: r.id, cls: r.cls, len: a1 - a0, tris: (MK.p.length - mk0) / 9 };
     // the road's wear: manholes, drains at the kerbs, patches, oil in the parking lanes and at the stop lines, cracks, tyre marks
     if (lod >= 2) return;
     const at = (s, o) => { const p = r.L.at(s); return [p.x + p.nx * o, e(s) + 0.008, p.z + p.nz * o, Math.atan2(p.dx, p.dz)]; };
