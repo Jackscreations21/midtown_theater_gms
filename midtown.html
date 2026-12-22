@@ -11,6 +11,16 @@
   crossing into the Van Wezel (on foot, or a view marked ↗) reloads it with THE UNDERSTUDY (next) behind a "Walking over…" card,
   and back. The other side's show is a clock only (THE HOUSES' TIMETABLE). ?production=understudy | hamilton-h1 | hamilton |
   none is a fixed page (the portal off): what follows describes each as it was.
+  THE OPENING NIGHTS (2026-12-21; banner THE OPENING NIGHTS beside THE HOUSES' TIMETABLE, the table OPENINGS): The Understudy
+  opens Mon 21 Dec 2026 (its 19:30), Hamilton Fri 1 Jan 2027 (its 20:00), The Heist not announced (null: dark until a date is
+  set); before its opening a house is DARK — no performance, nobody of its day in, no audience, the ghost light, nothing starting
+  by itself — its Skip to rows "Dark tonight · Opens …" and "Preview a show night" (that house open for this tab's session); on
+  the opening day the evening only, then every day as the timetable. Manual Play still runs a dark house's show. ?openings=0:
+  the dates off (every house every day); fixed ?production= pages have them off too (?openings=1 on). MIDTOWN.houses.opening.
+  THE DOORS AT THE HALF (2026-12-21; DOORS_OPEN = 30, beside it): every house's public doors open 30 minutes before its curtain;
+  before that its early audience lines up outside — the Van Wezel's at its own doors (from 45 before), house 1's and Theatre 2's
+  on Broadway along the Midtown front (THE QUEUE in THE MIDTOWN AUDIENCES: two files, arriving from an hour before, filing in
+  from the half, one every 1.4 s).
   HOUSE 1'S EVENING (2026-12-21; banner HOUSE 1'S EVENING, MIDTOWN.house1): on 'hamilton-h1' Hamilton runs on the game's
   clock — curtain 20:00, and 14:30 on Saturday and Sunday; the house open 30 min before; held at places for his GO when he is in
   house 1 at the curtain, else where the clock says; a timed 15-minute interval; dark with the ghost light after — and is heard
@@ -6678,6 +6688,7 @@ function undTick(dt) {
 }
 // ---- what the panel and the HUD say ('' : nothing of this section's to say)
 function undNow() {
+  if (VW_NATIVE && UDAY.dark && !undShowRunning()) return `The Van Wezel is dark: ${PRODUCTION.name} ${opWords('vw', 'long')} — Play still runs it for you (no audience)`;   // THE OPENING NIGHTS
   const d = UND.d; if (!d || !SHW.on || !SHW.d) return '';
   if (undInInt()) {
     const nx = SHW.d.tracks[SHW.ti + 1];
@@ -25436,7 +25447,8 @@ function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
     if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.dayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { for (const r of UDLX.touched) lxSet(r.unit, { level: 0 }, 0); UDLX.touched = new Set(); UDLX.key = ''; lxFlush(); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.dayWrapped = true; }   // (the rig's own check finds the day's channel check's lamp up: it goes out first)
-    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: undDayCheck, schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get perfs() { return undDayPerfs(); }, get crowd() { return vwAud ? vwAud.cast ?? null : null; }, map: (m, dow) => undDayMap(typeof m === 'string' ? undClockMin(m) : m, dow ?? UDAY.dow), home: id => { const c = UDAY.people.find(q => q.p.id === id); return c ? undBetweenHome(c) : null; }, poseAt: (id, d) => { const c = UDAY.people.find(q => q.p.id === id); if (!c) return null; const o = undPersonPose(c, d); return { x: +o.x.toFixed(3), y: +o.y.toFixed(3), z: +o.z.toFixed(3), visible: o.visible, speed: +o.speed.toFixed(2), where: o.seg && o.seg.task ? o.seg.task.where : null, what: o.seg && o.seg.task ? o.seg.task.what : null }; }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get moves() { return (USC.moves || []).map(x => ({ id: x.m.id, t0: x.t0, t1: x.t1, fly: x.fly, who: x.who })); }, get plan() { const P = USC.planAM; return P ? [...P.jobs].map(([c, L]) => [c.p.id, L.map(j => [j.x.m.id, j.x.t0, j.x.t1])]) : null; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; }, loadIn: { get plan() { const P = undLoadInPlan(); return P ? P.E.map(e => ({ id: e.id, leaves: +e.dep.toFixed(1), home: e.at, rate: +e.rate.toFixed(2), hands: [...P.jobs].filter(([, L]) => L.some(j => j.e === e)).map(([c]) => c.p.id) })) : null; }, at: (tau, back = false) => { const n = undLoadInAt(tau, back, 0); return n ? { pieces: Object.fromEntries(n.PL.E.map(e => [e.id, uscAt(e.x, Math.max(e.x.t0, n.pieces[e.id])).map(v => +v.toFixed(2))])), T: n.pieces, hands: Object.fromEntries([...n.hands].map(([c, o]) => [c.p.id, o ? o.at.map(v => +v.toFixed(2)) : null])) } : null; }, check: undLoadInCheck, get now() { return USC.liNow ? { pieces: USC.liNow.pieces, skip: !!USC.liSkip } : { skip: !!USC.liSkip }; }, get api() { return USC.api && USC.api.loadIn ? USC.api.loadIn() : null; } } }; }
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: () => opCheck('vw', undDayCheck),
+ schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get perfs() { return undDayPerfs(); }, get crowd() { return vwAud ? vwAud.cast ?? null : null; }, map: (m, dow) => undDayMap(typeof m === 'string' ? undClockMin(m) : m, dow ?? UDAY.dow), home: id => { const c = UDAY.people.find(q => q.p.id === id); return c ? undBetweenHome(c) : null; }, poseAt: (id, d) => { const c = UDAY.people.find(q => q.p.id === id); if (!c) return null; const o = undPersonPose(c, d); return { x: +o.x.toFixed(3), y: +o.y.toFixed(3), z: +o.z.toFixed(3), visible: o.visible, speed: +o.speed.toFixed(2), where: o.seg && o.seg.task ? o.seg.task.where : null, what: o.seg && o.seg.task ? o.seg.task.what : null }; }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get moves() { return (USC.moves || []).map(x => ({ id: x.m.id, t0: x.t0, t1: x.t1, fly: x.fly, who: x.who })); }, get plan() { const P = USC.planAM; return P ? [...P.jobs].map(([c, L]) => [c.p.id, L.map(j => [j.x.m.id, j.x.t0, j.x.t1])]) : null; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; }, loadIn: { get plan() { const P = undLoadInPlan(); return P ? P.E.map(e => ({ id: e.id, leaves: +e.dep.toFixed(1), home: e.at, rate: +e.rate.toFixed(2), hands: [...P.jobs].filter(([, L]) => L.some(j => j.e === e)).map(([c]) => c.p.id) })) : null; }, at: (tau, back = false) => { const n = undLoadInAt(tau, back, 0); return n ? { pieces: Object.fromEntries(n.PL.E.map(e => [e.id, uscAt(e.x, Math.max(e.x.t0, n.pieces[e.id])).map(v => +v.toFixed(2))])), T: n.pieces, hands: Object.fromEntries([...n.hands].map(([c, o]) => [c.p.id, o ? o.at.map(v => +v.toFixed(2)) : null])) } : null; }, check: undLoadInCheck, get now() { return USC.liNow ? { pieces: USC.liNow.pieces, skip: !!USC.liSkip } : { skip: !!USC.liSkip }; }, get api() { return USC.api && USC.api.loadIn ? USC.api.loadIn() : null; } } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
   undPerfApply();                                                  // THE WEEKEND MATINEE: each person's day the one for the performance the clocks are on (a string compare, unless it changed)
@@ -25448,7 +25460,7 @@ function undDayTick(dt) {
       const S = undSchedPick(UDAY.schedFile, urcReal()); if (S && S.p.id !== UDAY.schedSync && S.curtain - urcReal() > 0) { UDAY.sched = S; undPerfApply(); UDAY.phase = 'before'; UDAY.ghostWant = undefined; ACT.dirty = true; undShowHome(); undSchedTick(); } } }   // (THE WEEKEND MATINEE: a second show that date — the day's people compiled from inside and its clock set the same frame, not a frame at the last one's places)
   else if (UDAY.mode === 'schedule') undSchedTick();
   else if (!rc && !undShowRunning() && UDAY.rate > 0) UDAY.mb = Math.max(0, UDAY.mb - dt * UDAY.rate / 60);
-  if (undShowRunning() && UDAY.mb > 0) UDAY.mb = 0;                 // the show is on: everyone is where the show needs them
+  if (undShowRunning() && UDAY.mb > 0 && !UDAY.dark) UDAY.mb = 0;   // the show is on: everyone is where the show needs them (THE OPENING NIGHTS: not on a dark day — his own Play)
   undDayEvents(dt);                                                // the day's own events: the rig's checks, the sound check, the house opening, the curtain
   const inside = !vwBack || vwBack.shown || (undDoor && camera.position.z > 25);
   if (UDAY.group.visible !== inside) { UDAY.group.visible = inside; UDAY.last = NaN; }
@@ -25685,7 +25697,7 @@ function undDayMap(gn, dow) {
   const list = undPerfListNow(dow), endM = undShowEndM(); let pi = 0;
   while (pi < list.length - 1 && gn >= undHandoff(list, pi)) pi++;
   const C = list[pi], o = { pi, C, n: list.length, phase: 'dark', mb: null, am: null };
-  if (gn < C) { o.mb = Math.min(pi > 0 ? 1440 : UND_DAY.max, C - gn); o.phase = C - gn > 180 ? (pi > 0 ? 'between' : 'dark') : C - gn > 30 ? 'crew' : 'house'; }
+  if (gn < C) { o.mb = Math.min(pi > 0 ? 1440 : UND_DAY.max, C - gn); o.phase = C - gn > 180 ? (pi > 0 ? 'between' : 'dark') : C - gn > DOORS_OPEN ? 'crew' : 'house'; }
   else if (gn < C + endM) o.phase = 'show';
   else { o.am = Math.min(UND_NIGHT.end, gn - C - endM); o.phase = gn - C - endM < UND_NIGHT.end ? 'after' : 'dark'; }
   return o;
@@ -25754,10 +25766,13 @@ function undDayNowMin() {                                           // the time 
 }
 // THE REAL CLOCK: a jump is a skip — the offset is whatever lands the game's clock on m (minutes of the day; 1440 and on: the next
 // day's, the evening's pattern again); undDayJumpAt does the landing
-function undDayJump(m) { if (!Number.isFinite(+m)) return null; if (!URC.landing) UDAY.dow = undDowAt(+m); const r = undDayJumpAt(urcMod(+m)); if (r) urcMark(+m); return r; }   // (THE WEEKEND MATINEE: the day it lands on — a landing has set it from the game's own clock)
+// THE OPENING NIGHTS: minute m of the real day's clock (1440 and on: tomorrow's, as the skip offset counts) before the Van Wezel's opening?
+function undDarkAt(m) { const r = urcReal(); return !!opDark('vw', r + (m - urcMin(r)) * 60000); }
+function undDayJump(m) { if (!Number.isFinite(+m)) return null; if (!URC.landing) { UDAY.dow = undDowAt(+m); UDAY.dark = undDarkAt(+m); } const r = undDayJumpAt(urcMod(+m)); if (r) urcMark(+m); return r; }   // (THE WEEKEND MATINEE: the day it lands on — a landing has set it from the game's own clock)
 function undDayJumpAt(m) {
   if (!VW_NATIVE || !UDAY.built) return null;
   if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; }
+  if (UDAY.dark) { if (SHW.on) showStop(false); undPerfSet(0); if (vwAud) vwAudClear(); undDaySet(UND_DAY.max); return undDayState(); }   // THE OPENING NIGHTS: a dark day — the building as before anyone's call, all day
   undPerfSet(undDayMap(m, UDAY.dow ?? new Date(urcReal()).getDay()).pi);   // THE WEEKEND MATINEE: the performance this minute belongs to
   const c = undDayCurtainMin(), mb = c - m, L = undDayShowLen();
   if (mb > 0 || !L) { if (SHW.on) showStop(false); if (undSecond() && mb > UND_RESET.to) { USC.dirty = true; USC.quick = null; } undDaySet(Math.min(undMbMax(), Math.max(0, mb))); return undDayState(); }   // (before the crew: the building as at their call, the stage as last left) (THE WEEKEND MATINEE: between the shows, before the reset is done, the stage as the matinee's bows left it)
@@ -25788,7 +25803,7 @@ function undDayMomentsAt(c, kind = 'one') {
   const lights = Number.isFinite(UDAY.houseOn) ? c + (UDAY.houseOn - 3 - UND_LIGHTS.skipLead) / 60 : c - 178.8;   // (2026-12-21: a few seconds before he reaches the board — houseOn is his arrival + 3 s at the faders; at his walk's start the Skip left 20 s of a dark hall)
   const pre = kind === 'one' || kind === 'mat' ? [['Crew call', c - 180], ['House lights on', lights], ['Stage reset', c - UND_RESET.from], ['Lighting check', c - UND_DAYLX.checks[0].from + 0.3], ['Cast arrive', c - 90], ['Sound check', c - UND_DAYSND.band[0] + 0.2]]
     : [['Stage reset', c - UND_RESET.from], ['Dimmer check', c - UND_DAYLX.checks[2].from + 0.3]];   // (a later show of the day: they are in; the stage reset between the shows, the short check)
-  const out = [...pre, ['Half-hour / house opens', c - 30], ['Places', c - 5],
+  const out = [...pre, ['Half-hour / house opens', c - DOORS_OPEN], ['Places', c - 5],
     ['Curtain up', e(0.5)], ['Intermission', e(10 + L.a1 + 20)], ['Act Two', e(10 + L.a1 + L.int + 11)], ['Bows', e(undDayItemE('und-spoken-act2-scene6', 23.5))],
     ...(U.enc ? [['Encore', e(undDayItemE('und-spoken-act2-scene6', U.len + U.wiz + 1.5))]] : []), ...(U.on ? [['Going home', e(undDayItemE('und-spoken-act2-scene6', U.len + U.home + 0.5))]] : []),   // (THE CLOSING SONGS)
     ['Audience out', e(L.end) + 1]];
@@ -25830,8 +25845,9 @@ function undDayJumpShow() {
 // moment the clocks are at now (ticked off the frame, every half second).
 const USK = { el: null, btn: null, menu: null, open: false, acc: 0, label: '', picked: null };
 function uskList() {                                                 // [{ g: group, name, m: minutes of the day, sub?: 'a1' | 'a2' }]
-  const K = undDayMomentKinds(); if (K.length < 2) return uskListAt(K[0].C, 'one', '');
-  return K.flatMap(k => uskListAt(k.C, k.kind, k.pre));               // (THE WEEKEND MATINEE: both shows' moments, "Between shows" between them)
+  if (opDark('vw')) return opSkipRows('vw');                          // THE OPENING NIGHTS: a dark house — its line and "Preview a show night"
+  const K = undDayMomentKinds(); if (K.length < 2) return uskListAt(K[0].C, 'one', '').concat(opSkipRows('vw'));
+  return K.flatMap(k => uskListAt(k.C, k.kind, k.pre)).concat(opSkipRows('vw'));   // (THE WEEKEND MATINEE: both shows' moments, "Between shows" between them) (a preview: the way back)
 }
 function uskListAt(c, kind, pre) {
   const M = new Map(undDayMomentsAt(c, kind)), L = undDayShowLen(), at = (id, s) => c + undDayItemE(id, s) / 60, out = [];
@@ -25857,6 +25873,8 @@ function uskListAt(c, kind, pre) {
   return out;
 }
 function uskGo(e) {
+  if (e.act) { e.act(); USK.picked = null; USK.acc = 1; requestRender(); uskLabel(); return true; }   // THE OPENING NIGHTS: the preview in or out
+  if (e.note || !Number.isFinite(e.m)) return false;
   if (!VW_NATIVE) { wclkSkip(e.m); USK.picked = { name: e.name, m: e.m }; USK.acc = 1; uskLabel(); return true; }   // (THE WORLD CLOCK: no Understudy here)
   if (!UDAY.built) return false;
   if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; }   // (as the Day panel's own controls: a jump leaves the schedule)
@@ -25884,8 +25902,9 @@ function uskBuild() {                                                // the menu
       const sb = subBox; t.addEventListener('click', ev => { ev.stopPropagation(); sb.hidden = !sb.hidden; t.setAttribute('aria-expanded', String(!sb.hidden)); t.textContent = t.textContent.replace(/[▸▾]$/, sb.hidden ? '▸' : '▾'); });
       m.append(t, subBox);
     } else if (!e.sub) sub = '';
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'usk-i' + (e.sub ? ' usk-s' : ''); b.setAttribute('role', 'menuitem'); b.dataset.name = e.name;
-    b.innerHTML = '<span></span><span class="usk-c"></span>'; b.firstChild.textContent = e.name; b.lastChild.textContent = undDayClock(e.m);
+    if (e.note) { const n = document.createElement('div'); n.className = 'usk-n'; n.setAttribute('role', 'presentation'); n.textContent = e.name; m.append(n); continue; }   // THE OPENING NIGHTS: "Dark tonight · Opens Tue 22 Dec"
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'usk-i' + (e.sub ? ' usk-s' : '') + (e.act ? ' usk-p' : ''); b.setAttribute('role', 'menuitem'); b.dataset.name = e.name; if (e.act) b.dataset.act = '1';
+    b.innerHTML = '<span></span><span class="usk-c"></span>'; b.firstChild.textContent = e.name; b.lastChild.textContent = Number.isFinite(e.m) ? undDayClock(e.m) : '';
     b.addEventListener('click', () => { uskGo(e); uskOpen(false); USK.btn.focus(); });
     (e.sub ? subBox : m).append(b);
   }
@@ -25933,7 +25952,7 @@ function uskAudButton(cls) { const b = document.createElement('button'); b.type 
 // lighting box"). The day runs to places and HOLDS there (UDAY.mb 0, the preshow up, the company at places) until the show is
 // started from the Show panel's Play or the prompt desk's GO; from then the day is timed off the show's own clock, as before.
 // Act Two after the interval still goes by itself unless the prompt desk is engaged (unchanged). day.autoStart(true): the old way.
-function undHolding() { return !!(VW_NATIVE && UDAY.built && UDAY.phase === 'before' && UDAY.mb <= 1e-6 && SHW.d && !undShowRunning() && !UDAY.autoStart); }
+function undHolding() { return !!(VW_NATIVE && UDAY.built && !UDAY.dark && UDAY.phase === 'before' && UDAY.mb <= 1e-6 && SHW.d && !undShowRunning() && !UDAY.autoStart); }
 if (VW_NATIVE) document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') UDAY.sawPre = null; });   // (he left: a held curtain lands where the schedule would be on his return)
 {
   const st = document.createElement('style');
@@ -25941,6 +25960,7 @@ if (VW_NATIVE) document.addEventListener('visibilitychange', () => { if (documen
     + ' #usk-menu { position: absolute; top: calc(100% + 4px); left: 0; width: 290px; max-width: calc(100vw - 24px); max-height: 560px; overflow: auto; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 4px; display: grid; }'
     + ' #usk-menu[hidden] { display: none; } #usk-menu [role="group"]:not([hidden]) { display: grid; } .usk-h { font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 8px 8px 3px; }'
     + ' .usk-i { display: flex; justify-content: space-between; gap: 10px; text-align: left; border: 0; border-radius: 4px; padding: 5px 8px; font-size: 12px; } .usk-i:hover, .usk-i:focus { background: #2a2630; outline: none; } .usk-i:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }'
+    + ' .usk-n { font-size: 12px; color: #f2d27a; padding: 3px 8px 5px; } .usk-p { color: var(--accent); }'
     + ' .usk-s { padding-left: 22px; color: #cfc9d4; } .usk-t { color: var(--accent); } #usk-note { margin-top: 4px; font: 11px var(--mono); color: #f2d27a; background: rgba(13,12,15,.85); padding: 4px 8px; border-radius: 4px; max-width: 290px; } #usk-note[hidden] { display: none; } .usk-f { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; display: grid; } .usk-aud[aria-pressed="false"] { color: #f2d27a; } .usk-c { font: 11px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }';
   document.head.append(st);
   const el = USK.el = document.createElement('div'); el.id = 'usk';
@@ -26041,6 +26061,7 @@ function urcCanLand() {
 // land the whole day at minute g of the day (everything a skip does: the show seeked and playing, or stopped; the house; the night)
 function urcLand(g, first) {
   const gn = urcMod(g);
+  UDAY.dark = undDarkAt(g);                                          // THE OPENING NIGHTS: the day it lands on dark or a show day
   if (UDAY.mode !== 'schedule') { UDAY.dow = undDowAt(g); undPerfSet(undDayMap(gn, UDAY.dow).pi); }   // THE WEEKEND MATINEE: the game day's weekday, the performance its minute belongs to
   const c = undDayCurtainMin();
   URC.landing++;
@@ -26093,6 +26114,9 @@ function urcTick(dt) {
   const showNow = !after && (undShowRunning() || undHolding()) ? undDayNowMin() : NaN, track = d => { if (Number.isFinite(URC.prevShow)) WCLK.off += (d - URC.prevShow) - (rm - URC.prevRm); URC.prevShow = d; URC.prevRm = rm; };
   if (!Number.isFinite(showNow)) URC.prevShow = NaN;
   if (!after && undShowRunning()) { WCLK.holdOff = null; track(showNow); urcSave(); return false; }
+  { const g = rm + WCLK.off, dk = undDarkAt(g);                       // THE OPENING NIGHTS: into or out of a dark day (a preview, a skip over midnight) lands; a dark day stays before anyone's call
+    if (dk !== !!UDAY.dark || (dk && (after || UDAY.mb !== UND_DAY.max))) { WCLK.holdOff = null; urcLand(g); urcSave(); return true; }
+    if (dk) { urcSave(); return true; } }
   if (!after && undHolding()) {                                      // at places, waiting for his GO: the game's clock stands at the curtain
     if (WCLK.holdOff === null) WCLK.holdOff = WCLK.off;
     if (gap > URC.stall) { WCLK.off = WCLK.holdOff; WCLK.holdOff = null; URC.prevShow = NaN; urcSave(true); urcLand(rm + WCLK.off); return true; }   // he was away (no frames): the evening as it would be
@@ -26103,6 +26127,7 @@ function urcTick(dt) {
   if (UDAY.rate !== 1) { WCLK.off += dt * (UDAY.rate - 1) / 60; if (WCLK.why !== 'skip') WCLK.why = 'speed'; }   // a faster (or paused) day: the time gained is part of the offset
   const g = rm + WCLK.off, gn = urcMod(g), c = undDayCurtainMin(), n0 = urcNight0();
   if (after) {
+
     if (gn < c) { urcLand(g); urcSave(); return true; }             // the game's clock past its own midnight: the next morning (the dark building)
     if (undBetween() && gn >= n0 + UND_NIGHT.end) { urcLand(g); urcSave(); return true; }   // (THE WEEKEND MATINEE: the hand-off — the evening's day from here, between the shows)
     UDAY.am = THREE.MathUtils.clamp(gn - n0, 0, UND_NIGHT.end);
@@ -26174,17 +26199,17 @@ function wclkList() {
 }
 WCLK.events.push(() => {                                             // THEATRE 2'S EVENING: today's performances (by the game's own date)
   if (!T2S.ok) return [];
-  const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), L = d ? d.len / 60 : T2_LEN_FALLBACK / 60, g = urcGame(), dow = new Date(urcReal() + (g - urcMin(urcReal())) * 60000).getDay(), perfs = t2Perfs(dow), out = [];
+  const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), L = d ? d.len / 60 : T2_LEN_FALLBACK / 60, g = urcGame(), ms = urcReal() + (g - urcMin(urcReal())) * 60000, dow = new Date(ms).getDay(), perfs = t2Perfs(dow, ms), out = [];
   for (const C of perfs) {
     const grp = `Theatre 2 · ${THEATRE2.name}${perfs.length > 1 ? ' · ' + urcClock(C) : ''}`;
     out.push({ g: grp, name: 'House opens', m: C - T2_DAY.open }, { g: grp, name: 'Curtain up', m: C }, { g: grp, name: 'Show ends', m: C + L }, { g: grp, name: 'House lights out', m: C + L + T2_DAY.after });
   }
-  return out;
+  return out.concat(opSkipRows('t2', `Theatre 2 · ${THEATRE2.name}`));   // (THE OPENING NIGHTS: a dark house's line and its preview)
 });
 const CLOCK_API = {
   get now() { return urcClock(urcGame()); }, get game() { return +urcGame().toFixed(3); }, get offset() { return +WCLK.off.toFixed(3); },
   get state() { return urcState(); }, skip: wclkSkip, backToReal: () => { const r = urcBack(); urcUI(true); return r; }, realNow: wclkRealNow,
-  list: () => (VW_NATIVE ? uskList().concat(wclkList()) : wclkList()).map(e => ({ group: e.g, name: e.name, at: undDayClock(e.m) })), get raw() { return WCLK; }
+  list: () => (VW_NATIVE ? uskList().concat(wclkList()) : wclkList()).map(e => ({ group: e.g, name: e.name, at: Number.isFinite(e.m) ? undDayClock(e.m) : null })), get raw() { return WCLK; }
 };
 {
   const st = document.createElement('style');
@@ -26284,7 +26309,7 @@ const UND_DAYLX = { work: 0.42, preshow: 35, checks: [
   { from: 90, to: 84, kind: 'dimmer', step: 0.9, level: 0.7, who: 'lx-board' }] };        // "Dimmer check with the board operator"
 const UND_DAYSND = { line: [155, 151], band: [60, 54], bandFile: 'und-03', bandFrom: 8, gain: 0.16, noise: 0.05, speakers: 6 };
 const UND_PLAYS_DAY = Object.assign({}, typeof UND_PLAYS !== 'undefined' ? UND_PLAYS : {}, { dot: 'guitar', tiny: 'clap' });   // (the drummer's move wants a throne: none in the day, so she keeps time with her sticks)
-const UND_HOUSE_DAY = { lineUp: 45, ushers: 40, street: 30, shut: 3 };
+const UND_HOUSE_DAY = { lineUp: 45, ushers: 40, get street() { return DOORS_OPEN; }, shut: 3 };   // (minutes before the curtain: the line-up starts; the ushers open the stalls doors; the street doors — THE DOORS AT THE HALF, DOORS_OPEN; shut)
 const UND_NIGHT = { end: 36, stop: 12, work: 14, ghost: 30, up: 0.4, reset: [13, 28], shut: 22 };   // minutes after: the end of the night's clock, the board closes the show, the working light, the ghost light (about), the house up over; the reset (the interval's changeover run backwards: Act Two's stage back to Act One's for tomorrow)
 const UDSC = { band: false, el: null, ctx: null, noise: null, ng: null, on: '', want: 0 };
 const UDLX = { touched: new Set(), key: '' };
@@ -33424,11 +33449,12 @@ function sideT12(m) { const mm = Math.round(urcMod(m)) % 1440; let h = Math.floo
 // where house h's show is now, in words (MIDTOWN.houses.at): "The Understudy · Act One, 'More Fog', 12 minutes in" / "… · house opens at 7:00 pm"
 function sideLineOf(h, t) {
   const a = hsAt(h, t); if (!a || !a.show) return '';
+  if (a.dark) return `${a.show} · ${a.opens ? 'Dark tonight — ' + opWords(h, 'long') : opWords(h, 'short')}${h === 't2' ? ' (Theatre 2)' : h === 'h1' ? ' (house 1)' : ''}`;   // THE OPENING NIGHTS
   const H = HOUSES[h], open = H.calls.open || 30, q = s => `‘${s}’`;
   const nextOpen = () => {
-    const ms = hsMs(t), dow = new Date(ms).getDay(), W = hsWindows(h, dow).filter(w => w.C - open > a.gm);
+    const ms = hsMs(t), dow = new Date(ms).getDay(), W = hsWindows(h, dow, ms).filter(w => w.C - open > a.gm);
     if (W.length) return `house opens at ${sideT12(W[0].C - open)}`;
-    const W2 = hsWindows(h, (dow + 1) % 7); return W2.length ? `house opens at ${sideT12(W2[0].C - open)} tomorrow` : 'dark';
+    const W2 = hsWindows(h, (dow + 1) % 7, ms + 864e5); return W2.length ? `house opens at ${sideT12(W2[0].C - open)} tomorrow` : 'dark';
   };
   let s;
   if (a.phase === 'show') {
@@ -33615,7 +33641,7 @@ function sideOfferFor(item) {
     o.querySelector('.so-go').addEventListener('click', ev => { ev.stopPropagation(); const d = o.dataset; o.hidden = true; sideGo(d.to, d.view, 'skip'); });
     o.querySelector('.so-no').addEventListener('click', ev => { ev.stopPropagation(); o.hidden = true; }); }
   const o = SIDES.offer; o.dataset.to = s; o.dataset.view = SIDES.home[h]; o.dataset.t = '0';
-  o.firstChild.textContent = `Skipped. ${H.show} is in ${H.name === 'house 1' ? 'house 1, on the Midtown side' : H.name === 'Theatre 2' ? 'Theatre 2, on the Midtown side' : 'the Van Wezel'} — not loaded here.`;
+  o.firstChild.textContent = `${item.dataset.act ? (OPN.preview[h] ? 'A show night previewed.' : 'Back to the dark house.') : 'Skipped.'} ${H.show} is in ${H.name === 'house 1' ? 'house 1, on the Midtown side' : H.name === 'Theatre 2' ? 'Theatre 2, on the Midtown side' : 'the Van Wezel'} — not loaded here.`;
   o.querySelector('.so-go').textContent = `Walk over ↗`; o.querySelector('.so-go').title = 'walks you over (a short load)'; o.hidden = false; SIDES.offerT = 0;
 }
 // ---- EACH FRAME
@@ -33738,7 +33764,7 @@ const CHECK_ALL = [
   ['show', 'both', M => M.show.check()], ['lx', 'both', M => M.lx.check()], ['actors', 'both', M => M.actors.check()], ['walls', 'both', M => M.walls.check()],
   ['show.evenCheck', 'vw', M => M.show.evenCheck()], ['vanWezel', 'both', M => M.vanWezel.check()], ['vanWezel.production', 'vw', M => M.vanWezel.production.check()],
   ['vanWezel.day', 'vw', M => M.vanWezel.day.check()], ['vanWezel.scenery', 'vw', M => M.vanWezel.scenery.check()],
-  ['theatre2', 'both', M => M.theatre2.check()], ['theatre2.show', 'both', M => M.theatre2.show.check()], ['theatre2.audience', 'both', M => M.theatre2.audience.check()],
+  ['theatre2', 'both', M => M.theatre2.check()], ['theatre2.show', 'both', M => M.theatre2.show.check()], ['theatre2.audience', 'both', M => M.theatre2.audience.check()], ['theatre2.crew', 'both', M => M.theatre2.crew.check()],
   ['house1', 'midtown', M => M.house1.check()], ['house1.day', 'midtown', M => M.house1.day.check()], ['house1.audience', 'midtown', M => M.house1.audience.check()],
   ['building', 'both', M => M.building.check()], ['sound', 'both', M => M.sound.check()], ['houses', 'both', M => M.houses.check()], ['portal', 'both', M => M.portal.check()],
   ['carolMorsani.backstage', 'both', M => M.carolMorsani.backstage.check()],   // (the Van Wezel side's: on the Midtown page it says it is not built there)
@@ -33818,14 +33844,83 @@ async function checkAll(opts = {}) {
 // <houses-timing> generated by tools/houses-timing.py from the two productions' show files — do not edit by hand
 const HOUSES_TIMING = {"h1":{"source":"assets/archive/hamilton/hamilton-show.json","lead":10,"tail":10,"interval":900,"hold":"2-01","announce":{"seconds":30.04,"gap":5.0},"exit":{"track":"2-23","at":234.2,"seconds":112.95},"music":8533.0,"tracks":[{"id":"1-01","act":1,"len":236.0,"start":10.0,"pre":10,"post":0,"title":"Alexander Hamilton"},{"id":"1-02","act":1,"len":156.0,"start":246.0,"pre":0,"post":0,"title":"Aaron Burr, Sir"},{"id":"1-03","act":1,"len":333.0,"start":402.0,"pre":0,"post":0,"title":"My Shot"},{"id":"1-04","act":1,"len":91.0,"start":735.0,"pre":0,"post":0,"title":"The Story of Tonight"},{"id":"1-05","act":1,"len":186.0,"start":826.0,"pre":0,"post":0,"title":"The Schuyler Sisters"},{"id":"1-06","act":1,"len":112.0,"start":1012.0,"pre":0,"post":0,"title":"Farmer Refuted"},{"id":"1-07","act":1,"len":208.0,"start":1124.0,"pre":0,"post":0,"title":"You'll Be Back"},{"id":"1-08","act":1,"len":321.0,"start":1332.0,"pre":0,"post":0,"title":"Right Hand Man"},{"id":"1-09","act":1,"len":69.0,"start":1653.0,"pre":0,"post":0,"title":"A Winter's Ball"},{"id":"1-10","act":1,"len":249.0,"start":1722.0,"pre":0,"post":0,"title":"Helpless"},{"id":"1-11","act":1,"len":329.0,"start":1971.0,"pre":0,"post":0,"title":"Satisfied"},{"id":"1-12","act":1,"len":115.0,"start":2300.0,"pre":0,"post":0,"title":"The Story of Tonight (Reprise)"},{"id":"1-13","act":1,"len":193.0,"start":2415.0,"pre":0,"post":0,"title":"Wait for It"},{"id":"1-14","act":1,"len":159.0,"start":2608.0,"pre":0,"post":0,"title":"Stay Alive"},{"id":"1-15","act":1,"len":106.0,"start":2767.0,"pre":0,"post":0,"title":"Ten Duel Commandments"},{"id":"1-16","act":1,"len":83.0,"start":2873.0,"pre":0,"post":0,"title":"Meet Me Inside"},{"id":"1-17","act":1,"len":178.0,"start":2956.0,"pre":0,"post":0,"title":"That Would Be Enough"},{"id":"1-18","act":1,"len":127.0,"start":3134.0,"pre":0,"post":0,"title":"Guns and Ships"},{"id":"1-19","act":1,"len":97.0,"start":3261.0,"pre":0,"post":0,"title":"History Has Its Eyes on You"},{"id":"1-20","act":1,"len":242.0,"start":3358.0,"pre":0,"post":0,"title":"Yorktown (The World Turned Upside Down)"},{"id":"1-21","act":1,"len":99.0,"start":3600.0,"pre":0,"post":0,"title":"What Comes Next?"},{"id":"1-22","act":1,"len":184.0,"start":3699.0,"pre":0,"post":0,"title":"Dear Theodosia"},{"id":"1-23","act":1,"len":385.0,"start":3883.0,"pre":0,"post":10,"title":"Non-Stop"},{"id":"2-01","act":2,"len":236.0,"start":4288.0,"pre":10,"post":0,"title":"What'd I Miss"},{"id":"2-02","act":2,"len":215.0,"start":4524.0,"pre":0,"post":0,"title":"Cabinet Battle #1"},{"id":"2-03","act":2,"len":286.0,"start":4739.0,"pre":0,"post":0,"title":"Take a Break"},{"id":"2-04","act":2,"len":242.0,"start":5025.0,"pre":0,"post":0,"title":"Say No to This"},{"id":"2-05","act":2,"len":318.0,"start":5267.0,"pre":0,"post":0,"title":"The Room Where It Happens"},{"id":"2-06","act":2,"len":63.0,"start":5585.0,"pre":0,"post":0,"title":"Schuyler Defeated"},{"id":"2-07","act":2,"len":142.0,"start":5648.0,"pre":0,"post":0,"title":"Cabinet Battle #2"},{"id":"2-08","act":2,"len":181.0,"start":5790.0,"pre":0,"post":0,"title":"Washington on Your Side"},{"id":"2-09","act":2,"len":296.0,"start":5971.0,"pre":0,"post":0,"title":"One Last Time"},{"id":"2-10","act":2,"len":97.0,"start":6267.0,"pre":0,"post":0,"title":"I Know Him"},{"id":"2-11","act":2,"len":54.0,"start":6364.0,"pre":0,"post":0,"title":"The Adams Administration"},{"id":"2-12","act":2,"len":142.0,"start":6418.0,"pre":0,"post":0,"title":"We Know"},{"id":"2-13","act":2,"len":143.0,"start":6560.0,"pre":0,"post":0,"title":"Hurricane"},{"id":"2-14","act":2,"len":128.0,"start":6703.0,"pre":0,"post":0,"title":"The Reynolds Pamphlet"},{"id":"2-15","act":2,"len":225.0,"start":6831.0,"pre":0,"post":0,"title":"Burn"},{"id":"2-16","act":2,"len":173.0,"start":7056.0,"pre":0,"post":0,"title":"Blow Us All Away"},{"id":"2-17","act":2,"len":111.0,"start":7229.0,"pre":0,"post":0,"title":"Stay Alive (Reprise)"},{"id":"2-18","act":2,"len":270.0,"start":7340.0,"pre":0,"post":0,"title":"It's Quiet Uptown"},{"id":"2-19","act":2,"len":237.0,"start":7610.0,"pre":0,"post":0,"title":"The Election of 1800"},{"id":"2-20","act":2,"len":150.0,"start":7847.0,"pre":0,"post":0,"title":"Your Obedient Servant"},{"id":"2-21","act":2,"len":47.0,"start":7997.0,"pre":0,"post":0,"title":"Best of Wives and Best of Women"},{"id":"2-22","act":2,"len":302.0,"start":8044.0,"pre":0,"post":0,"title":"The World Was Wide Enough"},{"id":"2-23","act":2,"len":217.0,"start":8346.0,"pre":0,"post":null,"title":"Who Lives, Who Dies, Who Tells Your Story"}]},"vw":{"source":"assets/understudy-show.json","lead":10,"interval":900.0,"tail":32,"items":[{"id":"und-01","act":1,"seconds":162.2,"title":"Overture: Forty-Seven Trucks"},{"id":"und-02","act":1,"seconds":134.6,"title":"Load-In"},{"id":"und-spoken-act1-scene1","act":1,"seconds":65.6,"title":"Act One, Scene 1"},{"id":"und-03","act":1,"seconds":108.7,"title":"I Am the Lightning"},{"id":"und-spoken-act1-scene2","act":1,"seconds":37.3,"title":"Act One, Scene 2"},{"id":"und-04","act":1,"seconds":211.6,"title":"Under the Stage"},{"id":"und-spoken-act1-scene3","act":1,"seconds":19.2,"title":"Act One, Scene 3"},{"id":"und-spoken-act1-scene4","act":1,"seconds":10.5,"title":"Act One, Scene 4"},{"id":"und-05","act":1,"seconds":122.2,"title":"The Story So Far"},{"id":"und-spoken-act1-scene4b","act":1,"seconds":10.8,"title":"Act One, Scene 4 (continued)"},{"id":"und-spoken-act1-scene5","act":1,"seconds":7.6,"title":"Act One, Scene 5"},{"id":"und-06","act":1,"seconds":123.2,"title":"More Fog"},{"id":"und-spoken-act1-scene5b","act":1,"seconds":9.3,"title":"Act One, Scene 5 (continued)"},{"id":"und-spoken-act1-scene6","act":1,"seconds":19.3,"title":"Act One, Scene 6"},{"id":"und-07","act":1,"seconds":80.1,"title":"Artistic Differences"},{"id":"und-spoken-act1-scene6b","act":1,"seconds":26.9,"title":"Act One, Scene 6 (continued)"},{"id":"und-spoken-act1-scene7","act":1,"seconds":37.6,"title":"Act One, Scene 7"},{"id":"und-08","act":1,"seconds":100.9,"title":"Somebody Who Knows the Part"},{"id":"und-spoken-act1-scene7b","act":1,"seconds":28.6,"title":"Act One, Scene 7 (continued)"},{"id":"und-spoken-act1-scene8","act":1,"seconds":23.2,"title":"Act One, Scene 8"},{"id":"und-09","act":1,"seconds":179.0,"title":"Not Me"},{"id":"und-spoken-act1-scene8b","act":1,"seconds":10.3,"title":"Act One, Scene 8 (continued)"},{"id":"und-spoken-act1-scene9","act":1,"seconds":24.3,"title":"Act One, Scene 9"},{"id":"und-spoken-act2-scene1","act":2,"seconds":35.7,"title":"Act Two, Scene 1"},{"id":"und-10","act":2,"seconds":107.0,"title":"Places"},{"id":"und-spoken-act2-scene1b","act":2,"seconds":5.1,"title":"Act Two, Scene 1 (continued)"},{"id":"und-11","act":2,"seconds":101.7,"title":"Beethoven's Fifth"},{"id":"und-12","act":2,"seconds":172.4,"title":"Stage Fright"},{"id":"und-spoken-act2-scene2","act":2,"seconds":1.6,"title":"Act Two, Scene 2"},{"id":"und-13","act":2,"seconds":104.6,"title":"The Story So Far (Reprise)"},{"id":"und-14","act":2,"seconds":113.6,"title":"Shred"},{"id":"und-spoken-act2-scene3","act":2,"seconds":1.4,"title":"Act Two, Scene 3"},{"id":"und-15","act":2,"seconds":61.2,"title":"I Am the Lightning (Reprise)"},{"id":"und-spoken-act2-scene4","act":2,"seconds":21.4,"title":"Act Two, Scene 4"},{"id":"und-16","act":2,"seconds":75.1,"title":"The Duel"},{"id":"und-spoken-act2-scene4b","act":2,"seconds":2.0,"title":"Act Two, Scene 4 (continued)"},{"id":"und-17","act":2,"seconds":87.9,"title":"Key Change"},{"id":"und-spoken-act2-scene5a","act":2,"seconds":10.7,"title":"Act Two, Scene 5"},{"id":"und-18","act":2,"seconds":156.1,"title":"Under the Lights"},{"id":"und-spoken-act2-scene5","act":2,"seconds":12.4,"title":"Act Two, Scene 5 (continued)"},{"id":"und-19","act":2,"seconds":128.5,"title":"One More Encore"},{"id":"und-spoken-act2-scene6","act":2,"seconds":14.9,"title":"Act Two, Scene 6"}]}};
 // </houses-timing>
+/* ---- THE OPENING NIGHTS (2026-12-21; Jack: "make it so the first show for the understudy is tommorow night and the first for
+   hamilton is january 1. after that make it just keep doing shows evernight on the timer"; then: "dont make the heist play yet")
+   Each house's first performance: the date (the game clock's own local date, YYYY-MM-DD) its evening first plays. Before it the
+   house is DARK: no performance on the timetable (hsAt: phase 'dark', dark: true, opens: the date or null), so nobody of its day
+   comes in (crew, company, band, front of house, audience), the stage rests as at night (the ghost light on) and nothing starts by
+   itself; its Skip to entries are one line ("Opens Fri 1 Jan") and "Preview a show night". On the opening day only the evening
+   plays (no matinee, whatever the day); from the next day every day plays as the timetable says. null: not announced — dark every
+   day until a date is put here (Theatre 2's The Heist: TO OPEN IT, PUT ITS DATE ON ITS LINE BELOW). A house not listed plays daily.
+   - Manual Play (the Show panel, the desks) still runs a dark house's show for him: no audience (the Van Wezel's crew stand at their
+     show posts as for any Play; house 1's band and operators stay away), the clock not moved for it.
+   - PREVIEW (the Skip to box, "Preview a show night"): that house open today for this browser tab's session (sessionStorage, so it
+     survives a crossing of the street; "Back to the dark house" ends it) — the whole day, crew call to ghost light, to skip through.
+   - ?openings=0 turns the dates off (every house plays every day, as before them); a fixed test page (?production=…) has them off
+     too, so its checks keep their meaning; ?openings=1 forces them on there.
+   - The checks of a dark house's evening, day and audience say "dark: opens …" and test what they can with the dates off (opCheck). */
+/* ---- THE DOORS AT THE HALF (2026-12-21; Jack: "make it so doors open 30 minutes beofer show time and people line up befor that"):
+   every house's public doors — the street doors and the house doors — open DOORS_OPEN minutes before its curtain, evenings and
+   matinees alike: the Van Wezel's (UND_HOUSE_DAY.street; its line-up from 45 before, its stalls doors from 40), house 1's and
+   Theatre 2's (MDA_SPEC.open / streetOpen; THE QUEUE: the early ones line up on Broadway outside their own street doors),
+   the timetable's "House opens" (HOUSES.*.calls.open, T2_DAY.open), the Van Wezel's day and its Skip to moment. */
+const DOORS_OPEN = 30;
+const OPENINGS = {
+
+  vw: '2026-12-21',   // The Understudy at the Van Wezel: Monday 21 December 2026, its 19:30 evening the first (Jack, that day: "make opening night toinight for undestudy"; was the 22nd)
+  h1: '2027-01-01',   // Hamilton in house 1: Friday 1 January 2027, its 20:00 evening the first
+  t2: null,           // The Heist at Pemberton's in Theatre 2: opening to be announced — its date here ('YYYY-MM-DD') opens it
+};
+const OPN = { off: /[?&]openings=0\b/.test(location.search) || (!SIDES_ON && !/[?&]openings=1\b/.test(location.search)), suspend: 0, manual: {}, key: 'midtown-preview',
+  preview: (() => { try { return JSON.parse(sessionStorage.getItem('midtown-preview') || '{}') || {}; } catch (e) { return {}; } })() };
+const OPN_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], OPN_DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function opOn(h) { return !OPN.off && !OPN.suspend && !OPN.preview[h] && Object.prototype.hasOwnProperty.call(OPENINGS, h); }
+// house h dark on the date of t (game-clock ms, a Date, an ISO time; nothing: now)? → its opening date, 'tba' (not announced), or null (it plays)
+function opDark(h, t) { if (!opOn(h)) return null; const d = OPENINGS[h]; if (!d) return 'tba'; return urcDate(hsMs(t)) < d ? d : null; }
+function opFirst(h, t) { return opOn(h) && !!OPENINGS[h] && urcDate(hsMs(t)) === OPENINGS[h]; }   // the opening day: its evening only
+// the words: 'short' "Opens Fri 1 Jan" | 'long' "opens Friday 1 January" (not announced: "Opening to be announced")
+function opWords(h, form = 'short') {
+  const d = OPENINGS[h]; if (!d) return form === 'short' ? 'Opening to be announced' : 'opening to be announced';
+  const x = new Date(d + 'T12:00'), day = OPN_DAY[x.getDay()], mon = OPN_MON[x.getMonth()];
+  return form === 'short' ? `Opens ${day.slice(0, 3)} ${x.getDate()} ${mon.slice(0, 3)}` : `opens ${day} ${x.getDate()} ${mon}`;
+}
+// "Preview a show night" (on) / "Back to the dark house" (off): every engine follows on its next frame (house 1 lands at once)
+function opPreview(h, on) {
+  if (on) OPN.preview[h] = true; else { delete OPN.preview[h]; OPN.manual[h] = false; }
+  try { if (Object.keys(OPN.preview).length) sessionStorage.setItem(OPN.key, JSON.stringify(OPN.preview)); else sessionStorage.removeItem(OPN.key); } catch (e) { /* this visit only */ }
+  console.info(`opening nights: ${HOUSES[h].show} — ${on ? 'previewing a show night (this tab only)' : 'back to the dark house'}`);
+  if (h === 'h1' && typeof H1E !== 'undefined' && H1E.on && H1E.landed) h1Land(on ? 'a show night previewed' : 'back to the dark house');
+  if (h === 'vw' && VW_NATIVE && WCLK.ready && UDAY.built && UDAY.mode !== 'schedule') { WCLK.holdOff = null; urcLand(urcMin(urcReal()) + WCLK.off); }   // (the Van Wezel's day lands at once, a show his Play began included)
+  if (h === 't2' && typeof T2S !== 'undefined') T2S.dirty = true;
+  if (typeof USK !== 'undefined' && USK.open) uskBuild(); if (typeof USK !== 'undefined') USK.acc = 1;
+  requestRender(); return opState();
+}
+// the Skip to box's rows for a dark house (or one previewed): its line, and the entry in or out of the preview
+function opSkipRows(h, g) {
+  g = g || `${HOUSES[h].short} · ${HOUSES[h].show}`;
+  if (OPN.preview[h] && !OPN.off && OPENINGS.hasOwnProperty(h) && (OPENINGS[h] === null || urcDate(hsNowMs()) < OPENINGS[h])) return [{ g, name: `Back to the dark house (${opWords(h)})`, m: NaN, act: () => opPreview(h, false) }];
+  if (!opDark(h)) return [];
+  return [{ g, name: `Dark tonight · ${opWords(h)}`, m: NaN, note: true }, { g, name: 'Preview a show night', m: NaN, act: () => opPreview(h, true) }];
+}
+function opState() { return { off: OPN.off, table: Object.assign({}, OPENINGS), preview: Object.assign({}, OPN.preview), today: Object.fromEntries(['vw', 'h1', 't2'].map(h => { const d = opDark(h); return [h, d ? `dark (${opWords(h)})` : opFirst(h) ? 'opening night: the evening only' : 'plays']; })) }; }
+// a check of house h's evening, day or audience: on a dark day it says so and runs with the dates off (the show night it would be)
+function opCheck(h, fn) {
+  const dk = opDark(h);                                              // (the dates off for every such check, dark today or not: its week's days may be dark — 30 Dec in the week of 1 Jan)
+  const tag = r => { if (!dk) return r;
+ if (r && typeof r === 'object' && typeof r.summary === 'string') r.summary = `dark: ${opWords(h, 'long')} — checked as a show night (the dates off): ` + r.summary; if (r && typeof r === 'object') r.dark = dk; return r; };
+  OPN.suspend++; let r;
+  try { r = fn(); } catch (e) { OPN.suspend--; throw e; }
+  if (r && typeof r.then === 'function') return r.then(x => tag(x), e => { throw e; }).finally(() => { OPN.suspend--; });
+  OPN.suspend--; return tag(r);
+}
 // the Theatre 2 show's length (s) where its file is not read yet: written by tools/pembertons-show.py from the file's own seconds
 // (2026-12-21, the longer evening: was a guessed 32 minutes; the show is 44 min 4 s)
 const T2_LEN_FALLBACK = 2643.9;   // <t2-len>
 const HOUSES = {
   vw: { name: 'Van Wezel', short: 'Van Wezel', get show() { return PRODUCTIONS.understudy.name; }, curtain: 19 * 60 + 30, matinee: 14 * 60, matineeDays: [0, 6], liveMatinee: true,   // (J3: the live day runs the matinee: THE WEEKEND MATINEE)
-    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 36, ghost: 30 },
+    calls: { crew: 180, cast: 90, open: DOORS_OPEN, places: 5 }, after: 36, ghost: 30 },
   h1: { name: 'house 1', short: 'House 1', get show() { return PRODUCTIONS.hamilton.name; }, curtain: 20 * 60, matinee: 14 * 60 + 30, matineeDays: [0, 6], liveMatinee: true,
-    calls: { crew: 180, cast: 90, open: 30, places: 5 }, after: 15 },
+    calls: { crew: 180, cast: 90, open: DOORS_OPEN, places: 5 }, after: 15 },
   t2: { name: 'Theatre 2', short: 'Theatre 2', get show() { return THEATRE2 ? THEATRE2.name : null; }, get curtain() { return T2_DAY.curtain; }, get matinee() { return T2_DAY.matinee; },
     get matineeDays() { return T2_DAY.matineeDays; }, liveMatinee: true, get calls() { return { crew: null, cast: null, open: T2_DAY.open, places: null }; }, get after() { return T2_DAY.after; } },
 };
@@ -33879,9 +33974,10 @@ function hsLine(h) {
   }
   return null;
 }
-function hsPerfs(h, dow) {
-  if (h === 't2') return t2Perfs(dow);
-  const H = HOUSES[h]; return H.matineeDays.includes(dow) ? [H.matinee, H.curtain] : [H.curtain];
+function hsPerfs(h, dow, ms) {                                     // (ms: the date — THE OPENING NIGHTS: none before the opening, the evening only on it)
+  if (h === 't2') return t2Perfs(dow, ms);
+  const H = HOUSES[h], all = H.matineeDays.includes(dow) ? [H.matinee, H.curtain] : [H.curtain];
+  return ms === undefined ? all : opDark(h, ms) ? [] : opFirst(h, ms) ? all.slice(-1) : all;
 }
 // a time → game-clock ms (number: ms; Date; 'HH:MM' today on the game's clock; an ISO string; nothing: now)
 function hsNowMs() { const r = urcReal(); return r + (urcGame() - urcMin(r)) * 60000; }
@@ -33893,10 +33989,10 @@ function hsMs(t) {
   return new Date(String(t)).getTime();
 }
 // each performance's window that day, minutes of the day: [from (the first call, not before the last one's end), C, end, out (the house emptied)]
-function hsWindows(h, dow) {
+function hsWindows(h, dow, ms) {
   const H = HOUSES[h], L = hsLine(h), endM = L ? L.end / 60 : (h === 't2' ? T2_LEN_FALLBACK / 60 : 0), first = H.calls.crew ?? H.calls.open;
   let prev = -Infinity;
-  return hsPerfs(h, dow).map((C, k, all) => {
+  return hsPerfs(h, dow, ms).map((C, k, all) => {
     const from = Math.max(C - first, prev), out = C + endM + H.after; prev = out;
     return { C, from, end: C + endM, out, matinee: all.length > 1 && k < all.length - 1, live: !(all.length > 1 && k < all.length - 1) || H.liveMatinee };
   });
@@ -33906,8 +34002,9 @@ const HS_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function hsAt(h, t) {
   const H = HOUSES[h]; if (!H) return null;
   const ms = hsMs(t); if (!Number.isFinite(ms)) return null;
-  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = hsLine(h), W = hsWindows(h, dow);
+  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = hsLine(h), W = hsWindows(h, dow, ms), dk = opDark(h, ms);
   const out = { house: h, show: H.show, day: HS_DAYS[dow], clock: urcClock(gm), gm: +gm.toFixed(4), perfs: W.map(w => urcClock(w.C)), phase: 'dark', part: null, perf: null, P: null, mb: null, am: null, item: null, T: null, left: null, next: null, loaded: !!L };
+  if (dk) { out.dark = true; out.opens = dk === 'tba' ? null : dk; out.why = opWords(h, 'long'); }   // THE OPENING NIGHTS: dark before its opening
   if (!L) { out.why = h === 't2' ? (THEATRE2 ? 'its show file is not loaded' : NO_THEATRE2) : 'no timing table'; return out; }
   const C0 = W.findIndex(w => gm >= w.from && gm < w.out);
   if (C0 >= 0) {
@@ -33925,7 +34022,7 @@ function hsAt(h, t) {
 }
 // the house's moments on the day of t: [{ name, m (minutes of that day), perf: 'HH:MM', live }]
 function hsMoments(h, t) {
-  const ms = hsMs(t), dow = new Date(ms).getDay(), H = HOUSES[h], L = hsLine(h), W = hsWindows(h, dow), out = [];
+  const ms = hsMs(t), dow = new Date(ms).getDay(), H = HOUSES[h], L = hsLine(h), W = hsWindows(h, dow, ms), out = [];
   if (!L) return out;
   const part = n => { const q = L.parts.find(p => p[0] === n); return q ? q[1] / 60 : null; }, add = (name, m, w) => { if (Number.isFinite(m)) out.push({ name, m, perf: urcClock(w.C), live: w.live }); };
   for (const w of W) {
@@ -33937,17 +34034,18 @@ function hsMoments(h, t) {
     add('Intermission', C + part('interval'), w); add('Act Two', C + part('act2'), w); add('Bows', C + part('bows'), w);
     if (h === 'h1') { add('Exit music', C + part('exit'), w); add('House lights out', w.out, w); } else { add('Show ends', w.end, w); add('Lock-up and ghost light', w.end + H.ghost, w); }
   }
-  if (h === 'h1' && W.length && typeof H1D !== 'undefined' && H1D.built) { const D = h1DayCompile(dow); if (D) for (const [name, sec] of D.moments) { const w = W.find(q => sec / 60 < q.out + 60) || W[W.length - 1]; add(name, sec / 60, w); } }   // HOUSE 1'S DAY: the crew's and the company's moments
+  if (h === 'h1' && W.length && typeof H1D !== 'undefined' && H1D.built) { const D = h1DayCompile(dow, ms); if (D) for (const [name, sec] of D.moments) { const w = W.find(q => sec / 60 < q.out + 60) || W[W.length - 1]; add(name, sec / 60, w); } }   // HOUSE 1'S DAY: the crew's and the company's moments
   return out.sort((a, b) => a.m - b.m);
 }
 // THE WORLD CLOCK's Skip to box: each house's moments today, by house (the Van Wezel's own list is the Understudy's on its page)
 for (const h of ['vw', 'h1']) WCLK.events.push(() => {
   if (h === 'vw' && VW_NATIVE) return [];                          // (its page lists the Understudy's own moments: uskList)
-  const H = HOUSES[h], ms = hsNowMs(), W = hsWindows(h, new Date(ms).getDay());
-  return hsMoments(h, ms).map(e => ({ g: `${H.short} · ${H.show}${W.length > 1 ? ' · ' + e.perf : ''}`, name: e.name, m: e.m }));
+  const H = HOUSES[h], ms = hsNowMs(), W = hsWindows(h, new Date(ms).getDay(), ms);
+  return hsMoments(h, ms).map(e => ({ g: `${H.short} · ${H.show}${W.length > 1 ? ' · ' + e.perf : ''}`, name: e.name, m: e.m })).concat(opSkipRows(h));   // (THE OPENING NIGHTS: a dark house's line and its preview)
 });
-// THE CHECK
-function hsCheck() {
+// THE CHECK (THE OPENING NIGHTS: the timetable's own rows with the dates off — every house a show house, the week it is — then the dates' rows)
+function hsCheck() { OPN.suspend++; try { return hsCheckIn(); } finally { OPN.suspend--; } }
+function hsCheckIn() {
   const fails = [], notes = [], line = (ok, s) => { if (!ok) fails.push(s); notes.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); };
   const H1 = HOUSES_TIMING.h1, V = HOUSES_TIMING.vw;
   // 1. the tables
@@ -34028,12 +34126,45 @@ function hsCheck() {
   // 5. the Skip to box: every house's moments, by house
   const L = CLOCK_API.list(), groups = [...new Set(L.map(e => e.group))];
   line(groups.some(g => /^House 1/.test(g)) && (VW_NATIVE ? groups.some(g => /(^|· )The show$/.test(g)) : groups.some(g => /^Van Wezel/.test(g))) && (!T2S.ok || groups.some(g => /^Theatre 2/.test(g))), `the Skip to box: ${L.length} moments in ${groups.length} groups (${groups.join(', ')})`);
+  opCheckRows(line);                                                // 6. THE OPENING NIGHTS
   const s = `houses: ${fails.length ? 'FAIL' : 'PASS'} — ` + notes.join(' · ');
   (fails.length ? console.warn : console.info)(s);
   return { pass: !fails.length, fails, notes, sweep, summary: s };
 }
+// THE OPENING NIGHTS' rows (the dates on, whatever this page has them as; nothing previewed): the dates the owner set, a weekend opening,
+// Theatre 2 not announced, the dates off, a preview, and the live Skip to box against today
+function opCheckRows(line) {
+  const keep = { off: OPN.off, preview: OPN.preview, manual: OPN.manual, suspend: OPN.suspend, vw: OPENINGS.vw };
+  Object.assign(OPN, { off: false, preview: {}, manual: {}, suspend: 0 });
+  try {
+    const A = (h, t) => hsAt(h, t), P = (h, d) => { const ms = hsMs(d + 'T12:00'); return hsWindows(h, new Date(ms).getDay(), ms).map(w => urcClock(w.C)).join(' + ') || 'none'; };
+    const a = A('vw', '2026-12-20T19:40'), a2 = A('vw', '2026-12-20T18:30'), b = A('t2', '2026-12-21T19:10'), c = A('h1', '2026-12-21T20:10');
+    line(a.dark && a.opens === '2026-12-21' && a.phase === 'dark' && !a.perfs.length && a2.dark && a2.phase === 'dark' && !hsMoments('vw', '2026-12-20T12:00').length, `openings: Sun 20 Dec 2026 the Van Wezel dark (18:30 ${a2.phase}, 19:40 ${a.phase}: "${opWords('vw')}"), no moments of its day`);
+    line(b.dark && b.opens === null && b.phase === 'dark' && c.dark && c.phase === 'dark', `openings: Mon 21 Dec Theatre 2 dark ("${opWords('t2')}"), house 1 dark ("${opWords('h1')}")`);
+    const u0 = A('vw', '2026-12-21T00:01'), u1 = A('vw', '2026-12-21T17:00'), u2 = A('vw', '2026-12-21T19:25'), u3 = A('vw', '2026-12-21T19:40');
+    line(!u0.dark && !u1.dark && u1.phase === 'crew' && u2.phase === 'house' && u3.phase === 'show' && u3.perf.at === '19:30' && P('vw', '2026-12-21') === '19:30' && !!u0.next && u0.next.name === 'Crew call', `openings: Mon 21 Dec (the Understudy's opening night) 00:01 ${u0.phase} (next: ${u0.next ? u0.next.name + ' ' + u0.next.at : '—'}), 17:00 ${u1.phase}, 19:25 ${u2.phase}, 19:40 ${u3.phase} / ${u3.part} (the ${u3.perf ? u3.perf.at : '—'}); performances ${P('vw', '2026-12-21')}; house 1 ${A('h1', '2026-12-21T20:10').phase}`);
+    let dk = 0, n = 0; for (let d = 21; d <= 31; d++) { n++; const x = A('h1', `2026-12-${d}T20:10`), y = A('h1', `2026-12-${d}T14:40`), z = A('h1', `2026-12-${d}T18:00`); if (x.dark && y.dark && z.dark && x.phase === 'dark' && y.phase === 'dark' && z.phase === 'dark') dk++; }
+    line(dk === n, `openings: house 1 dark at 14:40, 18:00 and 20:10 on ${dk} / ${n} days, 21–31 December`);
+    const h0 = A('h1', '2027-01-01T18:45'), h1 = A('h1', '2027-01-01T20:10');
+    line(!h1.dark && h0.phase === 'crew' && h1.phase === 'show' && h1.perf.at === '20:00' && P('h1', '2027-01-01') === '20:00', `openings: Fri 1 Jan 2027 (Hamilton's opening night) 18:45 ${h0.phase}, 20:10 ${h1.phase} / ${h1.part} (the ${h1.perf ? h1.perf.at : '—'}); performances ${P('h1', '2027-01-01')}`);
+    const s1 = A('h1', '2027-01-02T14:40'), s2 = A('vw', '2027-01-02T14:10');
+    line(P('h1', '2027-01-02') === '14:30 + 20:00' && P('vw', '2027-01-02') === '14:00 + 19:30' && s1.phase === 'show' && s2.phase === 'show', `openings: Sat 2 Jan house 1 ${P('h1', '2027-01-02')} (14:40 ${s1.phase}), the Van Wezel ${P('vw', '2027-01-02')} (14:10 ${s2.phase}), Theatre 2 ${P('t2', '2027-01-02')}`);
+    OPENINGS.vw = '2026-12-26'; const w1 = P('vw', '2026-12-26'), w2 = P('vw', '2026-12-27'); OPENINGS.vw = keep.vw;
+    line(w1 === '19:30' && w2 === '14:00 + 19:30', `openings: an opening on a Saturday (the Understudy's tried on 26 Dec) plays ${w1}, its evening only; the Sunday after ${w2}`);
+    line(P('t2', '2026-12-21') === 'none' && P('t2', '2027-06-05') === 'none', `openings: Theatre 2 (not announced) has no performance on 21 Dec 2026 or 5 Jun 2027`);
+    OPN.off = true; const o1 = A('vw', '2026-12-20T19:40'), o2 = A('h1', '2026-12-21T20:10'), o3 = P('t2', '2026-12-21'); OPN.off = false;
+    line(!o1.dark && o1.phase === 'show' && !o2.dark && o2.phase === 'show' && o3 === urcClock(T2_DAY.curtain), `openings off (?openings=0): 20 Dec 19:40 the Van Wezel ${o1.phase}, 20:10 house 1 ${o2.phase}, Theatre 2 ${o3}`);
+    OPN.preview = { vw: true, t2: true }; const pv = A('vw', '2026-12-20T19:40'), pt = P('t2', '2026-12-21'); OPN.preview = {};
+    line(!pv.dark && pv.phase === 'show' && pt === urcClock(T2_DAY.curtain), `openings: "Preview a show night" on 20 Dec — the Van Wezel at 19:40 ${pv.phase}, Theatre 2 ${pt}`);
+  } finally { Object.assign(OPN, { off: keep.off, preview: keep.preview, manual: keep.manual, suspend: keep.suspend }); OPENINGS.vw = keep.vw; }
+  // this page today: each dark house's Skip to rows are its line and the preview
+  const sv = OPN.suspend; OPN.suspend = 0;
+  try { for (const h of ['vw', 'h1', 't2']) { const d = opDark(h); if (!d) continue; const R = opSkipRows(h); line(R.length === 2 && R[0].note && R[1].act, `openings today: ${HOUSES[h].name} dark (${opWords(h)}) — its Skip to rows: ${R.map(r => r.name).join(' / ')}`); } } finally { OPN.suspend = sv; }
+}
 const HOUSES_API = {
-  table: HOUSES, timing: HOUSES_TIMING, at: hsAt, now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2'].map(k => [k, hsAt(k)])),
+  opening: { get state() { return opState(); }, preview: (h, on = true) => opPreview(h, !!on), table: OPENINGS, words: opWords, dark: (h, t) => opDark(h, t) },
+  table: HOUSES, timing: HOUSES_TIMING, at: hsAt,
+ now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2'].map(k => [k, hsAt(k)])),
   moments: (h, t) => hsMoments(h, t).map(e => ({ name: e.name, at: urcClock(e.m), perf: e.perf, live: e.live })), line: hsLine, check: hsCheck,
 };
 
@@ -34090,7 +34221,7 @@ function h1LiveP() {
 }
 function h1PartOf(P) { const L = hsLine('h1'); if (!L || !Number.isFinite(P)) return null; for (const [n, , b] of L.parts) if (P < b) return n; return 'after'; }
 // the performance a Play with none on runs: the one in progress or next today, else the day's last
-function h1RefC(ms) { const gm = urcMin(ms), W = hsWindows('h1', new Date(ms).getDay()), w = W.find(x => gm < x.out) || W[W.length - 1]; return w ? w.C : HOUSES.h1.curtain; }
+function h1RefC(ms) { const gm = urcMin(ms), W = hsWindows('h1', new Date(ms).getDay(), ms), w = W.find(x => gm < x.out) || W[W.length - 1]; return w ? w.C : HOUSES.h1.curtain; }
 // the game's clock put on minute m of its own day (the date kept)
 function h1ClockTo(m) { WCLK.off += m - urcMin(hsNowMs()); }
 // the house lights as a show runs them (while the show is on: otherwise they are the slider's): up, half (places) or out
@@ -34116,7 +34247,7 @@ function h1Dress(a) {
   if (ph === 'house') { h1Top(); h1House('up', true); h1Ghost(false, 'house 1: the house open'); return; }
   if (ph === 'after') { if (!SHW.on) showStart(false); if (SHW.playing || ANN.on) showPause(true); showSeekT(hsLine('h1').Tend); h1House('up', true); h1Ghost(false, 'house 1: the house emptying'); return; }
   if (SHW.on) showStop(false);                               // dark, the crew in, between the shows: the show off, the stage back at its top for the next
-  if (H1D.built) { const n = h1DayNow(), D = h1DayCompile(n.dow); if (D) { h1DayLight(n.d, D, true); return; } }   // HOUSE 1'S DAY: the ghost light and the work light are the crew's (the house lights when the electrician is at the booth; the ghost light when the last one is out)
+  if (H1D.built) { const n = h1DayNow(), D = h1DayCompile(n.dow, n.ms); if (D) { h1DayLight(n.d, D, true); return; } }   // HOUSE 1'S DAY: the ghost light and the work light are the crew's (the house lights when the electrician is at the booth; the ghost light when the last one is out)
   if (ph === 'dark') { h1Work(false); h1Ghost(true, 'house 1: dark'); }
   else { h1Ghost(false, 'house 1: the crew in'); h1Work(true); }
 }
@@ -34203,7 +34334,8 @@ function h1Run(dt, gapW, rm) {
     H1E.prevShow = d; H1E.prevRm = rm; H1E.phase = 'show';
     return false;
   }
-  if (SHW.on && (SHW.playing || ANN.on)) { h1Begin(h1RefC(hsNowMs())); return true; }   // his Play with no performance on: the nearest one runs from his second
+  if (opDark('h1')) { if (SHW.on && (SHW.playing || ANN.on)) H1E.darkRun = true; else if (!SHW.on && H1E.darkRun) { H1E.darkRun = false; h1Dress(hsAt('h1')); return true; } }   // (THE OPENING NIGHTS: his run in a dark house stopped — the ghost light back)
+  if (SHW.on && (SHW.playing || ANN.on) && !opDark('h1')) { h1Begin(h1RefC(hsNowMs())); return true; }   // his Play with no performance on: the nearest one runs from his second (THE OPENING NIGHTS: a dark house's Play just plays, the clock left alone)
   const a = hsAt('h1'), perf = a.perf ? a.perf.C : null;
   if (a.phase === H1E.prevPhase && perf === H1E.prevPerf) { H1E.phase = a.phase; return false; }
   const prev = H1E.prevPhase;
@@ -34239,6 +34371,7 @@ function h1Tick(dt) {
 // the Show panel's and the readout's words for house 1's evening ('' when there is nothing to say: the show's own)
 function h1Now() {
   if (!H1E.on || !H1E.landed) return '';
+  if (H1E.perfC === null && !H1E.hold && opDark('h1')) return `House 1 is dark: ${PRODUCTION.name} ${opWords('h1', 'long')} — Play still runs it for you (no audience)`;   // THE OPENING NIGHTS
   if (H1E.hold) return `Places: the house is at half and waiting — press Play (or GO) to start ${PRODUCTION.name}`;
   if (H1E.perfC !== null && H1E.left !== null && SHW.hold) return `Intermission ${showFmt(H1E.left)} — ${SM.engaged ? "the prompt desk's GO starts Act Two" : H1E.left > 0 ? 'Act Two starts by itself; Play starts it now' : 'Act Two'}`;
   if (H1E.perfC === null && SHW.on && !SHW.playing && H1E.phase === 'after') return 'The show is over: the house lights are up';
@@ -34313,11 +34446,11 @@ function h1SoundState() {
     volumes: { album: SHW.stA ? +SHW.stA.volume.toFixed(3) : null, tracks: SHW.fileA ? +SHW.fileA.volume.toFixed(3) : null, youtube: SHW.yt ? +SHW.yt.vol.toFixed(3) : null, announcement: ANN.el ? +ANN.el.volume.toFixed(3) : null, exit: EXM.el ? +EXM.el.volume.toFixed(3) : null }, note: SHW.audioNote || null };
 }
 const HOUSE1_API = {
-  get state() { return h1State(); }, get sound() { return h1SoundState(); }, land: why => h1Land(why || 'by hand'), check: opts => h1Check(opts), spec: H1E,
+  get state() { return h1State(); }, get sound() { return h1SoundState(); }, land: why => h1Land(why || 'by hand'), check: opts => opCheck('h1', () => h1Check(opts)), spec: H1E,
   // the day: the timetable's moments (the hooks J9–J11 will hang the crew, the company's arrival, the checks and an audience off) and
   // its people (none on the clock yet)
   get day() { const H = HOUSES.h1; return { moments: HOUSES_API.moments('h1'), get people() { return H1D.people.map(c => ({ id: c.p.id, role: c.p.role, kind: c.p.kind, in: !!c.in, visible: c.g.visible, at: c.at ? c.at.map(v => +v.toFixed(2)) : null, look: c.look || null })); },
-    get state() { return h1DayState(); }, check: opts => h1DayCheck(opts), at: t => h1DayAt(t), get ways() { return H1_WAYS; }, get lane() { return H1D.lane; }, spec: H1D, checks: H1_CHECKS,
+    get state() { return h1DayState(); }, check: opts => opCheck('h1', () => h1DayCheck(opts)), at: t => h1DayAt(t), get ways() { return H1_WAYS; }, get lane() { return H1D.lane; }, spec: H1D, checks: H1_CHECKS,
     calls: Object.assign({}, H.calls), curtain: urcClock(H.curtain), matinee: urcClock(H.matinee), matineeDays: 'Saturday and Sunday', interval: (hsLine('h1') || {}).interval, after: H.after,
     note: H1D.on ? "HOUSE 1'S DAY: the crew, the band, front of house and the company on the clock (assets/archive/hamilton/hamilton-crew-cast.json); an audience is J11" : 'not on this page' }; },
 };
@@ -34338,7 +34471,7 @@ function h1Agree(a, s) {
     else { if (!a.item || s.track !== a.item.id || !(Math.abs(s.sec - a.item.sec) <= 0.3)) why.push(`${s.track} ${s.sec && s.sec.toFixed(2)}, the table ${a.item && a.item.id} ${a.item && a.item.sec.toFixed(2)}`); if (!s.playing) why.push('not playing'); }
   } else if (a.phase === 'house') { if (!s.on || s.playing || !s.top) why.push('not the preset at the top'); }
   else if (a.phase === 'after') { if (!s.on || s.playing) why.push('not the bows held'); }
-  else { const g = H1D.built && Number.isFinite(a.ms) ? h1DayLightWant(urcMin(a.ms) * 60, h1DayCompile(new Date(a.ms).getDay())).ghost : null, want = g !== null ? g : a.phase === 'dark';   // (HOUSE 1'S DAY: the ghost light is the crew's — on until the house lights, again at the lock-up)
+  else { const Dg = H1D.built && Number.isFinite(a.ms) ? h1DayCompile(new Date(a.ms).getDay(), a.ms) : null, g = Dg ? h1DayLightWant(urcMin(a.ms) * 60, Dg).ghost : null, want = g !== null ? g : a.phase === 'dark';   // (HOUSE 1'S DAY: the ghost light is the crew's — on until the house lights, again at the lock-up)
     if (s.on || s.ghost !== want) why.push(`${s.on ? 'the show on' : 'the show off'}, the ghost light ${s.ghost ? 'on' : 'off'}${g !== null ? ' (the day: ' + (g ? 'on' : 'off') + ')' : ''}`); }
   return why;
 }
@@ -34701,11 +34834,11 @@ function h1WingPlace(c, T) {
 }
 
 // ---- THE DAY: every person's timeline, seconds of the game's day, compiled once a kind of day
-function h1Windows(dow) {
+function h1Windows(dow, ms) {
   const L = hsLine('h1'); if (!L) return [];
-  return hsWindows('h1', dow).map(w => { const p = L.parts, C = w.C * 60; return { C, I0: C + p[2][1], I1: C + p[3][1], E: C + L.end, out: w.out * 60, matinee: w.matinee }; });
+  return hsWindows('h1', dow, ms).map(w => { const p = L.parts, C = w.C * 60; return { C, I0: C + p[2][1], I1: C + p[3][1], E: C + L.end, out: w.out * 60, matinee: w.matinee }; });
 }
-function h1DayKey(dow) { return h1Windows(dow).map(w => Math.round(w.C)).join(','); }
+function h1DayKey(dow, ms) { return h1Windows(dow, ms).map(w => Math.round(w.C)).join(','); }
 // the show's clock at the day's second d of window w (the act's top, its end)
 function h1TAt(w, part) { const L = hsLine('h1'), D = SHW.d; if (part === 'top1') return L.T0 - (D ? D.tracks[0].pre : 10) + 0.05; if (part === 'end1') return L.A1end - 0.02; if (part === 'top2') { const t = D && D.byTrack.get('2-01'); return t ? t.start - t.pre + 0.05 : L.A1end + 10; } return L.Tend - 0.02; }
 function h1Seg(pts, t0, spd, task, extra) {
@@ -34777,9 +34910,9 @@ function h1PersonCompile(c, Wd, ctx) {
   return out;
 }
 // the day: every person's timeline (the electrician first: when the house lights come up is what the carpenter waits for)
-function h1DayCompile(dow) {
-  const key = h1DayKey(dow); let D = H1D.days.get(key); if (D) return D;
-  const Wd = h1Windows(dow); if (!Wd.length) return null;
+function h1DayCompile(dow, ms) {                                     // (ms: the date — THE OPENING NIGHTS: null on a dark day, the evening only on the opening)
+  const key = h1DayKey(dow, ms); let D = H1D.days.get(key); if (D) return D;
+  const Wd = h1Windows(dow, ms); if (!Wd.length) return null;
   const ctx = { houseOn: NaN }, lx = H1D.people.find(c => c.p.id === 'lx-head');
   if (lx) { const r = h1PersonCompile(lx, Wd, ctx); ctx.houseOn = r.houseOn; }
   const tl = new Map(); for (const c of H1D.people) tl.set(c, h1PersonCompile(c, Wd, ctx));
@@ -34877,7 +35010,7 @@ function h1DayBuild() {
     return c;
   });
   if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.h1DayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { h1DayLxClear(0); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.h1DayWrapped = true; }   // (the rig's own check finds a check's lamps up: they go back first)
-  const D = h1DayCompile(new Date(hsNowMs()).getDay());
+  const D = h1DayCompile(new Date(hsNowMs()).getDay(), hsNowMs()) || h1DayCompile(new Date(hsNowMs()).getDay());
   const n = k => H1D.people.filter(c => c.p.kind === k).length;
   console.info(`house 1's day: ${H1D.people.length} people (${n('crew')} crew, ${n('band')} in the band, ${n('foh')} front of house, ${n('cast')} in the company), ${D ? [...D.tl.values()].reduce((s, r) => s + r.segs.filter(q => q.pts).length, 0) : 0} walks; the house lights on at ${D && Number.isFinite(D.houseOn) ? urcClock(D.houseOn / 60) : '—'}, the lock-up at ${D ? urcClock(D.lockUp / 60) : '—'}`);
   return true;
@@ -35059,7 +35192,7 @@ function h1DayTick(dt) {
   if (!H1D.req) h1DayLoad();
   if (!H1D.built) { if (!h1DayBuild()) return false; }
   if (!WCLK.ready && !H1E.landed) return false;
-  const t0 = performance.now(), { dow, d } = h1DayNow(), D = h1DayCompile(dow); if (!D) return false;
+  const t0 = performance.now(), { dow, d, ms } = h1DayNow(), D = h1DayCompile(dow, ms); if (!D) return h1DayDark();
   H1D.d = d; H1D.D = D;
   let moved = false;
   if (h1DayChecks(d, D)) moved = true;
@@ -35074,6 +35207,15 @@ function h1DayTick(dt) {
   H1D.ms = performance.now() - t0;
   return moved || H1D.people.some(c => c.g.visible);
 }
+// THE OPENING NIGHTS: a dark day — nobody of the day in, the stand-ins at the booth and the band in the pit away, no check, no sound
+function h1DayDark() {
+  let moved = false; const P = H1D.present; P.spot.fill(false); P.desk.fill(false); P.pit.clear();
+  for (const c of H1D.people) { c.in = false; c.at = null; if (c.g.visible) { c.g.visible = false; moved = true; } }
+  if (h1DayHandover()) moved = true;
+  if (H1D.snd.g) H1D.snd.g.gain.value = 0; H1D.snd.on = '';
+  if (h1DayLxClear()) moved = true;
+  H1D.D = null; H1D.d = NaN; H1D.carry = null; return moved;
+}
 function h1DayRehearse() {
   H1D.rehearsed = true; const t0 = performance.now(), shown = [];
   for (const c of H1D.people) { h1DayDress(c, c.work || c.street); if (!c.g.visible) { c.g.visible = true; shown.push(c.g); } }
@@ -35084,7 +35226,7 @@ function h1DayRehearse() {
 // the people at a time (for the console and the check): { id, kind, where, x, y, z, visible, look }
 function h1DayAt(t) {
   if (!H1D.built) return null;
-  const ms = hsMs(t), dow = new Date(ms).getDay(), d = urcMin(ms) * 60, D = h1DayCompile(dow); if (!D) return null;
+  const ms = hsMs(t), dow = new Date(ms).getDay(), d = urcMin(ms) * 60, D = h1DayCompile(dow, ms); if (!D) return [];   // (THE OPENING NIGHTS: a dark day, nobody)
   return H1D.people.map(c => { const o = h1PersonPose(c, d, D, {}), s = o.seg; return { id: c.p.id, kind: c.p.kind, role: c.p.role, where: s ? (s.show ? 'the show' : s.gone ? 'gone' : s.pts ? `walking to ${s.task && s.task.where}` : s.task && s.task.where) : null, x: +o.x.toFixed(2), y: +o.y.toFixed(2), z: +o.z.toFixed(2), visible: o.visible && !(s && s.gone), look: h1LookAt(c, d, D) }; });
 }
 function h1DayState() {
@@ -35255,14 +35397,15 @@ function h1DayCheck(opts = {}) {
 const H1_SEATS = [[-0.5,1.77,[-2.11,-13.43,2.33,-1.68,-13.43,2.34,-1.23,-13.43,2.34,-0.79,-13.43,2.34,-0.36,-13.43,2.34,0.09,-13.43,2.35,0.53,-13.43,2.35,0.98,-13.43,2.35,1.43,-13.43,2.35,1.86,-13.4,2.35,2.31,-13.4,2.34]],[22.6,1.81,[-8.07,-12.2,2.36,-7.64,-12.38,2.36,-7.2,-12.57,2.37,-6.75,-12.76,2.38,-6.31,-12.95,2.39,-5.9,-13.09,2.38]],[-0.3,1.53,[-2.08,-12.62,2.04,-1.65,-12.62,2.05,-1.21,-12.62,2.05,-0.76,-12.62,2.05,-0.31,-12.62,2.05,0.12,-12.62,2.06,0.56,-12.62,2.06,1.01,-12.62,2.06,1.44,-12.59,2.06,1.89,-12.59,2.06,2.34,-12.59,2.05]],[-22.3,1.81,[6.21,-12.96,2.38,6.63,-12.79,2.37,7.08,-12.61,2.38,7.52,-12.43,2.38,7.97,-12.25,2.38,8.37,-12.06,2.35]],[-0.2,1.31,[-2.05,-11.81,1.8,-1.63,-11.84,1.82,-1.18,-11.84,1.82,-0.74,-11.81,1.82,-0.29,-11.81,1.82,0.14,-11.81,1.82,0.59,-11.81,1.82,1.02,-11.81,1.82,1.48,-11.81,1.82,1.91,-11.81,1.83,2.36,-11.81,1.82]],[23.2,1.54,[-8.25,-11.07,2.07,-7.82,-11.24,2.06,-7.43,-11.41,2.07,-7.02,-11.59,2.08,-6.61,-11.77,2.08,-6.2,-11.95,2.08,-5.82,-12.09,2.09]],[-21.6,1.54,[6.15,-12.07,2.13,6.58,-11.89,2.11,7.0,-11.72,2.1,7.39,-11.57,2.1,7.81,-11.41,2.1,8.24,-11.24,2.09,8.66,-11.06,2.09]],[-0.2,1.08,[-2.04,-11.0,1.58,-1.6,-11.03,1.59,-1.17,-11.0,1.59,-0.73,-11.0,1.59,-0.28,-11.0,1.59,0.15,-11.0,1.6,0.6,-11.0,1.6,1.04,-11.0,1.6,1.49,-11.0,1.6,1.94,-11.0,1.6,2.39,-10.98,1.59]],[23.6,1.31,[-7.85,-10.12,1.31,-7.55,-10.54,1.82,-7.14,-10.71,1.82,-6.74,-10.89,1.82,-6.35,-11.06,1.83,-5.94,-11.24,1.83,-5.56,-11.38,1.84]],[-21.7,1.31,[5.85,-11.34,1.85,6.26,-11.17,1.83,6.67,-11.01,1.82,7.08,-10.85,1.82,7.51,-10.68,1.81,7.92,-10.52,1.81,8.29,-10.36,1.81]],[23.7,1.07,[-6.99,-9.9,1.6,-6.6,-10.08,1.6,-6.18,-10.27,1.61,-5.77,-10.45,1.62,-5.37,-10.61,1.61]],[-0.4,0.83,[-1.96,-10.19,1.35,-1.47,-10.22,1.36,-1.0,-10.22,1.36,-0.55,-10.22,1.36,-0.09,-10.22,1.37,0.38,-10.22,1.37,0.84,-10.22,1.37,1.31,-10.22,1.37,1.76,-10.19,1.37,2.22,-10.16,1.37]],[-21.9,1.07,[5.63,-10.55,1.6,6.03,-10.4,1.59,6.45,-10.24,1.6,6.87,-10.07,1.59,7.25,-9.9,1.58]],[24.3,0.83,[-6.41,-9.18,1.33,-5.98,-9.38,1.32,-5.57,-9.56,1.33,-5.15,-9.75,1.34]],[-21.0,0.81,[5.45,-9.66,1.35,5.88,-9.54,1.34,6.32,-9.34,1.34,6.73,-9.21,1.34]],[-0.1,0.85,[-2.48,-9.17,1.26,-2.08,-9.17,1.26,-1.65,-9.17,1.26,-1.2,-9.17,1.26,-0.74,-9.17,1.26,-0.29,-9.17,1.26,0.15,-9.17,1.27,0.6,-9.17,1.27,1.05,-9.17,1.27,1.5,-9.17,1.27,1.96,-9.17,1.27,2.4,-9.17,1.27,2.85,-9.17,1.26]],[0.0,0.65,[-2.41,-8.35,1.18]],[0.0,0.68,[2.33,-8.31,1.21,2.78,-8.31,1.2]],[24.3,0.75,[-8.36,-7.3,1.26,-7.94,-7.51,1.27,-7.56,-7.68,1.27,-7.15,-7.87,1.28,-6.74,-8.06,1.27,-6.33,-8.24,1.28,-5.92,-8.43,1.28,-5.51,-8.61,1.27,-5.1,-8.79,1.28,-4.69,-8.98,1.28,-4.28,-9.13,1.28]],[-23.0,0.73,[4.62,-9.06,1.31,5.05,-8.89,1.32,5.47,-8.71,1.31,5.88,-8.55,1.3,6.3,-8.37,1.28,6.68,-8.2,1.28,7.1,-8.03,1.27,7.53,-7.85,1.26,7.93,-7.68,1.25,8.34,-7.5,1.24,8.73,-7.31,1.23]],[0.0,0.56,[-2.33,-7.5,1.1]],[0.0,0.58,[2.27,-7.55,1.14,2.72,-7.5,1.08]],[23.5,0.64,[-8.48,-6.38,1.18,-8.07,-6.58,1.19,-7.65,-6.76,1.19,-7.23,-6.95,1.19,-6.77,-7.14,1.19,-6.37,-7.35,1.19,-5.96,-7.53,1.19,-5.51,-7.7,1.19,-5.09,-7.87,1.19,-4.65,-8.06,1.19,-4.25,-8.21,1.19]],[-23.8,0.63,[4.56,-8.21,1.23,4.98,-8.05,1.23,5.4,-7.86,1.22,5.83,-7.68,1.21,6.24,-7.5,1.2,6.68,-7.3,1.19,7.12,-7.11,1.17,7.53,-6.93,1.16,7.97,-6.73,1.16,8.38,-6.56,1.15,8.77,-6.36,1.13]],[0.3,0.47,[-2.26,-6.71,1.01,-1.82,-6.74,1.02,-1.38,-6.74,1.02,-0.94,-6.74,1.02,-0.49,-6.74,1.02,-0.06,-6.74,1.03,0.4,-6.74,1.03,0.83,-6.74,1.03,1.28,-6.74,1.03,1.73,-6.74,1.03,2.17,-6.74,1.03,2.65,-6.74,1.02]],[23.4,0.55,[-8.34,-5.57,1.03,-7.93,-5.77,1.05,-7.5,-5.96,1.06,-7.09,-6.13,1.06,-6.65,-6.33,1.06,-6.22,-6.54,1.07,-5.81,-6.72,1.08,-5.36,-6.88,1.08,-4.95,-7.06,1.08,-4.5,-7.25,1.09,-4.09,-7.4,1.09]],[-23.9,0.53,[4.47,-7.32,1.09,4.89,-7.16,1.1,5.3,-6.97,1.09,5.74,-6.78,1.08,6.18,-6.58,1.08,6.59,-6.4,1.07,7.03,-6.21,1.06,7.44,-6.02,1.05,7.88,-5.83,1.05,8.29,-5.65,1.04,8.68,-5.45,1.03]],[0.3,0.38,[-2.25,-5.9,0.87,-1.79,-5.93,0.88,-1.36,-5.93,0.88,-0.91,-5.93,0.89,-0.47,-5.93,0.89,-0.03,-5.93,0.89,0.41,-5.93,0.89,0.86,-5.93,0.89,1.29,-5.93,0.9,1.75,-5.93,0.9,2.17,-5.93,0.9,2.58,-5.92,0.89]],[23.4,0.44,[-8.28,-4.71,0.91,-7.89,-4.91,0.93,-7.45,-5.1,0.93,-7.04,-5.28,0.94,-6.6,-5.47,0.94,-6.16,-5.66,0.95,-5.74,-5.84,0.95,-5.3,-6.03,0.95,-4.89,-6.21,0.96,-4.46,-6.42,0.96,-4.04,-6.55,0.97]],[-23.8,0.44,[4.33,-6.51,0.99,4.77,-6.35,1.0,5.19,-6.16,1.0,5.62,-5.97,0.98,6.03,-5.79,0.98,6.47,-5.59,0.97,6.88,-5.41,0.97,7.32,-5.22,0.96,7.76,-5.02,0.95,8.17,-4.84,0.94,8.56,-4.64,0.93]],[-0.3,0.29,[-2.14,-5.12,0.8,-1.69,-5.15,0.81,-1.24,-5.15,0.81,-0.78,-5.15,0.82,-0.31,-5.15,0.82,0.15,-5.15,0.82,0.62,-5.12,0.82,1.07,-5.12,0.82,1.53,-5.12,0.82,2.0,-5.12,0.82,2.48,-5.12,0.82]],[23.4,0.36,[-7.38,-4.25,0.84,-6.94,-4.42,0.85,-6.5,-4.61,0.85,-6.09,-4.79,0.86,-5.65,-4.98,0.86,-5.21,-5.17,0.87,-4.77,-5.36,0.87,-4.35,-5.54,0.88,-3.96,-5.72,0.88]],[-22.8,0.36,[4.23,-5.73,0.9,4.65,-5.54,0.89,5.1,-5.35,0.88,5.54,-5.17,0.88,5.95,-4.99,0.87,6.4,-4.8,0.86,6.84,-4.62,0.85,7.26,-4.47,0.85,7.66,-4.28,0.84]],[22.7,0.28,[-6.05,-3.97,0.79,-5.62,-4.15,0.78,-5.18,-4.33,0.79,-4.74,-4.51,0.8,-4.29,-4.7,0.8,-3.87,-4.89,0.8]],[-21.9,0.27,[4.17,-4.87,0.81,4.62,-4.7,0.79,5.06,-4.51,0.78,5.47,-4.34,0.78,5.92,-4.16,0.78,6.35,-4.0,0.76]],[-0.2,0.2,[-2.08,-4.33,0.71,-1.6,-4.34,0.72,-1.17,-4.34,0.72,-0.71,-4.34,0.72,-0.28,-4.34,0.72,0.17,-4.34,0.72,0.6,-4.34,0.73,1.05,-4.34,0.73,1.49,-4.31,0.72,1.94,-4.31,0.73]],[0.0,0.19,[2.44,-4.31,0.72]],[23.0,0.19,[-5.47,-3.32,0.66,-5.07,-3.52,0.66,-4.64,-3.69,0.66,-4.19,-3.87,0.67,-3.78,-4.05,0.68]],[-21.3,0.19,[4.09,-4.03,0.68,4.51,-3.88,0.66,4.94,-3.71,0.66,5.39,-3.53,0.65,5.82,-3.36,0.65]],[-0.2,0.11,[-2.04,-3.53,0.6,-1.61,-3.53,0.61,-1.18,-3.53,0.61,-0.73,-3.53,0.61,-0.29,-3.53,0.62,0.15,-3.53,0.62,0.59,-3.53,0.62,1.04,-3.53,0.62,1.49,-3.53,0.62,1.92,-3.53,0.63,2.37,-3.5,0.62]],[23.7,0.1,[-4.92,-2.67,0.59,-4.53,-2.85,0.58,-4.08,-3.04,0.59,-3.67,-3.22,0.6]],[-23.7,0.1,[3.96,-3.21,0.62,4.36,-3.04,0.61,4.8,-2.85,0.61,5.21,-2.67,0.61]],[-0.7,0.04,[-1.93,-2.78,0.52,-1.5,-2.75,0.53,-1.03,-2.75,0.54,-0.55,-2.75,0.54,-0.09,-2.75,0.54,0.38,-2.75,0.54,0.86,-2.75,0.55,1.32,-2.76,0.55,1.8,-2.75,0.55]],[0.0,0.04,[2.29,-2.72,0.53]],[22.7,0.02,[-4.41,-2.05,0.5,-3.98,-2.23,0.5,-3.58,-2.4,0.51]],[-23.1,0.02,[3.88,-2.4,0.54,4.3,-2.22,0.54,4.72,-2.04,0.55]]];
 // </h1-seats>
 const MDA_SPEC = {
-  pre: 45,                      // minutes before the curtain that a performance's people are planned from
-  arrive: [-40, -6],            // minutes: the first and the last arrival on Broadway (most between −32 and −10)
-  open: 30, streetOpen: 42,     // minutes before the curtain: the house doors open; the street doors
+  pre: 62,                      // minutes before the curtain that a performance's people are planned from (THE QUEUE: the first from an hour before)
+  arrive: [-60, -6],            // minutes: the first and the last arrival on Broadway (a few from an hour before, most between −32 and −10)
+  queue: { step: 0.325, gap: 1.4, head: 1.7, w: [-0.75, -1.4] },   // THE QUEUE: m back along the line per person (two files 0.65 m apart in each, staggered), s per person through the doors, m from the doors' middle to its head, the files' w (the street frame's: 0 the building line)
+  open: DOORS_OPEN, streetOpen: DOORS_OPEN,   // minutes before the curtain: the house doors open; the street doors (THE DOORS AT THE HALF: both at DOORS_OPEN; the street doors were 42 before)
   queueFor: 150,                // s after the house opens that a new arrival still waits at a spot (the queue at the doors)
   inner: 0.85, walk: [1.05, 1.45],   // m/s: everyone's pace inside a house (the aisles, the rows); on Broadway and in the lobby, each their own
   gap: 0.8, gapOut: 0.55,       // s between two people through one house door, going in and coming out
   legroom: 0.335,               // m in front of a seat's middle: its row's legroom (the way along the row)
-  away: [32, 48], lane: [-1.2, -3.4],   // m along Broadway that people come from and go to; across the pavement (the street frame's w)
+  away: [32, 48], lane: [-2.2, -3.6],   // m along Broadway that people come from and go to; across the pavement (the street frame's w; THE QUEUE: out past the line's two files, from −1.2…−3.4)
   ways: { lobby: 0.36, out: 1.4 },       // m: a way's width to wander across (LIKE REAL PEOPLE): the lobby, the pavement; 0 in a house
   grid: { house: 0.05, lobby: 0.1, rise: 0.26, room: 0.10, lobbyRoom: 0.3, lobbyY: [0.83, 0.91], spotRoom: 0.32, budget: 9000 },
   spot: { step: 0.62, jit: 0.08, lane: 0.6 },
@@ -35487,6 +35630,53 @@ function mdaStreetLeg(H, dir, dist, w) {
   pts.push([H.streetX, rayDown(H.streetX, 2.0, -23.6) ?? STREET.top, -23.6, MDA_SPEC.ways.out]);
   return pts;
 }
+// THE QUEUE (THE DOORS AT THE HALF, 2026-12-21; Jack: "people line up befor that"): a house's line on Broadway outside its own
+// street doors, along the building line away from the other house's (house 1's west, Theatre 2's east: H.queueDir) — two files
+// (w MDA_SPEC.queue.w, off the passers-by's lane), 0.65 m apart in each and staggered, so the k-th in line stands step × k back
+// from its head (file k % 2), facing the doors. Before the doors open it stands (each shifting about, looking round: mdaPose);
+// from DOORS_OPEN it files in, one through the doors every gap s, the whole line moving up together; whoever arrives while it is
+// still going in joins its back where the back is then, and after it has gone in they walk straight in. Pure in t, as the rest.
+function mdaQueue(H) {
+  if (H.queueLine) return H.queueLine;
+  if (!stBuilt || !stBuilt.F) return null;
+  const F = stBuilt.F, Q = MDA_SPEC.queue, sk = STREET.skin, dir = H.queueDir || -1, sg = dir < 0 ? 1 : -1;
+  const zf = x => sk.z0 + (sk.z1 - sk.z0) * (x - sk.x0) / (sk.x1 - sk.x0);   // the Midtown block's front
+  // the building side of the line: along the Midtown front from the head to the block's corner, then (house 1) west along the north
+  // row's building line (the street frame's w 0, which meets the front at that corner), or (Theatre 2) south down the Van Wezel's
+  // west wall to that line and east along it
+  const hx = H.streetX + dir * Q.head, base = [[hx, zf(hx)]];
+  if (dir < 0) { base.push([sk.x0 + 0.3, zf(sk.x0 + 0.3)]); const [u0] = F.uw(sk.x0, sk.z0); for (let k = 1; k <= 6; k++) base.push(F.P(u0 - 10 * k, 0)); }
+  else { const xe = sk.x1 - 0.6; let z = zf(xe); base.push([xe - 1.5, zf(xe - 1.5)], [xe, z - 1.5]); while (F.uw(xe, z)[1] > 0.3 && z > zf(xe) - 14) z -= 0.25; base.push([xe, z]); const [u1] = F.uw(xe, z); for (let k = 1; k <= 6; k++) base.push(F.P(u1 + 10 * k, 0)); }
+  const files = Q.w.map(w => {
+    const d = -w, pts = base.map((p, i) => {   // each vertex out to the street side by d (the mean of its two segments' normals)
+      let nx = 0, nz = 0;
+      for (const [a, b] of [[base[i - 1], p], [p, base[i + 1]]]) { if (!a || !b) continue; const tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1; nx += sg * -tz / L; nz += sg * tx / L; }
+      const L = Math.hypot(nx, nz) || 1; return [p[0] + nx / L * d, p[1] + nz / L * d];
+    });
+    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts, cum };
+  });
+  const ground = (x, z) => rayDown(x, 2.0, z) ?? STREET.top;
+  // a point c metres back along file col → [x, y, z, yaw (facing the head)]; the file's points from c up to its head (a walk)
+  const pt = (col, c) => { const f = files[col]; let i = 1; while (i < f.cum.length - 1 && f.cum[i] < c) i++; const a = f.pts[i - 1], b = f.pts[i], L = f.cum[i] - f.cum[i - 1] || 1, u = Math.min(1, Math.max(0, (c - f.cum[i - 1]) / L)), x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u; return [x, ground(x, z), z, Math.atan2(a[0] - b[0], a[1] - b[1])]; };
+  const walk = (col, c) => { const f = files[col], out = [pt(col, c)]; for (let i = f.cum.length - 1; i >= 0; i--) if (f.cum[i] < c - 0.05) out.push([f.pts[i][0], ground(f.pts[i][0], f.pts[i][1]), f.pts[i][1]]); if (out.length < 2 || Math.hypot(out[out.length - 1][0] - f.pts[0][0], out[out.length - 1][2] - f.pts[0][1]) > 0.01) out.push(pt(col, 0)); return out.map(q => [q[0], q[1], q[2], 0]); };
+  const lane = (x, z, w) => { const [u] = F.uw(x, z), [lx, lz] = F.P(u, w); return [lx, ground(lx, lz), lz]; };
+  return (H.queueLine = { F, dir, base, files, pt, walk, lane, street: { x: H.streetX, z: -23.6 } });
+}
+// the r-th arrival (r: { p, legs, toDoor }) as the k-th in line, if there is still a line when they reach its back → p.wayIn
+function mdaQueueJoin(QL, r, k, tOpen) {
+  const Q = MDA_SPEC.queue, p = r.p, col = k % 2, v = Q.step / Q.gap, c0 = k * Q.step, back = t => Math.max(0, c0 - v * Math.max(0, t - tOpen));
+  const way = c => { const s = QL.pt(col, c), l = QL.lane(s[0], s[2], p.w); return vwAudPath([r.legs[0], [...l, 0.4], [s[0], s[1], s[2], 0]]); };
+  let c = back(r.tIn), A = way(c), tr = p.tA + A.len / p.v;
+  for (let i = 0; i < 3; i++) { c = back(tr); A = way(c); tr = p.tA + A.len / p.v; }   // (the back moves up while they walk to it)
+  if (tr >= tOpen + k * Q.gap - 0.5) return false;                   // the line has gone in (their turn at the doors already past)
+  const tHead = tOpen + k * Q.gap, tMove = Math.max(tr, tOpen), here = QL.pt(col, c), head = QL.pt(col, 0), segs = [{ a: p.tA, b: tr, k: 0, P: A, q: 2 }];   // (q 2: on the way to the line; 1: in it)
+  if (tMove > tr + 0.05) segs.push({ a: tr, b: tMove, k: 1, x: here[0], y: here[1], z: here[2], yaw: here[3], q: 1 });
+  if (tHead > tMove + 0.05) segs.push({ a: tMove, b: tHead, k: 0, P: vwAudPath(QL.walk(col, c)), q: 1 });
+  const by = [QL.street.x + QL.dir * 0.9, 0, QL.street.z - 0.8]; by[1] = rayDown(by[0], 2.0, by[2]) ?? STREET.top;   // (in round the open street-door leaf, which swings out over the pavement)
+  p.wayIn = { Q: segs, tHead: Math.max(tHead, tMove), A: vwAudPath([[head[0], head[1], head[2], 0], [...by, 0], ...r.toDoor]) }; p.qk = k;
+  return true;
+}
 function mdaPlan(H, perf) {
   const t0 = performance.now(), M = MDA_SPEC, rnd = vwAudRng(mdaSeed(perf.key)), E = H.events(perf), seats = H.seats;
   const fill = Math.min(0.97, H.fill(perf)), kids = perf.matinee && (perf.dow === 0 || perf.dow === 6) ? M.kids.matinee : M.kids.other;
@@ -35495,7 +35685,7 @@ function mdaPlan(H, perf) {
   const pick = a => a[Math.floor(rnd() * a.length)], wr = vwAudRng(mdaSeed(perf.key) + 5), [wl, ws] = VWA.ways.waves;
   const people = sold.map(si => {
     const kid = rnd() < kids, s = seats[si];
-    const u = rnd(), mb = u < 0.22 ? 30 + 10 * rnd() : u < 0.88 ? 10 + 22 * Math.pow(rnd(), 0.8) : -M.arrive[1] + 4 * rnd(), tA = -60 * Math.min(-M.arrive[0], Math.max(-M.arrive[1], mb));   // (minutes before: a few early, most 10–32, a few late)
+    const u = rnd(), mb = u < 0.08 ? 45 + 15 * rnd() : u < 0.25 ? 30 + 15 * rnd() : u < 0.88 ? 10 + 22 * Math.pow(rnd(), 0.8) : -M.arrive[1] + 4 * rnd(), tA = -60 * Math.min(-M.arrive[0], Math.max(-M.arrive[1], mb));   // (minutes before: a few early, most 10–32, a few late)
     return { seat: si, side: s.side, sc: kid ? M.kids.sc[0] + rnd() * (M.kids.sc[1] - M.kids.sc[0]) : 0.92 + rnd() * 0.15, kid, look: rnd() * 2 - 1, v: M.walk[0] + rnd() * (M.walk[1] - M.walk[0]),
       cols: [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)], tA, dir: rnd() < 0.5 ? -1 : 1,
       away: M.away[0] + rnd() * (M.away[1] - M.away[0]), w: M.lane[0] + rnd() * (M.lane[1] - M.lane[0]), u1: rnd(), u2: rnd(), u3: rnd(),
@@ -35504,9 +35694,10 @@ function mdaPlan(H, perf) {
   const tOpen = -60 * M.open, inner = M.inner, free = { lobby: H.spots.slice(), out: H.spotsOut.slice(), bar: H.spotsBar.slice() }, used = new Set();
   const spotFor = (p, kinds) => { for (const k of kinds) { const L = free[k]; if (!L.length) continue; const sd = H.sides[p.side]; let bi = -1, bd = Infinity; for (let n = 0; n < Math.min(L.length, 40); n++) { const j = Math.floor(rnd() * L.length), q = L[j], d = Math.hypot(q.x - sd.x, q.z - MDA_LOBBY.door) * (0.6 + 0.8 * rnd()); if (d < bd) { bd = d; bi = j; } } const q = L[bi]; L.splice(bi, 1); return q; } return null; };
   const sk = 's:' + H.streetDoor;
-  // 1. ARRIVING: Broadway to the street doors; the early ones (the house not open yet, or its queue) wait at a spot of their own;
-  //    after that a share stop in the lobby a few minutes (at a spot free by then) before going in; the rest straight to their door
-  const ins = [], arr = [], release = new Map();
+  // 1. ARRIVING: Broadway to the street doors; the early ones (before the doors open, or while the line is still going in) join THE
+  //    QUEUE outside them and file in from the doors' opening; after that a share stop in the lobby a few minutes (at a spot free
+  //    by then) before going in; the rest straight to their door. (No queue — the street not built —: the early ones wait at a spot.)
+  const ins = [], arr = [], release = new Map(), QL = mdaQueue(H); let qn = 0;
   for (const p of people) {
     const sd = H.sides[p.side], legs = mdaStreetLeg(H, p.dir, p.away, p.w);
     const toDoor = mdaLobbyWay(legs[2][0], legs[2][2], 'd:' + sd.name);   // from the pavement in front, through the street doors, to the house door
@@ -35526,7 +35717,8 @@ function mdaPlan(H, perf) {
     return null;
   };
   for (const r of arr) {
-    const p = r.p, sd = H.sides[p.side], legs = r.legs, early = r.tIn < tOpen + M.queueFor, linger = !early && p.u3 < M.linger.share && r.tIn < -60 * M.linger.until - 60;
+    if (QL && mdaQueueJoin(QL, r, qn, tOpen)) { const W = r.p.wayIn; ins.push({ p: r.p, side: r.p.side, e: W.tHead + W.A.len / r.p.v }); qn++; continue; }   // THE QUEUE
+    const p = r.p, sd = H.sides[p.side], legs = r.legs, early = !QL && r.tIn < tOpen + M.queueFor, linger = !early && p.u3 < M.linger.share && r.tIn < -60 * M.linger.until - 60;
     const spot = early || linger ? spotAt(p, early ? ['lobby', 'out'] : ['lobby'], r.tIn) : null;
     if (spot) {
       const A = spot.kind === 'out' ? vwAudPath([legs[0], legs[1], [spot.x, spot.y, spot.z, MDA_SPEC.ways.out]])   // along Broadway to a spot outside (the lobby full)
@@ -35546,9 +35738,10 @@ function mdaPlan(H, perf) {
       const dep = q.t - W.B.len / p.v;
       p.seg.push({ a: p.tA, b: W.tSpot, k: 0, P: W.A }, { a: W.tSpot, b: dep, k: 1, x: p.spot.x, y: p.spot.y, z: p.spot.z, yaw: p.spot.yaw + p.look * 0.4 }, { a: dep, b: q.t, k: 0, P: W.B });
     } else {
-      const reach = p.tA + W.A.len / p.v, end = W.A.p.length / 3 - 1;
-      if (q.t - reach > 0.5) { const at = vwAudAt(W.A, W.A.len, {}); p.seg.push({ a: p.tA, b: reach, k: 0, P: W.A }, { a: reach, b: q.t, k: 1, x: at.x, y: at.y, z: at.z, yaw: at.yaw }); }   // (held a moment at the door: the queue)
-      else p.seg.push({ a: p.tA, b: q.t, k: 0, P: W.A });
+      if (W.Q) p.seg.push(...W.Q);                                    // (THE QUEUE: in line on Broadway, then through the street doors from its head)
+      const t0w = W.Q ? W.tHead : p.tA, reach = t0w + W.A.len / p.v;
+      if (q.t - reach > 0.5) { const at = vwAudAt(W.A, W.A.len, {}); p.seg.push({ a: t0w, b: reach, k: 0, P: W.A }, { a: reach, b: q.t, k: 1, x: at.x, y: at.y, z: at.z, yaw: at.yaw }); }   // (held a moment at the door: the queue)
+      else p.seg.push({ a: t0w, b: q.t, k: 0, P: W.A });
     }
     p.tSeat = q.t + I.len / inner;
     p.seg.push({ a: q.t, b: p.tSeat, k: 0, P: I });
@@ -35606,16 +35799,17 @@ function mdaWhere(p, t) {
   p.si = k; const g = S[k]; if (t >= g.b) return null;   // gone home
   return g;
 }
-const mdaZone = z => z < -22.3 ? 'out' : z < -15.1 ? 'lobby' : 'house';
+const mdaZone = (z, x) => z < -22.3 || (x !== undefined && (x < MDA_LOBBY.box[0] || x > MDA_LOBBY.box[2])) ? 'out' : z < -15.1 ? 'lobby' : 'house';   // (x: THE QUEUE's line past the block's west corner, where the north row stands further back)
 function mdaCounts(H, plan, t) {
-  const c = { seated: 0, house: 0, lobby: 0, out: 0, notYet: 0, gone: 0, sold: plan ? plan.sold : 0 };
+  const c = { seated: 0, house: 0, lobby: 0, out: 0, queue: 0, notYet: 0, gone: 0, sold: plan ? plan.sold : 0 };
   if (!plan) return c;
   for (const p of plan.people) {
     const g = mdaWhere(p, t);
     if (!g) { if (t < p.seg[0].a) c.notYet++; else c.gone++; continue; }
     if (g.k === 2) { c.seated++; continue; }
-    const z = g.k === 1 ? g.z : (vwAudAt(g.P, Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len), MDA_O), MDA_O.z);
-    c[mdaZone(z)]++;
+    if (g.q === 1) c.queue++;                                          // (THE QUEUE: in line on Broadway — counted outside too)
+    const z = g.k === 1 ? g.z : (vwAudAt(g.P, Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len), MDA_O), MDA_O.z), x = g.k === 1 ? g.x : MDA_O.x;
+    c[mdaZone(z, x)]++;
   }
   return c;
 }
@@ -35655,7 +35849,7 @@ function mdaPose(H, t) {
       if (sat) H.seat.forEach((m, k) => m.setColorAt(p.seat, mdaC.setHex(p.cols[k])));
     }
     if (!g || g.k === 2) continue;
-    if (g.k === 1) { put(p, g.x, g.y, g.z, g.yaw, false, 0); continue; }
+    if (g.k === 1) { if (g.q === 1) { const w = p.wav, s = Math.sin(t * w[2] * 0.6 + w[3]); put(p, g.x + 0.03 * Math.sin(t * 0.9 + w[1]), g.y, g.z, g.yaw + 0.3 * s * w[4] + 0.12 * Math.sin(t * 0.37 + w[5]), false, 0); } else put(p, g.x, g.y, g.z, g.yaw, false, 0); continue; }   // (THE QUEUE: in line, shifting their weight, looking round)
     const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len);
     vwAudPlace(g.P, s, vwAudLat(p, s), MDA_O); put(p, MDA_O.x, MDA_O.y, MDA_O.z, MDA_O.yaw, true, s);
   }
@@ -35864,7 +36058,24 @@ function mdaCheck(H) {
   line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them${pairAt.length ? ' (' + pairAt.join('; ') + ')' : ''}`);
   const seat2 = mdaCounts(H, plan, -120), out = mdaCounts(H, plan, E.out - 1);
   line(seat2.seated >= plan.sold * 0.97 && out.seated + out.house + out.lobby + out.out === 0, `two minutes before the curtain ${seat2.seated} / ${plan.sold} seated; at the house lights out ${out.seated + out.house + out.lobby + out.out} left in the building or on Broadway`);
+  // 3b. THE QUEUE (THE DOORS AT THE HALF): 35 minutes before the curtain nobody of the public inside and the early ones in line on
+  //     Broadway (none nearer another than 0.45 m, none in a wall, a door or the road); just after the doors open the head going in;
+  //     25 minutes before the line shorter, people in the lobby and the house
+  if (H.queueLine) {
+    const QLn = H.queueLine, inLine = t => { const pts = []; for (const p of plan.people) { const g = mdaWhere(p, t); if (!g || g.q !== 1) continue;
+ if (g.k === 1) pts.push([g.x, g.y, g.z]); else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, 0, MDA_O); pts.push([MDA_O.x, MDA_O.y, MDA_O.z]); } } return pts; };
+    const q35 = inLine(-60 * (M.open + 5)), c35 = mdaCounts(H, plan, -60 * (M.open + 5)), q29 = inLine(-60 * (M.open - 1)), c29 = mdaCounts(H, plan, -60 * (M.open - 1)), q25 = inLine(-60 * (M.open - 5)), c25 = mdaCounts(H, plan, -60 * (M.open - 5));
+    let near = Infinity, wall = 0, road = 0, wallAt = '';
+    for (const pts of [q35, q29, q25]) {
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) near = Math.min(near, Math.hypot(pts[i][0] - pts[j][0], pts[i][2] - pts[j][2]));
+      for (const [x, y, z] of pts) { const f = rayDown(x, y + 0.4, z); let w = f === null || Math.abs(f - y) > 0.25; for (const hh of [1.0, 1.5]) for (let a = 0; a < 8 && !w; a++) if (rayH(x, y + hh, z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.2) < 0.2) w = true; if (w) { wall++; wallAt = wallAt || ` (at ${x.toFixed(2)}, ${z.toFixed(2)})`; } if (QLn.F.uw(x, z)[1] < -(STREET.walk - 0.3)) road++; }
+    }
+    const long = q35.length * M.queue.step;
+    line(c35.house + c35.lobby === 0 && q35.length >= 10 && near >= 0.45 && !wall && !road && c29.lobby + c29.house > 0 && q25.length < q29.length && c25.lobby + c25.house + c25.seated > 0,
+      `the queue on Broadway: ${M.open + 5} min before ${q35.length} in line (${long.toFixed(1)} m from the doors' middle; ${c35.house + c35.lobby} inside), ${M.open - 1} min before ${q29.length} (the doors open at ${M.open}: ${c29.lobby + c29.house} through them), ${M.open - 5} min before ${q25.length} with ${c25.lobby} in the lobby, ${c25.house} in the aisles, ${c25.seated} seated; the nearest two in line ${Number.isFinite(near) ? near.toFixed(2) : '—'} m apart; ${wall} in a wall or off the pavement (0.2 m round at 1.0 and 1.5 m)${wallAt}, ${road} in the road`);
+  }
   // 4. by the clock: a landing equals playing up to it (the plan stepped a frame at a time over a minute, the bodies posed)
+
   const keepPlan = H.plan, keepT = H.t, lab = T[Math.min(2, T.length - 1)][0], tL = T[Math.min(2, T.length - 1)][1];
   mdaUnseat(H, keepPlan); H.plan = plan; mdaUnseat(H, plan);
   for (let t = tL - 60; t <= tL + 1e-6; t += 1 / 30) mdaPose(H, t);
@@ -35890,7 +36101,7 @@ function mdaApi(key) {
   return {
     get state() { return H() ? mdaState(H()) : null; }, at: when => H() ? mdaAt(H(), when) : null, build: () => H() ? (mdaBuildNow(H()), mdaState(H())) : null,
     practice(on) { const h = H(); return h ? mdaPractice(h, on === undefined ? !h.practice : on) : null; }, clear() { return H() ? mdaClear(H()) : null; },
-    check: () => H() ? mdaCheck(H()) : null, get sound() { return MDA.snd ? { context: MDA.snd.ctx.state, made: MDA.snd.made, now: MDA.snd.h[key] ? MDA.snd.h[key].want : null } : { context: 'not made (waits for a click)' }; },
+    check: () => H() ? opCheck(key, () => mdaCheck(H())) : null,   // (THE OPENING NIGHTS: a dark house's says so, and checks a show night) get sound() { return MDA.snd ? { context: MDA.snd.ctx.state, made: MDA.snd.made, now: MDA.snd.h[key] ? MDA.snd.h[key].want : null } : { context: 'not made (waits for a click)' }; },
     sound_enable() { MDA.sndForce = true; return 'the crowd sound will be made on the next frame'; },
     get seats() { const h = H(); return h && h.seats ? h.seats.map(s => ({ x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2), yaw: +(s.yaw * 180 / Math.PI).toFixed(1), row: s.row, side: s.side })) : null; },
     get plan() { return H() ? H().plan : null; }, spec: MDA_SPEC, get house() { return H(); },
@@ -35904,12 +36115,12 @@ function mdaHouse(o) {
 }
 // ---- HOUSE 1: Hamilton on its own clock (HOUSE 1'S EVENING), on hamilton-h1 and THE SIDES' Midtown side
 mdaHouse({
-  key: 'h1', name: 'house 1', short: 'House 1', where: 'h1', dx: 0, seed: 1301, streetX: 0, streetDoor: 'Midtown street doors', doorNames: ['house right', 'house left'],
+  key: 'h1', name: 'house 1', short: 'House 1', where: 'h1', dx: 0, seed: 1301, streetX: 0, queueDir: -1, streetDoor: 'Midtown street doors', doorNames: ['house right', 'house left'],
   zone: [-9.3, 8.6], bar: [19.5, 26.6],
   avail: () => !!H1E.on, wanted: () => true, now: () => hsNowMs(), lobbySide: () => camera.position.x < HOUSE2.dx / 2,
   perfAt(ms) {
     const L = hsLine('h1'); if (!L) return null;
-    const gm = urcMin(ms), dow = new Date(ms).getDay(), W = hsWindows('h1', dow);
+    const gm = urcMin(ms), dow = new Date(ms).getDay(), W = hsWindows('h1', dow, ms);
     for (const w of W) if (gm >= w.C - MDA_SPEC.pre && gm < w.C + L.end / 60 + HOUSES.h1.after) return { C: w.C, P: (gm - w.C) * 60, dow, matinee: w.matinee };
     return null;
   },
@@ -36577,7 +36788,7 @@ const SOUND_API = {
    `seconds` in silence (one quiet note, never an error). Volume: the Show panel's (SHW.vol) × Theatre 2's level.
    MIDTOWN.theatre2.show = { state, play(), pause(), stop(), seek(t), item(i), load(), back(), check(), stateAt(t), d, api };
    MIDTOWN.theatre2.day = { state, times, people (empty: the crews, cast and audience walking in are a later job), at(when) }. */
-const T2_DAY = { curtain: 19 * 60, matinee: 13 * 60, matineeDays: [0, 6], open: 30, after: 15, jump: 0.25, stall: 90, people: [] };
+const T2_DAY = { curtain: 19 * 60, matinee: 13 * 60, matineeDays: [0, 6], open: DOORS_OPEN, after: 15, jump: 0.25, stall: 90, people: [] };
 const T2_LOAD = { after: 2.0, probe: 60, dwell: 0.4 };       // s of frames after ready before a load may start; s between looks for missing recordings; s in Theatre 2 (no flight under way) before it loads
 // the set module's calls (assets/pembertons/scenery.js: its api, as built on branch heist on 2026-12-21) — the stand-in has the same
 const T2_CALLS = ['state', 'closing', 'dawn', 'train', 'trainOn', 'bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'elevatorBulb', 'toyChest', 'toy', 'toysAll', 'toyMotion', 'toysBow', 'parcels', 'snow', 'flashlight', 'clock', 'gladysRibbon'];
@@ -36699,10 +36910,14 @@ function t2Apply(api, S, applied, force) {
 }
 // ---- THE CLOCK: Theatre 2's time of day, its performances, where the show is
 function t2Ms() { return urcReal() + T2S.off * 60000; }
-function t2Perfs(dow) { return T2_DAY.matineeDays.includes(dow) ? [T2_DAY.matinee, T2_DAY.curtain] : [T2_DAY.curtain]; }
+function t2Perfs(dow, ms, stage) {                                   // (ms: the date — THE OPENING NIGHTS; stage: the stage's own clock, which his Play in a dark house runs)
+  const all = T2_DAY.matineeDays.includes(dow) ? [T2_DAY.matinee, T2_DAY.curtain] : [T2_DAY.curtain];
+  if (ms === undefined) return all;
+  return opDark('t2', ms) ? (stage && OPN.manual.t2 ? all : []) : opFirst('t2', ms) ? all.slice(-1) : all;
+}
 // the day at a moment (ms of the game's clock): { phase: 'dark' | 'house' | 'show' | 'after', C (the curtain, minutes of the day), P (s into the show), gm, dow, next }
 function t2Phase(ms, d = T2S.d) {
-  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = d ? d.len / 60 : 32, perfs = t2Perfs(dow);
+  const gm = urcMin(ms), dow = new Date(ms).getDay(), L = d ? d.len / 60 : 32, perfs = t2Perfs(dow, ms, true);
   for (const C of perfs) {
     if (gm < C - T2_DAY.open) continue;
     if (gm < C) return { phase: 'house', C, P: (gm - C) * 60, gm, dow };
@@ -36723,7 +36938,7 @@ function t2Tick(dt) {
   const nowW = performance.now(), gap = T2S.wall ? (nowW - T2S.wall) / 1000 : 0; T2S.wall = nowW;
   const real = urcReal(), day = urcDate(real), sh = t2SharedOff();
   if (!T2S.day) T2S.day = day;
-  if (day !== T2S.day) { T2S.day = day; T2S.off = 0; T2S.hold = false; T2S.paused = false; T2S.urcOff = sh; T2S.dirty = true; }   // REAL MIDNIGHT: the skip is over (THE REAL CLOCK)
+  if (day !== T2S.day) { T2S.day = day; OPN.manual.t2 = false; T2S.off = 0; T2S.hold = false; T2S.paused = false; T2S.urcOff = sh; T2S.dirty = true; }   // REAL MIDNIGHT: the skip is over (THE REAL CLOCK)
   if (!Number.isFinite(T2S.urcOff)) T2S.urcOff = 0;               // (from real time: a kept skip the world clock loads is a jump followed, whichever ticks first — THE WORLD CLOCK)
   const jump = sh - T2S.urcOff; T2S.urcOff = sh;
   if (Math.abs(jump) > T2_DAY.jump) { T2S.off += jump; T2S.hold = false; T2S.paused = false; T2S.dirty = true; }   // the shared skip, followed
@@ -36777,7 +36992,7 @@ function t2Tick(dt) {
   return (moved && vis) || crewMoved;
 }
 // the second of the show the stage shows: the house open → the top (the train running before it); after and dark → the end
-function t2StageT(ph) { const L = T2S.d.len; return ph.phase === 'show' ? ph.P : ph.phase === 'house' ? Math.min(0, ph.P) : L + 60; }
+function t2StageT(ph) { const L = T2S.d.len; return ph.phase === 'show' ? ph.P : ph.phase === 'house' ? Math.min(0, ph.P) : ph.phase === 'dark' && opDark('t2', t2Ms()) ? -1 : L + 60; }   // (THE OPENING NIGHTS: a house not yet open rests at its top — nobody left on the stage from an evening it never played)
 function t2ItemAt(P) { const d = T2S.d; if (!d || !(P >= 0)) return null; for (const it of d.items) if (P < it.end) return it; return null; }
 // the house's own lights through the day: the ghost light out while the house is open, on when it is dark (only at a change of
 // phase: his own presses of the ghost light and the worklight stand until the next). Theatre 2 has no house-light rig of its own
@@ -37088,6 +37303,7 @@ async function t2Warm() {
 }
 function t2Play() {
   if (!T2S.ok) return null;
+  if (opDark('t2', t2Ms()) && !OPN.manual.t2) { OPN.manual.t2 = true; T2S.perf = t2Phase(t2Ms()); }   // THE OPENING NIGHTS: his Play in a dark house runs the stage's clock (no audience)
   if (T2S.hold) { T2S.hold = false; T2S.dirty = true; }
   else if (T2S.paused) T2S.paused = false;
   else if (T2S.perf && T2S.perf.phase !== 'show') { const C = t2RefCurtain(t2Ms()); T2S.off += (C - urcMin(t2Ms())); T2S.dirty = true; }   // outside a show: the nearest performance from its top, now
@@ -37097,12 +37313,14 @@ function t2Play() {
 function t2Pause() { if (!T2S.ok || !T2S.perf || T2S.perf.phase !== 'show' || T2S.hold) return t2State(); T2S.paused = true; T2S.P = T2S.perf.P; t2Hush(); return t2State(); }
 function t2Stop() {   // to the top of the show, held for Play
   if (!T2S.ok) return null;
+  if (OPN.manual.t2) { OPN.manual.t2 = false; T2S.hold = false; T2S.paused = false; T2S.off = t2SharedOff(); T2S.dirty = true; t2Hush(); return t2State(); }   // THE OPENING NIGHTS: Stop in a dark house — dark again
   const ph = T2S.perf && T2S.perf.phase !== 'dark' ? T2S.perf : { C: t2RefCurtain(t2Ms()) };
   T2S.hold = true; T2S.paused = false; T2S.holdC = ph.C; T2S.holdOff = T2S.off; T2S.dirty = true; t2Hush();
   return t2State();
 }
 function t2Seek(t) {
   if (!T2S.ok || !T2S.d || !Number.isFinite(+t)) return null;
+  if (opDark('t2', t2Ms())) OPN.manual.t2 = true;                 // (THE OPENING NIGHTS: a seek in a dark house is his own run too)
   const P = THREE.MathUtils.clamp(+t, 0, T2S.d.len - 0.01), ms = t2Ms(), C = T2S.perf && T2S.perf.phase === 'show' ? T2S.perf.C : t2RefCurtain(ms);
   T2S.hold = false; T2S.off += (C + P / 60) - urcMin(ms); T2S.P = P; T2S.dirty = true; T2S.prevPhase = 'show';
   if (T2S.paused) T2S.P = P;
@@ -37117,7 +37335,8 @@ function t2State() {
   if (!T2S.ok) return { production: THEATRE2 ? THEATRE2.key : null, ok: false, why: T2S.err || (!THEATRE2 ? NO_THEATRE2 : !THEATRE2.show ? `${THEATRE2.name} has no show file (THEATRE 2'S EVENING is idle)` : 'the show file is still loading') };
   const ph = T2S.perf || t2Phase(t2Ms()), it = ph.phase === 'show' ? t2ItemAt(ph.P) : null;
   return { production: THEATRE2.key, ok: true, loaded: T2S.loaded, set: T2S.loaded ? (T2S.real ? 'the set module' : 'the stand-in: ' + T2S.why) : 'not loaded',
-    phase: ph.phase, state: T2S.hold ? 'holding at places' : ph.phase !== 'show' ? ph.phase : T2S.paused ? 'paused' : 'playing',
+    phase: ph.phase, state: T2S.hold ? 'holding at places' : ph.phase !== 'show' ? (ph.phase === 'dark' && opDark('t2', t2Ms()) ? `dark — ${opWords('t2', 'long')} (Play runs it for you)` : ph.phase) : T2S.paused ? 'paused' : 'playing',
+
     t: Number.isFinite(T2S.P) ? +T2S.P.toFixed(2) : null, len: +T2S.d.len.toFixed(1), item: it ? { i: it.i, id: it.id, title: it.title, at: +(ph.P - it.start).toFixed(2), of: it.seconds } : null,
     clock: urcClock(ph.gm), curtain: ph.C !== null ? urcClock(ph.C) : null, offMin: +T2S.off.toFixed(3), sharedOffMin: +t2SharedOff().toFixed(3),
     where: BLD.where, heard: +bldLevel('t2').toFixed(2), audio: { here: T2A.here ?? null, of: T2A.of ?? t2Sources(T2S.d).filter(x => x[1]).length, overlay: T2A.ovKey || null, item: T2A.item, note: T2A.note, playing: !!(T2A.el && !T2A.el.paused) } };
@@ -37169,7 +37388,7 @@ function t2UI(force) {
   const now = performance.now(); if (!force && now - T2S.uiAt < 250) return; T2S.uiAt = now;
   const s = t2State(), ph = T2S.perf;
   const tm = ph && ph.C !== null ? t2Times(ph.C) : null;
-  el.querySelector('.st').textContent = !s.ok ? s.why : `${s.clock}  ${s.state === 'holding at places' ? 'At places: Play starts the show' : s.phase === 'house' ? `The house is open — curtain ${s.curtain}` : s.phase === 'after' ? 'After the show: the house lights are up' : s.phase === 'dark' ? `Dark${s.curtain ? ` — the house opens at ${tm.houseOpen} (curtain ${s.curtain})` : ' until tomorrow'}` : `${s.state === 'paused' ? 'Paused' : 'Playing'}: ${s.item ? `${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}`}${s.loaded ? '' : '\nLoading…'}`;
+  el.querySelector('.st').textContent = !s.ok ? s.why : `${s.clock}  ${s.state === 'holding at places' ? 'At places: Play starts the show' : s.phase === 'house' ? `The house is open — curtain ${s.curtain}` : s.phase === 'after' ? 'After the show: the house lights are up' : s.phase === 'dark' ? (opDark('t2', t2Ms()) ? `Dark — ${THEATRE2.name} ${opWords('t2', 'long')}. Play runs it for you (no audience)` : `Dark${s.curtain ? ` — the house opens at ${tm.houseOpen} (curtain ${s.curtain})` : ' until tomorrow'}`) : `${s.state === 'paused' ? 'Paused' : 'Playing'}: ${s.item ? `${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}`}${s.loaded ? '' : '\nLoading…'}`;
   el.querySelector('.bk').hidden = Math.abs(s.offMin - s.sharedOffMin) < 0.5 || s.state === 'holding at places';
   el.querySelector('.pa').disabled = s.state !== 'playing';
   const sc = el.querySelector('.sc'); if (!T2S.drag) sc.value = String(s.phase === 'show' ? Math.max(0, s.t) : s.phase === 'house' ? 0 : s.len);
@@ -38135,7 +38354,7 @@ const T2_PEOPLE_API = {
 
 const T2_SHOW_API = {
   get state() { return t2State(); }, play: () => t2Play(), pause: () => t2Pause(), stop: () => t2Stop(), seek: t => t2Seek(t), item: i => t2Item(i),
-  load: () => t2Load(), back: () => t2Back(), check: () => t2Check(), audioCheck: () => t2AudioCheck(), sfx: (k, o = {}) => t2SfxPlay(Object.assign({ sfx: k }, o), 0.8), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
+  load: () => t2Load(), back: () => t2Back(), check: () => opCheck('t2', () => t2Check()), audioCheck: () => t2AudioCheck(), sfx: (k, o = {}) => t2SfxPlay(Object.assign({ sfx: k }, o), 0.8), stateAt: t => Object.fromEntries(t2StateAt(t)), get d() { return T2S.d; }, get api() { return T2S.api; },
   panel: on => t2Panel(true, on !== false), probe: () => t2Probe(), levels: () => t2SndLevels(),
   get sound() { return { routed: t2SndLive() && !!T2SND.g, zone: T2SND.zone, master: +T2SND.master.toFixed(3), leak: +T2SND.leak.toFixed(3), duck: T2A.duck || 0, elements: [...T2SND.els.values()].filter(Boolean).length, now: T2SND.cur ? Object.fromEntries(['dir', 'rev', 'fc', 'pan', 'box'].map(k => [k, +(+T2SND.cur[k]).toFixed(3)])) : null }; }, get audio() { return { files: Object.fromEntries([...T2A.files].map(([k, f]) => [k, f.state])), item: T2A.item, overlay: T2A.ovKey, sfxFired: T2FX.fired, sfxCtx: T2FX.ctx ? T2FX.ctx.state : null, note: T2A.note, at: T2A.el ? +T2A.el.currentTime.toFixed(3) : null, volume: T2A.el ? +T2A.el.volume.toFixed(3) : null, paused: T2A.el ? T2A.el.paused : null }; }, spec: T2S,
 };
@@ -38235,7 +38454,9 @@ function t2CrewTick(dt) {
 const T2_CREW_API = {
   get state() { return { built: T2C.built, onDuty: t2CrewOn(), drawn: T2C.vis, why: T2C.why, ops: T2C.ops.map(op => ({ name: op.g.name, role: op.role, at: [op.x, op.y, op.z].map(n => +n.toFixed(3)) })) }; },
   // the posts: each operator's chair (fixed), not an audience seat (every seat the audience can be sold ≥ 0.45 m off), on duty with the house
-  check() {
+  // (THE OPENING NIGHTS: with the dates off — a dark Theatre 2 says so: opCheck)
+  check() { return opCheck('t2', () => T2_CREW_API.checkIn()); },
+  checkIn() {
     const fails = [];
     if (!T2C.built) return { pass: null, summary: 'theatre 2 desk crew: not built yet (enter Theatre 2 or its lobby)' };
     const A = MDA.houses.t2, seats = (A && A.seats) || [];
@@ -38263,7 +38484,7 @@ const THEATRE2_API = {
       const groups = []; scene.traverse(o => { if (o.name === 'jt set' || /^Theatre 2: .* rig$/.test(o.name)) groups.push(o.name); });
       if (groups.length) fails.push('in the scene: ' + groups.join(', '));
       if (M && M.jt) fails.push('MIDTOWN.jt is there');
-      const sh = t2Check(); if (!sh.pass) fails.push(...sh.fails.slice(0, 6));
+      const sh = opCheck('t2', () => t2Check()); if (!sh.pass) fails.push(...sh.fails.slice(0, 6));
       const s = `theatre 2: ${fails.length ? 'FAIL' : 'PASS'} — ${THEATRE2.name}: ${T2S.ok ? `the show file loaded, ${T2S.loaded ? `the production loaded (${T2S.real ? 'the set' : 'the stand-in'})` : 'nothing else of it loaded yet (the camera has not been in Theatre 2)'}` : `no show file (${T2S.err || 'loading'}): the stage is bare`}; the show's check ${sh.pass ? 'PASS' : 'FAIL'}${fails.length ? ' · FAILS: ' + fails.join('; ') : ''}`;
       (fails.length ? console.warn : console.info)(s);
       return { pass: !fails.length, fails, summary: s, show: sh };
@@ -38303,13 +38524,14 @@ const THEATRE2_API = {
 const T2_AUD = { seen: false };
 function t2AudD() { return T2S.d || (T2S.ok ? (T2S.d = t2Compile(T2S.raw)) : null); }
 mdaHouse({
-  key: 't2', name: 'Theatre 2', short: 'Theatre 2', where: 't2', dx: HOUSE2.dx, seed: 2307, streetX: HOUSE2.dx, streetDoor: 'Theatre 2 street doors', doorNames: ['Theatre 2 house right', 'Theatre 2 house left'],
+  key: 't2', name: 'Theatre 2', short: 'Theatre 2', where: 't2', dx: HOUSE2.dx, seed: 2307, streetX: HOUSE2.dx, queueDir: 1,
+ streetDoor: 'Theatre 2 street doors', doorNames: ['Theatre 2 house right', 'Theatre 2 house left'],
   zone: [11.2, 26.6], bar: null,
   avail: () => !!(THEATRE2 && T2S.ok),
   wanted: () => T2_AUD.seen || (T2_AUD.seen = BLD.where === 't2' || BLD.where === 'lobby'),
   now: () => t2Ms(), lobbySide: () => camera.position.x >= HOUSE2.dx / 2,
   perfAt(ms) {
-    const d = t2AudD(), len = (d ? d.len : T2_LEN_FALLBACK) / 60, gm = urcMin(ms), dow = new Date(ms).getDay(), perfs = t2Perfs(dow);
+    const d = t2AudD(), len = (d ? d.len : T2_LEN_FALLBACK) / 60, gm = urcMin(ms), dow = new Date(ms).getDay(), perfs = t2Perfs(dow, ms);
     for (const C of perfs) if (gm >= C - MDA_SPEC.pre && gm < C + len + T2_DAY.after) return { C, P: (gm - C) * 60, dow, matinee: perfs.length > 1 && C !== perfs[perfs.length - 1] };
     return null;
   },
