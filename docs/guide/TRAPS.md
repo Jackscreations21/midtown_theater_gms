@@ -3609,6 +3609,7 @@ include the place a failure would show — the corridor behind the house, not on
   1,700 frames a second; inside a `requestAnimationFrame` callback the throw only stops that callback and the promise waiting on it
   never settles. Reduce instead of spreading.
 
+<<<<<<< HEAD
 ## From the front of house (2026-12-22, `front-of-house-detail`)
 
 - **Python's text mode on Windows writes CRLF (again).** The Broadway round's trap still bites: read and write with
@@ -3627,3 +3628,25 @@ include the place a failure would show — the corridor behind the house, not on
   night need `MIDTOWN.street.mode('night')` (and put it back to 'actual': it is remembered in localStorage).
 - **Bulbs as spheres cost more than the marquee.** 92 k triangles of fronts were three quarters bulbs; flat 6-sided discs read
   the same at street distance for an eighth.
+=======
+## From working the stage (2026-12-22, `operate-flys-props`; Jack: "make it so i can actually operate the flys and move around props")
+
+- **A parent's `updateMatrixWorld()` in a per-frame read walks its whole subtree.** Reading 76 props' world poses each frame with
+  `parent.updateMatrixWorld()` (the Understudy's stage frame holds the whole set) cost 16 ms a frame at the fly rail. Read
+  `parent.matrixWorld` as the last frame left it (sets do not move their frames).
+- **The walk's collision grid takes 0.25 s to build on the Van Wezel side (1.37 M triangles):** never rebuild it to pick up or put
+  down a prop. Ghost the prop's old triangles (`col.ghost`, only the walk's own rays pass them) and make the moved prop solid as a
+  turned box through `builtHit`.
+- **A ray from inside the held prop hits the held prop.** Every floor and wall test for a carried or pushed thing runs with
+  `colPlayer` on (the ghosts skipped) and the prop itself skipped in `builtHit` (`WS.skip`), or it stands in its own way.
+- **A wall test straight ahead stops a pull as well as a push** (walking backwards with a wagon): test only when the move is
+  forward.
+- **The comment trap again** (From the load-out): an edit appended `// …` after `try { … }` on one line and swallowed its
+  `finally` — `node --check` the extracted module after every scripted edit.
+- **A material's `onBeforeCompile` may be wrapped later** by another pass (`prev.call(this, sh, r); fn(sh)`): add uniforms and
+  attributes there, but check the compiled source (`gl.getShaderSource`) rather than the function when something does not move.
+- **The scenery's show pieces carry their own rigging lines up past the grid**, so a piece's box is 15–19 m tall: a show line's
+  height is shown as its bottom over the deck, and its low trim is the show's own lowest (else give-back clamps it off its mark).
+- **A view across the street reloads the page** (`go()` → the portal): a check that visits houses to build their props must only
+  visit views on its own side.
+>>>>>>> origin/main

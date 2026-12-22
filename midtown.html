@@ -24501,6 +24501,17 @@ const vwStageMat = {
   vc: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
   floor: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),   // map: vwsFloorTex(), at build
 };
+/* THE LINESETS FLY (WORKING THE STAGE, 2026-12-22; Jack: "make it so i can actually operate the flys"): what hangs on each of the
+   54 linesets (its batten, tape, clamps, trim chains, its load; its lift lines stretched to the loft blocks) stays in the one
+   merged 'vw flies' mesh, each vertex carrying its lineset and how much of the travel it takes (the `fly` attribute, filed by
+   vwStageBuild); the material moves it by uFly[i] = (dy, sway, pipe y): one draw for all 54 still. VWS_FLY.base: each batten's
+   height as built (the house hang); ?flys=0 builds it as before (static). */
+const VWS_FLY = { on: new URLSearchParams(location.search).get('flys') !== '0', base: [], U: { uFly: { value: Array.from({ length: 54 }, () => new THREE.Vector4()) } } };
+if (VWS_FLY.on) vwStageMat.vc.onBeforeCompile = sh => {
+  sh.uniforms.uFly = VWS_FLY.U.uFly;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fly;\nuniform vec4 uFly[54];')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nif (fly.y != 0.0) { vec4 f = uFly[int(fly.x + 0.5)]; transformed.y += fly.y * f.x; transformed.z += max(0.0, f.z - transformed.y) * f.y * step(0.5, fly.y); }');
+};
 // the floors' map: scuffs, specks and seams, 3 m a repeat (grey: the vertex colour carries black or concrete)
 function vwsFloorTex() {
   return underCanvasTex(256, 256, g => {
@@ -24520,7 +24531,10 @@ function vwStageBuild(model) {
   if (!model) return null;
   const t0 = performance.now(), S = VWS, Y = S.deck, G = S.grid, PI = Math.PI, W = S.wall;
   const A = {}, B = {}, F = {};                                 // A: the solid things (the walk's grid); B: what hangs; F: the floors
-  const file = (T, key, g) => { if (g.index) { const n = g.toNonIndexed(); g.dispose(); g = n; } (T[key] = T[key] || []).push(g); return g; };
+  // WORKING THE STAGE (2026-12-22): what flies with lineset i is tagged as it is filed (FT: { i, w, cut, w2 } — a vertex under `cut`
+  // moves w × the line's travel, over it w2: a lift line stretches, its top at the loft block stays) and moved by VWS_FLY's shader
+  let FT = null;
+  const file = (T, key, g) => { if (g.index) { const n = g.toNonIndexed(); g.dispose(); g = n; } if (FT) g.userData.fly = FT; (T[key] = T[key] || []).push(g); return g; };
   const bx = (T, key, x0, x1, y0, y1, z0, z1) => file(T, key, new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const rod = (T, key, a, b, r, seg = 8) => { deskRod(T, key, a, b, r, seg); const g = T[key].pop(); file(T, key, g); };
@@ -24630,6 +24644,8 @@ function vwStageBuild(model) {
   for (let i = 0; i < S.sets.n; i++) {
     const z = vwsZ(i), h = hang.get(i), kind = h ? h.kind : 'out';
     const y = !h ? 23.6 + ((i * 37) % 11) * 0.17 : kind === 'border' ? h.y + 3.6 : h.y;   // the batten's height
+    VWS_FLY.base[i] = y;
+    FT = VWS_FLY.on ? { i, w: 1 } : null;
     // the batten, its tape, its lift lines (a clamp, a trim chain, the cable up to the loft block)
     rod(B, 'pipe', V3(b0 + tape, y, z), V3(b1 - tape, y, z), 0.024, 6);
     const tk = VWS_TAPES[i % VWS_TAPES.length];
@@ -24637,10 +24653,15 @@ function vwStageBuild(model) {
     for (const lx of S.lines) {
       bx(B, 'pipe', lx - 0.04, lx + 0.04, y - 0.035, y + 0.045, z - 0.035, z + 0.035);
       bx(B, 'chain', lx - 0.012, lx + 0.012, y + 0.045, y + 0.34, z - 0.012, z + 0.012);
+      FT = VWS_FLY.on ? { i, w: 1, cut: G - 0.5, w2: 0 } : null;
       bx(B, 'cable', lx - 0.008, lx + 0.008, y + 0.34, G + 0.06, z - 0.008, z + 0.008);
+      FT = null;
       bx(B, 'steel', lx - 0.05, lx + 0.05, G + 0.02, G + 0.24, z - 0.06, z + 0.06);   // the loft block
+      FT = VWS_FLY.on ? { i, w: 1 } : null;
     }
+    FT = null;
     bx(B, 'cable', W.arbor + 0.6, S.lines[S.lines.length - 1], G + 0.28, G + 0.31, z - 0.012, z + 0.012);   // the lift lines' run over the grid to the head block
+    FT = VWS_FLY.on ? { i, w: 1 } : null;
     // what it carries
     if (kind === 'border') { pleat(B, 'black', b0 + 0.1, b1 - 0.1, h.y, y - 0.03, z + 0.05, 0.36, 0.09); hung.push({ i, kind, y0: h.y, x0: b0 + 0.1, x1: b1 - 0.1 }); }
     else if (kind === 'legs') {
@@ -24662,8 +24683,10 @@ function vwStageBuild(model) {
       rod(B, 'pipe', V3(64.8, y - 8.85, z + 0.05), V3(89.2, y - 8.85, z + 0.05), 0.024, 6);
     }
     // the fly wall: two T-tracks, the arbor (high when the batten is in), the purchase lines, the floor block, the lock
+    FT = null;
     const aTop = Math.min(G - 0.5, Math.max(Y + 1.75, G - 0.5 - (y - Y - 1.0))), aBot = aTop - 1.45;
     for (const s of [-1, 1]) bx(A, 'track', W.track, W.track + 0.04, Y, G, z + s * 0.075 - 0.012, z + s * 0.075 + 0.012);
+    if (VWS_FLY.on) { bx(B, 'steel', W.arbor - 0.05, W.arbor + 0.55, G + 0.10, G + 0.62, z - 0.05, z + 0.05); continue; }   // (WORKING THE STAGE: the arbor, its lines, the lock are the kit's — assets/stagecraft)
     bx(A, 'arbor', W.arbor, W.arbor + 0.11, aBot, aTop, z - 0.05, z + 0.05);
     bx(A, 'steel', W.arbor - 0.01, W.arbor + 0.13, aTop, aTop + 0.05, z - 0.06, z + 0.06); bx(A, 'steel', W.arbor - 0.01, W.arbor + 0.13, aBot - 0.05, aBot, z - 0.06, z + 0.06);
     bx(A, 'rope', W.line - 0.01, W.line + 0.01, aTop + 0.05, G + 0.3, z - 0.01, z + 0.01);        // arbor top → head block
@@ -24676,10 +24699,13 @@ function vwStageBuild(model) {
     bx(B, 'steel', W.arbor - 0.05, W.arbor + 0.55, G + 0.10, G + 0.62, z - 0.05, z + 0.05);         // the head block
   }
   // the locking rail, its index strip, its posts; the head-block beam; the strut and the strips over the tracks
+  FT = null;
   const zs0 = vwsZ(0) - 0.35, zs1 = vwsZ(S.sets.n - 1) + 0.35;
-  bx(A, 'steel', W.rail - 0.04, W.rail + 0.14, Y + 0.82, Y + 0.92, zs0, zs1);
-  bx(A, 'card', W.rail + 0.10, W.rail + 0.14, Y + 0.84, Y + 0.90, zs0, zs1);
-  for (let z = zs0; z <= zs1 + 1e-6; z += (zs1 - zs0) / 6) bx(A, 'steel', W.rail, W.rail + 0.10, Y, Y + 0.82, z - 0.04, z + 0.04);
+  if (!VWS_FLY.on) {                                            // (WORKING THE STAGE: the rail is the kit's)
+    bx(A, 'steel', W.rail - 0.04, W.rail + 0.14, Y + 0.82, Y + 0.92, zs0, zs1);
+    bx(A, 'card', W.rail + 0.10, W.rail + 0.14, Y + 0.84, Y + 0.90, zs0, zs1);
+    for (let z = zs0; z <= zs1 + 1e-6; z += (zs1 - zs0) / 6) bx(A, 'steel', W.rail, W.rail + 0.10, Y, Y + 0.82, z - 0.04, z + 0.04);
+  } else bx(A, 'steel', W.rail - 0.06, W.rail + 0.12, Y, Y + 0.80, zs0 - 0.02, zs0 + 0.06);   // (an end post in the walk's grid: the rail is not walked through)
   bx(B, 'steel', W.arbor - 0.06, W.arbor + 0.62, G - 0.12, G + 0.10, zs0, zs1);
   const strut = Y + 6.2;
   bx(A, 'steel', 60.70, 60.76, strut - 0.03, strut + 0.03, zs0, zs1);
@@ -24789,6 +24815,7 @@ function vwStageBuild(model) {
       for (const g of geos) {
         if (!g.attributes.normal) g.computeVertexNormals();
         const N = g.attributes.normal, P = g.attributes.position, n = P.count, c = new Float32Array(n * 3);
+        if (VWS_FLY.on && !floor) { const f = new Float32Array(n * 2), t = g.userData.fly; if (t) for (let i = 0; i < n; i++) { f[i * 2] = t.i; f[i * 2 + 1] = t.cut != null && P.getY(i) > t.cut ? t.w2 : t.w; } g.setAttribute('fly', new THREE.BufferAttribute(f, 2)); }
         for (let i = 0; i < n; i++) {
           const k = glow ? 1 : floor ? pool(P.getX(i), P.getZ(i)) : 0.50 + 0.30 * Math.abs(N.getX(i) * VW_LIGHT.x + N.getY(i) * VW_LIGHT.y + N.getZ(i) * VW_LIGHT.z) + 0.20 * Math.max(0, N.getY(i));
           c[i * 3] = col.r * k; c[i * 3 + 1] = col.g * k; c[i * 3 + 2] = col.b * k;
@@ -39888,7 +39915,7 @@ function cmbBuild(model) {
   const meshes = []; root.traverse(o => { if (o.isMesh && /^cmh: /.test(o.name) && !/seatcol|glass|booth/.test(o.name)) meshes.push(o); });
   const ray = new THREE.Raycaster();
   const floorAt = (x, z, y) => { ray.set(root.localToWorld(new V3(x, y, z)), DOWN); ray.far = 6; const h = ray.intersectObjects(meshes, false)[0]; return h ? root.worldToLocal(h.point.clone()).y : null; };
-  const api = window.CMH_BACKSTAGE.build(THREE, { base: 'assets/understudy/', door: { frame: DOORS.frame, headH: DOORS.headH }, floorAt, onTexture: () => requestRender() });
+  const api = window.CMH_BACKSTAGE.build(THREE, { base: 'assets/understudy/', door: { frame: DOORS.frame, headH: DOORS.headH }, floorAt, onTexture: () => requestRender(), railKit: VWS_FLY.on });   // (railKit: WORKING THE STAGE draws and works its rail)
   // the model cut where the new rooms meet it (boxes in the turned frame = the meshes' own)
   const cut = {};
   for (const [name, x0, x1, y0, y1, z0, z1] of api.cuts) { const b = new THREE.Box3(new V3(x0, y0, z0), new V3(x1, y1, z1)); for (const o of meshes) { const k = vwCutBox(o, b, true); if (k) cut[name] = (cut[name] || 0) + k; } }
@@ -45819,6 +45846,674 @@ VAN_WEZEL_API.loadout = {
 };
 CHECK_ALL.push(['vanWezel.store', 'vw', M => M.vanWezel.store.check()], ['vanWezel.loadout', 'vw', M => M.vanWezel.loadout.check()]);
 { const lxPanelTickLO = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickLO(dt); let b = false; try { b = loTick(dt); } catch (e) { if (!LO.failed) console.error('load-out: failed —', e); LO.failed = true; } return a || b; }; }
+
+/* ---------------------------------------------------------------- WORKING THE STAGE (2026-12-22; Jack: "i want you to make it so i can actually operate the flys and move around props", every house)
+   THE FLY RAIL: in the two houses with a fly system — the Van Wezel's 54 linesets (the locking rail on the stage-left wall, at
+   stage level, single purchase; VWS_FLY moves what hangs) and Carol Morsani Hall's 53 (the locking rail on the fly gallery 8.3 m up
+   stage left, double purchase; its fly API) — the rail is built by the stagecraft kit (assets/stagecraft/stagecraft.js: rope locks
+   with their levers and safety rings, round hand lines with trim tapes, arbors with their bricks on purchase lines, the tension
+   blocks, the index strip, the Van Wezel's arbor pit guard). Walk up to it, look at a lock: F unlocks it (the line is then IN
+   HAND), hold Q to fly the line out (up), Z to fly it in (down) — at a hand speed that depends on how far out of balance it is,
+   easing in and out, a soft stop at each trim and spike (press again to go past), F locks it. The show's own flown pieces are on
+   lines too (the Understudy's: deck, amps, banner, dock wall, LED towers and wall, trusses, disco ball, LED header; Beetlejuice's
+   married sets). House 1 and Theatre 2 have no fly system (none is invented: their shows fly nothing).
+   THE FLY PANEL (the header's Flys, or Y): every line set of the house the camera is in — its number, what hangs on it, its height
+   now in feet and inches, In / Out / Stop / to a trim, the show's positions for its cues, the speed, the ticked lines run
+   together, give back one or all. Safety: a load cannot pass the deck (its low limit), a line stops before it fouls a neighbour's
+   load in its path (flagged), and anyone under a moving load is called on screen — HEADS! — and flagged on its row.
+   THE PROPS: everything plainly a prop or a rolling piece in each show's own data (the Understudy's cases, wagons, the drum kit,
+   keys, guitars, wedges, cones, the house's cases, coils, trunks…; Beetlejuice's and the Heist's where their data give them; flown
+   pieces never). Look at one: its outline and its name. F picks a small thing up (carried at hand height) or takes hold of a heavy
+   one (pushed along the floor, slower, turning with you); F again sets it down on the surface under it, upright; R turns it 45°
+   (Shift+R back); T drops a spike mark under it (listed in the Spikes panel). It will not go through a floor, off an edge, into
+   scenery, or down off the stage unless carried down the steps; one set on the pit lift rides it.
+   MANUAL AGAINST THE SHOW: a line or a prop taken by hand is IN HAND — the show keeps running round it but never moves it (each
+   frame, after every show's tick, this puts it back where the hands left it, and notes where the show now wants it). "Give back"
+   flies a line to the show's position at fly speed; "Put everything back" glides the props home. The load-out takes everything
+   back to the show before it strikes (and says so); the night reset puts the props and lines back (the crew's job); the interval
+   changeover works round what is in hand (and says so). Nothing is kept across the portal's reload: walking over and back finds
+   the show's own stage. MIDTOWN.flys, MIDTOWN.props; checks MIDTOWN.flys.check(), MIDTOWN.props.check() (checkAll rows).
+   docs/working-the-stage.md. */
+const WS = { kit: null, E: null, P: null, rails: {}, ready: false, failed: false, house: null, look: null, held: null, line: null, q: new Set(), toast: '', toastT: 0, ui: {}, hand: '', spikes: [], spikeN: 0, walk0: null, climb: null, vwShow: false, cmKey: '', vwProps: false, h1Props: false, t2Props: false, cmProps: false, lo: false, night: false, int: false, perf: { n: 0, sum: 0, max: 0 } };
+import('./assets/stagecraft/stagecraft.js').then(m => { WS.kit = m; }).catch(e => { WS.failed = true; console.warn('working the stage: the kit did not load —', e); });
+const WS_HOUSES = { vw: 'the Van Wezel', cm: 'Carol Morsani Hall', h1: 'house 1', t2: 'Theatre 2' };
+const wsV = new THREE.Vector3(), wsV2 = new THREE.Vector3(), wsQ = new THREE.Quaternion(), wsE = new THREE.Euler(), wsM = new THREE.Matrix4();
+function wsSay(s, sec = 4) { WS.toast = s; WS.toastT = sec; console.info('working the stage: ' + s); }
+const wsYaw = o => { o.getWorldQuaternion(wsQ); wsE.setFromQuaternion(wsQ, 'YXZ'); return wsE.y; };
+// the people on stage for HEADS: the player's feet and every body of the companies, crews and actors (four times a second)
+function wsPeople() {
+  const out = [{ x: player.pos.x, y: player.pos.y, z: player.pos.z, who: 'you' }];
+  for (const g of scene.children) {
+    if (!g.visible || !/^(actors|vw company|vw crew|vw entrance staff|cm |beetlejuice: company|theatre 2: |house 1: )/.test(g.name) || !/actor|company|crew|cast|people|staff/.test(g.name)) continue;
+    for (const c of g.children) if (c.visible) { c.getWorldPosition(wsV); out.push({ x: wsV.x, y: wsV.y, z: wsV.z, who: (c.name || '').replace(/^actor: /, '') || 'someone' }); }
+  }
+  return out;
+}
+
+/* ---- THE VAN WEZEL: the house's 54 linesets (VWS_HANG), the Understudy's flown pieces on lines of their own, its rail */
+const WS_KINDS = { border: 'BORDER', legs: 'LEGS', ellipsoidals: 'ELECTRIC', movers: 'MOVERS', pars: 'PARS', electric: 'ELECTRIC', cyclights: 'CYC LIGHTS', shell: 'SHELL CEILING', cyc: 'CYC' };
+const WS_ORD = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'ST' : n % 10 === 2 && n % 100 !== 12 ? 'ND' : n % 10 === 3 && n % 100 !== 13 ? 'RD' : 'TH');
+const wsHash = i => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+function wsVwLineDefs() {
+  const Y = VWS.deck, G = VWS.grid, hang = new Map(VWS_HANG.map(([i, kind, y]) => [i, { kind, y }])), cnt = {}, defs = [];
+  for (let i = 0; i < VWS.sets.n; i++) {
+    const h = hang.get(i), kind = h ? h.kind : 'out', base = VWS_FLY.base[i], z = vwsZ(i);
+    let label = 'bare batten';
+    if (h) { cnt[WS_KINDS[kind]] = (cnt[WS_KINDS[kind]] || 0) + 1; const c = cnt[WS_KINDS[kind]]; label = kind === 'ellipsoidals' || kind === 'electric' ? `${WS_ORD((cnt.e = (cnt.e || 0) + 1))} ELECTRIC${kind === 'ellipsoidals' ? ' (ellipsoidals)' : ''}` : kind === 'movers' ? `MOVERS ${c}` : kind === 'cyc' ? 'CYC (white)' : `${WS_KINDS[kind]} ${c}`; }
+    const hung = (vwStage && vwStage.hung || []).filter(q => q.i === i), y0 = hung.length ? Math.min(...hung.map(q => q.y0)) : null;
+    const drop = kind === 'border' ? base - h.y : kind === 'legs' ? base - Y - 0.015 : kind === 'shell' ? 0.66 : kind === 'cyc' ? 8.9 : y0 != null ? base - y0 : 0.06;
+    const zs = kind === 'shell' ? [z - 1.0, z + 1.0] : /ellipsoidals|pars|cyclights/.test(kind) ? [z - 0.08, z + 0.18] : /movers|electric/.test(kind) ? [z - 0.12, z + 0.18] : kind === 'border' || kind === 'legs' ? [z + 0.0, z + 0.1] : kind === 'cyc' ? [z, z + 0.1] : [z - 0.025, z + 0.025];   // (a load's depth fore and aft: what a neighbour flying past would meet)
+    const kgLoad = { border: 45, legs: 60, ellipsoidals: 260, movers: 240, pars: 110, electric: 230, cyclights: 120, shell: 280, cyc: 70 }[kind] || 0;
+    const kg = (wsHash(i) * 2 - 1) * (kind === 'out' ? 14 : /electric|movers|ellipsoidals|pars|shell/.test(kind) ? 34 : 10);
+    const lo = kind === 'legs' ? base : Y + drop + 0.03, hi = Math.max(base, G - 1.25);
+    const marks = [{ y: base, name: 'house trim', kind: 'show' }];
+    if (/out|electric|movers|ellipsoidals|pars|cyclights/.test(kind)) marks.push({ y: Y + drop + 1.0, name: 'working height', kind: 'spike' });
+    if (kind !== 'legs') marks.push({ y: lo, name: 'low trim (on the deck)', kind: 'low' });
+    marks.push({ y: hi, name: 'high trim (out)', kind: 'high' });
+    defs.push({ i, n: i + 1, label, kind, base, z, drop, zs, kgLoad, kg, lo, hi, marks, tape: VWS_COL[VWS_TAPES[i % VWS_TAPES.length]] });
+  }
+  return defs;
+}
+function wsVwArbor(y) { const G = VWS.grid, Y = VWS.deck; const top = Math.min(G - 0.35, Math.max(Y + 1.75, G - 0.5 - (y - Y - 1.0))); return top - 1.45; }
+function wsVwSetup() {
+  const K = WS.kit, E = WS.E, Y = VWS.deck, G = VWS.grid, W = VWS.wall, defs = wsVwLineDefs(), U = VWS_FLY.U.uFly.value;
+  const css = h => '#' + new THREE.Color(h).getHexString();
+  const rail = K.railKit({
+    n: defs.length, z: i => vwsZ(i), dir: 1, floor: Y, rail: { x: W.rail }, lock: { y: 0.95 }, head: G + 0.12,
+    arbor: { x: W.arbor + 0.055, len: 1.45 }, bricks: i => (defs[i].kgLoad + 30) / 9.5, guard: { x: 60.45, h: 2.3 },
+    labels: defs.map(d => ({ n: d.n, text: d.label, tape: css(d.tape) })),
+  });
+  rail.group.name = 'stagecraft: the Van Wezel\'s fly rail'; scene.add(rail.group);
+  WS.rails.vw = { kit: rail, frame: null, defs, lineOf: [], near: p => p.x > 60.5 && p.x < 62.6 && p.z > 0.4 && p.z < 14.2 && Math.abs(p.y - Y) < 0.6 };
+  for (const d of defs) {
+    const L = E.add({
+      key: 'vw:' + d.n, house: 'vw', n: d.n, label: d.label, z: d.z, x0: VWS.batten[0], x1: VWS.batten[1], zs: d.zs, drop: d.drop, lo: d.lo, hi: d.hi, marks: d.marks, deck: Y, floor: Y,
+      kg: d.kg, base: 1.0, rail: 'vw', ri: d.i, wants: [{ name: 'House trim (the house hang)', y: d.base }], house0: true,
+      read: () => d.base + U[d.i].x,
+      apply: (y, sw) => { U[d.i].set(y - d.base, sw || 0, y, 0); requestRender(); },
+      tapes: [d.lo, d.hi, d.base], purchase: 1,
+    });
+    WS.rails.vw.lineOf[d.i] = L;
+  }
+  console.info(`working the stage: the Van Wezel's fly rail — ${defs.length} linesets, ${rail.counts.reduce((a, b) => a + b, 0)} bricks in their arbors`);
+}
+// the Understudy's flown pieces: grouped by where they hang (a section a line), each on the nearest bare lineset
+function wsVwShowLines() {
+  const A = USC.api, E = WS.E, R = WS.rails.vw, Y = VWS.deck; if (!A || !R) return;
+  const flown = Object.entries(A.pieces).filter(([, pc]) => pc.track && pc.zone !== 'house' && ((pc.track.who || []).some(w => /^fly/.test(w)) || /flown|batten/i.test(pc.track.how || '')));
+  const groups = new Map();
+  for (const [id, pc] of flown) { const g = /^amp-/.test(id) ? 'amps' : id; if (!groups.has(g)) groups.set(g, []); groups.get(g).push([id, pc]); }
+  const taken = new Set(R.defs.filter(d => d.kind !== 'out').map(d => d.i)), box = new THREE.Box3(), mb = new THREE.Box3();
+  const nice = { amps: 'AMPS ×10 & their stencil', 'deck-sr': 'CONCERT DECK, SR section', 'deck-c': 'CONCERT DECK, centre', 'deck-sl': 'CONCERT DECK, SL section', banner: 'THE BANNER', dock: 'THE DOCK WALL', 'led-sr': 'LED TOWER SR', 'led-sl': 'LED TOWER SL', 'led-wall': 'LED WALL', 'a2-truss-front': 'FRONT TRUSS', 'a2-truss-mid': 'MID TRUSS', 'disco-ball': 'DISCO BALL', 'led-header': 'LED HEADER' };
+  const out = [];
+  for (const [g, list] of groups) {
+    // the load's box as it hangs at Act One's pose (meshes only, beams and glows left out)
+    box.makeEmpty(); A.group.updateMatrixWorld(true);
+    for (const [, pc] of list) pc.group.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.geometry || (o.material && o.material.blending === THREE.AdditiveBlending)) return; o.geometry.computeBoundingBox(); mb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (mb.max.y - mb.min.y < 30) box.union(mb); });
+    if (box.isEmpty()) continue;
+    const lead = list[0][1], pY = lead.group.parent.matrixWorld.elements[13], ly = lead.group.position.y + pY, topOff = box.max.y - ly, h = box.max.y - box.min.y;
+    const zc = (box.min.z + box.max.z) / 2; let best = -1, bd = Infinity;
+    for (let i = 0; i < VWS.sets.n; i++) { if (taken.has(i)) continue; const d = Math.abs(vwsZ(i) - zc); if (d < bd) { bd = d; best = i; } }
+    if (best < 0) continue; taken.add(best);
+    // its positions in the show: the lead's keys (its interval track) as pipe heights
+    const keys = (lead.track.keys || []).map(k => ({ t: k.t, y: k.p[1] + pY + topOff }));
+    const named = new Map(); for (const k of keys) { const y = Math.round(k.y * 100) / 100; if (!named.has(y)) named.set(y, k.t <= 0.5 ? 'Act One' : k.t >= 899 ? 'Act Two' : `changeover ${Math.floor(k.t / 60)}:${String(Math.round(k.t % 60)).padStart(2, '0')}`); }
+    const ys = keys.map(k => k.y), lo = Math.min(Y + h + 0.005, ...ys, ly + topOff), hi = Math.max(lo + 0.1, ...ys);   // (its rigging's own bottom may touch the deck: the show's lowest stands)
+    const marks = [...named].map(([y, name]) => ({ y, name, kind: 'show' })), parts = list.map(([id, pc]) => ({ id, pc, off: pc.group.position.y - lead.group.position.y, py: pc.group.parent.matrixWorld.elements[13] }));
+    const old = R.lineOf[best]; if (old) E.lines.splice(E.lines.indexOf(old), 1);
+    const L = E.add({
+      key: 'vw:' + (best + 1), house: 'vw', n: best + 1, label: `${nice[g] || g.toUpperCase()} (The Understudy)`, z: vwsZ(best), x0: box.min.x, x1: box.max.x, zs: [box.min.z, box.max.z], drop: h, lo, hi, marks, deck: Y + h, floor: Math.min(Y, Math.min(...ys, ly + topOff) - h),   // (its height shown is its bottom's over the deck: its rigging is the show's own)
+      kg: (wsHash(best + 7) * 2 - 1) * 22, base: 0.9, rail: 'vw', ri: best, wants: [...named].map(([y, name]) => ({ name, y })), show: true, pieces: parts.map(p => p.id),
+      read: () => lead.group.position.y + pY + topOff,
+      apply: y => { for (const p of parts) { p.pc.group.position.y = y - topOff - pY + p.off; if (!p.pc.group.visible) { p.vis0 = p.vis0 ?? false; p.pc.group.visible = true; } } requestRender(); },
+      release: () => { for (const p of parts) if (p.vis0 === false) { p.pc.group.visible = false; delete p.vis0; } },
+      tapes: [lo, hi, keys.length ? keys[0].y : lo], purchase: 1,
+    });
+    R.lineOf[best] = L; out.push(`${L.n} ${L.label}`);
+  }
+  console.info(`working the stage: the Understudy's flown pieces on lines — ${out.join(' · ')}`);
+}
+// the Understudy's props: what its tracks carry, roll, wheel or push (not its flown pieces, not the scenery that is struck by hand)
+const WS_VW_PROPS = {
+  carry: /^(truss-post-\d|traffic-cone|guitar-\d|bass-1|wedge-\d|pyro-pot-\d|mic-stand|gong|hd-coil-\d+|hd-sign-1|hd-trunk-\d+|hd-mixer|hd-confetti-\d|hd-ladder-1|road-case-5b)$/,
+  push: /^(road-case-[1-6]|a1-costume-rack|a1-prop-table|a1-clutter|a1-tool-cart|a1-hand-truck|a1-pallet|a1-worklight|drum-kit|keys-s[rl]|wagon-(crawl|locker|truck)|hd-case-\d+|hd-rack-\d|hd-work-\d|hd-foh)$/,
+};
+function wsNiceName(id) {
+  const m = { 'a1-': '', 'hd-': '', sr: 'stage right', sl: 'stage left', foh: 'front-of-house desk', 'keys': 'keyboards' };
+  let s = id.replace(/^(a1|a2|hd)-/, '').replace(/-(\d+)$/, ' $1').replace(/-s([rl])\b/, (q, a) => ' ' + (a === 'r' ? 'stage right' : 'stage left')).replace(/-/g, ' ');
+  s = s.replace(/^foh$/, m.foh).replace(/^keys\b/, m.keys).replace(/^work (\d)/, 'work light $1').replace(/^worklight$/, 'work light').replace(/^case (\d+)/, 'flight case $1').replace(/^trunk (\d+)/, 'trunk $1');
+  return /\d$/.test(s) ? s : 'the ' + s;
+}
+// local box of an object's meshes in its own frame (beams and glows left out)
+function wsLocalBox(obj) {
+  const box = new THREE.Box3(), mb = new THREE.Box3(), inv = new THREE.Matrix4(); obj.updateMatrixWorld(true); inv.copy(obj.matrixWorld).invert();
+  obj.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || (o.material && (o.material.blending === THREE.AdditiveBlending || o.material.depthWrite === false && o.material.transparent))) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); mb.copy(o.geometry.boundingBox).applyMatrix4(wsM.multiplyMatrices(inv, o.matrixWorld)); if (isFinite(mb.min.x)) box.union(mb); });
+  return box;
+}
+// a prop entry over any Object3D whose parent turns only about y
+function wsPropOf(key, house, name, obj, kind, more = {}) {
+  const box = wsLocalBox(obj); if (box.isEmpty() || box.max.y - box.min.y > 6 || Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 9) return null;
+  const par = more.par || obj.parent, P = {
+    key, house, name, obj, kind, box,
+    read() { const q = obj.parent || par; const p = obj.position.clone().applyMatrix4(q.matrixWorld); return { p, yaw: wsYaw(q) + obj.rotation.y }; },
+    apply(p, yaw) { if (obj.parent !== par) par.add(obj); const l = par.worldToLocal(wsV.copy(p)); obj.position.copy(l); obj.rotation.set(0, yaw - wsYaw(par), 0); if (!obj.visible) { P.vis0 = false; obj.visible = true; } requestRender(); },   // (a prop the show had put in a hand comes back to the set's frame)
+    release() { if (P.q0) obj.quaternion.copy(P.q0); if (P.vis0 === false) { obj.visible = false; delete P.vis0; } delete obj.userData.noCollide; wsUnghost(P); requestRender(); },
+    ...more,
+  };
+  return P;
+}
+function wsVwProps() {
+  const A = USC.api; if (!A) return;
+  let n = 0;
+  for (const [id, pc] of Object.entries(A.pieces)) {
+    const kind = WS_VW_PROPS.carry.test(id) ? 'carry' : WS_VW_PROPS.push.test(id) ? 'push' : null; if (!kind) continue;
+    const P = wsPropOf('vw:' + id, 'vw', wsNiceName(id), pc.group, kind, { piece: id }); if (!P) continue; WS.P.add(P); n++;
+  }
+  console.info(`working the stage: the Understudy's props — ${n} to pick up or push`);
+}
+
+/* ---- CAROL MORSANI HALL: its 53 line sets (CMB's fly API), Beetlejuice's flown pieces as married sets, its rail on the gallery */
+function wsCmLineDefs(F) {
+  const defs = [];
+  for (const ln of F.lines) {
+    let drop = 0.06, zs = [ln.z - 0.03, ln.z + 0.03], x0 = -10, x1 = 10;
+    if (ln.group && ln.group.children.length) { const b = new THREE.Box3(); for (const m of ln.group.children) { if (!m.geometry) continue; m.geometry.computeBoundingBox(); const mb = m.geometry.boundingBox.clone(); mb.min.z += m.position.z; mb.max.z += m.position.z; mb.min.y += m.position.y; mb.max.y += m.position.y; b.union(mb); } if (!b.isEmpty()) { drop = Math.max(0.06, -b.min.y); zs = [b.min.z, b.max.z]; x0 = b.min.x; x1 = b.max.x; } }
+    defs.push({ ln, drop, zs, x0, x1 });
+  }
+  return defs;
+}
+function wsCmSetup() {
+  const K = WS.kit, api = cmbBuilt.api, F = api.flies, S = F.spec, FG = 8.3, RX = -15.1, E = WS.E;
+  const lineZ = i => S.firstZ + S.spacing * i, arborBot = y => S.grid - 0.9 - (y - S.inMin) / 2 - 2.0;
+  const defs = wsCmLineDefs(F);
+  const kgOf = ln => ({ curtain: 380, border: 60, electric: 300, legs: 80, black: 120, cyc: 110 })[Object.keys({ curtain: 1, border: 1, electric: 1, legs: 1, black: 1, cyc: 1 }).find(k => new RegExp(k, 'i').test(ln.label + ' ' + ln.kind))] || 0;
+  const rail = K.railKit({
+    n: S.count, z: lineZ, dir: -1, floor: FG, rail: { x: RX }, lock: { y: 0.97 }, head: S.grid - 0.2, railBar: false,
+    arbor: { x: -16.42, len: 2.0 }, bricks: i => (kgOf(F.lines[i]) + 30) / 19, guard: null,
+    labels: F.lines.map(ln => ({ n: ln.n, text: ln.label || 'empty pipe', tape: ['#e9d21c', '#e86a8a', '#3f8fe0', '#9be08a', '#a07ad0', '#e8e8e0'][(ln.n - 1) % 6] })),
+  });
+  rail.group.name = 'stagecraft: Carol Morsani\'s fly rail'; api.group.add(rail.group);
+  WS.rails.cm = { kit: rail, frame: api.group, defs, lineOf: [], arborBot, purchase: 0.5, near: p => p.x > -16.75 && p.x < -14.85 && p.z > 2.2 && p.z < 16.3 && Math.abs(p.y - FG) < 0.6,
+    ladder: { foot: new THREE.Vector3(-16.4 + 0.75, 0, 2.52), top: new THREE.Vector3(-15.75, FG, 2.95) } };
+  wsCmLines();
+}
+// (again whenever Beetlejuice comes or goes: its flown pieces fly married sets)
+function wsCmLines() {
+  const api = cmbBuilt.api, F = api.flies, S = F.spec, E = WS.E, R = WS.rails.cm, inv = new THREE.Matrix4();
+  for (let k = E.lines.length - 1; k >= 0; k--) if (E.lines[k].house === 'cm') { const L = E.lines[k]; if (L.hand) { L.hand = false; L.apply(L.want); } E.lines.splice(k, 1); }
+  R.lineOf = [];
+  const bj = typeof BJS !== 'undefined' && BJS.api && BJS.flies === F ? BJS.api : null, married = new Map();
+  if (bj) for (const [name, f] of Object.entries(bj.STAGE.flown)) if (bj.PIECES[name] && bj.PIECES[name].axis === 'y') married.set(name, f);
+  const used = new Set([...married.values()].flatMap(f => f.lines));
+  const kgOf = ln => /electric/i.test(ln.label) ? 40 : /curtain/i.test(ln.label) ? 25 : 12;
+  for (const d of R.defs) {
+    const ln = d.ln; if (used.has(ln.n)) continue;
+    const L = E.add({
+      key: 'cm:' + ln.n, house: 'cm', n: ln.n, label: ln.label || 'empty pipe', z: ln.z, x0: d.x0, x1: d.x1, zs: d.zs, drop: d.drop, lo: ln.low, hi: S.outMax, deck: 0, floor: 0, frame: api.group, inv,
+      marks: [...(ln.in > ln.low + 0.01 ? [{ y: ln.in, name: 'house trim, in', kind: 'show' }] : []), { y: ln.out, name: 'house trim, out', kind: 'show' }, { y: ln.low, name: 'low trim (on the deck)', kind: 'low' }, { y: S.outMax, name: 'high trim (out)', kind: 'high' }],
+      kg: (wsHash(ln.n + 100) * 2 - 1) * kgOf(ln), base: 1.1, rail: 'cm', ri: ln.n - 1, wants: [{ name: 'House trim, in', y: ln.in }, { name: 'House trim, out', y: ln.out }],
+      read: () => ln.y, apply: (y, sw) => { if (ln.y !== y) F.set(ln.n, y); if (ln.group) ln.group.rotation.x = sw || 0; requestRender(); },
+      tapes: [ln.low, S.outMax, ln.in], purchase: 0.5,
+    });
+    R.lineOf[ln.n - 1] = L;
+  }
+  for (const [name, f] of married) {
+    const P = bj.PIECES[name], lns = f.lines.map(n => F.lines[n - 1]), mv = bj.movers[name], top = BJS.tops[name] + f.pipe;
+    const yIn = bjPipe(name, 0), yOut = bjPipe(name, 1), lo = Math.max(...lns.map(l => l.low)), hi = S.outMax;
+    const L = E.add({
+      key: 'cm:bj:' + name, house: 'cm', n: f.lines.join('+'), label: `${name.replace(/([A-Z])/g, ' $1').toUpperCase()} (Beetlejuice${lns.length > 1 ? ', married lines' : ''})`, z: lns[0].z, x0: -9, x1: 9,
+      zs: [Math.min(...lns.map(l => l.z)) - 0.3, Math.max(...lns.map(l => l.z)) + 0.3], drop: Math.max(0.5, yIn - 0), lo: Math.max(lo, yIn - 0.0), hi, deck: 0, floor: 0, frame: api.group, inv,
+      marks: [{ y: yIn, name: 'in (its playing trim)', kind: 'show' }, { y: yOut, name: 'out (parked)', kind: 'show' }], kg: (wsHash(lns[0].n) * 2 - 1) * 30, base: 0.9, rail: 'cm', ri: lns[0].n - 1, partners: lns.map(l => l.n - 1),
+      wants: [{ name: 'In — its scenes', y: yIn }, { name: 'Out — parked', y: yOut }], show: true,
+      read: () => lns[0].y, apply: y => { for (const l of lns) if (l.y !== y) F.set(l.n, y); if (mv) { mv.position.y = y - top; mv.visible = true; } requestRender(); },
+      tapes: [yIn, yOut, yIn], purchase: 0.5,
+    });
+    for (const l of lns) R.lineOf[l.n - 1] = L;
+  }
+  WS.cmKey = bj ? 'bj' : 'house';
+  console.info(`working the stage: Carol Morsani's fly rail — ${E.lines.filter(l => l.house === 'cm').length} lines${bj ? ` (Beetlejuice's ${married.size} flown pieces as married sets)` : ''}`);
+}
+function wsCmProps() {
+  const bj = BJS.api; if (!bj) return; let n = 0;
+  // Beetlejuice's set data: its pieces that roll on and off (the wagons and trucks; its hard set and flown pieces are fixed)
+  for (const [name, P0] of Object.entries(bj.PIECES)) {
+    if (P0.axis === 'y' || name === 'house' || name === 'attic') continue;   // (flown; the house wagon and the attic are tracked scenery the size of rooms)
+    const mv = bj.movers[name]; if (!mv) continue;
+    const P = wsPropOf('cm:' + name, 'cm', `the ${name.replace(/([A-Z])/g, ' $1').toLowerCase()} (wagon)`, mv, 'push'); if (!P) continue; WS.P.add(P); n++;
+  }
+  // and its props: small things dressing the rooms, named as props in the set (userData.prop) when the set gives any
+  bj.group.traverse(o => { if (o.userData && o.userData.prop && o.parent) { const P = wsPropOf('cm:p:' + o.uuid, 'cm', 'the ' + (o.userData.prop === true ? o.name || 'prop' : o.userData.prop), o, 'carry'); if (P) { WS.P.add(P); n++; } } });
+  console.info(`working the stage: Beetlejuice's movable pieces — ${n}`);
+}
+
+/* ---- THE RAILS DRAWN: each line's arbor, lock and trim tapes from its height (the lines' hardware is the kit's) */
+function wsRailDraw() {
+  for (const key of ['vw', 'cm']) {
+    const R = WS.rails[key]; if (!R) continue;
+    const vis = key === 'vw' ? !vwBack || vwBack.shown : bldWhere(camera.position.x, camera.position.y, camera.position.z) === 'cm';
+    if (R.kit.group.visible !== vis) { R.kit.group.visible = vis; requestRender(); }
+    if (!vis) continue;
+    const n = key === 'vw' ? VWS.sets.n : R.defs.length, ly = R.kit.lockY + 0.22;
+    for (let i = 0; i < n; i++) {
+      const L = R.lineOf[i], y = L ? L.y : key === 'vw' ? R.defs[i].base : R.defs[i].ln.y, P = L ? L.purchase || 1 : 1;
+      const tp = L ? (L.tapes || []).map(t => t == null ? null : ly + (y - t) * P) : null;
+      const ab = key === 'vw' ? wsVwArbor(Math.min(VWS.grid - 1.3, Math.max(VWS.deck + 0.5, y))) : R.arborBot(Math.min(26, Math.max(1, y)));
+      R.kit.setLine(i, ab, L ? L.open : 0, tp);
+    }
+  }
+}
+
+/* ---- LOOKING, TAKING, CARRYING */
+const wsRay = new THREE.Ray(), wsLocal = new THREE.Ray(), wsHelper = (() => {
+  const g = new THREE.BufferGeometry(), e = [[0, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 1], [1, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 1, 0], [1, 1, 1], [1, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0], [1, 0, 1], [1, 1, 1], [0, 0, 1], [0, 1, 1]].flat();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(e, 3)); const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffd166, toneMapped: false, transparent: true, opacity: 0.9, depthTest: false }));
+  m.name = 'stagecraft: the outline of what you look at'; m.renderOrder = 10; m.visible = false; m.matrixAutoUpdate = false; m.userData.noCollide = true; scene.add(m); return m;
+})();
+function wsOutline(P, extra = 0.03) {
+  if (!P) { if (wsHelper.visible) { wsHelper.visible = false; requestRender(); } return; }
+  const r = P.read(), b = P.box; wsHelper.matrix.compose(r.p, wsQ.setFromAxisAngle(wsV2.set(0, 1, 0), r.yaw), wsV.set(1, 1, 1));
+  wsHelper.matrix.multiply(wsM.makeTranslation(b.min.x - extra, b.min.y - extra, b.min.z - extra)).multiply(new THREE.Matrix4().makeScale(b.max.x - b.min.x + 2 * extra, b.max.y - b.min.y + 2 * extra, b.max.z - b.min.z + 2 * extra));
+  wsHelper.visible = true; requestRender();
+}
+// a ray against a prop's turned box: the distance, or Infinity
+function wsHitProp(P, o, d, far) {
+  const r = P.pose || P.read(), c = Math.cos(-r.yaw), s = Math.sin(-r.yaw);
+  const ox = o.x - r.p.x, oz = o.z - r.p.z, lx = c * ox + s * oz, lz = -s * ox + c * oz, dx = c * d.x + s * d.z, dz = -s * d.x + c * d.z;
+  wsLocal.origin.set(lx, o.y - r.p.y, lz); wsLocal.direction.set(dx, d.y, dz);
+  const hit = wsLocal.intersectBox(P.box, wsV2); if (!hit) return Infinity; const t = hit.distanceTo(wsLocal.origin); return t <= far ? t : Infinity;
+}
+// the props in hand and set down are solid to the walk's rays (BUILD MODE's builtHit, widened)
+{ const prev = builtHit; builtHit = (ox, oy, oz, dx, dy, dz, far) => { const a = prev(ox, oy, oz, dx, dy, dz, far); if (!WS.P || !WS.P.props.length) return a; let b = Infinity; const o = wsV.set(ox, oy, oz), d = new THREE.Vector3(dx, dy, dz); for (const P of WS.P.props) { if (!P.hand || P === WS.held || P.glide || WS.skip === P) continue; const t = wsHitProp(P, o, d, Math.min(far, a)); if (t < b) b = t; } return Math.min(a, b); }; }
+// the floor under (x, z) from y down, as the walk finds it (its own ghosts passed through)
+function wsFloorAt(x, z, y) { const was = colPlayer; colPlayer = true; try { return rayDown(x, y, z); } finally { colPlayer = was; } }
+// a prop taken from where the show built it: its old place in the walk's grid passes through (ghosted) until the grid is built again
+function wsGhost(P) {
+  if (!col.n || P.ghost) return; const r = P.read(), b = P.box, c = Math.cos(r.yaw), s = Math.sin(r.yaw), T = col.T, out = [];
+  const inside = (x, y, z) => { const dx = x - r.p.x, dz = z - r.p.z, lx = c * dx - s * dz, lz = s * dx + c * dz, ly = y - r.p.y; return lx > b.min.x - 0.04 && lx < b.max.x + 0.04 && lz > b.min.z - 0.04 && lz < b.max.z + 0.04 && ly > b.min.y - 0.04 && ly < b.max.y + 0.04; };
+  const R = Math.hypot(Math.max(-b.min.x, b.max.x), Math.max(-b.min.z, b.max.z)) + 0.1, seen = new Set();
+  for (let j = cellJ(r.p.z - R); j <= cellJ(r.p.z + R); j++) for (let i = cellI(r.p.x - R); i <= cellI(r.p.x + R); i++) { const ci = j * col.nx + i; for (let k = col.start[ci]; k < col.start[ci + 1]; k++) { const t = col.list[k]; if (seen.has(t)) continue; seen.add(t); const o = t * 9; if (col.ghost[t]) continue; if (inside(T[o], T[o + 1], T[o + 2]) && inside(T[o] + T[o + 3], T[o + 1] + T[o + 4], T[o + 2] + T[o + 5]) && inside(T[o] + T[o + 6], T[o + 1] + T[o + 7], T[o + 2] + T[o + 8])) out.push(t); } }
+  for (const t of out) col.ghost[t] = 1; col.ghosts += out.length; P.ghost = { T: col.T, list: out };
+  P.obj.userData.noCollide = true;
+}
+function wsUnghost(P) { const g = P.ghost; if (!g) return; if (g.T === col.T) { for (const t of g.list) col.ghost[t] = 0; col.ghosts -= g.list.length; } P.ghost = null; }
+function wsLookTick() {
+  WS.look = null; if (!walking || editing || !WS.E) return;
+  camera.getWorldDirection(wsV2); const o = camera.position.clone(), d = wsV2.clone();
+  // a rope lock within reach
+  for (const key of ['vw', 'cm']) {
+    const R = WS.rails[key]; if (!R || !R.kit.group.visible) continue;
+    const pl = R.frame ? R.frame.worldToLocal(player.pos.clone()) : player.pos; if (!R.near(pl)) continue;
+    let best = null, bd = 0.11;
+    for (let i = 0; i < R.lineOf.length; i++) { const L = R.lineOf[i]; if (!L) continue; const p = R.kit.lockAt(i, new THREE.Vector3()); if (R.frame) p.applyMatrix4(R.frame.matrixWorld); const t = p.clone().sub(o).dot(d); if (t < 0.2 || t > 1.9) continue; const dist = o.clone().addScaledVector(d, t).distanceTo(p); if (dist < bd) { bd = dist; best = { L, i, p }; } }
+    if (best) { WS.look = { kind: 'lock', ...best, rail: key }; return; }
+  }
+  // the CM gallery's ladder
+  const R = WS.rails.cm;
+  if (R) { const pl = R.frame.worldToLocal(player.pos.clone()); const foot = R.ladder.foot, top = R.ladder.top; if (Math.hypot(pl.x - foot.x, pl.z - foot.z) < 1.1 && Math.abs(pl.y) < 0.5) { WS.look = { kind: 'ladder', up: true }; return; } if (Math.hypot(pl.x - top.x, pl.z - top.z) < 1.0 && Math.abs(pl.y - 8.3) < 0.5) { WS.look = { kind: 'ladder', up: false }; return; } }
+  if (WS.held) return;
+  let best = null, bt = 3.2;
+  const house = bldWhere(player.pos.x, player.pos.y, player.pos.z);
+  for (const P of WS.P.props) { if (P.house !== house || P.glide || !wsShown(P.obj)) continue; const r = P.pose || P.read(); if (Math.abs(r.p.x - o.x) > 8 || Math.abs(r.p.z - o.z) > 8) continue; const t = wsHitProp(P, o, d, bt); if (t < bt) { bt = t; best = P; } }
+  if (best) WS.look = { kind: 'prop', P: best, t: bt };
+}
+const wsShown = o => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
+function wsTake(P) {
+  const E = WS.P; E.take(P); const r = P.read(); P.q0 = P.q0 || P.obj.quaternion.clone(); P.pose = { p: r.p.clone(), yaw: r.yaw }; P.rel = r.yaw - yaw; P.lift = null;
+  wsGhost(P); WS.held = P; wsHandSync();
+  if (P.kind === 'push') { if (!WS.walk0) WS.walk0 = { walk: WALK.walk, run: WALK.run }; WALK.walk = 1.15; WALK.run = 1.6; }
+  wsSay(P.kind === 'push' ? `You have hold of ${P.name}: walk to push it, it turns with you — F lets go` : `You picked up ${P.name} — F sets it down, R turns it`, 3);
+}
+function wsLetGo(why) { if (WS.walk0) { WALK.walk = WS.walk0.walk; WALK.run = WS.walk0.run; WS.walk0 = null; } WS.held = null; if (why) wsSay(why, 3); }
+// where the held prop goes this frame: carried at hand height in front of you, or pushed along the floor ahead of you
+function wsCarryTick(dt) {
+  const P = WS.held; if (!P || !walking) return;
+  const b = P.box, fwd = wsV2.set(-Math.sin(yaw), 0, -Math.cos(yaw)), py = yaw + P.rel;
+  const c = Math.cos(py), s = Math.sin(py), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+  const reach = P.kind === 'push' ? 0.45 + Math.max(b.max.z - b.min.z, b.max.x - b.min.x) / 2 : 0.55 + Math.min(0.6, Math.max(b.max.z - b.min.z, b.max.x - b.min.x) / 2);
+  const want = player.pos.clone().addScaledVector(fwd, reach);
+  const p = new THREE.Vector3(want.x - (c * cx + s * cz), 0, want.z - (-s * cx + c * cz));
+  if (P.kind === 'carry') {
+    p.y = player.pos.y + Math.max(0.05, (player.crouched ? 0.6 : 0.95) - (b.max.y - b.min.y) / 2) - b.min.y;   // its middle at hand height (a tall thing held low)
+    const far = rayH(camera.position.x, player.pos.y + 1.0, camera.position.z, fwd.x, fwd.z, reach + 0.4);
+    if (far < reach + 0.2) { const back = reach + 0.2 - far; p.addScaledVector(fwd, -back); }
+    P.pose = { p, yaw: py }; return;
+  }
+  // pushed: stands on the floor under its footprint; an edge, a step or a wall ahead holds you (and it) back
+  colPlayer = true; WS.skip = P; let ok, wall;
+  try { ok = WS.P.rest(P, p, py, player.pos.y + 0.45); const fwdMove = WS.prevPos ? (player.pos.x - WS.prevPos.x) * fwd.x + (player.pos.z - WS.prevPos.z) * fwd.z > 1e-4 : false; wall = fwdMove ? rayH(player.pos.x, player.pos.y + 0.5, player.pos.z, fwd.x, fwd.z, reach + 0.45) : Infinity; } finally { colPlayer = false; WS.skip = null; }   // (a wall ahead only stops a push, not a pull)
+  if (!ok.ok || Math.abs(ok.y + b.min.y - player.pos.y) > 0.45 || wall < reach + Math.min(0.5, (b.max.z - b.min.z) / 2) - 0.05) {
+    if (WS.prevPos) { player.pos.copy(WS.prevPos); placeCamera(); }
+    WS.blocked = !ok.ok ? ok.why : wall < reach ? 'a wall' : 'a step';
+    return;
+  }
+  WS.blocked = null; p.y = ok.y; P.pose = { p, yaw: py };
+}
+function wsSetDown() {
+  const P = WS.held; if (!P) return;
+  if (P.kind === 'push') { const lift = wsOnLift(P.pose.p); P.lift = lift; wsLetGo(`You let go of ${P.name}`); return; }
+  const r = P.pose, b = P.box; let rest;
+  colPlayer = true; try { rest = WS.P.rest(P, r.p, r.yaw, r.p.y + b.min.y + 0.1); } finally { colPlayer = false; }
+  if (!rest.ok) { wsSay(`It won't go down there: ${rest.why}`); return; }
+  if (rest.y + b.min.y < player.pos.y - 0.6) { wsSay('Too far down to drop it — carry it down the steps'); return; }
+  // not inside scenery: short rays out from its middle at two heights
+  const cy = rest.y + (b.min.y + b.max.y) / 2, c = Math.cos(r.yaw), s = Math.sin(r.yaw), cxw = r.p.x + c * (b.min.x + b.max.x) / 2 + s * (b.min.z + b.max.z) / 2, czw = r.p.z - s * (b.min.x + b.max.x) / 2 + c * (b.min.z + b.max.z) / 2;
+  colPlayer = true; WS.skip = P;
+  try { for (const [dx, dz, half] of [[c, -s, (b.max.x - b.min.x) / 2], [-c, s, (b.max.x - b.min.x) / 2], [s, c, (b.max.z - b.min.z) / 2], [-s, -c, (b.max.z - b.min.z) / 2]]) for (const hy of [rest.y + b.min.y + 0.3, cy]) { const d0 = rayH(cxw, hy, czw, dx, dz, half); if (d0 < half - 0.12) { console.info(`working the stage: ${P.name} would stand in something ${d0.toFixed(2)} m from its middle (half ${half.toFixed(2)})`); wsSay("It won't fit there — something is in the way"); return; } } }
+  finally { colPlayer = false; WS.skip = null; }
+  P.pose = { p: new THREE.Vector3(r.p.x, rest.y, r.p.z), yaw: r.yaw }; P.lift = wsOnLift(P.pose.p);
+  wsLetGo(`You set down ${P.name}${P.lift ? ' on the pit lift (it rides it)' : ''}`);
+}
+// the Van Wezel's orchestra lift: a prop set on its top rides it
+function wsOnLift(p) {
+  const top = WS.liftTop || (WS.liftTop = scene.getObjectByName('vw lift: top')); if (!top || !MIDTOWN.vanWezel || !MIDTOWN.vanWezel.lift) return null;
+  const bb = new THREE.Box3().setFromObject(top); if (p.x < bb.min.x || p.x > bb.max.x || p.z < bb.min.z || p.z > bb.max.z || Math.abs(p.y - bb.max.y) > 0.6) return null;
+  return { at: p.y, y0: MIDTOWN.vanWezel.lift.y, y: () => MIDTOWN.vanWezel.lift.y };
+}
+function wsSpike() {
+  const P = WS.held; if (!P) { wsSay('Hold a prop to spike its place (T)'); return; }
+  const r = P.pose, b = P.box, cols = ['#f2d21b', '#e2402c', '#3b8fe8', '#5fd16a', '#f2f2ec', '#ee6fb0'], col = cols[WS.spikeN % cols.length];
+  const c = Math.cos(r.yaw), s = Math.sin(r.yaw), cx = r.p.x + c * (b.min.x + b.max.x) / 2 + s * (b.min.z + b.max.z) / 2, cz = r.p.z - s * (b.min.x + b.max.x) / 2 + c * (b.min.z + b.max.z) / 2;
+  const fy = wsFloorAt(cx, cz, (P.kind === 'push' ? r.p.y + b.min.y : player.pos.y) + 0.3); if (fy == null) { wsSay('No floor there to spike'); return; }
+  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
+  for (const a of [0, Math.PI / 2]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.003, 0.045), m); t.rotation.y = a; g.add(t); }
+  g.position.set(cx, fy + 0.003, cz); g.rotation.y = r.yaw; g.name = 'stagecraft: spike mark'; g.userData.noCollide = true; scene.add(g);
+  const sp = { id: ++WS.spikeN, name: P.name.replace(/^the /, ''), col, g, x: cx, y: fy, z: cz, house: P.house }; WS.spikes.push(sp); wsSpikesUI(); wsSay(`Spiked ${sp.name} (${col === '#f2f2ec' ? 'white' : 'mark ' + sp.id}) — the Spikes panel lists them`, 3); requestRender();
+}
+function wsSpikeDel(sp) { scene.remove(sp.g); sp.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); WS.spikes = WS.spikes.filter(s => s !== sp); wsSpikesUI(); requestRender(); }
+
+/* ---- KEYS: F take / let go, unlock / lock, the ladder; hold Q (out) / Z (in) on the line in hand; R turns; T spikes; Y flys; ? help */
+addEventListener('keydown', e => {
+  if (!WS.E || (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyY' && !e.repeat) { wsUI(); WS.ui.flys.open(); return; }
+  if ((e.key === '?' || (e.code === 'Slash' && e.shiftKey)) && !e.repeat) { wsUI(); WS.ui.help.hidden = !WS.ui.help.hidden; return; }
+  if (!walking || editing) return;
+  if (e.code === 'KeyF' && !e.repeat) { e.preventDefault(); wsF(); }
+  else if ((e.code === 'KeyQ' || e.code === 'KeyZ') && !e.repeat) { const L = WS.line; if (!L) { wsSay('Look at a rope lock and press F to unlock it first'); return; } const dir = e.code === 'KeyQ' ? 1 : -1; WS.q.add(e.code); if (!WS.E.hold(L, dir, true)) wsSay(`Line ${L.n} is locked — F unlocks it`); }
+  else if (e.code === 'KeyR' && !e.repeat && WS.held) { WS.held.rel += (e.shiftKey ? -1 : 1) * Math.PI / 4; }
+  else if (e.code === 'KeyT' && !e.repeat) wsSpike();
+});
+addEventListener('keyup', e => { if ((e.code === 'KeyQ' || e.code === 'KeyZ') && WS.q.has(e.code)) { WS.q.delete(e.code); if (WS.line) { const other = e.code === 'KeyQ' ? 'KeyZ' : 'KeyQ'; if (WS.q.has(other)) WS.E.hold(WS.line, other === 'KeyQ' ? 1 : -1, true); else WS.E.release(WS.line); } } });
+addEventListener('blur', () => { WS.q.clear(); if (WS.line && WS.E) WS.E.release(WS.line); });
+function wsF() {
+  const lk = WS.look;
+  if (WS.held) { wsSetDown(); return; }
+  if (lk && lk.kind === 'lock') {
+    const L = lk.L, E = WS.E;
+    if (L.locked) { E.unlock(L); WS.line = L; wsSay(`Line ${L.n} (${L.label}) unlocked — it is in hand: hold Q to fly it out, Z to fly it in`, 4); }
+    else if (Math.abs(L.v) > 0.05) wsSay('Let it stop before you lock it');
+    else { E.lock(L); wsSay(`Line ${L.n} locked at ${WS.kit.ftIn(L.y - (L.deck || 0))} — still in hand (the Flys panel gives it back)`, 3); }
+    return;
+  }
+  if (lk && lk.kind === 'ladder') { const R = WS.rails.cm, to = lk.up ? R.ladder.top : R.ladder.foot; WS.climb = { t: 0, sec: lk.up ? 4.0 : 3.0, a: player.pos.clone(), b: to.clone().applyMatrix4(R.frame.matrixWorld) }; wsSay(lk.up ? 'Climbing the caged ladder to the fly gallery…' : 'Climbing down to the deck…', 3); return; }
+  if (lk && lk.kind === 'prop') { wsTake(lk.P); return; }
+}
+
+/* ---- THE PANELS AND THE HEADER */
+function wsUI() {
+  if (WS.ui.flys) return;
+  const K = WS.kit; K.installCss();
+  WS.ui.flys = K.flyPanel(WS.E, { house: () => WS.house || 'vw', houseName: h => WS_HOUSES[h] || h });
+  const sp = WS.ui.spikes = K.panel('sc-spikes', 'Spikes and props in hand', 12, 420, 380);
+  sp.querySelector('.body').innerHTML = `<div class="bar"><button class="back" title="Every prop you moved glides back to where the show has it">Put everything back</button><button class="clr">Clear all spikes</button></div><div class="msg"></div><div class="scroll"><table><tbody class="sl"></tbody></table><table><tbody class="pl"></tbody></table></div>`;
+  sp.querySelector('.back').addEventListener('click', () => { const n = WS.P.giveBackAll(); if (WS.held) wsLetGo(); sp.querySelector('.msg').textContent = n ? `${n} prop${n > 1 ? 's' : ''} going back` : 'Nothing has been moved'; });
+  sp.querySelector('.clr').addEventListener('click', () => { for (const s of WS.spikes.slice()) wsSpikeDel(s); });
+  const h = WS.ui.help = K.panel('sc-help', 'Working the stage', 420, 64, 420);
+  h.querySelector('.body').innerHTML = `<div style="padding:8px 12px;line-height:1.5">
+    <b>The fly rail</b> — the Van Wezel's is on the stage-left wall at stage level; Carol Morsani's is on the fly gallery (climb the caged ladder downstage left: F at its foot). Walk up in <b>Walk</b> mode and look at a rope lock: <b>F</b> unlocks it (the line is then <i>in hand</i>). Hold <b>Q</b> to fly it <b>out</b> (up), <b>Z</b> to fly it <b>in</b> (down). It runs at a hand's speed — faster the heavy way when it is out of balance — and stops softly at each trim and spike; press again to go on past. <b>F</b> locks it.<br>
+    <b>The Flys panel</b> (<b>Y</b>, or Flys in the header): every line set in the house you are in, its height, In / Out / Stop / to a trim, the show's positions, a group (tick rows), the speed. <i>Give back</i> flies a line to where the show wants it now.<br>
+    <b>Props</b> — look at one: it is outlined and named. <b>F</b> picks it up (small things) or takes hold to push (wagons, cases, the piano — slower, it turns with you). <b>F</b> sets it down on what is under it. <b>R</b> turns it (Shift+R back). <b>T</b> drops a coloured spike mark under it.<br>
+    <b>The show</b> leaves what you have in hand alone; <i>Put everything back</i> (Spikes panel) and <i>Give all back</i> (Flys) return the show's stage. The load-out and the night crew take everything back first.<br>
+    <b>HEADS!</b> on screen: someone is under a load that is moving.</div>`;
+  const after = document.getElementById('l-toggle');
+  if (after && !document.getElementById('ws-flys')) {
+    const mk = (id, text, title, f) => { const b = document.createElement('button'); b.id = id; b.textContent = text; b.title = title; b.addEventListener('click', f); return b; };
+    after.after(mk('ws-flys', 'Flys', 'The fly panel: every line set in this house (Y)', () => WS.ui.flys.open()), mk('ws-spikes', 'Spikes', 'Spike marks and the props you have moved', () => { sp.hidden = !sp.hidden; wsSpikesUI(); }), mk('ws-help', 'Stage ?', 'Working the stage: the fly rail, the props, the keys (?)', () => { h.hidden = !h.hidden; }));
+  }
+  const heads = WS.ui.heads = document.createElement('div'); heads.className = 'sc-heads'; heads.hidden = true; (document.getElementById('stage') || document.body).appendChild(heads);
+  const lookEl = WS.ui.look = document.createElement('div'); lookEl.className = 'sc-look'; lookEl.hidden = true; (document.getElementById('stage') || document.body).appendChild(lookEl);
+}
+function wsSpikesUI() {
+  const sp = WS.ui.spikes; if (!sp || sp.hidden) return;
+  const sl = sp.querySelector('.sl'), pl = sp.querySelector('.pl'), K = WS.kit;
+  sl.innerHTML = WS.spikes.length ? '' : '<tr><td style="color:#888">No spike marks yet: hold a prop and press T</td></tr>';
+  for (const s of WS.spikes) { const tr = document.createElement('tr'); tr.innerHTML = `<td><span style="display:inline-block;width:12px;height:12px;background:${s.col};border-radius:2px"></span> ${s.id}</td><td>${s.name}</td><td>${WS_HOUSES[s.house] || ''}</td><td><button>Remove</button></td>`; tr.querySelector('button').addEventListener('click', () => wsSpikeDel(s)); sl.appendChild(tr); }
+  const inh = WS.P.inHand(); pl.innerHTML = inh.length ? `<tr><th colspan="3">In hand (the show leaves these alone)</th></tr>` : '';
+  for (const P of inh) { const tr = document.createElement('tr'); tr.innerHTML = `<td>${P.name}</td><td>${WS_HOUSES[P.house] || ''}</td><td><button>Put back</button></td>`; tr.querySelector('button').addEventListener('click', () => { if (WS.held === P) wsLetGo(); WS.P.giveBack(P); }); pl.appendChild(tr); }
+}
+
+/* ---- THE FRAME: after every show's own tick */
+function wsHandSync() {
+  if (!USC.api || !USC.api.setHand) return;
+  const ids = []; for (const L of WS.E.lines) if (L.hand && L.pieces) ids.push(...L.pieces); for (const P of WS.P.props) if (P.hand && P.piece) ids.push(P.piece);
+  const key = ids.sort().join(','); if (key === WS.hand) return; WS.hand = key;
+  const t0 = performance.now(); USC.api.setHand(ids); const ms = performance.now() - t0; if (ms > 30) console.info(`working the stage: the set merged again round what is in hand in ${ms.toFixed(0)} ms`);
+}
+function wsShowEvents() {
+  // the load-out: everything in hand goes back to the show first
+  const lo = typeof LO !== 'undefined' && !!(LO.mode || LO.pend);
+  if (lo && !WS.lo) { const a = WS.E.giveBackAll(1.6), b = WS.P.giveBackAll(1.0); if (WS.held) wsLetGo(); if (a || b) wsSay(`The load-out: the crew take back ${a} line${a === 1 ? '' : 's'} and ${b} prop${b === 1 ? '' : 's'} you had in hand — given back to the show before they strike`, 7); }
+  WS.lo = lo;
+  // the night reset: the crew put the stage back
+  const night = VW_NATIVE && typeof undNightOn === 'function' && undNightOn();
+  if (night && !WS.night) { const a = WS.E.lines.filter(l => l.house === 'vw' && l.hand), b = WS.P.props.filter(p => p.house === 'vw' && p.hand); a.forEach(L => WS.E.giveBack(L)); b.forEach(P => WS.P.giveBack(P, 1.5)); if (WS.held && WS.held.house === 'vw') wsLetGo(); if (a.length || b.length) wsSay(`The night crew reset the stage: ${b.length} prop${b.length === 1 ? '' : 's'} and ${a.length} line${a.length === 1 ? '' : 's'} back where the show has them`, 7); }
+  WS.night = night;
+  // the interval's changeover works round what is in hand
+  const int = VW_NATIVE && USC.state === 'intermission';
+  if (int && !WS.int) { const a = WS.E.lines.filter(l => l.house === 'vw' && l.hand && l.show).length, b = WS.P.props.filter(p => p.house === 'vw' && p.hand).length; if (a || b) wsSay(`The changeover: the crew work round ${a} line${a === 1 ? '' : 's'} and ${b} prop${b === 1 ? '' : 's'} you have in hand — give them back to let the crew set them`, 7); }
+  WS.int = int;
+}
+function wsTick(dt) {
+  if (!WS.kit || WS.failed || !ready) return false;
+  const t0 = performance.now();
+  if (!WS.E) {
+    WS.E = new WS.kit.FlyEngine({ people: wsPeople, say: s => wsSay(s) });
+    WS.P = new WS.kit.PropEngine({ floorAt: (x, z, y) => wsFloorAt(x, z, y), say: s => wsSay(s) });
+  }
+  if (VWS_FLY.on && vwStage && !WS.rails.vw) wsVwSetup();
+  if (WS.rails.vw && !WS.vwShow && USC.built && USC.api) { WS.vwShow = true; wsVwShowLines(); }
+  if (!WS.vwProps && USC.built && USC.api) { WS.vwProps = true; wsVwProps(); }
+  if (VWS_FLY.on && cmbBuilt && !WS.rails.cm) wsCmSetup();
+  if (WS.rails.cm && WS.cmKey !== (typeof BJS !== 'undefined' && BJS.api && BJS.flies ? 'bj' : 'house')) wsCmLines();
+  if (!WS.cmProps && typeof BJS !== 'undefined' && BJS.api) { WS.cmProps = true; wsCmProps(); }
+  if (!WS.h1Props) wsH1Props();
+  if (!WS.t2Props) wsT2Props();
+  const p = camera.position, w = bldWhere(p.x, p.y, p.z); if (WS_HOUSES[w]) WS.house = w; else if (!WS.house) WS.house = SIDES && SIDES.on && SIDES.side === 'midtown' ? 'h1' : 'vw';
+  wsUI();
+  // the ladder
+  if (WS.climb) { const C = WS.climb; C.t += dt; const k = Math.min(1, C.t / C.sec), e = k * k * (3 - 2 * k); player.pos.lerpVectors(C.a, C.b, e); player.vel.set(0, 0, 0); player.onGround = true; placeCamera(); if (k >= 1) { WS.climb = null; wsSay(C.b.y > C.a.y ? 'On the fly gallery: the locking rail is in front of you' : 'Back on the deck'); } requestRender(); }
+  // the held line follows the keys; the held prop follows you
+  if (WS.line && WS.line.locked) { WS.q.clear(); }
+  wsCarryTick(dt);
+  WS.prevPos = player.pos.clone();
+  const a = WS.E.step(dt), b = WS.P.step(dt);
+  wsHandSync(); wsShowEvents(); wsRailDraw(); wsLookTick();
+  // what you look at, the hint, HEADS
+  const lk = WS.look, K = WS.kit, ui = WS.ui;
+  if (lk && lk.kind === 'prop') wsOutline(lk.P); else if (WS.held && WS.held.kind === 'push') wsOutline(WS.held); else wsOutline(null);
+  let look = '', hintS = '';
+  if (lk && lk.kind === 'lock') { const L = lk.L; look = `Line ${L.n} · ${L.label} · ${K.ftIn(L.y - (L.deck || 0))} · ${L.locked ? 'locked' : 'unlocked'}${L.hand ? ' · in hand' : ''}`; hintS = L.locked ? 'F unlocks this line (it is then in hand) · Y the fly panel · ? help' : 'Hold Q to fly it out (up) · hold Z to fly it in (down) · F locks it · Y the fly panel'; }
+  else if (lk && lk.kind === 'ladder') { hintS = lk.up ? 'F climbs the caged ladder to the fly gallery' : 'F climbs down the ladder to the deck'; }
+  else if (WS.held) { const P = WS.held; look = P.name + (P.kind === 'push' ? ' — pushing' : ' — carrying'); hintS = (P.kind === 'push' ? 'Walk to push it · F lets go' : 'F sets it down · R turns it (Shift+R back)') + ' · T spike mark' + (WS.blocked ? ` · blocked: ${WS.blocked}` : ''); }
+  else if (lk && lk.kind === 'prop') { look = lk.P.name; hintS = lk.P.kind === 'push' ? `F takes hold of ${lk.P.name} to push it` : `F picks up ${lk.P.name}`; }
+  else if (WS.line && !WS.line.locked) { hintS = `Line ${WS.line.n} unlocked: hold Q out (up) · Z in (down) · F at its lock locks it`; }
+  else for (const key of ['vw', 'cm']) { const R = WS.rails[key]; if (R && R.kit.group.visible && walking) { const pl = R.frame ? R.frame.worldToLocal(player.pos.clone()) : player.pos; if (R.near(pl)) { hintS = 'The fly rail: look at a rope lock and press F to unlock it · Y the fly panel · ? help'; break; } } }
+  if (WS.toastT > 0) { WS.toastT -= dt; hintS = WS.toast; }
+  if (walking && hintS) { if (hint.textContent !== hintS) hint.textContent = hintS; WS.hinted = true; } else if (WS.hinted) { WS.hinted = false; walkHint(); }
+  if (ui.look) { const on = walking && !!look; if (ui.look.hidden === on) ui.look.hidden = !on; if (on && ui.look.textContent !== look) ui.look.textContent = look; }
+  if (ui.heads) { const H = WS.E.heads.filter(h => h.L.house === WS.house); const on = H.length > 0; if (ui.heads.hidden === on) ui.heads.hidden = !on; if (on) { const s = `HEADS! — line ${H[0].L.n}`; if (ui.heads.textContent !== s) ui.heads.textContent = s; ui.heads.style.opacity = 0.65 + 0.35 * Math.abs(Math.sin(performance.now() / 160)); } }
+  if (ui.flys) ui.flys.tick(dt);
+  const ms = performance.now() - t0; WS.perf.n++; WS.perf.sum += ms; WS.perf.max = Math.max(WS.perf.max, ms);
+  return a || b || !!WS.climb || !!WS.held || WS.E.heads.length > 0;
+}
+{ const lxPanelTickWS = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickWS(dt); let b = false; try { b = wsTick(dt); } catch (e) { if (!WS.failed) { WS.failed = true; console.error('working the stage: failed —', e); } } return a || b; }; }
+// house 1 and Theatre 2: their props (their shows' own data: wsH1Props, wsT2Props — below)
+// the blocking's own props (house 1's Hamilton, or the Understudy's): chairs, stools, boxes, crates, lanterns, buckets and hand props
+// are carried; tables, desks, benches and the made pieces (a street lamp) pushed. Built as the actors' engine makes them: looked for
+// once a second until there.
+function wsH1Props() {
+  if ((WS.actT = (WS.actT || 0) - 1) > 0) return; WS.actT = 60;
+  const list = ACT.props; if (!list || !list.length) return;
+  const house = VW_NATIVE ? 'vw' : H1_NATIVE ? 'h1' : null; if (!house) { WS.h1Props = true; return; }
+  WS.P.props = WS.P.props.filter(q => !q.act || q.hand || list.some(p => p.obj === q.obj));   // (the blocking loaded again: its props are new)
+  let n = 0;
+  for (const p of list) {
+    if (!p.obj || WS.P.byKey(house + ':act:' + p.id)) continue;
+    const kind = /^(desk|table|bench|custom)$/.test(p.kind) ? 'push' : 'carry';
+    const P = wsPropOf(house + ':act:' + p.id, house, 'the ' + p.id.replace(/-/g, ' '), p.obj, kind, { act: p.id }); if (P) { WS.P.add(P); n++; }
+  }
+  if (n) console.info(`working the stage: ${n} of ${house === 'h1' ? "Hamilton's" : "the Understudy's"} blocking props to move (${WS.P.props.filter(q => q.act && q.house === house).length} in all)`);
+}
+// Theatre 2: the Heist's own props (its show file's props: the torch, the jewels, the parcels…), as its people's engine builds them
+function wsT2Props() {
+  if ((WS.t2T = (WS.t2T || 0) - 1) > 0) return; WS.t2T = 60;
+  if (typeof T2P === 'undefined' || !T2P.built) return;
+  let n = 0;
+  for (const pr of T2P.props) { if (WS.P.byKey('t2:' + pr.id)) continue; const P = wsPropOf('t2:' + pr.id, 't2', pr.id.replace(/-/g, ' '), pr.obj, 'carry', { t2: pr.id, par: T2P.group }); if (P) { WS.P.add(P); n++; } }
+  if (n) console.info(`working the stage: the Heist's props — ${n}`);
+  WS.t2Props = true;
+}
+
+/* ---- THE CHECKS (each puts back what it moved) */
+// a line run alone by its own steps (dt), to y: → { y, foul, steps, maxStep }
+function wsRunLine(L, y, dt = 0.05, maxS = 120) {
+  const E = WS.E; E.run(L, y, 3); let steps = 0, maxStep = 0, low = Infinity;
+  for (let t = 0; t < maxS && L.drive; t += dt) { const y0 = L.y; E.one(L, dt); steps++; maxStep = Math.max(maxStep, Math.abs(L.y - y0)); low = Math.min(low, L.y - L.drop); if (L.foul && !L.drive) break; }
+  return { y: L.y, foul: L.foul, steps, maxStep, low };
+}
+function wsLineSave(L) { return { y: L.y, hand: L.hand, locked: L.locked, want: L.want, written: L.written, drive: L.drive, v: L.v, sway: L.sway, swayV: L.swayV, foul: L.foul }; }
+function wsLineRestore(L, s) { L.apply(s.y, 0); Object.assign(L, s); L.sway = 0; L.swayV = 0; if (!s.hand && L.release) L.release(); }
+async function wsFlysCheck() {
+  for (let k = 0; k < 200 && (!WS.E || (VWS_FLY.on && vwStage && !WS.rails.vw)); k++) await new Promise(r => requestAnimationFrame(r));
+  const out = [], line = (ok, s) => out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`), E = WS.E, side = checkSideLoaded(), f2 = v => (+v).toFixed(2);
+  if (!E) return { pass: false, summary: 'FAIL the stagecraft kit is not loaded', lines: [] };
+  if (!VWS_FLY.on) return { pass: true, summary: 'PASS ?flys=0: the fly systems are static on this page', lines: [] };
+  // 1. every line set of every house with a fly system, listed (house 1 and Theatre 2 have none, none invented)
+  const vwN = new Set(E.lines.filter(l => l.house === 'vw').map(l => l.n)), cmN = new Set(E.lines.filter(l => l.house === 'cm').flatMap(l => String(l.n).split('+').map(Number)));
+  if (vwStage) line(vwN.size === VWS.sets.n, `the Van Wezel: ${vwN.size} / ${VWS.sets.n} linesets on the rail and in the panel (${E.lines.filter(l => l.house === 'vw' && l.show).length} of them the Understudy's flown pieces)`);
+  else line(side !== 'vw', `the Van Wezel's stage house is not built on this side (${side})`);
+  if (cmbBuilt) line(cmN.size === cmbBuilt.api.flies.lines.length, `Carol Morsani Hall: ${cmN.size} / ${cmbBuilt.api.flies.lines.length} line sets (${E.lines.filter(l => l.house === 'cm' && l.show).length} Beetlejuice married sets)`);
+  else line(true, 'Carol Morsani Hall\'s back of house is not built on this side (its rail with it)');
+  line(!E.lines.some(l => l.house === 'h1' || l.house === 't2'), 'house 1 and Theatre 2: no fly system, none invented (their shows fly nothing)');
+  // 2. each line run alone between its trims; nothing through the deck; a foul stops it short (never through)
+  let reached = 0, fouls = [], deck = [], bad = [];
+  for (const L of E.lines) {
+    const s = wsLineSave(L);
+    const up = wsRunLine(L, L.hi), dn = wsRunLine(L, L.lo);
+    const okUp = Math.abs(up.y - L.hi) < 0.004, okDn = Math.abs(dn.y - L.lo) < 0.004;
+    if (okUp && okDn) reached++; else if ((!okUp && up.foul) || (!okDn && dn.foul)) fouls.push(`${L.n}→${(up.foul || dn.foul).n}`); else bad.push(`${L.house} ${L.n} (${f2(up.y)}…${f2(dn.y)} of ${f2(L.lo)}…${f2(L.hi)})`);
+    if (Math.min(up.low, dn.low) < (L.floor ?? L.deck ?? 0) - 0.002) deck.push(`${L.house} ${L.n}`);
+    wsLineRestore(L, s);
+  }
+  line(!bad.length, `${reached} / ${E.lines.length} lines run by hand from their low trim to their high trim and back${fouls.length ? `; ${fouls.length} stopped short where a neighbour's load stands in the way (${fouls.slice(0, 8).join(', ')}${fouls.length > 8 ? '…' : ''})` : ''}${bad.length ? ' — FAILED: ' + bad.slice(0, 6).join(', ') : ''}`);
+  line(!deck.length, `no load through the deck at its low trim${deck.length ? ': ' + deck.join(', ') : ''}`);
+  // 3. in hand, the show leaves it: the show writes its own position, the hands' stays; 4. given back, it flies there (not a jump)
+  const probes = [E.lines.find(l => l.house === 'vw' && l.show), E.lines.find(l => l.house === 'vw' && !l.show && /BORDER/.test(l.label)), E.lines.find(l => l.house === 'cm' && l.show), E.lines.find(l => l.house === 'cm' && /CURTAIN|BORDER/i.test(l.label))].filter(Boolean);
+  for (const L of probes) {
+    const s = wsLineSave(L), showY = L.read(), hy = Math.min(L.hi, Math.max(L.lo, showY + (showY + 2 < L.hi ? 2 : -2)));
+    E.take(L, 'check'); L.locked = false; L.drive = null; L.y = hy; L.apply(hy, 0); L.written = L.read();
+    const sw = Math.min(L.hi, Math.max(L.lo, showY + 0.5));   // the show moves it (as its own tick would)
+    if (L.house === 'cm' && !L.show) cmbBuilt.api.flies.set(L.ri + 1, sw); else if (L.house === 'vw' && !L.show) VWS_FLY.U.uFly.value[L.ri].x = sw - VWS_FLY.base[L.ri]; else { const r = L.read(); L.apply(sw, 0); L.y = hy; void r; }
+    E.one(L, 1 / 60);
+    const held = Math.abs(L.y - hy) < 1e-4 && Math.abs(L.read() - hy) < 1e-4, wanted = Math.abs(L.want - sw) < 1e-4;
+    E.giveBack(L); let steps = 0, maxStep = 0; const dt = 1 / 30;
+    for (let t = 0; t < 90 && L.hand; t += dt) { const y0 = L.y; E.one(L, dt); steps++; maxStep = Math.max(maxStep, Math.abs(L.y - y0)); }
+    const home = !L.hand && Math.abs(L.y - sw) < 0.003;
+    line(held && wanted && home && steps > 10 && maxStep <= 1.6 * dt * 1.05, `${WS_HOUSES[L.house]} line ${L.n} (${L.label}): in hand at ${f2(hy)} the show's move to ${f2(sw)} left it there (${held ? 'held' : 'NOT held'}; the show's wish noted: ${wanted}); given back it flew to ${f2(L.y)} in ${(steps * dt).toFixed(1)} s, at most ${(maxStep / dt).toFixed(2)} m/s`);
+    wsLineRestore(L, { ...s, y: s.y }); if (L.house === 'cm' && !L.show) cmbBuilt.api.flies.set(L.ri + 1, s.y); else L.apply(s.y, 0);
+  }
+  // 5. the load-out takes everything in hand back to the show first; the changeover works round it
+  if (probes.length) {
+    const L = probes[0], s = wsLineSave(L); E.take(L, 'check'); L.locked = false; L.apply(Math.min(L.hi, L.y + 1), 0); L.y = L.read(); L.written = L.y;
+    const was = WS.lo; WS.lo = false; const keep = LO.mode; LO.mode = LO.mode || 'check'; wsShowEvents(); LO.mode = keep; WS.lo = was;
+    let t = 0; for (; t < 60 && L.hand; t += 1 / 30) E.one(L, 1 / 30);
+    line(!L.hand && Math.abs(L.y - L.want) < 0.003, `the load-out's call: a line in hand (${L.n}) given back to the show first, there in ${t.toFixed(1)} s; the load-out then runs its own plan (its own check: vanWezel.loadout)`);
+    wsLineRestore(L, s);
+  }
+  WS.toastT = 0;
+  const fails = out.filter(s => s.startsWith('FAIL')).length;
+  return { pass: !fails, summary: `${fails ? 'FAIL' : 'PASS'} flys: ${out.length - fails} / ${out.length} — ${E.lines.length} lines in ${[...new Set(E.lines.map(l => WS_HOUSES[l.house]))].join(' and ') || 'no house'}`, lines: out };
+}
+async function wsPropsCheck() {
+  for (let k = 0; k < 200 && !WS.E; k++) await new Promise(r => requestAnimationFrame(r));
+  const out = [], line = (ok, s) => out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`), PE = WS.P;
+  if (!PE) return { pass: false, summary: 'FAIL the stagecraft kit is not loaded', lines: [] };
+  if (WS.held) wsLetGo();
+  // each house's props are built when the camera first goes in: visit those of this side not built yet, then come back
+  const cam = { p: camera.position.clone(), t: orbit.target.clone() }, side = checkSideLoaded(), visited = [];
+  const visit = async (id, ok, sec) => { if (ok() || !VIEWS[id]) return; visited.push(id); go(id, true); for (let t = 0; t < sec * 10 && !ok(); t++) await new Promise(r => setTimeout(r, 100)); WS.actT = 0; WS.t2T = 0; for (let k = 0; k < 3; k++) await new Promise(r => requestAnimationFrame(r)); };
+  if (side === 'vw') { await visit('v-vwstage', () => !!(USC.built && WS.vwProps), 20); await visit('v-cmstage', () => WS.cmProps, 25); }
+  else { await visit('v-stage', () => PE.props.some(q => q.house === 'h1'), 20); await visit('v-house2', () => PE.props.some(q => q.house === 't2'), 20); }   // (never a view across the street: that is the portal's reload)
+  if (visited.length) { if (walking) { player.pos.set(cam.p.x, cam.p.y - player.eyeH, cam.p.z); placeCamera(); } else { camera.position.copy(cam.p); orbit.target.copy(cam.t); orbit.update(); } requestRender(); }
+  const by = {}; for (const P of PE.props) (by[P.house] = by[P.house] || []).push(P);
+  line(PE.props.length > 0, `props tagged from the shows' own data: ${Object.entries(by).map(([h, l]) => `${WS_HOUSES[h]} ${l.length} (${l.filter(p => p.kind === 'push').length} pushed)`).join(', ') || 'none loaded yet'}`);
+  let ok = 0, floating = [], noDown = [], noBack = [], noCarry = [];
+  const dt = 1 / 30;
+  for (const P of PE.props) {
+    if (P.hand) continue;
+    const r0 = P.read(), want = { p: r0.p.clone(), yaw: r0.yaw }, q0 = P.obj.quaternion.clone();
+    // picked up and carried a metre (or pushed half a metre along the floor)
+    PE.take(P); P.q0 = q0; wsGhost(P); WS.held = P;
+    const lift = P.kind === 'carry' ? 0.9 : 0, moveTo = r0.p.clone().add(new THREE.Vector3(0.5, lift, 0.3));
+    P.pose = { p: moveTo, yaw: r0.yaw + 0.5 }; PE.step(dt);
+    const r1 = P.read(); if (r1.p.distanceTo(moveTo) > 1e-3) noCarry.push(P.name);
+    // set down: on its own spot, or within a metre of it
+    WS.held = null; let rest = null;
+    colPlayer = true; WS.skip = P;
+    try { for (const [dx, dz] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6], [1, 1], [-1, -1], ...[2, 3].flatMap(r => [0, 1, 2, 3, 4, 5, 6, 7].map(a => [r * Math.cos(a * Math.PI / 4), r * Math.sin(a * Math.PI / 4)]))]) { const p = r0.p.clone().add(new THREE.Vector3(dx, 0, dz)); const rr = PE.rest(P, p, r0.yaw, r0.p.y + P.box.min.y + 0.5); if (rr.ok) { rest = { p: new THREE.Vector3(p.x, rr.y, p.z) }; break; } } }
+    finally { colPlayer = false; WS.skip = null; }
+    if (!rest) noDown.push(P.name);
+    else {
+      P.pose = { p: rest.p, yaw: r0.yaw }; PE.step(dt);
+      const fy = wsFloorAt(rest.p.x, rest.p.z, rest.p.y + P.box.min.y + 0.05); const r2 = P.read();
+      if (fy == null || Math.abs(r2.p.y + P.box.min.y - fy) > 0.13) floating.push(`${P.name} (${fy == null ? 'no floor' : (r2.p.y + P.box.min.y - fy).toFixed(2) + ' m'})`);
+    }
+    // put back: glides home
+    PE.giveBack(P, 0.6); let t = 0; for (; t < 5 && P.hand; t += dt) PE.step(dt);
+    const r3 = P.read(); if (P.hand || r3.p.distanceTo(want.p) > 2e-3) noBack.push(P.name); else ok++;
+    if (P.hand) { P.hand = false; P.glide = null; P.pose = null; P.apply(want.p, want.yaw); P.release(); }
+  }
+  wsHandSync();
+  const n = PE.props.length;
+  line(!noCarry.length, `${n - noCarry.length} / ${n} picked up and carried (or taken hold of and pushed)${noCarry.length ? ': not ' + noCarry.slice(0, 6).join(', ') : ''}`);
+  line(!noDown.length, `${n - noDown.length} / ${n} set down on the floor under them, at their place or within three metres of it${noDown.length ? ': no place for ' + noDown.slice(0, 6).join(', ') : ''}`);
+  line(!floating.length, `nothing left floating once set down${floating.length ? ': ' + floating.slice(0, 6).join(', ') : ''}`);
+  line(!noBack.length, `${ok} / ${n} put back: each glided home to where the show has it${noBack.length ? ' — not: ' + noBack.slice(0, 6).join(', ') : ''}`);
+  // the show does not snatch one in hand: it writes its own place, the hands' stays
+  const P = PE.props.find(p => p.house === (checkSideLoaded() === 'vw' ? 'vw' : 'h1')) || PE.props[0];
+  if (P) {
+    const r0 = P.read(), want = r0.p.clone(); PE.take(P); P.pose = { p: r0.p.clone().add(new THREE.Vector3(0.4, 0, 0)), yaw: r0.yaw }; PE.step(dt);
+    P.obj.position.x += 0.2; PE.step(dt);   // the show writes
+    const held = P.read().p.distanceTo(P.pose.p) < 1e-3, noted = P.want.p.distanceTo(want) > 1e-3;
+    PE.giveBack(P, 0.5); for (let t = 0; t < 3 && P.hand; t += dt) PE.step(dt);
+    line(held && noted && !P.hand, `in hand, ${P.name} stayed where the hands left it while the show moved its own place (noted, then put back there)`);
+    const r = P.read(); P.obj.position.x -= 0.2; void r;
+  }
+  // the load-out and the night crew take the props back
+  if (P) {
+    PE.take(P); P.pose = { p: P.read().p.clone().add(new THREE.Vector3(0.3, 0, 0)), yaw: P.read().yaw }; PE.step(dt);
+    const was = WS.lo, keep = LO.mode; WS.lo = false; LO.mode = LO.mode || 'check'; wsShowEvents(); LO.mode = keep; WS.lo = was;
+    for (let t = 0; t < 3 && P.hand; t += dt) PE.step(dt);
+    line(!P.hand, `the load-out's call puts the props in hand back first (${P.name} home)`);
+  }
+  WS.toastT = 0;
+  const fails = out.filter(s => s.startsWith('FAIL')).length;
+  return { pass: !fails, summary: `${fails ? 'FAIL' : 'PASS'} props: ${out.length - fails} / ${out.length} — ${n} props`, lines: out };
+}
+const WS_API = {
+  get engine() { return WS.E; }, get rails() { return WS.rails; }, perf: WS.perf,
+  lines: h => WS.E ? WS.E.lines.filter(l => !h || l.house === h).map(l => ({ key: l.key, n: l.n, label: l.label, y: +l.y.toFixed(3), lo: l.lo, hi: l.hi, hand: l.hand, locked: l.locked })) : [],
+  line: k => WS.E && (WS.E.byKey(k) || WS.E.lines.find(l => String(l.n) === String(k) && l.house === (WS.house || 'vw'))),
+  run: (k, y) => { const L = WS_API.line(k); if (L) WS.E.run(L, y); return !!L; },
+  giveBackAll: () => WS.E ? WS.E.giveBackAll() : 0, panel: () => { wsUI(); WS.ui.flys.open(true); }, check: wsFlysCheck,
+};
+const WS_PROPS_API = {
+  get engine() { return WS.P; }, get held() { return WS.held; }, get spikes() { return WS.spikes; },
+  list: h => WS.P ? WS.P.props.filter(p => !h || p.house === h).map(p => ({ key: p.key, name: p.name, kind: p.kind, hand: p.hand })) : [],
+  take: k => { const P = WS.P && WS.P.byKey(k); if (P) wsTake(P); return !!P; }, setDown: () => wsSetDown(), spike: () => wsSpike(),
+  giveBackAll: () => WS.P ? WS.P.giveBackAll() : 0, help: () => { wsUI(); WS.ui.help.hidden = false; }, check: wsPropsCheck,
+};
+CHECK_ALL.push(['flys', 'both', M => M.flys.check()], ['props', 'both', M => M.props.check()]);
+{ const lxPanelTickWSA = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickWSA(dt); if (window.MIDTOWN && !window.MIDTOWN.flys) { window.MIDTOWN.flys = WS_API; window.MIDTOWN.props = WS_PROPS_API; } return a; }; }
 
 /* ---------------------------------------------------------------- BUILD MODE
    Jack: "make something where i can add geometries and use a dropdown to choose their texture and i
