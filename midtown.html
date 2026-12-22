@@ -181,6 +181,9 @@
   compiled off the frame), THE APPLAUSE, ROUND 2 (a crowd, built a few people a frame; the foyer's footsteps softened), THE
   DOORS BY THE SHOW (the Van Wezel's stalls doors shut for each act, open for the interval and the end; MIDTOWN.vanWezel.
   doorsAuto), THE TWELVE-HOUR CLOCK (clock12: every clock time shown as "7:30 pm"; MIDTOWN.clock.check12()).
+  THE NIGHT RESET (2026-12-22; Jack: "make it so they do reset the stage as soon as all the audiance is gone"; beside UND_RESET):
+  the reset runs the same night, the moment the last of the audience is out of the auditorium (undAudInHall; a cap), the crew's
+  night after it, the morning a check only; MIDTOWN.vanWezel.day.nightReset, .nightCheck().
 -->
 <!-- THE START-UP (the second load pass): the three halls' models, which every page needs first, asked for while this 3.5 MB page
      is still being read (the module asked for them only when it ran, ~1.2 s in); its own loads find them in flight or in the
@@ -25286,7 +25289,7 @@ function undPersonCompile(p, i, from) {                           // from: { t0,
   // own wing spots (or the rail) as soon as they have signed in, held there until the reset is done (`until`: what the file has
   // them do in its minutes waits for it)
   if (p.id === UND_LIGHTS.who && !H) tasks.push({ T: t, where: UND_LIGHTS.where, what: UND_LIGHTS.what, lights: true });
-  { const ri = UND_RESET.crew.indexOf(p.id); if (ri >= 0) { const s = undResetSpot(p.id); tasks.push({ T: H ? -(UND_RESET.from + UND_MAT.resetLead) * 60 : t, where: s.where, what: s.fly ? 'The reset: the truss and the flown pieces back to their trims' : 'The reset: the stage back to Act One (checks it, when it is set)', until: -UND_RESET.to * 60, spot: s.at, face: s.face }); } }
+  { const ri = UND_RESET.crew.indexOf(p.id); if (ri >= 0) { const s = undResetSpot(p.id); tasks.push({ T: H ? -(UND_RESET.from + UND_MAT.resetLead) * 60 : t, where: s.where, what: s.fly ? 'The check: the truss and the flown pieces at their trims (reset them, if the stage was left)' : 'The check: hands on every piece where Act One has it (resets it, if the stage was left)', until: -UND_RESET.to * 60, spot: s.at, face: s.face }); } }
   if (H && p.kind === 'cast') {                                    // THE WEEKEND MATINEE: the company's meal in the green room between the shows, in waves
     const rank = UDAY.data.people.filter(q => q.kind === 'cast').findIndex(q => q.id === p.id), [at, len] = UND_MAT.waves[Math.max(0, rank) % UND_MAT.waves.length];
     tasks.push({ T: -at * 60 + (rank % 4) * 20, where: 'green-room', what: 'Between the shows: a sandwich and a chat in the green room' }, { T: -(at - len) * 60 + (rank % 4) * 20, where: p.destination, what: 'Between the shows: resting in the room' });
@@ -25586,7 +25589,7 @@ function undDayTick(dt) {
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
     if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.dayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { for (const r of UDLX.touched) lxSet(r.unit, { level: 0 }, 0); UDLX.touched = new Set(); UDLX.key = ''; lxFlush(); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.dayWrapped = true; }   // (the rig's own check finds the day's channel check's lamp up: it goes out first)
-    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: () => opCheck('vw', undDayCheck),
+    if (window.MIDTOWN && MIDTOWN.vanWezel) MIDTOWN.vanWezel.day = { get state() { return undDayState(); }, set: undDaySet, night: undNightSet, panel: on => undDayPanel(on !== false), check: () => opCheck('vw', undDayCheck), nightCheck: undNightResetCheck, get nightReset() { const N = undNightReset(); return { reset: N, goneAm: UDAY.goneAm, forced: !!UDAY.goneForced, crewReady: UDAY.phase === 'after' ? undNightReady() : null, inHall: undAudInHall(), cap: UND_NRESET.cap, leadS: +undAudLeadS().toFixed(1), predicted: UDAY.predDbg || null }; },
  schedule: () => undSchedFetch(true), sched: { parse: undSchedParse, pick: undSchedPick, instant: undSchedInstant, mb: undSchedMb, showAt: undSchedShowAt }, get raw() { return UDAY; }, get sound() { const e = UDSC.el; return { band: UDSC.band, line: !!(UDSC.ng && UDSC.ng.gain.value), el: e ? { paused: e.paused, t: +e.currentTime.toFixed(2), vol: +e.volume.toFixed(3), src: e.dataset.f } : null }; }, get people() { return UDAY.people.map(c => ({ id: c.p.id, kind: c.p.kind, visible: c.g.visible, at: c.g.position.toArray().map(v => +v.toFixed(2)) })); }, ways: () => UND_WAYS, jump: undDayJump, moments: () => undDayMoments().map(([k, m]) => [k, undDayClock(m)]), get now() { return undDayClock(undDayNowMin()); }, audience: on => undAudienceSet(on), autoStart: on => { if (on !== undefined) UDAY.autoStart = !!on; if (UDAY.autoBox) UDAY.autoBox.checked = UDAY.autoStart; return UDAY.autoStart; }, get holding() { return undHolding(); }, get perfs() { return undDayPerfs(); }, get crowd() { return vwAud ? vwAud.cast ?? null : null; }, map: (m, dow) => undDayMap(typeof m === 'string' ? undClockMin(m) : m, dow ?? UDAY.dow), home: id => { const c = UDAY.people.find(q => q.p.id === id); return c ? undBetweenHome(c) : null; }, poseAt: (id, d) => { const c = UDAY.people.find(q => q.p.id === id); if (!c) return null; const o = undPersonPose(c, d); return { x: +o.x.toFixed(3), y: +o.y.toFixed(3), z: +o.z.toFixed(3), visible: o.visible, speed: +o.speed.toFixed(2), where: o.seg && o.seg.task ? o.seg.task.where : null, what: o.seg && o.seg.task ? o.seg.task.what : null }; }, get stage() { return { dirty: !!USC.dirty, quick: USC.quick ? +USC.quick.ip.toFixed(3) : null, state: USC.state, reset: UND_RESET }; } }; MIDTOWN.vanWezel.scenery = { get api() { return USC.api; }, get moves() { return (USC.moves || []).map(x => ({ id: x.m.id, t0: x.t0, t1: x.t1, fly: x.fly, who: x.who })); }, get plan() { const P = USC.planAM; return P ? [...P.jobs].map(([c, L]) => [c.p.id, L.map(j => [j.x.m.id, j.x.t0, j.x.t1])]) : null; }, get state() { return USC.state; }, get dim() { return { stage: USC.kS, house: USC.kH, mats: USC.mats ? [USC.mats.stage.size, USC.mats.house.size] : null }; }, has: m => !!(USC.mats && (USC.mats.stage.has(m) || USC.mats.house.has(m))), check: undScenCheck, get ms() { return USC.ms; }, loadIn: { get plan() { const P = undLoadInPlan(); return P ? P.E.map(e => ({ id: e.id, leaves: +e.dep.toFixed(1), home: e.at, rate: +e.rate.toFixed(2), hands: [...P.jobs].filter(([, L]) => L.some(j => j.e === e)).map(([c]) => c.p.id) })) : null; }, at: (tau, back = false) => { const n = undLoadInAt(tau, back, 0); return n ? { pieces: Object.fromEntries(n.PL.E.map(e => [e.id, uscAt(e.x, Math.max(e.x.t0, n.pieces[e.id])).map(v => +v.toFixed(2))])), T: n.pieces, hands: Object.fromEntries([...n.hands].map(([c, o]) => [c.p.id, o ? o.at.map(v => +v.toFixed(2)) : null])) } : null; }, check: undLoadInCheck, get now() { return USC.liNow ? { pieces: USC.liNow.pieces, skip: !!USC.liSkip } : { skip: !!USC.liSkip }; }, get api() { return USC.api && USC.api.loadIn ? USC.api.loadIn() : null; } } }; }
   const t0 = performance.now(), was = UDAY.mb;
   if (!UDAY.marked && SHW.d && ACT.actors.length && ACT.actors[0].c && ACT.compiledFor === SHW.d && (UNDC.choreo || UNDC.err) && (USC.built || USC.err || !PRODUCTION.scenery)) undDayMarks();   // (and the set: its pieces are what a spot keeps clear of)   // PLACES: once the blocking is in
@@ -25720,7 +25723,7 @@ function undSchedTick() {
   if (undShowRunning()) { UDAY.schedSync = S.p.id; return; }      // (he started it himself: the evening is his from here, not snapped back)
   if (!UDAY.autoStart && UDAY.sawPre === S.p.id) { UDAY.mb = 0; return; }   // holding for him
   const w = undSchedShowAt((now - S.curtain) / 1000); if (!w) return;
-  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) { undNightStart(Math.min(UND_NIGHT.end, w.am)); if (w.am < 9) undAudLeaveAt(); } return; }
+  if (w.after) { UDAY.schedSync = S.p.id; if (now < S.p.end || w.am < UND_NIGHT.end) { undNightStart(Math.min(UND_NIGHT.end, w.am)); if (w.am < 9) undAudLeaveAt(); else if (vwAud) vwAudClear(); undNightGoneLand(); } return; }
   UDAY.schedSync = S.p.id;
   if (!vwAud || !vwAud.people.some(p => p.state === 'seated')) undDayHouseAt(0);   // (2026-12-21: joined late, the house seated — as undDayJumpAt)
   UDAY.mb = 0; showStart(false);
@@ -25740,6 +25743,7 @@ function undShowHome() {
 function undDaySet(mb, rate) { if (Number.isFinite(+mb)) { UDAY.mb = THREE.MathUtils.clamp(+mb, 0, undMbMax()); if (UDAY.phase === 'after') { UDAY.phase = 'before'; ACT.dirty = true; } UDAY.ghostWant = undefined; undShowHome(); undDayHouseAt(UDAY.mb); } if (rate !== undefined) UDAY.rate = Math.max(0, +rate || 0); UDAY.mode = 'manual'; if (Number.isFinite(+mb)) urcMark(undDayCurtainMin() - +mb); requestRender(); undDayUI(true); return undDayState(); }
 function undNightSet(am, rate) { if (UDAY.phase !== 'after') undNightStart(Math.max(0, +am || 0)); else if (Number.isFinite(+am)) { UDAY.am = THREE.MathUtils.clamp(+am, 0, UND_NIGHT.end); UDAY.ghostWant = undefined; UDAY.shutLx = false; UDAY.shutSnap = true; }
   if (Number.isFinite(+am) && +am >= 9 && vwAud) vwAudClear();   // (a jump past the house going home: gone home)
+  if (Number.isFinite(+am) && +am >= 9) undNightGoneLand();         // (THE NIGHT RESET: its start, the jump past the house emptying — a jump into the house going home finds it as it goes)
   if (rate !== undefined) UDAY.rate = Math.max(0, +rate || 0); if (Number.isFinite(+am)) urcMark(urcNight0() + Math.min(UND_NIGHT.end, Math.max(0, +am))); requestRender(); undDayUI(true); return undDayState(); }
 function undDayState() { const n = k => UDAY.people.filter(c => c.g.visible && c.p.kind === k).length, P = undDayPerfs(); return { phase: UDAY.phase, perf: { pi: P.pi, of: P.list.length, curtain: urcClock(P.list[P.pi]), list: P.list.map(urcClock), between: UDAY.phase === 'after' ? P.pi < P.list.length - 1 : P.pi > 0 && UDAY.mb > 180 }, am: +UDAY.am.toFixed(2), autoStart: UDAY.autoStart, mb: +UDAY.mb.toFixed(2), rate: UDAY.rate, mode: UDAY.mode, built: UDAY.built, seen: { crew: n('crew'), foh: n('foh'), cast: n('cast') }, people: UDAY.people.length, ms: +UDAY.ms.toFixed(2), sched: UDAY.sched ? { id: UDAY.sched.p.id, curtain: UDAY.sched.curtain.toISOString(), local: `${UDAY.sched.p.date} ${UDAY.sched.p.curtainText} (${UDAY.sched.timezone})` } : null, schedSkipped: UDAY.schedFile ? UDAY.schedFile.skipped : null, schedErr: UDAY.schedErr }; }
 function undDayPanel(on) {
@@ -25761,9 +25765,9 @@ let undDayUIs = '';
 function undDayUI(force) {
   if (!UDAY.el || UDAY.el.hidden) return;
   undDayJumpShow();
-  if (UDAY.phase === 'after') { const a = UDAY.am, s2 = `${Math.floor(a)}:${String(Math.floor((a % 1) * 60)).padStart(2, '0')} after the curtain · ${UDAY.rate === 0 ? 'paused' : UDAY.rate + '×'} · ${undBetween() ? (a < 8 ? 'the house going home' : a < UND_NIGHT.stop ? 'the company to their rooms' : 'between the shows: the company resting, the crew on a break') : a < 8 ? 'the house going home' : a < UND_NIGHT.work ? 'the company out of costume' : a < UND_NIGHT.ghost ? 'the strike' : a < 30 ? 'the ghost light' : 'gone home'}`;
+  if (UDAY.phase === 'after') { const a = UDAY.am, NR = undNightReset(), rs = NR && a >= NR.r0 && a < NR.r1 ? 'the crew reset the stage for the next show' : !NR && !UDAY.dark && USC.dirty && a >= 1 ? 'the crew in the wings, waiting for the house to empty' : '', s2 = `${Math.floor(a)}:${String(Math.floor((a % 1) * 60)).padStart(2, '0')} after the curtain · ${UDAY.rate === 0 ? 'paused' : UDAY.rate + '×'} · ${rs || (undBetween() ? (a < 8 ? 'the house going home' : a < UND_NIGHT.stop ? 'the company to their rooms' : 'between the shows: the company resting, the crew on a break') : a < 8 ? 'the house going home' : a < UND_NIGHT.work ? 'the company out of costume' : a < UND_NIGHT.ghost ? 'the strike' : a < 30 ? 'the ghost light' : 'gone home')}`;
     if (!force && s2 === undDayUIs) return; undDayUIs = s2; UDAY.el.querySelector('.ud-t').textContent = s2; const st = undDayState(); UDAY.el.querySelector('.ud-c').textContent = `In the building: ${st.seen.crew} crew, ${st.seen.foh} front of house, ${st.seen.cast} of the company`; return; }
-  const m = UDAY.mb, two = undSecond(), call = two && m > 180 ? 'between the shows: the company resting, eating in the green room' : two && m > UND_RESET.from ? 'between the shows: the crew to the wings' : two && m > UND_RESET.to ? 'the crew reset the stage for the evening' : two && m > 90 ? 'between the shows: the crew at work, the company resting' : two && m > 35 ? 'the company warming up, the microphones fitted' : m > UND_RESET.from ? 'crew call: the house lights on' : m > UND_RESET.to ? 'the crew reset the stage' : m > 90 ? 'the crew at work' : m > 35 ? 'the company coming in' : m > 30 ? 'the half is called at 30' : m > 15 ? 'the half hour: house open' : m > 5 ? 'fifteen' : m > 0 ? 'five: places' : SHW.on ? 'the show is on' : 'places: waiting for the GO';
+  const m = UDAY.mb, two = undSecond(), call = two && m > 180 ? 'between the shows: the company resting, eating in the green room' : two && m > UND_RESET.from ? 'between the shows: the crew to the wings' : two && m > UND_RESET.to ? (USC.dirty ? 'the crew reset the stage for the evening' : 'the crew check the set for the evening') : two && m > 90 ? 'between the shows: the crew at work, the company resting' : two && m > 35 ? 'the company warming up, the microphones fitted' : m > UND_RESET.from ? 'crew call: the house lights on' : m > UND_RESET.to ? (USC.dirty ? 'the crew reset the stage (left un-reset)' : 'the crew check the set') : m > 90 ? 'the crew at work' : m > 35 ? 'the company coming in' : m > 30 ? 'the half is called at 30' : m > 15 ? 'the half hour: house open' : m > 5 ? 'fifteen' : m > 0 ? 'five: places' : SHW.on ? 'the show is on' : 'places: waiting for the GO';
   const s = `${undDayPerfs().list.length > 1 ? (undSecond() ? 'Evening · ' : 'Matinee · ') : ''}${Math.floor(m)}:${String(Math.floor((m % 1) * 60)).padStart(2, '0')} before curtain · ${UDAY.mode === 'schedule' ? 'following the schedule' + (UDAY.schedErr ? ` (${UDAY.schedErr})` : '') : UDAY.rate === 0 ? 'paused' : UDAY.rate + '×'} · ${call}`;
   if (!force && s === undDayUIs) return; undDayUIs = s;
   UDAY.el.querySelector('.ud-t').textContent = s;
@@ -25914,10 +25918,10 @@ function undDayJumpAt(m) {
   if (UDAY.dark) { if (SHW.on) showStop(false); undPerfSet(0); if (vwAud) vwAudClear(); undDaySet(UND_DAY.max); return undDayState(); }   // THE OPENING NIGHTS: a dark day — the building as before anyone's call, all day
   undPerfSet(undDayMap(m, UDAY.dow ?? new Date(urcReal()).getDay()).pi);   // THE WEEKEND MATINEE: the performance this minute belongs to
   const c = undDayCurtainMin(), mb = c - m, L = undDayShowLen();
-  if (mb > 0 || !L) { if (SHW.on) showStop(false); if (undSecond() && mb > UND_RESET.to) { USC.dirty = true; USC.quick = null; } undDaySet(Math.min(undMbMax(), Math.max(0, mb))); return undDayState(); }   // (before the crew: the building as at their call, the stage as last left) (THE WEEKEND MATINEE: between the shows, before the reset is done, the stage as the matinee's bows left it)
+  if (mb > 0 || !L) { if (SHW.on) showStop(false); USC.dirty = !!USC.darkDirty; USC.quick = null; undDaySet(Math.min(undMbMax(), Math.max(0, mb))); return undDayState(); }   // (before the crew: the building as at their call) (THE NIGHT RESET: before a curtain the stage is set — last night's, or the matinee's after, reset it; only his Play on a dark day leaves it for the morning crew)
   const w = undSchedShowAt((m - c) * 60);
   if (!w) return null;
-  if (w.after) { USC.dirty = true; USC.quick = null; if (SHW.on) showStop(false); if (UDAY.phase !== 'after') undNightStart(Math.min(UND_NIGHT.end, w.am)); else undNightSet(Math.min(UND_NIGHT.end, w.am)); if (w.am >= 9 && vwAud) vwAudClear(); else undAudLeaveAt(); return undDayState(); }   // (after a show: the stage as its bows left it; the show closed — a show left on its last item took the night back to before it)
+  if (w.after) { USC.dirty = true; USC.quick = null; if (SHW.on) showStop(false); if (UDAY.phase !== 'after') undNightStart(Math.min(UND_NIGHT.end, w.am)); else undNightSet(Math.min(UND_NIGHT.end, w.am)); if (w.am >= 9 && vwAud) vwAudClear(); else undAudLeaveAt(); undNightGoneLand(); return undDayState(); }   // (after a show: the stage as its bows left it; the show closed — a show left on its last item took the night back to before it)
   if (UDAY.phase === 'after') { UDAY.phase = 'before'; UDAY.ghostWant = undefined; ACT.dirty = true; }
   UDAY.mb = 0; USC.quick = null;
   { const st = vwAud && !undPractice() ? MIDTOWN.vanWezel.audience.state() : null;   // (THE REAL CLOCK, 2026-12-21: landed in the show from a house not yet in — a page opened late — the house seated and its doors shut, as at places)
@@ -25940,12 +25944,13 @@ function undDayMomentsAt(c, kind = 'one') {
   // (2026-12-20: the stage reset moved from "Next morning", after the night, to the morning itself, after the crew arrive and the
   // house lights come on: THE MORNING RESET)
   const lights = Number.isFinite(UDAY.houseOn) ? c + (UDAY.houseOn - 3 - UND_LIGHTS.skipLead) / 60 : c - 178.8;   // (2026-12-21: a few seconds before he reaches the board — houseOn is his arrival + 3 s at the faders; at his walk's start the Skip left 20 s of a dark hall)
-  const pre = kind === 'one' || kind === 'mat' ? [['Crew call', c - 180], ['House lights on', lights], ['Stage reset', c - UND_RESET.from], ['Lighting check', c - UND_DAYLX.checks[0].from + 0.3], ['Cast arrive', c - 90], ['Sound check', c - UND_DAYSND.band[0] + 0.2]]
-    : [['Stage reset', c - UND_RESET.from], ['Dimmer check', c - UND_DAYLX.checks[2].from + 0.3]];   // (a later show of the day: they are in; the stage reset between the shows, the short check)
+  const pre = kind === 'one' || kind === 'mat' ? [['Crew call', c - 180], ['House lights on', lights], ['Lighting check', c - UND_DAYLX.checks[0].from + 0.3], ['Cast arrive', c - 90], ['Sound check', c - UND_DAYSND.band[0] + 0.2]]
+    : [['Dimmer check', c - UND_DAYLX.checks[2].from + 0.3]];   // (a later show of the day: they are in; the short check) (THE NIGHT RESET: the stage was reset after the last show, in its night or between the shows)
   const out = [...pre, ['Half-hour / house opens', c - DOORS_OPEN], ['Places', c - 5],
     ['Curtain up', e(0.5)], ['Intermission', e(10 + L.a1 + 20)], ['Act Two', e(10 + L.a1 + L.int + 11)], ['Bows', e(undDayItemE('und-spoken-act2-scene6', 23.5))],
     ...(U.enc ? [['Encore', e(undDayItemE('und-spoken-act2-scene6', U.len + U.wiz + 1.5))]] : []), ...(U.on ? [['Going home', e(undDayItemE('und-spoken-act2-scene6', U.len + U.home + 0.5))]] : []),   // (THE CLOSING SONGS)
     ['Audience out', e(L.end) + 1]];
+  { const k = UDAY.phase === 'after' && Math.abs(undDayCurtainMin() - c) < 1e-6 ? undNightReset() : null; out.push(['Stage reset', e(L.end) + (k ? k.r0 + UND_NRESET.snap : undNightResetGuess())]); }   // THE NIGHT RESET: once the house is empty (tonight's own start once it is known; else a guess the Skip to puts right)
   if (kind === 'one' || kind === 'eve') out.push(['Cast out', e(L.end) + 8], ['Lock-up / ghost light', e(L.end) + UND_NIGHT.ghost]);
   else out.push(['Between shows', e(L.end) + UND_NIGHT.stop]);   // (the board has closed the show: the house lights and the work light up, the company in their rooms)
   return out;
@@ -25968,7 +25973,7 @@ function undDayJumpBtns(box = UDJ.el) {
   if (!box || !UDJ.mk) return;
   const names = undDayMoments().map(q => q[0]), key = names.join('|'); if (key === UDJ.key) return; UDJ.key = key;
   box.querySelector('.ud-jm').replaceChildren();
-  for (const name of names) UDJ.mk(name, () => { const m = undDayMoments().find(q => q[0] === name); if (m) undDayJump(m[1]); }, '.ud-jm', 'Skip the day to: ' + name);
+  for (const name of names) UDJ.mk(name, () => { const m = undDayMoments().find(q => q[0] === name); if (m) { undDayJump(m[1]); if (/Stage reset$/.test(name)) undNightResetSnap(m[1]); } }, '.ud-jm', 'Skip the day to: ' + name);
 }
 function undDayJumpShow() {
   if (!UDJ.el) return;
@@ -25991,9 +25996,9 @@ function uskList() {                                                 // [{ g: gr
 function uskListAt(c, kind, pre) {
   const M = new Map(undDayMomentsAt(c, kind)), L = undDayShowLen(), at = (id, s) => c + undDayItemE(id, s) / 60, out = [];
   const add = (g, name, m, sub) => { if (Number.isFinite(m)) out.push({ g: g === 'Between shows' ? g : pre + g, name, m, sub }); };
-  if (kind === 'eve' || kind === 'mid') { add('Between shows', 'Techs reset the stage', M.get('Stage reset')); add('Between shows', 'Dimmer check', M.get('Dimmer check')); }
+  if (kind === 'eve' || kind === 'mid') add('Between shows', 'Dimmer check', M.get('Dimmer check'));
   add('Before the show', 'Techs arrive (crew call)', M.get('Crew call')); add('Before the show', 'House lights on', M.get('House lights on'));
-  if (kind === 'one' || kind === 'mat') add('Before the show', 'Techs reset the stage', M.get('Stage reset')); add('Before the show', 'Lighting check', M.get('Lighting check'));
+  add('Before the show', 'Lighting check', M.get('Lighting check'));
   add('Before the show', 'Cast arrive', M.get('Cast arrive')); add('Before the show', 'Sound check', M.get('Sound check'));
   add('Before the show', 'House opens', M.get('Half-hour / house opens')); add('Before the show', 'Places', M.get('Places'));
   out.splice(0, out.length, ...out.slice().sort((a, b) => a.m - b.m));
@@ -26006,7 +26011,7 @@ function uskListAt(c, kind, pre) {
   for (const it of songs(2)) add('The show', title(it), at(it.id, 0.5), 'a2');
   if (L) add('The show', 'The encore', at('und-19', 0.5));
   add('The show', 'Bows', M.get('Bows')); add('The show', 'Encore: Wizards in Winter', M.get('Encore')); add('After the show', 'Going home', M.get('Going home'));   // (THE CLOSING SONGS: only with them)
-  add('After the show', 'Audience leaves', M.get('Audience out')); add('After the show', 'Cast leave', M.get('Cast out'));
+  add('After the show', 'Audience leaves', M.get('Audience out')); add(kind === 'one' || kind === 'eve' ? 'After the show' : 'Between shows', 'Techs reset the stage', M.get('Stage reset')); add('After the show', 'Cast leave', M.get('Cast out'));   // (THE NIGHT RESET: as soon as the house is empty — after a matinee, between the shows)
   add('After the show', 'Lock-up and ghost light', M.get('Lock-up / ghost light'));
   add('Between shows', 'Between shows: the company resting', M.get('Between shows'));
   return out;
@@ -26017,7 +26022,7 @@ function uskGo(e) {
   if (!VW_NATIVE) { wclkSkip(e.m); USK.picked = { name: e.name, m: e.m }; USK.acc = 1; uskLabel(); return true; }   // (THE WORLD CLOCK: no Understudy here)
   if (!UDAY.built) return false;
   if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; }   // (as the Day panel's own controls: a jump leaves the schedule)
-  undDayJump(e.m);
+  undDayJump(e.m); if (e.name === 'Techs reset the stage') undNightResetSnap(e.m);   // (THE NIGHT RESET: its own start, found there)
   USK.picked = { name: e.name, m: e.m }; USK.acc = 1; requestRender(); undDayUI(true); uskLabel(); return true;
 }
 function uskItems() { return [...USK.menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')].filter(b => !b.closest('[hidden]')); }
@@ -26218,7 +26223,7 @@ function urcLand(g, first) {
   const c = undDayCurtainMin();
   URC.landing++;
   try {
-    if (first && (gn >= urcNight0() || gn < c - UND_RESET.to)) USC.dirty = true;   // (opened in the night or the morning: last night's show left the stage, and it stays so till the techs reset it)
+    if (first) USC.dirty = !UDAY.dark && gn >= urcNight0();          // (opened in the night: the show left the stage, until THE NIGHT RESET is done — undScenWant; before a curtain it is set)
     undDayJump(gn);
   } finally { URC.landing--; }
   URC.mode = UDAY.mode; URC.prevShow = NaN; ACT.dirty = true; requestRender();
@@ -26436,8 +26441,19 @@ function undDayCheck() {
     if (!c.booth && !(c.p.tasks || []).some(k => UND_BOOTH[k.where])) for (const s of undDayCheckSegs(c)) if (s.pts) for (let j = 1; j < s.pts.length; j++) { const a = s.pts[j - 1], b = s.pts[j]; if (Math.abs(b[1] - a[1]) > 0.5 && Math.hypot(b[0] - a[0], b[2] - a[2]) < 0.9 * Math.abs(b[1] - a[1])) { fails.push(`${c.p.id}: a climb of ${(b[1] - a[1]).toFixed(2)} m over ${Math.hypot(b[0] - a[0], b[2] - a[2]).toFixed(2)} m`); break; } }
   }
   const X = undDayCrossings(); UDAY.checkSegs = null;
+  // THE NIGHT RESET's order (pure: compiled on copies): done before any of the crew's night goes on and before the lock-up, at the
+  // straggler's cap (the latest it can start); the Skip to lists it after the house empties; a Saturday's matinee reset before the evening's doors
+  const NR = {}; try {
+    let O = undNightOrderAt(UND_NRESET.cap); if (O.ready + UND_NRESET.ready > UND_NRESET.cap) O = undNightOrderAt(O.ready + UND_NRESET.ready); NR.cap = O;
+    if (!(O.firstJobAfter >= O.r1 - 1e-6)) fails.push(`the night reset: a crew job at ${O.firstJobAfter} min before it is done (${O.r1})`);
+    if (!(O.ghost < UND_NIGHT.end)) fails.push(`the night reset: the lock-up at ${O.ghost} min, past the night's ${UND_NIGHT.end}`);
+    const SL = undPerfList(6), K = undDayPerfs(), names = (c, k, pre) => uskListAt(c, k, pre).filter(e => e.name === 'Techs reset the stage').map(e => e.g);
+    NR.skipTo = { weekday: names(K.list[K.list.length - 1], K.list.length > 1 ? 'eve' : 'one', K.list.length > 1 ? 'Evening · ' : ''), matinee: SL.length > 1 ? names(SL[0], 'mat', 'Matinee · ') : null };
+    if (NR.skipTo.weekday.join() !== (K.list.length > 1 ? 'Evening · After the show' : 'After the show') || (SL.length > 1 && NR.skipTo.matinee.join() !== 'Between shows')) fails.push(`the night reset's Skip to entries: ${JSON.stringify(NR.skipTo)}`);
+    if (SL.length > 1) { NR.saturdayWorstMarginMin = +((SL[1] - DOORS_OPEN) - (SL[0] + undShowEndM() + O.r1)).toFixed(1); if (!(NR.saturdayWorstMarginMin > 0)) fails.push(`the matinee reset not done before the evening's doors (${NR.saturdayWorstMarginMin} min)`); }
+  } catch (e) { fails.push('the night reset rows threw: ' + (e && e.message || e)); }
   const pass = !fails.length && !X.crossings;
-  return { pass, people: UDAY.people.length, walks, unknownPlaces: [...unknown], fails: fails.slice(0, 20), crossings: X, summary: `day: ${pass ? 'PASS' : 'FAIL'} — ${UDAY.people.length} people, ${walks} walks, every one from outside; ${X.segs} straight runs sampled against the walls and the furniture at knee and chest height: ${X.crossings} through something solid (${X.doors} through a door, which opens for her)${unknown.size ? `; places the ways do not know (she stays put): ${[...unknown].join(', ')}` : ''}` };
+  return { pass, people: UDAY.people.length, walks, unknownPlaces: [...unknown], fails: fails.slice(0, 20), crossings: X, nightReset: NR, summary: `day: ${pass ? 'PASS' : 'FAIL'} — ${UDAY.people.length} people, ${walks} walks, every one from outside; ${X.segs} straight runs sampled against the walls and the furniture at knee and chest height: ${X.crossings} through something solid (${X.doors} through a door, which opens for her)${unknown.size ? `; places the ways do not know (she stays put): ${[...unknown].join(', ')}` : ''}` };
 }
 /* ---------------------------------------------------------------- THE UNDERSTUDY'S DAY: ITS EVENTS, AND THE NIGHT AFTER THE SHOW
    The stage manager's watch-through (2026-12-19; Jack: "from the tech workers coming in in the morning and getting thigs ready
@@ -26630,14 +26646,15 @@ function undAudLeaveAt() {
   const A = vwAud || vwAudBuild(); if (!A || undPractice() || !vwAudLeaving()) return false;
   if (A.people.some(p => /^(toLobby|lobby|toOut|left)$/.test(p.state))) return false;
   const T = uclTail(), d = SHW.d, last = d ? d.tracks.length - 1 : -1;
-  const sec = UDAY.phase === 'after' ? Math.max(0, T.night - T.home) + UDAY.am * 60 : d && SHW.ti === last ? SHW.lt - (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + T.home) : 0;
+  const sec = UDAY.phase === 'after' ? undAudLeadS() + UDAY.am * 60 : d && SHW.ti === last ? SHW.lt - (EXM.d && EXM.d.ti === last ? EXM.d.at : d.tracks[last].len + T.home) : 0;
   if (!(sec > 0)) return false;
   if (!A.people.some(p => p.state === 'seated')) MIDTOWN.vanWezel.audience.fill();
   DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true);
   const all = DOORS.list.filter(e => !e.use && /^Van Wezel (stalls|street doors)/.test(e.name)), keep = all.map(e => e.u), step = 0.4, t0 = performance.now();
   for (const e of all) e.u = 1;
   A.outOrder = null; A.outNext = 0;
-  for (let t = 0; t < sec; t += step) vwAudStep(A, Math.min(step, sec - t));
+  const watch = UDAY.phase === 'after' && UDAY.goneAm == null && !UDAY.dark, lead = undAudLeadS();   // (THE NIGHT RESET: the moment the auditorium empties, as playing would see it)
+  for (let t = 0; t < sec; t += step) { vwAudRun(A, Math.min(step, sec - t)); if (watch && UDAY.goneAm == null && !undAudInHall(A)) undNightGoneSet(Math.max(0, (Math.min(sec, t + step) - lead) / 60), false); }
   all.forEach((e, i) => { e.u = keep[i]; });
   A.fillMs = performance.now() - t0; A.dirty = A.seatedDirty = true; vwAudButton(); requestRender(); return true;
 }
@@ -26674,11 +26691,18 @@ function undNightPhase() {
 }
 function undNightStart(am = 0) {
   UDAY.phase = 'after'; UDAY.am = am; UDAY.stopped = false; UDAY.ghostWant = undefined; UDAY.ghostT = null; UDAY.mb = 0;
+  { const K = UDAY.goneKeep, reuse = am > 0 && K && K.key === undNightKey(); UDAY.goneAm = reuse ? K.g : null; UDAY.goneForced = reuse ? K.forced : false; UDAY.goneRun = reuse ? K.run : null; }   // THE NIGHT RESET: a night played live finds its own start; a landing keeps the one this night had
+  UDAY.nrPlan = undefined; UDAY.nrReady = null; UDAY.nrPlan = undNightR0Plan();
   for (const c of UDAY.people) undNightCompile(c);
+  undNightFix();                                                    // (the crew's walks to their spots known: the start never before they are there)
   DOORS_API.all(/^Van Wezel stalls/, true); DOORS_API.all(/^Van Wezel street doors/, true);   // the ushers open the house's doors: they leave (THE AUDIENCE goes home only through an open stalls door; they stayed seated)
   UDAY.shutDone = false; UDAY.shutLx = false; UDAY.shutSnap = am > 0; ACT.dirty = true; requestRender();   // (THE HOUSE CLOSED: a night skipped into closes the house at once)
 }
 function undNightTick() {
+  if (UDAY.goneAm == null && !UDAY.dark) {                         // THE NIGHT RESET: the last of the audience out of the auditorium (or the straggler's cap)
+    if (!undAudInHall()) undNightGoneSet(Math.max(0, UDAY.am), false, undPractice() || !vwAud); else if (UDAY.am >= UND_NRESET.cap) undNightGoneSet(UND_NRESET.cap, true);
+    else if (vwAud && UDAY.rate > 1) { const sp = Math.min(10, UDAY.rate); if (vwAudSpeed !== sp) MIDTOWN.vanWezel.audience.speed(sp); }   // (a fast night: the house goes home faster too, as the day's line-up does)
+  } else if (UDAY.goneAm != null) undNightFix();                    // (the crew's night follows if the night's shape moved: a string of compares)
   if (UDAY.am >= UND_NIGHT.shut && !UDAY.shutDone && (!vwAud || !vwAud.people.some(p => p.state !== 'home' && p.state !== 'left'))) { UDAY.shutDone = true; DOORS_API.all(/^Van Wezel stalls/, false); DOORS_API.all(/^Van Wezel street doors/, false); }   // the house manager shuts the house once it is empty
   if (UDAY.am >= UND_NIGHT.stop && SHW.on && !UDAY.stopped) { UDAY.stopped = true; showStop(false); for (const r of LX.recs) lxSet(r.unit, { level: 0 }, 3); lxFlush(); }   // the board closes the show: the rig out, the working light
   if (UDAY.am >= UND_NIGHT.reset[0] && UDAY.am < UND_NIGHT.reset[0] + 1) ACT.dirty = true;   // (the props go)
@@ -26724,7 +26748,7 @@ function undNightPlan(c) {
 }
 // append the night to c.segs (after the show's hold, which ends at UND_AFT): from where she is, her plan, then home
 function undNightCompile(c, between = undBetween()) {             // between: THE WEEKEND MATINEE's after — to her place between the shows, and she stays
-  c.segs = c.segs.filter(s => s.t0 < UND_AFT); const e = c.segs[c.segs.length - 1]; e.t1 = UND_AFT;
+  c.segs = c.segs.filter(s => s.t0 < UND_AFT); const e = c.segs[c.segs.length - 1]; e.t1 = UND_AFT; UDAY.nrReady = null;
   const W = UND_WAYS, segs = c.segs, spd = UND_DAY.speed * (0.92 + 0.16 * ((c.i * 0.618) % 1));
   let t = UND_AFT, here = e.task ? e.task.where : c.p.destination, pos = (e.at || e.pts[e.pts.length - 1]).slice();
   if (c.p.kind === 'cast') {                                        // from where the bows left her (the actor's body), into the nearer wing
@@ -26739,21 +26763,22 @@ function undNightCompile(c, between = undBetween()) {             // between: TH
     if (route && H.pos) {
       const pts = [pos.slice(), ...(route.length && Math.hypot(pos[0] - route[0][0], pos[2] - route[0][2]) > 0.05 && Math.abs(pos[1] - route[0][1]) < 0.3 ? route : route.slice(1))];
       const q = pts[pts.length - 1]; if (Math.hypot(q[0] - H.pos[0], q[1] - H.pos[1], q[2] - H.pos[2]) > 0.01) pts.push(H.pos.slice());
-      if (pts.length > 1) { const dep = c.p.kind === 'crew' ? Math.max(t, UND_AFT + (1 + (c.i % 5) * 0.4) * 60) : t; if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task: segs[segs.length - 1].task || task }); t = dep; } const sg = undWalkSeg(pts, t, spd, task); segs.push(sg); t = sg.t1; pos = H.pos.slice(); }
+      if (pts.length > 1) { const dep = c.p.kind === 'crew' ? Math.max(t, UND_AFT + (UND_RESET.crew.includes(c.p.id) ? 0.3 + (c.i % 5) * 0.25 : 1 + (c.i % 5) * 0.4) * 60) : t;   /* (THE NIGHT RESET: the reset's crew to their spots first, ready as the house empties) */ if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task: segs[segs.length - 1].task || task }); t = dep; } const sg = undWalkSeg(pts, t, spd, task); segs.push(sg); t = sg.t1; pos = H.pos.slice(); }
     } else if (H.pos) console.warn(`the day: ${c.p.id} has no way from ${here} to ${H.where} between the shows`);
     segs.push({ t0: t, t1: Infinity, at: pos.slice(), task, end: true });
     UDAY.ghostT = null; return;
   }
-  const { plan, leave, back } = undNightPlan(c);
+  const { plan, leave, back } = undNightResetPush(c, undNightPlan(c));   // (THE NIGHT RESET: the crew's after it)
   const go = (to, T, task) => {
     const dep = Math.max(t, T), route = to === here ? [] : undWay(here, to, c.booth); if (!route) return false;
     if (dep > t) { segs.push({ t0: t, t1: dep, at: pos.slice(), task: segs[segs.length - 1].task || task }); t = dep; }
-    if (to === here) { segs[segs.length - 1].task = task; return true; }
+    if (to === here && !task.spot) { if (c.p.kind === 'crew') segs.push({ t0: t, t1: t, at: pos.slice(), task }); else segs[segs.length - 1].task = task; return true; }   // (THE NIGHT RESET: the crew's wait for it stays a wait — relabelled, it read as the task from the bows on)
     // (2026-12-21, the checks at any hour: she stands a step off her place's node — undSpot, the room's pitch — so the way home starts back
     // at that node; dropping it walked the box office through the foyer's wall and the ushers through the entrances' panels: day.check() at night)
-    const pts = [pos.slice(), ...(Math.hypot(pos[0] - route[0][0], pos[2] - route[0][2]) > 0.05 && Math.abs(pos[1] - route[0][1]) < 0.3 ? route : route.slice(1))];
+    const pts = [pos.slice(), ...(route.length && Math.hypot(pos[0] - route[0][0], pos[2] - route[0][2]) > 0.05 && Math.abs(pos[1] - route[0][1]) < 0.3 ? route : route.slice(1))];
     const room = VW_BACK.rooms.find(r => r.key === to);
-    if (room) { const pitch = (room.x1 - room.x0 - 0.6) / 3; pts.push([(room.x0 + room.x1) / 2 + ((c.i % 3) - 1) * pitch, VW_BACK.floor, room.z1 - 0.95]); }
+    if (task.spot) pts.push(task.spot.slice());                     // (THE NIGHT RESET: her own wing spot, the morning's)
+    else if (room) { const pitch = (room.x1 - room.x0 - 0.6) / 3; pts.push([(room.x0 + room.x1) / 2 + ((c.i % 3) - 1) * pitch, VW_BACK.floor, room.z1 - 0.95]); }
     else { const o = undSpot(to, c.p.id); if (o && !/^(ghost|street)/.test(to)) { const q = pts[pts.length - 1]; pts.push([q[0] + o[0], q[1], q[2] + o[1]]); } }
     const sg = undWalkSeg(pts, dep, spd, task); if (task.carry) sg.carry = true; segs.push(sg);
     t = sg.t1; pos = pts[pts.length - 1].slice(); here = to; return true;
@@ -26870,6 +26895,186 @@ function undResetSpot(id) {
   const n = UND_RESET.crew.filter(q => !/^fly-/.test(q)).indexOf(id), side = n % 2 ? 'sl' : 'sr', j = Math.floor(n / 2), w = UND_SCEN.wing[side];
   return { where: side === 'sr' ? 'wing-sr' : 'wing-sl', at: [w[0] + (side === 'sr' ? 1 : -1) * 0.5 * Math.floor(j / 4), VWS.deck, w[2] + 0.55 * (j % 4)], face: side === 'sr' ? -Math.PI / 2 : Math.PI / 2, fly: false };
 }
+// THE NIGHT RESET (2026-12-22, the owner: "make it so they do reset the stage as soon as all the audiance is gone" — it was THE
+// MORNING RESET's, on the next day's clock). After the show the reset's crew walk to their wing spots (the fly crew are at their
+// rail) as the stage clears, and wait. The moment the last of the audience has left the auditorium (THE AUDIENCE's own state,
+// undAudInHall: nobody seated or still inside the back wall on the way out), or at `cap` minutes into the night if a straggler
+// holds it, or at once with no audience (a practice), the same reset runs — the interval's changeover backwards, its working span
+// only, UND_RESET's 12.5 minutes, the same crew code and fly speeds — on the night's clock: undNightReset() gives its start r0
+// (UDAY.am; never before the last of the crew is at her spot) and the "minutes before the curtain" vmb = UND_RESET.from − (am − r0)
+// that THE MORNING RESET's functions read. The crew's night (the strike, the sweep, the ghost light, home) comes after it
+// (undNightResetPush); the cast leave as before. The morning finds the stage set: only the check (a stage left un-reset — his Play
+// on a dark day, USC.darkDirty — is still reset in the morning). The start is fixed once a night (UDAY.goneAm): seen live
+// (undNightTick), or on a landing from THE AUDIENCE's own leaving run (undAudLeaveAt; undAudGonePredict when the landing is past it).
+const UND_NRESET = { cap: 10, ready: 0.25, snap: 0.05 };   // minutes into the night: the latest it waits for a straggler; after the last of the crew is at her spot; the Skip to lands this far into it
+function undAudInHall(A = vwAud) {                                  // the audience still in the auditorium (seated, or not yet past the stalls doors on the way out)
+  if (!A || (VW_NATIVE && undPractice())) return 0;
+  let n = 0; for (const p of A.people) { const s = p.state; if (s === 'seated' || s === 'toSeat' || ((s === 'toOut' || s === 'toLobby') && p.s < (p.outS ?? Infinity))) n++; }
+  return n;
+}
+function undNightReady() {                                          // the minute of the night the last of the reset's deck crew is at her wing spot
+  if (UDAY.nrReady != null) return UDAY.nrReady;
+  let r = 0;
+  for (const c of UDAY.people) { if (!UND_RESET.crew.includes(c.p.id) || /^fly-/.test(c.p.id)) continue; const w = undResetSpot(c.p.id).where, s = c.segs.find(q => q.t0 >= UND_AFT && q.pts && q.task && q.task.where === w); if (s) r = Math.max(r, (s.t1 - UND_AFT) / 60); }
+  return (UDAY.nrReady = r);
+}
+const undNightKey = () => `${UDAY.dow}:${undDayPerfs().pi}:${undDayCurtainMin()}`;
+// the house's emptying in minutes of the night: kept as seconds from the house starting to go (goneRun), so a night whose start
+// moves (the closing songs found after the landing) keeps it where the audience put it
+function undGone() { if (UDAY.goneAm == null) return null; return UDAY.goneRun == null ? UDAY.goneAm : THREE.MathUtils.clamp((UDAY.goneRun - undAudLeadS()) / 60, 0, UND_NRESET.cap); }
+function undNightR0Plan() { return Math.max(undGone() ?? UND_NRESET.cap, undNightReady() + UND_NRESET.ready); }
+function undNightFix() {                                            // the crew's nights compiled for the reset's start as now known (before it is: the cap)
+  if (UDAY.phase !== 'after') return;
+  const want = undNightR0Plan(); if (Math.abs(want - (UDAY.nrPlan ?? -1)) < 1e-6) return;
+  UDAY.nrPlan = want; for (const c of UDAY.people) if (c.p.kind === 'crew') undNightCompile(c);
+}
+function undNightGoneSet(g, forced, fixed) {                     // fixed: no audience (a practice) — at once, whatever the night's shape
+  UDAY.goneAm = g; UDAY.goneForced = !!forced; UDAY.goneRun = forced || fixed ? null : g * 60 + undAudLeadS(); UDAY.goneKeep = { key: undNightKey(), g, forced: !!forced, run: UDAY.goneRun };
+  if (vwAud && vwAudSpeed !== 1) MIDTOWN.vanWezel.audience.speed(1);
+  undNightFix(); ACT.dirty = true; requestRender();
+}
+// → { r0, r1, vmb, forced } in minutes of the night, or null (not tonight, or not started: the house not yet empty)
+function undNightReset() {
+  if (!VW_NATIVE || !UDAY.built || UDAY.phase !== 'after' || UDAY.dark || UDAY.goneAm == null) return null;
+  const R = UND_RESET, r0 = Math.max(undGone(), undNightReady() + UND_NRESET.ready);
+  return { r0, r1: r0 + (R.from - R.to), vmb: R.from - (UDAY.am - r0), forced: !!UDAY.goneForced };
+}
+// THE AUDIENCE's leaving run from a full house (the doors open, its own steps), to the moment the last is out of the auditorium
+// → minutes of the night (0 … cap). Leaves the house empty: the caller places it again
+// the seconds from the house starting to go home (vwAudLeaving's own moment: the exit music's, else the closing songs') to the night's start
+function undAudLeadS() {
+  const T = uclTail(), d = SHW.d; if (!d) return Math.max(0, T.night - T.home);
+  const last = d.tracks.length - 1, len = d.tracks[last].len; return Math.max(0, len + T.night - (EXM.d && EXM.d.ti === last ? EXM.d.at : len + T.home));
+}
+function undAudGonePredict() {
+  const A = vwAud || vwAudBuild(); if (!A || undPractice()) return 0;
+  const lead = undAudLeadS(), step = 0.4, max = lead + UND_NRESET.cap * 60, t0 = performance.now();
+  MIDTOWN.vanWezel.audience.fill();
+  const all = DOORS.list.filter(e => !e.use && /^Van Wezel (stalls|street doors)/.test(e.name)), keep = all.map(e => e.u);
+  for (const e of all) e.u = 1;
+  A.outOrder = null; A.outNext = 0;
+  let t = 0; while (t < max && undAudInHall(A) > 0) { vwAudRun(A, step); t += step; }   // (in THE AUDIENCE's own 0.1 s steps, as the page plays it: at 0.4 s its out-rate's cap held them back a fifth)
+  all.forEach((e, i) => { e.u = keep[i]; });
+  vwAudClear(); UDAY.predMs = performance.now() - t0; UDAY.predDbg = { lead: +lead.toFixed(1), runS: +t.toFixed(1), ms: +UDAY.predMs.toFixed(0) };
+  return THREE.MathUtils.clamp((t - lead) / 60, 0, UND_NRESET.cap);
+}
+// a landing in the night: the reset's start known when the landing is past the house emptying (as playing up to it would have it)
+function undNightGoneLand() {
+  if (UDAY.phase !== 'after' || UDAY.dark || UDAY.goneAm != null) return;
+  if (undPractice() || !vwAud) { undNightGoneSet(0, false, true); return; }
+  if (undAudInHall() > 0 && UDAY.am < UND_NRESET.cap) return;       // (still going: seen live, as playing)
+  const keepAm = UDAY.am, g = undAudGonePredict(); undNightGoneSet(g, g >= UND_NRESET.cap);
+  if (keepAm < 9) undAudLeaveAt();                                  // (the house placed again at the landing's minute)
+}
+// THE SKIP TO "Techs reset the stage": its listed minute is a guess (the house's emptying is known only in the night); landed
+// there, the night's own start is found and the clock put just after it — the crew stepping out of the wings to the first pieces
+function undNightResetSnap(m) {
+  if (UDAY.phase !== 'after') return;
+  if (UDAY.goneAm == null) { const g = undAudGonePredict(); undNightGoneSet(g, g >= UND_NRESET.cap); }
+  const N = undNightReset(); if (!N) return;
+  const d = N.r0 + UND_NRESET.snap - UDAY.am; if (Math.abs(d) > 1e-3) undDayJump(m + d);
+}
+function undNightResetGuess() { return UDAY.goneKeep ? Math.max(UDAY.goneKeep.g, UDAY.nrReady || 0) + UND_NRESET.ready : 3; }   // (a guess for the lists: the last night seen, else the usual: the house empty ~3 min into the night)
+// the crew's night pushed past the reset: the reset's deck crew to their spots first, every crew task after its end (the order kept);
+// the stage manager's last look after it; home no sooner than after the last task
+function undNightResetPush(c, P) {
+  if (c.p.kind !== 'crew' || UDAY.dark) return P;
+  const id = c.p.id, r1 = (UDAY.nrPlan ?? undNightR0Plan()) + (UND_RESET.from - UND_RESET.to), plan = P.plan.map(s => Object.assign({}, s)), last0 = plan.length ? plan[plan.length - 1].at : 0;
+  let moved = false;
+  if (UND_RESET.crew.includes(id)) {
+    const s = undResetSpot(id);
+    if (!s.fly) { let t = r1 + 0.3; for (const q of plan) { if (q.at < t) { q.at = t; moved = true; } t = q.at + 0.25; } plan.unshift({ at: 0.3 + (c.i % 5) * 0.25, where: s.where, what: 'Waits in the wing for the house to empty, then the stage back for the next show', spot: s.at, face: s.face }); }
+    else moved = true;                                              // (the fly crew: at the rail through it)
+  } else if (id === 'sm') for (const q of plan) if (/last look/i.test(q.what) && q.at < r1 + 0.5) { q.at = r1 + 0.5; moved = true; }
+  if (!moved) return P;
+  const last = plan.length ? plan[plan.length - 1].at : 0, gap = THREE.MathUtils.clamp(P.leave - last0, 1.2, 4);
+  return { plan, leave: Math.max(P.leave, (UND_RESET.crew.includes(id) && /^fly-/.test(id) ? r1 : last) + gap), back: P.back };
+}
+// the night's order with the reset at r0 (minutes of the night) → { r0, r1, ready, lastOut, ghost } (a compile on copies: nobody moves)
+function undNightOrderAt(r0) {
+  const keep = { plan: UDAY.nrPlan, ready: UDAY.nrReady, ghostT: UDAY.ghostT, ph: UDAY.phase }, tmp = UDAY.people.map(c => Object.assign({}, c, { segs: (c.base || c).segs.filter(q => q.t0 < UND_AFT) }));
+  try {
+    UDAY.nrPlan = r0; tmp.forEach(c => undNightCompile(c, false));
+    let ready = 0, lastOut = 0;
+    for (const c of tmp) { if (UND_RESET.crew.includes(c.p.id) && !/^fly-/.test(c.p.id)) { const w = undResetSpot(c.p.id).where, s = c.segs.find(q => q.t0 >= UND_AFT && q.pts && q.task && q.task.where === w); if (s) ready = Math.max(ready, (s.t1 - UND_AFT) / 60); }
+      const g = c.segs.find(q => q.gone); if (g) lastOut = Math.max(lastOut, (g.t0 - UND_AFT) / 60); }
+    const crewT = c => c.segs.filter(q => q.t0 >= UND_AFT && q.task && q.task.where !== 'gone' && !/the house to empty/.test(q.task.what || '')).map(q => (q.t0 - UND_AFT) / 60);
+    const firstJob = Math.min(...tmp.filter(c => c.p.kind === 'crew' && UND_RESET.crew.includes(c.p.id) && !/^fly-/.test(c.p.id)).map(c => Math.min(...crewT(c).filter(t => t > 1.5))));
+    return { r0, r1: r0 + (UND_RESET.from - UND_RESET.to), ready: +ready.toFixed(2), firstJobAfter: +firstJob.toFixed(2), lastOut: +lastOut.toFixed(2), ghost: +(lastOut + 2 / 60).toFixed(2) };
+  } finally { UDAY.nrPlan = keep.plan; UDAY.nrReady = keep.ready; UDAY.ghostT = keep.ghostT; }
+}
+// MIDTOWN.vanWezel.day.nightCheck() (a Promise; it moves the clock and puts it back): THE NIGHT RESET played and landed — the start
+// against the audience's last exit (and a straggler held to the cap), five moments of the night landed against playing up to them,
+// the Skip to's entry, the next morning, a practice, a dark night, a Saturday's matinee against the evening's doors
+async function undNightResetCheck() {
+  if (!VW_NATIVE || !UDAY.built || !USC.built) return { pass: false, summary: 'night reset: not built' };
+  const offKeep = WCLK.off, whyKeep = WCLK.why, rows = [], fails = [], C = undDayCurtainMin(), n0 = () => urcNight0(), step = 0.25, R = UND_RESET, keepPrac = UDAY.practice, keepRate = UDAY.rate;
+  const yieldF = () => new Promise(r => requestAnimationFrame(() => r()));
+  const play = (toAm, onStep) => { let exit = null; while (UDAY.am < toAm - 1e-9) { UDAY.am = Math.min(UND_NIGHT.end, UDAY.am + step / 60); doorsTick(step); if (vwAud) vwAudRun(vwAud, step); if (exit === null && !undAudInHall()) exit = UDAY.am; undNightTick(); if (onStep) onStep(); } return exit; };
+  const snap = () => { const W = undScenWant(); undScenCrew(W); const crew = {}; for (const c of UDAY.people) if (c.p.kind === 'crew' && c.p.id !== 'sm') { const o = c.change && c.scen ? c.scen.p : (() => { const q = undPersonPose(c, undDayD()); return q.visible ? [q.x, q.y, q.z] : null; })(); crew[c.p.id] = o && o.slice(); }
+    const N = undNightReset(); return { am: UDAY.am, W: { s: W.s, ip: W.ip ?? null }, crew, r0: N ? N.r0 : null, house: undDayHouse(), curtain: undCurtainAt(showT()), shut: undNightShut(), lift: W.s === 'intermission' && USC.api.liftK ? USC.api.liftK(W.ip * 900) : 0, dirty: !!USC.dirty }; };
+  const land = am => { UDAY.goneKeep = null; UDAY.goneAm = null; UDAY.goneRun = null; UDAY.goneForced = false; if (vwAud) vwAudClear(); undDayJump(n0() + am); };   // (fresh: the start found again, as a new page would)
+  try {
+    UDAY.rate = 1; UDAY.practice = false;
+    // 1. played from the night's start: the reset starts at the last exit (or when the crew are at their spots, if later)
+    land(0.02); if (UDAY.phase !== 'after') fails.push('the night did not start');
+    const trace = []; let tk = 0; const h0 = undAudInHall();
+    const exit = play(UND_NRESET.cap + 0.1, () => { if (UDAY.am >= tk) { trace.push([+UDAY.am.toFixed(2), undAudInHall()]); tk += 1; } }), N = undNightReset(), ready = undNightReady();
+    { const lead = undAudLeadS(), g = undAudGonePredict(); land(0.02); rows.push({ row: 'the house emptying, played and foreseen', leadS: +lead.toFixed(1), atLanding: h0, perMinute: trace.slice(0, 12), foreseen: +g.toFixed(3), played: exit && +exit.toFixed(3), diffS: exit !== null ? +((g - exit) * 60).toFixed(1) : null }); if (exit !== null && Math.abs(g - exit) * 60 > 5) fails.push(`the house's emptying foreseen ${((g - exit) * 60).toFixed(1)} s off playing`); }
+    const lag = N && exit !== null ? (N.r0 - Math.max(exit, ready + UND_NRESET.ready)) * 60 : null;
+    rows.push({ row: 'played: the reset starts at the last exit', exitAm: exit && +exit.toFixed(3), crewReadyAm: +ready.toFixed(3), r0: N && +N.r0.toFixed(3), lagS: lag && +lag.toFixed(2), forced: N && N.forced });
+    if (!N || N.forced || !(Math.abs(lag) <= step + 0.01)) fails.push(`the reset did not start within ${step} s of the last exit (${lag} s)`);
+    // 2. five moments, played, then each landed fresh (its start from THE AUDIENCE's own run)
+    const r0 = N ? N.r0 : 5, r1 = r0 + (R.from - R.to), at = [Math.max(0.5, r0 - 1), r0 + 0.5, r0 + 4, r0 + 9, r1 + 2], P = [];
+    land(0.02); for (const a of at) { play(a); P.push(snap()); }
+    let worst = { r0: 0, crew: 0, ip: 0, mism: [] };
+    at.forEach((a, k) => { land(a); const Lq = snap(), Pq = P[k];
+      if (Pq.W.s !== Lq.W.s) worst.mism.push(`${a.toFixed(2)}: ${Pq.W.s} vs ${Lq.W.s}`);
+      worst.ip = Math.max(worst.ip, Math.abs((Pq.W.ip ?? 0) - (Lq.W.ip ?? 0)) * 900);
+      worst.r0 = Math.max(worst.r0, Math.abs((Pq.r0 ?? -1) - (Lq.r0 ?? -1)) * 60);
+      for (const id in Pq.crew) { const a1 = Pq.crew[id], b1 = Lq.crew[id]; if (!a1 || !b1) { if (!!a1 !== !!b1) worst.mism.push(`${a.toFixed(2)} ${id} seen ${!!a1} vs ${!!b1}`); continue; } worst.crew = Math.max(worst.crew, Math.hypot(a1[0] - b1[0], a1[2] - b1[2])); }
+      for (const f of ['house', 'curtain', 'shut', 'dirty']) if (Pq[f] !== Lq[f] && !(typeof Pq[f] === 'number' && Math.abs(Pq[f] - Lq[f]) < 1e-3)) worst.mism.push(`${a.toFixed(2)} ${f} ${Pq[f]} vs ${Lq[f]}`);
+      if (Math.abs(Pq.lift - Lq.lift) > 0.02) worst.mism.push(`${a.toFixed(2)} lift ${Pq.lift.toFixed(3)} vs ${Lq.lift.toFixed(3)}`); });
+    rows.push({ row: 'landed = played at five moments', at: at.map(a => +a.toFixed(2)), states: P.map(q => q.W.s + (q.W.ip != null ? `@${(q.W.ip * 900).toFixed(0)}s` : '')), r0DiffS: +worst.r0.toFixed(2), crewM: +worst.crew.toFixed(2), ipS: +worst.ip.toFixed(1), mism: worst.mism.slice(0, 8) });
+    if (worst.mism.length || worst.crew > 1.0 || worst.r0 > 20) fails.push(`landing ≠ playing: ${worst.mism.slice(0, 3).join('; ') || `crew ${worst.crew.toFixed(2)} m, start ${worst.r0.toFixed(1)} s`}`);
+    // 3. a straggler held: the reset at the cap
+    land(0.02);
+    { const A = vwAud, s = A ? A.people.find(p => p.state === 'seated' || ((p.state === 'toOut' || p.state === 'toLobby') && p.s < (p.outS ?? Infinity))) : null, sp = s ? s.speed : 0;
+      if (s) s.speed = 0;
+      try { play(UND_NRESET.cap + 0.1); } finally { if (s) s.speed = sp; }
+      const F = undNightReset(); rows.push({ row: 'a straggler held: the reset at the cap', who: !!s, r0: F && +F.r0.toFixed(3), forced: F && F.forced });
+      if (!s || !F || !F.forced || Math.abs(F.r0 - Math.max(UND_NRESET.cap, undNightReady() + UND_NRESET.ready)) > 1e-6) fails.push('a straggler did not hold the reset to the cap'); }
+    // 4. the order: the reset done before the crew's night goes on and before the lock-up (the cap's worst case and tonight's)
+    for (const [k, r] of [['tonight', r0], ['the cap', Math.max(UND_NRESET.cap, ready + UND_NRESET.ready)]]) { const O = undNightOrderAt(r); rows.push(Object.assign({ row: `the night's order (${k})`, lockUpBy: +(UND_NIGHT.end).toFixed(1) }, O));
+      if (!(O.firstJobAfter >= O.r1 - 1e-6) || !(O.ghost < UND_NIGHT.end)) fails.push(`the night's order (${k}): ${JSON.stringify(O)}`); }
+    // 5. the Skip to's entry: lands in the reset, the crew out of the wings to the pieces, no actor on the stage
+    { const e = uskList().find(q => q.name === 'Techs reset the stage'); land(0.02); if (e) uskGo(e);
+      await yieldF(); await yieldF(); await yieldF();
+      const A0 = snap(), spots = {}; for (const c of UDAY.people) if (UND_RESET.crew.includes(c.p.id) && !/^fly-/.test(c.p.id)) { const s = undResetSpot(c.p.id); spots[c.p.id] = s.at; }
+      play(UDAY.am + 0.75); const A1 = snap();
+      const out = Object.keys(spots).filter(id => A1.crew[id] && Math.hypot(A1.crew[id][0] - spots[id][0], A1.crew[id][2] - spots[id][2]) > 1.0).length;
+      const onStage = UDAY.people.filter(c => c.p.kind === 'cast').filter(c => { const q = undPersonPose(c, undDayD()); return q.visible && Math.abs(q.y - VWS.deck) < 0.3 && Math.abs(q.x - 77) < 8 && q.z > -1.5 && q.z < 12; }).length;
+      const actors = ACT.actors.filter(a => a.obj && a.obj.visible && (() => { for (let o = a.obj; o; o = o.parent) if (!o.visible) return false; return true; })()).length;
+      rows.push({ row: 'the Skip to "Techs reset the stage"', listed: e ? undDayClock(e.m) : null, landedAm: +A0.am.toFixed(3), r0: A0.r0 && +A0.r0.toFixed(3), state: A0.W.s, deckHandsOutOfTheWingsAfter45s: out, of: Object.keys(spots).length, castOnTheDeck: onStage, actorsShown: actors });
+      if (!e || A0.W.s !== 'intermission' || A0.r0 === null || A0.am < A0.r0 || A0.am - A0.r0 > 0.2 || out < Object.keys(spots).length / 2 || onStage || actors) fails.push('the Skip to "Techs reset the stage" did not land in the reset with the crew at work'); }
+    // 6. a practice: no audience, the reset as soon as the crew are at their spots
+    UDAY.practice = true; land(0.02); { const Q = undNightReset(); rows.push({ row: 'a practice', goneAm: UDAY.goneAm, r0: Q && +Q.r0.toFixed(3) }); if (!Q || UDAY.goneAm !== 0) fails.push('a practice did not reset at once'); } UDAY.practice = false;
+    // 7. the next morning: the stage set, the crew check it (no reset)
+    undDayJump(1440 + C - (R.from - 3)); { const W = undScenWant(); rows.push({ row: 'the next morning', clock: clock12(urcMod(urcGame())), dirty: !!USC.dirty, state: W.s, check: !!W.check }); if (USC.dirty || W.s === 'intermission') fails.push('the next morning resets the stage again'); }
+    // 8. a dark night (before the opening): nothing
+    { const r = urcReal(), d = opDark('vw', r - 86400000 * 30); if (d) { undDayJump(-30 * 1440 + n0() + 5); const W = undScenWant(); rows.push({ row: 'a dark night', dark: !!UDAY.dark, phase: UDAY.phase, state: W.s }); if (!UDAY.dark || W.s === 'intermission' || undNightReset()) fails.push('a dark night reset the stage'); } else rows.push({ row: 'a dark night', skipped: 'no dark day 30 days back' }); }
+    // 9. a Saturday: the matinee's reset between the shows, done before the evening's street doors
+    { const now = new Date(urcReal()), toSat = (6 - now.getDay() + 7) % 7 || 7, SL = undPerfList(6);
+      if (SL.length > 1) { const base = toSat * 1440; undDayJump(base + SL[0] + undShowEndM() + 0.02); play(UND_NRESET.cap + 0.1); const S = undNightReset(), doors = SL[1] - DOORS_OPEN, end = S ? SL[0] + undShowEndM() + S.r1 : null;
+        rows.push({ row: 'Saturday: the matinee reset before the evening doors', between: undBetween(), r0: S && clock12(SL[0] + undShowEndM() + S.r0), done: end && clock12(end), doors: clock12(doors), marginMin: end && +(doors - end).toFixed(1), worstMarginMin: +(doors - (SL[0] + undShowEndM() + UND_NRESET.cap + R.from - R.to)).toFixed(1) });
+        if (!S || !undBetween() || !(end < doors)) fails.push('the matinee reset is not done before the evening doors');
+        undDayJump(base + SL[1] - (R.from - 3)); const W = undScenWant(); rows.push({ row: 'Saturday: the evening\'s afternoon', dirty: !!USC.dirty, state: W.s }); if (USC.dirty || W.s === 'intermission') fails.push('the evening resets the stage again'); } }
+    await yieldF();
+  } catch (e) { fails.push('threw: ' + (e && e.message || e)); }
+  finally { UDAY.practice = keepPrac; UDAY.goneKeep = null; undDayJump(urcMin(urcReal()) + offKeep); WCLK.off = offKeep; WCLK.why = whyKeep; urcSave(true); UDAY.rate = keepRate; }
+  const pass = !fails.length;
+  return { pass, rows, fails, summary: `night reset: ${pass ? 'PASS' : 'FAIL'} — ${rows.length} rows${fails.length ? ': ' + fails.slice(0, 3).join('; ') : ''}` };
+}
 // THE HOUSE LIGHTS ON (2026-12-20, the owner: "make it so the first thing the techs do is go up and turn on the house lights"): the
 // head electrician signs in and climbs THE CREW's way to the lighting board in the tech booth; the house lights come up (over `fade`
 // s, to `level`) when he reaches it (UDAY.houseOn: the day's second, from his compiled walk). Until then the hall is as the night
@@ -26882,13 +27087,21 @@ function undScenWant() {
   // techs come in on the next day"): through the night it stands — the concert, the fallen truss — and the crew reset it once they
   // are in the next day and the house lights are on (THE MORNING RESET: the interval's changeover run backwards, hands on every piece, over UND_RESET's minutes of
   // the day clock: a pure function of it, so skipping about the day lands it where it would be), or now with "Reset the stage"
+  if (VW_NATIVE && undNightOn() && UDAY.built && !UDAY.dark) {     // THE NIGHT RESET (above): once the house is empty, on the night's clock — a pure function of it and its start
+    const N = undNightReset(), R = UND_RESET;
+    if (!N || N.vmb > R.from) return { s: USC.dirty ? 'bows' : 'preshow' };
+    if (N.vmb <= R.to) { if (USC.dirty) { USC.dirty = false; USC.darkDirty = false; if (USC.markSet) USC.markSet(); } return { s: 'preshow' }; }   // (done: set for tomorrow)
+    if (USC.api && (!USC.moves || !USC.moves.length)) undScenSample();
+    const T = undResetT(N.vmb), ip = THREE.MathUtils.clamp(T / 900, 0, 1);
+    return USC.dirty ? { s: 'intermission', ip, T, rev: true, am: true, d: undDayD() } : { s: 'preshow', ip, T, rev: true, am: true, check: true, d: undDayD() };
+  }
   if (VW_NATIVE && undNightOn() && !SHW.on) return { s: USC.dirty ? 'bows' : 'preshow' };
   if (VW_NATIVE && !undShowRunning() && UDAY.built && UDAY.phase !== 'after') {   // THE MORNING RESET (above): am, the day's pose at its ends; check, a set stage walked
     const R = UND_RESET, mb = UDAY.mb, win = mb <= R.from && mb > R.to;
     // the window's seconds on the changeover's clock, run backwards: its working span only (undResetSpan, above)
     if (win && USC.api && (!USC.moves || !USC.moves.length)) undScenSample();
     const T = win ? undResetT(mb) : 0, ip = THREE.MathUtils.clamp(T / 900, 0, 1);
-    if (USC.dirty) { if (mb > R.from) return { s: 'bows' }; if (win) return { s: 'intermission', ip, T, rev: true, am: true, d: -mb * 60 }; return { s: 'preshow' }; }
+    if (USC.dirty) { if (mb > R.from) return { s: 'bows' }; if (win) return { s: 'intermission', ip, T, rev: true, am: true, d: -mb * 60 }; USC.darkDirty = false; return { s: 'preshow' }; }   // (THE NIGHT RESET: only a stage left un-reset — his Play on a dark day — is reset here now)
     if (win) return { s: 'preshow', ip, T, rev: true, am: true, check: true, d: -mb * 60 };
   }
   if (!SHW.on || !SHW.d || !UND.d) return { s: 'preshow' };
@@ -26908,18 +27121,19 @@ function undScenTick(dt) {
   if (!USC.built) { if (USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) { if (UPRE.done) undScenBuild(); else upreLoad(); } return false; }   // (its pre-sized maps' list first: a few kB, asked for at the start)
   if (!USC.ui) undSetUI();
   { const M = USC.man, C = UND_CURTAIN;                             // the Set buttons' own motion, off the frame's dt
-    if (M && M.play && M.rev) { M.ip = Math.max(0, M.ip - dt / M.play); if (M.ip <= 0) { USC.man = null; USC.manName = null; USC.dirty = false; if (USC.markSet) USC.markSet(); } }   // "Reset the stage": the changeover backwards, then the clock's again on a clean stage
+    if (M && M.play && M.rev) { M.ip = Math.max(0, M.ip - dt / M.play); if (M.ip <= 0) { USC.man = null; USC.manName = null; USC.dirty = false; USC.darkDirty = false; if (USC.markSet) USC.markSet(); } }   // "Reset the stage": the changeover backwards, then the clock's again on a clean stage
     else if (M && M.play) { M.ip = Math.min(1, M.ip + dt / M.play); if (M.ip >= 1) M.play = 0; }
     if (M && M.s === 'trussFall' && M.u < 1) M.u = Math.min(1, M.u + dt / UND_SCEN.fall);
     if (C.man != null && C.manK !== C.man) { const d = dt / (C.man < C.manK ? C.riseSec : 5); C.manK = C.man > C.manK ? Math.min(C.man, C.manK + d) : Math.max(C.man, C.manK - d); } }
   // a Play from the top on a stage the last show left: the curtain is in; the show waits at its top while the crew reset it
   // (UND_RESET.quick s, off the frame's dt), then goes on (2026-12-20: nothing jumps back to Act One's set at the GO)
   if (!USC.man && USC.dirty && !USC.quick && SHW.on && SHW.d && SHW.ti === 0 && undShowRunning() && USC.state !== 'preshow' && USC.state !== 'act1' && USC.state !== 'trussFall') { USC.quick = { ip: 1, held: SHW.playing }; if (SHW.playing) showPause(true); }
-  if (USC.quick) { USC.quick.ip = Math.max(0, USC.quick.ip - dt / UND_RESET.quick); if (USC.quick.ip <= 0) { const q = USC.quick; USC.quick = null; USC.dirty = false; if (q.held && SHW.on && !SHW.playing) showPause(false); } else if (SHW.playing) showPause(true); }
+  if (USC.quick) { USC.quick.ip = Math.max(0, USC.quick.ip - dt / UND_RESET.quick); if (USC.quick.ip <= 0) { const q = USC.quick; USC.quick = null; USC.dirty = false; USC.darkDirty = false; if (q.held && SHW.on && !SHW.playing) showPause(false); } else if (SHW.playing) showPause(true); }
   const A = USC.api, t0 = performance.now(), W = undScenWant();
   if (!USC.man && !USC.quick && SHW.on && SHW.d && !undNightOn()) { if (/^(act2|bows)$/.test(W.s) || (W.s === 'intermission' && W.ip > 0 && !W.rev)) USC.dirty = true; else if (W.s === 'act1' || W.s === 'trussFall') USC.dirty = false; }   // (the show's own clock says what the stage is)
+  if (UDAY.built && UDAY.dark && SHW.on) USC.darkDirty = !!USC.dirty;   // (THE NIGHT RESET: his Play on a dark day leaves the stage for the next morning's crew — no night, no reset)
   let moved = false;
-  if (W.s !== USC.state) { if (W.s === 'intermission' && !/^(trussFall|intermission)$/.test(USC.state || '') && !undNightOn()) { A.setState('trussFall'); A._falling = false; A.setTrussFall(1); }   // (a seek into the interval: the truss down first — the scenery's note, 2026-12-20)
+  if (W.s !== USC.state) { if (W.s === 'intermission' && !/^(trussFall|intermission)$/.test(USC.state || '') && (!undNightOn() || W.am)) { A.setState('trussFall'); A._falling = false; A.setTrussFall(1); }   // (a seek into the interval: the truss down first — the scenery's note, 2026-12-20)
     A.setState(W.s); USC.state = W.s; moved = true; USC.ip = -1; }
   if (W.s === 'act1') {                                            // events.truss: in low for scene 9 (7.4 → 3.4 over its seconds) on the clock (code review: never flown, it jumped 4 m at the snap)
     const ev = USC.trussEv || (USC.trussEv = (() => { const e = (A.events && A.events.truss && A.events.truss[0]) || { track: 'und-09', at: 171.84, trim: 3.4, seconds: 7 }; return { track: String(e.track), at: +e.at || 0, trim: +e.trim || 3.4, sec: Math.max(0.1, +e.seconds || 7) }; })());
@@ -28107,7 +28321,7 @@ function vwAudLeave(A, p) {
     const tail = spot.G ? [...spot.G.corr.filter(c => c.s > spot.s).map(c => c.pt), [...spot.G.F.w3(spot.s, VWF.floor, VWA.route.d).toArray(), VWA.ways.corridor]] : [];
     p.path = vwAudPath([...back, ...tail, [spot.x, VWF.floor, spot.z, 0]]); p.state = 'toLobby';
   } else { p.path = vwAudPath(back); p.state = 'toLobby'; }
-  p.s = 0; p.archS = -1;
+  p.s = 0; p.archS = -1; p.outS = p.path.cum[Math.max(0, back.length - 1)];   // (THE NIGHT RESET: past outS she is out of the auditorium, on the foyer's ring)
   const z = vwAudM.makeScale(0, 0, 0); for (const m of A.seat) m.setMatrixAt(p.seat, z); A.seatedDirty = true;
   return true;
 }
@@ -28119,7 +28333,7 @@ function vwAudOut(A, p) {
   else { const ph = spot ? spot.ap : vwAudPhi(p.pos.x, p.pos.z); pts.push(vwAudRingPt(ph), ...vwAudArc(VWA.route.ringR, ph, E.phi, VWF.floor, VWA.ways.ring)); }
   pts.push(...vwAudOutPts(A, E, p).slice(1));
   if (spot) { spot.taken = null; p.spot = null; }
-  p.path = vwAudPath(pts); p.s = 0; p.state = 'toOut'; p.archS = -1;
+  p.path = vwAudPath(pts); p.s = 0; p.state = 'toOut'; p.archS = -1; p.outS = 0;
   return true;
 }
 function vwAudSit(A, p) {
@@ -28172,7 +28386,8 @@ function vwAudStep(A, dt) {
   // those stopped in the foyer on out once a street door opens
   if (vwAudLeaving()) {
     for (const E of A.gates) E.open = vwAudOpen(vwAudGateDoor(E));
-    if (!A.outOrder) { A.outOrder = A.people.filter(p => p.state === 'seated'); for (let i = A.outOrder.length - 1; i > 0; i--) { const j = Math.floor(A.rnd() * (i + 1)); [A.outOrder[i], A.outOrder[j]] = [A.outOrder[j], A.outOrder[i]]; } A.outNext = 0; }
+    if (!A.outOrder) { A.rnd = vwAudRng(VWA.seed + 977 + 31 * (A.cast || 0)); A.outOrder = A.people.filter(p => p.state === 'seated');   // (THE NIGHT RESET: the going home seeded afresh at its start — played, landed or foreseen (undAudGonePredict), the same house empties at the same moment)
+      for (let i = A.outOrder.length - 1; i > 0; i--) { const j = Math.floor(A.rnd() * (i + 1)); [A.outOrder[i], A.outOrder[j]] = [A.outOrder[j], A.outOrder[i]]; } A.outNext = 0; }
     if (vwAudAnyOpen(A)) {
       A.acc.out = Math.min((A.acc.out || 0) + dt * VWA.out.rate, 2);
       while (A.acc.out >= 1 && A.outNext < A.outOrder.length) {

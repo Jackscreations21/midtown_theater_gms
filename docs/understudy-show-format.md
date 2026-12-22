@@ -119,6 +119,17 @@ item's `seconds`. The first item of Act Two carries the engine's act break ("Int
       its first note (the stalls and street doors opened), the empty stage in a soft warm wash with the curtain up.
     - Its end + 2 s (+495.0, `UCL_AT.after`): **the night** (`undNightEnd`). The Day panel, the Skip-to box ("Encore: Wizards in
       Winter", "Going home") and schedule mode count these real lengths.
+    - **The night reset (2026-12-22, Jack: "make it so they do reset the stage as soon as all the audience is gone").** As the
+      night starts the reset's deck crew walk to their wing spots (the fly crew are at the rail). The moment the last of the
+      audience is out of the auditorium (THE AUDIENCE's own state: nobody seated or still inside the back wall on the way out),
+      or at 10 minutes into the night if a straggler holds it (`UND_NRESET.cap`), or at once in a practice, the crew put Act
+      Two's stage back to Act One's: the interval's changeover run backwards (its working span, 12.5 minutes, the same crew code,
+      fly speeds and pit lift — down, re-dressed, up). With the closing songs the house is empty ~2.7 minutes into the night
+      (a weekday at 19:30: the reset ~8:49–9:01 pm). Then the crew's strike, sweep, ghost light and home; the cast leave as
+      before. The next morning finds the stage set (the crew's walk round the pieces is a check only); a stage left by his
+      Play on a dark day is still reset in the morning. After a matinee the reset runs between the shows (~3:12–3:24 pm, the
+      evening's doors at 7:00). Skip to "Techs reset the stage" (After the show; Between shows after a matinee) lands at its
+      start. `MIDTOWN.vanWezel.day.nightReset` (its start, the house's count, the cap), `.nightCheck()` (played and landed).
     With only Wizards: the same with no going-home music (the night 22 s after the encore). With only Sarajevo: the company
     wave and go off at +101 and it plays at +104.
   - The recordings play at the clock's place, and while one plays the clock is drawn to it (a drift over 1 s re-seats the

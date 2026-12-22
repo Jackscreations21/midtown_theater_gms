@@ -3513,3 +3513,20 @@ include the place a failure would show — the corridor behind the house, not on
 - **`color.multiplyScalar` on an unlit material is linear:** 0.16 is 44 % on screen. The house "dimmed" to 0.16 still read as lit;
   the house out is 0.03.
 - **`main` had merge markers committed in STATE.md** (the openings / morsani-backstage merge): grep for `<<<<<<<` after a merge.
+
+## From the night reset (2026-12-22; Jack: "make it so they do reset the stage as soon as all the audiance is gone")
+
+- **The audience's landing ran in 0.4 s steps and played in 0.1 s ones, and the steps are not the same sim.** `vwAudStep` caps
+  its out-flow's accumulator at 2 a step: at 0.4 s the house went home a fifth slower than at 1×, so a landing found more of them
+  still in than playing to the same moment. `undAudLeaveAt` and `undAudGonePredict` now run `vwAudRun` (0.1 s inside).
+- **A landing's crowd and a played crowd draw from the same seeded random at different points**, so "the house is empty" came
+  ±10 s apart. The going home is seeded afresh at its start (`A.outOrder` made): played, landed or foreseen, the same house empties
+  at the same moment (0.2 s apart in `nightCheck`).
+- **The night's start moves when the closing songs are found after the landing** (`uclTail` counts them only once found; a load at
+  night lands first). A moment kept in minutes of the night goes stale: the house's emptying is kept as seconds from the house
+  starting to go (`UDAY.goneRun`) and turned into the night's minutes each time (`undGone`).
+- **`undNightSet` runs inside `undDayJumpAt` before the house is placed.** Anything that reads the audience there reads the last
+  page's (or a cleared) house: the reset's start was foreseen from an empty house. Read it after `undAudLeaveAt`.
+- **`go()` in `undNightCompile` relabelled the wait before a task as the task when she was already there**: a crew member waiting
+  out the reset read as checking the scaffold from the bows on. The crew push a zero-length seg instead.
+- **A synchronous "play" in a check moves no doors**: the stalls doors open over frames (`doorsTick`), so nobody left. Step them too.
