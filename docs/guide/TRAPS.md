@@ -3450,3 +3450,66 @@ include the place a failure would show — the corridor behind the house, not on
   the world's +z is north: a north-row front's outward normal is −w and a viewer's right on it is −u. Lettering on any face
   is laid out along `[n_w, −n_u]` (`fSign`, `fillPlanar`), or it reads backwards.
 
+
+## From the watch-through fixes (2026-12-21; Jack, watching The Understudy: "sometimes it lags bad and the lights start to flash randomly. also the people sound like snare drums sometimes. also make it so the doors close automatically at the start"; "dont use military time")
+
+- **A strobe written as a square wave sampled once a frame flashes at random when frames are slow.** `uairHits`' strobe was
+  `floor(s × 12) % 2` over the whole frame: six full flashes a second at 60 fps (over the 3 a second photosensitivity line), and
+  at the 5–20 fps of a stall the samples landed anywhere in it — flashes 0.15 s, then 0.34 s apart, with slow frames injected.
+  Write a flash as an envelope (rise, fall) on a rate under 3 Hz and show a frame the MEAN of it over the time the frame stands
+  for (`uairStrobe`), so every flash is seen once at any frame rate. `MIDTOWN.show.light.flashCheck()`.
+- **A governor that steps back up after 6 s pops the picture every ~10 s on a borderline machine.** THE LAG PASS's step went down
+  after 3 s over 40 fps and up after 6 s under it, instantly: the glow, the gloss and the shadows went off and on. And one
+  400 ms stall counted as four slow frames (the mean took `min(dt, 0.1)`), so another program on the machine could step it.
+  Now `PERF_CAP` 0.05, a 20 s hold after any change, 15 s and 70 % of the line to come back, a bar after a failed return, and
+  the extras cross-faded over 2 s (`UAIR.liteK`). `MIDTOWN.perf.check()` drives `perfGovern` with stalls and a hover.
+- **A hand prop's material compiles in the frame its carrier first holds it.** Act Two's first song froze 0.6–1.2 s every first
+  evening (three runs of three): Glenda's pen. The warm-up compiles only what is in the scene; a kit is made when held. One of
+  every kit kind is made hidden at the warm-up (THE KIT'S REHEARSAL), and kit materials take the worklight and Theatre 2
+  patches as they are made (`ukitPatch`) — a new colour's material drawn unpatched, then patched by whichever scan came first,
+  was two programs in two frames (Lars's white guitar). Same for the effects made at their first use (pyro, confetti, flame,
+  snow, lasers, cannons): made hidden in `perfWarm`.
+- **`perfSinglePass` flagged only visible materials,** so a hidden additive beam (the goal light's) was warmed two-pass and
+  flagged — a new program — the frame it first showed. It walks every mesh now.
+- **A pass built in front of the camera compiles in that frame even when the warm-up exists:** THE UNDERSTUDY'S AIR built at a
+  landing (its data in after the start-up's last warm-up) froze 0.6–0.9 s. THE AIR'S GATE keeps it out until `perfWarm` has
+  compiled it. And a lightless shader in the rig's group needs its lightless variants warmed too (the `inLx` branch skipped them).
+- **Not every new program is a hitch:** `renderer.info.programs` grows when `compileAsync` finishes as well. Tie a new program
+  to a long frame (and to the material whose `currentProgram` it is) before blaming it.
+- **Applause made of near, loud, metronomic claps with a 0.3 ms attack and nothing under 300 Hz is a snare section,** and
+  house 1's and Theatre 2's went in dry. Many people, loose, soft attacks, a body, a room (THE APPLAUSE, ROUND 2). A
+  high-passed click over a 95 Hz thump is a snare and a kick: that was the foyer's footsteps. Built in one frame it was also a
+  150 ms hitch at the first clapping: built a few people a frame now (`aplStep`). Measure a sound offline (its envelope's crest
+  factor, its onsets, its spectrum) — nobody here can hear it.
+- **An object literal on `MIDTOWN` naming a `const` declared further down the module throws at load** (TDZ) when the code
+  runs before that line: `spec: VWD` killed the page. Use a getter.
+- **The Van Wezel's stalls doors were shut by three separate paths** (the day's automatic start, the prompt desk's GO, the
+  interval's clock with an audience); a Play from the Show panel left them open all act. One edge-triggered rule on the show's
+  phase now (THE DOORS BY THE SHOW); a page that landed in the night still says `undNightOn()` while a check plays the show —
+  take the show's own end, not the night's, for "going home".
+- **A local `python -m http.server` can vanish under a shared machine's other jobs** (twice this round, nothing in its log): a
+  page then loads as Chrome's error page and every MIDTOWN call says "not defined". Run it in a restart loop and check it first.
+- **Clock times on screen go through `clock12` / `clock12s`;** `urcClock`'s 'HH:MM' is data (the URL, the console, the checks,
+  the hsMs parser). `MIDTOWN.clock.check12()` scans the visible words for 13:00–23:59 or a leading-zero hour; running times
+  ("21:30 / 46:36", "0:40.6") are durations and pass.
+
+## From Beetlejuice on Carol Morsani's stage (2026-12-22; Jack: "add it to the carol morsani hall when its ready")
+
+- **Flown sets stored out over the same strip of stage stand in each other.** The prepared plan flew the roof, the exterior and the
+  Netherworld all from face 3.0 to a bottom of 13.2: parked, all three occupied z 3 … 8 between 13.2 and 22 m. A fly space holds one
+  set per band of depth; stack-check every pair of flown pieces at k 1, not only against what is on stage. They fly in bands now.
+- **A batten cannot pass a hung electric.** Any flown piece deeper than the gap between two electrics flies through one; the house's
+  2nd and 3rd electrics are flown out for this show and the show's 2nd electric hangs upstage of the flown bands (line 35).
+- **The back of house's check boxes a line's load by its geometry alone** (`m.geometry.boundingBox` translated by the pipe), not by
+  the mesh's position: a load hung with `F.hang` whose z is in its position read as z 0, "outside the stage house". Bake the line's
+  z into the geometry and take it back off the position.
+- **A line's lowest pipe is its original load's** (`ln.low`, its goods' bottom on the deck): striking the house curtain (hiding its
+  goods) leaves line 1's pipe at ≥ 13.02, so the sign hangs 5.1 m under it. Pick an empty line for a short load where you can.
+- **A tick that only acts when the stage changes never builds what waits for its pieces.** Paused, T never changed, so the company
+  (waiting for the jointed body, the clips and the smooth body) was not built for ~25 s until something dirtied the stage. Poll a
+  pending build every frame until it is done.
+- **A whole piece's box is not the piece.** A graveyard hill's box (its cut-outs, crosses, a tree) met a leg and a parked bedroom
+  it never touched; test each mesh's box, and only between pieces whose own boxes meet.
+- **`color.multiplyScalar` on an unlit material is linear:** 0.16 is 44 % on screen. The house "dimmed" to 0.16 still read as lit;
+  the house out is 0.03.
+- **`main` had merge markers committed in STATE.md** (the openings / morsani-backstage merge): grep for `<<<<<<<` after a merge.
