@@ -26,6 +26,23 @@ the Midtown side, The Understudy on the Van Wezel side. The licences in one plac
   `und-closing-2-wizards.mp3`; another band's commercial recordings). The page finds them by the folder's listing, so a copy
   without them asks for nothing and logs no 404; on GitHub Pages it asks for nothing at all.
 
+## Beetlejuice, prepared for Carol Morsani Hall (2026-12-21, branch `beetlejuice-prep`: not wired into the page yet)
+
+Carried over from the Palace's Beetlejuice (gms-theater); `docs/beetlejuice-production.md` is the manual, `beetlejuice/CREDITS.md`
+the credits.
+
+- `beetlejuice/models/*.glb` (7 files, 30.3 MB) — **Jack's own set models**, made by him with the Meshy AI tool for the Palace
+  (gms-theater `docs/superpowers/specs/2026-08-12-his-sets-into-the-house-design.md`: "his seven .glb files … out of Meshy";
+  `tools/models.js` there names each Meshy export), shrunk here by `tools/beetlejuice-optimise.py`. The Palace's docs record no
+  licence for the Meshy output: **unknown** beyond "Jack's". The sign is modelled on the real production's sign by his own ruling
+  there (RULING AV, "make the sets look as close to the real stuff as you can get it").
+- `beetlejuice/scenery.js`, `beetlejuice/palace-looks.json` (the Palace's own light plot as data), `beetlejuice/floors.json`,
+  `beetlejuice-show.json`, `-lighting.json`, `-blocking.json`, `-costumes.json`, `-company.json` — the project's own (written by
+  `tools/beetlejuice-*.py`). The people are made here: roles only, no performer's name.
+- `beetlejuice-env.u8` — a coarse loudness envelope of the recording (derived data, no audio).
+- **The recording is LOCAL ONLY, never committed**: Jack's copy of a commercial recording of the show, read from
+  `audio/local/bj-act1.m4a`, `bj-act2.m4a`, `bj-preshow.mp3` (git-ignored). Without it the show runs on a silent clock.
+
 ## Archived: the Hamilton production (2026-12-19)
 
 Jack: "can you get rid of all the hamilton stuff and decorations. dont delete them fully save them somewhere"; "Everywhere in
@@ -37,7 +54,8 @@ switch that brings the production back. The entries below are kept as they were 
 
 `build-textures/` (`brick.png`, `plank.png`, `post.png`, `rail.png`) — the four maps of Build mode's `set:` looks, copied out
 of the archived `hamilton-set.glb` (this project's own generated brick and wood, `tools/blender/hamilton_set.py`; not ETC's
-geometry). Fetched only when no production is loaded: Jack's own pieces in house 1 wear `set: post` and `set: rail`.
+geometry). Fetched only when no production is loaded: Jack's own pieces in house 1 wear `set: post` and `set: rail`. `brick@grade-0.5-1.12.png` is
+`brick.png` graded ahead exactly as the page grades it (`gradeBrickMap`), written by `python tools/presize-textures.py`.
 
 ## The Understudy (2026-12-19 on: the shipped production)
 

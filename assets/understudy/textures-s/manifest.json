@@ -1,0 +1,1214 @@
+{
+"about": "derived from the credited originals in assets/understudy/ (CREDITS.md) by tools/presize-textures.py; keys: what the page would shrink, at the size it shrinks to",
+"models": {
+"models/BarberShopChair_01/textures/BarberShopChair_01_arm_1k.jpg": {
+"f": "textures-s/models/BarberShopChair_01/textures/BarberShopChair_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "1c630736568c8bfa",
+"src": "502ecae4a2f7b09b",
+"w": 256
+},
+"models/BarberShopChair_01/textures/BarberShopChair_01_diff_1k.jpg": {
+"f": "textures-s/models/BarberShopChair_01/textures/BarberShopChair_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "2e0c30e6cec032fe",
+"src": "9d1054e6fe12e839",
+"w": 256
+},
+"models/BarberShopChair_01/textures/BarberShopChair_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/BarberShopChair_01/textures/BarberShopChair_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "551989bfdbfe37c2",
+"src": "3f51a8f05b38a547",
+"w": 256
+},
+"models/CashRegister_01/textures/CashRegister_01_arm_1k.jpg": {
+"f": "textures-s/models/CashRegister_01/textures/CashRegister_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "8bbcc73b5df04f9a",
+"src": "b2d66b5fcb70ebba",
+"w": 256
+},
+"models/CashRegister_01/textures/CashRegister_01_diff_1k.jpg": {
+"f": "textures-s/models/CashRegister_01/textures/CashRegister_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "a218083ccce6149e",
+"src": "0f048e68054f480d",
+"w": 256
+},
+"models/CashRegister_01/textures/CashRegister_01_glass_arm_1k.jpg": {
+"f": "textures-s/models/CashRegister_01/textures/CashRegister_01_glass_arm_1k@256.jpg",
+"h": 256,
+"sha": "fe461a2d1084102b",
+"src": "bba4ed60cc9cf3df",
+"w": 256
+},
+"models/CashRegister_01/textures/CashRegister_01_glass_diff_1k.jpg": {
+"f": "textures-s/models/CashRegister_01/textures/CashRegister_01_glass_diff_1k@256.jpg",
+"h": 256,
+"sha": "4ebb42cef1eeb968",
+"src": "25607764f4956a2c",
+"w": 256
+},
+"models/CashRegister_01/textures/CashRegister_01_glass_nor_gl_1k.jpg": {
+"f": "textures-s/models/CashRegister_01/textures/CashRegister_01_glass_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "def9eaa562d82c02",
+"src": "312e24f0f5d025a8",
+"w": 256
+},
+"models/CashRegister_01/textures/CashRegister_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/CashRegister_01/textures/CashRegister_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "8db413771ce159c1",
+"src": "80e75c35d47e2eb4",
+"w": 256
+},
+"models/Chandelier_02/textures/Chandelier_02_arm_1k.jpg": {
+"f": "textures-s/models/Chandelier_02/textures/Chandelier_02_arm_1k@256.jpg",
+"h": 256,
+"sha": "73b357834b802e47",
+"src": "77236142800bba62",
+"w": 256
+},
+"models/Chandelier_02/textures/Chandelier_02_diff_1k.jpg": {
+"f": "textures-s/models/Chandelier_02/textures/Chandelier_02_diff_1k@256.jpg",
+"h": 256,
+"sha": "e43866e111851f00",
+"src": "c9db61618859d9ff",
+"w": 256
+},
+"models/Chandelier_02/textures/Chandelier_02_nor_gl_1k.jpg": {
+"f": "textures-s/models/Chandelier_02/textures/Chandelier_02_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "215c64725ca288c9",
+"src": "cf33462f36f9abbb",
+"w": 256
+},
+"models/Sofa_01/textures/Sofa_01_arm_1k.jpg": {
+"f": "textures-s/models/Sofa_01/textures/Sofa_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "9cb512cf54d0407e",
+"src": "fc5db69e4cf5cf9f",
+"w": 256
+},
+"models/Sofa_01/textures/Sofa_01_diff_1k.jpg": {
+"f": "textures-s/models/Sofa_01/textures/Sofa_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "6ec96304716aba3c",
+"src": "1772047e7887a9ec",
+"w": 256
+},
+"models/Sofa_01/textures/Sofa_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/Sofa_01/textures/Sofa_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "9771535c32613362",
+"src": "1d89009f9fba3b69",
+"w": 256
+},
+"models/Television_01/textures/Television_01_arm_1k.jpg": {
+"f": "textures-s/models/Television_01/textures/Television_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "46455dd66a0d4155",
+"src": "b55594884fec13e4",
+"w": 256
+},
+"models/Television_01/textures/Television_01_diff_1k.jpg": {
+"f": "textures-s/models/Television_01/textures/Television_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "17bcf29210e97c26",
+"src": "38e45263d115ab28",
+"w": 256
+},
+"models/Television_01/textures/Television_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/Television_01/textures/Television_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "3069b8f575266e89",
+"src": "289519da9f2fa5ae",
+"w": 256
+},
+"models/Ukulele_01/textures/Ukulele_01_arm_1k.jpg": {
+"f": "textures-s/models/Ukulele_01/textures/Ukulele_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "16c5b56c93658842",
+"src": "b6959977b2df720c",
+"w": 256
+},
+"models/Ukulele_01/textures/Ukulele_01_diff_1k.jpg": {
+"f": "textures-s/models/Ukulele_01/textures/Ukulele_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "3e7087b8ba04683a",
+"src": "d13bfdbbbbaa4821",
+"w": 256
+},
+"models/Ukulele_01/textures/Ukulele_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/Ukulele_01/textures/Ukulele_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "3a416a8b16983fad",
+"src": "314205982fc41422",
+"w": 256
+},
+"models/bar_chair_round_01/textures/bar_chair_round_01_arm_1k.jpg": {
+"f": "textures-s/models/bar_chair_round_01/textures/bar_chair_round_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "67c4f55f73279b00",
+"src": "9f34b279bdd1527e",
+"w": 256
+},
+"models/bar_chair_round_01/textures/bar_chair_round_01_diff_1k.jpg": {
+"f": "textures-s/models/bar_chair_round_01/textures/bar_chair_round_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "500dd57ee3d24b56",
+"src": "1b3912fe1102b408",
+"w": 256
+},
+"models/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "e8cc761ded24cbe7",
+"src": "91e4310863002228",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_01_arm_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "6e823633a8faca4a",
+"src": "d0a038e368f11a81",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_01_diff_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "7d23914083efe9d2",
+"src": "fdc7000d8e83490e",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "ecfdf01bc8196e28",
+"src": "d61c14515de7937b",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_02_arm_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_02_arm_1k@256.jpg",
+"h": 256,
+"sha": "ab283a484eb71c33",
+"src": "8ed09a195d37d6bf",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_02_diff_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_02_diff_1k@256.jpg",
+"h": 256,
+"sha": "60e2ff046cf40829",
+"src": "4908e0e92bdbfa93",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_02_nor_gl_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_02_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "f136c82b2271d487",
+"src": "8a2b13183431b800",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_03_arm_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_03_arm_1k@256.jpg",
+"h": 256,
+"sha": "8223a94bffcbe941",
+"src": "f583aaf07f5d8e36",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_03_diff_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_03_diff_1k@256.jpg",
+"h": 256,
+"sha": "4b5aabd2eafaa2f9",
+"src": "fe02509e3954d97d",
+"w": 256
+},
+"models/brass_goblets/textures/brass_goblet_03_nor_gl_1k.jpg": {
+"f": "textures-s/models/brass_goblets/textures/brass_goblet_03_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "b26a95c794c21d08",
+"src": "60cf06c6d80de97e",
+"w": 256
+},
+"models/desk_lamp_arm_01/textures/desk_lamp_arm_01_arm_1k.jpg": {
+"f": "textures-s/models/desk_lamp_arm_01/textures/desk_lamp_arm_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "2ed0ba51e363dfab",
+"src": "206404c79fb7dcf8",
+"w": 256
+},
+"models/desk_lamp_arm_01/textures/desk_lamp_arm_01_diff_1k.jpg": {
+"f": "textures-s/models/desk_lamp_arm_01/textures/desk_lamp_arm_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "08633067583bf34a",
+"src": "159eb178aba3271b",
+"w": 256
+},
+"models/desk_lamp_arm_01/textures/desk_lamp_arm_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/desk_lamp_arm_01/textures/desk_lamp_arm_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "ea1e0642d4d93601",
+"src": "feefedc3835ecef3",
+"w": 256
+},
+"models/hanging_picture_frame_01/textures/hanging_picture_frame_01_arm_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_01/textures/hanging_picture_frame_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "e0e5a6de89140f8d",
+"src": "aec54462e91d5361",
+"w": 256
+},
+"models/hanging_picture_frame_01/textures/hanging_picture_frame_01_artwork_diff_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_01/textures/hanging_picture_frame_01_artwork_diff_1k@256.jpg",
+"h": 256,
+"sha": "d1721a8b496e7de0",
+"src": "2e177d2061d2204e",
+"w": 256
+},
+"models/hanging_picture_frame_01/textures/hanging_picture_frame_01_artwork_nor_gl_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_01/textures/hanging_picture_frame_01_artwork_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "864eb4706f0192ae",
+"src": "f91caa0cacbefa2c",
+"w": 256
+},
+"models/hanging_picture_frame_01/textures/hanging_picture_frame_01_artwork_roughness_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_01/textures/hanging_picture_frame_01_artwork_roughness_1k@256.jpg",
+"h": 256,
+"sha": "0e3131bb389037a3",
+"src": "62d875e9427f5d71",
+"w": 256
+},
+"models/hanging_picture_frame_01/textures/hanging_picture_frame_01_diff_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_01/textures/hanging_picture_frame_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "97178872a9c394a5",
+"src": "a6aa51141299ff73",
+"w": 256
+},
+"models/hanging_picture_frame_01/textures/hanging_picture_frame_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_01/textures/hanging_picture_frame_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "42d4d7c700d2a313",
+"src": "6f16f93ee6fcffb2",
+"w": 256
+},
+"models/hanging_picture_frame_02/textures/hanging_picture_frame_02_arm_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_02/textures/hanging_picture_frame_02_arm_1k@256.jpg",
+"h": 256,
+"sha": "9713dfe1d32eee0c",
+"src": "67378630bc6bb697",
+"w": 256
+},
+"models/hanging_picture_frame_02/textures/hanging_picture_frame_02_artwork_diff_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_02/textures/hanging_picture_frame_02_artwork_diff_1k@256.jpg",
+"h": 256,
+"sha": "db40c796c6ad3e89",
+"src": "7e26aee962965fb2",
+"w": 256
+},
+"models/hanging_picture_frame_02/textures/hanging_picture_frame_02_artwork_nor_gl_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_02/textures/hanging_picture_frame_02_artwork_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "ebc68cfed1fe3f41",
+"src": "8a700c0d7d3f4641",
+"w": 256
+},
+"models/hanging_picture_frame_02/textures/hanging_picture_frame_02_artwork_roughness_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_02/textures/hanging_picture_frame_02_artwork_roughness_1k@256.jpg",
+"h": 256,
+"sha": "442b0b7b6fd8793d",
+"src": "305018ab800cbd02",
+"w": 256
+},
+"models/hanging_picture_frame_02/textures/hanging_picture_frame_02_diff_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_02/textures/hanging_picture_frame_02_diff_1k@256.jpg",
+"h": 256,
+"sha": "a896a0796d2f7c83",
+"src": "575f2b6481b9e024",
+"w": 256
+},
+"models/hanging_picture_frame_02/textures/hanging_picture_frame_02_nor_gl_1k.jpg": {
+"f": "textures-s/models/hanging_picture_frame_02/textures/hanging_picture_frame_02_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "be3b54f5e5696354",
+"src": "79367cf9d7e49812",
+"w": 256
+},
+"models/lightbulb_01/textures/lightbulb_01_arm_1k.jpg": {
+"f": "textures-s/models/lightbulb_01/textures/lightbulb_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "9d61bc0864b0c505",
+"src": "0602d1b32e535f5a",
+"w": 256
+},
+"models/lightbulb_01/textures/lightbulb_01_diff_1k.jpg": {
+"f": "textures-s/models/lightbulb_01/textures/lightbulb_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "c9d020b3bdf9a23c",
+"src": "8b11885644f5c1d0",
+"w": 256
+},
+"models/lightbulb_01/textures/lightbulb_01_emissive_1k.jpg": {
+"f": "textures-s/models/lightbulb_01/textures/lightbulb_01_emissive_1k@256.jpg",
+"h": 256,
+"sha": "2f2195a2ab9ce34a",
+"src": "4267e103b2811229",
+"w": 256
+},
+"models/lightbulb_01/textures/lightbulb_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/lightbulb_01/textures/lightbulb_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "48e29f417547baff",
+"src": "7003bb598feee5cf",
+"w": 256
+},
+"models/metal_office_desk/textures/metal_office_desk_arm_1k.jpg": {
+"f": "textures-s/models/metal_office_desk/textures/metal_office_desk_arm_1k@256.jpg",
+"h": 256,
+"sha": "02c0853c5eb622cf",
+"src": "752916dd9bf8a163",
+"w": 256
+},
+"models/metal_office_desk/textures/metal_office_desk_diff_1k.jpg": {
+"f": "textures-s/models/metal_office_desk/textures/metal_office_desk_diff_1k@256.jpg",
+"h": 256,
+"sha": "25b3ba402a57e884",
+"src": "1f02e3e77e8f82a3",
+"w": 256
+},
+"models/metal_office_desk/textures/metal_office_desk_nor_gl_1k.jpg": {
+"f": "textures-s/models/metal_office_desk/textures/metal_office_desk_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "2f5fa7f21edefe77",
+"src": "f57eb004937e4639",
+"w": 256
+},
+"models/office_notepads/textures/office_notepads_arm_1k.jpg": {
+"f": "textures-s/models/office_notepads/textures/office_notepads_arm_1k@256.jpg",
+"h": 256,
+"sha": "6b41d0ff50ad4d35",
+"src": "a4a1c7356075ab0d",
+"w": 256
+},
+"models/office_notepads/textures/office_notepads_diff_1k.jpg": {
+"f": "textures-s/models/office_notepads/textures/office_notepads_diff_1k@256.jpg",
+"h": 256,
+"sha": "30f0dbe9e87c6adf",
+"src": "6cce5f76748a7395",
+"w": 256
+},
+"models/office_notepads/textures/office_notepads_nor_gl_1k.jpg": {
+"f": "textures-s/models/office_notepads/textures/office_notepads_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "50df42daa4772821",
+"src": "d6be173e3c16755e",
+"w": 256
+},
+"models/ornate_mirror_01/textures/ornate_mirror_01_arm_1k.jpg": {
+"f": "textures-s/models/ornate_mirror_01/textures/ornate_mirror_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "4980a5ab23f76b56",
+"src": "0efbcf5ffae8afbc",
+"w": 256
+},
+"models/ornate_mirror_01/textures/ornate_mirror_01_diff_1k.jpg": {
+"f": "textures-s/models/ornate_mirror_01/textures/ornate_mirror_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "7cf60dbad2a05e0f",
+"src": "7b131a08fcf21cb8",
+"w": 256
+},
+"models/ornate_mirror_01/textures/ornate_mirror_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/ornate_mirror_01/textures/ornate_mirror_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "cdd2314c4f6f8ff7",
+"src": "bfa3a35070f0c5f4",
+"w": 256
+},
+"models/painted_wooden_cabinet/textures/painted_wooden_cabinet_arm_1k.jpg": {
+"f": "textures-s/models/painted_wooden_cabinet/textures/painted_wooden_cabinet_arm_1k@256.jpg",
+"h": 256,
+"sha": "47db17cf49042463",
+"src": "34e0bcb00a62704d",
+"w": 256
+},
+"models/painted_wooden_cabinet/textures/painted_wooden_cabinet_diff_1k.jpg": {
+"f": "textures-s/models/painted_wooden_cabinet/textures/painted_wooden_cabinet_diff_1k@256.jpg",
+"h": 256,
+"sha": "3c23a1a1e1bb6e7d",
+"src": "2dbed9f9ec8e49fc",
+"w": 256
+},
+"models/painted_wooden_cabinet/textures/painted_wooden_cabinet_nor_gl_1k.jpg": {
+"f": "textures-s/models/painted_wooden_cabinet/textures/painted_wooden_cabinet_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "74f86fc092b550fc",
+"src": "e94edf68faeaf680",
+"w": 256
+},
+"models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_arm_1k.jpg": {
+"f": "textures-s/models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "e4072e81b1a79995",
+"src": "78a67659a19a9df9",
+"w": 256
+},
+"models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_diff_1k.jpg": {
+"f": "textures-s/models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "ca9effaf9b3515c9",
+"src": "fdd1255a02bf684c",
+"w": 256
+},
+"models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "c61c57a66fe30c3b",
+"src": "9ffa876b37d72ae1",
+"w": 256
+},
+"models/side_table_01/textures/side_table_01_arm_1k.jpg": {
+"f": "textures-s/models/side_table_01/textures/side_table_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "a3e2555d31ee2844",
+"src": "ebaef894800faa2e",
+"w": 256
+},
+"models/side_table_01/textures/side_table_01_diff_1k.jpg": {
+"f": "textures-s/models/side_table_01/textures/side_table_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "abf0f9959ed6d6a9",
+"src": "e0d9f2f91bede592",
+"w": 256
+},
+"models/side_table_01/textures/side_table_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/side_table_01/textures/side_table_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "d7af4bc1316a8f21",
+"src": "14850c49ae1e06cf",
+"w": 256
+},
+"models/standing_chalkboard_01/textures/standing_chalkboard_01_board_arm_1k.jpg": {
+"f": "textures-s/models/standing_chalkboard_01/textures/standing_chalkboard_01_board_arm_1k@256.jpg",
+"h": 256,
+"sha": "3f8b9b4c5fa3f626",
+"src": "090e2f7e70170e2d",
+"w": 256
+},
+"models/standing_chalkboard_01/textures/standing_chalkboard_01_board_diff_1k.jpg": {
+"f": "textures-s/models/standing_chalkboard_01/textures/standing_chalkboard_01_board_diff_1k@256.jpg",
+"h": 256,
+"sha": "129d7cf31332f04a",
+"src": "27a77bb447238547",
+"w": 256
+},
+"models/standing_chalkboard_01/textures/standing_chalkboard_01_board_nor_gl_1k.jpg": {
+"f": "textures-s/models/standing_chalkboard_01/textures/standing_chalkboard_01_board_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "e91830c3adcd1fb4",
+"src": "3ac29c09203e61c4",
+"w": 256
+},
+"models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_arm_1k.jpg": {
+"f": "textures-s/models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_arm_1k@256.jpg",
+"h": 256,
+"sha": "8c17139ab819d3b7",
+"src": "a292208746573064",
+"w": 256
+},
+"models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_diff_1k.jpg": {
+"f": "textures-s/models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_diff_1k@256.jpg",
+"h": 256,
+"sha": "27012bfc07f408be",
+"src": "37bb9789728b29eb",
+"w": 256
+},
+"models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_nor_gl_1k.jpg": {
+"f": "textures-s/models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "ffaeb1c16efb8c81",
+"src": "941c640d2d9aa63f",
+"w": 256
+},
+"models/standing_picture_frame_01/textures/standing_picture_frame_01_arm_1k.jpg": {
+"f": "textures-s/models/standing_picture_frame_01/textures/standing_picture_frame_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "fd54a80f287be466",
+"src": "1092eae6ea8c312f",
+"w": 256
+},
+"models/standing_picture_frame_01/textures/standing_picture_frame_01_artwork_diff_1k.jpg": {
+"f": "textures-s/models/standing_picture_frame_01/textures/standing_picture_frame_01_artwork_diff_1k@256.jpg",
+"h": 256,
+"sha": "3c574ed5e3e2b18d",
+"src": "d65a41f6391563f3",
+"w": 256
+},
+"models/standing_picture_frame_01/textures/standing_picture_frame_01_artwork_nor_gl_1k.jpg": {
+"f": "textures-s/models/standing_picture_frame_01/textures/standing_picture_frame_01_artwork_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "c4a2ed338de48194",
+"src": "2b1cabd85ed19872",
+"w": 256
+},
+"models/standing_picture_frame_01/textures/standing_picture_frame_01_artwork_rough_1k.jpg": {
+"f": "textures-s/models/standing_picture_frame_01/textures/standing_picture_frame_01_artwork_rough_1k@256.jpg",
+"h": 256,
+"sha": "0e3131bb389037a3",
+"src": "62d875e9427f5d71",
+"w": 256
+},
+"models/standing_picture_frame_01/textures/standing_picture_frame_01_diff_1k.jpg": {
+"f": "textures-s/models/standing_picture_frame_01/textures/standing_picture_frame_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "5838bd419ed179fe",
+"src": "e9d1030940b00ed5",
+"w": 256
+},
+"models/standing_picture_frame_01/textures/standing_picture_frame_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/standing_picture_frame_01/textures/standing_picture_frame_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "3d8884eb12c52378",
+"src": "75899a4f4bc80ec6",
+"w": 256
+},
+"models/stationery_supplies/textures/stationery_supplies_arm_1k.jpg": {
+"f": "textures-s/models/stationery_supplies/textures/stationery_supplies_arm_1k@256.jpg",
+"h": 256,
+"sha": "a85dce40daad55f9",
+"src": "b7b00e07f043d992",
+"w": 256
+},
+"models/stationery_supplies/textures/stationery_supplies_diff_1k.jpg": {
+"f": "textures-s/models/stationery_supplies/textures/stationery_supplies_diff_1k@256.jpg",
+"h": 256,
+"sha": "b6fd2a7e9bb94424",
+"src": "a70e92052b2da345",
+"w": 256
+},
+"models/stationery_supplies/textures/stationery_supplies_nor_gl_1k.jpg": {
+"f": "textures-s/models/stationery_supplies/textures/stationery_supplies_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "91422356e94470f2",
+"src": "23c332f95ca9cafc",
+"w": 256
+},
+"models/vintage_suitcase/textures/vintage_suitcase_01_arm_1k.jpg": {
+"f": "textures-s/models/vintage_suitcase/textures/vintage_suitcase_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "a3b0674b07af4bb9",
+"src": "cde01b9b4bee1e23",
+"w": 256
+},
+"models/vintage_suitcase/textures/vintage_suitcase_01_diff_1k.jpg": {
+"f": "textures-s/models/vintage_suitcase/textures/vintage_suitcase_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "2a3b0b1ada3855b9",
+"src": "f226a5adb38e8e50",
+"w": 256
+},
+"models/vintage_suitcase/textures/vintage_suitcase_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/vintage_suitcase/textures/vintage_suitcase_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "3768390629006bc2",
+"src": "77ea4998ae6c0d51",
+"w": 256
+},
+"models/vintage_suitcase/textures/vintage_suitcase_02_arm_1k.jpg": {
+"f": "textures-s/models/vintage_suitcase/textures/vintage_suitcase_02_arm_1k@256.jpg",
+"h": 256,
+"sha": "3c1359a8b4b74d32",
+"src": "01a6da086159d09b",
+"w": 256
+},
+"models/vintage_suitcase/textures/vintage_suitcase_02_diff_1k.jpg": {
+"f": "textures-s/models/vintage_suitcase/textures/vintage_suitcase_02_diff_1k@256.jpg",
+"h": 256,
+"sha": "8a04a3513632e8f6",
+"src": "d8d82b8d08c9400f",
+"w": 256
+},
+"models/vintage_suitcase/textures/vintage_suitcase_02_nor_gl_1k.jpg": {
+"f": "textures-s/models/vintage_suitcase/textures/vintage_suitcase_02_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "6dfd0bc83c97b910",
+"src": "e79c275b94a2383b",
+"w": 256
+},
+"models/wall_clock/textures/wall_clock_arm_1k.jpg": {
+"f": "textures-s/models/wall_clock/textures/wall_clock_arm_1k@256.jpg",
+"h": 256,
+"sha": "0124859046e13f9e",
+"src": "c78aabec7bb4af4f",
+"w": 256
+},
+"models/wall_clock/textures/wall_clock_diff_1k.jpg": {
+"f": "textures-s/models/wall_clock/textures/wall_clock_diff_1k@256.jpg",
+"h": 256,
+"sha": "98c7afe36e80620d",
+"src": "012bfc3ceecd5e35",
+"w": 256
+},
+"models/wall_clock/textures/wall_clock_glass_arm_1k.jpg": {
+"f": "textures-s/models/wall_clock/textures/wall_clock_glass_arm_1k@256.jpg",
+"h": 256,
+"sha": "20462b201ea94a80",
+"src": "42804955958b3d0f",
+"w": 256
+},
+"models/wall_clock/textures/wall_clock_nor_gl_1k.jpg": {
+"f": "textures-s/models/wall_clock/textures/wall_clock_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "6ad4b2efdb5d7b74",
+"src": "6138946e055828e9",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_arm_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "38b34c1a4dbf0f9d",
+"src": "c3deadf0db4c9c98",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_diff_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "830af5bef568e416",
+"src": "f440b6364c87eb44",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_label_clearwater_crystals_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "d8a28b966a45a9d9",
+"src": "67041443fc09702b",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "d1a21c2a93c96853",
+"src": "fca5e598c73d877c",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "26d80e14b1e0661e",
+"src": "5808aed6b27b1812",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "f87ed3390e436a7a",
+"src": "3d1f02a201c8d573",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_02_arm_1k@256.jpg",
+"h": 256,
+"sha": "040272e5aff82898",
+"src": "c07bcbd4cde7bf71",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_02_diff_1k@256.jpg",
+"h": 256,
+"sha": "11c87adf49b20dc0",
+"src": "5a35e83b08e3be62",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_label_intertwine_01_arm_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_label_intertwine_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "0092abfd03024dfb",
+"src": "712d20fa4caabdf8",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_label_intertwine_01_diff_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_label_intertwine_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "1d19e2898ba62b8d",
+"src": "e5571a24e0f02536",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "c1b91eb48c6332b2",
+"src": "ed92387b827b7aeb",
+"w": 256
+},
+"models/wine_bottles_01/textures/wine_bottles_01_paper_nor_gl_1k.jpg": {
+"f": "textures-s/models/wine_bottles_01/textures/wine_bottles_01_paper_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "c2c24f28049364f6",
+"src": "b05b6f021b942032",
+"w": 256
+},
+"models/wooden_display_shelves_01/textures/wooden_display_shelves_01_arm_1k.jpg": {
+"f": "textures-s/models/wooden_display_shelves_01/textures/wooden_display_shelves_01_arm_1k@256.jpg",
+"h": 256,
+"sha": "031554e0b41cfe37",
+"src": "33d6b769eafab3b1",
+"w": 256
+},
+"models/wooden_display_shelves_01/textures/wooden_display_shelves_01_diff_1k.jpg": {
+"f": "textures-s/models/wooden_display_shelves_01/textures/wooden_display_shelves_01_diff_1k@256.jpg",
+"h": 256,
+"sha": "99f9bdd21229da90",
+"src": "cb57e90d9588ce81",
+"w": 256
+},
+"models/wooden_display_shelves_01/textures/wooden_display_shelves_01_nor_gl_1k.jpg": {
+"f": "textures-s/models/wooden_display_shelves_01/textures/wooden_display_shelves_01_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "786553cf88a9605a",
+"src": "04191c25bfb8e763",
+"w": 256
+}
+},
+"pack": {
+"textures/acg_Bricks088/Bricks088_1K-JPG_AmbientOcclusion.jpg|textures/acg_Bricks088/Bricks088_1K-JPG_Roughness.jpg|@256": {
+"f": "textures-s/acg_Bricks088/pack-ao-rough@256.jpg",
+"h": 256,
+"sha": "3e93945e3c9f164f",
+"src": "d09a765e644a9210+31ffd7eb496c880e+-",
+"w": 256
+},
+"textures/acg_PaintedWood006B/PaintedWood006B_1K-JPG_AmbientOcclusion.jpg|textures/acg_PaintedWood006B/PaintedWood006B_1K-JPG_Roughness.jpg|@256": {
+"f": "textures-s/acg_PaintedWood006B/pack-ao-rough@256.jpg",
+"h": 256,
+"sha": "fe2f8e52097fc891",
+"src": "3aad1f01f25bdc8b+63815d579d5c68c4+-",
+"w": 256
+},
+"textures/acg_Snow014/Snow014_1K-JPG_AmbientOcclusion.jpg|textures/acg_Snow014/Snow014_1K-JPG_Roughness.jpg|@256": {
+"f": "textures-s/acg_Snow014/pack-ao-rough@256.jpg",
+"h": 256,
+"sha": "71a79538a61282e2",
+"src": "cba43cf8bbe4ad9d+65fa6b9a48bb5d69+-",
+"w": 256
+},
+"|textures/acg_Fabric079/Fabric079_1K-JPG_Roughness.jpg|@256": {
+"f": "textures-s/acg_Fabric079/pack-rough@256.jpg",
+"h": 256,
+"sha": "abd67af76317e8a5",
+"src": "-+22546b45ad47ffbe+-",
+"w": 256
+},
+"|textures/acg_Leather027/Leather027_1K-JPG_Roughness.jpg|@256": {
+"f": "textures-s/acg_Leather027/pack-rough@256.jpg",
+"h": 256,
+"sha": "9a786584370c3c9f",
+"src": "-+1c06d09b0c2c7e70+-",
+"w": 256
+},
+"|textures/acg_Metal009/Metal009_1K-JPG_Roughness.jpg|textures/acg_Metal009/Metal009_1K-JPG_Metalness.jpg@256": {
+"f": "textures-s/acg_Metal009/pack-rough-metal@256.jpg",
+"h": 256,
+"sha": "75c17c25eb80df40",
+"src": "-+6d06dfe8c240d3b6+843102638fa0a5bf",
+"w": 256
+},
+"|textures/acg_Metal049C/Metal049C_1K-JPG_Roughness.jpg|textures/acg_Metal049C/Metal049C_1K-JPG_Metalness.jpg@256": {
+"f": "textures-s/acg_Metal049C/pack-rough-metal@256.jpg",
+"h": 256,
+"sha": "1f4d0acb53573964",
+"src": "-+12025ba7db497a4a+2d3cf50b03eeef82",
+"w": 256
+},
+"|textures/acg_Plastic012B/Plastic012B_1K-JPG_Roughness.jpg|@256": {
+"f": "textures-s/acg_Plastic012B/pack-rough@256.jpg",
+"h": 256,
+"sha": "a2788d040d9cf4a0",
+"src": "-+a8460082c37bcafc+-",
+"w": 256
+},
+"|textures/acg_Rubber004/Rubber004_1K-JPG_Roughness.jpg|@256": {
+"f": "textures-s/acg_Rubber004/pack-rough@256.jpg",
+"h": 256,
+"sha": "99db952020c294ad",
+"src": "-+fd8171577db5a593+-",
+"w": 256
+},
+"|textures/acg_SheetMetal001/SheetMetal001_1K-JPG_Roughness.jpg|textures/acg_SheetMetal001/SheetMetal001_1K-JPG_Metalness.jpg@256": {
+"f": "textures-s/acg_SheetMetal001/pack-rough-metal@256.jpg",
+"h": 256,
+"sha": "55c6b81bcb384741",
+"src": "-+afc008b0f6b04fd6+f0dc2a721f2a15e6",
+"w": 256
+}
+},
+"tex": {
+"textures/acg_Bricks088/Bricks088_1K-JPG_Color.jpg@512": {
+"f": "textures-s/acg_Bricks088/Bricks088_1K-JPG_Color@512.jpg",
+"h": 512,
+"sha": "01aa7d36a9976e51",
+"src": "6e660cae5e5d9039",
+"w": 512
+},
+"textures/acg_Bricks088/Bricks088_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_Bricks088/Bricks088_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "501400ea870b4cf6",
+"src": "750f3d3ce4c7d59b",
+"w": 256
+},
+"textures/acg_Fabric079/Fabric079_1K-JPG_Color.jpg@256": {
+"f": "textures-s/acg_Fabric079/Fabric079_1K-JPG_Color@256.jpg",
+"h": 256,
+"sha": "ba0d805518113dc4",
+"src": "047bbbd11b5fa31d",
+"w": 256
+},
+"textures/acg_Fabric079/Fabric079_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_Fabric079/Fabric079_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "cccdb95044fb1aea",
+"src": "62f50c4a5c6a1f48",
+"w": 256
+},
+"textures/acg_Leather027/Leather027_1K-JPG_Color.jpg@256": {
+"f": "textures-s/acg_Leather027/Leather027_1K-JPG_Color@256.jpg",
+"h": 256,
+"sha": "727277c75a9744c7",
+"src": "fa8dcf2341268e0e",
+"w": 256
+},
+"textures/acg_Leather027/Leather027_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_Leather027/Leather027_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "e142aaea0b1afaa5",
+"src": "5dbbaa3d66ec814b",
+"w": 256
+},
+"textures/acg_Metal009/Metal009_1K-JPG_Color.jpg@512": {
+"f": "textures-s/acg_Metal009/Metal009_1K-JPG_Color@512.jpg",
+"h": 512,
+"sha": "dca23a9e09d5cd72",
+"src": "e066e240ad0eaab6",
+"w": 512
+},
+"textures/acg_Metal009/Metal009_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_Metal009/Metal009_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "90dcc6997e449490",
+"src": "45c7c88685e6b44d",
+"w": 256
+},
+"textures/acg_Metal049C/Metal049C_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_Metal049C/Metal049C_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "fedc98003c6192f1",
+"src": "d8c22609ba8afee5",
+"w": 256
+},
+"textures/acg_PaintedWood006B/PaintedWood006B_1K-JPG_Color.jpg@512": {
+"f": "textures-s/acg_PaintedWood006B/PaintedWood006B_1K-JPG_Color@512.jpg",
+"h": 512,
+"sha": "71935647b622734b",
+"src": "b3e8db430f649942",
+"w": 512
+},
+"textures/acg_PaintedWood006B/PaintedWood006B_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_PaintedWood006B/PaintedWood006B_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "88c424f87c1a196b",
+"src": "456289861e42d465",
+"w": 256
+},
+"textures/acg_Plastic012B/Plastic012B_1K-JPG_Color.jpg@256": {
+"f": "textures-s/acg_Plastic012B/Plastic012B_1K-JPG_Color@256.jpg",
+"h": 256,
+"sha": "e6af0d0e8489513d",
+"src": "77ed8af9ae851c8b",
+"w": 256
+},
+"textures/acg_Plastic012B/Plastic012B_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_Plastic012B/Plastic012B_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "3bd2ce12e88f0a46",
+"src": "ec17d7f07c57c2bc",
+"w": 256
+},
+"textures/acg_Rubber004/Rubber004_1K-JPG_Color.jpg@512": {
+"f": "textures-s/acg_Rubber004/Rubber004_1K-JPG_Color@512.jpg",
+"h": 512,
+"sha": "cc184c9a3c8e57ac",
+"src": "95f9182e8564db9a",
+"w": 512
+},
+"textures/acg_Rubber004/Rubber004_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_Rubber004/Rubber004_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "9fe1b1dc0e148638",
+"src": "a22ee35f51fa7bd9",
+"w": 256
+},
+"textures/acg_SheetMetal001/SheetMetal001_1K-JPG_Color.jpg@512": {
+"f": "textures-s/acg_SheetMetal001/SheetMetal001_1K-JPG_Color@512.jpg",
+"h": 512,
+"sha": "df377f7ab3d68234",
+"src": "ca04ad068f9d1c83",
+"w": 512
+},
+"textures/acg_SheetMetal001/SheetMetal001_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_SheetMetal001/SheetMetal001_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "1d1caf7e0bc468d7",
+"src": "61b15b2975ed6bed",
+"w": 256
+},
+"textures/acg_Snow014/Snow014_1K-JPG_Color.jpg@256": {
+"f": "textures-s/acg_Snow014/Snow014_1K-JPG_Color@256.jpg",
+"h": 256,
+"sha": "a7af9e89f3faa75b",
+"src": "7bee1569cac60a74",
+"w": 256
+},
+"textures/acg_Snow014/Snow014_1K-JPG_NormalGL.jpg@256": {
+"f": "textures-s/acg_Snow014/Snow014_1K-JPG_NormalGL@256.jpg",
+"h": 256,
+"sha": "74ab974996ba60ad",
+"src": "c6c80e0a9e540a5a",
+"w": 256
+},
+"textures/black_painted_planks/black_painted_planks_arm_2k.jpg@256": {
+"f": "textures-s/black_painted_planks/black_painted_planks_arm_2k@256.jpg",
+"h": 256,
+"sha": "77f06731eb73a7e4",
+"src": "b0e017f696235195",
+"w": 256
+},
+"textures/black_painted_planks/black_painted_planks_diff_2k.jpg@512": {
+"f": "textures-s/black_painted_planks/black_painted_planks_diff_2k@512.jpg",
+"h": 512,
+"sha": "149fb7ea6c272437",
+"src": "36d7fa384d81d52d",
+"w": 512
+},
+"textures/black_painted_planks/black_painted_planks_nor_gl_2k.jpg@256": {
+"f": "textures-s/black_painted_planks/black_painted_planks_nor_gl_2k@256.jpg",
+"h": 256,
+"sha": "c02f446e676e426a",
+"src": "b02246c35bb5ac40",
+"w": 256
+},
+"textures/dirty_carpet/dirty_carpet_arm_1k.jpg@256": {
+"f": "textures-s/dirty_carpet/dirty_carpet_arm_1k@256.jpg",
+"h": 256,
+"sha": "fac31a713ebde192",
+"src": "c7d89d591dcc3691",
+"w": 256
+},
+"textures/dirty_carpet/dirty_carpet_diff_1k.jpg@512": {
+"f": "textures-s/dirty_carpet/dirty_carpet_diff_1k@512.jpg",
+"h": 512,
+"sha": "4a86fb7f0615a6db",
+"src": "b0ef2b248cb7dfa1",
+"w": 512
+},
+"textures/dirty_carpet/dirty_carpet_nor_gl_1k.jpg@256": {
+"f": "textures-s/dirty_carpet/dirty_carpet_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "a80f6b0ea7c4725a",
+"src": "ba96f6f098ac6445",
+"w": 256
+},
+"textures/flamed_black_veneer/flamed_black_veneer_arm_1k.jpg@256": {
+"f": "textures-s/flamed_black_veneer/flamed_black_veneer_arm_1k@256.jpg",
+"h": 256,
+"sha": "cb622c61b154ec14",
+"src": "4696bc0e77a54012",
+"w": 256
+},
+"textures/flamed_black_veneer/flamed_black_veneer_diff_1k.jpg@256": {
+"f": "textures-s/flamed_black_veneer/flamed_black_veneer_diff_1k@256.jpg",
+"h": 256,
+"sha": "f06f0f5a0501c329",
+"src": "b8e1c258e4a011b6",
+"w": 256
+},
+"textures/flamed_black_veneer/flamed_black_veneer_nor_gl_1k.jpg@256": {
+"f": "textures-s/flamed_black_veneer/flamed_black_veneer_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "fb95ffc9d0a92f9f",
+"src": "0435ac06b706eb9d",
+"w": 256
+},
+"textures/hessian_230/hessian_230_arm_1k.jpg@256": {
+"f": "textures-s/hessian_230/hessian_230_arm_1k@256.jpg",
+"h": 255,
+"sha": "5376bbc20421d8af",
+"src": "963ba03b3583a9dc",
+"w": 256
+},
+"textures/hessian_230/hessian_230_diff_1k.jpg@512": {
+"f": "textures-s/hessian_230/hessian_230_diff_1k@512.jpg",
+"h": 509,
+"sha": "40a68e5a05e79fec",
+"src": "ef9ac1a0129b6d0f",
+"w": 512
+},
+"textures/hessian_230/hessian_230_nor_gl_1k.jpg@256": {
+"f": "textures-s/hessian_230/hessian_230_nor_gl_1k@256.jpg",
+"h": 255,
+"sha": "b7a9950b077d4f09",
+"src": "6d5a6d23c880dbaa",
+"w": 256
+},
+"textures/lacquered_cherry_wood/lacquered_cherry_wood_arm_1k.jpg@256": {
+"f": "textures-s/lacquered_cherry_wood/lacquered_cherry_wood_arm_1k@256.jpg",
+"h": 256,
+"sha": "1831727bea10e755",
+"src": "cc1f03fa9bcb47a7",
+"w": 256
+},
+"textures/lacquered_cherry_wood/lacquered_cherry_wood_diff_1k.jpg@256": {
+"f": "textures-s/lacquered_cherry_wood/lacquered_cherry_wood_diff_1k@256.jpg",
+"h": 256,
+"sha": "69b77fda8a04f6a3",
+"src": "781a173cfbe1b11a",
+"w": 256
+},
+"textures/lacquered_cherry_wood/lacquered_cherry_wood_nor_gl_1k.jpg@256": {
+"f": "textures-s/lacquered_cherry_wood/lacquered_cherry_wood_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "ce2b6920705fa9dd",
+"src": "69ff5072f14469c3",
+"w": 256
+},
+"textures/painted_metal_shutter/painted_metal_shutter_arm_1k.jpg@256": {
+"f": "textures-s/painted_metal_shutter/painted_metal_shutter_arm_1k@256.jpg",
+"h": 256,
+"sha": "638d107828bb9e65",
+"src": "26a49a8b60dd2e1f",
+"w": 256
+},
+"textures/painted_metal_shutter/painted_metal_shutter_diff_1k.jpg@256": {
+"f": "textures-s/painted_metal_shutter/painted_metal_shutter_diff_1k@256.jpg",
+"h": 256,
+"sha": "39cf46e0a0c7edd1",
+"src": "278394aabcb5a5bd",
+"w": 256
+},
+"textures/painted_metal_shutter/painted_metal_shutter_nor_gl_1k.jpg@256": {
+"f": "textures-s/painted_metal_shutter/painted_metal_shutter_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "2a89cbf9df1b1add",
+"src": "7545d778669c55e3",
+"w": 256
+},
+"textures/plywood/plywood_arm_1k.jpg@256": {
+"f": "textures-s/plywood/plywood_arm_1k@256.jpg",
+"h": 256,
+"sha": "5119f1b2d722a567",
+"src": "62b7b6290005dc2d",
+"w": 256
+},
+"textures/plywood/plywood_diff_1k.jpg@512": {
+"f": "textures-s/plywood/plywood_diff_1k@512.jpg",
+"h": 512,
+"sha": "9068533df4e8d3e4",
+"src": "800905650fc6cab2",
+"w": 512
+},
+"textures/plywood/plywood_nor_gl_1k.jpg@256": {
+"f": "textures-s/plywood/plywood_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "1ca54f730a41a9ba",
+"src": "a0d8459eb2586435",
+"w": 256
+},
+"textures/rosewood_veneer1/rosewood_veneer1_arm_1k.jpg@256": {
+"f": "textures-s/rosewood_veneer1/rosewood_veneer1_arm_1k@256.jpg",
+"h": 256,
+"sha": "13715823fd0c5d77",
+"src": "09df19606a188e67",
+"w": 256
+},
+"textures/rosewood_veneer1/rosewood_veneer1_diff_1k.jpg@256": {
+"f": "textures-s/rosewood_veneer1/rosewood_veneer1_diff_1k@256.jpg",
+"h": 256,
+"sha": "2d4a6e3abc7ccac5",
+"src": "b4d36340d33b5bc8",
+"w": 256
+},
+"textures/rosewood_veneer1/rosewood_veneer1_nor_gl_1k.jpg@256": {
+"f": "textures-s/rosewood_veneer1/rosewood_veneer1_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "f0a2cf9c5373e239",
+"src": "d5a37dd3cfeb5575",
+"w": 256
+},
+"textures/rubber_tiles/rubber_tiles_arm_1k.jpg@256": {
+"f": "textures-s/rubber_tiles/rubber_tiles_arm_1k@256.jpg",
+"h": 256,
+"sha": "1cff01c736d1dd92",
+"src": "b4fdb4b7c569a114",
+"w": 256
+},
+"textures/rubber_tiles/rubber_tiles_diff_1k.jpg@256": {
+"f": "textures-s/rubber_tiles/rubber_tiles_diff_1k@256.jpg",
+"h": 256,
+"sha": "534a7e0c270c184a",
+"src": "07c66caf17f14b1e",
+"w": 256
+},
+"textures/rubber_tiles/rubber_tiles_nor_gl_1k.jpg@256": {
+"f": "textures-s/rubber_tiles/rubber_tiles_nor_gl_1k@256.jpg",
+"h": 256,
+"sha": "1873c42061f10ead",
+"src": "9d030b6b52c039af",
+"w": 256
+},
+"textures/velour_velvet/velour_velvet_arm_1k.jpg@256": {
+"f": "textures-s/velour_velvet/velour_velvet_arm_1k@256.jpg",
+"h": 246,
+"sha": "6befececddf5ed7f",
+"src": "8eea2c8f1ed6c06c",
+"w": 256
+},
+"textures/velour_velvet/velour_velvet_diff_1k.jpg@512": {
+"f": "textures-s/velour_velvet/velour_velvet_diff_1k@512.jpg",
+"h": 493,
+"sha": "d0f26324bdde72e7",
+"src": "e6e92d808b3456de",
+"w": 512
+},
+"textures/velour_velvet/velour_velvet_nor_gl_1k.jpg@256": {
+"f": "textures-s/velour_velvet/velour_velvet_nor_gl_1k@256.jpg",
+"h": 246,
+"sha": "7a082f7339934c50",
+"src": "046c92c48c1cb366",
+"w": 256
+},
+"textures/wood_floor_worn/wood_floor_worn_arm_2k.jpg@256": {
+"f": "textures-s/wood_floor_worn/wood_floor_worn_arm_2k@256.jpg",
+"h": 256,
+"sha": "b6cefb1bac97efb9",
+"src": "fc4ea76de5160381",
+"w": 256
+},
+"textures/wood_floor_worn/wood_floor_worn_diff_2k.jpg@512": {
+"f": "textures-s/wood_floor_worn/wood_floor_worn_diff_2k@512.jpg",
+"h": 512,
+"sha": "2b81548a62bf7003",
+"src": "aff7c4037c3d4d90",
+"w": 512
+},
+"textures/wood_floor_worn/wood_floor_worn_nor_gl_2k.jpg@256": {
+"f": "textures-s/wood_floor_worn/wood_floor_worn_nor_gl_2k@256.jpg",
+"h": 256,
+"sha": "e50dae372eb7a8e4",
+"src": "f9b32fe92b13b4a1",
+"w": 256
+}
+},
+"v": 1
+}

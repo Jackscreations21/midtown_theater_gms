@@ -153,6 +153,12 @@
   (the Van Wezel's is a mirror of it, and the light lands on house 1's set), but house 1's set, rig, company, pit band and the
   light's beams and pools are hidden whenever the camera is not in the Van Wezel; the walk passes through where the set stands.
 -->
+<!-- THE START-UP (the second load pass): the three halls' models, which every page needs first, asked for while this 3.5 MB page
+     is still being read (the module asked for them only when it ran, ~1.2 s in); its own loads find them in flight or in the
+     cache. (three.js is preloaded after the import map, below: a modulepreload before the map makes the map too late.) -->
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/midtown-auditorium.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/van-wezel-hall.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/carol-morsani-hall.glb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -194,6 +200,9 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 [hidden] { display: none !important; }
 #load { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg); }
 #load div { display: grid; gap: 10px; width: min(320px, 80%); text-align: center; color: var(--muted); font: 12px var(--mono); }
+#loadstill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* the hall behind it (THE START-UP: bootStill) */
+#load.still::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(13,12,15,.25), rgba(13,12,15,.85) 80%); }
+#load.still > div { position: relative; z-index: 1; background: rgba(13,12,15,.78); padding: 12px 16px; border-radius: 6px; }
 #bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 #bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 #build { position: absolute; top: 12px; right: 12px; width: 250px; max-height: calc(100% - 24px); overflow: auto; background: rgba(23,21,27,.94); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 8px; font-size: 12px; }
@@ -475,10 +484,14 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   const ours = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && x.origin === location.origin && !/\.(mp3|m4a|ogg|wav)$/i.test(x.pathname) && !/\/audio\//.test(x.pathname); } catch (e) { return false; } };
   // a fetch is done when its body is in: its resource-timing entry (a cached one has one too); a failed one at its rejection
   const end = u => { const k = L.wait.get(u) || 0; if (k <= 0) return; if (k === 1) L.wait.delete(u); else L.wait.set(u, k - 1); L.n--; L.done++; };
-  try { performance.setResourceTimingBufferSize(4000); new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.initiatorType === 'fetch') end(e.name); }).observe({ type: 'resource' }); } catch (e) {}
+  // (the second load pass: a fetch that takes over a <link rel=preload> gets no resource entry of its own — the preload's, 'link',
+  // is its end; one whose preload is already in is not counted at all)
+  try { performance.setResourceTimingBufferSize(4000); new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.initiatorType === 'fetch' || e.initiatorType === 'link') end(e.name); }).observe({ type: 'resource' }); } catch (e) {}
   const f0 = window.fetch;
   window.fetch = function (r, o) { const u = typeof r === 'string' ? r : r && r.url; if (!ours(u)) return f0.apply(this, arguments);
-    const abs = new URL(u, location.href).href; L.n++; L.wait.set(abs, (L.wait.get(abs) || 0) + 1);
+    const abs = new URL(u, location.href).href;
+    if (performance.getEntriesByName(abs).some(e => e.initiatorType === 'link')) return f0.apply(this, arguments);   // (preloaded, and in)
+    L.n++; L.wait.set(abs, (L.wait.get(abs) || 0) + 1);
     const p = f0.apply(this, arguments); p.catch(() => end(abs)); return p; };
   const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) {
@@ -492,6 +505,12 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
+<!-- (the second load pass: the module below is 3.4 MB of inline script, and its imports were asked for only once all of it was read) -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/TransformControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js">
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1274,6 +1293,67 @@ function panTilt(quat, e) {                                  // → e: {x, y, z}
 }
 const lensBeam = (lens, v) => v.set(0, 0, -1).transformDirection(lens.matrixWorld);
 const DOWN = new THREE.Vector3(0, -1, 0);
+// FAST DOWNWARD RAYS (the second load pass): many straight-down rays at the same static meshes — the Van Wezel's pit guards
+// measure the floor every 0.25 m round the lift (~0.8 s of the load: each ray tested every triangle of the hall's model), the
+// desks their rows. fastDown(meshes) files each triangle once by its x/z box in the world, so a ray tests only the triangles over
+// its own column — with three's own maths (Ray.intersectTriangle in the mesh's frame, its material's side, the world distance,
+// near/far, the face and its normal), so every hit is the hit three gives, in its order. A mesh it cannot file (skinned, morphed,
+// instanced, a material list, groups) is cast at the ordinary way. list.fast = fastDown(list); castDown(raycaster, list).
+function fastDown(meshes, cell = 0.5) {
+  const E = [], inv = [], tri = [];                        // per mesh: { o, pos, idx, start, end } or null (slow); triangles: [mesh, i, x0, x1, z0, z1]
+  const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  let gx0 = Infinity, gx1 = -Infinity, gz0 = Infinity, gz1 = -Infinity;
+  meshes.forEach((o, mi) => {
+    const g = o.geometry, mat = o.material;
+    if (g && g.boundingSphere === null) g.computeBoundingSphere();   // (as Mesh.raycast would have, for every mesh it is given)
+    if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !mat || Array.isArray(mat) || !g || !g.attributes.position || g.morphAttributes.position || (g.groups && g.groups.length)) { E.push(null); inv.push(null); return; }
+    const pos = g.attributes.position, idx = g.index, dr = g.drawRange, n = idx ? idx.count : pos.count;
+    const start = Math.max(0, dr.start), end = Math.min(n, dr.start + dr.count);
+    E.push({ o, pos, idx, start, end }); inv.push(new THREE.Matrix4().copy(o.matrixWorld).invert());
+    for (let i = start; i < end; i += 3) {
+      for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(pos, idx ? idx.getX(i + k) : i + k).applyMatrix4(o.matrixWorld);
+      const x0 = Math.min(v[0].x, v[1].x, v[2].x), x1 = Math.max(v[0].x, v[1].x, v[2].x), z0 = Math.min(v[0].z, v[1].z, v[2].z), z1 = Math.max(v[0].z, v[1].z, v[2].z);
+      if (!(x0 <= x1 && z0 <= z1)) continue;               // (NaN: never hit)
+      tri.push(mi, i, x0, x1, z0, z1);
+      if (x0 < gx0) gx0 = x0; if (x1 > gx1) gx1 = x1; if (z0 < gz0) gz0 = z0; if (z1 > gz1) gz1 = z1;
+    }
+  });
+  const m = 1e-3, nx = Math.max(1, Math.ceil((gx1 - gx0 + 2 * m) / cell) + 1), nz = Math.max(1, Math.ceil((gz1 - gz0 + 2 * m) / cell) + 1);
+  const ci = x => Math.min(nx - 1, Math.max(0, Math.floor((x - gx0 + m) / cell))), cj = z => Math.min(nz - 1, Math.max(0, Math.floor((z - gz0 + m) / cell)));
+  const cells = new Map();
+  for (let t = 0; t < tri.length; t += 6) {
+    const i0 = ci(tri[t + 2] - m), i1 = ci(tri[t + 3] + m), j0 = cj(tri[t + 4] - m), j1 = cj(tri[t + 5] + m);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * nx + i; let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(t); }
+  }
+  const lr = new THREE.Ray(), pt = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  return raycaster => {
+    const R = raycaster.ray, ox = R.origin.x, oz = R.origin.z;
+    if (!R.direction.equals(DOWN)) return raycaster.intersectObjects(meshes, false);
+    const out = [], here = (ox >= gx0 - m && ox <= gx1 + m && oz >= gz0 - m && oz <= gz1 + m) ? (cells.get(cj(oz) * nx + ci(ox)) || []) : [];
+    const byMesh = new Map(); for (const t of here) { const x0 = tri[t + 2], x1 = tri[t + 3], z0 = tri[t + 4], z1 = tri[t + 5]; if (ox < x0 - m || ox > x1 + m || oz < z0 - m || oz > z1 + m) continue; const mi = tri[t]; (byMesh.get(mi) || byMesh.set(mi, []).get(mi)).push(tri[t + 1]); }
+    meshes.forEach((o, mi) => {
+      const e = E[mi];
+      if (!e) { if (o.layers.test(raycaster.layers)) o.raycast(raycaster, out); return; }
+      if (!o.layers.test(raycaster.layers)) return;
+      const list = byMesh.get(mi); if (!list) return;
+      list.sort((p, q) => p - q);                           // (three's own order: the draw range, a triangle at a time)
+      lr.copy(R).applyMatrix4(inv[mi]);
+      const side = o.material.side, { pos, idx } = e;
+      for (const i of list) {
+        const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
+        a.fromBufferAttribute(pos, ia); b.fromBufferAttribute(pos, ib); c.fromBufferAttribute(pos, ic);
+        const hit = side === THREE.BackSide ? lr.intersectTriangle(c, b, a, true, pt) : lr.intersectTriangle(a, b, c, side === THREE.FrontSide, pt);
+        if (hit === null) continue;
+        const w = pt.clone().applyMatrix4(o.matrixWorld), distance = R.origin.distanceTo(w);
+        if (distance < raycaster.near || distance > raycaster.far) continue;
+        const face = { a: ia, b: ib, c: ic, normal: new THREE.Vector3(), materialIndex: 0 }; THREE.Triangle.getNormal(a, b, c, face.normal);
+        out.push({ distance, point: w, object: o, face, faceIndex: Math.floor(i / 3) });
+      }
+    });
+    return out.sort((p, q) => p.distance - q.distance);
+  };
+}
+const castDown = (raycaster, list) => list.fast ? list.fast(raycaster) : raycaster.intersectObjects(list, false);
 // One detail level of a unit, posed: the head's tilt (or head-down for a mover), the unit's one lens
 // material, rig-marked meshes, no shadows. Both levels go through here, so they are posed identically;
 // the pan (and a headless model's whole turn) is on the unit, the LOD that holds them. → its lens.
@@ -10291,7 +10371,7 @@ function undPhraseMove(name, def) {
 }
 async function undChoreoLoad() {
   if (!UND_CHOREO_URL) return;
-  try { const r = await fetch(UND_CHOREO_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UNDC.choreo = undChoreoRead(await r.json()); UNDC.err = null; UNDC.waypoints = undChoreoPaths(); console.info(`company: the choreography — ${UNDC.moveIds.length} moves, ${[...UNDC.choreo.values()].reduce((s, L) => s + L.length, 0)} entries for ${UNDC.choreo.size} bodies, ${UNDC.waypoints} waypoints`); }
+  try { const r = await actEarlyFetch(UND_CHOREO_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); UNDC.choreo = undChoreoRead(await r.json()); UNDC.err = null; UNDC.waypoints = undChoreoPaths(); console.info(`company: the choreography — ${UNDC.moveIds.length} moves, ${[...UNDC.choreo.values()].reduce((s, L) => s + L.length, 0)} entries for ${UNDC.choreo.size} bodies, ${UNDC.waypoints} waypoints`); }
   catch (e) { UNDC.choreo = null; UNDC.err = String(e.message || e); console.info(`company: no choreography file yet (${UND_CHOREO_URL}: ${UNDC.err}) — the business only`); }
 }
 // A principal's carriage (principals[id].posture: spine, head [rx, ry, rz], pel.drop) on whatever her body is doing; Dot's
@@ -10484,7 +10564,10 @@ function undPartner(T) {
 const UTEX = { dir: 'assets/understudy/textures/', cache: new Map(), mats: new Map() };
 function utexMap(path, srgb, rep = 1) {
   const key = path + rep; let t = UTEX.cache.get(key); if (t) return t;
-  t = new THREE.TextureLoader().load(UTEX.dir + path, () => requestRender()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
+  // (the second load pass: the picture decoded off the main thread before the texture is given it — sent as it came, the 1k/2k
+  // JPEG was decoded at its upload, in a frame)
+  t = new THREE.Texture(); new THREE.ImageLoader().load(UTEX.dir + path, im => { const put = () => { t.image = im; t.needsUpdate = true; requestRender(); }; if (im.decode) im.decode().then(put, put); else put(); });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; UTEX.cache.set(key, t); return t;
 }
 const UTEX_SETS = {
@@ -11671,7 +11754,7 @@ async function actLoadFile(url = ACT_URL.blocking) {
   ACT.err = null;
   if (!url) { actSetData({ actors: [] }, 'nothing'); ACT.note = `${PRODUCTION ? PRODUCTION.name + ' has no blocking file yet' : NO_PRODUCTION}: no blocking, nobody on the stage.`; actUI(true); return; }   // no production
   try {
-    const r = await fetch(url, { cache: 'no-cache' });
+    const r = await actEarlyFetch(url, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     actSetData(await r.json(), url.replace(/^.*\//, ''));
   } catch (e) { ACT.err = String(e.message || e); console.warn('actors: the blocking could not be loaded —', ACT.err); actSetData({ actors: [] }, 'nothing'); }
@@ -11681,19 +11764,27 @@ async function actLoadFile(url = ACT_URL.blocking) {
   } catch (e) { /* no storage */ }
   actUI(true);
 }
+// (the second load pass: actInit's files were asked for one after another, each after the last one's frame — the body, the rig,
+// the smooth body, the costumes, the beat grid, the blocking, the choreography: ~4 s of the load behind the loading screen. All
+// are asked for at once now, the same requests (the same no-cache revalidation), and used in the same order as before)
+const ACT_EARLY = new Map();
+const actEarlyFetch = (url, o) => { const p = ACT_EARLY.get(url); if (p) { ACT_EARLY.delete(url); return p; } return fetch(url, o); };
 async function actInit() {
   const root = rig ? rig.parent : setGroup.children[0] && setGroup.children[0].children[0];
   if (!root) { console.warn('actors: no set to stand on'); return; }
+  for (const u of [COS_URL, BEAT.url, ACT_URL.blocking, VW_NATIVE ? UND_CHOREO_URL : null]) if (u && !ACT_EARLY.has(u)) { const p = fetch(u, { cache: 'no-cache' }); p.catch(() => {}); ACT_EARLY.set(u, p); }
+  const rigP = RIG.on ? new Promise((ok, no) => new GLTFLoader().load(RIG.url, ok, undefined, no)) : null; if (rigP) rigP.catch(() => {});
+  if (RIG.on) smoothLoad();
   const gltf = await new Promise((ok, no) => new GLTFLoader().load(ACT_URL.model, ok, undefined, no));
   let mesh = null; gltf.scene.traverse(o => { if (!mesh && o.isMesh) mesh = o; });
   if (!mesh) throw new Error(`${ACT_URL.model} has no mesh`);
   ACT.geo = mesh.geometry; ACT.geo.computeBoundingSphere();
   if (RIG.on) {                                            // FS: the jointed body; without it, the whole mannequin (FF)
-    try { rigLoad((await new Promise((ok, no) => new GLTFLoader().load(RIG.url, ok, undefined, no))).scene); lifeLoad(); }   // (THE PEOPLE, LIFELIKE: the recorded clips fetched alongside)
+    try { rigLoad((await rigP).scene); lifeLoad(); }   // (THE PEOPLE, LIFELIKE: the recorded clips fetched alongside)
     catch (e) { RIG.parts = null; RIG.err = String(e.message || e); console.warn('actors: no jointed body, the whole mannequin instead —', RIG.err); }
   }
   if (RIG.parts) { await smoothLoad(); await cosLoadFile(); }   // THE COSTUMES: worn on the jointed body only (THE SMOOTH BODY first: the looks' pieces are sized to it)
-  try { if (BEAT.url) { const r = await fetch(BEAT.url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${BEAT.url}: HTTP ${r.status}`); beatCompile(await r.json()); } }   // (no production: no beat grid, and no warning)
+  try { if (BEAT.url) { const r = await actEarlyFetch(BEAT.url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${BEAT.url}: HTTP ${r.status}`); beatCompile(await r.json()); } }   // (no production: no beat grid, and no warning)
   catch (e) { BEAT.err = String(e.message || e); console.warn('actors: no beat grid (moves run at 120 BPM from their times) —', BEAT.err); }   // FV
   ACT.root = root;
   ACT.group = new THREE.Group(); ACT.group.name = 'actors'; ACT.group.userData.rig = true; root.add(ACT.group);
@@ -12608,7 +12699,7 @@ function cosSet(d, from) {
 }
 async function cosLoadFile(url = COS_URL) {
   if (!url) return;                                          // no production: no looks, the bodies bare (cosCheck says so)
-  try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); cosSet(await r.json(), url); COS.url = url; }
+  try { const r = await actEarlyFetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); cosSet(await r.json(), url); COS.url = url; }
   catch (e) { COS.err = String(e.message || e); console.warn('actors: no costumes —', COS.err); }
 }
 // MIDTOWN.costumes.check(): the file against the company and the album (every look named exists and builds, every track exists,
@@ -15281,7 +15372,7 @@ function buildDeskPosition(houseScene, { dx = 0, scan: named = /^Object_/, live 
   // keeps only its scan's triangles in that column (towerNear, as the lobby does) — the same hits, ~0.2 s sooner. The
   // first house's casts at its meshes as it always has: the pre-transformed copy moves its numbers by ~1e-8 m.
   const near = dx ? towerNear(all, [new THREE.Box3(new THREE.Vector3(D.x0 - 1, -3, D.z1 - 1.5), new THREE.Vector3(D.x1 + 1, 5, -1.0))])[0] : null;
-  const scan = near ? [near] : all;
+  const scan = near ? [near] : all; scan.fast = fastDown(scan);   // (FAST DOWNWARD RAYS: the same hits)
   const ray = new THREE.Raycaster(), cx = (D.x0 + D.x1) / 2;
   // FLOOR: the four corners (for the skirt) and a grid (for the highest point and the cut's clearance)
   const corner = (x, z) => deskFloor(ray, scan, x, z) ?? D.plane(z);
@@ -15427,6 +15518,16 @@ function gradeSetBrick(root) {
   if (!done) console.warn('set: no ham_brick texture to grade');
 }
 // One brick map graded: a canvas copy of its image, the map's own wrapping, flip and colour space kept. → the new texture
+// (the second load pass: the build palette's brick graded ahead, by tools/presize-textures.py, to the same numbers this
+// function makes — its name carries BRICK_GRADE, so a changed grade finds no file and grades here as before; ~0.6 s of the load)
+const brickGradedUrl = () => `${BUILD_TEX.dir}brick@grade-${BRICK_GRADE.sat}-${BRICK_GRADE.lift}.png`;
+async function gradedBrick() {
+  try {
+    const t = await new THREE.TextureLoader().loadAsync(brickGradedUrl()); if (t.image.decode) await t.image.decode().catch(() => {});
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;   // (gradeBrickMap's copy of the map's own)
+    return t;
+  } catch (e) { return null; }
+}
 function gradeBrickMap(map) {
   const img = map.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d'); g.drawImage(img, 0, 0);
@@ -15484,7 +15585,7 @@ const deskMat = {
 function deskFloor(ray, scan, x, z) {
   ray.set(new THREE.Vector3(x, 4, z), DOWN); ray.far = 6;
   let y = null;
-  for (const h of ray.intersectObjects(scan, false)) {
+  for (const h of castDown(ray, scan)) {
     if (!h.face || Math.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).y) < 0.7) continue;   // double-sided scan: either way up
     if (y === null || h.point.y < y) y = h.point.y;
   }
@@ -15495,7 +15596,7 @@ function deskRows(ray, scan, x, zFrom, zTo, step) {
   const rows = []; let run = null;
   for (let z = zFrom; z >= zTo; z -= step) {
     ray.set(new THREE.Vector3(x, 4, z), DOWN); ray.far = 6;
-    const h = ray.intersectObjects(scan, false), seat = h.length > 1 && h[0].point.y - h[h.length - 1].point.y > 0.25;
+    const h = castDown(ray, scan), seat = h.length > 1 && h[0].point.y - h[h.length - 1].point.y > 0.25;
     if (seat && !run) run = { front: z, back: z }; else if (seat) run.back = z; else if (run) { rows.push(run); run = null; }
   }
   if (run) rows.push(run);
@@ -19437,6 +19538,7 @@ function buildHouse2(src) {
   applyBright();
   cutBeams(house.scene);
   scene.add(house.scene);
+  await bootStill();                                         // THE START-UP: house 1's hall behind the progress line as soon as its model is in
   // Set: seated like the game does (p5i hamApplyModel) — centred on x, its lowest point on the deck —
   // then turned to face the house, because this house's upstage is +z.
   const root = set ? set.scene : new THREE.Group();
@@ -19656,19 +19758,22 @@ function vwCutBox(mesh, box, local = false) {
   }
   const src = g.index ? g.toNonIndexed() : g, P = src.attributes.position.array, names = Object.keys(src.attributes), n = src.attributes.position.count;
   const lx = B.min.x, hx = B.max.x, ly = B.min.y, hy = B.max.y, lz = B.min.z, hz = B.max.z;
-  const out = {}; for (const k of names) out[k] = [];
-  let touched = 0;
+  // (the second load pass: the triangles the box does not meet were copied a number at a time into JS arrays — the Carol
+  // Morsani's booth cuts its 10 MB model in 0.5 m strips, ~1 s of the load. Now the cut pieces are made as before, triangle by
+  // triangle, and the output is written once into a typed array: the runs of untouched triangles copied whole, each touched
+  // triangle's pieces put in its place. The same numbers in the same order, so the same geometry, bit for bit)
+  const pieces = []; let touched = 0;                          // [t, { name: [numbers] }] for each triangle the box meets, in order
   const vert = i => names.map(k => { const A = src.attributes[k], s = A.itemSize; return Array.from(A.array.subarray(i * s, i * s + s)); });
   const lerp = (p, q, t) => p.map((a, k) => a.map((x, c) => x + (q[k][c] - x) * t));
   const pi = names.indexOf('position');
   const planes = [[0, lx, -1], [0, hx, 1], [1, ly, -1], [1, hy, 1], [2, lz, -1], [2, hz, 1]];   // axis, value, outside side
-  const copy = i => { for (const k of names) { const A = src.attributes[k], s = A.itemSize; for (let c = 0; c < s; c++) out[k].push(A.array[i * s + c]); } };
   for (let t = 0; t < n; t += 3) {
     const o = t * 3;
     const x0 = Math.min(P[o], P[o + 3], P[o + 6]), x1 = Math.max(P[o], P[o + 3], P[o + 6]), y0 = Math.min(P[o + 1], P[o + 4], P[o + 7]), y1 = Math.max(P[o + 1], P[o + 4], P[o + 7]);
     const z0 = Math.min(P[o + 2], P[o + 5], P[o + 8]), z1 = Math.max(P[o + 2], P[o + 5], P[o + 8]);
-    if (x1 < lx || x0 > hx || y1 < ly || y0 > hy || z1 < lz || z0 > hz) { copy(t); copy(t + 1); copy(t + 2); continue; }
+    if (x1 < lx || x0 > hx || y1 < ly || y0 > hy || z1 < lz || z0 > hz) continue;
     touched++;
+    const piece = {}; for (const k of names) piece[k] = [];
     let inside = [vert(t), vert(t + 1), vert(t + 2)];
     for (const [ax, val, side] of planes) {                    // split by the plane: the outside part is kept, the inside part goes on
       const keep = [], go = [], m = inside.length;
@@ -19677,13 +19782,21 @@ function vwCutBox(mesh, box, local = false) {
         (dp > 0 ? keep : go).push(p);
         if ((dp > 0) !== (dq > 0)) { const x = lerp(p, q, dp / (dp - dq)); keep.push(x); go.push(x); }
       }
-      for (let i = 1; i + 1 < keep.length; i++) for (const v of [keep[0], keep[i], keep[i + 1]]) v.forEach((a, k) => out[names[k]].push(...a));
+      for (let i = 1; i + 1 < keep.length; i++) for (const v of [keep[0], keep[i], keep[i + 1]]) v.forEach((a, k) => piece[names[k]].push(...a));
       inside = go; if (inside.length < 3) break;
     }
+    pieces.push([t, piece]);
   }
   if (!touched) { if (src !== g) src.dispose(); return 0; }
   const ng = new THREE.BufferGeometry();
-  for (const k of names) { const A = src.attributes[k]; ng.setAttribute(k, new THREE.BufferAttribute(new A.array.constructor(out[k]), A.itemSize, A.normalized)); }
+  for (const k of names) {
+    const A = src.attributes[k], s = A.itemSize, arr = A.array;
+    let len = (n - 3 * touched) * s; for (const [, pc] of pieces) len += pc[k].length;
+    const out = new arr.constructor(len); let w = 0, from = 0;
+    for (const [t, pc] of pieces) { if (t > from) { out.set(arr.subarray(from * s, t * s), w); w += (t - from) * s; } out.set(pc[k], w); w += pc[k].length; from = t + 3; }
+    if (n > from) { out.set(arr.subarray(from * s, n * s), w); w += (n - from) * s; }
+    ng.setAttribute(k, new THREE.BufferAttribute(out, s, A.normalized));
+  }
   if (src !== g) src.dispose(); g.dispose(); mesh.geometry = ng; ng.computeBoundingBox(); ng.computeBoundingSphere();
   return touched;
 }
@@ -21406,7 +21519,8 @@ function vwGuardBuild(L, model) {
   const under = []; model.root.traverse(o => { if (o.isMesh && !/glass$/.test(o.name)) under.push(o); });
   for (const nm of ['vw foyer', 'vw backstage', 'vw side doors']) { const o = scene.getObjectByName(nm); if (o) o.traverse(m => { if (m.isMesh) under.push(m); }); }
   const fr = new THREE.Raycaster(); fr.layers.enableAll(); fr.far = 1.6;
-  const floorAt = (x, z) => { fr.set(new THREE.Vector3(x, L.stallsY + 0.6, z), DOWN); const q = fr.intersectObjects(under, false).find(q => q.point.y <= L.stallsY + S.aisle); return q ? q.point.y : L.stallsY; };
+  under.fast = fastDown(under);                                 // (FAST DOWNWARD RAYS: the same hits, ~0.8 s sooner)
+  const floorAt = (x, z) => { fr.set(new THREE.Vector3(x, L.stallsY + 0.6, z), DOWN); const q = castDown(fr, under).find(q => q.point.y <= L.stallsY + S.aisle); return q ? q.point.y : L.stallsY; };
   const dm = S.off + S.thick / 2, dense = [];
   for (let i = 0; i + 1 < sp.length; i++) {
     const a = sp[i], b = sp[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(l / 0.25)), e = run[i];
@@ -26078,7 +26192,7 @@ function wclkList() {
 }
 WCLK.events.push(() => {                                             // THEATRE 2'S EVENING: today's performances (by the game's own date)
   if (!T2S.ok) return [];
-  const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), L = d ? d.len / 60 : 32, g = urcGame(), ms = urcReal() + (g - urcMin(urcReal())) * 60000, dow = new Date(ms).getDay(), perfs = t2Perfs(dow, ms), out = [];
+  const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), L = d ? d.len / 60 : T2_LEN_FALLBACK / 60, g = urcGame(), ms = urcReal() + (g - urcMin(urcReal())) * 60000, dow = new Date(ms).getDay(), perfs = t2Perfs(dow, ms), out = [];
   for (const C of perfs) {
     const grp = `Theatre 2 · ${THEATRE2.name}${perfs.length > 1 ? ' · ' + urcClock(C) : ''}`;
     out.push({ g: grp, name: 'House opens', m: C - T2_DAY.open }, { g: grp, name: 'Curtain up', m: C }, { g: grp, name: 'Show ends', m: C + L }, { g: grp, name: 'House lights out', m: C + L + T2_DAY.after });
@@ -26517,6 +26631,20 @@ function undWalkSeg(pts, t0, spd, task) {
    MIDTOWN.vanWezel.scenery: { api, state, check(), stats } */
 const UND_SCEN = { snap: 20.9, fall: 1.2, reCollide: 0.02, lead: 8, walk: 1.4, catch: 2.2, wing: { sr: [88.6, 2.557, 7.0], sl: [65.4, 2.557, 7.0] }, rail: [61.4, 2.557, 8.5] };
 const USC = { api: null, loading: false, err: null, state: null, ip: -1, lastCol: -1, mats: null, kS: -1, kH: -1, crew: [], ms: 0, built: false };
+// THE PRE-SIZED TEXTURES (2026-12-21, the second load pass): assets/understudy/textures-s/manifest.json (tools/presize-textures.py)
+// lists every map of assets/understudy/ the page shrinks at load, already at that size. The scenery takes it (opts.presized), and
+// a model's maps (the scenery's and THE SHOW DRESS's, both drawn down to 256) come through UPRE.mgr: a GLTFLoader with it asks
+// for the pre-sized file instead of the 1k original. Not listed (a new model, a new map): the original, shrunk at load as before.
+const UPRE = { man: null, done: false, mgr: new THREE.LoadingManager() };
+UPRE.mgr.setURLModifier(u => { const M = UPRE.man, i = M ? u.indexOf('assets/understudy/models/') : -1; if (i < 0) return u;
+  const e = M.models && M.models[u.slice(i + 18)]; return e && e.f ? u.slice(0, i + 18) + e.f : u; });
+function upreLoad() {
+  if (UPRE.p) return UPRE.p;
+  return (UPRE.p = fetch('assets/understudy/textures-s/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { UPRE.man = j && j.v === 1 ? j : null; UPRE.done = true;
+    // the set's own maps (every one is used: the tool lists only what the scenery asks for) asked for now, at low priority, so they
+    // come in while the houses are built instead of after (the scenery finds them in the HTTP cache)
+    if (UPRE.man) for (const e of [...Object.values(UPRE.man.tex || {}), ...Object.values(UPRE.man.pack || {})]) fetch('assets/understudy/' + e.f, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }));
+}
 function undScenLoad() {
   if (USC.loading || !PRODUCTION || !PRODUCTION.scenery) return;
   USC.loading = true;
@@ -26527,7 +26655,7 @@ function undScenLoad() {
 function undScenBuild() {
   const t0 = performance.now();
   try {
-    USC.api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(), renderer, realLights: 0, base: 'assets/understudy/' });
+    USC.api = window.UNDERSTUDY_SCENERY.build(THREE, { gltfLoader: new GLTFLoader(UPRE.mgr), renderer, realLights: 0, base: 'assets/understudy/', presized: UPRE.man });
   } catch (e) { USC.err = String(e.message || e); console.warn('scenery: build failed —', e); return; }
   const A = USC.api; A.group.position.set(77.0, VWS.deck, 0); A.group.name = 'understudy: scenery'; scene.add(A.group);
   { const dd = A.group.getObjectByName('dock-door'); if (dd) dd.userData.noCollide = true; }   // THE DOCK DOOR IN THE OVERTURE rolls it up and down: moving scenery is not a fixed surface
@@ -26612,7 +26740,7 @@ function undScenWant() {
 function undScenTick(dt) {
   if (!VW_NATIVE || !PRODUCTION.scenery) return false;
   if (!USC.loading) undScenLoad();
-  if (!USC.built) { if (USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) undScenBuild(); return false; }
+  if (!USC.built) { if (USC.loaded && window.UNDERSTUDY_SCENERY && vwBack && !USC.err) { if (UPRE.done) undScenBuild(); else upreLoad(); } return false; }   // (its pre-sized maps' list first: a few kB, asked for at the start)
   if (!USC.ui) undSetUI();
   { const M = USC.man, C = UND_CURTAIN;                             // the Set buttons' own motion, off the frame's dt
     if (M && M.play && M.rev) { M.ip = Math.max(0, M.ip - dt / M.play); if (M.ip <= 0) { USC.man = null; USC.manName = null; USC.dirty = false; if (USC.markSet) USC.markSet(); } }   // "Reset the stage": the changeover backwards, then the clock's again on a clean stage
@@ -28885,7 +29013,8 @@ async function usdModel(id) {
     if (!USDS.manifest) USDS.manifest = fetch('assets/understudy/models/manifest.json').then(r => r.json());
     const man = await USDS.manifest, ent = man.assets.find(a => a.id === id);
     const file = ent && ent.file ? 'assets/understudy/' + ent.file : (/\//.test(id) ? `assets/understudy/models/${id}.glb` : `assets/understudy/models/${id}/${id}.gltf`);
-    const gl = await new Promise((res, rej) => new GLTFLoader().load(file, res, undefined, rej));
+    if (!UPRE.done) await upreLoad();                        // (THE PRE-SIZED TEXTURES: its maps at 256 already)
+    const gl = await new Promise((res, rej) => new GLTFLoader(UPRE.mgr).load(file, res, undefined, rej));
     const [scale, opt = {}] = USD_MODELS[id] || [1], root = gl.scene; root.updateMatrixWorld(true);
     const parts = [], box = new THREE.Box3();
     root.traverse(o => {
@@ -33624,7 +33753,7 @@ const CHECK_ALL = [
   ['show', 'both', M => M.show.check()], ['lx', 'both', M => M.lx.check()], ['actors', 'both', M => M.actors.check()], ['walls', 'both', M => M.walls.check()],
   ['show.evenCheck', 'vw', M => M.show.evenCheck()], ['vanWezel', 'both', M => M.vanWezel.check()], ['vanWezel.production', 'vw', M => M.vanWezel.production.check()],
   ['vanWezel.day', 'vw', M => M.vanWezel.day.check()], ['vanWezel.scenery', 'vw', M => M.vanWezel.scenery.check()],
-  ['theatre2', 'both', M => M.theatre2.check()], ['theatre2.show', 'both', M => M.theatre2.show.check()], ['theatre2.audience', 'both', M => M.theatre2.audience.check()],
+  ['theatre2', 'both', M => M.theatre2.check()], ['theatre2.show', 'both', M => M.theatre2.show.check()], ['theatre2.audience', 'both', M => M.theatre2.audience.check()], ['theatre2.crew', 'both', M => M.theatre2.crew.check()],
   ['house1', 'midtown', M => M.house1.check()], ['house1.day', 'midtown', M => M.house1.day.check()], ['house1.audience', 'midtown', M => M.house1.audience.check()],
   ['building', 'both', M => M.building.check()], ['sound', 'both', M => M.sound.check()], ['houses', 'both', M => M.houses.check()], ['portal', 'both', M => M.portal.check()],
 ];
@@ -33772,6 +33901,9 @@ function opCheck(h, fn) {
   if (r && typeof r.then === 'function') return r.then(x => tag(x), e => { throw e; }).finally(() => { OPN.suspend--; });
   OPN.suspend--; return tag(r);
 }
+// the Theatre 2 show's length (s) where its file is not read yet: written by tools/pembertons-show.py from the file's own seconds
+// (2026-12-21, the longer evening: was a guessed 32 minutes; the show is 44 min 4 s)
+const T2_LEN_FALLBACK = 2643.9;   // <t2-len>
 const HOUSES = {
   vw: { name: 'Van Wezel', short: 'Van Wezel', get show() { return PRODUCTIONS.understudy.name; }, curtain: 19 * 60 + 30, matinee: 14 * 60, matineeDays: [0, 6], liveMatinee: true,   // (J3: the live day runs the matinee: THE WEEKEND MATINEE)
     calls: { crew: 180, cast: 90, open: DOORS_OPEN, places: 5 }, after: 36, ghost: 30 },
@@ -33825,7 +33957,7 @@ function hsLine(h) {
   }
   if (h === 't2') {
     if (!T2S.ok) return null;
-    const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), len = d ? d.len : 32 * 60;
+    const d = T2S.d || (T2S.d = t2Compile(T2S.raw)), len = d ? d.len : T2_LEN_FALLBACK;
     return { end: len, parts: [['show', 0, len]], at: P => { const it = d ? t2ItemAt(P) : null; return { part: 'show', item: it ? { id: it.id, title: it.title, sec: P - it.start, len: it.seconds } : null }; } };
   }
   return null;
@@ -33846,7 +33978,7 @@ function hsMs(t) {
 }
 // each performance's window that day, minutes of the day: [from (the first call, not before the last one's end), C, end, out (the house emptied)]
 function hsWindows(h, dow, ms) {
-  const H = HOUSES[h], L = hsLine(h), endM = L ? L.end / 60 : (h === 't2' ? 32 : 0), first = H.calls.crew ?? H.calls.open;
+  const H = HOUSES[h], L = hsLine(h), endM = L ? L.end / 60 : (h === 't2' ? T2_LEN_FALLBACK / 60 : 0), first = H.calls.crew ?? H.calls.open;
   let prev = -Infinity;
   return hsPerfs(h, dow, ms).map((C, k, all) => {
     const from = Math.max(C - first, prev), out = C + endM + H.after; prev = out;
@@ -36645,10 +36777,10 @@ const SOUND_API = {
    MIDTOWN.theatre2.show = { state, play(), pause(), stop(), seek(t), item(i), load(), back(), check(), stateAt(t), d, api };
    MIDTOWN.theatre2.day = { state, times, people (empty: the crews, cast and audience walking in are a later job), at(when) }. */
 const T2_DAY = { curtain: 19 * 60, matinee: 13 * 60, matineeDays: [0, 6], open: DOORS_OPEN, after: 15, jump: 0.25, stall: 90, people: [] };
-const T2_LOAD = { after: 2.0, probe: 60 };                   // s of frames after ready before a load may start; s between looks for missing recordings
+const T2_LOAD = { after: 2.0, probe: 60, dwell: 0.4 };       // s of frames after ready before a load may start; s between looks for missing recordings; s in Theatre 2 (no flight under way) before it loads
 // the set module's calls (assets/pembertons/scenery.js: its api, as built on branch heist on 2026-12-21) — the stand-in has the same
 const T2_CALLS = ['state', 'closing', 'dawn', 'train', 'trainOn', 'bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'elevatorBulb', 'toyChest', 'toy', 'toysAll', 'toyMotion', 'toysBow', 'parcels', 'snow', 'flashlight', 'clock', 'gladysRibbon'];
-const T2_STATES = ['open', 'closing', 'night', 'lamp', 'caught', 'alive', 'dawn', 'bows', 'blackout'];   // its looks: setState(name, k)
+const T2_STATES = ['open', 'closing', 'night', 'lamp', 'caught', 'alive', 'dawn', 'bows', 'blackout', 'owed', 'mouse', 'wrap'];   // its looks: setState(name, k)
 const T2_TOYS = ['dollshouse', 'train', 'star', 'robots', 'carousel', 'tree', 'shelves', 'chasers'], T2_MOTIONS = ['soldiers', 'jack', 'horse', 'carousel', 'dance'];
 const T2_NUM = new Set(['bearHead', 'officeDoor', 'safeDoor', 'throne', 'rug', 'floorSafe', 'elevator', 'floorDial', 'toysAll', 'toysBow', 'parcels', 'toyMotion', 'toyChest', 'clock', 'gladysRibbon']);
 Object.assign(T2S, { loaded: false, loading: null, api: null, real: false, why: '', P: 0, playing: true, paused: false, hold: false, holdC: 0, holdOff: 0,
@@ -36671,7 +36803,7 @@ function t2Compile(j) {
     const at = +c.at || 0, T = it.start + THREE.MathUtils.clamp(at >= 0 ? at : it.seconds + at, 0, it.seconds);
     const args = Array.isArray(c.args) ? c.args : [], call = String(c.call || '');
     const ch = call === 'state' || call === 'closing' || call === 'dawn' ? 'state' : call === 'toy' ? 'toy:' + args[0] : call === 'toyMotion' ? 'motion:' + args[0] : call;
-    cues.push({ n, T, item: it.id, at, call, args, ch, fade: Math.max(0, +c.fade || 0), rate: c.rate, note: c.note || '' });
+    cues.push({ n, T, item: it.id, at, call, args, ch, fade: Math.max(0, +c.fade || 0), xfade: ch === 'state' ? Math.max(0, +c.xfade || 0) : 0, rate: c.rate, note: c.note || '' });
   }
   cues.sort((a, b) => (a.bad ? -1 : a.T) - (b.bad ? -1 : b.T) || a.n - b.n);
   return { title: (j && j.title) || '', items, ids, len: t, cues: cues.filter(c => !c.bad), bad: cues.filter(c => c.bad), audioReady: !!(j && j.audioReady), channels: [...new Set(cues.filter(c => !c.bad).map(c => c.ch))] };
@@ -36691,12 +36823,19 @@ function t2StateAt(t, d = T2S.d) {
   let tr = { pos: 0, T: 0, r0: 0, r1: 0, fade: 0 };        // the train: its place in loops, integrated over its rate's ramps
   const trPos = (s, x) => { const u = x - s.T; if (u <= 0) return s.pos; if (u < s.fade) return s.pos + s.r0 * u + (s.r1 - s.r0) * u * u / (2 * s.fade); return s.pos + (s.r0 + s.r1) / 2 * s.fade + s.r1 * (u - s.fade); };
   const trRate = (s, x) => { const u = x - s.T; return u >= s.fade ? s.r1 : s.r0 + (s.r1 - s.r0) * Math.max(0, u) / s.fade; };
-  const now = (f, x) => {
+  const now0 = (f, x) => {
     if (!f.fade || x >= f.T + f.fade) return f.to;
     const u = THREE.MathUtils.clamp((x - f.T) / f.fade, 0, 1);
     if (typeof f.to === 'number' && typeof f.from === 'number') return f.from + (f.to - f.from) * u;
     if (f.to && typeof f.to.k === 'number' && f.from && f.from.name === f.to.name) return { name: f.to.name, k: f.from.k + (f.to.k - f.from.k) * u };
     return f.to;
+  };
+  // (2026-12-21) a look's cross-fade: a state cue with `xfade` (s) blends from the look it found to its own over that time —
+  // { name, k, from: { name, k }, u } while it runs (the set's lookBlend; the people's light lerped the same way)
+  const now = (f, x) => {
+    const v = now0(f, x);
+    if (!f.xf || !f.was || x >= f.T + f.xf) return v;
+    return Object.assign({}, v, { from: f.was, u: +THREE.MathUtils.clamp((x - f.T) / f.xf, 0, 1).toFixed(4) });
   };
   const rates = new Map();                                   // a toy motion with a rate (the dance): its phase runs with the show's second
   for (const c of d.cues) {
@@ -36707,7 +36846,8 @@ function t2StateAt(t, d = T2S.d) {
     let from = cur;
     if (c.ch === 'state' && to.name !== (cur && cur.name)) from = { name: to.name, k: 0 };   // (closing / dawn start from 0 when the state changes to them)
     if (from === undefined) from = to;
-    F.set(c.ch, { from, to, T: c.T, fade: c.fade });
+    const was = c.xfade && cur && cur.name && cur.name !== to.name ? { name: cur.name, k: cur.k } : null;
+    F.set(c.ch, { from, to, T: c.T, fade: c.fade, xf: was ? c.xfade : 0, was });
   }
   for (const [ch, f] of F) { const v = now(f, tt); S.set(ch, rates.has(ch) ? { phase: v > 0 ? +((tt * rates.get(ch)) % 1).toFixed(4) : 0, amp: v } : v); }
   S.set('train', { pos: trPos(tr, tt) + (t < 0 ? trRate(tr, 0) * t : 0), rate: trRate(tr, tt) });
@@ -36747,7 +36887,7 @@ function t2Apply(api, S, applied, force) {
       const was = applied.get('train');
       if (force || !was || !t2Same(was.pos % 1, v.pos % 1)) t2Call(api, 'train', [((v.pos % 1) + 1) % 1]);
       if (force || !was || (was.rate > 0) !== (v.rate > 0)) t2Call(api, 'trainOn', [v.rate > 0]);
-    } else if (ch === 'state') t2Call(api, 'state', [v.name, v.k]);
+    } else if (ch === 'state') { if (v.from && v.u < 1 && typeof api.lookBlend === 'function') api.lookBlend(v.from.name, v.from.k, v.name, v.k, v.u); else t2Call(api, 'state', [v.name, v.k]); }
     else if (ch.startsWith('toy:')) t2Call(api, 'toy', [ch.slice(4), v]);
     else if (ch.startsWith('motion:')) t2Call(api, 'toyMotion', v && typeof v === 'object' ? [ch.slice(7), v.phase, v.amp] : [ch.slice(7), v]);
     else if (ch === 'flashlight') t2Call(api, 'flashlight', [v.from, v.to, v.on]);
@@ -36777,7 +36917,7 @@ function t2Phase(ms, d = T2S.d) {
 }
 function t2Times(C, d = T2S.d) { if (C === null || C === undefined) return null; const L = d ? d.len / 60 : 32; return { houseOpen: urcClock(C - T2_DAY.open), curtain: urcClock(C), end: urcClock(C + L), houseLightsOut: urcClock(C + L + T2_DAY.after) }; }
 // the curtain a Play or a seek outside a show starts: the next performance today, else the day's last
-function t2RefCurtain(ms) { const gm = urcMin(ms), perfs = t2Perfs(new Date(ms).getDay()); return perfs.find(C => C + (T2S.d ? T2S.d.len / 60 : 32) > gm) ?? perfs[perfs.length - 1]; }
+function t2RefCurtain(ms) { const gm = urcMin(ms), perfs = t2Perfs(new Date(ms).getDay()); return perfs.find(C => C + (T2S.d ? T2S.d.len / 60 : T2_LEN_FALLBACK / 60) > gm) ?? perfs[perfs.length - 1]; }
 function t2SharedOff() { return typeof WCLK !== 'undefined' && WCLK.ready && !wclkSched() ? WCLK.off : 0; }   // (THE WORLD CLOCK)
 // each frame: the clock (cheap arithmetic, loaded or not), and — loaded — the stage and the sound
 function t2Tick(dt) {
@@ -36814,8 +36954,13 @@ function t2Tick(dt) {
   T2S.prevPhase = ph.phase; T2S.perf = ph; T2S.P = ph.phase === 'show' ? ph.P : ph.phase === 'house' ? ph.P : ph.phase === 'after' ? ph.P : NaN;
   // the lazy load: the first time the camera is in Theatre 2 (never during the page's own load)
   if (ready) T2S.since += dt;
-  if (!T2S.loaded && !T2S.loading && BLD.where === 't2' && T2S.since >= T2_LOAD.after) t2Load();
-  if (!T2S.loaded) { t2UI(); return false; }
+  // (the second load pass: ARRIVING, not passing through — the Van Wezel button's flight crosses Theatre 2's box for a few frames,
+  // and built The Heist's set and compiled its programs in the middle of the flight. Now the camera must be in Theatre 2 with no
+  // view's flight under way, for T2_LOAD.dwell s on end)
+  T2S.dwell = BLD.where === 't2' && !tween ? (T2S.dwell || 0) + dt : 0;
+  if (!T2S.loaded && !T2S.loading && BLD.where === 't2' && T2S.since >= T2_LOAD.after && T2S.dwell >= T2_LOAD.dwell) t2Load();
+  const crewMoved = ready && t2CrewTick(dt);                 // THEATRE 2'S DESK CREW (on the audience's clock, set or no set)
+  if (!T2S.loaded) { t2UI(); return crewMoved; }
   // loaded: shown only from inside the Midtown block (nothing of it drawn or ticked from the Van Wezel or the street)
   const p = camera.position, vis = p.x > BLD_BLOCK[0] && p.x < BLD_BLOCK[1] && p.z > BLD_BLOCK[2] && p.z < BLD_BLOCK[3];
   if (T2S.api.group && T2S.api.group.visible !== vis) { T2S.api.group.visible = vis; requestRender(); }
@@ -36832,10 +36977,10 @@ function t2Tick(dt) {
   t2Audio(ph, dt);
   t2Panel(BLD.where === 't2');
   t2UI();
-  return moved && vis;
+  return (moved && vis) || crewMoved;
 }
 // the second of the show the stage shows: the house open → the top (the train running before it); after and dark → the end
-function t2StageT(ph) { const L = T2S.d.len; return ph.phase === 'show' ? ph.P : ph.phase === 'house' ? Math.min(0, ph.P) : L + 60; }
+function t2StageT(ph) { const L = T2S.d.len; return ph.phase === 'show' ? ph.P : ph.phase === 'house' ? Math.min(0, ph.P) : ph.phase === 'dark' && opDark('t2', t2Ms()) ? -1 : L + 60; }   // (THE OPENING NIGHTS: a house not yet open rests at its top — nobody left on the stage from an evening it never played)
 function t2ItemAt(P) { const d = T2S.d; if (!d || !(P >= 0)) return null; for (const it of d.items) if (P < it.end) return it; return null; }
 // the house's own lights through the day: the ghost light out while the house is open, on when it is dark (only at a change of
 // phase: his own presses of the ghost light and the worklight stand until the next). Theatre 2 has no house-light rig of its own
@@ -36899,7 +37044,10 @@ const T2FX = { ctx: null, last: NaN, out: null, noise: null, fired: 0 };
 const T2_RT = 0.9, T2_SFX_GAIN = 0.55;                         // s: the room's reverberation; the effects' level
 // each effect trimmed so it sits with the spoken scenes (about −24 dB rms) and nothing startles: measured with show.levels()
 // (rendered offline): clunk −23.5, click −23, door −23, clock −26, ding −26.5, creak −28, truck −25 (near; far 1 −32), sneeze −30, keys −32, chuff −35 dB
-const T2_SFX_TRIM = { clunk: 0.6, keys: 6, sneeze: 3, creak: 2.5, chuff: 5, truck: 4 };
+const T2_SFX_TRIM = { clunk: 0.6, keys: 6, sneeze: 3, creak: 2.5, chuff: 5, truck: 4, steps: 3, blocks: 8, boing: 1, snore: 1.6 };   // (measured 2026-12-21: steps −24.6, blocks −29, boing −25.9, snore −27.5 dB)
+// (the longer evening, 2026-12-21: steps — Walter on the floor below, through the boards; blocks — a tower of wooden blocks coming down;
+// boing — the jack-in-the-box flying open; snore — Dez asleep inside the bear)
+const T2_SFX_NAMES = ['clunk', 'clock', 'door', 'keys', 'sneeze', 'creak', 'click', 'chuff', 'truck', 'ding', 'steps', 'blocks', 'boing', 'snore'];
 const T2SND = { g: null, els: new Map(), cur: null, tg: null, zone: null, master: 0, leak: 0, fxIn: null, noise: null };
 function t2SndLive() { return typeof SOP !== 'undefined' && VW_NATIVE && !SOP.plain && !SOP.failed && SOP.on && SOP.live && !!SOP.ctx && SOP.ctx.state === 'running'; }
 const t2SndDoor = re => (DOORS.list || []).filter(e => re.test(e.name));
@@ -36977,7 +37125,7 @@ async function t2SndLevels() {
     const B = await render(r.t), sp = sopSpectrum(B, 0.4, 1.55), lv = r.zone === 'lobby' || r.zone === 'backstage' ? r.leak : 1;
     out.room.push({ place: name, zone: r.zone, dB: +(sp.level - plain.level + 20 * Math.log10(Math.max(lv, 1e-6))).toFixed(1), rt: sopDecay(B, 1.6), centroid: sp.centroid });
   }
-  for (const k of ['clunk', 'clock', 'door', 'keys', 'sneeze', 'creak', 'click', 'chuff', 'truck', 'ding']) {
+  for (const k of T2_SFX_NAMES) {
     const sr = 48000, len = 5, oc = new OfflineAudioContext(2, sr * len, sr), nb = oc.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0); let q = 0x1234567; for (let i = 0; i < nd.length; i++) { q ^= q << 13; q ^= q >>> 17; q ^= q << 5; nd[i] = ((q >>> 0) / 4294967296) * 2 - 1; }
     const o = oc.createGain(); o.connect(oc.destination); t2SfxPlay({ sfx: k, n: 2, secs: 3 }, 1, { ctx: oc, out: o, noise: nb });
     const B = await oc.startRendering(); let e = 0, n = 0, pk = 0, first = -1; const x = B.getChannelData(0); for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); pk = Math.max(pk, v); if (v > 1e-3) { if (first < 0) first = i; e += x[i] * x[i]; n++; } }
@@ -37032,6 +37180,18 @@ function t2SfxPlay(s, vol, into) {                           // into: { ctx, out
     const tune = [[0, 72], [0.25, 76], [0.5, 79], [0.75, 76], [1.0, 81], [1.5, 79], [2.0, 77], [2.25, 74], [2.5, 76], [2.75, 72]], len = +s.secs || 3, rep = Math.max(1, Math.floor(len / 3.2));
     const lp = c.createBiquadFilter(); lp.type = 'bandpass'; lp.frequency.value = 1800; lp.Q.value = 0.9; lp.connect(g);
     for (let r = 0; r < rep; r++) for (const [w, m] of tune) { const f = 440 * Math.pow(2, (m - 69) / 12), when = t0 + r * 3.2 + w, fade = rep > 1 ? 1 - r / rep * 0.7 : 1; env(osc('square', f, when, 0.3), 0.005, 0.12 * fade, 0.25, when, lp); env(osc('sine', f * 2, when, 0.3), 0.005, 0.06 * fade, 0.2, when, lp); }
+  } else if (k === 'steps') {                                  // slow footsteps on the floor below, heard through the boards: a dull thud and a board's tick, a stride apart
+    const len = +s.secs || 3; for (let j = 0; j * 0.62 < len; j++) { const w = t0 + j * 0.62 + (j % 2) * 0.03, a = Math.min(1, (j + 1) / 2); env(noise(w, 0.12, 'lowpass', 180), 0.006, 0.55 * a, 0.14); env(osc('sine', 62, w, 0.18), 0.004, 0.3 * a, 0.15); if (j % 3 === 1) env(noise(w + 0.07, 0.05, 'bandpass', 700, 4), 0.003, 0.05, 0.06); }
+  } else if (k === 'blocks') {                                 // a tower of wooden blocks toppling: a slide, then a dozen hollow knocks bouncing out across the floor
+    env(noise(t0, 0.25, 'bandpass', 900, 1.2), 0.05, 0.12, 0.2);
+    for (let j = 0; j < 14; j++) { const w = t0 + 0.2 + Math.pow(j / 14, 0.8) * 1.4 + ((j * 13) % 5) * 0.01, a = 0.5 * (1 - j / 18), f = 420 + ((j * 97) % 380); env(osc('triangle', f, w, 0.08), 0.001, a, 0.07); env(noise(w, 0.03, 'bandpass', f * 2.2, 3), 0.001, a * 0.6, 0.03); }
+  } else if (k === 'boing') {                                  // the jack-in-the-box: the latch, a spring's boing (a falling, wobbling tone) and its music-box squeak
+    env(noise(t0, 0.02, 'highpass', 3000), 0.001, 0.4, 0.02);
+    const o = osc('sine', 520, t0 + 0.03, 0.7); o.frequency.exponentialRampToValueAtTime(180, t0 + 0.65); const v = c.createOscillator(); v.frequency.value = 14; const vg = c.createGain(); vg.gain.value = 40; v.connect(vg); vg.connect(o.frequency); v.start(t0); v.stop(t0 + 0.75); env(o, 0.005, 0.4, 0.6, t0 + 0.03);
+    env(osc('square', 1568, t0 + 0.08, 0.12), 0.004, 0.05, 0.1, t0 + 0.08);
+  } else if (k === 'snore') {                                  // a long snore inside the bear: a rasping breath in, a whistle out
+    const len = +s.secs || 2; const o = osc('sawtooth', 78, t0, len * 0.6); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; o.connect(lp); env(lp, len * 0.3, 0.3, len * 0.28);
+    env(noise(t0, len * 0.6, 'bandpass', 500, 1), len * 0.3, 0.25, len * 0.28); env(noise(t0 + len * 0.62, len * 0.35, 'bandpass', 1900, 3), 0.05, 0.12, len * 0.3);
   } else if (k === 'ding') {                                   // the elevator's bell: one bright ding
     for (const [f, a, d] of [[1318.5, 0.35, 1.3], [1318.5 * 2.4, 0.08, 0.6], [659.3, 0.1, 1.0]]) env(osc('sine', f, t0, d + 0.1), 0.003, a, d);
   }
@@ -37216,7 +37376,7 @@ function t2UI(force) {
   const now = performance.now(); if (!force && now - T2S.uiAt < 250) return; T2S.uiAt = now;
   const s = t2State(), ph = T2S.perf;
   const tm = ph && ph.C !== null ? t2Times(ph.C) : null;
-  el.querySelector('.st').textContent = !s.ok ? s.why : `${s.clock}  ${s.state === 'holding at places' ? 'At places: Play starts the show' : s.phase === 'house' ? `The house is open — curtain ${s.curtain}` : s.phase === 'after' ? 'After the show: the house lights are up' : s.phase === 'dark' ? `Dark${s.curtain ? ` — the house opens at ${tm.houseOpen} (curtain ${s.curtain})` : ' until tomorrow'}` : `${s.state === 'paused' ? 'Paused' : 'Playing'}: ${s.item ? `${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}`}${s.loaded ? '' : '\nLoading…'}`;
+  el.querySelector('.st').textContent = !s.ok ? s.why : `${s.clock}  ${s.state === 'holding at places' ? 'At places: Play starts the show' : s.phase === 'house' ? `The house is open — curtain ${s.curtain}` : s.phase === 'after' ? 'After the show: the house lights are up' : s.phase === 'dark' ? (opDark('t2', t2Ms()) ? `Dark — ${THEATRE2.name} ${opWords('t2', 'long')}. Play runs it for you (no audience)` : `Dark${s.curtain ? ` — the house opens at ${tm.houseOpen} (curtain ${s.curtain})` : ' until tomorrow'}`) : `${s.state === 'paused' ? 'Paused' : 'Playing'}: ${s.item ? `${s.item.title} ${showFmt(s.item.at)} / ${showFmt(s.item.of)}` : ''}`}${s.loaded ? '' : '\nLoading…'}`;
   el.querySelector('.bk').hidden = Math.abs(s.offMin - s.sharedOffMin) < 0.5 || s.state === 'holding at places';
   el.querySelector('.pa').disabled = s.state !== 'playing';
   const sc = el.querySelector('.sc'); if (!T2S.drag) sc.value = String(s.phase === 'show' ? Math.max(0, s.t) : s.phase === 'house' ? 0 : s.len);
@@ -37248,7 +37408,7 @@ function t2Check() {
       const nx = it.overlays[j + 1]; if (nx && nx.at < v.at + v.clip) fails.push(`${it.id} overlays ${j} and ${j + 1} overlap`);
       if (!v.gap || v.at < v.gap[0] || v.at + v.clip > v.gap[1]) fails.push(`${it.id} overlay ${j} (${v.at}…${(v.at + v.clip).toFixed(2)}) is not inside its gap in the song (${v.gap})`);   // (the gap: the bars the score leaves for it — a stop, a vamp the voice rests in)
     }
-    for (const s of it.sfx) if (!['clunk', 'clock', 'door', 'keys', 'sneeze', 'creak', 'click', 'chuff', 'truck', 'ding'].includes(s.sfx) || !(s.at >= 0 && s.at < it.seconds)) fails.push(`${it.id}: sound effect ${s.sfx} at ${s.at}`);
+    for (const s of it.sfx) if (!T2_SFX_NAMES.includes(s.sfx) || !(s.at >= 0 && s.at < it.seconds)) fails.push(`${it.id}: sound effect ${s.sfx} at ${s.at}`);
     if (k && Math.abs(it.start - d.items[k - 1].end) > 1e-9) fails.push(`${it.id} does not start where ${d.items[k - 1].id} ends`);
   }
   if (Number.isFinite(+raw.seconds) && Math.abs(+raw.seconds - d.len) > 0.05) fails.push(`seconds ${raw.seconds} ≠ the items' ${d.len.toFixed(1)}`);
@@ -37395,7 +37555,9 @@ const T2P_TUNE = { walk: 1.1, ease: 0.45, turn: 0.6, fade: 0.45, radius: 0.2, ce
 // also carries the follow spots: THEATRE 2'S COMPANY's t2pFollow).
 const T2P_LIGHT = {
   open: [0.10, 0.10, 0.06, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], closing: [0.45, 0.22, 0.25, [0.78, 0.86, 1.15], [0.85, 0.9, 1.05]],
-  night: [0.8, 0.28, 0.42, [0.74, 0.84, 1.18], [0.82, 0.88, 1.08]], lamp: [0.85, 0.3, 0.42, [0.72, 0.82, 1.15], [0.9, 0.88, 1.0]],
+  night: [0.8, 0.28, 0.42, [0.74, 0.84, 1.18], [0.82, 0.88, 1.08]], lamp: [0.95, 0.42, 0.42, [0.72, 0.82, 1.15], [0.95, 0.9, 0.98]],
+  // (the longer evening, 2026-12-21: its three looks — Marge's window amber, the mouse's cold white, the counter lamp at five)
+  owed: [0.75, 0.36, 0.4, [1.12, 0.86, 0.66], [0.95, 0.86, 1.05]], mouse: [0.85, 0.36, 0.5, [0.86, 0.94, 1.15], [0.9, 0.95, 1.08]], wrap: [0.75, 0.38, 0.3, [1.15, 0.9, 0.7], [1.0, 0.92, 0.85]],
   caught: [0.7, 0.3, 0.4, [0.74, 0.84, 1.18], [0.86, 0.9, 1.06]], alive: [0.55, 0.3, 0.35, [1.0, 0.8, 1.05], [0.95, 0.9, 1.05]],
   dawn: [0.8, 0.3, 0.3, [0.85, 0.85, 1.1], [0.9, 0.9, 1.0]], bows: [0.15, 0.14, 0.08, [1.0, 0.93, 0.82], [1.0, 0.95, 0.88]], blackout: [0, 0, 0, [1, 1, 1], [1, 1, 1]] };
 const T2P_FILL = { value: 0.1 }, T2P_RIM = { value: 0.2 }, T2P_RIMC = { value: new THREE.Color(0.55, 0.68, 1.0) }, T2P_FILLC = { value: new THREE.Color(1, 1, 1) };
@@ -37403,7 +37565,8 @@ const T2P_KEY = { value: new THREE.Color(0, 0, 0) }, T2P_KEYD = { value: new THR
 // the songs' specials on the singers (the script's "warm amber for Walter", the lamp's warmth for Opal, Inside Job's pink and
 // blue, the dawn's gold): the fill's colour and a lift by item; a scene in between takes the plain fill
 const T2P_SPECIAL = { 'hp-01': [[0.85, 0.92, 1.1], 1.25], 'hp-02': [[0.9, 0.95, 1.1], 1.2], 'hp-03': [[1.25, 0.95, 0.62], 1.55], 'hp-04': [[1.2, 0.95, 0.7], 1.35],
-  'hp-05': [[1.15, 0.85, 1.05], 1.3], 'hp-06': [[1.15, 1.0, 0.8], 1.15], 'hp-07': [[1.1, 1.0, 0.9], 1.2], 'hp-s4a': [[1.15, 0.95, 0.75], 1.1] };
+  'hp-05': [[1.15, 0.85, 1.05], 1.3], 'hp-06': [[1.15, 1.0, 0.8], 1.15], 'hp-07': [[1.1, 1.0, 0.9], 1.2], 'hp-s4a': [[1.15, 0.95, 0.75], 1.2],
+  'hp-08': [[1.2, 0.95, 0.8], 1.35], 'hp-09': [[0.92, 1.0, 1.15], 1.3], 'hp-10': [[1.22, 1.0, 0.78], 1.4], 'hp-11': [[1.18, 0.98, 0.85], 1.3] };
 // THE SHARED PEOPLE'S ASSETS (2026-12-21, found on ?production=none / hamilton): the jointed body (RIG, its GLB) and the recorded
 // clips (LIFE.C, assets/understudy/anim/clips.json) are fetched by THE AUTOMATIC ACTORS and THE PEOPLE, LIFELIKE only under The
 // Understudy (LIFE.on is VW_NATIVE; on 'none' no actors load at all). Theatre 2 fetches what is missing itself, as part of its own
@@ -37812,7 +37975,9 @@ function t2pTalking(id, T) {
 }
 const T2P_MOOD = { 'hp-s1a': [0.2, 0.2, 0, 0.1], 'hp-01': [0.45, 0.3, 0, 0], 'hp-s1b': [-0.2, 0.6, 0, 0.6], 'hp-s2a': [0, 0.3, 0.3, 0.3], 'hp-02': [0, 0.6, 0, 0.8], 'hp-s2b': [0, 0.6, 0, 0.7],
   'hp-s3a': [0.15, 0.1, 0, 0.2], 'hp-03': [0.3, 0.3, 0, 0.3], 'hp-s3b': [0, 0.5, 0, 0.5], 'hp-s4a': [0, 0.4, 0, 0.5], 'hp-04': [0.2, 0.4, 0, 0.3], 'hp-s4b': [-0.2, 0.6, 0.2, 0.4],
-  'hp-s5a': [0.1, 0.4, 0, 0.3], 'hp-05': [0.85, 0.5, 0, 0], 'hp-s5b': [0.4, 0.4, 0, 0], 'hp-s6a': [0.5, 0.2, 0, 0], 'hp-06': [0.85, 0.4, 0, 0], 'hp-s7': [0.5, 0.2, 0, 0], 'hp-07': [1, 0.5, 0, 0] };
+  'hp-s5a': [0.1, 0.4, 0, 0.3], 'hp-05': [0.85, 0.5, 0, 0], 'hp-s5b': [0.4, 0.4, 0, 0], 'hp-s6a': [0.5, 0.2, 0, 0], 'hp-06': [0.85, 0.4, 0, 0], 'hp-s7': [0.5, 0.2, 0, 0], 'hp-07': [1, 0.5, 0, 0],
+  'hp-s2c': [0.1, 0.3, 0, 0.2], 'hp-08': [0.3, 0.45, 0, 0.1], 'hp-s3c': [0, 0.5, 0, 0.5], 'hp-09': [0.4, 0.6, 0, 0.7], 'hp-s3d': [0.1, 0.4, 0, 0.3],
+  'hp-s5c': [0.4, 0.2, 0, 0], 'hp-10': [0.35, 0.35, 0, 0], 'hp-s5d': [0.45, 0.2, 0, 0], 'hp-11': [0.2, 0.4, 0, 0], 'hp-s6b': [0.5, 0.2, 0, 0] };
 // ---- THE PROPS: built here (turned, bevelled and painted in code; no files), in a hand or placed, by their beats
 function t2pPropMat(hex, o = {}) { const k = hex + JSON.stringify(o); let m = T2P.pmats && T2P.pmats.get(k); if (m) return m; if (!T2P.pmats) T2P.pmats = new Map(); m = new THREE.MeshStandardMaterial(Object.assign({ color: hex, roughness: 0.6, metalness: 0 }, o)); m.name = 'theatre 2: prop'; if (T2S.api && T2S.api.patchMaterial) T2S.api.patchMaterial(m); T2P.pmats.set(k, m); return m; }
 function t2pCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -37874,6 +38039,19 @@ function t2pPropBuild(kind) {
     case 'cap': { const c = M('#3c4148', { roughness: 0.7 }); add(new THREE.CylinderGeometry(0.11, 0.1, 0.07, 22), c, 0, 0.035, 0); add(new THREE.CylinderGeometry(0.1, 0.1, 0.01, 22, 1, false, -Math.PI / 2, Math.PI), M('#111'), 0, 0.005, 0.05); add(new THREE.BoxGeometry(0.03, 0.025, 0.004), brass, 0, 0.04, 0.105); break; }
     case 'drum': add(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 20), M('#b3242f'), 0, 0.06, 0); for (const y of [0.005, 0.115]) add(new THREE.TorusGeometry(0.11, 0.008, 6, 22), M('#e6d29a'), 0, y, 0, Math.PI / 2); break;
     case 'notebook': add(RB(0.08, 0.12, 0.012, 0.002), M('#20263a')); add(new THREE.BoxGeometry(0.074, 0.114, 0.01), M('#f4efe2'), 0.002, 0, 0); break;
+    // (the longer evening, 2026-12-21) Walter's 1951 thermos: a turned body (a lathe: waist, shoulder, a ribbed band), a chrome cup for
+    // a lid, a tartan-green enamel with a cream stripe; and Mr. Pemberton's desk diary: padded red leather, gilt corners, a ribbon
+    case 'thermos': { const body = M('#2c5a3c', { roughness: 0.35, metalness: 0.25 }), cream = M('#efe3c2', { roughness: 0.5 });
+      const prof = [[0, 0], [0.036, 0], [0.04, 0.008], [0.04, 0.17], [0.036, 0.19], [0.026, 0.205], [0.024, 0.215], [0, 0.215]].map(v => new THREE.Vector2(v[0], v[1]));
+      add(new THREE.LatheGeometry(prof, 24), body, 0, -0.1, 0);
+      add(new THREE.CylinderGeometry(0.0405, 0.0405, 0.03, 24), cream, 0, -0.03, 0);
+      for (const y of [-0.085, 0.06]) add(new THREE.TorusGeometry(0.0402, 0.0022, 6, 24), chrome, 0, y, 0, Math.PI / 2);
+      add(new THREE.CylinderGeometry(0.031, 0.027, 0.05, 22), chrome, 0, 0.14, 0); add(new THREE.TorusGeometry(0.031, 0.0025, 6, 22), chrome, 0, 0.165, 0, Math.PI / 2); break; }
+    case 'diary': { const lea = M('#6e1418', { roughness: 0.55 }), gilt = M('#d8b452', { metalness: 0.85, roughness: 0.3 });
+      add(RB(0.15, 0.21, 0.008, 0.004), lea, 0, 0, 0.013); add(RB(0.15, 0.21, 0.008, 0.004), lea, 0, 0, -0.013); add(new THREE.BoxGeometry(0.142, 0.2, 0.019), M('#f1e9d4'), 0.004, 0, 0);
+      add(new THREE.CylinderGeometry(0.008, 0.008, 0.21, 12), lea, -0.075, 0, 0);
+      for (const [x, y] of [[0.06, 0.09], [0.06, -0.09]]) for (const z of [0.018, -0.018]) add(new THREE.BoxGeometry(0.03, 0.03, 0.002), gilt, x, y, z, 0, 0, Math.PI / 4);
+      add(new THREE.PlaneGeometry(0.008, 0.09), M('#1f3f8a', { side: THREE.DoubleSide }), 0.02, -0.14, 0.002); break; }
     default: add(new THREE.BoxGeometry(0.1, 0.1, 0.1), M('#999'));
   }
   g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
@@ -37883,7 +38061,7 @@ function t2pPropBuild(kind) {
 const T2P_GRIP = { flashlight: [0, -0.085, 0.02, 0, 0, 0], keys: [0, -0.1, 0.03, 0, 0, 0], lunchpail: [0, -0.3, 0, 0, Math.PI / 2, 0], sandwich: [0, -0.09, 0.04, 0, 0, 0], book: [0, -0.12, 0.03, 0, 0, 0],
   stethoscope: [0, -0.08, 0.04, 0, 0, 0], planroll: [0, -0.08, 0.02, 0, Math.PI / 2, 0], ribbon: [0, -0.08, 0.02, 0, 0, 0], paper: [0, -0.06, 0.02, 0, 0, 0], fruitcake: [0, -0.11, 0.05, 0, 0, 0],
   cakewrapped: [0, -0.1, 0.05, 0, 0, 0], card: [0, -0.09, 0.04, -0.6, 0, 0], tag: [0, -0.09, 0.04, -0.6, 0, 0], envelopes: [0, -0.08, 0.05, Math.PI / 2, 0, 0], money: [0, -0.08, 0.05, Math.PI / 2, 0, 0],
-  ledger: [0, -0.15, 0.06, 0, 0, 0], parcel: [0, -0.09, 0.12, 0, 0, 0], cap: [0, -0.07, 0.06, -1.2, 0, 0], drum: [0, -0.1, 0.08, 0, 0, 0], notebook: [0, -0.08, 0.04, 0, 0, 0] };
+  ledger: [0, -0.15, 0.06, 0, 0, 0], parcel: [0, -0.09, 0.12, 0, 0, 0], cap: [0, -0.07, 0.06, -1.2, 0, 0], drum: [0, -0.1, 0.08, 0, 0, 0], notebook: [0, -0.08, 0.04, 0, 0, 0], thermos: [0, -0.06, 0.05, 0, 0, 0], diary: [0, -0.12, 0.04, 0, 0, 0] };
 const T2P_BELT = { keys: [-0.19, -0.04, 0.04, 0, Math.PI / 2, 0], flashlight: [0.2, -0.06, 0.02, Math.PI / 2, 0, 0] };
 function t2pPropAt(pr, T) {   // → { hold: [id, side] | null, at: {x,y,z,yaw} | null, k (grown), off }
   const i = t2pLast(pr.ev, T); if (i < 0) return { off: true };
@@ -37925,6 +38103,10 @@ function t2pDress(P, T) {
 // ---- THE PEOPLE'S LIGHT at T (pure): [key, fill, rim, key colour, fill colour] by the look, its k, and the song's special
 const t2pLerpL = (a, b, u) => a.map((v, i) => Array.isArray(v) ? v.map((x, j) => x + (b[i][j] - x) * u) : v + (b[i] - v) * u);
 function t2pLightAt(st, item, T) {
+  if (st && st.from && st.u < 1) {                                // a look's cross-fade: the two looks' light, lerped (the song's special on top, once)
+    const a = t2pLightAt(st.from, null, T), b = t2pLightAt({ name: st.name, k: st.k }, null, T);
+    return t2pSpecial(t2pLerpL(a, b, actSmooth(st.u)), item, T);
+  }
   const n = st && st.name, k = st && typeof st.k === 'number' ? st.k : 0, Lt = T2P_LIGHT;
   let L = Lt[n] || Lt.night;
   if (n === 'closing') L = t2pLerpL(Lt.open, Lt.night, actSmooth(k));
@@ -37934,13 +38116,16 @@ function t2pLightAt(st, item, T) {
     const kc = [0.74, 0.84, 1.18].map((v, j) => v + ([1.12, 0.82, 0.86][j] - v) * a).map((v, j) => v + ([1.2, 0.98, 0.7][j] - v) * b);
     L = [Lt.dawn[0] + 0.25 * b, Lt.dawn[1] + 0.06 * b, Lt.dawn[2] * (1 - 0.6 * b), kc, [0.9 + 0.12 * b, 0.9 + 0.05 * b, 1.0 - 0.1 * b]];
   }
+  return t2pSpecial(L, item, T);
+}
+function t2pSpecial(L, item, T) {
   const sp = item && T2P_SPECIAL[item.id];
   if (sp) { const e = Math.min(actSmooth((T - item.start) / 3), actSmooth((item.end - T) / 3)); L = L.slice(); L[1] *= 1 + (sp[1] - 1) * e; L[4] = L[4].map((v, j) => v * (1 + (sp[0][j] - 1) * e)); }
   return L;
 }
 // THE FOLLOW SPOTS (pure in T): one of the set's five (api.follow) on each person while she speaks or sings, eased up over 0.4 s
 // before her line and down over 0.8 s after it, at the look's level, in the song's special colour
-const T2P_FOLLOW = { open: 0.35, closing: 0.8, night: 1.1, lamp: 1.3, caught: 0.6, alive: 0.7, dawn: 0.9, bows: 0.4, blackout: 0 };   // (faces turned white at 1.8: the front row's pictures)
+const T2P_FOLLOW = { open: 0.35, closing: 0.8, night: 1.1, lamp: 1.35, caught: 0.6, alive: 0.7, dawn: 0.9, bows: 0.4, blackout: 0, owed: 1.0, mouse: 0.95, wrap: 0.9 };   // (faces turned white at 1.8: the front row's pictures)
 function t2pActive(id, T) {
   let w = 0; const on = (a, b, up, down) => actSmooth((T - a + up) / up) * (1 - actSmooth((T - b) / down));
   for (let i = Math.max(0, t2pLast(T2P.lines, T + 0.5) - 6); i < T2P.lines.length && T2P.lines[i].T <= T + 0.5; i++) { const Ln = T2P.lines[i]; if (Ln.who.includes(id) || Ln.who.includes('all')) w = Math.max(w, on(Ln.T, Ln.T1, 0.4, 0.8)); }
@@ -37949,8 +38134,8 @@ function t2pActive(id, T) {
 }
 function t2pFollow(T, st, item, all, api) {
   if (typeof api.follow !== 'function') return;
-  const n = st && st.name, k = st && typeof st.k === 'number' ? st.k : 0;
-  const lvl = n === 'closing' ? 0.5 + 0.7 * k : n === 'bows' ? T2P_FOLLOW.bows * (1 - k) : T2P_FOLLOW[n] ?? 1;
+  const lvlOf = s => { const n = s && s.name, k = s && typeof s.k === 'number' ? s.k : 0; return n === 'closing' ? 0.5 + 0.7 * k : n === 'bows' ? T2P_FOLLOW.bows * (1 - k) : T2P_FOLLOW[n] ?? 1; };
+  const lvl = st && st.from && st.u < 1 ? lvlOf(st.from) + (lvlOf(st) - lvlOf(st.from)) * actSmooth(st.u) : lvlOf(st);
   const sp = item && T2P_SPECIAL[item.id], c = sp ? sp[0] : [1.05, 0.98, 0.9], col = new THREE.Color(Math.min(1, c[0] / 1.25), Math.min(1, c[1] / 1.25), Math.min(1, c[2] / 1.25));
   const cache = T2P.follow || (T2P.follow = []);
   T2P.people.forEach((P, i) => {
@@ -38192,10 +38377,95 @@ if (THEATRE2 && THEATRE2.show) T2_FILE.then(() => {
 // THE THEATRE 2 SWITCH's handle: MIDTOWN.theatre2 — .production (the table, or null), .productions, check(). With no production
 // the check proves the stage bare: no set or rig group in the scene, no button or panel of theirs, MIDTOWN.jt absent, and none of
 // any Theatre 2 production's files fetched. With one it is the set's check and the rig's, together.
+/* ---------------------------------------------------------------- THEATRE 2'S DESK CREW
+   (2026-12-21, Jack, of a picture of Theatre 2's house open: "why wasn't anyone at the tech desk") Theatre 2's production desk in
+   the stalls (buildDeskPosition at HOUSE2.dx: the same two chairs, console and laptop as house 1's) is crewed for its show: the
+   stage manager, who calls the show and runs the lights from the console, and the sound operator at the laptop. Made as house 1's
+   desk operators are (THE BOOTH'S OPERATORS: opsBody — the jointed body with a headset — seated through the chair by opsSit, the
+   palms put on the desk by opsArmTo; posed by opsDeskPose). Their posts are the desk's own fixed geometry (its chairs, its platform
+   top; TRAPS: never a posed body). WHEN: exactly when Theatre 2's audience is about — MDA.houses.t2.avail() and its perfAt(now)
+   (from MDA_SPEC.pre minutes before the curtain to the house lights out after the show), on whatever page Theatre 2's
+   production plays; built the first time that audience is wanted (the same lazy rule). Drawn only with the camera in Theatre 2 (or
+   its lobby, near) and the desk in view. THEIR BUSINESS, a pure function of the show's second: the stage manager reaches to the GO
+   on each of the show's light changes (a `state` cue), the sound operator taps the laptop at each recording's start; a slow look
+   about and a breath between. MIDTOWN.theatre2.crew = { state, check() }. */
+const T2C = { built: false, tried: false, ops: [], group: null, vis: false, why: null, clock: 0, sph: new THREE.Sphere(), reachT: 0.9 };
+function t2CrewBuild() {
+  if (T2C.built || T2C.tried) return T2C.built;
+  const A = typeof MDA !== 'undefined' && MDA.houses && MDA.houses.t2;
+  if (!RIG.parts || !A || !A.avail() || !A.wanted()) return false;
+  const desk = scene.children.find(o => o.name === 'lighting desk' && o.userData.house === 2);
+  if (!desk || !Number.isFinite(desk.userData.platformTop)) return false;
+  T2C.tried = true;
+  try {
+    const D = deskAt(HOUSE2.dx), Y0 = desk.userData.platformTop, cx = (D.x0 + D.x1) / 2, tb = D.table, tz = D.z0 - tb.front - tb.d / 2, T = Y0 + tb.h;
+    const k = D.console, kz = tz - tb.d / 2 + 0.03 + k.d / 2, surf = zl => T + k.h + zl * k.rise / k.d, chz = tz - tb.d / 2 - 0.36;
+    const lp = D.laptop, ax = cx + k.w / 2 + 0.07 + lp.w / 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    if (!OPS_S.hsMat) OPS_S.hsMat = opsMat(0x202024);
+    const hs = opsHeadsetGeo(), group = new THREE.Group(); group.name = "theatre 2: the desk crew"; group.userData.rig = true; group.userData.house = 2;
+    const sm = opsBody('Theatre 2 stage manager (lights)', opsMat(0x5a5068), 't2-desk-sm', hs), snd = opsBody('Theatre 2 sound operator', opsMat(0x4e6258), 't2-desk-snd', hs);
+    Object.assign(sm, { role: 'lights', x: D.chairs[0], z: chz + 0.04, y: Y0, seat: 0.50,
+      rest: { L: V(cx - 0.30, surf(-0.17) + 0.03, kz - 0.17), R: V(cx - 0.56, surf(-0.17) + 0.03, kz - 0.17) },
+      go: { L: V(cx + 0.16, surf(-0.20) + 0.03, kz - 0.20) } });
+    Object.assign(snd, { role: 'sound', x: D.chairs[1], z: chz + 0.04, y: Y0, seat: 0.50,
+      rest: { L: V(ax + 0.06, T + 0.035, kz - 0.05), R: V(ax - 0.10, T + 0.035, kz - 0.06) },
+      go: { L: V(ax + 0.01, T + 0.03, kz - 0.085) } });
+    group.add(sm.g, snd.g); scene.add(group); group.visible = false;
+    T2C.ops = [sm, snd]; T2C.group = group; T2C.sph.set(V(cx, Y0 + 0.8, chz + 0.3), 1.6); T2C.built = true;
+    console.info(`theatre 2 desk crew: the stage manager (lights) in the chair at x ${D.chairs[0]}, the sound operator at x ${D.chairs[1]}, z ${(chz + 0.04).toFixed(2)}, the platform at y ${Y0.toFixed(3)}`);
+  } catch (e) { T2C.why = 'not built: ' + (e.message || e); console.warn('theatre 2 desk crew:', T2C.why); }
+  return T2C.built;
+}
+// on duty: the same window as Theatre 2's audience (THEATRE 2'S AUDIENCE: perfAt — the house open to the house lights out)
+function t2CrewOn(ms = t2Ms()) { const A = typeof MDA !== 'undefined' && MDA.houses && MDA.houses.t2; return !!(A && A.avail() && A.perfAt(ms)); }
+// a reach (0 … 1 … 0 over reachT) after the last of the times ≤ T
+function t2CrewReach(times, T) { let r = 0; for (const t of times) { const u = T - t; if (u >= 0 && u < T2C.reachT) r = Math.max(r, Math.sin(Math.PI * u / T2C.reachT)); } return r; }
+function t2CrewTick(dt) {
+  T2C.clock += dt;
+  if (!T2C.built && !t2CrewBuild()) return false;
+  const p = camera.position, near = (BLD.where === 't2' || (BLD.where === 'lobby' && p.distanceTo(T2C.sph.center) < 30));
+  camera.updateMatrixWorld(); opsFr.setFromProjectionMatrix(opsM4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const on = t2CrewOn(), v = on && near && opsFr.intersectsSphere(T2C.sph);
+  if (v !== T2C.vis) { T2C.vis = v; T2C.group.visible = v; requestRender(); }
+  if (!v) return false;
+  const ph = T2S.perf, d = T2S.d, T = ph && ph.phase === 'show' && d ? ph.P : null;
+  const idleT = T !== null ? T : T2C.clock;
+  let rL = 0, rS = 0;
+  if (T !== null) {
+    const lx = d.cues.filter(c => c.ch === 'state' && c.T > T - 2 && c.T <= T).map(c => c.T);
+    const sn = d.items.filter(it => it.start > T - 2 && it.start <= T).map(it => it.start);
+    rL = t2CrewReach(lx, T); rS = t2CrewReach(sn, T);
+  }
+  for (const op of T2C.ops) opsDeskPose(op, idleT + (op.role === 'sound' ? 3.7 : 0), op.role === 'lights' ? rL : rS);
+  return true;
+}
+const T2_CREW_API = {
+  get state() { return { built: T2C.built, onDuty: t2CrewOn(), drawn: T2C.vis, why: T2C.why, ops: T2C.ops.map(op => ({ name: op.g.name, role: op.role, at: [op.x, op.y, op.z].map(n => +n.toFixed(3)) })) }; },
+  // the posts: each operator's chair (fixed), not an audience seat (every seat the audience can be sold ≥ 0.45 m off), on duty with the house
+  // (THE OPENING NIGHTS: with the dates off — a dark Theatre 2 says so: opCheck)
+  check() { return opCheck('t2', () => T2_CREW_API.checkIn()); },
+  checkIn() {
+    const fails = [];
+    if (!T2C.built) return { pass: null, summary: 'theatre 2 desk crew: not built yet (enter Theatre 2 or its lobby)' };
+    const A = MDA.houses.t2, seats = (A && A.seats) || [];
+    for (const op of T2C.ops) {
+      const at = new THREE.Vector3(op.x, op.y, op.z);
+      if (!(Math.abs(op.x - HOUSE2.dx) < 2)) fails.push(`${op.g.name} not at Theatre 2's desk (x ${op.x})`);
+      let near = Infinity; for (const s of seats) if (Number.isFinite(s.wx) && s.side >= 0 && s.way) near = Math.min(near, Math.hypot(s.wx - at.x, s.wz - at.z));   // (a seat with no way in is never sold: the desk's own rows)
+      if (near < 0.45) fails.push(`${op.g.name} within ${near.toFixed(2)} m of an audience seat`);
+      op.nearSeat = near;
+    }
+    const W = (h, m) => { const d = new Date(t2Ms()); d.setHours(h, m, 0, 0); return t2CrewOn(d.getTime()); };
+    const times = { '18:20': W(18, 20), '18:40': W(18, 40), '19:30': W(19, 30), '20:15': W(20, 15), '21:30': W(21, 30), '03:00': W(3, 0) };
+    if (!times['18:40'] || !times['19:30'] || times['03:00']) fails.push('on duty at the wrong times: ' + JSON.stringify(times));
+    return { pass: !fails.length, fails, times, seatsKnown: seats.length, nearest: T2C.ops.map(op => +(op.nearSeat ?? NaN).toFixed(2)), summary: `theatre 2 desk crew: ${fails.length ? 'FAIL' : 'PASS'} — ${T2C.ops.length} at the desk (nearest sellable seat ${T2C.ops.map(op => (op.nearSeat ?? NaN).toFixed(2)).join(' / ')} m); on duty ${Object.entries(times).filter(e => e[1]).map(e => e[0]).join(', ')}${fails.length ? ' · ' + fails.join('; ') : ''}` };
+  },
+};
 const THEATRE2_API = {
   get production() { return THEATRE2; }, productions: THEATRE2_PRODUCTIONS, key: THEATRE2 ? THEATRE2.key : null,
   show: T2_SHOW_API, day: T2_DAY_API,                        // THEATRE 2'S EVENING (a production with a show file; idle without one)
   people: T2_PEOPLE_API,                                     // THEATRE 2'S COMPANY (the five of The Heist; built when Theatre 2 loads)
+  crew: T2_CREW_API,                                         // THEATRE 2'S DESK CREW (the stage manager and the sound operator at the stalls desk)
   check() {
     const M = window.MIDTOWN, fails = [];
     if (THEATRE2 && THEATRE2.show) {                         // THEATRE 2'S EVENING: its show's check, and nothing of Johnny Tremain's about
@@ -38235,7 +38505,7 @@ const THEATRE2_API = {
    t2Ms, t2Perfs — 19:00, and 13:00 on Saturday and Sunday; its house open 30 minutes before; the house lights up 15 minutes
    after), by THE MIDTOWN AUDIENCES' engine: the same seats as house 1's moved HOUSE2.dx (the same scan, each re-measured on
    Theatre 2's copy), its own grid and ways, its own street doors (under its marquee, x 20) and the lobby's east half to wait in,
-   by the bar. No interval (a 28-minute show); clapping at each song's end, on their feet for the last song's end, and home after
+   by the bar. No interval (a 44-minute show since the longer evening, 2026-12-21: its length is the show file's); clapping at each song's end, on their feet for the last song's end, and home after
    it. THE LAZY RULE (Theatre 2's own): nothing of it is built or run until the camera first stands in Theatre 2 or the lobby (its
    way in) — then it lands as full as its clock says. On every page Theatre 2's production plays (the Understudy's too).
    MIDTOWN.theatre2.audience = { state, at(when), build(), practice(on), clear(), check(), sound, seats }. */
@@ -38249,7 +38519,7 @@ mdaHouse({
   wanted: () => T2_AUD.seen || (T2_AUD.seen = BLD.where === 't2' || BLD.where === 'lobby'),
   now: () => t2Ms(), lobbySide: () => camera.position.x >= HOUSE2.dx / 2,
   perfAt(ms) {
-    const d = t2AudD(), len = d ? d.len / 60 : 32, gm = urcMin(ms), dow = new Date(ms).getDay(), perfs = t2Perfs(dow, ms);
+    const d = t2AudD(), len = (d ? d.len : T2_LEN_FALLBACK) / 60, gm = urcMin(ms), dow = new Date(ms).getDay(), perfs = t2Perfs(dow, ms);
     for (const C of perfs) if (gm >= C - MDA_SPEC.pre && gm < C + len + T2_DAY.after) return { C, P: (gm - C) * 60, dow, matinee: perfs.length > 1 && C !== perfs[perfs.length - 1] };
     return null;
   },
@@ -39805,9 +40075,13 @@ async function registerBuildTextures() {
   const L = new THREE.TextureLoader();
   await Promise.all(BUILD_TEX.maps.map(async k => {
     try {
-      const t = await L.loadAsync(BUILD_TEX.dir + k + '.png');
-      t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;   // as GLTFLoader hands a model's map over
-      TEX['set: ' + k] = stdFrom({ map: k === 'brick' ? gradeBrickMap(t) : t });
+      let t = k === 'brick' ? await gradedBrick() : null;
+      if (!t) {
+        t = await L.loadAsync(BUILD_TEX.dir + k + '.png');
+        t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;   // as GLTFLoader hands a model's map over
+        if (k === 'brick') t = gradeBrickMap(t);
+      }
+      TEX['set: ' + k] = stdFrom({ map: t });
     } catch (e) { console.warn(`build: the '${'set: ' + k}' look did not load (${BUILD_TEX.dir + k}.png) — pieces that wear it keep their plain material`); }
   }));
   TEX['set: iron'] = stdFrom({ map: null, userData: {}, color: new THREE.Color().setRGB(...BUILD_TEX.iron) });
@@ -40160,7 +40434,14 @@ B('b-import').addEventListener('change', () => {
 B('b-clear').addEventListener('click', () => { if (built.children.length && confirm('Remove every piece you have built?')) { restore(null); markDirty(); } });
 fillTexSelect();
 
+// (the second load pass: the header grows a row or two while the houses and the production are built, and every growth resized
+// the canvas — a new drawing buffer, and the main thread waiting on the graphics card's queue: 0.4 s and 1.4 s of the load,
+// measured. Behind the loading screen nobody sees the canvas, so it keeps its first size, and takes its real one once, as the
+// screen goes: THE START-UP's end)
+let canvasSized = false, resizeHeld = false;
 function resize() {
+  if (canvasSized && !document.getElementById('load').hidden) { resizeHeld = true; return; }
+  canvasSized = true; resizeHeld = false;
   const r = canvas.parentElement.getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
@@ -40321,7 +40602,12 @@ const PERF_API = { get state() { return { auto: PERF.auto, step: PERF.lite, name
    moving) until (1) nothing of ours is in flight (MT_LOADS, the counter in the head's first script), (2) the warm-up has
    compiled every program — and every one has finished linking (COMPLETION_STATUS) — and sent every texture, and (3) the frames
    have run quiet (no frame over BOOT.calm s) for BOOT.quiet s. Behind it the work runs at full pace (textures sent ~30 ms a
-   frame). Never longer than BOOT.max s after the houses are built. MIDTOWN.perf.state.boot: what it waited for, and when. */
+   frame). Never longer than BOOT.max s after the houses are built. MIDTOWN.perf.state.boot: what it waited for, and when.
+   THE SECOND LOAD PASS (2026-12-21, the same ask, the loading screen then up ~20 s): the time made short, the wait kept honest —
+   the halls and three.js asked for from the head; The Understudy's maps fetched at the size they are drawn
+   (tools/presize-textures.py: assets/understudy/textures-s, 131 → 66 MB for the page); the actors' files asked for at once; the hall drawn once as a still behind the progress line (bootStill); behind the screen the
+   canvas keeps its size, one picture a second and none while programs link; the cuts, the pit guards' and the desks' rays and
+   the brick's grade made cheap or done ahead (vwCutBox, fastDown, gradedBrick). TRAPS: the second load pass. */
 const BOOT = { on: false, t: 0, quiet: 0, calm: 0.06, need: 1.2, max: 75, peak: 1, at: 0, why: '', t0: 0, shownAt: 0, last: 0 };
 // the production's data files, asked for at low priority while the houses come in: its engines find them in the HTTP cache
 function bootPrefetch() {
@@ -40330,8 +40616,22 @@ function bootPrefetch() {
   if (P.blocking) urls.push('assets/mannequin-woman.glb', 'assets/mannequin-woman-rig.glb');
   if (VW_NATIVE) urls.push('assets/understudy/anim/clips.json');
   for (const u of urls) fetch(u, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
-  if (!P.set) for (const k of BUILD_TEX.maps) fetch(BUILD_TEX.dir + k + '.png', { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
-  if (VW_NATIVE && P.scenery) undScenLoad();                 // its script now (it only defines the builder; the build waits for the Van Wezel)
+  if (!P.set) for (const k of BUILD_TEX.maps) fetch(k === 'brick' ? brickGradedUrl() : BUILD_TEX.dir + k + '.png', { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
+  if (VW_NATIVE && P.scenery) { upreLoad(); undScenLoad(); }  // its script now (it only defines the builder; the build waits for the Van Wezel), and the list of its pre-sized maps
+}
+// (the second load pass) the hall, still, behind the loading screen's progress line as soon as house 1's model is in: one picture
+// from the first view (its programs and textures are the first view's own, so nothing is drawn twice), the screen made see-through,
+// and one frame for it to show before the houses are built (a load wait; a background tab, with no frames, goes on after 0.12 s)
+async function bootStill() {
+  try {
+    const [p, t] = VIEWS['v-back']; camera.position.set(...p); camera.lookAt(...t); camera.updateMatrixWorld();
+    renderer.render(scene, camera);
+    // (kept as a picture of its own: the canvas is cleared whenever the page's header grows while the houses are built)
+    const L = document.getElementById('load'), c2 = document.createElement('canvas'); c2.id = 'loadstill';
+    c2.width = renderer.domElement.width; c2.height = renderer.domElement.height; c2.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    L.prepend(c2); L.classList.add('still');
+  } catch (e) { return; }   // (nothing drawn: the plain card, as before)
+  await new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 120); });
 }
 function bootStart() {
   BOOT.on = true; BOOT.t = 0; BOOT.quiet = 0; BOOT.t0 = performance.now(); BOOT.last = BOOT.t0;
@@ -40355,11 +40655,14 @@ function bootUI(k) {
   el.textContent = `Setting the stage… ${parts.length ? parts.join(' · ') : 'nearly there'}`;
   bar.style.width = (100 * (k !== undefined ? 0 : 1 - left / BOOT.peak) * 0.9 + 10).toFixed(0) + '%';   // (10 %: the houses are built)
 }
-// behind the loading screen the picture is drawn four times a second, not every frame: nobody sees it, and the main thread's time
+// behind the loading screen the picture is drawn once a second, not every frame: nobody sees it, and the main thread's time
 // goes to what is coming in (each draw still sends what the first view needs and links its programs)
 function bootDraw() {
   if (!BOOT.on || !BOOT.busy) return true;                  // (once nothing is coming, every frame again: the quiet it waits for is the real one)
-  const now = performance.now(); if (now - (BOOT.drawn || 0) < 250) return false;
+  // (the second load pass: a picture drawn while the warm-up's programs are still linking waits for them, on the main thread —
+  // three asks each new program's log at its first use: 1.25 s of the load, measured. None is drawn until they are linked)
+  if (BOOT.last && bootLeft().linking) return false;
+  const now = performance.now(); if (now - (BOOT.drawn || 0) < 1000) return false;   // (the second load pass: once a second, not four times — ~1.1 s of the load went to pictures behind the screen; the warm-up compiles and sends what they used to)
   BOOT.drawn = now; return true;
 }
 function bootTick(dt) {
@@ -40376,7 +40679,7 @@ function bootTick(dt) {
   if (BOOT.quiet >= BOOT.need || BOOT.t > BOOT.max) {
     BOOT.on = false; BOOT.why = BOOT.t > BOOT.max ? `gave up waiting after ${BOOT.max} s (${JSON.stringify(b)})` : 'settled';
     BOOT.shownAt = now; PERF.scan = 10;
-    document.getElementById('load').hidden = true; requestRender();
+    document.getElementById('load').hidden = true; if (resizeHeld) resize(); requestRender();
     console.info(`midtown: ready — the loading screen held ${BOOT.t.toFixed(1)} s after the houses were built (${BOOT.why})`);
   }
 }
@@ -40417,7 +40720,7 @@ renderer.setAnimationLoop(() => {
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
   perfTick(dt, drewLast);                                    // THE LAG PASS: the step-down and the readout, off the drawn frames' dt
-  drewLast = ready && (needsRender || moving) && bootDraw(); // render on demand: an idle page draws nothing (THE START-UP: behind the loading screen, four pictures a second)
+  drewLast = ready && (needsRender || moving) && bootDraw(); // render on demand: an idle page draws nothing (THE START-UP: behind the loading screen, one picture a second)
   if (drewLast) { needsRender = false; const far = vwMonCull(true); try { rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); undRender(); rumbleOff(); vwMonDraw(clock.elapsedTime); } finally { vwMonCull(false, far); } }   // (THE BOOTH'S CULL: what is behind the hall's walls, hidden for the drawing while the camera is in the booth)   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
 });
 </script>

@@ -1,0 +1,337 @@
+{
+ "format": "beetlejuice-company 1",
+ "what": "Who works Beetlejuice at Carol Morsani Hall: the cast (roles), the crew, the band, front of house: how many, where they work, what they run. Data for the day-of-the-show job (the Understudy's assets/understudy-crew-cast.json is that job's pattern: calls, places, ways in). No real performer's name; all of it made for this game.",
+ "frame": "scenery frame (x stage right +, z upstage +) for stage places; named places otherwise",
+ "cast": {
+  "principals": [
+   {
+    "id": "beetlejuice",
+    "role": "Beetlejuice",
+    "track": "beetlejuice"
+   },
+   {
+    "id": "lydia",
+    "role": "Lydia Deetz",
+    "track": "lydia"
+   },
+   {
+    "id": "adam",
+    "role": "Adam Maitland",
+    "track": "adam"
+   },
+   {
+    "id": "barbara",
+    "role": "Barbara Maitland",
+    "track": "barbara"
+   },
+   {
+    "id": "charles",
+    "role": "Charles Deetz",
+    "track": "charles"
+   },
+   {
+    "id": "delia",
+    "role": "Delia",
+    "track": "delia"
+   },
+   {
+    "id": "otho",
+    "role": "Otho",
+    "track": "otho"
+   },
+   {
+    "id": "juno",
+    "role": "Juno",
+    "track": "juno"
+   },
+   {
+    "id": "missArgentina",
+    "role": "Miss Argentina",
+    "track": "missArgentina"
+   },
+   {
+    "id": "maxie",
+    "role": "Maxie Dean",
+    "track": "maxie"
+   },
+   {
+    "id": "maxine",
+    "role": "Maxine Dean",
+    "track": "maxine"
+   },
+   {
+    "id": "girlScout",
+    "role": "Girl Scout",
+    "track": "girlScout"
+   }
+  ],
+  "ensemble": [
+   {
+    "id": "ens1",
+    "role": "Ensemble 1",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens2",
+    "role": "Ensemble 2",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens3",
+    "role": "Ensemble 3",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens4",
+    "role": "Ensemble 4",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens5",
+    "role": "Ensemble 5",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens6",
+    "role": "Ensemble 6",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens7",
+    "role": "Ensemble 7",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "mover",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens8",
+    "role": "Ensemble 8",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "mover",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens9",
+    "role": "Ensemble 9",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "mover",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens10",
+    "role": "Ensemble 10",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "mover",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens11",
+    "role": "Ensemble 11",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "wedding-dead"
+    ]
+   },
+   {
+    "id": "ens12",
+    "role": "Ensemble 12",
+    "tracks": [
+     "dead",
+     "guest",
+     "mourner",
+     "wedding-dead"
+    ]
+   }
+  ],
+  "count": 24,
+  "swings": 2,
+  "note": "Each ensemble body plays mourner, one of the dead, a dinner guest, a wedding guest; four of the men are also the removal men. Two swings cover (not on stage)."
+ },
+ "crew": [
+  {
+   "dept": "stage management",
+   "who": [
+    "Production stage manager (calls the show)",
+    "Stage manager SR",
+    "Assistant stage manager SL"
+   ],
+   "where": "the prompt desk SL downstage of the portal (x -8.6, z 1.6); SR at x 8.6, z 1.6",
+   "count": 3
+  },
+  {
+   "dept": "deck (carpenters)",
+   "who": [
+    "Head carpenter",
+    "Automation operator (the house wagon, the tracks)",
+    "Deck SL x2 (the attic)",
+    "Deck SR x2 (the closet, the bedroom, the hills, the graves)",
+    "Rear stage x2 (the house wagon's dressings)"
+   ],
+   "where": "automation desk SR wing (x 10.5, z 12.5); SL bay; SR wing; the rear stage",
+   "count": 8
+  },
+  {
+   "dept": "flys",
+   "who": [
+    "Head flyman",
+    "Flyman x2"
+   ],
+   "where": "the fly rail (Morsani's: its locking rail is not in the model; SL at the wall assumed)",
+   "runs": [
+    "the sign",
+    "the show curtain",
+    "the backdrop",
+    "the sky",
+    "the roof",
+    "the netherworld",
+    "the exterior"
+   ],
+   "count": 3
+  },
+  {
+   "dept": "electrics",
+   "who": [
+    "Head electrician (programs; the board in the booth)",
+    "Board operator",
+    "Follow spot x3",
+    "Deck electrician (the neon, the sign, practicals)"
+   ],
+   "where": "the lighting booth at the back of the stalls; the spot booth (Morsani's, built by midtown.html); SR wing",
+   "count": 6
+  },
+  {
+   "dept": "sound",
+   "who": [
+    "Sound designer's No. 1 (mix position, back of the stalls)",
+    "No. 2 (radio mics, backstage)"
+   ],
+   "where": "mix position at the back of the orchestra centre; the mic station SL",
+   "count": 2
+  },
+  {
+   "dept": "wardrobe and hair",
+   "who": [
+    "Wardrobe supervisor",
+    "Dressers x6 (quick changes: Lydia, Beetlejuice, Delia, the ensemble)",
+    "Wig and make-up x2 (the dead's grey skin)"
+   ],
+   "where": "the quick-change booths in each wing; wardrobe room",
+   "count": 9
+  },
+  {
+   "dept": "props and effects",
+   "who": [
+    "Props master",
+    "Props x2 (the coffin, boxes, the Handbook)",
+    "Effects/pyro (the confetti cannons, haze)"
+   ],
+   "where": "props tables SL and SR",
+   "count": 4
+  }
+ ],
+ "band": {
+  "where": "the orchestra pit (Morsani's pit: not in the model; it would be the apron's front, z -2.2 and forward)",
+  "count": 12,
+  "players": [
+   "Conductor / keyboard 1",
+   "Keyboard 2",
+   "Guitar 1",
+   "Guitar 2",
+   "Electric bass",
+   "Drums",
+   "Percussion",
+   "Trumpet",
+   "Trombone",
+   "Reeds 1 (sax, clarinet)",
+   "Reeds 2 (baritone sax)",
+   "Violin"
+  ],
+  "note": "The sound is Jack's recording; the band is seen, playing along."
+ },
+ "frontOfHouse": {
+  "count": 26,
+  "staff": [
+   {
+    "role": "House manager",
+    "n": 1,
+    "where": "the lobby"
+   },
+   {
+    "role": "Box office",
+    "n": 3,
+    "where": "the box office by the street doors"
+   },
+   {
+    "role": "Ticket takers",
+    "n": 4,
+    "where": "the three street door pairs"
+   },
+   {
+    "role": "Ushers",
+    "n": 12,
+    "where": "the orchestra aisles (6), mezzanine (2), balcony (2), gallery (2)"
+   },
+   {
+    "role": "Bar staff",
+    "n": 4,
+    "where": "the lobby bar and the cafe"
+   },
+   {
+    "role": "Merchandise",
+    "n": 2,
+    "where": "a stand in the lobby"
+   }
+  ]
+ },
+ "calls": {
+  "note": "As the Understudy's: crew 180 min before curtain, cast 90-35, front of house 90-58, the house opens at 30 (the Palace's own pre-show hold: the house at 15, the sign lit, the frame blue, the pre-show music)."
+ }
+}

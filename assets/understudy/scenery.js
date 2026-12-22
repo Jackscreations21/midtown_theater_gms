@@ -87,11 +87,18 @@ function build(THREE, opts) {
   var texLoader = new THREE.TextureLoader();
   var FILE_TEX = {};
   var HERO_TEX = {};
+  // THE PRE-SIZED TEXTURES (2026-12-21, the second load pass): opts.presized is assets/understudy/textures-s/manifest.json
+  // (tools/presize-textures.py): a map this file would shrink, already at that size — fetched instead of the 1k/2k original and
+  // used as it comes (no canvas, no main-thread resample). A map it does not list is fetched and shrunk as before.
+  var PRE = opts.presized || null;
+  function preOf(sec, key) { var e = PRE && PRE[sec] && PRE[sec][key]; return e && e.f ? e : null; }
+  function decoded(im, go) { if (im && im.decode) im.decode().then(go, go); else go(); }   // (decoded off the main thread before it is first uploaded)
   function fileTex(path, srgb, limit, grey) {
     var key = path + (grey ? '#grey' : '');
     if (FILE_TEX[key]) return FILE_TEX[key];
+    var pre = preOf('tex', path + '@' + (limit || 512));
     var t, p = new Promise(function (res) {
-      t = texLoader.load(BASE + path, function (tx) {
+      t = texLoader.load(BASE + (pre ? pre.f : path), function (tx) { decoded(tx.image, function () {
         var im = tx.image, L = limit || 512;
         if (im && im.width && (grey || Math.max(im.width, im.height) > L)) {       // the GPU budget: resample big maps down
           var k = Math.min(1, L / Math.max(im.width, im.height)), c = cnv(Math.round(im.width * k), Math.round(im.height * k)), cg = c.getContext('2d');
@@ -105,7 +112,7 @@ function build(THREE, opts) {
           }
           tx.image = c; tx.needsUpdate = true;
         }
-        tx.userData.bytes = tx.image.width * tx.image.height * 4 * 1.33; res(true); },
+        tx.userData.bytes = tx.image.width * tx.image.height * 4 * 1.33; res(true); }); },
         undefined, function () { warn('texture missing: ' + path); res(false); });
     });
     pending.push(p);
@@ -117,7 +124,17 @@ function build(THREE, opts) {
      texture budget, 2026-12-20). paths: [ao, roughness, metalness], each a path or null. */
   function packTex(paths, L) {
     var c = cnv(L, L), g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, L, L);
-    var t = ctex(c, false, true), all = g.getImageData(0, 0, L, L);
+    var t = ctex(c, false, true), pre = preOf('pack', paths.map(function (x) { return x || ''; }).join('|') + '@' + L);
+    if (pre) {                                                     // (packed ahead: THE PRE-SIZED TEXTURES)
+      pending.push(new Promise(function (res) {
+        var im = new Image();
+        im.onload = function () { decoded(im, function () { t.image = im; t.needsUpdate = true; res(true); }); };
+        im.onerror = function () { warn('texture missing: ' + pre.f); res(false); };
+        im.src = BASE + pre.f;
+      }));
+      return t;
+    }
+    var all = g.getImageData(0, 0, L, L);
     paths.forEach(function (path, ch) {
       if (!path) return;
       pending.push(new Promise(function (res) {
