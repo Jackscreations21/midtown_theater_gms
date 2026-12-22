@@ -11,7 +11,7 @@ page is `/midtown.html`. Carol Morsani Hall's back of house (its stage house fit
 dock, a stage-left bay, twenty rooms on two floors, a trap room; `assets/carol-morsani/backstage.js`,
 `docs/carol-morsani-backstage.md`, check `MIDTOWN.carolMorsani.backstage.check()`) is built only on the Van Wezel side of THE SIDES.
 **Beetlejuice** plays on that stage (banner THE FOURTH HOUSE: BEETLEJUICE; `docs/beetlejuice-production.md`; the set, light plot,
-company and Jack's local-only recording, loaded only when the camera is in the hall), dark for now (`OPENINGS.cm` null: the
+company and its recording — committed by RULING GW, the one exception to the rule on his soundtrack, `assets/audio/beetlejuice/` — loaded only when the camera is in the hall), dark for now (`OPENINGS.cm` null: the
 "Beetlejuice" button's Show panel plays it on demand); check `MIDTOWN.carolMorsani.show.check()`.
 
 **The production.** One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the

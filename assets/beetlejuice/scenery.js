@@ -35,20 +35,30 @@ var PIECES = {   // axis, offset at k = 1 (m), the downstage face (z) it plays a
   showCurtain: { axis: 'y', off: 12.6 },
   backdrop:    { axis: 'y', off: 14.35 },
   sky:         { axis: 'y', off: 14.35 },
-  hillL:       { axis: 'x', off: -7.6 },
-  hillR:       { axis: 'x', off: 7.6 },
+  hillL:       { axis: 'x', off: -6.1 },
+  hillR:       { axis: 'x', off: 6.1 },
   graves:      { axis: 'x', off: 9.5 },
   house:       { axis: 'z', off: 14.0, face: 3.6 },
-  exterior:    { axis: 'y', off: 13.2, face: 8.4 },
+  exterior:    { axis: 'y', off: 16.55, face: 8.4 },
   attic:       { axis: 'x', off: -17.53, face: 3.25 },
-  closet:      { axis: 'x', off: 13.81, face: 3.6 },
-  bedroom:     { axis: 'xz', off: 13.61, offZ: 5.25, face: 3.6 },
-  roof:        { axis: 'y', off: 13.2, face: 3.6 },
-  netherworld: { axis: 'y', off: 13.2, face: 6.7 },
+  closet:      { axis: 'x', off: 15.81, face: 3.6 },
+  bedroom:     { axis: 'xz', off: 15.61, offZ: 5.25, face: 3.6 },
+  roof:        { axis: 'y', off: 16.8, face: 3.6 },
+  netherworld: { axis: 'y', off: 16.55, face: 6.7 },
   usBlack:     { axis: 'y', off: 12.78 },
 };
 var STAGE = { opening: { x: [-9.15, 9.15], top: 12.2, z: 1.2 }, deck: { x: [-17.0, 17.0], z: [-2.2, 16.2] },
-  portal: { w: 13.6, h: 9.2, z0: 0.55, z1: 1.1 }, lines: { sign: 2.75, showCurtain: 3.0, setFace: 3.6, sky: 13.75, backdrop: 14.25, usBlack: 15.5, legSR: 8.5, legSR2: 3.5 },
+  portal: { w: 13.6, h: 9.2, z0: 0.55, z1: 1.1 }, lines: { sign: 2.75, showCurtain: 3.0, setFace: 3.6, sky: 13.75, backdrop: 14.25, usBlack: 15.5 },
+  // THE WINGS' MASKING (2026-12-21, Jack: "add wings to the stage"): nine pairs of black legs, x 6.9 ... 10.9 each side (the
+  // houses fill the picture to 6.8; the attic parks from -11.0, the closet and the bedroom now from 11.3), on line sets 1.25 m
+  // apart, each flown out by the page only while a piece passes through its place; two TRAVELLER borders (12.8 up to the stored set over each, 16.76 and 16.56) over the flown sets'
+  // bands (tracked open to the walls while one flies) and two fixed borders upstage of them, under the flown sets stored out
+  // (16.55 ... 16.8, as high as their lines go) and over the houses (12.76); a black RETURN each side from the show portal's leg back to the proscenium wall's upstage
+  // face, and a TORMENTOR just upstage of the iron's line: nothing of the wings downstage of the sets is seen from the side seats;
+  // and a flat border on two spot lines in the 13 cm between the stored roof and the stored Netherworld (the front row, the roof in).
+  masking: { legs: [[5, 3.75], [10, 5.0], [15, 6.25], [20, 7.5], [27, 9.25], [31, 10.25], [36, 11.5], [40, 12.5], [44, 13.5]], legX: [6.9, 10.9], legH: 12.2,
+    borders: [[12, 5.5, true, 16.76], [19, 7.25, true, 16.56], [34, 11.0, false], [42, 13.0, false], ['S', 6.715, false, 25.0, true]], borderY: [12.8, 16.85, 25.0], borderHalf: 9.95, openX: 6.73,
+    returns: { x: 6.85, z: [1.15, 2.2], h: 12.15 }, torms: { x: [6.85, 9.6], z: [2.25, 2.7], h: 12.6 } },
   // the hall's line sets each flown piece rides (docs/carol-morsani-backstage.md: line n at z 2.75 + 0.25 (n - 1)); a flown set on
   // two in tandem; `pipe`: the pipe's height over the piece's own top at k 0 (its pick-up)
   flown: { sign: { lines: [1], pipe: 5.1 }, showCurtain: { lines: [2], pipe: 0.03 }, backdrop: { lines: [47], pipe: 0.02 }, sky: { lines: [45], pipe: 0.02 },
@@ -127,19 +137,37 @@ function build(THREE, opts) {
     portal.userData.neon = neonMat;
   })();
 
-  /* ---------------------------------------------------------------- THE MASKING LEG stage right (line 24, z 8.5, between the closet's
-     lane and the bedroom's): black velour in folds, hiding the parked bedroom from the centre seats */
+  /* ---------------------------------------------------------------- THE WINGS' MASKING (STAGE.masking): black velour in folds.
+     Each leg pair and each border is a group of its own (api.masking): the page sets a leg's height and a traveller's opening from
+     the show's clock (a pure function of it, from the set plot); the returns and the tormentors stand. */
+  var masking = { legs: [], borders: [] };
   (function () {
-    var p = piece('legSR');
-    var geo = new THREE.PlaneGeometry(3.0, 12.4, 40, 1), pos = geo.attributes.position;
-    for (var i = 0; i < pos.count; i++) pos.setZ(i, 0.06 * Math.sin(pos.getX(i) * 9.0));
-    geo.computeVertexNormals();
-    var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 1, side: THREE.DoubleSide }));
-    m.position.set(8.35, 6.2 + 0.02, STAGE.lines.legSR); p.add(m);
-    // (2026-12-22, the wiring) a second leg stage right on line 4 (z 3.5, just downstage of the closet's lane): from the front rows
-    // the parked closet showed past the show portal's edge
-    var p2 = piece('legSR2'), m2 = new THREE.Mesh(geo, m.material); m2.scale.x = 1.15; m2.position.set(8.25, 6.2 + 0.02, STAGE.lines.legSR2); p2.add(m2);   // (6.53 ... 9.98: wider, the bedroom's side wall showed past its edge)
+    var M = STAGE.masking, velour = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 1, side: THREE.DoubleSide });
+    function drape(w, h, folds, amp) { var geo = new THREE.PlaneGeometry(w, h, Math.max(8, Math.round(w * folds)), 1), pos = geo.attributes.position; for (var i = 0; i < pos.count; i++) pos.setZ(i, amp * Math.sin(pos.getX(i) * 9.0)); geo.computeVertexNormals(); return geo; }
+    var lw = M.legX[1] - M.legX[0], legGeo = drape(lw, M.legH, 10, 0.05);
+    M.legs.forEach(function (L) {   // each leg on a spot line of its own (a chain motor on the grid): the two sides fly apart
+      var sides = [-1, 1].map(function (s) { var g = new THREE.Group(); g.name = 'bj: leg ' + (s < 0 ? 'SL' : 'SR') + ' at line ' + L[0]; var m = new THREE.Mesh(legGeo, velour); m.position.set(s * (M.legX[0] + lw / 2), M.legH / 2 + 0.02, L[1]); g.add(m);
+        var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, lw + 0.2, 8), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.6 })); pipe.rotation.z = Math.PI / 2; pipe.position.set(s * (M.legX[0] + lw / 2), M.legH + 0.06, L[1]); g.add(pipe);
+        // a blue running light clipped to the leg's offstage edge, low, on its upstage face (the wing's way through in the dark)
+        var clip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.05), new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.5 })); clip.position.set(s * (M.legX[1] - 0.12), 0.32, L[1] + 0.09); g.add(clip);
+        var led = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.012, 0.035), new THREE.MeshBasicMaterial({ color: 0x3a5cff })); led.position.set(s * (M.legX[1] - 0.12), 0.28, L[1] + 0.1); led.userData.glow = true; g.add(led);
+        group.add(g); return g; });
+      masking.legs.push({ line: L[0], z: L[1], sides: sides });
+    });
+    M.borders.forEach(function (B) {
+      var h = (B[3] || (B[2] ? M.borderY[1] : M.borderY[2])) - M.borderY[0], geo = drape(M.borderHalf + 0.1, h, 6, B[4] ? 0.004 : 0.04), g = new THREE.Group(); g.name = B[0] === 'S' ? 'bj: border on spot lines (between the roof and the Netherworld stored)' : 'bj: border, line ' + B[0];
+      var halves = [-1, 1].map(function (s) { var hg = new THREE.Group(), m = new THREE.Mesh(geo, velour); m.position.set(s * (M.borderHalf / 2 - 0.05), M.borderY[0] + h / 2, B[1]); hg.add(m); g.add(hg); return hg; });
+      group.add(g); masking.borders.push({ line: B[0], z: B[1], travel: B[2], group: g, halves: halves, top: M.borderY[0] + h });
+    });
+    var st = piece('returns'), flat = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.92 });
+    [-1, 1].forEach(function (s) {
+      var R = M.returns, r = rounded(R.z[1] - R.z[0], R.h, 0.08, 0.03, flat); r.rotation.y = Math.PI / 2; r.position.set(s * R.x, R.h / 2, (R.z[0] + R.z[1]) / 2); st.add(r);
+      var Tm = M.torms, w = Tm.x[1] - Tm.x[0], tm = rounded(w, Tm.h, Tm.z[1] - Tm.z[0], 0.03, flat); tm.position.set(s * (Tm.x[0] + w / 2), Tm.h / 2, (Tm.z[0] + Tm.z[1]) / 2); st.add(tm);
+    });
   })();
+  // a leg pair's height over its in-trim (0 in, + up), a traveller's opening (0 closed, 1 tracked open to the walls)
+  function maskLeg(i, side, dy) { var L = masking.legs[i]; if (L) L.sides[side].position.y = dy; }   // (side 0 stage left, 1 stage right)
+  function maskBorder(i, u) { var B = masking.borders[i]; if (!B) return; var dx = u * (STAGE.masking.openX + 0.05); B.halves[0].position.x = -dx; B.halves[1].position.x = dx; }   // (open: each half from x 0 ... 9.95 to 6.78 ... 16.73)
 
   /* the rear stage's black (line 52, z 15.5): across the back wall's opening the house wagon parks through, flown out while it
      travels or plays; 13.2 m tall (the opening is 13.15) so that flown out to the pipe's top its bottom (12.8) clears the house */
@@ -254,14 +282,15 @@ function build(THREE, opts) {
     var black = std(0x07080c, 0.9);
     [['hillL', -1], ['hillR', 1]].forEach(function (hs) {
       var p = piece(hs[0]), s = hs[1];
-      var back = extrudeShape(hillShape(9.0, 4.2, s), 0.3, new THREE.MeshStandardMaterial({ map: hillPaint, roughness: 0.95 }));
-      back.position.set(s * 5.4, 0, 9.2); p.add(back);
-      var front = extrudeShape(hillShape(6.6, 2.3, s), 0.3, new THREE.MeshStandardMaterial({ map: hillPaint, roughness: 0.95, color: 0x8890a0 }));
-      front.position.set(s * 4.9, 0, 6.2); p.add(front);
-      for (var i = 0; i < 5; i++) { var c = cross(0.9 + rnd() * 0.7, stonePaint ? std(0x2a2d36, 0.85) : black); c.position.set(s * (2.6 + i * 1.05), 0.8 + 1.2 * Math.sin(i * 0.9) * 0.5, 6.0 - 0.1 * i); c.rotation.z = (rnd() - 0.5) * 0.5; c.rotation.y = (rnd() - 0.5) * 0.6; p.add(c); }
-      for (var j = 0; j < 4; j++) { var hst = headstone(0.6 + rnd() * 0.3, 0.8 + rnd() * 0.5, new THREE.MeshStandardMaterial({ map: stonePaint, roughness: 0.9 })); hst.position.set(s * (3.0 + j * 1.2), 0, 5.2 + rnd() * 0.6); hst.rotation.z = (rnd() - 0.5) * 0.25; hst.rotation.y = Math.PI + (rnd() - 0.5) * 0.4; p.add(hst); }
-      var mz = mausoleum(new THREE.MeshStandardMaterial({ map: stonePaint, roughness: 0.85 }), std(0x101014, 0.9)); mz.position.set(s * 7.4, 0, 7.2); mz.rotation.y = Math.PI - s * 0.25; p.add(mz);
-      if (s > 0) { var t = tree(std(0x050506, 0.95)); t.position.set(3.8, 1.6, 9.9); t.scale.setScalar(1.2); p.add(t); }   // (the wiring: clear of the leg on line 24 and, parked, of the stage-right wall)
+      // (2026-12-21, the wings: the graveyard fitted inside the show portal's 13.6 m picture, x <= 6.8, so the legs at 6.9 stand clear)
+      var back = extrudeShape(hillShape(6.0, 4.2, s), 0.3, new THREE.MeshStandardMaterial({ map: hillPaint, roughness: 0.95 }));
+      back.position.set(s * 3.8, 0, 9.2); p.add(back);
+      var front = extrudeShape(hillShape(5.2, 2.3, s), 0.3, new THREE.MeshStandardMaterial({ map: hillPaint, roughness: 0.95, color: 0x8890a0 }));
+      front.position.set(s * 4.0, 0, 6.2); p.add(front);
+      for (var i = 0; i < 5; i++) { var c = cross(0.9 + rnd() * 0.7, stonePaint ? std(0x2a2d36, 0.85) : black); c.position.set(s * (2.4 + i * 0.95), 0.8 + 1.2 * Math.sin(i * 0.9) * 0.5, 6.0 - 0.1 * i); c.rotation.z = (rnd() - 0.5) * 0.5; c.rotation.y = (rnd() - 0.5) * 0.6; p.add(c); }
+      for (var j = 0; j < 4; j++) { var hst = headstone(0.6 + rnd() * 0.3, 0.8 + rnd() * 0.5, new THREE.MeshStandardMaterial({ map: stonePaint, roughness: 0.9 })); hst.position.set(s * (2.6 + j * 1.1), 0, 5.2 + rnd() * 0.6); hst.rotation.z = (rnd() - 0.5) * 0.25; hst.rotation.y = Math.PI + (rnd() - 0.5) * 0.4; p.add(hst); }
+      var mz = mausoleum(new THREE.MeshStandardMaterial({ map: stonePaint, roughness: 0.85 }), std(0x101014, 0.9)); mz.position.set(s * 5.5, 0, 7.4); mz.rotation.y = Math.PI - s * 0.25; p.add(mz);
+      if (s > 0) { var t = tree(std(0x050506, 0.95)); t.position.set(2.9, 1.6, 9.9); t.scale.setScalar(1.05); p.add(t); }
     });
     var gv = piece('graves');
     var mound = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: hillPaint, roughness: 1, color: 0x6a6070 }));
@@ -435,7 +464,7 @@ function build(THREE, opts) {
     return out;
   }
   var api = { hideParked: false };
-  return Object.assign(api, { group: group, pieces: pieces, movers: movers, dressings: dressings, PIECES: PIECES, STAGE: STAGE, ready: ready, apply: apply, tick: tick, check: check, warnings: warnings });
+  return Object.assign(api, { masking: masking, maskLeg: maskLeg, maskBorder: maskBorder, group: group, pieces: pieces, movers: movers, dressings: dressings, PIECES: PIECES, STAGE: STAGE, ready: ready, apply: apply, tick: tick, check: check, warnings: warnings });
 }
 root.BEETLEJUICE_SCENERY = { build: build, PIECES: PIECES, STAGE: STAGE };
 })(typeof window !== 'undefined' ? window : globalThis);

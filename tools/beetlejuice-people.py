@@ -281,18 +281,39 @@ def astar(scene, a, b):
 
 
 # the doors and the wings of each picture (scenery frame); an `off` waypoint stands just through it
-WINGS = {'SR': (10.6, 2.8), 'SL': (-10.0, 2.9), 'SRapron': (9.2, -1.0), 'SLapron': (-9.2, -1.0)}
+WINGS = {'SR': (10.6, 2.8), 'SL': (-10.0, 2.85), 'SRapron': (9.2, -1.0), 'SLapron': (-9.2, -1.0)}
 DOORS = {
-    'graveyard': {'SR': (7.0, 4.5, 9.4, 4.5), 'SL': (-7.0, 4.5, -9.4, 4.5), 'gate': (0.0, 8.4, 0.0, 9.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
-    'house': {'front door': (1.6, 6.4, 1.6, 7.4), 'kitchen': (-2.8, 6.4, -2.8, 7.4), 'stair': (-0.6, 6.2, -0.6, 7.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
-    'attic': {'trapdoor': (0.0, 3.6, 0.0, 4.4), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
-    'closet': {'spiral': (0.0, 6.4, 0.0, 7.5), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
-    'bedroom': {'door': (2.2, 6.8, 2.2, 7.5), 'side door': (-3.6, 5.6, -4.6, 5.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
-    'roof': {'chimney': (4.6, 2.4, 9.0, 2.4), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
-    'exterior': {'front door': (0.0, 2.6, 0.0, 2.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
-    'netherworld': {'frames': (0.0, 6.2, 0.0, 7.6), 'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9)},
-    'bare': {'SRd': (6.2, 2.2, 10.6, 2.8), 'SLd': (-6.2, 2.2, -10.0, 2.9), 'US': (0.0, 10.5, 0.0, 12.5)},
+    'graveyard': {'SR': (7.0, 4.5, 9.4, 4.5), 'SL': (-7.0, 4.5, -9.4, 4.5), 'gate': (0.0, 8.4, 0.0, 9.6), 'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9)},
+    'house': {'front door': (1.6, 6.4, 1.6, 7.4), 'kitchen': (-2.8, 6.4, -2.8, 7.4), 'stair': (-0.6, 6.2, -0.6, 7.6), 'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9)},
+    'attic': {'trapdoor': (0.0, 3.6, 0.0, 4.4), 'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9)},
+    'closet': {'spiral': (0.0, 6.4, 0.0, 7.5), 'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9)},
+    'bedroom': {'door': (2.2, 6.8, 2.2, 7.5), 'side door': (-3.6, 5.6, -4.6, 5.6), 'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9)},
+    'roof': {'chimney': (4.6, 2.4, 9.0, 2.4), 'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9)},
+    'exterior': {'front door': (0.0, 2.6, 0.0, 2.6), 'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9)},
+    'netherworld': {'frames': (0.0, 6.2, 0.0, 7.6), 'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9)},
+    'bare': {'SRd': (6.3, 3.0, 10.6, 2.8), 'SLd': (-6.3, 3.0, -10.0, 2.9), 'US': (0.0, 10.5, 0.0, 12.5)},
 }
+
+
+# THE WINGS (2026-12-21, Jack: "add wings to the stage"): an exit or entrance by the wings ('SRd', 'SLd') goes through the masking
+# into the wing proper — the strip behind the tormentor and in front of the sets' lanes (stage right x 9.9 ... 14.5, stage left round
+# the prompt desk), where they wait, seen from backstage and never from a seat. Each waiting spot is a SLOT held for the seconds a
+# body is seen there (12 s after an exit, 30 s before an entrance: the page's windows; the rest of a long wait in the dressing rooms).
+# (stage left is short: the prompt desk x -12.3 ... -10.5 against the wall, the pass door at -14, the attic parked from z 3.25)
+WING_SLOTS = {'SR': [(round(10.5 + 0.6 * i, 2), z) for z in (2.95, 3.38) for i in range(8)],
+              'SL': [(-9.95, 3.0), (-12.85, 2.95), (-10.0, 3.0 + 0.0)][:2]}
+WING_OCC = {k: [[] for _ in v] for k, v in WING_SLOTS.items()}
+SEEN_AFTER_EXIT, SEEN_BEFORE_ENTRY = 12.0, 30.0
+
+
+def wing_slot(side, t0, t1, who):
+    """the first slot of `side` free from t0 to t1 (absolute T), held for it; else the least used"""
+    occ = WING_OCC[side]; best = None
+    for i in sorted(range(len(occ)), key=lambda i: (H(who) + i) % len(occ) if side == 'SL' else i):
+        if all(b <= t0 or a >= t1 for a, b in occ[i]): best = i; break
+    if best is None: return None                     # (no place free: in the dressing rooms, unseen — the old off-point)
+    occ[best].append((t0, t1))
+    return WING_SLOTS[side][best]
 
 
 def door_family(scene):
@@ -388,24 +409,63 @@ def locate(T):
     return ITEMS[-1] if T >= ITEMS[-1]['from'] else ITEMS[0]
 
 
+# THE WAYS OFF (2026-12-21, the wings): nobody vanishes where a seat can see. A door with a place behind it hidden from every seat
+# (found from the page's sight lines: MIDTOWN.carolMorsani.show.sight(probe)) goes there; every other door — and the wings — goes
+# through the door, along behind the set to its side and out through the legs to a waiting place in the wing (WING_SLOTS), where the
+# body is seen from backstage and goes on to the dressing rooms out of every seat's sight. Places in the scenery frame (no shift).
+# (the house's cutaway rooms and the attic hide nobody from every seat at every moment: their doors go to the wings)
+OFF_HIDE = {('graveyard', 'gate'): [(2.4, 9.8), (-2.4, 9.8)], ('exterior', 'front door'): [(0.0, 9.9)]}
+
+
+def way_off(who, item, door, t0, t1):
+    """(door point, route behind the set — scenery frame —, off place, seen, side) for a door used at absolute times t0 … t1"""
+    sc = SCENE_OF[item]; fam_name = door_family(sc); fam = DOORS[fam_name]
+    dx, dz, ox, oz = fam.get(door, fam['SRd']); d = delta(sc); DZ = dz + d
+    hide = OFF_HIDE.get((fam_name, door))
+    if hide:
+        h = hide[H(who) % len(hide)]
+        return (dx, dz), [(dx, DZ + 0.9)] if math.hypot(h[0] - dx, h[1] - DZ) > 1.2 else [], h, None, None
+    side = door[:2] if door in ('SRd', 'SLd') else ('SR' if dx >= 0 else 'SL')
+    route = [] if door in ('SRd', 'SLd') else [(dx, DZ + 0.9), ((1 if side == 'SR' else -1) * 6.5, max(3.3, DZ + 0.9))]
+    sl = wing_slot(side, t0, t1, who)
+    if sl: return (dx, dz), route, sl, 1, side
+    return (dx, dz), route, WINGS[side], 0, side
+
+
+def _route_len(pts):
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+
+
 def enter(who, item, at, door, X, Z, facing=0, **kw):
-    """come on through a door or from a wing: unseen at the door's far side, then into the picture"""
-    fam = DOORS[door_family(SCENE_OF[item])]
-    dx, dz, ox, oz = fam.get(door, fam['SRd'])
+    """come on through a door or from a wing: from the waiting place (or the hidden place behind the set), along behind it, in"""
+    sc = SCENE_OF[item]; d = delta(sc); fam = DOORS[door_family(sc)]
+    dx, dz = fam.get(door, fam['SRd'])[:2]
     t_in = max(0.0, at - (math.hypot(X - dx, Z - dz) / SPEED) - 1.6)
-    lead = max(1.5, math.hypot(dx - ox, dz + delta(SCENE_OF[item]) - oz) / 2.0)   # (from the wing proper through the masking, the set's shift counted: at most a brisk walk)
+    (dx, dz), route, (ox, oz), seen, side = way_off(who, item, door, IT[item]['from'] + t_in - SEEN_BEFORE_ENTRY - 6.0, IT[item]['from'] + t_in + 1.5)
+    pts = [(ox, oz)] + list(reversed(route)) + [(dx, dz + d)]
+    lead = max(1.5, _route_len(pts) / 1.6)
     t_off = max(0.0, t_in + 1.2 - lead)
-    wp(who, item, t_off, ox, oz, off=True, door=door)
+    wp(who, item, t_off, ox, oz, off=True, door=door, seen=seen)
+    acc = 0.0
+    for a, b in zip(pts, pts[1:-1]):
+        acc += math.hypot(b[0] - a[0], b[1] - a[1]); wp(who, item, t_off + lead * acc / max(1e-6, _route_len(pts)), b[0], b[1] - d, dwell=0)
     wp(who, item, t_off + lead, dx, dz, dwell=0)
     return walk_to(who, item, at, X, Z, facing=facing, **kw)
 
 
 def leave(who, item, at, door):
-    fam = DOORS[door_family(SCENE_OF[item])]
-    dx, dz, ox, oz = fam.get(door, fam['SRd'])
-    lead = max(1.0, math.hypot(dx - ox, dz + delta(SCENE_OF[item]) - oz) / 2.0)
+    sc = SCENE_OF[item]; d = delta(sc)
+    (dx, dz), route, (ox, oz), seen, side = way_off(who, item, door, IT[item]['from'] + at - 0.5, IT[item]['from'] + at + SEEN_AFTER_EXIT + 0.5)
+    pts = [(dx, dz + d)] + route + [(ox, oz)]
+    lead = max(1.0, _route_len(pts) / 1.6)
     walk_to(who, item, at - lead, dx, dz, dwell=0, exact=True)
-    wp(who, item, at, ox, oz, off=True, door=door)
+    arr = last(who)['at']                                        # (the walk to the door may have arrived late: the way off follows it)
+    if arr > at - lead + 1e-6: at = min(arr + max(lead * 0.7, _route_len(pts) / RUN), IT[item]['seconds'] - 0.05)
+    lead = at - max(arr, at - lead)
+    acc = 0.0
+    for a, b in zip(pts, pts[1:-1]):
+        acc += math.hypot(b[0] - a[0], b[1] - a[1]); wp(who, item, at - lead + lead * acc / max(1e-6, _route_len(pts)), b[0], b[1] - d, dwell=0)
+    wp(who, item, at, ox, oz, off=True, door=door, seen=seen)
 
 
 def gone(who, item, at=0.0):

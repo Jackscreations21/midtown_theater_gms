@@ -44,6 +44,41 @@ What changed from this preparation to fit the hall as built (`docs/carol-morsani
 - **The sound:** `assets/audio/local/bj-*` found by the folder's listing, heard only in the hall (THE BUILDING's level `cm`); the
   playing act is the clock. Absent: a silent clock and one line in the panel.
 
+## THE WINGS AND THE SOUND (2026-12-21, branch `beetlejuice-wings`)
+
+Jack, after watching it: "the music doesn't play for beetlejuice. add wings to the stage."
+
+**The sound — RULING GW** (Jack, 2026-12-21: "just do it how the old game did it for the sound"; it follows gms-theater's RULING BI
+and covers THIS recording only). The recording was local only, so on the public site the evening ran on a silent clock. It is now
+committed: `assets/audio/beetlejuice/act1.m4a` (69.4 MB), `act2.m4a` (70.1 MB), `preshow.mp3` (42.1 MB), the Palace's files, not
+re-encoded. `bjProbe` (once the hall's show loads; the Midtown side never asks — `portal.check()` forbids the folder there) sends one
+HEAD each: a server that answers byte ranges (GitHub Pages) is streamed from the plain URL by the media element; one that does not
+(python's `http.server`) is read into a Blob only when the show needs that file, so seeking works. Second source: the git-ignored
+`assets/audio/local/bj-*`; last: the Show panel's **Choose my Beetlejuice recording (3 files)** (shown only when neither is found:
+`bj-*` or the Palace's names, matched by name or length, each length checked against the show file, kept in this browser's
+IndexedDB). The panel says in plain words what is loaded and from where.
+
+**The wings** (`assets/beetlejuice/scenery.js` STAGE.masking, the page's THE WINGS' MASKING, `tools/beetlejuice-people.py` THE WAYS OFF):
+- nine pairs of black legs (x 6.9 … 10.9) at z 3.75 … 13.5, each side on spot lines of its own, flown out only while a piece's
+  meshes would meet it (worked out from the set plot every second, `bjMaskCompile`, eased 5.5 s either side);
+- traveller borders on lines 12 (5.5) and 19 (7.25), 12.8 m up to the stored set over each, tracked open while a flown set flies;
+  fixed borders on lines 34 and 42 (12.8 … 25) and a flat one on spot lines in the 13 cm between the stored roof and Netherworld;
+- a black return each side from the show portal back to the proscenium wall, and a hard tormentor (x 6.85 … 9.6, z 2.25 … 2.7);
+- the flown sets stored as high as their lines go (roof 16.8, Netherworld and exterior 16.55); the closet and the bedroom park 2 m
+  further into the side stage; the graveyard narrowed into the 13.6 m picture; the hills struck as soon as they are parked;
+- the company: an exit by the wings walks through the legs to a waiting place in the wing (stage right the strip behind the
+  tormentor, 16 places; stage left two, by the prompt desk and the pass door), seen there 12 s after and 30 s before (from
+  backstage, never from a seat), the rest of a long wait in the dressing rooms; the doors of the cutaway house, the attic, closet,
+  bedroom, roof and Netherworld go through the door and along behind the set to the wings; the graveyard's gate and the exterior's
+  front door to places behind the set no seat sees. Blue running lights clipped to the legs; the prompt desk, the prop tables and
+  the wall running lights were already in the back of house.
+- checks (`carolMorsani.show.check()`): **the sight lines** — 64 seats (each level's ends, middle and front row, the boxes, the top
+  and 14 more; the hall's seat table, a seated eye) × 20 times, rays through the proscenium, the stage's front edge, the back and side
+  walls' openings, the masking where the clock has it and the set's own meshes, to every parked piece, the wings' fixtures and walls,
+  the electrics and the company waiting: none seen; **nobody taken off or put on the stage in view of a seat** (314 times).
+- weak: a crowd stage left waits out of sight; the legs leave the wing open while a wagon passes; walking behind the cutaway house
+  is seen; the sight check is boxes for the masking and exact for the set, from 64 seats, not all 2,700.
+
 ## What the Palace's Beetlejuice was, and what came over
 
 The Palace (gms-theater `src/p5h.txt`, `p5i.txt`, `p5j.txt`; specs `2026-08-10-beetlejuice-*`, `2026-08-11-beetlejuice-sound-and-house`,

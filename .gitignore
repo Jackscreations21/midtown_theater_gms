@@ -3,8 +3,8 @@ tests/node_modules/
 .claude/
 
 # Everything in assets/audio/ is ignored unless named below.  (2026-12-21: the Palace's three Beetlejuice
-# exceptions — !preshow.mp3, !act1.m4a, !act2.m4a, from gms-theater's RULING BI — were taken out. In THIS
-# repository that recording is LOCAL ONLY: Beetlejuice for Carol Morsani reads Jack's copies from
+# exceptions — !preshow.mp3, !act1.m4a, !act2.m4a, from gms-theater's RULING BI — were taken out; later the same day
+# RULING GW put the recording back, committed, in assets/audio/beetlejuice/ — below. Before GW it was LOCAL ONLY: Beetlejuice for Carol Morsani reads Jack's copies from
 # assets/audio/local/bj-act1.m4a, bj-act2.m4a, bj-preshow.mp3 (docs/beetlejuice-production.md), and an
 # exception at the old names would have committed a commercial recording the moment one was copied there.)
 assets/audio/*
@@ -17,6 +17,14 @@ assets/audio/*
 # (assets/pembertons-show.json names them). Named as a folder on purpose, as The Understudy's.
 !assets/audio/pembertons/
 !assets/audio/pembertons/**
+# Beetlejuice on Carol Morsani's stage (RULING GW, Jack, 2026-12-21: "just do it how the old game did it for the sound" —
+# as gms-theater's RULING BI, the recording is committed and served with the game). It covers THIS recording only: the
+# three files act1.m4a, act2.m4a, preshow.mp3 in this one folder. Hamilton's soundtrack and the Understudy's closing songs
+# stay local only, and nothing under assets/audio/local/ is ever committed.
+!assets/audio/beetlejuice/
+!assets/audio/beetlejuice/act1.m4a
+!assets/audio/beetlejuice/act2.m4a
+!assets/audio/beetlejuice/preshow.mp3
 # (2026-12-19: both recordings below moved, with the Hamilton production, to assets/archive/hamilton/audio/, which this
 # file does not ignore; Jack's soundtrack, if he has it, is still assets/audio/hamilton-soundtrack.mp3 and still ignored)
 # (their two exceptions here, !assets/audio/king-george-announcement.mp3 and !assets/audio/exit-music.mp3, were taken out
