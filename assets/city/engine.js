@@ -293,6 +293,7 @@ class StandInLots {
         a += w;
         if (cell.length < 3 || Math.abs(areaOf(cell)) < 60) continue;
         const c = centroidOf(cell), s = R();
+        if (this.R.roadAt(c[0], c[1])) continue;   // a sliver along Broadway's slant: its middle is on the road
         if (s < 0.05) continue;   // an open lot (a plaza, a car park)
         const [lo, hi] = b.storeys, t = Math.pow(R(), zone === 'downtown-tower' ? 1.4 : 2.0);
         const st = Math.max(1, Math.round(lo + (hi - lo) * t));
@@ -973,7 +974,7 @@ class CityEngine {
   }
   validateSection(d) {   // the in-page subset of tools/city-section.py check (the Python one is the full one)
     const rows = [], row = (n, ok, det = '') => rows.push({ check: n, pass: !!ok, detail: det });
-    row('format and version', d.format === 'midtown-city-section' && d.version === 1, `${d.format} v${d.version}`);
+    row('format and version', d.format === 'midtown-city-section' && (d.version === 1 || d.version === 1.1), `${d.format} v${d.version}`);
     const pre = String(d.id || '').split('-')[0] + '-', ids = [];
     for (const k of ['lots', 'landmarks', 'places', 'parking']) for (const o of d[k] || []) ids.push(o.id);
     const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
@@ -1058,7 +1059,22 @@ class CityEngine {
       tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = level === LV.NEAR ? 8 : 2; tex.minFilter = THREE.LinearMipmapLinearFilter;
       texBytes = px * px * 4 * 2.33;   // the canvas, and the texture with its mips
     }
-    return { geo, tex, tris: w.tris, bytes: (geo ? w.bytes : 0) + texBytes, lots: L, plans };
+    // the kit's part, built off-scene a building a step (a pool per tile is not in the scene until the commit swaps it in)
+    let kitPool = null, kitShaft = null;
+    if (plans.length && K && CITY.kitPerTile && K.makePool) {
+      kitPool = K.makePool(); kitPool.group.name = 'city: kit ' + T.key;
+      const sh = K.batch ? K.batch() : null; let ns = 0, done = false;
+      try {   // an aborted build (the tile no longer wants this level) gives its pool back
+        for (const p of plans) {   // a big building's placements go in a few chunks, one a step (a single pool.add of a tower ran to 12 ms)
+          const at = p.lot.kit.at, rot = p.lot.kit.rot, PL = p.plan.placements, CH = 40; p.handles = [];
+          for (let i = 0; i < Math.max(1, PL.length); i += CH) { p.handles.push(kitPool.add({ ...p.plan, placements: PL.slice(i, i + CH), boxes: i ? [] : p.plan.boxes, anchors: i ? [] : p.plan.anchors }, at[0], at[1], rot, CITY.datum)); yield 'kit-add'; }
+          if (p.shaft && sh) { sh.add(p.shaft, at[0], at[1], rot); ns++; }
+        }
+        kitPool.flush(); yield 'kit-flush'; done = true;
+      } finally { if (!done) kitPool.dispose(); }
+      if (ns) { kitShaft = sh.buildBoxes(false); kitShaft.position.y += CITY.datum; kitShaft.updateMatrix(); kitShaft.name = 'city: kit shafts ' + T.key; yield 'kit-shafts'; }
+    }
+    return { geo, tex, tris: w.tris, bytes: (geo ? w.bytes : 0) + texBytes, lots: L, plans, kitPool, kitShaft };
   }
   // A TALL BUILDING FROM THE STREET: full detail for its lowest storeys and its top (rows, crown, roof items), the kit's
   // own mid-level box for the shaft between (clipped from the plan's boxes, so its windows and lights follow the kit's rule)
@@ -1242,7 +1258,7 @@ class CityEngine {
     const t0 = now(), J = this.jobs; let steps = 0, uploads = 0;
     while (J.length) {
       const j = J[0];
-      if (!j.valid()) { J.shift(); j.gen.return && j.gen.return(); if (j.H) j.H.busy = false; this.stats.aborted++; continue; }
+      if (!j.valid()) { J.shift(); j.gen.return && j.gen.return(); if (j.H) j.H.busy = false; if (j.result && j.result.kitPool) { j.result.kitPool.dispose(); if (j.result.kitShaft) j.result.kitShaft.geometry.dispose(); } this.stats.aborted++; continue; }
       const kind = j.result ? 'commit-' + j.kind + (j.level === LV.NEAR ? '-near' : '') : (j.next || 'start-' + j.kind);
       const est = this.est[kind] ?? 0.6, spent = now() - t0;
       if (spent > 0 && spent + est > budget) break;
@@ -1265,7 +1281,7 @@ class CityEngine {
       if (r.geo) { const m = new THREE.Mesh(r.geo, this.mats.building()); m.castShadow = m.receiveShadow = near; m.matrixAutoUpdate = false; m.name = 'city: tile ' + T.key + (near ? ' near' : ' mid'); this.main.add(m); T.mesh = m; } else T.mesh = null;
       if (r.tex) { this.renderer && this.renderer.initTexture(r.tex); const g = new THREE.Mesh(this.groundGeo, this.mats.ground(r.tex)); g.position.set(T.bb[0] + CITY.tile / 2, CITY.datum, T.bb[1] + CITY.tile / 2); g.updateMatrix(); g.matrixAutoUpdate = false; g.receiveShadow = near; g.renderOrder = -1; g.name = 'city: ground ' + T.key; this.main.add(g); T.gmesh = g; } else T.gmesh = null;
       this.disposeMeshes(old);
-      if (this.o.kit) this.kitCommit(T, r.plans || []);
+      if (this.o.kit) this.kitCommit(T, r.plans || [], r);
       this.stats.uploadsMB += r.bytes / 1048576;
       this.transition(T, j.level); T.have = j.level; T.bytes = r.bytes; T.tris = r.tris; T.lots = r.lots;
       this.farMask(T); if (near) this.shadow.want = true;
@@ -1287,8 +1303,15 @@ class CityEngine {
     }
   }
   // the kit's part of a tile: its pool (one per tile, or the shared one) and the tall buildings' shaft boxes
-  kitCommit(T, plans) {
+  kitCommit(T, plans, r = null) {
     const K = this.o.kit, per = CITY.kitPerTile && K.makePool;
+    if (r && r.kitPool) {   // built off-scene already: swap it in
+      if (T.kitPool) { T.kitPool.group.parent && T.kitPool.group.parent.remove(T.kitPool.group); T.kitPool.dispose(); }
+      if (T.kitShaft) { T.kitShaft.parent && T.kitShaft.parent.remove(T.kitShaft); T.kitShaft.geometry.dispose(); }
+      T.kitPool = r.kitPool; this.main.add(r.kitPool.group); T.kit = plans.flatMap(p => p.handles || [p.handle]);
+      T.kitShaft = r.kitShaft || null; if (T.kitShaft) this.main.add(T.kitShaft);
+      return;
+    }
     this.kitDirtyPools = this.kitDirtyPools || new Set();
     // out with the old
     if (T.kitPool && per) { T.kitPool.group.parent && T.kitPool.group.parent.remove(T.kitPool.group); T.kitPool.dispose(); T.kitPool = null; }
@@ -1309,6 +1332,7 @@ class CityEngine {
   kitStats() { const K = this.o.kit; if (!K) return null; const pools = CITY.kitPerTile && K.makePool ? [...this.tiles.values()].map(T => T.kitPool).filter(Boolean) : [K.pool]; const o = { pools: pools.length, drawCalls: 0, triangles: 0, instances: 0, buildings: 0, MB: 0 }; for (const P of pools) { const st = P.stats(); for (const k of ['drawCalls', 'triangles', 'instances', 'buildings', 'MB']) o[k] += st[k] || 0; } return o; }
   transition(T, level) {   // thrash watch: a tile that goes up, down and up again (or the reverse) inside 6 s
     T.hist.push([this.t, level]); while (T.hist.length > 4) T.hist.shift();
+    if (this.stats.transLog) { this.stats.transLog.push([+this.t.toFixed(2), T.key, T.have, level, Math.round(T.d), T.want]); if (this.stats.transLog.length > 4000) this.stats.transLog.shift(); }
     T.since = this.t;
     const h = T.hist; if (h.length >= 3) { const [a, b, c] = h.slice(-3); if (c[0] - a[0] < 6 && Math.sign(b[1] - a[1]) === -Math.sign(c[1] - b[1]) && b[1] !== a[1] && c[1] !== b[1]) { this.stats.thrash++; this.stats.thrashTiles.push(T.key + '@' + this.t.toFixed(1)); } }
   }
@@ -1408,7 +1432,7 @@ class CityEngine {
     const F = this.focus, p = camera.position;
     if (F.last) {
       const jump = p.distanceTo(F.last);
-      if (jump > 300) F.v.set(0, 0, 0); else if (dt > 0) { const v = new THREE.Vector3().subVectors(p, F.last).divideScalar(dt); v.y = 0; F.v.lerp(v, 1 - Math.exp(-dt * 3)); }
+      if (jump > 300) F.v.set(0, 0, 0); else if (dt > 0) { const v = new THREE.Vector3().subVectors(p, F.last).divideScalar(dt); v.y = 0; if (v.length() > 70) v.setLength(70); F.v.lerp(v, 1 - Math.exp(-dt * 3)); }   // a hop is not a speed: look-ahead stops at 70 m/s
     }
     F.last = (F.last || new THREE.Vector3()).copy(p);
     camera.getWorldDirection(F.dir);
@@ -1551,14 +1575,14 @@ class CityEngine {
     const S = this.travelState; if (!S) return 1;
     const [x, z] = S.target; let need = 0, have = 0;
     for (const T of this.tiles.values()) { const d = aabbDist(x, z, T.bb); if (d < 220 && T.want === LV.NEAR) { need++; if (T.have === LV.NEAR) have++; } else if (d < 700 && T.want >= LV.MID) { need++; if (T.have >= LV.MID) have++; } }
-    for (const C of this.cols.values()) if (aabbDist(x, z, [C.x0, C.z0, C.x0 + CITY.tile, C.z0 + CITY.tile]) < 100) { need++; if (C.ready) have++; }
+    for (const C of this.cols.values()) if (aabbDist(x, z, [C.x0, C.z0, C.x0 + CITY.tile, C.z0 + CITY.tile]) < 260) { need++; if (C.ready) have++; }
     for (const S2 of this.supers.values()) if (S2.want && S2.d < 1500) { need++; if (S2.have) have++; }
     return need ? have / need : 0;
   }
   travelTick(dt) {
     const S = this.travelState; S.t += dt; S.progress = this.travelProgress();
     if (S.progress >= 1 && !S.landed && S.t > 0.25) {
-      const p = this.findWalkable(S.target[0], S.target[1]);
+      const p = this.findWalkable(S.target[0], S.target[1], 250);
       S.landed = p || { x: S.target[0], z: S.target[1], y: CITY.datum, moved: 0, failed: true };
       S.done = true;
     }

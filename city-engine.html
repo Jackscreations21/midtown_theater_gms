@@ -77,6 +77,8 @@ if (kit) {   // compile the kit's programs now, behind the card (a first draw co
   const probe = KIT.planBuilding({ style: 'tenement', w: 3, d: 3, storeys: 5, seed: 1 }), h = kit.pool.add(probe, 0, 0, 0, -500); kit.pool.flush();
   const bx = KIT.batch(); bx.add(probe, 0, 0, 0); const bm = bx.buildBoxes(false); bm.position.y = -500; E.main.add(bm);
   await renderer.compileAsync(E.main, camera); kit.pool.remove(h); kit.pool.flush(); E.main.remove(bm); bm.geometry.dispose();
+  // and plan one building of every style once: a style's first plan builds its generators (one took 35 ms mid-drive)
+  for (const st of ['tenement', 'brownstone', 'castiron', 'prewar', 'deco', 'glass', 'theatre', 'medrev', 'modern', 'strip', 'condo', 'civic', 'industrial']) { try { KIT.planBuilding({ style: st, w: 6, d: 6, storeys: 30, seed: 7 }); } catch (e) {} }
 }
 { const g = E.init(); let r, n = 0; for (;;) { const t = performance.now(); do { r = g.next(); n++; } while (!r.done && performance.now() - t < 40); card.set(Math.min(0.5, n / 260), r.value || ''); if (r.done) break; await new Promise(res => requestAnimationFrame(res)); } }
 
@@ -167,7 +169,7 @@ function route(name) {   // world polylines with speeds (m/s); driving keeps rig
     const caus = R('bellamar-causeway').slice().reverse(), bw = R('broadway'), east = R('broadway-east'), x9 = R('expressway-9');
     const seg = [];
     const add = (L, v) => { for (let i = 0; i + 1 < L.length; i++) seg.push({ a: L[i], b: L[i + 1], v }); };
-    add(caus, 31.29); add(bw.slice(1), 13.41); add(east.slice(0, 5), 31.29); add([[4800, -1300], [4860, -4600]], 31.29);
+    add(caus, 31.29); add(bw, 13.41); add(east.slice(0, 5), 31.29); add([[4800, -1300], [4860, -4600]], 31.29);
     seg.unshift({ a: [-4547.1, 1000], b: caus[0], v: 13.41 });   // a start on Coquina Key's Gulf Shore side, into Bellamar Circle
     return { seg, lane: 3.5, eye: EYE.drive, mode: 'drive' };
   }
@@ -200,8 +202,8 @@ function endTour() {
   const R = T.rec, n = R.dt.length, ms = Float64Array.from(R.dt, v => v * 1000).sort(), wk = Float64Array.from(R.work).sort(), cpu = Float64Array.from(R.cpu).sort();
   const q = (A, p) => A[Math.min(A.length - 1, Math.floor(p * A.length))], mx = (A) => A.length ? A[A.length - 1] : 0, B = T.buckets;
   const res = { tour: T.name, seconds: +T.t.toFixed(1), frames: n, fps: +(n / T.t).toFixed(1), p50: +q(ms, 0.5).toFixed(2), p95: +q(ms, 0.95).toFixed(2), p99: +q(ms, 0.99).toFixed(2), max: +mx(ms).toFixed(1),
-    over33: ms.filter(v => v > 33.4).length, over50: ms.filter(v => v > 50).length, workMax: +mx(wk).toFixed(2), workP99: +q(wk, 0.99).toFixed(2), cpuP99: +q(cpu, 0.99).toFixed(2), cpuMax: +mx(cpu).toFixed(1),
-    memMax: +B.reduce((m, b) => Math.max(m, b.mem), 0).toFixed(0), trisMax: B.reduce((m, b) => Math.max(m, b.tris), 0), callsMax: B.reduce((m, b) => Math.max(m, b.calls), 0), thrash: E.stats.thrash, scaleMin: B.reduce((m, b) => Math.min(m, b.scale), 1), budgetMs: CITY.budgetMs };
+    over33: ms.filter(v => v > 33.4).length, over50: ms.filter(v => v > 50).length, workMax: +mx(wk).toFixed(2), workP99: +q(wk, 0.99).toFixed(2), work8: wk.filter(v => v > 8).length, cpuP99: +q(cpu, 0.99).toFixed(2), cpuMax: +mx(cpu).toFixed(1),
+    thrashTiles: E.stats.thrashTiles.slice(0, 10), memMax: +B.reduce((m, b) => Math.max(m, b.mem), 0).toFixed(0), trisMax: B.reduce((m, b) => Math.max(m, b.tris), 0), callsMax: B.reduce((m, b) => Math.max(m, b.calls), 0), thrash: E.stats.thrash, scaleMin: B.reduce((m, b) => Math.min(m, b.scale), 1), budgetMs: CITY.budgetMs };
   TOURS[T.name] = { res, frames: B }; drawGraph(T.name); T.resolve && T.resolve(res); return res;
 }
 const TOURS = {};
@@ -222,7 +224,7 @@ function drawGraph(name) {
 document.getElementById('gr').onclick = () => { const g = document.getElementById('graph'); g.style.display = g.style.display === 'block' ? 'none' : (TOURS.drive || TOURS.walk ? 'block' : 'none'); };
 
 // ---- the loop
-let lastT = performance.now(), cpuMs = 0;
+let lastT = performance.now(), cpuMs = 0, SIM = false;
 function frame() {
   requestAnimationFrame(frame);
   const t = performance.now(), real = (t - lastT) / 1000; lastT = t;
@@ -231,6 +233,7 @@ function frame() {
   if (tour) tourTick(dt); else if (!travelling) movePlayer(dt);
   camera.position.copy(P.pos); camera.rotation.set(P.pitch, P.yaw, 0);
   const c0 = performance.now();
+  if (SIM) { cpuMs = 0; return; }   // the fast-forwarded drive owns the engine while it runs
   E.update(dt, camera, { realDt: real });
   travelTick();
   E.render(renderer, camera);
@@ -262,7 +265,7 @@ function pose(o) {
 }
 async function simulate(minutes = 20, dt = 1 / 20) {   // a 20-minute drive on a fast-forwarded clock (by dt, not by wall time); no drawing
   const r = route('drive'), cam = new THREE.PerspectiveCamera(65, camera.aspect, 0.1, CITY.split); cam.rotation.order = 'YXZ';
-  const gov = E.o.governor; E.o.governor = false; E.stats.thrash = 0; E.stats.thrashTiles = [];
+  const gov = E.o.governor; E.o.governor = false; E.stats.thrash = 0; E.stats.thrashTiles = []; SIM = true;
   let i = 0, s = 0, dir = 1, memMax = 0, n = 0, workMax = 0, t = 0; const samples = [];
   const seg = r.seg, steps = Math.round(minutes * 60 / dt), t0 = performance.now();
   for (let k = 0; k < steps; k++) {
@@ -276,7 +279,7 @@ async function simulate(minutes = 20, dt = 1 / 20) {   // a 20-minute drive on a
     if (k % 20 === 0) { const m = E.memMB(); memMax = Math.max(memMax, m); samples.push([+t.toFixed(0), +m.toFixed(0)]); }
     if (k % 400 === 0) await frames(1);
   }
-  E.o.governor = gov; E.focus.last = null; E.focus.wantT = -1;
+  E.o.governor = gov; E.focus.last = null; E.focus.wantT = -1; SIM = false;
   return { minutes, dt, steps, simSeconds: +t.toFixed(0), wallSeconds: +((performance.now() - t0) / 1000).toFixed(1), memMaxMB: +memMax.toFixed(0), memCapMB: CITY.memCapMB, workMax: +workMax.toFixed(2), thrash: E.stats.thrash, thrashTiles: E.stats.thrashTiles.slice(0, 8), samples: samples.filter((_, j) => j % 30 === 0) };
 }
 async function ensureCol(x, z) { travel({ id: 'test', name: 'a test point', kind: 'other', at: [x, z] }); while (travelling) await frames(2); }
@@ -287,6 +290,7 @@ async function check(o = {}) {
   const walk = TOURS.walk ? TOURS.walk.res : await startTour('walk', o.short ? { maxS: 120 } : {});
   for (const r of [drive, walk]) {
     row(`${r.tour} tour: engine work never over its budget (${CITY.budgetMs} ms + 1 ms)`, r.workMax <= CITY.budgetMs + 1, `max ${r.workMax} ms, p99 ${r.workP99} ms over ${r.frames} frames (${r.seconds} s)`);
+    row(`${r.tour} tour: engine work over 8 ms in under 0.01 % of frames (one indivisible step: a kit call, a GC)`, r.work8 <= r.frames * 0.0001, `${r.work8} frames over 8 ms`);
     row(`${r.tour} tour: no frame over 50 ms; under 1 % over 33 ms`, r.over50 === 0 && r.over33 <= r.frames * 0.01, `frame p50 ${r.p50} / p95 ${r.p95} / p99 ${r.p99} / max ${r.max} ms; ${r.over33} over 33 ms, ${r.over50} over 50 ms; ${r.fps} fps`);
     row(`${r.tour} tour: no tile thrash`, r.thrash === 0, `${r.thrash} up-down-up within 6 s`);
   }
@@ -321,7 +325,7 @@ async function check(o = {}) {
     const ax = 5.55 + 102 * -6, az = -190 + 264 * 1; await ensureCol(ax, az);   // 6th Street at Curtain Avenue: an empty crossing
     t.push(['an empty crossing', E.queryCollision(ax, az, 0.4).hit === false]);
     t.push(['the bay is water', E.heightAt(-3000, -2200).kind === 'water']);
-    const cw = map.roads.find(r => r.id === 'bellamar-causeway').line, mid = [(cw[2][0] + cw[3][0]) / 2, (cw[2][1] + cw[3][1]) / 2];
+    const cw = map.roads.find(r => r.id === 'bellamar-causeway').line, mid = [(cw[1][0] + cw[2][0]) / 2, (cw[1][1] + cw[2][1]) / 2];   // over the bay, between the bayfront and Heron Island
     const hb = E.heightAt(mid[0], mid[1]); t.push([`the causeway is a bridge (deck ${hb.y.toFixed(1)} m)`, hb.kind === 'bridge' && hb.y > CITY.datum + 3]);
     await ensureCol(-1240, -300); const shore = E.moveCircle(-1240, -300, -400, 0, 0.3); t.push([`walking west off the bayfront stops at the water (x ${shore.x.toFixed(0)})`, shore.blocked && !E.R.isWater(shore.x, shore.z)]);
     const mt = map.existing.theatres[0].poly, mc = centroidOf(mt); await ensureCol(mc[0], mc[1]);

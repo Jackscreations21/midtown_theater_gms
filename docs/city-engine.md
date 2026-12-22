@@ -10,7 +10,7 @@ the camera, so the four theatres keep their frame.
 | `assets/city/engine.js` | the engine (an ES module, three 0.160 from the page's importmap) |
 | `assets/city/travel-map.js` | the fast-travel map panel and its loading card |
 | `city-engine.html` | the test page: the whole map streamed with **stand-in** content. It has walk, drive (30 / 70 mph) and fly modes, the fast-travel map, readouts, two scripted tours and `CITY_ENGINE.check()` |
-| `docs/city-sections.md`, `tools/city-section.py`, `assets/city/sections/*` | the section format, the checker and the split (PR #98) |
+| `docs/city-sections.md`, `tools/city-section.py`, `assets/city/sections/*` | the section format (v1.1), the checker and the split: on main (PRs #98, #106); sections s01–s04 and s06 are built |
 
 Run it with any static server over the repository root, for example `python -m http.server 8080`, then open
 `http://localhost:8080/city-engine.html`.
@@ -120,12 +120,12 @@ Line numbers are `midtown.html` on main at 45fee61.
 
 ### The section format and sections
 
-See `docs/city-sections.md` (PR #98). The engine reads a section file in v1 (`sectionFetch` / `sectionAdd`).
+See `docs/city-sections.md`. The engine reads a section file in v1 or v1.1 (`sectionFetch` / `sectionAdd`).
 
 - **Its listed lots replace the stand-ins** in its districts, or only in its `coverage` while it is in progress.
 - **Each building** is the kit's SPEC at `at`/`rot`. The engine works out its footprint and height. Inside 170 m it is drawn by `KIT.pool()`. Beyond that it is the engine's own box at mid and far.
 - **Its `rules`** are laid out by the engine, seeded: the same jittered-grid code the stand-in city uses, with the rule's pitch, setback and weighted mix of kit specs, each front turned to the nearest road, and holes left round listed lots.
-- **Landmarks, planting and places** go in. Collision lines and polygons become walls and solids.
+- **Landmarks** with a kit stand-in (`spec` at `specAt`/`specRot`, v1.1) are kit buildings until the landmarks kit draws them; others are their footprint's prism. **Planting and places** go in. Collision lines and polygons become walls and solids.
 - **Not yet used:** `parking`, `furniture` and `ground` are kept (`S.extra`) for traffic, people and dressing, but not drawn. A baked `far` GLB is not loaded either.
 
 ### Collision and walking (exterior only)
