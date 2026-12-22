@@ -83,8 +83,8 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
     // between two columns that the joins' rays pass — counts as an edge too)
     const jamb = new Uint8Array(N);
     { const ns = new Uint8Array(NC), STs = R.userData.seats; for (let k = 0; k < STs.length; k += 9) { const ci = Math.round((STs[k] - G.x0) / G.cell), cj = Math.round((STs[k + 2] - G.z0) / G.cell); for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) { if (a * a + b * b > 36) continue; const ii = ci + a, jj = cj + b; if (ii >= 0 && jj >= 0 && ii < G.nx && jj < G.nz) ns[jj * G.nx + ii] = 1; } }
-      for (let n = 0; n < N; n++) { if (dist[n] === 0) continue; const c = COL[n], i = c % G.nx, j = (c - i) / G.nx, x = CX(i), z = CZ(j); if (!inHall(x, z) || Math.abs(Y[n] - Q.lobby) > 0.1) continue;   // (at the lobby's floor only: the orchestra's back and its passages from the lobby; the tiers' passages run under sloping soffits)
-        const X = wx(x, z), Z = wz(x, z); let hit = false; for (const hh of [1.2, 1.6]) for (let a = 0; a < 8 && !hit; a++) if (W.rayH(X, Y[n] + OY + hh, Z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.11) < 0.11) hit = true;
+      for (let n = 0; n < N; n++) { const c = COL[n], i = c % G.nx, j = (c - i) / G.nx, x = CX(i), z = CZ(j); if (z < Q.glassZ - 0.5 || (inHall(x, z) && ns[c] && Math.abs(Y[n] - Q.lobby) > 0.1)) continue;   /* (the lobby, its stairs and landings too: a newel post or a rail's end) */   // (every passage and doorway of the hall at every level; among the seats only at the lobby's floor — a row's riser stands within reach of the row behind's legroom)
+        const X = wx(x, z), Z = wz(x, z), rj = inHall(x, z) ? 0.11 : 0.16; let hit = false; for (const hh of [1.2, 1.6]) for (let a = 0; a < 8 && !hit; a++) if (W.rayH(X, Y[n] + OY + hh, Z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), rj) < rj) hit = true;
         if (hit) jamb[n] = 1; } }   /* (not walkable itself; its neighbours keep their own room) */
     while (qh < qt) { const n = qu[qh++], dn = dist[n]; if (dn >= 4) continue; for (let k = 0; k < 4; k++) { const b = J[n * 4 + k]; if (b >= 0 && dist[b] > dn + 1) { dist[b] = dn + 1; qu[qt++] = b; } } }
     // the seating (a metre round any seat of the table): room 0 — people squeeze along a row; the hall's passages and doorways 0.2 m (a body clear of the jambs)
@@ -132,8 +132,12 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
       // and the walk's own wall rays along the straight line itself, from the higher end (as the page's check tests a way)
       const X0 = wx(ax, az), Z0 = wz(ax, az), X1 = wx(bx, bz), Z1 = wz(bx, bz), L2 = Math.hypot(X1 - X0, Z1 - Z0), y0 = Math.max(Y[a], Y[b]) + OY;
       if (L2 > 1e-3 && [0.46, 0.5, 0.8, 0.9, 1.2, 1.3, 1.7].some(h => W.rayH(X0, y0 + h, Z0, (X1 - X0) / L2, (Z1 - Z0) / L2, L2) < L2)) return null;
+      if (L2 > 1e-3 && !wide(X0, Z0, X1, Z1, y0)) return null;
       return true;
     };
+    // a body's shoulders and head clear the whole way: two more rays 0.1 m either side of the line at 1.2 and 1.6 m (a corner the line
+    // cuts between two walkable columns, a door jamb)
+    const wide = (X0, Z0, X1, Z1, y0) => { const L = Math.hypot(X1 - X0, Z1 - Z0); if (L < 1e-3) return true; const ux = (X1 - X0) / L, uz = (Z1 - Z0) / L; for (const off of [-0.1, 0.1]) for (const h of [1.2, 1.6]) if (W.rayH(X0 - uz * off, y0 + h, Z0 + ux * off, ux, uz, L) < L) return false; return true; };
     // the floor under the straight line a → b (the nodes walked), as [s, y]
     const along = (a, b) => {
       const [ax, , az] = xyz(a), [bx, , bz] = xyz(b), L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / (G.cell * 0.34))), out = [[0, Y[a]]];
@@ -185,9 +189,13 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
         }
         out.push(b);
       }
-      for (let k = 1; k < out.length; k++) { const a = out[k - 1], b = out[k], X0 = wx(a[0], a[2]), Z0 = wz(a[0], a[2]), X1 = wx(b[0], b[2]), Z1 = wz(b[0], b[2]), L = Math.hypot(X1 - X0, Z1 - Z0); if (L < 1e-3) continue; const y0 = Math.max(a[1], b[1]) + OY; if ([0.5, 0.9, 1.3].some(h => W.rayH(X0, y0 + h, Z0, (X1 - X0) / L, (Z1 - Z0) / L, L) < L)) return null; }
+      for (let k = 1; k < out.length; k++) { const a = out[k - 1], b = out[k], X0 = wx(a[0], a[2]), Z0 = wz(a[0], a[2]), X1 = wx(b[0], b[2]), Z1 = wz(b[0], b[2]), L = Math.hypot(X1 - X0, Z1 - Z0); if (L < 1e-3) continue; const y0 = Math.max(a[1], b[1]) + OY; if ([0.5, 0.9, 1.3].some(h => W.rayH(X0, y0 + h, Z0, (X1 - X0) / L, (Z1 - Z0) / L, L) < L)) return null; if (!wide(X0, Z0, X1, Z1, y0)) return null; }
       return out;
     };
+    // a body's room along a way as the page's check measures it: every 0.1 m, nothing within 0.1 m round at 1.2 and 1.6 m over the floor
+    const roomy = pts => { for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 0.1));
+      for (let j = 0; j <= n; j++) { const u = j / n, x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u, y = a[1] + (b[1] - a[1]) * u + OY, X = wx(x, z), Z = wz(x, z);
+        for (const hh of [1.2, 1.6]) for (let q = 0; q < 8; q++) if (W.rayH(X, y + hh, Z, Math.sin(q * Math.PI / 4), Math.cos(q * Math.PI / 4), 0.1) < 0.1) return false; } } return true; };
     const rnd = p => p.map(q => [+q[0].toFixed(2), +q[1].toFixed(2), +q[2].toFixed(2)]);
     const wlen = p => { let s = 0; for (let k = 1; k < p.length; k++) s += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1], p[k][2] - p[k - 1][2]); return s; };
     if (opts.keep) window.__cmaNav = { G, Y, COL, colStart, J, P, dist, xyz, nodeAt, snapTo, field, way, los };
@@ -217,6 +225,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
       path.reverse();                                                                  // street door → doorway
       let foot = -1; for (let k = 0; k < path.length; k++) if (Y[path[k]] > Q.lobby + 0.12) { foot = path[Math.max(0, k - 3)]; break; }
       if (foot < 0) { h.unreached = true; continue; }
+      { const [x0, y0, z0] = xyz(foot), s2 = snapTo(x0, y0, z0, 0.6, 0.15); if (s2 >= 0) foot = s2; }   // (a walkable node: clear of the newel and the rail's end)
       const [fx, fy, fz] = xyz(foot);
       let st = stairs.find(s => Math.hypot(s.at[0] - fx, s.at[2] - fz) < 3.0);
       if (!st) { st = { id: `stair:${stairs.length}`, kind: 'stair', level: 'lobby', node: foot, at: [fx, fy, fz] }; stairs.push(st); }
@@ -255,11 +264,21 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
       if (!seen) { unsold.view.push(i); continue; }
       const p = way(Fin[bh.id], leg);
       if (!p) { unsold.noWay.push(i); continue; }
+      if (!roomy(p)) { (unsold.noRoom = unsold.noRoom || []).push(i); continue; }   // (its way brushes a rail's end or a riser at a body's shoulders: not sold)
       seat.door = bh.id; seat.way = rnd(p); seat.seen = seen; seat.leg = rnd([xyz(leg)])[0];
       seat.level = Math.abs(x) > boxSide && z > boxZ && bh.level !== 'orchestra' ? bh.level + ' boxes' : bh.level;
       if (i % 100 === 0) { window.__cmaProg = `seat ${i}`; await yieldNow(); }
     }
     say(`seats: ${seats.filter(s => s.way).length} with a way; not sold: ${unsold.legroom.length} with no floor in front, ${unsold.noWay.length} with no way, ${unsold.view.length} not seeing the stage`);
+    // THE GALLERY DESK's crew (midtown.html, THE GALLERY DESK): each chair's way in from the doorway of its tier that reaches it shortest
+    const crew = [], dk = M.carolMorsani.built && M.carolMorsani.built.desk;
+    if (dk) for (const post of dk.posts) {
+      const n = snapTo(post.x, post.y, post.z, 0.35, 0.15); if (n < 0) { crew.push({ role: post.role, post: [post.x, post.y, post.z], why: 'no floor at the chair' }); continue; }
+      let bh = null, bc = Infinity; for (const h of doors) { const d = Fin[h.id].d[n]; if (d < Infinity && d * G.cell + lobbyCost(h) < bc) { bc = d * G.cell + lobbyCost(h); bh = h; } }
+      const p = bh ? way(Fin[bh.id], n) : null;
+      crew.push(p ? { role: post.role, post: [post.x, post.y, post.z], door: bh.id, way: rnd(p) } : { role: post.role, post: [post.x, post.y, post.z], why: 'no way to the chair' });
+    }
+    say(`the desk's crew: ${crew.map(c => `${c.role} ${c.way ? 'by ' + c.door : c.why}`).join(', ') || 'no desk'}`);
     if (opts.keep) Object.assign(window.__cmaNav, { Fs, hubs, seats, unsold });
     if (opts.stop === 'seats') return { log };
     // 7. THE LOBBY'S WAYS: street door → the orchestra doorways and the stairs' feet; stair foot → its doorways
@@ -315,7 +334,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
       grid: { cell: G.cell, rise: RISE, head: HEAD, room: { seats: 0, stairs: 0.1, floors: 0.2 }, nodes: N, walkable: np },
       hubs: hubs.map(h => ({ id: h.id, kind: h.kind, level: h.level, name: h.name, side: h.side, at: h.at && rnd([h.at])[0], mouth: h.mouth, out: h.out, stair: h.stair, unreached: h.unreached || undefined })),
       seats: seats.map(s => s.way ? { i: s.i, level: s.level, door: s.door, seen: s.seen, leg: s.leg, way: s.way } : { i: s.i }),
-      unsold, ways, spots: spots.map(s => ({ id: s.id, level: s.level, at: s.at, to: s.to })), log,
+      unsold, crew, ways, spots: spots.map(s => ({ id: s.id, level: s.level, at: s.at, to: s.to })), log,
     };
     say('done');
     return out;

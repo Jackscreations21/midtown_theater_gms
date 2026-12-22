@@ -3530,3 +3530,9 @@ include the place a failure would show — the corridor behind the house, not on
 - **`color.multiplyScalar` on an unlit material is linear:** 0.16 is 44 % on screen. The house "dimmed" to 0.16 still read as lit;
   the house out is 0.03.
 - **`main` had merge markers committed in STATE.md** (the openings / morsani-backstage merge): grep for `<<<<<<<` after a merge.
+- **Another helper drove my headless Chrome through the same debugging port** (both used 9394; my page turned up on their server's
+  URL and their files in the shared scratchpad overwrote mine, `nav.js` and all). Pick an unusual port pair, keep your scripts in a
+  folder of your own under the scratchpad, and check `location.href` before trusting a result.
+- **A person's moment "in a wall" can be a floor test, not a wall**: the moments' test took 0.25 m off the floor where the ways' test
+  took the walk's step (0.4 m); a way along a row's front edge passed both the ways' test and the walls, then failed the moments'.
+  Test both with the walk's own numbers.
