@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City cars and traffic — test page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- THE CITY'S CARS AND TRAFFIC, on their own: not part of the game yet (docs/city-traffic.md).
+     The map's roads and water flat in 3D, downtown's blocks as plain massing, bridges raised; traffic from
+     assets/city/traffic.js; a car you can drive. URL: ?hour=17.5 ?weekend=1 ?view=junction|bridge|expressway|suburb|downtown
+     ?drive=1 (in a car at once) ?type=suv ?garage=saloon (one car type close up) ?seed=1 ?checks=1 (run the checks on load) -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f16; font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #e9ecf1; }
+  canvas#gl { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; left: 12px; top: 12px; width: 300px; background: rgba(14, 18, 26, 0.82); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(6px); }
+  #hud h1 { font-size: 14px; margin: 0 0 6px; letter-spacing: 0.02em; }
+  #hud .row { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  #hud button { background: #263042; color: #e9ecf1; border: 1px solid #3a4760; border-radius: 6px; padding: 4px 8px; font: inherit; cursor: pointer; }
+  #hud button:hover { background: #33405a; }
+  #hud button.on { background: #3f6fb5; border-color: #5d8bd2; }
+  #time { font-size: 22px; font-weight: 600; min-width: 92px; font-variant-numeric: tabular-nums; }
+  #slider { width: 100%; }
+  #read { font-variant-numeric: tabular-nums; color: #b9c2d0; white-space: pre; font-size: 12px; margin-top: 6px; }
+  #speedo { position: fixed; right: 24px; bottom: 360px; font: 600 46px/1 system-ui, sans-serif; text-align: right; text-shadow: 0 2px 8px rgba(0,0,0,0.6); display: none; }
+  #speedo small { display: block; font-size: 13px; font-weight: 500; opacity: 0.8; }
+  #mini { position: fixed; right: 12px; bottom: 12px; width: 320px; height: 320px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #0e1520; }
+  #miniBar { position: fixed; right: 12px; bottom: 336px; display: flex; gap: 6px; }
+  #miniBar button { background: rgba(38,48,66,0.9); color: #e9ecf1; border: 1px solid #3a4760; border-radius: 6px; padding: 2px 8px; font: 12px system-ui; cursor: pointer; }
+  #miniBar button.on { background: #3f6fb5; }
+  #help { color: #8f9bb0; font-size: 11.5px; margin-top: 6px; }
+  #checks { position: fixed; left: 330px; top: 12px; max-width: 760px; max-height: 80vh; overflow: auto; background: rgba(14,18,26,0.92); border-radius: 10px; padding: 10px 12px; display: none; font-size: 12px; }
+  #checks table { border-collapse: collapse; } #checks td { padding: 3px 6px; border-bottom: 1px solid #263042; vertical-align: top; }
+  .pass { color: #6fdc8c; } .fail { color: #ff7b72; }
+  #toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(14,18,26,0.9); padding: 6px 12px; border-radius: 8px; display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud">
+  <h1>City traffic — test page</h1>
+  <div class="row"><span id="time">5:30 pm</span><button id="wk">Weekday</button><button id="play">▶ ×1</button></div>
+  <input id="slider" type="range" min="0" max="1439" step="5" value="1050">
+  <div class="row">
+    <button data-go="junction">Downtown junction</button><button data-go="downtown">Downtown</button><button data-go="bridge">Bridge</button>
+    <button data-go="expressway">Expressway</button><button data-go="suburb">Suburb</button>
+  </div>
+  <div class="row"><button id="drive">Take a car (F)</button><button id="cam">Camera (C)</button><button id="snd">Sound: off</button><button id="chk">Run checks</button></div>
+  <div id="read">…</div>
+  <div id="help">Free camera: drag to orbit, right-drag to pan, wheel to zoom. Driving: W/S or ↑/↓ throttle and brake (hold S when stopped to reverse), A/D steer, Space handbrake, H horn, L lights, Q/E indicators, C camera, F out. A gamepad works too.</div>
+</div>
+<div id="speedo"><span id="mph">0</span><small>mph · <span id="gear">D</span></small></div>
+<div id="miniBar"><button id="mCity" class="on">City</button><button id="mLocal">Local</button></div>
+<canvas id="mini" width="640" height="640"></canvas>
+<div id="checks"></div>
+<div id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Traffic, buildRoadGraph, roadMeshes, clock12, demand, demandTable, CLASSES, carriageHalf, signalState } from './assets/city/traffic.js';
+import { TYPES, TYPE_KEYS } from './assets/city/car-models.js';
+
+const Q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const M = await (await fetch('assets/city/city-map.json')).json();
+const tg0 = performance.now();
+const G = buildRoadGraph(M);
+const graphMs = performance.now() - tg0;
+
+// ---------------------------------------------------------------- renderer, scene, camera
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.3, 40000);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.maxDistance = 20000; controls.minDistance = 4;
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x4a4a3a, 0.8); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.4); scene.add(sun); scene.add(sun.target);
+scene.fog = new THREE.FogExp2(0xa9bccf, 0.00011);
+
+// the sky as an environment for reflections (cars' paint and glass), rebuilt as the hour changes
+const pmrem = new THREE.PMREMGenerator(renderer);
+const skyScene = new THREE.Scene(), skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, bot: { value: new THREE.Color() } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform vec3 top, mid, bot; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(mid, top, pow(h, 0.6)) : mix(mid, bot, pow(-h, 0.4)); gl_FragColor = vec4(c, 1.0); }' });
+skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat));
+let envRT = null, envHour = -1;
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(30000, 32, 16), skyMat); skyDome.material.depthWrite = false; skyDome.renderOrder = -1; scene.add(skyDome);
+skyDome.material.fog = false;
+
+// ---------------------------------------------------------------- the land, the water, the districts
+const Y = { ground: -0.6, water: -0.35, island: -0.25, district: -0.15, creek: -0.1 };
+function shapeOf(P) { const s = new THREE.Shape(); P.forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z)); return s; }
+function flat(P, y, mat) { const g = new THREE.ShapeGeometry(shapeOf(P)); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; scene.add(m); return m; }
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40000, 50000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6f7a55, roughness: 1 }));
+ground.position.set(-500, Y.ground, -1500); scene.add(ground);
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x1d4a5c, roughness: 0.12, metalness: 0.2 });
+for (const w of M.water) if (w.poly) flat(w.poly, w.kind === 'pond' || w.kind === 'lake' ? Y.creek + 0.02 : Y.water, waterMat);
+for (const w of M.water) if (w.kind === 'creek') { const pts = w.line.map(([x, z]) => [x, z, 0]); const g = ribbonGeo(pts, w.width || 20, Y.creek); scene.add(new THREE.Mesh(g, waterMat)); }
+const islandMat = new THREE.MeshStandardMaterial({ color: 0xd9cfa8, roughness: 1 });
+for (const i of M.islands) flat(i.poly, Y.island, islandMat);
+const ZC = { 'downtown-tower': 0x8c8a86, 'downtown-midrise': 0x8f8c86, 'downtown-shopfront': 0x948f86, 'theatre-district': 0x8e8a84, 'fl-commercial-strip': 0x8a8b78, 'fl-civic': 0x7f8a64,
+  'fl-waterfront': 0x93977a, 'fl-resort': 0xc9c09a, 'suburb-house': 0x6e8250, 'suburb-apartment': 0x76845c, industrial: 0x80806f, park: 0x557440 };
+for (const d of M.districts) flat(d.poly, Y.district, new THREE.MeshStandardMaterial({ color: ZC[d.zone] || 0x6f7a55, roughness: 1 }));
+function ribbonGeo(pts, w, y) {
+  const a = []; for (let i = 0; i + 1 < pts.length; i++) { const p = pts[i], q = pts[i + 1], dx = q[0] - p[0], dz = q[1] - p[1], d = Math.hypot(dx, dz) || 1, nx = -dz / d * w / 2, nz = dx / d * w / 2;
+    a.push(p[0] - nx, y, p[1] - nz, p[0] + nx, y, p[1] + nz, q[0] + nx, y, q[1] + nz, p[0] - nx, y, p[1] - nz, q[0] + nx, y, q[1] + nz, q[0] - nx, y, q[1] - nz); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); return g;
+}
+// the roads
+const roads = roadMeshes(G, { y0: 0 }); scene.add(roads);
+
+// ---------------------------------------------------------------- downtown's blocks: plain massing with windows
+function windowTex(lit) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = lit ? '#000' : '#bdb6aa'; x.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) {
+    const on = lit ? Math.random() < 0.45 : true; if (!on) continue;
+    x.fillStyle = lit ? `hsl(${38 + Math.random() * 12}, 70%, ${55 + Math.random() * 25}%)` : (Math.random() < 0.5 ? '#2c3a48' : '#34424f');
+    x.fillRect(k * 64 + 12, r * 64 + 14, 40, 38);
+    if (!lit) { x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(k * 64 + 12, r * 64 + 14, 40, 6); }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 10, 1 / 15); t.colorSpace = lit ? THREE.SRGBColorSpace : THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const wallMat = new THREE.MeshStandardMaterial({ map: windowTex(false), emissiveMap: windowTex(true), emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, roughness: 0.8 });
+const roofMat = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: 0.95 });
+function massing(list) {   // list: [{poly, h, color}] → two merged meshes (walls, roofs)
+  const W = { p: [], n: [], uv: [], c: [] }, R = { p: [], n: [] };
+  for (const b of list) {
+    const g = new THREE.ExtrudeGeometry(shapeOf(b.poly), { depth: b.h, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
+    const P = g.attributes.position.array, N = g.attributes.normal.array, U = g.attributes.uv.array, col = new THREE.Color(b.color);
+    for (const gr of g.groups) for (let i = gr.start; i < gr.start + gr.count; i++) {
+      if (gr.materialIndex === 0) { R.p.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); R.n.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); }
+      else { W.p.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); W.n.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); W.uv.push(U[i * 2], U[i * 2 + 1]); W.c.push(col.r, col.g, col.b); }
+    }
+    g.dispose();
+  }
+  const gw = new THREE.BufferGeometry(); gw.setAttribute('position', new THREE.Float32BufferAttribute(W.p, 3)); gw.setAttribute('normal', new THREE.Float32BufferAttribute(W.n, 3)); gw.setAttribute('uv', new THREE.Float32BufferAttribute(W.uv, 2)); gw.setAttribute('color', new THREE.Float32BufferAttribute(W.c, 3));
+  const gr = new THREE.BufferGeometry(); gr.setAttribute('position', new THREE.Float32BufferAttribute(R.p, 3)); gr.setAttribute('normal', new THREE.Float32BufferAttribute(R.n, 3));
+  scene.add(new THREE.Mesh(gw, wallMat)); scene.add(new THREE.Mesh(gr, roofMat));
+}
+function srand(i) { let a = (i * 2654435761) >>> 0; a ^= a >>> 15; a = Math.imul(a, 2246822507) >>> 0; a ^= a >>> 13; return (a >>> 0) / 4294967296; }
+const ZW = { 'downtown-tower': ['#c9cfd6', '#aeb8c2', '#d8d2c4'], 'downtown-midrise': ['#c8b8a0', '#b49a82', '#d2c6b0'], 'downtown-shopfront': ['#b0785a', '#c49a72', '#a8624a'], 'theatre-district': ['#c2a98a', '#b8b0a2', '#9c7c64'], park: ['#888'] };
+const blocks = [];
+M.blocks.forEach((b, i) => {
+  if (b.zone === 'park') return;
+  const [lo, hi] = b.storeys, r = srand(i), st = Math.round(lo + (hi - lo) * r * r), cs = ZW[b.zone] || ['#bbb'];
+  // inset the block from the street line (the pavement) a little: shrink toward its centroid by 2.5 m
+  blocks.push({ poly: inset(b.poly, 3.2), h: 5 + st * 4, color: cs[Math.floor(srand(i + 7) * cs.length)] });
+});
+for (const t of M.existing.theatres) blocks.push({ poly: t.poly, h: 24, color: '#c9a77c' });
+for (const f of M.existing.fronts) blocks.push({ poly: f.poly, h: f.top || 18, color: '#b9a48a' });
+massing(blocks);
+function inset(P, d) {
+  let cx = 0, cz = 0; for (const [x, z] of P) { cx += x; cz += z; } cx /= P.length; cz /= P.length;
+  return P.map(([x, z]) => { const dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz) || 1; const k = Math.max(0, (l - d * 1.4) / l); return [cx + dx * k, cz + dz * k]; });
+}
+// street lights downtown (points, at night)
+const lampPos = [];
+for (const e of G.edges) { if (!(e.road.grid || e.cls === 'broadway')) continue; const half = carriageHalf(e.cls) + 1.2; for (let i = 0; i + 1 < e.pts.length; i++) { const a = e.pts[i], b = e.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L; for (let s = 15; s < L - 10; s += 32) for (const sg of [-1, 1]) lampPos.push(a[0] + dx * s - dz * half * sg, 8.5, a[1] + dz * s + dx * half * sg); } }
+for (const e of G.edges) { if (e.road.grid || e.cls === 'broadway' || e.cls === 'expressway') continue; const half = carriageHalf(e.cls) + 1; for (let i = 0; i + 1 < e.pts.length; i++) { const a = e.pts[i], b = e.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L; for (let s = 10; s < L; s += 55) lampPos.push(a[0] + dx * s - dz * half, 9 + a[2], a[1] + dz * s + dx * half); } }
+const lampGeo = new THREE.BufferGeometry(); lampGeo.setAttribute('position', new THREE.Float32BufferAttribute(lampPos, 3));
+const lampTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,160,1)'); g.addColorStop(0.25, 'rgba(255,190,120,0.6)'); g.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const lamps = new THREE.Points(lampGeo, new THREE.PointsMaterial({ size: 9, map: lampTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffc98a })); scene.add(lamps);
+
+// ---------------------------------------------------------------- the traffic
+const KIT = Q.get('kit') === '1';   // ?kit=1: the streets kit's ground (assets/city/streets.js) round downtown, its signal heads driven by the traffic
+const T = new Traffic({ map: M, graph: G, scene, camera, seed: +(Q.get('seed') || 1), y0: KIT ? 0.71 : 0 });
+if (KIT) {
+  const STREETS = await import('./assets/city/streets.js');
+  await STREETS.ready;
+  roads.visible = false; lamps.visible = false; for (const o of [T.sigPole, T.sigBox, T.sigLamp, T.sigArm, T.stopOct, T.stopPost]) o.visible = false;
+  const R0 = (Q.get('kitRegion') || '-450,-700,650,350').split(',').map(Number), kitStats = [];
+  for (let x = R0[0]; x < R0[2]; x += 550) for (let z = R0[1]; z < R0[3]; z += 525) {
+    const ch = STREETS.buildGround(M, { x0: x, z0: z, x1: Math.min(R0[2], x + 550), z1: Math.min(R0[3], z + 525) }, 1, 0);
+    scene.add(ch.group); const b = T.bindStreetSignals(ch); kitStats.push({ ms: ch.stats.ms, signals: b.total, matched: b.matched });
+  }
+  window.__kit = { STREETS, kitStats };
+}
+let hour = Q.has('hour') ? +Q.get('hour') : 17.5, weekend = Q.get('weekend') === '1', speed = 0;
+T.setTime(hour, { weekend });
+const PLAYER = { active: false };
+let player = null;
+
+// ---------------------------------------------------------------- places to go
+const VIEWS = {};
+function nodeNear(x, z) { let b = null, bd = Infinity; for (const n of G.nodes) { const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; b = n; } } return b; }
+{
+  const j = nodeNear(107.55, -190);   // 13th Street × Marquee Avenue, across Broadway from the Van Wezel
+  VIEWS.junction = { target: [j.x, 0, j.z], cam: [j.x + 48, 34, j.z + 58] };
+  VIEWS.downtown = { target: [80, 0, -120], cam: [520, 420, 520] };
+  const cw = G.roads.find(r => r.id === 'bellamar-causeway'), sp = cw.spans[0], s = (sp[0] + sp[1]) / 2;
+  const P = cw.line, cum = cw.cum; let i = 0; while (i < cum.length - 2 && cum[i + 1] < s) i++; const t = (s - cum[i]) / (cum[i + 1] - cum[i]);
+  const bx = P[i][0] + (P[i + 1][0] - P[i][0]) * t, bz = P[i][1] + (P[i + 1][1] - P[i][1]) * t;
+  VIEWS.bridge = { target: [bx, 8, bz], cam: [bx + 140, 45, bz + 160] };
+  const ex = G.roads.find(r => r.id === 'expressway-9'); const exz = -300, exx = ex.line.reduce((a, p, k) => k && (p[1] - exz) * (ex.line[k - 1][1] - exz) <= 0 ? ex.line[k - 1][0] + (p[0] - ex.line[k - 1][0]) * (exz - ex.line[k - 1][1]) / (p[1] - ex.line[k - 1][1]) : a, 4800);
+  VIEWS.expressway = { target: [exx, 0, exz], cam: [exx + 120, 60, exz + 160] };
+  const sb = nodeNear(310, 3600);
+  VIEWS.suburb = { target: [sb.x, 0, sb.z], cam: [sb.x + 70, 40, sb.z + 90] };
+}
+function go(name) {
+  const v = VIEWS[name]; if (!v) return;
+  if (player && player.active) exitCar();
+  controls.target.set(...v.target); camera.position.set(...v.cam); controls.update();
+  T.focus = { x: v.target[0], z: v.target[2] }; T.updateNear(true);
+}
+for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => go(b.dataset.go);
+
+// ---------------------------------------------------------------- getting in and out (F)
+function enterCar() {
+  const at = { x: controls.target.x, z: controls.target.z };
+  player = T.enterCar(at, { radius: 40, type: Q.get('type') || 'saloon', moving: Q.get('drive') === '1' && !player });
+  if (player) { player.bindKeyboard && !player._bound && (player.bindKeyboard(window), player._bound = true); $('drive').textContent = 'Get out (F)'; $('speedo').style.display = 'block'; controls.enabled = false; }
+}
+function exitCar() {
+  const out = T.exitCar(); if (!out) return;
+  controls.enabled = true; controls.target.set(out.x, out.y + 1, out.z); camera.position.set(out.x - Math.cos(out.heading) * 14, out.y + 7, out.z - Math.sin(out.heading) * 14); controls.update();
+  $('drive').textContent = 'Take a car (F)'; $('speedo').style.display = 'none';
+}
+$('drive').onclick = () => (player && player.active) ? exitCar() : enterCar();
+addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.code === 'KeyF') { (player && player.active) ? exitCar() : enterCar(); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+$('cam').onclick = () => { if (player) player.camMode = player.camMode === 'chase' ? 'bonnet' : 'chase'; };
+
+// ---------------------------------------------------------------- the clock (12-hour, never 24)
+function setHour(h, snap = true) { hour = ((h % 24) + 24) % 24; T.setTime(hour, { weekend, snap }); $('slider').value = Math.round(hour * 60); paintTime(); }
+function paintTime() { $('time').textContent = clock12(hour); $('wk').textContent = weekend ? 'Weekend' : 'Weekday'; $('wk').classList.toggle('on', weekend); }
+$('slider').oninput = () => setHour($('slider').value / 60, false);
+$('slider').onchange = () => setHour($('slider').value / 60, true);
+$('wk').onclick = () => { weekend = !weekend; setHour(hour, true); };
+const speeds = [0, 1, 60, 300]; let si = 1;
+$('play').onclick = () => { si = (si + 1) % speeds.length; $('play').textContent = speeds[si] ? `▶ ×${speeds[si]}` : '❚❚ paused'; };
+$('snd').onclick = () => { if (T.sound.muted) { T.sound.enable(); $('snd').textContent = 'Sound: on'; } else { T.sound.mute(true); $('snd').textContent = 'Sound: off'; } };
+$('chk').onclick = () => runChecks();
+
+// ---------------------------------------------------------------- the light of the hour
+const C = (h) => new THREE.Color(h);
+function applyHour() {
+  const d = T.daylight, h = hour;
+  const az = (h - 6) / 12 * Math.PI, el = Math.sin(az);
+  sun.position.set(Math.cos(az) * 3000 + controls.target.x, Math.max(80, el * 3000), -1200 + controls.target.z); sun.target.position.copy(controls.target);
+  const dusk = Math.max(0, 1 - Math.abs(el) * 4) * (el > -0.15 ? 1 : 0);
+  sun.intensity = 2.6 * d; sun.color.copy(C(0xfff1dc)).lerp(C(0xff9a5a), dusk * 0.8);
+  hemi.intensity = 0.95 - 0.15 * d; hemi.color.copy(C(0x4a5e8c)).lerp(C(0xcfe0ff), d); hemi.groundColor.copy(C(0x6b5236)).lerp(C(0x4a4a3a), d);   // night: moonlight above, sodium glow bounced off the streets
+  const top = C(0x050912).lerp(C(0x4d7fbf), d), mid = C(0x0f1726).lerp(C(0xb7cde0), d).lerp(C(0xf0a36a), dusk * 0.6), bot = C(0x0a0d12).lerp(C(0x7d8470), d);
+  skyMat.uniforms.top.value.copy(top); skyMat.uniforms.mid.value.copy(mid); skyMat.uniforms.bot.value.copy(bot);
+  scene.fog.color.copy(mid); scene.fog.density = 0.00008 + 0.00004 * (1 - d);
+  wallMat.emissiveIntensity = (1 - d) * (hour > 1 && hour < 5.5 ? 0.35 : 0.7); lamps.visible = d < 0.6 && !KIT; if (KIT && window.__kit) window.__kit.STREETS.setNight(1 - d); lamps.material.opacity = Math.min(1, (0.6 - d) * 3);
+  renderer.toneMappingExposure = 1.0 + (1 - d) * 0.9;
+  if (Math.abs(h - envHour) > 0.2 || !envRT) { if (envRT) envRT.dispose(); envRT = pmrem.fromScene(skyScene, 0); scene.environment = envRT.texture; envHour = h; }
+}
+
+// ---------------------------------------------------------------- the mini-map: the city, roads coloured by traffic density
+const mini = $('mini'), mx = mini.getContext('2d'); let miniMode = 'city', miniT = 0;
+$('mCity').onclick = () => { miniMode = 'city'; $('mCity').classList.add('on'); $('mLocal').classList.remove('on'); };
+$('mLocal').onclick = () => { miniMode = 'local'; $('mLocal').classList.add('on'); $('mCity').classList.remove('on'); };
+const waterPaths = M.water.filter(w => w.poly).map(w => { const p = new Path2D(); w.poly.forEach(([x, z], i) => i ? p.lineTo(x, z) : p.moveTo(x, z)); p.closePath(); return p; });
+const islePaths = M.islands.map(w => { const p = new Path2D(); w.poly.forEach(([x, z], i) => i ? p.lineTo(x, z) : p.moveTo(x, z)); p.closePath(); return p; });
+const dens = new Float32Array(G.links.length);
+function drawMini() {
+  const W = mini.width, H = mini.height, f = T.focus;
+  let sc, ox, oz;
+  if (miniMode === 'city') { sc = Math.min(W / 13500, H / 25500); ox = -7000 - (W / sc - 13000) / 2; oz = -14000 - (H / sc - 25000) / 2; }
+  else { sc = W / 3200; ox = f.x - 1600; oz = f.z - 1600; }
+  mx.setTransform(1, 0, 0, 1, 0, 0); mx.fillStyle = '#5d6b4a'; mx.fillRect(0, 0, W, H);
+  mx.setTransform(sc, 0, 0, sc, -ox * sc, -oz * sc);
+  mx.fillStyle = '#1c3f52'; for (const p of waterPaths) mx.fill(p);
+  mx.fillStyle = '#cfc6a2'; for (const p of islePaths) mx.fill(p);
+  T.linkDensity(dens);
+  mx.lineCap = 'round';
+  for (const L of G.links) {
+    const k = dens[L.id] / Math.max(1, CLASSES[L.cls].density);   // share of the peak density
+    const col = k < 0.1 ? '#3c4a5c' : k < 0.6 ? '#4fbf6a' : k < 1.1 ? '#e6c84a' : '#e5553f';   // the share of the road's peak density: grey empty, green moving, yellow busy, red over the peak (queues)
+    mx.strokeStyle = col; mx.lineWidth = Math.max(1.6 / sc, (L.cls === 'expressway' ? 18 : L.cls === 'street' ? 6 : 10) * (miniMode === 'city' ? 1 : 0.6));
+    mx.beginPath(); mx.moveTo(L.px[0], L.pz[0]); for (let i = 1; i < L.px.length; i++) mx.lineTo(L.px[i], L.pz[i]); mx.stroke();
+  }
+  // the near zone and where you are
+  mx.strokeStyle = 'rgba(255,255,255,0.7)'; mx.lineWidth = 2 / sc; mx.beginPath(); mx.arc(f.x, f.z, T.R, 0, Math.PI * 2); mx.stroke();
+  mx.fillStyle = '#fff'; mx.beginPath(); mx.arc(f.x, f.z, 7 / sc, 0, Math.PI * 2); mx.fill();
+  mx.setTransform(1, 0, 0, 1, 0, 0); mx.fillStyle = 'rgba(14,18,26,0.75)'; mx.fillRect(8, H - 40, 300, 32);
+  mx.font = '22px system-ui'; mx.fillStyle = '#e9ecf1'; mx.fillText(`Traffic ${clock12(hour)} · ${miniMode === 'city' ? 'whole city' : '3.2 km'}`, 16, H - 16);
+}
+
+// ---------------------------------------------------------------- the garage (one car type close up, for pictures)
+if (Q.get('garage')) {
+  const k = Q.get('garage'), t = TYPES[k], j = nodeNear(5.55, -400);
+  const L = G.links.find(l => l.cls === 'avenue' && Math.abs(l.pz[0] - (-454)) < 2 && l.px[0] < 300 && l.px[0] > 0) || G.links[0];
+  const p = {}; (await import('./assets/city/traffic.js')).linkPos(L, (L.t0 + L.end) / 2, L.park[0] ?? L.offs[L.n - 1], p);
+  T.statics.push({ x: p.x, z: p.z, y: p.y, h: p.h, L: t.L, W: t.W, type: TYPE_KEYS.indexOf(k), paint: +(Q.get('paint') || 8) });
+  const a = +(Q.get('ang') || 0.65), dist = Math.max(7.5, t.L * 1.35);
+  controls.target.set(p.x, 0.9 + t.H * 0.25, p.z); camera.position.set(p.x + Math.cos(p.h + a) * dist, 2.1 + t.H * 0.3, p.z + Math.sin(p.h + a) * dist); controls.update();
+  T.focus = { x: p.x, z: p.z };
+  void j;
+  // the garage: the traffic held still, nothing parked or driving within 9 m of the car
+  T.setTime(hour, { weekend, snap: true }); T.updateNear(true);
+  for (let c = 0; c < T.CAP; c++) if (T.mode[c] >= 2) { T.poseAll(); if (Math.hypot(T.px[c] - p.x, T.pz[c] - p.z) < 9) T.removeCar(c); }
+  T.paused = true; window.__garage = true;
+}
+
+// ---------------------------------------------------------------- the frame
+let last = performance.now(), frames = 0, fpsT = 0, fps = 0, frameMs = 0, readT = 0;
+if (!window.__garage) T.setTime(hour, { weekend, snap: true });
+if (Q.get('view')) go(Q.get('view')); else if (!Q.get('garage')) go('junction');
+paintTime(); applyHour();
+if (Q.get('drive') === '1') { enterCar(); }
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; frames++; fpsT += dt; frameMs = frameMs * 0.9 + dt * 1000 * 0.1;
+  if (fpsT >= 0.5) { fps = frames / fpsT; frames = 0; fpsT = 0; }
+  if (speeds[si] > 1) { hour = (hour + dt * speeds[si] / 3600) % 24; T.setTime(hour, { weekend }); if (Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) { $('slider').value = Math.round(hour * 60); paintTime(); } }
+  const driving = player && player.active;
+  const focus = driving ? { x: player.x, z: player.z } : { x: controls.target.x, z: controls.target.z };
+  T.update(speeds[si] === 0 ? 0 : dt, { focus, camera });
+  if (KIT && window.__kit) window.__kit.STREETS.update(dt);
+  if (driving) player.updateCamera(camera, dt); else controls.update();
+  applyHour();
+  skyDome.position.copy(camera.position);
+  renderer.render(scene, camera);
+  if (driving) { $('mph').textContent = Math.round(player.speedMph); $('gear').textContent = player.reversing ? 'R' : (Math.abs(player.vf) < 0.3 ? 'N' : 'D' + (player.gear || 1)); }
+  readT -= dt; if (readT <= 0) {
+    readT = 0.3;
+    const c = T.counts(), info = renderer.info.render;
+    $('read').textContent = `cars simulated  ${c.near} near · ${c.far} far · ${c.parked} parked\ncars drawn      ${T.drawStats.hi} detailed · ${T.drawStats.lo} low · ${T.drawStats.points} lights\nframe           ${frameMs.toFixed(1)} ms (${fps.toFixed(0)} fps) · traffic ${T.lastMs ? T.lastMs.total.toFixed(2) : '-'} ms\ndraw calls      ${info.calls} · triangles ${(info.triangles / 1000).toFixed(0)}k\ndemand here     ${(demand(hour, weekend, 'theatre-district') * 100).toFixed(0)}% (theatre district) · ${(demand(hour, weekend, 'suburb-house') * 100).toFixed(0)}% (suburbs)\nroad graph      ${G.links.length} links · ${G.nodes.length} junctions · ${G.spaces.length} kerb spaces · built in ${graphMs.toFixed(0)} ms`;
+  }
+  miniT -= dt; if (miniT <= 0) { miniT = 0.5; drawMini(); }
+}
+requestAnimationFrame(frame);
+
+// ---------------------------------------------------------------- the checks
+async function runChecks() {
+  const box = $('checks'); box.style.display = 'block'; box.innerHTML = 'Running the checks (about a minute)…';
+  const r = await T.check({});
+  box.innerHTML = `<b class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'ALL PASS' : 'SOME FAIL'}</b><table>${r.rows.map(x => `<tr><td class="${x.pass ? 'pass' : 'fail'}">${x.pass ? 'PASS' : 'FAIL'}</td><td>${x.check}</td><td>${x.detail}</td></tr>`).join('')}</table><button onclick="this.parentNode.style.display='none'">Close</button>`;
+  return r;
+}
+window.CITY_TRAFFIC = { T, G, M, camera, controls, renderer, scene, go, setHour, enterCar, exitCar, check: runChecks, demandTable, clock12, get player() { return player; }, setWeekend(w) { weekend = w; setHour(hour, true); }, setSpeed(i) { si = i; }, drawMini, VIEWS, graphMs, ready: true };
+if (Q.get('checks') === '1') runChecks();
+if (Q.get('hud') === '0') for (const id of ['hud', 'mini', 'miniBar']) $(id).style.display = 'none';
+</script>
+</body>
+</html>

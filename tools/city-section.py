@@ -74,14 +74,36 @@ def district_at(d, p):
     for x in d['districts']:
         if bb_overlap(x['_bb'], [p[0], p[1], p[0], p[1]]) and inside(p, x['poly']): return x
     return None
-def road_hit(d, p, margin=0.0):
-    """The first road whose corridor (half its width plus margin) holds p, or None."""
-    for r in d['_roads']:
-        h = r['width'] / 2 + margin
-        bb = r['_bb']
-        if p[0] < bb[0] - h or p[0] > bb[2] + h or p[1] < bb[1] - h or p[1] > bb[3] + h: continue
-        if line_dist(p, r['line']) < h: return r
-    return None
+RH_CELL = 100.0
+def _road_grid(roads):
+    g = {}
+    for n, r in enumerate(roads):
+        L = r['line']; h = r['width'] / 2 + 4
+        for i in range(len(L) - 1):
+            a, b = L[i], L[i + 1]
+            for gx in range(int(math.floor((min(a[0], b[0]) - h) / RH_CELL)), int(math.floor((max(a[0], b[0]) + h) / RH_CELL)) + 1):
+                for gz in range(int(math.floor((min(a[1], b[1]) - h) / RH_CELL)), int(math.floor((max(a[1], b[1]) + h) / RH_CELL)) + 1):
+                    s = g.setdefault((gx, gz), [])
+                    if not s or s[-1][0] != n or s[-1][1] != i: s.append((n, i))
+    return g
+def road_hit(d, p, margin=0.0, local=True):
+    """The first road whose corridor (half its width plus margin) holds p, or None: the map's roads, and (v1.2) the streets
+    kit's local streets round the section being checked, when they are loaded (d['_locals'], from tools/city-streets-export.mjs)."""
+    roads = d['_roads'] + (d.get('_locals') or [] if local else [])
+    key = (len(d['_roads']), d.get('_ltok', 0) if local else 0)
+    if d.get('_rgk') != key: d['_rg'] = _road_grid(roads); d['_rgk'] = key; d['_rgroads'] = roads
+    roads = d['_rgroads']; best = None
+    for n, i in d['_rg'].get((int(math.floor(p[0] / RH_CELL)), int(math.floor(p[1] / RH_CELL))), []):
+        if margin > 4 - 1e-9: break
+        r = roads[n]
+        if seg_dist(p, r['line'][i], r['line'][i + 1]) < r['width'] / 2 + margin and (best is None or n < best): best = n
+    if margin > 4 - 1e-9:   # (wide margins: the plain scan)
+        for r in roads:
+            h = r['width'] / 2 + margin; bb = bbox(r['line'])
+            if p[0] < bb[0] - h or p[0] > bb[2] + h or p[1] < bb[1] - h or p[1] > bb[3] + h: continue
+            if line_dist(p, r['line']) < h: return r
+        return None
+    return roads[best] if best is not None else None
 def broadway_corridor(d):
     """The game's own street (THE STREET): its built stretch, building line to building line, as a ring."""
     B = d['existing']['broadway']; return [B['northLine'][0], B['northLine'][1], B['southLine'][1], B['southLine'][0]]
@@ -322,6 +344,7 @@ SPEC_KEYS = {'style', 'zone', 'piece', 'w', 'd', 'storeys', 'seed', 'corner', 'f
              'roofItems', 'signs', 'lettering', 'landscape', 'words'}
 BAY = 6.0
 RULE_KINDS = {'houses', 'apartments', 'strip', 'civic', 'industrial', 'resort', 'waterfront'}
+STREET_LOT_KINDS = {'houses', 'apartments', 'strip', 'industrial'}   # v1.2: the kinds with streets-kit lots (street-lots.js RULE_LOT_KIND)
 KINDS = {
     'use': {'office', 'apartments', 'hotel', 'shop', 'restaurant', 'theatre-front', 'house', 'townhouse', 'civic', 'church',
             'school', 'hospital', 'warehouse', 'factory', 'garage', 'mixed', 'motel', 'mall', 'stadium', 'terminal', 'petrol', 'other'},
@@ -343,6 +366,47 @@ LOWRISE_SHARE = 0.25   # lots marked lowrise (a bank hall, a church among towers
 
 def load_index():
     return json.load(open(INDEX, encoding='utf-8')) if os.path.exists(INDEX) else None
+
+# ------------------------------------------------------------------ the streets kit and the street-lot rules, through node (v1.2)
+# The streets kit (assets/city/streets/net.js) and the shared expansion of `layout: "street-lots"` rules
+# (assets/city/street-lots.js) are JavaScript: tools/city-streets-export.mjs runs them in node and writes, under .claude/
+# (gitignored), the section's local streets and kit lots, and its rules laid out. They are made again when missing or
+# when an input changed (each file records the sha1 of its inputs).
+STREETS_DIR = os.path.join(ROOT, '.claude', 'city-streets')
+EXPORT_JS = os.path.join(ROOT, 'tools', 'city-streets-export.mjs')
+KIT_INPUTS = ['assets/city/city-map.json', 'assets/city/streets/net.js', 'tools/city-streets-export.mjs']
+_sha_cache = {}
+def _sha(rel):
+    import hashlib
+    p = os.path.join(ROOT, rel); st = os.stat(p); k = (p, st.st_mtime_ns, st.st_size)
+    if k not in _sha_cache: _sha_cache[k] = hashlib.sha1(open(p, 'rb').read()).hexdigest()
+    return _sha_cache[k]
+def _fresh(path, inputs):
+    if not os.path.exists(path): return False
+    try: got = json.load(open(path, encoding='utf-8')).get('inputs') or {}
+    except Exception: return False
+    return all(got.get(k) == _sha(k) for k in inputs) and set(got) == set(inputs)
+def ensure_streets(sid, path=None, streets_only=False):
+    """The section's streets export and (unless streets_only) its rules laid out: (streets, expanded or None, error or None)."""
+    sp = os.path.join(STREETS_DIR, sid + '.streets.json'); ep = os.path.join(STREETS_DIR, sid + '.expanded.json')
+    rel = os.path.relpath(path, ROOT).replace('\\', '/') if path else None
+    need_s = not _fresh(sp, KIT_INPUTS)
+    need_e = not streets_only and rel and not _fresh(ep, KIT_INPUTS + ['assets/city/street-lots.js', rel])
+    if need_s or need_e:
+        import subprocess
+        cmd = ['node', EXPORT_JS, path or sid] + (['--streets-only'] if streets_only or not rel else [])
+        try: res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+        except FileNotFoundError: return None, None, 'node not found: tools/city-streets-export.mjs needs node'
+        if res.returncode != 0: return None, None, 'tools/city-streets-export.mjs failed: ' + (res.stderr or res.stdout)[-400:]
+    S = json.load(open(sp, encoding='utf-8')) if os.path.exists(sp) else None
+    E = json.load(open(ep, encoding='utf-8')) if (rel and not streets_only and os.path.exists(ep)) else None
+    return S, E, None
+def locals_of(streets):
+    """The kit's local streets as the checker's roads: {id, width (building line to building line), line, local}."""
+    out = []
+    for r in (streets or {}).get('roads') or []:
+        if r.get('local'): out.append({'id': r['id'], 'class': r['cls'], 'name': r.get('name'), 'width': 2 * r['hw'], 'line': r['line'], 'local': True, '_bb': bbox(r['line'])})
+    return out
 
 def building_rect(b):
     """The building's footprint in the world: the kit's frame (x 0..W along the front, z 0..D back, the front on z = 0
@@ -400,9 +464,21 @@ def check(path, d=None, idx=None):
     except Exception as e:
         row('reads as JSON', False, str(e)); return rows
     row('reads as JSON', True, os.path.relpath(path, ROOT))
-    row('format and version (1 or 1.1)', S.get('format') == 'midtown-city-section' and S.get('version') in (1, 1.1), '%s v%s' % (S.get('format'), S.get('version')))
+    row('format and version (1, 1.1 or 1.2)', S.get('format') == 'midtown-city-section' and S.get('version') in (1, 1.1, 1.2), '%s v%s' % (S.get('format'), S.get('version')))
     sec = next((s for s in idx['sections'] if s['id'] == S.get('id')), None) if idx else None
     sample = S.get('sample') is True
+    # v1.2: the streets kit's local streets round the section (road clearance, 'street' fronts) and its street-lot rules laid
+    # out by the shared function, both from tools/city-streets-export.mjs (node)
+    slr = [r for r in S.get('rules') or [] if r.get('layout') == 'street-lots']
+    streets, X, xerr = (None, None, None)
+    if sec or slr:
+        streets, X, xerr = ensure_streets(S.get('id') or 'section', path)
+    d['_locals'] = locals_of(streets); d['_ltok'] = d.get('_ltok', 0) + 1
+    houses = (X or {}).get('houses') or []
+    if slr or xerr:
+        det = xerr or ('%d rules: %d buildings on %d kit lots, %d lots left empty (nothing in the mix fits), %d kit lots claimed; hash %s' % (
+            len(slr), len(houses), sum(v['lots'] for v in (X or {}).get('rules', {}).values()), sum(1 for k in (X or {}).get('skipped') or [] if k.get('lot')), len((X or {}).get('claimed') or []), (X or {}).get('hash')))
+        row('street-lot rules laid out (assets/city/street-lots.js, the shared function)', not xerr and X is not None, det)
     row('id in the index (or a marked sample)', sec is not None or sample, S.get('id'))
     miss = [k for k in ('id', 'name', 'lots') if k not in S]
     row('required keys (id, name, lots)', not miss, 'missing ' + ', '.join(miss) if miss else '')
@@ -452,9 +528,21 @@ def check(path, d=None, idx=None):
             if not (max(1, lo // 2) <= n <= hi + max(2, hi // 4)): badh.append('%s %s storeys for %s (%d-%d)' % (lid, n, spec['style'], lo, hi))
             blk = next((k for k in d['blocks'] if k['id'] == o.get('block')), None)
             if blk and not ((o.get('lowrise') or blk['storeys'][0] * 0.5 <= n) and n <= blk['storeys'][1] * 1.25): badh.append('%s %s outside block %s' % (lid, n, blk['storeys']))
-            if o.get('lowrise'): lowr.setdefault(o.get('block'), 0); lowr[o.get('block')] += 1
+            if o.get('lowrise') and o.get('block'): lowr.setdefault(o.get('block'), 0); lowr[o.get('block')] += 1   # (v1.2: a lot with no block has no band to go under: lowrise is allowed and not counted)
         R4, size, _ = building_rect(b)
         if any(not inside_tol(p, o['poly']) for p in R4): notin.append(lid)
+        rects.append((lid, R4, bbox(R4), spec, b))
+    nlisted = len(rects)
+    rule_by = {r.get('id'): r for r in slr}
+    for h in houses:
+        r = rule_by.get(h['rule']) or {}; spec = h['spec']; lid = h['id']
+        if h.get('use') not in KINDS['use']: uses.append('%s:%s' % (lid, h.get('use')))
+        zl = KIT_STYLES[spec['style']][0] if spec.get('style') in KIT_STYLES else KIT_PIECES[spec['piece']][0] if spec.get('piece') in KIT_PIECES else []
+        zone = (district_at(d, centroid(h['poly'])) or {}).get('zone')
+        if zone not in zl and not r.get('styleOverride'): badzone.append('%s %s in %s' % (lid, spec.get('style') or spec.get('piece'), zone))
+        b = {'spec': spec, 'at': h['at'], 'rot': h['rot']}
+        R4, size, _ = building_rect(b)
+        if any(not inside_tol(p, h['poly']) for p in R4): notin.append(lid)
         rects.append((lid, R4, bbox(R4), spec, b))
     row('every building lot has a use from the list', not uses, ', '.join(uses[:6]))
     row("building specs are the kit's (style or piece, w/d bays, storeys, seed, faces)", not badspec, '; '.join(badspec[:4]) or '%d buildings' % len(built))
@@ -462,9 +550,9 @@ def check(path, d=None, idx=None):
     per_blk = {}
     for o in built: per_blk[o.get('block')] = per_blk.get(o.get('block'), 0) + 1
     for k, v in lowr.items():
-        if k is None or v > max(1, int(per_blk.get(k, 0) * LOWRISE_SHARE)): badh.append('%s: %d lowrise of %d (at most %d%%, or one)' % (k, v, per_blk.get(k, 0), LOWRISE_SHARE * 100))
+        if v > max(1, int(per_blk.get(k, 0) * LOWRISE_SHARE)): badh.append('%s: %d lowrise of %d (at most %d%%, or one)' % (k, v, per_blk.get(k, 0), LOWRISE_SHARE * 100))
     row("storeys in the style's range and the block's band (lowrise: true for a few)", not badh, ', '.join(badh[:5]))
-    row('each footprint (at, rot, w x d bays) inside its lot', not notin, ', '.join(notin[:6]))
+    row('each footprint (at, rot, w x d bays) inside its lot', not notin, ', '.join(notin[:6]) or '%d listed, %d by rules' % (nlisted, len(rects) - nlisted))
     # footprints apart, lots apart
     ov = []
     rects.sort(key=lambda t: t[2][0])
@@ -482,18 +570,20 @@ def check(path, d=None, idx=None):
     # roads, water, the page's own street and theatres
     onroad, onwater, ontheatre, noface = [], [], [], []
     theatres = [t['poly'] for t in d['existing']['theatres']] + [f['poly'] for f in d['existing']['fronts']] + [broadway_corridor(d)]
-    for lid, R4, bb, spec, b in rects:
+    for n, (lid, R4, bb, spec, b) in enumerate(rects):
         c = centroid(R4)
         probe = [c] + [[(q[0] * 3 + c[0]) / 4, (q[1] * 3 + c[1]) / 4] for q in R4]
         if any(road_hit(d, q, -0.5) for q in probe): onroad.append(lid)
+        if n >= nlisted and wet(d, c): onwater.append(lid)
         if (spec.get('faces') or ['street'])[0] == 'street':
             mid, out = front_out(b)
             if not any(road_hit(d, [mid[0] + out[0] * t, mid[1] + out[1] * t], 0) for t in (3, 8, 14, 22, 30)): noface.append(lid)
     for lid, P, bb in lp:
         if wet(d, centroid(P)): onwater.append(lid)
         if any(polys_overlap(P, T) for T in theatres if bb_overlap(bb, bbox(T))): ontheatre.append(lid)
-    row('no building on a road corridor', not onroad, ', '.join(onroad[:6]))
-    row("a 'street' front faces a road (within 30 m, out of the front)", not noface, ', '.join(noface[:6]))
+    nloc = len(d.get('_locals') or [])
+    row('no building on a road corridor (the map\'s roads and the kit\'s local streets)', not onroad, ', '.join(onroad[:6]) or '%d buildings; %d local streets round the section' % (len(rects), nloc))
+    row("a 'street' front faces a road or a local street (within 30 m, out of the front)", not noface, ', '.join(noface[:6]))
     row('no lot on open water', not onwater, ', '.join(onwater[:6]))
     row("nothing on the theatres, the street's fronts or Broadway's built stretch", not ontheatre, ', '.join(ontheatre[:6]))
     # places
@@ -544,15 +634,34 @@ def check(path, d=None, idx=None):
         if not str(rid).startswith(pre): badr.append(str(rid) + ' id'); continue
         if r.get('kind') not in RULE_KINDS: badr.append('%s kind %s' % (rid, r.get('kind'))); continue
         dists = r.get('districts') or []
-        if not (dists or r.get('poly')): badr.append(rid + ' no districts or poly'); continue
+        polys = ([r['poly']] if r.get('poly') else []) + list(r.get('polys') or [])
+        if not (dists or polys): badr.append(rid + ' no districts or poly'); continue
         if sec and any(x not in sec['districts'] for x in dists): badr.append(rid + ' a district not in this section'); continue
-        if not isinstance(r.get('seed'), int) or not isinstance(r.get('pitch'), (int, float)) or r['pitch'] < 12: badr.append(rid + ' seed / pitch (>= 12 m)'); continue
+        if any(not isinstance(P, list) or len(P) < 3 or self_intersects(P) for P in polys): badr.append(rid + ' poly / polys: simple rings'); continue
+        if r.get('layout') == 'street-lots':
+            # v1.2: the streets kit's own lots of the rule's kind (no pitch: the lots are the kit's)
+            if r.get('kind') not in STREET_LOT_KINDS: badr.append('%s kind %s has no street lots (%s)' % (rid, r.get('kind'), ', '.join(sorted(STREET_LOT_KINDS)))); continue
+            if not isinstance(r.get('seed'), int): badr.append(rid + ' seed'); continue
+            sb, sy = r.get('setback', 6), r.get('sideYard', 1.5)
+            rng_ok = lambda v, lo: (isinstance(v, (int, float)) and v >= lo) or (isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v) and lo <= v[0] <= v[1])
+            if not rng_ok(sb, 1) or not rng_ok(sy, 0): badr.append(rid + ' setback / sideYard (metres, or [min, max])'); continue
+            if r.get('join') not in (None, 2) or not isinstance(r.get('variants', 1), int) or r.get('variants', 1) < 1: badr.append(rid + ' join (2) / variants (>= 1)'); continue
+            if r.get('styleOverride') and not r.get('note'): badr.append(rid + ' styleOverride wants a note'); continue
+            if any(t not in KINDS['planting'] for t in r.get('trees') or []): badr.append(rid + ' trees: planting kinds'); continue
+            if r.get('use') and r['use'] not in KINDS['use']: badr.append(rid + ' use'); continue
+        elif r.get('layout') not in (None, 'grid'): badr.append('%s layout %s (grid or street-lots)' % (rid, r.get('layout'))); continue
+        elif not isinstance(r.get('seed'), int) or not isinstance(r.get('pitch'), (int, float)) or r['pitch'] < 12: badr.append(rid + ' seed / pitch (>= 12 m)'); continue
         for m in r.get('mix') or []:
             sp = m.get('spec') or {}
             ok = (sp.get('piece') in KIT_PIECES) or (sp.get('style') in KIT_STYLES and isinstance(sp.get('storeys'), (int, list)))
             if not ok or not isinstance(m.get('weight', 1), (int, float)): badr.append(rid + ' mix ' + json.dumps(sp)[:40])
         if not r.get('mix'): badr.append(rid + ' no mix')
-    row('rules (kind, districts or poly, seed, pitch, a mix of kit specs)', not badr, '; '.join(badr[:4]) or '%d rules' % len(S.get('rules') or []))
+    # v1.2 claims: lot ids and areas the section built over (no rule builds there, the kit draws no driveway there)
+    cl = S.get('claims')
+    if cl is not None:
+        okc = isinstance(cl, dict) and set(cl) <= {'lots', 'areas', 'note'} and all(isinstance(x, str) for x in cl.get('lots') or []) and all(isinstance(P, list) and len(P) >= 3 and not self_intersects(P) for P in cl.get('areas') or [])
+        if not okc: badr.append('claims: {lots: [kit lot ids], areas: [rings]}')
+    row('rules (kind, districts or poly, seed, pitch or street-lots, a mix of kit specs; claims)', not badr, '; '.join(badr[:4]) or '%d rules (%d on street lots)' % (len(S.get('rules') or []), len(slr)))
     far = S.get('far')
     row('baked far level (optional) exists', not far or os.path.exists(os.path.join(ROOT, far.get('uri', ''))), (far or {}).get('uri', 'none'))
     return rows
@@ -575,6 +684,12 @@ def cross(files, d):
                 a = per.setdefault(k, [0, 0, set()]); a[0] += 1; a[2].add(sid)
                 try: a[1] += instances(b['spec'])
                 except Exception: pass
+        if any(r.get('layout') == 'street-lots' for r in S.get('rules') or []):   # v1.2: the rules' buildings count too
+            _, X, _ = ensure_streets(sid, f)
+            for h in (X or {}).get('houses') or []:
+                b = {'spec': h['spec'], 'at': h['at'], 'rot': h['rot']}; R4 = building_rect(b)[0]; rects.append((sid, h['id'], R4, bbox(R4)))
+                c = centroid(R4); k = (int(math.floor(c[0] / TILE)), int(math.floor(c[1] / TILE)))
+                a = per.setdefault(k, [0, 0, set()]); a[0] += 1; a[2].add(sid); a[1] += instances(h['spec'])
         for l in S.get('landmarks') or []:
             if l.get('footprint'): rects.append((sid, l.get('id'), l['footprint'], bbox(l['footprint'])))
         for x in S.get('furniture') or []:

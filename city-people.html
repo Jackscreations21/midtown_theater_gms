@@ -114,6 +114,15 @@ const MODES = {
     btn(r, 'whole line', () => view(0, 1.7, 13.5, 0, 0.95, -0.8)); btn(r, 'left half', () => view(-4.2, 1.45, 5.6, -4.2, 0.95, -0.8)); btn(r, 'right half', () => view(4.2, 1.45, 5.6, 4.2, 0.95, -0.8));
     $('panel').insertAdjacentHTML('beforeend', '<div class="note">40 people from seeds 1000–1039: city (Florida), office, theatre-goers; the last five in uniform (usher, stagehand, police, waiter, bus driver).</div>');
   },
+  lineup20() {                                                   // twenty, everybody standing at ease (round two's line-up)
+    const ctxs = ['city', 'office', 'theatre', 'city', 'city'];
+    for (let i = 0; i < 20; i++) {
+      const p = CP.makePerson(2000 + i, { context: ctxs[i % ctxs.length], castShadow: true, ageGroup: i === 6 || i === 15 ? 'child' : i % 7 === 3 ? 'elderly' : undefined });
+      p.group.position.set((i - 9.5) * 0.82, 0, 0); p.setAnimation('idle', { fade: 0 }); p.offset = i * 0.41; root.add(p.group); people.push(p);
+    }
+    view(0, 1.5, 12.5, 0, 0.95, 0);
+    h2('Views'); const r = rowDiv(); btn(r, 'all', () => view(0, 1.5, 12.5, 0, 0.95, 0)); btn(r, 'left', () => view(-4, 1.4, 5.4, -4, 0.95, 0)); btn(r, 'right', () => view(4, 1.4, 5.4, 4, 0.95, 0));
+  },
   closeup() {
     const st = { seed: 7, sex: 'f', age: 34, build: 0, ctx: 'city', anim: 'idle', spin: true };
     let p = null;
@@ -151,7 +160,7 @@ const MODES = {
       seat.visible = /^sit|applaud_seated|stand_up/.test(name);
       q.group.visible = !car.visible;
       if (car.visible) { for (const x of [p, q]) { x.update(0.4); x.group.updateMatrixWorld(true); } fitCar(car, p); }
-      if (seat.visible) for (const x of [p, q]) { const o = CP._internal.seatOffset(x.S, x.scale); x.group.position.z = 0; seat.position.set(x === p ? 0 : -1.3, 0.225, -0.27); }
+      if (seat.visible) { p.update(1.5); p.group.updateMatrixWorld(true); const P = new THREE.Vector3(); p.bones[p.S.idx.pelvis].getWorldPosition(P); seat.position.set(P.x, (P.y - 0.1) / 2, P.z - 0.06); seat.scale.set(1, (P.y - 0.1) / 0.45, 1); }
       for (const b of $('panel').querySelectorAll('button[data-a]')) b.classList.toggle('on', b.dataset.a === name);
     };
     tickers.push(dt => {
@@ -195,11 +204,11 @@ const MODES = {
     const per = 50; for (let i = 0; i < n; i++) { const row = Math.floor(i / per), k = i % per, th = ((k - (per - 1) / 2) * 0.52) / (14 + row * 0.95); const R = 14 + row * 0.95;
       seats.push({ x: Math.sin(th) * R, y: 0.45 + row * 0.16, z: Math.cos(th) * R - 12, yaw: Math.PI + th }); }
     houseProps(seats);
-    const c = CP.crowd(n, { mode: 'seated', seed: 9, context: 'theatre', seats }); root.add(c.group); crowds.push(c);
+    const c = CP.crowd(n, { mode: 'seated', seed: 9, context: 'theatre', seats, nearPool: 16 }); root.add(c.group); crowds.push(c);
     hemi.intensity = 0.5; sun.intensity = 1.2;
     view(0, 6, -15, 0, 3.5, 14);
     h2('The house'); const r = rowDiv();
-    btn(r, 'applause', () => { c.applause = c.applause > 0.5 ? 0 : 1; }); btn(r, 'standing ovation', () => { c.standing = c.standing > 0.5 ? 0 : 0.92; c.applause = 1; }); btn(r, 'quiet', () => { c.applause = 0; c.standing = 0; });
+    btn(r, 'applause', () => { c.applause = c.applause > 0.5 ? 0 : 1; }); btn(r, 'standing ovation', () => { c.standing = c.standing > 0.5 ? 0 : 0.92; c.applause = 1; }); btn(r, 'quiet', () => { c.applause = 0; c.standing = 0; c.laugh = 0; }); btn(r, 'laughter', () => { c.laugh = c.laugh > 0.5 ? 0 : 1; });
     h2('Views'); const v = rowDiv();
     btn(v, 'from the stage', () => view(0, 6, -15, 0, 3.5, 14)); btn(v, 'front rows', () => view(2.5, 1.6, -4.5, 0, 1.0, 4)); btn(v, 'from the back', () => view(0, 14, 70, 0, 0, -10));
     $('panel').insertAdjacentHTML('beforeend', '<div class="note">2,500 seated people (50 seats × 50 rows). Their own idle and talking; applause blends a clapping clip per person by enthusiasm; the standing ovation stands each up (the library\'s stand-up), claps, and sits back down.</div>');
@@ -288,7 +297,7 @@ const stats = $('stats');
 function frameStats() {
   const ft = S.ft.slice().sort((a, b) => a - b), med = ft.length ? ft[Math.floor(ft.length / 2)] : 0;
   const info = renderer.info.render; let crowdTxt = '';
-  for (const c of crowds) crowdTxt += `\ncrowd ${c.mode} ${c.n}: drawn ${c.stats.drawn} (mid ${c.stats.mid}, far ${c.stats.far})\n  ${c.stats.draws} draws, ${(c.stats.tris / 1e6).toFixed(2)} M tris`;
+  for (const c of crowds) crowdTxt += `\ncrowd ${c.mode} ${c.n}: drawn ${c.stats.drawn} (near ${c.stats.near || 0}, mid ${c.stats.mid}, far ${c.stats.far})\n  ${c.stats.draws} draws, ${(c.stats.tris / 1e6).toFixed(2)} M tris`;
   return { med, txt: `mode        ${mode}\ntriangles   ${(info.triangles / 1e6).toFixed(3)} M\ndraw calls  ${info.calls}\nframe time  ${med.toFixed(1)} ms (median of ${ft.length} real frames)\nrAF frames  ${S.frames}\npeople      ${people.length}${crowdTxt}` };
 }
 let prev = performance.now();
@@ -325,7 +334,7 @@ async function check() {
   row('near (LOD0) ≤ 22,000 tris / person', maxT[0] <= 22000, Math.round(maxT[0]), 'worst of 200 looks (body 12.6–12.8k + hair, brows, eyes, items)');
   row('mid (LOD1) ≤ 4,500 tris / person', maxT[1] <= 4500, Math.round(maxT[1]));
   row('far (LOD2) ≤ 1,300 tris / person', maxT[2] <= 1300, Math.round(maxT[2]));
-  const p0 = CP.makePerson(3, {}); row('near draws / person ≤ 2', p0.meshes[0].length <= 2, p0.meshes[0].length, 'body + kit (one material)');
+  const p0 = CP.makePerson(3, { context: 'office', sex: 'm', age: 40 }); row('near draws / person ≤ 4', p0.meshes[0].length <= 4, p0.meshes[0].length, 'body + kit + cloth shells (inner, outer)');
   // 2. no NaN bones: every animation, both sexes, 3 s at 60 fps
   let nan = 0, tested = 0;
   for (const sex of ['f', 'm']) {
@@ -366,14 +375,23 @@ async function check() {
   const cs = CP.crowd(2500, { mode: 'seated', seed: 9, seats });
   const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 500); cam.position.set(0, 6, 30); cam.lookAt(0, 4, -10); cam.updateMatrixWorld();
   const tc = performance.now(); for (let k = 0; k < 20; k++) cs.update(1 / 60, cam); const upd = (performance.now() - tc) / 20;
-  row('2,500 seated: ≤ 40 draws', cs.stats.draws <= 40, cs.stats.draws, `mid ${cs.stats.mid}, far ${cs.stats.far}`);
+  row('2,500 seated: ≤ 72 draws', cs.stats.draws <= 72, cs.stats.draws, `mid ${cs.stats.mid}, far ${cs.stats.far}`);
   row('2,500 seated: ≤ 3.5 M tris (all in view)', cs.stats.tris <= 3.5e6, (cs.stats.tris / 1e6).toFixed(2) + ' M');
   row('2,500 seated: CPU update ≤ 2 ms', upd <= 2, upd.toFixed(2) + ' ms');
   // the GPU: draw the seated house alone for a while and time real frames
   const gpu = await timeScene(cs.group, cam, 150);
-  if (gpu.gpu !== null) row('2,500 seated: GPU time ≤ 8 ms (timer query)', gpu.gpu <= 8, gpu.gpu.toFixed(2) + ' ms', `median of ${gpu.gpuN} frames; ${renderer.info.render.calls} draws`);
-  row('2,500 seated: frame interval (real rAF frames, shared GPU)', true, gpu.med.toFixed(1) + ' ms', `${gpu.frames} frames — information: other programs on this GPU move it` + (gpu.gpu === null ? ' (no timer query here)' : ''));
+  const heavy = CP.crowd(2500, { mode: 'seated', seed: 9, seats, lightFar: false }); for (let k = 0; k < 3; k++) heavy.update(1 / 60, cam);
+  const gpu2 = await timeScene(heavy.group, cam, 150); heavy.dispose();
+  const when = new Date().toLocaleTimeString();
+  if (gpu.gpu !== null) row('2,500 seated: GPU time ≤ 8 ms (timer query, light far shader)', gpu.gpu <= 8, gpu.gpu.toFixed(2) + ' ms', `median of ${gpu.gpuN} frames at ${when}; the full far shader: ${gpu2.gpu === null ? '—' : gpu2.gpu.toFixed(2) + ' ms'}; ${cs.stats.draws} draws`);
+  row('2,500 seated: frame interval (real rAF frames, shared GPU)', true, gpu.med.toFixed(1) + ' ms (full far shader ' + gpu2.med.toFixed(1) + ' ms)', `${gpu.frames} frames — information: other programs on this GPU move it` + (gpu.gpu === null ? ' (no timer query here)' : ''));
   cs.dispose();
+  // the near pool: walk a camera into the front rows; the nearest members become full people
+  { const cp = CP.crowd(300, { mode: 'seated', seed: 4, seats: seats.slice(0, 300), nearPool: 12 }); const c2 = new THREE.PerspectiveCamera(60, 1.6, 0.1, 500); c2.position.set(0, 2, 13); c2.lookAt(0, 1, 8); c2.updateMatrixWorld();
+    for (let k = 0; k < 40; k++) cp.update(1 / 30, c2);
+    let ok = true; for (const [i, e] of cp.pool) { const q = e.p.bones[e.p.S.idx.pelvis].quaternion; if (![q.x, q.y, q.z, q.w].every(Number.isFinite)) ok = false; }
+    row('near pool: nearest members swap to full people (cross-faded)', cp.stats.near >= 6 && ok, `${cp.stats.near} near of 12`, 'camera in the front rows; 0.35 s complementary dither');
+    cp.dispose(); }
   // 7. the game's pose interface: limb directions after setPose match the game rig's (the Understudy's recorded clips)
   try {
     const cj = await (await fetch('assets/understudy/anim/clips.json')).json();
@@ -455,7 +473,7 @@ try {
   L = await CP.loadPeople();
   for (const S of Object.values(L.sexes)) for (const b of S.body) {}
   $('msg').remove(); $('ui').style.display = '';
-  for (const m of ['lineup', 'closeup', 'anims', 'oldnew', 'street', 'audience']) { const b = btn($('modes'), { lineup: 'Line-up', closeup: 'Close-up', anims: 'Animations', oldnew: 'Old vs new', street: 'Street crowd', audience: 'Seated 2,500' }[m], () => setMode(m)); b.dataset.m = m; }
+  for (const m of ['lineup', 'lineup20', 'closeup', 'anims', 'oldnew', 'street', 'audience']) { const b = btn($('modes'), { lineup: 'Line-up', lineup20: 'At ease (20)', closeup: 'Close-up', anims: 'Animations', oldnew: 'Old vs new', street: 'Street crowd', audience: 'Seated 2,500' }[m], () => setMode(m)); b.dataset.m = m; }
   $('runCheck').onclick = () => check();
   const q = new URLSearchParams(location.search);
   await setMode(q.get('mode') || 'lineup');

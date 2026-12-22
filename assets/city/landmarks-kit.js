@@ -20,9 +20,11 @@ export function rng(seed) {
 export const NIGHT = { value: 0 };          // 0 day … 1 night: lit windows, lamps
 export const FLOOD = { value: 0 };          // floodlighting on masonry (follows NIGHT)
 const nightMats = [];                        // materials whose emissiveIntensity follows the night
+const beamMats = [];                         // additive beams: their opacity follows the night
 export function setNight(v) {
   NIGHT.value = v; FLOOD.value = v;
   for (const [m, k] of nightMats) m.emissiveIntensity = v * k;
+  for (const m of beamMats) { m.opacity = v * 0.5; m.visible = v > 0.01; }
 }
 
 // ------------------------------------------------------------------------------------------------ canvas textures
@@ -124,11 +126,13 @@ function photo(name, srgb, rep) {
 function patch(m, kind) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = NIGHT; sh.uniforms.uFlood = FLOOD;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLY;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLY = position.y;');
-    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLY;\nuniform float uNight;\nuniform float uFlood;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLY;\nattribute vec3 night;\nvarying vec3 vNt;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLY = position.y; vNt = night;');
+    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLY;\nvarying vec3 vNt;\nuniform float uNight;\nuniform float uFlood;');
+    // the floodlight: strength vNt.x, fading over vNt.y metres up from the height vNt.z (and fast below it)
     if (kind === 'flood') f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' +
-      'totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0,0.82,0.6) * uFlood * (0.75*exp(-max(vLY,0.0)/11.0) + 0.05);');
+      'float fdy = vLY - vNt.z; float fw = fdy >= 0.0 ? exp(-fdy / max(vNt.y, 0.5)) : exp(fdy / 1.5);\n' +
+      'totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0,0.84,0.64) * uFlood * vNt.x * (0.75 * fw + 0.05);');
     if (kind === 'pane') f = f.replace('#include <color_fragment>', '').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' +
       'totalEmissiveRadiance += vColor.rgb * uNight * 1.6;');
     if (kind === 'lamp') f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' +
@@ -154,11 +158,13 @@ export function materials() {
     glass: patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: cMap, emissiveMap: cEm, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.12, metalness: 0.65 }), 'none'),
     win: std({ map: pMap, emissiveMap: pEm, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.8 }),
     winArch: std({ map: aMap, emissiveMap: aEm, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.8 }),
-    pane: patch(new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x3c4a54, roughness: 0.08, metalness: 0.7 }), 'pane'),
+    pane: patch(new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x6a7f8e, roughness: 0.14, metalness: 0.55 }), 'pane'),
     lamp: patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), 'lamp'),
     asphalt: patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: asphaltTex(5), roughness: 0.95 }), 'none'),
     letters: null,
+    beam: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }),
   };
+  MATS.beam.visible = false; beamMats.push(MATS.beam);
   for (const k of ['glass', 'win', 'winArch']) nightMats.push([MATS[k], k === 'glass' ? 0.8 : 1.0]);
   for (const k in MATS) if (MATS[k]) MATS[k].name = 'lm-' + k;
   return MATS;
@@ -175,7 +181,7 @@ function lettersMat() {
 export function disposeShared() {
   if (!MATS) return;
   for (const k in MATS) { const m = MATS[k]; if (!m) continue; for (const p of ['map', 'normalMap', 'emissiveMap']) m[p] && m[p].dispose(); m.dispose(); }
-  MATS = null; nightMats.length = 0; LETTERS.tex = null;
+  MATS = null; nightMats.length = 0; beamMats.length = 0; LETTERS.tex = null;
 }
 
 // ------------------------------------------------------------------------------------------------ geometry helpers
@@ -217,6 +223,7 @@ function norm2(v) { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1
 export class Kit {
   constructor(id, q) {
     this.id = id; this.q = q; this.R = rng(id + ':' + 7); this.buckets = {}; this.M = new THREE.Matrix4(); this.stack = [];
+    this.night = [0.6, 11, 0];                                     // the floodlight on what is added next: strength, fade (m), from height
   }
   seg(n, floor = 3) { return Math.max(floor, Math.round(this.q === 2 ? n : this.q === 1 ? n / 2 : n / 4)); }
   at(x, y, z, rotY = 0, s = 1) {                                     // push a local frame
@@ -226,15 +233,17 @@ export class Kit {
   }
   pop() { this.M = this.stack.pop(); return this; }
   ok(o) { return !o || o.min === undefined || this.q >= o.min; }
+  flood(strength, fade = 11, from = 0) { this.night = [strength, fade, from]; return this; }
   // Raw triangles: arrays of [x,y,z] / [u,v]. normals computed flat unless given.
   push(mat, pos, nor, uv, color) {
-    const b = this.buckets[mat] || (this.buckets[mat] = { pos: [], nor: [], uv: [], col: [] });
+    const b = this.buckets[mat] || (this.buckets[mat] = { pos: [], nor: [], uv: [], col: [], nt: [] });
+    const [n0, n1, n2] = this.night;
     const c = color instanceof THREE.Color ? color : col(color);
     const nm = new THREE.Matrix3().getNormalMatrix(this.M);
     for (let i = 0; i < pos.length; i++) {
       _v.set(pos[i][0], pos[i][1], pos[i][2]).applyMatrix4(this.M); b.pos.push(_v.x, _v.y, _v.z);
       _v.set(nor[i][0], nor[i][1], nor[i][2]).applyMatrix3(nm).normalize(); b.nor.push(_v.x, _v.y, _v.z);
-      b.uv.push(uv[i][0], uv[i][1]); b.col.push(c.r, c.g, c.b);
+      b.uv.push(uv[i][0], uv[i][1]); b.col.push(c.r, c.g, c.b); b.nt.push(n0, n1, n2);
     }
   }
   // A planar polygon (3D points, convex or fan-able from the first point), normal by Newell, UVs projected in metres.
@@ -509,10 +518,11 @@ export class Kit {
       g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
       g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+      g.setAttribute('night', new THREE.Float32BufferAttribute(b.nt, 3));
       g.computeBoundingBox(); g.computeBoundingSphere();
       const mat = k === 'letters' ? lettersMat() : M[k];
       if (!mat) throw new Error('no material ' + k);
-      const mesh = new THREE.Mesh(g, mat); mesh.name = this.id + ':' + k; mesh.castShadow = k !== 'letters' && k !== 'asphalt'; mesh.receiveShadow = true;
+      const mesh = new THREE.Mesh(g, mat); mesh.name = this.id + ':' + k; mesh.castShadow = !['letters', 'asphalt', 'beam'].includes(k); mesh.receiveShadow = k !== 'beam';
       if (k === 'letters') mesh.renderOrder = 2;
       group.add(mesh); tris += b.pos.length / 9;
     }
