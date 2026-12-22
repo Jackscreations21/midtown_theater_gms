@@ -42715,7 +42715,7 @@ const loOn = () => !!(VW_NATIVE && LO.mode);
 const loSm = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
 // the words for the house (THE OPENING NIGHTS' hooks): what the Show panel and Skip to say
 function loWords(form) {
-  const m = LO.mode, s = m === 'out' ? 'The stage is being loaded out' : m === 'in' ? 'The show is being loaded in' : 'The stage is struck — load the show in';
+  const m = LO.mode, s = m === 'out' ? 'The stage is being loaded out' : m === 'in' ? 'The show is being loaded in' : (loRest() ? `The stage is struck — ${loRest().name} — load the show in` : 'The stage is struck — load the show in');
   return form === 'long' ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 }
 // the floor a body or a piece stands on, by level: the deck and the store (the ramp plate in the dock door), the understage
@@ -42806,6 +42806,18 @@ function loLocalBox(root) {
     b.copy(g.boundingBox).applyMatrix4(LO_M.multiplyMatrices(inv, o.matrixWorld)); const sz = b.getSize(LO_V); if (sz.x < 0.07 && sz.z < 0.07 && sz.y > 1.5) return; B.union(b); });
   return B;
 }
+// THE RESTING LOOK (the owner: "for now make it so just a cyc gets put up at mid stage", after a load-out): what the crew leave on the
+// struck stage, as data so another can be chosen. The cyc is the HOUSE's stock, not the show's: a seamless pale cloth on lineset 29
+// (z 7.82: the free set nearest half the stage's depth, 0.46 m upstage of the electric on 27), masking to masking, its top over the
+// border on 24's sight line (from the front row), its bottom pipe 4 cm off the deck; it lives bagged on the cloth store's last
+// hamper. Lit by the house's cyc wash: its colours baked top and bottom (no light of its own).
+const LO_REST = {
+  cyc: { name: 'a cyc at mid stage', id: 'house-cyc', lineset: 29, x0: 65.4, x1: 88.6, H: 10.7, clear: 0.04, work: 1.25, tie: 150, untie: 120, pipe: 40, fly: 0.8,
+    colour: 0xdedcd5, bag: [1.1, 0.45, 0.6] },
+};
+const LO_RESTING = 'cyc';                                          // the look a load-out leaves (null: the stage bare)
+const loRest = () => LO_RESTING ? LO_REST[LO_RESTING] : null;
+const loRestZ = r => VWS.sets.z0 + VWS.sets.dz * r.lineset;
 // ---- THE PIECES: the scenery's own (and the show curtain, which is not one of api.pieces) → [id, group, zone]
 function loPieces(A) {
   const out = Object.entries(A.pieces).map(([id, pc]) => [id, pc.group, pc.zone]);
@@ -43635,7 +43647,55 @@ function loLanesMore(L) {
     step(td, what);
     return Math.max(tE + 6, td + 12);
   };
-  return { houseJob, laneHouseOut, laneHouseIn, floorLane, sweep, ghostOut, close, crewH };
+  // ---------------------------------------------------------------- THE RESTING LOOK: the house's cyc hung at mid stage (out: last,
+  // before the ghost light) or struck (in: first). Two of the deck crew carry its bag between the cloth store and the stage; the fly
+  // crew bring its lineset in to working height; four tie it on along the batten (untie it); it flies out to its trim (in to work
+  // height) with two guiding the bottom pipe; out, they set the bottom pipe; in, the bag goes home and the batten flies out bare
+  const restLane = (t0) => {
+    const R = loRest(); if (!R) return t0;
+    const z = loRestZ(R), h = S.hampers[S.hampers.length - 1], yT = deck + R.clear + R.H, yW = deck + R.work, cx = (R.x0 + R.x1) / 2;
+    const bag = { id: R.id, pid: R.id, box1: new THREE.Box3(new THREE.Vector3(-R.bag[0] / 2, 0, -R.bag[2] / 2), new THREE.Vector3(R.bag[0] / 2, R.bag[1], R.bag[2] / 2)), A1: new THREE.Matrix4(), M: {}, travel: 'carry', crew: 2, where: 'store', lane: 'house-stock', size: new THREE.Vector3(...R.bag) };
+    const atHome = { F: { p: new THREE.Vector3(h.x, h.y1 + 0.02, h.z), q: new THREE.Quaternion(), s: new THREE.Vector3(1, 1, 1) }, level: 'deck', vis: true };
+    const atStage = { F: { p: new THREE.Vector3(cx, deck, z - 0.9), q: new THREE.Quaternion(), s: new THREE.Vector3(1, 1, 1) }, level: 'deck', vis: true };
+    const BT = { it: bag, te: 0, F0: loFc(out ? atHome.F : atStage.F), vis0: out, segs: [], cur: out ? { ...atHome, F: loFc(atHome.F) } : { ...atStage, F: loFc(atStage.F), vis: false }, end: out ? { ...atStage, vis: false } : atHome, start: out ? atHome : { ...atStage, vis: false }, plan: P, bag: true };
+    P.items.set(bag.id, BT);
+    const crewF = pool('fly'), hands = pool('deck').slice(out ? 0 : 1, out ? 4 : 5),   // (in: not the one who strikes the ghost light)
+       carry = hands.slice(0, 2), wg = C.wgrid('deck', new Set());
+    const spots = [0.12, 0.37, 0.63, 0.88].map(f => [R.x0 + (R.x1 - R.x0) * f, z - 0.55]), pipeSpots = [spots[0], spots[3]];
+    const rail = (t1, t2) => { for (const b of crewF) { b.segs.push({ t0: Math.max(t1, b.free), t1: t2, k: 'rail', x: b.at[0], z: b.at[1], face: -Math.PI / 2, level: 'deck' }); b.free = t2; } };
+    const handsAt = (team, sp, t1, t2, what) => team.forEach((b, i) => { b.segs.push({ t0: t1, t1: t2, k: 'stand', x: sp[i][0], z: sp[i][1], face: 0, level: 'deck', what }); b.at = sp[i]; b.free = t2; });
+    const walkTo = (team, sp, t) => Math.max(t, ...team.map((b, i) => walk(b, C.wpath(C.G.deck, wg, b.at, sp[i]), Math.max(t, b.free), 'deck')));
+    const K = [[0, out ? LOUT.out : yT]]; let tE = t0;
+    if (out) {
+      step(t0, `The resting look: ${R.name} (the house's, on lineset ${R.lineset})`);
+      const r = moveJob(bag, { ...atStage, vis: true }, { crew: carry, travel: 'carry', prepA: LOUT.prep.carry, prepB: 3, ready: t0, lane: 'rest', relax: 1 });
+      const tBag = r ? r.te : t0; if (!r) P.warn.push(`${R.id}: no way from the cloth store`);
+      const fe = loFlyE(LOUT.out - yW, 1.0), tb0 = Math.max(t0, ...crewF.map(b => b.free)), tb1 = tb0 + fe.T; K.push([tb0, LOUT.out], [tb1, yW, 'fly', fe]); rail(tb0, tb1);
+      const ta = walkTo(hands, spots, Math.max(tBag, tb1 - 20)), tt0 = Math.max(ta, tb1) + 3, tt1 = tt0 + R.tie;
+      handsAt(hands, spots, tt0, tt1, 'hands'); seg(BT, { t0: tt0, t1: tt0, k: 'hold', F0: loFc(atStage.F), F1: loFc(atStage.F), vis: false, level: 'deck' }); BT.cur = { ...atStage, F: loFc(atStage.F), vis: false };
+      const fo = loFlyE(yT - yW, R.fly), tf0 = tt1 + 4, tf1 = tf0 + fo.T; K.push([tf0, yW], [tf1, yT, 'fly', fo]); rail(tt1, tf1);
+      const tg = walkTo(hands.slice(0, 2), pipeSpots, tt1); handsAt(hands.slice(0, 2), pipeSpots, Math.max(tg, tf0), tf1 + R.pipe, 'hands');
+      P.rest = { key: LO_RESTING, z, yT, yW, x0: R.x0, x1: R.x1, H: R.H, tShow: tt0, tHide: Infinity, batt: P.batt.length };
+      P.batt.push({ x0: VWS.batten[0], x1: VWS.batten[1], z, keys: K, rest: true });
+      for (const b of hands) standby(b, b.free);
+      tE = tf1 + R.pipe;
+    } else {
+      step(t0, `The resting look struck: ${R.name} flown in, untied and bagged`);
+      const fe = loFlyE(yT - yW, R.fly), tb0 = Math.max(t0, ...crewF.map(b => b.free)), tb1 = tb0 + fe.T; K.push([tb0, yT], [tb1, yW, 'fly', fe]); rail(tb0, tb1);
+      const tg = walkTo(hands.slice(0, 2), pipeSpots, tb0 - 10); handsAt(hands.slice(0, 2), pipeSpots, Math.max(tg, tb0), tb1, 'hands');
+      const ta = walkTo(hands, spots, tb1), tt0 = Math.max(ta, tb1) + 2, tt1 = tt0 + R.untie;
+      handsAt(hands, spots, tt0, tt1, 'hands');
+      seg(BT, { t0: tt1, t1: tt1, k: 'hold', F0: loFc(atStage.F), F1: loFc(atStage.F), vis: true, level: 'deck' }); BT.cur = { ...atStage, F: loFc(atStage.F), vis: true };
+      const fo = loFlyE(LOUT.out - yW, 1.0), tf0 = tt1 + 3, tf1 = tf0 + fo.T; K.push([tf0, yW], [tf1, LOUT.out, 'fly', fo]); rail(tt1, tf1);
+      const r = moveJob(bag, atHome, { crew: carry, travel: 'carry', prepA: LOUT.prep.carry, prepB: 3, ready: tt1 + 2, lane: 'rest', relax: 1 }); if (!r) P.warn.push(`${R.id}: no way to the cloth store`);
+      P.rest = { key: LO_RESTING, z, yT, yW, x0: R.x0, x1: R.x1, H: R.H, tShow: -Infinity, tHide: tt1, batt: P.batt.length };
+      P.batt.push({ x0: VWS.batten[0], x1: VWS.batten[1], z, keys: K, rest: true });
+      for (const b of hands) standby(b, b.free);
+      tE = tf1;   // (the deck's work goes on once the batten is out; the bag on its way home meanwhile)
+    }
+    return tE;
+  };
+  return { houseJob, laneHouseOut, laneHouseIn, floorLane, sweep, ghostOut, close, crewH, restLane };
 }
 // ---- THE PLAN, put together (cached a direction and a set)
 function loPlan(dir, look) {
@@ -43658,11 +43718,13 @@ function loPlan(dir, look) {
     const tAll = Math.max(tDeck, tProps, tHouse, ...[...P.items.values()].map(T => T.te));
     const tFloor = M.floorLane(tAll + 4);
     const tSweep = M.sweep(tFloor + 2);
-    const tG = M.ghostOut(tSweep + 2);
-    tEnd = M.close(tG + 2, 'The crew back to their room, the dock door down: the stage is bare');
+    const tRest = M.restLane(tSweep + 2);
+    const tG = M.ghostOut(tRest + 2);
+    tEnd = M.close(tG + 2, loRest() ? `The crew back to their room, the dock door down: the stage struck, ${loRest().name}` : 'The crew back to their room, the dock door down: the stage is bare');
   } else {
-    const tFl = L.laneDeckIn(24, true);
-    step(24, 'The flown pieces hung and flown out to their trims');
+    const tR = M.restLane(4);
+    const tFl = L.laneDeckIn(Math.max(24, tR + 2), true);
+    step(Math.max(24, tR + 2), 'The flown pieces hung and flown out to their trims');
     const tFloor = M.floorLane(tFl + 4);
     step(tFloor + 2, 'The set: wagons, platforms and the big pieces on');
     const tDeck = L.laneDeckIn(tFloor + 2, false);
@@ -43848,7 +43910,7 @@ function loSectionsFor(man) {
 }
 // ---- POSING: everything at τ of plan P (a pure function of τ: the same whether played or sought)
 const LO_F = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
-function loObjOf(T) { if (T.roll !== undefined) return null; const it = T.it; return it.parentItem ? LO.chunks.get(it.id) : it.group; }
+function loObjOf(T) { if (T.roll !== undefined || T.bag) return null; const it = T.it; return it.parentItem ? LO.chunks.get(it.id) : it.group; }
 function loPoseItems(P, t) {
   for (const T of P.items.values()) {
     const o = loObjOf(T); if (!o) continue;
@@ -43928,6 +43990,8 @@ function loPoseThings(P, t) {
     m.visible = true; m.matrix.compose(LO_V.set((B.x0 + B.x1) / 2, y, B.z), LO_Q.identity(), LO_S.set(B.x1 - B.x0, 1, 1)); m.matrixWorldNeedsUpdate = true; });
   for (let i = P.batt.length; i < LO.batt.length; i++) LO.batt[i].visible = false;
   if (LO.brooms) for (const m of LO.brooms) m.visible = false;
+  // the resting look: the cyc hung from its batten (the cloth drawn up from where it lies as the batten rises; out of sight above), its bag
+  loPoseRest(P, t);
   // the floor
   const F = P.floor, R = LO.roll;
   if (F && R) {
@@ -43955,6 +44019,37 @@ function loPoseHall(P, t) {
     const k = `${g.x.toFixed(3)},${g.z.toFixed(3)},${g.rot.toFixed(3)}`; if (LO.ghostKey !== k) { LO.ghostKey = k; ghostPlace(r, { x: g.x, y: g.y, z: g.z, rot: g.rot }); } }
 }
 function loPose(P, t) { loPoseItems(P, t); loPoseThings(P, t); loPoseHall(P, t); loPoseBodies(P, t); LO.posed = t; requestRender(); }
+// THE RESTING LOOK's cloth: one plane, its folds and the cyc wash's gradient in its vertex colours (no light), hung from its batten
+function loRestMesh() {
+  if (LO.rest) return LO.rest;
+  const R = loRest(); if (!R) return null;
+  const nx = 96, ny = 24, W = R.x1 - R.x0, g = new THREE.PlaneGeometry(W, 1, nx, ny).translate(0, -0.5, 0), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(R.colour);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), v = -p.getY(i), fold = Math.sin((x / W) * nx * 0.75 * Math.PI);
+    p.setZ(i, 0.035 * fold * (0.4 + 0.6 * v));   // (a seamless cloth: shallow folds, deeper toward the bottom pipe)
+    const yb = (1 - v) * R.H, wash = 0.36 + 0.2 * Math.exp(-yb / 2.0) + 0.13 * Math.exp(-(R.H - yb) / 2.6) - 0.06 * Math.abs(x / (W / 2)) ** 2,   // (the ground row's glow at the foot, the top wash under the border, dimmer at the sides: a soft resting state, not a lit cyc)
+    k = wash * (1 - 0.035 * (0.5 + 0.5 * fold));
+    col.set([c.r * k, c.g * k, c.b * k * 1.02], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  const cloth = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false })); cloth.name = 'vw resting look: cyc'; cloth.matrixAutoUpdate = false; cloth.visible = false;
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, W, 10).rotateZ(Math.PI / 2), cloth.material.clone()); pipe.material.vertexColors = false; pipe.material.color.setHex(0xb9b7b0); pipe.matrixAutoUpdate = false; pipe.visible = false;
+  const bg = new THREE.BoxGeometry(...R.bag).translate(0, R.bag[1] / 2, 0), bag = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0x6f7468 })); bag.matrixAutoUpdate = false; bag.visible = false;
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(R.bag[0] + 0.01, 0.05, R.bag[2] + 0.01).translate(0, R.bag[1] * 0.55, 0), new THREE.MeshBasicMaterial({ color: 0x2a2a28 })); bag.add(strap);
+  LO.group.add(cloth, pipe, bag);
+  return (LO.rest = { cloth, pipe, bag, W });
+}
+// the cyc at time t: its batten's height (the plan's key for it), the cloth's hanging length (what is drawn up off the deck), shown from
+// when it is tied on (out) / until it is untied (in)
+function loRestAt(P, t) { const r = P.rest; if (!r) return null; const B = P.batt[r.batt]; if (!B) return null;
+  let y = B.keys[0][1]; for (let k = 1; k < B.keys.length; k++) { const [tk, yk, how, fe] = B.keys[k], [tp, yp] = B.keys[k - 1]; if (t >= tk) { y = yk; continue; } if (t > tp) y = yp + (yk - yp) * (how === 'fly' ? fe.e(t - tp) : loSm((t - tp) / Math.max(1e-6, tk - tp))); break; }
+  const on = t >= r.tShow && t < r.tHide, len = Math.min(r.H, Math.max(0.05, y - VWS.deck - 0.04));
+  return { on, y, len, bottom: y - len, z: r.z, x0: r.x0, x1: r.x1 }; }
+function loPoseRest(P, t) {
+  const M = loRestMesh(); if (!M) return; const a = loRestAt(P, t);
+  M.cloth.visible = M.pipe.visible = !!(a && a.on);
+  if (a && a.on) { M.cloth.matrix.compose(LO_V.set((a.x0 + a.x1) / 2, a.y, a.z), LO_Q.identity(), LO_S.set(1, a.len, 1)); M.cloth.matrixWorldNeedsUpdate = true;
+    M.pipe.matrix.compose(LO_V.set((a.x0 + a.x1) / 2, a.bottom + 0.03, a.z), LO_Q.identity(), LO_S.set(1, 1, 1)); M.pipe.matrixWorldNeedsUpdate = true; }
+  const BT = P.items.get(loRest().id); if (BT) { const vis = loItemAt(BT, t, LO_F); M.bag.visible = !!vis; if (vis) { M.bag.matrix.compose(LO_F.p, LO_F.q, LO_S.set(1, 1, 1)); M.bag.matrixWorldNeedsUpdate = true; } } else M.bag.visible = false;
+}
 // ---- THE MODES: begin, run, pause, cancel, finish (time off the frame's dt; never setTimeout)
 function loSay(s) { LO.info = s; if (LO.ui && LO.ui.line) LO.ui.line.textContent = s; console.info('load-out: ' + s); return s; }
 function loSave() { try { if (LO.mode) sessionStorage.setItem(LOUT.key, JSON.stringify({ mode: LO.mode, from: LO.from, tau: +LO.tau.toFixed(2) })); else sessionStorage.removeItem(LOUT.key); } catch (e) { /* this visit only */ } }
@@ -44022,6 +44117,7 @@ function loRelease(look) {
 }
 function loTick(dt) {
   if (!VW_NATIVE) return false;
+  if (LO.group && USC.api && LO.group.visible !== USC.api.group.visible) { LO.group.visible = USC.api.group.visible; requestRender(); }   // (with the scenery's gate, every frame: not only when posed)
   if (!LO.restored && loReady()) { LO.restored = true; try { const j = JSON.parse(sessionStorage.getItem(LOUT.key) || 'null'); if (j && j.mode) { LO.from = j.from || 'a1'; if (j.mode === 'struck') { USC.api.setLoadout(true, 0); USC.state = 'loadout'; USC.api.group.userData.noCollide = true; colliderStale(); loManifest(); loSectionsFor(LO.man); loStruck(); loSay('the stage is struck (kept for this tab) — load the show in'); } else { LO.pend = { dir: j.mode, look: j.from || 'a1', speed: 0, tau: j.tau, plan: 2 }; } } } catch (e) { /* none kept */ } }
   if (!LO.ui && document.getElementById('und-curtain')) loUI();
   const Pd = LO.pend;
@@ -44082,7 +44178,7 @@ function loUILine() {
   const U = LO.ui; if (!U) return; let s = '';
   if (LO.pend) s = LO.info || 'planning…';
   else if (!LO.mode) s = '';
-  else if (LO.mode === 'struck') s = 'The stage is struck — load the show in';
+  else if (LO.mode === 'struck') s = loRest() ? `The stage is struck — ${loRest().name} — load the show in` : 'The stage is struck — load the show in';
   else { const P = LO.plan, t = LO.tau; let st = ''; for (const x of P.steps) if (x.t <= t) st = x.name;
     let left = 0; for (const T of P.items.values()) if (!T.it.split && T.te > t) left++;
     const rem = (LO.rate < 0 ? t : P.dur - t) / Math.max(1, Math.abs(LO.rate || LO.speed)), remS = rem < 90 ? `about ${Math.max(1, Math.round(rem))} s left` : `about ${Math.round(rem / 60)} min left`;
@@ -44098,7 +44194,7 @@ function loManifestRows() {
     return { id: it.id, piece: it.pid, where: it.where, travel: it.travel + (it.flownPiece ? ' (flown)' : ''), crew: it.crew, size: [s.x, s.y, s.z].map(v => +v.toFixed(2)), lane: it.lane,
       home: h.level === 'under' ? `understage ${h.shelf === 'floor' ? 'floor' : 'shelf ' + h.shelf}` : h.hamper !== undefined ? `cloth store, hamper ${h.hamper + 1}` : h.rolls ? 'roll rack, bay 1' : (h.bay || 'bay 1'), shown: it.vis.a1 && it.vis.a2 ? 'both acts' : it.vis.a1 ? 'Act One' : it.vis.a2 ? 'Act Two' : 'neither' }; });
 }
-const LO_KEEPS = ['the house curtain (flown out, the model\'s)', 'the house\'s borders, legs and electrics on their line sets (VWS_HANG)', 'the house\'s bare battens and the fly wall', 'the stage house\'s work lights (glow panels)', 'the ghost light on its stand',
+const LO_KEEPS = ['the house curtain (flown out, the model\'s)', 'the house\'s borders, legs and electrics on their line sets (VWS_HANG)', 'the house\'s bare battens and the fly wall', 'the stage house\'s work lights (glow panels)', 'the ghost light on its stand', 'the house\'s cyc (house stock, lineset 29): bagged on the cloth store\'s last hamper during a run; hung at mid stage as the resting look when the stage is struck',
   'the wings\' own things: the production desk, the stage-left platform cart and road case, the cardboard crate, the white flats on the back wall', 'the orchestra lift, its stair and the pit guards', 'THE SHOW DRESS\'s lobby, dressing-room and wing-table dressing (the hall\'s for the season: not struck in this round)'];
 // THE CHECK: the manifest (every piece a home), each plan (out of Act One, out of Act Two, in): ends where it should (homes inside their
 // bay, shelf or hamper, on a floor, none overlapping), the stage bare after a load-out, the ways on the floors and through no wall,
@@ -44156,13 +44252,29 @@ function loCheck(o = {}) {
     res[P.key] = { dur: P.dur, jobs: P.jobs.length, warn: P.warn.length, delays: P.stats.delays, clash: P.stats.clash, fail: P.stats.fail };
   }
   // 3. seek = play (the out of Act One plan): played on from 0 in half seconds, the poses at ten moments compared with a seek straight there
-  { const P = loPlan('out', 'a1'), fr = [0.05, 0.12, 0.2, 0.3, 0.4, 0.5, 0.6, 0.72, 0.85, 0.97], snaps = [], take = () => { const o = []; for (const T of P.items.values()) { const ob = loObjOf(T); if (ob) { ob.updateMatrix && 0; o.push(ob.matrix.elements.slice(), ob.visible); } } for (const b of P.bodies) { const q = loBodyAt(P, b, LO.tau); o.push([q.x, q.y, q.z, q.face]); } return o; };
+  { const P = loPlan('out', 'a1'), fr = [0.05, 0.12, 0.2, 0.3, 0.4, 0.5, 0.6, 0.72, 0.85, 0.97], snaps = [], take = () => { const o = []; for (const T of P.items.values()) { const ob = loObjOf(T); if (ob) { ob.updateMatrix && 0; o.push(ob.matrix.elements.slice(), ob.visible); } } for (const b of P.bodies) { const q = loBodyAt(P, b, LO.tau); o.push([q.x, q.y, q.z, q.face]); } const ra = loRestAt(P, LO.tau); if (ra) o.push([ra.y, ra.len, ra.on ? 1 : 0]); return o; };   // (the cyc's batten, its length, shown)
     const was = { mode: LO.mode, plan: LO.plan, tau: LO.tau };
     for (const T of P.items.values()) T.cache = null; let k = 0;
     for (let t = 0; t <= P.dur && k < fr.length; t += 0.5) { loPoseItems(P, t); LO.tau = t; if (t >= fr[k] * P.dur) { snaps.push([t, take()]); k++; } }
     let worst = 0; for (const [t, sn] of snaps) { for (const T of P.items.values()) T.cache = null; loPoseItems(P, t); LO.tau = t; const now = take(); for (let i = 0; i < sn.length; i++) { const a = sn[i], b = now[i]; if (typeof a === 'boolean') { if (a !== b) worst = Math.max(worst, 99); continue; } for (let j = 0; j < a.length; j++) worst = Math.max(worst, Math.abs(a[j] - b[j])); } }
     line(worst < 1e-5, `seek = play: the load-out of Act One played on in half seconds and sought straight to ten moments — the largest difference in any piece's matrix or any body's place ${worst.toExponential(1)}`);
     LO.tau = was.tau; for (const T of P.items.values()) T.cache = null; }
+    // the resting look: the cyc hangs straight at its trim, its pipe a few cm off the deck, nothing in it (the ghost light, a piece,
+    // a body standing); the load-in strikes it before anything else flies; seek = play through its fly-in (out) and its strike (in)
+    { const R = loRest(); if (R) { const Po = loPlan('out', 'a1'), Pi = loPlan('in'), a = loRestAt(Po, Po.dur + 1), b0 = loRestAt(Pi, 0), b1 = loRestAt(Pi, Pi.dur);
+      const deck = VWS.deck, g = loGhostAt(Po, Po.dur + 1), hits = [], F = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
+      if (a) { const slab = [a.x0, a.x1, a.z - 0.12, a.z + 0.12, a.bottom, a.y];
+        if (g && g.x > slab[0] && g.x < slab[1] && Math.abs(g.z - a.z) < 0.4) hits.push('the ghost light');
+        for (const T of Po.items.values()) { if (T.it.split) continue; const v = loItemAt(T, Po.dur + 1, F); if (!v || T.bag) continue; const bx = loBoxF(T.it, F); if (bx[0] < slab[1] && slab[0] < bx[1] && bx[2] < slab[3] && slab[2] < bx[3] && bx[4] < slab[5] && slab[4] < bx[5]) hits.push(T.it.id); }
+        for (const bd of Po.bodies) { const q = loBodyAt(Po, bd, Po.dur + 1); if (q.x > slab[0] && q.x < slab[1] && Math.abs(q.z - a.z) < 0.35 && Math.abs(q.y - deck) < 1) hits.push(bd.name); }
+        for (const h of VWS_HANG) { const hz = VWS.sets.z0 + VWS.sets.dz * h[0]; if (Math.abs(hz - a.z) < 0.2) hits.push(`lineset ${h[0]} (${h[1]})`); } }
+      const ok = !!a && a.on && Math.abs(a.bottom - (deck + R.clear)) < 0.006 && Math.abs(a.len - R.H) < 1e-6 && !hits.length;
+      line(ok, `the resting look: ${R.name} on lineset ${R.lineset} (z ${loRestZ(R).toFixed(2)}), ${a ? `${(a.x1 - a.x0).toFixed(1)} m wide, ${a.len.toFixed(2)} m from its batten at ${a.y.toFixed(2)} straight down to its pipe ${((a.bottom - deck) * 100).toFixed(1)} cm off the deck` : 'NOT HUNG'}; nothing in it${hits.length ? ' — IN IT: ' + hits.join(', ') : ''}`);
+      const tR = Pi.rest ? Pi.rest.tHide : NaN, fly0 = Math.min(...[...Pi.items.values()].flatMap(T => T.segs.filter(s => s.ease === 'fly').map(s => s.t0)));
+      line(!!b0 && b0.on && !!b1 && !b1.on && tR < fly0 && Math.abs(b1.y - LOUT.out) < 1e-6, `the load-in strikes it first: hung at the start (${b0 && b0.on ? 'yes' : 'NO'}), untied and bagged at ${loHms(tR)}, the Understudy's first piece flown at ${loHms(fly0)}; its batten out bare at the end (${b1 ? b1.y.toFixed(2) : '—'})`);
+      let worst = 0; const Pt = [Po, Pi]; for (const P2 of Pt) { const r = P2.rest, B = P2.batt[r.batt], t0 = B.keys[1][0], t1 = B.keys[B.keys.length - 1][0]; let prev = null;
+        for (let t = t0 - 2; t <= t1 + 2; t += 0.5) { const s = loRestAt(P2, t); if (prev) worst = Math.max(worst, Math.abs(s.y - prev.y) / 0.5); prev = s; } }
+      line(worst <= 1.9, `the cyc's fly-in and strike: its batten at a fly speed (${worst.toFixed(2)} m/s at most; pure in its seconds, so seek = play)`); } }
   // 4. the load-in ends in the top of the show: its end posed, handed back (the scenery's preshow), every piece's matrix as Act One's
   { const P = loPlan('in'), wasS = A.state; if (wasS !== 'loadout') A.setLoadout(true, 0);   // (posed as the load-in poses it: the scenery live, unmerged — not as the day has it now)
     for (const T of P.items.values()) T.cache = null; loPoseItems(P, P.dur + 1); A.group.updateMatrixWorld(true);
