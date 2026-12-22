@@ -471,13 +471,14 @@ function details(m, t, detail, tall) {
   }
   const bp = t.bumper === 'chrome' ? PART.chrome : t.bumper === 'black' ? PART.trim : PART.paint;
   const fby = interp(t.bot, 0.97) + 0.09, rby = interp(t.bot, 0.03) + 0.09;
-  m.add(roundedBox(0.22, 0.17, W * 0.93, 0.07, detail ? 2 : 1), bp, trs(nose - 0.06, fby, 0));
-  m.add(roundedBox(0.22, 0.17, W * 0.93, 0.07, detail ? 2 : 1), bp, trs(tail + 0.06, rby, 0));
+  const bwF = t.box ? W * 0.96 : halfW(t, 0.985) * 1.96, bwR = t.box ? W * 0.96 : halfW(t, 0.015) * 1.96;
+  m.add(roundedBox(0.2, 0.16, bwF, 0.075, detail ? 2 : 1), bp, trs(nose - 0.08, fby, 0));
+  m.add(roundedBox(0.2, 0.16, bwR, 0.075, detail ? 2 : 1), bp, trs(tail + 0.08, rby, 0));
   if (detail) {
-    m.add(new THREE.BoxGeometry(0.12, 0.05, W * 0.8), PART.trim, trs(nose - 0.06, fby - 0.1, 0), 0.6);
-    m.add(new THREE.BoxGeometry(0.12, 0.05, W * 0.8), PART.trim, trs(tail + 0.06, rby - 0.1, 0), 0.6);
-    m.add(plateGeo(), PART.plate, trs(nose + 0.055, fby + 0.01, 0, 0, Math.PI / 2, 0));
-    m.add(plateGeo(), PART.plate, trs(tail - 0.055, tall ? 0.72 : rby + 0.17, 0, 0, -Math.PI / 2, 0));
+    m.add(new THREE.BoxGeometry(0.12, 0.05, bwF * 0.85), PART.trim, trs(nose - 0.09, fby - 0.1, 0), 0.6);
+    m.add(new THREE.BoxGeometry(0.12, 0.05, bwR * 0.85), PART.trim, trs(tail + 0.09, rby - 0.1, 0), 0.6);
+    m.add(plateGeo(), PART.plate, trs(nose + 0.025, fby + 0.01, 0, 0, Math.PI / 2, 0));
+    m.add(plateGeo(), PART.plate, trs(tail - 0.025, tall ? 0.72 : rby + 0.17, 0, 0, -Math.PI / 2, 0));
     m.add(new THREE.CylinderGeometry(0.035, 0.035, 0.18, 10, 1, true), PART.chrome, trs(tail + 0.12, bot + 0.04, W * 0.28, 0, 0, Math.PI / 2));   // exhaust
     if (!tall || t.box) for (const s of [-0.25, 0.25]) { const xf = t.gh[1] - 0.012; m.add(new THREE.BoxGeometry(0.02, 0.015, W * 0.34), PART.trim, trs((xf - 0.5) * L - 0.02, interp(t.low, xf) + 0.01, s * W, 0, s > 0 ? 0.35 : -0.35, 0.3)); }   // wipers
     if (!tall) {   // the bonnet's front shut line and the fuel filler
@@ -564,6 +565,10 @@ export function carMaterial(envMap) {
       .replace('#include <map_fragment>', '')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float pp = vPart; vec3 pc; cEmis = vec3(0.0); cCoat = 0.0;
+        // the atlas, sampled outside the branches (inside them the mip level is undefined: the text turned to noise)
+        float pli = vVary.x, lli = vVary.y;
+        vec3 plateC = texture2D(map, vec2((mod(pli, 8.0) + vUv2.x) / 8.0, 1.0 - (0.75 + (floor(pli / 8.0) + 1.0 - vUv2.y) * 0.0625))).rgb;
+        vec3 decalC = texture2D(map, vec2((mod(lli, 2.0) + vUv2.x) * 0.5, 1.0 - (floor(lli / 2.0) + 1.0 - vUv2.y) * 0.125)).rgb;
         float flash = vVary.w > 0.5 ? step(0.0, sin(uTime * 13.0)) : -1.0;
         if (pp < 0.5) { pc = vPaint.rgb; cMetal = vPaint.a > 0.5 ? 0.62 : 0.0; cRough = vPaint.a > 0.5 ? 0.32 : 0.38; cCoat = 1.0;
           float dirt = vVary.z * (1.0 - smoothstep(0.2, 0.95, vLy)); pc = mix(pc, vec3(0.16, 0.13, 0.09), dirt * 0.55); cCoat *= 1.0 - dirt; }
@@ -575,10 +580,10 @@ export function carMaterial(envMap) {
         else if (pp < 6.5) { pc = vec3(0.45, 0.22, 0.02); cRough = 0.2; cMetal = 0.2; cEmis = vec3(1.0, 0.42, 0.0) * (vLamp.z * 5.0); }
         else if (pp < 7.5) { pc = vec3(0.45, 0.22, 0.02); cRough = 0.2; cMetal = 0.2; cEmis = vec3(1.0, 0.42, 0.0) * (vLamp.w * 5.0); }
         else if (pp < 8.5) { pc = vec3(0.92, 0.88, 0.62); cRough = 0.4; cMetal = 0.0; cEmis = vec3(1.0, 0.8, 0.35) * (0.15 + vLamp.x * 2.5); }
-        else if (pp < 9.5) { float pi = vVary.x; vec2 a = vec2((mod(pi, 8.0) + vUv2.x) / 8.0, 1.0 - (0.75 + (floor(pi / 8.0) + 1.0 - vUv2.y) * 0.0625)); pc = texture2D(map, a).rgb; cRough = 0.45; cMetal = 0.0; }
+        else if (pp < 9.5) { pc = plateC; cRough = 0.45; cMetal = 0.0; }
         else if (pp < 10.5) { pc = vec3(0.025); cRough = 0.88; cMetal = 0.0; }
         else if (pp < 11.5) { pc = vec3(0.86, 0.86, 0.84); cRough = 0.45; cMetal = 0.0; cCoat = 0.5; }
-        else if (pp < 12.5) { float li = vVary.y; vec2 a = vec2((mod(li, 2.0) + vUv2.x) * 0.5, 1.0 - (floor(li / 2.0) + 1.0 - vUv2.y) * 0.125); pc = texture2D(map, a).rgb; cRough = 0.4; cMetal = 0.0; cCoat = 0.8; }
+        else if (pp < 12.5) { pc = decalC; cRough = 0.4; cMetal = 0.0; cCoat = 0.8; }
         else if (pp < 13.5) { pc = vec3(0.035, 0.035, 0.04); cRough = 0.7; cMetal = 0.0; }
         else if (pp < 14.5) { pc = vec3(0.16, 0.15, 0.14); cRough = 0.95; cMetal = 0.0; }
         else if (pp < 15.5) { pc = vec3(0.5, 0.02, 0.02); cRough = 0.2; cMetal = 0.1; cEmis = vec3(1.0, 0.05, 0.03) * (flash > -0.5 ? flash * 6.0 : 0.2); }

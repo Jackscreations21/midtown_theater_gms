@@ -173,13 +173,15 @@ const lampTex = (() => { const c = document.createElement('canvas'); c.width = c
 const lamps = new THREE.Points(lampGeo, new THREE.PointsMaterial({ size: 9, map: lampTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffc98a })); scene.add(lamps);
 
 // ---------------------------------------------------------------- the traffic
+const VIEWS_EARLY = { square: [523.8, -190], local: (() => { let b = null, bd = Infinity; for (const n of G.nodes) if (n.control === 'allstop') { const d = Math.hypot(n.x - 700, n.z - 4300); if (d < bd) { bd = d; b = n; } } return b ? [b.x, b.z] : [700, 4300]; })() };
 const KIT = Q.get('kit') === '1';   // ?kit=1: the streets kit's ground (assets/city/streets.js) round downtown, its signal heads driven by the traffic
 const T = new Traffic({ map: M, graph: G, scene, camera, seed: +(Q.get('seed') || 1) });
 if (KIT) {
   const STREETS = await import('./assets/city/streets.js');
   await STREETS.ready;
   roads.visible = false; lamps.visible = false; for (const o of [T.sigPole, T.sigBox, T.sigLamp, T.sigArm, T.stopOct, T.stopPost]) o.visible = false;
-  const R0 = (Q.get('kitRegion') || '-450,-700,650,350').split(',').map(Number), kitStats = [];
+  const kv = Q.get('kitAt') && VIEWS_EARLY[Q.get('kitAt')];
+  const R0 = kv ? [kv[0] - 550, kv[1] - 525, kv[0] + 550, kv[1] + 525] : (Q.get('kitRegion') || '-450,-700,650,350').split(',').map(Number), kitStats = [];
   for (let x = R0[0]; x < R0[2]; x += 550) for (let z = R0[1]; z < R0[3]; z += 525) {
     const ch = STREETS.buildGround(M, { x0: x, z0: z, x1: Math.min(R0[2], x + 550), z1: Math.min(R0[3], z + 525) }, 1, 0);
     scene.add(ch.group); const b = T.bindStreetSignals(ch); kitStats.push({ ms: ch.stats.ms, signals: b.total, matched: b.matched });
@@ -203,6 +205,8 @@ function nodeNear(x, z) { let b = null, bd = Infinity; for (const n of G.nodes) 
   VIEWS.bridge = { target: [bx, 8, bz], cam: [bx + 140, 45, bz + 160] };
   const ex = G.roads.find(r => r.id === 'expressway-9'); const exz = -300, exx = ex.line0.reduce((a, p, k) => k && (p[1] - exz) * (ex.line0[k - 1][1] - exz) <= 0 ? ex.line0[k - 1][0] + (p[0] - ex.line0[k - 1][0]) * (exz - ex.line0[k - 1][1]) / (p[1] - ex.line0[k - 1][1]) : a, 4800);
   VIEWS.expressway = { target: [exx, 0, exz], cam: [exx + 120, 60, exz + 160] };
+  VIEWS.square = { target: [523.8, 0, -190], cam: [523.8 + 95, 70, -190 + 115] };   // Marquee Square: Broadway closed, the avenue through
+  { let b = null, bd = Infinity; for (const n of G.nodes) if (n.control === 'allstop') { const d = Math.hypot(n.x - 700, n.z - 4300); if (d < bd) { bd = d; b = n; } } if (b) VIEWS.local = { target: [b.x, 0, b.z], cam: [b.x + 55, 30, b.z + 70] }; }
   const sb = nodeNear(310, 3600);
   VIEWS.suburb = { target: [sb.x, 0, sb.z], cam: [sb.x + 70, 40, sb.z + 90] };
 }
@@ -307,7 +311,7 @@ if (Q.get('lineup')) {   // every type in a row on the avenue (traffic held stil
 if (Q.get('garage')) {
   const k = Q.get('garage'), t = TYPES[k], j = nodeNear(5.55, -400);
   const L = G.links.find(l => l.cls === 'avenue' && Math.abs(l.pz[0] - (-454)) < 2 && l.px[0] < 300 && l.px[0] > 0) || G.links[0];
-  const p = {}; (await import('./assets/city/traffic.js')).linkPos(L, (L.t0 + L.end) / 2, L.park[0] ?? L.offs[L.n - 1], p);
+  const p = {}; (await import('./assets/city/traffic.js')).linkPos(L, (L.t0 + L.end) / 2, L.offs[L.n - 1], p);
   T.statics.push({ x: p.x, z: p.z, y: p.y, h: p.h, L: t.L, W: t.W, type: TYPE_KEYS.indexOf(k), paint: +(Q.get('paint') || 8), driver: Q.get('driver') !== '0', id: +(Q.get('id') || 7) });
   const a = +(Q.get('ang') || 0.65), dist = Math.max(7.5, t.L * 1.35);
   controls.target.set(p.x, 0.9 + t.H * 0.25, p.z); camera.position.set(p.x + Math.cos(p.h + a) * dist, 2.1 + t.H * 0.3, p.z + Math.sin(p.h + a) * dist); controls.update();
