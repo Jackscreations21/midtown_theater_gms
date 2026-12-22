@@ -215,6 +215,18 @@ export class FlyEngine {
     }
     return null;
   }
+  // where this line would stop for a neighbour's load, each way from where it is: { up: { M, y } | null, down: … } (the pipe's
+  // height it would stop at; y between lo and hi). The panel shows it before anyone runs the line: "fouled by … at …"
+  path(L) {
+    let up = null, down = null;
+    for (const M of this.lines) {
+      if (M === L || M.house !== L.house || M.zs[1] < L.zs[0] + 0.005 || M.zs[0] > L.zs[1] - 0.005 || M.x1 < L.x0 || M.x0 > L.x1) continue;
+      const f0 = M.y - M.drop - 0.05, f1 = M.y + 0.05 + L.drop;      // L's pipe in (f0, f1): the loads meet
+      if (f0 >= L.y - 1e-4 && f0 < L.hi - 1e-3 && (!up || f0 < up.y)) up = { M, y: f0 };
+      if (f1 <= L.y + 1e-4 && f1 > L.lo + 1e-3 && (!down || f1 > down.y)) down = { M, y: f1 };
+    }
+    return { up, down };
+  }
   // one line, one step (dt s): the show's followed, or the hands' run → whether it moved
   one(L, dt) {
     {
@@ -244,7 +256,7 @@ export class FlyEngine {
       let ny = L.y + L.v * dt;
       if (ny < L.lo) { ny = L.lo; L.v = 0; } if (ny > L.hi) { ny = L.hi; L.v = 0; }
       const f = L.v ? this.fouls(L, ny) : null;
-      if (f && !this.fouls(L, L.y)) { ny = L.y; L.v = 0; if (!L.foul) this.say(`Line ${L.n} stopped: it would foul line ${f.n} (${f.label})`); L.foul = f; if (D && D.mode !== 'hold') L.drive = null; } else if (!L.v) L.foul = f;
+      if (f && !this.fouls(L, L.y)) { ny = L.y; L.v = 0; if (!L.foul) this.say(`Line ${L.n} stopped at ${ftIn(L.y - (L.deck || 0))}: fouled by ${f.label} (line ${f.n})`); L.foul = f; if (D && D.mode !== 'hold') L.drive = null; } else if (!L.v) L.foul = f;
       else L.foul = null;
       // the sway: a pendulum the length of its load, pushed by the change of speed, settling (ζ 0.06)
       const len = Math.max(1.2, L.drop * 0.6 + 1), w = Math.sqrt(9.81 / len);
@@ -398,9 +410,11 @@ export function flyPanel(E, o) {
       if (el.hidden) return; const h = o.house(); if (h !== built) build(h);
       if ((acc += dt) < 0.15) return; acc = 0;
       for (const r of rows.values()) {
-        const L = r.L, s = `${ftIn(L.y - (L.deck || 0))}|${L.hand}|${L.locked}|${L.v.toFixed(2)}|${L.heads}|${!!L.foul}`;
+        const L = r.L, pa = E.path(L), fo = (k, a) => a ? ` · ${k} fouled by ${a.M.label.replace(/ \(The Understudy\)| \(Beetlejuice.*\)/, '')} at ${ftIn(a.y - (L.deck || 0))}` : '';
+        const s = `${ftIn(L.y - (L.deck || 0))}|${L.hand}|${L.locked}|${L.v.toFixed(2)}|${L.heads}|${!!L.foul}|${pa.up && pa.up.M.n}:${pa.up && pa.up.y.toFixed(2)}|${pa.down && pa.down.M.n}:${pa.down && pa.down.y.toFixed(2)}`;
         if (s === r.last) continue; r.last = s; r.h.textContent = ftIn(L.y - (L.deck || 0));
-        r.st.textContent = (L.heads ? '⚠ HEADS — someone under it · ' : '') + (L.foul ? `⚠ fouls ${L.foul.n} · ` : '') + (L.hand ? (L.locked ? 'in hand, locked' : Math.abs(L.v) > 0.01 ? (L.v > 0 ? 'in hand ▲ out' : 'in hand ▼ in') : 'in hand, unlocked') : 'the show\'s');
+        r.st.textContent = (L.heads ? '⚠ HEADS — someone under it · ' : '') + (L.foul ? `⚠ stopped: fouled by ${L.foul.label} (line ${L.foul.n}) · ` : '') + (L.hand ? (L.locked ? 'in hand, locked' : Math.abs(L.v) > 0.01 ? (L.v > 0 ? 'in hand ▲ out' : 'in hand ▼ in') : 'in hand, unlocked') : 'the show\'s') + fo('▲ out', pa.up) + fo('▼ in', pa.down);
+        r.st.title = r.st.textContent;
         r.tr.className = L.heads || L.foul ? 'warn' : L.hand ? 'hand' : '';
       }
     },
