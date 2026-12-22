@@ -11,6 +11,16 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   Van Wezel, or a ↗ view, reloads into The Understudy behind a "Walking over…" card, and back. Every show is on one real clock
   (`?clock=` injects one). `?sides=0` is the old fixed Understudy page (a way back, for a while); `?production=` the fixed test
   pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GV (GW next).**
+- **The audience button (branch `audience-button`, on `morsani-audience`, not merged).** Jack, 2026-12-24: "a button to have an
+  audience come and you can choose how many people" — every theatre. The header's **Audience** opens a panel for the theatre the
+  camera is in (a list of this side's others): how many (slider and number, 0 to its sellable seats — house 1 325, Theatre 2 330,
+  Carol Morsani 2,551, the Van Wezel 1,600 — ¼, ½, Full; kept per theatre for the session), **Audience: come in**, **Seat them
+  now**, **Audience: go home**; below it the timetable buttons that were header buttons (house 1's / Theatre 2's Audience or practice
+  and Clear house, Carol Morsani's preview, the Van Wezel's Line up and speed — hidden from the header, their APIs as they were).
+  The Midtown houses and Carol Morsani: the house's own planner on an on-demand "performance" (THE AUDIENCE ON DEMAND); a changed
+  number lets more in or sends the surplus home; a scheduled performance's window sends them home first, its own audience after. The
+  Van Wezel: its simulation with a limit; the Understudy's own line-up takes them over as early arrivals. Requests kept in the
+  session. Checks: rows in each audience check (10, half, full).
 - **Carol Morsani's audience (branch `morsani-audience`, not merged; banner THE FOURTH HOUSE: THE AUDIENCE).** Beetlejuice's public
   on THE HOUSES' TIMETABLE (house `cm`: 7:30 pm, 2:00 pm Saturday and Sunday, 2:29:02 from `assets/beetlejuice-show.json` via
   `tools/houses-timing.py`'s `CM_TIMING` block). DARK: `OPENINGS.cm = null` (Jack: "dotn start shows for it yet") — nothing loaded or
