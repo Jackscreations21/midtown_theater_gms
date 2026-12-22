@@ -26,7 +26,10 @@ the Midtown side, The Understudy on the Van Wezel side. The licences in one plac
   `und-closing-2-wizards.mp3`; another band's commercial recordings). The page finds them by the folder's listing, so a copy
   without them asks for nothing and logs no 404; on GitHub Pages it asks for nothing at all.
 
-## Beetlejuice, prepared for Carol Morsani Hall (2026-12-21, branch `beetlejuice-prep`: not wired into the page yet)
+## Beetlejuice in Carol Morsani Hall (prepared 2026-12-21; wired into the page 2026-12-22: THE FOURTH HOUSE: BEETLEJUICE)
+
+Nothing new was downloaded for the wiring: the hall's fixtures, the deck, the blinders and the costume pieces (stripes, veil, tiara,
+hats, wild hair) are built in code; Jack's recording (`audio/local/bj-*`) stays local only and is never committed.
 
 Carried over from the Palace's Beetlejuice (gms-theater); `docs/beetlejuice-production.md` is the manual, `beetlejuice/CREDITS.md`
 the credits.

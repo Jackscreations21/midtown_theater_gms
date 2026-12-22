@@ -11,7 +11,6 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   Van Wezel, or a ↗ view, reloads into The Understudy behind a "Walking over…" card, and back. Every show is on one real clock
   (`?clock=` injects one). `?sides=0` is the old fixed Understudy page (a way back, for a while); `?production=` the fixed test
   pages. Checks: `MIDTOWN.checkAll()` on each side. **Rulings at GV (GW next).**
-<<<<<<< HEAD
 - **OPENING NIGHTS (branch `openings`, not merged yet).** Jack: The Understudy's first show is Mon 21 Dec 2026 (19:30, tonight: moved from the 22nd at his word), Hamilton's
   Fri 1 Jan 2027 (20:00), then every night on the timer; The Heist does not play yet (`OPENINGS.t2 = null`: put a
   'YYYY-MM-DD' on its line in banner THE OPENING NIGHTS to open it). Before its date a house is dark (no performance, nobody of its
@@ -25,15 +24,21 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   half (one every 1.4 s; ~60 in line at T-35, gone by ~T-28). The Van Wezel already lined up outside from T-45 with its street
   doors at T-30 (unchanged but for the constant). Weak: nobody is seen opening the doors or taking tickets; the people in line
   only sway and look round (the instanced crowd has no clips).
-=======
 - **Carol Morsani Hall's back of house is built (2026-12-22, branch `morsani-backstage`, not merged):** `docs/carol-morsani-backstage.md`.
   The stage house fitted (53 line sets, fly and loading galleries, grid 27.5, masking, four electrics at 13.6, the house curtain
   on line 1, the iron), a rear stage (20 × 14.3 × 13.95, opening 14.0 × 13.15), a stage-left bay and the side stage for
   Beetlejuice's set, a crossover over and one under the stage, the stage door and twenty rooms, a trap room, a back lane; Carol
-  Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: Beetlejuice's sign and show curtain must move
-  upstage of the proscenium wall (lines 1–2) and its sets 0.6 m upstage (the doc says how); the electrics' units clear the
-  houses' roofline by 0.09 m; no pit; the galleries by ladder only; nobody has walked it but the check.
->>>>>>> origin/main
+  Morsani is now THE SIDES' Van Wezel side (bldWhere 'cm'); built only there. Open: no pit; the galleries by ladder only; nobody
+  has walked it but the check.
+- **Beetlejuice is on Carol Morsani's stage (2026-12-22, branch `beetlejuice-stage`, not merged):** banner THE FOURTH HOUSE:
+  BEETLEJUICE, `docs/beetlejuice-production.md` ("WIRED"). The set on the hall's line sets, the rig as a light field, the 24 of the
+  company, Jack's local recording gated to the hall; DARK (`OPENINGS.cm = null`), played on demand from the "Beetlejuice" button's
+  Show panel; "CM Seats" view; `MIDTOWN.carolMorsani.show.check()` (a checkAll row). Open, his to see: the whole evening by eye and
+  ear (nobody has heard it against the staging; song bounds are a reading of the recording); the Netherworld is 1.6 m deep (not
+  DD's 4.34: the fly space) and the act-two exterior plays 5.4 m upstage; the parked attic shows past the portal from the
+  front-right rows (no leg can stand in its lane); the electrics are seen from the front rows (no borders: flown sets pass their
+  lines); off stage the company just vanishes in the wings (their day is a later job); joining the audience branch (`morsani-
+  audience`) — the "CM Seats" eye's seat and the one in front must not be sold; the house dimming is Beetlejuice's own.
 - **Nobody has heard or watched any of it.** Every round since #59 was judged from stills, sampling and checks: no audio by ear
   (the three shows' music and speech, the sound of the place, the crowds, house 1's soundtrack, YouTube), no motion in real time.
 - **Open, measured:**

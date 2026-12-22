@@ -10,6 +10,9 @@ engine, and three productions playing at once on one game clock (below). This re
 page is `/midtown.html`. Carol Morsani Hall's back of house (its stage house fitted with 53 line sets, a rear stage and scene
 dock, a stage-left bay, twenty rooms on two floors, a trap room; `assets/carol-morsani/backstage.js`,
 `docs/carol-morsani-backstage.md`, check `MIDTOWN.carolMorsani.backstage.check()`) is built only on the Van Wezel side of THE SIDES.
+**Beetlejuice** plays on that stage (banner THE FOURTH HOUSE: BEETLEJUICE; `docs/beetlejuice-production.md`; the set, light plot,
+company and Jack's local-only recording, loaded only when the camera is in the hall), dark for now (`OPENINGS.cm` null: the
+"Beetlejuice" button's Show panel plays it on demand); check `MIDTOWN.carolMorsani.show.check()`.
 
 **The production.** One switch picks what plays: `PRODUCTION_KEY` (banner THE PRODUCTION SWITCH, near the
 top of the module), overridden by the URL's `?production=`. As shipped it is **`'sides'`** (banner THE

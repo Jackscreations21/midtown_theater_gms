@@ -1,4 +1,4 @@
-# Beetlejuice for Carol Morsani Hall — the production, prepared
+# Beetlejuice for Carol Morsani Hall — the production, prepared and wired
 
 Jack (2026-12-21): *"this should have beetlejuice's full show in it. https://github.com/Jackscreations21/gms-theater-game . add it
 to the carol morsani hall when its ready ... the only thing it shouldn't have is the people which you will have to make yourself."*
@@ -7,6 +7,42 @@ This is everything that could be made ready **without touching `midtown.html`**:
 HOUSE") carried over as data and assets, the people made new, all proven in **`beetlejuice-preview.html`** (the whole evening on
 a scrubber, on a plain stage of Carol Morsani's measured size). A later job wires it into the hall (the step list at the end).
 Nobody has heard it against the music: I cannot hear audio or watch motion in real time; every timing below says how it was got.
+
+## WIRED (2026-12-22): it plays in Carol Morsani Hall
+
+`midtown.html`, banner **THE FOURTH HOUSE: BEETLEJUICE** (`MIDTOWN.carolMorsani.show`). On the Van Wezel side of THE SIDES (and
+the fixed `?production=understudy` page); `?bj=0` off. **How to watch:** cross to the Van Wezel, press **Beetlejuice** in the header
+(it takes you to **CM Seats**, the centre stalls) or walk into the hall: the set loads (~3–5 s), the company a few seconds later;
+the Show panel: ▶ Play / Pause / ■ Stop, a scrubber over the whole performance (the house open, Act One, the interval, Act Two), a
+button per scene, the running order (46 items, a click jumps). The house is **DARK** (`OPENINGS.cm = null`, THE OPENING NIGHTS:
+"Opening to be announced" / "Preview a show night" in the Skip to box); Play plays a performance on demand. Times 7:30 pm daily,
+2:00 pm Saturday and Sunday (`HOUSES.cm`), the house open `DOORS_OPEN` before, a 15-minute interval. To open it: put its date on
+OPENINGS' `cm` line.
+
+What changed from this preparation to fit the hall as built (`docs/carol-morsani-backstage.md`), at full scale, nothing shrunk:
+- **The sign on line 1** (z 2.75, hung 5.1 m under the pipe: the house curtain's line goes no lower than 13.02), **the show curtain
+  on line 2** (3.0) — z 1.6 and 2.0 were inside the 1.0 m proscenium wall. The hall's house curtain, grand border, legs, borders and
+  upstage black are **struck** for the show (their goods hidden, their lines out); two show legs stage right on lines 4 and 24.
+- **Every set plays further upstage:** face 3.6 (the attic 3.25, so its 10 m depth stays inside the stage-left bay's opening).
+- **The fly space:** the roof, the exterior and the Netherworld could not all be stored flown out over the same strip of stage (they
+  would stand in each other), so each flies in a band of its own — the roof 3.6 … 6.65 (lines 6 + 14), the **Netherworld 6.7 … 8.3,
+  now 1.6 m deep** (lines 17 + 23; DD's 4.34 does not fit), the **exterior 8.4 … 10.86** (lines 25 + 33; the act-two porch scene
+  plays 5.4 m further upstage with it). The cloths on lines 45 and 47 fly to the pipes' top (bottoms 14.35), the rear stage's black
+  is 13.2 m on line 52. The house's 2nd and 3rd electrics fly out (flown sets pass their lines); the show's own 2nd electric is
+  line 35 (11.25), the electrics at pipe 13.85 (their units clear the houses' roofline by 0.34 m), the cyc pipe line 41.
+- **THE STRIKE:** the wings cannot hold the graveyard's hills and the attic, closet and bedroom at once; the three wait in the scene
+  dock at the top and the hills and the grave are struck to it at T 700 (the house on, the wings unseen); the hills part to ±7.6.
+- **The rig** (tools/beetlejuice-cues.py): FOH bridge in the ceiling slot (y 21, 12.5 m out), tormentor booms just upstage of the
+  iron, the follow spots in the hall's spot booth; played not by the page's lighting engine (the Van Wezel's here) but by a light
+  field of 26 lamps in the set's and the people's shaders, beams for the movers and spots, blinders, the house dimmed.
+- **The people:** the actors' waypoint engine (compiled on this show's T), smooth bodies, the costume engine with the new fields
+  (`pattern` stripes, veil, tiara, tophat, brimhat, wild and long hair, skirtFull, a sash on a bodice), the dance library. The
+  blocking is written in a design frame and moved upstage by each scene's shift as stored (tools/beetlejuice-people.py `DELTA`);
+  entrances from the wing proper; a mark reached walking upstage with no facing is played out to the house. **Restaged:** Creepy Old
+  Guy (an aisle of couples, Beetlejuice leading Lydia down it, a ring dance, the company out front, a tableau — `wedding()`); richer
+  moves in nine numbers; the chorus cheats to centre; partners face each other on alternate phrases only.
+- **The sound:** `assets/audio/local/bj-*` found by the folder's listing, heard only in the hall (THE BUILDING's level `cm`); the
+  playing act is the clock. Absent: a silent clock and one line in the panel.
 
 ## What the Palace's Beetlejuice was, and what came over
 

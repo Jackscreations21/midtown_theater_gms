@@ -138,7 +138,7 @@ function build(THREE, opts) {
     m.position.set(8.35, 6.2 + 0.02, STAGE.lines.legSR); p.add(m);
     // (2026-12-22, the wiring) a second leg stage right on line 4 (z 3.5, just downstage of the closet's lane): from the front rows
     // the parked closet showed past the show portal's edge
-    var p2 = piece('legSR2'), m2 = new THREE.Mesh(geo, m.material); m2.position.set(8.35, 6.2 + 0.02, STAGE.lines.legSR2); p2.add(m2);
+    var p2 = piece('legSR2'), m2 = new THREE.Mesh(geo, m.material); m2.scale.x = 1.15; m2.position.set(8.25, 6.2 + 0.02, STAGE.lines.legSR2); p2.add(m2);   // (6.53 ... 9.98: wider, the bedroom's side wall showed past its edge)
   })();
 
   /* the rear stage's black (line 52, z 15.5): across the back wall's opening the house wagon parks through, flown out while it

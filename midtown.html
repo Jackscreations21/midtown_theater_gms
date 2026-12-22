@@ -97,6 +97,14 @@
   and one under the stage, the stage door and twenty rooms on two floors, a trap room, pass doors to the house; built only
   on the Van Wezel side (Carol Morsani is that side's: bldWhere 'cm'); drawn by zone, only near; "CM Stage", "CM Backstage",
   "CM Dock", "CM Dressing rooms", "CM Booth"; MIDTOWN.carolMorsani.backstage.check().
+  BEETLEJUICE ON ITS STAGE (Jack, 2026-12-21: "this should have beetlejuice's full show in it … add it to the carol morsani hall";
+  "do beetlejuice at 7:30 with 2 pm matinees. don't start shows for it yet"; "THE FOURTH HOUSE: BEETLEJUICE" below,
+  docs/beetlejuice-production.md): the Palace's production with people made for it, on the Van Wezel side only, loaded lazily
+  when the camera is in the hall — the set (assets/beetlejuice/scenery.js, Jack's seven models) driven from show time with its
+  flown pieces on the hall's own line sets, the light plot as a light field of 26 lamps with beams and blinders, the 24 of the
+  company on the actors' pieces (smooth bodies, the costume engine's new stripes, veils, tiara, hats, wild and long hair, the
+  dance library), Jack's recording heard only in the hall (local only; a silent clock without it). Dark: OPENINGS.cm null —
+  the "Beetlejuice" button's Show panel plays it on demand; "CM Seats"; MIDTOWN.carolMorsani.show (check()).
 
   BACKSTAGE (Jack: "add an area behind both stages for dressing rooms and stuff and make it be one big area not 2 separate
   ones"): ONE block behind both stage houses (BACKSTAGE, "HOUSE WORKS: BACKSTAGE" below), its floor level with both decks
@@ -39417,7 +39425,7 @@ const BJ_LAMPS = [
   ['2nd elec SR', [41, 42, 43], 1.6, 30, 0.5, 0.2, 0.2], ['2nd elec SL', [44, 45, 46], 1.6, 30, 0.5, 0.2, 0.2],
   ['3rd elec SR', [51, 52, 53], 1.5, 40, 0.45, 0.3, 0.15], ['3rd elec C', [54, 55], 1.5, 40, 0.45, 0.3, 0.15], ['3rd elec SL', [56, 57, 58], 1.5, 40, 0.45, 0.3, 0.15],
   ['4th back SR', [61, 62, 63], 1.6, 38, 0.45, 0.2, 0.3], ['4th back SL', [64, 65, 66], 1.6, 38, 0.45, 0.2, 0.3],
-  ['Cyc SR', [71, 72, 73, 74], 2.6, 55, 0.3, 0.5, 0.0], ['Cyc SL', [75, 76, 77, 78], 2.6, 55, 0.3, 0.5, 0.0],
+  ['Cyc SR', [71, 72, 73, 74], 1.5, 55, 0.3, 0.5, 0.0], ['Cyc SL', [75, 76, 77, 78], 1.5, 55, 0.3, 0.5, 0.0],
   ['Follow 1', [81], 3.2, 2.4, 0.55, 0.15, 0.25, true], ['Follow 2', [82], 3.2, 2.4, 0.55, 0.15, 0.25, true], ['Follow 3', [83], 3.2, 2.4, 0.55, 0.15, 0.25, true],
   ['Overhead movers DS', [111, 113, 115, 117], 1.0, 22, 0.55, 0.1, 0.2], ['Overhead movers US', [112, 114, 116, 118], 1.0, 22, 0.55, 0.1, 0.2],
 ];
@@ -39508,9 +39516,9 @@ function bjBeams(T, L, followW) {
     let B; if (b.g === '10') { const tg = followW && followW[b.ch - 81]; if (!tg) lvl = 0; B = tg ? tg.clone() : bjSt2W(tx, ty, tz); } else B = bjSt2W(tx, ty, tz);
     const a = new THREE.Vector3(-b.st[0], b.st[1], -b.st[2]), bb = B.applyMatrix4(inv), dir = bb.sub(a), len = Math.min(dir.length(), 50);
     bjQ.setFromUnitVectors(bjZ, dir.normalize());
-    const r = b.g === '10' ? 0.7 : len * 0.1;
+    const r = b.g === '10' ? 0.7 : len * 0.055;
     bjM4.compose(a, bjQ, bjS3.set(r, r, len)); im.setMatrixAt(i, bjM4);
-    const k = lvl * haze * (b.g === '10' ? 0.035 : 0.07); bjC.setRGB(v[1] * k, v[2] * k, v[3] * k); im.setColorAt(i, bjC);
+    const k = lvl * haze * (b.g === '10' ? 0.035 : 0.045); bjC.setRGB(v[1] * k, v[2] * k, v[3] * k); im.setColorAt(i, bjC);
   });
   im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
 }
@@ -39560,7 +39568,7 @@ function bjFixturesBuild() {
     const parts = [], pz = F.lines[line - 1].z;
     for (const ch of chs) { const u = X.units.get(ch); if (!u) continue; const p = new THREE.Vector3(-u.pos[0], u.pos[1] - BJ.trims.elec, -u.pos[2] - pz), f = new THREE.Vector3(-u.focus[0], u.focus[1] - BJ.trims.elec, -u.focus[2] - pz);
       const yoke = new THREE.BoxGeometry(0.04, -p.y, 0.04); yoke.translate(p.x, p.y / 2, p.z); parts.push(yoke.toNonIndexed(), aim(p, f, 0.48, 0.14)); }
-    const m = merge(parts, `beetlejuice: line ${line} fixtures`); F.hang(line, m); return m;
+    const m = merge(parts, `beetlejuice: line ${line} fixtures`); m.geometry.translate(0, 0, pz); F.hang(line, m); m.position.z -= pz; m.visible = false; (BJS.hung || (BJS.hung = [])).push(m); return m;   // (shown once the warm-up has compiled it: on the flies, outside the show's own hidden group)   // (the line's z in the geometry, not the mesh's position: the back of house's check boxes a load by its geometry alone)
   };
   if (F) { hangOn(35, [41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56, 57, 58, 112, 114, 116, 118]); hangOn(41, [71, 72, 73, 74, 75, 76, 77, 78]); }
   const parts = [];
@@ -39593,16 +39601,28 @@ function bjLoad() {
     const box = new THREE.Box3(), inv = BJS.invRoot, mw = new THREE.Matrix4();
     for (const name of Object.keys(api.STAGE.flown)) { box.makeEmpty(); api.pieces[name].traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(mw.multiplyMatrices(inv, o.matrixWorld))); } }); BJS.tops[name] = box.isEmpty() ? 9 : box.max.y; }
     bjLampsBuild(); bjBeamsBuild(); bjBlindersBuild(); bjFixturesBuild(); step('rig');
-    bjHang(true); bjStageMats(); if (BJS.deck) BJS.deck.visible = true;
-    BJS.applied = null; bjTickStage(BJS.T, true); g.visible = false;
+    bjHang(true); bjStageMats(); if (BJS.deck) BJS.deck.visible = true; step('hang');
+    BJS.applied = null; bjTickStage(BJS.T, true); g.visible = false; step('landed');
     bjpLoad();
-    BJS.warming = true; await t2Warm(); BJS.warming = false; step('warmed');   // (the set's programs compiled off the frame, then shown)
-    BJS.dimK = undefined; if (BJS.deck) BJS.deck.visible = false;
+    BJS.warming = true; await bjWarm(step); BJS.warming = false; step('warmed');   // (the set's programs compiled off the frame, then shown)
+    BJS.dimK = undefined; if (BJS.deck) BJS.deck.visible = false; for (const m of BJS.hung || []) m.visible = true;
     BJS.loaded = true; BJS.dirty = true; BJS.loadMs = performance.now() - t0; BJS.why = 'loaded';
     bjProbe(); bjNote(''); requestRender();
     console.info(`beetlejuice: loaded in ${BJS.loadMs.toFixed(0)} ms (${Object.entries(BJS.steps).map(([k, v]) => `${k} ${v}`).join(', ')}) — ${api.check().models.length} models, ${BJS.d.items.length} items, ${BJS.d.cues.length} set cues, ${BJS.lxc.cues.length} light cues, ${BJS.lamps.length} lamps${api.warnings.length ? ' · ' + api.warnings.join('; ') : ''}`);
     return true;
   })().catch(e => { BJS.err = String(e && e.message || e); BJS.why = 'failed: ' + BJS.err; console.warn('beetlejuice: loading failed —', e); bjNote(''); return false; });
+}
+// THE WARM-UP (t2Warm's, timed: the scans' patches first, then THE LAG PASS's perfWarm — its programs compiled off the frame)
+async function bjWarm(step) {
+  const frame = () => new Promise(r => requestAnimationFrame(r));
+  const t = performance.now(); try { wlPatchScene(); } catch (e) { /* at its first draw */ } BJS.steps.wl = Math.round(performance.now() - t);
+  const t1 = performance.now(); try { jtlPatchScene(); } catch (e) { /* at its first draw */ } BJS.steps.jtl = Math.round(performance.now() - t1);
+  if (typeof perfWarm !== 'function' || typeof PERF_WARM === 'undefined') { try { await renderer.compileAsync(scene, camera); } catch (e) { /* first draw */ } return; }
+  for (let i = 0; i < 600 && PERF_WARM.busy; i++) await frame();
+  await frame();
+  const t2 = performance.now(); perfWarm(); BJS.steps.perfWarmSync = Math.round(performance.now() - t2); step('perfWarm');
+  for (let i = 0; i < 1800 && PERF_WARM.busy; i++) await frame();
+  for (let i = 0; i < 600 && PERF_WARM.texQ && PERF_WARM.texQ.length; i++) await frame();
 }
 function bjNote(s) {
   if (!BJS.note) { const n = BJS.note = document.createElement('div'); n.style.cssText = 'position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font:12px var(--mono);color:var(--fg);background:rgba(13,12,15,.82);border:1px solid var(--line);padding:6px 12px;border-radius:4px;pointer-events:none'; document.getElementById('stage').appendChild(n); }
@@ -39715,6 +39735,7 @@ function bjTick(dt) {
     if (BJS.group.visible !== vis) { BJS.group.visible = vis; moved = true; if (vis) BJS.dirty = true; }
     BJS.visible = vis;
     if (vis && (BJS.dirty || BJS.T !== BJS.lastT)) { bjTickStage(BJS.T, BJS.dirty); moved = true; BJS.dirty = false; BJS.lastT = BJS.T; }
+    if (BJP.req && BJP.warm !== 'done' && !BJS.warming) { bjpTick(BJS.T, false); bjpWarmStep(); }   // (the company built and warmed as soon as its pieces are in, not at the next change of the stage)
     if (BJP.group) { const pv = vis && BJP.warm === 'done'; if (BJP.group.visible !== pv) { BJP.group.visible = pv; moved = true; if (pv) BJS.dirty = true; } }
   }
   bjAudio();
@@ -39917,11 +39938,7 @@ function bjpBuild() {
   BJS.group.add(g);
   BJP.built = true; BJP.why = 'dressing';
   // THE WARM-UP: every look of every body skinned in idle time, the programs compiled off the frame — then shown
-  const Q = []; for (const P of BJP.people) for (const e of P.plot) Q.push([P, e.id]);
-  const step = dl => { while (Q.length && (dl.didTimeout || dl.timeRemaining() > 6)) { const [P, id] = Q.shift(); const k = bjpLook(id); if (k) cosSkinGeo(k, SMOOTH.d ? smoothShape(P, k) : null); if (dl.didTimeout) break; }
-    if (Q.length) (window.requestIdleCallback || (f => requestAnimationFrame(() => f({ didTimeout: true, timeRemaining: () => 0 }))))(step, { timeout: 300 });
-    else { BJP.warm = 'compiling'; BJP.people.forEach(P => bjpDress(P, BJS.T)); bjpTick(BJS.T, true); t2Warm().then(() => { BJP.warm = 'done'; BJP.why = 'ready'; BJS.dirty = true; requestRender(); }); } };
-  step({ didTimeout: true, timeRemaining: () => 0 });
+  BJP.Q = []; for (const P of BJP.people) for (const e of P.plot) BJP.Q.push([P, e.id]);   // (skinned one a frame by bjpWarmStep, from the frame's tick: an idle callback starved under steady drawing)
   console.info(`beetlejuice: the company — ${BJP.people.length} people, ${BJP.people.reduce((n, P) => n + P.c.P.length, 0)} waypoints, ${new Set(BJP.people.flatMap(P => P.plot.map(e => e.id))).size} looks`);
 }
 function bjpDress(P, T) {
@@ -39930,6 +39947,14 @@ function bjpDress(P, T) {
   for (const d of RIG.parts) { const m = R[d.name]; m.geometry = k ? k.geo[d.name] : d.geo; }
   for (const s of COS_SLOTS) { const m = B.userData.pieces[s], gg = k && k.pieces[s]; m.geometry = gg || cosEmpty(); m.visible = false; }
   cosSkin(P, B, R, k, bjpMat());
+}
+// THE WARM-UP: one look of one body skinned per frame (a smooth body is ~15–100 ms), then everyone dressed and the programs compiled
+function bjpWarmStep() {
+  const Q = BJP.Q; if (!Q || BJP.warm) return;
+  const t0 = performance.now();
+  while (Q.length && performance.now() - t0 < 12) { const [P, id] = Q.shift(); try { const k = bjpLook(id); if (k) cosSkinGeo(k, SMOOTH.d ? smoothShape(P, k) : null); } catch (e) { (BJP.errs || (BJP.errs = [])).push(`${P.key} ${id}: ${e.message || e}`); console.warn('beetlejuice: a look —', P.key, id, e); } }
+  if (Q.length) return;
+  BJP.warm = 'compiling'; BJP.people.forEach(P => bjpDress(P, BJS.T)); bjpTick(BJS.T, true); t2Warm().then(() => { BJP.warm = 'done'; BJP.why = 'ready'; BJS.dirty = true; requestRender(); });
 }
 // singing and speaking → a mouth's opening; the leads of a number sing, the whole company in a company number
 function bjpMouth(P, T, p) {
