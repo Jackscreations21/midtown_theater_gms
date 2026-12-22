@@ -82,8 +82,8 @@ function setNight(v) {
   const sd = v ? new THREE.Vector3(-0.3, 0.45, -0.8).normalize() : new THREE.Vector3(0.55, 0.62, 0.35).normalize();
   skyU.sun.value.copy(sd); STREETS.U.uSunDir.value.copy(sd);
   STREETS.U.uSky.value.copy(skyU.top.value).multiplyScalar(v ? 1 : 0.9); STREETS.U.uHorizon.value.copy(skyU.bottom.value);
-  sun.intensity = v ? 0.12 : 2.6; sun.color.set(v ? 0x8fa6d6 : 0xfff1dc);
-  hemi.intensity = v ? 0.12 : 1.0; hemi.color.set(v ? 0x4a5a8a : 0xcfe3ff); hemi.groundColor.set(v ? 0x101018 : 0x5a5644);
+  sun.intensity = v ? 0.35 : 2.6; sun.color.set(v ? 0x8fa6d6 : 0xfff1dc);
+  hemi.intensity = v ? 0.7 : 1.0; hemi.color.set(v ? 0x5a6a9a : 0xcfe3ff); hemi.groundColor.set(v ? 0x101018 : 0x5a5644);
   scene.fog.color.copy(skyU.bottom.value); scene.environment = v ? null : envTex;
   renderer.toneMappingExposure = v ? 1.25 : 1.0;
   document.getElementById('bDay').classList.toggle('on', !v); document.getElementById('bNight').classList.toggle('on', !!v);
@@ -107,7 +107,9 @@ SCENES.junction = { name: 'Downtown junction', x: xs[4], z: zs[-1], cam: [xs[4] 
 { const L = aLocal('bayou-oaks-south') || aLocal(NET.districts.list.find(d => d.zone === 'suburb-house').id); SCENES.suburb = { name: 'Suburb street (lots empty)', x: L.x, z: L.z, cam: [L.x + L.dz * 40 - L.dx * 30, 18, L.z - L.dx * 40 - L.dz * 30], look: [L.x, 1, L.z], walk: [L.x + L.dz * 5, L.z - L.dx * 5], R: 170 }; }
 { const pk = NET.parks.find(p => p.id === 'founders-park'), c = [(pk.box.x0 + pk.box.x1) / 2, (pk.box.z0 + pk.box.z1) / 2]; SCENES.park = { name: 'Founders Park', x: c[0], z: c[1], cam: [c[0] + 70, 40, c[1] + 140], look: [c[0], 1, c[1]], walk: [c[0] + 10, c[1] + 30], R: 200 }; }
 { const pk = NET.parks.find(p => p.style === 'neighbourhood'), c = [(pk.box.x0 + pk.box.x1) / 2, (pk.box.z0 + pk.box.z1) / 2]; SCENES.npark = { name: pk.name, x: c[0], z: c[1], cam: [c[0] + 60, 30, c[1] + 90], look: [c[0], 1, c[1]], walk: [c[0] + 10, c[1] + 50], R: 170 }; }
-{ const m = map.sites.find(s => s.id === 'bayfront-marina'); SCENES.marina = { name: 'Bayfront Marina', x: m.at[0], z: m.at[1], cam: [m.at[0] + 60, 24, m.at[1] + 90], look: [m.at[0] - 40, 0, m.at[1]], walk: [m.at[0] + 20, m.at[1]], R: 220 }; }
+{ const m = map.sites.find(s => s.id === 'bayfront-marina'), n = NET.water.shore.nearest(m.at[0], m.at[1], 600), sg = n.seg, px = sg.ax + (sg.bx - sg.ax) * n.t, pz = sg.az + (sg.bz - sg.az) * n.t; let nx = -(sg.bz - sg.az), nz = sg.bx - sg.ax; const l = Math.hypot(nx, nz); nx /= l; nz /= l; if (!NET.water.isWater(px + nx * 10, pz + nz * 10)) { nx = -nx; nz = -nz; }
+  SCENES.marina = { name: 'Bayfront Marina', x: px + nx * 70, z: pz + nz * 70, cam: [px - nz * 70 - nx * 15, 20, pz + nx * 70 - nz * 15], look: [px + nx * 60, 0, pz + nz * 60], walk: [px - nx * 6, pz - nz * 6], R: 200 }; }
+SCENES.kerb = { name: 'Close-up: kerb and corner', x: xs[4], z: zs[-1], cam: [xs[4] + 4.2, 1.15, zs[-1] + 8.2], look: [xs[4] + 7.4, 0.8, zs[-1] + 11.9], walk: [xs[4] + 12, zs[-1] + 16], R: 60 };
 { const J = NET.junctions.find(J => J.signal && J.arms.length === 4 && J.arms.every(a => a.road.cls === 'arterial')); if (J) SCENES.arterial = { name: 'Florida arterial junction', x: J.x, z: J.z, cam: [J.x + 60, 26, J.z + 70], look: [J.x, 1, J.z], walk: [J.x + 25, J.z + 25], R: 190 }; }
 SCENES.broadwayEnd = { name: 'Where it meets the existing Broadway', x: -190, z: 30, cam: [-250, 18, 70], look: [-170, 1, 20], walk: [-215, 40], R: 170 };
 SCENES.catalogue = { name: 'Catalogue (every piece)', catalogue: true };
@@ -153,15 +155,15 @@ function buildCatalogue() {
       const y0 = p.id.startsWith('boat') ? 0.55 : p.id === 'dock-pile' ? 3.0 : p.id === 'signal-head' ? 2.2 : 0;
       const m = new THREE.InstancedMesh(g, p.tree ? M.tree : M.kit, 1); m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x + w / 2 - (bb.min.x + bb.max.x) / 2, y0, z)); m.castShadow = m.receiveShadow = true; catGroup.add(m);
       if (p.signal) { const g2 = STREETS.geometryOf('signal-head'); const m2 = new THREE.InstancedMesh(g2, M.kit, 1); m2.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x + w / 2, 6.25, z + Math.min(p.signal.arm - 0.3, 7))); m2.castShadow = true; catGroup.add(m2); }
-      labels.push({ p: new THREE.Vector3(x + w / 2, (bb.max.y || 1) + y0 + 0.5, z), html: `<b>${p.id}</b><br>${p.name}` });
+      labels.push({ p: new THREE.Vector3(x + w / 2, (bb.max.y || 1) + y0 + 0.5 + (list.indexOf(p) % 2) * 1.4, z), html: `<b>${p.id}</b><br>${p.name}` });
       if (p.tree && STREETS.pieceInfo(p.id + '@1')) for (const l of [1, 2]) { const g2 = STREETS.geometryOf(p.id + '@' + l), m2 = new THREE.InstancedMesh(g2, M.tree, 1); m2.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x + w / 2, 0, z - 14 * l)); m2.castShadow = true; catGroup.add(m2); labels.push({ p: new THREE.Vector3(x + w / 2, 1.0, z - 14 * l), html: l === 1 ? 'mid' : 'far card' }); }
       x += w + 2.0;
     }
     catRows[f] = { z, x1: x };
     maxX = Math.max(maxX, x);
-    z += Math.max(16, depth + 10) + (f === 'planting' ? 14 : 0) + (f === 'water' ? 14 : 0);
+    z -= 70;
   }
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(maxX + 60, z + 80).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6a6964, roughness: 0.95 })); floor.receiveShadow = true; floor.userData.own = true; floor.position.set(maxX / 2, 0, z / 2 - 20); catGroup.add(floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(maxX + 80, -z + 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6a6964, roughness: 0.95 })); floor.receiveShadow = true; floor.userData.own = true; floor.position.set(maxX / 2, 0, z / 2 + 40); catGroup.add(floor);
   const lab = document.getElementById('labels');
   labels.forEach(L => { const d = document.createElement('div'); d.className = 'lbl'; d.innerHTML = L.html; lab.appendChild(d); L.el = d; });
   catView('light');
@@ -212,7 +214,7 @@ function loop(now) {
   if (walk) walkStep(dt); else controls.update();
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
-  if (labels.length) { const w = innerWidth, h = innerHeight, v = new THREE.Vector3(); for (const L of labels) { v.copy(L.p).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && camera.position.distanceTo(L.p) < 90; L.el.style.display = vis ? 'block' : 'none'; if (vis) { L.el.style.left = ((v.x + 1) / 2 * w) + 'px'; L.el.style.top = ((1 - v.y) / 2 * h) + 'px'; } } }
+  if (labels.length) { const w = innerWidth, h = innerHeight, v = new THREE.Vector3(); for (const L of labels) { v.copy(L.p).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && camera.position.distanceTo(L.p) < 48; L.el.style.display = vis ? 'block' : 'none'; if (vis) { L.el.style.left = ((v.x + 1) / 2 * w) + 'px'; L.el.style.top = ((1 - v.y) / 2 * h) + 'px'; } } }
   const ri = renderer.info.render, st = lastBuild ? lastBuild.stats : {};
   statsEl.textContent = `${SCENES[current] ? SCENES[current].name : ''}\nframe ${frameMs.toFixed(1)} ms (${fps.toFixed(0)} fps, real frames)\ndrawn: ${ri.calls} calls, ${(ri.triangles / 1000).toFixed(0)}k tris\nchunk: ${st.drawCalls ?? '-'} meshes, ${st.tris ? (st.tris / 1000).toFixed(0) + 'k' : '-'} tris, ${st.instances ?? '-'} instances\nbuilt in ${lastBuild ? lastBuild.ms : '-'} ms · lod ${lod}`;
   requestAnimationFrame(loop);

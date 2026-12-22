@@ -600,7 +600,7 @@ export function prepare(map, opts = {}) {
   for (const D of NET.districts.list.filter(d => d.zone === 'suburb-house')) {
     const cx = (D.box.x0 + D.box.x1) / 2, cz = (D.box.z0 + D.box.z1) / 2, P = [[cx - 70, cz - 55], [cx + 70, cz - 55], [cx + 70, cz + 55], [cx - 70, cz + 55]];
     if (!pip(D.poly, cx, cz) || !dry(P) || !clearOfRoads(P, null)) continue;
-    NET.parks.push({ id: `park-${D.id}`, name: `${D.name} Park`, poly: P, style: 'neighbourhood' });
+    NET.parks.push({ id: `park-${D.id}`, name: /park$/i.test(D.name) ? `${D.name} Green` : `${D.name} Park`, poly: P, style: 'neighbourhood' });
   }
   for (const pk of NET.parks) pk.box = bboxOf(pk.poly);
   NET.parkAt = (x, z, m = 0) => NET.parks.find(p => !p.district && inBox(p.box, x, z, m) && (pip(p.poly, x, z) || (m && edgeNearP(p.poly, x, z, m)))) || null;

@@ -25,14 +25,14 @@ const ASSET = new URL('./', import.meta.url).href;
 // ---------------------------------------------------------------- THE GROUND'S TEXTURES: one array texture, a layer each
 // Poly Haven CC0 (assets/city/CREDITS.md), shrunk to 512 px; the paint layer is drawn here.
 export const LAYERS = [
-  { id: 'asphalt', file: 'asphalt_02.jpg', scale: 3.0, rough: 0.92, bump: 0.9 },
-  { id: 'flags', file: 'concrete_pavement.jpg', scale: 1.8, rough: 0.85, bump: 1.0 },
-  { id: 'granite', file: 'granite_tile.jpg', scale: 2.3, rough: 0.6, bump: 0.5 },
+  { id: 'asphalt', file: 'asphalt_02.jpg', scale: 3.0, rough: 0.92, bump: 0.9, sat: 0.4 },
+  { id: 'flags', file: 'concrete_pavement.jpg', scale: 1.8, rough: 0.85, bump: 1.0, sat: 0.25 },
+  { id: 'granite', file: 'granite_tile.jpg', scale: 2.3, rough: 0.6, bump: 0.5, sat: 0.5 },
   { id: 'pavers', file: 'herringbone_pavement.jpg', scale: 2.0, rough: 0.8, bump: 1.2 },
   { id: 'grass', file: 'leafy_grass.jpg', scale: 3.2, rough: 0.95, bump: 0.8 },
   { id: 'sand', file: 'coast_sand_01.jpg', scale: 5.0, rough: 0.95, bump: 0.8 },
   { id: 'mud', file: 'brown_mud.jpg', scale: 2.6, rough: 0.7, bump: 0.8 },
-  { id: 'gravel', file: 'tarred_gravel.jpg', scale: 2.2, rough: 0.9, bump: 0.9 },
+  { id: 'gravel', file: 'tarred_gravel.jpg', scale: 2.2, rough: 0.9, bump: 0.9, sat: 0.5 },
   { id: 'paint', file: null, scale: 1.2, rough: 0.6, bump: 0.2 },
 ];
 export const LY = Object.fromEntries(LAYERS.map((l, i) => [l.id, i]));
@@ -59,7 +59,9 @@ async function loadLayers() {
     } else {
       const img = new Image(); img.src = BASE + L.file; await img.decode(); x.drawImage(img, 0, 0, TS, TS);
     }
-    A.data.set(x.getImageData(0, 0, TS, TS).data, l * TS * TS * 4);
+    const px = x.getImageData(0, 0, TS, TS).data;
+    if (L.sat !== undefined) for (let i = 0; i < px.length; i += 4) { const g = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; px[i] = g + (px[i] - g) * L.sat; px[i + 1] = g + (px[i + 1] - g) * L.sat; px[i + 2] = g + (px[i + 2] - g) * L.sat; }
+    A.data.set(px, l * TS * TS * 4);
   }));
   A.tex.needsUpdate = true;
   return true;
@@ -110,7 +112,7 @@ float sH = dot(sCol, vec3(0.3, 0.59, 0.11));
 diffuseColor.rgb *= sCol * 1.6;`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(uRough[int(sLa + 0.5)], uRough[int(sLb + 0.5)], sBl) * (0.9 + 0.2 * sMac);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-normal = sPerturb(-vViewPosition, normal, vec2(dFdx(sH), dFdy(sH)) * mix(uBump[int(sLa + 0.5)], uBump[int(sLb + 0.5)], sBl) * 0.6 * clamp(1.0 - length(vViewPosition) / 45.0, 0.0, 1.0), faceDirection);`);
+normal = sPerturb(-vViewPosition, normal, vec2(dFdx(sH), dFdy(sH)) * mix(uBump[int(sLa + 0.5)], uBump[int(sLb + 0.5)], sBl) * 0.6 * clamp(1.0 - length(vViewPosition) / 45.0, 0.0, 1.0) * clamp(length(vViewPosition) / 7.0, 0.12, 1.0) * pow(abs(dot(normalize(vNormal), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz))), 4.0), faceDirection);`);
   };
   m.customProgramCacheKey = () => 'city-surface-' + kind;
   SURF_MATS.set(kind, m);
@@ -221,7 +223,7 @@ class Inst {
 }
 
 const RGB = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
-const TINT = { asphalt: RGB(0x8c8c8c), asphaltNYC: RGB(0x808082), flags: RGB(0xa3a39f), concrete: RGB(0xbab8b2), granite: RGB(0x9c9c9a), pavers: RGB(0xc2b2a4), grass: RGB(0x7f9a5e), sand: RGB(0xc2b8a2), mud: RGB(0x8a8478), gravel: RGB(0xc0bab0), white: RGB(0xe8e8e2), yellow: RGB(0xd8b23a), tactile: RGB(0xd8b23a), lot: RGB(0xb9b3a8), clay: RGB(0xb06a48), gutter: RGB(0xc4c0b8), plaza: RGB(0xb6aaa0) };
+const TINT = { asphalt: RGB(0x8c8c8c), asphaltNYC: RGB(0x808082), flags: RGB(0xa3a39f), concrete: RGB(0xbab8b2), granite: RGB(0x8e8e8c), pavers: RGB(0xc2b2a4), grass: RGB(0x7f9a5e), sand: RGB(0xc2b8a2), mud: RGB(0x8a8478), gravel: RGB(0xc0bab0), white: RGB(0xe8e8e2), yellow: RGB(0xd8b23a), tactile: RGB(0xd8b23a), lot: RGB(0x8e8a84), clay: RGB(0xb06a48), gutter: RGB(0xc4c0b8), plaza: RGB(0xb6aaa0) };
 
 // ================================================================ THE BUILD
 export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
@@ -334,7 +336,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
 
   function walkBands(C) {
     const hr = C.hr, hw = C.hw;
-    if (C.set === 'nyc') return [[hr, hr + 0.3, LY.granite, TINT.granite], [hr + 0.3, hw, LY.flags, TINT.flags]];
+    if (C.set === 'nyc') return [[hr, hr + 0.3, LY.flags, TINT.granite], [hr + 0.3, hw, LY.flags, TINT.flags]];
     if (C.id === 'causeway') return [[hr, hr + 0.3, LY.flags, TINT.concrete], [hr + 0.3, hw, LY.flags, TINT.concrete]];
     const v = C.verge || 0;
     return [[hr, hr + 0.3, LY.flags, TINT.concrete], ...(v ? [[hr + 0.3, hr + 0.3 + v, LY.grass, TINT.grass]] : []), [hr + 0.3 + v, hw, LY.flags, TINT.concrete]];
@@ -343,7 +345,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
   function kerbFace(A, a, b, out, ya, yb, fl, dbgL) {
     const ox = out[0], oz = out[2], K = 0.15, rr = 0.035;
     const P = (p, dy, dout, y0) => [p[0] + ox * dout, y0 + dy, p[2] + oz * dout];
-    const col = fl ? TINT.concrete : TINT.granite, ly = fl ? LY.flags : LY.granite;
+    const col = fl ? TINT.concrete : TINT.granite, ly = LY.flags;
     A.wall(P(a, 0, 0, ya), P(b, 0, 0, yb), P(b, K - rr, 0, yb), P(a, K - rr, 0, ya), col, ly, [-ox, 0, -oz]);
     const q1 = [P(a, K - rr, 0, ya), P(b, K - rr, 0, yb), P(b, K - rr * 0.3, rr * 0.3, yb), P(a, K - rr * 0.3, rr * 0.3, ya)];
     A.wall(...q1, col, ly, [-ox * 0.7, 0.7, -oz * 0.7]);
@@ -529,7 +531,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         const tint = fl ? TINT.concrete : TINT.flags;
         for (const [i0, i1, i2] of tr) S.tri([wpoly[i0][0], y + 0.15, wpoly[i0][1]], [wpoly[i1][0], y + 0.15, wpoly[i1][1]], [wpoly[i2][0], y + 0.15, wpoly[i2][1]], tint, LY.flags);
         // the kerb stone ring
-        for (let k = 0; k + 1 < ch.length; k++) S.quad([ch[k][0], y + 0.15, ch[k][1]], [ch[k + 1][0], y + 0.15, ch[k + 1][1]], [inner[k + 1][0], y + 0.15, inner[k + 1][1]], [inner[k][0], y + 0.15, inner[k][1]], fl ? TINT.concrete : TINT.granite, fl ? LY.flags : LY.granite);
+        for (let k = 0; k + 1 < ch.length; k++) S.quad([ch[k][0], y + 0.15, ch[k][1]], [ch[k + 1][0], y + 0.15, ch[k + 1][1]], [inner[k + 1][0], y + 0.15, inner[k + 1][1]], [inner[k][0], y + 0.15, inner[k][1]], fl ? TINT.concrete : TINT.granite, LY.flags);
         // the outer step (NYC: down to the lot pad / ground)
         dbg.walks.push(wpoly.map(p => [p[0], y + 0.15, p[1]]));
       }
@@ -542,14 +544,14 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
     return ch.map((p, i) => { const a = ch[Math.max(0, i - 1)], b = ch[Math.min(ch.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [p[0] + (dz / l) * -d * -1 * -1, p[1] + (-dx / l) * -d * -1 * -1]; }).map((q, i) => {
       // the walk side is to the travel's right in x/z terms (n = (-dz, dx) is the right of travel): offset along n
       const p = ch[i], a = ch[Math.max(0, i - 1)], b = ch[Math.min(ch.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
-      return [p[0] - dz / l * d, p[1] + dx / l * d];
+      return [p[0] + dz / l * d, p[1] - dx / l * d];   // the walk is on the travel's −n side (n = (−dz, dx))
     });
   }
   function kerbChainOut(ch, y) {
     for (let k = 0; k + 1 < ch.length; k++) {
       const a = ch[k], b = ch[k + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
       // the walk is on n = (-dz, dx); the kerb's face looks the other way (onto the road): kerbFace's out is toward the walk
-      kerbFace(S, [a[0], y, a[1]], [b[0], y, b[1]], [-dz / l, 0, dx / l], y, y, false, dbg);
+      kerbFace(S, [a[0], y, a[1]], [b[0], y, b[1]], [dz / l, 0, -dx / l], y, y, false, dbg);
     }
   }
 
@@ -679,7 +681,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
     const placeAt = (side, s, o, id, face = 'road', extra = {}) => {
       const p = r.L.at(s), x = p.x + p.nx * side * o, z = p.z + p.nz * side * o;
       if (!own(x, z) || NET.excluded(x, z, 0.5)) return null;
-      if (W.isWater(x, z) && !r.raised(s)) return null;
+      if (W.isWater(x, z) || r.raised(s) || r.bridges.some(b => s > b.s0 - 3 && s < b.s1 + 3)) return null;
       const y = e(s) + (o > hr ? 0.15 : (C.median && Math.abs(o) < C.median / 2 ? 0.15 : 0));
       const ry = face === 'road' ? Math.atan2(-p.nx * side, -p.nz * side) : face === 'along' ? Math.atan2(p.dx, p.dz) : face === 'out' ? Math.atan2(p.nx * side, p.nz * side) : face;
       I.add(id, x, y, z, ry, extra.scale || 1, extra.tint || null);
@@ -711,7 +713,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
       const side = (r.idx & 1) ? 1 : -1, poles = [];
       for (let s = a0 + 6; s < a1 - 4; s += 38) { let ss = s; for (let k = 0; k < 6 && !isFree(side, ss, 0.8); k++) ss += 2.5; const q = placeAt(side, ss, hw - 0.35, 'utility-pole', 'road'); if (q) { poles.push(q); take(side, ss, 1.2); lamp('utility-pole', q.x, q.y, q.z, q.ix, q.iz); } else poles.push(null); }
       const W3 = pieceInfo('utility-pole').wires;
-      for (let k = 0; k + 1 < poles.length; k++) { const p = poles[k], q = poles[k + 1]; if (!p || !q) continue; wires(p, q, W3); }
+      for (let k = 0; k + 1 < poles.length; k++) { const p = poles[k], q = poles[k + 1]; if (!p || !q || Math.hypot(p.x - q.x, p.z - q.z) > 55) continue; wires(p, q, W3); }
     }
     // 3. trees
     if (C.tree && C.treeGap) {
@@ -719,7 +721,7 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         if (C.tree === 'street') return 'tree-street';
         const dz = NET.districts.at(...at(r, s, side * hw)), zone = dz ? dz.zone : '';
         if (zone === 'fl-resort' || zone === 'fl-waterfront') return H(r.idx, Math.round(s)) < 0.6 ? 'palm-coconut' : 'palm-sabal';
-        if (C.tree === 'palm') return 'oak-live';
+        if (C.tree === 'palm') return C.id === 'causeway' ? 'palm-coconut' : (r.idx % 3 ? 'palm-sabal' : 'palm-royal');
         const h = H(r.idx, Math.round(s), side); return h < 0.55 ? 'oak-live' : h < 0.85 ? 'palm-sabal' : 'palm-royal';
       };
       for (const side of [1, -1]) for (let s = a0 + C.treeGap / 2; s < a1 - 2; s += C.treeGap) {
@@ -845,21 +847,25 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
   // ---------------------------------------------------------------- lots: pads downtown, car parks on the strips
   const lots = NET.lotsIn(R.x0, R.z0, R.x1, R.z1);
   const lotsOwned = [];
+  // the rectangle clips the pads (a big block spans chunks: each builds its own part); a lot is returned by the chunk that
+  // holds its centre
+  const clipR = P => { let Q = P; for (const f of [(x) => x[0] - R.x0, (x) => R.x1 - x[0], (x) => x[1] - R.z0, (x) => R.z1 - x[1]]) { const out = []; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], fa = f(a), fb = f(b); if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } Q = out; if (Q.length < 3) return Q; } return Q; };
   for (const l of lots) {
     const P = l.poly, cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length;
+    if (l.kind === 'block' || l.kind === 'park') { const Q = clipR(P); if (Q.length >= 3 && Math.abs(polyArea(Q)) > 0.5) pad(Q, LEVEL.lot, l.kind === 'park' ? LY.grass : LY.flags, l.kind === 'park' ? TINT.grass : TINT.lot, P); }
     if (!own(cx, cz)) continue;
     lotsOwned.push({ id: l.id, kind: l.kind, zone: l.zone, district: l.district, poly: l.poly.map(p => [p[0], p[1]]), front: l.front || null, storeys: l.storeys || null, name: l.name || null, groundY: l.kind === 'block' || l.kind === 'park' ? LEVEL.lot : LEVEL.ground });
-    if (l.kind === 'block') pad(P, LEVEL.lot, LY.gravel, TINT.lot);
-    if (l.kind === 'park') pad(P, LEVEL.lot, LY.grass, TINT.grass);
     if (l.carpark) carpark(l);
   }
-  for (const sv of NET.slivers) { const P = sv.poly, cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; if (!own(cx, cz)) continue; pad(P, LEVEL.lot + 0.004, LY.pavers, TINT.plaza); plazaDressing(sv); }
-  function pad(P, y, ly, tn) {
+  for (const sv of NET.slivers) { const P = sv.poly, cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; const Q = clipR(P); if (Q.length >= 3 && Math.abs(polyArea(Q)) > 0.5) pad(Q, LEVEL.lot + 0.004, LY.pavers, TINT.plaza, P); if (!own(cx, cz)) continue; plazaDressing(sv); }
+  function pad(P, y, ly, tn, whole = P) {
     const ring = dedupe(P.map(p => [p[0], p[1]]));
     const tr = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(p[0], p[1])), []);
     for (const [a, b, c] of tr) S.tri([ring[a][0], y, ring[a][1]], [ring[b][0], y, ring[b][1]], [ring[c][0], y, ring[c][1]], tn, ly);
     const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length;
-    for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; S.wall([a[0], y, a[1]], [b[0], y, b[1]], [b[0], LEVEL.ground, b[1]], [a[0], LEVEL.ground, a[1]], tn, ly, [(a[0] + b[0]) / 2 - cx, 0, (a[1] + b[1]) / 2 - cz]); }
+    // its sides down to the ground: only the lot's own edges (not the cuts the chunk's rectangle made)
+    const onEdge = (x, z) => { for (let i = 0, j = whole.length - 1; i < whole.length; j = i++) if (segD2(x, z, whole[j], whole[i])[0] < 0.01) return true; return false; };
+    for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; if (!onEdge((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue; S.wall([a[0], y, a[1]], [b[0], y, b[1]], [b[0], LEVEL.ground, b[1]], [a[0], LEVEL.ground, a[1]], RGB(0x8a8780), LY.granite, [(a[0] + b[0]) / 2 - cx, 0, (a[1] + b[1]) / 2 - cz]); }
   }
   function plazaDressing(sv) {
     const P = sv.poly, r = rng(hashStr(sv.id) + seed), bb = geo.bboxOf(P);
@@ -922,8 +928,8 @@ export function buildGround(map, region, seed = 1, lod = 0, opts = {}) {
         const ry = Math.atan2(b[0] - a[0], b[1] - a[1]);
         for (let s = 1.25; s < len; s += 2.5) { const x = a[0] + (b[0] - a[0]) * s / len + nx * 0.35, z = a[1] + (b[1] - a[1]) * s / len + nz * 0.35; I.add('railing-promenade', x, LEVEL.walk, z, ry + Math.PI / 2); }
         const g = (i * 7) % 4;
-        if (g === 0) { const x = mx + nx * 1.2, z = mz + nz * 1.2; I.add('fl-acorn', x, LEVEL.walk, z, 0); lamp('fl-acorn', x, LEVEL.walk, z, 0, 0); furnitureOK.push([x, z, 'fl-acorn']); }
-        if (g === 2) { const x = mx + nx * 2.4, z = mz + nz * 2.4; I.add('bench-fl', x, LEVEL.walk, z, Math.atan2(-nx, -nz)); furnitureOK.push([x, z, 'bench-fl']); }
+        if (g === 0 || g === 2) { const x = mx + nx * 1.2, z = mz + nz * 1.2; I.add('fl-acorn', x, LEVEL.walk, z, 0); lamp('fl-acorn', x, LEVEL.walk, z, 0, 0); furnitureOK.push([x, z, 'fl-acorn']); }
+        if (g === 1) { const x = mx + nx * 2.4 + (b[0] - a[0]) / len * 4, z = mz + nz * 2.4 + (b[1] - a[1]) / len * 4; I.add('bench-fl', x, LEVEL.walk, z, Math.atan2(-nx, -nz)); furnitureOK.push([x, z, 'bench-fl']); }
         if (g === 1 || g === 3) { const x = mx + nx * 7.6, z = mz + nz * 7.6; I.add(treeId('palm-royal'), x, LEVEL.walk, z, H(i, 3) * 6.28, 0.85 + H(i, 4) * 0.3, tint(i, 5)); }
       }
     } else if (t === 'mangrove') {

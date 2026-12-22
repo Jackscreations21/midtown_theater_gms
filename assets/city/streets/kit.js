@@ -48,7 +48,8 @@ export class GB {
     for (let i = 0; i < n; i++) {
       const k = o.vary ? 1 + (Math.sin(P.getX(i) * 7.1 + P.getY(i) * 3.3 + P.getZ(i) * 5.7) * 0.5) * o.vary : 1;
       const grad = o.grad ? 1 - o.grad[0] + o.grad[0] * THREE.MathUtils.clamp((P.getY(i) - o.grad[1]) / (o.grad[2] - o.grad[1]), 0, 1) : 1;
-      cols[i * 3] = c.r * k * grad; cols[i * 3 + 1] = c.g * k * grad; cols[i * 3 + 2] = c.b * k * grad;
+      const cc = o.colFn ? o.colFn(P.getX(i), P.getY(i), P.getZ(i)) : c;
+      cols[i * 3] = cc.r * k * grad; cols[i * 3 + 1] = cc.g * k * grad; cols[i * 3 + 2] = cc.b * k * grad;
       rm[i * 2] = o.rough ?? 0.7; rm[i * 2 + 1] = o.metal ?? 0;
       em[i] = o.emit || 0;
       sw[i] = o.sway === undefined ? 0 : typeof o.sway === 'function' ? o.sway(P.getX(i), P.getY(i), P.getZ(i)) : o.sway;
@@ -132,7 +133,7 @@ piece('nyc-davit', 'light', 'nyc', 'NYC davit street light (LED cobra)', () => {
   g.add(cyl(0.065, 0.085, 7.4, 12), COL.poleNYC, { m: T(0, 1.0, 0), rough: 0.45, metal: 0.6 });
   g.add(tube([[0, 8.2, 0], [0, 8.9, 0.15], [0, 9.15, 0.8], [0, 9.0, 2.2]], 0.055, 16, 8), COL.poleNYC, { rough: 0.45, metal: 0.6 });   // the davit arm
   g.add(lathe([[0, 0], [0.24, 0.02], [0.27, 0.07], [0.22, 0.14], [0.08, 0.18], [0, 0.18]], 16), COL.poleNYC, { m: T(0, 8.86, 2.35, 0, 0, 0, 1.6, 1, 1), rough: 0.4, metal: 0.5 });   // the head
-  g.add(cyl(0.2, 0.2, 0.02, 16), COL.lensCool, { m: T(0, 8.85, 2.35, 0, 0, 0, 1.5, 1, 1), emit: 1 });
+  g.add(sph(0.2, 14, 6), COL.lensCool, { m: T(0, 8.86, 2.35, 0, 0, 0, 1.5, 0.3, 1), emit: 1 });
   return g.build();
 }, { lamp: { h: 8.85, reach: 2.35, col: 0xfff2e0, r: 9 } });
 piece('nyc-bishop', 'light', 'nyc', "Bishop's crook (heritage, Broadway and parks)", () => {
@@ -150,7 +151,7 @@ piece('fl-cobra', 'light', 'fl', 'Florida cobra-head on a spun-concrete pole', (
   g.add(lathe([[0.17, 0], [0.165, 0.4], [0.11, 9.4], [0.1, 9.6]], 16), COL.concrete, { rough: 0.85, vary: 0.04 });
   g.add(tube([[0, 9.0, 0], [0, 9.55, 0.6], [0, 9.7, 2.0], [0, 9.65, 3.1]], 0.05, 14, 8), COL.galv, { rough: 0.35, metal: 0.8 });
   g.add(lathe([[0, 0], [0.22, 0.01], [0.26, 0.06], [0.2, 0.13], [0.06, 0.17], [0, 0.17]], 16), COL.galv, { m: T(0, 9.52, 3.3, 0, 0, 0, 1.7, 1, 1), rough: 0.35, metal: 0.7 });
-  g.add(cyl(0.19, 0.19, 0.02, 16), COL.lensWarm, { m: T(0, 9.51, 3.3, 0, 0, 0, 1.55, 1, 1), emit: 1 });
+  g.add(sph(0.19, 14, 6), COL.lensWarm, { m: T(0, 9.52, 3.3, 0, 0, 0, 1.55, 0.3, 1), emit: 1 });
   return g.build();
 }, { lamp: { h: 9.5, reach: 3.3, col: 0xffe0b0, r: 11 } });
 piece('fl-cobra-twin', 'light', 'fl', 'Twin-arm cobra-head (medians)', () => {
@@ -159,7 +160,7 @@ piece('fl-cobra-twin', 'light', 'fl', 'Twin-arm cobra-head (medians)', () => {
   for (const s of [1, -1]) {
     g.add(tube([[0, 10.0, 0], [0, 10.55, 0.6 * s], [0, 10.7, 2.2 * s], [0, 10.65, 3.3 * s]], 0.05, 14, 8), COL.galv, { rough: 0.35, metal: 0.8 });
     g.add(lathe([[0, 0], [0.22, 0.01], [0.26, 0.06], [0.2, 0.13], [0.06, 0.17], [0, 0.17]], 16), COL.galv, { m: T(0, 10.52, 3.5 * s, 0, 0, 0, 1.7, 1, 1), rough: 0.35, metal: 0.7 });
-    g.add(cyl(0.19, 0.19, 0.02, 16), COL.lensWarm, { m: T(0, 10.51, 3.5 * s, 0, 0, 0, 1.55, 1, 1), emit: 1 });
+    g.add(sph(0.19, 14, 6), COL.lensWarm, { m: T(0, 10.52, 3.5 * s, 0, 0, 0, 1.55, 0.3, 1), emit: 1 });
   }
   return g.build();
 }, { lamp: { h: 10.5, reach: 3.5, twin: true, col: 0xffe0b0, r: 12 } });
@@ -176,7 +177,7 @@ piece('bridge-lamp', 'light', 'fl', 'Bridge lamp standard (on the parapet)', () 
   g.add(lathe([[0.16, 0], [0.16, 0.3], [0.1, 0.4], [0.085, 7.5], [0.07, 7.7]], 12), COL.galv, { rough: 0.35, metal: 0.8 });
   g.add(tube([[0, 7.4, 0], [0, 7.9, 0.4], [0, 8.0, 1.6]], 0.045, 10, 8), COL.galv, { rough: 0.35, metal: 0.8 });
   g.add(lathe([[0, 0], [0.18, 0.01], [0.21, 0.05], [0.16, 0.11], [0, 0.13]], 14), COL.galv, { m: T(0, 7.88, 1.75, 0, 0, 0, 1.6, 1, 1), rough: 0.35, metal: 0.7 });
-  g.add(cyl(0.16, 0.16, 0.02, 14), COL.lensWarm, { m: T(0, 7.87, 1.75, 0, 0, 0, 1.5, 1, 1), emit: 1 });
+  g.add(sph(0.16, 12, 6), COL.lensWarm, { m: T(0, 7.88, 1.75, 0, 0, 0, 1.5, 0.3, 1), emit: 1 });
   return g.build();
 }, { lamp: { h: 7.85, reach: 1.75, col: 0xffdfb0, r: 9 } });
 piece('park-lamp', 'light', 'both', 'Park lantern (post-top, four panes)', () => {
@@ -357,7 +358,7 @@ piece('utility-pole', 'utility', 'fl', 'Utility pole (wood, crossarm, insulators
   g.add(cyl(0.24, 0.24, 0.9, 14), 0x8d949a, { m: T(0, 8.4, 0.34), rough: 0.4, metal: 0.6 });
   g.add(tube([[0, 7.6, 0.1], [0, 7.75, 1.0], [0, 7.7, 1.6]], 0.035, 6, 6), COL.galv, { rough: 0.4, metal: 0.7 });
   g.add(lathe([[0, 0], [0.15, 0.01], [0.17, 0.05], [0.12, 0.1], [0, 0.12]], 12), COL.galv, { m: T(0, 7.58, 1.7, 0, 0, 0, 1.5, 1, 1), rough: 0.4, metal: 0.7 });
-  g.add(cyl(0.13, 0.13, 0.02, 12), COL.lensWarm, { m: T(0, 7.57, 1.7, 0, 0, 0, 1.4, 1, 1), emit: 1 });
+  g.add(sph(0.13, 12, 6), COL.lensWarm, { m: T(0, 7.58, 1.7, 0, 0, 0, 1.4, 0.3, 1), emit: 1 });
   return g.build();
 }, { lamp: { h: 7.55, reach: 1.7, col: 0xffcf8a, r: 7, dim: 0.7 }, wires: [[-1.05, 11.08, 0.14], [0, 11.08, 0.14], [1.05, 11.08, 0.14]] });
 piece('tree-pit', 'planting', 'nyc', 'Tree pit with guard (granite edge, soil, iron guard)', () => {
@@ -413,7 +414,7 @@ function hull(L, B, D, kind) {
   const g = new GB(), white = 0xf4f3ee, secs = 14, pos = [], idx = [], N = 9;
   // the hull: sections along x from stern (-L/2) to bow (+L/2); each a curve from the keel to the sheer, both sides
   for (let i = 0; i <= secs; i++) {
-    const t = i / secs, x = -L / 2 + L * t, bowT = Math.max(0, (t - 0.55) / 0.45), half = B / 2 * (1 - Math.pow(bowT, 1.8)) * (t < 0.05 ? 0.92 : 1), sheer = D * (0.95 + 0.25 * bowT * bowT), keel = -D * 0.55 * (1 - bowT * 0.6) * (t < 0.08 ? 0.7 : 1);
+    const t = i / secs, x = -L / 2 + L * t, bowT = Math.max(0, (t - 0.55) / 0.45), half = B / 2 * (1 - Math.pow(bowT, 1.8)) * (t < 0.05 ? 0.92 : 1), sheer = D * (0.95 + 0.5 * bowT * bowT), keel = -D * 0.55 * (1 - Math.pow(bowT, 0.8) * 0.95) * (t < 0.08 ? 0.75 : 1);
     for (let j = 0; j <= N; j++) {
       const a = j / N, s = a * 2 - 1, yy = keel + (sheer - keel) * Math.pow(Math.abs(s), 0.6 + (kind === 'sail' ? 0.4 : 0)), zz = half * Math.sin(s * Math.PI / 2) * (0.35 + 0.65 * Math.pow(Math.abs(s), 0.3));
       pos.push(x, Math.abs(s) < 1e-6 ? keel : yy, zz);
@@ -421,7 +422,10 @@ function hull(L, B, D, kind) {
   }
   for (let i = 0; i < secs; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
   const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setIndex(idx); hg.computeVertexNormals();
-  g.add(hg, kind === 'trawler' ? 0x3a5a7a : white, { rough: 0.3, grad: [0.25, -D * 0.6, D * 0.3] });
+  const hullC = new THREE.Color(kind === 'trawler' ? 0x3a5a7a : white), bootC = new THREE.Color(kind === 'sail' ? 0x1d3a6a : kind === 'skiff' ? 0x2a6a8a : 0x20242a), antiC = new THREE.Color(kind === 'trawler' ? 0x7a2a22 : 0x2a3550);
+  g.add(hg, hullC, { rough: 0.25, colFn: (x, y) => y < -0.02 ? antiC : y < 0.14 ? bootC : hullC });
+  // a rub rail along the sheer
+  for (const sd of [1, -1]) { const path = []; for (let i = 1; i < secs; i++) { const t = i / secs, x = -L / 2 + L * t, bowT = Math.max(0, (t - 0.55) / 0.45), half = B / 2 * (1 - Math.pow(bowT, 1.8)); path.push([x, D * (0.95 + 0.5 * bowT * bowT) - 0.06, sd * (half + 0.02)]); } g.add(tube(path, 0.04, 24, 5), 0xb8bcc0, { rough: 0.3, metal: 0.8 }); }
   // boot stripe and deck
   const deck = new THREE.Shape(); for (let i = 0; i <= secs; i++) { const t = i / secs, x = -L / 2 + L * t, bowT = Math.max(0, (t - 0.55) / 0.45), half = B / 2 * (1 - Math.pow(bowT, 1.8)) * 0.98; i ? deck.lineTo(x, half) : deck.moveTo(x, half); } for (let i = secs; i >= 0; i--) { const t = i / secs, x = -L / 2 + L * t, bowT = Math.max(0, (t - 0.55) / 0.45), half = B / 2 * (1 - Math.pow(bowT, 1.8)) * 0.98; deck.lineTo(x, -half); }
   g.add(new THREE.ShapeGeometry(deck, 2).rotateX(Math.PI / 2).translate(0, D * 0.97, 0), kind === 'trawler' ? 0x9a9286 : 0xd9cfba, { rough: 0.6 });
@@ -501,7 +505,7 @@ function palmRoyal(lod) {
   const n = lod ? 9 : 16;
   for (let k = 0; k < n; k++) {
     const a = k / n * Math.PI * 2 + r() * 0.3, up = k % 3 === 0 ? 0.6 : (r() - 0.2) * 0.5;
-    g.add(frond(4.2, 1.6, 2.2 - up * 1.5, lod ? 5 : 8, 0.3), 0x9cc068, { m: T(0, 15.0, 0, a, 0, up), rect: cellRect('frond'), sway: (x, y) => 0.6 + Math.max(0, 15 - y) * 0.2, vary: 0.1, rough: 0.7, sphereN: [0, 13.5, 0], up: 0.6 });
+    g.add(frond(4.2, 1.6, 2.2 - up * 1.5, lod ? 5 : 8, 0.3), 0x8cae5c, { m: T(0, 15.0, 0, a, 0, up), rect: cellRect('frond'), sway: (x, y) => 0.6 + Math.max(0, 15 - y) * 0.2, vary: 0.1, rough: 0.7, sphereN: [0, 13.5, 0], up: 0.6 });
   }
   return g.build();
 }
@@ -511,7 +515,7 @@ function palmCoconut(lod) {
   const pts = [[0, 0, 0], [0.3, 3, 0], [1.1, 6, 0], [2.2, 8.5, 0], [2.9, 10.5, 0]];
   g.add(tube(pts, t => 0.24 - t * 0.08, lod ? 8 : 16, lod ? 6 : 10), 0x8f8070, { rough: 0.9, vary: 0.1, sway: (x, y) => Math.pow(y / 22, 1.6) });
   const n = lod ? 9 : 15;
-  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + r(), up = (r() - 0.4) * 0.5; g.add(frond(4.4, 1.5, 2.8 - up, lod ? 5 : 8, 0.35), 0x9cbe66, { m: T(2.9, 10.6, 0, a, 0, up), rect: cellRect('frond'), sway: (x, y) => 0.7 + Math.max(0, 10.6 - y) * 0.2, vary: 0.12, rough: 0.7, sphereN: [2.9, 9.4, 0], up: 0.6 }); }
+  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + r(), up = (r() - 0.4) * 0.5; g.add(frond(4.4, 1.5, 2.8 - up, lod ? 5 : 8, 0.35), 0x8aaa58, { m: T(2.9, 10.6, 0, a, 0, up), rect: cellRect('frond'), sway: (x, y) => 0.7 + Math.max(0, 10.6 - y) * 0.2, vary: 0.12, rough: 0.7, sphereN: [2.9, 9.4, 0], up: 0.6 }); }
   if (!lod) for (let k = 0; k < 5; k++) g.add(sph(0.16, 8, 6), 0x7a6a2a, { m: T(2.9 + Math.cos(k * 1.3) * 0.25, 10.3, Math.sin(k * 1.3) * 0.25), rough: 0.6, sway: 0.5 });
   return g.build();
 }
@@ -528,7 +532,7 @@ function palmSabal(lod) {
     const fan = new THREE.CircleGeometry(1.35, lod ? 6 : 10, 0, Math.PI).rotateZ(-Math.PI / 2);
     const P = fan.attributes.position, uv = fan.attributes.uv; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setZ(i, Math.abs(y) * 0.25 + x * x * 0.18); uv.setXY(i, x / 1.35 * 0.5 + 0.5 * 0 + 0.5, y / 2.7 + 0.5); }
     fan.computeVertexNormals();
-    g.add(fan, 0x94b462, { m: T(ex * L, 8.6 + ey * L * 0.8, ez * L, -a + Math.PI / 2, -(Math.PI / 2 - el) * 0.9, 0), rect: cellRect('fan'), sway: 0.9, vary: 0.12, rough: 0.7, sphereN: [0, 8.8, 0], up: 0.3 });
+    g.add(fan, 0x86a256, { m: T(ex * L, 8.6 + ey * L * 0.8, ez * L, -a + Math.PI / 2, -(Math.PI / 2 - el) * 0.9, 0), rect: cellRect('fan'), sway: 0.9, vary: 0.12, rough: 0.7, sphereN: [0, 8.8, 0], up: 0.3 });
   }
   return g.build();
 }
@@ -541,10 +545,10 @@ function liveOak(lod) {
     const a = k / limbs * Math.PI * 2 + r() * 0.5, L = 6 + r() * 3.5, dx = Math.cos(a), dz = Math.sin(a);
     const pts = [[0, 2.6, 0], [dx * L * 0.35, 3.6 + r(), dz * L * 0.35], [dx * L * 0.7, 4.6 + r() * 1.5, dz * L * 0.7], [dx * L, 4.2 + r() * 2.5, dz * L]];
     g.add(tube(pts, t => 0.35 * (1 - t * 0.75), lod ? 5 : 8, lod ? 5 : 7), 0x5a4c40, { rough: 0.95, vary: 0.2, sway: (x, y, z) => Math.hypot(x, z) / 30 });
-    for (let c = 0; c < (lod ? 3 : 5); c++) { const t = 0.45 + c * 0.14, p = [dx * L * t, 5.2 + r() * 2.5 + t * 1.2, dz * L * t]; clump(g, p[0] + (r() - 0.5) * 2, p[1], p[2] + (r() - 0.5) * 2, 3.2 + r() * 1.6, 'leaves', r() < 0.5 ? 0x86a85c : 0x9ab866, r, lod ? 2 : 3, 0.35); }
+    for (let c = 0; c < (lod ? 3 : 5); c++) { const t = 0.45 + c * 0.14, p = [dx * L * t, 5.2 + r() * 2.5 + t * 1.2, dz * L * t]; clump(g, p[0] + (r() - 0.5) * 2, p[1], p[2] + (r() - 0.5) * 2, 3.2 + r() * 1.6, 'leaves', r() < 0.5 ? 0x6e8a4c : 0x7a9452, r, lod ? 2 : 3, 0.35); }
     if (!lod) for (let m = 0; m < 2; m++) { const t = 0.5 + r() * 0.4; g.add(card(0.5, 1.6, 1).translate(0, -1.6, 0), 0x9aa48a, { m: T(dx * L * t, 4.0 + t * 1.5, dz * L * t, r() * 3), rect: cellRect('grass'), sway: 0.8, rough: 0.9 }); }   // Spanish moss
   }
-  clump(g, 0, 7.5, 0, 5, 'leaves', 0x90b064, r, lod ? 2 : 4, 0.3);
+  clump(g, 0, 7.5, 0, 5, 'leaves', 0x74904e, r, lod ? 2 : 4, 0.3);
   return g.build();
 }
 function streetTree(lod) {
@@ -552,7 +556,7 @@ function streetTree(lod) {
   if (lod >= 2) return farCard('farStreet', 6, 9.5);
   g.add(lathe([[0.2, 0], [0.16, 0.3], [0.14, 2.5], [0.1, 3.2]], lod ? 6 : 10), 0x5a5048, { rough: 0.95, vary: 0.15 });
   for (let k = 0; k < (lod ? 3 : 5); k++) { const a = k * 2.3, dx = Math.cos(a), dz = Math.sin(a); g.add(tube([[0, 2.8, 0], [dx * 0.8, 4.2, dz * 0.8], [dx * 1.6, 6.0, dz * 1.6]], t => 0.09 * (1 - t * 0.6), 4, 5), 0x5a5048, { rough: 0.95, sway: (x, y) => y / 40 }); }
-  for (let k = 0; k < (lod ? 5 : 10); k++) { const a = r() * Math.PI * 2, rr = r() * 1.8, y = 4.5 + r() * 3.5; clump(g, Math.cos(a) * rr, y, Math.sin(a) * rr, 2.4 + r(), 'leaves', r() < 0.5 ? 0x9cbd66 : 0x8aae5a, r, lod ? 2 : 3, 0.4); }
+  for (let k = 0; k < (lod ? 5 : 10); k++) { const a = r() * Math.PI * 2, rr = r() * 1.8, y = 4.5 + r() * 3.5; clump(g, Math.cos(a) * rr, y, Math.sin(a) * rr, 2.4 + r(), 'leaves', r() < 0.5 ? 0x7a9650 : 0x6e8a4a, r, lod ? 2 : 3, 0.4); }
   return g.build();
 }
 function slashPine(lod) {
