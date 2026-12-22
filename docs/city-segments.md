@@ -58,7 +58,7 @@ The whole city uses three materials:
 
 `setNight(0..1)` is the only state. Nothing uses `setTimeout`, and nothing does any work per frame.
 
-**The atlas** is painted in code when the page loads, about 1.4 s headless, once; nothing is downloaded or stored. It holds
+**The atlas** (unchanged in round two apart from the roof membrane) is painted in code when the page loads, about 1.4 s headless, once; nothing is downloaded or stored. It holds
 51 tiled materials:
 
 - **Masonry:** brick (running bond, American common bond, painted), ashlar, smooth limestone, rusticated stone, coquina.
@@ -128,7 +128,7 @@ The **signs** are:
 
 ## Counts
 
-There are **360 segments in all**.
+There are **364 segments in all**. Round two added four roof items: hatch, vents, duct and drains.
 
 **Row pieces** (ground, upper, top, corner-ground, corner-upper, corner-top), per style:
 
@@ -156,7 +156,7 @@ Each style also has a `basic` ground and upper piece, the plain fallback that th
 |---|---|
 | crowns | 8 |
 | whole pieces | 17 |
-| roof items | 17 |
+| roof items | 21 |
 | signs (including the 32 sign bands) | 42 |
 | fillers (party wall, flat roof; sized per building) | 2 |
 
@@ -195,50 +195,162 @@ KIT.setNight(1);                                    // lit windows and signs
 | `tiers` | `[[storeys, insetBays], …]` for setbacks; automatic for pre-war, deco and glass at 14 storeys or more |
 | `crown` | a crown id, or `false` |
 | `roofItems`, `signs` | `false` to leave them out |
+| `lettering` | `false`: none of the kit's own lettering (sign bands, the marquee and blade names, the whole pieces' signs); the anchors stay |
+| `landscape` | `true`: the kit's own palms and shrubs round the houses (off by default) |
 | `words` | the sign words to choose from |
 
-`planBuilding` returns `{ placements, boxes, footprint: [W, D] metres, height, info }` and draws nothing.
+`planBuilding` returns `{ placements, boxes, anchors, footprint: [W, D] metres, height, info }` and draws nothing.
 `Batch.add(plan, x, z, rot)` places it: `rot` turns about y, and at 0 the front faces −z.
 
-## Levels of detail and their costs
+## Levels of detail and their costs (round two: shared geometry)
 
-These are measured in headless Chrome (D3D11 on the RTX 5060 Laptop) at 1600 x 1000 with pixel ratio 1. Frame rates are
-counted `requestAnimationFrame` frames. Headless Chrome caps at 165 frames per second here.
+All numbers below are measured in headless Chrome (D3D11 on the RTX 5060 Laptop) at 1600 x 1000, pixel ratio 1, with
+shadows on. Frame rates are counted `requestAnimationFrame` frames; headless caps at 165 per second. Other helpers were
+running on the laptop during these runs, so treat the frame rates as rough; the memory figures and draw calls are exact.
 
-**FULL**: every segment, merged per batch into 2 draw calls, opaque and glass.
+**FULL** is every segment, instanced from the **shared pool**:
 
-| building | full triangles | mid triangles | full build | full GPU size |
+- Each distinct piece (segment id plus its parameters) is stored once on the GPU and drawn as an `InstancedMesh`: an
+  opaque one, plus a glass one if the piece has glass.
+- Every building that uses a piece adds one instance. The instance carries the transform, the building's palette
+  (wall, trim, accent, glass), the face it stands on and that face's seed, and its offset along the face.
+- Party walls, flat roofs and crowns are keyed by their size, so identical sizes share too.
+- Draw calls equal the number of distinct pieces in view (twice for those with glass), whatever the number of buildings.
+
+**MID** is one box per tier and per crown. The windows are drawn by the shader. It has a **cornice band** 0.45 m proud in
+the trim colour at the top of every tier, and the parapet zone has no windows.
+
+**FAR** is the same boxes, without the cornice band, in a flat tint.
+
+**Before and after.** Downtown, at street level, on the same blocks in the same session (`CITY_SEGMENTS.mergedCompare()`):
+
+| | full-detail geometry | draw calls (frame) | triangles drawn | frames/s |
 |---|---|---|---|---|
-| tenement 4x4 bays, 8 storeys | 39.5 k | 10 | 7 ms | 2.8 MB |
-| brownstone 4x4x8 | 47 k | 10 | 6 ms | 3.4 MB |
-| cast-iron 4x4x8 (the heaviest bay) | 81 k | 10 | 9 ms | 5.7 MB |
-| pre-war 4x4x8 | 42 k | 10 | 5 ms | 2.9 MB |
-| pre-war 6x5 bays, 20 storeys, setbacks | 143 k | 30 | | |
-| glass 6x6 bays, 45 storeys, setbacks and crown | 103 k | 40 | | |
-| glass, modern or strip 4x4x8 | 13-17 k | 10 | 2 ms | 1 MB |
-| a house | 1.3-2.7 k | 14 | | |
+| round one: every building merged (copies) | **208.4 MB** for the 6 loaded blocks (the earlier figure: 276 MB for 10) | 78 | 2.19 M | 109 |
+| round two: the shared pool | **6.8 MB** for the same 6 blocks (41 buildings, 10,752 instances of 167 pieces) | 220 (231 instanced meshes) | 2.90 M | 97-114 |
 
-**MID**: one box per tier and per crown, so 10 to 40 triangles a building. The shader draws the windows from the bay and
-storey grid, in a pattern per style (punched pairs, curtain wall, ribbon, piers, house). It fades to the average colour
-by screen derivatives so the pattern does not shimmer, and lights rooms by a hash at night.
+The pool draws a few more triangles because an `InstancedMesh` is culled as a whole, by the sphere round all of its
+instances. The frame time is about the same.
 
-**FAR**: the same boxes (hip roofs for houses, tiers and a crown for towers) in a flat tint with the average glow at
-night.
+**The 1 km x 1 km test district** (100 blocks, 898 buildings, seed 1), at its mixed levels:
 
-**The 1 km x 1 km test district** has 100 blocks and 898 buildings (seed 1). Its zones run out from downtown towers to
-houses, with an industrial edge and a waterfront edge.
+| view | full blocks | full geometry (pool) | mid + far geometry | draw calls | frames/s |
+|---|---|---|---|---|---|
+| from 900 m up | 0 | 0 MB | 7.1 MB | 202 | 165 (cap) |
+| street level downtown, full ring 150 m (out at 185 m) | 6 (41 buildings) | 6.8 MB | 7.1 MB | 220 | 97-114 |
+| roofscape, 150 m up over downtown | 7 (71 buildings) | 9.7 MB | 7.1 MB | 282 | 121 |
+| every block forced to full (a stress test, not a real view) | 100 (898 buildings) | 17.6 MB | 7.1 MB | 510 | 27 |
 
-| view | triangles drawn | draw calls | frames/s | full blocks |
-|---|---|---|---|---|
-| from above, 900 m up | 14 k (mid and far boxes only) | 202 | 165 (the cap) | 0 |
-| street level, downtown, looking along the avenue | 2.16 M | 78 | 150-155 | 10 within 170 m |
+The targets were a full-detail ring of about 150 m downtown under 40 MB, and the whole district under 120 MB at mixed
+levels. Both are met with room to spare: **6.8-9.7 MB** for the ring, and **about 14-17 MB** of geometry for the
+district.
 
-- **Building the district:** planning all 898 buildings and making the mid and far meshes for all 100 blocks took 40 ms. A full block takes
-  20-60 ms (towers are the slowest); the preview builds at most one a frame as the camera nears.
-- **Memory at street level:** 276 MB of full geometry resident (4.0 M triangles in the 10 loaded blocks) and a JS heap of
-  about 614 MB. That is too much for the game as it stands; see the weak points.
-- **Draw calls:** 2 per loaded block at full detail and 1 per block at mid or far, plus shadows. In the preview, 100 of
-  the 202 calls from above are the preview's own pavement slabs, one per block, which the game would not have.
+- **Textures, on top of the geometry:** the two 2048 px atlases are about 44 MB of GPU texture memory with their mips,
+  shared by everything.
+- **JS heap:** 51-68 MB, against 614 MB before.
+- **Adding and removing blocks:** adding a block's buildings to the pool takes milliseconds. Removal is a swap per
+  instance.
+- **Pieces nobody uses any more** stay resident until `pool.trim()`.
+- **The level between full and mid** that the brief allowed for was **not needed**, and was not built.
+
+**Single pieces (full detail):**
+
+| piece | triangles |
+|---|---|
+| a bay | 70-1,400 |
+| a corner | up to 2,800 |
+| a crown | up to 13,400 (the deco spire, with its fanlights) |
+| a house | 630-5,100 |
+
+**Lit windows match between levels.**
+- **The rule.** A window is lit by `hash(the face's seed, floor(s / 3 m), storey row) < uLit`. Here `s` is the distance
+  along the face from its start corner, and the row is counted from the 5 m ground storey in 4 m steps. The light's
+  colour comes from the 6 m bay and the row.
+- **Full level.** The glass shader takes `s` from the instance's offset along the face plus the window's own centre,
+  which every window now stores (`aWinC`). Corner pieces pass windows past their 6 m leg to the next face.
+- **Mid level.** The box shader takes `s` and the row from the face it is drawing.
+- **Exceptions.** Whole pieces (houses, the motel, the petrol station) and crowns keep a per-window random, so their
+  lights can still change at the switch.
+
+## The shared pool (for a streaming engine)
+
+```js
+const pool = KIT.pool(); scene.add(pool.group);
+const h = pool.add(KIT.planBuilding(spec), x, z, rot, groundY);   // h.anchors: the building's sign anchors in the world
+pool.remove(h);
+pool.flush();          // once per frame at most, after adds and removes: counts and bounding spheres
+pool.stats();          // { pieces, drawCalls, instances, buildings, triangles, MB }
+pool.trim();           // give back pieces no building uses
+pool.dispose();
+// buildBuilding(spec, { pool, x, z, rot }) -> { handle, plan, mid, far }: full detail into the pool, mid and far as meshes
+```
+
+`buildBuilding(spec)` without a pool still returns a `THREE.LOD`. Its full level is a merged copy, which is fine for one
+building and wrong for a city.
+
+## Sign anchors and the lettering flag
+
+Every plan has `plan.anchors`: rectangles that a signs kit fills.
+
+**What an anchor holds**, in the building's frame: `{ type, face, pos, normal, along, width, height, y0, y1, ...extra }`.
+
+- `pos` is the centre of the rectangle, 0.14 m in front of the wall plane.
+- `normal` points out to the street, and `along` points along the face, to the building's right as you face it.
+- `y0` and `y1` are heights above the building's ground.
+- `pool.add` returns them in the world as `h.anchors`, or call `KIT.anchorsToWorld(plan.anchors, x, z, rot, y0)`.
+
+**The types:**
+
+| type | where | size |
+|---|---|---|
+| `fascia` | every shopfront or arcade bay on a street or side face (`bay`), and every entrance bay (`entrance: true`) | 4.8 m wide (3.0 m at entrances), **0.9 m tall from 3.6 to 4.5 m** above the pavement |
+| `projecting` | the left end of every shopfront bay: a blade or bracket sign standing out along `normal` | 0.9 m wide, 3.2-5.2 m up, `reach` 1.1 m |
+| `marquee` | the two bays from a theatre's door bank | 10.4 m wide, 3.6-5.3 m up, `depth` 3.4 m |
+| `vertical` | a theatre's tall vertical sign at the street front | 1.4 m wide, from 5.5 m up, about 8.4 m tall, `reach` 1.8 m |
+| `rooftop` | the front edge of the roof of a street building of 6 storeys or fewer | up to 12 m wide, 3 m tall |
+| `wall` | the upper part of an exposed party wall over 9 m tall (painted advertisements) | up to 14 m wide, from 6 m up |
+| `pole` | the pole sign at the motel and the petrol station | |
+
+Whole pieces with a sign carry fixed anchors: the motel's gallery fascia, the canopy and store fascias of the petrol
+station, and the outparcel store's parapet.
+
+**`spec.lettering: false`** leaves out every piece of the kit's own lettering:
+- no sign bands;
+- the marquee keeps its bulbs but gets plain white boards;
+- the blade sign gets plain dark faces;
+- the motel, petrol station and outparcel signs are blank.
+
+Every anchor is kept. The `signs.js` kit supplies the business names.
+
+**`spec.landscape: true`** puts back the kit's own palms and shrubs round the houses. They are **off by default**, because
+the streets-and-landscape kit provides the trees.
+
+## Round two's looks
+
+**The eight houses** were rebuilt with:
+- casings round every window and door;
+- muntin grids on the older styles;
+- louvred shutters standing proud with rails and hold-backs;
+- recessed sectional garage doors in cased openings with coach lamps;
+- panelled front doors with stoops and porch lights;
+- porches on based and capped posts with baluster rails;
+- boxed eaves with fascia, gutters and downpipes;
+- shingled gable ends and knee braces on the bungalow;
+- a lattice skirt on the cracker house;
+- a brick wainscot on the ranch;
+- a cast-stone base on the Mediterranean house;
+- corner boards and a pedimented portico on the colonial;
+- brick chimneys with caps and pots;
+- driveways with control joints, and front walks.
+
+**Roofs seen from above** now have:
+- a darker membrane in 1 m rolls with lapped seams and patches;
+- small things on every flat roof that has room: a hatch on a curb with a ladder rail, plumbing vents and an exhaust
+  mushroom, a duct run on sleepers, and drains with a walkway of pads.
+
+**Arched windows** have a frame following the head and three radiating glazing bars (a fanlight).
+
+**Columns** have fluted shafts: 24 or 16 facets alternating arris and flute, with entasis.
 
 ## Credits
 
@@ -250,46 +362,41 @@ was not used: the painted atlas held up in the renders, and there was no time to
 
 ## Weak points (honest)
 
-**Memory and the game.**
-- Full detail is heavy in a downtown. A 20-storey pre-war block is 143 k triangles, and ten loaded downtown blocks are
-  4 M triangles and 276 MB.
-- The game would need a smaller full radius (about 120 m), or instancing of the repeated bays rather than merging, or a
-  cheaper "near-mid" level: facade planes with relief only on the ground floor.
-- None of this is in `midtown.html`; the page's own frame budget (Hamilton, the audiences) is untested with the city
-  around it.
+**Draw calls and culling.**
+- The pool trades memory for draw calls: 220-340 in a downtown view, against 78 for merged geometry.
+- An `InstancedMesh` is culled as a whole, so pieces behind the camera are still drawn when the same piece is in view.
+  Per-chunk pools, or the multi-draw `BatchedMesh` of a newer three.js, would cut both.
+- The pool does not shrink an `InstancedMesh` once it has grown. When it grows it replaces the instance buffers, and the
+  old GPU buffers are freed only when the geometry is disposed.
 
-**LOD transitions.**
-- The mid level's lit-window pattern at night does not match the full level's, so the lights pop at the switch.
-- Mid boxes have no cornice overhang or setback ledges beyond the tiers; seen from 200-600 m the rooflines are simpler
-  than the full ones.
+**Lights at the level switch.**
+- Whole pieces (houses, the motel, the petrol station) and crowns still use a per-window random for night lights, so
+  their lights can change at the full/mid switch. Row-built buildings match by construction, and side by side they
+  look matched.
+- The rule floors `s` to 3 m cells, so two narrow windows in one cell are lit together.
 
-**Geometry shortcuts.**
-- Arched windows have a straight transom at the spring line and no radial glazing bars.
-- The pediments, the dormer cheeks and the Mission parapet are hand-placed polygons. The check passes them, but they are
-  plainer than the rest.
-- Balusters are 6-sided lathes. Columns have no flutes, only texture and a moulded base and capital.
-- The cast-iron style has the most triangles per bay (columns on every pier); its catalogue piece is under budget, but
-  a whole cast-iron block is heavy.
-- The houses are the least detailed pieces, at 1.3-2.7 k triangles. Their roofs are single planes with a texture, with
-  no ridge caps beyond a tube, and the gutters are only fascia boxes.
-- Corner pieces repeat the style's `basic` window on each leg. On the 3 m legs of a round corner that can read as one
-  narrow window. The chamfer's 2.83 m face gets a door on the ground and a narrow window above.
-- Party walls are a plain coped wall, the same for every building; there are no ghost signs or chimney flues.
-- The cap triangulation leaves a few sliver triangles at the profile ends. The check counts them as degenerate rather than
-  wrong-wound; they are invisible.
+**Mid and far levels.**
+- They are boxes with the cornice band; they are meant for 150 m and beyond, and look plain up close (see
+  `city-seg2-levels-day.jpg`).
 
-**Textures and lighting.**
-- The painted atlas is good close up for brick and stucco. The roofs (shingle, barrel tile) depend on the normal map and
-  read a little flat from above.
-- The glass has no real interior mapping, only blinds, curtains and a gradient. Curtain walls rely on the reflection of
-  the preview's sky.
-- At night only windows and signs give light. The streets are dark because the kit adds no lights; the game's street
-  lamps would do that.
+**Houses.**
+- Better, but they are still hand-placed boxes and planes: no bevelled trim profiles, no roof thickness. A roof seen
+  edge-on from the side shows its barge board alone.
+- Houses face one way only; the map has to turn them.
 
-**Placement.**
-- Signs and awnings are chosen per shop bay. The words come from a fixed list of 32; there is no per-business naming.
-- The 1 km district's block layouts are a test fixture, not the city map. They use the same 6 m grid, so the map
-  helper's plan can drive `planBuilding` directly.
+**Anchors.**
+- Anchors are rectangles only. The signs kit must decide brackets and lighting.
+- Projecting anchors are on every shop bay, including bays that also get an awning.
+
+**Carried over from round one.**
+- Pediments, dormer cheeks and the Mission parapet are plain polygons.
+- Balusters are 6-sided.
+- The painted atlas reads a little flat on roofs from far away.
+- No CC0 downloads were used this round either, so all textures are still painted in code.
+
+**Not verified.**
+- Nothing is wired into `midtown.html`, so the game's own frame budget with the city around it is untested.
+- Not tested on Jack's laptop in a visible window.
 
 ## The catalogue
 
@@ -315,7 +422,7 @@ members of a group meet cleanly. Top designs are their own groups, because a bui
 | `tenement/upper/triple` | tenement | windows | upper | 1x0 | 1 | 4 | 248 | downtown-midrise downtown-shopfront theatre-district | tenement/upper |
 | `tenement/upper/pair-fe` | tenement | fire-escape | upper | 1x0 | 1 | 4 | 930 | downtown-midrise downtown-shopfront theatre-district | tenement/upper |
 | `tenement/upper/pair-ac` | tenement | windows | upper | 1x0 | 1 | 4 | 234 | downtown-midrise downtown-shopfront theatre-district | tenement/upper |
-| `tenement/upper/arched` | tenement | windows | upper | 1x0 | 1 | 4 | 360 | downtown-midrise downtown-shopfront theatre-district | tenement/upper |
+| `tenement/upper/arched` | tenement | windows | upper | 1x0 | 1 | 4 | 536 | downtown-midrise downtown-shopfront theatre-district | tenement/upper |
 | `tenement/upper/basic` | tenement | windows | upper | 1x0 | 1 | 4 | 186 | downtown-midrise downtown-shopfront theatre-district | tenement/upper |
 | `tenement/top/cornice` | tenement | cornice | top | 1x0 | 0 | 1.7 | 224 | downtown-midrise downtown-shopfront theatre-district | tenement/top/cornice |
 | `tenement/top/parapet` | tenement | parapet | top | 1x0 | 0 | 1.7 | 158 | downtown-midrise downtown-shopfront theatre-district | tenement/top/parapet |
@@ -354,21 +461,21 @@ members of a group meet cleanly. Top designs are their own groups, because a bui
 | `castiron/ground/shop` | castiron | shopfront | ground | 1x0 | 1 | 5 | 268 | downtown-midrise downtown-shopfront | castiron/ground |
 | `castiron/ground/dock` | castiron | garage-door | ground | 1x0 | 1 | 5 | 164 | downtown-midrise downtown-shopfront | castiron/ground |
 | `castiron/ground/entry` | castiron | entrance | ground | 1x0 | 1 | 5 | 330 | downtown-midrise downtown-shopfront | castiron/ground |
-| `castiron/ground/gallery` | castiron | shopfront | ground | 1x0 | 1 | 5 | 402 | downtown-midrise downtown-shopfront | castiron/ground |
+| `castiron/ground/gallery` | castiron | shopfront | ground | 1x0 | 1 | 5 | 458 | downtown-midrise downtown-shopfront | castiron/ground |
 | `castiron/ground/basic` | castiron | shopfront | ground | 1x0 | 1 | 5 | 212 | downtown-midrise downtown-shopfront | castiron/ground |
-| `castiron/upper/arch3` | castiron | windows | upper | 1x0 | 1 | 4 | 783 | downtown-midrise downtown-shopfront | castiron/upper |
-| `castiron/upper/rect3` | castiron | windows | upper | 1x0 | 1 | 4 | 630 | downtown-midrise downtown-shopfront | castiron/upper |
-| `castiron/upper/arch2` | castiron | windows | upper | 1x0 | 1 | 4 | 520 | downtown-midrise downtown-shopfront | castiron/upper |
-| `castiron/upper/rect3-fe` | castiron | fire-escape | upper | 1x0 | 1 | 4 | 1358 | downtown-midrise downtown-shopfront | castiron/upper |
-| `castiron/upper/basic` | castiron | windows | upper | 1x0 | 1 | 4 | 630 | downtown-midrise downtown-shopfront | castiron/upper |
+| `castiron/upper/arch3` | castiron | windows | upper | 1x0 | 1 | 4 | 1111 | downtown-midrise downtown-shopfront | castiron/upper |
+| `castiron/upper/rect3` | castiron | windows | upper | 1x0 | 1 | 4 | 694 | downtown-midrise downtown-shopfront | castiron/upper |
+| `castiron/upper/arch2` | castiron | windows | upper | 1x0 | 1 | 4 | 728 | downtown-midrise downtown-shopfront | castiron/upper |
+| `castiron/upper/rect3-fe` | castiron | fire-escape | upper | 1x0 | 1 | 4 | 1422 | downtown-midrise downtown-shopfront | castiron/upper |
+| `castiron/upper/basic` | castiron | windows | upper | 1x0 | 1 | 4 | 694 | downtown-midrise downtown-shopfront | castiron/upper |
 | `castiron/top/cornice` | castiron | cornice | top | 1x0 | 0 | 2 | 594 | downtown-midrise downtown-shopfront | castiron/top/cornice |
 | `castiron/top/pediment` | castiron | cornice | top | 1x0 | 0 | 2 | 265 | downtown-midrise downtown-shopfront | castiron/top/pediment |
 | `castiron/corner-ground/square` | castiron | corner-square | corner-ground | 1x1 | 1 | 5 | 372 | downtown-midrise downtown-shopfront | castiron/ground |
-| `castiron/corner-upper/square` | castiron | corner-square | corner-upper | 1x1 | 1 | 4 | 1178 | downtown-midrise downtown-shopfront | castiron/upper |
+| `castiron/corner-upper/square` | castiron | corner-square | corner-upper | 1x1 | 1 | 4 | 1306 | downtown-midrise downtown-shopfront | castiron/upper |
 | `castiron/corner-top/square-cornice` | castiron | corner-square | corner-top | 1x1 | 0 | 2 | 1146 | downtown-midrise downtown-shopfront | castiron/top/cornice |
 | `castiron/corner-top/square-pediment` | castiron | corner-square | corner-top | 1x1 | 0 | 2 | 488 | downtown-midrise downtown-shopfront | castiron/top/pediment |
 | `castiron/corner-ground/chamfer` | castiron | corner-chamfer | corner-ground | 1x1 | 1 | 5 | 494 | downtown-midrise downtown-shopfront | castiron/ground |
-| `castiron/corner-upper/chamfer` | castiron | corner-chamfer | corner-upper | 1x1 | 1 | 4 | 828 | downtown-midrise downtown-shopfront | castiron/upper |
+| `castiron/corner-upper/chamfer` | castiron | corner-chamfer | corner-upper | 1x1 | 1 | 4 | 892 | downtown-midrise downtown-shopfront | castiron/upper |
 | `castiron/corner-top/chamfer-cornice` | castiron | corner-chamfer | corner-top | 1x1 | 0 | 2 | 938 | downtown-midrise downtown-shopfront | castiron/top/cornice |
 | `castiron/corner-top/chamfer-pediment` | castiron | corner-chamfer | corner-top | 1x1 | 0 | 2 | 438 | downtown-midrise downtown-shopfront | castiron/top/pediment |
 | `prewar/ground/archentry` | prewar | entrance | ground | 1x0 | 1 | 5 | 189 | downtown-tower downtown-midrise | prewar/ground |
@@ -444,11 +551,11 @@ members of a group meet cleanly. Top designs are their own groups, because a bui
 | `glass/corner-top/round-screen` | glass | corner-round | corner-top | 1x1 | 0 | 3.2 | 220 | downtown-tower | glass/top/screen |
 | `glass/corner-top/round-flat` | glass | corner-round | corner-top | 1x1 | 0 | 1.3 | 120 | downtown-tower | glass/top/flat |
 | `theatre/ground/doors` | theatre | entrance | ground | 1x0 | 1 | 5 | 556 | theatre-district | theatre/ground |
-| `theatre/ground/boxoffice` | theatre | shopfront | ground | 1x0 | 1 | 5 | 257 | theatre-district | theatre/ground |
+| `theatre/ground/boxoffice` | theatre | shopfront | ground | 1x0 | 1 | 5 | 345 | theatre-district | theatre/ground |
 | `theatre/ground/posters` | theatre | shopfront | ground | 1x0 | 1 | 5 | 204 | theatre-district | theatre/ground |
 | `theatre/ground/exit` | theatre | blank | ground | 1x0 | 1 | 5 | 126 | theatre-district | theatre/ground |
 | `theatre/ground/basic` | theatre | shopfront | ground | 1x0 | 1 | 5 | 102 | theatre-district | theatre/ground |
-| `theatre/upper/archwin` | theatre | windows | upper | 1x0 | 1 | 4 | 261 | theatre-district | theatre/upper |
+| `theatre/upper/archwin` | theatre | windows | upper | 1x0 | 1 | 4 | 349 | theatre-district | theatre/upper |
 | `theatre/upper/panel` | theatre | windows | upper | 1x0 | 1 | 4 | 78 | theatre-district | theatre/upper |
 | `theatre/upper/pilaster` | theatre | windows | upper | 1x0 | 1 | 4 | 222 | theatre-district | theatre/upper |
 | `theatre/upper/loggia` | theatre | windows | upper | 1x0 | 1 | 4 | 379 | theatre-district | theatre/upper |
@@ -464,30 +571,30 @@ members of a group meet cleanly. Top designs are their own groups, because a bui
 | `theatre/corner-top/chamfer-cornice` | theatre | corner-chamfer | corner-top | 1x1 | 0 | 1.9 | 718 | theatre-district | theatre/top/cornice |
 | `theatre/corner-top/chamfer-nameplate` | theatre | corner-chamfer | corner-top | 1x1 | 0 | 1.9 | 698 | theatre-district | theatre/top/nameplate |
 | `medrev/ground/arcade` | medrev | arcade | ground | 1x0 | 1 | 5 | 244 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
-| `medrev/ground/shop` | medrev | shopfront | ground | 1x0 | 1 | 5 | 313 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
-| `medrev/ground/entry` | medrev | entrance | ground | 1x0 | 1 | 5 | 509 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
+| `medrev/ground/shop` | medrev | shopfront | ground | 1x0 | 1 | 5 | 401 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
+| `medrev/ground/entry` | medrev | entrance | ground | 1x0 | 1 | 5 | 573 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
 | `medrev/ground/blank` | medrev | blank | ground | 1x0 | 1 | 5 | 249 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
-| `medrev/ground/basic` | medrev | shopfront | ground | 1x0 | 1 | 5 | 143 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
-| `medrev/upper/archpair` | medrev | windows | upper | 1x0 | 1 | 4 | 268 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
-| `medrev/upper/balcony` | medrev | balcony | upper | 1x0 | 1 | 4 | 363 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
+| `medrev/ground/basic` | medrev | shopfront | ground | 1x0 | 1 | 5 | 231 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
+| `medrev/upper/archpair` | medrev | windows | upper | 1x0 | 1 | 4 | 444 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
+| `medrev/upper/balcony` | medrev | balcony | upper | 1x0 | 1 | 4 | 451 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
 | `medrev/upper/shutters` | medrev | shutters | upper | 1x0 | 1 | 4 | 266 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
-| `medrev/upper/loggia` | medrev | windows | upper | 1x0 | 1 | 4 | 903 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
-| `medrev/upper/basic` | medrev | windows | upper | 1x0 | 1 | 4 | 268 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
+| `medrev/upper/loggia` | medrev | windows | upper | 1x0 | 1 | 4 | 967 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
+| `medrev/upper/basic` | medrev | windows | upper | 1x0 | 1 | 4 | 444 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
 | `medrev/top/eave` | medrev | cornice | top | 1x0 | 0 | 1.2 | 126 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/eave |
 | `medrev/top/mission` | medrev | cornice | top | 1x0 | 0 | 1.6 | 106 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/mission |
 | `medrev/top/coping` | medrev | parapet | top | 1x0 | 0 | 1.2 | 32 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/coping |
-| `medrev/corner-ground/square` | medrev | corner-square | corner-ground | 1x1 | 1 | 5 | 272 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
-| `medrev/corner-upper/square` | medrev | corner-square | corner-upper | 1x1 | 1 | 4 | 536 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
+| `medrev/corner-ground/square` | medrev | corner-square | corner-ground | 1x1 | 1 | 5 | 448 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
+| `medrev/corner-upper/square` | medrev | corner-square | corner-upper | 1x1 | 1 | 4 | 888 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
 | `medrev/corner-top/square-eave` | medrev | corner-square | corner-top | 1x1 | 0 | 1.2 | 246 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/eave |
 | `medrev/corner-top/square-mission` | medrev | corner-square | corner-top | 1x1 | 0 | 1.6 | 208 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/mission |
 | `medrev/corner-top/square-coping` | medrev | corner-square | corner-top | 1x1 | 0 | 1.2 | 56 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/coping |
-| `medrev/corner-ground/chamfer` | medrev | corner-chamfer | corner-ground | 1x1 | 1 | 5 | 385 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
-| `medrev/corner-upper/chamfer` | medrev | corner-chamfer | corner-upper | 1x1 | 1 | 4 | 385 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
+| `medrev/corner-ground/chamfer` | medrev | corner-chamfer | corner-ground | 1x1 | 1 | 5 | 649 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
+| `medrev/corner-upper/chamfer` | medrev | corner-chamfer | corner-upper | 1x1 | 1 | 4 | 649 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
 | `medrev/corner-top/chamfer-eave` | medrev | corner-chamfer | corner-top | 1x1 | 0 | 1.2 | 198 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/eave |
 | `medrev/corner-top/chamfer-mission` | medrev | corner-chamfer | corner-top | 1x1 | 0 | 1.6 | 216 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/mission |
 | `medrev/corner-top/chamfer-coping` | medrev | corner-chamfer | corner-top | 1x1 | 0 | 1.2 | 72 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/coping |
-| `medrev/corner-ground/round` | medrev | corner-round | corner-ground | 1x1 | 1 | 5 | 392 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
-| `medrev/corner-upper/round` | medrev | corner-round | corner-upper | 1x1 | 1 | 4 | 282 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
+| `medrev/corner-ground/round` | medrev | corner-round | corner-ground | 1x1 | 1 | 5 | 568 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/ground |
+| `medrev/corner-upper/round` | medrev | corner-round | corner-upper | 1x1 | 1 | 4 | 458 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/upper |
 | `medrev/corner-top/round-eave` | medrev | corner-round | corner-top | 1x1 | 0 | 1.2 | 218 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/eave |
 | `medrev/corner-top/round-mission` | medrev | corner-round | corner-top | 1x1 | 0 | 1.6 | 256 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/mission |
 | `medrev/corner-top/round-coping` | medrev | corner-round | corner-top | 1x1 | 0 | 1.2 | 152 | fl-civic fl-waterfront fl-resort downtown-shopfront | medrev/top/coping |
@@ -579,23 +686,23 @@ members of a group meet cleanly. Top designs are their own groups, because a bui
 | `industrial/corner-upper/square` | industrial | corner-square | corner-upper | 1x1 | 1 | 4 | 572 | industrial | industrial/upper |
 | `industrial/corner-top/square-parapet` | industrial | corner-square | corner-top | 1x1 | 0 | 1.5 | 150 | industrial | industrial/top/parapet |
 | `industrial/corner-top/square-eave` | industrial | corner-square | corner-top | 1x1 | 0 | 0.8 | 60 | industrial | industrial/top/eave |
-| `house/ranch` | whole | whole | whole | 3x2 | 1 | 5.2 | 1254 | suburb-house |  |
-| `house/ranch-tile` | whole | whole | whole | 3x2 | 1 | 5.6 | 1059 | suburb-house |  |
-| `house/bungalow` | whole | whole | whole | 2x2 | 1 | 6.4 | 1252 | suburb-house |  |
-| `house/cracker` | whole | whole | whole | 2x2 | 1 | 7.5 | 1938 | suburb-house |  |
-| `house/midcentury` | whole | whole | whole | 3x2 | 1 | 3.8 | 645 | suburb-house |  |
-| `house/mediterranean` | whole | whole | whole | 3x2 | 2 | 8.6 | 2837 | suburb-house |  |
-| `house/colonial` | whole | whole | whole | 3x2 | 2 | 9 | 2746 | suburb-house |  |
-| `house/duplex` | whole | whole | whole | 3x2 | 1 | 5 | 1104 | suburb-house suburb-apartment |  |
-| `apartment/townhouses` | whole | whole | whole | 4x2 | 2 | 9.5 | 1250 | suburb-apartment |  |
-| `apartment/garden` | whole | whole | whole | 5x2 | 2 | 9.2 | 4828 | suburb-apartment |  |
-| `commercial/motel` | whole | whole | whole | 5x2 | 2 | 8 | 2116 | fl-commercial-strip fl-waterfront |  |
+| `house/ranch` | whole | whole | whole | 3x2 | 1 | 5.4 | 1692 | suburb-house |  |
+| `house/ranch-tile` | whole | whole | whole | 3x2 | 1 | 5.8 | 1227 | suburb-house |  |
+| `house/bungalow` | whole | whole | whole | 2x2 | 1 | 6.6 | 1442 | suburb-house |  |
+| `house/cracker` | whole | whole | whole | 2x2 | 1 | 7.6 | 3250 | suburb-house |  |
+| `house/midcentury` | whole | whole | whole | 3x2 | 1 | 3.8 | 630 | suburb-house |  |
+| `house/mediterranean` | whole | whole | whole | 3x2 | 2 | 8.8 | 4321 | suburb-house |  |
+| `house/colonial` | whole | whole | whole | 3x2 | 2 | 9.2 | 5105 | suburb-house |  |
+| `house/duplex` | whole | whole | whole | 3x2 | 1 | 5 | 1732 | suburb-house suburb-apartment |  |
+| `apartment/townhouses` | whole | whole | whole | 4x2 | 2 | 9.5 | 2210 | suburb-apartment |  |
+| `apartment/garden` | whole | whole | whole | 5x2 | 2 | 9.2 | 6398 | suburb-apartment |  |
+| `commercial/motel` | whole | whole | whole | 5x2 | 2 | 8 | 3306 | fl-commercial-strip fl-waterfront |  |
 | `commercial/gas-station` | whole | whole | whole | 4x3 | 1 | 5.6 | 404 | fl-commercial-strip |  |
 | `commercial/outparcel` | whole | whole | whole | 3x3 | 1 | 5.6 | 230 | fl-commercial-strip |  |
 | `industrial/shed` | industrial | whole | whole | 5x4 | 1 | 9 | 444 | industrial |  |
 | `industrial/sawtooth` | industrial | whole | whole | 5x4 | 1 | 10.5 | 5310 | industrial |  |
 | `industrial/tanks` | industrial | whole | whole | 2x2 | 1 | 11 | 914 | industrial fl-waterfront |  |
-| `civic/portico` | civic | whole | whole | 3x1 | 2 | 12.5 | 1069 | fl-civic |  |
+| `civic/portico` | civic | whole | whole | 3x1 | 2 | 12.5 | 1229 | fl-civic |  |
 | `roof/water-tower` | roof | roof | roof | 0x0 | 0 | 9 | 652 | all |  |
 | `roof/water-tank-house` | roof | roof | roof | 0x0 | 0 | 6 | 1378 | all |  |
 | `roof/stair-bulkhead` | roof | roof | roof | 0x0 | 0 | 3 | 32 | all |  |
@@ -613,13 +720,17 @@ members of a group meet cleanly. Top designs are their own groups, because a bui
 | `roof/cupola` | roof | roof | roof | 0x0 | 0 | 6 | 798 | all |  |
 | `roof/vent-stack` | roof | roof | roof | 0x0 | 0 | 6 | 90 | all |  |
 | `roof/billboard` | roof | roof | roof | 0x0 | 0 | 9 | 246 | all |  |
-| `crown/prewar-penthouse` | prewar | crown | crown | 4x4 | 0 | 9 | 4468 | downtown-tower downtown-midrise |  |
-| `crown/deco-spire` | deco | crown | crown | 4x4 | 0 | 40 | 7744 | downtown-tower |  |
+| `roof/hatch` | roof | roof | roof | 0x0 | 0 | 1 | 44 | all |  |
+| `roof/vents` | roof | roof | roof | 0x0 | 0 | 1 | 160 | all |  |
+| `roof/duct` | roof | roof | roof | 0x0 | 0 | 1 | 122 | all |  |
+| `roof/drains` | roof | roof | roof | 0x0 | 0 | 0.2 | 128 | all |  |
+| `crown/prewar-penthouse` | prewar | crown | crown | 4x4 | 0 | 9 | 6580 | downtown-tower downtown-midrise |  |
+| `crown/deco-spire` | deco | crown | crown | 4x4 | 0 | 40 | 13376 | downtown-tower |  |
 | `crown/deco-ziggurat` | deco | crown | crown | 4x4 | 0 | 18 | 4220 | downtown-tower theatre-district |  |
 | `crown/glass-slope` | glass | crown | crown | 4x4 | 0 | 16 | 84 | downtown-tower |  |
 | `crown/glass-mast` | glass | crown | crown | 4x4 | 0 | 40 | 338 | downtown-tower |  |
 | `crown/tile-hip` | medrev | crown | crown | 4x4 | 0 | 6 | 6 | fl-civic fl-waterfront fl-resort downtown-shopfront |  |
-| `crown/campanile` | medrev | crown | crown | 4x4 | 0 | 16 | 1036 | fl-civic fl-resort fl-waterfront |  |
+| `crown/campanile` | medrev | crown | crown | 4x4 | 0 | 16 | 1388 | fl-civic fl-resort fl-waterfront |  |
 | `crown/condo-crown` | condo | crown | crown | 4x4 | 0 | 9 | 428 | fl-resort fl-waterfront |  |
 | `sign/awning-red` | sign | awning | sign | 1x0 | 0 | 1.6 | 55 | all |  |
 | `sign/canopy-red` | sign | awning | sign | 1x0 | 0 | 1 | 28 | downtown-tower downtown-midrise theatre-district fl-resort |  |

@@ -67,7 +67,7 @@ Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 170, bottom: -17
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: 0x55575a, roughness: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.03; ground.receiveShadow = true; scene.add(ground);
 let night = false, envRT = null;
 function setSky() {
-  if (!night) { skyU.top.value.set(0x3f78c4); skyU.hor.value.set(0xc8dcec); skyU.bot.value.set(0x8a8a84); skyU.sunC.value.set(0xfff0d0); sun.intensity = 3.2; sun.color.set(0xfff0dc); hemi.intensity = 1.0; renderer.toneMappingExposure = 1.05; scene.fog = new THREE.Fog(0xc4d6e6, 700, 4200); envGround.material.color.set(0x5a5852); }
+  if (!night) { skyU.top.value.set(0x3f78c4); skyU.hor.value.set(0xc8dcec); skyU.bot.value.set(0x8a8a84); skyU.sunC.value.set(0xfff0d0); sun.intensity = 2.7; sun.color.set(0xfff0dc); hemi.intensity = 0.85; renderer.toneMappingExposure = 1.05; scene.fog = new THREE.Fog(0xc4d6e6, 700, 4200); envGround.material.color.set(0x5a5852); }
   else { skyU.top.value.set(0x03060e); skyU.hor.value.set(0x141b2c); skyU.bot.value.set(0x08080a); skyU.sunC.value.set(0x1a2438); sun.intensity = 0.35; sun.color.set(0x9ab0e0); hemi.intensity = 0.3; renderer.toneMappingExposure = 1.2; scene.fog = new THREE.Fog(0x0e1320, 500, 3400); envGround.material.color.set(0x2a2018); }
   if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene, 0.02); scene.environment = envRT.texture;
   KIT.setNight(night ? 1 : 0); $('bNight').classList.toggle('on', night); ground.material.color.set(night ? 0x1c1d20 : 0x55575a); pavMat.color.set(night ? 0x3a3936 : 0xb4b0a8);
@@ -75,9 +75,9 @@ function setSky() {
 const world = new THREE.Group(); scene.add(world);
 const labelRoot = new THREE.Group(); scene.add(labelRoot);
 const pavMat = new THREE.MeshStandardMaterial({ color: 0xb4b0a8, roughness: 0.9 });
-let mode = 'catalogue', seed = 1, labelsOn = true, chunks = [];
+let mode = 'catalogue', seed = 1, labelsOn = true, chunks = [], pool = null, force = null;
 const busy = on => { $('busy').style.display = on ? 'flex' : 'none'; };
-function clearWorld() { KIT.dispose(world); for (const c of [...world.children]) world.remove(c); for (const l of [...labelRoot.children]) { labelRoot.remove(l); l.element.remove(); } chunks = []; }
+function clearWorld() { if (pool) { world.remove(pool.group); pool.dispose(); pool = null; } KIT.dispose(world); for (const c of [...world.children]) world.remove(c); for (const l of [...labelRoot.children]) { labelRoot.remove(l); l.element.remove(); } chunks = []; }
 function label(text, x, y, z, cls = '') { const d = document.createElement('div'); d.className = 'lab ' + cls; d.textContent = text; const o = new CSS2DObject(d); o.position.set(x, y, z); labelRoot.add(o); return o; }
 function pavement(x0, x1, z0, z1, h = 0.15) { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, z1 - z0), pavMat); m.position.set((x0 + x1) / 2, h / 2 - 0.02, (z0 + z1) / 2); m.receiveShadow = true; world.add(m); }
 const palOf = p => ({ wall: KIT.lin(p.wall), trim: KIT.lin(p.trim), accent: KIT.lin(p.accent), glass: KIT.lin(p.glass) });
@@ -136,15 +136,15 @@ function streetSpecs(st, sd) {
 function buildStreets() {
   clearWorld(); let n = 0;
   STREETS.forEach((st, si) => {
-    const z0 = si * STREET_GAP, B = KIT.batch(), specs = streetSpecs(st, seed); let x = 0;
+    const z0 = si * STREET_GAP, specs = streetSpecs(st, seed); let x = 0; if (!pool) { pool = KIT.pool(); world.add(pool.group); }
     specs.forEach((sp, i) => {
       if (sp.row) sp.faces = ['street', i === specs.length - 1 ? 'side' : 'party', 'back', i === 0 ? 'side' : 'party'];
       const plan = KIT.planBuilding(sp), [W] = plan.footprint;
-      B.add(plan, x, z0, 0); x += W + (sp.row ? 0 : 6); n++;
+      pool.add(plan, x, z0, 0); x += W + (sp.row ? 0 : 6); n++;
     });
-    world.add(B.buildFull()); pavement(-12, x + 12, z0 - 5, z0 - 0.0); label(st.name, -10, 3, z0 - 9, 'style');
+    pavement(-12, x + 12, z0 - 5, z0 - 0.0); label(st.name, -10, 3, z0 - 9, 'style');
   });
-  return n;
+  pool.flush(); return n;
 }
 
 /* ---------------------------------------------------------------- THE 1 KM DISTRICT: 10 x 10 blocks of 100 m, levels of detail per block */
@@ -189,27 +189,29 @@ function blockPlans(zone, ox, oz, sd) {
   return out;
 }
 function buildDistrict() {
-  clearWorld(); const n = 10, t0 = performance.now(); let nb = 0;
+  clearWorld(); pool = KIT.pool(); world.add(pool.group); const n = 10, t0 = performance.now(); let nb = 0;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const zone = districtZone(i, j, n), ox = -500 + i * BLK + STW / 2, oz = -500 + j * BLK + STW / 2, plans = blockPlans(zone, ox, oz, seed * 1000 + i * 37 + j);
     const B = KIT.batch(); for (const p of plans) B.add(p.plan, p.x, p.z, p.rot); nb += plans.length;
     const mid = B.buildBoxes(false), far = B.buildBoxes(true); world.add(mid, far); far.visible = false;
     pavement(ox - 4, ox + S13 + 4, oz - 4, oz + S13 + 4);
-    chunks.push({ B, mid, far, full: null, c: new THREE.Vector3(ox + S13 / 2, 0, oz + S13 / 2), zone, n: plans.length });
+    chunks.push({ B, plans, mid, far, full: null, c: new THREE.Vector3(ox + S13 / 2, 0, oz + S13 / 2), zone, n: plans.length });
   }
   camera.position.set(0, 900, 750); controls.target.set(0, 0, 0); controls.update();
   return { buildings: nb, blocks: chunks.length, ms: Math.round(performance.now() - t0) };
 }
-const LOD = { fullIn: 170, fullOut: 220, far: 650 };
+const LOD = { fullIn: 150, fullOut: 185, far: 650 };
 function updateChunks(budget = 1) {
   if (mode !== 'district') return 0;
   let built = 0; const cam = camera.position;
   const order = chunks.map(c => [c, Math.hypot(c.c.x - cam.x, c.c.z - cam.z, Math.max(0, cam.y - 60) * 0.6)]).sort((a, b) => a[1] - b[1]);
   for (const [c, d] of order) {
-    if (d < LOD.fullIn && !c.full && built < budget) { c.full = c.B.buildFull(); world.add(c.full); built++; }
-    if (c.full && d > LOD.fullOut) { KIT.dispose(c.full); world.remove(c.full); c.full = null; }
-    const showFull = !!c.full; c.mid.visible = !showFull && d < LOD.far; c.far.visible = !showFull && d >= LOD.far;
+    const wantFull = force ? force === 'full' : d < LOD.fullIn, dropFull = force ? force !== 'full' : d > LOD.fullOut;
+    if (wantFull && !c.full && built < budget) { c.full = c.plans.map(p => pool.add(p.plan, p.x, p.z, p.rot)); built++; }
+    if (c.full && dropFull) { for (const h of c.full) pool.remove(h); c.full = null; }
+    const showFull = !!c.full, far = force ? force === 'far' : d >= LOD.far; c.mid.visible = !showFull && !far; c.far.visible = !showFull && far;
   }
+  if (pool) pool.flush();
   return built;
 }
 
@@ -259,7 +261,12 @@ window.CITY_SEGMENTS = {
   night: v => { night = !!v; setSky(); }, seed: s => { seed = s; },
   view: (pos, tgt) => { camera.position.set(...pos); controls.target.set(...tgt); controls.update(); },
   labels: v => { labelsOn = !!v; labels.domElement.style.display = labelsOn && mode !== 'district' ? '' : 'none'; },
-  chunks: () => chunks.map(c => ({ zone: c.zone, full: !!c.full, mid: c.mid.visible, far: c.far.visible })),
+  chunks: () => chunks.map(c => ({ zone: c.zone, full: !!c.full, mid: c.mid.visible, far: c.far.visible })), force: f => { force = f; }, pool: () => pool, poolStats: () => pool && pool.stats(),
+  boxMB: () => { let b = 0; for (const c of chunks) for (const m of [c.mid, c.far]) for (const a of Object.values(m.geometry.attributes)) b += a.array.byteLength; for (const c of chunks) for (const m of [c.mid, c.far]) b += m.geometry.index.array.byteLength; return +(b / 1e6).toFixed(2); },
+  // the round-one way (every full block merged, every piece copied) for the same blocks, for a before/after in the same session
+  mergedCompare: async (ms = 3000) => { const full = chunks.filter(c => c.full), g = new THREE.Group(); let bytes = 0;
+    for (const c of full) { const m = c.B.buildFull(); bytes += m.userData.bytes; g.add(m); } pool.group.visible = false; scene.add(g);
+    const r = await window.CITY_SEGMENTS.measure(ms); scene.remove(g); KIT.dispose(g); pool.group.visible = true; return { blocks: full.length, MB: +(bytes / 1e6).toFixed(1), ...r }; },
   settle: () => { let k = 0; while (updateChunks(99) && k < 50) k++; return chunks.filter(c => c.full).length; },
   // count real frames over `ms` (requestAnimationFrame); the renderer's numbers are the last frame's
   measure: (ms = 3000) => new Promise(res => { const f0 = FR.n, t0 = performance.now(); const tick = () => { if (performance.now() - t0 < ms) return requestAnimationFrame(tick); const i = renderer.info.render, s = (performance.now() - t0) / 1000; res({ frames: FR.n - f0, seconds: +s.toFixed(2), fps: +((FR.n - f0) / s).toFixed(1), triangles: i.triangles, calls: i.calls, geometries: renderer.info.memory.geometries }); }; requestAnimationFrame(tick); }),
