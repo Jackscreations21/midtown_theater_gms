@@ -33680,7 +33680,7 @@ const SIDES = {
   name: { midtown: 'Midtown', vw: 'the Van Wezel' }, houses: { midtown: ['h1', 't2'], vw: ['vw'] }, home: { midtown: 'v-back', vw: 'v-vanwezel', h1: 'v-back', t2: 'v-house2' },
   commit: 1.2, walkHold: 3, waitCap: 45, offerFor: 25,
   // what each side must never fetch (the other side's production), and what Theatre 2's own company legitimately does
-  forbid: { midtown: [/\/assets\/understudy\//, /\/assets\/audio\/understudy\//, /\/assets\/understudy-[a-z-]+\.json/], vw: [/\/assets\/archive\/hamilton\//, /hamilton-soundtrack/] },
+  forbid: { midtown: [/\/assets\/understudy\//, /\/assets\/audio\/understudy\//, /\/assets\/audio\/beetlejuice\//, /\/assets\/audio\/local\/bj-/, /\/assets\/understudy-[a-z-]+\.json/], vw: [/\/assets\/archive\/hamilton\//, /hamilton-soundtrack/] },
   // SHARED, not the Understudy's production though they live in its folder (J12): the one smooth body every production's people
   // wear (THE SMOOTH BODY: house 1's company and crowd, Theatre 2's) and the recorded movement clips (THE PEOPLE, LIFELIKE: Theatre
   // 2's company, the audiences), and the CC0 texture library (assets/understudy/textures/: The Heist's set takes its parquet, cherry,
@@ -39502,7 +39502,7 @@ function cmhUI() {
    lightAt(T), people, d, api, spec }. */
 const CM_TIMING = { preset: 33, a1: [35, 4269], hold: 4280, a2: [4292, 8100], interval: 900, after: 15, perf: 8942 };   // T and seconds, read from assets/beetlejuice-show.json (bjCheck compares them with the file)
 const BJ = { on: !!(CMB.on && VW_NATIVE && !/[?&]bj=0\b/.test(location.search)), base: 'assets/beetlejuice/', name: 'Beetlejuice',
-  url: { show: 'assets/beetlejuice-show.json', lighting: 'assets/beetlejuice-lighting.json', blocking: 'assets/beetlejuice-blocking.json', costumes: 'assets/beetlejuice-costumes.json', scenery: 'assets/beetlejuice/scenery.js', audio: 'assets/audio/local/' },
+  url: { show: 'assets/beetlejuice-show.json', lighting: 'assets/beetlejuice-lighting.json', blocking: 'assets/beetlejuice-blocking.json', costumes: 'assets/beetlejuice-costumes.json', scenery: 'assets/beetlejuice/scenery.js', audio: 'assets/audio/local/', game: 'assets/audio/beetlejuice/' },
   load: { after: 2.0, dwell: 0.4 },
   trims: { elec: 16.2, out: 26.0, struck: [1, 2, 4, 5, 15, 16, 28, 29, 41, 42, 49, 53], elecLines: [3, 35, 39, 41], elecOut: [13, 26], legs: [] },
   scenes: [['Graveyard', 300], ['The Maitlands\' house', 800], ['The attic', 2100], ['The closet', 2600], ['The bedroom', 3200], ['The roof', 3450], ['The dinner party', 4100], ['Act Two: the exterior', 4400], ['Beetlejuice\'s house', 4700], ['The attic again', 5300], ['The Netherworld', 6250], ['The wedding', 7100], ['Curtain call', 8050]] };
@@ -39773,7 +39773,7 @@ function bjFixturesBuild() {
   const truss = new THREE.BoxGeometry(24, 0.4, 0.4); truss.translate(0, 21.5, -12.3); parts.push(truss.toNonIndexed());
   BJS.group.add(merge(parts, 'beetlejuice: booms and FOH bridge'));
 }
-/* ---- THE WINGS' MASKING (2026-12-22, Jack: "add wings to the stage"). The legs (nine pairs) and the two traveller borders stand
+/* ---- THE WINGS' MASKING (2026-12-21, Jack: "add wings to the stage"). The legs (nine pairs) and the two traveller borders stand
    in where the set's pieces travel and park; each is out (a leg flown to the pipe's top, a traveller tracked open to the walls)
    exactly while a piece's own meshes would meet it, plus the time it takes to get out of the way before and back after — worked
    out once from the set plot (bjMaskCompile: every second of the evening), so where a leg is at T is a pure function of T. */
@@ -39926,26 +39926,33 @@ function bldCmLevel() {
   if (onStage || cmhWhere(camera.position) === 'in') return 1;
   return cmbSees(camera.position).back ? 0.08 : 0;
 }
-/* THE RECORDING FROM HIS OWN DISK (2026-12-22; Jack, watching on the public site: "the music doesn't play for beetlejuice"). The
-   recording is a commercial one and never on the server, so on GitHub Pages (and any copy without assets/audio/local/) the evening
-   ran on a silent clock. The Show panel's "Choose my Beetlejuice recording (3 files)" (in the pattern of The Understudy's closing
+/* THE RECORDING FROM HIS OWN DISK (2026-12-21; Jack, watching on the public site: "the music doesn't play for beetlejuice"). The
+   recording was local only, so on GitHub Pages the evening ran on a silent clock. RULING GW (Jack, 2026-12-21, "just do it how the
+   old game did it for the sound", as gms-theater's RULING BI) now commits it, in assets/audio/beetlejuice/, found first (bjProbe);
+   this folder's bj-* copies second; what follows is only the last resort, its button shown only when neither is found. The Show panel's "Choose my Beetlejuice recording (3 files)" (in the pattern of The Understudy's closing
    songs) takes the three files from his disk — bj-act1.m4a, bj-act2.m4a, bj-preshow.mp3, or the Palace's act1.m4a, act2.m4a,
    preshow.mp3 — in any order (matched by name, else by length against the show file), checks each length against the show file,
    and KEEPS A COPY IN THIS BROWSER (IndexedDB, the page's own 'midtown' store, one key each: ~180 MB): one choice per browser, read
    back at every visit before the folder is looked at. Nothing is uploaded anywhere. */
-const BJ_REC = { key: k => 'beetlejuice-rec-' + k, match: { act1: /act\W*_?1(?!\d)/i, act2: /act\W*_?2(?!\d)/i, preshow: /pre\W*_?show/i },
+const BJ_REC = { key: k => 'beetlejuice-rec-' + k, game: { act1: 'act1.m4a', act2: 'act2.m4a', preshow: 'preshow.mp3' }, match: { act1: /act\W*_?1(?!\d)/i, act2: /act\W*_?2(?!\d)/i, preshow: /pre\W*_?show/i },
   label: { act1: 'Act One', act2: 'Act Two', preshow: 'the pre-show music' }, tol: 2.0, input: null, note: '', busy: false };
 async function bjProbe() {
   if (BJA.probing) return BJA.probing;
   return BJA.probing = (async () => {
     const files = BJS.d ? BJS.d.files : null; if (!files) return;
-    for (const k of Object.keys(files)) {                       // a copy kept in this browser first (the one-time choice)
-      const had = BJA.files.get(k); if (had && had.state === 'ok') continue;
-      try { const b = await sndKv('get', undefined, BJ_REC.key(k)); if (b && b.size > 1e5) BJA.files.set(k, { file: b.name || k, state: 'ok', url: URL.createObjectURL(b), wait: null, from: 'browser' }); } catch (e) { /* no store here */ }
-    }
-    const need = Object.keys(files).filter(k => !(BJA.files.get(k) && BJA.files.get(k).state === 'ok'));
+    const ok = k => { const f = BJA.files.get(k); return !!f && f.state !== 'absent' && f.state !== 'failed'; };
+    // 1. WITH THE GAME (RULING GW): assets/audio/beetlejuice/, one HEAD each (no body). A server that answers byte ranges (GitHub
+    // Pages) is streamed by the media element from the plain URL; one that does not (python's http.server) is read whole into a
+    // Blob, as the local folder's, only once the show needs that file (bjFetch), so that seeking works
+    for (const k of Object.keys(files)) { if (ok(k)) continue; const url = new URL(BJ.url.game + BJ_REC.game[k], location.href).href;   // (absolute: the element's src is compared with it)
+      try { const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' }); if (r.ok) BJA.files.set(k, /bytes/i.test(r.headers.get('accept-ranges') || '') ? { file: url, state: 'ok', url, wait: null, from: 'game', stream: true } : { file: url, state: 'here', url: null, wait: null, from: 'game' }); } catch (e) { /* not served */ } }
+    // 2. this computer's own folder (git-ignored): bj-act1.m4a, bj-act2.m4a, bj-preshow.mp3
+    let need = Object.keys(files).filter(k => !ok(k));
     const names = !need.length || /\.github\.io$/i.test(location.hostname) ? [] : await t2List(BJ.url.audio);
-    for (const [k, f] of Object.entries(files)) { if (!need.includes(k)) continue; const name = f.file.split('/').pop(), had = BJA.files.get(k); BJA.files.set(k, had && had.state !== 'absent' ? had : { file: f.file, state: names && names.includes(name) ? 'here' : 'absent', url: null, wait: null, from: 'folder' }); }
+    for (const [k, f] of Object.entries(files)) { if (!need.includes(k)) continue; const name = f.file.split('/').pop(); BJA.files.set(k, { file: f.file, state: names && names.includes(name) ? 'here' : 'absent', url: null, wait: null, from: 'folder' }); }
+    // 3. the last resort: a copy kept in this browser (the panel's "Choose my Beetlejuice recording", shown only when 1 and 2 fail)
+    need = Object.keys(files).filter(k => !ok(k));
+    for (const k of need) { try { const b = await sndKv('get', undefined, BJ_REC.key(k)); if (b && b.size > 1e5) BJA.files.set(k, { file: b.name || k, state: 'ok', url: URL.createObjectURL(b), wait: null, from: 'browser' }); } catch (e) { /* no store here */ } }
     BJA.probed = true;
     const here = [...BJA.files.values()].filter(f => f.state !== 'absent').length;
     console.info(`beetlejuice: ${here} of ${BJA.files.size} recordings in ${BJ.url.audio}${here < BJA.files.size ? ' — the rest of the evening runs on a silent clock' : ''}`);
@@ -40097,8 +40104,8 @@ function bjUI(force) {
   const cur = s.item ? s.item.i : -1; for (const b of el.querySelectorAll('.ro button')) b.setAttribute('aria-current', String(+b.dataset.i === cur));
   // THE MUSIC, in plain words: what is loaded, from where, or what to do
   const fs = BJS.d ? Object.keys(BJS.d.files).map(k => [k, BJA.files.get(k)]) : [], have = fs.filter(([, f]) => f && f.state !== 'absent' && f.state !== 'failed'), miss = fs.filter(([, f]) => !f || f.state === 'absent' || f.state === 'failed');
-  const from = f => f.from === 'chosen' || f.from === 'browser' ? 'kept in this browser' : 'this computer\'s copy of the game';
-  const au = !BJS.d ? '' : !BJA.probed ? 'Music: looking for the recording…' : !have.length ? 'No music: the recording is not on this computer\'s copy of the game — press Choose my Beetlejuice recording (3 files) and pick bj-act1.m4a, bj-act2.m4a and bj-preshow.mp3 (once per browser).'
+  const from = f => f.from === 'chosen' || f.from === 'browser' ? 'kept in this browser' : f.from === 'game' ? 'with the game' : 'this computer\'s own folder';
+  const au = !BJS.d ? '' : !BJA.probed ? 'Music: looking for the recording…' : !have.length ? 'No music: the recording did not load (it comes with the game, in assets/audio/beetlejuice/) — press Choose my Beetlejuice recording (3 files) and pick bj-act1.m4a, bj-act2.m4a and bj-preshow.mp3 (once per browser).'
     : miss.length ? `Music: ${have.map(([k, f]) => `${BJ_REC.label[k]} (${from(f)})`).join(', ')}. Missing: ${miss.map(([k]) => BJ_REC.label[k]).join(', ')} — press Choose… to add ${miss.length > 1 ? 'them' : 'it'}.` : `Music: Jack's recording — Act One, Act Two and the pre-show music (${from(have[0][1])}).`;
   const auEl = el.querySelector('.au'); auEl.textContent = BJ_REC.busy ? 'Reading the files you chose…' : au + (BJ_REC.note ? `\n${BJ_REC.note}` : '') + (BJA.note ? `\n${BJA.note}` : ''); auEl.style.whiteSpace = 'pre-wrap';
   el.querySelector('.rec').hidden = !BJS.d || (!bjRecMissing() && !BJ_REC.busy);
@@ -40430,7 +40437,7 @@ function bjCheck() {
       BJS.group.visible = vis;
       line(!out && !wall && !close && !errs && !nan, `the company: ${BJP.people.length} people at 300 seconds inside the stage (${out} out), none in the proscenium wall (${wall}), never two standing within ${BJP_TUNE.sep} m (${close}); posed every 20 s through the show: ${errs} errors, ${nan} NaN${pex.length ? ' — ' + pex.join('; ') : ''}`);
     } else lines.push(`(the company: ${BJP.why})`);
-    // 7–8. THE SIGHT LINES (2026-12-22, the wings): from a spread of seats, nothing offstage seen at 20 times; nobody removed in view
+    // 7–8. THE SIGHT LINES (2026-12-21, the wings): from a spread of seats, nothing offstage seen at 20 times; nobody removed in view
     const sl = bjSight(d);
     line(sl.ok, sl.text);
     if (sl.people) line(sl.people.ok, sl.people.text); else lines.push('(the company\'s exits and entrances: the company is not built)');

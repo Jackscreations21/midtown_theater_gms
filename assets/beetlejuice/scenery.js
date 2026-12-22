@@ -49,7 +49,7 @@ var PIECES = {   // axis, offset at k = 1 (m), the downstage face (z) it plays a
 };
 var STAGE = { opening: { x: [-9.15, 9.15], top: 12.2, z: 1.2 }, deck: { x: [-17.0, 17.0], z: [-2.2, 16.2] },
   portal: { w: 13.6, h: 9.2, z0: 0.55, z1: 1.1 }, lines: { sign: 2.75, showCurtain: 3.0, setFace: 3.6, sky: 13.75, backdrop: 14.25, usBlack: 15.5 },
-  // THE WINGS' MASKING (2026-12-22, Jack: "add wings to the stage"): nine pairs of black legs, x 6.9 ... 10.9 each side (the
+  // THE WINGS' MASKING (2026-12-21, Jack: "add wings to the stage"): nine pairs of black legs, x 6.9 ... 10.9 each side (the
   // houses fill the picture to 6.8; the attic parks from -11.0, the closet and the bedroom now from 11.3), on line sets 1.25 m
   // apart, each flown out by the page only while a piece passes through its place; two TRAVELLER borders (12.8 ... 16.85) over the flown sets'
   // bands (tracked open to the walls while one flies) and two fixed borders upstage of them, under the flown sets stored out
@@ -281,7 +281,7 @@ function build(THREE, opts) {
     var black = std(0x07080c, 0.9);
     [['hillL', -1], ['hillR', 1]].forEach(function (hs) {
       var p = piece(hs[0]), s = hs[1];
-      // (2026-12-22, the wings: the graveyard fitted inside the show portal's 13.6 m picture, x <= 6.8, so the legs at 6.9 stand clear)
+      // (2026-12-21, the wings: the graveyard fitted inside the show portal's 13.6 m picture, x <= 6.8, so the legs at 6.9 stand clear)
       var back = extrudeShape(hillShape(6.0, 4.2, s), 0.3, new THREE.MeshStandardMaterial({ map: hillPaint, roughness: 0.95 }));
       back.position.set(s * 3.8, 0, 9.2); p.add(back);
       var front = extrudeShape(hillShape(5.2, 2.3, s), 0.3, new THREE.MeshStandardMaterial({ map: hillPaint, roughness: 0.95, color: 0x8890a0 }));

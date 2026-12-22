@@ -295,7 +295,7 @@ DOORS = {
 }
 
 
-# THE WINGS (2026-12-22, Jack: "add wings to the stage"): an exit or entrance by the wings ('SRd', 'SLd') goes through the masking
+# THE WINGS (2026-12-21, Jack: "add wings to the stage"): an exit or entrance by the wings ('SRd', 'SLd') goes through the masking
 # into the wing proper — the strip behind the tormentor and in front of the sets' lanes (stage right x 9.9 ... 14.5, stage left round
 # the prompt desk), where they wait, seen from backstage and never from a seat. Each waiting spot is a SLOT held for the seconds a
 # body is seen there (12 s after an exit, 30 s before an entrance: the page's windows; the rest of a long wait in the dressing rooms).
@@ -409,7 +409,7 @@ def locate(T):
     return ITEMS[-1] if T >= ITEMS[-1]['from'] else ITEMS[0]
 
 
-# THE WAYS OFF (2026-12-22, the wings): nobody vanishes where a seat can see. A door with a place behind it hidden from every seat
+# THE WAYS OFF (2026-12-21, the wings): nobody vanishes where a seat can see. A door with a place behind it hidden from every seat
 # (found from the page's sight lines: MIDTOWN.carolMorsani.show.sight(probe)) goes there; every other door — and the wings — goes
 # through the door, along behind the set to its side and out through the legs to a waiting place in the wing (WING_SLOTS), where the
 # body is seen from backstage and goes on to the dressing rooms out of every seat's sight. Places in the scenery frame (no shift).

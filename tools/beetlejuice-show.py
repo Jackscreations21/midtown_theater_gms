@@ -143,7 +143,7 @@ STAGE = {
                 'backdrop onto lines 45 and 47 flown to the pipes\' top (bottoms 14.4), the rear stage\'s black onto line 52 (15.5), the legs onto lines 24 and 4; the three flown sets into bands of their own (the roof 3.6 ... 6.65, the Netherworld, now 1.6 m deep, 6.7 ... 8.3, the exterior 8.4 ... 10.86: stored out over one strip they would stand in each other), the house\'s 2nd and 3rd electrics flown out (the flown sets pass their lines), the show\'s 2nd electric on line 35 (11.25).',
     'flown': {'sign': [1], 'showCurtain': [2], 'roof': [6, 14], 'exterior': [25, 33], 'netherworld': [17, 23], 'sky': [45], 'backdrop': [47], 'usBlack': [52]},
     'flyOutBottom': 16.9,
-    'wings': 'THE WINGS (2026-12-22, Jack: "add wings to the stage"): nine pairs of black legs x 6.9 ... 10.9 on lines 5, 10, 15, 20, 27, 31, 36, 40, 44 (flown out by the page only while a piece passes), traveller borders on lines 9 and 19 (12.8 ... 16.85, tracked open while a flown set flies), fixed borders on 34 and 42 (12.8 ... 25.0), a return each side from the show portal back to the proscenium wall and a tormentor just upstage of the iron; the flown sets stored out at 16.9 (over the travellers, as high as their lines go), the closet and the bedroom parked 2 m further into the side stage (from x 11.3), the graveyard inside the 13.6 m picture.',
+    'wings': 'THE WINGS (2026-12-21, Jack: "add wings to the stage"): nine pairs of black legs x 6.9 ... 10.9 on lines 5, 10, 15, 20, 27, 31, 36, 40, 44 (flown out by the page only while a piece passes), traveller borders on lines 9 and 19 (12.8 ... 16.85, tracked open while a flown set flies), fixed borders on 34 and 42 (12.8 ... 25.0), a return each side from the show portal back to the proscenium wall and a tormentor just upstage of the iron; the flown sets stored out at 16.9 (over the travellers, as high as their lines go), the closet and the bedroom parked 2 m further into the side stage (from x 11.3), the graveyard inside the 13.6 m picture.',
     'needs': [
         {'what': 'a REAR STAGE behind the back wall, for the house wagon (Jack\'s traffic plan: the house is the one set stored '
                  'behind the backdrop, RULINGS CO/CP)', 'size': [14.4, 13.4, 13.6],
@@ -339,7 +339,7 @@ def main():
     # to the dock and the three set into their wings — a crew's change during Act One, offstage. `strike` {piece, on}: a struck
     # piece is not on the stage at all.
     for p in ('attic', 'closet', 'bedroom'): cue(T0, 'strike', {'piece': p, 'on': True}, 0, 'preset: in the scene dock until the graveyard is struck')
-    # (2026-12-22, the wings) each struck as soon as it is parked in its wing, so the legs need not stand out of its way till T 700
+    # (2026-12-21, the wings) each struck as soon as it is parked in its wing, so the legs need not stand out of its way till T 700
     for p in ('hillL', 'hillR', 'graves'):
         off = [c for c in cues if c['call'] == 'piece' and c['args']['piece'] == p and c['args']['k'] == 1.0 and c['T'] < 700.0]
         at = round(max(c['T'] + c['secs'] + (c['args'].get('delay') or 0) for c in off) + 0.3, 2) if off else 700.0
