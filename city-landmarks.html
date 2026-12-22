@@ -77,7 +77,7 @@ const skyGeo = new THREE.SphereGeometry(1, 48, 24);
 const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
   uniforms: { top: { value: DAY.top.clone() }, mid: { value: DAY.mid.clone() }, hor: { value: DAY.hor.clone() } },
   vertexShader: 'varying vec3 vP; void main(){ vP = position; vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }',
-  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(mix(hor, mid, smoothstep(0.0, 0.18, h)), top, smoothstep(0.18, 0.8, h)) : hor * 0.85; gl_FragColor = vec4(c, 1.0); }' });
+  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(mix(hor, mid, smoothstep(0.0, 0.18, h)), top, smoothstep(0.18, 0.8, h)) : mix(hor, mid * 0.8, 0.6); gl_FragColor = vec4(c, 1.0); }' });
 const sky = new THREE.Mesh(skyGeo, skyMat); sky.scale.setScalar(50000); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 scene.fog = new THREE.Fog(DAY.fog, 3000, 26000);
 const sun = new THREE.DirectionalLight(0xfff1dc, 3.0); sun.castShadow = true;
@@ -101,7 +101,7 @@ function applyNight(n) {
   sun.color.set(n ? 0x9fb4ff : 0xfff1dc); sun.intensity = n ? 0.25 : 3.0;
   hemi.color.set(n ? 0x24304a : 0xcfe2ff); hemi.groundColor.set(n ? 0x0b0d10 : 0x8a7a62); hemi.intensity = n ? 0.35 : 1.1;
   renderer.toneMappingExposure = n ? 1.25 : 1.0;
-  ground.material.color.set(n ? 0x2a2c2a : 0xffffff);
+  if (state.mode === 'one') groundFor(PLACEMENTS[state.idx]); else ground.material.color.set(n ? 0x2a2c2a : 0xffffff);
   if (mapPlane) mapPlane.material.color.set(n ? 0x30343c : 0xffffff);
   document.getElementById('night').classList.toggle('on', n);
 }
@@ -111,6 +111,24 @@ const ground = new THREE.Mesh(new THREE.CircleGeometry(3000, 64), new THREE.Mesh
   for (let i = 0; i < 4000; i++) { const v = Math.random() * 30 | 0; g.fillStyle = `rgba(${90 + v},${110 + v},${60 + v},0.6)`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(600, 600); t.colorSpace = THREE.SRGBColorSpace; ground.material.map = t; }
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
+// in "one at a time": water under the landmarks that stand on piles, sand under the ones on the keys' beaches
+const water = new THREE.Mesh(new THREE.CircleGeometry(3000, 64), new THREE.MeshStandardMaterial({ color: 0x2f6f8f, roughness: 0.12, metalness: 0.3 }));
+water.rotation.x = -Math.PI / 2; water.position.y = -0.6; water.receiveShadow = true; water.visible = false; scene.add(water);
+const SAND = new Set(['northpoint-light', 'turtle-pavilion', 'bellamar-grand', 'coquina-pier']);
+function groundFor(pl) {
+  const wet = pl && pl.foot.some(f => f.wet);
+  water.visible = !!wet; ground.visible = !wet;
+  ground.material.map.repeat.set(600, 600);
+  ground.material.color.set(night ? 0x2a2c2a : pl && SAND.has(pl.id) ? 0xf3e0b0 : 0xffffff);
+  if (sandPatch) { scene.remove(sandPatch); sandPatch.geometry.dispose(); sandPatch = null; }
+  if (wet) {                                                     // the dry parts stand on a patch of beach
+    const g = [];
+    for (const f of pl.foot) if (!f.wet && f.r) { const b = new THREE.PlaneGeometry(f.r[2] + 40, f.r[3] + 30); b.rotateX(-Math.PI / 2); b.translate(f.r[0], 0, f.r[1] - 8); g.push(b); }
+    if (pl.id === 'yacht-club' || pl.id === 'fish-house') { const b = new THREE.PlaneGeometry(200, 60); b.rotateX(-Math.PI / 2); b.translate(0, 0, -100); g.push(b); }
+    if (g.length) { sandPatch = new THREE.Mesh(g[0], new THREE.MeshStandardMaterial({ color: night ? 0x3a3830 : 0xeedcae, roughness: 0.95 })); sandPatch.position.y = -0.01; sandPatch.receiveShadow = true; scene.add(sandPatch); }
+  }
+}
+let sandPatch = null;
 
 // ------------------------------------------------------------------------------------------------ the map drawing (map mode)
 let MAP = null, mapPlane = null;
@@ -129,23 +147,23 @@ function gridRoads(d) {
   for (let j = j0; j <= j1; j++) out.push({ id: `avenue-${j}`, width: G.avenueWidth, line: [[xs[k0], zs[j]], [xs[k1], zs[j]]] });
   return out;
 }
-const ZONE = { 'downtown-tower': '#b7b3ad', 'downtown-midrise': '#c4bdb2', 'theatre-district': '#c9b4a6', 'downtown-shopfront': '#cdbfa8', 'fl-commercial-strip': '#d3c9b3', 'fl-civic': '#cfc4a6',
-  'fl-waterfront': '#d9cfb0', 'fl-resort': '#e3d8b8', 'suburb-house': '#a9b88e', 'suburb-apartment': '#b3b799', industrial: '#a8a49a', park: '#7fa165', water: '#4d86a8' };
+const ZONE = { 'downtown-tower': '#8f8c87', 'downtown-midrise': '#9c968c', 'theatre-district': '#a08e82', 'downtown-shopfront': '#a39784', 'fl-commercial-strip': '#a9a08d', 'fl-civic': '#a8a088',
+  'fl-waterfront': '#b3aa8e', 'fl-resort': '#c9bc98', 'suburb-house': '#86986c', 'suburb-apartment': '#919777', industrial: '#8c8880', park: '#6c8f55', water: '#4d86a8' };
 function drawMap(d) {
   const W = 2600, H = 5000, b = d.bounds, sx = W / (b.x1 - b.x0), sz = H / (b.z1 - b.z0);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const X = x => (x - b.x0) * sx, Z = z => (z - b.z0) * sz;
   const poly = (P, fill, stroke) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.stroke(); } };
   const line = (L, w, col) => { g.beginPath(); L.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.lineWidth = Math.max(1, w * sx); g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
-  g.fillStyle = '#a9b88e'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#86986c'; g.fillRect(0, 0, W, H);
   for (const x of d.districts) poly(x.poly, ZONE[x.zone] || '#bbb');
   for (const w of d.water) if (w.poly && w.kind !== 'lake' && w.kind !== 'pond') poly(w.poly, '#3f7da3');
-  for (const i of d.islands) poly(i.poly, '#e6d9b4');
+  for (const i of d.islands) poly(i.poly, '#d9c9a0');
   for (const x of d.districts) if (x.poly && (x.id.includes('beach') || x.id === 'bellamar' || x.id.startsWith('coquina') || x.id.startsWith('turtle') || x.id.startsWith('long-shoal') || x.id.startsWith('northpoint') || x.id === 'heron-island')) poly(x.poly, ZONE[x.zone]);
   for (const w of d.water) if (w.kind === 'lake' || w.kind === 'pond') poly(w.poly, '#4a88ad');
   for (const w of d.water) if (w.kind === 'creek') line(w.line, w.width || 20, '#4a88ad');
-  for (const bl of d.blocks) poly(bl.poly, bl.name === 'Founders Park' ? '#7fa165' : '#bdb6aa');
-  for (const r of [...d.roads, ...gridRoads(d)]) line(r.line, r.width, '#56585c');
+  for (const bl of d.blocks) poly(bl.poly, bl.name === 'Founders Park' ? '#6f9a58' : '#9d978c');
+  for (const r of [...d.roads, ...gridRoads(d)]) line(r.line, r.width, '#4a4c50');
   for (const s of d.sites) if (s.kind === 'runway') line(s.line, 60, '#4b4d50');
   line(d.rail[0].line, 4, '#6b5a4a');
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -174,7 +192,7 @@ function setMode(m) {
   state.mode = m; clear();
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   document.getElementById('views').style.display = m === 'map' ? '' : 'none';
-  ground.visible = m !== 'map'; if (mapPlane) mapPlane.visible = m === 'map';
+  ground.visible = m !== 'map'; water.visible = false; if (mapPlane) mapPlane.userData.ocean.visible = m === 'map'; if (sandPatch) { scene.remove(sandPatch); sandPatch = null; } ground.material.color.set(night ? 0x2a2c2a : 0xffffff); if (mapPlane) mapPlane.visible = m === 'map';
   walk.on = false; controls.enabled = true;
   if (m === 'catalogue') {
     // rows sorted by size, each cell as wide as its landmark
@@ -189,7 +207,7 @@ function setMode(m) {
     camera.position.set(0, 900, 1300); controls.target.set(0, 0, 0); fitShadow(new THREE.Vector3(0, 0, 0), 1100);
   } else if (m === 'one') {
     const pl = PLACEMENTS[state.idx]; holder.position.set(0, 0, 0);
-    const rec = addOne(pl.id, [0, 0], 0, lv()); rec.top = pl.h;
+    const rec = addOne(pl.id, [0, 0], 0, lv()); rec.top = pl.h; groundFor(pl);
     const F = pl.focus || [0, 0, radius(pl)], r = F[2], D = Math.max(r * 2.4, pl.h * 1.45);
     camera.position.set(F[0] + D * 0.6, Math.max(pl.h * 0.55, D * 0.32), F[1] + D * 0.8); controls.target.set(F[0], pl.h * 0.42 * (pl.focus ? 0.4 : 1), F[1]);
     fitShadow(new THREE.Vector3(0, 0, 0), r * 1.6 + pl.h * 0.6);
@@ -304,7 +322,7 @@ async function check() {
   row('footprints miss the roads (kerb + 2 m)', !roadHits.length, roadHits.length ? roadHits.slice(0, 6).join('; ') : `${PLACEMENTS.reduce((a, p) => a + p.foot.length, 0)} footprint parts clear of ${roads.length} roads`);
   row('dry footprints miss the water', !wetHits.length, wetHits.length ? wetHits.join('; ') : `all on land; ${PLACEMENTS.reduce((a, p) => a + p.foot.filter(f => f.wet).length, 0)} parts on piles over water by design`);
   // levels: budgets, draw calls, attributes, geometry inside its footprint, determinism
-  const over = [], attrs = [], spill = [], draws = [], det = [], costs = [];
+  const over = [], attrs = [], spill = [], draws = [], det = [], costs = [], heights = [];
   for (const pl of PLACEMENTS) {
     const c = { id: pl.id };
     for (const L of ['near', 'mid', 'far']) {
@@ -323,6 +341,7 @@ async function check() {
         b.group.traverse(o => { if (!o.geometry) return; const p = o.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 9) { tot++; const q = [p[i], p[i + 2]]; if (!loc.some(P => insideP(q, P) || P.some((a, j) => segD(q, a, P[(j + 1) % P.length]) < (p[i + 1] < 1 ? 1.5 : tol)))) bad++; } });
         if (bad > tot * 0.002) spill.push(`${pl.id} ${bad}/${tot}`);
         const b2 = build(pl.id, 'mid'); if (geomHash(b.group) !== geomHash(b2.group)) det.push(pl.id); b2.dispose();
+        const top = new THREE.Box3().setFromObject(b.group).max.y; if (Math.abs(top - pl.h) > Math.max(1.5, pl.h * 0.05)) heights.push(`${pl.id} says ${pl.h} m, is ${top.toFixed(1)} m`);
       }
       b.dispose();
     }
@@ -332,6 +351,7 @@ async function check() {
   row('draw calls ≤ 12 per level (one per material)', !draws.length, draws.length ? draws.join('; ') : 'all within');
   row('no missing normals, UVs or colours; no NaN', !attrs.length, attrs.length ? attrs.slice(0, 6).join('; ') : 'every mesh of every level');
   row('geometry stays on its footprint (eaves ≤ 4 m, ground ≤ 1.5 m)', !spill.length, spill.length ? spill.join('; ') : 'every landmark (mid level, every vertex)');
+  row('declared heights match the geometry (±5%)', !heights.length, heights.length ? heights.join('; ') : 'every landmark (the catalogue\'s height is its real top)');
   row('deterministic (built twice, the same)', !det.length, det.length ? det.join(', ') : 'every landmark, mid level');
   const col = PLACEMENTS.every(pl => build(pl.id, 'far').collision.every(P => P.length >= 3));
   row('a collision outline for each', col, 'footprint polygons in world metres (build(id).collision)');
@@ -362,6 +382,8 @@ async function ensureMap() {
   if (mapPlane) return; const d = await loadMap(); const M = drawMap(d);
   mapPlane = new THREE.Mesh(new THREE.PlaneGeometry(M.w, M.h), new THREE.MeshStandardMaterial({ map: M.tex, roughness: 0.95 }));
   mapPlane.rotation.x = -Math.PI / 2; mapPlane.position.set(M.cx, -0.05, M.cz); mapPlane.receiveShadow = true; scene.add(mapPlane);
+  const ocean = new THREE.Mesh(new THREE.PlaneGeometry(120000, 120000), new THREE.MeshStandardMaterial({ color: 0x3f7da3, roughness: 0.2, metalness: 0.2 }));
+  ocean.rotation.x = -Math.PI / 2; ocean.position.y = -0.4; scene.add(ocean); mapPlane.userData.ocean = ocean;
   mapPlane.material.color.set(night ? 0x30343c : 0xffffff);
 }
 

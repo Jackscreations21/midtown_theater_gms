@@ -33,35 +33,36 @@ function texFrom(c, srgb = true) {
 }
 // A curtain wall: 4 x 4 panels per tile (u: 4 panels, v: 4 floors); mullions, spandrels, glass with a sky gradient.
 function curtainTex(seed) {
-  const R = rng(seed), W = 512, c = canvas(W, W), g = c.getContext('2d'), e = canvas(W, W), ge = e.getContext('2d');
+  const R = rng(seed), W = 1024, c = canvas(W, W), g = c.getContext('2d'), e = canvas(W, W), ge = e.getContext('2d');
   ge.fillStyle = '#000'; ge.fillRect(0, 0, W, W);
-  const cw = W / 4, ch = W / 4;
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+  const cw = W / 8, ch = W / 8;
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
     const x = i * cw, y = j * ch;
     const grd = g.createLinearGradient(0, y, 0, y + ch);
     const b = 0.85 + R() * 0.3;
     grd.addColorStop(0, `rgb(${150 * b | 0},${178 * b | 0},${196 * b | 0})`); grd.addColorStop(1, `rgb(${70 * b | 0},${96 * b | 0},${118 * b | 0})`);
     g.fillStyle = grd; g.fillRect(x, y, cw, ch);
     g.fillStyle = 'rgba(40,48,56,0.85)'; g.fillRect(x, y + ch * 0.80, cw, ch * 0.20);              // spandrel
-    if (R() < 0.42) {                                                                             // a lit office: warm or cool
-      const warm = R() < 0.6, k = 0.55 + R() * 0.45;
+    if (R() < 0.3) {                                                                              // a lit office: warm or cool
+      const warm = R() < 0.6, k = 0.3 + R() * 0.5;
       ge.fillStyle = warm ? `rgb(${255 * k | 0},${205 * k | 0},${140 * k | 0})` : `rgb(${200 * k | 0},${225 * k | 0},${255 * k | 0})`;
       ge.fillRect(x + 3, y + 3, cw - 6, ch * 0.78 - 3);
     }
   }
   g.fillStyle = '#d9dde0';
-  for (let i = 0; i <= 4; i++) { g.fillRect(i * cw - 3, 0, 6, W); }
-  for (let j = 0; j <= 4; j++) { g.fillRect(0, j * ch - 3, W, 6); g.fillRect(0, j * ch + ch * 0.8 - 1, W, 2); }
-  return [texFrom(c), texFrom(e)];
+  for (let i = 0; i <= 8; i++) { g.fillRect(i * cw - 3, 0, 6, W); }
+  for (let j = 0; j <= 8; j++) { g.fillRect(0, j * ch - 3, W, 6); g.fillRect(0, j * ch + ch * 0.8 - 1, W, 2); }
+  return [half(texFrom(c)), half(texFrom(e))];
 }
 // Punched windows in a wall: 4 x 4 per tile. style 'rect' or 'arch'. Wall light (tinted by vertex colour), glass dark.
+function half(t) { t.repeat.set(0.5, 0.5); return t; }        // 8 x 8 cells per image, so one UV unit still spans 4 cells
 function punchedTex(seed, style) {
-  const R = rng(seed), W = 512, c = canvas(W, W), g = c.getContext('2d'), e = canvas(W, W), ge = e.getContext('2d');
+  const R = rng(seed), W = 1024, c = canvas(W, W), g = c.getContext('2d'), e = canvas(W, W), ge = e.getContext('2d');
   g.fillStyle = '#e6e2da'; g.fillRect(0, 0, W, W);
-  for (let i = 0; i < 2600; i++) { const v = 200 + R() * 50 | 0; g.fillStyle = `rgba(${v},${v - 4},${v - 10},0.25)`; g.fillRect(R() * W, R() * W, 2 + R() * 5, 2 + R() * 5); }
+  for (let i = 0; i < 10000; i++) { const v = 200 + R() * 50 | 0; g.fillStyle = `rgba(${v},${v - 4},${v - 10},0.25)`; g.fillRect(R() * W, R() * W, 2 + R() * 5, 2 + R() * 5); }
   ge.fillStyle = '#000'; ge.fillRect(0, 0, W, W);
-  const cw = W / 4, ch = W / 4;
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+  const cw = W / 8, ch = W / 8;
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
     const x = i * cw, y = j * ch;
     const ww = cw * (style === 'arch' ? 0.46 : 0.52), wh = ch * (style === 'arch' ? 0.62 : 0.56);
     const x0 = x + (cw - ww) / 2, y0 = y + ch * 0.18;
@@ -78,9 +79,9 @@ function punchedTex(seed, style) {
     g.fillStyle = grd; path(g, 0); g.fill();
     g.fillStyle = 'rgba(225,225,220,0.9)'; g.fillRect(x0 + ww / 2 - 1.5, y0, 3, wh); g.fillRect(x0, y0 + wh * 0.55, ww, 3);   // glazing bars
     g.fillStyle = '#cfc8bb'; g.fillRect(x0 - 7, y0 + wh, ww + 14, 7);                                // sill
-    if (R() < 0.38) { const k = 0.5 + R() * 0.5; ge.fillStyle = `rgb(${255 * k | 0},${196 * k | 0},${120 * k | 0})`; path(ge, 1); ge.fill(); }
+    if (R() < 0.3) { const k = 0.5 + R() * 0.5; ge.fillStyle = `rgb(${255 * k | 0},${196 * k | 0},${120 * k | 0})`; path(ge, 1); ge.fill(); }
   }
-  return [texFrom(c), texFrom(e)];
+  return [half(texFrom(c)), half(texFrom(e))];
 }
 // Car park asphalt: one tile = 2 rows of 10 bays (25 m x 12 m in UV metres set by the caller).
 function asphaltTex(seed) {
@@ -158,7 +159,7 @@ export function materials() {
     asphalt: patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: asphaltTex(5), roughness: 0.95 }), 'none'),
     letters: null,
   };
-  for (const k of ['glass', 'win', 'winArch']) nightMats.push([MATS[k], k === 'glass' ? 1.1 : 1.3]);
+  for (const k of ['glass', 'win', 'winArch']) nightMats.push([MATS[k], k === 'glass' ? 0.8 : 1.0]);
   for (const k in MATS) if (MATS[k]) MATS[k].name = 'lm-' + k;
   return MATS;
 }

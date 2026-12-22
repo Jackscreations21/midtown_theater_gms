@@ -18,83 +18,83 @@ import * as THREE from 'three';
 import { Kit, col, rectPoly, circlePoly, roundPoly, offsetPoly, setNight as kitNight, materials, disposeShared, registerLetters } from './landmarks-kit.js';
 
 export const PLACEMENTS = /*JSON-BEGIN*/[
- {"id": "city-hall", "name": "City Hall", "site": "city-hall", "district": "Old Town", "at": [-351.4, 500], "rot": 180, "h": 50,
+ {"id": "city-hall", "name": "City Hall", "site": "city-hall", "district": "Old Town", "at": [-351.4, 500], "rot": 180, "h": 52,
   "foot": [{"r": [0, 0, 78, 42]}, {"r": [0, 26.5, 30, 12]}], "style": "Domed Mediterranean-revival hall: a tiled drum and dome over a loggia'd front, two arcaded wings"},
- {"id": "courthouse", "name": "County Courthouse", "site": "courthouse", "district": "Old Town", "at": [-147.4, 500], "rot": 180, "h": 44,
+ {"id": "courthouse", "name": "County Courthouse", "site": "courthouse", "district": "Old Town", "at": [-147.4, 500], "rot": 180, "h": 43,
   "foot": [{"r": [0, 0, 68, 46]}, {"r": [0, 28.5, 42, 13]}], "style": "Neoclassical: a six-column portico and pediment up a flight of steps, a clock cupola"},
- {"id": "library", "name": "Central Library", "site": "library", "district": "Old Town", "at": [-555.5, 230], "rot": 180, "h": 30,
+ {"id": "library", "name": "Central Library", "site": "library", "district": "Old Town", "at": [-555.5, 230], "rot": 180, "h": 24,
   "foot": [{"r": [0, 0, 76, 52]}, {"r": [0, 27.5, 32, 3.4]}, {"c": [0, -38, 17]}], "style": "Beaux-arts stone hall with tall arched reading-room windows, a glass rotunda behind"},
  {"id": "market", "name": "Eastside Market", "site": "market", "district": "Eastside", "at": [1281, -58], "rot": 0, "h": 36,
   "foot": [{"r": [0, 0, 60, 150]}, {"r": [0, 80, 14, 10]}], "style": "Iron-and-glass barrel-vaulted market shed between brick end-gables, a clock tower on the street"},
- {"id": "arts-college", "name": "Gulf School of Art", "site": "arts-college", "district": "Eastside", "at": [1383, -586], "rot": -90, "h": 28,
+ {"id": "arts-college", "name": "Gulf School of Art", "site": "arts-college", "district": "Eastside", "at": [1383, -586], "rot": -90, "h": 21,
   "foot": [{"r": [0, 0, 120, 44]}, {"r": [20, 23.5, 24, 3.4]}, {"r": [-30, -28, 50, 14]}], "style": "Modernist studios: a sawtooth north-light roof, a cantilevered coloured gallery box"},
- {"id": "meridian-building", "name": "The Meridian Building", "site": null, "district": "The Exchange", "at": [465, -850], "rot": 0, "h": 262,
+ {"id": "meridian-building", "name": "The Meridian Building", "site": null, "district": "The Exchange", "at": [465, -850], "rot": 0, "h": 263,
   "foot": [{"r": [0, 0, 72, 72]}], "style": "Art-deco setback tower in pale limestone: piers, chevron crown, a stainless spire"},
- {"id": "exchange-tower", "name": "Exchange Tower", "site": null, "district": "The Exchange", "at": [159, -850], "rot": 0, "h": 286,
+ {"id": "exchange-tower", "name": "Exchange Tower", "site": null, "district": "The Exchange", "at": [159, -850], "rot": 0, "h": 294,
   "foot": [{"r": [0, 0, 74, 74]}], "style": "Blue glass tower with chamfered corners, tapering to a lit open-frame crown"},
- {"id": "palmetto-trust", "name": "Palmetto Trust Tower", "site": null, "district": "The Exchange", "at": [363, -586], "rot": 0, "h": 214,
+ {"id": "palmetto-trust", "name": "Palmetto Trust Tower", "site": null, "district": "The Exchange", "at": [363, -586], "rot": 0, "h": 222,
   "foot": [{"r": [0, 0, 66, 66]}], "style": "Bronze glass tower in three twisted setbacks with a sloped glass top"},
- {"id": "bellamar-grand", "name": "Bellamar Grand Hotel", "site": null, "district": "Bellamar", "at": [-4925, 780], "rot": -90, "h": 52,
+ {"id": "bellamar-grand", "name": "Bellamar Grand Hotel", "site": null, "district": "Bellamar", "at": [-4925, 780], "rot": -90, "h": 46,
   "foot": [{"r": [0, 0, 164, 34]}, {"r": [0, 29, 72, 28]}], "style": "Pink Mediterranean beach resort: a bell-towered centre, tiled roofs, arcaded wings"},
- {"id": "bayfront-pavilion", "name": "Bayfront Pavilion", "site": "bayfront-park", "district": "Bayfront", "at": [-1310, -760], "rot": -90, "h": 22,
+ {"id": "bayfront-pavilion", "name": "Bayfront Pavilion", "site": "bayfront-park", "district": "Bayfront", "at": [-1310, -760], "rot": -90, "h": 24,
   "foot": [{"c": [0, 0, 31]}], "style": "Open-air concert shell: a white ribbed vault opening to a lawn and the bay"},
- {"id": "bayfront-museum", "name": "Bayfront Museum of Art", "site": null, "district": "Bayfront", "at": [-1300, -390], "rot": -90, "h": 32,
+ {"id": "bayfront-museum", "name": "Bayfront Museum of Art", "site": null, "district": "Bayfront", "at": [-1300, -390], "rot": -90, "h": 34,
   "foot": [{"r": [0, 0, 72, 40]}, {"r": [0, 24, 44, 8]}], "style": "Venetian-Mediterranean mansion: a belvedere tower, terracotta roofs, a terrace to the bay"},
  {"id": "yacht-club", "name": "Bayfront Marina yacht club", "site": "bayfront-marina", "district": "Bayfront", "at": [-1452, -50], "rot": -90, "h": 18,
   "focus": [0, -10, 34], "foot": [{"r": [0, 0, 30, 24], "wet": true}, {"r": [0, -48, 6, 72], "wet": true}], "style": "White clubhouse on its jetty: wrap-round decks, a hipped standing-seam roof, a flag mast"},
- {"id": "fire-station", "name": "Fire Station No. 1", "site": null, "district": "Old Town", "at": [-249, 640], "rot": 180, "h": 24,
+ {"id": "fire-station", "name": "Fire Station No. 1", "site": null, "district": "Old Town", "at": [-249, 640], "rot": 180, "h": 25,
   "foot": [{"r": [0, 0, 34, 30]}], "style": "Red-brick firehouse: three arched engine doors, a hose tower"},
- {"id": "police-hq", "name": "Police Headquarters", "site": null, "district": "Old Town", "at": [57, 470], "rot": 180, "h": 34,
+ {"id": "police-hq", "name": "Police Headquarters", "site": null, "district": "Old Town", "at": [57, 470], "rot": 180, "h": 39,
   "foot": [{"r": [0, 0, 72, 46]}, {"r": [0, 24.5, 24, 3.4]}], "style": "Stripped-classical civic block in stone and bronze glass, a raised entrance terrace"},
- {"id": "st-brendans", "name": "St. Brendan's Church", "site": null, "district": "Old Town", "at": [-45, 660], "rot": 180, "h": 64,
+ {"id": "st-brendans", "name": "St. Brendan's Church", "site": null, "district": "Old Town", "at": [-45, 660], "rot": 180, "h": 66,
   "foot": [{"r": [0, -4, 26, 56]}, {"r": [0, 28, 11, 11]}], "style": "Gothic-revival stone church with a tall broach spire"},
  {"id": "riverton-courthouse", "name": "Old Riverton Courthouse", "site": "riverton-courthouse", "district": "Old Riverton", "at": [-768, -6000], "rot": 90, "h": 36,
   "foot": [{"r": [0, 0, 40, 40]}, {"r": [0, 23.5, 18, 9]}], "style": "1910s red-brick courthouse with limestone trim and a domed clock cupola"},
- {"id": "mission-church", "name": "San Marcos Mission Church", "site": null, "district": "Old Riverton", "at": [-630, -6070], "rot": -90, "h": 30,
+ {"id": "mission-church", "name": "San Marcos Mission Church", "site": null, "district": "Old Riverton", "at": [-630, -6070], "rot": -90, "h": 28,
   "foot": [{"r": [0, -3, 18, 40]}, {"r": [12, 12, 7, 7]}], "style": "Mission-style church: curved espadaña gable, a three-stage bell tower, tile roof"},
- {"id": "water-tower", "name": "Riverton water tower", "site": null, "district": "West Riverton", "at": [-2000, -7000], "rot": 0, "h": 46,
+ {"id": "water-tower", "name": "Riverton water tower", "site": null, "district": "West Riverton", "at": [-2000, -7000], "rot": 0, "h": 48,
   "foot": [{"c": [0, 0, 9]}], "style": "Steel spheroid tank on a fluted column, the town's name round it"},
- {"id": "airport-terminal", "name": "Airport terminal", "site": "airport-terminal", "district": "Tamarind International Airport", "at": [340, -3020], "rot": 90, "h": 24, "why": "moved east off the two runways, which cross at the map point",
+ {"id": "airport-terminal", "name": "Airport terminal", "site": "airport-terminal", "district": "Tamarind International Airport", "at": [340, -3020], "rot": 90, "h": 29, "why": "moved east off the two runways, which cross at the map point",
   "foot": [{"r": [0, 0, 230, 46]}, {"r": [0, 28, 204, 12]}, {"r": [0, -40, 64, 36]}], "style": "Long terminal under a wave roof of white fabric-and-steel peaks, glass walls"},
  {"id": "control-tower", "name": "Tamarind control tower", "site": null, "district": "Tamarind International Airport", "at": [200, -3205], "rot": 0, "h": 62,
   "foot": [{"c": [0, 0, 9]}, {"r": [0, 14, 20, 14]}], "style": "Tapered concrete shaft, a flared green-glass cab"},
- {"id": "hangars", "name": "Airport hangars", "site": null, "district": "Tamarind International Airport", "at": [470, -2790], "rot": 180, "h": 22,
+ {"id": "hangars", "name": "Airport hangars", "site": null, "district": "Tamarind International Airport", "at": [470, -2790], "rot": 180, "h": 20,
   "foot": [{"r": [-70, 0, 64, 52]}, {"r": [0, 0, 64, 52]}, {"r": [70, 0, 64, 52]}], "style": "Three barrel-roofed steel hangars with sliding doors"},
- {"id": "union-station", "name": "Union Station", "site": "union-station", "district": "Union Yards", "at": [1545, -1915], "rot": 90, "h": 32,
+ {"id": "union-station", "name": "Union Station", "site": "union-station", "district": "Union Yards", "at": [1545, -1915], "rot": 90, "h": 33,
   "foot": [{"r": [0, 0, 96, 26]}, {"r": [0, -26, 120, 14]}], "style": "Mission-revival depot: twin towers, a tiled waiting hall, long platform canopies"},
- {"id": "ballpark", "name": "Tamarind Ballpark", "site": "ballpark", "district": "Fairgrounds & Ballpark", "at": [2250, 550], "rot": 225, "h": 34,
+ {"id": "ballpark", "name": "Tamarind Ballpark", "site": "ballpark", "district": "Fairgrounds & Ballpark", "at": [2250, 550], "rot": 225, "h": 37,
   "focus": [0, 0, 100], "foot": [{"c": [0, 0, 112]}], "style": "Spring-training ballpark: a stuccoed grandstand round the infield, a tiled entry tower, light banks"},
  {"id": "fair-grandstand", "name": "County Fairgrounds grandstand", "site": "fairgrounds", "district": "Fairgrounds & Ballpark", "at": [2440, 30], "rot": 0, "h": 20,
   "foot": [{"r": [0, 0, 112, 32]}, {"r": [-62, 10, 8, 6]}], "style": "Steel-roofed wooden grandstand with a lettered fascia"},
- {"id": "ferris-wheel", "name": "Fairgrounds Ferris wheel", "site": null, "district": "Fairgrounds & Ballpark", "at": [2575, 140], "rot": 90, "h": 48,
-  "over": 8, "foot": [{"r": [0, 0, 30, 14]}], "style": "A 45 m wheel of white steel, its gondolas and rim lit at night"},
- {"id": "hospital", "name": "Bay General Hospital", "site": "hospital", "district": "Bay General & Tamarind College", "at": [2050, 1400], "rot": 0, "h": 52,
+ {"id": "ferris-wheel", "name": "Fairgrounds Ferris wheel", "site": null, "district": "Fairgrounds & Ballpark", "at": [2575, 140], "rot": 90, "h": 46,
+  "over": 8, "foot": [{"r": [0, 0, 30, 14]}], "style": "A 42 m wheel of white steel, its gondolas and rim lit at night"},
+ {"id": "hospital", "name": "Bay General Hospital", "site": "hospital", "district": "Bay General & Tamarind College", "at": [2050, 1400], "rot": 0, "h": 55,
   "foot": [{"r": [0, 0, 120, 44]}, {"r": [0, 40, 50, 36]}], "style": "White ward tower on a podium, ribbon windows, a helipad"},
- {"id": "college", "name": "Tamarind College", "site": "college", "district": "Bay General & Tamarind College", "at": [2450, 2400], "rot": 0, "h": 46,
+ {"id": "college", "name": "Tamarind College", "site": "college", "district": "Bay General & Tamarind College", "at": [2450, 2400], "rot": 0, "h": 40,
   "foot": [{"r": [0, 0, 100, 30]}, {"r": [-38, -30, 24, 34]}, {"r": [38, -30, 24, 34]}], "style": "Collegiate hall in brick and stone round a court, a clock tower"},
- {"id": "fish-house", "name": "Snapper Village fish docks", "site": "snapper-docks", "district": "Snapper Village", "at": [-2655, -9070], "rot": -90, "h": 12,
+ {"id": "fish-house", "name": "Snapper Village fish docks", "site": "snapper-docks", "district": "Snapper Village", "at": [-2655, -9070], "rot": -90, "h": 11,
   "focus": [0, -10, 34], "foot": [{"r": [0, 0, 40, 22], "wet": true}, {"r": [0, -40, 8, 50], "wet": true}], "style": "Tin-roofed fish house and ice house on pilings, a dock"},
- {"id": "port-cranes", "name": "Port Tamarind container terminal", "site": "port-terminal", "district": "Port Tamarind", "at": [-2715, -11225], "rot": -60, "h": 78, "why": "the map point is inland; the cranes stand on the nearest quay, on the bay",
+ {"id": "port-cranes", "name": "Port Tamarind container terminal", "site": "port-terminal", "district": "Port Tamarind", "at": [-2715, -11225], "rot": -60, "h": 104, "why": "the map point is inland; the cranes stand on the nearest quay, on the bay",
   "over": 70, "foot": [{"r": [0, 0, 200, 34]}], "style": "Three red-and-white ship-to-shore gantry cranes on the quay"},
  {"id": "power-station", "name": "Port Tamarind power station", "site": null, "district": "Port Tamarind", "at": [-1800, -11000], "rot": 0, "h": 120,
   "foot": [{"r": [0, 0, 90, 50]}, {"c": [-30, -45, 12]}, {"c": [30, -45, 12]}], "style": "Brick turbine hall, two tall banded stacks"},
  {"id": "outlets", "name": "Riverton Outlets mall", "site": "outlets", "district": "Riverton Outlets", "at": [3900, -6350], "rot": 0, "h": 22,
   "foot": [{"r": [0, 0, 190, 110]}], "style": "Open-air outlet village: stucco arcades round a lane, an entry tower"},
- {"id": "expressway-mall", "name": "Expressway Center mall", "site": "expressway-mall", "district": "Expressway Center", "at": [5300, 1200], "rot": 0, "h": 26,
+ {"id": "expressway-mall", "name": "Expressway Center mall", "site": "expressway-mall", "district": "Expressway Center", "at": [5300, 1200], "rot": 0, "h": 22,
   "focus": [0, -40, 150], "foot": [{"r": [0, -60, 300, 140]}, {"r": [0, 110, 300, 190]}], "style": "Enclosed mall: three anchor stores, a glass-vaulted entry court, its car park"},
- {"id": "big-box", "name": "Southgate big-box store", "site": null, "district": "Southgate Commons", "at": [5200, 4200], "rot": 0, "h": 14,
+ {"id": "big-box", "name": "Southgate big-box store", "site": null, "district": "Southgate Commons", "at": [5200, 4200], "rot": 0, "h": 22,
   "focus": [0, -30, 90], "foot": [{"r": [0, -50, 140, 92]}, {"r": [0, 73, 170, 154]}], "style": "Big-box store: a tall entry gable, a long panel box, its car park"},
- {"id": "golf-clubhouse", "name": "Royal Palm clubhouse", "site": "golf-clubhouse", "district": "Royal Palm Golf Club", "at": [470, 5210], "rot": 0, "h": 16,
+ {"id": "golf-clubhouse", "name": "Royal Palm clubhouse", "site": "golf-clubhouse", "district": "Royal Palm Golf Club", "at": [470, 5210], "rot": 0, "h": 13,
   "foot": [{"r": [0, 0, 56, 34]}, {"r": [0, 19, 14, 9]}, {"r": [0, -20, 40, 8]}], "style": "Low Florida clubhouse: deep hipped tile roofs, verandas, a porte-cochère"},
- {"id": "harbour-master", "name": "Osprey Point marina", "site": "osprey-marina", "district": "Osprey Point", "at": [-3700, 5545], "rot": 210, "h": 26,
+ {"id": "harbour-master", "name": "Osprey Point marina", "site": "osprey-marina", "district": "Osprey Point", "at": [-3700, 5545], "rot": 210, "h": 27,
   "foot": [{"r": [0, 0, 34, 16]}, {"r": [-24, 2, 10, 10]}], "style": "Marina store and a harbour master's lookout tower"},
  {"id": "ranger-station", "name": "Sawgrass ranger station", "site": "ranger-station", "district": "Sawgrass Preserve", "at": [3420, 7205], "rot": -90, "h": 22,
   "foot": [{"r": [0, 0, 20, 14]}, {"r": [-9, 9, 3, 5]}, {"r": [16, 0, 8, 8]}], "style": "Cracker-style station on stilts, a tin roof, a timber lookout tower"},
- {"id": "northpoint-light", "name": "Northpoint Light", "site": "northpoint-lighthouse", "district": "Northpoint Park", "at": [-3685, -13300], "rot": 90, "h": 42,
+ {"id": "northpoint-light", "name": "Northpoint Light", "site": "northpoint-lighthouse", "district": "Northpoint Park", "at": [-3685, -13300], "rot": 90, "h": 39,
   "foot": [{"c": [0, 0, 5]}, {"r": [0, -14, 14, 10]}], "style": "Black-and-white banded conical tower, a lantern and gallery, the keeper's cottage"},
- {"id": "coquina-pier", "name": "Coquina Beach Park pier", "site": "coquina-beach-park", "district": "Coquina Beach", "at": [-5125, 1900], "rot": -90, "h": 12,
+ {"id": "coquina-pier", "name": "Coquina Beach Park pier", "site": "coquina-beach-park", "district": "Coquina Beach", "at": [-5125, 1900], "rot": -90, "h": 13,
   "focus": [0, 150, 34], "foot": [{"r": [0, 0, 8, 300], "wet": true}, {"r": [0, 158, 30, 22], "wet": true}, {"r": [0, -164, 34, 14]}], "style": "Timber fishing pier with a tiled pavilion at its end, a bathhouse on the beach"},
- {"id": "turtle-pavilion", "name": "Turtle Beach Park pavilion", "site": "turtle-beach-park", "district": "Turtle Beach", "at": [-4705, 6610], "rot": -90, "h": 10,
+ {"id": "turtle-pavilion", "name": "Turtle Beach Park pavilion", "site": "turtle-beach-park", "district": "Turtle Beach", "at": [-4705, 6610], "rot": -90, "h": 7,
   "foot": [{"r": [0, 0, 34, 16]}], "style": "Beach pavilion: a long butterfly roof on white columns, showers and a snack bar"}
 ]/*JSON-END*/;
 
@@ -117,7 +117,7 @@ export const NOT_BUILDINGS = /*JSON2-BEGIN*/{
 const DEG = Math.PI / 180;
 const BUILDERS = {};
 const LEVELS = { near: 2, mid: 1, far: 0 };
-export const BUDGETS = { near: 160000, mid: 40000, far: 1500 };          // triangles per level, per landmark (the check holds them)
+export const BUDGETS = { near: 40000, mid: 12000, far: 800 };             // triangles per level, per landmark (the check holds them)
 export const LOD_DISTANCES = { near: 0, mid: 350, far: 1500 };            // metres from the camera at which each level takes over
 export const LANDMARKS = PLACEMENTS;
 export const setNight = kitNight;
@@ -387,27 +387,28 @@ BUILDERS['library'] = (k) => {
   k.lathe([[16.8, 0], [16.8, 0.8], [15.0, 1.4], [0, 2.4]], k.seg(48, 10), 'paint', C.white, { y: 18 });
 };
 
-// Police Headquarters: stripped classical in stone, bronze-framed windows in tall bays, a raised terrace and a flagpole.
+// Police Headquarters: stripped classical. A two-storey granite base, a six-storey limestone shaft of continuous piers with
+// bronze spandrels between them, a deep cornice, a square-pier portico over the entrance terrace, three flagpoles.
 BUILDERS['police-hq'] = (k) => {
-  const st = 0xd6ccba;
+  const st = 0xdcd2bf, gr = 0x9d958a, bronze = 0x5e4a33;
   k.box(0, 0, 0, 72, 1.5, 46, 'concrete', 0xb8b0a2);
-  steps(k, 0, 23, 22, 1.5, 4, 0.55, 0xc8c0b0);
-  k.box(0, 1.5, 0, 70, 28, 44, 'stucco', st, { r: 0.2 });
-  for (const [o3, ax, nx, L] of [[[-35, 22], [1, 0], [0, 1], 70], [[35, -22], [-1, 0], [0, -1], 70], [[35, 22], [0, -1], [1, 0], 44], [[-35, -22], [0, 1], [-1, 0], 44]]) {
-    const n = Math.round(L / 4.4), p = L / n;
-    for (let f = 0; f < 6; f++) k.windows(o3, ax, nx, n, p, p / 2, 2.6 + f * 4.4, 2.2, 3.2, { lit: 0.45, frame: 0x6b5236, paneColor: undefined });
-    if (k.q === 2) for (let i = 0; i <= n; i++) { const u = i * p; k.box(o3[0] + ax[0] * u + nx[0] * 0.25, 1.5, o3[1] + ax[1] * u + nx[1] * 0.25, nx[0] ? 0.6 : 1.0, 26, nx[1] ? 0.6 : 1.0, 'trim', st); }
-  }
-  cornice(k, 0, 29.5, 0, 70, 44, st);
-  parapet(k, 0, 30.3, 0, 70.5, 44.5, 1.1, st);
-  k.box(0, 30.3, 0, 69, 0.3, 43, 'concrete', 0x8e8a84);
-  k.box(0, 30.3, -6, 18, 3.5, 12, 'concrete', 0xc4bdb0, { min: 1 });                    // roof plant
-  // entrance: a recessed bronze-glazed portal
-  k.box(0, 1.5, 22.3, 16, 9.5, 1.2, 'trim', 0x6b5236);
-  k.face([[-7, 1.5, 22.95], [7, 1.5, 22.95], [7, 10.3, 22.95], [-7, 10.3, 22.95]], 'pane', col(0xffe2b0).multiplyScalar(0.5));
-  k.letters('POLICE HEADQUARTERS', 0, 12.4, 22.2, 1.1, 0, col(0x3a3a3a));
-  k.cyl(-20, 1.5, 26, 0.12, 16, 6, 'paint', C.steel);
-  k.box(-20 + 0.1, 14.0, 26, 2.8, 1.8, 0.05, 'trim', 0x2b4a8c, { min: 1 });
+  steps(k, 0, 23, 24, 1.5, 4, 0.55, 0xc8c0b0);
+  k.box(0, 1.5, 0, 70, 8.5, 44, 'stucco', gr, { r: 0.15 });
+  if (k.q === 2) for (let y = 2.6; y < 10; y += 1.4) k.box(0, y, 0, 70.15, 0.07, 44.15, 'trim', 0x7d766c);
+  k.windowsBox(0, 0, 70, 44, 1.5, 2, 4.2, 5.0, 2.4, 2.6, { lit: 0.5, frame: bronze, skip: [] });
+  k.box(0, 10, 0, 71, 0.8, 45, 'trim', st);
+  decoStage(k, rectPoly(0, 0, 66, 40), 10.8, 35, 3.0, st);
+  if (k.q === 2) for (let f = 0; f < 6; f++) k.box(0, 14.4 + f * 4.0, 0, 66.3, 0.9, 40.3, 'paint', bronze, { cap: false });
+  cornice(k, 0, 35, 0, 66, 40, st, { p: 0.9 });
+  parapet(k, 0, 35.8, 0, 67, 41, 1.2, st);
+  k.box(0, 35.8, -4, 20, 3.2, 12, 'concrete', 0xc4bdb0, { min: 1 });
+  // the portico
+  k.box(0, 1.5, 25, 26, 0.3, 6, 'concrete', 0xc8c0b0);
+  for (let i = 0; i < 4; i++) k.box(-9 + i * 6, 1.5, 26.8, 1.6, 9.0, 1.6, 'stucco', st);
+  k.box(0, 10.5, 25, 26.4, 1.6, 6.4, 'stucco', st);
+  k.letters('POLICE HEADQUARTERS', 0, 11.3, 28.25, 0.95, 0, col(0x3a3328));
+  k.face([[-6.5, 1.5, 22.06], [6.5, 1.5, 22.06], [6.5, 8.2, 22.06], [-6.5, 8.2, 22.06]], 'pane', col(0xffe2b0).multiplyScalar(0.55));
+  for (const [x, c] of [[-16, 0x2b4a8c], [-19, 0xb03a2e], [-22, 0x2b4a8c]]) { k.cyl(x, 1.5, 26.5, 0.11, 15, 6, 'paint', C.steel); k.box(x + 1.4, 13.6, 26.5, 2.6, 1.6, 0.05, 'trim', c, { min: 1 }); }
 };
 
 // Fire Station No. 1: red brick, three round-arched engine-house doors with red folding doors, stone bands, a hose tower.
@@ -992,7 +993,7 @@ BUILDERS['fair-grandstand'] = (k) => {
   k.box(-62, 0, 10, 5, 3.4, 4, 'stucco', 0xf2d9b0, { min: 1 });
   k.hipRoof(-62, 3.4, 10, 5, 4, 1.4, 'metal', 0xc9473a, { over: 0.4, fascia: false, min: 1 });
 };
-// The Ferris wheel: a 45 m wheel of white steel on A-frame legs, 24 gondolas, its rim and spokes lit at night.
+// The Ferris wheel: a 42 m wheel of white steel on A-frame legs, 24 gondolas, its rim and spokes lit at night.
 BUILDERS['ferris-wheel'] = (k) => {
   const R = 21, cy = 25, n = k.q === 2 ? 24 : k.q === 1 ? 16 : 8;
   k.box(0, 0, 0, 30, 0.6, 14, 'concrete', 0xcfcac0);
@@ -1134,9 +1135,9 @@ BUILDERS['outlets'] = (k) => {
   for (const sz of [-1, 1]) {
     for (let i = 0; i < 8; i++) {
       const x = -84 + i * 24, w = 23.4, c = cols[(i + (sz > 0 ? 2 : 0)) % 5], h = 8 + (i % 3) * 1.6;
-      k.box(x, 0, sz * 33, w, h, 40, 'stucco', c);
-      k.box(x, h, sz * 33, w + 0.4, 0.5, 40.4, 'trim', 0xf7f1e6);
-      if (i % 2) k.hipRoof(x, h + 0.5, sz * 33, w + 0.4, 40.4, 3.2, 'tile', C.tile, { over: 0.6, fascia: false });
+      k.box(x, 0, sz * 33, w, h, 40, 'stucco', c, { capMat: 'concrete', capColor: 0xb3ab9e });
+      if (i % 2) { k.box(x, h, sz * 33, w + 0.4, 0.5, 40.4, 'trim', 0xf7f1e6); k.hipRoof(x, h + 0.5, sz * 33, w + 0.4, 40.4, 3.2, 'tile', C.tile, { over: 0.6, fascia: false }); }
+      else { cornice(k, x, h - 0.6, sz * 33, w, 40, 0xf7f1e6, { p: 0.3 }); parapet(k, x, h + 0.2, sz * 33, w, 40, 0.9, c, 'stucco'); }
       const zf = sz * 13;
       loggia(k, x, 0, sz * 13 - sz * 2.0 + sz * 0, w, 4, 4.6, 4, 4.0, 3.8, 'stucco', 0xf7f1e6, sz > 0 ? Math.PI : 0, { back: 0x7d6553 });
       k.letters(['ATLANTIC', 'PALM & CO', 'SEABREEZE', 'TIDES', 'MERIDIAN', 'COASTLINE', 'SANDBAR', 'HARBOR'][(i + (sz > 0 ? 4 : 0)) % 8], x, 6.2, zf + sz * -0.2 * 0 - sz * 0.1, 0.9, sz > 0 ? Math.PI : 0, col(0x3a3a3a), { min: 1 });
