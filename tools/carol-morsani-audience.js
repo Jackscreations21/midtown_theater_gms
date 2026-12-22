@@ -79,9 +79,18 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
     // 3. WALKABLE: the distance (in joins) to the nearest node short of a join, against ROOM
     const dist = new Uint8Array(N).fill(255), qu = new Int32Array(N); let qh = 0, qt = 0;
     for (let n = 0; n < N; n++) if (J[n * 4] < 0 || J[n * 4 + 1] < 0 || J[n * 4 + 2] < 0 || J[n * 4 + 3] < 0) { dist[n] = 0; qu[qt++] = n; }
+    // (the hall's passages away from the seats: a node with anything within 0.11 m of a body's shoulders and head — a thin door jamb
+    // between two columns that the joins' rays pass — counts as an edge too)
+    const jamb = new Uint8Array(N);
+    { const ns = new Uint8Array(NC), STs = R.userData.seats; for (let k = 0; k < STs.length; k += 9) { const ci = Math.round((STs[k] - G.x0) / G.cell), cj = Math.round((STs[k + 2] - G.z0) / G.cell); for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) { if (a * a + b * b > 36) continue; const ii = ci + a, jj = cj + b; if (ii >= 0 && jj >= 0 && ii < G.nx && jj < G.nz) ns[jj * G.nx + ii] = 1; } }
+      for (let n = 0; n < N; n++) { if (dist[n] === 0) continue; const c = COL[n], i = c % G.nx, j = (c - i) / G.nx, x = CX(i), z = CZ(j); if (!inHall(x, z) || Math.abs(Y[n] - Q.lobby) > 0.1) continue;   // (at the lobby's floor only: the orchestra's back and its passages from the lobby; the tiers' passages run under sloping soffits)
+        const X = wx(x, z), Z = wz(x, z); let hit = false; for (const hh of [1.2, 1.6]) for (let a = 0; a < 8 && !hit; a++) if (W.rayH(X, Y[n] + OY + hh, Z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.11) < 0.11) hit = true;
+        if (hit) jamb[n] = 1; } }   /* (not walkable itself; its neighbours keep their own room) */
     while (qh < qt) { const n = qu[qh++], dn = dist[n]; if (dn >= 4) continue; for (let k = 0; k < 4; k++) { const b = J[n * 4 + k]; if (b >= 0 && dist[b] > dn + 1) { dist[b] = dn + 1; qu[qt++] = b; } } }
-    const ROOM = n => { const c = COL[n], i = c % G.nx, j = (c - i) / G.nx; if (inHall(CX(i), CZ(j))) return 0; const y = Y[n]; return [Q.lobby, 10.15, 16.16, 22.32].some(f => Math.abs(y - f) < 0.06) || CZ(j) < Q.glassZ ? 2 : 1; };   // (the hall 0, a stair 1: their treads are narrow wedges; a floor 2 — the landings' way past a glass balustrade's end onto the gallery's side stair is a metre wide)
-    const P = new Uint8Array(N); let np = 0; for (let n = 0; n < N; n++) if (dist[n] >= ROOM(n)) { P[n] = 1; np++; }
+    // the seating (a metre round any seat of the table): room 0 — people squeeze along a row; the hall's passages and doorways 0.2 m (a body clear of the jambs)
+    const nearSeat = new Uint8Array(NC), ST = R.userData.seats; for (let k = 0; k < ST.length; k += 9) { const ci = Math.round((ST[k] - G.x0) / G.cell), cj = Math.round((ST[k + 2] - G.z0) / G.cell); for (let a = -10; a <= 10; a++) for (let b = -10; b <= 10; b++) { if (a * a + b * b > 100) continue; const ii = ci + a, jj = cj + b; if (ii >= 0 && jj >= 0 && ii < G.nx && jj < G.nz) nearSeat[jj * G.nx + ii] = 1; } }
+    const ROOM = n => { const c = COL[n], i = c % G.nx, j = (c - i) / G.nx; if (inHall(CX(i), CZ(j))) return nearSeat[c] ? 0 : 2; const y = Y[n]; return [Q.lobby, 10.15, 16.16, 22.32].some(f => Math.abs(y - f) < 0.06) || CZ(j) < Q.glassZ ? 2 : 1; };   // (the hall 0, a stair 1: their treads are narrow wedges; a floor 2 — the landings' way past a glass balustrade's end onto the gallery's side stair is a metre wide)
+    const P = new Uint8Array(N); let np = 0; for (let n = 0; n < N; n++) if (dist[n] >= ROOM(n) && !jamb[n]) { P[n] = 1; np++; }
     say(`${np} walkable`);
     const xyz = n => { const c = COL[n], i = c % G.nx; return [CX(i), Y[n], CZ((c - i) / G.nx)]; };
     // the node a column holds nearest y (walkable only, within tol)
@@ -282,7 +291,7 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
         cand.push(n);
       }
       // the nearest to the hubs first (a crowd stands near where it is going), a little shuffled
-      const nearH = n => { const [x, , z] = xyz(n); return Math.min(...its.map(h => Math.hypot(h.at[0] - x, h.at[2] - z))) * (0.75 + 0.5 * rng()); };
+      const nearH = () => rng();   // (spread over the whole floor in reach of its hubs, not bunched by them: the interval's crowd stands about the lobby and the landings)
       const keyed = cand.map(n => [n, nearH(n)]).sort((a, b) => a[1] - b[1]);
       let made = 0;
       for (const [n] of keyed) {

@@ -39255,16 +39255,16 @@ const CM_TIMING = {"source":"assets/beetlejuice-show.json","title":"Beetlejuice"
 const CMA_SPEC = {
   url: 'assets/carol-morsani-audience.json',
   sit: 0.45,                    // m over the seat's floor: the seated body's origin (its cushion's top, sat in)
-  gap: { gate: 0.5, out: 0.55, back: 0.7 },   // s between two people through one gate: going in, going home and out at the interval, back from it
-  inner: 0.85, walk: [1.15, 1.3],              // m/s: everyone's pace from their gate on (stairs, landings, aisles, rows); outside it, each their own
+  gap: { gate: 0.6, door: 0.5, out: 0.55, back: 0.7 },   // s between two people through one gate: going in, going home and out at the interval, back from it
+  inner: 0.85, walk: [1.2, 1.2],               // m/s (one pace: a crowd going the same way does not walk through itself overtaking): everyone's pace from their gate on (stairs, landings, aisles, rows); outside it, each their own
   step: 0.6,                    // m between two people waiting their turn at a gate
   arrive: { early: 0.14, late: 0.03 },         // the share who come 30–58 min before (the doors still shut: THE QUEUE) and 3–6 min before
-  lane: [-1.9, -4.3], spotW: [-0.6, -1.3], away: [32, 48],   // across Broadway's pavement (the building line 0, the street −): walking, waiting by the glass; m along it they come from
-  ways: { lobby: 1.2, out: 1.2 },             // m: a way's width to wander across in the lobby and on the pavement (0 on stairs and in the hall)
+  lane: [-1.6, -3.35], spotW: [-0.6, -1.3], away: [32, 48],   // across Broadway's pavement (the building line 0, the street −): walking, waiting by the glass; m along it they come from
+  ways: { lobby: 1.2, out: 0.35 },             // m: a way's width to wander across in the lobby and on the pavement (0 on stairs and in the hall)
   linger: { share: 0.4, dur: [120, 480], until: 4 },   // after the doors open: the share who stand in the lobby first, for how long (s), in by minutes before
   interval: { share: 0.45, out: [10, 150], back: [80, 300], seated: 30 },
-  leave: { delay: 12, spread: 240 },          // going home: the first this many s after the bows end, all up over this many
-  ushers: { from: 45, to: 4 },               // min before the curtain the ushers come in; min after the bows they go
+  leave: { delay: 12, spread: 600 },          // going home: the first this many s after the bows end, all up over this many
+  ushers: { from: 45, to: 1 },               // min before the curtain the ushers come in; min after the bows they go
   hold: [],                     // boxes in the hall's frame [x0, z0, x1, z1, y0, y1] whose seats are never sold (a mix position, a booth)
   near: { x: 90, z: [-125, -72] },             // the camera on Broadway in front of the hall (its frame): drawn and run
 };
@@ -39345,8 +39345,9 @@ function cmaPlan(H, perf) {
   const mk = (si, o) => ({ seat: si, side: 0, sc: 0.92 + rnd() * 0.15, kid: false, look: rnd() * 2 - 1, v: M.walk[0] + rnd() * (M.walk[1] - M.walk[0]), cols: [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)],
     dir: rnd() < 0.5 ? -1 : 1, away: M.away[0] + rnd() * (M.away[1] - M.away[0]), w: M.lane[0] + rnd() * (M.lane[1] - M.lane[0]), u1: rnd(), u2: rnd(), u3: rnd(),
     wav: [2 * Math.PI / (wl[0] + wr() * (wl[1] - wl[0])), wr() * 6.283, 2 * Math.PI / (ws[0] + wr() * (ws[1] - ws[0])), wr() * 6.283, wr() * 2 - 1, wr() * 6.283], seg: [], si: 0, sat: false, ...o });
+  const keepRight = (dir, u) => { const m = (M.lane[0] + M.lane[1]) / 2, h = (M.lane[0] - M.lane[1]) / 2 - 0.15; return dir < 0 ? M.lane[0] - u * h : M.lane[1] + u * h; };   // (the walking strip's halves by the way they go: nobody walks into the oncoming)
   const people = sold.map(si => { const p = mk(si, {}); p.kid = rnd() < kids; if (p.kid) p.sc = MDA_SPEC.kids.sc[0] + rnd() * (MDA_SPEC.kids.sc[1] - MDA_SPEC.kids.sc[0]);
-    const u = rnd(), mb = u < M.arrive.early ? 30 + 28 * rnd() : u < 1 - M.arrive.late ? 7 + 23 * Math.pow(rnd(), 0.85) : 3 + 3 * rnd(); p.tA = -60 * mb; return p; });
+    const u = rnd(), mb = u < M.arrive.early ? 30 + 28 * rnd() : u < 1 - M.arrive.late ? 7 + 23 * Math.pow(rnd(), 0.85) : 3 + 3 * rnd(); p.tA = -60 * mb; p.w = keepRight(p.dir, p.u3); return p; });
   // each one's doorway (D), gate (G: D itself on the lobby floor, else the foot of D's stair) and street door (k: the shortest walk)
   const streets = Object.values(H.hubs).filter(h => h.kind === 'street');
   const route = (p, D) => {
@@ -39369,7 +39370,7 @@ function cmaPlan(H, perf) {
   const free = { lobby: [], mezzanine: [], balcony: [], gallery: [] }; for (const sp of H.spotsAll) free[sp.level].push(sp);
   const freeIn = { lobby: free.lobby.slice() };   // (the arrivals' own: a spot stood at before the curtain is nobody else's that evening)
   const takeSpotIn = hub => { const L = freeIn.lobby; let bi = -1, bd = Infinity; for (let n = 0; n < Math.min(L.length, 30); n++) { const j = Math.floor(rnd() * L.length), q = L[j]; if (!q.to[hub]) continue; const d = q.to[hub].len * (0.6 + 0.8 * rnd()); if (d < bd) { bd = d; bi = j; } } return bi < 0 ? null : L.splice(bi, 1)[0]; };
-  const takeSpot = (level, hub, p) => { const L = free[level]; let bi = -1, bd = Infinity; for (let n = 0; n < Math.min(L.length, 30); n++) { const j = Math.floor(rnd() * L.length), q = L[j]; if (!q.to[hub]) continue; const d = q.to[hub].len * (0.6 + 0.8 * rnd()); if (d < bd) { bd = d; bi = j; } } if (bi < 0) { bi = L.findIndex(q => q.to[hub]); if (bi < 0) return null; } return L.splice(bi, 1)[0]; };
+  const takeSpot = (level, hub, p) => { const L = free[level]; let bi = -1, bd = Infinity; for (let n = 0; n < Math.min(L.length, 30) && bi < 0; n++) { const j = Math.floor(rnd() * L.length); if (L[j].to[hub]) bi = j; } if (bi < 0) { bi = L.findIndex(q => q.to[hub]); if (bi < 0) return null; } return L.splice(bi, 1)[0]; };   /* (any free spot of the floor in reach of the doorway: the crowd spread about, not bunched by it) */
   // 1. IN: Broadway; THE QUEUE outside the street doors before they open (THE DOORS AT THE HALF: house right's line runs west along
   //    the glass, house left's east, two staggered files each, MDA_SPEC.queue's spacing and pace — the Midtown houses' own); whoever
   //    reaches it while it is still filing in joins its back; after that straight in. Then the lobby (a share stopping), the gate in
@@ -39397,45 +39398,59 @@ function cmaPlan(H, perf) {
         if (tMove > tr + 0.05) p.seg.push({ a: tr, b: tMove, k: 1, x: here[0], y: here[1], z: here[2], yaw: here[3], q: 1 });
         if (tHead > tMove + 0.05 && c > 0.01) p.seg.push({ a: tMove, b: tHead, k: 0, P: vwAudPath([[here[0], here[1], here[2], 0], [head[0], head[1], head[2], 0]]), q: 1 });
         const rd = (lx, lz) => { const [X, , Z] = cmaW(lx, 0, lz); return [X, rayDown(X, STREET.top + 2, Z) ?? STREET.top, Z, 0]; };   // (out round the open leaf's tip, which swings out over the pavement, and in square to the doors)
-        p.leg = { a: Math.max(tHead, tMove), pts: [[head[0], head[1], head[2], 0], rd(h.at[0] + p.dir * 1.6, Q.glassZ - 1.75), rd(h.at[0], Q.glassZ - 1.75), rd(h.at[0], Q.glassZ - 1.3), [...h.w, 0]] };
+        p.leg = { fixed: true, a: Math.max(tHead, tMove), pts: [[head[0], head[1], head[2], 0], rd(h.at[0] + p.dir * 1.6, Q.glassZ - 1.75), rd(h.at[0], Q.glassZ - 1.75), rd(h.at[0], Q.glassZ - 1.3), [...h.w, 0]] };
         continue;
       }
     }
     p.leg = { a: p.tA, pts: pave(p.r.k, p.dir, p.away, p.w) };
   }
   const live = people.filter(p => !p.skip);
+  // THROUGH A POINT ONE AT A TIME (a street door's middle, a gate): each item { p, a, P, v, key } walks P (ending at the point) from a;
+  // the point takes one every gap s in the order they would reach it (around any fixed times there); whoever is early joins the
+  // line on their own way to it, which moves up at QG.step a gap — so nobody walks forward past anybody still waiting — and is
+  // through at their turn. → each item's t (at the point); the segments pushed.
+  const QG = { step: 0.5 }, sub = (P, s0, s1) => { const A = vwAudAt(P, s0, {}), B = vwAudAt(P, s1, {}), pts = [[A.x, A.y, A.z, A.w]]; for (let i = 0; i < P.n; i++) if (P.cum[i] > s0 + 1e-6 && P.cum[i] < s1 - 1e-6) pts.push([P.p[i * 3], P.p[i * 3 + 1], P.p[i * 3 + 2], P.w[i]]); pts.push([B.x, B.y, B.z, B.w]); return vwAudPath(pts); };
+  const through = (items, gap, tMin, fixed = {}) => {
+    const by = {}; for (const q of items) { q.reach = q.a + q.P.len / q.v; (by[q.key] = by[q.key] || []).push(q); }
+    for (const [key, L] of Object.entries(by)) {
+      L.sort((x, y) => x.reach - y.reach); const fx = (fixed[key] || []).slice().sort((x, y) => x - y); let last = -Infinity;
+      for (const q of L) {
+        let t = Math.max(q.reach, tMin, last + gap); for (const f of fx) if (Math.abs(t - f) < gap) t = f + gap; last = t; q.t = t;
+        const qs = QG.step / gap, P = q.P, Lp = P.len, p = q.p;
+        if (t - q.reach < 0.05) { p.seg.push({ a: q.a, b: Math.max(t, q.a + 0.01), k: 0, P }); continue; }
+        const tj = (Lp - qs * t + q.v * q.a) / (q.v - qs), sj = q.v * (tj - q.a);
+        if (!(tj > q.a + 0.01) || !(sj > 0.01) || sj >= Lp - 0.01) { p.seg.push({ a: q.a, b: t, k: 0, P }); continue; }   // (the line reaches back past the start of this way: walk it the slower)
+        p.seg.push({ a: q.a, b: tj, k: 0, P: sub(P, 0, sj) }, { a: tj, b: t, k: 0, P: sub(P, sj, Lp), q: 1 });
+      }
+    }
+  };
+  // the street doors: through their middles a person a gap, the line's people (filing in from DOORS_OPEN) kept their own turns
+  const fixedDoor = {}, door = [];
+  for (const p of live) {
+    const pts = p.leg.pts.map((q, i, a) => i >= a.length - 3 && i < a.length - 1 ? [q[0], q[1], q[2], 1.0] : q), P = vwAudPath(pts);
+    if (p.leg.fixed) { const t = walkSeg(p, p.leg.a, P, p.v); (fixedDoor[p.r.k] = fixedDoor[p.r.k] || []).push(t); p.tHub = t; }
+    else door.push({ p, a: p.leg.a, P, v: p.v, key: p.r.k });
+  }
+  through(door, CMA_SPEC.gap.door, tOpen + 0.5, fixedDoor); for (const q of door) q.p.tHub = q.t;
   // the lobby: straight to the gate, or a few minutes at a spot first (from the street door's way to it)
   const ins = [];
   for (const p of live) {
     const R = p.r, L = H.ways[`${R.k}>${R.G}`];
-    // (the way in through the doors and on is ONE walk — the doors' points a metre wide, nobody's way starting or ending in the doorway)
-    const legPts = p.leg.pts.map((q, i, a) => i >= a.length - 3 ? [q[0], q[1], q[2], 1.0] : q), tIn = p.leg.a + vwAudPath(legPts).len / p.v;
-    if (p.u3 < M.linger.share && tIn < -60 * M.linger.until - 90) {
+    if (p.u3 < M.linger.share && p.tHub < -60 * M.linger.until - 90) {
       const sp = takeSpotIn(R.G);
       if (sp && sp.to[R.k]) {
-        const A = vwAudPath([...legPts, ...vwAudPts(sp.to[R.k]).reverse().slice(1)]), tS = walkSeg(p, p.leg.a, A, p.v), go = Math.max(tS + 20, Math.min(tS + M.linger.dur[0] + p.u2 * (M.linger.dur[1] - M.linger.dur[0]), -60 * M.linger.until));
+        const A = vwAudPath(vwAudPts(sp.to[R.k]).reverse()), tS = walkSeg(p, p.tHub, A, p.v), go = Math.max(tS + 20, Math.min(tS + M.linger.dur[0] + p.u2 * (M.linger.dur[1] - M.linger.dur[0]), -60 * M.linger.until));
         stand(p, tS, go, sp.w[0], sp.w[1], sp.w[2], Math.atan2(H.hubs[R.G].w[0] - sp.w[0], H.hubs[R.G].w[2] - sp.w[2]) + (rnd() - 0.5) * 2.0);
-        p.pre = { a: go, P: sp.to[R.G] }; ins.push(p); continue;
+        ins.push({ p, a: go, P: sp.to[R.G], v: p.v, key: R.G }); continue;
       }
       if (sp) freeIn.lobby.push(sp);
     }
-    p.pre = { a: p.leg.a, P: vwAudPath([...legPts, ...vwAudPts(L).slice(1)]) }; ins.push(p);
+    ins.push({ p, a: p.tHub, P: L, v: p.v, key: R.G });
   }
-  // THE GATES: each takes one every gap s in the order they reach it; a person early for their turn waits a step apart behind the one before
-  const byGate = {}; for (const p of ins) { p.reach = p.pre.a + p.pre.P.len / p.v; (byGate[p.r.G] = byGate[p.r.G] || []).push(p); }
-  for (const L of Object.values(byGate)) {
-    L.sort((a, b) => a.reach - b.reach); let last = -Infinity;
-    L.forEach((p, n) => {
-      p.tG = Math.max(p.reach, tOpen + 2, last + M.gap.gate); last = p.tG;
-      const wait = p.tG - p.reach, P = p.pre.P;
-      if (wait < 0.3) { p.seg.push({ a: p.pre.a, b: p.tG, k: 0, P }); return; }
-      const ahead = L.slice(0, n).filter(q => q.tG > p.reach).length, back = Math.min(P.len, ahead * M.step), at = vwAudAt(P, P.len - back, {}), tQ = p.pre.a + (P.len - back) / p.v, go = p.tG - back / inner;
-      const P1 = vwAudPath(vwAudPts(P).filter((_, i) => P.cum[i] <= P.len - back + 1e-6).concat([[at.x, at.y, at.z, 0]]));
-      p.seg.push({ a: p.pre.a, b: tQ, k: 0, P: P1 }); stand(p, tQ, go, at.x, at.y, at.z, at.yaw);
-      if (back > 0.01) p.seg.push({ a: Math.max(tQ, go), b: p.tG, k: 0, P: vwAudPath([[at.x, at.y, at.z, 0], ...vwAudPts(P).filter((_, i) => P.cum[i] > P.len - back + 1e-6)]) });
-    });
-  }
-  for (const p of ins) {
+  // THE GATES: each takes one every gap s in the order they reach it, the early waiting in a line that moves up
+  through(ins, M.gap.gate, tOpen + 2);
+  for (const q of ins) q.p.tG = q.t;
+  for (const { p } of ins) {
     const s = seats[p.seat]; let t = p.tG;
     if (p.r.up) t = walkSeg(p, t, p.r.up, inner);
     p.tSeat = walkSeg(p, t, s.way, inner); p.seg[p.seg.length - 1].seat = true;
@@ -39468,13 +39483,16 @@ function cmaPlan(H, perf) {
   for (const p of live) {
     const s = seats[p.seat], R = p.r, IR = out(p, s), dn = R.up ? vwAudPath(vwAudPts(R.up).reverse()) : null;
     const k = p.u2 < 0.75 ? R.k : route({ dir: -p.dir }, s.door).k || R.k, L = H.ways[`${k}>${R.G}`]; if (!L) continue;
-    const legs = pave(k, p.u2 < 0.75 ? p.dir : -p.dir, p.away, p.w), Out = vwAudPath([...vwAudPts(L).reverse(), ...legs.slice(0, 4).reverse()]);
+    const dOut = p.u2 < 0.75 ? p.dir : -p.dir, legs = pave(k, dOut, p.away, keepRight(dOut, p.u1)), Out = { L: vwAudPath(vwAudPts(L).reverse()), legs: vwAudPath(legs.map((q, i, a) => i >= a.length - 3 && i < a.length - 1 ? [q[0], q[1], q[2], 1.0] : q).reverse()), k };
     const pre = IR.len + (dn ? dn.len : 0);
     homes.push({ p, G: R.G, IR, dn, Out, pre, e: E.leave + M.leave.delay + p.u1 * M.leave.spread + pre / inner });
   }
   { const by = {}; for (const q of homes) (by[q.G] = by[q.G] || []).push(q);
     for (const L of Object.values(by)) { L.sort((a, b) => a.e - b.e); let last = -Infinity; for (const q of L) { q.t = Math.max(q.e, E.leave + 2, last + M.gap.out); last = q.t; } } }
-  for (const q of homes) { const p = q.p; let t = q.t - q.pre / inner; p.tUp = t; t = walkSeg(p, t, q.IR, inner); if (q.dn) t = walkSeg(p, t, q.dn, inner); walkSeg(p, t, q.Out, p.v); }
+  const exits = [];
+  for (const q of homes) { const p = q.p; let t = q.t - q.pre / inner; p.tUp = t; t = walkSeg(p, t, q.IR, inner); if (q.dn) t = walkSeg(p, t, q.dn, inner); exits.push({ p, a: t, P: q.Out.L, v: p.v, key: q.Out.k, legs: q.Out.legs }); }
+  through(exits, CMA_SPEC.gap.door, -Infinity);   // (out through the street doors' middles a person a gap too, the rest waiting in a line that moves up)
+  for (const q of exits) walkSeg(q.p, q.t, q.legs, q.v);
   // the seated spans between the walks
   for (const p of live) {
     p.seg.sort((a, b) => a.a - b.a);
@@ -39619,13 +39637,13 @@ async function cmaCheck(H) {
     const c = mdaCounts(H, plan, t), pts = [];
     for (const p of plan.people) { const g = mdaWhere(p, t); if (!g || g.k === 2) continue; let x, y, z; if (g.k === 1) { x = g.x; y = g.y; z = g.z; } else { const s = Math.min(g.P.len, (t - g.a) / Math.max(1e-6, g.b - g.a) * g.P.len); vwAudPlace(g.P, s, vwAudLat(p, s), MDA_O); x = MDA_O.x; y = MDA_O.y; z = MDA_O.z; } pts.push([x, y, z, p, g.k]); }
     stood += pts.length;
-    for (const [x, y, z] of pts) { const f = groundAt(x, z, y); let w = f === null || Math.abs(f - y) > 0.25; for (const hh of [1.2, 1.6]) for (let a = 0; a < 8 && !w; a++) if (rayH(x, y + hh, z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.1) < 0.1) w = true; if (w) { inWall++; if (!wallAt) wallAt = ` (${label} at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`; } }
+    for (const [x, y, z] of pts) { const f = groundAt(x, z, y); let w = f === null || Math.abs(f - y) > 0.25; for (const hh of [1.2, 1.6]) for (let a = 0; a < 8 && !w; a++) if (rayH(x, y + hh, z, Math.sin(a * Math.PI / 4), Math.cos(a * Math.PI / 4), 0.1) < 0.1) w = true; if (w) { inWall++; if (wallAt.length < 600) { const [lx, lz] = cmaLocal(x, z); wallAt += ` (${label} at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}: the hall's ${lx.toFixed(1)}, ${(y - CMH.at.y).toFixed(2)}, ${lz.toFixed(1)})`; } } }
     const cell = new Map(); for (const q of pts) { const k = `${Math.floor(q[0] / 0.2)},${Math.floor(q[2] / 0.2)}`; (cell.get(k) || cell.set(k, []).get(k)).push(q); }
     for (const q of pts) { const gx = Math.floor(q[0] / 0.2), gz = Math.floor(q[2] / 0.2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const r of cell.get(`${gx + a},${gz + b}`) || []) if (r !== q && r[3].seat + (r[3].usher ? 1e5 : 0) > q[3].seat + (q[3].usher ? 1e5 : 0) && Math.hypot(q[0] - r[0], q[2] - r[2]) < 0.2 && Math.abs(q[1] - r[1]) < 0.5) { pairs++; if (pairAt.length < 4) pairAt.push(`${label} at (${q[0].toFixed(2)}, ${q[1].toFixed(2)}, ${q[2].toFixed(2)}): ${q[4] === 1 ? 'standing' : 'walking'} and ${r[4] === 1 ? 'standing' : 'walking'}`); } }
     rows.push(`${label}: seated ${c.seated}, in the house ${c.house}, the lobby ${c.lobby}, outside ${c.out}, not yet ${c.notYet}, gone ${c.gone}`);
   }
   keep.forEach(([e, u, w, a]) => { e.u = u; e.want = w; e.angle = a; for (const l of e.leaves) { l.rotation.y = -l.userData.s * a; l.updateMatrixWorld(true); } });
-  line(inWall <= stood * 2e-3, `${stood} people on their feet at ${T.length} moments: ${inWall} inside a wall or off the floor (0.1 m round at 1.2 and 1.6 m: over the chairs' 1.01 m blocks, which a body squeezing along a row brushes)${wallAt}`);
+  line(!inWall, `${stood} people on their feet at ${T.length} moments: ${inWall} inside a wall or off the floor (0.1 m round at 1.2 and 1.6 m: over the chairs' 1.01 m blocks, which a body squeezing along a row brushes)${wallAt}`);
   line(pairs <= Math.max(2, stood * 0.01), `two people on the same spot (nearer than 0.2 m) ${pairs} times among them${pairAt.length ? ' (' + pairAt.join('; ') + ')' : ''}`);
   const seat2 = mdaCounts(H, plan, -120), cur = mdaCounts(H, plan, 0), gone = mdaCounts(H, plan, E.out - 1);
   line(seat2.seated >= plan.sold * 0.97 && cur.seated >= plan.sold * 0.995 && gone.seated + gone.house + gone.lobby + gone.out === 0, `two minutes before the curtain ${seat2.seated} / ${plan.sold} seated, at the curtain ${cur.seated}; at the house lights out ${gone.seated + gone.house + gone.lobby + gone.out} left in the hall, its lobby or on Broadway`);
@@ -40891,6 +40909,9 @@ function fillQueues(F) {
   { const hx = 0 - Qm.head, base = [[hx, zf(hx)], [sk.x0 + 0.3, zf(sk.x0 + 0.3)]], [u0] = F.uw(sk.x0, sk.z0); for (let k = 1; k <= 6; k++) base.push(F.P(u0 - 10 * k, 0)); out.push({ who: "house 1's line", pts: uw(base, 1), gap: FILL.qGap }); }
   { const hx = HOUSE2.dx + Qm.head, xe = sk.x1 - 0.6, base = [[hx, zf(hx)], [xe - 1.5, zf(xe - 1.5)], [xe, zf(xe) - 1.5]]; let z = zf(xe);
     while (F.uw(xe, z)[1] > 0.3 && z > zf(xe) - 14) z -= 0.25; base.push([xe, z]); const [u1] = F.uw(xe, z); for (let k = 1; k <= 6; k++) base.push(F.P(u1 + 10 * k, 0)); out.push({ who: "Theatre 2's line", pts: uw(base, -1), gap: FILL.qGap }); }
+  // Carol Morsani's two lines (THE FOURTH HOUSE: THE AUDIENCE, cmaPlan): from its outer street doors along its glass, house right's
+  // west and house left's east, their files' middle MDA_SPEC.queue's w, as far as its early public reach (70 m)
+  if (stBuilt && stBuilt.cmh && CMH.root && !CMH.missing) for (const sd of [-1, 1]) { const d = CMH.doors.find(q => Math.sign(q.x) === sd); if (!d) continue; const lz = CMH.glassZ - CMH.setBack - dm, a = cmhW(d.x + sd * 2.4, 0, lz), b = cmhW(d.x + sd * 72, 0, lz); out.push({ who: `Carol Morsani's line, ${sd < 0 ? 'house right' : 'house left'}`, pts: [F.uw(a.x, a.z), F.uw(b.x, b.z)], gap: FILL.qGap }); }
   if (stBuilt && stBuilt.uVW !== undefined && typeof VWA !== 'undefined' && VWA.queue) { const q = VWA.queue, w = (q.lanes[0] + q.lanes[1]) / 2; out.push({ who: "the Van Wezel's line", pts: [[stBuilt.uVW + q.u0, w], [stBuilt.uVW + q.u0 + q.len, w]], gap: Math.abs(q.lanes[0] - q.lanes[1]) / 2 + 0.7 }); }   // (its two lanes, a body either side)
   return out;
 }
