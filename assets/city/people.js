@@ -9,8 +9,9 @@
 // silhouette needs it (skirts, hats, glasses, bags), so thousands differ for the cost of a few numbers each.
 //
 // LEVELS OF DETAIL (docs/city-people.md has the measured costs):
-//   near  — makePerson(): a THREE.SkinnedMesh on the full 65-joint skeleton (fingers), two draws (the body; a per-person "kit"
-//           of hair, eyes, brows, hats, glasses, skirt, bag, props), any clip, blends, IK clapping, head-led turns, setPose().
+//   near  — makePerson(): a THREE.SkinnedMesh on the full 65-joint skeleton (fingers), three draws (the body; a per-person "kit"
+//           of hair, eyes, brows, hats, glasses, bag, props; the tailored clothes — garments draped and cut by geometry at load,
+//           see TAILORED CLOTHES), any clip, blends, IK clapping, head-led turns, setPose().
 //   mid   — crowd(): instanced, skinned on the GPU from a baked bone texture (23 joints, the clips baked at 30 fps), ~3.1k tris.
 //   far   — crowd(): the same, ~0.8k tris. Mid and far cross-fade by a screen-door dither (complementary, so no popping or holes).
 //   seated audience — crowd(n, { mode: 'seated' }): 2,500 seated people with their own idle, talking, applause and a standing
@@ -164,11 +165,6 @@ export async function loadPeople(opts = {}) {
     prepGameRest(S);
   }
   buildHair(L);
-  for (const S of Object.values(L.sexes)) {                  // the cloth shell: the body's trunk, limbs and neck, drawn offset as clothes
-    const g = S.body[0].g, nk = S.lm.neck + 0.07, keep = v => { const z = g.zk[v * 2]; return z === ZONE.torso || z === ZONE.arm || z === ZONE.leg || (z === ZONE.head && g.p[v * 3 + 1] < nk) || (z === ZONE.foot && g.p[v * 3 + 1] > S.lm.ankle - 0.035); };
-    const sh = gSubset(g, (a, b, c) => keep(a) && keep(b) && keep(c)); for (let i = 0; i < sh.n; i++) sh.zk[i * 2 + 1] = K.shell;
-    S.shellGeo = gToGeometry(sh); S.shellTris = sh.idx.length / 3;
-  }
   bakeBones(L);
   L.stats.loadMs = Math.round(performance.now() - t0);
   return L;
@@ -193,7 +189,7 @@ function imageMeanLinear(img, skinOnly) {                      // the texture's 
 // small adults: shorter legs and arms, a narrower trunk, an adult-sized head).
 export const TYPES = ['f', 'm', 'fc', 'mc'];
 const KID_K = { leg: 0.79, foot: 0.84, pelvis: 0.8, spine: 0.84, arm: 0.81, hand: 0.84, neck: 0.8, head: 0.96 };
-const VARIANT = { f: { shoulder: 0.026, k: {} }, m: { shoulder: 0.048, k: {} }, fc: { shoulder: 0.03, k: KID_K, kid: true }, mc: { shoulder: 0.05, k: KID_K, kid: true } };
+const VARIANT = { f: { shoulder: 0.028, k: {} }, m: { shoulder: 0.05, k: {} }, fc: { shoulder: 0.03, k: KID_K, kid: true }, mc: { shoulder: 0.05, k: KID_K, kid: true } };
 function jointGroup(n) {
   if (/^(thigh|calf)_/.test(n)) return 'leg'; if (/^(foot|ball)/.test(n)) return 'foot'; if (n === 'pelvis') return 'pelvis'; if (/^spine_/.test(n)) return 'spine';
   if (/^(clavicle|upperarm|lowerarm)_/.test(n)) return 'arm'; if (n === 'neck_01') return 'neck'; if (n === 'Head') return 'head'; if (n === 'root') return 'root'; return 'hand';
@@ -284,6 +280,7 @@ function prepSex(L, scene, key) {
       if (zn === ZONE.leg && x > 0 && Math.abs(y - (S.lm.crotch - 0.06)) < 0.02) { v.set(x, y, z).sub(a0); const h = v.dot(ax); tr = Math.max(tr, v.sub(ax.clone().multiplyScalar(h)).length()); } }
     Object.assign(S.lm, { chestRx: rx + 0.012, chestRz: (z1 - z0) / 2 + 0.015, chestCz: (z0 + z1) / 2, thighR: tr * 0.92, hemR: (S.sex === 'f' ? 0.058 : 0.068) * (S.kid ? 0.8 : 1) });
   }
+  prepCloth(S);                                              // the tailored clothes' base: the trunk's slice hulls, the limbs' tubes, the shell
   S.headSrc = {};                                            // eyes, brows, the hair pieces made on this base (head-local later)
   for (const [k, o] of Object.entries(S.proxies)) if (!/^body_/.test(k)) S.headSrc[k] = o;
   return S;
@@ -431,12 +428,12 @@ function prepBody(L, S, mesh, lod) {
 }
 function everydayAmount(S, zn, x, y, z, nx, ny, nz) {          // metres taken off along the normal (always)
   const lm = S.lm, g = (c, w, v) => Math.exp(-((v - c) * (v - c)) / (2 * w * w)), fem = S.sex === 'f', k = (fem ? 0.8 : 1.15) * (S.kid ? 0.6 : 1);
-  if (zn === ZONE.arm) { const t = (Math.abs(x) - lm.shX) / (lm.wrX - lm.shX); return k * (0.02 * g(0.02, 0.12, t) + 0.014 * g(0.33, 0.16, t) + 0.009 * g(0.62, 0.12, t)) * (0.6 + 0.4 * Math.abs(ny) + 0.3 * Math.abs(nz)); }
+  if (zn === ZONE.arm) { const t = (Math.abs(x) - lm.shX) / (lm.wrX - lm.shX); return k * (0.022 * g(0.02, 0.12, t) + 0.016 * g(0.33, 0.16, t) + 0.01 * g(0.62, 0.12, t)) * (0.6 + 0.4 * Math.abs(ny) + 0.3 * Math.abs(nz)); }   // (round three: slimmer still)
   if (zn === ZONE.torso) {
-    const lats = 0.03 * Math.abs(nx) * g(lm.chest - 0.06, 0.09, y) * smooth(0.07, 0.14, Math.abs(x));
-    const pecs = fem && !S.kid ? 0 : 0.014 * Math.max(0, nz) * g(lm.chest + 0.02, 0.06, y);
+    const lats = 0.04 * Math.abs(nx) * g(lm.chest - 0.06, 0.09, y) * smooth(0.07, 0.14, Math.abs(x));
+    const pecs = fem && !S.kid ? 0.01 * Math.max(0, nz) * g(lm.chest - 0.01, 0.05, y) * smooth(0.02, 0.06, Math.abs(x)) : 0.022 * Math.max(0, nz) * g(lm.chest + 0.02, 0.06, y);   // (women: a little less bust)
     const bust = fem && S.kid ? 0.04 * Math.max(0, nz) * g(lm.chest - 0.01, 0.06, y) * smooth(0.0, 0.05, Math.abs(x)) : 0;
-    const traps = 0.026 * g(lm.shoulder + 0.03, 0.045, y) * smooth(0.04, 0.1, Math.abs(x)) * Math.max(0, ny + 0.3);
+    const traps = 0.032 * g(lm.shoulder + 0.03, 0.045, y) * smooth(0.04, 0.1, Math.abs(x)) * Math.max(0, ny + 0.3);
     const abs = 0.006 * Math.max(0, nz) * g(lm.waist + 0.08, 0.1, y);
     return k * (lats + pecs + traps + abs) + bust;
   }
@@ -647,11 +644,18 @@ const _v3 = () => new THREE.Vector3();
 // standing at ease: feet under the hips, toes less turned out; arms hanging at the sides, elbows soft, palms in (the library's
 // idles stand like the mannequin: wide, arms held out)
 function relaxStand(S, pose, W, arms, u) {
+  { // the library's idles stand with soft, bent knees (a fighter's stance): the legs straightened by raising the pelvis, feet kept
+    const ank = {}, gain = []; for (const side of ['l', 'r']) { const hip = jointWorldPos(S, W, 'thigh_' + side, _v3()), kn = jointWorldPos(S, W, 'calf_' + side, _v3()), a = jointWorldPos(S, W, 'foot_' + side, _v3());
+      a.z = lerp(a.z, hip.z + 0.035, 0.8); ank[side] = a;          // (the feet drawn back under the hips: the library stands with its hips sat back)
+      const L = hip.distanceTo(kn) + kn.distanceTo(a), h = Math.hypot(hip.x - a.x, hip.z - a.z); gain.push(Math.sqrt(Math.max(0, (L * 0.996) ** 2 - h * h)) - (hip.y - a.y)); }
+    const up = Math.max(0, Math.min(...gain) * 0.6 + Math.max(...gain) * 0.4), pb = S.nJ * 4;   // (the straighter leg's foot may lift a few mm: the IK clamps)
+    pose[pb + 2] += up; fk(S, pose, W); for (const side of ['l', 'r']) legIK(S, pose, W, side, ank[side]);
+  }
   for (const side of ['l', 'r']) {
     const s = side === 'l' ? 1 : -1, hip = jointWorldPos(S, W, 'thigh_' + side, _v3()), ank = jointWorldPos(S, W, 'foot_' + side, _v3());
     // the whole leg swung in about the hip (knee and foot keep their bend; the foot stays flat)
     const iT = S.idx['thigh_' + side], iF0 = S.idx['foot_' + side], footW = worldQ(W, iF0, new THREE.Quaternion()), len = Math.max(0.3, hip.y - ank.y);
-    const want = lerp(ank.x, hip.x * 0.85, 0.75), ang = -Math.atan2(ank.x - want, len);
+    const want = lerp(ank.x, hip.x * 0.8, 0.9), ang = -Math.atan2(ank.x - want, len);
     const tq = worldQ(W, iT, new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), ang)); setWorldQ(S, pose, W, iT, tq); fk(S, pose, W);
     setWorldQ(S, pose, W, iF0, footW); fk(S, pose, W);
     // the toes turned in a little toward forward
@@ -663,7 +667,7 @@ function relaxStand(S, pose, W, arms, u) {
   for (const side of ['l', 'r']) {
     const s = side === 'l' ? 1 : -1, sh = jointWorldPos(S, W, 'upperarm_' + side, _v3()), el = jointWorldPos(S, W, 'lowerarm_' + side, _v3()), wr = jointWorldPos(S, W, 'hand_' + side, _v3());
     const len = sh.distanceTo(el) + el.distanceTo(wr), sway = 0.015 * Math.sin(u * Math.PI * 2 + (s > 0 ? 0 : 1.3));
-    const T = sh.clone().add(new THREE.Vector3(s * 0.045, -len * 0.955, 0.035 + sway));
+    const T = sh.clone().add(new THREE.Vector3(s * 0.042, -len * 0.96, 0.015 + sway));
     T.lerp(wr, 0.12);
     armIK(S, pose, W, side, T, new THREE.Vector3(s * 0.25, 0, -1), new THREE.Vector3(s * 0.06, -1, 0.1), new THREE.Vector3(-s, 0, 0.2));
   }
@@ -960,8 +964,8 @@ function bodyItems(S, lod) {
   const sb = new THREE.BoxGeometry(0.06, 0.20, 0.26, 1, 2, 2); roundBox(sb, 0.03);
   I.sbag = gSetKind(gRigid(gFromThree(sb.translate(0.21, lm.crotch + 0.02, 0.02)), S.idx.pelvis), K.sbag);
   // in the hands the hand is in T-pose (fingers along ±x), so the props are placed along the hand's bind axes
-  const hb = new THREE.BoxGeometry(0.24, 0.18, 0.09, 2, 2, 1); roundBox(hb, 0.03);
-  I.handbag = gSetKind(gRigid(gFromThree(hb.translate(hl.x + 0.10, hl.y - 0.16, hl.z)), S.idx.hand_l), K.handbag);
+  const hb = new THREE.BoxGeometry(0.2, 0.075, 0.27, 2, 1, 2); roundBox(hb, 0.03);
+  I.handbag = gSetKind(gRigid(gFromThree(hb.translate(hl.x + 0.2, hl.y + 0.01, hl.z)), S.idx.hand_l), K.handbag);
   I.prog = gSetKind(gRigid(gFromThree(new THREE.BoxGeometry(0.16, 0.007, 0.22).translate(hl.x + 0.1, hl.y + 0.012, hl.z + 0.02)), S.idx.hand_l), K.prog);
   I.phone = gSetKind(gRigid(gFromThree(new THREE.BoxGeometry(0.075, 0.008, 0.15).translate(hr.x - 0.085, hr.y - 0.022, hr.z + 0.02)), S.idx.hand_r), K.phone);
   const bx = new THREE.BoxGeometry(0.42, 0.30, 0.34); I.box = gSetKind(gRigid(gFromThree(bx.translate(0, sp3.y - 0.25, 0.32)), S.idx.spine_03), K.box);
@@ -1000,37 +1004,453 @@ function roundBox(geo, r) {                                    // soften a box's
 // weights pelvis → half the thighs at the hem. aSkirt = (the column's hip-ring point, t): the shader cuts any length.
 function skirtGeo(S, lod) {
   const lm = S.lm, g = S.body[0].g, rings = [16, 9, 5][lod], seg = [36, 18, 10][lod];
-  const yTop = lm.waist - 0.01, yBot = lm.ankle + 0.03;
+  const yTop = lm.waist + 0.012, yBot = lm.ankle + 0.03;
   const prof = y => {                                         // body half-width, front, back at height y (torso + legs, near the middle)
     let xm = 0.05, zf = 0.05, zb = -0.05;
     for (let i = 0; i < g.n; i++) { const vy = g.p[i * 3 + 1]; if (Math.abs(vy - y) > 0.025) continue; const z = g.zk[i * 2]; if (z !== ZONE.torso && z !== ZONE.leg) continue; const x = g.p[i * 3], vz = g.p[i * 3 + 2]; if (Math.abs(x) > 0.3) continue; xm = Math.max(xm, Math.abs(x) + 0.03); zf = Math.max(zf, vz + 0.05); zb = Math.min(zb, vz - 0.025); }
     return [xm, zf, zb];
   };
   const tHip = (yTop - (lm.crotch - 0.02)) / (yTop - yBot);
-  const hipP = prof(lm.crotch + 0.04), topP = prof(yTop);
+  // round three: each ring is the trunk's own slice hull (+ a little ease), so the skirt's top sits just inside a dress's bodice
+  // (no gap, no step) and no hip or thigh can poke through between the old ellipse's axes; below the hip ring an A-line flare
+  const Cl = S.cloth; Cl.skirtY = [yTop, yBot]; const hullR = (y, th) => { const fb = clamp((y - Cl.y0) / Cl.dy, 0, Cl.ny - 1.001), b0 = Math.floor(fb), u = fb - b0, fk = ((th / (Math.PI * 2)) % 1 + 1) % 1 * CL_K, k0 = Math.floor(fk) % CL_K, k1 = (k0 + 1) % CL_K, w = fk - Math.floor(fk);
+    return (Cl.R[b0 * CL_K + k0] * (1 - w) + Cl.R[b0 * CL_K + k1] * w) * (1 - u) + (Cl.R[(b0 + 1) * CL_K + k0] * (1 - w) + Cl.R[(b0 + 1) * CL_K + k1] * w) * u; };
+  const yHip = lerp(yTop, yBot, tHip), ringR = Cl.skirtR = (t, th) => { const y = lerp(yTop, yBot, t), c = Math.cos(th), fl = 0.16 * Math.abs(Math.sin(th)) + (c > 0 ? 0.14 : 0.1) * Math.abs(c);
+    let m = 0; for (let yy = yTop; yy >= Math.max(y, yHip) - 1e-6; yy -= 0.005) m = Math.max(m, hullR(yy, th));   // hangs from the widest above
+    return m + 0.006 + Math.max(0, t - tHip) * fl; };
   const P = [], N = [], U = [], SI = [], SW = [], SK = [], I = [];
   const ip = S.idx.pelvis, il = S.idx.thigh_l, ir = S.idx.thigh_r;
   for (let r = 0; r <= rings; r++) {
     const t = r / rings, y = lerp(yTop, yBot, t);
-    let [xm, zf, zb] = t <= tHip ? (() => { const a = prof(y); return [Math.max(a[0], lerp(topP[0], hipP[0], t / tHip)), Math.max(a[1], lerp(topP[1], hipP[1], t / tHip)), Math.min(a[2], lerp(topP[2], hipP[2], t / tHip))]; })()
-      : [hipP[0] + (t - tHip) * 0.16, hipP[1] + (t - tHip) * 0.14, hipP[2] - (t - tHip) * 0.10];
-    const cz = (zf + zb) / 2, rz = (zf - zb) / 2;
     for (let s = 0; s <= seg; s++) {
-      const th = s / seg * Math.PI * 2, x = Math.sin(th) * xm, z = cz + Math.cos(th) * rz;
+      const th = s / seg * Math.PI * 2, R = ringR(t, th), x = Math.sin(th) * R, z = Cl.cz + Math.cos(th) * R, xm = 0.2;
       // the hip ring point of this column (for the hem cut)
-      const hz = (hipP[1] + hipP[2]) / 2 + Math.cos(th) * (hipP[1] - hipP[2]) / 2, hx = Math.sin(th) * hipP[0], hy = lerp(yTop, yBot, tHip);
-      P.push(x, y, z); const nn = new THREE.Vector3(Math.sin(th) / xm, 0.05, Math.cos(th) / rz).normalize(); N.push(nn.x, nn.y, nn.z); U.push(s / seg, t);
+      const Rh = ringR(tHip, th), hx = Math.sin(th) * Rh, hz = Cl.cz + Math.cos(th) * Rh, hy = yHip;
+      P.push(x, y, z); const nn = new THREE.Vector3(Math.sin(th), 0.05, Math.cos(th)).normalize(); N.push(nn.x, nn.y, nn.z); U.push(s / seg, t);
       const u = smooth(tHip - 0.16, tHip + 0.03, t), side = clamp(0.5 + x / (2 * xm) * 2.4, 0, 1);
-      SI.push(ip, il, ir, 0); SW.push(1 - u, u * side, u * (1 - side), 0);
+      SI.push(ip, il, ir, 0); SW.push(1 - 0.55 * u, 0.55 * u * side, 0.55 * u * (1 - side), 0);
       SK.push(hx, hy, hz, t);
     }
   }
   for (let r = 0; r < rings; r++) for (let s = 0; s < seg; s++) { const a = r * (seg + 1) + s, b = a + seg + 1; I.push(a, b, a + 1, b, b + 1, a + 1); }
   const n = P.length / 3;
   const o = { n, p: Float32Array.from(P), nr: Float32Array.from(N), uv: Float32Array.from(U), si: Uint16Array.from(SI), sw: Float32Array.from(SW), zk: new Float32Array(n * 2), hv: new Float32Array(n * 3), th: new Float32Array(n * 3), sk: Float32Array.from(SK), zw: new Float32Array(n * 4), idx: Uint32Array.from(I) };
+  triNormals(o.p, o.idx, n, o.nr);                             // (true normals: the skirt's shading matches the bodice's at the join)
+  for (let r = 0; r <= rings; r++) { const a = r * (seg + 1), b = a + seg; for (let k = 0; k < 3; k++) { const m = (o.nr[a * 3 + k] + o.nr[b * 3 + k]) / 2; o.nr[a * 3 + k] = o.nr[b * 3 + k] = m; } }
   for (let i = 0; i < n; i++) { o.zk[i * 2] = ZONE.torso; o.zk[i * 2 + 1] = K.skirt; const k = 0.035 * clamp(o.sk[i * 4 + 3] * 2, 0, 1); o.hv[i * 3] = o.nr[i * 3] * k; o.hv[i * 3 + 2] = o.nr[i * 3 + 2] * k; }
   o.tHip = tHip;
   return o;
+}
+
+// --------------------------------------------------------------- TAILORED CLOTHES (the near level): garments cut from the body
+// Round three. A garment is the body's trunk, limbs and neck (welded), DRAPED in bind space — each trunk slice replaced by its
+// convex hull (cloth bridges the bust, the navel, the groin), the hull carried straight down from the bust (shirts, jackets and
+// dresses hang; a tucked shirt or a fitted dress tapers in), the sleeves and trouser legs made smooth tubes round their bones —
+// then CUT by geometry: every garment line (neckline, V, lapel, cuff, hem, armhole, waistband, trouser hem) is a smooth function
+// of the body's bind position and the mesh is split exactly along its zero line (edge loops on the line, no per-pixel cut), the
+// boundary loops smoothed, and a rim of real thickness added at every edge. Layers keep their order per vertex (a jacket outside
+// the shirt, an untucked shirt outside the trousers, a lapel outside the jacket). Built once per (body type, outfit) and cached.
+const CL_K = 96;                                               // angular samples round a trunk slice
+function hull2(pts) {                                          // 2-D convex hull (monotone chain), CCW
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (pts.length < 3) return pts;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  up.pop(); lo.pop(); return lo.concat(up);
+}
+function polarOf(h, cx, cz, out, o) {                          // the hull's radius along CL_K rays from (cx, cz); θ = 0 is +z (front), π/2 is +x
+  for (let k = 0; k < CL_K; k++) {
+    const th = k / CL_K * Math.PI * 2, dx = Math.sin(th), dz = Math.cos(th); let best = 0;
+    for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length], ex = b[0] - a[0], ez = b[1] - a[1], det = ex * dz - dx * ez; if (Math.abs(det) < 1e-12) continue;
+      const ax = a[0] - cx, az = a[1] - cz, t = (ex * az - ax * ez) / det, u = (dx * az - dz * ax) / det; if (u >= -1e-6 && u <= 1 + 1e-6 && t > best) best = t; }
+    out[o + k] = best;
+  }
+}
+function prepCloth(S) {
+  const g = S.body[0].g, lm = S.lm, C = S.cloth = { cz: lm.chestCz, y0: lm.ankle + 0.02, dy: 0.01 };   // (down to the ankles: a skirt clears the legs)
+  C.ny = Math.ceil((lm.shoulder + 0.08 - C.y0) / C.dy) + 1; C.R = new Float32Array(C.ny * CL_K);
+  // the trunk's slices (torso and legs; not the arms, head, hands, feet): their convex hulls, as radii round the chest's centre
+  const bins = Array.from({ length: C.ny }, () => []);
+  for (let i = 0; i < g.n; i++) { const wH = g.zw[i * 4], wA = g.zw[i * 4 + 1], wF = g.zw[i * 4 + 3]; if (wA > 0.5 || wH > 0.5 || wF > 0.5) continue;
+    const y = g.p[i * 3 + 1], b = Math.round((y - C.y0) / C.dy); for (let bb = b - 1; bb <= b + 1; bb++) if (bb >= 0 && bb < C.ny && Math.abs(y - (C.y0 + bb * C.dy)) <= C.dy * 0.9) bins[bb].push([g.p[i * 3], g.p[i * 3 + 2]]); }
+  for (let b = 0; b < C.ny; b++) if (bins[b].length >= 3) polarOf(hull2(bins[b]), 0, C.cz, C.R, b * CL_K);
+  { const R0 = C.R.slice(); for (let b = 1; b < C.ny - 1; b++) for (let k = 0; k < CL_K; k++) { const i = b * CL_K + k; C.R[i] = Math.max(R0[i], Math.min(R0[i - CL_K], R0[i + CL_K])); } }   // (a sparse slice's hull: no dip)
+  for (let b = 1; b < C.ny; b++) if (!C.R[b * CL_K]) C.R.copyWithin(b * CL_K, (b - 1) * CL_K, b * CL_K);
+  for (let b = C.ny - 2; b >= 0; b--) if (!C.R[b * CL_K]) C.R.copyWithin(b * CL_K, (b + 1) * CL_K, (b + 2) * CL_K);
+  // the limbs: per arm / leg, the largest radius round the bone's axis in slices along it
+  C.limb = {};
+  for (const [kind, j0, j1, zi] of [['arm', 'upperarm', 'hand', 1], ['leg', 'thigh', 'foot', 2]]) for (const s of ['l', 'r']) {
+    const a = S.jpos(S.idx[j0 + '_' + s]), b = S.jpos(S.idx[j1 + '_' + s]), ax = b.clone().sub(a), len = ax.length(); ax.normalize();
+    const nb = 46, R = new Float32Array(nb + 1), t0 = -0.15, t1 = 1.08, v = new THREE.Vector3(), O = new Float32Array((nb + 1) * 3), cnt = new Float32Array(nb + 1), pts = [];
+    for (let i = 0; i < g.n; i++) { if (g.zw[i * 4 + zi] < 0.5 || (s === 'l') !== (g.p[i * 3] > 0)) continue;
+      v.fromArray(g.p, i * 3).sub(a); const t = v.dot(ax) / len, k = Math.round((t - t0) / (t1 - t0) * nb);
+      if (t < (kind === 'arm' ? 0.1 : 0.16) || k < 0 || k > nb) continue;   // (not the shoulder's or the hip's flesh: the limb's own girth)
+      v.addScaledVector(ax, -t * len); O[k * 3] += v.x; O[k * 3 + 1] += v.y; O[k * 3 + 2] += v.z; cnt[k]++; pts.push(k, v.x, v.y, v.z); }
+    // each slice's centre (off the axis, perpendicular to it), smoothed along the limb; the radius about it
+    for (let k = 0; k <= nb; k++) if (cnt[k]) for (let c = 0; c < 3; c++) O[k * 3 + c] /= cnt[k];
+    for (let k = 1; k <= nb; k++) if (!cnt[k] && cnt[k - 1]) { O.copyWithin(k * 3, (k - 1) * 3, k * 3); cnt[k] = 1e-3; }
+    for (let k = nb - 1; k >= 0; k--) if (!cnt[k] && cnt[k + 1]) { O.copyWithin(k * 3, (k + 1) * 3, (k + 2) * 3); cnt[k] = 1e-3; }
+    for (let it = 0; it < 3; it++) { const o2 = O.slice(); for (let k = 0; k <= nb; k++) for (let c = 0; c < 3; c++) o2[k * 3 + c] = (O[clamp(k - 1, 0, nb) * 3 + c] + 2 * O[k * 3 + c] + O[clamp(k + 1, 0, nb) * 3 + c]) / 4; O.set(o2); }
+    const Rm = new Float32Array(nb + 1);                      // the girth used: between the slice's mean radius and its largest
+    for (let j = 0; j < pts.length; j += 4) { const k = pts[j], r = Math.hypot(pts[j + 1] - O[k * 3], pts[j + 2] - O[k * 3 + 1], pts[j + 3] - O[k * 3 + 2]); R[k] = Math.max(R[k], r); Rm[k] += r / Math.max(1, cnt[k]); }
+    for (let k = 0; k <= nb; k++) R[k] = R[k] ? 0.35 * R[k] + 0.65 * Rm[k] : 0;
+    for (let k = 1; k <= nb; k++) if (!R[k]) R[k] = R[k - 1]; for (let k = nb - 1; k >= 0; k--) if (!R[k]) R[k] = R[k + 1];
+    const Rs = R.slice(); for (let k = 0; k <= nb; k++) { let m = 0; for (let d = -1; d <= 1; d++) m = Math.max(m, R[clamp(k + d, 0, nb)]); Rs[k] = m; }   // (a little bridging along)
+    C.limb[kind + s] = { a, ax, len, R: Rs, O, nb, t0, t1 };
+  }
+  // the base: the body's trunk, limbs and neck, welded (no seams), with the body's skinning, zones and build offsets
+  const nk = lm.neck + 0.085, keep = v => { const z = g.zk[v * 2]; return z === ZONE.torso || z === ZONE.arm || z === ZONE.leg || (z === ZONE.head && g.p[v * 3 + 1] < nk) || (z === ZONE.foot && g.p[v * 3 + 1] > lm.ankle - 0.045); };
+  const sh = gSubset(g, (a, b, c) => keep(a) && keep(b) && keep(c)), { wid, nW } = weld(sh, 1e-5);
+  const B = C.base = { n: nW, p: new Float32Array(nW * 3), nr: new Float32Array(nW * 3), si: new Uint16Array(nW * 4), sw: new Float32Array(nW * 4), zw: new Float32Array(nW * 4), hv: new Float32Array(nW * 3), th: new Float32Array(nW * 3), zone: new Uint8Array(nW) };
+  const seen = new Uint8Array(nW);
+  for (let i = 0; i < sh.n; i++) { const w = wid[i]; if (seen[w]) continue; seen[w] = 1;
+    for (let k = 0; k < 3; k++) { B.p[w * 3 + k] = sh.p[i * 3 + k]; B.hv[w * 3 + k] = sh.hv[i * 3 + k]; B.th[w * 3 + k] = sh.th[i * 3 + k]; }
+    for (let k = 0; k < 4; k++) { B.si[w * 4 + k] = sh.si[i * 4 + k]; B.sw[w * 4 + k] = sh.sw[i * 4 + k]; B.zw[w * 4 + k] = sh.zw[i * 4 + k]; } B.zone[w] = sh.zk[i * 2]; }
+  const tris = []; for (let t = 0; t < sh.idx.length; t += 3) { const a = wid[sh.idx[t]], b = wid[sh.idx[t + 1]], c = wid[sh.idx[t + 2]]; if (a !== b && b !== c && a !== c) tris.push(a, b, c); }
+  B.tris = Uint32Array.from(tris); triNormals(B.p, B.tris, nW, B.nr);
+  B.adj = adjacency(B.tris, nW);
+}
+function triNormals(p, tris, n, out) {
+  out.fill(0);
+  for (let t = 0; t < tris.length; t += 3) { const a = tris[t] * 3, b = tris[t + 1] * 3, c = tris[t + 2] * 3;
+    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const o of [a, b, c]) { out[o] += nx; out[o + 1] += ny; out[o + 2] += nz; } }
+  for (let i = 0; i < n; i++) { const l = Math.hypot(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]) || 1; out[i * 3] /= l; out[i * 3 + 1] /= l; out[i * 3 + 2] /= l; }
+  return out;
+}
+function adjacency(tris, n) {
+  const sets = Array.from({ length: n }, () => new Set());
+  for (let t = 0; t < tris.length; t += 3) for (let e = 0; e < 3; e++) { const a = tris[t + e], b = tris[t + (e + 1) % 3]; sets[a].add(b); sets[b].add(a); }
+  const off = new Int32Array(n + 1); for (let i = 0; i < n; i++) off[i + 1] = off[i] + sets[i].size;
+  const adj = new Int32Array(off[n]); for (let i = 0; i < n; i++) { let k = off[i]; for (const j of sets[i]) adj[k++] = j; }
+  return { off, adj };
+}
+function smoothPos(p, adj, n, iters, mask) {                   // Taubin smoothing (no shrinking), weighted by mask (0..1)
+  const { off, adj: A } = adj, tmp = new Float32Array(p.length);
+  const step = lam => { for (let i = 0; i < n; i++) { const f = lam * (mask ? mask[i] : 1); let sx = 0, sy = 0, sz = 0; const c = off[i + 1] - off[i];
+      if (!c || !f) { tmp[i * 3] = p[i * 3]; tmp[i * 3 + 1] = p[i * 3 + 1]; tmp[i * 3 + 2] = p[i * 3 + 2]; continue; }
+      for (let k = off[i]; k < off[i + 1]; k++) { const j = A[k] * 3; sx += p[j]; sy += p[j + 1]; sz += p[j + 2]; }
+      tmp[i * 3] = p[i * 3] + (sx / c - p[i * 3]) * f; tmp[i * 3 + 1] = p[i * 3 + 1] + (sy / c - p[i * 3 + 1]) * f; tmp[i * 3 + 2] = p[i * 3 + 2] + (sz / c - p[i * 3 + 2]) * f; }
+    p.set(tmp); };
+  for (let it = 0; it < iters; it++) { step(0.55); step(-0.58); }
+}
+// the drape of one layer over the whole base (bind space): spec { off, trunk: { ease, easeF, taper, hangTop, hangBot }, arms: { ease }, legs: { ease, hemR, tight }, collar }
+function drapeLayer(S, spec) {
+  const C = S.cloth, B = C.base, lm = S.lm, n = B.n, P = B.p, N = B.nr, out = new Float32Array(n * 3), K2 = CL_K;
+  let H = null;
+  if (spec.trunk) {                                            // the hang: each slice's hull carried down from the bust, tapering
+    const T = spec.trunk; H = new Float32Array(C.R);
+    const bt = clamp(Math.round((T.hangTop - C.y0) / C.dy), 1, C.ny - 1), bb = T.hangBot !== undefined ? Math.round((T.hangBot - C.y0) / C.dy) : 0;
+    for (let b = bt - 1; b >= Math.max(0, bb); b--) for (let k = 0; k < K2; k++) H[b * K2 + k] = Math.max(C.R[b * K2 + k], H[(b + 1) * K2 + k] - T.taper * C.dy);
+    if (T.hang2) { const t2 = Math.round((T.hang2[0] - C.y0) / C.dy), b2 = Math.round((T.hang2[1] - C.y0) / C.dy);   // a second hang (from the waist: over the lower belly)
+      for (let b = Math.min(t2, C.ny - 1) - 1; b >= Math.max(0, b2); b--) for (let k = 0; k < K2; k++) H[b * K2 + k] = Math.max(H[b * K2 + k], H[(b + 1) * K2 + k] - T.hang2[2] * C.dy); }
+    const tmp = new Float32Array(H.length);                    // smoothed round and down (never inside the hull)
+    for (let it = 0; it < 8; it++) { for (let b = 0; b < C.ny; b++) for (let k = 0; k < K2; k++) { let s = 0; for (let d = -2; d <= 2; d++) s += H[b * K2 + (k + d + K2) % K2]; let sv = 0; for (let d = -2; d <= 2; d++) sv += H[clamp(b + d, 0, C.ny - 1) * K2 + k]; const v = (s / 5 + sv / 5) / 2; tmp[b * K2 + k] = Math.max(C.R[b * K2 + k], v); } H.set(tmp); }
+  }
+  const grid = (y, th) => { const fb = clamp((y - C.y0) / C.dy, 0, C.ny - 1.001), b0 = Math.floor(fb), u = fb - b0, fk = ((th / (Math.PI * 2)) % 1 + 1) % 1 * K2, k0 = Math.floor(fk) % K2, k1 = (k0 + 1) % K2, w = fk - Math.floor(fk);
+    const r0 = H[b0 * K2 + k0] * (1 - w) + H[b0 * K2 + k1] * w, r1 = H[(b0 + 1) * K2 + k0] * (1 - w) + H[(b0 + 1) * K2 + k1] * w; return r0 * (1 - u) + r1 * u; };
+  // the legs' hang: the largest radius carried down the leg, tapering to the hem
+  const legH = {};
+  if (spec.legs) for (const s of ['l', 'r']) { const Lb = C.limb['leg' + s], nb = Lb.nb, R = new Float32Array(nb + 1), dt = (Lb.t1 - Lb.t0) / nb;
+    const kTop = Math.round((0.17 - Lb.t0) / dt), kAnk = Math.round((1 - Lb.t0) / dt), top = Lb.R[kTop] + spec.legs.ease, hem = Math.min(top, spec.legs.hemR), taper = (top - hem) / Math.max(1, kAnk - kTop);
+    for (let k = 0; k <= nb; k++) R[k] = Lb.R[k] + spec.legs.ease;
+    if (!spec.legs.tight) for (let k = kTop + 1; k <= nb; k++) { const t = Lb.t0 + k * dt; R[k] = Math.max(R[k], lerp(top, hem, smooth(0.17, 0.55, t))); }   // fitted at the thigh, straight from the knee
+    legH[s] = R; }
+  const v = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], wH = B.zw[i * 4], wA = B.zw[i * 4 + 1], wL = B.zw[i * 4 + 2], wF = B.zw[i * 4 + 3];
+    let off = spec.off;
+    { const a = C.limb['arm' + (x > 0 ? 'l' : 'r')].a, d2 = (x - a.x) ** 2 + (y - a.y) ** 2 + (z - a.z) ** 2; off += 0.007 * Math.exp(-d2 / (0.09 * 0.09)); }   // (room round the shoulder joint)
+    if (spec.collar && wH > 0.2) off += spec.collar * smooth(lm.neck - 0.02, lm.neck + 0.025, y) * wH;
+    let dx = N[i * 3] * off, dy = N[i * 3 + 1] * off, dz = N[i * 3 + 2] * off;
+    const sc = spec.crotch ? smooth(lm.crotch - 0.065, lm.crotch - 0.025, y) : smooth(lm.crotch - 0.035, lm.crotch + 0.025, y);   // (trousers: bridged across the crotch's front)
+    if (H) { const wT = clamp(1 - wA - wH - wF - wL * (1 - sc), 0, 1);
+      if (wT > 0) { const rx = x, rz = z - C.cz, r = Math.hypot(rx, rz) || 1e-6, th = Math.atan2(rx, rz), c = Math.cos(th);
+        const R = grid(y, th) + spec.trunk.ease + spec.trunk.easeF * Math.max(0, c) + (spec.trunk.easeB || 0) * Math.max(0, -c), push = R - r - off;
+        const face = (1 - smooth(0.45, 0.85, -N[i * 3 + 1]) * smooth(lm.crotch + 0.06, lm.crotch - 0.01, y)) * smooth(-0.35, 0.15, (N[i * 3] * rx + N[i * 3 + 2] * rz) / r) * smooth(lm.crotch - 0.07, lm.crotch - 0.025, y);   // (not the crotch's underside)
+        if (push > 0) { dx += rx / r * push * wT * face; dz += rz / r * push * wT * face; } } }
+    for (const [kind, w, H2, ease] of [['arm', spec.arms ? wA : 0, null, spec.arms && spec.arms.ease], ['leg', spec.legs ? wL * (1 - sc) : 0, legH, 0]]) {
+      if (w <= 0) continue;
+      const Lb = C.limb[kind + (x > 0 ? 'l' : 'r')]; v.set(x, y, z).sub(Lb.a); const t = v.dot(Lb.ax) / Lb.len; q.copy(v).addScaledVector(Lb.ax, -t * Lb.len);
+      const fk = clamp((t - Lb.t0) / (Lb.t1 - Lb.t0) * Lb.nb, 0, Lb.nb - 0.001), k0 = Math.floor(fk), u = fk - k0;
+      q.x -= Lb.O[k0 * 3] * (1 - u) + Lb.O[k0 * 3 + 3] * u; q.y -= Lb.O[k0 * 3 + 1] * (1 - u) + Lb.O[k0 * 3 + 4] * u; q.z -= Lb.O[k0 * 3 + 2] * (1 - u) + Lb.O[k0 * 3 + 5] * u;
+      const r = q.length() || 1e-6;
+      const RR = H2 ? H2[x > 0 ? 'l' : 'r'] : Lb.R, Rt = RR[k0] * (1 - u) + RR[k0 + 1] * u + (ease || 0), push = (Rt - r - off) * (kind === 'arm' ? 0.65 : 0.92) * (kind === 'leg' ? smooth(0.0, 0.12, t) : smooth(0.05, 0.2, t));
+      if (push > 0) { dx += q.x / r * push * w; dy += q.y / r * push * w; dz += q.z / r * push * w; }
+    }
+    if (spec.hood) { const k = spec.hood * smooth(lm.neck - 0.13, lm.neck - 0.05, y) * smooth(lm.neck + 0.06, lm.neck + 0.0, y) * smooth(C.cz + 0.0, C.cz - 0.06, z); dx += N[i * 3] * k; dy += N[i * 3 + 1] * k; dz += N[i * 3 + 2] * k; }
+    out[i * 3] = x + dx; out[i * 3 + 1] = y + dy; out[i * 3 + 2] = z + dz;
+  }
+  smoothPos(out, B.adj, n, spec.smooth ?? 6);
+  unfold(S, out);
+  if (spec.crotch) {                                           // the groin: cloth falls across it (its creases filled), not into them
+    const mask = new Float32Array(n); for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; mask[i] = Math.exp(-((x / 0.12) ** 2) - ((y - lm.crotch - 0.0) / 0.11) ** 2) * smooth(C.cz - 0.06, C.cz + 0.0, z); }
+    const { off: O2, adj: A2 } = B.adj, tmp = new Float32Array(out.length);
+    for (let it = 0; it < 20; it++) { for (let i = 0; i < n; i++) { const f = 0.6 * mask[i]; let sx = 0, sy = 0, sz = 0; const c = O2[i + 1] - O2[i]; for (let k = O2[i]; k < O2[i + 1]; k++) { const j = A2[k] * 3; sx += out[j]; sy += out[j + 1]; sz += out[j + 2]; }
+      tmp[i * 3] = out[i * 3] + (sx / c - out[i * 3]) * f; tmp[i * 3 + 1] = out[i * 3 + 1] + (sy / c - out[i * 3 + 1]) * f; tmp[i * 3 + 2] = out[i * 3 + 2] + (sz / c - out[i * 3 + 2]) * f; } out.set(tmp); keepOut(S, out, (spec.minOff ?? spec.off * 0.8) + 0.004 * 0); }
+    // the fly: the cloth across the crotch's front kept forward, a shallow arc from one thigh's front to the other (no pocket)
+    const y0 = lm.crotch - 0.1, nb = 20, zf = new Float32Array(nb).fill(-9);
+    for (let i = 0; i < n; i++) { const y = P[i * 3 + 1], b = Math.round((y - y0) / 0.01), ax = Math.abs(out[i * 3]); if (b < 0 || b >= nb || P[i * 3 + 2] < C.cz - 0.03 || ax < 0.035 || ax > 0.12) continue; zf[b] = Math.max(zf[b], out[i * 3 + 2]); }
+    for (let b = 1; b < nb; b++) if (zf[b] < -8) zf[b] = zf[b - 1];
+    for (let i = 0; i < n; i++) { const y = P[i * 3 + 1], fb = (y - y0) / 0.01; if (fb < 7 || fb > nb - 1 || P[i * 3 + 2] < C.cz - 0.03 || N[i * 3 + 2] < 0.3) continue; const x = out[i * 3], b = Math.round(fb);
+      const w = Math.exp(-((x / 0.075) ** 2)) * smooth(7, 10, fb) * smooth(nb - 1, nb - 6, fb), tz = zf[b] - 0.01 - 2.2 * x * x; if (out[i * 3 + 2] < tz) out[i * 3 + 2] = lerp(out[i * 3 + 2], tz, w); }
+    unfold(S, out);
+  }
+  return keepOut(S, out, spec.minOff ?? spec.off * 0.8);
+}
+function unfold(S, out) {                                      // triangles the drape turned over (crossed folds): their region smoothed flat
+  const B = S.cloth.base, T = B.tris, n = B.n, P = B.p, bad = new Float32Array(n);
+  for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3;
+    const n0 = cross3(P, a, b, c), n1 = cross3(out, a, b, c); if (n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] <= 0.15 * Math.hypot(...n0) * Math.hypot(...n1)) { bad[T[t]] = bad[T[t + 1]] = bad[T[t + 2]] = 1; } }
+  const { off, adj } = B.adj; for (let d = 0; d < 1; d++) { const b2 = bad.slice(); for (let i = 0; i < n; i++) if (!bad[i]) for (let k = off[i]; k < off[i + 1]; k++) if (bad[adj[k]]) { b2[i] = 0.6 + 0 * d; break; } bad.set(b2); }
+  let any = 0; for (let i = 0; i < n; i++) any += bad[i]; if (!any) return;
+  const tmp = new Float32Array(out.length);
+  for (let it = 0; it < 25; it++) { for (let i = 0; i < n; i++) { const f = 0.6 * bad[i], c = off[i + 1] - off[i]; let sx = 0, sy = 0, sz = 0; for (let k = off[i]; k < off[i + 1]; k++) { const j = adj[k] * 3; sx += out[j]; sy += out[j + 1]; sz += out[j + 2]; }
+    tmp[i * 3] = out[i * 3] + (c ? sx / c - out[i * 3] : 0) * f; tmp[i * 3 + 1] = out[i * 3 + 1] + (c ? sy / c - out[i * 3 + 1] : 0) * f; tmp[i * 3 + 2] = out[i * 3 + 2] + (c ? sz / c - out[i * 3 + 2] : 0) * f; } out.set(tmp); }
+}
+function nearestBase(S) {                                     // → (x, y, z, fallback) the nearest base vertex (a 2 cm grid)
+  const C = S.cloth; if (C.near) return C.near;
+  const B = C.base, h = 0.02, grid = new Map(), key = (a, b, c) => (a * 73856093) ^ (b * 19349663) ^ (c * 83492791);
+  for (let i = 0; i < B.n; i++) { const k = key(Math.floor(B.p[i * 3] / h), Math.floor(B.p[i * 3 + 1] / h), Math.floor(B.p[i * 3 + 2] / h)); let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(i); }
+  return (C.near = (x, y, z, fb) => { const gx = Math.floor(x / h), gy = Math.floor(y / h), gz = Math.floor(z / h); let best = fb, bd = 1e9;
+    for (let r = 1; r <= 2 && bd > 1e8; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let c = -r; c <= r; c++) { const l = grid.get(key(gx + a, gy + b, gz + c)); if (!l) continue;
+      for (const i of l) { const d = (B.p[i * 3] - x) ** 2 + (B.p[i * 3 + 1] - y) ** 2 + (B.p[i * 3 + 2] - z) ** 2; if (d < bd) { bd = d; best = i; } } }
+    return best; });
+}
+function cross3(p, a, b, c) { const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2]; return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; }
+function keepOut(S, out, minOff, ref, gap = 0) {             // every vertex at least minOff (or ref + gap) out along the body's normal
+  const B = S.cloth.base, P = B.p, N = B.nr;
+  for (let i = 0; i < B.n; i++) { const o = i * 3; let m = minOff; if (ref) m = Math.max(m, (ref[o] - P[o]) * N[o] + (ref[o + 1] - P[o + 1]) * N[o + 1] + (ref[o + 2] - P[o + 2]) * N[o + 2] + gap);
+    const s = (out[o] - P[o]) * N[o] + (out[o + 1] - P[o + 1]) * N[o + 1] + (out[o + 2] - P[o + 2]) * N[o + 2]; if (s < m) { out[o] += N[o] * (m - s); out[o + 1] += N[o + 1] * (m - s); out[o + 2] += N[o + 2] * (m - s); } }
+  return out;
+}
+// one garment: the base draped (pos), kept where every cut function is ≤ 0 (functions of the body's bind position), exact edges,
+// smoothed boundary loops, a rim of thickness `rim` turned in at every edge. → G (kind 26, aSkirt.x = garment id, .y = rim)
+function cutGarment(S, pos, fns, gid, rim, rigid, opt = {}) {
+  const B = S.cloth.base, n0 = B.n, nf = fns.length;
+  // vertex arrays (grown by the cuts); rigid(i) → 0..1: that much of the vertex carried by the pelvis alone (cloth under a skirt's
+  // waistband moves with the skirt, not with the thighs)
+  // each cloth vertex skinned like the body where the drape put it (the nearest body vertex: a sleeve's cap moved over the shoulder
+  // follows the shoulder, not the arm it was smoothed off)
+  const si0 = Array.from(B.si), sw0 = Array.from(B.sw), near = nearestBase(S);
+  for (let i = 0; i < n0; i++) { const j = near(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], i); if (j !== i) for (let k = 0; k < 4; k++) { si0[i * 4 + k] = B.si[j * 4 + k]; sw0[i * 4 + k] = B.sw[j * 4 + k]; } }
+  if (rigid) { const pel = S.idx.pelvis; for (let i = 0; i < n0; i++) { const w = rigid(i); if (w <= 0) continue; let has = -1;
+    for (let k = 0; k < 4; k++) { sw0[i * 4 + k] *= 1 - w; if (si0[i * 4 + k] === pel) has = k; }
+    if (has < 0) { let m = 0; for (let k = 1; k < 4; k++) if (sw0[i * 4 + k] < sw0[i * 4 + m]) m = k; has = m; const lost = sw0[i * 4 + m]; si0[i * 4 + m] = pel; sw0[i * 4 + m] = 0; const s = 1 - lost; if (s > 1e-6) for (let k = 0; k < 4; k++) if (k !== m) sw0[i * 4 + k] /= s; for (let k = 0; k < 4; k++) if (k !== m) sw0[i * 4 + k] *= 1 - w; }
+    sw0[i * 4 + has] += w; } }
+  let V = { p: Array.from(pos), b: Array.from(B.p), si: si0, sw: sw0, zw: Array.from(B.zw), hv: Array.from(B.hv), th: Array.from(B.th), zone: Array.from(B.zone), f: [] };
+  for (let i = 0; i < n0; i++) for (let k = 0; k < nf; k++) V.f.push(fns[k](B.p[i * 3], B.p[i * 3 + 1], B.p[i * 3 + 2], i));
+  let nV = n0, T = Array.from(B.tris);
+  const lerpV = (a, b, t) => {                                 // a new vertex on edge a–b at t
+    for (const [arr, d] of [[V.p, 3], [V.b, 3], [V.zw, 4], [V.hv, 3], [V.th, 3]]) for (let k = 0; k < d; k++) arr.push(arr[a * d + k] * (1 - t) + arr[b * d + k] * t);
+    for (let k = 0; k < nf; k++) V.f.push(V.f[a * nf + k] * (1 - t) + V.f[b * nf + k] * t);
+    const m = new Map(); for (const [v, w] of [[a, 1 - t], [b, t]]) for (let k = 0; k < 4; k++) { const j = V.si[v * 4 + k], ww = V.sw[v * 4 + k] * w; if (ww > 0) m.set(j, (m.get(j) || 0) + ww); }
+    const top = [...m.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4), s = top.reduce((u, e) => u + e[1], 0) || 1;
+    for (let k = 0; k < 4; k++) { V.si.push(top[k] ? top[k][0] : 0); V.sw.push(top[k] ? top[k][1] / s : 0); }
+    V.zone.push(t < 0.5 ? V.zone[a] : V.zone[b]); return nV++;
+  };
+  for (let k = 0; k < nf; k++) {
+    const val = i => { const f = V.f[i * nf + k]; return Math.abs(f) < 1e-7 ? 1e-7 : f; }, cache = new Map(), NT = [];
+    const ev = (a, b) => { const key = a < b ? a * 1e7 + b : b * 1e7 + a; let r = cache.get(key); if (r === undefined) { const fa = val(a), fb = val(b); r = lerpV(a, b, fa / (fa - fb)); cache.set(key, r); } return r; };
+    for (let t = 0; t < T.length; t += 3) {
+      const tri = [T[t], T[t + 1], T[t + 2]], ins = tri.map(i => val(i) <= 0), c = ins.filter(Boolean).length;
+      if (c === 0) continue; if (c === 3) { NT.push(...tri); continue; }
+      for (let r = 0; r < 3; r++) {                            // rotate so the odd one is first
+        const a = tri[r], b = tri[(r + 1) % 3], cc = tri[(r + 2) % 3], ia = ins[r], ib = ins[(r + 1) % 3], ic = ins[(r + 2) % 3];
+        if (c === 1 && ia) { NT.push(a, ev(a, b), ev(a, cc)); break; }
+        if (c === 2 && !ia) { const ab = ev(a, b), ca = ev(cc, a); NT.push(ab, b, cc, ab, cc, ca); break; }
+      }
+    }
+    T = NT;
+  }
+  // compact
+  const used = new Int32Array(nV).fill(-1); let m = 0; for (const i of T) if (used[i] < 0) used[i] = m++;
+  const g = { n: m, p: new Float32Array(m * 3), nr: new Float32Array(m * 3), uv: new Float32Array(m * 2), si: new Uint16Array(m * 4), sw: new Float32Array(m * 4), zk: new Float32Array(m * 2), hv: new Float32Array(m * 3), th: new Float32Array(m * 3), sk: new Float32Array(m * 4), zw: new Float32Array(m * 4), idx: Uint32Array.from(T, i => used[i]) };
+  for (let i = 0; i < nV; i++) { const j = used[i]; if (j < 0) continue;
+    for (let k = 0; k < 3; k++) { g.p[j * 3 + k] = V.p[i * 3 + k]; g.hv[j * 3 + k] = V.hv[i * 3 + k]; g.th[j * 3 + k] = V.th[i * 3 + k]; }
+    for (let k = 0; k < 4; k++) { g.si[j * 4 + k] = V.si[i * 4 + k]; g.sw[j * 4 + k] = V.sw[i * 4 + k]; g.zw[j * 4 + k] = V.zw[i * 4 + k]; }
+    g.zk[j * 2] = V.zone[i]; g.zk[j * 2 + 1] = K.shell; g.sk[j * 4] = gid;
+    g.uv[j * 2] = (V.b[i * 3] + 0.6 * V.b[i * 3 + 2]) * 4; g.uv[j * 2 + 1] = V.b[i * 3 + 1] * 4; }   // (a tangent frame for the weave)
+  if (!m) return g;
+  // the boundary: edges used by one triangle; its loops smoothed along themselves (the cut is exact; the drape can wiggle it)
+  const ec = new Map(); for (let t = 0; t < g.idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = g.idx[t + e], b = g.idx[t + (e + 1) % 3], key = a < b ? a * 1e7 + b : b * 1e7 + a; const r = ec.get(key); if (r) r.c++; else ec.set(key, { a, b, c: 1, t }); }
+  const bnd = [...ec.values()].filter(e => e.c === 1), nb = new Map();
+  for (const e of bnd) { for (const [x, y] of [[e.a, e.b], [e.b, e.a]]) { if (!nb.has(x)) nb.set(x, []); nb.get(x).push(y); } }
+  for (let it = 0; it < 4; it++) { const np = new Map(); for (const [i, ns] of nb) { if (ns.length !== 2) continue; const o = [0, 1, 2].map(k => (g.p[ns[0] * 3 + k] + g.p[ns[1] * 3 + k]) / 2); np.set(i, o); }
+    for (const [i, o] of np) for (let k = 0; k < 3; k++) g.p[i * 3 + k] = g.p[i * 3 + k] * 0.5 + o[k] * 0.5; }
+  triNormals(g.p, g.idx, g.n, g.nr);
+  if (opt.loopBelow !== undefined) {                             // the hem loop a skirt is sewn on: collected, and given no rim
+    const yl = opt.loopBelow, inLoop = e => g.p[e.a * 3 + 1] < yl && g.p[e.b * 3 + 1] < yl, set = new Set();
+    const nbr = new Map(); for (const e of bnd) if (inLoop(e)) { set.add(e.a); set.add(e.b); for (const [x, y] of [[e.a, e.b], [e.b, e.a]]) { if (!nbr.has(x)) nbr.set(x, []); nbr.get(x).push(y); } }
+    // walk the loop in its own order (sorting by angle can cross where the hem doubles back)
+    let start = null; for (const v of set) { if (start === null || g.p[v * 3 + 2] > g.p[start * 3 + 2]) start = v; }
+    const walk = []; if (start !== null) { let prev = -1, cur = start; for (let k = 0; k < set.size + 2; k++) { walk.push(cur); const ns = (nbr.get(cur) || []).filter(x => x !== prev); if (!ns.length) break; const nx = ns[0]; if (nx === start) break; prev = cur; cur = nx; } }
+    opt.loop = walk.length > set.size * 0.9 ? walk : [...set]; opt.walked = walk.length > set.size * 0.9; opt.g = g; for (let i = bnd.length - 1; i >= 0; i--) if (inLoop(bnd[i])) bnd.splice(i, 1);
+  }
+  if (!rim) return g;
+  // the rim: each boundary vertex doubled — on the edge (normal pointing out of the cloth) and `rim` inside it — and quads between
+  const out = new Map(), vv = new THREE.Vector3(), nn = new THREE.Vector3(), ee = new THREE.Vector3();
+  for (const e of bnd) {                                       // the outward direction in the cloth's plane at each boundary vertex
+    const t = e.t, third = [g.idx[t], g.idx[t + 1], g.idx[t + 2]].find(i => i !== e.a && i !== e.b);
+    ee.fromArray(g.p, e.b * 3).sub(vv.fromArray(g.p, e.a * 3)); nn.fromArray(g.nr, e.a * 3); const d = ee.clone().cross(nn).normalize(); vv.fromArray(g.p, third * 3).sub(new THREE.Vector3().fromArray(g.p, e.a * 3)); if (d.dot(vv) > 0) d.negate();
+    for (const i of [e.a, e.b]) { const o = out.get(i) || new THREE.Vector3(); out.set(i, o.add(d)); }
+  }
+  const map = new Map(), P2 = [], N2 = [], src = [];
+  for (const [i, d] of out) { d.normalize(); const k = P2.length / 3; map.set(i, k);
+    const px = g.p[i * 3], py = g.p[i * 3 + 1], pz = g.p[i * 3 + 2], nx = g.nr[i * 3], ny = g.nr[i * 3 + 1], nz = g.nr[i * 3 + 2];
+    P2.push(px + d.x * 0.0008, py + d.y * 0.0008, pz + d.z * 0.0008, px - nx * rim + d.x * 0.0005, py - ny * rim + d.y * 0.0005, pz - nz * rim + d.z * 0.0005);
+    N2.push(d.x, d.y, d.z, d.x, d.y, d.z); src.push(i, i); }
+  const R = []; for (const e of bnd) { const a = map.get(e.a) + g.n, b = map.get(e.b) + g.n; R.push(a, b, b + 1, a, b + 1, a + 1); }
+  const add = P2.length / 3, o = gMerge([g, { n: add, p: Float32Array.from(P2), nr: Float32Array.from(N2), uv: new Float32Array(add * 2), si: new Uint16Array(add * 4), sw: new Float32Array(add * 4), zk: new Float32Array(add * 2), hv: new Float32Array(add * 3), th: new Float32Array(add * 3), sk: new Float32Array(add * 4), zw: new Float32Array(add * 4), idx: new Uint32Array(0) }]);
+  for (let j = 0; j < add; j++) { const i = src[j], k = g.n + j;
+    for (let c = 0; c < 4; c++) { o.si[k * 4 + c] = g.si[i * 4 + c]; o.sw[k * 4 + c] = g.sw[i * 4 + c]; o.zw[k * 4 + c] = g.zw[i * 4 + c]; } for (let c = 0; c < 3; c++) { o.hv[k * 3 + c] = g.hv[i * 3 + c]; o.th[k * 3 + c] = g.th[i * 3 + c]; }
+    o.zk[k * 2] = g.zk[i * 2]; o.zk[k * 2 + 1] = K.shell; o.sk[k * 4] = gid; o.sk[k * 4 + 1] = 1; }
+  const idx = new Uint32Array(o.idx.length + R.length); idx.set(o.idx); idx.set(R, o.idx.length); o.idx = idx;
+  return o;
+}
+// a skirt sewn on a hem loop (a dress's bodice, a skirt's yoke): rings hanging from the loop's own vertices (no seam can open: the top
+// ring IS the loop, carried by the pelvis like it), an A-line flare, the hem at hemY, weights easing from the pelvis to the thighs
+function skirtFromLoop(S, src, loop, hemY, flare, gid, walked) {
+  const lm = S.lm, cz = S.cloth.cz, ip = S.idx.pelvis, il = S.idx.thigh_l, ir = S.idx.thigh_r;
+  let cols = loop.map(i => ({ i, th: Math.atan2(src.p[i * 3], src.p[i * 3 + 2] - cz) }));
+  if (!walked) cols.sort((a, b) => a.th - b.th);
+  else { let s2 = 0; for (let j = 0; j < cols.length; j++) { let d = cols[(j + 1) % cols.length].th - cols[j].th; d = Math.atan2(Math.sin(d), Math.cos(d)); s2 += d; } if (s2 < 0) cols.reverse();
+    // the rings below hang at angles spaced by the loop's own length (always increasing: no column crosses its neighbour)
+    const L = [0]; for (let j = 1; j <= cols.length; j++) { const a = cols[j - 1].i, b = cols[j % cols.length].i; L.push(L[j - 1] + Math.hypot(src.p[a * 3] - src.p[b * 3], src.p[a * 3 + 2] - src.p[b * 3 + 2])); }
+    cols.forEach((c, j) => { c.th = cols[0].th + 2 * Math.PI * L[j] / L[cols.length]; }); }
+  const M = cols.length;
+  if (M < 8) return null;
+  const y0 = cols.reduce((s, c) => s + src.p[c.i * 3 + 1], 0) / M, rings = 16, n = M * (rings + 1);
+  const g = { n, p: new Float32Array(n * 3), nr: new Float32Array(n * 3), uv: new Float32Array(n * 2), si: new Uint16Array(n * 4), sw: new Float32Array(n * 4), zk: new Float32Array(n * 2), hv: new Float32Array(n * 3), th: new Float32Array(n * 3), sk: new Float32Array(n * 4), zw: new Float32Array(n * 4), idx: null };
+  const C = S.cloth, hullAt = (y, th) => { const fb = clamp((y - C.y0) / C.dy, 0, C.ny - 1.001), b0 = Math.floor(fb), u = fb - b0, fk = ((th / (Math.PI * 2)) % 1 + 1) % 1 * CL_K, k0 = Math.floor(fk) % CL_K; return C.R[b0 * CL_K + k0] * (1 - u) + C.R[(b0 + 1) * CL_K + k0] * u; };
+  for (let r = 0; r <= rings; r++) for (let j = 0; j < M; j++) {
+    const c = cols[j], k = r * M + j, sx = src.p[c.i * 3], sy = src.p[c.i * 3 + 1], sz = src.p[c.i * 3 + 2], f = r / rings;
+    if (r === 0) {                                                // the loop itself (exactly the bodice's vertex: position, skin, build offsets)
+      for (let a = 0; a < 3; a++) { g.p[k * 3 + a] = src.p[c.i * 3 + a]; g.hv[k * 3 + a] = src.hv[c.i * 3 + a]; g.th[k * 3 + a] = src.th[c.i * 3 + a]; }
+      for (let a = 0; a < 4; a++) { g.si[k * 4 + a] = src.si[c.i * 4 + a]; g.sw[k * 4 + a] = src.sw[c.i * 4 + a]; }
+    } else {
+      const y = lerp(sy, hemY, f), drop = sy - y, s = Math.sin(c.th), co = Math.cos(c.th), r0 = Math.hypot(sx, sz - cz);
+      const fl = flare * (0.19 * Math.abs(s) + (co > 0 ? 0.15 : 0.11) * Math.abs(co));
+      const Rt = Math.max(r0 + fl * drop * smooth(0, 0.4, drop), (y > C.y0 ? hullAt(y, c.th) + 0.006 + 0.036 * smooth(lm.crotch, lm.crotch - 0.25, y) : 0)), R = lerp(r0, Rt, smooth(0, 0.07, drop));   // (eased in from the loop: no ledge)
+      g.p[k * 3] = s * R; g.p[k * 3 + 1] = y; g.p[k * 3 + 2] = cz + co * R;
+      const u = (flare < 0.6 ? 0.8 : 0.4) * smooth(0.05, 0.5, drop), side = clamp(0.5 + s * R / 0.4 * 2.4, 0, 1);
+      g.si[k * 4] = ip; g.si[k * 4 + 1] = il; g.si[k * 4 + 2] = ir; g.sw[k * 4] = 1 - u; g.sw[k * 4 + 1] = u * side; g.sw[k * 4 + 2] = u * (1 - side);
+      const hk = 0.035 * smooth(0, 0.3, drop); g.hv[k * 3] = s * hk; g.hv[k * 3 + 2] = co * hk;   // (heavier people: a fuller skirt)
+      g.sk[k * 4 + 2] = (drop / 0.8) ** 2;                         // the sway's share
+    }
+    g.zk[k * 2] = ZONE.torso; g.zk[k * 2 + 1] = K.shell; g.sk[k * 4] = gid; g.uv[k * 2] = c.th; g.uv[k * 2 + 1] = g.p[k * 3 + 1] * 4;
+  }
+  for (let r = 1; r <= rings; r++) for (let it = 0; it < 10; it++) {   // each ring smoothed round (no pleats from an uneven loop)
+    const rr = new Float32Array(M); for (let j = 0; j < M; j++) { const k = r * M + j; rr[j] = Math.hypot(g.p[k * 3], g.p[k * 3 + 2] - cz); }
+    for (let j = 0; j < M; j++) { const k = r * M + j, a = rr[(j + M - 1) % M], b = rr[(j + 1) % M], nr = Math.max(rr[j] * 0.985, (a + 2 * rr[j] + b) / 4), th = cols[j].th; g.p[k * 3] = Math.sin(th) * nr; g.p[k * 3 + 2] = cz + Math.cos(th) * nr; } }
+  const I = []; for (let r = 0; r < rings; r++) for (let j = 0; j < M; j++) { const a = r * M + j, b = r * M + (j + 1) % M, c2 = a + M, d = b + M; I.push(a, c2, b, b, c2, d); }
+  g.idx = Uint32Array.from(I); triNormals(g.p, g.idx, n, g.nr);
+  if (g.nr[M * 3 + 2] * Math.cos(cols[0].th) + g.nr[M * 3] * Math.sin(cols[0].th) < 0) { for (let t = 0; t < I.length; t += 3) { const x = g.idx[t + 1]; g.idx[t + 1] = g.idx[t + 2]; g.idx[t + 2] = x; } triNormals(g.p, g.idx, n, g.nr); }
+  for (let j = 0; j < M; j++) { const sn = src.nr, i = cols[j].i; let x = g.nr[j * 3] + sn[i * 3], y = Math.max(0, g.nr[j * 3 + 1] + sn[i * 3 + 1]), z = g.nr[j * 3 + 2] + sn[i * 3 + 2]; const l = Math.hypot(x, y, z) || 1; g.nr[j * 3] = x / l; g.nr[j * 3 + 1] = y / l; g.nr[j * 3 + 2] = z / l; }   // (the join: between the two, never facing down)
+  // the hem's rim (a turned-in edge)
+  const hb = rings * M, rim = 0.003, P2 = [], ext = { n: M, p: new Float32Array(M * 3), nr: new Float32Array(M * 3), uv: new Float32Array(M * 2), si: new Uint16Array(M * 4), sw: new Float32Array(M * 4), zk: new Float32Array(M * 2), hv: new Float32Array(M * 3), th: new Float32Array(M * 3), sk: new Float32Array(M * 4), zw: new Float32Array(M * 4), idx: new Uint32Array(0) };
+  for (let j = 0; j < M; j++) { const k = hb + j; for (let a = 0; a < 3; a++) { ext.p[j * 3 + a] = g.p[k * 3 + a] - g.nr[k * 3 + a] * rim; ext.hv[j * 3 + a] = g.hv[k * 3 + a]; } ext.p[j * 3 + 1] += 0.004; ext.nr[j * 3 + 1] = -1;
+    for (let a = 0; a < 4; a++) { ext.si[j * 4 + a] = g.si[k * 4 + a]; ext.sw[j * 4 + a] = g.sw[k * 4 + a]; ext.sk[j * 4 + a] = g.sk[k * 4 + a]; } ext.sk[j * 4 + 1] = 1; ext.zk[j * 2] = ZONE.torso; ext.zk[j * 2 + 1] = K.shell; }
+  const o = gMerge([g, ext]), R2 = []; for (let j = 0; j < M; j++) { const a = hb + j, b = hb + (j + 1) % M, a2 = n + j, b2 = n + (j + 1) % M; R2.push(a, b, b2, a, b2, a2); }
+  const idx = new Uint32Array(o.idx.length + R2.length); idx.set(o.idx); idx.set(R2, o.idx.length); o.idx = idx;
+  return o;
+}
+// the garments a look wears, as one geometry (cached by body type and the quantised outfit)
+const CLOTH_CACHE = new Map();
+function clothKey(S, lk) {
+  const q = (v, s) => Math.round(v / s);
+  return [S.key, lk.top, lk.neck, q(lk.sleeve, 0.02), q(lk.topHem, 0.05), lk.bot, q(lk.legCut, 0.02), lk.cloth & (C.collar | C.untucked | C.lapel), lk.bot === BOT.skirt ? 1 : 0, q(lk.skirtHem, 0.02), lk.context === 'office' ? 'o' : ''].join('/');
+}
+function clothGeometry(L, S, lk) {
+  const key = clothKey(S, lk); let geo = CLOTH_CACHE.get(key); if (geo !== undefined) return geo;
+  const t0 = performance.now(), lm = S.lm, cz = S.cloth.cz, neckZ = S.jpos(S.idx.neck_01).z, kid = S.kid;
+  const top = lk.top, bot = lk.bot, cl = lk.cloth, parts = [];
+  const hasTop = top !== TOP.none, hasBot = bot === BOT.trousers || bot === BOT.jeans || bot === BOT.shorts || bot === BOT.leggings;
+  const jacket = top === TOP.blazer, vest = top === TOP.vest, hoodie = top === TOP.hoodie, dress = top === TOP.dress || top === TOP.gown;
+  // what the inner top is: under a jacket or vest it is a shirt with a collar, tucked
+  const innerCollar = (cl & C.collar) || jacket || vest, tucked = !dress && (bot === BOT.skirt || lk.topHem > 0.55 || jacket || vest || ((cl & C.collar) && !(cl & C.untucked) && top !== TOP.polo));
+  const hemY = dress ? lm.crotch + 0.12 : tucked ? lm.waist - 0.035 : lerp(lm.waist - 0.01, lm.crotch + 0.12, clamp(1 - lk.topHem, 0, 1));   // (dresses and tops worn with a skirt: under its waistband)
+  const skirtHemY = lerp(lm.waist + 0.012, lm.ankle + 0.03, clamp(lk.skirtHem, 0.32, 0.99)), flare = top === TOP.gown ? 1.15 : lk.context === 'office' ? 0.45 : 1;
+  // the garment lines (bind space). Helpers: the arm's distance along its axis from the shoulder joint, the leg's fraction
+  const armD = (x, y, z) => { const Lb = S.cloth.limb['arm' + (x > 0 ? 'l' : 'r')]; return (x - Lb.a.x) * Lb.ax.x + (y - Lb.a.y) * Lb.ax.y + (z - Lb.a.z) * Lb.ax.z; };
+  const armLen = S.cloth.limb.arml.len, legT = y => (lm.crotch - y) / (lm.crotch - lm.ankle);
+  const front = (x, z) => { const a = Math.atan2(x, z - neckZ); return Math.pow((1 + Math.cos(a)) / 2, 1.5); };
+  const fz = z => smooth(neckZ - 0.01, neckZ + 0.03, z);     // 1 in front of the neck
+  const nl = lm.neck, ch = lm.chest;
+  const away = (x, z) => 2 * Math.max(0, Math.hypot(x, (z - neckZ) * 0.8) - (kid ? 0.07 : 0.088));   // (a neckline is round the neck: never across a shoulder's top)
+  const necklines = {
+    [NECK.crew]: (x, y, z) => y - (nl + 0.014 - 0.03 * front(x, z)),
+    [NECK.turtle]: (x, y, z) => y - (nl + 0.065 - 0.01 * front(x, z)),
+    [NECK.v]: (x, y, z) => y - Math.min(nl + 0.014 - 0.03 * front(x, z), lerp(9, nl - 0.012 - 0.075 * (1 - Math.abs(x) / 0.075), fz(z))),
+    [NECK.deepv]: (x, y, z) => y - Math.min(nl + 0.014 - 0.03 * front(x, z), lerp(9, nl - 0.012 - 0.15 * (1 - Math.abs(x) / 0.095), fz(z))),
+    [NECK.collar]: (x, y, z) => y - Math.min(nl + 0.04 - 0.016 * front(x, z), lerp(9, nl + 0.005 - 0.06 * (1 - Math.abs(x) / 0.04), fz(z))),
+    [NECK.scoop]: (x, y, z) => y - Math.min(nl + 0.014 - 0.03 * front(x, z), lerp(ch + 0.15, ch + 0.065 - 0.06 * Math.max(0, 1 - (x / 0.125) ** 2), fz(z))),
+  };
+  const smin = (a, b, k) => { const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1); return lerp(b, a, h) - k * h * (1 - h); };   // a smooth union of two cuts
+  const pit = lm.shoulder - (kid ? 0.07 : 0.095);              // the armpit's height: below it the trunk's side is never cut away
+  const sleeveCut = (sl, d0) => sl > 0.05 ? (x, y, z) => (Math.abs(x) < lm.shX * 0.55 ? -1 : armD(x, y, z) - sl * armLen) : (x, y, z) => (Math.abs(x) < lm.shX * 0.45 ? -1 : smin(armD(x, y, z) - d0, y - pit, 0.025));
+  const ord = {};                                              // the layers' drapes (full base), in order, each kept outside the one under it
+  const ease = kid ? 0.7 : 1, B = S.cloth.base;
+  if (hasBot) {
+    const tight = bot === BOT.leggings;
+    ord.bot = drapeLayer(S, { crotch: !tight, off: tight ? 0.0025 : 0.004, trunk: { ease: (tight ? 0.002 : 0.006) * ease, easeF: tight ? 0 : 0.004, taper: tight ? 0 : 0.45, hangTop: lm.waist + 0.01, hangBot: tight ? lm.waist + 0.01 : lm.crotch - 0.06 },   // (hung from the belly and seat: no shape of the groin)
+      legs: { ease: tight ? 0.002 : (bot === BOT.jeans ? 0.008 : 0.014) * ease, hemR: tight ? 0 : lm.hemR * (bot === BOT.jeans ? 0.92 : bot === BOT.shorts ? 1.25 : 1.0), tight }, smooth: tight ? 3 : 6 });
+  }
+  if (hasTop) {
+    const knit = top === TOP.sweater || top === TOP.hoodie, taper = dress ? 0.55 : tucked ? 0.3 : knit ? 0.12 : top === TOP.blouse || top === TOP.tank ? 0.18 : 0.08;
+    ord.top = drapeLayer(S, { off: 0.0035, collar: innerCollar && lk.neck === NECK.collar ? 0.007 : lk.neck === NECK.turtle ? 0.005 : 0, trunk: { ease: (dress ? 0.004 : 0.008) * ease, easeF: (dress ? 0.004 : 0.01) * ease, easeB: 0.006 * ease, taper, hangTop: ch + (S.sex === 'f' ? 0.0 : 0.04), hang2: dress ? [lm.waist, lm.crotch - 0.04, 0.4] : null },
+      arms: { ease: (knit ? 0.01 : 0.005) * ease }, smooth: dress ? 14 : 8 });
+    if (ord.bot) { if (tucked) keepOut(S, ord.bot, 0, ord.top, 0.003); else keepOut(S, ord.top, 0, ord.bot, 0.004); }
+
+  }
+  if (bot === BOT.skirt && !dress) {                            // a skirt's yoke (waist to hip), over the top tucked into it
+    ord.yoke = drapeLayer(S, { off: 0.004, trunk: { ease: 0.006 * ease, easeF: 0.004, taper: 0, hangTop: lm.waist + 0.03, hangBot: lm.waist + 0.03 }, smooth: 8 });
+    if (ord.top) keepOut(S, ord.yoke, 0, ord.top, 0.003);
+  }
+  if (jacket || vest) {
+    ord.out = drapeLayer(S, { off: 0.009, trunk: { ease: 0.014, easeF: 0.012, easeB: 0.008, taper: 0.1, hangTop: ch + 0.03 }, arms: jacket ? { ease: 0.012 } : null, collar: 0.006, smooth: 8 });
+    keepOut(S, ord.out, 0.008, ord.top, 0.006); if (ord.bot) keepOut(S, ord.out, 0.008, ord.bot, 0.007);
+    if (jacket) { ord.lap = new Float32Array(ord.out); keepOut(S, ord.lap, 0, ord.out, 0.0035); }
+  }
+  if (hoodie) { ord.hood = drapeLayer(S, { off: 0.008, hood: 0.03, trunk: { ease: 0.012, easeF: 0.01, taper: 0.12, hangTop: ch + 0.03 }, arms: { ease: 0.014 }, smooth: 8 }); keepOut(S, ord.hood, 0, ord.top, 0.006); }
+  // the cuts
+  if (hasBot) {
+    const full = lk.legCut > 0.95, cutT = full ? 1.035 : lk.legCut;
+    parts.push(cutGarment(S, ord.bot, [(x, y, z) => y - (lm.waist + 0.014), (x, y, z) => legT(y) - cutT - (full ? 0.02 * smooth(0.0, -0.04, z - S.cloth.limb.legl.a.z) : 0)], 2, 0.003));
+  }
+  if (hasTop) {
+    const fns = [];
+    if (top === TOP.gown) fns.push((x, y, z) => y - lerp(ch + 0.02, ch + 0.05 + 0.012 * Math.min(1, Math.abs(x) / 0.07), smooth(cz - 0.02, cz + 0.04, z)));
+    else if (top === TOP.tank) fns.push((x, y, z) => y - lerp(lerp(ch, nl, 0.8), lerp(ch, nl, 0.55) - 0.035 * Math.max(0, 1 - (x / 0.09) ** 2), fz(z)));
+    else { const nf = necklines[innerCollar ? NECK.collar : lk.neck] || necklines[NECK.crew]; fns.push((x, y, z) => nf(x, y, z) - away(x, z)); }
+    const sleeveless = top === TOP.tank || top === TOP.gown || lk.sleeve < 0.05;
+    fns.push(sleeveCut(jacket ? 0.985 : lk.sleeve, top === TOP.tank ? -0.05 : top === TOP.gown ? -0.008 : -0.03));
+    fns.push((x, y, z) => hemY - y - (tucked || dress ? 0 : 0.012 * Math.abs(Math.cos(Math.atan2(x, z - cz)))));
+    const rigid = dress ? i => smooth(lm.waist + 0.02, lm.waist - 0.04, B.p[i * 3 + 1]) : null, opt = dress ? { loopBelow: hemY + 0.025 } : {};
+    const topG = cutGarment(S, ord.top, fns, hoodie ? 4 : 1, 0.0028, rigid, opt); parts.push(topG);
+    if (tucked && (hasBot || bot === BOT.skirt)) for (let i = 0; i < topG.n; i++) topG.sk[i * 4 + 3] = 1;          // (tucked in: under the trousers or the skirt)
+    if (dress && opt.loop) parts.push(skirtFromLoop(S, opt.g, opt.loop, skirtHemY, flare, 1, opt.walked));
+  }
+  if (jacket || vest) {
+    const open = jacket ? ch - 0.07 : ch + 0.0, hw = y => 0.012 + (jacket ? 0.105 : 0.09) * clamp((y - open) / (nl - open), 0, 1);
+    const dV = (x, y, z) => Math.max(Math.abs(x) - hw(y), open - y, cz - 0.02 - z);       // < 0 inside the opening
+    const fns = [(x, y, z) => y - (nl + 0.022 - 0.01 * front(x, z)) - away(x, z), (x, y, z) => -dV(x, y, z), sleeveCut(jacket ? 0.955 : 0, -0.03)];
+    if (jacket) { fns.push((x, y, z) => (lm.crotch - 0.015) - y);
+      fns.push((x, y, z) => -Math.max(Math.abs(x) - (open - y) * 0.42 - 0.004, y - open, cz - 0.02 - z)); }    // the cutaway below the button
+    else fns.push((x, y, z) => (lm.waist - 0.05 - 0.045 * fz(z) * Math.max(0, 1 - Math.abs(x) / 0.11)) - y);
+    parts.push(cutGarment(S, ord.out, fns, 3, 0.005));
+    if (jacket && (cl & C.lapel)) {                            // the lapels: a band beside the opening, folded back (a second, thicker layer)
+      const wl = y => 0.058 * smooth(open, open + 0.1, y) * (1 - 0.45 * smooth(nl - 0.07, nl - 0.01, y)) + 0.004;
+      parts.push(cutGarment(S, ord.lap, [(x, y, z) => -dV(x, y, z), (x, y, z) => dV(x, y, z) - wl(y), (x, y, z) => open - y, (x, y, z) => cz + 0.0 - z, (x, y, z) => y - (nl + 0.0)], 5, 0.004));
+    }
+  }
+  if (ord.yoke) { const opt = { loopBelow: lm.crotch + 0.085 };
+    parts.push(cutGarment(S, ord.yoke, [(x, y, z) => y - (lm.waist + 0.012), (x, y, z) => (lm.crotch + 0.06) - y], 2, 0.003, () => 1, opt));
+    if (opt.loop) parts.push(skirtFromLoop(S, opt.g, opt.loop, skirtHemY, flare, 2, opt.walked)); }
+  if (hoodie) parts.push(cutGarment(S, ord.hood, [(x, y, z) => (lm.neck - 0.125) - y, (x, y, z) => y - (lm.neck + 0.055), (x, y, z) => z - (neckZ - 0.005), (x, y, z) => Math.abs(x) - 0.13], 4, 0.004));
+  const g = gMerge(parts.filter(p => p && p.n));
+  geo = g.n ? gToGeometry(g) : null; if (geo) { geo.userData.shared = true; geo.userData.tris = g.idx.length / 3; geo.userData.ms = performance.now() - t0; }
+  CLOTH_CACHE.set(key, geo); return geo;
 }
 
 // --------------------------------------------------------------- bake the clips to a bone texture (the crowds' skinning)
@@ -1232,7 +1652,7 @@ uniform float uShell; uniform float uLayer; uniform float uTime; uniform float u
   uniform vec4 uApp[${NA}]; uniform float uFade;
   vec4 cpA(int k) { return uApp[k]; }
 #endif
-varying vec3 vBind; flat varying vec2 vZK; varying vec4 vZW;
+varying vec3 vBind; flat varying vec2 vZK; varying vec4 vZW; varying vec4 vCl;
 `;
 const GLSL_VERT_PARS = /* glsl */`
 attribute vec2 aZK; attribute vec4 aZW; attribute vec3 aHeavy; attribute vec3 aThin; attribute vec4 aSkirt;
@@ -1272,7 +1692,7 @@ bool cpShown(float kind, int fl) {
 `;
 const GLSL_DISPLACE = /* glsl */`
 {
-  vBind = transformed; vZK = aZK; vZW = aZW;
+  vBind = transformed; vZK = aZK; vZW = aZW; vCl = aSkirt;
   vec4 A7 = cpA(7), A8 = cpA(8), A9 = cpA(9);
   int fl = int(A9.x + 0.5); float kind = aZK.y;
   if (!cpShown(kind, fl)) cpHide = true;
@@ -1281,9 +1701,11 @@ const GLSL_DISPLACE = /* glsl */`
     if (kind == 16.0) { float t = aSkirt.w, hem = clamp(A9.y, uSkirtHip + 0.03, 1.0); if (t > hem) transformed = aSkirt.xyz + (transformed - aSkirt.xyz) * (hem - uSkirtHip) / max(t - uSkirtHip, 0.001);
       float sw = max(t - uSkirtHip, 0.0); sw *= sw; float ph = uTime * 5.3 + A8.x * 3.0;   // a cheap pendulum sway, larger walking
       transformed += vec3(sin(ph) * 0.6, 0.0, sin(ph * 0.5 + 1.0)) * sw * uSway; }
+    if (kind == 26.0 && aSkirt.z > 0.0) { float ph = uTime * 5.3 + A8.x * 3.0; transformed += vec3(sin(ph) * 0.6, 0.0, sin(ph * 0.5 + 1.0)) * aSkirt.z * uSway * 0.7; }
     transformed += aHeavy * A7.x + aThin * A7.y;
     // clothes stand off the body: shirts hang straight from the chest (filling the waist), jackets more, trousers a little
-    if (kind < 0.5 || kind == 26.0) {
+    // (the near level's tailored clothes, kind 26, are draped and cut at load: nothing to do here)
+    if (kind < 0.5) {
       vec4 A1 = cpA(1), A2 = cpA(2), A4 = cpA(4), A5 = cpA(5), A6 = cpA(6);
       int topT = int(A1.w + 0.5) / 64, botT = int(A2.w + 0.5) / 8; float zone = aZK.x; vec3 P = transformed; float ease = 0.0;
       float hemY = mix(uLm0.w - 0.01, uLm0.z + 0.14, clamp(1.0 - A6.w, 0.0, 1.0)); if (topT == 0) hemY = 9.0; if (topT == 5 || topT == 10) hemY = uLm0.w - 0.03;
@@ -1300,7 +1722,7 @@ const GLSL_DISPLACE = /* glsl */`
       bool under = kind < 0.5 && uShell > 0.5;
 #endif                 // the body under a near person's clothes: just inside them
 #ifndef CP_FAR
-      if (under) ease = ease > 0.0 ? -0.003 : 0.0;
+      if (under) { vec2 ds = vec2(abs(P.x) - uLm2.x, P.y - uLm1.y); ease = ease > 0.0 ? -0.003 - 0.009 * exp(-dot(ds, ds) / (0.075 * 0.075)) : 0.0; }   // (more round the shoulder joint, smoothly: it bulges as the arm hangs)
 #endif
       transformed += normal * ease;
       if (!under) {
@@ -1317,24 +1739,6 @@ const GLSL_DISPLACE = /* glsl */`
         vec2 q = vec2(P.x, P.z - uChest.z); float e = length(q / R);
         if (e > 0.001 && e < 1.0) { vec2 q2 = q / e * mix(e, 1.0, 0.85); transformed.x = q2.x; transformed.z = q2.y + uChest.z; }
       }
-      }
-      // the clothes' own shape (the near level's cloth shells): thickness, collars, cuffs, the trousers' break, hems, lapels, a hood
-      if (kind == 26.0) {
-        int cl = int(cpA(3).w + 0.5); float legT = (uLm0.z - P.y) / (uLm0.z - uLm0.x), armT = (abs(P.x) - uLm2.x) / (uLm2.z - uLm2.x), legCut = A5.w, sleeve = A4.w;
-        float off = 0.004 + uLayer * 0.009;
-        if (zone < 0.5 && (cl & 512) != 0) off += 0.009 + 0.012 * smoothstep(uLm1.z - 0.01, uLm1.z + 0.035, P.y);       // a collar standing off the neck
-        if (zone > 1.5 && zone < 2.5 && sleeve > 0.5 && armT > sleeve - 0.07) off += 0.0035;                              // cuffs
-        if (zone > 3.5 && zone < 4.5) {
-          if (legCut > 0.95 && legT > 0.9) { float b = smoothstep(0.9, 1.0, legT); transformed.y -= 0.02 * b; off += 0.006 * b; transformed.z += 0.008 * b * step(0.0, normal.z); }   // the break over the shoe
-          if (legCut < 0.8 && legT > legCut - 0.06) off += 0.009 * smoothstep(legCut - 0.06, legCut, legT);                 // shorts flare at the hem
-        }
-        if (uLayer > 0.5 && zone > 0.5 && zone < 1.5) {
-          if (P.y < uLm0.w) off += 0.008 * clamp((uLm0.w - P.y) / 0.12, 0.0, 1.0);                                         // a jacket's skirts hang off the hips
-          if (topT == 4 && normal.z > 0.2) { float open = uLm1.x - 0.06, hw = 0.012 + 0.11 * clamp((P.y - open) / (uLm1.z - open), 0.0, 1.0); float dd = abs(P.x) - hw;
-            if (P.y > open - 0.02 && dd > 0.0 && dd < 0.05) off += 0.007 * (1.0 - dd / 0.05); }                              // lapels
-          if (topT == 11 && normal.z < 0.1 && P.y > uLm1.z - 0.09) off += 0.032 * smoothstep(uLm1.z - 0.09, uLm1.z - 0.02, P.y);   // the hood, down
-        }
-        transformed += normal * off;
       }
     }
     if (kind < 0.5 && aZW.w > 0.3 && transformed.y < 0.45 && (fl & (65536 | 131072)) != 0) transformed -= normal * 0.012 * aZW.w * uShoes;
@@ -1415,8 +1819,58 @@ vec3 cpPaintFar() {
   float hemY = mix(uLm0.w - 0.01, uLm0.z + 0.14, clamp(1.0 - A6.w, 0.0, 1.0)); if (topT == 0) hemY = 9.0;
   return P.y > hemY ? (topT == 4 || topT == 8 ? cpA(3).rgb : A1.rgb) : (botT == 0 ? A0.rgb : A2.rgb);
 }
+// the near level's tailored clothes (kind 26): the garment is the geometry; this paints its cloth (pattern, weave, the tie, the belt,
+// badges, buttons, lapels), every painted edge anti-aliased by its own screen-space width
+float cpAA(float e) { float w = max(fwidth(e), 1e-5); return smoothstep(-w, w, e); }
+vec3 cpPaintCloth(out vec3 nmap) {
+  vec3 P = vBind; int gid = int(vCl.x + 0.5); float rim = vCl.y;
+  vec4 A1 = cpA(1), A2 = cpA(2), A3 = cpA(3), A6 = cpA(6), A10 = cpA(10);
+  int topCode = int(A1.w + 0.5), topT = topCode / 64, pat = (topCode / 8) % 8, botT = int(A2.w + 0.5) / 8, cl = int(A3.w + 0.5);
+  float waistY = uLm0.w, chestY = uLm1.x, neckY = uLm1.z, ax = abs(P.x);
+  vec3 col; cpRough = vec3(0.84, 0.14, 0.12);
+  nmap = vec3(0.0, 0.0, 1.0) + vec3(cpN(P.xy * 300.0) - 0.5, cpN(P.zy * 300.0 + 3.0) - 0.5, 0.0) * 0.18;
+  if (gid == 1 && vCl.w > 0.5 && P.y < waistY - 0.012) discard;   // a tucked top, inside the trousers
+  if (gid == 1 && (topT == 4 || topT == 8)) {                // the shirt under a jacket or vest: not drawn where the jacket surely covers it
+    float open = topT == 4 ? chestY - 0.07 : chestY, hw = 0.012 + (topT == 4 ? 0.105 : 0.09) * clamp((P.y - open) / (neckY - open), 0.0, 1.0), armT = (ax - uLm2.x) / (uLm2.z - uLm2.x);
+    bool inV = P.z > -0.01 && ((P.y > open - 0.04 && ax < hw + 0.03) || (topT == 4 && ax < (open - P.y) * 0.42 + 0.035));   // (the opening, and a jacket's cutaway below its button)
+    if (!inV && P.y < neckY - 0.03 && P.y > waistY + 0.01 && (topT == 4 ? armT < 0.85 : armT < -0.05)) discard;
+  }
+  if (gid == 1 || gid == 4) {
+    col = cpPattern(A1.rgb, pat, P, A10.rgb);
+    if (topT == 10) cpRough = vec3(0.34, 0.1, 0.75); else if (topT == 12 || topT == 5) cpRough = vec3(0.7, 0.1, 0.25);
+    if (topT == 6 || topT == 11) { col *= 0.92 + 0.1 * cpAA(fract(P.x * 90.0) - 0.5); cpRough.x = 0.95; }
+    if (gid == 1) {
+      if ((cl & 2) != 0 && P.z > 0.0) {                       // the tie: a knot at the collar, a blade widening down to the waist
+        float tw = P.y > neckY - 0.018 ? 0.017 : mix(0.033, 0.019, clamp((P.y - waistY) / (neckY - 0.02 - waistY), 0.0, 1.0));
+        float e = min(min(tw - ax, P.y - (waistY + 0.025 + 0.6 * ax)), neckY + 0.012 - P.y);
+        vec3 tc = A6.rgb * (0.88 + 0.16 * step(0.5, fract((P.y + P.x) * 55.0))); col = mix(col, tc, cpAA(e)); }
+      if ((cl & 4) != 0 && P.z > 0.0) col = mix(col, vec3(0.62, 0.45, 0.12), cpAA(0.018 - length(vec2(P.x - 0.075, P.y - (chestY + 0.035)) * vec2(1.0, 0.8))));
+      if ((cl & 16) != 0 && P.z > 0.0) col = mix(col, vec3(0.85, 0.8, 0.6), cpAA(min(0.03 - abs(P.x + 0.08), 0.01 - abs(P.y - (chestY + 0.025)))));
+      if (botT == 0 || topT == 5 || topT == 10) {}
+    }
+  } else if (gid == 2) {
+    col = A2.rgb; cpRough = vec3(0.86, 0.12, 0.1);
+    if (botT == 2) { col *= 0.86 + 0.2 * cpN(vec2(P.x * 400.0 + P.y * 400.0, P.z * 300.0)); col = mix(col, col * 1.25 + 0.03, 0.35 * cpAA(0.004 - abs(abs(P.x) - 0.12)) * step(P.y, waistY - 0.03)); }
+    if (botT == 5) cpRough = vec3(0.45, 0.2, 0.4);
+    if ((cl & 8) != 0) col = mix(col, A6.rgb, cpAA(P.z + 0.005) * cpAA(waistY - P.y));                       // the waiter's apron
+    if ((cl & 1) != 0) { float b = cpAA(P.y - (waistY - 0.018)); col = mix(col, vec3(0.03, 0.02, 0.015), b); cpRough.x = mix(cpRough.x, 0.35, b);
+      float bk = b * cpAA(0.02 - ax) * step(0.0, P.z); col = mix(col, vec3(0.62, 0.48, 0.2), bk); cpRough.x = mix(cpRough.x, 0.25, bk); }
+  } else {                                                    // 3 jacket / vest, 5 lapel
+    col = A3.rgb * (0.94 + 0.08 * cpN(P.xy * 500.0)); cpRough = vec3(0.72, 0.12, 0.15);
+    if (pat == 4 && topT == 4) col = mix(col, col * 1.5 + 0.04, 0.6 * step(0.93, fract(P.x * 70.0)));
+    if (gid == 5) { col *= 0.82; cpRough = vec3(0.42, 0.05, 0.4); }
+    float open = topT == 4 ? chestY - 0.07 : chestY;          // buttons below the opening
+    if (gid == 3 && P.z > 0.0) for (int i = 0; i < 3; i++) { float by = open - 0.012 - float(i) * (topT == 4 ? 0.1 : 0.06); if (topT == 4 && i > 1) break;
+      float d = length(vec2(P.x, P.y - by)); col = mix(col, A3.rgb * 0.35 + vec3(0.02), cpAA(0.0075 - d)); }
+    if ((cl & 4) != 0 && P.z > 0.0) col = mix(col, vec3(0.62, 0.45, 0.12), cpAA(0.018 - length(vec2(P.x - 0.075, P.y - (chestY + 0.035)) * vec2(1.0, 0.8))));
+    if ((cl & 16) != 0 && P.z > 0.0) col = mix(col, vec3(0.85, 0.8, 0.6), cpAA(min(0.03 - abs(P.x + 0.08), 0.01 - abs(P.y - (chestY + 0.025)))));
+  }
+  if (rim > 0.5) { col *= 0.62; nmap = vec3(0.0, 0.0, 1.0); }
+  return col;
+}
 vec3 cpPaint(vec2 uv, out vec3 nmap) {
   vec3 P = vBind; float kind = floor(vZK.y + 0.5);
+  if (kind == 26.0) { cpWhat = 1; return cpPaintCloth(nmap); }
   float zone = 1.0, zb = 1.0 - (vZW.x + vZW.y + vZW.z + vZW.w);
   if (vZW.x > zb) { zone = 0.0; zb = vZW.x; } if (vZW.y > zb) { zone = 2.0; zb = vZW.y; } if (vZW.z > zb) { zone = 4.0; zb = vZW.z; } if (vZW.w > zb) { zone = P.y > 0.45 ? 3.0 : 5.0; }
   if (zone < 0.5 && P.y < uLm1.z - 0.012) zone = 1.0;            // (a stray neck-weighted vertex on the chest is the chest)
@@ -1519,6 +1973,17 @@ vec3 cpPaint(vec2 uv, out vec3 nmap) {
     if ((cl & 4) != 0 && (what == 1 || what == 3) && P.z > 0.0 && abs(P.x - 0.075) < 0.018 && abs(P.y - (chestY + 0.035)) < 0.022) what = 8;
     if ((cl & 16) != 0 && (what == 1 || what == 3) && P.z > 0.0 && abs(P.x + 0.08) < 0.03 && abs(P.y - (chestY + 0.025)) < 0.01) what = 10;
   }
+  if (uShell > 0.5 && what != 4 && what != 5) what = 0;        // near, dressed in tailored clothes: the body under them is skin
+  if (uShell > 0.5 && kind < 0.5) {                            // ... and where they surely cover it, not drawn at all (a shoulder or a hip that
+    bool topCov = topT != 0 && topT != 3 && topT != 10, sleeves = topCov && sleeve > 0.15, botCov = botT == 1 || botT == 2 || botT == 3 || botT == 5;   // bulges in a pose cannot show through)
+    bool cov = false;
+    if (zone > 0.5 && zone < 1.5) cov = (topCov && P.y > hemY + 0.05 && P.y < chestY - 0.1) || (sleeves && ax > 0.13 && P.y < shY + 0.02 && P.y > hemY + 0.05) || (botCov && P.y < waistY - 0.01 && P.y > crotchY + 0.01 && P.y < hemY + 0.2);
+    else if (zone > 1.5 && zone < 2.5) cov = sleeves && armT < sleeve - 0.08 && armT > -0.35;
+    else if (zone > 3.5 && zone < 4.5) cov = botCov && legT > 0.05 && legT < legCut - 0.07;
+    int flg = int(A9.x + 0.5); float skHemY = mix(waistY + 0.012, ankY + 0.03, clamp(A9.y, 0.32, 0.99));
+    if ((flg & 4096) != 0 && (zone > 3.5 && zone < 4.5 || zone > 0.5 && zone < 1.5) && P.y < waistY - 0.02 && P.y > skHemY + 0.1) cov = true;   // under a skirt
+    if (cov) discard;
+  }
   cpWhat = what;
   // colours and cloth
   vec3 alt = A10.rgb;
@@ -1569,6 +2034,10 @@ function cpMaterial(L, S, instanced, far) {
     let vs = sh.vertexShader, fs = sh.fragmentShader;
     vs = vs.replace('#include <common>', '#include <common>\n' + GLSL_COMMON + GLSL_VERT_PARS);
     vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_DISPLACE);
+    // trousers across the crotch's front: shaded as the cloth that falls across it (a soft forward normal), not as the hollow under it
+    vs = vs.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      if (aZK.y > 25.5 && aZK.y < 26.5 && aSkirt.x > 1.5 && aSkirt.x < 2.5 && aSkirt.y < 0.5) { vec3 bp = position; float w = exp(-bp.x * bp.x / (0.09 * 0.09)) * smoothstep(uLm0.z - 0.07, uLm0.z - 0.02, bp.y) * smoothstep(uLm0.w, uLm0.w - 0.06, bp.y) * smoothstep(uChest.z - 0.03, uChest.z + 0.02, bp.z);
+        objectNormal = normalize(mix(objectNormal, normalize(vec3(objectNormal.x * 0.5, 0.15, 1.0)), 0.85 * w)); }`);
     if (!instanced) vs = vs.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n if (cpHide) transformed = vec3(0.0, -1000.0, 0.0);');
     if (instanced) {
       vs = vs.replace('#include <skinning_pars_vertex>', '');
@@ -1594,12 +2063,7 @@ function cpMaterial(L, S, instanced, far) {
       #endif`);
     if (far) fs = fs.replace('#include <map_fragment>', `diffuseColor.rgb = cpPaintFar();`);
     fs = fs.replace('#include <map_fragment>', `vec3 cpNm; diffuseColor.rgb = cpPaint(vNormalMapUv, cpNm);
-      if (vZK.y > 25.5 && vZK.y < 26.5) {                    // a cloth shell: only where it is cloth; its inside darker
-        int tt = int(cpA(1).w + 0.5) / 64;
-        if (uLayer < 0.5) { if (cpWhat == 0 || cpWhat == 4 || cpWhat == 5 || cpWhat == 3) discard; }
-        else { bool hood = tt == 11 && vBind.y > uLm1.z - 0.12 && vBind.z < uHeadJ.z + 0.02; if (cpWhat != 3 && !hood) discard; if (hood && cpWhat != 3) diffuseColor.rgb = cpA(1).rgb; }
-        if (!gl_FrontFacing) diffuseColor.rgb *= 0.4;
-      }`);
+      if (vZK.y > 25.5 && vZK.y < 26.5 && !gl_FrontFacing) diffuseColor.rgb *= 0.62;   // tailored cloth: its inside darker`);
     fs = fs.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n roughnessFactor = cpRough.x;`);
     fs = fs.replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE\n vec3 mapN = cpNm; mapN.xy *= cpRough.y; normal = normalize(tbn * mapN);\n#endif`);
     sh.vertexShader = vs; sh.fragmentShader = fs;
@@ -1633,22 +2097,19 @@ class Person {
     for (let k = 0; k < NA; k++) this.app[k].fromArray(this.look.rows, k * 4);
     this.meshes = [];
     for (const lod of [0, 1, 2]) {
-      const body = new THREE.SkinnedMesh(S.body[lod].geo, this.mats[lod]), kit = new THREE.SkinnedMesh(kitGeometry(L, S, this.look, lod), this.mats[lod]);
+      const body = new THREE.SkinnedMesh(S.body[lod].geo, this.mats[lod]), kit = new THREE.SkinnedMesh(kitGeometry(L, S, this.look, lod, lod === 0 && opts.shells !== false && clothGeometry(L, S, this.look) !== null && (this.look.flags & F.skirt)), this.mats[lod]);
       for (const m of [body, kit]) { m.bind(this.skeleton, new THREE.Matrix4()); m.frustumCulled = true; m.userData.rig = true; m.userData.body = true; m.castShadow = !!opts.castShadow; m.receiveShadow = false; m.name = 'person ' + seed + ' lod' + lod; this.group.add(m); }
       this.meshes.push([body, kit]);
     }
     // near: the clothes as shells (an inner layer for tops and trousers; an outer one for jackets, vests, hoods)
-    const lk = this.look, layers = [];
-    if (lk.top !== TOP.none || (lk.bot !== BOT.none && lk.bot !== BOT.skirt)) layers.push(0);
-    if (lk.top === TOP.blazer || lk.top === TOP.vest || lk.top === TOP.hoodie) layers.push(1);
-    if (layers.length && opts.shells !== false) {
+    // (round three: one geometry for every garment the look wears, draped and cut at load, cached by body type and outfit)
+    const cg = opts.shells !== false ? clothGeometry(L, S, this.look) : null;
+    if (cg) {
       this.mats[0].userData.cp.uShell.value = 1;
-      for (const layer of layers) {
-        const m = cpMaterial(L, S, false); m.side = THREE.DoubleSide; m.userData.cp.uApp.value = this.app; m.userData.cp.uFade = this.mats[0].userData.cp.uFade; m.userData.cp.uLayer.value = layer;
-        this.shellMats = this.shellMats || []; this.shellMats.push(m);
-        const sm = new THREE.SkinnedMesh(S.shellGeo, m); sm.bind(this.skeleton, new THREE.Matrix4()); sm.userData.rig = true; sm.userData.body = true; sm.castShadow = false; sm.name = 'person ' + seed + ' cloth ' + layer;
-        this.group.add(sm); this.meshes[0].push(sm);
-      }
+      const m = cpMaterial(L, S, false); m.side = THREE.DoubleSide; m.userData.cp.uApp.value = this.app; m.userData.cp.uFade = this.mats[0].userData.cp.uFade;
+      this.shellMats = [m];
+      const sm = new THREE.SkinnedMesh(cg, m); sm.bind(this.skeleton, new THREE.Matrix4()); sm.userData.rig = true; sm.userData.body = true; sm.castShadow = !!opts.castShadow; sm.name = 'person ' + seed + ' clothes';
+      this.group.add(sm); this.meshes[0].push(sm);
     }
     this.lod = -1; this.fade = 1; this.setLod(opts.lod ?? 0);
     // animation state
@@ -1734,6 +2195,10 @@ class Person {
       this.group.rotation.y = this.yaw;
     } else this.lookYaw = lerp(this.lookYaw, 0, 1 - Math.exp(-dt * 6));
     if (Math.abs(this.lookYaw) > 1e-4) addYaw(S, out, [['spine_02', 0.12], ['spine_03', 0.15], ['neck_01', 0.3], ['Head', 0.35]], this.lookYaw);
+    // a skirt: standing, the arms a touch out from the sides (a hand rests on the skirt rather than in it)
+    // (and wider hips or a heavier build: the arms out by as much, the hands beside the hips rather than in them)
+    if (this.armOut === undefined) { const lk = this.look; this.armOut = Math.min(0.2, Math.max((lk.flags & F.skirt) ? 0.19 : 0, (S.kid ? 0.02 : lk.sex === 'f' ? 0.07 : 0.045) + 0.14 * lk.heavy)); this.armOutL = [['upperarm_l', 1], ['upperarm_r', -1]]; }
+    if (this.armOut > 0.005 && !/^sit|applaud|drive|car_/.test(this.anim) && !this.poseOverride) addRoll(S, out, this.armOutL, this.armOut);
     // age: a stoop
     const age = this.look.age; if (age > 62) addPitch(S, out, [['spine_02', 0.5], ['spine_03', 0.6], ['neck_01', -0.3]], clamp((age - 62) / 25, 0, 1) * 0.16);
     // feet planted: while a walking foot is on the ground its ball is held where it landed (two-bone leg IK, the foot's own
@@ -1821,6 +2286,10 @@ function addYaw(S, out, list, ang) {                           // turn about the
   const W = _fkTmp(S, out);
   for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(0, 1, 0), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fk(S, out, W); }
 }
+function addRoll(S, out, list, ang) {                         // turn about the body's forward axis (z)
+  const W = _fkTmp(S, out);
+  for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(0, 0, 1), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fk(S, out, W); }
+}
 function addPitch(S, out, list, ang) {
   const W = _fkTmp(S, out);
   for (const [n, k] of list) { const i = S.idx[n]; worldQ(W, i, _ik.wq); _ay.setFromAxisAngle(_ax.set(1, 0, 0), ang * k); _ik.wq.premultiply(_ay); setWorldQ(S, out, W, i, _ik.wq); fk(S, out, W); }
@@ -1829,14 +2298,14 @@ const _fkW = {}; function _fkTmp(S, pose) { const W = _fkW[S.key] || (_fkW[S.key
 
 // the per-person kit at a level: hair, brows, eyes, facial hair, glasses, hats, headset, skirt, bags, props (hidden by flags)
 const KIT_CACHE = new Map();
-function kitGeometry(L, S, look, lod) {
-  const key = S.key + lod + look.style + ((look.flags & (F.skirt)) ? 's' : '');
+function kitGeometry(L, S, look, lod, noSkirt) {
+  const key = S.key + lod + look.style + ((look.flags & (F.skirt)) && !noSkirt ? 's' : '');
   let g = KIT_CACHE.get(key);
   if (!g) {
     const I = S.items[lod];
     const parts = [S.hair[lod][look.style] || gEmpty(), I.brows, I.eyes, I.frame, I.lens, I.cap, I.sunhat, I.fedora, I.police, I.headset, I.backpack, I.sbag, I.handbag, I.phone, I.box, I.shoe, I.boot, I.prog];
     if (S.sex === 'm' || lod >= 0) parts.push(I.beard, I.moust, I.goatee);
-    if (look.flags & F.skirt) parts.push(I.skirt);
+    if ((look.flags & F.skirt) && !noSkirt) parts.push(I.skirt);
     g = gToGeometry(gMerge(parts)); g.userData.shared = true; KIT_CACHE.set(key, g);
   }
   return g;
@@ -2064,10 +2533,10 @@ export function shownTris(L, look, lod) {
   if (f & F.cap) add(I.cap); if (f & F.sunhat) add(I.sunhat); if (f & F.fedora) add(I.fedora); if (f & F.police) add(I.police); if (f & F.backpack) add(I.backpack); if (f & F.sbag) add(I.sbag); if (f & F.handbag) add(I.handbag); if (f & F.skirt) add(I.skirt); if (f & F.headset) add(I.headset);
   return t;
 }
-export const _internal = { K, F, C, TOP, BOT, SHOE, NECK, PAT, CJ, NA, ND, fk, sampleClip, poseSize, jointWorldPos, gamePoseToBody, frameOf, crowdGeometry, kitGeometry, seatOffset, RIG_J, RIG_PARENT };
+export const _internal = { K, F, C, TOP, BOT, SHOE, NECK, PAT, CJ, NA, ND, fk, sampleClip, poseSize, jointWorldPos, gamePoseToBody, frameOf, crowdGeometry, kitGeometry, clothGeometry, clothKey, drapeLayer, seatOffset, RIG_J, RIG_PARENT, CLOTH_CACHE };
 export function disposePeople() {
   if (!LIB) return; for (const S of Object.values(LIB.sexes)) for (const b of S.body) b.geo.dispose();
-  for (const g of KIT_CACHE.values()) g.dispose(); KIT_CACHE.clear(); for (const g of CROWD_GEO.values()) g.dispose(); CROWD_GEO.clear();
+  for (const g of KIT_CACHE.values()) g.dispose(); KIT_CACHE.clear(); for (const g of CLOTH_CACHE.values()) if (g) g.dispose(); CLOTH_CACHE.clear(); for (const g of CROWD_GEO.values()) g.dispose(); CROWD_GEO.clear();
   for (const t of Object.values(LIB.tex)) { if (t.isTexture) t.dispose(); else for (const u of Object.values(t)) u.dispose(); }
   LIB.boneTex.dispose(); for (const m of LIB.mats) m.dispose(); LIB = null;
 }

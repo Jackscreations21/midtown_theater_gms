@@ -44,7 +44,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as CP from './assets/city/people.js';
+// ?lib=people-r2.js (a file beside people.js) loads another copy of the module, for side-by-side pictures of an earlier round
+const LIBQ = new URLSearchParams(location.search).get('lib');
+const CP = await import(LIBQ && /^[\w.-]+\.js$/.test(LIBQ) ? './assets/city/' + LIBQ : './assets/city/people.js');
 
 const $ = id => document.getElementById(id);
 const canvas = $('c');
@@ -86,7 +88,7 @@ function clearMode() {
   for (const p of people) p.dispose(); people = [];
   for (const c of crowds) c.dispose(); crowds = [];
   for (const o of extras) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) (Array.isArray(x.material) ? x.material : [x.material]).forEach(m => m.dispose()); }); } extras = [];
-  tickers = []; root.clear(); floor.visible = true; scene.background = new THREE.Color('#9fb4c8'); scene.fog = null;
+  tickers = []; S.customRender = null; root.clear(); floor.visible = true; scene.background = new THREE.Color('#9fb4c8'); scene.fog = null;
   $('panel').innerHTML = '';
 }
 const add = o => { root.add(o); extras.push(o); return o; };
@@ -146,6 +148,26 @@ const MODES = {
     const info = document.createElement('div'); info.className = 'note'; $('panel').appendChild(info);
     make(); view(0.6, 1.2, 3.6, 0, 0.9, 0);
     MODES._closeup = { get p() { return p; }, st, make };
+  },
+  closeups() {                                                   // four people dressed differently, each in its own tile, close
+    const T = CP._internal.TOP, B = CP._internal.BOT;
+    const find = (o, pred) => { for (let s = 1; s < 4000; s++) if (pred(CP.makeLook(s, o))) return s; return 1; };
+    const specs = [[{ context: 'theatre', sex: 'm', ageGroup: 'adult' }, l => l.top === T.blazer && (l.cloth & 2) && l.age < 55],
+      [{ context: 'city', sex: 'f', ageGroup: 'adult' }, l => l.top === T.dress && l.sleeve === 0 && l.skirtHem > 0.6],
+      [{ context: 'city', sex: 'm', ageGroup: 'adult' }, l => l.top === T.tee && (l.bot === B.trousers || l.bot === B.jeans) && l.neck === 1],
+      [{ context: 'theatre', sex: 'f', ageGroup: 'elderly' }, l => l.top === T.gown]];
+    const st = { view: 'torso', yaw: 0 }; const ps = [];
+    const custom = new URLSearchParams(location.search).get('seeds');   // ?seeds=2000:city,2001:office … (seed:context, for any four)
+    const list = custom ? custom.split(',').map(t => { const [sd, c, ag] = t.split(':'); return [+sd, { context: c || 'city', ...(ag ? { ageGroup: ag } : {}) }]; }) : specs.map(([o, pred]) => [find(o, pred), o]);
+    list.forEach(([seed, o], i) => { const p = CP.makePerson(seed, { ...o, castShadow: true }); p.group.position.x = i * 8; p.setLodByDistance = () => {}; p.setAnimation('idle', { fade: 0 }); root.add(p.group); people.push(p); ps.push(p); });
+    const cams = ps.map(() => new THREE.PerspectiveCamera(30, 1, 0.05, 100));
+    const place = () => ps.forEach((p, i) => { const c = cams[i], h = p.look.height, x = i * 8, a = st.yaw;
+      const [d, ty] = st.view === 'torso' ? [1.55, 0.74] : st.view === 'neck' ? [0.75, 0.83] : st.view === 'hip' ? [0.8, 0.56] : st.view === 'whole' ? [3.4, 0.52] : [1.5, 0.45];
+      c.position.set(x + Math.sin(a) * d * h, ty * h + (st.view === 'whole' ? 0.1 : 0.03), Math.cos(a) * d * h); c.lookAt(x, ty * h, 0); });
+    S.customRender = () => { const w = renderer.domElement.width / renderer.getPixelRatio(), h = renderer.domElement.height / renderer.getPixelRatio(), tw = w / ps.length; place(); renderer.setScissorTest(true);
+      cams.forEach((c, i) => { c.aspect = tw / h; c.updateProjectionMatrix(); renderer.setViewport(i * tw, 0, tw, h); renderer.setScissor(i * tw, 0, tw, h); renderer.render(scene, c); }); renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); };
+    h2('Views'); const r = rowDiv(); for (const v of ['torso', 'neck', 'legs', 'whole']) btn(r, v, () => { st.view = v; }); btn(r, 'front', () => { st.yaw = 0; }); btn(r, '¾', () => { st.yaw = 0.7; }); btn(r, 'side', () => { st.yaw = 1.57; }); btn(r, 'back', () => { st.yaw = Math.PI; });
+    MODES._closeups = { ps, st };
   },
   anims() {
     const p = CP.makePerson(21, { sex: 'm', age: 38, context: 'city', castShadow: true }); root.add(p.group); people.push(p);
@@ -307,7 +329,7 @@ function loop(now) {
   S.frames++; if (S.frames > 2) { S.ft.push(dt * 1000); if (S.ft.length > 120) S.ft.shift(); }
   if (!S.paused) step(dt);
   controls.update();
-  renderer.render(scene, camera);
+  if (S.customRender) S.customRender(); else renderer.render(scene, camera);
   if (S.frames % 10 === 0) stats.textContent = frameStats().txt;
 }
 function step(dt) {
@@ -334,7 +356,7 @@ async function check() {
   row('near (LOD0) ≤ 22,000 tris / person', maxT[0] <= 22000, Math.round(maxT[0]), 'worst of 200 looks (body 12.6–12.8k + hair, brows, eyes, items)');
   row('mid (LOD1) ≤ 4,500 tris / person', maxT[1] <= 4500, Math.round(maxT[1]));
   row('far (LOD2) ≤ 1,300 tris / person', maxT[2] <= 1300, Math.round(maxT[2]));
-  const p0 = CP.makePerson(3, { context: 'office', sex: 'm', age: 40 }); row('near draws / person ≤ 4', p0.meshes[0].length <= 4, p0.meshes[0].length, 'body + kit + cloth shells (inner, outer)');
+  const p0 = CP.makePerson(3, { context: 'office', sex: 'm', age: 40 }); row('near draws / person ≤ 4', p0.meshes[0].length <= 4, p0.meshes[0].length, 'body + kit + tailored clothes (one geometry for every garment)');
   // 2. no NaN bones: every animation, both sexes, 3 s at 60 fps
   let nan = 0, tested = 0;
   for (const sex of ['f', 'm']) {
@@ -473,7 +495,7 @@ try {
   L = await CP.loadPeople();
   for (const S of Object.values(L.sexes)) for (const b of S.body) {}
   $('msg').remove(); $('ui').style.display = '';
-  for (const m of ['lineup', 'lineup20', 'closeup', 'anims', 'oldnew', 'street', 'audience']) { const b = btn($('modes'), { lineup: 'Line-up', lineup20: 'At ease (20)', closeup: 'Close-up', anims: 'Animations', oldnew: 'Old vs new', street: 'Street crowd', audience: 'Seated 2,500' }[m], () => setMode(m)); b.dataset.m = m; }
+  for (const m of ['lineup', 'lineup20', 'closeup', 'closeups', 'anims', 'oldnew', 'street', 'audience']) { const b = btn($('modes'), { lineup: 'Line-up', lineup20: 'At ease (20)', closeup: 'Close-up', closeups: 'Close-ups (4)', anims: 'Animations', oldnew: 'Old vs new', street: 'Street crowd', audience: 'Seated 2,500' }[m], () => setMode(m)); b.dataset.m = m; }
   $('runCheck').onclick = () => check();
   const q = new URLSearchParams(location.search);
   await setMode(q.get('mode') || 'lineup');
@@ -484,7 +506,7 @@ window.CITY_PEOPLE = {
   get lib() { return L; }, CP, THREE, scene, camera, renderer, controls, S, setMode, check, view, step, MODES,
   get people() { return people; }, get crowds() { return crowds; },
   // advance the simulation by `sec` in fixed steps (for stills), then render
-  advance(sec, fps = 60) { const n = Math.round(sec * fps); for (let i = 0; i < n; i++) step(1 / fps); controls.update(); renderer.render(scene, camera); },
+  advance(sec, fps = 60) { const n = Math.round(sec * fps); for (let i = 0; i < n; i++) step(1 / fps); controls.update(); if (S.customRender) S.customRender(); else renderer.render(scene, camera); },
   frameStats,
   ui(on) { for (const id of ['ui', 'stats', 'check']) { const e = $(id); if (e) e.style.visibility = on ? '' : 'hidden'; } },
 };
