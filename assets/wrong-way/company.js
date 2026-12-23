@@ -108,7 +108,8 @@ export const COSTUMES = {
   bodies: Object.fromEntries(CAST.map(c => [c.id, c.body])),
 };
 // the plot as the page's own costume file has it ({ from, at?, costume })
-export function costumesJSON() { return Object.assign({}, COSTUMES, { plot: Object.fromEntries(Object.entries(COSTUMES.plot).map(([k, L]) => [k, L.map(([from, costume, at]) => Object.assign({ from, costume }, at ? { at } : {}))])) }); }
+// ids carry 'ww-', so they can lie in the same table as another show's
+export function costumesJSON() { return Object.assign({}, COSTUMES, { costumes: Object.fromEntries(Object.entries(COSTUMES.costumes).map(([k, v]) => ['ww-' + k, v])), plot: Object.fromEntries(Object.entries(COSTUMES.plot).map(([k, L]) => [k, L.map(([from, costume, at]) => Object.assign({ from, costume: 'ww-' + costume }, at ? { at } : {}))])) }); }
 export function costumeAt(C, who, id, t) {
   const L = C.plot[who] || [], I = C.order.indexOf(id); let c = L.length ? L[0][2] : null;
   for (const [k, at, cos] of L) if (k < I || (k === I && t >= at)) c = cos;
@@ -121,6 +122,7 @@ const ang = a => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.
 export const scenesOf = m => (m && m.scenes) || m || {};
 // a place: 'mark', or ['mark', dx, dz] (metres in the marks' frame from it) → { x, y, z, ry, floor, seat, kind, name }; null: no such mark
 export function place(marks, scene, ref) {
+  if (ref && ref.x !== undefined) return ref;
   let [name, dx = 0, dz = 0] = Array.isArray(ref) ? ref : [ref]; if (name.includes('/')) [scene, name] = name.split('/');   // ('ww-02/box-couch-arm': another item's mark)
   const M = scenesOf(marks.act1)[scene] || scenesOf(marks.act2)[scene]; let m = M && M[name];
   if (!m && /^(box-(left|right|back)-|box-guitar$|room-|wall-)/.test(name)) for (const Q of Object.values(scenesOf(marks.act2))) if (Q && Q[name]) { m = Q[name]; break; }   // (the box's gaps stand where they stand in every item)
@@ -234,7 +236,7 @@ export function stateAt(C, id, who, t) {
   const S = C.scenes[id], a = S && S.who[who]; if (!a) return null;
   const p = pathAt(a.path, t); if (!p) return null;
   const T = a.track; let i = -1, lo = 0, hi = T.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (T[m][0] <= t) { i = m; lo = m + 1; } else hi = m - 1; }
-  const st = Object.assign(p, { move: i >= 0 ? T[i][1] : 'ww-stand', look: i >= 0 ? T[i][2] || null : null, t }); if (!p.on) return st;
+  const st = Object.assign(p, { move: i >= 0 ? T[i][1] : 'ww-stand', look: i >= 0 ? T[i][2] || null : null, look0: i > 0 ? T[i - 1][2] || null : null, lookK: i >= 0 ? sm((t - T[i][0]) / 0.4) : 1, t }); if (!p.on) return st;
   const beat = beatAt(C.data.beats[id], t), ev = j => moveVec(C.L, T[j][1], t - T[j][0], T[j][3], seatOf(a, T[j][0], p), beat);
   let V = i >= 0 ? ev(i) : moveVec(C.L, 'ww-stand', 0, 1); if (!V) V = moveVec(C.L, 'ww-stand', 0, 1);
   if (i > 0) { const m = C.L[T[i][1]], bin = (m && m.blendIn) || 0.4, k = sm((t - T[i][0]) / bin); if (k < 1) { const W = ev(i - 1); if (W) V = V.map((v, j) => W[j] + (v - W[j]) * k); } }
@@ -320,4 +322,152 @@ export function check(C, { index, show } = {}) {
   row('costumes', cos, `${Object.keys(COSTUMES.costumes).length} costumes, all known`); row('changes', inView, 'every change is made out of sight (but Older Annie\'s fleece and cardigan, and Lupe\'s coat)');
   quick.sort((a, b) => a[0] - b[0]); row('quick changes', quick.filter(q => q[0] < QUICK).map(q => q[1]), `under ${QUICK} s: only with one costume worn under the other, and two dressers`, true); row('quick, possible', quick.filter(q => q[0] >= QUICK).map(q => q[1]), `${QUICK} to 45 s: a dresser standing by`, true);
   return { pass: rows.every(r => r.pass || r.note), rows };
+}
+
+// ---------------------------------------------------------------- THE CHANGES (Act One: in low blue light, the scene before's people off, the next one's on)
+const SIDE = r => ({ x: r < 0 ? -9.9 : 9.9, y: 0, floor: 0, z: 0.95, ry: r < 0 ? 1.571 : -1.571, seat: null, kind: 'enter', name: r < 0 ? 'enter-left' : 'enter-right' });
+function changeOf(C, id) {
+  const S = C.scenes[id]; if (S.change !== undefined) return S.change; const dur = C.data.changes[id], next = C.order[C.order.indexOf(id) + 1]; if (!dur) return (S.change = null);
+  const N = C.scenes[next], end = S.s.seconds, out = { dur, who: {} }, all = new Set([...Object.keys(S.who), ...Object.keys(N.who)]); let i = 0, j = 0;
+  for (const w of all) {
+    const a = S.who[w] && pathAt(S.who[w].path, end), z = N.who[w] && pathAt(N.who[w].path, 0), rows = [], track = [], P = C.marks, pt = q => ({ x: q.x, y: q.y, floor: q.y, z: q.z, ry: q.yaw, seat: q.seat, kind: 'x', name: 'there' });
+    let t = 0;
+    if (a && a.on) { const T = S.who[w].track, from = pt(a), side = SIDE(a.x), go = 1.2 + 0.7 * i++, d = Math.hypot(from.x - side.x, from.z - side.z); rows.push([null, 0, from]); track.push([0, T[T.length - 1][1]], [go - 0.7, 'ww-stand']); rows.push([go, t = go + d / 1.35 + 0.5, side, { off: 1 }]); }
+    if (z && z.on) { const T = N.who[w].track, to = pt(z), side = SIDE(z.x), d = Math.hypot(to.x - side.x, to.z - side.z), at = dur - 1.6 - 0.8 * j++, go = Math.max(t + 0.3, at - d / 1.3 - 0.5); if (!rows.length) rows.push([null, 0, side, { off: 1 }]); else rows.push([go - 0.2, go - 0.1, side, { off: 1 }]); rows.push([go, at, to]); if (!track.length) track.push([0, 'ww-stand']); track.push([at - 0.3, T[0][1]]); }
+    if (rows.length) out.who[w] = { path: compilePath(P, id, rows), track };
+  }
+  return (S.change = out);
+}
+// who is where at (id, t), a change included → { who: state }
+export function everyone(C, id, t) {
+  const S = C.scenes[id], o = {}; if (!S) return o; const X = t > S.s.seconds + 1e-6 && C.data.changes[id] ? changeOf(C, id) : null, X2 = X ? { scenes: { [id]: X }, L: C.L, data: { beats: {} } } : C, tt = X ? Math.min(t - S.s.seconds, X.dur) : Math.min(t, S.s.seconds);
+  for (const w of Object.keys((X || S).who)) { const s = stateAt(X2, id, w, tt); if (s) o[w] = s; }
+  return o;
+}
+
+// ---------------------------------------------------------------- DOMINO: a life-size dalmatian on two rods. Her pose is six numbers worked out from what she is doing and the time.
+const DOG = {   // h: the trunk's height; p: its pitch (+ the front down); r: a roll; hp / hy: the head's pitch and turn; hh: the head lifted; f / b: the fore and hind legs swung forward; tail
+  stand: { h: 0.5, p: 0, hp: 0, hh: 0.02, f: 0, b: 0, tail: 0.4 }, sleep: { h: 0.17, p: 0.02, hp: 0.35, hh: -0.13, f: -1.45, b: 1.35, tail: -0.5 }, watch: { h: 0.17, p: 0, hp: 0, hh: 0.03, f: -1.45, b: 1.35, tail: -0.4 }, lie: { h: 0.17, p: 0, r: 0.12, hp: 0.25, hh: -0.09, f: -1.4, b: 1.3, tail: -0.3 },
+  sit: { h: 0.38, p: -0.62, hp: 0.35, hh: 0.03, f: 0.55, b: -0.9, tail: 0.1 }, nose: { h: 0.5, p: 0.1, hp: 0.75, hh: -0.13, f: 0, b: 0, tail: 0.8 }, headonknee: { h: 0.5, p: 0.03, hp: 0.25, hh: -0.03, f: 0, b: 0, tail: 0.0 }, bow: { h: 0.4, p: 0.42, hp: -0.25, hh: 0, f: -0.85, b: 0, tail: 1.0 },
+};
+Object.assign(DOG, { wake: { ...DOG.stand, hp: -0.1 }, shake: DOG.stand, walk: DOG.stand, follow: { ...DOG.stand, p: -0.12, hp: -0.45, hh: 0.06, tail: 1 }, beg: { ...DOG.sit, hp: 0.05, hh: 0.06, tail: 0.6 }, eat: { ...DOG.nose, h: 0.49 }, uneasy: { ...DOG.stand, hp: 0.15, hh: -0.03, tail: -0.7 }, thump: { ...DOG.lie } });
+export function dogAt(C, id, t, everybody) {
+  const S = C.scenes[id], L = everybody.lyle; if (!L || !L.on) return null; const d = S && S.dog, inCh = S && t > S.s.seconds; const carried = { x: L.x + 0.55 * Math.sin(L.yaw), z: L.z + 0.55 * Math.cos(L.yaw), y: L.y, yaw: L.yaw, act: 'stand', v: { ...DOG.stand, h: 0.62 } };
+  const look = costumeAt(C, 'lyle', id, t); if (look !== 'puppeteer' && !(d && id === 'curtain-call')) return null; if (!d || inCh) return id === 'curtain-call' || d || C.scenes[C.order[C.order.indexOf(id) + 1]]?.dog ? carried : null;
+  const p = pathAt(d.path, t), T = d.track; let i = 0; while (i + 1 < T.length && T[i + 1][0] <= t) i++; const act = T[i][1], a = DOG[act] || DOG.stand, b = i ? DOG[T[i - 1][1]] || DOG.stand : a, k = i ? sm((t - T[i][0]) / 0.8) : 1, v = {}; for (const c of ['h', 'p', 'r', 'hp', 'hh', 'f', 'b', 'tail']) v[c] = (b[c] || 0) + ((a[c] || 0) - (b[c] || 0)) * k;
+  if (Math.hypot(p.x - L.x, p.z - L.z) > 2.2) return carried;
+  const u = t - T[i][0]; v.y = p.seat ?? 0; v.hy = 0;
+  if (act === 'shake') { const e = Math.max(0, 1 - u / 1.1); v.r = 0.35 * e * sin(u * 34); v.hy = 0.5 * e * sin(u * 34 + 1); } if (act === 'walk' && p.speed > 0) { v.f1 = 0.45 * sin(p.dist * 11); v.h += 0.012 * sin(p.dist * 22); }
+  if (act === 'thump') v.wag = u < 0.5 ? sin(Math.PI * u * 2) : 0; else if (v.tail > 0.3) v.wag = 0.5 * sin(t * 9); if (act === 'sleep' || act === 'lie' || act === 'watch') v.h += 0.006 * sin(t * 1.5); if (act === 'eat') v.hp += 0.12 * sin(t * 7); if (act === 'uneasy') v.hy = 0.3 * sin(t * 1.3); if (act === 'watch') v.hy = 0.15 * sin(t * 0.5);
+  return { x: p.x, y: p.y, z: p.z, yaw: p.yaw, act, v, old: /scene7|ww-05/.test(id) };
+}
+export function makeDog(THREE) {
+  const g = new THREE.Group(); g.name = 'Domino'; const bag = [], keep = o => { bag.push(o); return o; }; let map = null;
+  if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#efece4'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#1b1a1c'; for (let i = 0; i < 74; i++) { const a = (i * 0.618034) % 1, b = (i * 0.754878) % 1, r = 5 + 8 * ((i * 0.37) % 1); for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0]]) { x.beginPath(); x.ellipse(a * 256 + ox, b * 256 + oy, r, r * (0.7 + 0.5 * ((i * 0.21) % 1)), i, 0, 7); x.fill(); } } map = keep(new THREE.CanvasTexture(c)); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; }
+  const M = (color, m) => keep(new THREE.MeshStandardMaterial({ color, roughness: 0.75, map: m || null })), coat = M(0xffffff, map), dark = M(0x1b1a1c), grey = M(0xb9b6b0), white = M(0xefece4), steel = M(0x2a2c30), wood = M(0x7a5a38);
+  const add = (p, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(keep(geo), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); p.add(o); return o; }, grp = (p, x, y, z) => { const o = new THREE.Group(); o.position.set(x, y, z); p.add(o); return o; }, cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
+  const trunk = grp(g, 0, 0.5, 0), chest = new THREE.SphereGeometry(0.135, 22, 16); add(trunk, chest, coat, 0, 0, 0.17).scale.set(0.86, 1.08, 1.25); add(trunk, cap(0.105, 0.3), coat, 0, 0.015, -0.05, Math.PI / 2); add(trunk, new THREE.SphereGeometry(0.115, 20, 14), coat, 0, 0.0, -0.24).scale.set(0.88, 1, 1.15);
+  const neck = grp(trunk, 0, 0.07, 0.29); add(neck, cap(0.062, 0.15), coat, 0, 0.08, 0.045, 0.5); const collar = add(neck, new THREE.TorusGeometry(0.068, 0.011, 8, 22), M(0x8a1f24), 0, 0.07, 0.04, Math.PI / 2 + 0.5); add(collar, new THREE.CylinderGeometry(0.016, 0.016, 0.004, 14), M(0xc8a85a), 0, 0.085, 0, 0, 0, 0);
+  const head = grp(neck, 0, 0.2, 0.1); add(head, new THREE.SphereGeometry(0.085, 20, 16), coat).scale.set(0.86, 0.92, 1.05); add(head, cap(0.04, 0.085), white, 0, -0.022, 0.105, Math.PI / 2 + 0.08); const muz = add(head, new THREE.SphereGeometry(0.043, 14, 10), grey, 0, -0.024, 0.13); muz.scale.set(1.04, 1.0, 1.35); add(head, new THREE.SphereGeometry(0.019, 12, 10), dark, 0, -0.008, 0.19);
+  for (const s of [1, -1]) { add(head, new THREE.SphereGeometry(0.0105, 10, 8), dark, s * 0.034, 0.02, 0.078); add(head, new THREE.SphereGeometry(0.05, 14, 10), dark, s * 0.077, 0.0, -0.012, 0.2, 0, s * 0.25).scale.set(0.28, 1.25, 0.8); }
+  const legs = {}; for (const [n, x, z] of [['fl', 0.072, 0.21], ['fr', -0.072, 0.21], ['bl', 0.078, -0.26], ['br', -0.078, -0.26]]) { const hip = grp(trunk, x, -0.04, z), up = grp(hip, 0, 0, 0); add(up, cap(n[0] === 'b' ? 0.05 : 0.037, 0.15), coat, 0, -0.1, 0); const lo = grp(up, 0, -0.22, 0); add(lo, cap(0.024, 0.16), coat, 0, -0.1, 0); add(lo, new THREE.SphereGeometry(0.032, 12, 8), white, 0, -0.215, 0.014).scale.set(0.9, 0.62, 1.3); legs[n] = { hip, up, lo }; }
+  const tail = grp(trunk, 0, 0.06, -0.35); add(tail, new THREE.ConeGeometry(0.021, 0.36, 10), coat, 0, 0.17, 0);
+  // the rods, in view, as the script has it: one to the head, one to the back, a wooden grip on each
+  const rods = [[neck, 0, 0.24, 0.02, -0.75, 0.42], [trunk, 0, 0.1, -0.12, -0.6, 0.42]].map(([p, x, y, z, a, l]) => { const r = grp(p, x, y, z); r.rotation.x = a; add(r, new THREE.CylinderGeometry(0.0055, 0.0055, l, 8), steel, 0, l / 2, 0); add(r, new THREE.CylinderGeometry(0.014, 0.014, 0.11, 10), wood, 0, l, 0); return r; });
+  g.userData = { rig: true, prop: 'domino', rods };
+  return { group: g, pose(q) {
+    const v = q.v; g.position.set(q.x, q.y + (v.y || 0), q.z); g.rotation.y = q.yaw; muz.material = q.old ? grey : white; trunk.position.y = v.h; trunk.rotation.set(v.p, 0, v.r || 0); neck.position.y = 0.07 + (v.hh || 0) * 0.6; neck.rotation.set(-v.p * 0.7, (v.hy || 0) * 0.4, 0); head.rotation.set(v.hp, v.hy || 0, 0);
+    const reach = Math.max(0.05, v.h - 0.035 + 0.0), f1 = v.f1 || 0; for (const [n, L] of Object.entries(legs)) { const fore = n[0] === 'f', sw = (n === 'fl' || n === 'br' ? 1 : -1) * f1, a = (fore ? v.f : v.b) + sw - v.p, up = Math.min(1, reach / 0.46); L.up.rotation.x = a; const fold = Math.abs(fore ? v.f : v.b) > 1 ? (fore ? 0.1 : -2.4) : (1 - up) * (fore ? 0.6 : -1.6); L.lo.rotation.x = fold * (fore ? -1 : -1); }
+    tail.rotation.set(-1.9 + 1.1 * Math.max(-0.6, v.tail) + (q.act === 'thump' ? 0.5 * (v.wag || 0) : 0), 0, q.act === 'thump' ? 0 : 0.5 * (v.wag || 0));
+  }, dispose() { bag.forEach(o => o.dispose()); g.removeFromParent(); } };
+}
+
+// ---------------------------------------------------------------- THE HAND PROPS (small: the furniture is the sets'). [shape, colour, metres …]
+const P_ = { cereal: ['box', '#c7772e', 0.17, 0.27, 0.055], slip: ['box', '#eae3c8', 0.14, 0.004, 0.1], 'gas-bill': ['box', '#f1eee4', 0.2, 0.003, 0.26], skateboard: ['board', '#7a4a28', 0.2, 0.03, 0.74], money: ['box', '#7f9a72', 0.07, 0.012, 0.045], backpack: ['pack', '#3b5a86'], sneakers: ['shoes', '#d8d2c4'], twenty: ['box', '#86a07a', 0.156, 0.002, 0.066], card: ['box', '#f3f0e6', 0.09, 0.002, 0.05], toothpick: ['rod', '#d9bd8a', 0.0016, 0.06], cigarette: ['rod', '#f2efe8', 0.004, 0.07],
+  'cal-guitar': ['guitar', '#b5793e'], 'band-gtr': ['guitar', '#24303c'], 'band-bs': ['bass', '#5b2a22'], sticks: ['sticks', '#d8b98a'], sack: ['bag', '#b08a5a', 0.2, 0.3, 0.13], notice: ['box', '#f4f0e2', 0.21, 0.002, 0.28], 'taco-bag': ['bag', '#a87c4a', 0.17, 0.22, 0.11], 'bass-case': ['case', '#22242a'], beer: ['glass', '#c98f2e', 0.032, 0.17], 'glass-lupe': ['glass', '#d98a8a', 0.034, 0.12], 'glass-annie': ['glass', '#d9b46a', 0.034, 0.12], 'bar-towel': ['box', '#e6e2d6', 0.2, 0.012, 0.16], receiver: ['phone', '#1d1d20'], 'payphone-receiver': ['phone', '#1d1d20'],
+  verdict: ['box', '#f4f1e8', 0.11, 0.004, 0.2], files: ['box', '#c9a86a', 0.24, 0.03, 0.31], briefcase: ['brief', '#4a2f1e'], gavel: ['hammer', '#5a3420'], hammer: ['hammer', '#8f949a'], 'nail-can': ['glass', '#8c2f2a', 0.065, 0.16], 'grocery-bag': ['bag', '#b48c5a', 0.28, 0.38, 0.17], nail: ['rod', '#9a9ea4', 0.0025, 0.075], 'stereo-box': ['box', '#a5784a', 0.42, 0.36, 0.36], 'shoe-cart': ['cart', '#9aa0a6'], 'car-stereo': ['box', '#1c1d20', 0.18, 0.055, 0.16], 'small-tv': ['tv', '#26272b'],
+  'waitress-bag': ['bag', '#6b3a34', 0.3, 0.24, 0.12], shoebox: ['box', '#8a7a5a', 0.33, 0.13, 0.2], change: ['box', '#b9a26a', 0.05, 0.008, 0.05], list: ['box', '#e9dfc6', 0.11, 0.002, 0.22], keys: ['keys', '#b9bcc0'], oranges: ['oranges', '#e07a1e'], 'tiny-key': ['keys', '#c8ccd0'], padlock: ['lock', '#b08d3a'], rod: ['fishrod', '#3b2a1c'], bucket: ['bucket', '#d8d8d2'], collar: ['ring', '#8a1f24'], bag: ['bag', '#4c5a4a', 0.34, 0.3, 0.14], remote: ['box', '#1b1c1f', 0.05, 0.02, 0.17], fleece: ['bag', '#80848a', 0.38, 0.55, 0.1], cardigan: ['bag', '#9a6f63', 0.34, 0.1, 0.26] };
+const SETS_OWN = new Set(['plywood']), NOT_AT_REST = new Set(['padlock', 'small-tv', 'notice']);       // drawn by the sets themselves, always, or when nobody has it
+export const PROPS = P_;
+export function makeProp(THREE, id, bag = []) {
+  const s = P_[id]; if (!s) return null; const [k, col, a, b, c] = s, g = new THREE.Group(), keep = o => { bag.push(o); return o; }, M = (h, o = {}) => keep(new THREE.MeshStandardMaterial(Object.assign({ color: h, roughness: 0.7 }, o))), m = M(col), add = (geo, mt = m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(keep(geo), mt); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; }, box = (x, y, z) => new THREE.BoxGeometry(x, y, z), cyl = (r1, r2, h, n = 18) => new THREE.CylinderGeometry(r1, r2, h, n);
+  g.name = 'prop: ' + id;
+  if (k === 'box') add(box(a, b, c)); else if (k === 'rod') add(cyl(a, a, b, 8)); else if (k === 'glass') { add(cyl(a, a * 0.86, b, 20), M(col, { transparent: true, opacity: 0.75, roughness: 0.15 })); if (id === 'nail-can') g.children[0].material.opacity = 1; }
+  else if (k === 'bag') { const q = add(box(a, b, c, 4, 4, 3)); const p = q.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (1 - 0.12 * Math.max(0, p.getY(i) / b)) + 0.006 * Math.sin(i * 7.3), p.getY(i), p.getZ(i) * (1 - 0.3 * Math.max(0, p.getY(i) / b)) + 0.007 * Math.sin(i * 5.1)); q.geometry.computeVertexNormals(); }
+  else if (k === 'board') { add(box(a, 0.012, c)); for (const z of [-0.24, 0.24]) for (const x of [-0.07, 0.07]) add(cyl(0.026, 0.026, 0.03, 14), M('#e6d9a8'), x, -0.035, z, 0, 0, Math.PI / 2); }
+  else if (k === 'pack') { const q = add(new THREE.CapsuleGeometry(0.13, 0.2, 6, 16)); q.scale.set(1.05, 1, 0.62); add(new THREE.CapsuleGeometry(0.085, 0.07, 5, 14), M('#2c4468'), 0, -0.08, -0.075).scale.set(1.05, 1, 0.5); }
+  else if (k === 'shoes') for (const x of [-0.05, 0.05]) { add(new THREE.CapsuleGeometry(0.036, 0.15, 5, 12), m, x, 0, 0, Math.PI / 2); add(box(0.075, 0.016, 0.23), M('#f3f0ea'), x, -0.036, 0); }
+  else if (k === 'guitar' || k === 'bass') { const L = k === 'bass' ? 0.68 : 0.54, dk = M('#1f1612'); for (const [x, r] of [[-0.15, 0.185], [0.09, 0.14]]) add(cyl(r, r, k === 'bass' || id === 'band-gtr' ? 0.045 : 0.09, 30), m, x, 0, 0, Math.PI / 2); add(cyl(0.048, 0.048, 0.004, 22), dk, 0.0, 0, 0.047, Math.PI / 2); add(box(L, 0.05, 0.022), dk, 0.2 + L / 2, 0, 0.03); add(box(0.17, 0.075, 0.018), m, 0.29 + L, 0, 0.022); add(box(0.03, 0.12, 0.014), dk, -0.19, 0, 0.05); }
+  else if (k === 'case') { add(new THREE.CapsuleGeometry(0.17, 0.34, 6, 18), m, 0, -0.2, 0).scale.z = 0.5; add(new THREE.CapsuleGeometry(0.07, 0.6, 5, 14), m, 0, 0.35, 0).scale.z = 0.7; }
+  else if (k === 'phone') { add(new THREE.CapsuleGeometry(0.014, 0.15, 5, 12)); for (const y of [-0.085, 0.085]) add(cyl(0.028, 0.025, 0.03, 16), m, 0, y, 0.016, Math.PI / 2); }
+  else if (k === 'brief') { add(box(0.09, 0.3, 0.42), m, 0, -0.17, 0); add(new THREE.TorusGeometry(0.05, 0.009, 8, 16, Math.PI), M('#2a1a10'), 0, -0.02, 0, 0, Math.PI / 2); }
+  else if (k === 'hammer') { add(cyl(0.013, 0.015, 0.28, 12), M('#a57a48')); add(cyl(0.021, 0.021, 0.1, 16), m, 0, 0.14, 0, Math.PI / 2); }
+  else if (k === 'cart') { for (const y of [0.3, 0.6, 0.9]) for (const [x, z, w, d] of [[0, 0.4, 0.5, 0.012], [0, -0.4, 0.5, 0.012], [0.25, 0, 0.012, 0.8], [-0.25, 0, 0.012, 0.8]]) add(box(w, 0.012, d), m, x, y, z); for (const x of [-0.2, 0.2]) for (const z of [-0.35, 0.35]) { add(cyl(0.05, 0.05, 0.03, 14), M('#222'), x, 0.05, z, 0, 0, Math.PI / 2); add(cyl(0.009, 0.009, 0.85, 8), m, x * 1.2, 0.48, z * 1.1); } for (let i = 0; i < 9; i++) add(box(0.3, 0.12, 0.19), M(['#b5402c', '#2f5f8a', '#d8d2c4'][i % 3]), (i % 2 ? 0.07 : -0.07), 0.42 + 0.125 * Math.floor(i / 3), -0.24 + 0.22 * (i % 3), 0, 0.15 * (i % 4), 0); }
+  else if (k === 'tv') { add(box(0.4, 0.32, 0.32)); add(box(0.32, 0.24, 0.01), M('#8fb0d8', { emissive: '#42608a', roughness: 0.25 }), 0, 0.01, 0.162); }
+  else if (k === 'keys') { add(new THREE.TorusGeometry(id === 'keys' ? 0.017 : 0.009, 0.002, 6, 16)); for (let i = 0; i < (id === 'keys' ? 3 : 1); i++) add(box(0.008, id === 'keys' ? 0.045 : 0.025, 0.002), m, 0.006 * (i - 1), -0.03, 0.004 * i, 0, 0, 0.3 * (i - 1)); }
+  else if (k === 'lock') { add(box(0.032, 0.028, 0.013)); add(new THREE.TorusGeometry(0.011, 0.003, 8, 14, Math.PI), M('#c9ccd0'), 0, 0.014, 0); }
+  else if (k === 'oranges') { for (let i = 0; i < 8; i++) add(new THREE.SphereGeometry(0.038, 14, 10), m, 0.045 * Math.cos(i * 2.4), -0.2 + 0.035 * Math.floor(i / 3) + 0.0, 0.045 * Math.sin(i * 2.4)); add(cyl(0.012, 0.1, 0.24, 14), M('#e8e2d0', { transparent: true, opacity: 0.4 }), 0, -0.13, 0); }
+  else if (k === 'fishrod') { add(cyl(0.0025, 0.011, 2.4, 10), m, 0, 0.95, 0); add(cyl(0.028, 0.028, 0.03, 16), M('#8f949a'), 0.03, 0.05, 0, 0, 0, Math.PI / 2); }
+  else if (k === 'bucket') { add(new THREE.CylinderGeometry(0.15, 0.12, 0.28, 24, 1, true), M(col, { side: 2 }), 0, 0.14, 0); add(cyl(0.12, 0.12, 0.01, 24), m, 0, 0.005, 0); add(new THREE.TorusGeometry(0.15, 0.004, 6, 24, Math.PI), M('#8f949a'), 0, 0.28, 0); }
+  else if (k === 'ring') { add(new THREE.TorusGeometry(0.043, 0.009, 8, 22), m, 0, 0, 0, Math.PI / 2); add(cyl(0.013, 0.013, 0.003, 14), M('#c8a85a'), 0, -0.012, 0.05, Math.PI / 2); }
+  else if (k === 'sticks') add(cyl(0.006, 0.008, 0.4, 10), m, 0, 0, 0.12, Math.PI / 2);
+  return g;
+}
+// how a prop sits on its bearer: [the part, x, y, z, rx, ry, rz], the place in the part's own frame
+const HOLD = { R: ['hand_R', 0, -0.09, 0.02, 0, 0, 0], L: ['hand_L', 0, -0.09, 0.02, 0, 0, 0], back: ['spine', 0, 0.2, -0.2, 0, 0, 0], mouth: ['head', 0.02, 0.09, 0.13, 1.4, 0.3, 0], belt: ['pelvis', 0.17, 0.06, 0.09, 0, 0, 0], wrist: ['hand_L', 0, 0.0, 0, 0, 0, 0], shoulder: ['spine', -0.24, 0.62, 0.02, 0, 0, 0] };
+const HOLD_BY = { 'cal-guitar/both': ['spine', 0.06, -0.08, 0.2, 0, 0, 0.22], 'cal-guitar/strap': ['spine', 0.0, 0.0, 0.17, 0, 0, 0.32], 'cal-guitar/back': ['spine', 0, 0.12, -0.17, 0, Math.PI, 1.2], 'bass-case/back': ['spine', 0, 0.15, -0.2, 0, 0, 0.12], 'rod/both': ['hand_R', 0, -0.08, 0.03, 0.55, 0, 0], receiver: ['hand_R', 0.01, -0.07, 0.03, 0, 0, 0.2], 'payphone-receiver': ['hand_R', 0.01, -0.07, 0.03, 0, 0, 0.2], skateboard: ['spine', 0.24, 0.02, 0.04, 0, 0, 1.45], briefcase: ['hand_R', 0, -0.09, 0, 0, 0, 0], bucket: ['hand_L', 0, -0.4, 0, 0, 0, 0], 'band-gtr': ['spine', 0.0, 0.0, 0.15, 0, 0, 0.32], 'band-bs': ['spine', 0.0, -0.04, 0.15, 0, 0, 0.36], bag: ['hand_L', 0, -0.26, 0, 0, 0, 0], 'waitress-bag': ['hand_L', 0, -0.22, 0, 0, 0, 0], oranges: ['hand_L', 0, -0.1, 0, 0, 0, 0] };
+
+// ---------------------------------------------------------------- THE STAND-IN BODY (when the page gives no `people`): the mannequin's own joints in capsules, in the costume's colours
+const JP = { pelvis: [null, 0, 0.845, 0.006], spine: ['pelvis', 0, 0.985, -0.002], head: ['spine', -0.002, 1.432, 0], upperarm_L: ['spine', 0.135, 1.323, -0.051], forearm_L: ['upperarm_L', 0.167, 1.045, -0.04], hand_L: ['forearm_L', 0.187, 0.807, -0.03], upperarm_R: ['spine', -0.147, 1.327, -0.009], forearm_R: ['upperarm_R', -0.182, 1.056, -0.008], hand_R: ['forearm_R', -0.194, 0.82, 0.017], thigh_L: ['pelvis', 0.106, 0.845, -0.002], shin_L: ['thigh_L', 0.09, 0.43, -0.059], foot_L: ['shin_L', 0.106, 0.095, -0.054], thigh_R: ['pelvis', -0.105, 0.845, 0.014], shin_R: ['thigh_R', -0.099, 0.44, -0.038], foot_R: ['shin_R', -0.115, 0.1, -0.046] };
+function standIn(THREE, c, bag) {
+  const group = new THREE.Group(), parts = {}, mats = {}, keep = o => { bag.push(o); return o; }; for (const k of ['skin', 'hair', 'top', 'leg', 'shoe', 'fore', 'thigh', 'skirt']) mats[k] = keep(new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.8 }));
+  for (const [n, [p, x, y, z]] of Object.entries(JP)) { const o = parts[n] = new THREE.Group(), q = p ? JP[p] : [0, 0, 0, 0]; o.position.set(x - q[1], y - q[2], z - q[3]); (p ? parts[p] : group).add(o); }
+  const limb = (n, to, r, m) => { const a = JP[n], b = JP[to], d = new THREE.Vector3(b[1] - a[1], b[2] - a[2], b[3] - a[3]), L = d.length(), o = new THREE.Mesh(keep(new THREE.CapsuleGeometry(r, L - r * 0.6, 5, 12)), m); o.position.copy(d).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize()); parts[n].add(o); return o; };
+  const ball = (n, r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(keep(new THREE.SphereGeometry(r, 18, 14)), m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); parts[n].add(o); return o; };
+  for (const s of ['L', 'R']) { limb('upperarm_' + s, 'forearm_' + s, 0.045, mats.top); limb('forearm_' + s, 'hand_' + s, 0.035, mats.fore); ball('hand_' + s, 0.042, mats.skin, 0, -0.06, 0.005, 0.7, 1.35, 0.8); limb('thigh_' + s, 'shin_' + s, 0.07, mats.thigh); limb('shin_' + s, 'foot_' + s, 0.048, mats.leg); ball('foot_' + s, 0.055, mats.shoe, 0, -0.05, 0.055, 0.8, 0.75, 1.9); }
+  const w = c.body.heavy > 0.3 ? 1.12 : c.body.heavy < -0.3 ? 0.92 : 1; ball('pelvis', 0.15, mats.thigh, 0, 0.02, 0, 1.05 * w, 0.85, 0.78 * w); ball('spine', 0.16, mats.top, 0, 0.1, 0, 0.95 * w, 1.0, 0.72 * w); ball('spine', 0.17, mats.top, 0, 0.28, -0.01, 1.05 * w, 0.85, 0.68); ball('head', 0.1, mats.skin, 0, 0.12, 0.012, 0.82, 1.12, 0.95); ball('head', 0.104, mats.hair, 0, 0.145, -0.012, 0.88, 1.05, 0.95); ball('head', 0.052, mats.skin, 0, -0.02, 0, 1, 1.4, 1);
+  const skirt = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.16, 0.27, 0.5, 24, 1, true)), mats.skirt); mats.skirt.side = THREE.DoubleSide; skirt.position.set(0, -0.2, 0); parts.pelvis.add(skirt); group.scale.set(c.body.build[0], c.body.build[1], c.body.build[0]);
+  return { group, parts, standIn: true, dress(k) { const L = COSTUMES.costumes[k]; if (!L) return; const top = L.coat || L.bodice || L.shirt || '#888', leg = L.breeches || L.vest || '#444', set = (m, h) => mats[m].color.set(h); set('skin', L.skin); set('hair', L.hat || L.hair); set('top', L.sleeves === 'skin' ? L.skin : top); set('fore', L.coat ? L.coat : L.sleeves === 'elbow' || L.sleeves === 'skin' ? L.skin : top); set('thigh', L.skirt || leg); set('leg', L.skirt ? L.stockings || L.skin : L.legs === 'boots' ? L.boots : L.legs === 'shoes' ? L.skin : leg); set('shoe', L.legs === 'boots' ? L.boots : L.shoes || '#141210'); set('skirt', L.skirt || top); skirt.visible = !!L.skirt; if (L.sleeves === 'skin') parts.spine.children.forEach(o => { if (o.isMesh) o.material = mats.top; }); } };
+}
+
+// ---------------------------------------------------------------- THE BUILD
+export async function build(ctx) {
+  const { THREE } = ctx, get = async (u) => { const r = await fetch(new URL(u, import.meta.url), { cache: 'no-cache' }); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); };
+  const data = ctx.choreo || await get('../wrong-way-choreo.json'), M = ctx.marks || {}, marks = { act1: M.act1 && Object.keys(scenesOf(M.act1)).length ? M.act1 : await get('marks-act1.json'), act2: M.act2 && Object.keys(scenesOf(M.act2)).length ? M.act2 : await get('marks-act2.json'), wanted: await get('marks-wanted.json').catch(() => null) };
+  const C = compile(data, marks), group = new THREE.Group(), bag = [], people = {}, props = new Map(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(); group.name = 'wrong way: the company'; group.userData.noCollide = true;
+  for (const c of CAST) { let b = null; try { b = ctx.people && ctx.people.make ? ctx.people.make(c.id, { name: c.name, color: c.color, body: c.body }) : null; } catch (e) { console.warn('wrong way: a body —', e); } if (!b) b = standIn(THREE, c, bag); b.rest = b.parts.pelvis.position.clone(); b.group.visible = false; b.group.name = 'wrong way: ' + c.name; Object.assign(b.group.userData, { rig: true, actor: 'ww-' + c.id }); group.add(b.group); people[c.id] = { c, ...b, body: b, look: null }; }
+  const dog = makeDog(THREE); dog.group.visible = false; group.add(dog.group);
+  const api = { group, cast: CAST, compiled: C, people, dog, holds: [], rests: [], state: { id: null, t: 0 }, costumes: costumesJSON() };
+  const prop = id => { let o = props.get(id); if (o === undefined) { o = makeProp(THREE, id, bag); if (o) { o.userData.rig = true; group.add(o); } props.set(id, o); } return o; };
+  const target = (id, look, all) => { if (all[look] && all[look].on) return all[look]; const m = Array.isArray(look) ? { x: look[0], z: look[1] } : place(marks, id, look); return m; };
+  api.setScene = (id, t = 0) => {
+    api.state = { id, t }; const S = C.scenes[id], all = S ? everyone(C, id, Math.max(0, t)) : {}, inCh = S && t > S.s.seconds + 1e-6; api.now = all;
+    for (const p of props.values()) if (p) p.visible = false;
+    for (const [w, P] of Object.entries(people)) {
+      const s = all[w], g = P.group; if (!s || !s.on) { g.visible = false; continue; } const k = costumeAt(C, w, id, t); if (k !== P.look) { P.look = k; P.body.dress(P.body.standIn ? k : 'ww-' + k); }
+      g.visible = true; g.position.set(s.x, s.y, s.z); g.rotation.y = s.yaw; let V = s.V; const br = Math.sin(t * 1.55 + P.c.name.length); V = V.slice(); V[18] += 0.011 * br; V[21] -= 0.006 * br;
+      let turn = 0; for (const [lk, kk] of [[s.look0, 1 - s.lookK], [s.look, s.lookK]]) { if (!lk || kk <= 0) continue; const q = target(id, lk, all); if (!q) continue; const raw = ang(Math.atan2(q.x - s.x, q.z - s.z) - s.yaw), ab = Math.abs(raw); turn += kk * Math.sign(raw) * (ab <= 1.25 ? ab : 1.25 * (1 - sm((ab - 1.6) / (Math.PI - 1.6)))); }
+      V[22] += 0.7 * turn; V[19] += 0.3 * turn; pose(P.parts, V, P.rest); if (P.body.after) P.body.after(s, t);
+    }
+    const D = dogAt(C, id, t, all); dog.group.visible = !!D; if (D) dog.pose(D);
+    // what is in whose hands, and what is lying where
+    api.holds = []; api.rests = []; if (!S || inCh) return true;
+    const held = new Map(); for (const [p, w, a, b, h] of S.s.holds) if (t >= a && t < b && all[w] && all[w].on) held.set(p, [w, h]);
+    for (const k of ['guitar', 'bass', 'drums']) if (all['band-' + k] && all['band-' + k].on) held.set({ guitar: 'band-gtr', bass: 'band-bs', drums: 'sticks' }[k], ['band-' + k, k === 'drums' ? 'R' : 'strap']);
+    for (const [p, [w, h]] of held) { api.holds.push({ prop: p, who: w, hand: h }); if (SETS_OWN.has(p)) continue; const o = prop(p); if (o) attach(o, p, h, people[w]); }
+    for (const [p, m, a, b] of S.s.rests) if (t >= a && t < b && !held.has(p)) { api.rests.push({ prop: p, mark: m }); if (NOT_AT_REST.has(p) || SETS_OWN.has(p)) continue; const o = prop(p), q = place(marks, id, m); if (!o || !q) continue; if (o.parent !== group) group.add(o); o.visible = true; o.rotation.set(0, q.ry, 0); let y = q.y; const s = P_[p]; if (['box', 'bag'].includes(s[0])) y += s[3] / 2; else if (s[0] === 'glass') y += s[3] / 2; if (p === 'cal-guitar') { if (m === 'box-guitar') { o.rotation.set(0, q.ry, Math.PI / 2 - 0.05); y = q.y + 0.42; } else y += 0.12; } if (p === 'fleece') y -= 0.3; if (s[0] === 'pack') y += 0.18; if (p === 'skateboard') y += 0.06; o.position.set(q.x, y, q.z); }
+    return true;
+  };
+  function attach(o, p, h, P) {
+    o.visible = true; const spec = HOLD_BY[`${p}/${h}`] || HOLD_BY[p] || (h === 'both' || h === 'push' ? null : HOLD[h]);
+    if (spec) { const part = P.parts[spec[0]]; if (o.parent !== part) part.add(o); o.position.set(spec[1], spec[2], spec[3]); o.rotation.set(spec[4], spec[5], spec[6]); return; }
+    if (o.parent !== group) group.add(o); const g = P.group; if (h === 'push') { o.position.set(g.position.x + 0.75 * Math.sin(g.rotation.y), g.position.y, g.position.z + 0.75 * Math.cos(g.rotation.y)); o.rotation.set(0, g.rotation.y, 0); return; }
+    g.updateWorldMatrix(true, true); P.parts.hand_L.getWorldPosition(v3); P.parts.hand_R.getWorldPosition(v4); v3.add(v4).multiplyScalar(0.5); group.worldToLocal(v3); o.position.set(v3.x + 0.04 * Math.sin(g.rotation.y), v3.y - 0.03, v3.z + 0.04 * Math.cos(g.rotation.y)); o.rotation.set(0, g.rotation.y, 0);
+  }
+  api.update = () => {};                                       // (nothing of its own: the clock is the show's, and every pose is a function of it)
+  api.holder = p => { const h = api.holds.find(q => q.prop === p); return h ? h.who : null; };
+  api.check = (o = {}) => { const R = check(C, o); let n = 0, bad = 0; const was = api.state; for (const id of ['ww-spoken-act1-scene1', 'ww-spoken-act1-scene4', 'ww-02', 'ww-09']) for (const t of [3, 61.3, 140.7]) { api.setScene(id, t); const a = snap(); api.setScene('curtain-call', 20); api.setScene(id, t); n++; if (snap() !== a) bad++; } R.rows.push({ name: 'seek', pass: !bad, what: `a seek poses everyone as playing does (${n} moments)`, list: bad ? [`${bad} differ`] : [] }); if (was.id) api.setScene(was.id, was.t); R.pass = R.pass && !bad; return R; };
+  const snap = () => Object.values(people).map(P => P.group.visible ? [P.group.position.x, P.group.position.z, P.group.rotation.y, ...Object.values(P.parts).flatMap(q => [q.rotation.x, q.rotation.y, q.rotation.z])].map(v => v.toFixed(5)).join() : '-').join('|');
+  api.dispose = () => { dog.dispose(); for (const P of Object.values(people)) if (P.body.dispose) P.body.dispose(); bag.forEach(o => o.dispose && o.dispose()); group.removeFromParent(); };
+  api.setScene(data.order[0], 0); return api;
 }
