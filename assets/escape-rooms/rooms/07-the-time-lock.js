@@ -78,10 +78,10 @@ function joiner(THREE, kit, fold) {
       }
     }
   }
-  function join(root) {
+  function join(root, own = {}) {
     const by = new Map(), nodes = new Map(), take = [], R = { root, nodes: [], drawn: false };
     const node = o => { if (o === root) return null; if (nodes.has(o)) return nodes.get(o); const up = node(o.parent), n = { o, up, rel: new THREE.Matrix4(), was: new Float64Array(17).fill(NaN), vis: true, parts: [] }; nodes.set(o, n); R.nodes.push(n); return n; };
-    root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.userData.hit || SKIP.has(m.name) || isLive(m, root)) return; const k = m.material.userData && m.material.userData.key; if (k && kit.mat[k] === m.material) take.push([m, fold[k] || k]); });
+    root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.userData.hit || SKIP.has(m.name) || isLive(m, root)) return; const k = m.material.userData && m.material.userData.key; if (k && kit.mat[k] === m.material) take.push([m, own[k] || fold[k] || k]); });
     for (const [m, k] of take) { if (!by.has(k)) by.set(k, []); by.get(k).push([m, node(m.parent)]); }
     for (const [k, list] of by) {
       const n = list.reduce((a, [m]) => a + m.geometry.attributes.position.count, 0), g = new THREE.BufferGeometry(), A = {}; let i0 = 0;
