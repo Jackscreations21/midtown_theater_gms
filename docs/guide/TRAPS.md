@@ -3718,3 +3718,23 @@ include the place a failure would show — the corridor behind the house, not on
 - **Test harness: SwiftShader (`--use-angle=swiftshader`) can no longer draw the merged page** (after #129–#131): its GPU
   process burned ~13 CPU-seconds a second and the page got 0 frames in 15 s. Headless Chrome with the laptop's own GPU
   (`--use-angle=d3d11`) draws it at ~150 fps; keep such a page loaded only while shooting (about:blank between runs).
+
+## From Wrong Way's running (2026-12-23, `ww-show`; the owner: "make it a button to put it on the stage instead of understudy")
+
+- **The load-out's manifest read after `setLoadout(true, 0)` came out wrong** (476 items instead of 239, 34 of them with no room in the
+  bays, the plans half as long again). A tab that kept a struck stage took that path at every reload, so its load-in was the wrong
+  plan. `loManifest()` is now called before `setLoadout` everywhere.
+- **The air pass's sources have no shadows, so a room lit from inside lights the room next door through the wall.** Keep a source to a
+  box (`uKA` / `uKB`, w > 0.5) where walls divide the stage.
+- **THE HEADROOM's exposure snaps while `SHW.playing` is false.** Another show lighting the same hall has to say it is playing too.
+- **A struck stage poses its resting cyc and its ghost light again every frame** (loPoseHall): putting them away from outside loses the
+  fight. Ask the hook to leave them, do not undo it after.
+- **Test harness: `return a; b; c` runs only a.** An eval helper that prefixes `return` to a line of statements silently skipped every
+  click after the first; the page looked as if the button did nothing.
+- **The light's albedo pass drew a transparent decal as a solid card** (Wrong Way's painted sun and wall stains were black rectangles
+  under any light). A map with holes needs `material.userData.lxDecal = true`: blended over what is behind it, no depth.
+- **Building a show while the start-up card is up kept the card up to its 45 s cap** (its count of files in flight never came back to
+  0). A show kept for the tab waits for `BOOT.on` to be false.
+- **The haze shader's `discard` under 0.002 shows as dark blotches with hard edges** when a scene's haze sits at that level. `uEdge` eases
+  it to nothing (0 for The Understudy: its picture is unchanged).
+- **Soft sources reach over the lip onto the pit wall and the front rows.** Every Wrong Way source is kept to the stage's box by default.
