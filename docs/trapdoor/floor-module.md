@@ -119,7 +119,7 @@ Return `visitors`:
 | `aim` | a phaser held up in both hands | the muzzle about 0.45 m forward, 1.35 m up (× height / 1.75) |
 | `aim-walk` | the same, moving | give `d` |
 
-An unknown word stands. You draw what they hold (the ball, the putter, the phaser) as instances of yours at those points, only for those within 25 m; the venue draws the bodies and `prop`.
+(`bowl`, `putt` and `aim` are real clips since 2026-12-23, in `assets/city/people.js`: a putt goes to the body's LEFT, so stand side on with the hole at the left hand.) An unknown word stands. You draw what they hold (the ball, the putter, the phaser) as instances of yours at those points, only for those within 25 m; the venue draws the bodies and `prop`.
 
 **`setOpen(open)`**: the building has opened or shut: machines wake or sleep, house lights. Called once after `build`.
 
@@ -147,6 +147,12 @@ If a match has fewer than `minPlayers`, the module's own staff make it up (draw 
   task: 'hands out shoes', when: 'open',     // open | always | closing | busy (only at peak)
   route: null }                              // or [[x, z], …]: a round walked, stopping `stop` seconds at each
 ```
+
+**Added 2026-12-23** (what the building does with them now: `Venue.postAt` in `venue.js`; anything may be added, nothing taken away):
+
+- `pose` may be a function `pose(t, out)` → bool, the same shape as `visitors.pose`: somebody whose day is a function of the clock (bowling's pinsetter technician). If the post has `self: true` the module was drawing them itself; the building sets it to `false` and draws them as staff.
+- `route` with `stop: seconds`: walked at 0.9 m/s, round and round, the post's `pose` at each stop.
+- `bench: { at, yaw, pose }`: a place of theirs in the staff area, outside the outline, for the staff side to send them to (the arcade's technician).
 
 Two to five a floor, one of them a cleaner's `route`. Your corner of the staff area is `venue.staffAreas[floor.id].yours[name]`: dress it (spare pins, a bench with opened machines, vests on charge).
 
@@ -207,7 +213,7 @@ aim and power, real roll and bounce.
 | Textures of your own | 32 MB on the card | 4 MB |
 
 `check()` → `{ pass, rows: [{ name, pass, detail }] }`: at least: in budget; every station and staff post on open floor inside the outline; ten visits spread over a day walked at 1-second steps with no jump over 0.6 m and never inside a solid; `pose` asked twice and out of order gives the same; he can play a whole game by your own calls (a scripted game with a known
-score); `counters` never go down through the day. `ctx.baseChecks(result)` → rows for the first four, done for you: put them first.
+score); `counters` never go down through the day. `ctx.baseChecks(result)` → rows for the first four, done for you: put them first. (An attraction may have its own `budget` in `venue.json` over the shared one.)
 `dispose()`: `ctx.dispose()` frees every kit; free what else you made.
 
 ---
