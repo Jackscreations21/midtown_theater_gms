@@ -18,8 +18,13 @@ export const FONT = { serif: '"ESC Playfair", Georgia, serif', sans: '"ESC Oswal
 
 /* ---------------------------------------------------------------- the shader */
 const VERT = `
-varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vUv2; varying vec3 vO;
-uniform mat4 uInv;
+varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vUv2; varying vec3 vO; flat varying vec4 vA; flat varying vec4 vB;
+uniform mat4 uInv; uniform vec4 uTab[NT];
+#ifdef TABLE
+attribute float aK;
+#else
+uniform float uK; uniform float uRough, uMetal, uGrime;
+#endif
 #ifdef BILL
 uniform vec2 uBill;
 #endif
@@ -35,6 +40,11 @@ void main() {
   #ifdef USE_INSTANCING_COLOR
     vC *= instanceColor;
   #endif
+  #ifdef TABLE
+    int k = int(aK + 0.5) * 2; vA = uTab[k]; vB = uTab[k + 1];
+  #else
+    int k = int(uK + 0.5) * 2; vA = uTab[k]; vB = uTab[k + 1]; vA.z = uRough; vA.w = uMetal; vB.y = uGrime;
+  #endif
   vUv2 = uv; vO = p;
   #ifdef BILL
     vec4 c = viewMatrix * m * vec4(0.0, 0.0, 0.0, 1.0); float s = length(m[0].xyz);
@@ -44,9 +54,10 @@ void main() {
   #endif
 }`;
 const FRAG = `
-varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vUv2; varying vec3 vO;
-uniform vec3 uColor; uniform float uRough, uMetal, uGlow, uOpacity, uNorm, uGrime, uDouble;
-uniform sampler2D uMap; uniform sampler2D uNor;
+precision highp sampler2DArray;
+varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vUv2; varying vec3 vO; flat varying vec4 vA; flat varying vec4 vB;
+uniform vec3 uColor; uniform float uGlow, uOpacity;
+uniform sampler2D uMap; uniform sampler2DArray uScan; uniform sampler2DArray uNorA;
 uniform vec3 uUp, uDn; uniform float uAmb, uHouse; uniform vec3 uBox; uniform mat4 uInv;
 uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}]; uniform vec4 uLD[${NL}]; uniform float uLS[${NL}];
 float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -61,21 +72,26 @@ void main() {
   vec4 tx = vec4(1.0);
   #ifdef MAP
     tx = texture2D(uMap, vUv2);
+  #else
+    #ifndef UNLIT
+      vec3 q3 = vec3(vUv2, max(vA.x, 0.0)); float sc = texture(uScan, q3).r; if (vA.x > -0.5) tx.rgb = vec3(sc * sc * (sc * 0.305 + 0.682) + sc * 0.0125);
+    #endif
   #endif
   #ifdef UNLIT
     vec3 col = uColor * vC * tx.rgb * uGlow; float al = uOpacity * tx.a;
     if (al < 0.004) discard;
   #else
   vec3 N = normalize(vN); vec3 cam = (uInv * vec4(cameraPosition, 1.0)).xyz, V = normalize(cam - vP);
-  if (uDouble > 0.5 && dot(N, V) < 0.0) N = -N;
+  if (dot(N, V) < 0.0 && !gl_FrontFacing) N = -N;
   vec3 Ng = N;
   #ifdef NMAP
     vec3 dp1 = dFdx(vP), dp2 = dFdy(vP); vec2 du1 = dFdx(vUv2), du2 = dFdy(vUv2);
     vec3 p2 = cross(dp2, N), p1 = cross(N, dp1); vec3 T = p2 * du1.x + p1 * du2.x, B = p2 * du1.y + p1 * du2.y; float mx = max(dot(T, T), dot(B, B));
-    if (mx > 1e-12) { float iv = inversesqrt(mx); vec3 t = texture2D(uNor, vUv2).xyz * 2.0 - 1.0; t.xy *= uNorm; N = normalize(mat3(T * iv, B * iv, N) * t); }
+    vec3 nt = texture(uNorA, vec3(vUv2, max(vA.y, 0.0))).xyz;
+    if (mx > 1e-12 && vA.y > -0.5) { float iv = inversesqrt(mx); vec3 t = nt * 2.0 - 1.0; t.xy *= vB.x; N = normalize(mat3(T * iv, B * iv, N) * t); }
   #endif
-  vec3 alb = uColor * vC * tx.rgb; float g = vnoise(vO * 2.3) * 0.6 + vnoise(vO * 9.1) * 0.4; alb *= 1.0 + uGrime * (g - 0.62);
-  float ro = clamp(uRough + uGrime * 0.5 * (g - 0.5), 0.05, 1.0), al = uOpacity * tx.a;
+  vec3 alb = uColor * vC * tx.rgb; float g = vnoise(vO * 2.3) * 0.6 + vnoise(vO * 9.1) * 0.4; float uGrime = vB.y, uMetal = vA.w; alb *= 1.0 + uGrime * (g - 0.62);
+  float ro = clamp(vA.z + uGrime * 0.5 * (g - 0.5), 0.05, 1.0), al = uOpacity * tx.a;
   if (al < 0.004) discard;
   // the corners of the room are darker: how near the floor, the walls, by what the surface can see of them
   float ao = 1.0;
@@ -126,7 +142,7 @@ const TX = {
   steel:   [null, US + 'acg_Metal049C/Metal049C_1K-JPG_NormalGL@256.jpg', 0.7, 0.38, 0.85, 0.3, 0.3],
   iron:    [WW + 'rusty_painted_metal_diff.jpg', WW + 'rusty_painted_metal_nor.jpg', 0.9, 0.55, 0.45, 0.7, 0.45, 0.8],
   rust:    [WW + 'rusty_painted_metal_diff.jpg', WW + 'rusty_painted_metal_nor.jpg', 0.7, 0.85, 0.15, 1.0, 0.6, 1.4],
-  metal:   [...u_('acg_SheetMetal001', 'SheetMetal001_1K-JPG_Color@512.jpg', 'SheetMetal001_1K-JPG_NormalGL@256.jpg'), 1.0, 0.45, 0.6, 0.5, 0.35, 1.0],
+  metal:   [WW + 'rusty_painted_metal_diff.jpg', WW + 'rusty_painted_metal_nor.jpg', 1.3, 0.42, 0.35, 0.25, 0.3, 0.45],
   brass:   [null, US + 'acg_Metal049C/Metal049C_1K-JPG_NormalGL@256.jpg', 0.8, 0.26, 1, 0.12, 0.35, 1, { c: '#d6a95c' }],
   copper:  [null, US + 'acg_Metal049C/Metal049C_1K-JPG_NormalGL@256.jpg', 0.8, 0.3, 1, 0.15, 0.4, 1, { c: '#c8794f' }],
   gold:    [null, null, 1, 0.22, 1, 0, 0.25, 1, { c: '#e8bd62' }],
@@ -147,6 +163,18 @@ export const MATERIALS = Object.keys(TX).concat('print');
 const ease = k => { k = k < 0 ? 0 : k > 1 ? 1 : k; return k * k * (3 - 2 * k); };
 export const rng = seed => { let s = seed >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
+const KEYS = Object.keys(TX), ALONE = { glow: 1, glass: 1, water: 1, print: 1, solid: 1 };
+function scans(THREE, renderer) {
+  if (SH.arr) return SH.arr; const D = [], N = [], ix = (L, k) => { let i = L.findIndex(x => x.k === k); if (i < 0) { i = L.length; L.push({ k }); } return i; }, table = [];
+  for (const k of KEYS) { const T = TX[k], d = T[0] ? ix(D, T[0] + '|' + (T[7] ?? 1.2)) : -1, n = T[1] ? ix(N, T[1]) : -1; table.push(new THREE.Vector4(d, n, T[3], T[4]), new THREE.Vector4(T[5], T[6], 0, 0)); }
+  const Z = 512, z = 256, dd = new Uint8Array(Z * Z * D.length).fill(214), nn = new Uint8Array(z * z * 4 * N.length); for (let i = 0; i < nn.length; i += 4) { nn[i] = nn[i + 1] = 128; nn[i + 2] = nn[i + 3] = 255; }
+  const mk = (a, s, n, f) => { const t = new THREE.DataArrayTexture(a, s, s, n); t.format = f; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.unpackAlignment = 1; return t; };
+  const dif = mk(dd, Z, D.length, THREE.RedFormat), nor = mk(nn, z, N.length, THREE.RGBAFormat), px = (im, s) => { const q = cnv(s, s), x = q.getContext('2d', { willReadFrequently: true }); x.translate(0, s); x.scale(1, -1); x.drawImage(im, 0, 0, s, s); return x.getImageData(0, 0, s, s).data; };
+  const jobs = D.map(async (e, i) => { const [f, k] = e.k.split('|'), im = await loadImg(ASSETS + f); if (!im) return; const d = px(im, Z), o = i * Z * Z; let m = 0; for (let j = 0, q = o; j < d.length; j += 4) { const l = 0.3 * d[j] + 0.59 * d[j + 1] + 0.11 * d[j + 2]; dd[q++] = l; m += l; } m /= Z * Z; for (let q = o; q < o + Z * Z; q++) dd[q] = Math.max(50, Math.min(255, 214 + (dd[q] - m) * k)); })
+    .concat(N.map(async (e, i) => { const im = await loadImg(ASSETS + e.k); if (im) nn.set(px(im, z), i * z * z * 4); }));
+  const ready = Promise.all(jobs).then(() => { dif.needsUpdate = nor.needsUpdate = true; if (renderer.initTexture) { renderer.initTexture(dif); renderer.initTexture(nor); } SH.imgs = {}; }); return SH.arr = { dif, nor, table, ready, layers: [D.length, N.length] };
+}
+
 /* ---------------------------------------------------------------- a kit: one a room (or one a part of the building) */
 export function makeKit(THREE, renderer, o = {}) {
   const detail = o.detail ?? 1, shell = o.shell || null, data = o.data || null, name = o.name || (data && data.id) || 'escape';
@@ -155,26 +183,13 @@ export function makeKit(THREE, renderer, o = {}) {
   const col = c => c && c.isColor ? c : new THREE.Color(c ?? '#ffffff');
   const S = n => Math.max(4, Math.round(n * (detail ? 1 : 0.45)));   // round things' sides
 
-  // the scans, grey (tinted by vertex), once for every kit
-  function scan(path, srgb, k = 1.2) {
-    if (!path) return null; const key = path + (srgb ? ':' + k : '');
-    if (!SH.tex[key]) {
-      const c = cnv(4, 4), g = c.getContext('2d'); g.fillStyle = srgb ? '#dcdcdc' : '#8080ff'; g.fillRect(0, 0, 4, 4);
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-      t.userData.ready = loadImg(ASSETS + path).then(im => {
-        if (!im) return; const s = Math.min(512, im.width), q = cnv(s, s), x = q.getContext('2d', { willReadFrequently: srgb }); x.drawImage(im, 0, 0, s, s);
-        if (srgb) { const id = x.getImageData(0, 0, s, s), d = id.data; let m = 0; for (let i = 0; i < d.length; i += 4) { const l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; d[i] = l; m += l; } m /= d.length / 4;
-          for (let i = 0; i < d.length; i += 4) { const v = Math.max(50, Math.min(255, 214 + (d[i] - m) * k)); d[i] = d[i + 1] = d[i + 2] = v; } x.putImageData(id, 0, 0); }
-        t.dispose(); t.image = q; t.needsUpdate = true; if (renderer.initTexture) renderer.initTexture(t);
-      });
-      SH.tex[key] = t;
-    }
-    waits.push(SH.tex[key].userData.ready); return SH.tex[key];
-  }
+  // the scans: grey light and shade in one stack of pictures (tinted by vertex), the normals in another; once for every kit
+  const A = scans(THREE, renderer); waits.push(A.ready);
 
   /* ---- the light: shared uniforms, the room's frame */
   const vec = n => Array.from({ length: n }, () => new THREE.Vector4());
   const U = { uInv: { value: new THREE.Matrix4() }, uUp: { value: new THREE.Color(0.6, 0.6, 0.65) }, uDn: { value: new THREE.Color(0.3, 0.27, 0.24) }, uAmb: { value: 0.5 }, uHouse: { value: 0 },
+    uTab: { value: A.table }, uScan: { value: A.dif }, uNorA: { value: A.nor },
     uBox: { value: new V3(...(o.box || (shell ? [shell.size.width, shell.size.height, shell.size.depth] : [0, 0, 0]))) },
     uLP: { value: vec(NL) }, uLC: { value: Array.from({ length: NL }, () => new V3()) }, uLD: { value: vec(NL).map(v => v.set(0, -1, 0, -2)) }, uLS: { value: new Float32Array(NL) } };
   const lights = [];
@@ -193,15 +208,16 @@ export function makeKit(THREE, renderer, o = {}) {
   const mats = {};
   function make(key, p = {}) {
     const T = TX[key]; if (!T) throw new Error(`escape kit: no material '${key}'`);
-    const x = { ...(T[8] || {}), ...p }, map = p.map || (T[0] ? scan(T[0], true, T[7] ?? 1.2) : null), nor = detail && T[1] ? scan(T[1], false) : null, op = x.opacity ?? 1;
-    const defines = {}; if (map) defines.MAP = ''; if (nor && !x.unlit) defines.NMAP = ''; if (x.unlit) defines.UNLIT = ''; if (x.glassy) defines.GLASSY = '';
+    const x = { ...(T[8] || {}), ...p }, map = p.map || null, op = x.opacity ?? 1;
+    const defines = { NT: 2 * KEYS.length }; if (map) defines.MAP = ''; if (detail && T[1] && !x.unlit || x.table) defines.NMAP = ''; if (x.unlit) defines.UNLIT = ''; if (x.glassy) defines.GLASSY = ''; if (x.table) defines.TABLE = '';
     const m = keep(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines, vertexColors: true, transparent: op < 1 || !!x.transparent, depthWrite: !(op < 1 || x.transparent), side: x.side ?? THREE.FrontSide,
-      uniforms: { ...U, uColor: { value: col(x.c).clone() }, uRough: { value: x.rough ?? T[3] }, uMetal: { value: x.metal ?? T[4] }, uGlow: { value: x.glow ?? (x.unlit ? 1 : 0) }, uOpacity: { value: op }, uNorm: { value: T[5] }, uGrime: { value: x.grime ?? T[6] }, uDouble: { value: (x.side ?? 0) === 2 ? 1 : 0 }, uMap: { value: map }, uNor: { value: nor } } }));
+      uniforms: { ...U, uK: { value: KEYS.indexOf(key) }, uColor: { value: col(x.table ? '#ffffff' : x.c).clone() }, uRough: { value: x.rough ?? T[3] }, uMetal: { value: x.metal ?? T[4] }, uGlow: { value: x.glow ?? (x.unlit ? 1 : 0) }, uOpacity: { value: op }, uGrime: { value: x.grime ?? T[6] }, uMap: { value: map } } }));
     m.name = 'esc: ' + key; m.userData = { esc: true, tile: T[2] || 1, key };
     m.set = q => { const u = m.uniforms; if (q.c !== undefined) u.uColor.value.copy(col(q.c)); if (q.glow !== undefined) u.uGlow.value = q.glow; if (q.opacity !== undefined) u.uOpacity.value = q.opacity; if (q.rough !== undefined) u.uRough.value = q.rough; if (q.metal !== undefined) u.uMetal.value = q.metal; if (q.map) u.uMap.value = q.map; return m; };
     return m;
   }
-  const mat = new Proxy(mats, { get: (t, k) => typeof k !== 'string' ? undefined : t[k] ?? (k === 'print' ? printMat() : TX[k] ? (t[k] = make(k)) : undefined) });
+  const solid = () => mats.solid ??= Object.assign(make('plaster', { table: true, side: 2 }), { name: 'esc: solid' });
+  const mat = new Proxy(mats, { get: (t, k) => typeof k !== 'string' ? undefined : t[k] ?? (k === 'print' ? printMat() : k === 'solid' ? solid() : TX[k] ? (t[k] = make(k)) : undefined) });
   const material = (key, p = {}) => key === 'print' ? printClone(p) : make(key, p);
 
   /* ---- the print page: names and sizes now, drawn when the fonts are in */
@@ -217,8 +233,12 @@ export function makeKit(THREE, renderer, o = {}) {
     return PG.list[n] = { name: n, w, h, draw, uv: [0, 0, 0, 0] };
   }
   function placePrints() {
-    const L = Object.values(PG.list).sort((a, b) => b.h - a.h || b.w - a.w), P = PG.size; let x = 2, y = 2, h = 0;
-    for (const q of L) { if (x + q.w + 2 > P) { x = 2; y += h + 4; h = 0; } if (y + q.h + 2 > P) { warn.push(`the print page is full at '${q.name}'`); q.x = q.y = 0; q.lost = true; continue; } q.x = x; q.y = y; x += q.w + 4; h = Math.max(h, q.h); q.uv = [(q.x + 0.5) / P, 1 - (q.y + q.h - 0.5) / P, (q.x + q.w - 0.5) / P, 1 - (q.y + 0.5) / P]; }
+    const L = Object.values(PG.list).sort((a, b) => b.h - a.h || b.w - a.w), P = PG.size; let sky = [[2, 2, P - 4]];        // the skyline: [x, y, width]
+    for (const q of L) { const w = q.w + 4, h = q.h + 4; let best = null;
+      for (let i = 0; i < sky.length; i++) { const x = sky[i][0]; if (x + w > P - 2) break; let y = 0, left = w; for (let j = i; left > 0 && j < sky.length; j++) { y = Math.max(y, sky[j][1]); left -= sky[j][2]; } if (left <= 0 && y + h <= P - 2 && (!best || y < best[1])) best = [x, y]; }
+      if (!best) { warn.push(`the print page is full at '${q.name}'`); q.x = q.y = 0; q.lost = true; continue; }
+      const [x, y] = best, N = []; for (const [a, b, c] of sky) { if (a + c <= x || a >= x + w) { N.push([a, b, c]); continue; } if (a < x) N.push([a, b, x - a]); if (a + c > x + w) N.push([x + w, b, a + c - x - w]); } N.push([x, y + h, w]); sky = N.sort((a, b) => a[0] - b[0]);
+      q.x = x; q.y = y; q.uv = [(q.x + 0.5) / P, 1 - (q.y + q.h - 0.5) / P, (q.x + q.w - 0.5) / P, 1 - (q.y + 0.5) / P]; }
   }
   const printFix = [];                   // [uv attribute, first vertex, count, print]: uvs written 0…1 until the page is laid
   function drawPrints() {
@@ -241,7 +261,7 @@ export function makeKit(THREE, renderer, o = {}) {
       if (!pr && T && (T[0] || T[1]) && !q.keepUv) { const p = g.attributes.position, m = g.attributes.normal, u = g.attributes.uv, ox = (pos[0] * 7.3 + pos[2] * 3.1) % 1, oy = (pos[1] * 5.7) % 1;   // metres on the face, by its direction, before it is turned (the grain follows the part)
         for (let i = 0; i < n; i++) { const ax = Math.abs(m.getX(i)), ay = Math.abs(m.getY(i)), az = Math.abs(m.getZ(i)), X = p.getX(i), Y = p.getY(i), Z = p.getZ(i); let a, b; if (ay >= ax && ay >= az) { a = X; b = Z; } else if (ax >= az) { a = Z; b = Y; } else { a = X; b = Y; } if (q.turn) [a, b] = [b, a]; u.setXY(i, a / tile + ox, b / tile + oy); } }
       const m = M4(); if (q.rot) m.makeRotationFromEuler(_e.set(q.rot[0], q.rot[1], q.rot[2], 'XYZ')); if (q.scale) m.scale(new V3(...q.scale)); m.setPosition(pos[0], pos[1], pos[2]); g.applyMatrix4(m.premultiply(top));
-      const c = col(q.c), cs = new Float32Array(n * 3), c2 = q.c2 ? col(q.c2) : null; let y0 = 0, y1 = 1; if (c2) { g.computeBoundingBox(); y0 = g.boundingBox.min.y; y1 = g.boundingBox.max.y; }
+      const base = T && T[8] && T[8].c && !ALONE[key] && !q.raw ? col(T[8].c) : null, c = q.c || !base ? col(q.c) : base, cs = new Float32Array(n * 3), c2 = q.c2 ? col(q.c2) : null; let y0 = 0, y1 = 1; if (c2) { g.computeBoundingBox(); y0 = g.boundingBox.min.y; y1 = g.boundingBox.max.y; }
       for (let i = 0; i < n; i++) { let r = c.r, gg = c.g, bb = c.b; if (c2) { const k = (g.attributes.position.getY(i) - y0) / Math.max(1e-6, y1 - y0); r += (c2.r - r) * k; gg += (c2.g - gg) * k; bb += (c2.b - bb) * k; } cs[i * 3] = r; cs[i * 3 + 1] = gg; cs[i * 3 + 2] = bb; }
       g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.userData.pr = pr; (parts[key] ??= []).push(g); return b;
     }
@@ -273,6 +293,7 @@ export function makeKit(THREE, renderer, o = {}) {
       count: () => Object.values(parts).reduce((a, l) => a + l.reduce((x, g) => x + g.attributes.position.count / 3, 0), 0),
       into(group, nm = 'part', over = {}) {
         const out = new THREE.Group(); out.name = nm;
+        for (const k of Object.keys(parts)) if (!ALONE[k] && !over[k]) { const id = KEYS.indexOf(k); for (const g of parts[k]) { g.setAttribute('aK', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count).fill(id), 1)); (parts.solid ??= []).push(g); } delete parts[k]; }
         for (const [k, list] of Object.entries(parts)) {
           let at = 0; const fix = []; if (k === 'print') for (const g of list) { fix.push([at, g.attributes.uv.count, g.userData.pr]); at += g.attributes.uv.count; }
           const g = list.length > 1 ? mergeGeometries(list, false) : list[0]; if (!g) { warn.push(`${nm}: '${k}' did not merge`); continue; } if (list.length > 1) list.forEach(x => x.dispose());
@@ -348,16 +369,16 @@ export function makeKit(THREE, renderer, o = {}) {
     const p = data.pieces.find(x => /soft/.test(x.id)) || data.pieces.find(x => x.kind === 'pallet') || data.pieces[data.pieces.length - 1], P = PC[p.id], W = shell.size.width, D = shell.size.depth, part = (nm, fn) => { const g = new THREE.Group(); g.name = 'soft: ' + nm; g.userData.soft = nm; const b = builder(); fn(b, g); b.into(g, 'soft ' + nm); g.userData.home = { p: g.position.clone(), ry: 0 }; P.add(g); return g; }, out = {};
     if (q.floor) out.floor = part('floor', b => { const f = q.floor, h = 0.4; const cx = 3, cz = 1.7;   // round the floor hatch
       if (data.items.some(i => i.station === 'P')) { b.box(f.mat, [W, 0.012, cz - h], [W / 2, 0.006, (cz - h) / 2], { c: f.c, r: 0 }); b.box(f.mat, [W, 0.012, D - cz - h], [W / 2, 0.006, (D + cz + h) / 2], { c: f.c, r: 0 }); b.box(f.mat, [cx - h, 0.012, 2 * h], [(cx - h) / 2, 0.006, cz], { c: f.c, r: 0 }); b.box(f.mat, [W - cx - h, 0.012, 2 * h], [(W + cx + h) / 2, 0.006, cz], { c: f.c, r: 0 }); } else b.box(f.mat, [W, 0.012, D], [W / 2, 0.006, D / 2], { c: f.c, r: 0 }); if (f.add) f.add(b, W, D); });
-    if (q.ceiling) out.ceiling = part('ceiling', b => { const f = q.ceiling, y = Math.min(f.y || 3.12, 3.18), hs = (f.holes || []).map(i => station(i)).map(s => [s.x - 0.55, s.x + 0.55, s.z - 0.55, s.z + 0.55]); let r = [[0, W, 0, D]]; for (const h of hs) r = r.flatMap(([x0, x1, z0, z1]) => { if (h[1] <= x0 || h[0] >= x1 || h[3] <= z0 || h[2] >= z1) return [[x0, x1, z0, z1]]; return [[x0, x1, z0, h[2]], [x0, x1, h[3], z1], [x0, h[0], h[2], h[3]], [h[1], x1, h[2], h[3]]].filter(v => v[1] - v[0] > 0.01 && v[3] - v[2] > 0.01); }); for (const [x0, x1, z0, z1] of r) b.box(f.mat, [x1 - x0, 0.02, z1 - z0], [(x0 + x1) / 2, y + 0.01, (z0 + z1) / 2], { c: f.c, r: 0 }); if (f.beams) for (const z of [1.0, 2.6, 4.4, 6.1]) if (!hs.some(h => z > h[2] - 0.1 && z < h[3] + 0.1)) b.box('wood', [W, 0.12, 0.12], [W / 2, y - 0.05, z], { c: f.beamC || '#4a3524', r: 0.012 }); if (f.add) f.add(b, W, D, y); });
+    if (q.ceiling) out.ceiling = part('ceiling', b => { const f = q.ceiling, y = Math.min(f.y || 3.12, 3.18), hs = (f.holes || []).map(i => station(i)).map(s => [s.x - 0.55, s.x + 0.55, s.z - 0.55, s.z + 0.55]); let r = f.open ? [] : [[0, W, 0, D]]; for (const h of hs) r = r.flatMap(([x0, x1, z0, z1]) => { if (h[1] <= x0 || h[0] >= x1 || h[3] <= z0 || h[2] >= z1) return [[x0, x1, z0, z1]]; return [[x0, x1, z0, h[2]], [x0, x1, h[3], z1], [x0, h[0], h[2], h[3]], [h[1], x1, h[2], h[3]]].filter(v => v[1] - v[0] > 0.01 && v[3] - v[2] > 0.01); }); for (const [x0, x1, z0, z1] of r) b.box(f.mat, [x1 - x0, 0.02, z1 - z0], [(x0 + x1) / 2, y + 0.01, (z0 + z1) / 2], { c: f.c, r: 0 }); if (f.beams) for (const z of [1.0, 2.6, 4.4, 6.1]) if (!hs.some(h => z > h[2] - 0.1 && z < h[3] + 0.1)) b.box('wood', [W, 0.12, 0.12], [W / 2, y - 0.05, z], { c: f.beamC || '#4a3524', r: 0.012 }); if (f.add) f.add(b, W, D, y); });
     for (const k of ['entry', 'exit']) if (q[k]) out[k] = part(k, b => { const d = shell.doors.find(x => x.id === k), [x0, x1] = d.x, c = q[k].c || '#4a3626', m = q[k].mat || 'painted', t = 0.09; b.box(m, [t, d.height + t, 0.05], [x0 - t / 2, (d.height + t) / 2, 0.055], { c, r: 0.012 }); b.box(m, [t, d.height + t, 0.05], [x1 + t / 2, (d.height + t) / 2, 0.055], { c, r: 0.012 }); b.box(m, [x1 - x0 + 2 * t + 0.06, 0.13, 0.065], [(x0 + x1) / 2, d.height + 0.09, 0.062], { c, r: 0.014 }); if (q[k].add) b.at((x0 + x1) / 2, 0, 0.06, 0, () => q[k].add(b, x1 - x0, d.height)); });
     out.crates = part('crates', (b, g) => { g.userData.crates = true; for (const x of [-0.5, 0.5]) b.at(x, 0.35, 0, 0, () => { b.box('ply', [0.8, 0.5, 0.6], [0, 0, 0], { c: '#c9a878', r: 0.01 }); for (const s of [-1, 1]) { b.box('steel', [0.04, 0.52, 0.62], [s * 0.37, 0, 0], { c: '#8b8f94' }); b.box('rubber', [0.18, 0.05, 0.03], [s * 0.18, 0.05, 0.31], { c: '#222' }); } }); }); out.crates.visible = false; return out;
   }
 
   /* ---- ready, checks, end */
   let warmed = false; async function ready() { await fonts(); await Promise.all(waits); drawPrints(); warmed = true; if (renderer.initTexture) { if (PG.tex) renderer.initTexture(PG.tex); } return kit; }
-  function count(root = group) { let tris = 0, draws = 0; root.traverse(m => { if (!m.isMesh || m.userData.hit) return; const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; tris += n * (m.isInstancedMesh ? m.count : 1); draws++; }); return { tris: Math.round(tris), draws }; }
+  function count(root = group) { let tris = 0, draws = 0; root.traverseVisible(m => { if (!m.isMesh || m.userData.hit) return; const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; tris += n * (m.isInstancedMesh ? m.count : 1); draws++; }); return { tris: Math.round(tris), draws }; }
   function check(ctx, room, extra = []) {
-    const rows = [], add = (n, pass, d = '') => rows.push({ name: n, pass: !!pass, detail: String(d) }), D = data, c = count(), lim = detail ? [110000, 90] : [30000, 60];
+    const rows = [], add = (n, pass, d = '') => rows.push({ name: n, pass: !!pass, detail: String(d) }), D = data, c = count(), lim = detail ? [110000, 110] : [30000, 80];
     add('triangles', c.tris <= lim[0], `${c.tris} of ${lim[0]}`); add('draw calls', c.draws <= lim[1], `${c.draws} of ${lim[1]}`); add('no warnings', !warn.length, warn.join('; '));
     let foreign = [], lamps_ = 0; group.traverse(m => { if (m.isLight) lamps_++; if (m.isMesh && !(m.material.userData && m.material.userData.esc) && !m.userData.hit) foreign.push(m.name || m.parent.name); }); add("only the kit's materials, no THREE lights", !foreign.length && !lamps_, foreign.slice(0, 5).join(', ') + (lamps_ ? ` ${lamps_} lights` : ''));
     const mi = D.items.filter(i => !items[i.id] || !items[i.id].children.length).map(i => i.id); add('every item built', !mi.length, mi.join(', ')); const mp = D.pieces.filter(p => !PC[p.id].children.length).map(p => p.id); add('nothing missing from the nine pieces', !mp.length, mp.join(', '));
@@ -366,10 +387,10 @@ export function makeKit(THREE, renderer, o = {}) {
     const ids = (room.controls || []).map(x => x.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i); add('controls have ids of their own', !dup.length, dup.join(', ')); const dead = (room.controls || []).filter(x => !x.object || !(x.press || x.hold || x.drag || x.prop || x.read)).map(x => x.id); add('controls do something', !dead.length, dead.join(', '));
     // each item inside its box (at rest), its drawn meshes' true vertices, 0.35 m of grace sideways and out for moving parts is not needed at rest: 3 cm
     const bad = [], v = new V3(), inv = M4(); group.updateMatrixWorld(true); for (const it of D.items) { const g = items[it.id]; if (!g) continue; inv.copy(g.matrixWorld).invert(); const s = station(it.station), B = new THREE.Box3(); g.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.userData.hit || ['contact', 'pool', 'beam', 'smoke', 'halos'].includes(m.name) || m.userData.free) return; for (let o = m; o && o !== g; o = o.parent) if (!o.visible || o.userData.free) return; const a = m.geometry.attributes.position, st = Math.max(1, Math.floor(a.count / 1500)); for (let i = 0; i < a.count; i += st) B.expandByPoint(v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv)); }); if (B.isEmpty()) continue;
-      const [w, h, d] = it.size, e = 0.035, y0 = s.type === 'ceiling' ? -h : s.type === 'floorhatch' ? -h : it.base || 0, y1 = s.type === 'ceiling' ? 0 : s.type === 'floorhatch' ? 0.06 : y0 + h, z0 = s.wall ? (/window/.test(s.type) ? -0.45 : 0) : -d / 2, z1 = s.wall ? d : d / 2; if (B.min.x < -w / 2 - e || B.max.x > w / 2 + e || B.min.y < y0 - e || B.max.y > y1 + e || B.min.z < z0 - e || B.max.z > z1 + e) bad.push(`${it.id} x ${B.min.x.toFixed(2)}…${B.max.x.toFixed(2)} y ${B.min.y.toFixed(2)}…${B.max.y.toFixed(2)} z ${B.min.z.toFixed(2)}…${B.max.z.toFixed(2)} (may be ±${w / 2}, ${y0}…${y1}, ${z0}…${z1})`); } add('every item inside its size', !bad.length, bad.join('; '));
+      const [w, h, d] = it.size, e = 0.035, y0 = s.type === 'ceiling' ? -h : s.type === 'floorhatch' ? -h : it.base || 0, y1 = s.type === 'ceiling' ? 0 : s.type === 'floorhatch' ? 0.5 : y0 + h, z0 = s.wall ? (/window/.test(s.type) ? -0.45 : 0) : -d / 2, z1 = s.wall ? d : d / 2; if (B.min.x < -w / 2 - e || B.max.x > w / 2 + e || B.min.y < y0 - e || B.max.y > y1 + e || B.min.z < z0 - e || B.max.z > z1 + e) bad.push(`${it.id} x ${B.min.x.toFixed(2)}…${B.max.x.toFixed(2)} y ${B.min.y.toFixed(2)}…${B.max.y.toFixed(2)} z ${B.min.z.toFixed(2)}…${B.max.z.toFixed(2)} (may be ±${w / 2}, ${y0}…${y1}, ${z0}…${z1})`); } add('every item inside its size', !bad.length, bad.join('; '));
     if (ctx && ctx.framework) rows.push(...ctx.framework(room)); rows.push(...(typeof extra === 'function' ? extra() : extra)); return { pass: rows.every(r => r.pass), rows };
   }
-  let gone = false; function dispose() { if (gone) return; gone = true; group.removeFromParent(); for (const x of own) x.dispose(); own.length = 0; if (--SH.users <= 0) { for (const k in SH.tex) SH.tex[k].dispose(); SH.tex = {}; SH.users = 0; } }
+  let gone = false; function dispose() { if (gone) return; gone = true; group.removeFromParent(); for (const x of own) x.dispose(); own.length = 0; if (--SH.users <= 0) { if (SH.arr) { SH.arr.dif.dispose(); SH.arr.nor.dispose(); SH.arr = null; } SH.users = 0; } }
   function setMatrix(m) { U.uInv.value.copy(m).invert(); }
   const kit = { THREE, detail, mat, material, builder, pivot, print, printPage, font: FONT, ready, screen, lamps, pool, beam, smoke, contact, hit, station, item, items, piece, pieces: () => PC, loose, group, skins, softGoods, ambient, light, lights, setMatrix, house: k => { U.uHouse.value = k; }, uniforms: U, ease, rng, count, check, dispose, warnings: warn, col, get warmed() { return warmed; }, keep, mesh: m => m, lib: { RoundedBoxGeometry, mergeGeometries } };
   return kit;

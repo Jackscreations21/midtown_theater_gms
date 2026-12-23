@@ -57,7 +57,8 @@ export class RoomGame {
   drop(pid) { this.setProp(pid, 'home'); return true; }
   showProp(a) { const m = (this.room && this.room.props || {})[a], q = this.props[a]; if (!m) return; const one = (d, st) => { if (d.object) d.object.visible = q.state !== 'hidden' && st === 'home'; if (d.used && d.used.isObject3D) d.used.visible = q.state !== 'hidden' && st === 'used'; if (d.show) d.show(q.state === 'hidden' ? 'hidden' : st); }; if (m.parts) for (const k in m.parts) one(m.parts[k], q.parts[k]); if (!m.parts || m.object) one(m, q.state); }
   /* ---- solving */
-  spend(p) { for (const n of p.needs) if (this.props[n] && this.props[n].state !== 'hidden') this.setProp(n, 'used', true); }
+  spend(p) {                      // what the answer took is used; of several (six bricks, three wanted) the others go home
+    const a = answerOf(p, this.inp(p.id)); for (const n of p.needs) { const q = this.props[n]; if (!q || q.state === 'hidden') continue; const some = q.parts && Array.isArray(a) && a.some(x => S(x) in q.parts); if (!some) { this.setProp(n, 'used', true); continue; } for (const k in q.parts) this.setProp(n + '.' + k, a.some(x => S(x) === k) ? 'used' : 'home', true); } }
   solve(id, o = {}) {             // plays its effects; instant: straight to done
     const q = this.P[id]; if (!q || q.state === 'done' || q.state === 'solving') return false; const i = this.inp(id); q.value = answerOf(q.p, i); q.state = 'solving'; q.t = 0; q.on.clear(); this.spend(q.p); this.show(id, o); this.emit('solve', id, o); if (o.instant) { q.t = 1e9; this.finishSolve(id, o); } return true;
   }
