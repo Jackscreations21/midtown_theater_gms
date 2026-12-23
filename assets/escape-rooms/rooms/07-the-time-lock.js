@@ -253,15 +253,15 @@ export async function build(ctx) {
   // ---- R2: the bolt work behind glass, three levers under it
   const bw = I('boltwindow'), BY = 1.27;                                       // the works' middle (the item's own foot is the floor: base is in the data)
   { const b = kit.builder();
-    b.box(M, [1.2, 1.6, 0.02], [0, 1.2, 0.042], { c: '#3c4247' }); b.print('turned', [0.5, 0.5], [-0.26, BY + 0.22, 0.0535]); b.print('turned', [0.5, 0.5], [0.26, BY + 0.22, 0.0535]); b.print('turned', [0.5, 0.5], [-0.26, BY - 0.27, 0.0535]); b.print('turned', [0.5, 0.5], [0.26, BY - 0.27, 0.0535]);
+    b.box(M, [1.2, 1.6, 0.02], [0, 1.2, 0.069], { c: '#3c4247' }); b.print('turned', [0.5, 0.5], [-0.26, BY + 0.22, 0.0805]); b.print('turned', [0.5, 0.5], [0.26, BY + 0.22, 0.0805]); b.print('turned', [0.5, 0.5], [-0.26, BY - 0.27, 0.0805]); b.print('turned', [0.5, 0.5], [0.26, BY - 0.27, 0.0805]);
     for (const s of [-1, 1]) b.box(M, [0.08, 1.2, 0.36], [s * 0.56, BY + 0.08, 0.19], { c: STEELD, r: 0.02 }); b.box(M, [1.2, 0.09, 0.37], [0, 1.955, 0.195], { c: STEELD, r: 0.02 }); b.box(M, [1.2, 0.36, 0.37], [0, 0.58, 0.195], { c: STEELD, r: 0.02 }); b.box(M, [1.16, 0.02, 0.38], [0, 0.77, 0.2], { c: BRASS });
     b.frame(M, [1.06, 1.16], [0, 1.345, 0.36], { c: BRASS, bar: 0.03, depth: 0.03 }); b.screws(M, [...Array(8)].flatMap((_, i) => [[-0.56, 0.86 + i * 0.145, 0.372], [0.56, 0.86 + i * 0.145, 0.372]]), 0.012);
     // the fixed guides, a train of wheels' arbors and the brass bridge
-    for (const [i, y] of [[0, BY + 0.33], [1, BY], [2, BY - 0.33]]) for (const x of [-0.3, 0.12]) { b.box(M, [0.05, 0.13, 0.09], [x, y, 0.095], { c: BRASS, r: 0.012 }); b.screws(M, [[x, y + 0.05, 0.143], [x, y - 0.05, 0.143]], 0.007); }
-    b.box(M, [0.03, 1.02, 0.05], [0.49, BY + 0.02, 0.2], { c: BRASS, r: 0.006 }); b.print('plMaker', [0.24, 0.072], [-0.09, BY + 0.17, 0.09]); b.box(M, [0.26, 0.09, 0.03], [-0.09, BY + 0.17, 0.072], { c: BRASS, r: 0.008 });
+    for (const [i, y] of [[0, BY + 0.33], [1, BY], [2, BY - 0.33]]) for (const x of [-0.3, 0.12]) { b.box(M, [0.05, 0.13, 0.09], [x, y, 0.108], { c: BRASS, r: 0.012 }); b.screws(M, [[x, y + 0.05, 0.156], [x, y - 0.05, 0.156]], 0.007); }
+    b.box(M, [0.03, 1.02, 0.05], [0.49, BY + 0.02, 0.2], { c: BRASS, r: 0.006 }); b.print('plMaker', [0.24, 0.072], [-0.09, BY + 0.17, 0.106]); b.box(M, [0.26, 0.09, 0.03], [-0.09, BY + 0.17, 0.09], { c: BRASS, r: 0.008 });
     b.print('levcard', [0.36, 0.146], [-0.37, 0.52, 0.382]); b.print('plLevers', [0.62, 0.05], [0.2, 0.73, 0.382]);
     for (const x of [0, 0.2, 0.4]) { b.box(M, [0.05, 0.26, 0.012], [x, 0.57, 0.384], { c: '#23282c', r: 0.004 }); } b.into(bw, 'boltcase'); }
-  const boltAt = [BY + 0.33, BY, BY - 0.33], bolts = boltAt.map((y, i) => kit.pivot(bw, [0, y, 0.105], b => {
+  const boltAt = [BY + 0.33, BY, BY - 0.33], bolts = boltAt.map((y, i) => kit.pivot(bw, [0, y, 0.118], b => {
     b.cyl(M, [0.034, 0.034, 0.62], [-0.1, 0, 0], { c: STEEL, rot: [0, 0, Math.PI / 2], seg: 24 }); b.cyl(M, [0.034, 0.02, 0.05], [-0.434, 0, 0], { c: '#d6dade', rot: [0, 0, Math.PI / 2], seg: 24 }); b.torus(M, [0.037, 0.006], [-0.06, 0, 0], { c: BRASS, rot: [0, Math.PI / 2, 0], seg: 20 }); b.box(M, [0.05, 0.1, 0.03], [0.18, 0.02, 0.04], { c: BRASS, r: 0.008 }); digits(b, i + 1, -0.17, 0, 0.0365, 0.045);
   }));
   const cranks = boltAt.map((y, i) => kit.pivot(bw, [0.33, y - 0.1, 0.155], b => { b.cyl(M, [0.05, 0.05, 0.02], [0, 0, 0], { c: BRASS, rot: [Math.PI / 2, 0, 0], seg: 20 }); b.box(M, [0.03, 0.2, 0.016], [0, 0.07, 0.014], { c: STEEL, r: 0.007 }); b.cyl(M, [0.016, 0.016, 0.03], [0, 0.15, 0.02], { c: BRASSD, rot: [Math.PI / 2, 0, 0], seg: 12 }); }));
@@ -436,7 +436,7 @@ export async function build(ctx) {
   const dress = (W, H, gaps) => b => {                                        // the marble, the brass rail and the riveted battens; the doorways left out
     let runs = [[0, W]]; for (const [a, c] of gaps) runs = runs.flatMap(([x, y]) => [[x, Math.min(y, a)], [Math.max(x, c), y]]).filter(r => r[1] - r[0] > 0.03);
     for (const [x0, x1] of runs) { const n = Math.max(1, Math.round((x1 - x0) / 0.7)), w = (x1 - x0) / n; for (let i = 0; i < n; i++) { b.box('stone', [w - 0.006, 0.78, 0.02], [x0 + (i + 0.5) * w, 0.5, 0.04], { c: MARBLE, r: 0.004 }); b.print('marble' + (i % 2), [w - 0.012, 0.772], [x0 + (i + 0.5) * w, 0.5, 0.0505], { rot: [0, 0, i % 4 > 1 ? Math.PI : 0] }); } b.box('stone', [x1 - x0, 0.12, 0.035], [(x0 + x1) / 2, 0.06, 0.046], { c: '#6e6a62', r: 0.01 }); b.box('stone', [x1 - x0, 0.05, 0.045], [(x0 + x1) / 2, 0.91, 0.05], { c: '#b98f3a', r: 0.012 }); }
-    const inGap = x => gaps.some(([a, c]) => x > a && x < c); for (let x = 0.6; x < W - 0.3; x += 1.2) { if (inGap(x)) continue; b.box('stone', [0.05, H - 1.08, 0.014], [x, 0.94 + (H - 1.08) / 2, 0.035], { c: '#7f888e', r: 0.004 }); if (full) for (let i = 0; i < 7; i++) b.cyl('stone', [0.008, 0.010, 0.006], [x, 1.1 + i * 0.29, 0.044], { c: '#b9bec2', rot: [Math.PI / 2, 0, 0], seg: 5 }); }
+    const inGap = x => gaps.some(([a, c]) => x > a && x < c); for (let x = 0.6; x < W - 0.3; x += 1.2) { if (inGap(x)) continue; b.box('stone', [0.05, H - 1.08, 0.014], [x, 0.94 + (H - 1.08) / 2, 0.03], { c: '#7f888e', r: 0.004 }); if (full) for (let i = 0; i < 7; i++) b.cyl('stone', [0.008, 0.010, 0.006], [x, 1.1 + i * 0.29, 0.035], { c: '#b9bec2', rot: [Math.PI / 2, 0, 0], seg: 5 }); }
     b.box('stone', [W, 0.09, 0.03], [W / 2, H - 0.06, 0.044], { c: '#7f888e', r: 0.01 });
   };
   const skin = gaps => (full ? { add: (b, W, H) => dress(W, H, gaps)(b) } : {});
