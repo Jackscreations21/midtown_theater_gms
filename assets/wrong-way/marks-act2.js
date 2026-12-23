@@ -87,6 +87,10 @@ const S = {
   'ww-09': { 'wall-doorway': st(0, 2.75, TOR), 'box-first-step': st(-0.95, 2.8, TOR), 'box-by-guitar': st(-3.4, 3.05, -1.2), 'box-guitar': pr(-4.0, 0, 3.45, H), 'box-annie-plays': st(-4.0, 2.8, H), 'box-annie-looks-up': st(-2.4, 2.9, -2.6) },
   'curtain-call': { ...CALL, 'call-young-annie': st(-0.95, 2.6, H), 'call-older-annie': st(0.75, 2.6, H), 'wall-doorway': st(0, 2.75, H), 'call-guitar-vocal': st(2.4, 2.95, H, L), 'call-bass': st(-2.6, 2.95, H, L), 'call-drums': st(1.25, 3.3, H, L) },
 };
+/* the bar, the courtroom and the apartment are turned round left for right to stand as Act One's do (the bar's door at the
+   audience's right, the apartment's at its left): the numbers above are written the other way, mirrored here about the box's middle */
+export const mirror = k => ({ ...k, x: +(-8 - k.x).toFixed(3), ry: +(-k.ry).toFixed(3) });
+for (const id of ['ww-03', 'ww-06']) for (const n in S[id]) S[id][n] = mirror(S[id][n]);
 export const SCENES = ['intermission', 'ww-spoken-act2-scene1', 'ww-01', 'ww-spoken-act2-reset1', 'ww-02', 'ww-spoken-act2-reset2', 'ww-03', 'ww-spoken-act2-reset3', 'ww-04', 'ww-spoken-act2-scene2', 'ww-05',
   'ww-spoken-act2-reset4', 'ww-06', 'ww-spoken-act2-reset5', 'ww-07', 'ww-08', 'ww-spoken-act2-scene3', 'ww-09', 'curtain-call'];
 const boxed = id => /^ww-0|scene3|curtain/.test(id);
