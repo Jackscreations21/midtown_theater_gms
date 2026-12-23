@@ -146,7 +146,7 @@ export function makeKit(THREE, o) {
         const a = n.fromBufferAttribute(N, i), ax = Math.abs(a.x), ay = Math.abs(a.y), az = Math.abs(a.z), x = A.getX(i), y = A.getY(i), z = A.getZ(i); let s, t;
         const sc = p.m.elements, lx = Math.hypot(sc[0], sc[1], sc[2]), ly = Math.hypot(sc[4], sc[5], sc[6]), lz = Math.hypot(sc[8], sc[9], sc[10]);
         if (ax >= ay && ax >= az) { s = z * lz; t = y * ly; } else if (ay >= az) { s = x * lx; t = z * lz; } else { s = x * lx; t = y * ly; }
-        if (p.uvKeep) { uv[(o + i) * 2] = U.getX(i); uv[(o + i) * 2 + 1] = U.getY(i); } else { uv[(o + i) * 2] = s / tile + jx; uv[(o + i) * 2 + 1] = t / tile + jy; }
+        if (p.uvKeep && U) { uv[(o + i) * 2] = U.getX(i); uv[(o + i) * 2 + 1] = U.getY(i); } else { uv[(o + i) * 2] = s / tile + jx; uv[(o + i) * 2 + 1] = t / tile + jy; }
         v.set(x, y, z).applyMatrix4(p.m); pos.set([v.x, v.y, v.z], (o + i) * 3); a.applyMatrix3(nm).normalize(); nor.set([a.x, a.y, a.z], (o + i) * 3); col.set([p.c.r, p.c.g, p.c.b], (o + i) * 3);
       }
       const m = I ? I.count : A.count; for (let i = 0; i < m; i++) idx[q + i] = o + (I ? I.getX(i) : i); if (flip) for (let i = 0; i < m; i += 3) { const k = idx[q + i]; idx[q + i] = idx[q + i + 1]; idx[q + i + 1] = k; }

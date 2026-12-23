@@ -46,9 +46,8 @@ export async function build(ctx) {
   const halo = (() => { const c = kit.cnv(128, 128), g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,0.8)'); r.addColorStop(0.25, 'rgba(255,255,255,0.3)'); r.addColorStop(0.6, 'rgba(255,255,255,0.07)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return kit.ctex(c); })();
 
   /* ---- THE PRACTICALS: { name: { meshes, mesh, setLevel(v), level, color, owner } }: the engine owns the levels */
-  const practicals = {}; let owner = null, filing = true;
+  const practicals = {}; let owner = null;
   function L(name, b, geo, color, x, y, z, o = {}) {
-    if (!filing) return;
     const parts = (o.many || [[0, 0, 0, null]]).map(p => ({ g: geo, m: b.stack[b.stack.length - 1].clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(x + p[0], y + p[1], z + p[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, 0, 'YXZ')), new THREE.Vector3(1, 1, 1))), c: new THREE.Color(p[3] == null ? 0xffffff : p[3]), uvKeep: true }));
     const g = kit.merge(parts, 1), lit = new THREE.Color(color).multiplyScalar(o.gain || 1), off = new THREE.Color(o.base == null ? 0x101010 : o.base);
     if (o.print) { const p = kit.P[o.print], U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, lerp(p.u0, p.u1, U.getX(i)), lerp(p.v0, p.v1, U.getY(i))); }
@@ -65,16 +64,35 @@ export async function build(ctx) {
   START.intermission = -INTERVAL; LEN.intermission = INTERVAL;
   const at = (id, t) => START[id] + t, IV = (m, s = 0) => -INTERVAL + m * 60 + s, w1 = 'ww-01', w3 = 'ww-03', w8 = 'ww-08';
 
-  /* ---- PIECES. A piece is a group with its own merged meshes; tracks move it. `fixed` ones are drawn as one merge once they are in */
-  const pieces = {}, live = [];
-  const mkMeshes = (g, b, name) => { for (const m of b.meshes(name)) { m.castShadow = SHADOW && !/decal|glass/.test(m.userData.mat); m.receiveShadow = true; g.add(m); } };
-  function piece(id, fn, pose, o = {}) {
-    const g = new THREE.Group(); g.name = 'ww2: ' + id; const b = new kit.Build(), [x, y, z, ry] = pose; owner = g;
-    fn(b, L, kit); mkMeshes(g, b, id); g.position.set(x, y, z); g.rotation.y = ry || 0; group.add(g);
-    const p = pieces[id] = { id, g, fn, pose: { x, y, z, ry: ry || 0 }, kids: [], uses: [], ...o }; g.traverse(m => { if (m.isMesh && !m.userData.practical && !m.userData.glow) (p.solid = p.solid || []).push(m); });
-    return p;
+  /* ---- PIECES. Everything solid on this stage is in ONE mesh a material (about 18 draws, wherever it all is): each piece owns a run
+     of vertices in each, kept in its own frame, and is moved by writing that run through its matrix, only on the frames it moves
+     (a few thousand vertices: under a millisecond). A piece's group carries its pose and its practicals. */
+  const pieces = {}, DYN = {}, dynList = [];
+  function file(id, g, fn) { const b = new kit.Build(); owner = g; fn(b, L, kit); for (const m in b.parts) (DYN[m] = DYN[m] || []).push([id, b.parts[m]]); dynList.push({ id, g, runs: [], last: null, box: new THREE.Box3() }); }
+  function piece(id, fn, pose, o = {}) { const g = new THREE.Group(), [x, y, z, ry] = pose; g.name = 'ww2: ' + id; g.position.set(x, y, z); g.rotation.y = ry || 0; group.add(g); file(id, g, fn); return (pieces[id] = { id, g, pose: { x, y, z, ry: ry || 0 }, uses: [], ...o }); }
+  function kid(p, id, fn, pose, ry = 0) { const g = new THREE.Group(); g.name = 'ww2: ' + id; g.position.set(...pose); g.rotation.y = ry; p.g.add(g); file(id, g, fn); return { id, g }; }
+  const solids = [];
+  function mergeAll() {
+    const byId = Object.fromEntries(dynList.map(d => [d.id, d]));
+    for (const m in DYN) {
+      const parts = []; let n = 0; const run = []; for (const [id, ps] of DYN[m]) { const a = n; for (const q of ps) { parts.push(q); n += q.g.attributes.position.count; } run.push([id, a, n]); }
+      const g = kit.merge(parts, M[m].userData.tile), P = g.attributes.position, N = g.attributes.normal, me = new THREE.Mesh(g, M[m]), rec = { P, N, p0: P.array.slice(), n0: N.array.slice(), full: true };
+      P.setUsage(THREE.DynamicDrawUsage); N.setUsage(THREE.DynamicDrawUsage); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 6, 6), 40); me.frustumCulled = false; me.name = 'ww2 stage: ' + m; me.castShadow = SHADOW && !/decal|glass/.test(m); me.receiveShadow = true; if (/decal|glass/.test(m)) me.renderOrder = m === 'glass' ? 3 : 2; me.onAfterRender = () => { rec.full = false; }; group.add(me); solids.push(me);
+      for (const [id, a, e] of run) { byId[id].runs.push({ rec, a, e }); if (m !== 'decal') for (let i = a; i < e; i++) byId[id].box.expandByPoint(vtx.fromArray(rec.p0, i * 3)); }
+    }
   }
-  function kid(p, id, fn, pose, ry = 0) { const g = new THREE.Group(); g.name = 'ww2: ' + id; const b = new kit.Build(); owner = g; fn(b, L, kit); mkMeshes(g, b, id); g.position.set(...pose); g.rotation.y = ry; p.g.add(g); const k = { id, g, fn, pose, ry }; p.kids.push(k); return k; }
+  const vtx = new THREE.Vector3(), mx = new THREE.Matrix4();
+  function flush() {
+    for (const d of dynList) {
+      let hid = !d.g.visible && !d.stay; d.g.updateMatrix(); mx.copy(d.g.matrix); if (d.g.parent !== group) { d.g.parent.updateMatrix(); mx.premultiply(d.g.parent.matrix); if (!d.g.parent.visible && !d.g.parent.userData.stay) hid = true; } if (hid) mx.makeScale(0, 0, 0);
+      const E = mx.elements; if (d.last && d.last.every((v, i) => Math.abs(v - E[i]) < 1e-6)) continue; d.last = E.slice();
+      for (const { rec, a, e } of d.runs) {
+        const p = rec.P.array, n = rec.N.array, p0 = rec.p0, n0 = rec.n0;
+        for (let i = a * 3; i < e * 3; i += 3) { let x = p0[i], y = p0[i + 1], z = p0[i + 2]; p[i] = E[0] * x + E[4] * y + E[8] * z + E[12]; p[i + 1] = E[1] * x + E[5] * y + E[9] * z + E[13]; p[i + 2] = E[2] * x + E[6] * y + E[10] * z + E[14]; if (hid) continue; x = n0[i]; y = n0[i + 1]; z = n0[i + 2]; n[i] = E[0] * x + E[4] * y + E[8] * z; n[i + 1] = E[1] * x + E[5] * y + E[9] * z; n[i + 2] = E[2] * x + E[6] * y + E[10] * z; }
+        for (const at of [rec.P, rec.N]) { if (at.updateRanges.length > 60) { rec.full = true; } if (rec.full) at.clearUpdateRanges(); else at.addUpdateRange(a * 3, (e - a) * 3); at.needsUpdate = true; }
+      }
+    }
+  }
 
   // THE FRAME
   piece('loft', b => { FR.loft(b); FR.backline(b, kit); b.slab('block', 0x6d7c84, -8.0, 8.0, D.deck, D.wallTop, D.z1 - 0.05, D.z1 - 0.012, 0.004); b.slab('paint', 0x2a2d30, -8.0, 8.0, D.deck, D.deck + 0.14, D.z1 - 0.062, D.z1 - 0.045, 0.004); b.slab('wood', 0x2a2622, -8.05, 8.05, D.wallTop, D.wallTop + 0.05, D.z1 - 0.08, D.z1 + 0.06, 0.006); for (const [x, y] of [[-5.5, 5.9], [5.2, 5.9], [-1.2, 5.95]]) b.decal('drips', 4.6, 1.9, x, y, D.z1 - 0.0535, PI);
@@ -104,7 +122,7 @@ export async function build(ctx) {
   curMat.onBeforeCompile = sh => { Object.assign(sh.uniforms, curU); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uB, uP;').replace('#include <begin_vertex>', `#include <begin_vertex>\n{ float s = clamp((${CUR.h.toFixed(2)} - position.y) / ${CUR.h.toFixed(2)}, 0.0, 1.0); transformed.z += s * s * uB * (0.05 * sin(position.x * 0.9 + uP) + 0.03 * sin(position.x * 2.3 - uP * 1.6)); }`); };
   curMat.customProgramCacheKey = () => 'ww2-curtain';
   const curtain = new THREE.Group(); curtain.name = 'ww2: loft curtain'; group.add(curtain);
-  { const m = new THREE.Mesh(FR.drape(THREE, kit, CUR.w, CUR.h, { col: 0x121215, pitch: 0.3, depth: 0.045, ny: 10 }), curMat); m.receiveShadow = true; curtain.add(m); const b = new kit.Build(); b.bar('steel', 0x2a2c30, [-CUR.w / 2 - 0.2, CUR.h + 0.04, 0], [CUR.w / 2 + 0.2, CUR.h + 0.04, 0], 0.024, 10); b.bar('steel', 0x1c1d20, [-CUR.w / 2, 0.02, 0], [CUR.w / 2, 0.02, 0], 0.016, 8); b.slab('fabric', 0x1a1a1c, -CUR.w / 2, CUR.w / 2, CUR.h - 0.05, CUR.h + 0.03, -0.012, 0.012, 0.002); for (let i = 0; i < 6; i++) b.bar('steel', 0x7a7f84, [-7.5 + i * 3, CUR.h + 0.05, 0], [-7.5 + i * 3, CUR.h + 16, 0], 0.004, 4); mkMeshes(curtain, b, 'loft curtain'); }
+  { const m = new THREE.Mesh(FR.drape(THREE, kit, CUR.w, CUR.h, { col: 0x121215, pitch: 0.3, depth: 0.045, ny: 10 }), curMat); m.receiveShadow = true; curtain.add(m); const b = new kit.Build(); b.bar('steel', 0x2a2c30, [-CUR.w / 2 - 0.2, CUR.h + 0.04, 0], [CUR.w / 2 + 0.2, CUR.h + 0.04, 0], 0.024, 10); b.bar('steel', 0x1c1d20, [-CUR.w / 2, 0.02, 0], [CUR.w / 2, 0.02, 0], 0.016, 8); b.slab('fabric', 0x1a1a1c, -CUR.w / 2, CUR.w / 2, CUR.h - 0.05, CUR.h + 0.03, -0.012, 0.012, 0.002); for (let i = 0; i < 6; i++) b.bar('steel', 0x7a7f84, [-7.5 + i * 3, CUR.h + 0.05, 0], [-7.5 + i * 3, CUR.h + 16, 0], 0.004, 4); for (const q in b.parts) (DYN[q] = DYN[q] || []).push(['curtain-rig', b.parts[q]]); dynList.push({ id: 'curtain-rig', g: curtain, runs: [], last: null, box: new THREE.Box3() }); }
 
   // ANNIE'S ROOM
   const R = RM.room, RP = { floor: [0, 0, 0, 0], rug: [3.9, 0, 3.15, 0.06], couch: [3.4, 0, 3.98, PLAN.couch.ry - PI], sideTable: [1.95, 0, 4.05, 0], lamp: [4.75, 0, 4.5, 0], tvStand: [5.95, 0, 2.75, PLAN.tv.ry], dresser: [0.95, 0, 4.8, 0], basket: [6.35, 0, 4.72, 0.2], heater: [5.75, 0, 4.98, 0], back: [0, 0, 0, 0], outer: [0, 0, 0, 0] };
@@ -128,7 +146,7 @@ export async function build(ctx) {
   const SIDE = ['garage-amp', 'garage-crate', 'garage-shelf', 'bar-payphone', 'plywood', 'bar-door', 'street', 'fan', 'phone-stand', 'pier-lamp', 'apt-door', 'guitar'], store = {};
   { let x = 0.45; RACK.forEach((k, i) => { store[k] = [x + RW[i] / 2, 9.6, PI / 2]; x += RW[i] + 0.06; }); for (const [k, X, Z] of BACK) store[k] = [X, Z, 0]; SIDE.forEach((k, i) => { store[k] = [-8.0 - (i % 2) * 1.25, 7.5 + Math.floor(i / 2) * 1.12, 0]; }); }
   for (const k in BP) { const [fn, x, z, ry] = BP[k]; piece('box:' + k, fn, [x, 0, z, ry], { box: k, store: store[k] }); }
-  const pb = k => pieces['box:' + k];
+  const pb = k => pieces['box:' + k]; for (const k in BP) { pb(k).g.userData.stay = true; dynList.find(d => d.id === 'box:' + k).stay = true; }
   const screen = kid(pb('porch'), 'screen-door', B.screenDoor, [1.185, 0.34, -0.05], PI), barDoor = kid(pb('bar-door'), 'bar-door-leaf', B.barDoor, [-0.475, 0, 0], 0), aptDoor = kid(pb('apt-door'), 'apt-door-leaf', B.aptDoor, [-0.42, 0, 0.03], 0), blades = kid(pb('fan'), 'fan-blades', B.fanBlades, [0, 0.715, 0], 0);
   const bulb = piece('box-bulb', B.bulb, [-4.4, D.under - 0.045, 3.45, 0]), blindRail = piece('box-blind', B.blind, [-4.1, 2.38, 4.9, 0]);
   const slatN = 26, slats = new THREE.InstancedMesh(kit.box(1.64, 0.004, 0.052, 0.0015), kit.keep(new THREE.MeshStandardMaterial({ color: 0xd8ceb4, roughness: 0.6 })), slatN); slats.name = 'ww2: blind slats'; slats.frustumCulled = false; blindRail.g.add(slats);
@@ -139,7 +157,7 @@ export async function build(ctx) {
   const s = at;
   use(['porch'], IV(8, 30), s(w1, 70.6)); use(['bus-stop'], s(w1, 87.5), s('ww-spoken-act2-reset1', 1.2));
   use(['garage-wall', 'garage-amp', 'garage-couch', 'garage-crate'], s('ww-02', -1.2), s('ww-spoken-act2-reset2', 1.0));
-  use(['bar', 'bar-payphone', 'bar-door', 'bar-stools'], s(w3, 0.2), s(w3, 96.4)); use(['court-seal', 'witness', 'defence', 'gallery'], s(w3, 108.6), s('ww-spoken-act2-reset3', 4.6));
+  use(['bar', 'bar-payphone', 'bar-door', 'bar-stools'], s('ww-spoken-act2-reset2', 21.6), s(w3, 97)); use(['court-seal', 'witness', 'defence', 'gallery'], s(w3, 108.6), s('ww-spoken-act2-reset3', 4.6));
   use(['shop', 'street', 'plywood'], s('ww-04', -1.0), s('ww-spoken-act2-scene2', 0.8)); use(['garage-wall', 'garage-shelf', 'garage-amp', 'garage-couch', 'garage-crate'], s('ww-05', 0), s('ww-spoken-act2-reset4', 0.8));
   use(['bed', 'apt-door', 'phone-stand', 'apt-table', 'fan'], s('ww-06', 1.0), s('ww-spoken-act2-reset5', 0.8)); use(['rail', 'pier-lamp', 'pier-bench'], s('ww-07', 1.0), s(w8, 8)); use(['guitar'], s(w8, 82), null, { go: 7 });
   const K = {
@@ -158,7 +176,7 @@ export async function build(ctx) {
     bulb: [[s('ww-spoken-act2-scene2', 30), 1], [s('ww-spoken-act2-scene2', 34), 0], [s('ww-spoken-act2-reset4', 1), 0], [s('ww-spoken-act2-reset4', 5), 1]],
     blind: [[s('ww-spoken-act2-reset4', 8), 0], [s('ww-spoken-act2-reset4', 16), 1], [s('ww-spoken-act2-reset5', 1), 1], [s('ww-spoken-act2-reset5', 6), 0]],
   };
-  for (const [a, b] of [[s('ww-spoken-act2-reset1', 0.4), s('ww-02', -1)], [s('ww-spoken-act2-reset2', 0.2), s(w3, 0.4)], [s(w3, 96.1), s(w3, 108.8)], [s('ww-spoken-act2-reset3', 4.1), s('ww-04', -0.8)], [s('ww-spoken-act2-scene2', 0.2), s('ww-05', 0.2)], [s('ww-spoken-act2-reset4', 0.2), s('ww-06', 1.2)], [s('ww-spoken-act2-reset5', 0.2), s('ww-07', 1.2)], [s(w8, 6), s(w8, 21)], [s(w8, 74), s(w8, 82)]]) K.tabs.push([a, 0], [a + 1.6, a > s(w8, 60) ? 0.45 : 1], [b, a > s(w8, 60) ? 0.45 : 1], [b + 1.7, 0]);
+  for (const [a, b] of [[s('ww-spoken-act2-reset1', 0.4), s('ww-02', -1)], [s('ww-spoken-act2-reset2', 0.2), s(w3, 0.2)], [s(w3, 96.1), s(w3, 108.8)], [s('ww-spoken-act2-reset3', 4.1), s('ww-04', -0.8)], [s('ww-spoken-act2-scene2', 0.2), s('ww-05', 0.2)], [s('ww-spoken-act2-reset4', 0.2), s('ww-06', 1.2)], [s('ww-spoken-act2-reset5', 0.2), s('ww-07', 1.2)], [s(w8, 6), s(w8, 21)], [s(w8, 74), s(w8, 82)]]) K.tabs.push([a, 0], [a + 1.6, a > s(w8, 60) ? 0.45 : 1], [b, a > s(w8, 60) ? 0.45 : 1], [b + 1.7, 0]);
 
   /* ---- THE CHANGEOVER: where each fixed piece waits, and its way in: [[T, x, y, z, ry]…], in the script's order */
   const C0 = -INTERVAL, WAY = {};
@@ -170,15 +188,7 @@ export async function build(ctx) {
   come('room-heater', 420, 430, [[2.4, 0, 5.4]]); come('room-basket', 424, 436, [[2.2, 0, 5.8], [0.3, 0, 2]]); come('room-back', 438, 460, [[0.3, 0, 7.4]]); come('room-outer', 456, 474, [[3.2, 0, 1.2, 0]]); come('box-blacks', 420, 440, [[0, 0, 6.6]]);
   const SL = { t0: C0 + 440, t1: C0 + 462 };                                                                             // the leaves run on along their track from the far end
 
-  /* the set as it stands: every fixed piece in one merge, shown when the last of them is home */
-  const fixed = new THREE.Group(); fixed.name = 'ww2: the stage as it stands'; group.add(fixed);
-  { filing = false; const b = new kit.Build(); for (const k in pieces) { const p = pieces[k]; if (p.fixed) b.at(p.pose.x, p.pose.y, p.pose.z, p.pose.ry, () => p.fn(b, L, kit)); } mkMeshes(fixed, b, 'stage'); }
-  const FIXED_T = C0 + 476;
-  /* the store as it stands: every box piece where it waits, in one merge; a piece that is out has its triangles folded away */
-  const stored = new THREE.Group(); stored.name = 'ww2: the box store'; group.add(stored); const storeIx = []; const storeOut = {};
-  { const byMat = {}; for (const k in store) { const p = pb(k), b = new kit.Build(); b.at(store[k][0], 0, store[k][1], store[k][2], () => { p.fn(b, L, kit); for (const c of p.kids) b.at(...c.pose, c.ry, () => c.fn(b, L, kit)); }); for (const m in b.parts) (byMat[m] = byMat[m] || []).push([k, b.parts[m]]); }
-    for (const m in byMat) { const parts = [], rng = {}; let n = 0; for (const [k, ps] of byMat[m]) { const a = n; for (const p of ps) { parts.push(p); n += p.g.index ? p.g.index.count : p.g.attributes.position.count; } rng[k] = [a, n]; } const g = kit.merge(parts, M[m].userData.tile), me = new THREE.Mesh(g, M[m]); me.name = 'ww2 store: ' + m; me.receiveShadow = true; if (/decal|glass/.test(m)) me.renderOrder = 2; stored.add(me); storeIx.push({ g, rng, full: g.index.array.slice() }); } filing = true; }
-  function setStored(k, inStore) { if (storeOut[k] === !inStore) return; storeOut[k] = !inStore; for (const q of storeIx) { const r = q.rng[k]; if (!r) continue; const A = q.g.index.array; if (inStore) A.set(q.full.subarray(r[0], r[1]), r[0]); else A.fill(0, r[0], r[1]); q.g.index.needsUpdate = true; } }
+  mergeAll();
 
   /* ---- DEFAULT LEVELS for the practicals, from the script's beats: used until the engine takes them (api.autoPracticals = false) */
   const flick = T => 0.8 + 0.13 * Math.sin(T * 7.3) * Math.sin(T * 2.1) + 0.07 * Math.sin(T * 19.7);
@@ -208,22 +218,21 @@ export async function build(ctx) {
     } return null;
   }
   function apply() {
-    const shown = T >= C0, isFixed = T >= FIXED_T; group.visible = shown; if (!shown) return;
-    fixed.visible = isFixed;
-    for (const k in pieces) { const p = pieces[k]; if (!p.fixed) continue; for (const m of p.solid) m.visible = !isFixed; const w = WAY[k]; const q = w && T < w.t1 ? along(w.pts, k === 'loft' ? glide((T - w.t0) / (w.t1 - w.t0)) : ease((T - w.t0) / (w.t1 - w.t0))) : p.pose; p.g.position.set(q.x, q.y, q.z); p.g.rotation.y = q.ry; }
+    const shown = T >= C0, isFixed = T >= C0 + 476; group.visible = shown; if (!shown) return;
+    for (const k in pieces) { const p = pieces[k]; if (!p.fixed) continue; const w = WAY[k]; const q = w && T < w.t1 ? along(w.pts, k === 'loft' ? glide((T - w.t0) / (w.t1 - w.t0)) : ease((T - w.t0) / (w.t1 - w.t0))) : p.pose; p.g.position.set(q.x, q.y, q.z); p.g.rotation.y = q.ry; }
     const loftUp = pieces.loft.g.position.y, un = ease((T - (C0 + 345)) / 28), LN = pieces['loft-lines'].g; LN.position.y = loftUp + un * 15; LN.visible = T < C0 + 374;
     // the slider: the near leaf runs the whole way, the far leaf half of it, and they park together past the end of the frame
-    const run = 1 - ease((T - SL.t0) / (SL.t1 - SL.t0)), so = Math.max(run, keyed(K.slider, T)); leafA.g.position.x = leafA.pose.x - so * 7.86; leafB.g.position.x = leafB.pose.x - so * 3.98; leafA.g.visible = leafB.g.visible = T > C0 + 331; leafA.g.position.y = leafB.g.position.y = 0;
+    const run = 1 - ease((T - SL.t0) / (SL.t1 - SL.t0)), so = Math.max(run, keyed(K.slider, T)); leafA.g.position.x = leafA.pose.x - so * 8.12; leafB.g.position.x = leafB.pose.x - so * 4.24; leafA.g.visible = leafB.g.visible = T > C0 + 331; leafA.g.position.y = leafB.g.position.y = 0;
     const tb = T < C0 + 440 ? 1 : keyed(K.tabs, T, ease); for (const m of tabs) { m.scale.x = lerp(1, 0.13, tb); m.visible = T > C0 + 440; }
     const cu = keyed(K.curtain, T), cv = keyed(K.curtain, T + 0.05) - keyed(K.curtain, T - 0.05); curtain.position.set(0, lerp(CUR.in, CUR.out, cu), CUR.z); curU.uB.value = 0.25 + Math.min(1.6, Math.abs(cv) * 45) + 0.9 * Math.exp(-Math.max(0, T - s(w1, 30)) / 2) * (T > s(w1, 30) ? 1 : 0); curU.uP.value = T * 1.3;
     secret.g.rotation.y = 2.72 * keyed(K.secret, T, ease); frontDoor.g.rotation.y = dA + 1.35 * keyed(K.frontDoor, T, ease) * -1;
     const nt = keyed(K.net, T, ease); for (const m of nets) m.scale.x = lerp(1, 0.22, m.position.x > 5.75 ? nt : nt * nt);
-    for (const k in store) { const p = pb(k), q = boxPose(p); setStored(k, !q); p.g.visible = !!q; if (q) { p.g.position.set(q.x, q.y, q.z); p.g.rotation.y = q.ry; } }
-    stored.visible = true;
-    screen.g.rotation.y = PI - 1.5 * keyed(K.screen, T, ease); barDoor.g.rotation.y = -1.35 * keyed(K.barDoor, T, ease); aptDoor.g.rotation.y = 1.35 * keyed(K.aptDoor, T, ease); blades.g.rotation.z = -(T % 1000) * 14; pb('fan').g.userData.turn = 0;
+    for (const k in store) { const p = pb(k), q = boxPose(p), S = p.store; p.g.visible = !!q; p.g.position.set(q ? q.x : S[0], 0, q ? q.z : S[1]); p.g.rotation.y = q ? q.ry : S[2]; }      // (in the store its lamps are off and hidden, the thing itself is there)
+    screen.g.rotation.y = PI - 1.5 * keyed(K.screen, T, ease); barDoor.g.rotation.y = -1.35 * keyed(K.barDoor, T, ease); aptDoor.g.rotation.y = 1.35 * keyed(K.aptDoor, T, ease); blades.g.rotation.z = -(T % 1000) * 14;
     bulb.g.position.y = bulb.pose.y + 0.44 * keyed(K.bulb, T, ease); bulb.g.visible = keyed(K.bulb, T) < 0.999;
     const bd = keyed(K.blind, T, ease), m4 = apply.m || (apply.m = new THREE.Matrix4()), q4 = apply.q || (apply.q = new THREE.Quaternion()), e4 = apply.e || (apply.e = new THREE.Euler()), v3 = apply.v || (apply.v = new THREE.Vector3()), o3 = apply.o || (apply.o = new THREE.Vector3(1, 1, 1));
-    if (bd !== apply.bd) { apply.bd = bd; for (let i = 0; i < slatN; i++) { const y = -0.04 - lerp(i * 0.006, i * 0.05, bd); q4.setFromEuler(e4.set(0.7 * bd, 0, 0.004 * Math.sin(i * 3))); slats.setMatrixAt(i, m4.compose(v3.set(0, y, 0), q4, o3)); } slats.instanceMatrix.needsUpdate = true; } blindRail.g.visible = isFixed;
+    if (bd !== apply.bd) { apply.bd = bd; for (let i = 0; i < slatN; i++) { const y = -0.04 - lerp(i * 0.006, i * 0.05, bd); q4.setFromEuler(e4.set(0.7 * bd, 0, 0.004 * Math.sin(i * 3))); slats.setMatrixAt(i, m4.compose(v3.set(0, y, 0), q4, o3)); } slats.instanceMatrix.needsUpdate = true; } blindRail.g.visible = isFixed && bd > 0; pieces['box-blind'].g.position.y = 2.38 + (isFixed ? 0 : 20);
+    flush();
   }
 
   /* ---- THE API */
@@ -250,14 +259,14 @@ export async function build(ctx) {
       { at: 540, to: 660, who: ['band', 'lighting'], what: 'the band up the stairs behind the curtain; the practicals checked', pieces: [], marks: ['loft-stair-foot', 'loft-stair-foot-right', 'loft-stair-top', 'loft-stair-top-right'] }],
     /* the flown things, for the fly panel: y is the load's bottom over the deck; set(y) puts it there by hand until the next setScene */
     flown: [
-      { id: 'loft-curtain', label: 'LOFT CURTAIN (black velour)', set: 3, line: 4, z: CUR.z, h: CUR.h, x: [-CUR.w / 2, CUR.w / 2], zs: [CUR.z - 0.06, CUR.z + 0.06], trims: { in: CUR.in, out: CUR.out }, group: curtain, get: () => curtain.position.y, put: y => (curtain.position.y = y) },
-      { id: 'loft', label: 'BAND LOFT (four lines, then landed and pinned)', set: 5, line: 6, sets: [5, 7, 16, 17], lines: [6, 8, 17, 18], z: 2.3, h: D.wallTop, x: [-D.x, D.x], zs: [D.z0, D.z1], trims: { in: 0, out: 12.4 }, group: pieces.loft.g, get: () => pieces.loft.g.position.y, put: y => (pieces.loft.g.position.y = y) }],
+      { id: 'loft-curtain', label: 'LOFT CURTAIN (black velour)', set: 3, line: 4, z: CUR.z, h: CUR.h, x: [-CUR.w / 2, CUR.w / 2], zs: [CUR.z - 0.06, CUR.z + 0.06], trims: { in: CUR.in, out: CUR.out }, group: curtain, get: () => curtain.position.y, put: y => { curtain.position.y = y; flush(); } },
+      { id: 'loft', label: 'BAND LOFT (four lines, then landed and pinned)', set: 5, line: 6, sets: [5, 7, 16, 17], lines: [6, 8, 17, 18], z: 2.3, h: D.wallTop, x: [-D.x, D.x], zs: [D.z0, D.z1], trims: { in: 0, out: 12.4 }, group: pieces.loft.g, get: () => pieces.loft.g.position.y, put: y => { pieces.loft.g.position.y = y; flush(); } }],
     heights: { deck: 0, loftDeck: D.deck, loftUnderside: D.under, roomCeiling: D.under - 0.045, loftRail: D.deck + 1.1, loftWallTop: D.wallTop, dividingWall: 2.5, door: FR.DOOR.h, slider: 2.38, curtainIn: [CUR.in, CUR.in + CUR.h], curtainOut: [CUR.out, CUR.out + CUR.h], prosceniumTop: 7.74, border: 9.69 },
     async warm(renderer, camera) {                                                                                          // every program and texture, once, with everything shown
       const was = []; group.traverse(o => { was.push([o, o.visible]); if (!o.userData.glow) o.visible = true; }); let root = group; while (root.parent) root = root.parent;
       if (root.isScene) { if (renderer.compileAsync) await renderer.compileAsync(root, camera); else renderer.compile(root, camera); } const seen = new Set(); group.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (m[k] && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } }); for (const [o, v] of was) o.visible = v; return api;
     },
-    stats() { let tris = 0, draws = 0, boxTris = 0, boxDraws = 0; const see = (o, vis, inBox) => { vis = vis && o.visible; inBox = inBox || (o.name || '').startsWith('ww2: box:'); if (vis && o.isMesh && o.geometry) { const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); tris += n; draws++; if (inBox) { boxTris += n; boxDraws++; } } for (const c of o.children) see(c, vis, inBox); }; see(group, true, false); return { triangles: Math.round(tris), draws, boxTriangles: Math.round(boxTris), boxDraws }; },
+    stats() { let tris = 0, draws = 0; const see = (o, vis) => { vis = vis && o.visible; if (vis && o.isMesh && o.geometry) { const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); tris += n; draws++; } for (const c of o.children) see(c, vis); }; see(group, true); return { triangles: Math.round(tris), draws, pieces: dynList.length }; },
     check, dispose() { group.removeFromParent(); kit.dispose(); slats.dispose(); if (ownEnv) ownEnv.dispose(); },
   };
 
@@ -274,20 +283,20 @@ export async function build(ctx) {
     const track = {}, dt = 0.1; let jumps = [], fast = {}, wrong = []; const T1 = START['curtain-call'] + 5;
     for (let q = C0 + 100; q <= T1; q += dt) { T = q; apply(); const so = keyed(K.slider, T), tb = keyed(K.tabs, T, ease);
       const see = (k, g, lim) => { const p = g.position, l = track[k]; if (l && l.v && g.visible) { const v = Math.hypot(p.x - l.x, p.y - l.y, p.z - l.z) / dt; if (v > (fast[k] || 0)) fast[k] = v; if (v > lim) jumps.push(`${k} ${v.toFixed(2)} m/s at ${q.toFixed(1)}`); } track[k] = { x: p.x, y: p.y, z: p.z, v: g.visible }; };
-      for (const k in pieces) see(k, pieces[k].g, k.startsWith('slider') ? 2.7 : 1.75); see('loft-curtain', curtain, 2.4);
-      if (q > 0) for (const k in store) { const p = pb(k), o = boxPose(p); if (!o) continue; const home = o === p.pose; if (!home && so > 0.02 && o.z < 5.3 && !(q > s(w1, 69) && q < s(w1, 91)) && !(q > s(w8, 0))) wrong.push(`${k} moving in sight at ${q.toFixed(1)}`); if (!home && o.z > 3.4 && o.z < 6.3 && tb < 0.4) wrong.push(`${k} through the tabs at ${q.toFixed(1)}`); } }
+      for (const k in pieces) see(k, pieces[k].g, k.startsWith('slider') ? 2.75 : 1.75); see('loft-curtain', curtain, 2.4);
+      if (q > 0) for (const k in store) { const p = pb(k), o = boxPose(p); if (!o) continue; const home = o === p.pose; if (!home && so > 0.02 && o.z < 5.3 && !(q > s(w1, 69) && q < s(w1, 91)) && !(q > s(w8, 0))) wrong.push(`${k} moving in sight at ${q.toFixed(1)}`); if (!home && o.z > p.pose.z + 0.25 && o.z < 6.3 && tb < 0.4) wrong.push(`${k} through the tabs at ${q.toFixed(1)}`); } }
     row('no jumps', !jumps.length, jumps.length ? jumps.slice(0, 6).join('; ') : `slowest limit kept: pieces up to ${Math.max(...Object.entries(fast).filter(([k]) => !/slider|curtain/.test(k)).map(e => e[1])).toFixed(2)} m/s, the slider ${Math.max(fast['slider-near'] || 0).toFixed(2)}, the loft curtain ${(fast['loft-curtain'] || 0).toFixed(2)}`);
     row('resets hidden', !wrong.length, wrong.length ? wrong.slice(0, 6).join('; ') : 'pieces move only behind the shut slider, but for the two the script plays in sight (Wrong Way 70-90 s, Pool Shark)');
     // the slider's beats
     const beat = (id, t, k, v) => { T = START[id] + t; const g = keyed(K[k], T); return Math.abs(g - v) < 0.02 ? null : `${id} ${t}s ${k} ${g.toFixed(2)} not ${v}`; }; const B0 = [beat(w1, 39, 'slider', 0), beat(w1, 48.1, 'slider', 1), beat(w1, 25.9, 'curtain', 0), beat(w1, 30.1, 'curtain', 1), beat(w3, 91.9, 'slider', 1), beat(w3, 96.1, 'slider', 0), beat(w3, 115.1, 'slider', 1), beat(w8, 85, 'slider', 1), beat('ww-09', 170, 'slider', 1), beat('ww-09', 170, 'curtain', 1), beat('ww-09', 90, 'secret', 1), beat('ww-02', 0, 'slider', 0), beat('ww-07', 100, 'slider', 1)].filter(Boolean); row('beats', !B0.length, B0.join('; ') || 'the slider, the loft curtain and the door in the wall on the script\'s times');
     // heights and clearances: the loft in the opening, under the borders; box pieces inside the box, under the loft
-    group.updateMatrixWorld(true); bad = []; if (D.wallTop > 7.6) bad.push('loft wall over the opening'); if (CUR.out < 7.9) bad.push('loft curtain in sight when out');
-    const inv = new THREE.Matrix4().copy(group.matrixWorld).invert(); for (const k in store) { const p = pb(k), v = p.g.visible; p.g.visible = true; p.g.position.set(p.pose.x, 0, p.pose.z); p.g.rotation.y = p.pose.ry; p.g.updateMatrixWorld(true); box3.makeEmpty(); for (const m of p.solid) { if (m.userData.mat === 'decal') continue; box3.union(new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld))); } p.g.visible = v; if (box3.max.y > 2.5) bad.push(`${k} ${box3.max.y.toFixed(2)} high`); if (box3.min.z < 2.33) bad.push(`${k} into the slider (z ${box3.min.z.toFixed(2)})`); if (box3.max.z > 5.2) bad.push(`${k} past the back (z ${box3.max.z.toFixed(2)})`); if (box3.min.x < -7.95 || box3.max.x > -0.05) bad.push(`${k} out of the box (x ${box3.min.x.toFixed(2)}…${box3.max.x.toFixed(2)})`); }
+    bad = []; const DEC = (solids.find(q => q.material === M.decal) || { geometry: { attributes: {} } }).geometry.attributes.position; if (D.wallTop > 7.6) bad.push('loft wall over the opening'); if (CUR.out < 7.9) bad.push('loft curtain in sight when out');
+    for (const k in store) { const p = pb(k), d = dynList.find(q => q.id === 'box:' + k); p.g.position.set(p.pose.x, 0, p.pose.z); p.g.rotation.y = p.pose.ry; p.g.updateMatrix(); box3.makeEmpty(); for (const { rec, a, e } of d.runs) if (rec.P !== DEC) for (let i = a; i < e; i++) box3.expandByPoint(vtx.fromArray(rec.p0, i * 3).applyMatrix4(p.g.matrix)); if (box3.max.y > 2.5) bad.push(`${k} ${box3.max.y.toFixed(2)} high`); if (box3.min.z < 2.33) bad.push(`${k} into the slider (z ${box3.min.z.toFixed(2)})`); if (box3.max.z > 5.2) bad.push(`${k} past the back (z ${box3.max.z.toFixed(2)})`); if (box3.min.x < -7.95 || box3.max.x > -0.05) bad.push(`${k} out of the box (x ${box3.min.x.toFixed(2)}…${box3.max.x.toFixed(2)})`); }
     row('heights', !bad.length, bad.join('; ') || 'loft wall 6.95 under the 7.74 opening; every box piece under the loft and clear of the slider');
     row('flown', api.flown.every(f => f.trims.out > f.trims.in), api.flown.map(f => `${f.label}: line ${f.lines || f.line}, ${f.trims.in}…${f.trims.out} m`).join('; '));
     // the same moment, reached two ways, is the same
     const snap = () => { const a = []; group.traverse(o => a.push(o.visible ? 1 : 0, +o.position.x.toFixed(4), +o.position.y.toFixed(4), +o.position.z.toFixed(4), +o.rotation.y.toFixed(4), +o.scale.x.toFixed(4))); return a.join(); }; T = NaN; api.setScene(w3, 101); const a = snap(); api.setScene('ww-09', 60); api.setScene(w1, 5); api.setScene(w3, 101); row('a seek lands the same', a === snap(), 'Date Rape 101 s, played and sought');
-    api.autoPracticals = auto; T = NaN; api.setScene(keep0.id || SCENES[1], keep0.t || 0); return { pass: rows.every(r => r.pass), rows };
+    { const rec = dynList[0].runs[0].rec; rec.full = true; } api.autoPracticals = auto; T = NaN; api.setScene(keep0.id || SCENES[1], keep0.t || 0); return { pass: rows.every(r => r.pass), rows };
   }
   await Promise.all(kit.pending); warnings.push(...kit.warnings.splice(0)); api.setScene('act1'); return api;
 }

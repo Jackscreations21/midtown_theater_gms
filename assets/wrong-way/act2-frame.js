@@ -34,10 +34,10 @@ export function loft(b) {
   b.slab('plaster', 0xcdc6b4, 0.1, 7.95, U - 0.045, U - 0.03, z0 + 0.12, z1 - 0.16, 0.002); b.decal('damp', 1.5, 1.1, 5.2, U - 0.047, 3.9, 0.4, Math.PI / 2);
   b.slab('velour', 0x0b0b0c, -7.95, -0.1, U - 0.045, U - 0.03, 2.4, z1 - 0.16, 0.002);
   // the slider's track: a channel under the fascia, run out on a bracket past the end of the frame to where the leaves park
-  b.slab('steel', 0x5a5f66, -12.1, -0.1, D.track + 0.03, D.track + 0.05, 2.1, 2.31, 0.003);
-  for (const z of [2.1, 2.205, 2.31]) b.slab('steel', 0x5a5f66, -12.1, -0.1, D.track - 0.03, D.track + 0.03, z - 0.004, z + 0.004, 0.002);
+  b.slab('steel', 0x5a5f66, -12.35, -0.1, D.track + 0.03, D.track + 0.05, 2.1, 2.31, 0.003);
+  for (const z of [2.1, 2.205, 2.31]) b.slab('steel', 0x5a5f66, -12.35, -0.1, D.track - 0.03, D.track + 0.03, z - 0.004, z + 0.004, 0.002);
   for (let i = 0; i < 8; i++) b.slab('steel', STEEL, -8.1 - i * 0.56 - 0.02, -8.1 - i * 0.56 + 0.02, D.track + 0.05, U + 0.1, 2.12, 2.16, 0.003);
-  b.slab('steel', STEEL, -12.1, -8.1, U + 0.06, U + 0.12, 2.1, 2.18, 0.004); b.slab('steel', STEEL, -12.1, -12.02, 0, U + 0.1, 2.1, 2.18, 0.005); b.slab('steel', STEEL, -12.2, -11.92, 0, 0.012, 1.98, 2.3, 0.003);
+  b.slab('steel', STEEL, -12.35, -8.1, U + 0.06, U + 0.12, 2.1, 2.18, 0.004); b.slab('steel', STEEL, -12.35, -12.27, 0, U + 0.1, 2.1, 2.18, 0.005); b.slab('steel', STEEL, -12.45, -12.17, 0, 0.012, 1.98, 2.3, 0.003);
   // its legs: four posts at the ends, two behind the rooms, one hidden in the dividing wall; plates, knees
   for (const [x, z] of [[-8.1, 2.5], [8.1, 2.5], [-8.1, 5.2], [8.1, 5.2], [-4, 5.24], [4, 5.24]]) { b.slab('steel', STEEL, x - 0.05, x + 0.05, 0.012, U, z - 0.05, z + 0.05, 0.007); b.slab('steel', 0x5a5f66, x - 0.13, x + 0.13, 0, 0.013, z - 0.13, z + 0.13, 0.003); for (const q of [-1, 1]) b.cyl('steel', 0x8a8f96, 0.013, 0.013, 0.03, x + q * 0.09, 0.02, z + q * 0.09, 6); }
   for (const s of [-1, 1]) { b.bar('steel', STEEL, [s * 8.1, 1.95, 2.52], [s * 8.1, U + 0.02, 3.1], 0.022, 6); b.bar('steel', STEEL, [s * 8.1, 1.95, 5.18], [s * 8.1, U + 0.02, 4.7], 0.022, 6); b.bar('steel', STEEL, [s * 8.06, 1.95, 5.2], [s * 7.5, U + 0.02, 5.2], 0.022, 6); b.bar('steel', STEEL, [s * 4 - 0.55, U + 0.02, 5.24], [s * 4, 1.95, 5.24], 0.02, 6); b.bar('steel', STEEL, [s * 4 + 0.55, U + 0.02, 5.24], [s * 4, 1.95, 5.24], 0.02, 6); }
@@ -97,22 +97,22 @@ export function stair(b, s) {
 }
 /* a tormentor: a black velour flat each side, from the frame's end to the house's legs; the parked slider and the stairs are behind it */
 export function tormentor(b, s) {
-  const x0 = s * 8.22, x1 = s * 9.75, H = 7.6;
+  const x0 = s * 7.99, x1 = s * 9.75, H = 7.6;
   b.slab('velour', 0x0c0c0e, x0, x1, 0.02, H, 1.94, 1.965, 0.004); for (const x of [x0 + s * 0.04, (x0 + x1) / 2, x1 - s * 0.04]) b.slab('wood', TIMBER, x - 0.035, x + 0.035, 0.02, H, 1.966, 1.99, 0.002); for (const y of [0.06, 1.9, 3.8, 5.7, H - 0.04]) b.slab('wood', TIMBER, x0, x1, y - 0.035, y + 0.035, 1.966, 1.99, 0.002);
   b.bar('wood', TIMBER, [s * 9.5, 2.6, 1.99], [s * 9.5, 0.05, 3.3], 0.025); b.bar('wood', TIMBER, [s * 9.5, 0.05, 1.99], [s * 9.5, 0.05, 3.3], 0.025); b.box('steel', 0x2a2c30, 0.3, 0.12, 0.24, s * 9.5, 0.12, 3.2);
 }
 
 export const ROOM = { wall: 0x9fa78c, dado: 0xcfc7b0, trim: 0xd6cfba, slider: 0x99948a, skirt: 0x7d786e };
 /* a stretch of the room's wall in its own frame: x 0…w along it, its face toward −z at z 0; holes [[x0, x1, y0, y1]…] */
-export function roomWall(b, w, h, holes = [], t = 0.05) {
+export function roomWall(b, w, h, holes = [], t = 0.05, crown = true) {
   const cut = [0, w, ...holes.flatMap(q => [q[0], q[1]])].sort((a, c) => a - c);
   const seg = (x0, x1, y0, y1) => {                                                      // painted plaster over the dado, beadboard under it
     if (x1 - x0 < 0.004 || y1 - y0 < 0.004) return; const dy = 0.86;
     if (y1 > dy) b.slab('plaster', ROOM.wall, x0, x1, Math.max(dy, y0), y1, 0, t, 0.001); if (y0 < dy) b.slab('paint', ROOM.dado, x0, x1, y0, Math.min(dy, y1), 0, t, 0.001);
-    if (y0 < 0.1 && y1 > dy) { for (let x = Math.ceil((x0 + 0.02) / 0.095) * 0.095; x < x1 - 0.02; x += 0.095) b.slab('paint', 0x9d967f, x - 0.004, x + 0.004, 0.13, dy - 0.02, -0.0025, 0.001, 0.0005); b.slab('paint', ROOM.trim, x0, x1, 0, 0.13, -0.018, 0, 0.006); b.slab('paint', ROOM.trim, x0, x1, dy - 0.02, dy + 0.035, -0.024, 0, 0.008); }
+    if (y0 < 0.1 && y1 > dy) { for (let x = Math.ceil((x0 + 0.02) / 0.095) * 0.095; x < x1 - 0.02; x += 0.095) b.slab('paint', 0x9d967f, x - 0.004, x + 0.004, 0.13, dy - 0.02, -0.0025, 0.001, 0.0005); b.slab('paint', ROOM.trim, x0, x1, 0, 0.13, -0.018, 0, 0.0012); b.slab('paint', ROOM.trim, x0, x1, dy - 0.02, dy + 0.035, -0.024, 0, 0.0015); }
   };
   for (let i = 0; i + 1 < cut.length; i++) { const x0 = cut[i], x1 = cut[i + 1], m = (x0 + x1) / 2, o = holes.find(q => m > q[0] && m < q[1]); if (!o) seg(x0, x1, 0, h); else { seg(x0, x1, 0, o[2]); seg(x0, x1, o[3], h); } }
-  b.slab('paint', ROOM.trim, 0, w, h - 0.07, h, -0.02, 0, 0.008);
+  if (crown) b.slab('paint', ROOM.trim, 0, w, h - 0.07, h, -0.02, 0, 0.008);
   for (let x = 0.03; x <= w; x += (w - 0.06) / Math.max(1, Math.round(w / 1.2))) if (!holes.some(q => x > q[0] - 0.03 && x < q[1] + 0.03)) b.slab('wood', TIMBER, x - 0.02, x + 0.02, 0, h, t, t + 0.045, 0.002);
 }
 /* the wall between: a steel frame, the room's finish on one side, black on the other, the doorway nobody has seen */
@@ -134,7 +134,7 @@ export function dividing(b) {
 }
 export function secretDoor(b) {                                                          // its own frame: the pivot at the origin (the upstage edge), the leaf toward −z
   const w = DOOR.z1 - DOOR.z0 - 0.008, h = DOOR.h - 0.006;
-  b.at(0.075, 0, -w, -Math.PI / 2, () => roomWall(b, w, h, [], 0.03)); b.slab('velour', 0x0d0d0f, -0.08, -0.055, 0.005, h, -w, 0, 0.002); b.slab('wood', 0x6d5a40, -0.055, 0.045, 0.005, h, -w, -w + 0.03, 0.003); b.slab('wood', 0x6d5a40, -0.055, 0.045, 0.005, h, -0.03, 0, 0.003);
+  b.at(0.075, 0, -w, -Math.PI / 2, () => roomWall(b, w, h, [], 0.03, false)); b.slab('velour', 0x0d0d0f, -0.08, -0.055, 0.005, h, -w, 0, 0.002); b.slab('wood', 0x6d5a40, -0.055, 0.045, 0.005, h, -w, -w + 0.03, 0.003); b.slab('wood', 0x6d5a40, -0.055, 0.045, 0.005, h, -0.03, 0, 0.003);
 }
 export function sliderLeaf(b, w, first) {                                                // its own frame: x 0…w, its face toward the house at z −0.03
   b.slab('plaster', ROOM.slider, 0, w, 0.03, 2.38, -0.028, 0.0, 0.004); b.slab('paint', ROOM.skirt, 0, w, 0.025, 0.15, -0.046, -0.02, 0.008); b.slab('paint', 0xa39e93, 0, w, 2.3, 2.38, -0.04, -0.02, 0.008);
