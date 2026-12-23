@@ -49,7 +49,7 @@ const stain = (g, x, y, r) => { g.strokeStyle = 'rgba(120,80,30,.16)'; g.lineWid
 // ---- ONE MESH A MATERIAL FOR EVERY ITEM, MOVING PARTS INCLUDED. The parts are made as ordinary pivots; once the prints are in, each item's
 // meshes are joined into one a material and the pivots stay as empty nodes. When a node moves, or is hidden, its own vertices are written
 // again (only then), so a room with a hundred moving parts is still a few dozen draws. A node with userData.live keeps its own mesh.
-function joiner(THREE, kit, fold) {
+function joiner(THREE, kit) {
   const rigs = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(), SKIP = new Set(['contact', 'screen', 'pool', 'beam', 'smoke', 'lamps', 'halos']);
   const isLive = (o, root) => { for (; o && o !== root; o = o.parent) if (o.userData.live) return true; return false; };
   // a control whose object has no box of its own to look at gets one round its drawn parts
@@ -69,7 +69,7 @@ function joiner(THREE, kit, fold) {
       for (const P of n.parts) {
         const p = P.A.position.array, q = P.A.normal.array, a = P.p, b = P.q; let j = P.i0 * 3;
         for (let i = 0; i < P.n * 3; i += 3, j += 3) {
-          if (!n.vis) { p[j] = e[12]; p[j + 1] = e[13]; p[j + 2] = e[14]; continue; }
+          if (!n.vis) { p[j] = 0; p[j + 1] = R.y0; p[j + 2] = 0; continue; }
           const x = a[i], y = a[i + 1], z = a[i + 2], u = b[i], s = b[i + 1], t = b[i + 2];
           p[j] = e[0] * x + e[4] * y + e[8] * z + e[12]; p[j + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; p[j + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
           q[j] = N[0] * u + N[3] * s + N[6] * t; q[j + 1] = N[1] * u + N[4] * s + N[7] * t; q[j + 2] = N[2] * u + N[5] * s + N[8] * t;
@@ -78,15 +78,16 @@ function joiner(THREE, kit, fold) {
       }
     }
   }
-  function join(root, own = {}) {
-    const by = new Map(), nodes = new Map(), take = [], R = { root, nodes: [], drawn: false };
+  const KINDS = ['solid', 'print', 'glow', 'glass', 'water'];                 // the kit's own merged kinds: a clone (something that brightens by itself) stays as it is
+  function join(root) {
+    const by = new Map(), nodes = new Map(), take = [], R = { root, nodes: [], drawn: false, y0: (root.userData.item && root.userData.item.base) || 0 };
     const node = o => { if (o === root) return null; if (nodes.has(o)) return nodes.get(o); const up = node(o.parent), n = { o, up, rel: new THREE.Matrix4(), was: new Float64Array(17).fill(NaN), vis: true, parts: [] }; nodes.set(o, n); R.nodes.push(n); return n; };
-    root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.userData.hit || SKIP.has(m.name) || isLive(m, root)) return; const k = m.material.userData && m.material.userData.key; if (k && kit.mat[k] === m.material) take.push([m, own[k] || fold[k] || k]); });
+    root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.userData.hit || SKIP.has(m.name) || isLive(m, root)) return; const k = KINDS.find(x => kit.mat[x] === m.material); if (k) take.push([m, k]); });
     for (const [m, k] of take) { if (!by.has(k)) by.set(k, []); by.get(k).push([m, node(m.parent)]); }
     for (const [k, list] of by) {
       const n = list.reduce((a, [m]) => a + m.geometry.attributes.position.count, 0), g = new THREE.BufferGeometry(), A = {}; let i0 = 0;
-      for (const [q, s] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) g.setAttribute(q, A[q] = new THREE.BufferAttribute(new Float32Array(n * s), s));
-      for (const [m, nd] of list) { const a = m.geometry.attributes, c = a.position.count; A.uv.array.set(a.uv.array, i0 * 2); A.color.array.set(a.color.array, i0 * 3); nd.parts.push({ A, i0, n: c, p: a.position.array, q: a.normal.array }); i0 += c; m.removeFromParent(); m.geometry.deleteAttribute('uv'); m.geometry.deleteAttribute('color'); }
+      for (const [q, a] of Object.entries(list[0][0].geometry.attributes)) g.setAttribute(q, A[q] = new THREE.BufferAttribute(new a.array.constructor(n * a.itemSize), a.itemSize, a.normalized));
+      for (const [m, nd] of list) { const a = m.geometry.attributes, c = a.position.count; for (const q in A) if (q !== 'position' && q !== 'normal') A[q].array.set(a[q].array, i0 * A[q].itemSize); nd.parts.push({ A, i0, n: c, p: a.position.array, q: a.normal.array }); i0 += c; m.removeFromParent(); for (const q in A) if (q !== 'position' && q !== 'normal') m.geometry.deleteAttribute(q); }
       const x = new THREE.Mesh(kit.keep(g), kit.mat[k]); x.name = 'joined: ' + k; x.userData.esc = x.userData.noCollide = true; x.renderOrder = k === 'print' ? 2 : k === 'glass' || k === 'water' ? 4 : 0;
       x.onBeforeRender = () => { R.drawn = true; }; root.add(x);
     }
@@ -98,7 +99,7 @@ function joiner(THREE, kit, fold) {
 export async function build(ctx) {
   const { THREE, kit, game, data } = ctx, full = !!ctx.detail, F = kit.font, ease = kit.ease;
   const M = 'steel';
-  const J = joiner(THREE, kit, full ? { velvet: 'card', fabric: 'card', leather: 'card', rubber: 'card', paper: 'card', gold: M } : { velvet: 'gloss', leather: 'gloss', wood: 'gloss', walnut: 'gloss', rubber: 'gloss', paper: 'gloss', card: 'gloss', fabric: 'gloss', gold: 'gloss', metal: 'gloss', iron: 'gloss', stone: 'gloss', steel: 'gloss' });
+  const J = joiner(THREE, kit);
   // a glass or a bulb that brightens by itself: a clone of the material, on its own small mesh
   const glowing = (parent, p, key, q, fn) => { const m = kit.material(key, q), g = kit.pivot(parent, p, fn, 'glowing', { [key]: m }); g.userData.live = true; return { group: g, set: o => m.set(o) }; };
   const bulb = (parent, pts, r, c) => { const g = glowing(parent, [0, 0, 0], 'glow', { c, glow: 0.1 }, b => pts.forEach(p => b.sphere('glow', r, p, { c: '#ffffff' }))); return { set: (i, k) => g.set({ glow: 0.12 + 1.5 * k }) }; };

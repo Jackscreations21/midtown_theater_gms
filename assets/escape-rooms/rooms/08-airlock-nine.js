@@ -36,7 +36,7 @@ const solvedTurns = () => TURN0.map((t, i) => TRUE_[CELL(i % 4, Math.floor(i / 4
 // ---- ONE MESH A MATERIAL FOR EVERY ITEM, MOVING PARTS INCLUDED. The parts are made as ordinary pivots; once the prints are in, each item's
 // meshes are joined into one a material and the pivots stay as empty nodes. When a node moves, or is hidden, its own vertices are written
 // again (only then), so a room with a hundred moving parts is still a few dozen draws. A node with userData.live keeps its own mesh.
-function joiner(THREE, kit, fold) {
+function joiner(THREE, kit) {
   const rigs = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(), SKIP = new Set(['contact', 'screen', 'pool', 'beam', 'smoke', 'lamps', 'halos']);
   const isLive = (o, root) => { for (; o && o !== root; o = o.parent) if (o.userData.live) return true; return false; };
   // a control whose object has no box of its own to look at gets one round its drawn parts
@@ -56,7 +56,7 @@ function joiner(THREE, kit, fold) {
       for (const P of n.parts) {
         const p = P.A.position.array, q = P.A.normal.array, a = P.p, b = P.q; let j = P.i0 * 3;
         for (let i = 0; i < P.n * 3; i += 3, j += 3) {
-          if (!n.vis) { p[j] = e[12]; p[j + 1] = e[13]; p[j + 2] = e[14]; continue; }
+          if (!n.vis) { p[j] = 0; p[j + 1] = R.y0; p[j + 2] = 0; continue; }
           const x = a[i], y = a[i + 1], z = a[i + 2], u = b[i], s = b[i + 1], t = b[i + 2];
           p[j] = e[0] * x + e[4] * y + e[8] * z + e[12]; p[j + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; p[j + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
           q[j] = N[0] * u + N[3] * s + N[6] * t; q[j + 1] = N[1] * u + N[4] * s + N[7] * t; q[j + 2] = N[2] * u + N[5] * s + N[8] * t;
@@ -65,15 +65,16 @@ function joiner(THREE, kit, fold) {
       }
     }
   }
-  function join(root, own = {}) {
-    const by = new Map(), nodes = new Map(), take = [], R = { root, nodes: [], drawn: false };
+  const KINDS = ['solid', 'print', 'glow', 'glass', 'water'];                 // the kit's own merged kinds: a clone (something that brightens by itself) stays as it is
+  function join(root) {
+    const by = new Map(), nodes = new Map(), take = [], R = { root, nodes: [], drawn: false, y0: (root.userData.item && root.userData.item.base) || 0 };
     const node = o => { if (o === root) return null; if (nodes.has(o)) return nodes.get(o); const up = node(o.parent), n = { o, up, rel: new THREE.Matrix4(), was: new Float64Array(17).fill(NaN), vis: true, parts: [] }; nodes.set(o, n); R.nodes.push(n); return n; };
-    root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.userData.hit || SKIP.has(m.name) || isLive(m, root)) return; const k = m.material.userData && m.material.userData.key; if (k && kit.mat[k] === m.material) take.push([m, own[k] || fold[k] || k]); });
+    root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.userData.hit || SKIP.has(m.name) || isLive(m, root)) return; const k = KINDS.find(x => kit.mat[x] === m.material); if (k) take.push([m, k]); });
     for (const [m, k] of take) { if (!by.has(k)) by.set(k, []); by.get(k).push([m, node(m.parent)]); }
     for (const [k, list] of by) {
       const n = list.reduce((a, [m]) => a + m.geometry.attributes.position.count, 0), g = new THREE.BufferGeometry(), A = {}; let i0 = 0;
-      for (const [q, s] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) g.setAttribute(q, A[q] = new THREE.BufferAttribute(new Float32Array(n * s), s));
-      for (const [m, nd] of list) { const a = m.geometry.attributes, c = a.position.count; A.uv.array.set(a.uv.array, i0 * 2); A.color.array.set(a.color.array, i0 * 3); nd.parts.push({ A, i0, n: c, p: a.position.array, q: a.normal.array }); i0 += c; m.removeFromParent(); m.geometry.deleteAttribute('uv'); m.geometry.deleteAttribute('color'); }
+      for (const [q, a] of Object.entries(list[0][0].geometry.attributes)) g.setAttribute(q, A[q] = new THREE.BufferAttribute(new a.array.constructor(n * a.itemSize), a.itemSize, a.normalized));
+      for (const [m, nd] of list) { const a = m.geometry.attributes, c = a.position.count; for (const q in A) if (q !== 'position' && q !== 'normal') A[q].array.set(a[q].array, i0 * A[q].itemSize); nd.parts.push({ A, i0, n: c, p: a.position.array, q: a.normal.array }); i0 += c; m.removeFromParent(); for (const q in A) if (q !== 'position' && q !== 'normal') m.geometry.deleteAttribute(q); }
       const x = new THREE.Mesh(kit.keep(g), kit.mat[k]); x.name = 'joined: ' + k; x.userData.esc = x.userData.noCollide = true; x.renderOrder = k === 'print' ? 2 : k === 'glass' || k === 'water' ? 4 : 0;
       x.onBeforeRender = () => { R.drawn = true; }; root.add(x);
     }
@@ -85,7 +86,7 @@ function joiner(THREE, kit, fold) {
 export async function build(ctx) {
   const { THREE, kit, game, data } = ctx, full = !!ctx.detail, F = kit.font, ease = kit.ease, M = 'steel', P = 'plastic';
   kit.printPage(2048);
-  const J = joiner(THREE, kit, full ? { rubber: 'card', leather: 'card', fabric: 'card', velvet: 'card', paper: 'card', metal: M } : { rubber: P, leather: P, fabric: P, velvet: P, paper: P, card: P, gloss: P, steel: P, metal: P });
+  const J = joiner(THREE, kit);
   const live = (parent, p, key, q, fn) => { const m = kit.material(key, q), g = kit.pivot(parent, p, fn, 'glowing', { [key]: m }); g.userData.live = true; return { group: g, set: o => m.set(o) }; };
   const txt = (g, s, x, y, px, { f = F.sans, c = INK, a = 'center', b = '' } = {}) => { g.font = `${b} ${px}px ${f}`.trim(); g.fillStyle = c; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(s, x, y); };
   const sheet = (g, w, h, c = '#f1f3f4') => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(30,40,50,.35)'; g.lineWidth = Math.max(1.5, w / 200); g.strokeRect(w * 0.02, h * 0.02, w * 0.96, h * 0.96); };
@@ -233,7 +234,7 @@ export async function build(ctx) {
   // ---- H: cargo nets and stowage bags on the hatch
   const nt = I('nets');
   { const b = kit.builder(); b.box(P, [2.0, 0.06, 0.05], [0, 1.96, 0.04], { c: GRA, r: 0.014 }); b.box(P, [2.0, 0.06, 0.05], [0, 0.05, 0.04], { c: GRA, r: 0.014 }); b.box(P, [1.96, 1.9, 0.012], [0, 1.0, 0.012], { c: '#cfd5d9' });
-    for (const [x, y, w, h, c] of [[-0.68, 1.6, 0.5, 0.5, '#e6e2d4'], [-0.1, 1.56, 0.56, 0.42, '#8fa0ae'], [0.6, 1.62, 0.62, 0.48, '#e6e2d4'], [-0.62, 1.02, 0.62, 0.5, '#5d7a94'], [0.12, 0.98, 0.62, 0.56, '#e8dfc8'], [0.72, 1.02, 0.42, 0.52, '#c8763a'], [-0.7, 0.4, 0.46, 0.5, '#e6e2d4'], [-0.08, 0.36, 0.6, 0.46, '#7e8a92'], [0.62, 0.4, 0.6, 0.5, '#d8d2c0']]) { b.box('fabric', [w * 0.96, h * 0.94, 0.06], [x, y, 0.045], { c, r: 0.029, soft: 2 }); b.sphere('fabric', 0.5, [x, y, 0.05], { c, scale: [w * 0.84, h * 0.82, 0.085], seg: 16 }); b.box('card', [0.025, h * 0.9, 0.008], [x - w * 0.2, y, 0.088], { c: OR, r: 0 }); b.box(M, [0.04, 0.03, 0.01], [x - w * 0.2, y + 0.03, 0.092], { c: ALU, r: 0 }); }
+    for (const [x, y, w, h, c] of [[-0.68, 1.6, 0.5, 0.5, '#e6e2d4'], [-0.1, 1.56, 0.56, 0.42, '#8fa0ae'], [0.6, 1.62, 0.62, 0.48, '#e6e2d4'], [-0.62, 1.02, 0.62, 0.5, '#5d7a94'], [0.12, 0.98, 0.62, 0.56, '#e8dfc8'], [0.72, 1.02, 0.42, 0.52, '#c8763a'], [-0.7, 0.4, 0.46, 0.5, '#e6e2d4'], [-0.08, 0.36, 0.6, 0.46, '#7e8a92'], [0.62, 0.4, 0.6, 0.5, '#d8d2c0']]) { b.box('fabric', [w * 0.96, h * 0.94, 0.06], [x, y, 0.045], { c, r: 0.029, soft: 1 }); b.sphere('fabric', 0.5, [x, y, 0.05], { c, scale: [w * 0.84, h * 0.82, 0.085], seg: 16 }); b.box('card', [0.025, h * 0.9, 0.008], [x - w * 0.2, y, 0.088], { c: OR, r: 0 }); b.box(M, [0.04, 0.03, 0.01], [x - w * 0.2, y + 0.03, 0.092], { c: ALU, r: 0 }); }
     b.print('tag2', [0.12, 0.04], [0.7, 1.66, 0.0885]); b.print('nm1', [0.12, 0.034], [0.2, 1.05, 0.0905]); const n = full ? 11 : 6; for (let i = -n; i <= n; i++) for (const s of [-1, 1]) { const x0 = i * 0.2 * (11 / n), pts = []; for (let y = 0.08; y <= 1.94; y += 0.03) { const x = x0 + s * (y - 1); if (Math.abs(x) < 0.98) pts.push([x, y, 0.1 + 0.004 * s]); } if (pts.length > 2) b.tube('card', [pts[0], pts[pts.length - 1]], 0.0045, { c: '#d88a3a', seg: 5 }); }
     for (let i = 0; i < 3; i++) b.sphere('fabric', 0.05, [0.4 + i * 0.09, 0.14, 0.07], { c: ['#c84a5a', '#4a8ac8', '#e8c84a'][i], scale: [0.8, 1, 0.6] }); b.into(nt, 'nets'); }
 
@@ -431,8 +432,7 @@ export async function build(ctx) {
 
   for (const f of Object.values(mechanisms)) f(0); for (const p of Object.values(inputs)) p.show(p.initial, { solved: false, instant: true }); finale(0); relight();
   await kit.ready();
-  J.hits(controls.map(c => c.object)); const C2P = { card: P, fabric: P, rubber: P, gloss: P }, FEW = { nets: { steel: 'card' }, suits: {}, garden: { steel: P, card: 'card' }, powerboard: { ...C2P, steel: P }, scrubber: C2P, lockpanel: C2P };   // small things of another stuff take the item's own, to save a draw
-  for (const [id, it] of Object.entries(kit.items)) J.join(it, full ? FEW[id] || C2P : ['dockwindow', 'powerboard', 'garden'].includes(id) ? {} : { glow: P }); J.join(works, { steel: P }); for (const n of ['skins-right', 'skins-left']) J.join(kit.piece(n), C2P);
+  J.hits(controls.map(c => c.object)); for (const it of Object.values(kit.items)) J.join(it); J.join(works); for (const n of ['skins-right', 'skins-left']) J.join(kit.piece(n));
   for (const [n, f] of Object.entries(mechanisms)) mechanisms[n] = (k, o) => { f(k, o); J.sync(); }; for (const p of Object.values(inputs)) for (const n of ['show', 'work']) if (p[n]) { const f = p[n]; p[n] = (...a) => { f(...a); J.sync(); }; }
 
   const work = {
