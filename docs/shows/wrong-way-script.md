@@ -9,9 +9,9 @@ there all along.
 
 **Setting.** Long Beach, California. Act One: 1982, then 1990 to 1996. Act Two: one evening in 2006.
 
-**Running time.** About 2 hours with the interval: Act One about 55 minutes (a straight play, no songs, no band);
+**Running time.** About 1 hour 50 minutes with the interval: Act One about 55 minutes (a straight play, no songs, no band);
 a 15-minute intermission (the realistic set is struck and the three-part stage built behind the house curtain);
-Act Two about 40 minutes (nine recordings by Sublime, played by a three-piece band in the loft, and almost no words).
+Act Two about 33 minutes (nine recordings by Sublime, played by a three-piece band in the loft, and almost no words).
 See "Running times" at the end.
 
 **A note on the songs.** Act One is secretly built on nine Sublime songs, two scenes to some of them. Nobody in
@@ -82,7 +82,7 @@ black, under the house speakers' quiet street sound for the scene to come (a bus
 
 ## Scene 1 — THE HOUSE
 
-**North Long Beach, 1982. Night.** *Secret song: "Wrong Way".* **Running time: about 7 minutes.**
+**North Long Beach, 1982. Night.** *Secret song: "Wrong Way".* **Running time: 5:47 (its recording), plus the change after it.**
 
 **THE SET.** The Kessler kitchen and, behind it, the front room: a small stucco house off Artesia Boulevard. Lino
 floor curling at the edges, a table with three chairs that do not match, a sink with a window over it (beyond: a
@@ -131,10 +131,51 @@ sink, washing up in a school sweatshirt too big for her. She has done this for a
 
 **KENNY:** With what?
 
+*(Beat.)*
+
+**ANNIE:** Mrs. Ochoa says I need four dollars for the trip.
+
+**WALT:** What trip?
+
+**ANNIE:** The aquarium. In San Pedro. Everybody's going. There's a slip, you have to sign the slip.
+
+**WALT:** Four dollars to look at fish.
+
+**ANNIE:** It's for the bus. The fish are free.
+
+**KENNY:** You can look at fish off the pier for nothing.
+
+**ANNIE:** They're not the same fish.
+
+**KENNY:** Fish is fish.
+
+**ANNIE:** These ones have names. There's an octopus. He's called Rocky. He opens jars.
+
+**WALT:** I'll open a jar. Put it on the table, the slip. I'll look at it.
+
+*She takes a folded slip out of her back pocket and puts it on the table, flat, next to the bills, as if it is one
+of them. WALT does not look at it. (about 3 seconds)*
+
+**KENNY:** I could've used a trip to look at an octopus. Nobody ever took me to look at an octopus.
+
+**WALT:** You went to the county fair.
+
+**KENNY:** Once. I was six. I threw up on the log ride.
+
+**WALT:** And I paid for that. That's what I remember. I paid for the log ride and I paid for the shirt.
+
+**LYLE:** *(off, from the porch)* Is there food?
+
+**KENNY:** *(calling back)* There's cereal. There's no milk.
+
+**LYLE:** *(off)* Then there's no cereal.
+
+**KENNY:** *(to WALT)* He's got a point.
+
 *WALT taps the calculator, looks at the total, clears it, taps it again, as if it might come out different.
 (about 6 seconds)*
 
-**WALT:** Edison. Phone. Edison again, they sent it twice. The car.
+**WALT:** Electric. Phone. Electric again, they sent it twice. The car.
 
 **KENNY:** The car's paid.
 
@@ -217,6 +258,20 @@ didn't leave a forwarding address, so I can't even send her the gas bill.
 
 **WALT:** It's always a different thing.
 
+**KENNY:** *(to LYLE)* Who'd you fight?
+
+**LYLE:** Nobody. A kid from Jordan. He said something.
+
+**KENNY:** About what?
+
+**LYLE:** *(a look at ANNIE's back)* Nothing. About nothing.
+
+*KENNY knows what it was about. So does WALT. Nobody says anything. ANNIE keeps washing the same plate. (about 4
+seconds)*
+
+**WALT:** People talk. You let people talk. Talk's free. Everything else in this house costs money, so you let the
+free thing alone.
+
 *ANNIE dries her hands on her jeans. She looks at the drawing on the fridge, the yellow sun. She made it in second
 grade. (Beat.)*
 
@@ -288,6 +343,16 @@ She stops dead: LYLE is sitting on the counter in the dark, waiting.*
 
 **ANNIE:** I know, Lyle.
 
+**LYLE:** Rosa'll let you stay?
+
+**ANNIE:** Rosa said if I ever needed. She said it at Grandma's. She said any time, mija.
+
+**LYLE:** People say that at funerals.
+
+**ANNIE:** She meant it. She had her hand on my face when she said it.
+
+**LYLE:** *(Beat.)* Okay. Then she meant it.
+
 *She goes to the fridge and stands in front of the sun. She does not take it. She touches the corner of it, once,
 and leaves it there. Then she sits on the floor and ties her shoes, fast, double knots. (about 6 seconds)*
 
@@ -311,8 +376,7 @@ on from left.*
 
 ## Scene 2 — THE BUS STOP
 
-**Long Beach Boulevard, the same night, about one in the morning.** *Secret song: "Wrong Way".* **Running time:
-about 6 minutes.**
+**Long Beach Boulevard, the same night, about one in the morning.** *Secret song: "Wrong Way".* **Running time: 4:49 (its recording), plus the change after it.**
 
 **THE SET.** A bus stop: a bench with a cracked plastic seat under a shelter roof, the pole and the sign (route 60),
 a wire trash can. The flown streetlamp makes a single pool of orange-white light. Stage left, the side wall of a
@@ -353,6 +417,53 @@ end of the bench. He does not look at her. Headlights. (about 8 seconds)*
 **ANNIE:** Whichever comes.
 
 **GIL:** That's not a direction, that's a mood.
+
+*She looks at the road, off right. She is counting the cars under her breath; we see her lips move. (about 4
+seconds)*
+
+**GIL:** What are you counting?
+
+**ANNIE:** Nothing.
+
+**GIL:** You're counting the cars.
+
+**ANNIE:** Twelve since I sat down. Three were taxis.
+
+**GIL:** That's good. That's a good habit. Count everything. People who count things don't get cheated.
+
+**ANNIE:** Everybody gets cheated.
+
+**GIL:** *(amused)* How old are you, forty?
+
+*She doesn't answer. (Beat.)*
+
+**GIL:** I used to sit out here. Right here, this bench, when it was a different bench. Wooden. I carved my name in
+it. My old man drank at the Seaside, used to be on the corner there, it's a laundromat now. I'd wait for him to come
+out so I could walk him home, because if I didn't walk him home he'd walk into the Boulevard. Every night. One night I
+just didn't wait.
+
+**ANNIE:** Where'd you go?
+
+**GIL:** Places. *(he smiles)* Same as you. First night's the worst. After that it's just nights.
+
+**ANNIE:** Did he walk into the Boulevard?
+
+**GIL:** *(Beat.)* No. He found his own way home. Turned out he didn't need me at all. *(he looks at her)* That's the
+other thing nobody tells you.
+
+*A car slows as it passes, its headlights crawling over them; it speeds up again. GIL watches it go the way she does.
+(about 4 seconds)*
+
+**GIL:** Cop.
+
+**ANNIE:** How do you know?
+
+**GIL:** Slowed down and didn't stop. A cop slows down and doesn't stop. Anybody else either stops or doesn't slow
+down. *(Beat.)* You could've waved him down. You didn't.
+
+**ANNIE:** Neither did you.
+
+**GIL:** *(pleased with her, which is the worst thing yet)* No. Neither did I.
 
 *She looks at him for the first time, then away. (Beat.)*
 
@@ -408,6 +519,13 @@ place, she gives them a place. Hot meal. Clean sheets. She doesn't ask a lot of 
 
 **ANNIE:** That's a cost. That's just a cost later.
 
+**GIL:** Who taught you that?
+
+**ANNIE:** Nobody.
+
+**GIL:** Somebody did. Somebody always does. *(Beat.)* That's the thing nobody tells you about leaving. You take it
+all with you. Everything they taught you. You can get on any bus you want. It all gets on with you.
+
 *He laughs, a real laugh, and that is the most frightening thing he has done. He stands. She flinches. He does not
 come closer: he takes a twenty-dollar bill and a small card from his jacket and puts them on the bench halfway
 between them, and sits back down where he was. (about 5 seconds)*
@@ -417,6 +535,10 @@ between them, and sits back down where he was. (about 5 seconds)*
 **ANNIE:** How do you know it's four miles?
 
 **GIL:** Signal Hill's four miles. Everybody's got an aunt in Signal Hill.
+
+**ANNIE:** I don't need your money.
+
+**GIL:** Everybody needs money. That's not a weakness. That's just the weather.
 
 *She looks at the money a long time. Then she reaches and takes the twenty, and the card, fast, the way you take
 something off a hot stove. She puts the twenty in her sock. She holds the card. (about 6 seconds)*
@@ -456,7 +578,7 @@ dark.*
 ## Scene 3 — THE GARAGE
 
 **A rented garage behind a house off Fourth Street, Long Beach. Summer 1990. Evening.** *Secret song: "What I
-Got".* **Running time: about 7 minutes.**
+Got".* **Running time: 6:26 (its recording), plus the change after it.**
 
 **THE SET.** A one-car garage made into a room. The roll-up door is the audience's side (its bottom rail is flown
 just in at the top of the arch, rolled up). Concrete floor with carpet offcuts. On the back wall, painted big and
@@ -489,6 +611,10 @@ from the girl at the bus stop and exactly the same one.*
 
 **ANNIE:** It drifts because you keep touching it.
 
+**CAL:** That's what my uncle says about his toupee.
+
+**ANNIE:** Your uncle's toupee doesn't drift, it migrates. It goes south for the winter.
+
 *She drops the sack on the milk crate. DOMINO wakes, stands, shakes, and goes straight to the sack.*
 
 **ANNIE:** No. Domino, no. That's not for you.
@@ -517,6 +643,19 @@ eggs, so don't ask me about the eggs.
 **ANNIE:** Cal.
 
 **CAL:** I'm asking. There's a lot of firsts.
+
+**ANNIE:** The first of next month.
+
+**CAL:** That's a long way off.
+
+**ANNIE:** It's nineteen days.
+
+**CAL:** See, you count it in days, it sounds short. Count it in hours. It's like four hundred hours. You can do a lot
+in four hundred hours.
+
+**ANNIE:** Like what?
+
+**CAL:** Like, I don't know. Sleep. Sleep's maybe a hundred and fifty of them. *(Beat.)* That still leaves a lot.
 
 *She sits on the couch. He sits beside her, the guitar across his knees. DOMINO sits at their feet and looks up at
 the bread. (Beat.)*
@@ -559,6 +698,19 @@ like a trophy.*
 **CAL:** We were barely a three-piece.
 
 **RAY:** We were a beautiful three-piece.
+
+**ANNIE:** What van?
+
+**RAY:** My cousin Tito's friend's got a van. It's got a sliding door and a mattress in the back and only a little
+bit of the floor is missing.
+
+**CAL:** How much of the floor?
+
+**RAY:** You can see the road. But only if you look. If you don't look, it's like there's a floor.
+
+**ANNIE:** That's how you live your whole life, Sancho.
+
+**RAY:** *(pointing at her, delighted)* That's right. That's exactly right. Don't look down.
 
 *ANNIE splits the tacos onto a paper plate and hands them round. A piece goes to the dog, secretly, then not
 secretly. (about 5 seconds)*
@@ -611,6 +763,16 @@ secretly. (about 5 seconds)*
 
 **ANNIE:** See you, Sancho.
 
+*(Beat.)*
+
+**CAL:** He likes you.
+
+**ANNIE:** He likes everybody.
+
+**CAL:** No, he likes you. He brought the good salsa. He never brings the good salsa when it's just me.
+
+**ANNIE:** Then he can bring the good salsa.
+
 *He goes. The sprinkler next door. The light through the side door has gone orange. (about 6 seconds)*
 
 **ANNIE:** Two months by the fifteenth.
@@ -620,6 +782,43 @@ secretly. (about 5 seconds)*
 **ANNIE:** Your uncle hung up on you last time.
 
 **CAL:** He hung up at the end. The beginning was good.
+
+**ANNIE:** Rosa would give us a loan.
+
+**CAL:** Rosa already gave us a loan.
+
+**ANNIE:** Rosa would give us a second loan.
+
+**CAL:** Rosa looks at me like I'm a stain. She's very polite, she says "hello Calvin", and the whole time she's looking
+at me like a stain she can't get out.
+
+**ANNIE:** She looked at the last one like a stain too. You're a better stain.
+
+**CAL:** That's the nicest thing anybody's said to me.
+
+**ANNIE:** How did we meet? Tell it.
+
+**CAL:** You know how we met.
+
+**ANNIE:** Tell it anyway.
+
+**CAL:** *(he has told it before; he likes telling it)* I came into the laundromat on Seventh with one sock.
+
+**ANNIE:** One sock.
+
+**CAL:** One sock. It was my good sock. The other one was on my foot. And I put it in machine nine, the big one, the
+one for comforters, and I put in two quarters, and you came over and you said—
+
+**ANNIE:** "That's a comforter machine."
+
+**CAL:** "That's a comforter machine." And I said, it's a very comfortable sock. And you didn't laugh.
+
+**ANNIE:** I laughed later.
+
+**CAL:** You laughed three days later. In the middle of folding somebody's towels. You just started laughing. Mrs.
+Ruiz thought you were having a fit.
+
+**ANNIE:** It was a very comfortable sock.
 
 *She laughs. She lies back with her head on the arm of the couch and her feet in his lap. DOMINO climbs up and lies
 across both of them, which is not allowed. (about 5 seconds)*
@@ -656,6 +855,14 @@ across both of them, which is not allowed. (about 5 seconds)*
 
 **ANNIE:** I painted it from memory.
 
+**CAL:** You didn't ask the landlord.
+
+**ANNIE:** He's never coming in here. He's scared of the dog.
+
+**CAL:** She's a dalmatian. She's the least scary dog there is. She's a dog with polka dots.
+
+**ANNIE:** He doesn't know that. He's only seen her through the window, barking at the mailman.
+
 **CAL:** Memory of what?
 
 **ANNIE:** *(beat)* Just a sun. It's just a sun, Cal.
@@ -677,7 +884,7 @@ window) is set down left on its own castors; a neon sign flies in over the bar.*
 ## Scene 4 — THE BAR
 
 **The Anchor Room, a bar near the Traffic Circle, Long Beach. December 1990. About eleven at night.** *Secret song:
-"Date Rape".* **Running time: about 7 minutes.**
+"Date Rape".* **Running time: 5:26 (its recording), plus the change after it.**
 
 **THE SET.** A narrow dive bar: the bar itself on the bar wagon, raked a little towards us, five stools, a back bar
 with bottles (no labels we can read) and a mirror, a cash register, a phone on the wall by the back corridor (a
@@ -711,6 +918,23 @@ sleeping bag. There's nothing delicate about it. Your son was sick in it.
 
 **DEE:** I've seen your license. I'm not saying anything.
 
+**LUPE:** Danny made me a card. He drew me as a horse.
+
+**ANNIE:** Why a horse?
+
+**LUPE:** I asked him. He said because I'm fast. *(Beat.)* I'm choosing to take that as a compliment.
+
+**ANNIE:** It is. He means you're always running.
+
+**LUPE:** I am always running. I run to the bus, I run to the sitter, I run to the machines, I run home. I'm going to
+die running. They're going to put it on the stone. "She was fast."
+
+**ANNIE:** "She did the dryers."
+
+**LUPE:** "She did the dryers, and she was fast." *(raising her glass)* To the dryers.
+
+**ANNIE:** To the dryers.
+
 *BRETT lifts a finger to DEE. She goes down to him. He says something we do not hear and nods towards the girls.
 (about 4 seconds)*
 
@@ -732,6 +956,14 @@ keep talking to your friend. You don't have to marry him.
 **ANNIE:** I was no fun before.
 
 **LUPE:** That's true. I take it back.
+
+**ANNIE:** Cal says I'm fun.
+
+**LUPE:** Cal thinks a parking ticket is fun. Cal got a parking ticket on his bike once and he framed it.
+
+**ANNIE:** It was a very official ticket.
+
+**LUPE:** It was a ticket for a bike, Annie. That's what I'm saying about Cal.
 
 *BRETT has picked up his beer and come down the bar. He takes the stool next to ANNIE, not next to LUPE.*
 
@@ -759,6 +991,15 @@ keep talking to your friend. You don't have to marry him.
 
 **BRETT:** I'm in commercial real estate.
 
+**ANNIE:** What's commercial?
+
+**BRETT:** Not houses. Buildings people work in. Strip malls. That new one on Bellflower with the yogurt place, that
+was me. I mean I didn't build it. I sold it. Twice.
+
+**LUPE:** You sold the yogurt place twice?
+
+**BRETT:** Buildings are like cars. Everybody wants the one somebody else has.
+
 **LUPE:** Ooh.
 
 **BRETT:** It's not that exciting. *(to ANNIE)* What's your boyfriend do?
@@ -776,6 +1017,23 @@ keep talking to your friend. You don't have to marry him.
 **BRETT:** When?
 
 **ANNIE:** Soon.
+
+**BRETT:** Lucky guy. Does he know he's lucky?
+
+**ANNIE:** He knows.
+
+**BRETT:** Does he tell you?
+
+**ANNIE:** That's none of your business.
+
+**BRETT:** *(hands up, smiling, everybody's friend)* You're right. You're right. None of my business. I'm sorry. Dee, I
+put my foot in it. Get these ladies another round on me, for my foot.
+
+**ANNIE:** We're okay.
+
+**BRETT:** It's for my foot. Not for you. You'd be doing my foot a favour.
+
+*LUPE laughs. ANNIE doesn't. DEE pours anyway. (about 3 seconds)*
 
 *The phone behind the bar rings. DEE answers it, listens, holds it out.*
 
@@ -825,9 +1083,23 @@ and a phone on the milk crate ringing, unplugged at the wall. Nobody there. Then
 
 **ANNIE:** He's on his way.
 
+**DEE:** *(from the far end, not unkind)* You want me to try him again in a minute, honey?
+
+**ANNIE:** He'll come. He's just bad with clocks.
+
+**DEE:** They're all bad with clocks.
+
 **BRETT:** Sure.
 
 **ANNIE:** I'm going to the bathroom.
+
+**BRETT:** Want me to order you anything?
+
+**ANNIE:** No.
+
+**BRETT:** Water? You should have water.
+
+**ANNIE:** I'm fine.
 
 **BRETT:** I'll watch your drink.
 
@@ -916,8 +1188,7 @@ The jury box is not on stage: **the jury is the audience.***
 
 ## Scene 5 — THE COURTROOM
 
-**Department 9, the courthouse on Ocean Boulevard, Long Beach. Autumn 1991.** *Secret song: "Date Rape".* **Running
-time: about 8 minutes.**
+**Department 9, the courthouse on Ocean Boulevard, Long Beach. Autumn 1991.** *Secret song: "Date Rape".* **Running time: 6:17 (its recording), plus the change after it.**
 
 **THE SET.** The judge's bench, high, dark wood, centre. The witness stand to its left with a microphone on a
 goose-neck. Two counsel tables facing upstage, side on to us: prosecution left, defence right. Behind the bench, a
@@ -942,6 +1213,24 @@ Anchor Room. You have told the police. You have told the nurse at Memorial. You 
 morning, to all of these people, and you did not have to stop once. I am not going to make you do it twice.
 
 **ANNIE:** Thank you.
+
+**MS. OKAFOR:** I want the jury to know a little about you first. Where do you work, Miss Kessler?
+
+**ANNIE:** The laundromat on Seventh. Five years in March.
+
+**MS. OKAFOR:** Five years. And before that?
+
+**ANNIE:** I lived with my aunt in Signal Hill. I finished school there. Then I worked at a bakery, then the laundromat.
+
+**MS. OKAFOR:** Have you ever been arrested?
+
+**ANNIE:** No.
+
+**MS. OKAFOR:** Have you ever been in a courtroom before?
+
+**ANNIE:** Once. For my aunt's landlord. He kept her deposit. *(Beat.)* We won.
+
+*A small sound from the gallery: LUPE, approving. The JUDGE looks at her. LUPE looks at her shoes. (Beat.)*
 
 **MS. OKAFOR:** I want to ask you about the door.
 
@@ -993,6 +1282,28 @@ celebrating.
 
 **ANNIE:** *(a look at CAL in the gallery; he looks at the floor)* He was late.
 
+**HASKELL:** How late?
+
+**ANNIE:** He got there at quarter to twelve.
+
+**HASKELL:** And you were gone.
+
+**ANNIE:** I was gone.
+
+**HASKELL:** Is your boyfriend often late, Miss Kessler?
+
+**MS. OKAFOR:** Objection. Relevance.
+
+**HASKELL:** It goes to her state of mind, Your Honor. A young woman, angry with her boyfriend, alone in a bar.
+
+**JUDGE:** I'll allow a little. A little, Mr. Haskell.
+
+**HASKELL:** Were you angry with him?
+
+**ANNIE:** I was cold. I wasn't angry. I'm not angry at Cal for being late. That's like being angry at the weather.
+
+*A laugh from somewhere in the house: a juror. HASKELL waits for it to pass. (Beat.)*
+
 **HASKELL:** So you stayed. In a bar. Late at night. And you talked to my client.
 
 **ANNIE:** He talked to me.
@@ -1011,6 +1322,22 @@ carried you.
 **ANNIE:** Yes.
 
 **HASKELL:** You walked to his car.
+
+**ANNIE:** Yes.
+
+**HASKELL:** You got into it.
+
+**ANNIE:** He put me in it.
+
+**HASKELL:** Did he carry you?
+
+**ANNIE:** No.
+
+**HASKELL:** Did he drag you?
+
+**ANNIE:** No.
+
+**HASKELL:** You walked.
 
 **ANNIE:** Yes.
 
@@ -1135,7 +1462,7 @@ newspaper box sets right. A sheet of plywood leans against the shop.*
 ## Scene 6 — APRIL 29, 1992
 
 **Atlantic Avenue, north Long Beach, outside Park's TV & Radio. Wednesday, April 29, 1992. After dark, and then
-later.** *Secret song: "April 29, 1992".* **Running time: about 6 minutes.**
+later.** *Secret song: "April 29, 1992".* **Running time: 5:04 (its recording), plus the change after it.**
 
 **THE SET.** A shop front: plate glass, the name painted in an arc, a door with a bell. Behind the glass fourteen
 working TV sets on shelves, all showing the same pictures: helicopter shots of smoke, fires at night, a freeway, a
@@ -1187,6 +1514,16 @@ He says the insurance. I say the insurance never met me.
 
 **MR. PARK:** Who? Police? Police are on TV. *(pointing at the screens)* Look. All the police are on TV.
 
+**CAL:** We could help you get the stock in the back.
+
+**MR. PARK:** Stock is in the back already. Since three o'clock. I watch the TV, I see the verdict, I say Mrs. Park, the
+televisions go in the back. She says why? I say because I have been in this country twenty-four years.
+
+**ANNIE:** Is she here?
+
+**MR. PARK:** She's home. With the shotgun. *(Beat.)* She doesn't know how to use the shotgun. That's okay. Nobody
+knows that.
+
 *LUPE runs on from the right, out of breath, a grocery bag in her arms.*
 
 **LUPE:** Annie! Thank God. Don't go up Atlantic. They're at the swap meet. They're doing the swap meet and the
@@ -1201,6 +1538,14 @@ shoe place and they set the dumpster on fire behind the liquor store.
 **LUPE:** *(to PARK)* Hi.
 
 **MR. PARK:** Hello. Hold this.
+
+**LUPE:** *(holding up the nail)* Why am I holding this?
+
+**MR. PARK:** In case.
+
+**LUPE:** In case what?
+
+**MR. PARK:** In case I need it. *(he takes it back from her and uses it)* See? I needed it.
 
 *He hands LUPE a nail. She holds it. She does not know why. The sky over the street has gone orange. Sirens. (about
 4 seconds)*
@@ -1225,9 +1570,17 @@ sees ANNIE. (Pause.)*
 **KENNY:** Ten years. More. Ten years she disappears and I find her on Atlantic in the middle of a riot. That's
 Long Beach. That's this town.
 
+**LUPE:** *(to ANNIE, low)* You okay?
+
+**ANNIE:** *(not looking away from KENNY)* I'm okay.
+
+**KENNY:** *(to LUPE)* I'm her brother. I'm not a looter. I mean, tonight I am. Mostly I'm her brother.
+
+**LUPE:** That's nice. Put the box down before you drop it on your foot.
+
 **ANNIE:** How's Dad?
 
-**KENNY:** Dad's dead. *(Beat.)* Eighty-eight. His heart. He was watching the Lakers.
+**KENNY:** Dad's dead. *(Beat.)* Eighty-eight. His heart. He was watching the ball game.
 
 *(Silence. The TVs.)*
 
@@ -1242,7 +1595,27 @@ gone. Bank took it.
 
 **ANNIE:** What do you want me to say?
 
-**KENNY:** I don't know. Something. *(he gestures up the street, at the glow)* You want anything? It's free tonight.
+**KENNY:** *(Beat.)* You know he kept your drawing? The sun. The crayon thing. It was on the fridge till
+the day the bank came. I took it down myself and I put it in a box, and I don't know where the box went.
+
+*ANNIE looks at him. This is the first thing he has said that reaches her. (about 3 seconds)*
+
+**ANNIE:** Why?
+
+**KENNY:** Why what?
+
+**ANNIE:** Why did he keep it?
+
+**KENNY:** I don't know. He never said. He never said anything about you. He'd just stand there in front of the fridge
+with the door open, letting all the cold out, like he was going to say something. *(Beat.)* He never did.
+
+**ANNIE:** He was looking for milk, Kenny.
+
+**KENNY:** *(a short, ugly laugh)* Yeah. Yeah, probably. *(Beat.)* Say something, Annie.
+
+*She says nothing. (Beat.)*
+
+**KENNY:** *(he gestures up the street, at the glow)* You want anything? It's free tonight.
 The whole city's free tonight. Take your pick.
 
 **ANNIE:** No.
@@ -1278,7 +1651,13 @@ of a city burning, of the street they are standing in. (about 5 seconds)*
 
 **ANNIE:** I know.
 
-**MR. PARK:** You don't know. You're a baby.
+**MR. PARK:** You don't know. You're a baby. *(Beat.)* My son was born the year I opened. First thing I sold was a radio to a man who paid me in
+quarters. Forty dollars in quarters. I counted all night. *(Beat.)* He came back every year. He'd say, Park, the radio
+still works. Every year.
+
+**ANNIE:** Does it still work?
+
+**MR. PARK:** He died. *(Beat.)* His daughter came in. She said it still works.
 
 **ANNIE:** I know.
 
@@ -1297,8 +1676,7 @@ passed.*
 
 ## Scene 7 — SANCHO
 
-**The garage off Fourth Street. Summer 1993. Night.** *Secret song: "Santeria".* **Running time: about 7
-minutes.**
+**The garage off Fourth Street. Summer 1993. Night.** *Secret song: "Santeria".* **Running time: 5:16 (its recording), plus the change after it.**
 
 **THE SET.** The garage from Scene 3, three years on. The same couch, sagging further. The sun on the back wall has
 faded and peeled; a patch of it has been painted over by the landlord in the wrong white. More empties, the
@@ -1371,6 +1749,23 @@ my birthday. He came to my birthday. He brought a cake with my name spelled wron
 
 **CAL:** Don't do that. Don't make it funny.
 
+**ANNIE:** Somebody has to.
+
+**CAL:** No. Not tonight. Tonight nobody has to.
+
+*(Pause.)*
+
+**CAL:** Does Rosa know?
+
+**ANNIE:** Rosa doesn't know anything.
+
+**CAL:** Does Lupe know?
+
+**ANNIE:** *(Beat.)* Lupe knows.
+
+**CAL:** Lupe knows. Hector knows. Hector's cousin probably knows. The guy at the taco place probably knows, he's
+been giving me extra salsa, I thought he just liked me.
+
 **ANNIE:** I'm not making it anything.
 
 *He puts the guitar down on the couch, carefully. He stands. DOMINO stands too, uneasy. (about 4 seconds)*
@@ -1390,6 +1785,21 @@ be this couch and this dog and that bottle on that amp until we're forty.
 
 **ANNIE:** That was never a plan. That was just what happened.
 
+**CAL:** I was going to get the band going again.
+
+**ANNIE:** When?
+
+**CAL:** When I found a drummer.
+
+**ANNIE:** You stopped looking for a drummer in nineteen ninety-one, Cal. You put up one sign at the guitar shop and
+somebody drew a moustache on it, and you said, that's a sign.
+
+**CAL:** It was a sign.
+
+**ANNIE:** It was a sign with a moustache.
+
+*In spite of everything he nearly laughs, and that is worse for both of them. (Beat.)*
+
 *He goes to the shelf. He takes down the shoebox. He holds it. (Pause.)*
 
 **ANNIE:** What's that?
@@ -1399,6 +1809,11 @@ be this couch and this dog and that bottle on that amp until we're forty.
 **ANNIE:** Cal.
 
 **CAL:** He left me two things. A bad back and this. *(he does not open it)* I'm going over there.
+
+**ANNIE:** You don't even know where he lives.
+
+**CAL:** He lives on Ninth, by the liquor store, in the blue building with the broken gate. I helped him move in. I
+carried his couch up three floors, Annie. I carried his couch.
 
 **ANNIE:** And do what?
 
@@ -1457,6 +1872,10 @@ heavier than she thought. (about 5 seconds)*
 
 **ANNIE:** Throw it off the pier.
 
+**CAL:** You don't know how to.
+
+**ANNIE:** You hold it out over the water and you let go. Everybody knows how to let go of something.
+
 **CAL:** That's littering.
 
 **ANNIE:** *(almost a laugh, not one)* Yeah.
@@ -1469,6 +1888,18 @@ painted over in the wrong white. (about 5 seconds)*
 **CAL:** I know he's not.
 
 **ANNIE:** He just goes places.
+
+**CAL:** Annie.
+
+*She stops at the door, her back to him.*
+
+**CAL:** Take the dog.
+
+**ANNIE:** She's your dog.
+
+**CAL:** She likes you better.
+
+**ANNIE:** She likes whoever's got the bread. *(Beat.)* Keep her. You need somebody to sit on the couch with.
 
 *She goes out the side door. A car door. The engine. The headlights swing off the roll-up door and the bars slide
 across the floor and are gone. (about 8 seconds)*
@@ -1489,7 +1920,7 @@ room on the second floor of a stucco block near the Pike, the venetian blind flo
 ## Scene 8 — THE APARTMENT
 
 **Ray's apartment, a second-floor one-bedroom near the old Pike, Long Beach. August 1994. A heatwave.** *Secret
-song: "Doin' Time".* **Running time: about 6 minutes.**
+song: "Doin' Time".* **Running time: 5:39 (its recording), plus the change after it.**
 
 **THE SET.** One room that does for living and sleeping: a made bed upstage left, a table and two chairs, a
 kitchenette right, the front door down right with a deadbolt that needs a key from both sides. On the wall by the
@@ -1518,6 +1949,14 @@ receipt into his palm, coin by coin. (about 8 seconds)*
 
 **RAY:** Just checking. Just keeping the books. Somebody's got to keep the books.
 
+**ANNIE:** I bought a peach. It's on there. Thirty cents.
+
+**RAY:** I saw the peach. I'm not saying anything about the peach. *(Beat.)* Was it good?
+
+**ANNIE:** It was okay.
+
+**RAY:** Thirty cents for okay. *(he smiles)* Next time get the good ones. Get two. Why not.
+
 *He pockets it. He comes and kisses the top of her head. It is gentle. That is the trouble with it. (Beat.)*
 
 **RAY:** What's the list?
@@ -1542,7 +1981,7 @@ receipt into his palm, coin by coin. (about 8 seconds)*
 
 **RAY:** I always can. When did I ever not? *(he crosses it out with a pen from his pocket)* What else. "Call Lupe."
 
-**ANNIE:** It's her birthday Thursday.
+**ANNIE:** It's Danny's birthday Thursday. He's eight.
 
 **RAY:** That's not a thing we need. That's not a grocery.
 
@@ -1564,6 +2003,40 @@ she looks at me.
 **ANNIE:** It's hot in here.
 
 **RAY:** So go stand in front of the fan.
+
+**ANNIE:** I want to go back to work, Ray.
+
+**RAY:** We talked about this.
+
+**ANNIE:** You talked about it. Mrs. Ruiz said she'd take me back at the bakery. Mornings. I'd be home by one.
+
+**RAY:** And who drives you at five in the morning? Me. Before my shift. For four dollars an hour. Babe, I make enough.
+That's the whole point of me. I make enough so you don't have to stand in some hot bakery for four dollars an hour.
+
+**ANNIE:** I liked the bakery.
+
+**RAY:** You liked the bakery. *(he laughs, fond)* You'd like anything. That's what I love about you. You'd like a
+parking lot.
+
+**ANNIE:** I'd like to see one.
+
+*He looks at her. Just for a second the smile goes out of his face, and then it comes back. (Beat.)*
+
+**RAY:** Labor Day weekend, I'm taking you to Vegas. How about that? Real hotel. Pool on the roof. I already asked for
+the days.
+
+**ANNIE:** You didn't ask me.
+
+**RAY:** It's a surprise. You don't ask people about a surprise. That's what makes it one.
+
+**ANNIE:** Can Lupe come?
+
+**RAY:** *(laughing)* To Vegas? With her two kids? In my car?
+
+**ANNIE:** For the day. Just the Saturday.
+
+**RAY:** Babe. It's a trip for us. That's what a trip is. It's two people. You bring a third person, it's not a trip,
+it's a bus.
 
 *She doesn't move. He puts the list on the counter and takes his keys off the hook, and then — this is the thing he
 does, every day, lightly — he takes her key off the hook too, and puts it on his own ring. (about 4 seconds)*
@@ -1599,13 +2072,37 @@ year.
 
 **RAY:** I'll tell her.
 
+*(Beat.)*
+
+**LUPE:** Ray. Tell her it's Thursday. Danny's party. Tell her I'm making the pozole.
+
+**RAY:** I'll tell her.
+
+**LUPE:** Tell her she doesn't have to bring anything. Just herself.
+
+**RAY:** *(the smile)* I said I'll tell her, Lupe.
+
 *He takes the bag. He closes the door. The deadbolt. He puts the oranges on the counter. (about 4 seconds)*
 
 **RAY:** She brought oranges. *(he smiles)* See? She's okay. She's okay, Lupe. I'm not saying she's not okay.
 
 **ANNIE:** You said I was sleeping.
 
+**RAY:** I said you were resting.
+
+**ANNIE:** You said sleeping. I heard you.
+
+**RAY:** Okay. Sleeping. I said sleeping. Is that what we're doing today? We're doing words?
+
+**ANNIE:** I'm just saying what you said.
+
+**RAY:** And I'm saying I'm late for work. Look at the time. I'm late, because we're standing here doing words.
+
 **RAY:** You looked tired.
+
+**ANNIE:** Lupe drove from Wilmington.
+
+**RAY:** And I'll call her and say thank you. I'm a polite person. Ask anybody.
 
 **ANNIE:** I wasn't sleeping.
 
@@ -1654,7 +2151,7 @@ night-blue with a line of distant lights (the Queen Mary across the water, the o
 ## Scene 9 — THE PIER
 
 **The end of the Belmont Pier, Long Beach. Winter 1996. Night, and then just before dawn.** *Secret songs:
-"Badfish", "Pool Shark".* **Running time: about 7 minutes.**
+"Badfish", "Pool Shark".* **Running time: 6:31 (its recording), plus the change after it.**
 
 **THE SET.** The end of a long concrete pier: a run of steel railing across the stage at an angle, a bench, a
 lamp standard (flown), a bait-cutting table with a hose. Beyond the rail, black water (a moving light on a gobo
@@ -1702,6 +2199,15 @@ dalmatian. *(Beat.)* She just stopped getting up.
 
 **CAL:** She went in her sleep. On the couch. Which wasn't allowed.
 
+**ANNIE:** Where'd you put her?
+
+**CAL:** My uncle's yard. In Lakewood. Under the lemon tree. He let me. *(Beat.)* He's not so bad, my uncle. He hung
+up on me for six years and then he dug half the hole.
+
+**ANNIE:** That's nice. That's a nice place.
+
+**CAL:** She'd have hated it. There's a cat next door.
+
 *They both almost smile. The foghorn. (about 5 seconds)*
 
 **CAL:** I got news, though. Good news. That's why I called.
@@ -1719,6 +2225,29 @@ dalmatian. *(Beat.)* She just stopped getting up.
 **CAL:** He wants to meet. Next week. He wants to hear it live.
 
 **ANNIE:** So play it for him.
+
+**CAL:** You want to hear something funny? I played them. All four. Start to finish. On the guitar. My guitar.
+
+**ANNIE:** *(Beat.)* You played the guitar.
+
+**CAL:** I played the guitar. In my uncle's garage, into a tape recorder from the swap meet. I didn't tune it first. I
+just played. It sounded terrible. It sounded great. *(Beat.)* I wish you'd heard it.
+
+**ANNIE:** Play me one now.
+
+**CAL:** Not here. Not on a pier. People fish.
+
+**ANNIE:** What are they called? The four songs.
+
+**CAL:** *(embarrassed)* I don't know yet. One's about the garage. One's about the dog. One's about, you know.
+
+**ANNIE:** About what?
+
+**CAL:** *(he looks at her)* You know.
+
+**ANNIE:** *(Beat.)* What's the fourth one about?
+
+**CAL:** The fourth one's not finished. *(Beat.)* That's a joke. They're all finished. I finished all four.
 
 *He looks down at his hands in his sleeves. He scratches the inside of his arm through the coat without knowing he
 is doing it. She sees. (Pause.)*
@@ -1747,6 +2276,20 @@ it's just what the days are.
 
 **CAL:** It's not a door, Annie. You can't take it off the hinges.
 
+**ANNIE:** I didn't take that one off the hinges either. You forgot the screwdriver.
+
+**CAL:** I brought a screwdriver.
+
+**ANNIE:** You brought a butter knife.
+
+**CAL:** It worked.
+
+**ANNIE:** It took you forty minutes. The lady downstairs brought you a lemonade.
+
+**CAL:** *(Beat; quietly)* It worked, though.
+
+**ANNIE:** *(Beat.)* Yeah. It worked.
+
 *She takes that. The FISHERMAN reels in, finds nothing, casts again. (about 6 seconds)*
 
 **ANNIE:** My aunt's got a room. Rosa. In Signal Hill. She's got a room since her husband passed. She'd take you.
@@ -1757,6 +2300,12 @@ She likes you, she always liked you, she says you've got nice manners.
 **ANNIE:** You'd have to stop. All the way. She'd throw you out on the first day.
 
 **CAL:** She would. She'd be right.
+
+**ANNIE:** I'll take the bus out with you. Tomorrow. I'll sit with you on the bus.
+
+**CAL:** You hate the bus.
+
+**ANNIE:** I don't hate the bus. The bus got me out of a lot of places.
 
 **ANNIE:** Is that a yes?
 
@@ -1769,6 +2318,25 @@ guy first, I can't be sick for the label guy. Then Rosa's. Then I stop.
 
 **ANNIE:** I know you mean it.
 
+*(Beat.)*
+
+**CAL:** Remember the garage?
+
+**ANNIE:** I remember the garage.
+
+**CAL:** The bottle with the candle. The Christmas lights in July. Sancho with the carnitas. *(Beat.)* That was the
+best place I ever lived.
+
+**ANNIE:** It didn't have a door that locked.
+
+**CAL:** It didn't need one. We didn't have anything.
+
+**ANNIE:** We had the dog.
+
+**CAL:** We had the dog. *(he turns the collar on his wrist)* We had a lot, actually. I didn't know it.
+
+**ANNIE:** Nobody knows it.
+
 *(Pause.)*
 
 **CAL:** I gotta go see somebody. Just for a minute. Just to be okay for tonight. He's in the lot, by the bait shop,
@@ -1777,6 +2345,10 @@ he's right there. I'll be ten minutes.
 **ANNIE:** Don't.
 
 **CAL:** Ten minutes. Then we'll go to Rosa's. I swear on her.
+
+**ANNIE:** On who?
+
+**CAL:** *(he holds up the wrist with the collar)* On her.
 
 *He stands. He takes the guitar off his back and holds it out to her.*
 
@@ -1799,6 +2371,16 @@ all the way. (about 10 seconds)*
 **FISHERMAN:** Long?
 
 **ANNIE:** *(Beat.)* Ten minutes.
+
+**FISHERMAN:** Boyfriend?
+
+**ANNIE:** Something like that.
+
+**FISHERMAN:** *(nodding at the guitar)* He leave you that?
+
+**ANNIE:** He's coming back for it.
+
+**FISHERMAN:** Okay. *(Beat.)* Nice guitar.
 
 *He nods, casts again. (about 8 seconds)*
 
@@ -1852,7 +2434,7 @@ called by the stage manager from the prompt desk. Times are from the house curta
 
 # ACT TWO
 
-**One evening in 2006. Older Annie's room, and the memory box, and the band.** **Running time: about 35 minutes.**
+**One evening in 2006. Older Annie's room, and the memory box, and the band.** **Running time: about 33 minutes** (31:32 of recordings, then the call).
 
 **How the act works.** It is nine numbers played straight through by the band in the loft, using the owner's nine
 recordings in the game (see `docs/shows/wrong-way-songs.md`). Between some numbers there is a short spoken or wordless
@@ -1872,7 +2454,7 @@ the stage.
 
 ## The opening — THE ROOM
 
-**Recording:** `ww-spoken-act2-scene1` (about 2 minutes 20). **The set** as above: everything dark but the room.
+**Recording:** `ww-spoken-act2-scene1` (1:00). **The set** as above: everything dark but the room.
 
 **LIGHT.** The house goes out. Dark. Then the standard lamp clicks on in the room: a warm pool. Then the TV's glow on
 the couch. The slider and the loft curtain are black, not lit at all; the audience should hardly know they are there.
@@ -1943,7 +2525,7 @@ silhouette behind it in the recliner's glow. YOUNG ANNIE on the porch step with 
 
 ## Between — a channel
 
-**Recording:** `ww-spoken-act2-reset1` (about 35 seconds). Room only. The band in their glow, still. Behind the
+**Recording:** `ww-spoken-act2-reset1` (0:34). Room only. The band in their glow, still. Behind the
 slider, the box crew strike the bus stop and set the garage (see Song 2).
 
 <!-- rec:act2-reset1 -->
@@ -1985,7 +2567,7 @@ in the box: it is on the loft's back wall, above them all.
 
 ## Between — nothing on
 
-**Recording:** `ww-spoken-act2-reset2` (about 25 seconds). OLDER ANNIE gets up for the first time. She goes to the
+**Recording:** `ww-spoken-act2-reset2` (0:23). OLDER ANNIE gets up for the first time. She goes to the
 window unit, moves the net curtain, looks out at nothing. Comes back. Does not sit. The TV's murmur. Behind the
 slider: the bar (a stool, the bar's end, the door in its frame).
 
@@ -2029,7 +2611,7 @@ by listening: unverified). If the owner hears that the joke starts elsewhere, he
 
 ## Between — a window
 
-**Recording:** `ww-spoken-act2-reset3` (about 30 seconds). Wordless. She goes to her own window again and this time
+**Recording:** `ww-spoken-act2-reset3` (0:22). Wordless. She goes to her own window again and this time
 pulls the net curtain right back. The orange of a streetlamp comes in. Behind the slider: the shop window with its
 TVs (a cut-down version: four TVs, the plywood), the lamppost.
 
@@ -2060,7 +2642,7 @@ TVs in the box glowing with smoke and helicopters; the sky in the box going oran
 
 ## Between — the phone
 
-**Recording:** `ww-spoken-act2-scene2` (about 1 minute). The phone in her room rings. She does not answer it. The
+**Recording:** `ww-spoken-act2-scene2` (0:56). The phone in her room rings. She does not answer it. The
 answering machine takes it. Behind the slider: the garage again, older (the faded sun, the drum kit gone, the bare
 bulb, the shoebox on the shelf).
 
@@ -2106,7 +2688,7 @@ work, the shoebox, the headlights.
 
 ## Between — the heat
 
-**Recording:** `ww-spoken-act2-reset4` (about 30 seconds). She turns the TV back up, a little, for company. Behind the
+**Recording:** `ww-spoken-act2-reset4` (0:25). She turns the TV back up, a little, for company. Behind the
 slider: Ray's apartment (the end of the bed, the box fan on a chair, the phone with its padlock on a stand, a slatted
 blind flown in over the box).
 
@@ -2143,7 +2725,7 @@ of light, the phone lock, the locked door.
 
 ## Between — the fishing report
 
-**Recording:** `ww-spoken-act2-reset5` (about 30 seconds). She turns the TV back on, low. Behind the slider: the pier
+**Recording:** `ww-spoken-act2-reset5` (0:24). She turns the TV back on, low. Behind the slider: the pier
 (railing, the bench, a cut-down lamp, the fisherman's bucket).
 
 <!-- rec:act2-reset5 -->
@@ -2188,7 +2770,7 @@ CAL alone; then the empty box.
 
 ## Between — the empty box
 
-**Recording:** `ww-spoken-act2-scene3` (about 25 seconds). The TV is off. The band are still in the loft in their
+**Recording:** `ww-spoken-act2-scene3` (0:22). The TV is off. The band are still in the loft in their
 glow, waiting. The box is open, empty, lit. The two box crew, unseen, place one thing in it in the dark of its upstage
 gap during Pool Shark's last bars: **CAL's guitar on a stand**, centre, which is lit as the box's light warms.
 
@@ -2229,3 +2811,193 @@ The band in the loft stand behind their instruments and bow for the first time. 
 audience (in the game, applause).
 
 **END OF PLAY**
+
+---
+---
+
+# APPENDICES
+
+## Running times
+
+Measured from the recordings (`assets/wrong-way-show.json`); "stage" adds Act One's scene changes as written.
+
+| Part | Item | Recording | On stage |
+|---|---|---|---|
+| Act One | Scene 1 | 5:47 | 6:27 with the change after it |
+| Act One | Scene 2 | 4:49 | 5:49 with the change after it |
+| Act One | Scene 3 | 6:26 | 7:11 with the change after it |
+| Act One | Scene 4 | 5:26 | 6:26 with the change after it |
+| Act One | Scene 5 | 6:17 | 7:07 with the change after it |
+| Act One | Scene 6 | 5:04 | 5:44 with the change after it |
+| Act One | Scene 7 | 5:16 | 6:06 with the change after it |
+| Act One | Scene 8 | 5:39 | 6:29 with the change after it |
+| Act One | Scene 9 | 6:31 | 6:31 with the change after it |
+| **Act One** | | **51:16** | **about 58 minutes** |
+| Intermission | the changeover | — | 15:00 |
+| Act Two | Act Two: The Room | 1:00 | |
+| Act Two | Wrong Way | 2:34 | |
+| Act Two | Act Two: a channel | 0:34 | |
+| Act Two | What I Got | 2:51 | |
+| Act Two | Act Two: nothing on | 0:23 | |
+| Act Two | Date Rape | 3:00 (played to the cut at 178 s, then a 2 s fade) | |
+| Act Two | Act Two: a window | 0:22 | |
+| Act Two | April 29, 1992 (Miami) | 3:54 | |
+| Act Two | Act Two: the phone | 0:56 | |
+| Act Two | Santeria | 3:04 | |
+| Act Two | Act Two: the heat | 0:25 | |
+| Act Two | Doin' Time | 4:12 | |
+| Act Two | Act Two: the fishing report | 0:24 | |
+| Act Two | Badfish | 3:05 | |
+| Act Two | Pool Shark (acoustic) | 1:26 | |
+| Act Two | Act Two: the empty box | 0:22 | |
+| Act Two | What I Got (Reprise) | 3:02 (the song; the file is 5:53, the rest silence) | |
+| **Act Two** | | **31:32** | **about 33 minutes** with the call |
+| **The evening** | | | **about 1 hour 50 minutes** with the intermission |
+
+## Props
+
+**Act One.**
+- *Scene 1:* stack of bills in envelopes, a desk calculator, cereal box, the burned pot, dish rag, a skateboard,
+  a wad of bills (eleven dollars) and a bus transfer, a school backpack, sneakers, the crayon sun drawing and a fridge
+  magnet, the TV on a rolling cart (practical glow).
+- *Scene 2:* a twenty-dollar bill, a small business card (blank on the audience side), a toothpick, a cigarette and
+  lighter (stage cigarette), a wire trash can.
+- *Scene 3:* acoustic guitar (CAL's, used to the end of Act Two), paper sack with day-old bread and four eggs, the
+  landlord's notice, a greasy paper bag of tacos and a paper plate, bass in a soft case, two guitar amps and a bass
+  amp, a drum kit with half its cymbals, the empty forty-ounce bottle (no label) with a candle, hot plate, milk crate,
+  Christmas lights, coffee can, the shoebox (weighted; never opened), the dog bed, DOMINO (puppet).
+- *Scene 4:* a paper birthday crown, popcorn basket, glasses and drinks (several sets: the swapped glass is
+  identical), bar towel, cash register with a working drawer bell, payphone with a coin slot and quarters, a bar
+  phone, a plastic tabletop Christmas tree, tinsel.
+- *Scene 5:* legal pads, files, briefcase, a gavel, the foreperson's folded verdict form, a goose-neck microphone
+  (dead), a water jug and paper cups on the counsel tables.
+- *Scene 6:* hammer, coffee can of nails, two plywood sheets, a grocery bag, a shopping cart of shoe boxes, a car
+  stereo with trailing wires, a stereo cabinet box, a breakaway brick and the breakaway glass panel (or a projected
+  break with a sound cue; see sound), the small TV on the bottom shelf (practical), fourteen TVs (practical, fed with
+  the generic news footage).
+- *Scene 7:* the guitar, the shoebox, CAL's work bag, a waitress's bag, the bare bulb on a cord.
+- *Scene 8:* the list on the back of an envelope and a pen, grocery change and receipt, a key hook with two keys, the
+  deadbolt (keyed both sides; practical), the phone with a dial padlock and its tiny key, RAY's work jacket with gum, a
+  receipt and the key in its pockets, a bag of oranges, a box fan (practical), the tyre-shop calendar.
+- *Scene 9:* fishing rod, bucket, the bait table and hose, the guitar in its soft case, the dog collar with a tag.
+
+**Act Two.** The room: couch, standard lamp (practical), side table, phone, answering machine with a blinking red
+light (practical), the TV (glow unit, practical) with a remote, a fleece, a bag, a cardigan, a rag rug, a net curtain.
+The box (all cut-down versions of Act One's, each on castors or carried): the screen door in a frame and a porch
+step, the bus bench and pole, the garage couch, an amp with the bottle, the Christmas lights, DOMINO, a bar stool and
+the bar end, the bar door in its frame, the witness stand and the gallery bench, four TVs and a lamppost, the
+apartment bed end, fan, phone and blind, the pier railing and bench and lamp, the fisherman's bucket, **the guitar on
+a stand** for the finale. The loft: a drum kit, two amps, a bass and a guitar for the band.
+
+## Costumes
+
+Nothing in this list or in any fitting is to sexualise either Annie, at any age. Young Annie at twelve is dressed as a
+kid dresses for school in 1982: big, worn, practical.
+
+- **YOUNG ANNIE.** 1: an oversized school sweatshirt, jeans, worn sneakers. 2: the same, plus a school backpack. 3: a
+  laundromat smock over a T-shirt, jeans. 4: a going-out top, a denim jacket, jeans, boots. 5: a plain borrowed
+  court dress, cardigan, flats. 6: a work polo and jeans. 7: a diner waitress uniform, flat shoes. 8: a plain cotton
+  summer dress, bare feet. 9: a work jacket, jeans, sneakers. Act Two in the box: each scene's costume again (quick
+  changes in the box's upstage gap).
+- **OLDER ANNIE.** Care-home tunic (pale blue), work trousers, clogs, a grey fleece and a cardigan under it.
+- **CAL.** 3: a thrift-store bowling shirt, cut-offs, canvas skate shoes. 5: a borrowed jacket too big for him. 6: a work shirt.
+  7: a T-shirt and jeans. 9: an old coat that was once someone else's, sleeves down over his hands, the dog collar on
+  his wrist.
+- **RAY.** 3: a short-sleeved button shirt, chinos. 8: a work shirt with a name patch, slacks.
+- **WALT.** A sleeveless undershirt, work trousers, slippers. **HASKELL.** A good grey suit.
+- **KENNY.** 1: a flannel shirt over a T-shirt, jeans. 6: ten years later, a hooded sweatshirt and work boots.
+- **LYLE.** A T-shirt, jeans, skate shoes, a split lip (make-up). **FISHERMAN.** A hooded rain jacket, cap.
+- **GIL.** A good jacket, an open-necked shirt, clean shoes. **FOREPERSON.** A cardigan, reading glasses. **MR.
+  PARK.** A shop apron over a shirt and tie.
+- **BRETT.** 4: a pressed shirt, slacks, a good watch. 5: a suit.
+- **MS. OKAFOR.** A navy suit. **JUDGE.** Robes. **DEE.** A black blouse, a bar apron, reading glasses on a chain.
+- **LUPE.** 4: a party top, the paper crown. 5: her best dress. 6: work clothes. 8: a sundress, sunglasses.
+- **LOOTERS.** Street clothes, 1992.
+- **THE BAND.** Plain dark work clothes, nothing that says any real band; no logos.
+
+## Sound effects
+
+**Act One.** Late-night TV with a laugh track (no words); a dog two yards off; a distant freight train; a screen door
+(open, held, a bang); a recliner creak. Long Beach Boulevard at night: sparse traffic, a far helicopter, bus air brakes,
+a bus pulling away, a cigarette lighter. A neighbour's sprinkler; a radio ball game two houses away; a lawnmower
+stopping. Bar: an invented soft-rock ballad on the jukebox, glasses, a cash register and its drawer bell, a bar phone
+ringing, payphone coin drop and ringback tone (heard on), a heavy door opening onto the street (traffic in) and
+closing (traffic cut). Courtroom: air conditioning, a wall clock, paper, a gavel, a door at the back of the house and
+footsteps in the aisle. Riot night: TV news audio from the shop's TVs (the recorded TV VOICE), helicopters, sirens near
+and far, distant glass, a car alarm, running feet, a shopping cart's wheels, a brick through plate glass, police
+sirens passing. The garage at night: a cricket, a ceiling fan beyond the wall, a car pulling up, idling, its horn
+twice and once more, a car door, the car leaving. The apartment: a box fan drone, a neighbour's radio through the
+wall, traffic on Ocean, a knock, a deadbolt (in, and from outside), steps on stairs, a car starting below, a phone's
+dial, a phone hung up. The pier: waves on pilings, a foghorn, gulls at dawn, a hose hissing, a reel, the click of a
+pier lamp turning off.
+
+**Act Two.** A key in a lock and a door (off); a lamp switch; the TV: power on, channel clicks with bursts of static, an
+off-channel hiss, power off; the TV's small speaker (the first bars of Wrong Way are played through it); the phone
+ringing four times, the answering machine's pickup click, its outgoing message, its beep, the incoming message, the
+click off and the tape rewinding; a distant helicopter and an ordinary distant siren (the window); the deadbolt in the
+box (the box's only live sound); applause for the call.
+
+The TV and phone sounds in Act Two (clicks, static, the hiss, the ring, the beep, the rewind) are built into the
+spoken clips; everything else in this list is for the theatre's sound desk (in the game, the house's own sound).
+
+## The recordings: voices
+
+Every spoken clip was made with Kokoro v1.0 (`kokoro_onnx`, on the CPU; the same tool as The Understudy's), one fixed
+voice per character for the whole show, never changed between scenes. A "blend" is two Kokoro voices mixed, used where
+the American voices ran out, so no two characters share a voice.
+
+| Character | Kokoro voice | Speed |
+|---|---|---|
+| ANNIE (Young Annie) | `af_heart` | 1.00 |
+| OLDER ANNIE | `af_bella` | 0.90 |
+| CAL | `am_liam` | 0.98 |
+| RAY (Sancho) | `am_fenrir` | 1.00 |
+| WALT | `am_onyx` | 0.92 |
+| KENNY | `am_michael` | 1.02 |
+| LYLE | `am_puck` | 1.04 |
+| GIL | `am_echo` | 0.90 |
+| BRETT | `am_adam` | 1.00 |
+| MS. OKAFOR | `af_kore` | 0.98 |
+| HASKELL | `am_eric` | 1.00 |
+| JUDGE | `af_sarah` | 0.92 |
+| FOREPERSON | blend: `am_michael` 50% + `am_eric` 50% | 0.95 |
+| LUPE | `af_jessica` | 1.06 |
+| DEE | `af_river` | 0.95 |
+| MR. PARK | blend: `am_santa` 60% + `am_echo` 40% | 0.92 |
+| FISHERMAN | `am_santa` | 0.95 |
+| TV VOICE (newsreader) | `af_nova`, through a TV-speaker filter | 1.05 |
+| WEATHER VOICE | `af_sky`, TV filter | 1.08 |
+| GAME SHOW VOICE | `af_alloy`, TV filter | 1.15 |
+| OLD MOVIE VOICE | `bm_george`, TV filter | 0.92 |
+| AD VOICE | `af_aoede`, TV filter | 1.18 |
+
+Older Annie's outgoing message and Lupe's message in Act Two go through a telephone filter.
+
+**Format.** `assets/audio/wrong-way/ww-spoken-<clip>.mp3`: MP3 128 kbps, 44.1 kHz stereo, levelled to −20 LUFS
+integrated (The Understudy's spoken clips measure −19.8 to −21.4 LUFS) with the true peak at or under −1.5 dBFS; 0.6 s
+of silence at the head and 1 s at the tail. 0.5 s between lines; the script's timed silences ("(about N seconds)",
+Beat 1 s, Pause 2 s, Silence 4 s) are rendered as silence, so each clip runs at the scene's stage pace. Each line's
+start time is in `assets/wrong-way-spoken-index.json`.
+
+**What the voice cannot do.** Kokoro speaks every line at one even level. Whispers, shouts, laughter inside a line
+and lines spoken "quietly" are rendered plainly; there is no overlapping speech anywhere in the script. The lines
+marked that way:
+
+- `act1-scene1`: WALT: (quiet now, which is worse)
+- `act1-scene1`: LYLE: (a whisper)
+- `act1-scene1`: ANNIE: (a whisper)
+- `act1-scene4`: ANNIE: (very quietly, to nobody)
+- `act1-scene6`: CAL: (quietly)
+- `act1-scene6`: KENNY: (a short, ugly laugh)
+- `act1-scene7`: CAL: (he laughs, and it is awful)
+- `act1-scene7`: CAL: (very quiet)
+- `act1-scene7`: ANNIE: (almost a laugh, not one)
+- `act1-scene8`: RAY: (he laughs, fond)
+- `act1-scene8`: RAY: (laughing)
+- `act1-scene8`: LUPE: (louder, past him)
+- `act1-scene9`: CAL: (laughs, and coughs)
+- `act1-scene9`: CAL: (Beat; quietly)
+- `act1-scene9`: ANNIE: (quietly, to the dark)
+- `act2-reset1`: OLDER ANNIE: (barely)
+
+Nobody has listened to any of these recordings: Claude cannot hear. They were checked by measurement only (every line in the script counted against the lines synthesised, length, loudness, true peak, the longest silence). The longest silences, 47 s in Scene 8 and 47 s in Scene 9, are the script's own timed wordless business (her search for the key; the long wait on the pier), not gaps.
