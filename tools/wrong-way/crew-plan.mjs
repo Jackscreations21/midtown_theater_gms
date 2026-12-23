@@ -35,10 +35,17 @@ export async function run(P) {
   async function change(id, dur, names, at, set, cast) {
     const S = Math.ceil(dur / DT) + 1, solid = new Uint8Array(S * NC), low = new Uint8Array(S * NC), ride = new Uint8Array(S * NC), floorY = new Uint8Array(S * NC), track = {}; for (const n of names) track[n] = [];
     const t00 = performance.now();
+    // (what has not moved keeps its cells from the step before: only a piece that moved is laid down again)
+    const nowS = new Uint8Array(NC), nowL = new Uint8Array(NC), nowF = new Uint8Array(NC), cells = {};
     for (let s = 0; s < S; s++) {
-      set(s * DT); const o = s * NC;
-      for (const n of names) { const q = at(n), prev = track[n][s - 1], mv = prev && (Math.abs(prev.x - q.x) + Math.abs(prev.z - q.z) + Math.abs(prev.y - q.y) + Math.abs(prev.a - q.a) + Math.abs(prev.sx - q.sx) + Math.abs((prev.sz ?? 1) - (q.sz ?? 1)) > 2e-3); track[n].push(Object.assign(q, { mv: !!mv })); if (q.hide) continue;
-        for (const [lx, ly, lz] of PTS[n].p) { const y = ly + q.y; if (y > 1.72 || y < 0.03) continue; const [x, z] = W(q, lx, lz), i = ix(x), j = iz(z), L = y > 0.27 ? solid : low; for (const [a, b] of stamp) { const I = i + a, J = j + b; if (I < 0 || J < 0 || I >= NX || J >= NZ) continue; const c = o + J * NX + I; if (L[c] < 250) L[c]++; if (L === low) { if (mv) ride[c] = 1; if (y < 0.25) floorY[c] = Math.max(floorY[c], Math.round(y * 200)); } } } }
+      set(s * DT); const o = s * NC; let any = false; const go = [];
+      for (const n of names) { const q = at(n), prev = track[n][s - 1], mv = prev && (Math.abs(prev.x - q.x) + Math.abs(prev.z - q.z) + Math.abs(prev.y - q.y) + Math.abs(prev.a - q.a) + Math.abs(prev.sx - q.sx) + Math.abs((prev.sz ?? 1) - (q.sz ?? 1)) > 2e-3); track[n].push(Object.assign(q, { mv: !!mv })); if (mv && !q.hide) go.push(n);
+        const key = q.hide ? 'hidden' : [q.x, q.z, q.y, q.a, q.sx, q.sz ?? 1].map(v => v.toFixed(3)).join(); if (cells[n] && cells[n].key === key) continue; any = true; if (cells[n]) { for (const c of cells[n].s) nowS[c]--; for (const c of cells[n].l) nowL[c]--; }
+        const K = cells[n] = { key, s: new Set(), l: new Set(), f: new Map() }; if (q.hide) continue;
+        for (const [lx, ly, lz] of PTS[n].p) { const y = ly + q.y; if (y > 1.72 || y < 0.03) continue; const [x, z] = W(q, lx, lz), i = ix(x), j = iz(z), L = y > 0.27 ? K.s : K.l; for (const [a, b] of stamp) { const I = i + a, J = j + b; if (I < 0 || J < 0 || I >= NX || J >= NZ) continue; const c = J * NX + I; L.add(c); if (y < 0.25) K.f.set(c, Math.max(K.f.get(c) || 0, Math.round(y * 200))); } }
+        for (const c of K.s) nowS[c]++; for (const c of K.l) nowL[c]++; }
+      if (any) { nowF.fill(0); for (const n of names) for (const [c, y] of cells[n].f) if (y > nowF[c]) nowF[c] = y; }
+      solid.set(nowS, o); low.set(nowL, o); floorY.set(nowF, o); for (const n of go) for (const c of cells[n].l) ride[o + c] = 1;
       if (s % 50 === 0) await new Promise(r => setTimeout(r));
     }
     // ---- everybody on the floor, a place a step (NaN: not there)
@@ -84,7 +91,7 @@ export async function run(P) {
     const jobs = []; for (const n of names) { if (/^trav|^loft|^slider/.test(n)) continue; /* (the slider's leaves have their motor) */ const T = track[n]; let a = -1, last = -1; const flat = s => Math.abs(T[s].x - T[s - 1].x) + Math.abs(T[s].z - T[s - 1].z) + Math.abs(T[s].a - T[s - 1].a) + Math.abs(T[s].sx - T[s - 1].sx) + Math.abs((T[s].sz ?? 1) - (T[s - 1].sz ?? 1)) > 1e-3 && T[s].y < 1.2; for (let s = 1; s < S; s++) { if (flat(s)) { if (a < 0) a = s - 1; last = s; } else if (a >= 0 && (s - last) * DT > 8) { jobs.push({ n, a, b: last }); a = -1; } } if (a >= 0) jobs.push({ n, a, b: last }); }
     const size = n => { const b = PTS[n].b; return (b.x1 - b.x0) * (b.z1 - b.z0); }, rides = j => jobs.some(k => k !== j && !k.rider && size(k.n) > size(j.n) * 1.5 && k.a <= j.a + 3 && k.b >= j.b - 3 && [j.a, (j.a + j.b) >> 1, j.b].every((s, _, L) => { const o = q => { const A = track[k.n][q], B = track[j.n][q]; return [B.x - A.x, B.z - A.z]; }, p = o(L[0]), r = o(s); return Math.hypot(p[0] - r[0], p[1] - r[1]) < 0.05; })); for (const j of jobs) if (rides(j)) j.rider = true;
     for (const j of jobs) if (/^trav/.test(j.n)) j.rider = true;
-    const J = jobs.filter(j => !j.rider).sort((p, q) => p.a - q.a), crew = []; D.pieces = J.map(j => [j.n, r2(j.a * DT), r2(j.b * DT)]);
+    const J = jobs.filter(j => !j.rider && j.n !== 'room-rug').sort((p, q) => p.a - q.a), crew = []; D.pieces = J.map(j => [j.n, r2(j.a * DT), r2(j.b * DT)]).concat(P.pins && P.pins[id] ? P.pins[id].filter(p => p.name === 'room-rug').map(p => [p.name, r2(p.a * DT), r2(p.b * DT)]) : []);
     if (P.pins && P.pins[id]) for (const p of P.pins[id]) J.push(p); J.sort((p, q) => p.a - q.a);
     for (const j of J) {
       const want = j.at ? 1 : HANDS[j.n] || 1, s0 = Math.max(0, j.a - 3), T = j.at ? null : track[j.n], b = j.at ? null : PTS[j.n].b, mid = (j.a + j.b) >> 1, cand = [];
@@ -105,12 +112,12 @@ export async function run(P) {
         const [px, pz] = place(g, s0), cell = cellOf(px, pz); if (cell < 0) continue;
         const able = crew.filter(f => f.free <= s0 && (s0 - f.free) * DT * 1.45 >= Math.hypot(f.endX - px, f.endZ - pz) - 0.2).sort((p, q) => Math.hypot(p.endX - px, p.endZ - pz) - Math.hypot(q.endX - px, q.endZ - pz)); let ok = false;
         for (const f of [...able.slice(0, 4), null]) { let p = null, me = f; const was = f && { x: f.x.slice(), z: f.z.slice(), legs: f.legs.slice(), free: f.free, endX: f.endX, endZ: f.endZ };
-          if (f) { for (let s = f.free; s < S; s++) f.x[s] = f.z[s] = NaN; p = search(f, f.endX, f.endZ, f.free, s0, { cell, at: [px, pz] }, 'crew'); if (!p) { f.x.set(was.x); f.z.set(was.z); continue; } f.legs.pop(); if (p.length) f.legs.push({ walk: p }); }
-          else { if (crew.length >= (P.max || 18)) break; me = person('crew-' + (crew.length + 1), 'crew'); me.legs = []; p = s0 > 0 ? search(me, px, pz, s0, 0, { wing: 0, ease: 0.5 }, 'crew') : null; if (!p && s0 > 0) { const q = Math.abs(px) >= SIGHT - 0.6; if (!q) { folk.pop(); continue; } } crew.push(me); if (p) { if (p[0][0] > 0) p.unshift([0, p[0][1], p[0][2]]); } else p = [[0, px, pz], [Math.max(DT, s0 * DT), px, pz]]; me.legs.push({ walk: p }); }
+          if (f) { let from = f.free, fx = f.endX, fz = f.endZ, keep = false; if (s0 - f.free > 420) { from = s0 - 230; fx = f.x[from]; fz = f.z[from]; keep = true; } for (let s = from; s < S; s++) f.x[s] = f.z[s] = NaN; p = search(f, fx, fz, from, s0, { cell, at: [px, pz] }, 'crew'); if (p && keep) { const w = f.legs[f.legs.length - 1].walk; if (w[w.length - 1][0] > from * DT) w[w.length - 1][0] = from * DT; p = [...w, ...p]; } if (!p) { f.x.set(was.x); f.z.set(was.z); continue; } f.legs.pop(); if (p.length) f.legs.push({ walk: p }); }
+          else { if (crew.length >= (P.max || 18)) break; me = person('crew-' + (crew.length + 1), 'crew'); me.legs = []; p = s0 > 0 ? search(me, px, pz, s0, Math.max(0, s0 - 170), { wing: 0, ease: 0.5 }, 'crew') : null; if (!p && s0 > 0) { const q = Math.abs(px) >= SIGHT - 0.6; if (!q) { folk.pop(); continue; } } crew.push(me); if (p) { if (p[0][0] > 0) p.unshift([0, p[0][1], p[0][2]]); } else p = [[0, px, pz], [Math.max(DT, s0 * DT), px, pz]]; me.legs.push({ walk: p }); }
           setLine(me, dense(p)); const h = []; for (let s = s0; s <= b1; s++) { const q = place(g, Math.min(s, S - 1)); h.push([s * DT, q[0], q[1], q[2]]); if (s < S) { me.x[s] = q[0]; me.z[s] = q[1]; } }
           const e = place(g, j.b); me.legs.push({ hold: h, piece: j.n || j.name, at: j.at ? 'kneel' : null, h: j.at ? 0.3 : Math.min(1.2, Math.max(0.35, b.y1 + T[mid].y)) }); me.free = Math.min(S - 1, b1); me.endX = e[0]; me.endZ = e[1];
           // and off: to the wing, at once
-          const w = search(me, e[0], e[1], me.free, S - 1, { wing: 0, ease: 0.5 }, 'crew'); if (w) { const l = w[w.length - 1]; if (l[0] < dur) w.push([dur, l[1], l[2]]); setLine(me, dense(w)); me.legs.push({ walk: w }); } else if (Math.abs(e[0]) < SIGHT && !g.last) { if (f) Object.assign(f, { legs: was.legs, free: was.free, endX: was.endX, endZ: was.endZ }), f.x.set(was.x), f.z.set(was.z); else { folk.splice(folk.indexOf(me), 1); crew.pop(); } g.last = 1; cand.push(g); break; } else { for (let s = me.free; s < S; s++) { me.x[s] = e[0]; me.z[s] = e[1]; } me.legs.push({ walk: [[me.free * DT, e[0], e[1]], [dur, e[0], e[1]]] }); if (Math.abs(e[0]) < SIGHT) warn(`${me.name}: no way off from ${j.n}`); }
+          const w = search(me, e[0], e[1], me.free, Math.min(S - 1, me.free + 170), { wing: 0, ease: 0.5 }, 'crew'); if (w) { const l = w[w.length - 1]; if (l[0] < dur) w.push([dur, l[1], l[2]]); setLine(me, dense(w)); me.legs.push({ walk: w }); } else if (Math.abs(e[0]) < SIGHT && !g.last) { if (f) Object.assign(f, { legs: was.legs, free: was.free, endX: was.endX, endZ: was.endZ }), f.x.set(was.x), f.z.set(was.z); else { folk.splice(folk.indexOf(me), 1); crew.pop(); } g.last = 1; cand.push(g); break; } else { for (let s = me.free; s < S; s++) { me.x[s] = e[0]; me.z[s] = e[1]; } me.legs.push({ walk: [[me.free * DT, e[0], e[1]], [dur, e[0], e[1]]] }); if (Math.abs(e[0]) < SIGHT) warn(`${me.name}: no way off from ${j.n}`); }
           got.push({ g, me }); ok = true; break; }
         void ok; }
       if (got.length < want) warn(`${j.n || j.name} ${r2(j.a * DT)}–${r2(j.b * DT)}: ${got.length} of ${want} hands`);
@@ -129,9 +136,9 @@ export async function run(P) {
   for (const s of SCENES) if (s.change && (!only || only.includes(s.id))) await change(s.id, s.change, n1, at1, t => A1.setScene(s.id, s.seconds + t), true);
   if (!only || only.includes('intermission')) {
     const n2 = Object.keys(A2.pieces).filter(n => PTS[n]), K = A2.marks.intermission, STRUCK = P.struckAt || 150;
-    P.pins = { intermission: ['crew-leg-pin-left', 'crew-leg-pin-right', 'crew-leg-pin-centre'].map(k => ({ name: k, at: [K[k].x, K[k].z], f: K[k].ry, a: Math.round(332 / DT), b: Math.round(340 / DT) })) };
-    P.max = P.max2 || 12; const all = [...n1, 'floor', ...n2];
-    await change('intermission', 540, all, n => { const one = !!A1.pieces[n], q = one ? at1(n) : at2(n); if (one ? T > STRUCK : T < STRUCK) q.hide = true; return q; }, t => { T = t; if (t <= STRUCK) A1.strike(t); A2.setScene('intermission', t); }, false);
+    P.pins = { intermission: ['crew-leg-pin-left', 'crew-leg-pin-right', 'crew-leg-pin-centre'].map(k => ({ name: k, at: [K[k].x, K[k].z], f: K[k].ry, a: Math.round(332 / DT), b: Math.round(340 / DT) })) }; P.pins.intermission.push({ name: 'room-rug', at: [3.9, 2.0], f: 0, a: Math.round(347 / DT), b: Math.round(353 / DT) });
+    P.max = P.max2 || 15; const all = [...n1, 'floor', ...n2];
+    await change('intermission', 530, all, n => { const one = !!A1.pieces[n], q = one ? at1(n) : at2(n); if (one ? T > STRUCK : T < STRUCK) q.hide = true; return q; }, t => { T = t; if (t <= STRUCK) A1.strike(t); A2.setScene('intermission', t); }, false);
   }
   var T = 0;
   out.warnings = report; const text = '{\n' + Object.entries(out).map(([k, v]) => ` ${JSON.stringify(k)}: ` + (k === 'changes' ? '{\n' + Object.entries(v).map(([c, d]) => `  ${JSON.stringify(c)}: { "dur": ${d.dur}, "pieces": ${JSON.stringify(d.pieces)},\n   "cast": {${Object.entries(d.cast).map(([w, x]) => `\n    ${JSON.stringify(w)}: ${JSON.stringify(x)}`).join(',')} },\n   "crew": [${d.crew.map(x => '\n    ' + JSON.stringify(x)).join(',')} ] }`).join(',\n') + '\n }' : JSON.stringify(v))).join(',\n') + '\n}\n'; JSON.parse(text);

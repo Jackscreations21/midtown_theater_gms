@@ -11,7 +11,7 @@
 
 // ---------------------------------------------------------------- THE EVENING
 // the changes after Act One's scenes (s), as the script times them; the moments round the acts
-export const TIMES = { open: 9, change: [40, 60, 45, 60, 50, 40, 50, 50], close: 8, open2: 9, call: 40, after: 20, tvCross: 2 };
+export const TIMES = { open: 9, change: [53, 73, 58, 73, 63, 53, 63, 63], close: 8, open2: 9, call: 40, after: 20, tvCross: 2 };
 const NAMES = {
   'ww-spoken-act1-scene1': 'The house', 'ww-spoken-act1-scene2': 'The bus stop', 'ww-spoken-act1-scene3': 'The garage', 'ww-spoken-act1-scene4': 'The bar', 'ww-spoken-act1-scene5': 'The courtroom',
   'ww-spoken-act1-scene6': 'April 29, 1992', 'ww-spoken-act1-scene7': 'Sancho', 'ww-spoken-act1-scene8': 'The apartment', 'ww-spoken-act1-scene9': 'The pier',
@@ -67,6 +67,15 @@ export function curtainAt(D, P) {
   return 0;
 }
 
+// THE FRAME: how far the show portal (portal.js) is closed: its edges as each scene of Act One wants them [the audience's right, its
+// left, the header over the deck], moved in the change between two; opened right out behind nobody's back at the start of the intermission
+export const FRAMES = [[-5.3, 4.95, 3.65], [-7.3, 4.7, 5.2], [-4.9, 4.9, 3.85], [-6.7, 6.6, 4.0], [-6.7, 7.0, 4.25], [-5.0, 7.0, 4.7], [-4.9, 4.9, 3.85], [-5.0, 4.9, 3.55], [-6.4, 5.2, 4.7]], WIDE = [-8.5, 8.5, 8.05];
+export function apertureAt(D, P) {
+  const f = (a, b, k) => ({ r: a[0] + (b[0] - a[0]) * k, l: a[1] + (b[1] - a[1]) * k, h: a[2] + (b[2] - a[2]) * k }); if (P < 0) return f(FRAMES[0], WIDE, 0);
+  const { seg, t } = at(D, P), n = seg.item ? seg.item.i : seg.from ? seg.from.i : 0; if (seg.act === 2) return f(WIDE, WIDE, 0); if (seg.k === 'interval') return f(FRAMES[8], WIDE, ramp(t, 5, 19));
+  if (seg.k === 'change') return f(FRAMES[n], FRAMES[n + 1], ramp(t, seg.dur * 0.3, seg.dur * 0.72)); return f(FRAMES[Math.min(8, n)], WIDE, 0);
+}
+
 // ---------------------------------------------------------------- THE LIGHT
 // a smooth noise (value noise of t, 0…1), and a television's glow on a room: levels eased into each other under 2 a second, never a cut
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -79,7 +88,7 @@ const tvCol = (t, seed = 0) => { const q = t * 0.35 + seed * 3, i = Math.floor(q
 // THE SOURCES: soft lights placed where the light would come from (the page's air pass lights whatever surface they reach; no
 // shadows, so a source that belongs to one area is CLIPPED to that area's box: `in`). pos, aim + cone (half, degrees; none: every way),
 // r the range, col, fall the falloff, k its own trim.
-const BOX = { room: [[0.06, -0.1, 1.2], [8.4, 2.72, 5.35]], box: [[-8.4, -0.1, 1.6], [-0.06, 2.62, 5.4]], loft: [[-8.6, 2.72, 1.2], [8.6, 9.5, 6.2]], stage: [[-16, -0.2, -0.85], [16, 16, 15]] };
+const BOX = { room: [[0.06, -0.1, 1.2], [8.4, 2.72, 5.35]], box: [[-8.4, -0.1, 1.6], [-0.06, 2.62, 5.4]], loft: [[-8.6, 2.72, 1.2], [8.6, 9.5, 6.2]], stage: [[-16, -0.2, -0.85], [16, 16, 15]], portal: [[-9.2, -0.1, 0.3], [9.2, 13.5, 0.62]] };
 export const SRC = {
   // Act One, general
   frontL: { pos: [6.5, 7.2, -3.5], aim: [2.2, 1.1, 3.4], cone: 30, r: 20, col: '#ffe2bd', fall: 0.004 },
@@ -148,8 +157,8 @@ export const SRC = {
   loftR: { pos: [-7.4, 7.8, 0.4], aim: [-5.4, 3.6, 4.6], cone: 34, r: 11, col: '#ffb468', fall: 0.012, in: 'loft' },
   loftGtr: { pos: [2.6, 6.6, -2.2], aim: [2.4, 4.0, 3.05], cone: 11, r: 13, col: '#fff0d8', fall: 0.004, in: 'loft' },
   loftBass: { pos: [-2.8, 6.6, -2.2], aim: [-2.6, 4.0, 3.05], cone: 11, r: 13, col: '#ffe6c8', fall: 0.004, in: 'loft' },
-  loftDrum: { pos: [0, 7.4, -1.6], aim: [0, 4.0, 4.6], cone: 13, r: 13, col: '#ffe6c8', fall: 0.004, in: 'loft' },
-  loftSun: { pos: [0, 3.3, 3.9], aim: [0, 5.2, 5.3], cone: 60, r: 5.5, col: '#ffc24a', fall: 0.04, in: 'loft' },
+  loftDrum: { pos: [0, 7.4, -1.6], aim: [0, 4.0, 4.6], k: 0.67, cone: 13, r: 13, col: '#ffe6c8', fall: 0.004, in: 'loft' },
+  loftSun: { k: 0.67, pos: [0, 3.3, 3.9], aim: [0, 5.2, 5.3], cone: 60, r: 5.5, col: '#ffc24a', fall: 0.04, in: 'loft' },
   loftBack: { pos: [0, 8.2, 6.1], aim: [0, 3.4, 3.2], cone: 60, r: 11, col: '#ff9a4a', fall: 0.012, in: 'loft' },
 };
 // THE RIG (the Van Wezel's own hang, channels of assets/understudy-lighting.json): a group's channels, and where each is over the stage
@@ -265,8 +274,8 @@ const FLAT = new Map();
 function flat(name) {
   let f = FLAT.get(name); if (f) return f;
   const o = LOOKS[name] || LOOKS.dark, ck = v => rgb(v[0]).map(c => c * v[1]);
-  f = { name, amb: ck(o.amb), ambH: ck(o.ambH), key: ck(o.key), rim: ck(o.rim), haze: ck(o.haze), hazeH: ck(o.hazeH), fog: o.fog, house: o.house, work: o.work, bloom: o.bloom, gloss: o.gloss, exposure: o.exposure, src: {}, rig: {}, prac: o.prac };
-  for (const [k, v] of Object.entries(o.src)) f.src[k] = rgb((o.tint && o.tint[k]) || SRC[k].col).map(c => c * v);
+  f = { name, amb: ck(o.amb), ambH: ck(o.ambH), key: ck(o.key), rim: ck(o.rim), haze: ck(o.haze), hazeH: ck(o.hazeH), fog: o.fog, house: o.house, work: o.work, bloom: o.bloom, gloss: o.gloss, exposure: o.exposure, src: {}, rig: {}, prac: o.prac, frame: name === 'dark' ? 0 : name === 'change' ? 0.55 : /out$|end$/.test(name) ? 0.45 : /^interval/.test(name) ? 0.5 : 1 };
+  for (const [k, v] of Object.entries(o.src)) f.src[k] = rgb((o.tint && o.tint[k]) || SRC[k].col).map(c => c * v * (SRC[k].k ?? 1));
   for (const [g, [lv, col, foc]] of Object.entries(o.rig)) RIG[g].forEach((ch, i) => { f.rig[ch] = { l: lv, c: rgb(col), f: foc ? (typeof foc === 'string' ? FOCUS[foc](g, i) : foc) : null }; });
   FLAT.set(name, f); return f;
 }
@@ -276,7 +285,7 @@ function blend(a, b, k) {
   if (k >= 1) return { ...b, src: { ...b.src }, rig: { ...b.rig }, pa: b.prac, pb: b.prac, pk: 1 };
   const o = { name: k < 0.5 ? a.name : b.name, src: {}, rig: {}, pa: a.pa || a.prac, pb: b.prac, pk: k, pOf: a.pOf || null };
   for (const x of ['amb', 'ambH', 'key', 'rim', 'haze', 'hazeH']) o[x] = mix3(a[x], b[x], k);
-  for (const x of ['fog', 'house', 'work', 'bloom', 'gloss', 'exposure']) o[x] = mx(a[x], b[x], k);
+  for (const x of ['fog', 'house', 'work', 'bloom', 'gloss', 'exposure', 'frame']) o[x] = mx(a[x], b[x], k);
   for (const s of new Set([...Object.keys(a.src), ...Object.keys(b.src)])) o.src[s] = mix3(a.src[s] || [0, 0, 0], b.src[s] || [0, 0, 0], k);
   for (const c of new Set([...Object.keys(a.rig), ...Object.keys(b.rig)])) { const p = a.rig[c], q = b.rig[c]; o.rig[c] = { l: mx(p ? p.l : 0, q ? q.l : 0, k), c: p && q && p.l > 0.003 ? mix3(p.c, q.c, k) : (q || p).c, f: q && q.f ? q.f : p ? p.f : null }; }
   return o;
@@ -303,10 +312,13 @@ export function lightAt(D, P) {
   if (!cur) cur = blend(prev, prev, 1);
   return finish(cur, seg, t, D, P);
 }
+const FRAMECOL = ['#ffc48a', '#8fa8ff', '#ffb870', '#ff9a74', '#e6ecd4', '#ff9a5a', '#d8c0a0', '#ffe2ae', '#8fb4ea'];
 // each scene's live terms, every one a smooth function of its time
 const mul = (o, k, f) => { if (o.src[k]) o.src[k] = o.src[k].map(v => v * f); }, tintTV = (o, k, f, t, seed) => { if (!o.src[k]) return; const m = Math.max(...o.src[k]), c = tvCol(t, seed), n = Math.max(...c); o.src[k] = c.map(v => v / n * m * f); };
 function finish(o, seg, t, D, P) {
   o.extra = []; o.pm = {}; o.fire = 0; o.dawn = 0;            // (the April sky from evening to fire, the harbour from night to dawn)
+  // THE FRAME's own light, on nothing but the portal: low, from above each side and along the header, in the scene's colour
+  { const A = seg && seg.act === 2 ? null : apertureAt(D, P); if (A) { const k = 0.62 * o.frame, c = rgb(FRAMECOL[seg ? (seg.item || seg.from || { i: 0 }).i : 0] || '#ffc48a').map(v => v * k), e = (pos, aim, cone, r, m) => { if (k > 0.01) o.extra.push({ pos, aim, cone, r, c: c.map(v => v * m), fall: 0.02, in: 'portal', id: 'portal' }); }; if (A.l < 8.3) { e([A.l + 0.7, 6.9, -1.5], [A.l + 0.35, 1.6, 0.5], 34, 9, 1); e([A.r - 0.7, 6.9, -1.5], [A.r - 0.35, 1.6, 0.5], 34, 9, 1); e([0, A.h + 2.6, -1.9], [0, A.h + 0.2, 0.55], 68, 7.5, 0.8); } } }
   if (!seg) return o;
   const id = seg.item ? seg.item.id : seg.k === 'close' ? seg.from.id : '', X = (pos, aim, cone, r, col, k, fall = 0.004, inn) => { if (k > 0.004) o.extra.push({ pos, aim, cone, r, c: rgb(col).map(v => v * k), fall, in: inn }); };
   if (seg.act === 2 && seg.k === 'item') {
@@ -350,6 +362,13 @@ function finish(o, seg, t, D, P) {
   if (seg.k === 'close') o.dawn = 1; if (seg.k === 'change' && seg.from.id.endsWith('scene6')) o.fire = 1;
   if (seg.act === 2 && seg.item && seg.item.kind === 'song') { const b = 0.93 + 0.07 * Math.sin(P * 0.9); for (const k of ['loftTop', 'loftBack']) mul(o, k, b); }
   return o;
+}
+/* THE BAND IN THE RIG'S COLOURS: act2.concert.look() (docs/wrong-way-act2-stage.md) colours the loft's side and back light as its own lamps are
+   coloured this moment, and lifts the bloom a little on a hit. A copy: lightAt's own look is not touched. */
+export function concertLight(o, q) {
+  if (!q || !(q.level > 0.01)) return o; const n = { ...o, src: { ...o.src } }, C = c => c && c.isColor ? [c.r, c.g, c.b] : c && c.length >= 3 ? [c[0], c[1], c[2]] : null, rig = C(q.rig), k = 0.6 * cl(q.level);
+  if (rig) { const m = Math.max(1e-4, ...rig); for (const s of ['loftBack', 'loftL', 'loftR']) { const c = n.src[s]; if (!c) continue; const p = Math.max(...c); n.src[s] = c.map((v, i) => v + (rig[i] / m * p - v) * k); } }
+  n.bloom = Math.min(0.6, o.bloom + 0.12 * cl(q.hit || 0)); return n;
 }
 // a practical's level at a look (its name matched whole, else in part, else '*'), with its live term
 export function practical(o, name) {

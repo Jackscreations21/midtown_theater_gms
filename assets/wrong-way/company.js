@@ -452,6 +452,7 @@ const HOLD_BY = { 'cal-guitar/both': ['spine', 0.06, -0.08, 0.2, 0, 0, 0.48], 'c
 
 // ---------------------------------------------------------------- THE STAND-IN BODY (when the page gives no `people`): the mannequin's own joints in capsules, in the costume's colours
 const JP = { pelvis: [null, 0, 0.845, 0.006], spine: ['pelvis', 0, 0.985, -0.002], head: ['spine', -0.002, 1.432, 0], upperarm_L: ['spine', 0.135, 1.323, -0.051], forearm_L: ['upperarm_L', 0.167, 1.045, -0.04], hand_L: ['forearm_L', 0.187, 0.807, -0.03], upperarm_R: ['spine', -0.147, 1.327, -0.009], forearm_R: ['upperarm_R', -0.182, 1.056, -0.008], hand_R: ['forearm_R', -0.194, 0.82, 0.017], thigh_L: ['pelvis', 0.106, 0.845, -0.002], shin_L: ['thigh_L', 0.09, 0.43, -0.059], foot_L: ['shin_L', 0.106, 0.095, -0.054], thigh_R: ['pelvis', -0.105, 0.845, 0.014], shin_R: ['thigh_R', -0.099, 0.44, -0.038], foot_R: ['shin_R', -0.115, 0.1, -0.046] };
+export function makeStandIn(THREE, c, bag) { return standIn(THREE, c, bag); }
 function standIn(THREE, c, bag) {
   const group = new THREE.Group(), parts = {}, mats = {}, keep = o => { bag.push(o); return o; }; for (const k of ['skin', 'hair', 'top', 'leg', 'shoe', 'fore', 'thigh', 'skirt']) mats[k] = keep(new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.8 }));
   for (const [n, [p, x, y, z]] of Object.entries(JP)) { const o = parts[n] = new THREE.Group(), q = p ? JP[p] : [0, 0, 0, 0]; o.position.set(x - q[1], y - q[2], z - q[3]); (p ? parts[p] : group).add(o); }
@@ -462,6 +463,39 @@ function standIn(THREE, c, bag) {
   const skirt = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.16, 0.27, 0.5, 24, 1, true)), mats.skirt); mats.skirt.side = THREE.DoubleSide; skirt.position.set(0, -0.2, 0); parts.pelvis.add(skirt); group.scale.set(c.body.build[0], c.body.build[1], c.body.build[0]);
   return { group, parts, standIn: true, dress(k) { const L = COSTUMES.costumes[k]; if (!L) return; const top = L.coat || L.bodice || L.shirt || '#888', leg = L.breeches || L.vest || '#444', set = (m, h) => mats[m].color.set(h); set('skin', L.skin); set('hair', L.hat || L.hair); set('top', L.sleeves === 'skin' ? L.skin : top); set('fore', L.coat ? L.coat : L.sleeves === 'elbow' || L.sleeves === 'skin' ? L.skin : top); set('thigh', L.skirt || leg); set('leg', L.skirt ? L.stockings || L.skin : L.legs === 'boots' ? L.boots : L.legs === 'shoes' ? L.skin : leg); set('shoe', L.legs === 'boots' ? L.boots : L.shoes || '#141210'); set('skirt', L.skirt || top); skirt.visible = !!L.skirt; if (L.sleeves === 'skin') parts.spine.children.forEach(o => { if (o.isMesh) o.material = mats.top; }); } };
 }
+
+/* A SKIRT THAT SITS. The page's skirts are skinned to the hips alone, so on somebody seated one hung straight down through the chair
+   (Scene 8: a pale blob over it). Here is the same body with its skirt cut again for sitting: taken in to lie on the thighs and the
+   backs of them, and skinned to both legs, thigh and shin, the cloth between them shared, so it goes over her lap, breaks at the
+   knees and hangs over her shins, in every pose. G: her skinned geometry; from: its first vertex that is a garment's; bones: the
+   page's part names in order; R: the joints at rest. Everything but the skirt's own attributes is shared with G (never dispose it). */
+export function seatSkirt(THREE, G, from, bones, R) {
+  const P = G.attributes.position, SI = G.attributes.skinIndex, SW = G.attributes.skinWeight, n = P.count, b = k => bones.indexOf(k), pel = b('pelvis'), tL = b('thigh_L'), tR = b('thigh_R'), sL = b('shin_L'), sR = b('shin_R'), p = P.array.slice(), si = SI.array.slice(), sw = new Float32Array(n * 4), hipY = R.thigh_L.y, kneeY = R.shin_L.y; for (let i = 0; i < n * 4; i++) sw[i] = SW.array[i];
+  let skirt = 0; const st = (v, a, c) => { v = cl((v - a) / (c - a)); return v * v * (3 - 2 * v); };
+  for (let i = from; i < n; i++) { if (SI.getX(i) !== pel) continue; const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; if (y > 0.99) continue; skirt++;
+    const u = 1 - st(y, hipY - 0.03, hipY + 0.11), k = 1 - st(y, kneeY - 0.06, kneeY + 0.07), wide = 0.225 + 0.03 * k, X = Math.abs(x) > wide ? Math.sign(x) * (wide + 0.12 * (Math.abs(x) - wide)) : x, front = 0.105 + 0.015 * k - 0.03 * Math.exp(-((X / 0.05) ** 2)) * (1 - k) + 0.006 * Math.sin(X * 46 + y * 5), back = -0.088 - 0.03 * k, Z = z > 0 ? Math.min(z, front) : Math.max(z, back);
+    p[i * 3] = x + (X - x) * u; p[i * 3 + 2] = z + (Z - z) * u;
+    const L = st(X, -0.085, 0.085), hip = 1 - u, w = [[tL, u * (1 - k) * L], [tR, u * (1 - k) * (1 - L)], [sL, u * k * L], [sR, u * k * (1 - L)], [pel, hip]].sort((a, c) => c[1] - a[1]).slice(0, 4), t = w.reduce((a, q) => a + q[1], 0) || 1; w.forEach((q, j) => { si[i * 4 + j] = q[0]; sw[i * 4 + j] = q[1] / t; });
+  }
+  if (!skirt) return null; const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(G.attributes)) if (!/position|normal|skin/.test(k)) g.setAttribute(k, a); g.setIndex(G.index); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  g.setAttribute('normal', G.attributes.normal); const q = new THREE.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setIndex(G.index); q.computeVertexNormals(); const N = G.attributes.normal.array.slice(), M = q.attributes.normal.array; for (let i = from; i < n; i++) if (SI.getX(i) === pel && P.getY(i) <= 0.99) for (let j = 0; j < 3; j++) N[i * 3 + j] = M[i * 3 + j]; g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.boundingSphere = G.boundingSphere; g.userData = { ...G.userData, seated: true }; return g;
+}
+/* THE FACES AT THE KEY BEATS: the page's faces have eyes that look, lids, brows and a mouth; a mood is [smile, brows up, frown, worry], −1 … 1.
+   [item, who, from, to, mood], eased over 0.7 s; a face at rest is nearly plain. */
+export const MOODS = [
+  [S(1), 'walt', 0, 300, [-0.15, 0, 0.45, 0]], [S(1), 'young', 160, 246, [-0.35, 0, 0.35, 0.5]], [S(1), 'kenny', 80, 95, [0.5, 0.2, 0, 0]], [S(1), 'young', 268, 345, [-0.1, 0.2, 0, 0.6]], [S(1), 'lyle', 268, 347, [-0.1, 0.1, 0, 0.55]],
+  [S(2), 'young', 0, 289, [-0.15, 0, 0.1, 0.4]], [S(2), 'gil', 17, 235, [0.35, 0.1, 0, 0]],
+  [S(3), 'young', 0, 380, [0.35, 0.15, 0, 0]], [S(3), 'cal', 0, 380, [0.4, 0.15, 0, 0]], [S(3), 'ray', 100, 260, [0.6, 0.3, 0, 0]],
+  [S(4), 'young', 0, 200, [0.5, 0.2, 0, 0]], [S(4), 'lupe', 0, 180, [0.6, 0.25, 0, 0]], [S(4), 'lupe', 188, 215, [-0.1, 0.2, 0, 0.7]], [S(4), 'young', 218, 262, [-0.05, 0.1, 0.1, 0.3]], [S(4), 'young', 275, 326, [-0.3, 0.2, 0.1, 0.8]], [S(4), 'brett', 20, 326, [0.2, 0, 0.1, 0]], [S(4), 'dee', 288, 316, [-0.1, 0.1, 0.35, 0.45]], [S(4), 'dee', 321, 326, [-0.3, 0.6, 0.2, 0.9]],
+  [S(5), 'young', 0, 315, [-0.2, 0, 0.25, 0.3]], [S(5), 'young', 318, 376, [-0.1, 0.35, 0, 0.55]], [S(5), 'brett', 317, 345, [-0.5, 0.2, 0.4, 0.4]], [S(5), 'judge', 0, 376, [-0.15, 0, 0.3, 0]], [S(5), 'cal', 0, 316, [-0.2, 0, 0.1, 0.55]], [S(5), 'lupe', 317.5, 350, [0.35, 0.4, 0, 0.2]], [S(5), 'dee', 230, 300, [-0.3, 0.1, 0.1, 0.6]],
+  [S(6), 'young', 0, 303, [-0.2, 0.15, 0.15, 0.6]], [S(6), 'cal', 0, 243, [-0.1, 0.2, 0.1, 0.4]], [S(6), 'cal', 243.7, 270, [-0.3, 0.9, 0, 0.6]], [S(6), 'gil', 0, 304, [-0.2, 0, 0.3, 0.5]], [S(6), 'lupe', 78, 280, [-0.2, 0.3, 0.1, 0.65]], [S(6), 'kenny', 120, 236, [0.1, 0.1, 0, 0.3]],
+  [S(7), 'cal', 15, 290, [-0.3, 0.1, 0.35, 0.5]], [S(7), 'young', 8, 294, [-0.25, 0.05, 0.15, 0.5]], [S(7), 'cal', 294, 316, [-0.45, 0.2, 0, 0.9]],
+  [S(8), 'ray', 0, 250, [0.35, 0.05, 0.1, 0]], [S(8), 'young', 0, 245, [-0.05, 0.1, 0, 0.35]], [S(8), 'young', 245, 300, [-0.3, 0, 0.3, 0.45]], [S(8), 'young', 318, 339, [0.1, 0.35, 0, 0.6]], [S(8), 'lupe', 168, 206, [-0.05, 0.25, 0.15, 0.45]],
+  [S(9), 'young', 0, 300, [0.05, 0.1, 0, 0.45]], [S(9), 'cal', 15, 312, [0.1, 0.15, 0, 0.55]], [S(9), 'young', 312, 391, [-0.1, 0.15, 0, 0.75]],
+  ['ww-spoken-act2-scene1', 'older', 0, 60, [-0.15, 0, 0.1, 0.1]], ['ww-01', 'older', 26, 154, [-0.1, 0.3, 0, 0.5]], ['ww-02', 'older', 10, 171, [0.35, 0.2, 0, 0.1]], ['ww-03', 'older', 0, 110, [-0.4, 0, 0.5, 0.4]], ['ww-03', 'older', 110, 180, [-0.1, 0.1, 0.1, 0.5]], ['ww-04', 'older', 0, 234, [-0.1, 0.15, 0, 0.5]], ['ww-05', 'older', 0, 184, [-0.2, 0.1, 0, 0.7]], ['ww-06', 'older', 0, 252, [-0.25, 0, 0.35, 0.3]], ['ww-07', 'older', 0, 186, [-0.15, 0.2, 0, 0.85]], ['ww-08', 'older', 0, 86, [-0.05, 0.2, 0, 0.6]], ['ww-09', 'older', 0, 182, [0.55, 0.3, 0, 0.15]], ['curtain-call', '*', 0, 40, [0.7, 0.2, 0, 0]],
+];
+const MOOD_OF = new Map(); for (const m of MOODS) (MOOD_OF.get(m[0]) || MOOD_OF.set(m[0], []).get(m[0])).push(m);
+export function moodAt(id, who, t) { const o = [0.05, 0, 0, 0]; for (const [, w, a, b, m] of MOOD_OF.get(id) || []) { if ((w !== who && w !== '*') || t < a - 0.7 || t > b + 0.7) continue; const k = sm((t - a + 0.7) / 0.7) * (1 - sm((t - b) / 0.7)); for (let i = 0; i < 4; i++) o[i] += (m[i] - o[i]) * k; } return o; }
 
 // ---------------------------------------------------------------- THE BUILD
 export async function build(ctx) {
@@ -480,7 +514,7 @@ export async function build(ctx) {
       const s = all[w], g = P.group; if (!s || !s.on) { g.visible = false; if (P.cloth) P.cloth.visible = false; continue; } const k = costumeAt(C, w, id, t); if (k !== P.look) { P.look = k; P.body.dress(P.body.standIn ? k : 'ww-' + k); }
       g.visible = true; g.position.set(s.x, s.y, s.z); g.rotation.y = s.yaw; let V = s.V; const br = Math.sin(t * 1.55 + P.c.name.length); V = V.slice(); V[18] += 0.011 * br; V[21] -= 0.006 * br;
       let turn = 0; for (const [lk, kk] of [[s.look0, 1 - s.lookK], [s.look, s.lookK]]) { if (!lk || kk <= 0) continue; const q = target(id, lk, all); if (!q) continue; const raw = ang(Math.atan2(q.x - s.x, q.z - s.z) - s.yaw), ab = Math.abs(raw); turn += kk * Math.sign(raw) * (ab <= 1.25 ? ab : 1.25 * (1 - sm((ab - 1.6) / (Math.PI - 1.6)))); }
-      V[22] += 0.7 * turn; V[19] += 0.3 * turn; pose(P.parts, V, P.rest); drape(P, k, V); if (P.body.after) P.body.after(s, t);
+      V[22] += 0.7 * turn; V[19] += 0.3 * turn; pose(P.parts, V, P.rest); if (P.body.sit) P.body.sit(!!COSTUMES.costumes[k].skirt && V[DROP] > 0.16); else drape(P, k, V); s.mood = moodAt(id, w, t); if (P.body.after) P.body.after(s, t);
     }
     const D = dogAt(C, id, t, all); dog.group.visible = !!D; if (D) { dog.pose(D); people.lyle.group.updateWorldMatrix(true, true); dog.toHands(people.lyle.parts.hand_L, people.lyle.parts.hand_R); }
     // what is in whose hands, and what is lying where
@@ -493,8 +527,8 @@ export async function build(ctx) {
     { const A = ctx.sets && ctx.sets.act2, G = A && A.pieces && A.pieces['box:guitar'], L = A && A.flown && A.flown[1]; if (G && L && held.has('cal-guitar') && held.get('cal-guitar')[0] === 'older') { G.g.position.y = -40; L.put(L.get()); } }
     return true;
   };
-  // a skirt over the knees: the page's skirts hang from the hips and do not bend, so whoever sits in one has its cloth laid over
-  // both legs from the hips to below the knee (in THE POSE too: she is covered)
+  // a skirt over the knees on the plain stand-in figures (the page's bodies sit in their own: seatSkirt): its cloth laid over both legs
+  // from the hips to below the knee (in THE POSE too: she is covered)
   const RN = 7, RS = 22, dv = Array.from({ length: 8 }, () => new THREE.Vector3());
   function drape(P, k, V) {
     const L = COSTUMES.costumes[k], on = L && L.skirt && V[DROP] > 0.06; if (!on) { if (P.cloth) P.cloth.visible = false; return; }

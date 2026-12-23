@@ -103,8 +103,9 @@ export const ACT1 = {
     b.go('young', b.e(72, 0.1), ['beside-stool-2', 0.1, -0.45], 'stand', { f: 175, v: [['beside-stool-1', 0.5, -0.4]] });
     b.turn('dee', b.e(75, 0.2), 'prop-register', 'register').look('dee', b.e(75), 'none');
     b.go('young', b.e(79, -0.2), 'payphone', 'stand', { v: [['beside-stool-1', 0.5, -0.4]], f: -156, speed: 1.15 }).look('young', b.e(79), 'none').go('young', b.end('young') + 0.02, 'back-corridor-off', 'stand', { v: ['back-corridor'], off: 1, speed: 1.3 });
-    b.pose('brett', b.l(82), 'stool').turn('brett', b.e(82, 0.2), -170).do('brett', b.e(82, 0.7), 'glass-hand', 4).look('brett', b.e(82), 'none').look('brett', b.e(82, 0.9), 'prop-glass-annie').look('brett', b.e(82, 5), 'none');
-    b.go('young', b.l(83, -5.1), 'stool-4', 'stool', { v: ['back-corridor', ['beside-stool-1', 0.3, -0.5], ['beside-stool-3', 0, -0.7]], speed: 1.6 }).turn('brett', b.l(83, -0.6), 150, 'stool-turn').look('brett', b.l(83, -0.8), 'auto').look('young', b.l(83, 0.4), 'none').do('young', b.l(85, -0.35), 'drink', 2).look('young', b.l(87), 'brett').to(88, 'brett');
+    b.pose('brett', b.l(82), 'stool').turn('brett', b.e(82, 0.05), -170).do('brett', b.e(82, 0.3), 'glass-hand', 2.9).look('brett', b.e(82), 'none').look('brett', b.e(82, 0.4), 'prop-glass-annie').look('brett', b.e(82, 3.3), 'none');
+    b.go('young', b.l(83, -6.5), 'stool-4', 'stool', { v: ['back-corridor', ['beside-stool-1', 0.3, -0.5], ['beside-stool-3', 0, -0.7]], speed: 1.75 }).turn('brett', b.l(83, -0.6), 150, 'stool-turn').look('brett', b.l(83, -0.8), 'auto').look('young', b.l(83, -1.6), 'none').do('young', b.end('young') + 0.1, 'drink', 2).look('young', b.l(87), 'brett').to(88, 'brett');
+    const D0 = b.end('young') + 0.05;                                                                                                         // she drinks as soon as she is back on her stool, before he speaks (the script)
     b.do('young', b.e(90, 0.2), 'forehead', 2).look('young', b.e(90), 'none').still(b.e(90, 0.1), b.l(91)).look('young', b.l(93), 'auto').look('young', b.l(95, 1.4), 'prop-glass-annie').look('young', b.l(97), 'dee');
     b.go('young', b.e(95, 0.1), ['beside-stool-4', -0.1, -0.35], 'handbar', { f: 160 }).turn('dee', b.l(96, -0.9), 60, 'bar').look('dee', b.l(96, -0.6), 'young').to(97, 'dee').to(98, 'young').to(99, 'dee').to(100, 'brett').to(101, 'dee').to(102, 'brett').to(103, 'young').look('brett', b.l(99), 'dee');
     // his arm goes round her: she is on the house's side of him, he never hides her
@@ -114,7 +115,7 @@ export const ACT1 = {
     b.pose('brett', b.e(106, 0.2), 'steer-door').look('brett', b.e(106), 'none').turn('dee', b.l(105, 0.4), 'prop-register', 'register').look('dee', b.l(105), 'none').do('young', b.l(107, -2.2), 'look-back', b.e(107, 0.4) - b.l(107, -2.2));
     b.go('brett', b.e(107, 0.4), 'wing-from-door', 'steer', { v: ['bar-door-off'], walk: 'steer', off: 1, by: 326 }).go('young', b.e(107, 0.4), ['wing-from-door', 0, -0.5], 'unsteady', { v: [['bar-door-off', -0.25, -0.15]], walk: 'unsteady', off: 1, by: 326 });
     b.turn('dee', b.e(107, 2.9), 65, 'bar').quiet(107);
-    b.hold('beer', 'brett', 0, b.l(98)).hold('glass-lupe', 'lupe', b.l(12), b.l(19)).hold('glass-annie', 'young', b.l(13, -0.8), b.e(13, 0.6)).hold('glass-annie', 'young', b.l(85, -0.4), b.l(86, 0.3)).rest('glass-annie', 'prop-glass-annie', b.l(86, 0.3)).hold('bar-towel', 'dee', 0, 326, 'L').hold('receiver', 'lupe', b.l(59, -0.9), b.e(59, 0.5)).hold('payphone-receiver', 'young', 226, b.l(71, -1));
+    b.hold('beer', 'brett', 0, b.l(98)).hold('glass-lupe', 'lupe', b.l(12), b.l(19)).hold('glass-annie', 'young', b.l(13, -0.8), b.e(13, 0.6)).hold('glass-annie', 'young', D0, D0 + 2.1).rest('glass-annie', 'prop-glass-annie', D0 + 2.1).hold('bar-towel', 'dee', 0, 326, 'L').hold('receiver', 'lupe', b.l(59, -0.9), b.e(59, 0.5)).hold('payphone-receiver', 'young', 226, b.l(71, -1));
   },
   // ---- 5. THE COURTROOM. The jury is the audience.
   [S(5)](b) {
