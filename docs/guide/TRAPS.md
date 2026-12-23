@@ -3773,3 +3773,13 @@ include the place a failure would show — the corridor behind the house, not on
 - **Test harness: the module cache survives a reload.** `Network.setCacheDisabled` or an edited module is the old one.
 - **Test harness: without a click there is no sound context** and anything that waits for one looks broken: `Input.dispatchMouseEvent`.
 - **An inserted `//` comment in the middle of a one-line function comments out the rest of it**: `node --check` every module after an edit.
+
+## From The Trapdoor (2026-12-23, `trapdoor-build`; Jack: "make the escape rooms on the second floor. i want the first floor to be a full lobby")
+
+- **A test browser keeps old modules.** `python -m http.server` sends no cache header, so Chrome guesses, and an edited `complex.js` ran as it was for an hour ("the fix did nothing"). Serve with `Cache-Control: no-store`, and delete the test profile once after changing over.
+- **Stills of people look speckled when the frames run at 1,000 a second.** A near person fades in over 0.35 s of `dt`; sixty uncapped frames are 0.06 s. Wait a real second before the picture. In the game it is a short dissolve, as before.
+- **A copied object is not the one you numbered.** `by[id] = { ...floor, i }` left `V.floors[i].i` undefined, and every lift's doors were "not on this floor". Hand out the numbered ones only.
+- **A camera moved under the orbit controls comes back.** A scripted walk that sets `camera.position` and then turns Walk on walks the wrong way: set `orbit.target` too, before the next frame.
+- **`const a = […], b = c` followed by a replaced `.map(…)`** put the `.map` on `c`. After a scripted edit inside a chain, run the page, not only the syntax check.
+- **The Go to menu is checked at 1262 × 624**: twenty buttons more did not fit. One button that goes round (Staff areas) does.
+- **A door that shuts by itself must let him reach it**: E works from 2.1 m, so it may not shut until he is further than that.
