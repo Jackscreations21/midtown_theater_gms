@@ -32,14 +32,14 @@ export const SCENES = [
 /* The wagons' and set pieces' playing places: [X, Z, angle], and their floors' height over the deck. */
 export const POSE = {
   house: [-0.30, -2.95, 0], porch: [4.30, -1.95, 0],
-  shelter: [-0.60, -2.35, 0], busBench: [-0.60, -2.20, 0], busPole: [1.45, -1.60, 0], busBin: [-2.55, -1.95, 0], streetlamp: [2.70, -3.10, 0], liquor: [6.30, -3.30, -14],
-  garage: [0, -2.90, 0], couch: [-0.35, -2.60, 0], ampBottle: [1.15, -2.70, -8], ampTwo: [0.70, -4.10, 0], ampBass: [-1.30, -4.08, 0], dogBed: [0.95, -1.72, 0],
-  crate: [-1.90, -2.10, 0], drums: [2.20, -3.55, -20], rollDoor: [0, -1.12, 0], bulb: [0.10, -2.55, 0],
-  bar: [-1.70, -3.20, 10], corridor: [-5.05, -3.70, 24], jukebox: [2.05, -3.95, -14], barDoor: [5.25, -2.05, -32], neon: [-1.70, -4.40, 10], phoneCorner: [4.35, -5.00, -10],
+  shelter: [-0.60, -2.30, 0], busBench: [-0.60, -2.20, 0], busPole: [1.45, -1.84, 0], busBin: [-2.55, -1.95, 0], streetlamp: [2.70, -2.76, 0], liquor: [6.30, -3.30, -14],
+  garage: [0, -3.65, 0], couch: [-0.35, -3.35, 0], ampBottle: [1.15, -3.45, -8], ampTwo: [0.70, -4.85, 0], ampBass: [-1.30, -4.83, 0], dogBed: [0.95, -2.50, 0],
+  crate: [-1.90, -2.85, 0], drums: [2.15, -4.30, -20], rollDoor: [0, -1.84, 0], bulb: [0.10, -3.22, 0],
+  bar: [-1.70, -3.20, 10], corridor: [-5.05, -3.70, 24], jukebox: [2.05, -3.95, -14], barDoor: [5.25, -2.05, -32], neon: [-1.60, -3.68, 10], phoneCorner: [4.35, -5.00, -10],
   court: [0.50, -3.80, 0], tablePros: [3.55, -1.75, -14], tableDef: [-3.25, -1.75, 14], gallery: [-6.30, -2.00, 90], seal: [0, -5.06, 0],
   shop: [2.20, -3.00, 0], street: [-4.60, -4.30, 6], streetBench: [-5.15, -2.55, 6], newsBox: [-3.45, -2.15, 10], lamppost: [-2.45, -2.75, 0], sky: [0, -5.75, 0],
-  aptLeft: [2.10, -3.75, 0], aptRight: [-2.10, -3.75, 0], aptTable: [-0.55, -1.75, 0], aptFan: [0.75, -2.55, 62], blind: [0.75, -4.79, 0],
-  pier: [0.30, -3.40, 11], pierLamp: [1.62, -3.62, 11], harbour: [0, -11.96, 0],
+  aptLeft: [2.10, -3.75, 0], aptRight: [-2.10, -3.75, 0], aptTable: [-0.55, -1.75, 0], aptFan: [0.75, -2.55, 62], blind: [0.75, -4.83, 0],
+  pier: [0.30, -3.40, 11], pierLamp: [1.75, -4.37, 0], harbour: [0, -11.96, 0],
 };
 export const FLOOR = { house: 0.16, garage: 0.14, bar: 0.12, court: 0.14, shop: 0.12, aptLeft: 0.06, aptRight: 0.06, pier: 0.16 };
 
@@ -75,15 +75,15 @@ m('shoes-floor', 'house', 1.05, 0.85, 20, 'sit', 0.0, { note: 'sits on the lino 
 m('kitchen-middle', 'house', 1.15, 0.45, -60, 'stand'); m('lyle-bills', 'house', 1.35, 1.15, -80, 'stand');
 m('arch', 'house', 1.60, -0.45, 0, 'stand');
 m('recliner', 'house', 2.45, -1.12, -8, 'sit', 0.43, { note: 'reclined: the back leans 35 degrees' });
-m('screen-door-inside', 'house', 2.95, 0.70, 78, 'stand'); m('screen-door', 'house', 3.40, 0.62, 78, 'stand', 0, { note: 'in the doorway' });
+m('screen-door-inside', 'house', 2.95, 0.66, 97, 'stand'); m('screen-door', 'house', 3.42, 0.62, 97, 'stand', 0, { note: 'in the doorway' });
 m('porch', 'porch', 0.0, 0.05, -100, 'stand', 0.16); m('porch-step', 'porch', 0.25, 0.62, 20, 'sit', 0.16);
 m('porch-off', 'deck', 5.60, -1.45, -100, 'stand');
-m('back-of-house', 'house', 1.05, -1.62, 0, 'exit', 0, { note: 'the dark doorway in the front room\'s back wall: Annie and Lyle go to bed through it' });
-m('back-of-house-off', 'deck', 0.75, -5.45, 180, 'exit'); m('back-of-house-enter', 'deck', 0.75, -5.45, 0, 'enter');
+m('back-of-house', 'house', 1.38, -1.62, 0, 'exit', 0, { note: 'the dark doorway in the front room\'s back wall: Annie and Lyle go to bed through it' });
+m('back-of-house-off', 'deck', 1.08, -5.45, 180, 'exit'); m('back-of-house-enter', 'deck', 1.08, -5.45, 0, 'enter');
 m('prop-bills', 'house', -1.10, 0.95, 0, 'prop', 0.76); m('prop-calculator', 'house', -1.22, 1.08, 90, 'prop', 0.76);
 m('prop-slip', 'house', -0.72, 0.92, 0, 'prop', 0.76, { note: 'the permission slip, flat beside the bills' });
 m('prop-pot', 'house', -2.10, -0.30, 0, 'prop', 0.80, { note: 'in the sink' }); m('prop-cereal', 'house', -0.60, -0.25, 0, 'prop', 0.91);
-m('prop-skateboard', 'house', 2.72, 1.28, 0, 'prop', 0.0, { note: 'leant by the screen door' }); m('prop-drawing', 'house', 0.45, -0.18, 0, 'prop', 1.45);
+m('prop-skateboard', 'house', 2.72, 1.28, 0, 'prop', 0.0, { note: 'leant by the screen door' }); m('prop-drawing', 'house', 0.45, 0.08, 0, 'prop', 1.45);
 m('prop-backpack', 'house', 1.35, 0.85, 0, 'prop');
 
 /* 2 THE BUS STOP. */
@@ -104,7 +104,7 @@ const garage = () => {
   m('couch-middle', 'couch', 0.0, 0.06, 0, 'sit', 0.58, { floor: 0.14 }); m('couch-left', 'couch', 0.52, 0.06, 0, 'sit', 0.58, { floor: 0.14 });
   m('couch-lie', 'couch', 0.0, 0.05, 90, 'lie', 0.58, { floor: 0.14, note: 'head on the stage-left arm, feet to stage right' });
   m('couch-front', 'couch', 0.0, 0.85, 0, 'stand', 0.14, { floor: 0.14 });
-  m('side-door', 'garage', -2.55, -0.62, 80, 'stand'); m('side-door-off', 'deck', -4.30, -3.75, 90, 'enter'); m('side-door-exit', 'deck', -4.30, -3.75, -90, 'exit');
+  m('side-door', 'garage', -2.55, -0.62, 80, 'stand'); m('side-door-off', 'deck', -4.30, -4.30, 90, 'enter'); m('side-door-exit', 'deck', -4.30, -4.30, -90, 'exit');
   m('yard-right', 'deck', -9.90, -5.40, 90, 'enter'); m('garage-middle', 'garage', -1.35, 0.95, 40, 'stand'); m('garage-down-left', 'garage', 1.75, 1.35, -40, 'stand');
   m('shelf', 'garage', -1.95, -1.05, 180, 'stand'); m('crate', 'garage', -1.90, 0.35, 0, 'stand'); m('bottle-amp', 'garage', 1.75, 0.45, -70, 'stand');
   m('dog-bed', 'dogBed', 0, 0, -25, 'lie', 0.22, { floor: 0.14 }); m('dog-couch', 'couch', 0.05, 0.10, 60, 'lie', 0.58, { floor: 0.14 });
@@ -170,7 +170,7 @@ m('table-chair-annie', 'aptTable', 0.72, 0.0, -90, 'sit', 0.45); m('table-chair-
 m('beside-her-chair', 'aptTable', 0.95, 0.42, -130, 'stand', 0, { note: 'Ray crouches here' }); m('behind-her-chair', 'aptTable', 0.85, -0.42, -60, 'stand');
 m('jacket-chair', 'aptTable', -0.98, 0.35, 90, 'stand'); m('kitchenette', 'aptRight', -0.95, -0.12, 180, 'stand'); m('kitchenette-out', 'aptRight', -0.95, -0.05, 20, 'stand');
 m('phone', 'aptRight', 0.72, -0.52, 180, 'stand', 0, { note: 'the wall phone at y 1.42; its dial has the padlock' }); m('phone-turned', 'aptRight', 0.80, -0.45, 40, 'stand');
-m('door', 'aptRight', -1.45, 0.35, -78, 'stand'); m('door-off', 'deck', -4.75, -3.05, 90, 'enter', 0, { note: 'Lupe in the corridor' }); m('door-exit', 'deck', -4.75, -3.05, -90, 'exit');
+m('door', 'aptRight', -1.45, 0.35, -97, 'stand'); m('door-off', 'deck', -4.75, -3.05, 90, 'enter', 0, { note: 'Lupe in the corridor' }); m('door-exit', 'deck', -4.75, -3.05, -90, 'exit');
 m('corridor-right', 'deck', -9.90, -3.35, -90, 'exit'); m('key-hook', 'aptRight', -1.40, -0.20, -100, 'stand');
 m('window', 'aptLeft', -1.35, -0.55, 180, 'stand'); m('fan', 'aptFan', 0.0, 0.80, 180, 'stand');
 m('bed-end', 'aptLeft', 0.02, -0.35, -50, 'sit', 0.52, { note: 'THE POSE: bare feet on the bedspread, facing the fan' }); m('bed-side', 'aptLeft', 0.85, 0.22, 0, 'sit', 0.52);
