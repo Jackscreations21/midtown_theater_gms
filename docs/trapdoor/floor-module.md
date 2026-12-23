@@ -60,8 +60,10 @@ outline, all doors named in `venue.json`. **What you build:** everything else in
 | `audio()` | the page's `AudioContext` or `null` (before his first click, or muted): for sounds of your own. Peaks under 0.25; go through `sfx` where you can |
 | `player` | him: section 6 |
 | `ui` | `say(text, seconds)`, `toast(text)`, `read({ title, w, h, draw })`, `clock(seconds or null)`, `hud(html or null)` → an element at the top of the screen that is yours (scores), or removed. Inside `#esc-ui` rules: no pointer events |
-| `hold(unit, minutes)` | he takes a lane, a match, a tee time from now: → `{ from, to }`, and visitors whose time would cross it are not sent; `null` if somebody is on it (`play.free`) |
+| `hold(unit, minutes)` | he takes a lane, a match, a tee time from now: → `{ from, to }`, and visitors whose time would cross it are not sent; `null` if somebody is on it (`play.free`); somebody whose hour is up and who is only packing up does not count when a unit is given |
 | `unhold(unit)` | he has finished |
+| `booking(unit, before)` | his own booking from the website that is on now or starts within `before` minutes (15), on that unit when one is given: `{ unit, start, end, players, team }` (seconds), or `null`. No visitor is ever sent on it: start his game on it, with `players - 1` friends |
+| `bookings()` | all of his here today |
 | `visits()` | the visits in your zone now (section 4) |
 | `people.near(visit, i)` | → `true` when that visitor is drawn at full detail (for props in the hand) |
 | `people.light(up, down, key)`, `people.light(null)` | the light on everybody's body while he is in your zone, `[r, g, b]` each, for a dark room; `people.base` → the three as the building has them (`null` before the people are in). Yours is used only while he stands in your zone |
@@ -182,7 +184,7 @@ Two to five a floor, one of them a cleaner's `route`. Your corner of the staff a
 `play`: `{ free(unit) → bool, units() → [{ unit, label, free, next }], start({ unit, party }) → true or a reason in words, stop(), get on() }`. `party` is how many companions come with him (0 to 5): they are yours to simulate (add them to `visitors` as a visit whose `id` starts with `'him'`; the venue asks `pose` for
 those too: return them from `visitors.his()` → a visit or `null`). He can always play alone, free, any time the building is open and a unit is free, and is always let go by Esc or walking off. His scores: `ctx.best(key, value, better)` keeps the best in this browser and returns it.
 
-What it must be: **bowling**: pick a ball, stand, aim (mouse), power and spin (hold and let go), real ball and pin physics off `dt`, ten frames scored right, the pinsetter. **arcade**: at least eight machines he can really play. **lasertag**: vest and phaser, shoot and be shot, visitors play against him. **minigolf**: nine holes, putt with
+What it must be: **bowling**: pick a ball, stand, aim (mouse), power and spin (hold and let go), real ball and pin physics off `dt`, ten frames scored right, the pinsetter. **arcade**: at least eight machines he can really play. **lasertag**: vest and phaser, shoot and be shot, visitors play against him. **minigolf**: eighteen holes, putt with
 aim and power, real roll and bounce.
 
 ---

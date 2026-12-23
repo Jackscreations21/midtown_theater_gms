@@ -2440,14 +2440,14 @@ class Crowd {
       if (M.lodT[i] >= 1) { if (M.lod[i] === 1 && d > D1 + LOD_DIST.hyst) { M.lod[i] = 2; M.lodT[i] = 0; } else if (M.lod[i] === 2 && d < D1 - LOD_DIST.hyst) { M.lod[i] = 1; M.lodT[i] = 0; } }
       else M.lodT[i] = Math.min(1, M.lodT[i] + dt / LOD_DIST.fade);
       let f = M.lodT[i] >= 1 ? (M.lod[i] === 1 ? 1 : 0) : (M.lod[i] === 2 ? 1 - M.lodT[i] : M.lodT[i]);
-      if (this.poolN && d < this.poolDist && M.lod[i] === 1) {   // a candidate for the near pool: keep the nearest poolN (insertion)
-        let k = Math.min(this.candN, this.poolN - 1); if (this.candN < this.poolN || d < this.candD[k]) { while (k > 0 && this.candD[k - 1] > d) { this.candD[k] = this.candD[k - 1]; this.candI[k] = this.candI[k - 1]; k--; } this.candD[k] = d; this.candI[k] = i; if (this.candN < this.poolN) this.candN++; } }
-      const pe = this.pool.get(i);
-      if (pe) { if (pe.t >= 1) continue; f = 1 - pe.t; }        // promoted: the mid instance dithers out as the near person dithers in
+      const pe = this.pool.get(i), dP = pe && pe.want ? d - 0.8 : d;
+      if (this.poolN && M.lod[i] === 1 && dP < this.poolDist) {   // a candidate for the near pool: keep the nearest poolN (insertion); whoever is in it counts as 0.8 m nearer, so two at about the same distance do not keep changing places (and stay half dissolved)
+        let k = Math.min(this.candN, this.poolN - 1); if (this.candN < this.poolN || dP < this.candD[k]) { while (k > 0 && this.candD[k - 1] > dP) { this.candD[k] = this.candD[k - 1]; this.candI[k] = this.candI[k - 1]; k--; } this.candD[k] = dP; this.candI[k] = i; if (this.candN < this.poolN) this.candN++; } }
+      if (pe) { if (pe.t >= 1) continue; f = 1 - pe.t; }        // promoted: the mid instance dithers out as the near person dithers in (and no far body with them)
       dyn[o + 6] = f;
       const key = sex * 32 + M.style[i];
       if (f > 0) { const b = this.bkey.get(key * 4 + 1); b.ids[b.count++] = i; mid++; }
-      if (f < 1) { const b = this.bkey.get(key * 4 + 2); b.ids[b.count++] = i; far++; }
+      if (f < 1 && !pe) { const b = this.bkey.get(key * 4 + 2); b.ids[b.count++] = i; far++; }
     }
     if (this.poolN) this._poolUpdate(dt);
     let tris = 0, draws = 0;

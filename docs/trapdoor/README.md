@@ -10,7 +10,7 @@ The red brick building beside the Midtown on Broadway: five levels of things to 
 | **3rd** | The arcade (THE COIN ROOM) |
 | **2nd** | The ten escape rooms, exactly as they were built, with their camera room, set store and workshop (TEN DOORS) |
 | **1st** | The lobby: ticket desk, the board of what is free, the prop and prize shop, lockers and coats, the café, two party rooms, toilets; goods in and the staff at the back |
-| **Underground** | A concourse, and off it laser tag (BLACKOUT) and glow mini golf (THE GLOW NINE) |
+| **Underground** | A concourse, and off it laser tag (BLACKOUT) and glow mini golf (THE GLOW EIGHTEEN, eighteen holes) |
 
 - **Getting about.** Two brass lifts and a wide stair in the middle. The left-hand buttons call lift A. Lift B goes round by itself all day, stopping at every floor: the visitors use it, and so can you. Look at a button and press E.
 - **Behind the scenes.** Every level has a staff area at the back, with a kitchenette, lockers, a table and a cleaners' cupboard. A staff stair and a big freight lift join them all. "Staff areas" in Go to takes you to this floor's, then the next at every press.
@@ -18,6 +18,8 @@ The red brick building beside the Midtown on Broadway: five levels of things to 
   hours the street doors are locked and the lights are low. The doors open 20 minutes early for teams with the day's first escape games.
 - **Who comes.** About 450 people on a weekday and 1,000 to 1,500 on a busy day, never nobody. It is quiet at opening, fuller at lunch, fuller again after school and work, busiest at about 6:00 to 7:00 pm. They walk in off Broadway, buy a ticket, use a locker, ride or climb to what they came for, eat, and go home.
 - **You can play everything**, any time it is open and something is free. No ticket needed.
+- **Your bookings.** Book a lane, a match, a tee time or a party room on the website's Trapdoor page and it is kept for you here: nobody else is put on it, the lobby board shows it in gold, and somebody tells you ten minutes before and when it is time. The friends you booked for come too. Nothing to pay: you own the place.
+- **The two party rooms** have parties of their own, mostly on weekends: ninety minutes each, every two hours from opening.
 
 ## For whoever works on it
 
@@ -29,6 +31,7 @@ The red brick building beside the Midtown on Broadway: five levels of things to 
 | `plan.js` | walls, what a walker meets, where a point is, the ways on every level. No three.js |
 | `shell.js` | what is seen of the building, a part at a time |
 | `lifts.js` | the three lifts |
+| `bookings.js` | his bookings from the website (`midtown.trapdoor.bookings`), read with care, and every start a lane or room has. No three.js |
 | `crowd.js` | who comes on a day, and what they do and when. No three.js |
 | `ways.js` | where each of them is at any second, and lift B's round. No three.js |
 | `folk.js` | their bodies: two crowds of the city's people, and the staff |
@@ -40,6 +43,6 @@ The red brick building beside the Midtown on Broadway: five levels of things to 
 
 **What is drawn.** `Venue.show()` decides from where he stands. Everything not shown is taken out of the scene (TRAPS, the escape rooms' round). Off the first floor, with the back doors shut, the rest of the page is not drawn at all (`escCull`).
 
-**To open a new attraction:** merge its module, set `ready` to `true` in `venue.json`, run `MIDTOWN.trapdoor.check()`.
+**To open a new attraction:** merge its module, set `ready` to `true` in `venue.json` and its first day in `assets/money/rates.json` (`trapdoor.opened`), run `MIDTOWN.trapdoor.check()`.
 
 **For a money panel:** `MIDTOWN.trapdoor.headcount('2026-12-26')` gives the tickets sold that day by attraction (all day for another date, so far for today; a third argument to `crowd.js`'s `headcount` is a second of the day), `MIDTOWN.trapdoor.counters()` what the loaded attractions count themselves, `MIDTOWN.trapdoor.hours(date)` the day's hours.

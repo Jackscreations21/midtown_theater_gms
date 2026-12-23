@@ -3788,6 +3788,11 @@ include the place a failure would show — the corridor behind the house, not on
 - **A body simplified in islands gapes.** people.glb's middle and far bodies had 832 open edges in 2,200 triangles (each texture island cut on its own, so the borders no longer met): waists and shoulders open close to, reported as "torn" or "speckled". Count the edges with one triangle before
   blaming a shader. They are now cut from the full, closed body by half-edge collapses that keep its vertices (`tools/city-people-lods.js` → `assets/city/people/people-lods.json`, a list of indices a level): 0 open edges, and the same figure at every distance.
 
+- **A class that sets `this.key = '…'` loses its method `key()`**: nothing he pressed reached any game in the building, and every module's own page still worked. Name data and methods apart, and test keys with real key events in `midtown.html` (`trapdoor.check()` now presses some).
+- **The browser keeps Esc for itself while the pointer is locked**: the page sees `pointerlockchange`, not the key. Whatever Esc ends must listen to both.
+- **Changing over to the near body drew three bodies**: the mid one, the near one, and the far one through the holes; and two people at about the same distance swapped places in the near list for ever, half dissolved. Whoever is in the list counts as 0.8 m nearer now (`assets/city/people.js`).
+- **Merge markers can be committed**: `git grep -n '^<<<<<<<'` before every push (this file had them on `main`).
+
 ## From the money (2026-12-23, `money-system`; Jack: "add the money system back")
 
 - **`MIDTOWN.houses` and `opDark` answer for this tab, not for the calendar**: a preview, `?openings=0`, a struck stage or Wrong Way on the stage all
