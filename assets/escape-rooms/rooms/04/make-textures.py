@@ -126,8 +126,8 @@ def room05():
     # (the stretch keeps stones wider than tall; the wrap survives because the points are stretched too)
     e = (dd[:, 1] - dd[:, 0]).reshape(N, N); st = ss(0, 26, e); idm = (ii[:, 0] % 46).reshape(N, N); n, f = noise(1.2, 2, 100), noise(.4, 20, 256)
     c = flat('#ece9de') * (.86 + .1 * st + .1 * (n - .5) + .1 * (f - .5))[..., None] * tint(idm, .02, .006)
-    damp = ss(.52, .8, noise(1.8, 1, 14)); c = mix(c, c * np.array([.78, .84, .76]), damp * .8); ring = np.exp(-((noise(1.8, 1, 10) - .6) / .012) ** 2); c = mix(c, flat('#b9a877'), ring * .3)
-    m = noise(1.5, 3, 80); fl = ss(.75, .77, m); c = mix(c, flat('#9a968a') * (.8 + .4 * f)[..., None], fl * .9); L.append((c, .3 + st * .42 + (n - .5) * .2 + (f - .5) * .08 - fl * .12))
+    damp = ss(.52, .8, noise(1.8, 1, 14)); c = mix(c, c * np.array([.78, .84, .76]), damp * .55); ring = np.exp(-((noise(1.8, 1, 10) - .6) / .012) ** 2); c = mix(c, flat('#b9a877'), ring * .16)
+    m = noise(1.5, 3, 80); fl = ss(.83, .85, m); c = mix(c, flat('#9a968a') * (.8 + .4 * f)[..., None], fl * .9); L.append((c, .3 + st * .42 + (n - .5) * .2 + (f - .5) * .08 - fl * .12))
     # slate flags, wet
     rows = [128, 150, 110, 124]; ids, d = blocks(rows, [split(0, 130, 230) for _ in rows], 1.2, 4); j = 1 - ss(0, 5, d); cl = warp(noise(1.6, 1, 70, ax=1, ay=3), 40); n = noise(1, 3, 160)
     c = flat('#66727a') * (.7 + .4 * cl + .25 * (n - .5))[..., None] * tint(ids, .1, .012); c = mix(c, flat('#24292c'), j); step = np.floor(cl * 9) / 9; L.append((c, .42 + step * .35 + (n - .5) * .1 - j * .4))
@@ -142,7 +142,7 @@ def room05():
     n = noise(1.3, 1, 200); fx = ss(.6, .85, noise(1.7, 1, 16)); L.append((flat('#efe3c4') * (.86 + .2 * n)[..., None] * (1 - .18 * fx[..., None]), .5 + (n - .5) * .2))
     # tongue and groove boards, painted: neutral, to be tinted; upright
     gx = np.zeros((N, N)); gx[:, ::64] = 1; gx[:, 1::64] = 1; gx[:, 2::64] = 1; gx = blur(gx, 1); c, h = painted('#e9e9e6', '#8d7a5e', .77, .12); L.append((c * (1 - .6 * gx)[..., None], h - gx * .5 + (noise(1.1, 2, 160, ax=1, ay=8) - .5) * .12))
-    save('05', 'limewash', *L[1], 1.6, .03); save('05', 'slate', *L[2], 2.2, .02)
+    save('05', 'limewash', *L[1], 1.6, .016); save('05', 'slate', *L[2], 2.2, .02)
 
 def room06():
     L = [plain()]
