@@ -34,6 +34,7 @@ export function makePlan(X) {
   const lintels = gaps.filter(Boolean).map(([a, b, c, d, t]) => [a, b, t, H, c, d]);
   const furniture = X.furniture.filter(f => !/leaderboard|photo spot|briefing/.test(f.id)).map(f => [f.rect[0], f.rect[1], 0, f.height, f.rect[2], f.rect[3]]);
   for (const f of X.furniture.filter(f => /briefing/.test(f.id))) { const [a, b, c, d] = f.rect; furniture.push([a + 1.1, b, 0, 0.45, c + 0.15, c + 0.75], [a + 1.1, b, 0, 0.45, d - 0.75, d - 0.15]); }
+  const columns = [[43.6, 5.0], [42.9, 16.9], [46.4, 13.3], [46.5, 17.9]], plants = [[42.6, 3.5], [49.6, 3.6], [34.8, 19.2], [40.5, 20.0], [47.4, 18.5]]; for (const [x, z] of columns) furniture.push([x - 0.16, x + 0.16, 0, 4, z - 0.16, z + 0.16]); for (const [x, z] of plants) furniture.push([x - 0.24, x + 0.24, 0, 1.2, z - 0.24, z + 0.24]);
   // ---- the ways: named points and which joins which; a walk is the shortest chain
   const N = {}, E = {}, node = (k, x, z) => { N[k] = [x, z]; E[k] ??= []; }, join = (...ks) => { for (let i = 1; i < ks.length; i++) { E[ks[i - 1]].push(ks[i]); E[ks[i]].push(ks[i - 1]); } };
   node('out1', 41, -0.6); node('in1', 41, 5.0); node('out2', 46, -2.0); node('in2', 46, 3.6); node('mid', 42.1, 9.4); node('front', 40.0, 10.6); node('desk', 39, 11.5); node('lock', 35.6, 11.2); node('east', 42.2, 14.6); node('lobN', 39.0, 17.2); node('lobW', 35.8, 14.0); node('corner', 38.6, 20.5); node('board', 36.0, 22.6); node('photo', 38.2, 26.0); node('mouth', 35.2, 27.8); node('briefA', 47.2, 7.3); node('briefB', 47.2, 11.0); node('aisle', 46.2, 13.4); node('party', 35.0, 8.6); node('camDoor', 40.2, 24.1); node('camIn', 42.0, 24.6); node('staffDoor', 35.0, 13.4); node('staffIn', 32.6, 13.0); node('behind', 39, 13.8); node('deskEnd', 41.8, 13.8); node('toilet', 45.7, 16.9); node('bar', 48.6, 13.8);
@@ -45,5 +46,5 @@ export function makePlan(X) {
     while (open.size) { let c = null; for (const k of open) if (c === null || D[k] < D[c]) c = k; open.delete(c); if (c === z) break; for (const k of E[c]) { const d = D[c] + Math.hypot(N[k][0] - N[c][0], N[k][1] - N[c][1]); if (d < (D[k] ?? 1e9)) { D[k] = d; P[k] = c; open.add(k); } } }
     const w = []; for (let k = z; k; k = P[k]) { w.unshift(N[k]); if (k === a) break; } if (typeof from !== 'string') w.unshift(from); if (typeof to !== 'string') w.push(to); return w;
   };
-  return { X, spaces, by, doors, door: Object.fromEntries(doors.map(d => [d.id, d])), gaps, walls, solids, lintels, furniture, spaceAt, inFoot: (x, z) => inPoly(foot, x, z), nodes: N, route, H, foot, inPoly };
+  return { X, spaces, by, doors, door: Object.fromEntries(doors.map(d => [d.id, d])), gaps, walls, solids, lintels, furniture, columns, plants, spaceAt, inFoot: (x, z) => inPoly(foot, x, z), nodes: N, route, H, foot, inPoly };
 }

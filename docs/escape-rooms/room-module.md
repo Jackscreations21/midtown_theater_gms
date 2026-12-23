@@ -118,7 +118,7 @@ kit.softGoods({ floor: { mat: 'planks', c: '#6b5238' }, ceiling: { mat: 'plaster
 
 ### Materials: `kit.mat[key]`
 
-`wood planks walnut oak ply painted plaster brick concrete stone steel iron brass copper gold chrome rust metal fabric velvet leather carpet rubber plastic gloss enamel paper card glass water skin glow print`.
+`wood planks walnut oak ply painted plaster brick concrete stone steel iron corrugated brass copper gold chrome rust metal fabric velvet leather carpet rubber plastic gloss enamel paper card glass water skin glow print`.
 A builder colours each part by vertex (`{ c: '#hex' }`) over light grey scans. **All of a builder's solid materials merge into one mesh** (glass, water, glow and prints are one each), so use as many as you like: what costs a draw is a separate moving part. `kit.material(key, { c, rough, metal, glow, map, side, opacity })` clones one
 when a part has to change by itself (a lamp, a tinted glass): `m.set({ glow: 0.8, c: '#ffcc66', opacity: 1 })` at any time, free.
 
