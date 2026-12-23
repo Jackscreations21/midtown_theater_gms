@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "THE TRAPDOOR'S STAFF: who works there. The one list the building's staff, the staff board and the money read. weekday and weekend are places filled at once while the doors are open (weekend: also holiday weeks and extended days); each place is worked by two people a day, an early shift and a late one (once: one person, one shift). night: the clean after closing. A place whose attraction has not opened (for) is not filled. If an attraction's module asks for more posts than its team has places, places are added by themselves. rate: dollars an hour.",
+ "note": "THE TRAPDOOR'S STAFF: who works there. The one list the building's staff, the staff board and the money read. weekday and weekend are places filled at once while the doors are open (weekend: also holiday weeks and extended days); each place is worked by two people a day, an early shift and a late one (once: one person, one shift). night: the clean after closing. A place whose attraction has not opened (for) is not filled. If an attraction's module asks for more posts than its team has places, places are added by themselves. rate: dollars an hour. hours: on a role, how long its one shift is (the others are there from 45 minutes before opening to 35 after closing, two people one after the other, half an hour together).",
  "shifts": {
   "beforeOpen": 45,
   "afterClose": 35,
@@ -77,7 +77,8 @@
    "weekday": 1,
    "weekend": 1,
    "rate": 46,
-   "once": true
+   "once": true,
+   "hours": 8.5
   },
   {
    "id": "duty-manager",
@@ -240,7 +241,8 @@
    "weekday": 3,
    "weekend": 4,
    "rate": 25,
-   "night": true
+   "night": true,
+   "hours": 3
   }
  ],
  "first": "Ada Alma Amir Andre Anya Aria Arlo Asha Bea Bruno Cal Carmen Cass Chidi Clem Cora Dante Delia Dina Efe Eli Elsa Emeka Esme Ezra Fay Femi Flora Gus Hana Hector Ida Imani Iris Ivan Jada Jonah Jules Juno Kai Kofi Lars Leila Leo Lina Lou Luca Lucia Mae Mara Mateo Mei Mina Moses Nadia Nell Nico Nina Noor Olga Ora Otis Pablo Petra Priya Rafi Ravi Remy Rhea Rosa Ruth Sami Santi Selma Sol Suki Tariq Tess Theo Tilda Tomas Uma Vera Viktor Wen Wilf Xenia Yusra Zadie Zev",

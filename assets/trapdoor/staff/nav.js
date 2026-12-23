@@ -23,7 +23,7 @@ export class Nav {
   snap(lv, x, z, far = 2, r = BODY) { if (this.free(lv, x, z, r)) return [x, z]; let b = null, d = far; const n = Math.ceil(far / C); for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const k = at(x + i * C, z + j * C); if (k < 0 || this.L[lv].clear[k] <= r) continue; const p = mid(k), q = Math.hypot(p[0] - x, p[1] - z); if (q < d) { d = q; b = p; } } return b; }
   cost(lv, k) { const g = this.L[lv], c = g.clear[k]; return 1 + (c < 0.42 ? 1.6 * (0.42 - c) / 0.2 : 0) + g.extra[k]; }
   // a straight line a body can walk: what it costs, or Infinity
-  line(lv, a, b) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / (C * 0.5))); let s = 0; for (let i = 0; i <= n; i++) { const k = at(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); if (k < 0 || this.L[lv].clear[k] <= BODY + 0.05) return Infinity; s += this.cost(lv, k); } return s / (n + 1) * L; }
+  line(lv, a, b) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / (C * 0.5))); let s = 0; for (let i = 0; i <= n; i++) { const k = at(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); if (k < 0 || this.L[lv].clear[k] <= BODY + 0.1) return Infinity; s += this.cost(lv, k); } return s / (n + 1) * L; }
   // [x, z] to [x, z] on a level → [[x, z] …] both ends in it, or null
   route(lv, a, b) {
     const key = `${lv}|${a[0].toFixed(1)},${a[1].toFixed(1)}|${b[0].toFixed(1)},${b[1].toFixed(1)}`, m = this.memo.get(key); if (m !== undefined) return m && [a, ...m, b]; const w = this.find(lv, a, b); this.memo.set(key, w && w.slice(1, -1)); return w;
