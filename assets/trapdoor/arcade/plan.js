@@ -78,5 +78,6 @@ export function planner(rng, W = ways()) {
     out.x = s.x; out.z = s.z; out.y = s.y || 0; out.yaw = s.yaw; out.since = t - s.a; out.pose = s.pose; if (s.games) { let g = null; for (const q of s.games) if (t >= q.a && t < q.b) g = q; if (!g && s.pose !== 'drive') { const w = s.games.find(q => t >= q.b && t < q.b + 3.5); const good = w && (w.prize || w.tickets >= 20) !== !!s.far; out.pose = w ? good ? 'cheer' : 'no' : 'stand'; out.since = w ? t - w.b : t - s.a; } } return true; }
   /* who is on a machine at t: { game, session } */
   const playing = t => { const L = []; for (const g of plays) if (g.a <= t && g.b > t) L.push(g); return L; }, sessions = t => { let n = 0; for (const o of order) if (o.v.from <= t && o.v.to > t) for (const p of o.P) if (p.S.some(s => s.games && s.a <= t && s.b > t)) n++; return n; };
-  return { stations: ST, sync, pose, playing, sessions, of, order, W, get plays() { return plays; }, free };
+  const taken = (id, t) => { const s = MS.find(q => q.m.id === id), f = FAR[id]; return [s, f].some(q => q && q.busy.some(b => b[0] <= t + 1 && b[1] > t)); };
+  return { stations: ST, taken, sync, pose, playing, sessions, of, order, W, get plays() { return plays; }, free };
 }
