@@ -98,6 +98,7 @@ export const SRC = {
   backR: { pos: [-6, 7.5, 9.5], aim: [-1.5, 1.2, 3.5], cone: 34, r: 18, col: '#6f8cff', fall: 0.006 },
   changeL: { pos: [9.5, 6.5, 4], aim: [0, 0, 5], cone: 60, r: 22, col: '#2f4cff', fall: 0.006 },
   changeR: { pos: [-9.5, 6.5, 4], aim: [0, 0, 5], cone: 60, r: 22, col: '#2f4cff', fall: 0.006 },
+  changeF: { pos: [0, 7.6, -4.5], aim: [0, 0.8, 4.4], cone: 34, r: 22, col: '#5c78ff', fall: 0.004 },
   // 1 the house
   kitchen: { pos: [1.0, 3.0, 2.3], aim: [1.0, 0, 2.2], cone: 66, r: 6.5, col: '#ffeccf', fall: 0.06 },
   houseTV: { pos: [-2.55, 1.05, 3.5], r: 5.5, col: '#8fb4ff', fall: 0.14 },
@@ -182,34 +183,35 @@ const ROOM = { lamp: 0.6, lampPool: 0.45, tvRoom: 0.75, roomFace: 0.12 }, box = 
 export const LOOKS = {
   dark: DARK,
   house: L({ house: 1, work: 0.1, amb: ['#ffdcb0', 0.05] }),
-  change: L({ amb: ['#2b46d8', 0.1], src: { changeL: 0.3, changeR: 0.3 }, work: 0.02, rim: ['#4a66ff', 0.12] }),
+  change: L({ amb: ['#4a66e8', 0.2], key: ['#8fa4ff', 0.07], src: { changeL: 0.62, changeR: 0.62, changeF: 0.3 }, work: 0.03, rim: ['#7d94ff', 0.3] }),   // (blue, and enough of it to see the crew at work)
   interval: L({ house: 0.92, amb: ['#ffe8cc', 0.16], work: 0.42 }),
   after: L({ house: 1, work: 0.2, amb: ['#ffdcb0', 0.12] }),
+  // (the house's front of house units stay out of Act One: they would light the show portal's header, not the rooms behind it)
   // ACT ONE
-  s1: L({ src: { kitchen: 1.05, houseTV: 0.62, street1: 0.3, frontC: 0.16, frontL: 0.06, backL: 0.06 }, rig: { foh: [0.1, '#ffdcae'] }, prac: { '*': 0.8, tv: 1, kitchen: 1, porch: 0.5, overhead: 1 } }, A1B),
-  s1night: L({ amb: ['#24356e', 0.09], key: ['#a8bcff', 0.03], src: { houseTV: 0.75, porch: 0.62, street1: 0.26, frontC: 0.045, backL: 0.09 }, prac: { '*': 0, tv: 1, porch: 1, overhead: 0, kitchen: 0 } }, A1B),
+  s1: L({ src: { kitchen: 1.05, houseTV: 0.62, street1: 0.3, frontC: 0.202, frontL: 0.06, backL: 0.06 }, prac: { '*': 0.8, tv: 1, kitchen: 1, porch: 0.5, overhead: 1 } }, A1B),
+  s1night: L({ amb: ['#24356e', 0.09], key: ['#a8bcff', 0.03], src: { houseTV: 0.75, porch: 0.62, street1: 0.26, frontC: 0.064, backL: 0.09 }, prac: { '*': 0, tv: 1, porch: 1, overhead: 0, kitchen: 0 } }, A1B),
   s1out: L({ amb: ['#24356e', 0.03], src: { houseTV: 0.6 }, prac: { '*': 0, tv: 1 } }, A1B),
-  s2: L({ amb: ['#22366e', 0.075], src: { streetlamp: 1.9, coldFill: 0.2, frontC: 0.2, frontL: 0.06 }, fog: 0.26, prac: { '*': 0.7, streetlamp: 1, lamp: 1 } }, A1B),
+  s2: L({ amb: ['#22366e', 0.075], src: { streetlamp: 1.9, coldFill: 0.2, frontC: 0.25, frontL: 0.06 }, fog: 0.26, prac: { '*': 0.7, streetlamp: 1, lamp: 1 } }, A1B),
   s2end: L({ amb: ['#22366e', 0.03], src: { streetlamp: 0.9, coldFill: 0.06 }, fog: 0.26, prac: { '*': 0.3, streetlamp: 1, lamp: 1 } }, A1B),
-  s3: L({ amb: ['#8a6a48', 0.13], key: ['#ffd9a8', 0.05], src: { sunset: 1.0, garageWarm: 0.55, xmas: 0.32, candle: 0.5, sunWall: 0.42, frontC: 0.24, frontL: 0.12, frontR: 0.12, backL: 0.05 }, rig: { foh: [0.12, '#ffd6a0'] }, prac: { christmas: 1, '*': 0.9 } }, A1B),
-  s3late: L({ amb: ['#7a4e34', 0.1], key: ['#ffc890', 0.045], src: { sunset: 0.85, garageWarm: 0.4, xmas: 0.46, candle: 0.62, sunWall: 0.36, frontC: 0.19, frontL: 0.09, frontR: 0.09, backR: 0.08 }, rig: { foh: [0.08, '#ffc080'] }, prac: { christmas: 1, '*': 1 } }, A1B),
+  s3: L({ amb: ['#8a6a48', 0.13], key: ['#ffd9a8', 0.05], src: { sunset: 1.0, garageWarm: 0.55, xmas: 0.32, candle: 0.5, sunWall: 0.42, frontC: 0.298, frontL: 0.12, frontR: 0.12, backL: 0.05 }, prac: { christmas: 1, '*': 0.9 } }, A1B),
+  s3late: L({ amb: ['#7a4e34', 0.1], key: ['#ffc890', 0.045], src: { sunset: 0.85, garageWarm: 0.4, xmas: 0.46, candle: 0.62, sunWall: 0.36, frontC: 0.238, frontL: 0.09, frontR: 0.09, backR: 0.08 }, prac: { christmas: 1, '*': 1 } }, A1B),
   s3out: L({ amb: ['#4a3324', 0.05], src: { xmas: 0.5, candle: 0.7, sunWall: 0.1 }, prac: { christmas: 1, '*': 1 } }, A1B),
-  s4: L({ amb: ['#6a2c1e', 0.1], key: ['#ffb48a', 0.045], rim: ['#ff4a50', 0.13], src: { neon: 0.62, barTop: 0.85, jukebox: 0.6, doorSpill: 0.42, frontC: 0.27, frontR: 0.12, frontL: 0.05 }, rig: { foh: [0.06, '#ffb070'], e2: [0.05, '#c8301c'] }, fog: 0.34, prac: { '*': 0.9, neon: 0.9 } }, A1B),
-  s4door: L({ amb: ['#46302c', 0.08], key: ['#d8e6ff', 0.05], rim: ['#ff4a50', 0.08], src: { neon: 0.4, barTop: 0.4, jukebox: 0.4, doorFlood: 2.6, doorSpill: 0.6, frontC: 0.1 }, fog: 0.36, prac: { '*': 0.7, neon: 0.8 } }, A1B),
+  s4: L({ amb: ['#6a2c1e', 0.1], key: ['#ffb48a', 0.045], rim: ['#ff4a50', 0.13], src: { neon: 0.62, barTop: 0.85, jukebox: 0.6, doorSpill: 0.42, frontC: 0.334, frontR: 0.12, frontL: 0.05 }, rig: { e2: [0.05, '#c8301c'] }, fog: 0.34, prac: { '*': 0.9, neon: 0.9 } }, A1B),
+  s4door: L({ amb: ['#46302c', 0.08], key: ['#d8e6ff', 0.05], rim: ['#ff4a50', 0.08], src: { neon: 0.4, barTop: 0.4, jukebox: 0.4, doorFlood: 2.6, doorSpill: 0.6, frontC: 0.13 }, fog: 0.36, prac: { '*': 0.7, neon: 0.8 } }, A1B),
   s4shut: L({ amb: ['#3c1c18', 0.06], rim: ['#ff4a50', 0.06], src: { neon: 0.5, barTop: 0.32, jukebox: 0.35 }, fog: 0.34, prac: { '*': 0.6, neon: 0.8 } }, A1B),
-  s5: L({ amb: ['#b9c8ac', 0.2], key: ['#e8f2dc', 0.055], rim: ['#dfe8d4', 0.05], src: { courtTop: 0.62, courtFront: 0.36 }, rig: { e2: [0.1, '#e4efd6'], foh: [0.1, '#eef2e4'] }, house: 0.2, fog: 0.05, bloom: 0.2, gloss: 0.12, prac: { '*': 0.9 } }, A1B),
-  s5late: L({ amb: ['#c0ad84', 0.18], key: ['#fbe6c0', 0.055], src: { courtTop: 0.44, courtFront: 0.3, courtWin: 0.62 }, rig: { e2: [0.08, '#eee0b8'], foh: [0.1, '#ffe9c8'] }, house: 0.2, fog: 0.08, bloom: 0.2, gloss: 0.12, prac: { '*': 0.9 } }, A1B),
+  s5: L({ amb: ['#b9c8ac', 0.2], key: ['#e8f2dc', 0.055], rim: ['#dfe8d4', 0.05], src: { courtTop: 0.62, courtFront: 0.36 }, rig: { e2: [0.1, '#e4efd6'] }, house: 0.2, fog: 0.05, bloom: 0.2, gloss: 0.12, prac: { '*': 0.9 } }, A1B),
+  s5late: L({ amb: ['#c0ad84', 0.18], key: ['#fbe6c0', 0.055], src: { courtTop: 0.44, courtFront: 0.3, courtWin: 0.62 }, rig: { e2: [0.08, '#eee0b8'] }, house: 0.2, fog: 0.08, bloom: 0.2, gloss: 0.12, prac: { '*': 0.9 } }, A1B),
   s5alone: L({ amb: ['#a8b89c', 0.13], src: { courtTop: 0.42, courtFront: 0.2, courtWin: 0.2 }, rig: { e2: [0.05, '#e4efd6'] }, house: 0.1, fog: 0.05, bloom: 0.2, gloss: 0.12, prac: { '*': 0.7 } }, A1B),
-  s6: L({ amb: ['#26345e', 0.075], key: ['#c8d8ff', 0.03], rim: ['#ff8a4a', 0.05], src: { shopTVs: 0.85, coldFill: 0.12, fireSky: 0.06, frontC: 0.1, frontR: 0.05 }, fog: 0.26, prac: { '*': 0.9, sky: 0.45 } }, A1B),
-  s6fire: L({ amb: ['#6a3418', 0.1], key: ['#ffb07a', 0.035], rim: ['#ff6a24', 0.2], src: { shopTVs: 0.72, fireSky: 0.72, fireFront: 0.6, frontC: 0.17, frontR: 0.06 }, rig: { e4: [0.16, '#ff5a14'], e3: [0.1, '#ff7a2a', 'down'] }, fog: 0.4, prac: { '*': 0.95, sky: 1 } }, A1B),
+  s6: L({ amb: ['#26345e', 0.075], key: ['#c8d8ff', 0.03], rim: ['#ff8a4a', 0.05], src: { shopTVs: 0.85, coldFill: 0.12, fireSky: 0.06, frontC: 0.13, frontR: 0.05 }, fog: 0.26, prac: { '*': 0.9, sky: 0.45 } }, A1B),
+  s6fire: L({ amb: ['#6a3418', 0.1], key: ['#ffb07a', 0.035], rim: ['#ff6a24', 0.2], src: { shopTVs: 0.72, fireSky: 0.72, fireFront: 0.6, frontC: 0.214, frontR: 0.06 }, rig: { e4: [0.16, '#ff5a14'], e3: [0.1, '#ff7a2a', 'down'] }, fog: 0.4, prac: { '*': 0.95, sky: 1 } }, A1B),
   s6out: L({ amb: ['#2c1a14', 0.02], src: { shopTVs: 0.6 }, prac: { '*': 0, tv: 1, tvs: 1, shop: 1 } }, A1B),
-  s7: L({ amb: ['#403a4c', 0.085], key: ['#ffdcae', 0.035], rim: ['#6c80c8', 0.1], src: { bulb: 0.95, frontC: 0.13, frontL: 0.06, backR: 0.12, sunWall: 0.1 }, rig: { foh: [0.05, '#ffd6a0'] }, prac: { '*': 0, bulb: 1, bare: 1 } }, A1B),
+  s7: L({ amb: ['#403a4c', 0.085], key: ['#ffdcae', 0.035], rim: ['#6c80c8', 0.1], src: { bulb: 0.95, frontC: 0.166, frontL: 0.06, backR: 0.12, sunWall: 0.1 }, prac: { '*': 0, bulb: 1, bare: 1 } }, A1B),
   s7out: L({ amb: ['#2a2838', 0.03], src: { bulb: 0.7 }, prac: { '*': 0, bulb: 0.8, bare: 0.8 } }, A1B),
-  s8: L({ amb: ['#c9b48c', 0.17], key: ['#fff0d0', 0.05], rim: ['#fff0cc', 0.14], src: { blind: 1.35, heat: 0.4, frontC: 0.18, frontL: 0.08 }, rig: { e3: [0.12, '#fff0d0', 'down'], foh: [0.08, '#ffecc8'] }, fog: 0.22, prac: { '*': 0.8 } }, A1B),
-  s8gold: L({ amb: ['#a8783c', 0.14], key: ['#ffd898', 0.045], rim: ['#ffc060', 0.16], src: { blind: 1.15, heat: 0.24, frontC: 0.14, frontL: 0.06 }, tint: { blind: '#ffc462' }, rig: { e3: [0.12, '#ffb848', 'down'], foh: [0.06, '#ffd290'] }, fog: 0.26, prac: { '*': 0.8 } }, A1B),
-  s9: L({ amb: ['#1c3468', 0.1], key: ['#c4d6ff', 0.035], rim: ['#4f86e0', 0.14], src: { pierLamp: 1.7, water: 0.6, frontC: 0.19, backL: 0.16, backR: 0.16 }, rig: { e4: [0.12, '#1c46b8'] }, fog: 0.28, prac: { '*': 0.8, harbour: 0.6, pier: 1 } }, A1B),
-  s9grey: L({ amb: ['#5d6c80', 0.14], key: ['#d0dae6', 0.03], rim: ['#a8bccc', 0.12], src: { pierLamp: 0.85, water: 0.3, dawn: 0.42, frontC: 0.1 }, rig: { e4: [0.12, '#7088a4'] }, fog: 0.24, prac: { '*': 0.7, harbour: 0.8, pier: 1 } }, A1B),
-  s9dawn: L({ amb: ['#7f8b98', 0.18], key: ['#dce4ea', 0.03], rim: ['#c0ccd6', 0.12], src: { water: 0.2, dawn: 0.72, frontC: 0.11 }, rig: { e4: [0.14, '#8ea0b2'] }, fog: 0.22, prac: { '*': 0.4, harbour: 1, pier: 0 } }, A1B),
+  s8: L({ amb: ['#c9b48c', 0.17], key: ['#fff0d0', 0.05], rim: ['#fff0cc', 0.14], src: { blind: 1.35, heat: 0.4, frontC: 0.226, frontL: 0.08 }, rig: { e3: [0.12, '#fff0d0', 'down'] }, fog: 0.22, prac: { '*': 0.8 } }, A1B),
+  s8gold: L({ amb: ['#a8783c', 0.14], key: ['#ffd898', 0.045], rim: ['#ffc060', 0.16], src: { blind: 1.15, heat: 0.24, frontC: 0.178, frontL: 0.06 }, tint: { blind: '#ffc462' }, rig: { e3: [0.12, '#ffb848', 'down'] }, fog: 0.26, prac: { '*': 0.8 } }, A1B),
+  s9: L({ amb: ['#1c3468', 0.1], key: ['#c4d6ff', 0.035], rim: ['#4f86e0', 0.14], src: { pierLamp: 1.7, water: 0.6, frontC: 0.238, backL: 0.16, backR: 0.16 }, rig: { e4: [0.12, '#1c46b8'] }, fog: 0.28, prac: { '*': 0.8, harbour: 0.6, pier: 1 } }, A1B),
+  s9grey: L({ amb: ['#5d6c80', 0.14], key: ['#d0dae6', 0.03], rim: ['#a8bccc', 0.12], src: { pierLamp: 0.85, water: 0.3, dawn: 0.42, frontC: 0.13 }, rig: { e4: [0.12, '#7088a4'] }, fog: 0.24, prac: { '*': 0.7, harbour: 0.8, pier: 1 } }, A1B),
+  s9dawn: L({ amb: ['#7f8b98', 0.18], key: ['#dce4ea', 0.03], rim: ['#c0ccd6', 0.12], src: { water: 0.2, dawn: 0.72, frontC: 0.142 }, rig: { e4: [0.14, '#8ea0b2'] }, fog: 0.22, prac: { '*': 0.4, harbour: 1, pier: 0 } }, A1B),
   // ACT TWO: the room, the loft, the box — three areas, each lit alone
   room0: L({ src: {}, prac: {} }, A2B),
   roomLamp: L({ src: { lamp: 0.75, lampPool: 0.55, roomFace: 0.1 }, prac: { lamp: 1, answering: 0.15 } }, A2B),
@@ -312,13 +314,13 @@ export function lightAt(D, P) {
   if (!cur) cur = blend(prev, prev, 1);
   return finish(cur, seg, t, D, P);
 }
-const FRAMECOL = ['#ffc48a', '#8fa8ff', '#ffb870', '#ff9a74', '#e6ecd4', '#ff9a5a', '#d8c0a0', '#ffe2ae', '#8fb4ea'];
+const FRAMECOL = ['#ffe0be', '#a8bcff', '#ffd8a8', '#ffb898', '#eef2e0', '#ffb888', '#e4d4be', '#ffeccc', '#a8c8f0'];
 // each scene's live terms, every one a smooth function of its time
 const mul = (o, k, f) => { if (o.src[k]) o.src[k] = o.src[k].map(v => v * f); }, tintTV = (o, k, f, t, seed) => { if (!o.src[k]) return; const m = Math.max(...o.src[k]), c = tvCol(t, seed), n = Math.max(...c); o.src[k] = c.map(v => v / n * m * f); };
 function finish(o, seg, t, D, P) {
   o.extra = []; o.pm = {}; o.fire = 0; o.dawn = 0;            // (the April sky from evening to fire, the harbour from night to dawn)
   // THE FRAME's own light, on nothing but the portal: low, from above each side and along the header, in the scene's colour
-  { const A = seg && seg.act === 2 ? null : apertureAt(D, P); if (A) { const k = 0.62 * o.frame, c = rgb(FRAMECOL[seg ? (seg.item || seg.from || { i: 0 }).i : 0] || '#ffc48a').map(v => v * k), e = (pos, aim, cone, r, m) => { if (k > 0.01) o.extra.push({ pos, aim, cone, r, c: c.map(v => v * m), fall: 0.02, in: 'portal', id: 'portal' }); }; if (A.l < 8.3) { e([A.l + 0.7, 6.9, -1.5], [A.l + 0.35, 1.6, 0.5], 34, 9, 1); e([A.r - 0.7, 6.9, -1.5], [A.r - 0.35, 1.6, 0.5], 34, 9, 1); e([0, A.h + 2.6, -1.9], [0, A.h + 0.2, 0.55], 68, 7.5, 0.8); } } }
+  { const A = seg && seg.act === 2 ? null : apertureAt(D, P); if (A) { const k = 0.34 * o.frame, c = rgb(FRAMECOL[seg ? (seg.item || seg.from || { i: 0 }).i : 0] || '#ffc48a').map(v => v * k), e = (pos, aim, cone, r, m) => { if (k > 0.01) o.extra.push({ pos, aim, cone, r, c: c.map(v => v * m), fall: 0.02, in: 'portal', id: 'portal' }); }; if (A.l < 8.3) { e([A.l + 0.7, 6.9, -1.5], [A.l + 0.35, 1.6, 0.5], 34, 9, 1); e([A.r - 0.7, 6.9, -1.5], [A.r - 0.35, 1.6, 0.5], 34, 9, 1); e([-3.2, A.h + 2.2, -1.6], [-2.6, A.h - 0.2, 0.55], 60, 7, 0.55); e([3.2, A.h + 2.2, -1.6], [2.6, A.h - 0.2, 0.55], 60, 7, 0.55); } } }
   if (!seg) return o;
   const id = seg.item ? seg.item.id : seg.k === 'close' ? seg.from.id : '', X = (pos, aim, cone, r, col, k, fall = 0.004, inn) => { if (k > 0.004) o.extra.push({ pos, aim, cone, r, c: rgb(col).map(v => v * k), fall, in: inn }); };
   if (seg.act === 2 && seg.k === 'item') {

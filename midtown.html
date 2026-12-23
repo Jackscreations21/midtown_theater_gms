@@ -46534,6 +46534,7 @@ function wwSolid() {
    12.4 m with its wall and its lighting truss over it, through the depth where the house hangs movers, pars, a border, legs, an electric
    and a shell ceiling: linesets 5, 9, 11, 13, 14, 16, 19. They fly to their high trims before it moves and come back when it stands, pinned,
    and its own lines are out. s: seconds into the intermission; null: at the house's trims. A line somebody has in his hands is his. */
+WW.flies = VWS_FLY.U.uFly.value;                                   // (each lineset's travel now: the clearance probe reads it)
 const WW_OUT = { lines: [5, 9, 11, 13, 14, 16, 19], up: [152, 184], down: [380, 416] };
 function wwHouseLines(s) {
   const R = WS.rails.vw; if (!R || (s === null && !WW.outK)) return; const e = u => loSm(THREE.MathUtils.clamp(u, 0, 1)), k = s === null ? 0 : e((s - WW_OUT.up[0]) / (WW_OUT.up[1] - WW_OUT.up[0])) * (1 - e((s - WW_OUT.down[0]) / (WW_OUT.down[1] - WW_OUT.down[0]))); if (k === (WW.outK || 0)) return; WW.outK = k;
