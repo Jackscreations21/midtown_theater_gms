@@ -1,9 +1,9 @@
 {
  "version": 1,
- "title": "The escape rooms: the building",
+ "title": "The escape rooms: their floor (since 2026-12-23 the 2nd floor of The Trapdoor: assets/trapdoor/venue.json, y 4.8 over the ground)",
  "names": {"recommended":"THE TRAPDOOR","others":["TEN DOORS","THE LONG HALL"]},
  "frame": {
-  "note": "Metres, the building's own frame: x east, y up from the ground floor, z AWAY from the street (toward the back lane), axes parallel to the game's. World = local + worldOrigin. West and east are the city map's; the rooms' two rows are called the lane side and the street side. Broadway's building line crosses it on the slant, so the front wall is the one wall that is not square.",
+  "note": "Metres, the building's own frame: x east, y up from THIS floor (4.8 over the ground floor: worldOrigin is the ground floor's), z AWAY from the street (toward the back lane), axes parallel to the game's. World = local + worldOrigin. West and east are the city map's; the rooms' two rows are called the lane side and the street side. Broadway's building line crosses it on the slant, so the front wall is the one wall that is not square.",
   "worldOrigin": [-62.9,0.86,-22.3]
  },
  "building": {
@@ -43,35 +43,17 @@
   {"id":"toilet-1","name":"Toilets","rect":[41.2,44.1,19.2,22.6],"ceiling":2.7,"floor":"tile"},
   {"id":"toilet-2","name":"Toilets","rect":[44.3,47.2,19.2,22.6],"ceiling":2.7,"floor":"tile"},
   {"id":"toilet-3","name":"Accessible toilet","rect":[47.4,50.2,19.2,22.6],"ceiling":2.7,"floor":"tile"},
-  {"id":"party-room","name":"Party room","poly":[[24.2,7.95],[34,5.09],[34,11.2],[24.2,11.2]],"ceiling":3.6,"floor":"boards"},
-  {"id":"staff-room","name":"Staff room","rect":[24.2,34,11.4,16.4],"ceiling":3,"floor":"vinyl"},
   {"id":"workshop","name":"Workshop","poly":[[10.2,12.02],[24,8.01],[24,16.4],[10.2,16.4]],"ceiling":4.4,"floor":"ply over concrete"},
-  {"id":"plant","name":"Plant and main dimmers","poly":[[2.4,14.3],[10,12.08],[10,16.4],[2.4,16.4]],"ceiling":4.4,"floor":"concrete"},
-  {"id":"west-exit","name":"West fire exit","poly":[[0.4,14.88],[2.2,14.35],[2.2,16.4],[0.4,16.4]],"ceiling":3,"floor":"concrete"}
+  {"id":"staff-room","name":"Staff room","poly":[[2.4,14.3],[10,12.08],[10,16.4],[2.4,16.4]],"ceiling":3,"floor":"vinyl"},
+  {"id":"west-exit","name":"Cleaners' cupboard","poly":[[0.4,14.88],[2.2,14.35],[2.2,16.4],[0.4,16.4]],"ceiling":3,"floor":"concrete"}
  ],
  "doors": [
-  {
-   "id": "street-1",
-   "between": ["outside","lobby"],
-   "axis": "x",
-   "at": [41,2.85],
-   "width": 2,
-   "height": 2.4,
-   "swing": "pair, glazed, out to the street",
-   "fireExit": true,
-   "public": true
-  },
-  {
-   "id": "street-2",
-   "between": ["outside","lobby"],
-   "axis": "x",
-   "at": [46,1.39],
-   "width": 2,
-   "height": 2.4,
-   "swing": "pair, glazed, out to the street",
-   "fireExit": true,
-   "public": true
-  },
+  {"id":"lift-a","between":["outside","lobby"],"axis":"z","at":[34.1,7],"width":1.1,"height":2.1,"swing":"sliding, the public lift","public":true,"venue":true},
+  {"id":"lift-b","between":["outside","lobby"],"axis":"z","at":[34.1,9.4],"width":1.1,"height":2.1,"swing":"sliding, the public lift","public":true,"venue":true},
+  {"id":"stair-public","between":["outside","lobby"],"axis":"z","at":[34.1,14.15],"width":4.5,"height":2.6,"swing":"open: the wide public stair","fireExit":true,"public":true,"venue":true},
+  {"id":"toilets-core","between":["outside","lobby"],"axis":"z","at":[34.1,11.15],"width":1.1,"height":2.4,"swing":"open: the core's own toilets, as on every floor","public":true,"venue":true},
+  {"id":"stair-staff","between":["outside","store"],"axis":"x","at":[42.4,39.2],"width":1,"height":2.1,"swing":"out to the staff stair","fireExit":true,"venue":true},
+  {"id":"lift-staff","between":["outside","store"],"axis":"x","at":[45.5,39.2],"width":3,"height":2.8,"swing":"the freight lift, down to the truck dock and to every staff area","venue":true},
   {"id":"room-1-entry","between":["hallway","room-1"],"axis":"x","at":[28.9,29.3],"width":1,"height":2.1,"swing":"out into the hallway","public":true,"status":true},
   {"id":"room-1-exit","between":["hallway","room-1"],"axis":"x","at":[33.1,29.3],"width":1,"height":2.1,"swing":"out into the hallway","public":true},
   {"id":"room-1-hatch","between":["lane-corridor","room-1"],"axis":"x","at":[31,36.5],"width":2.4,"height":2.5,"swing":"pair, out into the corridor"},
@@ -114,7 +96,6 @@
    "escapeRoute": true
   },
   {"id":"west-street","between":["west-link","west-exit"],"axis":"x","at":[1.3,16.5],"width":1.2,"height":2.1,"swing":"out","escapeRoute":true},
-  {"id":"west-exit","between":["outside","west-exit"],"axis":"x","at":[1.3,14.41],"width":1.2,"height":2.1,"swing":"out to Broadway","fireExit":true},
   {
    "id": "lane-west",
    "between": ["outside","west-link"],
@@ -122,22 +103,18 @@
    "at": [1.7,39.2],
    "width": 1.2,
    "height": 2.1,
-   "swing": "out to the back lane, four steps down",
+   "swing": "out to the iron fire escape down to the back lane; alarmed",
    "fireExit": true
   },
-  {"id":"truck","between":["outside","store"],"axis":"x","at":[45.5,39.2],"width":3,"height":3,"swing":"roll-up, dock 0.70 m over the lane"},
-  {"id":"store-staff","between":["outside","store"],"axis":"x","at":[48.9,39.2],"width":1,"height":2.1,"swing":"out to the dock steps","fireExit":true},
   {"id":"camera-room","between":["lobby","camera-room"],"axis":"z","at":[41.1,24.1],"width":1,"height":2.1,"swing":"in"},
   {"id":"toilet-1","between":["lobby","toilet-1"],"axis":"x","at":[42.6,19.1],"width":0.9,"height":2.1,"swing":"in"},
   {"id":"toilet-2","between":["lobby","toilet-2"],"axis":"x","at":[45.7,19.1],"width":0.9,"height":2.1,"swing":"in"},
   {"id":"toilet-3","between":["lobby","toilet-3"],"axis":"x","at":[48.8,19.1],"width":1,"height":2.1,"swing":"out"},
-  {"id":"party","between":["lobby","party-room"],"axis":"z","at":[34.1,8.6],"width":1.6,"height":2.1,"swing":"pair, in"},
-  {"id":"staff","between":["lobby","staff-room"],"axis":"z","at":[34.1,13.4],"width":0.9,"height":2.1,"swing":"in"},
   {"id":"street-corridor-staff","between":["lobby","street-corridor"],"axis":"z","at":[34.1,17.8],"width":1.2,"height":2.1,"swing":"in; staff only"},
-  {"id":"staff-corridor","between":["staff-room","street-corridor"],"axis":"x","at":[31,16.5],"width":0.9,"height":2.1,"swing":"in"},
   {"id":"workshop","between":["workshop","street-corridor"],"axis":"x","at":[17.2,16.5],"width":2.4,"height":2.5,"swing":"pair, into the workshop"},
-  {"id":"plant","between":["plant","street-corridor"],"axis":"x","at":[6,16.5],"width":1.2,"height":2.1,"swing":"in"}
+  {"id":"staff","between":["staff-room","street-corridor"],"axis":"x","at":[6,16.5],"width":1,"height":2.1,"swing":"in"}
  ],
+ "voids": [[24,34.2,4.6,16.6]],
  "openings": [
   {"between":["hallway","lobby"],"at":[34.2,27.8],"width":2.8,"note":"the hall mouth: a pair of glazed fire doors stands open on magnets"},
   {"between":["west-link","lane-corridor"],"at":[3,37.8],"width":2.4},
@@ -224,8 +201,8 @@
  "furniture": [
   {"id":"front desk","space":"lobby","rect":[36.8,41.2,12.2,13.2],"height":1.1,"note":"two places, faces the street doors; booking screen, wristbands, lost property"},
   {"id":"back counter","space":"lobby","rect":[36.8,41.2,14.4,14.9],"height":2.2,"note":"key hooks for the ten rooms, the day's board"},
-  {"id":"lockers A","space":"lobby","rect":[34.2,34.75,9.8,12.8],"height":1.9,"note":"thirty lockers for bags and phones"},
-  {"id":"lockers B","space":"lobby","rect":[34.2,34.75,14.1,17],"height":1.9,"note":"thirty more"},
+  {"id":"lockers A","space":"lobby","rect":[38.7,41.7,3.88,4.4],"height":1.9,"note":"thirty lockers for bags and phones, along the slanting street wall"},
+  {"id":"lockers B","space":"lobby","rect":[42,45,2.92,3.5],"height":1.9,"note":"thirty more"},
   {"id":"bench 1","space":"lobby","rect":[43.2,45.4,6,6.6],"height":0.85},
   {"id":"bench 2","space":"lobby","rect":[43.2,45.4,8,8.6],"height":0.85},
   {"id":"bench 3","space":"lobby","rect":[43.2,45.4,10,10.6],"height":0.85},
@@ -248,10 +225,9 @@
   {"id":"bench and saw","space":"workshop","rect":[12,15,14.4,15.4],"height":0.95},
   {"id":"paint frame","space":"workshop","rect":[19.4,23.8,15.8,16.3],"height":3.6},
   {"id":"lay-out table","space":"workshop","rect":[18,21.6,11.4,13],"height":0.9},
-  {"id":"long table","space":"party-room","rect":[26,31,8.8,9.9],"height":0.75},
-  {"id":"kitchen","space":"staff-room","rect":[24.2,27.4,11.4,12],"height":0.9},
-  {"id":"staff table","space":"staff-room","rect":[28.6,30.6,13,14],"height":0.75},
-  {"id":"main rack","space":"plant","rect":[3,8,14.6,15.2],"height":2.1}
+  {"id":"kitchen","space":"staff-room","rect":[7,9.9,13.1,13.7],"height":0.9},
+  {"id":"staff table","space":"staff-room","rect":[3.3,4.7,14.5,15.5],"height":0.75},
+  {"id":"main rack","space":"workshop","rect":[10.25,10.85,12.4,16.3],"height":2.1,"note":"the dimmers"}
  ],
  "store": {
   "cellsPerBay": 9,
@@ -290,7 +266,7 @@
   {"id":"store","space":"store","at":[49.9,4,38.7],"lookAt":[38,1,33],"fovDeg":90},
   {"id":"lane-corridor","space":"lane-corridor","at":[33.8,3,37.8],"lookAt":[3,1,37.8],"fovDeg":60},
   {"id":"street-corridor","space":"street-corridor","at":[33.8,3,17.8],"lookAt":[3,1,17.8],"fovDeg":60},
-  {"id":"lane","space":"outside","at":[44,4.6,39.6],"lookAt":[47,0,44],"fovDeg":90}
+  {"id":"lifts","space":"lobby","at":[37.8,3.8,5],"lookAt":[34.4,1,11],"fovDeg":90}
  ],
  "monitors": [
   {"id":"mon-1","room":1,"at":[47.1,2.42,29.15],"size":[1.1,0.62]},

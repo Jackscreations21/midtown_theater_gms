@@ -4,7 +4,9 @@ Jack (2026-12-23): "i want you to build a complex next to the midtown theaters t
 come and do them or i can do them myself … make it so each uses the same room layout and make it so there is an animation for them being solved,
 put in, taken out and reset … 1 long hallway with 5 rooms on each side … a lobby and a room with cameras to watch each room."
 
-Status: **a design. Nothing is built.** The figures come from the two data files, which `node tools/escape-rooms-check.mjs` checks. Where a figure
+**Built, and moved.** This is the design as it was approved. Since 2026-12-23 the escape rooms are the 2nd floor of The Trapdoor (`docs/trapdoor/README.md`): where this page speaks of the street front, the lobby's street doors, the truck dock, the party room or opening hours, that page is right.
+
+Status when written: **a design. Nothing is built.** The figures come from the two data files, which `node tools/escape-rooms-check.mjs` checks. Where a figure
 is an estimate it says so.
 
 ---
