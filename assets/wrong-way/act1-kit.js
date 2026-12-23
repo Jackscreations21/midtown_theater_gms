@@ -79,7 +79,8 @@ export function makeKit(THREE, opts) {
   material('metal', { normalMap: worn, normalScale: new THREE.Vector2(.35, .35), roughness: .36, metalness: .88, envMapIntensity: 1 }, .5);
   material('fabric', { normalMap: weave, normalScale: new THREE.Vector2(.7, .7), roughness: 1 }, .12);
   material('black', { roughness: 1 }, 1);
-  material('glass', { roughness: .06, metalness: 0, transparent: true, opacity: .22, depthWrite: false, envMapIntensity: 1.6, side: THREE.DoubleSide }, 1);
+  material('velour', { roughness: 1, side: THREE.DoubleSide, envMapIntensity: 0 }, 1);
+  material('glass', { roughness: .06, metalness: 0, transparent: true, opacity: .13, depthWrite: false, envMapIntensity: 1.1, side: THREE.DoubleSide }, 1);
   material('bottle', { roughness: .08, transparent: true, opacity: .82, envMapIntensity: 1.5 }, 1);
   // plaid: the couch, 1970s browns and oranges
   { const c = cnv(256, 256), g = c.getContext('2d'); g.fillStyle = '#7a5a36'; g.fillRect(0, 0, 256, 256);
@@ -115,9 +116,9 @@ export function makeKit(THREE, opts) {
   const G = {}, geo = (k, f) => G[k] || (G[k] = keep(f()));
   const own = g => (g.userData.own = true, g);
   function chamfer(w, h, d, r) {
-    const H = [w / 2, h / 2, d / 2], I = H.map(v => v - r), pos = [], nor = [], a = new V3(), b = new V3(), n = new V3();
+    const H = [w / 2, h / 2, d / 2], I = H.map(v => v - r), pos = [], nor = [], ix = [], seen = new Map(), a = new V3(), b = new V3(), n = new V3();
     const fp = (k, s) => { const p = [s[0] * I[0], s[1] * I[1], s[2] * I[2]], q = [0, 0, 0]; p[k] = s[k] * H[k]; q[k] = s[k]; return [p, q]; };
-    const tri = (...v) => { a.set(...v[1][0]).sub(b.set(...v[0][0])); n.set(...v[2][0]).sub(b); n.crossVectors(a, n); const t = v.reduce((s, x) => s + n.x * x[1][0] + n.y * x[1][1] + n.z * x[1][2], 0); (t >= 0 ? v : [v[0], v[2], v[1]]).forEach(x => { pos.push(...x[0]); nor.push(...x[1]); }); };
+    const tri = (...v) => { a.set(...v[1][0]).sub(b.set(...v[0][0])); n.set(...v[2][0]).sub(b); n.crossVectors(a, n); const t = v.reduce((s, x) => s + n.x * x[1][0] + n.y * x[1][1] + n.z * x[1][2], 0); (t >= 0 ? v : [v[0], v[2], v[1]]).forEach(x => { const k = x[0].map(q => q.toFixed(5)) + '|' + x[1]; let i = seen.get(k); if (i === undefined) { i = pos.length / 3; seen.set(k, i); pos.push(...x[0]); nor.push(...x[1]); } ix.push(i); }); };
     const S = [-1, 1];
     for (let k = 0; k < 3; k++) { const u = (k + 1) % 3, v = (k + 2) % 3; for (const s of S) {
       const at = (kk, x, y) => { const q = [0, 0, 0]; q[k] = s; q[u] = x; q[v] = y; return fp(kk, q); };
@@ -125,7 +126,7 @@ export function makeKit(THREE, opts) {
       for (const x of S) { tri(at(k, x, -1), at(k, x, 1), at(u, x, 1)); tri(at(k, x, -1), at(u, x, 1), at(u, x, -1)); }
     } }
     for (const x of S) for (const y of S) for (const z of S) tri(fp(0, [x, y, z]), fp(1, [x, y, z]), fp(2, [x, y, z]));
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(ix); return g;
   }
   const box = (w, h, d, r = .008) => geo('b' + [w, h, d, r], () => { r = Math.min(r, w / 2.2, h / 2.2, d / 2.2); return r < 5e-4 ? new THREE.BoxGeometry(w, h, d) : chamfer(w, h, d, r); });
   // an upholstered or moulded block: round edges, its faces swollen by `puff`, sagging in the middle by `sag`
@@ -180,10 +181,11 @@ export function makeKit(THREE, opts) {
       if (!MAT[mat]) throw new Error('wrong way: no material ' + mat);
       M5.multiplyMatrices(this.at, M4.compose(v.set(o.x || 0, o.y || 0, o.z || 0), QQ.setFromEuler(E.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ')), nn.set(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1, o.sz ?? o.s ?? 1)));
       N3.getNormalMatrix(M5); const flip = M5.determinant() < 0;
-      const L = this.parts[mat] || (this.parts[mat] = { p: [], n: [], u: [], c: [] }), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index, T = MAT[mat].userData.tile;
-      C.set(o.c ?? 0xffffff); const k = 1 + (rnd() - .5) * 2 * (o.v ?? .05), cr = C.r * k, cg = C.g * k, cb = C.b * k, du = o.uv0 ?? rnd() * 3, dv = o.uv0 ?? rnd() * 3, keepUV = g.userData.own, n = I ? I.count : P.count;
-      for (let j = 0; j < n; j++) {
-        const jj = flip ? j - j % 3 + [0, 2, 1][j % 3] : j, i = I ? I.getX(jj) : jj; v.fromBufferAttribute(P, i); nn.fromBufferAttribute(N, i);
+      const L = this.parts[mat] || (this.parts[mat] = { p: [], n: [], u: [], c: [], i: [] }), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index, T = MAT[mat].userData.tile;
+      C.set(o.c ?? 0xffffff); const k = 1 + (rnd() - .5) * 2 * (o.v ?? .05), cr = C.r * k, cg = C.g * k, cb = C.b * k, du = o.uv0 ?? rnd() * 3, dv = o.uv0 ?? rnd() * 3, keepUV = g.userData.own, n = I ? I.count : P.count, base = L.p.length / 3;
+      for (let j = 0; j < n; j++) { const jj = flip ? j - j % 3 + [0, 2, 1][j % 3] : j; L.i.push(base + (I ? I.getX(jj) : jj)); }
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i); nn.fromBufferAttribute(N, i);
         if (keepUV) L.u.push(U.getX(i), U.getY(i)); else {
           const ax = Math.abs(nn.x) * .999, ay = Math.abs(nn.y) * 1.001, az = Math.abs(nn.z), sx = o.sx ?? o.s ?? 1, sy = o.sy ?? o.s ?? 1, sz = o.sz ?? o.s ?? 1; let a, b;
           if (ax >= ay && ax >= az) { a = v.z * sz; b = v.y * sy; } else if (ay >= az) { a = v.x * sx; b = v.z * sz; } else { a = v.x * sx; b = v.y * sy; }
@@ -202,8 +204,8 @@ export function makeKit(THREE, opts) {
     mesh(name, g, m, o = {}) { const k = new THREE.Mesh(g, m); k.name = name; k.position.set(o.x || 0, o.y || 0, o.z || 0); k.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'); this.group.add(k); this.tris += (g.index ? g.index.count : g.attributes.position.count) / 3; return k; }
     finish() {
       for (const [mat, L] of Object.entries(this.parts)) {
-        const g = keep(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(L.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(L.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(L.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(L.c, 3));
-        const m = new THREE.Mesh(g, MAT[mat]); m.name = `${this.name} · ${mat}`; if (mat === 'shadow') m.renderOrder = 1; if (mat === 'glass') m.renderOrder = 3; m.castShadow = m.receiveShadow = !/shadow|glass/.test(mat); this.group.add(m); this.tris += L.p.length / 9;
+        const g = keep(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(L.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(L.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(L.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(L.c, 3)); g.setIndex(L.i);
+        const m = new THREE.Mesh(g, MAT[mat]); m.name = `${this.name} · ${mat}`; if (mat === 'shadow') m.renderOrder = 1; if (mat === 'glass') m.renderOrder = 3; m.castShadow = m.receiveShadow = !/shadow|glass/.test(mat); this.group.add(m); this.tris += L.i.length / 3;
       }
       this.parts = {}; this.subs.forEach(s => s.finish()); this.group.updateMatrixWorld(true); return this;
     }
@@ -217,7 +219,7 @@ export function makeKit(THREE, opts) {
       const P = new Float32Array(h.v * 3), N = new Float32Array(h.v * 3), U = new Float32Array(h.v * 2);
       for (let i = 0; i < h.v; i++) { for (let k = 0; k < 3; k++) { P[i * 3 + k] = p[i * 4 + k] / 32767 * H.scale; N[i * 3 + k] = n[i * 4 + k] / 127; } U[i * 2] = u[i * 2] / 32767 * h.us; U[i * 2 + 1] = 1 - u[i * 2 + 1] / 32767 * h.us; }
       const g = own(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1)); keep(g);
-      const mat = 'model ' + h.mat, f = o.tex?.[h.mat] || h.mat; if (!MAT[mat]) { if (o.skipTex?.includes(h.mat)) material(mat, { roughness: .1, color: 0x222a2a }); else { const arm = tex(M(f + (o.arm || '_arm'))); material(mat, { map: tex(M(f + '_diff'), true), normalMap: tex(M(f + '_nor_gl')), roughnessMap: arm, ...(o.arm ? { metalness: 0 } : { metalnessMap: arm, metalness: 1 }), roughness: 1, envMap: env, envMapIntensity: .5 }); } }
+      const mat = 'model ' + h.mat, plainMat = o.plain?.includes(h.mat), f = o.tex?.[h.mat] || h.mat; if (!MAT[mat]) { if (plainMat) material(mat, { map: tex(M(f + '_diff'), true), roughness: .8 }); else if (o.skipTex?.includes(h.mat)) material(mat, { roughness: .1, color: 0x222a2a }); else { const arm = tex(M(f + (o.arm || '_arm'))); material(mat, { map: tex(M(f + '_diff'), true), normalMap: tex(M(f + '_nor_gl')), roughnessMap: arm, ...(o.arm ? { metalness: 0 } : { metalnessMap: arm, metalness: 1 }), roughness: 1, envMap: env, envMapIntensity: .5 }); } }
       return { mat, geo: g };
     });
     return { groups, lo: H.lo, hi: H.hi, tris: H.tris };

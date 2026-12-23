@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Wrong Way: the Act One sets</title>
+<!-- A preview of assets/wrong-way/scenery-act1.js on a plain box of the Van Wezel's stage (its dimensions from act1-plan.js). It does not
+     load midtown.html. ?clean=1 hides the panel. The lights here are stand-ins to look at the sets by: the show's own light is the engine's. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font:13px/1.4 system-ui,sans-serif;color:#eee}canvas{display:block}
+#p{position:fixed;left:12px;bottom:12px;right:12px;background:#15161acc;padding:10px 12px;border-radius:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#p input[type=range]{flex:1;min-width:220px}button,select{background:#2b2d35;color:#eee;border:1px solid #444;border-radius:5px;padding:5px 9px;font:inherit}
+#o{position:fixed;left:12px;top:12px;max-width:900px;max-height:70vh;overflow:auto;background:#15161ae6;padding:10px;border-radius:8px;white-space:pre-wrap;display:none}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
+<body><div id="p"><select id="s" aria-label="Scene"></select><input id="t" type="range" min="0" step="0.1" aria-label="Time in the scene"><span id="l"></span><button id="play">Play</button><button id="fast">Play ×8</button><select id="c" aria-label="Camera"></select><button id="k">Check</button></div><div id="o"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { build } from './assets/wrong-way/scenery-act1.js';
+import { STAGE as S, SCENES } from './assets/wrong-way/act1-plan.js';
+const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const W = +q.get('w') || innerWidth, H = +q.get('h') || innerHeight; R.setSize(W, H); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.prepend(R.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, .1, 120), orb = new OrbitControls(cam, R.domElement); scene.background = new THREE.Color(0x020203);
+/* the stage house: deck, walls, the proscenium, the legs and borders */
+const bx = (x0, x1, y0, y1, z0, z1, c, r = .95) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), new THREE.MeshStandardMaterial({ color: c, roughness: r })); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m; };
+{ const h = S.house, o = S.opening; bx(h.x0, h.x1, -.3, -.002, -.4, h.z1, 0x151517); bx(h.x0 - .2, h.x0, 0, 25, .5, h.z1, 0x0c0c0e); bx(h.x1, h.x1 + .2, 0, 25, .5, h.z1, 0x0c0c0e); bx(h.x0, h.x1, 0, 25, h.z1, h.z1 + .2, 0x0c0c0e); for (const s of [-1, 1]) bx(s > 0 ? o.x1 : -14, s > 0 ? 14 : o.x0, -1.2, 14, .05, .5, 0x3a322a); bx(-14, 14, o.top, 14, .05, .5, 0x3a322a); bx(-14, 14, -1.2, -.02, -.5, -.35, 0x241e18);
+  for (const z of S.legs.z) for (const s of [-1, 1]) bx(s > 0 ? S.legs.x : -12.4, s > 0 ? 12.4 : -S.legs.x, 0, 12, z - .03, z + .03, 0x070708, 1); for (const z of [1.15, 3.91, 6.67, 9.43]) bx(-12.4, 12.4, S.borderY, 14, z - .03, z + .03, 0x070708, 1); for (const [a, b, c, d] of S.holes) bx(a + .3, b - .3, -.001, .003, c + 2.8, d - .3, 0x000000); }
+/* stand-in light */
+const hemi = new THREE.HemisphereLight(0xbfd0ff, 0x2a2018, .1); scene.add(hemi);
+const spot = (x, y, z, tx, ty, tz, ang, sh) => { const l = new THREE.SpotLight(0xffffff, 0, 0, ang, .7, 1.1); l.position.set(x, y, z); l.target.position.set(tx, ty, tz); if (sh) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -.0004; l.shadow.normalBias = .03; l.shadow.radius = 4; l.shadow.camera.near = 3; } scene.add(l, l.target); return l; };
+const L = { frontR: spot(8, 9.5, -9, 1, 1, 3.4, .42, 1), frontL: spot(-8, 9.5, -9, -1, 1, 3.4, .42), top: spot(1, 9.2, 2.4, 0, 0, 3.3, .72, 1), backR: spot(7, 9, 7.5, 0, .5, 3, .5), backL: spot(-7, 9, 7.5, 0, .5, 3, .5) }, P = {}; for (const n of ['a', 'b', 'c']) { P[n] = new THREE.PointLight(0xffffff, 0, 0, 1.7); scene.add(P[n]); }
+const set = (l, c, v) => { l.color.set(c); l.intensity = v; }, pt = (n, c, v, x, y, z) => { P[n].position.set(x, y, z); set(P[n], c, v); };
+const A = window.ACT1 = await build({ THREE, textureLoader: new THREE.TextureLoader(), renderer: R }); scene.add(A.group);
+const pr = (n, v) => A.practicals[n].setLevel(v);
+function light(n, t, x) {
+  for (const k in A.practicals) if (!/April|harbour|exit sign|clock/.test(k)) pr(k, 0); for (const k in L) set(L[k], 0xffffff, 0); for (const k in P) P[k].intensity = 0; hemi.intensity = .1; hemi.color.set(0xbfd0ff);
+  A.practicals.harbour.setDawn(0); A.practicals.harbour.setLevel(x > 0 ? .5 : .9);
+  if (x > 0 && SCENES[n - 1].change) { A.practicals['April sky'].setLevel(.16); hemi.intensity = 1.1; hemi.color.set(0x6f8cff); set(L.frontR, 0x7f9aff, 60); set(L.frontL, 0x7f9aff, 60); set(L.top, 0x6f8cff, 40); set(L.backR, 0x5a7cff, 60); set(L.backL, 0x5a7cff, 60); return; }
+  if (n === 1) { const late = t > 264; pr('house tv', 1); pr('porch light', 1); pr('kitchen light', late ? 0 : 1); set(L.top, 0xfff2d8, late ? 0 : 62); set(L.frontR, 0xffe6c4, late ? 1.6 : 24); set(L.frontL, 0xbfd0ff, late ? 3 : 13); pt('a', 0x8fb8ff, 2.6, -2.6, 1.15, 3.7); pt('b', 0xffb45a, 2.2, -3.3, 2.3, 1.5); set(L.backL, 0x7f9cff, 14); if (!late) pt('c', 0xf4ffe8, 4, 1, 2.5, 2.3); }
+  if (n === 2) { pr('streetlamp', 1); set(L.top, 0xff9c48, 0); pt('a', 0xffa04a, 34, -.95, 5.4, 2.3); set(L.frontR, 0xffb070, 11); set(L.frontL, 0x7f9cff, 7); set(L.backL, 0x6a86ff, 22); }
+  if (n === 3) { pr('christmas lights', 1); pr('candle', 1); set(L.frontR, 0xffc890, 26); set(L.frontL, 0xffd9b0, 18); set(L.backR, 0xffa040, 60); set(L.top, 0xffd8a8, 40); pt('a', 0xffa040, 1.2, -1.2, 1.5, 3.2); }
+  if (n === 4) { pr('neon', 1); pr('neon flicker letter', 1); pr('jukebox', 1); pr('bar lamps', 1); pr('bar string lights', 1); pt('a', 0xff4a4a, 5, 1.6, 3, 3); pt('b', 0xff9a4a, 6, 1.7, 2.3, 3.7); pt('c', 0xff7a30, 2, -2, 1.3, 3.2); set(L.frontR, 0xffb27a, 14); set(L.frontL, 0xff9a70, 11); set(L.backL, 0xdfe8ff, 24); set(L.top, 0xff9a60, 26); }
+  if (n === 5) { hemi.intensity = .5; hemi.color.set(0xeaf6e8); set(L.frontR, 0xf0ffee, 26); set(L.frontL, 0xf0ffee, 26); set(L.top, 0xf2fff0, 55); }
+  if (n === 6) { const f = Math.min(1, t / 150); for (const k of ['shop TVs', 'shop TV that dies', 'shop small TV']) pr(k, 1); if (t > 243.6) pr('shop TV that dies', 0); pr('lamppost', 1); A.practicals['April sky'].setLevel(.55 + .3 * f); A.practicals['April sky'].setFire(f); pt('a', 0x9fc0ff, 9, -1.9, 1.4, 1.5); pt('b', 0xffc070, 7, 2.5, 3.6, 2.6); set(L.backR, 0xff8a30, 14 + 50 * f); set(L.backL, 0xff7a28, 10 + 40 * f); set(L.frontR, 0xffc090, 7); set(L.frontL, 0x9fb8ff, 10); }
+  if (n === 7) { pr('bare bulb', 1); pt('a', 0xffc880, 11, -.1, 2.35, 3.2); set(L.frontR, 0xffd0a0, 10); set(L.frontL, 0x9fb4ff, 7); set(L.top, 0xffd0a0, 12); }
+  if (n === 8) { pr('apartment window', 1); set(L.top, 0xfff0d0, 40); set(L.frontR, 0xfff0dc, 24); set(L.frontL, 0xfff4e4, 20); set(L.backL, 0xffe2a8, 70); pt('a', 0xfff0c8, 5, -.7, 1.7, 4.2); }
+  if (n === 9) { const d = Math.max(0, Math.min(1, (t - 325) / 55)); pr('pier lamp', t > 379 ? 0 : 1); A.practicals.harbour.setDawn(d); A.practicals.harbour.setLevel(.9); pt('a', 0xcfe4ff, t > 379 ? 0 : 20, -1.6, 3.5, 3.7); hemi.intensity = .12 + .4 * d; set(L.frontR, 0x9fb8e8, 8 + 10 * d); set(L.frontL, 0x8fa8e0, 8 + 10 * d); set(L.backR, 0x7f9ce8, 18); }
+}
+const CAMS = { house: [[0, 1.5, -13.5], [0, 2.3, 4], 40], close: [[0, 1.75, -5.2], [0, 1.6, 4], 58], wings: [[8.3, 1.75, 1.0], [-1.4, 1.25, 3.4], 55], wingsL: [[-8.3, 1.75, 1.0], [1.4, 1.25, 3.4], 55], circle: [[0, 7, -20], [0, 1.5, 4], 34], above: [[0, 21, 4.5], [0, 0, 5], 70] };
+function look(n) { const c = Array.isArray(n) ? n : CAMS[n]; cam.fov = c[2]; cam.position.set(...c[0]); orb.target.set(...c[1]); cam.updateProjectionMatrix(); orb.update(); }
+let tt = 0, rate = 0; const total = s => s.seconds + s.change;
+function go(n, t) { $('s').value = n; $('t').max = total(SCENES[n - 1]); tt = t; $('t').value = t; A.setScene(SCENES[n - 1].id, t); draw(0); }
+function draw(dt) { const s = SCENES[$('s').value - 1]; light(s.n, tt, tt - s.seconds); A.update(dt, false); R.render(scene, cam); $('l').textContent = `${Math.floor(tt / 60)}:${String(Math.floor(tt % 60)).padStart(2, '0')}` + (tt > s.seconds ? ` · the change, ${(tt - s.seconds).toFixed(1)} of ${s.change} s` : ''); }
+for (const s of SCENES) $('s').add(new Option('Scene ' + s.n, s.n)); for (const c in CAMS) $('c').add(new Option(c, c)); $('s').onchange = () => go(+$('s').value, 20); $('t').oninput = () => go(+$('s').value, +$('t').value); $('c').onchange = () => { look($('c').value); draw(0); }; $('play').onclick = () => { rate = rate === 1 ? 0 : 1; }; $('fast').onclick = () => { rate = rate === 8 ? 0 : 8; };
+$('k').onclick = () => { const r = A.check(); $('o').style.display = 'block'; $('o').textContent = (r.pass ? 'PASS' : 'FAIL') + '\n' + r.rows.map(x => (x.ok ? '✓ ' : '✗ ') + x.name + (x.note ? ' — ' + x.note : '')).join('\n'); go(+$('s').value, tt); };
+if (q.get('clean')) $('p').style.display = 'none';
+look('house'); await A.warm(R, cam); go(+(q.get('scene') || 1), +(q.get('t') || 20)); let last = performance.now();
+orb.addEventListener('change', () => { if (!rate && !q.get('clean')) R.render(scene, cam); });
+if (!q.get('clean')) requestAnimationFrame(function f(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (rate) { tt = Math.min(tt + dt * rate, total(SCENES[$('s').value - 1])); if (tt >= total(SCENES[$('s').value - 1]) && +$('s').value < 9) go(+$('s').value + 1, 0); A.setScene(SCENES[$('s').value - 1].id, tt); $('t').value = tt; } draw(dt); requestAnimationFrame(f); });
+window.PREVIEW = { shot(n, t, c = 'house', px) { look(c); go(n, t); draw(.05); return R.domElement.toDataURL(px ? 'image/jpeg' : 'image/png', .9); }, info: () => R.info.render, R, scene, cam, go, look };
+window.READY = true;
+</script></body></html>
