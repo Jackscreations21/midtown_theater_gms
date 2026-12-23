@@ -61,7 +61,7 @@
    "zones": { "lanes": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
    "suggest": "Twelve lanes along z 17.2 to 38.8, bowled WESTWARD: pits and pinsetters x 0.4 to 2.4, pins about x 3.4, foul line about x 21.8, approach to x 26.4, the settees x 26.6 to 31, the concourse x 31 to 34; the shoe desk, the balls and a snack bar in the east part; the front-west strip for the pinsetter mechanics' way in.",
    "entry": [38.6, 13.6], "exit": [38.6, 15.4], "face": [0, 1], "doors": [],
-   "book": { "unit": "lane", "units": 12, "minParty": 1, "maxParty": 6, "slotMinutes": 60, "everyMinutes": 30, "staggerUnits": 2, "arriveBefore": 8, "leaveAfter": 5, "walkIn": true }
+   "book": { "unit": "lane", "units": 12, "minParty": 1, "maxParty": 6, "slotMinutes": 60, "everyMinutes": 30, "staggerUnits": 2, "arriveBefore": 8, "leaveAfter": 5, "walkIn": true, "note": "all twelve lanes can be booked and walked on to. staggerUnits 2: lanes 1, 3, 5 … start on the hour, 2, 4, 6 … on the half hour, so six come free at every start" }
   },
   "arcade": {
    "ready": true,
@@ -82,14 +82,19 @@
    "book": { "unit": "match", "units": 1, "minParty": 1, "maxParty": 16, "minPlayers": 4, "slotMinutes": 30, "everyMinutes": 30, "playMinutes": 15, "arriveBefore": 4, "leaveAfter": 5, "walkIn": true, "note": "one match at a time, two teams of up to eight, made up of several parties: briefing and vests, fifteen minutes of play from a minute after the start, vests off" }
   },
   "minigolf": {
-   "ready": false,
+   "ready": true,
    "name": "Glow mini golf", "sign": "THE GLOW EIGHTEEN", "what": "Glow mini golf, eighteen holes", "floor": "b1", "clear": 4.6,
    "outline": [[24.4, 19.2], [50.2, 19.2], [50.2, 29.2], [34.2, 29.2], [34.2, 37.0], [24.4, 37.0]],
    "zones": { "east": [34.4, 50.2, 19.2, 29.2], "west": [24.4, 34.2, 19.2, 37.0] },
    "suggest": "Eighteen holes; the putter counter by the door; out at the first tee east, round to the west part and home.",
    "entry": [40.0, 20.2], "exit": [40.0, 20.2], "face": [0, 1],
    "doors": [ { "id": "b1-minigolf", "at": [40.0, 19.1], "axis": "x", "width": 2.4, "height": 2.2, "to": "concourse" }, { "id": "b1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "staff" } ],
-   "book": { "unit": "tee time", "units": 1, "minParty": 1, "maxParty": 4, "slotMinutes": 10, "everyMinutes": 10, "roundMinutes": 42, "arriveBefore": 4, "leaveAfter": 3, "walkIn": true }
+   "book": { "unit": "tee time", "units": 1, "minParty": 1, "maxParty": 4, "slotMinutes": 8, "everyMinutes": 8, "roundMinutes": 42, "arriveBefore": 4, "leaveAfter": 3, "walkIn": true }
+  },
+  "party": {
+   "note": "own: the building runs it itself, there is no module. Two rooms on the 1st floor (rooms.f1 party-1, party-2)",
+   "ready": true, "own": true, "name": "Party rooms", "sign": "PARTY ROOMS", "what": "Two party rooms, ninety minutes", "floor": "f1",
+   "book": { "unit": "room", "units": 2, "minParty": 4, "maxParty": 10, "slotMinutes": 90, "everyMinutes": 120, "arriveBefore": 5, "leaveAfter": 5, "walkIn": false }
   },
   "escape": { "ready": true, "name": "Escape rooms", "sign": "TEN DOORS", "what": "Escape rooms, ten doors", "floor": "f2", "book": { "unit": "room", "units": 10, "note": "assets/escape-rooms/schedule.json" } }
  },

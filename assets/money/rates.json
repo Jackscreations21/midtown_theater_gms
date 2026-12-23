@@ -132,14 +132,14 @@
  },
  "trapdoor": {
   "name": "The Trapdoor",
-  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": null },
+  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23" },
   "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
   "sales": {
    "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },
    "bowling": { "weekday": 50, "evening": 65, "weekend": 80, "eveningFrom": "17:00", "shoes": 6, "note": "a lane for an hour (up to six people): weekday, weekday evening, weekend or holiday; then shoe hire a head. Manhattan lanes ask about $50 an hour, or $9 to $12 a head a game" },
    "arcade": { "each": 26, "note": "what one visitor puts on a play card; a whole afternoon out at a place like this is about $35" },
    "lasertag": { "each": 14, "note": "a match; $10 to $15 is usual" },
-   "minigolf": { "each": 16, "note": "a round of nine glowing holes; New York asks $12 to $22 for eighteen" },
+   "minigolf": { "each": 16, "note": "a round of eighteen glowing holes; New York asks $12 to $22" },
    "cafe": { "each": 15, "note": "food and drink a head at the cafe" },
    "party": { "room": 350, "each": 32, "note": "a party room for the afternoon, then food and a host a head" },
    "shop": { "each": 9, "note": "what somebody who stops at the shop spends, on average" }

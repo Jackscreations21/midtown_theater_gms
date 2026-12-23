@@ -3774,7 +3774,6 @@ include the place a failure would show — the corridor behind the house, not on
 - **Test harness: without a click there is no sound context** and anything that waits for one looks broken: `Input.dispatchMouseEvent`.
 - **An inserted `//` comment in the middle of a one-line function comments out the rest of it**: `node --check` every module after an edit.
 
-<<<<<<< HEAD
 ## From The Trapdoor (2026-12-23, `trapdoor-build`; Jack: "make the escape rooms on the second floor. i want the first floor to be a full lobby")
 
 - **A test browser keeps old modules.** `python -m http.server` sends no cache header, so Chrome guesses, and an edited `complex.js` ran as it was for an hour ("the fix did nothing"). Serve with `Cache-Control: no-store`, and delete the test profile once after changing over.
@@ -3788,7 +3787,7 @@ include the place a failure would show — the corridor behind the house, not on
   the standalone page was right. Mark a root as its own (`userData.trapdoor`) when it is made, not when it is ready. Look at every floor in `midtown.html` itself.
 - **A body simplified in islands gapes.** people.glb's middle and far bodies had 832 open edges in 2,200 triangles (each texture island cut on its own, so the borders no longer met): waists and shoulders open close to, reported as "torn" or "speckled". Count the edges with one triangle before
   blaming a shader. They are now cut from the full, closed body by half-edge collapses that keep its vertices (`tools/city-people-lods.js` → `assets/city/people/people-lods.json`, a list of indices a level): 0 open edges, and the same figure at every distance.
-=======
+
 ## From the money (2026-12-23, `money-system`; Jack: "add the money system back")
 
 - **`MIDTOWN.houses` and `opDark` answer for this tab, not for the calendar**: a preview, `?openings=0`, a struck stage or Wrong Way on the stage all
@@ -3796,4 +3795,3 @@ include the place a failure would show — the corridor behind the house, not on
 - **A hall's seats are not the seats it can sell**: Carol Morsani has 3,203 and people can reach 2,551 (house 1: 340 and 325). `fill` is a share of all of them, cut off at the reached ones.
 - **A purchase or a tick kept beside worked-out figures**: keep only the first; the finished days in `midtown.money.days` carry a print of the prices and dates they came from and are thrown away when it changes.
 - **The escape rooms' `visits.js` imports `three` through the kit**, so node needs it stood in for (`tools/money-node.mjs`, `registerHooks`), and a Worker cannot have it at all (no import map in a worker).
->>>>>>> origin/main
