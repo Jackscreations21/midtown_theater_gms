@@ -130,6 +130,7 @@ An unknown word stands. You draw what they hold (the ball, the putter, the phase
 - **bowling**: 12 lanes (`unit` 0 to 11), an hour each, lanes start on the hour or the half; one party a lane, 1 to 6. `from` is 8 minutes before (shoes), `to` 5 after.
 - **arcade**: no unit; a party stays 25 to 75 minutes, at most 80 people. Free wandering between machines. `start = from`, `end = to`.
 - **lasertag**: a match every 20 minutes, several parties (one `slot`), up to 16 people in two teams. `from` is 4 minutes before: briefing and vests; ten minutes of play from `start + 60`; vests off, scores on the wall.
+- **`ready`** in `venue.json` is `false` until your module is merged and wired in; the preview page does not mind.
 - **minigolf**: a party of 1 to 4 tees off every 10 minutes; a round is 42 minutes, so up to five parties are out on different holes at once.
 
 If a match has fewer than `minPlayers`, the module's own staff make it up (draw nobody: they simply play fewer), or he may be the one who makes it up.
