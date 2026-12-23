@@ -183,9 +183,11 @@ export async function build(ctx) {
   const come = (id, a, b, pts) => { const p = pieces[id].pose; WAY[id] = { t0: C0 + a, t1: C0 + b, pts: [...pts.map(q => ({ x: p.x + q[0], y: p.y + q[1], z: p.z + q[2], ry: p.ry + (q[3] || 0) })), p] }; };
   come('dividing-wall', 150, 182, [[0, 0, 6.4]]); come('loft', 188, 330, [[0, 12.4, 0]]);
   come('tormentor-left', 332, 346, [[5.5, 0, 0]]); come('tormentor-right', 334, 348, [[-5.5, 0, 0]]);
-  come('room-floor', 332, 348, [[0, 0, 7.2]]); come('box-floor', 336, 352, [[0, 0, 7.2]]); come('stair-left', 352, 372, [[3.4, 0, 4.8], [3.4, 0, 0.4]]); come('stair-right', 354, 374, [[-3.4, 0, 4.8], [-3.4, 0, 0.4]]);
-  come('room-rug', 352, 364, [[0, 0, 6]]); come('room-couch', 362, 378, [[0.4, 0, 7.4, 0.5], [0, 0, 2.6]]); come('room-sideTable', 378, 390, [[1.2, 0, 7.2], [0, 0, 2.4]]); come('room-lamp', 386, 398, [[2.4, 0, 6.4], [0.4, 0, 2]]); come('room-tvStand', 394, 412, [[1.5, 0, 8.4, 0.8], [0.5, 0, 3.6]]); come('room-dresser', 410, 424, [[0.5, 0, 6.4], [0, 0, 1.6]]);
-  come('room-heater', 420, 430, [[2.4, 0, 5.4]]); come('room-basket', 424, 436, [[2.2, 0, 5.8], [0.3, 0, 2]]); come('room-back', 438, 460, [[0.3, 0, 7.4]]); come('room-outer', 456, 474, [[3.2, 0, 1.2, 0]]); come('box-blacks', 420, 440, [[0, 0, 6.6]]);
+  for (const [id, a, b] of [['room-floor', 332, 346], ['box-floor', 334, 348], ['room-rug', 347, 353]]) WAY[id] = { t0: C0 + a, t1: C0 + b, unroll: 1, pts: [pieces[id].pose] };
+  // the furniture waits in the wing on the audience's left and comes on through where the outer wall will stand; then that wall, then the stair behind it
+  const wing = (id, a, b, x, z, ry) => { const p = pieces[id].pose; come(id, a, b, [[x - p.x, 0, z - p.z, ry], [12.75 - p.x, 0, 5.6 - p.z, ry * 0.5], [11.9 - p.x, 0, 3.75 - p.z, 0]]); };
+  wing('room-dresser', 336, 360, 10.7, 9.7, 0); wing('room-heater', 346, 368, 10.4, 8.2, 0); wing('room-couch', 354, 380, 11.3, 11.7, 0.4); wing('room-lamp', 364, 385, 11.6, 8.2, 0); wing('room-sideTable', 370, 394, 12.7, 8.4, 0); wing('room-basket', 384, 402, 12.8, 7.3, 0); wing('room-tvStand', 386, 410, 12.5, 10.0, 0.5);
+  come('room-outer', 412, 432, [[1.95, 0, 8.4], [1.95, 0, 0.1]]); come('room-back', 426, 436, [[0, 0, 1.35]]); come('stair-left', 434, 444, [[0, 0, 1.75]]); come('stair-right', 352, 362, [[0, 0, 1.75]]); come('box-blacks', 420, 430, [[0, 0, 1.15]]);
   const SL = { t0: C0 + 440, t1: C0 + 462 };                                                                             // the leaves run on along their track from the far end
 
   mergeAll();
@@ -199,7 +201,7 @@ export async function build(ctx) {
     v['room-window'] = inAct ? 0.22 + 0.6 * keyed(K.net, T) : 0; const amps = T > IV(10) ? 1 : 0; v['amp-light-guitar'] = v['amp-light-bass'] = v['amp-light-spare'] = amps;
     v['box-overhead'] = open * (/ww-0[1-7]/.test(id) ? 0.7 : 0); v['box-warm'] = 0;
     v['box-porch-light'] = v['box-door-glow'] = on(w1) * open * (1 - sw(s(w1, 70), s(w1, 76))); v['box-house-tv'] = v['box-door-glow'] * flick(T + 9); v['box-christmas-lights'] = id === 'ww-02' ? 1 - sw(s('ww-02', 168.5), s('ww-02', 170.5)) : 0; v['box-candle'] = v['box-christmas-lights'] * (0.85 + 0.15 * Math.sin(T * 11)); v['box-bulb'] = on('ww-05');
-    v['box-bar-sign'] = v['box-backbar'] = v['box-bar-window'] = id === w3 && t < 92 ? 1 : 0; v['box-bar-sign'] *= Math.sin(T * 23) > 0.93 ? 0.55 : 1; for (let i = 1; i <= 4; i++) v['box-tv-' + i] = id === 'ww-04' && t < 226 && !(i === 1 && t > 132) ? flick(T + i * 7) : 0; v['box-lamppost'] = on('ww-04'); v['box-pier-lamp'] = id === 'ww-07' ? 1 : id === w8 ? 1 - sw(s(w8, 1), s(w8, 6)) : 0;
+    v['box-bar-sign'] = v['box-backbar'] = v['box-bar-window'] = id === w3 && t < 92 ? 1 : 0; v['box-bar-sign'] *= Math.sin(T * 23) > 0.93 ? 0.55 : 1; for (let i = 1; i <= 4; i++) v['box-tv-' + i] = id === 'ww-04' && t < 226 && !(i === 1 && t > 132) ? flick(T + i * 7) : 0; v['box-lamppost'] = on('ww-04'); v['box-sky'] = id === 'ww-04' ? 0.45 + 0.55 * clamp(t / 60) : 0; v['box-pier-lamp'] = id === 'ww-07' ? 1 : id === w8 ? 1 - sw(s(w8, 1), s(w8, 6)) : 0;
     if (id === w8 || id === 'ww-spoken-act2-scene3') { v['box-overhead'] = sw(s(w8, 27), s(w8, 33)) * (1 - 0.8 * sw(s('ww-spoken-act2-scene3', 2), s('ww-spoken-act2-scene3', 12))); v['box-warm'] = sw(s('ww-spoken-act2-scene3', 1), s('ww-spoken-act2-scene3', 12)); }
     if (id === 'ww-09') { v['box-warm'] = 1 - sw(s('ww-09', 170), s('ww-09', 181)); v['room-lamp'] = 1; } if (id === 'curtain-call') v['box-warm'] = v['room-lamp'] = 1; return v;
   }
@@ -219,10 +221,10 @@ export async function build(ctx) {
   }
   function apply() {
     const shown = T >= C0, isFixed = T >= C0 + 476; group.visible = shown; if (!shown) return;
-    for (const k in pieces) { const p = pieces[k]; if (!p.fixed) continue; const w = WAY[k]; const q = w && T < w.t1 ? along(w.pts, k === 'loft' ? glide((T - w.t0) / (w.t1 - w.t0)) : ease((T - w.t0) / (w.t1 - w.t0))) : p.pose; p.g.position.set(q.x, q.y, q.z); p.g.rotation.y = q.ry; }
+    for (const k in pieces) { const p = pieces[k]; if (!p.fixed) continue; const w = WAY[k]; const q = w && !w.unroll && T < w.t1 ? along(w.pts, k === 'loft' ? glide((T - w.t0) / (w.t1 - w.t0)) : ease((T - w.t0) / (w.t1 - w.t0))) : p.pose; p.g.position.set(q.x, q.y, q.z); p.g.rotation.y = q.ry; if (w && w.unroll) p.g.scale.x = Math.max(0.02, ease((T - w.t0) / (w.t1 - w.t0))); }
     const loftUp = pieces.loft.g.position.y, un = ease((T - (C0 + 345)) / 28), LN = pieces['loft-lines'].g; LN.position.y = loftUp + un * 15; LN.visible = T < C0 + 374;
     // the slider: the near leaf runs the whole way, the far leaf half of it, and they park together past the end of the frame
-    const run = 1 - ease((T - SL.t0) / (SL.t1 - SL.t0)), so = Math.max(run, keyed(K.slider, T)); leafA.g.position.x = leafA.pose.x - so * 8.12; leafB.g.position.x = leafB.pose.x - so * 4.24; leafA.g.visible = leafB.g.visible = T > C0 + 331; leafA.g.position.y = leafB.g.position.y = 0;
+    const run = 1 - ease((T - SL.t0) / (SL.t1 - SL.t0)), so = Math.max(run, keyed(K.slider, T)); leafA.g.position.x = leafA.pose.x - so * 8.12; leafB.g.position.x = leafB.pose.x - so * 4.24; leafA.g.position.y = leafB.g.position.y = 0;
     const tb = T < C0 + 440 ? 1 : keyed(K.tabs, T, ease); for (const m of tabs) { m.scale.x = lerp(1, 0.13, tb); m.visible = T > C0 + 440; }
     const cu = keyed(K.curtain, T), cv = keyed(K.curtain, T + 0.05) - keyed(K.curtain, T - 0.05); curtain.position.set(0, lerp(CUR.in, CUR.out, cu), CUR.z); curU.uB.value = 0.25 + Math.min(1.6, Math.abs(cv) * 45) + 0.9 * Math.exp(-Math.max(0, T - s(w1, 30)) / 2) * (T > s(w1, 30) ? 1 : 0); curU.uP.value = T * 1.3;
     secret.g.rotation.y = 2.72 * keyed(K.secret, T, ease); frontDoor.g.rotation.y = dA + 1.35 * keyed(K.frontDoor, T, ease) * -1;
@@ -252,9 +254,9 @@ export async function build(ctx) {
       { at: 0, to: 150, who: ['fly crew', 'deck crew'], what: "Act One's: the pier lamp out, the pier wagon off left, the traveller out, the floor swept (scenery-act1.js has these pieces)", pieces: [] },
       { at: 150, to: 188, who: ['deck crew ×6'], what: 'the dividing wall down centre on its spike, braced', pieces: ['dividing-wall'], marks: ['crew-wall-upstage', 'crew-wall-downstage', 'crew-wall-brace-left', 'crew-wall-brace-right'] },
       { at: 188, to: 332, who: ['fly crew'], what: 'the loft in on its four lines, its legs onto their plates', pieces: ['loft', 'loft-lines'], marks: ['crew-fly-rail'] },
-      { at: 332, to: 376, who: ['deck crew ×6'], what: 'legs pinned, the lines let go and out; the tormentors, the floors, the two stairs in', pieces: ['tormentor-left', 'tormentor-right', 'room-floor', 'box-floor', 'stair-left', 'stair-right'], marks: ['crew-leg-pin-left', 'crew-leg-pin-right', 'crew-leg-pin-centre'] },
+      { at: 332, to: 376, who: ['deck crew ×6'], what: 'legs pinned, the lines let go and out; the tormentors in, the floors rolled out, the stage-left stair in', pieces: ['tormentor-left', 'tormentor-right', 'room-floor', 'box-floor', 'stair-right'], marks: ['crew-leg-pin-left', 'crew-leg-pin-right', 'crew-leg-pin-centre'] },
       { at: 340, to: 365, who: ['fly crew'], what: 'the loft curtain in to its trim', pieces: ['loft-curtain'], marks: ['crew-fly-rail'] },
-      { at: 352, to: 476, who: ['deck crew ×4'], what: "Annie's room: the rug, the couch, the table, the lamp, the TV, the dresser, then its walls", pieces: Object.keys(RP).map(k => 'room-' + k), marks: ['crew-room-couch-left', 'crew-room-couch-right', 'crew-room-tv', 'crew-room-window'] },
+      { at: 336, to: 444, who: ['deck crew ×4'], what: "Annie's room: the dresser, the couch, the lamp, the table, the TV; then its two walls; then the stair behind them", pieces: [...Object.keys(RP).map(k => 'room-' + k), 'stair-left'], marks: ['crew-room-couch-left', 'crew-room-couch-right', 'crew-room-tv', 'crew-room-window'] },
       { at: 420, to: 540, who: ['deck crew ×2'], what: 'the memory box: its blacks, the slider onto its track, the porch preset, the slider run open and shut once', pieces: ['box-blacks', 'slider-near', 'slider-far', 'box:porch'], marks: ['crew-slider', 'crew-box-back'] },
       { at: 540, to: 660, who: ['band', 'lighting'], what: 'the band up the stairs behind the curtain; the practicals checked', pieces: [], marks: ['loft-stair-foot', 'loft-stair-foot-right', 'loft-stair-top', 'loft-stair-top-right'] }],
     /* the flown things, for the fly panel: y is the load's bottom over the deck; set(y) puts it there by hand until the next setScene */
