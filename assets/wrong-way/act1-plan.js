@@ -22,12 +22,15 @@ export const STAGE = {
 };
 export const setZ = n => STAGE.sets.z0 + STAGE.sets.dz * (n - 1);       // a line set's z, contract; n counts from 1 as the fly panel does
 
-/* The nine scenes and the eight changes: [item id, its recording's seconds, the change after it]. */
+/* The nine scenes and the eight changes: [item id, its recording's seconds, the scenery's own moving time after it]. A change is
+   longer than its moves: LEAD s for the actors to leave and the crew to walk on and take hold, TAIL s for the crew to walk off
+   (assets/wrong-way/crew.js). `change` is the whole of it (show.js TIMES.change, the choreography's `changes`), `work` the moves'. */
+export const LEAD = 6, TAIL = 7;
 export const SCENES = [
   ['ww-spoken-act1-scene1', 347.3, 40], ['ww-spoken-act1-scene2', 289.4, 60], ['ww-spoken-act1-scene3', 386.3, 45],
   ['ww-spoken-act1-scene4', 326.0, 60], ['ww-spoken-act1-scene5', 376.9, 50], ['ww-spoken-act1-scene6', 304.5, 40],
   ['ww-spoken-act1-scene7', 315.6, 50], ['ww-spoken-act1-scene8', 338.8, 50], ['ww-spoken-act1-scene9', 390.9, 0],
-].map(([id, seconds, change], i) => ({ id, n: i + 1, seconds, change, changeId: change ? `ww-act1-change${i + 1}` : null }));
+].map(([id, seconds, work], i) => ({ id, n: i + 1, seconds, work, change: work ? work + LEAD + TAIL : 0, changeId: work ? `ww-act1-change${i + 1}` : null }));
 
 /* The wagons' and set pieces' playing places: [X, Z, angle], and their floors' height over the deck. */
 export const POSE = {
@@ -147,6 +150,7 @@ m('defence-stand-haskell', 'tableDef', 0.98, 0.45, 160, 'stand'); m('defence-sta
 [['annie', 0.62], ['lupe', 0.0], ['cal', -0.62]].forEach(([n, x]) => m('gallery-' + n, 'gallery', -x, 0.0, 0, 'sit', 0.46));
 m('gallery-front', 'gallery', 0.0, 0.85, 0, 'stand'); m('gallery-beside', 'gallery', -1.35, 0.35, 60, 'stand');
 m('house-stair-top', 'deck', 7.50, -0.90, -90, 'enter', 0, { note: 'Dee comes up the aisle and the stair from the house here' });
+m('aisle-foreperson', 'deck', 8.90, 3.40, -130, 'stand', -1.07, { floor: -1.07, note: 'in the house: the end of the front aisle, below the stage stair, turned to the bench' }); m('aisle-door', 'deck', 12.20, 4.60, -110, 'enter', -0.84, { floor: -0.84, note: 'in the house: the side door the jury come back through' });
 m('judge-off', 'deck', -4.90, -5.35, -90, 'exit'); m('bailiff-right', 'deck', -9.40, -4.60, 90, 'enter');
 m('prop-gavel', 'court', -0.20, -0.16, 0, 'prop', 1.24); m('prop-files-prosecution', 'tablePros', -0.25, 0.05, 0, 'prop', 0.76);
 m('prop-briefcase', 'tablePros', 0.52, 0.0, 0, 'prop', 0.76); m('prop-files-defence', 'tableDef', 0.25, 0.05, 0, 'prop', 0.76);
