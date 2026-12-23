@@ -47,7 +47,7 @@ export function planner(rng, W = ways()) {
     /* get up and out of a seat the way he came in */
     const rise = p => { if (!p.up) return; const L = [p.at, ...[...p.up].reverse()]; go(p, L); p.up = null; };
     const reach = (p, s) => { const save = p.at, u = p.up; if (u) p.at = u[0]; const L = legs(p, s); p.at = save; if (!L) return null; return u ? [save, ...[...u].reverse(), ...L.slice(1)] : L; };
-    const visit = (p, s, L, secs, o) => { go(p, L); p.up = s.via || null; stay(p, s, secs, o); };
+    const visit = (p, s, L, secs, o) => { const was = p.S[p.S.length - 1]; go(p, L); const w = p.S[p.S.length - 1]; if (o && o.m) { w.m = o.m; w.yaw = s.yaw; } if (was && was.m && was.k === 'stay') { w.m0 = was.m; w.yaw0 = was.yaw; } p.up = s.via || null; stay(p, s, secs, o); };
     const spot = (p, a, b) => { for (let k = 0; k < 12; k++) { const m = MS[Math.floor(r() * MS.length)].m, z = KINDS[m.kind].stand + 0.95 + 0.4 * r(), q = toFloor(m, (r() - 0.5) * 1.1, z); if (hyp(q[0] - bond[0], q[1] - bond[1]) < 14 && clear(q, [q[0] + 0.001, q[1]], 0.3) && !(q[0] > 33.8 && q[0] < 38 && q[1] < 17)) return { at: q, yaw: Math.atan2(m.x - q[0], m.z - q[1]), pose: 'stand', id: 'by ' + m.id }; } return null; };
     const leaveAt = p => end - 14 - W_EXIT(p), W_EXIT = p => { const L = W.route(p.up ? p.up[0] : p.at, EXIT); return (L ? len(L) : 40) / p.v + 4; };
     const EXIT = [38.6, 15.4]; let guard = 0;
