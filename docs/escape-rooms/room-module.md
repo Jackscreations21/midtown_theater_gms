@@ -295,7 +295,7 @@ The framework adds to what you return: `room.solve(puzzleId)`, `room.setState(st
 | | Full (`detail` 1) | Monitor (`detail` 0) |
 |---|---|---|
 | Triangles | 110,000 | 40,000 |
-| Draw calls (all of the set in view, at rest) | 180 | 150 |
+| Draw calls (all of the set in view, at rest) | 180 | 180 |
 | Textures of its own | one 2048² or two 1024² pages, and three small screens: 24 MB on the card | the kit halves them |
 | Lamps | 8 | 8 |
 | `build` | under 1.5 s on Jack's laptop | under 0.5 s |
