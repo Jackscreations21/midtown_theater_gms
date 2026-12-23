@@ -1,0 +1,248 @@
+{
+ "version": 1,
+ "note": "THE TRAPDOOR'S STAFF: who works there. The one list the building's staff, the staff board and the money read. weekday and weekend are places filled at once while the doors are open (weekend: also holiday weeks and extended days); each place is worked by two people a day, an early shift and a late one (once: one person, one shift). night: the clean after closing. A place whose attraction has not opened (for) is not filled. If an attraction's module asks for more posts than its team has places, places are added by themselves. rate: dollars an hour.",
+ "shifts": {
+  "beforeOpen": 45,
+  "afterClose": 35,
+  "overlap": 30,
+  "breakShort": 20,
+  "breakLong": 30,
+  "longFrom": 6.5,
+  "note": "minutes. The early shift comes 45 minutes before the doors open; the late shift half an hour before the middle of the day; a break is 20 minutes, 30 in a shift longer than six and a half hours. swap (on a role): minutes from the middle of the day at which that team changes over, so the building never changes over all at once"
+ },
+ "teams": {
+  "manager": {
+   "name": "Managers",
+   "colour": "#7a2432"
+  },
+  "desk": {
+   "name": "Front desk",
+   "colour": "#1f6f68"
+  },
+  "escape": {
+   "name": "Escape rooms",
+   "colour": "#6a3a78"
+  },
+  "crew": {
+   "name": "Set crew",
+   "colour": "#5d6a3a"
+  },
+  "bowling": {
+   "name": "Bowling",
+   "colour": "#b8322a"
+  },
+  "arcade": {
+   "name": "Arcade",
+   "colour": "#2456c8"
+  },
+  "tech": {
+   "name": "Technicians",
+   "colour": "#2b3f5c"
+  },
+  "lasertag": {
+   "name": "Laser tag",
+   "colour": "#1a9a58"
+  },
+  "minigolf": {
+   "name": "Mini golf",
+   "colour": "#b8328c"
+  },
+  "cafe": {
+   "name": "Café",
+   "colour": "#8a5a34"
+  },
+  "host": {
+   "name": "Party hosts",
+   "colour": "#e0a020"
+  },
+  "cleaner": {
+   "name": "Cleaners",
+   "colour": "#5fb0aa"
+  },
+  "security": {
+   "name": "Security",
+   "colour": "#30343c"
+  },
+  "maintenance": {
+   "name": "Maintenance",
+   "colour": "#c8661e"
+  }
+ },
+ "roles": [
+  {
+   "id": "general-manager",
+   "team": "manager",
+   "name": "General manager",
+   "floor": "f1",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 46,
+   "once": true
+  },
+  {
+   "id": "duty-manager",
+   "team": "manager",
+   "name": "Duty manager",
+   "floor": "f1",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 32
+  },
+  {
+   "id": "front-desk",
+   "team": "desk",
+   "name": "Front desk",
+   "floor": "f1",
+   "weekday": 3,
+   "weekend": 4,
+   "rate": 19,
+   "swap": -30
+  },
+  {
+   "id": "game-master",
+   "team": "escape",
+   "name": "Game master",
+   "floor": "f2",
+   "for": "escape",
+   "weekday": 4,
+   "weekend": 6,
+   "rate": 21
+  },
+  {
+   "id": "set-crew",
+   "team": "crew",
+   "name": "Set crew",
+   "floor": "f2",
+   "for": "escape",
+   "weekday": 1,
+   "weekend": 2,
+   "rate": 24
+  },
+  {
+   "id": "lane-staff",
+   "team": "bowling",
+   "name": "Bowling host",
+   "floor": "f4",
+   "for": "bowling",
+   "weekday": 4,
+   "weekend": 5,
+   "rate": 19,
+   "swap": -40
+  },
+  {
+   "id": "pinsetter-technician",
+   "team": "tech",
+   "name": "Pinsetter technician",
+   "floor": "f4",
+   "for": "bowling",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 34,
+   "swap": -55
+  },
+  {
+   "id": "arcade-staff",
+   "team": "arcade",
+   "name": "Arcade attendant",
+   "floor": "f3",
+   "for": "arcade",
+   "weekday": 3,
+   "weekend": 3,
+   "rate": 19,
+   "swap": 35
+  },
+  {
+   "id": "arcade-technician",
+   "team": "tech",
+   "name": "Arcade technician",
+   "floor": "f3",
+   "for": "arcade",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 32,
+   "swap": 25
+  },
+  {
+   "id": "laser-marshal",
+   "team": "lasertag",
+   "name": "Laser tag marshal",
+   "floor": "b1",
+   "for": "lasertag",
+   "weekday": 4,
+   "weekend": 4,
+   "rate": 19,
+   "swap": 50
+  },
+  {
+   "id": "golf-host",
+   "team": "minigolf",
+   "name": "Mini golf host",
+   "floor": "b1",
+   "for": "minigolf",
+   "weekday": 2,
+   "weekend": 2,
+   "rate": 19,
+   "swap": -15
+  },
+  {
+   "id": "cafe-staff",
+   "team": "cafe",
+   "name": "Café",
+   "floor": "f1",
+   "weekday": 3,
+   "weekend": 6,
+   "rate": 21,
+   "swap": -45
+  },
+  {
+   "id": "party-host",
+   "team": "host",
+   "name": "Party host",
+   "floor": "f1",
+   "weekday": 1,
+   "weekend": 2,
+   "rate": 19
+  },
+  {
+   "id": "cleaner",
+   "team": "cleaner",
+   "name": "Cleaner",
+   "floor": "f1",
+   "weekday": 3,
+   "weekend": 6,
+   "rate": 23,
+   "swap": -20
+  },
+  {
+   "id": "security",
+   "team": "security",
+   "name": "Security",
+   "floor": "f1",
+   "weekday": 1,
+   "weekend": 2,
+   "rate": 24,
+   "swap": 15
+  },
+  {
+   "id": "maintenance",
+   "team": "maintenance",
+   "name": "Maintenance",
+   "floor": "f1",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 34
+  },
+  {
+   "id": "night-cleaner",
+   "team": "cleaner",
+   "name": "Night cleaner",
+   "floor": "f1",
+   "weekday": 3,
+   "weekend": 4,
+   "rate": 25,
+   "night": true
+  }
+ ],
+ "first": "Ada Alma Amir Andre Anya Aria Arlo Asha Bea Bruno Cal Carmen Cass Chidi Clem Cora Dante Delia Dina Efe Eli Elsa Emeka Esme Ezra Fay Femi Flora Gus Hana Hector Ida Imani Iris Ivan Jada Jonah Jules Juno Kai Kofi Lars Leila Leo Lina Lou Luca Lucia Mae Mara Mateo Mei Mina Moses Nadia Nell Nico Nina Noor Olga Ora Otis Pablo Petra Priya Rafi Ravi Remy Rhea Rosa Ruth Sami Santi Selma Sol Suki Tariq Tess Theo Tilda Tomas Uma Vera Viktor Wen Wilf Xenia Yusra Zadie Zev",
+ "last": "Abara Acosta Adler Amari Baines Barrow Bello Benitez Birch Bloom Bose Brady Calder Castro Chau Cobb Conte Cruz Dalal Dunne Ekow Engel Fenn Flores Frost Gallo Gill Greer Hale Hart Haruki Hayes Hollis Ito Jarrett Joshi Kane Keller Kim Lang Lind Lowe Malik Marlow Mensah Moss Nadar Nash Obi Oduya Olsen Ortega Pace Pike Platt Quill Rao Reeve Rivas Rook Sable Salas Shaw Silva Singh Soto Stone Strand Sutter Tate Thorne Toledo Vance Vidal Voss Wade Webb Wells Wilder Wren Yates York Zane Ziegler Alder Ames Banks Beck Bianco Blythe Bright Burke Cano Carver Choi Clay Cooke Crane Dale Darrow Dean Drake Duarte Egan Ellis Esparza Falk Farrow Fry Garza Glass Grant Hahn Heath Hume Irwin Jansen Judd Keane Knox Lark Leal Locke Lund"
+}
