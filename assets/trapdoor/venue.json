@@ -55,7 +55,7 @@
  "attractions": {
   "bowling": {
    "ready": true,
-   "name": "Bowling", "sign": "THE LONG LANES", "floor": "f4", "clear": 3.9,
+   "name": "Bowling", "sign": "THE LONG LANES", "what": "Bowling, twelve lanes", "floor": "f4", "clear": 3.9,
    "budget": { "triangles": 215000, "note": "the balls and pins in play go up and down by a few thousand" },
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
    "zones": { "lanes": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
@@ -65,33 +65,33 @@
   },
   "arcade": {
    "ready": true,
-   "name": "Arcade", "sign": "THE COIN ROOM", "floor": "f3", "clear": 3.9,
+   "name": "Arcade", "sign": "THE COIN ROOM", "what": "Arcade", "floor": "f3", "clear": 3.9,
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
    "zones": { "main": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
    "entry": [38.6, 13.6], "exit": [38.6, 15.4], "face": [0, 1], "doors": [],
    "book": { "unit": null, "units": 0, "capacity": 80, "minParty": 1, "maxParty": 6, "stayMinutes": [25, 75], "walkIn": true }
   },
   "lasertag": {
-   "ready": false,
-   "name": "Laser tag", "sign": "BLACKOUT", "floor": "b1", "clear": 4.6,
+   "ready": true,
+   "name": "Laser tag", "sign": "BLACKOUT", "what": "Laser tag, sixteen a match", "floor": "b1", "clear": 4.6,
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 39.0], [0.4, 39.0]],
    "zones": { "all": [0.4, 24.0, 14.9, 39.0] },
    "suggest": "Briefing and vests in the north-east corner by the door (x 17 to 24, z 8.2 to 19), the arena behind it.",
    "entry": [23.0, 17.8], "exit": [23.0, 17.8], "face": [-1, 0],
    "doors": [ { "id": "b1-lasertag", "at": [24.1, 17.8], "axis": "z", "width": 2.0, "height": 2.2, "to": "concourse" }, { "id": "b1-staff-lasertag", "at": [24.1, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "staff-way" } ],
-   "book": { "unit": "match", "units": 1, "minParty": 1, "maxParty": 16, "minPlayers": 4, "slotMinutes": 20, "everyMinutes": 20, "arriveBefore": 4, "leaveAfter": 5, "walkIn": true, "note": "one match at a time, two teams of up to eight, made up of several parties: briefing and vests, ten minutes of play, vests off" }
+   "book": { "unit": "match", "units": 1, "minParty": 1, "maxParty": 16, "minPlayers": 4, "slotMinutes": 30, "everyMinutes": 30, "playMinutes": 15, "arriveBefore": 4, "leaveAfter": 5, "walkIn": true, "note": "one match at a time, two teams of up to eight, made up of several parties: briefing and vests, fifteen minutes of play from a minute after the start, vests off" }
   },
   "minigolf": {
    "ready": false,
-   "name": "Glow mini golf", "sign": "THE GLOW NINE", "floor": "b1", "clear": 4.6,
+   "name": "Glow mini golf", "sign": "THE GLOW EIGHTEEN", "what": "Glow mini golf, eighteen holes", "floor": "b1", "clear": 4.6,
    "outline": [[24.4, 19.2], [50.2, 19.2], [50.2, 29.2], [34.2, 29.2], [34.2, 37.0], [24.4, 37.0]],
    "zones": { "east": [34.4, 50.2, 19.2, 29.2], "west": [24.4, 34.2, 19.2, 37.0] },
-   "suggest": "Nine holes; the putter counter by the door; out at the first tee east, round to the west part and home.",
+   "suggest": "Eighteen holes; the putter counter by the door; out at the first tee east, round to the west part and home.",
    "entry": [40.0, 20.2], "exit": [40.0, 20.2], "face": [0, 1],
    "doors": [ { "id": "b1-minigolf", "at": [40.0, 19.1], "axis": "x", "width": 2.4, "height": 2.2, "to": "concourse" }, { "id": "b1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "staff" } ],
    "book": { "unit": "tee time", "units": 1, "minParty": 1, "maxParty": 4, "slotMinutes": 10, "everyMinutes": 10, "roundMinutes": 42, "arriveBefore": 4, "leaveAfter": 3, "walkIn": true }
   },
-  "escape": { "ready": true, "name": "Escape rooms", "sign": "TEN DOORS", "floor": "f2", "book": { "unit": "room", "units": 10, "note": "assets/escape-rooms/schedule.json" } }
+  "escape": { "ready": true, "name": "Escape rooms", "sign": "TEN DOORS", "what": "Escape rooms, ten doors", "floor": "f2", "book": { "unit": "room", "units": 10, "note": "assets/escape-rooms/schedule.json" } }
  },
  "budgets": { "full": { "triangles": 200000, "draws": 120, "buildMs": 2500, "updateMs": 0.6, "textureMB": 32 }, "low": { "triangles": 30000, "draws": 25, "buildMs": 500 } }
 }

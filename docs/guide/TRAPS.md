@@ -3786,7 +3786,8 @@ include the place a failure would show — the corridor behind the house, not on
 - **A door that shuts by itself must let him reach it**: E works from 2.1 m, so it may not shut until he is further than that.
 - **A list of "everything that is not mine" made while something of mine is loading hides it for ever.** `escCull` keyed its list on the number of the scene's children; a floor added to the scene and still compiling went into it, and the arcade was an empty room in the game while
   the standalone page was right. Mark a root as its own (`userData.trapdoor`) when it is made, not when it is ready. Look at every floor in `midtown.html` itself.
-- **The city people's middle bodies (`crowd`, lod 1) are torn close to**: some triangles are wound the wrong way and some are missing at the waist and shoulders. From 7 m it does not show; nearer, the near pool (5 people) covers it. Not mended here: `prepBody(…, 1)` in `assets/city/people.js`.
+- **A body simplified in islands gapes.** people.glb's middle and far bodies had 832 open edges in 2,200 triangles (each texture island cut on its own, so the borders no longer met): waists and shoulders open close to, reported as "torn" or "speckled". Count the edges with one triangle before
+  blaming a shader. They are now cut from the full, closed body by half-edge collapses that keep its vertices (`tools/city-people-lods.js` → `assets/city/people/people-lods.json`, a list of indices a level): 0 open edges, and the same figure at every distance.
 =======
 ## From the money (2026-12-23, `money-system`; Jack: "add the money system back")
 
