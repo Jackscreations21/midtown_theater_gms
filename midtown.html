@@ -20261,6 +20261,7 @@ function buildHouse2(src) {
   MIDTOWN.theatre2 = THEATRE2_API;                           // THE THEATRE 2 SWITCH: .production, check(); .show, .day (THEATRE 2'S EVENING)
   MIDTOWN.clock = CLOCK_API;                                 // THE WORLD CLOCK: now, game, offset, skip(m), backToReal(), realNow(x), state, list()
   MIDTOWN.building = BUILDING_API;                           // THE BUILDING: which house the listener is in, and what is heard there
+  MIDTOWN.money = MONEY_API; monButton();                    // THE MONEY: balance(), today(), range(from, to), buy(what), check(); the bar's Money
   MIDTOWN.houses = HOUSES_API;                               // THE HOUSES' TIMETABLE: where each house's show would be at any time (nothing loaded)
   MIDTOWN.sound = SOUND_API;                                 // THE SOUND OF THE PLACE: state, zone, enable(on), check() (a Promise), measure(), test(on), meter()
   MIDTOWN.jtLights = JTL_API;                                // MIDTOWN.jtLights.look(scene, seg), .level(id, v), .blackout(), .off(), .check()
@@ -47448,6 +47449,63 @@ const WS_PROPS_API = {
   giveBackAll: () => WS.P ? WS.P.giveBackAll() : 0, help: () => { wsUI(); WS.ui.help.hidden = false; }, check: wsPropsCheck,
 };
 CHECK_ALL.push(['flys', 'both', M => M.flys.check()], ['props', 'both', M => M.props.check()]);
+
+/* ---------------------------------------------------------------- THE MONEY
+   Jack (2026-12-23): "add the money system back. make it so i pay a certain amount each show and make a certain amount from tickets … i
+   only pay a little if there is no show … make money from the trapdoor but i also pay a lot to maintain it … a report panel … if i want
+   to make any new shows from now on or expand anything i have to pay with the money from the game"; "make the cost and money made realistic".
+   A game's ledger: no real money anywhere. docs/money.md. assets/money/: rates.json (every number, his to change), ledger.js (the books: a
+   day's figures from its date alone), venue.js (who came to The Trapdoor, from its own files), panel.js (what he reads). None of it is
+   fetched until the bar's Money is pressed or MIDTOWN.money is asked; shut, nothing runs.
+   The time is the game's (hsNowMs), the dates OPENINGS and DARK_DATES as written: a preview, his own Play or a struck stage earns nothing.
+   localStorage: midtown.money { start, buys, seen } (what cannot be worked out again); midtown.money.days (finished days, only to save time). */
+const MON = { L: null, V: null, m: null, load: null, store: null, panel: null, btn: null, dKey: 'midtown.money.days' };
+const monNow = () => { const ms = hsNowMs(), d = new Date(ms); return { key: urcDate(ms), t: d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() }; };
+const monGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, monPut = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const monStore = () => MON.store = MON.m.readStore(monGet(MON.m.STORE_KEY), MON.rates, monNow().key);      // (read afresh each time: another tab may have bought something)
+const monSave = () => monPut(MON.m.STORE_KEY, MON.m.writeStore(MON.store));
+function monLoad() {
+  return MON.load ??= (async () => {
+    const [m, v, rates] = await Promise.all([import('./assets/money/ledger.js'), import('./assets/money/venue.js'), fetch('assets/money/rates.json').then(r => r.json())]); MON.m = m; MON.rates = rates; monStore(); if (monGet(m.STORE_KEY) === null) monSave();
+    const houses = {}; for (const h of ['h1', 't2', 'vw', 'cm']) houses[h] = { get show() { return HOUSES[h].show || 'no show'; }, curtain: HOUSES[h].curtain, matinee: HOUSES[h].matinee, matineeDays: HOUSES[h].matineeDays, opens: OPENINGS[h], dark: DARK_DATES[h] || {} };
+    let V = null; try { V = await v.loadVenue({ building: !!MIDTOWN.trapdoor, opened: k => rates.trapdoor.opened[k] || MON.store.seen[k] || null }); for (const k of V.ready()) if (!rates.trapdoor.opened[k] && !MON.store.seen[k]) { MON.store.seen[k] = monNow().key; monSave(); } } catch (e) { console.error('money: The Trapdoor is not in the books —', e); }
+    MON.V = V; MON.L = m.makeLedger({ rates, houses, venue: V, start: MON.store.start }); try { const q = JSON.parse(monGet(MON.dKey) || 'null'); if (q && q.print === MON.L.print && q.days) MON.L.restore(q.days); } catch (e) { /* worked out again */ } return MON.L;
+  })().catch(e => { MON.load = null; throw e; });
+}
+// the days not added up yet, for ms at most (a day of The Trapdoor's takes about 50 ms); → how many are left. Finished days are put away
+function monAddUp(ms) { const L = MON.L, N = monNow(), t0 = performance.now(); let left = 0, did = 0; for (let k = L.start; k < N.key; k = MON.m.plusDays(k, 1)) if (!L.known(k)) { if (did && performance.now() - t0 > ms) left++; else { L.total(k); did++; } } if (!left && did) monPut(MON.dKey, JSON.stringify({ print: L.print, days: L.keep(N.key) })); return left; }
+const monBalance = () => MON.L.balance(monNow(), MON.store.buys);
+async function monBuy(what, o = {}) {
+  await monLoad(); monStore(); const p = MON.rates.projects.find(q => q.id === what || q.n === what); if (!p) return { ok: false, why: `Nothing called ${what} in the projects` }; const have = monBalance(), date = monNow().key, B = MON.store.buys;
+  if (have < p.price) return { ok: false, why: `Not enough money: ${p.name.toLowerCase()} is ${MON.m.money(p.price)} and you have ${MON.m.money(have)}` }; if (date < MON.L.start) return { ok: false, why: 'The books have not begun yet' }; let seq = 0; while (B.some(b => b.n === p.n && b.date === date && b.price === p.price && b.seq === seq)) seq++; if (seq > 15) return { ok: false, why: 'That is enough of those for one day' };
+  const code = MON.m.makeReceipt({ n: p.n, price: p.price, date, seq }); B.push({ code, n: p.n, id: p.id, name: p.name, price: p.price, date, seq, for: String(o.for || '').trim().slice(0, 60) }); const kept = monSave(); if (kept) monStore(); return { ok: true, code, receipt: MON.store.buys.find(b => b.code === code), balance: monBalance(), warn: kept ? '' : 'This browser would not save it: write the code down' };
+}
+async function monPanel(tab, on) {
+  if (on === false || (on === undefined && MON.panel && MON.panel.isOpen && !tab)) { if (MON.panel) MON.panel.close(); return null; } if (MON.opening) return MON.opening; MON.opening = (async () => { await monLoad(); if (!MON.panel) { const { makePanel } = await import('./assets/money/panel.js'); MON.panel = makePanel({ ledger: () => MON.L, now: monNow, store: () => MON.store, balance: monBalance, addUp: monAddUp, buy: monBuy, menuOpen: () => !!(window.MIDTOWN_MENU && MIDTOWN_MENU.current), shown: v => { if (MON.btn) MON.btn.setAttribute('aria-expanded', String(v)); } }); } monStore(); MON.panel.open(tab); return MON.panel; })(); try { return await MON.opening; } finally { MON.opening = null; }
+}
+// the bar's own word, after Help: one press, no menu under it
+function monButton() { const bar = document.querySelector('.mt-bar'); if (!bar || MON.btn) return; const it = document.createElement('div'), b = MON.btn = document.createElement('button'); it.className = 'mt-item'; b.className = 'mt-top'; b.type = 'button'; b.id = 'mt-money'; b.textContent = 'Money'; b.title = 'Money: what you have, what today made and spent, every day so far, and what you can buy'; b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => monPanel().catch(e => { b.textContent = 'Money: try again'; console.error('money: not loaded —', e); })); it.append(b); bar.append(it); }
+async function monCheck() {
+  const out = [], line = (ok, t) => out.push([!!ok, t]), t0 = performance.now(), L = await monLoad(), m = MON.m, S = L.start, sum = (a, f) => a.reduce((n, x) => n + f(x), 0), $ = m.money, was = MON.panel && MON.panel.isOpen, days = [0, 3, 8, 9, 12, 26].map(i => m.plusDays(S, i)), G = (D, h) => D.groups.find(g => g.id === h);
+  line(days.every(k => { const D = L.day(k); return D.groups.every(g => g.lines.every(l => l.amount === sum(l.parts, p => p[1])) && g.net === sum(g.lines, l => l.amount)) && D.net === sum(D.groups, g => g.net) && D.net === D.income - D.cost; }), `the books add up on ${days.length} days (parts, lines, houses and floors, the day)`);
+  { const nye = L.day('2026-12-31'), v = G(nye, 'vw'), dk = days.concat('2026-12-31').flatMap(k => ['h1', 't2', 'vw', 'cm'].filter(h => !L.perfs(h, k).at).map(h => G(L.day(k), h))); line(v.income === 0 && v.cost > 0 && dk.length > 5 && dk.every(g => g.income === 0 && g.cost > 0), `a dark day earns nothing and still costs a little (${dk.length} looked at); New Year's Eve at the Van Wezel is dark: ${$(-v.cost)}`); }
+  { const v = await import('./assets/money/venue.js'), V2 = await v.loadVenue({ building: !!MIDTOWN.trapdoor, opened: k => MON.rates.trapdoor.opened[k] || MON.store.seen[k] || null }), H = {}; for (const h of ['h1', 't2', 'vw', 'cm']) H[h] = { show: HOUSES[h].show || 'no show', curtain: HOUSES[h].curtain, matinee: HOUSES[h].matinee, matineeDays: HOUSES[h].matineeDays, opens: OPENINGS[h], dark: DARK_DATES[h] || {} }; const B = m.makeLedger({ rates: MON.rates, houses: H, venue: V2, start: S }); const bad = days.slice().reverse().filter(k => JSON.stringify(B.day(k)) !== JSON.stringify(L.day(k))); line(!bad.length, `worked out again from the files as a reload would: ${days.length} days the same to the dollar${bad.length ? ' — NOT ' + bad.join(', ') : ''}`); if (days.some(k => { const a = L.total(k), b = B.day(k); return a.net !== b.net; })) { L.forget(); try { localStorage.removeItem(MON.dKey); } catch (e) { /* none */ } } }
+  // the seats: the game's own houses, where this page has them
+  { const bad = [], seen = [], D = ['2026-12-26', '2027-01-06', '2027-01-09', '2027-03-05', '2027-06-13'], S0 = [['h1', MDA.houses.h1], ['t2', MDA.houses.t2], ['cm', typeof CMH !== 'undefined' ? CMH : null]]; for (const [h, H] of S0) { if (!H || typeof H.fill !== 'function') continue; const Q = MON.rates.houses[h]; seen.push(h); for (const k of D) for (const [C, mat] of [[HOUSES[h].curtain, false], [HOUSES[h].matinee, true]]) if (Math.abs(H.fill({ key: `${H.key || h}|${k}|${Math.round(C)}`, matinee: mat }) - m.fillOf(Q.sell, h, k, C, mat)) > 1e-12) bad.push(`${h} ${k}`); if (H.ready && H.seats && (H.seats.length !== Q.seats || (h !== 'cm' && H.reach.length !== Q.reach))) bad.push(`${h} has ${H.seats.length} seats, ${H.reach.length} reached`); }
+    const n = vwAud && vwAud.seats ? vwAud.seats.length : null; if (VWA.fill !== MON.rates.houses.vw.sell.fixed || (n !== null && n !== MON.rates.houses.vw.seats)) bad.push(`the Van Wezel: ${n} seats, ${VWA.fill} sold`); line(!bad.length, `the tickets are the people in the seats: the houses' own rule for how full they are (${seen.concat('vw').join(', ')})${n ? `, ${n} seats counted` : ''}${bad.length ? ' — NOT ' + bad.slice(0, 5).join('; ') : ''}`); }
+  if (MON.V && ESC.C && MIDTOWN.trapdoor) { const N = monNow().key, D = MON.V.day(N), H = MIDTOWN.trapdoor.headcount(N, 1e9), bad = Object.keys(D.visits).filter(k => H[k] && sum(D.visits[k], v => v.size) !== H[k].visitors).map(k => `${k} ${sum(D.visits[k], v => v.size)} / ${H[k].visitors}`), same = [...ESC.C.ready].sort().join() === D.open.filter(k => k !== 'escape').sort().join(); line(!same || !bad.length || ESC.C.X.slots.some(s => s.skip.size), `The Trapdoor's tickets today are the building's own count of its people${same ? '' : ' (not compared: other attractions are open)'}${bad.length ? ': ' + bad.join(', ') : ''}`); }
+  // the receipts, and a purchase that is not kept
+  { const c = m.makeReceipt({ n: 2, price: 7500000, date: S }), q = m.readReceipt(c), bad = c.slice(0, -1) + (c.endsWith('7') ? '8' : '7'); line(q && q.n === 2 && q.price === 7500000 && q.date === S && !m.readReceipt(bad) && !m.readReceipt('MT-0000-0000-0000'), `a receipt round-trips (${c}) and one letter wrong fails`); }
+  // the panel's totals are the ledger's
+  { while (monAddUp(1e9)) { /* every day */ } const P = await monPanel('today', true), N0 = monNow; let ok = true, t = []; P.ready(); for (const tab of ['today', 'time']) { P.state.tab = tab; P.state.span = 'all'; P.draw(); const N = N0(), D = tab === 'today' ? L.day(N.key, N.t) : L.range(S, N.key, N), r = P.read(), near = (a, b) => Math.abs(a - b) <= 5; ok = ok && near(r.balance, monBalance()) && near(r.three[0], D.income) && near(r.three[1], D.cost) && near(r.three[2], D.net) && r.three[0] - r.three[1] === r.three[2]; t.push(`${tab} ${r.three.map($).join(' ')}`); } P.close(); line(ok, `the panel says what the books say: ${t.join('; ')}`); line(!P.running && !P.el.firstChild, 'shut, the panel runs nothing and holds nothing'); if (was) P.open(); }
+  const fails = out.filter(r => !r[0]).length; return { pass: !fails, rows: out, summary: `money: ${fails ? 'FAIL' : 'PASS'} — ` + out.sort((a, b) => a[0] - b[0]).map(r => `${r[0] ? 'ok' : 'FAIL'} ${r[1]}`).join(' · ') + ` (${Math.round(performance.now() - t0)} ms)` };
+}
+const MONEY_API = {
+  // each a Promise (the books are fetched the first time)
+  balance: async () => { await monLoad(); monStore(); return monBalance(); }, today: async () => { const L = await monLoad(), N = monNow(); return L.day(N.key, N.t); }, day: async k => (await monLoad()).day(k), range: async (from, to) => { const L = await monLoad(), N = monNow(); return L.range(from || L.start, to || N.key, N); },
+  buy: monBuy, get projects() { return MON.rates ? MON.rates.projects : null; }, bought: async () => { await monLoad(); return monStore().buys; }, receipt: async c => { await monLoad(); return MON.m.readReceipt(c); }, panel: (tab, on) => monPanel(tab, on), check: monCheck, get spec() { return MON; },
+};
+CHECK_ALL.push(['money', 'both', M => M.money.check()]);
 { const lxPanelTickWSA = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickWSA(dt); if (window.MIDTOWN && !window.MIDTOWN.flys) { window.MIDTOWN.flys = WS_API; window.MIDTOWN.props = WS_PROPS_API; } return a; }; }
 
 /* ---------------------------------------------------------------- BUILD MODE

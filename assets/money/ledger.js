@@ -1,0 +1,122 @@
+// THE MONEY: the books. A game's ledger, no real money anywhere (docs/money.md). Pure: no page, no three.js, no clock of its own, so
+// tools/money-check.mjs runs the same code in node. Every day's figures are worked out from its date alone (rates.json, the houses'
+// timetable, the building's own crowd), so they are the same at every load and go on while nobody is watching.
+//   const L = makeLedger({ rates, houses, venue });
+//   L.day('2026-12-26')         the whole day      L.day('2026-12-26', secs)   that day up to a moment (seconds after midnight)
+//   → { key, income, cost, net, groups: [{ id, name, note, income, cost, net, lines: [{ name, why, amount, parts: [[what, amount]] }] }] }
+// houses: { vw: { show, curtain, matinee, matineeDays, opens: 'YYYY-MM-DD' | null, dark: { 'YYYY-MM-DD': why } }, … } (minutes of the day)
+// venue: venue.js's days (or null: no Trapdoor). Whole dollars all through: a line is the sum of its parts, a group of its lines, a day of its groups.
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/, pad = n => String(n).padStart(2, '0'), R = Math.round, sum = (L, f) => L.reduce((n, x) => n + f(x), 0);
+export const dateOf = k => { const m = typeof k === 'string' && DAY.exec(k); if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3], 12); return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null; };
+export const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const plusDays = (k, n) => { const d = dateOf(k); return keyOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12)); };
+export const daysFrom = (a, b) => Math.round((Date.UTC(...ymd(b)) - Date.UTC(...ymd(a))) / 864e5);
+const ymd = k => { const m = DAY.exec(k); return [+m[1], +m[2] - 1, +m[3]]; };
+export const clock12 = m => { m = ((Math.floor(m) % 1440) + 1440) % 1440; const h = Math.floor(m / 60); return `${h % 12 || 12}:${pad(m % 60)} ${h < 12 ? 'am' : 'pm'}`; };
+export const money = n => `${n < 0 ? '−' : ''}$${Math.abs(R(n)).toLocaleString('en-US')}`;
+const minutes = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s); return m ? +m[1] * 60 + +m[2] : NaN; };
+
+/* ---- how many come: the game's own rule for a house (midtown.html: mdaSeed, vwaHash and each house's `fill`), so that the money is the people in the seats */
+const seedOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const hash01 = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+export function fillOf(sell, h, key, C, matinee) { return sell.fixed !== undefined ? sell.fixed : sell.base + sell.spread * hash01(seedOf(`${h}|${key}|${R(C)}`) + sell.salt) + (matinee ? sell.matinee : 0); }
+export function soldOf(H, h, key, C, matinee) { return Math.min(H.reach, R(H.seats * Math.min(H.sell.most ?? 1, fillOf(H.sell, h, key, C, matinee)))); }
+
+export const FLOORS = [['f1', '1st floor: the lobby, cafe and party rooms'], ['f2', '2nd floor: the escape rooms'], ['f3', '3rd floor: the arcade'], ['f4', '4th floor: bowling'], ['b1', 'Underground'], ['all', 'The whole building']];
+const FLOOR_OF = { escape: 'f2', arcade: 'f3', bowling: 'f4', lasertag: 'b1', minigolf: 'b1' };
+const line = (name, why, parts) => { parts = parts.filter(p => p[1]); return { name, why, parts, amount: sum(parts, p => p[1]) }; };
+const group = (id, name, note, lines) => { const income = sum(lines, l => sum(l.parts, p => Math.max(0, p[1]))), cost = -sum(lines, l => sum(l.parts, p => Math.min(0, p[1]))); return { id, name, note, lines, income, cost, net: income - cost }; };
+
+export function makeLedger({ rates, houses, venue = null, start = rates.start.date }) {
+  const cache = new Map(), S = { ...rates.start, date: start }, loan = S.how === 'loan' ? S.loan : null, seed = loan ? loan.amount : S.cash;
+  const holidayOf = key => { const md = key.slice(5); for (const [a, b, n] of rates.calendar.holidays) if (a <= b ? md >= a && md <= b : md >= a || md <= b) return n; return null; };
+  // what the day does to a seat's price
+  function priceDay(key, matinee) { const C = rates.calendar, h = holidayOf(key), d = dateOf(key).getDay(); return h ? [C.holiday, h + ' prices'] : matinee || d === 5 || d === 6 ? [C.weekend, 'weekend prices'] : [C.weekday, 'weekday prices']; }
+  // a house's performances on a date (the page's own rule: hsPerfs), or the reason there is none
+  function perfs(h, key) {
+    const H = houses[h]; if (!H.opens) return { why: 'No opening date yet' }; if (key < H.opens) return { why: `Opens ${longDate(H.opens)}` }; const off = H.dark && H.dark[key]; if (off) return { why: `No show today (${off})` };
+    const two = H.matineeDays.includes(dateOf(key).getDay()) && key !== H.opens; return { at: two ? [H.matinee, H.curtain] : [H.curtain] };
+  }
+  function show(h, key, C, matinee) {
+    const Q = rates.houses[h], n = soldOf(Q, h, key, C, matinee), [k, say] = priceDay(key, matinee), parts = []; let left = n;
+    Q.bands.forEach((b, i) => { const m = i === Q.bands.length - 1 ? left : Math.min(left, R(n * b.share)), p = R(b.price * k); left -= m; parts.push([`${m.toLocaleString('en-US')} × ${b.name.toLowerCase()} at ${money(p)}`, m * p]); });
+    const takes = sum(parts, p => p[1]), costs = Q.show.map(c => [c.name, -c.amount]).concat(Q.share.map(c => [`${c.name} (${c.pct}% of the tickets)`, -R(takes * c.pct / 100)])), at = clock12(C);
+    return { sold: n, takes, lines: [line(`Tickets, the ${at} show`, `${n.toLocaleString('en-US')} of ${Q.seats.toLocaleString('en-US')} seats sold, ${say}`, parts), line(`Running the ${at} show`, 'Paid at every performance', costs)] };
+  }
+  function house(h, key, t) {
+    const Q = rates.houses[h], P = perfs(h, key), f = Math.min(1, t / 86400), lines = []; let to = null;
+    (P.at || []).forEach((C, i) => { if (t < C * 60) { to ??= C; return; } lines.push(...show(h, key, C, P.at.length > 1 && i < P.at.length - 1).lines); });
+    lines.push(line('Keeping the building', P.at ? 'Every day, show or not' : 'Paid even with no show', Q.day.map(c => [c.name, -R(c.amount * f)])));
+    const note = !P.at ? P.why + ': nothing coming in' : to !== null ? `Next show ${clock12(to)}` : `${P.at.length} show${P.at.length > 1 ? 's' : ''}${t < 86400 ? ' played' : ''}`;
+    return group(h, `${Q.name} · ${houses[h].show}`, note, lines);
+  }
+  function trapdoor(key, t) {
+    if (!venue) return []; const V = venue.day(key), T = rates.trapdoor, D = V.hours, we = D.type === 'weekend', A = new Set(V.open), f = Math.min(1, t / 86400), G = {}, add = (k, l) => { if (l.parts.length) (G[k] ??= []).push(l); };
+    const L = k => (V.visits[k] || []).filter(v => v.at <= t), heads = l => sum(l, v => v.size), N = n => n.toLocaleString('en-US'); let takes = 0;
+    const sale = (k, floor, name, why, parts) => { const l = line(name, why, parts); takes += l.amount; add(floor, l); const s = T.stock[k]; if (s && l.amount) add(floor, line(s.name, `${s.pct}% of what it takes`, [[s.name, -R(l.amount * s.pct / 100)]])); };
+    const each = (k, floor, name, what) => { const l = L(k), n = heads(l); sale(k, floor, name, `${N(n)} people in ${N(l.length)} groups${t < 86400 ? ' so far' : ''}`, [[`${N(n)} × ${what} at ${money(T.sales[k].each)}`, n * T.sales[k].each]]); };
+    if (A.has('escape')) each('escape', 'f2', 'Escape-room tickets', 'players');
+    if (A.has('arcade')) each('arcade', 'f3', 'Arcade play cards', 'players');
+    if (A.has('bowling')) { const B = T.sales.bowling, l = L('bowling'), ev = minutes(B.eveningFrom) * 60, tier = { weekday: 0, evening: 0, weekend: 0 }; for (const v of l) tier[we ? 'weekend' : v.at >= ev ? 'evening' : 'weekday']++; const n = heads(l);
+      sale('bowling', 'f4', 'Lanes and shoes', `${N(n)} people on ${N(l.length)} lane bookings`, [...Object.entries(tier).map(([k, m]) => [`${N(m)} × a lane for an hour, ${k === 'weekend' ? 'weekend or holiday' : k === 'evening' ? 'weekday evening' : 'weekday'}, at ${money(B[k])}`, m * B[k]]), [`${N(n)} × shoe hire at ${money(B.shoes)}`, n * B.shoes]]); }
+    if (A.has('lasertag')) each('lasertag', 'b1', 'Laser tag', 'players'); if (A.has('minigolf')) each('minigolf', 'b1', 'Glow mini golf', 'rounds');
+    if (V.building) { each('cafe', 'f1', 'The cafe', 'customers'); const P = T.sales.party, l = L('party'), n = heads(l); sale('party', 'f1', 'Party rooms', `${N(l.length)} parties, ${N(n)} people`, [[`${l.length} × a party room at ${money(P.room)}`, l.length * P.room], [`${N(n)} × party food and a host at ${money(P.each)}`, n * P.each]]); each('shop', 'f1', 'The shop', 'customers'); }
+    // the wages: through the paid hours of the day
+    const W = T.wages, a = (D.open - W.aroundHours * 30) * 60, b = (D.close + W.aroundHours * 30) * 60, hrs = (b - a) / 3600, wf = Math.max(0, Math.min(1, (t - a) / (b - a)));
+    for (const [fl] of FLOORS) { const rows = W.roles.filter(r => r.floor === fl && (!r.for || r.for.split('|').some(k => A.has(k))) && (r.floor !== 'f1' || V.building)); if (!rows.length) continue; const m = r => we ? r.weekend : r.weekday, parts = rows.map(r => [`${r.name}: ${m(r) === 0.5 ? 'half a day' : m(r)} at $${r.rate.toFixed(2)} an hour`, -R(m(r) * r.rate * hrs * wf)]); parts.push([`Payroll tax and insurance (${W.extraPct}%)`, R(sum(parts, p => p[1]) * W.extraPct / 100)]); add(fl, line('Wages', `${sum(rows, m)} people on at once, ${+hrs.toFixed(1)} paid hours, ${we ? 'weekend or holiday' : 'weekday'} staffing`, parts)); }
+    // upkeep: every day, all day
+    const Q = T.repairs, B = T.building, fix = (k, fl, name) => { if (Q[k]) add(fl, line(name, 'Every day', Q[k].map(c => [c.name, -R(c.amount * f)]))); }; for (const k of A) fix(k, FLOOR_OF[k], `Repairs: ${{ escape: 'the escape rooms', arcade: 'the arcade', bowling: 'bowling', lasertag: 'laser tag', minigolf: 'mini golf' }[k]}`); if (V.building) fix('f1', 'f1', 'Repairs: the lobby and cafe'); fix('all', 'all', 'Looking after the building');
+    const used = new Set([...A].map(k => FLOOR_OF[k])); if (V.building) used.add('f1'); const yr = B.floorSqFt / 365, n = used.size;
+    add('all', line('Rent', `${N(B.floorSqFt * n)} square feet on ${n} floor${n > 1 ? 's' : ''} at ${money(B.rentSqFtYear)} a square foot a year`, [[`${n} floor${n > 1 ? 's' : ''} for the day`, -R(yr * n * B.rentSqFtYear * f)]]));
+    add('all', line('Power, water and insurance', 'Every day', [['Electricity, gas and water', -R(yr * n * B.powerSqFtYear * f)], ['Insurance', -R(B.insuranceDay * f)]]));
+    add('all', line('Card fees and advertising', 'A share of what the building takes', [[`Card fees (${B.cardPct}%)`, -R(takes * B.cardPct / 100)], [`Advertising (${B.advertisingPct}%)`, -R(takes * B.advertisingPct / 100)]]));
+    const open = `${clock12(D.open)} to ${clock12(D.close)}`; return FLOORS.filter(([k]) => G[k]).map(([k, name]) => group('td-' + k, name, k === 'all' ? `Open ${open}${D.why ? ', ' + D.why.replace(/^weekend$/, 'the weekend') : ''}` : '', G[k]));
+  }
+  // the loan: one payment a month, split into the bank's interest and what it pays back
+  const pay = (() => { if (!loan) return null; const r = loan.ratePct / 1200, n = loan.years * 12; return { n, r, each: R(loan.amount * r / (1 - (1 + r) ** -n)) }; })();
+  function loanDay(key, t) { if (!pay || dateOf(key).getDate() !== loan.payDay || key <= S.date || t < 9 * 3600) return null; const [y0, m0] = ymd(S.date), [y, m] = ymd(key), first = loan.payDay > ymd(S.date)[2] ? 0 : 1, k = (y - y0) * 12 + m - m0 - first; if (k < 0 || k >= pay.n) return null; let owe = loan.amount; for (let i = 0; i < k; i++) owe -= pay.each - R(owe * pay.r); const int = R(owe * pay.r), back = k === pay.n - 1 ? owe : pay.each - int; return group('loan', 'The bank loan', `Payment ${k + 1} of ${pay.n}`, [line('Loan payment', `${money(owe - back)} still owed after this one`, [['Interest to the bank', -int], ['Paid back', -back]])]); }
+  // ---- a day
+  function day(key, t = 86400) {
+    const whole = t >= 86400, v = venue ? venue.stamp(key) : '', ck = key + v; if (whole && cache.has(ck)) return cache.get(ck);
+    const groups = key < S.date ? [] : [...Object.keys(rates.houses).filter(h => houses[h]).map(h => house(h, key, t)), ...trapdoor(key, t), loanDay(key, t)].filter(Boolean), income = sum(groups, g => g.income), cost = sum(groups, g => g.cost), D = { key, t: whole ? 86400 : t, income, cost, net: income - cost, groups };
+    if (whole) { if (cache.size > 20) cache.delete(cache.keys().next().value); cache.set(ck, D); totals.set(ck, [income, cost]); } return D;
+  }
+  // a finished day's two numbers: kept once worked out (keep, below), its lines worked out again when they are asked for
+  const totals = new Map(), stamp = key => key + (venue ? venue.stamp(key) : ''), total = key => { const k = stamp(key); if (!totals.has(k)) day(key); const [income, cost] = totals.get(k); return { key, income, cost, net: income - cost }; };
+  // from … to, both in; now: { key, t } the day that is still going on (later days are left out)
+  function range(from, to, now) { const days = []; if (from < S.date) from = S.date; for (let k = from; k <= to && (!now || k <= now.key); k = plusDays(k, 1)) { const D = now && k === now.key ? day(k, now.t) : total(k); days.push({ key: k, income: D.income, cost: D.cost, net: D.net, going: !!(now && k === now.key) }); } return tally(days, from, to); }
+  const tally = (days, from, to) => { let best = null, worst = null; for (const d of days) if (!d.going) { if (!best || d.net > best.net) best = d; if (!worst || d.net < worst.net) worst = d; } return { from, to, days, income: sum(days, d => d.income), cost: sum(days, d => d.cost), net: sum(days, d => d.net), best, worst }; };
+  return { rates, seed, loan, pay, day, total, range, perfs, show, holidayOf, start: S.date, known: key => totals.has(stamp(key)), forget: () => { totals.clear(); cache.clear(); },
+    // the finished days before `before`, for the page to put away, and back in (only whole numbers under the same marks count)
+    keep: before => Object.fromEntries([...totals].filter(([k]) => k.slice(0, 10) < before)), restore: o => { let n = 0; for (const k in o) { const v = o[k]; if (dateOf(k.slice(0, 10)) && Array.isArray(v) && v.length === 2 && v.every(Number.isSafeInteger) && !totals.has(k)) { totals.set(k, [v[0], v[1]]); n++; } } return n; },
+    print: seedOf(JSON.stringify([rates, start, Object.entries(houses).map(([h, H]) => [h, H.curtain, H.matinee, H.matineeDays, H.opens, H.dark]), venue && venue.print])).toString(36),
+    balance: (now, buys = []) => seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) };
+}
+export function longDate(k) { const d = dateOf(k); return `${'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')[d.getDay()]} ${d.getDate()} ${'January February March April May June July August September October November December'.split(' ')[d.getMonth()]}`; }
+// days → weeks (Monday to Sunday): [{ key: the Monday, to, income, cost, net, n }]
+export function byWeek(days) { const out = []; for (const d of days) { const m = plusDays(d.key, -((dateOf(d.key).getDay() + 6) % 7)); let w = out[out.length - 1]; if (!w || w.key !== m) out.push(w = { key: m, to: d.key, income: 0, cost: 0, net: 0, n: 0, going: false }); w.to = d.key; w.income += d.income; w.cost += d.cost; w.net += d.net; w.n++; w.going ||= !!d.going; } return out; }
+
+/* ---- RECEIPTS: MT-XXXX-XXXX-XXXX, 60 bits: the project (6), the day since 1 January 2026 (13), the price in thousands (18), which of that day's (4), and a
+   check over all of it (19). An honour system, not a lock: a mistyped code fails. No I, L, O or U in a code; typed as 1, 1 and 0 they are read right. */
+const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', EPOCH = '2026-01-01', checkOf = p => { let h = seedOf('midtown.money|' + p.toString(36)); h = Math.imul(h ^ h >>> 15, 2246822519) >>> 0; h = Math.imul(h ^ h >>> 13, 3266489917) >>> 0; return (h ^ h >>> 16) & 0x7FFFF; };
+export function makeReceipt({ n, price, date, seq = 0 }) {
+  const d = daysFrom(EPOCH, date); if (!(n > 0 && n < 64 && d >= 0 && d < 8192 && price > 0 && price % 1000 === 0 && price / 1000 < 262144 && seq >= 0 && seq < 16)) throw new Error('a receipt cannot hold this');
+  const p = ((BigInt(n) << 13n | BigInt(d)) << 18n | BigInt(price / 1000)) << 4n | BigInt(seq), c = checkOf(p), mix = BigInt(seedOf('mix' + c)) * 0x155n & 0x1FFFFFFFFFFn; let v = (p ^ mix) << 19n | BigInt(c), s = ''; for (let i = 0; i < 12; i++) { s = ABC[Number(v & 31n)] + s; v >>= 5n; } return `MT-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
+}
+// → { n, price, date, seq, code } or null
+export function readReceipt(text) {
+  const s = String(text ?? '').toUpperCase().replace(/[\s\u2010-\u2015-]/g, '').replace(/^MT/, '').replace(/[IL]/g, '1').replace(/O/g, '0'); if (!/^[0-9A-HJKMNP-TV-Z]{12}$/.test(s)) return null;
+  let v = 0n; for (const c of s) v = v << 5n | BigInt(ABC.indexOf(c)); const c = Number(v & 0x7FFFFn), p = (v >> 19n) ^ (BigInt(seedOf('mix' + c)) * 0x155n & 0x1FFFFFFFFFFn); if (checkOf(p) !== c) return null;
+  const seq = Number(p & 15n), price = Number(p >> 4n & 0x3FFFFn) * 1000, d = Number(p >> 22n & 0x1FFFn), n = Number(p >> 35n); if (!n || !price) return null; const date = plusDays(EPOCH, d); return { n, price, date, seq, code: makeReceipt({ n, price, date, seq }) };
+}
+
+/* ---- WHAT IS KEPT (localStorage `midtown.money`): only what cannot be worked out again. Read as somebody else's text: a purchase stands only if its code says the same */
+export const STORE_KEY = 'midtown.money';
+export function readStore(text, rates, today) {
+  const out = { start: rates.start.date, buys: [], seen: {}, bad: 0 }; let a = null; try { a = typeof text === 'string' && text.length < 200000 ? JSON.parse(text) : null; } catch (e) { out.bad++; } if (!a || typeof a !== 'object' || Array.isArray(a)) return out;
+  if (a.start !== undefined && dateOf(a.start) && a.start >= rates.start.date && a.start <= today) out.start = a.start; else if (a.start !== undefined) out.bad++;
+  const have = new Set(); for (const b of (Array.isArray(a.buys) ? a.buys : []).slice(0, 1000)) { const q = b && readReceipt(b.code), P = q && rates.projects.find(p => p.n === q.n); if (!P || q.date < out.start || have.has(q.code)) { out.bad++; continue; } have.add(q.code); out.buys.push({ code: q.code, n: q.n, id: P.id, name: P.name, price: q.price, date: q.date, seq: q.seq, for: typeof b.for === 'string' ? b.for.replace(/[^\p{L}\p{N} &'!?.,:-]/gu, '').trim().slice(0, 60) : '' }); }
+  for (const k of Object.keys(rates.trapdoor.opened)) if (a.seen && typeof a.seen === 'object' && dateOf(a.seen[k]) && a.seen[k] <= today) out.seen[k] = a.seen[k];
+  return out;
+}
+export const writeStore = s => JSON.stringify({ v: 1, start: s.start, buys: s.buys.map(b => ({ code: b.code, item: b.id, price: b.price, date: b.date, ...(b.for ? { for: b.for } : {}) })), seen: s.seen });
