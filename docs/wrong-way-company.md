@@ -64,13 +64,24 @@ Do the same after a set helper moves marks.
 - The script's pauses are kept still. In the box nobody mouths anything: a hand and a nod stand for talk.
 - The band looks at nobody until 12 s into the finale.
 
+- Faces: the page's faces have eyes, lids, brows and a mouth. `MOODS` in company.js sets the expression at the key beats; the head turns to
+  whoever it looks at.
+- A skirt sits: whoever is seated in one wears it cut for sitting (`seatSkirt`), skinned to both thighs and shins, in every seated pose.
+
 ## Quick changes
 
-Young Annie, bar to court dress inside Date Rape (11 s), and garage to bar before it (12 s); Brett, shirt to suit (12 s): only with
-one worn under the other and two dressers. Young Annie into the polo (15 s) and into the pier jacket (16 s): a dresser standing by.
+None is under 12 s now (Young Annie into the court dress 14 s, into the bar clothes 13 s; Brett into the suit 13 s): a dresser standing by.
 
-## The crew
+## The crew (`assets/wrong-way/crew.js`, `assets/wrong-way-crew.json`)
 
-No crew bodies are made here. The sets move by themselves; the jobs, with times and crew marks, are `changeover` in
-`scenery-act2.js` (the intermission and the box) and the script's THE CHANGE paragraphs (Act One). In each Act One change the last
-scene's people leave from 1.2 s, the next scene's arrive by 1.6 s before it starts; nothing checks them against moving wagons.
+`crew.setScene(id, t)` on the sets' clock. The plan is worked out, not written: **open `tools/wrong-way/crew-plan.html` from a local server and
+press the button** (half a minute), and put the file it saves at `assets/wrong-way-crew.json`. Do that after changing a track in
+`scenery-act1.js`, the changeover in `scenery-act2.js`, or where anybody stands at the end or start of an Act One scene.
+
+- It reads what moves off the set modules themselves, gives each piece its hands (`HANDS`), and finds where to hold it: pushing from behind,
+  else beside it, else leading it backwards. What flies wants nobody on the stage; what rides on a wagon goes with it.
+- Every way, the crew's and the actors' off and on in the changes, is found in space and time (0.22 m, 0.18 s) round the sets as they
+  move and round each other. On the stage nobody goes through anything; in the wings, out of the house's sight, a way through a stored
+  piece is allowed at a price, because the stores there overlap.
+- The page prints what it came to: steps in scenery, people within 0.36 m, seconds idle on the stage. Read it before saving.
+- In the memory box the pieces go on resetting by themselves; the slider has its motor.

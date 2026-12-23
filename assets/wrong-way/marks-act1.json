@@ -158,6 +158,8 @@
       "gallery-front": {"x":5.45,"y":0,"z":2,"ry":-1.571,"kind":"stand","floor":0,"on":"gallery"},
       "gallery-beside": {"x":5.95,"y":0,"z":0.65,"ry":-0.524,"kind":"stand","floor":0,"on":"gallery"},
       "house-stair-top": {"x":-7.5,"y":0,"z":0.9,"ry":1.571,"kind":"enter","floor":0,"on":"deck","note":"Dee comes up the aisle and the stair from the house here"},
+      "aisle-foreperson": {"x":-8.9,"y":-1.07,"z":-3.4,"ry":0.873,"kind":"stand","floor":-1.07,"on":"deck","note":"in the house: the end of the front aisle, below the stage stair, turned to the bench"},
+      "aisle-door": {"x":-12.2,"y":-0.84,"z":-4.6,"ry":1.222,"kind":"enter","floor":-0.84,"on":"deck","note":"in the house: the side door the jury come back through"},
       "judge-off": {"x":4.9,"y":0,"z":5.35,"ry":1.571,"kind":"exit","floor":0,"on":"deck"},
       "bailiff-right": {"x":9.4,"y":0,"z":4.6,"ry":-1.571,"kind":"enter","floor":0,"on":"deck"},
       "prop-gavel": {"x":-0.22,"y":1.38,"z":3.88,"ry":3.142,"kind":"prop","floor":0.14,"on":"court"},

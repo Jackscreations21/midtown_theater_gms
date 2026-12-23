@@ -119,7 +119,7 @@ export const ACT1 = {
   },
   // ---- 5. THE COURTROOM. The jury is the audience.
   [S(5)](b) {
-    b.on('judge', 'judge', 'rail').on('okafor', 'prosecution-stand', 'counsel').on('walt', 'defence-chair-haskell', 'sit-table').on('brett', 'defence-chair-brett', 'sit-table').on('cal', 'gallery-cal', 'sit-forward').on('lupe', 'gallery-lupe', 'sit').on('young', 'witness-stand', 'rail').off('dee', 'house-stair-top').off('gil', 'house-stair-top');
+    b.on('judge', 'judge', 'rail').on('okafor', 'prosecution-stand', 'counsel').on('walt', 'defence-chair-haskell', 'sit-table').on('brett', 'defence-chair-brett', 'sit-table').on('cal', 'gallery-cal', 'sit-forward').on('lupe', 'gallery-lupe', 'sit').on('young', 'witness-stand', 'rail').off('dee', 'house-stair-top').off('gil', 'aisle-door');
     b.talk('walt', 't').talk('brett', '').talk('dee', 's').talk('okafor', 't');
     for (const w of ['judge', 'okafor', 'walt', 'young', 'lupe', 'dee']) b.look(w, 0, 'auto'); b.look('brett', 0, 'none').look('cal', 0, 'young');
     b.go('okafor', b.l(2, -0.2), 'examining', 'stand').look('judge', b.e(9), 'lupe').do('lupe', b.e(9, 0.2), 'nod-sit', 1).look('lupe', b.e(9, 2), 'gallery-front').look('judge', b.l(10), 'auto').look('lupe', b.l(11), 'auto');
@@ -135,10 +135,10 @@ export const ACT1 = {
     b.go('okafor', b.l(69, -1), 'prosecution-stand', 'counsel').go('dee', b.l(69, 1.6), 'witness-stand-standing', 'stand', { v: [['witness-steps', -2, -0.65], 'witness-steps'], speed: 1.35 }).do('dee', b.end('dee'), 'oath', 2.2).go('dee', b.end('dee') + 2.2, 'witness-stand', 'rail').go('okafor', b.l(70, -1.6), 'examining', 'stand');
     b.turn('okafor', b.l(76, 2), 'witness-stand').go('walt', b.l(77, -0.6), 'defence-stand-haskell', 'counsel').go('walt', b.e(78, 0.4), 'defence-chair-haskell', 'sit-table').look('dee', b.l(79), 'none').still(b.e(79), b.l(80));
     b.go('okafor', b.e(79, 1), 'prosecution-chair', 'sit-flat', { v: [['prosecution-stand', 0.4, -0.5]] }).pose('cal', b.e(79, 3), 'sit').pose('brett', b.e(79, 3), 'sit-flat').pose('walt', b.e(79, 3), 'sit-flat');
-    b.go('gil', b.l(80, -4.6), ['house-stair-top', 0.7, 0.1], 'hold1', { walk: 'hold1', f: -120 }).look('gil', b.l(80), 'judge').look('judge', b.e(85), 'none');
+    b.go('gil', b.l(80, -5.2), 'aisle-foreperson', 'hold1', { walk: 'hold1' }).look('gil', b.l(80), 'judge').look('judge', b.e(85), 'none');
     b.go('brett', b.e(82, 0.2), 'defence-stand-brett', 'stand').do('brett', b.end('brett') + 0.1, 'button', 1.6).go('walt', b.e(82, 0.3), 'defence-stand-haskell', 'stand').look('brett', b.l(83), 'gil').look('walt', b.l(83), 'gil').look('okafor', b.l(83), 'gil').look('cal', b.l(83), 'gil').look('lupe', b.l(83), 'gil').look('young', b.l(83), 'gil');
     b.still(b.e(84), b.l(85)).go('brett', b.e(84, 1), 'defence-chair-brett', 'sit-forward').look('brett', b.e(84), 'none').look('young', b.e(84, 0.6), 'brett').look('lupe', b.e(84), 'young').turn('walt', b.e(84, 2), 'defence-chair-brett').do('walt', b.e(84, 2.5), 'hand-shoulder', 1.6).look('walt', b.e(84), 'none');
-    b.do('judge', b.e(85, 0.2), 'gavel', 1).go('gil', b.e(85, 0.4), 'enter-left', 'stand', { off: 1 });
+    b.do('judge', b.e(85, 0.2), 'gavel', 1).go('gil', b.e(85, 0.4), 'aisle-door', 'stand', { off: 1 });
     b.go('brett', b.e(85, 1.4), 'bailiff-right', 'stand', { v: ['defence-stand-brett', ['gallery-front', -0.7, 1.35]], off: 1, speed: 1.3 }).go('judge', b.e(85, 2.2), 'judge-off', 'stand', { v: ['judge-steps'], off: 1 }).go('walt', b.e(85, 4.2), ['bailiff-right', 0, 0], 'stand', { v: [['defence-stand-haskell', -0.4, 0.95], ['gallery-front', -0.9, 1.4]], off: 1, speed: 1.3 });
     b.go('dee', b.e(85, 1.6), 'witness-stand-standing', 'stand').go('dee', b.end('dee') + 0.05, ['gallery-beside', -0.35, 0.15], 'stand', { v: ['witness-steps', ['to-the-jury', 0, 0.15], ['defence-stand-brett', 0, -0.72]], speed: 1.65, f: -120 }).do('dee', b.end('dee') - 0.1, 'hand-shoulder', 1.3).go('dee', b.end('dee') + 1.1, 'exit-right', 'stand', { v: [['gallery-beside', 0.6, -0.35]], off: 1, speed: 1.4 }).look('dee', b.l(85), 'none');
     b.look('young', b.e(85, 8), 'none').pose('lupe', b.l(86, -3.6), 'sit').go('lupe', b.l(86, -2.4), 'gallery-front', 'stand', { f: -110 }).look('lupe', b.l(86, -1), 'young').look('cal', b.l(86), 'young').look('young', b.l(86, 0.4), 'none');

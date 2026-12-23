@@ -29,7 +29,7 @@ export function stateAt(q, t) {
   if (k > 0) {
     const h = H[3], kneel = H[4] === 'kneel', low = cl((0.95 - h) / 0.6), lean = kneel ? 0.55 : 0.1 + 0.55 * low + 0.1 * sm(v / 0.6), drop = kneel ? 0.42 : 0.16 * low, [fw, ab, el] = reach(Math.max(0.42, Math.min(1.12, h * 0.95)), 0.42, drop, lean), S = Math.abs(side);
     const set = (i, x) => { V[i] += (x - V[i]) * k; };
-    for (const [i, sgn] of [[8, 1], [13, -1]]) { const near = side * sgn > 0 ? S : 0, far = side * sgn < 0 ? S : 0; set(i, fw * (1 - S) + near * 0.45 + far * 0.15); set(i + 1, ab * (1 - S) + near * 0.95 + far * 0.08); set(i + 2, el * (1 - S) + near * 0.35 + far * 0.35); set(i + 3, 0); set(i + 4, -0.5 * (1 - S)); }
+    for (const [i, sgn] of [[8, 1], [13, -1]]) { const near = side * sgn > 0 ? S : 0, far = side * sgn < 0 ? S : 0; set(i, fw * (1 - S) + near * 0.45 + far * 0.15); set(i + 1, ab * (1 - S) + near * 0.62 + far * 0.08); set(i + 2, el * (1 - S) + near * 0.35 + far * 0.35); set(i + 3, 0); set(i + 4, -0.5 * (1 - S)); }
     set(18, lean * (1 - 0.7 * S)); set(21, -lean * 0.45); set(28, Math.max(V[28], drop)); if (kneel) { set(0, 0.16); set(4, -0.2); set(1, 0); set(5, 0.06); set(6, 0.7); }
   }
   s.V = V; s.hold = H && k > 0.5 ? H[2] : null; s.k = k; return s;

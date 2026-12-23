@@ -3755,3 +3755,21 @@ include the place a failure would show — the corridor behind the house, not on
 - **Walk pressed out in the open puts you in house 1's stalls** (no roof within 40 m read as "outside the building"): on the street it is allowed now.
 - **A place he can jump to from the menu must load from inside as well**: a start that waits for "the street is drawn" never comes when the first view is a windowless room.
 - **The comment trap, again**: a `//` note put after `{` in a scripted edit swallowed the line. `node --input-type=module --check < file.js` after every edit.
+
+## From filling Wrong Way's gaps (2026-12-23, `ww-gaps`; the owner: "fill the gaps")
+
+- **`colliderStale()` on anything that changes during a show costs a whole grid** (1.1 million triangles, 130 to 180 ms, plus every lamp's
+  landing). A set that moves wants a grid of its own, sliced over frames (`assets/wrong-way/walk-grid.js`), hooked into `builtHit`.
+- **A `BatchedMesh` in the page's grid is taken without its instances' matrices**: all of Act One's wagons were piled at the stage's
+  centre for the walk. Take the pieces' own meshes.
+- **The lamps on an electric are units of their own, not part of the lineset**: flying a house line by `uFly` leaves its lamps in the air.
+  Move `unit.position.y` with it and put back the very number it had.
+- **A lineset's "clear" is its load's depth against what is under it at that depth**, not against the tallest point of what flies past:
+  the Act Two loft is 7.3 m tall at its truss and 4.4 m under the border.
+- **Front of house units have no idea a false proscenium is there**: their cones light it as eight ovals. Leave them out of the looks behind it.
+- **A skirt skinned to the hips hangs through the chair of whoever sits.** Give the seated body the same mesh with the skirt's vertices taken
+  in and weighted to the thighs and shins; share every other attribute, and never dispose it on its own.
+- **Extending a change by scaling its clock speeds the scenery up**; adding a lead and a tail outside the moves keeps every checked crossing.
+- **Test harness: the module cache survives a reload.** `Network.setCacheDisabled` or an edited module is the old one.
+- **Test harness: without a click there is no sound context** and anything that waits for one looks broken: `Input.dispatchMouseEvent`.
+- **An inserted `//` comment in the middle of a one-line function comments out the rest of it**: `node --check` every module after an edit.

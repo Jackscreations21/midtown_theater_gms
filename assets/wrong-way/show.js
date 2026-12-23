@@ -88,7 +88,7 @@ const tvCol = (t, seed = 0) => { const q = t * 0.35 + seed * 3, i = Math.floor(q
 // THE SOURCES: soft lights placed where the light would come from (the page's air pass lights whatever surface they reach; no
 // shadows, so a source that belongs to one area is CLIPPED to that area's box: `in`). pos, aim + cone (half, degrees; none: every way),
 // r the range, col, fall the falloff, k its own trim.
-const BOX = { room: [[0.06, -0.1, 1.2], [8.4, 2.72, 5.35]], box: [[-8.4, -0.1, 1.6], [-0.06, 2.62, 5.4]], loft: [[-8.6, 2.72, 1.2], [8.6, 9.5, 6.2]], stage: [[-16, -0.2, -0.85], [16, 16, 15]], portal: [[-9.2, -0.1, 0.3], [9.2, 13.5, 0.62]] };
+const BOX = { room: [[0.06, -0.1, 1.2], [8.4, 2.72, 5.35]], box: [[-8.4, -0.1, 1.6], [-0.06, 2.62, 5.4]], loft: [[-8.6, 2.72, 1.2], [8.6, 9.5, 6.2]], stage: [[-16, -0.2, -0.85], [16, 16, 15]], portal: [[-9.2, -0.1, 0.3], [9.2, 13.5, 0.62]], aisle: [[-13.5, -1.9, -7], [-5.5, 1.4, -1.5]] };
 export const SRC = {
   // Act One, general
   frontL: { pos: [6.5, 7.2, -3.5], aim: [2.2, 1.1, 3.4], cone: 30, r: 20, col: '#ffe2bd', fall: 0.004 },
@@ -341,6 +341,7 @@ function finish(o, seg, t, D, P) {
     } break;
     case 'ww-spoken-act1-scene3': { const c = 0.86 + 0.14 * noise(t * 2.2, 3); mul(o, 'candle', c); o.pm.candle = c; if (o.src.sunset) { const k = ramp(t, 60, 320); o.src.sunset = mix3(o.src.sunset, [o.src.sunset[0], o.src.sunset[1] * 0.55, o.src.sunset[2] * 0.25], k); } } break;
     case 'ww-spoken-act1-scene4': { const f = 0.86 + 0.14 * noise(t * 1.1, 4); mul(o, 'neon', f); o.pm.neon = f; const g = win(t, 225, 227, 231, 233); X([-4.4, 1.6, 4.0], [-4.4, 0.5, 4.5], 50, 3, '#b8c8ff', 0.3 * g, 0.1); o.pm['garage phone'] = g; } break;   // (the phone ringing in the masked garage: a faint light)
+    case 'ww-spoken-act1-scene5': X([-5.2, 5.2, -7.5], [-8.9, -0.1, -3.4], 15, 13, '#eef2e0', 0.6 * win(t, 299, 303, 332, 336), 0.01, 'aisle'); break;   // (the foreperson, standing in the house with the verdict)
     case 'ww-spoken-act1-scene6': {
       o.fire = ramp(t, 55, 165); if (t > 243.6) o.pm['that dies'] = 0;
       const g = tvK(t, 7); tintTV(o, 'shopTVs', g, t, 8); o.pm.shop = g;

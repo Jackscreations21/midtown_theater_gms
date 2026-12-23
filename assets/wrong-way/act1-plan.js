@@ -150,6 +150,7 @@ m('defence-stand-haskell', 'tableDef', 0.98, 0.45, 160, 'stand'); m('defence-sta
 [['annie', 0.62], ['lupe', 0.0], ['cal', -0.62]].forEach(([n, x]) => m('gallery-' + n, 'gallery', -x, 0.0, 0, 'sit', 0.46));
 m('gallery-front', 'gallery', 0.0, 0.85, 0, 'stand'); m('gallery-beside', 'gallery', -1.35, 0.35, 60, 'stand');
 m('house-stair-top', 'deck', 7.50, -0.90, -90, 'enter', 0, { note: 'Dee comes up the aisle and the stair from the house here' });
+m('aisle-foreperson', 'deck', 8.90, 3.40, -130, 'stand', -1.07, { floor: -1.07, note: 'in the house: the end of the front aisle, below the stage stair, turned to the bench' }); m('aisle-door', 'deck', 12.20, 4.60, -110, 'enter', -0.84, { floor: -0.84, note: 'in the house: the side door the jury come back through' });
 m('judge-off', 'deck', -4.90, -5.35, -90, 'exit'); m('bailiff-right', 'deck', -9.40, -4.60, 90, 'enter');
 m('prop-gavel', 'court', -0.20, -0.16, 0, 'prop', 1.24); m('prop-files-prosecution', 'tablePros', -0.25, 0.05, 0, 'prop', 0.76);
 m('prop-briefcase', 'tablePros', 0.52, 0.0, 0, 'prop', 0.76); m('prop-files-defence', 'tableDef', 0.25, 0.05, 0, 'prop', 0.76);
