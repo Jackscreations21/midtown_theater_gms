@@ -74,7 +74,7 @@ export function makeConcert({ THREE, kit, parent, sun, blockMap, D, PLAN }) {
   const glareG = inst(quad, NH + NB, { iO: 3, iD: 3, iC: 3, iS: 2 });
   add(glareG, shader('glare', `attribute vec3 iO, iD, iC; attribute vec2 iS; varying vec2 vQ; varying vec3 vC; void main(){ vec4 c = modelViewMatrix * vec4(iO, 1.0); vec3 d = normalize((modelViewMatrix * vec4(iD, 0.0)).xyz), e = normalize(-c.xyz); float a = clamp(dot(d, e), 0.0, 1.0), f = 0.16 + 0.84 * pow(a, iS.y);
       float on = max(max(iC.r, iC.g), iC.b) > 0.0005 ? 1.0 : 0.0; vC = iC * f; c.xyz += e * 0.2; c.xy += position.xy * iS.x * (0.65 + 0.5 * f) * on; vQ = position.xy; gl_Position = projectionMatrix * c; }`,
-    `varying vec2 vQ; varying vec3 vC; void main(){ float r = length(vQ); if (r > 1.0) discard; float g = exp(-r * r * 9.0) * 0.55 + exp(-r * r * 90.0) * 0.6 + 0.05 * pow(1.0 - r, 2.0); g += 0.12 * exp(-abs(vQ.y) * 34.0) * pow(1.0 - r, 2.5); gl_FragColor = vec4(vC * g * smoothstep(1.0, 0.75, r), 1.0);${END}}`, {}), 'glare', 8);
+    `varying vec2 vQ; varying vec3 vC; void main(){ float r = length(vQ); if (r > 1.0) discard; float g = exp(-r * r * 9.0) * 0.55 + exp(-r * r * 90.0) * 0.6 + 0.05 * pow(1.0 - r, 2.0); g += 0.07 * exp(-abs(vQ.y) * 18.0) * pow(1.0 - r, 2.5); gl_FragColor = vec4(vC * g * smoothstep(1.0, 0.75, r), 1.0);${END}}`, {}), 'glare', 8);
 
   // 6: where a beam lands: on the deck, or on the wall
   const poolG = inst(quad, NH, { iO: 3, iU: 3, iV: 3, iC: 3 });
@@ -88,7 +88,7 @@ export function makeConcert({ THREE, kit, parent, sun, blockMap, D, PLAN }) {
     VN + `uniform sampler2D uMap; uniform vec3 uW[${NW}]; uniform vec4 uSun; uniform float uT; varying vec3 vP;
     void main(){ vec3 tex = texture2D(uMap, vP.xy / 1.6).rgb; tex *= tex; float h = (vP.y - ${D.deck.toFixed(2)}) / ${(D.wallTop - D.deck).toFixed(2)}; vec3 c = vec3(0.0);
       for (int i = 0; i < ${NW}; i++) { float x = -7.2 + 1.6 * float(i), w = 0.26 + 0.72 * h, q = (vP.x - x) / w; c += uW[i] * exp(-q * q) * (0.13 + 1.1 * exp(-h * 2.3)) * smoothstep(0.0, 0.05, h + 0.02); }
-      vec2 s = vP.xy - vec2(${PLAN.sun.x.toFixed(2)}, ${(PLAN.sun.y - 0.06).toFixed(2)}); float r = length(s), a = atan(s.y, s.x); c += uSun.rgb * (exp(-max(r - 0.95, 0.0) * 1.25) * 0.75 + 0.25 * exp(-max(r - 0.9, 0.0) * 0.6) * pow(0.5 + 0.5 * sin(a * 13.0 + uSun.w), 3.0));
+      vec2 s = vP.xy - vec2(${PLAN.sun.x.toFixed(2)}, ${(PLAN.sun.y - 0.06).toFixed(2)}); float r = length(s), a = atan(s.y, s.x); c += uSun.rgb * (exp(-max(r - 0.95, 0.0) * 1.7) * 0.5 + 0.3 * exp(-max(r - 0.9, 0.0) * 0.6) * pow(0.5 + 0.5 * sin(a * 13.0 + uSun.w), 3.0));
       c *= 0.82 + 0.36 * vn(vec3(vP.xy * 0.7, uT * 0.12)); gl_FragColor = vec4(c * tex, 1.0);${END}}`, { uMap: { value: blockMap }, uW: { value: uW }, uSun: { value: uSun } }), 'wall light', 1);
 
   // 8: the LED banners, the light tubes, the riser's edge. iK: x kind (0 banner, 1 tube), y which, z along it 0…1
@@ -102,7 +102,7 @@ export function makeConcert({ THREE, kit, parent, sun, blockMap, D, PLAN }) {
       if (m < 0.5) { float i = floor(q.x / 0.224), b = floor(uB), e = fract(uB), n = mix(h1(vec3(i, b, 3.0)), h1(vec3(i, b + 1.0, 3.0)), smoothstep(0.75, 1.0, e)); float h = (0.3 + 1.7 * n) * (1.0 - 0.28 * e) * (0.55 + 0.6 * uLv); v = step(y, h) * (0.45 + 0.55 * step(fract(y / 0.112), 0.78)) * (0.55 + 0.45 * y / max(h, 0.1)); c = clamp(y / 1.9, 0.0, 1.0); }
       else if (m < 1.5) { float w = sin(q.x * 1.3 + uT * 0.5 + 1.4 * sin(q.y * 1.1 - uT * 0.3)) + sin(q.y * 2.1 - uT * 0.42 + q.x * 0.5); v = 0.12 + 0.88 * pow(0.5 + 0.25 * w, 2.2); c = 0.5 + 0.5 * sin(q.x * 0.6 - uT * 0.23 + q.y); }
       else if (m < 2.5) { float f = d * 0.62 - uB * 0.125; v = 0.06 + pow(0.5 + 0.5 * cos(6.2832 * f), 5.0) * (1.15 - d * 0.11); c = step(0.5, fract(f * 0.5 + 0.25)); }
-      else if (m < 3.5) { float f = fract(abs(q.x) * 0.16 - uB * 0.25), g = fract(q.y * 0.5 + uB * 0.5); v = exp(-f * 7.0) + 0.45 * exp(-abs(g - 0.5) * 26.0) + 0.05; c = step(0.5, fract(floor(uB) * 0.5)) * 0.75 + 0.2; }
+      else if (m < 3.5) { float f = fract(abs(q.x) * 0.16 - uB * 0.25), g = fract(q.y * 0.5 + uB * 0.5); v = exp(-f * 3.6) * (0.75 + 0.25 * step(0.35, fract(q.x / 0.224))) + 0.4 * exp(-abs(g - 0.5) * 22.0) + 0.1; c = clamp(f * 1.6, 0.0, 1.0); }
       else if (m < 4.5) { float n = vn(vec3(q.x * 1.5, q.y * 1.1 - uT * 0.8, uT * 0.3)) * 0.65 + vn(vec3(q.x * 3.6, q.y * 2.6 - uT * 1.7, uT * 0.5)) * 0.35; float f = smoothstep(0.28, 0.85, n + (0.75 - y) * 0.36); v = f * 0.95 + 0.04; c = 1.0 - smoothstep(0.45, 0.95, f); vec2 s = vec2(q.x * 7.0, q.y * 5.0 - uT * 2.1), id = floor(s); float k = step(0.955, h1(vec3(id, 1.0))); v = max(v, k * smoothstep(0.5, 0.1, length(fract(s) - 0.5)) * 0.8); }
       else if (m < 5.5) { vec2 w = q * 1.5; for (int i = 0; i < 3; i++) w += vec2(sin(w.y * 1.25 + uT * 0.45), cos(w.x * 1.1 - uT * 0.38)) * 0.55; v = 0.1 + 0.95 * pow(1.0 - abs(sin(w.x) * cos(w.y)), 5.0); c = clamp(0.25 + y * 0.42, 0.0, 1.0); }
       else if (m < 6.5) { vec2 s = vec2(q.x * 3.1, q.y * 3.1 - uT * 0.16), id = floor(s), o = vec2(h1(vec3(id, 5.0)), h1(vec3(id, 6.0))) * 0.6 + 0.2; float k = step(0.45, h1(vec3(id, 4.0))); v = 0.05 + k * smoothstep(0.24, 0.0, length(fract(s) - o)) * (0.55 + 0.45 * sin(uT * 0.8 + h1(vec3(id, 7.0)) * 6.28)); c = h1(vec3(id, 8.0)); }
@@ -112,7 +112,7 @@ export function makeConcert({ THREE, kit, parent, sun, blockMap, D, PLAN }) {
       if (vK.x < 0.5) { vec2 px = vP.xy / 0.056, w = fwidth(px), q = (floor(px) + 0.5) * 0.056 - vec2(${PLAN.sun.x.toFixed(2)}, ${(PLAN.sun.y - 0.06).toFixed(2)}); vec2 f = fract(px) - 0.5; float dot1 = smoothstep(0.5, 0.26, length(f)) * 1.55, soft = clamp(max(w.x, w.y) * 2.2 - 0.35, 0.0, 1.0);
         vec2 a = pic(uP.x, q); col = mix(uC1, uC2, a.y) * a.x; if (uP.z < 0.999) { vec2 b = pic(uP.y, q); col = mix(mix(uC3, uC4, b.y) * b.x, col, uP.z); } col *= mix(dot1, 0.72, soft); }
       else { float s = vK.z, ch = 0.5 + 0.5 * cos(6.2832 * (s * 0.7 + abs(vK.y - 3.5) * 0.14 - uB * 0.25)); col = mix(uT1, uT2, mod(floor(abs(vK.y - 3.5) + 0.6), 2.0)) * uTb.x * mix(1.0, pow(ch, 3.0) * 1.25, uTb.y); }
-      gl_FragColor = vec4(min(col, vec3(0.9)), 1.0);${END}}`, UL, { blending: THREE.NormalBlending, depthWrite: true, side: THREE.DoubleSide }), 'LED', 1);
+      gl_FragColor = vec4(min(col, vec3(1.3)), 1.0);${END}}`, UL, { blending: THREE.NormalBlending, depthWrite: true, side: THREE.DoubleSide }), 'LED', 1);
 
   // 9: smoke hanging in the light: a sheet behind the band, a thinner one before them
   const smokeG = new THREE.BufferGeometry(); { const p = [], k = [], ix = []; for (const [z, a] of [[4.7, 1], [2.25, 0.4]]) { const o = p.length / 3; for (const [x, y] of [[-8.1, 2.82], [8.1, 2.82], [8.1, 7.6], [-8.1, 7.6]]) { p.push(x, y, z); k.push(a); } ix.push(o, o + 1, o + 2, o, o + 2, o + 3); } smokeG.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); smokeG.setAttribute('aK', new THREE.Float32BufferAttribute(k, 1)); smokeG.setIndex(ix); }
@@ -169,7 +169,7 @@ export function makeConcert({ THREE, kit, parent, sun, blockMap, D, PLAN }) {
   function set(id, t, { T = 0, hem = 9 } = {}) {
     find(id, t, T); const { a, b, k, beat, hit } = S, p = beat / 4, lv = 0.78 + 0.3 * S.lv, M = S.lit * lv, one = k >= 0.999 || a === b;
     U.uT.value = T % 3600; U.uB.value = beat; U.uHem.value = hem; const haze = mixN('haze'), hk = 0.55 + 0.6 * haze;
-    const B = beamG.userData.A, G = glareG.userData.A, Q = poolG.userData.A, gl = glass.instanceColor.array; let power = 0, sr = 0, sg = 0, sb = 0;
+    const P0 = b.fm === 'pin' || b.fm === 'solo', B = beamG.userData.A, G = glareG.userData.A, Q = poolG.userData.A, gl = glass.instanceColor.array; let power = 0, sr = 0, sg = 0, sb = 0;
     for (let j = 0; j < NH; j++) {
       const h = HEADS[j], [lk, mk, ck] = KIND[h.row], ix = h.i, ci = ck === 'cF' ? ix : Math.floor(abs(ix - (h.n - 1) / 2));
       let L = b[lk] * dim(b, ix, h.n, beat), c = b[ck][ci % 2]; aim(h, b[mk], p, b.r, b.a, d1); if (b[mk] === 'solo' && ix !== h.n - 3 && ix !== h.n - 2) L = 0; c3[0] = c[0] * L; c3[1] = c[1] * L; c3[2] = c[2] * L;
@@ -178,11 +178,12 @@ export function makeConcert({ THREE, kit, parent, sun, blockMap, D, PLAN }) {
       const py = h.y + h.up * DROP, J = j * 3, ox = h.x + d1[0] * 0.17, oy = py + d1[1] * 0.17, oz = h.z + d1[2] * 0.17;
       // where it lands: the deck, the wall, or out over the house
       let len = 13, land = 0; if (d1[1] < -0.02) { const l = (D.deck + 0.012 - oy) / d1[1], z = oz + d1[2] * l, x = ox + d1[0] * l; if (z > D.z0 && z < D.z1 && abs(x) < 8.1 && l < len) { len = l; land = 1; } } if (d1[2] > 0.05) { const l = (D.z1 - 0.056 - oz) / d1[2], y = oy + d1[1] * l, x = ox + d1[0] * l; if (l < len && y < D.wallTop && abs(x) < 8) { len = l; land = 2; } }
-      const tan = h.row === 'front' ? 0.075 : h.row === 'floor' ? 0.036 : 0.05, g = (h.row === 'front' ? 0.2 : 0.5) * hk;
+      if (d1[2] < -0.02) { const l = (0.5 - oz) / d1[2]; if (l < len && (abs(ox + d1[0] * l) > 8.35 || oy + d1[1] * l > 7.7)) len = l; }                     // stopped by the proscenium wall, not through it
+      const tan = h.row === 'front' ? 0.075 : h.row === 'floor' ? 0.036 : 0.05, g = (h.row === 'front' ? 0.22 : 0.6) * hk;
       B.iO[J] = ox; B.iO[J + 1] = oy; B.iO[J + 2] = oz; B.iD[J] = d1[0]; B.iD[J + 1] = d1[1]; B.iD[J + 2] = d1[2]; for (let q = 0; q < 3; q++) B.iC[J + q] = c3[q] * g; B.iS[j * 4] = 0.085; B.iS[j * 4 + 1] = tan; B.iS[j * 4 + 2] = len; B.iS[j * 4 + 3] = land ? 0 : 1;
-      G.iO[J] = ox; G.iO[J + 1] = oy; G.iO[J + 2] = oz; G.iD[J] = d1[0]; G.iD[J + 1] = d1[1]; G.iD[J + 2] = d1[2]; for (let q = 0; q < 3; q++) { G.iC[J + q] = c3[q] * 1.5; gl[J + q] = 0.012 + c3[q] * 0.8 + w * 0.1; } G.iS[j * 2] = 0.62; G.iS[j * 2 + 1] = 5;
+      G.iO[J] = ox; G.iO[J + 1] = oy; G.iO[J + 2] = oz; G.iD[J] = d1[0]; G.iD[J + 1] = d1[1]; G.iD[J + 2] = d1[2]; for (let q = 0; q < 3; q++) { G.iC[J + q] = c3[q] * 1.5; gl[J + q] = 0.012 + c3[q] * 1.5 + w * 0.16; } G.iS[j * 2] = 0.62; G.iS[j * 2 + 1] = 5;
       if (land) { const r = 0.085 + tan * len, nx = 0, ny = land === 1 ? 1 : 0, nz = land === 2 ? -1 : 0, dn = abs(d1[0] * nx + d1[1] * ny + d1[2] * nz) || 1; let ux, uy, uz; if (land === 1) { ux = d1[0]; uy = 0; uz = d1[2]; } else { ux = d1[0]; uy = d1[1]; uz = 0; } const l = Math.hypot(ux, uy, uz) || 1; if (l < 1e-3) ux = 1; ux /= l; uy /= l; uz /= l; const e = r / Math.max(0.28, dn), wx = land === 1 ? -uz : -uy, wy = land === 1 ? 0 : ux, wz = land === 1 ? ux : 0;
-        Q.iO[J] = ox + d1[0] * len; Q.iO[J + 1] = land === 1 ? D.deck + 0.013 + (h.y > 5 ? 0.002 : 0) + j * 0.0002 : oy + d1[1] * len; Q.iO[J + 2] = land === 2 ? D.z1 - 0.057 : oz + d1[2] * len; Q.iU[J] = ux * e; Q.iU[J + 1] = uy * e; Q.iU[J + 2] = uz * e; Q.iV[J] = wx * r; Q.iV[J + 1] = wy * r; Q.iV[J + 2] = wz * r; const g2 = land === 1 ? 0.3 : 0.4; for (let q = 0; q < 3; q++) Q.iC[J + q] = c3[q] * g2; }
+        Q.iO[J] = ox + d1[0] * len; Q.iO[J + 1] = land === 1 ? D.deck + 0.013 + (h.y > 5 ? 0.002 : 0) + j * 0.0002 : oy + d1[1] * len; Q.iO[J + 2] = land === 2 ? D.z1 - 0.057 : oz + d1[2] * len; Q.iU[J] = ux * e; Q.iU[J + 1] = uy * e; Q.iU[J + 2] = uz * e; Q.iV[J] = wx * r; Q.iV[J + 1] = wy * r; Q.iV[J + 2] = wz * r; const g2 = land === 1 ? 0.3 : h.row === 'front' && P0 ? 0.12 : 0.4; for (let q = 0; q < 3; q++) Q.iC[J + q] = c3[q] * g2; }
       else { for (let q = 0; q < 3; q++) { Q.iU[J + q] = 0; Q.iV[J + q] = 0; Q.iC[J + q] = 0; } }
       // the lamp itself turned to it
       const pan = Math.atan2(d1[0], d1[2]); q4.setFromAxisAngle(up, pan); if (h.up > 0) q4.multiply(flipQ); yokes.setMatrixAt(j, m4.compose(v3.set(h.x, py, h.z), q4, o3)); dv.set(d1[0], d1[1], d1[2]); q5.setFromUnitVectors(up, dv); heads.setMatrixAt(j, m4.compose(v3, q5, o3));
@@ -190,18 +191,18 @@ export function makeConcert({ THREE, kit, parent, sun, blockMap, D, PLAN }) {
     }
     // the blinders: warm, never white
     const bl = S.lit > 0 || hit > 0 ? (mixN('blind') * S.lit * (0.8 + 0.2 * Math.exp(-(beat - Math.floor(beat)) * 3)) + hit * 0.85) : 0, cS = b.cS;
-    for (let j = 0; j < NB; j++) { const J = (NH + j) * 3, c = CELLS[j], w = bl; G.iO[J] = c[0]; G.iO[J + 1] = c[1]; G.iO[J + 2] = c[2]; G.iD[J] = 0; G.iD[J + 1] = -0.12; G.iD[J + 2] = -0.993; G.iC[J] = 0.5 * w; G.iC[J + 1] = 0.29 * w; G.iC[J + 2] = 0.1 * w; G.iS[(NH + j) * 2] = 0.95; G.iS[(NH + j) * 2 + 1] = 2; gl[J] = 0.02 + 0.85 * w; gl[J + 1] = 0.018 + 0.56 * w; gl[J + 2] = 0.016 + 0.24 * w; }
+    for (let j = 0; j < NB; j++) { const J = (NH + j) * 3, c = CELLS[j], w = bl; G.iO[J] = c[0]; G.iO[J + 1] = c[1]; G.iO[J + 2] = c[2]; G.iD[J] = 0; G.iD[J + 1] = -0.12; G.iD[J + 2] = -0.993; G.iC[J] = 0.36 * w; G.iC[J + 1] = 0.19 * w; G.iC[J + 2] = 0.055 * w; G.iS[(NH + j) * 2] = 0.5; G.iS[(NH + j) * 2 + 1] = 2; gl[J] = 0.02 + 1.5 * w; gl[J + 1] = 0.018 + 0.95 * w; gl[J + 2] = 0.016 + 0.36 * w; }
     // the wall, the sun, the tubes, the banners, the smoke
     const R = restLook, rs = S.rest; let wall = 0;
-    for (let i = 0; i < NW; i++) { const m = Math.floor(abs(i - 4.5)), wb = b.wash * (0.55 + 0.45 * dim(b, i, NW, beat)) * M, wa = one ? 0 : a.wash * (0.55 + 0.45 * dim(a, i, NW, beat)) * M, cb = b.cW[m % 2], ca = a.cW[m % 2], cr = R.cW[m % 2], u = uW[i], kb = one ? 1 : k; u.set(0, 0, 0); for (let q = 0; q < 3; q++) u.setComponent(q, (cb[q] * wb * kb + ca[q] * wa * (1 - kb)) * 0.62 + cr[q] * R.wash * rs * 0.62); wall += Math.max(u.x, u.y, u.z); }
+    for (let i = 0; i < NW; i++) { const m = Math.floor(abs(i - 4.5)), wb = b.wash * (0.55 + 0.45 * dim(b, i, NW, beat)) * M, wa = one ? 0 : a.wash * (0.55 + 0.45 * dim(a, i, NW, beat)) * M, cb = b.cW[m % 2], ca = a.cW[m % 2], cr = R.cW[m % 2], u = uW[i], kb = one ? 1 : k; u.set(0, 0, 0); for (let q = 0; q < 3; q++) u.setComponent(q, (cb[q] * wb * kb + ca[q] * wa * (1 - kb)) * 0.55 * (m ? 1 : 0.3) + cr[q] * R.wash * rs * (m ? 0.8 : 0.4)); wall += Math.max(u.x, u.y, u.z); }
     const sl = mixN('sun') * M * (0.94 + 0.06 * Math.exp(-(beat - Math.floor(beat)) * 3)) + hit * 0.25; uSun.set(cS[0] * sl * 0.42 + R.cS[0] * R.sun * rs * 0.3, cS[1] * sl * 0.42 + R.cS[1] * R.sun * rs * 0.3, cS[2] * sl * 0.42 + R.cS[2] * R.sun * rs * 0.3, T * 0.12);
-    const se = 0.36 * Math.min(1.1, sl) + 0.05 * rs + 0.01; sun.emissive.setRGB(se * (0.35 + 0.65 * cS[0]), se * (0.35 + 0.65 * cS[1]), se * (0.35 + 0.65 * cS[2]));
+    const se = 0.8 * Math.min(1.1, sl) + 0.05 * rs + 0.01; sun.emissive.setRGB(se * (0.12 + 0.88 * cS[0]), se * (0.12 + 0.88 * cS[1]), se * (0.12 + 0.88 * cS[2]));
     const tb = mixN('tube') * M * 0.62 + R.tube * rs * 0.5, tc = b.dim === 'chase' || b.dim === 'alt' ? 0.75 : b.dim === 'pulse' ? 0.35 : 0; UL.uTb.value.set(tb, tc * S.lit, 0, 0); const kr = S.lit > 0.02 ? 0 : 1; UL.uT1.value.fromArray(kr ? R.cT[0] : b.cT[0]); UL.uT2.value.fromArray(kr ? R.cT[1] : b.cT[1]);
-    const lb = kr ? R : b, la = kr ? R : a, li = kr ? R.led * rs : b.led * M, lj = kr ? li : a.led * M; UL.uLv.value = S.lv; UL.uP.value.set(lb.lm, la.lm, one || kr ? 1 : k, 0); UL.uC1.value.fromArray(lb.cL[0]).multiplyScalar(li); UL.uC2.value.fromArray(lb.cL[1]).multiplyScalar(li); UL.uC3.value.fromArray(la.cL[0]).multiplyScalar(lj); UL.uC4.value.fromArray(la.cL[1]).multiplyScalar(lj);
+    const LG = 1.7, lb = kr ? R : b, la = kr ? R : a, li = LG * (kr ? R.led * rs : b.led * M), lj = kr ? li : LG * a.led * M; UL.uLv.value = S.lv; UL.uP.value.set(lb.lm, la.lm, one || kr ? 1 : k, 0); UL.uC1.value.fromArray(lb.cL[0]).multiplyScalar(li); UL.uC2.value.fromArray(lb.cL[1]).multiplyScalar(li); UL.uC3.value.fromArray(la.cL[0]).multiplyScalar(lj); UL.uC4.value.fromArray(la.cL[1]).multiplyScalar(lj);
     const hz = 0.05 * hk / 6, w5 = uW[4], w6 = uW[2]; uHz.value.set(sr * hz, sg * hz, sb * hz); uHz2.value.set((w5.x + w6.x) * 0.1, (w5.y + w6.y) * 0.1, (w5.z + w6.z) * 0.1); U.uSmoke.value = haze;
     const on = S.lit > 0.002 || hit > 0.002; for (const me of meshes) if (me.material === beamM || me.geometry === poolG || me.geometry === glareG) me.visible = on;
     touch(beamG); touch(glareG); touch(poolG); yokes.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = glass.instanceMatrix.needsUpdate = glass.instanceColor.needsUpdate = true;
-    now = { id, t, power, blind: bl, wall, led: li, sun: sl, color: power > 0.01 ? [sr / power, sg / power, sb / power] : [0, 0, 0] }; return now;
+    now = { id, t, power, blind: bl, wall, led: li / LG, sun: sl, color: power > 0.01 ? [sr / power, sg / power, sb / power] : [0, 0, 0] }; return now;
   }
 
   /* ---- for the page, if it ever wants the band's own light to follow the rig: colours linear 0…1, levels 0…1 */

@@ -31,7 +31,7 @@ export const SONGS = {
       drop: { back: 0.22, floor: 0.35, om: 'up', bm: 'wide', dim: 'hold', wash: 0.3, cw: 'BB', led: 0.25, lm: 'motes', sun: 0.6 } },
     cues: [[0.5, 'in', 0.8, 0.25], [6.2, 'easy', 0.8, 0.45], [45.7, 'bright', 1.2, 0.3], [60.8, 'easy', 1.6], [76, 'bright', 1.2, 0.35], [101, 'drop', 0.6], [106, 'easy', 0.8, 0.3], [116, 'drop', 0.5], [121, 'bright', 0.8, 0.4], [161.2, 'easy', 2]] },
   // red, and nothing kind in it: hard crosses, a chase that will not let go; a sick green comes in with the courtroom
-  'ww-03': { pal: { A: '#ff1c12', B: '#d01450', C: '#a8d890', S: '#ff6a1e' }, on: 0.2, off: 178, out: 0.7, looks: {
+  'ww-03': { pal: { A: '#ff1c12', B: '#d01450', C: '#a8d890', S: '#ff9436' }, on: 0.2, off: 178, out: 0.7, looks: {
       in: { back: 0.5, floor: 0.2, bm: 'cross', a: 0.2, dim: 'alt', dp: 0.8, r: 4, wash: 0.35, cw: 'AA', led: 0.3, lm: 'scan', sun: 0.3 },
       drive: { back: 0.65, floor: 0.5, bm: 'cross', om: 'cross', r: 2, dim: 'chase', dp: 0.6, cb: 'AA', co: 'BB', wash: 0.55, cw: 'AB', led: 0.5, lm: 'bars', sun: 0.4 },
       hard: { back: 0.9, floor: 0.8, front: 0.45, bm: 'snap', om: 'snap', r: 1, dim: 'alt', dp: 0.65, cb: 'AB', co: 'AA', wash: 0.75, cw: 'AA', tube: 0.9, ct: 'AA', led: 0.65, lm: 'scan', cl: 'AB', sun: 0.55 },
@@ -40,7 +40,7 @@ export const SONGS = {
       verdict: { back: 0.95, floor: 0.85, front: 0.5, bm: 'cross', om: 'snap', r: 1, cb: 'AC', co: 'AA', dim: 'chase', dp: 0.6, wash: 0.8, cw: 'AA', tube: 0.9, ct: 'AC', led: 0.7, lm: 'bars', cl: 'AC', sun: 0.6, blind: 0.08 } },
     cues: [[0.4, 'in', 0.15, 0.5], [5.1, 'drive', 0.2, 0.7], [57.2, 'hard', 0.15, 0.7, 2], [71.4, 'drive', 0.3], [85.4, 'stop', 0.12], [89.9, 'hard', 0.12, 1, 3], [104.2, 'court', 1.2], [118.4, 'drive', 0.2, 0.6], [137.2, 'court', 0.6], [155.9, 'verdict', 0.15, 0.9, 2]] },
   // the city burning: orange from the floor up, embers on the banners, slow heavy sweeps through thick smoke
-  'ww-04': { pal: { A: '#ff6210', B: '#d81a08', C: '#ffac2a', S: '#ff7a1c' }, on: 0.3, off: 226.2, out: 2.2, looks: {
+  'ww-04': { pal: { A: '#ff6210', B: '#d81a08', C: '#ffac2a', S: '#ffbc4c' }, on: 0.3, off: 226.2, out: 2.2, looks: {
       smoke: { back: 0.15, floor: 0.4, front: 0.15, om: 'up', r: 8, a: 0.5, dim: 'hold', wash: 0.45, cw: 'BA', tube: 0.25, ct: 'BB', led: 0.45, lm: 'embers', cl: 'AB', sun: 0.3, haze: 0.8 },
       burn: { back: 0.5, floor: 0.6, bm: 'sweep', om: 'wave', r: 8, a: 0.8, dim: 'pulse', dp: 0.25, cb: 'AB', co: 'BA', wash: 0.7, cw: 'BA', led: 0.6, lm: 'embers', cl: 'AB', sun: 0.5, haze: 0.8 },
       blaze: { back: 0.85, floor: 0.9, front: 0.45, bm: 'cross', om: 'sweep', r: 4, dim: 'chase', dp: 0.45, cb: 'AC', co: 'AB', wash: 0.95, cw: 'AC', tube: 0.8, ct: 'AB', led: 0.8, lm: 'embers', cl: 'CA', sun: 0.7, blind: 0.1, haze: 0.9 },
