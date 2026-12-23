@@ -11,7 +11,7 @@
    what flickers. No timers, no lights: the practicals are glowing meshes with setLevel(0..1).
 
    Files: act1-plan.js (the ground plan, the marks, the stores), act1-kit.js (materials, geometry), act1-pieces-a.js and -b.js. */
-import { STAGE, SCENES, POSE, STORE, OUT, HIGH, MARKS, D2R, setZ } from './act1-plan.js';
+import { STAGE, SCENES, POSE, STORE, OUT, HIGH, MARKS, D2R, setZ, LEAD } from './act1-plan.js';
 import { makeKit } from './act1-kit.js';
 import { makeCommon, buildA } from './act1-pieces-a.js';
 import { buildB } from './act1-pieces-b.js';
@@ -59,8 +59,12 @@ function plot() {
   tr('aptLeft', 7, 12, 33, S.aptLeft, [-6.4, -5.3], POSE.aptLeft); tr('aptRight', 7, 18, 37, S.aptRight, [-7.0, -7.6], POSE.aptRight); fly('trav', 7, 38, 47, OUT, 0); fly('blind', 7, 37, 46, OUT, 0);
   tr('aptRug', 7, 8, 33.5, S.aptRug, [-16.3, -1.5, 90], [-9.4, -1.1, 90], [-2.35, -1.78, 0]); on('aptFan', 7, 4, 38, [[-3, -1.0], [1.7, -1.1]]); tr('aptTable', 7, 26, 47, S.aptTable, POSE.aptTable);
   // 8: the pier
-  fly('blind', 8, 0, 10, 0, OUT); fly('trav', 8, 0, 8, 0, OUT); tr('aptTable', 8, 0, 15, POSE.aptTable, S.aptTable); tr('aptRug', 8, 6, 22, [-2.35, -1.78, 0], [-9.4, -1.1, 90], [-16.3, -1.5, 90], S.aptRug); off('aptFan', 8, 9, 43, [[1.7, -1.1], [-3, -1.0]]);
+  fly('blind', 8, 0, 10, 0, OUT); fly('trav', 8, 0, 8, 0, OUT); tr('aptTable', 8, 2, 16, POSE.aptTable, S.aptTable); tr('aptRug', 8, 6, 22, [-2.35, -1.78, 0], [-9.4, -1.1, 90], [-16.3, -1.5, 90], S.aptRug); off('aptFan', 8, 9, 43, [[1.7, -1.1], [-3, -1.0]]);
   tr('aptRight', 8, 6, 23, POSE.aptRight, [-7.0, -7.6], S.aptRight); tr('aptLeft', 8, 12, 31, POSE.aptLeft, [-6.4, -5.3], S.aptLeft); fly('harbour', 8, 10, 24, OUT, 0); tr('pier', 8, 20, 36, S.pier, [7, -4.9, 0], POSE.pier); tr('railRight', 8, 24, 44, S.railRight, [7, -5.6, 0], [-1.6, -5.25, 11], POSE.railRight); tr('railLeft', 8, 30, 44, S.railLeft, POSE.railLeft); fly('pierLamp', 8, 36, 47, OUT, 0);
+  // 9: THE STRIKE, in the intermission behind the house curtain (seconds of the intermission): the pier back the way it came; then what
+  // hangs on the lines the band loft and its curtain want (4, 6, 8, 17) is flown in, let go, and carried upstage; the ground cloth is rolled up
+  fly('pierLamp', 9, 4, 26, 0, OUT); fly('harbour', 9, 20, 44, 0, OUT); tr('railLeft', 9, 20, 34, POSE.railLeft, S.railLeft); tr('railRight', 9, 22, 42, POSE.railRight, [-1.6, -5.25, 11], [7, -5.6, 0], S.railRight); tr('pier', 9, 40, 57, POSE.pier, [7, -4.9, 0], S.pier);
+  for (const [p, foot, a, b, c, d, x, z] of [['blind', 1.0, 56, 70, 76, 87, 5.2, -11.2], ['shelter', 0, 58, 73, 80, 92, -4.4, -9.4], ['busPole', 0, 60, 75, 82, 93, 3.4, -9.2], ['rollDoor', 2.54, 62, 76, 97, 110, 0, -12.2]]) { tr(p + '^', 9, a, b, [HIGH[p] || OUT], [-foot]); tr(p + '>', 9, c, d, POSE[p], [x, z, POSE[p][2]]); }
   return { T, start };
   function off2(at, p, base) { return [p[0] + at[0] - base[0], p[1] + at[1] - base[1], p[2]]; }
 }
@@ -110,12 +114,15 @@ export async function build(ctx) {
 
   const state = { n: 1, id: SCENES[0].id, t: 0, x: -1, time: 0, painted: -1 }, tmp = [0, 0, 0, 0], tmp2 = [0, 0, 0, 0], hand = {}, held = new Set();
   const api = { group, root, pieces, practicals: K.practicals, warnings: K.warnings, auto: true, backstage: false, state };
+  // the moves' own clock: LEAD seconds into a change they start (the actors off, the crew on and holding), `work` seconds later they are done
+  const work = (s, t) => t <= s.seconds ? t - s.seconds : Math.min(s.work, Math.max(0, t - s.seconds - LEAD));
   function resolve(id, t) { const m = /change(\d)$/.exec(id); if (m) { const s = SCENES[+m[1] - 1]; return [s, s.seconds + Math.min(t, s.change)]; } const s = SCENES.find(q => q.id === id); return s ? [s, Math.min(t, s.seconds + s.change)] : null; }
   function pose() {
+    if (state.struck) { state.struck = false; pieces.floor.group.scale.z = 1; }
     const { n, t, x } = state, S = K.practicals, gap = at('gap', n, x, [0], tmp2)[0], tf = at('trav^', n, x, [0], [0, 0, 0, 0])[0];
     for (const [name, p] of Object.entries(pieces)) {
       if (held.has(name)) continue; const g = p.group, h = hung(name); let y = 0, moving = 0;
-      if (h) { if (/^trav/.test(name)) y = tf; else { const q = at(lineOf(name), n, x, undefined, tmp); y = q[0]; moving = q[3]; } const P = POSE[name]; g.position.set(P[0], y, P[1]); g.rotation.y = P[2] * D2R; for (const l of p.hang || []) l.g.scale.y = Math.max(.01, STAGE.house.grid - .25 - y - l.y); g.visible = /^trav/.test(name) || y < (HIGH[name] || OUT) - .01 || api.backstage; }
+      if (h) { if (/^trav/.test(name)) y = tf; else { const q = at(lineOf(name), n, x, undefined, tmp); y = q[0]; moving = q[3]; } let P = POSE[name], let_go = n === 9 && T[name + '>'] && x > T[name + '^'][T[name + '^'].length - 1].t1 + 3; if (let_go) P = at(name + '>', 9, x, undefined, tmp2.slice()); g.position.set(P[0], y, P[1]); g.rotation.y = P[2] * D2R; for (const l of p.hang || []) { l.g.scale.y = Math.max(.01, STAGE.house.grid - .25 - y - l.y); l.g.visible = !let_go; } g.visible = /^trav/.test(name) || y < (HIGH[name] || OUT) - .01 || api.backstage; }
       else { at(name, n, x, start[name], tmp); g.position.set(tmp[0], 0, tmp[1]); g.rotation.set(0, tmp[2] * D2R, 0); g.visible = api.backstage || !!tmp[3] || Math.abs(tmp[0]) < 9.3; if (moving) void 0; }
     }
     pieces.travRight.group.position.x = -9.7; pieces.travLeft.group.position.x = 9.7; for (const s of ['travRight', 'travLeft']) pieces[s].group.scale.x = (9.7 - gap) / 9.7; pieces.travTrack.group.position.y = tf;
@@ -132,7 +139,11 @@ export async function build(ctx) {
     { const near = n === 7 ? .05 : 0; pieces.bulb.group.rotation.z = near * Math.sin(state.time * 1.9) * (.4 + .6 * Math.exp(-((t - 12) % 90 + 90) % 90 / 20)); }
     void S; group.updateMatrixWorld(true); for (const b of batches) b.userData.sync();
   }
-  api.setScene = (id, t = 0) => { const r = resolve(id, Math.max(0, t)); if (!r) return false; const [s, tt] = r; state.n = s.n; state.id = s.id; state.t = tt; state.x = tt - s.seconds; pose(); return true; };
+  api.setScene = (id, t = 0) => { const r = resolve(id, Math.max(0, t)); if (!r) return false; const [s, tt] = r; state.n = s.n; state.id = s.id; state.t = tt; state.x = work(s, tt); pose(); return true; };
+  /* THE STRIKE of the last set, t seconds into the intermission: the same tracks, as an after-change of scene 9 (done by STRUCK). The ground
+     cloth is rolled down the stage from its upstage edge. */
+  api.strike = t => { const s = SCENES[8]; state.n = 9; state.id = s.id; state.t = s.seconds; state.x = Math.max(0, t); pose(); const f = pieces.floor.group, u = ease((t - 114) / 24); f.scale.z = Math.max(.004, 1 - u); f.visible = u < .999; if (u > 0) api.sync(); state.struck = true; return true; };
+  api.STRUCK = 150;
   /* the news on the shop's sets, painted twelve times a second while they are seen: invented pictures, nobody in them */
   const news = B.news.canvas.getContext('2d');
   function paintNews(k) {
@@ -147,7 +158,7 @@ export async function build(ctx) {
     g.restore(); g.fillStyle = 'rgba(16,24,58,.86)'; g.fillRect(0, 156, w, 24); g.fillStyle = '#c8281e'; g.fillRect(8, 148, 44, 15); g.fillStyle = '#fff'; g.font = '700 11px Arial'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('LIVE', 17, 156); g.font = '700 12px Arial'; g.fillText('LOS ANGELES COUNTY · 8:' + String(12 + Math.floor(s / 60) % 40).padStart(2, '0') + ' PM', 60, 169); for (let y = (k * 3) % 4; y < h; y += 4) { g.fillStyle = 'rgba(0,0,0,.13)'; g.fillRect(0, y, w, 1); } B.news.tex.needsUpdate = true;
   }
   api.update = (dt, clock = true) => {
-    state.time += dt; if (clock) { const s = SCENES[state.n - 1]; state.t = Math.min(state.t + dt, s.seconds + s.change); state.x = state.t - s.seconds; } pose();
+    state.time += dt; if (clock) { const s = SCENES[state.n - 1]; state.t = Math.min(state.t + dt, s.seconds + s.change); state.x = work(s, state.t); } pose();
     if (pieces.shop.group.visible) { const k = Math.floor(state.time * 12); if (k !== state.painted) { state.painted = k; paintNews(k); } } B.waterTime.value = state.time; B.fanBlades.group.rotation.z = -state.time * 21 * (api.fan ?? 1); const f = A.candle; if (f.visible) f.scale.set(1, .9 + .16 * Math.sin(state.time * 11) * Math.sin(state.time * 3.7), 1);
   };
   api.scenes = SCENES.flatMap(s => s.change ? [s.id, s.changeId] : [s.id]); api.timing = SCENES;
@@ -160,7 +171,7 @@ export async function build(ctx) {
   const PROP = { carry: ['newsBox', 'busBin', 'crate', 'dogBed', 'ampBottle', 'ampTwo', 'aptFan', 'plyA', 'plyB'], push: ['couch', 'drums', 'ampBass', 'busBench', 'streetBench', 'jukebox', 'barDoor', 'corridor', 'phoneCorner', 'tablePros', 'tableDef', 'gallery', 'lamppost', 'aptTable'] };
   api.props = Object.entries(PROP).flatMap(([mode, l]) => l.map(id => { const o = pieces[id].group; o.userData.prop = { id: 'ww-' + id, mode, name: pieces[id].name, show: 'wrong-way' }; return { id: 'ww-' + id, piece: id, name: pieces[id].name, mode, object: o }; }));
   /* WHAT FLIES: the line set, its z, in and out trims of the piece's own origin over the deck (0: as it plays), and its live height. */
-  api.flown = Object.entries(FLOWN).map(([p, [n, label]]) => { const ids = p === 'trav' ? ['travRight', 'travLeft', 'travTrack'] : [p], box = new THREE.Box3(); ids.forEach(i => box.union(boxOf(i))); return { id: p, line: n, z: +setZ(n).toFixed(2), label, pieces: ids, in: 0, out: HIGH[p] || OUT, height: +(box.max.y).toFixed(2), foot: +Math.max(0, box.min.y).toFixed(2), x: [-box.max.x, -box.min.x].map(v => +v.toFixed(2)), read: () => pieces[ids[0]].group.position.y, moves: (T[p + '^'] || []).map(k => ({ change: k.c, t0: k.t0, t1: k.t1, from: k.w[0][0], to: k.w[1][0] })) }; });
+  api.flown = Object.entries(FLOWN).map(([p, [n, label]]) => { const ids = p === 'trav' ? ['travRight', 'travLeft', 'travTrack'] : [p], box = new THREE.Box3(); ids.forEach(i => box.union(boxOf(i))); return { id: p, line: n, z: +setZ(n).toFixed(2), label, pieces: ids, in: 0, out: HIGH[p] || OUT, height: +(box.max.y).toFixed(2), foot: +Math.max(0, box.min.y).toFixed(2), x: [-box.max.x, -box.min.x].map(v => +v.toFixed(2)), read: () => pieces[ids[0]].group.position.y, moves: (T[p + '^'] || []).map(k => ({ change: k.c, t0: k.t0 + LEAD, t1: k.t1 + LEAD, from: k.w[0][0], to: k.w[1][0] })) }; });
   /* cue points the light and sound may want: seconds into each scene's recording (the recordings' own silences are the judge) */
   api.events = { doors: DOORS, boardUp: BOARD, brick: BRICK, practicals: Object.keys(K.practicals) };
 
@@ -178,8 +189,8 @@ export async function build(ctx) {
     for (const s of SCENES) { api.setScene(s.id, 5); const st = api.stats(); const seen = names.filter(n => pieces[n].group.visible); void seen; }
     api.backstage = false; const bud = SCENES.map(s => { api.setScene(s.id, Math.min(60, s.seconds - 1)); return [s.n, api.stats()]; }); row(bud.every(b => b[1].tris < 150000 && b[1].draws <= 60), 'every scene builds inside its budget (150k triangles, 60 draws)', bud.map(([n, b]) => `${n}: ${(b.tris / 1000).toFixed(0)}k / ${b.draws}`).join(', ')); api.backstage = true;
     const clash = new Map(), rest = new Map(), fast = new Map(), out = new Map(), jump = []; const prev = {}; let steps = 0;
-    for (const s of SCENES) for (let x = s.change ? -.5 : -1; x <= (s.change || 0); x += .5) {
-      api.setScene(s.id, s.seconds + x); steps++; const Q = {}, Y = {};
+    for (const s of [...SCENES, { n: 9, id: 'strike', seconds: 0, change: 113 }]) for (let x = s.change ? -.5 : -1; x <= (s.change || 0); x += .5) {
+      if (s.id === 'strike') { if (x < 0) continue; api.strike(x); } else api.setScene(s.id, s.seconds + x); steps++; const Q = {}, Y = {};
       for (const n of names) { if (n === 'floor') continue; const g = pieces[n].group, b = boxes[n]; Q[n] = quad(n); Y[n] = [g.position.y + b.min.y, g.position.y + b.max.y]; for (const [X, Z] of Q[n]) if (-X < H.x0 - .02 || -X > H.x1 + .02 || -Z > H.z1 || (-Z < STAGE.wall && Math.abs(X) > STAGE.opening.x1) || Y[n][1] > H.grid || Y[n][0] < -.03) out.set(n, `change ${s.n} at ${x} s (${X.toFixed(2)}, ${Z.toFixed(2)}, ${Y[n].map(v => v.toFixed(2))})`); const p = prev[n]; if (p && !(n === 'plyA' && x < 0)) { const d = Math.hypot(g.position.x - p[0], g.position.z - p[1], g.position.y - p[2]); if (d / .5 > (hung(n) ? 3 : 1.55)) { if (n === 'aptRug') { prev[n] = [g.position.x, g.position.z, g.position.y]; continue; } if (d > 1.7) jump.push(`${n} change ${s.n} ${x}`); if ((fast.get(n)?.[0] || 0) < d / .5) fast.set(n, [d / .5, s.n]); } } prev[n] = [g.position.x, g.position.z, g.position.y]; }
       const N = Object.keys(Q); for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], key = pair(a, b); if (fine.has(key) || (ride.has(a) && ride.has(b) && s.n > 2)) continue; if (Y[a][0] > Y[b][1] - .01 || Y[b][0] > Y[a][1] - .01) continue; if (hit(Q[a], Q[b])) { const inStage = [...Q[a], ...Q[b]].some(q => Math.abs(q[0]) < 9.37) && Math.min(...Q[a].map(q => Math.abs(q[0]))) < 9.37 && Math.min(...Q[b].map(q => Math.abs(q[0]))) < 9.37; const M = inStage ? clash : rest; const r = M.get(key) || [s.n, x, x]; if (r[0] === s.n) r[2] = x; M.set(key, r); } }
     }

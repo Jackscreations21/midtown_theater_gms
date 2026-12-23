@@ -22,12 +22,15 @@ export const STAGE = {
 };
 export const setZ = n => STAGE.sets.z0 + STAGE.sets.dz * (n - 1);       // a line set's z, contract; n counts from 1 as the fly panel does
 
-/* The nine scenes and the eight changes: [item id, its recording's seconds, the change after it]. */
+/* The nine scenes and the eight changes: [item id, its recording's seconds, the scenery's own moving time after it]. A change is
+   longer than its moves: LEAD s for the actors to leave and the crew to walk on and take hold, TAIL s for the crew to walk off
+   (assets/wrong-way/crew.js). `change` is the whole of it (show.js TIMES.change, the choreography's `changes`), `work` the moves'. */
+export const LEAD = 6, TAIL = 7;
 export const SCENES = [
   ['ww-spoken-act1-scene1', 347.3, 40], ['ww-spoken-act1-scene2', 289.4, 60], ['ww-spoken-act1-scene3', 386.3, 45],
   ['ww-spoken-act1-scene4', 326.0, 60], ['ww-spoken-act1-scene5', 376.9, 50], ['ww-spoken-act1-scene6', 304.5, 40],
   ['ww-spoken-act1-scene7', 315.6, 50], ['ww-spoken-act1-scene8', 338.8, 50], ['ww-spoken-act1-scene9', 390.9, 0],
-].map(([id, seconds, change], i) => ({ id, n: i + 1, seconds, change, changeId: change ? `ww-act1-change${i + 1}` : null }));
+].map(([id, seconds, work], i) => ({ id, n: i + 1, seconds, work, change: work ? work + LEAD + TAIL : 0, changeId: work ? `ww-act1-change${i + 1}` : null }));
 
 /* The wagons' and set pieces' playing places: [X, Z, angle], and their floors' height over the deck. */
 export const POSE = {
