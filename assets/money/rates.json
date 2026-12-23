@@ -101,7 +101,7 @@
    ]
   },
   "cm": {
-   "name": "Carol Morsani Hall", "seats": 3203, "reach": 3203, "seatsNote": "the hall's own seat table; three of them are held",
+   "name": "Carol Morsani Hall", "seats": 3203, "reach": 2551, "seatsNote": "counted in the game; 2,551 of them can be walked to and see the stage, so no more are sold",
    "sell": { "base": 0.86, "spread": 0.09, "matinee": 0.02, "most": 0.97, "salt": 41, "note": "the game's own rule (THE FOURTH HOUSE: THE AUDIENCE, `fill`). Nothing is sold until Beetlejuice has an opening date" },
    "bands": [
     { "name": "Best seats", "share": 0.12, "price": 159, "note": "a known title on the road" },
