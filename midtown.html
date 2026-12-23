@@ -36755,14 +36755,15 @@ function mdaQueue(H) {
   const ground = (x, z) => rayDown(x, 2.0, z) ?? STREET.top;
   // a point c metres back along file col → [x, y, z, yaw (facing the head)]; the file's points from c up to its head (a walk)
   const esq = c => dir < 0 ? escQueue(c, files[0]) : c;      // (THE ESCAPE ROOMS' two pairs of doors open through house 1's line: a gap at each)
-  const pt = (col, c) => { c = esq(c); const f = files[col]; let i = 1; while (i < f.cum.length - 1 && f.cum[i] < c) i++; const a = f.pts[i - 1], b = f.pts[i], L = f.cum[i] - f.cum[i - 1] || 1, u = Math.min(1, Math.max(0, (c - f.cum[i - 1]) / L)), x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u; return [x, ground(x, z), z, Math.atan2(a[0] - b[0], a[1] - b[1])]; };
-  const walk = (col, c) => { const f = files[col], out = [pt(col, c)], cc = esq(c); for (let i = f.cum.length - 1; i >= 0; i--) if (f.cum[i] < cc - 0.05) out.push([f.pts[i][0], ground(f.pts[i][0], f.pts[i][1]), f.pts[i][1]]); if (out.length < 2 || Math.hypot(out[out.length - 1][0] - f.pts[0][0], out[out.length - 1][2] - f.pts[0][1]) > 0.01) out.push(pt(col, 0)); return out.map(q => [q[0], q[1], q[2], 0]); };
+  const pt = (col, c) => { const f = files[col]; let i = 1; while (i < f.cum.length - 1 && f.cum[i] < c) i++; const a = f.pts[i - 1], b = f.pts[i], L = f.cum[i] - f.cum[i - 1] || 1, u = Math.min(1, Math.max(0, (c - f.cum[i - 1]) / L)), x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u; return [x, ground(x, z), z, Math.atan2(a[0] - b[0], a[1] - b[1])]; };
+  const walk = (col, c) => { const f = files[col], out = [pt(col, c)]; for (let i = f.cum.length - 1; i >= 0; i--) if (f.cum[i] < c - 0.05) out.push([f.pts[i][0], ground(f.pts[i][0], f.pts[i][1]), f.pts[i][1]]); if (out.length < 2 || Math.hypot(out[out.length - 1][0] - f.pts[0][0], out[out.length - 1][2] - f.pts[0][1]) > 0.01) out.push(pt(col, 0)); return out.map(q => [q[0], q[1], q[2], 0]); };
   const lane = (x, z, w) => { const [u] = F.uw(x, z), [lx, lz] = F.P(u, w); return [lx, ground(lx, lz), lz]; };
-  return (H.queueLine = { F, dir, base, files, pt, walk, lane, street: { x: H.streetX, z: -23.6 } });
+  return (H.queueLine = { F, dir, base, files, pt, walk, lane, esq, street: { x: H.streetX, z: -23.6 } });
 }
 // the r-th arrival (r: { p, legs, toDoor }) as the k-th in line, if there is still a line when they reach its back → p.wayIn
 function mdaQueueJoin(QL, r, k, tOpen) {
-  const Q = MDA_SPEC.queue, p = r.p, col = k % 2, v = Q.step / Q.gap, c0 = k * Q.step, back = t => Math.max(0, c0 - v * Math.max(0, t - tOpen));
+  const Q = MDA_SPEC.queue, p = r.p, col = k % 2, v = Q.step / Q.gap, c1 = k * Q.step, c0 = QL.esq(c1),
+    back = c0 === c1 ? t => Math.max(0, c0 - v * Math.max(0, t - tOpen)) : t => Math.max(0, c0 * (1 - Math.max(0, t - tOpen) / (k * Q.gap)));   // (past a gap for THE ESCAPE ROOMS' doors: further back, so a little faster, and still at the head on their turn)
   const way = c => { const s = QL.pt(col, c), l = QL.lane(s[0], s[2], p.w); return vwAudPath([r.legs[0], [...l, 0.4], [s[0], s[1], s[2], 0]]); };
   let c = back(r.tIn), A = way(c), tr = p.tA + A.len / p.v;
   for (let i = 0; i < 3; i++) { c = back(tr); A = way(c); tr = p.tA + A.len / p.v; }   // (the back moves up while they walk to it)

@@ -18,7 +18,7 @@ export const FONT = { serif: '"ESC Playfair", Georgia, serif', sans: '"ESC Oswal
 
 /* ---------------------------------------------------------------- the shader */
 const VERT = `
-varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vUv2; varying vec3 vO; flat varying vec4 vA; flat varying vec4 vB;
+centroid varying vec3 vP; centroid varying vec3 vN; centroid varying vec3 vC; centroid varying vec2 vUv2; centroid varying vec3 vO; flat varying vec4 vA; flat varying vec4 vB;
 uniform mat4 uInv; uniform vec4 uTab[NT];
 #ifdef TABLE
 attribute float aK;
@@ -56,7 +56,7 @@ void main() {
 // (rooms 4 to 6 put a relief of their own in by replacing the text `texture(uNorA, vec3(vUv2, max(vA.y, 0.0))).xyz`: leave that expression as it is)
 const FRAG = `
 precision highp sampler2DArray;
-varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vUv2; varying vec3 vO; flat varying vec4 vA; flat varying vec4 vB;
+centroid varying vec3 vP; centroid varying vec3 vN; centroid varying vec3 vC; centroid varying vec2 vUv2; centroid varying vec3 vO; flat varying vec4 vA; flat varying vec4 vB;
 uniform vec3 uColor; uniform float uGlow, uOpacity;
 uniform sampler2D uMap; uniform sampler2DArray uScan; uniform sampler2DArray uNorA;
 uniform vec3 uUp, uDn; uniform float uAmb, uHouse, uLampK; uniform vec3 uBox; uniform mat4 uInv;
