@@ -65,19 +65,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 1. Everything In Its Place
 
-*Search, at props table with taped outlines (T). Needs: six hand props: teapot, telephone, fan, book, lantern, umbrella.*
+*Search, Props table with taped outlines, station T. Needs: the six hand props.*
 
 - **They see:** A long table marked out in white tape: six outlines, each with a scene number, all empty.
 - **They work out:** Find the six props about the room and set each on its own outline.
 - **Solution:** Teapot, telephone, fan, book, lantern and umbrella on their own shapes. (The umbrella is hanging on the quick-change rail.)
 - **What happens (3 s):** A strip of blue light runs round each outline as it is filled; at the sixth the drawer under the table rolls out with the rig plan.
-- **Unlocks:** the rig plan, seen from below.
+- **Unlocks:** the rig plan.
 - **Hints:** 1. "A props table tells you what is missing." 2. "Match shapes. One of them hangs up." 3. "The umbrella is on the quick-change rail; the fan is behind the mirror."
 - **A game team:** about 6 minutes (give or take 2), 3 people: spreading out to search, calling "got the teapot".
 
 ### 2. Seen From Below
 
-*Observation, at patch bay: six leads, eight sockets (R2). Needs: the rig plan, seen from below.*
+*Observation, Patch bay, station R2. Needs: the rig plan.*
 
 - **They see:** The plan shows six lanterns and their socket numbers, but it is drawn looking UP. The patch bay's leads are laid out looking DOWN.
 - **They work out:** Swap left for right, then plug each lead into its number.
@@ -89,7 +89,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 3. Thirty-seven
 
-*Cipher, at lighting stand with one moving lantern (U4). Needs: puzzle 2 (Seen From Below).*
+*Cipher, Lighting stand with one moving lantern, station U4. Needs: puzzle 2 (Seen From Below).*
 
 - **They see:** The moving lantern's tail has six tiny switches marked 1, 2, 4, 8, 16, 32 and a label: ADDRESS 37. A card on the stand explains: SWITCH ON THE ONES THAT ADD UP.
 - **They work out:** Pick the switches that add to 37.
@@ -101,7 +101,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 4. Balance The Bar
 
-*Weight, at weight rack with six odd bricks (R3). Needs: six iron bricks: 5, 8, 10, 13, 15, 20.*
+*Weight, Weight rack with six odd bricks, station R3. Needs: the six iron bricks.*
 
 - **They see:** A tag on the rail: CLOTH 36 KG. TWO LANTERNS 9 KG EACH. CRADLE 18 KG. The cradle has space for three bricks. Six bricks: 5, 8, 10, 13, 15, 20.
 - **They work out:** The cradle and its bricks must weigh the same as what hangs on the bar.
@@ -113,7 +113,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 5. To The Third Tape
 
-*Mechanism, at locking rail: two hand lines and a cradle (R1). Needs: puzzle 4 (Balance The Bar) and puzzle 3 (Thirty-seven).*
+*Mechanism, Locking rail, station R1. Needs: puzzle 4 (Balance The Bar) and puzzle 3 (Thirty-seven).*
 
 - **They see:** The rope lock is free. The hand line has three bands of tape. The lantern has said which one.
 - **They work out:** Open the lock, haul until the third tape meets the pointer, and lock off.
@@ -125,19 +125,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 6. Make A Storm
 
-*Performance, at rain box on trunnions (U2). Needs: puzzle 5 (To The Third Tape).*
+*Performance, Rain box on trunnions, station U2. Needs: puzzle 5 (To The Third Tape).*
 
 - **They see:** A rain box to rock, a wind machine to crank, a thunder sheet to shake. The cloth shows the order.
 - **They work out:** Play the storm in the order of the clouds, each for about five seconds.
 - **Solution:** Rain, wind, thunder, wind.
 - **What happens (8 s):** Their own storm is picked up by the house speakers and grows huge, lightning flickers over the stage, and the rain box's side pocket drops open with five loose pages.
-- **Unlocks:** five loose pages of the prompt book and puzzle 8 (Both Winches).
+- **Unlocks:** the five loose pages of the prompt book and puzzle 8 (Both Winches).
 - **Hints:** 1. "Three machines, four clouds." 2. "The painted cloth is a running order." 3. "Rain, wind, thunder, and wind again."
 - **A game team:** about 4 minutes (give or take 1.5), 3 people: cranking, rocking and shaking for all they are worth.
 
 ### 7. Pick Up Your Cue
 
-*Logic, at prompt desk with the book (L1). Needs: five loose pages of the prompt book.*
+*Logic, Prompt desk with the book, station L1. Needs: the five loose pages of the prompt book.*
 
 - **They see:** Five loose pages with no numbers. Each ends with a catchword, the first word of the page that follows. Page one is headed BEGINNERS.
 - **They work out:** Follow the catchwords and put the pages in the book.
@@ -149,7 +149,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 8. Both Winches
 
-*Teamwork, at trapdoor with two winch handles (P). Needs: puzzle 6 (Make A Storm).*
+*Teamwork, Trapdoor with two winch handles, station P. Needs: puzzle 6 (Make A Storm).*
 
 - **They see:** A trapdoor with a winch handle at each side. If one runs ahead of the other it jams and has to be let back.
 - **They work out:** Wind together, at the same speed.
@@ -161,7 +161,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 9. Call The Show
 
-*Sequence, at cue-light board: four red, four green (F). Needs: puzzle 7 (Pick Up Your Cue) and the ghost light's bulb and cage.*
+*Sequence, Cue-light board, station F. Needs: puzzle 7 (Pick Up Your Cue) and the ghost light's bulb and cage.*
 
 - **They see:** Four cue lights: TABS, LIGHTS, SOUND, FLY, each with STAND BY and GO. The ghost light's bulb goes in the empty holder: no show is called without it.
 - **They work out:** Fit the bulb. Stand everyone by, then give each GO in the order of the book.
@@ -200,12 +200,12 @@ Nine rolling pieces, four crew in two pairs (A and B). Real speed: **out in 50 m
 
 | Out | Piece | Carries | Size (m) | Pair | Starts | Through the hatch | Store cell |
 |---|---|---|---|---|---|---|---|
-| 1 | **Effects wagon.** Thunder sheet slides in flat along the side. | Wind machine: a slatted drum with a crank, Rain box on trunnions and Thunder sheet | 2.2 x 1.8 x 1.2 | A | 5:00 | 10:00 | 1 |
+| 1 | **Effects wagon.** Thunder sheet slides in flat along the side. | Wind machine, Rain box on trunnions and Thunder sheet | 2.2 x 1.8 x 1.2 | A | 5:00 | 10:00 | 1 |
 | 2 | **Props wagon.** Shelves strapped, the table squared up against them. | Prop shelves and Props table with taped outlines | 2.2 x 2.2 x 1.2 | B | 5:00 | 10:40 | 2 |
 | 3 | **Lantern wagon.** Lamp cold before it is cased. | Lighting stand with one moving lantern, Trapdoor with two winch handles, Quick-change rail and mirror and Brick wall with old show names | 2.2 x 2.4 x 1.2 | A | 13:00 | 18:00 | 3 |
-| 4 | **Rail wagon.** Bricks off first and counted; the line comes off its head block. | Locking rail: two hand lines and a cradle and Weight rack with six odd bricks | 2.2 x 2.3 x 1.2 | B | 13:40 | 20:40 | 4 |
-| 5 | **Patch and prompt wagon.** One multicore lead, labelled. | Patch bay: six leads, eight sockets, Prompt desk with the book and Cue-light board: four red, four green | 2.2 x 2 x 1.2 | A | 20:59 | 26:29 | 5 |
-| 6 | **Stage view wagon.** Cloth rolled in on its bar before the bar is unclipped. | The gap in the masking: the stage beyond and Edge of a rolled painted cloth on its bar | 2.2 x 2.3 x 1.2 | B | 23:39 | 30:09 | 6 |
+| 4 | **Rail wagon.** Bricks off first and counted; the line comes off its head block. | Locking rail and Weight rack with six odd bricks | 2.2 x 2.3 x 1.2 | B | 13:40 | 20:40 | 4 |
+| 5 | **Patch and prompt wagon.** One multicore lead, labelled. | Patch bay, Prompt desk with the book and Cue-light board | 2.2 x 2 x 1.2 | A | 20:59 | 26:29 | 5 |
+| 6 | **Stage view wagon.** Cloth rolled in on its bar before the bar is unclipped. | The gap in the masking and Edge of a rolled painted cloth on its bar | 2.2 x 2.3 x 1.2 | B | 23:39 | 30:09 | 6 |
 | 7 | **Wall skins, right and service walls.** Eight skins of black masking and painted brick, 1.2 m wide, lifted off the rails top hook first. | see left | 2.2 x 2.35 x 0.8 | A | 29:29 | 34:59 | 7 |
 | 8 | **Wall skins, left and hallway walls.** Eight more, with the two half-width pieces beside the doors. | see left | 2.2 x 2.35 x 0.8 | B | 33:09 | 38:39 | 8 |
 | 9 | **Soft goods and prop crates.** Last out and first in: the black floor cloth, the grid-look ceiling, the pass-door dressings and two crates of props. | see left | 2.2 x 1.7 x 1.2 | A | 37:59 | 43:59 | 9 |

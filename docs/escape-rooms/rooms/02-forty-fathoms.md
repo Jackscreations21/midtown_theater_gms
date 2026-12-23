@@ -65,7 +65,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 1. Ninety Amps
 
-*Logic, at breaker board with six big switches (L1). Needs: do not close tag on the heaters switch.*
+*Logic, Breaker board with six big switches, station L1. Needs: the DO NOT CLOSE tag on the heaters switch.*
 
 - **They see:** Six switches with their loads on enamel tags: LIGHTS 15, SONAR 25, PUMPS 40, GALLEY 30, RADIO 10, HEATERS 45 (tagged DO NOT CLOSE: burnt out). A plate says BATTERY GIVES 90 AMPS. NO MORE, NO LESS.
 - **They work out:** Find the switches that add to exactly ninety without the heaters.
@@ -77,7 +77,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 2. Three Leaks
 
-*Mechanism, at valve manifold: six red handwheels and their pipes (R1). Needs: puzzle 1 (Ninety Amps).*
+*Mechanism, Valve manifold, station R1. Needs: puzzle 1 (Ninety Amps).*
 
 - **They see:** Three jets of mist hiss from joints high on the bulkhead, each at a pipe with a different shape of tag: round, square, triangle. The pipes weave across the wall to six handwheels.
 - **They work out:** Follow each leaking pipe by eye and hand to its wheel; shut those and leave the rest open.
@@ -89,7 +89,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 3. The One That Answers
 
-*Sound, at sonar set with a round green screen (L2). Needs: puzzle 1 (Ninety Amps).*
+*Sound, Sonar set with a round green screen, station L2. Needs: puzzle 1 (Ninety Amps).*
 
 - **They see:** The sonar sweep shows three contacts, each with a bearing beside it: 048, 135 and 290. Each answers the ping with its own number of echoes and blinks as it does. A plate says RESCUE BUOY ANSWERS THREE TIMES.
 - **They work out:** Watch and listen until you know which contact answers three times.
@@ -101,7 +101,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 4. Plotting Arm
 
-*Alignment, at chart table with a brass plotting arm (T). Needs: puzzle 3 (The One That Answers).*
+*Alignment, Chart table with a brass plotting arm, station T. Needs: puzzle 3 (The One That Answers).*
 
 - **They see:** A chart under perspex with our position marked by a brass pivot. An arm turns on it, engraved in miles. A note: BUOY LIES FOUR MILES OFF.
 - **They work out:** Swing the arm to the bearing, read the depth printed under the four-mile mark.
@@ -113,7 +113,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 5. Enough To Lift Her
 
-*Mechanism, at gauge board with the pressure regulator (R3). Needs: puzzle 4 (Plotting Arm) and puzzle 2 (Three Leaks).*
+*Mechanism, Gauge board with the pressure regulator, station R3. Needs: puzzle 4 (Plotting Arm) and puzzle 2 (Three Leaks).*
 
 - **They see:** A big regulator wheel and a plate: DEPTH IN FEET / PRESSURE TO BLOW. 80/40, 160/80, 240/120, 320/160.
 - **They work out:** Look the depth up on the plate and wind the regulator to it.
@@ -125,7 +125,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 6. Two Hands On Her
 
-*Teamwork, at helmsman's seat and wheel (U1). Needs: puzzle 5 (Enough To Lift Her).*
+*Teamwork, Helmsman's seat and wheel, station U1. Needs: puzzle 5 (Enough To Lift Her).*
 
 - **They see:** Two seats with two wheels: HEADING at one, PLANES at the other. The dials over each seat face the other seat, so neither can read his own.
 - **They work out:** Each reads the other's dial aloud: heading 135, planes RISE 10. Hold both together for ten seconds.
@@ -137,31 +137,31 @@ Puzzles on one line can be worked at the same time.
 
 ### 7. Flags On The Breakwater
 
-*Cipher, at periscope in its well (C2). Needs: puzzle 6 (Two Hands On Her) and signal-flag book.*
+*Cipher, Periscope in its well, station C2. Needs: puzzle 6 (Two Hands On Her) and the signal-flag book.*
 
 - **They see:** Through the periscope: a breakwater with four signal flags. The book in the chart cabinet shows every flag by its pattern (cross, checks, stripes, border).
 - **They work out:** Match each flag by its pattern to its letter.
 - **Solution:** Diagonal cross = V, two halves = E, small checks = N, three stripes = T: VENT. Set VENT on the escape locker.
 - **What happens (4 s):** The locker's dogs swing back all together, the door drops a hand's width and opens, and a battle lantern inside comes on.
-- **Unlocks:** pump handle and surfacing card, salt-stained.
+- **Unlocks:** the pump handle and the surfacing card.
 - **Hints:** 1. "Take turns at the periscope. What is flying?" 2. "The signal book tells flags apart by pattern, not colour." 3. "Diagonal cross V, two halves E, small checks N, three stripes T."
 - **A game team:** about 7 minutes (give or take 2.5), 3 people: one at the eyepiece describing, one turning pages, one writing.
 
 ### 8. Pump And Hold
 
-*Teamwork, at bilge hatch with a hand pump (P). Needs: pump handle.*
+*Teamwork, Bilge hatch with a hand pump, station P. Needs: the pump handle.*
 
 - **They see:** Under the deck hatch: a hand pump with no handle, a sight glass full of dark water and, across the room on the air bank, a spring-loaded wheel marked HOLD OPEN WHILE PUMPING.
 - **They work out:** Fit the handle. One pumps while another holds the wheel open.
 - **Solution:** About twenty strokes with the wheel held, until the sight glass drops below the brass line. Let go and it creeps back.
 - **What happens (8 s):** The water falls in the glass with a long gurgle, a float drops and lifts a wire basket out of the bilge with the fuse in it.
-- **Unlocks:** blow-panel fuse, glass, as long as a finger and puzzle 9 (Take Her Up).
+- **Unlocks:** the blow-panel fuse and puzzle 9 (Take Her Up).
 - **Hints:** 1. "A pump with no handle, and you have just found a handle." 2. "It only drains while the wheel on the air bank is held." 3. "One holds the wheel, one pumps until the water is under the line."
 - **A game team:** about 4 minutes (give or take 1.5), 2 people: one kneeling and pumping, one straining at the wheel across the room.
 
 ### 9. Take Her Up
 
-*Sequence, at blow panel: four levers and the depth gauge (F). Needs: blow-panel fuse, glass, as long as a finger, surfacing card, salt-stained and puzzle 8 (Pump And Hold).*
+*Sequence, Blow panel, station F. Needs: the blow-panel fuse, the surfacing card and puzzle 8 (Pump And Hold).*
 
 - **They see:** Four levers: VENTS, AFT TANK, ALARM, FORWARD TANK, dead until the fuse is in. The stained card says: "Nothing before the alarm. Never blow a tank with the vents open. Bow before stern and you will stand her on her tail."
 - **They work out:** Fit the fuse, then work the order out from the three warnings.
@@ -203,10 +203,10 @@ Nine rolling pieces, four crew in two pairs (A and B). Real speed: **out in 52 m
 |---|---|---|---|---|---|---|---|
 | 1 | **Helm wagon.** Seats pin to the same two floor sockets. | Helmsman's seat and wheel and Planesman's seat and wheel | 2.2 x 1.6 x 1.2 | A | 5:00 | 9:30 | 1 |
 | 2 | **Chart wagon.** Close and strap the cabinet; the bilge tray is drained first and rides under the table. | Chart table with a brass plotting arm, Chart cabinet and signal books and Bilge hatch with a hand pump | 2.2 x 2.1 x 1.2 | B | 5:00 | 10:10 | 2 |
-| 3 | **Periscope wagon.** Scope is lowered on its own winch before the ceiling point is slackened. | Periscope in its well, Porthole on the sea bed, Blow panel: four levers and the depth gauge and Pipework over the bulkhead | 2.2 x 2.4 x 1.2 | A | 12:30 | 19:30 | 3 |
-| 4 | **Manifold wagon.** Fog lines have quick couplings, capped at once. | Valve manifold: six red handwheels and their pipes and Gauge board with the pressure regulator | 2.2 x 2.2 x 1.2 | B | 13:10 | 20:10 | 4 |
+| 3 | **Periscope wagon.** Scope is lowered on its own winch before the ceiling point is slackened. | Periscope in its well, Porthole on the sea bed, Blow panel and Pipework over the bulkhead | 2.2 x 2.4 x 1.2 | A | 12:30 | 19:30 | 3 |
+| 4 | **Manifold wagon.** Fog lines have quick couplings, capped at once. | Valve manifold and Gauge board with the pressure regulator | 2.2 x 2.2 x 1.2 | B | 13:10 | 20:10 | 4 |
 | 5 | **Electrical wagon.** Low voltage only; one data lead each. | Breaker board with six big switches and Sonar set with a round green screen | 2.2 x 2 x 1.2 | A | 22:29 | 27:59 | 5 |
-| 6 | **Air and locker wagon.** Bottles are resin on a steel frame. | Air bank: four bottles and a transfer line and Escape locker with a four-letter lock | 2.2 x 2.2 x 1.2 | B | 23:09 | 28:39 | 6 |
+| 6 | **Air and locker wagon.** Bottles are resin on a steel frame. | Air bank and Escape locker with a four-letter lock | 2.2 x 2.2 x 1.2 | B | 23:09 | 28:39 | 6 |
 | 7 | **Wall skins, right and service walls.** Eight skins of riveted plate with pipe lagging, 1.2 m wide, lifted off the rails top hook first. | see left | 2.2 x 2.35 x 0.8 | A | 30:59 | 36:29 | 7 |
 | 8 | **Wall skins, left and hallway walls.** Eight more, with the two half-width pieces beside the doors. | see left | 2.2 x 2.35 x 0.8 | B | 31:39 | 37:09 | 8 |
 | 9 | **Soft goods and prop crates.** Last out and first in: the rubber deck, ceiling cable trays, the hatch-wheel door dressing and two crates of props. | see left | 2.2 x 1.7 x 1.2 | A | 39:29 | 45:29 | 9 |

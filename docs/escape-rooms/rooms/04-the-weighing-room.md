@@ -65,7 +65,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 1. The Rubbing
 
-*Cipher, at carved panel with nine press-stones (R1). Open from the start.*
+*Cipher, Carved panel with nine press-stones, station R1. Open from the start.*
 
 - **They see:** A line of picture-signs runs over the panel: reed, owl, water, mouth. The expedition's rubbing on the board has a key of signs to letters. Below are nine press-stones, each with a letter.
 - **They work out:** Read the four signs with the key and press those letters.
@@ -77,7 +77,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 2. What The Light Leaves
 
-*Light, at worn relief that looks blank (L1). Needs: puzzle 1 (The Rubbing) and hurricane lamp with a carrying ring.*
+*Light, Worn relief that looks blank, station L1. Needs: puzzle 1 (The Rubbing) and the hurricane lamp with a carrying ring.*
 
 - **They see:** A wall panel worn smooth. A lamp-hook has swung out beside it.
 - **They work out:** Hang the lamp on the hook so its light skims the stone: shadows show what the eye cannot.
@@ -89,7 +89,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 3. The Four Winds
 
-*Observation, at four niches for jars, marked with the winds (R3). Needs: puzzle 2 (What The Light Leaves) and four jars with carved heads.*
+*Observation, Four niches for jars, station R3. Needs: puzzle 2 (What The Light Leaves) and the four jars with carved heads.*
 
 - **They see:** Four jars with heads (falcon, jackal, baboon, man) and four niches marked N, E, S, W.
 - **They work out:** Put each head to the wind the relief gives it.
@@ -101,20 +101,20 @@ Puzzles on one line can be worked at the same time.
 
 ### 4. Bend The Sun
 
-*Alignment, at the crystal eye in its carved face (L3). Needs: puzzle 3 (The Four Winds).*
+*Alignment, The crystal eye in its carved face, station L3. Needs: puzzle 3 (The Four Winds).*
 
 - **They see:** A sunbeam crosses to nowhere. Two bronze mirrors stand on turning stands and a crystal eye stares out of the far wall.
 - **They work out:** Turn the first mirror to throw the beam to the second, and the second to throw it into the eye.
 - **Solution:** First mirror to the third notch, second to the fifth: the beam lands in the eye for three seconds.
 - **What happens (4 s):** The crystal catches and blazes blue; a line of inlay lights from the eye down to the floor and along to the chest.
 - **What happens (4 s):** The cedar chest's lid grinds back on a stone counterweight.
-- **Unlocks:** six weight stones with number marks and puzzle 6 (Pay The Guardian).
+- **Unlocks:** the six weight stones with number marks and puzzle 6 (Pay The Guardian).
 - **Hints:** 1. "Light travels in straight lines until something bends it." 2. "Do the mirror nearest the sun first." 3. "Third notch, then fifth notch."
 - **A game team:** about 6 minutes (give or take 2.5), 3 people: one at each mirror, one by the eye shouting left and right.
 
 ### 5. The Hollow Scarab
 
-*Weight, at offering table with eight scarabs and a small balance (T). Needs: eight stone scarabs.*
+*Weight, Offering table with eight scarabs and a small balance, station T. Needs: the eight stone scarabs.*
 
 - **They see:** Eight scarabs that look and feel alike, a small balance and a line on the board: "Seven are stone. One is a lie, and lighter. The guardian wants the lie."
 - **They work out:** Use the balance to find the light one: three against three, then one against one.
@@ -126,7 +126,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 6. Pay The Guardian
 
-*Weight, at star window: a pierced stone disc (L2). Needs: six weight stones with number marks and puzzle 4 (Bend The Sun).*
+*Weight, Star window, station L2. Needs: the six weight stones with number marks and puzzle 4 (Bend The Sun).*
 
 - **They see:** Six stones marked with strokes (one each) and arches (ten each): 3, 5, 8, 11, 14, 20. Under the star window is a tray and the carved number 30.
 - **They work out:** Read the old numbers and put stones worth exactly thirty in the tray. It must be three stones: there are three hollows.
@@ -138,31 +138,31 @@ Puzzles on one line can be worked at the same time.
 
 ### 7. The Hunter In The Window
 
-*Alignment, at star window: a pierced stone disc (L2). Needs: puzzle 6 (Pay The Guardian).*
+*Alignment, Star window, station L2. Needs: puzzle 6 (Pay The Guardian).*
 
 - **They see:** The star disc throws dots of light on the ceiling, where one group of stars is painted and joined by a line: a hunter with a belt of three.
 - **They work out:** Turn the disc until its dots fall on the painted stars.
 - **Solution:** The disc's chipped edge at the top: the belt's three dots land on the three painted stars.
 - **What happens (4 s):** The dots settle and glow, and the middle of the disc swings in like a little door with a bronze feather behind it.
-- **Unlocks:** a bronze feather.
+- **Unlocks:** the bronze feather.
 - **Hints:** 1. "Look up." 2. "Three stars in a row, painted and shining." 3. "Turn the disc until its chipped edge is at the top."
 - **A game team:** about 4 minutes (give or take 1.5), 2 people: everyone looking up, one turning.
 
 ### 8. Lift Together
 
-*Teamwork, at floor slab with two rope rings over a shallow shaft (P). Needs: puzzle 5 (The Hollow Scarab).*
+*Teamwork, Floor slab with two rope rings over a shallow shaft, station P. Needs: puzzle 5 (The Hollow Scarab).*
 
 - **They see:** A floor slab with two rope rings; the ropes run up to two wooden handles on opposite sides, one by each guardian. One person can only tilt it.
 - **They work out:** Pull both ropes at once and hold.
 - **Solution:** Two people pull together for four seconds.
 - **What happens (5 s):** The slab rises level out of the floor with sand pouring off its edges; a stone heart lies in a gold hollow under a small light.
-- **Unlocks:** a stone heart with a plug in it and the small dark stone from inside the heart.
+- **Unlocks:** the stone heart with a plug in it and the small dark stone from inside the heart.
 - **Hints:** 1. "One rope tilts it. There are two ropes." 2. "Pull at the same moment." 3. "One person on each rope, count three, pull and hold."
 - **A game team:** about 3 minutes (give or take 1), 3 people: two on the ropes, one kneeling with the lamp.
 
 ### 9. The Heart And The Feather
 
-*Weight, at the great scales (U4). Needs: a bronze feather, a stone heart with a plug in it and the small dark stone from inside the heart.*
+*Weight, The great scales, station U4. Needs: the bronze feather, the stone heart with a plug in it and the small dark stone from inside the heart.*
 
 - **They see:** The great scales: one pan carved with a feather, one with a heart. The heart is far too heavy. There is a small plug in it.
 - **They work out:** A light heart passes. Take the dark stone out of the heart, then weigh it.
@@ -202,9 +202,9 @@ Nine rolling pieces, four crew in two pairs (A and B). Real speed: **out in 51 m
 
 | Out | Piece | Carries | Size (m) | Pair | Starts | Through the hatch | Store cell |
 |---|---|---|---|---|---|---|---|
-| 1 | **Mirrors and niches wagon.** Mirrors turned inwards. | Bronze mirror on a turning stand, Second bronze mirror on a stand and Four niches for jars, marked with the winds | 2.2 x 2 x 1.2 | A | 5:00 | 10:00 | 1 |
-| 2 | **Altar wagon.** The slab's winch frame lifts out as one tray and rides under the table. | Offering table with eight scarabs and a small balance, Floor slab with two rope rings over a shallow shaft and Expedition board: map, rubbing, letters | 2.2 x 1.5 x 1.2 | B | 5:00 | 10:40 | 2 |
-| 3 | **Scales wagon.** Beam unhooked and strapped along the deck; pans in a crate. | The great scales and Star window: a pierced stone disc | 2.2 x 2.1 x 1.2 | A | 13:00 | 19:00 | 3 |
+| 1 | **Mirrors and niches wagon.** Mirrors turned inwards. | Bronze mirror on a turning stand, Second bronze mirror on a stand and Four niches for jars | 2.2 x 2 x 1.2 | A | 5:00 | 10:00 | 1 |
+| 2 | **Altar wagon.** The slab's winch frame lifts out as one tray and rides under the table. | Offering table with eight scarabs and a small balance, Floor slab with two rope rings over a shallow shaft and Expedition board | 2.2 x 1.5 x 1.2 | B | 5:00 | 10:40 | 2 |
+| 3 | **Scales wagon.** Beam unhooked and strapped along the deck; pans in a crate. | The great scales and Star window | 2.2 x 2.1 x 1.2 | A | 13:00 | 19:00 | 3 |
 | 4 | **Chest and door wagon.** The false door comes off the hatch in two halves: always first off. | Cedar chest and dig crate and Painted false door | 2.2 x 2.4 x 1.2 | B | 13:40 | 19:40 | 4 |
 | 5 | **Guardian wagon.** Carved foam on steel, 45 kg each; two people. | Seated guardian with a dish, Seated guardian with a ring to pull and Sun slot with a lens | 2.2 x 2.2 x 1.2 | A | 21:59 | 27:29 | 5 |
 | 6 | **Relief wagon.** Panels ride face to face with a blanket between. | Carved panel with nine press-stones, Worn relief that looks blank and The crystal eye in its carved face | 2.2 x 2.1 x 1.2 | B | 22:39 | 28:09 | 6 |

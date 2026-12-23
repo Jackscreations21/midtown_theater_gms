@@ -62,19 +62,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 1. A Key You Can Feel
 
-*Search, at storm-signal hoist and key safe (F). Needs: a line with knots in it.*
+*Search, Storm-signal hoist and key safe, station F. Needs: the line with knots in it.*
 
 - **They see:** The log's last page: "I keep the safe's number where I can find it in the dark." On the rope wall one line has knots in bunches with gaps between.
 - **They work out:** Run the line through your fingers and count each bunch.
 - **Solution:** Bunches of 3, 1, 2 and 4: safe 3124.
 - **What happens (3 s):** The dial spins itself back to zero, the heavy little door swings out, and four prisms wrapped in flannel catch the lightning.
-- **Unlocks:** four curved prisms.
+- **Unlocks:** the four curved prisms.
 - **Hints:** 1. "What can you read with no light at all?" 2. "One of the lines has knots that are not for climbing." 3. "Three, one, two, four."
 - **A game team:** about 5 minutes (give or take 2), 2 people: one with eyes shut, running the line through their hands.
 
 ### 2. Make The Signal
 
-*Logic, at weather instruments: barometer, wind dial, thermometer (R1). Needs: a canvas storm cone.*
+*Logic, Weather instruments, station R1. Needs: the canvas storm cone.*
 
 - **They see:** Barometer, wind dial and a printed card by the hoist: FALLING GLASS AND WIND FROM SOUTH: CONE POINT DOWN. FALLING GLASS AND WIND FROM NORTH: CONE POINT UP. RISING GLASS: NO CONE.
 - **They work out:** Read the instruments, pick the rule and hoist the cone the right way.
@@ -86,7 +86,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 3. Four Pints Exactly
 
-*Measuring, at oil bench: two glass cylinders and a tap (R3). Needs: a can with a four-pint mark.*
+*Measuring, Oil bench, station R3. Needs: the can with a four-pint mark.*
 
 - **They see:** Two glass cylinders, one holding five pints and one three, a tap to fill, a lever to empty, and a lever to let one run into the other. The lamp wants exactly four pints: a float in the lamp font will take no more and no less.
 - **They work out:** Fill the five, pour into the three, empty the three, pour the two left into it, fill the five again, top up the three: four stay behind.
@@ -98,7 +98,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 4. Rebuild The Lens
 
-*Mechanism, at the great lens on its turntable (U4). Needs: four curved prisms.*
+*Mechanism, The great lens on its turntable, station U4. Needs: the four curved prisms.*
 
 - **They see:** The great lens has four empty frames. Each prism has a curved edge with a different run of steps.
 - **They work out:** Match each prism's steps to its frame.
@@ -110,7 +110,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 5. Wind And Hold
 
-*Teamwork, at clockwork winch with a falling weight (B1). Needs: the winch handle.*
+*Teamwork, Clockwork winch with a falling weight, station B1. Needs: the winch handle.*
 
 - **They see:** A weight on a chain turns the lens as it falls. The winch slips back unless someone holds the pawl lever at the shutter gear, two paces away.
 - **They work out:** One winds, one holds the pawl; let go only when the weight is at the top.
@@ -122,7 +122,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 6. Our Own Flash
 
-*Light, at shutter gear with three cams (B2). Needs: puzzle 4 (Rebuild The Lens), puzzle 3 (Four Pints Exactly) and puzzle 5 (Wind And Hold).*
+*Light, Shutter gear with three cams, station B2. Needs: puzzle 4 (Rebuild The Lens), puzzle 3 (Four Pints Exactly) and puzzle 5 (Wind And Hold).*
 
 - **They see:** Every light has its own pattern. The light list on the shelf gives ours: TWO FLASHES, DARK, ONE FLASH, DARK. Three cams on the shutter gear each have a choice of shapes: one notch, two notches, or plain.
 - **They work out:** Set the three cams to make the pattern: two, one, and a plain for the long dark.
@@ -135,19 +135,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 7. She Is Talking To Us
 
-*Cipher, at window to the channel and the ship (L2). Needs: puzzle 6 (Our Own Flash).*
+*Cipher, Window to the channel and the ship, station L2. Needs: puzzle 6 (Our Own Flash).*
 
 - **They see:** The ship's lamp blinks long and short, again and again. A card of the signal letters hangs by the shelf.
 - **They work out:** Write down the longs and shorts and look up the letters.
 - **Solution:** .-.. . .- -.. is LEAD (lead us in). Set LEAD on the chart drawer.
 - **What happens (3 s):** The lamp over the chart brightens and the long drawer rolls out with eight flagged pegs.
-- **Unlocks:** eight red-flagged pegs.
+- **Unlocks:** the eight red-flagged pegs.
 - **Hints:** 1. "It is not just twinkling. It repeats." 2. "Longs and shorts: the card has every letter." 3. "L, E, A, D."
 - **A game team:** about 7 minutes (give or take 2.5), 3 people: one calling long and short, one writing, one with the card.
 
 ### 8. Four Fathoms
 
-*Logic, at chart table with peg holes along the channel (T). Needs: eight red-flagged pegs.*
+*Logic, Chart table with peg holes along the channel, station T. Needs: the eight red-flagged pegs.*
 
 - **They see:** The chart shows a grid of soundings from the sea to the harbour. The ship's letter pinned to it says she needs more than four fathoms and cannot turn back.
 - **They work out:** Peg a way from sea to harbour, square by square, where every sounding is more than four.
@@ -159,7 +159,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 9. Hold The Beam On Her
 
-*Alignment, at the great lens on its turntable (U4). Needs: puzzle 8 (Four Fathoms).*
+*Alignment, The great lens on its turntable, station U4. Needs: puzzle 8 (Four Fathoms).*
 
 - **They see:** The lens can now be steered by its brass rim. Through the channel window the ship is drifting off the line.
 - **They work out:** Turn the lens by hand and keep the beam on her bow as she moves.
@@ -198,11 +198,11 @@ Nine rolling pieces, four crew in two pairs (A and B). Real speed: **out in 53 m
 | Out | Piece | Carries | Size (m) | Pair | Starts | Through the hatch | Store cell |
 |---|---|---|---|---|---|---|---|
 | 1 | **Lens wagon.** Lens cage screwed shut over the glass; slowest piece in the building. | The great lens on its turntable and Keeper's bunk end and sea-chest | 2.2 x 2.3 x 1.2 | A | 5:00 | 12:00 | 1 |
-| 2 | **Chart wagon.** Pegs counted into their tin first. | Chart table with peg holes along the channel and Coils, knotted line and life-ring | 2.2 x 2 x 1.2 | B | 5:00 | 12:40 | 2 |
+| 2 | **Chart wagon.** Pegs counted into their tin first. | Chart table with peg holes along the channel and Coils | 2.2 x 2 x 1.2 | B | 5:00 | 12:40 | 2 |
 | 3 | **Winch and cams wagon.** Weight chained at the bottom before it moves. | Clockwork winch with a falling weight, Shutter gear with three cams and Hanging lantern | 2.2 x 2.2 x 1.2 | A | 15:00 | 20:30 | 3 |
-| 4 | **Oil bench wagon.** Lines drained; coloured water, not oil. | Oil bench: two glass cylinders and a tap and Iron stove and drying rack | 2.2 x 2.1 x 1.2 | B | 15:40 | 21:10 | 4 |
+| 4 | **Oil bench wagon.** Lines drained; coloured water, not oil. | Oil bench and Iron stove and drying rack | 2.2 x 2.1 x 1.2 | B | 15:40 | 21:10 | 4 |
 | 5 | **Sea windows wagon.** Two light-boxes back to back. | Storm window to the open sea and Window to the channel and the ship | 2.2 x 1.6 x 1.2 | A | 23:29 | 28:59 | 5 |
-| 6 | **Keeper's wagon.** Barometer in its own foam. | Keeper's shelf: light list, signal card, log, Storm-signal hoist and key safe and Weather instruments: barometer, wind dial, thermometer | 2.2 x 2.2 x 1.2 | B | 24:09 | 29:39 | 6 |
+| 6 | **Keeper's wagon.** Barometer in its own foam. | Keeper's shelf, Storm-signal hoist and key safe and Weather instruments | 2.2 x 2.2 x 1.2 | B | 24:09 | 29:39 | 6 |
 | 7 | **Wall skins, right and service walls.** Eight skins of lime-washed stone with green ironwork, 1.2 m wide, lifted off the rails top hook first. | see left | 2.2 x 2.35 x 0.8 | A | 31:59 | 37:29 | 7 |
 | 8 | **Wall skins, left and hallway walls.** Eight more, with the two half-width pieces beside the doors. | see left | 2.2 x 2.35 x 0.8 | B | 32:39 | 38:09 | 8 |
 | 9 | **Soft goods and prop crates.** Last out and first in: the slate floor roll, the iron-ring ceiling, the iron-door dressings and two crates of props. | see left | 2.2 x 1.7 x 1.2 | A | 40:29 | 46:29 | 9 |

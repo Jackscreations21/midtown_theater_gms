@@ -66,7 +66,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 1. Who Pulled The Plug?
 
-*Observation, at skirting box: four sockets and a cable tray (L1). Needs: four fat plugs with shaped tags.*
+*Observation, Skirting box, station L1. Needs: the four fat plugs with shaped tags.*
 
 - **They see:** Four plugs and four sockets. Each plug's cable vanishes into a tray and comes out at a machine; each socket has a machine's picture.
 - **They work out:** Follow each cable from machine to plug and match the pictures.
@@ -78,19 +78,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 2. Top Five
 
-*Logic, at high-score board (F). Open from the start.*
+*Logic, High-score board, station F. Open from the start.*
 
 - **They see:** The high-score board has lost its order: NED 7,200; TIM 9,950; KIT 8,400; OLA 9,100; EVE 7,900. The token machine wants five letters.
 - **They work out:** Sort the scores from the top and take each first letter.
 - **Solution:** TIM, OLA, KIT, EVE, NED: TOKEN.
 - **What happens (3 s):** Drums whirr, a bell rings and four brass tokens clatter down one at a time into the cup.
-- **Unlocks:** four brass tokens with shaped holes.
+- **Unlocks:** the four brass tokens with shaped holes.
 - **Hints:** 1. "The best player should be at the top." 2. "Highest first. Then look at the first letters." 3. "T, O, K, E, N."
 - **A game team:** about 4 minutes (give or take 1.5), 2 people: one reads scores, one points in order.
 
 ### 3. Mole Patrol
 
-*Play, at cabinet: mole patrol (U1). Needs: puzzle 1 (Who Pulled The Plug?).*
+*Play, Cabinet, station U1. Needs: puzzle 1 (Who Pulled The Plug?).*
 
 - **They see:** A simple digging game: guide the mole to the moon without crossing your own tunnel. The finished tunnel stays on screen.
 - **They work out:** Win it, then look at the shape you have dug.
@@ -102,7 +102,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 4. Star Ditch
 
-*Play, at cabinet: star ditch (U2). Needs: puzzle 1 (Who Pulled The Plug?).*
+*Play, Cabinet, station U2. Needs: puzzle 1 (Who Pulled The Plug?).*
 
 - **They see:** Fly down a ditch and pass through the gates. Each gate shows a number of bars; the last screen asks HOW MANY GATES HAD TWO?
 - **They work out:** Fly it and count the two-bar gates.
@@ -114,19 +114,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 5. The Odd One
 
-*Observation, at claw machine (U4). Needs: puzzle 3 (Mole Patrol) and puzzle 4 (Star Ditch).*
+*Observation, Claw machine, station U4. Needs: puzzle 3 (Mole Patrol) and puzzle 4 (Star Ditch).*
 
 - **They see:** The back-glass now shows 6 and 3, and the claw's keypad wants a two-figure start code, bigger number first. Inside are a dozen plush comets. A poster says THE LUCKY ONE HAS ODD EYES.
 - **They work out:** Start it with 63, then find the comet whose eyes do not match and grab it.
 - **Solution:** Code 63; the comet at the back left has one round eye and one star eye.
 - **What happens (8 s):** The claw sways out, drops, closes softly and carries the comet all the way to the chute without a wobble; the hatch flaps up.
-- **Unlocks:** a plush comet with odd eyes and a game cartridge marked lights!.
+- **Unlocks:** the plush comet with odd eyes and the game cartridge marked LIGHTS!.
 - **Hints:** 1. "The big sign has two numbers on it now." 2. "Sixty-three starts the claw. Look at their eyes." 3. "Back left: one round eye, one star."
 - **A game team:** about 5 minutes (give or take 2), 3 people: faces pressed to the glass, one on the stick, a cheer.
 
 ### 6. Lights!
 
-*Logic, at cabinet: lights! (U3). Needs: a game cartridge marked lights!.*
+*Logic, Cabinet, station U3. Needs: the game cartridge marked LIGHTS!.*
 
 - **They see:** Push the cartridge in. Nine big buttons in a square, all lit. Pressing one flips it and its neighbours up, down, left and right.
 - **They work out:** Put all nine out.
@@ -138,31 +138,31 @@ Puzzles on one line can be worked at the same time.
 
 ### 7. Two To Tilt
 
-*Teamwork, at two-player tilt table (T). Needs: puzzle 6 (Lights!).*
+*Teamwork, Two-player tilt table, station T. Needs: puzzle 6 (Lights!).*
 
 - **They see:** The puck floats on air over a maze of low rails. One lever tips the table north and south, the other east and west, at opposite ends.
 - **They work out:** Work together and roll the puck to the star.
 - **Solution:** Right, up, right, down, right into the star.
 - **What happens (4 s):** The puck drops into the star with a clunk, lamps race round the rim and a hundred tickets spool out in one long tongue.
-- **Unlocks:** a strip of one hundred prize tickets.
+- **Unlocks:** the strip of one hundred prize tickets.
 - **Hints:** 1. "There is a lever at each end." 2. "One of you is left and right, the other up and down." 3. "Right, up, right, down, right."
 - **A game team:** about 5 minutes (give or take 2), 2 people: two leaning opposite ways, laughing.
 
 ### 8. Exactly A Hundred
 
-*Logic, at prize counter wall with pegs and price tags (R3). Needs: a strip of one hundred prize tickets.*
+*Logic, Prize counter wall with pegs and price tags, station R3. Needs: the strip of one hundred prize tickets.*
 
 - **They see:** Prizes hang on six pegs with prices: 15, 25, 35, 40, 55, 70. A sign says SPEND THEM ALL. THREE PRIZES. NO CHANGE GIVEN.
 - **They work out:** Pick three that cost exactly one hundred.
 - **Solution:** 25 + 35 + 40 = 100.
 - **What happens (3 s):** The three pegs swing down, a whistle toots, and a key on a rubber moon slides down to the counter.
-- **Unlocks:** a locker key on a rubber moon.
+- **Unlocks:** the locker key on a rubber moon.
 - **Hints:** 1. "You are rich. Spend it all." 2. "Three prizes, exactly one hundred." 3. "Twenty-five, thirty-five and forty."
 - **A game team:** about 4 minutes (give or take 1.5), 2 people: arguing about which prize they actually want.
 
 ### 9. Lost Property
 
-*Search, at staff lockers (B2). Needs: a locker key on a rubber moon.*
+*Search, Staff lockers, station B2. Needs: the locker key on a rubber moon.*
 
 - **They see:** Six staff lockers; the moon key has a moon and the number is worn off. One locker door has a tiny moon sticker inside its vent.
 - **They work out:** Find the moon and open that locker.
@@ -174,7 +174,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 10. Four Players
 
-*Teamwork, at cabinet: mole patrol (U1). Needs: four brass tokens with shaped holes, the shutter remote and puzzle 9 (Lost Property).*
+*Teamwork, Cabinet, station U1. Needs: the four brass tokens with shaped holes, the shutter remote and puzzle 9 (Lost Property).*
 
 - **They see:** The remote says READY PLAYERS FIRST. All four machines want a token each, and each token's hole matches one machine's slot. Then every START button must go down within three seconds.
 - **They work out:** Match tokens to slots by the shape of the hole, then start all four together.
@@ -212,12 +212,12 @@ Nine rolling pieces, four crew in two pairs (A and B). Real speed: **out in 49 m
 
 | Out | Piece | Carries | Size (m) | Pair | Starts | Through the hatch | Store cell |
 |---|---|---|---|---|---|---|---|
-| 1 | **Cabinets wagon one.** On their own castors: tip, strap, roll. | Cabinet: MOLE PATROL and Cabinet: STAR DITCH | 2.2 x 2.1 x 1.2 | A | 5:00 | 9:30 | 1 |
-| 2 | **Cabinets wagon two.** Claw pinned; toys stay inside. | Cabinet: LIGHTS! and Claw machine | 2.2 x 2.2 x 1.2 | B | 5:00 | 10:10 | 2 |
+| 1 | **Cabinets wagon one.** On their own castors: tip, strap, roll. | Cabinet and Cabinet | 2.2 x 2.1 x 1.2 | A | 5:00 | 9:30 | 1 |
+| 2 | **Cabinets wagon two.** Claw pinned; toys stay inside. | Cabinet and Claw machine | 2.2 x 2.2 x 1.2 | B | 5:00 | 10:10 | 2 |
 | 3 | **Tilt table wagon.** Ball boxed first, under the table. | Two-player tilt table, Mirror ball and black light and Shop window with shutters and the street outside | 2.2 x 1.9 x 1.2 | A | 12:30 | 17:30 | 3 |
 | 4 | **Prize counter wagon.** Prizes are wired on. | Prize counter wall with pegs and price tags and Token machine with five letter buttons | 2.2 x 2.3 x 1.2 | B | 13:10 | 18:10 | 4 |
 | 5 | **Jukebox and lockers wagon.** Doors taped. | Wall jukebox with six pads, Staff lockers and Drinks fridge | 2.2 x 2.2 x 1.2 | A | 20:29 | 24:59 | 5 |
-| 6 | **Back-glass wagon.** Glass faces inward. | Big lit back-glass with eight lamps, Skirting box: four sockets and a cable tray, High-score board and Posters for games that never were | 2.2 x 1.9 x 1.2 | B | 21:09 | 25:39 | 6 |
+| 6 | **Back-glass wagon.** Glass faces inward. | Big lit back-glass with eight lamps, Skirting box, High-score board and Posters for games that never were | 2.2 x 1.9 x 1.2 | B | 21:09 | 25:39 | 6 |
 | 7 | **Wall skins, right and service walls.** Eight skins of violet panel with neon tube in its own frames, 1.2 m wide, lifted off the rails top hook first. | see left | 2.2 x 2.35 x 0.8 | A | 27:59 | 33:29 | 7 |
 | 8 | **Wall skins, left and hallway walls.** Eight more, with the two half-width pieces beside the doors. | see left | 2.2 x 2.35 x 0.8 | B | 28:39 | 34:09 | 8 |
 | 9 | **Soft goods and prop crates.** Last out and first in: the comet carpet roll, black ceiling panels with the ticket box, the shutter-door dressings and two crates of props. | see left | 2.2 x 1.7 x 1.2 | A | 36:29 | 42:29 | 9 |

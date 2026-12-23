@@ -63,67 +63,67 @@ Puzzles on one line can be worked at the same time.
 
 ### 1. The Man And His Cards
 
-*Observation, at wall of twelve large playing cards (L1). Open from the start.*
+*Observation, Wall of twelve large playing cards, station L1. Open from the start.*
 
 - **They see:** Four posters, each from a different year, and in each Valdorini holds up one card. The card wall has twelve big cards that press in.
 - **They work out:** Put the posters in order of year and press his cards in that order.
 - **Solution:** 1908 seven, 1912 queen, 1919 three, 1927 ten: press 7, Q, 3, 10.
 - **What happens (4 s):** The twelve cards flip over in a wave like a dealt fan, and the middle four fold back on a rack of four gleaming swords.
-- **Unlocks:** four stage swords.
+- **Unlocks:** the four stage swords.
 - **Hints:** 1. "He is holding something in every poster." 2. "Posters have dates on them, down in the corner." 3. "Seven, queen, three, ten."
 - **A game team:** about 6 minutes (give or take 2), 2 people: one reads years, one points at cards.
 
 ### 2. The Real One
 
-*Mechanism, at wand rack, compass and an upturned top hat (R3). Needs: four black wands.*
+*Mechanism, Wand rack, station R3. Needs: the four black wands.*
 
 - **They see:** Four wands that look the same, a ship's compass and a top hat with a hole for a wand. A label: ONLY ONE OF THESE HAS ANY PULL.
 - **They work out:** Pass each wand by the compass; one makes the needle swing.
 - **Solution:** The wand that swings the needle (it changes each game) goes into the hat.
 - **What happens (4 s):** The hat somersaults on its stand, coughs out a silk, and a little lift inside raises six number tiles.
-- **Unlocks:** six number tiles: 1, 3, 4, 6, 7, 8.
+- **Unlocks:** the six number tiles.
 - **Hints:** 1. ""Pull" is a clue." 2. "What does a compass notice that you do not?" 3. "Try each wand by the compass; use the one that moves the needle."
 - **A game team:** about 5 minutes (give or take 1.5), 2 people: waving wands over everything first, then trying the compass.
 
 ### 3. Fifteen Every Way
 
-*Logic, at nine-square frame over a star lamp (L2). Needs: six number tiles: 1, 3, 4, 6, 7, 8.*
+*Logic, Nine-square frame over a star lamp, station L2. Needs: the six number tiles.*
 
 - **They see:** A frame of nine squares with 2, 9 and 5 fixed: 2 top left, 9 beside it, 5 in the middle. A brass line: FIFTEEN, WHICHEVER WAY YOU LOOK AT IT.
 - **They work out:** Place the six tiles so each row, column and diagonal adds to fifteen.
 - **Solution:** 2 9 4 / 7 5 3 / 6 1 8.
 - **What happens (4 s):** The nine tiles turn over together to show a silver star, and a smoked-glass shade drops gently into the tray below.
-- **Unlocks:** a smoked-glass lamp shade.
+- **Unlocks:** the smoked-glass lamp shade.
 - **Hints:** 1. "Every way: across, down and corner to corner." 2. "The top row already has eleven." 3. "Four finishes the top; then 7 5 3, then 6 1 8."
 - **A game team:** about 7 minutes (give or take 2.5), 2 people: sliding tiles, adding under their breath.
 
 ### 4. Watch His Hands
 
-*Observation, at the automaton and his three cups (U1). Open from the start.*
+*Observation, The Automaton and his three cups, station U1. Open from the start.*
 
 - **They see:** A clockwork conjuror with three cups. Pull his lever: he shows a ball, covers it, and slides the cups about, faster each time.
 - **They work out:** Follow the ball. Get it right three times running.
 - **Solution:** Three rounds, each different. Follow the cup, not the hands (the lid of the right cup always settles last).
 - **What happens (4 s):** He lifts all three cups to show three balls, bows until his hat falls forward, and opens his hand with a stick of chalk in it.
-- **Unlocks:** a stick of chalk.
+- **Unlocks:** the stick of chalk.
 - **Hints:** 1. "He is only quick. He is not cheating." 2. "One person per cup is easier than one person for all three." 3. "Watch which cup settles last."
 - **A game team:** about 6 minutes (give or take 2), 3 people: three heads moving left and right together.
 
 ### 5. Think Of A Number
 
-*Logic, at blackboard with a number trick and a playbill (F). Needs: a stick of chalk.*
+*Logic, Blackboard with a number trick and a playbill, station F. Needs: the stick of chalk.*
 
 - **They see:** The board says: WRITE ANY THREE FIGURES THAT GET SMALLER, LIKE 7 4 2. TURN THEM ROUND AND TAKE AWAY. TURN THAT ROUND AND ADD. I ALREADY KNOW YOUR ANSWER.
 - **They work out:** Do the trick with any number. It always comes to the same thing.
 - **Solution:** Always 1089 (742 − 247 = 495; 495 + 594 = 1089). Set 1089 on the ring rack.
 - **What happens (4 s):** The rings chime as the bar lifts, link themselves in a swinging chain, and one solid ring rolls down a rail into the tray.
-- **Unlocks:** a solid silver ring.
+- **Unlocks:** the solid silver ring.
 - **Hints:** 1. "Do exactly what the board says, with any number you like." 2. "Try it again with another number. Surprised?" 3. "It is always one thousand and eighty-nine."
 - **A game team:** about 7 minutes (give or take 2.5), 3 people: two do the sum separately and stare at each other.
 
 ### 6. Half And Half
 
-*Light, at the phantom glass (R2). Needs: a smoked-glass lamp shade.*
+*Light, The Phantom Glass, station R2. Needs: the smoked-glass lamp shade.*
 
 - **They see:** A tall glass with an empty painted cabinet behind it. A lamp dimmer on the table fades one side up as the other fades down.
 - **They work out:** Fit the smoked shade, then find the balance where the reflection and the room show together.
@@ -135,7 +135,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 7. Four Swords
 
-*Mechanism, at the sword cabinet (B2). Needs: four stage swords and puzzle 6 (Half And Half).*
+*Mechanism, The Sword Cabinet, station B2. Needs: the four stage swords and puzzle 6 (Half And Half).*
 
 - **They see:** A tall lacquer cabinet with ten numbered slots. A sword in a wrong slot stops short.
 - **They work out:** Use the slots the ghost showed.
@@ -147,19 +147,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 8. Lighter Than Air
 
-*Teamwork, at the levitation couch (U3). Needs: a solid silver ring and puzzle 7 (Four Swords).*
+*Teamwork, The levitation couch, station U3. Needs: the solid silver ring and puzzle 7 (Four Swords).*
 
 - **They see:** Two silk cords hang from the ceiling at either end of a couch with a sheet over it. A brass plate: LEVEL HEADS. And a solid ring, to prove there are no strings.
 - **They work out:** Two people draw the cords down evenly while a third passes the ring along.
 - **Solution:** Both cords down together, sheet level, and the ring passed from the head end to the foot.
 - **What happens (8 s):** The sheet rises flat into the air, hangs, and is whipped away into the ceiling: nothing under it but Valdorini's hat, turning slowly.
-- **Unlocks:** valdorini's hat.
+- **Unlocks:** the valdorini's hat.
 - **Hints:** 1. "Level heads. How many heads?" 2. "One on each cord, and one with the ring." 3. "Pull slowly together, then pass the ring head to foot."
 - **A game team:** about 6 minutes (give or take 2), 4 people: two drawing cords and watching each other, one with the ring.
 
 ### 9. And Now You Don't
 
-*Illusion, at the spirit cabinet (B1). Needs: valdorini's hat.*
+*Illusion, The Spirit Cabinet, station B1. Needs: the valdorini's hat.*
 
 - **They see:** The Spirit Cabinet: a plain empty box with a hook inside. The playbill's last line: THE HAT GOES ON THE HOOK, THE BRAVEST GOES IN THE BOX, AND EVERYBODY CLAPS.
 - **They work out:** Do all three.
@@ -199,7 +199,7 @@ Nine rolling pieces, four crew in two pairs (A and B). Real speed: **out in 51 m
 | Out | Piece | Carries | Size (m) | Pair | Starts | Through the hatch | Store cell |
 |---|---|---|---|---|---|---|---|
 | 1 | **Couch wagon.** Lines wound in before the ceiling point is slackened. | The levitation couch, Levitation lines and Trunk with hotel labels | 2.2 x 1.6 x 1.2 | A | 5:00 | 11:00 | 1 |
-| 2 | **Automaton wagon.** His arms tie down. | The Automaton and his three cups and Wand rack, compass and an upturned top hat | 2.2 x 2 x 1.2 | B | 5:00 | 11:40 | 2 |
+| 2 | **Automaton wagon.** His arms tie down. | The Automaton and his three cups and Wand rack | 2.2 x 2 x 1.2 | B | 5:00 | 11:40 | 2 |
 | 3 | **Table and board wagon.** Curtain folded into the trunk. | Baize table with a lamp dimmer, Blackboard with a number trick and a playbill and Star curtain | 2.2 x 2.4 x 1.2 | A | 14:00 | 18:00 | 3 |
 | 4 | **Cabinets wagon.** Mirrors locked flat and blanketed. | The Spirit Cabinet and The Sword Cabinet | 2.2 x 2.3 x 1.2 | B | 14:40 | 20:40 | 4 |
 | 5 | **Phantom wagon.** The big glass is acrylic, in a slotted frame. | The Phantom Glass and Nine-square frame over a star lamp | 2.2 x 2 x 1.2 | A | 20:59 | 27:29 | 5 |

@@ -64,19 +64,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 1. Say What You See
 
-*Communication, at hatch panel: four symbol buttons behind a hood (L1). Open from the start.*
+*Communication, Hatch panel, station L1. Open from the start.*
 
 - **They see:** Four odd symbols on buttons deep in a hood on the left wall, where only one head fits. The handbook that says which order to press them is printed on the far side of the room.
 - **They work out:** One describes the symbols, the other finds the column that holds all four and reads the order back.
 - **Solution:** The column that has all four reads: ring with a tail, broken ladder, two moons, open hand.
 - **What happens (3 s):** The hood lifts, a bin tips out of the wall with three adapters in foam, and one wall panel of light comes up white.
-- **Unlocks:** three pipe adapters.
+- **Unlocks:** the three pipe adapters.
 - **Hints:** 1. "One of you can see it. One of you can look it up. Neither can do both." 2. "Only one column in the handbook has all four symbols." 3. "Ring with a tail, ladder, two moons, hand."
 - **A game team:** about 8 minutes (give or take 3), 3 people: one with head in the hood shouting, one at the far wall shouting back.
 
 ### 2. Light The Line
 
-*Mechanism, at power board: sixteen turning tiles (R1). Open from the start.*
+*Mechanism, Power board, station R1. Open from the start.*
 
 - **They see:** Sixteen square tiles with pieces of glowing pipe on them. Each turns a quarter at a time. IN at the lower left, OUT at the upper right.
 - **They work out:** Turn tiles until one unbroken line runs from IN to OUT.
@@ -88,19 +88,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 3. What The Garden Wants
 
-*Logic, at station garden: four trays under four lamps (B2). Needs: puzzle 2 (Light The Line).*
+*Logic, Station garden, station B2. Needs: puzzle 2 (Light The Line).*
 
 - **They see:** Four trays (beans, cress, lettuce, tomatoes) and four lamp strengths, one to four. Notes on the glass: "Tomatoes want one step more than beans." "Cress wants less than lettuce." "Lettuce hates the strongest lamp."
 - **They work out:** Work out the one arrangement that fits all three notes.
 - **Solution:** Cress 1, lettuce 2, beans 3, tomatoes 4.
 - **What happens (4 s):** The leaves lift towards the light, a mist puffs over them, and a drawer under the trays glides out with a magnet wand.
-- **Unlocks:** a magnet wand.
+- **Unlocks:** the magnet wand.
 - **Hints:** 1. "The notes on the glass are instructions from the gardener." 2. "Beans and tomatoes are neighbours in strength. Lettuce cannot be four." 3. "Cress one, lettuce two, beans three, tomatoes four."
 - **A game team:** about 6 minutes (give or take 2.5), 2 people: pointing at trays, trying it out loud.
 
 ### 4. A Square Peg
 
-*Mechanism, at air scrubber rack (L3). Needs: three pipe adapters and a round filter cartridge.*
+*Mechanism, Air scrubber rack, station L3. Needs: the three pipe adapters and the round filter cartridge.*
 
 - **They see:** The spare filter is round; the scrubber's socket is square. Three adapters have different shapes at each end.
 - **They work out:** Find the order in which the three adapters join round to square.
@@ -112,7 +112,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 5. Channel Twenty-one
 
-*Cipher, at science bench with five toggle switches (T). Needs: puzzle 2 (Light The Line).*
+*Cipher, Science bench with five toggle switches, station T. Needs: puzzle 2 (Light The Line).*
 
 - **They see:** Five toggles marked 16, 8, 4, 2, 1 and the shuttle's radio label: CALL ON 21. Two worked examples are printed beside them: 5 is 4 + 1, 12 is 8 + 4.
 - **They work out:** Choose switches that add to twenty-one.
@@ -124,19 +124,19 @@ Puzzles on one line can be worked at the same time.
 
 ### 6. Blind Alley
 
-*Teamwork, at clear-lidded floor duct (P). Needs: a magnet wand.*
+*Teamwork, Clear-lidded floor duct, station P. Needs: the magnet wand.*
 
 - **They see:** Under the floor a clear duct twists out of sight. A steel cup holds a chip and follows a magnet through the lid, but the far half can be seen only on the monitor by the mast.
 - **They work out:** One moves the wand; one watches the monitor and gives directions.
 - **Solution:** Out, left at the first gap, right at the second, then straight to the cup.
 - **What happens (4 s):** The cup rides up a ramp and the lid's end hatch flips open under it.
-- **Unlocks:** a guidance chip.
+- **Unlocks:** the guidance chip.
 - **Hints:** 1. "A magnet, and something steel under the floor." 2. "The person with the magnet cannot see the end. Someone else can." 3. "Left at the first gap, right at the second."
 - **A game team:** about 6 minutes (give or take 2.5), 3 people: one on hands and knees, one at the screen: left, left, no, my left.
 
 ### 7. Five Loose Leads
 
-*Observation, at overhead harness with five loose leads (C2). Needs: the harness card and a guidance chip.*
+*Observation, Overhead harness with five loose leads, station C2. Needs: the harness card and the guidance chip.*
 
 - **They see:** Five leads hang from the ceiling, each with a tag of notches from one to five, over five sockets lettered A to E. The card says: A TWO, B FIVE, C ONE, D FOUR, E THREE. The chip has its own slot in the middle.
 - **They work out:** Fit the chip and plug each lead by its notches.
@@ -148,7 +148,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 8. Bring Her In
 
-*Teamwork, at docking window with a cross-hair (L2). Needs: puzzle 7 (Five Loose Leads) and puzzle 4 (A Square Peg).*
+*Teamwork, Docking window with a cross-hair, station L2. Needs: puzzle 7 (Five Loose Leads) and puzzle 4 (A Square Peg).*
 
 - **They see:** Two consoles: one only moves the shuttle up and down, the other only left and right. Both must look at the same window, where she drifts slowly.
 - **They work out:** Fly together and keep her in the cross-hair until she touches.
@@ -160,7 +160,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 9. Hold On
 
-*Teamwork, at airlock controller and four grab-bars (F). Needs: puzzle 8 (Bring Her In).*
+*Teamwork, Airlock controller and four grab-bars, station F. Needs: puzzle 8 (Bring Her In).*
 
 - **They see:** The controller lists three steps with lamps: SEAL, MATCH, OPEN. Four grab-bars round it say ALL HANDS. Two gauges show our pressure and theirs.
 - **They work out:** Set MATCH until the gauges agree, then every hand on a bar while the lock cycles.
@@ -199,12 +199,12 @@ Nine rolling pieces, four crew in two pairs (A and B). Real speed: **out in 51 m
 
 | Out | Piece | Carries | Size (m) | Pair | Starts | Through the hatch | Store cell |
 |---|---|---|---|---|---|---|---|
-| 1 | **Console wagon.** Two data leads each, labelled. | Console A: up and down and Console B: left and right | 2.2 x 1.4 x 1.2 | A | 5:00 | 10:30 | 1 |
+| 1 | **Console wagon.** Two data leads each, labelled. | Console A and Console B | 2.2 x 1.4 x 1.2 | A | 5:00 | 10:30 | 1 |
 | 2 | **Bench wagon.** The duct's frame rides under the bench. | Science bench with five toggle switches, Clear-lidded floor duct and Cargo nets and stowage bags | 2.2 x 2.2 x 1.2 | B | 5:00 | 11:10 | 2 |
 | 3 | **Windows wagon.** Harness lowered to waist height first; screens face to face in foam. | Window on the Earth, Docking window with a cross-hair and Overhead harness with five loose leads | 2.2 x 1.5 x 1.2 | A | 13:30 | 19:00 | 3 |
-| 4 | **Suit wagon.** Suits stay on their hangers. | Suit locker with two orange suits, Camera mast and duct monitor, Airlock controller and four grab-bars and Repair handbook, printed on the wall | 2.2 x 2.3 x 1.2 | B | 14:10 | 19:40 | 4 |
-| 5 | **Power and hatch wagon.** Tiles locked by one bar. | Power board: sixteen turning tiles and Hatch panel: four symbol buttons behind a hood | 2.2 x 1.9 x 1.2 | A | 21:59 | 27:29 | 5 |
-| 6 | **Air and garden wagon.** Plants are silk; the mist tank is drained. | Air scrubber rack and Station garden: four trays under four lamps | 2.2 x 2.2 x 1.2 | B | 22:39 | 28:09 | 6 |
+| 4 | **Suit wagon.** Suits stay on their hangers. | Suit locker with two orange suits, Camera mast and duct monitor, Airlock controller and four grab-bars and Repair handbook | 2.2 x 2.3 x 1.2 | B | 14:10 | 19:40 | 4 |
+| 5 | **Power and hatch wagon.** Tiles locked by one bar. | Power board and Hatch panel | 2.2 x 1.9 x 1.2 | A | 21:59 | 27:29 | 5 |
+| 6 | **Air and garden wagon.** Plants are silk; the mist tank is drained. | Air scrubber rack and Station garden | 2.2 x 2.2 x 1.2 | B | 22:39 | 28:09 | 6 |
 | 7 | **Wall skins, right and service walls.** Eight skins of white composite wall panel, 1.2 m wide, lifted off the rails top hook first. | see left | 2.2 x 2.35 x 0.8 | A | 30:29 | 35:59 | 7 |
 | 8 | **Wall skins, left and hallway walls.** Eight more, with the two half-width pieces beside the doors. | see left | 2.2 x 2.35 x 0.8 | B | 31:09 | 36:39 | 8 |
 | 9 | **Soft goods and prop crates.** Last out and first in: the grid-look floor roll, the ceiling light panels, the round-lock door dressings and two crates of props. | see left | 2.2 x 1.7 x 1.2 | A | 38:59 | 44:59 | 9 |

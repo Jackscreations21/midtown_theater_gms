@@ -63,31 +63,31 @@ Puzzles on one line can be worked at the same time.
 
 ### 1. Three Still Going
 
-*Observation, at wall of twelve clocks (R1). Open from the start.*
+*Observation, Wall of twelve clocks, station R1. Open from the start.*
 
 - **They see:** Twelve clocks, all stopped at noon, or so it seems. Each has a repair number on a brass plate. Three of them are still moving, very slightly.
 - **They work out:** Find the three whose second hands still tremble and read their numbers left to right.
 - **Solution:** The moving clocks carry 4, 7 and 2: drawer lock 472.
 - **What happens (2.5 s):** One small drawer slides out past all the others with five gears on green baize, and the first tick starts in the room.
-- **Unlocks:** five brass gears.
+- **Unlocks:** the five brass gears.
 - **Hints:** 1. "Did every clock stop?" 2. "Watch the second hands. Three are trembling." 3. "The three moving clocks are numbered 4, 7 and 2."
 - **A game team:** about 5 minutes (give or take 2), 2 people: faces close to the clock wall, one with a hand up for silence.
 
 ### 2. A Train Of Five
 
-*Mechanism, at gear board with five pegs (L1). Needs: five brass gears.*
+*Mechanism, Gear board with five pegs, station L1. Needs: the five brass gears.*
 
 - **They see:** Five pegs in a crooked line, a crank at one end and a shutter at the other. Five gears of different sizes, with 12, 16, 20, 24 and 30 teeth. Between the pegs the spacings are engraved 14, 18, 25 and 27.
 - **They work out:** Two neighbouring gears mesh when half their teeth added together equal the spacing.
 - **Solution:** From the crank: 12, 16, 20, 30, 24 teeth (half of 12 + 16 is 14, half of 16 + 20 is 18, half of 20 + 30 is 25, half of 30 + 24 is 27). It is the only order that fits.
 - **What happens (6 s):** Turn the crank and the whole train runs, the last wheel lifts a brass shutter tooth by tooth, and a steel minute hand is waiting behind it.
-- **Unlocks:** a blued-steel minute hand.
+- **Unlocks:** the blued-steel minute hand.
 - **Hints:** 1. "Every gear must touch its neighbours: neither jam nor gap." 2. "Start at the crank with the two smallest." 3. "From the crank: 12, 16, 20, 30, 24 teeth."
 - **A game team:** about 7 minutes (give or take 2.5), 2 people: swapping gears, spinning the crank, groaning when it jams.
 
 ### 3. The Shadow
 
-*Alignment, at shadow window: three glass discs before a lamp (L2). Open from the start.*
+*Alignment, Shadow window, station L2. Open from the start.*
 
 - **They see:** Three painted glass discs turn one behind another in front of a lamp. Alone each throws scribble on the wall.
 - **They work out:** Turn each disc until the shadows join into one picture.
@@ -99,31 +99,31 @@ Puzzles on one line can be worked at the same time.
 
 ### 4. The Moon Clock
 
-*Mechanism, at longcase clock with a painted moon (B1). Needs: a blued-steel minute hand and puzzle 3 (The Shadow).*
+*Mechanism, Longcase clock with a painted moon, station B1. Needs: the blued-steel minute hand and puzzle 3 (The Shadow).*
 
 - **They see:** The painted-moon clock has an hour hand and an empty spindle.
 - **They work out:** Fit the minute hand and set the time from the shadow.
 - **Solution:** 4:35, with the hour hand a little past half way from four to five.
 - **What happens (4 s):** The moon rolls round to a smiling face, the clock strikes once, and its long door opens on a brass bob hanging inside. A second tick joins the first.
-- **Unlocks:** a brass pendulum bob.
+- **Unlocks:** the brass pendulum bob.
 - **Hints:** 1. "One clock is missing a hand." 2. "The shadow showed a time." 3. "Set the moon clock to 4:35."
 - **A game team:** about 4 minutes (give or take 1.5), 2 people: one fits the hand, one checks against the shadow.
 
 ### 5. Gains Five Minutes A Day
 
-*Logic, at longcase clock with a ship (B2). Needs: a travelling clock with a tag and the repair ledger.*
+*Logic, Longcase clock with a ship, station B2. Needs: the travelling clock with a tag and the repair ledger.*
 
 - **They see:** A ticking travelling clock reads 3:20. Its tag says No. 88. The ledger says: "No. 88 gains five minutes a day. Set right four days ago." The ship clock's dial plate says SET ME TRUE.
 - **They work out:** Work out the true time and put it on the ship clock.
 - **Solution:** Five minutes times four days is twenty minutes fast: true time 3:00.
 - **What happens (4 s):** The painted ship rocks, three bells ring, and the ship clock's door opens on a felt mallet. Another tick.
-- **Unlocks:** a felt mallet.
+- **Unlocks:** the felt mallet.
 - **Hints:** 1. "The clock on the bench is not telling the truth." 2. "Look number 88 up in the ledger." 3. "It is twenty minutes fast. Set the ship clock to three o'clock."
 - **A game team:** about 6 minutes (give or take 2.5), 2 people: one reads the ledger aloud, one counts on fingers.
 
 ### 6. In Step
 
-*Sound, at tool wall and pendulum bench (R3). Needs: a brass pendulum bob.*
+*Sound, Tool wall and pendulum bench, station R3. Needs: the brass pendulum bob.*
 
 - **They see:** A metronome on the tool wall ticks and winks a lamp. Beside it hangs a bare pendulum rod with a sliding clip and five notches.
 - **They work out:** Hang the bob and move it until it swings in time with the metronome.
@@ -135,7 +135,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 7. Four Birds
 
-*Sequence, at row of four hanging chime rods with the bird house (H). Needs: a felt mallet and puzzle 6 (In Step).*
+*Sequence, Row of four hanging chime rods with the bird house, station H. Needs: the felt mallet and puzzle 6 (In Step).*
 
 - **They see:** Birds pop out of the house one at a time on four perches, high to low, and go back. The chime rods hang in four lengths, long to short.
 - **They work out:** Play the rods in the order the perches are used: high perch, short rod.
@@ -147,7 +147,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 8. The Fourteenth Of June
 
-*Search, at brass orrery on a column (U3). Needs: puzzle 7 (Four Birds).*
+*Search, Brass orrery on a column, station U3. Needs: puzzle 7 (Four Birds).*
 
 - **They see:** The orrery has a date ring for month and day. Pellam's portrait is inscribed on its frame: "To E., for the best day, 14 June".
 - **They work out:** Turn the ring to the day he cared about.
@@ -159,7 +159,7 @@ Puzzles on one line can be worked at the same time.
 
 ### 9. Start Her Up
 
-*Mechanism, at the great skeleton dial, backlit (R2). Needs: the great winding key.*
+*Mechanism, The great skeleton dial, station R2. Needs: the great winding key.*
 
 - **They see:** The great dial has one square hole and a plate: TWELVE TURNS, AND NOT TOO FAST. A lamp on the dial lights at each good turn.
 - **They work out:** Wind it twelve turns at an even pace.
@@ -201,8 +201,8 @@ Nine rolling pieces, four crew in two pairs (A and B). Real speed: **out in 49 m
 |---|---|---|---|---|---|---|---|
 | 1 | **Orrery wagon.** The arms fold up and pin. | Brass orrery on a column and Work stool and parts chest | 2.2 x 1.7 x 1.2 | A | 5:00 | 10:00 | 1 |
 | 2 | **Bench wagon.** Bench top clears first, jars into the crate. | Watchmaker's bench and Ledger shelf and Pellam's portrait | 2.2 x 2 x 1.2 | B | 5:00 | 10:40 | 2 |
-| 3 | **Window and chimes wagon.** Glass discs travel in slotted foam. | Shadow window: three glass discs before a lamp, Row of four hanging chime rods with the bird house and Bench lamp | 2.2 x 1.7 x 1.2 | A | 13:00 | 17:30 | 3 |
-| 4 | **Great dial wagon.** Lock the escapement before it moves. | The great skeleton dial, backlit and Wall of twelve clocks | 2.2 x 2.1 x 1.2 | B | 13:40 | 19:40 | 4 |
+| 3 | **Window and chimes wagon.** Glass discs travel in slotted foam. | Shadow window, Row of four hanging chime rods with the bird house and Bench lamp | 2.2 x 1.7 x 1.2 | A | 13:00 | 17:30 | 3 |
+| 4 | **Great dial wagon.** Lock the escapement before it moves. | The great skeleton dial and Wall of twelve clocks | 2.2 x 2.1 x 1.2 | B | 13:40 | 19:40 | 4 |
 | 5 | **Longcase wagon.** Weights out first, into their felt box. | Longcase clock with a painted moon, Longcase clock with a ship and Tool wall and pendulum bench | 2.2 x 2.3 x 1.2 | A | 20:29 | 25:29 | 5 |
 | 6 | **Drawer wagon.** A strap round all twenty-four drawers. | Cabinet of twenty-four small drawers and Gear board with five pegs | 2.2 x 2 x 1.2 | B | 22:39 | 27:09 | 6 |
 | 7 | **Wall skins, right and service walls.** Eight skins of blue plaster over oak panelling, 1.2 m wide, lifted off the rails top hook first. | see left | 2.2 x 2.35 x 0.8 | A | 28:29 | 33:59 | 7 |

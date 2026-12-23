@@ -252,8 +252,8 @@
    ],
    "props": [
     {"id":"cards","name":"Five admirers' cards","starts":"in the flowers on the table"},
-    {"id":"letterA","name":"Torn letter, left half","starts":"in the jewel case","from":"flowers"},
-    {"id":"letterB","name":"Torn letter, right half","starts":"in the striped hat box","from":"sign"},
+    {"id":"letterA","name":"Left half of a torn letter","starts":"in the jewel case","from":"flowers"},
+    {"id":"letterB","name":"Right half of a torn letter","starts":"in the striped hat box","from":"sign"},
     {"id":"handmirror","name":"Silver hand mirror","starts":"in the striped hat box","from":"sign"},
     {"id":"record","name":"Gramophone record, \"Wait For Me In The Wings\"","starts":"in the wardrobe","from":"costumes"},
     {"id":"crank","name":"Gramophone crank handle","starts":"in the writing slope","from":"letter"},
