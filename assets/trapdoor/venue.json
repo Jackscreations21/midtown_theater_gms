@@ -54,8 +54,9 @@
  "windows": { "note": "The street wall's tall iron windows, one bay every 3.8 m of x, seen from inside too; none underground. sill and head from the floor.", "f2": [], "f3": [0.9, 3.1], "f4": [0.9, 3.1], "bayX": [2.4, 6.2, 10.0, 13.8, 17.6, 21.4, 36.6, 40.4, 44.2, 48.0], "width": 2.4 },
  "attractions": {
   "bowling": {
-   "ready": false,
+   "ready": true,
    "name": "Bowling", "sign": "THE LONG LANES", "floor": "f4", "clear": 3.9,
+   "budget": { "triangles": 215000, "note": "the balls and pins in play go up and down by a few thousand" },
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
    "zones": { "lanes": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
    "suggest": "Twelve lanes along z 17.2 to 38.8, bowled WESTWARD: pits and pinsetters x 0.4 to 2.4, pins about x 3.4, foul line about x 21.8, approach to x 26.4, the settees x 26.6 to 31, the concourse x 31 to 34; the shoe desk, the balls and a snack bar in the east part; the front-west strip for the pinsetter mechanics' way in.",
@@ -63,7 +64,7 @@
    "book": { "unit": "lane", "units": 12, "minParty": 1, "maxParty": 6, "slotMinutes": 60, "everyMinutes": 30, "staggerUnits": 2, "arriveBefore": 8, "leaveAfter": 5, "walkIn": true }
   },
   "arcade": {
-   "ready": false,
+   "ready": true,
    "name": "Arcade", "sign": "THE COIN ROOM", "floor": "f3", "clear": 3.9,
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
    "zones": { "main": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
