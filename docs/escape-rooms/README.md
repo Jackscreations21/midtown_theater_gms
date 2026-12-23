@@ -1,6 +1,7 @@
 # The escape rooms: what is in this folder
 
-A design, not yet built: a building of ten escape rooms beside the Midtown on Broadway. Nothing here is loaded by `midtown.html`.
+The design of the ten escape rooms beside the Midtown on Broadway, and how they are built. **They stand in the game** (banner THE ESCAPE ROOMS in `midtown.html`, `MIDTOWN.escape`, `?escape=0` turns them off); the code
+is `assets/escape-rooms/`, a room's module is described in [`room-module.md`](room-module.md), and `escape-room.html?room=N` and `escape-complex.html` show a room or the building by itself.
 
 **Read first:** [`plan.md`](plan.md). Its first half is plain English; the technical half is for whoever builds it. It ends with the questions
 for Jack, each with a recommended answer.
@@ -13,6 +14,7 @@ for Jack, each with a recommended answer.
 | `rooms/01` to `rooms/10` (`.md` and `.svg`) | The ten rooms: look, plan, every puzzle with its solution and hints, finale, reset, take-out and put-in. **They give every answer away** |
 | `assets/escape-rooms/rooms.json` | The ten rooms and the shell as data the game can run. The room pages are written from this |
 | `assets/escape-rooms/complex.json` | The building as data: rooms, doors, furniture, cameras, monitors, store bays, the day's timetable |
+| `assets/escape-rooms/schedule.json` | The timetable, read by the game and by the booking page |
 | `tools/escape-rooms-check.mjs` | Checks both files, and with `--docs` rewrites the room pages and the drawings |
 
 The ten rooms:

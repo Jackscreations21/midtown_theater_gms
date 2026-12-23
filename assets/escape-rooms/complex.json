@@ -306,20 +306,14 @@
   {"id":"mon-main","main":true,"at":[48.95,2.05,29.15],"size":[2.2,1.24],"note":"any camera in the building, either camera of a room, full picture"}
  ],
  "day": {
-  "opens": 600,
-  "closes": 1290,
-  "playMinutes": 60,
-  "briefMinutes": 10,
-  "exitMinutes": 5,
-  "resetMinutes": 8,
-  "cycleMinutes": 105,
-  "groupOffsetMinutes": 20,
-  "firstStarts": [0,1,2,3,4,5],
+  "note": "The timetable itself (opening, closing, a game every 75 minutes, the stagger) is schedule.json, which the game and the booking page both read. Here: what goes on around a game, in minutes, and the people it takes. The set crew work when asked, and after closing.",
+  "briefMinutes": 7,
+  "exitMinutes": 2.5,
+  "resetMinutes": 6.5,
   "briefingBays": 2,
   "resetters": 2,
   "gameMasters": 3,
   "desk": 1,
-  "setCrew": 4,
-  "note": "Minutes after midnight. Rooms start in pairs (1 and 2, 3 and 4, and so on) 20 minutes apart; each room takes a team every 105 minutes, six a day. The set crew work after closing and on Monday mornings."
+  "setCrew": 4
  }
 }

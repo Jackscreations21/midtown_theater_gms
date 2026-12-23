@@ -3738,3 +3738,20 @@ include the place a failure would show — the corridor behind the house, not on
 - **The haze shader's `discard` under 0.002 shows as dark blotches with hard edges** when a scene's haze sits at that level. `uEdge` eases
   it to nothing (0 for The Understudy: its picture is unchanged).
 - **Soft sources reach over the lip onto the pit wall and the front rows.** Every Wrong Way source is kept to the stage's box by default.
+
+## From the escape rooms (2026-12-23, `escape-build`; Jack: "build a complex next to the midtown theaters that has a bunch of escape rooms")
+
+- **A hidden object still costs a frame.** The page goes through the whole scene more than once a frame, seen or not (matrices, the passes' lists): ten rooms
+  left in it with `visible = false` took house 1 from 7.7 to 13.6 ms after a visit, and `matrixWorldAutoUpdate = false` did not help. Take what is not shown OUT of the scene
+  (`see()` in `assets/escape-rooms/complex.js`).
+- **`compileAsync` on a material that is disposed while it links never settles** (three 0.160 throws in its own timer: "reading 'isReady'"), and `PERF_WARM.busy` stays true for ever.
+  Anything that comes and goes warms its own programs and is left out of `perfWarm` (`userData.esc`).
+- **Three keys every program by the scene's light counts, a plain ShaderMaterial's too.** A render target drawn from a group on its own (`renderer.render(group, cam)`) is a second set of programs:
+  1.2 s frozen at the first monitor. Compile it both ways off the frame (`warm()`).
+- **Borrowing another show's textures trips that show's check**: `wrongWay.check()` ("nothing of it fetched before the button") and `portal.check()` ("nothing of the other side's fetched") read the
+  requests' paths. Copy a CC0 picture into your own folder.
+- **A gap put into a queue by stretching the distances after the motion was worked out puts two people in one spot.** The line's motion is linear in the distance; a late joiner's place is worked out from the same
+  sum. Stretch the starting distance once and let everybody walk it evenly (`mdaQueueJoin`).
+- **Walk pressed out in the open puts you in house 1's stalls** (no roof within 40 m read as "outside the building"): on the street it is allowed now.
+- **A place he can jump to from the menu must load from inside as well**: a start that waits for "the street is drawn" never comes when the first view is a windowless room.
+- **The comment trap, again**: a `//` note put after `{` in a scripted edit swallowed the line. `node --input-type=module --check < file.js` after every edit.
