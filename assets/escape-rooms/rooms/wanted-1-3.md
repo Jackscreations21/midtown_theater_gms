@@ -14,7 +14,7 @@ Each is worked round in the modules; none blocks them.
 
 - **Room 2, the periscope** (C2) hangs from the ceiling, where there is no well under it: it comes down from the overhead to the eye instead of climbing out of the deck.
 - **Room 2, the three jets** are at the tops of the manifold's own pipes (R1), not on the hatch's pipework (H), so that each can be followed to its wheel in one look.
-- **Room 2, the hatch wheel** is on a plate over the exit door: the door's leaf belongs to the building.
+- **Room 2, the hatch wheel** hangs on the exit door's own leaf, and spins there before the door goes.
 - **Room 1, the song** is about half a minute, not 1 min 50 s, with no words: a tune made of notes, bells 3, 1 and 4, and a caption at each verse.
 - **Room 1, the trunk's front** opens in two leaves, not one: a single one would swing across the entry door.
 - **Room 3, the great key** is wound by holding it (three quarters of a second a turn); let go for four seconds and the lamps go out.
