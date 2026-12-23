@@ -1,0 +1,88 @@
+{
+ "version": 1,
+ "title": "The Trapdoor: the building, five levels",
+ "note": "Fields may be ADDED, never renamed or moved. Contract: docs/trapdoor/floor-module.md. Rectangles are [x0, x1, z0, z1]; polygons [[x, z] …]; points [x, z]; metres.",
+ "frame": {
+  "note": "The building's own frame, the escape rooms' (assets/escape-rooms/complex.json): x east, y up from the ground floor, z AWAY from the street (Broadway is at low z, the back lane at high z). Axes parallel to the game's: world = local + worldOrigin. A FLOOR's frame is the same x and z with y = 0 at that floor's finished level.",
+  "worldOrigin": [-62.9, 0.86, -22.3]
+ },
+ "footprint": [[0, 14.58], [50.6, -0.16], [50.6, 39.4], [0, 39.4]],
+ "inside": [[0.4, 14.88], [50.2, 0.38], [50.2, 39], [0.4, 39]],
+ "streetWall": { "note": "the inside face of the slanting street wall: z at an x is z0 + slope * x", "z0": 14.997, "slope": -0.29131 },
+ "outerWall": 0.4, "innerWall": 0.2, "slab": 0.3, "roof": 18.0, "parapet": 19.2, "laneLevel": -0.66,
+ "floors": [
+  { "id": "b1", "level": -1, "name": "Underground", "button": "U", "y": -5.2, "height": 5.2, "clear": 4.6, "attractions": ["lasertag", "minigolf"] },
+  { "id": "f1", "level": 1, "name": "1st floor: the lobby", "button": "1", "y": 0, "height": 4.8, "clear": 4.5, "attractions": [] },
+  { "id": "f2", "level": 2, "name": "2nd floor: the escape rooms", "button": "2", "y": 4.8, "height": 4.8, "clear": 4.5, "attractions": ["escape"] },
+  { "id": "f3", "level": 3, "name": "3rd floor: the arcade", "button": "3", "y": 9.6, "height": 4.2, "clear": 3.9, "attractions": ["arcade"] },
+  { "id": "f4", "level": 4, "name": "4th floor: bowling", "button": "4", "y": 13.8, "height": 4.2, "clear": 3.9, "attractions": ["bowling"] }
+ ],
+ "core": {
+  "note": "The public core: the same on every level. The two lifts, the wide stair and the toilets all open east, on to the landing at x 34.2. Nothing of a module's may stand inside core.rect.",
+  "rect": [24.0, 34.2, 5.0, 16.6],
+  "lifts": [
+   { "id": "lift-a", "shaft": [31.8, 34.0, 5.9, 8.1], "car": [31.9, 33.9, 6.05, 7.95], "carHeight": 2.4, "door": { "at": [34.1, 7.0], "axis": "z", "width": 1.1, "height": 2.1, "faces": [1, 0] }, "call": [34.22, 8.2] },
+   { "id": "lift-b", "shaft": [31.8, 34.0, 8.3, 10.5], "car": [31.9, 33.9, 8.45, 10.35], "carHeight": 2.4, "door": { "at": [34.1, 9.4], "axis": "z", "width": 1.1, "height": 2.1, "faces": [1, 0] }, "call": [34.22, 8.2] }
+  ],
+  "stair": {
+   "rect": [24.6, 34.0, 11.9, 16.4], "opening": { "at": [34.1, 14.15], "axis": "z", "width": 4.5, "height": 2.6 }, "flightWidth": 2.15, "risersPerFlight": 15,
+   "landing": [32.2, 34.0, 11.9, 16.4], "halfLanding": [24.6, 26.6, 11.9, 16.4],
+   "up": { "from": [32.2, 15.325], "to": [26.6, 15.325] }, "return": { "from": [26.6, 12.975], "to": [32.2, 12.975] },
+   "note": "from a floor's landing the way UP goes west along z 15.325 to the half landing and back east along z 12.975 to the next floor's landing. The half landing is half way between the two levels"
+  },
+  "toilets": { "rect": [24.4, 30.8, 8.2, 11.6], "door": { "at": [30.9, 11.1], "axis": "z", "width": 0.9, "height": 2.1 }, "passage": [31.0, 34.2, 10.6, 11.7] }
+ },
+ "landing": { "note": "In front of the lifts and the stair, on every level: leave it clear (a module may lay its floor finish and ceiling over it, and nothing else).", "keepClear": [34.2, 37.8, 5.4, 16.6], "stand": [36.0, 10.8] },
+ "staffCore": {
+  "note": "Behind the back wall, over the lane: the staff stair and the freight lift, which is the staff's lift too. The same on every level, both open into the staff area.",
+  "stair": { "rect": [35.2, 43.2, 39.5, 42.3], "door": { "at": [42.4, 39.2], "axis": "x", "width": 1.0, "height": 2.1 }, "flightWidth": 1.3, "risersPerFlight": 15, "landing": [41.8, 43.2, 39.5, 42.3], "halfLanding": [35.2, 36.6, 39.5, 42.3], "up": { "from": [41.8, 41.65], "to": [36.6, 41.65] }, "return": { "from": [36.6, 40.15], "to": [41.8, 40.15] } },
+  "lift": { "id": "lift-s", "shaft": [43.7, 47.3, 39.5, 43.0], "car": [43.85, 47.15, 39.6, 42.85], "carHeight": 2.9, "door": { "at": [45.5, 39.2], "axis": "x", "width": 3.0, "height": 2.8, "faces": [0, -1] }, "call": [43.6, 38.98] }
+ },
+ "staffAreas": {
+  "note": "One a level, built by the venue (kitchenette, table, lockers, cleaners' cupboard, first-aid point, notice board) with room for what that floor's team needs. A module may dress `yours` (its own corner of it) and hangs nothing else in there.",
+  "b1": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "lasertag": [34.6, 38.6, 29.6, 31.6], "minigolf": [39.0, 43.0, 29.6, 31.6] }, "extra": { "id": "staff-way", "rect": [24.2, 34.2, 37.2, 39.0], "note": "the staff's way behind the golf to the laser tag's staff door" }, "doors": [ { "id": "b1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "minigolf" }, { "id": "b1-staff-way", "at": [34.3, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "staff-way" }, { "id": "b1-staff-lasertag", "at": [24.1, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "lasertag" } ] },
+  "f1": { "rect": [24.2, 50.2, 29.4, 39.0], "yours": {}, "doors": [ { "id": "f1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "lobby" }, { "id": "f1-truck", "at": [30.5, 39.2], "axis": "x", "width": 3.0, "height": 3.0, "to": "outside", "note": "roll-up, dock 0.70 m over the lane" }, { "id": "f1-staff-entrance", "at": [48.9, 39.2], "axis": "x", "width": 1.0, "height": 2.1, "to": "outside", "note": "the staff come and go here" } ] },
+  "f2": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": {}, "doors": [ { "id": "f2-staff-way", "at": [34.1, 37.8], "axis": "z", "width": 2.4, "height": 2.8, "to": "lane-corridor", "note": "the escape rooms' set store, as built; the workshop and the staff room are at the west front" } ] },
+  "f3": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "arcade": [34.6, 40.6, 29.6, 32.6] }, "doors": [ { "id": "f3-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "arcade" }, { "id": "f3-staff-floor", "at": [34.3, 37.8], "axis": "z", "width": 1.6, "height": 2.1, "to": "arcade" } ] },
+  "f4": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "bowling": [34.6, 40.6, 29.6, 32.6] }, "doors": [ { "id": "f4-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "bowling" }, { "id": "f4-staff-floor", "at": [34.3, 37.8], "axis": "z", "width": 1.6, "height": 2.1, "to": "bowling" } ] }
+ },
+ "concourse": { "floor": "b1", "note": "The underground's shared concourse, built by the venue: the landing, seats, a photo wall, the two ways in.", "poly": [[34.2, 5.04], [50.2, 0.38], [50.2, 17.0], [34.2, 17.0], [34.2, 19.0], [24.2, 19.0], [24.2, 16.6], [34.2, 16.6]] },
+ "windows": { "note": "The street wall's tall iron windows, one bay every 3.8 m of x, seen from inside too; none underground. sill and head from the floor.", "f2": [], "f3": [0.9, 3.1], "f4": [0.9, 3.1], "bayX": [2.4, 6.2, 10.0, 13.8, 17.6, 21.4, 36.6, 40.4, 44.2, 48.0], "width": 2.4 },
+ "attractions": {
+  "bowling": {
+   "name": "Bowling", "sign": "THE LONG LANES", "floor": "f4", "clear": 3.9,
+   "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
+   "zones": { "lanes": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
+   "suggest": "Twelve lanes along z 17.2 to 38.8, bowled WESTWARD: pits and pinsetters x 0.4 to 2.4, pins about x 3.4, foul line about x 21.8, approach to x 26.4, the settees x 26.6 to 31, the concourse x 31 to 34; the shoe desk, the balls and a snack bar in the east part; the front-west strip for the pinsetter mechanics' way in.",
+   "entry": [38.6, 13.6], "exit": [38.6, 15.4], "face": [0, 1], "doors": [],
+   "book": { "unit": "lane", "units": 12, "minParty": 1, "maxParty": 6, "slotMinutes": 60, "everyMinutes": 30, "staggerUnits": 2, "arriveBefore": 8, "leaveAfter": 5, "walkIn": true }
+  },
+  "arcade": {
+   "name": "Arcade", "sign": "THE COIN ROOM", "floor": "f3", "clear": 3.9,
+   "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
+   "zones": { "main": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
+   "entry": [38.6, 13.6], "exit": [38.6, 15.4], "face": [0, 1], "doors": [],
+   "book": { "unit": null, "units": 0, "capacity": 80, "minParty": 1, "maxParty": 6, "stayMinutes": [25, 75], "walkIn": true }
+  },
+  "lasertag": {
+   "name": "Laser tag", "sign": "BLACKOUT", "floor": "b1", "clear": 4.6,
+   "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 39.0], [0.4, 39.0]],
+   "zones": { "all": [0.4, 24.0, 14.9, 39.0] },
+   "suggest": "Briefing and vests in the north-east corner by the door (x 17 to 24, z 8.2 to 19), the arena behind it.",
+   "entry": [23.0, 17.8], "exit": [23.0, 17.8], "face": [-1, 0],
+   "doors": [ { "id": "b1-lasertag", "at": [24.1, 17.8], "axis": "z", "width": 2.0, "height": 2.2, "to": "concourse" }, { "id": "b1-staff-lasertag", "at": [24.1, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "staff-way" } ],
+   "book": { "unit": "match", "units": 1, "minParty": 1, "maxParty": 16, "minPlayers": 4, "slotMinutes": 20, "everyMinutes": 20, "arriveBefore": 4, "leaveAfter": 5, "walkIn": true, "note": "one match at a time, two teams of up to eight, made up of several parties: briefing and vests, ten minutes of play, vests off" }
+  },
+  "minigolf": {
+   "name": "Glow mini golf", "sign": "THE GLOW NINE", "floor": "b1", "clear": 4.6,
+   "outline": [[34.4, 17.2], [50.2, 17.2], [50.2, 29.2], [34.2, 29.2], [34.2, 37.0], [24.4, 37.0], [24.4, 19.2], [34.4, 19.2]],
+   "zones": { "east": [34.4, 50.2, 17.2, 29.2], "west": [24.4, 34.2, 19.2, 37.0] },
+   "suggest": "Nine holes; the putter counter by the door; out at the first tee east, round to the west part and home.",
+   "entry": [40.0, 18.0], "exit": [40.0, 18.0], "face": [0, 1],
+   "doors": [ { "id": "b1-minigolf", "at": [40.0, 17.1], "axis": "x", "width": 2.4, "height": 2.2, "to": "concourse" }, { "id": "b1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "staff" } ],
+   "book": { "unit": "tee time", "units": 1, "minParty": 1, "maxParty": 4, "slotMinutes": 10, "everyMinutes": 10, "roundMinutes": 42, "arriveBefore": 4, "leaveAfter": 3, "walkIn": true }
+  },
+  "escape": { "name": "Escape rooms", "sign": "TEN DOORS", "floor": "f2", "book": { "unit": "room", "units": 10, "note": "assets/escape-rooms/schedule.json" } }
+ },
+ "budgets": { "full": { "triangles": 200000, "draws": 120, "buildMs": 2500, "updateMs": 0.6, "textureMB": 32 }, "low": { "triangles": 30000, "draws": 25, "buildMs": 500 } }
+}
