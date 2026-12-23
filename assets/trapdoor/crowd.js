@@ -16,7 +16,8 @@ export function makeCrowd(V, H, o = {}) {
   function make(key, q, open) {
     const r = rng(hash(key + '|the trapdoor')), S0 = Object.entries(C.share), rush = (0.92 + 0.16 * r()) * (0.3 + 0.7 * S0.reduce((n, [k, w]) => n + (!V.attractions[k] || open.has(k) ? w : 0), 0) / S0.reduce((n, [, w]) => n + w, 0)),   // (attractions that have not opened yet keep people away)
       parties = [], lanes = {}, matches = {}, tees = new Set(), A = V.attractions, share = Object.entries(C.share).filter(([k]) => !A[k] || open.has(k)), until = (() => { const [h, m] = C.families.until.split(':'); return +h * 60 + +m; })();
-    const at = m => parties.reduce((n, p) => n + (p.arrive <= m * M && p.leave > m * M ? p.size : 0), 0), arc = (a, b) => { let n = 0; for (const p of parties) for (const s of p.plan) if (s.do === 'arcade' && s.from < b && s.to > a) n += p.size; return n; };
+    const extra = o.extra ? o.extra(key, q) : [], at = m => parties.concat(extra).reduce((n, p) => n + (p.arrive <= m * M && p.leave > m * M ? p.size : 0), 0),   // (extra: the escape rooms' own teams, counted in)
+      arc = (a, b) => { let n = 0; for (const p of parties) for (const s of p.plan) if (s.do === 'arcade' && s.from < b && s.to > a) n += p.size; return n; };
     const pick = L => { let t = 0; for (const [, w] of L) t += w; let x = r() * t; for (const [k, w] of L) if ((x -= w) <= 0) return k; return L[L.length - 1][0]; };
     // one attraction booked for a party not before second t: the step, or null (nothing free that fits the day)
     function book(k, p, t) {
@@ -37,11 +38,11 @@ export function makeCrowd(V, H, o = {}) {
         if (!did.length) { dry++; continue; } if (p.bags) p.plan.push({ do: 'lockers', from: t, to: t += 40 + 25 * r() }); if (r() < 0.22 && t < q.close * M - 400) p.plan.push({ do: 'shop', from: t += 15, to: t += 120 + 200 * r() }); p.leave = t + 50; parties.push(p); here += size; }
     }
     parties.sort((a, b) => a.arrive - b.arrive); const visits = {}; for (const k of Object.keys(A)) visits[k] = []; for (const p of parties) for (const s of p.plan) if (A[s.do]) visits[s.do].push({ id: p.id + '|' + s.do, party: p.id, seed: hash(p.id + s.do), name: p.name, size: p.size, kids: p.kids, tall: p.tall, from: Math.round(s.from), to: Math.round(s.to), start: Math.round(s.start), end: Math.round(s.end), unit: s.unit, slot: s.slot }); for (const k in visits) visits[k].sort((a, b) => a.from - b.from);
-    return { key, hours: q, parties, visits, dry };
+    return { key, hours: q, parties, visits, dry, extra };
   }
   return { target, level,
     day(key, ext) { const q = H.day(key, ext); if (!q) return null; const open = OPEN(), ck = `${key}|${q.type}|${[...open].sort()}`; let D = cache.get(ck); if (!D) { if (cache.size > 12) cache.delete(cache.keys().next().value); D = make(key, q, open); cache.set(ck, D); } return D; },
-    inside: (D, t) => D.parties.reduce((n, p) => n + (p.arrive <= t && p.leave > t ? p.size : 0), 0),
+    inside: (D, t) => D.parties.concat(D.extra).reduce((n, p) => n + (p.arrive <= t && p.leave > t ? p.size : 0), 0),
     // tickets sold on a day up to second t (all day when left out): { bowling: { visitors, parties }, …, total }
-    headcount(key, ext, t = 1e9) { const D = this.day(key, ext); if (!D) return null; const out = { total: 0, parties: 0 }; for (const k in D.visits) { const L = D.visits[k].filter(v => v.from <= t); out[k] = { visitors: L.reduce((n, v) => n + v.size, 0), parties: L.length }; } for (const k of ['cafe', 'party', 'shop']) { let v = 0, n = 0; for (const p of D.parties) for (const s of p.plan) if (s.do === k && s.from <= t) { v += p.size; n++; } out[k] = { visitors: v, parties: n }; } for (const p of D.parties) if (p.arrive <= t) { out.total += p.size; out.parties++; } return out; } };
+    headcount(key, ext, t = 1e9) { const D = this.day(key, ext); if (!D) return null; const out = { total: 0, parties: 0 }; for (const k in D.visits) { const L = D.visits[k].filter(v => v.from <= t); out[k] = { visitors: L.reduce((n, v) => n + v.size, 0), parties: L.length }; } for (const k of ['cafe', 'party', 'shop']) { let v = 0, n = 0; for (const p of D.parties) for (const s of p.plan) if (s.do === k && s.from <= t) { v += p.size; n++; } out[k] = { visitors: v, parties: n }; } for (const p of D.parties.concat(D.extra)) if (p.arrive <= t) { out.total += p.size; out.parties++; } if (D.extra.length) { const L = D.extra.filter(p => p.arrive <= t); out.escape = { visitors: L.reduce((n, p) => n + p.size, 0), parties: L.length }; } return out; } };
 }
