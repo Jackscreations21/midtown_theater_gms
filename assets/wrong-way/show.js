@@ -79,7 +79,7 @@ const tvCol = (t, seed = 0) => { const q = t * 0.35 + seed * 3, i = Math.floor(q
 // THE SOURCES: soft lights placed where the light would come from (the page's air pass lights whatever surface they reach; no
 // shadows, so a source that belongs to one area is CLIPPED to that area's box: `in`). pos, aim + cone (half, degrees; none: every way),
 // r the range, col, fall the falloff, k its own trim.
-const BOX = { room: [[0.06, -0.1, 1.2], [8.4, 2.72, 5.35]], box: [[-8.4, -0.1, 1.6], [-0.06, 2.62, 5.4]], loft: [[-8.6, 2.72, 1.2], [8.6, 9.5, 6.2]], stage: [[-13, -0.2, -1.4], [13, 9, 14]] };
+const BOX = { room: [[0.06, -0.1, 1.2], [8.4, 2.72, 5.35]], box: [[-8.4, -0.1, 1.6], [-0.06, 2.62, 5.4]], loft: [[-8.6, 2.72, 1.2], [8.6, 9.5, 6.2]], stage: [[-16, -0.2, -0.85], [16, 16, 15]] };
 export const SRC = {
   // Act One, general
   frontL: { pos: [6.5, 7.2, -3.5], aim: [2.2, 1.1, 3.4], cone: 30, r: 20, col: '#ffe2bd', fall: 0.004 },
@@ -180,25 +180,25 @@ export const LOOKS = {
   s1: L({ src: { kitchen: 1.05, houseTV: 0.62, street1: 0.3, frontC: 0.16, frontL: 0.06, backL: 0.06 }, rig: { foh: [0.1, '#ffdcae'] }, prac: { '*': 0.8, tv: 1, kitchen: 1, porch: 0.5, overhead: 1 } }, A1B),
   s1night: L({ amb: ['#24356e', 0.09], key: ['#a8bcff', 0.03], src: { houseTV: 0.75, porch: 0.62, street1: 0.26, frontC: 0.045, backL: 0.09 }, prac: { '*': 0, tv: 1, porch: 1, overhead: 0, kitchen: 0 } }, A1B),
   s1out: L({ amb: ['#24356e', 0.03], src: { houseTV: 0.6 }, prac: { '*': 0, tv: 1 } }, A1B),
-  s2: L({ amb: ['#22366e', 0.075], src: { streetlamp: 1.25, coldFill: 0.12, frontC: 0.1, frontL: 0.04 }, rig: { e1: [0.06, '#ff9f45', 'down'] }, fog: 0.26, prac: { '*': 0.7, streetlamp: 1, lamp: 1 } }, A1B),
+  s2: L({ amb: ['#22366e', 0.075], src: { streetlamp: 1.9, coldFill: 0.2, frontC: 0.2, frontL: 0.06 }, fog: 0.26, prac: { '*': 0.7, streetlamp: 1, lamp: 1 } }, A1B),
   s2end: L({ amb: ['#22366e', 0.03], src: { streetlamp: 0.9, coldFill: 0.06 }, fog: 0.26, prac: { '*': 0.3, streetlamp: 1, lamp: 1 } }, A1B),
   s3: L({ amb: ['#8a6a48', 0.13], key: ['#ffd9a8', 0.05], src: { sunset: 1.0, garageWarm: 0.55, xmas: 0.32, candle: 0.5, sunWall: 0.42, frontC: 0.24, frontL: 0.12, frontR: 0.12, backL: 0.05 }, rig: { foh: [0.12, '#ffd6a0'] }, prac: { christmas: 1, '*': 0.9 } }, A1B),
   s3late: L({ amb: ['#7a4e34', 0.1], key: ['#ffc890', 0.045], src: { sunset: 0.85, garageWarm: 0.4, xmas: 0.46, candle: 0.62, sunWall: 0.36, frontC: 0.19, frontL: 0.09, frontR: 0.09, backR: 0.08 }, rig: { foh: [0.08, '#ffc080'] }, prac: { christmas: 1, '*': 1 } }, A1B),
   s3out: L({ amb: ['#4a3324', 0.05], src: { xmas: 0.5, candle: 0.7, sunWall: 0.1 }, prac: { christmas: 1, '*': 1 } }, A1B),
-  s4: L({ amb: ['#6a2c1e', 0.1], key: ['#ffb48a', 0.045], rim: ['#ff4a50', 0.13], src: { neon: 0.62, barTop: 0.85, jukebox: 0.6, doorSpill: 0.42, frontC: 0.2, frontR: 0.12, frontL: 0.05 }, rig: { foh: [0.06, '#ffb070'], e2: [0.05, '#c8301c'] }, fog: 0.34, prac: { '*': 0.9, neon: 0.9 } }, A1B),
-  s4door: L({ amb: ['#46302c', 0.08], key: ['#d8e6ff', 0.05], rim: ['#ff4a50', 0.08], src: { neon: 0.4, barTop: 0.4, jukebox: 0.4, doorFlood: 1.6, doorSpill: 0.6, frontC: 0.08 }, fog: 0.36, prac: { '*': 0.7, neon: 0.8 } }, A1B),
+  s4: L({ amb: ['#6a2c1e', 0.1], key: ['#ffb48a', 0.045], rim: ['#ff4a50', 0.13], src: { neon: 0.62, barTop: 0.85, jukebox: 0.6, doorSpill: 0.42, frontC: 0.27, frontR: 0.12, frontL: 0.05 }, rig: { foh: [0.06, '#ffb070'], e2: [0.05, '#c8301c'] }, fog: 0.34, prac: { '*': 0.9, neon: 0.9 } }, A1B),
+  s4door: L({ amb: ['#46302c', 0.08], key: ['#d8e6ff', 0.05], rim: ['#ff4a50', 0.08], src: { neon: 0.4, barTop: 0.4, jukebox: 0.4, doorFlood: 2.6, doorSpill: 0.6, frontC: 0.1 }, fog: 0.36, prac: { '*': 0.7, neon: 0.8 } }, A1B),
   s4shut: L({ amb: ['#3c1c18', 0.06], rim: ['#ff4a50', 0.06], src: { neon: 0.5, barTop: 0.32, jukebox: 0.35 }, fog: 0.34, prac: { '*': 0.6, neon: 0.8 } }, A1B),
   s5: L({ amb: ['#b9c8ac', 0.2], key: ['#e8f2dc', 0.055], rim: ['#dfe8d4', 0.05], src: { courtTop: 0.62, courtFront: 0.36 }, rig: { e2: [0.1, '#e4efd6'], foh: [0.1, '#eef2e4'] }, house: 0.2, fog: 0.05, bloom: 0.2, gloss: 0.12, prac: { '*': 0.9 } }, A1B),
   s5late: L({ amb: ['#c0ad84', 0.18], key: ['#fbe6c0', 0.055], src: { courtTop: 0.44, courtFront: 0.3, courtWin: 0.62 }, rig: { e2: [0.08, '#eee0b8'], foh: [0.1, '#ffe9c8'] }, house: 0.2, fog: 0.08, bloom: 0.2, gloss: 0.12, prac: { '*': 0.9 } }, A1B),
   s5alone: L({ amb: ['#a8b89c', 0.13], src: { courtTop: 0.42, courtFront: 0.2, courtWin: 0.2 }, rig: { e2: [0.05, '#e4efd6'] }, house: 0.1, fog: 0.05, bloom: 0.2, gloss: 0.12, prac: { '*': 0.7 } }, A1B),
   s6: L({ amb: ['#26345e', 0.075], key: ['#c8d8ff', 0.03], rim: ['#ff8a4a', 0.05], src: { shopTVs: 0.85, coldFill: 0.12, fireSky: 0.06, frontC: 0.1, frontR: 0.05 }, fog: 0.26, prac: { '*': 0.9, sky: 0.45 } }, A1B),
-  s6fire: L({ amb: ['#6a3418', 0.1], key: ['#ffb07a', 0.035], rim: ['#ff6a24', 0.2], src: { shopTVs: 0.72, fireSky: 0.72, fireFront: 0.4, frontC: 0.1, frontR: 0.05 }, rig: { e4: [0.16, '#ff5a14'], e3: [0.1, '#ff7a2a', 'down'] }, fog: 0.4, prac: { '*': 0.95, sky: 1 } }, A1B),
+  s6fire: L({ amb: ['#6a3418', 0.1], key: ['#ffb07a', 0.035], rim: ['#ff6a24', 0.2], src: { shopTVs: 0.72, fireSky: 0.72, fireFront: 0.6, frontC: 0.17, frontR: 0.06 }, rig: { e4: [0.16, '#ff5a14'], e3: [0.1, '#ff7a2a', 'down'] }, fog: 0.4, prac: { '*': 0.95, sky: 1 } }, A1B),
   s6out: L({ amb: ['#2c1a14', 0.02], src: { shopTVs: 0.6 }, prac: { '*': 0, tv: 1, tvs: 1, shop: 1 } }, A1B),
   s7: L({ amb: ['#403a4c', 0.085], key: ['#ffdcae', 0.035], rim: ['#6c80c8', 0.1], src: { bulb: 0.95, frontC: 0.13, frontL: 0.06, backR: 0.12, sunWall: 0.1 }, rig: { foh: [0.05, '#ffd6a0'] }, prac: { '*': 0, bulb: 1, bare: 1 } }, A1B),
   s7out: L({ amb: ['#2a2838', 0.03], src: { bulb: 0.7 }, prac: { '*': 0, bulb: 0.8, bare: 0.8 } }, A1B),
   s8: L({ amb: ['#c9b48c', 0.17], key: ['#fff0d0', 0.05], rim: ['#fff0cc', 0.14], src: { blind: 1.35, heat: 0.4, frontC: 0.18, frontL: 0.08 }, rig: { e3: [0.12, '#fff0d0', 'down'], foh: [0.08, '#ffecc8'] }, fog: 0.22, prac: { '*': 0.8 } }, A1B),
   s8gold: L({ amb: ['#a8783c', 0.14], key: ['#ffd898', 0.045], rim: ['#ffc060', 0.16], src: { blind: 1.15, heat: 0.24, frontC: 0.14, frontL: 0.06 }, tint: { blind: '#ffc462' }, rig: { e3: [0.12, '#ffb848', 'down'], foh: [0.06, '#ffd290'] }, fog: 0.26, prac: { '*': 0.8 } }, A1B),
-  s9: L({ amb: ['#1c3468', 0.1], key: ['#c4d6ff', 0.035], rim: ['#4f86e0', 0.14], src: { pierLamp: 1.1, water: 0.45, frontC: 0.11, backL: 0.1, backR: 0.1 }, rig: { e4: [0.12, '#1c46b8'] }, fog: 0.28, prac: { '*': 0.8, harbour: 0.6, pier: 1 } }, A1B),
+  s9: L({ amb: ['#1c3468', 0.1], key: ['#c4d6ff', 0.035], rim: ['#4f86e0', 0.14], src: { pierLamp: 1.7, water: 0.6, frontC: 0.19, backL: 0.16, backR: 0.16 }, rig: { e4: [0.12, '#1c46b8'] }, fog: 0.28, prac: { '*': 0.8, harbour: 0.6, pier: 1 } }, A1B),
   s9grey: L({ amb: ['#5d6c80', 0.14], key: ['#d0dae6', 0.03], rim: ['#a8bccc', 0.12], src: { pierLamp: 0.85, water: 0.3, dawn: 0.42, frontC: 0.1 }, rig: { e4: [0.12, '#7088a4'] }, fog: 0.24, prac: { '*': 0.7, harbour: 0.8, pier: 1 } }, A1B),
   s9dawn: L({ amb: ['#7f8b98', 0.18], key: ['#dce4ea', 0.03], rim: ['#c0ccd6', 0.12], src: { water: 0.2, dawn: 0.72, frontC: 0.11 }, rig: { e4: [0.14, '#8ea0b2'] }, fog: 0.22, prac: { '*': 0.4, harbour: 1, pier: 0 } }, A1B),
   // ACT TWO: the room, the loft, the box — three areas, each lit alone
@@ -363,7 +363,7 @@ export function master(D, P) { const { seg, t } = at(D, P); if (seg.k === 'item'
 export function sourcesOf(o) {
   const out = [], push = (S, c) => { const w = Math.max(...c); if (w < 0.004) return; let d = null;
     if (S.aim) { const v = [S.aim[0] - S.pos[0], S.aim[1] - S.pos[1], S.aim[2] - S.pos[2]], n = Math.hypot(...v) || 1; d = [v[0] / n, v[1] / n, v[2] / n, Math.cos((S.cone || 30) * Math.PI / 180)]; }
-    out.push({ p: S.pos, d, r: S.r, c, fall: S.fall, box: S.in ? BOX[S.in] : null, w, id: S.id }); };
+    out.push({ p: S.pos, d, r: S.r, c, fall: S.fall, box: BOX[S.in || 'stage'], w, id: S.id }); };
   for (const [k, c] of Object.entries(o.src)) push(Object.assign({ id: k }, SRC[k]), c);
   for (const e of o.extra) push(e, e.c);
   return out.sort((a, b) => b.w - a.w);

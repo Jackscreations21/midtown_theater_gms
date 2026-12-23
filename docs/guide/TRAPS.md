@@ -3733,3 +3733,8 @@ include the place a failure would show — the corridor behind the house, not on
   click after the first; the page looked as if the button did nothing.
 - **The light's albedo pass drew a transparent decal as a solid card** (Wrong Way's painted sun and wall stains were black rectangles
   under any light). A map with holes needs `material.userData.lxDecal = true`: blended over what is behind it, no depth.
+- **Building a show while the start-up card is up kept the card up to its 45 s cap** (its count of files in flight never came back to
+  0). A show kept for the tab waits for `BOOT.on` to be false.
+- **The haze shader's `discard` under 0.002 shows as dark blotches with hard edges** when a scene's haze sits at that level. `uEdge` eases
+  it to nothing (0 for The Understudy: its picture is unchanged).
+- **Soft sources reach over the lip onto the pit wall and the front rows.** Every Wrong Way source is kept to the stage's box by default.

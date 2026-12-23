@@ -64,10 +64,24 @@ return). It waits while a recording is still on its way.
 Act One's cue times come from `assets/wrong-way-spoken-index.json` and the script's timed silences; Act Two's from the script's
 beat tables. **None has been checked by ear**, the Date Rape cut included.
 
-## The modules
+## The three pieces
 
-`PRODUCTIONS['wrong-way'].mods`: `act1`, `act2`, `company` (paths; `null`: plain stand-ins from show.js). Each `build(ctx)` gets
-`{ THREE, textureLoader, assetBase, stage, quality, renderer, D }`; the company also `marks: { act1, act2 }` and `sets`.
+`PRODUCTIONS['wrong-way'].mods`: `act1` (`scenery-act1.js`), `act2` (`scenery-act2.js`, manual `docs/wrong-way-act2-stage.md`),
+`company` (`company.js`, manual `docs/wrong-way-company.md`); `null` in any of them gives plain stand-ins from show.js. Each
+`build(ctx)` gets `{ THREE, textureLoader, assetBase, stage, quality, renderer, show, D }`; the company also `marks`, `sets` and
+`people`. Every frame: `setScene(id, t)` on the act that is on, then on the company.
+
+- **The people** wear the page's own bodies: the jointed body, the costume engine's looks (the show's 44, added while it is on and
+  taken out after), faces that speak on the spoken index's times, fingers. All are adult bodies. Dressed before the show is seen.
+- **The strike** of Act One's last set, in the first 150 s of the intermission behind the house curtain: the pier lamp and harbour
+  cloth fly out, the pier goes off left, the ground cloth comes up; then Act Two's builder brings the wall, the loft, the rooms.
+- **The hall's own things in the wings** (platform cart, road cases, flat cart, bin, crate) are out of sight while the show is on:
+  its wagons are stored where they stand. The pit's front is masked in black.
+- **Fly rail and Flys panel**: the act's flown pieces are on their lines (Act One: 4, 6, 7, 8, 10, 12, 15, 17, 20, 21, 22, 48; Act
+  Two: the loft curtain and the loft), and can be taken in hand and given back. **Props**: Act One's movable furniture can be picked
+  up or pushed; what somebody on stage is holding cannot.
+- **No crew is seen.** The pieces move by themselves in blue light as the script times them: the hall's changeover crew are
+  bound to The Understudy's own pieces.
 
 ## Checks
 
