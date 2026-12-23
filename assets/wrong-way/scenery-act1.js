@@ -37,7 +37,7 @@ function plot() {
   // 2: the garage, from up left to centre behind the black, then down through it; the crew dress it
   for (const [p, b] of [['shelter', 11], ['busPole', 11], ['streetlamp', 14]]) fly(p, 2, 0, b, 0, OUT); off('busBin', 2, 0, 27, [[-6, -1.2]]); off('busBench', 2, 5, 33, [[-4, -1.15]]); tr('liquor', 2, 3, 17, POSE.liquor, S.liquor);
   tr('garage', 2, 2, 22, S.garage, [3, -11.05], S.garageUp); tr('gap', 2, 21, 27, [0], [3.5]); tr('garage', 2, 26, 40, S.garageUp, POSE.garage); tr('gap', 2, 40, 47, [3.5], [0]); fly('rollDoor', 2, 44, 54, OUT, 0);
-  const dress = [['drums', 6, 44, [[-4, -1.35], [1.9, -1.35]]], ['ampBass', 9.5, 47, [[-4.6, -1.35], [-2.7, -3.3]]], ['ampTwo', 13, 50, [[-3.6, -1.35], [-1.9, -3.0], [-.4, -4.75]]], ['couch', 16, 52, [[-3, -1.35]]], ['crate', 19.5, 54, [[-5, -1.35]]], ['ampBottle', 27, 59, [[-1, -1.35], [1.1, -1.6]]], ['dogBed', 30, 59.8, [[-1, -1.35]]]]; for (const [p, a, b, v] of dress) on(p, 2, a, b, v);
+  const dress = [['drums', 6, 44, [[-4, -1.35], [1.9, -1.35]]], ['ampBass', 9.5, 47, [[-4.6, -1.35], [-2.7, -3.3]]], ['ampTwo', 14.5, 51, [[-3.6, -1.35], [-1.9, -3.0], [-.4, -4.75]]], ['couch', 16, 52, [[-3, -1.35]]], ['crate', 19.5, 54, [[-5, -1.35]]], ['ampBottle', 27, 59, [[-1, -1.35], [1.1, -1.6]]], ['dogBed', 30, 59.8, [[-1, -1.35]]]]; for (const [p, a, b, v] of dress) on(p, 2, a, b, v);
   const RIDE = ['couch', 'ampBottle', 'ampTwo', 'ampBass', 'dogBed', 'crate', 'drums'];
   const garage = (c, t0, t1, ...w) => { tr('garage', c, t0, t1, ...w); for (const p of RIDE) if (!(p === 'drums' && c > 3)) { const d = [POSE[p][0] - POSE.garage[0], POSE[p][1] - POSE.garage[1], POSE[p][2]]; tr(p, c, t0, t1, ...w.map(q => [q[0] + d[0], q[1] + d[1], d[2]])); } };
   // 3: the garage up and masked; the bar from the right
@@ -46,9 +46,9 @@ function plot() {
   // 4: the bar off right, the door struck, nothing; then the court from upstage centre
   fly('neon', 4, 0, 10, 0, OUT); tr('bar', 4, 10, 26, POSE.bar, [-4.6, -1.95, 0], [-8, -2.3, 0], S.bar); tr('barDoor', 4, 3, 16, POSE.barDoor, [8.8, -1.25, 0], S.barDoor); off('corridor', 4, 0, 28, [[-7, -1.6]]); off('jukebox', 4, 14, 48, [[1.6, -1.3], [-3, -1.0]]); off('phoneCorner', 4, 16, 51, [[3.2, -1.4], [-3, -1.0]]);
   tr('drums', 4, 6, 26, [POSE.drums[0], POSE.drums[1] - 7.4, POSE.drums[2]], [1.6, -9.0], [-4.2, -9.0], [-5.2, -11], S.drumsUp);
-  tr('court', 4, 6, 24, S.court, S.courtUp); tr('gap', 4, 24, 29, [0], [3.3]); tr('court', 4, 28, 37, S.courtUp, POSE.court); tr('gap', 4, 37, 43, [3.3], [0]); fly('seal', 4, 40, 51, OUT, 0); on('tablePros', 4, 18, 53, [[-3, -1.15]]); on('tableDef', 4, 23, 55); on('gallery', 4, 32, 59.5, [[-7.4, -1.4]]);
+  tr('court', 4, 6, 24, S.court, S.courtUp); tr('gap', 4, 24, 29, [0], [3.3]); tr('court', 4, 28, 37, S.courtUp, POSE.court); tr('gap', 4, 37, 43, [3.3], [0]); fly('seal', 4, 40, 51, OUT, 0); on('tablePros', 4, 18, 53, [[-3, -1.6]]); on('tableDef', 4, 23, 55); on('gallery', 4, 32, 59.5, [[-7.4, -1.4]]);
   // 5: the court up and off; Atlantic Avenue
-  fly('seal', 5, 0, 8, 0, OUT); off('gallery', 5, 0, 26, [[-7.4, -1.4]]); off('tableDef', 5, 4, 31); off('tablePros', 5, 6, 40, [[-3, -1.15]]); tr('gap', 5, 4, 9, [0], [3.3]); tr('court', 5, 8, 17, POSE.court, S.courtUp); tr('gap', 5, 17, 22, [3.3], [0]); tr('court', 5, 18, 36, S.courtUp, S.court);
+  fly('seal', 5, 0, 8, 0, OUT); off('gallery', 5, 0, 26, [[-7.4, -1.4]]); off('tableDef', 5, 4, 31); off('tablePros', 5, 6, 40, [[-3, -1.6]]); tr('gap', 5, 4, 9, [0], [3.3]); tr('court', 5, 8, 17, POSE.court, S.courtUp); tr('gap', 5, 17, 22, [3.3], [0]); tr('court', 5, 18, 36, S.courtUp, S.court);
   fly('sky', 5, 22, 35, OUT, 0); tr('shop', 5, 14, 32, S.shop, POSE.shop); tr('plyA', 5, 13, 34, S.plyA, [4, -1.35], [.6, -1.35], POSE.plyLean); tr('plyB', 5, 14, 32, S.plyB, POSE.plyB);
   tr('street', 5, 16, 42, S.street, [-10, -1.3, 0], POSE.street); on('streetBench', 5, 26, 49.8); on('lamppost', 5, 12, 43, [[-4.2, -1.3]]); on('newsBox', 5, 19, 46, [[-4.3, -1.35]]);
   // 6: back to the garage, 1993
