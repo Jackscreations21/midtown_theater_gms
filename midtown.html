@@ -42497,7 +42497,7 @@ async function escStart() {
 }
 function escTick(dt) {
   if (!ESC.on || !ESC.plan) return false; const p = camera.position;
-  if (!ESC.C) { if (!ESC.load) { const [x, z] = escL(p.x, p.z), dx = Math.max(-x, 0, x - 50.6), dz = Math.max(-z, 0, z - 40); if (Math.hypot(dx, dz) < ESC.near && stBuilt && stBuilt.shown && stBuilt.where !== 'in' && !BOOT.on) { ESC.load = escStart().catch(e => { ESC.err.push(e.message); console.error('escape rooms: failed to start —', e); }); } } return false; }
+  if (!ESC.C) { if (!ESC.load) { const [x, z] = escL(p.x, p.z), dx = Math.max(-x, 0, x - 50.6), dz = Math.max(-z, 0, z - 40); if (Math.hypot(dx, dz) < ESC.near && stBuilt && ((stBuilt.shown && stBuilt.where !== 'in') || escWhere(p)) && !BOOT.on) { ESC.load = escStart().catch(e => { ESC.err.push(e.message); console.error('escape rooms: failed to start —', e); }); } } return false; }
   return ESC.C.tick(dt);
 }
 // THE ESCAPE ROOMS' CULL (as HOUSE 1'S): past its lobby, with its outside doors shut, nothing else in the page can be seen: every part of the
