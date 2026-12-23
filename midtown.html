@@ -42444,7 +42444,7 @@ const ESC = {
   on: new URLSearchParams(location.search).get('escape') !== '0',
   settings: {
     name: 'THE TRAPDOOR',            // 1. the name on the sign
-    gameMinutes: 60,                 // 4. how long a game is (30, 45, 60, 75, 90)
+    gameMinutes: 0,                  // 4. how long HIS game is (30, 45, 60, 75, 90); 0: the timetable's hour (assets/escape-rooms/schedule.json, gameMin)
     visitorsCarryOn: true,           // 6. the visitors carry on while he plays
     companionsSolve: false,          // 7. his companions help and hold, and do not solve
     hints: 'asked',                  // 8. hints for him only when he asks

@@ -127,7 +127,7 @@ void main() {
 }`;
 
 /* ---------------------------------------------------------------- materials: [grey scan, normal, tile (m), rough, metal, normal strength, grime, contrast of the scan, extra] */
-const US = 'understudy/textures-s/', WW = 'wrong-way/textures/', LT = 'city/landmarks-tex/';
+const US = 'understudy/textures-s/', WW = 'escape-rooms/tex/', LT = 'city/landmarks-tex/';
 const u_ = (d, c, n) => [US + d + '/' + c, US + d + '/' + n];
 const TX = {
   wood:    [...u_('wood_floor_worn', 'wood_floor_worn_diff_2k@512.jpg', 'wood_floor_worn_nor_gl_2k@256.jpg'), 1.1, 0.55, 0, 0.6, 0.35, 1.2],

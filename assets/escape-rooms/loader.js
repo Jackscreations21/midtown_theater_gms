@@ -4,7 +4,7 @@ import { makeKit, buildShell, rng } from './kit.js';
 import { RoomGame, Transport, answerOf } from './engine.js';
 
 const BASE = new URL('./', import.meta.url).href; let DATA = null;
-export const loadData = () => DATA ??= Promise.all(['rooms.json', 'complex.json'].map(f => fetch(BASE + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }))).then(([rooms, complex]) => ({ rooms, complex }));
+export const loadData = () => DATA ??= Promise.all(['rooms.json', 'complex.json', 'schedule.json'].map(f => fetch(BASE + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }))).then(([rooms, complex, schedule]) => ({ rooms, complex, schedule }));
 
 // the rolling wagon a piece rides on: a ply deck, a steel edge, four swivel wheels, two hoops to push at
 export function makeWagon(kit, p) {
