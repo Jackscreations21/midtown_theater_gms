@@ -11,7 +11,7 @@ const clockText = m => { m = ((Math.round(m) % 720) + 720) % 720; return `${Math
 
 export async function build(ctx) {
   const { THREE, kit, game, data } = ctx, F = kit.font, full = ctx.detail !== 0, S = shapes(THREE, kit), rnd = ctx.rnd, PI = Math.PI, TAU = PI * 2;
-  kit.printPage(2048); const solid = kit.material('print', { transparent: false });
+  kit.printPage(2048); const solid = kit.material('print', { transparent: false }); solid.polygonOffset = false;
   const items = {}; for (const i of data.items) { const g = kit.item(i.id), st = kit.station(i.station); items[i.id] = g; if (st.wall && st.id !== 'H') { const q = new THREE.Group(); q.position.z = .04; g.add(q); items[i.id] = q; } }
   const base = id => data.items.find(i => i.id === id).base || 0;
   const make = (parent, fn, name, over = { print: solid }) => { const b = S.builder(); fn(b); return b.into(parent, name, over); };
@@ -25,7 +25,7 @@ export async function build(ctx) {
   const aged = (g, w, h, c = C.paper) => { g.fillStyle = c; g.fillRect(0, 0, w, h); const q = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .72); q.addColorStop(0, 'rgba(120,80,30,0)'); q.addColorStop(1, 'rgba(110,70,25,.4)'); g.fillStyle = q; g.fillRect(0, 0, w, h); speck(g, w, h, w * h / 1600, '#6b4a22'); };
   const ROM = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
   const dial = (g, w, h, o = {}) => {            // an enamel dial: roman or plain figures, minute track, hairline cracks
-    const c = w / 2, R = w * .49; g.clearRect(0, 0, w, h); g.fillStyle = o.bg || C.enamel; g.beginPath(); g.arc(c, c, w * .5, 0, 7); g.fill(); const q = g.createRadialGradient(c, c, R * .3, c, c, R); q.addColorStop(0, 'rgba(120,90,40,0)'); q.addColorStop(1, 'rgba(120,90,40,.28)'); g.fillStyle = q; g.beginPath(); g.arc(c, c, R, 0, 7); g.fill();
+    const c = w / 2, R = w * .49; if (!o.over) g.clearRect(0, 0, w, h); g.fillStyle = o.bg || C.enamel; g.beginPath(); g.arc(c, c, w * .5, 0, 7); g.fill(); const q = g.createRadialGradient(c, c, R * .3, c, c, R); q.addColorStop(0, 'rgba(120,90,40,0)'); q.addColorStop(1, 'rgba(120,90,40,.28)'); g.fillStyle = q; g.beginPath(); g.arc(c, c, R, 0, 7); g.fill();
     if (o.ring) { g.strokeStyle = o.ring; g.lineWidth = w * .02; g.beginPath(); g.arc(c, c, R * .56, 0, 7); g.stroke(); } if (o.flower) for (let i = 0; i < 8; i++) { g.save(); g.translate(c, c); g.rotate(i * PI / 4); g.fillStyle = o.flower; g.beginPath(); g.ellipse(0, -R * .28, R * .06, R * .16, 0, 0, 7); g.fill(); g.restore(); }
     g.strokeStyle = o.ink || '#1f1a16'; for (let i = 0; i < 60; i++) { const a = i * PI / 30, l = i % 5 ? .03 : .06; g.lineWidth = w * (i % 5 ? .004 : .009); g.beginPath(); g.moveTo(c + Math.sin(a) * R * .95, c - Math.cos(a) * R * .95); g.lineTo(c + Math.sin(a) * R * (.95 - l), c - Math.cos(a) * R * (.95 - l)); g.stroke(); } g.lineWidth = w * .004; for (const r of [.95, .985]) { g.beginPath(); g.arc(c, c, R * r, 0, 7); g.stroke(); }
     for (let i = 0; i < 12; i++) { const a = i * PI / 6; g.save(); g.translate(c + Math.sin(a) * R * .76, c - Math.cos(a) * R * .76); if (o.roman !== false) { g.rotate(a + (i > 3 && i < 9 ? PI : 0)); text(g, ROM[i], 0, 0, `bold ${w * .105}px ${F.serif}`, o.ink || '#1f1a16'); } else text(g, String(i || 12), 0, 0, `bold ${w * .125}px ${F.serif}`, o.ink || '#1f1a16'); g.restore(); }
@@ -328,7 +328,7 @@ export async function build(ctx) {
     ledger: { object: ledgerObj, label: 'the repair ledger', read: read('The repair ledger', 900, 600, drawLedger), icon: ic('#4a2f1c', (g, w, h) => { g.save(); g.translate(6, 18); drawLedger(g, w - 12, h - 36); g.restore(); }) },
     winder: { object: winderObj, label: 'the great winding key', icon: ic('#22303f', (g, w, h) => { g.strokeStyle = '#e0b960'; g.lineWidth = 9; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(w / 2 + s * 17, h * .28, 14, 11, s * .4, 0, 7); g.stroke(); } g.fillStyle = '#9a9da3'; g.fillRect(w / 2 - 5, h * .34, 10, h * .5); g.fillRect(w / 2 - 9, h * .8, 18, 12); }) },
   };
-  function drawTravel(g, w) { g.fillStyle = '#c39a45'; g.fillRect(0, 0, w, w); g.fillStyle = '#1d1610'; g.fillRect(w * .08, w * .08, w * .84, w * .84); g.save(); g.translate(w * .14, w * .14); const d = w * .72; dial(g, d, d, {}); g.translate(d / 2, d / 2); g.fillStyle = '#2d3f63'; for (const [l, t, a] of [[.26, .03, 200 / 720], [.4, .02, 20 / 60]]) { g.save(); g.rotate(a * TAU); g.fillRect(-d * t / 2, -d * l, d * t, d * (l + .05)); g.restore(); } g.beginPath(); g.arc(0, 0, d * .03, 0, 7); g.fill(); g.restore(); }
+  function drawTravel(g, w) { g.fillStyle = '#c39a45'; g.fillRect(0, 0, w, w); g.fillStyle = '#1d1610'; g.fillRect(w * .08, w * .08, w * .84, w * .84); g.save(); g.translate(w * .14, w * .14); const d = w * .72; dial(g, d, d, { over: 1 }); g.translate(d / 2, d / 2); g.fillStyle = '#2d3f63'; for (const [l, t, a] of [[.26, .03, 200 / 720], [.4, .02, 20 / 60]]) { g.save(); g.rotate(a * TAU); g.fillRect(-d * t / 2, -d * l, d * t, d * (l + .05)); g.restore(); } g.beginPath(); g.arc(0, 0, d * .03, 0, 7); g.fill(); g.restore(); }
 
   // the minute hand waiting behind the shutter
   { const b = S.builder(); b.extrude('gloss', handShape(.15, .006, 1), .003, [0, 0, 0], { c: C.steel, r: 0, seg: 6 }); b.torus('gloss', [.011, .004], [0, -.018, .0015], { c: C.steel, seg: 14, seg2: 5 }); b.into(handObj, 'minute hand'); }
@@ -386,6 +386,11 @@ function shapes(THREE, kit) {
       const t0 = c.getTangent(0), nn = (Math.abs(t0.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).cross(t0).normalize();
       for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n); nn.addScaledVector(t, -nn.dot(t)).normalize(); const b = t.clone().cross(nn), R = Math.max(1e-4, r(i / n)); for (let j = 0; j <= m; j++) { const a = j / m * TAU, x = Math.cos(a) * R, y = Math.sin(a) * R; P.push(p.x + nn.x * x + b.x * y, p.y + nn.y * x + b.y * y, p.z + nn.z * x + b.z * y); UV.push(j / m, i / n); } }
       for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; I.push(a, a + 1, b, b, a + 1, b + 1); } return S.weld(S.geo(P, I, UV));
+    },
+    // a pipe through points, one ring at each: straight runs cost nothing
+    run(pts, r, m = 9) {
+      m = q_(m, 4); const p = pts.map(q => V(...q)), n = p.length, P = [], N = [], I = []; let nn = null; for (let i = 0; i < n; i++) { const a = p[Math.max(0, i - 1)], c = p[Math.min(n - 1, i + 1)], t = c.clone().sub(a).normalize(); if (!nn) nn = (Math.abs(t.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).cross(t).normalize(); nn.addScaledVector(t, -nn.dot(t)).normalize(); const b = t.clone().cross(nn); for (let j = 0; j <= m; j++) { const g = j / m * TAU, d = nn.clone().multiplyScalar(Math.cos(g)).addScaledVector(b, Math.sin(g)); P.push(p[i].x + d.x * r, p[i].y + d.y * r, p[i].z + d.z * r); N.push(d.x, d.y, d.z); } }
+      for (let i = 0; i < n - 1; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; I.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
     },
     // turned work through a smooth curve
     turn(pts, seg = 20, n = 24) { seg = q_(seg, 5); n = q_(n, 5); const c = new THREE.CatmullRomCurve3(pts.map(p => V(p[0], p[1], 0)), false, 'centripetal'); return new THREE.LatheGeometry(c.getPoints(n).map(p => new THREE.Vector2(Math.max(0, p.x), p.y)), seg); },
