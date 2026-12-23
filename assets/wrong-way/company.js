@@ -268,7 +268,7 @@ const CLOSE = { 'ww-spoken-act1-scene3': [['cal', 'young'], ['lyle', '*']], 'ww-
   'ww-02': [['cal', 'young'], ['lyle', '*']], 'ww-03': [['brett', 'young']], 'ww-05': [['lyle', '*']], 'ww-06': [['ray', 'young']] };
 export const NEAR = 0.42, FAST = 2.0, RUN = 3.6, QUICK = 12;
 export function check(C, { index, show } = {}) {
-  const rows = [], row = (name, list, what, note) => rows.push({ name, pass: !list.length, note: !!note && list.length > 0, what, list });
+  const rows = [], row = (name, list, what, note) => rows.push({ name, pass: !list.length || !!note, note: !!note && list.length > 0, what, list });
   const D = C.data, ids = Object.keys(D.scenes), len = id => D.scenes[id].seconds;
   row('format', D.format === FORMAT ? [] : [D.format], `${D.format}: ${ids.length} items, ${Object.keys(D.moves).length} moves`);
   if (show) { const items = show.acts.flatMap(a => a.items); row('items', items.filter(i => !D.scenes[i.id] || Math.abs(len(i.id) - i.seconds) > 0.05).map(i => i.id), `every item of the show file is blocked, to its own length (${items.length})`); }

@@ -38,7 +38,7 @@ const people = { make(id, { name, color, body }) {
 ```
 
 `after(state, t)`, if the returned body has it, is called once it is posed (faces, fingers). This snippet has not been run in the page.
-The 45 looks should be skinned before the show is seen, one a frame (THE WARM-UP in the Beetlejuice company).
+The 44 looks should be skinned before the show is seen, one a frame (THE WARM-UP in the Beetlejuice company).
 
 ## The file
 
