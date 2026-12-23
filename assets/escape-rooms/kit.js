@@ -53,12 +53,13 @@ void main() {
     vec4 w = m * vec4(p, 1.0); vP = (uInv * w).xyz; vN = normalize(mat3(uInv) * mat3(m) * n); gl_Position = projectionMatrix * viewMatrix * w;
   #endif
 }`;
+// (rooms 4 to 6 put a relief of their own in by replacing the text `texture(uNorA, vec3(vUv2, max(vA.y, 0.0))).xyz`: leave that expression as it is)
 const FRAG = `
 precision highp sampler2DArray;
 varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vUv2; varying vec3 vO; flat varying vec4 vA; flat varying vec4 vB;
 uniform vec3 uColor; uniform float uGlow, uOpacity;
 uniform sampler2D uMap; uniform sampler2DArray uScan; uniform sampler2DArray uNorA;
-uniform vec3 uUp, uDn; uniform float uAmb, uHouse; uniform vec3 uBox; uniform mat4 uInv;
+uniform vec3 uUp, uDn; uniform float uAmb, uHouse, uLampK; uniform vec3 uBox; uniform mat4 uInv;
 uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}]; uniform vec4 uLD[${NL}]; uniform float uLS[${NL}];
 float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -112,7 +113,7 @@ void main() {
     if (at < 1e-4) continue;
     float nl = max(dot(N, L), 0.0); vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0), q = nh * nh * (a2 - 1.0) + 1.0;
     float D = a2 / (3.14159 * q * q), k = (ro + 1.0) * (ro + 1.0) * 0.125, G = 1.0 / (4.0 * (nl * (1.0 - k) + k) * (nv * (1.0 - k) + k));
-    vec3 c = uLC[i] * at; lit += c * (nl * 0.92 + 0.05) * mix(1.0, ao, 0.5); seen += c * nl * min(D * G, 6.0) * (F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0)); sum += c * 0.22;
+    vec3 c = uLC[i] * at * uLampK; lit += c * (nl * 0.92 + 0.05) * mix(1.0, ao, 0.5); seen += c * nl * min(D * G, 6.0) * (F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0)); sum += c * 0.22;
   }
   vec3 R = reflect(-V, N); seen += studio(R, ro, sum, dn + sum * 0.12) * F * ao * (1.0 - 0.45 * ro);
   vec3 col = dif * lit + seen + uGlow * alb;
@@ -189,7 +190,7 @@ export function makeKit(THREE, renderer, o = {}) {
 
   /* ---- the light: shared uniforms, the room's frame */
   const vec = n => Array.from({ length: n }, () => new THREE.Vector4());
-  const U = { uInv: { value: new THREE.Matrix4() }, uUp: { value: new THREE.Color(0.6, 0.6, 0.65) }, uDn: { value: new THREE.Color(0.3, 0.27, 0.24) }, uAmb: { value: 0.5 }, uHouse: { value: 0 },
+  const U = { uInv: { value: new THREE.Matrix4() }, uUp: { value: new THREE.Color(0.6, 0.6, 0.65) }, uDn: { value: new THREE.Color(0.3, 0.27, 0.24) }, uAmb: { value: 0.5 }, uHouse: { value: 0 }, uLampK: { value: 1 },
     uTab: { value: A.table }, uScan: { value: A.dif }, uNorA: { value: A.nor },
     uBox: { value: new V3(...(o.box || (shell ? [shell.size.width, shell.size.height, shell.size.depth] : [0, 0, 0]))) },
     uLP: { value: vec(NL) }, uLC: { value: Array.from({ length: NL }, () => new V3()) }, uLD: { value: vec(NL).map(v => v.set(0, -1, 0, -2)) }, uLS: { value: new Float32Array(NL) } };
@@ -267,7 +268,7 @@ export function makeKit(THREE, renderer, o = {}) {
       g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.userData.pr = pr; (parts[key] ??= []).push(g); return b;
     }
     const curve = (pts, q) => { const v = pts.map(p => new V3(...p)); if (q.straight || v.length === 2) { const C = new THREE.CurvePath(); for (let i = 1; i < v.length; i++) C.add(new THREE.LineCurve3(v[i - 1], v[i])); if (q.closed) C.add(new THREE.LineCurve3(v[v.length - 1], v[0])); return C; } return new THREE.CatmullRomCurve3(v, !!q.closed, 'catmullrom', q.tension ?? 0.5); };
-    const shapeOf = s => { if (s.isShape) return s; const h = new THREE.Shape(s.map(p => new THREE.Vector2(p[0], p[1]))); return h; };
+    const shapeOf = s => { if (s.isShape || typeof s.getPoints === 'function') return s; const h = new THREE.Shape(s.map(p => new THREE.Vector2(p[0], p[1]))); return h; };
     const b = {
       put, geo: (k, g, p, q) => put(k, g, p, q),
       at(x, y, z, ry, fn) { if (typeof ry === 'function') { fn = ry; ry = 0; } stack.push(top); top = top.clone().multiply(M4().makeRotationY(ry || 0).setPosition(x, y, z)); try { fn(b); } finally { top = stack.pop(); } return b; },
@@ -396,7 +397,7 @@ export function makeKit(THREE, renderer, o = {}) {
   }
   let gone = false; function dispose() { if (gone) return; gone = true; group.removeFromParent(); for (const x of own) x.dispose(); own.length = 0; if (--SH.users <= 0) { if (SH.arr) { SH.arr.dif.dispose(); SH.arr.nor.dispose(); SH.arr = null; } SH.users = 0; } }
   function setMatrix(m) { U.uInv.value.copy(m).invert(); }
-  const kit = { THREE, detail, mat, material, builder, pivot, print, printPage, font: FONT, ready, screen, lamps, pool, beam, smoke, contact, hit, station, item, items, piece, pieces: () => PC, loose, group, skins, softGoods, leaf, doors, ambient, light, lights, setMatrix, house: k => { U.uHouse.value = k; }, uniforms: U, ease, rng, count, check, dispose, warnings: warn, col, get warmed() { return warmed; }, keep, mesh: m => m, lib: { RoundedBoxGeometry, mergeGeometries } };
+  const kit = { THREE, detail, mat, material, builder, pivot, print, printPage, font: FONT, ready, screen, lamps, pool, beam, smoke, contact, hit, station, item, items, piece, pieces: () => PC, loose, group, skins, softGoods, leaf, doors, ambient, light, lights, setMatrix, house: k => { U.uHouse.value = k; }, lampsK: k => { U.uLampK.value = k; }, uniforms: U, ease, rng, count, check, dispose, warnings: warn, col, get warmed() { return warmed; }, keep, mesh: m => m, lib: { RoundedBoxGeometry, mergeGeometries } };
   return kit;
 }
 

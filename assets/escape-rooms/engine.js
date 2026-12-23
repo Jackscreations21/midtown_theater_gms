@@ -54,6 +54,8 @@ export class RoomGame {
   setProp(pid, st, quiet) { const r = this.prop(pid); if (!r) return; if (r.b) r.q.parts[r.b] = st; else { r.q.state = st; if (r.q.parts && st !== 'held') for (const k in r.q.parts) r.q.parts[k] = st === 'hidden' ? 'home' : st; } if (st === 'held') { if (!this.bag.includes(pid)) this.bag.push(pid); } else this.bag = this.bag.filter(x => x !== pid && !(x.startsWith(pid + '.') && !r.b)); this.showProp(r.a); if (!quiet) this.emit('prop', pid, st); }
   take(pid) { if (this.propState(pid) !== 'home') return false; this.setProp(pid, 'held'); return true; }
   use(pid) { if (!this.has(pid)) return false; this.setProp(pid, 'used'); return true; }
+  selected(pre) { const L = pre ? this.bag.filter(x => x === pre || x.startsWith(pre + '.')) : this.bag; return L[L.length - 1] || null; }      // what is in his hand: the last taken, or the one whose number he pressed
+  pick(pid) { if (!this.bag.includes(pid)) return; this.bag = this.bag.filter(x => x !== pid).concat(pid); this.emit('hand', pid); }
   drop(pid) { this.setProp(pid, 'home'); return true; }
   showProp(a) { const m = (this.room && this.room.props || {})[a], q = this.props[a]; if (!m) return; const one = (d, st) => { if (d.object) d.object.visible = q.state !== 'hidden' && st === 'home'; if (d.used && d.used.isObject3D) d.used.visible = q.state !== 'hidden' && st === 'used'; if (d.show) d.show(q.state === 'hidden' ? 'hidden' : st); }; if (m.parts) for (const k in m.parts) one(m.parts[k], q.parts[k]); if (!m.parts || m.object) one(m, q.state); }
   /* ---- solving */
@@ -150,7 +152,7 @@ export class Transport {
     this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = v; this.home();
   }
   seconds(dir) { return this.clock[dir].seconds; }
-  home() { for (const k in this.pieces) this.posePiece(k, 0, 0); this.k = { state: 'in' }; if (this.room.kit) this.room.kit.loose.visible = true; }
+  home() { if (this.room.kit) this.room.kit.lampsK(1); for (const k in this.pieces) this.posePiece(k, 0, 0); this.k = { state: 'in' }; if (this.room.kit) this.room.kit.loose.visible = true; }
   // u: 0 on its stations … 1 packed on the wagon at the hatch; s: 0 there … 1 through the hatch … 2 along … 3 parked
   posePiece(id, u, s) {
     const P = this.pieces[id], n = P.list.length, at = [P.deckAt[0], 0, P.deckAt[1]]; if (P.u === u && P.s === s) return; P.u = u; P.s = s; P.g.position.set(0, 0, 0); P.g.rotation.y = 0;
@@ -171,6 +173,7 @@ export class Transport {
     const C = this.clock[dir], cl = (a, b) => b > a ? Math.min(1, Math.max(0, (t - a) / (b - a))) : t >= b ? 1 : 0; this.k = { state: dir === 'out' ? (t >= C.seconds ? 'gone' : 'taking') : (t >= C.seconds ? 'in' : 'putting'), dir, t };
     const loose = this.room.kit && this.room.kit.loose; if (loose) loose.visible = dir === 'out' ? t < C.prep * 0.5 : t > C.seconds - this.crew.finishInSeconds * 0.5;
     for (const L of C.log) { const id = L.piece.id; if (dir === 'out') { const u = cl(L.work0, L.work1), s = cl(L.through, L.push0) + cl(L.push0, L.push1) + cl(L.push1, L.end); this.posePiece(id, u, s); } else { const u = 1 - cl(L.work0, L.work1), s = 3 - cl(L.walk1, L.push0) - cl(L.push0, L.push1) - cl(L.through, L.work0); this.posePiece(id, u, s); } }
+    { let k = 0, n = 0; for (const q in this.pieces) { n++; k += 1 - Math.min(1, this.pieces[q].s); } if (this.room.kit) this.room.kit.lampsK(k / n); }     // the set's lamps go with it
     const h = dir === 'out' ? this.room.takeOut : this.room.putIn; if (h) h(Math.min(1, t / C.seconds)); this.hatch = dir === 'out' ? Math.min(cl(C.prep - 20, C.prep - 5), 1 - cl(C.seconds - 30, C.seconds - 10)) : Math.min(cl(10, 25), 1 - cl(C.seconds - this.crew.finishInSeconds, C.seconds - this.crew.finishInSeconds + 15)); return t >= C.seconds;
   }
   crewAt(dir, t) {                    // the four crew: [x, z, facing x, facing z, pose] in the room's frame

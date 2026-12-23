@@ -200,6 +200,8 @@ makes what it `unlocks` ready. You never track this yourself.
 | `game.hold(id, part, on)` | for `hold` puzzles: a player's hand is on (or off) one of the parts. The framework adds companions, and the sprung wedge when he is alone, so all parts can be on. Runs its seconds, then solves |
 | `game.can(id)` | ready (or, for scenery, always) |
 | `game.has(prop)`, `game.take(prop)`, `game.use(prop, puzzleId?)`, `game.drop(prop)` | the player's pockets. `prop` is an id in `data.props`, or `'id.part'` for one of several (`'sixprops.teapot'`) |
+| `game.selected(prefix)` | what is in his hand: the last thing taken, or the one whose number he pressed (`'jars'` → `'jars.falcon'`), or `null` |
+| `game.teamName` | the team's name in capitals, when there is a team |
 | `game.propState(prop)` | `'hidden'` (its puzzle not done), `'home'`, `'held'`, `'used'` |
 | `game.on('solve' | 'done' | 'wrong' | 'ready' | 'input' | 'prop' | 'reset' | 'state', fn)` | to listen |
 

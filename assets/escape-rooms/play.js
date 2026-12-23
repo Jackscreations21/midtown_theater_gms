@@ -11,6 +11,7 @@ const CSS = `
 .esc-clock{position:absolute;left:50%;top:56px;transform:translateX(-50%);font:700 26px "Courier New",monospace;color:#ff6a4a;background:rgba(8,6,6,.6);padding:2px 14px;border-radius:7px}
 .esc-bag{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px}
 .esc-bag div{width:76px;height:76px;border-radius:10px;background:rgba(16,13,10,.75);border:1px solid rgba(255,214,140,.4);position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.15;overflow:hidden}
+.esc-bag div:last-child{border:2px solid #ffc861;background:rgba(48,38,22,.85)}
 .esc-bag i{position:absolute;left:5px;top:2px;font-style:normal;color:#ffc861;font-size:12px}.esc-bag canvas{width:70px;height:70px}
 .esc-bar{position:absolute;left:50%;top:calc(50% + 62px);transform:translateX(-50%);width:150px;height:6px;border-radius:4px;background:rgba(0,0,0,.55);overflow:hidden}.esc-bar div{height:100%;background:#ffc861}
 .esc-read{position:fixed;inset:0;background:rgba(6,5,4,.74);z-index:60;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#eee;font:14px system-ui}
@@ -52,7 +53,7 @@ export class Player {
   key(e, dn) {
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (this.reading) { if (dn && ['KeyE', 'Escape', 'Enter', 'Space'].includes(e.code)) { this.closeRead(); e.stopImmediatePropagation(); e.preventDefault(); } return; } if (!this.on) return;
     if (e.code === 'KeyE') { if (dn && !e.repeat && this.at) { this.press(this.at); e.stopImmediatePropagation(); e.preventDefault(); } else if (dn && e.repeat && this.held) e.stopImmediatePropagation(); else if (!dn) this.release(); }
-    else if (dn && /^Digit[1-9]$/.test(e.code) && this.room) { const id = this.room.game.bag[+e.code[5] - 1]; if (id) { const [a, b] = id.split('.'), q = this.room.props[a], d = b ? q.parts[b] : q; if (d.read) this.read(d.read); else this.toast(d.label || id); e.stopImmediatePropagation(); } }
+    else if (dn && /^Digit[1-9]$/.test(e.code) && this.room) { const id = this.room.game.bag[+e.code[5] - 1]; if (id) { const [a, b] = id.split('.'), q = this.room.props[a], d = b ? q.parts[b] : q; this.room.game.pick(id); if (d.read) this.read(d.read); else this.toast(`In hand: ${d.label || id}`); e.stopImmediatePropagation(); } }
   }
   read(r) { r = typeof r === 'function' ? r() : r; if (!r) return; this.closeRead(); this.reading = el('esc-read', document.body); const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); c.width = r.w * dpr; c.height = r.h * dpr; c.style.width = r.w + 'px'; const g = c.getContext('2d'); g.scale(dpr, dpr); r.draw(g, r.w, r.h); this.reading.appendChild(c); const t = el('', this.reading); t.textContent = (r.title ? r.title + ' — ' : '') + 'E or a click to put it down'; this.reading.onpointerdown = e => { e.stopPropagation(); this.closeRead(); }; this.sfx && this.sfx('paper'); this.onRead && this.onRead(true); }
   closeRead() { if (this.reading) { this.reading.remove(); this.reading = null; this.onRead && this.onRead(false); } }
