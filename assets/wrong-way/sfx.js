@@ -45,7 +45,7 @@ export function bedsAt(D, P, at) {
   return o;
 }
 export function makeSfx(host) {
-  const { D } = host, base = new URL('../audio/wrong-way/sfx/', import.meta.url).href, api = { live: new Map(), shots: [], fired: [], index: null, requests: [], heard: 0 }; let last = null, G = null, dead = false; const files = new Map();
+  const { D } = host, base = new URL('../audio/wrong-way/sfx/', import.meta.url).href, api = { live: new Map(), shots: [], fired: [], index: null, requests: [], heard: 0, get out() { return G && G.out; } }; let last = null, G = null, dead = false; const files = new Map();
   const at = (_, P) => { let lo = 0, hi = D.segs.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (D.segs[m].t0 <= P + 1e-9) lo = m; else hi = m - 1; } const seg = D.segs[lo]; return { seg, t: Math.min(P - seg.t0, seg.dur) }; };
   const need = n => { let f = files.get(n); if (f) return f; f = { b: null }; files.set(n, f); const u = base + n + '.mp3'; api.requests.push(u); fetch(u).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))).then(a => G.ctx.decodeAudioData(a)).then(b => { f.b = b; }, e => { f.bad = true; console.warn('wrong way: a sound —', n, e && e.message || e); }); return f; };
   const quiet = now => { for (const [n, l] of api.live) { l.g.gain.setTargetAtTime(0, now, 0.12); try { l.s.stop(now + 0.8); } catch (e) { /* stopped */ } api.live.delete(n); } for (const s of api.shots) { s.g.gain.setTargetAtTime(0, now, 0.08); try { s.s.stop(now + 0.5); } catch (e) { /* stopped */ } } api.shots.length = 0; };
