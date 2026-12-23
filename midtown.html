@@ -1462,7 +1462,7 @@ function placePlayerAt() {
   if (col.stale) buildCollider();
   const c = camera.position;
   let g = rayDown(c.x, c.y, c.z), x = c.x, z = c.z;
-  if (g === null || rayUp(x, g + 0.1, z, 40) === Infinity) {
+  if (g === null || (rayUp(x, g + 0.1, z, 40) === Infinity && !(stBuilt && c.y < 12 && stWhere(c) === 'street'))) {   // (out on the street there is no roof over you: Walk pressed at the escape rooms' front put him in house 1's stalls)
     [x, , z] = VIEWS['v-front'][0];
     g = rayDown(x, 3, z); if (g === null) g = 0;
   }
