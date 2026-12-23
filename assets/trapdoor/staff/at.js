@@ -21,7 +21,7 @@ export class Day {
     o.x = s.x; o.z = s.z; o.yaw = s.yaw; o.pose = s.pose || 'stand';
     if (s.alt) { const n = 40 + (s.a * 7 + s.x * 13) % 34, u = (t - s.a) / n, i = Math.floor(u), k = (u - i) * n; if (k > n * 0.76) { const h = Math.sin(s.a * 1.7 + i * 12.9) * 4375.5; o.pose = s.alt[Math.floor((h - Math.floor(h)) * s.alt.length)]; o.since = k - n * 0.76; } else o.since = i ? k + 1 : t - s.a; }
     if (s.k === 'r') { const T = this.trips[s.trip]; o.y = this.lift(t, this._l ??= {}, T).y; o.lv = null; return true; }
-    if (s.from !== undefined && t - s.a < 0.6) o.yaw = turn(s.from, s.yaw, (t - s.a) / 0.6); o.y = this.Y[s.l] + groundAt(this.walks[s.l], s.x, s.z) + (s.q || 0); o.sit = !!s.q; o.q = s.q || 0; return true;
+    if (o.pose === 'mop') { const w = Math.sin((t - s.a) * 1.7); o.pose = 'push'; o.d = 0.05 * w; o.x += Math.sin(s.yaw) * 0.09 * w; o.z += Math.cos(s.yaw) * 0.09 * w; } if (s.from !== undefined && t - s.a < 0.6) o.yaw = turn(s.from, s.yaw, (t - s.a) / 0.6); o.y = this.Y[s.l] + groundAt(this.walks[s.l], s.x, s.z) + (s.q || 0); o.sit = !!s.q; o.q = s.q || 0; return true;
   }
   // the staff lift at second t, when a trip of theirs has it: { y, u: how far open, at: level number or null, to, from, run: seconds under way } → null when it stands free
   lift(t, o = {}, T = null) {
