@@ -45,12 +45,12 @@ export function loft(b) {
 }
 let KIT = null; export const useKit = k => (KIT = k);
 
-/* the band's fixed things: the riser and its shells, amps, stands, wedges, cables. No name on anything */
+/* the band's fixed things: the riser and its shells, stands, wedges. No name on anything */
 export function backline(b, k) {
   const Y = D.deck, TAU = Math.PI * 2, SH = 0x7c1f1a, CH = 0x9ea3a8;
   // a rug under each of the two at the front, spike tape, the riser
   b.decal('rug', 2.0, 1.35, -2.6, Y + 0.004, 3.05, 0, -Math.PI / 2); b.decal('rug', 2.0, 1.35, 2.4, Y + 0.005, 3.05, 0.1, -Math.PI / 2);
-  b.slab('carpet', 0x2e2b2b, -1.25, 1.25, Y + 0.27, Y + 0.3, 3.3, 5.1, 0.01); b.slab('wood', 0x1d1c1c, -1.22, 1.22, Y, Y + 0.27, 3.33, 5.08, 0.01); b.slab('steel', CH, -1.25, 1.25, Y + 0.262, Y + 0.292, 3.292, 3.31, 0.004);
+  b.slab('carpet', 0x232024, -1.5, 1.5, Y + 0.27, Y + 0.3, 3.12, 5.1, 0.01); b.slab('wood', 0x141416, -1.47, 1.47, Y, Y + 0.27, 3.15, 5.08, 0.01); for (const x of [-1.49, 1.49]) b.slab('steel', CH, x - 0.012, x + 0.012, Y, Y + 0.29, 3.112, 3.14, 0.004); b.slab('steel', 0x2a2c30, -1.5, 1.5, Y + 0.2, Y + 0.272, 3.118, 3.15, 0.004);
   b.at(0, Y + 0.3, 4.12, 0, () => {
     const shell = (x, y, z, r, h, rx, ry, col, lugs, front) => b.at(x, y, z, ry, () => {
       b.cyl('gloss', col, r, r, h, 0, 0, 0, 26); for (const s of [-1, 1]) { b.add('steel', CH, k.ring(r + 0.004, 0.009, 6, 26), 0, s * (h / 2 - 0.004), 0, 0, Math.PI / 2); }
@@ -66,21 +66,16 @@ export function backline(b, k) {
     cym(-0.62, 1.02, -0.06, 0.25, -0.3, 0.1); cym(0.55, 1.08, -0.1, 0.21, -0.3, -0.12); cym(0.8, 0.86, 0.34, 0.178, 0, 0.02); b.add('steel', 0xb98c34, k.lathe([[0.004, -0.02], [0.04, -0.014], [0.178, 0.004], [0.04, -0.008]], 28), 0.8, 0.84, 0.34);
     b.soft('fabric', 0x17171a, 0.34, 0.1, 0.32, 0, 0.45, 0.6, 0, 0, 0, 0.05, 0.015); b.bar('steel', CH, [0, 0.42, 0.6], [0, 0.16, 0.6], 0.018); for (const a of [0, 2.1, 4.2]) b.bar('steel', CH, [0, 0.24, 0.6], [Math.sin(a) * 0.23, 0.01, 0.6 + Math.cos(a) * 0.23], 0.01);
   });
-  // the amps: a guitar combo on a case, a bass stack; tolex, piping, grille cloth, corners, a strap; the panel's little lamp is a practical
-  const amp = (x, y, z, w, h, d, ry, col) => b.at(x, y, z, ry, () => { b.box('fabric', col, w, h, d, 0, h / 2, 0, 0, 0, 0, 0.018); b.box('fabric', 0x3a332a, w - 0.07, h - 0.17, 0.012, 0, h / 2 - 0.045, -d / 2 - 0.002, 0, 0, 0, 0.003); b.decal('grille', w - 0.1, h - 0.2, 0, h / 2 - 0.045, -d / 2 - 0.0095, Math.PI); b.decal('panel', w - 0.08, 0.075, 0, h - 0.065, -d / 2 - 0.004, Math.PI);
-    for (const s of [-1, 1]) for (const q of [0.02, h - 0.02]) b.add('steel', CH, k.ball(0.026, 8, 6), s * (w / 2 - 0.012), q, -d / 2 + 0.012); b.soft('gloss', 0x111113, 0.22, 0.03, 0.035, 0, h + 0.02, 0, 0, 0, 0, 0.014, 0.004); });
-  b.box('plaster', 0x3c4044, 0.82, 0.4, 0.5, 4.3, Y + 0.2, 4.3, -0.12, 0, 0, 0.012); for (const s of [-1, 1]) b.box('steel', CH, 0.03, 0.4, 0.51, 4.3 + s * 0.4, Y + 0.2, 4.3 - s * 0.05, -0.12);
-  amp(4.3, Y + 0.4, 4.3, 0.7, 0.55, 0.28, -0.12, 0x2b2622); amp(-4.3, Y, 4.35, 0.74, 0.98, 0.42, 0.12, 0x1c1c1e); amp(-4.3, Y + 0.99, 4.35, 0.62, 0.24, 0.32, 0.12, 0x1c1c1e); amp(5.6, Y, 4.45, 0.62, 0.48, 0.26, -0.2, 0x4a3524);
+  // (the amps, the pedalboards, their leads and the lighting rig: concert-gear.js)
   // mic stands, wedges, what is on the floor
   const mic = (x, z, ry) => b.at(x, Y, z, ry, () => { b.cyl('steel', 0x1d1e20, 0.13, 0.14, 0.022, 0, 0.012, 0, 20); b.bar('steel', 0x1d1e20, [0, 0.02, 0], [0, 1.42, 0], 0.011); b.bar('steel', 0x1d1e20, [0, 1.4, -0.03], [0, 1.52, 0.14], 0.009); b.bar('gloss', 0x151517, [0, 1.515, 0.13], [0, 1.555, 0.27], 0.014); b.add('steel', 0x8f949a, k.ball(0.027, 10, 8), 0, 1.562, 0.29); b.tube('gloss', 0x0e0e10, [[0, 1.5, 0.12], [0.03, 1.2, 0.02], [0.02, 0.5, 0.02], [0.1, 0.012, 0.1], [0.6, 0.01, 0.4]], 0.004, 20, 4); });
   mic(2.4, 2.62, 0); mic(-2.6, 2.62, 0);
   const wedge = (x, z, ry) => b.at(x, Y, z, ry, () => { b.add('paint', 0x202124, k.extrude([[-0.2, 0], [0.2, 0], [0.2, 0.12], [-0.05, 0.36], [-0.2, 0.36]], 0.5, 0.006), 0, 0, 0, -Math.PI / 2); b.decal('grille', 0.44, 0.3, 0, 0.245, 0.083, 0, -0.72, 0, 'decal', 0x777777); });
-  wedge(1.7, 2.5, -0.35); wedge(3.2, 2.5, 0.3); wedge(-3.3, 2.5, 0.25); wedge(-1.75, 2.5, -0.25);
+  wedge(1.65, 2.42, -0.35); wedge(3.85, 2.45, 0.4); wedge(-4.0, 2.45, -0.4); wedge(-1.85, 2.42, 0.35); wedge(0.55, 2.42, -0.1); wedge(-0.55, 2.42, 0.1);
   const cab = (pts, r = 0.006) => b.tube('gloss', 0x0d0d0f, pts.map(p => [p[0], Y + r, p[1]]), r, pts.length * 7, 4);
-  cab([[4.1, 4.1], [3.6, 3.7], [3.9, 3.3], [3.1, 3.1], [2.75, 3.2]]); cab([[-4.1, 4.1], [-3.6, 3.9], [-3.9, 3.4], [-3.2, 3.2]]); cab([[2.5, 2.6], [1.2, 2.4], [0.2, 2.9], [-0.6, 3.2], [-1.6, 4.4], [-2.4, 5.0]]); cab([[-2.5, 2.6], [-1.3, 2.7], [-1.5, 3.7], [-1.7, 5.0]], 0.008);
-  for (const [x, z] of [[2.95, 3.0], [3.2, 3.06], [-3.1, 2.95]]) { b.box('steel', [0x9a6a1e, 0x2c5a4a, 0x7a2a2a][Math.round(Math.abs(x * 7)) % 3], 0.1, 0.045, 0.16, x, Y + 0.024, z, 0.1, 0, 0, 0.01); b.cyl('steel', CH, 0.014, 0.014, 0.02, x, Y + 0.055, z - 0.045, 8); }
-  b.box('gloss', 0x2a2c30, 0.34, 0.12, 0.2, -1.75, Y + 0.06, 4.75, 0.2);                                                     // the stage box
-  for (const [x, z] of [[1.45, 3.5], [-1.5, 3.4]]) { b.cyl('glass', 0xbfd8e0, 0.03, 0.03, 0.2, x, Y + 0.1, z, 10); b.cyl('gloss', 0xe8e8e8, 0.015, 0.015, 0.02, x, Y + 0.21, z, 8); }
+  cab([[2.5, 2.6], [1.2, 2.4], [0.2, 2.9], [-0.6, 3.2], [-1.6, 4.4], [-2.4, 5.0]]); cab([[-2.5, 2.6], [-1.3, 2.7], [-1.5, 3.7], [-1.7, 5.0]], 0.008);
+  b.box('gloss', 0x2a2c30, 0.34, 0.12, 0.2, -1.78, Y + 0.06, 4.75, 0.2);                                                     // the stage box
+  for (const [x, z] of [[1.7, 3.5], [-1.75, 3.4]]) { b.cyl('glass', 0xbfd8e0, 0.03, 0.03, 0.2, x, Y + 0.1, z, 10); b.cyl('gloss', 0xe8e8e8, 0.015, 0.015, 0.02, x, Y + 0.21, z, 8); }
 }
 
 /* a stair off one end (s = 1 the audience's left, −1 its right): strings, open treads, two rails; on castors, pinned to the deck */
