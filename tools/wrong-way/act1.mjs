@@ -10,14 +10,14 @@ export function dogTo(b, t, mark, act, off, pose = 'rods-work', o = {}) {
 export const ACT1 = {
   // ---- 1. THE HOUSE. A family kitchen, and nothing else is ever shown.
   [S(1)](b) {
-    b.on('walt', 'table-chair-walt', 'calculator').on('kenny', 'counter-lean', 'lean').on('young', 'sink', 'wash').off('lyle', 'porch-off');
+    b.on('walt', 'table-chair-walt', 'calculator').on('kenny', ['counter-lean', -0.7, 0], 'lean').on('young', 'sink', 'wash').off('lyle', 'porch-off');
     b.look('walt', 0, 'none').look('walt', b.l(1), 'auto').look('kenny', 0, 'auto').look('lyle', 0, 'auto').look('young', 0, 'none');
     b.to(0, 'kenny').to(4, 'young').to(15, 'kenny').to(29, 'walt').to(33, 'lyle').to(47, 'young').to(51, 'walt').to(66, 'lyle').to(70, 'lyle').to(71, 'walt');
     b.pose('walt', b.l(2), 'sit-table').pose('walt', b.e(6), 'calculator').pose('walt', b.l(12, 0.5), 'sit-table');
     b.do('young', b.e(6), 'put', 1.6).pose('young', b.e(6, 0.2), 'wash-still').pose('young', b.l(7), 'wash');                              // the pot down in the water; she does not turn round
     b.turn('young', b.l(12, -0.7), 70, 'small').look('young', b.l(12, -0.5), 'walt').look('young', b.l(17), 'auto');
-    b.go('young', b.e(21, -0.2), 'table-side', 'stand', { v: [['kitchen-middle', 0.9, 0.05]] }).do('young', b.end('young') + 0.05, 'put', 1.3);          // the slip, flat, beside the bills; WALT does not look at it
-    b.go('young', b.end('young') + 1.6, 'sink', 'wash', { v: [['kitchen-middle', 0.9, 0.05]] }).look('young', b.e(21), 'none');
+    b.go('young', b.e(21, -0.2), 'slap-the-table', 'stand', { f: 75 }).do('young', b.end('young') + 0.05, 'put', 1.3);          // the slip, flat, beside the bills; WALT does not look at it
+    b.go('young', b.end('young') + 1.6, 'sink', 'wash').look('young', b.e(21), 'none');
     b.pose('walt', b.e(29), 'calculator').look('walt', b.e(29), 'none').pose('walt', b.l(30), 'sit-table').look('walt', b.l(31), 'auto');
     b.go('lyle', b.l(33, -2.4), 'screen-door', 'underarm', { v: ['porch'], walk: 'underarm', speed: 1.5 }).go('lyle', b.end('lyle') + 0.1, 'screen-door-inside', 'underarm', { walk: 'underarm' });
     b.go('lyle', b.l(38, -0.4), 'lyle-bills', 'underarm', { walk: 'underarm' });
@@ -28,18 +28,18 @@ export const ACT1 = {
     b.turn('young', b.l(60, -0.8), 180, 'wash').look('young', b.l(60, -0.8), 'none');
     b.look('lyle', b.l(69, -0.3), 'young').look('lyle', b.e(69, 0.6), 'none').look('kenny', b.e(69), 'none').look('walt', b.e(69), 'none').look('walt', b.l(70), 'auto').look('kenny', b.l(74, -0.3), 'auto').look('lyle', b.l(74), 'auto');
     b.do('young', b.e(70, -1.6), 'dry-hands', 1.8).turn('young', b.e(70), 'prop-drawing', 'stand').look('young', b.l(71), 'walt').look('young', b.e(73), 'none');
-    b.go('young', b.e(73, 0.1), 'back-of-house', 'stand', { v: [['kitchen-middle', 0.1, 0.1], 'arch'] }).go('young', b.end('young') + 0.02, 'back-of-house-off', 'stand', { off: 1 });
+    b.go('young', b.e(73, 0.1), 'back-of-house', 'stand', { v: [['sink', -0.9, 0.02], ['counter-lean', -0.7, -0.45], ['kitchen-middle', 0.1, 0.1], 'arch'] }).go('young', b.end('young') + 0.02, 'back-of-house-off', 'stand', { off: 1 });
     b.pose('walt', b.e(78, 0.4), 'sit-note').look('walt', b.e(78), 'none').look('lyle', b.l(78), 'kenny');
     b.go('lyle', b.e(78, 0.6), 'arch', 'stand').go('lyle', b.end('lyle') + 0.02, 'back-of-house-off', 'stand', { off: 1, v: ['back-of-house'] });
     // later: the kitchen light off; WALT to the recliner and KENNY out in the dark of the change of light
-    b.go('walt', 264.6, 'recliner', 'asleep', { v: [['kitchen-middle', 0.3, 0.05], 'arch'], speed: 1.35 }).go('kenny', 264.2, 'screen-door', 'stand', { v: [['kitchen-middle', 0, -0.25]], speed: 1.4 }).go('kenny', b.end('kenny') + 0.02, 'porch-off', 'stand', { off: 1, v: ['porch'], speed: 1.4 });
-    b.go('lyle', 265.6, 'counter-sit', 'counter-sit', { v: ['back-of-house', 'arch', ['counter-lean', -0.4, 0]], speed: 1.4 }).look('lyle', 266, 'young');
+    b.go('walt', 264.6, 'recliner', 'asleep', { v: [['table-side', 0.6, -0.25], ['table-side', -1.15, -0.1], ['kitchen-middle', 0.3, 0.05], 'arch'], speed: 1.7 }).go('kenny', 263.4, 'screen-door', 'stand', { v: [['kitchen-middle', 0, -0.25]], speed: 1.4 }).go('kenny', b.end('kenny') + 0.02, 'porch-off', 'stand', { off: 1, v: ['porch'], speed: 1.4 });
+    b.go('lyle', 267.6, 'counter-sit', 'counter-sit', { v: ['back-of-house', 'arch', ['counter-lean', -0.4, 0]], speed: 1.65 }).look('lyle', 266, 'young');
     b.go('young', 269.2, 'arch', 'pack', { v: ['back-of-house'], walk: 'pack', speed: 1.0 }).look('young', 271.8, 'lyle');
     b.go('lyle', b.e(83, 0.1), 'kitchen-middle', 'stand', { f: 170 }).do('lyle', b.l(85, -1.0), 'sock', 1.9).pose('lyle', b.l(85, 0.9), 'hold1').do('lyle', b.l(85, 1.1), 'give', b.e(87, 0.3) - b.l(85, 1.1));
     b.do('young', b.e(87, -0.9), 'take', 1.5).still(b.e(87, 0.6), b.l(88)).still(b.e(91, 0.5), b.l(92));
     b.go('young', b.e(100, -0.2), 'fridge', 'stand', { speed: 1.2 }).do('young', b.end('young'), 'touch-high', 1.9).look('young', b.e(100), 'none');                       // the corner of the sun, once
     b.go('young', b.end('young') + 1.95, 'shoes-floor', 'tie-floor', { speed: 1.3 }).go('young', 338.8, 'screen-door', 'door', { speed: 1.5 }).go('young', b.end('young') + 0.15, 'porch-off', 'stand', { off: 1, v: ['porch'], speed: 1.3 });
-    b.look('lyle', b.e(100), 'young').go('lyle', 339.6, 'screen-door-inside', 'door', { speed: 1.1 }).look('lyle', 343.4, 'walt').look('lyle', b.e(102, 0.6), 'none').talk('walt', '');
+    b.look('lyle', b.e(100), 'young').go('lyle', b.e(100, 0.3), ['arch', -0.35, -0.3], 'stand', { f: -30 }).go('lyle', 339.8, 'screen-door-inside', 'door', { speed: 1.1 }).look('lyle', 343.4, 'walt').look('lyle', b.e(102, 0.6), 'none').talk('walt', '');
     b.hold('cereal', 'kenny', 0, 264, 'L').rest('slip', 'prop-slip', b.end('young') > 0 ? 76 : 76, 264).hold('slip', 'young', b.e(21, -0.6), 76).hold('skateboard', 'lyle', 118, 260, 'L').rest('skateboard', 'prop-skateboard', 264.5)
       .hold('gas-bill', 'walt', b.e(78, 0.4), 264).hold('money', 'lyle', b.l(85), b.e(87, -0.2)).hold('money', 'young', b.e(87, -0.2), 300).hold('backpack', 'young', 264, 347.3, 'back').hold('sneakers', 'young', 264, 335.6, 'L');
   },
@@ -69,7 +69,7 @@ export const ACT1 = {
     b.go('young', b.l(0, -1.7), 'side-door', 'hold1', { walk: 'hold1', f: 60 }).to(0, 'cal').pose('cal', b.l(3), 'arm-guitar').pose('cal', b.e(5), 'tune-arm').pose('cal', b.l(8), 'arm-guitar');
     b.go('young', b.l(6, 1), 'crate', 'stand', { v: [['side-door', -0.05, -0.6]], walk: 'hold1', f: 60 }).do('young', b.end('young') + 0.05, 'put', 1.2);
     b.dog(b.l(7, -2.6), 'wake').dog(b.l(7, -1.7), 'shake'); dogTo(b, b.l(7, -0.9), ['dog-crate', 0, -0.5], 'nose', [-0.62, -0.05]); b.look('young', b.l(7, -0.2), 'dog-crate').look('young', b.l(9), 'auto').dog(b.e(7, 1), 'sit').pose('lyle', b.e(7, 1.4), 'rods');
-    b.go('young', b.e(10, -0.4), 'side-door', 'stand', { f: -90 }).do('young', b.end('young') + 0.05, 'take', 1.1).turn('young', b.l(11, -0.5), 60, 'read').go('young', b.l(13, -0.6), ['side-door', -0.5, -0.9], 'hold1', { f: 60, walk: 'hold1' });
+    b.go('young', b.l(10, -1), 'side-door', 'stand', { f: -90 }).do('young', b.end('young') + 0.05, 'take', 1.1).turn('young', b.l(11, -0.5), 60, 'read').go('young', b.l(13, -0.6), ['side-door', -0.5, -0.9], 'hold1', { f: 60, walk: 'hold1' });
     b.go('young', b.e(24, -0.4), 'couch-left', 'sit', { v: [['dog-crate', -0.3, -0.95], ['couch-front', -0.4, -0.1]] }).go('cal', b.e(24), 'couch-right', 'sit-guitar', { speed: 1 });
     dogTo(b, b.e(24, 1.6), 'dog-feet', 'sit', [-0.75, -0.05], 'rods'); b.look('cal', b.e(24), 'auto');
     b.go('ray', b.l(30, -8), 'side-door', 'stand', { v: ['side-door-exit'], speed: 1.35 }).pose('ray', b.l(30, -0.6), 'trophy').do('ray', b.l(30, -0.3), 'trophy', 3.2).go('ray', b.l(32, 1), 'garage-middle', 'hold1', { v: [['side-door', -0.35, -0.8]], walk: 'hold1', f: 70 });
@@ -128,7 +128,7 @@ export const ACT1 = {
     b.turn('walt', b.l(26, 1.3), 0).turn('walt', b.l(27, -0.6), 'witness-stand').look('young', b.l(31, -0.4), 'cal').look('cal', b.l(31), 'gallery-front').look('young', b.l(32), 'auto').look('cal', b.l(44), 'young');
     b.go('walt', b.l(42, -1), ['examining-right', -0.6, 0.2], 'stand', { f: 145 }).go('walt', b.l(46), ['examining-right', -1.2, -0.1], 'stand', { f: 155 }).turn('walt', b.l(60), 0).turn('walt', b.l(63, -0.8), 'witness-stand');
     b.go('okafor', b.l(61, -0.8), 'prosecution-stand', 'counsel').look('okafor', b.l(61), 'judge').go('okafor', b.e(62, 0.5), 'prosecution-chair', 'sit-table').look('okafor', b.l(64), 'auto').still(b.e(63), b.l(64));
-    b.turn('walt', b.e(66, 0.1), 0).turn('walt', b.l(67, -0.6), 'judge').go('walt', b.e(67, 0.1), 'defence-chair-haskell', 'sit-table', { v: [['defence-stand-haskell', -0.5, -0.1]] });
+    b.turn('walt', b.e(66, 0.1), 0).turn('walt', b.l(67, 0.1), 'judge').go('walt', b.e(67, 0.1), 'defence-chair-haskell', 'sit-table', { v: [['defence-stand-haskell', -0.5, -0.1]] });
     // down from the stand and back to the bench: she does not hurry
     b.go('young', b.e(68, 0.1), 'witness-stand-standing', 'stand').go('young', b.end('young') + 0.05, 'gallery-annie', 'sit-flat', { v: ['witness-steps', ['examining-right', -0.6, 0.75], ['gallery-front', -1.3, 0.4], 'gallery-front'], speed: 1.15 }).look('young', b.e(68), 'none').do('lupe', b.end('young') + 0.3, 'take-hand', 1.5).pose('lupe', b.end('young') + 1.6, 'hold-hand').look('lupe', b.e(69), 'young').look('lupe', b.l(71), 'auto').look('cal', b.e(69), 'young').do('cal', b.end('young') + 1.4, 'sit~t', 1.2).look('young', b.l(71), 'auto');
     b.go('okafor', b.l(69, -1), 'prosecution-stand', 'counsel').go('dee', b.l(69, 1.6), 'witness-stand-standing', 'stand', { v: [['witness-steps', -2, -0.65], 'witness-steps'], speed: 1.35 }).do('dee', b.end('dee'), 'oath', 2.2).go('dee', b.end('dee') + 2.2, 'witness-stand', 'rail').go('okafor', b.l(70, -1.6), 'examining', 'stand');
@@ -141,7 +141,7 @@ export const ACT1 = {
     b.go('brett', b.e(85, 1.4), 'bailiff-right', 'stand', { v: ['defence-stand-brett', ['gallery-front', -0.7, 1.35]], off: 1, speed: 1.3 }).go('judge', b.e(85, 2.2), 'judge-off', 'stand', { v: ['judge-steps'], off: 1 }).go('walt', b.e(85, 4.2), ['bailiff-right', 0, 0], 'stand', { v: [['defence-stand-haskell', -0.4, 0.95], ['gallery-front', -0.9, 1.4]], off: 1, speed: 1.3 });
     b.go('dee', b.e(85, 1.6), 'witness-stand-standing', 'stand').go('dee', b.end('dee') + 0.05, ['gallery-beside', -0.35, 0.15], 'stand', { v: ['witness-steps', ['to-the-jury', 0, 0.15], ['defence-stand-brett', 0, -0.72]], speed: 1.65, f: -120 }).do('dee', b.end('dee') - 0.1, 'hand-shoulder', 1.3).go('dee', b.end('dee') + 1.1, 'exit-right', 'stand', { v: [['gallery-beside', 0.6, -0.35]], off: 1, speed: 1.4 }).look('dee', b.l(85), 'none');
     b.look('young', b.e(85, 8), 'none').pose('lupe', b.l(86, -3.6), 'sit').go('lupe', b.l(86, -2.4), 'gallery-front', 'stand', { f: -110 }).look('lupe', b.l(86, -1), 'young').look('cal', b.l(86), 'young').look('young', b.l(86, 0.4), 'none');
-    b.go('cal', b.l(90, -0.4), ['gallery-front', -0.15, 0.75], 'stand', { f: -120 }).to(90, 'cal').go('lupe', b.l(90, 1.6), 'bailiff-right', 'stand', { v: [['gallery-front', 0.2, 1.6]], off: 1 }).go('cal', b.l(90, 2.6), 'bailiff-right', 'stand', { v: [['gallery-front', 0.2, 1.7]], off: 1 }).look('cal', b.l(90, 1.4), 'none').look('lupe', b.e(90), 'none');
+    b.go('cal', b.l(90, -0.4), ['gallery-front', -0.65, 0.35], 'stand', { f: -110 }).to(90, 'cal').go('lupe', b.l(90, 1.6), 'bailiff-right', 'stand', { v: [['gallery-front', 0.2, 1.6]], off: 1 }).go('cal', b.l(90, 3.8), 'bailiff-right', 'stand', { v: [['gallery-front', 0.2, 1.7]], off: 1 }).look('cal', b.l(90, 1.4), 'none').look('lupe', b.e(90), 'none');
     b.go('okafor', b.e(85, 6), 'prosecution-stand', 'pack-case').go('okafor', b.l(91, -8.6), ['gallery-beside', -0.5, 0.1], 'hold1', { v: [['to-the-jury', 0.6, 0.1], ['defence-stand-brett', 0, -0.7]], walk: 'hold1', f: -125, speed: 1.2 }).look('okafor', b.e(85), 'none').look('okafor', b.l(91, -0.4), 'young').look('young', b.l(92, -0.4), 'okafor').look('young', b.e(94, 0.6), 'none');
     b.do('okafor', b.e(94, 1), 'nod', 0.9).go('okafor', b.e(94, 1.9), 'exit-right', 'stand', { v: [['gallery-beside', 0.6, -0.35]], walk: 'hold1', off: 1, speed: 1.25 }).talk('okafor', 't');
     b.hold('verdict', 'gil', b.l(80, -5), b.e(85, 3)).hold('files', 'okafor', b.l(2), b.e(23, 1), 'L').hold('briefcase', 'okafor', b.l(91, -8.8), 376.9).hold('gavel', 'judge', b.e(85), b.e(85, 1.4)).rest('gavel', 'prop-gavel', 0, b.e(85));
@@ -165,7 +165,7 @@ export const ACT1 = {
     b.go('lupe', b.e(52, 2.4), ['annie-meets-kenny', -0.55, -0.2], 'stand', { f: -85 }).do('lupe', b.end('lupe'), 'hand-shoulder', 4.5).look('lupe', b.e(52, 2), 'young').look('cal', b.e(52, 3.4), 'none').look('gil', b.e(52, 3), 'none').look('young', b.e(52, 8.5), 'none');
     // the brick; CAL's hand through the hole; only his name
     b.go('gil', b.e(53, 0.8), ['window-left', 0.1, -0.55], 'stand', { f: 170 }).go('cal', b.l(54, -3.4), 'hole-in-the-glass', 'stand', { speed: 1.1 }).do('cal', b.l(54, -2.3), 'through-glass', 7.8).turn('young', b.l(54, -1.6), 'hole-in-the-glass').look('young', b.l(54, -2), 'cal').to(54, 'cal').look('lupe', b.l(54, -2), 'cal').look('cal', b.l(54, 0.7), 'young').look('cal', b.l(54, 1.8), 'gil').look('cal', b.l(54, 3.2), 'none').look('cal', b.l(55), 'auto').look('gil', b.l(54, -2), 'cal').to(55, 'cal').still(b.e(54), b.l(55));
-    b.go('cal', b.e(56, 0.1), 'shop-door-inside', 'stand', { v: [['window-left', -0.1, -0.05], 'shop-door'], off: 1, speed: 1.25 }).go('lupe', b.e(56, 0.4), 'shop-door-inside', 'stand', { v: [['window-watch-cal', 0, -0.75], ['window-left', -0.7, -0.5], 'shop-door'], off: 1, speed: 1.35 });
+    b.go('cal', b.e(56, 0.1), 'shop-door-inside', 'stand', { v: [['window-left', -0.1, -0.05], 'shop-door'], off: 1, speed: 1.25 }).go('lupe', b.e(56, 0.4), 'shop-door-inside', 'stand', { v: [['window-watch-cal', 0, -0.85], ['window-left', -0.2, -1.1], ['window-left', -1.0, -0.4], 'shop-door'], off: 1, speed: 1.45 });
     b.go('young', b.e(56, 1.8), ['window-watch-cal', 0.55, 0], 'stand', { f: 172 }).look('young', b.e(56, 1.8), 'none').look('gil', b.e(56, 1.5), 'none').to(57, 'young').look('gil', b.l(59), 'young').look('young', b.l(59), 'auto').look('young', b.e(62), 'none').look('gil', b.e(61, 1), 'none').still(b.e(62), 304);
     b.hold('hammer', 'gil', 0, 304.5).hold('nail-can', 'gil', 0, b.l(7), 'L').hold('nail-can', 'young', b.e(7), b.l(26)).hold('plywood', 'cal', 36.4, b.l(8, -0.4), 'both').hold('grocery-bag', 'lupe', 80, b.e(18)).hold('nail', 'lupe', b.l(20, 1.7), b.l(24, 2)).hold('stereo-box', 'kenny', 100, b.l(26, 2.2), 'shoulder').rest('stereo-box', 'prop-stereo-box', b.l(26, 2.2), b.e(52, 1.6)).hold('stereo-box', 'kenny', b.e(52, 1.6), 240, 'shoulder').hold('shoe-cart', 'brett', 108, 121, 'push').hold('car-stereo', 'okafor', 108, 121).hold('small-tv', 'cal', b.l(54, -0.6), b.l(54, 4), 'both').rest('small-tv', 'prop-small-tv', b.l(54, 4)).rest('small-tv', 'prop-small-tv', 0, b.l(54, -0.6));
   },

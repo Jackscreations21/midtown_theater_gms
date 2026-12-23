@@ -194,6 +194,10 @@ once('take-hand', 'a hand closes on the hand beside it', 3, [[0, seatP(.46)], [1
 pose('hold-hand', 'her hand held in the next one\'s, on the bench between them', seatP(.46, { hl: [.36, .66, .26] }), { seat: .46, talkHand: null });
 loop('sit-laugh', 'laughing, sitting', 2, [0, 1, 2, 3, 4].map(i => [i / 2, seatP(.46, { sp: [.04 + .05 * (i % 2), 0, 0], hd: [-.14 + .05 * (i % 2), 0, 0] })]), { seat: .46 });
 loop('arm-scratch', 'sitting, scratching the inside of an arm through the coat', 2, [[0, 0], [1, .05], [2, 0]].map(([c, d]) => [c, seatP(.46, { sp: [.26, 0, 0], hd: [.12, 0, 0], hl: [.1, .72, .3], hr: [.1 - d, .75 + d, .32] })]), { seat: .46 });
+once('take-hand-r', 'a hand laid on the wrist beside her', 6, [[0, seatP(.46)], [1.4, seatP(.46, { sp: [.08, -.1, 0], hr: [-.42, .68, .26] })], [4.6, seatP(.46, { sp: [.08, -.1, 0], hr: [-.42, .68, .26] })], [6, seatP(.46)]], { seat: .46 });
+pose('sit-lookup', 'sitting, the face lifted: she sees them', seatP(.46, { sp: [-.1, 0, 0], hd: [-.5, 0, 0] }), { seat: .46, talkHand: null });
+pose('lookup', 'standing, the face lifted', { ...ST, sp: [-.06, 0, 0], hd: [-.5, 0, 0] }, { talkHand: null });
+pose('guitar-rest', 'the guitar on its strap, a hand on the neck, not playing', { ...ST, sp: [.05, .08, 0], hl: [.38, 1.06, .24], hr: [-.05, .94, .22], pl: [.5, -1, -.3] }, { talkHand: null });
 once('nod-sit', 'a nod, sitting', 2, [[0, seatP(.46)], [.7, seatP(.46, { hd: [.2, 0, 0] })], [2, seatP(.46)]], { seat: .46 });
 once('shrug-sit', 'a shrug, sitting', 3, [[0, seatP(.46)], [1, seatP(.46, { hl: [.3, .85, .24], hr: [-.3, .85, .24], hd: [.02, 0, .1] })], [3, seatP(.46)]], { seat: .46 });
 loop('stool-laugh', 'laughing, on the stool', 2, [0, 1, 2, 3, 4].map(i => [i / 2, seatP(.74, { sp: [.04 + .05 * (i % 2), 0, 0], hd: [-.14 + .05 * (i % 2), 0, 0] })]), { seat: .74 });

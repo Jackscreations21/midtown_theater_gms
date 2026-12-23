@@ -1,7 +1,7 @@
 // WRONG WAY: the blocking's little language → the scenes of assets/wrong-way-choreo.json. A scene is written as calls on `b`, timed
 // by the spoken index (b.l(7) is line 7's start, b.e(7) its end) or, in Act Two, by the script's seconds; places are marks by name.
 import fs from 'fs';
-import { place, WHO, compilePath, pathAt } from '../../assets/wrong-way/company.js';
+import { BAND_MOVES, place, WHO, compilePath, pathAt } from '../../assets/wrong-way/company.js';
 import { MOVES } from './moves.mjs';
 const ROOT = new URL('../../', import.meta.url), J = f => JSON.parse(fs.readFileSync(new URL(f, ROOT)));
 export const SHOW = J('assets/wrong-way-show.json'), INDEX = J('assets/wrong-way-spoken-index.json').clips;
@@ -31,7 +31,7 @@ export function scene(marks, id, fn, seconds = LEN[id]) {
     },
     turn(w, t, d, pose) { get(w).path.push([r2(t), r2(t + 0.8), null, { f: typeof d === 'number' ? deg(d) : toward(w, d, t) }]); if (pose) b.pose(w, t, pose); return b; },
     exit(w, t, via, off, o = {}) { if (via) b.go(w, t, via, 'stand', o); const p = last(w); b.go(w, via ? p[1] : t, off, 'stand', { ...o, v: undefined, off: 1 }); return b; },
-    enter(w, by, mark, pose, o = {}) { const p = last(w), c = compilePath(marks, id, [p, [0, 0, mark, face(o)].map((x, i) => i === 3 && o.v ? { ...x, v: o.v } : x)]), len = c.P[1].len; return b.go(w, Math.max(p[1], by - len / (o.speed || WALK) - 0.5), mark, pose, { ...o, by }); },
+    enter(w, by, mark, pose, o = {}) { const p = last(w), c = compilePath(marks, id, [p, [0, 0, mark, face(o)].map((x, i) => i === 3 && o.v ? { ...x, v: o.v } : x)]); if (c.miss.length) throw new Error(`${id} ${w}: no mark ${c.miss.join(', ')}`); const len = c.P[1].len; return b.go(w, Math.max(p[1], by - len / (o.speed || WALK) - 0.5), mark, pose, { ...o, by }); },
     pose(w, t, p) { get(w).pose.push([r2(t), p]); return b; },
     do(w, t, m, d) { const mv = MOVES['ww-' + m]; if (!mv) throw new Error('no move ' + m); get(w).acts.push([r2(t), r2(t + (d ?? mv.counts / 2)), m, d && !mv.loop ? +(mv.counts / 2 / d).toFixed(3) : 1]); return b; },
     look(w, t, at) { get(w).look.push([r2(t), at]); return b; },
@@ -64,11 +64,11 @@ export function scene(marks, id, fn, seconds = LEN[id]) {
       const sp = mine.find(l => t >= l[0] && t < l[1]); let m = act ? act[2] : ps, sd = act ? act[3] : 1; if (!act && sp && MOVES[`ww-${ps}~${talk[w]}`]) m = `${ps}~${talk[w]}`;
       let lk = auto(t); if (lk === 'auto') { if (!isStill(t)) { const cur = out.lines.filter(l => l[2] !== 'tv' && t >= l[0] + (l[2] === w ? 0 : 0.34)).pop(); memo = cur ? (cur[2] === w ? cur[3] : cur[2]) : null; } lk = memo; } else memo = lk;
       if (lk === w || lk === 'none') lk = null;
-      const band = m.startsWith('band:'), e = [t, band ? m.slice(5) : 'ww-' + m, lk, band ? 1 : sd]; const q = tr[tr.length - 1];
+      const band = m.startsWith('band:') ? m.split(':') : null, e = [t, band ? band[1] : 'ww-' + m, lk, band ? +(band[2] || 1) : sd]; const q = tr[tr.length - 1];
       if (q && q[1] === e[1] && q[2] === e[2] && q[3] === e[3] && !(act && act[0] === t)) continue;
       if (q && t - q[0] < 0.12) tr.pop(); tr.push(e);
     }
-    for (const e of tr) if (!e[1].includes('hold') && !MOVES[e[1]] && !/^(guitar|sing|bass|drums)/.test(e[1])) throw new Error(`${id} ${w}: no move ${e[1]}`);
+    for (const e of tr) if (!MOVES[e[1]] && !BAND_MOVES.includes(e[1])) throw new Error(`${id} ${w}: no move ${e[1]}`);
     out.cast[w] = { path: a.path.map(p => p[3] && Object.keys(p[3]).length ? p : p.slice(0, 3)), track: tr.map(e => e[3] !== 1 ? e : e[2] ? e.slice(0, 3) : e.slice(0, 2)) };
   }
   if (dog.path.length) { dog.track.sort((p, q) => p[0] - q[0]); out.dog = dog; }

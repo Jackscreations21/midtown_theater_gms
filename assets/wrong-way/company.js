@@ -90,18 +90,18 @@ export const COSTUMES = {
   // who wears what from when: an item id, and seconds into it where a change is inside one (the choreography has her out of sight then)
   plot: {
     young: [[S(1), 'annie-82'], [S(3), 'annie-smock'], [S(4), 'annie-bar'], [S(5), 'annie-court'], [S(6), 'annie-polo'], [S(7), 'annie-waitress'], [S(8), 'annie-summer'], [S(9), 'annie-pier'],
-      ['ww-01', 'annie-82'], ['ww-02', 'annie-smock'], ['ww-03', 'annie-bar'], ['ww-03', 'annie-court', 100], ['ww-04', 'annie-polo'], ['ww-05', 'annie-waitress'], ['ww-06', 'annie-summer'], ['ww-07', 'annie-pier'], ['curtain-call', 'annie-pier']],
-    older: [['ww-spoken-act2-scene1', 'older-fleece'], ['ww-spoken-act2-scene1', 'older-cardigan', 8.6], ['ww-spoken-act2-reset4', 'older-tunic', 13.5]],
+      ['ww-01', 'annie-82'], ['ww-02', 'annie-smock'], ['ww-03', 'annie-bar'], ['ww-03', 'annie-court', 99], ['ww-04', 'annie-polo'], ['ww-05', 'annie-waitress'], ['ww-06', 'annie-summer'], ['ww-07', 'annie-pier'], ['curtain-call', 'annie-pier']],
+    older: [['ww-spoken-act2-scene1', 'older-fleece'], ['ww-spoken-act2-scene1', 'older-cardigan', 11.6], ['ww-spoken-act2-reset4', 'older-tunic', 15.6]],
     cal: [[S(3), 'cal-90'], [S(5), 'cal-court'], [S(6), 'cal-92'], [S(7), 'cal-93'], [S(9), 'cal-96'], ['ww-02', 'cal-90'], ['ww-03', 'cal-court'], ['ww-04', 'cal-92'], ['ww-05', 'cal-93'], ['ww-07', 'cal-96']],
     ray: [[S(3), 'ray-90'], [S(8), 'ray-94'], ['ww-02', 'ray-90'], ['ww-06', 'ray-94']],
     walt: [[S(1), 'walt'], [S(5), 'haskell'], ['ww-01', 'walt'], ['ww-03', 'haskell']],
     kenny: [[S(1), 'kenny-82'], [S(6), 'kenny-92']],
     lyle: [[S(1), 'lyle'], [S(3), 'puppeteer'], [S(9), 'fisherman'], ['ww-01', 'lyle'], ['ww-02', 'puppeteer'], ['ww-07', 'fisherman']],
     gil: [[S(2), 'gil'], [S(5), 'foreperson'], [S(6), 'park'], ['ww-01', 'gil'], ['ww-03', 'foreperson'], ['ww-04', 'park']],
-    brett: [[S(4), 'brett'], [S(5), 'brett-suit'], [S(6), 'looter-1'], ['ww-03', 'brett'], ['ww-03', 'brett-suit', 100], ['ww-04', 'looter-1'], ['curtain-call', 'brett-suit']],
+    brett: [[S(4), 'brett'], [S(5), 'brett-suit'], [S(6), 'looter-1'], ['ww-03', 'brett'], ['ww-03', 'brett-suit', 97], ['ww-04', 'looter-1'], ['curtain-call', 'brett-suit']],
     okafor: [[S(5), 'okafor'], [S(6), 'looter-2'], ['ww-03', 'okafor'], ['ww-04', 'looter-2'], ['curtain-call', 'okafor']],
     judge: [[S(5), 'judge']],
-    lupe: [[S(4), 'lupe-party'], [S(4), 'lupe-party-bare', 198], [S(5), 'lupe-court'], [S(6), 'lupe-work'], [S(8), 'lupe-sundress'], ['ww-03', 'lupe-party'], ['ww-03', 'lupe-court', 100], ['ww-04', 'lupe-work'], ['ww-06', 'lupe-sundress']],
+    lupe: [[S(4), 'lupe-party'], [S(4), 'lupe-party-bare', 198], [S(5), 'lupe-court'], [S(6), 'lupe-work'], [S(8), 'lupe-sundress'], ['ww-03', 'lupe-party'], ['ww-03', 'lupe-party-bare', 38.6], ['ww-03', 'lupe-court', 60], ['ww-04', 'lupe-work'], ['ww-06', 'lupe-sundress']],
     dee: [[S(4), 'dee-bar'], [S(5), 'dee-court'], ['ww-03', 'dee-bar'], ['ww-03', 'dee-court', 100]],
     'band-guitar': [['ww-01', 'band-1']], 'band-bass': [['ww-01', 'band-2']], 'band-drums': [['ww-01', 'band-3']],
   },
@@ -109,9 +109,9 @@ export const COSTUMES = {
 };
 // the plot as the page's own costume file has it ({ from, at?, costume })
 export function costumesJSON() { return Object.assign({}, COSTUMES, { plot: Object.fromEntries(Object.entries(COSTUMES.plot).map(([k, L]) => [k, L.map(([from, costume, at]) => Object.assign({ from, costume }, at ? { at } : {}))])) }); }
-export function costumeAt(who, order, id, t) {
-  const L = COSTUMES.plot[who] || [], I = order.indexOf(id); let c = L.length ? L[0][1] : null;
-  for (const [from, cos, at] of L) { const k = order.indexOf(from); if (k < I || (k === I && t >= (at || 0))) c = cos; }
+export function costumeAt(C, who, id, t) {
+  const L = C.plot[who] || [], I = C.order.indexOf(id); let c = L.length ? L[0][2] : null;
+  for (const [k, at, cos] of L) if (k < I || (k === I && t >= at)) c = cos;
   return c;
 }
 
@@ -121,11 +121,13 @@ const ang = a => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.
 export const scenesOf = m => (m && m.scenes) || m || {};
 // a place: 'mark', or ['mark', dx, dz] (metres in the marks' frame from it) → { x, y, z, ry, floor, seat, kind, name }; null: no such mark
 export function place(marks, scene, ref) {
-  const [name, dx = 0, dz = 0] = Array.isArray(ref) ? ref : [ref], M = scenesOf(marks.act1)[scene] || scenesOf(marks.act2)[scene]; let m = M && M[name];
+  let [name, dx = 0, dz = 0] = Array.isArray(ref) ? ref : [ref]; if (name.includes('/')) [scene, name] = name.split('/');   // ('ww-02/box-couch-arm': another item's mark)
+  const M = scenesOf(marks.act1)[scene] || scenesOf(marks.act2)[scene]; let m = M && M[name];
+  if (!m && /^(box-(left|right|back)-|box-guitar$|room-|wall-)/.test(name)) for (const Q of Object.values(scenesOf(marks.act2))) if (Q && Q[name]) { m = Q[name]; break; }   // (the box's gaps stand where they stand in every item)
   if (!m && marks.wanted && marks.wanted[scene]) m = marks.wanted[scene][name];
   if (!m) return null;
-  const sit = m.kind === 'sit' || m.kind === 'lie', floor = m.floor ?? (sit || m.kind === 'prop' ? (m.y > 2.5 ? 2.8 : 0) : m.y);
-  return { x: m.x + dx, z: m.z + dz, y: sit ? floor : m.kind === 'prop' ? m.y : m.y, ry: m.ry || 0, floor, seat: sit ? m.y - floor : null, kind: m.kind, name, on: m.on };
+  const sit = (m.kind === 'sit' || m.kind === 'lie') && Math.hypot(dx, dz) < 0.28, low = m.kind === 'sit' || m.kind === 'lie', floor = m.floor ?? (low || m.kind === 'prop' ? (m.y > 2.5 ? 2.8 : 0) : m.y);
+  return { x: m.x + dx, z: m.z + dz, y: low ? floor : m.y, ry: m.ry || 0, floor, seat: sit ? m.y - floor : null, kind: m.kind, name, on: m.on };
 }
 
 // ---------------------------------------------------------------- THE PATHS (pure)
@@ -212,7 +214,20 @@ export function compile(data, marks) {
     for (const [w, a] of Object.entries(s.cast)) { const p = compilePath(marks, id, a.path); for (const m of p.miss) C.miss.push(`${id} ${w}: ${m}`); o.who[w] = { path: p, track: a.track }; }
     if (s.dog) { const p = compilePath(marks, id, s.dog.path); for (const m of p.miss) C.miss.push(`${id} dog: ${m}`); o.dog = { path: p, track: s.dog.track }; }
   }
+  C.plot = {}; for (const w of Object.keys(COSTUMES.plot)) C.plot[w] = plotOf(C, w);
   return C;
+}
+// her costumes with the moment each goes on: [item's place in the order, seconds into it (past its end: in the change after it), costume].
+// She changes out of sight: a look that starts with an item she is already standing in at its first second went on while she was
+// last off, in the item before.
+function plotOf(C, w) {
+  const O = C.order, on = (j, t) => { const S = C.scenes[O[j]], a = S && S.who[w], p = a && pathAt(a.path, t); return !!(p && p.on); }, L = [];
+  for (const [id, k, at] of COSTUMES.plot[w]) {
+    let j = O.indexOf(id), t = at || 0;
+    if (!at && j > 0 && on(j, 0.01)) { const s = C.data.scenes[O[j - 1]].seconds; if (C.data.changes[O[j - 1]]) { j--; t = s + C.data.changes[O[j]] / 2; } else { let b = s; while (b > 0 && on(j - 1, b)) b -= 0.1; let a = b; while (a > 0 && !on(j - 1, a)) a -= 0.1; if (b > 0) { j--; t = (a + b) / 2; } } }
+    L.push([j, t, k]);
+  }
+  return L;
 }
 export function beatAt(g, t) { if (!g) return t * 2; let s = { at: g.firstBeat, bpm: g.bpm }, b = 0; for (const c of g.changes || []) { if (c.at > t) break; b += Math.round((c.at - s.at) * s.bpm / 60); s = c; } return b + (t - s.at) * s.bpm / 60; }
 export function stateAt(C, id, who, t) {
@@ -243,4 +258,66 @@ export function pose(parts, V, rest) {
   }
   for (const [i, s] of [[8, 'L'], [13, 'R']]) { const sx = s === 'L' ? 1 : -1; parts['upperarm_' + s].rotation.set(-V[i], sx * V[i + 3], sx * V[i + 1]); parts['forearm_' + s].rotation.set(-V[i + 2], 0, 0); parts['hand_' + s].rotation.set(-V[i + 4], 0, 0); }
   parts.spine.rotation.set(V[18], V[19], V[20]); parts.head.rotation.set(V[21], V[22], V[23]); parts.pelvis.rotation.set(V[24], V[25], V[26]); parts.pelvis.position.set(rest.x + V[27], rest.y - V[DROP] + V[31], rest.z + V[29]);
+}
+
+// ---------------------------------------------------------------- THE CHECK (pure: the same in the page and in tools/wrong-way-choreo-check.mjs)
+// what the script itself puts closer than two people stand: hands on a shoulder, an arm round her, a kiss on the head, the couch, the last picture
+const CLOSE = { 'ww-spoken-act1-scene3': [['cal', 'young'], ['lyle', '*']], 'ww-spoken-act1-scene4': [['brett', 'young'], ['lupe', 'young']], 'ww-spoken-act1-scene5': [['walt', 'brett']], 'ww-spoken-act1-scene6': [['lupe', 'young'], ['brett', 'okafor']], 'ww-spoken-act1-scene7': [['lyle', '*']], 'ww-spoken-act1-scene8': [['ray', 'young']],
+  'ww-02': [['cal', 'young'], ['lyle', '*']], 'ww-03': [['brett', 'young']], 'ww-05': [['lyle', '*']], 'ww-06': [['ray', 'young']] };
+export const NEAR = 0.42, FAST = 2.0, RUN = 3.6, QUICK = 12;
+export function check(C, { index, show } = {}) {
+  const rows = [], row = (name, list, what, note) => rows.push({ name, pass: !list.length, note: !!note && list.length > 0, what, list });
+  const D = C.data, ids = Object.keys(D.scenes), len = id => D.scenes[id].seconds;
+  row('format', D.format === FORMAT ? [] : [D.format], `${D.format}: ${ids.length} items, ${Object.keys(D.moves).length} moves`);
+  if (show) { const items = show.acts.flatMap(a => a.items); row('items', items.filter(i => !D.scenes[i.id] || Math.abs(len(i.id) - i.seconds) > 0.05).map(i => i.id), `every item of the show file is blocked, to its own length (${items.length})`); }
+  row('marks', [...new Set(C.miss)], `every place named is a mark of the set (${ids.reduce((n, id) => n + Object.values(D.scenes[id].cast).reduce((m, a) => m + a.path.length, 0), 0)} places)`);
+  const bad = [], seats = [], fast = [], order = [], gone = [], silent = [], close = [], lie = [];
+  for (const id of ids) {
+    const S = C.scenes[id], s = S.s, W = Object.keys(S.who), step = 0.25, last = {};
+    for (const w of W) {
+      if (!BY_ID[w]) bad.push(`${id}: nobody called ${w}`);
+      const a = S.who[w]; a.track.forEach((e, i) => { if (!C.L[e[1]] && !BANDS[e[1]]) bad.push(`${id} ${w} ${e[0]}: no move ${e[1]}`); if (i && e[0] <= a.track[i - 1][0]) order.push(`${id} ${w}: track out of order at ${e[0]}`); if (e[2] && typeof e[2] === 'string' && !S.who[e[2]] && !place(C.marks, id, e[2])) bad.push(`${id} ${w} ${e[0]}: looks at ${e[2]}?`); });
+      a.path.P.forEach((p, i) => { if (i && p.leave < a.path.P[i - 1].arrive - 0.02) order.push(`${id} ${w}: leaves at ${p.leave}, arrives ${a.path.P[i - 1].arrive}`); if (i && p.arrive > len(id) + 0.5) order.push(`${id} ${w}: arrives at ${p.arrive}, after the end`); if (i && p.len > 0.3 && !(p.off && a.path.P[i - 1].off)) { const v = p.len / (p.arrive - p.leave - EASE), run = /^ww-spoken-act1-scene6$|^ww-04$/.test(id); if (v > (run ? RUN : FAST)) fast.push(`${id} ${w} ${p.leave}: ${v.toFixed(2)} m/s to ${p.name}`); } });
+    }
+    for (let t = 0; t <= len(id); t += step) {
+      const at = {}; for (const w of W) { const p = pathAt(S.who[w].path, t); if (p && p.on) at[w] = p; }
+      for (const w of W) if (!at[w]) delete last[w];
+      for (const w in at) {
+        const q = at[w], mv = stateAt(C, id, w, t).move, m = C.L[mv]; if (last[w] && Math.hypot(q.x - last[w].x, q.z - last[w].z) > (RUN + 0.6) * step) order.push(`${id} ${w}: in two places at ${t}`); last[w] = q;
+        if (m && q.stop && (m.seat !== undefined) !== (q.seat !== null)) { const k = `${id} ${w}: ${mv} at ${C.scenes[id].who[w].path.P[q.i].name}`; const o = seats.find(x => x.k === k); if (o) o.n++; else seats.push({ k, n: 1, t }); }
+      }
+      const V = Object.keys(at); for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) {
+        const a = at[V[i]], b = at[V[j]]; if (Math.abs(a.y - b.y) > 1.5) continue; const d = Math.hypot(a.x - b.x, a.z - b.z); if (d >= NEAR) continue;
+        if ((CLOSE[id] || []).some(([p, q]) => (p === V[i] || p === V[j]) && (q === '*' || q === V[i] || q === V[j]))) continue;
+        const k = `${id} ${V[i]} and ${V[j]}`, o = close.find(x => x.k === k && t - x.t1 < 1); if (o) { o.t1 = t; o.d = Math.min(o.d, d); } else close.push({ k, t0: t, t1: t, d });
+      }
+    }
+    const clip = index && index[id.replace('ww-spoken-', '')]; if (clip) {
+      if (clip.index.length !== s.lines.length) silent.push(`${id}: ${s.lines.length} cues for ${clip.index.length} lines`);
+      clip.index.forEach((l, i) => { const q = s.lines[i]; if (!q || Math.abs(q[0] - l.t) > 0.02) silent.push(`${id} line ${i}: no cue`); const w = WHO[l.who]; if (!w || (id.includes('act2') && l.who === 'LUPE')) return; const p = S.who[w] && pathAt(S.who[w].path, l.t); const off = id.endsWith('act1-scene1') && w === 'lyle' && i < 30; if (!off && !(p && p.on)) gone.push(`${id} line ${i} (${l.t} s): ${l.who} is not on`); });
+    }
+  }
+  row('names', bad, 'every body, move and look exists'); row('order', order, 'every track and path runs forward; nobody is in two places'); row('seats', seats.filter(x => x.n > 7).map(x => `${x.k} from ${x.t} s, ${x.n / 4} s`), 'a sitting pose is on a seat, a standing one is not (but the second she takes to rise)');
+  row('pace', fast, `nobody walks faster than ${FAST} m/s (Scene 6 and its song: a run, ${RUN})`); row('room', close.map(x => `${x.k}: ${x.d.toFixed(2)} m, ${x.t0}–${x.t1} s`), `no two bodies within ${NEAR} m, but where the script says so`);
+  row('lines', silent, `every spoken line has its cue (${index ? Object.values(index).reduce((n, c) => n + c.index.length, 0) : '?'})`); row('there', gone, 'everyone is on before they speak (off-stage lines excepted: Lyle on the porch; the answering machine)');
+  // hands: a prop is in one pair of hands at a time, and its carrier is there
+  const hands = []; for (const id of ids) { const by = {}; for (const h of D.scenes[id].holds) { (by[h[0]] = by[h[0]] || []).push(h); if (h[3] <= h[2]) hands.push(`${id} ${h[0]}: ${h[1]} ${h[2]}–${h[3]}`); if (!D.scenes[id].cast[h[1]]) hands.push(`${id} ${h[0]}: ${h[1]} is not in it`); }
+    for (const [p, L] of Object.entries(by)) { L.sort((a, b) => a[2] - b[2]); L.forEach((h, i) => { const n = L[i + 1]; if (n && n[2] < h[3] - 0.01) hands.push(`${id} ${p}: ${h[1]} and ${n[1]} both from ${n[2]}`); if (n && n[1] !== h[1] && n[2] - h[3] < 1) { const a = pathAt(C.scenes[id].who[h[1]].path, n[2]), b = pathAt(C.scenes[id].who[n[1]].path, n[2]), d = Math.hypot(a.x - b.x, a.z - b.z); if (d > 1.35 && p !== 'taco-bag') hands.push(`${id} ${p}: ${h[1]} → ${n[1]} at ${n[2]}, ${d.toFixed(2)} m apart`); } }); }
+    for (const [p, m, a, b] of D.scenes[id].rests) { if (!place(C.marks, id, m)) hands.push(`${id} ${p}: no mark ${m}`); if ((by[p] || []).some(h => h[2] < b - 0.05 && h[3] > a + 0.05)) hands.push(`${id} ${p}: put down and in a hand at once (${a}–${b})`); } }
+  row('hands', hands, 'every hand-off has a giver and a taker within reach; nothing is in two hands, or down and held');
+  // costumes: known, and changed out of sight (her own fleece, cardigan and LUPE's coat excepted); the time each change has
+  const cos = [], quick = [], inView = [], ORD = D.order;
+  for (const c of CAST) {
+    const L = COSTUMES.plot[c.id] || []; if (!L.length) cos.push(`${c.id}: no costume`); for (const [f, k] of L) { if (!COSTUMES.costumes[k]) cos.push(`${c.id}: no costume ${k}`); if (!D.scenes[f]) cos.push(`${c.id}: from ${f}?`); }
+    for (let i = 1; i < L.length; i++) { const [I, at, k] = C.plot[c.id][i], id = ORD[I], chg = at > len(id); if (at && !chg) { const p = C.scenes[id].who[c.id] && pathAt(C.scenes[id].who[c.id].path, at); if (p && p.on && c.id !== 'older' && !(c.id === 'lupe' && k === 'lupe-party-bare')) inView.push(`${c.id} into ${k}: ${id} ${at} s`); }
+      if (c.id === 'older' || k === 'lupe-party-bare') continue;
+      // the seconds out of sight round the change: back to where she was last seen, on to where she is next seen
+      let t = 0; const seen = (j, s) => { const x = C.scenes[ORD[j]].who[c.id]; const p = x && pathAt(x.path, s); return !!(p && p.on); }, gap = j => D.changes[ORD[j]] || (ORD[j] === 'ww-spoken-act1-scene9' ? 900 : 0);
+      const back = (j, s) => { for (; s >= 0; s -= 0.25) { if (seen(j, s)) return; t += 0.25; } if (j > 0 && t < 120) { t += gap(j - 1); back(j - 1, len(ORD[j - 1])); } }, on = (j, s) => { for (; s <= len(ORD[j]); s += 0.25) { if (seen(j, s)) return; t += 0.25; } if (j + 1 < ORD.length && t < 240) { t += gap(j); on(j + 1, 0); } };
+      if (chg) { t += gap(I); back(I, len(id)); on(I + 1, 0); t -= 14; } else { back(I, at); t = Math.max(0, t - 0.25); on(I, at); }           // (walking off, and on, in the change)
+      if (t < 45) quick.push([t, `${c.id} into ${k} (${id}${chg ? ', the change after it' : ' ' + at.toFixed(0) + ' s'}): ${t.toFixed(0)} s`]); }
+  }
+  row('costumes', cos, `${Object.keys(COSTUMES.costumes).length} costumes, all known`); row('changes', inView, 'every change is made out of sight (but Older Annie\'s fleece and cardigan, and Lupe\'s coat)');
+  quick.sort((a, b) => a[0] - b[0]); row('quick changes', quick.filter(q => q[0] < QUICK).map(q => q[1]), `under ${QUICK} s: only with one costume worn under the other, and two dressers`, true); row('quick, possible', quick.filter(q => q[0] >= QUICK).map(q => q[1]), `${QUICK} to 45 s: a dresser standing by`, true);
+  return { pass: rows.every(r => r.pass || r.note), rows };
 }
