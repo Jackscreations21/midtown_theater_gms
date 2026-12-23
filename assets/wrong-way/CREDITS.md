@@ -47,3 +47,9 @@ repository (each credited where it lives):
 
 Every sign, screen picture, poster, label, the plaid and the painted sun are drawn in code for this show (`act2-prints.js`): no
 real brand, no lyric, no identifiable person. The band's equipment carries no name.
+
+## The concert (Act Two's loft)
+
+Nothing was downloaded. The rig, the amplifiers, the banners' pictures, the beams and the smoke are modelled or drawn in code for this
+show (`concert.js`, `concert-gear.js`); the amps' cloth and the painted block are the textures listed under Act Two. No name, logo or lyric on
+anything. `concert-beats.js` holds numbers only (beat times, loudness), measured from the owner's own recordings, which stay local.

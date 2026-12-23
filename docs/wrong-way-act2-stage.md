@@ -42,3 +42,26 @@ Its back is a pair of black tabs, its sides have gaps upstage of two black legs.
 z 8.9 while the last scene plays, go in through the parted tabs behind the shut slider, and are put away during the next scene.
 Two resets are in sight because the script wants them: Wrong Way 70 to 90 s and Pool Shark.
 Everything runs on one clock T (0 = the start of Act Two); the times are in the tables `K` and the `use(...)` lines.
+
+## The concert (`assets/wrong-way/concert.js`)
+
+The loft while the band plays: the owner, "make the bad stage look like a concert" (2026-12-23). `setScene(id, t)` drives it; nothing else
+has to. It is a pure function of the item and the second (no clock, no random numbers), so a seek gives the picture playing gives.
+
+| File | What |
+|---|---|
+| `concert-songs.js` | **the looks and the cues of every song**: colours, movement, levels, seconds. Change a look here |
+| `concert.js` | the rig playing: 22 moving lights (8 behind the band, 6 over them, 8 on the deck), 5 blinders of four, ten uplights and the sun's halo on the wall, 6 LED banners, 8 light tubes, the riser's edge, the smoke |
+| `concert-gear.js` | the truss on two towers, clamps, blinders' frames, two guitar stacks, two bass cabinets of eight, side fills, pedalboards, cables: filed into the loft's own meshes, so they fly in with it |
+| `concert-beats.js` | written by `tools/wrong-way/concert-levels.py`: the time of every eighth beat and a digit of loudness a beat, measured from the recordings |
+
+- **No real light.** Beams are one cone, instanced, aimed in the vertex shader; glare, pools on the deck and wall, smoke: additive. The wall's
+  uplights are drawn on the wall itself. The band's own bodies are lit by the page (show.js `LOOKS`), whose song colours the rig keeps to.
+- **Materials say `opacity = 0`** though they are bright: the page's light pass leaves out see-through things by that number (at 1
+  it would draw every beam as a solid cone and light it).
+- **Between songs** (and in Pool Shark, nearly): the rig is asleep, a breath of blue on the wall. Dark until the loft curtain lifts in Wrong
+  Way; the beams stop at the curtain's hem on its way up. The finale goes out with Annie's light.
+- **Blinders and strobes** are warm and rare. `check()` counts flashes of the whole loft at 60 frames a second: three in any second is the limit.
+- **The cues' seconds** are where the recordings step up or drop in loudness, moved to the nearest beat. Measured, not heard.
+- `act2.concert.look()`: `{ level, rig, wall, sun, hit, bloom, beat }` (colours linear) if the page should light the band from the rig.
+- The painted block is near black now so that it takes light; the sun has a glow of its own in each song's colour, and is on the kick drum.

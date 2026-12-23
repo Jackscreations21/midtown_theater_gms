@@ -12,6 +12,8 @@ import { makeKit } from './act2-kit.js';
 import { printAll, drawSun, drawBlock, drawPlaid } from './act2-prints.js';
 import * as FR from './act2-frame.js';
 import * as RM from './act2-rooms.js';
+import * as GEAR from './concert-gear.js';
+import { makeConcert } from './concert.js';
 
 const PI = Math.PI, INTERVAL = 900;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -95,14 +97,17 @@ export async function build(ctx) {
   }
 
   // THE FRAME
-  piece('loft', b => { FR.loft(b); FR.backline(b, kit); b.slab('block', 0x6d7c84, -8.0, 8.0, D.deck, D.wallTop, D.z1 - 0.05, D.z1 - 0.012, 0.004); b.slab('paint', 0x2a2d30, -8.0, 8.0, D.deck, D.deck + 0.14, D.z1 - 0.062, D.z1 - 0.045, 0.004); b.slab('wood', 0x2a2622, -8.05, 8.05, D.wallTop, D.wallTop + 0.05, D.z1 - 0.08, D.z1 + 0.06, 0.006); for (const [x, y] of [[-5.5, 5.9], [5.2, 5.9], [-1.2, 5.95]]) b.decal('drips', 4.6, 1.9, x, y, D.z1 - 0.0535, PI);
+  piece('loft', b => { FR.loft(b); FR.backline(b, kit); GEAR.stacks(b, kit); GEAR.rig(b, kit); b.slab('block', 0x14161a, -8.0, 8.0, D.deck, D.wallTop, D.z1 - 0.05, D.z1 - 0.012, 0.004); b.slab('paint', 0x2a2d30, -8.0, 8.0, D.deck, D.deck + 0.14, D.z1 - 0.062, D.z1 - 0.045, 0.004); b.slab('wood', 0x2a2622, -8.05, 8.05, D.wallTop, D.wallTop + 0.05, D.z1 - 0.08, D.z1 + 0.06, 0.006); for (const [x, y] of [[-5.5, 5.9], [5.2, 5.9], [-1.2, 5.95]]) b.decal('drips', 4.6, 1.9, x, y, D.z1 - 0.0535, PI);
       for (const x of [-7, -5.6, -4.2, -2.8, -1.4]) { b.cyl('steel', 0x202225, 0.085, 0.085, 0.13, x, D.under - 0.1, 3.0, 14); b.cyl('steel', 0x202225, 0.085, 0.085, 0.13, x, D.under - 0.1, 4.3, 14); } }, [0, 0, 0, 0], { fixed: 1, fly: 1 });
-  { owner = pieces.loft.g; const b = new kit.Build(); const pts = []; for (const x of [-7, -5.6, -4.2, -2.8, -1.4]) for (const z of [3.0, 4.3]) pts.push([x, D.under - 0.168, z]);
+  let sunMat = null; { owner = pieces.loft.g; const b = new kit.Build(); const pts = []; for (const x of [-7, -5.6, -4.2, -2.8, -1.4]) for (const z of [3.0, 4.3]) pts.push([x, D.under - 0.168, z]);
     L('box-overhead', b, new THREE.CylinderGeometry(0.07, 0.07, 0.008, 16), 0xfff2dc, 0, 0, 0, { many: pts.filter((p, i) => i % 2 === 0), gain: 1.6, base: 0x15161a }); L('box-warm', b, new THREE.CylinderGeometry(0.07, 0.07, 0.008, 16), 0xffa850, 0, 0, 0, { many: pts.filter((p, i) => i % 2), gain: 1.6, base: 0x18130d });
-    const lamp = (n, x, y, z, c) => L(n, b, kit.ball(0.013, 8, 6), c, x, y, z, { gain: 2.2, base: 0x2a1010, glow: 0.22 }); lamp('amp-light-guitar', 4.02, D.deck + 0.885, 4.14, 0xff3a20); lamp('amp-light-bass', -4.0, D.deck + 1.18, 4.15, 0x50c8ff); lamp('amp-light-spare', 5.36, D.deck + 0.42, 4.36, 0xffa030);
+    const lamp = (n, x, y, z, c) => L(n, b, kit.ball(0.013, 8, 6), c, x, y, z, { gain: 2.2, base: 0x2a1010, glow: 0.22 }); lamp('amp-light-guitar', ...GEAR.LAMPS.guitar, 0xff3a20); lamp('amp-light-bass', ...GEAR.LAMPS.bass, 0x50c8ff); lamp('amp-light-spare', ...GEAR.LAMPS.spare, 0xffa030);
     // the sun
-    const c = kit.cnv(1024, 1024); drawSun(c, kit.rnd); const S = PLAN.sun, sm = kit.keep(new THREE.MeshStandardMaterial({ map: kit.ctex(c), transparent: true, roughness: 0.85, normalMap: M.block.normalMap, normalScale: new THREE.Vector2(0.25, 0.25), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); sm.name = 'ww2: the sun';
-    const sun = new THREE.Mesh(kit.plane(S.r * 2 / 0.86 * 1.02, S.r * 2 / 0.86 * 1.02), sm); sun.position.set(S.x, S.y - 0.06, D.z1 - 0.055); sun.rotation.y = PI; sun.name = 'the painted sun'; sun.receiveShadow = true; sun.renderOrder = 2; pieces.loft.g.add(sun); }
+    const c = kit.cnv(1024, 1024); drawSun(c, kit.rnd); const S = PLAN.sun, sm = kit.keep(new THREE.MeshStandardMaterial({ map: kit.ctex(c), transparent: true, roughness: 0.85, normalMap: M.block.normalMap, normalScale: new THREE.Vector2(0.25, 0.25), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); sm.name = 'ww2: the sun'; sm.emissiveMap = sm.map; sunMat = sm;
+    // (and the same sun small on the kick drum's skin, in the same draw)
+    const wide = S.r * 2 / 0.86 * 1.02, big = kit.plane(wide, wide).clone(), KP = [-S.x, D.deck + 0.3 + 0.29 - (S.y - 0.06), D.z1 - 0.055 - 3.797], kick = new THREE.PlaneGeometry(0.5, 0.5), join = (a, c) => { const g = kit.keep(new THREE.BufferGeometry()); for (const k of ['position', 'normal', 'uv']) { const p = a.attributes[k], q = c.attributes[k], o = new Float32Array(p.array.length + q.array.length); o.set(p.array); o.set(q.array, p.array.length); g.setAttribute(k, new THREE.BufferAttribute(o, p.itemSize)); } g.setIndex([...a.index.array, ...Array.from(c.index.array, i => i + a.attributes.position.count)]); return g; }; kick.translate(...KP);
+    const sun = new THREE.Mesh(join(big, kick), sm); sun.position.set(S.x, S.y - 0.06, D.z1 - 0.055); sun.rotation.y = PI; sun.name = 'the painted sun'; sun.receiveShadow = true; sun.renderOrder = 2; pieces.loft.g.add(sun); }
+  const concert = makeConcert({ THREE, kit, parent: pieces.loft.g, sun: sunMat, blockMap: M.block.map, D, PLAN });
   piece('loft-lines', b => { for (const x of [-7.6, 7.6]) for (const z of [2.3, 5.05]) { b.bar('steel', 0x8a8f94, [x, D.deck, z], [x, D.deck + 21, z], 0.005, 4); b.cyl('steel', 0xb08a3c, 0.02, 0.02, 0.16, x, D.deck + 0.1, z, 8); b.box('steel', 0x5a5f66, 0.09, 0.05, 0.09, x, D.deck + 0.025, z); } }, [0, 0, 0, 0]);
   piece('stair-left', b => FR.stair(b, 1), [0, 0, 0, 0], { fixed: 1 }); piece('stair-right', b => FR.stair(b, -1), [0, 0, 0, 0], { fixed: 1 });
   piece('tormentor-left', b => FR.tormentor(b, 1), [0, 0, 0, 0], { fixed: 1 }); piece('tormentor-right', b => FR.tormentor(b, -1), [0, 0, 0, 0], { fixed: 1 });
@@ -242,11 +247,11 @@ export async function build(ctx) {
   /* ---- THE API */
   const marks = MARKS, all = new Set(SCENES);
   const api = {
-    group, scenes: SCENES.slice(), marks, plan: PLAN, practicals, pieces, warnings, autoPracticals: true, START, LEN, INTERVAL,
+    group, concert, scenes: SCENES.slice(), marks, plan: PLAN, practicals, pieces, warnings, autoPracticals: true, START, LEN, INTERVAL,
     /* where things stand t seconds into item id. 'act1' (or null): none of it is there yet */
     setScene(id, t = 0) {
       if (id == null || !all.has(id)) { T = -Infinity; cur = { id: null, t: 0 }; group.visible = false; return api; }
-      const nT = START[id] + clamp(t, 0, LEN[id]); cur = { id, t }; if (nT !== T) { T = nT; apply(); } if (api.autoPracticals) { const v = levels(id, t, T); for (const k in practicals) practicals[k].setLevel(v[k] || 0); } return api;
+      const nT = START[id] + clamp(t, 0, LEN[id]); cur = { id, t }; if (nT !== T) { T = nT; apply(); } concert.set(id, t, { T, hem: curtain.position.y }); if (api.autoPracticals) { const v = levels(id, t, T); for (const k in practicals) practicals[k].setLevel(v[k] || 0); } return api;
     },
     update() { return api; },                                                                                               // nothing runs on its own: all of it is setScene's
     levels: (id, t) => levels(id, t, START[id] + t),
@@ -270,8 +275,8 @@ export async function build(ctx) {
       const was = []; group.traverse(o => { was.push([o, o.visible]); if (!o.userData.glow) o.visible = true; }); let root = group; while (root.parent) root = root.parent;
       if (root.isScene) { if (renderer.compileAsync) await renderer.compileAsync(root, camera); else renderer.compile(root, camera); } const seen = new Set(); group.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (m[k] && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } }); for (const [o, v] of was) o.visible = v; return api;
     },
-    stats() { let tris = 0, draws = 0; const see = (o, vis) => { vis = vis && o.visible; if (vis && o.isMesh && o.geometry) { const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); tris += n; draws++; } for (const c of o.children) see(c, vis); }; see(group, true); return { triangles: Math.round(tris), draws, pieces: dynList.length }; },
-    check, dispose() { group.removeFromParent(); kit.dispose(); slats.dispose(); if (ownEnv) ownEnv.dispose(); },
+    stats() { let tris = 0, draws = 0; const see = (o, vis) => { vis = vis && o.visible; if (vis && o.isMesh && o.geometry) { const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : o.geometry.isInstancedBufferGeometry ? o.geometry.instanceCount : 1); tris += n; draws++; } for (const c of o.children) see(c, vis); }; see(group, true); return { triangles: Math.round(tris), draws, pieces: dynList.length }; },
+    check, dispose() { group.removeFromParent(); concert.dispose(); kit.dispose(); slats.dispose(); if (ownEnv) ownEnv.dispose(); },
   };
 
   /* ---- THE CHECK */
@@ -282,7 +287,7 @@ export async function build(ctx) {
     let bad = []; for (const id of SCENES) for (const [n, m] of Object.entries(MARKS[id])) if (![m.x, m.y, m.z, m.ry].every(Number.isFinite) || !/^(stand|sit|lean|lie|enter|exit|prop)$/.test(m.kind) || Math.abs(m.x) > 16.7 || m.z < 0.5 || m.z > 14) bad.push(id + '/' + n); row('marks', !bad.length, bad.length ? bad.join() : SCENES.reduce((a, id) => a + Object.keys(MARKS[id]).length, 0) + ' marks inside the stage');
     // budgets, in the middle of every item and at each reset
     let worst = { triangles: 0, draws: 0 }, wt = '', wd = ''; for (const id of SCENES) for (const f of [0.03, 0.3, 0.5, 0.62, 0.97]) { if (id === 'intermission' && f < 0.6) continue; api.setScene(id, f * LEN[id]); const q = api.stats(); if (q.triangles > worst.triangles) { worst.triangles = q.triangles; wt = `${id} ${Math.round(f * 100)}%`; } if (q.draws > worst.draws) { worst.draws = q.draws; wd = `${id} ${Math.round(f * 100)}%`; } }
-    row('triangles', worst.triangles < 200000, `${worst.triangles} at most (${wt}); under 200,000`); row('draw calls', worst.draws <= 80, `${worst.draws} at most (${wd}); 80 or fewer`);
+    row('triangles', worst.triangles < 200000, `${worst.triangles} at most (${wt}); under 200,000`); row('draw calls', worst.draws <= 70, `${worst.draws} at most (${wd}); 70 or fewer`); { const c = concert.check(LEN); row('the concert', c.pass, c.detail); }
     // motion: nothing jumps, nothing goes too fast, nothing shows where it should not
     const track = {}, dt = 0.1; let jumps = [], fast = {}, wrong = []; const T1 = START['curtain-call'] + 5;
     for (let q = C0 + 100; q <= T1; q += dt) { T = q; apply(); const so = keyed(K.slider, T), tb = keyed(K.tabs, T, ease);
