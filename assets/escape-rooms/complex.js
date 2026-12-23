@@ -26,6 +26,8 @@ export class Complex {
   addTime(n, name, s, mine) { const L = this.times[n] ??= []; L.push({ name, s: Math.round(s), mine: mine ? 1 : 0 }); L.sort((a, b) => a.s - b.s); L.length = Math.min(L.length, 5); if (mine) try { localStorage.setItem('midtown-escape-times', JSON.stringify(this.times)); } catch (e) { /* not kept */ } this.boardDirty = true; }
   /* ================================================================ where he is */
   where(p) { const l = this.loc; this.v.copy(p).applyMatrix4(this.inv); l.x = this.v.x; l.y = this.v.y; l.z = this.v.z; l.inside = l.y > -0.6 && l.y < 4.8 && this.plan.inFoot(l.x, l.z); let s = l.inside ? this.plan.spaceAt(l.x, l.z) : null; if (l.inside && !s) s = l.last || null; l.space = s; l.last = s; l.room = s && /^room-/.test(s) ? +s.slice(5) : 0; l.zone = l.room ? 'room' : ZONE_OF[s] || null; return l; }
+  groups() { return [this.root, ...(this.people ? [this.people.vis.group, this.people.staff.group] : [])]; }
+  sealed() { const l = this.loc, D = this.plan.door; return !!(l.inside && l.zone && l.zone !== 'lobby' && this.root.visible && !['truck', 'lane-west', 'store-staff', 'west-exit'].some(k => D[k].u > 0)); }
   near(d = 0) { const l = this.loc; return l.x > -d && l.x < 50.6 + d && l.z > -d - 2 && l.z < 40 + d && l.y > -8 && l.y < 40; }
   /* ================================================================ the zones, one after another */
   makeKit(name, box) { return makeKit(this.THREE, this.host.renderer, { name, detail: 1, box: box || [0, 0, 0] }); }

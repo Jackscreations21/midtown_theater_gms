@@ -29753,6 +29753,7 @@ function h1Cull() {
 }
 function vwMonCull(on, list) {
   if (!on) { if (list) for (const o of list) o.visible = true; return null; }
+  { const e = escCull(); if (e) return e; }                   // THE ESCAPE ROOMS' CULL
   if (H1_CULL.on) { const h = h1Cull(); if (h) return h; }      // HOUSE 1'S CULL (J5)
   { const c = cmbCull(); if (c) return c; }                   // CAROL MORSANI'S CULL (THE FOURTH HOUSE: BACKSTAGE)
   const M = vwMon; if (!M || !M.inside) return null;
@@ -42499,6 +42500,12 @@ function escTick(dt) {
   if (!ESC.C) { if (!ESC.load) { const [x, z] = escL(p.x, p.z), dx = Math.max(-x, 0, x - 50.6), dz = Math.max(-z, 0, z - 40); if (Math.hypot(dx, dz) < ESC.near && stBuilt && stBuilt.shown && stBuilt.where !== 'in' && !BOOT.on) { ESC.load = escStart().catch(e => { ESC.err.push(e.message); console.error('escape rooms: failed to start —', e); }); } } return false; }
   return ESC.C.tick(dt);
 }
+// THE ESCAPE ROOMS' CULL (as HOUSE 1'S): past its lobby, with its outside doors shut, nothing else in the page can be seen: every part of the
+// scene that is not its own is hidden while the picture is drawn, but for the lights (three keys every program by how many there are)
+function escCull() {
+  const C = ESC.C; if (!C || !C.sealed()) return null; if (!ESC.far || ESC.farN !== scene.children.length) { ESC.far = []; ESC.farN = scene.children.length; const mine = new Set(C.groups()), rec = o => { if (o.isLight || o.isCamera || mine.has(o)) return; let l = false; o.traverse(x => { if (x.isLight) l = true; }); if (!l) ESC.far.push(o); else for (const c of o.children) rec(c); }; for (const o of scene.children) rec(o); }
+  const out = []; for (const o of ESC.far) if (o.visible && o.parent) { o.visible = false; out.push(o); } return out;
+}
 const escDraw = () => { if (ESC.C) ESC.C.drawMonitor(); };
 // the mouse on what is looked at, while it is the mouse that looks
 canvas.addEventListener('pointerdown', e => { if (e.button === 0 && ESC.C && walking && locked && ESC.C.player.down()) e.stopImmediatePropagation(); }, true);
@@ -47896,7 +47903,8 @@ function perfWarm() {
     undPyroConf({ pyro: 0, conf: 0 }); if (UAIR.pyro) UAIR.pyro.visible = false; if (UAIR.conf) UAIR.conf.visible = false;
     if (UAIR.d.pyro && UAIR.d.pyro.length && UAIR.q > 0) { undFxDraw({ flame: { s0: -9, s1: -9, on: 0, k: 0, f: 0 }, snow: 0.02, laser: 0.02, cannon: 0, fog: 0 }, [1, 1, 1], 2); undFxOff(); } } catch (e) { console.info('perfWarm: the effects not made ahead —', e && e.message); } }
   const inLx = new Set(); if (LX.group) LX.group.traverse(o => inLx.add(o));
-  scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
+  scene.traverse(o => { if (o.userData.esc) return;          // (THE ESCAPE ROOMS warm their own: a room let go while this links would leave it waiting for ever)
+    if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
     for (const m of [].concat(o.material)) { if (!m) continue; add(o, m, lit, '');
       if (inLx.has(o)) { add(o, m, alb, 'L'); if (m.isShaderMaterial && !m.lights) { add(o, m, pl, 's'); add(o, m, pa, 'S'); } continue; }   // (THE AIR'S GATE's round: the air's sources, a lightless shader in the rig's group, are drawn lightless into the linear target too)   // (the rig's pools draw into the linear light target, its beams and air into the frame)
       if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a');
@@ -47908,7 +47916,7 @@ function perfWarm() {
   // frames). Every texture not yet sent is queued here and sent a few a frame by perfTick (PERF_WARM.texQ, ≤ ~3 ms a frame).
   { const tq = PERF_WARM.texQ || (PERF_WARM.texQ = []), ts = PERF_WARM.texSeen || (PERF_WARM.texSeen = new WeakSet());
     const want = t => { if (t && t.isTexture && !ts.has(t) && !t.isRenderTargetTexture && t.image) { ts.add(t); if (!renderer.properties.get(t).__webglInit) tq.push(t); } };
-    scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { if (!m) continue;
+    scene.traverse(o => { if (!o.material || o.userData.esc) return; for (const m of [].concat(o.material)) { if (!m) continue;
       for (const k in m) { const v = m[k]; if (v && v.isTexture) want(v); }
       if (m.uniforms) for (const k in m.uniforms) { const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) want(u.value); } } }); }
   // the full-frame passes draw in scenes of their own, with no lights: their programs are keyed with none (a pass warmed in the
