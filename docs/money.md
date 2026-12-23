@@ -1,0 +1,88 @@
+# The money
+
+Jack, 2026-12-23: "add the money system back. make it so i pay a certain amount each show and make a certain amount from tickets … i only pay a
+little if there is no show … make money from the trapdoor but i also pay a lot to maintain it … a report panel where i can see what i have made
+and lost over time and just for that day … if i want to make any new shows from now on or expand anything i have to pay with the money from the
+game", and "make the cost and money made realistic to real life".
+
+A ledger inside the game. **No real money, no payment of any kind.** The bar's **Money** opens it: your balance; **Today** (made, spent, left over, by
+theatre and by Trapdoor floor; press a line to see what it is made of); **Over time** (by day, by week, all time); **Projects** (what you can buy);
+**Bought** (what you have, with the receipt codes).
+
+## Changing a number
+
+Every figure is in `assets/money/rates.json` with a note beside it. Change it there and nothing else. The books are worked out again from these
+numbers each time, **from the first day**, so a changed price changes the past as well as the future. What you bought keeps the price you paid.
+
+## How it works
+
+| File | What it is |
+|---|---|
+| `assets/money/rates.json` | every number |
+| `assets/money/ledger.js` | the books. Pure (no page, no clock): a day's figures from its date alone; the balance; the receipts |
+| `assets/money/venue.js` | who came to The Trapdoor on a date, from the building's own `crowd.js`, `hours.json`, and the escape rooms' timetable and teams; nothing of the building is loaded |
+| `assets/money/panel.js` | the panel |
+| `midtown.html`, banner THE MONEY | the game's clock and dates handed to them, `MIDTOWN.money`, the bar's word |
+| `tools/money-check.mjs` | the books checked in node |
+| `tools/money-days.mjs [from] [days] [--all] [--lines]` | a look at any stretch of days |
+| `tools/money-receipt.mjs MT-…` | is a receipt real |
+
+- **The shows run on the real clock whether the page is open or not**, so the money does too. The time is the game's own (a skip to tonight's show
+  counts it; back to real time takes it off again until it really plays).
+- **Tickets = the people in the seats.** House 1, Theatre 2 and Carol Morsani use the game's own rule for how full they are that night (`fill`, seeded
+  by the date); the Van Wezel sells the nine seats in ten the game puts there. Tickets and the show's costs are counted at curtain up.
+- **A dark day** (before opening, a dark date, no opening date) costs the building's keep and earns nothing. The dates are `OPENINGS` and
+  `DARK_DATES` as written: a preview, your own Play, a struck stage or Wrong Way on the stage earn and cost nothing extra, and the show on the timetable is still counted.
+- **The Trapdoor's tickets are the building's own visitors**, counted as they come in. An attraction counts once it is really open
+  (`venue.json`, `ready`) and from its date in `rates.json` (`opened`). Where that is null it counts from the first day this browser finds it
+  open: **put the date in when laser tag and mini golf land**, so every browser agrees.
+- His own play and his own booked escape rooms are free, and no team has that hour.
+- Kept in the browser: `midtown.money` (the start date, purchases, those first-seen days), read as untrusted text; `midtown.money.days`, finished days' totals, only to save adding them
+  up again (a day of The Trapdoor's takes about 50 ms). **Another browser or computer has its own purchases**: the receipt codes are what carries over.
+- Not in it: tax, theatre bars and merchandise, touring, awards.
+
+`MIDTOWN.money`: `balance()`, `today()`, `day(date)`, `range(from, to)`, `buy(id, { for })`, `bought()`, `receipt(code)`, `panel(tab)`, `check()` (each a Promise). `check()` is the `money` row of `MIDTOWN.checkAll()`.
+
+## Paying for new things
+
+Buying takes the money and gives a code, `MT-XXXX-XXXX-XXXX`, which holds the project, its price, the date and a check value. Whoever builds it runs
+`node tools/money-receipt.mjs MT-…`: the item, the price and the date, or INVALID. It is an honour system: it catches a mistyped code, not a forger.
+Everything built or agreed before 2026-12-23, and the whole Trapdoor (laser tag, mini golf, staff), is not charged.
+
+## The start: a loan
+
+$5,000,000 from the bank, the most a standard SBA 7(a) loan goes to, over ten years at prime (7.25 %) plus 3 % = **10.25 %**: $66,770 on the 1st of each month. **Recommended and
+switched on**, because it is how a place like this would really start, it makes the first year matter, and it is small beside the takings. To have cash instead, set
+`start.how` to `"cash"` in `rates.json`.
+
+## Where the figures come from
+
+Looked up 2026-12-23. "Search" marks a figure read in search results rather than on the page itself. The rest of `rates.json` (each marked by having no source here) is my own
+estimate, kept in proportion to these.
+
+| What | Figure found | Source | How it is used |
+|---|---|---|---|
+| Broadway's average ticket | $131.09 (2025-26), $128.90 (2024-25); seats 90.8 % sold | [BroadwayWorld, 2026-05-28](https://broadwayworld.com/article/Broadway-Set-Another-Box-Office-Record-in-2025-2026-Crossing-191-Billion-20260528), [Broadway League](https://www.broadwayleague.com/static/user/admin/media/statistics_broadway_2024-2025_detail_q215GQY.pdf) (search) | The Understudy at about half (new, unknown, 1,778 seats): average $57. The game's own 84 to 97 % full agrees with the 91 % |
+| Hamilton's average ticket | $204.66 to $258.86 a week, autumn 2026 | [BroadwayWorld grosses](https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-101826-20261020) (search) | bands from $129 to $399, average about $235 |
+| A big Broadway musical's week | $650,000 to $800,000 before rent; rent 6 or 7 % of tickets | [Loeb & Loeb, 2023](https://loeb.com/en/insights/publications/2023/12/the-basics-of-investing-on-broadway) | the ceiling. No rent: he owns the theatres, so he pays their keep instead |
+| The Outsiders' week | $963,000 (year to March 2026) | [BroadwayWorld, 2026-10-05](https://www.broadwayworld.com/article/Big-Hits-Small-Houses-Why-Off-Broadway-Is-Having-a-Moment-20261005) | the same |
+| Operation Mincemeat's week | over $500,000 on Broadway, about $300,000 on tour; a tour's guarantee about $300,000 | [BroadwayWorld, 2026-03-16](https://www.broadwayworld.com/article/The-Business-Behind-National-Tours-and-Their-Effect-on-Broadway-20260316) | Hamilton in a 340-seat house about $490,000 a week, The Understudy about $615,000 (nine shows, a hall of 1,778, everything paid here) |
+| A small off-Broadway show's week | at most about $100,000 with 174 seats; made for $500,000 | the same article as The Outsiders | The Heist: about $97,000 a week |
+| Actors | $2,717 a week, $2,799 from September 2026 | [Backstage](https://www.backstage.com/magazine/article/new-actors-equity-agreement-broadway-actors-69312/) (search) | an eighth a show, plus a quarter for benefits and payroll tax |
+| Musicians | $2,143 a week, undated | [Playbill](https://mobile.playbill.com/article/how-much-money-do-broadway-actors-make) (search) | about $2,300 now. I found no current stagehands' scale: $320 a show is my estimate |
+| Royalties | the writer of Hamilton about $105,000 a week in 2016 (about 7 % of its tickets then); elsewhere about 40 % of the weekly profit | [Inkl](https://www.inkl.com/news/hamilton-creator-of-sold-out-musical-earns-105-000-a-week-in-royalties) (search), Loeb | 14 % of tickets to everybody on somebody else's show, 6 % on his own. The sources count it differently; a share of tickets is the plainer |
+| Escape rooms | median $44.99 a player (Oct 2025 to Oct 2026); $150 a booking | [VoxBooster on Morty](https://voxbooster.com/blog/escape-room-industry-statistics-2026/) (search), [Room Escape Artist, 2025-12-29](https://roomescapeartist.com/2025/12/29/us-escape-room-industry-report-december-2025/) | $45 a player |
+| Bowling | $50 an hour a lane; $8.95 to $11.95 a game a head, shoes $3 to $5 | [Atly](https://www.atly.com/united-states/new-york/best-bowling-cool), [Time Out](https://www.timeout.com/newyork/things-to-do/lucky-strike-lanes-and-lounge) (search; the second undated) | $50, $65 on weekday evenings, $80 at weekends; shoes $6 |
+| Laser tag, mini golf | $10 to $15 a game; $12 to $22 for 18 holes in New York | [ThePricer](https://www.thepricer.org/how-much-does-laser-tag-cost/), [eathealthy365](https://eathealthy365.com/the-average-cost-of-mini-golf-in-nyc/) (search; weak sources) | $14; $16 for nine holes that glow |
+| Money spent on a visit | about $35 for an afternoon | [JLL](https://www.jll.com/en-us/insights/location-based-entertainment-report) (search) | the arcade $26, the cafe $15 |
+| A family entertainment company | Dave & Buster's 2025: wages 25.5 % of takings, other running costs 34.5 %, prizes and game costs 8.1 % of games, food 24.8 % of food; about $171,000 a week a store | [its 10-K, year to 2026-02-03](https://www.sec.gov/Archives/edgar/data/1525769/000152576926000008/play-20260203.htm) (the weekly figure is my sum) | prizes 9 %, food 27 %. The Trapdoor's week is about $230,000 on 87,500 square feet, near the same for its size. Its wages come out near 35 %, higher: Manhattan pay, and long quiet weekdays |
+| A bowling company | Lucky Strike 2025: $1.2 billion from 370 places; wages $284m, running $376m, wear and tear $157m (13 %) | [its results, 2025](https://ir.luckystrikeent.com/news/news-details/2025/Lucky-Strike-Entertainment-Reports-Fourth-Quarter-and-Full-Year-Results-for-Fiscal-Year-2025/default.aspx) | repairs and money put by for new machines: about $4,600 to $5,000 a day, near 15 % of takings: the heavy upkeep he asked for |
+| Hourly pay | New York area, May 2023: attendants $17.42, cleaners $21.29, security $21.18, cooks $20.41, supervisors $26.82; New York City's minimum $17.00 in 2027 | [BLS](https://www.bls.gov/oes/2023/may/oes_35620.htm), [State of New York](https://governor.ny.gov/new-york-state-minimum-wage-2027) (search) | about a tenth more, for three years' rises |
+| Rent | street-level Times Square $960 to $1,850 a square foot a year; upper floors a quarter to a half of street level | [CoStar](https://www.costar.com/article/915028037/times-square-and-fifth-avenue-manhattans-most-expensive-retail-corridors-lag-in-recovery), [Metro Manhattan](https://www.metro-manhattan.com/commercial-space/retail-space/) (search) | **$38, far under the going rate, on purpose**: at the street rate nothing like this could pay its way. It is what the takings can stand (near a quarter of them) for a deep building that is mostly up or down stairs |
+| Electricity | 28.2 cents a unit in New York City; busy buildings 15.8 units a square foot a year | [State Comptroller](https://www.osc.ny.gov/files/reports/osdc/pdf/dbnyc-report-2026-08-04-final-approved.pdf), [EIA 2018](https://www.eia.gov/consumption/commercial/data/2018/ce/pdf/c14.pdf) (search) | $4.50, and $1.50 for gas and water |
+| Making a musical | $17 to $23 million; smaller ones under $10 million; some now over $25 million; Titanique off Broadway about $1 million | Loeb; [Musicals Daily](https://musicalsdaily.com/news/musicals-now-cost-25-million-and-broadway-cant-keep-up/); [Broadway Journal](https://www.broadwayjournal.com/p/titaniques-downtown-ups-and-downs) (search) | $22 million, $7.5 million, $900,000 |
+| Building a theatre | 1,500 seats $146 to $158 million (Frisco, Texas); 3,000 seats $332 million to build (Portland, 2027 prices) | [Community Impact](https://communityimpact.com/frisco/development/frisco-city-council-considers-increased-costs-seating-options-for-performing-arts-center/), [City of Portland](https://www.portland.gov/arts/keller/documents/may-2024-portland-state-university-performing-arts-venue-concept-cost/download) (search) | about $100,000 a seat |
+| Building and fitting out | plain halls $150 to $300 a square foot; fitting out a New York shop $181; bowling $125,000 to $150,000 a lane; an escape room's set $20,000 to $80,000 | [Nedes](https://nedesestimating.com/cost-to-build-a-bowling-alley/), [Cushman & Wakefield](https://www.cushmanwakefield.com/en/united-states/insights/us-marketbeats/new-york-city-area-marketbeats/manhattan-retail), [Financial Models Lab](https://financialmodelslab.com/blogs/startup-costs/immersive-escape-room) (search) | buildings at $600 a square foot (New York, twice the plain price), attractions from $400,000 to $2 million, an escape room $90,000 |
+| The loan | SBA 7(a): up to $5 million, ten years, prime plus 3 %; prime 7.25 % (December 2026; other pages say 6.75 to 7 %) | [SBA](https://www.sba.gov/funding-programs/loans/7a-loans), [NerdWallet](https://www.nerdwallet.com/blog/small-business/sba-loan-rates/) (search) | as it stands |
+
+**Kinder than life:** most real musicals lose money, and these play nine shows a week nearly full because the game fills their seats. The costs are real-sized; the full houses are why there is a profit.

@@ -9,6 +9,7 @@ buttons (about 260 px on the Midtown side, 330 px on the Van Wezel side, at 1366
 Each word opens a small panel under it. A click away or Escape closes it; moving the mouse along the bar while one is open
 opens the next. The house the camera is in comes first: its section is marked "you are here" (in gold), and in Go to the view
 you are standing at is ticked. The places across the street (↗, a short walk over that reloads the page) have their own column.
+**Money** (after Help, 2026-12-23) is one press with no menu under it: it opens and shuts the money's panel (`docs/money.md`).
 **More** only appears when something new lands in the header that the bar does not know yet.
 
 Nothing was renamed or rewired: every button keeps its id, its words and what it does. The script after the header in
