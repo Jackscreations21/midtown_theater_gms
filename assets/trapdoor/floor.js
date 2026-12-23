@@ -10,7 +10,7 @@ export { inPoly };
 export class Floor {
   constructor(host, name, o = {}) {
     Object.assign(this, { host, name, detail: o.detail ?? 1, V: host.venue, zone: host.venue.attractions[name] }); this.floor = this.V.floors.find(f => f.id === this.zone.floor); this.kits = []; this.fix = []; this.now = []; this.held = new Map(); this.key = ''; this.out = { x: 0, y: 0, z: 0, yaw: 0, pose: 'stand', d: 0, since: 0, prop: null }; this.seen = false; this.inside = false; this.errors = [];
-    const { THREE } = host; this.root = new THREE.Group(); this.root.name = `trapdoor: ${name}`; this.root.position.set(host.origin[0], host.origin[1] + this.floor.y, host.origin[2]); this.root.userData.noCollide = true; this.root.updateMatrixWorld(true);
+    const { THREE } = host; this.root = new THREE.Group(); this.root.name = `trapdoor: ${name}`; this.root.position.set(host.origin[0], host.origin[1] + this.floor.y, host.origin[2]); this.root.userData.noCollide = this.root.userData.trapdoor = true; this.root.updateMatrixWorld(true);
   }
   makeCtx() {
     const F = this, H = this.host, { THREE } = H, Y = this.floor.y, O = H.origin, far = at => { const p = F.him(); return Math.hypot(at[0] - p.x, at[1] - p.eye[1], at[2] - p.z); }, gain = p => (p && p.gain !== undefined ? p.gain : 1) * (F.inside ? 1 : 0) * (p && p.at ? Math.min(1, 6 / (2 + far(p.at) ** 1.2)) : 1);

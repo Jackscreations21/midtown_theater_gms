@@ -42511,7 +42511,8 @@ function escTick(dt) {
 // THE TRAPDOOR'S CULL (as HOUSE 1'S): off its first floor's public part, with its outside doors shut, nothing else in the page can be seen: every part of the
 // scene that is not its own is hidden while the picture is drawn, but for the lights (three keys every program by how many there are)
 function escCull() {
-  const C = ESC.C; if (!C || !C.sealed()) return null; if (!ESC.far || ESC.farN !== scene.children.length) { ESC.far = []; ESC.farN = scene.children.length; const mine = new Set(C.groups()), rec = o => { if (o.isLight || o.isCamera || mine.has(o)) return; let l = false; o.traverse(x => { if (x.isLight) l = true; }); if (!l) ESC.far.push(o); else for (const c of o.children) rec(c); }; for (const o of scene.children) rec(o); }
+  const C = ESC.C; if (!C || !C.sealed()) return null; if (!ESC.far || ESC.farN !== scene.children.length) { ESC.far = []; ESC.farN = scene.children.length; const mine = new Set(C.groups()), rec = o => { if (o.isLight || o.isCamera || mine.has(o) || o.userData.trapdoor) return; let l = false;      // (userData.trapdoor: its own, still loading when this list is made)
+    o.traverse(x => { if (x.isLight) l = true; }); if (!l) ESC.far.push(o); else for (const c of o.children) rec(c); }; for (const o of scene.children) rec(o); }
   const out = []; for (const o of ESC.far) if (o.visible && o.parent) { o.visible = false; out.push(o); } return out;
 }
 const escDraw = () => { if (ESC.C) ESC.C.drawMonitor(); };

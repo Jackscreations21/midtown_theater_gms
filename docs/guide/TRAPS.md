@@ -3783,3 +3783,6 @@ include the place a failure would show — the corridor behind the house, not on
 - **`const a = […], b = c` followed by a replaced `.map(…)`** put the `.map` on `c`. After a scripted edit inside a chain, run the page, not only the syntax check.
 - **The Go to menu is checked at 1262 × 624**: twenty buttons more did not fit. One button that goes round (Staff areas) does.
 - **A door that shuts by itself must let him reach it**: E works from 2.1 m, so it may not shut until he is further than that.
+- **A list of "everything that is not mine" made while something of mine is loading hides it for ever.** `escCull` keyed its list on the number of the scene's children; a floor added to the scene and still compiling went into it, and the arcade was an empty room in the game while
+  the standalone page was right. Mark a root as its own (`userData.trapdoor`) when it is made, not when it is ready. Look at every floor in `midtown.html` itself.
+- **The city people's middle bodies (`crowd`, lod 1) are torn close to**: some triangles are wound the wrong way and some are missing at the waist and shoulders. From 7 m it does not show; nearer, the near pool (5 people) covers it. Not mended here: `prepBody(…, 1)` in `assets/city/people.js`.
