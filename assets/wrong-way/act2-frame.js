@@ -38,9 +38,10 @@ export function loft(b) {
   for (const z of [2.1, 2.205, 2.31]) b.slab('steel', 0x5a5f66, -12.35, -0.1, D.track - 0.03, D.track + 0.03, z - 0.004, z + 0.004, 0.002);
   for (let i = 0; i < 8; i++) b.slab('steel', STEEL, -8.1 - i * 0.56 - 0.02, -8.1 - i * 0.56 + 0.02, D.track + 0.05, U + 0.1, 2.12, 2.16, 0.003);
   b.slab('steel', STEEL, -12.35, -8.1, U + 0.06, U + 0.12, 2.1, 2.18, 0.004); b.slab('steel', STEEL, -12.35, -12.27, 0, U + 0.1, 2.1, 2.18, 0.005); b.slab('steel', STEEL, -12.45, -12.17, 0, 0.012, 1.98, 2.3, 0.003);
-  // its legs: four posts at the ends, two behind the rooms, one hidden in the dividing wall; plates, knees
-  for (const [x, z] of [[-8.1, 2.5], [8.1, 2.5], [-8.1, 5.2], [8.1, 5.2], [-4, 5.24], [4, 5.24]]) { b.slab('steel', STEEL, x - 0.05, x + 0.05, 0.012, U, z - 0.05, z + 0.05, 0.007); b.slab('steel', 0x5a5f66, x - 0.13, x + 0.13, 0, 0.013, z - 0.13, z + 0.13, 0.003); for (const q of [-1, 1]) b.cyl('steel', 0x8a8f96, 0.013, 0.013, 0.03, x + q * 0.09, 0.02, z + q * 0.09, 6); }
-  for (const s of [-1, 1]) { b.bar('steel', STEEL, [s * 8.1, 1.95, 2.52], [s * 8.1, U + 0.02, 3.1], 0.022, 6); b.bar('steel', STEEL, [s * 8.1, 1.95, 5.18], [s * 8.1, U + 0.02, 4.7], 0.022, 6); b.bar('steel', STEEL, [s * 8.06, 1.95, 5.2], [s * 7.5, U + 0.02, 5.2], 0.022, 6); b.bar('steel', STEEL, [s * 4 - 0.55, U + 0.02, 5.24], [s * 4, 1.95, 5.24], 0.02, 6); b.bar('steel', STEEL, [s * 4 + 0.55, U + 0.02, 5.24], [s * 4, 1.95, 5.24], 0.02, 6); }
+  // its legs: four posts at the ends, one behind the room, two either side of the box's way in, one hidden in the dividing wall; plates, knees
+  for (const [x, z] of [[-8.1, 2.5], [8.1, 2.5], [-8.1, 5.2], [8.1, 5.2], [-6.78, 5.24], [-1.22, 5.24], [4, 5.24]]) { b.slab('steel', STEEL, x - 0.05, x + 0.05, 0.012, U, z - 0.05, z + 0.05, 0.007); b.slab('steel', 0x5a5f66, x - 0.13, x + 0.13, 0, 0.013, z - 0.13, z + 0.13, 0.003); for (const q of [-1, 1]) b.cyl('steel', 0x8a8f96, 0.013, 0.013, 0.03, x + q * 0.09, 0.02, z + q * 0.09, 6); }
+  for (const s of [-1, 1]) { b.bar('steel', STEEL, [s * 8.1, 1.95, 2.52], [s * 8.1, U + 0.02, 3.1], 0.022, 6); b.bar('steel', STEEL, [s * 8.1, 1.95, 5.18], [s * 8.1, U + 0.02, 4.7], 0.022, 6); b.bar('steel', STEEL, [s * 8.06, 1.95, 5.2], [s * 7.5, U + 0.02, 5.2], 0.022, 6); }
+  for (const q of [-1, 1]) b.bar('steel', STEEL, [4 + q * 0.55, U + 0.02, 5.24], [4, 1.95, 5.24], 0.02, 6);                       // (the box's two stand behind its parted tabs: the way in between them is clear)
 }
 let KIT = null; export const useKit = k => (KIT = k);
 

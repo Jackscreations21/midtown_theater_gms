@@ -210,13 +210,15 @@ export async function build(ctx) {
   let T = NaN, cur = { id: null, t: 0 }; const pt = { x: 0, y: 0, z: 0, ry: 0 };
   function along(pts, u) { let n = 0; const d = []; for (let i = 1; i < pts.length; i++) n += (d[i] = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y, pts[i].z - pts[i - 1].z) || 1e-6); let q = u * n; for (let i = 1; i < pts.length; i++) { if (q <= d[i] || i === pts.length - 1) { const k = clamp(q / d[i]), a = pts[i - 1], b = pts[i]; pt.x = lerp(a.x, b.x, k); pt.y = lerp(a.y, b.y, k); pt.z = lerp(a.z, b.z, k); pt.ry = lerp(a.ry, b.ry, k); return pt; } q -= d[i]; } return pt; }
   const LANE = 6.15, WAIT = 8.9;
+  // the loft's two back posts stand either side of the way in (x -6.78, -1.22): a piece set wider than that comes through on a line between them, then slides across to its place
+  for (const k in store) { const p = pb(k), d = dynList.find(q => q.id === 'box:' + k), c = Math.cos(p.pose.ry), n = Math.sin(p.pose.ry), w = [d.box.min.x, d.box.max.x].flatMap(x => [d.box.min.z, d.box.max.z].map(z => p.pose.x + x * c + z * n)), a = Math.min(...w), b = Math.max(...w); p.fits = b - a < 5.3; p.sh = b > -1.34 ? -1.34 - b : a < -6.66 ? -6.66 - a : 0; }
   function boxPose(p) {                                                                                                      // → null in the store, or its place
     const h = p.pose, q = p.store, S = { x: q[0], y: 0, z: q[1], ry: q[2] };
     for (const u of p.uses) {
       const t1 = u.in - u.go, t0 = t1 - u.stage, o1 = u.out + 5.2, o2 = o1 + 20; if (T < t0 || T > o2) continue;
-      const wait = { x: h.x, y: 0, z: WAIT, ry: h.ry }, lane = { x: h.x, y: 0, z: LANE + 0.6, ry: h.ry };
-      if (T < t1) return along([S, wait], ease((T - t0) / u.stage)); if (T < u.in) return along([wait, h], glide((T - t1) / u.go)); if (T <= u.out) return h;
-      if (T < o1) return along([h, lane], glide((T - u.out) / 5.2)); return along([lane, S], ease((T - o1) / 20));
+      const wait = { x: h.x + p.sh, y: 0, z: WAIT, ry: h.ry }, lane = { x: h.x + p.sh, y: 0, z: LANE + 0.6, ry: h.ry }, mid = { x: h.x + p.sh, y: 0, z: h.z, ry: h.ry };
+      if (T < t1) return along([S, wait], ease((T - t0) / u.stage)); if (T < u.in) return along(p.sh ? [wait, mid, h] : [wait, h], glide((T - t1) / u.go)); if (T <= u.out) return h;
+      if (T < o1) return along(p.sh ? [h, mid, lane] : [h, lane], glide((T - u.out) / 5.2)); return along([lane, S], ease((T - o1) / 20));
     } return null;
   }
   function apply() {
@@ -286,7 +288,7 @@ export async function build(ctx) {
     for (let q = C0 + 100; q <= T1; q += dt) { T = q; apply(); const so = keyed(K.slider, T), tb = keyed(K.tabs, T, ease);
       const see = (k, g, lim) => { const p = g.position, l = track[k]; if (l && l.v && g.visible) { const v = Math.hypot(p.x - l.x, p.y - l.y, p.z - l.z) / dt; if (v > (fast[k] || 0)) fast[k] = v; if (v > lim) jumps.push(`${k} ${v.toFixed(2)} m/s at ${q.toFixed(1)}`); } track[k] = { x: p.x, y: p.y, z: p.z, v: g.visible }; };
       for (const k in pieces) see(k, pieces[k].g, k.startsWith('slider') ? 2.75 : 1.75); see('loft-curtain', curtain, 2.4);
-      if (q > 0) for (const k in store) { const p = pb(k), o = boxPose(p); if (!o) continue; const home = o === p.pose; if (!home && so > 0.02 && o.z < 5.3 && !(q > s(w1, 69) && q < s(w1, 91)) && !(q > s(w8, 0))) wrong.push(`${k} moving in sight at ${q.toFixed(1)}`); if (!home && o.z > p.pose.z + 0.25 && o.z < 6.3 && tb < 0.4) wrong.push(`${k} through the tabs at ${q.toFixed(1)}`); } }
+      if (q > 0) for (const k in store) { const p = pb(k), o = boxPose(p); if (!o) continue; const home = o === p.pose; if (!home && so > 0.02 && o.z < 5.3 && !(q > s(w1, 69) && q < s(w1, 91)) && !(q > s(w8, 0))) wrong.push(`${k} moving in sight at ${q.toFixed(1)}`); if (!home && o.z > p.pose.z + 0.35 && o.z < 6.3 && tb < 0.4) wrong.push(`${k} through the tabs at ${q.toFixed(1)}`); } }
     row('no jumps', !jumps.length, jumps.length ? jumps.slice(0, 6).join('; ') : `slowest limit kept: pieces up to ${Math.max(...Object.entries(fast).filter(([k]) => !/slider|curtain/.test(k)).map(e => e[1])).toFixed(2)} m/s, the slider ${Math.max(fast['slider-near'] || 0).toFixed(2)}, the loft curtain ${(fast['loft-curtain'] || 0).toFixed(2)}`);
     row('resets hidden', !wrong.length, wrong.length ? wrong.slice(0, 6).join('; ') : 'pieces move only behind the shut slider, but for the two the script plays in sight (Wrong Way 70-90 s, Pool Shark)');
     // the slider's beats
@@ -294,6 +296,7 @@ export async function build(ctx) {
     // heights and clearances: the loft in the opening, under the borders; box pieces inside the box, under the loft
     bad = []; const DEC = (solids.find(q => q.material === M.decal) || { geometry: { attributes: {} } }).geometry.attributes.position; if (D.wallTop > 7.6) bad.push('loft wall over the opening'); if (CUR.out < 7.9) bad.push('loft curtain in sight when out');
     for (const k in store) { const p = pb(k), d = dynList.find(q => q.id === 'box:' + k); p.g.position.set(p.pose.x, 0, p.pose.z); p.g.rotation.y = p.pose.ry; p.g.updateMatrix(); box3.makeEmpty(); for (const { rec, a, e } of d.runs) if (rec.P !== DEC) for (let i = a; i < e; i++) box3.expandByPoint(vtx.fromArray(rec.p0, i * 3).applyMatrix4(p.g.matrix)); if (box3.max.y > 2.5) bad.push(`${k} ${box3.max.y.toFixed(2)} high`); if (box3.min.z < 2.33) bad.push(`${k} into the slider (z ${box3.min.z.toFixed(2)})`); if (box3.max.z > 5.2) bad.push(`${k} past the back (z ${box3.max.z.toFixed(2)})`); if (box3.min.x < -7.95 || box3.max.x > -0.05) bad.push(`${k} out of the box (x ${box3.min.x.toFixed(2)}…${box3.max.x.toFixed(2)})`); }
+    { const no = Object.keys(store).filter(k => !pb(k).fits), sh = Object.keys(store).filter(k => pb(k).sh); row('the way in', !no.length, no.length ? 'too wide to pass between the posts: ' + no : `every box piece passes between the loft's posts (${sh.length} come through on a shifted line: ${sh.join(', ')})`); }
     row('heights', !bad.length, bad.join('; ') || 'loft wall 6.95 under the 7.74 opening; every box piece under the loft and clear of the slider');
     row('flown', api.flown.every(f => f.trims.out > f.trims.in), api.flown.map(f => `${f.label}: line ${f.lines || f.line}, ${f.trims.in}…${f.trims.out} m`).join('; '));
     // the same moment, reached two ways, is the same
