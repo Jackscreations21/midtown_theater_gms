@@ -1,0 +1,217 @@
+{
+ "version": 1,
+ "note": "Every number of the game's money (docs/money.md says where each comes from). US dollars. Change a number here and the books follow, from the first day on: they are worked out again from these every time, nothing is stored. No real money anywhere.",
+ "start": {
+  "date": "2026-12-23", "dateNote": "the day the books begin",
+  "how": "loan", "howNote": "\"loan\": the bank lends the money below and is paid back every month. \"cash\": the same sort of sum as a gift, nothing to pay back",
+  "cash": 5000000, "cashNote": "the starting money when `how` is \"cash\"",
+  "loan": { "amount": 5000000, "ratePct": 10.25, "years": 10, "payDay": 1, "note": "the most an SBA 7(a) loan goes to, over the ten years it allows, at the bank prime rate (7.25 %) plus 3 %. Paid on the 1st of each month" }
+ },
+ "calendar": {
+  "note": "what a seat costs goes up and down with the day, as real box offices do it: every price below times one of these. The first that fits counts",
+  "holidays": [["12-20", "01-03", "Christmas and New Year"], ["02-14", "02-21", "Presidents' Day week"], ["03-15", "03-21", "Spring break"], ["07-01", "07-07", "Week of July 4"], ["11-22", "11-29", "Thanksgiving week"]],
+  "holiday": 1.15, "holidayNote": "holiday weeks: Broadway's best weeks of the year",
+  "weekend": 1.05, "weekendNote": "Friday and Saturday evenings, and weekend afternoons",
+  "weekday": 0.95, "weekdayNote": "Sunday to Thursday evenings"
+ },
+ "houses": {
+  "h1": {
+   "name": "House 1", "seats": 340, "reach": 325, "seatsNote": "counted in the game; 325 of them can be walked to, so no more are sold",
+   "sell": { "base": 0.85, "spread": 0.10, "matinee": 0.03, "most": 0.97, "salt": 17, "note": "the game's own rule for how full house 1 is (HOUSE 1's audience, `fill`): the same date gives the same people here and in the seats" },
+   "bands": [
+    { "name": "Premium seats", "share": 0.12, "price": 399, "note": "the best of the stalls" },
+    { "name": "Front and middle", "share": 0.38, "price": 259, "note": "Hamilton's own average on Broadway in October 2026 was $259" },
+    { "name": "Back and sides", "share": 0.35, "price": 199, "note": "its average in a slow week (September 2026) was $205" },
+    { "name": "Value seats", "share": 0.15, "price": 129, "note": "about Broadway's average for any show ($131)" }
+   ],
+   "show": [
+    { "name": "Actors and stage managers (27)", "amount": 11800, "note": "27 x $2,799 a week (Equity's Broadway minimum) over 8 shows, plus 25 % for pension, health and payroll tax" },
+    { "name": "Musicians (10)", "amount": 3600, "note": "10 x about $2,300 a week over 8 shows, plus 25 %" },
+    { "name": "Stage crew, wardrobe and wigs (26)", "amount": 10400, "note": "about $320 each a show (a union show call), plus 25 %" },
+    { "name": "Ushers, box office and door staff (18)", "amount": 2000, "note": "5 hours at about $20, plus 12 %" },
+    { "name": "Advertising", "amount": 6000, "note": "$54,000 a week: Broadway spends six figures on a house three to four times the size" },
+    { "name": "Hire of lights and sound, repairs, laundry", "amount": 4500, "note": "rented kit, costume cleaning, haze, batteries, running repairs" },
+    { "name": "Management, insurance and accounts", "amount": 3700, "note": "the company office, general manager, lawyers, show insurance" }
+   ],
+   "share": [
+    { "name": "Royalties to the writers and creative team", "pct": 14, "note": "Hamilton is somebody else's show: its writer alone was reported at about 7 % of the tickets; director, designers and producers' rights the rest" },
+    { "name": "Card and ticketing fees", "pct": 3, "note": "what card companies and the ticket system keep" }
+   ],
+   "day": [
+    { "name": "Caretakers, security and box office", "amount": 850, "note": "the people a theatre keeps on whether it plays or not" },
+    { "name": "Heat, light and water", "amount": 350, "note": "about $6 a square foot a year" },
+    { "name": "Building insurance", "amount": 250, "note": "" },
+    { "name": "Upkeep and city charges", "amount": 450, "note": "roof, boilers, lifts, inspections" }
+   ]
+  },
+  "t2": {
+   "name": "Theatre 2", "seats": 340, "reach": 330, "seatsNote": "counted in the game; 330 of them can be walked to",
+   "sell": { "base": 0.84, "spread": 0.10, "matinee": 0.03, "most": 0.97, "salt": 29, "note": "the game's own rule (THEATRE 2'S AUDIENCE, `fill`)" },
+   "bands": [
+    { "name": "Best seats", "share": 0.25, "price": 75, "note": "a small new show in a small house: well under a famous off-Broadway hit's $100" },
+    { "name": "Middle seats", "share": 0.50, "price": 52, "note": "" },
+    { "name": "Value seats", "share": 0.25, "price": 35, "note": "" }
+   ],
+   "show": [
+    { "name": "Actors and stage managers (7)", "amount": 1400, "note": "about $1,250 a week each (an off-Broadway sort of wage) over 8 shows, plus 25 %" },
+    { "name": "Stage crew and wardrobe (8)", "amount": 2200, "note": "about $220 each a show, plus 25 %" },
+    { "name": "Ushers, box office and door staff (12)", "amount": 1100, "note": "4 hours at about $20, plus 12 %" },
+    { "name": "Advertising", "amount": 2300, "note": "about $20,000 a week" },
+    { "name": "Hire of lights and sound, repairs, laundry", "amount": 1100, "note": "" },
+    { "name": "Management, insurance and accounts", "amount": 1200, "note": "" }
+   ],
+   "share": [
+    { "name": "Royalties to the director and designers", "pct": 6, "note": "you wrote the show, so nothing goes to a writer" },
+    { "name": "Card and ticketing fees", "pct": 3, "note": "" }
+   ],
+   "day": [
+    { "name": "Caretakers, security and box office", "amount": 500, "note": "shared with house 1 next door" },
+    { "name": "Heat, light and water", "amount": 220, "note": "" },
+    { "name": "Building insurance", "amount": 150, "note": "" },
+    { "name": "Upkeep and city charges", "amount": 280, "note": "" }
+   ]
+  },
+  "vw": {
+   "name": "Van Wezel", "seats": 1778, "reach": 1778, "seatsNote": "counted in the game",
+   "sell": { "fixed": 0.9, "note": "the game sells nine seats in ten at every show here (THE VAN WEZEL'S AUDIENCE, `fill`); Broadway's own average is 91 %" },
+   "bands": [
+    { "name": "Best seats", "share": 0.15, "price": 95, "note": "" },
+    { "name": "Front and middle", "share": 0.35, "price": 68, "note": "a new show nobody has heard of, in a big house: about half of Broadway's average $131" },
+    { "name": "Back and sides", "share": 0.35, "price": 48, "note": "" },
+    { "name": "Value seats", "share": 0.15, "price": 30, "note": "" }
+   ],
+   "show": [
+    { "name": "Actors and stage managers (26)", "amount": 11400, "note": "$2,799 a week each over 8 shows, plus 25 %" },
+    { "name": "Musicians (14)", "amount": 5000, "note": "about $2,300 a week each over 8 shows, plus 25 %" },
+    { "name": "Stage crew, wardrobe and wigs (34)", "amount": 13600, "note": "about $320 each a show, plus 25 %" },
+    { "name": "Ushers, box office and door staff (60)", "amount": 6700, "note": "5 hours at about $20, plus 12 %" },
+    { "name": "Advertising", "amount": 10000, "note": "$90,000 a week" },
+    { "name": "Hire of lights and sound, repairs, laundry", "amount": 7500, "note": "a flying, wet, moving set" },
+    { "name": "Management, insurance and accounts", "amount": 5500, "note": "" }
+   ],
+   "share": [
+    { "name": "Royalties to the director and designers", "pct": 6, "note": "you wrote the show, so nothing goes to a writer" },
+    { "name": "Card and ticketing fees", "pct": 3, "note": "" }
+   ],
+   "day": [
+    { "name": "Caretakers, security and box office", "amount": 2400, "note": "" },
+    { "name": "Heat, light and water", "amount": 1100, "note": "a big hall by the water" },
+    { "name": "Building insurance", "amount": 700, "note": "" },
+    { "name": "Upkeep and city charges", "amount": 1600, "note": "" }
+   ]
+  },
+  "cm": {
+   "name": "Carol Morsani Hall", "seats": 3203, "reach": 2551, "seatsNote": "counted in the game; 2,551 of them can be walked to and see the stage, so no more are sold",
+   "sell": { "base": 0.86, "spread": 0.09, "matinee": 0.02, "most": 0.97, "salt": 41, "note": "the game's own rule (THE FOURTH HOUSE: THE AUDIENCE, `fill`). Nothing is sold until Beetlejuice has an opening date" },
+   "bands": [
+    { "name": "Best seats", "share": 0.12, "price": 159, "note": "a known title on the road" },
+    { "name": "Front and middle", "share": 0.33, "price": 109, "note": "" },
+    { "name": "Mezzanine", "share": 0.35, "price": 75, "note": "" },
+    { "name": "Balcony and gallery", "share": 0.20, "price": 45, "note": "" }
+   ],
+   "show": [
+    { "name": "Actors and stage managers (30)", "amount": 13100, "note": "$2,799 a week each over 8 shows, plus 25 %" },
+    { "name": "Musicians (14)", "amount": 5000, "note": "" },
+    { "name": "Stage crew, wardrobe and wigs (60)", "amount": 24000, "note": "a big moving set: about $320 each a show, plus 25 %" },
+    { "name": "Ushers, box office and door staff (100)", "amount": 11200, "note": "" },
+    { "name": "Advertising", "amount": 16000, "note": "" },
+    { "name": "Hire of lights and sound, repairs, laundry", "amount": 14000, "note": "" },
+    { "name": "Management, insurance and accounts", "amount": 9000, "note": "" }
+   ],
+   "share": [
+    { "name": "Royalties to the writers and creative team", "pct": 14, "note": "somebody else's show" },
+    { "name": "Card and ticketing fees", "pct": 3, "note": "" }
+   ],
+   "day": [
+    { "name": "Caretakers, security and box office", "amount": 2800, "note": "" },
+    { "name": "Heat, light and water", "amount": 1500, "note": "" },
+    { "name": "Building insurance", "amount": 900, "note": "" },
+    { "name": "Upkeep and city charges", "amount": 1700, "note": "" }
+   ]
+  }
+ },
+ "trapdoor": {
+  "name": "The Trapdoor",
+  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": null, "minigolf": null },
+  "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
+  "sales": {
+   "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },
+   "bowling": { "weekday": 50, "evening": 65, "weekend": 80, "eveningFrom": "17:00", "shoes": 6, "note": "a lane for an hour (up to six people): weekday, weekday evening, weekend or holiday; then shoe hire a head. Manhattan lanes ask about $50 an hour, or $9 to $12 a head a game" },
+   "arcade": { "each": 26, "note": "what one visitor puts on a play card; a whole afternoon out at a place like this is about $35" },
+   "lasertag": { "each": 14, "note": "a match; $10 to $15 is usual" },
+   "minigolf": { "each": 16, "note": "a round of nine glowing holes; New York asks $12 to $22 for eighteen" },
+   "cafe": { "each": 15, "note": "food and drink a head at the cafe" },
+   "party": { "room": 350, "each": 32, "note": "a party room for the afternoon, then food and a host a head" },
+   "shop": { "each": 9, "note": "what somebody who stops at the shop spends, on average" }
+  },
+  "stock": {
+   "cafe": { "pct": 27, "name": "Food and drink bought in", "note": "Dave & Buster's pays 25 to 26 % of its food sales" },
+   "party": { "pct": 20, "name": "Party food and balloons", "note": "of the party money" },
+   "shop": { "pct": 45, "name": "Things for the shop", "note": "" },
+   "arcade": { "pct": 9, "name": "Prizes", "note": "Dave & Buster's pays 8 % of its games money" }
+  },
+  "wages": {
+   "extraPct": 14, "extraNote": "payroll tax and workers' insurance on top of the hourly wage",
+   "aroundHours": 1.5, "aroundNote": "paid hours before opening and after closing",
+   "note": "people on at once, on average, on a weekday and on a weekend or holiday; the hour's pay is the New York area's average for the job (2023) plus about a tenth. New York's minimum is $17",
+   "roles": [
+    { "floor": "f1", "for": null, "name": "Front desk", "rate": 19, "weekday": 1, "weekend": 3, "note": "" },
+    { "floor": "f1", "for": null, "name": "Cafe servers", "rate": 21, "weekday": 2, "weekend": 4, "note": "" },
+    { "floor": "f1", "for": null, "name": "Cooks", "rate": 22.5, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "f1", "for": null, "name": "Party hosts", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "f1", "for": null, "name": "Cleaner", "rate": 23, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "f2", "for": "escape", "name": "Game masters", "rate": 21, "weekday": 3, "weekend": 5, "note": "each watches two or three rooms from the camera room" },
+    { "floor": "f2", "for": "escape", "name": "Reset crew", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "f2", "for": "escape", "name": "Props technician", "rate": 32, "weekday": 0.5, "weekend": 1, "note": "" },
+    { "floor": "f2", "for": "escape", "name": "Cleaner", "rate": 23, "weekday": 0.5, "weekend": 1, "note": "" },
+    { "floor": "f3", "for": "arcade", "name": "Arcade attendants", "rate": 19, "weekday": 1, "weekend": 3, "note": "" },
+    { "floor": "f3", "for": "arcade", "name": "Prize counter", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "f3", "for": "arcade", "name": "Arcade technician", "rate": 32, "weekday": 1, "weekend": 1, "note": "" },
+    { "floor": "f3", "for": "arcade", "name": "Cleaner", "rate": 23, "weekday": 0.5, "weekend": 1, "note": "" },
+    { "floor": "f4", "for": "bowling", "name": "Lane attendants", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "f4", "for": "bowling", "name": "Shoe desk", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "f4", "for": "bowling", "name": "Pinsetter technician", "rate": 34, "weekday": 1, "weekend": 1, "note": "keeps the twelve pinsetters going and does nothing else" },
+    { "floor": "f4", "for": "bowling", "name": "Cleaner", "rate": 23, "weekday": 0.5, "weekend": 1, "note": "" },
+    { "floor": "b1", "for": "lasertag", "name": "Laser tag marshals", "rate": 20, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "b1", "for": "minigolf", "name": "Mini golf desk", "rate": 19, "weekday": 1, "weekend": 1, "note": "" },
+    { "floor": "b1", "for": "lasertag", "name": "Laser tag technician", "rate": 32, "weekday": 0.5, "weekend": 1, "note": "" },
+    { "floor": "b1", "for": "lasertag|minigolf", "name": "Cleaner", "rate": 23, "weekday": 0.5, "weekend": 1, "note": "" },
+    { "floor": "all", "for": null, "name": "Managers", "rate": 34, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "all", "for": null, "name": "Security", "rate": 23, "weekday": 1, "weekend": 2, "note": "" },
+    { "floor": "all", "for": null, "name": "Building engineer", "rate": 38, "weekday": 1, "weekend": 1, "note": "lifts, boilers, air" }
+   ]
+  },
+  "repairs": {
+   "note": "a day, every day: the heavy part of running a place like this. Repairs, and the money put by to replace what wears out",
+   "f1": [{ "name": "Kitchen, seats and floors", "amount": 260, "note": "" }],
+   "escape": [{ "name": "Mending props, locks and sets", "amount": 420, "note": "ten rooms handled by a hundred teams a day" }, { "name": "Put by for new sets", "amount": 300, "note": "a new set every year or so for each room" }],
+   "arcade": [{ "name": "Parts and repairs for the machines", "amount": 520, "note": "" }, { "name": "Put by for new machines", "amount": 650, "note": "a machine lasts five to seven years" }],
+   "bowling": [{ "name": "Pinsetter parts and lane oil", "amount": 560, "note": "twelve pinsetters" }, { "name": "Pins, balls and shoes", "amount": 120, "note": "a set of pins lasts a year or so" }, { "name": "Put by for new lanes and pinsetters", "amount": 480, "note": "" }],
+   "lasertag": [{ "name": "Vests, phasers and batteries", "amount": 190, "note": "" }, { "name": "Put by for new kit", "amount": 160, "note": "" }],
+   "minigolf": [{ "name": "Putters, balls, paint and carpet", "amount": 110, "note": "" }, { "name": "Put by for new holes", "amount": 80, "note": "" }],
+   "all": [{ "name": "Lifts: service and inspections", "amount": 260, "note": "two for visitors, one for freight" }, { "name": "Roof, air, plumbing and fire alarms", "amount": 700, "note": "" }, { "name": "Cleaning supplies", "amount": 180, "note": "" }]
+  },
+  "building": {
+   "floorSqFt": 17500, "floorSqFtNote": "measured from the building's own plan (1,630 square metres a floor)",
+   "rentSqFtYear": 38, "rentNote": "rent for each floor in use. Shops at street level on Times Square ask $960 and up, but four of these five floors are up or down stairs; $38 keeps rent near a fifth of the takings",
+   "powerSqFtYear": 6, "powerNote": "electricity at 28 cents a unit for a busy building (about 16 units a square foot a year), and gas and water",
+   "insuranceDay": 700, "insuranceNote": "public liability for a place where people run about in the dark: about 2 % of the takings",
+   "cardPct": 3, "cardNote": "card fees",
+   "advertisingPct": 3, "advertisingNote": ""
+  }
+ },
+ "projects": [
+  { "n": 1, "id": "show-small", "group": "Shows", "name": "A new small show", "what": "One act, about five actors, in Theatre 2's size of house", "price": 900000, "note": "off-Broadway shows of that size were made for $500,000 and $1 million" },
+  { "n": 2, "id": "show-full", "group": "Shows", "name": "A new full musical", "what": "Two acts, a company of twenty or so, a full set and lights", "price": 7500000, "note": "smaller musicals and revivals come in under $10 million" },
+  { "n": 3, "id": "show-large", "group": "Shows", "name": "A new large-scale musical", "what": "The biggest sort: flying, moving scenery, a company of thirty", "price": 22000000, "note": "$17 to $23 million is usual, and some now pass $25 million" },
+  { "n": 4, "id": "show-more", "group": "Shows", "name": "Add to a show you have", "what": "New scenes, a new set piece or new costumes for a show that is running", "price": 450000, "note": "my estimate: about a twentieth of a full musical" },
+  { "n": 5, "id": "theatre-small", "group": "Theatres", "name": "A new small theatre", "what": "About 350 seats", "price": 35000000, "note": "about $100,000 a seat, as new halls in Texas and Oregon were costed" },
+  { "n": 6, "id": "theatre-large", "group": "Theatres", "name": "A new big theatre", "what": "About 1,500 seats", "price": 150000000, "note": "a 1,500-seat hall was costed at $146 to $158 million" },
+  { "n": 7, "id": "building-small", "group": "Buildings", "name": "A new building, two floors", "what": "An empty finished building on the street, ready for something to go in", "price": 12000000, "note": "20,000 square feet at $600: twice what a plain hall costs elsewhere, as New York does" },
+  { "n": 8, "id": "building-large", "group": "Buildings", "name": "A new building, five floors", "what": "The size of The Trapdoor", "price": 52000000, "note": "87,500 square feet at about $600" },
+  { "n": 9, "id": "floor", "group": "The Trapdoor and other buildings", "name": "Another floor on a building", "what": "Built on top or dug underneath, finished, with nothing in it yet", "price": 6500000, "note": "17,500 square feet at about $370" },
+  { "n": 10, "id": "attraction", "group": "The Trapdoor and other buildings", "name": "A new attraction", "what": "A whole new thing to play on a floor you already have", "price": 2000000, "note": "twelve bowling lanes alone are $125,000 to $150,000 each" },
+  { "n": 11, "id": "attraction-more", "group": "The Trapdoor and other buildings", "name": "Add to an attraction", "what": "More lanes, more machines, more holes, a bigger arena", "price": 400000, "note": "three lanes, or twenty-five arcade machines" },
+  { "n": 12, "id": "escape-set", "group": "The Trapdoor and other buildings", "name": "A new escape room", "what": "A new room's set and puzzles", "price": 90000, "note": "guides say $20,000 to $80,000 for the set alone" }
+ ]
+}

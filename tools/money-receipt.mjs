@@ -1,0 +1,5 @@
+// Is a receipt real? node tools/money-receipt.mjs MT-XXXX-XXXX-XXXX [more codes] → the item, its price and the date, or INVALID (exit 1).
+// The code holds them itself, with a check value (assets/money/ledger.js, RECEIPTS). An honour system: it catches a mistyped code, not a forger.
+import fs from 'node:fs'; import { readReceipt, money, longDate } from '../assets/money/ledger.js';
+const P = JSON.parse(fs.readFileSync(new URL('../assets/money/rates.json', import.meta.url), 'utf8')).projects, codes = process.argv.slice(2); if (!codes.length) { console.log('node tools/money-receipt.mjs MT-XXXX-XXXX-XXXX'); process.exit(2); }
+for (const c of codes) { const q = readReceipt(c), p = q && P.find(x => x.n === q.n); if (!p) { console.log(`${c}: INVALID`); process.exitCode = 1; continue; } console.log(`${q.code}: ${p.name}, ${money(q.price)}, bought ${longDate(q.date)} ${q.date.slice(0, 4)}${q.seq ? ` (number ${q.seq + 1} that day)` : ''}${q.price !== p.price ? ` (today's price is ${money(p.price)})` : ''}`); }

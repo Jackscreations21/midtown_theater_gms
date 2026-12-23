@@ -3773,3 +3773,11 @@ include the place a failure would show — the corridor behind the house, not on
 - **Test harness: the module cache survives a reload.** `Network.setCacheDisabled` or an edited module is the old one.
 - **Test harness: without a click there is no sound context** and anything that waits for one looks broken: `Input.dispatchMouseEvent`.
 - **An inserted `//` comment in the middle of a one-line function comments out the rest of it**: `node --check` every module after an edit.
+
+## From the money (2026-12-23, `money-system`; Jack: "add the money system back")
+
+- **`MIDTOWN.houses` and `opDark` answer for this tab, not for the calendar**: a preview, `?openings=0`, a struck stage or Wrong Way on the stage all
+  change them. Anything that must be the same at every load reads `OPENINGS` and `DARK_DATES` themselves.
+- **A hall's seats are not the seats it can sell**: Carol Morsani has 3,203 and people can reach 2,551 (house 1: 340 and 325). `fill` is a share of all of them, cut off at the reached ones.
+- **A purchase or a tick kept beside worked-out figures**: keep only the first; the finished days in `midtown.money.days` carry a print of the prices and dates they came from and are thrown away when it changes.
+- **The escape rooms' `visits.js` imports `three` through the kit**, so node needs it stood in for (`tools/money-node.mjs`, `registerHooks`), and a Worker cannot have it at all (no import map in a worker).
