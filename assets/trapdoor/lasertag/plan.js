@@ -55,7 +55,9 @@ export const rampY = (r, z) => r.y0 + (r.y1 - r.y0) * (z - r.rect[2]) / (r.rect[
 const RS = 11, ramp = []; for (const r of RAMPS) for (let i = 0; i < RS; i++) { const L = (r.rect[3] - r.rect[2]) / RS, a = r.rect[2] + i * L, y = rampY(r, a + L / 2), lo = Math.min(rampY(r, a), rampY(r, a + L)); ramp.push([r.rect[0], r.rect[1], 0, Math.max(0.02, lo - 0.03), a, a + L]); for (const x of [r.rect[0], r.rect[1] - T]) ramp.push([x, x + T, 0, y + 1.0, a, a + L]); }
 export const RAMPSOLIDS = ramp;
 const flat = (L, h) => L.map(([a, b, c, d]) => [a, b, 0, h, c, d]);
+export const STAFF = { shelf: [34.42, 30.62], bench: [37.95, 29.42] };        // our corner of the staff area (venue.json, `yours`), either side of its door to the public
 export const FURNITURE = [
+  [34.4, 34.88, 0, 1.9, 29.62, 31.62], [37.3, 38.58, 0, 0.92, 29.4, 30.08],
   [17.95, 20.45, 0, FRONT.desk.h, 16.25, 16.86], [FRONT.rack.x - FRONT.rack.half, FRONT.rack.x + FRONT.rack.half, 0, 2.0, FRONT.rack.z0, FRONT.rack.z1], ...FRONT.benches.map(b => [b.x - 0.2, b.x + 0.2, 0, 0.42, b.z0, b.z1]),
   [23.7, 24.0, 0, 1.0, 10.3, 13.7], [11.0, 11.45, 0, 0.95, 17.4, 19.6],                                  // the plinth under the rules screen; the wipe-down counter
 ];
