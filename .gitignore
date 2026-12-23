@@ -17,6 +17,10 @@ assets/audio/*
 # (assets/pembertons-show.json names them). Named as a folder on purpose, as The Understudy's.
 !assets/audio/pembertons/
 !assets/audio/pembertons/**
+# Wrong Way (2026-12-22): the play's own spoken recordings (Kokoro voices), made for this game; assets/wrong-way-show.json
+# names them. Its nine Sublime songs are the owner's copies in assets/audio/local/wrong-way/, LOCAL ONLY, never committed.
+!assets/audio/wrong-way/
+!assets/audio/wrong-way/**
 # Beetlejuice on Carol Morsani's stage (RULING GW, Jack, 2026-12-21: "just do it how the old game did it for the sound" —
 # as gms-theater's RULING BI, the recording is committed and served with the game). It covers THIS recording only: the
 # three files act1.m4a, act2.m4a, preshow.mp3 in this one folder. Hamilton's soundtrack and the Understudy's closing songs

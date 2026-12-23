@@ -1,0 +1,4126 @@
+{
+ "clips": {
+  "act1-scene1": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene1.mp3",
+   "lines": 103,
+   "hard": [
+    "WALT: (quiet now, which is worse)",
+    "LYLE: (a whisper)",
+    "ANNIE: (a whisper)"
+   ],
+   "index": [
+    {
+     "t": 12.6,
+     "who": "WALT",
+     "text": "Gas company."
+    },
+    {
+     "t": 14.34,
+     "who": "KENNY",
+     "text": "How much?"
+    },
+    {
+     "t": 15.86,
+     "who": "WALT",
+     "text": "Don't ask me how much. They want it Friday."
+    },
+    {
+     "t": 19.35,
+     "who": "KENNY",
+     "text": "Everybody wants it Friday."
+    },
+    {
+     "t": 21.83,
+     "who": "WALT",
+     "text": "Annie. That's the good pot. You scrub it, you don't sand it."
+    },
+    {
+     "t": 25.98,
+     "who": "ANNIE",
+     "text": "It's burned."
+    },
+    {
+     "t": 27.4,
+     "who": "WALT",
+     "text": "Then it's burned. Let it soak."
+    },
+    {
+     "t": 31.24,
+     "who": "KENNY",
+     "text": "We got any milk?"
+    },
+    {
+     "t": 32.98,
+     "who": "ANNIE",
+     "text": "You drank it."
+    },
+    {
+     "t": 34.4,
+     "who": "KENNY",
+     "text": "I drank it this morning. There's supposed to be more."
+    },
+    {
+     "t": 37.97,
+     "who": "ANNIE",
+     "text": "Then go to the store."
+    },
+    {
+     "t": 39.73,
+     "who": "KENNY",
+     "text": "With what?"
+    },
+    {
+     "t": 42.06,
+     "who": "ANNIE",
+     "text": "Mrs. Ochoa says I need four dollars for the trip."
+    },
+    {
+     "t": 45.51,
+     "who": "WALT",
+     "text": "What trip?"
+    },
+    {
+     "t": 46.96,
+     "who": "ANNIE",
+     "text": "The aquarium. In San Pedro. Everybody's going. There's a slip, you have to sign the slip."
+    },
+    {
+     "t": 52.71,
+     "who": "WALT",
+     "text": "Four dollars to look at fish."
+    },
+    {
+     "t": 55.68,
+     "who": "ANNIE",
+     "text": "It's for the bus. The fish are free."
+    },
+    {
+     "t": 58.14,
+     "who": "KENNY",
+     "text": "You can look at fish off the pier for nothing."
+    },
+    {
+     "t": 61.27,
+     "who": "ANNIE",
+     "text": "They're not the same fish."
+    },
+    {
+     "t": 63.16,
+     "who": "KENNY",
+     "text": "Fish is fish."
+    },
+    {
+     "t": 64.79,
+     "who": "ANNIE",
+     "text": "These ones have names. There's an octopus. He's called Rocky. He opens jars."
+    },
+    {
+     "t": 69.83,
+     "who": "WALT",
+     "text": "I'll open a jar. Put it on the table, the slip. I'll look at it."
+    },
+    {
+     "t": 77.62,
+     "who": "KENNY",
+     "text": "I could've used a trip to look at an octopus. Nobody ever took me to look at an octopus."
+    },
+    {
+     "t": 83.62,
+     "who": "WALT",
+     "text": "You went to the county fair."
+    },
+    {
+     "t": 86.41,
+     "who": "KENNY",
+     "text": "Once. I was six. I threw up on the log ride."
+    },
+    {
+     "t": 90.0,
+     "who": "WALT",
+     "text": "And I paid for that. That's what I remember. I paid for the log ride and I paid for the shirt."
+    },
+    {
+     "t": 96.3,
+     "who": "LYLE",
+     "text": "Is there food?"
+    },
+    {
+     "t": 97.68,
+     "who": "KENNY",
+     "text": "There's cereal. There's no milk."
+    },
+    {
+     "t": 100.14,
+     "who": "LYLE",
+     "text": "Then there's no cereal."
+    },
+    {
+     "t": 101.88,
+     "who": "KENNY",
+     "text": "He's got a point."
+    },
+    {
+     "t": 109.72,
+     "who": "WALT",
+     "text": "Electric. Phone. Electric again, they sent it twice. The car."
+    },
+    {
+     "t": 114.74,
+     "who": "KENNY",
+     "text": "The car's paid."
+    },
+    {
+     "t": 116.46,
+     "who": "WALT",
+     "text": "The car's paid to March. It's April."
+    },
+    {
+     "t": 120.77,
+     "who": "WALT",
+     "text": "Door."
+    },
+    {
+     "t": 122.0,
+     "who": "LYLE",
+     "text": "Sorry."
+    },
+    {
+     "t": 123.16,
+     "who": "WALT",
+     "text": "Where you been?"
+    },
+    {
+     "t": 124.79,
+     "who": "LYLE",
+     "text": "Out front of the liquor store."
+    },
+    {
+     "t": 126.67,
+     "who": "KENNY",
+     "text": "Doing what?"
+    },
+    {
+     "t": 128.13,
+     "who": "LYLE",
+     "text": "Standing out front of the liquor store. It's a free country."
+    },
+    {
+     "t": 131.62,
+     "who": "WALT",
+     "text": "Who'd you see?"
+    },
+    {
+     "t": 133.34,
+     "who": "LYLE",
+     "text": "Nobody.  Tobin's car was there."
+    },
+    {
+     "t": 138.88,
+     "who": "WALT",
+     "text": "He say anything?"
+    },
+    {
+     "t": 140.79,
+     "who": "LYLE",
+     "text": "He rolled the window down. He said tell your dad Thursday."
+    },
+    {
+     "t": 144.41,
+     "who": "WALT",
+     "text": "That's all?"
+    },
+    {
+     "t": 145.96,
+     "who": "LYLE",
+     "text": "He said Thursday. Then he rolled it up. It's a nice car, it goes up by itself."
+    },
+    {
+     "t": 150.9,
+     "who": "KENNY",
+     "text": "Thursday's good."
+    },
+    {
+     "t": 152.66,
+     "who": "WALT",
+     "text": "Thursday's fine."
+    },
+    {
+     "t": 158.76,
+     "who": "WALT",
+     "text": "Annie, you hear that?"
+    },
+    {
+     "t": 160.82,
+     "who": "ANNIE",
+     "text": "I'm not deaf."
+    },
+    {
+     "t": 162.25,
+     "who": "WALT",
+     "text": "Kenny'll drive you Thursday. After school. Wear the other shoes, those ones are falling apart."
+    },
+    {
+     "t": 168.62,
+     "who": "ANNIE",
+     "text": "I'm not going."
+    },
+    {
+     "t": 170.14,
+     "who": "KENNY",
+     "text": "Here we go."
+    },
+    {
+     "t": 171.71,
+     "who": "ANNIE",
+     "text": "I'm not going back there."
+    },
+    {
+     "t": 173.6,
+     "who": "WALT",
+     "text": "It's already paid."
+    },
+    {
+     "t": 175.61,
+     "who": "ANNIE",
+     "text": "Then give it back."
+    },
+    {
+     "t": 177.18,
+     "who": "WALT",
+     "text": "It's spent. It's the gas. It's the car. It's the roof you're standing under."
+    },
+    {
+     "t": 182.33,
+     "who": "ANNIE",
+     "text": "Then you go."
+    },
+    {
+     "t": 185.77,
+     "who": "WALT",
+     "text": "Nobody's asking you to like it."
+    },
+    {
+     "t": 188.89,
+     "who": "ANNIE",
+     "text": "Mom wouldn't let you."
+    },
+    {
+     "t": 190.61,
+     "who": "WALT",
+     "text": "Your mother is in Fresno with a man who sells pool tables. Your mother doesn't get a vote. Your mother didn't leave a forwarding address, so I can't even send her the gas bill."
+    },
+    {
+     "t": 200.77,
+     "who": "LYLE",
+     "text": "Dad."
+    },
+    {
+     "t": 201.83,
+     "who": "WALT",
+     "text": "What."
+    },
+    {
+     "t": 202.93,
+     "who": "LYLE",
+     "text": "Maybe we could, I don't know. I could get more hours at the car wash."
+    },
+    {
+     "t": 207.04,
+     "who": "WALT",
+     "text": "You get four hours on a Saturday and you come home with nine dollars and a split lip."
+    },
+    {
+     "t": 212.87,
+     "who": "LYLE",
+     "text": "That was a different thing."
+    },
+    {
+     "t": 214.56,
+     "who": "WALT",
+     "text": "It's always a different thing."
+    },
+    {
+     "t": 217.45,
+     "who": "KENNY",
+     "text": "Who'd you fight?"
+    },
+    {
+     "t": 219.08,
+     "who": "LYLE",
+     "text": "Nobody. A kid from Jordan. He said something."
+    },
+    {
+     "t": 222.21,
+     "who": "KENNY",
+     "text": "About what?"
+    },
+    {
+     "t": 223.78,
+     "who": "LYLE",
+     "text": "Nothing. About nothing."
+    },
+    {
+     "t": 229.43,
+     "who": "WALT",
+     "text": "People talk. You let people talk. Talk's free. Everything else in this house costs money, so you let the free thing alone."
+    },
+    {
+     "t": 238.01,
+     "who": "ANNIE",
+     "text": "I'm going to bed."
+    },
+    {
+     "t": 239.62,
+     "who": "WALT",
+     "text": "Finish the pot."
+    },
+    {
+     "t": 241.46,
+     "who": "ANNIE",
+     "text": "You said let it soak."
+    },
+    {
+     "t": 248.22,
+     "who": "KENNY",
+     "text": "She'll go. She went last time."
+    },
+    {
+     "t": 250.58,
+     "who": "WALT",
+     "text": "You said she cried the whole way last time."
+    },
+    {
+     "t": 254.06,
+     "who": "KENNY",
+     "text": "So she'll cry. She'll get over it."
+    },
+    {
+     "t": 256.78,
+     "who": "WALT",
+     "text": "Don't say it like that."
+    },
+    {
+     "t": 258.95,
+     "who": "KENNY",
+     "text": "How should I say it?"
+    },
+    {
+     "t": 273.63,
+     "who": "LYLE",
+     "text": "Where are you going?"
+    },
+    {
+     "t": 275.07,
+     "who": "ANNIE",
+     "text": "Aunt Rosa's."
+    },
+    {
+     "t": 276.62,
+     "who": "LYLE",
+     "text": "Rosa's in Signal Hill."
+    },
+    {
+     "t": 278.5,
+     "who": "ANNIE",
+     "text": "I know where Rosa is."
+    },
+    {
+     "t": 280.37,
+     "who": "LYLE",
+     "text": "That's like four miles."
+    },
+    {
+     "t": 282.02,
+     "who": "ANNIE",
+     "text": "So I'll walk four miles."
+    },
+    {
+     "t": 284.67,
+     "who": "LYLE",
+     "text": "Eleven dollars. And a bus transfer. I don't know if it's still good."
+    },
+    {
+     "t": 288.84,
+     "who": "ANNIE",
+     "text": "That's your car wash money."
+    },
+    {
+     "t": 290.89,
+     "who": "LYLE",
+     "text": "It was going to be a car. Now it's eleven dollars. Take it."
+    },
+    {
+     "t": 295.64,
+     "who": "ANNIE",
+     "text": "Come with me."
+    },
+    {
+     "t": 296.99,
+     "who": "LYLE",
+     "text": "If I go, he looks for both of us. If you go, he looks for you. And he's lazy."
+    },
+    {
+     "t": 302.03,
+     "who": "ANNIE",
+     "text": "He's not that lazy."
+    },
+    {
+     "t": 303.83,
+     "who": "LYLE",
+     "text": "He's pretty lazy, Annie."
+    },
+    {
+     "t": 309.61,
+     "who": "LYLE",
+     "text": "Don't call here. He listens on the other phone."
+    },
+    {
+     "t": 312.55,
+     "who": "ANNIE",
+     "text": "I know."
+    },
+    {
+     "t": 313.84,
+     "who": "LYLE",
+     "text": "And don't get in anybody's car."
+    },
+    {
+     "t": 315.96,
+     "who": "ANNIE",
+     "text": "I know, Lyle."
+    },
+    {
+     "t": 317.37,
+     "who": "LYLE",
+     "text": "Rosa'll let you stay?"
+    },
+    {
+     "t": 319.09,
+     "who": "ANNIE",
+     "text": "Rosa said if I ever needed. She said it at Grandma's. She said any time, mija."
+    },
+    {
+     "t": 324.37,
+     "who": "LYLE",
+     "text": "People say that at funerals."
+    },
+    {
+     "t": 326.43,
+     "who": "ANNIE",
+     "text": "She meant it. She had her hand on my face when she said it."
+    },
+    {
+     "t": 329.89,
+     "who": "LYLE",
+     "text": "Okay. Then she meant it."
+    },
+    {
+     "t": 342.69,
+     "who": "WALT",
+     "text": "Annie?"
+    },
+    {
+     "t": 343.92,
+     "who": "LYLE",
+     "text": "She's asleep, Dad."
+    }
+   ]
+  },
+  "act1-scene2": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene2.mp3",
+   "lines": 57,
+   "hard": [],
+   "index": [
+    {
+     "t": 18.6,
+     "who": "GIL",
+     "text": "Sixty stops running at one."
+    },
+    {
+     "t": 22.29,
+     "who": "GIL",
+     "text": "It's ten after."
+    },
+    {
+     "t": 24.47,
+     "who": "ANNIE",
+     "text": "It'll come."
+    },
+    {
+     "t": 25.81,
+     "who": "GIL",
+     "text": "Okay."
+    },
+    {
+     "t": 29.44,
+     "who": "GIL",
+     "text": "You waiting on the sixty or you waiting on anything?"
+    },
+    {
+     "t": 33.56,
+     "who": "ANNIE",
+     "text": "I'm waiting on the bus."
+    },
+    {
+     "t": 35.41,
+     "who": "GIL",
+     "text": "Which way?"
+    },
+    {
+     "t": 37.06,
+     "who": "ANNIE",
+     "text": "Whichever comes."
+    },
+    {
+     "t": 38.63,
+     "who": "GIL",
+     "text": "That's not a direction, that's a mood."
+    },
+    {
+     "t": 45.79,
+     "who": "GIL",
+     "text": "What are you counting?"
+    },
+    {
+     "t": 48.04,
+     "who": "ANNIE",
+     "text": "Nothing."
+    },
+    {
+     "t": 49.29,
+     "who": "GIL",
+     "text": "You're counting the cars."
+    },
+    {
+     "t": 51.84,
+     "who": "ANNIE",
+     "text": "Twelve since I sat down. Three were taxis."
+    },
+    {
+     "t": 54.9,
+     "who": "GIL",
+     "text": "That's good. That's a good habit. Count everything. People who count things don't get cheated."
+    },
+    {
+     "t": 60.82,
+     "who": "ANNIE",
+     "text": "Everybody gets cheated."
+    },
+    {
+     "t": 62.75,
+     "who": "GIL",
+     "text": "How old are you, forty?"
+    },
+    {
+     "t": 66.38,
+     "who": "GIL",
+     "text": "I used to sit out here. Right here, this bench, when it was a different bench. Wooden. I carved my name in it. My old man drank at the Seaside, used to be on the corner there, it's a laundromat now. I'd wait for him to come out so I could walk him home, because if I didn't walk him home he'd walk into the Boulevard. Every night. One night I just didn't wait."
+    },
+    {
+     "t": 84.54,
+     "who": "ANNIE",
+     "text": "Where'd you go?"
+    },
+    {
+     "t": 85.92,
+     "who": "GIL",
+     "text": "Places.  Same as you. First night's the worst. After that it's just nights."
+    },
+    {
+     "t": 91.32,
+     "who": "ANNIE",
+     "text": "Did he walk into the Boulevard?"
+    },
+    {
+     "t": 93.49,
+     "who": "GIL",
+     "text": "No. He found his own way home. Turned out he didn't need me at all.  That's the other thing nobody tells you."
+    },
+    {
+     "t": 105.22,
+     "who": "GIL",
+     "text": "Cop."
+    },
+    {
+     "t": 106.63,
+     "who": "ANNIE",
+     "text": "How do you know?"
+    },
+    {
+     "t": 108.12,
+     "who": "GIL",
+     "text": "Slowed down and didn't stop. A cop slows down and doesn't stop. Anybody else either stops or doesn't slow down.  You could've waved him down. You didn't."
+    },
+    {
+     "t": 119.66,
+     "who": "ANNIE",
+     "text": "Neither did you."
+    },
+    {
+     "t": 121.19,
+     "who": "GIL",
+     "text": "No. Neither did I."
+    },
+    {
+     "t": 124.63,
+     "who": "GIL",
+     "text": "I'll tell you how I know. Nobody sits at a bus stop at one in the morning with a school bag and their laces in double knots unless they're going somewhere or they're leaving somewhere. And you don't look like you're going somewhere."
+    },
+    {
+     "t": 137.01,
+     "who": "ANNIE",
+     "text": "You don't know what I look like."
+    },
+    {
+     "t": 138.96,
+     "who": "GIL",
+     "text": "No. That's fair."
+    },
+    {
+     "t": 146.15,
+     "who": "GIL",
+     "text": "I know your dad."
+    },
+    {
+     "t": 149.15,
+     "who": "GIL",
+     "text": "Walt. Walt Kessler. Everybody knows Walt. Walt owes the whole Boulevard money. Walt owes the guy who owns that liquor store forty dollars from the Super Bowl."
+    },
+    {
+     "t": 159.43,
+     "who": "ANNIE",
+     "text": "I don't know him."
+    },
+    {
+     "t": 160.99,
+     "who": "GIL",
+     "text": "Okay.  And I know Tobin."
+    },
+    {
+     "t": 169.56,
+     "who": "ANNIE",
+     "text": "I'm going to my aunt's."
+    },
+    {
+     "t": 171.45,
+     "who": "GIL",
+     "text": "Sure."
+    },
+    {
+     "t": 172.91,
+     "who": "ANNIE",
+     "text": "She's waiting up."
+    },
+    {
+     "t": 174.5,
+     "who": "GIL",
+     "text": "That's nice. That's nice of her. Where's she live?"
+    },
+    {
+     "t": 178.16,
+     "who": "ANNIE",
+     "text": "Close."
+    },
+    {
+     "t": 179.45,
+     "who": "GIL",
+     "text": "Then why are you waiting for a bus?"
+    },
+    {
+     "t": 184.51,
+     "who": "GIL",
+     "text": "Look. I'm not him. Tobin's small. Tobin's a guy with a nice car who thinks the car makes him somebody. I'm just a guy who sits down and has a conversation. I got a friend has a place in Wilmington. A lady. Kids who need a place, she gives them a place. Hot meal. Clean sheets. She doesn't ask a lot of questions."
+    },
+    {
+     "t": 202.16,
+     "who": "ANNIE",
+     "text": "What's it cost?"
+    },
+    {
+     "t": 203.64,
+     "who": "GIL",
+     "text": "Nothing."
+    },
+    {
+     "t": 205.14,
+     "who": "ANNIE",
+     "text": "Nothing ever costs nothing."
+    },
+    {
+     "t": 207.28,
+     "who": "GIL",
+     "text": "Nothing up front."
+    },
+    {
+     "t": 209.49,
+     "who": "ANNIE",
+     "text": "That's a cost. That's just a cost later."
+    },
+    {
+     "t": 212.25,
+     "who": "GIL",
+     "text": "Who taught you that?"
+    },
+    {
+     "t": 214.48,
+     "who": "ANNIE",
+     "text": "Nobody."
+    },
+    {
+     "t": 215.83,
+     "who": "GIL",
+     "text": "Somebody did. Somebody always does.  That's the thing nobody tells you about leaving. You take it all with you. Everything they taught you. You can get on any bus you want. It all gets on with you."
+    },
+    {
+     "t": 233.92,
+     "who": "GIL",
+     "text": "Bus money. That one's free. Card's not. Card is for when you get tired of walking four miles."
+    },
+    {
+     "t": 240.35,
+     "who": "ANNIE",
+     "text": "How do you know it's four miles?"
+    },
+    {
+     "t": 242.38,
+     "who": "GIL",
+     "text": "Signal Hill's four miles. Everybody's got an aunt in Signal Hill."
+    },
+    {
+     "t": 247.47,
+     "who": "ANNIE",
+     "text": "I don't need your money."
+    },
+    {
+     "t": 249.19,
+     "who": "GIL",
+     "text": "Everybody needs money. That's not a weakness. That's just the weather."
+    },
+    {
+     "t": 259.97,
+     "who": "GIL",
+     "text": "There you go."
+    },
+    {
+     "t": 267.82,
+     "who": "GIL",
+     "text": "Okay. It'll be there."
+    },
+    {
+     "t": 270.97,
+     "who": "GIL",
+     "text": "That one's going the wrong way."
+    },
+    {
+     "t": 273.71,
+     "who": "ANNIE",
+     "text": "Good."
+    }
+   ]
+  },
+  "act1-scene3": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene3.mp3",
+   "lines": 115,
+   "hard": [],
+   "index": [
+    {
+     "t": 11.4,
+     "who": "ANNIE",
+     "text": "Is that the same string?"
+    },
+    {
+     "t": 13.22,
+     "who": "CAL",
+     "text": "It's a different string."
+    },
+    {
+     "t": 15.17,
+     "who": "ANNIE",
+     "text": "It's the same string you were doing when I left."
+    },
+    {
+     "t": 18.02,
+     "who": "CAL",
+     "text": "I did all the other ones. Then I came back round to this one. It drifts."
+    },
+    {
+     "t": 22.17,
+     "who": "ANNIE",
+     "text": "It drifts because you keep touching it."
+    },
+    {
+     "t": 24.61,
+     "who": "CAL",
+     "text": "That's what my uncle says about his toupee."
+    },
+    {
+     "t": 27.52,
+     "who": "ANNIE",
+     "text": "Your uncle's toupee doesn't drift, it migrates. It goes south for the winter."
+    },
+    {
+     "t": 33.0,
+     "who": "ANNIE",
+     "text": "No. Domino, no. That's not for you."
+    },
+    {
+     "t": 35.78,
+     "who": "CAL",
+     "text": "What is it?"
+    },
+    {
+     "t": 37.33,
+     "who": "ANNIE",
+     "text": "Day-old from the bakery. Mrs. Ruiz was going to throw them out. And four eggs, and I didn't pay for the eggs, so don't ask me about the eggs."
+    },
+    {
+     "t": 46.55,
+     "who": "CAL",
+     "text": "I would never ask you about the eggs."
+    },
+    {
+     "t": 49.97,
+     "who": "ANNIE",
+     "text": "Did you read this?"
+    },
+    {
+     "t": 51.62,
+     "who": "CAL",
+     "text": "I read the top part."
+    },
+    {
+     "t": 53.76,
+     "who": "ANNIE",
+     "text": "The top part says \"Notice\"."
+    },
+    {
+     "t": 55.84,
+     "who": "CAL",
+     "text": "I got the general idea from the top part."
+    },
+    {
+     "t": 58.79,
+     "who": "ANNIE",
+     "text": "He wants the two months by the fifteenth or he wants us out by the first."
+    },
+    {
+     "t": 63.26,
+     "who": "CAL",
+     "text": "Which first?"
+    },
+    {
+     "t": 64.81,
+     "who": "ANNIE",
+     "text": "Cal."
+    },
+    {
+     "t": 65.99,
+     "who": "CAL",
+     "text": "I'm asking. There's a lot of firsts."
+    },
+    {
+     "t": 68.58,
+     "who": "ANNIE",
+     "text": "The first of next month."
+    },
+    {
+     "t": 70.51,
+     "who": "CAL",
+     "text": "That's a long way off."
+    },
+    {
+     "t": 72.55,
+     "who": "ANNIE",
+     "text": "It's nineteen days."
+    },
+    {
+     "t": 74.24,
+     "who": "CAL",
+     "text": "See, you count it in days, it sounds short. Count it in hours. It's like four hundred hours. You can do a lot in four hundred hours."
+    },
+    {
+     "t": 81.69,
+     "who": "ANNIE",
+     "text": "Like what?"
+    },
+    {
+     "t": 83.07,
+     "who": "CAL",
+     "text": "Like, I don't know. Sleep. Sleep's maybe a hundred and fifty of them.  That still leaves a lot."
+    },
+    {
+     "t": 90.63,
+     "who": "CAL",
+     "text": "We got the party Saturday. Sancho's cousin's backyard. Sixty bucks and all we can eat."
+    },
+    {
+     "t": 95.97,
+     "who": "ANNIE",
+     "text": "Sixty bucks split three ways."
+    },
+    {
+     "t": 98.2,
+     "who": "CAL",
+     "text": "And all we can eat. You're not counting all we can eat. Have you seen Sancho eat?"
+    },
+    {
+     "t": 102.79,
+     "who": "ANNIE",
+     "text": "That's twenty dollars each and a stomach ache."
+    },
+    {
+     "t": 105.68,
+     "who": "CAL",
+     "text": "That's the music business."
+    },
+    {
+     "t": 108.58,
+     "who": "RAY",
+     "text": "Nobody move. I got carnitas."
+    },
+    {
+     "t": 111.02,
+     "who": "CAL",
+     "text": "Sancho!"
+    },
+    {
+     "t": 112.35,
+     "who": "RAY",
+     "text": "I got carnitas, I got a lead on a van, and I got the worst news you ever heard."
+    },
+    {
+     "t": 117.57,
+     "who": "ANNIE",
+     "text": "Give me the carnitas first."
+    },
+    {
+     "t": 120.51,
+     "who": "ANNIE",
+     "text": "What's the news?"
+    },
+    {
+     "t": 121.99,
+     "who": "RAY",
+     "text": "Hector quit."
+    },
+    {
+     "t": 123.33,
+     "who": "CAL",
+     "text": "Hector can't quit. Hector's the drummer."
+    },
+    {
+     "t": 126.04,
+     "who": "RAY",
+     "text": "He got a job at the shipyard. Benefits. Dental. He showed me a card that says dental on it."
+    },
+    {
+     "t": 132.13,
+     "who": "CAL",
+     "text": "So we're a two-piece."
+    },
+    {
+     "t": 134.19,
+     "who": "RAY",
+     "text": "We're a two-piece with a van, maybe, and no drummer."
+    },
+    {
+     "t": 137.27,
+     "who": "CAL",
+     "text": "We were barely a three-piece."
+    },
+    {
+     "t": 139.56,
+     "who": "RAY",
+     "text": "We were a beautiful three-piece."
+    },
+    {
+     "t": 141.6,
+     "who": "ANNIE",
+     "text": "What van?"
+    },
+    {
+     "t": 142.93,
+     "who": "RAY",
+     "text": "My cousin Tito's friend's got a van. It's got a sliding door and a mattress in the back and only a little bit of the floor is missing."
+    },
+    {
+     "t": 150.92,
+     "who": "CAL",
+     "text": "How much of the floor?"
+    },
+    {
+     "t": 152.98,
+     "who": "RAY",
+     "text": "You can see the road. But only if you look. If you don't look, it's like there's a floor."
+    },
+    {
+     "t": 158.13,
+     "who": "ANNIE",
+     "text": "That's how you live your whole life, Sancho."
+    },
+    {
+     "t": 160.78,
+     "who": "RAY",
+     "text": "That's right. That's exactly right. Don't look down."
+    },
+    {
+     "t": 168.84,
+     "who": "ANNIE",
+     "text": "Why does everybody call you Sancho?"
+    },
+    {
+     "t": 171.37,
+     "who": "RAY",
+     "text": "Long story."
+    },
+    {
+     "t": 172.77,
+     "who": "CAL",
+     "text": "It's not long. It's a short story."
+    },
+    {
+     "t": 175.4,
+     "who": "RAY",
+     "text": "It's a sad story."
+    },
+    {
+     "t": 176.99,
+     "who": "CAL",
+     "text": "Ninth grade. Mr. Duarte's Spanish class. We had to do Don Quixote, the play. I was Quixote. He was Sancho."
+    },
+    {
+     "t": 183.61,
+     "who": "RAY",
+     "text": "I was very good."
+    },
+    {
+     "t": 185.11,
+     "who": "CAL",
+     "text": "He was the sidekick. He's been the sidekick ever since."
+    },
+    {
+     "t": 188.43,
+     "who": "RAY",
+     "text": "The sidekick gets the donkey. Nobody remembers that. The sidekick's the one with the donkey."
+    },
+    {
+     "t": 194.15,
+     "who": "ANNIE",
+     "text": "Who got the girl?"
+    },
+    {
+     "t": 195.7,
+     "who": "RAY",
+     "text": "Nobody in that one. That's why it's a sad story."
+    },
+    {
+     "t": 199.8,
+     "who": "RAY",
+     "text": "How long you been tuning that thing, man?"
+    },
+    {
+     "t": 202.09,
+     "who": "CAL",
+     "text": "It drifts."
+    },
+    {
+     "t": 203.55,
+     "who": "RAY",
+     "text": "Two years. I've known you with that guitar two years, I never heard you play a song on it."
+    },
+    {
+     "t": 208.96,
+     "who": "CAL",
+     "text": "I play it."
+    },
+    {
+     "t": 210.53,
+     "who": "RAY",
+     "text": "You tune it. That's not the same."
+    },
+    {
+     "t": 212.61,
+     "who": "CAL",
+     "text": "When it's right I'll play it."
+    },
+    {
+     "t": 214.71,
+     "who": "ANNIE",
+     "text": "He's waiting till it's perfect."
+    },
+    {
+     "t": 216.83,
+     "who": "RAY",
+     "text": "Nothing's perfect, Cal. Rent's due. Play the thing."
+    },
+    {
+     "t": 221.82,
+     "who": "RAY",
+     "text": "Okay. Okay, I gotta go, my mom's got me painting the porch. Saturday. Sixty bucks and all we can eat."
+    },
+    {
+     "t": 229.11,
+     "who": "CAL",
+     "text": "All we can eat."
+    },
+    {
+     "t": 230.89,
+     "who": "RAY",
+     "text": "See you, Annie."
+    },
+    {
+     "t": 232.2,
+     "who": "ANNIE",
+     "text": "See you, Sancho."
+    },
+    {
+     "t": 234.85,
+     "who": "CAL",
+     "text": "He likes you."
+    },
+    {
+     "t": 236.42,
+     "who": "ANNIE",
+     "text": "He likes everybody."
+    },
+    {
+     "t": 238.22,
+     "who": "CAL",
+     "text": "No, he likes you. He brought the good salsa. He never brings the good salsa when it's just me."
+    },
+    {
+     "t": 243.56,
+     "who": "ANNIE",
+     "text": "Then he can bring the good salsa."
+    },
+    {
+     "t": 251.81,
+     "who": "ANNIE",
+     "text": "Two months by the fifteenth."
+    },
+    {
+     "t": 253.78,
+     "who": "CAL",
+     "text": "I'll call my uncle."
+    },
+    {
+     "t": 255.75,
+     "who": "ANNIE",
+     "text": "Your uncle hung up on you last time."
+    },
+    {
+     "t": 258.13,
+     "who": "CAL",
+     "text": "He hung up at the end. The beginning was good."
+    },
+    {
+     "t": 261.15,
+     "who": "ANNIE",
+     "text": "Rosa would give us a loan."
+    },
+    {
+     "t": 263.12,
+     "who": "CAL",
+     "text": "Rosa already gave us a loan."
+    },
+    {
+     "t": 265.65,
+     "who": "ANNIE",
+     "text": "Rosa would give us a second loan."
+    },
+    {
+     "t": 267.96,
+     "who": "CAL",
+     "text": "Rosa looks at me like I'm a stain. She's very polite, she says \"hello Calvin\", and the whole time she's looking at me like a stain she can't get out."
+    },
+    {
+     "t": 276.01,
+     "who": "ANNIE",
+     "text": "She looked at the last one like a stain too. You're a better stain."
+    },
+    {
+     "t": 279.86,
+     "who": "CAL",
+     "text": "That's the nicest thing anybody's said to me."
+    },
+    {
+     "t": 282.88,
+     "who": "ANNIE",
+     "text": "How did we meet? Tell it."
+    },
+    {
+     "t": 284.87,
+     "who": "CAL",
+     "text": "You know how we met."
+    },
+    {
+     "t": 286.89,
+     "who": "ANNIE",
+     "text": "Tell it anyway."
+    },
+    {
+     "t": 288.35,
+     "who": "CAL",
+     "text": "I came into the laundromat on Seventh with one sock."
+    },
+    {
+     "t": 291.77,
+     "who": "ANNIE",
+     "text": "One sock."
+    },
+    {
+     "t": 293.17,
+     "who": "CAL",
+     "text": "One sock. It was my good sock. The other one was on my foot. And I put it in machine nine, the big one, the one for comforters, and I put in two quarters, and you came over and you said—"
+    },
+    {
+     "t": 302.99,
+     "who": "ANNIE",
+     "text": "\"That's a comforter machine.\""
+    },
+    {
+     "t": 304.94,
+     "who": "CAL",
+     "text": "\"That's a comforter machine.\" And I said, it's a very comfortable sock. And you didn't laugh."
+    },
+    {
+     "t": 310.13,
+     "who": "ANNIE",
+     "text": "I laughed later."
+    },
+    {
+     "t": 311.66,
+     "who": "CAL",
+     "text": "You laughed three days later. In the middle of folding somebody's towels. You just started laughing. Mrs. Ruiz thought you were having a fit."
+    },
+    {
+     "t": 319.5,
+     "who": "ANNIE",
+     "text": "It was a very comfortable sock."
+    },
+    {
+     "t": 326.7,
+     "who": "ANNIE",
+     "text": "Name one thing we've got."
+    },
+    {
+     "t": 328.65,
+     "who": "CAL",
+     "text": "A dog."
+    },
+    {
+     "t": 330.11,
+     "who": "ANNIE",
+     "text": "One thing that's not the dog."
+    },
+    {
+     "t": 332.15,
+     "who": "CAL",
+     "text": "A couch."
+    },
+    {
+     "t": 333.48,
+     "who": "ANNIE",
+     "text": "The couch was on the curb."
+    },
+    {
+     "t": 335.3,
+     "who": "CAL",
+     "text": "It's ours now. Possession. Ask a lawyer."
+    },
+    {
+     "t": 338.19,
+     "who": "ANNIE",
+     "text": "Name one thing we're missing."
+    },
+    {
+     "t": 340.14,
+     "who": "CAL",
+     "text": "Rent."
+    },
+    {
+     "t": 341.35,
+     "who": "ANNIE",
+     "text": "Besides rent."
+    },
+    {
+     "t": 344.89,
+     "who": "CAL",
+     "text": "A door that locks."
+    },
+    {
+     "t": 346.89,
+     "who": "ANNIE",
+     "text": "We don't have anything worth stealing."
+    },
+    {
+     "t": 349.18,
+     "who": "CAL",
+     "text": "See? So we don't need one. We're not missing anything."
+    },
+    {
+     "t": 353.1,
+     "who": "CAL",
+     "text": "You painted that crooked."
+    },
+    {
+     "t": 355.2,
+     "who": "ANNIE",
+     "text": "I painted it from memory."
+    },
+    {
+     "t": 357.17,
+     "who": "CAL",
+     "text": "You didn't ask the landlord."
+    },
+    {
+     "t": 359.4,
+     "who": "ANNIE",
+     "text": "He's never coming in here. He's scared of the dog."
+    },
+    {
+     "t": 362.53,
+     "who": "CAL",
+     "text": "She's a dalmatian. She's the least scary dog there is. She's a dog with polka dots."
+    },
+    {
+     "t": 367.4,
+     "who": "ANNIE",
+     "text": "He doesn't know that. He's only seen her through the window, barking at the mailman."
+    },
+    {
+     "t": 372.1,
+     "who": "CAL",
+     "text": "Memory of what?"
+    },
+    {
+     "t": 373.9,
+     "who": "ANNIE",
+     "text": "Just a sun. It's just a sun, Cal."
+    }
+   ]
+  },
+  "act1-scene4": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene4.mp3",
+   "lines": 108,
+   "hard": [
+    "ANNIE: (very quietly, to nobody)"
+   ],
+   "index": [
+    {
+     "t": 6.6,
+     "who": "LUPE",
+     "text": "And he says, he says, \"Ma'am, the machine says it's on the delicate cycle.\" And I said, sir, it's a sleeping bag. There's nothing delicate about it. Your son was sick in it."
+    },
+    {
+     "t": 15.06,
+     "who": "ANNIE",
+     "text": "He tipped you, though."
+    },
+    {
+     "t": 16.69,
+     "who": "LUPE",
+     "text": "He tipped me a dollar and a coupon for the car wash. Happy birthday to me."
+    },
+    {
+     "t": 21.2,
+     "who": "DEE",
+     "text": "Happy birthday, honey."
+    },
+    {
+     "t": 23.36,
+     "who": "LUPE",
+     "text": "Thank you, Dee. Dee knows. Dee's the only one who knows how old I am."
+    },
+    {
+     "t": 27.3,
+     "who": "DEE",
+     "text": "I've seen your license. I'm not saying anything."
+    },
+    {
+     "t": 30.59,
+     "who": "LUPE",
+     "text": "Danny made me a card. He drew me as a horse."
+    },
+    {
+     "t": 33.52,
+     "who": "ANNIE",
+     "text": "Why a horse?"
+    },
+    {
+     "t": 35.01,
+     "who": "LUPE",
+     "text": "I asked him. He said because I'm fast.  I'm choosing to take that as a compliment."
+    },
+    {
+     "t": 40.96,
+     "who": "ANNIE",
+     "text": "It is. He means you're always running."
+    },
+    {
+     "t": 43.55,
+     "who": "LUPE",
+     "text": "I am always running. I run to the bus, I run to the sitter, I run to the machines, I run home. I'm going to die running. They're going to put it on the stone. \"She was fast.\""
+    },
+    {
+     "t": 52.44,
+     "who": "ANNIE",
+     "text": "\"She did the dryers.\""
+    },
+    {
+     "t": 54.18,
+     "who": "LUPE",
+     "text": "\"She did the dryers, and she was fast.\"  To the dryers."
+    },
+    {
+     "t": 57.47,
+     "who": "ANNIE",
+     "text": "To the dryers."
+    },
+    {
+     "t": 62.99,
+     "who": "DEE",
+     "text": "From the gentleman at the end. For the birthday."
+    },
+    {
+     "t": 66.25,
+     "who": "LUPE",
+     "text": "Thank you, gentleman!"
+    },
+    {
+     "t": 69.0,
+     "who": "ANNIE",
+     "text": "We didn't ask him."
+    },
+    {
+     "t": 70.56,
+     "who": "LUPE",
+     "text": "Nobody asks. That's how it works. A man buys you a drink, you say thank you, you turn back round, you keep talking to your friend. You don't have to marry him."
+    },
+    {
+     "t": 78.45,
+     "who": "ANNIE",
+     "text": "I'm just saying we didn't ask."
+    },
+    {
+     "t": 80.46,
+     "who": "LUPE",
+     "text": "You're no fun since you got a boyfriend."
+    },
+    {
+     "t": 83.16,
+     "who": "ANNIE",
+     "text": "I was no fun before."
+    },
+    {
+     "t": 85.07,
+     "who": "LUPE",
+     "text": "That's true. I take it back."
+    },
+    {
+     "t": 87.23,
+     "who": "ANNIE",
+     "text": "Cal says I'm fun."
+    },
+    {
+     "t": 88.95,
+     "who": "LUPE",
+     "text": "Cal thinks a parking ticket is fun. Cal got a parking ticket on his bike once and he framed it."
+    },
+    {
+     "t": 94.31,
+     "who": "ANNIE",
+     "text": "It was a very official ticket."
+    },
+    {
+     "t": 96.49,
+     "who": "LUPE",
+     "text": "It was a ticket for a bike, Annie. That's what I'm saying about Cal."
+    },
+    {
+     "t": 100.93,
+     "who": "BRETT",
+     "text": "Whose birthday?"
+    },
+    {
+     "t": 102.43,
+     "who": "LUPE",
+     "text": "Mine. Twenty-one again."
+    },
+    {
+     "t": 104.47,
+     "who": "BRETT",
+     "text": "Happy birthday. Brett."
+    },
+    {
+     "t": 106.33,
+     "who": "LUPE",
+     "text": "Lupe. That's Annie. She's got a boyfriend."
+    },
+    {
+     "t": 109.12,
+     "who": "ANNIE",
+     "text": "Lupe."
+    },
+    {
+     "t": 110.41,
+     "who": "BRETT",
+     "text": "That's okay. I'm just saying happy birthday. Is it a crime to say happy birthday?"
+    },
+    {
+     "t": 115.47,
+     "who": "LUPE",
+     "text": "Not yet."
+    },
+    {
+     "t": 116.83,
+     "who": "BRETT",
+     "text": "What do you do, Annie?"
+    },
+    {
+     "t": 118.43,
+     "who": "ANNIE",
+     "text": "We work at the laundromat on Seventh."
+    },
+    {
+     "t": 120.85,
+     "who": "BRETT",
+     "text": "Both of you?"
+    },
+    {
+     "t": 122.23,
+     "who": "LUPE",
+     "text": "We're a team. She does the washers, I do the dryers. It's very romantic."
+    },
+    {
+     "t": 126.31,
+     "who": "BRETT",
+     "text": "I'm in commercial real estate."
+    },
+    {
+     "t": 128.56,
+     "who": "ANNIE",
+     "text": "What's commercial?"
+    },
+    {
+     "t": 130.09,
+     "who": "BRETT",
+     "text": "Not houses. Buildings people work in. Strip malls. That new one on Bellflower with the yogurt place, that was me. I mean I didn't build it. I sold it. Twice."
+    },
+    {
+     "t": 139.21,
+     "who": "LUPE",
+     "text": "You sold the yogurt place twice?"
+    },
+    {
+     "t": 141.67,
+     "who": "BRETT",
+     "text": "Buildings are like cars. Everybody wants the one somebody else has."
+    },
+    {
+     "t": 146.14,
+     "who": "LUPE",
+     "text": "Ooh."
+    },
+    {
+     "t": 147.19,
+     "who": "BRETT",
+     "text": "It's not that exciting.  What's your boyfriend do?"
+    },
+    {
+     "t": 150.34,
+     "who": "ANNIE",
+     "text": "He plays guitar."
+    },
+    {
+     "t": 152.05,
+     "who": "BRETT",
+     "text": "In a band?"
+    },
+    {
+     "t": 153.41,
+     "who": "ANNIE",
+     "text": "He's between drummers."
+    },
+    {
+     "t": 155.23,
+     "who": "BRETT",
+     "text": "So he's unemployed."
+    },
+    {
+     "t": 157.01,
+     "who": "ANNIE",
+     "text": "He's picking me up."
+    },
+    {
+     "t": 158.64,
+     "who": "BRETT",
+     "text": "When?"
+    },
+    {
+     "t": 159.71,
+     "who": "ANNIE",
+     "text": "Soon."
+    },
+    {
+     "t": 160.98,
+     "who": "BRETT",
+     "text": "Lucky guy. Does he know he's lucky?"
+    },
+    {
+     "t": 163.32,
+     "who": "ANNIE",
+     "text": "He knows."
+    },
+    {
+     "t": 164.67,
+     "who": "BRETT",
+     "text": "Does he tell you?"
+    },
+    {
+     "t": 166.15,
+     "who": "ANNIE",
+     "text": "That's none of your business."
+    },
+    {
+     "t": 167.97,
+     "who": "BRETT",
+     "text": "You're right. You're right. None of my business. I'm sorry. Dee, I put my foot in it. Get these ladies another round on me, for my foot."
+    },
+    {
+     "t": 175.56,
+     "who": "ANNIE",
+     "text": "We're okay."
+    },
+    {
+     "t": 176.95,
+     "who": "BRETT",
+     "text": "It's for my foot. Not for you. You'd be doing my foot a favour."
+    },
+    {
+     "t": 184.64,
+     "who": "DEE",
+     "text": "Lupe. It's your sitter."
+    },
+    {
+     "t": 189.92,
+     "who": "LUPE",
+     "text": "Yeah. ... How high? ... Did you give him the pink stuff? ... No, the pink. ... Okay. Okay, I'm coming."
+    },
+    {
+     "t": 195.76,
+     "who": "LUPE",
+     "text": "Danny's got a fever. A hundred and two. I gotta go. Come on, I'll drop you."
+    },
+    {
+     "t": 199.84,
+     "who": "ANNIE",
+     "text": "Cal's coming. He said eleven."
+    },
+    {
+     "t": 202.24,
+     "who": "LUPE",
+     "text": "It's quarter after."
+    },
+    {
+     "t": 204.02,
+     "who": "ANNIE",
+     "text": "It's Cal. Eleven's a mood."
+    },
+    {
+     "t": 206.27,
+     "who": "LUPE",
+     "text": "You sure?"
+    },
+    {
+     "t": 207.55,
+     "who": "ANNIE",
+     "text": "Go. Go, go. Kiss him for me."
+    },
+    {
+     "t": 214.08,
+     "who": "BRETT",
+     "text": "Just you and me."
+    },
+    {
+     "t": 215.73,
+     "who": "ANNIE",
+     "text": "And Dee."
+    },
+    {
+     "t": 216.95,
+     "who": "BRETT",
+     "text": "And Dee."
+    },
+    {
+     "t": 219.0,
+     "who": "ANNIE",
+     "text": "Dee, can I use the phone?"
+    },
+    {
+     "t": 221.1,
+     "who": "DEE",
+     "text": "It's a quarter, honey, it's not my phone."
+    },
+    {
+     "t": 233.7,
+     "who": "BRETT",
+     "text": "No answer?"
+    },
+    {
+     "t": 235.09,
+     "who": "ANNIE",
+     "text": "He's on his way."
+    },
+    {
+     "t": 236.72,
+     "who": "DEE",
+     "text": "You want me to try him again in a minute, honey?"
+    },
+    {
+     "t": 239.63,
+     "who": "ANNIE",
+     "text": "He'll come. He's just bad with clocks."
+    },
+    {
+     "t": 242.1,
+     "who": "DEE",
+     "text": "They're all bad with clocks."
+    },
+    {
+     "t": 244.39,
+     "who": "BRETT",
+     "text": "Sure."
+    },
+    {
+     "t": 245.47,
+     "who": "ANNIE",
+     "text": "I'm going to the bathroom."
+    },
+    {
+     "t": 247.42,
+     "who": "BRETT",
+     "text": "Want me to order you anything?"
+    },
+    {
+     "t": 249.43,
+     "who": "ANNIE",
+     "text": "No."
+    },
+    {
+     "t": 250.59,
+     "who": "BRETT",
+     "text": "Water? You should have water."
+    },
+    {
+     "t": 252.48,
+     "who": "ANNIE",
+     "text": "I'm fine."
+    },
+    {
+     "t": 253.83,
+     "who": "BRETT",
+     "text": "I'll watch your drink."
+    },
+    {
+     "t": 264.48,
+     "who": "BRETT",
+     "text": "So where's home?"
+    },
+    {
+     "t": 265.94,
+     "who": "ANNIE",
+     "text": "Fourth Street."
+    },
+    {
+     "t": 267.4,
+     "who": "BRETT",
+     "text": "That's on my way."
+    },
+    {
+     "t": 269.08,
+     "who": "ANNIE",
+     "text": "It's not on anybody's way."
+    },
+    {
+     "t": 271.09,
+     "who": "BRETT",
+     "text": "It could be."
+    },
+    {
+     "t": 272.47,
+     "who": "ANNIE",
+     "text": "No thank you."
+    },
+    {
+     "t": 273.99,
+     "who": "BRETT",
+     "text": "I'm just offering a ride."
+    },
+    {
+     "t": 275.96,
+     "who": "ANNIE",
+     "text": "I said no thank you."
+    },
+    {
+     "t": 279.79,
+     "who": "ANNIE",
+     "text": "That's weird."
+    },
+    {
+     "t": 281.16,
+     "who": "BRETT",
+     "text": "What?"
+    },
+    {
+     "t": 282.19,
+     "who": "ANNIE",
+     "text": "I only had two."
+    },
+    {
+     "t": 283.87,
+     "who": "BRETT",
+     "text": "Three. I bought you one."
+    },
+    {
+     "t": 285.75,
+     "who": "ANNIE",
+     "text": "I didn't drink that one.  Did I drink that one?"
+    },
+    {
+     "t": 289.55,
+     "who": "DEE",
+     "text": "You okay, honey?"
+    },
+    {
+     "t": 291.61,
+     "who": "ANNIE",
+     "text": "I'm fine. I'm. I'm going to wait outside for Cal."
+    },
+    {
+     "t": 295.09,
+     "who": "DEE",
+     "text": "It's cold out. You want me to call you a cab?"
+    },
+    {
+     "t": 298.15,
+     "who": "BRETT",
+     "text": "I got her, Dee."
+    },
+    {
+     "t": 299.66,
+     "who": "ANNIE",
+     "text": "No."
+    },
+    {
+     "t": 300.82,
+     "who": "BRETT",
+     "text": "We're friends. I'm going to get her home. She's had a long day, she does the washers."
+    },
+    {
+     "t": 305.61,
+     "who": "ANNIE",
+     "text": "No. I said no."
+    },
+    {
+     "t": 307.41,
+     "who": "DEE",
+     "text": "Honey?"
+    },
+    {
+     "t": 312.74,
+     "who": "ANNIE",
+     "text": "I don't want to."
+    },
+    {
+     "t": 314.33,
+     "who": "BRETT",
+     "text": "I know. I know. Watch the step."
+    },
+    {
+     "t": 316.43,
+     "who": "ANNIE",
+     "text": "No."
+    },
+    {
+     "t": 319.39,
+     "who": "ANNIE",
+     "text": "No."
+    }
+   ]
+  },
+  "act1-scene5": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene5.mp3",
+   "lines": 95,
+   "hard": [],
+   "index": [
+    {
+     "t": 6.6,
+     "who": "MS. OKAFOR",
+     "text": "Miss Kessler, I am not going to ask you to tell the jury again what happened after you left the Anchor Room. You have told the police. You have told the nurse at Memorial. You have told me. You told it this morning, to all of these people, and you did not have to stop once. I am not going to make you do it twice."
+    },
+    {
+     "t": 23.51,
+     "who": "ANNIE",
+     "text": "Thank you."
+    },
+    {
+     "t": 24.79,
+     "who": "MS. OKAFOR",
+     "text": "I want the jury to know a little about you first. Where do you work, Miss Kessler?"
+    },
+    {
+     "t": 29.97,
+     "who": "ANNIE",
+     "text": "The laundromat on Seventh. Five years in March."
+    },
+    {
+     "t": 33.35,
+     "who": "MS. OKAFOR",
+     "text": "Five years. And before that?"
+    },
+    {
+     "t": 35.49,
+     "who": "ANNIE",
+     "text": "I lived with my aunt in Signal Hill. I finished school there. Then I worked at a bakery, then the laundromat."
+    },
+    {
+     "t": 42.03,
+     "who": "MS. OKAFOR",
+     "text": "Have you ever been arrested?"
+    },
+    {
+     "t": 43.96,
+     "who": "ANNIE",
+     "text": "No."
+    },
+    {
+     "t": 45.12,
+     "who": "MS. OKAFOR",
+     "text": "Have you ever been in a courtroom before?"
+    },
+    {
+     "t": 47.84,
+     "who": "ANNIE",
+     "text": "Once. For my aunt's landlord. He kept her deposit.  We won."
+    },
+    {
+     "t": 54.13,
+     "who": "MS. OKAFOR",
+     "text": "I want to ask you about the door."
+    },
+    {
+     "t": 56.32,
+     "who": "ANNIE",
+     "text": "Okay."
+    },
+    {
+     "t": 57.57,
+     "who": "MS. OKAFOR",
+     "text": "When you were standing at the door of the bar, with the defendant's arm around you. Did you say anything to him?"
+    },
+    {
+     "t": 64.44,
+     "who": "ANNIE",
+     "text": "I said no."
+    },
+    {
+     "t": 65.9,
+     "who": "MS. OKAFOR",
+     "text": "How many times?"
+    },
+    {
+     "t": 67.49,
+     "who": "ANNIE",
+     "text": "Four.  I counted, after. I count things. I said it at the bar when he said about the ride, and I said it when I stood up, and I said it to Dee, and I said it at the door."
+    },
+    {
+     "t": 78.76,
+     "who": "MS. OKAFOR",
+     "text": "Did he hear you?"
+    },
+    {
+     "t": 80.29,
+     "who": "HASKELL",
+     "text": "Objection. Calls for speculation."
+    },
+    {
+     "t": 83.09,
+     "who": "JUDGE",
+     "text": "Sustained. Rephrase, Ms. Okafor."
+    },
+    {
+     "t": 85.96,
+     "who": "MS. OKAFOR",
+     "text": "Was the defendant close enough to hear you, when you said no at the door?"
+    },
+    {
+     "t": 90.36,
+     "who": "ANNIE",
+     "text": "His arm was around me. His face was right here.  He said \"I know.\" He said \"I know, watch the step.\""
+    },
+    {
+     "t": 96.79,
+     "who": "MS. OKAFOR",
+     "text": "\"I know.\""
+    },
+    {
+     "t": 98.06,
+     "who": "ANNIE",
+     "text": "That's what he said."
+    },
+    {
+     "t": 99.65,
+     "who": "MS. OKAFOR",
+     "text": "Thank you, Miss Kessler. Nothing further."
+    },
+    {
+     "t": 106.33,
+     "who": "HASKELL",
+     "text": "Miss Kessler. You'd had, by your own account, three drinks."
+    },
+    {
+     "t": 109.56,
+     "who": "ANNIE",
+     "text": "Two. I don't remember drinking the third."
+    },
+    {
+     "t": 112.17,
+     "who": "HASKELL",
+     "text": "You don't remember.  She doesn't remember.  You'd been out celebrating."
+    },
+    {
+     "t": 115.87,
+     "who": "ANNIE",
+     "text": "It was Lupe's birthday."
+    },
+    {
+     "t": 117.82,
+     "who": "HASKELL",
+     "text": "And when your friend left, you didn't leave with her."
+    },
+    {
+     "t": 120.58,
+     "who": "ANNIE",
+     "text": "I was waiting for my boyfriend."
+    },
+    {
+     "t": 122.79,
+     "who": "HASKELL",
+     "text": "Who didn't come."
+    },
+    {
+     "t": 124.35,
+     "who": "ANNIE",
+     "text": "He was late."
+    },
+    {
+     "t": 125.83,
+     "who": "HASKELL",
+     "text": "How late?"
+    },
+    {
+     "t": 127.23,
+     "who": "ANNIE",
+     "text": "He got there at quarter to twelve."
+    },
+    {
+     "t": 129.5,
+     "who": "HASKELL",
+     "text": "And you were gone."
+    },
+    {
+     "t": 131.13,
+     "who": "ANNIE",
+     "text": "I was gone."
+    },
+    {
+     "t": 132.57,
+     "who": "HASKELL",
+     "text": "Is your boyfriend often late, Miss Kessler?"
+    },
+    {
+     "t": 135.44,
+     "who": "MS. OKAFOR",
+     "text": "Objection. Relevance."
+    },
+    {
+     "t": 137.41,
+     "who": "HASKELL",
+     "text": "It goes to her state of mind, Your Honor. A young woman, angry with her boyfriend, alone in a bar."
+    },
+    {
+     "t": 142.92,
+     "who": "JUDGE",
+     "text": "I'll allow a little. A little, Mr. Haskell."
+    },
+    {
+     "t": 145.88,
+     "who": "HASKELL",
+     "text": "Were you angry with him?"
+    },
+    {
+     "t": 147.87,
+     "who": "ANNIE",
+     "text": "I was cold. I wasn't angry. I'm not angry at Cal for being late. That's like being angry at the weather."
+    },
+    {
+     "t": 155.28,
+     "who": "HASKELL",
+     "text": "So you stayed. In a bar. Late at night. And you talked to my client."
+    },
+    {
+     "t": 159.19,
+     "who": "ANNIE",
+     "text": "He talked to me."
+    },
+    {
+     "t": 160.72,
+     "who": "HASKELL",
+     "text": "You didn't walk away."
+    },
+    {
+     "t": 162.67,
+     "who": "ANNIE",
+     "text": "I walked to the phone. I walked to the bathroom. I came back because my coat was on the stool."
+    },
+    {
+     "t": 168.37,
+     "who": "HASKELL",
+     "text": "And when he offered you a ride you walked out of that door with him. Under your own power. Nobody carried you."
+    },
+    {
+     "t": 173.74,
+     "who": "ANNIE",
+     "text": "He was holding me up."
+    },
+    {
+     "t": 175.5,
+     "who": "HASKELL",
+     "text": "You walked."
+    },
+    {
+     "t": 176.85,
+     "who": "ANNIE",
+     "text": "Yes."
+    },
+    {
+     "t": 178.07,
+     "who": "HASKELL",
+     "text": "You walked to his car."
+    },
+    {
+     "t": 180.0,
+     "who": "ANNIE",
+     "text": "Yes."
+    },
+    {
+     "t": 181.23,
+     "who": "HASKELL",
+     "text": "You got into it."
+    },
+    {
+     "t": 182.92,
+     "who": "ANNIE",
+     "text": "He put me in it."
+    },
+    {
+     "t": 184.49,
+     "who": "HASKELL",
+     "text": "Did he carry you?"
+    },
+    {
+     "t": 186.21,
+     "who": "ANNIE",
+     "text": "No."
+    },
+    {
+     "t": 187.37,
+     "who": "HASKELL",
+     "text": "Did he drag you?"
+    },
+    {
+     "t": 189.04,
+     "who": "ANNIE",
+     "text": "No."
+    },
+    {
+     "t": 190.2,
+     "who": "HASKELL",
+     "text": "You walked."
+    },
+    {
+     "t": 191.56,
+     "who": "ANNIE",
+     "text": "Yes."
+    },
+    {
+     "t": 192.78,
+     "who": "HASKELL",
+     "text": "You didn't scream. You didn't run. There was a bartender ten feet away and you didn't call out to her."
+    },
+    {
+     "t": 197.97,
+     "who": "MS. OKAFOR",
+     "text": "Objection. He's testifying."
+    },
+    {
+     "t": 200.31,
+     "who": "JUDGE",
+     "text": "Ask a question, Mr. Haskell."
+    },
+    {
+     "t": 202.84,
+     "who": "HASKELL",
+     "text": "Why didn't you scream, Miss Kessler?"
+    },
+    {
+     "t": 209.34,
+     "who": "ANNIE",
+     "text": "You can walk somewhere you don't want to go.  People think you can't. You can. I've done it before. Your feet just go. You can say no the whole way and your feet still go, because somebody's holding your arm and it's easier for your feet than for you."
+    },
+    {
+     "t": 224.73,
+     "who": "HASKELL",
+     "text": "That's not an answer."
+    },
+    {
+     "t": 226.57,
+     "who": "ANNIE",
+     "text": "It's the only one I've got."
+    },
+    {
+     "t": 229.65,
+     "who": "HASKELL",
+     "text": "Nothing further."
+    },
+    {
+     "t": 231.28,
+     "who": "JUDGE",
+     "text": "You may step down, Miss Kessler."
+    },
+    {
+     "t": 239.51,
+     "who": "MS. OKAFOR",
+     "text": "The People call Deirdre Moss."
+    },
+    {
+     "t": 247.7,
+     "who": "MS. OKAFOR",
+     "text": "Ms. Moss, you were working the bar that night."
+    },
+    {
+     "t": 250.8,
+     "who": "DEE",
+     "text": "Fourteen years I've worked that bar."
+    },
+    {
+     "t": 253.58,
+     "who": "MS. OKAFOR",
+     "text": "Did you see the defendant near Miss Kessler's drink while she was away from the bar?"
+    },
+    {
+     "t": 258.86,
+     "who": "DEE",
+     "text": "I saw him lean over it. My back was mostly to him. I saw him in the mirror. I thought he was being a gentleman and moving it out of the way of the popcorn. I thought that.  That's what I told myself, I thought that."
+    },
+    {
+     "t": 271.28,
+     "who": "MS. OKAFOR",
+     "text": "And when they left?"
+    },
+    {
+     "t": 272.83,
+     "who": "DEE",
+     "text": "She said no. I heard her say no. And he said \"I got her, Dee,\" like we were old friends, and I let him say it. I rang up a tab. I had a tab to ring up."
+    },
+    {
+     "t": 281.26,
+     "who": "MS. OKAFOR",
+     "text": "Is there anything else you want to tell the jury, Ms. Moss?"
+    },
+    {
+     "t": 285.56,
+     "who": "HASKELL",
+     "text": "Objection."
+    },
+    {
+     "t": 287.0,
+     "who": "JUDGE",
+     "text": "I'll allow it. Briefly."
+    },
+    {
+     "t": 289.12,
+     "who": "DEE",
+     "text": "I should have called the cab anyway. That's all. She was standing right there and I should have just called the cab."
+    },
+    {
+     "t": 306.74,
+     "who": "JUDGE",
+     "text": "Has the jury reached a verdict?"
+    },
+    {
+     "t": 309.01,
+     "who": "FOREPERSON",
+     "text": "We have, Your Honor."
+    },
+    {
+     "t": 310.98,
+     "who": "JUDGE",
+     "text": "The defendant will rise."
+    },
+    {
+     "t": 313.78,
+     "who": "JUDGE",
+     "text": "On the count charged in the information, how do you find?"
+    },
+    {
+     "t": 317.5,
+     "who": "FOREPERSON",
+     "text": "We find the defendant guilty."
+    },
+    {
+     "t": 324.94,
+     "who": "JUDGE",
+     "text": "The jury is thanked and excused. The defendant is remanded. Sentencing is set for the twelfth. We're in recess."
+    },
+    {
+     "t": 342.33,
+     "who": "LUPE",
+     "text": "You want to get out of here?"
+    },
+    {
+     "t": 344.35,
+     "who": "ANNIE",
+     "text": "In a minute."
+    },
+    {
+     "t": 345.72,
+     "who": "CAL",
+     "text": "We could get something to eat. There's that place by the pike."
+    },
+    {
+     "t": 349.29,
+     "who": "ANNIE",
+     "text": "In a minute, Cal."
+    },
+    {
+     "t": 350.82,
+     "who": "LUPE",
+     "text": "We'll be on the steps."
+    },
+    {
+     "t": 357.68,
+     "who": "MS. OKAFOR",
+     "text": "They believed you."
+    },
+    {
+     "t": 359.27,
+     "who": "ANNIE",
+     "text": "I know. I heard."
+    },
+    {
+     "t": 361.05,
+     "who": "MS. OKAFOR",
+     "text": "Most people want to leave fast. After."
+    },
+    {
+     "t": 364.07,
+     "who": "ANNIE",
+     "text": "I've left a lot of places fast."
+    }
+   ]
+  },
+  "act1-scene6": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene6.mp3",
+   "lines": 63,
+   "hard": [
+    "CAL: (quietly)",
+    "KENNY: (a short, ugly laugh Beat.)"
+   ],
+   "index": [
+    {
+     "t": 6.6,
+     "who": "TV VOICE",
+     "text": "...the verdicts in the Simi Valley trial were read at a little after three this afternoon, and within hours... we have reports now of fires in at least... I'm being told the intersection behind me..."
+    },
+    {
+     "t": 17.25,
+     "who": "CAL",
+     "text": "That's Florence."
+    },
+    {
+     "t": 18.99,
+     "who": "ANNIE",
+     "text": "That's not here."
+    },
+    {
+     "t": 20.45,
+     "who": "CAL",
+     "text": "That's twenty minutes from here."
+    },
+    {
+     "t": 22.64,
+     "who": "TV VOICE",
+     "text": "...and the mayor is asking residents to stay in their homes. We are getting reports, unconfirmed, of looting spreading south along..."
+    },
+    {
+     "t": 31.02,
+     "who": "MR. PARK",
+     "text": "You. You have two hands?"
+    },
+    {
+     "t": 33.38,
+     "who": "CAL",
+     "text": "Yes, sir."
+    },
+    {
+     "t": 34.81,
+     "who": "MR. PARK",
+     "text": "Hold this."
+    },
+    {
+     "t": 42.38,
+     "who": "MR. PARK",
+     "text": "Twenty-two years. This store. My son says close the shop, Dad, come home. I say who watches the store? He says the insurance. I say the insurance never met me."
+    },
+    {
+     "t": 53.33,
+     "who": "ANNIE",
+     "text": "Do you want us to call somebody?"
+    },
+    {
+     "t": 55.58,
+     "who": "MR. PARK",
+     "text": "Who? Police? Police are on TV.  Look. All the police are on TV."
+    },
+    {
+     "t": 61.25,
+     "who": "CAL",
+     "text": "We could help you get the stock in the back."
+    },
+    {
+     "t": 63.86,
+     "who": "MR. PARK",
+     "text": "Stock is in the back already. Since three o'clock. I watch the TV, I see the verdict, I say Mrs. Park, the televisions go in the back. She says why? I say because I have been in this country twenty-four years."
+    },
+    {
+     "t": 77.29,
+     "who": "ANNIE",
+     "text": "Is she here?"
+    },
+    {
+     "t": 78.68,
+     "who": "MR. PARK",
+     "text": "She's home. With the shotgun.  She doesn't know how to use the shotgun. That's okay. Nobody knows that."
+    },
+    {
+     "t": 87.92,
+     "who": "LUPE",
+     "text": "Annie! Thank God. Don't go up Atlantic. They're at the swap meet. They're doing the swap meet and the shoe place and they set the dumpster on fire behind the liquor store."
+    },
+    {
+     "t": 96.69,
+     "who": "ANNIE",
+     "text": "Where are the kids?"
+    },
+    {
+     "t": 98.26,
+     "who": "LUPE",
+     "text": "At my mom's. I'm going there. Come with me."
+    },
+    {
+     "t": 101.06,
+     "who": "CAL",
+     "text": "We're helping Mr. Park."
+    },
+    {
+     "t": 103.33,
+     "who": "LUPE",
+     "text": "Hi."
+    },
+    {
+     "t": 104.44,
+     "who": "MR. PARK",
+     "text": "Hello. Hold this."
+    },
+    {
+     "t": 106.45,
+     "who": "LUPE",
+     "text": "Why am I holding this?"
+    },
+    {
+     "t": 108.51,
+     "who": "MR. PARK",
+     "text": "In case."
+    },
+    {
+     "t": 110.03,
+     "who": "LUPE",
+     "text": "In case what?"
+    },
+    {
+     "t": 111.62,
+     "who": "MR. PARK",
+     "text": "In case I need it.  See? I needed it."
+    },
+    {
+     "t": 120.98,
+     "who": "KENNY",
+     "text": "Annie?"
+    },
+    {
+     "t": 123.05,
+     "who": "KENNY",
+     "text": "Little Annie.  Look at you. You're a grown lady."
+    },
+    {
+     "t": 126.34,
+     "who": "ANNIE",
+     "text": "Hi, Kenny."
+    },
+    {
+     "t": 127.78,
+     "who": "CAL",
+     "text": "Who is this?"
+    },
+    {
+     "t": 129.48,
+     "who": "ANNIE",
+     "text": "My brother."
+    },
+    {
+     "t": 130.85,
+     "who": "KENNY",
+     "text": "Ten years. More. Ten years she disappears and I find her on Atlantic in the middle of a riot. That's Long Beach. That's this town."
+    },
+    {
+     "t": 139.78,
+     "who": "LUPE",
+     "text": "You okay?"
+    },
+    {
+     "t": 141.26,
+     "who": "ANNIE",
+     "text": "I'm okay."
+    },
+    {
+     "t": 142.63,
+     "who": "KENNY",
+     "text": "I'm her brother. I'm not a looter. I mean, tonight I am. Mostly I'm her brother."
+    },
+    {
+     "t": 148.02,
+     "who": "LUPE",
+     "text": "That's nice. Put the box down before you drop it on your foot."
+    },
+    {
+     "t": 151.63,
+     "who": "ANNIE",
+     "text": "How's Dad?"
+    },
+    {
+     "t": 153.07,
+     "who": "KENNY",
+     "text": "Dad's dead.  Eighty-eight. His heart. He was watching the ball game."
+    },
+    {
+     "t": 162.9,
+     "who": "ANNIE",
+     "text": "Lyle?"
+    },
+    {
+     "t": 164.13,
+     "who": "KENNY",
+     "text": "Lyle joined the Navy. He's in San Diego. He's got a wife, she's real nice, she don't like me. House is gone. Bank took it."
+    },
+    {
+     "t": 172.82,
+     "who": "ANNIE",
+     "text": "Okay."
+    },
+    {
+     "t": 174.07,
+     "who": "KENNY",
+     "text": "That's it? Okay?"
+    },
+    {
+     "t": 175.85,
+     "who": "ANNIE",
+     "text": "What do you want me to say?"
+    },
+    {
+     "t": 177.67,
+     "who": "KENNY",
+     "text": "You know he kept your drawing? The sun. The crayon thing. It was on the fridge till the day the bank came. I took it down myself and I put it in a box, and I don't know where the box went."
+    },
+    {
+     "t": 193.63,
+     "who": "ANNIE",
+     "text": "Why?"
+    },
+    {
+     "t": 194.81,
+     "who": "KENNY",
+     "text": "Why what?"
+    },
+    {
+     "t": 196.23,
+     "who": "ANNIE",
+     "text": "Why did he keep it?"
+    },
+    {
+     "t": 197.92,
+     "who": "KENNY",
+     "text": "I don't know. He never said. He never said anything about you. He'd just stand there in front of the fridge with the door open, letting all the cold out, like he was going to say something.  He never did."
+    },
+    {
+     "t": 211.58,
+     "who": "ANNIE",
+     "text": "He was looking for milk, Kenny."
+    },
+    {
+     "t": 213.68,
+     "who": "KENNY",
+     "text": "Yeah. Yeah, probably.  Say something, Annie."
+    },
+    {
+     "t": 219.04,
+     "who": "KENNY",
+     "text": "You want anything? It's free tonight. The whole city's free tonight. Take your pick."
+    },
+    {
+     "t": 224.19,
+     "who": "ANNIE",
+     "text": "No."
+    },
+    {
+     "t": 225.35,
+     "who": "KENNY",
+     "text": "Still too good for us."
+    },
+    {
+     "t": 227.39,
+     "who": "ANNIE",
+     "text": "No, Kenny.  Just not hungry."
+    },
+    {
+     "t": 236.96,
+     "who": "TV VOICE",
+     "text": "...at least three structure fires now in Long Beach itself, along... the fire department is asking..."
+    },
+    {
+     "t": 247.28,
+     "who": "ANNIE",
+     "text": "Cal."
+    },
+    {
+     "t": 253.46,
+     "who": "MR. PARK",
+     "text": "Second piece of wood is in the back."
+    },
+    {
+     "t": 256.33,
+     "who": "CAL",
+     "text": "Yes, sir."
+    },
+    {
+     "t": 262.77,
+     "who": "MR. PARK",
+     "text": "Twenty-two years."
+    },
+    {
+     "t": 264.89,
+     "who": "ANNIE",
+     "text": "I know."
+    },
+    {
+     "t": 266.18,
+     "who": "MR. PARK",
+     "text": "You don't know. You're a baby.  My son was born the year I opened. First thing I sold was a radio to a man who paid me in quarters. Forty dollars in quarters. I counted all night.  He came back every year. He'd say, Park, the radio still works. Every year."
+    },
+    {
+     "t": 285.43,
+     "who": "ANNIE",
+     "text": "Does it still work?"
+    },
+    {
+     "t": 287.08,
+     "who": "MR. PARK",
+     "text": "He died.  His daughter came in. She said it still works."
+    },
+    {
+     "t": 292.72,
+     "who": "ANNIE",
+     "text": "I know."
+    }
+   ]
+  },
+  "act1-scene7": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene7.mp3",
+   "lines": 81,
+   "hard": [
+    "CAL: (he laughs, and it is awful)",
+    "CAL: (very quiet)",
+    "ANNIE: (almost a laugh, not one)"
+   ],
+   "index": [
+    {
+     "t": 11.6,
+     "who": "ANNIE",
+     "text": "You're up."
+    },
+    {
+     "t": 12.85,
+     "who": "CAL",
+     "text": "I'm up."
+    },
+    {
+     "t": 14.14,
+     "who": "ANNIE",
+     "text": "You're never up."
+    },
+    {
+     "t": 15.6,
+     "who": "CAL",
+     "text": "I'm up tonight."
+    },
+    {
+     "t": 19.31,
+     "who": "CAL",
+     "text": "Hector came by."
+    },
+    {
+     "t": 21.22,
+     "who": "ANNIE",
+     "text": "Hector with the dental."
+    },
+    {
+     "t": 23.06,
+     "who": "CAL",
+     "text": "Hector with the dental. He was at Sancho's cousin's on Saturday. At the party. I didn't go because I was sick. You remember, I was sick."
+    },
+    {
+     "t": 30.58,
+     "who": "ANNIE",
+     "text": "I remember."
+    },
+    {
+     "t": 32.04,
+     "who": "CAL",
+     "text": "You went."
+    },
+    {
+     "t": 33.5,
+     "who": "ANNIE",
+     "text": "I went for an hour."
+    },
+    {
+     "t": 35.11,
+     "who": "CAL",
+     "text": "Hector says you went for an hour and then you went for a drive. In Sancho's car. And then you didn't come back to the party, and Hector waited, because Hector's an idiot and he thought you'd want a ride home."
+    },
+    {
+     "t": 49.83,
+     "who": "CAL",
+     "text": "Tell me Hector's a liar."
+    },
+    {
+     "t": 51.99,
+     "who": "ANNIE",
+     "text": "Hector's not a liar."
+    },
+    {
+     "t": 53.84,
+     "who": "CAL",
+     "text": "Okay."
+    },
+    {
+     "t": 56.23,
+     "who": "ANNIE",
+     "text": "Cal."
+    },
+    {
+     "t": 57.42,
+     "who": "CAL",
+     "text": "How long?"
+    },
+    {
+     "t": 58.9,
+     "who": "ANNIE",
+     "text": "Since March."
+    },
+    {
+     "t": 60.36,
+     "who": "CAL",
+     "text": "Since March.  Since March. I had the flu in March."
+    },
+    {
+     "t": 63.72,
+     "who": "ANNIE",
+     "text": "It's not because you had the flu."
+    },
+    {
+     "t": 65.84,
+     "who": "CAL",
+     "text": "I know it's not because I had the flu. I'm saying it's a long time. It's April, it's May, it's June. We had my birthday. He came to my birthday. He brought a cake with my name spelled wrong."
+    },
+    {
+     "t": 76.26,
+     "who": "ANNIE",
+     "text": "He spells everything wrong."
+    },
+    {
+     "t": 78.32,
+     "who": "CAL",
+     "text": "Don't do that. Don't make it funny."
+    },
+    {
+     "t": 80.78,
+     "who": "ANNIE",
+     "text": "Somebody has to."
+    },
+    {
+     "t": 82.47,
+     "who": "CAL",
+     "text": "No. Not tonight. Tonight nobody has to."
+    },
+    {
+     "t": 87.38,
+     "who": "CAL",
+     "text": "Does Rosa know?"
+    },
+    {
+     "t": 89.31,
+     "who": "ANNIE",
+     "text": "Rosa doesn't know anything."
+    },
+    {
+     "t": 91.35,
+     "who": "CAL",
+     "text": "Does Lupe know?"
+    },
+    {
+     "t": 93.26,
+     "who": "ANNIE",
+     "text": "Lupe knows."
+    },
+    {
+     "t": 95.82,
+     "who": "CAL",
+     "text": "Lupe knows. Hector knows. Hector's cousin probably knows. The guy at the taco place probably knows, he's been giving me extra salsa, I thought he just liked me."
+    },
+    {
+     "t": 105.31,
+     "who": "ANNIE",
+     "text": "I'm not making it anything."
+    },
+    {
+     "t": 111.34,
+     "who": "CAL",
+     "text": "Why him?"
+    },
+    {
+     "t": 112.82,
+     "who": "ANNIE",
+     "text": "I don't know."
+    },
+    {
+     "t": 114.26,
+     "who": "CAL",
+     "text": "You know. You know everything. You count things. Count it for me. Why him."
+    },
+    {
+     "t": 118.2,
+     "who": "ANNIE",
+     "text": "Because he goes places. He says he'll be somewhere and he's there. He's got a job and a car and an apartment with a door that locks. Because I've been sitting on this couch for three years watching you tune a guitar, Cal, and I love you, and nothing's ever going to happen in here. Nothing. It's going to be this couch and this dog and that bottle on that amp until we're forty."
+    },
+    {
+     "t": 139.67,
+     "who": "CAL",
+     "text": "That was the plan."
+    },
+    {
+     "t": 141.53,
+     "who": "ANNIE",
+     "text": "That was never a plan. That was just what happened."
+    },
+    {
+     "t": 144.76,
+     "who": "CAL",
+     "text": "I was going to get the band going again."
+    },
+    {
+     "t": 147.5,
+     "who": "ANNIE",
+     "text": "When?"
+    },
+    {
+     "t": 148.64,
+     "who": "CAL",
+     "text": "When I found a drummer."
+    },
+    {
+     "t": 150.64,
+     "who": "ANNIE",
+     "text": "You stopped looking for a drummer in nineteen ninety-one, Cal. You put up one sign at the guitar shop and somebody drew a moustache on it, and you said, that's a sign."
+    },
+    {
+     "t": 160.48,
+     "who": "CAL",
+     "text": "It was a sign."
+    },
+    {
+     "t": 162.26,
+     "who": "ANNIE",
+     "text": "It was a sign with a moustache."
+    },
+    {
+     "t": 167.3,
+     "who": "ANNIE",
+     "text": "What's that?"
+    },
+    {
+     "t": 168.63,
+     "who": "CAL",
+     "text": "My old man's."
+    },
+    {
+     "t": 170.51,
+     "who": "ANNIE",
+     "text": "Cal."
+    },
+    {
+     "t": 171.7,
+     "who": "CAL",
+     "text": "He left me two things. A bad back and this.  I'm going over there."
+    },
+    {
+     "t": 175.65,
+     "who": "ANNIE",
+     "text": "You don't even know where he lives."
+    },
+    {
+     "t": 177.71,
+     "who": "CAL",
+     "text": "He lives on Ninth, by the liquor store, in the blue building with the broken gate. I helped him move in. I carried his couch up three floors, Annie. I carried his couch."
+    },
+    {
+     "t": 187.15,
+     "who": "ANNIE",
+     "text": "And do what?"
+    },
+    {
+     "t": 188.52,
+     "who": "CAL",
+     "text": "I don't know. Talk to him."
+    },
+    {
+     "t": 190.62,
+     "who": "ANNIE",
+     "text": "You don't need that to talk to him."
+    },
+    {
+     "t": 192.81,
+     "who": "CAL",
+     "text": "Maybe I do. Maybe that's the only way he listens. Sancho never listened in his life. Ninth grade, I tell him his line, he says it wrong every night. Every night. Ten years I'm Quixote and he's the sidekick and now the sidekick gets the donkey and the girl and the apartment with the lock."
+    },
+    {
+     "t": 208.22,
+     "who": "ANNIE",
+     "text": "Put it back."
+    },
+    {
+     "t": 209.6,
+     "who": "CAL",
+     "text": "No."
+    },
+    {
+     "t": 210.76,
+     "who": "ANNIE",
+     "text": "Put it back on the shelf."
+    },
+    {
+     "t": 212.56,
+     "who": "CAL",
+     "text": "I'm going over there."
+    },
+    {
+     "t": 214.59,
+     "who": "ANNIE",
+     "text": "You won't."
+    },
+    {
+     "t": 215.86,
+     "who": "CAL",
+     "text": "You don't know what I'll do."
+    },
+    {
+     "t": 217.92,
+     "who": "ANNIE",
+     "text": "Yes I do.  You never finished anything in your life. You can't even finish tuning that."
+    },
+    {
+     "t": 228.81,
+     "who": "CAL",
+     "text": "That him?"
+    },
+    {
+     "t": 230.27,
+     "who": "ANNIE",
+     "text": "He's picking me up."
+    },
+    {
+     "t": 231.9,
+     "who": "CAL",
+     "text": "He's picking you up.  He's here. Right now. He's out there."
+    },
+    {
+     "t": 236.85,
+     "who": "ANNIE",
+     "text": "Yes."
+    },
+    {
+     "t": 238.08,
+     "who": "CAL",
+     "text": "And you were going to just walk out."
+    },
+    {
+     "t": 240.61,
+     "who": "ANNIE",
+     "text": "I was going to tell you. Then I saw you were up."
+    },
+    {
+     "t": 247.58,
+     "who": "ANNIE",
+     "text": "Give it to me."
+    },
+    {
+     "t": 251.02,
+     "who": "ANNIE",
+     "text": "Cal. Give it to me."
+    },
+    {
+     "t": 257.78,
+     "who": "CAL",
+     "text": "What are you going to do with it?"
+    },
+    {
+     "t": 259.94,
+     "who": "ANNIE",
+     "text": "Throw it off the pier."
+    },
+    {
+     "t": 261.66,
+     "who": "CAL",
+     "text": "You don't know how to."
+    },
+    {
+     "t": 263.61,
+     "who": "ANNIE",
+     "text": "You hold it out over the water and you let go. Everybody knows how to let go of something."
+    },
+    {
+     "t": 268.97,
+     "who": "CAL",
+     "text": "That's littering."
+    },
+    {
+     "t": 270.6,
+     "who": "ANNIE",
+     "text": "Yeah."
+    },
+    {
+     "t": 276.72,
+     "who": "ANNIE",
+     "text": "He's not better than you."
+    },
+    {
+     "t": 278.57,
+     "who": "CAL",
+     "text": "I know he's not."
+    },
+    {
+     "t": 280.43,
+     "who": "ANNIE",
+     "text": "He just goes places."
+    },
+    {
+     "t": 282.34,
+     "who": "CAL",
+     "text": "Annie."
+    },
+    {
+     "t": 284.3,
+     "who": "CAL",
+     "text": "Take the dog."
+    },
+    {
+     "t": 285.97,
+     "who": "ANNIE",
+     "text": "She's your dog."
+    },
+    {
+     "t": 287.5,
+     "who": "CAL",
+     "text": "She likes you better."
+    },
+    {
+     "t": 289.32,
+     "who": "ANNIE",
+     "text": "She likes whoever's got the bread.  Keep her. You need somebody to sit on the couch with."
+    }
+   ]
+  },
+  "act1-scene8": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene8.mp3",
+   "lines": 73,
+   "hard": [
+    "RAY: (he laughs, fond)",
+    "RAY: (laughing)",
+    "LUPE: (louder, past him)"
+   ],
+   "index": [
+    {
+     "t": 8.6,
+     "who": "RAY",
+     "text": "Forty-one, forty-two. Forty-two cents."
+    },
+    {
+     "t": 11.38,
+     "who": "ANNIE",
+     "text": "That's right."
+    },
+    {
+     "t": 12.74,
+     "who": "RAY",
+     "text": "Receipt says forty-two cents."
+    },
+    {
+     "t": 14.79,
+     "who": "ANNIE",
+     "text": "That's what I said."
+    },
+    {
+     "t": 16.38,
+     "who": "RAY",
+     "text": "Just checking. Just keeping the books. Somebody's got to keep the books."
+    },
+    {
+     "t": 20.44,
+     "who": "ANNIE",
+     "text": "I bought a peach. It's on there. Thirty cents."
+    },
+    {
+     "t": 23.38,
+     "who": "RAY",
+     "text": "I saw the peach. I'm not saying anything about the peach.  Was it good?"
+    },
+    {
+     "t": 28.57,
+     "who": "ANNIE",
+     "text": "It was okay."
+    },
+    {
+     "t": 30.05,
+     "who": "RAY",
+     "text": "Thirty cents for okay.  Next time get the good ones. Get two. Why not."
+    },
+    {
+     "t": 35.67,
+     "who": "RAY",
+     "text": "What's the list?"
+    },
+    {
+     "t": 37.02,
+     "who": "ANNIE",
+     "text": "Things we need."
+    },
+    {
+     "t": 38.56,
+     "who": "RAY",
+     "text": "Let me see."
+    },
+    {
+     "t": 40.67,
+     "who": "RAY",
+     "text": "Eggs, bread, coffee. Fan for the bedroom.  We got a fan."
+    },
+    {
+     "t": 44.27,
+     "who": "ANNIE",
+     "text": "We've got one fan."
+    },
+    {
+     "t": 45.9,
+     "who": "RAY",
+     "text": "One fan's a fan.  Bus pass."
+    },
+    {
+     "t": 48.11,
+     "who": "ANNIE",
+     "text": "For work."
+    },
+    {
+     "t": 49.42,
+     "who": "RAY",
+     "text": "I drive you to work."
+    },
+    {
+     "t": 51.03,
+     "who": "ANNIE",
+     "text": "When you can."
+    },
+    {
+     "t": 52.44,
+     "who": "RAY",
+     "text": "I always can. When did I ever not?  What else. \"Call Lupe.\""
+    },
+    {
+     "t": 56.38,
+     "who": "ANNIE",
+     "text": "It's Danny's birthday Thursday. He's eight."
+    },
+    {
+     "t": 59.31,
+     "who": "RAY",
+     "text": "That's not a thing we need. That's not a grocery."
+    },
+    {
+     "t": 62.48,
+     "who": "ANNIE",
+     "text": "I write everything on there."
+    },
+    {
+     "t": 64.55,
+     "who": "RAY",
+     "text": "Lupe's a bad influence, babe. You know what Lupe says about me."
+    },
+    {
+     "t": 68.98,
+     "who": "ANNIE",
+     "text": "Lupe doesn't say anything about you."
+    },
+    {
+     "t": 71.42,
+     "who": "RAY",
+     "text": "That's what I mean. She doesn't say anything. She looks. She comes over here and she looks at the phone and she looks at me."
+    },
+    {
+     "t": 80.41,
+     "who": "ANNIE",
+     "text": "It's hot, Ray."
+    },
+    {
+     "t": 81.95,
+     "who": "RAY",
+     "text": "It's August."
+    },
+    {
+     "t": 83.28,
+     "who": "ANNIE",
+     "text": "It's hot in here."
+    },
+    {
+     "t": 84.87,
+     "who": "RAY",
+     "text": "So go stand in front of the fan."
+    },
+    {
+     "t": 87.01,
+     "who": "ANNIE",
+     "text": "I want to go back to work, Ray."
+    },
+    {
+     "t": 89.26,
+     "who": "RAY",
+     "text": "We talked about this."
+    },
+    {
+     "t": 90.87,
+     "who": "ANNIE",
+     "text": "You talked about it. Mrs. Ruiz said she'd take me back at the bakery. Mornings. I'd be home by one."
+    },
+    {
+     "t": 97.62,
+     "who": "RAY",
+     "text": "And who drives you at five in the morning? Me. Before my shift. For four dollars an hour. Babe, I make enough. That's the whole point of me. I make enough so you don't have to stand in some hot bakery for four dollars an hour."
+    },
+    {
+     "t": 110.5,
+     "who": "ANNIE",
+     "text": "I liked the bakery."
+    },
+    {
+     "t": 112.3,
+     "who": "RAY",
+     "text": "You liked the bakery.  You'd like anything. That's what I love about you. You'd like a parking lot."
+    },
+    {
+     "t": 117.83,
+     "who": "ANNIE",
+     "text": "I'd like to see one."
+    },
+    {
+     "t": 120.53,
+     "who": "RAY",
+     "text": "Labor Day weekend, I'm taking you to Vegas. How about that? Real hotel. Pool on the roof. I already asked for the days."
+    },
+    {
+     "t": 128.47,
+     "who": "ANNIE",
+     "text": "You didn't ask me."
+    },
+    {
+     "t": 130.04,
+     "who": "RAY",
+     "text": "It's a surprise. You don't ask people about a surprise. That's what makes it one."
+    },
+    {
+     "t": 134.74,
+     "who": "ANNIE",
+     "text": "Can Lupe come?"
+    },
+    {
+     "t": 136.29,
+     "who": "RAY",
+     "text": "To Vegas? With her two kids? In my car?"
+    },
+    {
+     "t": 139.09,
+     "who": "ANNIE",
+     "text": "For the day. Just the Saturday."
+    },
+    {
+     "t": 141.3,
+     "who": "RAY",
+     "text": "Babe. It's a trip for us. That's what a trip is. It's two people. You bring a third person, it's not a trip, it's a bus."
+    },
+    {
+     "t": 152.45,
+     "who": "ANNIE",
+     "text": "I need my key."
+    },
+    {
+     "t": 154.04,
+     "who": "RAY",
+     "text": "You lost it last week."
+    },
+    {
+     "t": 155.78,
+     "who": "ANNIE",
+     "text": "I didn't lose it. It was in my other jeans."
+    },
+    {
+     "t": 158.8,
+     "who": "RAY",
+     "text": "Same thing. I'll be back at six. You don't need to go anywhere in this. You'll get heat stroke. You know what you get when you go out in this? Heat stroke."
+    },
+    {
+     "t": 170.25,
+     "who": "LUPE",
+     "text": "Hey, Ray. Is she home?"
+    },
+    {
+     "t": 172.25,
+     "who": "RAY",
+     "text": "She's sleeping."
+    },
+    {
+     "t": 173.64,
+     "who": "LUPE",
+     "text": "At two in the afternoon?"
+    },
+    {
+     "t": 175.72,
+     "who": "RAY",
+     "text": "It's the heat. She's got a headache. I'll tell her you came by."
+    },
+    {
+     "t": 179.36,
+     "who": "LUPE",
+     "text": "Annie? Annie, it's me. I brought oranges."
+    },
+    {
+     "t": 183.03,
+     "who": "RAY",
+     "text": "She's asleep, Lupe."
+    },
+    {
+     "t": 184.69,
+     "who": "LUPE",
+     "text": "Okay. Tell her the oranges are from the tree at my mom's. Tell her they're good this year."
+    },
+    {
+     "t": 189.6,
+     "who": "RAY",
+     "text": "I'll tell her."
+    },
+    {
+     "t": 191.91,
+     "who": "LUPE",
+     "text": "Ray. Tell her it's Thursday. Danny's party. Tell her I'm making the pozole."
+    },
+    {
+     "t": 196.13,
+     "who": "RAY",
+     "text": "I'll tell her."
+    },
+    {
+     "t": 197.44,
+     "who": "LUPE",
+     "text": "Tell her she doesn't have to bring anything. Just herself."
+    },
+    {
+     "t": 200.5,
+     "who": "RAY",
+     "text": "I said I'll tell her, Lupe."
+    },
+    {
+     "t": 206.34,
+     "who": "RAY",
+     "text": "She brought oranges.  See? She's okay. She's okay, Lupe. I'm not saying she's not okay."
+    },
+    {
+     "t": 212.54,
+     "who": "ANNIE",
+     "text": "You said I was sleeping."
+    },
+    {
+     "t": 214.29,
+     "who": "RAY",
+     "text": "I said you were resting."
+    },
+    {
+     "t": 215.95,
+     "who": "ANNIE",
+     "text": "You said sleeping. I heard you."
+    },
+    {
+     "t": 218.2,
+     "who": "RAY",
+     "text": "Okay. Sleeping. I said sleeping. Is that what we're doing today? We're doing words?"
+    },
+    {
+     "t": 223.24,
+     "who": "ANNIE",
+     "text": "I'm just saying what you said."
+    },
+    {
+     "t": 225.23,
+     "who": "RAY",
+     "text": "And I'm saying I'm late for work. Look at the time. I'm late, because we're standing here doing words."
+    },
+    {
+     "t": 231.51,
+     "who": "RAY",
+     "text": "You looked tired."
+    },
+    {
+     "t": 232.93,
+     "who": "ANNIE",
+     "text": "Lupe drove from Wilmington."
+    },
+    {
+     "t": 235.07,
+     "who": "RAY",
+     "text": "And I'll call her and say thank you. I'm a polite person. Ask anybody."
+    },
+    {
+     "t": 239.82,
+     "who": "ANNIE",
+     "text": "I wasn't sleeping."
+    },
+    {
+     "t": 241.49,
+     "who": "RAY",
+     "text": "Babe. Babe.  I'm just looking after you. Somebody has to. Who looked after you before? Cal? Cal couldn't look after a dog. Your dad? You told me about your dad. I'm the first person who ever made sure you got home at night. That's all this is.  Six o'clock."
+    },
+    {
+     "t": 302.58,
+     "who": "ANNIE",
+     "text": "Lupe?  No, I'm okay. I'm okay. I wasn't asleep.  Do you still have Cal's number?  I know. I know. Just give it to me."
+    },
+    {
+     "t": 319.19,
+     "who": "ANNIE",
+     "text": "Cal?  It's me.  I know. I know it's been a while.  Can you come get me?  There's a door. Bring a screwdriver."
+    }
+   ]
+  },
+  "act1-scene9": {
+   "file": "assets/audio/wrong-way/ww-spoken-act1-scene9.mp3",
+   "lines": 88,
+   "hard": [
+    "CAL: (laughs, and coughs)",
+    "CAL: (Beat; quietly)",
+    "ANNIE: (quietly, to the dark)"
+   ],
+   "index": [
+    {
+     "t": 18.6,
+     "who": "CAL",
+     "text": "You came."
+    },
+    {
+     "t": 20.06,
+     "who": "ANNIE",
+     "text": "You called."
+    },
+    {
+     "t": 21.39,
+     "who": "CAL",
+     "text": "I didn't think you'd come. I called four people. You're the one that came."
+    },
+    {
+     "t": 25.2,
+     "who": "ANNIE",
+     "text": "Who else did you call?"
+    },
+    {
+     "t": 26.96,
+     "who": "CAL",
+     "text": "Doesn't matter.  You look good."
+    },
+    {
+     "t": 29.16,
+     "who": "ANNIE",
+     "text": "You don't."
+    },
+    {
+     "t": 30.43,
+     "who": "CAL",
+     "text": "Yeah. Yeah, I know."
+    },
+    {
+     "t": 33.34,
+     "who": "ANNIE",
+     "text": "When?"
+    },
+    {
+     "t": 34.48,
+     "who": "CAL",
+     "text": "October. She was fourteen. That's old for a dalmatian, the vet said. She said that's a good long life for a dalmatian.  She just stopped getting up."
+    },
+    {
+     "t": 43.94,
+     "who": "ANNIE",
+     "text": "I'm sorry, Cal."
+    },
+    {
+     "t": 45.5,
+     "who": "CAL",
+     "text": "She went in her sleep. On the couch. Which wasn't allowed."
+    },
+    {
+     "t": 48.95,
+     "who": "ANNIE",
+     "text": "Where'd you put her?"
+    },
+    {
+     "t": 50.45,
+     "who": "CAL",
+     "text": "My uncle's yard. In Lakewood. Under the lemon tree. He let me.  He's not so bad, my uncle. He hung up on me for six years and then he dug half the hole."
+    },
+    {
+     "t": 60.04,
+     "who": "ANNIE",
+     "text": "That's nice. That's a nice place."
+    },
+    {
+     "t": 62.41,
+     "who": "CAL",
+     "text": "She'd have hated it. There's a cat next door."
+    },
+    {
+     "t": 70.17,
+     "who": "CAL",
+     "text": "I got news, though. Good news. That's why I called."
+    },
+    {
+     "t": 73.45,
+     "who": "ANNIE",
+     "text": "Okay."
+    },
+    {
+     "t": 74.69,
+     "who": "CAL",
+     "text": "There's a guy. From a label. A small one, but real, in Costa Mesa. He heard the tape. The four songs."
+    },
+    {
+     "t": 80.66,
+     "who": "ANNIE",
+     "text": "What tape?"
+    },
+    {
+     "t": 81.95,
+     "who": "CAL",
+     "text": "I made a tape. Me and a drum machine. I finished four songs, Annie.  I finished them."
+    },
+    {
+     "t": 88.42,
+     "who": "ANNIE",
+     "text": "Cal. That's great. That's really great."
+    },
+    {
+     "t": 90.96,
+     "who": "CAL",
+     "text": "He wants to meet. Next week. He wants to hear it live."
+    },
+    {
+     "t": 94.39,
+     "who": "ANNIE",
+     "text": "So play it for him."
+    },
+    {
+     "t": 96.08,
+     "who": "CAL",
+     "text": "You want to hear something funny? I played them. All four. Start to finish. On the guitar. My guitar."
+    },
+    {
+     "t": 101.68,
+     "who": "ANNIE",
+     "text": "You played the guitar."
+    },
+    {
+     "t": 104.37,
+     "who": "CAL",
+     "text": "I played the guitar. In my uncle's garage, into a tape recorder from the swap meet. I didn't tune it first. I just played. It sounded terrible. It sounded great.  I wish you'd heard it."
+    },
+    {
+     "t": 115.88,
+     "who": "ANNIE",
+     "text": "Play me one now."
+    },
+    {
+     "t": 117.4,
+     "who": "CAL",
+     "text": "Not here. Not on a pier. People fish."
+    },
+    {
+     "t": 120.08,
+     "who": "ANNIE",
+     "text": "What are they called? The four songs."
+    },
+    {
+     "t": 122.59,
+     "who": "CAL",
+     "text": "I don't know yet. One's about the garage. One's about the dog. One's about, you know."
+    },
+    {
+     "t": 127.18,
+     "who": "ANNIE",
+     "text": "About what?"
+    },
+    {
+     "t": 128.56,
+     "who": "CAL",
+     "text": "You know."
+    },
+    {
+     "t": 129.89,
+     "who": "ANNIE",
+     "text": "What's the fourth one about?"
+    },
+    {
+     "t": 132.82,
+     "who": "CAL",
+     "text": "The fourth one's not finished.  That's a joke. They're all finished. I finished all four."
+    },
+    {
+     "t": 141.29,
+     "who": "ANNIE",
+     "text": "How long?"
+    },
+    {
+     "t": 142.62,
+     "who": "CAL",
+     "text": "How long what?"
+    },
+    {
+     "t": 144.38,
+     "who": "ANNIE",
+     "text": "Don't."
+    },
+    {
+     "t": 149.54,
+     "who": "CAL",
+     "text": "Since Sancho.  Not because of. Since. It's not, it's not because of you."
+    },
+    {
+     "t": 155.35,
+     "who": "ANNIE",
+     "text": "I know it's not because of me."
+    },
+    {
+     "t": 157.51,
+     "who": "CAL",
+     "text": "It was just one night, there was a guy at a party, and it was the first time in a year I didn't feel like something was sitting on my chest. And then it was every weekend. And then it was Tuesdays too. And now it's, now it's just what the days are."
+    },
+    {
+     "t": 169.75,
+     "who": "ANNIE",
+     "text": "You can stop."
+    },
+    {
+     "t": 171.25,
+     "who": "CAL",
+     "text": "I stopped. I stopped twice. I stopped for nineteen days in June."
+    },
+    {
+     "t": 175.63,
+     "who": "ANNIE",
+     "text": "Then you can stop again."
+    },
+    {
+     "t": 177.52,
+     "who": "CAL",
+     "text": "It's not a door, Annie. You can't take it off the hinges."
+    },
+    {
+     "t": 180.92,
+     "who": "ANNIE",
+     "text": "I didn't take that one off the hinges either. You forgot the screwdriver."
+    },
+    {
+     "t": 185.28,
+     "who": "CAL",
+     "text": "I brought a screwdriver."
+    },
+    {
+     "t": 187.4,
+     "who": "ANNIE",
+     "text": "You brought a butter knife."
+    },
+    {
+     "t": 189.16,
+     "who": "CAL",
+     "text": "It worked."
+    },
+    {
+     "t": 190.58,
+     "who": "ANNIE",
+     "text": "It took you forty minutes. The lady downstairs brought you a lemonade."
+    },
+    {
+     "t": 194.83,
+     "who": "CAL",
+     "text": "It worked, though."
+    },
+    {
+     "t": 196.49,
+     "who": "ANNIE",
+     "text": "Yeah. It worked."
+    },
+    {
+     "t": 205.14,
+     "who": "ANNIE",
+     "text": "My aunt's got a room. Rosa. In Signal Hill. She's got a room since her husband passed. She'd take you. She likes you, she always liked you, she says you've got nice manners."
+    },
+    {
+     "t": 215.9,
+     "who": "CAL",
+     "text": "I do have nice manners."
+    },
+    {
+     "t": 218.15,
+     "who": "ANNIE",
+     "text": "You'd have to stop. All the way. She'd throw you out on the first day."
+    },
+    {
+     "t": 222.25,
+     "who": "CAL",
+     "text": "She would. She'd be right."
+    },
+    {
+     "t": 224.31,
+     "who": "ANNIE",
+     "text": "I'll take the bus out with you. Tomorrow. I'll sit with you on the bus."
+    },
+    {
+     "t": 228.5,
+     "who": "CAL",
+     "text": "You hate the bus."
+    },
+    {
+     "t": 230.35,
+     "who": "ANNIE",
+     "text": "I don't hate the bus. The bus got me out of a lot of places."
+    },
+    {
+     "t": 234.24,
+     "who": "ANNIE",
+     "text": "Is that a yes?"
+    },
+    {
+     "t": 235.8,
+     "who": "CAL",
+     "text": "Yeah. Yes. That's a yes. After the label guy. I gotta do the label guy first, I can't be sick for the label guy. Then Rosa's. Then I stop."
+    },
+    {
+     "t": 243.79,
+     "who": "ANNIE",
+     "text": "Cal."
+    },
+    {
+     "t": 244.97,
+     "who": "CAL",
+     "text": "I mean it."
+    },
+    {
+     "t": 246.48,
+     "who": "ANNIE",
+     "text": "I know you mean it."
+    },
+    {
+     "t": 249.13,
+     "who": "CAL",
+     "text": "Remember the garage?"
+    },
+    {
+     "t": 251.21,
+     "who": "ANNIE",
+     "text": "I remember the garage."
+    },
+    {
+     "t": 253.12,
+     "who": "CAL",
+     "text": "The bottle with the candle. The Christmas lights in July. Sancho with the carnitas.  That was the best place I ever lived."
+    },
+    {
+     "t": 261.44,
+     "who": "ANNIE",
+     "text": "It didn't have a door that locked."
+    },
+    {
+     "t": 263.61,
+     "who": "CAL",
+     "text": "It didn't need one. We didn't have anything."
+    },
+    {
+     "t": 266.3,
+     "who": "ANNIE",
+     "text": "We had the dog."
+    },
+    {
+     "t": 267.83,
+     "who": "CAL",
+     "text": "We had the dog.  We had a lot, actually. I didn't know it."
+    },
+    {
+     "t": 271.4,
+     "who": "ANNIE",
+     "text": "Nobody knows it."
+    },
+    {
+     "t": 275.05,
+     "who": "CAL",
+     "text": "I gotta go see somebody. Just for a minute. Just to be okay for tonight. He's in the lot, by the bait shop, he's right there. I'll be ten minutes."
+    },
+    {
+     "t": 283.27,
+     "who": "ANNIE",
+     "text": "Don't."
+    },
+    {
+     "t": 284.44,
+     "who": "CAL",
+     "text": "Ten minutes. Then we'll go to Rosa's. I swear on her."
+    },
+    {
+     "t": 287.75,
+     "who": "ANNIE",
+     "text": "On who?"
+    },
+    {
+     "t": 289.02,
+     "who": "CAL",
+     "text": "On her."
+    },
+    {
+     "t": 291.22,
+     "who": "CAL",
+     "text": "Hold this.  It's in tune. Finally. Don't let anybody play it."
+    },
+    {
+     "t": 301.51,
+     "who": "CAL",
+     "text": "Ten minutes."
+    },
+    {
+     "t": 313.82,
+     "who": "FISHERMAN",
+     "text": "Waiting on somebody?"
+    },
+    {
+     "t": 315.72,
+     "who": "ANNIE",
+     "text": "Yeah."
+    },
+    {
+     "t": 316.84,
+     "who": "FISHERMAN",
+     "text": "Long?"
+    },
+    {
+     "t": 318.0,
+     "who": "ANNIE",
+     "text": "Ten minutes."
+    },
+    {
+     "t": 320.4,
+     "who": "FISHERMAN",
+     "text": "Boyfriend?"
+    },
+    {
+     "t": 321.84,
+     "who": "ANNIE",
+     "text": "Something like that."
+    },
+    {
+     "t": 323.51,
+     "who": "FISHERMAN",
+     "text": "He leave you that?"
+    },
+    {
+     "t": 325.12,
+     "who": "ANNIE",
+     "text": "He's coming back for it."
+    },
+    {
+     "t": 326.92,
+     "who": "FISHERMAN",
+     "text": "Okay.  Nice guitar."
+    },
+    {
+     "t": 376.45,
+     "who": "ANNIE",
+     "text": "It's been ten minutes, Cal."
+    }
+   ]
+  },
+  "act2-scene1": {
+   "file": "assets/audio/wrong-way/ww-spoken-act2-scene1.mp3",
+   "lines": 5,
+   "hard": [],
+   "index": [
+    {
+     "t": 18.6,
+     "who": "AD VOICE",
+     "text": "...and it slices, it dices, and look at this, it goes right through a tin can. Right through it. You will never buy another knife. But wait..."
+    },
+    {
+     "t": 27.0,
+     "who": "WEATHER VOICE",
+     "text": "...marine layer burning off by mid-morning for the beach cities, highs near seventy-two in Long Beach, warmer inland, and we'll keep an eye on that..."
+    },
+    {
+     "t": 36.33,
+     "who": "GAME SHOW VOICE",
+     "text": "...for the car! Remember, contestants, the closest without going over..."
+    },
+    {
+     "t": 42.0,
+     "who": "OLD MOVIE VOICE",
+     "text": "...I'm not asking you to wait for me, Helen. I'm asking you not to wait..."
+    },
+    {
+     "t": 47.92,
+     "who": "OLDER ANNIE",
+     "text": "Nothing."
+    }
+   ]
+  },
+  "act2-reset1": {
+   "file": "assets/audio/wrong-way/ww-spoken-act2-reset1.mp3",
+   "lines": 2,
+   "hard": [
+    "OLDER ANNIE: (barely)"
+   ],
+   "index": [
+    {
+     "t": 4.6,
+     "who": "AD VOICE",
+     "text": "...at Harbor Motors on the Boulevard, where nobody walks away without a deal. Zero down, zero, that's right, and we'll take your trade, whatever it is..."
+    },
+    {
+     "t": 27.74,
+     "who": "OLDER ANNIE",
+     "text": "Okay."
+    }
+   ]
+  },
+  "act2-reset2": {
+   "file": "assets/audio/wrong-way/ww-spoken-act2-reset2.mp3",
+   "lines": 1,
+   "hard": [],
+   "index": [
+    {
+     "t": 8.6,
+     "who": "TV VOICE",
+     "text": "...a late-night word from our sponsors, and when we come back, the latest on the storm..."
+    }
+   ]
+  },
+  "act2-reset3": {
+   "file": "assets/audio/wrong-way/ww-spoken-act2-reset3.mp3",
+   "lines": 0,
+   "hard": [],
+   "index": [],
+   "note": "wordless: street ambience through her window"
+  },
+  "act2-scene2": {
+   "file": "assets/audio/wrong-way/ww-spoken-act2-scene2.mp3",
+   "lines": 2,
+   "hard": [],
+   "index": [
+    {
+     "t": 20.86,
+     "who": "OLDER ANNIE",
+     "text": "This is Annie. Leave it after the beep."
+    },
+    {
+     "t": 24.72,
+     "who": "LUPE",
+     "text": "Hey. It's me.  I know what day it is. Ten years. I was thinking about you all day at work and then I thought, she's not going to call me, so I'll call her.  You don't have to pick up.  Danny got into Cal State. Did I tell you that? Long Beach. He's going to live at home, which, God help me.  Okay. That's all. Call me back. Or don't. But eat something. Love you."
+    }
+   ]
+  },
+  "act2-reset4": {
+   "file": "assets/audio/wrong-way/ww-spoken-act2-reset4.mp3",
+   "lines": 1,
+   "hard": [],
+   "index": [
+    {
+     "t": 3.6,
+     "who": "WEATHER VOICE",
+     "text": "...another warm one tomorrow, an excessive heat warning for the valleys through Thursday, and even at the beaches it's going to be sticky, so check on your neighbours, folks, especially the older ones..."
+    }
+   ]
+  },
+  "act2-reset5": {
+   "file": "assets/audio/wrong-way/ww-spoken-act2-reset5.mp3",
+   "lines": 1,
+   "hard": [],
+   "index": [
+    {
+     "t": 3.6,
+     "who": "TV VOICE",
+     "text": "...and the fishing report. Bonito are running off the Belmont Pier this week, the bite's best before dawn, and the pier lights go off at six-fifteen, so get out there early..."
+    }
+   ]
+  },
+  "act2-scene3": {
+   "file": "assets/audio/wrong-way/ww-spoken-act2-scene3.mp3",
+   "lines": 1,
+   "hard": [],
+   "index": [
+    {
+     "t": 10.6,
+     "who": "OLDER ANNIE",
+     "text": "You never played it. Not once."
+    }
+   ]
+  }
+ }
+}

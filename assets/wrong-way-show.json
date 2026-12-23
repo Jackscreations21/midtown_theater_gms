@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "title": "Wrong Way",
+  "note": "A play in two acts. Act One is spoken scenes only (no songs). Act Two plays the owner's own nine Sublime recordings, which are LOCAL ONLY (assets/audio/local/wrong-way/, gitignored, never committed, never on Pages); see docs/shows/wrong-way-songs.md. The script is docs/shows/wrong-way-script.md.",
+  "preshow": {
+    "tracks": [],
+    "loop": true,
+    "gain": 0.35,
+    "seconds": 0,
+    "note": "no house music chosen yet"
+  },
+  "intermission": {
+    "minutes": 15,
+    "tracks": [],
+    "loop": true,
+    "gain": 0.35,
+    "note": "the changeover to the three-part stage; see the script's INTERMISSION"
+  },
+  "acts": [
+    {
+      "act": 1,
+      "seconds": 3075.7,
+      "items": [
+        {
+          "id": "ww-spoken-act1-scene1",
+          "kind": "scene",
+          "title": "Act One, Scene 1",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene1.mp3",
+          "seconds": 347.3,
+          "order": 10
+        },
+        {
+          "id": "ww-spoken-act1-scene2",
+          "kind": "scene",
+          "title": "Act One, Scene 2",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene2.mp3",
+          "seconds": 289.4,
+          "order": 20
+        },
+        {
+          "id": "ww-spoken-act1-scene3",
+          "kind": "scene",
+          "title": "Act One, Scene 3",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene3.mp3",
+          "seconds": 386.3,
+          "order": 30
+        },
+        {
+          "id": "ww-spoken-act1-scene4",
+          "kind": "scene",
+          "title": "Act One, Scene 4",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene4.mp3",
+          "seconds": 326.0,
+          "order": 40
+        },
+        {
+          "id": "ww-spoken-act1-scene5",
+          "kind": "scene",
+          "title": "Act One, Scene 5",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene5.mp3",
+          "seconds": 376.9,
+          "order": 50
+        },
+        {
+          "id": "ww-spoken-act1-scene6",
+          "kind": "scene",
+          "title": "Act One, Scene 6",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene6.mp3",
+          "seconds": 304.5,
+          "order": 60
+        },
+        {
+          "id": "ww-spoken-act1-scene7",
+          "kind": "scene",
+          "title": "Act One, Scene 7",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene7.mp3",
+          "seconds": 315.6,
+          "order": 70
+        },
+        {
+          "id": "ww-spoken-act1-scene8",
+          "kind": "scene",
+          "title": "Act One, Scene 8",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene8.mp3",
+          "seconds": 338.8,
+          "order": 80
+        },
+        {
+          "id": "ww-spoken-act1-scene9",
+          "kind": "scene",
+          "title": "Act One, Scene 9",
+          "file": "assets/audio/wrong-way/ww-spoken-act1-scene9.mp3",
+          "seconds": 390.9,
+          "order": 90
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "seconds": 1892.2,
+      "items": [
+        {
+          "id": "ww-spoken-act2-scene1",
+          "kind": "scene",
+          "title": "Act Two: The Room",
+          "file": "assets/audio/wrong-way/ww-spoken-act2-scene1.mp3",
+          "seconds": 59.9,
+          "order": 105
+        },
+        {
+          "id": "ww-01",
+          "kind": "song",
+          "title": "Wrong Way",
+          "file": "assets/audio/local/wrong-way/wrong-way.mp3",
+          "local": true,
+          "fileSeconds": 153.9,
+          "seconds": 153.9,
+          "order": 110,
+          "startsAsTV": {
+            "tinnyUntil": 10.0,
+            "fullBy": 26.0,
+            "note": "plays from the TV's own speaker, then grows to fill the house; loft curtain out at 26 s"
+          }
+        },
+        {
+          "id": "ww-spoken-act2-reset1",
+          "kind": "scene",
+          "title": "Act Two: a channel",
+          "file": "assets/audio/wrong-way/ww-spoken-act2-reset1.mp3",
+          "seconds": 33.9,
+          "order": 115
+        },
+        {
+          "id": "ww-02",
+          "kind": "song",
+          "title": "What I Got",
+          "file": "assets/audio/local/wrong-way/what-i-got.mp3",
+          "local": true,
+          "fileSeconds": 171.4,
+          "seconds": 171.4,
+          "order": 120
+        },
+        {
+          "id": "ww-spoken-act2-reset2",
+          "kind": "scene",
+          "title": "Act Two: nothing on",
+          "file": "assets/audio/wrong-way/ww-spoken-act2-reset2.mp3",
+          "seconds": 22.6,
+          "order": 125
+        },
+        {
+          "id": "ww-03",
+          "kind": "song",
+          "title": "Date Rape",
+          "file": "assets/audio/local/wrong-way/date-rape.mp3",
+          "local": true,
+          "fileSeconds": 217.8,
+          "seconds": 180.0,
+          "order": 130,
+          "cut": {
+            "at": 178.0,
+            "resumeAt": null,
+            "fade": 2.0,
+            "verified": false,
+            "note": "the song's prison coda is not played: the band cuts to the last chorus (in the game: fade out at the cut). Found by measuring energy, not by listening."
+          }
+        },
+        {
+          "id": "ww-spoken-act2-reset3",
+          "kind": "scene",
+          "title": "Act Two: a window",
+          "file": "assets/audio/wrong-way/ww-spoken-act2-reset3.mp3",
+          "seconds": 21.6,
+          "order": 135
+        },
+        {
+          "id": "ww-04",
+          "kind": "song",
+          "title": "April 29, 1992 (Miami)",
+          "file": "assets/audio/local/wrong-way/april-29-1992.mp3",
+          "local": true,
+          "fileSeconds": 233.7,
+          "seconds": 233.7,
+          "order": 140
+        },
+        {
+          "id": "ww-spoken-act2-scene2",
+          "kind": "scene",
+          "title": "Act Two: the phone",
+          "file": "assets/audio/wrong-way/ww-spoken-act2-scene2.mp3",
+          "seconds": 55.6,
+          "order": 145
+        },
+        {
+          "id": "ww-05",
+          "kind": "song",
+          "title": "Santeria",
+          "file": "assets/audio/local/wrong-way/santeria.mp3",
+          "local": true,
+          "fileSeconds": 183.5,
+          "seconds": 183.5,
+          "order": 150
+        },
+        {
+          "id": "ww-spoken-act2-reset4",
+          "kind": "scene",
+          "title": "Act Two: the heat",
+          "file": "assets/audio/wrong-way/ww-spoken-act2-reset4.mp3",
+          "seconds": 25.4,
+          "order": 155
+        },
+        {
+          "id": "ww-06",
+          "kind": "song",
+          "title": "Doin' Time",
+          "file": "assets/audio/local/wrong-way/doin-time.mp3",
+          "local": true,
+          "fileSeconds": 251.9,
+          "seconds": 251.9,
+          "order": 160
+        },
+        {
+          "id": "ww-spoken-act2-reset5",
+          "kind": "scene",
+          "title": "Act Two: the fishing report",
+          "file": "assets/audio/wrong-way/ww-spoken-act2-reset5.mp3",
+          "seconds": 23.8,
+          "order": 165
+        },
+        {
+          "id": "ww-07",
+          "kind": "song",
+          "title": "Badfish",
+          "file": "assets/audio/local/wrong-way/badfish.mp3",
+          "local": true,
+          "fileSeconds": 185.2,
+          "seconds": 185.2,
+          "order": 170,
+          "segueNext": true
+        },
+        {
+          "id": "ww-08",
+          "kind": "song",
+          "title": "Pool Shark (acoustic)",
+          "file": "assets/audio/local/wrong-way/pool-shark-acoustic.mp3",
+          "local": true,
+          "fileSeconds": 85.8,
+          "seconds": 85.8,
+          "order": 175
+        },
+        {
+          "id": "ww-spoken-act2-scene3",
+          "kind": "scene",
+          "title": "Act Two: the empty box",
+          "file": "assets/audio/wrong-way/ww-spoken-act2-scene3.mp3",
+          "seconds": 22.0,
+          "order": 180
+        },
+        {
+          "id": "ww-09",
+          "kind": "song",
+          "title": "What I Got (Reprise)",
+          "file": "assets/audio/local/wrong-way/what-i-got-reprise.mp3",
+          "local": true,
+          "fileSeconds": 353.2,
+          "seconds": 182.0,
+          "order": 185,
+          "endAt": 182.0,
+          "note": "the file is 353.2 s; the song ends at 181.5 s and the rest is digital silence (no hidden track)"
+        }
+      ]
+    }
+  ],
+  "runningTime": {
+    "act1Seconds": 3075.7,
+    "intermissionSeconds": 900,
+    "act2Seconds": 1892.2,
+    "performanceSeconds": 4967.9,
+    "totalSeconds": 5867.9,
+    "note": "items only; Act One's scene changes (about 40-60 s each, eight of them, about 7 minutes) are not in the recordings"
+  },
+  "spokenIndex": "assets/wrong-way-spoken-index.json"
+}
