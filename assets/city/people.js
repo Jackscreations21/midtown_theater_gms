@@ -599,6 +599,7 @@ function deriveClips(S) {
   restPoses(S);
   make('Sitting_Rest_Loop', 'Sitting_Clap_Loop', 5, { seated: true });
   make('Idle_Loop', 'Clap_Loop', 8, {});
+  trapdoorPoses(S);
   // stairs: the walk with the swing leg lifted (hip and knee flexed by the swing phase) and its stride halved
   for (const [name, dir] of [['Stairs_Up_Loop', 1], ['Stairs_Down_Loop', -1]]) {
     const src = S.clips.Walk_Loop, idle = S.clips.Idle_Loop, n = src.n, Q = new Float32Array(src.Q), P = new Float32Array(src.P);
@@ -706,6 +707,23 @@ function restPoses(S) {
   modClip(S, 'Sitting_Idle_Loop', 'Sitting_Lean_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'lean', u));
   modClip(S, 'Sitting_Idle_Loop', 'Sitting_Programme_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'programme', u));
   modClip(S, 'Sitting_Idle_Loop', 'Sitting_Crossed_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'crossed', u));
+}
+// THE TRAPDOOR's three (assets/trapdoor/folk.js: bowl, putt, aim; docs/trapdoor/floor-module.md): a bowler's swing, slide and release (once, 2.2 s,
+// the ball away at 1.15 s, the right hand then 0.25 m right, 0.35 m forward, 0.35 m up), a putting stroke along the body's left-right line (once,
+// 1.6 s, the ball struck at 0.8 s going to the left), a phaser held up in both hands (a loop). Body frame: +z ahead, +x its left, y up.
+function trapdoorPoses(S) {
+  const nJ = S.nJ, pb = nJ * 4, base = sampleClip(S, S.clips.Idle_Loop, 0, new Float32Array(poseSize(S))), V = (x, y, z) => new THREE.Vector3(x, y, z), X = V(1, 0, 0), Y = V(0, 1, 0), W = new Float32Array(nJ * 16), pose = new Float32Array(poseSize(S));
+  fk(S, base, W); const k = jointWorldPos(S, W, 'neck_01', _v3()).y / 1.5, aL = jointWorldPos(S, W, 'foot_l', _v3()), aR = jointWorldPos(S, W, 'foot_r', _v3());
+  const turn = (j, axis, ang) => { if (Math.abs(ang) < 1e-4) return; const i = S.idx[j], q = worldQ(W, i, new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, ang)); setWorldQ(S, pose, W, i, q); fk(S, pose, W); };
+  const key = (K, t) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] < t) i++; const a = K[i], b = K[i + 1], u = smooth(0, 1, clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * u); };
+  const make = (name, dur, loop, fn) => { const n = Math.round(dur * FPS) + 1, Q = new Float32Array(n * nJ * 4), P = new Float32Array(n * 3); for (let f = 0; f < n; f++) { pose.set(base); fk(S, pose, W); fn(f / FPS, f / (n - 1)); for (let i = 0; i < nJ * 4; i++) Q[f * nJ * 4 + i] = pose[i]; for (let j = 0; j < 3; j++) P[f * 3 + j] = pose[pb + j]; } S.clips[name] = { name, n, dur, loop, Q, P }; };
+  const feet = (drop, l, r) => { pose[pb + 2] -= drop * k; fk(S, pose, W); legIK(S, pose, W, 'l', V(aL.x + l[0] * k, aL.y + l[1] * k, aL.z + l[2] * k)); fk(S, pose, W); legIK(S, pose, W, 'r', V(aR.x + r[0] * k, aR.y + r[1] * k, aR.z + r[2] * k)); fk(S, pose, W); };
+  const lean = a => { turn('spine_01', X, a * 0.35); turn('spine_02', X, a * 0.35); turn('spine_03', X, a * 0.3); turn('neck_01', X, -a * 0.45); };
+  make('TD_Bowl', 2.2, false, t => {        // [time, drop, lean, left foot ahead, right foot back, right hand x y z, left hand x y z]
+    const q = key([[0, 0.03, 0.08, 0, 0, -0.18, 0.98, 0.46, -0.02, 0.98, 0.46], [0.22, 0.08, 0.2, 0.08, 0, -0.27, 0.62, 0.16, 0.2, 0.95, 0.35], [0.5, 0.14, 0.45, 0.22, -0.12, -0.27, 0.88, -0.58, 0.44, 1.0, 0.18], [1.15, 0.3, 0.62, 0.46, -0.42, -0.25, 0.35, 0.35, 0.5, 0.86, 0.05], [1.5, 0.26, 0.42, 0.46, -0.42, -0.14, 1.45, 0.46, 0.45, 0.9, 0.0], [1.8, 0.14, 0.2, 0.3, -0.2, -0.16, 1.3, 0.4, 0.36, 0.86, 0.05], [2.2, 0.02, 0.05, 0, 0, -0.24, 0.84, 0.05, 0.24, 0.84, 0.05]], t);
+    feet(q[0], [0.02, 0, q[2]], [q[3] < -0.2 ? 0.14 : 0, q[3] < -0.2 ? 0.05 : 0, q[3]]); lean(q[1]); armIK(S, pose, W, 'r', V(q[4] * k, q[5] * k, q[6] * k), V(-0.2, 0, -1), V(0, -0.5, 1), V(0, 0.4, 1)); armIK(S, pose, W, 'l', V(q[7] * k, q[8] * k, q[9] * k), V(0.4, -0.4, -1), V(0.4, 0, 1), V(0, -1, 0)); });
+  make('TD_Putt', 1.6, false, t => { const q = key([[0, 0.0], [0.5, -0.24], [0.8, 0.0], [1.1, 0.3], [1.6, 0.16]], t)[0]; feet(0.06, [0.05, 0, 0], [-0.05, 0, 0]); lean(0.62); turn('spine_02', Y, q * 0.5); for (const [s, side] of [[1, 'l'], [-1, 'r']]) armIK(S, pose, W, side, V((q + s * 0.025) * k, (0.8 - s * -0.045) * k, 0.4 * k), V(s * 0.8, 0, -0.6), V(0, -1, 0.2), V(-s, 0, 0)); });
+  make('TD_Aim', 2, true, (t, u) => { const w = 0.008 * Math.sin(u * Math.PI * 2); feet(0.05, [0.02, 0, 0.12], [-0.04, 0, -0.12]); lean(0.08); for (const [s, side] of [[1, 'l'], [-1, 'r']]) armIK(S, pose, W, side, V((s > 0 ? 0.03 : -0.05) * k, (1.36 + w) * k, (s > 0 ? 0.46 : 0.34) * k), V(s * 0.7, -0.9, -0.2), V(0, 0, 1), V(-s, 0, 0)); });
 }
 const _ik = { S: new THREE.Vector3(), E: new THREE.Vector3(), Wr: new THREE.Vector3(), T: new THREE.Vector3(), d: new THREE.Vector3(), pole: new THREE.Vector3(), nrm: new THREE.Vector3(),
   q: new THREE.Quaternion(), wq: new THREE.Quaternion(), pq: new THREE.Quaternion(), a: new THREE.Vector3(), b: new THREE.Vector3(), M: new THREE.Matrix4() };

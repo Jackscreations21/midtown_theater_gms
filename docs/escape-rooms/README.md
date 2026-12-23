@@ -1,6 +1,6 @@
 # The escape rooms: what is in this folder
 
-The design of the ten escape rooms beside the Midtown on Broadway, and how they are built. **They stand in the game** (banner THE ESCAPE ROOMS in `midtown.html`, `MIDTOWN.escape`, `?escape=0` turns them off); the code
+The design of the ten escape rooms beside the Midtown on Broadway, and how they are built. **Since 2026-12-23 they are the 2nd floor of THE TRAPDOOR** (`docs/trapdoor/README.md`): the ground floor's street doors, party room, staff room and truck door are gone from `complex.json`, and lifts and stairs stand in their place; their own lobby is the escape rooms' reception. **They stand in the game** (banner THE TRAPDOOR in `midtown.html`, `MIDTOWN.escape`, `?escape=0` turns them off); the code
 is `assets/escape-rooms/`, a room's module is described in [`room-module.md`](room-module.md), and `escape-room.html?room=N` and `escape-complex.html` show a room or the building by itself.
 
 **Read first:** [`plan.md`](plan.md). Its first half is plain English; the technical half is for whoever builds it. It ends with the questions
