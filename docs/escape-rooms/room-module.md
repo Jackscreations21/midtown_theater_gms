@@ -119,7 +119,7 @@ kit.softGoods({ floor: { mat: 'planks', c: '#6b5238' }, ceiling: { mat: 'plaster
 ### Materials: `kit.mat[key]`
 
 `wood planks walnut oak ply painted plaster brick concrete stone steel iron brass copper gold chrome rust metal fabric velvet leather carpet rubber plastic gloss enamel paper card glass water skin glow print`.
-A builder colours each part by vertex (`{ c: '#hex' }`) over light grey scans, so a whole item is a few draws. `kit.material(key, { c, rough, metal, glow, map, side, opacity })` clones one
+A builder colours each part by vertex (`{ c: '#hex' }`) over light grey scans. **All of a builder's solid materials merge into one mesh** (glass, water, glow and prints are one each), so use as many as you like: what costs a draw is a separate moving part. `kit.material(key, { c, rough, metal, glow, map, side, opacity })` clones one
 when a part has to change by itself (a lamp, a tinted glass): `m.set({ glow: 0.8, c: '#ffcc66', opacity: 1 })` at any time, free.
 
 ### Geometry: `const b = kit.builder()`
@@ -235,6 +235,9 @@ mechanisms: { propsDrawer(k, { dir, t }) { drawer.position.z = 0.32 * kit.ease(k
 It is called with any `k` in any order (played, wound back by the reset, or jumped to when he skips the clock): it may not depend on the call before, and `k = 0` must be exactly the reset room. Sounds go in
 `cues: { propsDrawer: [[0, 'slide'], [0.95, 'thunk']] }` (fraction, sound), which only sound when it really plays.
 
+A cue is only heard, never needed. Something that turns by itself or keeps a small state the reset must not compare (a crank's angle, a swung mirror): `group.userData.free = true`; put it back yourself in
+`inputs.<id>.show` when it is called with the initial value and `instant`.
+
 **`props`**, one entry for every `data.props`:
 
 ```js
@@ -291,8 +294,8 @@ The framework adds to what you return: `room.solve(puzzleId)`, `room.setState(st
 
 | | Full (`detail` 1) | Monitor (`detail` 0) |
 |---|---|---|
-| Triangles | 110,000 | 30,000 |
-| Draw calls (all of the set in view) | 90 | 60 |
+| Triangles | 110,000 | 40,000 |
+| Draw calls (all of the set in view, at rest) | 180 | 150 |
 | Textures of its own | one 2048² or two 1024² pages, and three small screens: 24 MB on the card | the kit halves them |
 | Lamps | 8 | 8 |
 | `build` | under 1.5 s on Jack's laptop | under 0.5 s |

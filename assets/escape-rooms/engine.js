@@ -132,20 +132,20 @@ export function packPiece(piece, contents) {     // contents: [{ node, w, h, d, 
 export class Transport {
   // o: { THREE, kit, room, shell, crew, route: [[x, z] …] in the room's own frame from the hatch to the bay's aisle, metres, bay: [[x, z] …9 cells, room frame], wagon(piece) → Group }
   constructor(o) {
-    Object.assign(this, o); const { THREE, room } = o; this.data = room.game.data; this.m = o.metres ?? plen(o.route); this.clock = { out: crewClock(this.data, o.crew, this.m, 'out'), in: crewClock(this.data, o.crew, this.m, 'in') }; this.deckAt = [3, 6.36]; this.k = { state: 'in' };
+    Object.assign(this, o); const { THREE, room } = o; this.data = room.game.data; this.m = o.metres ?? plen(o.route); this.clock = { out: crewClock(this.data, o.crew, this.m, 'out'), in: crewClock(this.data, o.crew, this.m, 'in') }; this.deckAt = [3, 6.36]; const B = new Set(this.clock.out.log.filter(l => l.pair === 1).map(l => l.piece.id));     // pair A loads in the hatch's mouth, pair B a step back in the room: two wagons are often being filled at once this.k = { state: 'in' };
     this.pieces = {}; const box = new THREE.Box3(), v = new THREE.Vector3();
     for (const p of this.data.pieces) { const g = room.pieces[p.id], list = [];
       for (const c of g.children) { const it = c.userData.item, sk = c.userData.skin, so = c.userData.soft; const home = { p: c.position.clone(), q: c.quaternion.clone(), s: c.scale.clone() }, ry = c.userData.packed;
         if (it) { const st = this.shell.stations.find(s => s.id === it.station), [w, h, d] = it.size, y0 = st.type === 'ceiling' ? -h : st.type === 'floorhatch' ? -h : it.base || 0; list.push({ id: it.id, node: c, home, kind: 'item', w, h, d, y0, wall: !!st.wall, ceiling: st.type === 'ceiling', pocket: st.type === 'hatch face', packed: ry }); }
         else if (sk) list.push({ id: c.name, node: c, home, kind: 'skin', w: sk.w, h: sk.h, d: 0.05, y0: 0, dressing: sk.dressing }); else if (so) list.push({ id: so, node: c, home, kind: 'soft', w: 2, h: 0.1, d: 1, y0: 0 }); }
-      const pk = packPiece(p, list); for (const c of list) c.pk = c.packed ? { pos: c.packed.pos, rot: c.packed.rot || [0, 0, 0] } : pk.find(q => q.node === c.node); const wagon = o.wagon ? o.wagon(p) : null; if (wagon) { wagon.visible = false; g.add(wagon); } this.pieces[p.id] = { p, g, list, wagon, deck: p.deck || 0.2 }; }
+      const pk = packPiece(p, list); for (const c of list) c.pk = c.packed ? { pos: c.packed.pos, rot: c.packed.rot || [0, 0, 0] } : pk.find(q => q.node === c.node); const wagon = o.wagon ? o.wagon(p) : null; if (wagon) { wagon.visible = false; g.add(wagon); } this.pieces[p.id] = { p, g, list, wagon, deck: p.deck || 0.2, deckAt: B.has(p.id) ? [3, 4.78] : [3, 6.36] }; }
     this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = v; this.home();
   }
   seconds(dir) { return this.clock[dir].seconds; }
   home() { for (const k in this.pieces) this.posePiece(k, 0, 0); this.k = { state: 'in' }; if (this.room.kit) this.room.kit.loose.visible = true; }
   // u: 0 on its stations … 1 packed on the wagon at the hatch; s: 0 there … 1 through the hatch … 2 along … 3 parked
   posePiece(id, u, s) {
-    const P = this.pieces[id], n = P.list.length, at = [this.deckAt[0], 0, this.deckAt[1]]; if (P.u === u && P.s === s) return; P.u = u; P.s = s; P.g.position.set(0, 0, 0); P.g.rotation.y = 0;
+    const P = this.pieces[id], n = P.list.length, at = [P.deckAt[0], 0, P.deckAt[1]]; if (P.u === u && P.s === s) return; P.u = u; P.s = s; P.g.position.set(0, 0, 0); P.g.rotation.y = 0;
     if (P.wagon) { P.wagon.visible = u > 0.001; P.wagon.position.set(at[0], 0, at[2]); }
     P.list.forEach((c, i) => { const w = 1 / Math.max(1, n), a = 0.06 + 0.9 * (P.p.kind === 'pallet' ? 0.3 * i / n : i * w), k = Math.min(1, Math.max(0, (u - a) / (0.9 * (P.p.kind === 'pallet' ? 0.7 : w)))), e = ease(k), N = c.node; c.k = k;
       if (c.kind === 'soft') { if (c.id === 'crates') { N.visible = u > 0.02; N.position.set(at[0], P.deck, at[2]); return; } N.visible = k < 1; if (c.id === 'floor') { N.scale.set(1, 1, Math.max(0.02, 1 - e)); N.position.set(0, 0.0 + 0.0 * e, e * 6.3); } else if (c.id === 'ceiling') { N.scale.set(1, 1, Math.max(0.02, 1 - e)); N.position.set(0, -1.9 * e, e * 6.3); } else { N.position.set((at[0] - 3) * e, 0, (at[2] - 0.4) * e); N.scale.set(1, 1, 1); } return; }
@@ -158,7 +158,7 @@ export class Transport {
       P.g.rotation.y = ry; const c = Math.cos(ry), sn = Math.sin(ry); P.g.position.set(x - (at[0] * c + at[2] * sn), s <= 1 ? 0 : 0, z - (-at[0] * sn + at[2] * c)); }
     P.at = this.deckWorld(P);
   }
-  deckWorld(P) { const g = P.g, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), [x, z] = this.deckAt; return [g.position.x + x * c + z * s, g.position.z - x * s + z * c]; }
+  deckWorld(P) { const g = P.g, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), [x, z] = P.deckAt; return [g.position.x + x * c + z * s, g.position.z - x * s + z * c]; }
   pose(dir, t) {                       // t: seconds of the crew's clock
     const C = this.clock[dir], cl = (a, b) => b > a ? Math.min(1, Math.max(0, (t - a) / (b - a))) : t >= b ? 1 : 0; this.k = { state: dir === 'out' ? (t >= C.seconds ? 'gone' : 'taking') : (t >= C.seconds ? 'in' : 'putting'), dir, t };
     const loose = this.room.kit && this.room.kit.loose; if (loose) loose.visible = dir === 'out' ? t < C.prep * 0.5 : t > C.seconds - this.crew.finishInSeconds * 0.5;
@@ -172,6 +172,6 @@ export class Transport {
     return out;
   }
   byItem(P, u) { const c = P.list.find(x => x.k > 0 && x.k < 1) || P.list.find(x => x.k <= 0) || P.list[P.list.length - 1]; if (!c) return [[2.4, 4.6, 3, 6, 'work'], [3.6, 4.6, 3, 6, 'work']]; if (c.kind === 'soft') { const z = Math.min(6, Math.max(0.6, 0.6 + 5.4 * c.k)); return [[1.6, z, 1.6, z + 1, 'crouch'], [4.4, z, 4.4, z + 1, 'crouch']]; } const n = c.node.position, w = Math.min(0.75, c.w / 2 + 0.25), a = c.node.rotation.y, dx = Math.cos(a) * w, dz = -Math.sin(a) * w, cl = (v, a, b) => Math.min(b, Math.max(a, v)), o = c.wall || c.kind === 'skin' ? 0.3 : 0, ox = Math.sin(a) * o, oz = Math.cos(a) * o; return [[cl(n.x + dx + ox, 0.35, 5.65), cl(n.z + dz + oz, 0.35, 6.9), n.x, n.z, 'carry'], [cl(n.x - dx + ox, 0.35, 5.65), cl(n.z - dz + oz, 0.35, 6.9), n.x, n.z, 'carry']]; }
-  byWagon(P, pose, back) { const [x, z] = P.at || this.deckAt, r = P.g.rotation.y, o = 1.42; const c = Math.cos(r) * o, s = -Math.sin(r) * o; if (P.s > 1 && P.s < 2) { return [[x + 0.0 + c, z + s - 0.3, x, z, pose], [x + c, z + s + 0.3, x, z, pose]]; } return [[x - 0.55, z - 0.95, x - 0.55, z, pose], [x + 0.55, z - 0.95, x + 0.55, z, pose]]; }
+  byWagon(P, pose, back) { const [x, z] = P.at || P.deckAt, r = P.g.rotation.y, o = 1.42; const c = Math.cos(r) * o, s = -Math.sin(r) * o; if (P.s > 1 && P.s < 2) { return [[x + 0.0 + c, z + s - 0.3, x, z, pose], [x + c, z + s + 0.3, x, z, pose]]; } return [[x - 0.55, z - 0.95, x - 0.55, z, pose], [x + 0.55, z - 0.95, x + 0.55, z, pose]]; }
   onRoute(k) { const R = this.route, L = plen(R), a = along(R, k * L), b = along(R, Math.min(L, k * L + 0.5)), e = along(R, Math.max(0, k * L - 0.9)); const f = [b[0] - a[0] || 0.01, b[1] - a[1]]; return [[a[0], a[1], a[0] + f[0], a[1] + f[1], 'walk'], [e[0], e[1] , a[0] + f[0], a[1] + f[1], 'walk']]; }
 }
