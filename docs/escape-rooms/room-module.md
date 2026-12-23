@@ -107,6 +107,9 @@ kit.skins({
 kit.softGoods({ floor: { mat: 'planks', c: '#6b5238' }, ceiling: { mat: 'plaster', c: '#d8d0c0', y: 3.12, beams: true }, entry: { c: '#4a3626' }, exit: { c: '#4a3626' } });
 ```
 
+`entry` and `exit` also take **`leaf(b, w, h)`**: what hangs on the door itself (a vault wheel, a round lock), built like an item: x 0 in the middle of the leaf, y up, +z into the room. It swings with the door and comes off with
+the dressings. `ceiling: { open: true, add(b, W, D, y) }` hangs things from the bare grid with no ceiling.
+
 `ceiling` may be left out (the black pipe grid shows). Leave holes for `C` items with `ceiling.holes: ['C1']`.
 
 ---
@@ -285,6 +288,7 @@ Every puzzle must be solvable with the mouse and E alone, by one person. **Give 
 | `items` | `kit.items`: the item groups by id |
 | `mechanisms`, `cues`, `inputs`, `controls`, `props`, `finale`, `finaleCues`, `work`, `update` | as above |
 | `reset(t)`, `takeOut(t)`, `putIn(t)` | **optional** hooks, `t` 0…1, called beside the framework's own animation, for something it cannot know (a flag comes down) |
+| `onDoor(which, open)` | **optional**: `'entry'` or `'exit'` has begun to open, or is shut (the green button opens both at any time; whatever hides a way out must clear it) |
 | `check()` | `() => kit.check(ctx, room, extraRows)`: the kit's own checks and any `{ name, pass, detail }` rows of yours |
 | `dispose()` | `() => kit.dispose()` |
 

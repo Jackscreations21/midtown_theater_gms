@@ -123,12 +123,17 @@ export function along(w, d) { for (let i = 1; i < w.length; i++) { const l = Mat
 
 // where a piece's contents stand on its deck (1.0 m high side by side; flat things on edge along the back). deck frame: middle, top, long side x
 export function packPiece(piece, contents) {     // contents: [{ node, w, h, d, kind, base }] → [{ node, pos, rot }]
-  const L = piece.size[0], W = piece.size[2], out = []; const flat = new Set(piece.flat || []); let x = -L / 2 + 0.04, zf = W / 2 - 0.05, skz = -W / 2 + 0.07; const solids = contents.filter(c => c.kind === 'item' && !flat.has(c.id) && !c.pocket), flats = contents.filter(c => c.kind === 'item' && (flat.has(c.id) || c.pocket));
-  const tot = solids.reduce((a, c) => a + c.w, 0), two = tot > L - 0.05; let z2 = -W / 2, row = 0;
-  for (const c of solids) { let w = c.w, d = c.d, r = 0; if (x + w > L / 2 && x > -L / 2 + 0.05 || (two && w > d * 1.2 && solids.length > 2)) { r = Math.PI / 2; [w, d] = [d, w]; } if (x + w > L / 2 + 0.05) { x = -L / 2 + 0.04; row += 0.5; } const z = c.wall ? -W / 2 + 0.05 + row : -W / 2 + 0.05 + d / 2 + row; out.push({ node: c.node, pos: r && c.wall ? [x, -c.y0, z + d / 2] : [x + w / 2, -c.y0, z], rot: [0, r && c.wall ? r : r, 0] }); x += w + 0.05; }
-  for (const c of flats) { zf -= Math.min(0.14, c.d) + 0.02; const tall = c.h > 2.05; out.push({ node: c.node, pos: tall ? [c.h / 2 - 0.05 + (c.y0 || 0), c.w / 2 + 0.02, zf] : [0, -c.y0, zf], rot: tall ? [0, 0, Math.PI / 2] : [0, 0, 0] }); }
-  const sk = contents.filter(c => c.kind === 'skin'); const step = Math.min(0.09, (W - 0.14) / Math.max(1, sk.length)); for (const c of sk) { if (c.dressing) { out.push({ node: c.node, hide: true, pos: [0, 0, 0], rot: [0, 0, 0] }); continue; } out.push({ node: c.node, pos: [0, 0, skz], rot: [0, 0, 0], lean: c.h > 2.3 ? 2.3 / c.h : 1 }); skz += step; }
-  for (const c of contents.filter(c => c.kind === 'soft')) out.push({ node: c.node, roll: true, hide: c.id === 'crates' ? false : true, pos: [0, 0, 0], rot: [0, 0, 0] });
+  const L = piece.size[0], W = piece.size[2], out = [], flat = new Set(piece.flat || []), isFlat = c => flat.has(c.id) || c.pocket; let front = W / 2 - 0.02;
+  // flat things on edge along the front
+  for (const c of contents.filter(c => c.kind === 'item' && isFlat(c))) { const t = Math.min(0.16, c.d), tall = c.h > 2.05; front -= t + 0.02; out.push({ node: c.node, pos: tall ? [c.h / 2 - 0.05 + (c.y0 || 0), c.w / 2 + 0.02, front] : [0, -c.y0, front], rot: tall ? [0, 0, Math.PI / 2] : [0, 0, 0] }); }
+  // the rest where there is room for it, biggest first, turned if need be; what finds none stands on the lowest thing that will take it
+  const put = [], free = (x, z, w, d) => put.every(q => x - w / 2 > q.x + q.w / 2 - 0.015 || x + w / 2 < q.x - q.w / 2 + 0.015 || z - d / 2 > q.z + q.d / 2 - 0.015 || z + d / 2 < q.z - q.d / 2 + 0.015);
+  for (const c of contents.filter(c => c.kind === 'item' && !isFlat(c)).sort((a, b) => b.w * b.d - a.w * a.d)) { let best = null; const back = -W / 2 + 0.01;
+    for (const over of [0, 0.12]) { for (const r of [0, 1]) { const w = r ? c.d : c.w, d = r ? c.w : c.d; if (w > L + 0.02 || d > front - back + 0.02 + over) continue; for (let z = back + d / 2; z <= front - d / 2 + 0.02 + over && !best; z += 0.05) for (let x = -L / 2 + w / 2; x <= L / 2 - w / 2 + 0.02 + over && !best; x += 0.05) if (free(x, z, w, d)) best = { x, z, w, d, r, y: 0 }; if (best) break; } if (best) break; }
+    if (!best) { const q = put.filter(q => q.y + q.h + c.h < 2.5).sort((a, b) => a.y + a.h - b.y - b.h)[0] || put[0] || { x: 0, z: 0, y: 0, h: 0 }; best = { x: q.x, z: q.z, w: 0.01, d: 0.01, r: 0, y: q.y + q.h }; q.h += c.h; }
+    best.h = c.h; put.push(best); const o = c.wall ? c.d / 2 : 0; out.push({ node: c.node, pos: best.r ? [best.x - o, best.y - c.y0, best.z] : [best.x, best.y - c.y0, best.z - o], rot: [0, best.r ? Math.PI / 2 : 0, 0] }); }
+  const sk = contents.filter(c => c.kind === 'skin'), step = Math.min(0.09, (W - 0.14) / Math.max(1, sk.length)); let skz = -W / 2 + 0.07; for (const c of sk) { if (c.dressing) { out.push({ node: c.node, hide: true, pos: [0, 0, 0], rot: [0, 0, 0] }); continue; } out.push({ node: c.node, pos: [0, 0, skz], rot: [0, 0, 0], lean: c.h > 2.3 ? 2.3 / c.h : 1 }); skz += step; }
+  for (const c of contents.filter(c => c.kind === 'soft')) out.push({ node: c.node, roll: true, hide: c.id !== 'crates', pos: [0, 0, 0], rot: [0, 0, 0] });
   return out;
 }
 
