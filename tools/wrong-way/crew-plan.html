@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Wrong Way: the crew's plan</title>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+</head><body style="background:#17151b;color:#ddd;font:14px monospace"><p>Works out who of the crew moves what, and by which way everyone walks, and writes assets/wrong-way-crew.json
+(docs/wrong-way-company.md, THE CREW). Serve the repository, open this page, press the button; it takes a minute or two.</p>
+<button id="go">Plan it, and save the file</button><pre id="out"></pre>
+<script type="module">
+import * as THREE from 'three';
+const J = u => fetch(u, { cache: 'no-cache' }).then(r => r.json()), ROOT = '../../assets/';
+const [act1, act2, co, plan] = await Promise.all([import(ROOT + 'wrong-way/scenery-act1.js'), import(ROOT + 'wrong-way/scenery-act2.js'), import(ROOT + 'wrong-way/company.js'), import('./crew-plan.mjs')]);
+window.P = { THREE, ready: (async () => {
+  const show = await J(ROOT + 'wrong-way-show.json'), A1 = await act1.build({ THREE, textureLoader: new THREE.TextureLoader() }), A2 = await act2.build({ THREE, assetBase: ROOT, show });
+  const C = co.compile(await J(ROOT + 'wrong-way-choreo.json'), { act1: A1.marks, act2: A2.marks });
+  Object.assign(window.P, { A1, A2, C, co, run: (o = {}) => plan.run({ THREE, A1, A2, C, co, log: s => { document.getElementById('out').textContent += s + '\n'; }, ...o }) }); return true;
+})() };
+document.getElementById('go').addEventListener('click', async () => { await window.P.ready; const r = await window.P.run(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.text], { type: 'application/json' })); a.download = 'wrong-way-crew.json'; a.click(); });
+</script></body></html>

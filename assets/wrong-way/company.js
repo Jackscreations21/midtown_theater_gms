@@ -83,6 +83,13 @@ export const COSTUMES = {
     'lupe-sundress': me('lupe', { label: 'A sundress, sunglasses', bodice: '#e07f3f', shirt: '#e07f3f', sleeves: 'elbow', neck: 'high', skirt: '#e07f3f', skirtHem: 0.38, skirtFull: 0.26, stockings: SKIN.lupe, shoes: '#8a5a34', hairdo: 'loose', extras: ['glasses'] }),
     'dee-bar': me('dee', { label: 'A black blouse, a bar apron, reading glasses on a chain', shirt: '#1b1b1f', breeches: '#26262b', apron: '#3a2c28', extras: ['apron', 'eyechain'], shoes: '#141210', hairdo: 'bun' }),
     'dee-court': me('dee', { label: 'The black blouse and a good skirt; the glasses on their chain', bodice: '#1b1b1f', shirt: '#1b1b1f', sleeves: 'bodice', neck: 'high', skirt: '#4a3f4f', skirtHem: 0.36, skirtFull: 0.2, stockings: '#b8937a', extras: ['eyechain'], shoes: '#141210', hairdo: 'bun' }),
+    // the deck crew: blacks, soft shoes, work gloves; nobody the audience is meant to look at
+    'crew-a': { label: 'Deck crew: blacks, a cap', skin: '#c99a78', hair: '#2a211b', shirt: '#25272e', breeches: '#20222a', shoes: '#0d0d0e', gloves: '#2a2622', extras: ['cap'], hat: '#1d1f26' },
+    'crew-b': { label: 'Deck crew: blacks, hair tied back', skin: '#dcae8c', hair: '#5a3a24', shirt: '#2a2a32', breeches: '#1f2027', shoes: '#0d0d0e', gloves: '#1c1a1a', extras: ['ponytail'] },
+    'crew-c': { label: 'Deck crew: blacks, a beanie', skin: '#6b4530', hair: '#120e0c', shirt: '#22242b', breeches: '#23252d', shoes: '#0d0d0e', gloves: '#2a2622', extras: ['beanie'], hat: '#1b1c22' },
+    'crew-d': { label: 'Deck crew: blacks, short sleeves', skin: '#b07a54', hair: '#17120f', bodice: '#282a32', shirt: '#282a32', sleeves: 'elbow', neck: 'high', breeches: '#1d1f26', shoes: '#0d0d0e', gloves: '#1c1a1a' },
+    'crew-e': { label: 'Deck crew: blacks, a beard', skin: '#d9a98a', hair: '#6d5236', shirt: '#25272e', breeches: '#25252c', shoes: '#0d0d0e', gloves: '#2a2622', extras: ['beard'] },
+    'crew-f': { label: 'Deck crew: blacks, hair up', skin: '#8a5c40', hair: '#1c1310', shirt: '#212329', breeches: '#22242b', shoes: '#0d0d0e', gloves: '#1c1a1a', hairdo: 'bun' },
     'band-1': { label: 'Plain dark work clothes, no logos', skin: '#7b5038', hair: '#1a1412', shirt: '#2b2f36', breeches: '#1d2026', shoes: '#141210', extras: ['beard'] },
     'band-2': { label: 'Plain dark work clothes, no logos', skin: '#d6b08f', hair: '#6e6a66', shirt: '#3a3330', breeches: '#22242a', shoes: '#1b1714', hairdo: 'bun' },
     'band-3': { label: 'Plain dark work clothes, no logos', skin: '#c08d68', hair: '#241a14', shirt: '#26302c', breeches: '#1e2024', shoes: '#141210', extras: ['glasses', 'beanie'], hat: '#22262a' },
@@ -107,9 +114,11 @@ export const COSTUMES = {
   },
   bodies: Object.fromEntries(CAST.map(c => [c.id, c.body])),
 };
+// THE CREW (crew.js): who can be on, their looks and builds
+export const CREW = { max: 18, look: i => 'crew-' + 'abcdef'[i % 6], body: i => [{ form: 1, build: [1.02, 1.03], heavy: 0.1 }, { form: 0, build: [1.0, 0.99], heavy: 0 }, { form: 1, build: [1.05, 1.0], heavy: 0.3 }, { form: 0.9, build: [0.97, 1.02], heavy: -0.2 }, { form: 1, build: [1.08, 1.05], heavy: 0.35 }, { form: 0, build: [0.98, 1.0], heavy: 0.05 }][i % 6] };
 // the plot as the page's own costume file has it ({ from, at?, costume })
 // ids carry 'ww-', so they can lie in the same table as another show's
-export function costumesJSON() { return Object.assign({}, COSTUMES, { costumes: Object.fromEntries(Object.entries(COSTUMES.costumes).map(([k, v]) => ['ww-' + k, v])), plot: Object.fromEntries(Object.entries(COSTUMES.plot).map(([k, L]) => [k, L.map(([from, costume, at]) => Object.assign({ from, costume: 'ww-' + costume }, at ? { at } : {}))])) }); }
+export function costumesJSON() { return Object.assign({}, COSTUMES, { costumes: Object.fromEntries(Object.entries(COSTUMES.costumes).map(([k, v]) => ['ww-' + k, v])), plot: Object.fromEntries([...Object.entries(COSTUMES.plot), ...Array.from({ length: CREW.max }, (_, i) => ['crew-' + (i + 1), [[S(1), CREW.look(i)]]])].map(([k, L]) => [k, L.map(([from, costume, at]) => Object.assign({ from, costume: 'ww-' + costume }, at ? { at } : {}))])) }); }
 export function costumeAt(C, who, id, t) {
   const L = C.plot[who] || [], I = C.order.indexOf(id); let c = L.length ? L[0][2] : null;
   for (const [k, at, cos] of L) if (k < I || (k === I && t >= at)) c = cos;
@@ -148,9 +157,25 @@ export function compilePath(marks, scene, rows) {
   return { P, miss };
 }
 const along = (s, d) => { const { pts, L } = s; d = cl(d, 0, s.len); let i = 1; while (i < L.length - 1 && L[i] < d) i++; const a = pts[i - 1], b = pts[i] || a, w = L[i] - L[i - 1], k = w > 1e-6 ? (d - L[i - 1]) / w : 0; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
+/* A TIMED WAY (the changes: assets/wrong-way-crew.json, found in space and time by tools/wrong-way/crew-plan.mjs): legs of
+   { pts: [[t, x, z, y?, facing?]…], off0, off1 (out of sight before it, after it), ry0, ry1, seat0, seat1 }, walked at the times given. */
+export function compileTimed(legs) {
+  for (const l of legs) { const p = l.pts; l.d = [0]; l.w = []; for (let i = 1; i < p.length; i++) { const e = Math.hypot(p[i][1] - p[i - 1][1], p[i][2] - p[i - 1][2]); l.d.push(l.d[i - 1] + e); l.w.push(e > 0.02 ? Math.atan2(p[i][1] - p[i - 1][1], p[i][2] - p[i - 1][2]) : null); } let k = l.w.find(v => v !== null) ?? l.ry0 ?? 0; for (let i = 0; i < l.w.length; i++) k = l.w[i] = l.w[i] ?? k; }
+  return { timed: legs, P: [] };
+}
+const onLeg = (l, t, f) => { const p = l.pts, n = p.length - 1; if (t <= p[0][0]) return f(0, 0); if (t >= p[n][0]) return f(Math.max(0, n - 1), 1); let a = 0, b = n; while (b - a > 1) { const m = (a + b) >> 1; if (p[m][0] <= t) a = m; else b = m; } return f(a, (t - p[a][0]) / Math.max(1e-6, p[a + 1][0] - p[a][0])); };
+const legXZ = (l, t) => onLeg(l, t, (i, u) => { const a = l.pts[i], b = l.pts[i + 1] || a; return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, (a[3] || 0) + ((b[3] || 0) - (a[3] || 0)) * u, l.d[i] + ((l.d[i + 1] ?? l.d[i]) - l.d[i]) * u]; });
+export function timedAt(T, t) {
+  const L = T.timed; let i = 0; while (i + 1 < L.length && L[i + 1].pts[0][0] <= t) i++; const l = L[i], p = l.pts, n = p.length - 1, t0 = p[0][0], t1 = p[n][0], still = (q, y, ry, on, seat) => ({ x: q[1], z: q[2], y, yaw: ry, on, speed: 0, dist: q === p[0] ? 0 : l.d[n], seat: seat ?? null, stop: true, i });
+  if (t <= t0) return still(p[0], p[0][3] || 0, l.ry0 ?? l.w[0], !l.off0, l.seat0); if (t >= t1) return still(p[n], p[n][3] || 0, l.ry1 ?? l.w[n - 1], !l.off1, l.seat1);
+  const h = 0.22, A = legXZ(l, Math.max(t0, t - h)), B = legXZ(l, t), D = legXZ(l, Math.min(t1, t + h)), a = 0.25, sp = (legXZ(l, Math.min(t1, t + 0.12))[3] - legXZ(l, Math.max(t0, t - 0.12))[3]) / 0.24;   // (corners rounded, starts and stops eased)
+  let yaw = onLeg(l, t, (k, u) => { const w = l.w[k], d = p[k + 1][0] - p[k][0], s = u * d, H = 0.32; return s < H && k > 0 ? lerpA(l.w[k - 1], w, 0.5 + 0.5 * sm(s / H)) : d - s < H && k + 1 < l.w.length ? lerpA(w, l.w[k + 1], 0.5 - 0.5 * sm((d - s) / H)) : w; });
+  if (l.ry0 !== undefined) yaw = lerpA(l.ry0, yaw, sm((t - t0) / TURN)); if (l.ry1 !== undefined) yaw = lerpA(yaw, l.ry1, sm((t - t1 + 0.65) / 0.65));
+  return { x: B[0] * (1 - 2 * a) + (A[0] + D[0]) * a, z: B[1] * (1 - 2 * a) + (A[1] + D[1]) * a, y: B[2], yaw, on: true, speed: sp, dist: B[3], seat: null, stop: false, i };
+}
 function warp(t, D) { const a = Math.min(EASE, D / 2), v = 1 / (D - a); if (t <= 0) return [0, 0]; if (t >= D) return [1, 0]; if (t < a) return [v * t * t / (2 * a), v * t / a]; if (t > D - a) return [1 - v * (D - t) * (D - t) / (2 * a), v * (D - t) / a]; return [v * (t - a / 2), v]; }
 export function pathAt(C, t) {
-  const P = C.P; if (!P.length) return null;
+  if (C.timed) return timedAt(C, t); const P = C.P; if (!P.length) return null;
   let i = 0; while (i + 1 < P.length && (P[i + 1].leave ?? 0) <= t) i++;
   const p = P[i];
   if (i > 0 && t < p.arrive && p.len > 1e-3) {
@@ -190,7 +215,7 @@ export function library(moves) {
   for (const [id, m] of Object.entries(moves)) L[id] = Object.assign({}, m, { K: m.keys.map(k => ({ c: k.c, v: F34(k) })), feet: m.seat !== undefined && m.keys[0].legL.dy > 0.35 && m.seat < 0.7 });
   return L;
 }
-function moveVec(L, id, tIn, speed, seat, beat) {                // → 34 numbers; tIn: seconds into the entry
+export function moveVec(L, id, tIn, speed, seat, beat) {                // → 34 numbers; tIn: seconds into the entry
   if (BANDS[id]) return bandVec(id, beat, speed ?? 1, seat);
   const m = L[id]; if (!m) return null;
   const K = m.K; let c = Math.max(0, tIn) * 2 * (speed || 1); c = m.loop ? c % m.counts : Math.min(c, m.counts);
@@ -201,7 +226,7 @@ function moveVec(L, id, tIn, speed, seat, beat) {                // → 34 numbe
 }
 // the walk, in the same channels: a planted foot goes back under her exactly as far as she goes forward
 const CYC = 1.3;
-function gait(dist, speed) {
+export function gait(dist, speed) {
   const r = CYC / 4, V = new Array(N34).fill(0), u = ((dist / CYC) % 1 + 1) % 1, k = sm(speed / 0.35);
   const foot = p => p < 0.5 ? [r * (1 - 4 * p), 0, p > 0.36 ? (p - 0.36) * 2.2 : 0] : [r * (4 * (p - 0.5) - 1), 0.075 * sin(Math.PI * (p - 0.5) * 2), 0.3 * (1 - (p - 0.5) * 2) - 0.12 * sm((p - 0.7) / 0.2)];
   const a = foot(u), b = foot((u + 0.5) % 1), sw = cos(TAU * u) * Math.min(1, speed / 1.2);
@@ -328,9 +353,14 @@ export function check(C, { index, show } = {}) {
 const SIDE = r => ({ x: r < 0 ? -9.9 : 9.9, y: 0, floor: 0, z: 0.95, ry: r < 0 ? 1.571 : -1.571, seat: null, kind: 'enter', name: r < 0 ? 'enter-left' : 'enter-right' });
 function changeOf(C, id) {
   const S = C.scenes[id]; if (S.change !== undefined) return S.change; const dur = C.data.changes[id], next = C.order[C.order.indexOf(id) + 1]; if (!dur) return (S.change = null);
-  const N = C.scenes[next], end = S.s.seconds, out = { dur, who: {} }, all = new Set([...Object.keys(S.who), ...Object.keys(N.who)]); let i = 0, j = 0;
+  const N = C.scenes[next], end = S.s.seconds, walks = C.walks && C.walks[id] && Math.abs(C.walks[id].dur - dur) < 0.01 ? C.walks[id].cast : null, out = { dur, who: {} }, all = new Set([...Object.keys(S.who), ...Object.keys(N.who)]); let i = 0, j = 0;
   for (const w of all) {
     const a = S.who[w] && pathAt(S.who[w].path, end), z = N.who[w] && pathAt(N.who[w].path, 0), rows = [], track = [], P = C.marks, pt = q => ({ x: q.x, y: q.y, floor: q.y, z: q.z, ry: q.yaw, seat: q.seat, kind: 'x', name: 'there' });
+    if (walks && walks[w] && !!walks[w].off === !!(a && a.on) && !!walks[w].on === !!(z && z.on)) {    // (the ways found round the moving wagons and the crew)
+      const legs = [], q = walks[w]; if (q.off) { const T = S.who[w].track, go = q.off[0][0]; legs.push({ pts: q.off, off1: 1, ry0: a.yaw, seat0: a.seat }); track.push([0, T[T.length - 1][1]], [Math.max(0.05, go - 0.7), 'ww-stand']); }
+      if (q.on) { const T = N.who[w].track, by = q.on[q.on.length - 1][0]; legs.push({ pts: q.on, off0: 1, ry1: z.yaw, seat1: z.seat }); if (!track.length) track.push([0, 'ww-stand']); track.push([by - 0.3, T[0][1]]); }
+      out.who[w] = { path: compileTimed(legs), track }; continue;
+    }
     let t = 0;
     if (a && a.on) { const T = S.who[w].track, from = pt(a), side = SIDE(a.x), go = 1.2 + 0.7 * i++, d = Math.hypot(from.x - side.x, from.z - side.z); rows.push([null, 0, from]); track.push([0, T[T.length - 1][1]], [go - 0.7, 'ww-stand']); rows.push([go, t = go + d / 1.35 + 0.5, side, { off: 1 }]); }
     if (z && z.on) { const T = N.who[w].track, to = pt(z), side = SIDE(z.x), d = Math.hypot(to.x - side.x, to.z - side.z), at = dur - 1.6 - 0.8 * j++, go = Math.max(t + 0.3, at - d / 1.3 - 0.5); if (!rows.length) rows.push([null, 0, side, { off: 1 }]); else rows.push([go - 0.2, go - 0.1, side, { off: 1 }]); rows.push([go, at, to]); if (!track.length) track.push([0, 'ww-stand']); track.push([at - 0.3, T[0][1]]); }
@@ -422,6 +452,7 @@ const HOLD_BY = { 'cal-guitar/both': ['spine', 0.06, -0.08, 0.2, 0, 0, 0.48], 'c
 
 // ---------------------------------------------------------------- THE STAND-IN BODY (when the page gives no `people`): the mannequin's own joints in capsules, in the costume's colours
 const JP = { pelvis: [null, 0, 0.845, 0.006], spine: ['pelvis', 0, 0.985, -0.002], head: ['spine', -0.002, 1.432, 0], upperarm_L: ['spine', 0.135, 1.323, -0.051], forearm_L: ['upperarm_L', 0.167, 1.045, -0.04], hand_L: ['forearm_L', 0.187, 0.807, -0.03], upperarm_R: ['spine', -0.147, 1.327, -0.009], forearm_R: ['upperarm_R', -0.182, 1.056, -0.008], hand_R: ['forearm_R', -0.194, 0.82, 0.017], thigh_L: ['pelvis', 0.106, 0.845, -0.002], shin_L: ['thigh_L', 0.09, 0.43, -0.059], foot_L: ['shin_L', 0.106, 0.095, -0.054], thigh_R: ['pelvis', -0.105, 0.845, 0.014], shin_R: ['thigh_R', -0.099, 0.44, -0.038], foot_R: ['shin_R', -0.115, 0.1, -0.046] };
+export function makeStandIn(THREE, c, bag) { return standIn(THREE, c, bag); }
 function standIn(THREE, c, bag) {
   const group = new THREE.Group(), parts = {}, mats = {}, keep = o => { bag.push(o); return o; }; for (const k of ['skin', 'hair', 'top', 'leg', 'shoe', 'fore', 'thigh', 'skirt']) mats[k] = keep(new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.8 }));
   for (const [n, [p, x, y, z]] of Object.entries(JP)) { const o = parts[n] = new THREE.Group(), q = p ? JP[p] : [0, 0, 0, 0]; o.position.set(x - q[1], y - q[2], z - q[3]); (p ? parts[p] : group).add(o); }
@@ -433,11 +464,44 @@ function standIn(THREE, c, bag) {
   return { group, parts, standIn: true, dress(k) { const L = COSTUMES.costumes[k]; if (!L) return; const top = L.coat || L.bodice || L.shirt || '#888', leg = L.breeches || L.vest || '#444', set = (m, h) => mats[m].color.set(h); set('skin', L.skin); set('hair', L.hat || L.hair); set('top', L.sleeves === 'skin' ? L.skin : top); set('fore', L.coat ? L.coat : L.sleeves === 'elbow' || L.sleeves === 'skin' ? L.skin : top); set('thigh', L.skirt || leg); set('leg', L.skirt ? L.stockings || L.skin : L.legs === 'boots' ? L.boots : L.legs === 'shoes' ? L.skin : leg); set('shoe', L.legs === 'boots' ? L.boots : L.shoes || '#141210'); set('skirt', L.skirt || top); skirt.visible = !!L.skirt; if (L.sleeves === 'skin') parts.spine.children.forEach(o => { if (o.isMesh) o.material = mats.top; }); } };
 }
 
+/* A SKIRT THAT SITS. The page's skirts are skinned to the hips alone, so on somebody seated one hung straight down through the chair
+   (Scene 8: a pale blob over it). Here is the same body with its skirt cut again for sitting: taken in to lie on the thighs and the
+   backs of them, and skinned to both legs, thigh and shin, the cloth between them shared, so it goes over her lap, breaks at the
+   knees and hangs over her shins, in every pose. G: her skinned geometry; from: its first vertex that is a garment's; bones: the
+   page's part names in order; R: the joints at rest. Everything but the skirt's own attributes is shared with G (never dispose it). */
+export function seatSkirt(THREE, G, from, bones, R) {
+  const P = G.attributes.position, SI = G.attributes.skinIndex, SW = G.attributes.skinWeight, n = P.count, b = k => bones.indexOf(k), pel = b('pelvis'), tL = b('thigh_L'), tR = b('thigh_R'), sL = b('shin_L'), sR = b('shin_R'), p = P.array.slice(), si = SI.array.slice(), sw = new Float32Array(n * 4), hipY = R.thigh_L.y, kneeY = R.shin_L.y; for (let i = 0; i < n * 4; i++) sw[i] = SW.array[i];
+  let skirt = 0; const st = (v, a, c) => { v = cl((v - a) / (c - a)); return v * v * (3 - 2 * v); };
+  for (let i = from; i < n; i++) { if (SI.getX(i) !== pel) continue; const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; if (y > 0.99) continue; skirt++;
+    const u = 1 - st(y, hipY - 0.03, hipY + 0.11), k = 1 - st(y, kneeY - 0.025, kneeY + 0.04), kn = Math.exp(-(((y - kneeY) / 0.09) ** 2)), wide = 0.225 + 0.03 * k, X = Math.abs(x) > wide ? Math.sign(x) * (wide + 0.12 * (Math.abs(x) - wide)) : x, front = 0.105 - 0.02 * k - 0.028 * kn - 0.03 * Math.exp(-((X / 0.05) ** 2)) * (1 - k) + 0.006 * Math.sin(X * 46 + y * 5), back = -0.088 - 0.03 * k, Z = z > 0 ? Math.min(z, front) : Math.max(z, back);
+    p[i * 3] = x + (X - x) * u; p[i * 3 + 1] = y - 1.6 * Math.max(0, kneeY + 0.05 - y); p[i * 3 + 2] = z + (Z - z) * u;   // (sitting, the hem falls lower over the shins)
+    const L = st(X, -0.085, 0.085), hip = 1 - u, w = [[tL, u * (1 - k) * L], [tR, u * (1 - k) * (1 - L)], [sL, u * k * L], [sR, u * k * (1 - L)], [pel, hip]].sort((a, c) => c[1] - a[1]).slice(0, 4), t = w.reduce((a, q) => a + q[1], 0) || 1; w.forEach((q, j) => { si[i * 4 + j] = q[0]; sw[i * 4 + j] = q[1] / t; });
+  }
+  if (!skirt) return null; const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(G.attributes)) if (!/position|normal|skin/.test(k)) g.setAttribute(k, a); g.setIndex(G.index); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  g.setAttribute('normal', G.attributes.normal); const q = new THREE.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setIndex(G.index); q.computeVertexNormals(); const N = G.attributes.normal.array.slice(), M = q.attributes.normal.array; for (let i = from; i < n; i++) if (SI.getX(i) === pel && P.getY(i) <= 0.99) for (let j = 0; j < 3; j++) N[i * 3 + j] = M[i * 3 + j]; g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.boundingSphere = G.boundingSphere; g.userData = { ...G.userData, seated: true }; return g;
+}
+/* THE FACES AT THE KEY BEATS: the page's faces have eyes that look, lids, brows and a mouth; a mood is [smile, brows up, frown, worry], −1 … 1.
+   [item, who, from, to, mood], eased over 0.7 s; a face at rest is nearly plain. */
+export const MOODS = [
+  [S(1), 'walt', 0, 300, [-0.15, 0, 0.45, 0]], [S(1), 'young', 160, 246, [-0.35, 0, 0.35, 0.5]], [S(1), 'kenny', 80, 95, [0.5, 0.2, 0, 0]], [S(1), 'young', 268, 345, [-0.1, 0.2, 0, 0.6]], [S(1), 'lyle', 268, 347, [-0.1, 0.1, 0, 0.55]],
+  [S(2), 'young', 0, 289, [-0.15, 0, 0.1, 0.4]], [S(2), 'gil', 17, 235, [0.35, 0.1, 0, 0]],
+  [S(3), 'young', 0, 380, [0.35, 0.15, 0, 0]], [S(3), 'cal', 0, 380, [0.4, 0.15, 0, 0]], [S(3), 'ray', 100, 260, [0.6, 0.3, 0, 0]],
+  [S(4), 'young', 0, 200, [0.5, 0.2, 0, 0]], [S(4), 'lupe', 0, 180, [0.6, 0.25, 0, 0]], [S(4), 'lupe', 188, 215, [-0.1, 0.2, 0, 0.7]], [S(4), 'young', 218, 262, [-0.05, 0.1, 0.1, 0.3]], [S(4), 'young', 275, 326, [-0.3, 0.2, 0.1, 0.8]], [S(4), 'brett', 20, 326, [0.2, 0, 0.1, 0]], [S(4), 'dee', 288, 316, [-0.1, 0.1, 0.35, 0.45]], [S(4), 'dee', 321, 326, [-0.3, 0.6, 0.2, 0.9]],
+  [S(5), 'young', 0, 315, [-0.2, 0, 0.25, 0.3]], [S(5), 'young', 318, 376, [-0.1, 0.35, 0, 0.55]], [S(5), 'brett', 317, 345, [-0.5, 0.2, 0.4, 0.4]], [S(5), 'judge', 0, 376, [-0.15, 0, 0.3, 0]], [S(5), 'cal', 0, 316, [-0.2, 0, 0.1, 0.55]], [S(5), 'lupe', 317.5, 350, [0.35, 0.4, 0, 0.2]], [S(5), 'dee', 230, 300, [-0.3, 0.1, 0.1, 0.6]],
+  [S(6), 'young', 0, 303, [-0.2, 0.15, 0.15, 0.6]], [S(6), 'cal', 0, 243, [-0.1, 0.2, 0.1, 0.4]], [S(6), 'cal', 243.7, 270, [-0.3, 0.9, 0, 0.6]], [S(6), 'gil', 0, 304, [-0.2, 0, 0.3, 0.5]], [S(6), 'lupe', 78, 280, [-0.2, 0.3, 0.1, 0.65]], [S(6), 'kenny', 120, 236, [0.1, 0.1, 0, 0.3]],
+  [S(7), 'cal', 15, 290, [-0.3, 0.1, 0.35, 0.5]], [S(7), 'young', 8, 294, [-0.25, 0.05, 0.15, 0.5]], [S(7), 'cal', 294, 316, [-0.45, 0.2, 0, 0.9]],
+  [S(8), 'ray', 0, 250, [0.35, 0.05, 0.1, 0]], [S(8), 'young', 0, 245, [-0.05, 0.1, 0, 0.35]], [S(8), 'young', 245, 300, [-0.3, 0, 0.3, 0.45]], [S(8), 'young', 318, 339, [0.1, 0.35, 0, 0.6]], [S(8), 'lupe', 168, 206, [-0.05, 0.25, 0.15, 0.45]],
+  [S(9), 'young', 0, 300, [0.05, 0.1, 0, 0.45]], [S(9), 'cal', 15, 312, [0.1, 0.15, 0, 0.55]], [S(9), 'young', 312, 391, [-0.1, 0.15, 0, 0.75]],
+  ['ww-spoken-act2-scene1', 'older', 0, 60, [-0.15, 0, 0.1, 0.1]], ['ww-01', 'older', 26, 154, [-0.1, 0.3, 0, 0.5]], ['ww-02', 'older', 10, 171, [0.35, 0.2, 0, 0.1]], ['ww-03', 'older', 0, 110, [-0.4, 0, 0.5, 0.4]], ['ww-03', 'older', 110, 180, [-0.1, 0.1, 0.1, 0.5]], ['ww-04', 'older', 0, 234, [-0.1, 0.15, 0, 0.5]], ['ww-05', 'older', 0, 184, [-0.2, 0.1, 0, 0.7]], ['ww-06', 'older', 0, 252, [-0.25, 0, 0.35, 0.3]], ['ww-07', 'older', 0, 186, [-0.15, 0.2, 0, 0.85]], ['ww-08', 'older', 0, 86, [-0.05, 0.2, 0, 0.6]], ['ww-09', 'older', 0, 182, [0.55, 0.3, 0, 0.15]], ['curtain-call', '*', 0, 40, [0.7, 0.2, 0, 0]],
+];
+const MOOD_OF = new Map(); for (const m of MOODS) (MOOD_OF.get(m[0]) || MOOD_OF.set(m[0], []).get(m[0])).push(m);
+export function moodAt(id, who, t) { const o = [0.05, 0, 0, 0]; for (const [, w, a, b, m] of MOOD_OF.get(id) || []) { if ((w !== who && w !== '*') || t < a - 0.7 || t > b + 0.7) continue; const k = sm((t - a + 0.7) / 0.7) * (1 - sm((t - b) / 0.7)); for (let i = 0; i < 4; i++) o[i] += (m[i] - o[i]) * k; } return o; }
+
 // ---------------------------------------------------------------- THE BUILD
 export async function build(ctx) {
   const { THREE } = ctx, get = async (u) => { const r = await fetch(new URL(u, import.meta.url), { cache: 'no-cache' }); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); };
   const data = ctx.choreo || await get('../wrong-way-choreo.json'), M = ctx.marks || {}, marks = { act1: M.act1 && Object.keys(scenesOf(M.act1)).length ? M.act1 : await get('marks-act1.json'), act2: M.act2 && Object.keys(scenesOf(M.act2)).length ? M.act2 : await get('marks-act2.json'), wanted: await get('marks-wanted.json').catch(() => null) };
-  const C = compile(data, marks), group = new THREE.Group(), bag = [], people = {}, props = new Map(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(); group.name = 'wrong way: the company'; group.userData.noCollide = true;
+  const C = compile(data, marks); C.walks = ctx.crew ? ctx.crew.changes : (await get('../wrong-way-crew.json').catch(() => ({}))).changes || null; const group = new THREE.Group(), bag = [], people = {}, props = new Map(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(); group.name = 'wrong way: the company'; group.userData.noCollide = true;
   for (const c of CAST) { let b = null; try { b = ctx.people && ctx.people.make ? ctx.people.make(c.id, { name: c.name, color: c.color, body: c.body }) : null; } catch (e) { console.warn('wrong way: a body —', e); } if (!b) b = standIn(THREE, c, bag); b.rest = b.parts.pelvis.position.clone(); b.group.visible = false; b.group.name = 'wrong way: ' + c.name; Object.assign(b.group.userData, { rig: true, actor: 'ww-' + c.id }); group.add(b.group); people[c.id] = { c, ...b, body: b, look: null }; }
   const dog = makeDog(THREE); dog.group.visible = false; group.add(dog.group);
   const api = { group, cast: CAST, compiled: C, people, dog, holds: [], rests: [], state: { id: null, t: 0 }, costumes: costumesJSON() };
@@ -450,7 +514,7 @@ export async function build(ctx) {
       const s = all[w], g = P.group; if (!s || !s.on) { g.visible = false; if (P.cloth) P.cloth.visible = false; continue; } const k = costumeAt(C, w, id, t); if (k !== P.look) { P.look = k; P.body.dress(P.body.standIn ? k : 'ww-' + k); }
       g.visible = true; g.position.set(s.x, s.y, s.z); g.rotation.y = s.yaw; let V = s.V; const br = Math.sin(t * 1.55 + P.c.name.length); V = V.slice(); V[18] += 0.011 * br; V[21] -= 0.006 * br;
       let turn = 0; for (const [lk, kk] of [[s.look0, 1 - s.lookK], [s.look, s.lookK]]) { if (!lk || kk <= 0) continue; const q = target(id, lk, all); if (!q) continue; const raw = ang(Math.atan2(q.x - s.x, q.z - s.z) - s.yaw), ab = Math.abs(raw); turn += kk * Math.sign(raw) * (ab <= 1.25 ? ab : 1.25 * (1 - sm((ab - 1.6) / (Math.PI - 1.6)))); }
-      V[22] += 0.7 * turn; V[19] += 0.3 * turn; pose(P.parts, V, P.rest); drape(P, k, V); if (P.body.after) P.body.after(s, t);
+      V[22] += 0.7 * turn; V[19] += 0.3 * turn; pose(P.parts, V, P.rest); if (P.body.sit) P.body.sit(!!COSTUMES.costumes[k].skirt && V[DROP] > 0.16); else drape(P, k, V); s.mood = moodAt(id, w, t); if (P.body.after) P.body.after(s, t);
     }
     const D = dogAt(C, id, t, all); dog.group.visible = !!D; if (D) { dog.pose(D); people.lyle.group.updateWorldMatrix(true, true); dog.toHands(people.lyle.parts.hand_L, people.lyle.parts.hand_R); }
     // what is in whose hands, and what is lying where
@@ -463,8 +527,8 @@ export async function build(ctx) {
     { const A = ctx.sets && ctx.sets.act2, G = A && A.pieces && A.pieces['box:guitar'], L = A && A.flown && A.flown[1]; if (G && L && held.has('cal-guitar') && held.get('cal-guitar')[0] === 'older') { G.g.position.y = -40; L.put(L.get()); } }
     return true;
   };
-  // a skirt over the knees: the page's skirts hang from the hips and do not bend, so whoever sits in one has its cloth laid over
-  // both legs from the hips to below the knee (in THE POSE too: she is covered)
+  // a skirt over the knees on the plain stand-in figures (the page's bodies sit in their own: seatSkirt): its cloth laid over both legs
+  // from the hips to below the knee (in THE POSE too: she is covered)
   const RN = 7, RS = 22, dv = Array.from({ length: 8 }, () => new THREE.Vector3());
   function drape(P, k, V) {
     const L = COSTUMES.costumes[k], on = L && L.skirt && V[DROP] > 0.06; if (!on) { if (P.cloth) P.cloth.visible = false; return; }

@@ -5,6 +5,7 @@ import fs from 'fs';
 import { scene, ITEMS, LEN } from './wrong-way/stage.mjs';
 import { ACT1 } from './wrong-way/act1.mjs';
 import { ACT2 } from './wrong-way/act2.mjs';
+import { SCENES } from '../assets/wrong-way/act1-plan.js';
 import { MOVES, MISS } from './wrong-way/moves.mjs';
 import { place, FORMAT, BAND_MOVES } from '../assets/wrong-way/company.js';
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }, J = f => JSON.parse(fs.readFileSync(f)), ROOT = new URL('../', import.meta.url);
@@ -23,7 +24,7 @@ const used = new Set(); for (const s of Object.values(scenes)) for (const a of O
 const moves = Object.fromEntries(Object.entries(MOVES).filter(([k]) => used.has(k)));
 const out = { format: FORMAT, title: 'Wrong Way: who is where, doing what, when', generated_by: 'tools/wrong-way-choreo.mjs (edit tools/wrong-way/*.mjs, not this file)', doc: 'docs/wrong-way-company.md',
   frame: 'places are the marks of assets/wrong-way/marks-act1.json and marks-act2.json by name, or [name, dx, dz] metres from one in the marks\' own frame; facings (f) are the marks\' ry',
-  order, changes: { 'ww-spoken-act1-scene1': 40, 'ww-spoken-act1-scene2': 60, 'ww-spoken-act1-scene3': 45, 'ww-spoken-act1-scene4': 60, 'ww-spoken-act1-scene5': 50, 'ww-spoken-act1-scene6': 40, 'ww-spoken-act1-scene7': 50, 'ww-spoken-act1-scene8': 50 },
+  order, changes: Object.fromEntries(SCENES.filter(q => q.change).map(q => [q.id, q.change])),
   beats: J(new URL('tools/wrong-way/beats.json', ROOT)), beatsNote: 'measured off the owner\'s recordings (onset strength, dynamic programming), not by ear: the beat may sit on the off-beat in Santeria, Badfish and Doin\' Time', bandMoves: BAND_MOVES, moves, scenes };
 const row = v => JSON.stringify(v), obj = (o, ind, f) => '{\n' + Object.entries(o).map(([k, v]) => ind + ' ' + row(k) + ': ' + f(v)).join(',\n') + '\n' + ind + '}';
 const txt = '{\n' + Object.entries(out).map(([k, v]) => ` ${row(k)}: ` + (k === 'moves' ? obj(v, ' ', row) : k === 'scenes' ? obj(v, ' ', s => obj(s, '  ', x => x && x.young === undefined && x.older === undefined && !(x && typeof x === 'object' && !Array.isArray(x) && Object.values(x)[0] && Object.values(x)[0].track) ? row(x) : obj(x, '   ', row))) : row(v))).join(',\n') + '\n}\n';

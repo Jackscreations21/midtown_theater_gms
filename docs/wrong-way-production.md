@@ -25,13 +25,13 @@ One line of seconds from the curtain, `P` (`compile()` in show.js, from `assets/
 | part | seconds |
 |---|---|
 | `open` | 9: the house lights down, the curtain out |
-| Act One | nine recordings, each followed by its `change` (40, 60, 45, 60, 50, 40, 50, 50 s: the script's), the curtain up throughout |
+| Act One | nine recordings, each followed by its `change` (53, 73, 58, 73, 63, 53, 63, 63 s: the script's, with 6 s before the scenery moves and 7 s after it for the actors and the crew; `LEAD`, `TAIL` in act1-plan.js), the curtain up throughout |
 | `close` | 8: the curtain in |
 | `interval` | the show file's 15 minutes, the changeover behind the curtain |
 | `open2`, Act Two | 9, then its 17 items back to back |
 | `call`, `after` | 40, 20 |
 
-About 1 hour 46 minutes. A scene change belongs to the scene before it: the modules get `setScene(id, t)` with t running on past
+About 1 hour 47 minutes. A scene change belongs to the scene before it: the modules get `setScene(id, t)` with t running on past
 the recording's length. The interval is `('intermission', s)`, the call `('curtain-call', s)`.
 
 **The clock** is the playing recording's own while one plays, the frame's dt otherwise (a hidden tab's silent time is made up on
@@ -47,6 +47,14 @@ return). It waits while a recording is still on its way.
 - "Date Rape" fades out over `cut.fade` at `cut.at` and the next item follows. Set `cut.resumeAt` to jump to a last chorus instead
   (then set the item's `seconds` to what is left to play).
 - Heard only in the Van Wezel, through the hall's own sound graph.
+
+### The sound effects (`assets/wrong-way/sfx.js`)
+
+The script's list of effects: 61 sounds made from nothing by `tools/wrong-way-sfx.py` (no recordings, nothing downloaded; 2.4 MB in
+`assets/audio/wrong-way/sfx/`), fetched as the clock comes near them. `CUES` says when and how loud: **beds** (loops: the street, the
+sea, the jukebox, the crowd) are a pure function of the clock; **once** cues (the bus, a door, the brick) fire as the clock runs over
+them, so a seek does not set them off. In a scene a bed stays about 20 dB under the talk, in a change it comes up. They follow the
+show's volume slider and the hall's own level. The jukebox tune is four plain chords made up for the show. **None of it has been heard.**
 
 ## The light
 
@@ -73,17 +81,39 @@ beat tables. **None has been checked by ear**, the Date Rape cut included.
 
 - **The people** wear the page's own bodies: the jointed body, the costume engine's looks (the show's 44, added while it is on and
   taken out after), faces that speak on the spoken index's times, fingers. All are adult bodies. Dressed before the show is seen.
-- **The strike** of Act One's last set, in the first 150 s of the intermission behind the house curtain: the pier lamp and harbour
-  cloth fly out, the pier goes off left, the ground cloth comes up; then Act Two's builder brings the wall, the loft, the rooms.
+- **The deck crew** (`crew.js`): up to 17 people in blacks in the eight changes and 14 in the intermission; nobody of them in a scene.
+  How they are planned: `docs/wrong-way-company.md`, THE CREW.
 - **The hall's own things in the wings** (platform cart, road cases, flat cart, bin, crate) are out of sight while the show is on:
   its wagons are stored where they stand. The pit's front is masked in black.
 - **Fly rail and Flys panel**: the act's flown pieces are on their lines (Act One: 4, 6, 7, 8, 10, 12, 15, 17, 20, 21, 22, 48; Act
   Two: the loft curtain and the loft), and can be taken in hand and given back. **Props**: Act One's movable furniture can be picked
   up or pushed; what somebody on stage is holding cannot.
-- **No crew is seen.** The pieces move by themselves in blue light as the script times them: the hall's changeover crew are
-  bound to The Understudy's own pieces.
+- **What the walk meets of the sets** is a small grid of its own (`walk-grid.js`), built a few milliseconds a frame and only while
+  somebody is near the stage. The page's big grid is not touched: building it again at every scene was the 130 to 180 ms frame.
+
+## The frame (`assets/wrong-way/portal.js`)
+
+Act One's sets are the size of rooms in a 17 m opening, so a false proscenium of old painted boards stands in it: two sides that
+slide, a header that flies. `FRAMES` in show.js says how far it is closed for each scene; it moves in the changes, and opens right out
+at the start of the intermission. It stands between the proscenium wall and the house curtain (z 0.47 to 0.60) and has a light of its own
+that falls on nothing else. The show is watched from a nearer seat than The Understudy (`v-wrongway`).
+
+## The intermission
+
+Behind the curtain, in seconds: the pier lamp and the harbour cloth out, the rails and the pier off the way they came (20 to 57); what
+Act One has on lines 4, 6, 8 and 17 (the roll-up door, the bus pole, the shelter, the blind) flown in, let go and carried upstage (56 to
+110); the ground cloth rolled up (114 to 138). At 150 Act One's wagons in the wings leave the picture and Act Two's pieces take their
+place: **a cut, seen only by somebody standing on the stage.** From 152 the house's lines 3, 5, 9, 11, 13, 14, 16 and 19, and the lamps on
+5 and 16, fly to their high trims; the loft comes in from 188 to 330 under them; they are back by 416, but for 3 and 5, which stay 5.8 m
+up through Act Two because the loft's curtain flies out between them (`WW_OUT`, `wwHouseLines`). Everything is at its own trim in Act One and
+when the show is off.
 
 ## Checks
+
+While it is on, `checkAll()` has five rows of its own that must pass: `wrongWay.sets` (both acts' own checks, the house's lines over the loft
+all the way in, the portal), `.company`, `.crew` (hands on everything that moves, and staying with it), `.sound`, `.show`. Only `lx`,
+`vanWezel.scenery`, `vanWezel.day` and the Van Wezel's lines of `houses` say "Wrong Way is on the stage": they are The Understudy's set, day
+and timetable, which are struck. The hall's other rows run without Wrong Way's wagons in the way.
 
 `MIDTOWN.wrongWay.check()` (a `checkAll()` row on the Van Wezel side): the running order, the cues, the recordings' lengths, then
 Wrong Way on and back at once, with every Understudy piece compared before and after. `check({ full: true })` adds twelve
