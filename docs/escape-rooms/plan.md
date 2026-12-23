@@ -99,7 +99,7 @@ looked too much like the dressing room and the clockmaker's.)
 | + 5 min | Out into the hallway, the photo, the leaderboard, the lockers, home |
 | + 8 min | A member of staff goes in with the reset card. Each room's reset takes 5 to 6½ minutes; eight are allowed |
 
-The length of a game is a setting (30, 45, 60, 75 or 90 minutes). The first team is at 10:00 am and the last at 8:05 pm; the building closes at 9:30 pm.
+The length of a game is a setting (30, 45, 60, 75 or 90 minutes). Each room starts a game every hour and a quarter (an hour to play, a quarter to reset), the rooms staggered by fifteen minutes; the first is at 10:00 am and the last is over by 10:00 pm. The timetable is `assets/escape-rooms/schedule.json`, which his booking page reads too.
 
 ## The four animations he asked for
 
@@ -114,7 +114,7 @@ Taking out and putting in use a **speed slider** like the Van Wezel's load-out: 
 
 ## How visitors play
 
-Small teams of two to six book slots through the day. A full day is 60 games. About six slots in ten should be taken on a weekday and nine in ten at the weekend, so 150 to 230 people.
+Small teams of two to six book slots through the day. A full day is 90 games. About six slots in ten should be taken on a weekday and nine in ten at the weekend, so 220 to 340 people.
 
 Each team is given a **skill** when it books. A quick team rarely needs help; a slow one runs over its time on a puzzle and gets a hint; some run out of time. The checker plays 3,000 teams
 through each room: between half and nine tenths get out, and the hard rooms beat more of them. You see them do it: one reads a card aloud, another stands at the seating plan with a finger on
@@ -218,8 +218,8 @@ Every station at its largest clears every other, and there is a clear metre insi
 
 | | |
 |---|---|
-| Open | 10:00 am to 9:30 pm |
-| Slots | six a room, 105 minutes apart; rooms start in pairs (1 and 2, then 3 and 4 …) 20 minutes apart, first game 10:10 am |
+| Open | 10:00 am to 10:00 pm |
+| Slots | nine a room, 75 minutes apart; rooms start in pairs (1 and 6, then 2 and 7 …) 15 minutes apart, first game 10:00 am (`schedule.json`) |
 | Staff | 1 at the desk, 3 game masters, 2 on resets. The checker runs the whole day: never more than two resets at once, never more than two teams being briefed |
 | Set crew | 4, after closing and on Monday mornings |
 

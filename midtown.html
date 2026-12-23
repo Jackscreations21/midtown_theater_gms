@@ -606,7 +606,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     more: { label: 'More', tip: 'Other controls', secs: [['more', 'More', true]] },
     help: { label: 'Help', tip: 'Help: working the stage, the keys, what is on', secs: [['stage', 'Working the stage', true], ['keys', 'Keys'], ['about', 'What is on']] },
   };
-  const PLACES = [['h1', 'House 1'], ['t2', 'Theatre 2'], ['lobby', 'Lobby and backstage'], ['street', 'Broadway'], ['vw', 'Van Wezel'], ['cm', 'Carol Morsani Hall'], ['other', 'Other places']];
+  const PLACES = [['h1', 'House 1'], ['t2', 'Theatre 2'], ['lobby', 'Lobby and backstage'], ['street', 'Broadway'], ['escape', 'The escape rooms'], ['vw', 'Van Wezel'], ['cm', 'Carol Morsani Hall'], ['other', 'Other places']];
   const MENU = {}, ROW = {};
   const bar = mk('nav', 'mt-bar'); bar.setAttribute('aria-label', 'Menu');
   const here = mk('span', 'mt-here'); here.id = 'mt-here'; here.setAttribute('aria-live', 'off');
@@ -639,6 +639,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   const placeOf = id => {
     if (/^v-(vw|vanwezel)/.test(id)) return 'vw';
     if (/^v-(cm|morsani)/.test(id)) return 'cm';
+    if (/^v-escape/.test(id)) return 'escape';
     if (/^v-street/.test(id)) return 'street';
     if (/^v-(house2|under)$/.test(id)) return 't2';
     if (/^v-(lobby|backstage)$/.test(id)) return 'lobby';
@@ -773,7 +774,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   let fr = 0, hereS = '';
   (function tick() {
     if (++fr % 20 === 0) {
-      const w = where(), H = houses(), t = !w ? '' : HOUSE_WORD[w] ? `<b>${HOUSE_WORD[w]}</b>${H[w] && H[w].show ? ' · ' + H[w].show : ''}` : `<b>${{ lobby: 'Lobby', backstage: 'Backstage', street: 'Broadway' }[w] || ''}</b>`;
+      const w = where(), H = houses(), t = !w ? '' : HOUSE_WORD[w] ? `<b>${HOUSE_WORD[w]}</b>${H[w] && H[w].show ? ' · ' + H[w].show : ''}` : `<b>${{ lobby: 'Lobby', backstage: 'Backstage', street: 'Broadway', escape: 'The escape rooms' }[w] || ''}</b>`;
       if (t !== hereS) { hereS = t; here.innerHTML = t; here.title = t ? 'Where you are: ' + here.textContent : ''; here.hidden = !t; }
       anchors();
     }
@@ -1347,7 +1348,7 @@ function hitTri(t, ox, oy, oz, dx, dy, dz, far) {
 const builtRay = new THREE.Raycaster(), builtO = new THREE.Vector3(), builtD = new THREE.Vector3();
 function builtHit(ox, oy, oz, dx, dy, dz, far) {
   if (!(far > 0)) return Infinity;
-  const door = Math.min(doorsHit(ox, oy, oz, dx, dy, dz, far), underHit(ox, oy, oz, dx, dy, dz, far), vwLiftHit(ox, oy, oz, dx, dy, dz, far));   // and Theatre 2's lifts, gates and rails (THE UNDERGROUND)
+  const door = Math.min(doorsHit(ox, oy, oz, dx, dy, dz, far), underHit(ox, oy, oz, dx, dy, dz, far), vwLiftHit(ox, oy, oz, dx, dy, dz, far), escHit(ox, oy, oz, dx, dy, dz, far));   // and THE ESCAPE ROOMS' doors, and Theatre 2's lifts, gates and rails (THE UNDERGROUND)
   if (!built.children.length) return door;
   builtRay.set(builtO.set(ox, oy, oz), builtD.set(dx, dy, dz)); builtRay.far = Math.min(far, door);
   const h = builtRay.intersectObjects(built.children, true);
@@ -1461,7 +1462,7 @@ function placePlayerAt() {
   if (col.stale) buildCollider();
   const c = camera.position;
   let g = rayDown(c.x, c.y, c.z), x = c.x, z = c.z;
-  if (g === null || rayUp(x, g + 0.1, z, 40) === Infinity) {
+  if (g === null || (rayUp(x, g + 0.1, z, 40) === Infinity && !(stBuilt && c.y < 12 && stWhere(c) === 'street'))) {   // (out on the street there is no roof over you: Walk pressed at the escape rooms' front put him in house 1's stalls)
     [x, , z] = VIEWS['v-front'][0];
     g = rayDown(x, 3, z); if (g === null) g = 0;
   }
@@ -20209,6 +20210,7 @@ function buildHouse2(src) {
   const cmhModel = cmhPrepare(await cmhP);                    // its looks, not yet placed: THE STREET places it east of the Van Wezel (THE FOURTH HOUSE)
   if (cmhModel) scene.add(cmhModel.root);
   await T2_FILE; if (THEATRE2 && THEATRE2.show && !T2S.ok) ST_OURS[1][1] = 'THEATRE 2';   // (THEATRE 2'S EVENING: no show file, the house's own name on its marquee)
+  await ESC_DATA;                                            // THE ESCAPE ROOMS' plan (asked for with the page: 20 KB)
   try { buildStreet(); } catch (e) { console.error('street: building the street failed —', e); }   // Broadway outside the three houses, their street doors (THE STREET)
   try { buildStreetFill(); } catch (e) { console.error('street fill: building the fill failed —', e); }   // the gap east of the Van Wezel built up, the pavements furnished (THE STREET'S FILL)
   if (cmhModel) try { buildCarolMorsani(cmhModel); } catch (e) { console.error('carol morsani: building the fourth house failed —', e); }   // its street doors, the curtain flown, the spot booth (THE FOURTH HOUSE)
@@ -20242,6 +20244,7 @@ function buildHouse2(src) {
   MIDTOWN.vanWezel = VAN_WEZEL_API; VAN_WEZEL_API.doorsAuto = { get state() { return vwDoorsAutoState(); }, check: vwDoorsAutoCheck, get spec() { return VWD; } };   // THE DOORS BY THE SHOW                          // the third house: .root, .works, .built, check() (THE THIRD HOUSE)
   MIDTOWN.doors = DOORS_API;                                 // MIDTOWN.doors.state(), .check(), .toggle(name)
   MIDTOWN.foh = FOH_API;                                     // THE FRONT OF HOUSE: built, load(key), check()
+  MIDTOWN.escape = ESC_API;                                  // THE ESCAPE ROOMS: .c, order(room, what), panel(), check()
   MIDTOWN.street = STREET_API;                               // the street outside: mode('actual' | 'day' | 'night'), state(), check(), view() (THE STREET)
   MIDTOWN.carolMorsani = CMH_API;                             // the fourth house: .root, .built, check(), view() (THE FOURTH HOUSE)
   MIDTOWN.backstage = backstageReport();                     // the block measured as it now stands (the set at real size, the cuts made), one console line
@@ -29750,6 +29753,7 @@ function h1Cull() {
 }
 function vwMonCull(on, list) {
   if (!on) { if (list) for (const o of list) o.visible = true; return null; }
+  { const e = escCull(); if (e) return e; }                   // THE ESCAPE ROOMS' CULL
   if (H1_CULL.on) { const h = h1Cull(); if (h) return h; }      // HOUSE 1'S CULL (J5)
   { const c = cmbCull(); if (c) return c; }                   // CAROL MORSANI'S CULL (THE FOURTH HOUSE: BACKSTAGE)
   const M = vwMon; if (!M || !M.inside) return null;
@@ -34828,6 +34832,7 @@ const CHECK_ALL = [
   ['building', 'both', M => M.building.check()], ['sound', 'both', M => M.sound.check()], ['houses', 'both', M => M.houses.check()], ['portal', 'both', M => M.portal.check()],
   ['carolMorsani.audience', 'both', M => M.carolMorsani.audience.check()],
   ['carolMorsani.backstage', 'both', M => M.carolMorsani.backstage.check()],   // (the Van Wezel side's: on the Midtown page it says it is not built there)
+  ['escape', 'both', M => M.escape.check()],   // THE ESCAPE ROOMS (2026-12-23)
   ['street', 'both', M => M.street.check()],   // THE STREET's walks and THE STREET'S FILL (2026-12-21)
   ['perf', 'both', M => M.perf.check()], ['show.light.flashCheck', 'vw', M => M.show.light.flashCheck()], ['vanWezel.doorsAuto', 'vw', M => M.vanWezel.doorsAuto.check()],   // (the watch-through fixes, 2026-12-21)
   ['clock.check12', 'both', M => M.clock.check12({ async: false })],   // (the words on screen now; check12() alone also visits six moments of the day)
@@ -34847,7 +34852,7 @@ function checkVerdict(r) {
 // THE MENU BAR's questions to the page (its wiring is the script after the header, which runs before this module): where the camera
 // is (BLD.where), the place a view looks from, whether the camera stands at a view, whose show the Show button's panel is, the houses
 if (window.MIDTOWN_MENU) Object.assign(window.MIDTOWN_MENU, {
-  where: () => BLD.where || null,
+  where: () => escInside() ? 'escape' : BLD.where || null,
   placeOf: id => { const r = SIDES.remote[id], e = r ? r.at()[0] : VIEWS[id] && VIEWS[id][0]; return e ? bldWhere(e[0], e[1], e[2]) : null; },
   atView: id => { const v = VIEWS[id], p = camera.position; return !!v && Math.hypot(p.x - v[0][0], p.y - v[0][1], p.z - v[0][2]) < 1.2; },
   shHouse: () => VW_NATIVE ? 'vw' : 'h1',
@@ -35725,7 +35730,8 @@ function h1LaneBuild() {
   bx('concrete', L.x0, L.x1, Y - 0.3, F - 0.19, Zb - 0.3, Zb + 0.015);                               // the building's foundation face under its back wall (the floor slab's edge stood over a gap)
   bx('kerb', L.x0, P0.x0, Y, Y + 0.12, zL - 0.25, zL); bx('kerb', P0.x1, L.x1, Y, Y + 0.12, zL - 0.25, zL);
   bx('brick', L.x0, P0.x0, Y, 12, zL, zL + L.wall); bx('brick', P0.x1, L.x1, Y, 12, zL, zL + L.wall); bx('brick', P0.x0, P0.x1, Y + P0.head, 12, zL, zL + L.wall);
-  bx('brick2', L.x0 - L.wall, L.x0, Y - 0.3, 12, Zb, zL + L.wall); bx('brick2', L.x1, L.x1 + L.wall, Y - 0.3, 12, Zb, zL + L.wall);
+  if (!ESC.on || !ESC.plan) bx('brick2', L.x0 - L.wall, L.x0, Y - 0.3, 12, Zb, zL + L.wall);   // (open to the west behind THE ESCAPE ROOMS: escStreet carries the lane on)
+  bx('brick2', L.x1, L.x1 + L.wall, Y - 0.3, 12, Zb, zL + L.wall);
   // the passage: floor, walls, ceiling, a dog-leg west at its far end (dark: the company come round its corner from the next street)
   const [tx0, tz] = P0.turn, zE = P0.z1;
   bx('lane', P0.x0, P0.x1, Y - 0.3, Y, zL, zE); bx('lane', tx0, P0.x0, Y - 0.3, Y, tz - 1.0, zE);
@@ -36749,14 +36755,16 @@ function mdaQueue(H) {
   });
   const ground = (x, z) => rayDown(x, 2.0, z) ?? STREET.top;
   // a point c metres back along file col → [x, y, z, yaw (facing the head)]; the file's points from c up to its head (a walk)
+  const esq = c => dir < 0 ? escQueue(c, files[0]) : c;      // (THE ESCAPE ROOMS' two pairs of doors open through house 1's line: a gap at each)
   const pt = (col, c) => { const f = files[col]; let i = 1; while (i < f.cum.length - 1 && f.cum[i] < c) i++; const a = f.pts[i - 1], b = f.pts[i], L = f.cum[i] - f.cum[i - 1] || 1, u = Math.min(1, Math.max(0, (c - f.cum[i - 1]) / L)), x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u; return [x, ground(x, z), z, Math.atan2(a[0] - b[0], a[1] - b[1])]; };
   const walk = (col, c) => { const f = files[col], out = [pt(col, c)]; for (let i = f.cum.length - 1; i >= 0; i--) if (f.cum[i] < c - 0.05) out.push([f.pts[i][0], ground(f.pts[i][0], f.pts[i][1]), f.pts[i][1]]); if (out.length < 2 || Math.hypot(out[out.length - 1][0] - f.pts[0][0], out[out.length - 1][2] - f.pts[0][1]) > 0.01) out.push(pt(col, 0)); return out.map(q => [q[0], q[1], q[2], 0]); };
   const lane = (x, z, w) => { const [u] = F.uw(x, z), [lx, lz] = F.P(u, w); return [lx, ground(lx, lz), lz]; };
-  return (H.queueLine = { F, dir, base, files, pt, walk, lane, street: { x: H.streetX, z: -23.6 } });
+  return (H.queueLine = { F, dir, base, files, pt, walk, lane, esq, street: { x: H.streetX, z: -23.6 } });
 }
 // the r-th arrival (r: { p, legs, toDoor }) as the k-th in line, if there is still a line when they reach its back → p.wayIn
 function mdaQueueJoin(QL, r, k, tOpen) {
-  const Q = MDA_SPEC.queue, p = r.p, col = k % 2, v = Q.step / Q.gap, c0 = k * Q.step, back = t => Math.max(0, c0 - v * Math.max(0, t - tOpen));
+  const Q = MDA_SPEC.queue, p = r.p, col = k % 2, v = Q.step / Q.gap, c1 = k * Q.step, c0 = QL.esq(c1),
+    back = c0 === c1 ? t => Math.max(0, c0 - v * Math.max(0, t - tOpen)) : t => Math.max(0, c0 * (1 - Math.max(0, t - tOpen) / (k * Q.gap)));   // (past a gap for THE ESCAPE ROOMS' doors: further back, so a little faster, and still at the head on their turn)
   const way = c => { const s = QL.pt(col, c), l = QL.lane(s[0], s[2], p.w); return vwAudPath([r.legs[0], [...l, 0.4], [s[0], s[1], s[2], 0]]); };
   let c = back(r.tIn), A = way(c), tr = p.tA + A.len / p.v;
   for (let i = 0; i < 3; i++) { c = back(tr); A = way(c); tr = p.tA + A.len / p.v; }   // (the back moves up while they walk to it)
@@ -42419,6 +42427,106 @@ const BJ_API = {
 };
 CMH_API.show = BJ_API;
 
+/* ---------------------------------------------------------------- THE ESCAPE ROOMS
+   Jack (2026-12-23): "build a complex next to the midtown theaters that has a bunch of escape rooms. i want people to be able to come
+   and do them or i can do them myself … make it so there is an animation for them being solved, put in, taken out and reset … 1 long
+   hallway with 5 rooms on each side … a lobby and a room with cameras to watch each room." The design is docs/escape-rooms/plan.md.
+   WHERE: the three empty fronts west of the Midtown (AMBASSADOR, a plain one, GERSHWIN) are gone from the street; buildStreet still
+   draws their random numbers (into accumulators that are thrown away), so every front after them is as it was. In their place
+   escStreet puts a plain shell, the back lane carried west, and 'street: escape solid' (not drawn: the building's walls, floor and
+   furniture for the walk's grid), all from assets/escape-rooms/complex.json by assets/escape-rooms/plan.js.
+   EVERYTHING ELSE is assets/escape-rooms/: complex.js (the building running: doors, visitors, his game, the camera room, the set
+   store), building.js (what is seen), kit.js, engine.js, loader.js, play.js, visits.js, sfx.js and a module a room (rooms/). It is
+   imported only when the camera is near (ESC.near), a zone and a room at a time; drawn only from where it can be seen.
+   ?escape=0 turns it all off and the three fronts stand as they did. MIDTOWN.escape: .c (the running complex), order(room, what),
+   panel(), check(), settings. The settings below are the answers to the design's questions (his to change). */
+const ESC = {
+  on: new URLSearchParams(location.search).get('escape') !== '0',
+  settings: {
+    name: 'THE TRAPDOOR',            // 1. the name on the sign
+    gameMinutes: 0,                  // 4. how long HIS game is (30, 45, 60, 75, 90); 0: the timetable's hour (assets/escape-rooms/schedule.json, gameMin)
+    visitorsCarryOn: true,           // 6. the visitors carry on while he plays
+    companionsSolve: false,          // 7. his companions help and hold, and do not solve
+    hints: 'asked',                  // 8. hints for him only when he asks
+    queueGaps: true,                 // 11. house 1's queue leaves a gap at each pair of street doors
+    fullRooms: 3, monitorHz: 6, transportSpeed: 30, resetSpeed: 8, people: 60,   // rooms at full detail at once; pictures a second in the camera room; how fast sets move and a reset he asks for runs; the most visitors in the building
+  },
+  near: 75, X: null, plan: null, C: null, load: null, held: false, u: null, err: [],
+};
+const ESC_DATA = ESC.on ? Promise.all([fetch('assets/escape-rooms/complex.json').then(r => r.json()), import('./assets/escape-rooms/plan.js')]).then(([X, m]) => { ESC.X = X; ESC.plan = m.makePlan(X); }).catch(e => { ESC.on = false; ESC.err.push(e.message); console.error('escape rooms: no plan, so the old fronts stand —', e); }) : Promise.resolve();
+const escL = (x, z) => [x - ESC.X.frame.worldOrigin[0], z - ESC.X.frame.worldOrigin[2]];
+// is a front of the north row one of the three it replaces? (u: the street's frame)
+function escTakes(F, b) { if (!ESC.on || !ESC.plan || b.s < 0) return false; if (!ESC.u) { const O = ESC.X.frame.worldOrigin, f = ESC.plan.foot; ESC.u = [F.uw(f[0][0] + O[0], f[0][1] + O[2])[0], F.uw(f[1][0] + O[0], f[1][1] + O[2])[0]]; } const m = (b.u0 + b.u1) / 2; return m > ESC.u[0] && m < ESC.u[1]; }
+// the plain shell, the lane, the grid's solids. A: the street's accumulator; → the region for the street's check
+function escStreet(A, F, G) {
+  const P = ESC.plan, O = ESC.X.frame.worldOrigin, f = P.foot.map(([x, z]) => [x + O[0], z + O[2]]), I = new THREE.Matrix4(), brick = stRGB(0x7c3f31), side = stRGB(0x64402f), Lf = 52.7;
+  const M = stFrameAt((f[0][0] + f[1][0]) / 2, (f[0][1] + f[1][1]) / 2, -F.N[0], -F.N[1]), lx = x => Lf / 2 - x * Lf / 50.6;   // local x of a point of the front at building x (a viewer's right is west)
+  const open = [[41, 1.2, 0, 2.8], [46, 1.2, 0, 2.8], [1.3, 0.8, 0, 2.35], [37.4, 1.1, 0.8, 3.8], [48.9, 0.75, 0.8, 3.8]].map(([x, w, a, b]) => [lx(x) - w, lx(x) + w, G + a, G + b]).sort((a, b) => a[0] - b[0]);
+  let x = -Lf / 2; for (const [a, b, y0, y1] of open) { stBox(A, M, x, a, G - 0.3, 17.6, -0.34, -0.07, brick, null, ''); stBox(A, M, a, b, y1, 17.6, -0.34, -0.07, brick, null, ''); if (y0 > G) stBox(A, M, a, b, G - 0.3, y0, -0.34, -0.07, brick, null, ''); x = b; } stBox(A, M, x, Lf / 2, G - 0.3, 17.6, -0.34, -0.07, brick, null, '');
+  for (let s = 0; s < 3; s++) for (let i = 0; i < 13; i++) { const c = -Lf / 2 + 0.35 + (Lf - 0.7) * (i + 0.5) / 13, lit = (i * 7 + s * 5) % 9 < 3; stFace(A, M, c - 1.2, c + 1.2, G + 5.35 + s * 3.7, G + 7.9 + s * 3.7, -0.066, stRGB(0x3a4650), lit ? [0.9, 0.7, 0.42] : null); }
+  const q = (a, b, y0, y1, n) => stQuad(A, new THREE.Vector3(a[0], y0, a[1]), new THREE.Vector3(b[0], y0, b[1]), new THREE.Vector3(b[0], y1, b[1]), new THREE.Vector3(a[0], y1, a[1]), side, null, new THREE.Vector3(...n));
+  q([f[0][0] + 0.06, f[0][1] + 0.4], [f[3][0] + 0.06, f[3][1]], 0, 17.0, [-1, 0, 0]); q([f[1][0] - 0.06, f[1][1] + 0.4], [f[2][0] - 0.06, f[2][1]], 0, 17.0, [1, 0, 0]);
+  { const zb = f[2][1] - 0.06, cuts = [[1.0, 2.4], [44, 47], [48.3, 49.5]]; let u = 0; for (const [a, b] of cuts) { q([O[0] + u, zb], [O[0] + a, zb], 0, 17.0, [0, 0, 1]); q([O[0] + a, zb], [O[0] + b, zb], G + (a === 44 ? 3.05 : 2.2), 17.0, [0, 0, 1]); u = b; } q([O[0] + u, zb], [f[2][0], zb], 0, 17.0, [0, 0, 1]); }
+  const top = G + 16.2, V = p => new THREE.Vector3(p[0], top, p[1]); stTri(A, V(f[0]), V(f[1]), V(f[2]), side, new THREE.Vector3(0, 1, 0)); stTri(A, V(f[0]), V(f[2]), V(f[3]), side, new THREE.Vector3(0, 1, 0));
+  // the back lane, carried west behind it (house 1's: H1_LANE; its west wall is left out there), and the steps and dock the walk needs
+  const L = H1_LANE, xw = f[0][0] - 0.35, zl0 = f[2][1] - 0.1, lane = stRGB(0x45464a), b2 = stRGB(0x4a3028), b1 = stRGB(0x5e3a2e);
+  for (let a = xw; a < L.x0 - 0.01; a += 6) stBox(A, I, a, Math.min(L.x0, a + 6), L.y - 0.3, L.y, zl0, L.z1, lane, null, '-y'); stBox(A, I, xw, L.x0, L.y, 12, L.z1, L.z1 + L.wall, b1, null, '-y+z'); stBox(A, I, xw - 0.4, xw, L.y - 0.3, 12, zl0, L.z1 + L.wall, b2, null, '-y'); if (!H1_NATIVE) stBox(A, I, L.x0 - 0.4, L.x0, L.y - 0.3, 12, zl0, L.z1 + L.wall, b2, null, '-y'); for (const a of [-55, -40, -26]) stBox(A, I, a, a + 0.3, 4.9, 5.0, L.z1 - 1.0, L.z1 - 0.7, stRGB(0xffe2b0), [1, 0.86, 0.6], '');
+  const S = []; for (const b of P.solids()) S.push(b); for (const b of P.lintels) S.push(b); for (const b of P.furniture) S.push(b);
+  S.push([43.2, 49.6, -0.75, 0, 39.4, 40.86], [0.9, 2.5, -0.7, 0, 39.4, 40.66]); for (let i = 0; i < 4; i++) S.push([49.6 + i * 0.3, 49.9 + i * 0.3, -0.7, -0.66 + 0.17 * (3 - i) + 0.02, 39.7, 40.7]); for (let i = 0; i < 3; i++) S.push([0.9, 2.5, -0.7, -0.21 - i * 0.165, 40.66 + i * 0.3, 40.96 + i * 0.3]);
+  const p = [], box = ([x0, x1, y0, y1, z0, z1]) => { const C = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]; for (const [a, b, c, d] of [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]) for (const k of [a, b, c, a, c, d]) p.push(C[k][0] + O[0], C[k][1] + O[1], C[k][2] + O[2]); }; S.forEach(box);
+  for (const y of [O[1], O[1] + 4.75]) for (const t of [[0, 1, 2], [0, 2, 3]]) for (const k of t) p.push(f[k][0], y, f[k][1]);       // the ground floor, and its ceiling
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); m.name = 'street: escape solid'; m.visible = false; m.userData.collide = m.userData.rig = true; ESC.solid = m;
+  return { poly: f, y0: G + 0.05, y1: 17.6, name: ESC.settings.name };
+}
+// where the camera is, for the street's drawing: 'lobby' (the street through its glass), 'in', or null (not in here)
+function escWhere(p) { if (!ESC.on || !ESC.plan || p.y > 5.6 || p.y < 0.3) return null; const [x, z] = escL(p.x, p.z); if (x < 0 || x > 50.6 || z < -0.3 || z > 39.4 || !ESC.plan.inFoot(x, z)) return null; const s = ESC.plan.spaceAt(x, z); return !s || s === 'lobby' ? 'lobby' : 'in'; }
+const escInside = () => !!escWhere(camera.position);
+// the walk against its doors as they stand; before it is loaded, its street front is shut
+function escHit(ox, oy, oz, dx, dy, dz, far) {
+  if (!ESC.on || !ESC.plan || ox > -10 || ox < -66 || oz < -26 || oz > 21 || !(far > 0)) return Infinity; if (ESC.C) return ESC.C.hit(ox, oy, oz, dx, dy, dz, far); if (Math.abs(dy) > 0.7) return Infinity;
+  const O = ESC.X.frame.worldOrigin, f = ESC.plan.foot, ax = f[0][0] + O[0], az = f[0][1] + O[2], rx = f[1][0] - f[0][0], rz = f[1][1] - f[0][1], den = dx * rz - dz * rx; if (Math.abs(den) < 1e-9) return Infinity; const t = ((ax - ox) * rz - (az - oz) * rx) / den, u = ((ax - ox) * dz - (az - oz) * dx) / den; return t >= 0 && t <= far && u > 0 && u < 1 ? t : Infinity;
+}
+// house 1's queue: c metres back along its line, stepped over the two pairs of street doors
+function escQueue(c, f) { if (!ESC.on || !ESC.plan || !ESC.settings.queueGaps) return c; if (!ESC.qg) { const O = ESC.X.frame.worldOrigin; ESC.qg = [46, 41].map(x => { const X = x + O[0]; let i = 1; while (i < f.pts.length - 1 && f.pts[i][0] > X) i++; const a = f.pts[i - 1], b = f.pts[i], k = (X - a[0]) / (b[0] - a[0]); return f.cum[i - 1] + k * (f.cum[i] - f.cum[i - 1]); }).map(m => [m - 1.5, 3.0]); } for (const [a, w] of ESC.qg) if (c > a) c += w; return c; }
+let escAudio = null; const escCtx = () => { if (!escAudio) { if (!(navigator.userActivation ? navigator.userActivation.hasBeenActive : walking)) return null; try { escAudio = new AudioContext(); } catch (e) { return null; } } if (escAudio.state === 'suspended') escAudio.resume(); return escAudio; };
+async function escStart() {
+  const [{ startComplex }, { makeSfx }] = await Promise.all([import('./assets/escape-rooms/complex.js'), import('./assets/escape-rooms/sfx.js')]), S = Object.create(ESC.settings, { monitorHz: { get: () => PERF.lite >= 2 ? 0.5 : PERF.lite >= 1 ? ESC.settings.monitorHz / 2 : ESC.settings.monitorHz } });
+  const host = { THREE, renderer, scene, camera, now: () => hsNowMs(), sfx: makeSfx(escCtx), requestRender, settings: S, ground: groundAt, street: { night: () => ST_U.k.value, shown: () => !!(stBuilt && stBuilt.shown) },
+    walk: { active: () => walking, hold: v => { ESC.held = v; keys.clear(); }, sit: (at, to) => { if (walking) setMode(false); tween = { t: 0, start: performance.now(), p0: camera.position.clone(), t0: orbit.target.clone(), p1: new THREE.Vector3(...at), t1: new THREE.Vector3(...to) }; }, stand: p => { tween = null; camera.position.set(p[0], p[1] + 1.6, p[2]); camera.lookAt(p[0], p[1] + 1.5, p[2] + 3); camera.updateMatrixWorld(); setMode(true); } } };
+  const C = await startComplex(host); ESC.C = C; requestRender();
+}
+function escTick(dt) {
+  if (!ESC.on || !ESC.plan) return false; const p = camera.position;
+  if (!ESC.C) { if (!ESC.load) { const [x, z] = escL(p.x, p.z), dx = Math.max(-x, 0, x - 50.6), dz = Math.max(-z, 0, z - 40); if (Math.hypot(dx, dz) < ESC.near && stBuilt && ((stBuilt.shown && stBuilt.where !== 'in') || escWhere(p)) && !BOOT.on) { ESC.load = escStart().catch(e => { ESC.err.push(e.message); console.error('escape rooms: failed to start —', e); }); } } return false; }
+  return ESC.C.tick(dt);
+}
+// THE ESCAPE ROOMS' CULL (as HOUSE 1'S): past its lobby, with its outside doors shut, nothing else in the page can be seen: every part of the
+// scene that is not its own is hidden while the picture is drawn, but for the lights (three keys every program by how many there are)
+function escCull() {
+  const C = ESC.C; if (!C || !C.sealed()) return null; if (!ESC.far || ESC.farN !== scene.children.length) { ESC.far = []; ESC.farN = scene.children.length; const mine = new Set(C.groups()), rec = o => { if (o.isLight || o.isCamera || mine.has(o)) return; let l = false; o.traverse(x => { if (x.isLight) l = true; }); if (!l) ESC.far.push(o); else for (const c of o.children) rec(c); }; for (const o of scene.children) rec(o); }
+  const out = []; for (const o of ESC.far) if (o.visible && o.parent) { o.visible = false; out.push(o); } return out;
+}
+const escDraw = () => { if (ESC.C) ESC.C.drawMonitor(); };
+// the mouse on what is looked at, while it is the mouse that looks
+canvas.addEventListener('pointerdown', e => { if (e.button === 0 && ESC.C && walking && locked && ESC.C.player.down()) e.stopImmediatePropagation(); }, true);
+addEventListener('pointerup', () => { if (ESC.C) ESC.C.player.up(); }, true);
+canvas.addEventListener('pointermove', e => { if (ESC.C && walking && ESC.C.player.held && ESC.C.player.held.c.drag && ESC.C.player.drag(e.movementX, e.movementY)) e.stopImmediatePropagation(); }, true);
+addEventListener('keydown', e => { if (e.code === 'Escape' && ESC.C && ESC.C.seat !== undefined) { e.stopImmediatePropagation(); ESC.C.stand(); } }, true);
+const ESC_VIEWS = { 'v-escape': ['The front', [43.5, 2.2, -12.5], [42.6, 4.6, 0], 'The escape rooms from the pavement'], 'v-escape-lobby': ['Lobby', [43.4, 1.75, 3.6], [39, 1.5, 13], 'The escape rooms: the lobby and the front desk'], 'v-escape-hall': ['Long hall', [33.6, 1.7, 27.8], [22, 1.5, 27.8], 'The long hallway: five rooms on each side'], 'v-escape-cams': ['Camera room', [46.0, 1.75, 24.4], [46.2, 1.7, 29], 'The camera room: a monitor for each room, and the desk that runs them'], 'v-escape-half': ['Room 9', [4.2, 1.65, 30.0], [7.0, 1.2, 35], 'Room 9, The Half'], 'v-escape-store': ['Set store', [49.2, 2.4, 38.3], [38, 1.2, 32], 'The set store: four bays'] };
+function escUI() {
+  if (!ESC.on || !ESC.plan) return; const O = ESC.X.frame.worldOrigin, w = p => p.map((v, i) => v + O[i]), views = document.querySelector('header .views'); for (const [id, [t, a, b, tip]] of Object.entries(ESC_VIEWS)) { VIEWS[id] = [w(a), w(b)]; if (!views || document.getElementById(id)) continue; const q = document.createElement('button'); q.id = id; q.textContent = t; q.title = tip; q.addEventListener('click', () => go(id)); views.appendChild(q); }
+  if (views && !document.getElementById('v-escape-panel')) { const q = document.createElement('button'); q.id = 'v-escape-panel'; q.textContent = 'Run the rooms'; q.title = 'The game masters\' panel: start, pause, hints, doors, reset, take a set out or put it in'; q.addEventListener('click', () => ESC_API.panel()); views.appendChild(q); }
+}
+const ESC_API = {
+  spec: ESC, settings: ESC.settings, get on() { return ESC.on; }, get c() { return ESC.C; }, get state() { return ESC.C ? { at: ESC.C.loc.space, rooms: ESC.C.slots.map(s => `${s.n} ${s.state}${s.R ? s.R.detail ? ' (loaded)' : ' (monitor)' : ''}`), bays: ESC.C.bays, errors: ESC.C.errors.concat(ESC.err), monitor: ESC.C.stat } : { loaded: false, errors: ESC.err }; },
+  start: () => ESC.on ? (ESC.load ??= escStart()) : null, order: (n, what, arg) => ESC.C ? ESC.C.order(n, what, arg) : 'not loaded', panel: async () => { await ESC_API.start(); if (ESC.C.panel) ESC.C.closePanel(); else ESC.C.openPanel(); }, view: k => go('v-escape' + (k ? '-' + k : '')),
+  async check() {
+    if (!ESC.on) return { pass: true, summary: 'escape rooms: PASS: off (?escape=0), the three fronts stand' }; const keep = { p: camera.position.clone(), q: camera.quaternion.clone(), t: orbit.target.clone(), w: walking }, C0 = !!ESC.C, frame = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); await ESC_API.start(); const C = ESC.C; if (!C) return { pass: false, summary: 'escape rooms: FAIL: ' + ESC.err.join('; ') };
+    try { if (walking) setMode(false); if (col.stale) buildCollider(); for (const v of ['v-escape-lobby', 'v-escape-half']) { camera.position.set(...VIEWS[v][0]); camera.updateMatrixWorld(); for (let i = 0; i < 4000; i++) { C.tick(0.016); if (!C.loading && i > 3 && Object.keys(C.zones).length >= 7 && (v !== 'v-escape-half' || C.slots[8].R)) break; await frame(); if (i % 40 === 0) await new Promise(r => requestAnimationFrame(r)); } } C.stateTick(0); const r = await C.check(); r.summary += ` · ${C0 ? '' : 'loaded for the check'}`; return r; }
+    finally { camera.position.copy(keep.p); camera.quaternion.copy(keep.q); orbit.target.copy(keep.t); camera.updateMatrixWorld(); C.tick(0); if (keep.w) setMode(true); requestRender(); }
+  },
+};
+
 /* ---------------------------------------------------------------- THE STREET
    Jack (2026-10-25): "i want to make it so you can walk outside the theaters and it is like you are on broadway and there
    are a bunch of theaters (just put up empty fronts plus the 3 we already have for now) with marquis and stuff." His
@@ -42987,7 +43095,9 @@ function buildStreet() {
   } else fill(uNE, Q.u1, 1, 'TFTF');
   fill(Q.u0, Q.u1, -1, 'TFTF');
   const regions = [];                                                                            // every prism: its plan and height (the check)
+  const realA = [A, S, B, Po];
   for (const b of plan) {
+    const gone = escTakes(F, b), [A, S, B, Po] = gone ? [stAcc(), { p: [], uv: [] }, { p: [], uv: [], c: [], ph: [] }, { p: [], uv: [], c: [] }] : realA;   // (THE ESCAPE ROOMS stand here: the same random numbers drawn, the front thrown away)
     const W = b.u1 - b.u0, uc = (b.u0 + b.u1) / 2, north = b.s > 0;
     const last = north && b.u1 < 1 && b.u1 > -2, wf = north ? 0 : wB;   // last: the one against the Midtown block
     const H = b.kind === 'T' ? 15 + R() * 6 : (R() < 0.35 ? 30 + R() * 22 : 13 + R() * 14);
@@ -42997,12 +43107,13 @@ function buildStreet() {
     const poly = b.poly || (north ? [[x0, z0], [x0, z0 + (last ? lastZ - z0 : back)], [x1, z1 + back], [x1, z1]] : [[x0, z0], [x1, z1], [x1, z1 + back], [x0, z0 + back]]);
     const y0 = last ? G - 0.005 : G - 0.3;                                                       // the last stands over Jack's stage slab (box 21, its top 0.845, out to x −19.1): its walls start over it
     stPrism(A, poly, y0, H, stRGB(ST_WALLS[Math.floor(R() * ST_WALLS.length)]));
-    regions.push({ poly, y0, y1: H + 0.4, name: b.kind === 'T' ? houses[hi].name : 'front at u ' + uc.toFixed(0) });
+    if (!gone) regions.push({ poly, y0, y1: H + 0.4, name: b.kind === 'T' ? houses[hi].name : 'front at u ' + uc.toFixed(0) });
     const Wf = b.u1 - b.u0, ucf = (b.u0 + b.u1) / 2, [fx, fz] = F.P(ucf, wf), out = north ? [-F.N[0], -F.N[1]] : F.N;
     const M = stFrameAt(fx, fz, out[0], out[1]);
-    if (b.kind === 'T') { const h = houses[hi++]; h.u = ucf; h.side = north ? 'north' : 'south'; stTheatre(A, S, B, Po, M, R, h, Wf, H, G, rect); }
+    if (b.kind === 'T') { const h = houses[hi++]; h.gone = gone; h.u = ucf; h.side = north ? 'north' : 'south'; stTheatre(A, S, B, Po, M, R, h, Wf, H, G, rect); }
     else if (!b.plain) stFiller(A, S, B, Po, M, R, Wf, H, G, rect, shop++ % ST_SHOPS.length);
   }
+  if (ESC.on && ESC.plan) regions.push(escStreet(A, F, G));
   // the ends: a tall block across the whole width at each end, its billboards lit at night
   for (const [u, s] of [[Q.u0, 1], [Q.u1, -1]]) {
     const [x, z] = F.P(u, (wB - 26 + 32) / 2), M = stFrameAt(x, z, F.U[0] * s, F.U[1] * s), Wc = 32 - (wB - 26) + 4, H = 48;
@@ -43016,7 +43127,7 @@ function buildStreet() {
     }
   }
   // 7. THE LAMPS along both kerbs, staggered, kept off the crossings and off the doors' ways out
-  const doorU = [...Q.lobbyDoors.map(d => F.uw(d.x, K.z0)[0]), uVW, uMid, ...vwSides.map(d => F.uw(d.gx, d.gz)[0]), ...cmhDoorU];
+  const doorU = [...Q.lobbyDoors.map(d => F.uw(d.x, K.z0)[0]), uVW, uMid, ...vwSides.map(d => F.uw(d.gx, d.gz)[0]), ...cmhDoorU, ...(ESC.u ? [41, 46].map(x => ESC.u[0] + (ESC.u[1] - ESC.u[0]) * x / 50.6) : [])];
   for (const [w, s, off] of [[wN + 0.45, -1, 0], [wS - 0.45, 1, 13]]) for (let u = Q.u0 + 8 + off; u < Q.u1 - 6; u += 26) {
     if (crossings.some(c => Math.abs(c - u) < 5) || doorU.some(c => Math.abs(c - u) < 3)) continue;
     const [x, z] = F.P(u, w); stLamp(A, Po, x, z, G, F.N[0] * s, F.N[1] * s);
@@ -43036,6 +43147,7 @@ function buildStreet() {
   mesh('signs', [['position', S.p, 3], ['uv', S.uv, 2]], mats.sign, false);
   mesh('bulbs', [['position', B.p, 3], ['uv', B.uv, 2], ['aCol', B.c, 3], ['aPh', B.ph, 1]], mats.bulbs, false);
   const pools = mesh('pools', [['position', Po.p, 3], ['uv', Po.uv, 2], ['aCol', Po.c, 3]], mats.pools, false); pools.renderOrder = 5;
+  if (ESC.solid) group.add(ESC.solid);
   scene.add(group);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(165, 32, 16), mats.sky); sky.name = 'street sky'; sky.frustumCulled = false; sky.renderOrder = -10; sky.userData.rig = true;
   sky.onBeforeRender = (r, s, cam) => { sky.position.copy(cam.position); sky.updateMatrixWorld(); };
@@ -43073,7 +43185,7 @@ function buildStreet() {
   // 10. THE HEADER: the light's three modes, and the Broadway view (on the south pavement across from our two doors)
   const [ex, ez] = F.P(uMid - 6, wB + 2.0), [tx, tz] = F.P(uMid + 2, 8);
   VIEWS['v-street'] = [[ex, G + 2.6, ez], [tx, G + 7.5, tz]];
-  stUI();
+  stUI(); escUI();
   colliderStale();
   const k0 = stModeLoad();
   stBuilt = { F, group, sky, trim, mats, atlas, houses, regions, doors, fronts, mode: k0, k: 0, target: 0, clockT: 0, time: 0, shown: true, where: 'street', vw: null, vwF: 1,
@@ -43082,7 +43194,7 @@ function buildStreet() {
   const n = (o) => o.geometry.attributes.position.count / 3;
   stBuilt.ms = performance.now() - t0;
   console.info(`street: a line ${(F.phi * 180 / Math.PI).toFixed(2)}° off x from (${Q.O.join(', ')}), ${glassR.toFixed(2)} + ${Q.vw.gap} m off the Van Wezel's middle (its glass measured; its terrace's edge r ${terraceR.toFixed(2)}, ${vwOut.terraceCut} triangles clipped; ${vwOut.glassCut} of the glass cut for its doors) · `
-    + `${plan.length} fronts (${houses.filter(h => h.u !== undefined).length} theatres) u ${Q.u0}…${Q.u1}, the east row from u ${uNE.toFixed(1)} · `
+    + `${plan.length} fronts (${houses.filter(h => h.u !== undefined && !h.gone).length} theatres) u ${Q.u0}…${Q.u1}, the east row from u ${uNE.toFixed(1)} · `
     + group.children.map(m => `${m.name.replace('street: ', '')} ${n(m)}`).join(', ') + ` triangles · ${doors.length} street doors · light ${k0} · ${stBuilt.ms.toFixed(0)} ms`);
   return stBuilt;
 }
@@ -43134,6 +43246,7 @@ function stApplyK() {
 }
 // Where the camera is, for drawing: 'street' (outdoors), 'lobby' or 'foyer' (the street through their doors), or 'in'.
 function stWhere(p) {
+  { const e = escWhere(p); if (e) return e; }                    // THE ESCAPE ROOMS: the street from its lobby, not from the rest of it
   if (p.y > 32) return 'street';
   if (p.y < 0.3) return 'in';                                    // under the ground: the pits, the basements, the underground
   const K = STREET.skin, L = LOBBY;
@@ -43286,7 +43399,7 @@ function stCheck() {
   // 3. THE LIGHT: the three modes give their targets; the counts
   const tg = ['day', 'night'].map(stTarget);
   line(tg[0] === 0 && tg[1] === 1, `the modes: day ${tg[0]}, night ${tg[1]}, actual time now ${stNightAt(new Date()).toFixed(2)} (${S.mode}, k ${S.k.toFixed(2)})`);
-  const th = S.houses.filter(h => h.u !== undefined);
+  const th = S.houses.filter(h => h.u !== undefined && !h.gone);
   out.unshift(`street: ${S.regions.length} fronts, ${th.length} theatres on them (${th.map(h => h.name).join(', ')}) and our three · ` + S.group.children.map(m => `${m.name.replace('street: ', '')} ${m.geometry.attributes.position.count / 3}`).join(', ') + ' triangles');
   const s = `street: ${fails ? fails + ' FAIL' : 'PASS'}\n` + out.join('\n');
   console.info(s); requestRender();
@@ -47790,7 +47903,8 @@ function perfWarm() {
     undPyroConf({ pyro: 0, conf: 0 }); if (UAIR.pyro) UAIR.pyro.visible = false; if (UAIR.conf) UAIR.conf.visible = false;
     if (UAIR.d.pyro && UAIR.d.pyro.length && UAIR.q > 0) { undFxDraw({ flame: { s0: -9, s1: -9, on: 0, k: 0, f: 0 }, snow: 0.02, laser: 0.02, cannon: 0, fog: 0 }, [1, 1, 1], 2); undFxOff(); } } catch (e) { console.info('perfWarm: the effects not made ahead —', e && e.message); } }
   const inLx = new Set(); if (LX.group) LX.group.traverse(o => inLx.add(o));
-  scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
+  scene.traverse(o => { if (o.userData.esc) return;          // (THE ESCAPE ROOMS warm their own: a room let go while this links would leave it waiting for ever)
+    if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.geometry || !o.geometry.attributes.position) return; meshes++;
     for (const m of [].concat(o.material)) { if (!m) continue; add(o, m, lit, '');
       if (inLx.has(o)) { add(o, m, alb, 'L'); if (m.isShaderMaterial && !m.lights) { add(o, m, pl, 's'); add(o, m, pa, 'S'); } continue; }   // (THE AIR'S GATE's round: the air's sources, a lightless shader in the rig's group, are drawn lightless into the linear target too)   // (the rig's pools draw into the linear light target, its beams and air into the frame)
       if (o.isMesh && !(m.transparent && m.opacity < 0.6) && m.colorWrite !== false) add(o, lxAlbedoOf(m, o), alb, 'a');
@@ -47802,7 +47916,7 @@ function perfWarm() {
   // frames). Every texture not yet sent is queued here and sent a few a frame by perfTick (PERF_WARM.texQ, ≤ ~3 ms a frame).
   { const tq = PERF_WARM.texQ || (PERF_WARM.texQ = []), ts = PERF_WARM.texSeen || (PERF_WARM.texSeen = new WeakSet());
     const want = t => { if (t && t.isTexture && !ts.has(t) && !t.isRenderTargetTexture && t.image) { ts.add(t); if (!renderer.properties.get(t).__webglInit) tq.push(t); } };
-    scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { if (!m) continue;
+    scene.traverse(o => { if (!o.material || o.userData.esc) return; for (const m of [].concat(o.material)) { if (!m) continue;
       for (const k in m) { const v = m[k]; if (v && v.isTexture) want(v); }
       if (m.uniforms) for (const k in m.uniforms) { const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) want(u.value); } } }); }
   // the full-frame passes draw in scenes of their own, with no lights: their programs are keyed with none (a pass warmed in the
@@ -48043,7 +48157,7 @@ renderer.setAnimationLoop(() => {
     camera.position.lerpVectors(tween.p0, tween.p1, k); orbit.target.lerpVectors(tween.t0, tween.t1, k);
     if (tween.t >= 1) tween = null;
   }
-  if (walking) { if (ready && walkStep(dt)) moving = true; }  // the walk, its gravity and its floor come off this frame's dt
+  if (walking) { if (ready && !ESC.held && walkStep(dt)) moving = true; }  // the walk, its gravity and its floor come off this frame's dt
   else if (orbit.update()) moving = true;                    // true while the camera moved: input, or damping still settling
   if (ready && lxTick(showDt(dt))) moving = true;           // the lights' fades, movers travelling, gobos turning: off this frame's dt (the show's: SLOW MOTION)
   if (ready && doorsTick(dt)) moving = true;                 // the auditorium doors and curtains moving on E, and what E would reach: off this frame's dt
@@ -48055,10 +48169,11 @@ renderer.setAnimationLoop(() => {
   if (ready && jtlTick(dt)) moving = true;
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
   if (ready && fohTick(dt)) moving = true;                   // THE FRONT OF HOUSE: its places loaded when near, shown only near, the boards by the clock, the fronts by the street's night
+  if (ready && escTick(dt)) moving = true;                   // THE ESCAPE ROOMS: loaded and run only near them, off this frame's dt
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
   perfTick(dt, drewLast);                                    // THE LAG PASS: the step-down and the readout, off the drawn frames' dt
   drewLast = ready && (needsRender || moving) && bootDraw(); // render on demand: an idle page draws nothing (THE START-UP: behind the loading screen, one picture a second)
-  if (drewLast) { needsRender = false; const far = vwMonCull(true); try { rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); undRender(); rumbleOff(); vwMonDraw(clock.elapsedTime); } finally { vwMonCull(false, far); } }   // (THE BOOTH'S CULL: what is behind the hall's walls, hidden for the drawing while the camera is in the booth)   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
+  if (drewLast) { needsRender = false; const far = vwMonCull(true); try { rumbleOn(clock.elapsedTime); lxDrawn(clock.elapsedTime); undRender(); rumbleOff(); vwMonDraw(clock.elapsedTime); escDraw(); } finally { vwMonCull(false, far); } }   // (THE BOOTH'S CULL: what is behind the hall's walls, hidden for the drawing while the camera is in the booth)   // then a Van Wezel booth monitor's picture, when due (THE THIRD HOUSE: THE BOOTH'S SHOW CAMERAS)
 });
 </script>
 </body>
