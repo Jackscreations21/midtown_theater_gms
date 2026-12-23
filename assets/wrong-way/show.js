@@ -451,7 +451,7 @@ export class Show {
   // the mix of an item at its second t: [straight, TV speaker]; the Date Rape cut's fade and any item's own end
   static mix(it, t) {
     let k = 1, dry = 1, tv = 0;
-    if (it.tv) { const a = it.tv.tinnyUntil, b = it.tv.fullBy, u = ramp(t, a, b); dry = u; tv = 0.42 + 0.1 * ramp(t, 0, a) - 0.52 * ramp(t, a + (b - a) * 0.4, b); }
+    if (it.tv) { const a = it.tv.tinnyUntil, b = it.tv.fullBy, u = ramp(t, a, b); dry = u; tv = 0.75 + 0.15 * ramp(t, 0, a) - 0.9 * ramp(t, a + (b - a) * 0.4, b); }
     if (it.cut && it.cut.resumeAt == null) k = 1 - cl((t - it.cut.at) / Math.max(0.05, it.cut.fade || 2));
     return [dry * k, Math.max(0, tv) * k];
   }
@@ -518,7 +518,7 @@ export class Show {
     q('.x').addEventListener('click', () => { this.panel(false); this.host.hud(false); }); q('.pl').addEventListener('click', () => this.play()); q('.pa').addEventListener('click', () => this.pause()); q('.so').addEventListener('click', () => this.stop());
     q('.sk').addEventListener('click', () => this.skipInterval()); q('.vw').addEventListener('click', () => this.host.view());
     q('.sc').addEventListener('input', () => { this.drag = true; this.seek(+q('.sc').value); }); q('.sc').addEventListener('change', () => { this.drag = false; });
-    for (const it of this.D.items) { const b = document.createElement('button'); b.dataset.i = it.i; const s = document.createElement('span'); s.textContent = (it.kind === 'song' ? '♪ ' : '') + it.title; const l = document.createElement('span'); l.textContent = fmt(it.len); b.append(s, l); b.addEventListener('click', () => this.item(it.i)); q(it.act === 1 ? '.r1' : '.r2').append(b); }
+    for (const it of this.D.items) { const b = document.createElement('button'); b.dataset.i = it.i; const s = document.createElement('span'); s.textContent = (it.kind === 'song' ? '♪ ' : '') + it.title; const l = document.createElement('span'); l.textContent = fmt(Math.round(it.len)); b.append(s, l); b.addEventListener('click', () => this.item(it.i)); q(it.act === 1 ? '.r1' : '.r2').append(b); }
     this.host.stage.append(el);
   }
   ui(force) {

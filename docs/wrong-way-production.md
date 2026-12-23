@@ -1,0 +1,76 @@
+# Wrong Way on the Van Wezel's stage
+
+The owner's play (script: `docs/shows/wrong-way-script.md`), put on the Van Wezel's stage in place of The Understudy by a button.
+Code: `midtown.html`, banner **THE FIFTH SHOW: WRONG WAY**, and `assets/wrong-way/show.js` (the clock, the sound, the cues, the panel).
+
+## Running it
+
+1. Cross to the Van Wezel. **Stage** menu, the Van Wezel's load-out row: **Put Wrong Way on the stage**. The Understudy is struck
+   to the stores at the slider's speed (tick **at once** to skip watching it), the house's purple curtain comes in, and Wrong Way
+   is built behind it, set for Act One.
+2. **Show** menu: the Show button now reads **Show: Wrong Way** and opens its panel: Play, Pause, Stop, Skip the intermission, a
+   scrub bar over the whole evening, a button per scene and per item of Act Two (titles only; no lyrics anywhere).
+3. **Audience** (Show menu) brings people in if he wants them.
+4. **Put The Understudy back** (or **Load in**): Wrong Way goes behind the curtain, The Understudy is loaded in.
+
+It is not on the timetable: nothing starts by itself. While it is on, the house is dark for The Understudy exactly as a struck
+stage is (nobody of its day, no audience called, Skip to says "Wrong Way is on the stage"). It is kept for the tab: a reload or a
+walk across the street and back finds it on, at the top of the show. Nothing of it is fetched before the button.
+`?production=wrong-way` is the Van Wezel's fixed page with it put on at once (for tests).
+
+## The evening
+
+One line of seconds from the curtain, `P` (`compile()` in show.js, from `assets/wrong-way-show.json`):
+
+| part | seconds |
+|---|---|
+| `open` | 9: the house lights down, the curtain out |
+| Act One | nine recordings, each followed by its `change` (40, 60, 45, 60, 50, 40, 50, 50 s: the script's), the curtain up throughout |
+| `close` | 8: the curtain in |
+| `interval` | the show file's 15 minutes, the changeover behind the curtain |
+| `open2`, Act Two | 9, then its 17 items back to back |
+| `call`, `after` | 40, 20 |
+
+About 1 hour 46 minutes. A scene change belongs to the scene before it: the modules get `setScene(id, t)` with t running on past
+the recording's length. The interval is `('intermission', s)`, the call `('curtain-call', s)`.
+
+**The clock** is the playing recording's own while one plays, the frame's dt otherwise (a hidden tab's silent time is made up on
+return). It waits while a recording is still on its way.
+
+## The sound
+
+- The seventeen spoken recordings: `assets/audio/wrong-way/` (committed).
+- The nine songs are the owner's, local only: `assets/audio/local/wrong-way/` (`docs/shows/wrong-way-songs.md`). They are looked for
+  through the folder listing when the show is first played, so a missing one is never asked for; on `*.github.io` nothing is asked.
+  Missing: Act Two runs silent on the same clock with the title in the panel, and the panel says so in one line.
+- "Wrong Way" starts through a narrow band (the TV's speaker: 520 Hz to 3 kHz) until `startsAsTV.tinnyUntil`, grown to full by `fullBy`.
+- "Date Rape" fades out over `cut.fade` at `cut.at` and the next item follows. Set `cut.resumeAt` to jump to a last chorus instead
+  (then set the item's `seconds` to what is left to play).
+- Heard only in the Van Wezel, through the hall's own sound graph.
+
+## The light
+
+`LOOKS`, `SRC` and `CUES` in show.js. `lightAt(D, P)` is pure: a seek and playing to a moment give the same light.
+
+- **Sources** (`SRC`): soft lights placed where the light comes from, drawn by The Understudy's air pass. They cast no shadow, so
+  each of Act Two's is kept to a box (`in: 'room' | 'box' | 'loft'`): the three areas go dark one at a time without spilling.
+- **The rig**: the Van Wezel's own units by channel group (`foh`, `e1` … `e4`).
+- **Practicals**: each look's `prac` names, matched whole or in part against the set modules' practicals.
+- **Cues**: `[seconds into the item, look, fade]`; live terms (the TV, headlights, the bus, police cars) in `finish()`, all eased:
+  the show's own check counts flashes and allows no more than three a second (it finds none near that).
+- The finished frame goes through THE HEADROOM, so nothing goes flat white.
+
+Act One's cue times come from `assets/wrong-way-spoken-index.json` and the script's timed silences; Act Two's from the script's
+beat tables. **None has been checked by ear**, the Date Rape cut included.
+
+## The modules
+
+`PRODUCTIONS['wrong-way'].mods`: `act1`, `act2`, `company` (paths; `null`: plain stand-ins from show.js). Each `build(ctx)` gets
+`{ THREE, textureLoader, assetBase, stage, quality, renderer, D }`; the company also `marks: { act1, act2 }` and `sets`.
+
+## Checks
+
+`MIDTOWN.wrongWay.check()` (a `checkAll()` row on the Van Wezel side): the running order, the cues, the recordings' lengths, then
+Wrong Way on and back at once, with every Understudy piece compared before and after. `check({ full: true })` adds twelve
+pictures measured for white, frame times from the stalls, and the store's and load-out's checks after the round trip.
+`MIDTOWN.wrongWay`: `state`, `on(atOnce)`, `off(atOnce)`, `play()`, `pause()`, `stop()`, `seek(P)`, `item(id, t)`, `skipInterval()`.

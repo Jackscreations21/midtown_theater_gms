@@ -46281,7 +46281,7 @@ async function wwBuild() {
     const g = WW.group = new THREE.Group(); g.name = 'wrong way: scenery'; g.position.copy(UAIR_OFF); g.visible = false;
     const mod = async (k, stub) => { const u = P.mods[k]; if (!u) { note[k] = 'stand-in'; return stub(); } const m = await get(u); note[k] = u.split('/').pop(); return m.build(ctx); };
     WW.api.act1 = await mod('act1', () => M.stubSet(ctx, 1, D)); WW.api.act2 = await mod('act2', () => M.stubSet(ctx, 2, D));
-    ctx.marks = Object.assign({}, WW.api.act1.marks, WW.api.act2.marks); ctx.sets = { act1: WW.api.act1, act2: WW.api.act2 };
+    ctx.marks = { act1: WW.api.act1.marks, act2: WW.api.act2.marks }; ctx.sets = { act1: WW.api.act1, act2: WW.api.act2 };
     WW.api.company = await mod('company', () => M.stubCompany());
     for (const k of ['act1', 'act2', 'company']) { const m = WW.api[k]; if (m && m.group && !m.group.parent) g.add(m.group); if (m && m.ready) await m.ready; }
     g.traverse(o => { if (o.isLight) { o.visible = false; console.warn('wrong way: a light in the set was put out:', o.name); } });
