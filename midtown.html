@@ -925,7 +925,7 @@ const PRODUCTIONS = {
 // not a page's production but one put ON the Understudy's page (over: 'understudy') by its button: THE FIFTH SHOW: WRONG WAY. Nothing
 // here is fetched until then. mods: the set modules and the company (null: show.js's plain stand-ins until they are merged).
 PRODUCTIONS['wrong-way'] = { key: 'wrong-way', title: 'WRONG WAY', name: 'Wrong Way', house: 'vanWezel', over: 'understudy',
-  playlist: 'assets/wrong-way-show.json', engine: 'assets/wrong-way/show.js', mods: { act1: null, act2: 'assets/wrong-way/scenery-act2.js', company: null } };
+  playlist: 'assets/wrong-way-show.json', engine: 'assets/wrong-way/show.js', mods: { act1: 'assets/wrong-way/scenery-act1.js', act2: 'assets/wrong-way/scenery-act2.js', company: 'assets/wrong-way/company.js' } };
 // its state (declared here: the hooks beside the Understudy's ask it from the first frame)
 const WW = { on: false, want: null, phase: null, now: false, atOnce: false, auto: /[?&]production=wrong-way\b/.test(location.search), key: 'midtown-vw-wrongway', curtain: 0, api: {}, show: null, group: null, M: null, D: null, S: null, look: null, lookP: NaN, lit: false,
   dirty: true, info: '', lightMs: 0, struckAt: 150, box: [[-16, -0.5, -1.4], [16, 14, 17]], gain: { src: 2.5, amb: 0.55, body: 5, haze: 0.05, hazeAcc: 0.12, rig: 1 } };   // struckAt: s into the interval by which Act One's set is off
@@ -46264,11 +46264,12 @@ function wwOffStage(now = WW.atOnce) {
   return wwSay(now ? 'The Understudy back at once' : 'The curtain in; then Wrong Way goes and The Understudy is loaded in');
 }
 function wwStrike() {                                         // Wrong Way off: everything of it let go, everything it moved put back, The Understudy in
-  const now = WW.now; wwLightOff();
+  const now = WW.now; wwLightOff(); wwLines(0); wwPropsOn(false); wwClear(false);
   if (WW.show) WW.show.dispose();
   for (const k of ['company', 'act2', 'act1']) { const m = WW.api[k]; if (m) try { m.dispose(); } catch (e) { console.warn(`wrong way: ${k} —`, e); } }
-  if (WW.group) { WW.group.removeFromParent(); WW.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-  WW.show = null; WW.api = {}; WW.group = null; WW.on = false; WW.phase = null; WW.want = null; WW.scene = null; WW.dirty = true;
+  if (WW.cosIds) { for (const k of WW.cosIds[0]) { delete COS.d.costumes[k]; COS.looks.delete(k); } for (const k of WW.cosIds[1]) delete COS.d.bodies[k]; WW.cosIds = null; WW.people = null; }
+  if (WW.group) { WW.group.removeFromParent(); const shared = new Set(RIG.parts ? RIG.parts.map(d => d.geo) : []); WW.group.traverse(o => { if (o.geometry && !shared.has(o.geometry) && o.name !== 'fingers' && !/rigged|face/.test(o.name)) o.geometry.dispose(); }); }
+  WW.show = null; WW.api = {}; WW.fire = WW.dawn = undefined; WW.group = null; WW.on = false; WW.phase = null; WW.want = null; WW.scene = null; WW.dirty = true;
   if (USH.root && USH.root === WW.castRoot) USH.root = null; WW.castRoot = null;
   if (now) WW.curtain = 0; wwCurtain(WW.curtain, true); LO.posed = -1; LO.ghostKey = null; colliderStale(); wwSave(); wwBtnText();
   if (now) loRelease('a1'); else loIn(LO.speed);
@@ -46282,7 +46283,7 @@ async function wwBuild() {
     const P = PRODUCTIONS['wrong-way'], M = WW.M = await get(P.engine), D = M.compile(await J(P.playlist)), ctx = { THREE, textureLoader: new THREE.TextureLoader(), assetBase: 'assets/wrong-way/', stage: { deck: VWS.deck, x: UAIR_OFF.x, z: UAIR_OFF.z }, quality: { level: UAIR.q, shadows: false }, renderer, show: D.raw, D };
     WW.D = D;
     const g = WW.group = new THREE.Group(); g.name = 'wrong way: scenery'; g.position.copy(UAIR_OFF); g.visible = false;
-    const mod = async (k, stub) => { const u = P.mods[k]; if (!u) { note[k] = 'stand-in'; return stub(); } const m = await get(u); note[k] = u.split('/').pop(); return m.build(Object.assign({}, ctx, k === 'act2' ? { assetBase: 'assets/' } : null)); };
+    const mod = async (k, stub) => { const u = P.mods[k]; if (!u) { note[k] = 'stand-in'; return stub(); } const m = await get(u); note[k] = u.split('/').pop(); if (k === 'company') { WW.coMod = m; ctx.people = await wwPeople(m); } return m.build(Object.assign({}, ctx, k === 'act2' ? { assetBase: 'assets/' } : null)); };
     WW.api.act1 = await mod('act1', () => M.stubSet(ctx, 1, D)); WW.api.act2 = await mod('act2', () => M.stubSet(ctx, 2, D));
     ctx.marks = { act1: WW.api.act1.marks, act2: WW.api.act2.marks }; ctx.sets = { act1: WW.api.act1, act2: WW.api.act2 };
     WW.api.company = await mod('company', () => M.stubCompany());
@@ -46294,6 +46295,7 @@ async function wwBuild() {
       const pd = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.2), new THREE.MeshBasicMaterial({ color: 0x030304 })); pd.rotation.y = Math.PI; pd.position.set(1.95, -1.25, -0.2); pd.name = 'wrong way: a black over the pit door\'s lit window'; pd.userData.noCollide = true; g.add(pd); }
     scene.add(g); WW.scene = null; WW.note = note; WW.dirty = true;
     WW.show = new M.Show(D, { stage: document.getElementById('stage') || document.body, level: routed => routed ? bldLevel('vw') : undPlace(), volume: () => THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1), ctx: wwSoundCtx, changed: () => { WW.dirty = true; requestRender(); }, view: () => { if (!walking && VIEWS[WW_SEAT]) go(WW_SEAT); }, hud: () => wwBtnText() });
+    if (WW.coMod && WW.people) await wwDressAll(WW.coMod);
     // THE WARM-UP: every program of the show compiled off the frame, hidden, before it is seen (TRAPS: the load clock round)
     wwDrive(true); const vis = []; g.traverse(o => { if (!o.visible) { vis.push(o); } }); for (const o of vis) o.visible = true; g.visible = false;
     await t2Warm(); for (const o of vis) o.visible = false; WW.scene = null;
@@ -46323,13 +46325,83 @@ function wwCurtain(k, force) {
   else if (m.userData.base) { m.userData.base.setScalar(tone); m.color.copy(m.userData.base).multiplyScalar(h); } else m.color.setScalar(tone);
   requestRender();
 }
+// ---- THE HALL'S OWN THINGS IN THE WINGS (its stage house's merged mesh: the platform cart, two road cases, the flat cart, the bin,
+// the crate) out of the way while the show is on (they stand where its wagons are stored): their triangles left out of the draw
+const WW_CLEAR = [[61.9, 64.5, 10.1, 13.85], [62.1, 63.6, 0.75, 1.95], [63.7, 64.35, 1.8, 2.4], [90.1, 91.5, 10.1, 10.9], [89.75, 91.35, 11.35, 12.95]];
+function wwClear(on) {
+  let m = WW.dressMesh; if (!m) { scene.traverse(o => { if (o.isMesh && o.name === 'vw stage house: fly wall, galleries, stair, wings') m = o; }); if (!m) return; WW.dressMesh = m; }
+  const g = m.geometry;
+  if (!on) { if (WW.dressIx !== undefined) { g.setIndex(WW.dressIx); WW.dressIx = undefined; colliderStale(); requestRender(); } return; }
+  if (WW.dressIx !== undefined) return;
+  if (!WW.dressCut) { const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, out = [], Y = VWS.deck, inside = i => { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); return y > Y - 0.02 && y < Y + 1.6 && WW_CLEAR.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3]); };
+    for (let k = 0; k < n; k += 3) { const a = I ? I.getX(k) : k, b = I ? I.getX(k + 1) : k + 1, c = I ? I.getX(k + 2) : k + 2; if (!(inside(a) && inside(b) && inside(c))) out.push(a, b, c); }
+    WW.dressCut = new THREE.BufferAttribute(new Uint32Array(out), 1); WW.dressN = (n - out.length) / 3; }
+  WW.dressIx = g.index; g.setIndex(WW.dressCut); colliderStale(); requestRender();
+}
+// ---- WORKING THE STAGE: this act's flown pieces on the fly rail and in the Flys panel, Act One's movable things as props
+function wwLines(act) {
+  const E = WS.E, R = WS.rails.vw; if (!E || !R || (WW.lineAct || 0) === act) return; const had = WW.lines || (WW.lines = []);
+  for (const q of had) { const i = E.lines.indexOf(q.L); if (i >= 0) E.lines.splice(i, 1); if (q.old) E.lines.push(q.old); R.lineOf[q.n - 1] = q.old; } had.length = 0; WW.lineAct = act;
+  if (!act) E.lines.sort((a, b) => WW.lineOrder.indexOf(a) - WW.lineOrder.indexOf(b)); else if (!WW.lineOrder) WW.lineOrder = E.lines.slice();
+  const A = act ? WW.api['act' + act] : null; if (!A || !A.flown) return; const Y = VWS.deck, o = UAIR_OFF.x;
+  for (const f of A.flown) {
+    const n = f.line || (f.lines && f.lines[0]); if (!n || had.some(q => q.n === n)) continue;
+    const old = R.lineOf[n - 1]; if (old) { if (old.hand) { old.hand = false; old.apply(old.want, 0); } const i = E.lines.indexOf(old); if (i >= 0) E.lines.splice(i, 1); }
+    const h = f.h || f.height || 1, a = f.trims ? f.trims.in : f.in, b = f.trims ? f.trims.out : f.out, X = f.x || [-6, 6], zs = f.zs || [f.z - 0.12, f.z + 0.12], get = f.read || f.get, put = f.put || (y => { for (const id of f.pieces) A.pieces[id].group.position.y = y; A.sync(); });
+    const m = [{ y: Y + a + h, name: 'in', kind: 'show' }, { y: Y + b + h, name: 'out', kind: 'show' }];
+    const L = E.add({ key: 'ww:' + f.id, house: 'vw', n, label: `${f.label} (Wrong Way)`, z: f.z ?? (zs[0] + zs[1]) / 2, x0: Math.min(...X) + o, x1: Math.max(...X) + o, zs, drop: h, off: h, lo: Y + a + h, hi: Y + Math.max(b, a + 0.2) + h, deck: Y + h, floor: Y, marks: m, wants: m.map(q => ({ name: q.name, y: q.y })),
+      kg: 6, base: 0.9, rail: 'vw', ri: n - 1, show: false, ww: true, read: () => Y + get() + h, apply: y => { put(y - Y - h); requestRender(); }, tapes: [m[0].y, m[1].y, m[0].y], purchase: 1 });
+    R.lineOf[n - 1] = L; had.push({ L, old, n });
+  }
+}
+function wwPropsOn(on) {
+  const E = WS.P; if (!E || !!WW.props === on) return;
+  if (!on) { for (const P of WW.props) { if (WS.held === P) WS.held = null; P.hand = false; const i = E.props.indexOf(P); if (i >= 0) E.props.splice(i, 1); } WW.props = null; return; }
+  const A = WW.api.act1; WW.props = []; if (!A || !Array.isArray(A.props)) return;
+  for (const q of A.props) { const P = wsPropOf('ww:' + q.piece, 'vw', q.name, q.object, q.mode, { ww: q.piece }); if (!P) continue; const ap = P.apply; P.apply = (p, yaw) => { ap(p, yaw); A.sync(); }; E.add(P); WW.props.push(P); }
+}
+// what the company has in its hands is not his to take (THE PROPS ask): the company's prop names against the sets' pieces
+const WW_HELD = { crate: /crate/, plyA: /plywood|board/, plyB: /plywood-2/ };
+function wwHolder(P) { const h = WW.api.company && WW.api.company.holds; if (!P.ww || !Array.isArray(h)) return null; const re = WW_HELD[P.ww], q = re && h.find(x => re.test(x.prop)); if (!q) return null; const c = (WW.api.company.cast || []).find(x => x.id === q.who); return c ? c.name : q.who; }
+// ---- THE COMPANY on the page's own bodies: the jointed body, the costume engine's looks in one draw (cosSkin), faces and fingers
+async function wwPeople(mod) {
+  const wait = async (fn, n) => { for (let i = 0; i < n && !fn(); i++) await new Promise(r => requestAnimationFrame(r)); return !!fn(); };
+  if (!COS.d) return null; t2pNeeds(); if (SMOOTH.on && !SMOOTH.d) smoothLoad(); if (!await wait(() => RIG.parts && (!SMOOTH.on || SMOOTH.d), 900)) return null;
+  const J = mod.costumesJSON(); Object.assign(COS.d.costumes, J.costumes); COS.d.bodies = COS.d.bodies || {}; for (const [k, v] of Object.entries(J.bodies || {})) COS.d.bodies['ww-' + k] = v; WW.cosIds = [Object.keys(J.costumes), Object.keys(J.bodies || {}).map(k => 'ww-' + k)];
+  const all = WW.people = [];
+  return { make(id, { name, color, body }) {
+    const P = { id: 'ww-' + id, key: id, name, color, look: null }, group = new THREE.Group(), B = rigBody(P), R = B.userData.parts; group.name = 'wrong way: ' + name; group.userData.rig = true; B.name = 'body'; group.add(B); group.userData.body = B; P.obj = group; B.scale.set(body.build[0], body.build[1], body.build[0]); all.push(P);
+    return { group, parts: R,
+      dress(k) { const L = cosLook(k); P.look = k; if (!L) { console.warn('wrong way: no look', k); return; } for (const d of RIG.parts) R[d.name].geometry = L.geo[d.name]; for (const s of COS_SLOTS) { const m = B.userData.pieces[s]; m.geometry = L.pieces[s] || cosEmpty(); m.visible = false; } cosSkin(P, B, R, L); },
+      after(s, t) {
+        if (!LIFE.C) return; const c = COS.d.costumes[P.look] || {}, near = camera.position.distanceToSquared(uairW.set(s.x + UAIR_OFF.x, s.y + UAIR_OFF.y, s.z)) < 900; let open = 0;
+        const S = WW.S, X = S && WW.api.company && WW.api.company.compiled.scenes[S.id], ln = X && (X.s ? X.s.lines : X.lines); if (ln) for (const l of ln) if (l[2] === id && t >= l[0] && t < l[1]) { open = lifeSpeech(B.userData.seed || 0, t); break; }
+        lifeFace(B, R, B.userData.seed || 0, t, open, null, false, COS_FILL, c.hair ? LFC.set(c.hair) : null);
+        if (near && LIFE_HAND.on) { const hex = c.gloves || c.skin || '#c99a7c', m = lifeHandMat(hex, COS_FILL), held = h => (WW.api.company.holds || []).some(q => q.who === id && (q.hand === h || q.hand === 'both')); let H = B.userData.hands; if (!H) { H = B.userData.hands = {}; for (const q of ['L', 'R']) { const o = new THREE.Mesh(lifeHandGeo('relaxed', q), m); o.name = 'fingers'; o.userData.rig = true; R['hand_' + q].add(o); H[q] = o; } } for (const q of ['L', 'R']) { H[q].material = m; H[q].geometry = lifeHandGeo(held(q) ? 'thick' : 'relaxed', q); H[q].visible = true; } }
+      },
+      dispose() { if (P.skinMesh) P.skinMesh.removeFromParent(); } };
+  } };
+}
+// every look of every body skinned a few a frame before the show is seen (a smooth body is 15 to 100 ms)
+async function wwDressAll(mod) {
+  const J = mod.costumesJSON(); let t0 = performance.now();
+  for (const P of WW.people || []) for (const k of new Set((J.plot[P.key] || []).map(e => { const c = e.costume || e; return /^ww-/.test(c) ? c : 'ww-' + c; }))) { const L = cosLook(k); if (L) cosSkinGeo(L, SMOOTH.d ? smoothShape(P, L) : null); if (performance.now() - t0 > 14) { await new Promise(r => requestAnimationFrame(r)); t0 = performance.now(); } }
+}
 // ---- THE STAGE AT THE CLOCK: the scene to each set module and the company
 function wwDrive(force) {
   const S = WW.M.sceneAt(WW.D, WW.show ? WW.show.P : -1), A = WW.api, key = `${S.id}|${S.t.toFixed(3)}`; if (!force && !WW.dirty && WW.scene === key) return S;
   const idNow = WW.scene ? WW.scene.split('|')[0] : '', part = S.change ? 'c' : S.act; WW.scene = key; WW.S = S;
   const one = S.act === 1, two = S.act === 2 || S.act === 0;
-  if (A.act1.group) A.act1.group.visible = one || (S.act === 0 && S.t < WW.struckAt); if (A.act2.group) A.act2.group.visible = two;
-  if (one) A.act1.setScene(S.id, S.t); else if (S.act === 0 && S.t < WW.struckAt && !A.act1.stub) A.act1.setScene('intermission', S.t);
+  const str = S.act === 0 && S.t < WW.struckAt && !A.act1.stub, c = camera.position; A.act1.group.visible = one || str; A.act2.group.visible = two;
+  if (A.act1.backstage !== undefined) A.act1.backstage = c.z > 0.2 && Math.abs(c.x - UAIR_OFF.x) < 20 && c.y > 1.5;   // (the wagons waiting in the wings are drawn only for someone who can see them)
+  if (one) A.act1.setScene(S.id, S.t);
+  else if (str) {                                              // THE STRIKE of Act One's last set, behind the house curtain: the lamp and the cloth out, the pier off left, the ground cloth last
+    const it = WW.D.items[8], g = A.act1.pieces, k = (a, b) => loSm((S.t - a) / (b - a)); A.act1.setScene(it.id, it.len);
+    for (const [id, dy, a, b] of [['pierLamp', 15, 4, 26], ['harbour', 10.6, 20, 44]]) if (g[id]) g[id].group.position.y = dy * k(a, b);
+    for (const id of ['pier', 'railRight', 'railLeft']) if (g[id] && g[id].group.parent === g.pier.group.parent) g[id].group.position.x -= 14.5 * k(48, 84);
+    if (g.floor) g.floor.group.visible = S.t < 128; A.act1.sync();
+  }
+  if (WW.phase === 'on') { wwLines(one ? 1 : 2); wwPropsOn(one); }
   if (two) A.act2.setScene(S.id, S.t);
   if (A.company) A.company.setScene(S.id, S.t);
   if (idNow !== S.id || WW.part !== part) { WW.part = part; if (WW.phase === 'on') colliderStale(); }   // (a new scene or a change: the walk's grid finds the set where it now stands)
@@ -46347,7 +46419,7 @@ function wwRigMap() {
 function wwLightTick(dt) {
   if (!wwLitWant()) { if (WW.lit) wwLightOff(); return; }
   const t0 = performance.now(), M = WW.M;
-  if (!WW.lit) { WW.lit = true; WW.save = { work: LX.work.level, haze: LX.hazeBase }; LX.work.dur = null; if (rig && !rig.visible) setRig(true); WW.lookP = NaN; }
+  if (!WW.lit) { WW.lit = true; WW.save = { work: LX.work.level, haze: LX.hazeBase, fill: COS_FILL.value }; COS_FILL.value = 0; LX.work.dur = null; if (rig && !rig.visible) setRig(true); WW.lookP = NaN; }
   if (!UAIR.light) { undAirBuild(); UAIR.gate = 1; }
   if (UAIR.gate) { if (UAIR.gate === 1 && !PERF_WARM.busy) { UAIR.gate = 2; perfWarm(); } else if (UAIR.gate === 2 && !PERF_WARM.busy) UAIR.gate = 0; }   // (THE AIR'S GATE, as the Understudy's)
   const P = WW.show.P, L = WW.lookP === P && !WW.dirty ? WW.look : M.lightAt(WW.D, P), same = L === WW.look; WW.look = L; WW.lookP = P;
@@ -46381,6 +46453,7 @@ function wwLightTick(dt) {
       if (Math.abs(lv - was) > 0.003 || (lv === 0 && was > 0)) { e.l = lv; lxSet(e.r.unit, { level: lv }, 0); }
     }
     { const a = WW.api.act2, m = M.master(WW.D, P); if (a.levels) { a.autoPracticals = false; const st = WW.S || M.sceneAt(WW.D, P); if (st.act !== 1) { const v = a.levels(st.id, st.t); for (const k in a.practicals) { const x = a.practicals[k], q = (v[k] || 0) * m; if (x.ww === undefined || Math.abs(x.ww - q) > 0.004) { x.ww = q; x.setLevel(q); } } } } }   // (Act Two's lamps on the script's own beats, as its builder timed them; × the scene's fade)
+    { const p = WW.api.act1.practicals || {}; if (p['April sky'] && p['April sky'].setFire && Math.abs((WW.fire ?? -1) - L.fire) > 0.003) p['April sky'].setFire(WW.fire = L.fire); if (p.harbour && p.harbour.setDawn && Math.abs((WW.dawn ?? -1) - L.dawn) > 0.003) p.harbour.setDawn(WW.dawn = L.dawn); }
     for (const k of ['act1', 'act2']) { const pr = WW.api[k] && !WW.api[k].levels && WW.api[k].practicals; if (pr) for (const [name, x] of Object.entries(pr)) { const v = M.practical(L, name); if (x.ww === undefined || Math.abs(x.ww - v) > 0.004) { x.ww = v; x.setLevel(v); } } }
     requestRender();
   }
@@ -46390,7 +46463,7 @@ function wwLightOff() {
   if (!WW.lit) return; WW.lit = false; WW.look = null; WW.lookP = NaN;
   if (WW.rig) for (const e of WW.rig.values()) if (e.l > 0) { e.l = 0; e.f = ''; lxSet(e.r.unit, { level: 0 }, 0); }
   for (const k of UAIR.KA) k.w = 0; undAirOff(); UAIR.src.length = 0; UAIR.n = 0; if (UAIR.U) UAIR.U.uN.value = 0;
-  if (WW.save) { lxWorkApply(WW.save.work); LX_API.haze(WW.save.haze); } WW.save = null; UHDR.snap = true; requestRender();
+  if (WW.save) { lxWorkApply(WW.save.work); LX_API.haze(WW.save.haze); COS_FILL.value = WW.save.fill; } WW.save = null; UHDR.snap = true; requestRender();
 }
 // the shadow maps' casters while Wrong Way is on (THE UNDERSTUDY'S SHADOWS asks): what stands on its deck
 function wwCasters() {
@@ -46415,11 +46488,11 @@ function wwTick(dt) {
   let on = false;
   if (WW.show && WW.phase === 'on') {
     on = WW.show.tick(dt);
-    if (seen) { wwDrive(); for (const k of ['act1', 'act2', 'company']) { const m = WW.api[k]; if (m && m.update && (!m.group || m.group.visible)) m.update(dt); } }
+    if (seen) { wwDrive(); for (const k of ['act1', 'act2', 'company']) { const m = WW.api[k]; if (m && m.update && (!m.group || m.group.visible)) m.update(on ? dt : 0, false); } }
     if (WW.want !== 'off') WW.curtain = WW.M.curtainAt(WW.D, WW.show.P);
     const st = WW.S; if (st && st.id === 'curtain-call' && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call') WW.clapped = false;
   }
-  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false;
+  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') wwClear(true);
   if (on) requestRender();
   return on || WW.phase === 'loading';
 }
@@ -46806,6 +46879,7 @@ function wsFillTick(dt) {
 // a prop in a performer's hands during the show is not yours: who has it (or null)
 function wsInUse(P) {
   if (P.act) { const q = P.obj.userData && P.obj.userData.pose; if (q && q.carrier && P.obj.visible) { const a = ACT.actors.find(x => x.id === q.carrier); return (a && (a.name || a.label || a.id)) || q.carrier; } }
+  if (P.ww) return wwHolder(P);                                // THE FIFTH SHOW
   if (P.t2 && typeof T2P !== 'undefined') { const pr = T2P.props.find(q => q.id === P.t2); if (pr && pr.holder && P.obj.visible) return String(pr.holder).split(':')[0]; }
   return null;
 }
