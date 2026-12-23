@@ -3731,3 +3731,5 @@ include the place a failure would show — the corridor behind the house, not on
   fight. Ask the hook to leave them, do not undo it after.
 - **Test harness: `return a; b; c` runs only a.** An eval helper that prefixes `return` to a line of statements silently skipped every
   click after the first; the page looked as if the button did nothing.
+- **The light's albedo pass drew a transparent decal as a solid card** (Wrong Way's painted sun and wall stains were black rectangles
+  under any light). A map with holes needs `material.userData.lxDecal = true`: blended over what is behind it, no depth.

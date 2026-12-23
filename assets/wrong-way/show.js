@@ -144,6 +144,8 @@ export const SRC = {
   boxTVs: { pos: [-3.9, 1.3, 4.2], aim: [-3.9, 1.1, 1.5], cone: 72, r: 4.4, col: '#a8c6ff', fall: 0.08, in: 'box' },
   // the loft
   loftTop: { pos: [0, 8.6, 1.6], aim: [0, 3.9, 3.8], cone: 48, r: 12, col: '#ffdcae', fall: 0.01, in: 'loft' },
+  loftL: { pos: [7.4, 7.8, 0.4], aim: [5.4, 3.6, 4.6], cone: 34, r: 11, col: '#ffb468', fall: 0.012, in: 'loft' },
+  loftR: { pos: [-7.4, 7.8, 0.4], aim: [-5.4, 3.6, 4.6], cone: 34, r: 11, col: '#ffb468', fall: 0.012, in: 'loft' },
   loftGtr: { pos: [2.6, 6.6, -2.2], aim: [2.4, 4.0, 3.05], cone: 11, r: 13, col: '#fff0d8', fall: 0.004, in: 'loft' },
   loftBass: { pos: [-2.8, 6.6, -2.2], aim: [-2.6, 4.0, 3.05], cone: 11, r: 13, col: '#ffe6c8', fall: 0.004, in: 'loft' },
   loftDrum: { pos: [0, 7.4, -1.6], aim: [0, 4.0, 4.6], cone: 13, r: 13, col: '#ffe6c8', fall: 0.004, in: 'loft' },
@@ -165,9 +167,9 @@ const A1B = L({ amb: ['#33406e', 0.1], key: ['#ffe8cc', 0.03], rim: ['#7d94e0', 
 const A2B = L({ amb: ['#1b2348', 0.03], fog: 0.14, work: 0.0, gloss: 0.05 });
 // the loft at its glow between numbers (it never goes out once the curtain has lifted)
 const GLOW = { loftTop: 0.1, loftSun: 0.22, loftBack: 0.12 };
-const loft = (k, o = {}) => ({ loftTop: 0.42 * k, loftGtr: 0.5 * k, loftBass: 0.42 * k, loftDrum: 0.46 * k, loftSun: 0.55 * k, loftBack: 0.32 * k, ...o });
-const bandRig = (k, col = '#ffb060', back = '#ff7a2c') => ({ e2: [0.22 * k, back, 'band'], e1: [0.26 * k, col, 'band'] });
-const ROOM = { lamp: 0.75, lampPool: 0.55, tvRoom: 0.6, roomFace: 0.12 }, box = (k, col) => ({ boxL: 0.62 * k, boxC: 0.7 * k, boxR: 0.62 * k, boxFace: 0.24 * k });
+const loft = (k, o = {}) => ({ loftL: 0.4 * k, loftR: 0.4 * k, loftTop: 0.7 * k, loftGtr: 0.6 * k, loftBass: 0.52 * k, loftDrum: 0.52 * k, loftSun: 0.62 * k, loftBack: 0.6 * k, ...o });
+const bandRig = (k, col = '#ffb060', back = '#ff7a2c') => ({ e2: [0.05 * k, back, 'band'], e1: [0.07 * k, col, 'band'] });
+const ROOM = { lamp: 0.6, lampPool: 0.45, tvRoom: 0.75, roomFace: 0.12 }, box = (k, col) => ({ boxL: 1.0 * k, boxC: 1.1 * k, boxR: 1.0 * k, boxFace: 0.4 * k });
 export const LOOKS = {
   dark: DARK,
   house: L({ house: 1, work: 0.1, amb: ['#ffdcb0', 0.05] }),
@@ -209,20 +211,20 @@ export const LOOKS = {
   n1porch: L({ src: { ...ROOM, ...loft(1), ...box(0.9), boxOnRoom: 0.2 }, tint: { boxL: '#ffc070', boxC: '#ffc070', boxR: '#ffb060' }, rig: bandRig(1), prac: { lamp: 1, tv: 1, amp: 1, sun: 1, porch: 1, box: 1 }, fog: 0.24 }, A2B),
   n1bus: L({ src: { ...ROOM, ...loft(1), ...box(0.75), boxCool: 0.35, boxOnRoom: 0.16 }, tint: { boxL: '#ff9f4a', boxC: '#ff9f4a', boxR: '#d88a4a' }, rig: bandRig(1), prac: { lamp: 1, tv: 1, amp: 1, sun: 1, streetlamp: 1, box: 1 }, fog: 0.24 }, A2B),
   n2: L({ src: { ...ROOM, ...loft(1.05), ...box(1.05), boxOnRoom: 0.24 }, tint: { boxL: '#ffcf8c', boxC: '#ffcf8c', boxR: '#ffbf78' }, rig: bandRig(1.1, '#ffc060', '#ff9a30'), prac: { lamp: 1, tv: 0.8, amp: 1, sun: 1, xmas: 1, christmas: 1, candle: 1, box: 1 }, fog: 0.24 }, A2B),
-  n3bar: L({ src: { ...ROOM, roomFace: 0.2, ...loft(0.95), ...box(0.7), boxOnRoom: 0.12 }, tint: { boxL: '#ff8a5a', boxC: '#ff6a4a', boxR: '#ff5a44', boxFace: '#ffc8a8', loftBack: '#e0342a' }, rig: bandRig(0.95, '#ff9a70', '#d02c22'), prac: { lamp: 1, tv: 1, amp: 1, sun: 0.7, neon: 0.9, box: 1 }, fog: 0.28 }, A2B),
-  n3shut: L({ src: { ...ROOM, roomFace: 0.24, tvRoom: 0.2, ...loft(1) }, tint: { loftBack: '#e0342a' }, rig: bandRig(1.1, '#ff9a70', '#d02c22'), prac: { lamp: 1, tv: 0.3, amp: 1, sun: 0.7 }, fog: 0.28 }, A2B),
+  n3bar: L({ src: { ...ROOM, roomFace: 0.2, ...loft(0.95), ...box(0.7), boxOnRoom: 0.12 }, tint: { boxL: '#ff8a5a', boxC: '#ff6a4a', boxR: '#ff5a44', boxFace: '#ffc8a8', loftL: '#e0342a', loftR: '#e0342a', loftBack: '#e0342a' }, rig: bandRig(0.95, '#ff9a70', '#d02c22'), prac: { lamp: 1, tv: 1, amp: 1, sun: 0.7, neon: 0.9, box: 1 }, fog: 0.28 }, A2B),
+  n3shut: L({ src: { ...ROOM, roomFace: 0.24, tvRoom: 0.2, ...loft(1) }, tint: { loftL: '#e0342a', loftR: '#e0342a', loftBack: '#e0342a' }, rig: bandRig(1.1, '#ff9a70', '#d02c22'), prac: { lamp: 1, tv: 0.3, amp: 1, sun: 0.7 }, fog: 0.28 }, A2B),
   n3court: L({ src: { ...ROOM, roomFace: 0.22, tvRoom: 0.3, ...loft(0.85), ...box(1.0), boxFace: 0.34, boxOnRoom: 0.16 }, tint: { boxL: '#e2f0d4', boxC: '#e2f0d4', boxR: '#e2f0d4', boxFace: '#e8f0dc', boxOnRoom: '#dfecd0' }, rig: bandRig(0.85, '#ffc8a0', '#a84030'), prac: { lamp: 1, tv: 0.4, amp: 1, sun: 0.7, box: 1 }, fog: 0.22 }, A2B),
-  n4: L({ src: { ...ROOM, tvRoom: 0.35, window: 1.0, ...loft(1.1), boxTVs: 0.75, ...box(0.4), boxCool: 0.12, boxOnRoom: 0.24 }, tint: { loftTop: '#ff9a4a', loftBack: '#ff4a10', loftSun: '#ff8a2a', loftDrum: '#ffb880', loftBass: '#ffb880', loftGtr: '#ffc89a', boxL: '#ff8a44', boxC: '#ff8a44', boxR: '#ff7a34', boxOnRoom: '#ff7a30' }, rig: bandRig(1.2, '#ff7a30', '#ff3a08'), prac: { lamp: 1, tv: 0.4, tvs: 1, amp: 1, sun: 1, window: 1, box: 1, sky: 1 }, fog: 0.34 }, A2B),
-  n5: L({ src: { ...ROOM, ...loft(0.95), ...box(0.72), boxCool: 0.22, boxOnRoom: 0.18 }, tint: { boxL: '#ffd8a0', boxC: '#ffe0b0', boxR: '#e8c890', loftBack: '#8a4ae0', loftTop: '#ffd0a0' }, rig: bandRig(0.95, '#ffc890', '#7a3cd8'), prac: { lamp: 1, tv: 0.6, amp: 1, sun: 0.9, bulb: 1, bare: 1, box: 1 }, fog: 0.26 }, A2B),
-  n6: L({ src: { ...ROOM, roomFace: 0.18, ...loft(1.0), ...box(1.1), boxOnRoom: 0.26 }, tint: { loftTop: '#fff0d4', loftBack: '#ffe2b0', loftGtr: '#fff4e0', boxL: '#fff2d4', boxC: '#fff2d4', boxR: '#fff0cc', boxFace: '#fff0d8', boxOnRoom: '#fff0cc' }, rig: bandRig(1.0, '#fff0d8', '#ffdca0'), prac: { lamp: 1, tv: 0.6, amp: 1, sun: 1, box: 1, blind: 1 }, fog: 0.38 }, A2B),
+  n4: L({ src: { ...ROOM, tvRoom: 0.35, window: 1.0, ...loft(1.1), boxTVs: 0.75, ...box(0.4), boxCool: 0.12, boxOnRoom: 0.24 }, tint: { loftTop: '#ff9a4a', loftL: '#ff4a10', loftR: '#ff4a10', loftBack: '#ff4a10', loftSun: '#ff8a2a', loftDrum: '#ffb880', loftBass: '#ffb880', loftGtr: '#ffc89a', boxL: '#ff8a44', boxC: '#ff8a44', boxR: '#ff7a34', boxOnRoom: '#ff7a30' }, rig: bandRig(1.2, '#ff7a30', '#ff3a08'), prac: { lamp: 1, tv: 0.4, tvs: 1, amp: 1, sun: 1, window: 1, box: 1, sky: 1 }, fog: 0.34 }, A2B),
+  n5: L({ src: { ...ROOM, ...loft(0.95), ...box(0.72), boxCool: 0.22, boxOnRoom: 0.18 }, tint: { boxL: '#ffd8a0', boxC: '#ffe0b0', boxR: '#e8c890', loftL: '#8a4ae0', loftR: '#8a4ae0', loftBack: '#8a4ae0', loftTop: '#ffd0a0' }, rig: bandRig(0.95, '#ffc890', '#7a3cd8'), prac: { lamp: 1, tv: 0.6, amp: 1, sun: 0.9, bulb: 1, bare: 1, box: 1 }, fog: 0.26 }, A2B),
+  n6: L({ src: { ...ROOM, roomFace: 0.18, ...loft(1.0), ...box(1.1), boxOnRoom: 0.26 }, tint: { loftTop: '#fff0d4', loftL: '#ffe2b0', loftR: '#ffe2b0', loftBack: '#ffe2b0', loftGtr: '#fff4e0', boxL: '#fff2d4', boxC: '#fff2d4', boxR: '#fff0cc', boxFace: '#fff0d8', boxOnRoom: '#fff0cc' }, rig: bandRig(1.0, '#fff0d8', '#ffdca0'), prac: { lamp: 1, tv: 0.6, amp: 1, sun: 1, box: 1, blind: 1 }, fog: 0.38 }, A2B),
   n6gold: L({ src: { ...ROOM, roomFace: 0.18, ...loft(1.0), ...box(1.0), boxOnRoom: 0.26 }, tint: { loftTop: '#ffe6b8', loftBack: '#ffc060', boxL: '#ffc664', boxC: '#ffc664', boxR: '#ffba58', boxFace: '#ffdca0', boxOnRoom: '#ffc870' }, rig: bandRig(1.0, '#ffe0a8', '#ffb040'), prac: { lamp: 1, tv: 0.6, amp: 1, sun: 1, box: 1, blind: 1 }, fog: 0.36 }, A2B),
-  n7: L({ src: { ...ROOM, roomWall: 0.3, ...loft(0.95), ...box(0.7), boxCool: 0.55, boxOnRoom: 0.12 }, tint: { loftTop: '#7fd8d0', loftBack: '#1c7fa8', loftSun: '#8ad0b0', loftGtr: '#c8f0ea', loftBass: '#b0e4e0', loftDrum: '#b0e4e0', boxL: '#9cc0ff', boxC: '#b4ceff', boxR: '#9cc0ff', boxFace: '#cfe0ff', boxOnRoom: '#9cc0ff' }, rig: bandRig(1.0, '#3cc0b8', '#1470b0'), prac: { lamp: 1, tv: 0.35, amp: 1, sun: 0.7, pier: 1, streetlamp: 1, box: 1 }, fog: 0.34 }, A2B),
+  n7: L({ src: { ...ROOM, roomWall: 0.3, ...loft(0.95), ...box(0.7), boxCool: 0.55, boxOnRoom: 0.12 }, tint: { loftTop: '#7fd8d0', loftL: '#1c7fa8', loftR: '#1c7fa8', loftBack: '#1c7fa8', loftSun: '#e8d890', loftGtr: '#c8f0ea', loftBass: '#b0e4e0', loftDrum: '#b0e4e0', boxL: '#9cc0ff', boxC: '#b4ceff', boxR: '#9cc0ff', boxFace: '#cfe0ff', boxOnRoom: '#9cc0ff' }, rig: bandRig(1.0, '#3cc0b8', '#1470b0'), prac: { lamp: 1, tv: 0.35, amp: 1, sun: 0.7, pier: 1, streetlamp: 1, box: 1 }, fog: 0.34 }, A2B),
   n8alone: L({ src: { lamp: 0.7, lampPool: 0.5, tvRoom: 0.2, roomWall: 0.34, loftGtr: 0.62, loftSun: 0.12, boxSpot: 0.95 }, tint: { loftGtr: '#ffe8c8' }, prac: { lamp: 1, tv: 0.3, amp: 0.6, sun: 0.2 }, fog: 0.2 }, A2B),
   n8empty: L({ src: { lamp: 0.72, lampPool: 0.52, tvRoom: 0.2, roomFace: 0.14, loftGtr: 0.5, loftSun: 0.12, ...box(1.05), boxFace: 0.12 }, tint: { boxL: '#eef2ff', boxC: '#eef2ff', boxR: '#eef2ff' }, prac: { lamp: 1, tv: 0.3, amp: 0.6, sun: 0.2, box: 1 }, fog: 0.2 }, A2B),
   n8off: L({ src: { lamp: 0.78, lampPool: 0.56, roomFace: 0.14, loftGtr: 0.4, loftSun: 0.14, ...box(1.0), boxFace: 0.12 }, tint: { boxL: '#eef2ff', boxC: '#eef2ff', boxR: '#eef2ff' }, prac: { lamp: 1, tv: 0, amp: 0.6, sun: 0.2, box: 1 }, fog: 0.2 }, A2B),
   empty: L({ src: { lamp: 0.78, lampPool: 0.56, roomFace: 0.16, ...GLOW, ...box(0.8), boxFace: 0.16, boxOnRoom: 0.14 }, tint: { boxL: '#ffdcae', boxC: '#ffdcae', boxR: '#ffdcae' }, prac: { lamp: 1, amp: 0.7, sun: 0.3, box: 1 } }, A2B),
-  fin: L({ src: { lamp: 0.75, lampPool: 0.55, roomFace: 0.2, ...loft(1.15), ...box(1.15), boxFace: 0.34, boxOnRoom: 0.24 }, tint: { boxL: '#ffc874', boxC: '#ffce80', boxR: '#ffbe68', boxFace: '#ffdcae', boxOnRoom: '#ffc874' }, rig: bandRig(1.2, '#ffc870', '#ff9a34'), prac: { lamp: 1, amp: 1, sun: 1, box: 1 }, fog: 0.26 }, A2B),
-  finPlay: L({ src: { lamp: 0.62, lampPool: 0.45, ...loft(1.2), ...box(1.1), boxFace: 0.5 }, tint: { boxL: '#ffc06a', boxC: '#ffd08a', boxR: '#ffb660', boxFace: '#ffdeb4' }, rig: bandRig(1.3, '#ffc870', '#ff9a34'), prac: { lamp: 1, amp: 1, sun: 1, box: 1 }, fog: 0.28 }, A2B),
+  fin: L({ src: { lamp: 0.75, lampPool: 0.55, roomFace: 0.2, ...loft(1.15), ...box(1.9), boxFace: 0.6, boxOnRoom: 0.24 }, tint: { boxL: '#ffc874', boxC: '#ffce80', boxR: '#ffbe68', boxFace: '#ffdcae', boxOnRoom: '#ffc874' }, rig: bandRig(1.2, '#ffc870', '#ff9a34'), prac: { lamp: 1, amp: 1, sun: 1, box: 1 }, fog: 0.26 }, A2B),
+  finPlay: L({ src: { lamp: 0.62, lampPool: 0.45, ...loft(1.2), ...box(1.8), boxFace: 0.75 }, tint: { boxL: '#ffc06a', boxC: '#ffd08a', boxR: '#ffb660', boxFace: '#ffdeb4' }, rig: bandRig(1.3, '#ffc870', '#ff9a34'), prac: { lamp: 1, amp: 1, sun: 1, box: 1 }, fog: 0.28 }, A2B),
   call: L({ amb: ['#ffdcb0', 0.12], src: { lamp: 0.6, lampPool: 0.6, roomFace: 0.55, ...loft(1.15), ...box(1.1), boxFace: 0.6, frontC: 0.2 }, rig: { ...bandRig(1.2, '#ffd8a0', '#ffb060'), foh: [0.3, '#ffe6c4'] }, prac: { '*': 0.8, tv: 0, lamp: 1, amp: 1, sun: 1, box: 1 }, house: 0.12, fog: 0.2 }, A2B),
 };
 // ---- THE CUES: [seconds into the item, look, fade]. Act One's times from the spoken index and the script's timed silences;
@@ -353,6 +355,8 @@ export function practical(o, name) {
   for (const k in o.pm) if (name.toLowerCase().includes(k)) { m = o.pm[k]; break; }
   return cl(v * m);
 }
+// Act Two's practicals follow its module's own beats; this is the act's fade over them (the finale to black, the interval's end)
+export function master(D, P) { const { seg, t } = at(D, P); if (seg.k === 'item' && seg.item.id === 'ww-09') return 1 - ramp(t, 169, 181.6); if (seg.k === 'open2') return 1 - ramp(t, 0.2, 4.5); if (seg.k === 'after') return 1; return 1; }
 // the sources now as the air pass takes them: { p, d (dir + cos cone) | null, r, c, fall, box | null, w }
 export function sourcesOf(o) {
   const out = [], push = (S, c) => { const w = Math.max(...c); if (w < 0.004) return; let d = null;

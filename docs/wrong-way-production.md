@@ -55,7 +55,8 @@ return). It waits while a recording is still on its way.
 - **Sources** (`SRC`): soft lights placed where the light comes from, drawn by The Understudy's air pass. They cast no shadow, so
   each of Act Two's is kept to a box (`in: 'room' | 'box' | 'loft'`): the three areas go dark one at a time without spilling.
 - **The rig**: the Van Wezel's own units by channel group (`foh`, `e1` … `e4`).
-- **Practicals**: each look's `prac` names, matched whole or in part against the set modules' practicals.
+- **Practicals**: Act One's from each look's `prac` names, matched whole or in part; Act Two's from its module's own `levels(id, t)`
+  (the script's beats) times the act's fade (`master`).
 - **Cues**: `[seconds into the item, look, fade]`; live terms (the TV, headlights, the bus, police cars) in `finish()`, all eased:
   the show's own check counts flashes and allows no more than three a second (it finds none near that).
 - The finished frame goes through THE HEADROOM, so nothing goes flat white.

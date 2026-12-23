@@ -925,7 +925,7 @@ const PRODUCTIONS = {
 // not a page's production but one put ON the Understudy's page (over: 'understudy') by its button: THE FIFTH SHOW: WRONG WAY. Nothing
 // here is fetched until then. mods: the set modules and the company (null: show.js's plain stand-ins until they are merged).
 PRODUCTIONS['wrong-way'] = { key: 'wrong-way', title: 'WRONG WAY', name: 'Wrong Way', house: 'vanWezel', over: 'understudy',
-  playlist: 'assets/wrong-way-show.json', engine: 'assets/wrong-way/show.js', mods: { act1: null, act2: null, company: null } };
+  playlist: 'assets/wrong-way-show.json', engine: 'assets/wrong-way/show.js', mods: { act1: null, act2: 'assets/wrong-way/scenery-act2.js', company: null } };
 // its state (declared here: the hooks beside the Understudy's ask it from the first frame)
 const WW = { on: false, want: null, phase: null, now: false, atOnce: false, auto: /[?&]production=wrong-way\b/.test(location.search), key: 'midtown-vw-wrongway', curtain: 0, api: {}, show: null, group: null, M: null, D: null, S: null, look: null, lookP: NaN, lit: false,
   dirty: true, info: '', lightMs: 0, struckAt: 150, box: [[-16, -0.5, -1.4], [16, 14, 17]], gain: { src: 2.5, amb: 0.55, body: 5, haze: 0.05, hazeAcc: 0.12, rig: 1 } };   // struckAt: s into the interval by which Act One's set is off
@@ -2625,6 +2625,8 @@ function lxAlbedoOf(m, o) {
     if (m.map && m.map.name === 'fill_deck') a.color.multiplyScalar(LX_DECK_ALBEDO);
     // a body (LX_BODY): its alpha written as it is (NoBlending: three forces 1 on an opaque NormalBlending material)
     if (m.userData && m.userData.lxBody) { a.blending = THREE.NoBlending; a.opacity = LX_BODY.flag; }
+    // a decal or a painted sheet with holes (WRONG WAY's sun, stains, posters): blended over what is behind it, not a black rectangle
+    if (m.userData && m.userData.lxDecal) { a.transparent = true; a.depthWrite = false; a.polygonOffset = m.polygonOffset; a.polygonOffsetFactor = m.polygonOffsetFactor; a.polygonOffsetUnits = m.polygonOffsetUnits; }
     W.set(m, a);
   }
   return a;
@@ -34873,6 +34875,7 @@ async function checkAll(opts = {}) {
     }
     try { const r = await fn(M); [verdict, summary] = checkVerdict(r); if (r && r.notLoaded) verdict = 'not loaded on this side'; }
     catch (e) { verdict = 'ERROR'; summary = String(e && e.message || e); }
+    if (WW.on && verdict === 'FAIL' && /^(lx|houses|vanWezel\.(scenery|day))$/.test(name)) { verdict = 'Wrong Way is on the stage'; summary = 'The Understudy is struck for it: put it back to check it. ' + summary; }   // (THE FIFTH SHOW)
     if (name === 'lx' && SHW.on) summary = '(the show is on, paused: lx.check wants it stopped) ' + summary;
     rows.push({ check: name, result: verdict, ms: Math.round(performance.now() - t0), summary: summary.slice(0, opts.long ? 4000 : 240) });
   }
@@ -46276,17 +46279,19 @@ async function wwBuild() {
   const t0 = performance.now(), note = {};
   try {
     const get = u => import(new URL(u, location.href).href), J = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u}: HTTP ${r.status}`)));
-    const P = PRODUCTIONS['wrong-way'], M = WW.M = await get(P.engine), D = M.compile(await J(P.playlist)), ctx = { THREE, textureLoader: new THREE.TextureLoader(), assetBase: 'assets/wrong-way/', stage: { deck: VWS.deck, x: UAIR_OFF.x, z: UAIR_OFF.z }, quality: UAIR.q, renderer, D };
+    const P = PRODUCTIONS['wrong-way'], M = WW.M = await get(P.engine), D = M.compile(await J(P.playlist)), ctx = { THREE, textureLoader: new THREE.TextureLoader(), assetBase: 'assets/wrong-way/', stage: { deck: VWS.deck, x: UAIR_OFF.x, z: UAIR_OFF.z }, quality: { level: UAIR.q, shadows: false }, renderer, show: D.raw, D };
     WW.D = D;
     const g = WW.group = new THREE.Group(); g.name = 'wrong way: scenery'; g.position.copy(UAIR_OFF); g.visible = false;
-    const mod = async (k, stub) => { const u = P.mods[k]; if (!u) { note[k] = 'stand-in'; return stub(); } const m = await get(u); note[k] = u.split('/').pop(); return m.build(ctx); };
+    const mod = async (k, stub) => { const u = P.mods[k]; if (!u) { note[k] = 'stand-in'; return stub(); } const m = await get(u); note[k] = u.split('/').pop(); return m.build(Object.assign({}, ctx, k === 'act2' ? { assetBase: 'assets/' } : null)); };
     WW.api.act1 = await mod('act1', () => M.stubSet(ctx, 1, D)); WW.api.act2 = await mod('act2', () => M.stubSet(ctx, 2, D));
     ctx.marks = { act1: WW.api.act1.marks, act2: WW.api.act2.marks }; ctx.sets = { act1: WW.api.act1, act2: WW.api.act2 };
     WW.api.company = await mod('company', () => M.stubCompany());
     for (const k of ['act1', 'act2', 'company']) { const m = WW.api[k]; if (m && m.group && !m.group.parent) g.add(m.group); if (m && m.ready) await m.ready; }
+    g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.transparent && m.map && m.blending !== THREE.AdditiveBlending) m.userData.lxDecal = true; });
     g.traverse(o => { if (o.isLight) { o.visible = false; console.warn('wrong way: a light in the set was put out:', o.name); } });
     { const bk = new THREE.Mesh(new THREE.PlaneGeometry(25, 10.5, 60, 1), new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 1, side: THREE.DoubleSide })), q = bk.geometry.attributes.position;   // the house's upstage black: the dock door and the back wall masked
-      for (let i = 0; i < q.count; i++) q.setZ(i, 0.09 * Math.sin(q.getX(i) * 5.2)); bk.geometry.computeVertexNormals(); bk.position.set(0, 5.25, 12.7); bk.name = 'wrong way: upstage black'; bk.userData.noCollide = true; g.add(bk); }
+      for (let i = 0; i < q.count; i++) q.setZ(i, 0.09 * Math.sin(q.getX(i) * 5.2)); bk.geometry.computeVertexNormals(); bk.position.set(0, 5.25, 12.7); bk.name = 'wrong way: upstage black'; bk.userData.noCollide = true; g.add(bk);
+      const pd = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.2), new THREE.MeshBasicMaterial({ color: 0x030304 })); pd.rotation.y = Math.PI; pd.position.set(1.95, -1.25, -0.2); pd.name = 'wrong way: a black over the pit door\'s lit window'; pd.userData.noCollide = true; g.add(pd); }
     scene.add(g); WW.scene = null; WW.note = note; WW.dirty = true;
     WW.show = new M.Show(D, { stage: document.getElementById('stage') || document.body, level: routed => routed ? bldLevel('vw') : undPlace(), volume: () => THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1), ctx: wwSoundCtx, changed: () => { WW.dirty = true; requestRender(); }, view: () => { if (!walking && VIEWS[WW_SEAT]) go(WW_SEAT); }, hud: () => wwBtnText() });
     // THE WARM-UP: every program of the show compiled off the frame, hidden, before it is seen (TRAPS: the load clock round)
@@ -46375,7 +46380,8 @@ function wwLightTick(dt) {
       }
       if (Math.abs(lv - was) > 0.003 || (lv === 0 && was > 0)) { e.l = lv; lxSet(e.r.unit, { level: lv }, 0); }
     }
-    for (const k of ['act1', 'act2']) { const pr = WW.api[k] && WW.api[k].practicals; if (pr) for (const [name, x] of Object.entries(pr)) { const v = M.practical(L, name); if (x.ww === undefined || Math.abs(x.ww - v) > 0.004) { x.ww = v; x.setLevel(v); } } }
+    { const a = WW.api.act2, m = M.master(WW.D, P); if (a.levels) { a.autoPracticals = false; const st = WW.S || M.sceneAt(WW.D, P); if (st.act !== 1) { const v = a.levels(st.id, st.t); for (const k in a.practicals) { const x = a.practicals[k], q = (v[k] || 0) * m; if (x.ww === undefined || Math.abs(x.ww - q) > 0.004) { x.ww = q; x.setLevel(q); } } } } }   // (Act Two's lamps on the script's own beats, as its builder timed them; × the scene's fade)
+    for (const k of ['act1', 'act2']) { const pr = WW.api[k] && !WW.api[k].levels && WW.api[k].practicals; if (pr) for (const [name, x] of Object.entries(pr)) { const v = M.practical(L, name); if (x.ww === undefined || Math.abs(x.ww - v) > 0.004) { x.ww = v; x.setLevel(v); } } }
     requestRender();
   }
   WW.lightMs = WW.lightMs * 0.98 + (performance.now() - t0) * 0.02;
