@@ -2500,6 +2500,12 @@ class Crowd {
     }
     M.t[i] += dt * M.rate[i];
   }
+  // the near people's shaders made before anybody comes near, and kept: three throws a program away with its last user, so each time somebody came close after
+  // nobody had been, the picture stood still for 150 to 400 ms. patch: what the owner does to a near person's materials
+  async warmNear(renderer, camera, scene, patch) {
+    const kinds = new Map(); for (let i = 0; i < this.n && kinds.size < 4; i++) { const k = this.looks[i].body + (clothGeometry(this.L, this.L.sexes[this.looks[i].body], this.looks[i]) ? 1 : 0); if (!kinds.has(k)) kinds.set(k, i); }
+    const held = Crowd.held ??= new Set(); for (const i of kinds.values()) { const p = new Person(this.L, this.looks[i].seed, { look: this.looks[i], lod: 0 }), M = new Set(); p.group.traverse(o => { if (o.isMesh && o.visible) for (const m of [].concat(o.material)) { if (patch) patch(m); M.add(m); } }); await renderer.compileAsync(p.group, camera, scene); for (const m of M) { const q = renderer.properties.get(m).currentProgram; if (q && !held.has(q)) { held.add(q); q.usedTimes++; } } p.dispose(); }
+  }
   _poolUpdate(dt) {
     const M = this.m, made = { n: 0 };
     for (const [i, e] of this.pool) e.want = false;

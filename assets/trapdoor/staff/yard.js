@@ -3,9 +3,10 @@
 // for the breaks, somebody called off when nobody has booked. They change over while the post stands still, and nobody crosses the circuit while karts are on it.
 // No three.js. Level 5 is the courtyard; seconds after midnight.
 import { len } from './nav.js';
-const M = 60, PI = Math.PI, L0 = -0.66, GATE = [25.4, 47.4], STILL = new Set(['stand', 'fold', 'reach', 'talk', 'crouch']), 
-  // the corner posts: in at the pit wall by the start line and through the infield, the way the track's own marshals go (karts/day.js)
-  INFIELD = [[22.8, 48.6], [22.8, 51.2], [22.2, 51.85], [22.0, 52.3], [25.4, 52.3], [25.6, 54.2], [25.0, 58.0], [25.4, 59.75], [25.4, 61.0], [25.4, 66.5]], OVER = { 'marshal-east': [...INFIELD, [38.6, 66.5], [42.6, 67.0], [44.1, 69.2], [44.1, 72.4]], 'marshal-west': [...INFIELD, [4.2, 66.5], [1.6, 68.4], [1.6, 72.4]] };
+import { POST_WAYS } from '../karts/plan.js';
+const M = 60, PI = Math.PI, L0 = -0.66, GATE = [25.4, 47.4], STILL = new Set(['stand', 'fold', 'reach', 'talk', 'crouch']),
+  // the corner posts: the way the track's own marshals go, clear of all three layouts (karts/plan.js)
+  OVER = POST_WAYS;
 export const YARD = { x0: -17, z0: 46, nx: 284, nz: 170 };
 // from the staff entrance along the back lane to the gate, and in
 const lane = off => [[48.9, 38.7, 0], [48.9, 40.45, 0], [48.9, 41.75, L0], [48.95, 42.3, L0], [47.9, 44.55 + off, L0], [27.4, 44.85 + off, L0], [25.4, 45.9, L0], [...GATE, L0]];
