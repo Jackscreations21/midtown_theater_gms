@@ -1,0 +1,9 @@
+// THE BOOKING RULE of this room, read back: is this list of visits as venue.json's `attractions.vr.book` says it must be? And a made-up day for the tests and the preview's check. Pure.
+const M = 60;
+export const ruleOk = (B, v) => v.size >= B.minParty && v.size <= B.maxParty && Number.isInteger(v.unit) && v.unit >= 0 && v.unit < B.units && v.end - v.start === B.slotMinutes * M && v.start % (B.everyMinutes * M) === 0 && v.from >= v.start - B.arriveBefore * M && v.to <= v.end + B.leaveAfter * M;
+export function broken(B, L) { const bad = [], by = new Map(); for (const v of L) { if (!ruleOk(B, v)) bad.push(v.id + ' breaks the rule'); const k = by.get(v.unit) || []; if (k.some(w => w.start < v.end && w.end > v.start)) bad.push(v.id + ' has a bay somebody else has'); k.push(v); by.set(v.unit, k); } return bad; }
+export function sampleDay(B, key, q, busy, { hash, rng }) {
+  const r = rng(hash(key + '|elsewhere')), out = [], names = 'Abbott Bianchi Chen Danso Eriksen Farouk Garland Haddad Ibarra Kapoor Lindqvist Moreau Novak Okafor Petrov Ramos Sato Tran Varga Walsh'.split(' '); let n = 0;
+  for (let m = 60 * Math.ceil(q.open / 60); m + B.slotMinutes <= q.close; m += B.everyMinutes) for (let u = 0; u < B.units; u++) { if (r() > busy) continue; const id = `${key}|v${n++}`, size = B.minParty + Math.floor(r() * (B.maxParty - B.minParty + 1)), fam = r() < 0.35, kids = Array.from({ length: size }, (_, i) => fam && i > 0), st = m * M; out.push({ id: id + '|vr', party: id, seed: hash(id + 'vr'), name: 'The ' + names[Math.floor(r() * names.length)] + 's', size, kids, tall: kids.map(c => c ? 1.2 + 0.3 * r() : 1.58 + 0.26 * r()), from: st - B.arriveBefore * M, start: st, end: st + B.slotMinutes * M, to: st + (B.slotMinutes + B.leaveAfter) * M, unit: u, slot: `vr|${u}|${st}` }); }
+  return out.sort((a, b) => a.from - b.from);
+}
