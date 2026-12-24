@@ -1,14 +1,14 @@
 {
  "version": 1,
- "note": "THE TRAPDOOR'S STAFF: who works there. The one list the building's staff, the staff board and the money read. weekday and weekend are places filled at once while the doors are open (weekend: also holiday weeks and extended days); each place is worked by two people a day, an early shift and a late one (once: one person, one shift). night: the clean after closing. A place whose attraction has not opened (for) is not filled. If an attraction's module asks for more posts than its team has places, places are added by themselves. rate: dollars an hour. hours: on a role, how long its one shift is (the others are there from 45 minutes before opening to 35 after closing, two people one after the other, half an hour together).",
+ "note": "THE TRAPDOOR'S STAFF: who works there. The one list the building's staff, the staff board and the money read. weekday and weekend are places filled at once while the doors are open (weekend: also holiday weeks and extended days); each place is worked by two people a day, an early shift and a late one (once: one person, one shift). night: the clean after closing. A place whose attraction has not opened (for) is not filled. If an attraction's module asks for more posts than its team has places, places are added by themselves. rate: dollars an hour. hours: on a role, how long its one shift is (the others are there from 30 minutes before opening to 35 after closing, two people one after the other, half an hour together).",
  "shifts": {
-  "beforeOpen": 45,
+  "beforeOpen": 30,
   "afterClose": 35,
   "overlap": 30,
   "breakShort": 20,
   "breakLong": 30,
   "longFrom": 6.5,
-  "note": "minutes. The early shift comes 45 minutes before the doors open; the late shift half an hour before the middle of the day; a break is 20 minutes, 30 in a shift longer than six and a half hours. swap (on a role): minutes from the middle of the day at which that team changes over, so the building never changes over all at once"
+  "note": "minutes. The early shift comes 30 minutes before the doors open; the late shift half an hour before the middle of the day; a break is 20 minutes, 30 in a shift longer than six and a half hours. swap (on a role): minutes from the middle of the day at which that team changes over, so the building never changes over all at once"
  },
  "teams": {
   "manager": {
@@ -246,5 +246,141 @@
   }
  ],
  "first": "Ada Alma Amir Andre Anya Aria Arlo Asha Bea Bruno Cal Carmen Cass Chidi Clem Cora Dante Delia Dina Efe Eli Elsa Emeka Esme Ezra Fay Femi Flora Gus Hana Hector Ida Imani Iris Ivan Jada Jonah Jules Juno Kai Kofi Lars Leila Leo Lina Lou Luca Lucia Mae Mara Mateo Mei Mina Moses Nadia Nell Nico Nina Noor Olga Ora Otis Pablo Petra Priya Rafi Ravi Remy Rhea Rosa Ruth Sami Santi Selma Sol Suki Tariq Tess Theo Tilda Tomas Uma Vera Viktor Wen Wilf Xenia Yusra Zadie Zev",
- "last": "Abara Acosta Adler Amari Baines Barrow Bello Benitez Birch Bloom Bose Brady Calder Castro Chau Cobb Conte Cruz Dalal Dunne Ekow Engel Fenn Flores Frost Gallo Gill Greer Hale Hart Haruki Hayes Hollis Ito Jarrett Joshi Kane Keller Kim Lang Lind Lowe Malik Marlow Mensah Moss Nadar Nash Obi Oduya Olsen Ortega Pace Pike Platt Quill Rao Reeve Rivas Rook Sable Salas Shaw Silva Singh Soto Stone Strand Sutter Tate Thorne Toledo Vance Vidal Voss Wade Webb Wells Wilder Wren Yates York Zane Ziegler Alder Ames Banks Beck Bianco Blythe Bright Burke Cano Carver Choi Clay Cooke Crane Dale Darrow Dean Drake Duarte Egan Ellis Esparza Falk Farrow Fry Garza Glass Grant Hahn Heath Hume Irwin Jansen Judd Keane Knox Lark Leal Locke Lund"
+ "last": "Abara Acosta Adler Amari Baines Barrow Bello Benitez Birch Bloom Bose Brady Calder Castro Chau Cobb Conte Cruz Dalal Dunne Ekow Engel Fenn Flores Frost Gallo Gill Greer Hale Hart Haruki Hayes Hollis Ito Jarrett Joshi Kane Keller Kim Lang Lind Lowe Malik Marlow Mensah Moss Nadar Nash Obi Oduya Olsen Ortega Pace Pike Platt Quill Rao Reeve Rivas Rook Sable Salas Shaw Silva Singh Soto Stone Strand Sutter Tate Thorne Toledo Vance Vidal Voss Wade Webb Wells Wilder Wren Yates York Zane Ziegler Alder Ames Banks Beck Bianco Blythe Bright Burke Cano Carver Choi Clay Cooke Crane Dale Darrow Dean Drake Duarte Egan Ellis Esparza Falk Farrow Fry Garza Glass Grant Hahn Heath Hume Irwin Jansen Judd Keane Knox Lark Leal Locke Lund",
+ "quiet": {
+  "note": "When it is quiet some go home. A place is as full as its lanes, rooms, tees, players or people over the next `ahead` minutes against `full` (by units: that many at once; people: that many at once; starts: that many arriving an hour; crowd: that many in the building). Under `below` of that the team comes down to `quiet` places; with nothing on the sheet for `nothingFor` minutes, to `nothing`. order: who stays longest, first to last; a place not named goes first. each: so many a party on the sheet. Somebody not wanted for `least` minutes or more who is wanted again later is stood down, on call in the staff room; not wanted again before the end of the shift, sent home: after at least `stay` minutes at work, one of a team every `apart` minutes. Roles not listed here (managers, security, maintenance, technicians, the night) always stay.",
+  "ahead": 75,
+  "below": 0.33,
+  "nothingFor": 90,
+  "least": 45,
+  "stay": 90,
+  "apart": 15,
+  "places": {
+   "escape": {
+    "by": "units",
+    "full": 10
+   },
+   "bowling": {
+    "by": "units",
+    "full": 12
+   },
+   "arcade": {
+    "by": "people",
+    "full": 40
+   },
+   "lasertag": {
+    "by": "starts",
+    "full": 32
+   },
+   "minigolf": {
+    "by": "units",
+    "full": 6
+   },
+   "cafe": {
+    "by": "people",
+    "full": 40
+   },
+   "desk": {
+    "by": "starts",
+    "full": 110
+   },
+   "party": {
+    "by": "units",
+    "full": 2
+   },
+   "building": {
+    "by": "crowd",
+    "full": 190
+   }
+  },
+  "roles": {
+   "lane-staff": {
+    "place": "bowling",
+    "quiet": 2,
+    "nothing": 1,
+    "order": [
+     "shoes-1",
+     "lane-host-1",
+     "snack-bar",
+     "lane-host-2"
+    ]
+   },
+   "arcade-staff": {
+    "place": "arcade",
+    "quiet": 2,
+    "nothing": 1,
+    "order": [
+     "prizes-1",
+     "floor-2",
+     "floor-1"
+    ]
+   },
+   "laser-marshal": {
+    "place": "lasertag",
+    "quiet": 3,
+    "nothing": 1,
+    "order": [
+     "desk",
+     "referee",
+     "marshal-brief",
+     "marshal-vests"
+    ]
+   },
+   "golf-host": {
+    "place": "minigolf",
+    "quiet": 1,
+    "nothing": 1,
+    "order": [
+     "golf-desk",
+     "golf-marshal"
+    ]
+   },
+   "game-master": {
+    "place": "escape",
+    "quiet": 3,
+    "nothing": 1,
+    "order": [
+     "escape-desk",
+     "screens-1",
+     "extra-2",
+     "screens-2",
+     "extra-3",
+     "extra-1"
+    ]
+   },
+   "set-crew": {
+    "place": "escape",
+    "quiet": 1,
+    "nothing": 1
+   },
+   "cafe-staff": {
+    "place": "cafe",
+    "quiet": 2,
+    "nothing": 1,
+    "order": [
+     "café-server",
+     "café-cook",
+     "barista"
+    ]
+   },
+   "front-desk": {
+    "place": "desk",
+    "quiet": 2,
+    "nothing": 1,
+    "order": [
+     "till-1",
+     "till-2"
+    ]
+   },
+   "party-host": {
+    "place": "party",
+    "each": 1
+   },
+   "cleaner": {
+    "place": "building",
+    "quiet": 3,
+    "nothing": 3
+   }
+  }
+ }
 }
