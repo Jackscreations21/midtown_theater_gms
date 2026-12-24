@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "name": "The Broadway street festival",
+ "note": "The dates, the prices and the names of the street festival. Clock times are 24-hour in this file only. Sources and which figures are the assistant's own estimates: docs/venues-festival.md.",
+ "holidayWeeks": [],
+ "calendar": {
+  "clear": 21, "clearNote": "at least this many days between two festivals (Saturday to Saturday)",
+  "lead": 21, "leadNote": "days after he buys it before the first one can be held: stallholders have to be found",
+  "notice": 14, "noticeNote": "days ahead a festival can still be moved or added, and where to: never sooner than this",
+  "months": [3, 12], "monthsNote": "none in January and February: nobody takes a pitch in the snow",
+  "never": [
+   { "why": "Christmas and New Year", "from": "12-22", "to": "01-03" },
+   { "why": "the Fourth of July weekend", "from": "07-02", "to": "07-07" },
+   { "why": "the eleventh of September", "from": "09-11", "to": "09-11" },
+   { "why": "the marathon", "nth": { "n": 1, "weekday": 0, "month": 11 }, "before": 1, "after": 0 },
+   { "why": "Thanksgiving", "nth": { "n": 4, "weekday": 4, "month": 11 }, "before": 1, "after": 3 }
+  ],
+  "openings": ["2026-12-21", "2027-01-01", "2027-01-17"], "openingsNote": "the theatres' opening nights (midtown.html OPENINGS): the street stays open for the cars"
+ },
+ "festivals": [
+  { "id": "spring", "name": "The Blossom Market", "nth": { "n": 4, "weekday": 6, "month": 4 }, "crowd": 9800, "sign": "THE BLOSSOM MARKET", "line": "plants, spring food and new makers" },
+  { "id": "summer", "name": "The Long Evening", "nth": { "n": 3, "weekday": 6, "month": 6 }, "crowd": 12400, "sign": "THE LONG EVENING", "line": "a summer street party" },
+  { "id": "autumn", "name": "The Harvest Mile", "nth": { "n": 2, "weekday": 6, "month": 10 }, "crowd": 11000, "sign": "THE HARVEST MILE", "line": "pies, pumpkins and cider" },
+  { "id": "winter", "name": "The Lantern Weekend", "nth": { "n": 2, "weekday": 6, "month": 12 }, "crowd": 12800, "sign": "THE LANTERN WEEKEND", "line": "a winter market by lamplight" },
+  { "id": "extra", "name": "The Curtain-Up Fair", "nth": { "n": 3, "weekday": 6, "month": 9 }, "crowd": 10600, "sign": "THE CURTAIN-UP FAIR", "line": "the start of the theatre season", "extra": true }
+ ],
+ "day": { "shut": "04:30", "vans": "05:00", "up": "05:15", "vansOut": "09:20", "open": "10:00", "close": "20:00", "gone": "20:25", "down": "20:15", "vansBack": "20:35", "sweep": "22:00", "clear": "23:00" },
+ "stay": 0.62,
+ "weather": [["a fine day", 0.55, 1.08], ["grey but dry", 0.27, 0.93], ["showers", 0.18, 0.66]],
+ "money": {
+  "pitch": { "hot": 420, "treat": 340, "drink": 340, "craft": 290, "goods": 290, "plants": 260, "books": 260, "faces": 240, "charity": 0 },
+  "pitchNote": "a day, by the kind of stall",
+  "buys": { "hot": [0.27, 15.5], "treat": [0.17, 8.5], "drink": [0.24, 6.5] }, "buysNote": "of everybody who comes: the share who buy, and what they spend",
+  "sharePct": 15,
+  "sponsors": [["The stage's sponsor", 7500], ["Two lesser sponsors, on the arches", 5000]],
+  "permitPct": 20, "permitForm": 25,
+  "costs": {
+   "Barriers, water blocks and road signs, delivered and collected": 2900,
+   "The stage trailer, two days at $2,000": 4000,
+   "The PA and its engineer, two days at $900": 1800,
+   "Two silent generators, cables and fuel": 2300,
+   "Ten toilets, serviced overnight": 2600,
+   "Insurance for the weekend": 2600,
+   "Lamps, bunting and the arches put up by riggers": 3400,
+   "Posters and advertising": 2400,
+   "The organiser's fee and the paperwork": 4200
+  },
+  "costsNote": "a weekend; booked half to each day",
+  "acts": 380, "actsNote": "each act, each day",
+  "wages": [["Stewards", 10, 15.5, 21.5], ["Security guards", 6, 16.0, 31.0], ["Security overnight, Saturday", 3, 11.0, 34.0, "sat"], ["First aiders", 2, 11.0, 38.0], ["Cleaners", 6, 9.0, 21.0], ["The street sweeper and its driver", 1, 3.0, 165.0, "sun"]],
+  "wagesNote": "how many, hours each a day, dollars an hour",
+  "payrollPct": 11, "cardPct": 2.9,
+  "storage": 520, "storageNote": "a month, for the arches, the bunting and the lamps",
+  "move": 2500, "moveNote": "to move a festival: new permits, new posters, deposits lost",
+  "add": 4500, "addNote": "to add the fifth: the application, new posters, deposits; its dressing came with the price",
+  "next": { "share": 0.011, "spend": 13.5, "costPct": 38, "note": "of the festival's visitors, those who go on to The Trapdoor's cafe and shop or a theatre's box office; what they spend; what that costs" }
+ }
+}
