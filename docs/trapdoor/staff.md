@@ -1,6 +1,6 @@
 # The Trapdoor's staff
 
-`assets/trapdoor/staff/`. Everybody who works in the building: 49 places on a weekday and 66 on a weekend, holiday week or extended day, and 9 more when the go-karts run (10 on a weekday he puts them on: one more at the front desk, to stand in, `kartWeekday` in `roster.json`), each filled by an early and a late person, and 4 night cleaners. 284 people are employed; a name keeps its face and uniform every day.
+`assets/trapdoor/staff/`. Everybody who works in the building: 49 places on a weekday evening and 67 on a weekend, holiday week or extended day, and 9 more when the go-karts run (on an ordinary weekday evening 8, nobody having a break to be stood in for, and one more at the front desk; 10 on a full a weekday he puts them on, one of them at the front desk, to stand in, `kartWeekday` in `roster.json`), each filled by an early and a late person, and 4 night cleaners. 284 people are employed; a name keeps its face and uniform every day.
 
 ## In plain English
 
@@ -8,6 +8,7 @@
 - **Each team has a uniform:** teal waistcoats at the front desk, plum polos in the escape rooms, red for bowling, blue for the arcade, green for laser tag, pink for golf, brown waistcoats and aprons in the café and tan ones for the technicians, navy for the axes and darts (an amber shirt for the one who changes the boards), orange T-shirts for the climbing hall, violet for virtual reality, yellow for party hosts, aqua tunics for cleaners (blue at night), dark jackets for security, orange overalls for maintenance.
 - **Every post in every attraction** has somebody at it while it is open. Each gets a break in a staff room, and somebody stands in (a little early or late if need be, so that no counter is left empty: the check fails if one is). Teams change over at different times round the middle of the day.
 - **On an ordinary weekday evening** (4:00 to 9:00 pm) two half shifts of about three hours work it, with no break in them. A very short day, 4 hours or less, has one team (`oneShift` in `roster.json`).
+- **A company in before the doors.** When one attraction is opened early for a group, its own team comes in 30 minutes before that, with the duty manager, security and one at the front desk, and they are paid for it.
 - **The 5th floor, the climbing hall and virtual reality** have people of their own: coaches on the axe lanes and one at the briefing board, a desk, a bar and a host for the oches, somebody who carries new blocks to the lanes and changes them; two instructors and a desk for the climbers; a desk and three hosts who fit and clean the headsets.
 - **Things go wrong and somebody comes:** spills, full bins, arcade machines, stopped pinsetters, a lift button, a flickering lamp. The nearest free person goes. Escape rooms are briefed and reset by the game masters and the set crew. When the ticket queue grows, another till opens.
 - **They go round people.** Somebody of the staff who would walk into a visitor steps aside, to their own right when they meet head on, and is back on their way a moment later. No counter is left empty while the building is open: whoever has a break has somebody standing in.
@@ -42,9 +43,17 @@
 
 **A post with a `pose(t, out)`** is drawn exactly where its function says, since the module draws what is in its hands (a headset, a block, the hatchet). It is handed over only while it stands still at its home place, and `check.js` fails if nobody holds it. **Levels** are numbers: 0 underground to 5, and `YD` (6) the courtyard. The climbing hall is on level 3, z over 39.4.
 
-**Not done.** A group that has an attraction opened for it before the doors: nobody is sent in early for them yet.
+**An attraction opened early** (for a company: `extras/groups.js`). The building puts it on the crowd's day, before anybody reads the day:
 
-**The figures for a quiet day** (`roster.json`, `quiet`). `below` 0.33 is "quiet". The least a team comes down to, quiet / nothing booked: escape rooms 3 / 1 (desk, screens, one to brief) and set crew 1; bowling 2 / 1 (the counter and a host; the pinsetter technician always stays); arcade 2 / 1 and its technician; laser tag 3 / 1 (desk, referee, a marshal); mini golf 1; café 2 / 1; front desk 2 / 1; a party host for each party; axes: coaches 2 / 1 and desk, darts, bar 2 / 1, its technician always; climbing 2 / 1 and its desk; virtual reality all 4 / 2; cleaners 3 for the six levels. Managers, security, maintenance, technicians and the night always stay.
+```js
+day.early = [{ place: 'bowling', open: 14 * 3600 }];      // crowd.js's day, the object day(key) returns; seconds after midnight; one entry an attraction
+```
+
+Nothing else is to be called: the plan (`gather`), the hours paid (`demandOf`, which the money reads too) and the pass all take it from there, and today is planned again when it changes. In 30 minutes before `open` come that attraction's early team and who `roster.json`, `early`, says a part-open building must have; they stay to the end of their shift. Not more than `shifts.earlyMost` (6) hours before the doors, not for the go-karts or the escape rooms: such an entry sends nobody. It must be on the day before those people are due in, so take a booking for today only when it is more than about 45 minutes before `open`. The doors, the lights, the lifts and letting the group in are the building's. Test: `tests/early.mjs`.
+
+**The arcade's broken machines** come from the arcade's own list (`arcade/faults.js`): each is an appointment of its technician's, given out before the breaks, there when the work may begin and gone when the machine runs again.
+
+**The figures for a quiet day** (`roster.json`, `quiet`). `below` 0.33 is "quiet". The least a team comes down to, quiet / nothing booked: escape rooms 3 / 1 (desk, screens, one to brief) and set crew 1; bowling 2 / 1 (the counter and a host; the pinsetter technician always stays); arcade 2 / 1 and its technician; laser tag 3 / 1 (desk, referee, a marshal); mini golf 1; café by steps of how full its tables are (1 under 15 %, 2 under 33 %, 3 under 50 %, 4 under 65 %, 5 under 80 %; never more than two on a weekday evening: `evening`); front desk 2 / 1; a party host for each party; axes: coaches 2 / 1 and desk, darts, bar 2 / 1, its technician always; climbing 2 / 1 and its desk; virtual reality all 4 / 2; cleaners 3 for the six levels; go-karts: three marshals, both mechanics, the manager and the desk whenever a heat is booked, which is all the marshals the track has (`karts/day.js`, the same three on every layout), the spare one home when it is under 60 % full, and one marshal, one mechanic and the desk with nothing booked for 45 minutes. Managers, security, maintenance, technicians and the night always stay.
 **Paid hours by the hour of a day:** `node assets/trapdoor/staff/tests/busy.mjs 2027-08-04 2027-01-19 2027-01-09`; `--scan 2027` a whole year.
 **His bookings** count from five minutes after the building knows of them, and change nothing that has already happened (`tests/his.mjs`).
 

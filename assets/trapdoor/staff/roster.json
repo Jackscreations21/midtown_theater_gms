@@ -9,7 +9,8 @@
   "breakLong": 30,
   "longFrom": 6.5,
   "note": "minutes. The early shift comes 30 minutes before the doors open; the late shift half an hour before the middle of the day; a break is 20 minutes, 30 in a shift longer than six and a half hours. swap (on a role): minutes from the middle of the day at which that team changes over, so the building never changes over all at once. oneShift: on a day open this many hours or fewer there is one team, not two, and nobody changes over",
-  "oneShift": 4
+  "oneShift": 4,
+  "earlyMost": 6
  },
  "teams": {
   "manager": {
@@ -165,8 +166,8 @@
    "name": "Arcade attendant",
    "floor": "f3",
    "for": "arcade",
-   "weekday": 3,
-   "weekend": 3,
+   "weekday": 4,
+   "weekend": 4,
    "rate": 19,
    "swap": 35
   },
@@ -209,6 +210,7 @@
    "name": "Café",
    "floor": "f1",
    "weekday": 3,
+   "evening": 2,
    "weekend": 6,
    "rate": 21,
    "swap": -45
@@ -280,6 +282,7 @@
    "floor": "yard",
    "for": "karts",
    "weekday": 4,
+   "evening": 3,
    "weekend": 4,
    "rate": 20,
    "after": 5
@@ -388,7 +391,7 @@
  "first": "Ada Alma Amir Andre Anya Aria Arlo Asha Bea Bruno Cal Carmen Cass Chidi Clem Cora Dante Delia Dina Efe Eli Elsa Emeka Esme Ezra Fay Femi Flora Gus Hana Hector Ida Imani Iris Ivan Jada Jonah Jules Juno Kai Kofi Lars Leila Leo Lina Lou Luca Lucia Mae Mara Mateo Mei Mina Moses Nadia Nell Nico Nina Noor Olga Ora Otis Pablo Petra Priya Rafi Ravi Remy Rhea Rosa Ruth Sami Santi Selma Sol Suki Tariq Tess Theo Tilda Tomas Uma Vera Viktor Wen Wilf Xenia Yusra Zadie Zev",
  "last": "Abara Acosta Adler Amari Baines Barrow Bello Benitez Birch Bloom Bose Brady Calder Castro Chau Cobb Conte Cruz Dalal Dunne Ekow Engel Fenn Flores Frost Gallo Gill Greer Hale Hart Haruki Hayes Hollis Ito Jarrett Joshi Kane Keller Kim Lang Lind Lowe Malik Marlow Mensah Moss Nadar Nash Obi Oduya Olsen Ortega Pace Pike Platt Quill Rao Reeve Rivas Rook Sable Salas Shaw Silva Singh Soto Stone Strand Sutter Tate Thorne Toledo Vance Vidal Voss Wade Webb Wells Wilder Wren Yates York Zane Ziegler Alder Ames Banks Beck Bianco Blythe Bright Burke Cano Carver Choi Clay Cooke Crane Dale Darrow Dean Drake Duarte Egan Ellis Esparza Falk Farrow Fry Garza Glass Grant Hahn Heath Hume Irwin Jansen Judd Keane Knox Lark Leal Locke Lund",
  "quiet": {
-  "note": "When it is quiet some go home. A place is as full as its lanes, rooms, tees, players or people over the next `ahead` minutes against `full` (by units: that many at once; people: that many at once; starts: that many arriving an hour; crowd: that many in the building). Under `below` of that the team comes down to `quiet` places; with nothing on the sheet for `nothingFor` minutes, to `nothing`. order: who stays longest, first to last; a place not named goes first. each: so many a party on the sheet. Somebody not wanted for `least` minutes or more who is wanted again later is stood down, on call in the staff room; not wanted again before the end of the shift, sent home: after at least `stay` minutes at work, one of a team every `apart` minutes. Roles not listed here (managers, security, maintenance, technicians, the night) always stay. posts: the places of a role by name, where they are not in the attraction's own list. closing: these are all wanted for the last so many minutes, whoever has booked.",
+  "note": "When it is quiet some go home. A place is as full as its lanes, rooms, tees, players or people over the next `ahead` minutes against `full` (by units: that many at once; people: that many at once; starts: that many arriving an hour; crowd: that many in the building). Under `below` of that the team comes down to `quiet` places; with nothing on the sheet for `nothingFor` minutes, to `nothing`. order: who stays longest, first to last; a place not named goes first. each: so many a party on the sheet. Somebody not wanted for `least` minutes or more who is wanted again later is stood down, on call in the staff room; not wanted again before the end of the shift, sent home: after at least `stay` minutes at work, one of a team every `apart` minutes. Roles not listed here (managers, security, maintenance, technicians, the night) always stay. posts: the places of a role by name, where they are not in the attraction's own list. closing: these are all wanted for the last so many minutes, whoever has booked. steps (on a role, instead of quiet): [under this share, so many places], the first that fits. nothingFor on a place: its own minutes. The go-karts: a heat that is booked has all three marshals, which is what the track has on every layout (karts/day.js); quiet only sends the spare one home.",
   "ahead": 75,
   "below": 0.33,
   "nothingFor": 90,
@@ -434,7 +437,8 @@
    },
    "karts": {
     "by": "starts",
-    "full": 21
+    "full": 21,
+    "nothingFor": 45
    },
    "axe": {
     "by": "units",
@@ -468,7 +472,8 @@
     "order": [
      "prizes-1",
      "floor-2",
-     "floor-1"
+     "floor-1",
+     "gift-1"
     ]
    },
    "laser-marshal": {
@@ -511,7 +516,28 @@
    },
    "cafe-staff": {
     "place": "cafe",
-    "quiet": 2,
+    "steps": [
+     [
+      0.15,
+      1
+     ],
+     [
+      0.33,
+      2
+     ],
+     [
+      0.5,
+      3
+     ],
+     [
+      0.65,
+      4
+     ],
+     [
+      0.8,
+      5
+     ]
+    ],
     "nothing": 1,
     "order": [
      "café-server",
@@ -547,7 +573,7 @@
    },
    "kart-marshal": {
     "place": "karts",
-    "quiet": 4,
+    "quiet": 3,
     "nothing": 1,
     "posts": [
      "marshal-pits",
@@ -566,7 +592,8 @@
       "marshal-east",
       "marshal-west"
      ]
-    }
+    },
+    "below": 0.6
    },
    "kart-mechanic": {
     "place": "karts",
@@ -676,5 +703,11 @@
     ]
    }
   }
+ },
+ "early": {
+  "note": "a company that has one attraction opened for it before the doors (the crowd's day, `early`): that attraction's team comes in 30 minutes before, and so many of these; shifts.earlyMost: at most so many hours before the doors",
+  "duty-manager": 1,
+  "security": 1,
+  "front-desk": 1
  }
 }
