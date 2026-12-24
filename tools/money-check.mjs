@@ -11,7 +11,7 @@ ok(days.every(k => adds(A.day(k, 13.5 * 3600))), 'half past one in the afternoon
 const G = (k, h, t) => A.day(k, t).groups.find(g => g.id === h);
 ok(G('2026-12-31', 'vw').income === 0 && G('2026-12-31', 'vw').cost > 0 && G('2026-12-30', 'vw').income > 0, `New Year's Eve at the Van Wezel is dark: ${G('2026-12-31', 'vw').note}, ${L.money(-G('2026-12-31', 'vw').cost)}`);
 ok(days.every(k => ['h1', 't2', 'vw', 'cm'].every(h => { const g = G(k, h), dark = !A.perfs(h, k).at; return dark ? g.income === 0 && g.cost > 0 && g.cost < 0.2 * A.show(h, k, 1200, false).takes : g.income > 0; })), 'a dark day of any house takes nothing and costs under a fifth of one show\'s tickets');
-ok(days.every(k => G(k, 'cm').income === 0), 'Carol Morsani Hall takes nothing without an opening date');
+ok(days.every(k => (G(k, 'cm').income === 0) === (k < '2027-01-02')) && A.perfs('cm', '2027-01-02').at.length === 1 && A.perfs('cm', '2027-01-03').at.length === 2, 'Beetlejuice at Carol Morsani Hall: nothing before Saturday 2 January 2027, its evening alone that day, two shows the Sunday after');
 ok(!A.perfs('h1', '2026-12-31').at && A.perfs('h1', '2027-01-01').at.length === 1 && A.perfs('h1', '2027-01-02').at.length === 2, 'Hamilton: dark on 31 December, one show on its opening night, two the Saturday after');
 ok(G('2026-12-23', 'vw', 19 * 3600).income === 0 && G('2026-12-23', 'vw', 19.6 * 3600).income > 0, 'the tickets are counted when the curtain goes up');
 ok(A.day(L.plusDays(S, -1)).net === 0 && A.balance({ key: L.plusDays(S, -1), t: 0 }) === A.seed, 'nothing before the first day: the balance is the starting money');

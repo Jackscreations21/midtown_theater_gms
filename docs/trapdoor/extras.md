@@ -17,7 +17,7 @@ Three new attractions: a whole 5th floor for axes and darts, and two with a room
 | Booking | a lane for half an hour, parties of 2 to 6 | a session of 45 minutes, 12 on the wall at most, parties of 1 to 6, 1.10 m and up for the ropes | a bay for 20 minutes, parties of 1 to 4 |
 | `visit.unit`, `visit.slot` | the lane, 0 to 5 axes (grown-ups only), 6 to 11 darts; `axe|<unit>|<start>` | 0; `climb|<start>` (several parties share a slot) | the bay, 0 to 5; `vr|<bay>|<start>` |
 
-Hours are the building's. All are `"ready": false` until their module is merged.
+Hours are the building's. `axe` and `climb` are open; `vr` is `"ready": false` until its module is merged.
 Files: `assets/trapdoor/axe/`, `climb/`, `vr/`. To see one: `trapdoor-floor.html?floor=axe` (or `climb`, `vr`), which shows the bare room until there is an `index.js`.
 
 ## What was built or cut for them
