@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "What the Money panel's Buy tab, Property, Bank and Tours run on. US dollars. Nothing here is his until he buys it. No real money anywhere. Sources and reasoning: docs/money.md, 'Buying, renting, borrowing and touring'. Prices in whole thousands. To add a thing to buy: a line in `items` with a number `n` nobody has used (640 to 1023), `state` 'coming' until it can be bought and works, then 'ready'.",
+ "note": "What the Money panel's Buy tab, Property, Bank and Tours run on. US dollars. Nothing here is his until he buys it. No real money anywhere. Sources and reasoning: docs/money.md, 'Buying, renting, borrowing and touring'. Prices in whole thousands. To add a thing to buy: a line in `items` with a number `n` nobody has used (650 to 719, 730 to 1023), `state` 'coming' until it can be bought and works, then 'ready'.",
  "property": {
   "note": "price: dollars a square foot at floor 2; rise: per cent more a floor up; rent: dollars a square foot a year at floor 2; rentRise the same way. The floors and their sizes are the street's (assets/street/towers/buildings.json) and The Trapdoor's (venue.json `tower`, once it is there)",
   "wholePct": 92, "wholeNote": "a whole building is this share of what its floors still for sale add up to, and the shop with it",
@@ -46,7 +46,33 @@
    "wrongway": { "n": 724, "house": null, "name": "Wrong Way", "tier": "new", "state": "coming", "price": 4300000, "buildWeeks": 6, "stay": [1, 2], "guarantee": 320000, "running": 250000, "royaltyPct": 6, "why": "it has to open at your theatre first", "what": "a full second set in its three parts, and a second company" }
   }
  },
- "groups": ["Touring your shows", "New businesses", "Fit out a floor you own"],
+ "licensing": {
+  "note": "his own musicals only: Hamilton and Beetlejuice are not his to license. year: productions a year when a show has only just opened at home; homeRun: that many times more again after homeRunWeeks at home; toured: times this once it has been on the road. A show nobody has seen at his theatre yet is not licensed",
+  "shows": { "understudy": { "year": 12, "materials": 595 }, "heist": { "year": 10, "materials": 395 }, "wrongway": { "year": 9, "materials": 595 } },
+  "homeRun": 2.5, "homeRunWeeks": 52, "toured": 1.4, "leadDays": 45, "leadNote": "nobody can cast, rehearse and open sooner after the rights are on offer",
+  "season": [0.4, 1.1, 2.2, 2.2, 1.0, 0.5, 0.8, 0.4, 0.3, 0.8, 1.7, 0.6], "seasonNote": "January to December, 1 is an even month: school musicals crowd into spring and late autumn. An estimate",
+  "royaltyPct": 14, "handlingPct": 20, "handlingNote": "the people who send out scripts, take bookings and collect: an estimate",
+  "groups": [
+   { "kind": "school", "of": 62, "names": ["High School", "Regional High School", "Middle School", "Academy", "Preparatory School"], "least": 165, "shows": [2, 4], "seats": [220, 620], "fill": [0.45, 0.8], "ticket": [8, 14] },
+   { "kind": "college", "of": 13, "names": ["College", "Community College", "State University Theatre Department"], "least": 210, "shows": [3, 6], "seats": [180, 420], "fill": [0.4, 0.75], "ticket": [12, 20] },
+   { "kind": "community", "of": 25, "names": ["Players", "Community Theatre", "Civic Light Opera", "Little Theatre", "Youth Theatre", "Stage Society"], "least": 185, "shows": [5, 9], "seats": [90, 260], "fill": [0.45, 0.85], "ticket": [16, 26] }
+  ],
+  "towns": ["Abbots Ferry", "Bellwater", "Birch Hollow", "Cobbler's Bend", "Copper Creek", "Dunmere", "East Millbrook", "Elder Falls", "Fallow Ridge", "Fairhaven", "Ferndown", "Gannet Bay", "Glen Orchard", "Hartsgrove", "Hollin Park", "Ivy Landing", "Juniper Flats", "Kingsferry", "Lake Marrow", "Larkfield", "Maple Heights", "Marlow Springs", "New Carrick", "North Tamsen", "Oakhurst", "Orchard Point", "Pine Harbor", "Port Ellery", "Quarry Hill", "Redbank Mills", "Rosedale", "Saint Orla", "Sandpiper Cove", "Silver Lake", "Stony Brae", "Tallow Creek", "Three Elms", "Upper Dell", "Wendover", "Westerly", "Willow Run", "Winter Hill"]
+ },
+ "films": {
+  "note": "one filming a show a year at most. cinema: what the cinemas take in all, before anybody's share; month: what streaming and home sales pay him in their first month; ownersPct: of what reaches him, to the people whose show it is, or for his own to the director, designers and company",
+  "aheadDays": 21, "editDays": 84, "editNote": "from the filming to the cinemas; most real ones take many months, shortened", "cinemaMonths": [0.82, 0.18], "housesPct": 50, "distributorPct": 25,
+  "fade": 0.92, "tail": 0.14, "years": 10, "again": 0.55, "againNote": "a second film of the same show finds a smaller audience",
+  "homeRunMost": 60, "homeRunWeeks": 52, "homeRunNote": "his own shows, as they get known: the film of a year-old success takes this much more. An estimate",
+  "shows": {
+   "hamilton": { "n": 725, "house": "h1", "name": "Hamilton", "tier": "blockbuster", "price": 3500000, "cinema": 16000000, "month": 260000, "ownersPct": 35 },
+   "beetlejuice": { "n": 726, "house": "cm", "name": "Beetlejuice", "tier": "blockbuster", "price": 2000000, "cinema": 8000000, "month": 120000, "ownersPct": 35 },
+   "understudy": { "n": 727, "house": "vw", "name": "The Understudy", "tier": "new", "price": 300000, "cinema": 520000, "month": 15000, "ownersPct": 12 },
+   "heist": { "n": 728, "house": "t2", "name": "The Heist at Pemberton's", "tier": "new", "price": 300000, "cinema": 340000, "month": 10000, "ownersPct": 12 },
+   "wrongway": { "n": 729, "house": null, "name": "Wrong Way", "tier": "new", "price": 300000, "cinema": 460000, "month": 13000, "ownersPct": 12, "why": "it has to open at your theatre first" }
+  }
+ },
+ "groups": ["Touring your shows", "Film a show", "New businesses", "Fit out a floor you own"],
  "items": [
   { "n": 640, "id": "cinema", "group": "New businesses", "name": "A cinema", "what": "Four screens and a snack counter", "price": 4000000, "week": 12000, "state": "coming" },
   { "n": 641, "id": "ice-rink", "group": "New businesses", "name": "An ice rink", "what": "Skating, hire and lessons", "price": 3500000, "week": 9000, "state": "coming" },
@@ -54,8 +80,7 @@
   { "n": 643, "id": "theatre-school", "group": "New businesses", "name": "A theatre school", "what": "Classes after school and at weekends", "price": 1200000, "week": 4500, "state": "coming" },
   { "n": 644, "id": "comedy-club", "group": "New businesses", "name": "A comedy club", "what": "Two shows a night, two drinks a head", "price": 800000, "week": 3800, "state": "coming" },
   { "n": 645, "id": "street-festival", "group": "New businesses", "name": "A street festival", "what": "Broadway shut to cars for a weekend: stalls, a stage", "price": 150000, "week": null, "earns": "about $25,000 clear each time it is held", "state": "coming" },
-  { "n": 646, "id": "licensing", "group": "New businesses", "name": "License your musicals to schools", "what": "Scripts, scores and rights for The Understudy, The Heist and Wrong Way", "price": 50000, "week": 900, "state": "coming" },
-  { "n": 647, "id": "filmed-show", "group": "New businesses", "name": "Film a show", "what": "One show filmed with an audience and sold to watch at home; paid for each filming", "price": 300000, "week": 7000, "earns": "about $7,000 a week for its first year, then less", "state": "coming" },
+  { "n": 646, "id": "licensing", "group": "New businesses", "name": "License your musicals to schools", "what": "Scripts, scores and rights for schools, colleges and community theatres to put on The Understudy, The Heist and Wrong Way themselves", "price": 50000, "week": null, "state": "ready" },
   { "n": 648, "id": "hotel-floor", "group": "Fit out a floor you own", "name": "Hotel rooms on a floor", "what": "Eight rooms or so, on a floor of yours that stands empty", "price": 2500000, "week": 6000, "state": "coming" },
   { "n": 649, "id": "rooftop-bar", "group": "Fit out a floor you own", "name": "A rooftop bar", "what": "On top of a building, with the street below", "price": 2000000, "week": 8000, "state": "coming" }
  ]
