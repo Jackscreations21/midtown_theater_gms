@@ -1,7 +1,7 @@
 # The Cold Shoulder: the ice rink
 
 Jack, 2026-12-24, on a ticked list of things to buy: "build all this stuff bont dont gime it to me yet. just make a tab of stuff i can buy and put it all in there." An ice rink, $3,500,000.
-Everything is in `assets/venues/rink/`. Alone: `venue-rink.html` (`?clock=2:45pm&date=2027-01-09&owned=0|1&at=street|in|ice&detail=0`). Tests: `node assets/venues/rink/tests/run.mjs`. The lines the game needs: `assets/venues/rink/wanted.md`.
+Everything is in `assets/venues/rink/`. Alone: `venue-rink.html` (`?clock=2:45pm&date=2027-01-09&owned=0|1&at=street|in|ice&detail=0`). Tests: `node assets/venues/rink/tests/run.mjs`. Wired in on 24 December 2026; what it uses of the game: `assets/venues/rink/wanted.md`.
 
 ## Where it is
 
@@ -82,7 +82,9 @@ Over the year the public brings $1,371,000, the snack bar and shop $712,000, cla
 
 - `set.js` in the escape rooms' kit, one mesh a part of the building. `ice.js` is the ice: its lines drawn by distance under the surface; a picture of the hall taken once when it is built, laid on the hall's own walls, for what it mirrors; scores and snow that grow through a session and go as the machine passes (a still map of when it passes each spot, and one
 small moving texture, 176 by 80, for the marks of the moment). People are mirrored as soft streaks of their own colours, one draw for all.
-- `folk.js`: one crowd for everybody, two heads of hair a body. The far bodies are the city's halved. Trousers: see `wanted.md`, 5.
+- `folk.js`: one crowd for everybody, two heads of hair a body. Nobody is drawn in the city's closest detail (fingers, faces that move): making that ready froze the page for 2.5 seconds as he came up the street. The far bodies are the city's halved. Trousers: see `wanted.md`, 5.
 - Measured on 24 December 2026 in headless Chrome at 1280 by 720 on this laptop (figures in the pull request). Budget in `rink.js`: 120,000 triangles and 70 draws; the light version 50,000 and 50. The front: 904 triangles, 2 draws.
+
+In the game: `RINK` in `midtown.html`, `MIDTOWN.venues.rink`. The page asks the books whose it is once a second (`owner`), from the moment they are in, and the hall is not built while the loading screen is up (`wait`).
 
 Keys kept in the browser: `midtown.rink` (best lap, goals, his team), read as untrusted text.

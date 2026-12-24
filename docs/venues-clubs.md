@@ -66,7 +66,7 @@ Kinder than life, like the rest of the game: no bad year, no broken boiler, no l
 - **Hands and what they hold cannot come apart**: a clip is made from `moves.js`, and the guitar, the sticks, the mic and the cup are placed from the same figures at the same beat.
 - **The clips live in a private view of the people's library** (`view()` in `folk.js`), with a bone picture of their own; nothing of the page's other crowds is touched. Both clubs share it.
 - **Bookings** are kept in the browser (`midtown.clubs.bookings`, a date to an act's id); the books read the same key, so a past night stays as he booked it.
-- `setOwned(on, since)` is the only switch. `MIDTOWN.venues.comedy` and `.music`: `setOwned`, `enter`, `leave`, `night(date)`, `takings(date)`, `week()`, `check({ inside: true })`; `.music` also `booking()`, `book(date, id)`, `offers(date)`.
+- `setOwned(on, since)` is the only switch. The page asks the books whose they are once a second (`owner` in `page.js`), from the moment the books are in. `MIDTOWN.venues.comedy` and `.music`: `setOwned`, `enter`, `leave`, `night(date)`, `takings(date)`, `week()`, `check({ inside: true })`; `.music` also `booking()`, `book(date, id)`, `offers(date)`.
 
 **Budget**, measured: a room is 90,000 triangles and 60 draws at most.
 
