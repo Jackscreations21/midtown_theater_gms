@@ -18,6 +18,7 @@
   "h1": {
    "name": "House 1", "seats": 340, "reach": 325, "seatsNote": "counted in the game; 325 of them can be walked to, so no more are sold",
    "sell": { "base": 0.85, "spread": 0.10, "matinee": 0.03, "most": 0.97, "salt": 17, "note": "the game's own rule for how full house 1 is (HOUSE 1's audience, `fill`): the same date gives the same people here and in the seats" },
+   "premiumSells": [0.85, 1.0], "premiumNote": "the share of the premium seats (assets/foh/sales) that go at the higher price on a night, least and most: the biggest hit there is: near sold out every night",
    "bands": [
     { "name": "Premium seats", "share": 0.12, "price": 399, "note": "the best of the stalls" },
     { "name": "Front and middle", "share": 0.38, "price": 259, "note": "Hamilton's own average on Broadway in October 2026 was $259" },
@@ -47,6 +48,7 @@
   "t2": {
    "name": "Theatre 2", "seats": 340, "reach": 330, "seatsNote": "counted in the game; 330 of them can be walked to",
    "sell": { "base": 0.84, "spread": 0.10, "matinee": 0.03, "most": 0.97, "salt": 29, "note": "the game's own rule (THEATRE 2'S AUDIENCE, `fill`)" },
+   "premiumSells": [0.3, 0.6], "premiumNote": "the share of the premium seats (assets/foh/sales) that go at the higher price on a night, least and most: a small new show: some people pay for the middle rows, most do not",
    "bands": [
     { "name": "Best seats", "share": 0.25, "price": 75, "note": "a small new show in a small house: well under a famous off-Broadway hit's $100" },
     { "name": "Middle seats", "share": 0.50, "price": 52, "note": "" },
@@ -74,6 +76,7 @@
   "vw": {
    "name": "Van Wezel", "seats": 1778, "reach": 1778, "seatsNote": "counted in the game",
    "sell": { "fixed": 0.9, "note": "the game sells nine seats in ten at every show here (THE VAN WEZEL'S AUDIENCE, `fill`); Broadway's own average is 91 %" },
+   "premiumSells": [0.25, 0.55], "premiumNote": "the share of the premium seats (assets/foh/sales) that go at the higher price on a night, least and most: a new show nobody had heard of: a quarter to a half of the $139 seats go",
    "bands": [
     { "name": "Best seats", "share": 0.15, "price": 95, "note": "" },
     { "name": "Front and middle", "share": 0.35, "price": 68, "note": "a new show nobody has heard of, in a big house: about half of Broadway's average $131" },
@@ -103,6 +106,7 @@
   "cm": {
    "name": "Carol Morsani Hall", "seats": 3203, "reach": 2551, "seatsNote": "counted in the game; 2,551 of them can be walked to and see the stage, about a real hall of this kind; the house is filled out of those",
    "sell": { "base": 0.86, "spread": 0.09, "matinee": 0.02, "most": 0.97, "salt": 41, "of": "reach", "note": "the game's own rule (THE FOURTH HOUSE: THE AUDIENCE, `fill`), of the seats that can be reached. Nothing is sold before the opening date" },
+   "premiumSells": [0.75, 0.97], "premiumNote": "the share of the premium seats (assets/foh/sales) that go at the higher price on a night, least and most: a famous title in a very big house",
    "bands": [
     { "name": "Best seats", "share": 0.12, "price": 159, "note": "a known title on the road" },
     { "name": "Front and middle", "share": 0.33, "price": 109, "note": "" },
