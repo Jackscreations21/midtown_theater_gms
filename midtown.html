@@ -20247,7 +20247,8 @@ function buildHouse2(src) {
   MIDTOWN.foh = FOH_API;                                     // THE FRONT OF HOUSE: built, load(key), check()
   MIDTOWN.trapdoor = TD_API;                                 // THE TRAPDOOR: .v, hours(date), headcount(date), counters(), view(), check()
   MIDTOWN.escape = ESC_API;                                  // THE ESCAPE ROOMS: .c, order(room, what), panel(), check()
-  MIDTOWN.street = STREET_API;                               // the street outside: mode('actual' | 'day' | 'night'), state(), check(), view() (THE STREET)
+  MIDTOWN.street = STREET_API; import('./assets/street/towers/index.js').then(m => m.build({ THREE, scene, side: SIDES.side, clock: hsNowMs, quality: () => PERF.lite >= 1 ? 'low' : 'high', street: stBuilt, camera, renderer })).then(T => { STREET_API.towers = T; requestRender(); }).catch(e => console.error('street towers: not built —', e));      // (the towers over it: docs/street-towers.md)
+  // the street outside: mode('actual' | 'day' | 'night'), state(), check(), view() (THE STREET)
   MIDTOWN.carolMorsani = CMH_API;                             // the fourth house: .root, .built, check(), view() (THE FOURTH HOUSE)
   MIDTOWN.backstage = backstageReport();                     // the block measured as it now stands (the set at real size, the cuts made), one console line
   const [p, t] = VIEWS['v-back']; camera.position.set(...p); orbit.target.set(...t); orbit.update();
@@ -34837,6 +34838,7 @@ const CHECK_ALL = [
   ['carolMorsani.backstage', 'both', M => M.carolMorsani.backstage.check()],   // (the Van Wezel side's: on the Midtown page it says it is not built there)
   ['escape', 'both', M => M.escape.check()],   // THE ESCAPE ROOMS (2026-12-23)
   ['trapdoor', 'both', M => M.trapdoor.check()],   // THE TRAPDOOR (2026-12-23): after escape, which loads the building
+  ['street.towers', 'both', M => M.street.towers ? M.street.towers.check() : { pass: false, summary: 'street towers: FAIL not built' }],
   ['street', 'both', M => M.street.check()],   // THE STREET's walks and THE STREET'S FILL (2026-12-21)
   ['perf', 'both', M => M.perf.check()], ['show.light.flashCheck', 'vw', M => M.show.light.flashCheck()], ['vanWezel.doorsAuto', 'vw', M => M.vanWezel.doorsAuto.check()],   // (the watch-through fixes, 2026-12-21)
   ['clock.check12', 'both', M => M.clock.check12({ async: false })],   // (the words on screen now; check12() alone also visits six moments of the day)
@@ -40785,7 +40787,7 @@ function cmaPlan(H, perf) {
   const fill = OD ? 1 : Math.min(0.97, H.fill(perf)), kids = perf.matinee && (perf.dow === 0 || perf.dow === 6) ? MDA_SPEC.kids.matinee : MDA_SPEC.kids.other;
   let sold; if (OD) sold = OD.stints.map(q => q.seat);
   else { sold = H.reach.slice(); for (let i = sold.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [sold[i], sold[j]] = [sold[j], sold[i]]; }
-    sold.length = Math.min(sold.length, Math.round(seats.length * fill)); }
+    sold.length = Math.round(sold.length * fill); }      // (of the seats somebody can walk to, 2,551 of the 3,203 modelled: Jack, 2026-12-24, "realistic to real life"; before, nearly every night sold out)
   const pick = a => a[Math.floor(rnd() * a.length)], wr = vwAudRng(mdaSeed(perf.key) + 5), [wl, ws] = VWA.ways.waves, tOpen = OD ? -Infinity : -60 * HOUSES.cm.calls.open;
   const mk = (si, o) => ({ seat: si, side: 0, sc: 0.92 + rnd() * 0.15, kid: false, look: rnd() * 2 - 1, v: M.walk[0] + rnd() * (M.walk[1] - M.walk[0]), cols: [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)],
     dir: rnd() < 0.5 ? -1 : 1, away: M.away[0] + rnd() * (M.away[1] - M.away[0]), w: M.lane[0] + rnd() * (M.lane[1] - M.lane[0]), u1: rnd(), u2: rnd(), u3: rnd(),
@@ -48346,6 +48348,7 @@ renderer.setAnimationLoop(() => {
   if (ready && wlTick(dt)) moving = true;                    // the worklights coming up or going out: off this frame's dt (THE WORKLIGHTS)
   if (ready && ghostTick(dt)) moving = true;                 // the ghost lights coming on or struck, the Van Wezel's house emptying: off this frame's dt (THE GHOST LIGHTS)
   if (ready && jtlTick(dt)) moving = true;
+  if (ready && STREET_API.towers && STREET_API.towers.update(dt)) moving = true;      // THE TOWERS over the street (assets/street/towers)
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
   if (ready && fohTick(dt)) moving = true;                   // THE FRONT OF HOUSE: its places loaded when near, shown only near, the boards by the clock, the fronts by the street's night
   if (ready && escTick(dt)) moving = true;                   // THE TRAPDOOR: loaded and run only near it, off this frame's dt

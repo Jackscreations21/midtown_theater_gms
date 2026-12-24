@@ -101,8 +101,8 @@
    ]
   },
   "cm": {
-   "name": "Carol Morsani Hall", "seats": 3203, "reach": 2551, "seatsNote": "counted in the game; 2,551 of them can be walked to and see the stage, so no more are sold",
-   "sell": { "base": 0.86, "spread": 0.09, "matinee": 0.02, "most": 0.97, "salt": 41, "note": "the game's own rule (THE FOURTH HOUSE: THE AUDIENCE, `fill`). Nothing is sold until Beetlejuice has an opening date" },
+   "name": "Carol Morsani Hall", "seats": 3203, "reach": 2551, "seatsNote": "counted in the game; 2,551 of them can be walked to and see the stage, about a real hall of this kind; the house is filled out of those",
+   "sell": { "base": 0.86, "spread": 0.09, "matinee": 0.02, "most": 0.97, "salt": 41, "of": "reach", "note": "the game's own rule (THE FOURTH HOUSE: THE AUDIENCE, `fill`), of the seats that can be reached. Nothing is sold before the opening date" },
    "bands": [
     { "name": "Best seats", "share": 0.12, "price": 159, "note": "a known title on the road" },
     { "name": "Front and middle", "share": 0.33, "price": 109, "note": "" },
@@ -132,7 +132,7 @@
  },
  "trapdoor": {
   "name": "The Trapdoor",
-  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23", "axe": "2026-12-24", "climb": "2026-12-24", "vr": null },
+  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23", "axe": "2026-12-24", "climb": "2026-12-24", "vr": "2026-12-24" },
   "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
   "sales": {
    "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },

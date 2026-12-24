@@ -133,7 +133,7 @@
   },
   "vr": {
    "note": "the west half of what was drawn as the kitchen on the 1st floor and never fitted out; the kitchen keeps the east half",
-   "ready": false, "room": true, "name": "Virtual reality", "sign": "ELSEWHERE", "what": "Virtual reality, six bays", "floor": "f1", "clear": 4.4,
+   "ready": true, "room": true, "name": "Virtual reality", "sign": "ELSEWHERE", "what": "Virtual reality, six bays", "floor": "f1", "clear": 4.4,
    "outline": [[7.3, 29.4], [18.2, 29.4], [18.2, 39.0], [7.3, 39.0]],
    "zones": { "desk": [7.3, 18.2, 29.4, 32.2], "bays": [7.3, 18.2, 32.2, 39.0] },
    "suggest": "The desk by the door with the headsets on their hangers behind it; six roped bays about 3 by 3 m in two rows of three, a screen over each for whoever is waiting.",

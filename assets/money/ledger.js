@@ -20,7 +20,7 @@ const minutes = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s); return m ? +m[1]
 const seedOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const hash01 = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 export function fillOf(sell, h, key, C, matinee) { return sell.fixed !== undefined ? sell.fixed : sell.base + sell.spread * hash01(seedOf(`${h}|${key}|${R(C)}`) + sell.salt) + (matinee ? sell.matinee : 0); }
-export function soldOf(H, h, key, C, matinee) { return Math.min(H.reach, R(H.seats * Math.min(H.sell.most ?? 1, fillOf(H.sell, h, key, C, matinee)))); }
+export function soldOf(H, h, key, C, matinee) { return Math.min(H.reach, R((H.sell.of === 'reach' ? H.reach : H.seats) * Math.min(H.sell.most ?? 1, fillOf(H.sell, h, key, C, matinee)))); }
 
 export const FLOORS = [['f1', '1st floor: the lobby, cafe and party rooms'], ['f2', '2nd floor: the escape rooms'], ['f3', '3rd floor: the arcade'], ['f4', '4th floor: bowling'], ['f5', '5th floor: axes and darts'], ['b1', 'Underground'], ['yard', 'The courtyard: go-karts'], ['all', 'The whole building']];
 const FLOOR_OF = { escape: 'f2', arcade: 'f3', bowling: 'f4', lasertag: 'b1', minigolf: 'b1', karts: 'yard', axe: 'f5', climb: 'f3', vr: 'f1' };
@@ -41,7 +41,7 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     const Q = rates.houses[h], n = soldOf(Q, h, key, C, matinee), [k, say] = priceDay(key, matinee), parts = []; let left = n;
     Q.bands.forEach((b, i) => { const m = i === Q.bands.length - 1 ? left : Math.min(left, R(n * b.share)), p = R(b.price * k); left -= m; parts.push([`${m.toLocaleString('en-US')} × ${b.name.toLowerCase()} at ${money(p)}`, m * p]); });
     const takes = sum(parts, p => p[1]), costs = Q.show.map(c => [c.name, -c.amount]).concat(Q.share.map(c => [`${c.name} (${c.pct}% of the tickets)`, -R(takes * c.pct / 100)])), at = clock12(C);
-    return { sold: n, takes, lines: [line(`Tickets, the ${at} show`, `${n.toLocaleString('en-US')} of ${Q.seats.toLocaleString('en-US')} seats sold, ${say}`, parts), line(`Running the ${at} show`, 'Paid at every performance', costs)] };
+    return { sold: n, takes, lines: [line(`Tickets, the ${at} show`, `${n.toLocaleString('en-US')} of ${(Q.sell.of === 'reach' ? Q.reach : Q.seats).toLocaleString('en-US')} seats sold, ${say}`, parts), line(`Running the ${at} show`, 'Paid at every performance', costs)] };
   }
   function house(h, key, t) {
     const Q = rates.houses[h], P = perfs(h, key), f = Math.min(1, t / 86400), lines = []; let to = null;
