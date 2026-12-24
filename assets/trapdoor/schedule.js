@@ -7,7 +7,7 @@
 //   → [{ start: 'HH:MM', end?: 'HH:MM', nextDay?: true, floor: 'f4', floorName: '4th floor', what, kind, room?, every?, last?, count? }, …]
 // Times are 24-hour text, the device's own clock (show them as am and pm). `nextDay`: the start, or the end, is after midnight (endNextDay for an end alone).
 // A rule (kind 'bowling', 'lasertag', 'minigolf', 'party', 'karts') is one entry with its first start, `every` minutes, `last` start and `end`, the time the last one is over.
-// kind: closed, staff, doors, open, escape, reset, bowling, arcade, lasertag, minigolf, karts, heat, change, party, package, league, axe, climb, vr, cafe, glow, last, cleaning, garage, lockup, night
+// kind: closed, staff, doors, open, escape, reset, bowling, arcade, lasertag, minigolf, karts, heat, change, party, package, group, league, axe, climb, vr, cafe, glow, last, cleaning, garage, lockup, night
 import { makeHours, dateOf } from './hours.js';
 import { startsOf, lasts, kartsOn as runs } from './bookings.js';
 import { makeRule, parseLayouts } from './karts/rule.js';
@@ -15,6 +15,7 @@ import { makeTimetable } from '../escape-rooms/timetable.js';
 import { makeRoster } from './staff/roster.js';
 import { nightOn } from './extras/leagues.js';
 import { packageStarts } from './extras/packages.js';
+import { groupStarts } from './extras/groups.js';
 export const DOORS_BEFORE = 20, LAST_IN = 20, GUESTS_OUT = 12;      // minutes: the street doors before opening (for teams with a booking), the last visitors let in before closing, the last out after it
 const pad = v => String(v).padStart(2, '0'), HM = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; }, PLURAL = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const mins = s => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
@@ -45,6 +46,7 @@ export function daySchedule(key, data, o = {}) {
   for (const k of ['bowling', 'lasertag', 'minigolf', 'party', 'karts', 'axe', 'climb', 'vr']) { if (!open.has(k) || !A[k].book || !(A[k].book.everyMinutes > 0)) continue; const B = A[k].book, L = []; for (let u = 0; u < (B.staggerUnits || 1); u++) L.push(...startsOf(k, B, q, u)); if (!L.length) continue; L.sort((a, b) => a - b); const z = L[L.length - 1]; add(L[0], z + lasts(k, B), A[k].floor, say[k](B), k, { every: B.everyMinutes, last: HM(z), count: L.length }); add(z, null, A[k].floor, `The last ${{ bowling: 'bowling start', lasertag: 'laser tag match', minigolf: 'tee time', party: 'party', karts: 'kart heat', axe: 'axe or dart lane', climb: 'climbing session', vr: 'virtual reality start' }[k]} of the day`, 'last'); }
   // the birthday packages that can begin that day, and the leagues' night
   if (open.has('party')) for (const p of A.party.packages || []) { if (p.kartDays && !karts) continue; const L = [...new Set(packageStarts(p, V, q).map(s => s.start))]; if (L.length) add(L[0], null, 'f1', `Birthday package ${p.name}: ${p.what}. ${p.minParty} to ${p.maxParty} people, $${p.price} a head, a host all the way`, 'package', { package: p.id, starts: L.map(HM), last: HM(L[L.length - 1]), count: L.length }); }
+  if (V.groups && q.type === 'weekday') for (const g of V.groups.options) { const L = groupStarts(g, V, q); if (L.length) add(L[0], null, A[g.kinds[0]].floor, `Company booking, ${g.name}: ${g.what.toLowerCase()}, for ${V.groups.min} to ${V.groups.max} people at $${g.each} a head ($${g.least} at the least), a platter and a host with it`, 'group', { group: g.id, starts: L.map(HM), last: HM(L[L.length - 1]), count: L.length }); }
   if (V.leagues) for (const k of ['bowling', 'karts']) { if (!open.has(k)) continue; const N = nightOn(k, key, q, V, H, new Set(o.kartDays || [])), g = V.leagues[k]; if (N) add(N.start, N.end, A[k].floor, k === 'bowling' ? `${g.name}: eight teams on lanes ${Math.min(...g.lanes) + 1} to ${Math.max(...g.lanes) + 1}` : `${g.name}: eight drivers, qualifying, two heats and a final`, 'league', { league: k }); }
   { const g = A.bowling && open.has('bowling') ? mins(A.bowling.glowFrom || '18:00') : null; if (g !== null && g < C) add(Math.max(g, O), C, A.bowling.floor, 'Glow bowling: the lights go down over the lanes', 'glow'); }
   // every kart heat, gas or electric or open track, and the floodlights (karts/rule.js, what the track itself runs on)
