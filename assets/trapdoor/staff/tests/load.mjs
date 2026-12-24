@@ -7,8 +7,9 @@ const src = fs.readFileSync(path.join(ROOT, 'assets/escape-rooms/visits.js'), 'u
 const V = json('assets/trapdoor/venue.json'), X = json('assets/escape-rooms/complex.json'), R = json('assets/escape-rooms/rooms.json'), H = makeHours(json('assets/trapdoor/hours.json')), floors = json('assets/trapdoor/staff/floors.json'), open = Object.keys(V.attractions).filter(k => k !== 'escape' && k !== 'karts' && V.attractions[k].ready), { makeRule } = await mod('assets/trapdoor/karts/rule.js');
 export const S = { V, X, R, roster: json('assets/trapdoor/staff/roster.json'), shots: json('assets/trapdoor/bowling/shots.json') }, OPEN = open;
 // marks: the days he has put the go-karts on the calendar
+const last = new Map(); export const crowdOf = key => last.get(key);      // the crowd's day behind the last input(key)
 export function input(key, ext = new Set(), marks = new Set()) { const karts = makeRule(H).day(key, marks, ext), open = karts.open ? [...OPEN, 'karts'] : OPEN;
   const TT = makeTimetable(json('assets/escape-rooms/schedule.json'), R, d => H.day(d || key, ext)); TT.today = key; const visits = makeVisits(R, X, { route: () => [[0, 0], [1, 1]] }, TT), q = H.day(key, ext), we = q.type === 'weekend', built = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const teams = () => { const out = []; for (const n of built) for (let k = 0; k < TT.slots(n, key); k++) { const G = visits.game(key, n, k, we); if (G.taken) out.push({ arrive: G.start - 900, leave: G.start + 4500, size: G.size, id: 'esc|' + G.key }); } return out; }, C = crowd.makeCrowd(V, H, { open: ['escape', ...open], extra: teams, kartDays: () => marks }), day = C.day(key, ext);
-  return gather({ key, hours: q, open, floors, day, inside: t => C.inside(day, t), visits, TT, R, X, weekend: we, built, karts });
+  last.set(key, day); return gather({ key, hours: q, open, floors, day, inside: t => C.inside(day, t), visits, TT, R, X, weekend: we, built, karts });
 }
