@@ -3791,6 +3791,7 @@ include the place a failure would show — the corridor behind the house, not on
 - **A class that sets `this.key = '…'` loses its method `key()`**: nothing he pressed reached any game in the building, and every module's own page still worked. Name data and methods apart, and test keys with real key events in `midtown.html` (`trapdoor.check()` now presses some).
 - **The browser keeps Esc for itself while the pointer is locked**: the page sees `pointerlockchange`, not the key. Whatever Esc ends must listen to both.
 - **Changing over to the near body drew three bodies**: the mid one, the near one, and the far one through the holes; and two people at about the same distance swapped places in the near list for ever, half dissolved. Whoever is in the list counts as 0.8 m nearer now (`assets/city/people.js`).
+- **"Over budget after he plays" was where he stood, not what he left**: laser tag was 218,000 triangles at the desk before any match too, because every vest on the rack went to full detail within 8 m. Count the same spot before and after before looking for a leak; give details a number, not only a distance.
 - **Merge markers can be committed**: `git grep -n '^<<<<<<<'` before every push (this file had them on `main`).
 
 ## From the money (2026-12-23, `money-system`; Jack: "add the money system back")
