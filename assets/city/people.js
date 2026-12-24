@@ -20,6 +20,7 @@
 //      person.setPose(pose, weight); person.update(dt, camera); crowd.update(dt, camera); dispose() on each.
 // Rules kept from the game: time comes only from update(dt) (never setTimeout); everything is deterministic from the seed;
 // nothing is allocated per frame; every mesh carries userData.rig / noCollide / body as the game's people do.
+import { AXE_DUR, AXE_KEYS, DART_DUR, DART_KEYS } from '../trapdoor/axe/moves.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -733,6 +734,7 @@ function trapdoorPoses(S) {
     feet(q[0], [0.02, 0, q[2]], [q[3] < -0.2 ? 0.14 : 0, q[3] < -0.2 ? 0.05 : 0, q[3]]); lean(q[1]); armIK(S, pose, W, 'r', V(q[4] * k, q[5] * k, q[6] * k), V(-0.2, 0, -1), V(0, -0.5, 1), V(0, 0.4, 1)); armIK(S, pose, W, 'l', V(q[7] * k, q[8] * k, q[9] * k), V(0.4, -0.4, -1), V(0.4, 0, 1), V(0, -1, 0)); });
   make('TD_Putt', 1.6, false, t => { const q = key([[0, 0.0], [0.5, -0.24], [0.8, 0.0], [1.1, 0.3], [1.6, 0.16]], t)[0]; feet(0.06, [0.05, 0, 0], [-0.05, 0, 0]); lean(0.62); turn('spine_02', Y, q * 0.5); for (const [s, side] of [[1, 'l'], [-1, 'r']]) armIK(S, pose, W, side, V((q + s * 0.025) * k, (0.8 - s * -0.045) * k, 0.4 * k), V(s * 0.8, 0, -0.6), V(0, -1, 0.2), V(-s, 0, 0)); });
   make('TD_Aim', 2, true, (t, u) => { const w = 0.008 * Math.sin(u * Math.PI * 2); feet(0.05, [0.02, 0, 0.12], [-0.04, 0, -0.12]); lean(0.08); for (const [s, side] of [[1, 'l'], [-1, 'r']]) armIK(S, pose, W, side, V((s > 0 ? 0.03 : -0.05) * k, (1.36 + w) * k, (s > 0 ? 0.46 : 0.34) * k), V(s * 0.7, -0.9, -0.2), V(0, 0, 1), V(-s, 0, 0)); });
+  for (const [name, dur, K] of [['TD_AxeThrow', AXE_DUR, AXE_KEYS], ['TD_DartThrow', DART_DUR, DART_KEYS]]) make(name, dur, false, t => { const q = key(K, t); feet(q[0], [0.02, 0, q[2]], [q[3] < -0.02 ? -0.02 : 0, 0, q[3]]); lean(q[1]); armIK(S, pose, W, 'r', V(q[4] * k, q[5] * k, q[6] * k), V(-0.7, -0.5, -0.5), V(0, 0.75, 0.6), V(0.9, 0, 0.2)); armIK(S, pose, W, 'l', V(q[7] * k, q[8] * k, q[9] * k), V(0.7, -0.6, -0.4), V(0, -0.1, 1), V(0, -1, 0)); });
 }
 const _ik = { S: new THREE.Vector3(), E: new THREE.Vector3(), Wr: new THREE.Vector3(), T: new THREE.Vector3(), d: new THREE.Vector3(), pole: new THREE.Vector3(), nrm: new THREE.Vector3(),
   q: new THREE.Quaternion(), wq: new THREE.Quaternion(), pq: new THREE.Quaternion(), a: new THREE.Vector3(), b: new THREE.Vector3(), M: new THREE.Matrix4() };

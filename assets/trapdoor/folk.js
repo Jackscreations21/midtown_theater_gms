@@ -3,8 +3,8 @@
 // was not named goes back in the cupboard. Nobody decides anything here: where they are comes from the crowd's plan and the modules' pose().
 const CLIP = { stand: 'Idle_Loop', talk: 'Idle_Talking_Loop', fold: 'Idle_FoldArms_Loop', read: 'Idle_FoldArms_Loop', think: 'Idle_FoldArms_Loop', phone: 'Idle_TalkingPhone_Loop', reach: 'Interact', work: 'Interact', point: 'Idle_Talking_Loop', crouch: 'Crouch_Idle_Loop', cheer: 'Clap_Loop', dance: 'Dance_Loop', drink: 'Consume', yes: 'Yes', no: 'Idle_No_Loop', rail: 'Idle_Rail_Loop', drive: 'Driving_Loop',
   walk: 'Walk_Loop', jog: 'Jog_Fwd_Loop', run: 'Sprint_Loop', carry: 'Walk_Carry_Loop', push: 'Push_Loop', 'stairs-up': 'Stairs_Up_Loop', 'stairs-down': 'Stairs_Down_Loop', sit: 'Sitting_Rest_Loop', 'sit-talk': 'Sitting_Talking_Loop', 'sit-lean': 'Sitting_Lean_Loop', 'sit-cross': 'Sitting_Crossed_Loop',
-  bowl: 'TD_Bowl', putt: 'TD_Putt', aim: 'TD_Aim', 'aim-walk': 'Walk_Carry_Loop' }, SPARE = { TD_Bowl: 'Interact', TD_Putt: 'Crouch_Idle_Loop', TD_Aim: 'Push_Loop' };
-const MOVES = new Set(['walk', 'jog', 'run', 'carry', 'push', 'stairs-up', 'stairs-down', 'aim-walk']), SITS = new Set(['sit', 'sit-talk', 'sit-lean', 'sit-cross', 'drive']), ONCE = new Set(['bowl', 'putt', 'yes']);
+  bowl: 'TD_Bowl', putt: 'TD_Putt', aim: 'TD_Aim', 'axe-throw': 'TD_AxeThrow', 'dart-throw': 'TD_DartThrow', 'aim-walk': 'Walk_Carry_Loop' }, SPARE = { TD_Bowl: 'Interact', TD_Putt: 'Crouch_Idle_Loop', TD_Aim: 'Push_Loop', TD_AxeThrow: 'Interact', TD_DartThrow: 'Interact' };
+const MOVES = new Set(['walk', 'jog', 'run', 'carry', 'push', 'stairs-up', 'stairs-down', 'aim-walk']), SITS = new Set(['sit', 'sit-talk', 'sit-lean', 'sit-cross', 'drive']), ONCE = new Set(['bowl', 'putt', 'yes', 'axe-throw', 'dart-throw']);
 export const POSES = Object.keys(CLIP);
 export async function makeFolk({ THREE, renderer, scene, camera, origin, adults = 80, children = 30, staff = 0, seed = 90210 }) {
   const P = await import('../city/people.js'); await P.loadPeople({});

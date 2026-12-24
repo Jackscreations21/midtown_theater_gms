@@ -132,7 +132,7 @@
  },
  "trapdoor": {
   "name": "The Trapdoor",
-  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23" },
+  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23", "axe": "2026-12-24", "climb": null, "vr": null },
   "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
   "sales": {
    "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },
@@ -141,23 +141,35 @@
    "lasertag": { "each": 14, "note": "a match; $10 to $15 is usual" },
    "minigolf": { "each": 16, "note": "a round of eighteen glowing holes; New York asks $12 to $22" },
    "karts": { "each": 32, "note": "one driver, one heat of eight minutes; indoor tracks round New York ask $27 to $35 a race" },
+   "axe": { "each": 19, "note": "a head for half an hour on an axe lane or a dart oche; axe places in New York ask $35 to $45 a head an hour, darts less" },
+   "climb": { "each": 29, "note": "a session with a harness and shoes; day passes at New York climbing gyms are $30 to $39" },
+   "vr": { "each": 17, "note": "twenty minutes; virtual reality arcades ask $15 to $25" },
    "cafe": { "each": 15, "note": "food and drink a head at the cafe" },
    "party": { "room": 350, "each": 32, "note": "a party room for the afternoon, then food and a host a head" },
    "shop": { "each": 9, "note": "what somebody who stops at the shop spends, on average" }
   },
   "stock": {
    "cafe": { "pct": 27, "name": "Food and drink bought in", "note": "Dave & Buster's pays 25 to 26 % of its food sales" },
+   "package": { "pct": 24, "name": "Cakes, food and balloons for the packages", "note": "a cake from the cafe is about $45" },
+   "league": { "pct": 6, "name": "Prizes and trophies", "note": "" },
    "party": { "pct": 20, "name": "Party food and balloons", "note": "of the party money" },
    "shop": { "pct": 45, "name": "Things for the shop", "note": "" },
    "karts": { "pct": 9, "name": "Fuel, charging and tyres", "note": "of the kart money: about $1.40 of petrol for a gas heat, 60 cents of electricity for an electric one, and a set of tyres every few hundred laps" },
+   "axe": { "pct": 5, "name": "Target boards, tips and flights", "note": "an axe target lasts a week or two" },
+   "climb": { "pct": 3, "name": "Shoes, chalk and tape", "note": "" },
+   "vr": { "pct": 8, "name": "Licences for the games", "note": "arcades pay by the minute played" },
    "arcade": { "pct": 9, "name": "Prizes", "note": "Dave & Buster's pays 8 % of its games money" }
   },
   "wages": {
    "extraPct": 14, "extraNote": "payroll tax and workers' insurance on top of the hourly wage",
    "note": "everybody is in assets/trapdoor/staff/roster.json, with their pay by the hour, and is paid for the hours they really worked: on a quiet day some are sent home (staff/quiet.js). An hour's pay is the New York area's average for the job (2023) plus about a tenth. New York's minimum is $17",
    "aroundHours": 0.5, "aroundNote": "for the people below: paid hours before opening and after closing",
-   "rolesNote": "people who are not in the roster: how many are on at once",
+   "rolesNote": "people who are not in the roster yet: how many are on at once. Take a row out when the roster has them, or they are paid twice",
    "roles": [
+    { "floor": "f5", "for": "axe", "name": "Axe coaches", "rate": 21, "weekday": 2, "weekend": 3 },
+    { "floor": "f5", "for": "axe", "name": "Desk and bar, 5th floor", "rate": 19, "weekday": 2, "weekend": 3 },
+    { "floor": "f3", "for": "climb", "name": "Climbing instructors", "rate": 24, "weekday": 2, "weekend": 3 },
+    { "floor": "f1", "for": "vr", "name": "Virtual reality hosts", "rate": 19, "weekday": 1, "weekend": 2 }
    ]
   },
   "repairs": {
@@ -168,6 +180,9 @@
    "bowling": [{ "name": "Pinsetter parts and lane oil", "amount": 560, "note": "twelve pinsetters" }, { "name": "Pins, balls and shoes", "amount": 120, "note": "a set of pins lasts a year or so" }, { "name": "Put by for new lanes and pinsetters", "amount": 480, "note": "" }],
    "lasertag": [{ "name": "Vests, phasers and batteries", "amount": 190, "note": "" }, { "name": "Put by for new kit", "amount": 160, "note": "" }],
    "karts": [{ "name": "Kart parts and brakes", "amount": 260, "note": "twenty karts, on the days they run" }, { "name": "Put by for new karts", "amount": 240, "note": "a kart lasts about five years: $8,000 to $12,000 each" }],
+   "axe": [{ "name": "Mending lanes, cages and axes", "amount": 150, "note": "" }, { "name": "Put by for new lanes", "amount": 120, "note": "" }],
+   "climb": [{ "name": "Ropes, auto-belays and inspections", "amount": 120, "note": "each belay is serviced every year" }, { "name": "Put by for new holds and mats", "amount": 70, "note": "" }],
+   "vr": [{ "name": "Headsets and computers", "amount": 90, "note": "" }, { "name": "Put by for new headsets", "amount": 110, "note": "they last about three years" }],
    "minigolf": [{ "name": "Putters, balls, paint and carpet", "amount": 110, "note": "" }, { "name": "Put by for new holes", "amount": 80, "note": "" }],
    "all": [{ "name": "Lifts: service and inspections", "amount": 260, "note": "two for visitors, one for freight" }, { "name": "Roof, air, plumbing and fire alarms", "amount": 700, "note": "" }, { "name": "Cleaning supplies", "amount": 180, "note": "" }]
   },
@@ -184,7 +199,10 @@
  "chargedNote": "things he paid for by telling the builder to take the money: no receipt. Each comes off the balance from its date and is listed under Bought",
  "charged": [
   { "item": "A new attraction: the go-kart track", "price": 2000000, "date": "2026-12-23", "note": "charged at his word, no receipt" },
-  { "item": "Add to an attraction: three go-kart track layouts", "price": 400000, "date": "2026-12-23", "note": "charged at his word, no receipt" }
+  { "item": "Add to an attraction: three go-kart track layouts", "price": 400000, "date": "2026-12-23", "note": "charged at his word, no receipt" },
+  { "item": "Add to an attraction: the climbing hall", "price": 400000, "date": "2026-12-24", "note": "charged at his word, no receipt" },
+  { "item": "Add to an attraction: the virtual reality bays", "price": 400000, "date": "2026-12-24", "note": "charged at his word, no receipt" },
+  { "item": "An extra floor: axe throwing and darts", "price": 0, "date": "2026-12-24", "note": "his decision: built without charge this once (list price $6,500,000)" }
  ],
  "projects": [
   { "n": 1, "id": "show-small", "group": "Shows", "name": "A new small show", "what": "One act, about five actors, in Theatre 2's size of house", "price": 900000, "note": "off-Broadway shows of that size were made for $500,000 and $1 million" },

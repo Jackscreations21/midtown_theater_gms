@@ -185,7 +185,7 @@ Two to five a floor, one of them a cleaner's `route`. Your corner of the staff a
 | `capture({ down(), up(), drag(dx, dy), wheel(n), key(code, isDown) })` → `release()` | he is playing: the mouse button and keys come to you first (`key` returns `true` if it was used). Walking keys still walk unless `hold`. Esc always calls `release` and then `play.stop()` |
 
 `play`: `{ free(unit) → bool, units() → [{ unit, label, free, next }], start({ unit, party }) → true or a reason in words, stop(), get on() }`. `party` is how many companions come with him (0 to 5): they are yours to simulate (add them to `visitors` as a visit whose `id` starts with `'him'`; the venue asks `pose` for
-those too: return them from `visitors.his()` → a visit or `null`). He can always play alone, free, any time the building is open and a unit is free, and is always let go by Esc or walking off. His scores: `ctx.best(key, value, better)` keeps the best in this browser and returns it.
+those too: return them from `visitors.his()` → a visit or `null`). He can always play alone, free, any time the building is open and a unit is free, and is always let go by Esc or walking off. His scores: `ctx.best(key, value, better)` keeps the best in this browser and returns it. Anything else worth telling the lobby's photo wall: `ctx.feat(name, value, more)`; a photograph of what is on the screen: `ctx.photo(words)` ([`extras.md`](extras.md)).
 
 What it must be: **bowling**: pick a ball, stand, aim (mouse), power and spin (hold and let go), real ball and pin physics off `dt`, ten frames scored right, the pinsetter. **arcade**: at least eight machines he can really play. **lasertag**: vest and phaser, shoot and be shot, visitors play against him. **minigolf**: eighteen holes, putt with
 aim and power, real roll and bounce.
@@ -243,6 +243,10 @@ W A S D and drag to look, E or click to use, Esc to let go. `&clock=19:20` (defa
 From the console or a script: `TD.ready` (a Promise), `TD.module`, `TD.ctx`, `TD.check()`, `TD.setClock('20:15')`, `TD.rate(10)` (the clock's speed), `TD.look([x, y, z], [tx, ty, tz])` (walk from there), `TD.cam([x, y, z], [tx, ty, tz], fov)` (a fixed camera; `null` lets go), `TD.settle()` (a Promise: loaded and drawn), `TD.stats` (ms, draws, triangles), `TD.errors`.
 
 **Done** means: `TD.check()` passes at both details; the console clean; looked at from the landing, the middle and close up at full size, by day's crowd and empty; a whole game played by a script through your `controls` and `play`.
+
+## The extras: axe, climb, vr
+
+[`extras.md`](extras.md) has their outlines. `climb` is an `annex` (it stands outside the building's own walls, on the 3rd floor's level) and `vr` a `room` of the 1st floor: both load like a floor, with a budget of their own. `axe` has a whole plate. Where an attraction's `book` has `adultsOnly: [a, b]`, no visit with a child in it is ever given units a to b.
 
 ## A place outdoors: the go-karts' courtyard
 
