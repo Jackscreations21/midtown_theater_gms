@@ -6,7 +6,7 @@ and lost over time and just for that day … if i want to make any new shows fro
 game", and "make the cost and money made realistic to real life".
 
 A ledger inside the game. **No real money, no payment of any kind.** The bar's **Money** opens it: your balance; **Today** (made, spent, left over, by
-theatre and by Trapdoor floor; press a line to see what it is made of); **Over time** (by day, by week, all time); **Projects** (what you can buy);
+theatre and by Trapdoor floor; press a line to see what it is made of); **Over time** (by day, by week, all time); **Buy** (what stands in the city and is for sale), **Property**, **Bank**, **Tours** (below); **Projects** (what you can ask to have made); **Sponsors**;
 **Bought** (what you have, with the receipt codes).
 
 ## Changing a number
@@ -21,7 +21,12 @@ numbers each time, **from the first day**, so a changed price changes the past a
 | `assets/money/rates.json` | every number |
 | `assets/money/ledger.js` | the books. Pure (no page, no clock): a day's figures from its date alone; the balance; the receipts |
 | `assets/money/venue.js` | who came to The Trapdoor on a date, from the building's own `crowd.js`, `hours.json`, and the escape rooms' timetable and teams; nothing of the building is loaded |
-| `assets/money/panel.js` | the panel |
+| `assets/money/panel.js`, `panel-own.js` | the panel; its Buy, Property, Bank and Tours tabs |
+| `assets/money/catalogue.json` | everything in the Buy tab, and the numbers of property, bank and tours |
+| `assets/money/own.js` | what he owns and owes: floors, tenants, loans, savings, tours. Pure but for reading and writing his choices |
+| `assets/money/own-check.js` | its checks, on books of their own (his are never touched) |
+| `assets/money/boards.js` | his floors and the door boards on the street |
+| `assets/money/wanted.md` | the lines other files should get |
 | `midtown.html`, banner THE MONEY | the game's clock and dates handed to them, `MIDTOWN.money`, the bar's word |
 | `tools/money-check.mjs` | the books checked in node |
 | `tools/money-days.mjs [from] [days] [--all] [--lines]` | a look at any stretch of days |
@@ -125,3 +130,64 @@ Sizes: small theatres ask [$2,500](https://www.playersring.org/sponsor/) for a s
 ## The 5th floor
 
 Built without charge at his word (24 December 2026), a storey on top of the building: it costs its power, its people and its upkeep, and an owner's tax and insurance like the rest. An attraction added after the opening brings visitors of its own (`crowd.adds` in `hours.json`), or it would only take them from the other floors. On a Saturday in January it sells about 385 half hours on twelve lanes (three in ten of them full) for about $6,300; bowling takes about $10,300 the same day.
+
+## Buying, renting, borrowing and touring (24 December 2026)
+
+Jack: "make it so i dont own any of the higher floors in teh trapdoor but can buy them"; "it is just an empty buillding when i buy a floor and i can either rent it to someone for money or i can have you build something"; "just make a tab of stuff i can buy"; "add a bank tab where you can take loans"; "popular actual shows like hamilton and beeteljuice make a lot from tours like an actual blockbuster tour does".
+
+**Buy and Projects.** Buy is for what is already in the city (a floor, a building, a tour's second company) and works the moment it is paid for. Projects is as it was: he pays for something to be made and sends the code. Each thing in Buy is `ready`, `coming` (price shown, button dead) or his. A Buy receipt is the same `MT-…` code, and `tools/money-receipt.mjs` says which floor of which building it was. To add a thing: a line in `catalogue.json`.
+
+**What is counted where.** Rent, owner's costs, loan payments, interest and each week of a tour are in the days, under their own headings. The price of something bought and the money a loan brings are not earnings: they change the balance and are listed under Today as "not counted as made or spent". The balance is the starting money, every day's left over, less what was bought, plus what was borrowed.
+
+Kept in `midtown.money.own`: `{ buys, acts, loans, extras, savings, trips }`, only his choices and their dates; per browser, like the rest. A receipt code carries what was bought, its price and date to another browser's builder; it does not carry tenants, loans or tours.
+
+### Property
+
+A floor comes empty. **Rent it out**: a tenant (invented) moves in 14 to 45 days later by the game's calendar, pays the rest of that month on the day and then on every 1st, 3 % more each year. The agent keeps one month. Ending a let takes 60 days' notice. **Build here** keeps it for a commission or a fit-out. Tax, insurance and upkeep are paid from the day after buying, let or empty. A **whole building** is 92 % of what its unsold floors add up to, and brings the ground-floor shop and its rent, which cannot be bought alone. There is no selling back.
+
+| | a square foot | Floor 9 | Rent a month | Whole building |
+|---|---|---|---|---|
+| The Halvorsen Building, 1926 offices | $620 | $2,160,000 | $17,700 | $52,430,000 |
+| The Corrigan Loft Building, 1909 | $640 | $2,380,000 | $19,600 | $40,080,000 |
+| Ostrander House, 1961 offices | $520 | $2,045,000 | $18,400 | $51,265,000 |
+| The Larkspur Tower, 2011 glass | $980 | $2,755,000 | $19,600 | $97,395,000 |
+| Tamsin Court, 1998 flats | $1,100 | $4,270,000 | $24,700 | $102,970,000 |
+| The Quillfeather Building, 1907 | $560 | $1,535,000 | $12,800 | $27,975,000 |
+
+The figure a foot is for the 2nd floor; each floor up is 0.6 % more (flats 0.9 %). After costs a let office floor clears about 6 % of its price a year, flats about 5 %: 16 to 21 years to pay for itself. The cheapest thing on the street is the small top floors of the Halvorsen, about $675,000.
+
+### The bank
+
+The loan he started with is first, then any new ones; all are paid on the 1st at 9:00 am. Paying extra shortens a loan, and the payment stays the same. The rule, as the tab says it: (1) a year's profit before loan payments must be 1.25 times a year's payments on everything; (2) a mortgage (6.75 %, 5 to 25 years) goes to 60 % of what he owns in floors and buildings; (3) business loans (9.75 %, 1 to 10 years) together, the first loan included, go to half a year's profit and never over a quarter of what his theatres are worth. The profit is that of his last 28 finished days. Until there are 28, the timetable fills in the days ahead and he may borrow only that share of (3), never less than about a third. Savings: 3.5 % a year on each day's closing balance, paid on the 1st, off until he switches it on.
+
+### Tours
+
+He pays once for a second set and company, waits while it is built and rehearsed (4 to 8 weeks, shortened: months in life), and sends it out for 13, 26 or 52 weeks, again and again. The show must have opened at his theatre. Cities and halls are invented. The week is settled on Sunday at 10:30 pm.
+
+| | Set and company | A week at the doors | He keeps a week, after costs | Pays for itself in |
+|---|---|---|---|---|
+| Hamilton | $15,000,000 | about $2.9 million | about $650,000 to $800,000 | 19 to 23 weeks |
+| Beetlejuice | $11,000,000 | about $1.8 million | about $370,000 | 30 weeks |
+| The Understudy | $4,500,000 | a fee of about $330,000 | about $60,000 now, $150,000 after a year at home | |
+| The Heist at Pemberton's | $900,000 | a fee of about $95,000 | about $15,000, up to $42,000 | |
+| Wrong Way (not until it opens at home) | $4,300,000 | a fee of about $320,000 | about $50,000 | |
+
+A blockbuster: tickets, less 10 % for taxes and fees; he keeps 80 % and the local theatre 20 %; then the company's running costs and 14 % royalties. A new show is paid a weekly fee instead. **The assistant's idea, not his**: that fee grows with the weeks the show has played at home, up to 30 % after a year (`homeRunHelps` in `catalogue.json` turns it off).
+
+### Where these figures come from
+
+Looked up 24 December 2026; nearly all were read in search results rather than on the page itself, so treat them as good guides, not proof. **My own estimates**: which end of a range each building sits at, the rise by floor, the shop, the owner's costs' split, waiting and notice times, the business loan's rate and its limits, a theatre's worth ($50,000 a seat, half of what one costs to build), every tour's running cost and set price but as compared below, and every "a week" of a new business.
+
+| What | Figure found | Source | How it is used |
+|---|---|---|---|
+| Manhattan offices, sold | $567 a square foot on average in Q2 2026 (from $189 to $2,739); $804 in Q3; $705 in 2025, under $300 for the plainest and over $1,800 for the best; a tower's offices at $360, another at $903 | Avison Young [Q2](https://www.avisonyoung.us/documents/d/new-york/q2-2026-manhattan-psr) and [Q3 2026](https://www.avisonyoung.us/documents/d/us/new-york-city-property-sales-report-q3-2026), [GREA](https://grea.com/?p=4772), [Commercial Search](https://www.commercialsearch.com/news/realm-jv-buys-office-component-at-midtown-tower/), [Lee & Associates](https://www.lee-associates.com/wp-content/uploads/2026/07/2026-Q2-New-York-NY-Office.pdf) | $520 to $640 for the old buildings, $980 for the glass one |
+| Office rents | Midtown Class B $65.94 a square foot a year, Class A $101.50 (Q3 2026); Times Square B $57.86, A $82.57 (end of 2025) | [Lee & Associates](https://www.lee-associates.com/wp-content/uploads/2026/10/2026-Q3-New-York-NY-Office.pdf), [Transwestern](https://transwestern.com/Upload/MarketResearchFactsheet_PDF/639047956236255256.pdf) | $57 to $64, and $84 |
+| Owners' costs | a Midtown Class B building's about $24 to $26 a square foot a year, as I read a garbled table | [NYC Tax Commission, 2025/26](https://www.nyc.gov/assets/taxcommission/downloads/pdf/2025-2026%20MANHATTAN%20OFFICE%20USE.pdf) | $25 let, $16.20 empty |
+| What buildings earn | sold at 5.98 % to 6.83 % of their price a year (2026) | Avison Young, as above | let floors clear about 6 % |
+| Flats | a Manhattan condo $1,768 a square foot (2026); I found no figure for a let block | [Miller Samuel's figures](https://datawrapper.dwcdn.net/JkmOj/91/) | $1,100, since a let floor sells for less than a flat to live in; rent $78 is my estimate |
+| Mortgages | office loans from 6.5 %; blocks of flats from 6.19 %; lent up to 55 to 59 % of value; 1.25 times cover preferred | [Small Business Trends](https://smallbiztrends.com/commercial-mortgage-loan-rates/), [Select Commercial](https://selectcommercial.com/commercial-mortgage-rates-added-rates.php), [Commercial Observer](https://commercialobserver.com/2026/09/cmbs-conduit-multifamily-office-cred-iq/), [CRE Daily](https://www.credaily.com/briefs/office-loan-ltvs-rebound-but-stay-below-pre-pandemic-highs/) | 6.75 %, 60 %, 1.25 |
+| Business savings | 3.25 to 3.91 % a year, large balances included | [Airwallex](https://www.airwallex.com/en-us/blog/best-business-savings-accounts), [NerdWallet](https://www.nerdwallet.com/business/banking/best/business-savings-accounts) | 3.5 % |
+| Hamilton on tour | the Kennedy Center paid its producer $50.4 million for 112 performances ($450,000 each, $3.6 million a week of eight); Hartford expected up to $12 million at the doors; 26,928 people in two weeks in Sarasota (2024), 88,000 in Pittsburgh | [BroadwayWorld, 2020](https://www.broadwayworld.com/washington-dc/article/The-Kennedy-Center-Paid-50-Million-for-112-Performances-of-HAMILTON-20200908), [Hartford Business](https://hartfordbusiness.com/article/as-hamilton-opens-in-hartford-the-bushnell-sees-a-financial-boost/), [Herald-Tribune](https://www.pressreader.com/usa/herald-tribune/20240416/281930253022833), [Trib Live](https://triblive.com/features/hamilton-plays-to-more-than-88k-during-pittsburgh-run) | about $2.9 million a week at the doors: under those best years, about what it takes on Broadway now |
+| Beetlejuice on tour | over 800,000 people in 11 months (about 17,000 a week); its cost paid back after 37 weeks; among the best-selling tours | [BroadwayWorld, 2023](https://www.broadwayworld.com/article/BEETLEJUICE-North-American-Tour-Recoups-After-Only-37-Weeks-On-The-Road-20231030) | 17,000 a week at about $102; paid back in about 30 weeks |
+| What a tour costs to put out | The Outsiders $11 million, back in 29 weeks (at least $380,000 a week clear); Pretty Woman $4.7 million, back in 39 weeks | [Playbill, 2026](https://playbill.com/article/the-outsiders-on-tour-has-recouped), [BroadwayWorld forum](https://forum.broadwayworld.com/thread/PRETTY-WOMANTHE-MUSICAL-recoups-on-the-road) | $11 and $15 million for the two big ones, $4.5 million for The Understudy |
+| How the money is split | a fee of $250,000 to $400,000 a week; or shares of 75/25 or 80/20 after some costs | [Ken Davenport](https://kendavenport.com/at-the-broadway-league-conference-day-2whats-the-deal-with-the-road/), undated and some years old; it does not say who gets which | 80 % for a blockbuster's producer, a fee of $330,000 for a new musical |

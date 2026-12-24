@@ -107,7 +107,7 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     // what the builder took at his word (rates.json's `charged`), from its date on
     charged: now => (Array.isArray(rates.charged) ? rates.charged : []).filter(c => c && Number.isSafeInteger(c.price) && c.price >= 0 && dateOf(c.date) && (!now || c.date <= now.key)),
     balance(now, buys = []) { if (own.street) own.street(now); return seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) - sum(this.charged(now), c => c.price) + own.capital(now); } };
-  own.bind({ start: S.date, seed, loan, net: k => { const [a, b] = plain(k); return a - b; }, holidayOf, opens: h => houses[h] && houses[h].opens || null, charged: k => sum(L.charged({ key: k }), c => c.price), balance: now => L.balance(now, own.projects(now)) }); return L;
+  own.bind({ start: S.date, seed, loan, net: k => { const [a, b] = plain(k); return a - b; }, holidayOf, opens: h => houses[h] && houses[h].opens || null, charged: k => sum(L.charged({ key: k }), c => c.price), balance: now => L.balance(now, own.projects(now)) }); if (own.checkWith) own.check = () => own.checkWith(houses); return L;
 }
 // (no catalogue: the loan he started with and nothing else)
 const bareOwn = rates => makeOwn({ cat: { property: { buildings: {} }, bank: { finance: {}, savings: { ratePct: 0 } }, tours: { shows: {}, weeks: [] }, items: [] }, io: { get: () => null, put: () => false }, rates });
