@@ -22,6 +22,25 @@
  "outdoor": [
   { "id": "yard", "level": 0, "name": "The courtyard: go-karts", "button": "K", "y": -0.66, "height": 40, "clear": 40, "outdoor": true, "attractions": ["karts"], "note": "not one of `floors`: the lifts, stairs and slabs are made from that list" }
  ],
+  "tower": { "name": "The Trapdoor, upper floors", "type": "office", "age": 2026, "ready": true, "address": "Broadway, the side door west of The Trapdoor",
+    "note": "The floors over his five. None is his to begin with; the money's Buy tab sells them (assets/money/own.js, towerOf) and says which he has. sqft is the plan's (assets/trapdoor/tower/plan.js; its test checks them). owner: landlord or him. tenant, people: who is there now, and how many come to work. docs/trapdoor/tower.md",
+    "floors": [
+      { "level": 6, "sqft": 11920, "owner": "landlord", "tenant": "Hollis & Tarn, surveyors", "people": 22 },
+      { "level": 7, "sqft": 11920, "owner": "landlord", "tenant": "The Quarterlight Press", "people": 18 },
+      { "level": 8, "sqft": 11920, "owner": "landlord", "tenant": "Bramble Street Animation", "people": 26 },
+      { "level": 9, "sqft": 11920, "owner": "landlord", "tenant": "Ferrow Dental Laboratory", "people": 12 },
+      { "level": 10, "sqft": 6220, "owner": "landlord", "tenant": "Pinnock Costume Hire", "people": 10 },
+      { "level": 11, "sqft": 6220, "owner": "landlord", "tenant": "Wayfarer Maps", "people": 16 },
+      { "level": 12, "sqft": 6220, "owner": "landlord", "tenant": "Lindqvist & Boon, engineers", "people": 20 },
+      { "level": 13, "sqft": 6220, "owner": "landlord", "tenant": "The Understudy Agency", "people": 9 },
+      { "level": 14, "sqft": 6220, "owner": "landlord", "tenant": "Copper Kettle Podcasts", "people": 11 },
+      { "level": 15, "sqft": 6220, "owner": "landlord", "tenant": "Marlowe Tax & Accounts", "people": 17 },
+      { "level": 16, "sqft": 3460, "owner": "landlord", "tenant": "Saltmarsh Software", "people": 21 },
+      { "level": 17, "sqft": 3460, "owner": "landlord", "tenant": "Halfpenny Toys, design studio", "people": 13 },
+      { "level": 18, "sqft": 3460, "owner": "landlord", "tenant": "Orrin Vale Architects", "people": 14 },
+      { "level": 19, "sqft": 3460, "owner": "landlord", "tenant": "The Lamplight Fund", "people": 8 },
+      { "level": 20, "sqft": 3460, "owner": "landlord", "tenant": "Tessellate Knitwear", "people": 10 }
+    ] },
  "core": {
   "note": "The public core: the same on every level. The two lifts, the wide stair and the toilets all open east, on to the landing at x 34.2. Nothing of a module's may stand inside core.rect.",
   "rect": [24.0, 34.2, 5.0, 16.6],
