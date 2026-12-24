@@ -159,6 +159,7 @@
    "photo": { "pct": 22, "name": "Photo paper, ink and the picture machine", "note": "an estimate" },
    "locker": { "pct": 12, "name": "Looking after the lockers", "note": "an estimate: locks, keys and the card readers" },
    "sock": { "pct": 38, "name": "Socks bought in", "note": "about $1.90 a pair by the hundred (an estimate)" },
+   "members": { "pct": 5, "name": "Members' cards, and what they wear out", "note": "an estimate: shoes, harnesses, fuel for a heat" },
    "corp": { "pct": 22, "name": "Platters for the company bookings", "note": "" },
    "party": { "pct": 20, "name": "Party food and balloons", "note": "of the party money" },
    "shop": { "pct": 45, "name": "Things for the shop", "note": "" },

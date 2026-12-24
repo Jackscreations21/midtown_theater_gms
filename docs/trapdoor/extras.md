@@ -86,5 +86,18 @@ Small things a party pays for on the way (`sundries` in `venue.json`, `extras/su
 - Socks go with the hired shoes: 22 % of climbers and 13 % of bowlers come without.
 - Companies, birthday packages and leagues do not pay for these.
 
-What he sees at the machine and the lockers are the parties the books charge. On the books' own weeks they add about $5,000 a week (25 January 2027: $44,026 to $49,396; 10 May 2027: $40,039 to $44,705).
+What he sees at the machine and the lockers are the parties the books charge. On the books' own weeks they add about $5,000 a week (25 January 2027: $44,026 to $49,396; 10 May 2027: $40,039 to $44,705); with the members as well, $51,790 and $45,766.
 The shares are my estimates; prices looked up 24 December 2026: a single picture $16.95 at Disney's parks and $21 at Universal's, lockers $12 to $13 a day at water parks, grip socks about $5.
+
+## Memberships
+
+Four monthly passes, sold at the ticket desk and shown on its framed board: **Lanes** $39, **Walls** $89, **Track** $79, **The Regular** $149 for all three (`members` in `venue.json`). Nobody is a member
+before The Trapdoor opens. Then people join a few a day, faster in the first three weeks, stay seven to nine months on average and leave: about 60 after a fortnight, 110 in two months, 140 in a year.
+Each plan has a most, so they can never fill the building.
+
+- **They come on quiet evenings**: most on Mondays to Wednesdays after 5:00 pm; hardly any at weekends, but for the karts before 11:00 am. They are planned after everybody with a ticket, on the places left.
+- They pay on the day of the month they joined, taken at 9:00 am, whether they came or not. They pay for the cafe like anybody.
+- Three of ten of their visits would have been a ticket (an estimate), so a few fewer ticket buyers come.
+- **Jack's own card** is free: "Make yourself a member" in the Money panel, Today. It is kept in this browser (`midtown.trapdoor.member`).
+
+`extras/members.js` works it all out from the date; the crowd, the books and the board ask the same function. Check: `node tools/trapdoor/extras-check.mjs`.
