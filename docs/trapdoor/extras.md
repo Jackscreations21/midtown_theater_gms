@@ -75,3 +75,16 @@ Nothing here stands in its way; the roof is one storey higher now (22.2). It wou
 - `groups` in `venue.json`, `extras/groups.js`: `groupStarts(option, venue, hoursOfTheDay, size)` gives the minutes one can start (weekdays only), `legsOf` what it takes. A booking of his: `{ id, kind: 'group', group: 'lanes', date, start: 'HH:MM', players (15 to 30), team }` in `midtown.trapdoor.bookings`; one a day. It comes out of `bookedOn` as a booking a lane, `corp` and `group` set, his own lane first.
 - `passes` in `venue.json`: The Double and The Triple. A party that has one carries `pass`.
 - In the day written out: kind `group`.
+
+## Memberships
+
+Four monthly passes, sold at the ticket desk and shown on its framed board: **Lanes** $39, **Walls** $89, **Track** $79, **The Regular** $149 for all three (`members` in `venue.json`). Nobody is a member
+before The Trapdoor opens. Then people join a few a day, faster in the first three weeks, stay seven to nine months on average and leave: about 60 after a fortnight, 110 in two months, 140 in a year.
+Each plan has a most, so they can never fill the building.
+
+- **They come on quiet evenings**: most on Mondays to Wednesdays after 5:00 pm; hardly any at weekends, but for the karts before 11:00 am. They are planned after everybody with a ticket, on the places left.
+- They pay on the day of the month they joined, taken at 9:00 am, whether they came or not. They pay for the cafe like anybody.
+- Three of ten of their visits would have been a ticket (an estimate), so a few fewer ticket buyers come.
+- **Jack's own card** is free: "Make yourself a member" in the Money panel, Today. It is kept in this browser (`midtown.trapdoor.member`).
+
+`extras/members.js` works it all out from the date; the crowd, the books and the board ask the same function. Check: `node tools/trapdoor/extras-check.mjs`.
