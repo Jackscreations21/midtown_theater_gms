@@ -30,3 +30,42 @@ Files: `assets/trapdoor/axe/`, `climb/`, `vr/`. To see one: `trapdoor-floor.html
 ## A rooftop bar (held)
 
 Nothing here stands in its way; the roof is one storey higher now (22.2). It would need: the public stair and lifts A and B carried one stop further into a small roof house over the core (x 24 to 34.2, z 5 to 16.6), the freight lift's tower likewise, the water tank at [12, 28] and the air units at [24, 30], [34, 24] and [30, 34] moved to the west end, and a floor finish with a rail inside the parapet, which stands 1.2 m over the roof.
+
+## The photo wall (lobby, east wall)
+
+`assets/trapdoor/extras/`: `index.js` the wall, the leagues' boards, the cups, the parties' doors and cakes; `studio.js` the photographs; `records.js` (in `records.worker.js`) what happened.
+
+- Nothing on it is made up. `records.js` plays every bowling game, laser match, golf round, kart heat and escape of today and the six days before again, from the floors' own pure files and seeds, off the page's thread (about 2.5 s for a Saturday). Today's count only once they are over.
+- The photographs are of the building's own people, taken one at a time in a small studio scene, 512 by 384, each once.
+- His own entries come from `ctx.best` (every value a module gives it is kept, not only the best, in `midtown.trapdoor.feats`) and are drawn in gold. E on a frame reads it. Before the opening the wall holds only his.
+- The wall is two canvases, drawn again when a figure changes or every five minutes of the clock.
+
+### Asked of the modules (each works without, and gets better with it)
+
+| Module | What | Why |
+|---|---|---|
+| `karts` | at the end of his race: `ctx.feat('result', place, { of, layout, type, best })` (`v` is his place, 1 first) | his league points: without it the kart league never sees him finish |
+| `karts` | when he takes the podium photograph: `ctx.photo('Second in the gas heat')`, called in the frame the picture is on the screen | his own podium picture on the wall |
+| `karts` | `heatOf`: carry `pace` from the visit to the driver (`{ v, i, name, …, pace: v.pace }`) | a league driver keeps his own speed from week to week; now it is drawn again every heat |
+| `axe` | `ctx.best('axes', score)` and `ctx.best('darts', score)` at the end of a game of his; a pure `game(visit)` like bowling's `makeSession` | a frame each |
+| `climb` | `ctx.best('climb', seconds, (a, b) => a < b)` for his fastest rope | a frame |
+| `vr` | `ctx.best('<game>', score)` | a frame |
+
+`ctx.feat(name, value, more)` and `ctx.photo(words)` exist now in `floor.js`. `ctx.player.move([x, z, y])` takes a height.
+
+## Birthday packages
+
+`attractions.party.packages` in `venue.json`; `extras/packages.js` says when each can begin. One attraction, the party room for about three quarters of an hour with a cake, another attraction, one price a head and a host in front of them all the way (`ways.js`, `hostWay`).
+
+- For the website: `packageStarts(package, venue, hoursOfTheDay)` → `[{ start, room, at, legs }]`, minutes after midnight; `package.kartDays` ones only when the karts run. A booking of his goes in `midtown.trapdoor.bookings` as `{ id, kind: 'package', package: 'strike', date, start: 'HH:MM', players, team }` (`start`: the first leg's; `room`: 0 or 1, optional).
+- `bookedOn(text, date, hours, venue, { H, marks, leagues })` turns it into a booking a leg (`package` and `group` set), so the lanes, the match and the room each know him. The new fifth argument lets it refuse a time a league has; without it everything else works as before.
+- About three in ten parties are a package, more at weekends. A booked party's door has its balloons and a name half an hour before.
+
+## The leagues
+
+`leagues` in `venue.json`; `extras/leagues.js`. Bowling every Tuesday, eight teams on lanes 5 to 12 for ninety minutes; the karts on the first day of each week the track is open, eight drivers, four races half an hour apart. Fourteen weeks a season, counted from the week the building opens; in a preview before there is a date, from 30 November 2026.
+
+- The scores are what the lanes and the track play that night (the same seeds), so the table can be worked out for any date. Bowling: a point a game, a point for the two together. Karts: 10, 8, 6, 5, 4, 3, 2, 1, the final double.
+- He enters at any of the boards (lobby, bowling's floor, the passage to the go-karts): `midtown.trapdoor.leagues`, `{ bowling: { team, since }, karts: { name, since } }`. In the bowling he takes over the last team's place: three team-mates bowl on its lane, lane 3 is kept for him, his two best games that evening count, a missed game is 100 pins.
+- The lanes and heats are held on the booking sheets (`holdsOf`).
+- Checks: `node tools/trapdoor/extras-check.mjs`.

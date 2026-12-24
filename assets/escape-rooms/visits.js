@@ -1,7 +1,7 @@
 // THE ESCAPE ROOMS' VISITORS: who has booked, how well they play and where each of them is, all from the date, the room and the slot, so any moment
 // can be worked out without playing up to it (Skip to, the monitors and a reload agree). No three.js, no clock of its own. Seconds are
 // after midnight of the day. The team model is rooms.json's (tools/escape-rooms-check.mjs plays the same one 3,000 times a room).
-import { rng } from './kit.js';
+import { rng } from '../trapdoor/crowd.js';      // (the same one as kit.js's, without three.js: a worker plays the records)
 import { along } from './engine.js';
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const NAMES = ['The Lost Keys', 'Four Left Shoes', 'Crumbs', 'The Understudies', 'Mild Panic', 'Team Biscuit', 'The Locksmiths', 'Who Has The Torch', 'Table Nine', 'The Loose Screws', 'Aunties', 'Past Bedtime', 'The Red Herrings', 'Slightly Early', 'No Refunds', 'The Second Act', 'Wet Paint', 'Tuesday Club', 'Bring A Coat', 'The Hinges', 'Good Question', 'Mind The Gap Year', 'Cousins', 'The Quiet Ones'];
