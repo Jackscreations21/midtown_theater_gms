@@ -105,7 +105,7 @@ Everything of the change is a real move, worked by the crew behind the curtain. 
 | when | what |
 |---|---|
 | 1 to 8 | the upstage black flies out and the scene dock's roller door in the back wall goes up |
-| 9 to about 190 | **Act One's out**: the pier first; then what hangs where the band loft will come (lines 4, 6, 7, 8, 10, 12, 15, 17) is flown in and let go; those, and the wagons that stand in Act Two's way, go across the stage, through the dock door and along the store's lane. The other 23 pieces are in nobody's way and stay in the wings all through Act Two |
+| 9 to about 190 | **Act One's out**: the pier first; then what hangs where the band loft will come (lines 4, 6, 7, 8, 10, 12, 15, 17) is flown in and let go; those, and the wagons that stand in Act Two's way, go across the stage, through the dock door and along the store's lane, 24 of the crew at them. The other 23 pieces are in nobody's way and stay in the wings all through Act Two |
 | 84 to 110 | the house's lines 3, 5, 9, 11, 13, 14, 16 and 19, and the lamps on 5 and 16, fly to their high trims (`WW_OUT`, `wwHouseLines`) |
 | about 190 to 210 | the ground cloth is rolled up |
 | about 210 to 430 | **Act Two's in** by the same door: 47 pieces, each to where its own changeover begins |
@@ -118,9 +118,9 @@ for 3 and 5, which stay 5.8 m up through Act Two because the loft's curtain flie
 - **One thing still cannot be brought in**: the loft, 16 m wide and 7 m tall, comes through no door. It and its curtain are hung over the stage from the
   first moment after 112 s in which nobody on the stage is looking up at where they hang (`WW.rigUp`); if somebody looks there all the time, from
   when it starts down.
-- Its upstage lines hang at z 4.23: under line 18 they ran through the depth of the shell ceiling flown out on line 19.
+- Its downstage lines hang at z 2.415, between lines 6 and 7 (at 2.3 they ran through line 6's batten), its upstage lines at z 4.23: under line 18 they ran through the depth of the shell ceiling flown out on line 19.
 - The store's lane is narrower than the biggest wagons, and The Understudy's own set is stored beside it: somebody standing **in the store** sees
-  wagons brush it, and come and go at the lane's two ends (15 m either side of the door). From the stage neither can be seen.
+  wagons brush it, and come and go at the lane's two ends (13 m either side of the door). From the stage neither can be seen.
 
 ## Money (a note for later: the ledger does not know this show)
 
@@ -131,16 +131,16 @@ figures I would start from, made the same way as the Van Wezel's in `rates.json`
 |---|---|---|
 | Actors and stage managers | $11,400 (26 people) | $7,000 (13 and 3 stage managers) |
 | Musicians | $5,000 (14) | $1,100 (3) |
-| Stage crew, wardrobe and wigs | $13,600 (34) | $13,600 (18 on the deck; flys, light, sound, dressers) |
+| Stage crew, wardrobe and wigs | $13,600 (34) | $14,500 (24 on the deck in the intermission; flys, light, sound, dressers) |
 | Ushers, box office and door staff | $6,700 | $6,700 |
 | Advertising | $10,000 | $7,000 |
 | Hire of lights and sound, repairs, laundry | $7,500 | $9,000 (the concert rig) |
 | Management, insurance and accounts | $5,500 | $5,000 |
-| **a show costs** | **$59,700** | **$49,400** |
+| **a show costs** | **$59,700** | **$50,300** |
 | Tickets, four bands | $95 / 68 / 48 / 30 | $85 / 62 / 44 / 28 (a play with songs, a harder evening): about $86,000 at nine seats in ten |
 | Taken off the tickets | 6 % director and designers, 3 % card fees | the same, and 6 % for the songs' publisher: outside the game nobody may play another band's songs in a theatre without that |
 
-So about **$24,000 left over a full show**. It earns only on a night it is really played: it has no opening date and is not on the timetable, so either give it
+So about **$23,000 left over a full show**. It earns only on a night it is really played: it has no opening date and is not on the timetable, so either give it
 dates (it then takes The Understudy's night, never both), or count a show when Play runs past the end of Act One. A day it only
 stands on the stage costs the building's keep and earns nothing. Putting it on is not a purchase: it was built before the money.
 
