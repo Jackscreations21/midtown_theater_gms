@@ -74,7 +74,7 @@
  },
  "groups": ["Touring your shows", "Film a show", "New businesses", "Fit out a floor you own"],
  "items": [
-  { "n": 640, "id": "cinema", "group": "New businesses", "name": "A cinema", "what": "Four screens and a snack counter", "price": 4000000, "week": 12000, "state": "coming" },
+  { "n": 640, "id": "cinema", "group": "New businesses", "name": "The Persimmon, a cinema", "what": "Six screens and a popcorn stand under Harbinger Square, 932 seats. You choose the films. The space is rented", "price": 4000000, "week": 16000, "earns": "about $16,000 a week over a year: some weeks lose a little, a big film's week can make $59,000", "state": "ready" },
   { "n": 641, "id": "ice-rink", "group": "New businesses", "name": "An ice rink", "what": "Skating, hire and lessons", "price": 3500000, "week": 9000, "state": "coming" },
   { "n": 642, "id": "music-club", "group": "New businesses", "name": "A live music club", "what": "The Humming Wire, 345 Broadway, across the street from Carol Morsani Hall: a stage, a bar and a band most nights. You book the acts", "price": 1500000, "week": 5900, "state": "ready" },
   { "n": 643, "id": "theatre-school", "group": "New businesses", "name": "A theatre school", "what": "Classes after school and at weekends", "price": 1200000, "week": 4500, "state": "coming" },
