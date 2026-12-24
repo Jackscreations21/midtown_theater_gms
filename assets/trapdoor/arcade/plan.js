@@ -40,7 +40,7 @@ export function planner(rng, W = ways()) {
   const WHEELS = [10, 25, 5, 40, 15, 5, 60, 10, 20, 5, 100, 15, 5, 30, 10, 500, 5, 20, 10, 50, 5, 15, 25, 5];
   /* one party's whole stay */
   function party(v) {
-    const r = rng(v.seed), n = v.size, end = v.to - 6, P = [], log = []; let bond = [38.6, 17]; const gift = v.his || v.package || v.league ? null : buys(String(v.id).slice(0, 10), v.from, v.size);
+    const r = rng(v.seed), n = v.size, end = v.to - 6, P = [], log = []; let bond = [38.6, 17]; const gift = v.his || v.package || v.league || v.corp ? null : buys(String(v.id).slice(0, 10), v.from, v.size);
     for (let i = 0; i < n; i++) { const kid = v.kids[i], sk = clamp(kid ? 0.08 + 0.55 * r() : 0.15 + 0.8 * r() ** 1.2, 0.05, 0.95), t0 = v.from + i * 1.1, at = [38.6 + (i % 3 - 1) * 0.42 + 0.1 * (r() - 0.5), 13.6 - Math.floor(i / 3) * 0.55]; P.push({ i, kid, sk, v: (kid ? 1.12 : 1.2) + 0.18 * r(), side: 0.05 + 0.13 * r(), t: t0, at, S: [], won: 0, toys: [], done: false, sat: 0, d: 0, seen: null }); if (t0 > v.from) P[i].S.push({ a: v.from, b: t0, k: 'stand', x: at[0], z: at[1], yaw: 0, pose: 'stand' }); }
     const wide = (p, L) => L.map((q, j) => { if (j === 0 || j === L.length - 1) return q; const a = L[j - 1], b = L[j + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = hyp(dx, dz) || 1; return [q[0] - dz / l * p.side, q[1] + dx / l * p.side]; });      // everybody keeps a little to the right
     const legs = (p, s, back) => { const to = s.via ? s.via : [], L = W.route(p.at, to.length ? to[0] : s.at); return L ? [...wide(p, L), ...to.slice(1), ...(to.length ? [s.at] : [])] : null; }, len = L => L.reduce((a, q, i) => i ? a + hyp(q[0] - L[i - 1][0], q[1] - L[i - 1][1]) : 0, 0);
