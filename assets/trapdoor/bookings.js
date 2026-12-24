@@ -5,7 +5,7 @@
 // `book`, the website's too). The escape rooms' bookings are their own (assets/escape-rooms/timetable.js).
 import { parseExtended } from './hours.js';
 export const BOOKED_KEY = 'midtown.trapdoor.bookings';
-const HM = /^([01]\d|2[0-3]):([0-5]\d)$/, KINDS = ['bowling', 'lasertag', 'minigolf', 'party', 'karts'], MAX = 500;
+const HM = /^([01]\d|2[0-3]):([0-5]\d)$/, KINDS = ['bowling', 'lasertag', 'minigolf', 'party', 'karts', 'axe', 'climb', 'vr'], MAX = 500;
 export const bookedText = () => { try { return localStorage.getItem(BOOKED_KEY) || ''; } catch (e) { return ''; } };
 // minutes somebody is at it: a match with a minute's start, a round, an hour's lane, a party
 export const lasts = (k, B) => k === 'lasertag' ? (B.playMinutes || B.slotMinutes) + 1 : k === 'karts' ? B.heatMinutes || B.slotMinutes : B.roundMinutes || B.slotMinutes;

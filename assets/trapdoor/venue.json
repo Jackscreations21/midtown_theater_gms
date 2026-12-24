@@ -10,16 +10,14 @@
  "footprint": [[0, 14.58], [50.6, -0.16], [50.6, 39.4], [0, 39.4]],
  "inside": [[0.4, 14.88], [50.2, 0.38], [50.2, 39], [0.4, 39]],
  "streetWall": { "note": "the inside face of the slanting street wall: z at an x is z0 + slope * x", "z0": 14.997, "slope": -0.29131 },
- "outerWall": 0.4, "innerWall": 0.2, "slab": 0.3, "roof": 18.0, "parapet": 19.2, "laneLevel": -0.66,
+ "outerWall": 0.4, "innerWall": 0.2, "slab": 0.3, "roof": 22.2, "parapet": 23.4, "laneLevel": -0.66,
  "floors": [
   { "id": "b1", "level": -1, "name": "Underground", "button": "U", "y": -5.2, "height": 5.2, "clear": 4.6, "attractions": ["lasertag", "minigolf"] },
   { "id": "f1", "level": 1, "name": "1st floor: the lobby", "button": "1", "y": 0, "height": 4.8, "clear": 4.5, "attractions": [] },
   { "id": "f2", "level": 2, "name": "2nd floor: the escape rooms", "button": "2", "y": 4.8, "height": 4.8, "clear": 4.5, "attractions": ["escape"] },
   { "id": "f3", "level": 3, "name": "3rd floor: the arcade", "button": "3", "y": 9.6, "height": 4.2, "clear": 3.9, "attractions": ["arcade"] },
-  { "id": "f4", "level": 4, "name": "4th floor: bowling", "button": "4", "y": 13.8, "height": 4.2, "clear": 3.9, "attractions": ["bowling"] }
- ],
- "coming": [
-  { "id": "f5", "level": 5, "name": "5th floor: axes and darts", "button": "5", "y": 18.0, "height": 4.2, "clear": 3.9, "attractions": ["axe"], "note": "the storey being built on top. Its module can be made against this; it moves into `floors` when the lifts, the stairs and the front reach it" }
+  { "id": "f4", "level": 4, "name": "4th floor: bowling", "button": "4", "y": 13.8, "height": 4.2, "clear": 3.9, "attractions": ["bowling"] },
+  { "id": "f5", "level": 5, "name": "5th floor: axes and darts", "button": "5", "y": 18.0, "height": 4.2, "clear": 3.9, "attractions": ["axe"] }
  ],
  "outdoor": [
   { "id": "yard", "level": 0, "name": "The courtyard: go-karts", "button": "K", "y": -0.66, "height": 40, "clear": 40, "outdoor": true, "attractions": ["karts"], "note": "not one of `floors`: the lifts, stairs and slabs are made from that list" }
@@ -42,7 +40,7 @@
  "landing": { "note": "In front of the lifts and the stair, on every level: leave it clear (a module may lay its floor finish and ceiling over it, and nothing else).", "keepClear": [34.2, 37.8, 5.4, 16.6], "stand": [36.0, 10.8] },
  "rooms": {
   "note": "The 1st floor's own rooms, built by the venue.",
-  "f1": { "party-1": [[12.0, 11.5], [24.0, 8.0], [24.0, 16.4], [12.0, 16.4]], "party-2": [[0.4, 14.88], [11.8, 11.56], [11.8, 20.6], [0.4, 20.6]], "toilets": [[0.4, 29.4], [7.1, 29.4], [7.1, 39], [0.4, 39]], "kitchen": [[7.3, 29.4], [24.0, 29.4], [24.0, 39], [7.3, 39]], "yard-way": [[24.2, 29.4], [29.1, 29.4], [29.1, 31.6], [26.8, 31.6], [26.8, 39.2], [24.2, 39.2]], "cafe": [[12.0, 16.6], [34.2, 16.6], [34.2, 29.2], [0.4, 29.2], [0.4, 20.8], [12.0, 20.8]], "hall": [[34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2]] }
+  "f1": { "party-1": [[12.0, 11.5], [24.0, 8.0], [24.0, 16.4], [12.0, 16.4]], "party-2": [[0.4, 14.88], [11.8, 11.56], [11.8, 20.6], [0.4, 20.6]], "toilets": [[0.4, 29.4], [7.1, 29.4], [7.1, 39], [0.4, 39]], "kitchen": [[18.4, 29.4], [24.0, 29.4], [24.0, 39], [18.4, 39]], "vr": [[7.3, 29.4], [18.2, 29.4], [18.2, 39], [7.3, 39]], "yard-way": [[24.2, 29.4], [29.1, 29.4], [29.1, 31.6], [26.8, 31.6], [26.8, 39.2], [24.2, 39.2]], "cafe": [[12.0, 16.6], [34.2, 16.6], [34.2, 29.2], [0.4, 29.2], [0.4, 20.8], [12.0, 20.8]], "hall": [[34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2]] }
  },
  "staffCore": {
   "note": "Behind the back wall, over the lane: the staff stair and the freight lift, which is the staff's lift too. The same on every level, both open into the staff area.",
@@ -60,7 +58,7 @@
  },
  "underWindows": { "note": "long windows on the underground floor: from the mini golf across the staff way into the go-karts' hall under the courtyard (layout C runs through it). y from the floor. The laser tag arena has none: it lives by its darkness", "level": "b1", "x": [24.8, 33.9], "y": [0.75, 2.85], "walls": [37.1, 39.2] },
  "concourse": { "floor": "b1", "note": "The underground's shared concourse, built by the venue: the landing, seats, a photo wall, the two ways in.", "poly": [[34.2, 5.04], [50.2, 0.38], [50.2, 19.0], [24.2, 19.0], [24.2, 16.6], [34.2, 16.6]] },
- "windows": { "note": "The street wall's tall iron windows, one bay every 3.8 m of x, seen from inside too; none underground. sill and head from the floor.", "f2": [], "f3": [0.9, 3.1], "f4": [0.9, 3.1], "bayX": [2.4, 6.2, 10.0, 13.8, 17.6, 21.4, 36.6, 40.4, 44.2, 48.0], "width": 2.4 },
+ "windows": { "note": "The street wall's tall iron windows, one bay every 3.8 m of x, seen from inside too; none underground. sill and head from the floor.", "f2": [], "f3": [0.9, 3.1], "f4": [0.9, 3.1], "f5": [0.9, 3.1], "bayX": [2.4, 6.2, 10.0, 13.8, 17.6, 21.4, 36.6, 40.4, 44.2, 48.0], "width": 2.4 },
  "attractions": {
   "bowling": {
    "ready": true,
