@@ -69,11 +69,12 @@ export class Day {
 }
 const tO = {};
 /* ---- one session's people: drivers from the visits, their karts, their walks */
+const NAMES = 'Ana Ben Cleo Dev Edie Finn Gia Hugo Ines Jay Kit Lena Milo Nia Omar Pia Quinn Rosa Sam Tess Uma Vic Wes Yara Zoe Abel Bix Cora Dell Ezra Faye Gwen Hal Iris Jude Kai Lou Max Nell Otto'.split(' ');
 export const canDrive = (v, i) => (v.tall ? v.tall[i] : 1.7) >= 1.3;
 export function roster(visits) { const D = [], W2 = []; for (const v of visits) { const no = [], yes = []; for (let i = 0; i < v.size; i++) (canDrive(v, i) ? yes : no).push(i); if (no.length && !no.some(i => !v.kids[i]) && yes.some(i => !v.kids[i]) && yes.length > 1) { const j = yes.findLastIndex(i => !v.kids[i]); no.push(yes.splice(j, 1)[0]); } for (const i of yes) D.push({ v, i }); for (const i of no) W2.push({ v, i }); } return { drivers: D.slice(0, 8), watchers: W2.concat(D.slice(8)) }; }
 export const heatOf = (S, type, visits, him = null, extra = []) => {
   const { drivers, watchers } = roster(visits), r = rng(hash('karts|' + S + '|' + type)), base = type === 'gas' ? 0 : 10, nums = [...Array(10).keys()]; for (let i = 9; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
-  const first = v => String(v.name).replace(/^The /, '').split(' ')[0], list = drivers.map(({ v, i }) => ({ v, i, name: v.size > 1 ? `${first(v)} ${i + 1}` : first(v), seed: v.seed + i * 31, kid: !!v.kids[i], tall: v.tall ? v.tall[i] : 1.72 })).concat(extra); if (him) list.push({ him: true, name: 'YOU', seed: 1, pace: 0.86, tall: 1.75, ...him });
+  const fam = v => /^The /.test(v.name) ? ' ' + v.name[4] : '', given = (v, i) => { const own = String(v.name).split(/ and /); if (!fam(v) && i < own.length && !/\d/.test(own[i])) return own[i]; return NAMES[(v.seed + i * 7919 >>> 0) % NAMES.length]; }, list = drivers.map(({ v, i }) => ({ v, i, name: given(v, i) + fam(v), seed: v.seed + i * 31, kid: !!v.kids[i], tall: v.tall ? v.tall[i] : 1.72 })).concat(extra); if (him) list.push({ him: true, name: 'YOU', seed: 1, pace: 0.86, tall: 1.75, ...him });
   const karts = nums.slice(0, 7).concat(nums.slice(7)).slice(0, list.length).map(n => base + n); if (him) karts[list.length - 1] = him.kart ?? base + nums[7]; return { list, watchers, karts, spare: base + nums[7] }; };
 // the driver's walk (k: his place among them, n: how many), and what he is seen as: 'street' (his own clothes: the building draws him), 'suit' (we do), 'kart'
 export function driverLine(S, k, kart, home, place, him) {
