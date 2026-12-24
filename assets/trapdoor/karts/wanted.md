@@ -15,13 +15,24 @@
 ## The three layouts
 
 A **The Back Lot** (163 m, clockwise), B **The Long Way Back** (186 m, anticlockwise, a long back straight and three hairpins), C **The Underground Run** (327 m, 167 of them down in the hall). `tracks.js` has their points.
-Which runs when is `rule.js`, in words in `site.json` (`layouts.rule`). Everything that has to move, moves (`rig.js`): some 470 barriers, kerbs, tyre stacks and arrow boards, each the same thing all day, on five trolleys. A changeover is a
+Which runs when is `rule.js`, in words in `site.json` (`layouts.rule`). Everything that has to move, moves (`rig.js`): some 470 barriers, kerbs, tyre stacks and arrow boards, each the same thing all day, on up to seven trolleys (seven hands by day, five in the morning, along ways worked out beforehand by `tests/make-rigs.mjs` into `rigdata.js`, so that nobody walks through what is still standing). A changeover is a
 function of the clock like the rest. The painted lines of all three stay on the ground: white A, yellow B, blue C.
 
 - Records are kept for each layout and fleet. Those from before there were three count as A's.
 - B and C start from a standing grid: their way out of the pits comes on to the straight just before the line.
 - C's flag comes 28 seconds sooner, and everybody goes straight in after it.
 - What is underground is made with the rest but drawn only when he is down there or near one of its two mouths.
+
+## By his own hands (`hands.js`)
+
+- **Doors**: the garage's two rollers, the way down, the way up and the two barriers on the ramps each have a yellow box: E up, E again stops it, E again down. Not the ways down while karts race through them.
+- **Switches**: the garage lights inside by the second door, the floodlights outside it, the lights underground and the tunnel fans at the top and the foot of both ramps. While the crew are in, all follow the day until he touches them.
+- **Karts**: look at the seat to drive, at the back to push, at the nose to send it home. An electric one is unplugged first. The pump fills a gas kart (hold E). The key board by the light switch, and the keys on the hut's desk, bring all twenty out or put them away in about a minute and a half.
+- **With nobody in** he drives any kart anywhere it fits: E out, H send it home, T a lap timer (a lap off the track does not count, a good one goes in his records). **While the crew are in** he may take only a kart that no heat wants in the next quarter of an hour, and is called in before a heat.
+- **On foot on the road during a heat**: red flag. The karts stop and wait, then make the time up; after 34 seconds a marshal walks him off. Underground there is a gap in the barriers every 22 m.
+- **Layouts A and B leave barriers across the ways down.** He can jump them on foot; a kart needs layout C.
+- **What he leaves** (doors, lights, karts) stays for the session. At the next opening the crew shut up, put the lights right and wheel the strays home.
+- **Wanted from the building**: `ctx.player.move` with a height (`site.json`, `wants`), so that he can get out of a kart underground.
 
 ## Differences from the contract, on purpose
 
