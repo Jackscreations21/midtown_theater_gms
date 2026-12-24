@@ -69,8 +69,10 @@ put in its place:
 
 ```js
   MIDTOWN.escape = ESC_API;                                  // THE ESCAPE ROOMS: .c, order(room, what), panel(), check()
-  MIDTOWN.venues = Object.assign(MIDTOWN.venues || {}, { festival: FEST }); FEST.addViews(VIEWS, go); FEST.load().catch(e => console.error('festival: not loaded —', e));      // THE STREET FESTIVAL
+  MIDTOWN.venues = Object.assign(MIDTOWN.venues || {}, { festival: FEST }); { const own = STREET_API.check; STREET_API.check = () => FEST.aside(own); } FEST.addViews(VIEWS, go); FEST.load().catch(e => console.error('festival: not loaded —', e));      // THE STREET FESTIVAL
 ```
+
+(`STREET_API.check` is wrapped because the street's check walks straight over the road from three theatre doors, and on a festival day the far row of stalls would stop it: it looks at the street without the fair. The festival's own check looks at the way out of every door with the fair up.)
 
 **6. A row of `checkAll`.** Find:
 

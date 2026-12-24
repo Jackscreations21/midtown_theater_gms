@@ -27,7 +27,7 @@ export async function openFair({ THREE, renderer, scene, camera, U, matrix, brea
   // festival: which day (the Saturday's set does for the Sunday); t: seconds after midnight; eye: where he is, in the festival's frame
   function update(G, t, dt, eye, shown = true) {
     if (G.date !== F.date) { F = G; if (!thinking) { thinking = true; think(G).then(d => { D = d; thinking = false; }); } was = -1; } const S = states(F.day, t); on = !!S && shown; if (root.visible !== on) root.visible = on; if (!on) { folk.show(false); return false; }
-    const U1 = set.uniforms; U1.fTime.value = (U1.fTime.value + dt) % 4000; U1.fLamp.value += (live.lamps - U1.fLamp.value) * Math.min(1, dt * 2.5 || 1); set.look(eye[0], eye[1], low ? 0 : 7.5);
+    const U1 = set.uniforms; U1.fTime.value = (U1.fTime.value + dt) % 4000; U1.fLamp.value += (live.lamps - U1.fLamp.value) * Math.min(1, dt * 2.5 || 1); set.look(eye[0], eye[1], low ? 0 : 6);
     const k = night ? night() : 0, m = (a, b) => a.map((v, i) => v + (b[i] - v) * k), L = U1.fLamp.value * k; folk.lit(m([0.92, 0.95, 1.02], [0.10, 0.11, 0.17]), m([0.50, 0.47, 0.44], [0.06, 0.055, 0.06]), m([1.22, 1.15, 1.03], [0, 0, 0]), [0.62 * L, 0.42 * L, 0.24 * L]);
     // from far away nobody needs a body: past 150 m the people are not drawn
     const far = Math.max(0 - eye[0], 0, eye[0] - 167) > 150, act = work.actsOf(F).find(a => t >= a.a && t < a.b), sg = act ? act.song(t) : null, cut = was < 0 || Math.abs(t - was) > 2; was = t; folk.show(!far); let nc = 0, nb = 0, nt = 0, ns = 0, ng = 0, nm = 0; const busy = new Set(), A = things;

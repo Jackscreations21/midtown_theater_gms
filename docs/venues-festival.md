@@ -84,5 +84,16 @@ In 2027: 85,000 visitors, $276,000 in, $248,000 out.
 
 - `geo.js`: one store of triangles; every corner knows whose state it follows (a small table of up, stocked, sides down, lit), so stalls go up one at a time with nothing rebuilt. `stalls.js` what is on them, `set.js` the rest and the shaders, `paint.js` one picture of 2048 by 1216 for all that is written or printed.
 - Drawn as the street is: its own light, night and mist (`ST_U`), no lamps added to the page, nothing in the shadow pass. The light of each stall's lamp and the shade under its roof are worked out once when it is built.
-- Ten stretches, whole within 7.5 m of the eye, plain further off. Four sizes of body.
+- Ten stretches, whole within 6 m of the eye, plain further off. Four sizes of body.
 - Budget: 110,000 triangles, 50 draws. `?festival=0` turns it off.
+
+Measured on 24 December 2026 in headless Chrome at 1280 by 720 on this laptop, in the game itself with `wanted.md`'s lines in a scratch copy:
+
+| | with the fair | the same view with it hidden |
+|---|---|---|
+| Midtown side, from the west end of the fair | 13.8 to 15.0 ms a frame | 12.7 ms |
+| Midtown side, from the stage | 14.7 to 15.5 ms | 13.7 ms |
+| Van Wezel side, from the west end | 6.8 ms | 6.4 ms |
+| Van Wezel side, from the stage | 9.3 to 9.7 ms | 9.0 ms |
+
+Of that, 0.3 to 0.4 ms is working out where everybody is. The worst of 372 views along the fair (three festivals) had 108,275 triangles and 39 draws at the most. It is built in 12 to 27 seconds once he is near, in slices; most were under 30 ms, one was 44.
