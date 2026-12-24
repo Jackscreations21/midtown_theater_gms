@@ -884,6 +884,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { attach as fohSalesAttach } from './assets/foh/sales/page.js';   // THE BARS AND THE STANDS (docs/foh-sales.md)
 import { attach as clubsAttach } from './assets/venues/clubs/page.js';   // THE TWO CLUBS (docs/venues-clubs.md)
 import { attach as rinkAttach } from './assets/venues/rink/page.js';   // THE ICE RINK (docs/venues-rink.md)
+import { attach as schoolAttach } from './assets/venues/school/page.js';   // THE THEATRE SCHOOL (docs/venues-school.md)
 import { attach as cinemaAttach } from './assets/venues/cinema/page.js';   // THE PERSIMMON, the cinema (docs/venues-cinema.md)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // the rigging structures merge into one mesh each
 
@@ -1353,7 +1354,7 @@ function hitTri(t, ox, oy, oz, dx, dy, dz, far) {
 const builtRay = new THREE.Raycaster(), builtO = new THREE.Vector3(), builtD = new THREE.Vector3();
 function builtHit(ox, oy, oz, dx, dy, dz, far) {
   if (!(far > 0)) return Infinity;
-  const door = Math.min(doorsHit(ox, oy, oz, dx, dy, dz, far), underHit(ox, oy, oz, dx, dy, dz, far), vwLiftHit(ox, oy, oz, dx, dy, dz, far), escHit(ox, oy, oz, dx, dy, dz, far), CLUBS.hit(ox, oy, oz, dx, dy, dz, far), RINK.hit(ox, oy, oz, dx, dy, dz, far), CINE.hit(ox, oy, oz, dx, dy, dz, far), WW.grid ? WW.grid.hit(ox, oy, oz, dx, dy, dz, far) : Infinity);   // and THE FIFTH SHOW's sets, THE ESCAPE ROOMS' doors, and Theatre 2's lifts, gates and rails (THE UNDERGROUND)
+  const door = Math.min(doorsHit(ox, oy, oz, dx, dy, dz, far), underHit(ox, oy, oz, dx, dy, dz, far), vwLiftHit(ox, oy, oz, dx, dy, dz, far), escHit(ox, oy, oz, dx, dy, dz, far), CLUBS.hit(ox, oy, oz, dx, dy, dz, far), RINK.hit(ox, oy, oz, dx, dy, dz, far), SCHOOL.hit(ox, oy, oz, dx, dy, dz, far), CINE.hit(ox, oy, oz, dx, dy, dz, far), WW.grid ? WW.grid.hit(ox, oy, oz, dx, dy, dz, far) : Infinity);   // and THE FIFTH SHOW's sets, THE ESCAPE ROOMS' doors, and Theatre 2's lifts, gates and rails (THE UNDERGROUND)
   if (!built.children.length) return door;
   builtRay.set(builtO.set(ox, oy, oz), builtD.set(dx, dy, dz)); builtRay.far = Math.min(far, door);
   const h = builtRay.intersectObjects(built.children, true);
@@ -20256,6 +20257,7 @@ function buildHouse2(src) {
   MIDTOWN.foh = FOH_API;                                     // THE FRONT OF HOUSE: built, load(key), check()
   MIDTOWN.trapdoor = TD_API;                                 // THE TRAPDOOR: .v, hours(date), headcount(date), counters(), view(), check()
   MIDTOWN.escape = ESC_API;                                  // THE ESCAPE ROOMS: .c, order(room, what), panel(), check()
+  MIDTOWN.venues = Object.assign(MIDTOWN.venues || {}, { school: SCHOOL }); SCHOOL.load().then(() => { SCHOOL.tick(0); SCHOOL.addViews(VIEWS, go); }).catch(e => console.error('school: not loaded —', e));      // THE THEATRE SCHOOL
   MIDTOWN.venues = Object.assign(MIDTOWN.venues || {}, { rink: RINK }); RINK.load().then(() => { RINK.tick(0); RINK.addViews(VIEWS, go); }).catch(e => console.error('ice rink: not loaded —', e));      // THE ICE RINK
   MIDTOWN.venues = Object.assign(MIDTOWN.venues || {}, { comedy: CLUBS.comedy, music: CLUBS.music, clubs: CLUBS }); CLUBS.load().then(() => { CLUBS.tick(0); CLUBS.addViews(VIEWS, go); }).catch(e => console.error('clubs: not loaded —', e));      // THE TWO CLUBS
   MIDTOWN.venues = Object.assign(MIDTOWN.venues || {}, { cinema: CINE }); CINE.ui(go, VIEWS);
@@ -29772,6 +29774,7 @@ function h1Cull() {
 function vwMonCull(on, list) {
   if (!on) { if (list) for (const o of list) o.visible = true; return null; }
   { const e = RINK.cull(); if (e) return e; }                 // THE ICE RINK: in it, nothing else
+  { const e = SCHOOL.cull(); if (e) return e; }               // THE THEATRE SCHOOL: in it, nothing else
   { const e = CLUBS.cull(); if (e) return e; }                // THE TWO CLUBS: in one of them, nothing else
   { const e = escCull(); if (e) return e; }                   // THE TRAPDOOR'S CULL
   { const c = CINE.cull(); if (c) return c; }                 // THE PERSIMMON'S CULL
@@ -34857,6 +34860,7 @@ const CHECK_ALL = [
   ['trapdoor', 'both', M => M.trapdoor.check()],   // THE TRAPDOOR (2026-12-23): after escape, which loads the building
   ['trapdoor.tower', 'both', M => M.trapdoor.tower.check()],   // its tower: the floors, whose they are, the side stair and lifts reaching every one
   ['venues.rink', 'both', M => M.venues.rink.check()],   // THE ICE RINK
+  ['venues.school', 'both', M => M.venues.school.check()],   // THE THEATRE SCHOOL
   ['venues.comedy', 'both', M => M.venues.comedy.check()], ['venues.music', 'both', M => M.venues.music.check()],   // THE TWO CLUBS
   ['venues.cinema', 'both', M => M.venues.cinema.check()],   // THE PERSIMMON
   ['street.towers', 'both', M => M.street.towers ? M.street.towers.check() : { pass: false, summary: 'street towers: FAIL not built' }],
@@ -43346,6 +43350,7 @@ function stApplyK() {
 // Where the camera is, for drawing: 'street' (outdoors), 'lobby' or 'foyer' (the street through their doors), or 'in'.
 function stWhere(p) {
   if (RINK.inside && p === camera.position) return 'in';         // THE ICE RINK
+  if (SCHOOL.inside && p === camera.position) return 'in';       // THE THEATRE SCHOOL
   if (CLUBS.inside && p === camera.position) return 'in';        // THE TWO CLUBS
   { const e = escWhere(p); if (e) return e; }                    // THE ESCAPE ROOMS: the street from its lobby, not from the rest of it
   { const c = CINE.where(p); if (c) return c; }                  // THE PERSIMMON: the street from its front hall, not from the rest of it
@@ -43530,6 +43535,11 @@ const CLUBS = clubsAttach({ THREE, renderer, scene, camera, canvas, side: () => 
   walk: { active: () => walking, hold: v => { ESC.held = v; keys.clear(); }, sit: (at, to) => { if (walking) setMode(false); tween = { t: 0, start: performance.now(), p0: camera.position.clone(), t0: orbit.target.clone(), p1: new THREE.Vector3(...at), t1: new THREE.Vector3(...to) }; },
     move: (p, y, v = 0) => { tween = null; camera.position.set(p[0], p[1] + 1.6, p[2]); camera.updateMatrixWorld(); if (!walking) setMode(true); player.pos.set(p[0], p[1], p[2]); player.vel.set(0, 0, 0); player.onGround = true; if (y !== undefined) { yaw = y; pitch = v; } placeCamera(); } } });
 let clubsSfx = null;
+// THE THEATRE SCHOOL (docs/venues-school.md; assets/venues/school/): The Quaverley School, under Alder & Vane. A shut door with "Coming soon" on its board until he buys it (Money, Buy)
+const SCHOOL = schoolAttach({ THREE, renderer, scene, camera, canvas, side: () => SIDES.side, requestRender, now: () => hsNowMs(), date: ms => urcDate(ms), quality: () => PERF.lite >= 1 ? 'low' : 'high', street: () => stBuilt && { F: stBuilt.F, regions: stBuilt.regions, wB: stBuilt.wB, ground: STREET.top }, streetShown: () => !!(stBuilt && stBuilt.shown), night: () => ST_U.k.value, audio: () => escCtx(),
+  sfx: (n, p) => { clubsSfx ??= import('./assets/escape-rooms/sfx.js').then(m => { clubsSfx.play = m.makeSfx(escCtx); }); if (clubsSfx.play) clubsSfx.play(n, p); }, wait: () => BOOT.on, owner: () => MON.L && MON.L.own ? MON.L.own.school() : undefined, onChosen: () => { if (MON.L) { MON.L.forget(); MON_LIVE.all = false; } },
+  walk: { active: () => walking, hold: v => { ESC.held = v; keys.clear(); }, sit: (at, to) => { if (walking) setMode(false); tween = { t: 0, start: performance.now(), p0: camera.position.clone(), t0: orbit.target.clone(), p1: new THREE.Vector3(...at), t1: new THREE.Vector3(...to) }; },
+    move: (p, y, v = 0) => { tween = null; camera.position.set(p[0], p[1] + 1.6, p[2]); camera.updateMatrixWorld(); if (!walking) setMode(true); player.pos.set(p[0], p[1], p[2]); player.vel.set(0, 0, 0); player.onGround = true; if (y !== undefined) { yaw = y; pitch = v; } placeCamera(); } } });
 // THE ICE RINK (docs/venues-rink.md; assets/venues/rink/): The Cold Shoulder, in the block that closes the street's west end. Shut, with "Coming soon" in its windows, until he buys it (Money, Buy)
 const RINK = rinkAttach({ THREE, renderer, scene, camera, canvas, side: () => SIDES.side, requestRender, now: () => hsNowMs(), date: ms => urcDate(ms), quality: () => PERF.lite >= 1 ? 'low' : 'high', street: () => stBuilt && { F: stBuilt.F, regions: stBuilt.regions, wB: stBuilt.wB, ground: STREET.top }, streetShown: () => !!(stBuilt && stBuilt.shown), night: () => ST_U.k.value,
   sfx: (n, p) => { clubsSfx ??= import('./assets/escape-rooms/sfx.js').then(m => { clubsSfx.play = m.makeSfx(escCtx); }); if (clubsSfx.play) clubsSfx.play(n, p); }, wait: () => BOOT.on, owner: () => MON.L && MON.L.own ? MON.L.own.rink() : undefined, onTeam: () => { if (MON.L) { MON.L.forget(); MON_LIVE.all = false; } },
@@ -48465,6 +48475,7 @@ renderer.setAnimationLoop(() => {
   if (ready && fohTick(dt)) moving = true;                   // THE FRONT OF HOUSE: its places loaded when near, shown only near, the boards by the clock, the fronts by the street's night
   if (ready && CINE.tick(dt)) moving = true;                 // THE PERSIMMON: loaded and run only near it, off this frame's dt
   if (ready && escTick(dt)) moving = true;                   // THE TRAPDOOR: loaded and run only near it, off this frame's dt
+  if (ready && SCHOOL.tick(dt)) moving = true;               // THE THEATRE SCHOOL: its door on the street; its rooms once it is his
   if (ready && RINK.tick(dt)) moving = true;                 // THE ICE RINK: its front on the street; the hall once it is his
   if (ready && CLUBS.tick(dt)) moving = true;                // THE TWO CLUBS: their doors on the street; their insides once they are his
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
