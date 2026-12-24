@@ -99,6 +99,7 @@
    "name": "Front desk",
    "floor": "f1",
    "weekday": 3,
+   "kartWeekday": 1,
    "weekend": 4,
    "rate": 19,
    "swap": -30
