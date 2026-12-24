@@ -42589,7 +42589,7 @@ const ESC_API = {
 async function escVisit(views, done, fn, name) {
   const keep = { p: camera.position.clone(), q: camera.quaternion.clone(), t: orbit.target.clone(), w: walking }, C0 = !!ESC.C, frame = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); await ESC_API.start(); const V = ESC.C; if (!V) return { pass: false, summary: `${name}: FAIL: ${ESC.err.join('; ')}` };
   try { if (walking) setMode(false); if (col.stale) buildCollider(); for (const v of views) { camera.position.set(...VIEWS[v][0]); camera.updateMatrixWorld(); for (let i = 0; i < 6000; i++) { V.tick(0.016); if (!V.loading && i > 3 && done(V, v)) break; await frame(); if (i % 40 === 0) await new Promise(r => requestAnimationFrame(r)); } } const r = await fn(V); if (!C0) r.summary += ' · loaded for the check'; return r; }
-  finally { camera.position.copy(keep.p); camera.quaternion.copy(keep.q); orbit.target.copy(keep.t); camera.updateMatrixWorld(); V.tick(0); if (keep.w) setMode(true); requestRender(); }
+  finally { if (!keep.w && walking) setMode(false);      /* (a check that stood him up sets him down: left walking, the far side of the street would take the page there) */ camera.position.copy(keep.p); camera.quaternion.copy(keep.q); orbit.target.copy(keep.t); camera.updateMatrixWorld(); V.tick(0); if (keep.w) setMode(true); requestRender(); }
 }
 const TD_API = {
   get on() { return ESC.on; }, get v() { return ESC.C; }, spec: ESC, start: () => ESC_API.start(),
