@@ -18,7 +18,7 @@ When it is open:
 
 - **Getting about.** Two brass lifts and a wide stair in the middle. The left-hand buttons call lift A. Lift B goes round by itself all day, stopping at every floor: the visitors use it, and so can you. Look at a button and press E.
 - **Behind the scenes.** Every level has a staff area at the back, with a kitchenette, lockers, a table and a cleaners' cupboard. A staff stair and a big freight lift join them all. "Staff areas" in Go to takes you to this floor's, then the next at every press.
-- **Hours.** Weekdays 10:00 am to 8:00 pm. Weekends 8:00 am to 11:00 pm. Holiday weeks keep weekend hours: Christmas to New Year's Day, Presidents' Day, spring break (the third week of March), Memorial Day, July 4, Labor Day and Thanksgiving. A day you mark as extended on the website keeps weekend hours too. Outside
+- **Hours.** Weekdays 4:00 pm to 9:00 pm (a weekday he marks `full` on the calendar: 10:00 am to 8:00 pm). Weekends 8:00 am to 11:00 pm. Holiday weeks keep weekend hours: Christmas to New Year's Day, Presidents' Day, spring break (the third week of March), Memorial Day, July 4, Labor Day and Thanksgiving. A day you mark as extended on the website keeps weekend hours too. Outside
   hours the street doors are locked and the lights are low. The doors open 20 minutes early for teams with the day's first escape games.
 - **Who comes.** About 450 people on a weekday and 1,000 to 1,500 on a busy day, never nobody. It is quiet at opening, fuller at lunch, fuller again after school and work, busiest at about 6:00 to 7:00 pm. They walk in off Broadway, buy a ticket, use a locker, ride or climb to what they came for, eat, and go home.
 - **You can play everything**, any time it is open and something is free. No ticket needed.

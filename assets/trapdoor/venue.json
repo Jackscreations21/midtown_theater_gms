@@ -17,7 +17,7 @@
   { "id": "f2", "level": 2, "name": "2nd floor: the escape rooms", "button": "2", "y": 4.8, "height": 4.8, "clear": 4.5, "attractions": ["escape"] },
   { "id": "f3", "level": 3, "name": "3rd floor: the arcade", "button": "3", "y": 9.6, "height": 4.2, "clear": 3.9, "attractions": ["arcade"] },
   { "id": "f4", "level": 4, "name": "4th floor: bowling", "button": "4", "y": 13.8, "height": 4.2, "clear": 3.9, "attractions": ["bowling"] },
-  { "id": "f5", "level": 5, "name": "5th floor: axes and darts", "button": "5", "y": 18.0, "height": 4.2, "clear": 3.9, "since": "2026-12-24", "rent": false, "attractions": ["axe"] }
+  { "id": "f5", "level": 5, "name": "5th floor: axes and darts", "button": "5", "y": 18.0, "height": 4.2, "clear": 3.9, "since": "2026-12-24", "attractions": ["axe"] }
  ],
  "outdoor": [
   { "id": "yard", "level": 0, "name": "The courtyard: go-karts", "button": "K", "y": -0.66, "height": 40, "clear": 40, "outdoor": true, "attractions": ["karts"], "note": "not one of `floors`: the lifts, stairs and slabs are made from that list" }
@@ -121,7 +121,7 @@
   },
   "climb": {
    "note": "a hall of its own on the 3rd floor's level, hung on the back of the building over the back lane (docs/trapdoor/extras.md): eight metres high, glazed towards the go-karts. In by a door in the arcade's back wall. annex: it stands outside `inside`",
-   "ready": false, "annex": true, "name": "Climbing", "sign": "THE OVERHANG", "what": "Climbing, ropes and boulders", "floor": "f3", "clear": 8.1,
+   "ready": true, "annex": true, "name": "Climbing", "sign": "THE OVERHANG", "what": "Climbing, ropes and boulders", "floor": "f3", "clear": 8.1,
    "outline": [[1.4, 39.6], [20.6, 39.6], [20.6, 45.9], [1.4, 45.9]],
    "zones": { "arrive": [1.4, 7.0, 39.6, 45.9], "ropes": [7.0, 20.6, 39.6, 45.9] },
    "suggest": "The desk, harnesses and a bench by the door (x 1.4 to 7); eight auto-belay lines up the blind wall, z 39.6 (the building's own back, 8.1 m of it); the bouldering wall across the east end, x 17 to 20.6, no higher than 4.2 m, over thick mats. The south wall, z 45.9, is glass from 1.0 to 7.4 m: the go-karts see the climbers and the climbers see the go-karts. Leave a way 1.4 m wide along it.",

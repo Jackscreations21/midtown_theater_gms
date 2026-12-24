@@ -9,7 +9,7 @@
   "breakLong": 30,
   "longFrom": 6.5,
   "note": "minutes. The early shift comes 30 minutes before the doors open; the late shift half an hour before the middle of the day; a break is 20 minutes, 30 in a shift longer than six and a half hours. swap (on a role): minutes from the middle of the day at which that team changes over, so the building never changes over all at once. oneShift: on a day open this many hours or fewer there is one team, not two, and nobody changes over",
-  "oneShift": 6
+  "oneShift": 4
  },
  "teams": {
   "manager": {
@@ -334,7 +334,7 @@
    "name": "Axes: desk, darts and bar",
    "floor": "f5",
    "for": "axe",
-   "weekday": 4,
+   "weekday": 3,
    "weekend": 4,
    "rate": 19,
    "swap": 20

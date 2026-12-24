@@ -16,7 +16,7 @@ export function makeCrowd(V, H, o = {}) {
   const C = H.crowd, cache = new Map(), OWN = Object.keys(V.attractions).filter(k => V.attractions[k].own), OPEN = () => new Set([...(o.open || Object.keys(V.attractions)), ...OWN]), M = 60;
   const level = (type, m) => { const T = C.curve[type], h = Math.floor(m / 60), a = T[h] ?? 0, b = T[h + 1] ?? T[h] ?? 0; return a + (b - a) * (m / 60 - h); };
   // how many should be in the building at minute m of a day that keeps `type` hours
-  const target = (q, m) => m < q.open || m > q.close ? 0 : Math.max(m < q.close - 25 ? C.least : 0, C.peak[q.type] * level(q.type, m));
+  const target = (q, m) => m < q.open || m > q.close ? 0 : Math.max(m < q.close - 25 ? C.least : 0, C.peak[q.type] * level(q.curve || q.type, m));
   const grows = open => Object.entries(C.adds || {}).reduce((n, [k, w]) => n + (open.has(k) ? w : 0), 1);      // (what the attractions added since bring with them)
   function make(key, q, open, L = {}) {
     const r = rng(hash(key + '|the trapdoor')), S0 = Object.entries(C.share).filter(([k]) => !['karts', 'axe', 'climb', 'vr'].includes(k)), rush = (0.92 + 0.16 * r()) * (0.3 + 0.7 * S0.reduce((n, [k, w]) => n + (!V.attractions[k] || open.has(k) ? w : 0), 0) / S0.reduce((n, [, w]) => n + w, 0)) * grows(open),   // (attractions that have not opened yet keep people away)
