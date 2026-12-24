@@ -1,10 +1,10 @@
 # What the theatre school wants from the game
 
-Nothing outside this folder is edited here. Every change below was put into scratch copies of the page and of the books (main at 1b8627d, which has the clubs in it) by a script and tried there; what was tried is in the pull request. Until they are in, the game loads nothing of the school.
+Nothing outside this folder is edited here. Every change below was put into scratch copies of the page and of the books (main at bfa125c, which has the clubs and the cinema in it) by a script and tried there; what was tried is in the pull request. Until they are in, the game loads nothing of the school.
 
 **The two parts belong together.** With the page's lines alone the door says "Coming soon" for ever. With the books' lines alone the school could be bought and could never be entered.
 
-Each **Find** is in its file once (at 1b8627d: the clubs are in, the cinema is not). If another venue goes in first, the few places all of us touch are said below.
+Each **Find** is in its file once (at bfa125c: the clubs and the cinema are in, the rink is not). If another venue goes in first, the few places all of us touch are said below.
 
 ## 1. midtown.html
 
@@ -133,13 +133,13 @@ What it uses of the page: the street as built (its frame and the named fronts), 
 Find:
 
 ```js
-makeBooks(await get('../venues/clubs/data.json'))
+makeBooks(await get('../venues/cinema/rates.json'))
 ```
 
 put in its place:
 
 ```js
-makeBooks(await get('../venues/clubs/data.json')), school: (await take('../venues/school/money.js')).makeBooks(await get('../venues/school/data.json'))
+makeBooks(await get('../venues/cinema/rates.json')), school: (await take('../venues/school/money.js')).makeBooks(await get('../venues/school/data.json'))
 ```
 
 ### assets/money/own.js
@@ -147,13 +147,13 @@ makeBooks(await get('../venues/clubs/data.json')), school: (await take('../venue
 Find:
 
 ```js
-export function makeOwn({ cat, street = null, venue = null, io, rates, clubs = null }) {
+export function makeOwn({ cat, street = null, venue = null, io, rates, clubs = null, cinema = null }) {
 ```
 
 put in its place:
 
 ```js
-export function makeOwn({ cat, street = null, venue = null, io, rates, clubs = null, school = null }) {
+export function makeOwn({ cat, street = null, venue = null, io, rates, clubs = null, cinema = null, school = null }) {
 ```
 
 Find:
@@ -210,7 +210,7 @@ put in its place:
 "name": "The Quaverley School, a theatre school", "what": "Dance, singing and acting classes after school and at weekends, a showcase each term, on Broadway across from The Trapdoor. You set the fees and the classes. The space is rented", "price": 1200000, "week": 4800, "earns": "about $4,800 a week over a year: a term week makes $9,000 to $14,000, a shut week in the holidays costs $20,000", "state": "ready"
 ```
 
-If the cinema or the rink goes in first, `makeOwn`'s list and the call in `venue.js` are longer: add `school = null` and `school: …` at the end of each, and leave the rest.
+If the rink goes in first, `makeOwn`'s list and the call in `venue.js` are longer: add `school = null` and `school: …` at the end of each, and leave the rest.
 
 A finished day never changes: a term can only be settled before it starts. Rent goes by the hour, open or shut; the rest of a day counts when its last class is over. **`week` for the Buy tab: $4,800.** `docs/money.md` wants a line pointing at `docs/venues-school.md`.
 
