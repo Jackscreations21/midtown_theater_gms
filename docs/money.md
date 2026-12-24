@@ -101,9 +101,9 @@ From 24 December 2026 an ordinary weekday is open 4:00 pm to 9:00 pm (`weekday` 
 |---|---|---|---|---|---|---|---|---|
 | Weekdays 10 to 8, rent paid | -7,447 | -9,488 | -8,509 | -8,957 | -9,937 | 18,517 | 21,231 | -4,590 |
 | Weekdays 4 to 9, his building, climbing | -3,424 | -5,150 | -3,687 | -4,253 | -4,897 | 27,252 | 29,940 | 35,781 |
-| With the changes below, and virtual reality | -3,521 | -5,167 | -3,772 | -3,322 | -3,384 | 34,035 | 37,432 | 52,301 |
+| With the changes below, virtual reality, and the new floors' own staff | -4,794 | -6,422 | -5,043 | -4,550 | -4,612 | 31,294 | 34,596 | 40,469 |
 
-A holiday week (15 to 21 February 2027): 121,452, then 178,477, then 236,780.
+A holiday week (15 to 21 February 2027): 121,452, then 178,477, then 215,873. (The staff of the three new floors, once really on the roster, cost about $11,800 a week more than the figures that stood in for them. One team instead of two on a weekday evening, `oneShift` 5 in `staff/roster.json`, would save about $3,900 a week: not done.)
 
 An evening loses about what a shut day would cost, so it pays to open. (`tools/money-check.mjs`; the figures move a little when the crowd does.)
 
