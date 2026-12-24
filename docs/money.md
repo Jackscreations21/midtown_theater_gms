@@ -44,7 +44,7 @@ numbers each time, **from the first day**, so a changed price changes the past a
 - His own play and his own booked escape rooms are free, and no team has that hour.
 - Kept in the browser: `midtown.money` (the start date, purchases, those first-seen days), read as untrusted text; `midtown.money.days`, finished days' totals, only to save adding them
   up again (a day of The Trapdoor's takes about 50 ms). **Another browser or computer has its own purchases**: the receipt codes are what carries over.
-- Not in it: tax, theatre bars and merchandise, touring, awards.
+- Not in it: tax, awards.
 
 `MIDTOWN.money`: `balance()`, `today()`, `day(date)`, `range(from, to)`, `buy(id, { for })`, `bought()`, `receipt(code)`, `panel(tab)`, `check()` (each a Promise). `check()` is the `money` row of `MIDTOWN.checkAll()`.
 
@@ -126,6 +126,16 @@ An evening loses about what a shut day would cost, so it pays to open. (`tools/m
 `assets/money/sponsors.json` (nine things, two or three invented companies each) and `sponsors.js`. The Money panel's Sponsors tab: nothing is sponsored until he chooses; a deal pays on the day it starts and on that day of each month, and when its term is over he chooses again. Kept in `midtown.money.sponsors`: `{ deals: [{ thing, offer, from }] }`. A thing with no opening date cannot be signed for yet. The names go under the marquees, on the league boards, in the passage to the track and on the board of thanks in The Trapdoor's lobby.
 
 Sizes: small theatres ask [$2,500](https://www.playersring.org/sponsor/) for a show's sponsor, bigger ones [$5,000 to $25,000](https://www.purplerosetheatre.org/?p=453) or [$15,000 to $50,000](https://www.hartfordstage.org/production-sponsor) for a production; a local team's banner is [$250 to $1,000 a season](https://www.teamsnap.com/blog/brand-marketing/cost-to-sponsor-a-local-sports-team). I found no price for a bowling league, so those are near the team's. All of them taken together bring $17,000 to $24,400 a month.
+
+## The theatres' bars, stands, premium and rush seats
+
+From `assets/foh/sales/` (its figures and sources: `docs/foh-sales.md`); `venue.js` hands them to the ledger, so nothing in the page has to. Each performance has lines of its own: Bar and snacks, Merchandise, Premium seats (only what they bring over the price already counted), Rush tickets, and the cost of running it all. None on a dark day, none before `opened` in its `rates.json`.
+
+With four shows a week leaves about $327,000 more: house 1 $34,711, Theatre 2 $6,826, the Van Wezel $105,685, Carol Morsani $180,256 (25 to 31 January 2027). Held against what I could find:
+
+- **The bar**, $2.21 to $5.29 a head: fair, if anything low. One estimate from a Broadway bar contract makes it [$6.13 in 2026 money](https://jharbour.substack.com/p/the-residual); a cinema chain reported $7.99 a head in 2023 (search).
+- **Merchandise**, about $1.85 to $4.50 a head: careful. I found no published figure either. One thing is kinder than life: at Hamilton and Beetlejuice, other people's shows, part of the merchandise would go to their owners. A 15 % share would take about $7,600 a week off.
+- **Premium seats** are the generous part, about $190,000 of the week before royalties and fees: between 82 and 100 % of them sell every night, the Van Wezel's new musical included. For a hit that is believable; for a new show at $139 I would expect fewer.
 
 ## The arcade's gift shop
 

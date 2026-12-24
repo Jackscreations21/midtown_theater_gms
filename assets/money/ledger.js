@@ -28,9 +28,10 @@ const FLOOR_OF = { escape: 'f2', arcade: 'f3', bowling: 'f4', lasertag: 'b1', mi
 const line = (name, why, parts) => { parts = parts.filter(p => p[1]); return { name, why, parts, amount: sum(parts, p => p[1]) }; };
 const group = (id, name, note, lines) => { const income = sum(lines, l => sum(l.parts, p => Math.max(0, p[1]))), cost = -sum(lines, l => sum(l.parts, p => Math.min(0, p[1]))); return { id, name, note, lines, income, cost, net: income - cost }; };
 
+// sales: the theatres' bars, stands, premium and rush seats (assets/foh/sales/takings.js; venue.js brings it), or left out
 // own: what he owns and owes (own.js; venue.js brings it), or left out: then only the loan he started with
 // sponsors: () → { due(key) → [{ name, company, amount, n, of }] }, what is paid on a date (sponsors.js), or left out
-export function makeLedger({ rates, houses, venue = null, start = rates.start.date, sponsors = null, own = venue && venue.own || bareOwn(rates) }) {
+export function makeLedger({ rates, houses, venue = null, start = rates.start.date, sponsors = null, sales = venue && venue.sales || null, own = venue && venue.own || bareOwn(rates) }) {
   const cache = new Map(), S = { ...rates.start, date: start }, loan = S.how === 'loan' ? S.loan : null, seed = loan ? loan.amount : S.cash;
   const holidayOf = key => { const md = key.slice(5); for (const [a, b, n] of rates.calendar.holidays) if (a <= b ? md >= a && md <= b : md >= a || md <= b) return n; return null; };
   // what the day does to a seat's price
@@ -43,8 +44,8 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
   function show(h, key, C, matinee) {
     const Q = rates.houses[h], n = soldOf(Q, h, key, C, matinee), [k, say] = priceDay(key, matinee), parts = []; let left = n;
     Q.bands.forEach((b, i) => { const m = i === Q.bands.length - 1 ? left : Math.min(left, R(n * b.share)), p = R(b.price * k); left -= m; parts.push([`${m.toLocaleString('en-US')} × ${b.name.toLowerCase()} at ${money(p)}`, m * p]); });
-    const takes = sum(parts, p => p[1]), costs = Q.show.map(c => [c.name, -c.amount]).concat(Q.share.map(c => [`${c.name} (${c.pct}% of the tickets)`, -R(takes * c.pct / 100)])), at = clock12(C);
-    return { sold: n, takes, lines: [line(`Tickets, the ${at} show`, `${n.toLocaleString('en-US')} of ${(Q.sell.of === 'reach' ? Q.reach : Q.seats).toLocaleString('en-US')} seats sold, ${say}`, parts), line(`Running the ${at} show`, 'Paid at every performance', costs)] };
+    const takes = sum(parts, p => p[1]), costs = Q.show.map(c => [c.name, -c.amount]).concat(Q.share.map(c => [`${c.name} (${c.pct}% of the tickets)`, -R(takes * c.pct / 100)])), at = clock12(C), more = sales ? sales.lines({ house: h, date: key, curtain: C, matinee, sold: n, seats: Q.sell.of === 'reach' ? Q.reach : Q.seats, reach: Q.reach, k }).map(l => line(...l)) : [];
+    return { sold: n, takes, lines: [line(`Tickets, the ${at} show`, `${n.toLocaleString('en-US')} of ${(Q.sell.of === 'reach' ? Q.reach : Q.seats).toLocaleString('en-US')} seats sold, ${say}`, parts), line(`Running the ${at} show`, 'Paid at every performance', costs), ...more] };
   }
   function house(h, key, t) {
     const Q = rates.houses[h], P = perfs(h, key), f = Math.min(1, t / 86400), lines = []; let to = null;
@@ -103,7 +104,7 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
   const L = { rates, seed, loan, pay, own, day, total, range, perfs, show, holidayOf, start: S.date, known: key => totals.has(stamp(key)), forget: () => { totals.clear(); cache.clear(); own.forget(); },
     // the finished days before `before`, for the page to put away, and back in (only whole numbers under the same marks count)
     keep: before => Object.fromEntries([...totals].filter(([k]) => k.slice(0, 10) < before)), restore: o => { let n = 0; for (const k in o) { const v = o[k]; if (dateOf(k.slice(0, 10)) && Array.isArray(v) && v.length === 2 && v.every(Number.isSafeInteger) && !totals.has(k)) { totals.set(k, [v[0], v[1]]); n++; } } return n; },
-    print: seedOf(JSON.stringify(['own', rates, start, Object.entries(houses).map(([h, H]) => [h, H.curtain, H.matinee, H.matineeDays, H.opens, H.dark]), venue && venue.print])).toString(36),
+    print: seedOf(JSON.stringify(['own', rates, start, Object.entries(houses).map(([h, H]) => [h, H.curtain, H.matinee, H.matineeDays, H.opens, H.dark]), venue && venue.print, sales && sales.print])).toString(36),
     // what the builder took at his word (rates.json's `charged`), from its date on
     charged: now => (Array.isArray(rates.charged) ? rates.charged : []).filter(c => c && Number.isSafeInteger(c.price) && c.price >= 0 && dateOf(c.date) && (!now || c.date <= now.key)),
     balance(now, buys = []) { if (own.street) own.street(now); return seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) - sum(this.charged(now), c => c.price) + own.capital(now); } };
