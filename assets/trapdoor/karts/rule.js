@@ -13,7 +13,7 @@ export const PATTERN = ['gas', 'electric', 'gas', 'open', 'electric', 'gas', 'el
 export const ROUTINE = { staffIn: -30, doorsUp: -28, out: [-27, -17], ready: [-17, -11], walk: [-11, -5], in: [14, 22], tuck: [22, 25], doorsDown: 26, lightsOff: 28 };
 export const FIRST = 15, LAST = 30;                                                // the first session starts 15 minutes after the doors, the last 30 before they shut
 // one session, seconds from its start S (the booked time): the visitors' and the karts' clock
-export const HEAT = { arrive: -420, desk: -385, change: -330, brief: [-250, -130], belt: -55, out: 0, green: 45, flag: 45 + RACE, back: 600, podium: [665, 730], leave: 840 };
+export const HEAT = { arrive: -420, desk: -385, change: -330, brief: [-250, -130], belt: -55, out: 0, green: 45, flag: 45 + RACE, back: 618, podium: [680, 745], leave: 840 };
 const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 // sunset in New York, minutes after midnight, summer time counted: within a few minutes, which is all a floodlight needs
 export function sunset(key) { const d = dateOf(key); if (!d) return 1080; const n = Math.round((d - new Date(d.getFullYear(), 0, 1, 12)) / 864e5) + 1, B = 2 * Math.PI * (n - 81) / 364, eq = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), dec = 0.4093 * Math.sin(2 * Math.PI * (284 + n) / 365), h = Math.acos((Math.sin(-0.0145) - Math.sin(0.7112) * Math.sin(dec)) / (Math.cos(0.7112) * Math.cos(dec))), y = d.getFullYear(), nth = (m, k) => { const f = new Date(y, m, 1, 12); return plus(f, (7 - f.getDay()) % 7 + 7 * (k - 1)); }, dst = d >= nth(2, 2) && d < nth(10, 1); return Math.round(720 - eq - 4 + h * 229.183 + (dst ? 60 : 0)); }
