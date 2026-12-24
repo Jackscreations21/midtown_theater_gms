@@ -930,7 +930,7 @@ PRODUCTIONS['wrong-way'] = { key: 'wrong-way', title: 'WRONG WAY', name: 'Wrong 
   playlist: 'assets/wrong-way-show.json', engine: 'assets/wrong-way/show.js', mods: { act1: 'assets/wrong-way/scenery-act1.js', act2: 'assets/wrong-way/scenery-act2.js', company: 'assets/wrong-way/company.js', crew: 'assets/wrong-way/crew.js', portal: 'assets/wrong-way/portal.js', sfx: 'assets/wrong-way/sfx.js', grid: 'assets/wrong-way/walk-grid.js' } };
 // its state (declared here: the hooks beside the Understudy's ask it from the first frame)
 const WW = { on: false, want: null, phase: null, now: false, atOnce: false, auto: /[?&]production=wrong-way\b/.test(location.search), key: 'midtown-vw-wrongway', curtain: 0, api: {}, show: null, group: null, M: null, D: null, S: null, look: null, lookP: NaN, lit: false,
-  dirty: true, info: '', lightMs: 0, struckAt: 150, box: [[-16, -0.5, -1.4], [16, 14, 17]], gain: { src: 3.1, amb: 0.55, body: 5, haze: 0.05, hazeAcc: 0.12, rig: 1 } };   // struckAt: s into the interval by which Act One's set is off
+  dirty: true, info: '', lightMs: 0, box: [[-16, -0.5, -1.4], [16, 14, 17]], gain: { src: 3.1, amb: 0.55, body: 5, haze: 0.05, hazeAcc: 0.12, rig: 1 } };
 // HAMILTON NATIVE IN HOUSE 1 (2026-12-21, J4 of the plan "Hamilton alongside"): the same production played where it was made — its
 // set and rig on house 1's stage, its company, its band in house 1's own pit, its cues, blocking, costumes and dance — and nothing of
 // it on the Van Wezel's stage: no mirror (THE THIRD HOUSE: HAMILTON ON ITS STAGE builds an empty one), no Van Wezel dressing, no fitted
@@ -46435,7 +46435,7 @@ function wwOffStage(now = WW.atOnce) {
   return wwSay(now ? 'The Understudy back at once' : 'The curtain in; then Wrong Way goes and The Understudy is loaded in');
 }
 function wwStrike() {                                         // Wrong Way off: everything of it let go, everything it moved put back, The Understudy in
-  const now = WW.now; wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
+  const now = WW.now; wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwDock(null); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
   if (WW.show) WW.show.dispose();
   for (const k of ['portal', 'crew', 'company', 'act2', 'act1']) { const m = WW.api[k]; if (m) try { m.dispose(); } catch (e) { console.warn(`wrong way: ${k} —`, e); } }
   if (WW.cosIds) { for (const k of WW.cosIds[0]) { delete COS.d.costumes[k]; COS.looks.delete(k); } for (const k of WW.cosIds[1]) delete COS.d.bodies[k]; WW.cosIds = null; WW.people = null; WW.seats = null; }
@@ -46465,7 +46465,7 @@ async function wwBuild() {
     g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.transparent && m.map && m.blending !== THREE.AdditiveBlending) m.userData.lxDecal = true; });
     g.traverse(o => { if (o.isLight) { o.visible = false; console.warn('wrong way: a light in the set was put out:', o.name); } });
     { const bk = new THREE.Mesh(new THREE.PlaneGeometry(25, 10.5, 60, 1), new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 1, side: THREE.DoubleSide })), q = bk.geometry.attributes.position;   // the house's upstage black: the dock door and the back wall masked
-      for (let i = 0; i < q.count; i++) q.setZ(i, 0.09 * Math.sin(q.getX(i) * 5.2)); bk.geometry.computeVertexNormals(); bk.position.set(0, 5.25, 12.7); bk.name = 'wrong way: upstage black'; bk.userData.noCollide = true; g.add(bk);
+      for (let i = 0; i < q.count; i++) q.setZ(i, 0.05 * Math.sin(q.getX(i) * 5.2)); bk.geometry.computeVertexNormals(); bk.position.set(0, 5.25, 12.765); bk.name = 'wrong way: upstage black'; WW.back = bk; bk.userData.noCollide = true; g.add(bk);
       const pd = new THREE.Mesh(new THREE.PlaneGeometry(17.2, 2.4), new THREE.MeshStandardMaterial({ color: 0x0b0a0c, roughness: 1 })); pd.rotation.y = Math.PI; pd.position.set(0, -1.35, -0.2); pd.name = 'wrong way: the pit\'s black, over its door and window'; pd.userData.noCollide = true; g.add(pd); }
     scene.add(g); WW.scene = null; WW.note = note; WW.dirty = true;
     WW.show = new M.Show(D, { stage: document.getElementById('stage') || document.body, level: routed => routed ? bldLevel('vw') : undPlace(), volume: () => THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1), ctx: wwSoundCtx, changed: () => { WW.dirty = true; requestRender(); }, view: () => { if (!walking && VIEWS[WW_SEAT]) go(WW_SEAT); }, hud: () => wwBtnText() });
@@ -46571,12 +46571,16 @@ function wwDrive(force) {
   const S = WW.M.sceneAt(WW.D, WW.show ? WW.show.P : -1), A = WW.api, key = `${S.id}|${S.t.toFixed(3)}`; if (!force && !WW.dirty && WW.scene === key) return S;
   const idNow = WW.scene ? WW.scene.split('|')[0] : '', part = S.change ? 'c' : S.act; WW.scene = key; WW.S = S;
   const one = S.act === 1, two = S.act === 2 || S.act === 0;
-  const str = S.act === 0 && S.t < WW.struckAt && !A.act1.stub, c = camera.position; A.act1.group.visible = one || str; A.act2.group.visible = two && !str;
+  const str = S.act === 0 && !A.act1.stub, c = camera.position, wings = two && !str && !A.act1.stub && c.z > 0.2 && Math.abs(c.x - UAIR_OFF.x) < 20 && c.y > 1.5; A.act1.group.visible = one || str || wings; A.act2.group.visible = two;
   if (A.act1.backstage !== undefined) A.act1.backstage = c.z > 0.2 && Math.abs(c.x - UAIR_OFF.x) < 20 && c.y > 1.5;   // (the wagons waiting in the wings are drawn only for someone who can see them)
   if (one) A.act1.setScene(S.id, S.t);
-  else if (str) A.act1.strike(S.t);                            // THE STRIKE of Act One's last set, behind the house curtain (scenery-act1.js: change 9)
+  else if (str) A.act1.strike(S.t);                            // THE STRIKE of Act One's last set, behind the house curtain (scenery-act1.js: change 9; assets/wrong-way-dock.json)
+  else if (wings) A.act1.strike(899);                          // (what of Act One was in nobody's way stands in the wings all through Act Two)
+  // the band loft and its curtain, hung over the stage: nothing can bring them through a door, so they are not there until nobody is looking
+  // up at where they hang (from the moment the lines are clear of it; at the latest as it starts down)
+  if (S.act !== 0) { A.act2.rigged = true; WW.rigUp = false; } else { if (S.t < 112) WW.rigUp = false; else if (!WW.rigUp) { camera.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), o = UAIR_OFF; WW.rigUp = !(c.z > 0 && Math.abs(c.x - o.x) < 20 && f.intersectsBox(new THREE.Box3(new THREE.Vector3(o.x - 9, o.y + 8, 1.4), new THREE.Vector3(o.x + 9, o.y + 21, 5.7)))); } A.act2.rigged = WW.rigUp; }
   if (WW.phase === 'on') { wwLines(one || str ? 1 : 2); wwPropsOn(one); wwHouseLines(S.act === 0 ? S.t : S.act === 2 ? Infinity : null); }
-  if (two && !str) A.act2.setScene(S.id, S.t);
+  if (two) A.act2.setScene(S.id, S.t);
   if (A.company) A.company.setScene(S.id, S.t); if (A.crew) A.crew.setScene(S.id, S.t);
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }   // (what the walk meets of the set, where it now stands: a few ms a frame, never in one)
   requestRender(); return S;
@@ -46592,14 +46596,19 @@ function wwSolid() {
    and its own lines are out. The two at the front, 3 and 5, come back only part of the way: the loft's curtain flies out between them, and in
    Act Two they stay over it. s: seconds into the intermission; Infinity: Act Two; null: at the house's trims. What somebody has in hand is his. */
 WW.flies = VWS_FLY.U.uFly.value;                                   // (each lineset's travel now: the clearance probe reads it)
-const WW_OUT = { lines: [3, 5, 9, 11, 13, 14, 16, 19], up: [152, 184], down: [380, 416], act2: { 3: 5.8, 5: 5.8 }, tall: { 5: 3.95, 9: 4.4, 11: 4.2, 13: 4.4, 16: 7.35, 19: 7.4 } };   // (tall: how high the loft stands in each line's own depth, over its foot, as measured)
+const WW_OUT = { lines: [3, 5, 9, 11, 13, 14, 16, 19], up: [84, 110], down: [380, 416], act2: { 3: 5.8, 5: 5.8 }, tall: { 5: 3.95, 9: 4.4, 11: 4.2, 13: 4.4, 16: 7.35, 19: 7.4 } };   // (tall: how high the loft stands in each line's own depth, over its foot, as measured)
 function wwHouseLines(s) {
-  const R = WS.rails.vw; if (!R || (s === null && !WW.outK)) return; const e = u => loSm(THREE.MathUtils.clamp(u, 0, 1)), a = s === null ? 0 : s === Infinity ? 1 : e((s - WW_OUT.up[0]) / (WW_OUT.up[1] - WW_OUT.up[0])), b = s === null ? 1 : s === Infinity ? 1 : e((s - WW_OUT.down[0]) / (WW_OUT.down[1] - WW_OUT.down[0])), key = a + b * 10 + (s === null ? 0 : 100); if (key === WW.outK || (s !== null && !a && !WW.outK)) return; WW.outK = s === null ? 0 : key;
+  const R = WS.rails.vw; if (!R || (s === null && !WW.outK)) return; const e = u => loSm(THREE.MathUtils.clamp(u, 0, 1)), a = s === null ? 0 : s === Infinity ? 1 : e((s - WW_OUT.up[0]) / (WW_OUT.up[1] - WW_OUT.up[0])), b = s === null ? 1 : s === Infinity ? 1 : e((s - ((WW.api.act2 && WW.api.act2.shift) || 0) - WW_OUT.down[0]) / (WW_OUT.down[1] - WW_OUT.down[0])), key = a + b * 10 + (s === null ? 0 : 100); if (key === WW.outK || (s !== null && !a && !WW.outK)) return; WW.outK = s === null ? 0 : key;
   const up = n => { const d = R.defs[n - 1], h = d.hi - d.base; return a * (h + ((WW_OUT.act2[n] || 0) - h) * b) * (s === null ? 0 : 1); };
   for (const n of WW_OUT.lines) { const d = R.defs[n - 1], L = R.lineOf[n - 1]; if (L && (L.hand || L.show || L.ww)) continue; const y = d.base + up(n); VWS_FLY.U.uFly.value[n - 1].set(y - d.base, 0, y, 0); if (L) L.y = y; }
   // the lamps of the first two electrics hang there too (each a unit of its own): they go up with their pipes, and come back to where they were
   if (!WW.units) { WW.units = []; for (const [ch, r] of wwRigMap()) { const q = r.r.unit, n = ch >= 21 && ch <= 26 ? 5 : ch >= 31 && ch <= 38 ? 16 : 0; if (n) WW.units.push({ q, y: q.position.y, n }); } }
   for (const u of WW.units) { u.q.position.y = u.y + up(u.n); u.q.updateMatrixWorld(true); } if (s === null) WW.units = null; requestRender();
+}
+/* THE DOCK: Act One's wagons go out and Act Two's come in through the scene dock's door in the back wall (assets/wrong-way-dock.json), so
+   in the intermission the upstage black flies out and the roller door goes up, and both come back once the last thing is in */
+function wwDock(S) {
+  const s2 = WW.api.act2 && WW.api.act2.shift, e = u => loSm(THREE.MathUtils.clamp(u, 0, 1)), k = !S || S.act !== 0 || !s2 ? 0 : e((S.t - 1) / 7) * (1 - e((S.t - s2 - 148) / 10)); if (WW.back) WW.back.position.y = 5.25 + 11 * k; if (vwStore && vwStore.api && (k > 0 || WW.dockK > 0)) vwStore.api.setDoor(k); WW.dockK = k;
 }
 // a motor chain of The Understudy's front truss is left hanging when it is struck: out of sight while this show is on
 function wwChain(on) { const c = WW.chain || (WW.chain = USC.api && USC.api.group.getObjectByName('truss-chain-sl')); if (!c) return; if (on) { if (WW.chainV === undefined) WW.chainV = c.visible; c.visible = false; } else if (WW.chainV !== undefined) { c.visible = WW.chainV; WW.chainV = undefined; } }
@@ -46691,7 +46700,7 @@ function wwTick(dt) {
     if (WW.grid && seen && (walking || camera.position.z > -4) && WW.grid.work(2.5)) lxStale();
     const st = WW.S; if (st && st.id === 'curtain-call' && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call') WW.clapped = false;
   }
-  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); }
+  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); wwDock(WW.S); }
   if (on) requestRender();
   return on || WW.phase === 'loading';
 }
@@ -46789,14 +46798,14 @@ async function wwOwn(part) {
     if (part === 'sets') {
       rowsOf('Act One', A.act1.check()); rowsOf('Act Two', A.act2.check()); if (A.act1.strike) A.act1.setScene(WW.D.items[0].id, 0);
       const R = WS.rails.vw, D = WW.D, low = n => { const d = R.defs[n - 1]; return d.base + VWS_FLY.U.uFly.value[n - 1].x - d.drop - UAIR_OFF.y; };
-      if (R) { const bad = []; let gap = Infinity; for (let t = 186; t <= 330; t += 6) { S.seek(D.interval.t0 + t); wwDrive(true); const y = A.act2.pieces.loft.g.position.y; for (const n in WW_OUT.tall) { const L = R.lineOf[n - 1]; if (L && L.hand) continue; const q = low(+n) - y - WW_OUT.tall[n]; gap = Math.min(gap, q); if (q < 0) bad.push(`line ${n} at ${t} s: ${q.toFixed(2)} m`); } } line(!bad.length, `the house's lines are over what of the loft and its truss is under them all the way in (the least gap ${gap.toFixed(2)} m)${bad.length ? ' — NOT ' + bad.slice(0, 4).join(', ') : ''}`);
+      if (R) { const bad = []; let gap = Infinity; for (let t = 186 + (A.act2.shift || 0); t <= 330 + (A.act2.shift || 0); t += 6) { S.seek(D.interval.t0 + t); wwDrive(true); const y = A.act2.pieces.loft.g.position.y; for (const n in WW_OUT.tall) { const L = R.lineOf[n - 1]; if (L && L.hand) continue; const q = low(+n) - y - WW_OUT.tall[n]; gap = Math.min(gap, q); if (q < 0) bad.push(`line ${n} at ${t} s: ${q.toFixed(2)} m`); } } line(!bad.length, `the house's lines are over what of the loft and its truss is under them all the way in (the least gap ${gap.toFixed(2)} m)${bad.length ? ' — NOT ' + bad.slice(0, 4).join(', ') : ''}`);
         S.item('ww-02', 60); wwDrive(true); const C = A.act2.flown[0], hem = C.get(), y3 = low(3), y5 = low(5); line(Math.min(y3, y5) > hem + C.h || hem < 3, `the loft's curtain, out, hangs under lines 3 and 5 (its top ${(hem + C.h).toFixed(2)} m, theirs ${Math.min(y3, y5).toFixed(2)} m)`); S.item(D.items[0].id, 5); wwDrive(true); line(WW_OUT.lines.every(n => VWS_FLY.U.uFly.value[n - 1].x === 0 || (R.lineOf[n - 1] && (R.lineOf[n - 1].hand || R.lineOf[n - 1].show))), 'and in Act One every house line is at its own trim'); }
       if (A.portal) { let bad = 0, n = 0; for (let P = -1; P < D.len; P += 1) { const a = WW.M.apertureAt(D, P); n++; if (!(a.l >= 4.4 && a.l <= 8.5 && a.r <= -4.4 && a.r >= -8.5 && a.h >= 3.5 && a.h <= 8.05)) bad++; } line(!bad, `the show portal inside its travel at all ${n} seconds of the evening, open at ${JSON.stringify(WW.M.WIDE)} in Act Two`); }
     } else if (part === 'company') {
       rowsOf('the company', await A.company.check()); const C = A.company.compiled, none = []; let n = 0; for (const [id, w] of Object.entries(C.walks || {})) { if (id === 'intermission') continue; for (const who of Object.keys(C.scenes[id].change ? C.scenes[id].change.who : (A.company.setScene(id, C.scenes[id].s.seconds + 1), C.scenes[id].change.who))) { n++; if (!C.scenes[id].change.who[who].path.timed) none.push(`${id} ${who}`); } void w; } line(n > 0 && !none.length, `every way off and on in the changes is one found round the moving wagons (${n})${none.length ? ' — NOT ' + none.join(', ') : ''}`);
     } else if (part === 'crew') {
       const at = p => { const q = A.act1.pieces[p], z = A.act2.pieces[p], g = q ? q.group : z && z.g; if (!g) return null; return { x: q ? -g.position.x : g.position.x, z: q ? -g.position.z : g.position.z, scaled: Math.abs(g.scale.x - 1) + Math.abs(g.scale.z - 1) > 0.01 || /rug|Rug|floor/.test(p) }; };
-      const len = id => (WW.D.byId.get(id) || { len: 0 }).len, set = (id, t) => { if (id !== 'intermission') A.act1.setScene(id, len(id) + t); else if (t <= WW.struckAt) A.act1.strike(t); else A.act2.setScene(id, t); }; const q = A.crew.check({ at, set }); for (const x of q.rows) line(x.pass, `${x.name}: ${x.what}${x.pass ? '' : ' — NOT ' + x.list.join('; ')}`);
+      const len = id => (WW.D.byId.get(id) || { len: 0 }).len, set = (id, t) => { if (id !== 'intermission') A.act1.setScene(id, len(id) + t); else { A.act1.strike(t); A.act2.setScene(id, t); } }; const q = A.crew.check({ at, set }); for (const x of q.rows) line(x.pass, `${x.name}: ${x.what}${x.pass ? '' : ' — NOT ' + x.list.join('; ')}`);
     } else if (part === 'sound') { const q = await WW.sfx.check(); line(q.pass, `${q.cues} cues of ${q.sounds} sounds, each inside its item, no change silent, the loudest bed under the talk ${q.loudest}${q.pass ? '' : ' — NOT ' + q.fails.slice(0, 6).join('; ')}`); line(bldLevel('vw') >= 0 && WW.sfx.requests.every(u => /\/assets\/audio\/wrong-way\/sfx\//.test(u)), 'every one from the show\'s own folder, heard at the hall\'s level'); }
     else { const C = WW.M.check(WW.D); line(C.pass, `the running order and the light: ${C.items} items, ${C.minutes} min, every item with its cues, at most ${C.flashes} flashes in a second${C.fails.length ? ' — ' + C.fails.slice(0, 5).join('; ') : ''}`); }
   } finally { S.P = keep[0]; S.mode = keep[1] === 'play' ? 'pause' : keep[1]; WW.scene = null; WW.dirty = true; if (WW.grid) WW.grid.want(); requestRender(); }

@@ -30,7 +30,7 @@ export const CUES = {
   [S(9)]: { beds: [['sea', 0, 400, 0.095]], once: [['foghorn', 6.5, 0.17], ['foghorn', 198.6, 0.15], ['reel', 184.9, 0.08], ['foghorn', 287, 0.12], ['reel', 310.6, 0.08], ['gulls', 346, 0.07], ['gulls', 366, 0.08], ['lamp_click', 379.0, 0.16]] },
   'act1-end': { beds: [['sea', 0, 7, 0.1, { out: 5 }]], once: [] },
   // the intermission: the house hears a quiet room; whoever stands on the stage hears the crew work
-  interval: { beds: [['castors', 42, 58, 0.12], ['castors', 78, 112, 0.12], ['castors', 150, 184, 0.13], ['castors', 336, 446, 0.13]], once: [['car_door', 331, 0.12], ['car_door', 183, 0.1]] },
+  interval: { beds: [['castors', 9, 405, 0.13], ['castors', 411, 445, 0.13], ['castors', 597, 707, 0.13]], once: [['car_door', 592, 0.12], ['car_door', 444, 0.1]] },
   [A2('scene1')]: { beds: [], once: [['key_and_door', 1.6, 0.24], ['lamp_click', 8.0, 0.16]] },
   [A2('reset3')]: { beds: [['helicopter', 2, 21.6, 0.06, { in: 5, out: 4, lp: 420 }], ['siren_far', 6, 21.6, 0.05, { in: 5, out: 4, lp: 900 }]], once: [] },
   'ww-06': { beds: [], once: [['deadbolt', 135.2, 0.22]] },

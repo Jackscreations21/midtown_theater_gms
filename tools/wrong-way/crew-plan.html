@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Wrong Way: the crew's plan</title>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-</head><body style="background:#17151b;color:#ddd;font:14px monospace"><p>Works out who of the crew moves what, and by which way everyone walks, and writes assets/wrong-way-crew.json
+</head><body style="background:#17151b;color:#ddd;font:14px monospace"><p>Works out who of the crew moves what, and by which way everyone walks, and writes assets/wrong-way-crew.json, and by which
+way the wagons go through the dock door in the intermission, assets/wrong-way-dock.json
 (docs/wrong-way-company.md, THE CREW). Serve the repository, open this page, press the button; it takes a minute or two.</p>
 <button id="go">Plan it, and save the file</button><pre id="out"></pre>
 <script type="module">
 import * as THREE from 'three';
 const J = u => fetch(u, { cache: 'no-cache' }).then(r => r.json()), ROOT = '../../assets/';
-const [act1, act2, co, plan] = await Promise.all([import(ROOT + 'wrong-way/scenery-act1.js'), import(ROOT + 'wrong-way/scenery-act2.js'), import(ROOT + 'wrong-way/company.js'), import('./crew-plan.mjs')]);
-window.P = { THREE, ready: (async () => {
-  const show = await J(ROOT + 'wrong-way-show.json'), A1 = await act1.build({ THREE, textureLoader: new THREE.TextureLoader() }), A2 = await act2.build({ THREE, assetBase: ROOT, show });
-  const C = co.compile(await J(ROOT + 'wrong-way-choreo.json'), { act1: A1.marks, act2: A2.marks });
-  Object.assign(window.P, { A1, A2, C, co, run: (o = {}) => plan.run({ THREE, A1, A2, C, co, log: s => { document.getElementById('out').textContent += s + '\n'; }, ...o }) }); return true;
-})() };
-document.getElementById('go').addEventListener('click', async () => { await window.P.ready; const r = await window.P.run(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.text], { type: 'application/json' })); a.download = 'wrong-way-crew.json'; a.click(); });
+const [act1, act2, co, plan, dk] = await Promise.all([import(ROOT + 'wrong-way/scenery-act1.js'), import(ROOT + 'wrong-way/scenery-act2.js'), import(ROOT + 'wrong-way/company.js'), import('./crew-plan.mjs'), import('./dock-plan.mjs')]);
+const say = s => { document.getElementById('out').textContent += s + '\n'; }, show = await J(ROOT + 'wrong-way-show.json'), both = async dock => [await act1.build({ THREE, textureLoader: new THREE.TextureLoader(), dock }), await act2.build({ THREE, assetBase: ROOT, show, dock })];
+window.P = {
+  // 1: the wagons through the dock door; 2: the crew and the actors, round everything as it then moves
+  dock: async () => { const [A1, A2] = await both({}), PTS = plan.measure({ THREE, A1, A2 }), m = dk.make({ A1, A2, PTS, log: say }), r1 = dk.plan({ ...m, into: [], log: say }), floor = [Math.ceil(r1.outBy) + 1, Math.ceil(r1.outBy) + 21]; const r = dk.plan({ ...m, into: m.into.map(o => ({ ...o, from: floor[1] + 1 })), log: say }), shift = Math.ceil(r.inBy) + 6 - 150; Object.assign(window.P, { A1, A2, PTS, M: m }); say(`the changeover ${shift} s later; ${r.warn.join('; ') || 'nothing left behind'}`); return { out: r.out, in: r.in, floor, shift, warn: r.warn }; },
+  run: async (o = {}) => { const dock = o.dock || await J(ROOT + 'wrong-way-dock.json'), [A1, A2] = await both(dock), C = co.compile(await J(ROOT + 'wrong-way-choreo.json'), { act1: A1.marks, act2: A2.marks }), PTS = window.P.PTS || await (async () => { const [B1, B2] = await both({}); return plan.measure({ THREE, A1: B1, A2: B2 }); })(); Object.assign(window.P, { A1, A2, C, PTS }); return plan.run({ THREE, A1, A2, C, co, PTS, dock, log: say, ...o }); },
+  file: (d) => '{\n' + Object.entries({ format: 'wrong-way-dock 1', generated_by: 'tools/wrong-way/crew-plan.html (not by hand)', frame: "the scenery's: [seconds of the intermission, x, z, turn]", ...d }).map(([k, v]) => ` ${JSON.stringify(k)}: ` + (k === 'out' || k === 'in' ? '{\n' + Object.entries(v).map(([n, w]) => `  ${JSON.stringify(n)}: ${JSON.stringify(w)}`).join(',\n') + '\n }' : JSON.stringify(v))).join(',\n') + '\n}\n', ready: Promise.resolve(true),
+};
+const save = (t, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = n; a.click(); };
+document.getElementById('go').addEventListener('click', async () => { const d = await window.P.dock(); save(window.P.file(d), 'wrong-way-dock.json'); save((await window.P.run({ dock: d })).text, 'wrong-way-crew.json'); });
 </script></body></html>
