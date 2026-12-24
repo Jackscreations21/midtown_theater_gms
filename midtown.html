@@ -47631,12 +47631,14 @@ async function monCheck() {
   { const c = m.makeReceipt({ n: 2, price: 7500000, date: S }), q = m.readReceipt(c), bad = c.slice(0, -1) + (c.endsWith('7') ? '8' : '7'); line(q && q.n === 2 && q.price === 7500000 && q.date === S && !m.readReceipt(bad) && !m.readReceipt('MT-0000-0000-0000'), `a receipt round-trips (${c}) and one letter wrong fails`); }
   // the panel's totals are the ledger's
   { while (monAddUp(1e9)) { /* every day */ } const P = await monPanel('today', true), N0 = monNow; let ok = true, t = []; const k0 = P.state.tab, k1 = P.state.span; P.ready(); for (const tab of ['today', 'time']) { P.state.tab = tab; P.state.span = 'all'; P.draw(); const N = N0(), D = tab === 'today' ? L.day(N.key, N.t) : L.range(S, N.key, N), r = P.read(), near = (a, b) => Math.abs(a - b) <= 5; ok = ok && near(r.balance, monBalance()) && near(r.three[0], D.income) && near(r.three[1], D.cost) && near(r.three[2], D.net) && r.three[0] - r.three[1] === r.three[2]; t.push(`${tab} ${r.three.map($).join(' ')}`); } P.close(); P.state.tab = k0; P.state.span = k1; line(ok, `the panel says what the books say: ${t.join('; ')}`); line(!P.running && !P.el.firstChild, 'shut, the panel runs nothing and holds nothing'); if (was) P.open(); }
+  if (L.own && L.own.check) { const R = await L.own.check(), bad = R.filter(r => !r[0]); line(!bad.length, `floors, loans, savings and tours, on books of their own: ${R.length - bad.length} of ${R.length}${bad.length ? ' — NOT ' + bad.map(r => r[1]).join('; ') : ''}`); }
   const fails = out.filter(r => !r[0]).length; return { pass: !fails, rows: out, summary: `money: ${fails ? 'FAIL' : 'PASS'} — ` + out.sort((a, b) => a[0] - b[0]).map(r => `${r[0] ? 'ok' : 'FAIL'} ${r[1]}`).join(' · ') + ` (${Math.round(performance.now() - t0)} ms)` };
 }
 const MONEY_API = {
   // each a Promise (the books are fetched the first time)
   balance: async () => { await monLoad(); monStore(); return monBalance(); }, today: async () => { const L = await monLoad(), N = monNow(); return L.day(N.key, N.t); }, day: async k => (await monLoad()).day(k), range: async (from, to) => { const L = await monLoad(), N = monNow(); return L.range(from || L.start, to || N.key, N); },
   sponsors: async () => { await monLoad(); monDeals(); return monSponsors(); }, sign: async (thing, offer) => { await monLoad(); return monSign(thing, offer); }, sponsorOf: thing => { if (!MON.sm) return null; const a = MON.sm.active(MON.cat, MON.deals, thing, monNow().key); return a ? a.company : null; },
+  own: async () => (await monLoad()).own,   // his floors, loans, savings and tours
   buy: monBuy, get projects() { return MON.rates ? MON.rates.projects : null; }, bought: async () => { await monLoad(); return monStore().buys; }, receipt: async c => { await monLoad(); return MON.m.readReceipt(c); }, panel: (tab, on) => monPanel(tab, on), check: monCheck, get spec() { return MON; },
 };
 CHECK_ALL.push(['money', 'both', M => M.money.check()]);
