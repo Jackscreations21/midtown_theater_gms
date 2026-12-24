@@ -12,13 +12,17 @@ export const PH = { bay: 0, out: 1, track: 2, in: 3 }, SPIN = 8;                
 const VR = 6.6, L = T.L, NEV = 1e9;
 const VT = {}; const table = type => VT[type] ??= speeds(T, 0.97, KIND[type].top, new Float64Array(T.N), KIND[type].pull, KIND[type].brake);
 export class Heat {
-  // drivers: [{ name, seed, kid, pace? , him? }] in grid order; karts: their numbers 0…19. S the session's start
-  constructor({ id, S, type, drivers, karts, race = RACE, green = HEAT.green }) {
-    Object.assign(this, { id, S, type, drivers, race, T0: S + green, T1: S + green + race, n: 0, K: KIND[type], vt: table(type), flagged: NEV, ext: null, events: [], done: false }); const N = drivers.length; this.N = N;
+  // drivers: [{ name, seed, kid, pace? }]; karts: their numbers 0…19; S the session's start; spare: the kart kept for him, which stands in its bay unless he joins
+  constructor(q) { this.q = q; this.live = false; this.make(q); }
+  make({ id, S, type, drivers, karts, race = RACE, green = HEAT.green, spare = null }) {
+    Object.assign(this, { id, S, type, drivers, race, T0: S + green, T1: S + green + race, n: 0, K: KIND[type], vt: table(type), flagged: NEV, ext: null, events: [], him: null }); if (spare !== null) { drivers = drivers.concat([{ name: 'YOU', seed: 1, him: true, pace: 0.87 }]); karts = karts.concat([spare]); } const N = drivers.length; this.N = N;
     this.karts = drivers.map((d, i) => { const r = rng(hash(id + '|' + i + '|' + d.seed)), b = BAYS[karts[i]]; const pace = d.pace ?? (d.kid ? 0.76 + 0.13 * r() : 0.81 + 0.155 * Math.pow(r(), 0.8)); return { i, r, d, b, kart: karts[i], pace, bold: r(), wob: r() * TAU, bias: (r() - 0.5) * 0.5, err: 0.012 + 0.06 * (0.98 - pace), ph: 0, u: 0, x: b.x, z: b.z, a: b.a, v: 0, prog: S_OUT - L, off: 0.9, want: 0, side: 0, sideT: 0, slip: 0, spin: 0, spinT: 0, spinD: 1, cross: [], best: NEV, fin: 0, lapF: 1, bump: 0, him: !!d.him, late: 0 }; });
-    const byX = this.karts.slice().sort((p, q) => q.b.x - p.b.x); byX.forEach((k, i) => { k.go = S + 1 + i * 1.7; }); byX.forEach((k, i) => { k.grid = i; });       // (the bay nearest the way out goes first, and so has the front of the grid)
+    this.him = this.karts.find(k => k.him) || null; const byX = this.karts.filter(k => !k.him).sort((p, q) => q.b.x - p.b.x); byX.forEach((k, i) => { k.go = S + 1 + i * 1.7; }); byX.forEach((k, i) => { k.grid = i; }); if (this.him) { this.him.grid = byX.length; this.him.go = NEV; }       // (the bay nearest the way out goes first, and so has the front of the grid)
     this.max = Math.ceil((HEAT.back + 60 + race - RACE) / DT / SAMPLE); this.buf = new Float32Array(this.max * N * F); this.write(0);
   }
+  // he joins: the race is run again as far as now, and from here only as the clock goes
+  join(t, name) { this.make(this.q); this.live = false; this.to(Math.max(this.S, t)); this.live = true; this.him.go = Math.max(t + 1.5, this.S + 1 + this.him.grid * 1.7); if (name) this.him.d.name = name; return this.him; }
+  get home() { return this.karts.every(k => k.home || k.go === NEV); }
   get now() { return this.S + this.n * DT; }
   write(j) { if (j >= this.max) return; const B = this.buf; for (const k of this.karts) { const o = (j * this.N + k.i) * F; B[o] = k.x; B[o + 1] = k.z; B[o + 2] = k.a; B[o + 3] = k.v; B[o + 4] = k.prog; B[o + 5] = k.ph + (k.spin > 0 ? SPIN : 0); B[o + 6] = k.slip; } }
   // the race worked out as far as second t
@@ -35,12 +39,12 @@ export class Heat {
   drive(k, t, K) {
     const say = (what, x) => this.events.push({ t, what, a: k.i, ...x });
     if (k.ph === PH.bay) { if (t >= k.go && !k.fin && t < this.T1 && !k.away) { k.ph = PH.out; k.u = 0; } return; }
-    if (k.ph === PH.out) { const p = k.b.out; k.v = Math.min(5.2, k.v + 2.4 * DT); if (this.near(k, 2.6)) k.v = Math.max(0, k.v - 8 * DT); k.u += k.v * DT; p.at(k.u, k); if (k.u >= p.L) { k.ph = PH.track; k.off = 0.9; k.prog = S_OUT - L; if (t > this.T0) { k.late = 1; k.prog = S_OUT; k.cross.push(t - 8); } k.a = place(S_OUT, 0, tP).a; } return; }
+    if (k.ph === PH.out) { const p = k.b.out; k.v = Math.min(5.2, k.v + 2.4 * DT); if (this.near(k, 2.6)) k.v = Math.max(0, k.v - 8 * DT); k.u += k.v * DT; p.at(k.u, k); if (k.u >= p.L) { k.ph = PH.track; k.off = 0.9; k.prog = S_OUT - L; k.late = t > this.T0 ? 1 : 0; k.a = place(S_OUT, 0, tP).a; } return; }
     if (k.ph === PH.in) { const p = k.b.in, rest = p.L - k.u, vm = Math.min(5.0, Math.sqrt(2 * 2.2 * Math.max(0, rest)) + 0.12); k.v = k.v > vm ? Math.max(vm, k.v - 5 * DT) : Math.min(vm, k.v + 2 * DT); if (this.near(k, 2.7)) k.v = Math.max(0, k.v - 9 * DT); k.u += k.v * DT; p.at(k.u, k); k.slip = 0; if (rest < 0.03) { k.ph = PH.bay; k.v = 0; k.away = true; k.home = t; k.x = k.b.x; k.z = k.b.z; k.a = k.b.a; } return; }
-    const s = wrap(k.prog), line = at(T.d, s), form = t < this.T0 || k.cross.length === 0; let want = line * 0.92 + k.bias * 0.6 + 0.16 * Math.sin(t * 0.7 + k.wob), top;
+    const s = wrap(k.prog), line = at(T.d, s), form = t < this.T0; let want = line * 0.92 + k.bias * 0.6 + 0.16 * Math.sin(t * 0.7 + k.wob), top;
     if (k.spin > 0) { k.spin -= DT; k.v = Math.max(0, k.v - 7.5 * DT); const u = 1 - Math.max(0, k.spin) / k.spinT; k.slip = k.spinD * TAU * ease(Math.min(1, u * 1.25)); if (k.spin <= 0) { k.slip = 0; k.spin = 0; } }
     else {
-      if (form) { const g = -(3.2 + k.grid * 2.5) + VR * (t - this.T0); top = t < this.T0 ? clamp(VR + (g - k.prog) * 0.55, 0, 7.6) : 99; if (k.prog > -46) want = (k.grid % 2 ? 1 : -1) * 1.15; if (t >= this.T0) want = lerp((k.grid % 2 ? 1 : -1) * 1.15, line, 0.2); } else if (k.fin) { top = 7.4; } else top = 99;
+      if (form) { const g = -(3.2 + k.grid * 2.5) + VR * (t - this.T0); top = t < this.T0 ? clamp(VR + (g - k.prog) * 0.55, 0, 7.6) : 99; if (k.prog > -46) want = (k.grid % 2 ? 1 : -1) * 1.15; } else if (k.fin) { top = 7.4; } else top = 99;
       let vt = at(this.vt, s) * k.pace * k.lapF * (1 - 0.05 * Math.min(2, Math.abs(k.off - line))); if (k.fin) vt = Math.min(vt * 0.8, top); else if (form) vt = Math.min(top, at(this.vt, s) * 0.9);
       if (this.yellow >= 0 && this.yellow === Math.floor(s / L * 3)) vt = Math.min(vt, 6.2);
       // who is just ahead, who is just behind
@@ -64,9 +68,9 @@ export class Heat {
   near(k, r) { const sx = Math.sin(k.a), sz = Math.cos(k.a); for (const o of this.karts) { if (o === k || o.ph === PH.bay) continue; const dx = o.x - k.x, dz = o.z - k.z, f = dx * sx + dz * sz; if (f > 0.3 && f < r && Math.abs(dx * sz - dz * sx) < 1.0) return true; } return false; }
   // kart i at second t, smoothly → out { x, z, a, v, prog, ph, spin, slip, bend }
   get(i, t, o = {}) {
-    if (t > this.now) this.to(t); const u = clamp((t - this.S) / (DT * SAMPLE), 0, Math.min(this.max - 1.001, Math.floor(this.n / SAMPLE) - 0.001)), j = Math.max(0, Math.floor(u)), k = u - j, B = this.buf, p = (j * this.N + i) * F, q = this.n >= SAMPLE ? p + this.N * F : p; if (this.n < SAMPLE) { const b = this.karts[i]; o.x = b.x; o.z = b.z; o.a = b.a; o.v = 0; o.prog = b.prog; o.ph = b.ph; o.slip = o.bend = 0; o.spin = false; return o; }
+    if (t > this.now && !this.live) this.to(t); const u = clamp((t - this.S) / (DT * SAMPLE), 0, Math.min(this.max - 1.001, Math.floor(this.n / SAMPLE) - 0.001)), j = Math.max(0, Math.floor(u)), k = u - j, B = this.buf, p = (j * this.N + i) * F, q = this.n >= SAMPLE ? p + this.N * F : p; if (this.n < SAMPLE) { const b = this.karts[i]; o.x = b.x; o.z = b.z; o.a = b.a; o.v = 0; o.prog = b.prog; o.ph = b.ph; o.slip = o.bend = 0; o.spin = false; return o; }
     o.x = lerp(B[p], B[q], k); o.z = lerp(B[p + 1], B[q + 1], k); const da = turn(B[q + 2] - B[p + 2]); o.a = B[p + 2] + da * k; o.v = lerp(B[p + 3], B[q + 3], k); o.prog = lerp(B[p + 4], B[q + 4], k); const ph = B[p + 5]; o.spin = ph >= SPIN; o.ph = ph % SPIN; const s0 = B[p + 6], s1 = B[q + 6]; o.slip = Math.abs(s1 - s0) > 1 ? s0 : lerp(s0, s1, k); o.bend = o.v > 0.3 ? clamp(da / (DT * SAMPLE) / o.v, -0.4, 0.4) : 0; o.acc = (B[q + 3] - B[p + 3]) / (DT * SAMPLE); return o; }
   // the order at second t: [{ i, name, kart, laps, last, best, gap, fin }]
-  board(t) { this.to(t); const R = this.karts.map(k => { const c = k.cross.filter(x => x <= t), laps = Math.max(0, c.length - 1), L2 = c.map((x, i) => i ? x - c[i - 1] : 0).slice(1), o = this.get(k.i, t, tO), fin = k.fin && k.fin <= t ? k.fin : 0; return { i: k.i, name: k.d.name, him: k.him, kart: k.kart, laps, last: L2[L2.length - 1] || 0, best: L2.length ? Math.min(...L2) : 0, fin, prog: fin ? 1e6 * laps + (1e5 - (fin - this.T1)) : o.prog, p: o.prog, late: k.late }; }); const F2 = R.filter(r => r.fin).sort((a, b) => b.laps - a.laps || a.fin - b.fin), O = R.filter(r => !r.fin).sort((a, b) => b.p - a.p); return F2.concat(O).map((r, n) => (r.pos = n + 1, r)); }
+  board(t) { if (!this.live) this.to(t); const R = this.karts.filter(k => k.go !== NEV).map(k => { const c = k.cross.filter(x => x <= t), laps = Math.max(0, c.length - 1), L2 = c.map((x, i) => i ? x - c[i - 1] : 0).slice(1), o = this.get(k.i, t, tO), fin = k.fin && k.fin <= t ? k.fin : 0; return { i: k.i, name: k.d.name, him: k.him, kart: k.kart, laps, last: L2[L2.length - 1] || 0, best: L2.length ? Math.min(...L2) : 0, fin, prog: fin ? 1e6 * laps + (1e5 - (fin - this.T1)) : o.prog, p: o.prog, late: k.late }; }); const F2 = R.filter(r => r.fin).sort((a, b) => b.laps - a.laps || a.fin - b.fin), O = R.filter(r => !r.fin).sort((a, b) => b.p - a.p); return F2.concat(O).map((r, n) => (r.pos = n + 1, r)); }
 }
 const tP = {}, tO = {};

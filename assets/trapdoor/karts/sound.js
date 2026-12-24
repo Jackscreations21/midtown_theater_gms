@@ -1,0 +1,20 @@
+// THE SOUND of the lot, made here: engines by their revs (a single-cylinder petrol four-stroke with a clutch; an electric motor's whine and its gears), tyres, wind in the helmet, bumps, the crowd.
+export function makeSound(ctx) {
+  let A = null, out = null, V = [], noise = null, wind = null, sq = null, crowd = null; const N = 4;
+  const nz = (c, type, f, q) => { const s = c.createBufferSource(); s.buffer = noise; s.loop = true; const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(out); s.start(0, Math.abs(f % 1.7)); return { s, b, g }; };
+  function start(c) {
+    A = c; out = c.createDynamicsCompressor(); out.threshold.value = -20; out.ratio.value = 5; const m = c.createGain(); m.gain.value = 0.5; out.connect(m).connect(c.destination); out.m = m; noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); let s = 7; for (let i = 0; i < d.length; i++) { s = s * 16807 % 2147483647; d[i] = s / 1073741824 - 1; }
+    const pulse = c.createPeriodicWave(new Float32Array([0, 1, 0.72, 0.55, 0.42, 0.36, 0.22, 0.2, 0.12, 0.1, 0.07, 0.05]), new Float32Array(12));
+    for (let i = 0; i < N; i++) { const v = { g: c.createGain(), pan: c.createStereoPanner(), a: c.createOscillator(), b: c.createOscillator(), ag: c.createGain(), bg: c.createGain(), f: c.createBiquadFilter(), ex: null }; v.g.gain.value = 0; v.a.setPeriodicWave(pulse); v.b.type = 'triangle'; v.f.type = 'lowpass'; v.f.frequency.value = 900; v.f.Q.value = 1.1; v.a.connect(v.ag).connect(v.f); v.b.connect(v.bg).connect(v.f); v.f.connect(v.g).connect(v.pan).connect(out); v.a.start(); v.b.start(); V.push(v); }
+    wind = nz(c, 'lowpass', 500, 0.5); sq = nz(c, 'bandpass', 1050, 7); crowd = nz(c, 'bandpass', 640, 0.7);
+  }
+  const to = (p, v, k = 0.05) => p.setTargetAtTime(v, A.currentTime, k);
+  return {
+    // list: [{ type, rpm 0…8200, load 0…1, dist, pan, him }] the loudest first; me: { v, slide, kerb } or null; people: how many at the fence, how far
+    tick(on, list, me, people = 0) { const c = on ? ctx.audio() : null; if (!c) { if (A && out.m) to(out.m.gain, 0, 0.1); return; } if (A !== c) { V = []; start(c); } to(out.m.gain, 0.5, 0.1);
+      for (let i = 0; i < N; i++) { const v = V[i], q = list[i]; if (!q || q.rpm < 60) { to(v.g.gain, 0, 0.08); continue; } const near = q.him ? 1 : Math.min(1, 5 / (3 + q.dist * q.dist * 0.35)); to(v.pan.pan, Math.max(-0.9, Math.min(0.9, q.pan || 0)), 0.08);
+        if (q.type === 'gas') { const f = q.rpm / 120; to(v.a.frequency, f * 2, 0.03); to(v.b.frequency, f, 0.03); to(v.ag.gain, 0.55); to(v.bg.gain, 0.5); to(v.f.frequency, 260 + q.rpm * 0.16 + 900 * q.load, 0.05); to(v.g.gain, near * (0.10 + 0.13 * q.load + q.rpm / 60000)); } else { const f = 40 + q.rpm * 0.115; to(v.a.frequency, f * 0.25, 0.04); to(v.b.frequency, f, 0.04); to(v.ag.gain, 0.05 + 0.08 * q.load); to(v.bg.gain, 0.4); to(v.f.frequency, 500 + f * 1.8, 0.05); to(v.g.gain, near * Math.min(1, q.rpm / 1800) * (0.045 + 0.075 * q.load + q.rpm / 130000)); } }
+      const w = me ? Math.min(1, me.v / 13) : 0; to(wind.g.gain, 0.09 * w * w); to(wind.b.frequency, 300 + 700 * w); const s = me ? me.slide * Math.min(1, me.v / 5) : 0; to(sq.g.gain, s > 0.08 ? 0.16 * Math.min(1, s * 1.6) : 0, 0.04); to(sq.b.frequency, 820 + 420 * s, 0.05); to(crowd.g.gain, Math.min(0.03, people * 0.0016), 0.4); },
+    bump(k) { ctx.sfx('thunk', { gain: Math.min(1, 0.35 + k * 0.12) }); if (k > 3) ctx.sfx('clunk', { gain: Math.min(0.8, k * 0.1) }); }, hoot() { ctx.sfx.tone(392, 0.7, { gain: 0.12, type: 'sawtooth' }); ctx.sfx.tone(494, 0.7, { gain: 0.09, type: 'sawtooth' }); }, light(last) { ctx.sfx.tone(last ? 880 : 440, last ? 0.6 : 0.16, { gain: 0.12, type: 'square' }); },
+    dispose() { if (!A) return; try { for (const v of V) { v.a.stop(); v.b.stop(); } for (const n of [wind, sq, crowd]) n.s.stop(); out.m.disconnect(); } catch (e) { /* the page's sound had gone */ } A = null; } };
+}
