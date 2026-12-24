@@ -7,6 +7,8 @@ const spread = q => [(q % 3 - 1) * 0.16, ((q * 2) % 5 - 2) * 0.13];
 // from the foyer or the briefing to a peg, from a peg to its gate, and home again
 const round = (team, k, from) => { const z = P.pegZ(k), peg = P.pegAt(team, k); if (team) return [[15.75, from], [15.75, z], peg]; return z < 14.9 ? [[15.6, from], [15.5, 11.9], [13.4, 11.75], [12.4, 12.2], [12.4, z], peg] : [[15.6, from], [15.6, 18.1], [12.5, 18.1], [12.4, z], peg]; };
 const toGate = (team, k) => team ? [[15.6, P.pegZ(k)], [15.5, 19.2], [15.4, 20.1], [15.4, 21.0]] : [[12.4, P.pegZ(k)], [12.0, 15.0], [10.9, 15.0], [9.9, 15.0]];
+// a shoulder that cut a corner too fine (a straightened way, one second in a long match): stood back beside the wall, never more than a hand's breadth or two
+const off = o => { const y = (o.y || 0) + 0.5; for (const b of P.solids) if (o.x > b[0] - 0.1 && o.x < b[1] + 0.1 && o.z > b[4] - 0.1 && o.z < b[5] + 0.1 && y > b[2] && y < b[3]) { const m = [o.x - b[0] + 0.1, b[1] + 0.1 - o.x, o.z - b[4] + 0.1, b[5] + 0.1 - o.z], k = m.indexOf(Math.min(...m)); if (m[k] > 0.35) return; if (k === 0) o.x -= m[0]; else if (k === 1) o.x += m[1]; else if (k === 2) o.z -= m[2]; else o.z += m[3]; return; } };
 export class Slot {
   // q: { key, seed, start, play0, play1, from, to, brief, extra: [roster entries with no visit] }; visits: contract section 4
   constructor(T, visits, q) {
@@ -43,7 +45,7 @@ export class Slot {
   pose(v, i, t, o) { const w = this.by.get(v.id + '|' + i); return !!w && this.of(w, t, o); }
   of(w, t, o) {
     if (t < w.a || t > this.to + 0.5) return false; o.dark = false;
-    if (t >= this.play0 && t < this.play1) { this.match.at(w.g, t - this.play0, o); o.d += w.d0; o.since = t - this.play0; return true; }
+    if (t >= this.play0 && t < this.play1) { this.match.at(w.g, t - this.play0, o); off(o); o.d += w.d0; o.since = t - this.play0; return true; }
     if (t >= this.play1 && !this.back) { if (this.live && !this.match.done) { this.match.at(w.g, this.play1 - this.play0, o); return true; } this.after(); }
     const S = t < this.play0 ? w.S : w.E; let a = 0, b = S.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (S[m].a <= t) a = m; else b = m - 1; } const s = S[a]; o.pose = s.pose; o.since = t - s.a;
     if (!s.p) { o.x = s.x; o.z = s.z; o.y = s.y; o.yaw = s.yaw; o.d = s.d; if (a && t - s.a < 0.35) { const q = S[a - 1]; if (q.p) { const n = q.p.length, y0 = Math.atan2(q.p[n - 1][0] - q.p[n - 2][0], q.p[n - 1][1] - q.p[n - 2][1]); o.yaw = y0 + Math.atan2(Math.sin(s.yaw - y0), Math.cos(s.yaw - y0)) * (t - s.a) / 0.35; } } return true; }

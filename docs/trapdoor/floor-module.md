@@ -60,10 +60,16 @@ outline, all doors named in `venue.json`. **What you build:** everything else in
 | `audio()` | the page's `AudioContext` or `null` (before his first click, or muted): for sounds of your own. Peaks under 0.25; go through `sfx` where you can |
 | `player` | him: section 6 |
 | `ui` | `say(text, seconds)`, `toast(text)`, `read({ title, w, h, draw })`, `clock(seconds or null)`, `hud(html or null)` → an element at the top of the screen that is yours (scores), or removed. Inside `#esc-ui` rules: no pointer events |
-| `hold(unit, minutes)` | he takes a lane, a match, a tee time from now: → `{ from, to }`, and visitors whose time would cross it are not sent; `null` if somebody is on it (`play.free`) |
+| `hold(unit, minutes)` | he takes a lane, a match, a tee time from now: → `{ from, to }`, and visitors whose time would cross it are not sent; `null` if somebody is on it (`play.free`); somebody whose hour is up and who is only packing up does not count when a unit is given |
 | `unhold(unit)` | he has finished |
+| `booking(unit, before)` | his own booking from the website that is on now or starts within `before` minutes (15), on that unit when one is given: `{ unit, start, end, players, team }` (seconds), or `null`. No visitor is ever sent on it: start his game on it, with `players - 1` friends |
+| `bookings()` | all of his here today |
+
+Before the building's opening date (`venue.json`, `opens`) `ctx.clock` says open all day and no visits come: he is trying the place, alone or with whoever your module brings him. Your `setOpen(true)` comes when he walks in and `setOpen(false)` when he leaves.
 | `visits()` | the visits in your zone now (section 4) |
 | `people.near(visit, i)` | → `true` when that visitor is drawn at full detail (for props in the hand) |
+| `people.light(up, down, key)`, `people.light(null)` | the light on everybody's body while he is in your zone, `[r, g, b]` each, for a dark room; `people.base` → the three as the building has them (`null` before the people are in). Yours is used only while he stands in your zone |
+| `people.scale(visit, i)` | how big the body is that they were given (1: a grown body of 1.79 m), or `null` when not drawn: for vests and hats |
 | `quality` | `'high' | 'low'`: how the page is doing. At `low` skip what is only pretty |
 
 ---
@@ -125,11 +131,13 @@ Return `visitors`:
 
 **`stations`** (a list, for the check, the staff and the venue's own use): `{ id, kind, at: [x, z], yaw, pose, minutes: [least, most], seats }`: every place a visitor stands, sits or plays.
 
+**A board outside your door** (added 2026-12-23): return `boards: { concourse: a THREE.Group facing +z, at: [x, y, z], yaw }` and the building hangs it out there. It is seen with your doors shut, so keep drawing it in `update` when `seen` is false and `near` is under 24.
+
 **The booking rule** is `zone.book`; the venue does the booking, so you only need to fit what you do inside `from … start … end … to`:
 
 - **bowling**: 12 lanes (`unit` 0 to 11), an hour each, lanes start on the hour or the half; one party a lane, 1 to 6. `from` is 8 minutes before (shoes), `to` 5 after.
 - **arcade**: no unit; a party stays 25 to 75 minutes, at most 80 people. Free wandering between machines. `start = from`, `end = to`.
-- **lasertag**: a match every 20 minutes, several parties (one `slot`), up to 16 people in two teams. `from` is 4 minutes before: briefing and vests; ten minutes of play from `start + 60`; vests off, scores on the wall.
+- **lasertag**: a match every 30 minutes (`everyMinutes`), several parties (one `slot`), up to 16 people in two teams. `from` is 4 minutes before: briefing and vests; fifteen minutes of play (`playMinutes`) from `start + 60`; vests off, scores on the wall.
 - **`ready`** in `venue.json` is `false` until your module is merged and wired in; the preview page does not mind.
 - **minigolf**: a party of 1 to 4 tees off every 10 minutes; a round is 42 minutes, so up to five parties are out on different holes at once.
 
@@ -178,7 +186,7 @@ Two to five a floor, one of them a cleaner's `route`. Your corner of the staff a
 `play`: `{ free(unit) → bool, units() → [{ unit, label, free, next }], start({ unit, party }) → true or a reason in words, stop(), get on() }`. `party` is how many companions come with him (0 to 5): they are yours to simulate (add them to `visitors` as a visit whose `id` starts with `'him'`; the venue asks `pose` for
 those too: return them from `visitors.his()` → a visit or `null`). He can always play alone, free, any time the building is open and a unit is free, and is always let go by Esc or walking off. His scores: `ctx.best(key, value, better)` keeps the best in this browser and returns it.
 
-What it must be: **bowling**: pick a ball, stand, aim (mouse), power and spin (hold and let go), real ball and pin physics off `dt`, ten frames scored right, the pinsetter. **arcade**: at least eight machines he can really play. **lasertag**: vest and phaser, shoot and be shot, visitors play against him. **minigolf**: nine holes, putt with
+What it must be: **bowling**: pick a ball, stand, aim (mouse), power and spin (hold and let go), real ball and pin physics off `dt`, ten frames scored right, the pinsetter. **arcade**: at least eight machines he can really play. **lasertag**: vest and phaser, shoot and be shot, visitors play against him. **minigolf**: eighteen holes, putt with
 aim and power, real roll and bounce.
 
 ---

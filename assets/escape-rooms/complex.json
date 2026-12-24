@@ -226,7 +226,7 @@
   {"id":"paint frame","space":"workshop","rect":[19.4,23.8,15.8,16.3],"height":3.6},
   {"id":"lay-out table","space":"workshop","rect":[18,21.6,11.4,13],"height":0.9},
   {"id":"kitchen","space":"staff-room","rect":[7,9.9,13.1,13.7],"height":0.9},
-  {"id":"staff table","space":"staff-room","rect":[3.3,4.7,14.5,15.5],"height":0.75},
+  {"id":"staff table","space":"staff-room","rect":[3.3,4.7,14.5,15.5],"height":0.75,"chairs":[[4.834,15.655],[3.545,16.034],[3.166,14.745],[4.455,14.366]],"note":"chairs: [x, z] as building.js draws them, round a table at [4, 15.2], each facing it"},
   {"id":"main rack","space":"workshop","rect":[10.25,10.85,12.4,16.3],"height":2.1,"note":"the dimmers"}
  ],
  "store": {

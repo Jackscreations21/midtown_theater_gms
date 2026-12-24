@@ -30,14 +30,24 @@ const ROUND = (() => { const L = []; let t = 0, at = P.BENCH; const go = (q, pos
 export function round(t, o = {}) { const k = ((t % ROUND.T) + ROUND.T) % ROUND.T; let i = 0; while (i < ROUND.length - 1 && ROUND[i].b <= k) i++; const s = ROUND[i]; o.task = s.task; o.y = 0; o.prop = null; if (s.w) { const d = (k - s.a) * 1.15, q = P.along(s.pts, d), A = s.pts[q[2] - 1], B = s.pts[q[2]]; o.x = q[0]; o.z = q[1]; o.yaw = Math.atan2(B[0] - A[0], B[1] - A[1]); o.pose = 'walk'; o.d = t * 1.15; o.since = 0; } else { o.x = s.at[0]; o.z = s.at[1]; o.yaw = s.yaw; o.pose = s.pose; o.d = 0; o.since = k - s.a; } return o; }
 // a fault that stops the machine at second `t`: when he sets off, is there, has cleared it, has watched it run
 export function repair(u, type, t) { const q = round(t + 4), from = [q.x, q.z], to = P.behind(u), path = P.techPath(from, to), there = t + 4 + P.len(path) / 1.45; return { u, type, t, go: t + 4, from, path, there, stop: there + 4, clear: there + 4 + FAULTS[type].work, end: there + 4 + FAULTS[type].work + 6 }; }
-export function tech(t, faults, o = {}) {
-  let f = null; for (const q of faults) if (q.t <= t && t < q.back + 0 && (!f || q.t < f.t)) f = q; if (!f || t < f.go) return round(t, o);
-  o.y = 0; o.prop = null; o.d = 0; o.since = 0; const spot = P.behind(f.u); o.yaw = Math.PI / 2; [o.x, o.z] = spot; const walk = (p, k) => { const l = P.len(p), d = l * k, q = P.along(p, d), A = p[q[2] - 1], B = p[q[2]]; o.x = q[0]; o.z = q[1]; o.yaw = Math.atan2(B[0] - A[0], B[1] - A[1]); o.pose = 'walk'; o.d = d; };
-  if (t < f.there) { walk(f.path, (t - f.go) / (f.there - f.go)); o.task = `going to lane ${f.u + 1}`; } else if (t < f.stop) { o.pose = 'reach'; o.since = t - f.there; o.task = `stopping lane ${f.u + 1} at its panel`; }
-  else if (t < f.clear) { const k = Math.floor((t - f.stop) / 13) % 3; o.pose = ['crouch', 'reach', 'crouch'][k]; o.task = FAULTS[f.type].hand; o.since = (t - f.stop) % 13; } else if (t < f.end) { o.pose = t < f.clear + 2.5 ? 'reach' : 'think'; o.task = 'watching a cycle'; }
-  else { const b = round(f.back); walk(P.techPath(spot, [b.x, b.z]), Math.min(1, (t - f.end) / (f.back - f.end))); o.task = 'back to his round'; } return o;
+// his whole way through a list of faults: one after another when they come close together (straight from one machine to the next, at a walk), and
+// each time back to where his round has got to by then
+const ways = new Map(); function way(faults) {
+  const key = faults.map(f => `${f.u}|${f.t}|${f.end}`).join(); let L = ways.get(key); if (L) return L; L = []; if (ways.size > 40) ways.clear(); ways.set(key, L);
+  for (const f of faults.slice().sort((a, b) => a.t - b.t)) {
+    const z = L[L.length - 1], busy = z && f.go < z.back, to = P.behind(f.u), q = { f, to, s: f.go, path: f.path, there: f.there, stop: f.stop, clear: f.clear, done: Math.max(f.end, f.there + 3) };
+    if (busy) { q.s = Math.max(f.go, z.done); const p = q.s > z.done ? P.along(z.home, (q.s - z.done) * z.pace) : z.to; z.back = q.s; q.path = P.techPath([p[0], p[1]], to); q.there = q.s + P.len(q.path) / 1.45; const late = q.there >= f.end - 6; q.stop = late ? q.there : q.there + 4; q.clear = late ? q.there : Math.max(q.there + 6, f.clear); q.done = Math.max(q.clear + 6, f.end); }
+    let T = 1; for (; T < 240; T++) { const b = round(q.done + T), l = P.len(P.techPath(to, [b.x, b.z])); if (l / 1.3 <= T) { q.home = P.techPath(to, [b.x, b.z]); q.pace = l / T; break; } } q.back = q.done + T; q.home ??= [to, to]; q.pace ??= 0; L.push(q); }
+  return L;
 }
-export function backBy(f) { let T = 4; for (let i = 0; i < 6; i++) { const b = round(f.end + T); T = Math.max(1, P.len(P.techPath(P.behind(f.u), [b.x, b.z])) / 1.3); } f.back = f.end + T; return f; }
+export function tech(t, faults, o = {}) {
+  let q = null; for (const w of way(faults)) if (w.s <= t && t < w.back) q = w; if (!q) return round(t, o); const f = q.f;
+  o.y = 0; o.prop = null; o.d = 0; o.since = 0; o.yaw = Math.PI / 2; [o.x, o.z] = q.to; const walk = (p, d) => { const e = P.along(p, d), A = p[e[2] - 1], B = p[e[2]]; o.x = e[0]; o.z = e[1]; o.yaw = Math.atan2(B[0] - A[0], B[1] - A[1]); o.pose = 'walk'; o.d = d; };
+  if (t < q.there) { walk(q.path, (t - q.s) * 1.45); o.task = `going to lane ${f.u + 1}`; } else if (t < q.stop) { o.pose = 'reach'; o.since = t - q.there; o.task = `stopping lane ${f.u + 1} at its panel`; }
+  else if (t < q.clear) { const k = Math.floor((t - q.stop) / 13) % 3; o.pose = ['crouch', 'reach', 'crouch'][k]; o.task = FAULTS[f.type].hand; o.since = (t - q.stop) % 13; } else if (t < q.done) { o.pose = t < q.clear + 2.5 ? 'reach' : 'think'; o.task = 'watching a cycle'; }
+  else { walk(q.home, (t - q.done) * q.pace); o.task = 'back to his round'; } return o;
+}
+export function backBy(f) { let T = 1; for (; T < 240; T++) { const b = round(f.end + T); if (P.len(P.techPath(P.behind(f.u), [b.x, b.z])) / 1.3 <= T) break; } f.back = f.end + T; return f; }
 
 // the card as it stands at t, played again from the throws of that game (kept until the next ball is down)
 export function cardAt(S, t) { const { throws, names } = S, i = S.at(t); let n = i >= 0 && !(throws[i].t0 <= t) ? i - 1 : i; if (n >= 0 && throws[n + 1] && throws[n + 1].game > throws[n].game && t > throws[n].end + 14) return S._c0 && S._c0.g === throws[n + 1].game ? S._c0 : (S._c0 = { M: newMatch(names), n: -1, g: throws[n + 1].game, game: throws[n + 1].game }); if (S._c && S._c.n === n) return S._c; if (n < 0) return S._c = { M: newMatch(names), n: -1, game: 0 }; const g = throws[n].game, M = newMatch(names); for (let k = 0; k <= n; k++) if (throws[k].game === g) M.roll(throws[k].res.pins); return S._c = { M, n, game: g, last: throws[n] }; }

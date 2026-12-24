@@ -1,6 +1,7 @@
 {
  "version": 1,
  "title": "The Trapdoor: the building, five levels",
+ "opens": null, "opensNote": "the first day the public is let in, \"YYYY-MM-DD\"; null: not announced. Before it nobody comes and nobody works the floors, the notices say Opening soon, and the books pay only rent, insurance and a little power (Jack, 2026-12-23: make it so this whole building complex is not open yet). He can go in and try everything. The page's Preview an open day and ?openings=0 open it for the visit",
  "note": "Fields may be ADDED, never renamed or moved. Contract: docs/trapdoor/floor-module.md. Rectangles are [x0, x1, z0, z1]; polygons [[x, z] …]; points [x, z]; metres.",
  "frame": {
   "note": "The building's own frame, the escape rooms' (assets/escape-rooms/complex.json): x east, y up from the ground floor, z AWAY from the street (Broadway is at low z, the back lane at high z). Axes parallel to the game's: world = local + worldOrigin. A FLOOR's frame is the same x and z with y = 0 at that floor's finished level.",
@@ -16,6 +17,9 @@
   { "id": "f2", "level": 2, "name": "2nd floor: the escape rooms", "button": "2", "y": 4.8, "height": 4.8, "clear": 4.5, "attractions": ["escape"] },
   { "id": "f3", "level": 3, "name": "3rd floor: the arcade", "button": "3", "y": 9.6, "height": 4.2, "clear": 3.9, "attractions": ["arcade"] },
   { "id": "f4", "level": 4, "name": "4th floor: bowling", "button": "4", "y": 13.8, "height": 4.2, "clear": 3.9, "attractions": ["bowling"] }
+ ],
+ "outdoor": [
+  { "id": "yard", "level": 0, "name": "The courtyard: go-karts", "button": "K", "y": -0.66, "height": 40, "clear": 40, "outdoor": true, "attractions": ["karts"], "note": "not one of `floors`: the lifts, stairs and slabs are made from that list" }
  ],
  "core": {
   "note": "The public core: the same on every level. The two lifts, the wide stair and the toilets all open east, on to the landing at x 34.2. Nothing of a module's may stand inside core.rect.",
@@ -55,43 +59,60 @@
  "attractions": {
   "bowling": {
    "ready": true,
-   "name": "Bowling", "sign": "THE LONG LANES", "floor": "f4", "clear": 3.9,
+   "name": "Bowling", "glowFrom": "18:00", "sign": "THE LONG LANES", "what": "Bowling, twelve lanes", "floor": "f4", "clear": 3.9,
    "budget": { "triangles": 215000, "note": "the balls and pins in play go up and down by a few thousand" },
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
    "zones": { "lanes": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
    "suggest": "Twelve lanes along z 17.2 to 38.8, bowled WESTWARD: pits and pinsetters x 0.4 to 2.4, pins about x 3.4, foul line about x 21.8, approach to x 26.4, the settees x 26.6 to 31, the concourse x 31 to 34; the shoe desk, the balls and a snack bar in the east part; the front-west strip for the pinsetter mechanics' way in.",
    "entry": [38.6, 13.6], "exit": [38.6, 15.4], "face": [0, 1], "doors": [],
-   "book": { "unit": "lane", "units": 12, "minParty": 1, "maxParty": 6, "slotMinutes": 60, "everyMinutes": 30, "staggerUnits": 2, "arriveBefore": 8, "leaveAfter": 5, "walkIn": true }
+   "book": { "unit": "lane", "units": 12, "minParty": 1, "maxParty": 6, "slotMinutes": 60, "everyMinutes": 30, "staggerUnits": 2, "arriveBefore": 8, "leaveAfter": 5, "walkIn": true, "note": "all twelve lanes can be booked and walked on to. staggerUnits 2: lanes 1, 3, 5 … start on the hour, 2, 4, 6 … on the half hour, so six come free at every start" }
   },
   "arcade": {
    "ready": true,
-   "name": "Arcade", "sign": "THE COIN ROOM", "floor": "f3", "clear": 3.9,
+   "name": "Arcade", "sign": "THE COIN ROOM", "what": "Arcade", "floor": "f3", "clear": 3.9,
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
    "zones": { "main": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
    "entry": [38.6, 13.6], "exit": [38.6, 15.4], "face": [0, 1], "doors": [],
    "book": { "unit": null, "units": 0, "capacity": 80, "minParty": 1, "maxParty": 6, "stayMinutes": [25, 75], "walkIn": true }
   },
   "lasertag": {
-   "ready": false,
-   "name": "Laser tag", "sign": "BLACKOUT", "floor": "b1", "clear": 4.6,
+   "ready": true,
+   "name": "Laser tag", "sign": "BLACKOUT", "what": "Laser tag, sixteen a match", "floor": "b1", "clear": 4.6,
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 39.0], [0.4, 39.0]],
    "zones": { "all": [0.4, 24.0, 14.9, 39.0] },
    "suggest": "Briefing and vests in the north-east corner by the door (x 17 to 24, z 8.2 to 19), the arena behind it.",
    "entry": [23.0, 17.8], "exit": [23.0, 17.8], "face": [-1, 0],
    "doors": [ { "id": "b1-lasertag", "at": [24.1, 17.8], "axis": "z", "width": 2.0, "height": 2.2, "to": "concourse" }, { "id": "b1-staff-lasertag", "at": [24.1, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "staff-way" } ],
-   "book": { "unit": "match", "units": 1, "minParty": 1, "maxParty": 16, "minPlayers": 4, "slotMinutes": 20, "everyMinutes": 20, "arriveBefore": 4, "leaveAfter": 5, "walkIn": true, "note": "one match at a time, two teams of up to eight, made up of several parties: briefing and vests, ten minutes of play, vests off" }
+   "book": { "unit": "match", "units": 1, "minParty": 1, "maxParty": 16, "minPlayers": 4, "slotMinutes": 30, "everyMinutes": 30, "playMinutes": 15, "arriveBefore": 4, "leaveAfter": 5, "walkIn": true, "note": "one match at a time, two teams of up to eight, made up of several parties: briefing and vests, fifteen minutes of play from a minute after the start, vests off" }
   },
   "minigolf": {
-   "ready": false,
-   "name": "Glow mini golf", "sign": "THE GLOW NINE", "floor": "b1", "clear": 4.6,
+   "ready": true,
+   "name": "Glow mini golf", "sign": "THE GLOW EIGHTEEN", "what": "Glow mini golf, eighteen holes", "floor": "b1", "clear": 4.6,
    "outline": [[24.4, 19.2], [50.2, 19.2], [50.2, 29.2], [34.2, 29.2], [34.2, 37.0], [24.4, 37.0]],
    "zones": { "east": [34.4, 50.2, 19.2, 29.2], "west": [24.4, 34.2, 19.2, 37.0] },
-   "suggest": "Nine holes; the putter counter by the door; out at the first tee east, round to the west part and home.",
+   "suggest": "Eighteen holes; the putter counter by the door; out at the first tee east, round to the west part and home.",
    "entry": [40.0, 20.2], "exit": [40.0, 20.2], "face": [0, 1],
    "doors": [ { "id": "b1-minigolf", "at": [40.0, 19.1], "axis": "x", "width": 2.4, "height": 2.2, "to": "concourse" }, { "id": "b1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "staff" } ],
-   "book": { "unit": "tee time", "units": 1, "minParty": 1, "maxParty": 4, "slotMinutes": 10, "everyMinutes": 10, "roundMinutes": 42, "arriveBefore": 4, "leaveAfter": 3, "walkIn": true }
+   "book": { "unit": "tee time", "units": 1, "minParty": 1, "maxParty": 4, "slotMinutes": 8, "everyMinutes": 8, "roundMinutes": 42, "arriveBefore": 4, "leaveAfter": 3, "walkIn": true }
   },
-  "escape": { "ready": true, "name": "Escape rooms", "sign": "TEN DOORS", "floor": "f2", "book": { "unit": "room", "units": 10, "note": "assets/escape-rooms/schedule.json" } }
+  "karts": {
+   "note": "the courtyard behind the back lane (assets/trapdoor/karts/site.json, the track's builder). ready goes true with the module, the passage and the gate together",
+   "ready": false, "name": "Go-karts", "sign": "THE BACK LOT", "what": "Go-karts, gas and electric", "floor": "yard", "clear": 40,
+   "outline": [[-7.0, 46.7], [52.6, 46.7], [52.6, 86.7], [-7.0, 86.7], [-7.0, 78.0], [-16.5, 78.0], [-16.5, 52.0], [-7.0, 52.0]],
+   "zones": { "public": [-7.0, 52.6, 46.7, 51.8], "pits": [-7.0, 42.0, 51.8, 59.7], "track": [-7.0, 52.6, 59.7, 86.7], "garage": [-16.5, -7.0, 52.0, 78.0] },
+   "entry": [25.4, 47.6], "exit": [26.6, 47.6], "face": [0, 1],
+   "doors": [ { "id": "yard-gate", "at": [25.4, 46.5], "axis": "x", "width": 4.0, "height": 2.6, "to": "lane" }, { "id": "yard-vehicles", "at": [-3.0, 46.5], "axis": "x", "width": 4.0, "height": 3.4, "to": "lane" } ],
+   "days": { "note": "open on Saturdays and Sundays, in the holiday weeks of hours.json, and on the days he marks (localStorage, a JSON array of YYYY-MM-DD). An extended-hours day by itself does not open it", "key": "midtown.trapdoor.kartDays", "max": 400 },
+   "book": { "unit": "session", "units": 1, "minParty": 1, "maxParty": 7, "minPlayers": 3, "maxPlayers": 8, "keepFree": 1, "slotMinutes": 15, "everyMinutes": 15, "firstAfterOpen": 15, "lastBeforeClose": 30, "raceMinutes": 8, "heatMinutes": 10, "arriveBefore": 7, "leaveAfter": 4, "walkIn": true, "minHeight": 1.3, "pattern": ["gas", "electric", "gas", "open", "electric", "gas", "electric", "open"], "note": "a heat is eight karts, gas or electric, never both; at most seven are sold. An open session sells nobody: time trials. A visit's unit: 0 gas, 1 electric. leaveAfter: from the end of the heat" },
+   "routines": { "note": "minutes from opening, then from the last session's start", "staffIn": -30, "kartsOut": [-27, -17], "tyresFuelUnplug": [-17, -11], "trackWalk": [-11, -5], "kartsBackIn": [14, 22], "chargeAndCovers": [22, 25], "lightsOff": 28 },
+   "budget": { "triangles": 220000, "draws": 130, "updateMs": 1.0 }
+  },
+  "party": {
+   "note": "own: the building runs it itself, there is no module. Two rooms on the 1st floor (rooms.f1 party-1, party-2)",
+   "ready": true, "own": true, "name": "Party rooms", "sign": "PARTY ROOMS", "what": "Two party rooms, ninety minutes", "floor": "f1",
+   "book": { "unit": "room", "units": 2, "minParty": 4, "maxParty": 10, "slotMinutes": 90, "everyMinutes": 120, "arriveBefore": 5, "leaveAfter": 5, "walkIn": false }
+  },
+  "escape": { "ready": true, "name": "Escape rooms", "sign": "TEN DOORS", "what": "Escape rooms, ten doors", "floor": "f2", "book": { "unit": "room", "units": 10, "note": "assets/escape-rooms/schedule.json" } }
  },
  "budgets": { "full": { "triangles": 200000, "draws": 120, "buildMs": 2500, "updateMs": 0.6, "textureMB": 32 }, "low": { "triangles": 30000, "draws": 25, "buildMs": 500 } }
 }
