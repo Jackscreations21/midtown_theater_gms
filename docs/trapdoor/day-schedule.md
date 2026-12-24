@@ -21,7 +21,7 @@ No DOM, no clock, no three.js: node and the site can import it. It imports `hour
 | Option | |
 |---|---|
 | `extended` | the extended days, `['YYYY-MM-DD', …]`. Left out: `midtown.trapdoor.extended` in this browser, when there is one |
-| `kartDays` | the days he marks for the go-karts (`midtown.trapdoor.kartDays`). Karts also run on weekends and in holiday weeks; an extended day alone does not open them. Their lines appear once the track is in the building |
+| `kartDays` | the days he marks for the go-karts (`midtown.trapdoor.kartDays`). Karts also run on weekends and in holiday weeks; an extended day alone does not open them. |
 | `preview` | `true`: give the day as if the building were open. Without it, a date before `venue.json`'s `opens` (or any date while that is `null`) is the one entry of kind `closed` |
 
 An entry: `{ start, end, floor, floorName, what, kind }`, and sometimes:
@@ -31,8 +31,9 @@ An entry: `{ start, end, floor, floorName, what, kind }`, and sometimes:
 | `start`, `end` | `HH:MM`, 24-hour, the device's own clock. Show them as am and pm. Some entries are a moment and have no `end` |
 | `nextDay`, `endNextDay` | the start (and end), or only the end, is after midnight |
 | `floor` | `b1`, `f1` to `f4`, `yard` (the go-karts' courtyard), or `all` |
-| `kind` | `closed` `staff` `doors` `open` `cafe` `arcade` `escape` `reset` `bowling` `lasertag` `minigolf` `party` `karts` `glow` `last` `cleaning` `garage` `lockup` `night` |
+| `kind` | `closed` `staff` `doors` `open` `cafe` `arcade` `escape` `reset` `bowling` `lasertag` `minigolf` `party` `karts` `heat` `glow` `last` `cleaning` `garage` `lockup` `night` |
 | `room` | the escape room, 1 to 10 |
+| `kart` | on a `heat`: `gas`, `electric` or `open` (time trials). The `karts` entry is the rule, the heats are listed one by one as well |
 | `every`, `last`, `count` | a rule: minutes between starts, the last start, how many starts in all. Its `end` is when the last one is over |
 
 A weekday has about 170 entries and a weekend 250; all but about 25 of them are the escape rooms' games and resets.

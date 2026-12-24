@@ -132,7 +132,7 @@
  },
  "trapdoor": {
   "name": "The Trapdoor",
-  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": null },
+  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23" },
   "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
   "sales": {
    "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },
@@ -186,7 +186,8 @@
  },
  "chargedNote": "things he paid for by telling the builder to take the money: no receipt. Each comes off the balance from its date and is listed under Bought",
  "charged": [
-  { "item": "A new attraction: the go-kart track", "price": 2000000, "date": "2026-12-23", "note": "charged at his word, no receipt" }
+  { "item": "A new attraction: the go-kart track", "price": 2000000, "date": "2026-12-23", "note": "charged at his word, no receipt" },
+  { "item": "Add to an attraction: three go-kart track layouts", "price": 400000, "date": "2026-12-23", "note": "charged at his word, no receipt" }
  ],
  "projects": [
   { "n": 1, "id": "show-small", "group": "Shows", "name": "A new small show", "what": "One act, about five actors, in Theatre 2's size of house", "price": 900000, "note": "off-Broadway shows of that size were made for $500,000 and $1 million" },

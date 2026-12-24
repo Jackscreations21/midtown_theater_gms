@@ -39,7 +39,7 @@
  "landing": { "note": "In front of the lifts and the stair, on every level: leave it clear (a module may lay its floor finish and ceiling over it, and nothing else).", "keepClear": [34.2, 37.8, 5.4, 16.6], "stand": [36.0, 10.8] },
  "rooms": {
   "note": "The 1st floor's own rooms, built by the venue.",
-  "f1": { "party-1": [[12.0, 11.5], [24.0, 8.0], [24.0, 16.4], [12.0, 16.4]], "party-2": [[0.4, 14.88], [11.8, 11.56], [11.8, 20.6], [0.4, 20.6]], "toilets": [[0.4, 29.4], [7.1, 29.4], [7.1, 39], [0.4, 39]], "kitchen": [[7.3, 29.4], [24.0, 29.4], [24.0, 39], [7.3, 39]], "cafe": [[12.0, 16.6], [34.2, 16.6], [34.2, 29.2], [0.4, 29.2], [0.4, 20.8], [12.0, 20.8]], "hall": [[34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2]] }
+  "f1": { "party-1": [[12.0, 11.5], [24.0, 8.0], [24.0, 16.4], [12.0, 16.4]], "party-2": [[0.4, 14.88], [11.8, 11.56], [11.8, 20.6], [0.4, 20.6]], "toilets": [[0.4, 29.4], [7.1, 29.4], [7.1, 39], [0.4, 39]], "kitchen": [[7.3, 29.4], [24.0, 29.4], [24.0, 39], [7.3, 39]], "yard-way": [[24.2, 29.4], [29.1, 29.4], [29.1, 31.6], [26.8, 31.6], [26.8, 39.2], [24.2, 39.2]], "cafe": [[12.0, 16.6], [34.2, 16.6], [34.2, 29.2], [0.4, 29.2], [0.4, 20.8], [12.0, 20.8]], "hall": [[34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2]] }
  },
  "staffCore": {
   "note": "Behind the back wall, over the lane: the staff stair and the freight lift, which is the staff's lift too. The same on every level, both open into the staff area.",
@@ -49,7 +49,7 @@
  "staffAreas": {
   "note": "One a level, built by the venue (kitchenette, table, lockers, cleaners' cupboard, first-aid point, notice board) with room for what that floor's team needs. A module may dress `yours` (its own corner of it) and hangs nothing else in there.",
   "b1": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "lasertag": [34.6, 38.6, 29.6, 31.6], "minigolf": [39.0, 43.0, 29.6, 31.6] }, "extra": { "id": "staff-way", "rect": [24.2, 34.2, 37.2, 39.0], "note": "the staff's way behind the golf to the laser tag's staff door" }, "doors": [ { "id": "b1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "minigolf" }, { "id": "b1-staff-way", "at": [34.3, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "staff-way" }, { "id": "b1-staff-lasertag", "at": [24.1, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "lasertag" } ] },
-  "f1": { "rect": [24.2, 50.2, 29.4, 39.0], "yours": {}, "doors": [ { "id": "f1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "lobby" }, { "id": "f1-truck", "at": [30.5, 39.2], "axis": "x", "width": 3.0, "height": 3.0, "to": "outside", "note": "roll-up, dock 0.70 m over the lane" }, { "id": "f1-staff-entrance", "at": [48.9, 39.2], "axis": "x", "width": 1.0, "height": 2.1, "to": "outside", "note": "the staff come and go here" } ] },
+  "f1": { "rect": [27.0, 50.2, 29.4, 39.0], "yours": {}, "doors": [ { "id": "f1-way-staff", "at": [26.9, 35.2], "axis": "z", "width": 1.1, "height": 2.1, "to": "yard-way" }, { "id": "f1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "lobby" }, { "id": "f1-truck", "at": [30.5, 39.2], "axis": "x", "width": 3.0, "height": 3.0, "to": "outside", "note": "roll-up, dock 0.70 m over the lane" }, { "id": "f1-staff-entrance", "at": [48.9, 39.2], "axis": "x", "width": 1.0, "height": 2.1, "to": "outside", "note": "the staff come and go here" } ] },
   "f2": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": {}, "doors": [ { "id": "f2-staff-way", "at": [34.1, 37.8], "axis": "z", "width": 2.4, "height": 2.8, "to": "lane-corridor", "note": "the escape rooms' set store, as built; the workshop and the staff room are at the west front" } ] },
   "f3": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "arcade": [34.6, 40.6, 29.6, 32.6] }, "doors": [ { "id": "f3-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "arcade" }, { "id": "f3-staff-floor", "at": [34.3, 37.8], "axis": "z", "width": 1.6, "height": 2.1, "to": "arcade" } ] },
   "f4": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "bowling": [34.6, 40.6, 29.6, 32.6] }, "doors": [ { "id": "f4-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "bowling" }, { "id": "f4-staff-floor", "at": [34.3, 37.8], "axis": "z", "width": 1.6, "height": 2.1, "to": "bowling" } ] }
@@ -96,8 +96,8 @@
    "book": { "unit": "tee time", "units": 1, "minParty": 1, "maxParty": 4, "slotMinutes": 8, "everyMinutes": 8, "roundMinutes": 42, "arriveBefore": 4, "leaveAfter": 3, "walkIn": true }
   },
   "karts": {
-   "note": "the courtyard behind the back lane (assets/trapdoor/karts/site.json, the track's builder). ready goes true with the module, the passage and the gate together",
-   "ready": false, "name": "Go-karts", "sign": "THE BACK LOT", "what": "Go-karts, gas and electric", "floor": "yard", "clear": 40,
+   "note": "the courtyard behind the back lane (assets/trapdoor/karts/site.json). The way there: rooms.f1 yard-way, the doors f1-yard, the ramp and steps, over the lane, the gate",
+   "ready": true, "name": "Go-karts", "sign": "THE BACK LOT", "what": "Go-karts, gas and electric", "floor": "yard", "clear": 40,
    "outline": [[-7.0, 46.7], [52.6, 46.7], [52.6, 86.7], [-7.0, 86.7], [-7.0, 78.0], [-16.5, 78.0], [-16.5, 52.0], [-7.0, 52.0]],
    "zones": { "public": [-7.0, 52.6, 46.7, 51.8], "pits": [-7.0, 42.0, 51.8, 59.7], "track": [-7.0, 52.6, 59.7, 86.7], "garage": [-16.5, -7.0, 52.0, 78.0] },
    "entry": [25.4, 47.6], "exit": [26.6, 47.6], "face": [0, 1],
@@ -105,7 +105,7 @@
    "days": { "note": "open on Saturdays and Sundays, in the holiday weeks of hours.json, and on the days he marks (localStorage, a JSON array of YYYY-MM-DD). An extended-hours day by itself does not open it", "key": "midtown.trapdoor.kartDays", "max": 400 },
    "book": { "unit": "session", "units": 1, "minParty": 1, "maxParty": 7, "minPlayers": 3, "maxPlayers": 8, "keepFree": 1, "slotMinutes": 15, "everyMinutes": 15, "firstAfterOpen": 15, "lastBeforeClose": 30, "raceMinutes": 8, "heatMinutes": 10, "arriveBefore": 7, "leaveAfter": 4, "walkIn": true, "minHeight": 1.3, "pattern": ["gas", "electric", "gas", "open", "electric", "gas", "electric", "open"], "note": "a heat is eight karts, gas or electric, never both; at most seven are sold. An open session sells nobody: time trials. A visit's unit: 0 gas, 1 electric. leaveAfter: from the end of the heat" },
    "routines": { "note": "minutes from opening, then from the last session's start", "staffIn": -30, "kartsOut": [-27, -17], "tyresFuelUnplug": [-17, -11], "trackWalk": [-11, -5], "kartsBackIn": [14, 22], "chargeAndCovers": [22, 25], "lightsOff": 28 },
-   "budget": { "triangles": 220000, "draws": 130, "updateMs": 1.0 }
+   "budget": { "triangles": 224000, "draws": 130, "updateMs": 1.0, "note": "outdoors, sixty metres long, twenty karts and eight drivers: 220,020 at its fullest. Nothing else of the building but its back wall is drawn with it" }
   },
   "party": {
    "note": "own: the building runs it itself, there is no module. Two rooms on the 1st floor (rooms.f1 party-1, party-2)",
