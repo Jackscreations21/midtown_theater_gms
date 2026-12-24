@@ -1,7 +1,9 @@
 {
  "version": 1,
  "note": "The Trapdoor's hours and its crowd. Times are 24-hour in this file only: what is shown is 12-hour (10:00 am). Read by the game (assets/trapdoor/hours.js) and by the website's calendar. A week runs Monday to Sunday.",
- "weekday": { "open": "10:00", "close": "20:00" },
+ "weekday": { "open": "16:00", "close": "21:00", "curve": "evening" },
+ "fullWeekday": { "open": "10:00", "close": "20:00" },
+ "weekdayNote": "an ordinary weekday is evenings only (his word, 24 December 2026). fullWeekday: a weekday he marks 'full' on the calendar, the hours every weekday had before",
  "weekend": { "open": "08:00", "close": "23:00" },
  "weekendDays": [6, 0],
  "holidayWeeks": [
@@ -14,13 +16,14 @@
   { "name": "Thanksgiving week", "from": { "weekOfNth": { "n": 4, "weekday": 4, "month": 11 } } }
  ],
  "rules": "from: 'MM-DD' that day; { weekOf: 'MM-DD' } the Monday of the week that day is in; { weekOfNth: { n, weekday (0 Sunday), month (1 to 12) } } the Monday of the week of the nth such weekday (-1: the last). to: 'MM-DD' (over the new year if it is earlier than from), or left out: the Sunday of that week. Holiday weeks keep weekend hours every day.",
- "extended": { "key": "midtown.trapdoor.extended", "shape": "a JSON array of 'YYYY-MM-DD' in localStorage, written by the website: those days keep weekend hours", "max": 400 },
+ "extended": { "key": "midtown.trapdoor.extended", "shape": "a JSON array of 'YYYY-MM-DD' in localStorage, written by the website: those days keep weekend hours; written 'YYYY-MM-DD full' the day keeps a full weekday's (10:00 am to 8:00 pm)", "max": 400 },
  "crowd": {
   "note": "people in the building at once, the escape rooms' teams included: level (0 to 1) by the hour, straight between, times the peak. Never less than `least` while the doors are open.",
   "least": 12,
   "peak": { "weekday": 105, "weekend": 190 },
   "curve": {
    "weekday": { "10": 0.18, "11": 0.32, "12": 0.55, "13": 0.58, "14": 0.38, "15": 0.48, "16": 0.66, "17": 0.82, "18": 1.0, "19": 0.86, "20": 0.3 },
+   "evening": { "16": 0.42, "17": 0.82, "18": 1.12, "19": 1.12, "20": 0.8, "21": 0.3 },
    "weekend": { "8": 0.14, "9": 0.34, "10": 0.62, "11": 0.84, "12": 0.82, "13": 0.72, "14": 0.7, "15": 0.74, "16": 0.78, "17": 0.84, "18": 0.94, "19": 1.0, "20": 0.96, "21": 0.78, "22": 0.5, "23": 0.2 }
   },
   "share": { "bowling": 0.28, "arcade": 0.26, "lasertag": 0.13, "minigolf": 0.13, "cafe": 0.12, "party": 0.08, "karts": 0.12, "axe": 0.26, "climb": 0.09, "vr": 0.09 },
