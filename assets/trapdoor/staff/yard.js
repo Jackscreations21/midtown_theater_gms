@@ -57,7 +57,13 @@ export function planYard(X) {
   for (const q of posts) q.shifts = q.shifts.map(h => ({ who: h.a.p.id, from: h.from, to: h.to, B: h.B, E: h.E, by: h.by ? h.by.p.id : null, bare: !!h.bare, offs: h.offs, home: h.home })); return posts;
 }
 // what the crew's posts do at a second, straight from the track's own day: { 'karts|manager': (t, out) => bool … }. DayOf: karts/day.js's Day; D: the rule's day
-export const ownOf = (DayOf, D) => { const K = new DayOf(D), out = {}; K.staff.forEach((s, i) => { out['karts|' + s.id] = (t, o) => apart(s.id, t, o, K.crew(i, t, o), D); }); return out; };
+export const ownOf = (DayOf, D) => { const K = new DayOf(D), out = {}, step = aside(K, D); K.staff.forEach((s, i) => { out['karts|' + s.id] = (t, o) => { const on = apart(s.id, t, o, K.crew(i, t, o), D); if (on && s.id === 'manager') step(t, o); return on; }; }); Object.defineProperty(out, 'step', { value: step }); return out; };
+// while the track is changed over before the opening, the manager and a corner marshal are now and then sent to one end of the same barrier: the manager keeps 55 cm off, coming and going softly
+export function aside(K, D) {
+  const c = (D && D.changes || []).find(q => q.morning), at = id => K.staff.findIndex(s => s.id === id), me = at('manager'), them = [at('marshal-east'), at('marshal-west')], a = {}, b = {}, kept = new Map(); if (!c || me < 0) return () => {};
+  const need = u => { let r = kept.get(u); if (r) return r; r = [0, 0]; if (kept.size > 400) kept.clear(); kept.set(u, r); if (!K.crew(me, u, a) || !STILL.has(a.pose)) return r; for (const j of them) { if (j < 0 || !K.crew(j, u, b) || !STILL.has(b.pose)) continue; const x = a.x - b.x, z = a.z - b.z, d = Math.hypot(x, z); if (d < 0.55) { r[0] = (d > 0.01 ? x / d : 0) * (0.55 - d); r[1] = (d > 0.01 ? z / d : -1) * (0.55 - d); } } return r; };
+  return (t, o) => { if (t < c.at - 5 || t > c.end + 5) return; let m = 0, r = null, w = 0; for (let u = Math.ceil((t - 2) * 2) / 2; u <= t + 2; u += 0.5) { const n = need(u), l = Math.hypot(n[0], n[1]); if (!l) continue; const k = ease(Math.min(1, (2 - Math.abs(u - t)) / 1.5)); if (l * k > m) { m = l * k; r = n; w = k; } } if (r) { o.x += r[0] * w; o.z += r[1] * w; } };
+}
 // before the garage opens three of them wait on one spot, and two before it all goes home again: here they wait side by side
 const WAIT = { 'mechanic-gas': 0.8, 'mechanic-electric': 1.6 }, ease = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
 export function apart(id, t, o, on, D) { if (on && WAIT[id] && D && D.routines && t < D.routines.out[0] + 9) o.x += WAIT[id] * ease((o.x < 0 ? -o.x : 0) / 4.5) * (1 - ease((t - D.routines.out[0]) / 8)); else if (on && id === 'mechanic-electric' && D && D.routines && t > D.last && t < D.routines.in[0] + 9) o.x -= 0.9 * ease(1 - Math.abs(o.x - 30) / 1.6) * (1 - ease((t - D.routines.in[0]) / 8)); return on; }
