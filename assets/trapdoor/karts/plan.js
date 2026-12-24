@@ -35,3 +35,5 @@ export const RAIL = Array.from({ length: 12 }, (_, i) => ({ x: 22.0 + (i % 6) * 
 export const DESK = i => [30.7 + (i % 4) * 0.72, 49.45 + Math.floor(i / 4) * 0.75], CUBE = i => [34.45 + (i % 4) * 0.92, 47.95], RACK = i => [31.3 + (i % 7) * 0.62, 50.55], BENCH = i => ({ x: 39.0 + (i % 4) * 0.86, z: i < 4 ? 49.3 : 50.25, y: 0.45 });
 export const POSTS = { start: [25.4, 59.15], pitOut: [40.6, 56.6], east: [51.2, 62.4], west: [-6.35, 59.4], brief: [40.3, 48.1], desk: [31.6, 47.75], fuel: [-4.6, 58.9], charge: [40.4, 54.9] };
 export const GAP = 66.5;                                                             // the marshals' way through the infield, between the straight and the hairpins
+// from the public gate to the two corner marshals' posts, clear of every layout's road: for whoever walks somebody there (assets/trapdoor/staff/yard.js)
+export const POST_WAYS = { 'marshal-east': [[22.8, 48.6], [22.8, 51.2], [22.2, 51.85], [22.0, Z.walk], [41.2, Z.walk], [42.6, 58.0], [48.6, 60.4], POSTS.east], 'marshal-west': [[22.8, 48.6], [22.8, 51.2], [22.2, 51.85], [22.0, Z.walk], [-4.3, Z.walk], [-4.3, 58.6], POSTS.west] };

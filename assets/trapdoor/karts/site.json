@@ -343,5 +343,8 @@
   ],
   "gas": "gas karts do use C, with the tunnel's five extraction fans running and the amber GAS SESSION beacons lit for as long as they are out"
  },
- "outlineGrew": "layout C's drive-through stands west of the garage (x -24.7 to -16.5, z 57 to 87) and its lanes under the ground outside the outline; nobody walks there but him and the crew, so venue.json's outline stays as it is"
+ "outlineGrew": "layout C's drive-through stands west of the garage (x -24.7 to -16.5, z 57 to 87) and its lanes under the ground outside the outline; nobody walks there but him and the crew, so venue.json's outline stays as it is",
+ "staff": {
+  "mustChangeWithThis": "assets/trapdoor/staff/yard.js: the corner marshals' posts have moved out of the infield (every layout's road runs through it). Its OVER table and INFIELD go; instead `import { POST_WAYS } from '../karts/plan.js'` and `OVER = POST_WAYS`. Tried 2026-12-23: with those two lines every row of staff/tests/run.mjs passes; without them the marshals walk to the old posts and jump"
+ }
 }
