@@ -881,6 +881,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { attach as fohSalesAttach } from './assets/foh/sales/page.js';   // THE BARS AND THE STANDS (docs/foh-sales.md)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // the rigging structures merge into one mesh each
 
 /* ---------------------------------------------------------------- THE PRODUCTION SWITCH
@@ -16677,7 +16678,12 @@ function fohOccupancy(box = [-10, 30.2, -22.2, -15.1], cell = 0.25) {
   }
   return { x0, z0, cell, nx, nz, n, rows: () => { const r = []; for (let j = nz - 1; j >= 0; j--) { let s = ''; for (let i = 0; i < nx; i++) { const v = n[j * nx + i]; s += v === 0 ? '.' : v < 10 ? ':' : v < 100 ? 'o' : '#'; } r.push(s); } return r; } };
 }
-const FOH_API = { spec: FOH, tick: fohTick, check: fohCheck, occupancy: fohOccupancy, get built() { return FOH.built; }, load: k => FOH.built[k] ? Promise.resolve(FOH.built[k]) : fohLoad(k) };
+// THE BARS AND THE STANDS (docs/foh-sales.md; assets/foh/sales/): bars, sweets and merchandise in the lobbies, their staff, and the audience's trips to them
+const FOHS = fohSalesAttach({ THREE, renderer, scene, camera, FOH, get CMH() { return CMH; }, get MDA() { return MDA; }, side: () => SIDES.side, inBox: fohIn, requestRender, colliderStale, buildCollider, rayH, clock12: m => clock12(m), warm: () => t2Warm(),
+  kit: async () => FOH.kit ||= (await import('./assets/front-of-house/kit.js')).makeKit(THREE, renderer, { outdoor: false, onTexture: requestRender }), now: () => hsNowMs(), minute: ms => urcMin(ms), date: ms => urcDate(ms), ms: iso => hsMs(iso), line: h => hsLine(h), windows: (h, d, ms) => hsWindows(h, d, ms), why: h => opDark(h) ? opWords(h) : 'No show today',
+  path: p => vwAudPath(p), points: P => vwAudPts(P), place: (P, s, lat, o) => vwAudPlace(P, s, lat, o), lateral: (p, s) => vwAudLat(p, s), where: (p, t) => mdaWhere(p, t), unseat: (H, P) => mdaUnseat(H, P), ready: H => H.avail() && mdaBuildNow(H), perf: (H, ms) => mdaPerf(H, ms), planOf: (H, p) => mdaPlan(H, p), suspend: n => { OPN.suspend += n; },
+  vwAud: () => vwAud, send: (A, p, from) => vwAudSend(A, p, from), ring: (A, s, p) => { const G = A.sides[p.side]; return G && s.ap !== undefined ? [[s.x, VWF.floor, s.z, 0], ...vwAudArc(VWA.route.ringR, s.ap, G.cornerPhi, VWF.floor, VWA.ways.ring), ...G.corr.filter(c => c.s > 28).map(c => c.pt)] : null; }, intervalLength: () => UND.d.int.seconds, wrongWay: () => WW.on });
+const FOH_API = { sales: FOHS, spec: FOH, tick: fohTick, check: fohCheck, occupancy: fohOccupancy, get built() { return FOH.built; }, load: k => FOH.built[k] ? Promise.resolve(FOH.built[k]) : fohLoad(k) };
 
 /* ---------------------------------------------------------------- HOUSE WORKS: THE WALLS CUT FOR THE SET AT 1:1
    Jack: "lets change the theater walls so we can fit the hamilton set at full size" — "cut out the area of the
@@ -28773,7 +28779,7 @@ function vwAudGatePath(E, from) { return vwAudPath([from, ...vwAudLeg(from, E.q[
 // (vwSecurityPass(key), when that exists)
 function vwAudThrough(A, E, p) {
   const R = VWA.route, Wy = VWA.ways, foyer = VWF.floor, head = [E.q[E.q.length - 1], ...E.on];
-  p.archS = E.archS; p.s = 0;
+  p.archS = E.archS; p.s = 0; FOHS.vwPick(A, p);               // (THE BARS AND THE STANDS: some stop for something first)
   let spot = p.spot;
   const d = spot ? null : vwAudDoor(A, p);
   if (!spot && !d) { spot = vwAudFreeSpot(A, p); if (spot) { spot.taken = p; p.spot = spot; } }
@@ -28931,6 +28937,7 @@ function vwAudStep(A, dt) {
     p.mv = Math.abs(p.s - want) > 0.02;
     if (Math.abs(p.s - want) > 1e-3) { const d = Math.min(Math.abs(p.s - want), vwAudPace(p) * dt); p.s += p.s > want ? -d : d; p.walked += d; moved = true; }
   });
+  moved = FOHS.vwStep(A, dt) || moved;                         // (at a counter, or with what they bought)
   for (const p of A.people) {
     if (p.state !== 'toWait' && p.state !== 'toSeat' && p.state !== 'toLobby' && p.state !== 'toOut') continue;
     const d = vwAudPace(p) * dt; p.s += d; p.walked += d; moved = true;
@@ -28939,7 +28946,7 @@ function vwAudStep(A, dt) {
       if (p.state === 'toSeat') vwAudSit(A, p);
       else if (p.state === 'toOut') { p.state = 'left'; p.path = null; }
       else if (p.state === 'toLobby') { p.state = 'lobby'; vwAudAt(p.path, p.path.len, p.pos); p.pos.yaw = (p.spot ? p.spot.yaw : -vwAudPhi(p.pos.x, p.pos.z)) + p.look * 1.4; p.path = null; A.lobby.push(p); }
-      else { p.state = 'wait'; vwAudAt(p.path, p.path.len, p.pos); p.pos.yaw = (p.spot ? p.spot.yaw : -vwAudPhi(p.pos.x, p.pos.z)) + p.look * 1.4; p.path = null; A.waiting.push(p); }
+      else { p.state = 'wait'; vwAudAt(p.path, p.path.len, p.pos); p.pos.yaw = (p.spot ? p.spot.yaw : -vwAudPhi(p.pos.x, p.pos.z)) + p.look * 1.4; p.path = null; if (!FOHS.vwJoin(A, p)) A.waiting.push(p); }
     }
   }
   if (moved) A.dirty = true;
@@ -29097,7 +29104,7 @@ function vwAudInterval(A) {
     p.intRev = T >= q.tBack;
     if (sv >= 0) {
       if (p.state !== 'intAway') { if (p.state !== 'seated') continue; p.state = 'intAway'; const z = vwAudM.makeScale(0, 0, 0); for (const m of A.seat) m.setMatrixAt(p.seat, z); A.seatedDirty = true; }
-      p.intPath = q.path; p.intS = Math.max(0, Math.min(q.path.len, sv)); p.intMv = mv; p.walked = p.intS; p.intYaw = mv ? null : q.yaw + p.look * 1.4; changed = true;
+      p.intPath = q.path; p.intS = Math.max(0, Math.min(q.path.len, sv)); p.intMv = mv; p.walked = p.intS; p.intYaw = mv ? null : q.yaw + p.look * 1.4; changed = true; if (q.sale && T >= q.tOut + q.walk && T < q.tBack) FOHS.vwInterval(q, T);
     } else if (p.state === 'intAway') { vwAudSit(A, p); changed = true; }
   }
   if (changed) A.dirty = true;
@@ -34843,6 +34850,7 @@ const CHECK_ALL = [
   ['street', 'both', M => M.street.check()],   // THE STREET's walks and THE STREET'S FILL (2026-12-21)
   ['perf', 'both', M => M.perf.check()], ['show.light.flashCheck', 'vw', M => M.show.light.flashCheck()], ['vanWezel.doorsAuto', 'vw', M => M.vanWezel.doorsAuto.check()],   // (the watch-through fixes, 2026-12-21)
   ['clock.check12', 'both', M => M.clock.check12({ async: false })],   // (the words on screen now; check12() alone also visits six moments of the day)
+  ['foh.sales', 'both', M => M.foh.sales.check()],   // THE BARS AND THE STANDS
   ['menu', 'both', M => M.menu.check()],   // THE MENU BAR (2026-12-22): every control the header had, in the bar or a menu, on screen and clickable
 ];
 function checkSideLoaded() { return SIDES.on ? SIDES.side : VW_NATIVE ? 'vw' : H1_NATIVE ? 'midtown' : null; }
@@ -35827,10 +35835,10 @@ function h1WaysBuild() {
   chain(pv('foh-spawn', -62, -2.4), pv('foh-walk', -6, -2.6), ground('sdoors-out', -0.3, -23.6, STREET.top), node('sdoors-in', -0.3, Lb, -21.1), node('lobby-c', -0.6, Lb, -19.9));
   // (the posts out of THE MIDTOWN AUDIENCES' standing spots and lanes, 0.9 m and more: the ushers against the lobby's back wall either side
   // of each house door, the house manager in the corner by the box office and the street doors)
-  chain('lobby-c', 'lobby-sw'); chain('lobby-sw', node('lobby-sw2', -7.5, Lb, -21.2), node('lobby-hm', -9.0, Lb, -21.05, HP)); chain('lobby-c', node('lobby-se', 6.3, Lb, -19.8), node('lobby-ne', 6.3, Lb, -16.2));
+  chain('lobby-c', 'lobby-sw'); chain('lobby-sw', node('lobby-sw2', -7.5, Lb, -21.2), node('lobby-hm', -9.0, Lb, -21.05, HP)); chain('lobby-c', node('lobby-se', 6.3, Lb, -19.8), node('lobby-ne', 5.4, Lb, -17.2));   // (2026-12-24: clear of the Founders' Bar, x 6.2 to 9)
   chain('lobby-nw', node('usher-hr-1a', -5.3, Lb, -16.2), node('usher-hr-1', -5.3, Lb, -15.3, HP)); chain('lobby-nw', node('usher-hr-2', -6.2, Lb, -15.4, HP));
-  chain('lobby-ne', node('usher-hl-1a', 5.4, Lb, -16.2), node('usher-hl-1', 5.4, Lb, -15.3, -HP)); chain('lobby-ne', node('usher-hl-2', 6.6, Lb, -15.35, -HP));
-  chain('lobby-se', node('bar-front', 26.4, Lb, -21.35), node('bar-end', 28.4, Lb, -21.35), node('bar-2', 28.45, Lb, -19.8, -HP), node('bar-1', 28.45, Lb, -18.0, -HP));
+  chain('lobby-ne', node('usher-hl-1a', 5.4, Lb, -16.2), node('usher-hl-1', 5.4, Lb, -15.3, -HP)); chain('lobby-se', node('bar-way1', 8.8, Lb, -18.4), node('usher-hl-2a', 10.2, Lb, -17.4), node('usher-hl-2', 10.2, Lb, -15.8, PI));   // (past the Founders' Bar, which stands where this usher did)
+  chain('bar-way1', node('bar-way2', 11.2, Lb, -18.6), node('bar-way3', 13.4, Lb, -20.4), node('bar-way4', 20.4, Lb, -20.3), node('bar-way5', 21.6, Lb, -19.7), node('bar-way6', 26.3, Lb, -19.7), node('bar-front', 26.4, Lb, -21.35), node('bar-end', 28.4, Lb, -21.35), node('bar-2', 28.3, Lb, -20.75, -HP), node('bar-1', 28.6, Lb, -20.0, -HP));   // (between the stands, and at the bar's far end, clear of its three servers)
   H1_WAYS = { N, E, FACE };
   return H1_WAYS;
 }
@@ -37154,7 +37162,7 @@ function mdaAt(H, when) {
   const plan = H.plan && H.plan.key === perf.key ? H.plan : (H.planFor || mdaPlan)(H, perf);
   return { clock: urcClock(urcMin(ms)), performance: urcClock(perf.C), at: +(perf.P / 60).toFixed(2), ...mdaCounts(H, plan, perf.P) };
 }
-function mdaBuildNow(H) { let n = 0; while (!H.ready && n++ < 2000) (H.step || mdaHouseStep)(H); return H.ready; }
+function mdaBuildNow(H) { let n = 0; while (!H.ready && n++ < 2000) (H.step || mdaHouseStep)(H); if (H.ready && FOHS.trim) FOHS.trim(); return H.ready; }   // (its standing places inside THE BARS AND THE STANDS off its lists before anything is planned on them)
 function mdaCheck(H) {
   if (H.check) return H.check(H);   // (a house with its own: THE FOURTH HOUSE: THE AUDIENCE)
   if (!H.avail()) return { pass: true, none: true, summary: `${H.name} audience: not on this page` };
@@ -47623,12 +47631,14 @@ async function monCheck() {
   { const c = m.makeReceipt({ n: 2, price: 7500000, date: S }), q = m.readReceipt(c), bad = c.slice(0, -1) + (c.endsWith('7') ? '8' : '7'); line(q && q.n === 2 && q.price === 7500000 && q.date === S && !m.readReceipt(bad) && !m.readReceipt('MT-0000-0000-0000'), `a receipt round-trips (${c}) and one letter wrong fails`); }
   // the panel's totals are the ledger's
   { while (monAddUp(1e9)) { /* every day */ } const P = await monPanel('today', true), N0 = monNow; let ok = true, t = []; const k0 = P.state.tab, k1 = P.state.span; P.ready(); for (const tab of ['today', 'time']) { P.state.tab = tab; P.state.span = 'all'; P.draw(); const N = N0(), D = tab === 'today' ? L.day(N.key, N.t) : L.range(S, N.key, N), r = P.read(), near = (a, b) => Math.abs(a - b) <= 5; ok = ok && near(r.balance, monBalance()) && near(r.three[0], D.income) && near(r.three[1], D.cost) && near(r.three[2], D.net) && r.three[0] - r.three[1] === r.three[2]; t.push(`${tab} ${r.three.map($).join(' ')}`); } P.close(); P.state.tab = k0; P.state.span = k1; line(ok, `the panel says what the books say: ${t.join('; ')}`); line(!P.running && !P.el.firstChild, 'shut, the panel runs nothing and holds nothing'); if (was) P.open(); }
+  if (L.own && L.own.check) { const R = await L.own.check(), bad = R.filter(r => !r[0]); line(!bad.length, `floors, loans, savings and tours, on books of their own: ${R.length - bad.length} of ${R.length}${bad.length ? ' — NOT ' + bad.map(r => r[1]).join('; ') : ''}`); }
   const fails = out.filter(r => !r[0]).length; return { pass: !fails, rows: out, summary: `money: ${fails ? 'FAIL' : 'PASS'} — ` + out.sort((a, b) => a[0] - b[0]).map(r => `${r[0] ? 'ok' : 'FAIL'} ${r[1]}`).join(' · ') + ` (${Math.round(performance.now() - t0)} ms)` };
 }
 const MONEY_API = {
   // each a Promise (the books are fetched the first time)
   balance: async () => { await monLoad(); monStore(); return monBalance(); }, today: async () => { const L = await monLoad(), N = monNow(); return L.day(N.key, N.t); }, day: async k => (await monLoad()).day(k), range: async (from, to) => { const L = await monLoad(), N = monNow(); return L.range(from || L.start, to || N.key, N); },
   sponsors: async () => { await monLoad(); monDeals(); return monSponsors(); }, sign: async (thing, offer) => { await monLoad(); return monSign(thing, offer); }, sponsorOf: thing => { if (!MON.sm) return null; const a = MON.sm.active(MON.cat, MON.deals, thing, monNow().key); return a ? a.company : null; },
+  own: async () => (await monLoad()).own,   // his floors, loans, savings and tours
   buy: monBuy, get projects() { return MON.rates ? MON.rates.projects : null; }, bought: async () => { await monLoad(); return monStore().buys; }, receipt: async c => { await monLoad(); return MON.m.readReceipt(c); }, panel: (tab, on) => monPanel(tab, on), check: monCheck, get spec() { return MON; },
 };
 CHECK_ALL.push(['money', 'both', M => M.money.check()]);
@@ -48405,6 +48415,7 @@ renderer.setAnimationLoop(() => {
   if (ready && jtlTick(dt)) moving = true;
   if (ready && STREET_API.towers && STREET_API.towers.update(dt)) moving = true;      // THE TOWERS over the street (assets/street/towers)
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
+  if (ready && FOHS.tick(dt)) moving = true;                 // THE BARS AND THE STANDS: open, served and shut by the clock, drawn only near
   if (ready && fohTick(dt)) moving = true;                   // THE FRONT OF HOUSE: its places loaded when near, shown only near, the boards by the clock, the fronts by the street's night
   if (ready && escTick(dt)) moving = true;                   // THE TRAPDOOR: loaded and run only near it, off this frame's dt
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline

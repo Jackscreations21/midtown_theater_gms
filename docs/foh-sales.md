@@ -1,8 +1,7 @@
 # The bars, the merchandise stands, and premium and rush tickets
 
 Jack ticked these on 24 December 2026 from a list of new ways to make money: bars and snacks, merchandise stands, premium seats and boxes. They are his for free.
-Everything is in `assets/foh/sales/`; `foh-sales.html` shows each lobby's stands on their own (`?lobby=midtown|vw|cm`, `&clock=7:45pm`, `&dark=1`, `&ww=1`). **Until the lines in
-`assets/foh/sales/wanted.md` are in `midtown.html` and in the money books, nothing of this is in the game.**
+Everything is in `assets/foh/sales/`; `foh-sales.html` shows each lobby's stands on their own (`?lobby=midtown|vw|cm`, `&clock=7:45pm`, `&dark=1`, `&ww=1`). In the game since 24 December 2026.
 
 ## What each lobby has
 
