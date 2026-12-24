@@ -43,7 +43,7 @@ export function makeSession(v) {
   const seated = (X, i, until) => { const u = P.seatUp(b, i), p = P.seat(b, i); X.go([u]); X.jump(p); while (X.t < until - 1e-6) X.be(['sit', 'sit-talk', 'sit-lean', 'sit-talk'][Math.floor(r() * 4)], Math.min(until, X.t + 8 + 14 * r()), { y: 0.45, yaw: fw }); X.jump(u); };
   T.forEach((X, i) => {
     const t0 = v.from + (b * 3.2 + i * 1.3) * q, wx = P.walkX(b), z = P.seat(b, i)[1]; X.begin(t0, [P.ENTRY[0] + 0.18 * (i % 2), P.ENTRY[1] - 0.12 * (i >> 1)]);
-    if (!i) { let k = b; const T1 = k => v.from + (22 + 14 * (b - k)) * q; X.go([[11.0, 30.42], P.queue(k)]); while (k > 0) { X.be(['stand', 'phone', 'fold'][Math.floor(3 * r())], Math.max(X.t, T1(k - 1) - 1), { yaw: HP }); k--; X.go([P.queue(k)], { v: 0.7 }); } X.be('talk', T1(0) + 5 * q, { yaw: HP }); X.be('reach', Math.max(X.t, T1(0) + 9 * q)); X.go([[13.95, 31.1], [13.6, P.CROSS]]); }
+    if (!i) { let k = b; const T1 = k => v.from + (22 + 14 * (b - k)) * q; X.go([[10.95, 30.02], P.queue(k)]); while (k > 0) { X.be(['stand', 'phone', 'fold'][Math.floor(3 * r())], Math.max(X.t, T1(k - 1) - 1), { yaw: HP }); k--; X.go([P.queue(k)], { v: 0.7 }); } X.be('talk', T1(0) + 5 * q, { yaw: HP }); X.be('reach', Math.max(X.t, T1(0) + 9 * q)); X.go([[13.95, 31.1], [13.6, P.CROSS]]); }
     else X.go([[10.75, 31.1], [11.3, 31.75]]);
     X.go(P.west(b) ? [[wx, P.CROSS], [wx, z]] : [[wx, P.CROSS], [wx, z]]); seated(X, i, Math.max(X.t + 1, s0 + 1.5 + 1.5 * i));
   });

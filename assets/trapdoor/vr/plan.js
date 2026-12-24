@@ -22,7 +22,7 @@ export const SPINE = [32.36, 38.04], seat = (b, i) => [CX + side(b) * F.seat, SP
 export const walkX = b => CX + side(b) * F.walk;
 /* the front: the door, the pod, the queue, the scores */
 export const ENTRY = [10.4, 30.3], EXIT = [10.4, 30.3], CROSS = 31.98, DESK = { x: 15.35, z: 30.30, r: 0.62, host: [16.45, 30.30] };
-export const queue = r => [14.42 - 0.62 * r, 30.30], linger = (b, i) => [11.80 + 0.50 * b + (i % 2 ? 0.2 : 0), 30.22 + 0.46 * i];
+export const ROPE = 30.33, queue = r => [14.42 - 0.62 * r, 29.95], linger = (b, i) => [11.80 + 0.50 * b + (i % 2 ? 0.22 : 0), 30.68 + 0.31 * i];
 export const BOARD = { x: 13.1, y: 2.62, z: Z0 + 0.06 };
 export const UV = { x: 7.62, z: 30.45, at: [8.45, 30.45] };
 /* the hosts: each looks after two bays, the first of them first */
