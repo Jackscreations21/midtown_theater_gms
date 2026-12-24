@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "THE TRAPDOOR'S STAFF: who works there. The one list the building's staff, the staff board and the money read. weekday and weekend are places filled at once while the doors are open (weekend: also holiday weeks and extended days); each place is worked by two people a day, an early shift and a late one (once: one person, one shift). night: the clean after closing. A place whose attraction has not opened (for) is not filled. If an attraction's module asks for more posts than its team has places, places are added by themselves. rate: dollars an hour. hours: on a role, how long its one shift is (the others are there from 30 minutes before opening to 35 after closing, two people one after the other, half an hour together).",
+ "note": "THE TRAPDOOR'S STAFF: who works there. The one list the building's staff, the staff board and the money read. weekday and weekend are places filled at once while the doors are open (weekend: also holiday weeks and extended days); each place is worked by two people a day, an early shift and a late one (once: one person, one shift). night: the clean after closing. A place whose attraction has not opened (for) is not filled. If an attraction's module asks for more posts than its team has places, places are added by themselves. rate: dollars an hour. hours: on a role, how long its one shift is (the others are there from 30 minutes before opening to 35 after closing, two people one after the other, half an hour together). after: minutes paid after closing, where it is not the shifts' own. The go-kart crew (for: karts) are on only on the days the track is open (karts/rule.js): weekends, holiday weeks and the days he marks for it.",
  "shifts": {
   "beforeOpen": 30,
   "afterClose": 35,
@@ -66,6 +66,10 @@
   "maintenance": {
    "name": "Maintenance",
    "colour": "#c8661e"
+  },
+  "karts": {
+   "name": "Go-karts",
+   "colour": "#e8641e"
   }
  },
  "roles": [
@@ -243,12 +247,67 @@
    "rate": 25,
    "night": true,
    "hours": 3
+  },
+  {
+   "id": "track-manager",
+   "team": "karts",
+   "name": "Track manager",
+   "floor": "yard",
+   "for": "karts",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 28,
+   "after": 5
+  },
+  {
+   "id": "kart-marshal",
+   "team": "karts",
+   "name": "Track marshal",
+   "floor": "yard",
+   "for": "karts",
+   "weekday": 4,
+   "weekend": 4,
+   "rate": 20,
+   "after": 5
+  },
+  {
+   "id": "kart-mechanic",
+   "team": "karts",
+   "name": "Kart mechanic",
+   "floor": "yard",
+   "for": "karts",
+   "weekday": 2,
+   "weekend": 2,
+   "rate": 34,
+   "after": 5
+  },
+  {
+   "id": "kart-desk",
+   "team": "karts",
+   "name": "Kart desk and helmets",
+   "floor": "yard",
+   "for": "karts",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 19,
+   "after": 5
+  },
+  {
+   "id": "yard-cleaner",
+   "team": "karts",
+   "name": "Courtyard cleaner",
+   "floor": "yard",
+   "for": "karts",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 23,
+   "after": 5
   }
  ],
  "first": "Ada Alma Amir Andre Anya Aria Arlo Asha Bea Bruno Cal Carmen Cass Chidi Clem Cora Dante Delia Dina Efe Eli Elsa Emeka Esme Ezra Fay Femi Flora Gus Hana Hector Ida Imani Iris Ivan Jada Jonah Jules Juno Kai Kofi Lars Leila Leo Lina Lou Luca Lucia Mae Mara Mateo Mei Mina Moses Nadia Nell Nico Nina Noor Olga Ora Otis Pablo Petra Priya Rafi Ravi Remy Rhea Rosa Ruth Sami Santi Selma Sol Suki Tariq Tess Theo Tilda Tomas Uma Vera Viktor Wen Wilf Xenia Yusra Zadie Zev",
  "last": "Abara Acosta Adler Amari Baines Barrow Bello Benitez Birch Bloom Bose Brady Calder Castro Chau Cobb Conte Cruz Dalal Dunne Ekow Engel Fenn Flores Frost Gallo Gill Greer Hale Hart Haruki Hayes Hollis Ito Jarrett Joshi Kane Keller Kim Lang Lind Lowe Malik Marlow Mensah Moss Nadar Nash Obi Oduya Olsen Ortega Pace Pike Platt Quill Rao Reeve Rivas Rook Sable Salas Shaw Silva Singh Soto Stone Strand Sutter Tate Thorne Toledo Vance Vidal Voss Wade Webb Wells Wilder Wren Yates York Zane Ziegler Alder Ames Banks Beck Bianco Blythe Bright Burke Cano Carver Choi Clay Cooke Crane Dale Darrow Dean Drake Duarte Egan Ellis Esparza Falk Farrow Fry Garza Glass Grant Hahn Heath Hume Irwin Jansen Judd Keane Knox Lark Leal Locke Lund",
  "quiet": {
-  "note": "When it is quiet some go home. A place is as full as its lanes, rooms, tees, players or people over the next `ahead` minutes against `full` (by units: that many at once; people: that many at once; starts: that many arriving an hour; crowd: that many in the building). Under `below` of that the team comes down to `quiet` places; with nothing on the sheet for `nothingFor` minutes, to `nothing`. order: who stays longest, first to last; a place not named goes first. each: so many a party on the sheet. Somebody not wanted for `least` minutes or more who is wanted again later is stood down, on call in the staff room; not wanted again before the end of the shift, sent home: after at least `stay` minutes at work, one of a team every `apart` minutes. Roles not listed here (managers, security, maintenance, technicians, the night) always stay.",
+  "note": "When it is quiet some go home. A place is as full as its lanes, rooms, tees, players or people over the next `ahead` minutes against `full` (by units: that many at once; people: that many at once; starts: that many arriving an hour; crowd: that many in the building). Under `below` of that the team comes down to `quiet` places; with nothing on the sheet for `nothingFor` minutes, to `nothing`. order: who stays longest, first to last; a place not named goes first. each: so many a party on the sheet. Somebody not wanted for `least` minutes or more who is wanted again later is stood down, on call in the staff room; not wanted again before the end of the shift, sent home: after at least `stay` minutes at work, one of a team every `apart` minutes. Roles not listed here (managers, security, maintenance, technicians, the night) always stay. posts: the places of a role by name, where they are not in the attraction's own list. closing: these are all wanted for the last so many minutes, whoever has booked.",
   "ahead": 75,
   "below": 0.33,
   "nothingFor": 90,
@@ -291,6 +350,10 @@
    "building": {
     "by": "crowd",
     "full": 190
+   },
+   "karts": {
+    "by": "starts",
+    "full": 21
    }
   },
   "roles": {
@@ -380,6 +443,73 @@
     "place": "building",
     "quiet": 3,
     "nothing": 3
+   },
+   "track-manager": {
+    "place": "karts",
+    "quiet": 1,
+    "nothing": 0,
+    "posts": [
+     "manager"
+    ]
+   },
+   "kart-marshal": {
+    "place": "karts",
+    "quiet": 4,
+    "nothing": 1,
+    "posts": [
+     "marshal-pits",
+     "marshal-east",
+     "marshal-west"
+    ],
+    "order": [
+     "marshal-pits",
+     "marshal-east",
+     "marshal-west"
+    ],
+    "closing": {
+     "minutes": 35,
+     "posts": [
+      "marshal-pits",
+      "marshal-east",
+      "marshal-west"
+     ]
+    }
+   },
+   "kart-mechanic": {
+    "place": "karts",
+    "quiet": 2,
+    "nothing": 1,
+    "posts": [
+     "mechanic-gas",
+     "mechanic-electric"
+    ],
+    "order": [
+     "mechanic-gas",
+     "mechanic-electric"
+    ],
+    "closing": {
+     "minutes": 35,
+     "posts": [
+      "mechanic-gas",
+      "mechanic-electric"
+     ]
+    }
+   },
+   "kart-desk": {
+    "place": "karts",
+    "quiet": 1,
+    "nothing": 1,
+    "posts": [
+     "desk"
+    ]
+   },
+   "yard-cleaner": {
+    "place": "karts",
+    "quiet": 1,
+    "nothing": 0,
+    "posts": [
+     "cleaner"
+    ]
    }
   }
  }
