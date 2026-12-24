@@ -18,6 +18,9 @@
   { "id": "f3", "level": 3, "name": "3rd floor: the arcade", "button": "3", "y": 9.6, "height": 4.2, "clear": 3.9, "attractions": ["arcade"] },
   { "id": "f4", "level": 4, "name": "4th floor: bowling", "button": "4", "y": 13.8, "height": 4.2, "clear": 3.9, "attractions": ["bowling"] }
  ],
+ "outdoor": [
+  { "id": "yard", "level": 0, "name": "The courtyard: go-karts", "button": "K", "y": -0.66, "height": 40, "clear": 40, "outdoor": true, "attractions": ["karts"], "note": "not one of `floors`: the lifts, stairs and slabs are made from that list" }
+ ],
  "core": {
   "note": "The public core: the same on every level. The two lifts, the wide stair and the toilets all open east, on to the landing at x 34.2. Nothing of a module's may stand inside core.rect.",
   "rect": [24.0, 34.2, 5.0, 16.6],
@@ -91,6 +94,18 @@
    "entry": [40.0, 20.2], "exit": [40.0, 20.2], "face": [0, 1],
    "doors": [ { "id": "b1-minigolf", "at": [40.0, 19.1], "axis": "x", "width": 2.4, "height": 2.2, "to": "concourse" }, { "id": "b1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "staff" } ],
    "book": { "unit": "tee time", "units": 1, "minParty": 1, "maxParty": 4, "slotMinutes": 8, "everyMinutes": 8, "roundMinutes": 42, "arriveBefore": 4, "leaveAfter": 3, "walkIn": true }
+  },
+  "karts": {
+   "note": "the courtyard behind the back lane (assets/trapdoor/karts/site.json, the track's builder). ready goes true with the module, the passage and the gate together",
+   "ready": false, "name": "Go-karts", "sign": "THE BACK LOT", "what": "Go-karts, gas and electric", "floor": "yard", "clear": 40,
+   "outline": [[-7.0, 46.7], [52.6, 46.7], [52.6, 86.7], [-7.0, 86.7], [-7.0, 78.0], [-16.5, 78.0], [-16.5, 52.0], [-7.0, 52.0]],
+   "zones": { "public": [-7.0, 52.6, 46.7, 51.8], "pits": [-7.0, 42.0, 51.8, 59.7], "track": [-7.0, 52.6, 59.7, 86.7], "garage": [-16.5, -7.0, 52.0, 78.0] },
+   "entry": [25.4, 47.6], "exit": [26.6, 47.6], "face": [0, 1],
+   "doors": [ { "id": "yard-gate", "at": [25.4, 46.5], "axis": "x", "width": 4.0, "height": 2.6, "to": "lane" }, { "id": "yard-vehicles", "at": [-3.0, 46.5], "axis": "x", "width": 4.0, "height": 3.4, "to": "lane" } ],
+   "days": { "note": "open on Saturdays and Sundays, in the holiday weeks of hours.json, and on the days he marks (localStorage, a JSON array of YYYY-MM-DD). An extended-hours day by itself does not open it", "key": "midtown.trapdoor.kartDays", "max": 400 },
+   "book": { "unit": "session", "units": 1, "minParty": 1, "maxParty": 7, "minPlayers": 3, "maxPlayers": 8, "keepFree": 1, "slotMinutes": 15, "everyMinutes": 15, "firstAfterOpen": 15, "lastBeforeClose": 30, "raceMinutes": 8, "heatMinutes": 10, "arriveBefore": 7, "leaveAfter": 4, "walkIn": true, "minHeight": 1.3, "pattern": ["gas", "electric", "gas", "open", "electric", "gas", "electric", "open"], "note": "a heat is eight karts, gas or electric, never both; at most seven are sold. An open session sells nobody: time trials. A visit's unit: 0 gas, 1 electric. leaveAfter: from the end of the heat" },
+   "routines": { "note": "minutes from opening, then from the last session's start", "staffIn": -30, "kartsOut": [-27, -17], "tyresFuelUnplug": [-17, -11], "trackWalk": [-11, -5], "kartsBackIn": [14, 22], "chargeAndCovers": [22, 25], "lightsOff": 28 },
+   "budget": { "triangles": 220000, "draws": 130, "updateMs": 1.0 }
   },
   "party": {
    "note": "own: the building runs it itself, there is no module. Two rooms on the 1st floor (rooms.f1 party-1, party-2)",
