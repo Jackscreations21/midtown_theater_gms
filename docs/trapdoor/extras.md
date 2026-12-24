@@ -17,7 +17,7 @@ Three new attractions: a whole 5th floor for axes and darts, and two with a room
 | Booking | a lane for half an hour, parties of 2 to 6 | a session of 45 minutes, 12 on the wall at most, parties of 1 to 6, 1.10 m and up for the ropes | a bay for 20 minutes, parties of 1 to 4 |
 | `visit.unit`, `visit.slot` | the lane, 0 to 5 axes (grown-ups only), 6 to 11 darts; `axe|<unit>|<start>` | 0; `climb|<start>` (several parties share a slot) | the bay, 0 to 5; `vr|<bay>|<start>` |
 
-Hours are the building's. `axe` and `climb` are open; `vr` is `"ready": false` until its module is merged.
+Hours are the building's. All three are open (in the preview, like the rest).
 Files: `assets/trapdoor/axe/`, `climb/`, `vr/`. To see one: `trapdoor-floor.html?floor=axe` (or `climb`, `vr`), which shows the bare room until there is an `index.js`.
 
 ## What was built or cut for them
@@ -69,3 +69,9 @@ Nothing here stands in its way; the roof is one storey higher now (22.2). It wou
 - He enters at any of the boards (lobby, bowling's floor, the passage to the go-karts): `midtown.trapdoor.leagues`, `{ bowling: { team, since }, karts: { name, since } }`. In the bowling he takes over the last team's place: three team-mates bowl on its lane, lane 3 is kept for him, his two best games that evening count, a missed game is 100 pins.
 - The lanes and heats are held on the booking sheets (`holdsOf`).
 - Checks: `node tools/trapdoor/extras-check.mjs`.
+
+## Company bookings and wristbands
+
+- `groups` in `venue.json`, `extras/groups.js`: `groupStarts(option, venue, hoursOfTheDay, size)` gives the minutes one can start (weekdays only), `legsOf` what it takes. A booking of his: `{ id, kind: 'group', group: 'lanes', date, start: 'HH:MM', players (15 to 30), team }` in `midtown.trapdoor.bookings`; one a day. It comes out of `bookedOn` as a booking a lane, `corp` and `group` set, his own lane first.
+- `passes` in `venue.json`: The Double and The Triple. A party that has one carries `pass`.
+- In the day written out: kind `group`.

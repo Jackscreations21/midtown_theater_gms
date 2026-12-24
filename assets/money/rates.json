@@ -101,8 +101,8 @@
    ]
   },
   "cm": {
-   "name": "Carol Morsani Hall", "seats": 3203, "reach": 2551, "seatsNote": "counted in the game; 2,551 of them can be walked to and see the stage, so no more are sold",
-   "sell": { "base": 0.86, "spread": 0.09, "matinee": 0.02, "most": 0.97, "salt": 41, "note": "the game's own rule (THE FOURTH HOUSE: THE AUDIENCE, `fill`). Nothing is sold until Beetlejuice has an opening date" },
+   "name": "Carol Morsani Hall", "seats": 3203, "reach": 2551, "seatsNote": "counted in the game; 2,551 of them can be walked to and see the stage, about a real hall of this kind; the house is filled out of those",
+   "sell": { "base": 0.86, "spread": 0.09, "matinee": 0.02, "most": 0.97, "salt": 41, "of": "reach", "note": "the game's own rule (THE FOURTH HOUSE: THE AUDIENCE, `fill`), of the seats that can be reached. Nothing is sold before the opening date" },
    "bands": [
     { "name": "Best seats", "share": 0.12, "price": 159, "note": "a known title on the road" },
     { "name": "Front and middle", "share": 0.33, "price": 109, "note": "" },
@@ -132,10 +132,10 @@
  },
  "trapdoor": {
   "name": "The Trapdoor",
-  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23", "axe": "2026-12-24", "climb": "2026-12-24", "vr": null },
+  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23", "axe": "2026-12-24", "climb": "2026-12-24", "vr": "2026-12-24" },
   "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
   "sales": {
-   "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },
+   "escape": { "each": 45, "peak": 49, "peakFrom": "17:00", "note": "a player's ticket; the US median is $44.99. peak: Fridays from 5:00 pm, weekends and holiday weeks. The Escape Game at Times Square asks $47" },
    "bowling": { "weekday": 50, "evening": 65, "weekend": 80, "eveningFrom": "17:00", "shoes": 6, "note": "a lane for an hour (up to six people): weekday, weekday evening, weekend or holiday; then shoe hire a head. Manhattan lanes ask about $50 an hour, or $9 to $12 a head a game" },
    "arcade": { "each": 26, "note": "what one visitor puts on a play card; a whole afternoon out at a place like this is about $35" },
    "lasertag": { "each": 14, "note": "a match; $10 to $15 is usual" },
@@ -152,6 +152,7 @@
    "cafe": { "pct": 27, "name": "Food and drink bought in", "note": "Dave & Buster's pays 25 to 26 % of its food sales" },
    "package": { "pct": 24, "name": "Cakes, food and balloons for the packages", "note": "a cake from the cafe is about $45" },
    "league": { "pct": 6, "name": "Prizes and trophies", "note": "" },
+   "corp": { "pct": 22, "name": "Platters for the company bookings", "note": "" },
    "party": { "pct": 20, "name": "Party food and balloons", "note": "of the party money" },
    "shop": { "pct": 45, "name": "Things for the shop", "note": "" },
    "karts": { "pct": 9, "name": "Fuel, charging and tyres", "note": "of the kart money: about $1.40 of petrol for a gas heat, 60 cents of electricity for an electric one, and a set of tyres every few hundred laps" },
@@ -165,12 +166,7 @@
    "note": "everybody is in assets/trapdoor/staff/roster.json, with their pay by the hour, and is paid for the hours they really worked: on a quiet day some are sent home (staff/quiet.js). An hour's pay is the New York area's average for the job (2023) plus about a tenth. New York's minimum is $17",
    "aroundHours": 0.5, "aroundNote": "for the people below: paid hours before opening and after closing",
    "rolesNote": "people who are not in the roster yet: how many are on at once. Take a row out when the roster has them, or they are paid twice",
-   "roles": [
-    { "floor": "f5", "for": "axe", "name": "Axe coaches", "rate": 21, "weekday": 2, "weekend": 3 },
-    { "floor": "f5", "for": "axe", "name": "Desk and bar, 5th floor", "rate": 19, "weekday": 2, "weekend": 3 },
-    { "floor": "f3", "for": "climb", "name": "Climbing instructors", "rate": 24, "weekday": 2, "weekend": 3 },
-    { "floor": "f1", "for": "vr", "name": "Virtual reality hosts", "rate": 19, "weekday": 1, "weekend": 2 }
-   ]
+   "roles": []
   },
   "repairs": {
    "note": "a day, every day: the heavy part of running a place like this. Repairs, and the money put by to replace what wears out",

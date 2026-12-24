@@ -133,7 +133,7 @@
   },
   "vr": {
    "note": "the west half of what was drawn as the kitchen on the 1st floor and never fitted out; the kitchen keeps the east half",
-   "ready": false, "room": true, "name": "Virtual reality", "sign": "ELSEWHERE", "what": "Virtual reality, six bays", "floor": "f1", "clear": 4.4,
+   "ready": true, "room": true, "name": "Virtual reality", "sign": "ELSEWHERE", "what": "Virtual reality, six bays", "floor": "f1", "clear": 4.4,
    "outline": [[7.3, 29.4], [18.2, 29.4], [18.2, 39.0], [7.3, 39.0]],
    "zones": { "desk": [7.3, 18.2, 29.4, 32.2], "bays": [7.3, 18.2, 32.2, 39.0] },
    "suggest": "The desk by the door with the headsets on their hangers behind it; six roped bays about 3 by 3 m in two rows of three, a screen over each for whoever is waiting.",
@@ -153,7 +153,19 @@
    ],
    "packageRule": "assets/trapdoor/extras/packages.js, packageStarts(package, venue, hours): when each can begin. A booking of his: { id, kind: 'package', package: 'strike', date, start: 'HH:MM' (when the first thing begins), players, team (whose party) }"
   },
-  "escape": { "ready": true, "name": "Escape rooms", "sign": "TEN DOORS", "what": "Escape rooms, ten doors", "floor": "f2", "book": { "unit": "room", "units": 10, "note": "assets/escape-rooms/schedule.json" } }
+  "escape": { "ready": true, "name": "Escape rooms", "sign": "TEN DOORS", "what": "Escape rooms, ten doors", "floor": "f2", "price": { "each": 45, "peak": 49, "peakWhen": "Fridays from 5:00 pm, weekends and holiday weeks", "note": "a head; the books read assets/money/rates.json, the same two figures" }, "book": { "unit": "room", "units": 10, "note": "assets/escape-rooms/schedule.json" } }
+ },
+ "groups": {
+  "note": "group and company bookings, weekdays only (assets/trapdoor/extras/groups.js): one price a head with a platter from the cafe and a host, a least sum for the evening",
+  "min": 15, "max": 30, "options": [
+   { "id": "lanes", "name": "Company bowling", "kinds": ["bowling"], "each": 45, "least": 800, "what": "An hour on the lanes" },
+   { "id": "bullseye", "name": "Axes, supper and darts", "kinds": ["axe"], "each": 49, "least": 900, "what": "Half an hour of axes, something to eat, half an hour of darts" },
+   { "id": "blackout", "name": "Blackout takeover", "kinds": ["lasertag"], "each": 36, "least": 650, "what": "Two laser tag matches of your own" },
+   { "id": "both", "name": "Bowl and Blackout", "kinds": ["bowling", "lasertag"], "each": 62, "least": 1100, "what": "An hour on the lanes, then laser tag" } ]
+ },
+ "passes": {
+  "note": "combo wristbands: two or three attractions bought together at the ticket desk, so much off all of them",
+  "options": [ { "id": "two", "name": "The Double", "n": 2, "off": 10 }, { "id": "three", "name": "The Triple", "n": 3, "off": 15 } ]
  },
  "leagues": {
   "note": "one night a week each, a season of so many weeks from the week the building opens (assets/trapdoor/extras/leagues.js). day: 2 is Tuesday; the kart league has the week's first day with the karts out. lanes: units; his: the lane kept for him when he has entered. The last of each list gives up its place to him. price: a head a night",
