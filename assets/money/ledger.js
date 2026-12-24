@@ -6,6 +6,7 @@
 //   → { key, income, cost, net, groups: [{ id, name, note, income, cost, net, lines: [{ name, why, amount, parts: [[what, amount]] }] }] }
 // houses: { vw: { show, curtain, matinee, matineeDays, opens: 'YYYY-MM-DD' | null, dark: { 'YYYY-MM-DD': why } }, … } (minutes of the day)
 // venue: venue.js's days (or null: no Trapdoor). Whole dollars all through: a line is the sum of its parts, a group of its lines, a day of its groups.
+import { makeOwn } from './own.js';
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/, pad = n => String(n).padStart(2, '0'), R = Math.round, sum = (L, f) => L.reduce((n, x) => n + f(x), 0);
 export const dateOf = k => { const m = typeof k === 'string' && DAY.exec(k); if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3], 12); return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null; };
 export const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -27,8 +28,10 @@ const FLOOR_OF = { escape: 'f2', arcade: 'f3', bowling: 'f4', lasertag: 'b1', mi
 const line = (name, why, parts) => { parts = parts.filter(p => p[1]); return { name, why, parts, amount: sum(parts, p => p[1]) }; };
 const group = (id, name, note, lines) => { const income = sum(lines, l => sum(l.parts, p => Math.max(0, p[1]))), cost = -sum(lines, l => sum(l.parts, p => Math.min(0, p[1]))); return { id, name, note, lines, income, cost, net: income - cost }; };
 
+// sales: the theatres' bars, stands, premium and rush seats (assets/foh/sales/takings.js; venue.js brings it), or left out
+// own: what he owns and owes (own.js; venue.js brings it), or left out: then only the loan he started with
 // sponsors: () → { due(key) → [{ name, company, amount, n, of }] }, what is paid on a date (sponsors.js), or left out
-export function makeLedger({ rates, houses, venue = null, start = rates.start.date, sponsors = null }) {
+export function makeLedger({ rates, houses, venue = null, start = rates.start.date, sponsors = null, sales = venue && venue.sales || null, own = venue && venue.own || bareOwn(rates) }) {
   const cache = new Map(), S = { ...rates.start, date: start }, loan = S.how === 'loan' ? S.loan : null, seed = loan ? loan.amount : S.cash;
   const holidayOf = key => { const md = key.slice(5); for (const [a, b, n] of rates.calendar.holidays) if (a <= b ? md >= a && md <= b : md >= a || md <= b) return n; return null; };
   // what the day does to a seat's price
@@ -41,8 +44,8 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
   function show(h, key, C, matinee) {
     const Q = rates.houses[h], n = soldOf(Q, h, key, C, matinee), [k, say] = priceDay(key, matinee), parts = []; let left = n;
     Q.bands.forEach((b, i) => { const m = i === Q.bands.length - 1 ? left : Math.min(left, R(n * b.share)), p = R(b.price * k); left -= m; parts.push([`${m.toLocaleString('en-US')} × ${b.name.toLowerCase()} at ${money(p)}`, m * p]); });
-    const takes = sum(parts, p => p[1]), costs = Q.show.map(c => [c.name, -c.amount]).concat(Q.share.map(c => [`${c.name} (${c.pct}% of the tickets)`, -R(takes * c.pct / 100)])), at = clock12(C);
-    return { sold: n, takes, lines: [line(`Tickets, the ${at} show`, `${n.toLocaleString('en-US')} of ${(Q.sell.of === 'reach' ? Q.reach : Q.seats).toLocaleString('en-US')} seats sold, ${say}`, parts), line(`Running the ${at} show`, 'Paid at every performance', costs)] };
+    const takes = sum(parts, p => p[1]), costs = Q.show.map(c => [c.name, -c.amount]).concat(Q.share.map(c => [`${c.name} (${c.pct}% of the tickets)`, -R(takes * c.pct / 100)])), at = clock12(C), more = sales ? sales.lines({ house: h, date: key, curtain: C, matinee, sold: n, seats: Q.sell.of === 'reach' ? Q.reach : Q.seats, reach: Q.reach, k }).map(l => line(...l)) : [];
+    return { sold: n, takes, lines: [line(`Tickets, the ${at} show`, `${n.toLocaleString('en-US')} of ${(Q.sell.of === 'reach' ? Q.reach : Q.seats).toLocaleString('en-US')} seats sold, ${say}`, parts), line(`Running the ${at} show`, 'Paid at every performance', costs), ...more] };
   }
   function house(h, key, t) {
     const Q = rates.houses[h], P = perfs(h, key), f = Math.min(1, t / 86400), lines = []; let to = null;
@@ -59,7 +62,7 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     const sale = (k, floor, name, why, parts) => { const l = line(name, why, parts); takes += l.amount; add(floor, l); const s = T.stock[k]; if (s && l.amount) add(floor, line(s.name, `${s.pct}% of what it takes`, [[s.name, -R(l.amount * s.pct / 100)]])); };
     const each = (k, floor, name, what) => { const l = L(k), n = heads(l); sale(k, floor, name, `${N(n)} people in ${N(l.length)} groups${t < 86400 ? ' so far' : ''}`, [[`${N(n)} × ${what} at ${money(T.sales[k].each)}`, n * T.sales[k].each]]); };
     if (A.has('escape')) { const E = T.sales.escape, l = L('escape'), pk = v => we || (dateOf(key).getDay() === 5 && v.at >= minutes(E.peakFrom) * 60), a = heads(l.filter(v => !pk(v))), b = heads(l.filter(pk)); sale('escape', 'f2', 'Escape-room tickets', `${N(a + b)} people in ${N(l.length)} groups${t < 86400 ? ' so far' : ''}`, [[`${N(a)} × players at ${money(E.each)}`, a * E.each], [`${N(b)} × players at the busy times' ${money(E.peak)}`, b * E.peak]]); }
-    if (A.has('arcade')) each('arcade', 'f3', 'Arcade play cards', 'players');
+    if (A.has('arcade')) { each('arcade', 'f3', 'Arcade play cards', 'players'); const q = V.gift && V.gift(t); if (q) sale('gift', 'f3', 'The Keyhole, the arcade\'s gift shop', `${N(q.buyers)} groups bought something`, q.items.map(i => [`${q.sold[i.id] || 0} × ${i.name} at ${money(i.price)}`, (q.sold[i.id] || 0) * i.price])); }
     if (A.has('bowling')) { const B = T.sales.bowling, l = L('bowling'), ev = minutes(B.eveningFrom) * 60, tier = { weekday: 0, evening: 0, weekend: 0 }; for (const v of l) tier[we ? 'weekend' : v.at >= ev ? 'evening' : 'weekday']++; const n = heads(l);
       sale('bowling', 'f4', 'Lanes and shoes', `${N(n)} people on ${N(l.length)} lane bookings`, [...Object.entries(tier).map(([k, m]) => [`${N(m)} × a lane for an hour, ${k === 'weekend' ? 'weekend or holiday' : k === 'evening' ? 'weekday evening' : 'weekday'}, at ${money(B[k])}`, m * B[k]]), [`${N(n)} × shoe hire at ${money(B.shoes)}`, n * B.shoes]]); }
     if (A.has('lasertag')) each('lasertag', 'b1', 'Laser tag', 'players'); if (A.has('minigolf')) each('minigolf', 'b1', 'Glow mini golf', 'rounds'); if (A.has('axe')) each('axe', 'f5', 'Axes and darts', 'half hours'); if (A.has('climb')) each('climb', 'f3', 'Climbing', 'sessions'); if (A.has('vr')) each('vr', 'f1', 'Virtual reality', 'goes'); if (A.has('karts')) each('karts', 'yard', 'Go-kart heats', 'drivers'); if (V.yard) add('yard', line('The courtyard, open or not', 'Every day', [['Property tax on the land', -R(T.yard.taxDay * f)], ['Extra insurance for a kart track', -R(T.yard.insuranceDay * f)], ['Chargers and yard lights', -R(T.yard.powerDay * f)]]));
@@ -81,30 +84,34 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     add('all', line('Card fees and advertising', 'A share of what the building takes', [[`Card fees (${B.cardPct}%)`, -R(takes * B.cardPct / 100)], [`Advertising (${B.advertisingPct}%)`, -R(takes * B.advertisingPct / 100)]]));
     const open = `${clock12(D.open)} to ${clock12(D.close)}`; return FLOORS.filter(([k]) => G[k]).map(([k, name]) => group('td-' + k, name, k === 'all' ? `Open ${open}${D.why ? ', ' + D.why.replace(/^weekend$/, 'the weekend') : ''}` : '', G[k]));
   }
-  // the loan: one payment a month, split into the bank's interest and what it pays back
+  // the loan he started with (its payments, with every other loan's, are own.js's)
   const pay = (() => { if (!loan) return null; const r = loan.ratePct / 1200, n = loan.years * 12; return { n, r, each: R(loan.amount * r / (1 - (1 + r) ** -n)) }; })();
-  function loanDay(key, t) { if (!pay || dateOf(key).getDate() !== loan.payDay || key <= S.date || t < 9 * 3600) return null; const [y0, m0] = ymd(S.date), [y, m] = ymd(key), first = loan.payDay > ymd(S.date)[2] ? 0 : 1, k = (y - y0) * 12 + m - m0 - first; if (k < 0 || k >= pay.n) return null; let owe = loan.amount; for (let i = 0; i < k; i++) owe -= pay.each - R(owe * pay.r); const int = R(owe * pay.r), back = k === pay.n - 1 ? owe : pay.each - int; return group('loan', 'The bank loan', `Payment ${k + 1} of ${pay.n}`, [line('Loan payment', `${money(owe - back)} still owed after this one`, [['Interest to the bank', -int], ['Paid back', -back]])]); }
   // the sponsors: a payment on the day of the month each began
   const due = key => sponsors && key >= S.date ? sponsors().due(key) : [], sponsorDay = (key, t) => { const L = t < 9 * 3600 ? [] : due(key); return L.length ? group('sponsors', 'The sponsors', `${L.length} payment${L.length > 1 ? 's' : ''} today`, L.map(d => line(d.company, `For their name on ${d.name}`, [[`Month ${d.n} of ${d.of}`, d.amount]]))) : null; }, dueK = key => { const L = due(key); return L.length ? '|s' + sum(L, d => d.amount) : ''; };
   // ---- a day
-  function day(key, t = 86400) {
-    const whole = t >= 86400, v = (venue ? venue.stamp(key) : '') + dueK(key), ck = key + v; if (whole && cache.has(ck)) return cache.get(ck);
-    const groups = key < S.date ? [] : [...Object.keys(rates.houses).filter(h => houses[h]).map(h => house(h, key, t)), ...trapdoor(key, t), sponsorDay(key, t), loanDay(key, t)].filter(Boolean), income = sum(groups, g => g.income), cost = sum(groups, g => g.cost), D = { key, t: whole ? 86400 : t, income, cost, net: income - cost, groups };
-    if (whole) { if (cache.size > 20) cache.delete(cache.keys().next().value); cache.set(ck, D); totals.set(ck, [income, cost]); } return D;
+  // the shows, The Trapdoor and the sponsors: kept once worked out. What he owns and owes (own.js) is added to them afresh: it is quick, and he changes it
+  function plainDay(key, t) {
+    const whole = t >= 86400, ck = stamp(key); if (whole && cache.has(ck)) return cache.get(ck);
+    const groups = key < S.date ? [] : [...Object.keys(rates.houses).filter(h => houses[h]).map(h => house(h, key, t)), ...trapdoor(key, t), sponsorDay(key, t)].filter(Boolean);
+    if (whole) { if (cache.size > 20) cache.delete(cache.keys().next().value); cache.set(ck, groups); totals.set(ck, [sum(groups, g => g.income), sum(groups, g => g.cost)]); } return groups;
   }
+  function day(key, t = 86400) { t = Math.min(t, 86400); const groups = key < S.date ? [] : plainDay(key, t).concat(own.groups(key, t)), income = sum(groups, g => g.income), cost = sum(groups, g => g.cost); return { key, t, income, cost, net: income - cost, groups }; }
   // a finished day's two numbers: kept once worked out (keep, below), its lines worked out again when they are asked for
-  const totals = new Map(), stamp = key => key + (venue ? venue.stamp(key) : '') + dueK(key), total = key => { const k = stamp(key); if (!totals.has(k)) day(key); const [income, cost] = totals.get(k); return { key, income, cost, net: income - cost }; };
+  const totals = new Map(), stamp = key => key + (venue ? venue.stamp(key) : '') + dueK(key), plain = key => { const k = stamp(key); if (!totals.has(k)) plainDay(key, 86400); return totals.get(k); }, total = key => { if (key < S.date) return { key, income: 0, cost: 0, net: 0 }; const [a, b] = plain(key), o = own.total(key), income = a + o.income, cost = b + o.cost; return { key, income, cost, net: income - cost }; };
   // from … to, both in; now: { key, t } the day that is still going on (later days are left out)
   function range(from, to, now) { const days = []; if (from < S.date) from = S.date; for (let k = from; k <= to && (!now || k <= now.key); k = plusDays(k, 1)) { const D = now && k === now.key ? day(k, now.t) : total(k); days.push({ key: k, income: D.income, cost: D.cost, net: D.net, going: !!(now && k === now.key) }); } return tally(days, from, to); }
   const tally = (days, from, to) => { let best = null, worst = null; for (const d of days) if (!d.going) { if (!best || d.net > best.net) best = d; if (!worst || d.net < worst.net) worst = d; } return { from, to, days, income: sum(days, d => d.income), cost: sum(days, d => d.cost), net: sum(days, d => d.net), best, worst }; };
-  return { rates, seed, loan, pay, day, total, range, perfs, show, holidayOf, start: S.date, known: key => totals.has(stamp(key)), forget: () => { totals.clear(); cache.clear(); },
+  const L = { rates, seed, loan, pay, own, day, total, range, perfs, show, holidayOf, start: S.date, known: key => totals.has(stamp(key)), forget: () => { totals.clear(); cache.clear(); own.forget(); },
     // the finished days before `before`, for the page to put away, and back in (only whole numbers under the same marks count)
     keep: before => Object.fromEntries([...totals].filter(([k]) => k.slice(0, 10) < before)), restore: o => { let n = 0; for (const k in o) { const v = o[k]; if (dateOf(k.slice(0, 10)) && Array.isArray(v) && v.length === 2 && v.every(Number.isSafeInteger) && !totals.has(k)) { totals.set(k, [v[0], v[1]]); n++; } } return n; },
-    print: seedOf(JSON.stringify([rates, start, Object.entries(houses).map(([h, H]) => [h, H.curtain, H.matinee, H.matineeDays, H.opens, H.dark]), venue && venue.print])).toString(36),
+    print: seedOf(JSON.stringify(['own', rates, start, Object.entries(houses).map(([h, H]) => [h, H.curtain, H.matinee, H.matineeDays, H.opens, H.dark]), venue && venue.print, sales && sales.print])).toString(36),
     // what the builder took at his word (rates.json's `charged`), from its date on
     charged: now => (Array.isArray(rates.charged) ? rates.charged : []).filter(c => c && Number.isSafeInteger(c.price) && c.price >= 0 && dateOf(c.date) && (!now || c.date <= now.key)),
-    balance(now, buys = []) { return seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) - sum(this.charged(now), c => c.price); } };
+    balance(now, buys = []) { if (own.street) own.street(now); return seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) - sum(this.charged(now), c => c.price) + own.capital(now); } };
+  own.bind({ start: S.date, seed, loan, net: k => { const [a, b] = plain(k); return a - b; }, holidayOf, opens: h => houses[h] && houses[h].opens || null, charged: k => sum(L.charged({ key: k }), c => c.price), balance: now => L.balance(now, own.projects(now)) }); if (own.checkWith) own.check = () => own.checkWith(houses); return L;
 }
+// (no catalogue: the loan he started with and nothing else)
+const bareOwn = rates => makeOwn({ cat: { property: { buildings: {} }, bank: { finance: {}, savings: { ratePct: 0 } }, tours: { shows: {}, weeks: [] }, items: [] }, io: { get: () => null, put: () => false }, rates });
 export function longDate(k) { const d = dateOf(k); return `${'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')[d.getDay()]} ${d.getDate()} ${'January February March April May June July August September October November December'.split(' ')[d.getMonth()]}`; }
 // days → weeks (Monday to Sunday): [{ key: the Monday, to, income, cost, net, n }]
 export function byWeek(days) { const out = []; for (const d of days) { const m = plusDays(d.key, -((dateOf(d.key).getDay() + 6) % 7)); let w = out[out.length - 1]; if (!w || w.key !== m) out.push(w = { key: m, to: d.key, income: 0, cost: 0, net: 0, n: 0, going: false }); w.to = d.key; w.income += d.income; w.cost += d.cost; w.net += d.net; w.n++; w.going ||= !!d.going; } return out; }

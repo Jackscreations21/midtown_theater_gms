@@ -53,10 +53,8 @@ They are `for: "karts"`, floor `yard`: `hoursWorked` gives them only when `open`
 
 ## 7. From the arcade: machines that are out of order
 
-The technician puts a standing sign, "Sorry, out of order. Being mended now", beside the machine they are working on (`outsign`, `look.js`; where and when is in the day's plan, `props`), but the machine itself plays on and a visitor may be stood at it.
-What would close the gap, on the arcade's module:
+Done: `arcade/faults.js` is the one list, and the plan reads it.
 
-- `faults(date) → [{ machine, from, to, what }]` (seconds after midnight, `machine` one of `stations`' ids), a function of the date as the rest of its day is. The staff's plan would send the technician to those and stop making up its own (`plan.js`, "what goes wrong").
-- or, the other way about, `setOut(machine, on)`: called when the technician starts and has done. The machine goes dark, its screen says OUT OF ORDER, `play.start` refuses it in words, and no visitor is sent to it (`plan.js` of the arcade) while it is out.
+## 8. An attraction opened before the doors for a company
 
-The first is better: visitors' days are worked out ahead, and only the first lets them keep away.
+`day.early = [{ place, open }]` on the crowd's day: docs/trapdoor/staff.md, "An attraction opened early".
