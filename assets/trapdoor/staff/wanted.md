@@ -50,3 +50,13 @@ They are `for: "karts"`, floor `yard`: `hoursWorked` gives them only when `open`
 - What a post does all day stays the track's (`karts/day.js`, `pose`). The people take turns at it (`yard.js`), changing over while the post stands still, and at the corner posts only between heats. If the crew's day changes, nothing here has to: the moments are looked for in it. A post must stand still for 13 seconds now and then, somewhere that can be walked to.
 - Three of the crew wait on one spot by the garage before 7:43 am, and two before the karts go home; `apart()` in `yard.js` sets them side by side. `karts/day.js` could.
 - A post with a new id wants a line in `ROLE` (`yard.js`) and its name in `roster.json`, `quiet`, `posts`; until then the check says it has nobody.
+
+## 7. From the arcade: machines that are out of order
+
+The technician puts a standing sign, "Sorry, out of order. Being mended now", beside the machine they are working on (`outsign`, `look.js`; where and when is in the day's plan, `props`), but the machine itself plays on and a visitor may be stood at it.
+What would close the gap, on the arcade's module:
+
+- `faults(date) → [{ machine, from, to, what }]` (seconds after midnight, `machine` one of `stations`' ids), a function of the date as the rest of its day is. The staff's plan would send the technician to those and stop making up its own (`plan.js`, "what goes wrong").
+- or, the other way about, `setOut(machine, on)`: called when the technician starts and has done. The machine goes dark, its screen says OUT OF ORDER, `play.start` refuses it in words, and no visitor is sent to it (`plan.js` of the arcade) while it is out.
+
+The first is better: visitors' days are worked out ahead, and only the first lets them keep away.
