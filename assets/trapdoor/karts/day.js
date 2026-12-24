@@ -1,6 +1,6 @@
 // THE DAY: where every person and every kart is at any second. The crew bring twenty karts out of the garage in the morning and push them home at night, fuel and charge them between sessions,
 // brief, start and flag the heats; the visitors come, change, race, change back. All of it a function of the clock. No three.js.
-import * as P from './plan.js'; import { HEAT } from './rule.js'; import { Heat, PH } from './race.js'; import { hash, rng } from '../crowd.js';
+import * as P from './plan.js'; import { HEAT } from './rule.js'; import { changeover } from './rig.js'; import { hash, rng } from '../crowd.js';
 const { BAYS, STALLS, Z, clamp, lerp, ease, side } = P, W = 1.3;
 /* ---- somebody's day as a list of walks and stands, looked up by the second */
 export class Line {
@@ -17,7 +17,7 @@ const garageWay = (a, st) => [[Math.max(-5.8, Math.min(a[0], -5.8)), Z.walk + 0.
 const backWay = (w, l) => w.slice(0, -1).reverse().concat([l]);
 /* ---- the crew's day and the karts' moves */
 export class Day {
-  constructor(D) { this.D = D; this.staff = []; this.moves = Array.from({ length: 20 }, () => ({ out: null, in: null })); this.service = []; if (D && D.open) this.make(); }
+  constructor(D) { this.D = D; this.staff = []; this.moves = Array.from({ length: 20 }, () => ({ out: null, in: null })); this.service = []; this.rigs = []; if (D && D.open) this.make(); }
   make() {
     const D = this.D, R = D.routines, V = [2.4, 1.45]; this.t0 = R.staffIn; this.t1 = R.lightsOff + 60;
     const mk = (id, role, task, i) => { const L = new Line(R.staffIn + i * 9, 25.4, 47.2); this.staff.push({ id, role, task, L }); return L; };
@@ -32,16 +32,22 @@ export class Day {
     // ready: tyres and fuel, cables out
     const each = (L, list, a, b, pose, f) => { const d = (b - a) / list.length; if (L.t < a) L.be('stand', a); list.forEach((n, i) => { const s = side(BAYS[n]); L.go(yardWay(L.p, s)); const at = L.t, end = Math.max(at + 5, a + d * (i + 1) - 3); L.be(pose, end, BAYS[n].a - Math.PI / 2); if (f) f(n, at, end); }); };
     each(fu, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], Math.max(fu.t, R.ready[0]), R.ready[1], 'crouch', (n, a, b) => this.service.push({ n, a, b, what: 'fuel' })); each(el, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19], Math.max(el.t, R.ready[0]), R.ready[1], 'crouch', (n, a, b) => this.service.push({ n, a, b, what: 'tyres' }));
+    // the changeovers: the crew move everything, one of them walks the new road, the manager signs it off with the green flag
+    const flag = [[36.6, 49.7], P.PITDOOR, [36.6, Z.walk], [25.4, Z.walk], [25.6, 54.2], [25.0, 58.0], P.POSTS.start], home = [[25.0, 58.0], [25.6, 54.2], [25.4, Z.walk], [36.6, Z.walk], P.PITDOOR, [36.6, 49.7], P.POSTS.brief], toEast = c => c.go([...(c.p[1] > 59.5 ? [[25.4, 61], [25.0, 58.4]] : []), [42.6, 58.0], [48.6, 60.4], P.POSTS.east], 1.6).be('stand', c.t + 1, -0.9), toWest = c => c.go([...(c.p[1] > 59.5 ? [[25.4, 61], [25.0, 58.4]] : []), [-4.3, 58.6], P.POSTS.west], 1.6).be('stand', c.t + 1, 0.9);
+    const walkRoad = (c, T, s0, s1, v) => { const L = []; for (let s = s0; s <= s1; s += 2) { const q = T.place(s, 0.8); L.push([q.x, q.z, q.y]); } c.go(L, v); };
+    const rig = (ch, crew, last) => { const plan = changeover(ch.from, ch.to, ch.at + 5, crew, last - ch.at); plan.change = ch; this.rigs.push(plan); return plan; };
+    { m3.be('stand', D.changes[0].at); cl.go([[22.8, 48.4], [22.2, 51.85], [22.0, Z.walk]]); desk.go([[23.4, 48.4], [22.2, 51.85], [22.6, Z.walk]]); const p = rig(D.changes[0], [m2, m3, cl, desk], 590); p.signed = R.walk[1] + 20; }
     // the track walked: out by the gate in the pit wall at the start line
-    const over = [[25.4, Z.walk], [25.6, 54.2], [25.0, 58.0], [25.4, 59.75], [25.4, 61], [25.4, P.GAP]]; m1.be('stand', R.walk[0]); m1.go([[25.4, Z.walk], [25.6, 54.2], [25.0, 58.0], [25.4, 60.6]]); { const lap = []; for (let s = 0; s < P.T.L; s += 2) { const q = P.place(s, -1.2); lap.push([q.x, q.z]); } m1.go(lap, 0.62); } m1.go([[25.4, 60.6], [25.0, 58.0]]);
+    m1.be('stand', R.walk[0]); m1.go([[25.4, Z.walk], [25.6, 54.2], [25.0, 58.0], [25.4, 60.6]]); { const lap = []; for (let s = 0; s < P.T.L; s += 2) { const q = P.place(s, -1.2); lap.push([q.x, q.z]); } m1.go(lap, 0.62); } m1.go([[25.4, 60.6], [25.0, 58.0]]);
     // the corner marshals go to their posts for the day
-    const T0 = D.sessions[0].start; m2.go([[-5.8, 52.6], [25.4, Z.walk]]).be('stand', Math.max(m2.t, R.walk[1] + 20)); m3.go([[24.6, Z.walk]]).be('stand', Math.max(m3.t, R.walk[1] + 26)); m2.go([...over.slice(1), [38.6, P.GAP], [42.6, 67.0], [44.1, 69.2], P.POSTS.east]); m3.go([...over.slice(1), [4.2, P.GAP], [1.6, 68.4], P.POSTS.west]);
-    desk.go([P.HUTDOOR, [29.4, 48.9], [29.6, 47.75], P.POSTS.desk]); boss.go([P.HUTDOOR, [35.4, 49.6], P.POSTS.brief]);
-    const flag = [[36.6, 49.7], P.PITDOOR, [36.6, Z.walk], [25.4, Z.walk], [25.6, 54.2], [25.0, 58.0], P.POSTS.start], home = [[25.0, 58.0], [25.6, 54.2], [25.4, Z.walk], [36.6, Z.walk], P.PITDOOR, [36.6, 49.7], P.POSTS.brief];
+    toEast(m2); toWest(m3);
+    desk.go([P.HUTDOOR, [29.4, 48.9], [29.6, 47.75], P.POSTS.desk]); boss.go([P.HUTDOOR, [35.4, 49.6], P.POSTS.brief]); boss.be('stand', R.walk[1] - 30, 0).go(flag).be('stand', Math.max(boss.t, m1.t + 2), 0.4).be('yes', boss.t + 12, 0.4, { flag: 'start' }).go(home);
     // every session
     for (const s of D.sessions) {
       const S = s.start, open = s.type === 'open', gas = s.type === 'gas', list = open ? [] : gas ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [10, 11, 12, 13, 14, 15, 16, 17, 18, 19], E = S + HEAT.back;
       if (!open) { boss.be('stand', S + HEAT.brief[0], 0); boss.be('point', S + HEAT.brief[1], 0); boss.go(flag, 1.5); boss.be('stand', S + HEAT.green - 6, Math.PI / 2, { flag: 'start' }); boss.be('point', S + HEAT.green + 6, -Math.PI / 2, { flag: 'start' }); boss.be('stand', S + HEAT.flag - 5, -Math.PI / 2); boss.be('cheer', S + HEAT.flag + 45, -Math.PI / 2, { flag: 'chequer' }); boss.go(home, 1.5); }
+      // a changeover in place of an open track
+      if (s.rig) { const ch = D.changes.find(c => c.at === S), all = [m1, m2, m3, fu, el]; for (const c of all) c.be('stand', Math.max(c.t, S + 3)); const p = rig(ch, all, 400), T = P.TRACKS[ch.to]; const free = [m1, fu, el]; if (T.ramps) { walkRoad(m2, T, T.L - 42, T.L + T.ramps.down[0] - 5, 1.7); walkRoad(m3, T, T.ramps.down[0] - 4, T.ramps.up[1] + 3, 1.95); m3.go([[46.6, 72], [44.6, 65.6]], 1.7); } else { walkRoad(m2, T, 0, T.L - 1, 1.75); } p.walked = Math.max(m2.t, T.ramps ? m3.t : 0); boss.be('stand', Math.max(boss.t, p.walked - 34), 0).go(flag, 1.6).be('stand', Math.max(boss.t, p.walked + 1), 0.4).be('yes', boss.t + 10, 0.4, { flag: 'start' }); p.signed = boss.t; boss.go(home, 1.5); toEast(m2); toWest(m3); for (const c of free) c.go([[Math.max(1, Math.min(34, c.p[0])), Z.walk]], 1.6); }
       // the pits: belts, then let out
       if (!open) { if (m1.t < S - 62) m1.go(yardWay(m1.p, [list[0] < 10 ? 20.4 : 23.0, Z.walk])).be('stand', S - 60, 0); const row = list.filter((_, i) => i % 3 === (S / 900) % 3); for (const n of row) { const b = BAYS[n], q = [b.x - Math.sin(b.a) * 1.45, b.z - Math.cos(b.a) * 1.45]; m1.go(yardWay(m1.p, q), 1.5).be('crouch', m1.t + 5, b.a); } m1.go([[40.4, Z.walk], [40.9, 54.6], P.POSTS.pitOut], 1.7).be('point', Math.max(m1.t + 2, S + 34), 0.6).be('fold', S + HEAT.back - 40, 0); m1.go([[40.9, 54.6], [40.4, Z.walk], [31, Z.walk]]).be('stand', E + 6, 0); }
       const who = gas ? fu : el, at = Math.max(E + 8, who.t); if (!open) { const rest = gas ? [-3.4, 54.9] : P.POSTS.charge; who.go(yardWay(who.p, rest)).be('fold', at, gas ? 0.4 : -0.6); const todo = gas ? [0, 2, 4, 5, 7, 9].filter((_, i) => i % 2 === ((S / 900) >> 1) % 2) : list; const until = at + 230; todo.forEach((n, i) => { const q = side(BAYS[n]); who.go(yardWay(who.p, q)); const a = who.t; who.be('crouch', Math.max(a + 7, at + (until - at) * (i + 1) / todo.length - 8), BAYS[n].a - Math.PI / 2); this.service.push({ n, a, b: who.t, what: gas ? 'fuel' : 'plug', off: S + 1800 - 90 }); }); }
@@ -50,7 +56,7 @@ export class Day {
     { const round = [[22.8, 48.4], [22.6, 51.2], [3.4, 51.2], [3.0, 48.0], [3.4, 51.2], [27.4, 51.3], [27.2, 48.6]]; let i = 0; while (cl.t < R.in[0] - 60) { cl.go([round[i % round.length]], 0.8, 'push', { broom: true }); cl.be('stand', cl.t + 14); i++; } cl.go([[cl.p[0], 51.2], [22.6, 51.2], [23.4, 48.6], [25.4, 47.2]]); }
     desk.be('reach', R.in[1], 0);
     // the night: everything pushed home tail first, the furthest stall first
-    for (const [c, w] of [[m2, [[44.1, 69.2], [42.6, 67.0], [38.6, P.GAP], ...over.slice().reverse()]], [m3, [[1.6, 68.4], [4.2, P.GAP], ...over.slice().reverse()]]]) c.be(c === m2 ? 'stand' : 'fold', D.last + HEAT.back + 20, c === m2 ? 2.2 : -2.2).go(w); const nightCrew = [m1, fu, el, m2]; for (const c of nightCrew) { c.go([[clamp(c.p[0], 2, 30), Z.walk]]); c.be('stand', R.in[0], 0); }
+    for (const c of [m2, m3]) c.be(c === m2 ? 'stand' : 'fold', D.last + HEAT.back + 20, c === m2 ? -0.9 : 0.9).go(c === m2 ? [[48.6, 60.4], [42.6, 58.0], [41, Z.walk]] : [[-4.3, 58.6], [-4.3, Z.walk]]); const nightCrew = [m1, fu, el, m2]; for (const c of nightCrew) { c.go([[clamp(c.p[0], 2, 30), Z.walk]]); c.be('stand', R.in[0], 0); }
     for (const n of order.slice().reverse()) { const c = nightCrew.slice().sort((a, b) => a.t - b.t)[0], st = STALLS[n], b = BAYS[n], v = 1.45, nose = [b.x + Math.sin(b.a) * 1.45, b.z + Math.cos(b.a) * 1.45]; const w = c.p[0] < -7 ? backWay(garageWay([-5.8, 0], { x: c.p[0], z: c.p[1] + 0.88 }), [-5.4, Z.walk]) : []; c.go([...w, [b.x + 0.88, Z.walk], side(b, 0.98), nose], 1.7); { let g = 0; while (!clear(n, c.t + 1, v, -1) && g++ < 90) c.be('stand', c.t + 1, b.a + Math.PI); } const t0 = c.t + 1, t1 = t0 + st.out.L / v; taken.push({ n, a: t0, b: t1, v, dir: -1 }); c.be('push', t0, b.a + Math.PI); this.moves[n].in = { a: t0, b: t1, v, crew: c }; c.S.push({ a: t0, b: t1, kart: n, dir: -1, gas: true, pose: 'push', p: [st.x, st.z, 0], yaw: st.a + Math.PI }); c.t = t1; c.p = [st.x + Math.sin(st.a) * 1.45, st.z, 0]; c.yaw = st.a + Math.PI; c.be('crouch', t1 + 4); }
     this.inDone = Math.max(...nightCrew.map(c => c.t));
     // tucked up: cables in, covers on; the doors; home
@@ -60,6 +66,8 @@ export class Day {
     this.service.sort((a, b) => a.a - b.a); this.svcOf = Array.from({ length: 20 }, (_, n) => this.service.filter(s => s.n === n));
   }
   doors(t) { if (!this.D.open) return 0; const R = this.D.routines; return ease((t - R.doorsUp) / 12) * (1 - ease((t - this.doorsDown) / 12)); }
+  // what is rigged at second t → { layout, from, plan } (plan while things are being moved)
+  rig(t) { if (!this.D.open || !this.rigs.length) return { layout: 'C', plan: null }; let p = null; for (const x of this.rigs) if (x.t0 <= t) p = x; if (!p) return { layout: this.rigs[0].from, plan: null }; return t < p.t1 + 1.5 ? { layout: p.to, from: p.from, plan: p } : { layout: p.to, plan: null }; }
   // kart n when it is not in a race: → out { x, z, a, v, where: 'stall'|'move'|'bay', cover 0…1, plug, run }
   kart(n, t, o) { const M = this.moves[n], st = STALLS[n], b = BAYS[n]; o.v = 0; o.cover = 0; o.plug = false; o.rider = null; if (!this.D.open || !M.out || t < M.out.a) { o.x = st.x; o.z = st.z; o.a = st.a; o.where = 'stall'; o.cover = !this.D.open ? 1 : t < this.D.routines.doorsUp + 14 + (n % 10) * 3 ? 1 - ease((t - this.D.routines.doorsUp - 12 - (n % 10) * 3) / 3) : 0; o.plug = n > 9; return o; }
     if (t < M.out.b) { st.out.at((t - M.out.a) * M.out.v, o); o.v = M.out.v; o.where = 'move'; return o; } if (t < M.in.a) { o.x = b.x; o.z = b.z; o.a = b.a; o.where = 'bay'; if (n > 9) { const S = this.svcOf[n]; let l = null; for (const s of S) { if (s.a > t) break; if (s.what === 'plug') l = s; } o.plug = !!l && t < l.off && t > l.a + 3; } return o; }
