@@ -84,17 +84,22 @@ export function solidsOf(m) { const [w, b, f, h] = KINDS[m.kind].box; if (m.kind
 /* the furniture that is solid too, and the places people use that are not machines */
 export const COUNTER = { x: 46.9, z0: 13.6, z1: 24.4, depth: 0.7, back: 50.2, windows: [[46.05, 16.4], [46.05, 19.0], [46.05, 21.6]], queue: Array.from({ length: 8 }, (_, i) => [44.7 - 0.02 * i, 15.9 + i * 0.82]) };
 export const KIOSKS = [[39.6, 20.4], [40.7, 20.4], [41.8, 20.4]];                  // facing the street
+/* in front of the counter: two machines that count tickets (THE GOBBLER), and where people stand to choose along the glass */
+export const GOBBLERS = [[45.55, 13.02], [46.25, 13.02]], CHOOSE = [[45.95, 14.75], [45.95, 17.7], [45.95, 20.3], [45.95, 23.2]];
+/* the gift shop, THE KEYHOLE, north of the counter: its till, its wall, its table, a rail of shirts. browse: [x, z, yaw] */
+export const SHOP = { till: [44.6, 45.2, 10.8, 12.2], serve: [45.68, 11.5], pay: [43.98, 11.5], wait: [43.3, 10.6], wall: [49.62, 50.2, 8.0, 12.9], table: [46.8, 48.0, 9.7, 10.5], rail: [46.6, 48.6, 7.6, 8.0], dummy: [49.35, 7.35], browse: [[48.92, 9.0, E], [48.92, 10.7, E], [48.92, 12.2, E], [46.32, 10.1, E], [47.6, 8.58, N]] };
+export const PODIUM = [47.95, 49.95, 27.72, 29.12];                                // the two prizes too big for a shelf
 export const SOFAS = [{ at: [27.4, 38.35], yaw: N, n: 4 }, { at: [30.6, 38.35], yaw: N, n: 3 }, { at: [41.6, 28.55], yaw: N, n: 4 }, { at: [45.4, 28.55], yaw: N, n: 4 }];
 export const TABLES = [[28.0, 34.4], [31.0, 33.2], [38.8, 25.4], [42.6, 24.9], [8.8, 14.6], [12.2, 14.2]];
 export const FURNITURE = [
-  [COUNTER.x - COUNTER.depth / 2, COUNTER.x + COUNTER.depth / 2, 0, 1.05, COUNTER.z0, COUNTER.z1], [COUNTER.x, 50.2, 0, 1.05, COUNTER.z0 - 0.12, COUNTER.z0 + 0.02], [49.6, 50.2, 0, 2.9, COUNTER.z0, COUNTER.z1],
+  [COUNTER.x - COUNTER.depth / 2, COUNTER.x + COUNTER.depth / 2, 0, 1.05, COUNTER.z0, COUNTER.z1], [COUNTER.x, 50.2, 0, 1.05, COUNTER.z0 - 0.12, COUNTER.z0 + 0.02], ...GOBBLERS.map(([x, z]) => [x - 0.25, x + 0.25, 0, 1.5, z - 0.22, z + 0.22]), ...['till', 'wall', 'table', 'rail'].map(k => { const r = SHOP[k]; return [r[0], r[1], 0, { till: 1.02, wall: 2.6, table: 0.86, rail: 1.6 }[k], r[2], r[3]]; }), [SHOP.dummy[0] - 0.22, SHOP.dummy[0] + 0.22, 0, 1.6, SHOP.dummy[1] - 0.22, SHOP.dummy[1] + 0.22], [PODIUM[0], PODIUM[1], 0, 1.7, PODIUM[2], PODIUM[3]], [49.6, 50.2, 0, 2.9, COUNTER.z0, COUNTER.z1],
   ...KIOSKS.map(([x, z]) => [x - 0.3, x + 0.3, 0, 1.6, z - 0.22, z + 0.22]), ...SOFAS.map(s => [s.at[0] - s.n * 0.33, s.at[0] + s.n * 0.33, 0, 0.44, s.at[1] - 0.05, s.at[1] + 0.45]), ...TABLES.map(([x, z]) => [x - 0.3, x + 0.3, 0, 1.08, z - 0.3, z + 0.3]) ];
 export const SHELF_HIS = { at: [49.95, 26.4], yaw: W, w: 2.4 };                      // "YOUR SHELF", on the east wall past the counter
 
 /* tickets for a score */
 export function tickets(kind, score, prize) { const K = KINDS[kind]; if (kind === 'wheel' || kind === 'shelf') return Math.round(score); if (kind === 'claw') return prize ? 0 : 2; return Math.max(1, Math.min(60, Math.round(K.pay * Math.pow(Math.max(0, score) / K.par, 0.9)))); }
 
-export const PRIZES = [ { id: 'ball', name: 'a bouncy ball', cost: 10 }, { id: 'ring', name: 'a glow ring', cost: 15 }, { id: 'whistle', name: 'a tin whistle', cost: 25 }, { id: 'yoyo', name: 'a yo-yo', cost: 40 }, { id: 'cards', name: 'a pack of cards', cost: 60 }, { id: 'duck', name: 'a rubber duck', cost: 80 }, { id: 'kite', name: 'a paper kite', cost: 120 }, { id: 'bear', name: 'a small bear', cost: 200 }, { id: 'lamp', name: 'a lava lamp', cost: 350 }, { id: 'robot', name: 'a wind-up robot', cost: 500 }, { id: 'guitar', name: 'a little guitar', cost: 900 }, { id: 'giraffe', name: 'the big giraffe', cost: 2000 } ];
+export const PRIZES = [ { id: 'sweets', name: 'a bag of boiled sweets', cost: 5 }, { id: 'lolly', name: 'a swirly lollipop', cost: 8 }, { id: 'ball', name: 'a bouncy ball', cost: 10 }, { id: 'ring', name: 'a glow ring', cost: 15 }, { id: 'whistle', name: 'a tin whistle', cost: 25 }, { id: 'yoyo', name: 'a yo-yo', cost: 40 }, { id: 'cards', name: 'a pack of cards', cost: 60 }, { id: 'duck', name: 'a rubber duck', cost: 80 }, { id: 'kite', name: 'a paper kite', cost: 120 }, { id: 'bear', name: 'a small bear', cost: 200 }, { id: 'lamp', name: 'a lava lamp', cost: 350 }, { id: 'robot', name: 'a wind-up robot', cost: 500 }, { id: 'guitar', name: 'a little guitar', cost: 900 }, { id: 'giraffe', name: 'the big giraffe', cost: 2000 }, { id: 'car', name: 'the red pedal car', cost: 3500 }, { id: 'rocket', name: 'the tall tin rocket', cost: 6000 } ];
 export const TOYS = ['bear', 'rabbit', 'owl', 'octopus', 'cat', 'whale'];
 
 /* his card, his tickets, what he has won: kept in this browser. Credits only, no money of any kind */
