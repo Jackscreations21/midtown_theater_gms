@@ -101,3 +101,13 @@ Each plan has a most, so they can never fill the building.
 - **Jack's own card** is free: "Make yourself a member" in the Money panel, Today. It is kept in this browser (`midtown.trapdoor.member`).
 
 `extras/members.js` works it all out from the date; the crowd, the books and the board ask the same function. Check: `node tools/trapdoor/extras-check.mjs`.
+
+## A company before the doors
+
+On a weekday a company may have its attraction from noon (`groups.earliest`, minutes after midnight), though the doors open to everybody at 4:00 pm. Never more than six hours before the doors, never at a weekend, never the go-karts.
+
+- `groupStarts(option, venue, hours, size, { now })` gives these starts with the others. **`now`** (the second of the day) is for a booking made for the same day: it leaves out every start whose early team could not be called in, 45 minutes before the place opens. Whoever takes bookings must pass it for today, and leave it out for any other day.
+- `earlyOf(steps, venue, hours)` says what has to be opened and when. `crowd.js` puts it on the day as `early` (`staff.md`), for his bookings and for the companies who come by themselves (`groups.earlyShare` of them; an estimate).
+- The building goes by the same list: `venue.partOpen()` gives the places open early, from 15 minutes before. The street doors are unlocked, the lifts run, and only the lobby, that attraction and its landing are lit. The lobby's board says PRIVATE PARTY UNTIL and the hour of opening. The attraction's own clock (`ctx.clock.open`) starts early; the others stay shut.
+- The money: `groups.earlyFee` ($300, an estimate: about what the early team is paid) is a line of its own, "Opening up early for them", when the company starts before the doors.
+- Tests: `tools/trapdoor/extras-check.mjs`, "a company before the doors"; the staff's side `assets/trapdoor/staff/tests/early.mjs`.
