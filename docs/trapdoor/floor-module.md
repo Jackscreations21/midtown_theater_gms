@@ -64,6 +64,7 @@ outline, all doors named in `venue.json`. **What you build:** everything else in
 | `unhold(unit)` | he has finished |
 | `booking(unit, before)` | his own booking from the website that is on now or starts within `before` minutes (15), on that unit when one is given: `{ unit, start, end, players, team }` (seconds), or `null`. No visitor is ever sent on it: start his game on it, with `players - 1` friends |
 | `bookings()` | all of his here today |
+| `night()` | 0 day to 1 night, as the street is lit: for what stands outdoors. `null` where there is no street |
 
 Before the building's opening date (`venue.json`, `opens`) `ctx.clock` says open all day and no visits come: he is trying the place, alone or with whoever your module brings him. Your `setOpen(true)` comes when he walks in and `setOpen(false)` when he leaves.
 | `visits()` | the visits in your zone now (section 4) |
