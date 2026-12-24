@@ -121,6 +121,18 @@ An evening loses about what a shut day would cost, so it pays to open. (`tools/m
 - **Party rooms** are taken more often. An evening's escape rooms are fuller (72 % against 60 %): the same teams in fewer hours.
 - **Carol Morsani Hall** is filled out of the 2,551 seats people can reach, not all 3,203 modelled, in the game and here alike: about 2,300 tickets a show where nearly every night had sold out. A week keeps $671,369; it was $832,431.
 
+## The Trapdoor's members (24 December 2026)
+
+A line, Members, on the 1st floor's list, and a card under Today and Over time. The books' own weeks, The Trapdoor open since 18 January 2027:
+
+| Week of | Without members | With | More |
+|---|---|---|---|
+| 25 January 2027 (59 members) | $44,026 | $46,751 | $2,725 |
+| 10 May 2027 (about 130) | $40,039 | $40,819 | $780 |
+
+About $11,500 a month comes in once there are 140, but some of them would have bought tickets, so far less is left over than they pay; a week also moves by a thousand or two on its own. Prices: New York climbing gyms ask $100 to $140 a month
+and $30 to $35 a day (search results, 24 December 2026); a university's bowling pass $35 a month; no karting club's price was found.
+
 ## The sponsors
 
 `assets/money/sponsors.json` (nine things, two or three invented companies each) and `sponsors.js`. The Money panel's Sponsors tab: nothing is sponsored until he chooses; a deal pays on the day it starts and on that day of each month, and when its term is over he chooses again. Kept in `midtown.money.sponsors`: `{ deals: [{ thing, offer, from }] }`. A thing with no opening date cannot be signed for yet. The names go under the marquees, on the league boards, in the passage to the track and on the board of thanks in The Trapdoor's lobby.

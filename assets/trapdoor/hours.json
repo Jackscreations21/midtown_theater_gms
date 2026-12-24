@@ -21,6 +21,7 @@
   "note": "people in the building at once, the escape rooms' teams included: level (0 to 1) by the hour, straight between, times the peak. Never less than `least` while the doors are open.",
   "least": 12,
   "peak": { "weekday": 105, "weekend": 190 },
+  "usual": { "weekday": 430, "weekend": 1400 }, "usualNote": "about how many come in a whole day (only to weigh the members' visits against)",
   "curve": {
    "weekday": { "10": 0.18, "11": 0.32, "12": 0.55, "13": 0.58, "14": 0.38, "15": 0.48, "16": 0.66, "17": 0.82, "18": 1.0, "19": 0.86, "20": 0.3 },
    "evening": { "16": 0.24, "17": 0.82, "18": 1.12, "19": 1.12, "20": 0.8, "21": 0.3 },

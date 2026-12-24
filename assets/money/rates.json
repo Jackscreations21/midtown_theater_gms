@@ -156,6 +156,7 @@
    "cafe": { "pct": 27, "name": "Food and drink bought in", "note": "Dave & Buster's pays 25 to 26 % of its food sales" },
    "package": { "pct": 24, "name": "Cakes, food and balloons for the packages", "note": "a cake from the cafe is about $45" },
    "league": { "pct": 6, "name": "Prizes and trophies", "note": "" },
+   "members": { "pct": 5, "name": "Members' cards, and what they wear out", "note": "an estimate: shoes, harnesses, fuel for a heat" },
    "corp": { "pct": 22, "name": "Platters for the company bookings", "note": "" },
    "party": { "pct": 20, "name": "Party food and balloons", "note": "of the party money" },
    "shop": { "pct": 45, "name": "Things for the shop", "note": "" },
