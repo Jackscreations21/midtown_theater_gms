@@ -1,0 +1,42 @@
+{
+ "name": "The Quaverley School", "short": "Theatre school", "line": "Dance, song and stage", "address": "Alder & Vane, 88 Broadway", "tower": "s3", "front": "front at u -73", "side": "midtown", "sqft": 12800,
+ "groups": {
+  "mini": { "name": "Minis", "ages": "ages 5 to 7", "age": [5, 7], "cap": 12, "escort": 1 },
+  "junior": { "name": "Juniors", "ages": "ages 8 to 12", "age": [8, 12], "cap": 14, "escort": 0.7 },
+  "teen": { "name": "Teens", "ages": "ages 13 to 17", "age": [13, 17], "cap": 14, "escort": 0 },
+  "adult": { "name": "Adults", "ages": "18 and over", "age": [19, 62], "cap": 14, "escort": 0 }
+ },
+ "subjects": {
+  "b": { "name": "Ballet", "pull": 0.8, "piano": true }, "t": { "name": "Tap", "pull": 0.63 }, "j": { "name": "Jazz", "pull": 0.71 }, "m": { "name": "Musical theatre", "pull": 0.86 },
+  "s": { "name": "Singing", "pull": 0.66, "piano": true, "cap": 18 }, "a": { "name": "Acting", "pull": 0.73 }
+ },
+ "rooms": { "S1": "Studio 1", "S2": "Studio 2", "S3": "Studio 3", "A1": "Acting room 1", "A2": "Acting room 2", "V": "Singing room", "B": "Studio theatre", "P1": "Practice room 1", "P2": "Practice room 2", "P3": "Practice room 3" },
+ "slots": {
+  "week": [[16, 0, 45, "mini"], [17, 0, 55, "junior"], [18, 0, 55, "teen"], [19, 0, 70, "adult"]],
+  "sat": [[9, 30, 45, "mini"], [10, 30, 55, "junior"], [11, 40, 55, "junior"], [13, 15, 55, "teen"], [14, 25, 55, "teen"], [15, 35, 55, "junior"]],
+  "sun": [[9, 30, 45, "mini"], [10, 35, 55, "junior"], [11, 45, 55, "teen"]]
+ },
+ "gridNote": "a letter a slot, by subject. Capital: runs unless he takes it off. Small: on offer, runs only if he puts it on. A dot: the room is free",
+ "grid": {
+  "1": { "S1": "BBBb", "S2": "MJJJ", "S3": "tTTt", "A1": "aAAA", "A2": "..aa", "V": "sSSs" },
+  "2": { "S1": "BMMM", "S2": "jJjt", "S3": "TtJj", "A1": "AaAa", "A2": "....", "V": ".sSS" },
+  "3": { "S1": "BBBB", "S2": "MJMj", "S3": "tTtT", "A1": "aAAA", "A2": "..a.", "V": "sSSs" },
+  "4": { "S1": "MBMb", "S2": "jMJJ", "S3": "TtTt", "A1": "AAaA", "A2": "....", "V": ".SsS" },
+  "5": { "S1": "BMBm", "S2": "jJmj", "S3": "tTjt", "A1": "aAAa", "A2": "....", "V": "sSss" },
+  "6": { "S1": "BBMBBM", "S2": "MJBMJM", "S3": "TTJTJT", "A1": "AAAAAA", "A2": "aAaaAa", "V": "sSSSSs" },
+  "0": { "S1": "BBB", "S2": "MMM", "S3": "tJT", "A1": "AAA", "A2": "...", "V": "sSs" }
+ },
+ "private": { "week": [16, 20], "sat": [9.5, 16.5], "sun": [9.5, 12.5], "minutes": 30, "fill": 0.6, "what": ["Piano", "Singing", "Piano", "Audition songs"] },
+ "workshop": { "groups": [["mini", 12], ["junior", 14], ["junior", 14], ["teen", 14]], "summerGroups": [["mini", 12], ["junior", 14], ["junior", 14], ["teen", 14], ["teen", 13]], "slots": [[10, 0, 70], [11, 20, 65], [12, 30, 40], [13, 15, 70], [14, 40, 70]], "fill": [0.74, 0.96] },
+ "teachers": [["Imogen Farrow", "bjm"], ["Desmond Achebe", "tjm"], ["Lucia Marchetti", "bm"], ["Theo Lindqvist", "am"], ["Priya Raman", "sm"], ["Callum Reyes", "tj"], ["Odette Blanchfield", "b"], ["Marcus Whitlow", "a"], ["Hana Sato", "jm"], ["Rosalind Keane", "s"], ["Felix Arden", "am"], ["Naomi Okafor", "jtm"], ["Gideon Pike", "a"], ["Beatriz Luna", "bt"], ["Winifred Cole", "sa"]],
+ "tutors": ["Arthur Pell", "Miriam Voss", "June Halloran"], "pianists": ["Edwin Marsh", "Clara Novak"],
+ "shows": { "understudy": "The Understudy", "heist": "The Heist at Pemberton’s", "wrongway": "Wrong Way" },
+ "money": {
+  "week": 4800,
+  "hour": 42, "hourSteps": [30, 34, 38, 42, 46, 50, 56], "feeNote": "what an hour of class costs a pupil, paid by the term; 45 minutes is three quarters of it",
+  "priceBite": 1.15, "private": 78, "workshopWeek": 720, "registration": 45, "registrationNote": "each pupil, each term",
+  "ticket": 18, "programme": 3, "programmeShare": 0.5, "uniform": 34, "uniformProfitPct": 40, "uniformShare": 0.3, "exam": 85, "examShare": 0.14, "examKeepPct": 30, "examWeek": 9,
+  "teacher": 46, "tutor": 44, "pianist": 38, "prepMinutes": 15, "reception": 24, "caretaker": 25, "director": 270, "office": 190, "payrollPct": 11,
+  "daily": { "Rent (the price bought the business, not the space)": 2525, "Electricity, heat and water": 118, "Insurance": 62, "Music and script licences": 24, "Cleaning things, floors, piano tuning, repairs": 88, "Advertising, telephone and the website": 62 }, "classesATeacher": 13, "cardPct": 2.8
+ }
+}
