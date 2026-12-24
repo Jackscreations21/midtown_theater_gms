@@ -23,6 +23,10 @@ const WEAR = {
   'kart-marshal': { top: 'vest', c: '#e8641e', a: '#d4ec28', b: '#d8591a', s: 0.98, neck: 'collar', cloth: ['collar', 'nametag'], shoe: 'boot', head: true, cap: true },
   'kart-mechanic': { top: 'uniform', c: '#a8281e', a: '#a8281e', b: '#a8281e', i: '#1e2228', s: 0.98, neck: 'collar', cloth: ['collar', 'belt', 'nametag'], shoe: 'boot', sc: '#2a2420', cap: true },
   'yard-cleaner': { top: 'vest', c: '#5fb0aa', a: '#d4ec28', b: '#2c4a50', s: 0.32, neck: 'v', cloth: ['nametag'], shoe: 'sneaker', sc: '#eef2f2' },
+  axe: { top: 'polo', c: '#2a2f38', a: '#d8902e', b: '#4a3a2c', s: 0.27, neck: 'collar', cloth: ['collar', 'belt', 'nametag'], shoe: 'boot', sc: '#5a3e24' },
+  'axe-technician': { top: 'vest', c: '#d8902e', a: '#4a3420', b: '#2a2f38', i: '#8a5a2e', s: 0.6, neck: 'collar', cloth: ['collar', 'belt', 'nametag'], shoe: 'boot', sc: '#5a3e24' },
+  climb: { top: 'tee', c: '#e2562c', a: '#1e3a44', b: '#33484e', s: 0.28, neck: 'crew', cloth: ['belt', 'nametag'], shoe: 'sneaker', sc: '#d8e04a' },
+  vr: { top: 'polo', c: '#4a34a0', a: '#7dffe0', b: '#1a1830', s: 0.27, neck: 'collar', cloth: ['collar', 'nametag'], shoe: 'sneaker', sc: '#e8e6f8', head: true },
   karts: { top: 'polo', c: '#e8641e', a: '#1e2228', b: '#1e2228', s: 0.27, neck: 'collar', cloth: ['collar', 'belt', 'nametag'], shoe: 'sneaker' },
   security: { top: 'blazer', c: '#d8dade', a: '#17191e', b: '#17191e', i: '#17191e', s: 0.98, neck: 'collar', cloth: ['belt', 'collar', 'lapel', 'tie', 'badge'], shoe: 'dress', head: true },
   maintenance: { top: 'uniform', c: '#c8661e', a: '#c8661e', b: '#c8661e', i: '#3a4048', s: 0.98, neck: 'collar', cloth: ['collar', 'nametag'], shoe: 'boot', sc: '#5a3e24', cap: true } };

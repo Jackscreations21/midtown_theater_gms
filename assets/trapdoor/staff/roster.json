@@ -8,7 +8,8 @@
   "breakShort": 20,
   "breakLong": 30,
   "longFrom": 6.5,
-  "note": "minutes. The early shift comes 30 minutes before the doors open; the late shift half an hour before the middle of the day; a break is 20 minutes, 30 in a shift longer than six and a half hours. swap (on a role): minutes from the middle of the day at which that team changes over, so the building never changes over all at once"
+  "note": "minutes. The early shift comes 30 minutes before the doors open; the late shift half an hour before the middle of the day; a break is 20 minutes, 30 in a shift longer than six and a half hours. swap (on a role): minutes from the middle of the day at which that team changes over, so the building never changes over all at once. oneShift: on a day open this many hours or fewer there is one team, not two, and nobody changes over",
+  "oneShift": 6
  },
  "teams": {
   "manager": {
@@ -70,6 +71,18 @@
   "karts": {
    "name": "Go-karts",
    "colour": "#e8641e"
+  },
+  "axe": {
+   "name": "Axes and darts",
+   "colour": "#d8902e"
+  },
+  "climb": {
+   "name": "Climbing",
+   "colour": "#e2562c"
+  },
+  "vr": {
+   "name": "Virtual reality",
+   "colour": "#4a34a0"
   }
  },
  "roles": [
@@ -215,7 +228,7 @@
    "name": "Cleaner",
    "floor": "f1",
    "weekday": 3,
-   "weekend": 6,
+   "weekend": 7,
    "rate": 23,
    "swap": -20
   },
@@ -243,7 +256,7 @@
    "team": "cleaner",
    "name": "Night cleaner",
    "floor": "f1",
-   "weekday": 3,
+   "weekday": 4,
    "weekend": 4,
    "rate": 25,
    "night": true,
@@ -303,6 +316,72 @@
    "weekend": 1,
    "rate": 23,
    "after": 5
+  },
+  {
+   "id": "axe-coach",
+   "team": "axe",
+   "name": "Axe coach",
+   "floor": "f5",
+   "for": "axe",
+   "weekday": 3,
+   "weekend": 4,
+   "rate": 21,
+   "swap": -50
+  },
+  {
+   "id": "axe-staff",
+   "team": "axe",
+   "name": "Axes: desk, darts and bar",
+   "floor": "f5",
+   "for": "axe",
+   "weekday": 4,
+   "weekend": 4,
+   "rate": 19,
+   "swap": 20
+  },
+  {
+   "id": "axe-technician",
+   "team": "axe",
+   "name": "Axe board technician",
+   "floor": "f5",
+   "for": "axe",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 26,
+   "swap": 45
+  },
+  {
+   "id": "climb-instructor",
+   "team": "climb",
+   "name": "Climbing instructor",
+   "floor": "f3",
+   "for": "climb",
+   "weekday": 2,
+   "weekend": 3,
+   "rate": 24,
+   "swap": -25
+  },
+  {
+   "id": "climb-desk",
+   "team": "climb",
+   "name": "Climbing desk",
+   "floor": "f3",
+   "for": "climb",
+   "weekday": 1,
+   "weekend": 1,
+   "rate": 19,
+   "swap": 10
+  },
+  {
+   "id": "vr-host",
+   "team": "vr",
+   "name": "Virtual reality host",
+   "floor": "f1",
+   "for": "vr",
+   "weekday": 4,
+   "weekend": 5,
+   "rate": 19,
+   "swap": 40
   }
  ],
  "first": "Ada Alma Amir Andre Anya Aria Arlo Asha Bea Bruno Cal Carmen Cass Chidi Clem Cora Dante Delia Dina Efe Eli Elsa Emeka Esme Ezra Fay Femi Flora Gus Hana Hector Ida Imani Iris Ivan Jada Jonah Jules Juno Kai Kofi Lars Leila Leo Lina Lou Luca Lucia Mae Mara Mateo Mei Mina Moses Nadia Nell Nico Nina Noor Olga Ora Otis Pablo Petra Priya Rafi Ravi Remy Rhea Rosa Ruth Sami Santi Selma Sol Suki Tariq Tess Theo Tilda Tomas Uma Vera Viktor Wen Wilf Xenia Yusra Zadie Zev",
@@ -355,6 +434,18 @@
    "karts": {
     "by": "starts",
     "full": 21
+   },
+   "axe": {
+    "by": "units",
+    "full": 12
+   },
+   "climb": {
+    "by": "people",
+    "full": 12
+   },
+   "vr": {
+    "by": "units",
+    "full": 6
    }
   },
   "roles": {
@@ -510,6 +601,77 @@
     "nothing": 0,
     "posts": [
      "cleaner"
+    ]
+   },
+   "axe-coach": {
+    "place": "axe",
+    "quiet": 2,
+    "nothing": 1,
+    "posts": [
+     "axe-coach-1",
+     "axe-coach-2",
+     "axe-safety"
+    ],
+    "order": [
+     "axe-safety",
+     "axe-coach-1",
+     "axe-coach-2"
+    ]
+   },
+   "axe-staff": {
+    "place": "axe",
+    "quiet": 2,
+    "nothing": 1,
+    "posts": [
+     "axe-desk-1",
+     "axe-dart-host",
+     "axe-bar"
+    ],
+    "order": [
+     "axe-desk-1",
+     "axe-bar",
+     "axe-dart-host"
+    ]
+   },
+   "climb-instructor": {
+    "place": "climb",
+    "quiet": 2,
+    "nothing": 1,
+    "posts": [
+     "climb-instructor-1",
+     "climb-instructor-2"
+    ],
+    "order": [
+     "climb-instructor-1",
+     "climb-instructor-2"
+    ]
+   },
+   "climb-desk": {
+    "place": "climb",
+    "quiet": 1,
+    "nothing": 1,
+    "posts": [
+     "climb-desk"
+    ],
+    "order": [
+     "climb-desk"
+    ]
+   },
+   "vr-host": {
+    "place": "vr",
+    "quiet": 4,
+    "nothing": 2,
+    "posts": [
+     "vr-desk",
+     "vr-host-1",
+     "vr-host-2",
+     "vr-host-3"
+    ],
+    "order": [
+     "vr-desk",
+     "vr-host-1",
+     "vr-host-2",
+     "vr-host-3"
     ]
    }
   }
