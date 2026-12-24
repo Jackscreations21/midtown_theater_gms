@@ -22,6 +22,7 @@ When it is open:
   hours the street doors are locked and the lights are low. The doors open 20 minutes early for teams with the day's first escape games.
 - **Who comes.** About 450 people on a weekday and 1,000 to 1,500 on a busy day, never nobody. It is quiet at opening, fuller at lunch, fuller again after school and work, busiest at about 6:00 to 7:00 pm. They walk in off Broadway, buy a ticket, use a locker, ride or climb to what they came for, eat, and go home.
 - **You can play everything**, any time it is open and something is free. No ticket needed.
+- **The go-karts (THE BACK LOT)** are outdoors, in the courtyard behind the building. From the café go past the end of the counter, follow the red and white kerb to the double doors, press E, and cross the back lane to the gate. "Go-karts" in Go to takes you straight there. They run on weekends, in holiday weeks and on the days you mark, gas and electric, and until the building opens the gate says Opening soon.
 - **Your bookings.** Book a lane, a match, a tee time or a party room on the website's Trapdoor page and it is kept for you here: nobody else is put on it, the lobby board shows it in gold, and somebody tells you ten minutes before and when it is time. The friends you booked for come too. Nothing to pay: you own the place.
 - **The two party rooms** have parties of their own, mostly on weekends: ninety minutes each, every two hours from opening.
 

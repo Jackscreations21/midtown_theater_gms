@@ -243,3 +243,7 @@ W A S D and drag to look, E or click to use, Esc to let go. `&clock=19:20` (defa
 From the console or a script: `TD.ready` (a Promise), `TD.module`, `TD.ctx`, `TD.check()`, `TD.setClock('20:15')`, `TD.rate(10)` (the clock's speed), `TD.look([x, y, z], [tx, ty, tz])` (walk from there), `TD.cam([x, y, z], [tx, ty, tz], fov)` (a fixed camera; `null` lets go), `TD.settle()` (a Promise: loaded and drawn), `TD.stats` (ms, draws, triangles), `TD.errors`.
 
 **Done** means: `TD.check()` passes at both details; the console clean; looked at from the landing, the middle and close up at full size, by day's crowd and empty; a whole game played by a script through your `controls` and `play`.
+
+## A place outdoors: the go-karts' courtyard
+
+`venue.json`'s `outdoor` lists places that are not one of the five floors (the lifts, stairs and slabs are made from `floors`). There `loc.level` is `null`, so the street and its sky stay drawn, and `loc.zone` is the attraction; `Venue.here` says `'yard'`, and that is what the page asks before it hands keys over. The building loads the track twice: whole (`detail: 1`) from the end of the café on, and plain (`detail: 0`) for the lane and from above until the whole one is there. `trapdoor-floor.html?floor=karts` opens the track's own page.
