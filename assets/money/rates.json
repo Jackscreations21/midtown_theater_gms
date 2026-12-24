@@ -154,13 +154,10 @@
   },
   "wages": {
    "extraPct": 14, "extraNote": "payroll tax and workers' insurance on top of the hourly wage",
-   "note": "everybody but the go-kart crew is in assets/trapdoor/staff/roster.json, with their pay by the hour, and is paid for the hours they really worked: on a quiet day some are sent home (staff/quiet.js). An hour's pay is the New York area's average for the job (2023) plus about a tenth. New York's minimum is $17",
+   "note": "everybody is in assets/trapdoor/staff/roster.json, with their pay by the hour, and is paid for the hours they really worked: on a quiet day some are sent home (staff/quiet.js). An hour's pay is the New York area's average for the job (2023) plus about a tenth. New York's minimum is $17",
    "aroundHours": 0.5, "aroundNote": "for the people below: paid hours before opening and after closing",
    "rolesNote": "people who are not in the roster: how many are on at once",
    "roles": [
-    { "floor": "yard", "for": "karts", "name": "Track marshals", "rate": 20, "weekday": 4, "weekend": 4 },
-    { "floor": "yard", "for": "karts", "name": "Kart mechanic", "rate": 34, "weekday": 1, "weekend": 1 },
-    { "floor": "yard", "for": "karts", "name": "Kart desk and helmets", "rate": 19, "weekday": 1, "weekend": 1 }
    ]
   },
   "repairs": {
