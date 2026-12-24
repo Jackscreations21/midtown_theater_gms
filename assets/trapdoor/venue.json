@@ -17,7 +17,7 @@
   { "id": "f2", "level": 2, "name": "2nd floor: the escape rooms", "button": "2", "y": 4.8, "height": 4.8, "clear": 4.5, "attractions": ["escape"] },
   { "id": "f3", "level": 3, "name": "3rd floor: the arcade", "button": "3", "y": 9.6, "height": 4.2, "clear": 3.9, "attractions": ["arcade"] },
   { "id": "f4", "level": 4, "name": "4th floor: bowling", "button": "4", "y": 13.8, "height": 4.2, "clear": 3.9, "attractions": ["bowling"] },
-  { "id": "f5", "level": 5, "name": "5th floor: axes and darts", "button": "5", "y": 18.0, "height": 4.2, "clear": 3.9, "since": "2026-12-24", "attractions": ["axe"] }
+  { "id": "f5", "level": 5, "name": "5th floor: axes and darts", "button": "5", "y": 18.0, "height": 4.2, "clear": 3.9, "since": "2026-12-24", "rent": false, "attractions": ["axe"] }
  ],
  "outdoor": [
   { "id": "yard", "level": 0, "name": "The courtyard: go-karts", "button": "K", "y": -0.66, "height": 40, "clear": 40, "outdoor": true, "attractions": ["karts"], "note": "not one of `floors`: the lifts, stairs and slabs are made from that list" }

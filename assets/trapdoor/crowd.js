@@ -17,8 +17,9 @@ export function makeCrowd(V, H, o = {}) {
   const level = (type, m) => { const T = C.curve[type], h = Math.floor(m / 60), a = T[h] ?? 0, b = T[h + 1] ?? T[h] ?? 0; return a + (b - a) * (m / 60 - h); };
   // how many should be in the building at minute m of a day that keeps `type` hours
   const target = (q, m) => m < q.open || m > q.close ? 0 : Math.max(m < q.close - 25 ? C.least : 0, C.peak[q.type] * level(q.type, m));
+  const grows = open => Object.entries(C.adds || {}).reduce((n, [k, w]) => n + (open.has(k) ? w : 0), 1);      // (what the attractions added since bring with them)
   function make(key, q, open, L = {}) {
-    const r = rng(hash(key + '|the trapdoor')), S0 = Object.entries(C.share).filter(([k]) => !['karts', 'axe', 'climb', 'vr'].includes(k)), rush = (0.92 + 0.16 * r()) * (0.3 + 0.7 * S0.reduce((n, [k, w]) => n + (!V.attractions[k] || open.has(k) ? w : 0), 0) / S0.reduce((n, [, w]) => n + w, 0)),   // (attractions that have not opened yet keep people away)
+    const r = rng(hash(key + '|the trapdoor')), S0 = Object.entries(C.share).filter(([k]) => !['karts', 'axe', 'climb', 'vr'].includes(k)), rush = (0.92 + 0.16 * r()) * (0.3 + 0.7 * S0.reduce((n, [k, w]) => n + (!V.attractions[k] || open.has(k) ? w : 0), 0) / S0.reduce((n, [, w]) => n + w, 0)) * grows(open),   // (attractions that have not opened yet keep people away)
       parties = [], lanes = {}, matches = {}, heats = {}, bays = {}, axes = {}, tees = new Set(), A = V.attractions, share = Object.entries(C.share).filter(([k]) => (!A[k] || open.has(k)) && (k !== 'party' || !A.party)), until = (() => { const [h, m] = C.families.until.split(':'); return +h * 60 + +m; })();
     const extra = o.extra ? o.extra(key, q) : [], at = m => parties.concat(extra).reduce((n, p) => n + (p.arrive <= m * M && p.leave > m * M ? p.size : 0), 0),   // (extra: the escape rooms' own teams, counted in)
       arc = (a, b) => { let n = 0; for (const p of parties) for (const s of p.plan) if (s.do === 'arcade' && s.from < b && s.to > a) n += p.size; return n; };
@@ -73,7 +74,7 @@ export function makeCrowd(V, H, o = {}) {
       const slot2 = { ...slot, legs: slot.legs.map(l => l.do === 'minigolf' && l.starts.length > 1 ? { ...l, starts: [l.starts[1]] } : l) }; mine.push(...packageParties({ id: `${D.key}|his-${g}`, pkg, slot: slot2, size: Math.min(n, pkg.route.includes('minigolf') ? 4 : 6), kids, tall: kids.map(k => k ? 1.33 + 0.2 * r() : 1.6 + 0.2 * r()), name: b.team || 'Your friends', child: b.team || 'you', V, q: D.hours, take, hash, his: true })); }
     const parties = D.parties.filter(p => !drop.has(p.id) && !(p.group && D.parties.some(x => x.group === p.group && drop.has(x.id)))).concat(mine).sort((a, b) => a.arrive - b.arrive); return { ...D, parties, visits: visitsOf(parties), his: his.filter(b => !b.friends) };
   }
-  return { target, level,
+  return { target, level, grows: () => grows(OPEN()),
     day(key, ext) { const q = H.day(key, ext); if (!q) return null; const open = OPEN(); if (open.has('karts') && !kartsOn(key, H, o.kartDays ? o.kartDays() : kartDays(V.attractions.karts))) open.delete('karts'); const lg = { marks: o.kartDays ? o.kartDays() : kartDays(V.attractions.karts), his: o.leagues ? o.leagues() : parseLeagues(leaguesText()) }, his = o.booked ? o.booked(key, q).filter(b => open.has(b.kind)) : [], ck = `${key}|${q.type}|${[...open].sort()}|${stampOf(his)}|${JSON.stringify(lg.his)}`; let D = cache.get(ck); if (!D) { if (cache.size > 12) cache.delete(cache.keys().next().value); D = make(key, q, open, lg); D = his.length ? withHis(D, his) : Object.assign(D, { his }); cache.set(ck, D); } return D; },
     inside: (D, t) => D.parties.concat(D.extra).reduce((n, p) => n + (p.arrive <= t && p.leave > t ? p.size : 0), 0),
     // tickets sold on a day up to second t (all day when left out): { bowling: { visitors, parties }, …, total }

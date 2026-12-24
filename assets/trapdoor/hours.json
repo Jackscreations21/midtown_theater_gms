@@ -23,7 +23,9 @@
    "weekday": { "10": 0.18, "11": 0.32, "12": 0.55, "13": 0.58, "14": 0.38, "15": 0.48, "16": 0.66, "17": 0.82, "18": 1.0, "19": 0.86, "20": 0.3 },
    "weekend": { "8": 0.14, "9": 0.34, "10": 0.62, "11": 0.84, "12": 0.82, "13": 0.72, "14": 0.7, "15": 0.74, "16": 0.78, "17": 0.84, "18": 0.94, "19": 1.0, "20": 0.96, "21": 0.78, "22": 0.5, "23": 0.2 }
   },
-  "share": { "bowling": 0.28, "arcade": 0.26, "lasertag": 0.13, "minigolf": 0.13, "cafe": 0.12, "party": 0.08, "karts": 0.12, "axe": 0.1, "climb": 0.05, "vr": 0.05 },
+  "share": { "bowling": 0.28, "arcade": 0.26, "lasertag": 0.13, "minigolf": 0.13, "cafe": 0.12, "party": 0.08, "karts": 0.12, "axe": 0.26, "climb": 0.09, "vr": 0.09 },
+  "adds": { "axe": 0.2, "climb": 0.07, "vr": 0.07 },
+  "addsNote": "a floor added later brings its own people: so much more of the crowd once it is open, or it would only take them from the others",
   "shareNote": "of the parties who come without an escape-room booking; escape teams come from the escape rooms' own bookings, and an attraction that is not open yet gives its share to the others",
   "families": { "weekday": 0.35, "weekend": 0.55, "until": "19:00", "note": "share of parties with children, less after `until`" }
  }
