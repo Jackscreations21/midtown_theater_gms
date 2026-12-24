@@ -81,7 +81,7 @@ beat tables. **None has been checked by ear**, the Date Rape cut included.
 
 - **The people** wear the page's own bodies: the jointed body, the costume engine's looks (the show's 44, added while it is on and
   taken out after), faces that speak on the spoken index's times, fingers. All are adult bodies. Dressed before the show is seen.
-- **The deck crew** (`crew.js`): up to 17 people in blacks in the eight changes and 14 in the intermission; nobody of them in a scene.
+- **The deck crew** (`crew.js`): up to 17 people in blacks in the eight changes and 18 in the intermission; nobody of them in a scene.
   How they are planned: `docs/wrong-way-company.md`, THE CREW.
 - **The hall's own things in the wings** (platform cart, road cases, flat cart, bin, crate) are out of sight while the show is on:
   its wagons are stored where they stand. The pit's front is masked in black.
@@ -100,13 +100,49 @@ that falls on nothing else. The show is watched from a nearer seat than The Unde
 
 ## The intermission
 
-Behind the curtain, in seconds: the pier lamp and the harbour cloth out, the rails and the pier off the way they came (20 to 57); what
-Act One has on lines 4, 6, 8 and 17 (the roll-up door, the bus pole, the shelter, the blind) flown in, let go and carried upstage (56 to
-110); the ground cloth rolled up (114 to 138). At 150 Act One's wagons in the wings leave the picture and Act Two's pieces take their
-place: **a cut, seen only by somebody standing on the stage.** From 152 the house's lines 3, 5, 9, 11, 13, 14, 16 and 19, and the lamps on
-5 and 16, fly to their high trims; the loft comes in from 188 to 330 under them; they are back by 416, but for 3 and 5, which stay 5.8 m
-up through Act Two because the loft's curtain flies out between them (`WW_OUT`, `wwHouseLines`). Everything is at its own trim in Act One and
-when the show is off.
+Everything of the change is a real move, worked by the crew behind the curtain. Seconds of the intermission:
+
+| when | what |
+|---|---|
+| 1 to 8 | the upstage black flies out and the scene dock's roller door in the back wall goes up |
+| 9 to about 190 | **Act One's out**: the pier first; then what hangs where the band loft will come (lines 4, 6, 7, 8, 10, 12, 15, 17) is flown in and let go; those, and the wagons that stand in Act Two's way, go across the stage, through the dock door and along the store's lane. The other 23 pieces are in nobody's way and stay in the wings all through Act Two |
+| 84 to 110 | the house's lines 3, 5, 9, 11, 13, 14, 16 and 19, and the lamps on 5 and 16, fly to their high trims (`WW_OUT`, `wwHouseLines`) |
+| about 190 to 210 | the ground cloth is rolled up |
+| about 210 to 430 | **Act Two's in** by the same door: 47 pieces, each to where its own changeover begins |
+| `shift` later | the changeover as it always was (`changeover` in scenery-act2.js): the wall, the loft in on its four lines, the rooms, the box |
+
+`assets/wrong-way-dock.json` holds every piece's way and the `shift`; `tools/wrong-way/dock-plan.mjs` works it out: which pieces go, one way each round what stands
+there at the time, and when each can start with nothing in its path and hands free for it. The house's lines are back by 416 + `shift`, but
+for 3 and 5, which stay 5.8 m up through Act Two because the loft's curtain flies out between them.
+
+- **One thing still cannot be brought in**: the loft, 16 m wide and 7 m tall, comes through no door. It and its curtain are hung over the stage from the
+  first moment after 112 s in which nobody on the stage is looking up at where they hang (`WW.rigUp`); if somebody looks there all the time, from
+  when it starts down.
+- Its upstage lines hang at z 4.23: under line 18 they ran through the depth of the shell ceiling flown out on line 19.
+- The store's lane is narrower than the biggest wagons, and The Understudy's own set is stored beside it: somebody standing **in the store** sees
+  wagons brush it, and come and go at the lane's two ends (15 m either side of the door). From the stage neither can be seen.
+
+## Money (a note for later: the ledger does not know this show)
+
+`assets/money/` counts The Understudy on the Van Wezel's dates whether Wrong Way is on or not. When it is taught Wrong Way, these are the
+figures I would start from, made the same way as the Van Wezel's in `rates.json` (`houses.vw`), a show:
+
+| | The Understudy now | Wrong Way |
+|---|---|---|
+| Actors and stage managers | $11,400 (26 people) | $7,000 (13 and 3 stage managers) |
+| Musicians | $5,000 (14) | $1,100 (3) |
+| Stage crew, wardrobe and wigs | $13,600 (34) | $13,600 (18 on the deck; flys, light, sound, dressers) |
+| Ushers, box office and door staff | $6,700 | $6,700 |
+| Advertising | $10,000 | $7,000 |
+| Hire of lights and sound, repairs, laundry | $7,500 | $9,000 (the concert rig) |
+| Management, insurance and accounts | $5,500 | $5,000 |
+| **a show costs** | **$59,700** | **$49,400** |
+| Tickets, four bands | $95 / 68 / 48 / 30 | $85 / 62 / 44 / 28 (a play with songs, a harder evening): about $86,000 at nine seats in ten |
+| Taken off the tickets | 6 % director and designers, 3 % card fees | the same, and 6 % for the songs' publisher: outside the game nobody may play another band's songs in a theatre without that |
+
+So about **$24,000 left over a full show**. It earns only on a night it is really played: it has no opening date and is not on the timetable, so either give it
+dates (it then takes The Understudy's night, never both), or count a show when Play runs past the end of Act One. A day it only
+stands on the stage costs the building's keep and earns nothing. Putting it on is not a purchase: it was built before the money.
 
 ## Checks
 

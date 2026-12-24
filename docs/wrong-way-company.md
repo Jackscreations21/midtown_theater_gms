@@ -75,7 +75,7 @@ None is under 12 s now (Young Annie into the court dress 14 s, into the bar clot
 ## The crew (`assets/wrong-way/crew.js`, `assets/wrong-way-crew.json`)
 
 `crew.setScene(id, t)` on the sets' clock. The plan is worked out, not written: **open `tools/wrong-way/crew-plan.html` from a local server and
-press the button** (half a minute), and put the file it saves at `assets/wrong-way-crew.json`. Do that after changing a track in
+press the button** (two or three minutes; leave the page alone meanwhile), and put the two files it saves at `assets/wrong-way-dock.json` and `assets/wrong-way-crew.json`. Do that after changing a track in
 `scenery-act1.js`, the changeover in `scenery-act2.js`, or where anybody stands at the end or start of an Act One scene.
 
 - It reads what moves off the set modules themselves, gives each piece its hands (`HANDS`), and finds where to hold it: pushing from behind,
