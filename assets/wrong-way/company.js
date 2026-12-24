@@ -115,7 +115,7 @@ export const COSTUMES = {
   bodies: Object.fromEntries(CAST.map(c => [c.id, c.body])),
 };
 // THE CREW (crew.js): who can be on, their looks and builds
-export const CREW = { max: 18, look: i => 'crew-' + 'abcdef'[i % 6], body: i => [{ form: 1, build: [1.02, 1.03], heavy: 0.1 }, { form: 0, build: [1.0, 0.99], heavy: 0 }, { form: 1, build: [1.05, 1.0], heavy: 0.3 }, { form: 0.9, build: [0.97, 1.02], heavy: -0.2 }, { form: 1, build: [1.08, 1.05], heavy: 0.35 }, { form: 0, build: [0.98, 1.0], heavy: 0.05 }][i % 6] };
+export const CREW = { max: 24, look: i => 'crew-' + 'abcdef'[i % 6], body: i => [{ form: 1, build: [1.02, 1.03], heavy: 0.1 }, { form: 0, build: [1.0, 0.99], heavy: 0 }, { form: 1, build: [1.05, 1.0], heavy: 0.3 }, { form: 0.9, build: [0.97, 1.02], heavy: -0.2 }, { form: 1, build: [1.08, 1.05], heavy: 0.35 }, { form: 0, build: [0.98, 1.0], heavy: 0.05 }][i % 6] };
 // the plot as the page's own costume file has it ({ from, at?, costume })
 // ids carry 'ww-', so they can lie in the same table as another show's
 export function costumesJSON() { return Object.assign({}, COSTUMES, { costumes: Object.fromEntries(Object.entries(COSTUMES.costumes).map(([k, v]) => ['ww-' + k, v])), plot: Object.fromEntries([...Object.entries(COSTUMES.plot), ...Array.from({ length: CREW.max }, (_, i) => ['crew-' + (i + 1), [[S(1), CREW.look(i)]]])].map(([k, L]) => [k, L.map(([from, costume, at]) => Object.assign({ from, costume: 'ww-' + costume }, at ? { at } : {}))])) }); }
