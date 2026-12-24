@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "note": "What the Money panel's Buy tab, Property, Bank and Tours run on. US dollars. Nothing here is his until he buys it. No real money anywhere. Sources and reasoning: docs/money.md, 'Buying, renting, borrowing and touring'. Prices in whole thousands. To add a thing to buy: a line in `items` with a number `n` nobody has used (640 to 1023), `state` 'coming' until it can be bought and works, then 'ready'.",
+ "property": {
+  "note": "price: dollars a square foot at floor 2; rise: per cent more a floor up; rent: dollars a square foot a year at floor 2; rentRise the same way. The floors and their sizes are the street's (assets/street/towers/buildings.json) and The Trapdoor's (venue.json `tower`, once it is there)",
+  "wholePct": 92, "wholeNote": "a whole building is this share of what its floors still for sale add up to, and the shop with it",
+  "shop": { "price": 2200, "rent": 160, "note": "the ground-floor shop, sold only with the whole building; its shopkeeper stays and pays him. An estimate, far under Times Square's own corner prices" },
+  "step": 5000,
+  "costs": { "tax": 11.0, "insurance": 1.2, "upkeep": 12.8, "emptyUpkeep": 4.0, "note": "an owner's costs, dollars a square foot a year; an empty floor needs little cleaning, power or repair" },
+  "agentMonths": 1, "agentNote": "the letting agent keeps one month's rent when a tenant moves in",
+  "waitDays": [14, 45], "waitNote": "days from putting a floor up to let to a tenant moving in; real offices take months, shortened so that it happens while he plays",
+  "noticeDays": 60, "growthPct": 3, "growthNote": "the rent goes up once a year",
+  "buildings": {
+   "s5": { "slot": 0, "price": 620, "rise": 0.6, "rent": 62, "rentRise": 0.4, "why": "an old limestone office tower, well placed; near Midtown's middle price" },
+   "s7": { "slot": 1, "price": 640, "rise": 0.6, "rent": 64, "rentRise": 0.4, "why": "a brick loft building: big windows, wanted" },
+   "s9": { "slot": 2, "price": 520, "rise": 0.6, "rent": 57, "rentRise": 0.4, "why": "1961 offices: plain, the cheapest a foot" },
+   "s12": { "slot": 3, "price": 980, "rise": 0.6, "rent": 84, "rentRise": 0.5, "why": "2011 glass: the best offices on the street" },
+   "s14": { "slot": 4, "price": 1100, "rise": 0.9, "rent": 78, "rentRise": 0.6, "why": "flats: let floors sell under the $1,768 a foot a single condo brings" },
+   "s18": { "slot": 5, "price": 560, "rise": 0.6, "rent": 57, "rentRise": 0.4, "why": "1907, the far end of the street" },
+   "trapdoor": { "slot": 6, "price": 760, "rise": 0.6, "rent": 70, "rentRise": 0.4, "why": "new floors over a loud neighbour: under the glass tower, over the old ones" }
+  },
+  "tenants": {
+   "office": ["Pellwether & Dunn, accountants", "Marchbanks Casting", "The Ninepin Press", "Quillon Shipping", "Hobday Lane Architects", "Sorrel & Pike, solicitors", "Brightwater Dental", "The Tamarind Trust", "Calloway Voice Studios", "Fernhill Translators", "Ostler & Finch, insurance", "Blue Kettle Software", "Varnish Pictures", "The Gimbal Workshop", "Larch Street Travel", "Umberto Vane, tailors", "Penny Harbour Records", "Dovecote Publishing", "Ravenscar Surveyors", "The Understair Agency", "Millrace Design", "Cobbold & Wren, recruiters", "Saffron Hill Catering", "Tidewrack Research"],
+   "flats": ["four households, agent Lantern Lettings", "three households, agent Lantern Lettings", "four households, agent Mossgate Homes", "five households, agent Mossgate Homes", "three households, agent Penrose & Daughters", "four households, agent Penrose & Daughters"]
+  }
+ },
+ "bank": {
+  "name": "The Lamplighter Bank",
+  "finance": {
+   "mortgage": { "name": "Mortgage on your property", "rate": 6.75, "months": [60, 120, 180, 240, 300], "loanToValuePct": 60, "note": "office mortgages began about 6.5 % in 2026 and lenders went to 55 to 60 % of the value" },
+   "business": { "name": "Business loan", "rate": 9.75, "months": [12, 36, 60, 84, 120], "yearShare": 0.5, "youngLeast": 0.34, "theatrePct": 25, "theatreSeat": 50000, "note": "the prime rate, 7.25 %, and 2.5 %: an estimate, a little under the SBA's 3 % for a business that already pays its way" }
+  },
+  "cover": 1.25, "coverNote": "the bank wants a year's profit to be this many times a year's loan payments", "seenDays": 28, "least": 50000,
+  "savings": { "ratePct": 3.5, "note": "business savings accounts paid 3.25 to 3.9 % in December 2026" }
+ },
+ "tours": {
+  "homeRunHelps": true, "homeRunNote": "the assistant's idea, not his: a new show is worth more on the road the longer it has played to full houses at home. false turns it off", "homeRunMost": 30, "homeRunWeeks": 52,
+  "weeks": [13, 26, 52],
+  "cities": ["Fairhaven", "Port Ellery", "Lake Marrow", "Cedar Falls", "Grand Junction Bay", "New Carrick", "Millbrook", "Santa Orla", "Kingsferry", "Red Mesa", "Harrow City", "Bellwater", "Fort Lindley", "Ashgrove", "Pine Harbor", "Westerly", "Copper Creek", "St. Anselm", "Three Rivers", "Oakhurst", "Windmere", "Delmar Heights", "Union Bluffs", "Silver Lake"],
+  "halls": ["Civic Theatre", "Orpheum", "Performing Arts Center", "Grand Opera House", "Memorial Auditorium", "Majestic", "Riverside Hall"],
+  "shows": {
+   "hamilton": { "n": 720, "house": "h1", "name": "Hamilton", "tier": "blockbuster", "state": "ready", "price": 15000000, "buildWeeks": 8, "seats": [2200, 2900], "fill": [0.93, 0.99], "ticket": 148, "stay": [2, 4], "offTopPct": 10, "sharePct": 80, "running": 1000000, "royaltyPct": 14, "what": "a full second set, lights and costumes, and a second company of forty" },
+   "beetlejuice": { "n": 721, "house": "cm", "name": "Beetlejuice", "tier": "blockbuster", "state": "ready", "price": 11000000, "buildWeeks": 8, "seats": [2100, 2800], "fill": [0.82, 0.94], "ticket": 102, "stay": [1, 2], "offTopPct": 10, "sharePct": 80, "running": 700000, "royaltyPct": 14, "what": "a full second set with its tricks, and a second company of thirty" },
+   "understudy": { "n": 722, "house": "vw", "name": "The Understudy", "tier": "new", "state": "ready", "price": 4500000, "buildWeeks": 6, "stay": [1, 2], "guarantee": 330000, "running": 255000, "royaltyPct": 6, "what": "a full second set built to pack into trucks, and a second company of twenty-six" },
+   "heist": { "n": 723, "house": "t2", "name": "The Heist at Pemberton's", "tier": "new", "state": "ready", "price": 900000, "buildWeeks": 4, "stay": [1, 2], "guarantee": 95000, "running": 74000, "royaltyPct": 6, "what": "a second set that fits two trucks, and a second company of seven" },
+   "wrongway": { "n": 724, "house": null, "name": "Wrong Way", "tier": "new", "state": "coming", "price": 4300000, "buildWeeks": 6, "stay": [1, 2], "guarantee": 320000, "running": 250000, "royaltyPct": 6, "why": "it has to open at your theatre first", "what": "a full second set in its three parts, and a second company" }
+  }
+ },
+ "groups": ["Touring your shows", "New businesses", "Fit out a floor you own"],
+ "items": [
+  { "n": 640, "id": "cinema", "group": "New businesses", "name": "A cinema", "what": "Four screens and a snack counter", "price": 4000000, "week": 12000, "state": "coming" },
+  { "n": 641, "id": "ice-rink", "group": "New businesses", "name": "An ice rink", "what": "Skating, hire and lessons", "price": 3500000, "week": 9000, "state": "coming" },
+  { "n": 642, "id": "music-club", "group": "New businesses", "name": "A live music club", "what": "A stage, a bar and a band most nights", "price": 1500000, "week": 6500, "state": "coming" },
+  { "n": 643, "id": "theatre-school", "group": "New businesses", "name": "A theatre school", "what": "Classes after school and at weekends", "price": 1200000, "week": 4500, "state": "coming" },
+  { "n": 644, "id": "comedy-club", "group": "New businesses", "name": "A comedy club", "what": "Two shows a night, two drinks a head", "price": 800000, "week": 3800, "state": "coming" },
+  { "n": 645, "id": "street-festival", "group": "New businesses", "name": "A street festival", "what": "Broadway shut to cars for a weekend: stalls, a stage", "price": 150000, "week": null, "earns": "about $25,000 clear each time it is held", "state": "coming" },
+  { "n": 646, "id": "licensing", "group": "New businesses", "name": "License your musicals to schools", "what": "Scripts, scores and rights for The Understudy, The Heist and Wrong Way", "price": 50000, "week": 900, "state": "coming" },
+  { "n": 647, "id": "filmed-show", "group": "New businesses", "name": "Film a show", "what": "One show filmed with an audience and sold to watch at home; paid for each filming", "price": 300000, "week": 7000, "earns": "about $7,000 a week for its first year, then less", "state": "coming" },
+  { "n": 648, "id": "hotel-floor", "group": "Fit out a floor you own", "name": "Hotel rooms on a floor", "what": "Eight rooms or so, on a floor of yours that stands empty", "price": 2500000, "week": 6000, "state": "coming" },
+  { "n": 649, "id": "rooftop-bar", "group": "Fit out a floor you own", "name": "A rooftop bar", "what": "On top of a building, with the street below", "price": 2000000, "week": 8000, "state": "coming" }
+ ]
+}

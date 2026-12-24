@@ -159,6 +159,7 @@
    "axe": { "pct": 5, "name": "Target boards, tips and flights", "note": "an axe target lasts a week or two" },
    "climb": { "pct": 3, "name": "Shoes, chalk and tape", "note": "" },
    "vr": { "pct": 8, "name": "Licences for the games", "note": "arcades pay by the minute played" },
+   "gift": { "pct": 45, "name": "Things for the gift shop", "note": "as the lobby's shop (assets/trapdoor/arcade/wanted.md)" },
    "arcade": { "pct": 9, "name": "Prizes", "note": "Dave & Buster's pays 8 % of its games money" }
   },
   "wages": {
