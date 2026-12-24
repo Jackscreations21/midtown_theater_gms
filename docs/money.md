@@ -100,7 +100,7 @@ estimate, kept in proportion to these.
 
 ## Weekday evenings, and a week in the books
 
-From 24 December 2026 an ordinary weekday is open 4:00 pm to 9:00 pm (`weekday` in `assets/trapdoor/hours.json`); weekends and holiday weeks are as they were. A day he marks keeps the weekend's hours, or, marked `full`, 10:00 am to 8:00 pm. The late week of January 2027, the opening pretended:
+From 24 December 2026 an ordinary weekday is open 4:00 pm to 9:00 pm, a Friday to 11:00 pm (`weekday` in `assets/trapdoor/hours.json`); weekends and holiday weeks are as they were. A day he marks keeps the weekend's hours, or, marked `full`, 10:00 am to 8:00 pm. The late week of January 2027, the opening pretended:
 
 | | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Week |
 |---|---|---|---|---|---|---|---|---|
