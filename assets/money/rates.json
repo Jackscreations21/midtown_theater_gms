@@ -132,7 +132,7 @@
  },
  "trapdoor": {
   "name": "The Trapdoor",
-  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23", "axe": null, "climb": null, "vr": null },
+  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23", "axe": "2026-12-24", "climb": null, "vr": null },
   "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
   "sales": {
    "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },

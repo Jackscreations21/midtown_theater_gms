@@ -42576,7 +42576,7 @@ const TD_API = {
   // { open, close (minutes), type, why } of a day (today when left out); the tickets sold a day, by attraction; what the attractions count themselves
   hours: k => ESC.C ? ESC.C.H.day(k || ESC.C.dayKey, ESC.C.ext) : null, headcount: (k, t) => ESC.C ? ESC.C.headcount(k, t) : null, counters: () => ESC.C ? ESC.C.counters() : {}, board: () => ESC.C ? ESC.C.board() : [],
   get state() { const C = ESC.C; return C ? { level: C.loc.level, zone: C.loc.zone, inside: C.stat.inside, drawn: C.stat.bodies, tickMs: +C.stat.ms.toFixed(2), open: C.isOpen(), hours: C.hours, parts: Object.keys(C.parts), attractions: C.ready, errors: C.errors.concat(C.X.errors, ESC.err), lifts: C.lifts.list.map(l => `${l.id} ${l.y.toFixed(1)}`) } : { loaded: false, errors: ESC.err }; },
-  async check() { if (!ESC.on) return { pass: true, summary: 'trapdoor: PASS: off (?trapdoor=0), the three fronts stand' }; return escVisit(['v-td-lobby', 'v-td-under', 'v-td-arcade', 'v-td-bowling', ...(ESC.house.YARD ? ['v-td-karts'] : [])], (V, v) => (v === 'v-td-karts' ? !!(V.floors.karts && (V.floors.karts.R || V.floors.karts.failed)) : V.isReady(V.loc.level)) && V.liftsReady && !!V.folk, V => V.check(), 'trapdoor'); },
+  async check() { if (!ESC.on) return { pass: true, summary: 'trapdoor: PASS: off (?trapdoor=0), the three fronts stand' }; return escVisit(['v-td-lobby', 'v-td-under', 'v-td-arcade', 'v-td-bowling', 'v-td-axe', ...(ESC.house.YARD ? ['v-td-karts'] : [])], (V, v) => (v === 'v-td-karts' ? !!(V.floors.karts && (V.floors.karts.R || V.floors.karts.failed)) : V.isReady(V.loc.level)) && V.liftsReady && !!V.folk, V => V.check(), 'trapdoor'); },
 };
 
 /* ---------------------------------------------------------------- THE STREET

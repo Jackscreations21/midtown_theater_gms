@@ -111,7 +111,7 @@
    "budget": { "triangles": 224000, "draws": 130, "updateMs": 1.0, "note": "outdoors, sixty metres long, twenty karts and eight drivers: 215,000 to 220,020 at its fullest, whichever of the three layouts is down. Nothing else of the building but its back wall is drawn with it" }
   },
   "axe": {
-   "ready": false, "name": "Axes and darts", "sign": "THE BULLSEYE", "what": "Axe throwing and darts, twelve lanes", "floor": "f5", "clear": 3.9,
+   "ready": true, "name": "Axes and darts", "sign": "THE BULLSEYE", "what": "Axe throwing and darts, twelve lanes", "floor": "f5", "clear": 3.9,
    "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
    "zones": { "main": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
    "suggest": "The whole 5th floor. Six caged axe lanes and six dart oches in the west part (an axe is thrown from about 4.3 m, a dart from 2.37 m), a bar with a rail to stand at, scoreboards over the lanes, a waiting lounge by the lifts in the house part.",
