@@ -39,7 +39,7 @@ export const SEATS = [], BOX = [[], [], []];
   // the parents' corner: sofas along the wall and the window, chairs, a low table, a rug
   const seat = (id, x, z, yaw, y = 0.45, k = 'wait') => SEATS.push({ id, f: 0, x, z, y, yaw, k }); b(0, 7.1, 7.95, 1.3, 6.7, 0.46); b(0, 7.1, 7.32, 1.3, 6.7, 0.86); for (let i = 0; i < 7; i++) seat('sofa' + i, 7.66, 1.72 + i * 0.76, Math.PI / 2); b(0, 8.4, 11.2, 0.12, 0.9, 0.46); for (let i = 0; i < 4; i++) seat('bench' + i, 8.75 + i * 0.7, 0.56, 0); for (let i = 0; i < 3; i++) { const z = 2.35 + i * 1.5; b(0, 10.72, 11.24, z - 0.26, z + 0.26, 0.46); seat('chair' + i, 10.96, z, -Math.PI / 2); } b(0, 8.85, 9.85, 2.6, 4.9, 0.4);
   // corridor: the trophy case, the water
-  b(0, 20.0, 21.9, 8.12, 8.42, 2.1); b(0, 19.9, 20.25, 10.05, 10.34, 1.1);
+  b(0, 20.0, 21.9, 8.12, 8.42, 2.1); b(0, 19.9, 20.25, 10.05, 10.34, 1.1); b(0, 11.35, 14.55, 9.9, 10.26, 0.46);
   // the studio theatre: the bank of seats, its rail, the control desk, drapes
   for (let r = 0; r < BANK.rows; r++) { const z1 = BANK.floor - r * BANK.pitch, y = (r + 1) * BANK.h; b(0, BANK.x0, BANK.x1, r === BANK.rows - 1 ? BANK.z0 : z1 - BANK.pitch, z1, y); for (let c = 0; c < BANK.cols; c++) SEATS.push({ id: `r${r}c${c}`, f: 0, x: BANK.x0 + 0.38 + c * 0.55, z: z1 - 0.52, y: y + 0.44, yaw: 0, k: 'house', row: r, col: c }); } b(0, 7.72, 7.84, 10.9, 15.5, 2.4); b(0, 18.1, 18.2, 10.9, 14.6, 2.4); b(0, STAGE.x0 - 0.3, STAGE.x1 + 0.3, 21.95, 22.1, 4); for (const z of [16.5, 18.6, 20.7]) for (const x of [7.75, 18.15]) b(0, x - 0.14, x + 0.14, z - 0.5, z + 0.5, 3.9);
   // the cubby hall: a wall of cubbies, two benches

@@ -1,10 +1,10 @@
 # What the theatre school wants from the game
 
-Nothing outside this folder is edited here. Every change below was put into scratch copies of the page and of the books (main at 4699e85) by a script and tried there; what was tried is in the pull request. Until they are in, the game loads nothing of the school.
+Nothing outside this folder is edited here. Every change below was put into scratch copies of the page and of the books (main at 1b8627d, which has the clubs in it) by a script and tried there; what was tried is in the pull request. Until they are in, the game loads nothing of the school.
 
 **The two parts belong together.** With the page's lines alone the door says "Coming soon" for ever. With the books' lines alone the school could be bought and could never be entered.
 
-Each **Find** is in its file once (at 4699e85, before the clubs' and the cinema's own lines). Where those are in first, the few places all of us touch are said below.
+Each **Find** is in its file once (at 1b8627d: the clubs are in, the cinema is not). If another venue goes in first, the few places all of us touch are said below.
 
 ## 1. midtown.html
 
@@ -37,7 +37,7 @@ const SCHOOL = schoolAttach({ THREE, renderer, scene, camera, canvas, side: () =
 let schoolSfx = null;
 ```
 
-**3. The walk: solid things. In `builtHit`; put the call between `escHit(…)` and `WW.grid` (if the clubs or the cinema are in, beside theirs).** Find:
+**3. The walk: solid things. In `builtHit`; put the call between `escHit(…)` and `WW.grid` (beside the clubs').** Find:
 
 ```js
 escHit(ox, oy, oz, dx, dy, dz, far), 
@@ -112,17 +112,17 @@ put on the line before it:
 **9. Whose it is: asked whenever the books are looked at (once a second).** Find:
 
 ```js
-const monBalance = () => MON.L.balance(monNow(), MON.store.buys);
+const monBalance = () => { const o = MON.L.own && MON.L.own.clubs
 ```
 
 put in its place:
 
 ```js
 const schoolHis = () => { const o = MON.L.own && MON.L.own.school ? MON.L.own.school() : null, k = o ? o.from : ''; if (k !== MON.schoolK) { MON.schoolK = k; SCHOOL.setOwned(!!o, o ? o.from : null); } };      // (THE THEATRE SCHOOL: his from the day he buys it)
-const monBalance = () => { schoolHis(); return MON.L.balance(monNow(), MON.store.buys); };
+const monBalance = () => { schoolHis(); const o = MON.L.own && MON.L.own.clubs
 ```
 
-(If the clubs' lines are in, `monBalance` is already longer: keep it, put the `schoolHis` line before it, and add `schoolHis();` as the first thing inside its braces.)
+(The rest of that line stays as it is.)
 
 What it uses of the page: the street as built (its frame and the named fronts), `ESC.held` (the walk held while the fees screen is open or a sheet is read), `escCtx` (the page's sound), `placeCamera`. It adds no lamps to the scene. Only the Midtown side has it. If anything in it fails it stops itself with one console error and puts him back on the pavement.
 
@@ -133,13 +133,13 @@ What it uses of the page: the street as built (its frame and the named fronts), 
 Find:
 
 ```js
-own = makeOwn({ cat, street, venue: B && B[0], rates, io: o.io || browserIo });
+makeBooks(await get('../venues/clubs/data.json'))
 ```
 
 put in its place:
 
 ```js
-own = makeOwn({ cat, street, venue: B && B[0], rates, io: o.io || browserIo, school: (await take('../venues/school/money.js')).makeBooks(await get('../venues/school/data.json')) });
+makeBooks(await get('../venues/clubs/data.json')), school: (await take('../venues/school/money.js')).makeBooks(await get('../venues/school/data.json'))
 ```
 
 ### assets/money/own.js
@@ -147,13 +147,13 @@ own = makeOwn({ cat, street, venue: B && B[0], rates, io: o.io || browserIo, sch
 Find:
 
 ```js
-export function makeOwn({ cat, street = null, venue = null, io, rates }) {
+export function makeOwn({ cat, street = null, venue = null, io, rates, clubs = null }) {
 ```
 
 put in its place:
 
 ```js
-export function makeOwn({ cat, street = null, venue = null, io, rates, school = null }) {
+export function makeOwn({ cat, street = null, venue = null, io, rates, clubs = null, school = null }) {
 ```
 
 Find:
@@ -210,7 +210,7 @@ put in its place:
 "name": "The Quaverley School, a theatre school", "what": "Dance, singing and acting classes after school and at weekends, a showcase each term, on Broadway across from The Trapdoor. You set the fees and the classes. The space is rented", "price": 1200000, "week": 4800, "earns": "about $4,800 a week over a year: a term week makes $9,000 to $14,000, a shut week in the holidays costs $20,000", "state": "ready"
 ```
 
-If the clubs or the cinema are in first, `makeOwn`'s list and the call in `venue.js` are longer: add `school = null` and `school: …` at the end of each, and leave the rest.
+If the cinema or the rink goes in first, `makeOwn`'s list and the call in `venue.js` are longer: add `school = null` and `school: …` at the end of each, and leave the rest.
 
 A finished day never changes: a term can only be settled before it starts. Rent goes by the hour, open or shut; the rest of a day counts when its last class is over. **`week` for the Buy tab: $4,800.** `docs/money.md` wants a line pointing at `docs/venues-school.md`.
 
