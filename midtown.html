@@ -26091,6 +26091,7 @@ function undDayPose(dt = 0) {
   undDayDoors(dt); undGhostDay(d);
 }
 function undDayTick(dt) {
+  if (WW.still) return false;                                   // (a check has the stage: THE STAGE HELD STILL, in THE FIFTH SHOW)
   if (!VW_NATIVE) return false;
   if (!UDAY.built) { if (UDAY.data && RIG.parts && vwBack && vwCrew && undDoor) undDayBuild(); else return false;
     if (window.MIDTOWN && MIDTOWN.lx && !MIDTOWN.lx.dayWrapped) { const chk = MIDTOWN.lx.check; MIDTOWN.lx.check = (...args) => { for (const r of UDLX.touched) lxSet(r.unit, { level: 0 }, 0); UDLX.touched = new Set(); UDLX.key = ''; lxFlush(); return chk.apply(MIDTOWN.lx, args); }; MIDTOWN.lx.dayWrapped = true; }   // (the rig's own check finds the day's channel check's lamp up: it goes out first)
@@ -34872,6 +34873,7 @@ async function checkAll(opts = {}) {
       for (const j of Object.keys(o)) { let p; try { p = o[j]; } catch (e) { continue; } const n = `${k}.${j}`; if (p && typeof p === 'object' && !p.isObject3D && typeof p.check === 'function' && !have.has(n) && !list.some(c => c[0] === n)) list.push([n, 'both', MM => MM[k][j].check()]); } }
   }
   if (opts.only) list = list.filter(c => opts.only.includes(c[0]));
+  const release = side === 'vw' ? await wwHold() : null;
   for (const [name, belongs, fn] of list) {
     const t0 = performance.now();
     if (belongs !== 'both' && belongs !== side) {
@@ -34884,12 +34886,14 @@ async function checkAll(opts = {}) {
       continue;
     }
     const wwG = WW.grid; if (WW.on && !/^wrongWay/.test(name)) WW.grid = null;   // (the hall's own rows walk the hall, not round Wrong Way's wagons: those are the wrongWay rows' to check)
-    try { const r = await fn(M); [verdict, summary] = checkVerdict(r); if (r && r.notLoaded) verdict = 'not loaded on this side'; }
+    try { if (release) await release.quiet(); const held = WW.still; WW.still = false; let q; try { q = fn(M); } finally { WW.still = held; } const r = await q; [verdict, summary] = checkVerdict(r);   // (a check that steps the day itself, all in one go, has the day's clock while it does)
+      if (r && r.notLoaded) verdict = 'not loaded on this side'; }
     catch (e) { verdict = 'ERROR'; summary = String(e && e.message || e); } finally { if (wwG && WW.on) WW.grid = wwG; }
     if (WW.on && verdict === 'FAIL' && (/^(lx|vanWezel\.(scenery|day))$/.test(name) || (name === 'houses' && summary.split(/ · |\n/).filter(l => /^\s*FAIL/.test(l)).every(l => /Van Wezel|Understudy|Skip to box/.test(l))))) { verdict = 'Wrong Way is on the stage'; summary = 'The Understudy is struck for it: put it back to check it. ' + summary; }   // (THE FIFTH SHOW)
     if (name === 'lx' && SHW.on) summary = '(the show is on, paused: lx.check wants it stopped) ' + summary;
     rows.push({ check: name, result: verdict, ms: Math.round(performance.now() - t0), summary: summary.slice(0, opts.long ? 4000 : 240) });
   }
+  if (release) await release();
   const bad = rows.filter(r => r.result === 'FAIL' || r.result === 'ERROR');
   const out = { pass: !bad.length, side: side || 'none', production: PRODUCTION ? PRODUCTION.key : null, fails: bad.map(r => r.check), rows };
   try { console.table(rows.map(r => ({ check: r.check, result: r.result, ms: r.ms }))); } catch (e) { /* no table here */ }
@@ -44899,9 +44903,7 @@ function loManifest(force) {
     const o = looks[lk] = {};
     for (const [id, g] of pieces) { const bx = loBoxes(g); o[id] = { vis: g.visible && !bx.all.isEmpty(), M: g.matrixWorld.clone(), solid: bx.solid.clone(), local: loLocalBox(g), pos: g.position.clone(), quat: g.quaternion.clone(), scl: g.scale.clone() }; }
   }
-  // put it back (in a load-out the next frame poses it; otherwise as it was)
-  if (keepState === 'loadout') A.setLoadout(true, keepT); else { A.setState(keepState || 'preshow'); if (keepState === 'intermission') A.intermissionProgress = keepIp; }
-  USC.state = null; USC.ip = -1; USC.trim = null; USC.liKey = null;   // (the scenery's tick sets its state again from the clock)
+  A.setState('preshow');                                       // (the sections below are read off the set at rest, whatever it was doing: read in the interval, unmerged, they came out half as many again and had no room in the bays)
   const S = vwStore.api, items = [], byId = new Map(), deck = VWS.deck;
   const onLift = (b) => { const c = b.getCenter(LO_V); return c.x > 66.8 && c.x < 87.2 && c.z > -5.7 && c.z < -0.05 && b.min.y < deck - 0.25; };
   for (const [id, g, zone] of pieces) {
@@ -44936,6 +44938,9 @@ function loManifest(force) {
   const man = { items, byId, looks, ms: performance.now() - t0 };
   loClassify(man);
   loHomes(man);
+  // put it back (in a load-out the next frame poses it; otherwise as it was)
+  if (keepState === 'loadout') A.setLoadout(true, keepT); else { A.setState(keepState || 'preshow'); if (keepState === 'intermission') A.intermissionProgress = keepIp; }
+  USC.state = null; USC.ip = -1; USC.trim = null; USC.liKey = null;   // (the scenery's tick sets its state again from the clock)
   LO.man = man;
   return man;
 }
@@ -46406,7 +46411,7 @@ const wwReady = () => VW_NATIVE && loReady() && LX.ready && !!vwBack;
 function wwPut(now = WW.atOnce) {
   if (WW.on) return wwSay('Wrong Way is on the stage already');
   if (!wwReady()) return wwSay('not ready yet: the Van Wezel, its scenery or the store are still coming in');
-  if (SHW.on && SHW.playing) return wwSay('The Understudy is playing: stop it first');
+  if (undShowRunning()) return wwSay('The Understudy is playing: stop it first');   // (the interval too: its changeover is no moment to strike it)
   if (LO.mode === 'in') return wwSay('The Understudy is being loaded in: let it finish, or cancel it');
   if (SHW.on) showStop(false);
   if (SHW.el) SHW.el.hidden = true;
@@ -46705,11 +46710,34 @@ function wwBtnText() { const b = document.getElementById('sh-toggle'); if (!b) r
 function wwUI() { const U = WW.ui; if (!U) return; U.on.disabled = WW.on || WW.want === 'on'; U.off.disabled = !(WW.on || WW.want === 'on') || WW.phase === 'loading' || WW.want === 'off'; loUILine(); }
 // ---- THE CHECK. Not on: the show file, its recordings and cues; then (o.swap !== false) on at once and back at once, The Understudy's pieces where they
 // were. o.full: the picture sampled at twelve moments, the frame time from the stalls, every item's scene, the load-out's own check after.
-async function wwCheck(o = {}) {
+/* THE STAGE HELD STILL FOR A CHECK (2026-12-23: checkAll failed `wrongWay`, `lx`, `vanWezel`, `vanWezel.loadout` at some hours and passed at others).
+   The page lands its evening on the clock some seconds after it has loaded (urcTick, once the places are compiled; 30 s at the
+   latest), and from then the day goes on by itself: the preshow's light comes up at 35 minutes, the show starts, the interval's crew
+   turn the set over with the pit lift down. A check that borrows the stage either had that happen in the middle of it, or began in the
+   interval, which the "is it playing" tests did not count as the show. So: wait until the page has landed; put the day where nothing
+   is going on (the crew not called, the show off, Act One's set, the lift up); keep its clock from running; and afterwards land the
+   evening where the clock is now, as a page opened then would (a show he had paused, or was holding, where it was). → release() */
+async function wwHold() {
+  const frame = () => new Promise(r => requestAnimationFrame(r)), wait = async (fn, ms) => { const t = performance.now(); while (!fn() && performance.now() - t < ms) await frame(); return !!fn(); };
+  const none = Object.assign(async () => {}, { quiet: async () => {} }); if (!VW_NATIVE || WW.still) return none;
+  await wait(() => !BOOT.on && UDAY.built && (WCLK.ready || UDAY.mode === 'schedule') && loReady() && LX.ready, 90000);
+  if (WW.on || WW.want || LO.mode || LO.pend || !undDayShowLen()) return none;
+  const idle = () => !SHW.on && UDAY.phase !== 'after' && !USC.dirty && (UDAY.dark || UDAY.mb > 185), land = m => { URC.landing++; try { undDayJumpAt(urcMod(m)); } finally { URC.landing--; } };
+  const sched = UDAY.mode === 'schedule', g0 = urcGame(), held = undHolding(), paused = undShowRunning() && !SHW.playing && !undInInt(), was = idle(); let moved = false;
+  const quiet = async () => { if (WW.on || LO.mode) return; if (!idle()) { moved = true; land(undDayPerfs().list[0] - 330); USC.dirty = false; ACT.dirty = true; await wait(() => idle() && USC.state === 'preshow' && !USC.liftOwned, 15000); for (let i = 0; i < 20; i++) await frame(); } await wait(() => LX.work.dur === null || LX.work.dur === undefined, 8000); };
+  WW.still = true; await quiet();
+  return Object.assign(async () => {
+    WW.still = false; if (WW.on || (was && !moved)) return;
+    if (sched) { UDAY.mode = 'schedule'; UDAY.wasSched = false; UDAY.schedSync = null; undSchedFetch(true); return; }
+    const rm = urcMin(urcReal()), g = held ? Math.min(g0, undDayCurtainMin() - 0.02) : paused ? g0 : rm + WCLK.off; WCLK.last = urcReal(); WCLK.off = g - rm; urcLand(g, true); if (paused) showPause(true); await frame();
+  }, { quiet });
+}
+async function wwCheck(o = {}) { const release = await wwHold(); try { return await wwCheckHeld(o); } finally { await release(); } }
+async function wwCheckHeld(o = {}) {
   const out = [], fails = [], line = (ok, s) => { out.push(`${ok ? 'PASS' : 'FAIL'} ${s}`); if (!ok) fails.push(s); }, frame = () => new Promise(r => requestAnimationFrame(r)), wait = async (fn, n = 3600) => { for (let i = 0; i < n && !fn(); i++) await frame(); return !!fn(); };
   if (!VW_NATIVE) return { pass: true, notLoaded: true, summary: 'Wrong Way is the Van Wezel side\'s' };
   await wait(wwReady); if (!wwReady()) return { pass: false, summary: 'wrong way: the Van Wezel is not ready' };
-  if (SHW.on && SHW.playing) return { pass: true, summary: 'wrong way: not run, The Understudy is playing' };
+  if (undShowRunning()) return { pass: true, summary: 'wrong way: not run, The Understudy is playing' };
   const before = performance.getEntriesByType('resource').filter(e => /wrong-way/.test(e.name)).length, wasOn = WW.on, mats = () => { USC.api.group.updateMatrixWorld(true); return new Map(Object.entries(USC.api.pieces).map(([id, p]) => [id, [p.group.visible, ...p.group.matrixWorld.elements]])); };
   if (!wasOn && !WW.ever) line(before === 0, `nothing of it fetched before the button (${before} requests)`);
   const M = await import(new URL(PRODUCTIONS['wrong-way'].engine, location.href).href), D = M.compile(await (await fetch(PRODUCTIONS['wrong-way'].playlist)).json()), C = M.check(D);
