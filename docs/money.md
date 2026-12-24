@@ -196,13 +196,13 @@ A blockbuster: tickets, less 10 % for taxes and fees; he keeps 80 % and the loca
 
 | | A filming | In the cinemas, all takings | What he keeps in its first year |
 |---|---|---|---|
-| Hamilton | $3,500,000 | about $16 million | about $4.7 million |
-| Beetlejuice | $2,000,000 | about $8 million | about $2.3 million |
-| The Understudy | $300,000 | about $520,000, up to 60 % more after a year at home | about $260,000, then $460,000 |
-| The Heist at Pemberton's | $300,000 | about $340,000, the same | about $180,000, then $310,000 |
+| Hamilton | $3,500,000 | about $16 million | about $5.1 million |
+| Beetlejuice | $2,000,000 | about $8 million | about $2.5 million |
+| The Understudy | $300,000 | about $520,000, up to 60 % more after a year at home | about $290,000, then $420,000 |
+| The Heist at Pemberton's | $300,000 | about $340,000, the same | about $180,000, then $280,000 |
 | Wrong Way (once it has opened) | $300,000 | about $460,000, the same | |
 
-Two tiers: the two famous titles cost and earn like the real cinema releases of Broadway shows; his own cost what he was quoted and earn little until they are known, so **a film of a new show can lose money**, and the tab says so. The film is made on the first Tuesday, Wednesday or Thursday evening it plays from three weeks after he buys it, comes out on the first Friday of a month at least 12 weeks later, is in cinemas for two months (82 % of the money in the first), then sells for ten years to watch at home, a little less every month. Each month is paid on the 1st of the next. The cinemas keep 50 %, the distributor 25 % of the rest; then 35 % goes to the owners, writers and cast of somebody else's show, or 12 % to his own director and company. A second film of the same show earns 55 % of the first.
+Two tiers: the two famous titles cost and earn like the real cinema releases of Broadway shows; his own cost what he was quoted and earn little until they are known, so **a film of a new show can lose money**, and the tab says so. The film is made on the first Tuesday, Wednesday or Thursday evening it plays from three weeks after he buys it, comes out on the first Friday of a month at least 12 weeks later, is in cinemas for two months (82 % of the money in the first), then sells for ten years to watch at home, a little less every month. Each film does up to 12 % better or worse than the figures here. Each month is paid on the 1st of the next. The cinemas keep 50 %, the distributor 25 % of the rest; then 35 % goes to the owners, writers and cast of somebody else's show, or 12 % to his own director and company. A second film of the same show earns 55 % of the first.
 
 ### Where these figures come from
 
