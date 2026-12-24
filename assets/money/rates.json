@@ -188,12 +188,16 @@
   "building": {
    "floorSqFt": 17500, "floorSqFtNote": "measured from the building's own plan (1,630 square metres a floor)",
    "rentSqFtYear": 38, "rentNote": "rent for each floor in use. Shops at street level on Times Square ask $960 and up, but four of these five floors are up or down stairs; $38 keeps rent near a fifth of the takings",
-   "powerSqFtYear": 6, "powerNote": "electricity at 28 cents a unit for a busy building (about 16 units a square foot a year), and gas and water",
+   "powerSqFtYear": 6, "shutPowerPct": 25, "shutPowerNote": "before the opening: heating low, a few lights", "powerNote": "electricity at 28 cents a unit for a busy building (about 16 units a square foot a year), and gas and water",
    "insuranceDay": 700, "insuranceNote": "public liability for a place where people run about in the dark: about 2 % of the takings",
    "cardPct": 3, "cardNote": "card fees",
    "advertisingPct": 3, "advertisingNote": ""
   }
  },
+ "chargedNote": "things he paid for by telling the builder to take the money: no receipt. Each comes off the balance from its date and is listed under Bought",
+ "charged": [
+  { "item": "A new attraction: the go-kart track", "price": 2000000, "date": "2026-12-23", "note": "charged at his word, no receipt" }
+ ],
  "projects": [
   { "n": 1, "id": "show-small", "group": "Shows", "name": "A new small show", "what": "One act, about five actors, in Theatre 2's size of house", "price": 900000, "note": "off-Broadway shows of that size were made for $500,000 and $1 million" },
   { "n": 2, "id": "show-full", "group": "Shows", "name": "A new full musical", "what": "Two acts, a company of twenty or so, a full set and lights", "price": 7500000, "note": "smaller musicals and revivals come in under $10 million" },

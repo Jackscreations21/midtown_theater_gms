@@ -86,3 +86,8 @@ estimate, kept in proportion to these.
 | The loan | SBA 7(a): up to $5 million, ten years, prime plus 3 %; prime 7.25 % (December 2026; other pages say 6.75 to 7 %) | [SBA](https://www.sba.gov/funding-programs/loans/7a-loans), [NerdWallet](https://www.nerdwallet.com/blog/small-business/sba-loan-rates/) (search) | as it stands |
 
 **Kinder than life:** most real musicals lose money, and these play nine shows a week nearly full because the game fills their seats. The costs are real-sized; the full houses are why there is a profit.
+
+## Not open yet, and what was charged
+
+- **The Trapdoor before its opening** (`opens` in `assets/trapdoor/venue.json`; `null` is no date yet): it sells nothing and pays no wages. It costs the rent of its five floors, the insurance, and `shutPowerPct` (25%) of an open day's power: about $10,170 a day.
+- **Charged at his word:** `charged` in `rates.json` lists what he told the builder to take the money for, `{ item, price, date, note }`. Each comes off the balance from its date and is listed under Bought as charged by the builder. The first is the go-kart track, $2,000,000.

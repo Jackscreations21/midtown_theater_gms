@@ -64,6 +64,8 @@ outline, all doors named in `venue.json`. **What you build:** everything else in
 | `unhold(unit)` | he has finished |
 | `booking(unit, before)` | his own booking from the website that is on now or starts within `before` minutes (15), on that unit when one is given: `{ unit, start, end, players, team }` (seconds), or `null`. No visitor is ever sent on it: start his game on it, with `players - 1` friends |
 | `bookings()` | all of his here today |
+
+Before the building's opening date (`venue.json`, `opens`) `ctx.clock` says open all day and no visits come: he is trying the place, alone or with whoever your module brings him. Your `setOpen(true)` comes when he walks in and `setOpen(false)` when he leaves.
 | `visits()` | the visits in your zone now (section 4) |
 | `people.near(visit, i)` | → `true` when that visitor is drawn at full detail (for props in the hand) |
 | `people.light(up, down, key)`, `people.light(null)` | the light on everybody's body while he is in your zone, `[r, g, b]` each, for a dark room; `people.base` → the three as the building has them (`null` before the people are in). Yours is used only while he stands in your zone |

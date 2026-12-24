@@ -18,11 +18,14 @@ export function makeVenueDays({ R, X, S, makePlan, makeTimetable, makeVisits, V 
   function teams(key) { const q = hours(key), we = q.type === 'weekend', out = [], his = mine(); for (const r of X.rooms) { const n = r.number; for (let k = 0; k < TT.slots(n, key); k++) { const G = vis.game(key, n, k, we); if (!G.taken || his[`${key}|${n}|${k}`]) continue; let t0 = 1e9, t1 = 0; for (let i = 0; i < G.size; i++) { const P = vis.person(G, i); t0 = Math.min(t0, P[0].a); t1 = Math.max(t1, P[P.length - 1].b); } out.push({ id: 'esc|' + G.key, size: G.size, arrive: Math.max(q.open * 60 - GRACE, t0 - 330), leave: t1 + 150 }); } } return out; }
   const openOn = key => ['escape', 'arcade', 'bowling', 'lasertag', 'minigolf'].filter(k => { if (k !== 'escape' && !(V && V.attractions[k] && V.attractions[k].ready)) return false; const d = opened(k); return !!d && d <= key; });
   const onHis = (key, q) => BK && V ? BK.bookedOn(booked(), key, q, V).ok : [];      // (his own lanes, matches and rooms on The Trapdoor's floors, booked on the website)
-  const stamp = key => { const his = Object.keys(mine()).filter(k => k.startsWith(key)).join(); return `|${openOn(key).join('+')}|${H ? hours(key).type : ''}|${his}|${BK && V ? BK.stampOf(onHis(key, hours(key))) : ''}`; }, last = { k: null, D: null };
+  const stamp = key => { if (V && V.opens !== undefined && !(typeof V.opens === 'string' && key >= V.opens)) return '|shut'; const his = Object.keys(mine()).filter(k => k.startsWith(key)).join(); return `|${openOn(key).join('+')}|${H ? hours(key).type : ''}|${his}|${BK && V ? BK.stampOf(onHis(key, hours(key))) : ''}`; }, last = { k: null, D: null };
+  // (before the building's opening date, venue.json's `opens`: nobody, nothing sold)
+  const shutOn = key => V && V.opens !== undefined && !(typeof V.opens === 'string' && key >= V.opens) ? V.opens || 'tba' : null;
   function day(key) {
+    { const s = shutOn(key); if (s) return { hours: hours(key), open: [], building: !!V, visits: {}, shut: s, floors: V.floors.length }; }
     const ck = key + stamp(key); if (last.k === ck) return last.D; const open = openOn(key), T = teams(key), visits = { escape: T.map(p => ({ at: p.arrive, size: p.size })) };
     if (V) { const D = makeCrowd(V, H, { open, extra: () => T, booked: onHis }).day(key, extended()); for (const k of open) if (k !== 'escape') visits[k] = (D.visits[k] || []).filter(v => !v.his).map(v => ({ at: v.from, size: v.size })); for (const k of ['cafe', 'party', 'shop']) visits[k] = D.parties.filter(p => !p.his).flatMap(p => p.plan.filter(s => s.do === k).map(s => ({ at: s.from, size: p.size }))); }
     if (!open.includes('escape')) visits.escape = []; last.k = ck; return last.D = { hours: hours(key), open, building: !!V, visits };
   }
-  return { day, stamp, hours, building: !!V, openOn, print: JSON.stringify([V && V.attractions, H && H.crowd, S]), ready: () => V ? Object.keys(V.attractions).filter(k => V.attractions[k].ready && !V.attractions[k].own) : ['escape'] };
+  return { day, stamp, hours, building: !!V, openOn, print: JSON.stringify([V && V.opens, V && V.attractions, H && H.crowd, S]), ready: () => V ? Object.keys(V.attractions).filter(k => V.attractions[k].ready && !V.attractions[k].own) : ['escape'] };
 }

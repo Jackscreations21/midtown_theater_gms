@@ -4,6 +4,10 @@ The red brick building beside the Midtown on Broadway: five levels of things to 
 
 ## In plain English
 
+**It is not open yet.** Until a date is set, no visitors come and nobody works the floors; the street doors, the canopy and the lobby board say "Opening soon", and the lights are low. You can walk in at any hour and play everything to try it. By day two people are fitting out the lobby (Monday to Saturday, 8:00 am to 5:00 pm). "Preview an open day" in the Skip to box fills it with visitors and staff until you close the tab or press "Back to the closed building". To open it for good, put the date in `opens` in `assets/trapdoor/venue.json` ("2027-02-06"). Until then the books pay its rent, insurance and a little power, and nothing else.
+
+When it is open:
+
 | Level | What is there |
 |---|---|
 | **4th** | Bowling: twelve lanes (THE LONG LANES) |
@@ -31,6 +35,8 @@ The red brick building beside the Midtown on Broadway: five levels of things to 
 | `plan.js` | walls, what a walker meets, where a point is, the ways on every level. No three.js |
 | `shell.js` | what is seen of the building, a part at a time |
 | `lifts.js` | the three lifts |
+| `schedule.js` | the whole day written out in time order, for the website ([`day-schedule.md`](day-schedule.md)). No three.js |
+| `staff/` | everybody who works here ([`staff.md`](staff.md)) |
 | `bookings.js` | his bookings from the website (`midtown.trapdoor.bookings`), read with care, and every start a lane or room has. No three.js |
 | `crowd.js` | who comes on a day, and what they do and when. No three.js |
 | `ways.js` | where each of them is at any second, and lift B's round. No three.js |

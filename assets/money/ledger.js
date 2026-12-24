@@ -51,7 +51,9 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     return group(h, `${Q.name} · ${houses[h].show}`, note, lines);
   }
   function trapdoor(key, t) {
-    if (!venue) return []; const V = venue.day(key), T = rates.trapdoor, D = V.hours, we = D.type === 'weekend', A = new Set(V.open), f = Math.min(1, t / 86400), G = {}, add = (k, l) => { if (l.parts.length) (G[k] ??= []).push(l); };
+    if (!venue) return []; const V = venue.day(key), T = rates.trapdoor, D = V.hours; if (V.shut) {      // not open yet: the rent, the insurance and a little power, nobody's wages
+      const B = T.building, f = Math.min(1, t / 86400), n = V.floors, yr = B.floorSqFt * n / 365, N = x => x.toLocaleString('en-US'); return [group('td-all', 'The Trapdoor', `Not open yet: ${V.shut === 'tba' ? 'opening to be announced' : 'opens ' + longDate(V.shut)}`, [line('Rent', `${N(B.floorSqFt * n)} square feet on ${n} floors at ${money(B.rentSqFtYear)} a square foot a year`, [[`${n} floors for the day`, -R(yr * B.rentSqFtYear * f)]]), line('Power and insurance', 'A closed building: the heating low, a few lights', [[`Electricity, gas and water, at ${B.shutPowerPct}% of an open day`, -R(yr * B.powerSqFtYear * B.shutPowerPct / 100 * f)], ['Insurance', -R(B.insuranceDay * f)]])])]; }
+    const we = D.type === 'weekend', A = new Set(V.open), f = Math.min(1, t / 86400), G = {}, add = (k, l) => { if (l.parts.length) (G[k] ??= []).push(l); };
     const L = k => (V.visits[k] || []).filter(v => v.at <= t), heads = l => sum(l, v => v.size), N = n => n.toLocaleString('en-US'); let takes = 0;
     const sale = (k, floor, name, why, parts) => { const l = line(name, why, parts); takes += l.amount; add(floor, l); const s = T.stock[k]; if (s && l.amount) add(floor, line(s.name, `${s.pct}% of what it takes`, [[s.name, -R(l.amount * s.pct / 100)]])); };
     const each = (k, floor, name, what) => { const l = L(k), n = heads(l); sale(k, floor, name, `${N(n)} people in ${N(l.length)} groups${t < 86400 ? ' so far' : ''}`, [[`${N(n)} × ${what} at ${money(T.sales[k].each)}`, n * T.sales[k].each]]); };
@@ -90,7 +92,9 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     // the finished days before `before`, for the page to put away, and back in (only whole numbers under the same marks count)
     keep: before => Object.fromEntries([...totals].filter(([k]) => k.slice(0, 10) < before)), restore: o => { let n = 0; for (const k in o) { const v = o[k]; if (dateOf(k.slice(0, 10)) && Array.isArray(v) && v.length === 2 && v.every(Number.isSafeInteger) && !totals.has(k)) { totals.set(k, [v[0], v[1]]); n++; } } return n; },
     print: seedOf(JSON.stringify([rates, start, Object.entries(houses).map(([h, H]) => [h, H.curtain, H.matinee, H.matineeDays, H.opens, H.dark]), venue && venue.print])).toString(36),
-    balance: (now, buys = []) => seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) };
+    // what the builder took at his word (rates.json's `charged`), from its date on
+    charged: now => (Array.isArray(rates.charged) ? rates.charged : []).filter(c => c && Number.isSafeInteger(c.price) && c.price > 0 && dateOf(c.date) && (!now || c.date <= now.key)),
+    balance(now, buys = []) { return seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) - sum(this.charged(now), c => c.price); } };
 }
 export function longDate(k) { const d = dateOf(k); return `${'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')[d.getDay()]} ${d.getDate()} ${'January February March April May June July August September October November December'.split(' ')[d.getMonth()]}`; }
 // days → weeks (Monday to Sunday): [{ key: the Monday, to, income, cost, net, n }]
