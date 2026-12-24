@@ -1,0 +1,63 @@
+{
+ "version": 1,
+ "note": "THE COLD SHOULDER: every number and name. Times are 24-hour here only; what is shown is 12-hour. Sources: docs/venues-rink.md. (e) after a note: the assistant's own estimate.",
+ "name": "The Cold Shoulder", "short": "Ice rink", "sign": "THE COLD SHOULDER", "address": "Westgate One, 2 Broadway", "tower": "w1", "front": "the west end", "side": "midtown", "price": 3500000,
+ "sheet": { "length": 44, "width": 20, "note": "metres. A full NHL sheet is 61 by 26; the block at the street's end is 30 deep, so this is 55 % of one: a real size for a small city rink. League hockey here is four a side" },
+ "holidayWeeks": [
+  { "name": "Christmas and New Year", "from": { "weekOf": "12-25" }, "to": "01-01" }, { "name": "Presidents' Day week", "from": { "weekOfNth": { "n": 3, "weekday": 1, "month": 2 } } }, { "name": "Spring break week", "from": { "weekOfNth": { "n": 3, "weekday": 1, "month": 3 } } },
+  { "name": "Memorial Day week", "from": { "weekOfNth": { "n": -1, "weekday": 1, "month": 5 } } }, { "name": "Week of July 4", "from": { "weekOf": "07-04" } }, { "name": "Labor Day week", "from": { "weekOfNth": { "n": 1, "weekday": 1, "month": 9 } } }, { "name": "Thanksgiving week", "from": { "weekOfNth": { "n": 4, "weekday": 4, "month": 11 } } } ],
+ "pull": [1.1, 1.04, 0.86, 0.66, 0.56, 0.52, 0.56, 0.54, 0.56, 0.74, 0.96, 1.18],
+ "pullNote": "January to December: how the month draws the public (e)",
+ "capacity": { "ice": 80, "session": 100, "building": 190, "note": "ice: skaters at once (11 square metres each); session: tickets sold for one" },
+ "kinds": {
+  "public": { "name": "Public skating", "board": "PUBLIC SKATING", "c": "#7fd0ff" }, "disco": { "name": "Friday lights skate", "board": "SKATE WITH THE LIGHTS DOWN", "c": "#ff8ad0" },
+  "learn": { "name": "Learn to skate", "board": "LEARN TO SKATE", "c": "#ffd166" }, "figure": { "name": "Figure skating practice", "board": "FIGURE SKATING PRACTICE", "c": "#c9b6ff" }, "stick": { "name": "Stick and puck", "board": "STICK AND PUCK", "c": "#ffb27a" },
+  "practice": { "name": "Youth hockey practice", "board": "YOUTH HOCKEY PRACTICE", "c": "#9ae6b4" }, "league": { "name": "Hockey league", "board": "HOCKEY LEAGUE", "c": "#ff7a6b" }, "youth": { "name": "Youth league", "board": "YOUTH LEAGUE", "c": "#ffa69e" }, "rental": { "name": "Private hire", "board": "PRIVATE HIRE", "c": "#b8c4cf" }, "camp": { "name": "Skating camp", "board": "SKATING CAMP", "c": "#ffd166" } },
+ "timetable": {
+  "note": "[kind, from, to, how full of its usual crowd]. At least 15 minutes between: the ice is resurfaced in every gap",
+  "monday": [["figure", "06:00", "07:30"], ["learn", "09:30", "10:30", 0.6], ["stick", "11:30", "12:45"], ["public", "13:00", "14:30", 0.24], ["learn", "15:45", "16:45"], ["practice", "17:00", "18:00"], ["practice", "18:15", "19:15"], ["league", "19:30", "20:35"], ["league", "20:50", "21:55"], ["rental", "22:10", "23:10", 0.6]],
+  "tuesday": [["figure", "06:00", "07:30"], ["public", "12:00", "13:30", 0.24], ["learn", "15:45", "16:45"], ["practice", "17:00", "18:00"], ["public", "18:30", "20:00", 0.42], ["rental", "20:15", "21:15"], ["rental", "21:30", "22:30"]],
+  "wednesday": [["figure", "06:00", "07:30"], ["learn", "09:30", "10:30", 0.6], ["stick", "11:30", "12:45"], ["public", "13:00", "14:30", 0.24], ["learn", "15:45", "16:45"], ["practice", "17:00", "18:00"], ["practice", "18:15", "19:15"], ["league", "19:30", "20:35"], ["league", "20:50", "21:55"], ["rental", "22:10", "23:10", 0.6]],
+  "thursday": [["figure", "06:00", "07:30"], ["stick", "11:30", "12:45"], ["public", "13:00", "14:30", 0.26], ["learn", "15:45", "16:45"], ["practice", "17:00", "18:00"], ["public", "18:30", "20:00", 0.46], ["rental", "20:15", "21:15"], ["rental", "21:30", "22:30"]],
+  "friday": [["figure", "06:00", "07:30"], ["stick", "11:30", "12:45"], ["public", "13:00", "14:30", 0.32], ["practice", "16:00", "17:00"], ["practice", "17:15", "18:15"], ["public", "18:30", "20:00", 0.72], ["disco", "20:30", "22:00", 0.8], ["rental", "22:15", "23:15"]],
+  "saturday": [["figure", "06:30", "08:00"], ["learn", "08:15", "09:15", 1.2], ["youth", "09:30", "10:35"], ["youth", "10:50", "11:55"], ["public", "12:15", "13:45", 0.82], ["public", "14:15", "15:45", 0.98], ["public", "16:15", "17:45", 0.92], ["public", "18:30", "20:00", 0.78], ["disco", "20:30", "22:00", 0.84], ["rental", "22:15", "23:15"]],
+  "sunday": [["figure", "06:45", "08:00"], ["learn", "08:15", "09:15"], ["youth", "09:30", "10:35"], ["practice", "10:50", "11:50"], ["public", "12:15", "13:45", 0.82], ["public", "14:15", "15:45", 0.94], ["public", "16:15", "17:45", 0.76], ["stick", "18:15", "19:15"], ["rental", "19:30", "20:30"], ["rental", "20:45", "21:45"]],
+  "holiday": [["figure", "07:00", "08:30"], ["practice", "08:45", "09:45"], ["public", "10:15", "11:45", 0.66], ["public", "12:15", "13:45", 0.82], ["public", "14:15", "15:45", 0.9], ["public", "16:15", "17:45", 0.8], ["public", "18:30", "20:00", 0.7], ["disco", "20:30", "22:00", 0.6]],
+  "summer monday": [["figure", "07:00", "08:30"], ["camp", "09:00", "11:30"], ["public", "13:00", "14:30", 0.4], ["practice", "17:00", "18:00"], ["league", "19:30", "20:35"], ["league", "20:50", "21:55"]],
+  "summer tuesday": [["figure", "07:00", "08:30"], ["camp", "09:00", "11:30"], ["public", "13:00", "14:30", 0.4], ["learn", "16:00", "17:00", 0.8], ["public", "18:30", "20:00", 0.5], ["rental", "20:15", "21:15"]],
+  "summer wednesday": [["figure", "07:00", "08:30"], ["camp", "09:00", "11:30"], ["public", "13:00", "14:30", 0.4], ["practice", "17:00", "18:00"], ["league", "19:30", "20:35"], ["league", "20:50", "21:55"]],
+  "summer thursday": [["figure", "07:00", "08:30"], ["camp", "09:00", "11:30"], ["public", "13:00", "14:30", 0.4], ["learn", "16:00", "17:00", 0.8], ["public", "18:30", "20:00", 0.5], ["rental", "20:15", "21:15"]],
+  "summer friday": [["figure", "07:00", "08:30"], ["camp", "09:00", "11:30"], ["public", "13:00", "14:30", 0.45], ["public", "18:30", "20:00", 0.7], ["disco", "20:30", "22:00", 0.8]],
+  "summer saturday": [["figure", "07:00", "08:30"], ["learn", "08:45", "09:45"], ["practice", "10:00", "11:00"], ["public", "12:15", "13:45", 0.75], ["public", "14:15", "15:45", 0.95], ["public", "16:15", "17:45", 0.8], ["disco", "19:30", "21:00", 0.8]],
+  "summer sunday": [["figure", "07:00", "08:30"], ["learn", "08:45", "09:45"], ["public", "12:15", "13:45", 0.75], ["public", "14:15", "15:45", 0.9], ["stick", "16:15", "17:15"], ["rental", "17:30", "18:30"], ["rental", "18:45", "19:45"]]
+ },
+ "heads": { "figure": [9, 15], "learn": [20, 30], "camp": [22, 28], "stick": [7, 12], "practice": [18, 18], "league": [18, 18], "youth": [18, 18], "rental": [18, 18] },
+ "prices": {
+  "admission": { "weekday": { "adult": 16, "child": 12 }, "weekend": { "adult": 20, "child": 15 }, "note": "lower Manhattan from $16, hire $12; Brooklyn $15 and $10; the famous ones from $22 to over $47" },
+  "hire": 10, "aid": 8, "locker": 3, "hireShare": 0.84,
+  "class": 34, "classNote": "a head a class: $418 to $770 a term at the city's best known rink, $175 for five weeks in Brooklyn; a term here is ten classes for $340",
+  "figure": 24, "stick": 24, "camp": 78, "campNote": "a child a morning (e)",
+  "ice": { "prime": 460, "day": 290, "note": "an hour. $240 upstate, about $270 (367 Canadian) in Winnipeg; doubled for Manhattan, then a little less for a smaller sheet (e). Prime: weekdays from 4:00 pm, weekends" },
+  "party": { "price": 640, "guests": 14, "note": "two hours in the party room, skating, hire, pizza and a host for up to 14 (e; Queens asked $23 to $28 a child some years ago)" },
+  "watcher": 5, "watcherNote": "nobody pays to watch; this is what somebody watching spends at the snack bar",
+  "snack": 5.6, "snackNote": "a head over everybody on the ice (e)", "shop": 1.9, "shopNote": "a head: laces, gloves, tape; sharpening $12 is in it (e)", "jerseys": 640, "jerseysNote": "entering a team of his own: the fee would only go from one of his pockets to another, so he pays for twelve jerseys (e)" },
+ "costs": {
+  "sqft": 26200, "rentYear": 29, "rentNote": "a square foot a year: the $3,500,000 buys the business, the ice plant, the boards, the machine and the fitting out, not the space. A deep hall behind a small front at the street's dead end, so far under a shop's rent (e)",
+  "power": { "unit": 0.24, "base": 2350, "summer": 1.32, "perHead": 0.35, "note": "kilowatt-hours a day: community rinks use 600,000 to 2,000,000 a year (search); this sheet is 55 % of theirs, so about 950,000. Dollars a unit: the city's large users (e). summer: the plant works harder" },
+  "water": 85, "insurance": 390, "refrigerant": 120, "machine": 95, "repairs": 260, "advertising": 190, "office": 170, "music": 18,
+  "machineNote": "blades, batteries and putting by for the next one: an electric resurfacer is $170,000 to $200,000 and lasts about twelve years", "stockPct": 31, "shopStockPct": 52, "partyPct": 28, "cardPct": 2.9, "refsGame": 130, "coach": 46, "coachNote": "an hour; a class group of six has one", "payrollPct": 11 },
+ "staff": [
+  { "id": "manager", "name": "Manager", "rate": 34, "per": "day", "n": 1, "hours": 9 }, { "id": "driver", "name": "Ice crew (drives the resurfacer)", "rate": 27, "per": "open", "n": 1 }, { "id": "desk", "name": "Tickets and skate hire", "rate": 19.5, "per": "public", "n": 2, "big": 4 },
+  { "id": "guard", "name": "Rink guards on the ice", "rate": 19, "per": "public", "n": 2, "big": 3 }, { "id": "snack", "name": "Snack bar", "rate": 18.5, "per": "open", "n": 1, "big": 1, "share": 0.72 }, { "id": "cleaner", "name": "Cleaner", "rate": 20.5, "per": "day", "n": 1, "hours": 7 }, { "id": "host", "name": "Party host", "rate": 18.5, "per": "party", "n": 1 } ],
+ "league": {
+  "name": "The Late Ice League", "youthName": "The Saturday Sixes", "winter": { "from": "10-01", "weeks": 24 }, "summer": { "from": "04-15", "weeks": 18 },
+  "teams": [
+   { "id": "owls", "name": "Night Owls", "short": "OWLS", "c": "#2f3f8f", "c2": "#f2c14e", "k": 1.12 }, { "id": "kettles", "name": "Kettle Street Kettles", "short": "KETTLES", "c": "#b3262e", "c2": "#f4f0e6", "k": 1.04 }, { "id": "ferrymen", "name": "The Ferrymen", "short": "FERRY", "c": "#0f6e6a", "c2": "#e8efe9", "k": 1.0 }, { "id": "stagehands", "name": "Local Stagehands", "short": "STAGE", "c": "#1c1d20", "c2": "#ff8a1f", "k": 0.98 },
+   { "id": "bakers", "name": "Early Bakers", "short": "BAKERS", "c": "#e8e2d2", "c2": "#8a4a24", "k": 0.92 }, { "id": "pigeons", "name": "Rooftop Pigeons", "short": "PIGEONS", "c": "#6b7280", "c2": "#9be7c4", "k": 0.9 }, { "id": "locksmiths", "name": "The Locksmiths", "short": "LOCKS", "c": "#6d3fa0", "c2": "#e9ddff", "k": 1.06 }, { "id": "understudies", "name": "The Understudies", "short": "UNDERS", "c": "#d9772b", "c2": "#20242c", "k": 0.86 } ],
+  "youth": [
+   { "id": "comets", "name": "Westgate Comets", "short": "COMETS", "c": "#1f6fd0", "c2": "#ffe066", "k": 1.08 }, { "id": "otters", "name": "Harbor Otters", "short": "OTTERS", "c": "#1f8f5a", "c2": "#f1f5ee", "k": 1.0 }, { "id": "sparrows", "name": "Sparrows", "short": "SPARROW", "c": "#a8562c", "c2": "#f7e7cf", "k": 0.94 }, { "id": "icicles", "name": "The Icicles", "short": "ICICLES", "c": "#dfeefa", "c2": "#2b6cb0", "k": 1.0 }, { "id": "foxes", "name": "Uptown Foxes", "short": "FOXES", "c": "#e2562c", "c2": "#1d1d1f", "k": 1.05 }, { "id": "turnstiles", "name": "Turnstiles", "short": "TURNS", "c": "#f2b705", "c2": "#1d2a44", "k": 0.92 } ],
+  "his": { "id": "his", "name": "Jack's Team", "short": "JACK'S", "c": "#0b1f3a", "c2": "#7fe0ff", "k": 0.96, "instead": "understudies" }
+ },
+ "surnames": ["Abbott", "Barlow", "Castellan", "Dorsey", "Ellery", "Fenn", "Garrity", "Holloway", "Ingram", "Jessup", "Kowal", "Lindqvist", "Marsh", "Novak", "Okafor", "Pell", "Quill", "Rosario", "Sato", "Tamsin", "Underhill", "Vega", "Whitlock", "Yarrow", "Zeller", "Amari", "Boone", "Cruz", "Delacroix", "Eng", "Farrow", "Grady", "Haddad", "Iverson", "Jain", "Keane", "Lund", "Moretti", "Nash", "Osei", "Park", "Reyes", "Stroud", "Tran", "Voss", "Wren"],
+ "machine": { "name": "GLACIER BOY", "maker": "Pellworth", "speed": 1.75, "note": "an invented make: an electric ice resurfacer" }
+}

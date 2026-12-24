@@ -1,6 +1,6 @@
 # What The Persimmon needs from other files
 
-Nothing here is made in this folder. All of it was tried as written in scratch copies of `midtown.html`, `own.js`, `venue.js` and `catalogue.json` (main at af1250b): bought through the books' own `buy`, it opened by itself. Each **Find** is in the page once.
+**All of it is in the game since 24 December 2026** (branch `venue-cinema-wiring`); this is the record, and how to put it back. All of it was tried as written in scratch copies of `midtown.html`, `own.js`, `venue.js` and `catalogue.json` (main at af1250b): bought through the books' own `buy`, it opened by itself. Each **Find** is in the page once.
 
 ## 1. midtown.html: 10 small changes
 
@@ -26,7 +26,7 @@ put before it:
 
 ```js
 // THE PERSIMMON (docs/venues-cinema.md; assets/venues/cinema/): a cinema of six screens under Harbinger Square. Shut and "Coming soon" until he buys it
-const CINE = cinemaAttach({ THREE, renderer, scene, camera, now: () => hsNowMs(), street: () => stBuilt, quality: () => PERF.lite >= 1 ? 'low' : 'high', audio: () => escCtx(), requestRender: () => requestRender(), solidChanged: () => { col.stale = true; },
+const CINE = cinemaAttach({ THREE, renderer, scene, camera, now: () => hsNowMs(), street: () => stBuilt, quality: () => PERF.lite >= 1 ? 'low' : 'high', wait: () => BOOT.on, audio: () => escCtx(), requestRender: () => requestRender(), solidChanged: () => { col.stale = true; },
   owner: () => MON.L && MON.L.own ? (MON.L.own.cinema ? MON.L.own.cinema() : null) : undefined, chosen: () => { if (MON.L) { MON.L.forget(); MON_LIVE.all = false; } },
   walk: { active: () => walking, hold: v => { ESC.held = v; keys.clear(); }, sit: (at, to) => { if (walking) setMode(false); tween = { t: 0, start: performance.now(), p0: camera.position.clone(), t0: orbit.target.clone(), p1: new THREE.Vector3(...at), t1: new THREE.Vector3(...to) }; },
     stand: p => CINE_TO(p), move: p => CINE_TO(p) } });

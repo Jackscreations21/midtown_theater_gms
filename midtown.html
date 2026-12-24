@@ -883,6 +883,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { attach as fohSalesAttach } from './assets/foh/sales/page.js';   // THE BARS AND THE STANDS (docs/foh-sales.md)
 import { attach as clubsAttach } from './assets/venues/clubs/page.js';   // THE TWO CLUBS (docs/venues-clubs.md)
+import { attach as cinemaAttach } from './assets/venues/cinema/page.js';   // THE PERSIMMON, the cinema (docs/venues-cinema.md)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // the rigging structures merge into one mesh each
 
 /* ---------------------------------------------------------------- THE PRODUCTION SWITCH
@@ -1351,7 +1352,7 @@ function hitTri(t, ox, oy, oz, dx, dy, dz, far) {
 const builtRay = new THREE.Raycaster(), builtO = new THREE.Vector3(), builtD = new THREE.Vector3();
 function builtHit(ox, oy, oz, dx, dy, dz, far) {
   if (!(far > 0)) return Infinity;
-  const door = Math.min(doorsHit(ox, oy, oz, dx, dy, dz, far), underHit(ox, oy, oz, dx, dy, dz, far), vwLiftHit(ox, oy, oz, dx, dy, dz, far), escHit(ox, oy, oz, dx, dy, dz, far), CLUBS.hit(ox, oy, oz, dx, dy, dz, far), WW.grid ? WW.grid.hit(ox, oy, oz, dx, dy, dz, far) : Infinity);   // and THE FIFTH SHOW's sets, THE ESCAPE ROOMS' doors, and Theatre 2's lifts, gates and rails (THE UNDERGROUND)
+  const door = Math.min(doorsHit(ox, oy, oz, dx, dy, dz, far), underHit(ox, oy, oz, dx, dy, dz, far), vwLiftHit(ox, oy, oz, dx, dy, dz, far), escHit(ox, oy, oz, dx, dy, dz, far), CLUBS.hit(ox, oy, oz, dx, dy, dz, far), CINE.hit(ox, oy, oz, dx, dy, dz, far), WW.grid ? WW.grid.hit(ox, oy, oz, dx, dy, dz, far) : Infinity);   // and THE FIFTH SHOW's sets, THE ESCAPE ROOMS' doors, and Theatre 2's lifts, gates and rails (THE UNDERGROUND)
   if (!built.children.length) return door;
   builtRay.set(builtO.set(ox, oy, oz), builtD.set(dx, dy, dz)); builtRay.far = Math.min(far, door);
   const h = builtRay.intersectObjects(built.children, true);
@@ -20255,6 +20256,7 @@ function buildHouse2(src) {
   MIDTOWN.trapdoor = TD_API;                                 // THE TRAPDOOR: .v, hours(date), headcount(date), counters(), view(), check()
   MIDTOWN.escape = ESC_API;                                  // THE ESCAPE ROOMS: .c, order(room, what), panel(), check()
   MIDTOWN.venues = Object.assign(MIDTOWN.venues || {}, { comedy: CLUBS.comedy, music: CLUBS.music, clubs: CLUBS }); CLUBS.load().then(() => { CLUBS.tick(0); CLUBS.addViews(VIEWS, go); }).catch(e => console.error('clubs: not loaded —', e));      // THE TWO CLUBS
+  MIDTOWN.venues = Object.assign(MIDTOWN.venues || {}, { cinema: CINE }); CINE.ui(go, VIEWS);
   MIDTOWN.street = STREET_API; import('./assets/street/towers/index.js').then(m => m.build({ THREE, scene, side: SIDES.side, clock: hsNowMs, quality: () => PERF.lite >= 1 ? 'low' : 'high', street: stBuilt, camera, renderer })).then(T => { STREET_API.towers = T; requestRender(); if (T && ESC.on && ESC.tower) import('./assets/trapdoor/tower/outside.js').then(m => m.buildOutside({ THREE, scene, T: ESC.tower, towers: T, camera })).then(G => { ESC.high = G; requestRender(); }).catch(e => { ESC.err.push('tower: ' + e.message); console.error('the trapdoor: its tower is not built —', e); }); }).catch(e => console.error('street towers: not built —', e));      // (the towers over it: docs/street-towers.md)
   // the street outside: mode('actual' | 'day' | 'night'), state(), check(), view() (THE STREET)
   MIDTOWN.carolMorsani = CMH_API;                             // the fourth house: .root, .built, check(), view() (THE FOURTH HOUSE)
@@ -29769,6 +29771,7 @@ function vwMonCull(on, list) {
   if (!on) { if (list) for (const o of list) o.visible = true; return null; }
   { const e = CLUBS.cull(); if (e) return e; }                // THE TWO CLUBS: in one of them, nothing else
   { const e = escCull(); if (e) return e; }                   // THE TRAPDOOR'S CULL
+  { const c = CINE.cull(); if (c) return c; }                 // THE PERSIMMON'S CULL
   if (H1_CULL.on) { const h = h1Cull(); if (h) return h; }      // HOUSE 1'S CULL (J5)
   { const c = cmbCull(); if (c) return c; }                   // CAROL MORSANI'S CULL (THE FOURTH HOUSE: BACKSTAGE)
   const M = vwMon; if (!M || !M.inside) return null;
@@ -34851,6 +34854,7 @@ const CHECK_ALL = [
   ['trapdoor', 'both', M => M.trapdoor.check()],   // THE TRAPDOOR (2026-12-23): after escape, which loads the building
   ['trapdoor.tower', 'both', M => M.trapdoor.tower.check()],   // its tower: the floors, whose they are, the side stair and lifts reaching every one
   ['venues.comedy', 'both', M => M.venues.comedy.check()], ['venues.music', 'both', M => M.venues.music.check()],   // THE TWO CLUBS
+  ['venues.cinema', 'both', M => M.venues.cinema.check()],   // THE PERSIMMON
   ['street.towers', 'both', M => M.street.towers ? M.street.towers.check() : { pass: false, summary: 'street towers: FAIL not built' }],
   ['street', 'both', M => M.street.check()],   // THE STREET's walks and THE STREET'S FILL (2026-12-21)
   ['perf', 'both', M => M.perf.check()], ['show.light.flashCheck', 'vw', M => M.show.light.flashCheck()], ['vanWezel.doorsAuto', 'vw', M => M.vanWezel.doorsAuto.check()],   // (the watch-through fixes, 2026-12-21)
@@ -42546,6 +42550,13 @@ function escTick(dt) {
   if (ESC.kartMenu && (ESC.km = (ESC.km || 0) + dt) > 0.5) { ESC.km = 0; ESC.kartMenu(); }
   const r = ESC.C.tick(dt), v = ESC.view; if (v) { camera.position.set(...v.eye); camera.fov = v.fov || ESC.fov; camera.lookAt(...v.to); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return true; } return r;
 }
+// THE PERSIMMON (docs/venues-cinema.md; assets/venues/cinema/): a cinema of six screens under Harbinger Square. Shut and "Coming soon" until he buys it
+const CINE = cinemaAttach({ THREE, renderer, scene, camera, now: () => hsNowMs(), street: () => stBuilt, quality: () => PERF.lite >= 1 ? 'low' : 'high', wait: () => BOOT.on, audio: () => escCtx(), requestRender: () => requestRender(), solidChanged: () => { col.stale = true; },
+  owner: () => MON.L && MON.L.own ? (MON.L.own.cinema ? MON.L.own.cinema() : null) : undefined, chosen: () => { if (MON.L) { MON.L.forget(); MON_LIVE.all = false; } },
+  walk: { active: () => walking, hold: v => { ESC.held = v; keys.clear(); }, sit: (at, to) => { if (walking) setMode(false); tween = { t: 0, start: performance.now(), p0: camera.position.clone(), t0: orbit.target.clone(), p1: new THREE.Vector3(...at), t1: new THREE.Vector3(...to) }; },
+    stand: p => CINE_TO(p), move: p => CINE_TO(p) } });
+const CINE_TO = p => { tween = null; const d = camera.getWorldDirection(new THREE.Vector3()); camera.position.set(p[0], p[1] + 1.6, p[2]); camera.updateMatrixWorld(); if (walking) { player.pos.set(p[0], p[1], p[2]); player.vel.set(0, 0, 0); player.onGround = true; placeCamera(); } else { orbit.target.copy(camera.position).addScaledVector(d, 3); setMode(true); } };
+addEventListener('keydown', e => { if (!e.repeat && CINE.inside() && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) && CINE.key(e.code, true)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 // THE TRAPDOOR'S CULL (as HOUSE 1'S): off its first floor's public part, with its outside doors shut, nothing else in the page can be seen: every part of the
 // scene that is not its own is hidden while the picture is drawn, but for the lights (three keys every program by how many there are)
 function escCull() {
@@ -43332,6 +43343,7 @@ function stApplyK() {
 function stWhere(p) {
   if (CLUBS.inside && p === camera.position) return 'in';        // THE TWO CLUBS
   { const e = escWhere(p); if (e) return e; }                    // THE ESCAPE ROOMS: the street from its lobby, not from the rest of it
+  { const c = CINE.where(p); if (c) return c; }                  // THE PERSIMMON: the street from its front hall, not from the rest of it
   if (p.y > 32) return 'street';
   if (p.y < 0.3) return 'in';                                    // under the ground: the pits, the basements, the underground
   const K = STREET.skin, L = LOBBY;
@@ -48441,6 +48453,7 @@ renderer.setAnimationLoop(() => {
   if (ready && stTick(dt)) moving = true;                    // the street: its light easing between modes, drawn only from outside, the bulbs' chase, off this frame's dt (THE STREET)                   // Theatre 2's Johnny Tremain rig: its crossfades, movers, water and flicker, off this frame's dt
   if (ready && FOHS.tick(dt)) moving = true;                 // THE BARS AND THE STANDS: open, served and shut by the clock, drawn only near
   if (ready && fohTick(dt)) moving = true;                   // THE FRONT OF HOUSE: its places loaded when near, shown only near, the boards by the clock, the fronts by the street's night
+  if (ready && CINE.tick(dt)) moving = true;                 // THE PERSIMMON: loaded and run only near it, off this frame's dt
   if (ready && escTick(dt)) moving = true;                   // THE TRAPDOOR: loaded and run only near it, off this frame's dt
   if (ready && CLUBS.tick(dt)) moving = true;                // THE TWO CLUBS: their doors on the street; their insides once they are his
   if (ready && lxPanelTick(dt)) moving = true;               // the lights panel: Step through's Play (off this frame's dt), the selection's outline
