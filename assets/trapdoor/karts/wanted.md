@@ -32,7 +32,7 @@ function of the clock like the rest. The painted lines of all three stay on the 
 - **On foot on the road during a heat**: red flag. The karts stop and wait, then make the time up; after 34 seconds a marshal walks him off. Underground there is a gap in the barriers every 22 m.
 - **Layouts A and B leave barriers across the ways down.** He can jump them on foot; a kart needs layout C.
 - **What he leaves** (doors, lights, karts) stays for the session. At the next opening the crew shut up, put the lights right and wheel the strays home.
-- **Wanted from the building**: `ctx.player.move` with a height (`site.json`, `wants`), so that he can get out of a kart underground.
+- **What the building is told** (`docs/trapdoor/extras.md`): his place at the end of a heat, for the kart league and the photo wall, and his podium picture. A race with the crew is not told: it may fall in the quarter hour before a league heat and would be counted for it.
 
 ## Differences from the contract, on purpose
 
