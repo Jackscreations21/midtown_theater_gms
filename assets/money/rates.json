@@ -166,12 +166,7 @@
    "note": "everybody is in assets/trapdoor/staff/roster.json, with their pay by the hour, and is paid for the hours they really worked: on a quiet day some are sent home (staff/quiet.js). An hour's pay is the New York area's average for the job (2023) plus about a tenth. New York's minimum is $17",
    "aroundHours": 0.5, "aroundNote": "for the people below: paid hours before opening and after closing",
    "rolesNote": "people who are not in the roster yet: how many are on at once. Take a row out when the roster has them, or they are paid twice",
-   "roles": [
-    { "floor": "f5", "for": "axe", "name": "Axe coaches", "rate": 21, "weekday": 2, "weekend": 3 },
-    { "floor": "f5", "for": "axe", "name": "Desk and bar, 5th floor", "rate": 19, "weekday": 2, "weekend": 3 },
-    { "floor": "f3", "for": "climb", "name": "Climbing instructors", "rate": 24, "weekday": 2, "weekend": 3 },
-    { "floor": "f1", "for": "vr", "name": "Virtual reality hosts", "rate": 19, "weekday": 1, "weekend": 2 }
-   ]
+   "roles": []
   },
   "repairs": {
    "note": "a day, every day: the heavy part of running a place like this. Repairs, and the money put by to replace what wears out",
