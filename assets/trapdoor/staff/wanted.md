@@ -40,4 +40,13 @@ const H = hoursWorked(R, { key, hours, open: open.filter(k => k !== 'escape'), .
 ```
 
 Pure, no three.js, about 5 ms a day. In the running game `MIDTOWN.trapdoor.v.staff.hoursWorked(date, t)` is the same sum with his own bookings counted. People and hours before and after opening are in it already (30 minutes before, 35 after): `aroundHours` is not to be added.
-The go-karts' people are not in the roster: their rows stay as they are.
+
+**The go-kart crew are in the roster since 2026-12-23.** Take out `rates.json`'s three rows "Track marshals", "Kart mechanic" and "Kart desk and helmets"; these ids stand for them: `kart-marshal` (4 places at $20), `kart-mechanic` (2 at $34, one for gas and one for electric), `kart-desk` (1 at $19), and two the rows did not have, `track-manager` (1 at $28) and `yard-cleaner` (1 at $23).
+They are `for: "karts"`, floor `yard`: `hoursWorked` gives them only when `open` has `'karts'` in it, so `money/venue.js` must stop leaving it out (`open.filter(k => k !== 'escape' && k !== 'karts')` becomes `open.filter(k => k !== 'escape')`) and hand it only on a day the track runs, as `openOn` does already.
+
+## 6. The go-karts
+
+- The staff draw the kart crew: `posts()` gives nobody, `post.self` is set to `false` where there is one, and the building draws the posts itself only while the roster has no role `for: 'karts'` (it asks). They are seen while `venue.yardOn`.
+- What a post does all day stays the track's (`karts/day.js`, `pose`). The people take turns at it (`yard.js`), changing over while the post stands still, and at the corner posts only between heats. If the crew's day changes, nothing here has to: the moments are looked for in it. A post must stand still for 13 seconds now and then, somewhere that can be walked to.
+- Three of the crew wait on one spot by the garage before 7:43 am, and two before the karts go home; `apart()` in `yard.js` sets them side by side. `karts/day.js` could.
+- A post with a new id wants a line in `ROLE` (`yard.js`) and its name in `roster.json`, `quiet`, `posts`; until then the check says it has nobody.
