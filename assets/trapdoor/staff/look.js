@@ -1,7 +1,7 @@
 // THE STAFF, SEEN: their bodies in uniform (one instanced crowd of the city's people, a place in it for everybody employed, so a name keeps its face) and
 // the things they push, carry and put down. Lit like the building, not by the theatre's rig (as folk.js does it). Nobody decides anything here.
 const PI = Math.PI;
-const CLIP = { stand: 'Idle_Loop', talk: 'Idle_Talking_Loop', fold: 'Idle_FoldArms_Loop', think: 'Idle_FoldArms_Loop', read: 'Idle_FoldArms_Loop', phone: 'Idle_TalkingPhone_Loop', reach: 'Interact', work: 'Interact', point: 'Idle_Talking_Loop', crouch: 'Crouch_Idle_Loop', cheer: 'Clap_Loop', drink: 'Consume', yes: 'Yes', walk: 'Walk_Loop', carry: 'Walk_Carry_Loop', push: 'Walk_Carry_Loop', 'stairs-up': 'Stairs_Up_Loop', 'stairs-down': 'Stairs_Down_Loop', sit: 'Sitting_Rest_Loop', 'sit-talk': 'Sitting_Talking_Loop', 'sit-lean': 'Sitting_Lean_Loop', 'sit-cross': 'Sitting_Crossed_Loop' };
+const CLIP = { stand: 'Idle_Loop', talk: 'Idle_Talking_Loop', fold: 'Idle_FoldArms_Loop', think: 'Idle_FoldArms_Loop', read: 'Idle_FoldArms_Loop', phone: 'Idle_TalkingPhone_Loop', reach: 'Interact', work: 'Interact', point: 'Idle_Talking_Loop', crouch: 'Crouch_Idle_Loop', cheer: 'Clap_Loop', drink: 'Consume', yes: 'Yes', walk: 'Walk_Loop', carry: 'Walk_Carry_Loop', push: 'Walk_Carry_Loop', 'stairs-up': 'Stairs_Up_Loop', 'stairs-down': 'Stairs_Down_Loop', sit: 'Sitting_Rest_Loop', 'sit-talk': 'Sitting_Talking_Loop', 'sit-lean': 'Sitting_Lean_Loop', 'sit-cross': 'Sitting_Crossed_Loop', drive: 'Driving_Loop' };
 const MOVES = new Set(['walk', 'carry', 'push', 'stairs-up', 'stairs-down']), SHORT = new Set(['Interact', 'Consume', 'Yes']);
 // what each team wears: top, its colour, the second colour (a waistcoat's, a jacket's), trousers, shoes; how long the sleeves; what goes over it
 const WEAR = {
@@ -19,6 +19,11 @@ const WEAR = {
   host: { top: 'polo', c: '#f0b429', a: '#d8452e', b: '#2f4a7a', s: 0.27, neck: 'collar', cloth: ['collar', 'nametag'], shoe: 'sneaker', sc: '#d8452e', bot: 'jeans' },
   cleaner: { top: 'blouse', c: '#5fb0aa', a: '#f2f6f4', b: '#2c4a50', s: 0.32, neck: 'v', cloth: ['nametag', 'untucked'], shoe: 'sneaker', sc: '#eef2f2', hem: 0 },
   night: { top: 'blouse', c: '#4a6fa8', a: '#f2f6f4', b: '#26324a', s: 0.32, neck: 'v', cloth: ['nametag', 'untucked'], shoe: 'sneaker', sc: '#eef2f2', hem: 0 },
+  'track-manager': { top: 'vest', c: '#e8641e', a: '#1e2228', b: '#1e2228', i: '#e8c25a', s: 0.28, neck: 'collar', cloth: ['collar', 'belt', 'nametag'], shoe: 'sneaker', head: true },
+  'kart-marshal': { top: 'vest', c: '#e8641e', a: '#d4ec28', b: '#d8591a', s: 0.98, neck: 'collar', cloth: ['collar', 'nametag'], shoe: 'boot', head: true, cap: true },
+  'kart-mechanic': { top: 'uniform', c: '#a8281e', a: '#a8281e', b: '#a8281e', i: '#1e2228', s: 0.98, neck: 'collar', cloth: ['collar', 'belt', 'nametag'], shoe: 'boot', sc: '#2a2420', cap: true },
+  'yard-cleaner': { top: 'vest', c: '#5fb0aa', a: '#d4ec28', b: '#2c4a50', s: 0.32, neck: 'v', cloth: ['nametag'], shoe: 'sneaker', sc: '#eef2f2' },
+  karts: { top: 'polo', c: '#e8641e', a: '#1e2228', b: '#1e2228', s: 0.27, neck: 'collar', cloth: ['collar', 'belt', 'nametag'], shoe: 'sneaker' },
   security: { top: 'blazer', c: '#d8dade', a: '#17191e', b: '#17191e', i: '#17191e', s: 0.98, neck: 'collar', cloth: ['belt', 'collar', 'lapel', 'tie', 'badge'], shoe: 'dress', head: true },
   maintenance: { top: 'uniform', c: '#c8661e', a: '#c8661e', b: '#c8661e', i: '#3a4048', s: 0.98, neck: 'collar', cloth: ['collar', 'nametag'], shoe: 'boot', sc: '#5a3e24', cap: true } };
 export function dress(P, e, THREE) {              // e: one of the company → the look people.js draws
