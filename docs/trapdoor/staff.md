@@ -1,6 +1,6 @@
 # The Trapdoor's staff
 
-`assets/trapdoor/staff/`. Everybody who works in the building: 35 places on a weekday and 47 on a weekend, holiday week or extended day, and 9 more when the go-karts run, each filled by an early and a late person, and 3 or 4 night cleaners. 214 people are employed; a name keeps its face and uniform every day.
+`assets/trapdoor/staff/`. Everybody who works in the building: 35 places on a weekday and 47 on a weekend, holiday week or extended day, and 9 more when the go-karts run (10 on a weekday he puts them on: one more at the front desk, to stand in, `kartWeekday` in `roster.json`), each filled by an early and a late person, and 3 or 4 night cleaners. 214 people are employed; a name keeps its face and uniform every day.
 
 ## In plain English
 
