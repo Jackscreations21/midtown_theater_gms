@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "title": "The Back Lot: the go-kart track behind The Trapdoor (proposal for the venue side)",
  "note": "All points are [x, z] in the building's own frame (venue.json frame: x east, z away from the street, metres; world = local + worldOrigin). Heights marked `y` are the building's; the courtyard's own floor frame is the same x and z with y = 0 at the paving, which is the lane's level.",
  "where": {
@@ -8,25 +8,175 @@
   "world": "x -69.9 to -10.3 (garage to -79.4), z 24.4 to 64.4, y 0.20",
   "free": "measured in the running page 2026-12-23: nothing stands there. House 1's stage-door passage (world x -9.7 to -1.1, z 30.6 to 34.2) is 0.6 m outside the east edge and is not touched. If the city's section s01 is ever laid in, its lots L385, L388, L392 and L393 stand on this ground and must be left out."
  },
- "floor": { "id": "yard", "level": 0, "name": "The courtyard: go-karts", "button": null, "y": -0.66, "height": 40, "clear": 40, "outdoor": true, "attractions": ["karts"],
-  "how": "NOT one of `floors` (the lifts, stairs and slabs are made from that list): put it in a new list `outdoor` in venue.json and let the floor host look in both: `V.floors.concat(V.outdoor || []).find(…)` in floor.js's constructor, and the same wherever a floor is found by an attraction's name." },
+ "floor": {
+  "id": "yard",
+  "level": 0,
+  "name": "The courtyard: go-karts",
+  "button": null,
+  "y": -0.66,
+  "height": 40,
+  "clear": 40,
+  "outdoor": true,
+  "attractions": [
+   "karts"
+  ],
+  "how": "NOT one of `floors` (the lifts, stairs and slabs are made from that list): put it in a new list `outdoor` in venue.json and let the floor host look in both: `V.floors.concat(V.outdoor || []).find(…)` in floor.js's constructor, and the same wherever a floor is found by an attraction's name."
+ },
  "attraction": {
   "karts": {
    "ready": false,
-   "name": "Go-karts", "sign": "THE BACK LOT", "floor": "yard", "clear": 40,
-   "outline": [[-7.0, 46.7], [52.6, 46.7], [52.6, 86.7], [-7.0, 86.7], [-7.0, 78.0], [-16.5, 78.0], [-16.5, 52.0], [-7.0, 52.0]],
-   "zones": { "public": [-7.0, 52.6, 46.7, 51.8], "pits": [-7.0, 42.0, 51.8, 59.7], "track": [-7.0, 52.6, 59.7, 86.7], "garage": [-16.5, -7.0, 52.0, 78.0] },
-   "entry": [25.4, 47.6], "exit": [26.6, 47.6], "face": [0, 1],
-   "doors": [
-    { "id": "yard-gate", "at": [25.4, 46.5], "axis": "x", "width": 4.0, "height": 2.6, "to": "lane", "note": "in the lane's far wall. The gate's two iron leaves, their sign and the arch over them are the module's: the venue only leaves the hole. Shut (solid) whenever the track is shut: module.gate.open says" },
-    { "id": "yard-vehicles", "at": [-3.0, 46.5], "axis": "x", "width": 4.0, "height": 3.4, "to": "lane", "note": "steel doors for fuel and kart deliveries, always shut to the public; the module draws them, nothing to cut" }
+   "name": "Go-karts",
+   "sign": "THE BACK LOT",
+   "floor": "yard",
+   "clear": 40,
+   "outline": [
+    [
+     -7.0,
+     46.7
+    ],
+    [
+     52.6,
+     46.7
+    ],
+    [
+     52.6,
+     86.7
+    ],
+    [
+     -7.0,
+     86.7
+    ],
+    [
+     -7.0,
+     78.0
+    ],
+    [
+     -16.5,
+     78.0
+    ],
+    [
+     -16.5,
+     52.0
+    ],
+    [
+     -7.0,
+     52.0
+    ]
    ],
-   "book": { "unit": "session", "units": 1, "minParty": 1, "maxParty": 7, "minPlayers": 3, "maxPlayers": 8, "keepFree": 1, "slotMinutes": 15, "everyMinutes": 15, "firstAfterOpen": 15, "lastBeforeClose": 30, "raceMinutes": 8, "arriveBefore": 7, "leaveAfter": 14, "walkIn": true, "minHeight": 1.3, "types": ["gas", "electric"], "pattern": ["gas", "electric", "gas", "open", "electric", "gas", "electric", "open"],
-    "note": "a heat is 8 karts, gas or electric, never both. visit.unit: 0 gas, 1 electric; visit.slot 'karts|<start>'. At most 7 are sold, the eighth kart is Jack's or a walk-in's. An 'open' session sells nobody: it is for time trials. Anybody shorter than 1.30 m watches with the others at the fence. karts/book.js does the booking: call it (see `calls`)." },
-   "budget": { "triangles": 220000, "draws": 130, "updateMs": 1.0, "note": "outdoors, sixty metres long, twenty karts and eight drivers" }
+   "zones": {
+    "public": [
+     -7.0,
+     52.6,
+     46.7,
+     51.8
+    ],
+    "pits": [
+     -7.0,
+     42.0,
+     51.8,
+     59.7
+    ],
+    "track": [
+     -7.0,
+     52.6,
+     59.7,
+     86.7
+    ],
+    "garage": [
+     -16.5,
+     -7.0,
+     52.0,
+     78.0
+    ]
+   },
+   "entry": [
+    25.4,
+    47.6
+   ],
+   "exit": [
+    26.6,
+    47.6
+   ],
+   "face": [
+    0,
+    1
+   ],
+   "doors": [
+    {
+     "id": "yard-gate",
+     "at": [
+      25.4,
+      46.5
+     ],
+     "axis": "x",
+     "width": 4.0,
+     "height": 2.6,
+     "to": "lane",
+     "note": "in the lane's far wall. The gate's two iron leaves, their sign and the arch over them are the module's: the venue only leaves the hole. Shut (solid) whenever the track is shut: module.gate.open says"
+    },
+    {
+     "id": "yard-vehicles",
+     "at": [
+      -3.0,
+      46.5
+     ],
+     "axis": "x",
+     "width": 4.0,
+     "height": 3.4,
+     "to": "lane",
+     "note": "steel doors for fuel and kart deliveries, always shut to the public; the module draws them, nothing to cut"
+    }
+   ],
+   "book": {
+    "unit": "session",
+    "units": 1,
+    "minParty": 1,
+    "maxParty": 7,
+    "minPlayers": 3,
+    "maxPlayers": 8,
+    "keepFree": 1,
+    "slotMinutes": 15,
+    "everyMinutes": 15,
+    "firstAfterOpen": 15,
+    "lastBeforeClose": 30,
+    "raceMinutes": 8,
+    "arriveBefore": 7,
+    "leaveAfter": 14,
+    "walkIn": true,
+    "minHeight": 1.3,
+    "types": [
+     "gas",
+     "electric"
+    ],
+    "pattern": [
+     "gas",
+     "electric",
+     "gas",
+     "open",
+     "electric",
+     "gas",
+     "electric",
+     "open"
+    ],
+    "note": "a heat is 8 karts, gas or electric, never both. visit.unit: 0 gas, 1 electric; visit.slot 'karts|<start>'. At most 7 are sold, the eighth kart is Jack's or a walk-in's. An 'open' session sells nobody: it is for time trials. Anybody shorter than 1.30 m watches with the others at the fence. karts/book.js does the booking: call it (see `calls`)."
+   },
+   "budget": {
+    "triangles": 220000,
+    "draws": 130,
+    "updateMs": 1.0,
+    "note": "outdoors, sixty metres long, twenty karts and eight drivers"
+   }
   }
  },
- "garage": { "rect": [-16.5, -7.0, 52.0, 78.0], "note": "the ground floor of the west building: twenty numbered bays, a workshop, two roller doors on to the pit lane at x -7, z 52.3 to 58.7. The outline grew by this over a plain rectangle." },
+ "garage": {
+  "rect": [
+   -16.5,
+   -7.0,
+   52.0,
+   78.0
+  ],
+  "note": "the ground floor of the west building: twenty numbered bays, a workshop, two roller doors on to the pit lane at x -7, z 52.3 to 58.7. The outline grew by this over a plain rectangle."
+ },
  "way": {
   "building": "from the lobby's cafe through a short passage between the kitchen and the staff area: [24.3, 26.7, 29.3, 39.2], 2.4 m wide (it takes the west end of the 1st floor's staff area: move that wall to x 26.9; the truck door at x 29 to 32 is not touched), a public pair of doors at [25.5, 39.2] on axis x, 2.0 m wide, to outside",
   "ramp": "the lane is 0.66 m lower: a landing [24.0, 26.9, 39.4, 40.9] with four steps down to z 42.1, and a ramp 1.3 m wide along the wall going west from x 24.0 to x 16.0 (1 in 12), rails to both",
@@ -37,12 +187,45 @@
  },
  "opening": {
   "rule": "OPEN on Saturdays and Sundays, on every day of the holiday weeks in hours.json, and on days he marks. Nothing else opens it: an extended-hours day by itself does not.",
-  "marks": { "key": "midtown.trapdoor.kartDays", "shape": "a JSON array of 'YYYY-MM-DD' in localStorage, written by the website; read as untrusted text (only real days, at most 400)" },
+  "marks": {
+   "key": "midtown.trapdoor.kartDays",
+   "shape": "a JSON array of 'YYYY-MM-DD' in localStorage, written by the website; read as untrusted text (only real days, at most 400)"
+  },
   "hours": "the building's own that day. First session 15 minutes after the doors, a session every quarter hour, the last starts 30 minutes before closing. Racing goes on after dark under floodlights (on 20 minutes before sunset): there is no break at dusk.",
   "code": "assets/trapdoor/karts/rule.js: no three.js, for the game and the website alike. makeRule(makeHours(hours)) → .why(day, marks), .isOpenDay, .next, .day(day, marks, extended), .lines(day, marks, extended) (every line of the day for a schedule, in seconds and words), .marks()",
   "closed": "gate shut with a sign saying when it is next open, karts in the garage with its doors down, lights off, no staff, no visits"
  },
- "routines": { "note": "minutes from the doors opening, then from the last session's start; rule.js day().routines has them in seconds", "staffIn": -30, "garageDoorsUp": -28, "kartsOut": [-27, -17], "tyresFuelUnplug": [-17, -11], "trackWalk": [-11, -5], "kartsBackIn": [14, 22], "chargeAndCovers": [22, 25], "garageDoorsDown": 26, "lightsOff": 28 },
+ "routines": {
+  "note": "minutes from the doors opening, then from the last session's start; rule.js day().routines has them in seconds",
+  "staffIn": -30,
+  "garageDoorsUp": -28,
+  "kartsOut": [
+   -27,
+   -17
+  ],
+  "tyresFuelUnplug": [
+   -17,
+   -11
+  ],
+  "trackWalk": [
+   -11,
+   -5
+  ],
+  "kartsBackIn": [
+   14,
+   22
+  ],
+  "chargeAndCovers": [
+   22,
+   25
+  ],
+  "garageDoorsDown": 26,
+  "lightsOff": 28,
+  "layoutRigged": [
+   -26.5,
+   -16.5
+  ]
+ },
  "calls": {
   "book": "import { bookKarts } from './karts/book.js': bookKarts({ rule day, party, notBefore, taken }) → a visit step { do: 'karts', unit, from, start, end, to, slot } or null, the same shape crowd.js's book() returns; only on a day the rule opens",
   "share": "suggested share of the crowd on an open day: 0.12",
@@ -51,6 +234,114 @@
   "keys": "driving needs key-downs and key-ups while he has a kart (Venue.key(code, down))",
   "drivers": "from the cubicle to the kart and back the module draws the people itself, in race suits and helmets (visitors.pose returns false then): nothing for the venue to do",
   "gate": "module.gate.open 0 shut … 1 open, module.hit() stops him at it and at the garage's doors",
-  "money": "counters(): { visitors, sessions, playing, heats, drivers, gasHeats, electricHeats, his }"
- }
+  "money": "counters(): { visitors, sessions, playing, heats, drivers, gasHeats, electricHeats, his }",
+  "trial": "while the complex is not open (module.shut(true)) he can still drive: trials and races with the crew at any time, on any layout; the track switches at once, without the crew"
+ },
+ "layouts": {
+  "note": "THE THREE LAYOUTS. A and B are the small track (the courtyard), C the big one (out through the garage's drive-through, down a ramp, round a hall under the courtyard and the lane, up again).",
+  "list": [
+   {
+    "id": "A",
+    "name": "The Back Lot",
+    "length": 163,
+    "underground": false
+   },
+   {
+    "id": "B",
+    "name": "The Long Way Back",
+    "length": 186,
+    "underground": false
+   },
+   {
+    "id": "C",
+    "name": "The Underground Run",
+    "length": 327,
+    "underground": true
+   }
+  ],
+  "rule": "One layout a day. Every Saturday: C. Sundays turn about, counted in weeks from 27 December 2026, which is a C Sunday: 27 December C, 3 January small, 10 January C, and so on. A small Sunday, and every other day the track is open (the other days of a holiday week, days he marks), has A or B, turn about each time such a day comes round, A on the first; the count starts on Monday 21 December 2026 (A), so 22 December is B.",
+  "choice": {
+   "key": "midtown.trapdoor.kartLayouts",
+   "shape": "a JSON object { 'YYYY-MM-DD': 'A' | 'B' | 'C' } in localStorage, written by the website's calendar and by the game; read as untrusted text (only real days and those three letters, at most 400). It comes before the rule.",
+   "asScheduled": "leave the day out"
+  },
+  "changedWhileOpen": {
+   "key": "midtown.trapdoor.kartRigs",
+   "shape": "[{ day, at, from, to }], today's only, written by the game alone: when he asked. The website need not touch it",
+   "when": "the crew change it over in the next open-track quarter hour with room for it (every fourth session), because six to eight minutes of work does not fit between two heats; the board, the gate and the schedule say so at once"
+  },
+  "code": "rule.js: makeRule(H).layoutOn(day, marks) the rule alone, pure → 'A' | 'B' | 'C' | null (shut); .layoutOf(day, marks[, choices]) with his choice first; .overrides(); .lines() names each heat's layout and lists every changeover (kind 'change'); parseLayouts(text)",
+  "module": "module.layout(day) → id or null; module.setLayout(day, id | null) → true when done; module.layouts → [{ id, name, length, underground }]; module.panel.open() the dropdown panel; module.fly(id) a camera lap; module.rig() → { layout, plan } what is on the ground"
+ },
+ "underground": {
+  "note": "what layout C needs from the building. The hall and both ramps are the module's: nothing to build but the windows and the two hooks below",
+  "level": "floor at -5.2 in the building's heights (-4.54 in the yard's), the same as the building's own underground; slab over it at -1.7",
+  "hall": [
+   [
+    -14,
+    39.7
+   ],
+   [
+    34.8,
+    39.7
+   ],
+   [
+    34.8,
+    45.6
+   ],
+   [
+    49.8,
+    45.6
+   ],
+   [
+    49.8,
+    80
+   ],
+   [
+    2.6,
+    80
+   ],
+   [
+    2.6,
+    47.2
+   ],
+   [
+    -14,
+    47.2
+   ]
+  ],
+  "ramps": {
+   "down": "from the door at [-7, 82] west and south, x -24.3 to -7, z 43 to 86.5 (a brick hall beside the garage over it)",
+   "up": "x 53.9 to 60.9, z 46 to 85.7, under and in the east buildings, out at [52.6, 82.2]; it passes 1.2 m under house 1's stage-door passage",
+   "grade": "18 in 100",
+   "clearance": 3.35
+  },
+  "windows": {
+   "at": "the back wall of the building's underground, z 39.0 to 39.6, sill 0.75 and head 2.85 above the floor",
+   "list": [
+    {
+     "x": [
+      24.8,
+      33.9
+     ],
+     "sees": "mini golf, across the staff way: glaze the golf's wall at z 37.0 to 37.2 over the same x too"
+    },
+    {
+     "x": [
+      0.8,
+      23.4
+     ],
+     "sees": "the laser tag arena: only if its darkness allows; leave the wall blind if not"
+    }
+   ],
+   "concourse": "the concourse is at the front, z 5 to 19: no window can reach it. It sees the karts through the golf"
+  },
+  "hooks": [
+   "Floor.ground(x, z, y): ask module.ground(x, z, y) first: a height below 0 on the ramps and down in the hall, or null",
+   "count him as in the yard (zone karts) down there: any point where module.ground(x, z, y) is not null",
+   "keep the module drawn and ticked (vis) while he stands on b1 near those windows with layout C rigged; it draws only the hall then"
+  ],
+  "gas": "gas karts do use C, with the tunnel's five extraction fans running and the amber GAS SESSION beacons lit for as long as they are out"
+ },
+ "outlineGrew": "layout C's drive-through stands west of the garage (x -24.7 to -16.5, z 57 to 87) and its lanes under the ground outside the outline; nobody walks there but him and the crew, so venue.json's outline stays as it is"
 }
