@@ -89,7 +89,7 @@ estimate, kept in proportion to these.
 
 ## Not open yet, and what was charged
 
-- **The Trapdoor before its opening** (`opens` in `assets/trapdoor/venue.json`; `null` is no date yet): it sells nothing and pays no wages. It costs what an owner pays on its six floors, the insurance, and `shutPowerPct` (25%) of an open day's power: about $4,500 a day with the courtyard and the empty floors' upkeep left out (it was $10,170 with the rent).
+- **The Trapdoor before its opening** (`opens` in `assets/trapdoor/venue.json`; `null` is no date yet): it sells nothing and pays no wages. It costs what an owner pays on its six floors, the insurance, and `shutPowerPct` (25%) of an open day's power: about $4,040 a day (it was $10,170 with the rent).
 - **Charged at his word:** `charged` in `rates.json` lists what he told the builder to take the money for, `{ item, price, date, note }`. Each comes off the balance from its date and is listed under Bought as charged by the builder. The first is the go-kart track, $2,000,000.
 - **The Trapdoor's wages are the hours really worked**, role by role, times the rate in `assets/trapdoor/staff/roster.json`. On a quiet day some are sent home and paid until then, so a quiet Wednesday is about $9,400 in wages and a busy Saturday $19,100, payroll tax included. The game and the books ask the same function (`staff/quiet.js`). The go-kart crew are in it on the days the karts run. `rates.json`'s own `roles` are for people the roster has not got yet: the axe, climbing and virtual reality teams.
 
