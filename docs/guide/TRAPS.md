@@ -3804,3 +3804,17 @@ include the place a failure would show — the corridor behind the house, not on
 - **A hall's seats are not the seats it can sell**: Carol Morsani has 3,203 and people can reach 2,551 (house 1: 340 and 325). `fill` is a share of all of them, cut off at the reached ones.
 - **A purchase or a tick kept beside worked-out figures**: keep only the first; the finished days in `midtown.money.days` carry a print of the prices and dates they came from and are thrown away when it changes.
 - **The escape rooms' `visits.js` imports `three` through the kit**, so node needs it stood in for (`tools/money-node.mjs`, `registerHooks`), and a Worker cannot have it at all (no import map in a worker).
+
+## From checks that failed only at some hours (2026-12-24, `ww-gaps-2`)
+
+- **The Van Wezel's evening lands on the clock some seconds after the page is up** (`urcTick`, once the places are compiled; 30 s at the latest), and
+  the day then goes on by itself. A check that borrows the stage had the show, the preshow light or the interval start in the middle of it, so
+  `wrongWay`, `lx`, `vanWezel` and `vanWezel.loadout` failed between about 6:55 and 8:30 pm and passed at other hours. `wwHold()` waits for the
+  landing, puts the day where nothing is going on, keeps its clock, and lands it again afterwards. Any new check that takes the stage goes through it.
+- **`SHW.playing` is false in the interval.** "Is the show running" is `undShowRunning()`.
+- **`loManifest()` read in the interval was wrong for the whole visit** (379 items for 239, no room for them in the bays): its sections are read
+  off meshes that are merged at rest and separate in the changeover. A real fault, not the check's: a load-out begun then was the wrong
+  plan. It reads the set at rest now, whatever the stage is doing.
+- **A frozen day hangs a check that steps the day itself.** The hold lets go while a check's own synchronous part runs.
+- **Two scripts driving one headless page abort each other** the moment one navigates: one at a time, and wait for `done`.
+- **A piece's origin can be metres from the piece.** Plan a turn about its middle and give it back about its origin.
