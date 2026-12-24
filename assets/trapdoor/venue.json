@@ -18,6 +18,9 @@
   { "id": "f3", "level": 3, "name": "3rd floor: the arcade", "button": "3", "y": 9.6, "height": 4.2, "clear": 3.9, "attractions": ["arcade"] },
   { "id": "f4", "level": 4, "name": "4th floor: bowling", "button": "4", "y": 13.8, "height": 4.2, "clear": 3.9, "attractions": ["bowling"] }
  ],
+ "coming": [
+  { "id": "f5", "level": 5, "name": "5th floor: axes and darts", "button": "5", "y": 18.0, "height": 4.2, "clear": 3.9, "attractions": ["axe"], "note": "the storey being built on top. Its module can be made against this; it moves into `floors` when the lifts, the stairs and the front reach it" }
+ ],
  "outdoor": [
   { "id": "yard", "level": 0, "name": "The courtyard: go-karts", "button": "K", "y": -0.66, "height": 40, "clear": 40, "outdoor": true, "attractions": ["karts"], "note": "not one of `floors`: the lifts, stairs and slabs are made from that list" }
  ],
@@ -49,9 +52,10 @@
  "staffAreas": {
   "note": "One a level, built by the venue (kitchenette, table, lockers, cleaners' cupboard, first-aid point, notice board) with room for what that floor's team needs. A module may dress `yours` (its own corner of it) and hangs nothing else in there.",
   "b1": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "lasertag": [34.6, 38.6, 29.6, 31.6], "minigolf": [39.0, 43.0, 29.6, 31.6] }, "extra": { "id": "staff-way", "rect": [24.2, 34.2, 37.2, 39.0], "note": "the staff's way behind the golf to the laser tag's staff door" }, "doors": [ { "id": "b1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "minigolf" }, { "id": "b1-staff-way", "at": [34.3, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "staff-way" }, { "id": "b1-staff-lasertag", "at": [24.1, 38.1], "axis": "z", "width": 1.2, "height": 2.1, "to": "lasertag" } ] },
-  "f1": { "rect": [27.0, 50.2, 29.4, 39.0], "yours": {}, "doors": [ { "id": "f1-way-staff", "at": [26.9, 35.2], "axis": "z", "width": 1.1, "height": 2.1, "to": "yard-way" }, { "id": "f1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "lobby" }, { "id": "f1-truck", "at": [30.5, 39.2], "axis": "x", "width": 3.0, "height": 3.0, "to": "outside", "note": "roll-up, dock 0.70 m over the lane" }, { "id": "f1-staff-entrance", "at": [48.9, 39.2], "axis": "x", "width": 1.0, "height": 2.1, "to": "outside", "note": "the staff come and go here" } ] },
+  "f1": { "rect": [27.0, 50.2, 29.4, 39.0], "yours": { "vr": [42.1, 44.4, 29.6, 31.0] }, "doors": [ { "id": "f1-way-staff", "at": [26.9, 35.2], "axis": "z", "width": 1.1, "height": 2.1, "to": "yard-way" }, { "id": "f1-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "lobby" }, { "id": "f1-truck", "at": [30.5, 39.2], "axis": "x", "width": 3.0, "height": 3.0, "to": "outside", "note": "roll-up, dock 0.70 m over the lane" }, { "id": "f1-staff-entrance", "at": [48.9, 39.2], "axis": "x", "width": 1.0, "height": 2.1, "to": "outside", "note": "the staff come and go here" } ] },
   "f2": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": {}, "doors": [ { "id": "f2-staff-way", "at": [34.1, 37.8], "axis": "z", "width": 2.4, "height": 2.8, "to": "lane-corridor", "note": "the escape rooms' set store, as built; the workshop and the staff room are at the west front" } ] },
-  "f3": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "arcade": [34.6, 40.6, 29.6, 32.6] }, "doors": [ { "id": "f3-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "arcade" }, { "id": "f3-staff-floor", "at": [34.3, 37.8], "axis": "z", "width": 1.6, "height": 2.1, "to": "arcade" } ] },
+  "f3": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "arcade": [34.6, 40.6, 29.6, 32.6], "climb": [41.0, 44.6, 29.6, 31.2] }, "doors": [ { "id": "f3-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "arcade" }, { "id": "f3-staff-floor", "at": [34.3, 37.8], "axis": "z", "width": 1.6, "height": 2.1, "to": "arcade" } ] },
+  "f5": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "axe": [34.6, 40.6, 29.6, 32.6] }, "doors": [ { "id": "f5-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "axe" }, { "id": "f5-staff-floor", "at": [34.3, 37.8], "axis": "z", "width": 1.6, "height": 2.1, "to": "axe" } ] },
   "f4": { "rect": [34.4, 50.2, 29.4, 39.0], "yours": { "bowling": [34.6, 40.6, 29.6, 32.6] }, "doors": [ { "id": "f4-staff-public", "at": [36.2, 29.3], "axis": "x", "width": 1.0, "height": 2.1, "to": "bowling" }, { "id": "f4-staff-floor", "at": [34.3, 37.8], "axis": "z", "width": 1.6, "height": 2.1, "to": "bowling" } ] }
  },
  "underWindows": { "note": "long windows on the underground floor: from the mini golf across the staff way into the go-karts' hall under the courtyard (layout C runs through it). y from the floor. The laser tag arena has none: it lives by its darkness", "level": "b1", "x": [24.8, 33.9], "y": [0.75, 2.85], "walls": [37.1, 39.2] },
@@ -107,6 +111,38 @@
    "book": { "unit": "session", "units": 1, "minParty": 1, "maxParty": 7, "minPlayers": 3, "maxPlayers": 8, "keepFree": 1, "slotMinutes": 15, "everyMinutes": 15, "firstAfterOpen": 15, "lastBeforeClose": 30, "raceMinutes": 8, "heatMinutes": 10.3, "arriveBefore": 7, "leaveAfter": 3.7, "walkIn": true, "minHeight": 1.3, "pattern": ["gas", "electric", "gas", "open", "electric", "gas", "electric", "open"], "note": "a heat is eight karts, gas or electric, never both; at most seven are sold. An open session sells nobody: time trials. A visit's unit: 0 gas, 1 electric. leaveAfter: from the end of the heat" },
    "routines": { "note": "minutes from opening, then from the last session's start", "staffIn": -30, "kartsOut": [-27, -17], "tyresFuelUnplug": [-17, -11], "trackWalk": [-11, -5], "kartsBackIn": [14, 22], "chargeAndCovers": [22, 25], "lightsOff": 28 },
    "budget": { "triangles": 224000, "draws": 130, "updateMs": 1.0, "note": "outdoors, sixty metres long, twenty karts and eight drivers: 215,000 to 220,020 at its fullest, whichever of the three layouts is down. Nothing else of the building but its back wall is drawn with it" }
+  },
+  "axe": {
+   "ready": false, "name": "Axes and darts", "sign": "THE BULLSEYE", "what": "Axe throwing and darts, twelve lanes", "floor": "f5", "clear": 3.9,
+   "outline": [[0.4, 14.88], [24.0, 8.0], [24.0, 16.6], [34.2, 16.6], [34.2, 5.04], [50.2, 0.38], [50.2, 29.2], [34.2, 29.2], [34.2, 39.0], [0.4, 39.0]],
+   "zones": { "main": [0.4, 34.2, 16.8, 39.0], "front-west": [0.4, 23.8, 14.9, 16.6], "house": [34.2, 50.2, 5.1, 29.2] },
+   "suggest": "The whole 5th floor. Six caged axe lanes and six dart oches in the west part (an axe is thrown from about 4.3 m, a dart from 2.37 m), a bar with a rail to stand at, scoreboards over the lanes, a waiting lounge by the lifts in the house part.",
+   "entry": [38.6, 13.6], "exit": [38.6, 15.4], "face": [0, 1], "doors": [],
+   "budget": { "triangles": 200000, "draws": 120 },
+   "book": { "unit": "lane", "units": 12, "minParty": 2, "maxParty": 6, "slotMinutes": 30, "everyMinutes": 30, "arriveBefore": 6, "leaveAfter": 4, "walkIn": true, "kinds": { "axe": [0, 5], "darts": [6, 11] }, "adultsOnly": [0, 5], "note": "units 0 to 5 are the axe lanes, grown-ups only (no visit with a child in it is ever sent there); 6 to 11 the dart oches, for anybody" }
+  },
+  "climb": {
+   "note": "a hall of its own on the 3rd floor's level, hung on the back of the building over the back lane (docs/trapdoor/extras.md): eight metres high, glazed towards the go-karts. In by a door in the arcade's back wall. annex: it stands outside `inside`",
+   "ready": false, "annex": true, "name": "Climbing", "sign": "THE OVERHANG", "what": "Climbing, ropes and boulders", "floor": "f3", "clear": 8.1,
+   "outline": [[1.4, 39.6], [20.6, 39.6], [20.6, 45.9], [1.4, 45.9]],
+   "zones": { "arrive": [1.4, 7.0, 39.6, 45.9], "ropes": [7.0, 20.6, 39.6, 45.9] },
+   "suggest": "The desk, harnesses and a bench by the door (x 1.4 to 7); eight auto-belay lines up the blind wall, z 39.6 (the building's own back, 8.1 m of it); the bouldering wall across the east end, x 17 to 20.6, no higher than 4.2 m, over thick mats. The south wall, z 45.9, is glass from 1.0 to 7.4 m: the go-karts see the climbers and the climbers see the go-karts. Leave a way 1.4 m wide along it.",
+   "entry": [4.0, 40.3], "exit": [4.0, 40.3], "face": [1, 0],
+   "doors": [ { "id": "f3-climb", "at": [4.0, 39.3], "axis": "x", "width": 2.0, "height": 2.3, "to": "arcade" } ],
+   "glass": { "wall": "z 45.9", "x": [2.0, 20.0], "y": [1.0, 7.4] },
+   "budget": { "triangles": 90000, "draws": 60 },
+   "book": { "unit": "session", "units": 1, "minParty": 1, "maxParty": 6, "capacity": 12, "slotMinutes": 45, "everyMinutes": 45, "arriveBefore": 9, "leaveAfter": 6, "walkIn": true, "minHeight": 1.1, "note": "one session at a time, twelve on the wall at most, made up of several parties. Anybody shorter than 1.10 m stays on the boulders with a grown-up" }
+  },
+  "vr": {
+   "note": "the west half of what was drawn as the kitchen on the 1st floor and never fitted out; the kitchen keeps the east half",
+   "ready": false, "room": true, "name": "Virtual reality", "sign": "ELSEWHERE", "what": "Virtual reality, six bays", "floor": "f1", "clear": 4.4,
+   "outline": [[7.3, 29.4], [18.2, 29.4], [18.2, 39.0], [7.3, 39.0]],
+   "zones": { "desk": [7.3, 18.2, 29.4, 32.2], "bays": [7.3, 18.2, 32.2, 39.0] },
+   "suggest": "The desk by the door with the headsets on their hangers behind it; six roped bays about 3 by 3 m in two rows of three, a screen over each for whoever is waiting.",
+   "entry": [10.4, 30.3], "exit": [10.4, 30.3], "face": [0, 1],
+   "doors": [ { "id": "f1-vr", "at": [10.4, 29.3], "axis": "x", "width": 1.8, "height": 2.3, "to": "cafe" } ],
+   "budget": { "triangles": 90000, "draws": 60 },
+   "book": { "unit": "bay", "units": 6, "minParty": 1, "maxParty": 4, "slotMinutes": 20, "everyMinutes": 20, "arriveBefore": 5, "leaveAfter": 3, "walkIn": true, "note": "a party has a bay for twenty minutes, two headsets at once; the others watch the screen and take turns" }
   },
   "party": {
    "note": "own: the building runs it itself, there is no module. Two rooms on the 1st floor (rooms.f1 party-1, party-2)",

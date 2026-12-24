@@ -9,7 +9,7 @@ export { inPoly };
 // host: { THREE, renderer, scene, camera, venue, secs(), date(), day() → { key, hours, visits } | null, sfx, audio(), player (play.js Player), walk: { active, hold, sit, stand, view, move }, folk, quality(), origin, bust }
 export class Floor {
   constructor(host, name, o = {}) {
-    Object.assign(this, { host, name, detail: o.detail ?? 1, V: host.venue, zone: host.venue.attractions[name] }); this.floor = this.V.floors.concat(this.V.outdoor || []).find(f => f.id === this.zone.floor); this.kits = []; this.fix = []; this.now = []; this.held = new Map(); this.key = ''; this.out = { x: 0, y: 0, z: 0, yaw: 0, pose: 'stand', d: 0, since: 0, prop: null }; this.seen = false; this.inside = false; this.errors = [];
+    Object.assign(this, { host, name, detail: o.detail ?? 1, V: host.venue, zone: host.venue.attractions[name] }); this.floor = this.V.floors.concat(this.V.outdoor || [], this.V.coming || []).find(f => f.id === this.zone.floor); this.kits = []; this.fix = []; this.now = []; this.held = new Map(); this.key = ''; this.out = { x: 0, y: 0, z: 0, yaw: 0, pose: 'stand', d: 0, since: 0, prop: null }; this.seen = false; this.inside = false; this.errors = [];
     const { THREE } = host; this.root = new THREE.Group(); this.root.name = `trapdoor: ${name}`; this.root.position.set(host.origin[0], host.origin[1] + this.floor.y, host.origin[2]); this.root.userData.noCollide = this.root.userData.trapdoor = true; this.root.updateMatrixWorld(true);
   }
   makeCtx() {

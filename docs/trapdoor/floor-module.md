@@ -244,6 +244,10 @@ From the console or a script: `TD.ready` (a Promise), `TD.module`, `TD.ctx`, `TD
 
 **Done** means: `TD.check()` passes at both details; the console clean; looked at from the landing, the middle and close up at full size, by day's crowd and empty; a whole game played by a script through your `controls` and `play`.
 
+## The extras: axe, climb, vr
+
+[`extras.md`](extras.md) has their outlines. `climb` is an `annex` (it stands outside the building's own walls, on the 3rd floor's level) and `vr` a `room` of the 1st floor: both load like a floor, with a budget of their own. `axe` has a whole plate. Where an attraction's `book` has `adultsOnly: [a, b]`, no visit with a child in it is ever given units a to b.
+
 ## A place outdoors: the go-karts' courtyard
 
 `venue.json`'s `outdoor` lists places that are not one of the five floors (the lifts, stairs and slabs are made from `floors`). There `loc.level` is `null`, so the street and its sky stay drawn, and `loc.zone` is the attraction; `Venue.here` says `'yard'`, and that is what the page asks before it hands keys over. The building loads the track twice: whole (`detail: 1`) from the end of the café on, and plain (`detail: 0`) for the lane and from above until the whole one is there. A module may give `ground(x, z, y)`: a height other than its floor (below it too), or `null`; `loc.deep` says he is down in the hall, where only what its windows look into is drawn. `trapdoor-floor.html?floor=karts` opens the track's own page.
