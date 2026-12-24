@@ -4,6 +4,54 @@
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
 and everything wanted-but-not-built is in FUTURE.md. Do not append finished rounds here; write them to HANDOFF.md.
 
+## 2026-12-24: read this first (PRs #94 to #178 merged, main `150ab0c`; this block is newer than everything below it)
+
+The sections below were written on 2026-12-22 at `61af811` and were NOT rewritten for the 85 PRs since. HANDOFF.md's newest
+DONE block (2026-12-24) lists what those PRs did. What is OPEN now:
+
+- **Helpers still building (their PRs come to main one at a time):** The Trapdoor's own tower above its 5th floor, the owner
+  states in `assets/trapdoor/venue.json` and the side stair-and-lift core, with the eight lines from
+  `assets/foh/sales/wanted.md` that make the theatres' bars and merchandise stands appear (their money is ALREADY in the
+  books through `assets/money/venue.js`), two lines from `assets/money/wanted.md`, Fridays closing at 11:00 pm, and the early
+  team for a company booking (`day.early`); a comedy club and a live music club (`assets/venues/clubs/`); a cinema
+  (`assets/venues/cinema/`); licensing and filmed shows in the money files.
+- **Queued, not started (Jack's ticks of 2026-12-24; each built ready and sold from the Money panel's Buy tab, never given):**
+  an ice rink, a theatre school, a street festival, the hotel floor's design, the truck load-out for tours, photo sales and
+  lockers, memberships. Held by him: the rooftop bar. Cancelled by him: billboards.
+- **Waiting on Jack:** The Trapdoor's opening date (`"opens": null` in venue.json: the whole complex is shut and costs about
+  $4,000 a day); whether the towers over the three theatres stay (`THEATRES_ON` in `assets/street/towers/plan.js`,
+  `?theatretowers=0`); one team instead of two half shifts on weekday evenings (`oneShift` 4 to 5 in
+  `assets/trapdoor/staff/roster.json`, about $3,900 a week); whether the street fronts' REAL theatre and show names (Shubert,
+  Minskoff, Stephen Sondheim, Lena Horne, Harry Potter and the Cursed Child, SIX, & Juliet; near line 42659 of midtown.html)
+  are replaced by invented ones; whether premium seats sell too well.
+- **Openings now:** The Understudy 2026-12-21, Hamilton 2027-01-01, Beetlejuice 2027-01-02 (Jack, 2026-12-24), The Heist
+  2027-01-17. The Understudy is dark on New Year's Eve (`DARK_DATES`). Carol Morsani sells against its 2,551 reachable seats.
+- **Jack's standing rules made in these days:** new shows and expansions are paid with game money; from 2026-12-24 new
+  buyable things go in the Buy tab at a list price and are not his until he buys them; he owns The Trapdoor's building (b1,
+  f1 to f5, the kart yard): no rent, owner's costs; the floors above the 5th and six Broadway buildings can be bought by the
+  floor, a bought floor is empty and can be let or built on; a show at home can tour only with a second set he pays for, and
+  Hamilton and Beetlejuice tour at blockbuster figures; cars are traffic only, never drivable (the go-karts are separate); 12-hour
+  clock times; no real brands; at most four helpers at once on his laptop, with a ten-minute pause each hour.
+- **Checks:** `MIDTOWN.checkAll()` standing failures are still `show` and `lx` (301 / 313) on the Midtown side and
+  `vanWezel.day` on the Van Wezel side. On the Van Wezel side it now holds the day still at a quiet hour while its rows run
+  (#176; TRAPS.md). `flys` fails when run after a full `checkAll` in the same page. `carolMorsani.audience`'s floor probe now
+  looks 12 cm to each side before calling a crack a hole (#173). Node checks: `tools/money-check.mjs`,
+  `tools/trapdoor/schedule-check.mjs`, `tools/trapdoor/extras-check.mjs`, `tools/escape-rooms-check.mjs`,
+  `tools/wrong-way-choreo-check.mjs`, and each module's `tests/` (`assets/trapdoor/{axe,climb,vr,staff,karts}/tests/`,
+  `assets/street/towers/tests/`, `assets/foh/sales/tests/`).
+- **Known faults, open:** nobody has watched or heard anything built since #59 (stills, sampling and checks only); the Wrong
+  Way loft still appears over the stage once (too big for any door) and wagons pop at the store lane's ends; a few staff
+  sidesteps are quick enough to look like a dart; the arcade's far version is 292 triangles under its cap; VR's own view uses
+  about 50 MB on the card while he plays (the contract says 32); the escape rooms have no recorded voices; the climbing hall's
+  staff corner is bare; the Van Wezel's and Maestro's Cafe's older drinks boards show prices the books do not charge; rush
+  buyers are counted but not seated; purchases, loans, tours and bookings live in one browser's localStorage.
+- **Held since 2026-12-22 until Jack says:** Unity ("wait for unity"), the city beyond Broadway (sections s12 to s16, city
+  assembly, interiors round 2, airport wiring, street life), the people upgrade (PR #127, open), the auditorium chairs
+  (PR #132, open), compression, backstage Part B.
+- **The schedule site** (`Jackscreations21/test555`, live main `0c5ae10`): two places (theatres, The Trapdoor), booking that
+  shares localStorage with the game, refreshed with `node data/refresh.js <game checkout>`; its `other-shows.json` must agree
+  with `OPENINGS` (its `test/shows.test.js` fails if not).
+
 ## Where things stand
 
 - **The picture (HANDOFF's DONE blocks of 2026-12-22 cover #60–#78 and #79–#93).** The plain URL is THE SIDES: it opens at
