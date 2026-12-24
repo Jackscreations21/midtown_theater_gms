@@ -1,7 +1,7 @@
 // THE PERSIMMON IN THE GAME: what midtown.html hands over, and what it gets back (docs/venues-cinema.md; the lines midtown.html needs are in wanted.md). Only this file and the plan
 // are read with the page. The front is built when the camera can see it, the rooms when it is near, and if anything here fails it stops itself: never the page's own frame.
 import { LOT, W, zf, toLocal, zoneOf, onFront, toWorld, PROJ, AUDS, ax, AREA } from './plan.js';
-// H: { THREE, renderer, scene, camera, now(), street(), quality(), walk, audio(), requestRender(), solidChanged(), owner(), chosen() }
+// H: { THREE, renderer, scene, camera, now(), street(), quality(), wait(), walk, audio(), requestRender(), solidChanged(), owner(), chosen() }
 export function attach(H) {
   const st = { C: null, loading: null, on: new URLSearchParams(location.search).get('cinema') !== '0', errors: [], own: [false, null], far: null, farN: -1 }, big = AUDS[0], mid = [LOT.X0 - W / 2, LOT.Z0 - 2];
   const w = (a, b) => [toWorld(...a), toWorld(...b)], VIEWS = { 'v-cinema': ['The Persimmon', ...w([onFront(-2.6, 7.4)[0], 1.7, onFront(-2.6, 7.4)[1]], [onFront(-0.4, 0)[0], 4.1, onFront(-0.4, 0)[1]]), 'The cinema, from across the street'], 'v-cinema-hall': ['Cinema: front hall', ...w([4.0, 1.7, 5.4], [8.4, 1.5, 15]), 'The popcorn stand and the ticket desk'], 'v-cinema-1': ['Cinema: screen 1', ...w([ax(big, 0.9), 1.7, big.z0 + big.w / 2], [ax(big, big.L), -0.6, big.z0 + big.w / 2]), 'The biggest screen, from the back row'], 'v-cinema-booth': ['Cinema: projection', ...w([6.4, PROJ.y + 1.6, 38], [6.4, PROJ.y + 1.1, 58]), 'The projection corridor over the screens'] };
@@ -10,7 +10,7 @@ export function attach(H) {
   const near = p => Math.hypot(p.x - mid[0], p.z - mid[1]);
   // whose it is: the books are asked once a second (undefined: they are not loaded yet; null: not his; { from }: his since then)
   let ask = 9; const whose = dt => { if (!H.owner || (ask += dt) < 1) return; ask = 0; const q = H.owner(); if (q === undefined) return; const k = q ? q.from : null; if (k !== st.told) { st.told = k; API.setOwned(!!q, k); } };
-  function tick(dt) { if (!st.on) return false; try { whose(dt); } catch (e) { H.owner = null; st.errors.push('owner: ' + e); } if (!st.C) { if (!st.loading && H.street() && near(H.camera.position) < 185) start(); return false; } return run(dt); }
+  function tick(dt) { if (!st.on) return false; try { whose(dt); } catch (e) { H.owner = null; st.errors.push('owner: ' + e); } if (!st.C) { if (!st.loading && H.street() && !(H.wait && H.wait()) && near(H.camera.position) < 185) start(); return false; } return run(dt); }
   // (the street is not drawn from the theatres' insides, nor is the front: its group follows the street's)
   const run = safe('frame', dt => { const C = st.C, S = H.street(), z = C.where(H.camera.position), show = !!z || !!(S && S.shown && near(H.camera.position) < 190); if (C.root.visible !== show) C.root.visible = show; if (!show) { if (C.state.bodies) C.state.bodies.show(false); return false; } return C.update(dt); }, false);
   // the cull: past the hall, nothing else in the page can be seen. Everything of the scene but the lights and the cinema's own is hidden while the picture is drawn
