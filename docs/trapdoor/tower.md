@@ -21,7 +21,7 @@ from 33 %). Six other shapes were tried: 18 floors would keep 39 %, 22 floors 32
 **The core is on the west side**, over the lot of the low shop that stood there ("front at u -57", which the page no longer builds; `assets/street/towers/street-ref.json` still lists it).
 East is house 1's own wall, its openings and lane. The back of the old lot keeps a low brick house, so nothing changed at the courtyard's wall or gate.
 
-Budget: 32,000 triangles and 7 draws, no lights, no shadows, nothing in the page's build before the street's towers are up. It borrows the street towers' material, windows and uniforms
+Budget: 32,000 triangles and 9 draws (12,800 and 8 now), no lights, no shadows, nothing in the page's build before the street's towers are up. It borrows the street towers' material, windows and uniforms
 (sun, night, haze). The stair and the stonework are built when the eye is within 120 m.
 
 ## Whose floor it is

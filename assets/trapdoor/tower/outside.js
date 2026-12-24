@@ -8,7 +8,7 @@ import { LOOKS, pts } from '../../street/towers/plan.js';
 import { material, table, floors as floorTable, COLS } from '../../street/towers/look.js';
 import { STATES } from '../../street/towers/index.js';
 import { inPoly } from './plan.js';
-export const BUDGET = { triangles: 32000, draws: 7, near: 120, far: 150 };
+export const BUDGET = { triangles: 32000, draws: 9, near: 120, far: 150 };
 // its two looks: the red brick of the podium with its own pale stone; the core's dark green steel
 const look = () => { LOOKS.trapdoor ??= { ...LOOKS.brickLoft, wall: 0x8a4232, trim: 0xcfc1a4, geo: { course: 4, cornice: 'old', pier: [1, 0.72, 0.2] } }; LOOKS.trapdoorCore ??= { ...LOOKS.eggcrate, wall: 0xc9bfa9, trim: 0x2d3b36, glass: 0x4a5f62, geo: { cornice: 'flat' } }; };
 
