@@ -1,0 +1,35 @@
+{
+ "version": 1,
+ "note": "Every number of The Persimmon's money. US dollars. No real money anywhere. Sources and which are estimates: docs/venues-cinema.md. Change one here and the books follow.",
+ "tickets": {
+  "adult": { "matinee": 15, "evening": 19 }, "child": { "matinee": 11.5, "evening": 13.5 }, "senior": { "matinee": 12, "evening": 14.5 },
+  "matineeBefore": 1020, "matineeNote": "minutes: shows that start before 5:00 pm",
+  "bargainDay": 2, "bargain": 10, "bargainNote": "Tuesdays, every seat (not in a holiday week)"
+ },
+ "stand": {
+  "share": 0.66, "shareNote": "parties who stop at the stand", "stockPct": 20,
+  "combos": [
+   { "name": "The Whole Orchard: big popcorn, two drinks, a sweet", "short": "THE WHOLE ORCHARD", "sub": "big popcorn, two drinks, a sweet", "price": 28.5, "heads": 2, "of": 3 },
+   { "name": "The Pip: small popcorn and a drink", "short": "THE PIP", "sub": "small popcorn and a drink", "price": 14.5, "heads": 1, "of": 4 }
+  ],
+  "items": [
+   { "name": "Popcorn, bucket", "price": 11.5, "kind": "popcorn", "of": 5 }, { "name": "Popcorn, bag", "price": 8.75, "kind": "popcorn", "of": 6 }, { "name": "Hot-honey popcorn", "price": 12.5, "kind": "popcorn", "of": 2 },
+   { "name": "Fizzwick cola", "price": 7.25, "kind": "drink", "of": 6 }, { "name": "Persimmon soda", "price": 7.5, "kind": "drink", "of": 3 }, { "name": "Cloudberry slush", "price": 7.75, "kind": "drink", "of": 2 }, { "name": "Still water", "price": 5.25, "kind": "drink", "of": 2 },
+   { "name": "Gumdrop Weather", "price": 5.75, "kind": "sweet", "of": 3 }, { "name": "Choc Pebbles", "price": 6.25, "kind": "sweet", "of": 3 }, { "name": "Soft pretzel", "price": 8.5, "kind": "hot", "of": 2 }, { "name": "Nachos and cheese", "price": 9.75, "kind": "hot", "of": 2 }
+  ]
+ },
+ "screenAds": 0.28, "screenAdsNote": "what the advertisements before the film bring a head (an estimate)",
+ "staff": {
+  "extraPct": 14,
+  "roles": [
+   { "id": "manager", "name": "Manager", "rate": 32, "quiet": 1, "busy": 1 }, { "id": "box", "name": "Box office", "rate": 19, "quiet": 1, "busy": 1 }, { "id": "stand", "name": "Popcorn stand", "rate": 19, "quiet": 2, "busy": 4 },
+   { "id": "usher", "name": "Ushers", "rate": 19, "quiet": 2, "busy": 3 }, { "id": "projection", "name": "Projectionist", "rate": 29, "quiet": 1, "busy": 1 }, { "id": "cleaner", "name": "Night cleaners", "rate": 23.5, "hours": 10 }
+  ],
+  "note": "how many at once from an hour before the first film to half an hour after the last; busy: Fridays from 5:00 pm, weekends and holiday weeks. The rates are The Trapdoor's own"
+ },
+ "place": { "sqFtYear": 48, "note": "rent, a square foot a year: the $4,000,000 buys the business and everything in it (screens, seats, projectors, the front), not the space" },
+ "powerSqFtYear": 6, "insuranceDay": 190,
+ "upkeep": [ { "name": "Projectors, sound and screens", "amount": 230 }, { "name": "Seats, carpets and running repairs", "amount": 170 }, { "name": "Put by for new projectors and seats", "amount": 520 }, { "name": "Cleaning supplies and rubbish", "amount": 95 } ],
+ "cardPct": 3, "advertisingPct": 2.5, "royaltyPct": 0,
+ "week": 16000
+}
