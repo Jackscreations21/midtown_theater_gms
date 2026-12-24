@@ -94,7 +94,7 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     keep: before => Object.fromEntries([...totals].filter(([k]) => k.slice(0, 10) < before)), restore: o => { let n = 0; for (const k in o) { const v = o[k]; if (dateOf(k.slice(0, 10)) && Array.isArray(v) && v.length === 2 && v.every(Number.isSafeInteger) && !totals.has(k)) { totals.set(k, [v[0], v[1]]); n++; } } return n; },
     print: seedOf(JSON.stringify([rates, start, Object.entries(houses).map(([h, H]) => [h, H.curtain, H.matinee, H.matineeDays, H.opens, H.dark]), venue && venue.print])).toString(36),
     // what the builder took at his word (rates.json's `charged`), from its date on
-    charged: now => (Array.isArray(rates.charged) ? rates.charged : []).filter(c => c && Number.isSafeInteger(c.price) && c.price > 0 && dateOf(c.date) && (!now || c.date <= now.key)),
+    charged: now => (Array.isArray(rates.charged) ? rates.charged : []).filter(c => c && Number.isSafeInteger(c.price) && c.price >= 0 && dateOf(c.date) && (!now || c.date <= now.key)),
     balance(now, buys = []) { return seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) - sum(this.charged(now), c => c.price); } };
 }
 export function longDate(k) { const d = dateOf(k); return `${'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')[d.getDay()]} ${d.getDate()} ${'January February March April May June July August September October November December'.split(' ')[d.getMonth()]}`; }

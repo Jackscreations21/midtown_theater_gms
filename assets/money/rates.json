@@ -184,7 +184,10 @@
  "chargedNote": "things he paid for by telling the builder to take the money: no receipt. Each comes off the balance from its date and is listed under Bought",
  "charged": [
   { "item": "A new attraction: the go-kart track", "price": 2000000, "date": "2026-12-23", "note": "charged at his word, no receipt" },
-  { "item": "Add to an attraction: three go-kart track layouts", "price": 400000, "date": "2026-12-23", "note": "charged at his word, no receipt" }
+  { "item": "Add to an attraction: three go-kart track layouts", "price": 400000, "date": "2026-12-23", "note": "charged at his word, no receipt" },
+  { "item": "Add to an attraction: the climbing hall", "price": 400000, "date": "2026-12-24", "note": "charged at his word, no receipt" },
+  { "item": "Add to an attraction: the virtual reality bays", "price": 400000, "date": "2026-12-24", "note": "charged at his word, no receipt" },
+  { "item": "An extra floor: axe throwing and darts", "price": 0, "date": "2026-12-24", "note": "his decision: built without charge this once (list price $6,500,000)" }
  ],
  "projects": [
   { "n": 1, "id": "show-small", "group": "Shows", "name": "A new small show", "what": "One act, about five actors, in Theatre 2's size of house", "price": 900000, "note": "off-Broadway shows of that size were made for $500,000 and $1 million" },
