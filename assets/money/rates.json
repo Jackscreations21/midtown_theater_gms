@@ -132,14 +132,15 @@
  },
  "trapdoor": {
   "name": "The Trapdoor",
-  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": null, "minigolf": null },
+  "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": null },
   "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
   "sales": {
    "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },
    "bowling": { "weekday": 50, "evening": 65, "weekend": 80, "eveningFrom": "17:00", "shoes": 6, "note": "a lane for an hour (up to six people): weekday, weekday evening, weekend or holiday; then shoe hire a head. Manhattan lanes ask about $50 an hour, or $9 to $12 a head a game" },
    "arcade": { "each": 26, "note": "what one visitor puts on a play card; a whole afternoon out at a place like this is about $35" },
    "lasertag": { "each": 14, "note": "a match; $10 to $15 is usual" },
-   "minigolf": { "each": 16, "note": "a round of nine glowing holes; New York asks $12 to $22 for eighteen" },
+   "minigolf": { "each": 16, "note": "a round of eighteen glowing holes; New York asks $12 to $22" },
+   "karts": { "each": 32, "note": "one driver, one heat of eight minutes; indoor tracks round New York ask $27 to $35 a race" },
    "cafe": { "each": 15, "note": "food and drink a head at the cafe" },
    "party": { "room": 350, "each": 32, "note": "a party room for the afternoon, then food and a host a head" },
    "shop": { "each": 9, "note": "what somebody who stops at the shop spends, on average" }
@@ -148,37 +149,35 @@
    "cafe": { "pct": 27, "name": "Food and drink bought in", "note": "Dave & Buster's pays 25 to 26 % of its food sales" },
    "party": { "pct": 20, "name": "Party food and balloons", "note": "of the party money" },
    "shop": { "pct": 45, "name": "Things for the shop", "note": "" },
+   "karts": { "pct": 9, "name": "Fuel, charging and tyres", "note": "of the kart money: about $1.40 of petrol for a gas heat, 60 cents of electricity for an electric one, and a set of tyres every few hundred laps" },
    "arcade": { "pct": 9, "name": "Prizes", "note": "Dave & Buster's pays 8 % of its games money" }
   },
   "wages": {
    "extraPct": 14, "extraNote": "payroll tax and workers' insurance on top of the hourly wage",
    "aroundHours": 1.5, "aroundNote": "paid hours before opening and after closing",
    "note": "people on at once, on average, on a weekday and on a weekend or holiday; the hour's pay is the New York area's average for the job (2023) plus about a tenth. New York's minimum is $17",
+   "rolesNote": "the staff the building really has: assets/trapdoor/staff/roster.json (keep the two alike). hours: a short shift of so many hours instead of the whole paid day",
    "roles": [
-    { "floor": "f1", "for": null, "name": "Front desk", "rate": 19, "weekday": 1, "weekend": 3, "note": "" },
-    { "floor": "f1", "for": null, "name": "Cafe servers", "rate": 21, "weekday": 2, "weekend": 4, "note": "" },
-    { "floor": "f1", "for": null, "name": "Cooks", "rate": 22.5, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "f1", "for": null, "name": "Party hosts", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "f1", "for": null, "name": "Cleaner", "rate": 23, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "f2", "for": "escape", "name": "Game masters", "rate": 21, "weekday": 3, "weekend": 5, "note": "each watches two or three rooms from the camera room" },
-    { "floor": "f2", "for": "escape", "name": "Reset crew", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "f2", "for": "escape", "name": "Props technician", "rate": 32, "weekday": 0.5, "weekend": 1, "note": "" },
-    { "floor": "f2", "for": "escape", "name": "Cleaner", "rate": 23, "weekday": 0.5, "weekend": 1, "note": "" },
-    { "floor": "f3", "for": "arcade", "name": "Arcade attendants", "rate": 19, "weekday": 1, "weekend": 3, "note": "" },
-    { "floor": "f3", "for": "arcade", "name": "Prize counter", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "f3", "for": "arcade", "name": "Arcade technician", "rate": 32, "weekday": 1, "weekend": 1, "note": "" },
-    { "floor": "f3", "for": "arcade", "name": "Cleaner", "rate": 23, "weekday": 0.5, "weekend": 1, "note": "" },
-    { "floor": "f4", "for": "bowling", "name": "Lane attendants", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "f4", "for": "bowling", "name": "Shoe desk", "rate": 19, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "f4", "for": "bowling", "name": "Pinsetter technician", "rate": 34, "weekday": 1, "weekend": 1, "note": "keeps the twelve pinsetters going and does nothing else" },
-    { "floor": "f4", "for": "bowling", "name": "Cleaner", "rate": 23, "weekday": 0.5, "weekend": 1, "note": "" },
-    { "floor": "b1", "for": "lasertag", "name": "Laser tag marshals", "rate": 20, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "b1", "for": "minigolf", "name": "Mini golf desk", "rate": 19, "weekday": 1, "weekend": 1, "note": "" },
-    { "floor": "b1", "for": "lasertag", "name": "Laser tag technician", "rate": 32, "weekday": 0.5, "weekend": 1, "note": "" },
-    { "floor": "b1", "for": "lasertag|minigolf", "name": "Cleaner", "rate": 23, "weekday": 0.5, "weekend": 1, "note": "" },
-    { "floor": "all", "for": null, "name": "Managers", "rate": 34, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "all", "for": null, "name": "Security", "rate": 23, "weekday": 1, "weekend": 2, "note": "" },
-    { "floor": "all", "for": null, "name": "Building engineer", "rate": 38, "weekday": 1, "weekend": 1, "note": "lifts, boilers, air" }
+    { "floor": "f1", "for": null, "name": "General manager", "rate": 46, "weekday": 1, "weekend": 1, "hours": 8.5 },
+    { "floor": "f1", "for": null, "name": "Duty manager", "rate": 32, "weekday": 1, "weekend": 1 },
+    { "floor": "f1", "for": null, "name": "Front desk", "rate": 19, "weekday": 3, "weekend": 4 },
+    { "floor": "f2", "for": "escape", "name": "Game master", "rate": 21, "weekday": 4, "weekend": 6 },
+    { "floor": "f2", "for": "escape", "name": "Set crew", "rate": 24, "weekday": 1, "weekend": 2 },
+    { "floor": "f4", "for": "bowling", "name": "Bowling host", "rate": 19, "weekday": 4, "weekend": 5 },
+    { "floor": "f4", "for": "bowling", "name": "Pinsetter technician", "rate": 34, "weekday": 1, "weekend": 1 },
+    { "floor": "f3", "for": "arcade", "name": "Arcade attendant", "rate": 19, "weekday": 3, "weekend": 3 },
+    { "floor": "f3", "for": "arcade", "name": "Arcade technician", "rate": 32, "weekday": 1, "weekend": 1 },
+    { "floor": "b1", "for": "lasertag", "name": "Laser tag marshal", "rate": 19, "weekday": 4, "weekend": 4 },
+    { "floor": "b1", "for": "minigolf", "name": "Mini golf host", "rate": 19, "weekday": 2, "weekend": 2 },
+    { "floor": "f1", "for": null, "name": "Café staff", "rate": 21, "weekday": 3, "weekend": 6 },
+    { "floor": "f1", "for": null, "name": "Party host", "rate": 19, "weekday": 1, "weekend": 2 },
+    { "floor": "f1", "for": null, "name": "Cleaner", "rate": 23, "weekday": 3, "weekend": 6 },
+    { "floor": "f1", "for": null, "name": "Security", "rate": 24, "weekday": 1, "weekend": 2 },
+    { "floor": "f1", "for": null, "name": "Maintenance", "rate": 34, "weekday": 1, "weekend": 1 },
+    { "floor": "yard", "for": "karts", "name": "Track marshals", "rate": 20, "weekday": 4, "weekend": 4 },
+    { "floor": "yard", "for": "karts", "name": "Kart mechanic", "rate": 34, "weekday": 1, "weekend": 1 },
+    { "floor": "yard", "for": "karts", "name": "Kart desk and helmets", "rate": 19, "weekday": 1, "weekend": 1 },
+    { "floor": "f1", "for": null, "name": "Night cleaner", "rate": 25, "weekday": 3, "weekend": 4, "hours": 3 }
    ]
   },
   "repairs": {
@@ -188,18 +187,24 @@
    "arcade": [{ "name": "Parts and repairs for the machines", "amount": 520, "note": "" }, { "name": "Put by for new machines", "amount": 650, "note": "a machine lasts five to seven years" }],
    "bowling": [{ "name": "Pinsetter parts and lane oil", "amount": 560, "note": "twelve pinsetters" }, { "name": "Pins, balls and shoes", "amount": 120, "note": "a set of pins lasts a year or so" }, { "name": "Put by for new lanes and pinsetters", "amount": 480, "note": "" }],
    "lasertag": [{ "name": "Vests, phasers and batteries", "amount": 190, "note": "" }, { "name": "Put by for new kit", "amount": 160, "note": "" }],
+   "karts": [{ "name": "Kart parts and brakes", "amount": 260, "note": "twenty karts, on the days they run" }, { "name": "Put by for new karts", "amount": 240, "note": "a kart lasts about five years: $8,000 to $12,000 each" }],
    "minigolf": [{ "name": "Putters, balls, paint and carpet", "amount": 110, "note": "" }, { "name": "Put by for new holes", "amount": 80, "note": "" }],
    "all": [{ "name": "Lifts: service and inspections", "amount": 260, "note": "two for visitors, one for freight" }, { "name": "Roof, air, plumbing and fire alarms", "amount": 700, "note": "" }, { "name": "Cleaning supplies", "amount": 180, "note": "" }]
   },
+  "yard": { "rentDay": 620, "insuranceDay": 310, "powerDay": 45, "note": "the go-kart courtyard, every day whether it runs or not: ground rent for 25,700 square feet of back land, the extra insurance a kart track needs, chargers and yard lights" },
   "building": {
    "floorSqFt": 17500, "floorSqFtNote": "measured from the building's own plan (1,630 square metres a floor)",
    "rentSqFtYear": 38, "rentNote": "rent for each floor in use. Shops at street level on Times Square ask $960 and up, but four of these five floors are up or down stairs; $38 keeps rent near a fifth of the takings",
-   "powerSqFtYear": 6, "powerNote": "electricity at 28 cents a unit for a busy building (about 16 units a square foot a year), and gas and water",
+   "powerSqFtYear": 6, "shutPowerPct": 25, "shutPowerNote": "before the opening: heating low, a few lights", "powerNote": "electricity at 28 cents a unit for a busy building (about 16 units a square foot a year), and gas and water",
    "insuranceDay": 700, "insuranceNote": "public liability for a place where people run about in the dark: about 2 % of the takings",
    "cardPct": 3, "cardNote": "card fees",
    "advertisingPct": 3, "advertisingNote": ""
   }
  },
+ "chargedNote": "things he paid for by telling the builder to take the money: no receipt. Each comes off the balance from its date and is listed under Bought",
+ "charged": [
+  { "item": "A new attraction: the go-kart track", "price": 2000000, "date": "2026-12-23", "note": "charged at his word, no receipt" }
+ ],
  "projects": [
   { "n": 1, "id": "show-small", "group": "Shows", "name": "A new small show", "what": "One act, about five actors, in Theatre 2's size of house", "price": 900000, "note": "off-Broadway shows of that size were made for $500,000 and $1 million" },
   { "n": 2, "id": "show-full", "group": "Shows", "name": "A new full musical", "what": "Two acts, a company of twenty or so, a full set and lights", "price": 7500000, "note": "smaller musicals and revivals come in under $10 million" },

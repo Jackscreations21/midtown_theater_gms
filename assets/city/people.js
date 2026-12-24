@@ -147,11 +147,12 @@ export async function loadPeople(opts = {}) {
   const loader = new GLTFLoader();
   const tl = new THREE.TextureLoader();
   const tex = (name, srgb) => new Promise((res, rej) => tl.load(base + name, t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; res(t); }, undefined, rej));
-  const [gBodies, gClips, skinF, skinM, normF, normM, hair1, hair2, hairn1, hairn2, eye] = await Promise.all([
+  const [gBodies, gClips, skinF, skinM, normF, normM, hair1, hair2, hairn1, hairn2, eye, lods] = await Promise.all([
     loader.loadAsync(base + 'people.glb'), loader.loadAsync(base + 'people-clips.glb'),
     tex('skin_f.jpg', true), tex('skin_m.jpg', true), tex('norm_f.jpg'), tex('norm_m.jpg'), tex('hair1.jpg', true), tex('hair2.jpg', true),
-    tex('hairn1.jpg'), tex('hairn2.jpg'), tex('eye.png', true)]);
-  const L = LIB = { base, sexes: {}, tex: { skin: { f: skinF, m: skinM }, norm: { f: normF, m: normM }, hair1, hair2, hairn1, hairn2, eye }, mats: new Set(), stats: {} };
+    tex('hairn1.jpg'), tex('hairn2.jpg'), tex('eye.png', true),
+    fetch(base + 'people-lods.json').then(r => r.ok ? r.json() : null).catch(() => null)]);
+  const L = LIB = { base, sexes: {}, tex: { skin: { f: skinF, m: skinM }, norm: { f: normF, m: normM }, hair1, hair2, hairn1, hairn2, eye }, mats: new Set(), stats: {}, lods };
   L.ref = { f: imageMeanLinear(skinF.image, true), m: imageMeanLinear(skinM.image, true), hair1: imageMeanLinear(hair1.image), hair2: imageMeanLinear(hair2.image), eye: imageMeanLinear(eye.image) };
   gBodies.scene.updateMatrixWorld(true);
   for (const key of TYPES) L.sexes[key] = prepSex(L, gBodies.scene, key);
@@ -272,7 +273,8 @@ function prepSex(L, scene, key) {
     shoulder: J('upperarm_l').y, neck: J('neck_01').y - 0.012, chin, headJ: hj, top, headHalfW, nose, mouth,
     shX: J('upperarm_l').x, elX: J('lowerarm_l').x, wrX: J('hand_l').x, pelvisY: J('pelvis').y, height: top };
   // the processed body at each level
-  S.body = [0, 1, 2].map(l => prepBody(L, S, S.proxies['body_' + l], l));
+  // (the middle and far bodies are the full one with fewer triangles, people-lods.json: people.glb's own were cut in islands and gaped at the waist and shoulders)
+  S.body = [prepBody(L, S, S.proxies.body_0, 0)]; for (const l of [1, 2]) S.body[l] = lodBody(L, S, l) || prepBody(L, S, S.proxies['body_' + l], l);
   { // the chest's half-width and depth (for shirts hanging straight) and the thigh's radius (for trousers), from the smoothed body
     const g = S.body[0].g; let rx = 0, z0 = 9, z1 = -9, tr = 0; const a0 = S.jpos(S.idx.thigh_l), a1 = S.jpos(S.idx.foot_l), ax = a1.clone().sub(a0).normalize(), v = new THREE.Vector3();
     for (let i = 0; i < g.n; i++) { const x = g.p[i * 3], y = g.p[i * 3 + 1], z = g.p[i * 3 + 2], zn = g.zk[i * 2];
@@ -367,6 +369,13 @@ function weld(g, eps = 1e-5) {
   const map = new Map(), wid = new Int32Array(g.n); let nW = 0; const inv = 1 / eps;
   for (let i = 0; i < g.n; i++) { const k = Math.round(g.p[i * 3] * inv) + ',' + Math.round(g.p[i * 3 + 1] * inv) + ',' + Math.round(g.p[i * 3 + 2] * inv); let w = map.get(k); if (w === undefined) { w = nW++; map.set(k, w); } wid[i] = w; }
   return { wid, nW };
+}
+// a lighter body made of the full one's own vertices, by its list of triangles (tools/city-people-lods.js): closed, and the same figure
+function lodBody(L, S, lod) {
+  const f = S.body[0].g, D = L.lods; if (!D || !D.n || D.n[S.sex] !== f.n || !D[S.sex]) return null; const raw = atob(D[S.sex][lod - 1].idx), u8 = Uint8Array.from(raw, c => c.charCodeAt(0)), src = new Uint16Array(u8.buffer), map = new Map(), idx = new Uint32Array(src.length);
+  for (let i = 0; i < src.length; i++) { let v = map.get(src[i]); if (v === undefined) { v = map.size; map.set(src[i], v); } idx[i] = v; } const from = [...map.keys()], g = { ...f, n: from.length, idx };
+  for (const k of Object.keys(f)) { const a = f[k]; if (!ArrayBuffer.isView(a) || k === 'idx' || a.length % f.n) continue; const w = a.length / f.n, b = new a.constructor(from.length * w); from.forEach((s, i) => { for (let j = 0; j < w; j++) b[i * w + j] = a[s * w + j]; }); g[k] = b; }
+  return { g, geo: gToGeometry(g), tris: idx.length / 3 };
 }
 function prepBody(L, S, mesh, lod) {
   const g = gFromMesh(S, mesh), lm = S.lm;
@@ -2431,14 +2440,14 @@ class Crowd {
       if (M.lodT[i] >= 1) { if (M.lod[i] === 1 && d > D1 + LOD_DIST.hyst) { M.lod[i] = 2; M.lodT[i] = 0; } else if (M.lod[i] === 2 && d < D1 - LOD_DIST.hyst) { M.lod[i] = 1; M.lodT[i] = 0; } }
       else M.lodT[i] = Math.min(1, M.lodT[i] + dt / LOD_DIST.fade);
       let f = M.lodT[i] >= 1 ? (M.lod[i] === 1 ? 1 : 0) : (M.lod[i] === 2 ? 1 - M.lodT[i] : M.lodT[i]);
-      if (this.poolN && d < this.poolDist && M.lod[i] === 1) {   // a candidate for the near pool: keep the nearest poolN (insertion)
-        let k = Math.min(this.candN, this.poolN - 1); if (this.candN < this.poolN || d < this.candD[k]) { while (k > 0 && this.candD[k - 1] > d) { this.candD[k] = this.candD[k - 1]; this.candI[k] = this.candI[k - 1]; k--; } this.candD[k] = d; this.candI[k] = i; if (this.candN < this.poolN) this.candN++; } }
-      const pe = this.pool.get(i);
-      if (pe) { if (pe.t >= 1) continue; f = 1 - pe.t; }        // promoted: the mid instance dithers out as the near person dithers in
+      const pe = this.pool.get(i), dP = pe && pe.want ? d - 0.8 : d;
+      if (this.poolN && M.lod[i] === 1 && dP < this.poolDist) {   // a candidate for the near pool: keep the nearest poolN (insertion); whoever is in it counts as 0.8 m nearer, so two at about the same distance do not keep changing places (and stay half dissolved)
+        let k = Math.min(this.candN, this.poolN - 1); if (this.candN < this.poolN || dP < this.candD[k]) { while (k > 0 && this.candD[k - 1] > dP) { this.candD[k] = this.candD[k - 1]; this.candI[k] = this.candI[k - 1]; k--; } this.candD[k] = dP; this.candI[k] = i; if (this.candN < this.poolN) this.candN++; } }
+      if (pe) { if (pe.t >= 1) continue; f = 1 - pe.t; }        // promoted: the mid instance dithers out as the near person dithers in (and no far body with them)
       dyn[o + 6] = f;
       const key = sex * 32 + M.style[i];
       if (f > 0) { const b = this.bkey.get(key * 4 + 1); b.ids[b.count++] = i; mid++; }
-      if (f < 1) { const b = this.bkey.get(key * 4 + 2); b.ids[b.count++] = i; far++; }
+      if (f < 1 && !pe) { const b = this.bkey.get(key * 4 + 2); b.ids[b.count++] = i; far++; }
     }
     if (this.poolN) this._poolUpdate(dt);
     let tris = 0, draws = 0;
