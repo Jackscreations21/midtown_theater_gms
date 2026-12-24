@@ -335,6 +335,7 @@
    "floor": "f5",
    "for": "axe",
    "weekday": 3,
+   "breaks": 1,
    "weekend": 4,
    "rate": 19,
    "swap": 20
