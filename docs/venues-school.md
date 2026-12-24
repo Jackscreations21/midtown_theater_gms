@@ -2,7 +2,7 @@
 
 Jack, 2026-12-24, ticking it on a list: "build all this stuff bont dont gime it to me yet. just make a tab of stuff i can buy and put it all in there." The Buy tab's theatre school, $1,200,000: built and ready, shut until he buys it.
 
-`assets/venues/school/`. To see it on its own: `venue-school.html` (`?clock=5:20pm&date=2027-01-13&owned=0&at=street&detail=0`; in the console, `VS`). The lines the game and the books need are in [`assets/venues/school/wanted.md`](../assets/venues/school/wanted.md); until they are in, the game loads none of this.
+`assets/venues/school/`. To see it on its own: `venue-school.html` (`?clock=5:20pm&date=2027-01-13&owned=0&at=street&detail=0`; in the console, `VS`). Wired into the game on 24 December 2026 (look for `SCHOOL` in `midtown.html`); what it uses of the page and the books is in [`assets/venues/school/wanted.md`](../assets/venues/school/wanted.md).
 
 ## In plain English
 
@@ -91,12 +91,15 @@ Budget: 100,000 triangles and 60 draws for the rooms on show; the street door 3,
 | The top floor | 91,500 and 41 | 22,700 and 41 |
 | The stairs, at worst | 99,600 and 33 | 21,600 and 33 |
 
-People are over and above that. Whole pictures at 1280 × 720, mirror included: 140,000 to 260,000 triangles and 20 to 50 draws; a full showcase 380,000 and 26. Its own work is 0.3 to 1.8 ms a frame. In a scratch copy of the game: 6.1 ms a frame in an acting room; built in slices over 15 to 24 s, the longest stop 0.16 s while building and 0.23 s for one frame on first going in.
+People are over and above that. Whole pictures at 1280 × 720, mirror included: 140,000 to 260,000 triangles and 20 to 50 draws; a full showcase 380,000 and 26. Its own work is 0.3 to 1.8 ms a frame. In the game: 6 ms a frame inside; built in slices over 13 to 26 s once he is near its door (longest while The Trapdoor is loading too), the longest stop of its own 0.35 s, and none on going in.
 
 Tests: `node assets/venues/school/tests/run.mjs` (21 checks). In the page, `MIDTOWN.venues.school.check()`.
 
 ### Traps met
 
-- **`people.js` paints everybody's legs as skin at its far level**, whatever they wear. Put right here for these people; the line for everybody else is in `wanted.md`.
-- Set by hand with `setOwned(true)`, the school is taken back as soon as the books load and say otherwise, even with him inside (he is put on the pavement). To try it, buy it.
+- **`people.js` painted everybody's legs as skin at its far level**, whatever they wore. Mended there since.
+- Set by hand with `setOwned(true)`, the school is taken back when the books load and say otherwise, even with him inside (he is put on the pavement). To try it, buy it.
+- **The first moment inside stood still for a second**: everything went to the graphics card at once. It is now drawn once while it is built, a place at a time, in a corner of the picture the next frame covers (`firstDraw` in `page.js`).
+- The closest detail of `people.js` took 2.8 s to make ready, in one frame. The school does without it, as the rink does.
+- Which seat he means goes by where he looks along the floor: looking steeply down at one used to find none.
 - A line of dancers going down a room must join the end of the queue as it will be when they arrive, not as it was when they left.
