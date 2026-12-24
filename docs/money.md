@@ -99,10 +99,28 @@ From 24 December 2026 an ordinary weekday is open 4:00 pm to 9:00 pm (`weekday` 
 
 | | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Week |
 |---|---|---|---|---|---|---|---|---|
-| Before (10 to 8, rent) | -7,447 | -9,488 | -8,509 | -8,957 | -9,937 | 18,517 | 21,231 | -4,590 |
-| After (4 to 9, his building, climbing open) | -3,424 | -5,150 | -3,687 | -4,253 | -4,897 | 27,252 | 29,940 | 35,781 |
+| Weekdays 10 to 8, rent paid | -7,447 | -9,488 | -8,509 | -8,957 | -9,937 | 18,517 | 21,231 | -4,590 |
+| Weekdays 4 to 9, his building, climbing | -3,424 | -5,150 | -3,687 | -4,253 | -4,897 | 27,252 | 29,940 | 35,781 |
+| With the changes below, and virtual reality | -3,521 | -5,167 | -3,772 | -3,322 | -3,384 | 34,035 | 37,432 | 52,301 |
+
+A holiday week (15 to 21 February 2027): 121,452, then 178,477, then 236,780.
 
 An evening loses about what a shut day would cost, so it pays to open. (`tools/money-check.mjs`; the figures move a little when the crowd does.)
+
+## Ways to earn more (24 December 2026)
+
+- **Peak prices**: an escape room is $45, and $49 on Friday from 5:00 pm, at weekends and in holiday weeks. The Escape Game at Times Square asks [$47, or $43 for bigger parties](https://theescapegame.com/times-square/parties-and-events); I found no published gap between weekday and weekend in New York, so the $4 is my estimate. The last games cannot start later inside the hours there are: on Saturday the last begins at 10:00 pm.
+- **Company bookings** (`groups` in `venue.json`): 15 to 30 people on a weekday, $36 to $62 a head with a platter and a host, a least sum for the evening. New York team outings are quoted at [$40 to $60 a head](https://escapetheroom.com/corporate-events/). About two in five weekdays have one.
+- **Combo wristbands** (`passes`): two things 10 % off, three 15 % off. About one party in five buys one. Every ticket counts at its full price on its own floor; what the band takes off is a line on the 1st floor.
+- **The go-karts** keep their $32 (tracks round New York ask $27 to $35). They lost money because the heats were half empty: more people come for them now. A Saturday goes from $1,320 lost to $1,068 made. Their crew is as it was.
+- **Party rooms** are taken more often. An evening's escape rooms are fuller (72 % against 60 %): the same teams in fewer hours.
+- **Carol Morsani Hall** is filled out of the 2,551 seats people can reach, not all 3,203 modelled, in the game and here alike: about 2,300 tickets a show where nearly every night had sold out. A week keeps $671,369; it was $832,431.
+
+## The sponsors
+
+`assets/money/sponsors.json` (nine things, two or three invented companies each) and `sponsors.js`. The Money panel's Sponsors tab: nothing is sponsored until he chooses; a deal pays on the day it starts and on that day of each month, and when its term is over he chooses again. Kept in `midtown.money.sponsors`: `{ deals: [{ thing, offer, from }] }`. A thing with no opening date cannot be signed for yet. The names go under the marquees, on the league boards, in the passage to the track and on the board of thanks in The Trapdoor's lobby.
+
+Sizes: small theatres ask [$2,500](https://www.playersring.org/sponsor/) for a show's sponsor, bigger ones [$5,000 to $25,000](https://www.purplerosetheatre.org/?p=453) or [$15,000 to $50,000](https://www.hartfordstage.org/production-sponsor) for a production; a local team's banner is [$250 to $1,000 a season](https://www.teamsnap.com/blog/brand-marketing/cost-to-sponsor-a-local-sports-team). I found no price for a bowling league, so those are near the team's. All of them taken together bring about $24,000 to $29,000 a month.
 
 ## The 5th floor
 

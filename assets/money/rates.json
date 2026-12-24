@@ -135,7 +135,7 @@
   "opened": { "escape": "2026-12-23", "arcade": "2026-12-23", "bowling": "2026-12-23", "lasertag": "2026-12-23", "minigolf": "2026-12-23", "karts": "2026-12-23", "axe": "2026-12-24", "climb": "2026-12-24", "vr": "2026-12-24" },
   "openedNote": "the first day each attraction takes money, once it is really in the building. null: the first day this browser finds it open (put the date here when it is built, so every browser agrees)",
   "sales": {
-   "escape": { "each": 45, "note": "a player's ticket; the US median is $44.99" },
+   "escape": { "each": 45, "peak": 49, "peakFrom": "17:00", "note": "a player's ticket; the US median is $44.99. peak: Fridays from 5:00 pm, weekends and holiday weeks. The Escape Game at Times Square asks $47" },
    "bowling": { "weekday": 50, "evening": 65, "weekend": 80, "eveningFrom": "17:00", "shoes": 6, "note": "a lane for an hour (up to six people): weekday, weekday evening, weekend or holiday; then shoe hire a head. Manhattan lanes ask about $50 an hour, or $9 to $12 a head a game" },
    "arcade": { "each": 26, "note": "what one visitor puts on a play card; a whole afternoon out at a place like this is about $35" },
    "lasertag": { "each": 14, "note": "a match; $10 to $15 is usual" },
@@ -152,6 +152,7 @@
    "cafe": { "pct": 27, "name": "Food and drink bought in", "note": "Dave & Buster's pays 25 to 26 % of its food sales" },
    "package": { "pct": 24, "name": "Cakes, food and balloons for the packages", "note": "a cake from the cafe is about $45" },
    "league": { "pct": 6, "name": "Prizes and trophies", "note": "" },
+   "corp": { "pct": 22, "name": "Platters for the company bookings", "note": "" },
    "party": { "pct": 20, "name": "Party food and balloons", "note": "of the party money" },
    "shop": { "pct": 45, "name": "Things for the shop", "note": "" },
    "karts": { "pct": 9, "name": "Fuel, charging and tyres", "note": "of the kart money: about $1.40 of petrol for a gas heat, 60 cents of electricity for an electric one, and a set of tyres every few hundred laps" },
