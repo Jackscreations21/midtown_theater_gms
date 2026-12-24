@@ -5,13 +5,13 @@ ES modules through an importmap from the jsDelivr CDN, no framework, no build st
 auditorium, `assets/midtown-auditorium.glb`, CC BY 4.0), Theatre 2 beside it, a lobby and backstage
 behind both, **Van Wezel Hall** (`assets/van-wezel-hall.glb`) and **Carol Morsani Hall**
 (`assets/carol-morsani-hall.glb`) east along the street, a first-person walk, a Build mode, a lighting
-engine, and four houses with productions on one game clock (below; Beetlejuice dark until it has a date). This repository was split out of `gms-theater` (the Palace / "THE HOUSE" game) on
+engine, and four houses with productions on one game clock (below; Beetlejuice opens 2027-01-02). This repository was split out of `gms-theater` (the Palace / "THE HOUSE" game) on
 2026-10-15 with its history; the Palace stays there. GitHub Pages serves this repository's root, so the
 page is `/midtown.html`. Carol Morsani Hall's back of house (its stage house fitted with 53 line sets, a rear stage and scene
 dock, a stage-left bay, twenty rooms on two floors, a trap room; `assets/carol-morsani/backstage.js`,
 `docs/carol-morsani-backstage.md`, check `MIDTOWN.carolMorsani.backstage.check()`) is built only on the Van Wezel side of THE SIDES.
 **Beetlejuice** plays on that stage (banner THE FOURTH HOUSE: BEETLEJUICE; `docs/beetlejuice-production.md`; the set, light plot,
-company and its recording — committed by RULING GW, the one exception to the rule on his soundtrack, `assets/audio/beetlejuice/` — loaded only when the camera is in the hall), dark for now (`OPENINGS.cm` null: the
+company and its recording — committed by RULING GW, the one exception to the rule on his soundtrack, `assets/audio/beetlejuice/` — loaded only when the camera is in the hall), opening Saturday 2027-01-02 (`OPENINGS.cm`; before that the
 "Beetlejuice" button's Show panel plays it on demand); its audience and the gallery's tech desk are THE FOURTH HOUSE: THE
 AUDIENCE (`assets/carol-morsani-audience.json`, measured by `tools/carol-morsani-audience.py`); checks
 `MIDTOWN.carolMorsani.show.check()`, `.audience.check()`.
@@ -29,10 +29,10 @@ a header view marked ↗, reloads the page into the other production behind a "W
 (`MIDTOWN.portal`); the other side's show is only a clock there (`MIDTOWN.houses`). Every show runs on the
 real clock (`MIDTOWN.clock`: local time plus a skip offset cleared at midnight; `?clock=HH:MM` or
 `?clock=2026-12-23T19:40` injects one for tests): Hamilton at 20:00, The Understudy at 19:30, The Heist at
-19:00, Beetlejuice at 19:30 once it opens, and weekend matinees (14:30, 14:00, 13:00, 14:00); each house's crew, company and
+19:00, Beetlejuice at 19:30, and weekend matinees (14:30, 14:00, 13:00, 14:00); each house's crew, company and
 audience on the same clock, clock times shown 12-hour.
 Each production has an opening date (`OPENINGS`, banner THE OPENING NIGHTS beside the timetable: The Understudy
-2026-12-21, Hamilton 2027-01-01, The Heist 2027-01-17): before it the house is dark, with "Preview a
+2026-12-21, Hamilton 2027-01-01, Beetlejuice 2027-01-02, The Heist 2027-01-17): before it the house is dark, with "Preview a
 show night" in the Skip to box; `?openings=0` (and every fixed `?production=` page) turns the dates off. Every house's doors
 open 30 min before the curtain (`DOORS_OPEN`). The header's **Audience** brings an audience of any size into the theatre the
 camera is in (THE AUDIENCE ON DEMAND); the Van Wezel's Set row loads The Understudy out to its scene store and back in, at a

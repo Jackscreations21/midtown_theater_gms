@@ -229,6 +229,41 @@ compare the *same* production across stages instead.
 
 ---
 
+## DONE 2026-12-22 to 2026-12-24: PRs #94 to #178 (main `150ab0c`). Written late and from the merge list: read the PRs for detail
+
+- **The city (#94 to #126, 2026-12-22), then set aside by Jack:** a made-up city, "Port Tamarind": the map (#95), tiling
+  pieces, sections s07 to s11, the airport, cars as traffic, people, interiors, a city engine. He then narrowed the work to
+  Broadway itself; the rest is held (STATE.md).
+- **Working the stage and front of house (#128 to #134):** the flys and props he can operate (`flys`, `props` rows), front of
+  house detail, The Understudy dark on New Year's Eve (`DARK_DATES`), a faster load, backstage detail, the condensed menu.
+- **Wrong Way, his fifth show (#135, #137 to #140, #145, #146, #176):** a button on the Van Wezel's load-out row puts it on the
+  stage in place of The Understudy; Act Two's three-part stage with a band loft; the gaps filled (stage crew, sound effects, the
+  loft's clearances, a real intermission move through the dock door); `docs/wrong-way-production.md`. His nine recordings stay
+  local only (`assets/audio/local/wrong-way/`); no lyrics anywhere; the content rules are in that doc.
+- **The Trapdoor (#136, #141 to #144, #147 to #165, #166 to #174, #178):** a six-level entertainment building beside the Midtown
+  (`assets/trapdoor/`, `docs/trapdoor/`, preview pages `trapdoor.html`, `trapdoor-floor.html?floor=…`): lobby, cafe and party
+  rooms (f1), ten escape rooms (f2, `assets/escape-rooms/`), the arcade with a prize counter and gift shop (f3), a climbing hall
+  hung over the back lane (off f3), bowling with real pinsetters (f4), axes and darts (f5, built free at his word), laser tag
+  and glow mini golf underground (b1), virtual reality behind the cafe, and THE BACK LOT, a go-kart track in a courtyard behind
+  with gas and electric karts, a garage he can work by hand, three layouts (A, B, and C through a garage to an underground
+  level) with crew changeovers. Each attraction is a module to the contract in `docs/trapdoor/floor-module.md`; visitors, a full
+  staff with a roster, breaks, quiet-day sending home and a 30-minute arrival (`assets/trapdoor/staff/`); hours in `hours.json`
+  (weekdays 4:00 to 9:00 pm, weekends and holiday weeks 8:00 am to 11:00 pm, days he marks); birthday packages, a bowling and
+  a kart league, a photo wall, company bookings, combo wristbands. **Not open: `"opens": null`.**
+- **The money (#150, #157, #170, #172, #173, #177):** `assets/money/`, `docs/money.md`, `MIDTOWN.money`, the Money panel
+  (Today, Over time, Buy, Property, Bank, Tours, Projects, Sponsors, Bought) and a balance always on screen. Shows and The
+  Trapdoor earn and cost realistic sums; a $5,000,000 loan at 10.25%; receipts `MT-XXXX-XXXX-XXXX`; `charged` in `rates.json`
+  for what he told the builder to take (the karts $2,000,000 and their layouts $400,000, the climbing hall and virtual reality
+  $400,000 each) and $0 lines for what he was given. He owns The Trapdoor's building. Six Broadway buildings sold by the floor
+  or whole, floors let or kept; new loans and savings interest; tours in two tiers; a sponsor menu.
+- **The street (#168, wired in #173):** 48 high-rises over the old fronts (`assets/street/towers/`, `docs/street-towers.md`,
+  `MIDTOWN.street.towers`), three of them over the theatres behind one switch.
+- **The theatres' sales (#175, money in #177; the page's lines still to come):** bars, snack stands, a merchandise stand for each
+  show, premium and rush seats (`assets/foh/sales/`, `docs/foh-sales.md`).
+- **Beetlejuice opens 2027-01-02 (#170)**; Carol Morsani's tickets counted on its 2,551 reachable seats (#173).
+- **Rulings:** none lettered in these days; Jack's standing instructions are listed in STATE.md's 2026-12-24 block.
+- **Not done in these days:** this record was not kept as the work merged; nothing was watched or heard.
+
 ## NEXT SESSION: **HIS EYE AND EARS ON FOUR HOUSES; THEN THE UNDERSTUDY'S DAY PEOPLE AND A SECOND `checkAll`** (2026-12-22; PRs #79–#93 merged, main `61af811`)
 
 PRs #79–#93 are in (the DONE block of 2026-12-22 below the superseded blocks). Four houses have productions: Hamilton in house 1
