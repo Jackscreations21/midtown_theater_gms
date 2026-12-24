@@ -127,6 +127,10 @@ An evening loses about what a shut day would cost, so it pays to open. (`tools/m
 
 Sizes: small theatres ask [$2,500](https://www.playersring.org/sponsor/) for a show's sponsor, bigger ones [$5,000 to $25,000](https://www.purplerosetheatre.org/?p=453) or [$15,000 to $50,000](https://www.hartfordstage.org/production-sponsor) for a production; a local team's banner is [$250 to $1,000 a season](https://www.teamsnap.com/blog/brand-marketing/cost-to-sponsor-a-local-sports-team). I found no price for a bowling league, so those are near the team's. All of them taken together bring $17,000 to $24,400 a month.
 
+## The arcade's gift shop
+
+The Keyhole, in the arcade's corner (`assets/trapdoor/arcade/gift.js`; reasons and sources in the `wanted.md` beside it): what each party at the arcade buys comes from the date and the party, so the till and the books agree. Over the year about $167 a weekday and $823 a weekend day, less 45 % for stock. The prizes' 9 % is unchanged.
+
 ## The 5th floor
 
 Built without charge at his word (24 December 2026), a storey on top of the building: it costs its power, its people and its upkeep, and an owner's tax and insurance like the rest. An attraction added after the opening brings visitors of its own (`crowd.adds` in `hours.json`), or it would only take them from the other floors. On a Saturday in January it sells about 385 half hours on twelve lanes (three in ten of them full) for about $6,300; bowling takes about $10,300 the same day.
@@ -166,8 +170,8 @@ He pays once for a second set and company, waits while it is built and rehearsed
 
 | | Set and company | A week at the doors | He keeps a week, after costs | Pays for itself in |
 |---|---|---|---|---|
-| Hamilton | $15,000,000 | about $2.9 million | about $650,000 to $800,000 | 19 to 23 weeks |
-| Beetlejuice | $11,000,000 | about $1.8 million | about $370,000 | 30 weeks |
+| Hamilton | $15,000,000 | about $2.9 million | about $740,000 (one 13-week trip in the checks: $656,000) | 20 to 23 weeks |
+| Beetlejuice | $11,000,000 | about $1.8 million | about $340,000 | 32 weeks |
 | The Understudy | $4,500,000 | a fee of about $330,000 | about $60,000 now, $150,000 after a year at home | |
 | The Heist at Pemberton's | $900,000 | a fee of about $95,000 | about $15,000, up to $42,000 | |
 | Wrong Way (not until it opens at home) | $4,300,000 | a fee of about $320,000 | about $50,000 | |
@@ -188,6 +192,6 @@ Looked up 24 December 2026; nearly all were read in search results rather than o
 | Mortgages | office loans from 6.5 %; blocks of flats from 6.19 %; lent up to 55 to 59 % of value; 1.25 times cover preferred | [Small Business Trends](https://smallbiztrends.com/commercial-mortgage-loan-rates/), [Select Commercial](https://selectcommercial.com/commercial-mortgage-rates-added-rates.php), [Commercial Observer](https://commercialobserver.com/2026/09/cmbs-conduit-multifamily-office-cred-iq/), [CRE Daily](https://www.credaily.com/briefs/office-loan-ltvs-rebound-but-stay-below-pre-pandemic-highs/) | 6.75 %, 60 %, 1.25 |
 | Business savings | 3.25 to 3.91 % a year, large balances included | [Airwallex](https://www.airwallex.com/en-us/blog/best-business-savings-accounts), [NerdWallet](https://www.nerdwallet.com/business/banking/best/business-savings-accounts) | 3.5 % |
 | Hamilton on tour | the Kennedy Center paid its producer $50.4 million for 112 performances ($450,000 each, $3.6 million a week of eight); Hartford expected up to $12 million at the doors; 26,928 people in two weeks in Sarasota (2024), 88,000 in Pittsburgh | [BroadwayWorld, 2020](https://www.broadwayworld.com/washington-dc/article/The-Kennedy-Center-Paid-50-Million-for-112-Performances-of-HAMILTON-20200908), [Hartford Business](https://hartfordbusiness.com/article/as-hamilton-opens-in-hartford-the-bushnell-sees-a-financial-boost/), [Herald-Tribune](https://www.pressreader.com/usa/herald-tribune/20240416/281930253022833), [Trib Live](https://triblive.com/features/hamilton-plays-to-more-than-88k-during-pittsburgh-run) | about $2.9 million a week at the doors: under those best years, about what it takes on Broadway now |
-| Beetlejuice on tour | over 800,000 people in 11 months (about 17,000 a week); its cost paid back after 37 weeks; among the best-selling tours | [BroadwayWorld, 2023](https://www.broadwayworld.com/article/BEETLEJUICE-North-American-Tour-Recoups-After-Only-37-Weeks-On-The-Road-20231030) | 17,000 a week at about $102; paid back in about 30 weeks |
+| Beetlejuice on tour | over 800,000 people in 11 months (about 17,000 a week); its cost paid back after 37 weeks; among the best-selling tours | [BroadwayWorld, 2023](https://www.broadwayworld.com/article/BEETLEJUICE-North-American-Tour-Recoups-After-Only-37-Weeks-On-The-Road-20231030) | 17,000 a week at about $102; paid back in about 32 weeks |
 | What a tour costs to put out | The Outsiders $11 million, back in 29 weeks (at least $380,000 a week clear); Pretty Woman $4.7 million, back in 39 weeks | [Playbill, 2026](https://playbill.com/article/the-outsiders-on-tour-has-recouped), [BroadwayWorld forum](https://forum.broadwayworld.com/thread/PRETTY-WOMANTHE-MUSICAL-recoups-on-the-road) | $11 and $15 million for the two big ones, $4.5 million for The Understudy |
 | How the money is split | a fee of $250,000 to $400,000 a week; or shares of 75/25 or 80/20 after some costs | [Ken Davenport](https://kendavenport.com/at-the-broadway-league-conference-day-2whats-the-deal-with-the-road/), undated and some years old; it does not say who gets which | 80 % for a blockbuster's producer, a fee of $330,000 for a new musical |

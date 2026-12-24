@@ -106,7 +106,7 @@ export function makeOwn({ cat, street = null, venue = null, io, rates }) {
     return S.things[i.id] ? ['owned'] : i.state === 'ready' ? ['ready'] : ['coming', 'being built'];
   }
   // what a week brings once it is his (a tour: sent out as soon as it is ready), or null
-  const tourUsual = (s, now) => { const id = 'usual|' + s.id, on = plusDays(now.key, s.buildWeeks * 7), L = Array.from({ length: 26 }, (_, i) => weekNet(tourWeek(s, id, i, on, i, true))); return R(sum(L, x => x) / L.length / 1000) * 1000; };
+  const tourUsual = (s, now) => { const id = 'usual|' + s.id, on = plusDays(now.key, s.buildWeeks * 7), L = Array.from({ length: 120 }, (_, i) => weekNet(tourWeek(s, id, i, on, i, true))); return R(sum(L, x => x) / L.length / 1000) * 1000; };
   const weekOf = (i, now) => i.kind === 'floor' ? R((i.b.at[i.f].rent - i.b.at[i.f].year('let')) / 52) : i.kind === 'whole' ? R((sum(i.b.floors.filter(f => !S.floors[`${i.b.id}:${f.floor}`]), f => f.rent - f.year('let')) + i.b.shopRent - i.b.shopYear) / 52) : i.kind === 'tour' ? tourUsual(i.show, now) : i.week;
   const view = (i, now) => { const [state, why = ''] = stateOfItem(i, now), price = state === 'owned' && i.kind === 'whole' ? 0 : i.price(); return { id: i.id, kind: i.kind, name: i.name, what: i.what || '', group: i.group || null, price, state, why, week: weekOf(i, now), earns: i.earns || '' }; };
   function buy(id, now) {
