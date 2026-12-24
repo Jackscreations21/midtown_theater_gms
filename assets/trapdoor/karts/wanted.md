@@ -16,7 +16,7 @@
 
 1. **The module draws the drivers**, not the building, from the changing cubicle to the kart and back: they are in race suits and helmets, which the building's people do not have. `pose` answers `false` meanwhile.
 2. **Its own preview page**, `preview.html`: `trapdoor-floor.html` knows only the four floors indoors. The same `TD` works there, and `TD.step(seconds)`.
-3. **No `keys` in the building yet** (see `site.json`, `calls.keys`): without that he can not drive in the game.
+3. **Keys**: driving needs key-downs and key-ups passed on while he has a kart (`Venue.key(code, down)`).
 
 ## Tests
 
