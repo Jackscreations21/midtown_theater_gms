@@ -100,7 +100,7 @@ estimate, kept in proportion to these.
 
 ## Weekday evenings, and a week in the books
 
-From 24 December 2026 an ordinary weekday is open 4:00 pm to 9:00 pm (`weekday` in `assets/trapdoor/hours.json`); weekends and holiday weeks are as they were. A day he marks keeps the weekend's hours, or, marked `full`, 10:00 am to 8:00 pm. The late week of January 2027, the opening pretended:
+From 24 December 2026 an ordinary weekday is open 4:00 pm to 9:00 pm, a Friday to 11:00 pm (`weekday` in `assets/trapdoor/hours.json`); weekends and holiday weeks are as they were. A day he marks keeps the weekend's hours, or, marked `full`, 10:00 am to 8:00 pm. The late week of January 2027, the opening pretended:
 
 | | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Week |
 |---|---|---|---|---|---|---|---|---|
@@ -149,7 +149,7 @@ Built without charge at his word (24 December 2026), a storey on top of the buil
 
 Jack: "make it so i dont own any of the higher floors in teh trapdoor but can buy them"; "it is just an empty buillding when i buy a floor and i can either rent it to someone for money or i can have you build something"; "just make a tab of stuff i can buy"; "add a bank tab where you can take loans"; "popular actual shows like hamilton and beeteljuice make a lot from tours like an actual blockbuster tour does".
 
-**Buy and Projects.** Buy is for what is already in the city (a floor, a building, a tour's second company) and works the moment it is paid for. Projects is as it was: he pays for something to be made and sends the code. Each thing in Buy is `ready`, `coming` (price shown, button dead) or his. A Buy receipt is the same `MT-…` code, and `tools/money-receipt.mjs` says which floor of which building it was. To add a thing: a line in `catalogue.json`.
+**Buy and Projects.** Buy is for what is already in the city (a floor, a building, a tour's second company) and works the moment it is paid for. Projects is as it was: he pays for something to be made and sends the code. Each thing in Buy is `ready`, `coming` (price shown, button dead) or his. A Buy receipt is the same `MT-…` code, and `tools/money-receipt.mjs` says which floor of which building it was. To add a thing: a line in `catalogue.json`. The comedy club and the music club, their nights' takings and where their figures come from: [`venues-clubs.md`](venues-clubs.md).
 
 **What is counted where.** Rent, owner's costs, loan payments, interest and each week of a tour are in the days, under their own headings. The price of something bought and the money a loan brings are not earnings: they change the balance and are listed under Today as "not counted as made or spent". The balance is the starting money, every day's left over, less what was bought, plus what was borrowed.
 
