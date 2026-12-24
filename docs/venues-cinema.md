@@ -40,7 +40,7 @@ Walk in when it is open; **E** beside a free seat sits, **E** or a walking key s
 
 **The $4,000,000 buys the business and everything in it (screens, seats, projectors, the front), not the space.** At $560 a square foot the 20,947 square feet alone would be about $12 million, so the space is rented.
 
-A year from 1 January 2027: 291,429 people (5,604 a week), 19.0 % of the seats, $15.37 a ticket, $7.72 a head at the stand, 52.9 % of tickets to the distributors. **About $16,000 a week clear**; the worst week loses $3,400, the best makes $59,400. It pays for itself in a little under five years. Tuesdays to Thursdays usually lose money.
+A year from 1 January 2027: 291,429 people (5,604 a week), 19.0 % of the seats, $15.37 a ticket, $7.72 a head at the stand, 52.9 % of tickets to the distributors. **About $16,000 a week clear**; the worst week loses $3,300, the best makes $59,600. It pays for itself in a little under five years. Tuesdays to Thursdays usually lose money.
 
 Looked up 24 December 2026, nearly all in search results rather than on the page itself.
 
