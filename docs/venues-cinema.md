@@ -3,7 +3,7 @@
 Jack, 2026-12-24: "build all this stuff bont dont gime it to me yet. just make a tab of stuff i can buy and put it all in there." The Buy tab's Cinema, $4,000,000: built and ready, shut until he buys it.
 
 **Where**: under Harbinger Square, a glass office tower near the east end of the south side (410 Broadway; `front at u 286`, tower `s23`). The front hall is inside the tower's lot; the six screens are behind the row, where nothing else stands.
-Look at it alone: `venue-cinema.html` (`?clock=19:20&date=2027-01-23&view=1&owned=0`). In the game: `MIDTOWN.venues.cinema`, once the lines in `assets/venues/cinema/wanted.md` are in.
+Look at it alone: `venue-cinema.html` (`?clock=19:20&date=2027-01-23&view=1&owned=0`). In the game: `MIDTOWN.venues.cinema`. The lines that join it to the page and the books are in `assets/venues/cinema/wanted.md`.
 
 ## The files (`assets/venues/cinema/`)
 
@@ -65,11 +65,9 @@ Measured at 1280 × 720 on this laptop, headless, 24 December 2026 (a Saturday e
 | Where he is | Rooms: triangles, draws | People: triangles, draws | All of the picture |
 |---|---|---|---|
 | The front (always there within 190 m) | 1,890, 5 | | |
-| The front hall, with the corridor behind | 109,520, 14 | 33,000, 10 | 178,000, 36 (one person close to is about 35,000 by himself) |
-| The corridor | 109,520, 14 | 17,000, 4 | 72,000, 15 |
-| Screen 1, 115 in it | 64,738, 9 | 57,600, 6 | 122,000, 18 |
-| Screen 5, 42 in it | 47,554, 9 | 14,300, 4 | 62,000, 16 |
-| The projection corridor | 67,354, 8 | 5,500, 1 | 73,000, 9 |
+| The front hall, with the corridor behind | 92,216, 14 | 18,700, 8 | 146,000, 34 (the rest is the street and its towers through the glass) |
+| Screen 1, 115 in it | 60,130, 9 | 19,100, 5 | 79,000, 20 |
+| Screen 1 on its fullest day of 2027, 195 in it | 60,130, 9 | 29,900, 4 | 90,000, 19 |
 
-The rooms are inside the budget everywhere; with the people the hall and a full large screen go over 120,000. Its own work is 0.2 to 0.5 ms a frame. In the game the longest pause when it first loads was 170 ms, and 240 ms going into a screen; the pause of 3 to 5 seconds on the first visit to Broadway was there without it.
+The cinema's own, people and all, stays under 120,000 everywhere measured. Whoever is within a few metres has a whole body; the rest of an audience are plain figures, plainer still past 6 m. Its own work is 0.2 to 0.4 ms a frame. In the game the longest pause when it first loads was 170 ms, and 240 ms going into a screen; the pause of 3 to 5 seconds on the first visit to Broadway was there without it.
 The low-detail version is the front with a painted picture of the hall behind its doors. Until it is his nothing else is built. Memory: one 2048 × 1024 sheet for the front (8 MB), a 2048 page of prints each for the hall and the corridor.
