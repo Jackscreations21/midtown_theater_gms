@@ -3,7 +3,7 @@
 import { KEYS, makeRun, viewAt, newView } from './games.js'; import { makeWorlds } from './worlds.js'; import { posterWords, signArt, texOf } from './look.js'; import { SCREEN, POSTER, POSTERS } from './set.js'; import * as P from './plan.js';
 const PW = 384, PH = 564, SW = 512, SH = 288;
 // the pictures for the posters: the game, a moment of a round, where the camera stands (over what the player's own view would be)
-const SHOTS = { shard: { t: 21.05, seed: 4, v: { y: 1.55, z: 0.75, p: 0.02 }, fov: 74 }, plank: { t: 12, seed: 4, v: { x: 0.05, z: -0.35, q: 0.03, p: -0.30, roll: 0.05 }, fov: 80 }, reef: { t: 15.4, seed: 4, v: {}, fov: 66 }, hex: { t: 9.4, seed: 4, v: { y: 1.3, z: -3.4, p: 0.05 }, fov: 46 } };
+const SHOTS = { shard: { t: 21.05, seed: 4, v: { y: 1.55, z: 0.75, p: 0.02 }, fov: 74 }, plank: { t: 12, seed: 4, v: { x: 0.05, z: -0.35, q: 0.03, p: -0.30, roll: 0.05 }, fov: 80 }, reef: { t: 15.4, seed: 4, v: {}, fov: 66 }, hex: { t: 9.4, seed: 4, v: { x: 1.75, y: 1.35, z: -4.4, p: 0.0 }, fov: 48 } };
 export function makeScreens(ctx, { kB, kF, root, front }) {
   const { THREE, renderer } = ctx, own = [], keep = o => (own.push(o), o), rt = (w, h, s, q = {}) => keep(new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: s, depthBuffer: s > 0, ...q })), posters = rt(PW * 4, PH, 4, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), atlas = rt(SW * 2, SH * 3, 0), scratch = rt(SW, SH, 4); posters.texture.anisotropy = 8;
   const W = makeWorlds(THREE, { posters: posters.texture, title: keep(texOf(THREE, signArt(kF.font))), low: ctx.quality === 'low' });
