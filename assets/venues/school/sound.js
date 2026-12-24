@@ -1,0 +1,14 @@
+// THE PIANO THROUGH THE WALL: plain little tunes of our own, a note at a time off the lesson's own beat, so that the music and the feet agree. No recordings and nobody's songs.
+//   const S = makeSound(() => audioContext); each frame: S.play([{ key, sub, beat, near }])  near 0 … 1: how much of it he hears (1 in the room, 0.2 through the glass)
+const SCALE = [0, 2, 4, 5, 7, 9, 11], CH = { b: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], s: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], j: [[9, 12, 16], [2, 5, 9], [7, 11, 17], [0, 4, 11]], t: [[0, 4, 9], [0, 4, 9], [5, 9, 14], [7, 11, 17]], m: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], piano: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]] };
+CH.voice = CH.s; const ROOT = { b: 53, s: 55, j: 50, t: 53, m: 57, piano: 60, voice: 58 }, TUNE = [0, 2, 4, 2, 5, 4, 2, 1, 4, 5, 6, 4, 2, 4, 1, 0];
+export function makeSound(ctxOf) {
+  const last = new Map(); let out = null, ctx = null, count = 0;
+  function note(m, gain, len, bright) { const t = ctx.currentTime + 0.01, f = 440 * Math.pow(2, (m - 69) / 12), g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.006); g.gain.exponentialRampToValueAtTime(gain * 0.25, t + len * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + len); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500 + 3800 * bright; g.connect(lp); lp.connect(out); for (const [k, a, d] of [[1, 1, 0], [2, 0.35, 0.8], [3, 0.12, -0.6]]) { const o = ctx.createOscillator(), h = ctx.createGain(); o.type = k === 1 ? 'triangle' : 'sine'; o.frequency.value = f * k + d; h.gain.value = a; o.connect(h); h.connect(g); o.start(t); o.stop(t + len + 0.05); } count++; }
+  return { get count() { return count; },
+    play(L) {
+      ctx = ctxOf && ctxOf(); if (!ctx || ctx.state !== 'running') return; if (!out) { out = ctx.createGain(); out.gain.value = 0.16; out.connect(ctx.destination); } let n = 0;
+      for (const q of L.sort((a, b) => b.near - a.near)) { const C = CH[q.sub]; if (!C || q.near < 0.03 || n++ > 1) continue; const h = Math.floor(q.beat * 2), was = last.get(q.key); last.set(q.key, h); if (was === undefined || h <= was || h - was > 2) continue; const three = q.sub === 'b', bar = three ? 6 : 8, i = ((h % bar) + bar) % bar, k = Math.floor(h / bar), c = C[((k % 4) + 4) % 4], r = ROOT[q.sub], g = q.near * 0.55, br = q.near; if (i === 0) note(r - 12 + c[0], g * 0.8, 1.5, br); else if (three ? i === 2 || i === 4 : i % 2 === 0) { for (const x of c) note(r + x, g * 0.28, 0.6, br); } const s = Math.floor(h / (three ? 2 : 1)), step = TUNE[((s + k * 3) % 16 + 16) % 16]; if ((three ? h % 2 === 0 : (h * 7 + k) % 5 !== 0) && q.sub !== 'voice') note(r + 12 + SCALE[step] + (k % 8 > 5 ? 12 : 0), g * 0.62, three ? 1.0 : 0.55, br); }
+      if (last.size > 40) last.clear();
+    } };
+}
