@@ -1,6 +1,6 @@
 # What The Persimmon needs from other files
 
-Nothing here is made in this folder. All of it was tried as written in scratch copies of `midtown.html`, `own.js`, `venue.js` and `catalogue.json` (main at af1250b): bought through the books' own `buy`, it opened by itself. Each **Find** is in the page once.
+**All of it is in the game since 24 December 2026** (branch `venue-cinema-wiring`); this is the record, and how to put it back. All of it was tried as written in scratch copies of `midtown.html`, `own.js`, `venue.js` and `catalogue.json` (main at af1250b): bought through the books' own `buy`, it opened by itself. Each **Find** is in the page once.
 
 ## 1. midtown.html: 10 small changes
 
