@@ -187,6 +187,10 @@
   "note": "combo wristbands: two or three attractions bought together at the ticket desk, so much off all of them",
   "options": [ { "id": "two", "name": "The Double", "n": 2, "off": 10 }, { "id": "three", "name": "The Triple", "n": 3, "off": 15 } ]
  },
+ "sundries": {
+  "note": "pictures, lockers and socks (assets/trapdoor/extras/sundries.js). photo: a print or a download; kiosk: the share of parties who stop at the machine by the photo wall (more with children), karts and climb: the share who buy one at the kart hut or the climbing desk. locker: a card or coin locker for the visit, shared by so many. sock: the share of people who need a pair. All the shares are estimates; no park publishes its own. Prices looked up 24 December 2026: a single picture is $16.95 at Disney's parks and $21 at Universal's, lockers $12 to $13 a day at water parks, grip socks about $5 at trampoline parks",
+  "photo": { "price": 12, "kiosk": 0.05, "karts": 0.16, "climb": 0.12 }, "locker": { "price": 4, "share": 3 }, "sock": { "price": 5, "climb": 0.22, "bowling": 0.13 }
+ },
  "members": {
   "note": "regulars who pay by the month whether they come or not (assets/trapdoor/extras/members.js). price: dollars a month; most: as many as there will ever be; join: how many join on an ordinary day while there is room; stay: how many months they stay, about; week: how often one comes in a week. They take only the places left when everybody with a ticket has theirs. Prices looked up 24 December 2026: climbing gyms in New York ask $100 to $140 a month and $30 to $35 a day; a university's bowling pass is $35 a month; no karting club's price was found (an estimate)",
   "plans": [
