@@ -1,11 +1,11 @@
 // THE PERSIMMON's plan: every measure of the building, the seats, what is solid, what is walked on, the ways through it. No three.js, no clock.
 // THE FRAME. Metres; the origin is the pavement at the lot's west corner's depth, the axes are the world's turned half round, so that z runs away from the street
 // into the block: world x = X0 - x, world z = Z0 - z, world y = Y0 + y. x runs from 0 (the lot's east side, on your right as you come in) to W. The front stands
-// at an angle, as Broadway does: zf(x). The front hall is inside the Merrow Hotel's lot; the six screens are behind the row, where nothing else stands.
+// at an angle, as Broadway does: zf(x). The front hall is inside Harbinger Square's lot (DX: how much narrower it is than the lot the stand was first drawn for); the six screens are behind the row, where nothing else stands.
 // An auditorium is measured from its corridor wall: a (0 there, L at the screen's wall) and b (0 to its width, along the corridor). Row 0 is the back row, at the corridor's level;
 // the floor goes down a riser a row towards the screen.
-export const LOT = { name: 'front at u 220', tower: 's19', towerName: 'The Merrow Hotel', address: '352 Broadway', X0: 199.491, Z0: -103.294, Y0: 0.86, W: 12.851, slope: 0.29119 };
-export const W = LOT.W, zf = x => (W - x) * LOT.slope, SKIN = 5.1;        // the tower's wall begins this high over the pavement
+export const LOT = { name: 'front at u 286', tower: 's23', towerName: 'Harbinger Square', address: '410 Broadway', X0: 262.301, Z0: -121.725, Y0: 0.86, W: 12.361, slope: 0.29119 };
+export const W = LOT.W, DX = W - 12.851, zf = x => (W - x) * LOT.slope, SKIN = 5.1;        // the tower's wall begins this high over the pavement
 export const toWorld = (x, y, z) => [LOT.X0 - x, LOT.Y0 + y, LOT.Z0 - z], toLocal = (x, y, z) => [LOT.X0 - x, y - LOT.Y0, LOT.Z0 - z];
 export const HALL = { x0: 0.3, x1: W - 0.3, z1: 26, h: 4.55, back: 0.3 };              // the front hall; its street wall runs along zf(x) + 0.35
 export const FRONT = { doors: { at: 0, w: 5.7, h: 2.55 }, box: { at: 4.75, w: 2.1 }, marquee: { y0: 3.42, y1: 4.98, out: 2.7, w: 10.6 }, blade: { at: -5.4, y0: 5.5, y1: 15.2, out: 1.75 } };   // along the front from its middle, + to a viewer's right in the street (x falls)
@@ -13,7 +13,7 @@ export const HALF = W / 2 / Math.cos(Math.atan(LOT.slope));                     
 // a point of the front: s along it (a viewer's right +), d out over the pavement → [x, z]
 const CA = 1 / Math.hypot(1, LOT.slope), SA = LOT.slope * CA; export const onFront = (s, d = 0) => [W / 2 - s * CA - d * SA, zf(W / 2) + s * SA - d * CA]; export const frontYaw = Math.atan2(-SA, -CA);
 // the stand (popcorn and drinks) along the hall's west side (x large, on your left), the ticket desk at the back, the kiosks by the door
-export const STAND = { x0: 9.35, x1: 10.05, z0: 7.6, z1: 18.6, h: 1.08, tills: [9.0, 11.5, 14.0, 16.5], back: [11.75, 12.55], slots: 6, step: 0.74, reach: 0.52 };
+export const STAND = { x0: 9.35 + DX, x1: 10.05 + DX, z0: 7.6, z1: 18.6, h: 1.08, tills: [9.0, 11.5, 14.0, 16.5], back: [11.75 + DX, 12.55 + DX], slots: 6, step: 0.74, reach: 0.52 };
 export const KIOSK = { x: 0.62, z: [8.6, 9.9, 11.2, 12.5], w: 0.62 };
 export const CHECK = { z: 23.4, lanes: [5.55, 7.05], podium: [6.3, 23.75], out: 3.75, rail: [22.0, 24.4] };
 export const TOILET = { x: 0.3, z: [17.6, 20.0] };                                      // doors in the hall's east wall

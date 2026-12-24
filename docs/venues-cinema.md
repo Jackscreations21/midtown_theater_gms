@@ -2,7 +2,7 @@
 
 Jack, 2026-12-24: "build all this stuff bont dont gime it to me yet. just make a tab of stuff i can buy and put it all in there." The Buy tab's Cinema, $4,000,000: built and ready, shut until he buys it.
 
-**Where**: under the Merrow Hotel on the south side, east of Carol Morsani Hall (352 Broadway; `front at u 220`, tower `s19`). The front hall is inside the hotel's lot; the six screens are behind the row, where nothing else stands.
+**Where**: under Harbinger Square, a glass office tower near the east end of the south side (410 Broadway; `front at u 286`, tower `s23`). The front hall is inside the tower's lot; the six screens are behind the row, where nothing else stands.
 Look at it alone: `venue-cinema.html` (`?clock=19:20&date=2027-01-23&view=1&owned=0`). In the game: `MIDTOWN.venues.cinema`, once the lines in `assets/venues/cinema/wanted.md` are in.
 
 ## The files (`assets/venues/cinema/`)
@@ -38,7 +38,7 @@ Walk in when it is open; **E** beside a free seat sits, **E** or a walking key s
 
 ## The money
 
-**The $4,000,000 buys the business and everything in it (screens, seats, projectors, the front), not the space.** At $560 a square foot the 21,076 square feet alone would be about $12 million, so the space is rented.
+**The $4,000,000 buys the business and everything in it (screens, seats, projectors, the front), not the space.** At $560 a square foot the 20,947 square feet alone would be about $12 million, so the space is rented.
 
 A year from 1 January 2027: 291,429 people (5,604 a week), 19.0 % of the seats, $15.37 a ticket, $7.72 a head at the stand, 52.9 % of tickets to the distributors. **About $16,000 a week clear**; the worst week loses $3,400, the best makes $59,400. It pays for itself in a little under five years. Tuesdays to Thursdays usually lose money.
 
@@ -54,7 +54,7 @@ Looked up 24 December 2026, nearly all in search results rather than on the page
 | Building one | $750,000 to $2.5 million a screen | [Fox Blocks](https://www.foxblocks.com/blog/how-much-does-it-cost-to-build-a-movie-theater) (a vendor) | $4,000,000 for six is about $670,000 a screen, fitting out only: just under |
 | Pay, power, card fees | the game's own | `docs/money.md` | the same |
 
-**My own estimates**: rent of $48 a square foot a year for deep space behind a hotel, the distributor's share week by week, the crowd by day and hour, advertisements at 28 cents a head, repairs and money put by ($1,015 a day), insurance. Not in it: tax.
+**My own estimates**: rent of $48 a square foot a year for deep space behind an office tower, the distributor's share week by week, the crowd by day and hour, advertisements at 28 cents a head, repairs and money put by ($1,015 a day), insurance. Not in it: tax.
 
 ## What it costs to draw
 
