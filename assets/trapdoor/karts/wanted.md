@@ -12,13 +12,25 @@
 - **Units of a visit** are 0 gas and 1 electric.
 - **Keys**: W S A D or the arrows, Space brakes, the mouse steers if dragged, C or the wheel for the view from behind, R his best lap again, P the podium, E or Esc out.
 
+## The three layouts
+
+A **The Back Lot** (163 m, clockwise), B **The Long Way Back** (186 m, anticlockwise, a long back straight and three hairpins), C **The Underground Run** (327 m, 167 of them down in the hall). `tracks.js` has their points.
+Which runs when is `rule.js`, in words in `site.json` (`layouts.rule`). Everything that has to move, moves (`rig.js`): some 470 barriers, kerbs, tyre stacks and arrow boards, each the same thing all day, on five trolleys. A changeover is a
+function of the clock like the rest. The painted lines of all three stay on the ground: white A, yellow B, blue C.
+
+- Records are kept for each layout and fleet. Those from before there were three count as A's.
+- B and C start from a standing grid: their way out of the pits comes on to the straight just before the line.
+- C's flag comes 28 seconds sooner, and everybody goes straight in after it.
+- What is underground is made with the rest but drawn only when he is down there or near one of its two mouths.
+
 ## Differences from the contract, on purpose
 
 1. **The module draws the drivers**, not the building, from the changing cubicle to the kart and back: they are in race suits and helmets, which the building's people do not have. `pose` answers `false` meanwhile.
-2. **Its own preview page**, `preview.html`: `trapdoor-floor.html` knows only the four floors indoors. The same `TD` works there, and `TD.step(seconds)`.
-3. **Keys**: driving needs key-downs and key-ups passed on while he has a kart (`Venue.key(code, down)`).
+2. **The layout panel is a real dropdown** on the page (`fly.js`), so it takes the mouse: the contract allows a module only `ctx.ui.hud`.
+3. **Its own preview page**, `preview.html`: `trapdoor-floor.html` knows only the four floors indoors. The same `TD` works there, and `TD.step(seconds)`.
+4. **Keys**: driving needs key-downs and key-ups passed on while he has a kart (`Venue.key(code, down)`).
 
 ## Tests
 
-`node tests/rule.mjs` the opening rule and timetable · `plan.mjs [out.svg]` the circuit · `race.mjs` two dozen heats · `day.mjs` whole days: garage, crew, every driver · `drive.mjs` his kart · `make-line.mjs` finds the racing line again after the circuit is changed ·
+`node tests/rule.mjs` the opening rule and timetable · `plan.mjs [out.svg]` the circuit · `race.mjs` 16 heats on each layout · `rig.mjs` what stands where, every changeover · `day.mjs` whole days: garage, crew, every driver · `drive.mjs` his kart · `make-line.mjs` finds the racing line again after the circuit is changed ·
 `see.mjs his.json --url "assets/trapdoor/karts/preview.html?date=2026-12-26&clock=14:44&ui=0" --ready "!!window.TD"` in a headless Chrome of its own: time trial, crew race, joining late, Esc, bad driving, `check()`.
