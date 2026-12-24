@@ -30,6 +30,6 @@ export async function makeFolk({ THREE, renderer, scene, camera, origin, adults 
     // the light on them, by hand ([r, g, b] each): a module's dark room (ctx.people.light)
     lit(up, dn, key) { U.up.value.setRGB(...up); U.dn.value.setRGB(...dn); U.key.value.setRGB(...key); },
     level(a) { U.up.value.setRGB(0.95 * a, 0.93 * a, 0.9 * a); U.dn.value.setRGB(0.42 * a, 0.38 * a, 0.34 * a); U.key.value.setRGB(0.55 * a, 0.5 * a, 0.42 * a); },
-    async warm() { for (const g of F.groups) await renderer.compileAsync(g, camera, scene); }, dispose() { for (const k in G) G[k].c.dispose(); }, drawn: () => Object.values(G).reduce((n, g) => n + g.used.size, 0) };
+    async warm() { for (const g of F.groups) await renderer.compileAsync(g, camera, scene); for (const k in G) await G[k].c.warmNear(renderer, camera, scene, m => { if (m.isMeshStandardMaterial) patch(m); }); }, dispose() { for (const k in G) G[k].c.dispose(); }, drawn: () => Object.values(G).reduce((n, g) => n + g.used.size, 0) };
   return F;
 }
