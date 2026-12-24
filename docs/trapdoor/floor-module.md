@@ -232,6 +232,10 @@ score); `counters` never go down through the day. `ctx.baseChecks(result)` → r
 Jack finds blocky, plain 3D disappointing. Bevels, real turned and bent shapes, more than one colour in every object, texture, wear, light that pools, neon with halos, signs, the small clutter. No real brands, logos, titles, songs or people; the names in `venue.json` (`sign`) are ours. Times on anything are 12-hour ("7:30 pm"). No flashing faster than 3 a second.
 CC0 files only, from Kenney, Quaternius, Poly Haven or ambientCG, and only if the repository has nothing that does; list each in your `CREDITS.md`.
 
+## 10a. A floor of the tower
+
+The floors above the 5th are not in `floors`. A module for one that he has bought needs a slot of its own: `tower.md`, "Building something on a floor he owns".
+
 ## 11. Testing
 
 ```

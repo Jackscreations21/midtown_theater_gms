@@ -10,6 +10,7 @@ When it is open:
 
 | Level | What is there |
 |---|---|
+| **6th to 20th** | Other people's offices, up the side stair and lifts west of the building; you can buy the floors in the Money menu ([`tower.md`](tower.md)) |
 | **4th** | Bowling: twelve lanes (THE LONG LANES) |
 | **3rd** | The arcade (THE COIN ROOM) |
 | **2nd** | The ten escape rooms, exactly as they were built, with their camera room, set store and workshop (TEN DOORS) |
@@ -18,7 +19,7 @@ When it is open:
 
 - **Getting about.** Two brass lifts and a wide stair in the middle. The left-hand buttons call lift A. Lift B goes round by itself all day, stopping at every floor: the visitors use it, and so can you. Look at a button and press E.
 - **Behind the scenes.** Every level has a staff area at the back, with a kitchenette, lockers, a table and a cleaners' cupboard. A staff stair and a big freight lift join them all. "Staff areas" in Go to takes you to this floor's, then the next at every press.
-- **Hours.** Weekdays 4:00 pm to 9:00 pm (a weekday he marks `full` on the calendar: 10:00 am to 8:00 pm). Weekends 8:00 am to 11:00 pm. Holiday weeks keep weekend hours: Christmas to New Year's Day, Presidents' Day, spring break (the third week of March), Memorial Day, July 4, Labor Day and Thanksgiving. A day you mark as extended on the website keeps weekend hours too. Outside
+- **Hours.** Weekdays 4:00 pm to 9:00 pm, Fridays to 11:00 pm (a weekday he marks `full` on the calendar: 10:00 am to 8:00 pm). Weekends 8:00 am to 11:00 pm. Holiday weeks keep weekend hours: Christmas to New Year's Day, Presidents' Day, spring break (the third week of March), Memorial Day, July 4, Labor Day and Thanksgiving. A day you mark as extended on the website keeps weekend hours too. Outside
   hours the street doors are locked and the lights are low. The doors open 20 minutes early for teams with the day's first escape games.
 - **Who comes.** About 450 people on a weekday and 1,000 to 1,500 on a busy day, never nobody. It is quiet at opening, fuller at lunch, fuller again after school and work, busiest at about 6:00 to 7:00 pm. They walk in off Broadway, buy a ticket, use a locker, ride or climb to what they came for, eat, and go home.
 - **You can play everything**, any time it is open and something is free. No ticket needed.
@@ -37,6 +38,7 @@ When it is open:
 | `plan.js` | walls, what a walker meets, where a point is, the ways on every level. No three.js |
 | `shell.js` | what is seen of the building, a part at a time |
 | `lifts.js` | the three lifts |
+| `tower/` | the fifteen floors above and the side stair and lifts ([`tower.md`](tower.md)) |
 | `schedule.js` | the whole day written out in time order, for the website ([`day-schedule.md`](day-schedule.md)). No three.js |
 | `staff/` | everybody who works here ([`staff.md`](staff.md)) |
 | `bookings.js` | his bookings from the website (`midtown.trapdoor.bookings`), read with care, and every start a lane or room has. No three.js |
