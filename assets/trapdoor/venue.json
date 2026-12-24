@@ -186,6 +186,17 @@
   "note": "combo wristbands: two or three attractions bought together at the ticket desk, so much off all of them",
   "options": [ { "id": "two", "name": "The Double", "n": 2, "off": 10 }, { "id": "three", "name": "The Triple", "n": 3, "off": 15 } ]
  },
+ "members": {
+  "note": "regulars who pay by the month whether they come or not (assets/trapdoor/extras/members.js). price: dollars a month; most: as many as there will ever be; join: how many join on an ordinary day while there is room; stay: how many months they stay, about; week: how often one comes in a week. They take only the places left when everybody with a ticket has theirs. Prices looked up 24 December 2026: climbing gyms in New York ask $100 to $140 a month and $30 to $35 a day; a university's bowling pass is $35 a month; no karting club's price was found (an estimate)",
+  "plans": [
+   { "id": "lanes", "name": "Lanes", "what": "an hour's bowling and shoes, any day there is a lane", "price": 39, "does": ["bowling"], "most": 70, "join": 0.65, "stay": 8, "week": 0.8 },
+   { "id": "walls", "name": "Walls", "what": "climbing whenever there is room, harness and shoes", "price": 89, "does": ["climb"], "most": 60, "join": 0.6, "stay": 9, "week": 1.2 },
+   { "id": "track", "name": "Track", "what": "a kart heat every weekend, before eleven", "price": 79, "does": ["karts"], "most": 30, "join": 0.28, "stay": 7, "week": 0.8 },
+   { "id": "all", "name": "The Regular", "what": "all three", "price": 149, "does": ["climb", "bowling", "climb", "karts"], "most": 40, "join": 0.35, "stay": 9, "week": 1.5 } ],
+  "first": 2.4, "firstNote": "so many times faster in the first three weeks",
+  "day": [0.02, 0.3, 0.22, 0.26, 0.16, 0.03, 0.01], "dayNote": "the share of a member's week that falls on each day, Sunday first: the quiet evenings", "busyDay": 0.03, "kartDay": 0.42, "pairs": 0.45,
+  "instead": 0.3, "insteadNote": "of ten visits by a member, three would have been a ticket (an estimate): so many fewer people come with one"
+ },
  "leagues": {
   "note": "one night a week each, a season of so many weeks from the week the building opens (assets/trapdoor/extras/leagues.js). day: 2 is Tuesday; the kart league has the week's first day with the karts out. lanes: units; his: the lane kept for him when he has entered. The last of each list gives up its place to him. price: a head a night",
   "weeks": 14,
