@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "note": "THE SPONSORS (docs/money.md). Every company is invented. monthly: dollars a month, paid on the day it starts and that day of each month; months: how long it runs. A longer term pays a little less a month. sign: where the name goes",
+ "things": [
+  { "id": "vw", "name": "The Understudy", "sign": "under the Van Wezel's marquee", "offers": [
+    { "id": "vw1", "company": "Halloran & Pike Pianos", "monthly": 5200, "months": 6, "says": "Our grand is in your pit already" },
+    { "id": "vw2", "company": "Bayline Savings Bank", "monthly": 6800, "months": 3, "says": "Three months, to see how it goes" },
+    { "id": "vw3", "company": "Cordelia Hotels", "monthly": 4600, "months": 12, "says": "A year, and rooms for your company" } ] },
+  { "id": "h1", "name": "Hamilton", "sign": "under house 1's marquee", "offers": [
+    { "id": "h11", "company": "Quill & Post Stationers", "monthly": 2600, "months": 6, "says": "Ink is what we do" },
+    { "id": "h12", "company": "Marchbanks Coffee", "monthly": 3300, "months": 3, "says": "We would like the interval" },
+    { "id": "h13", "company": "Old Harbor Insurance", "monthly": 2200, "months": 12, "says": "Steady people, a steady sum" } ] },
+  { "id": "t2", "name": "The Heist at Pemberton's", "sign": "under Theatre 2's marquee", "offers": [
+    { "id": "t21", "company": "Tumbler Locks & Safes", "monthly": 1400, "months": 6, "says": "We do see the joke" },
+    { "id": "t22", "company": "Velour Eveningwear", "monthly": 1700, "months": 3, "says": "For as long as the coats look good" },
+    { "id": "t23", "company": "Grafton Street Jewelers", "monthly": 1150, "months": 12, "says": "Please do not give anybody ideas" } ] },
+  { "id": "cm", "name": "Beetlejuice", "sign": "under Carol Morsani Hall's marquee", "offers": [
+    { "id": "cm1", "company": "Nightjar Energy Drinks", "monthly": 9200, "months": 3, "says": "Loud suits us" },
+    { "id": "cm2", "company": "Everbright Paint", "monthly": 7600, "months": 6, "says": "Stripes, any width" },
+    { "id": "cm3", "company": "Tidewater Mutual", "monthly": 6400, "months": 12, "says": "Life insurance. Yes, we know" } ] },
+  { "id": "karts", "name": "The go-karts' race days", "sign": "in the passage to the track", "offers": [
+    { "id": "k1", "company": "Redline Motor Oil", "monthly": 800, "months": 6, "says": "Our name where the engines are" },
+    { "id": "k2", "company": "Osei & Daughters, Tyres", "monthly": 950, "months": 3, "says": "You have our barriers already" },
+    { "id": "k3", "company": "Brightway Driving School", "monthly": 650, "months": 12, "says": "They all come to us in the end" } ] },
+  { "id": "kartLeague", "name": "The Back Lot League", "sign": "on the league's boards", "offers": [
+    { "id": "kl1", "company": "Checkered Diner", "monthly": 420, "months": 3, "says": "Pancakes for the podium" },
+    { "id": "kl2", "company": "Fulton Bike & Board", "monthly": 340, "months": 6, "says": "Two wheels fewer, same people" } ] },
+  { "id": "bowlingLeague", "name": "The Tuesday League", "sign": "on the league's boards", "offers": [
+    { "id": "bl1", "company": "Keating's Pretzels", "monthly": 360, "months": 3, "says": "Tuesdays are slow for us as well" },
+    { "id": "bl2", "company": "Sole Brothers Shoe Repair", "monthly": 280, "months": 6, "says": "We have seen the rental shoes" } ] },
+  { "id": "climb", "name": "The climbing wall", "sign": "on the lobby's wall of sponsors", "offers": [
+    { "id": "cl1", "company": "Ridgeway Outdoor", "monthly": 620, "months": 6, "says": "Chalk bags for your staff too" },
+    { "id": "cl2", "company": "Pinnacle Physio", "monthly": 480, "months": 12, "says": "Fingers a specialty" } ] },
+  { "id": "escape", "name": "The escape rooms", "sign": "on the lobby's wall of sponsors", "offers": [
+    { "id": "es1", "company": "Lantern Puzzle Books", "monthly": 900, "months": 6, "says": "Our readers are your players" },
+    { "id": "es2", "company": "Hatch Security", "monthly": 1050, "months": 3, "says": "Ten doors nobody can open" } ] }
+ ]
+}
