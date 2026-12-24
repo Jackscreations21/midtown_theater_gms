@@ -13,7 +13,7 @@ const BINS = { 0: [[40.6, 16.0], [48.9, 13.6]], 1: [[38.2, 25.6], [33.4, 25.9], 
 // the levels for the grid. A: { house (plan.js's makeHouse), esc: { boxes }, floors: { bowling: floorOf(…) … }, open: [attraction …] }
 export function levelsOf(A) {
   const V = A.house.V, B = A.house.solids().boxes, core = [[24.2, 30.9, 4.5, 16.5], [30.9, 34.1, 4.5, 10.5], [30.9, 34.1, 11.8, 16.5]];
-  return V.floors.map((f, i) => { const boxes = B.filter(b => b[2] < f.y + 1.6 && b[3] > f.y + 0.32).map(b => [b[0], b[1], b[2] - f.y, b[3] - f.y, b[4], b[5]]), walk = [], shut = core.slice(); if (i === 1) { boxes.push(...OFFICE.solids); shut.push([0.4, 24, 29.4, 39]); } if (i === 2) { boxes.push(...A.esc.boxes); shut.push([41.2, 50.2, 19.2, 22.6]); } for (const a of f.attractions) { const F = A.floors[a]; if (F && A.open.includes(a)) { boxes.push(...F.solids); walk.push(...F.walk); } } for (const [x, z] of BINS[i]) boxes.push([x - 0.2, x + 0.2, 0, 0.9, z - 0.2, z + 0.2]); return { y: f.y, boxes, walk, shut, front: x => A.house.zf(x) }; });
+  return V.floors.slice(0, 5).map((f, i) => { const boxes = B.filter(b => b[2] < f.y + 1.6 && b[3] > f.y + 0.32).map(b => [b[0], b[1], b[2] - f.y, b[3] - f.y, b[4], b[5]]), walk = [], shut = core.slice(); if (i === 1) { boxes.push(...OFFICE.solids); shut.push([0.4, 24, 29.4, 39]); } if (i === 2) { boxes.push(...A.esc.boxes); shut.push([41.2, 50.2, 19.2, 22.6]); } for (const a of f.attractions) { const F = A.floors[a]; if (F && A.open.includes(a)) { boxes.push(...F.solids); walk.push(...F.walk); } } for (const [x, z] of BINS[i]) boxes.push([x - 0.2, x + 0.2, 0, 0.9, z - 0.2, z + 0.2]); return { y: f.y, boxes, walk, shut, front: x => A.house.zf(x) }; });
 }
 export { BINS };
 

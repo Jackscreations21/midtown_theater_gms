@@ -239,7 +239,7 @@
   "trialLayout": "a layout for his own trial only is not possible while the track is open: a changeover there and back takes about 16 to 20 minutes and an open quarter hour has 15. While nobody is in, any layout is set at once",
   "button": "module draws a small button (Track layout, key L) at the edge of the screen while he is in the yard; dispose() takes it away",
   "hands": "module.hands: the doors, switches and karts by his own hands. .at('g0'|'g1'|'w'|'e'|'bw'|'be') how far a door is up, 0 to 1; .on('garage'|'under'|'fans'|'flood'); .bringOut(); .putAway(); .O what he has changed, kept in sessionStorage 'midtown.trapdoor.kartHands' until the crew's next opening. Its controls are in module.controls",
-  "wants": "assets/trapdoor/floor.js, ctx.player.move: take a height as the third number, H.walk.move([p[0] + O[0], O[1] + Y + (p[2] || 0), p[1] + O[2]]). With it he gets out of a kart beside it underground; without it he is stood at the top of the nearer ramp"
+  "tells": "the building, where it has the calls: ctx.feat('result', place, { of, layout, type, best }) at the end of a heat of his (not of a race with the crew, nor when he leaves early), ctx.photo(words) on the podium. heatOf hands a visit's pace on to its driver"
  },
  "layouts": {
   "note": "THE THREE LAYOUTS. A and B are the small track (the courtyard), C the big one (out through the garage's drive-through, down a ramp, round a hall under the courtyard and the lane, up again).",
