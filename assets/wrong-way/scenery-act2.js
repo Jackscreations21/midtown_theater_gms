@@ -64,7 +64,12 @@ export async function build(ctx) {
   const START = {}; let acc = 0; const secs = {}; if (ctx.show && ctx.show.acts) for (const it of ctx.show.acts[1].items) secs[it.id] = it.seconds;
   const LEN = {}; for (const [id, s] of ITEMS) { START[id] = acc; LEN[id] = secs[id] || s; acc += LEN[id]; }
   START.intermission = -INTERVAL; LEN.intermission = INTERVAL;
-  const at = (id, t) => START[id] + t, IV = (m, s = 0) => -INTERVAL + m * 60 + s, w1 = 'ww-01', w3 = 'ww-03', w8 = 'ww-08';
+  /* THE DOCK (assets/wrong-way-dock.json, tools/wrong-way/dock-plan.mjs): everything of this act that comes over the floor comes in through the
+     dock door in the back wall while the crew strike Act One, each piece its own way to where its changeover begins; the changeover
+     starts `shift` seconds later for it. */
+  const DOCK = ctx.dock || await fetch(new URL('../wrong-way-dock.json', import.meta.url), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}, () => ({})), WAYIN = DOCK.in || {}, SHIFT = DOCK.shift || 0;
+  const wayAt = (W, z) => { let i = 1; while (i < W.length - 1 && W[i][0] < z) i++; const a = W[i - 1], b = W[i], u = clamp((z - a[0]) / Math.max(1e-6, b[0] - a[0])); return [1, 2, 3].map(k => lerp(a[k], b[k], u)); };
+  const at = (id, t) => START[id] + t, IV = (m, s = 0) => -INTERVAL + SHIFT + m * 60 + s, w1 = 'ww-01', w3 = 'ww-03', w8 = 'ww-08';
 
   /* ---- PIECES. Everything solid on this stage is in ONE mesh a material (about 18 draws, wherever it all is): each piece owns a run
      of vertices in each, kept in its own frame, and is moved by writing that run through its matrix, only on the frames it moves
@@ -86,7 +91,7 @@ export async function build(ctx) {
   const vtx = new THREE.Vector3(), mx = new THREE.Matrix4();
   function flush() {
     for (const d of dynList) {
-      let hid = !d.g.visible && !d.stay; d.g.updateMatrix(); mx.copy(d.g.matrix); if (d.g.parent !== group) { d.g.parent.updateMatrix(); mx.premultiply(d.g.parent.matrix); if (!d.g.parent.visible && !d.g.parent.userData.stay) hid = true; } if (hid) mx.makeScale(0, 0, 0);
+      let hid = (!d.g.visible && !d.stay) || !!d.g.userData.away || (d.g.parent !== group && !!d.g.parent.userData.away); d.g.updateMatrix(); mx.copy(d.g.matrix); if (d.g.parent !== group) { d.g.parent.updateMatrix(); mx.premultiply(d.g.parent.matrix); if (!d.g.parent.visible && !d.g.parent.userData.stay) hid = true; } if (hid) mx.makeScale(0, 0, 0);
       const E = mx.elements; if (d.last && d.last.every((v, i) => Math.abs(v - E[i]) < 1e-6)) continue; d.last = E.slice();
       for (const { rec, a, e } of d.runs) {
         const p = rec.P.array, n = rec.N.array, p0 = rec.p0, n0 = rec.n0;
@@ -108,7 +113,7 @@ export async function build(ctx) {
     const wide = S.r * 2 / 0.86 * 1.02, big = kit.plane(wide, wide).clone(), KP = [-S.x, D.deck + 0.3 + 0.29 - (S.y - 0.06), D.z1 - 0.055 - 3.797], kick = new THREE.PlaneGeometry(0.5, 0.5), join = (a, c) => { const g = kit.keep(new THREE.BufferGeometry()); for (const k of ['position', 'normal', 'uv']) { const p = a.attributes[k], q = c.attributes[k], o = new Float32Array(p.array.length + q.array.length); o.set(p.array); o.set(q.array, p.array.length); g.setAttribute(k, new THREE.BufferAttribute(o, p.itemSize)); } g.setIndex([...a.index.array, ...Array.from(c.index.array, i => i + a.attributes.position.count)]); return g; }; kick.translate(...KP);
     const sun = new THREE.Mesh(join(big, kick), sm); sun.position.set(S.x, S.y - 0.06, D.z1 - 0.055); sun.rotation.y = PI; sun.name = 'the painted sun'; sun.receiveShadow = true; sun.renderOrder = 2; pieces.loft.g.add(sun); }
   const concert = makeConcert({ THREE, kit, parent: pieces.loft.g, sun: sunMat, blockMap: M.block.map, D, PLAN });
-  piece('loft-lines', b => { for (const x of [-7.6, 7.6]) for (const z of [2.3, 5.05]) { b.bar('steel', 0x8a8f94, [x, D.deck, z], [x, D.deck + 21, z], 0.005, 4); b.cyl('steel', 0xb08a3c, 0.02, 0.02, 0.16, x, D.deck + 0.1, z, 8); b.box('steel', 0x5a5f66, 0.09, 0.05, 0.09, x, D.deck + 0.025, z); } }, [0, 0, 0, 0]);
+  piece('loft-lines', b => { /* (the downstage pair hang between lines 6 and 7, not through line 6; the upstage pair hang at 4.23, not under line 18: the house's shell ceiling, flown out on line 19, takes the depth from 4.29) */ for (const x of [-7.6, 7.6]) for (const z of [2.415, 4.23]) { b.bar('steel', 0x8a8f94, [x, D.deck, z], [x, D.deck + 21, z], 0.005, 4); b.cyl('steel', 0xb08a3c, 0.02, 0.02, 0.16, x, D.deck + 0.1, z, 8); b.box('steel', 0x5a5f66, 0.09, 0.05, 0.09, x, D.deck + 0.025, z); } }, [0, 0, 0, 0]);
   piece('stair-left', b => FR.stair(b, 1), [0, 0, 0, 0], { fixed: 1 }); piece('stair-right', b => FR.stair(b, -1), [0, 0, 0, 0], { fixed: 1 });
   piece('tormentor-left', b => FR.tormentor(b, 1), [0, 0, 0, 0], { fixed: 1 }); piece('tormentor-right', b => FR.tormentor(b, -1), [0, 0, 0, 0], { fixed: 1 });
   piece('dividing-wall', b => FR.dividing(b), [0, 0, 0, 0], { fixed: 1 }); const secret = kid(pieces['dividing-wall'], 'secret-door', b => FR.secretDoor(b), [0, 0, FR.DOOR.z1 - 0.004]);
@@ -117,7 +122,7 @@ export async function build(ctx) {
   piece('box-blacks', b => { const V = 0x0b0b0d, flat = (x0, x1, z, h = 2.44) => { b.slab('velour', V, x0, x1, 0.02, h, z, z + 0.02, 0.003); for (const x of [x0 + 0.04, x1 - 0.04]) b.slab('wood', 0x7a6040, x - 0.03, x + 0.03, 0.02, h, z + 0.021, z + 0.045, 0.002); };
     flat(-1.08, -0.1, 4.2); flat(-7.92, -6.92, 4.2); flat(-1.75, 0.05, 6.55, 3.0); flat(-8.1, -6.3, 6.55, 3.0); b.slab('velour', V, -7.96, -7.93, 0.02, 2.44, 2.42, 4.2, 0.003); b.slab('steel', 0x2a2c30, -7.2, -0.8, 2.44, 2.47, 5.08, 5.12, 0.003); }, [0, 0, 0, 0], { fixed: 1 });
   const tabG = FR.drape(THREE, kit, 3.06, 2.41, { col: 0x0c0c0e, pitch: 0.24, depth: 0.035, ny: 3, seg: 6 }); tabG.translate(1.53, 0, 0);
-  const tabs = [-1, 1].map(s => { const m = new THREE.Mesh(tabG, M.velour); m.name = 'ww2: box tabs'; m.position.set(s < 0 ? -7.03 : -0.97, 0.025, 5.1); m.rotation.y = s < 0 ? 0 : PI; m.receiveShadow = true; group.add(m); return m; });
+  const tabs = [-1, 1].map(s => { const m = new THREE.Mesh(tabG, M.velour); m.name = 'ww2: box tabs'; m.position.set(s < 0 ? -7.03 : -0.97, 0.025, 5.1); m.rotation.y = s < 0 ? 0 : PI; m.receiveShadow = true; pieces['box-blacks'].g.add(m); return m; });   // (hung on the blacks' own frame: they come with it)
   // THE SLIDER
   const leafA = piece('slider-near', b => FR.sliderLeaf(b, D.sliderW, false), [-4.05, 0, D.slider[0], 0]), leafB = piece('slider-far', b => FR.sliderLeaf(b, D.sliderW, true), [-7.93, 0, D.slider[1], 0]);
   leafA.pose.x = -0.092 - D.sliderW; leafB.pose.x = -7.93;
@@ -127,7 +132,7 @@ export async function build(ctx) {
   curMat.onBeforeCompile = sh => { Object.assign(sh.uniforms, curU); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uB, uP;').replace('#include <begin_vertex>', `#include <begin_vertex>\n{ float s = clamp((${CUR.h.toFixed(2)} - position.y) / ${CUR.h.toFixed(2)}, 0.0, 1.0); transformed.z += s * s * uB * (0.05 * sin(position.x * 0.9 + uP) + 0.03 * sin(position.x * 2.3 - uP * 1.6)); }`); };
   curMat.customProgramCacheKey = () => 'ww2-curtain';
   const curtain = new THREE.Group(); curtain.name = 'ww2: loft curtain'; group.add(curtain);
-  { const m = new THREE.Mesh(FR.drape(THREE, kit, CUR.w, CUR.h, { col: 0x121215, pitch: 0.3, depth: 0.045, ny: 10 }), curMat); m.receiveShadow = true; curtain.add(m); const b = new kit.Build(); b.bar('steel', 0x2a2c30, [-CUR.w / 2 - 0.2, CUR.h + 0.04, 0], [CUR.w / 2 + 0.2, CUR.h + 0.04, 0], 0.024, 10); b.bar('steel', 0x1c1d20, [-CUR.w / 2, 0.02, 0], [CUR.w / 2, 0.02, 0], 0.016, 8); b.slab('fabric', 0x1a1a1c, -CUR.w / 2, CUR.w / 2, CUR.h - 0.05, CUR.h + 0.03, -0.012, 0.012, 0.002); for (let i = 0; i < 6; i++) b.bar('steel', 0x7a7f84, [-7.5 + i * 3, CUR.h + 0.05, 0], [-7.5 + i * 3, CUR.h + 16, 0], 0.004, 4); for (const q in b.parts) (DYN[q] = DYN[q] || []).push(['curtain-rig', b.parts[q]]); dynList.push({ id: 'curtain-rig', g: curtain, runs: [], last: null, box: new THREE.Box3() }); }
+  { const m = new THREE.Mesh(FR.drape(THREE, kit, CUR.w, CUR.h, { col: 0x121215, pitch: 0.3, depth: 0.045, ny: 10 }), curMat); m.receiveShadow = true; curtain.add(m); const b = new kit.Build(); b.bar('steel', 0x2a2c30, [-CUR.w / 2 - 0.2, CUR.h + 0.04, 0], [CUR.w / 2 + 0.2, CUR.h + 0.04, 0], 0.024, 10); b.bar('steel', 0x1c1d20, [-CUR.w / 2, 0.02, 0], [CUR.w / 2, 0.02, 0], 0.016, 8); b.slab('fabric', 0x1a1a1c, -CUR.w / 2, CUR.w / 2, CUR.h - 0.05, CUR.h + 0.03, -0.012, 0.012, 0.002); for (const x of [-7.5, -5, -2.5, 2.5, 5, 7.5]) b.bar('steel', 0x7a7f84, [x, CUR.h + 0.05, 0], [x, CUR.h + 16, 0], 0.004, 4);   /* (between the lamps of the electric behind it) */ for (const q in b.parts) (DYN[q] = DYN[q] || []).push(['curtain-rig', b.parts[q]]); dynList.push({ id: 'curtain-rig', g: curtain, runs: [], last: null, box: new THREE.Box3() }); }
 
   // ANNIE'S ROOM
   const R = RM.room, RP = { floor: [0, 0, 0, 0], rug: [3.9, 0, 3.15, 0.06], couch: [3.4, 0, 3.98, PLAN.couch.ry - PI], sideTable: [1.95, 0, 4.05, 0], lamp: [4.75, 0, 4.5, 0], tvStand: [5.95, 0, 2.75, PLAN.tv.ry], dresser: [0.95, 0, 4.8, 0], basket: [6.35, 0, 4.72, 0.2], heater: [5.75, 0, 4.98, 0], back: [0, 0, 0, 0], outer: [0, 0, 0, 0] };
@@ -184,7 +189,7 @@ export async function build(ctx) {
   for (const [a, b] of [[s('ww-spoken-act2-reset1', 0.4), s('ww-02', -1)], [s('ww-spoken-act2-reset2', 0.2), s(w3, 0.2)], [s(w3, 96.1), s(w3, 108.8)], [s('ww-spoken-act2-reset3', 4.1), s('ww-04', -0.8)], [s('ww-spoken-act2-scene2', 0.2), s('ww-05', 0.2)], [s('ww-spoken-act2-reset4', 0.2), s('ww-06', 1.2)], [s('ww-spoken-act2-reset5', 0.2), s('ww-07', 1.2)], [s(w8, 6), s(w8, 21)], [s(w8, 74), s(w8, 82)]]) K.tabs.push([a, 0], [a + 1.6, a > s(w8, 60) ? 0.45 : 1], [b, a > s(w8, 60) ? 0.45 : 1], [b + 1.7, 0]);
 
   /* ---- THE CHANGEOVER: where each fixed piece waits, and its way in: [[T, x, y, z, ry]…], in the script's order */
-  const C0 = -INTERVAL, WAY = {};
+  const C0 = -INTERVAL + SHIFT, WAY = {};
   const come = (id, a, b, pts) => { const p = pieces[id].pose; WAY[id] = { t0: C0 + a, t1: C0 + b, pts: [...pts.map(q => ({ x: p.x + q[0], y: p.y + q[1], z: p.z + q[2], ry: p.ry + (q[3] || 0) })), p] }; };
   come('dividing-wall', 150, 182, [[0, 0, 6.4]]); come('loft', 188, 330, [[0, 12.4, 0]]);
   come('tormentor-left', 332, 346, [[5.5, 0, 0]]); come('tormentor-right', 334, 348, [[-5.5, 0, 0]]);
@@ -227,16 +232,18 @@ export async function build(ctx) {
     } return null;
   }
   function apply() {
-    const shown = T >= C0, isFixed = T >= C0 + 476; group.visible = shown; if (!shown) return;
+    const shown = T >= -INTERVAL, isFixed = T >= C0 + 476; group.visible = shown; if (!shown) return;
     for (const k in pieces) { const p = pieces[k]; if (!p.fixed) continue; const w = WAY[k]; const q = w && !w.unroll && T < w.t1 ? along(w.pts, k === 'loft' ? glide((T - w.t0) / (w.t1 - w.t0)) : ease((T - w.t0) / (w.t1 - w.t0))) : p.pose; p.g.position.set(q.x, q.y, q.z); p.g.rotation.y = q.ry; if (w && w.unroll) p.g.scale.x = Math.max(0.02, ease((T - w.t0) / (w.t1 - w.t0))); }
-    const loftUp = pieces.loft.g.position.y, un = ease((T - (C0 + 345)) / 28), LN = pieces['loft-lines'].g; LN.position.y = loftUp + un * 15; LN.visible = T < C0 + 374;
+    const rig = api.rigged !== false || T > C0 + 187; pieces.loft.g.visible = curtain.visible = rig;
+    const loftUp = pieces.loft.g.position.y, un = ease((T - (C0 + 345)) / 34), LN = pieces['loft-lines'].g; LN.position.y = loftUp + un * 21.2; LN.visible = rig && T < C0 + 380;   // (gone once their ends are up through the grid)
     // the slider: the near leaf runs the whole way, the far leaf half of it, and they park together past the end of the frame
     const run = 1 - ease((T - SL.t0) / (SL.t1 - SL.t0)), so = Math.max(run, keyed(K.slider, T)); leafA.g.position.x = leafA.pose.x - so * 8.12; leafB.g.position.x = leafB.pose.x - so * 4.24; leafA.g.position.y = leafB.g.position.y = 0;
-    const tb = T < C0 + 440 ? 1 : keyed(K.tabs, T, ease); for (const m of tabs) { m.scale.x = lerp(1, 0.13, tb); m.visible = T > C0 + 440; }
+    for (const k in WAYIN) { const p = pieces[k], W = WAYIN[k], z = T + INTERVAL; if (!p || p.box) continue; p.g.visible = z >= W[0][0]; if (k.startsWith('slider')) { p.g.position.z = p.pose.z; p.g.rotation.y = p.pose.ry; } if (z >= W[0][0] && z < W[W.length - 1][0]) { const q = wayAt(W, z); p.g.position.set(q[0], 0, q[1]); p.g.rotation.y = q[2]; } }
+    const tb = T < C0 + 440 ? 1 : keyed(K.tabs, T, ease); for (const m of tabs) m.scale.x = lerp(1, 0.13, tb);
     const cu = keyed(K.curtain, T), cv = keyed(K.curtain, T + 0.05) - keyed(K.curtain, T - 0.05); curtain.position.set(0, lerp(CUR.in, CUR.out, cu), CUR.z); curU.uB.value = 0.25 + Math.min(1.6, Math.abs(cv) * 45) + 0.9 * Math.exp(-Math.max(0, T - s(w1, 30)) / 2) * (T > s(w1, 30) ? 1 : 0); curU.uP.value = T * 1.3;
     secret.g.rotation.y = 2.72 * keyed(K.secret, T, ease); frontDoor.g.rotation.y = dA + 1.35 * keyed(K.frontDoor, T, ease) * -1;
     const nt = keyed(K.net, T, ease); for (const m of nets) m.scale.x = lerp(1, 0.22, m.position.x > 5.75 ? nt : nt * nt);
-    for (const k in store) { const p = pb(k), q = boxPose(p), S = p.store; p.g.visible = !!q; p.g.position.set(q ? q.x : S[0], 0, q ? q.z : S[1]); p.g.rotation.y = q ? q.ry : S[2]; }      // (in the store its lamps are off and hidden, the thing itself is there)
+    for (const k in store) { const p = pb(k), q = boxPose(p), S = p.store; p.g.visible = !!q; p.g.position.set(q ? q.x : S[0], 0, q ? q.z : S[1]); p.g.rotation.y = q ? q.ry : S[2]; const W = WAYIN['box:' + k], z = T + INTERVAL; p.g.userData.away = !!W && z < W[0][0]; if (W && z >= W[0][0] && z < W[W.length - 1][0]) { const w = wayAt(W, z); p.g.position.set(w[0], 0, w[1]); p.g.rotation.y = w[2]; } }      // (in the store its lamps are off and hidden, the thing itself is there)
     screen.g.rotation.y = PI - 1.5 * keyed(K.screen, T, ease); barDoor.g.rotation.y = -1.35 * keyed(K.barDoor, T, ease); aptDoor.g.rotation.y = 1.35 * keyed(K.aptDoor, T, ease); blades.g.rotation.z = -(T % 1000) * 14;
     bulb.g.position.y = bulb.pose.y + 0.44 * keyed(K.bulb, T, ease); bulb.g.visible = keyed(K.bulb, T) < 0.999;
     const bd = keyed(K.blind, T, ease), m4 = apply.m || (apply.m = new THREE.Matrix4()), q4 = apply.q || (apply.q = new THREE.Quaternion()), e4 = apply.e || (apply.e = new THREE.Euler()), v3 = apply.v || (apply.v = new THREE.Vector3()), o3 = apply.o || (apply.o = new THREE.Vector3(1, 1, 1));
@@ -247,7 +254,7 @@ export async function build(ctx) {
   /* ---- THE API */
   const marks = MARKS, all = new Set(SCENES);
   const api = {
-    group, concert, scenes: SCENES.slice(), marks, plan: PLAN, practicals, pieces, warnings, autoPracticals: true, START, LEN, INTERVAL,
+    group, concert, scenes: SCENES.slice(), marks, plan: PLAN, practicals, pieces, warnings, autoPracticals: true, START, LEN, INTERVAL, shift: SHIFT, rigged: true,
     /* where things stand t seconds into item id. 'act1' (or null): none of it is there yet */
     setScene(id, t = 0) {
       if (id == null || !all.has(id)) { T = -Infinity; cur = { id: null, t: 0 }; group.visible = false; return api; }
@@ -258,14 +265,14 @@ export async function build(ctx) {
     /* the numbers another part may want */
     state: () => ({ id: cur.id, t: cur.t, T, slider: keyed(K.slider, T), tabs: keyed(K.tabs, T, ease), curtain: keyed(K.curtain, T), secret: keyed(K.secret, T, ease) }),
     timeline: K, changeover: [
-      { at: 0, to: 150, who: ['fly crew', 'deck crew'], what: "Act One's: the pier lamp out, the pier wagon off left, the traveller out, the floor swept (scenery-act1.js has these pieces)", pieces: [] },
-      { at: 150, to: 188, who: ['deck crew ×6'], what: 'the dividing wall down centre on its spike, braced', pieces: ['dividing-wall'], marks: ['crew-wall-upstage', 'crew-wall-downstage', 'crew-wall-brace-left', 'crew-wall-brace-right'] },
-      { at: 188, to: 332, who: ['fly crew'], what: 'the loft in on its four lines, its legs onto their plates', pieces: ['loft', 'loft-lines'], marks: ['crew-fly-rail'] },
-      { at: 332, to: 376, who: ['deck crew ×6'], what: 'legs pinned, the lines let go and out; the tormentors in, the floors rolled out, the stage-left stair in', pieces: ['tormentor-left', 'tormentor-right', 'room-floor', 'box-floor', 'stair-right'], marks: ['crew-leg-pin-left', 'crew-leg-pin-right', 'crew-leg-pin-centre'] },
-      { at: 340, to: 365, who: ['fly crew'], what: 'the loft curtain in to its trim', pieces: ['loft-curtain'], marks: ['crew-fly-rail'] },
-      { at: 336, to: 444, who: ['deck crew ×4'], what: "Annie's room: the dresser, the couch, the lamp, the table, the TV; then its two walls; then the stair behind them", pieces: [...Object.keys(RP).map(k => 'room-' + k), 'stair-left'], marks: ['crew-room-couch-left', 'crew-room-couch-right', 'crew-room-tv', 'crew-room-window'] },
-      { at: 420, to: 540, who: ['deck crew ×2'], what: 'the memory box: its blacks, the slider onto its track, the porch preset, the slider run open and shut once', pieces: ['box-blacks', 'slider-near', 'slider-far', 'box:porch'], marks: ['crew-slider', 'crew-box-back'] },
-      { at: 540, to: 660, who: ['band', 'lighting'], what: 'the band up the stairs behind the curtain; the practicals checked', pieces: [], marks: ['loft-stair-foot', 'loft-stair-foot-right', 'loft-stair-top', 'loft-stair-top-right'] }],
+      { at: 0, to: SHIFT + 150, who: ['fly crew', 'deck crew'], what: "Act One's out: what hangs in the loft's way flown in and let go, the wagons in Act Two's way out through the dock door, the ground cloth rolled; Act Two's in by the same door (assets/wrong-way-dock.json)", pieces: Object.keys(WAYIN) },
+      { at: SHIFT + 150, to: SHIFT + 188, who: ['deck crew ×6'], what: 'the dividing wall down centre on its spike, braced', pieces: ['dividing-wall'], marks: ['crew-wall-upstage', 'crew-wall-downstage', 'crew-wall-brace-left', 'crew-wall-brace-right'] },
+      { at: SHIFT + 188, to: SHIFT + 332, who: ['fly crew'], what: 'the loft in on its four lines, its legs onto their plates', pieces: ['loft', 'loft-lines'], marks: ['crew-fly-rail'] },
+      { at: SHIFT + 332, to: SHIFT + 376, who: ['deck crew ×6'], what: 'legs pinned, the lines let go and out; the tormentors in, the floors rolled out, the stage-left stair in', pieces: ['tormentor-left', 'tormentor-right', 'room-floor', 'box-floor', 'stair-right'], marks: ['crew-leg-pin-left', 'crew-leg-pin-right', 'crew-leg-pin-centre'] },
+      { at: SHIFT + 340, to: SHIFT + 365, who: ['fly crew'], what: 'the loft curtain in to its trim', pieces: ['loft-curtain'], marks: ['crew-fly-rail'] },
+      { at: SHIFT + 336, to: SHIFT + 444, who: ['deck crew ×4'], what: "Annie's room: the dresser, the couch, the lamp, the table, the TV; then its two walls; then the stair behind them", pieces: [...Object.keys(RP).map(k => 'room-' + k), 'stair-left'], marks: ['crew-room-couch-left', 'crew-room-couch-right', 'crew-room-tv', 'crew-room-window'] },
+      { at: SHIFT + 420, to: SHIFT + 540, who: ['deck crew ×2'], what: 'the memory box: its blacks, the slider onto its track, the porch preset, the slider run open and shut once', pieces: ['box-blacks', 'slider-near', 'slider-far', 'box:porch'], marks: ['crew-slider', 'crew-box-back'] },
+      { at: SHIFT + 540, to: SHIFT + 660, who: ['band', 'lighting'], what: 'the band up the stairs behind the curtain; the practicals checked', pieces: [], marks: ['loft-stair-foot', 'loft-stair-foot-right', 'loft-stair-top', 'loft-stair-top-right'] }],
     /* the flown things, for the fly panel: y is the load's bottom over the deck; set(y) puts it there by hand until the next setScene */
     flown: [
       { id: 'loft-curtain', label: 'LOFT CURTAIN (black velour)', set: 3, line: 4, z: CUR.z, h: CUR.h, x: [-CUR.w / 2, CUR.w / 2], zs: [CUR.z - 0.06, CUR.z + 0.06], trims: { in: CUR.in, out: CUR.out }, group: curtain, get: () => curtain.position.y, put: y => { curtain.position.y = y; flush(); } },
