@@ -204,7 +204,7 @@
    "team": "host",
    "name": "Party host",
    "floor": "f1",
-   "weekday": 1,
+   "weekday": 2,
    "weekend": 2,
    "rate": 19
   },
