@@ -76,6 +76,19 @@ Nothing here stands in its way; the roof is one storey higher now (22.2). It wou
 - `passes` in `venue.json`: The Double and The Triple. A party that has one carries `pass`.
 - In the day written out: kind `group`.
 
+## Pictures, lockers and socks
+
+Small things a party pays for on the way (`sundries` in `venue.json`, `extras/sundries.js`): a **picture** $12, a **locker** $4 for the visit, a pair of **socks** $5.
+
+- The picture machine stands between the photo wall and the leagues' boards. About one party in twenty stops at it on the way out, more with children. One in six buys a print at the kart hut, one in eight at
+  the climbing desk.
+- Four parties in ten use a locker (five and a half in ten when they were free), one for every three people.
+- Socks go with the hired shoes: 22 % of climbers and 13 % of bowlers come without.
+- Companies, birthday packages and leagues do not pay for these.
+
+What he sees at the machine and the lockers are the parties the books charge. On the books' own weeks they add about $5,000 a week (25 January 2027: $44,026 to $49,396; 10 May 2027: $40,039 to $44,705); with the members as well, $51,790 and $45,766.
+The shares are my estimates; prices looked up 24 December 2026: a single picture $16.95 at Disney's parks and $21 at Universal's, lockers $12 to $13 a day at water parks, grip socks about $5.
+
 ## Memberships
 
 Four monthly passes, sold at the ticket desk and shown on its framed board: **Lanes** $39, **Walls** $89, **Track** $79, **The Regular** $149 for all three (`members` in `venue.json`). Nobody is a member
