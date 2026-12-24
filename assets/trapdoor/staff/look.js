@@ -51,7 +51,7 @@ export async function makeBodies({ THREE, renderer, scene, camera, origin, compa
     end(dt, cam) { c.update(dt, cam); for (const e of c.pool.values()) if (!e.pat) { e.pat = true; e.p.group.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) patch(m); o.userData.rig = o.userData.noCollide = true; }); } },
     // a joint of somebody drawn at full detail, in the building's frame → Vector3 or null
     joint(i, name) { const e = c.pool.get(i); if (!e || e.t < 0.6) return null; const b = e.p.bones[e.p.S.idx[name]]; b.updateWorldMatrix(true, false); return hand.setFromMatrixPosition(b.matrixWorld).sub(c.group.position); }, bone: (i, name) => { const e = c.pool.get(i); return e && e.t >= 0.6 ? e.p.bones[e.p.S.idx[name]] : null; },
-    level(a) { U.up.value.setRGB(0.95 * a, 0.93 * a, 0.9 * a); U.dn.value.setRGB(0.42 * a, 0.38 * a, 0.34 * a); U.key.value.setRGB(0.55 * a, 0.5 * a, 0.42 * a); }, async warm() { await renderer.compileAsync(c.group, camera, scene); }, dispose() { c.dispose(); } }; return B;
+    level(a) { U.up.value.setRGB(0.95 * a, 0.93 * a, 0.9 * a); U.dn.value.setRGB(0.42 * a, 0.38 * a, 0.34 * a); U.key.value.setRGB(0.55 * a, 0.5 * a, 0.42 * a); }, async warm() { await renderer.compileAsync(c.group, camera, scene); await c.warmNear(renderer, camera, scene, m => { if (m.isMeshStandardMaterial) patch(m); }); }, dispose() { c.dispose(); } }; return B;
 }
 
 /* ================================================================ their things: instances of parts built once with the building's kit */

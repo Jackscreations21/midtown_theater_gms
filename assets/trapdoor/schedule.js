@@ -7,9 +7,10 @@
 //   → [{ start: 'HH:MM', end?: 'HH:MM', nextDay?: true, floor: 'f4', floorName: '4th floor', what, kind, room?, every?, last?, count? }, …]
 // Times are 24-hour text, the device's own clock (show them as am and pm). `nextDay`: the start, or the end, is after midnight (endNextDay for an end alone).
 // A rule (kind 'bowling', 'lasertag', 'minigolf', 'party', 'karts') is one entry with its first start, `every` minutes, `last` start and `end`, the time the last one is over.
-// kind: closed, staff, doors, open, escape, reset, bowling, arcade, lasertag, minigolf, karts, party, cafe, glow, last, cleaning, garage, lockup, night
+// kind: closed, staff, doors, open, escape, reset, bowling, arcade, lasertag, minigolf, karts, heat, change, party, cafe, glow, last, cleaning, garage, lockup, night
 import { makeHours, dateOf } from './hours.js';
 import { startsOf, lasts, kartsOn as runs } from './bookings.js';
+import { makeRule, parseLayouts } from './karts/rule.js';
 import { makeTimetable } from '../escape-rooms/timetable.js';
 import { makeRoster } from './staff/roster.js';
 export const DOORS_BEFORE = 20, LAST_IN = 20, GUESTS_OUT = 12;      // minutes: the street doors before opening (for teams with a booking), the last visitors let in before closing, the last out after it
@@ -41,6 +42,8 @@ export function daySchedule(key, data, o = {}) {
   const say = { bowling: B => `${A.bowling.sign}: bowling, an hour a lane. Lanes 1, 3, 5 and so on start on the hour, 2, 4, 6 and so on the half hour`, lasertag: B => `${A.lasertag.sign}: a laser tag match, ${B.playMinutes} minutes of play, up to ${B.maxParty} players`, minigolf: B => `${A.minigolf.sign}: a tee time, eighteen holes in about ${B.roundMinutes} minutes`, party: B => `The two party rooms: a party of ${B.minParty} to ${B.maxParty}, ${B.slotMinutes} minutes`, karts: B => `${A.karts.sign || A.karts.name}: a go-kart session, ${B.raceMinutes} minutes of racing: gas and electric karts turn about, and every fourth is open track for time trials` };
   for (const k of ['bowling', 'lasertag', 'minigolf', 'party', 'karts']) { if (!open.has(k) || !A[k].book || !(A[k].book.everyMinutes > 0)) continue; const B = A[k].book, L = []; for (let u = 0; u < (B.staggerUnits || 1); u++) L.push(...startsOf(k, B, q, u)); if (!L.length) continue; L.sort((a, b) => a - b); const z = L[L.length - 1]; add(L[0], z + lasts(k, B), A[k].floor, say[k](B), k, { every: B.everyMinutes, last: HM(z), count: L.length }); add(z, null, A[k].floor, `The last ${{ bowling: 'bowling start', lasertag: 'laser tag match', minigolf: 'tee time', party: 'party', karts: 'kart heat' }[k]} of the day`, 'last'); }
   { const g = A.bowling && open.has('bowling') ? mins(A.bowling.glowFrom || '18:00') : null; if (g !== null && g < C) add(Math.max(g, O), C, A.bowling.floor, 'Glow bowling: the lights go down over the lanes', 'glow'); }
+  // every kart heat, gas or electric or open track, and the floodlights (karts/rule.js, what the track itself runs on)
+  if (karts) { const K = makeRule(H); if (o.kartLayouts) K.overrides = () => parseLayouts(JSON.stringify(o.kartLayouts)); for (const l of K.lines(key, new Set(o.kartDays || []), ext)) if (['gas', 'electric', 'open', 'lights', 'change'].includes(l.kind)) add(l.at / 60, l.to / 60, 'yard', l.what, l.kind === 'lights' ? 'glow' : l.kind === 'change' ? 'change' : 'heat', l.kind === 'lights' ? {} : l.kind === 'change' ? { layout: l.layout } : { kart: l.kind, layout: l.layout }); }
   // the staff through the day
   if (late.length) add(least(late, 'from'), most(early, 'to'), 'all', `The shifts change over, a team at a time: up to ${late.length} come in for the evening, the early shift goes home. When it is quiet some go home early`, 'staff');
   if (R.some(p => p.role === 'cleaner')) add(O, C, 'all', `The cleaners go round every floor: bins, spills, toilets, tables (${PLURAL(R.filter(p => p.role === 'cleaner' && p.shift === 'early').length, 'cleaner')} at a time)`, 'cleaning');

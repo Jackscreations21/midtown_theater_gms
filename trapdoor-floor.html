@@ -8,6 +8,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
 <body><canvas id="c"></canvas><div id="p"><h1 id="ti">Loading…</h1><div id="info"></div><label>Clock <span id="cv"></span><input id="ck" type="range" min="0" max="1439"></label>
 <div>Speed <button data-r="1">1×</button><button data-r="10">10×</button><button data-r="60">60×</button><button data-r="0">stop</button></div><div id="un"></div><div><button data-a="plan">Plan lines</button><button data-a="top">From above</button><button data-a="walk">Walk</button><button data-a="check">Check</button></div><div id="chk"></div></div>
+<script>if (/[?&]floor=karts\b/.test(location.search)) location.replace('assets/trapdoor/karts/preview.html' + location.search);      // (the courtyard is outdoors and has a page of its own, with the same TD)</script>
 <script type="module">
 import * as THREE from 'three'; import { makeKit } from './assets/escape-rooms/kit.js'; import { makeSfx } from './assets/escape-rooms/sfx.js'; import { Player } from './assets/escape-rooms/play.js';
 import { makeHours, clock12, keyOf } from './assets/trapdoor/hours.js'; import { makeCrowd } from './assets/trapdoor/crowd.js'; import { makeFolk } from './assets/trapdoor/folk.js'; import { Floor, inPoly } from './assets/trapdoor/floor.js';
