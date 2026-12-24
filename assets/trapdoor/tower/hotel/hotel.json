@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "name": "The Prompt Corner", "nameNote": "a stage manager's desk stands in the prompt corner; invented, no real hotel",
+ "note": "The hotel floors' numbers. Money in dollars, times 24-hour here only. Where each comes from: docs/trapdoor/hotel.md. (est) marks an estimate of mine.",
+ "rate": { "average": 298, "note": "a night in a usual room, before tax; with the seasons and the bigger rooms about $310: a little under New York's average of $333.71 in 2025 (est, small new rooms over an entertainment building)",
+  "month": [0.74, 0.76, 0.90, 1.00, 1.08, 1.07, 0.96, 0.95, 1.14, 1.15, 1.08, 1.24], "day": [0.90, 0.92, 0.98, 1.00, 0.99, 1.10, 1.14], "dayNote": "Sunday to Saturday (est)", "holiday": 1.12, "size": { "small": 0.92, "usual": 1.0, "large": 1.1 }, "step": 1 },
+ "fill": { "month": [0.70, 0.74, 0.82, 0.85, 0.879, 0.885, 0.852, 0.860, 0.866, 0.894, 0.87, 0.89], "monthNote": "May to October are CoStar's for New York in 2025; the year is 84.1 %; the other months are fitted to it (est)", "day": [0.90, 0.95, 0.99, 1.01, 1.0, 1.06, 1.08], "show": 0.01, "showNote": "more for each of his houses that plays that night (est)", "trapdoor": 0.02, "most": 0.97 },
+ "nights": [0.45, 0.33, 0.22], "nightsNote": "stays of one, two and three nights (est)", "party": [0.38, 0.52, 0.10],
+ "times": { "arrive": ["15:00", "22:00"], "leave": ["07:20", "11:00"], "clean": "10:30" },
+ "sites": { "share": 0.5, "pct": 18, "note": "half the bookings of a hotel nobody has heard of come through a booking site, which keeps 18 % (est: about 30 % of bookings in Europe in 2025; commissions are not published, 15 to 25 % is usual)" }, "cardPct": 2.8,
+ "clean": { "leaveMin": 30, "stayMin": 20, "wage": 23, "note": "about 24 minutes a room at select-service hotels; New York pay outside the union contract about $19 to $21 an hour, a little more here to keep people" },
+ "laundry": { "leave": 7.5, "stay": 2.5 }, "supplies": 5, "laundryNote": "an outside laundry, soap, coffee: a room (est)", "desk": { "wage": 25, "people": 1, "managerYear": 92000, "note": "somebody at the desk day and night and one manager, once for all his hotel floors (est)" }, "payrollPct": 12,
+ "running": { "roomDay": 14, "night": 19, "advertisingPct": 4, "furniturePct": 4, "note": "booking system, television, repairs, hot water, linen, a basket of breakfast (est); 4 % of the takings put by for new furniture is the trade's custom (est); tax, insurance and upkeep of the floor are with his property" }
+}
