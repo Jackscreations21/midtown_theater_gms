@@ -1844,7 +1844,7 @@ vec3 cpPaintFar() {
   if (vZW.x > zb) { zone = 0.0; zb = vZW.x; } if (vZW.y > zb) { zone = 2.0; zb = vZW.y; } if (vZW.z > zb) { zone = 4.0; zb = vZW.z; } if (vZW.w > zb) zone = P.y > 0.45 ? 3.0 : 5.0;
   if (zone < 0.5) return P.y < uLm1.z && topT != 0 ? A1.rgb : A0.rgb;
   if (zone > 4.5) return A4.rgb;
-  if (zone > 2.5) return A0.rgb;
+  if (zone > 2.5 && zone < 3.5) return A0.rgb;
   if (zone > 3.5) { float legT = (uLm0.z - P.y) / (uLm0.z - uLm0.x); return (botT != 0 && botT != 4 && legT < A5.w) ? A2.rgb : A0.rgb; }
   if (zone > 1.5) { float armT = (abs(P.x) - uLm2.x) / (uLm2.z - uLm2.x); return (topT != 0 && topT != 3 && topT != 10 && armT < A4.w) ? (topT == 4 ? cpA(3).rgb : A1.rgb) : A0.rgb; }
   float hemY = mix(uLm0.w - 0.01, uLm0.z + 0.14, clamp(1.0 - A6.w, 0.0, 1.0)); if (topT == 0) hemY = 9.0;

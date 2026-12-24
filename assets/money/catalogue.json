@@ -81,7 +81,7 @@
   { "n": 644, "id": "comedy-club", "group": "New businesses", "name": "A comedy club", "what": "The Crooked Stool, 64 Broadway, down the stairs: two shows a night, two drinks a head", "price": 800000, "week": 4300, "state": "ready" },
   { "n": 645, "id": "street-festival", "group": "New businesses", "name": "A street festival", "what": "Broadway shut to cars for a weekend: stalls, a stage", "price": 150000, "week": null, "earns": "about $25,000 clear each time it is held", "state": "coming" },
   { "n": 646, "id": "licensing", "group": "New businesses", "name": "License your musicals to schools", "what": "Scripts, scores and rights for schools, colleges and community theatres to put on The Understudy, The Heist and Wrong Way themselves", "price": 50000, "week": null, "state": "ready" },
-  { "n": 648, "id": "hotel-floor", "group": "Fit out a floor you own", "name": "Hotel rooms on a floor", "what": "Eight rooms or so, on a floor of yours that stands empty", "price": 2500000, "week": 6000, "state": "coming" },
+  { "n": 648, "id": "hotel-floor", "group": "Fit out a floor you own", "name": "Hotel rooms on a floor", "what": "The Prompt Corner: 9 to 21 rooms on a floor of The Trapdoor's tower that is yours and stands empty, with a corridor, a desk and guests from the next day", "price": 2500000, "atSqft": 11920, "of": "trapdoor", "week": null, "earns": "about $9,000 to $25,000 a week by the size of the floor, before the floor's own tax and upkeep", "state": "ready" },
   { "n": 649, "id": "rooftop-bar", "group": "Fit out a floor you own", "name": "A rooftop bar", "what": "On top of a building, with the street below", "price": 2000000, "week": 8000, "state": "coming" }
  ]
 }

@@ -42,9 +42,10 @@ building's budget of bodies. The same date always gives the same day.
 
 ## Building something on a floor he owns
 
-`tower.at(level)` in `plan.js` gives the floor's height and tier, `tiers[tier].P` its plan, `columns(tier)` its columns; 3.5 m clear. An attraction's module (`docs/trapdoor/floor-module.md`)
-is loaded for a floor of `venue.json`'s `floors`, and the tower's floors are not in that list: whoever builds the first one adds the slot in `venue.js` (`want`, `loadFloor`, `show`) beside
-`side-floor-…`, sets the floor's state to `built`, and draws nothing of the empty shell there but its walls and windows. Nothing of that is written yet.
+The first thing that can be built is a hotel ([`hotel.md`](hotel.md)): `tower/hotel/`. It is the pattern for the next one. `inside.js` keeps `fits[level]` (what is built there: `'hotel'`), given by the
+money (`own.look(now).fits`) through `escFloors` in `midtown.html`. A fitted floor asks for the part `side-hotel-<level>` instead of the empty shell's `side-floor-<size>`, and answers `tick`, `hit`,
+`controls` and `people` for that level; guests who use the lift are handed to `life.js` as trips with a `tail` from the floor's door. `plan.js` has the floor's plan (`tiers[tier].P`) and an empty
+floor's columns (`columns(tier)`, solid only while it is empty); 3.5 m clear. An attraction's own module (`docs/trapdoor/floor-module.md`) is still loaded only for the five floors in `floors`.
 
 The roof is the tower's now, so the rooftop bar that was put on hold would go on one of the terraces (floor 10's or 16's) or not at all.
 

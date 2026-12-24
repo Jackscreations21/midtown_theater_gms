@@ -10,7 +10,7 @@ When it is open:
 
 | Level | What is there |
 |---|---|
-| **6th to 20th** | Other people's offices, up the side stair and lifts west of the building; you can buy the floors in the Money menu ([`tower.md`](tower.md)) |
+| **6th to 20th** | Other people's offices, up the side stair and lifts west of the building; you can buy the floors in the Money menu ([`tower.md`](tower.md)) and have one fitted out as a hotel ([`hotel.md`](hotel.md)) |
 | **4th** | Bowling: twelve lanes (THE LONG LANES) |
 | **3rd** | The arcade (THE COIN ROOM) |
 | **2nd** | The ten escape rooms, exactly as they were built, with their camera room, set store and workshop (TEN DOORS) |
