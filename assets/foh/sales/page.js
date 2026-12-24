@@ -56,7 +56,7 @@ export function attach(H) {
   }
   st.iv = () => V.iv && [V.iv.got, V.iv.want, V.iv.visits.filter(v => v.start < V.T && v.end > V.T).length]; // (the page's own audience calls these four: an error stops this module, never the audience)
   const safe = f => (...a) => { if (!st.on) return false; try { return f(...a); } catch (e) { st.on = false; st.errors.push(String(e.stack || e)); console.error('front of house sales: stopped —', e); return false; } };
-  return { tick, vwPick: safe(vwPick), vwJoin: safe(vwJoin), vwStep: safe(vwStep), vwInterval: safe(vwInterval), check, state: st, stands: STANDS, load, get built() { return st.L; }, build, set on(v) { st.on = !!v; for (const k in st.L) if (st.L[k].show && !v) st.L[k].show(false); }, get on() { return st.on; },
+  return { tick, trim: safe(() => { if (st.service) trim(); }), vwPick: safe(vwPick), vwJoin: safe(vwJoin), vwStep: safe(vwStep), vwInterval: safe(vwInterval), check, state: st, stands: STANDS, load, get built() { return st.L; }, build, set on(v) { st.on = !!v; for (const k in st.L) if (st.L[k].show && !v) st.L[k].show(false); }, get on() { return st.on; },
     // what a performance sells beside its ordinary tickets: a Promise. ({ house, date: 'YYYY-MM-DD', curtain: minutes, sold, seats, reach, k }): takings.js
     performance: async p => { await load(); return st.sales.performance(p); }, lines: async p => { await load(); return st.sales.lines(p); } };
 }
