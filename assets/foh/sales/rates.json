@@ -1,0 +1,70 @@
+{
+ "version": 1,
+ "note": "Every number of the bars, the merchandise stands, the premium seats and the rush tickets. US dollars of the game's own money; no real money anywhere. Where each comes from: docs/foh-sales.md. Change a number here and the takings follow.",
+ "opened": "2026-12-24", "openedNote": "the first day the bars and the stands take money: performances before it are left as the books have them",
+ "holds": { "rule": "Nothing open goes into the house: a drink is finished in the lobby and the glass left on a table; sweets go in in a pocket and a bag under the seat.", "drinkFor": [75, 260], "lastBefore": 60, "note": "seconds somebody stands with what they bought; and the stands stop serving anybody who could not be done this long before the curtain, or before the interval ends" },
+ "bar": {
+  "name": "Bar and snacks",
+  "headsPerOrder": 1.7, "headsNote": "one goes to the counter for nearly two people",
+  "service": [26, 44], "serviceNote": "seconds a bartender takes over one order, from the first word to the card reader",
+  "collect": [9, 15], "collectNote": "seconds to pick a ready interval order off its shelf",
+  "sweets": [16, 28], "sweetsNote": "the same at a sweets counter",
+  "sweetsShare": 0.3, "sweetsNote2": "of the orders, those that are only for something to eat, where there is a sweets counter",
+  "share": { "pre": 0.17, "interval": 0.25, "ordered": 0.07, "note": "of the audience: who would have something before the show, at the interval, and who orders ahead for the interval. How many are really served is what the counters can do in the time" },
+  "houses": { "h1": { "pre": 1.0, "interval": 1.0 }, "t2": { "pre": 1.25, "interval": 0 }, "vw": { "pre": 0.9, "interval": 1.0 }, "cm": { "pre": 0.95, "interval": 1.0 } },
+  "menuNote": "the names and prices already on the lobby's boards (assets/front-of-house/lobby-midtown.js), so what is written up is what is charged",
+  "drinks": [
+   { "name": "Midtown Lager, draught", "price": 9, "of": 20, "cup": 0 }, { "name": "Fly Floor Pale Ale", "price": 10, "of": 8, "cup": 0 }, { "name": "House red", "price": 12, "of": 16, "cup": 1 }, { "name": "House white", "price": 12, "of": 15, "cup": 2 }, { "name": "Stage Door Spritz", "price": 14, "of": 14, "cup": 3 },
+   { "name": "Opening Night Fizz", "price": 16, "of": 9, "cup": 2 }, { "name": "Curtain Call Old Fashioned", "price": 17, "of": 8, "cup": 4 }, { "name": "Interval iced tea", "price": 5, "of": 7, "cup": 4 }, { "name": "Sparkling water", "price": 4, "of": 6, "cup": 5 }
+  ],
+  "snacks": [
+   { "name": "Popcorn, salted or sweet", "price": 6, "of": 26 }, { "name": "House-made pretzel", "price": 7, "of": 16 }, { "name": "Chocolate truffles (3)", "price": 8, "of": 24 }, { "name": "Licorice twists", "price": 5, "of": 16 }, { "name": "Bottled soda", "price": 5, "of": 14 }
+  ],
+  "snackWith": 0.28, "snackNote": "drinks orders that take something to eat as well",
+  "stockPct": 24, "stockNote": "what the drink, the food and the cups cost, of what the bar takes: bars pay a fifth to a quarter for drink, more for food",
+  "staff": { "rate": 24, "hours": 4.5, "extraPct": 12, "note": "a bartender or seller, an hour, and the hours of one performance with setting up and clearing; payroll tax on top" }
+ },
+ "merch": {
+  "name": "Merchandise",
+  "headsPerOrder": 1.5, "service": [28, 55], "serviceNote": "finding the size takes the time",
+  "share": { "pre": 0.06, "interval": 0.015, "after": 0.055, "note": "of the audience" },
+  "shows": {
+   "h1": { "k": 1.35, "price": 1.1, "note": "a famous title: more buy, and at the higher prices" },
+   "t2": { "k": 0.9, "price": 0.8, "note": "a small new show in a small house" },
+   "vw": { "k": 0.95, "price": 0.95, "prices": { "T-shirt": 35, "Hooded top": 70, "Souvenir programme": 15, "Tote bag": 20, "Mug": 18 }, "note": "the prices on the chalk board beside its table" },
+   "cm": { "k": 1.1, "price": 1.0, "note": "" },
+   "ww": { "k": 1.0, "price": 0.95, "note": "Wrong Way, when it is the show on the Van Wezel's stage. It is not on the timetable, so the books never count it" }
+  },
+  "goods": [
+   { "name": "T-shirt", "price": 40, "of": 22, "bag": 1 }, { "name": "Hooded top", "price": 70, "of": 5, "bag": 1 }, { "name": "Souvenir programme", "price": 20, "of": 24, "bag": 0 }, { "name": "Poster", "price": 20, "of": 9, "bag": 2 },
+   { "name": "Mug", "price": 20, "of": 13, "bag": 1 }, { "name": "Cast recording", "price": 25, "of": 7, "bag": 1 }, { "name": "Tote bag", "price": 25, "of": 9, "bag": 1 }, { "name": "Enamel pin", "price": 15, "of": 11, "bag": 0 }
+  ],
+  "second": 0.3, "secondNote": "orders with a second thing in them",
+  "stockPct": 38, "stockNote": "making the goods, and the share that goes to whoever drew them",
+  "staff": { "rate": 21, "hours": 5, "extraPct": 12, "note": "" }
+ },
+ "premium": {
+  "name": "Premium seats",
+  "note": "the best seats at a higher price. `price` is the whole price of the seat, `was` what the books already count it at (its price band in assets/money/rates.json), so only the difference is new money. The day's price factor applies as to every ticket",
+  "sells": [0.82, 1.0], "sellsNote": "the share of them that go at the higher price on a night, by the date; the rest sell at their usual price",
+  "houses": {
+   "h1": [{ "id": "stalls", "name": "Premium stalls: the three middle rows of the centre block", "seats": 35, "price": 499, "was": 399, "where": { "block": "centre", "z": [-6.9, -5.0] } }],
+   "t2": [{ "id": "stalls", "name": "Premium stalls: the three middle rows of the centre block", "seats": 35, "price": 99, "was": 75, "where": { "block": "centre", "z": [-6.9, -5.0] } }],
+   "vw": [{ "id": "stalls", "name": "Premium stalls: the middle twenty of rows 6 to 11", "seats": 120, "price": 139, "was": 95, "where": { "rows": [6, 11], "middle": 20 } }],
+   "cm": [
+    { "id": "stalls", "name": "Premium stalls: the middle of the orchestra", "seats": 155, "price": 229, "was": 159, "where": { "level": "orchestra", "z": [-15.5, -9], "x": 7 } },
+    { "id": "boxes", "name": "The two side boxes, twelve seats each", "seats": 24, "price": 189, "was": 75, "where": { "level": "mezzanine boxes" } }
+   ]
+  },
+  "boxes": "Only Carol Morsani Hall has boxes: one each side at the mezzanine's level. House 1, Theatre 2 and the Van Wezel have none."
+ },
+ "rush": {
+  "name": "Rush tickets",
+  "note": "let go at the doors half an hour before the curtain, only from seats still unsold then",
+  "houses": { "h1": { "most": 12, "price": 49 }, "t2": { "most": 14, "price": 25 }, "vw": { "most": 60, "price": 35 }, "cm": { "most": 60, "price": 39 } },
+  "of": 0.7, "ofNote": "never more than this share of what is unsold",
+  "takes": [0.7, 1.0], "takesNote": "the share of those that somebody comes for, by the date"
+ },
+ "feesPct": 3, "feesNote": "card fees on the bar and the merchandise; and card and ticketing fees on the seats, as the money books count them",
+ "royaltyPct": { "h1": 14, "t2": 6, "vw": 6, "cm": 14, "note": "on the seats only, as the money books count them" }
+}
