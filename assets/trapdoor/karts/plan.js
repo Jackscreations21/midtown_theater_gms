@@ -57,5 +57,5 @@ export const TIERS = [[50.0, 0], [49.0, 0.42], [48.0, 0.84]];                   
 export const SEATS = []; for (let i = 0; i < 48; i++) { const h = i < 24 ? 0 : 1, j = i % 24, r = j % 3; SEATS.push({ x: (h ? 5.4 : 13.4) + Math.floor(j / 3) * 0.86 + r * 0.2, z: TIERS[r][0], y: TIERS[r][1] }); }
 export const RAIL = Array.from({ length: 12 }, (_, i) => ({ x: 22.0 + (i % 6) * 0.95 - (i > 5 ? 23.5 : 0), z: Z.fence - 0.5 }));
 export const DESK = i => [30.7 + (i % 4) * 0.72, 49.45 + Math.floor(i / 4) * 0.75], CUBE = i => [34.45 + (i % 4) * 0.92, 47.95], RACK = i => [31.3 + (i % 7) * 0.62, 50.55], BENCH = i => ({ x: 39.0 + (i % 4) * 0.86, z: i < 4 ? 49.3 : 50.25, y: 0.45 });
-export const POSTS = { start: [25.4, 59.15], pitOut: [40.6, 56.6], east: [43.4, 72.4], west: [0.2, 72.4], brief: [40.3, 48.1], desk: [31.6, 47.75], fuel: [-4.6, 58.9], charge: [40.4, 54.9] };
+export const POSTS = { start: [25.4, 59.15], pitOut: [40.6, 56.6], east: [44.1, 72.4], west: [1.6, 72.4], brief: [40.3, 48.1], desk: [31.6, 47.75], fuel: [-4.6, 58.9], charge: [40.4, 54.9] };
 export const GAP = 66.5;                                                             // the marshals' way through the infield, between the straight and the hairpins

@@ -47,6 +47,10 @@
   "book": "import { bookKarts } from './karts/book.js': bookKarts({ rule day, party, notBefore, taken }) → a visit step { do: 'karts', unit, from, start, end, to, slot } or null, the same shape crowd.js's book() returns; only on a day the rule opens",
   "share": "suggested share of the crowd on an open day: 0.12",
   "staff": "staffPosts carry pose(t, out) for their whole day, staffIn to lightsOff",
-  "money": "counters(): { visitors, sessions, playing, heats, drivers, gasHeats, electricHeats, laps, his }"
+  "shut": "module.shut(true): the whole complex is not open yet. Gate shut with OPENING SOON, karts in the garage, nobody about, whatever the day; shut(false) gives the rule back. Book nobody meanwhile",
+  "keys": "driving needs the keyboard: Venue sets this.key = the day's key, which hides its method key(code, down), so no key reaches any attraction in the game (minigolf/wanted.md no. 7). Rename the string and pass key-ups as well as key-downs",
+  "drivers": "from the cubicle to the kart and back the module draws the people itself, in race suits and helmets (visitors.pose returns false then): nothing for the venue to do",
+  "gate": "module.gate.open 0 shut … 1 open, module.hit() stops him at it and at the garage's doors",
+  "money": "counters(): { visitors, sessions, playing, heats, drivers, gasHeats, electricHeats, his }"
  }
 }
