@@ -1,15 +1,8 @@
 # What the staff need from the building
 
-## 1. One line, or they do not come to work (nothing in the game changes until it is there)
+## 1. The hook
 
-`assets/trapdoor/venue.js`, at the end of the constructor's last-but-one line, after `addEventListener('storage', this._st); this.today();`:
-
-```js
-import('./staff/index.js').then(m => m.attach(this)).catch(e => { this.errors.push('staff: ' + e.message); console.error('trapdoor staff:', e); });
-```
-
-`attach(venue)` hangs everything on the venue's own methods, for this one venue: `posts()` gives nobody once the day is planned (the basic staff stand in until then, about two seconds), `peopleTick`, `lifts.tick`, `show`, `hit`,
-`groups`, `controlsNear`, `check` and `dispose` do their own work and then the staff's. It sets `venue.staff`. If you would rather write the calls into `venue.js`, they are the ten `wrap(…)` lines at the end of `index.js`.
+Done in `venue.js`: `import('./staff/index.js').then(m => m.attach(this))`. The ten `wrap(…)` lines at the end of `index.js` are everything it hangs on the venue. It reads `dayKey`, `shut`, `mine` / `day.his`, `X.books.ok`, `floors[a].held`.
 
 ## 2. Worked round, better done properly
 
@@ -34,7 +27,17 @@ Asked for: `events(date) → [{ t, kind, at, until }]` on an attraction's module
 `pinsetter-tech`'s `pose` can move him faster than a walk (up to 2.3 m/s, "back to his round") and, when two machines stop close together, once in a while across the room in a second (seen in tests on 2027-01-10, 3:41 pm, before laser tag and golf were counted in). It is reported by `checkDay` and not failed.
 Who that technician is changes in the middle of the day and at a break, always while he is at his bench.
 
-## 5. For the money
+## 5. For the money: wages by the hours really worked
 
-Read `roster.json` instead of `rates.json`'s `trapdoor.wages.roles`: its `roles` have the same fields (`name`, `floor`, `for`, `rate`, `weekday`, `weekend`), and `hours` where a role is one short shift (the general manager 8.5, the night cleaners 3) and not the whole day.
-`makeRoster(json).hours(date, hours, openSet)` (`roster.js`) gives each role's people and paid hours on a date.
+Since 2026-12-23 some go home when it is quiet, so a role's hours change from day to day. The ledger's wages line (`assets/money/ledger.js`, "the wages: through the paid hours of the day") takes `places x rate x paid hours`; it should take `hours[role] x rate`:
+
+```js
+import { makeRoster } from '../trapdoor/staff/roster.js'; import { demandOf, hoursWorked } from '../trapdoor/staff/quiet.js';
+const R = makeRoster(rosterJson);                                          // assets/trapdoor/staff/roster.json
+// in money/venue.js, where the crowd's day D is made (open: the attractions open that day; hours: { open, close, type } in minutes):
+const H = hoursWorked(R, { key, hours, open: open.filter(k => k !== 'escape'), ...demandOf(D, open) }, t);      // t: the second of the day, left out for the whole of it
+// -> { 'front-desk': 33.5, 'lane-staff': 40.8, … }: H[role.id] * role.rate, for every role of roster.json (its `id`, not its name, is the key)
+```
+
+Pure, no three.js, about 5 ms a day. In the running game `MIDTOWN.trapdoor.v.staff.hoursWorked(date, t)` is the same sum with his own bookings counted. People and hours before and after opening are in it already (30 minutes before, 35 after): `aroundHours` is not to be added.
+The go-karts' people are not in the roster: their rows stay as they are.

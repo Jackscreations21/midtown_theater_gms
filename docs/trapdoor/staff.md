@@ -4,10 +4,11 @@
 
 ## In plain English
 
-- **They come in** by the back lane from about 50 minutes before opening, up the step by the staff entrance, clock in, change at a locker, and go to work by the staff stair or the staff lift.
+- **They come in** by the back lane 30 minutes before opening, up the step by the staff entrance, clock in, change at a locker, and go to work by the staff stair or the staff lift.
 - **Each team has a uniform:** teal waistcoats at the front desk, plum polos in the escape rooms, red for bowling, blue for the arcade, green for laser tag, pink for golf, brown waistcoats and aprons in the café and tan ones for the technicians, yellow for party hosts, aqua tunics for cleaners (blue at night), dark jackets for security, orange overalls for maintenance.
 - **Every post in every attraction** has somebody at it while it is open. Each gets a break in a staff room, and somebody stands in (on a busy weekday now and then nobody is free, and one counter shuts for twenty minutes: the check says which). Teams change over at different times round the middle of the day.
 - **Things go wrong and somebody comes:** spills, full bins, arcade machines, stopped pinsetters, a lift button, a flickering lamp. The nearest free person goes. Escape rooms are briefed and reset by the game masters and the set crew. When the ticket queue grows, another till opens.
+- **When it is quiet, some go home.** Every team looks at what is on its sheet and who is about for the next 75 minutes. Under a third full, it comes down to a few; with nothing booked for an hour and a half, to one person at the desk, with a small sign, "Quiet just now. Ask at the desk". Those wanted again later wait in the staff room, on call. Those not wanted again today are sent home, one of a team every quarter of an hour, after an hour and a half's work at least. The duty manager goes to tell those he can reach, the others hear it on the radio. Their pass says so, and the staff board lists who was sent home and when. If you book or walk in, those on call come back; those gone home do not.
 - **At closing** they see the last guests out, wipe down, count the tills and go home; the night cleaners go over every floor from the 4th down and leave at about 11:00 pm on a weekday, 1:20 am on a weekend night.
 - **Look at anybody and press E** for their pass: name, job, what they are doing now, their hours, their break. **The staff board** is in the manager's glass office, in the 1st floor's staff area: who is on, where, until when. Press E on it to read it close up.
 - **The staff lift** goes up and down with them. Call it or step in and it is yours; theirs waits.
@@ -18,6 +19,7 @@
 |---|---|
 | `roster.json` | **who and how many**: teams, places on a weekday and a weekend, wages, change-over times. The one list; change numbers here |
 | `roster.js` | who is on, on a date |
+| `quiet.js` | who is stood down or sent home, and the hours worked. Pure; the figures are in `roster.json`, `quiet` |
 | `nav.js` | each level as a grid from the building's own walls and furniture; the shortest clear way |
 | `plan.js` | the whole day, planned from the date: posts, stand-ins, breaks, jobs, what goes wrong, closing, the night |
 | `inputs.js`, `worker.js` | what the plan needs, gathered (15 ms) and planned off the page's thread (0.7 to 1.5 s) |
@@ -30,6 +32,10 @@
 | `wanted.md` | what the building must call, and what would be better done there |
 
 **A post** (`staffPosts`, `floor-module.md` section 5) goes to its attraction's team by its `role`: `tech` and `mechanic` to the technician, `cleaner` to the cleaners' rounds, the rest to the floor's hosts. More posts than places adds a place by itself.
+
+**The figures for a quiet day** (`roster.json`, `quiet`). `below` 0.33 is "quiet". The least a team comes down to, quiet / nothing booked: escape rooms 3 / 1 (desk, screens, one to brief) and set crew 1; bowling 2 / 1 (the counter and a host; the pinsetter technician always stays); arcade 2 / 1 and its technician; laser tag 3 / 1 (desk, referee, a marshal); mini golf 1; café 2 / 1; front desk 2 / 1; a party host for each party; cleaners 3 for the five levels. Managers, security, maintenance, technicians and the night always stay.
+**A quiet Wednesday, an ordinary Tuesday, a busy Saturday:** 349, 366 and 756 paid hours; `node assets/trapdoor/staff/tests/busy.mjs 2027-08-04 2027-01-19 2027-01-09` gives them by the hour, `--scan 2027` a whole year.
+**His bookings** count from five minutes after the building knows of them, and change nothing that has already happened (`tests/his.mjs`).
 
 **Tests.** `node assets/trapdoor/staff/tests/run.mjs 2027-01-06 2027-01-09` walks whole days second by second (a `+` after a date: an extended day). `tests/bake.mjs` writes `floors.json` again; `tests/see.mjs steps.json --url "trapdoor.html?…"` opens a page in a headless Chrome of its own and photographs it. In the game: `MIDTOWN.trapdoor.check()`, rows "staff: …".
 
