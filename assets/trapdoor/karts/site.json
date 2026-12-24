@@ -23,7 +23,7 @@
    ],
    "book": { "unit": "session", "units": 1, "minParty": 1, "maxParty": 7, "minPlayers": 3, "maxPlayers": 8, "keepFree": 1, "slotMinutes": 15, "everyMinutes": 15, "firstAfterOpen": 15, "lastBeforeClose": 30, "raceMinutes": 8, "arriveBefore": 7, "leaveAfter": 14, "walkIn": true, "minHeight": 1.3, "types": ["gas", "electric"], "pattern": ["gas", "electric", "gas", "open", "electric", "gas", "electric", "open"],
     "note": "a heat is 8 karts, gas or electric, never both. visit.unit: 0 gas, 1 electric; visit.slot 'karts|<start>'. At most 7 are sold, the eighth kart is Jack's or a walk-in's. An 'open' session sells nobody: it is for time trials. Anybody shorter than 1.30 m watches with the others at the fence. karts/book.js does the booking: call it (see `calls`)." },
-   "budget": { "triangles": 240000, "draws": 130, "updateMs": 1.0, "note": "outdoors, sixty metres long, twenty karts and eight drivers" }
+   "budget": { "triangles": 220000, "draws": 130, "updateMs": 1.0, "note": "outdoors, sixty metres long, twenty karts and eight drivers" }
   }
  },
  "garage": { "rect": [-16.5, -7.0, 52.0, 78.0], "note": "the ground floor of the west building: twenty numbered bays, a workshop, two roller doors on to the pit lane at x -7, z 52.3 to 58.7. The outline grew by this over a plain rectangle." },
