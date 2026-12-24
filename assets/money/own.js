@@ -21,7 +21,7 @@ export function playLoan(l) {
 // The Trapdoor's upper floors, when venue.json has them: `tower` { name, floors: [{ level, sqft, owner }] } (owner 'him' is his already). Other shapes are left alone
 export function towerOf(V) { const T = V && V.tower; if (!T || !Array.isArray(T.floors)) return null; const F = T.floors.map(f => ({ floor: f.level ?? f.floor, sqft: +(f.sqft ?? f.sqFt ?? 0), owner: f.owner || 'landlord', ready: f.ready !== false })).filter(f => Number.isInteger(f.floor) && f.floor > 1 && f.floor < 64 && f.sqft > 0); return F.length ? { id: 'trapdoor', name: plain(T.name) || 'The Trapdoor, upper floors', type: T.type === 'flats' ? 'flats' : 'office', age: T.age || 2026, address: plain(T.address), ready: T.ready !== false, floors: F } : null; }
 
-export function makeOwn({ cat, street = null, venue = null, io, rates, rink = null, clubs = null, hotel = null, cinema = null }) {      // hotel: { make: makeHotel, J, rooms(level) } (assets/trapdoor/tower/hotel/books.js)
+export function makeOwn({ cat, street = null, venue = null, io, rates, rink = null, clubs = null, hotel = null, cinema = null, school = null }) {      // hotel: { make: makeHotel, J, rooms(level) } (assets/trapdoor/tower/hotel/books.js)
   const P = cat.property, bk = cat.bank, F = bk.finance, base = {}; let asked = 0, texts = [], S = null, buys0 = [], start = rates.start.date;
   // ---- the buildings: every floor's size, price, rent
   const B = []; for (const b of (street && street.buildings) || []) { const Q = P.buildings[b.id]; if (!Q) continue; const fl = []; for (const x of b.floors.bands) for (let f = x.from; f <= x.to; f++) fl.push({ floor: f, sqft: x.sqftPerFloor, sale: true }); B.push({ id: b.id, name: b.name, address: b.address, type: b.type, age: b.age, Q, floors: fl, shop: b.floors.sqftPerFloor, street: true, ready: true }); }
@@ -139,8 +139,11 @@ export function makeOwn({ cat, street = null, venue = null, io, rates, rink = nu
   // ---- the ice rink (assets/venues/rink/): each day's takings and costs from the day it is bought, by the date; and the jerseys, if he enters a team of his own
   const rinkHis = () => S.things['x:ice-rink'] ? S.things['x:ice-rink'].from : null, rinkTeam = () => { try { const j = JSON.parse(io.get('midtown.rink') || '{}'); return j && j.team && typeof j.team === 'object' ? j.team : null; } catch (e) { return null; } };
   const rinkGroups = (key, t) => rink && rinkHis() ? rink.groups(rinkHis(), key, t, rinkTeam()).map(g => group(g.id, g.name, g.note, g.lines.map(l => line(...l)))) : [];
+  // ---- the theatre school (assets/venues/school/): each day's fees and costs from the day he bought it, by the date and by what he settled for each term
+  const schoolHis = () => S.things['x:theatre-school'] || null, schoolTerms = () => { try { const j = JSON.parse(io.get('midtown.school.terms') || '{}'); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch (e) { return {}; } };
+  const schoolGroups = (key, t) => { const q = schoolHis(); return school && q ? school.groups(q.from, key, t, schoolTerms()).map(g => group(g.id, g.name, g.note, g.lines.map(l => line(...l)))) : []; };
   // ---- the day, and the two numbers of a finished one
-  const parts = (key, t) => [propGroup(key, t), ...hotelGroups(key, t), ...tourGroups(key, t), licenceGroup(key, t), filmGroup(key, t), ...rinkGroups(key, t), ...clubGroups(key, t), cinemaGroup(key, t), savingGroup(key, t), loanGroup(key, t)].filter(Boolean), groups = (key, t = 86400) => { sync(); return parts(key, t); };
+  const parts = (key, t) => [propGroup(key, t), ...hotelGroups(key, t), ...tourGroups(key, t), licenceGroup(key, t), filmGroup(key, t), ...rinkGroups(key, t), ...clubGroups(key, t), cinemaGroup(key, t), ...schoolGroups(key, t), savingGroup(key, t), loanGroup(key, t)].filter(Boolean), groups = (key, t = 86400) => { sync(); return parts(key, t); };
   const total = key => once('d' + key, () => { const G = parts(key, 86400), income = sum(G, g => g.income), cost = sum(G, g => g.cost), debt = sum(G.filter(g => g.id === 'loan'), g => g.cost); return { income, cost, net: income - cost, debt }; });
   const capital = now => { let n = 0; for (const b of S.buys) if (b.date <= now.key) n -= b.price; for (const l of S.loans) if (l.kind !== 'start' && l.from <= now.key) n += l.amount; return n; };
   const moves = key => [...S.buys.filter(b => b.date === key).map(b => [`Bought: ${b.name}`, -b.price]), ...S.loans.filter(l => l.kind !== 'start' && l.from === key).map(l => [`Borrowed: ${l.name}`, l.amount])];
@@ -205,6 +208,7 @@ export function makeOwn({ cat, street = null, venue = null, io, rates, rink = nu
   const own = { cat, items, buildings: B, sync, groups, total: k => { sync(); return total(k); }, capital: now => { sync(); return capital(now); }, moves: k => { sync(); return moves(k); }, forget: () => memo.clear(),
     // what is filmed on a date, for whoever shows the cameras: [{ show, house, date, curtain (minutes of the day) }]
     cinema: () => { sync(); return cinemaHis(); },      // { from: the date he bought it }, or null
+    school: () => { sync(); return schoolHis(); },      // { from: the date he bought it }, or null: midtown.html tells the school whose it is
     rink: () => { sync(); return rinkHis(); },      // the date he bought the ice rink, or null: midtown.html tells the rink whose it is
     clubs: () => { sync(); return clubsHis(); },      // { 'comedy-club': the date he bought it, … }: midtown.html tells the clubs whose they are
     hotel: () => { sync(); return inn ? { books: inn, fits: fits() } : null; },      // its books (who is in which room) and the floors that have it: { 7: the day it was fitted }
