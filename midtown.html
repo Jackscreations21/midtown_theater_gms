@@ -277,7 +277,8 @@ header #usk-clock .urc-n { display: inline-block; max-width: 190px; overflow: hi
 header #usk-clock .urc-b { min-height: 28px; }
 #usk-note.mt-float { position: absolute; top: 12px; left: 12px; z-index: 3; margin: 0; }
 #aud-pop.mt-anchored { top: calc(var(--mt-bottom, 0px) + 6px) !important; left: var(--mt-show-left, 12px) !important; }
-@media (max-width: 1420px) { header #usk-clock.urc-off .urc-n { max-width: 84px; } header #usk > button { max-width: 170px; } }
+@media (max-width: 1420px) { header #usk-clock.urc-off .urc-n { display: none; } header #usk > button { max-width: 130px; } }   /* (the clock skipped: Back to real time is in the bar too, and must not go under Hide menu, whatever the balance) */
+@media (max-width: 1300px) { .mt-here { display: none; } }
 @media (max-width: 1180px) { .mt-here { display: none; } header #usk-clock .urc-n { max-width: 110px; } }
 @media (max-width: 900px) { header h1 { display: none; } header #usk-clock .urc-n { display: none; } header #usk > button { max-width: 120px; } }
 @media (max-width: 640px) { header { padding: 0 96px 0 6px; } .mt-top { padding: 0 7px; } #menu-toggle { right: 6px; } }
