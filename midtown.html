@@ -277,6 +277,7 @@ header #usk-clock .urc-n { display: inline-block; max-width: 190px; overflow: hi
 header #usk-clock .urc-b { min-height: 28px; }
 #usk-note.mt-float { position: absolute; top: 12px; left: 12px; z-index: 3; margin: 0; }
 #aud-pop.mt-anchored { top: calc(var(--mt-bottom, 0px) + 6px) !important; left: var(--mt-show-left, 12px) !important; }
+@media (max-width: 1420px) { header #usk-clock.urc-off .urc-n { max-width: 84px; } header #usk > button { max-width: 170px; } }
 @media (max-width: 1180px) { .mt-here { display: none; } header #usk-clock .urc-n { max-width: 110px; } }
 @media (max-width: 900px) { header h1 { display: none; } header #usk-clock .urc-n { display: none; } header #usk > button { max-width: 120px; } }
 @media (max-width: 640px) { header { padding: 0 96px 0 6px; } .mt-top { padding: 0 7px; } #menu-toggle { right: 6px; } }
@@ -35219,10 +35220,10 @@ function hsCheckIn() {
     if (!hsLine(h)) { notes.push(`(${HOUSES[h].name}: no timing here — ${h === 't2' ? 'no show file' : 'no table'})`); continue; }
     let order = 0, illegal = 0, jumps = 0, overlaps = 0, mat = 0, matBad = 0, prev = null, n = 0, t2bad = 0, t2ex = null;
     for (let d = 0; d < 7; d++) {
-      const day = new Date(base); day.setDate(base.getDate() + d); const dow = day.getDay(), W = hsWindows(h, dow);
+      const day = new Date(base); day.setDate(base.getDate() + d); const dow = day.getDay(), W = hsWindows(h, dow), after = new Date(day); after.setDate(day.getDate() + 1); const mins = Math.round((after - day) / 60000);   // (the day's own length: 23 or 25 hours when the clocks change)
       if ((W.length === 2) !== HOUSES[h].matineeDays.includes(dow)) matBad++; if (W.length === 2) mat++;
       for (let k = 1; k < W.length; k++) if (W[k].from < W[k - 1].out - 1e-6) overlaps++;
-      for (let m = 0; m < 1440; m++) {
+      for (let m = 0; m < mins; m++) {
         const ms = day.getTime() + m * 60000, a = hsAt(h, ms); n++;
         if (!a || !(HS.order.includes(a.phase) || a.phase === 'between') || (a.phase === 'show' && !HS.parts.includes(a.part))) { illegal++; continue; }
         if (prev && prev.perf && a.perf && prev.perf.C === a.perf.C && prev.day === a.day) {
