@@ -170,6 +170,8 @@ Jack: "make it so i can use a floor i buy for an office and i can make money onl
 | A starter office on part of a floor he owns | $65,000 | $850 | 9 |
 | The whole of a floor he owns | $110 a square foot: $105,000 (the Halvorsen's top floors) to $1,310,000 (tower floors 6 to 9), less the $65,000 if the starter is there already | $850 and $1.50 a square foot a year | 11 to 36 |
 
+An office on a floor of his has no rent, but the floor's own tax, insurance and upkeep go on (Property): about $2,000 a month for the Halvorsen's top floors, $7,200 for the tower's smallest. So a floor bought only to be an office does not pay; it is for a floor he wants anyway, or for the place itself.
+
 **The leased office was the assistant's idea, not his**: the cheapest floor is $675,000 and the tower's from about $2.9 million, so without it "a lot cheaper" would not be true for him. It goes back at the end of a month once there are desks enough elsewhere. A floor made into an office cannot be let, emptied or made a hotel. Flats (Tamsin Court) cannot be offices. A whole floor earns nothing more than a starter office, but for its proper studio: videos, podcast and lessons do 10 % better. The Buy tab says so.
 
 **Then what runs from it.** Each needs desks (one or two), begins the day after it is bought, grows by itself towards a ceiling, and comes from its date, the day and his choices alone. Bought on 28 December 2026, before the office's own costs:
@@ -185,7 +187,7 @@ Jack: "make it so i can use a floor i buy for an office and i can make money onl
 | Online shop | $20,000 | 2 | $31,300 | $3,700 | 11 |
 | Ticket website | $40,000 | 2 | $62,100 | $8,600 | 9 |
 
-**The cheapest way in:** the leased office and the newsletter, $14,000. The leased office with the five one-desk businesses is $53,000: it loses $1,000 to $4,000 a month until about March, then makes money, and has paid back everything, rent included, after about 14 months. All eight on a starter office bring about $20,000 to $30,000 a month in the second year. The theatres leave about a million a week.
+**The cheapest way in:** the leased office and the newsletter, $14,000. The leased office with the five one-desk businesses is $53,000: it loses $1,000 to $4,000 a month until about March, then makes money, and has paid back everything, rent included, after about 14 months. All eight on a starter office (with the lease kept, so that there are desks enough) bring about $20,000 to $30,000 a month in the second year, before the floor's own tax and upkeep. The theatres leave about a million a week.
 
 - **Small lifts, as their own line.** The channel and the newsletter sell a few more tickets (at most 5 in 10,000, never more than the empty seats), after royalties and fees. The people themselves are not added to the seats in the game. The ticket website's income is the 0.6 % the ticket company no longer keeps; vouchers count only what is never used and visits that would not have happened, because the visits themselves are in the books already.
 - **His two choices:** which shows the shop stocks ($250 a month each), how many videos a week (1, 2 or 4, nine hours of work each). A choice counts from its day on.
