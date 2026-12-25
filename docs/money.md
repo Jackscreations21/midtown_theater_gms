@@ -154,6 +154,22 @@ With four shows a week leaves about $299,000 more: house 1 $35,034, Theatre 2 $3
 
 The Keyhole, in the arcade's corner (`assets/trapdoor/arcade/gift.js`; reasons and sources in the `wanted.md` beside it): what each party at the arcade buys comes from the date and the party, so the till and the books agree. Over the year about $167 a weekday and $823 a weekend day, less 45 % for stock. The prizes' 9 % is unchanged.
 
+## The hours planner
+
+Jack, 25 December 2026: "make it so i can buy a system that estimates if i will lose money or make money and figures out the best time to open and close the trapdoor each day and it automatically does that and opens and closes it. make it cost 200k."
+
+In Buy, under The Trapdoor, for $200,000. From the day after he buys it, it settles The Trapdoor's hours for today and the six days after. For each day it tries about fifty openings and closings on the books' own sums and takes the one that leaves most, or loses least (on two January days, trying every one there is, it had 93 % of the best gain or more: `tools/trapdoor/planner-check.mjs`). It says so when a day loses money whatever the hours. It may leave the building shut for a day, but on every day tried that was worse: a shut day costs about $7,600 (tax, insurance, a quarter of the power, looking after the building, and the money put by for new machines; no wages and no mending).
+
+- **Limits**, in `assets/trapdoor/extras/planner.json`: not before 8:00 am, not after 11:00 pm, on the hour or half hour, at least four hours, seven days ahead, and no change for less than $25.
+- **Kept**: his bookings to the minute, his own league night to the minute, everybody's league night and a company's evening (they may move with the hours), the summer camps at the time each comes. A day he marked on the calendar (extended, full, or for the go-karts) is left as he set it.
+- **A day that has begun keeps its hours.** A booking for a day to come has that day worked out again. Days that pass while the page is shut are planned, the next time it is opened, as they would have been.
+- **Off** puts the ordinary hours back from tomorrow, but for a day somebody has booked.
+- The doors, the staff (30 minutes before), the crowd, the boards and the books follow, because `hours.js` gives the planned hours to whoever asks. Kept in `midtown.trapdoor.planned`, past days too: the books need them.
+
+What it is worth: the week of 18 January 2027 leaves $51,644 by the ordinary hours and $68,505 planned, **about $17,000 more**; a summer week gains less, since its ordinary hours are longer. Most of it comes from weekday daytimes: the building's upkeep is paid whether it is open or not, so a slow afternoon that covers its own wages is worth having. At that rate it pays for itself in about three months.
+
+It knows more than a real one would: it reckons with the very people the game will send that day, so its estimate comes true to the dollar unless something changes afterwards. A weekday opened early is taken to have a full weekday's people until 8:00 pm, not the fuller evening of a short day.
+
 ## The 5th floor
 
 Built without charge at his word (24 December 2026), a storey on top of the building: it costs its power, its people and its upkeep, and an owner's tax and insurance like the rest. An attraction added after the opening brings visitors of its own (`crowd.adds` in `hours.json`), or it would only take them from the other floors. On a Saturday in January it sells about 385 half hours on twelve lanes (three in ten of them full) for about $6,300; bowling takes about $10,300 the same day.
