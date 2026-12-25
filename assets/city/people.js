@@ -990,7 +990,7 @@ function headItems(S, lod) {
     rig(new THREE.CylinderGeometry(skullR + 0.03, skullR + 0.03, 0.006, seg).translate(0, hatY + 0.078, cz), K.police),
     rig(new THREE.CylinderGeometry(0.075, 0.075, 0.005, seg, 1, false, -Math.PI * 0.5, Math.PI).scale(1, 1, 0.7).rotateX(0.25).translate(0, hatY - 0.008, cz + skullR * 0.85), K.police),
     rig(new THREE.CylinderGeometry(skullR + 0.01, skullR + 0.01, 0.022, seg, 1, true).translate(0, hatY + 0.005, cz), K.band)]);
-  I.headset = gMerge([rig(new THREE.TorusGeometry(skullR + 0.01, 0.005, 4, seg, Math.PI).rotateY(Math.PI / 2).scale(1, 1.05, 1).translate(0, eyeY - 0.005, cz - 0.005), K.headset),
+  I.headset = gMerge([rig(new THREE.TorusGeometry(skullR + 0.01, 0.005, 4, seg, Math.PI).scale(1, 1.05, 1).translate(0, eyeY - 0.005, cz - 0.005), K.headset),
     rig(new THREE.CylinderGeometry(0.03, 0.03, 0.02, seg).rotateZ(Math.PI / 2).translate(ext.hi.x + 0.012, eyeY - 0.03, cz), K.headset),
     rig(new THREE.CylinderGeometry(0.003, 0.003, 0.12, 4).rotateX(Math.PI / 2).rotateY(-0.5).translate(ext.hi.x - 0.01, eyeY - 0.055, cz + 0.06), K.headset)]);
   return I;
@@ -1404,6 +1404,12 @@ function clothKey(S, lk) {
   return [S.key, lk.top, lk.neck, q(lk.sleeve, 0.02), q(lk.topHem, 0.05), lk.bot, q(lk.legCut, 0.02), lk.cloth & (C.collar | C.untucked | C.lapel), lk.bot === BOT.skirt ? 1 : 0, q(lk.skirtHem, 0.02), lk.context === 'office' ? 'o' : ''].join('/');
 }
 function clothGeometry(L, S, lk) { const g = CLOTH_CACHE.get(clothKey(S, lk)); return g !== undefined ? g : whole(clothSteps(L, S, lk)); }
+// are somebody's clothes made? If not they are started, a few ms a frame
+const CLOTH_WAIT = new Set();
+function clothReady(L, lk) {
+  const S = L.sexes[lk.body], key = clothKey(S, lk); if (CLOTH_CACHE.has(key)) return true;
+  if (!CLOTH_WAIT.has(key)) { CLOTH_WAIT.add(key); sliced(clothSteps(L, S, { ...lk })).catch(e => console.error('city people: clothes', e)).then(() => CLOTH_WAIT.delete(key)); } return false;
+}
 function* clothSteps(L, S, lk) {
   const key = clothKey(S, lk); let geo = CLOTH_CACHE.get(key); if (geo !== undefined) return geo;
   const t0 = performance.now(), lm = S.lm, cz = S.cloth.cz, neckZ = S.jpos(S.idx.neck_01).z, kid = S.kid;
@@ -2527,6 +2533,7 @@ class Crowd {
     const M = this.m, made = { n: 0 };
     for (const [i, e] of this.pool) e.want = false;
     for (let k = 0; k < this.candN; k++) { const i = this.candI[k], e = this.pool.get(i); if (e) e.want = true; else if (made.n < 2) {
+      if (!clothReady(this.L, this.looks[i])) continue;        // (dressed off the frame first; the mid body stays meanwhile)
       made.n++; const p = new Person(this.L, this.looks[i].seed, { look: this.looks[i], lod: 0 }); p.mirror = { clip: '', t: 0, clipB: null, tB: 0, wB: 0 };
       this.group.add(p.group); this.pool.set(i, { p, t: 0, want: true }); } }
     this.candN = 0;

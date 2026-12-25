@@ -1077,8 +1077,8 @@ const scene = new THREE.Scene();
 // linking (a material may have several: plain, instanced), is left out the same way; what has been drawn once is never left out
 const PPL_GATE = { want: new Map(), seen: new WeakSet() };
 { const draw = renderer.renderBufferDirect; renderer.renderBufferDirect = function (cam, sc, g, m, o, gr) {
-  if (m.userData.cp) { const q = renderer.properties.get(m).currentProgram; if (m.userData.cpWait = !(q && q.isReady())) { if (!q) PPL_GATE.want.set(m, [o, renderer.getRenderTarget()]); needsRender = true; return; } }
-  else if (sc === scene && ready && renderer.getRenderTarget() === null) { if (!PPL_GATE.seen.has(o)) { const q = renderer.properties.get(m).programs; if (q) for (const x of q.values()) if (!x.isReady()) { needsRender = true; return; } PPL_GATE.seen.add(o); } }
+  if (sc !== scene) { /* a picture made once, or a pass of its own, must have everybody */ } else if (m.userData.cp) { const q = renderer.properties.get(m).currentProgram; if (m.userData.cpWait = !(q && q.isReady())) { if (!q) PPL_GATE.want.set(m, [o, renderer.getRenderTarget()]); needsRender = true; return; } }
+  else if (ready && renderer.getRenderTarget() === null) { if (!PPL_GATE.seen.has(o)) { const q = renderer.properties.get(m).programs; if (q) for (const x of q.values()) if (!x.isReady()) { needsRender = true; return; } PPL_GATE.seen.add(o); } }
   return draw.call(renderer, cam, sc, g, m, o, gr); }; }
 function pplGateTick() {
   if (!PPL_GATE.want.size) return; const t0 = performance.now(), was = renderer.getRenderTarget();
