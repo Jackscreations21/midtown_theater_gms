@@ -13,7 +13,7 @@
   and back. The other side's show is a clock only (THE HOUSES' TIMETABLE). ?production=understudy | hamilton-h1 | hamilton |
   none is a fixed page (the portal off): what follows describes each as it was.
   THE OPENING NIGHTS (2026-12-21; banner THE OPENING NIGHTS beside THE HOUSES' TIMETABLE, the table OPENINGS): The Understudy
-  opens Mon 21 Dec 2026 (its 19:30), Hamilton Fri 1 Jan 2027 (its 20:00), The Heist not announced (null: dark until a date is
+  opens Mon 21 Dec 2026 (its 19:30), Hamilton Fri 25 Dec 2026 (its 20:00), The Heist Fri 1 Jan 2027 (null would be: not announced, dark until a date is
   set); before its opening a house is DARK — no performance, nobody of its day in, no audience, the ghost light, nothing starting
   by itself — its Skip to rows "Dark tonight · Opens …" and "Preview a show night" (that house open for this tab's session); on
   the opening day the evening only, then every day as the timetable. Manual Play still runs a dark house's show. ?openings=0:
@@ -92,7 +92,7 @@
   each of its 3,203 seats (THE CHAIRS), the spot booth where the model marked it, up a ship's ladder from the gallery landing
   (THE SPOT BOOTH AND THE STAGE STAIRS); the "Carol Morsani" view; MIDTOWN.carolMorsani.check().
   ITS AUDIENCE (Jack, 2026-12-21; "THE FOURTH HOUSE: THE AUDIENCE" below): Beetlejuice's public at 19:30 (14:00 Saturday and Sunday)
-  on THE HOUSES' TIMETABLE (house 'cm') — dark until its opening night (OPENINGS.cm, 2 January 2027); the header's "Carol Morsani: audience" (or
+  on THE HOUSES' TIMETABLE (house 'cm') — dark until its opening night (OPENINGS.cm, 25 December 2026); the header's "Carol Morsani: audience" (or
   ?cmaud=1) runs tonight's anyway. From Broadway through the three street doors, the lobby, the spiral stairs and landings, each
   tier's doorways, down the aisles to the seat table's seats (assets/carol-morsani-audience.json, measured by
   tools/carol-morsani-audience.js), the interval, the bows, home; ushers at the doorways. MIDTOWN.carolMorsani.audience.check().
@@ -114,7 +114,7 @@
   when the camera is in the hall — the set (assets/beetlejuice/scenery.js, Jack's seven models) driven from show time with its
   flown pieces on the hall's own line sets, the light plot as a light field of 26 lamps with beams and blinders, the 24 of the
   company on the actors' pieces (smooth bodies, the costume engine's new stripes, veils, tiara, hats, wild and long hair, the
-  dance library), Jack's recording heard only in the hall (local only; a silent clock without it). Opens Sat 2 Jan 2027 (OPENINGS.cm) —
+  dance library), Jack's recording heard only in the hall (local only; a silent clock without it). Opens Fri 25 Dec 2026 (OPENINGS.cm) —
   the "Beetlejuice" button's Show panel plays it on demand; "CM Seats"; MIDTOWN.carolMorsani.show (check()).
 
   BACKSTAGE (Jack: "add an area behind both stages for dressing rooms and stuff and make it be one big area not 2 separate
@@ -35003,9 +35003,9 @@ const DOORS_OPEN = 30;
 const OPENINGS = {
 
   vw: '2026-12-21',   // The Understudy at the Van Wezel: Monday 21 December 2026, its 19:30 evening the first (Jack, that day: "make opening night toinight for undestudy"; was the 22nd)
-  h1: '2027-01-01',   // Hamilton in house 1: Friday 1 January 2027, its 20:00 evening the first
-  t2: '2027-01-17',   // The Heist at Pemberton's in Theatre 2: Sunday 17 January 2027, its 19:00 evening the first (Jack, 2026-12-21: "make the heist open on january 17"; null here = opening to be announced)
-  cm: '2027-01-02',   // Beetlejuice at Carol Morsani Hall: Saturday 2 January 2027, its 19:30 evening the first (Jack, 2026-12-24: "set the opening day for beetljuice as the second of january"; null here = opening to be announced) — THE FOURTH HOUSE: BEETLEJUICE
+  h1: '2026-12-25',   // Hamilton in house 1: Friday 25 December 2026, its 20:00 evening the first (Jack, 2026-12-24: "make ham and beetljucie open tommorw and the last one open on january first"; was 1 January)
+  t2: '2027-01-01',   // The Heist at Pemberton's in Theatre 2: Friday 1 January 2027, its 19:00 evening the first (the same words; was 17 January; null here = opening to be announced)
+  cm: '2026-12-25',   // Beetlejuice at Carol Morsani Hall: Friday 25 December 2026, its 19:30 evening the first (the same words; was 2 January; null here = opening to be announced) — THE FOURTH HOUSE: BEETLEJUICE
 };
 /* ---- THE DARK DATES (2026-12-22; Jack: "make it so the understudy doesnt have shows on new years eve"): single dates on which an
    open house does not play — no matinee, no evening, nobody of its day, exactly as on a day before its opening (opDark answers
@@ -35292,15 +35292,17 @@ function opCheckRows(line) {
     line(b.dark && b.opens === OPENINGS.t2 && b.phase === 'dark' && c.dark && c.phase === 'dark', `openings: Mon 21 Dec Theatre 2 dark ("${opWords('t2')}"), house 1 dark ("${opWords('h1')}")`);
     const u0 = A('vw', '2026-12-21T00:01'), u1 = A('vw', '2026-12-21T17:00'), u2 = A('vw', '2026-12-21T19:25'), u3 = A('vw', '2026-12-21T19:40');
     line(!u0.dark && !u1.dark && u1.phase === 'crew' && u2.phase === 'house' && u3.phase === 'show' && u3.perf.at === '19:30' && P('vw', '2026-12-21') === '19:30' && !!u0.next && u0.next.name === 'Crew call', `openings: Mon 21 Dec (the Understudy's opening night) 00:01 ${u0.phase} (next: ${u0.next ? u0.next.name + ' ' + u0.next.at : '—'}), 17:00 ${u1.phase}, 19:25 ${u2.phase}, 19:40 ${u3.phase} / ${u3.part} (the ${u3.perf ? u3.perf.at : '—'}); performances ${P('vw', '2026-12-21')}; house 1 ${A('h1', '2026-12-21T20:10').phase}`);
-    let dk = 0, n = 0; for (let d = 21; d <= 31; d++) { n++; const x = A('h1', `2026-12-${d}T20:10`), y = A('h1', `2026-12-${d}T14:40`), z = A('h1', `2026-12-${d}T18:00`); if (x.dark && y.dark && z.dark && x.phase === 'dark' && y.phase === 'dark' && z.phase === 'dark') dk++; }
-    line(dk === n, `openings: house 1 dark at 14:40, 18:00 and 20:10 on ${dk} / ${n} days, 21–31 December`);
-    const h0 = A('h1', '2027-01-01T18:45'), h1 = A('h1', '2027-01-01T20:10');
-    line(!h1.dark && h0.phase === 'crew' && h1.phase === 'show' && h1.perf.at === '20:00' && P('h1', '2027-01-01') === '20:00', `openings: Fri 1 Jan 2027 (Hamilton's opening night) 18:45 ${h0.phase}, 20:10 ${h1.phase} / ${h1.part} (the ${h1.perf ? h1.perf.at : '—'}); performances ${P('h1', '2027-01-01')}`);
-    const s1 = A('h1', '2027-01-02T14:40'), s2 = A('vw', '2027-01-02T14:10');
-    line(P('h1', '2027-01-02') === '14:30 + 20:00' && P('vw', '2027-01-02') === '14:00 + 19:30' && s1.phase === 'show' && s2.phase === 'show', `openings: Sat 2 Jan house 1 ${P('h1', '2027-01-02')} (14:40 ${s1.phase}), the Van Wezel ${P('vw', '2027-01-02')} (14:10 ${s2.phase}), Theatre 2 ${P('t2', '2027-01-02')}`);
+    let dk = 0, n = 0; for (let d = 21; d <= 24; d++) { n++; const x = A('h1', `2026-12-${d}T20:10`), y = A('h1', `2026-12-${d}T14:40`), z = A('h1', `2026-12-${d}T18:00`); if (x.dark && y.dark && z.dark && x.phase === 'dark' && y.phase === 'dark' && z.phase === 'dark') dk++; }
+    line(dk === n, `openings: house 1 dark at 14:40, 18:00 and 20:10 on ${dk} / ${n} days, 21–24 December`);
+    line(P('h1', '2026-12-31') === '20:00' && P('cm', '2026-12-31') === '19:30' && P('vw', '2026-12-31') === 'none', `openings: New Year's Eve house 1 ${P('h1', '2026-12-31')}, Carol Morsani ${P('cm', '2026-12-31')}, the Van Wezel ${P('vw', '2026-12-31')} (its dark date)`);
+    line(P('cm', '2026-12-24') === 'none' && P('cm', '2026-12-25') === '19:30' && P('cm', '2026-12-26') === '14:00 + 19:30', `openings: Beetlejuice 24 Dec ${P('cm', '2026-12-24')}, its opening night 25 Dec ${P('cm', '2026-12-25')}, Sat 26 Dec ${P('cm', '2026-12-26')}`);
+    const h0 = A('h1', '2026-12-25T18:45'), h1 = A('h1', '2026-12-25T20:10');
+    line(!h1.dark && h0.phase === 'crew' && h1.phase === 'show' && h1.perf.at === '20:00' && P('h1', '2026-12-25') === '20:00', `openings: Fri 25 Dec 2026 (Hamilton's opening night) 18:45 ${h0.phase}, 20:10 ${h1.phase} / ${h1.part} (the ${h1.perf ? h1.perf.at : '—'}); performances ${P('h1', '2026-12-25')}`);
+    const s1 = A('h1', '2026-12-26T14:40'), s2 = A('vw', '2026-12-26T14:10');
+    line(P('h1', '2026-12-26') === '14:30 + 20:00' && P('vw', '2026-12-26') === '14:00 + 19:30' && s1.phase === 'show' && s2.phase === 'show', `openings: Sat 26 Dec house 1 ${P('h1', '2026-12-26')} (14:40 ${s1.phase}), the Van Wezel ${P('vw', '2026-12-26')} (14:10 ${s2.phase}), Theatre 2 ${P('t2', '2026-12-26')}`);
     OPENINGS.vw = '2026-12-26'; const w1 = P('vw', '2026-12-26'), w2 = P('vw', '2026-12-27'); OPENINGS.vw = keep.vw;
     line(w1 === '19:30' && w2 === '14:00 + 19:30', `openings: an opening on a Saturday (the Understudy's tried on 26 Dec) plays ${w1}, its evening only; the Sunday after ${w2}`);
-    line(P('t2', '2026-12-21') === 'none' && P('t2', '2027-01-16') === 'none' && P('t2', '2027-06-05') !== 'none', `openings: Theatre 2 (opens ${OPENINGS.t2}) has no performance on 21 Dec 2026 or 16 Jan 2027, and plays on 5 Jun 2027`);
+    line(P('t2', '2026-12-21') === 'none' && P('t2', '2026-12-31') === 'none' && P('t2', '2027-01-01') === urcClock(T2_DAY.curtain) && P('t2', '2027-01-02').includes(' + ') && P('t2', '2027-06-05') !== 'none', `openings: Theatre 2 (opens ${OPENINGS.t2}) has no performance on 21 or 31 Dec 2026, ${P('t2', '2027-01-01')} alone on 1 Jan 2027, ${P('t2', '2027-01-02')} the Saturday after, and plays on 5 Jun 2027`);
     OPN.off = true; const o1 = A('vw', '2026-12-20T19:40'), o2 = A('h1', '2026-12-21T20:10'), o3 = P('t2', '2026-12-21'); OPN.off = false;
     line(!o1.dark && o1.phase === 'show' && !o2.dark && o2.phase === 'show' && o3 === urcClock(T2_DAY.curtain), `openings off (?openings=0): 20 Dec 19:40 the Van Wezel ${o1.phase}, 20:10 house 1 ${o2.phase}, Theatre 2 ${o3}`);
     OPN.preview = { vw: true, t2: true }; const pv = A('vw', '2026-12-20T19:40'), pt = P('t2', '2026-12-21'); OPN.preview = {};
@@ -40569,7 +40571,7 @@ function cmhUI() {
 /* ---------------------------------------------------------------- THE FOURTH HOUSE: THE AUDIENCE
    Jack (2026-12-21): "have a helper make the code for people to actually go in and sit in the carol morsani hall"; Beetlejuice will
    play there at 19:30, and 14:00 on Saturday and Sunday — "dotn start shows for it yet". So THE HALL IS DARK until he names an
-   opening date: before OPENINGS.cm (THE OPENING NIGHTS: 2 January 2027) nobody comes, nothing of this is loaded or run. The header's "Carol Morsani: audience" (or
+   opening date: before OPENINGS.cm (THE OPENING NIGHTS: 25 December 2026) nobody comes, nothing of this is loaded or run. The header's "Carol Morsani: audience" (or
    ?cmaud=1, or MIDTOWN.carolMorsani.audience.force(true)) runs tonight's audience on the timetable anyway, to see it now.
    THE TIMETABLE: THE HOUSES' TIMETABLE's house 'cm' (HOUSES.cm, hsLine('cm')): the curtain 19:30, 14:00 on Saturday and Sunday, the
    house open 30 min before, its evening CM_EVENING (tools/houses-timing.py from assets/beetlejuice-show.json: act one 70:34, a 15
@@ -41403,8 +41405,8 @@ CMH_API.audience = Object.assign(mdaApi('cm'), {
    DOORS_OPEN min before (the preset T 33: the sign in and lit, the frame blue, the house at 15, the pre-show music), Act One
    T 35 … 4269 (70:34), a 15-minute interval (the stage held at the interval reset, T 4280, the pre-show music again), Act Two
    T 4292 … 8100 (63:28), the house up 15 min after. Curtains 7:30 pm every day and 2:00 pm on Saturday and Sunday (HOUSES.cm) —
-   from its opening night, Saturday 2 January 2027 (THE OPENING NIGHTS' `cm`: its evening alone that day); before it the house is
-   dark ("Opens Sat 2 Jan" and "Preview a show night" in the Skip to box). It plays ON DEMAND any day: the Show panel's Play
+   from its opening night, Friday 25 December 2026 (THE OPENING NIGHTS' `cm`: its evening alone that day); before it the house is
+   dark ("Opens Fri 25 Dec" and "Preview a show night" in the Skip to box). It plays ON DEMAND any day: the Show panel's Play
    starts one now from the top (or from where it is paused), the scrubber, the running order and the scene buttons seek, Stop puts
    it at the top held. When the house is open (a date in OPENINGS, a preview, or the dates off: ?openings=0, the fixed test pages)
    it follows the timetable until he takes it in hand (Play, Pause, a seek; "Back to the clock" gives it back). While it plays the
@@ -42064,7 +42066,7 @@ function bjViews() {
   const at = document.getElementById('v-morsani'); if (at) at.after(b); else document.querySelector('header .views').appendChild(b);
   bjButton();
 }
-// THE HOUSES' TIMETABLE: Carol Morsani as a house (THE OPENING NIGHTS: OPENINGS.cm, 2 January 2027)
+// THE HOUSES' TIMETABLE: Carol Morsani as a house (THE OPENING NIGHTS: OPENINGS.cm, 25 December 2026)
 HOUSES.cm = { name: 'Carol Morsani', short: 'Carol Morsani', get show() { return BJ.name; }, curtain: 19 * 60 + 30, matinee: 14 * 60, matineeDays: [0, 6], liveMatinee: true,
   calls: { crew: null, cast: null, open: DOORS_OPEN, places: null }, after: CM_TIMING.after };
 function cmLine() {
@@ -47704,7 +47706,7 @@ async function monCheck() {
   // the seats: the game's own houses, where this page has them
   { const bad = [], seen = [], D = ['2026-12-26', '2027-01-06', '2027-01-09', '2027-03-05', '2027-06-13'], S0 = [['h1', MDA.houses.h1], ['t2', MDA.houses.t2], ['cm', MDA.houses.cm]]; for (const [h, H] of S0) { if (!H || typeof H.fill !== 'function') continue; const Q = MON.rates.houses[h]; seen.push(h); for (const k of D) for (const [C, mat] of [[HOUSES[h].curtain, false], [HOUSES[h].matinee, true]]) if (Math.abs(H.fill({ key: `${H.key || h}|${k}|${Math.round(C)}`, matinee: mat }) - m.fillOf(Q.sell, h, k, C, mat)) > 1e-12) bad.push(`${h} ${k}`); if (H.ready && H.seats && (H.seats.length !== Q.seats || H.reach.length !== Q.reach)) bad.push(`${h} has ${H.seats.length} seats, ${H.reach.length} reached`); }
     const n = vwAud && vwAud.seats ? vwAud.seats.length : null; if (VWA.fill !== MON.rates.houses.vw.sell.fixed || (n !== null && n !== MON.rates.houses.vw.seats)) bad.push(`the Van Wezel: ${n} seats, ${VWA.fill} sold`); line(!bad.length, `the tickets are the people in the seats: the houses' own rule for how full they are (${seen.concat('vw').join(', ')})${n ? `, ${n} seats counted` : ''}${bad.length ? ' — NOT ' + bad.slice(0, 5).join('; ') : ''}`); }
-  if (MON.V && ESC.C && MIDTOWN.trapdoor) { const N = monNow().key, D = MON.V.day(N), H = MIDTOWN.trapdoor.headcount(N, 1e9), bad = Object.keys(D.visits).filter(k => H[k] && sum(D.visits[k], v => v.size) !== H[k].visitors).map(k => `${k} ${sum(D.visits[k], v => v.size)} / ${H[k].visitors}`), same = [...ESC.C.ready].sort().join() === D.open.filter(k => k !== 'escape').sort().join(); line(!same || !bad.length || ESC.C.X.slots.some(s => s.skip.size), `The Trapdoor's tickets today are the building's own count of its people${same ? '' : ' (not compared: other attractions are open)'}${bad.length ? ': ' + bad.join(', ') : ''}`); }
+  if (MON.V && ESC.C && MIDTOWN.trapdoor) { const N = monNow().key, D = MON.V.day(N), H = MIDTOWN.trapdoor.headcount(N, 1e9), W = D.shut ? { visits: {} } : MON.V.crowdDay(N), one = v => v.package || v.league || v.corp || v.member, paid = k => sum(D.visits[k], v => v.size), rest = k => sum((W.visits[k] || []).filter(v => !v.his && (k === 'party' ? v.package : one(v))), v => v.size), bad = Object.keys(D.visits).filter(k => H[k] && paid(k) + rest(k) !== H[k].visitors).map(k => `${k} ${paid(k)} at the door and ${rest(k)} on a package, a league, a company's or a member's price / ${H[k].visitors}`), same = [...ESC.C.ready].sort().join() === D.open.filter(k => k !== 'escape').sort().join(); line(!same || !bad.length || ESC.C.X.slots.some(s => s.skip.size), `The Trapdoor's tickets today are the building's own count of its people${same ? '' : ' (not compared: other attractions are open)'}${bad.length ? ': ' + bad.join(', ') : ''}`); }
   // the readout: there with the menu and without it, on screen, clear of the rest, and the books' own figure
   { while (monAddUp(1e9)) { /* every day */ } MON_LIVE.all = true; if (!MON_LIVE.el) monLiveBuild(); const el = MON_LIVE.el, bad = [], M = window.MIDTOWN_MENU, was0 = M ? M.hidden : false, over = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5; for (const hid of [false, true]) { if (M) M.set(hid); monLivePlace(); const r = el.getBoundingClientRect(); if (!(r.width > 30 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight)) bad.push(`off screen with the menu ${hid ? 'hidden' : 'shown'}`); for (const id of ['menu-toggle', 'usk', 'usk-clock', 'mt-money']) { const o = document.getElementById(id); if (!o || el.contains(o)) continue; const q = o.getBoundingClientRect(); if (q.width && over(r, q)) bad.push('over ' + id); } } if (M) M.set(was0); monLivePlace(); monLiveDraw(monBalance()); const n = +MON_LIVE.amt.textContent.replace('−', '-').replace(/[$,]/g, ''); if (Math.abs(n - monBalance()) > 2) bad.push(`it says ${MON_LIVE.amt.textContent}`); line(!bad.length, `the money is always on screen, and it is the balance: ${MON_LIVE.amt.textContent}${bad.length ? ' — NOT ' + bad.join('; ') : ''}`); }
   // the sponsors: a deal tried and put away again (nothing is written): it pays on its days, and a thing has one at a time
