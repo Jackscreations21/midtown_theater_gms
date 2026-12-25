@@ -3818,3 +3818,24 @@ include the place a failure would show — the corridor behind the house, not on
 - **A frozen day hangs a check that steps the day itself.** The hold lets go while a check's own synchronous part runs.
 - **Two scripts driving one headless page abort each other** the moment one navigates: one at a time, and wait for `done`.
 - **A piece's origin can be metres from the piece.** Plan a turn about its middle and give it back about its origin.
+
+## From the street's long freeze (2026-12-24, `street-freeze`; Jack: load time and lag, again and again)
+
+- **It was the city's people, not The Trapdoor's building and not the walk's grid.** The first time anybody near is wanted (the bars' staff, The Trapdoor's, its
+  visitors), `assets/city/people.js` made four bodies, about 45 clips each and all the hair in ONE frame (1.6 to 3.4 s), then every member's clothes were
+  draped in one frame a crowd (0.8 to 1.1 s each), then the first picture waited for the crowd's shader (1.3 to 3 s, twice). Back to back that is the 10 s.
+- **An `async` function with no `await` between its steps is one frame.** What is long is a generator now (`yield` where it can stop), run by `sliced()`:
+  7 ms a frame, 40 ms behind the loading screen; `whole()` runs the same one through for whoever cannot wait. Yield only between steps (the scratch
+  vectors are shared), and keep the hot loop in an ordinary function: inside a generator the bones' bake cost several times as much.
+- **Work that yields must not hand out its result half made.** `loadPeople` set its library before it was filled, harmless while nothing could run in
+  between. Everybody who asks waits for the one promise now.
+- **`compileAsync` on something already in the scene does nothing for the next picture**: it is drawn at once and waits for the link. THE PEOPLE'S GATE
+  (`renderer.renderBufferDirect`, midtown.html) leaves such a thing out until its shaders are linked. Once drawn, a thing is never left out: a
+  material shared by plain and instanced meshes has several programs, and one of them linking must not make the others vanish.
+- **Leave things out only of the page's own scene.** The gate's first form took the people out of a picture drawn once from a scene of its own: an empty photograph.
+- **A warm-up drawn into a scene of its own warms the wrong shader.** `Venue.prime` drew into a scene with no lights, so its programs were other ones
+  than the building's (three keys them by the lights) and it waited for them in its own frames: 0.2 to 0.4 s each. The page's lights go in with it now.
+- **`compileAsync` waits for one program a material.** One that is drawn plain, instanced and with instance colours has three: `Venue.warm` waits for all.
+- **Linked is still not used**: the first `getProgramInfoLog` of a program that says it is ready took 0.15 to 0.5 s here (D3D11). Open: that is most of what is left.
+- **Name the shader a frame waited for**: time `getProgramInfoLog`, keep its program, look it up in `renderer.info.programs` and through
+  `renderer.properties.get(material).programs` for the meshes that use it. The profile alone says only "onFirstUse".
