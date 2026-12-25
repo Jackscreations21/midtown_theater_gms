@@ -39616,11 +39616,11 @@ function t2pHands(P, B, R, api, lk) {
   for (const s of ['L', 'R']) { const o = H[s]; o.material = m; const pose = held(s) ? 'thick' : P.c && (P.armsNow === 'point' || P.armsNow === 'pointup') && s === 'R' ? 'point' : P.armsNow === 'handsup' || P.armsNow === 'glass' ? 'open' : 'relaxed'; o.geometry = lifeHandGeo(pose, s); }
 }
 function t2pPropPose(pr, T) {
-  const s = t2pPropAt(pr, T), o = pr.obj;
-  if (s.off) { o.visible = false; pr.holder = null; return; }
+  const s = t2pPropAt(pr, T), o = pr.obj, away = () => { o.visible = false; pr.holder = null; if (o.parent !== T2P.group) { T2P.group.add(o); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); } };   // (out of the scene: back with the set, never left in the hand that had it last)
+  if (s.off) { away(); return; }
   if (s.hold) {
     const P = T2P.byId.get(s.hold[0]), belt = s.hold[1] === 'belt'; const hand = P && P.obj.visible ? P.obj.userData.body.userData.parts[belt ? 'pelvis' : 'hand_' + s.hold[1]] : null;
-    if (!hand) { o.visible = false; pr.holder = null; return; }
+    if (!hand) { away(); return; }
     if (o.parent !== hand) hand.add(o);
     const gp = belt ? (T2P_BELT[pr.kind] || [-0.19, -0.05, 0.02, 0, 0, 0]) : T2P_GRIP[pr.kind] || [0, -0.09, 0.03, 0, 0, 0];   // (on the belt: hung at her right hip, from the pelvis) o.position.set(gp[0], gp[1], gp[2]); o.rotation.set(gp[3], gp[4], gp[5]); o.scale.setScalar(1);
     o.visible = true; pr.holder = s.hold.join(':'); return;
@@ -47563,10 +47563,11 @@ async function wsPropsCheck() {
   if (visited.length) { if (walking) { player.pos.set(cam.p.x, cam.p.y - player.eyeH, cam.p.z); placeCamera(); } else { camera.position.copy(cam.p); orbit.target.copy(cam.t); orbit.update(); } requestRender(); }
   const by = {}; for (const P of PE.props) (by[P.house] = by[P.house] || []).push(P);
   line(PE.props.length > 0, `props tagged from the shows' own data: ${Object.entries(by).map(([h, l]) => `${WS_HOUSES[h]} ${l.length} (${l.filter(p => p.kind === 'push').length} pushed)`).join(', ') || 'none loaded yet'}`);
-  let ok = 0, floating = [], noDown = [], noBack = [], noCarry = [];
+  let ok = 0, floating = [], noDown = [], noBack = [], noCarry = [], inUse = 0, taken = [];
   const dt = 1 / 30;
   for (const P of PE.props) {
     if (P.hand) continue;
+    if (wsInUse(P)) { inUse++; if (WS_PROPS_API.take(P.key) !== false || P.hand) { taken.push(P.name); PE.giveBack(P, 0.1); WS.held = null; for (let t = 0; t < 1 && P.hand; t += dt) PE.step(dt); } continue; }   // (a show is on and a performer has it: it must not be to be had)
     const r0 = P.read(), want = { p: r0.p.clone(), yaw: r0.yaw }, q0 = P.obj.quaternion.clone();
     // picked up and carried a metre (or pushed half a metre along the floor)
     PE.take(P); P.q0 = q0; wsGhost(P); WS.held = P;
@@ -47590,13 +47591,14 @@ async function wsPropsCheck() {
     if (P.hand) { P.hand = false; P.glide = null; P.pose = null; P.apply(want.p, want.yaw); P.release(); }
   }
   wsHandSync();
-  const n = PE.props.length;
+  const n = PE.props.length - inUse;
+  if (inUse) line(!taken.length, `${inUse - taken.length} / ${inUse} in a performer's hands now, and left there${taken.length ? ': taken out of them: ' + taken.slice(0, 6).join(', ') : ''}`);
   line(!noCarry.length, `${n - noCarry.length} / ${n} picked up and carried (or taken hold of and pushed)${noCarry.length ? ': not ' + noCarry.slice(0, 6).join(', ') : ''}`);
   line(!noDown.length, `${n - noDown.length} / ${n} set down on the floor under them, at their place or within three metres of it${noDown.length ? ': no place for ' + noDown.slice(0, 6).join(', ') : ''}`);
   line(!floating.length, `nothing left floating once set down${floating.length ? ': ' + floating.slice(0, 6).join(', ') : ''}`);
   line(!noBack.length, `${ok} / ${n} put back: each glided home to where the show has it${noBack.length ? ' — not: ' + noBack.slice(0, 6).join(', ') : ''}`);
   // the show does not snatch one in hand: it writes its own place, the hands' stays
-  const P = PE.props.find(p => p.house === (checkSideLoaded() === 'vw' ? 'vw' : 'h1')) || PE.props[0];
+  const P = PE.props.find(p => p.house === (checkSideLoaded() === 'vw' ? 'vw' : 'h1') && !wsInUse(p)) || PE.props.find(p => !wsInUse(p));
   if (P) {
     const r0 = P.read(), want = r0.p.clone(); PE.take(P); P.pose = { p: r0.p.clone().add(new THREE.Vector3(0.4, 0, 0)), yaw: r0.yaw }; PE.step(dt);
     P.obj.position.x += 0.2; PE.step(dt);   // the show writes
@@ -47614,7 +47616,7 @@ async function wsPropsCheck() {
   }
   WS.toastT = 0;
   const fails = out.filter(s => s.startsWith('FAIL')).length;
-  return { pass: !fails, summary: `${fails ? 'FAIL' : 'PASS'} props: ${out.length - fails} / ${out.length} — ${n} props`, lines: out };
+  return { pass: !fails, summary: `${fails ? 'FAIL' : 'PASS'} props: ${out.length - fails} / ${out.length} — ${PE.props.length} props`, lines: out };
 }
 const WS_API = {
   get engine() { return WS.E; }, get rails() { return WS.rails; }, perf: WS.perf,
