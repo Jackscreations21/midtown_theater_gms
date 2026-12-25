@@ -132,9 +132,9 @@ Find:
 put in its place:
 
 ```js
-  // ---- the street festival (assets/venues/festival/): its weekends from the day he bought it, and what he moved or added
-  const festivalHis = () => S.things['x:street-festival'] || null, festivalDates = () => { try { return JSON.parse(io.get('midtown.festival') || 'null'); } catch (e) { return null; } };
-  const festivalGroups = (key, t) => { const q = festivalHis(); return festival && q ? festival.groups(q.from, key, t, festivalDates()).map(g => group(g.id, g.name, g.note, g.lines.map(l => line(...l)))) : []; };
+  // ---- the street festival (assets/venues/festival/): its weekends from the day he bought it, and what he moved or added; never on an opening night (the page's OPENINGS, The Trapdoor's own)
+  const festivalHis = () => S.things['x:street-festival'] || null, festivalNights = () => ['h1', 't2', 'vw', 'cm'].map(h => base.opens(h)).concat(venue && venue.opens || null).filter(Boolean), festivalDates = () => { try { return JSON.parse(io.get('midtown.festival') || 'null'); } catch (e) { return null; } };
+  const festivalGroups = (key, t) => { const q = festivalHis(); if (festival && q) festival.calendar.openings(festivalNights()); return festival && q ? festival.groups(q.from, key, t, festivalDates()).map(g => group(g.id, g.name, g.note, g.lines.map(l => line(...l)))) : []; };
   // ---- the day, and the two numbers of a finished one
 ```
 
@@ -159,7 +159,7 @@ Find:
 put in its place:
 
 ```js
-    festival: () => { sync(); return festivalHis(); },      // { from: the date he bought it }, or null: midtown.html tells the festival whose it is
+    festival: () => { sync(); const q = festivalHis(); return q && { from: q.from, openings: festivalNights() }; },      // { from: the date he bought it, openings: the opening nights it keeps clear of }, or null: midtown.html tells the festival whose it is
     filmingOn: key => {
 ```
 

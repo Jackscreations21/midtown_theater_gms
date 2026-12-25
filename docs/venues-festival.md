@@ -22,7 +22,7 @@ Nothing. Once a second the page asks the books whose it is and looks at the date
 
 New York asks for [a 15-foot emergency lane](https://www.nyc.gov/assets/cecm/downloads/pdf/newyorkcity-sapo-rules-2026.pdf) (4.57 m) wherever a street is shut. It runs along the front of the theatres' row. People stroll in it, as they do.
 
-There are no stalls on the theatres' side before Midtown's doors, Theatre 2's or the Van Wezel's three. The closure begins east of The Trapdoor's doors and ends 1 m short of Carol Morsani Hall's nearest pair. The Trapdoor's side core (u −57), the kart yard's gate, the school (−73), the cinema (−103), the clubs (220, 286) and the rink are all outside it. The tests hold all of this.
+There are no stalls on the theatres' side before Midtown's doors, Theatre 2's or the Van Wezel's three. The closure begins east of The Trapdoor's doors and ends 1 m short of Carol Morsani Hall's nearest pair. The Trapdoor's side core (u −57), the kart yard's gate, the school (−73), the comedy club (−103), the music club (220), the cinema (286) and the rink are all outside it. The tests hold all of this.
 
 50 stalls (three of them charities), an information tent, a first-aid tent, a stage on a trailer, eight picnic tables, bins, ten toilets and two generators.
 
@@ -38,7 +38,7 @@ There are no stalls on the theatres' side before Midtown's doors, Theatre 2's or
 
 **Four a year, one a season, and at the most five.** The city hands out street-fair weekends sparingly, and always [the same weekend in the same place as the year before](https://www.nyc.gov/site/cecm/permitting/permit-types/street-festivals.page); a street of theatres could not be shut much more often; and each is worth going to because it is not always there.
 
-Never in January or February, at Christmas and New Year, on the Fourth of July weekend, Thanksgiving, the weekend of the marathon, the 11th of September or a theatre's opening night (`data.json`, `openings`: **add each new opening there**). Three weeks at least between two.
+Never in January or February, at Christmas and New Year, on the Fourth of July weekend, Thanksgiving, the weekend of the marathon, the 11th of September or an opening night. The opening nights are read from the page (`OPENINGS` in `midtown.html`, and The Trapdoor's own date) through the books, so nobody has to copy them; one put later on a festival's weekend sends the festival to the next free one. Three weeks at least between two.
 The first can be held three weeks after he buys it.
 
 **The day.** The road shuts at 4:30 am on the Saturday. Three convoys of vans come in the dark, unload and are gone by 9:20 am. Tents go up one by one, are stocked from 8:00 am, and it opens 10:00 am to 8:00 pm, lamps on at dusk. The tents stand over the night with their sides down. On the Sunday they come down, the vans return, the road is swept from 10:00 pm and open at 11:00 pm.
