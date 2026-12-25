@@ -43,6 +43,8 @@
 
 **A post with a `pose(t, out)`** is drawn exactly where its function says, since the module draws what is in its hands (a headset, a block, the hatchet). It is handed over only while it stands still at its home place, and `check.js` fails if nobody holds it. **Levels** are numbers: 0 underground to 5, and `YD` (6) the courtyard. The climbing hall is on level 3, z over 39.4.
 
+**A loaded module knows only the visitors of the moment** (`floor.js`, `sync`), and nobody at all while the building has not opened to the public. So `day.pure` keeps the functions the plan was made with (`posts.js`): they are what is drawn until the opening, and what `check()` walks the whole day with. Its row "the posts that move are where the plan has them now" compares the loaded modules with them at this second. (`axe-coach-early-2` is the second coach of the ordinary morning shift, not of a company's early team: those have `open`.)
+
 **An attraction opened early** (for a company: `extras/groups.js`). The building puts it on the crowd's day, before anybody reads the day:
 
 ```js
