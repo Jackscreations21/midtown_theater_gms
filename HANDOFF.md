@@ -229,6 +229,25 @@ compare the *same* production across stages instead.
 
 ---
 
+## DONE 2026-12-25: PRs #204 to #210 (main `8a9bf7a`)
+
+- **#204** the record for #179 to #203. **#205** an office on a floor he owns (or a leased suite), eight online businesses, the
+  Online tab (`assets/trapdoor/tower/office/`, `assets/money/online/`).
+- **#206** the photo-wall check on a first morning. **#207** `sponsorOf` guarded (a black frozen picture; TRAPS.md).
+- **#208** The Trapdoor's summer holidays (Jack: "make it so duiring summer the trapdoor gets a lot of kids"): 29 June to
+  5 September weekdays 10:00 am to 9:00 pm, Fridays to 11:00 pm; a July Wednesday 906 people, 47 % children; day camps at $24 a
+  child (`assets/trapdoor/extras/camps.js`); the week of 12 July leaves $106,530 against $50,269 for the week of 10 May (the
+  helper's figures). Go-karts keep their own rule (Jack: leave it).
+- **#209** checks that failed only at some hours: `props`, `houses`, the menu bar's overlap; `vwAudAt` guarded, never reproduced.
+- **#210** the hours planner (Jack: "make it so i can buy a system that estimates fi i will lose money or make money and figures
+  out the best time to open and close the trapdoor each day and it automatciall does that and opens and clsoes it. make it cost
+  200k"): $200,000 in the Buy tab, plans today and six days, the building keeps the planned hours, a "Trapdoor hours" tab with an
+  off switch; never over his bookings or marked days; 8:00 am to 11:00 pm (`assets/trapdoor/extras/planner.json`). Worth about
+  $12,800 in the week of 18 January 2027 and $7,300 in the week of 12 July (the helper's figures); it opens weekday daytimes.
+- **The schedule site** (test555 main `7aeaff8`): opening dates, The Trapdoor open, the summer holidays.
+- **Checked:** node checks by the main session on every branch; whole-game checkAll by the helpers on both sides (standing
+  failures only). Opening day seen live on every Trapdoor floor. Nothing watched or heard.
+
 ## DONE 2026-12-24 afternoon to 2026-12-25 morning: PRs #179 to #203 (main `eebfcab`)
 
 - **The record (#179)** and this block.

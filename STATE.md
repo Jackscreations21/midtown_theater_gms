@@ -4,6 +4,26 @@
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
 and everything wanted-but-not-built is in FUTURE.md. Do not append finished rounds here; write them to HANDOFF.md.
 
+## 2026-12-25 afternoon: read this first (PRs #204 to #210 merged since the block below, main `8a9bf7a`)
+
+- **Merged today:** the office floor, eight online businesses and the Online tab (#205); the photo-wall check on a first morning
+  (#206); `sponsorOf` guarded, which stopped a black frozen picture when The Trapdoor's lobby drew while the money loaded (#207,
+  TRAPS.md); the summer holidays at The Trapdoor (#208: 29 June to 5 September weekdays 10:00 am to 9:00 pm, Fridays to
+  11:00 pm, day camps, `summer` in `assets/trapdoor/hours.json`); the hour-dependent checks (#209: `props` at 7:35 pm, `houses`
+  in clock-change week, "Hide menu" over "Back to real time"; `vwAudAt` not reproduced, guarded); the buyable hours planner
+  (#210: $200,000 in the Buy tab, `assets/trapdoor/extras/planner.js`, `assets/money/planner.js`, a "Trapdoor hours" tab, check
+  `tools/trapdoor/planner-check.mjs`; once owned it opens weekday daytimes because that makes more).
+- **Opening day was checked live:** every Trapdoor floor seen open and staffed at real time on 2026-12-25; checkAll on both sides at
+  seven moments with only the standing failures.
+- **Jack, 2026-12-25:** every open question stays as things are now: The Trapdoor's Christmas Day hours as set, go-karts shut on
+  ordinary summer weekdays, Monday 5 July 2027 an ordinary summer day, visitors' clothes and trees unchanged by season, the street
+  fronts' names, Hamilton and Beetlejuice playing on New Year's Eve.
+- **Helpers at work when this was written:** `carolMorsani.audience` fails on 2027-05-12 at 5:30 pm on the Van Wezel side (one
+  person leaving along a row within 10 cm of a seat back); the schedule site showing the planner's hours (lines in
+  `assets/money/wanted.md`).
+- **Not done:** nobody has watched or heard any of it; the main session's own checkAll on the Van Wezel side was last run on
+  2026-12-24 morning.
+
 ## 2026-12-25: read this first (PRs #180 to #203 merged since the block below, main `eebfcab`)
 
 - **Open now:** The Trapdoor opened Friday 2026-12-25 (`"opens"` in `assets/trapdoor/venue.json`). `OPENINGS`: The Understudy
