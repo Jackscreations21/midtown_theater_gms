@@ -139,11 +139,19 @@ const RIG_MAP = [
 ];
 
 // ------------------------------------------------------------------------------------------------------------ loading
-let LIB = null;
+let LIB = null, LOADING = null;
 export function peopleLib() { return LIB; }
+// THE WORK IN SLICES (2026-12-24: the street froze up to 3.4 s when he first came near anybody). What takes long here is written as generators: each
+// yield is a place to stop. whole(g) runs one through; sliced(g) runs it a few ms a frame, or at full pace behind the loading screen. Yield only between
+// steps: the scratch objects below are shared. (A hidden tab gets no frames, so a timer backs the wait: a load wait, not game timing)
+const whole = g => { let q; while (!(q = g.next()).done); return q.value; };
+const covered = () => typeof document !== 'undefined' && ['load', 'side-card'].some(i => { const e = document.getElementById(i); return e && !e.hidden; });
+const nextFrame = () => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 250); });
+async function sliced(g) { let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > (covered() ? 40 : 7)) { await nextFrame(); t = performance.now(); } return q.value; }
 
-export async function loadPeople(opts = {}) {
-  if (LIB) return LIB;
+// everybody who asks while it loads waits for the same one, and nobody is given it half made
+export function loadPeople(opts = {}) { return LIB ? Promise.resolve(LIB) : LOADING ??= loadLib(opts).finally(() => { LOADING = null; }); }
+async function loadLib(opts) {
   const base = opts.base || new URL('./people/', import.meta.url).href;
   const t0 = performance.now();
   const loader = new GLTFLoader();
@@ -154,23 +162,26 @@ export async function loadPeople(opts = {}) {
     tex('skin_f.jpg', true), tex('skin_m.jpg', true), tex('norm_f.jpg'), tex('norm_m.jpg'), tex('hair1.jpg', true), tex('hair2.jpg', true),
     tex('hairn1.jpg'), tex('hairn2.jpg'), tex('eye.png', true),
     fetch(base + 'people-lods.json').then(r => r.ok ? r.json() : null).catch(() => null)]);
-  const L = LIB = { base, sexes: {}, tex: { skin: { f: skinF, m: skinM }, norm: { f: normF, m: normM }, hair1, hair2, hairn1, hairn2, eye }, mats: new Set(), stats: {}, lods };
+  const L = { base, sexes: {}, tex: { skin: { f: skinF, m: skinM }, norm: { f: normF, m: normM }, hair1, hair2, hairn1, hairn2, eye }, mats: new Set(), stats: {}, lods };
   L.ref = { f: imageMeanLinear(skinF.image, true), m: imageMeanLinear(skinM.image, true), hair1: imageMeanLinear(hair1.image), hair2: imageMeanLinear(hair2.image), eye: imageMeanLinear(eye.image) };
+  await sliced(prepLib(L, gBodies, gClips));
+  L.stats.loadMs = Math.round(performance.now() - t0);
+  return LIB = L;
+}
+function* prepLib(L, gBodies, gClips) {
   gBodies.scene.updateMatrixWorld(true);
-  for (const key of TYPES) L.sexes[key] = prepSex(L, gBodies.scene, key);
+  for (const key of TYPES) L.sexes[key] = yield* prepSex(L, gBodies.scene, key);
   L.clipSkel = readClipSkeleton(gClips.scene);
   for (const key of TYPES) {
     const S = L.sexes[key];
     S.clips = {};
-    for (const a of gClips.animations) S.clips[a.name] = retarget(L, S, a);
-    measureLoco(S);
-    deriveClips(S);
-    prepGameRest(S);
+    for (const a of gClips.animations) { S.clips[a.name] = retarget(L, S, a); yield; }
+    measureLoco(S); yield;
+    yield* deriveClips(S);
+    prepGameRest(S); yield;
   }
-  buildHair(L);
-  bakeBones(L);
-  L.stats.loadMs = Math.round(performance.now() - t0);
-  return L;
+  yield* buildHair(L);
+  yield* bakeBones(L);
 }
 
 function imageMeanLinear(img, skinOnly) {                      // the texture's mean colour (linear), over saturated pixels for skin
@@ -203,7 +214,7 @@ function fkRest(S, pos) {                                     // rest-pose world
   return out;
 }
 // one body type: its skeleton (canonical joint order), rest pose, bind matrices, landmarks and the processed body / head geometry
-function prepSex(L, scene, key) {
+function* prepSex(L, scene, key) {
   const sex = key[0], V = VARIANT[key];
   const body0 = scene.getObjectByName('body_' + sex + '_0');
   const sk = body0.skeleton;
@@ -247,11 +258,11 @@ function prepSex(L, scene, key) {
     const g = o.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, remap = boneRemap(S, o.skeleton);
     const v = new THREE.Vector3(), n = new THREE.Vector3(), acc = new THREE.Vector3(), an = new THREE.Vector3(), t = new THREE.Vector3(), nm = new THREE.Matrix3();
     for (let i = 0; i < P.count; i++) {
-      v.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i); acc.set(0, 0, 0); an.set(0, 0, 0);
+      if (i % 1000 === 999) yield; v.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i); acc.set(0, 0, 0); an.set(0, 0, 0);
       for (let k = 0; k < 4; k++) { const w = SW.getComponent(i, k); if (!w) continue; const M = D[remap[SI.getComponent(i, k)]]; acc.addScaledVector(t.copy(v).applyMatrix4(M), w); an.addScaledVector(t.copy(n).applyMatrix3(nm.getNormalMatrix(M)), w); }
       P.setXYZ(i, acc.x, acc.y, acc.z); an.normalize(); N.setXYZ(i, an.x, an.y, an.z);
     }
-    S.proxies[o.name.replace('_' + sex + '_', '_')] = { name: o.name, skeleton: o.skeleton, geometry: g };
+    S.proxies[o.name.replace('_' + sex + '_', '_')] = { name: o.name, skeleton: o.skeleton, geometry: g }; yield;
   }
   // landmarks (bind space, metres)
   const J = n => S.jpos(S.idx[n]);
@@ -276,7 +287,7 @@ function prepSex(L, scene, key) {
     shX: J('upperarm_l').x, elX: J('lowerarm_l').x, wrX: J('hand_l').x, pelvisY: J('pelvis').y, height: top };
   // the processed body at each level
   // (the middle and far bodies are the full one with fewer triangles, people-lods.json: people.glb's own were cut in islands and gaped at the waist and shoulders)
-  S.body = [prepBody(L, S, S.proxies.body_0, 0)]; for (const l of [1, 2]) S.body[l] = lodBody(L, S, l) || prepBody(L, S, S.proxies['body_' + l], l);
+  yield; S.body = [yield* prepBody(L, S, S.proxies.body_0, 0)]; for (const l of [1, 2]) { yield; S.body[l] = lodBody(L, S, l) || (yield* prepBody(L, S, S.proxies['body_' + l], l)); }
   { // the chest's half-width and depth (for shirts hanging straight) and the thigh's radius (for trousers), from the smoothed body
     const g = S.body[0].g; let rx = 0, z0 = 9, z1 = -9, tr = 0; const a0 = S.jpos(S.idx.thigh_l), a1 = S.jpos(S.idx.foot_l), ax = a1.clone().sub(a0).normalize(), v = new THREE.Vector3();
     for (let i = 0; i < g.n; i++) { const x = g.p[i * 3], y = g.p[i * 3 + 1], z = g.p[i * 3 + 2], zn = g.zk[i * 2];
@@ -284,7 +295,7 @@ function prepSex(L, scene, key) {
       if (zn === ZONE.leg && x > 0 && Math.abs(y - (S.lm.crotch - 0.06)) < 0.02) { v.set(x, y, z).sub(a0); const h = v.dot(ax); tr = Math.max(tr, v.sub(ax.clone().multiplyScalar(h)).length()); } }
     Object.assign(S.lm, { chestRx: rx + 0.012, chestRz: (z1 - z0) / 2 + 0.015, chestCz: (z0 + z1) / 2, thighR: tr * 0.92, hemR: (S.sex === 'f' ? 0.058 : 0.068) * (S.kid ? 0.8 : 1) });
   }
-  prepCloth(S);                                              // the tailored clothes' base: the trunk's slice hulls, the limbs' tubes, the shell
+  yield; yield* prepCloth(S);                                // the tailored clothes' base: the trunk's slice hulls, the limbs' tubes, the shell
   S.headSrc = {};                                            // eyes, brows, the hair pieces made on this base (head-local later)
   for (const [k, o] of Object.entries(S.proxies)) if (!/^body_/.test(k)) S.headSrc[k] = o;
   return S;
@@ -379,13 +390,13 @@ function lodBody(L, S, lod) {
   for (const k of Object.keys(f)) { const a = f[k]; if (!ArrayBuffer.isView(a) || k === 'idx' || a.length % f.n) continue; const w = a.length / f.n, b = new a.constructor(from.length * w); from.forEach((s, i) => { for (let j = 0; j < w; j++) b[i * w + j] = a[s * w + j]; }); g[k] = b; }
   return { g, geo: gToGeometry(g), tris: idx.length / 3 };
 }
-function prepBody(L, S, mesh, lod) {
+function* prepBody(L, S, mesh, lod) {
   const g = gFromMesh(S, mesh), lm = S.lm;
   // zones
   for (let i = 0; i < g.n; i++) { const acc = [0, 0, 0, 0, 0, 0]; for (let k = 0; k < 4; k++) acc[jointZone(S.names[g.si[i * 4 + k]])] += g.sw[i * 4 + k]; let z = 0; for (let k = 1; k < 6; k++) if (acc[k] > acc[z]) z = k; g.zk[i * 2] = z; g.zk[i * 2 + 1] = K.body;
     // the zone weights, smooth across the mesh (the shader takes the largest per pixel: clean clothing edges at zone borders)
     g.zw[i * 4] = acc[ZONE.head]; g.zw[i * 4 + 1] = acc[ZONE.arm]; g.zw[i * 4 + 2] = acc[ZONE.leg]; g.zw[i * 4 + 3] = acc[ZONE.hand] + acc[ZONE.foot]; }
-  const { wid, nW } = weld(g);
+  yield; const { wid, nW } = weld(g); yield;
   const wp = new Float64Array(nW * 3), wz = new Int8Array(nW), cnt = new Float32Array(nW);
   for (let i = 0; i < g.n; i++) { const w = wid[i]; wp[w * 3] = g.p[i * 3]; wp[w * 3 + 1] = g.p[i * 3 + 1]; wp[w * 3 + 2] = g.p[i * 3 + 2]; wz[w] = g.zk[i * 2]; }
   // adjacency (CSR)
@@ -400,7 +411,7 @@ function prepBody(L, S, mesh, lod) {
   const iters = [22, 8, 2][lod], tmp = new Float64Array(nW * 3);
   const step = lam => { for (let w = 0; w < nW; w++) { let sx = 0, sy = 0, sz = 0, c = 0; for (let k = off[w]; k < off[w + 1]; k++) { const a = adj[k]; sx += wp[a * 3]; sy += wp[a * 3 + 1]; sz += wp[a * 3 + 2]; c++; } const f = lam * mask[w];
     tmp[w * 3] = wp[w * 3] + (c ? sx / c - wp[w * 3] : 0) * f; tmp[w * 3 + 1] = wp[w * 3 + 1] + (c ? sy / c - wp[w * 3 + 1] : 0) * f; tmp[w * 3 + 2] = wp[w * 3 + 2] + (c ? sz / c - wp[w * 3 + 2] : 0) * f; } wp.set(tmp); };
-  for (let it = 0; it < iters; it++) { step(0.5); step(-0.53); }
+  for (let it = 0; it < iters; it++) { step(0.5); step(-0.53); yield; }
   // welded normals
   const wn = new Float64Array(nW * 3);
   const normals = () => { wn.fill(0);
@@ -408,7 +419,7 @@ function prepBody(L, S, mesh, lod) {
       const ux = wp[b * 3] - wp[a * 3], uy = wp[b * 3 + 1] - wp[a * 3 + 1], uz = wp[b * 3 + 2] - wp[a * 3 + 2], vx = wp[c * 3] - wp[a * 3], vy = wp[c * 3 + 1] - wp[a * 3 + 1], vz = wp[c * 3 + 2] - wp[a * 3 + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; wn[a * 3] += nx; wn[a * 3 + 1] += ny; wn[a * 3 + 2] += nz; wn[b * 3] += nx; wn[b * 3 + 1] += ny; wn[b * 3 + 2] += nz; wn[c * 3] += nx; wn[c * 3 + 1] += ny; wn[c * 3 + 2] += nz; }
     for (let w = 0; w < nW; w++) { const l = Math.hypot(wn[w * 3], wn[w * 3 + 1], wn[w * 3 + 2]) || 1; wn[w * 3] /= l; wn[w * 3 + 1] /= l; wn[w * 3 + 2] /= l; } };
-  normals();
+  normals(); yield;
   // "everyday": the base meshes are superheroes — take the muscle mass off (deltoids, lats, biceps, quads, traps), along the normals
   for (let w = 0; w < nW; w++) {
     const d = everydayAmount(S, wz[w], wp[w * 3], wp[w * 3 + 1], wp[w * 3 + 2], wn[w * 3], wn[w * 3 + 1], wn[w * 3 + 2]);
@@ -416,16 +427,16 @@ function prepBody(L, S, mesh, lod) {
   }
   // the groin smoothed flat (the bases are anatomical under their underwear): a local Laplacian, front and middle only
   { const gm = new Float32Array(nW); for (let w = 0; w < nW; w++) { const x = wp[w * 3], y = wp[w * 3 + 1], z = wp[w * 3 + 2]; const d = Math.hypot(x / 0.07, (y - (lm.crotch + 0.03)) / 0.07); gm[w] = (wz[w] === ZONE.torso || wz[w] === ZONE.leg) && z > -0.02 ? Math.exp(-d * d) : 0; }
-    for (let it = 0; it < [40, 14, 3][lod]; it++) { for (let w = 0; w < nW; w++) { if (gm[w] < 0.01) { tmp[w * 3] = wp[w * 3]; tmp[w * 3 + 1] = wp[w * 3 + 1]; tmp[w * 3 + 2] = wp[w * 3 + 2]; continue; } let sx = 0, sy = 0, sz = 0, c = 0; for (let k = off[w]; k < off[w + 1]; k++) { const a = adj[k]; sx += wp[a * 3]; sy += wp[a * 3 + 1]; sz += wp[a * 3 + 2]; c++; } const f = 0.6 * gm[w];
+    for (let it = 0; it < [40, 14, 3][lod]; it++) { yield; for (let w = 0; w < nW; w++) { if (gm[w] < 0.01) { tmp[w * 3] = wp[w * 3]; tmp[w * 3 + 1] = wp[w * 3 + 1]; tmp[w * 3 + 2] = wp[w * 3 + 2]; continue; } let sx = 0, sy = 0, sz = 0, c = 0; for (let k = off[w]; k < off[w + 1]; k++) { const a = adj[k]; sx += wp[a * 3]; sy += wp[a * 3 + 1]; sz += wp[a * 3 + 2]; c++; } const f = 0.6 * gm[w];
       tmp[w * 3] = wp[w * 3] + (sx / c - wp[w * 3]) * f; tmp[w * 3 + 1] = wp[w * 3 + 1] + (sy / c - wp[w * 3 + 1]) * f; tmp[w * 3 + 2] = wp[w * 3 + 2] + (sz / c - wp[w * 3 + 2]) * f; } wp.set(tmp); } }
   // shoes: the toes melted into one smooth foot (plain Laplacian on the feet), the sole flattened
   const fm = new Float32Array(nW); for (let w = 0; w < nW; w++) fm[w] = wz[w] === ZONE.foot ? 1 : (wz[w] === ZONE.leg && wp[w * 3 + 1] < lm.ankle + 0.05 ? 0.5 : 0);
   const fiters = [90, 25, 5][lod];
-  for (let it = 0; it < fiters; it++) { for (let w = 0; w < nW; w++) { if (!fm[w]) { tmp[w * 3] = wp[w * 3]; tmp[w * 3 + 1] = wp[w * 3 + 1]; tmp[w * 3 + 2] = wp[w * 3 + 2]; continue; } let sx = 0, sy = 0, sz = 0, c = 0; for (let k = off[w]; k < off[w + 1]; k++) { const a = adj[k]; sx += wp[a * 3]; sy += wp[a * 3 + 1]; sz += wp[a * 3 + 2]; c++; } const f = 0.5 * fm[w];
+  for (let it = 0; it < fiters; it++) { yield; for (let w = 0; w < nW; w++) { if (!fm[w]) { tmp[w * 3] = wp[w * 3]; tmp[w * 3 + 1] = wp[w * 3 + 1]; tmp[w * 3 + 2] = wp[w * 3 + 2]; continue; } let sx = 0, sy = 0, sz = 0, c = 0; for (let k = off[w]; k < off[w + 1]; k++) { const a = adj[k]; sx += wp[a * 3]; sy += wp[a * 3 + 1]; sz += wp[a * 3 + 2]; c++; } const f = 0.5 * fm[w];
     tmp[w * 3] = wp[w * 3] + (sx / c - wp[w * 3]) * f; tmp[w * 3 + 1] = wp[w * 3 + 1] + (sy / c - wp[w * 3 + 1]) * f; tmp[w * 3 + 2] = wp[w * 3 + 2] + (sz / c - wp[w * 3 + 2]) * f; } wp.set(tmp); }
   normals();
   for (let w = 0; w < nW; w++) if (fm[w] === 1) { for (let k = 0; k < 3; k++) wp[w * 3 + k] += wn[w * 3 + k] * 0.007; if (wp[w * 3 + 1] < 0.012) wp[w * 3 + 1] = Math.max(-0.004, wp[w * 3 + 1] - 0.006); }
-  normals();
+  normals(); yield;
   for (let i = 0; i < g.n; i++) { const w = wid[i]; for (let k = 0; k < 3; k++) { g.p[i * 3 + k] = wp[w * 3 + k]; g.nr[i * 3 + k] = wn[w * 3 + k]; } }
   // build morphs (the same analytic field at every level, so changing level does not change the figure)
   for (let i = 0; i < g.n; i++) {
@@ -434,7 +445,7 @@ function prepBody(L, S, mesh, lod) {
     g.hv[i * 3] = nx * h; g.hv[i * 3 + 1] = ny * h * 0.5; g.hv[i * 3 + 2] = nz * h;
     g.th[i * 3] = -nx * t; g.th[i * 3 + 1] = -ny * t * 0.5; g.th[i * 3 + 2] = -nz * t;
   }
-  const geo = gToGeometry(g), cgeo = null;
+  yield; const geo = gToGeometry(g), cgeo = null;
   return { g, geo, tris: g.idx.length / 3 };
 }
 function everydayAmount(S, zn, x, y, z, nx, ny, nz) {          // metres taken off along the normal (always)
@@ -592,7 +603,7 @@ function measureLoco(S) {
 
 // --------------------------------------------------------------- derived clips: applause (seated, standing), stairs
 // Clapping by two-bone IK on each arm toward hand targets in front of the chest, on top of the idle (the free library has no clap)
-function deriveClips(S) {
+function* deriveClips(S) {
   const nJ = S.nJ;
   const make = (srcName, name, claps, opts = {}) => {
     const src = S.clips[srcName], n = src.n, Q = new Float32Array(src.Q), P = new Float32Array(src.P);
@@ -607,13 +618,13 @@ function deriveClips(S) {
     }
     S.clips[name] = c;
   };
-  restPoses(S);
-  make('Sitting_Rest_Loop', 'Sitting_Clap_Loop', 5, { seated: true });
-  make('Idle_Loop', 'Clap_Loop', 8, {});
-  trapdoorPoses(S);
+  yield* restPoses(S);
+  make('Sitting_Rest_Loop', 'Sitting_Clap_Loop', 5, { seated: true }); yield;
+  make('Idle_Loop', 'Clap_Loop', 8, {}); yield;
+  yield* trapdoorPoses(S);
   // stairs: the walk with the swing leg lifted (hip and knee flexed by the swing phase) and its stride halved
   for (const [name, dir] of [['Stairs_Up_Loop', 1], ['Stairs_Down_Loop', -1]]) {
-    const src = S.clips.Walk_Loop, idle = S.clips.Idle_Loop, n = src.n, Q = new Float32Array(src.Q), P = new Float32Array(src.P);
+    yield; const src = S.clips.Walk_Loop, idle = S.clips.Idle_Loop, n = src.n, Q = new Float32Array(src.Q), P = new Float32Array(src.P);
     const ipose = sampleClip(S, idle, 0, new Float32Array(poseSize(S)));
     const tq = new THREE.Quaternion(), ax = new THREE.Vector3(), lq = new THREE.Quaternion(), wq = new THREE.Quaternion();
     const W = new Float32Array(nJ * 16), pose = new Float32Array(poseSize(S));
@@ -642,12 +653,12 @@ function deriveClips(S) {
   }
 }
 // a copy of a clip, every frame changed by fn(pose, W, frame, u)
-function modClip(S, srcName, name, fn) {
+function* modClip(S, srcName, name, fn) {
   const src = S.clips[srcName], nJ = S.nJ, n = src.n, Q = new Float32Array(src.Q), P = new Float32Array(src.P);
   const pose = new Float32Array(poseSize(S)), W = new Float32Array(nJ * 16);
   for (let f = 0; f < n; f++) {
     for (let i = 0; i < nJ * 4; i++) pose[i] = Q[f * nJ * 4 + i]; for (let k = 0; k < 3; k++) pose[nJ * 4 + k] = P[f * 3 + k];
-    fk(S, pose, W); fn(pose, W, f, f / (n - 1));
+    if (f % 16 === 15) yield; fk(S, pose, W); fn(pose, W, f, f / (n - 1));
     for (let i = 0; i < nJ * 4; i++) Q[f * nJ * 4 + i] = pose[i]; for (let k = 0; k < 3; k++) P[f * 3 + k] = pose[nJ * 4 + k];
   }
   const c = Object.assign({}, src, { name, Q, P }); S.clips[name] = c; return c;
@@ -710,33 +721,33 @@ function relaxSeat(S, pose, W, kind, u) {
     armIK(S, pose, W, side, T, new THREE.Vector3(s * 0.7, 0, -0.7), thigh.clone().add(new THREE.Vector3(-s * 0.15, -0.3, 0)), new THREE.Vector3(0, -1, 0));
   }
 }
-function restPoses(S) {
-  modClip(S, 'Idle_Loop', 'Idle_Loop', (p, W, f, u) => relaxStand(S, p, W, true, u));
-  for (const n of ['Idle_Talking_Loop', 'Idle_TalkingPhone_Loop', 'Idle_FoldArms_Loop', 'Idle_No_Loop', 'Yes', 'Consume']) modClip(S, n, n, (p, W, f, u) => relaxStand(S, p, W, false, u));
-  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Rest_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'lap', u));
-  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Armrest_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'armrest', u));
-  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Lean_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'lean', u));
-  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Programme_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'programme', u));
-  modClip(S, 'Sitting_Idle_Loop', 'Sitting_Crossed_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'crossed', u));
+function* restPoses(S) {
+  yield* modClip(S, 'Idle_Loop', 'Idle_Loop', (p, W, f, u) => relaxStand(S, p, W, true, u));
+  for (const n of ['Idle_Talking_Loop', 'Idle_TalkingPhone_Loop', 'Idle_FoldArms_Loop', 'Idle_No_Loop', 'Yes', 'Consume']) yield* modClip(S, n, n, (p, W, f, u) => relaxStand(S, p, W, false, u));
+  yield* modClip(S, 'Sitting_Idle_Loop', 'Sitting_Rest_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'lap', u));
+  yield* modClip(S, 'Sitting_Idle_Loop', 'Sitting_Armrest_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'armrest', u));
+  yield* modClip(S, 'Sitting_Idle_Loop', 'Sitting_Lean_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'lean', u));
+  yield* modClip(S, 'Sitting_Idle_Loop', 'Sitting_Programme_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'programme', u));
+  yield* modClip(S, 'Sitting_Idle_Loop', 'Sitting_Crossed_Loop', (p, W, f, u) => relaxSeat(S, p, W, 'crossed', u));
 }
 // THE TRAPDOOR's three (assets/trapdoor/folk.js: bowl, putt, aim; docs/trapdoor/floor-module.md): a bowler's swing, slide and release (once, 2.2 s,
 // the ball away at 1.15 s, the right hand then 0.25 m right, 0.35 m forward, 0.35 m up), a putting stroke along the body's left-right line (once,
 // 1.6 s, the ball struck at 0.8 s going to the left), a phaser held up in both hands (a loop). Body frame: +z ahead, +x its left, y up.
-function trapdoorPoses(S) {
+function* trapdoorPoses(S) {
   const nJ = S.nJ, pb = nJ * 4, base = sampleClip(S, S.clips.Idle_Loop, 0, new Float32Array(poseSize(S))), V = (x, y, z) => new THREE.Vector3(x, y, z), X = V(1, 0, 0), Y = V(0, 1, 0), W = new Float32Array(nJ * 16), pose = new Float32Array(poseSize(S));
   fk(S, base, W); const k = jointWorldPos(S, W, 'neck_01', _v3()).y / 1.5, aL = jointWorldPos(S, W, 'foot_l', _v3()), aR = jointWorldPos(S, W, 'foot_r', _v3());
   const turn = (j, axis, ang) => { if (Math.abs(ang) < 1e-4) return; const i = S.idx[j], q = worldQ(W, i, new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, ang)); setWorldQ(S, pose, W, i, q); fk(S, pose, W); };
   const key = (K, t) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] < t) i++; const a = K[i], b = K[i + 1], u = smooth(0, 1, clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * u); };
-  const make = (name, dur, loop, fn) => { const n = Math.round(dur * FPS) + 1, Q = new Float32Array(n * nJ * 4), P = new Float32Array(n * 3); for (let f = 0; f < n; f++) { pose.set(base); fk(S, pose, W); fn(f / FPS, f / (n - 1)); for (let i = 0; i < nJ * 4; i++) Q[f * nJ * 4 + i] = pose[i]; for (let j = 0; j < 3; j++) P[f * 3 + j] = pose[pb + j]; } S.clips[name] = { name, n, dur, loop, Q, P }; };
+  const make = function* (name, dur, loop, fn) { const n = Math.round(dur * FPS) + 1, Q = new Float32Array(n * nJ * 4), P = new Float32Array(n * 3); for (let f = 0; f < n; f++) { if (f % 16 === 15) yield; pose.set(base); fk(S, pose, W); fn(f / FPS, f / (n - 1)); for (let i = 0; i < nJ * 4; i++) Q[f * nJ * 4 + i] = pose[i]; for (let j = 0; j < 3; j++) P[f * 3 + j] = pose[pb + j]; } S.clips[name] = { name, n, dur, loop, Q, P }; };
   const feet = (drop, l, r) => { pose[pb + 2] -= drop * k; fk(S, pose, W); legIK(S, pose, W, 'l', V(aL.x + l[0] * k, aL.y + l[1] * k, aL.z + l[2] * k)); fk(S, pose, W); legIK(S, pose, W, 'r', V(aR.x + r[0] * k, aR.y + r[1] * k, aR.z + r[2] * k)); fk(S, pose, W); };
   const lean = a => { turn('spine_01', X, a * 0.35); turn('spine_02', X, a * 0.35); turn('spine_03', X, a * 0.3); turn('neck_01', X, -a * 0.45); };
-  make('TD_Bowl', 2.2, false, t => {        // [time, drop, lean, left foot ahead, right foot back, right hand x y z, left hand x y z]
+  yield* make('TD_Bowl', 2.2, false, t => {        // [time, drop, lean, left foot ahead, right foot back, right hand x y z, left hand x y z]
     const q = key([[0, 0.03, 0.08, 0, 0, -0.18, 0.98, 0.46, -0.02, 0.98, 0.46], [0.22, 0.08, 0.2, 0.08, 0, -0.27, 0.62, 0.16, 0.2, 0.95, 0.35], [0.5, 0.14, 0.45, 0.22, -0.12, -0.27, 0.88, -0.58, 0.44, 1.0, 0.18], [1.15, 0.3, 0.62, 0.46, -0.42, -0.25, 0.35, 0.35, 0.5, 0.86, 0.05], [1.5, 0.26, 0.42, 0.46, -0.42, -0.14, 1.45, 0.46, 0.45, 0.9, 0.0], [1.8, 0.14, 0.2, 0.3, -0.2, -0.16, 1.3, 0.4, 0.36, 0.86, 0.05], [2.2, 0.02, 0.05, 0, 0, -0.24, 0.84, 0.05, 0.24, 0.84, 0.05]], t);
     feet(q[0], [0.02, 0, q[2]], [q[3] < -0.2 ? 0.14 : 0, q[3] < -0.2 ? 0.05 : 0, q[3]]); lean(q[1]); armIK(S, pose, W, 'r', V(q[4] * k, q[5] * k, q[6] * k), V(-0.2, 0, -1), V(0, -0.5, 1), V(0, 0.4, 1)); armIK(S, pose, W, 'l', V(q[7] * k, q[8] * k, q[9] * k), V(0.4, -0.4, -1), V(0.4, 0, 1), V(0, -1, 0)); });
-  make('TD_Putt', 1.6, false, t => { const q = key([[0, 0.0], [0.5, -0.24], [0.8, 0.0], [1.1, 0.3], [1.6, 0.16]], t)[0]; feet(0.06, [0.05, 0, 0], [-0.05, 0, 0]); lean(0.62); turn('spine_02', Y, q * 0.5); for (const [s, side] of [[1, 'l'], [-1, 'r']]) armIK(S, pose, W, side, V((q + s * 0.025) * k, (0.8 - s * -0.045) * k, 0.4 * k), V(s * 0.8, 0, -0.6), V(0, -1, 0.2), V(-s, 0, 0)); });
-  make('TD_Aim', 2, true, (t, u) => { const w = 0.008 * Math.sin(u * Math.PI * 2); feet(0.05, [0.02, 0, 0.12], [-0.04, 0, -0.12]); lean(0.08); for (const [s, side] of [[1, 'l'], [-1, 'r']]) armIK(S, pose, W, side, V((s > 0 ? 0.03 : -0.05) * k, (1.36 + w) * k, (s > 0 ? 0.46 : 0.34) * k), V(s * 0.7, -0.9, -0.2), V(0, 0, 1), V(-s, 0, 0)); });
-  for (const [name, dur, K] of [['TD_AxeThrow', AXE_DUR, AXE_KEYS], ['TD_DartThrow', DART_DUR, DART_KEYS]]) make(name, dur, false, t => { const q = key(K, t); feet(q[0], [0.02, 0, q[2]], [q[3] < -0.02 ? -0.02 : 0, 0, q[3]]); lean(q[1]); armIK(S, pose, W, 'r', V(q[4] * k, q[5] * k, q[6] * k), V(-0.7, -0.5, -0.5), V(0, 0.75, 0.6), V(0.9, 0, 0.2)); armIK(S, pose, W, 'l', V(q[7] * k, q[8] * k, q[9] * k), V(0.7, -0.6, -0.4), V(0, -0.1, 1), V(0, -1, 0)); });
-  for (const n in VR) { const m = VR[n], q = []; make(m.clip, m.dur, !!m.loop, t => { vrFigure(n, t, q); const [l, r] = vrLift(n, t); feet(q[0], [0.03, l, q[3]], [-0.03, r, -q[4]]); lean(q[1]); turn('spine_02', Y, q[2]); armIK(S, pose, W, 'r', V(q[5] * k, q[6] * k, q[7] * k), V(-0.7, -0.8, -0.3), V(0, 0.25, 1), V(1, 0, 0)); armIK(S, pose, W, 'l', V(q[8] * k, q[9] * k, q[10] * k), V(0.7, -0.8, -0.3), V(0, 0.25, 1), V(-1, 0, 0)); }); if (m.stride) S.clips[m.clip].stride = m.stride; }
+  yield* make('TD_Putt', 1.6, false, t => { const q = key([[0, 0.0], [0.5, -0.24], [0.8, 0.0], [1.1, 0.3], [1.6, 0.16]], t)[0]; feet(0.06, [0.05, 0, 0], [-0.05, 0, 0]); lean(0.62); turn('spine_02', Y, q * 0.5); for (const [s, side] of [[1, 'l'], [-1, 'r']]) armIK(S, pose, W, side, V((q + s * 0.025) * k, (0.8 - s * -0.045) * k, 0.4 * k), V(s * 0.8, 0, -0.6), V(0, -1, 0.2), V(-s, 0, 0)); });
+  yield* make('TD_Aim', 2, true, (t, u) => { const w = 0.008 * Math.sin(u * Math.PI * 2); feet(0.05, [0.02, 0, 0.12], [-0.04, 0, -0.12]); lean(0.08); for (const [s, side] of [[1, 'l'], [-1, 'r']]) armIK(S, pose, W, side, V((s > 0 ? 0.03 : -0.05) * k, (1.36 + w) * k, (s > 0 ? 0.46 : 0.34) * k), V(s * 0.7, -0.9, -0.2), V(0, 0, 1), V(-s, 0, 0)); });
+  for (const [name, dur, K] of [['TD_AxeThrow', AXE_DUR, AXE_KEYS], ['TD_DartThrow', DART_DUR, DART_KEYS]]) yield* make(name, dur, false, t => { const q = key(K, t); feet(q[0], [0.02, 0, q[2]], [q[3] < -0.02 ? -0.02 : 0, 0, q[3]]); lean(q[1]); armIK(S, pose, W, 'r', V(q[4] * k, q[5] * k, q[6] * k), V(-0.7, -0.5, -0.5), V(0, 0.75, 0.6), V(0.9, 0, 0.2)); armIK(S, pose, W, 'l', V(q[7] * k, q[8] * k, q[9] * k), V(0.7, -0.6, -0.4), V(0, -0.1, 1), V(0, -1, 0)); });
+  for (const n in VR) { const m = VR[n], q = []; yield* make(m.clip, m.dur, !!m.loop, t => { vrFigure(n, t, q); const [l, r] = vrLift(n, t); feet(q[0], [0.03, l, q[3]], [-0.03, r, -q[4]]); lean(q[1]); turn('spine_02', Y, q[2]); armIK(S, pose, W, 'r', V(q[5] * k, q[6] * k, q[7] * k), V(-0.7, -0.8, -0.3), V(0, 0.25, 1), V(1, 0, 0)); armIK(S, pose, W, 'l', V(q[8] * k, q[9] * k, q[10] * k), V(0.7, -0.8, -0.3), V(0, 0.25, 1), V(-1, 0, 0)); }); if (m.stride) S.clips[m.clip].stride = m.stride; }
 }
 const _ik = { S: new THREE.Vector3(), E: new THREE.Vector3(), Wr: new THREE.Vector3(), T: new THREE.Vector3(), d: new THREE.Vector3(), pole: new THREE.Vector3(), nrm: new THREE.Vector3(),
   q: new THREE.Quaternion(), wq: new THREE.Quaternion(), pq: new THREE.Quaternion(), a: new THREE.Vector3(), b: new THREE.Vector3(), M: new THREE.Matrix4() };
@@ -860,7 +871,7 @@ function headExtent(S) {                                       // head size in h
   for (let i = 0; i < g.n; i++) { let w = 0; for (let k = 0; k < 4; k++) if (g.si[i * 4 + k] === hi_) w += g.sw[i * 4 + k]; if (w < 0.9) continue; v.fromArray(g.p, i * 3).applyMatrix4(inv); lo.min(v); hi.max(v); }
   return { lo, hi, size: hi.clone().sub(lo) };
 }
-function buildHair(L) {
+function* buildHair(L) {
   const sx = { f: L.sexes.f, m: L.sexes.m };
   for (const S of Object.values(L.sexes)) S.hext = headExtent(S);
   // a piece made on sex A, moved to sex B through head-local space, fitted to B's head size
@@ -876,7 +887,7 @@ function buildHair(L) {
     const get = (nm, A, lod) => { const g = src(A, nm, lod); return g ? (A === B ? gRigid(gClone(g), B.idx.Head) : move(g, A, B)) : null; };
     const hj = B.lm.headJ, top = B.lm.top;
     for (const lod of [0, 1, 2]) {
-      const H = {}; const kindOf = A => (A === sx.f ? K.hair2 : K.hair1);   // the female-made pieces use hair texture 2
+      yield; const H = {}; const kindOf = A => (A === sx.f ? K.hair2 : K.hair1);   // the female-made pieces use hair texture 2
       const long = get('hair_Long', sx.f, lod), buns = get('hair_Buns', sx.f, lod), pix = get('hair_BuzzedFemale', sx.f, lod);
       const buzz = get('hair_Buzzed', sx.m, lod), parted = get('hair_SimpleParted', sx.m, lod), beard = get('hair_Beard', sx.m, lod);
       H.none = gEmpty();
@@ -907,7 +918,7 @@ function buildHair(L) {
       const back = new THREE.Vector3(0, B.lm.nose.y + 0.02, B.hext.lo.z + hj.z - 0.005);
       H.ponytail = gMerge([gSetKind(gClone(pix), K.hair1), gSetKind(tube(back, [0, -1, -0.35], 0.24, 0.028, 0.012, seg, rings, B.idx.Head), K.hair1)]);
       H.bun = gMerge([gSetKind(gClone(pix), K.hair1), gSetKind(gRigid(gFromThree(new THREE.SphereGeometry(0.045, seg + 2, Math.max(4, seg - 2)).scale(1, 0.85, 1).translate(0, top + 0.012, hj.z - 0.045)), B.idx.Head), K.hair1)]);
-      for (const g of Object.values(H)) gSmoothNormals(g);         // (decimated hair had hard facets)
+      yield; for (const g of Object.values(H)) { gSmoothNormals(g); yield; }         // (decimated hair had hard facets)
       B.hair[lod] = H;
       // facial hair (shown per person by flags)
       const mouthY = B.lm.mouth;
@@ -926,7 +937,7 @@ function buildHair(L) {
       }
       // glasses, hats, headset (on the head), bags (on the body), props (in the hands), the skirt
       Object.assign(I, headItems(B, lod), bodyItems(B, lod));
-      B.items[lod] = I;
+      B.items[lod] = I; yield;
     }
   }
 }
@@ -979,7 +990,7 @@ function headItems(S, lod) {
     rig(new THREE.CylinderGeometry(skullR + 0.03, skullR + 0.03, 0.006, seg).translate(0, hatY + 0.078, cz), K.police),
     rig(new THREE.CylinderGeometry(0.075, 0.075, 0.005, seg, 1, false, -Math.PI * 0.5, Math.PI).scale(1, 1, 0.7).rotateX(0.25).translate(0, hatY - 0.008, cz + skullR * 0.85), K.police),
     rig(new THREE.CylinderGeometry(skullR + 0.01, skullR + 0.01, 0.022, seg, 1, true).translate(0, hatY + 0.005, cz), K.band)]);
-  I.headset = gMerge([rig(new THREE.TorusGeometry(skullR + 0.01, 0.005, 4, seg, Math.PI).rotateY(Math.PI / 2).scale(1, 1.05, 1).translate(0, eyeY - 0.005, cz - 0.005), K.headset),
+  I.headset = gMerge([rig(new THREE.TorusGeometry(skullR + 0.01, 0.005, 4, seg, Math.PI).scale(1, 1.05, 1).translate(0, eyeY - 0.005, cz - 0.005), K.headset),
     rig(new THREE.CylinderGeometry(0.03, 0.03, 0.02, seg).rotateZ(Math.PI / 2).translate(ext.hi.x + 0.012, eyeY - 0.03, cz), K.headset),
     rig(new THREE.CylinderGeometry(0.003, 0.003, 0.12, 4).rotateX(Math.PI / 2).rotateY(-0.5).translate(ext.hi.x - 0.01, eyeY - 0.055, cz + 0.06), K.headset)]);
   return I;
@@ -1097,14 +1108,14 @@ function polarOf(h, cx, cz, out, o) {                          // the hull's rad
     out[o + k] = best;
   }
 }
-function prepCloth(S) {
+function* prepCloth(S) {
   const g = S.body[0].g, lm = S.lm, C = S.cloth = { cz: lm.chestCz, y0: lm.ankle + 0.02, dy: 0.01 };   // (down to the ankles: a skirt clears the legs)
   C.ny = Math.ceil((lm.shoulder + 0.08 - C.y0) / C.dy) + 1; C.R = new Float32Array(C.ny * CL_K);
   // the trunk's slices (torso and legs; not the arms, head, hands, feet): their convex hulls, as radii round the chest's centre
   const bins = Array.from({ length: C.ny }, () => []);
   for (let i = 0; i < g.n; i++) { const wH = g.zw[i * 4], wA = g.zw[i * 4 + 1], wF = g.zw[i * 4 + 3]; if (wA > 0.5 || wH > 0.5 || wF > 0.5) continue;
     const y = g.p[i * 3 + 1], b = Math.round((y - C.y0) / C.dy); for (let bb = b - 1; bb <= b + 1; bb++) if (bb >= 0 && bb < C.ny && Math.abs(y - (C.y0 + bb * C.dy)) <= C.dy * 0.9) bins[bb].push([g.p[i * 3], g.p[i * 3 + 2]]); }
-  for (let b = 0; b < C.ny; b++) if (bins[b].length >= 3) polarOf(hull2(bins[b]), 0, C.cz, C.R, b * CL_K);
+  for (let b = 0; b < C.ny; b++) { if (bins[b].length >= 3) polarOf(hull2(bins[b]), 0, C.cz, C.R, b * CL_K); yield; }
   { const R0 = C.R.slice(); for (let b = 1; b < C.ny - 1; b++) for (let k = 0; k < CL_K; k++) { const i = b * CL_K + k; C.R[i] = Math.max(R0[i], Math.min(R0[i - CL_K], R0[i + CL_K])); } }   // (a sparse slice's hull: no dip)
   for (let b = 1; b < C.ny; b++) if (!C.R[b * CL_K]) C.R.copyWithin(b * CL_K, (b - 1) * CL_K, b * CL_K);
   for (let b = C.ny - 2; b >= 0; b--) if (!C.R[b * CL_K]) C.R.copyWithin(b * CL_K, (b + 1) * CL_K, (b + 2) * CL_K);
@@ -1392,7 +1403,14 @@ function clothKey(S, lk) {
   const q = (v, s) => Math.round(v / s);
   return [S.key, lk.top, lk.neck, q(lk.sleeve, 0.02), q(lk.topHem, 0.05), lk.bot, q(lk.legCut, 0.02), lk.cloth & (C.collar | C.untucked | C.lapel), lk.bot === BOT.skirt ? 1 : 0, q(lk.skirtHem, 0.02), lk.context === 'office' ? 'o' : ''].join('/');
 }
-function clothGeometry(L, S, lk) {
+function clothGeometry(L, S, lk) { const g = CLOTH_CACHE.get(clothKey(S, lk)); return g !== undefined ? g : whole(clothSteps(L, S, lk)); }
+// are somebody's clothes made? If not they are started, a few ms a frame
+const CLOTH_WAIT = new Set();
+function clothReady(L, lk) {
+  const S = L.sexes[lk.body], key = clothKey(S, lk); if (CLOTH_CACHE.has(key)) return true;
+  if (!CLOTH_WAIT.has(key)) { CLOTH_WAIT.add(key); sliced(clothSteps(L, S, { ...lk })).catch(e => console.error('city people: clothes', e)).then(() => CLOTH_WAIT.delete(key)); } return false;
+}
+function* clothSteps(L, S, lk) {
   const key = clothKey(S, lk); let geo = CLOTH_CACHE.get(key); if (geo !== undefined) return geo;
   const t0 = performance.now(), lm = S.lm, cz = S.cloth.cz, neckZ = S.jpos(S.idx.neck_01).z, kid = S.kid;
   const top = lk.top, bot = lk.bot, cl = lk.cloth, parts = [];
@@ -1427,29 +1445,29 @@ function clothGeometry(L, S, lk) {
     ord.bot = drapeLayer(S, { crotch: !tight, off: tight ? 0.0025 : 0.004, trunk: { ease: (tight ? 0.002 : 0.006) * ease, easeF: tight ? 0 : 0.004, taper: tight ? 0 : 0.45, hangTop: lm.waist + 0.01, hangBot: tight ? lm.waist + 0.01 : lm.crotch - 0.06 },   // (hung from the belly and seat: no shape of the groin)
       legs: { ease: tight ? 0.002 : (bot === BOT.jeans ? 0.008 : 0.014) * ease, hemR: tight ? 0 : lm.hemR * (bot === BOT.jeans ? 0.92 : bot === BOT.shorts ? 1.25 : 1.0), tight }, smooth: tight ? 3 : 6 });
   }
-  if (hasTop) {
+  yield; if (hasTop) {
     const knit = top === TOP.sweater || top === TOP.hoodie, taper = dress ? 0.55 : tucked ? 0.3 : knit ? 0.12 : top === TOP.blouse || top === TOP.tank ? 0.18 : 0.08;
     ord.top = drapeLayer(S, { off: 0.0035, collar: innerCollar && lk.neck === NECK.collar ? 0.007 : lk.neck === NECK.turtle ? 0.005 : 0, trunk: { ease: (dress ? 0.004 : 0.008) * ease, easeF: (dress ? 0.004 : 0.01) * ease, easeB: 0.006 * ease, taper, hangTop: ch + (S.sex === 'f' ? 0.0 : 0.04), hang2: dress ? [lm.waist, lm.crotch - 0.04, 0.4] : null },
       arms: { ease: (knit ? 0.01 : 0.005) * ease }, smooth: dress ? 14 : 8 });
-    if (ord.bot) { if (tucked) keepOut(S, ord.bot, 0, ord.top, 0.003); else keepOut(S, ord.top, 0, ord.bot, 0.004); }
+    yield; if (ord.bot) { if (tucked) keepOut(S, ord.bot, 0, ord.top, 0.003); else keepOut(S, ord.top, 0, ord.bot, 0.004); }
 
   }
-  if (bot === BOT.skirt && !dress) {                            // a skirt's yoke (waist to hip), over the top tucked into it
+  yield; if (bot === BOT.skirt && !dress) {                            // a skirt's yoke (waist to hip), over the top tucked into it
     ord.yoke = drapeLayer(S, { off: 0.004, trunk: { ease: 0.006 * ease, easeF: 0.004, taper: 0, hangTop: lm.waist + 0.03, hangBot: lm.waist + 0.03 }, smooth: 8 });
     if (ord.top) keepOut(S, ord.yoke, 0, ord.top, 0.003);
   }
-  if (jacket || vest) {
+  yield; if (jacket || vest) {
     ord.out = drapeLayer(S, { off: 0.009, trunk: { ease: 0.014, easeF: 0.012, easeB: 0.008, taper: 0.1, hangTop: ch + 0.03 }, arms: jacket ? { ease: 0.012 } : null, collar: 0.006, smooth: 8 });
-    keepOut(S, ord.out, 0.008, ord.top, 0.006); if (ord.bot) keepOut(S, ord.out, 0.008, ord.bot, 0.007);
+    yield; keepOut(S, ord.out, 0.008, ord.top, 0.006); if (ord.bot) keepOut(S, ord.out, 0.008, ord.bot, 0.007);
     if (jacket) { ord.lap = new Float32Array(ord.out); keepOut(S, ord.lap, 0, ord.out, 0.0035); }
   }
-  if (hoodie) { ord.hood = drapeLayer(S, { off: 0.008, hood: 0.03, trunk: { ease: 0.012, easeF: 0.01, taper: 0.12, hangTop: ch + 0.03 }, arms: { ease: 0.014 }, smooth: 8 }); keepOut(S, ord.hood, 0, ord.top, 0.006); }
+  yield; if (hoodie) { ord.hood = drapeLayer(S, { off: 0.008, hood: 0.03, trunk: { ease: 0.012, easeF: 0.01, taper: 0.12, hangTop: ch + 0.03 }, arms: { ease: 0.014 }, smooth: 8 }); keepOut(S, ord.hood, 0, ord.top, 0.006); }
   // the cuts
-  if (hasBot) {
+  yield; if (hasBot) {
     const full = lk.legCut > 0.95, cutT = full ? 1.035 : lk.legCut;
     parts.push(cutGarment(S, ord.bot, [(x, y, z) => y - (lm.waist + 0.014), (x, y, z) => legT(y) - cutT - (full ? 0.02 * smooth(0.0, -0.04, z - S.cloth.limb.legl.a.z) : 0)], 2, 0.003));
   }
-  if (hasTop) {
+  yield; if (hasTop) {
     const fns = [];
     if (top === TOP.gown) fns.push((x, y, z) => y - lerp(ch + 0.02, ch + 0.05 + 0.012 * Math.min(1, Math.abs(x) / 0.07), smooth(cz - 0.02, cz + 0.04, z)));
     else if (top === TOP.tank) fns.push((x, y, z) => y - lerp(lerp(ch, nl, 0.8), lerp(ch, nl, 0.55) - 0.035 * Math.max(0, 1 - (x / 0.09) ** 2), fz(z)));
@@ -1462,7 +1480,7 @@ function clothGeometry(L, S, lk) {
     if (tucked && (hasBot || bot === BOT.skirt)) for (let i = 0; i < topG.n; i++) topG.sk[i * 4 + 3] = 1;          // (tucked in: under the trousers or the skirt)
     if (dress && opt.loop) parts.push(skirtFromLoop(S, opt.g, opt.loop, skirtHemY, flare, 1, opt.walked));
   }
-  if (jacket || vest) {
+  yield; if (jacket || vest) {
     const open = jacket ? ch - 0.07 : ch + 0.0, hw = y => 0.012 + (jacket ? 0.105 : 0.09) * clamp((y - open) / (nl - open), 0, 1);
     const dV = (x, y, z) => Math.max(Math.abs(x) - hw(y), open - y, cz - 0.02 - z);       // < 0 inside the opening
     const fns = [(x, y, z) => y - (nl + 0.022 - 0.01 * front(x, z)) - away(x, z), (x, y, z) => -dV(x, y, z), sleeveCut(jacket ? 0.955 : 0, -0.03)];
@@ -1475,26 +1493,24 @@ function clothGeometry(L, S, lk) {
       parts.push(cutGarment(S, ord.lap, [(x, y, z) => -dV(x, y, z), (x, y, z) => dV(x, y, z) - wl(y), (x, y, z) => open - y, (x, y, z) => cz + 0.0 - z, (x, y, z) => y - (nl + 0.0)], 5, 0.004));
     }
   }
-  if (ord.yoke) { const opt = { loopBelow: lm.crotch + 0.085 };
+  yield; if (ord.yoke) { const opt = { loopBelow: lm.crotch + 0.085 };
     parts.push(cutGarment(S, ord.yoke, [(x, y, z) => y - (lm.waist + 0.012), (x, y, z) => (lm.crotch + 0.06) - y], 2, 0.003, () => 1, opt));
     if (opt.loop) parts.push(skirtFromLoop(S, opt.g, opt.loop, skirtHemY, flare, 2, opt.walked)); }
   if (hoodie) parts.push(cutGarment(S, ord.hood, [(x, y, z) => (lm.neck - 0.125) - y, (x, y, z) => y - (lm.neck + 0.055), (x, y, z) => z - (neckZ - 0.005), (x, y, z) => Math.abs(x) - 0.13], 4, 0.004));
-  const g = gMerge(parts.filter(p => p && p.n));
+  yield; const g = gMerge(parts.filter(p => p && p.n));
+  geo = CLOTH_CACHE.get(key); if (geo !== undefined) return geo;      // (made in one go meanwhile, for somebody who could not wait)
   geo = g.n ? gToGeometry(g) : null; if (geo) { geo.userData.shared = true; geo.userData.tris = g.idx.length / 3; geo.userData.ms = performance.now() - t0; }
   CLOTH_CACHE.set(key, geo); return geo;
 }
 
 // --------------------------------------------------------------- bake the clips to a bone texture (the crowds' skinning)
-function bakeBones(L) {
+function* bakeBones(L) {
   const names = Object.keys(L.sexes.f.clips);
   let rows = 0; for (const key of TYPES) for (const nm of names) rows += L.sexes[key].clips[nm].n;
   const w = CJ.length * 3, data = new Float32Array(w * rows * 4);
   const M = new THREE.Matrix4(), B = new THREE.Matrix4();
   let row = 0;
-  for (const key of TYPES) {
-    const S = L.sexes[key], W = new Float32Array(S.nJ * 16), pose = new Float32Array(poseSize(S)); S.clipRow = {};
-    for (const nm of names) {
-      const c = S.clips[nm]; S.clipRow[nm] = row;
+  const bake = (S, c, W, pose) => {                          // (one clip; a function of its own: the loop runs several times slower inside a generator)
       for (let f = 0; f < c.n; f++, row++) {
         for (let i = 0; i < S.nJ * 4; i++) pose[i] = c.Q[f * S.nJ * 4 + i]; for (let k = 0; k < 3; k++) pose[S.nJ * 4 + k] = c.P[f * 3 + k];
         fk(S, pose, W);
@@ -1506,7 +1522,10 @@ function bakeBones(L) {
           data[o + 8] = e[2]; data[o + 9] = e[6]; data[o + 10] = e[10]; data[o + 11] = e[14];
         }
       }
-    }
+  };
+  for (const key of TYPES) {
+    const S = L.sexes[key], W = new Float32Array(S.nJ * 16), pose = new Float32Array(poseSize(S)); S.clipRow = {};
+    for (const nm of names) { S.clipRow[nm] = row; yield; bake(S, S.clips[nm], W, pose); }
   }
   const t = new THREE.DataTexture(data, w, rows, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; t.magFilter = t.minFilter = THREE.NearestFilter;
   L.boneTex = t; L.boneRows = rows; L.stats.boneTexKB = Math.round(data.byteLength / 1024);
@@ -2507,18 +2526,19 @@ class Crowd {
   // the near people's shaders made before anybody comes near, and kept: three throws a program away with its last user, so each time somebody came close after
   // nobody had been, the picture stood still for 150 to 400 ms. patch: what the owner does to a near person's materials
   async warmNear(renderer, camera, scene, patch) {
-    const kinds = new Map(); for (let i = 0; i < this.n && kinds.size < 4; i++) { const k = this.looks[i].body + (clothGeometry(this.L, this.L.sexes[this.looks[i].body], this.looks[i]) ? 1 : 0); if (!kinds.has(k)) kinds.set(k, i); }
+    const kinds = new Map(); for (let i = 0; i < this.n && kinds.size < 4; i++) { const k = this.looks[i].body + (await sliced(clothSteps(this.L, this.L.sexes[this.looks[i].body], this.looks[i])) ? 1 : 0); if (!kinds.has(k)) kinds.set(k, i); }
     const held = Crowd.held ??= new Set(); for (const i of kinds.values()) { const p = new Person(this.L, this.looks[i].seed, { look: this.looks[i], lod: 0 }), M = new Set(); p.group.traverse(o => { if (o.isMesh && o.visible) for (const m of [].concat(o.material)) { if (patch) patch(m); M.add(m); } }); await renderer.compileAsync(p.group, camera, scene); for (const m of M) { const q = renderer.properties.get(m).currentProgram; if (q && !held.has(q)) { held.add(q); q.usedTimes++; } } p.dispose(); }
   }
   _poolUpdate(dt) {
     const M = this.m, made = { n: 0 };
     for (const [i, e] of this.pool) e.want = false;
     for (let k = 0; k < this.candN; k++) { const i = this.candI[k], e = this.pool.get(i); if (e) e.want = true; else if (made.n < 2) {
+      if (!clothReady(this.L, this.looks[i])) continue;        // (dressed off the frame first; the mid body stays meanwhile)
       made.n++; const p = new Person(this.L, this.looks[i].seed, { look: this.looks[i], lod: 0 }); p.mirror = { clip: '', t: 0, clipB: null, tB: 0, wB: 0 };
       this.group.add(p.group); this.pool.set(i, { p, t: 0, want: true }); } }
     this.candN = 0;
     for (const [i, e] of this.pool) {
-      e.t = clamp(e.t + (e.want ? 1 : -1) * dt / LOD_DIST.fade, 0, 1);
+      if (!(e.want && [...e.p.mats, ...(e.p.shellMats || [])].some(m => m.userData.cpWait))) e.t = clamp(e.t + (e.want ? 1 : -1) * dt / LOD_DIST.fade, 0, 1);   // (cpWait: the page is still waiting for its shader, so the mid body stays)
       if (!e.want && e.t <= 0) { e.p.dispose(); this.pool.delete(i); continue; }
       const p = e.p, m = p.mirror; m.clip = this.clipNames[M.clip[i]]; m.t = M.t[i]; m.clipB = M.clipB[i] >= 0 ? this.clipNames[M.clipB[i]] : null; m.tB = M.tB[i]; m.wB = M.wB[i];
       p.group.position.set(M.x[i], M.y[i], M.z[i]); p.group.rotation.set(0, M.yaw[i], 0);
