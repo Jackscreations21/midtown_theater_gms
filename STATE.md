@@ -4,6 +4,36 @@
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
 and everything wanted-but-not-built is in FUTURE.md. Do not append finished rounds here; write them to HANDOFF.md.
 
+## 2026-12-25: read this first (PRs #180 to #203 merged since the block below, main `eebfcab`)
+
+- **Open now:** The Trapdoor opened Friday 2026-12-25 (`"opens"` in `assets/trapdoor/venue.json`). `OPENINGS`: The Understudy
+  2026-12-21, Hamilton and Beetlejuice 2026-12-25, The Heist 2027-01-01 (Jack, 2026-12-24 evening). Only The Understudy is dark on
+  New Year's Eve. Not yet answered by him: whether The Trapdoor should open at noon on Christmas Day (it opens at 8:00 am).
+- **Everything in the 2026-12-24 block's "still building" and "queued" lists is merged** (HANDOFF's DONE block of 2026-12-25): the
+  tower above The Trapdoor with its side stair and lifts, the hotel floors, memberships, photo sales and lockers, early company
+  bookings, the five venues he can buy (comedy club, music club, cinema, ice rink, theatre school: `assets/venues/`), the street
+  festival, tours' second sets and trucks and the filming nights (`assets/shows/road/`), licensing and filmed shows, the theatres'
+  bars and stands in the page, one staff team on weekday evenings.
+- **Helpers at work when this was written:** the opening day checked live on main; then "during summer the trapdoor gets a lot
+  of kids" (summer weekday hours, camp groups, families); then two hour-dependent check faults (`props` fails 6/7 at about
+  7:35 pm on a show night on the Midtown side; `Cannot read properties of undefined (reading 'n')` in `vwAudAt`, seen once after
+  a clock skip to about 7:20 pm on a festival day); an office fit-out for a floor he owns (or a leased suite) with cheap online
+  businesses run from it and an Online tab (`assets/trapdoor/tower/office/`, `assets/money/online/`, branch `tower-office`); the
+  schedule site following the new dates.
+- **The street freeze (#198):** the shared people (`assets/city/people.js`) now prepare bodies, clips, hair and clothes in slices
+  and the page leaves new things out of the picture until their shaders are ready (TRAPS.md has the entry). Longest frame on the
+  test walks 0.2 to 0.6 s where it was 1.4 to 5.1 s. Not measured on his own browser or on integrated graphics. Still slow: the
+  first use of each shader (0.15 to 0.5 s), the first Walk's collision grid (up to 0.4 s), small stops around The Trapdoor's hall,
+  Theatre 2's first visit, the towers on a view switch.
+- **How a new venue goes in (learned 2026-12-24):** the module merges first as new files under `assets/venues/<name>/` with a
+  `wanted.md`; then ONE small wiring PR adds its lines to `midtown.html` and the money files together; it asks the books once a
+  second whose it is (`owner`) and waits for the loading screen (`wait: () => BOOT.on`). One wiring PR at a time.
+- **Waiting on Jack:** the real theatre and show names on the street fronts (see below); the towers over the three theatres; a
+  site card "Around Broadway" for venues he owns; traffic and passers-by on Broadway (held since 2026-12-22: the street has
+  none); Unity and the rest of the held list below.
+- **Offered, not built:** the rink's and the school's closest-detail people back (safe since #198); selling a floor back.
+- **The schedule site** is live at `2035e9f` and is being moved to the new opening dates.
+
 ## 2026-12-24: read this first (PRs #94 to #178 merged, main `150ab0c`; this block is newer than everything below it)
 
 The sections below were written on 2026-12-22 at `61af811` and were NOT rewritten for the 85 PRs since. HANDOFF.md's newest
