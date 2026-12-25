@@ -3851,3 +3851,12 @@ include the place a failure would show — the corridor behind the house, not on
   about 7:35 pm on a show night; held props now refuse (#209).
 - **A check of a first morning must not expect a history.** The photo wall has few frames filled on the day a place opens (#206).
 
+## From people who sank through Carol Morsani Hall's floor (2026-12-25, `morsani-row-walk`)
+
+- **A ray straight down a scanned floor can fall through a crack** a few centimetres wide and answer with the slab, or the lobby 13 m below.
+  `tools/carol-morsani-audience.js` put those answers into the ways as points: at 30 places people sank 0.3 to 13 m for a step or more.
+  Look 12 cm to each side before believing a drop.
+- **`carolMorsani.audience`'s "in a wall" also means "no floor within a step".** The one it caught (seat 436, 12 May 2027) stood nowhere near a
+  wall: the height of its way was wrong. Read the place in the check's notes, then ask which of the two tests it was.
+- **A check that looks at eleven moments of ten evenings finds such a thing by luck.** The ways themselves are where to look: a point well
+  under both its neighbours on a straight line.

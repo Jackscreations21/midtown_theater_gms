@@ -183,7 +183,10 @@ window.CMA_NAV = async function CMA_NAV(opts = {}) {
         let a = out[out.length - 1]; const b = pts[k];
         for (let guard = 0; guard < 400; guard++) {
           const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 0.1)); let hit = null;
-          for (let s = 1; s < n; s++) { const u = s / n, x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u, yl = a[1] + (b[1] - a[1]) * u, f = W.rayDown(wx(x, z), yl + 0.4 + OY, wz(x, z)), fy = f === null ? null : f - OY; if (fy === null || Math.abs(fy - yl) > 0.2) { hit = [x, fy === null ? yl : fy, z]; break; } }
+          for (let s = 1; s < n; s++) { const u = s / n, x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u, yl = a[1] + (b[1] - a[1]) * u, fl = (dx, dz) => { const f = W.rayDown(wx(x, z) + dx, yl + 0.4 + OY, wz(x, z) + dz); return f === null ? null : f - OY; }, fy = fl(0, 0);
+            // (a crack in the scanned floor, a few centimetres wide, shows what is under it, a slab or the lobby: no step down when the floor 12 cm to a side is where the line has it — the page's check has the same rule)
+            if ((fy === null || yl - fy > 0.2) && [[0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].some(([dx, dz]) => { const g = fl(dx, dz); return g !== null && Math.abs(g - yl) <= 0.2; })) continue;
+            if (fy === null || Math.abs(fy - yl) > 0.2) { hit = [x, fy === null ? yl : fy, z]; break; } }
           if (!hit) break;
           out.push(hit); a = hit;
         }
