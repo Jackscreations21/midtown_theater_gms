@@ -18,7 +18,8 @@ export function makeHours(J) {
   longCurves(J.crowd); let kept = null, texts = null;
   const holiday = k => { const y = +k.slice(0, 4); for (const h of weeks(y).concat(weeks(y - 1))) if (k >= h.from && k <= h.to) return h.name; return null; };
   const summerOn = k => !!su && k.slice(5) >= su.from && k.slice(5) <= su.to;      // (the school summer holidays: its weekdays open in the daytime)
-  return { weekday: W.weekday, weekend: W.weekend, summer: SU && { ...SU, name: String(su.name), from: su.from, to: su.to }, weeks, holiday, crowd: J.crowd || {}, key: (J.extended && J.extended.key) || EXTENDED_KEY,
+  return { matinee: k => J.matinees && k >= J.matinees.from ? holiday(k) : null,      // (the theatres: the holiday week that gives this date a matinee whatever the day, or null)
+    weekday: W.weekday, weekend: W.weekend, summer: SU && { ...SU, name: String(su.name), from: su.from, to: su.to }, weeks, holiday, crowd: J.crowd || {}, key: (J.extended && J.extended.key) || EXTENDED_KEY,
     // his calendar's days, and the planner's ('YYYY-MM-DD plan 1020-1260'): the same set while neither is written again
     extended() { try { const a = localStorage.getItem(this.key), b = localStorage.getItem(PLAN_KEY); if (kept && texts[0] === a && texts[1] === b) return kept; texts = [a, b]; kept = parseExtended(a, (J.extended && J.extended.max) || 400).ok; for (const e of planned(b)) kept.add(e); return kept; } catch (e) { return new Set(); } },
     // (crowd: the curve its visitors go by, where it is not `curve`: a late Friday.) type: which hours it keeps ('weekday' | 'weekend'); why: null, 'weekend', the holiday week's name, or 'extended hours'

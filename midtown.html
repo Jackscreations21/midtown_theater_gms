@@ -883,6 +883,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { makeHours as holidayHours } from './assets/trapdoor/hours.js';   // THE HOLIDAY MATINEES: which weeks are holiday weeks (The Trapdoor's own list)
 import { attach as fohSalesAttach } from './assets/foh/sales/page.js';   // THE BARS AND THE STANDS (docs/foh-sales.md)
 import { attach as festivalAttach } from './assets/venues/festival/page.js';   // THE STREET FESTIVAL (docs/venues-festival.md)
 import { attach as clubsAttach } from './assets/venues/clubs/page.js';   // THE TWO CLUBS (docs/venues-clubs.md)
@@ -891,6 +892,8 @@ import { attach as roadAttach } from './assets/shows/road/page.js';   // THE ROA
 import { attach as schoolAttach } from './assets/venues/school/page.js';   // THE THEATRE SCHOOL (docs/venues-school.md)
 import { attach as cinemaAttach } from './assets/venues/cinema/page.js';   // THE PERSIMMON, the cinema (docs/venues-cinema.md)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // the rigging structures merge into one mesh each
+// THE HOLIDAY MATINEES (the banner is by hsPerfs): the holiday weeks, here before the first clock is asked; without the file (it could not be read) the weekends alone have matinees
+const HS_HOLIDAY = 7, HOLIDAYS = await fetch('assets/trapdoor/hours.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(holidayHours).catch(e => { console.warn(`the holiday weeks were not read (${e && e.message || e}): matinees at weekends only`); return null; });
 
 /* ---------------------------------------------------------------- THE PRODUCTION SWITCH
    Jack (2026-12-19): "can you get rid of all the hamilton stuff and decorations. dont delete them fully save them somewhere";
@@ -26328,7 +26331,8 @@ if (VW_NATIVE) {
 // leaves schedule mode (a "Follow the schedule again" button comes up).
 UND_DAY.curtain = '19:30';
 /* ---- THE WEEKEND MATINEE (2026-12-21, J3 of the plan "Hamilton alongside"; the owner: "i do want each theater to have differt show
-   times and on weekends have matines"; the Van Wezel 19:30 every day and 14:00 on Saturday and Sunday). A day holds an ORDERED LIST
+   times and on weekends have matines"; the Van Wezel 19:30 every day and 14:00 on Saturday and Sunday — and since 2026-12-25 every day of
+   a holiday week: THE HOLIDAY MATINEES). A day holds an ORDERED LIST
    of performances (undDayPerfs: the evening, UND_DAY.curtain, every day; the matinee first on the timetable's matinee days —
    THE HOUSES' TIMETABLE, HOUSES.vw; schedule mode: what the schedule lists on that date). UDAY.pi is the one the day's clocks are on:
    its curtain is undDayCurtainMin's, so UDAY.mb, UDAY.am and the show are that performance's exactly as they always were, and every
@@ -26352,9 +26356,9 @@ const undClockMin = t => { const [h, m] = String(t).split(':').map(Number); retu
 function undPerfList(dow) {                                          // the curtains (minutes of the day) on a weekday `dow`, manual mode
   const ev = undClockMin(UND_DAY.curtain); let H = null;
   try { H = HOUSES.vw; } catch (e) { /* (the timetable not made yet: the evening only) */ }
-  return H && H.matineeDays.includes(dow) && H.matinee < ev ? [H.matinee, ev] : [ev];
+  return H && hsTwo(H, dow) && H.matinee < ev ? [H.matinee, ev] : [ev];
 }
-function undDowAt(m) { const d = new Date(urcReal()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + Math.floor(m / 1440)); return d.getDay(); }   // the weekday of minute m of the real day's clock (1440 and on: tomorrow's, as the skip offset counts)
+function undDowAt(m) { const d = new Date(urcReal()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + Math.floor(m / 1440)); return hsDow(d.getTime() + 432e5); }   // the weekday (or HS_HOLIDAY) of minute m of the real day's clock (1440 and on: tomorrow's, as the skip offset counts)
 // the day's performances and the one the clocks are on → { list: [curtain minutes], pi }
 function undDayPerfs() {
   const S = UDAY.sched;
@@ -26365,7 +26369,7 @@ function undDayPerfs() {
     if (UDAY.mode === 'schedule') UDAY.pi = pi;                     // (kept: a schedule with nothing more to come leaves the day on the show it was on)
     return { list: same.map(q => undClockMin(q.curtainText)), pi };
   }
-  if (UDAY.dow === undefined) UDAY.dow = new Date(urcReal()).getDay();
+  if (UDAY.dow === undefined) UDAY.dow = hsDow(urcReal());
   const list = undPerfList(UDAY.dow); return { list, pi: Math.min(UDAY.pi || 0, list.length - 1) };
 }
 function undDayCurtainMin() { const P = undDayPerfs(); return P.list[P.pi]; }
@@ -26457,7 +26461,7 @@ function undDayJumpAt(m) {
   if (!VW_NATIVE || !UDAY.built) return null;
   if (UDAY.mode === 'schedule') { UDAY.wasSched = true; UDAY.mode = 'manual'; }
   if (UDAY.dark) { if (SHW.on) showStop(false); undPerfSet(0); if (vwAud) vwAudClear(); undDaySet(UND_DAY.max); return undDayState(); }   // THE OPENING NIGHTS: a dark day — the building as before anyone's call, all day
-  undPerfSet(undDayMap(m, UDAY.dow ?? new Date(urcReal()).getDay()).pi);   // THE WEEKEND MATINEE: the performance this minute belongs to
+  undPerfSet(undDayMap(m, UDAY.dow ?? hsDow(urcReal())).pi);   // THE WEEKEND MATINEE: the performance this minute belongs to
   const c = undDayCurtainMin(), mb = c - m, L = undDayShowLen();
   if (mb > 0 || !L) { if (SHW.on) showStop(false); USC.dirty = !!USC.darkDirty; USC.quick = null; undDaySet(Math.min(undMbMax(), Math.max(0, mb))); return undDayState(); }   // (before the crew: the building as at their call) (THE NIGHT RESET: before a curtain the stage is set — last night's, or the matinee's after, reset it; only his Play on a dark day leaves it for the morning crew)
   const w = undSchedShowAt((m - c) * 60);
@@ -35128,9 +35132,15 @@ function hsLine(h) {
   }
   return null;
 }
-function hsPerfs(h, dow, ms) {                                     // (ms: the date — THE OPENING NIGHTS: none before the opening, the evening only on it)
+/* ---- THE HOLIDAY MATINEES (2026-12-25; Jack: "make it so durning holidays everyday has a matine"): every day of a holiday week has the
+   matinee as well as the evening, in every house that plays that day. The weeks are The Trapdoor's (assets/trapdoor/hours.json,
+   holidayWeeks, read before anything here runs; `matinees.from`: no day already played changes). To the engines such a weekday is a day of its own, HS_HOLIDAY, in the place of
+   the weekday's number: hsDow(ms) says which day a date is played as, hsTwo(H, dow) whether that day has two shows. */
+function hsDow(ms) { const d = new Date(ms).getDay(); return d !== 0 && d !== 6 && HOLIDAYS && HOLIDAYS.matinee(urcDate(ms)) ? HS_HOLIDAY : d; }
+function hsTwo(H, dow) { return dow === HS_HOLIDAY || H.matineeDays.includes(dow); }
+function hsPerfs(h, dow, ms) {                                     // (ms: the date — THE OPENING NIGHTS: none before the opening, the evening only on it; and THE HOLIDAY MATINEES)
   if (h === 't2') return t2Perfs(dow, ms);
-  const H = HOUSES[h], all = H.matineeDays.includes(dow) ? [H.matinee, H.curtain] : [H.curtain];
+  const H = HOUSES[h], all = hsTwo(H, ms === undefined ? dow : hsDow(ms)) ? [H.matinee, H.curtain] : [H.curtain];
   return ms === undefined ? all : opDark(h, ms) ? [] : opFirst(h, ms) ? all.slice(-1) : all;
 }
 // a time → game-clock ms (number: ms; Date; 'HH:MM' today on the game's clock; an ISO string; nothing: now)
@@ -35223,10 +35233,10 @@ function hsCheckIn() {
   const sweep = {};
   for (const h of ['vw', 'h1', 't2']) {
     if (!hsLine(h)) { notes.push(`(${HOUSES[h].name}: no timing here — ${h === 't2' ? 'no show file' : 'no table'})`); continue; }
-    let order = 0, illegal = 0, jumps = 0, overlaps = 0, mat = 0, matBad = 0, prev = null, n = 0, t2bad = 0, t2ex = null;
+    let twos = 0, order = 0, illegal = 0, jumps = 0, overlaps = 0, mat = 0, matBad = 0, prev = null, n = 0, t2bad = 0, t2ex = null;
     for (let d = 0; d < 7; d++) {
-      const day = new Date(base); day.setDate(base.getDate() + d); const dow = day.getDay(), W = hsWindows(h, dow), after = new Date(day); after.setDate(day.getDate() + 1); const mins = Math.round((after - day) / 60000);   // (the day's own length: 23 or 25 hours when the clocks change)
-      if ((W.length === 2) !== HOUSES[h].matineeDays.includes(dow)) matBad++; if (W.length === 2) mat++;
+      const day = new Date(base); day.setDate(base.getDate() + d); const dow = hsDow(day.getTime() + 432e5), W = hsWindows(h, dow), after = new Date(day); after.setDate(day.getDate() + 1); const mins = Math.round((after - day) / 60000);   // (the day's own length: 23 or 25 hours when the clocks change)
+      const two = [0, 6].includes(day.getDay()) || !!(HOLIDAYS && HOLIDAYS.matinee(urcDate(day.getTime() + 432e5))); if (two) twos++; if ((W.length === 2) !== two) matBad++; if (W.length === 2) mat++;
       for (let k = 1; k < W.length; k++) if (W[k].from < W[k - 1].out - 1e-6) overlaps++;
       for (let m = 0; m < mins; m++) {
         const ms = day.getTime() + m * 60000, a = hsAt(h, ms); n++;
@@ -35244,7 +35254,7 @@ function hsCheckIn() {
       }
     }
     sweep[h] = { n, illegal, order, jumps, overlaps, matineeDays: mat, matBad, t2bad };
-    line(!illegal && !order && !jumps && !overlaps && !matBad && mat === 2 && !t2bad, `${HOUSES[h].name} (${HOUSES[h].show}): ${n} minutes of a week — ${illegal} with no legal phase, ${order} steps backwards within a performance, ${jumps} jumps of the show's second, ${overlaps} performances overlapping, matinees on ${mat} days (${matBad} days wrong)${h === 't2' ? `; t2Phase's own answer differs at ${t2bad} minutes${t2ex ? ' (e.g. ' + t2ex + ')' : ''}` : ''}`);
+    line(!illegal && !order && !jumps && !overlaps && !matBad && mat === twos && twos >= 2 && !t2bad, `${HOUSES[h].name} (${HOUSES[h].show}): ${n} minutes of a week — ${illegal} with no legal phase, ${order} steps backwards within a performance, ${jumps} jumps of the show's second, ${overlaps} performances overlapping, matinees on ${mat} days (${matBad} days wrong)${h === 't2' ? `; t2Phase's own answer differs at ${t2bad} minutes${t2ex ? ' (e.g. ' + t2ex + ')' : ''}` : ''}`);
   }
   // 4. twenty sample times, a weekday and a Saturday, against the live engines
   const wed = new Date(base); wed.setDate(base.getDate() + 3); const sat = new Date(base); sat.setDate(base.getDate() + 6);
@@ -35261,7 +35271,7 @@ function hsCheckIn() {
     // urcTick and a landing set) against the table, at the 20 samples (the show's item and second against undSchedShowAt) and at
     // every minute of a Wednesday, a Saturday and a Sunday (the phase, the performance, the clock)
     const cmpAt = ms => {
-      const a = hsAt('vw', ms), gn = urcMod(urcMin(ms)), M = undDayMap(gn, new Date(ms).getDay());
+      const a = hsAt('vw', ms), gn = urcMod(urcMin(ms)), M = undDayMap(gn, hsDow(ms));
       if (M.phase !== a.phase) return `${a.day} ${a.clock}: the day ${M.phase}, the table ${a.phase}`;
       if (M.phase === 'show' || M.phase === 'crew' || M.phase === 'house' || M.phase === 'after') { if (!a.perf || a.perf.C !== M.C) return `${a.day} ${a.clock}: the day's show ${urcClock(M.C)}, the table's ${a.perf ? a.perf.at : '—'}`; }
       if ((M.phase === 'crew' || M.phase === 'house') && Math.abs(a.mb - M.mb) > 1e-6) return `${a.day} ${a.clock}: mb ${M.mb} / ${a.mb}`;
@@ -35300,7 +35310,7 @@ function opCheckRows(line) {
     line(!u0.dark && !u1.dark && u1.phase === 'crew' && u2.phase === 'house' && u3.phase === 'show' && u3.perf.at === '19:30' && P('vw', '2026-12-21') === '19:30' && !!u0.next && u0.next.name === 'Crew call', `openings: Mon 21 Dec (the Understudy's opening night) 00:01 ${u0.phase} (next: ${u0.next ? u0.next.name + ' ' + u0.next.at : '—'}), 17:00 ${u1.phase}, 19:25 ${u2.phase}, 19:40 ${u3.phase} / ${u3.part} (the ${u3.perf ? u3.perf.at : '—'}); performances ${P('vw', '2026-12-21')}; house 1 ${A('h1', '2026-12-21T20:10').phase}`);
     let dk = 0, n = 0; for (let d = 21; d <= 24; d++) { n++; const x = A('h1', `2026-12-${d}T20:10`), y = A('h1', `2026-12-${d}T14:40`), z = A('h1', `2026-12-${d}T18:00`); if (x.dark && y.dark && z.dark && x.phase === 'dark' && y.phase === 'dark' && z.phase === 'dark') dk++; }
     line(dk === n, `openings: house 1 dark at 14:40, 18:00 and 20:10 on ${dk} / ${n} days, 21–24 December`);
-    line(P('h1', '2026-12-31') === '20:00' && P('cm', '2026-12-31') === '19:30' && P('vw', '2026-12-31') === 'none', `openings: New Year's Eve house 1 ${P('h1', '2026-12-31')}, Carol Morsani ${P('cm', '2026-12-31')}, the Van Wezel ${P('vw', '2026-12-31')} (its dark date)`);
+    line(P('h1', '2026-12-31') === '14:30 + 20:00' && P('cm', '2026-12-31') === '14:00 + 19:30' && P('vw', '2026-12-31') === 'none', `openings: New Year's Eve house 1 ${P('h1', '2026-12-31')}, Carol Morsani ${P('cm', '2026-12-31')}, the Van Wezel ${P('vw', '2026-12-31')} (its dark date)`);
     line(P('cm', '2026-12-24') === 'none' && P('cm', '2026-12-25') === '19:30' && P('cm', '2026-12-26') === '14:00 + 19:30', `openings: Beetlejuice 24 Dec ${P('cm', '2026-12-24')}, its opening night 25 Dec ${P('cm', '2026-12-25')}, Sat 26 Dec ${P('cm', '2026-12-26')}`);
     const h0 = A('h1', '2026-12-25T18:45'), h1 = A('h1', '2026-12-25T20:10');
     line(!h1.dark && h0.phase === 'crew' && h1.phase === 'show' && h1.perf.at === '20:00' && P('h1', '2026-12-25') === '20:00', `openings: Fri 25 Dec 2026 (Hamilton's opening night) 18:45 ${h0.phase}, 20:10 ${h1.phase} / ${h1.part} (the ${h1.perf ? h1.perf.at : '—'}); performances ${P('h1', '2026-12-25')}`);
@@ -35321,6 +35331,8 @@ function opCheckRows(line) {
 const HOUSES_API = {
   opening: { get state() { return opState(); }, preview: (h, on = true) => opPreview(h, !!on), table: OPENINGS, words: opWords, dark: (h, t) => opDark(h, t) },
   table: HOUSES, timing: HOUSES_TIMING, at: hsAt,
+  // a date's performances in a house ('h1' | 't2' | 'vw' | 'cm', 'YYYY-MM-DD') → ['14:30', '20:00'] (none: dark); has that date a matinee by the week or a holiday; the holiday week it is in, or null
+  performances: (h, date) => HOUSES[h] ? hsPerfs(h, undefined, hsMs(date + 'T12:00')).map(urcClock) : null, twoShows: (h, date) => HOUSES_API.performances(h, date).length > 1, holiday: date => HOLIDAYS ? HOLIDAYS.matinee(date) : null,
  now: h => h ? hsAt(h) : Object.fromEntries(['vw', 'h1', 't2', 'cm'].map(k => [k, hsAt(k)])),
   moments: (h, t) => hsMoments(h, t).map(e => ({ name: e.name, at: urcClock(e.m), perf: e.perf, live: e.live })), line: hsLine, check: hsCheck,
 };
@@ -35608,7 +35620,7 @@ const HOUSE1_API = {
   // its people (none on the clock yet)
   get day() { const H = HOUSES.h1; return { moments: HOUSES_API.moments('h1'), get people() { return H1D.people.map(c => ({ id: c.p.id, role: c.p.role, kind: c.p.kind, in: !!c.in, visible: c.g.visible, at: c.at ? c.at.map(v => +v.toFixed(2)) : null, look: c.look || null })); },
     get state() { return h1DayState(); }, check: opts => opCheck('h1', () => h1DayCheck(opts)), at: t => h1DayAt(t), get ways() { return H1_WAYS; }, get lane() { return H1D.lane; }, spec: H1D, checks: H1_CHECKS,
-    calls: Object.assign({}, H.calls), curtain: urcClock(H.curtain), matinee: urcClock(H.matinee), matineeDays: 'Saturday and Sunday', interval: (hsLine('h1') || {}).interval, after: H.after,
+    calls: Object.assign({}, H.calls), curtain: urcClock(H.curtain), matinee: urcClock(H.matinee), matineeDays: 'Saturday, Sunday and every day of a holiday week', interval: (hsLine('h1') || {}).interval, after: H.after,
     note: H1D.on ? "HOUSE 1'S DAY: the crew, the band, front of house and the company on the clock (assets/archive/hamilton/hamilton-crew-cast.json); an audience is J11" : 'not on this page' }; },
 };
 // what the live transport shows, as the timetable would say it
@@ -36858,7 +36870,7 @@ function mdaSpotGuard() {
 function mdaPlan(H, perf) {
   const t0 = performance.now(), M = MDA_SPEC, rnd = vwAudRng(mdaSeed(perf.key)), E = H.events(perf), seats = H.seats;
   const OD = perf.od || null;   // (THE AUDIENCE ON DEMAND: its stints — a seat each, when asked in and when sent home — not the evening's sale)
-  const fill = OD ? 1 : Math.min(0.97, H.fill(perf)), kids = perf.matinee && (perf.dow === 0 || perf.dow === 6) ? M.kids.matinee : M.kids.other;
+  const fill = OD ? 1 : Math.min(0.97, H.fill(perf)), kids = perf.matinee ? M.kids.matinee : M.kids.other;
   let sold; if (OD) sold = OD.stints.map(q => q.seat);
   else { sold = H.reach.slice(); for (let i = sold.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [sold[i], sold[j]] = [sold[j], sold[i]]; }
     sold.length = Math.min(sold.length, Math.round(seats.length * fill)); }
@@ -38297,7 +38309,7 @@ function t2Apply(api, S, applied, force) {
 // ---- THE CLOCK: Theatre 2's time of day, its performances, where the show is
 function t2Ms() { return urcReal() + T2S.off * 60000; }
 function t2Perfs(dow, ms, stage) {                                   // (ms: the date — THE OPENING NIGHTS; stage: the stage's own clock, which his Play in a dark house runs)
-  const all = T2_DAY.matineeDays.includes(dow) ? [T2_DAY.matinee, T2_DAY.curtain] : [T2_DAY.curtain];
+  const all = hsTwo(T2_DAY, ms === undefined ? dow : hsDow(ms)) ? [T2_DAY.matinee, T2_DAY.curtain] : [T2_DAY.curtain];
   if (ms === undefined) return all;
   return opDark('t2', ms) ? (stage && OPN.manual.t2 ? all : []) : opFirst('t2', ms) ? all.slice(-1) : all;
 }
@@ -38315,7 +38327,7 @@ function t2Phase(ms, d = T2S.d) {
 }
 function t2Times(C, d = T2S.d) { if (C === null || C === undefined) return null; const L = d ? d.len / 60 : 32; return { houseOpen: urcClock(C - T2_DAY.open), curtain: urcClock(C), end: urcClock(C + L), houseLightsOut: urcClock(C + L + T2_DAY.after) }; }
 // the curtain a Play or a seek outside a show starts: the next performance today, else the day's last
-function t2RefCurtain(ms) { const gm = urcMin(ms), perfs = t2Perfs(new Date(ms).getDay()); return perfs.find(C => C + (T2S.d ? T2S.d.len / 60 : T2_LEN_FALLBACK / 60) > gm) ?? perfs[perfs.length - 1]; }
+function t2RefCurtain(ms) { const gm = urcMin(ms), perfs = t2Perfs(hsDow(ms)); return perfs.find(C => C + (T2S.d ? T2S.d.len / 60 : T2_LEN_FALLBACK / 60) > gm) ?? perfs[perfs.length - 1]; }
 function t2SharedOff() { return typeof WCLK !== 'undefined' && WCLK.ready && !wclkSched() ? WCLK.off : 0; }   // (THE WORLD CLOCK)
 // each frame: the clock (cheap arithmetic, loaded or not), and — loaded — the stage and the sound
 function t2Tick(dt) {
@@ -38779,7 +38791,7 @@ function t2UI(force) {
   el.querySelector('.pa').disabled = s.state !== 'playing';
   const sc = el.querySelector('.sc'); if (!T2S.drag) sc.value = String(s.phase === 'show' ? Math.max(0, s.t) : s.phase === 'house' ? 0 : s.len);
   const cur = s.item ? s.item.i : -1; for (const b of el.querySelectorAll('.ro button')) b.setAttribute('aria-current', String(+b.dataset.i === cur));
-  el.querySelector('.nt').textContent = `${s.set}. Recordings: ${s.audio.here ?? '…'} of ${s.audio.of}${s.audio.note ? ` · ${s.audio.note}` : ''}. Performances ${clock12(T2_DAY.curtain)} daily, ${clock12(T2_DAY.matinee)} Saturday and Sunday.`;
+  el.querySelector('.nt').textContent = `${s.set}. Recordings: ${s.audio.here ?? '…'} of ${s.audio.of}${s.audio.note ? ` · ${s.audio.note}` : ''}. Performances ${clock12(T2_DAY.curtain)} daily, ${clock12(T2_DAY.matinee)} Saturday, Sunday and every day of a holiday week.`;
 }
 // ---- THE CHECK: the file well formed, every cue's target in the set (or the stand-in), the items contiguous, the stage at 20
 // random seconds the same seeked as played to, and the clock's landing rule
@@ -38848,7 +38860,7 @@ function t2Check() {
       if (diff > 1e-3) { fails.push(`seek-equivalence at ${T} s: ${k} seeked ${JSON.stringify(a)}, played ${JSON.stringify(b)}`); break; } }
   }
   // the clock's landing rule: a moment of the day → the phase and the second of the show
-  const L = d.len / 60, mk = (dow, hm) => { const x = new Date(2026, 11, 20 + dow); const [h, m] = hm.split(':').map(Number); x.setHours(h, m, 0, 0); return x.getTime(); };   // 2026-12-20 is a Sunday
+  const L = d.len / 60, mk = (dow, hm) => { const x = new Date(2027, 0, 10 + dow); const [h, m] = hm.split(':').map(Number); x.setHours(h, m, 0, 0); return x.getTime(); };   // 2027-01-10 is a Sunday (and no holiday week: THE HOLIDAY MATINEES)
   const cases = [[1, '19:10', 'show', 600], [6, '13:05', 'show', 300], [0, '13:00', 'show', 0], [2, '13:05', 'dark', NaN], [2, '18:45', 'house', -900], [2, '12:35', 'dark', NaN], [6, '12:31', 'house', -1740],
     [3, urcClock(19 * 60 + L + 5), 'after', null], [3, urcClock(19 * 60 + L + T2_DAY.after + 1), 'dark', NaN], [0, urcClock(13 * 60 + L + T2_DAY.after + 1), 'dark', NaN], [5, '23:59', 'dark', NaN], [4, '00:10', 'dark', NaN]];
   for (const [dow, hm, phase, P] of cases) { const r = t2Phase(mk(dow, hm), d); if (r.phase !== phase || (P !== null && Number.isFinite(P) && Math.abs(r.P - P) > 0.01)) fails.push(`the day: ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dow]} ${hm} → ${r.phase} ${Number.isFinite(r.P) ? r.P.toFixed(1) : ''} (wanted ${phase} ${P ?? ''})`); }
@@ -39746,7 +39758,7 @@ const T2_SHOW_API = {
 };
 const T2_DAY_API = {
   get state() { const ph = T2S.perf || (T2S.ok ? t2Phase(t2Ms()) : null); return ph ? { phase: ph.phase, clock: urcClock(ph.gm), day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][ph.dow], times: t2Times(ph.C), hold: T2S.hold, offMin: +T2S.off.toFixed(3) } : null; },
-  get times() { return { curtain: urcClock(T2_DAY.curtain), matinee: urcClock(T2_DAY.matinee), matineeDays: 'Saturday and Sunday', houseOpensBefore: T2_DAY.open, houseLightsAfter: T2_DAY.after }; },
+  get times() { return { curtain: urcClock(T2_DAY.curtain), matinee: urcClock(T2_DAY.matinee), matineeDays: 'Saturday, Sunday and every day of a holiday week', houseOpensBefore: T2_DAY.open, houseLightsAfter: T2_DAY.after }; },
   people: T2_DAY.people,
   at: when => { const ms = typeof when === 'number' ? when : new Date(when).getTime(); return Number.isFinite(ms) ? t2Phase(ms) : null; },
   set: hm => { const [h, m] = String(hm).split(':').map(Number); if (!Number.isFinite(h)) return null; T2S.off += (h * 60 + (m || 0)) - urcMin(t2Ms()); T2S.hold = false; T2S.paused = false; T2S.dirty = true; return t2State(); },
@@ -40841,7 +40853,7 @@ function cmaStep(H) {
 function cmaPlan(H, perf) {
   const t0 = performance.now(), M = CMA_SPEC, rnd = vwAudRng(mdaSeed(perf.key)), E = H.events(perf), seats = H.seats, inner = M.inner, Q = CMH;
   const OD = perf.od || null;   // (THE AUDIENCE ON DEMAND: its stints, not the evening's sale)
-  const fill = OD ? 1 : Math.min(0.97, H.fill(perf)), kids = perf.matinee && (perf.dow === 0 || perf.dow === 6) ? MDA_SPEC.kids.matinee : MDA_SPEC.kids.other;
+  const fill = OD ? 1 : Math.min(0.97, H.fill(perf)), kids = perf.matinee ? MDA_SPEC.kids.matinee : MDA_SPEC.kids.other;
   let sold; if (OD) sold = OD.stints.map(q => q.seat);
   else { sold = H.reach.slice(); for (let i = sold.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [sold[i], sold[j]] = [sold[j], sold[i]]; }
     sold.length = Math.round(sold.length * fill); }      // (of the seats somebody can walk to, 2,551 of the 3,203 modelled: Jack, 2026-12-24, "realistic to real life"; before, nearly every night sold out)
@@ -41136,7 +41148,7 @@ function cmaUI() {
   }
   const open = !CMA.force && cmaOpenOn(hsNowMs());
   b.setAttribute('aria-pressed', String(CMA.force || open));
-  b.title = CMA.force ? 'Carol Morsani Hall\'s audience runs on its timetable (Beetlejuice, 7:30 pm; 2:00 pm on Saturday and Sunday) though the hall has not opened. Click to make it dark again'
+  b.title = CMA.force ? 'Carol Morsani Hall\'s audience runs on its timetable (Beetlejuice, 7:30 pm; 2:00 pm on Saturday, Sunday and in holiday weeks) though the hall has not opened. Click to make it dark again'
     : open ? `Beetlejuice is playing at Carol Morsani Hall its audience comes by the clock` : `Carol Morsani Hall is dark (${opWords('cm', 'long')}). Click to run tonight's audience on its timetable anyway`;
 }
 // ---- THE AUDIENCE BUTTON (Jack, 2026-12-24: "make it so there is a button to have an audience come and you can choose how many
@@ -42052,7 +42064,7 @@ function bjUI(force) {
     : miss.length ? `Music: ${have.map(([k, f]) => `${BJ_REC.label[k]} (${from(f)})`).join(', ')}. Missing: ${miss.map(([k]) => BJ_REC.label[k]).join(', ')} — press Choose… to add ${miss.length > 1 ? 'them' : 'it'}.` : `Music: Jack's recording — Act One, Act Two and the pre-show music (${from(have[0][1])}).`;
   const auEl = el.querySelector('.au'); auEl.textContent = BJ_REC.busy ? 'Reading the files you chose…' : au + (BJ_REC.note ? `\n${BJ_REC.note}` : '') + (BJA.note ? `\n${BJA.note}` : ''); auEl.style.whiteSpace = 'pre-wrap';
   el.querySelector('.rec').hidden = !BJS.d || (!bjRecMissing() && !BJ_REC.busy);
-  el.querySelector('.nt').textContent = `Performances 7:30 pm daily and 2:00 pm Saturday and Sunday — ${s.dark ? s.dark : 'on the timetable'}. 2 h 29 min with the interval.${BJS.loaded && BJP.why !== 'ready' ? ' People: ' + BJP.why + '.' : ''}`;
+  el.querySelector('.nt').textContent = `Performances 7:30 pm daily and 2:00 pm Saturday, Sunday and every day of a holiday week — ${s.dark ? s.dark : 'on the timetable'}. 2 h 29 min with the interval.${BJS.loaded && BJP.why !== 'ready' ? ' People: ' + BJP.why + '.' : ''}`;
 }
 // the hooks: the frame (after THE BUILDING has set where the camera is), the header button, the views, MIDTOWN
 { const lxPanelTickBJ = lxPanelTick; lxPanelTick = dt => { const a = lxPanelTickBJ(dt); let b = false; try { b = bjTick(dt); } catch (e) { if (!BJS.failed) { BJS.failed = true; console.error('beetlejuice: its evening failed —', e); } } return a || b; }; }

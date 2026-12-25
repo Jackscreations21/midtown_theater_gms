@@ -29,7 +29,8 @@ a header view marked ↗, reloads the page into the other production behind a "W
 (`MIDTOWN.portal`); the other side's show is only a clock there (`MIDTOWN.houses`). Every show runs on the
 real clock (`MIDTOWN.clock`: local time plus a skip offset cleared at midnight; `?clock=HH:MM` or
 `?clock=2026-12-23T19:40` injects one for tests): Hamilton at 20:00, The Understudy at 19:30, The Heist at
-19:00, Beetlejuice at 19:30, and weekend matinees (14:30, 14:00, 13:00, 14:00); each house's crew, company and
+19:00, Beetlejuice at 19:30, and matinees (14:30, 14:00, 13:00, 14:00) at weekends and every day of a holiday week
+(`holidayWeeks` in `assets/trapdoor/hours.json`; banner THE HOLIDAY MATINEES); each house's crew, company and
 audience on the same clock, clock times shown 12-hour.
 Each production has an opening date (`OPENINGS`, banner THE OPENING NIGHTS beside the timetable: The Understudy
 2026-12-21, Hamilton and Beetlejuice 2026-12-25, The Heist 2027-01-01): before it the house is dark, with "Preview a
