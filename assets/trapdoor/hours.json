@@ -18,6 +18,8 @@
   { "name": "Thanksgiving week", "from": { "weekOfNth": { "n": 4, "weekday": 4, "month": 11 } } }
  ],
  "rules": "from: 'MM-DD' that day; { weekOf: 'MM-DD' } the Monday of the week that day is in; { weekOfNth: { n, weekday (0 Sunday), month (1 to 12) } } the Monday of the week of the nth such weekday (-1: the last). to: 'MM-DD' (over the new year if it is earlier than from), or left out: the Sunday of that week. Holiday weeks keep weekend hours every day.",
+ "matinees": { "from": "2026-12-25" },
+ "matineesNote": "the theatres read the holiday weeks above too: every day of one has a matinee as well as the evening, in every house that is open (his words, 25 December 2026: \"make it so durning holidays everyday has a matine\"), from this date on, so that no day already played changes. The summer holidays are not holiday weeks",
  "extended": { "key": "midtown.trapdoor.extended", "shape": "a JSON array of 'YYYY-MM-DD' in localStorage, written by the website: those days keep weekend hours; written 'YYYY-MM-DD full' the day keeps a full weekday's (10:00 am to 8:00 pm)", "max": 400 },
  "crowd": {
   "note": "people in the building at once, the escape rooms' teams included: level (0 to 1) by the hour, straight between, times the peak. Never less than `least` while the doors are open.",

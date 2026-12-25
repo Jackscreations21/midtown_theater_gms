@@ -274,10 +274,10 @@ export function showInfo(key) {
     if (date === null) { opens = 'Opening to be announced'; dark = true; }
     else if (date && today < date) { const d = new Date(date + 'T12:00:00'); opens = `Opens ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; dark = true; }
   }
-  const mat = T.matineeDays && T.matineeDays.includes(dow) && T.matinee != null;
+  const mat = T.matinee != null && (M.houses.twoShows ? M.houses.twoShows(key, today) : T.matineeDays && T.matineeDays.includes(dow));      // (weekends, and every day of a holiday week)
   const doors = m => H12(m - ((T.calls && T.calls.open) || 30));
   const tonight = dark ? `Dark tonight · ${opens}` : mat ? `Today ${H12(T.matinee)} and ${H12(T.curtain)} · doors ${doors(T.matinee)}` : `Tonight ${H12(T.curtain)} · doors ${doors(T.curtain)}`;
-  return { key, title: T.show, house: T.name, evening: H12(T.curtain), matinee: T.matinee != null ? H12(T.matinee) : null, matDays: T.matineeDays ? dayNames(T.matineeDays) : '', opens, dark, tonight, today };
+  return { key, title: T.show, house: T.name, evening: H12(T.curtain), matinee: T.matinee != null ? H12(T.matinee) : null, matDays: T.matineeDays ? (M.houses.twoShows ? dayNames(T.matineeDays).replace(' & ', ', ') + ' & holidays' : dayNames(T.matineeDays)) : '', opens, dark, tonight, today };
 }
 
 // The four productions' own looks: original type only (no artwork of any real production)

@@ -39,7 +39,7 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
   // a house's performances on a date (the page's own rule: hsPerfs), or the reason there is none
   function perfs(h, key) {
     const H = houses[h]; if (!H.opens) return { why: 'No opening date yet' }; if (key < H.opens) return { why: `Opens ${longDate(H.opens)}` }; const off = H.dark && H.dark[key]; if (off) return { why: `No show today (${off})` };
-    const two = H.matineeDays.includes(dateOf(key).getDay()) && key !== H.opens; return { at: two ? [H.matinee, H.curtain] : [H.curtain] };
+    const two = (H.matineeDays.includes(dateOf(key).getDay()) || !!(venue && venue.H && venue.H.matinee && venue.H.matinee(key))) && key !== H.opens;      /* (weekends, and every day of a holiday week: assets/trapdoor/hours.json) */ return { at: two ? [H.matinee, H.curtain] : [H.curtain] };
   }
   const bandsOf = (Q, n, k) => { let left = n; return Q.bands.map((b, i) => { const m = i === Q.bands.length - 1 ? left : Math.min(left, R(n * b.share)); left -= m; return [b, m, R(b.price * k)]; }); };
   // the performances played by second t: tickets sold, seats there are to sell, takings, and what is left of a dollar after royalties and fees (for the online businesses, assets/money/online/)
