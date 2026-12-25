@@ -5,8 +5,8 @@
  "payrollPct": 12,
  "office": {
   "suite": { "sqft": 600, "rent": 3500, "desks": 5, "run": 200, "note": "$66 a square foot a year (Midtown Class B, Q3 2026) and a little for electricity and cleaning; run: the internet. A month" },
-  "starter": { "sqft": 1200, "price": 65000, "desks": 9, "run": 850, "note": "about $54 a square foot: paint, carpet, a stud wall, second-hand desks, a counter, on part of a floor (est: under a third of an ordinary fit-out, because the rooms, air and lights that are there stay)" },
-  "full": { "perSqft": 110, "sqftDesk": 260, "small": 85, "least": 12, "most": 44, "run": 850, "runSqftYear": 1.5, "studio": 1.1, "note": "half the New York average ($213 of building work a square foot): plain, on a floor that already has its windows, air and toilets (est). studio: a room built for filming, so the channel, the podcast and the lessons do this much better (est)" },
+  "starter": { "sqft": 1400, "price": 65000, "desks": 9, "run": 850, "note": "about $46 a square foot: paint, carpet, a stud wall, second-hand desks, a counter, on part of a floor (est: under a third of an ordinary fit-out, because the rooms, air and lights that are there stay)" },
+  "full": { "perSqft": 110, "sqftDesk": 330, "small": 85, "least": 12, "most": 36, "run": 850, "runSqftYear": 1.5, "studio": 1.1, "note": "half the New York average ($213 of building work a square foot): plain, on a floor that already has its windows, air and toilets (est). studio: a room built for filming, so the channel, the podcast and the lessons do this much better (est)" },
   "hours": ["08:00", "18:30"],
   "slots": { "s5": 0, "s7": 30, "s9": 45, "s12": 71, "s18": 104, "trapdoor": 120 }, "first": 730, "slotsNote": "receipt numbers: 730 + 2 x (the slot + how far up the floor is), and one more for the full office. Never change them"
  },
