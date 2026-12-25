@@ -6,6 +6,8 @@
  "weekdayNote": "an ordinary weekday is evenings only (his word, 24 December 2026). days: a day of the week (0 Sunday to 6) with hours of its own on ordinary weeks: Fridays stay open to 11:00 pm, so the last escape games start as late as on a Saturday; take the 5 out to have 9:00 pm back. fullWeekday: a weekday he marks 'full' on the calendar, the hours every weekday had before",
  "weekend": { "open": "08:00", "close": "23:00" },
  "weekendDays": [6, 0],
+ "summer": { "name": "Summer holidays", "from": "06-29", "to": "09-05", "open": "10:00", "close": "21:00", "days": { "5": { "close": "23:00", "crowd": "summerFriday" } } },
+ "summerNote": "the school summer holidays: their weekdays open in the daytime, for the children (his words, 24 December 2026: \"during summer the trapdoor gets a lot of kids\"). New York City's public schools end on Monday 28 June 2027; Labor Day week is a holiday week of its own (weekend hours) and they go back that week or just after. A summer Saturday, Sunday or holiday week keeps weekend hours, with more families. Take the block out to have evenings only all year",
  "holidayWeeks": [
   { "name": "Christmas and New Year", "from": { "weekOf": "12-25" }, "to": "01-01" },
   { "name": "Presidents' Day week", "from": { "weekOfNth": { "n": 3, "weekday": 1, "month": 2 } } },
@@ -20,12 +22,14 @@
  "crowd": {
   "note": "people in the building at once, the escape rooms' teams included: level (0 to 1) by the hour, straight between, times the peak. Never less than `least` while the doors are open.",
   "least": 12,
-  "peak": { "weekday": 105, "weekend": 190 },
-  "usual": { "weekday": 430, "weekend": 1400 }, "usualNote": "about how many come in a whole day (only to weigh the members' visits against)",
+  "peak": { "weekday": 105, "weekend": 190, "summer": 150 },
+  "usual": { "weekday": 430, "weekend": 1400, "summer": 950 }, "usualNote": "about how many come in a whole day (only to weigh the members' visits against)",
   "curve": {
    "weekday": { "10": 0.18, "11": 0.32, "12": 0.55, "13": 0.58, "14": 0.38, "15": 0.48, "16": 0.66, "17": 0.82, "18": 1.0, "19": 0.86, "20": 0.3 },
    "evening": { "16": 0.24, "17": 0.82, "18": 1.12, "19": 1.12, "20": 0.8, "21": 0.3 },
    "friday": { "16": 0.24, "17": 0.82, "18": 1.12, "19": 1.16, "20": 1.02, "21": 0.8, "22": 0.5, "23": 0.2 },
+   "summer": { "10": 0.3, "11": 0.62, "12": 0.9, "13": 1.0, "14": 0.96, "15": 0.84, "16": 0.7, "17": 0.66, "18": 0.76, "19": 0.76, "20": 0.56, "21": 0.22 },
+   "summerFriday": { "10": 0.3, "11": 0.6, "12": 0.86, "13": 0.96, "14": 0.92, "15": 0.84, "16": 0.74, "17": 0.74, "18": 0.88, "19": 0.92, "20": 0.84, "21": 0.68, "22": 0.42, "23": 0.18 },
    "weekend": { "8": 0.14, "9": 0.34, "10": 0.62, "11": 0.84, "12": 0.82, "13": 0.72, "14": 0.7, "15": 0.74, "16": 0.78, "17": 0.84, "18": 0.94, "19": 1.0, "20": 0.96, "21": 0.78, "22": 0.5, "23": 0.2 }
   },
   "share": { "bowling": 0.28, "arcade": 0.26, "lasertag": 0.13, "minigolf": 0.13, "cafe": 0.12, "party": 0.08, "karts": 0.24, "axe": 0.26, "climb": 0.09, "vr": 0.09 },
@@ -33,6 +37,6 @@
   "addsNote": "a floor added later brings its own people: so much more of the crowd once it is open, or it would only take them from the others",
   "shareNote": "of the parties who come without an escape-room booking; escape teams come from the escape rooms' own bookings, and an attraction that is not open yet gives its share to the others",
   "extras": { "partyBusy": { "weekday": 0.55, "weekend": 0.88, "early": 0.4 }, "pass": { "weekday": 0.2, "weekend": 0.28 }, "group": 0.45, "note": "how often a party room is taken; how many parties buy a combo wristband; the chance of a company booking on a weekday" },
-  "families": { "weekday": 0.35, "weekend": 0.55, "until": "19:00", "note": "share of parties with children, less after `until`" }
+  "families": { "weekday": 0.35, "weekend": 0.55, "summer": 0.78, "summerWeekend": 0.7, "teens": { "from": "16:00", "share": 0.45, "note": "in the summer holidays, of the parties without small children from that hour, how many are thirteen to seventeen (they play everything but the axes)" }, "until": "19:00", "note": "share of parties with children, less after `until`" }
  }
 }
