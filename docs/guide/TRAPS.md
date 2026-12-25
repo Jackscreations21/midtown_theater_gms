@@ -3832,7 +3832,10 @@ include the place a failure would show — the corridor behind the house, not on
 - **`compileAsync` on something already in the scene does nothing for the next picture**: it is drawn at once and waits for the link. THE PEOPLE'S GATE
   (`renderer.renderBufferDirect`, midtown.html) leaves such a thing out until its shaders are linked. Once drawn, a thing is never left out: a
   material shared by plain and instanced meshes has several programs, and one of them linking must not make the others vanish.
-- **A warm-up drawn into a scene of its own warms the wrong shader.** `Venue.prime` draws into a scene with no lights, so its programs are other ones
-  than the building's (three keys them by the lights) and it waits for them in its own frames: 0.2 to 0.4 s each going into the arcade. Open.
+- **Leave things out only of the page's own scene.** The gate's first form took the people out of a picture drawn once from a scene of its own: an empty photograph.
+- **A warm-up drawn into a scene of its own warms the wrong shader.** `Venue.prime` drew into a scene with no lights, so its programs were other ones
+  than the building's (three keys them by the lights) and it waited for them in its own frames: 0.2 to 0.4 s each. The page's lights go in with it now.
+- **`compileAsync` waits for one program a material.** One that is drawn plain, instanced and with instance colours has three: `Venue.warm` waits for all.
+- **Linked is still not used**: the first `getProgramInfoLog` of a program that says it is ready took 0.15 to 0.5 s here (D3D11). Open: that is most of what is left.
 - **Name the shader a frame waited for**: time `getProgramInfoLog`, keep its program, look it up in `renderer.info.programs` and through
   `renderer.properties.get(material).programs` for the meshes that use it. The profile alone says only "onFirstUse".
