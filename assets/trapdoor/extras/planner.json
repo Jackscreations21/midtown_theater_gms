@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "note": "The hours planner (Jack, 25 December 2026: \"a system that estimates if i will lose money or make money and figures out the best time to open and close the trapdoor each day\"). Its price is in assets/money/catalogue.json. Times are 24-hour in this file only.",
+ "earliest": "08:00", "latest": "23:00", "stepMinutes": 30, "stepNote": "it opens and closes on the hour or the half",
+ "leastHours": 4, "leastNote": "no day shorter than this: people would not come up for less, and a team has to be worth calling in",
+ "mayShut": true, "mayShutNote": "false: it never leaves the building shut for a day",
+ "daysAhead": 7, "daysAheadNote": "how far ahead the hours are settled, so that bookings can be made against them",
+ "worthMoving": 25, "worthMovingNote": "dollars: hours that would bring less than this over the ordinary ones are not worth confusing anybody for"
+}
