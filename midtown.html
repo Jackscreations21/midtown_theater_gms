@@ -47721,7 +47721,7 @@ async function monCheck() {
 const MONEY_API = {
   // each a Promise (the books are fetched the first time)
   balance: async () => { await monLoad(); monStore(); return monBalance(); }, today: async () => { const L = await monLoad(), N = monNow(); return L.day(N.key, N.t); }, day: async k => (await monLoad()).day(k), range: async (from, to) => { const L = await monLoad(), N = monNow(); return L.range(from || L.start, to || N.key, N); },
-  sponsors: async () => { await monLoad(); monDeals(); return monSponsors(); }, sign: async (thing, offer) => { await monLoad(); return monSign(thing, offer); }, sponsorOf: thing => { if (!MON.sm) return null; const a = MON.sm.active(MON.cat, MON.deals, thing, monNow().key); return a ? a.company : null; },
+  sponsors: async () => { await monLoad(); monDeals(); return monSponsors(); }, sign: async (thing, offer) => { await monLoad(); return monSign(thing, offer); }, sponsorOf: thing => { if (!MON.sm || !MON.cat || !MON.deals) return null;   /* (the list is here before the deals are read: asked in between, from the middle of a frame, it threw and the picture stopped) */ const a = MON.sm.active(MON.cat, MON.deals, thing, monNow().key); return a ? a.company : null; },
   own: async () => (await monLoad()).own,   // his floors, loans, savings and tours
   buy: monBuy, get projects() { return MON.rates ? MON.rates.projects : null; }, bought: async () => { await monLoad(); return monStore().buys; }, receipt: async c => { await monLoad(); return MON.m.readReceipt(c); }, panel: (tab, on) => monPanel(tab, on), check: monCheck, get spec() { return MON; },
 };
