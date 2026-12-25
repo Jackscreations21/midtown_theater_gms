@@ -29,6 +29,6 @@
   "podcast": { "name": "The podcast", "heads": 1, "hours": [5, 8], "wage": 28, "start": 0.1, "days": 150,
    "listens": 15500, "listensNote": "an episode in the end, one a week (est)", "perThousand": 25, "adverts": 3, "soldPct": 70, "software": 45 },
   "gift-vouchers": { "name": "Gift vouchers", "heads": 1, "hours": [2, 10], "wage": 24, "start": 0.2, "days": 100,
-   "sales": 900, "salesNote": "a month in the end, with The Trapdoor and all four houses open (est)", "worth": 60, "unusedPct": 4, "newPct": 18, "keepPct": 55, "newNote": "of the vouchers, visits that would not have happened; and what is left of those after the costs of having them (est)", "cardPct": 2.9, "cardEach": 0.30, "software": 90, "season": [0.6, 0.8, 0.8, 0.8, 1.1, 1.0, 0.7, 0.7, 0.8, 0.8, 1.4, 2.5] }
+   "sales": 600, "salesNote": "a month in the end, with The Trapdoor and all four houses open (est)", "worth": 60, "unusedPct": 4, "newPct": 18, "keepPct": 55, "newNote": "of the vouchers, visits that would not have happened; and what is left of those after the costs of having them (est)", "cardPct": 2.9, "cardEach": 0.30, "software": 90, "season": [0.6, 0.8, 0.8, 0.8, 1.1, 1.0, 0.7, 0.7, 0.8, 0.8, 1.4, 2.5] }
  }
 }

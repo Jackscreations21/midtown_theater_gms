@@ -178,16 +178,16 @@ An office on a floor of his has no rent, but the floor's own tax, insurance and 
 
 | | Price | Desks | First year, left over | A month after that | Price earned back in |
 |---|---|---|---|---|---|
-| Newsletter | $4,000 | 1 | $32,900 | $4,100 | 3 months |
-| Podcast | $4,000 | 1 | $16,300 | $2,300 | 6 |
-| Gift vouchers | $7,000 | 1 | $14,800 | $1,600 | 10 |
-| Fan club, $7 a month | $10,000 | 1 | $15,100 | $3,700 | 10 |
+| Newsletter | $4,000 | 1 | $33,100 | $4,100 | 3 months |
+| Podcast | $4,000 | 1 | $16,400 | $2,300 | 6 |
+| Gift vouchers | $7,000 | 1 | $24,100 | $2,500 | 6 |
+| Fan club, $7 a month | $10,000 | 1 | $15,500 | $3,700 | 10 |
 | Video channel | $12,000 | 2 | $18,600 | $3,400 | 10 |
 | Dancing and singing lessons | $18,000 | 1 | $21,200 | $2,600 (more with the theatre school) | 11 |
-| Online shop | $20,000 | 2 | $31,300 | $3,700 | 11 |
-| Ticket website | $40,000 | 2 | $62,100 | $8,600 | 9 |
+| Online shop | $20,000 | 2 | $31,500 | $3,700 | 11 |
+| Ticket website | $40,000 | 2 | $62,400 | $8,600 | 9 |
 
-**The cheapest way in:** the leased office and the newsletter, $14,000. The leased office with the five one-desk businesses is $53,000: it loses $1,000 to $4,000 a month until about March, then makes money, and has paid back everything, rent included, after about 14 months. All eight on a starter office (with the lease kept, so that there are desks enough) bring about $20,000 to $30,000 a month in the second year, before the floor's own tax and upkeep. The theatres leave about a million a week.
+**The cheapest way in:** the leased office at $10,000 and businesses for its five desks. **One alone does not pay**: the newsletter in its second year brings $4,100 a month and the office costs $3,700. The newsletter and the vouchers ($21,000 with the office) are ahead from June and have paid everything back, rent included, after 16 months, then leave about $2,900 a month. All five one-desk businesses ($53,000 with the office) lose $1,000 to $3,700 a month until about March, have paid everything back after about 11 months, and leave about $11,600 a month in the second year. All eight on a starter office (with the lease kept, so that there are desks enough) bring about $20,000 to $30,000 a month in the second year, before the floor's own tax and upkeep. The theatres leave about a million a week.
 
 - **Small lifts, as their own line.** The channel and the newsletter sell a few more tickets (at most 5 in 10,000, never more than the empty seats), after royalties and fees. The people themselves are not added to the seats in the game. The ticket website's income is the 0.6 % the ticket company no longer keeps; vouchers count only what is never used and visits that would not have happened, because the visits themselves are in the books already.
 - **His two choices:** which shows the shop stocks ($250 a month each), how many videos a week (1, 2 or 4, nine hours of work each). A choice counts from its day on.
