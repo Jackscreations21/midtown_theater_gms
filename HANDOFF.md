@@ -229,7 +229,7 @@ compare the *same* production across stages instead.
 
 ---
 
-## DONE 2026-12-25: PRs #204 to #210 (main `8a9bf7a`)
+## DONE 2026-12-25: PRs #204 to #213 (main `29c1da6`)
 
 - **#204** the record for #179 to #203. **#205** an office on a floor he owns (or a leased suite), eight online businesses, the
   Online tab (`assets/trapdoor/tower/office/`, `assets/money/online/`).
@@ -244,7 +244,11 @@ compare the *same* production across stages instead.
   200k"): $200,000 in the Buy tab, plans today and six days, the building keeps the planned hours, a "Trapdoor hours" tab with an
   off switch; never over his bookings or marked days; 8:00 am to 11:00 pm (`assets/trapdoor/extras/planner.json`). Worth about
   $12,800 in the week of 18 January 2027 and $7,300 in the week of 12 July (the helper's figures); it opens weekday daytimes.
-- **The schedule site** (test555 main `7aeaff8`): opening dates, The Trapdoor open, the summer holidays.
+- **#211** the record. **#212** Carol Morsani Hall: people sank through cracks in the scanned floor at 30 places (the ways, not the
+  check, were wrong). **#213** a matinee every day of a holiday week (the week of 28 December leaves $2,792,916 against
+  $1,773,792, 45 shows against 31: the helper's figures, on the assumption that a weekday holiday matinee sells like a Saturday's).
+- **The schedule site** (test555 main `55d7dc8`): opening dates, The Trapdoor open, the summer holidays, the planner's hours, the
+  holiday matinees.
 - **Checked:** node checks by the main session on every branch; whole-game checkAll by the helpers on both sides (standing
   failures only). Opening day seen live on every Trapdoor floor. Nothing watched or heard.
 

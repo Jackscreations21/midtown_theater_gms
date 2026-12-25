@@ -18,9 +18,13 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 - **Jack, 2026-12-25:** every open question stays as things are now: The Trapdoor's Christmas Day hours as set, go-karts shut on
   ordinary summer weekdays, Monday 5 July 2027 an ordinary summer day, visitors' clothes and trees unchanged by season, the street
   fronts' names, Hamilton and Beetlejuice playing on New Year's Eve.
-- **Helpers at work when this was written:** `carolMorsani.audience` fails on 2027-05-12 at 5:30 pm on the Van Wezel side (one
-  person leaving along a row within 10 cm of a seat back); the schedule site showing the planner's hours (lines in
-  `assets/money/wanted.md`).
+- **Also merged 2026-12-25 afternoon (main `29c1da6`):** #212, the Carol Morsani audience's ways no longer drop through cracks in
+  the scanned floor (218 points out of `assets/carol-morsani-audience.json`; TRAPS.md); #213, a matinee every day of a holiday
+  week in every open house (Jack: "durning holidays everyday has a matine"; `matinee()` in `assets/trapdoor/hours.js`, from
+  `holidayWeeks` and `matinees.from` in `hours.json`; from 2026-12-25; not the summer; an opening day stays evening only). The
+  books assume a weekday holiday matinee sells like a Saturday's. The schedule site follows (test555 main `55d7dc8`); The
+  Understudy's `schedule.json` there lists dates only to 31 January 2027, so later holiday weeks need adding when it is extended.
+  He bought the hours planner (receipt MT-SD6F-CE7D-CBND). No helper is at work.
 - **Not done:** nobody has watched or heard any of it; the main session's own checkAll on the Van Wezel side was last run on
   2026-12-24 morning.
 
