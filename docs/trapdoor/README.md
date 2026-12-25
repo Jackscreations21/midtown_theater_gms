@@ -4,7 +4,7 @@ The red brick building beside the Midtown on Broadway: five levels of things to 
 
 ## In plain English
 
-**It is not open yet.** Until a date is set, no visitors come and nobody works the floors; the street doors, the canopy and the lobby board say "Opening soon", and the lights are low. You can walk in at any hour and play everything to try it. By day two people are fitting out the lobby (Monday to Saturday, 8:00 am to 5:00 pm). "Preview an open day" in the Skip to box fills it with visitors and staff until you close the tab or press "Back to the closed building". To open it for good, put the date in `opens` in `assets/trapdoor/venue.json` ("2027-02-06"). Until then the books pay its rent, insurance and a little power, and nothing else.
+**It opens on Friday 25 December 2026** (`"opens"` in `assets/trapdoor/venue.json`). Before that date no visitors come and nobody works the floors; the street doors, the canopy and the lobby board say "Opening soon", and the lights are low. You can walk in at any hour and play everything to try it. "Preview an open day" in the Skip to box fills it with visitors and staff until you close the tab or press "Back to the closed building". Put `null` there to close it again.
 
 When it is open:
 
