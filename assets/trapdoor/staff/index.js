@@ -3,6 +3,7 @@
 //   import('./staff/index.js').then(m => m.attach(this))      in Venue's constructor, once: everything else is hung on the venue's own methods here
 //   (assets/trapdoor/staff/wanted.md says which, for whoever would rather write them in). docs/trapdoor/staff.md is the guide.
 // All time comes off the venue's clock. Seconds after midnight; the building's frame.
+import { ownPosts } from './posts.js';
 import { Day, groundAt, climbY } from './at.js';
 import { stands } from './nav.js';
 import { makeGive } from './give.js';
@@ -42,7 +43,9 @@ export async function build(V) {              // V: the Venue (assets/trapdoor/v
   const need = key => { const k = sigOf(key), h = days.get(key); if (h && h.k === k) return; const q = { k, day: h ? h.day : null, busy: true, n: 0 }; days.set(key, q); const input = inputFor(key); input.his = his(key).slice(); q.input = input; q.n = input.his.length; plan(key, q, input); while (days.size > 3) days.delete(days.keys().next().value); };
   // he has booked something, or walked in: planned again only when that changes who is wanted
   const again = key => { const q = days.get(key); if (!q || q.busy || !q.day) return; const L = his(key); if (L.length === q.n) return; q.n = L.length; const input = { ...q.input, his: L.slice() }; q.input = input; if (decide(roster, input).sig !== q.day.quiet.sig) { q.busy = true; plan(key, q, input); } };
-  const plan = (key, q, input) => { ask(input).then(D => { if (days.get(key) !== q) return; q.day = new Day(D); q.day.mask ??= local && local.mask(); q.day.own = Object.assign(Object.create(own), kartOwn(D)); q.busy = false; host.requestRender(); }, e => { q.busy = false; errors.push(e.message); console.error('trapdoor staff: the day was not planned:', e); }); };
+  // before the opening the building's day has nobody in it, so a loaded module would have its people go about an empty day while the plan was made round the crowd's: until then the posts that move (axes, climbing, virtual reality) are worked out here from the same visits as the plan
+  const shutOwn = (D, pure) => { const out = {}; for (const k in pure) out[k] = (t, o) => D.key === V.dayKey && !V.shut && own[k] ? own[k](t, o) : pure[k](t % DAYS, o); return out; };
+  const plan = (key, q, input) => { Promise.all([ask(input), V.shut ? ownPosts(input.open, input.visits) : null]).then(([D, pure]) => { if (days.get(key) !== q) return; q.day = new Day(D); q.day.mask ??= local && local.mask(); q.day.own = Object.assign(Object.create(own), kartOwn(D), pure ? shutOwn(D, pure) : null); q.busy = false; host.requestRender(); }, e => { q.busy = false; errors.push(e.message); console.error('trapdoor staff: the day was not planned:', e); }); };
   const plus = (key, n) => { const [y, m, d] = key.split('-').map(Number); return keyOf(new Date(y, m - 1, d + n, 12)); };
   // the days that have somebody at work at second t: today's, and in the small hours last night's cleaners
   const now = [], look = t => { now.length = 0; if (V.shut) return now;      /* (before the opening nobody works here) */ const a = days.get(V.dayKey); if (a && a.day) now.push(a.day, t); if (t < 5 * 3600) { const b = days.get(plus(V.dayKey, -1)); if (b && b.day) now.push(b.day, t + DAYS); } return now; };
