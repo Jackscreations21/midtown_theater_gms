@@ -183,6 +183,13 @@
    { "id": "blackout", "name": "Blackout takeover", "kinds": ["lasertag"], "each": 36, "least": 650, "what": "Two laser tag matches of your own" },
    { "id": "both", "name": "Bowl and Blackout", "kinds": ["bowling", "lasertag"], "each": 62, "least": 1100, "what": "An hour on the lanes, then laser tag" } ]
  },
+ "camps": {
+  "note": "day camps and summer programmes, weekdays of the school summer holidays only (assets/trapdoor/extras/camps.js). each: dollars a child for two things to do and a slice of pizza with a drink; leaders free. Looked up 25 December 2026: The Funplex $23 a head for 20 to 99, Xtreme Action Park $12.75 to $14.50 a camper without food, Elev8 Fun $20 for bowling and the arcade. The sizes, how many come a day and one leader to eleven are estimates (a coach holds about fifty)",
+  "each": 24, "min": 24, "max": 44, "aDay": [3, 4, 4, 4, 2], "from": 635, "apart": 45,
+  "programmes": [ { "id": "strike", "name": "Lanes and arcade", "kinds": ["bowling", "arcade"] }, { "id": "tag", "name": "Blackout and arcade", "kinds": ["lasertag", "arcade"] }, { "id": "both", "name": "Lanes and Blackout", "kinds": ["bowling", "lasertag"] } ],
+  "names": ["Camp Firefly", "Harbor Lights Day Camp", "Blue Kite Day Camp", "Maple Street Summer Club", "The Lantern Camp", "Little Comets", "Camp Pinwheel", "Cedar Court Summer Club"],
+  "shirts": ["#f28c1e", "#1f8a4c", "#2563c9"]
+ },
  "passes": {
   "note": "combo wristbands: two or three attractions bought together at the ticket desk, so much off all of them",
   "options": [ { "id": "two", "name": "The Double", "n": 2, "off": 10 }, { "id": "three", "name": "The Triple", "n": 3, "off": 15 } ]

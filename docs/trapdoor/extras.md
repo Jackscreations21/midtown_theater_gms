@@ -111,3 +111,14 @@ On a weekday a company may have its attraction from noon (`groups.earliest`, min
 - The building goes by the same list: `venue.partOpen()` gives the places open early, from 15 minutes before. The street doors are unlocked, the lifts run, and only the lobby, that attraction and its landing are lit. The lobby's board says PRIVATE PARTY UNTIL and the hour of opening. The attraction's own clock (`ctx.clock.open`) starts early; the others stay shut.
 - The money: `groups.earlyFee` ($300, an estimate: about what the early team is paid) is a line of its own, "Opening up early for them", when the company starts before the doors.
 - Tests: `tools/trapdoor/extras-check.mjs`, "a company before the doors"; the staff's side `assets/trapdoor/staff/tests/early.mjs`.
+
+## The summer
+
+`summer` in `hours.json`: the school summer holidays, 29 June to 5 September (New York City's public schools end on 28 June 2027; Labor Day week is a holiday week with weekend hours). Their weekdays are open 10:00 am to 9:00 pm, Fridays to 11:00 pm; `H.day(key)` says `summer: true` and, on those weekdays, `curve: 'summer'`. Saturdays, Sundays and holiday weeks keep their hours. The go-karts keep their own rule: weekends, holiday weeks and his days.
+
+- **Who comes** (`crowd.peak.summer`, `curve.summer`, `families.summer`): busiest at about 1:00 pm. Nearly half are children, against about a fifth on a weekday in May. From 4:00 pm many of the parties without small children are thirteen to seventeen (`families.teens`): everything but the axes.
+- **The camps** (`camps` in `venue.json`, `extras/camps.js`): two to five a weekday from about 10:35 am, 24 to 44 children each. They go round in sixes, every other six with a leader, to two things and a slice of pizza, taking only what is free. One price a child ($24), leaders free; "Summer camps" in the books. None at a weekend or in a holiday week, never at the axes, the escape rooms, the climbing or virtual reality.
+- **Their T-shirts** (`folk.js`): 26 bodies of their own, in three colours. In the summer the building keeps the same number of bodies as at other times, more of them children's. The bodies are made when the building loads: with the clock skipped into the summer from another season the camps come in their own clothes until the page is loaded again.
+- **The staff** (`summer` on a role in `roster.json`): four at the front desk, three party hosts, five cleaners; two teams, as on any long day.
+- **The website** needs `hours.json`'s `summer` for its calendar. `schedule.js` lists each camp (`kind: 'camp'`).
+- The figures' sources are in `venue.json`'s note; the numbers of camps, their sizes and the shares are estimates.

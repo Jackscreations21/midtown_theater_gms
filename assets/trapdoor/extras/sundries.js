@@ -2,7 +2,7 @@
 // kiosk or the lockers), the books (what they paid) and the check all see the same people. docs/trapdoor/extras.md.
 //   sundriesOf(party, V) → [{ k: 'photo' | 'locker' | 'sock', where: 'f1' | 'yard' | 'f3' | 'f4', at (seconds), n, price }]     kiosk(party, V) → does this party stop at the lobby's kiosk?
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
-const ACT = new Set(['karts', 'climb', 'bowling', 'lasertag', 'minigolf', 'axe', 'vr', 'escape', 'arcade']), payer = p => !p.his && !p.corp && !p.package && !p.league && !p.member;
+const ACT = new Set(['karts', 'climb', 'bowling', 'lasertag', 'minigolf', 'axe', 'vr', 'escape', 'arcade']), payer = p => !p.his && !p.corp && !p.package && !p.league && !p.member && p.camp === undefined;
 export function kiosk(p, V) { const J = V.sundries; if (!J || !payer(p)) return false; const did = p.plan.filter(s => ACT.has(s.do)), kids = p.kids.some(k => k); return did.some(s => s.do !== 'arcade') && hash(p.id + '|kiosk') < J.photo.kiosk * (kids ? 1.6 : 1); }
 export function sundriesOf(p, V) {
   const J = V.sundries, out = []; if (!J || !payer(p)) return out; const h = w => hash(`${p.id}|${w}`), put = (k, where, at, n) => { if (n > 0) out.push({ k, where, at: Math.round(at), n, price: J[k].price }); };
