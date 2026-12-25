@@ -277,6 +277,8 @@ header #usk-clock .urc-n { display: inline-block; max-width: 190px; overflow: hi
 header #usk-clock .urc-b { min-height: 28px; }
 #usk-note.mt-float { position: absolute; top: 12px; left: 12px; z-index: 3; margin: 0; }
 #aud-pop.mt-anchored { top: calc(var(--mt-bottom, 0px) + 6px) !important; left: var(--mt-show-left, 12px) !important; }
+@media (max-width: 1420px) { header #usk-clock.urc-off .urc-n { display: none; } header #usk > button { max-width: 130px; } }   /* (the clock skipped: Back to real time is in the bar too, and must not go under Hide menu, whatever the balance) */
+@media (max-width: 1300px) { .mt-here { display: none; } }
 @media (max-width: 1180px) { .mt-here { display: none; } header #usk-clock .urc-n { max-width: 110px; } }
 @media (max-width: 900px) { header h1 { display: none; } header #usk-clock .urc-n { display: none; } header #usk > button { max-width: 120px; } }
 @media (max-width: 640px) { header { padding: 0 96px 0 6px; } .mt-top { padding: 0 7px; } #menu-toggle { right: 6px; } }
@@ -28981,8 +28983,11 @@ function vwAudStep(A, dt) {
 // Where a person stands now (its way's line, moved across it: LIKE REAL PEOPLE), into o. In the line (its place j): those
 // still arriving spread loosely across the pavement (VWA.ways.pavement), settling onto the lane as they reach their place,
 // where each stands a little off it (queue × its own look)
+// (seen once, after a clock skip, never again in some 1,100 of them: somebody with no way to be on. They stay where they were for that frame, and the console says who)
+const VW_NOWAY = new Set(); function vwAudNoWay(p) { const k = `seat ${p.seat}, ${p.state}, lane ${p.lane}, gate ${p.gate ? p.gate.key : 'none'}`; if (VW_NOWAY.size < 20 && !VW_NOWAY.has(k)) { VW_NOWAY.add(k); console.warn(`van wezel audience: no way for ${k}, at ${CLOCK_API.now}`); } }
 function vwAudWhere(A, p, o, j) {
   const Wy = VWA.ways;
+  if (p.state === 'line' && !(A.lanes[p.lane] && A.lanes[p.lane].path)) { vwAudNoWay(p); o.x = p.pos.x; o.y = p.pos.y; o.z = p.pos.z; o.yaw = p.pos.yaw; return o; }
   if (p.state === 'line') {
     const ln = A.lanes[p.lane], b = THREE.MathUtils.clamp((p.s - j * VWA.queue.gap - 1.5) / 4, 0, 1);
     return vwAudPlace(ln.path, p.s, 1, o, 2 * (b * 0.5 * Wy.pavement * vwAudLat(p, p.walked) + (1 - b) * Wy.queue * p.look));
@@ -29011,6 +29016,7 @@ function vwAudPose(A) {
   });
   for (const E of A.gates) for (const p of E.list) { vwAudWhere(A, p, p.pos); put(p, p.pos.x, p.pos.y, p.pos.z, p.pos.yaw, p.mv); }
   for (const p of A.people) {
+    if (p.state === 'intAway' && !p.intPath) { vwAudNoWay(p); continue; }
     if (p.state === 'intAway') { vwAudPlace(p.intPath, p.intS, p.intMv ? vwAudLat(p, p.walked) : 0, p.pos); put(p, p.pos.x, p.pos.y, p.pos.z, p.intYaw ?? (p.pos.yaw + (p.intRev ? Math.PI : 0)), p.intMv); continue; }   // THE INTERVAL IN THE HOUSE: out, about, and back
     if (p.state === 'wait' || p.state === 'lobby') put(p, p.pos.x, p.pos.y, p.pos.z, p.pos.yaw, false);
     else if (p.state === 'toWait' || p.state === 'toSeat' || p.state === 'toLobby' || p.state === 'toOut') { vwAudWhere(A, p, p.pos); put(p, p.pos.x, p.pos.y, p.pos.z, p.pos.yaw, true); }
@@ -35219,10 +35225,10 @@ function hsCheckIn() {
     if (!hsLine(h)) { notes.push(`(${HOUSES[h].name}: no timing here — ${h === 't2' ? 'no show file' : 'no table'})`); continue; }
     let order = 0, illegal = 0, jumps = 0, overlaps = 0, mat = 0, matBad = 0, prev = null, n = 0, t2bad = 0, t2ex = null;
     for (let d = 0; d < 7; d++) {
-      const day = new Date(base); day.setDate(base.getDate() + d); const dow = day.getDay(), W = hsWindows(h, dow);
+      const day = new Date(base); day.setDate(base.getDate() + d); const dow = day.getDay(), W = hsWindows(h, dow), after = new Date(day); after.setDate(day.getDate() + 1); const mins = Math.round((after - day) / 60000);   // (the day's own length: 23 or 25 hours when the clocks change)
       if ((W.length === 2) !== HOUSES[h].matineeDays.includes(dow)) matBad++; if (W.length === 2) mat++;
       for (let k = 1; k < W.length; k++) if (W[k].from < W[k - 1].out - 1e-6) overlaps++;
-      for (let m = 0; m < 1440; m++) {
+      for (let m = 0; m < mins; m++) {
         const ms = day.getTime() + m * 60000, a = hsAt(h, ms); n++;
         if (!a || !(HS.order.includes(a.phase) || a.phase === 'between') || (a.phase === 'show' && !HS.parts.includes(a.part))) { illegal++; continue; }
         if (prev && prev.perf && a.perf && prev.perf.C === a.perf.C && prev.day === a.day) {
@@ -39618,11 +39624,11 @@ function t2pHands(P, B, R, api, lk) {
   for (const s of ['L', 'R']) { const o = H[s]; o.material = m; const pose = held(s) ? 'thick' : P.c && (P.armsNow === 'point' || P.armsNow === 'pointup') && s === 'R' ? 'point' : P.armsNow === 'handsup' || P.armsNow === 'glass' ? 'open' : 'relaxed'; o.geometry = lifeHandGeo(pose, s); }
 }
 function t2pPropPose(pr, T) {
-  const s = t2pPropAt(pr, T), o = pr.obj;
-  if (s.off) { o.visible = false; pr.holder = null; return; }
+  const s = t2pPropAt(pr, T), o = pr.obj, away = () => { o.visible = false; pr.holder = null; if (o.parent !== T2P.group) { T2P.group.add(o); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); } };   // (out of the scene: back with the set, never left in the hand that had it last)
+  if (s.off) { away(); return; }
   if (s.hold) {
     const P = T2P.byId.get(s.hold[0]), belt = s.hold[1] === 'belt'; const hand = P && P.obj.visible ? P.obj.userData.body.userData.parts[belt ? 'pelvis' : 'hand_' + s.hold[1]] : null;
-    if (!hand) { o.visible = false; pr.holder = null; return; }
+    if (!hand) { away(); return; }
     if (o.parent !== hand) hand.add(o);
     const gp = belt ? (T2P_BELT[pr.kind] || [-0.19, -0.05, 0.02, 0, 0, 0]) : T2P_GRIP[pr.kind] || [0, -0.09, 0.03, 0, 0, 0];   // (on the belt: hung at her right hip, from the pelvis) o.position.set(gp[0], gp[1], gp[2]); o.rotation.set(gp[3], gp[4], gp[5]); o.scale.setScalar(1);
     o.visible = true; pr.holder = s.hold.join(':'); return;
@@ -47565,10 +47571,11 @@ async function wsPropsCheck() {
   if (visited.length) { if (walking) { player.pos.set(cam.p.x, cam.p.y - player.eyeH, cam.p.z); placeCamera(); } else { camera.position.copy(cam.p); orbit.target.copy(cam.t); orbit.update(); } requestRender(); }
   const by = {}; for (const P of PE.props) (by[P.house] = by[P.house] || []).push(P);
   line(PE.props.length > 0, `props tagged from the shows' own data: ${Object.entries(by).map(([h, l]) => `${WS_HOUSES[h]} ${l.length} (${l.filter(p => p.kind === 'push').length} pushed)`).join(', ') || 'none loaded yet'}`);
-  let ok = 0, floating = [], noDown = [], noBack = [], noCarry = [];
+  let ok = 0, floating = [], noDown = [], noBack = [], noCarry = [], inUse = 0, taken = [];
   const dt = 1 / 30;
   for (const P of PE.props) {
     if (P.hand) continue;
+    if (wsInUse(P)) { inUse++; if (WS_PROPS_API.take(P.key) !== false || P.hand) { taken.push(P.name); PE.giveBack(P, 0.1); WS.held = null; for (let t = 0; t < 1 && P.hand; t += dt) PE.step(dt); } continue; }   // (a show is on and a performer has it: it must not be to be had)
     const r0 = P.read(), want = { p: r0.p.clone(), yaw: r0.yaw }, q0 = P.obj.quaternion.clone();
     // picked up and carried a metre (or pushed half a metre along the floor)
     PE.take(P); P.q0 = q0; wsGhost(P); WS.held = P;
@@ -47592,13 +47599,14 @@ async function wsPropsCheck() {
     if (P.hand) { P.hand = false; P.glide = null; P.pose = null; P.apply(want.p, want.yaw); P.release(); }
   }
   wsHandSync();
-  const n = PE.props.length;
+  const n = PE.props.length - inUse;
+  if (inUse) line(!taken.length, `${inUse - taken.length} / ${inUse} in a performer's hands now, and left there${taken.length ? ': taken out of them: ' + taken.slice(0, 6).join(', ') : ''}`);
   line(!noCarry.length, `${n - noCarry.length} / ${n} picked up and carried (or taken hold of and pushed)${noCarry.length ? ': not ' + noCarry.slice(0, 6).join(', ') : ''}`);
   line(!noDown.length, `${n - noDown.length} / ${n} set down on the floor under them, at their place or within three metres of it${noDown.length ? ': no place for ' + noDown.slice(0, 6).join(', ') : ''}`);
   line(!floating.length, `nothing left floating once set down${floating.length ? ': ' + floating.slice(0, 6).join(', ') : ''}`);
   line(!noBack.length, `${ok} / ${n} put back: each glided home to where the show has it${noBack.length ? ' — not: ' + noBack.slice(0, 6).join(', ') : ''}`);
   // the show does not snatch one in hand: it writes its own place, the hands' stays
-  const P = PE.props.find(p => p.house === (checkSideLoaded() === 'vw' ? 'vw' : 'h1')) || PE.props[0];
+  const P = PE.props.find(p => p.house === (checkSideLoaded() === 'vw' ? 'vw' : 'h1') && !wsInUse(p)) || PE.props.find(p => !wsInUse(p));
   if (P) {
     const r0 = P.read(), want = r0.p.clone(); PE.take(P); P.pose = { p: r0.p.clone().add(new THREE.Vector3(0.4, 0, 0)), yaw: r0.yaw }; PE.step(dt);
     P.obj.position.x += 0.2; PE.step(dt);   // the show writes
@@ -47616,7 +47624,7 @@ async function wsPropsCheck() {
   }
   WS.toastT = 0;
   const fails = out.filter(s => s.startsWith('FAIL')).length;
-  return { pass: !fails, summary: `${fails ? 'FAIL' : 'PASS'} props: ${out.length - fails} / ${out.length} — ${n} props`, lines: out };
+  return { pass: !fails, summary: `${fails ? 'FAIL' : 'PASS'} props: ${out.length - fails} / ${out.length} — ${PE.props.length} props`, lines: out };
 }
 const WS_API = {
   get engine() { return WS.E; }, get rails() { return WS.rails; }, perf: WS.perf,
