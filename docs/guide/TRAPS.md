@@ -3840,6 +3840,17 @@ include the place a failure would show — the corridor behind the house, not on
 - **Name the shader a frame waited for**: time `getProgramInfoLog`, keep its program, look it up in `renderer.info.programs` and through
   `renderer.properties.get(material).programs` for the meshes that use it. The profile alone says only "onFirstUse".
 
+## From opening day (2026-12-25, `sponsor-black-screen`, `checks-any-hour`, `opening-day-fixes`)
+
+- **A getter asked from the middle of a frame must stand an unloaded module.** `MIDTOWN.money.sponsorOf` had its list before its
+  deals were read; The Trapdoor's lobby asked in between, it threw inside the frame and the picture stayed black until a reload
+  (13 of 1,500 asks while loading). Guard every part it reads, not only the first (#207).
+- **A check that counts a day's hours must take them from the dates.** `houses` counted 24 hours in the 23-hour day of the clock
+  change and failed by 60 minutes for that week (#209).
+- **A check that takes things must ask whether they can be taken.** `props` picked up props The Heist's actors were holding at
+  about 7:35 pm on a show night; held props now refuse (#209).
+- **A check of a first morning must not expect a history.** The photo wall has few frames filled on the day a place opens (#206).
+
 ## From people who sank through Carol Morsani Hall's floor (2026-12-25, `morsani-row-walk`)
 
 - **A ray straight down a scanned floor can fall through a crack** a few centimetres wide and answer with the slab, or the lobby 13 m below.
