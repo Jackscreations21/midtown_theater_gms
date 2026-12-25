@@ -229,6 +229,35 @@ compare the *same* production across stages instead.
 
 ---
 
+## DONE 2026-12-24 afternoon to 2026-12-25 morning: PRs #179 to #203 (main `eebfcab`)
+
+- **The record (#179)** and this block.
+- **The theatres' bars and stands in the page (#180)**; their money was already in the books.
+- **Licensing and filmed shows (#181):** the Films and licences tab; premium seats sell by the show's draw.
+- **Five venues he can buy, each a module then a wiring PR:** the comedy club The Crooked Stool and the music club The Humming
+  Wire (#182, #184; `assets/venues/clubs/`), the cinema The Persimmon (#183, #187, #201; `assets/venues/cinema/`), the ice rink
+  The Cold Shoulder (#186, #190; `assets/venues/rink/`), the theatre school The Quaverley School (#188, #193;
+  `assets/venues/school/`). Fronts: u -103, u 220, u 286, the west end block, u -73. Each is shut with "Coming soon" until he
+  buys it in Money, Buy; each has its own doc under `docs/venues-*.md`.
+- **The street festival (#194, #197; `assets/venues/festival/`):** four weekends a year on the roadway between the theatres;
+  `MIDTOWN.street.road()` for whoever adds traffic.
+- **The Trapdoor's tower (#185):** floors 6 to 20, tenants, the west side core with a stair and two lifts, floors sold from the Buy
+  tab; **the hotel floors (#189; `assets/trapdoor/tower/hotel/`)**; **memberships (#191)**; **photo sales, lockers and socks
+  (#192)**; **early company bookings from 12:30 pm (#195)**; Fridays to 11:00 pm.
+- **Tours and filming made visible (#196, #200; `assets/shows/road/`):** the second set gathering in a dock, trucks, the load-out
+  and return; seven cameras and a lorry on a filming night.
+- **The street freeze (#198)** and the far people's bare legs and the headset band (in #189 and #198).
+- **Checks made honest:** the staff check walked the day with the plan's own functions (#199); the cinema's sweeps (#201: 16
+  days a year had a screen unswept).
+- **One staff team on ordinary weekday evenings, Fridays included (#202; `oneShift` 7).**
+- **The openings (#203):** The Trapdoor, Hamilton and Beetlejuice 2026-12-25, The Heist 2027-01-01. Merged at 7:59 am on the
+  day on four checkAll times and the node checks; the helper's last eight-time run was still to finish.
+- **The schedule site** (`test555`): rounds 2 and 3 pushed (`0c5ae10`, `2035e9f`): company bookings, prices, memberships, VR,
+  all four shows on the theatres' calendar.
+- **Not done:** nobody has watched or heard any of it; my own `checkAll` on the Van Wezel side has not been run since the
+  morning of 2026-12-24 (the in-app browser renders on integrated graphics and did not finish loading); the helpers ran it on
+  both sides for every wiring PR.
+
 ## DONE 2026-12-22 to 2026-12-24: PRs #94 to #178 (main `150ab0c`). Written late and from the merge list: read the PRs for detail
 
 - **The city (#94 to #126, 2026-12-22), then set aside by Jack:** a made-up city, "Port Tamarind": the map (#95), tiling
