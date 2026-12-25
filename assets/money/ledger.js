@@ -41,9 +41,11 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     const H = houses[h]; if (!H.opens) return { why: 'No opening date yet' }; if (key < H.opens) return { why: `Opens ${longDate(H.opens)}` }; const off = H.dark && H.dark[key]; if (off) return { why: `No show today (${off})` };
     const two = H.matineeDays.includes(dateOf(key).getDay()) && key !== H.opens; return { at: two ? [H.matinee, H.curtain] : [H.curtain] };
   }
+  const bandsOf = (Q, n, k) => { let left = n; return Q.bands.map((b, i) => { const m = i === Q.bands.length - 1 ? left : Math.min(left, R(n * b.share)); left -= m; return [b, m, R(b.price * k)]; }); };
+  // the performances played by second t: tickets sold, seats there are to sell, takings, and what is left of a dollar after royalties and fees (for the online businesses, assets/money/online/)
+  const gate = (key, t = 86400) => { const out = []; for (const h of Object.keys(rates.houses)) if (houses[h]) { const Q = rates.houses[h], A = perfs(h, key).at || [], keep = 1 - sum(Q.share, c => c.pct) / 100; A.forEach((C, i) => { if (t < C * 60) return; const m = i < A.length - 1, n = soldOf(Q, h, key, C, m); if (n) out.push({ h, C, sold: n, reach: Q.reach, takes: sum(bandsOf(Q, n, priceDay(key, m)[0]), b => b[1] * b[2]), keep }); }); } return out; };
   function show(h, key, C, matinee) {
-    const Q = rates.houses[h], n = soldOf(Q, h, key, C, matinee), [k, say] = priceDay(key, matinee), parts = []; let left = n;
-    Q.bands.forEach((b, i) => { const m = i === Q.bands.length - 1 ? left : Math.min(left, R(n * b.share)), p = R(b.price * k); left -= m; parts.push([`${m.toLocaleString('en-US')} × ${b.name.toLowerCase()} at ${money(p)}`, m * p]); });
+    const Q = rates.houses[h], n = soldOf(Q, h, key, C, matinee), [k, say] = priceDay(key, matinee), parts = bandsOf(Q, n, k).map(([b, m, p]) => [`${m.toLocaleString('en-US')} × ${b.name.toLowerCase()} at ${money(p)}`, m * p]);
     const takes = sum(parts, p => p[1]), costs = Q.show.map(c => [c.name, -c.amount]).concat(Q.share.map(c => [`${c.name} (${c.pct}% of the tickets)`, -R(takes * c.pct / 100)])), at = clock12(C), more = sales ? sales.lines({ house: h, date: key, curtain: C, matinee, sold: n, seats: Q.sell.of === 'reach' ? Q.reach : Q.seats, reach: Q.reach, k }).map(l => line(...l)) : [];
     return { sold: n, takes, lines: [line(`Tickets, the ${at} show`, `${n.toLocaleString('en-US')} of ${(Q.sell.of === 'reach' ? Q.reach : Q.seats).toLocaleString('en-US')} seats sold, ${say}`, parts), line(`Running the ${at} show`, 'Paid at every performance', costs), ...more] };
   }
@@ -112,7 +114,7 @@ export function makeLedger({ rates, houses, venue = null, start = rates.start.da
     // what the builder took at his word (rates.json's `charged`), from its date on
     charged: now => (Array.isArray(rates.charged) ? rates.charged : []).filter(c => c && Number.isSafeInteger(c.price) && c.price >= 0 && dateOf(c.date) && (!now || c.date <= now.key)),
     balance(now, buys = []) { if (own.street) own.street(now); return seed + (now.key < S.date ? 0 : range(S.date, now.key, now).net) - sum(buys, b => b.price) - sum(this.charged(now), c => c.price) + own.capital(now); } };
-  own.bind({ start: S.date, seed, loan, net: k => { const [a, b] = plain(k); return a - b; }, holidayOf, opens: h => houses[h] && houses[h].opens || null, curtain: (h, k) => { const p = houses[h] ? perfs(h, k).at : null; return p ? p[p.length - 1] : null; }, charged: k => sum(L.charged({ key: k }), c => c.price), balance: now => L.balance(now, own.projects(now)) }); if (own.checkWith) own.check = () => own.checkWith(houses); return L;
+  own.bind({ start: S.date, seed, loan, gate, net: k => { const [a, b] = plain(k); return a - b; }, holidayOf, opens: h => houses[h] && houses[h].opens || null, curtain: (h, k) => { const p = houses[h] ? perfs(h, k).at : null; return p ? p[p.length - 1] : null; }, charged: k => sum(L.charged({ key: k }), c => c.price), balance: now => L.balance(now, own.projects(now)) }); if (own.checkWith) own.check = () => own.checkWith(houses); return L;
 }
 // (no catalogue: the loan he started with and nothing else)
 const bareOwn = rates => makeOwn({ cat: { property: { buildings: {} }, bank: { finance: {}, savings: { ratePct: 0 } }, tours: { shows: {}, weeks: [] }, items: [] }, io: { get: () => null, put: () => false }, rates });

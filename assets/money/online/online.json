@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "note": "The office and the online businesses: every number, US dollars of the game's own money. Where each comes from: docs/money.md, 'An office, and businesses online'. (est) marks an estimate of the assistant's. A change here changes the past too, as everywhere in the money.",
+ "company": "The Back Office", "companyNote": "what the sign says until he types a name of his own; invented",
+ "payrollPct": 12,
+ "office": {
+  "suite": { "sqft": 600, "rent": 3500, "desks": 5, "run": 200, "note": "$66 a square foot a year (Midtown Class B, Q3 2026) and a little for electricity and cleaning; run: the internet. A month" },
+  "starter": { "sqft": 1400, "price": 65000, "desks": 9, "run": 850, "note": "about $46 a square foot: paint, carpet, a stud wall, second-hand desks, a counter, on part of a floor (est: under a third of an ordinary fit-out, because the rooms, air and lights that are there stay)" },
+  "full": { "perSqft": 110, "sqftDesk": 330, "small": 85, "least": 12, "most": 36, "run": 850, "runSqftYear": 1.5, "studio": 1.1, "note": "half the New York average ($213 of building work a square foot): plain, on a floor that already has its windows, air and toilets (est). studio: a room built for filming, so the channel, the podcast and the lessons do this much better (est)" },
+  "hours": ["08:00", "18:30"],
+  "slots": { "s5": 0, "s7": 30, "s9": 45, "s12": 71, "s18": 104, "trapdoor": 120 }, "first": 730, "slotsNote": "receipt numbers: 730 + 2 x (the slot + how far up the floor is), and one more for the full office. Never change them"
+ },
+ "weekly": { "h1": 2850, "t2": 2700, "vw": 14400, "cm": 20600, "note": "how many people a week each house plays to, as the books have it" },
+ "month": [0.80, 0.82, 0.92, 0.95, 0.95, 0.92, 0.90, 0.90, 0.98, 1.05, 1.30, 1.75], "monthNote": "what people buy online, January to December, 1 an ordinary month (est)",
+ "fame": { "tour": 0.35, "cinemas": 0.5, "home": 0.12, "note": "more for a show that is on tour, in the cinemas, out to watch at home (est)" },
+ "businesses": {
+  "online-shop": { "name": "The online shop", "heads": 2, "hours": [10, 40], "wage": 24, "start": 0.18, "days": 100,
+   "visits": 0.18, "visitsNote": "visits a week for each person in a week's audiences (est)", "buys": 0.017, "order": 62, "goodsPct": 42, "post": 7.5, "licencePct": 15, "licensed": ["hamilton", "beetlejuice"], "adsPct": 6, "cardPct": 2.9, "cardEach": 0.30, "software": 105, "stock": 250, "stockNote": "a month for each show on the shelves: small print runs, and what never sells (est)" },
+  "ticket-site": { "name": "Your own ticket website", "heads": 2, "hours": [20, 60], "wage": 30, "start": 0.08, "days": 120,
+   "share": 0.30, "shareNote": "of the tickets, sold through his own site in the end (est)", "cutPct": 0.6, "cutNote": "of the 3 % the books take for cards and ticketing, what the ticket company keeps and his own site does not (est)", "each": 0.18, "eachNote": "servers, fraud checks and help by telephone, a ticket (est)", "software": 900 },
+  "video-channel": { "name": "The video channel", "heads": 2, "hours": [0, 0], "perVideo": 9, "wage": 28, "start": 0.08, "days": 140, "choices": [1, 2, 4], "usual": 2,
+   "views": { "1": 330000, "2": 560000, "4": 820000 }, "viewsNote": "a month in the end, with all four houses open (est)", "perThousand": 2.8, "software": 160, "lift": { "1": 0.0002, "2": 0.00035, "4": 0.0005 }, "liftNote": "more tickets sold: 2 to 5 in ten thousand (est)" },
+  "fan-club": { "name": "The fan club", "heads": 1, "hours": [3, 20], "wage": 24, "start": 0, "days": 420,
+   "price": 7, "joins": 100, "joinsNote": "a month, with all four houses open (est)", "leavePct": 5, "platformPct": 10, "cardPct": 2.9, "cardEach": 0.30, "perks": 1.1, "perksNote": "a badge, a birthday card, a backstage evening twice a year, a member a month (est)", "software": 40 },
+  "newsletter": { "name": "The newsletter", "heads": 1, "hours": [3, 10], "wage": 26, "start": 0.12, "days": 130,
+   "readers": 46000, "opens": 0.4, "perThousand": 34, "adverts": 2, "soldPct": 70, "software": 340, "lift": 0.00015, "note": "one letter a week; opens and price est" },
+  "online-lessons": { "name": "Online lessons", "heads": 1, "hours": [4, 20], "wage": 28, "start": 0.1, "days": 140,
+   "price": 89, "sales": 125, "salesNote": "a month in the end (est)", "school": 1.4, "schoolNote": "when the theatre school is his: its teachers, its families (est)", "teachersPct": 25, "adsPct": 15, "refundPct": 6, "cardPct": 2.9, "cardEach": 0.30, "software": 180 },
+  "podcast": { "name": "The podcast", "heads": 1, "hours": [5, 8], "wage": 28, "start": 0.1, "days": 150,
+   "listens": 15500, "listensNote": "an episode in the end, one a week (est)", "perThousand": 25, "adverts": 3, "soldPct": 70, "software": 45 },
+  "gift-vouchers": { "name": "Gift vouchers", "heads": 1, "hours": [2, 10], "wage": 24, "start": 0.2, "days": 100,
+   "sales": 600, "salesNote": "a month in the end, with The Trapdoor and all four houses open (est)", "worth": 60, "unusedPct": 4, "newPct": 18, "keepPct": 55, "newNote": "of the vouchers, visits that would not have happened; and what is left of those after the costs of having them (est)", "cardPct": 2.9, "cardEach": 0.30, "software": 90, "season": [0.6, 0.8, 0.8, 0.8, 1.1, 1.0, 0.7, 0.7, 0.8, 0.8, 1.4, 2.5] }
+ }
+}
