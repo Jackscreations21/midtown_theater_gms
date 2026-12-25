@@ -1,0 +1,51 @@
+{
+ "note": "The shapes' triangles, counted in shows-road.html on 24 December 2026; tests/run.mjs adds them up. Count again when a shape changes",
+ "triangles": {
+  "case": 672,
+  "stack": 1212,
+  "hamper": 392,
+  "rail": 956,
+  "crate": 240,
+  "flats": 508,
+  "floor": 1008,
+  "truss": 780,
+  "lamps": 1408,
+  "wagon stair": 1036,
+  "wagon arch": 900,
+  "wagon board": 504,
+  "wagon sign": 592,
+  "wagon safe": 1388,
+  "trailer": 1340,
+  "leaf": 250,
+  "tractor": 1536,
+  "wheel": 696,
+  "ramp": 312,
+  "cover lane": 2744,
+  "yard lane": 1852,
+  "cover yard": 2442,
+  "yard yard": 2120,
+  "cover bay": 124,
+  "yard bay": 432
+ },
+ "body": 5489,
+ "far": 753,
+ "crewDraws": 4,
+ "film": {
+  "h1": [
+   13050,
+   16
+  ],
+  "t2": [
+   13050,
+   16
+  ],
+  "vw": [
+   17620,
+   19
+  ],
+  "cm": [
+   16602,
+   17
+  ]
+ }
+}
