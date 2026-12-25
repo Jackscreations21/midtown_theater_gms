@@ -58,14 +58,15 @@ Measured in the game on 24 December 2026, 1280 × 720, on the laptop's RTX 5060.
 | The Van Wezel's bay, full | 11,678 | 11 | |
 | Hamilton's load-out as seen, with crew | 45,000 to 60,000 | 20 to 21 | 90,000 and 40 |
 | The most a load-out could be: full stock, three trucks, the crew beside him | 87,453 | 23 | |
-| The cameras: house 1, the Van Wezel, Carol Morsani | 13,050, 17,620, 16,602 | 16, 19, 17 | 40,000 and 25 |
-| …with their crew close by, at most | 33,282, 37,852, 36,834 | 20, 23, 21 | |
+| The cameras: house 1, the Van Wezel, Carol Morsani | 15,812, 19,356, 18,594 | 16, 19, 17 | 40,000 and 25 |
+| …with their crew close by, at most | 36,044, 39,588, 38,826 | 20, 23, 21 | |
 
 A frame during the show, from the back of the house, the middle of 140 frames: house 1 10.6 ms without the cameras, 11.6 with; the Van Wezel 24.9 without, 26.8 with. The module's own work each frame is about 0.1 ms. With tours out and nothing in the docks it is 0.05 ms, and nothing is fetched beyond the plans.
 
 ## What it does not do
 
 - The cameras do not follow the performers, and the lorry's screens are drawings.
+- When he first comes near a crew, they appear after up to about six seconds: their bodies are being prepared.
 - The trucks leave at the end of a short street and are gone; they do not drive through the city.
 - If The Understudy and Wrong Way were ever both on tour, their stock would stand in the same bay. Wrong Way cannot be sent out yet.
 - It has no sounds.
