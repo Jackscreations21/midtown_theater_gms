@@ -1,7 +1,7 @@
 {
  "version": 1,
  "title": "The Trapdoor: the building, five levels",
- "opens": null, "opensNote": "the first day the public is let in, \"YYYY-MM-DD\"; null: not announced. Before it nobody comes and nobody works the floors, the notices say Opening soon, and the books pay only rent, insurance and a little power (Jack, 2026-12-23: make it so this whole building complex is not open yet). He can go in and try everything. The page's Preview an open day and ?openings=0 open it for the visit",
+ "opens": "2026-12-25", "opensNote": "the first day the public is let in, \"YYYY-MM-DD\"; null: not announced. Before it nobody comes and nobody works the floors, the notices say Opening soon, and the books pay only rent, insurance and a little power (Jack, 2026-12-23: make it so this whole building complex is not open yet). He can go in and try everything. The page's Preview an open day and ?openings=0 open it for the visit",
  "note": "Fields may be ADDED, never renamed or moved. Contract: docs/trapdoor/floor-module.md. Rectangles are [x0, x1, z0, z1]; polygons [[x, z] …]; points [x, z]; metres.",
  "frame": {
   "note": "The building's own frame, the escape rooms' (assets/escape-rooms/complex.json): x east, y up from the ground floor, z AWAY from the street (Broadway is at low z, the back lane at high z). Axes parallel to the game's: world = local + worldOrigin. A FLOOR's frame is the same x and z with y = 0 at that floor's finished level.",
