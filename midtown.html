@@ -28982,8 +28982,11 @@ function vwAudStep(A, dt) {
 // Where a person stands now (its way's line, moved across it: LIKE REAL PEOPLE), into o. In the line (its place j): those
 // still arriving spread loosely across the pavement (VWA.ways.pavement), settling onto the lane as they reach their place,
 // where each stands a little off it (queue × its own look)
+// (seen once, after a clock skip, never again in some 1,100 of them: somebody with no way to be on. They stay where they were for that frame, and the console says who)
+const VW_NOWAY = new Set(); function vwAudNoWay(p) { const k = `seat ${p.seat}, ${p.state}, lane ${p.lane}, gate ${p.gate ? p.gate.key : 'none'}`; if (VW_NOWAY.size < 20 && !VW_NOWAY.has(k)) { VW_NOWAY.add(k); console.warn(`van wezel audience: no way for ${k}, at ${CLOCK_API.now}`); } }
 function vwAudWhere(A, p, o, j) {
   const Wy = VWA.ways;
+  if (p.state === 'line' && !(A.lanes[p.lane] && A.lanes[p.lane].path)) { vwAudNoWay(p); o.x = p.pos.x; o.y = p.pos.y; o.z = p.pos.z; o.yaw = p.pos.yaw; return o; }
   if (p.state === 'line') {
     const ln = A.lanes[p.lane], b = THREE.MathUtils.clamp((p.s - j * VWA.queue.gap - 1.5) / 4, 0, 1);
     return vwAudPlace(ln.path, p.s, 1, o, 2 * (b * 0.5 * Wy.pavement * vwAudLat(p, p.walked) + (1 - b) * Wy.queue * p.look));
@@ -29012,6 +29015,7 @@ function vwAudPose(A) {
   });
   for (const E of A.gates) for (const p of E.list) { vwAudWhere(A, p, p.pos); put(p, p.pos.x, p.pos.y, p.pos.z, p.pos.yaw, p.mv); }
   for (const p of A.people) {
+    if (p.state === 'intAway' && !p.intPath) { vwAudNoWay(p); continue; }
     if (p.state === 'intAway') { vwAudPlace(p.intPath, p.intS, p.intMv ? vwAudLat(p, p.walked) : 0, p.pos); put(p, p.pos.x, p.pos.y, p.pos.z, p.intYaw ?? (p.pos.yaw + (p.intRev ? Math.PI : 0)), p.intMv); continue; }   // THE INTERVAL IN THE HOUSE: out, about, and back
     if (p.state === 'wait' || p.state === 'lobby') put(p, p.pos.x, p.pos.y, p.pos.z, p.pos.yaw, false);
     else if (p.state === 'toWait' || p.state === 'toSeat' || p.state === 'toLobby' || p.state === 'toOut') { vwAudWhere(A, p, p.pos); put(p, p.pos.x, p.pos.y, p.pos.z, p.pos.yaw, true); }
