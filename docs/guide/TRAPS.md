@@ -3839,3 +3839,13 @@ include the place a failure would show — the corridor behind the house, not on
 - **Linked is still not used**: the first `getProgramInfoLog` of a program that says it is ready took 0.15 to 0.5 s here (D3D11). Open: that is most of what is left.
 - **Name the shader a frame waited for**: time `getProgramInfoLog`, keep its program, look it up in `renderer.info.programs` and through
   `renderer.properties.get(material).programs` for the meshes that use it. The profile alone says only "onFirstUse".
+
+## From people who sank through Carol Morsani Hall's floor (2026-12-25, `morsani-row-walk`)
+
+- **A ray straight down a scanned floor can fall through a crack** a few centimetres wide and answer with the slab, or the lobby 13 m below.
+  `tools/carol-morsani-audience.js` put those answers into the ways as points: at 30 places people sank 0.3 to 13 m for a step or more.
+  Look 12 cm to each side before believing a drop.
+- **`carolMorsani.audience`'s "in a wall" also means "no floor within a step".** The one it caught (seat 436, 12 May 2027) stood nowhere near a
+  wall: the height of its way was wrong. Read the place in the check's notes, then ask which of the two tests it was.
+- **A check that looks at eleven moments of ten evenings finds such a thing by luck.** The ways themselves are where to look: a point well
+  under both its neighbours on a straight line.
