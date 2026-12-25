@@ -12,9 +12,9 @@ const clean = s => typeof s === 'string' ? s.replace(/[^\p{L}\p{N} &'!?.,-]/gu, 
 // what he wrote (or the website), read as somebody else's text
 export function parseLeagues(text) { const out = { bowling: null, karts: null }; let j = null; try { j = typeof text === 'string' && text && text.length < 4000 ? JSON.parse(text) : null; } catch (e) { return out; } if (!j || typeof j !== 'object' || Array.isArray(j)) return out; for (const [k, f] of [['bowling', 'team'], ['karts', 'name']]) { const q = j[k]; if (!q || typeof q !== 'object') continue; const n = clean(q[f]); if (n && dateOf(q.since)) out[k] = { [f]: n, since: q.since }; } return out; }
 export const leaguesText = () => { try { return localStorage.getItem(LEAGUES_KEY) || ''; } catch (e) { return ''; } };
-// the first Monday there is a league: the week the building opens; before there is a date, a season that is only for looking at (the preview)
+// the first Monday there is a league: the first one the building is open on (so no night of a season falls before the opening); before there is a date, a season that is only for looking at (the preview)
 const FIRST = '2026-11-30';
-export const anchor = V => mondayOf(typeof V.opens === 'string' && dateOf(V.opens) ? V.opens : FIRST);
+export const anchor = V => mondayOf(typeof V.opens === 'string' && dateOf(V.opens) ? plus(V.opens, 6) : FIRST);
 export function seasonAt(key, V) { const W = V.leagues.weeks, w = Math.floor(days(anchor(V), mondayOf(key)) / 7); if (w < 0) return null; const n = Math.floor(w / W); return { n: n + 1, week: w % W, weeks: W, from: plus(anchor(V), n * W * 7) }; }
 // is there a league night on this date: { kind, start, end (minutes), heats? }. q: hours.js's day; marks: the days he opened the track
 export function nightOn(kind, key, q, V, H, marks = new Set()) {
