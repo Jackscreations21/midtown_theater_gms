@@ -226,7 +226,7 @@ export class Venue {
   counters() { const o = {}; for (const a in this.floors) if (this.floors[a].R && this.floors[a].R.counters) o[a] = this.floors[a].R.counters(); return o; }
   /* ================================================================ checks */
   // (on a day the hours planner keeps it shut the checks look at the day as it would be with the ordinary hours, and put the plan back)
-  async asOpenDay(f) { const e = this.ext, k = this.dayKey; if (!(this.H.day(k, e) || {}).shut) return f(); this.ext = new Set([...e].filter(x => !x.startsWith(k + ' plan '))); try { this.today(true); return await f(); } finally { this.ext = e; this.today(true); } }
+  async asOpenDay(f) { const e = this.ext, k = this.dayKey; if (!(this.H.day(k, e) || {}).shut) return f(); this.ext = new Set([...e].filter(x => !x.startsWith(k + ' plan '))); this.resting = true; try { this.today(true); return await f(); } finally { this.ext = e; this.resting = false; this.today(true); } }
   check() { return this.asOpenDay(() => this.checkAll()); }
   async checkAll() {
     const f0 = this.force, was = this.shut; try {

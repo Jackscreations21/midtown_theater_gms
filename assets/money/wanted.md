@@ -43,6 +43,10 @@ const L = MIDTOWN.money.spec.L, F = L && L.own ? L.own.filmingOn('2027-02-10') :
 
 `premium.sells` there is one share for every house. The books now use one for each (`houses.<h>.premiumSells` in `assets/money/rates.json`, handed over in `venue.js`). If the lobbies ever show how many premium seats went, take those, or the two will differ.
 
+## The website's calendar, for the hours planner
+
+The planned hours are in `localStorage` `midtown.trapdoor.planned`: `{ v: 1, on, days: { "2027-01-06": { "open": 600, "close": 1380 } } }`, minutes after midnight; `{ "shut": 1 }` is a day it stays shut, `{ "same": 1 }` the ordinary hours. A page that uses `assets/trapdoor/hours.js` with `H.extended()` has them already: `H.day(key, H.extended())` gives the planned `open` and `close`, `planned: true`, `was` (the ordinary ones), and `shut: true` with `H.words()` saying "closed all day". A page that reads the calendar's own key by itself does not, and should change to that. The site writes nothing here: a day he marks on his calendar beats the planner by itself.
+
 ## Anyone building something new to buy
 
 Set its `state` in `assets/money/catalogue.json` from `"coming"` to `"ready"` when it can be bought and works, and say in the pull request what it earns: income and costs for a new business are not in the books yet (`own.js`, `groups`), so a thing made `ready` without them would only cost money. A new item takes a number `n` from 650 to 719, or 730 to 1023, that nobody has used.
