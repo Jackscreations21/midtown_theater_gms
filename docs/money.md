@@ -26,6 +26,7 @@ numbers each time, **from the first day**, so a changed price changes the past a
 | `assets/money/own.js` | what he owns and owes: floors, tenants, loans, savings, tours. Pure but for reading and writing his choices |
 | `assets/money/own-check.js` | its checks, on books of their own (his are never touched) |
 | `assets/money/boards.js` | his floors and the door boards on the street |
+| `assets/money/online/` | the office and the online businesses: numbers, books, the Online tab |
 | `assets/money/wanted.md` | the lines other files should get |
 | `midtown.html`, banner THE MONEY | the game's clock and dates handed to them, `MIDTOWN.money`, the bar's word |
 | `tools/money-check.mjs` | the books checked in node |
@@ -156,6 +157,59 @@ The Keyhole, in the arcade's corner (`assets/trapdoor/arcade/gift.js`; reasons a
 ## The 5th floor
 
 Built without charge at his word (24 December 2026), a storey on top of the building: it costs its power, its people and its upkeep, and an owner's tax and insurance like the rest. An attraction added after the opening brings visitors of its own (`crowd.adds` in `hours.json`), or it would only take them from the other floors. On a Saturday in January it sells about 385 half hours on twelve lanes (three in ten of them full) for about $6,300; bowling takes about $10,300 the same day.
+
+## An office, and businesses online (24 December 2026)
+
+Jack: "make it so i can use a floor i buy for an office and i can make money online and its a lot cheaper then the other stuff to do the online stuff". Every number is in `assets/money/online/online.json`; the books are `assets/money/online/books.js`; the Money menu's **Online** tab is `panel-online.js`; the place itself is [`trapdoor/office.md`](trapdoor/office.md).
+
+**First an office.** None is his until he buys it.
+
+| | To start | A month | Desks |
+|---|---|---|---|
+| A small leased office, 600 sq ft, not a floor of his | $10,000 | $3,500 rent, $200 internet | 5 |
+| A starter office on part of a floor he owns | $65,000 | $850 | 9 |
+| The whole of a floor he owns | $110 a square foot: $105,000 (the Halvorsen's top floors) to $1,310,000 (tower floors 6 to 9), less the $65,000 if the starter is there already | $850 and $1.50 a square foot a year | 11 to 36 |
+
+An office on a floor of his has no rent, but the floor's own tax, insurance and upkeep go on (Property): about $2,000 a month for the Halvorsen's top floors, $7,200 for the tower's smallest. So a floor bought only to be an office does not pay; it is for a floor he wants anyway, or for the place itself.
+
+**The leased office was the assistant's idea, not his**: the cheapest floor is $675,000 and the tower's from about $2.9 million, so without it "a lot cheaper" would not be true for him. It goes back at the end of a month once there are desks enough elsewhere. A floor made into an office cannot be let, emptied or made a hotel. Flats (Tamsin Court) cannot be offices. A whole floor earns nothing more than a starter office, but for its proper studio: videos, podcast and lessons do 10 % better. The Buy tab says so.
+
+**Then what runs from it.** Each needs desks (one or two), begins the day after it is bought, grows by itself towards a ceiling, and comes from its date, the day and his choices alone. Bought on 28 December 2026, before the office's own costs:
+
+| | Price | Desks | First year, left over | A month after that | Price earned back in |
+|---|---|---|---|---|---|
+| Newsletter | $4,000 | 1 | $33,100 | $4,100 | 3 months |
+| Podcast | $4,000 | 1 | $16,400 | $2,300 | 6 |
+| Gift vouchers | $7,000 | 1 | $24,100 | $2,500 | 6 |
+| Fan club, $7 a month | $10,000 | 1 | $15,500 | $3,700 | 10 |
+| Video channel | $12,000 | 2 | $18,600 | $3,400 | 10 |
+| Dancing and singing lessons | $18,000 | 1 | $21,200 | $2,600 (more with the theatre school) | 11 |
+| Online shop | $20,000 | 2 | $31,500 | $3,700 | 11 |
+| Ticket website | $40,000 | 2 | $62,400 | $8,600 | 9 |
+
+**The cheapest way in:** the leased office at $10,000 and businesses for its five desks. **One alone does not pay**: the newsletter in its second year brings $4,100 a month and the office costs $3,700. The newsletter and the vouchers ($21,000 with the office) are ahead from June and have paid everything back, rent included, after 16 months, then leave about $2,900 a month. All five one-desk businesses ($53,000 with the office) lose $1,000 to $3,700 a month until about March, have paid everything back after about 11 months, and leave about $11,600 a month in the second year. All eight on a starter office (with the lease kept, so that there are desks enough) bring about $20,000 to $30,000 a month in the second year, before the floor's own tax and upkeep. The theatres leave about a million a week.
+
+- **Small lifts, as their own line.** The channel and the newsletter sell a few more tickets (at most 5 in 10,000, never more than the empty seats), after royalties and fees. The people themselves are not added to the seats in the game. The ticket website's income is the 0.6 % the ticket company no longer keeps; vouchers count only what is never used and visits that would not have happened, because the visits themselves are in the books already.
+- **His two choices:** which shows the shop stocks ($250 a month each), how many videos a week (1, 2 or 4, nine hours of work each). A choice counts from its day on.
+- Kept with the rest in `midtown.money.own`: `company`, `suiteEnd`, `choose`. Receipt numbers: 650 to 659, and 730 to 999 for the offices (two a floor, `slots`).
+- Today has a heading "Your other businesses" now. The hotel, the clubs, the rink, the cinema, the school and the festival had been in the day's total but in no list.
+
+### Where these figures come from
+
+Looked up 24 December 2026, read in search results rather than on the pages. Whatever is marked (est) in `online.json` is my estimate: above all how many people come, how fast it grows and where it stops.
+
+| What | Found | Used |
+|---|---|---|
+| Fitting out an office | New York about $213 a square foot of building work, about $331 all in; a medium one in the region $230 to $375 ([Hubble](https://hubblehq.com/blog/tenant-improvement-allowance), [JLL](https://www.jll.com/en-us/guides/us-canada-office-fit-out-costs-guide)) | $110, a plain refit of a floor that has its windows, air and toilets; $46 for the starter: both cheap (est) |
+| A small office to rent | Midtown Class B $65.94 a square foot a year, Q3 2026 ([Lee & Associates](https://www.lee-associates.com/new-york/wp-content/uploads/sites/42/2026/10/Q3-2026-Office-Market-Report.pdf)) | $70 |
+| How many visitors buy | all Shopify shops 1.3 to 1.4 %, clothes 1.1 to 1.9 % ([Shopify](https://www.shopify.com/blog/ecommerce-benchmarks), [Triple Whale](https://www.triplewhale.com/blog/ecommerce-benchmarks)) | 1.7 %: they know the shows. $62 an order, goods 42 % (est; I found no figure for clothes) |
+| Video adverts | a median of $2.30 a thousand views over 300 channels; $2 to $4 for entertainment ([AIR](https://air.io/en/air-data-findings/youtube-monetization-statistics-2026), [vidIQ](https://vidiq.com/blog/post/how-much-does-youtube-pay-per-view/)) | $2.80 |
+| Members | 4.14 % leave a month on average for digital media; a membership site keeps about 10 %, cards 2.9 % and 30 cents ([VoxBooster](https://voxbooster.com/blog/patreon-creator-retention-membership-statistics-2026), [Ruzuku](https://www.ruzuku.com/learn/articles/patreon-pricing)) | 5 % leave; the same fees |
+| Podcast adverts | $25 to $40 a thousand, read by the host in the middle ([Shopify](https://www.shopify.com/blog/podcast-sponsorship-rates), [Podder](https://www.podderapp.com/post/podcast-cpm-benchmarks)) | $25, seven in ten sold |
+| Newsletter adverts | no usable figure | $34 a thousand opened (est) |
+| Vouchers never used | 2.5 to 5 % of their worth; one restaurant company 8 % ([GCN](https://gcn.com/gift-cards-sitting-forgotten-drawers-across/21233/), [Axis](https://axis-intelligence.com/gift-card-statistics/)) | 4 % |
+| Booking fees | buyers paid $14.50 to $16.50 a ticket in 2023 ([BroadwayWorld](https://broadwayworld.com/article/Ticketmaster-Broadway-Direct-Ticket-Fees-and-the-Truth-20230925)); what a theatre itself pays is not published | the books take 3 % of tickets for cards and ticketing; his own site saves 0.6 of it (est), and charges buyers nothing |
+| Pay | the game's rates ($17 to $27 an hour) | $24 to $30 an hour and 12 % payroll tax |
 
 ## Buying, renting, borrowing and touring (24 December 2026)
 
