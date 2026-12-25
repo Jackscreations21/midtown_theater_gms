@@ -2,7 +2,7 @@
 
 Jack, 2026-12-24: "make it so stuff playing at your theater ca tour but you have to pay to make a full new set of it to tour." The money for it was there already (Money, Tours; Money, Buy, "Film …"). This is what you see.
 
-Look at it alone: `shows-road.html` (`?dock=lane`, `bay` or `yard`; `?film=h1`, `t2`, `vw` or `cm`; `&clock=8:40am`). In the game: `MIDTOWN.shows.road`. The lines that join it to the page are in `assets/shows/road/wanted.md`.
+Look at it alone: `shows-road.html` (`?dock=lane`, `bay` or `yard`; `?film=h1`, `t2`, `vw` or `cm`; `&clock=8:40am`). In the game: `MIDTOWN.shows.road`. Wired in on 24 December 2026: seven places in `midtown.html` (look for `ROAD`); what it uses of the page is in `assets/shows/road/wanted.md`.
 
 ## A tour
 
@@ -19,7 +19,9 @@ Look at it alone: `shows-road.html` (`?dock=lane`, `bay` or `yard`; `?film=h1`, 
 
 **How many trucks.** First tours with big sets can take more than 20 trucks and smaller or second tours six to eight ([FreightWaves](https://www.freightwaves.com/news/freight-all-kinds-getting-the-show-on-the-road)); Beautiful came to Salt Lake City in seven ([KSL](https://www.ksl.com/article/42228052)). Both were read in search results, not on the pages. So 9 and 10 for the two famous shows, 4 for his own full-length ones, and 2 for The Heist, which is what the books say of it. Nothing was found for Hamilton's or Beetlejuice's own tours. The load is a token one: three or four big pieces to a truck, where a real one has dozens, and it takes about an hour where a real one takes a night.
 
-**The way out.** The lane behind the Midtown has no way out for a truck, and a tower stands at its east end. On a load-out morning a gate stands open in its far wall, with a yard and a street behind; the rest of the time the wall is as it was. The Van Wezel's truck door rolls up onto its own yard. Carol Morsani's back lane has a gate in its back wall for the day.
+**The way out.** The lane behind the Midtown has no way out for a truck, and a tower stands at its east end. On a load-out morning a gate stands open in its far wall, with a yard and a street behind; the rest of the time the wall is as it was. He can walk out through it (`grid.js` takes the wall out of the walk's grid while it is out of the picture); if he is out there when the loading is over, the gate waits until he is back. The Van Wezel's truck door rolls up onto its own yard. Carol Morsani's back lane has a gate in its back wall for the day.
+
+**The street festival** shuts Broadway on four weekends. Tours leave and come home on Mondays and by the back, never nearer than 54 m to Broadway's building line (a test holds it).
 
 ## A filming
 
@@ -29,9 +31,9 @@ On the evening the books name (`own.filmingOn`), counted from the curtain: the l
 |---|---|---|---|
 | 1, 2: the platform | over the last two rows' middle, either side of the centre followspot | behind the cross aisle | in the back stalls, under the mezzanine |
 | 3, 4: each side | the front corners. The side aisles are the way out and too narrow | on the end three seats of row 14 each side: every bay of its side walls is a door | the side aisles, clear of the exits |
-| 5: the jib | front corner, house left | the pit floor, house right | front corner, house left |
+| 5: the jib, its arm over people's heads | front corner, house left | the pit floor, house right | front corner, house left |
 | 6: the remote head | on the sill of the followspot booth: there is no balcony | on the front of the tech booth: there is no balcony | the mezzanine's rail |
-| 7: hand-held | the floor below the stage, house right | the pit floor, house left | the front aisle, house right |
+| 7: hand-held, crouching | below the middle of the stage: the front corners are ways out | the pit floor, house left | the front aisle |
 | Seats held | 18 and 18, all under the platform | 52, most under black covers | 47, most under black covers |
 | The lorry | the east end of the lane, a cable to the stage door | the yard behind | the back lane |
 
@@ -41,7 +43,7 @@ People who would have had the held seats do not come that night. The books still
 
 ## How it is made
 
-`plan.js`, `film.js`, `books.js`, `when.js` are pure: the date and the second give everything, so a skip lands exactly. `data.json` has every measure. `stock.js`, `truck.js`, `rig.js`, `feeds.js` make the shapes with `kit.js`; `cuts.js` opens the wall for the day; `bodies.js` draws the crew; `page.js` is the way into the game. It asks the books once a second. With no tour and no filming on the side he is on, it fetches and draws nothing.
+`plan.js`, `film.js`, `books.js`, `when.js` are pure: the date and the second give everything, so a skip lands exactly. `data.json` has every measure. `stock.js`, `truck.js`, `rig.js`, `feeds.js` make the shapes with `kit.js`; `cuts.js` opens the wall for the day, `grid.js` for the walk; `bodies.js` draws the crew; `page.js` is the way into the game. It asks the books once a second. With no tour and no filming on the side he is on, it fetches and draws nothing.
 
 `node assets/shows/road/tests/run.mjs` checks the plans. `MIDTOWN.shows.road.check()` checks the page.
 
@@ -64,7 +66,6 @@ A frame during the show, from the back of the house, the middle of 140 frames: h
 ## What it does not do
 
 - The cameras do not follow the performers, and the lorry's screens are drawings.
-- He cannot walk out through the gate or the rolled-up truck door: the walk still has its wall there. The free camera can.
 - The trucks leave at the end of a short street and are gone; they do not drive through the city.
 - If The Understudy and Wrong Way were ever both on tour, their stock would stand in the same bay. Wrong Way cannot be sent out yet.
 - It has no sounds.
