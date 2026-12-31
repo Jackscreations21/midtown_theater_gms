@@ -46569,7 +46569,7 @@ function wwOffStage(now = WW.atOnce) {
   return wwSay(now ? 'The Understudy back at once' : `The curtain in; then ${wwName()} goes and The Understudy is loaded in`);
 }
 function wwStrike() {                                         // Wrong Way off: everything of it let go, everything it moved put back, The Understudy in
-  const now = WW.now; wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwDock(null); wksLift(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
+  const now = WW.now; wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwDock(null); wksLift(false); wksUnd(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
   if (WW.show) WW.show.dispose();
   for (const k of Object.keys(WW.api).reverse()) { const m = WW.api[k]; if (m) try { m.dispose(); } catch (e) { console.warn(`${wwName()}: ${k} —`, e); } }
   if (WW.cosIds) { for (const k of WW.cosIds[0]) { delete COS.d.costumes[k]; COS.looks.delete(k); } for (const k of WW.cosIds[1]) delete COS.d.bodies[k]; WW.cosIds = null; WW.people = null; WW.seats = null; }
@@ -46617,6 +46617,7 @@ async function wwBuild() {
     wwDrive(true); const vis = []; g.traverse(o => { if (!o.visible) { vis.push(o); } }); for (const o of vis) o.visible = true; g.visible = false;
     await t2Warm(); for (const o of vis) o.visible = false; WW.scene = null;
     for (const k of ['act1', 'act2', 'outdoors', 'indoors']) { const m = WW.api[k]; if (m && m.warm) await m.warm(renderer, camera); }
+    if (two) wksUnd(true);
     WW.phase = 'on'; WW.dirty = true; WW.loadMs = Math.round(performance.now() - t0); g.visible = true; colliderStale();
     wwSay(`${wwName()} is on the stage, set for Act One, the curtain in (${Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ')}; ${WW.loadMs} ms)`);
     if (WW.panel) WW.show.panel(true);
@@ -46999,6 +47000,22 @@ function wksDrive(force) {
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }
   requestRender(); return S;
 }
+/* NOTHING OF THE UNDERSTUDY IN VIEW (Jack, 2026-12-30: "some of the props from the undestudy are still there"). The load-out strikes its set to the stores, but its
+   dressing of the house (the clip lights and cables on the walls and the boxes, the aisles, the boards at the front) and the page's prop tables in the wings
+   stayed. Whatever of it stands in the house, over the forestage, on the stage or in its wings is taken out of the picture (its layers, so nothing of its own
+   state changes) while this show is on; what is in the stores behind the back wall and under the stage stays where it was put. */
+const WKS_VIEW = new THREE.Box3(new THREE.Vector3(50, 0.6, -48), new THREE.Vector3(104, 26, 13.9));
+function wksUndRoots() { const r = []; if (USC.api) r.push(USC.api.group); for (const o of scene.children) if (/^vw show dress/.test(o.name)) r.push(o); return r; }
+function wksUndSeen(all) {
+  const b = new THREE.Box3(), out = [], shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  for (const r of wksUndRoots()) { r.updateMatrixWorld(true); r.traverse(o => { if (!(o.isMesh || o.isPoints || o.isSprite || o.isLine) || !o.layers.test(camera.layers) || !(shown(o) || (all && /^vw show dress/.test(r.name)))) return; if (o.isMesh && o.geometry && !o.geometry.attributes.position) return; b.setFromObject(o); if (b.isEmpty() || !b.intersectsBox(WKS_VIEW)) return; if (/^vw show dress/.test(r.name) && b.max.z < 0.4) return; out.push(o); }); }   // (all: its zones in the wings too, which show only for somebody standing there; its shop and coats in the foyer are left)
+  return out;
+}
+function wksUnd(on) {
+  if (on) { if (!WW.und) WW.und = new Map(); for (const o of wksUndSeen(true)) { if (!WW.und.has(o)) WW.und.set(o, o.layers.mask); o.layers.mask = 0; } }
+  else if (WW.und) { for (const [o, m] of WW.und) o.layers.mask = m; WW.und = null; }
+  requestRender();
+}
 function wksGlow(L) {
   const G = WW.glow; if (!G) return; if (G.sky) { const v = G.k * L.sky; if (Math.abs(G.sky.value - v) > 1e-3) G.sky.value = v; }
   for (const q of G.m) { q.set = (q.set || new THREE.Color()).copy(q.base).multiplyScalar(L.sky); q.m.color.copy(q.set); }
@@ -47064,6 +47081,7 @@ async function wksCheckHeld(o) {
     if (wwIs(WKS) && WW.show) {
       const S = WW.show, keep = [S.P, S.mode], A = WW.api; S.pause();
       for (const k of ['outdoors', 'indoors', 'company', 'crew']) { if (!A[k]) continue; let r; try { r = k === 'crew' ? wksCrewCheck() : await A[k].check(); } catch (e) { r = { pass: false, summary: String(e && e.message || e) }; } const bad = r && (r.rows || []).filter(x => (x.pass ?? x.ok) === false); line(r && (r.pass ?? r.ok) !== false, `${k}: its own check${A[k].stub ? ' (a stand-in)' : ''}${bad && bad.length ? ' — NOT ' + bad.slice(0, 4).map(x => `${x.name}: ${String(x.note || x.detail || (x.list || []).join('; ')).slice(0, 160)}`).join(' | ') : r && r.summary ? ' — ' + String(r.summary).slice(0, 160) : ''}`); }
+      { const q = wksUndSeen(); line(!q.length, `nothing of The Understudy in the house, on the stage or in the wings (${WW.und ? WW.und.size : 0} things of it put out of sight)${q.length ? ' — NOT ' + q.slice(0, 6).map(o => { let n = o; while (n && !n.name) n = n.parent; return n ? n.name : '?'; }).join(', ') : ''}`); }
       await S.probe(); const gone = [...S.files.values()].filter(f => f.state === 'absent'), u = asked(); line(!gone.some(f => u.some(x => x.endsWith('/' + f.file))) && !(/\.github\.io$/i.test(location.hostname) && u.some(x => /audio\/local/.test(x))), `the owner's recordings: ${S.files.size - gone.length} of ${S.files.size} on this computer; no missing one ever asked for`);
       if (o.full) {
         camera.position.set(...VIEWS[WW_SEAT][0]); orbit.target.set(...VIEWS[WW_SEAT][1]); camera.lookAt(orbit.target); for (let i = 0; i < 30; i++) await frame();

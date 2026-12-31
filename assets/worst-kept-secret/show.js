@@ -97,7 +97,7 @@ const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x
 export const noise = (t, seed = 0) => { const i = Math.floor(t), f = sm(t - i); return hash(i + seed * 57.3) * (1 - f) + hash(i + 1 + seed * 57.3) * f; };
 /* THE SOURCES: soft lights placed where the light would come from; the page's air pass lights whatever they reach. They cast no shadow, so
    one that belongs to a room is kept to its box (`in`). pos, aim + cone (half, degrees; none: every way), r the range, col, fall. */
-const BOX = { high: [[-16, 4.3, 0.9], [16, 16, 13]], stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-2.9, -0.1, 1.2], [3.9, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, 1.2], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, 0.9], [6.7, 6.2, 4.62]], hallWide: [[-8.2, -0.1, 0.9], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, 0.9], [5.6, 5.4, 4.6]] };
+const BOX = { high: [[-16, 4.3, 0.9], [16, 16, 13]], stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-6.2, -0.1, -0.5], [5.2, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, -0.5], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, -0.5], [6.7, 6.2, 4.62]], hallWide: [[-8.6, -0.1, -0.5], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, -0.5], [5.6, 5.4, 4.6]] };
 export const SRC = {
   // the open air
   sun: { pos: [-10.5, 9.5, -4.5], aim: [0.6, 0.6, 4.2], cone: 34, r: 26, col: '#fff2da', fall: 0.0025 },          // from the audience's right, high: morning and afternoon
@@ -112,6 +112,7 @@ export const SRC = {
   moon: { pos: [8.0, 9.5, 9.5], aim: [0, 0.4, 4.4], cone: 44, r: 24, col: '#7f9dff', fall: 0.004 },
   busStop: { pos: [-7.0, 6.5, -2.5], aim: [-5.2, 1.0, 2.2], cone: 30, r: 13, col: '#fff0d8', fall: 0.006 },
   bulbsL: { pos: [4.8, 4.2, 3.0], r: 6.8, col: '#ffb45e', fall: 0.06 }, bulbsC: { pos: [0, 4.4, 3.6], r: 6.8, col: '#ffb45e', fall: 0.06 }, bulbsR: { pos: [-4.8, 4.2, 3.0], r: 6.8, col: '#ffb45e', fall: 0.06 },
+  watchers: { pos: [-1.2, 4.6, 6.6], aim: [-1.2, 1.4, 4.5], cone: 40, r: 6, col: '#ffe0b0', fall: 0.02 }, kitchen: { pos: [-3.6, 5.2, -4.2], aim: [-5.4, 1.2, 2.9], cone: 17, r: 14, col: '#f4ecd8', fall: 0.004 },
   // the tea shop, in the middle (its box) and at the side (Act One, scene 3)
   shopFace: { pos: [1.0, 5.0, -4.5], aim: [0.4, 1.1, 2.9], cone: 25, r: 15, col: '#ffe0b4', fall: 0.004, in: 'shop' },
   shopLamp: { pos: [0.5, 2.7, 2.4], r: 6.2, col: '#ffbd70', fall: 0.08, in: 'shop' },
@@ -180,8 +181,8 @@ export const LOOKS = {
   shopMap: L({ sky: 0.55, amb: ['#5a6a80', 0.1], src: { shopFace: 0.4, shopLamp: 0.6, shopWindow: 0.24, village: 0.1 }, tint: { shopWindow: '#8fb8ff' }, rig: { e1: [0.1, '#8fc0ff', 'down'] }, spot: { Mabel: 0.42 } }, SHOP),
   shopCold: L({ amb: ['#8a94a8', 0.13], src: { shopFace: 0.5, shopLamp: 0.4, shopWindow: 0.4 }, tint: { shopFace: '#f0ead8', shopWindow: '#dfeaff' } }, SHOP),
   colin: L({ sky: 0.75, amb: ['#8a6a68', 0.1], key: ['#ffd8b4', 0.05], src: { shopFace: 0.4, shopLamp: 0.62, shopWindow: 0.44, village: 0.12 }, tint: { shopWindow: '#ffc890' }, spot: { Colin: 0.62 } }, SHOP),
-  colinBrass: L({ amb: ['#a07a58', 0.14], src: { shopFace: 0.56, shopLamp: 0.84, shopWindow: 0.62, village: 0.26 }, tint: { shopWindow: '#ffbe70' }, rig: { e1: [0.26, '#ffb84a', 'fanA'], e2: [0.22, '#ff8a5a', 'fanB'] }, spot: { Colin: 0.6 } }, SHOP),
-  colinBig: L({ amb: ['#a8785c', 0.16], src: { shopFace: 0.6, shopLamp: 0.88, shopWindow: 0.66, village: 0.34 }, tint: { shopWindow: '#ffb464' }, rig: { e1: [0.3, '#ffb84a', 'down'], e2: [0.28, '#ff6f7e', 'fanA'], e3: [0.2, '#ffd890', 'down'] }, spot: { Colin: 0.66 } }, SHOP),
+  colinBrass: L({ amb: ['#a07a58', 0.14], src: { watchers: 0.7, shopFace: 0.56, shopLamp: 0.84, shopWindow: 0.62, village: 0.26 }, tint: { shopWindow: '#ffbe70' }, rig: { e1: [0.26, '#ffb84a', 'fanA'], e2: [0.22, '#ff8a5a', 'fanB'] }, spot: { Colin: 0.6 } }, SHOP),
+  colinBig: L({ amb: ['#a8785c', 0.16], src: { watchers: 0.8, shopFace: 0.6, shopLamp: 0.88, shopWindow: 0.66, village: 0.34 }, tint: { shopWindow: '#ffb464' }, rig: { e1: [0.3, '#ffb84a', 'down'], e2: [0.28, '#ff6f7e', 'fanA'], e3: [0.2, '#ffd890', 'down'] }, spot: { Colin: 0.66 } }, SHOP),
   // the hall, and the shop beside it
   split: L({ src: { hallTubes: 0.62, hallFace: 0.4, splitLamp: 0.5, splitFace: 0.22 } }, HALL),
   splitHall: L({ src: { hallTubes: 0.72, hallFace: 0.46, splitLamp: 0.3, splitFace: 0.08, hallSide: 0.12 }, rig: { e1: [0.14, '#dff0e2', 'down'], e2: [0.1, '#6fc4ff', 'down'] } }, HALL),
@@ -190,12 +191,12 @@ export const LOOKS = {
   strut: L({ sky: 0.45, amb: ['#5a5a90', 0.13], src: { hallTubes: 0.36, hallFace: 0.32, splitLamp: 0.5, splitFace: 0.34, hallSide: 0.46, hallBack: 0.42 }, tint: { hallSide: '#ff5fae', hallBack: '#4f8cff' }, rig: { e1: [0.24, '#ffc24a', 'cross'], e2: [0.26, '#3fa0ff', 'fanA'], e3: [0.22, '#ff4f9e', 'fanB'] }, fog: 0.12 }, HALL),
   roof: L({ src: { moon: 0.5, frontC: 0.06 } }, NIGHT),
   hall: HALL,
-  question: L({ sky: 0.7, amb: ['#6a7a80', 0.07], src: { hallTubes: 0.26, hallFace: 0.22, hallLamp: 1.15 } }, HALL),
+  question: L({ sky: 0.7, amb: ['#6a7a80', 0.07], src: { kitchen: 0.2, hallTubes: 0.26, hallFace: 0.22, hallLamp: 1.15 } }, HALL),
   mambo: L({ sky: 0.7, amb: ['#8a7a68', 0.12], src: { hallTubes: 0.4, hallFace: 0.4, hallLamp: 0.8, hallSide: 0.44, hallBack: 0.26 }, rig: { e1: [0.22, '#ffc04a', 'down'], e2: [0.2, '#ff6a3a', 'fanA'] }, fog: 0.08 }, HALL),
   mamboBig: L({ amb: ['#a08058', 0.15], src: { hallTubes: 0.46, hallFace: 0.48, hallLamp: 0.8, hallSide: 0.6, hallBack: 0.44 }, tint: { hallBack: '#ff4f7a' }, rig: { e1: [0.3, '#ffc04a', 'cross'], e2: [0.3, '#ff5a2a', 'fanA'], e3: [0.24, '#30c0b0', 'fanB'] }, fog: 0.1 }, HALL),
   mamboQuiet: L({ sky: 0.4, amb: ['#5a4a60', 0.09], src: { hallTubes: 0.12, hallFace: 0.2, hallLamp: 1.1, hallSide: 0.3 }, rig: { e2: [0.14, '#ff6a3a', 'fanB'] }, fog: 0.1 }, HALL),
-  hatch: L({ amb: ['#7a8a92', 0.09], src: { hallTubes: 0.4, hallFace: 0.26, hallLamp: 0.66 }, spot: { Mabel: 0.6 } }, HALL),
-  hush: L({ sky: 0.6, amb: ['#55709a', 0.09], src: { hallTubes: 0.18, hallFace: 0.2, hallLamp: 0.5, hallBack: 0.2 }, spot: { Mabel: 0.55 } }, HALL),
+  hatch: L({ amb: ['#7a8a92', 0.09], src: { kitchen: 0.62, hallTubes: 0.4, hallFace: 0.26, hallLamp: 0.66 }, spot: { Mabel: 0.6 } }, HALL),
+  hush: L({ sky: 0.6, amb: ['#55709a', 0.09], src: { kitchen: 0.4, hallTubes: 0.18, hallFace: 0.2, hallLamp: 0.5, hallBack: 0.2 }, spot: { Mabel: 0.55 } }, HALL),
   ballad: L({ sky: 0.5, amb: ['#46609a', 0.09], src: { hallTubes: 0.1, hallFace: 0.16, hallLamp: 0.36, hallBack: 0.36, hallSide: 0.1 }, tint: { hallSide: '#8fa8ff' }, rig: { e2: [0.08, '#5f86ff', 'down'] }, spot: { Mabel: 0.8 } }, HALL),
   strange: L({ sky: 0.4, amb: ['#46407a', 0.1], src: { hallTubes: 0.08, hallFace: 0.16, hallLamp: 0.3, hallSide: 0.42, hallBack: 0.56 }, tint: { hallSide: '#5fffb0', hallBack: '#a04fff' }, rig: { e1: [0.16, '#9a5fff', 'fanB'], e2: [0.18, '#40d890', 'cross'] }, spot: { Mabel: 0.66 }, fog: 0.16 }, HALL),
   court: L({ sky: 0.4, amb: ['#5a3a3a', 0.1], src: { hallTubes: 0.06, hallFace: 0.32, hallLamp: 0.7, hallSide: 0.52, hallBack: 0.5 }, tint: { hallSide: '#ffb04a', hallBack: '#ff3f4a' }, rig: { e1: [0.2, '#ffd07a', 'down'], e2: [0.24, '#ff3a3a', 'fanA'] }, spot: { Mabel: 0.36, Crisp: 0.4 }, fog: 0.14 }, HALL),
