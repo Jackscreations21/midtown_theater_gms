@@ -358,6 +358,15 @@ export function stubSet(ctx, D, which) {
 }
 export function stubCompany() { return { stub: true, cast: [], setScene() {}, update() {}, holds: [], dispose() {}, check: () => ({ pass: true, stub: true, rows: [] }) }; }
 
+/* ---------------------------------------------------------------- THE COMPUTER'S NOISES: the login's keys, buzzes, clicks and beeps, at the times the screen itself
+   gives (indoors.events.login), made here out of nothing: no files. Over the login's recording, and small; each is played as the clock runs over it. */
+const NOISE = { key: [1500, 0.035, 'square', 0.05], enter: [900, 0.06, 'square', 0.07], click: [2200, 0.03, 'square', 0.05], buzz: [105, 0.55, 'sawtooth', 0.12], beep: [880, 0.16, 'sine', 0.09], granted: [660, 0.5, 'triangle', 0.12] };
+function noise1(x, what, lv) {
+  const k = /buzz|locked|red/i.test(what) ? 'buzz' : /enter/i.test(what) ? 'enter' : /key|type|letter/i.test(what) ? 'key' : /click|tick/i.test(what) ? 'click' : /grant/i.test(what) ? 'granted' : 'beep', [f, d, w, g] = NOISE[k], c = x.ctx, t = c.currentTime, o = c.createOscillator(), a = c.createGain(), lp = c.createBiquadFilter();
+  o.type = w; o.frequency.setValueAtTime(f * (k === 'key' ? 0.9 + 0.2 * hash(t * 7) : 1), t); if (k === 'granted') { o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(880, t + 0.14); o.frequency.setValueAtTime(1320, t + 0.28); } lp.type = 'lowpass'; lp.frequency.value = k === 'buzz' ? 700 : 5000;
+  a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g * lv, t + 0.004); a.gain.setValueAtTime(g * lv, t + d * 0.6); a.gain.linearRampToValueAtTime(0, t + d); o.connect(lp); lp.connect(a); a.connect(x.input); o.start(t); o.stop(t + d + 0.02); o.onended = () => { o.disconnect(); lp.disconnect(); a.disconnect(); }; return k;
+}
+
 // ---------------------------------------------------------------- THE SHOW
 const fmt = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const DIR = 'assets/audio/local/worst-kept-secret/';
@@ -413,6 +422,11 @@ export class Show {
     }
     return live;
   }
+  // the computer's noises between two moments of the clock (a seek jumps over them)
+  noises(P0, P1) {
+    if (!this.fx || P1 <= P0 || P1 - P0 > 0.6) return; let x = null; for (const e of this.fx) { if (e.P < P0) continue; if (e.P >= P1) break; x = x || this.host.ctx(); if (!x) return; const lv = this.host.level(!!x.routed) * this.host.volume(); if (lv > 0.01) { noise1(x, e.what, lv); this.played = (this.played || 0) + 1; } }
+  }
+  setNoises(of) { const at = { prologue: 'wks-prologue', intermission: 'wks-intermission', epilogue: 'wks-epilogue' }, l = []; for (const [p, id] of Object.entries(at)) { const g = this.D.segs.find(s => (s.k === 'scene' || s.k === 'interval') && s.scene.id === id); for (const e of of(p) || []) if (Number.isFinite(e.t) && g) l.push({ P: g.t0 + e.t, what: String(e.what) }); } this.fx = l.sort((a, b) => a.P - b.P); }
   hush() { for (const e of this.els.values()) if (!e.a.paused) e.a.pause(); }
   play() { if (this.P < 0 || this.mode === 'after') this.P = 0; this.mode = 'play'; this.wall = 0; this.probe(); this.ui(true); this.host.changed(); return this.state(); }
   pause() { if (this.mode === 'play') this.mode = 'pause'; this.hush(); this.ui(true); this.host.changed(); return this.state(); }
@@ -425,7 +439,8 @@ export class Show {
     const now = performance.now(), gap = this.wall ? (now - this.wall) / 1000 : dt, D = this.D; this.wall = now; if (this.probed || this.mode === 'play') this.warm();
     if (this.mode === 'play') {
       const waiting = this.now().some(c => { const f = this.files.get(c.file); return !f.url && (f.wait || f.state === 'unknown' || f.state === 'here'); }), live = this.sound();
-      if (waiting) { if (!this.probed) this.probe(); } else this.P += live !== null ? cl(live, -0.2, 0.5) : gap > 1 ? gap : Math.min(dt, 0.25);
+      const P0 = this.P; if (waiting) { if (!this.probed) this.probe(); } else this.P += live !== null ? cl(live, -0.2, 0.5) : gap > 1 ? gap : Math.min(dt, 0.25);
+      this.noises(P0, this.P);
       const end = D.len + TIMES.after - 0.01; if (this.P >= end) { this.P = end; this.mode = 'after'; this.hush(); }
     } else this.hush();
     this.ui(); return this.mode === 'play';

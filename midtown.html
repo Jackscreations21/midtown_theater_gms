@@ -46610,6 +46610,7 @@ async function wwBuild() {
       if (two) for (const x of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 8.6, 0.16), pd.material); st.position.set(8.485 * x, 4.0, -0.15); st.name = 'the proscenium\'s edge in black'; st.userData.noCollide = true; g.add(st); } }   // (the foyer wall shows a finger's width inside the opening: a white line in a dark scene)
     scene.add(g); WW.scene = null; WW.note = note; WW.dirty = true;
     WW.show = new M.Show(D, { stage: document.getElementById('stage') || document.body, level: routed => routed ? bldLevel('vw') : undPlace(), volume: () => THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1), ctx: wwSoundCtx, changed: () => { WW.dirty = true; requestRender(); }, view: () => { if (!walking && VIEWS[WW_SEAT]) go(WW_SEAT); }, hud: () => wwBtnText() });
+    if (two && WW.api.indoors.events && WW.api.indoors.events.login) WW.show.setNoises(q => WW.api.indoors.events.login(q));
     if (WW.coMod && WW.people) await wwDressAll(WW.coMod); if (WW.api.crew && !two) WW.api.crew.setScene('intermission', 120);   // (the crew drawn once with everybody else in the warm-up)
     // THE WARM-UP: every program of the show compiled off the frame, hidden, before it is seen (TRAPS: the load clock round)
     wwDrive(true); const vis = []; g.traverse(o => { if (!o.visible) { vis.push(o); } }); for (const o of vis) o.visible = true; g.visible = false;
