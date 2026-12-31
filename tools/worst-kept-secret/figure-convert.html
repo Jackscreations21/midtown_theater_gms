@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Rocketbox figure → GLB</title>
+<!-- THE WORST-KEPT SECRET: one Microsoft Rocketbox avatar (MIT) → its geometry and skeleton as a GLB without pictures (figure-pack.py puts the shrunk pictures in).
+     window.CONVERT(name) → { tris, verts, bytes }: reads /rb/avatars/<name>/<name>.fbx, posts <name>.geo.glb to /save/. Draws one primitive a material, 8-bit weights, metres.
+     window.CLIP(name) → a motion clip's bones as numbers (clips-pack.py packs them). -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { FBXLoader } from 'three/addons/loaders/FBXLoader.js'; import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'; import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', man = new THREE.LoadingManager(); man.setURLModifier(u => /\.(tga|png|jpe?g|bmp|psd)$/i.test(u) ? DOT : u); window.THREE = THREE; const clean = n => n.replace(/^Bip0\d[_ ]?/, '').replace(/ /g, '_') || 'root';
+window.CONVERT = async name => {
+  const o = await new FBXLoader(man).loadAsync(`/rb/avatars/${name}/${name}.fbx`); o.updateMatrixWorld(true); let src = null; o.traverse(n => { if (n.isSkinnedMesh && (!src || n.geometry.attributes.position.count > src.geometry.attributes.position.count)) src = n; });
+  const g = src.geometry, mats = [].concat(src.material), groups = g.groups.length ? g.groups : [{ start: 0, count: g.attributes.position.count, materialIndex: 0 }];
+  const root = new THREE.Group(); root.name = name; const bones = src.skeleton.bones, top = (() => { let b = bones[0]; while (b.parent && b.parent.isBone) b = b.parent; return b; })(); root.add(top);
+  // centimetres → metres: every bone's place and every vertex; the bones' inverses made again from the scaled rest
+  top.traverse(b => { b.position.multiplyScalar(0.01); b.scale.set(1, 1, 1); b.name = clean(b.name); }); root.updateMatrixWorld(true); const sk = new THREE.Skeleton(bones.includes(top) ? bones : [...bones, top]); let tris = 0, verts = 0;
+  mats.forEach((m, mi) => { const idx = []; for (const q of groups) if (q.materialIndex === mi) for (let i = q.start; i < q.start + q.count; i++) idx.push(g.index ? g.index.getX(i) : i); if (!idx.length || /pistol|_hat|glasses/i.test(m.name)) return; const n = idx.length, G = new THREE.BufferGeometry(), P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), I = new Uint8Array(n * 4), W = new Uint8Array(n * 4), A = g.attributes, bm = src.bindMatrix, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(bm);
+    idx.forEach((k, j) => { v.fromBufferAttribute(A.position, k).applyMatrix4(bm).multiplyScalar(0.01).toArray(P, j * 3); v.fromBufferAttribute(A.normal, k).applyMatrix3(nm).normalize().toArray(N, j * 3); U[j * 2] = A.uv.getX(k); U[j * 2 + 1] = 1 - A.uv.getY(k); const w = [0, 1, 2, 3].map(c => [A.skinIndex.getComponent(k, c), A.skinWeight.getComponent(k, c)]).sort((a, b) => b[1] - a[1]), s = w.reduce((a, q) => a + q[1], 0) || 1; let left = 255; w.forEach((q, c) => { const x = c ? Math.min(left, Math.round(q[1] / s * 255)) : 0; I[j * 4 + c] = q[1] > 0 ? q[0] : 0; W[j * 4 + c] = x; left -= x; }); W[j * 4] = left; });
+    for (let i = 0; i < n * 3; i++) { P[i] = Math.round(P[i] * 1e5) / 1e5; N[i] = Math.round(N[i] * 1e3) / 1e3; }
+    G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N, 3)); G.setAttribute('uv', new THREE.BufferAttribute(U, 2)); G.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4, true));
+    const M = mergeVertices(G, 1e-6), kind = /opac/i.test(m.name) ? 'opacity' : /head/i.test(m.name) ? 'head' : 'body', mm = new THREE.MeshStandardMaterial({ name: kind, roughness: 0.8 }), s = new THREE.SkinnedMesh(M, mm); s.name = kind; s.bind(sk, new THREE.Matrix4()); root.add(s); tris += n / 3; verts += M.attributes.position.count; });
+  const buf = await new Promise((ok, no) => new GLTFExporter().parse(root, ok, no, { binary: true, onlyVisible: false })); await fetch(`/save/${name}.geo.glb`, { method: 'POST', body: buf }); return { name, tris, verts, bytes: buf.byteLength, bones: bones.length, h: +top.position.y.toFixed(3), mats: mats.map(m => m.name) };
+};
+// a clip: sampled at `fps` on the figure's own names: { fps, n, bones, q: [n × bones × 4], p: [n × 3] (the root, metres), rest q's }
+window.CLIP = async (name, fps = 30) => {
+  const o = await new FBXLoader(man).loadAsync(`/rb/animations/${encodeURIComponent(name)}.max.fbx`); o.updateMatrixWorld(true); const a = o.animations.reduce((x, y) => !x || y.tracks.length > x.tracks.length ? y : x, null); const B = [], seen = new Set(); o.traverse(n => { const k = clean(n.name); if (/^Bip0\d/.test(n.name) && !seen.has(k)) { seen.add(k); B.push(n); } });
+  const mix = new THREE.AnimationMixer(o); mix.clipAction(a).play(); const n = Math.max(2, Math.round(a.duration * fps) + 1), q = [], p = [], bn = B.map(b => clean(b.name)), rest = B.map(b => b.quaternion.toArray()); let t = 0; const f = v => Math.round(v * 1e5) / 1e5;
+  for (let i = 0; i < n; i++) { mix.setTime(Math.min(a.duration - 1e-4, i / fps)); for (const b of B) q.push(...b.quaternion.toArray().map(f)); p.push(...B[0].position.toArray().map(v => f(v * 0.01))); }
+  const r = { name, fps, n, dur: a.duration, bones: bn, parent: B.map(b => clean(b.parent && b.parent.name || '')), q, p, rest }; await fetch(`/save/${name.replace(/ /g, '-')}.clip.json`, { method: 'POST', body: JSON.stringify(r) }); return { name, dur: +a.duration.toFixed(2), n, bones: bn.length, p0: r.p.slice(0, 3), p1: r.p.slice(-3) };
+};
+window.READY = true;
+</script>
