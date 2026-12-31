@@ -43,7 +43,7 @@ export function build(kit, ctx = {}) {
     B.lput('poolFloor', M, new THREE.PlaneGeometry(X1 - X0 + 1.5, D + 1.6).rotateX(-PI / 2).translate((X0 + X1) / 2, f.G + 0.02, D / 2 + 0.4));
     // the face: the letter board (what plays tonight), the name band over it, bulbs round both
     const S = showInfo(f.key), tw = Math.round((X1 - X0 - 0.7) * 120), th = Math.round((Y1 - Y0) * 0.58 * 120);
-    const board = A.alloc(Math.min(1200, tw), Math.min(300, th), (g, x, y, w, h) => drawLetters(g, x, y, w, h, boardLines(f.key, S)));
+    const board = A.alloc(Math.min(1200, tw), Math.min(300, th), (g, x, y, w, h) => drawLetters(g, x, y, w, h, boardLines(f.key, showInfo(f.key))));   /* (asked again at every drawing: what plays can change) */
     const ny0 = Y0 + 0.18 + (Y1 - Y0 - 0.36) * 0.66, by1 = ny0 - 0.06;
     lb(St.trim, X0 + 0.25, X1 - 0.25, Y0 + 0.16, by1 + 0.04, D, D + 0.04, 0.012);
     aplane(M, board, X1 - X0 - 0.62, by1 - Y0 - 0.24, (X0 + X1) / 2, (Y0 + 0.2 + by1) / 2, D + 0.045);
@@ -117,7 +117,7 @@ export function build(kit, ctx = {}) {
     posts.forEach(([x, z], k) => { stanchion(B, x, gy, z, 0.95, 'brass'); foot.push({ name: q.who + ' post', x0: x - 0.17, x1: x + 0.17, z0: z - 0.17, z1: z + 0.17 }); if (k) rope(B, [posts[k - 1][0], gy + 0.95, posts[k - 1][1]], [x, gy + 0.95, z]); });
     if (posts.length) {                                       // the head's sign on its post
       const [x, z] = posts[0], key = /house 1/.test(q.who) ? 'h1' : /Theatre 2/.test(q.who) ? 't2' : /Van Wezel/.test(q.who) ? 'vw' : 'cm', S = showInfo(key);
-      const r = A.alloc(240, 176, (g, xx, y, w, h) => drawQueueSign(g, xx, y, w, h, S), 'queue:' + key);
+      const r = A.alloc(240, 176, (g, xx, y, w, h) => drawQueueSign(g, xx, y, w, h, showInfo(key) || S), 'queue:' + key);
       const tx = posts[1] ? posts[1][0] - x : 1, tz = posts[1] ? posts[1][1] - z : 0, ry = Math.atan2(tx, tz) + PI / 2;
       for (const s of [0, PI]) atl.push({ M: new THREE.Matrix4(), rect: r, w: 0.42, h: 0.31, x, y: gy + 1.25, z, ry: ry + s, off: 0.012 });
       B.box('brass', x - 0.23, x + 0.23, gy + 1.08, gy + 1.42, z - 0.01, z + 0.01, 0.004);
@@ -150,7 +150,7 @@ export function build(kit, ctx = {}) {
 function boardLines(key, S) {
   if (!S) return ['', ''];
   const t = S.title.toUpperCase();
-  const second = S.dark ? (S.opens ? S.opens.toUpperCase() : 'COMING SOON') : S.matinee && S.tonight.startsWith('Today') ? `TODAY ${S.matinee.toUpperCase()} & ${S.evening.toUpperCase()}` : `TONIGHT ${S.evening.toUpperCase()}`;
+  const second = S.guest ? 'ON THE STAGE NOW' : S.dark ? (S.opens ? S.opens.toUpperCase() : 'COMING SOON') : S.matinee && S.tonight.startsWith('Today') ? `TODAY ${S.matinee.toUpperCase()} & ${S.evening.toUpperCase()}` : `TONIGHT ${S.evening.toUpperCase()}`;
   return [t, second];
 }
 // A changeable-letter board: a milky panel, letter tracks, black letters a tile each (a little out of true, as hung by hand)
@@ -187,5 +187,5 @@ function drawQueueSign(g, x, y, w, h, S) {
   if (!S) return;
   g.fillStyle = '#f4ead4'; g.font = `700 ${Math.round(h * 0.12)}px Georgia, serif`; g.fillText(S.title.length > 22 ? S.title.slice(0, 21) + '…' : S.title, x + w / 2, y + h * 0.48);
   g.fillStyle = '#d8c8a0'; g.font = `400 ${Math.round(h * 0.1)}px "IBM Plex Sans", sans-serif`;
-  g.fillText(S.dark ? 'Dark tonight' : `Doors open ${S.tonight.split('doors ')[1] || ''}`, x + w / 2, y + h * 0.74);
+  g.fillText(S.guest ? 'On the stage now' : S.dark ? 'Dark tonight' : `Doors open ${S.tonight.split('doors ')[1] || ''}`, x + w / 2, y + h * 0.74);
 }

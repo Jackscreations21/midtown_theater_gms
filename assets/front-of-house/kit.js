@@ -266,6 +266,8 @@ const dayNames = ds => ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).
 export function showInfo(key) {
   const M = window.MIDTOWN, T = M && M.houses && M.houses.table && M.houses.table[key];
   if (!T) return null;
+  const guest = M.houses.visiting && M.houses.visiting[key];      // a visiting show on the stage now (midtown.html, stShowing): it has no hours, so none are given
+  if (guest) { const c = M.clock && M.clock.state; return { key, title: guest, house: T.name, evening: '', matinee: null, matDays: '', opens: null, dark: false, tonight: 'On the stage now', today: c && c.real ? c.real.slice(0, 10) : '', guest: true }; }
   const op = M.houses.opening && M.houses.opening.state, date = op && op.table ? op.table[key] : undefined, off = op && op.off;
   const st = M.clock && M.clock.state, today = st && st.real ? st.real.slice(0, 10) : new Date().toISOString().slice(0, 10);
   const dToday = new Date(today + 'T12:00:00'), dow = dToday.getDay();
@@ -308,7 +310,7 @@ export function drawPoster(g, x, y, w, h, key, venue) {
   g.fillStyle = L.ink; g.font = `600 ${Math.round(w * 0.05)}px "IBM Plex Sans", system-ui, sans-serif`;
   g.fillText((venue || S.house).toUpperCase(), x + w / 2, ty + h * 0.06);
   g.font = `400 ${Math.round(w * 0.042)}px "IBM Plex Sans", system-ui, sans-serif`;
-  const tl = [`Evenings ${S.evening}`, S.matinee ? `${S.matDays} also ${S.matinee}` : ''].filter(Boolean);
+  const tl = [S.evening ? `Evenings ${S.evening}` : '', S.matinee ? `${S.matDays} also ${S.matinee}` : ''].filter(Boolean);
   tl.forEach((t, i) => g.fillText(t, x + w / 2, y + h * 0.8 + i * w * 0.06));
   g.fillStyle = L.acc; g.font = `700 ${Math.round(w * 0.045)}px "IBM Plex Sans", system-ui, sans-serif`;
   g.fillText(S.opens ? S.opens.toUpperCase() : 'NOW PLAYING', x + w / 2, y + h * 0.9);

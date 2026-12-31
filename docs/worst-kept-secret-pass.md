@@ -32,6 +32,8 @@ A time is the scene's own second; "change" is the change of set after that scene
 | Every song with a followspot | **The followspots were aimed a metre over everybody's head, all evening**: they lit the wall behind the singer (the company gives the place of the chest; the light took it for the floor) | On the singer, and narrower (2.4 m across), so the neighbours get less of it |
 | Her computer | With the light on her at last, Mabel's coat was a pale blank | Turned down to a third |
 | Epilogue | The town behind her was black shapes for 87 seconds | A low light from the front: each of them can be told |
+| The foyer, before the show | The green lights over the seats went through the back wall and lay on the foyer's floor | Seen only from inside the hall |
+| The street | The marquee, posters, letter boards and lamp banners said The Understudy while this show was on | They say The Worst-Kept Secret, ON THE STAGE NOW, and go back when it is taken off (`stShowing`). The timetable's own lists are not touched |
 | Any plant seen from behind (outdoor pieces) | Leaves turned black | Lit from both sides (`kit.js`) |
 
 ## Looked at and right
@@ -41,6 +43,7 @@ A time is the scene's own second; "change" is the change of set after that scene
   silent away from the hall while the show runs on, and in step again when he comes back.
 - The login's moments sit on the recording's own attacks (all within 0.13 s, by measurement, not by ear).
 - The plain page, the button at the top, Play, Pause, Stop, a scene, a song, the scrub bar, Skip the intermission, Seats, The Understudy back, this show on again, 1,600 people in with Audience.
+- The house music: full before the show, gone 4 seconds after Play, silent in the interval, back within 5 seconds of the bows' end.
 - The end screens run through (they only look stuck if the show is paused there).
 - Nobody jumps on the stage or appears out of nowhere in a scene.
 - The torn flags in the interval: they vanish behind the screen, seen only from the wings.
@@ -60,7 +63,7 @@ A time is the scene's own second; "change" is the change of set after that scene
 - **The talk has no voices.** New lines with times exist on his computer, with a spoken preview for each scene. Each preview is exactly as long as its scene, and the show already has the place for it: one
   line a scene in `assets/worst-kept-secret-show.json`, `"voice": { "file", "at": 0, "seconds" }`, and the files beside his other recordings. No song moves.
 - The finale's blackout, about 20 seconds: the lift needs 9 of them and the cast change in it.
-- The signs in the street still say The Understudy: they follow the timetable, and this show is not on it, nor in the money.
+- This show is not on the timetable, nor in the money. The Understudy's posters inside the foyer and its shop there stay.
 - Up to 32 crew in the changes to the town hall; the last of them are still walking off up to 3 seconds into the next scene.
 - By day the front row of stalls hides the bouncy church and the bandstand. The hall's own lighting pipes hang in front of the brick windows over the stage.
 - Followspots cast no shadow. From the side seats the ropes of the hall's fly rail can be seen past the scenery.
