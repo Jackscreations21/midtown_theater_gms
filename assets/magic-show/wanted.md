@@ -62,6 +62,18 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
 - The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
 
+## The ushers and the card tables: what the engine must do
+
+Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
+- **As the show comes on:** `company.setFoyer(house.foyer)` once both are built. The company then sets the tables' levels, the cupboard's doors and the two boxes itself: nobody else may call `setLevel` or `setOpen`.
+- **Each frame:** `company.setFoh(s)`, s = seconds since the doors opened, less than 0 before them, on the day clock. The first round begins at -600 and is over by -290; nobody moves before -600. So from ten minutes before the doors, on every show day and before BOTH shows of a matinee day. Take s from that show's own doors: when it goes back below 0 for the evening show the day begins again, with the tables run down. A jump is played through at once. With no clock to go by, leave it: they stand at their places with every table full.
+- **`company.crowd = () => [[x, z], ...]`**, world metres: everybody in the foyer who is not seated. The ushers walk round them.
+- **A card taken:** `company.foh.take(table, s)`, the table's number or id, at the moment the guest's hand is there. 260 cards empty a table. Below half, somebody goes for a box.
+- **Guests go round the ushers:** draw each at `company.foh.around(x, z)` instead of `(x, z)`. Nothing changes further off than 0.8 m.
+- **Waiting places:** leave out every one for which `keep(x, z)` of `foh.js` is true: the strip along each table, a lane in to it, and the cupboard.
+- **The interval:** `company.foh.look(s)` once, a minute in.
+- **Drawing:** the three and their boxes are in `company.fohGroup`. The company's group is not drawn from the foyer, so take `fohGroup` out of it and put it in the scene at (77, 2.557, 0), shown when the foyer is.
+
 ## The end of the evening (fa-bows, 116 s): what the engine must do
 
 The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 101.8, `house` 103.3. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
