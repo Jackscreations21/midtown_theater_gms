@@ -1,4 +1,4 @@
-# The Fifth Ace: the rig and the set
+# Now You See Me Live: the rig and the set
 
 The magic show on the Van Wezel's stage. Look at it with `tools/magic-show-see.html` (a plain box of the stage) or `tools/magic-show-house.html` (the hall itself, dressed), or headless with
 `node tools/magic-show-see.mjs steps.json` (port 9397, server 8397; `--page tools/magic-show-house.html` for the hall).

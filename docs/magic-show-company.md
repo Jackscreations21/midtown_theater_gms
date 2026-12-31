@@ -1,4 +1,4 @@
-# The Fifth Ace: the company
+# Now You See Me Live: the company
 
 Thirty-three people, everything they wear and carry, and where each of them is for every second from the doors opening to the last light out. The entry is `assets/magic-show/company.js`.
 

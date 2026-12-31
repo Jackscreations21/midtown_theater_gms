@@ -1,4 +1,4 @@
-# The magic show on the Van Wezel's stage
+# Now You See Me Live: the magic show on the Van Wezel's stage
 
 The fourth visiting show (2026-12-31): four magicians, two acts, an interval. *"i want to make a magic show theme"*; *"make it 2 full acts"*; *"lets do computer speach for now befor we finalize it"*.
 Its name is in one line of `midtown.html` (`PRODUCTIONS['fifth-ace'].name`); after changing it run `python tools/magic-show-show.py`.
@@ -6,7 +6,7 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 
 ## Running it
 
-1. **The button in the top bar** puts it on at once; the arrow beside it lists all four visiting shows. The Show panel has Play, Pause, Stop, Skip the intermission, a scrub bar and a button for every number, by its title.
+1. **The button in the top bar** puts it on at once; the arrow beside it lists this show, Wrong Way and *The Understudy back*. On the live site a card asks for his recordings, one press: `docs/show-files.md`. The Show panel has Play, Pause, Stop, Skip the intermission, a scrub bar and a button for every number, by its title.
 2. `?production=fifth-ace` is the fixed page with it on (for tests); `&night=7` fixes what the night leaves to chance (otherwise it is another night each time the show is put on).
 3. Not on the timetable, not in the money. Nothing of it is fetched before the button.
    `MIDTOWN.fifthAce`: `state`, `on()`, `off()`, `press()`, `play()`, `pause()`, `stop()`, `seek(P)`, `item(id, t)`, `skipInterval()`, `panel()`, `light(P)`, `check(o)`.
@@ -17,7 +17,7 @@ About 86 minutes: Act One 38, the interval 15, Act Two 32. Ids: `fa-preshow`, `f
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
-- **The end**: after the bows the four come to the front, say good night (in the owner's own words, which name another show on purpose; every sign and title stays this one's), sparks from the arch, everything out for nine seconds, and then the stage and the house lights come up.
+- **The end**: after the bows the four come to the front, say good night (in the owner's own words), sparks from the arch, everything out for nine seconds, and then the stage and the house lights come up.
 - Everything else for now: silence, or sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
 
 ## The seconds: `assets/magic-show-show.json`
@@ -31,7 +31,7 @@ or a stop cuts it. The words are also on the ribbon over the stage, in pieces, s
 
 ## The screen (`screens.js`, `pictures.js`)
 
-Out unless a number uses it, and dark before it moves. Before the show: the emblem, the name, four notices in turn. The numbers' own pictures. The interval: somebody playing patience, and the clock. After: the emblem and good night.
+Out unless a number uses it, and dark before it moves. Before the show: the emblem, the name, four notices in turn. The numbers' own pictures. The interval: somebody playing patience (no clock, at his word). After: the emblem and good night.
 Over the table there is a real camera: the page draws the stage a second time from it, through the same light (THE LIVE CAMERA, `wwLiveDraw`), 1280 × 720, at most thirty times a second and only while it is on the screen.
 
 ## The light (`light.js`)

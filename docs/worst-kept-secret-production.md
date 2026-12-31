@@ -75,7 +75,7 @@ ends at 1:09.3 and gives way to Scene 1.
 His recordings, on this computer only: `assets/audio/local/worst-kept-secret/`: `show/01.mp3` to `13.mp3`, `00-login.mp3`, `04-ive-got-a-clipboard.mp3`.
 They are looked for through the folder listing as soon as the show is put on (a missing one is never asked for; nothing is asked on `*.github.io`).
 Without them the show runs silent on the same clock and the panel says so.
-**On the live site** there is no folder to look in: the panel's *Choose my recordings…* takes the folder `worst-kept-secret` from his computer once, and the browser keeps the files
+(Since 12-31 one card on the live site asks for the folder for all the shows, and the panel's button uses it too: `docs/show-files.md`. This show is no longer in the top bar's list; `?production=` opens it.) **On the live site** there is no folder to look in: the panel's *Choose my recordings…* takes the folder `worst-kept-secret` from his computer once, and the browser keeps the files
 in its own store there (`KEEP` in show.js, IndexedDB); they play after a reload too. Nothing is uploaded, and nobody else hears them. Heard only in the Van Wezel, through the hall's own sound.
 `D.clips` is every recording that sounds: file, where on the evening, which part of it, how loud.
 

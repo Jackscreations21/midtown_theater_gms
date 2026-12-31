@@ -7,7 +7,9 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 ## 2026-12-31: The magic show, the Van Wezel's fifth show: open items
 
 - **It is in, with its company** (`docs/magic-show-production.md`, the manual; `docs/magic-show-scenery.md`; `docs/magic-show-company.md`): both of his recordings, the browser's voices with captions, the screen, the live camera,
-  the light, the audience's card, the dressed house. The button in the top bar puts it on. `The Fifth Ace` is a working name (one line, see the manual). The show must stay a surprise: nothing Jack reads says how anything is done.
+  the light, the audience's card, the dressed house. The button in the top bar puts it on. Its name everywhere is Now You See Me Live (one line, see the manual); inside the code it is still `fifth-ace`. The show must stay a surprise: nothing Jack reads says how anything is done.
+- **His files on the live site**: one press on a card (`docs/show-files.md`). Tried with a made-up folder; the browser's real folder window and its real question want his click.
+- Double, Double and The Worst-Kept Secret are out of the top bar's list (`VIS_KEYS`); `?production=double-double` and `?production=worst-kept-secret` still open them.
 - **Open**: the ways of the company through the basement and between the rows brush walls, door posts and chairs (`MIDTOWN.fifthAce.ways()` lists them); the foyer's table and card bowls; the audience's reactions are sounds and clapping only.
 
 ## 2026-12-31: Double, Double, the Van Wezel's fourth show: open items
