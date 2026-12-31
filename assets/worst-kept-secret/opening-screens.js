@@ -52,7 +52,7 @@ export function makeOpening(THREE, { login, code, z }) {
   function idle(g, t, off) {
     ground(g); map(g, 372, 60, 610, 356, t, { names: 1 }); const cx = 372 + 305, cy = 60 + 178, a = t * .9; g.save(); g.beginPath(); g.rect(372, 60, 610, 356); g.clip(); g.translate(cx, cy); g.rotate(a); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(90,255,150,${.20 * (1 - i / 26)})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 390, -i * .035 - .036, -i * .035); g.fill(); } g.restore(); g.strokeStyle = 'rgba(90,255,150,.35)'; g.lineWidth = 1.5; for (const r of [60, 120, 178]) { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); } g.strokeRect(372, 60, 610, 356);
     crest(g, 186, 118, 58, t); text(g, 'THE MINISTRY OF', 60, 208, 3, G); text(g, 'THINGS WE CANNOT', 60, 236, 3, G); text(g, 'DISCUSS', 60, 264, 3, G); const n = Math.floor(t / 1.5), f = (t / 1.5) % 1; for (let i = 0; i < 6; i++) { const s = STATUS[(n + i) % STATUS.length]; text(g, i === 5 ? s.slice(0, Math.floor(f * 1.8 * s.length)) : s, 60, 314 + i * 17, 1.5, i === 5 ? PALE : DIM); }
-    text(g, 'PLEASE WAIT. YOU ARE BEING WATCHED.', (W - wide('PLEASE WAIT. YOU ARE BEING WATCHED.', 4)) / 2, 14, 4, Math.sin(t * 1.6) > -.5 ? PALE : DIM); text(g, 'LITTLE WICKERING. POPULATION 1040. SPIES: 1. PROBABLY.', 372, 428, 1.8, G);
+    text(g, 'PLEASE WAIT. YOU ARE BEING WATCHED.', (W - wide('PLEASE WAIT. YOU ARE BEING WATCHED.', 4)) / 2, 14, 4, Math.sin(t * 1.6) > -.5 ? PALE : DIM); text(g, 'LITTLE WICKERING.', 262, 428, 1.8, G); text(g, 'POPULATION 1040. SPIES: 1. PROBABLY.', 594, 428, 1.8, G);   // (she sits at her desk in front of the middle)
     if (off > 0) { g.fillStyle = `rgba(0,6,3,${off})`; g.fillRect(0, 0, W, H); } glass(g);
   }
   // ---- THE TITLE

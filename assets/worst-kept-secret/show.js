@@ -119,7 +119,7 @@ export const SRC = {
   // Dot's garden, and the club it turns into
   gardenFace: { pos: [2.0, 5.2, -4.6], aim: [2.2, 1.1, 2.8], cone: 22, r: 15, col: '#ffe0b0', fall: 0.004 },
   clubL: { pos: [8.0, 6.5, 1.0], aim: [1.5, 0.6, 3.2], cone: 36, r: 16, col: '#7a4cff', fall: 0.006 },
-  clubR: { pos: [-6.0, 6.5, 1.0], aim: [1.5, 0.6, 3.2], cone: 40, r: 16, col: '#ff4fa0', fall: 0.006 },
+  clubR: { pos: [-6.0, 6.5, 1.0], aim: [1.5, 0.6, 3.2], cone: 40, r: 16, col: '#8a56ff', fall: 0.006 },
   clubBack: { pos: [1.5, 7.0, 6.0], aim: [1.5, 0.8, 2.4], cone: 50, r: 14, col: '#4a7dff', fall: 0.008 },
   // before the curtain: the screen's own glow on whoever is at the desk, and the curtain's warm foot
   screen: { pos: [0, 2.6, 0.45], aim: [0, 0.8, -2.6], cone: 72, r: 8.5, col: '#4dff86', fall: 0.03, in: 'front' },
@@ -147,7 +147,7 @@ const SHOP = L({ amb: ['#8f8a86', 0.12], key: ['#ffe2ba', 0.05], rim: ['#ffd9a0'
 const HALL = L({ amb: ['#8a9a98', 0.12], key: ['#e8f2e6', 0.05], rim: ['#bcd0ff', 0.08], fog: 0.04, src: { tops: 0.07, hallTubes: 0.66, hallFace: 0.42, village: 0.05 }, tint: { tops: '#a8b8e8' }, rig: { e1: [0.08, '#e2efe6', 'down'] } });
 const NIGHT = L({ amb: ['#2a3a78', 0.17], key: ['#b8c8ff', 0.035], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { tops: 0.1, moon: 0.62, frontC: 0.14, village: 0.07 }, tint: { tops: '#8fa8ff', village: '#6f8cff', frontC: '#c4d2ff' } });
 const FETEN = L({ amb: ['#2a3470', 0.11], key: ['#ffd9a8', 0.045], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { bulbsL: 0.62, bulbsC: 0.55, bulbsR: 0.62, moon: 0.34, frontC: 0.13, frontL: 0.05, frontR: 0.05, tops: 0.12 }, tint: { frontC: '#ffd9b0', tops: '#ffc890' } });
-const CLUB = L({ sky: 0.1, amb: ['#2a1c58', 0.13], key: ['#ffd6c8', 0.045], rim: ['#ff8ad0', 0.26], fog: 0.24, bloom: 0.4, src: { gardenFace: 0.3, clubL: 0.72, clubR: 0.6, clubBack: 0.5 }, rig: { e2: [0.2, '#7a3cff', 'fanA'], e3: [0.22, '#ff3f9a', 'down'] }, spot: { Dot: 0.75 }, ball: 0.75 });
+const CLUB = L({ sky: 0.1, amb: ['#2a1c58', 0.13], key: ['#ffd6c8', 0.045], rim: ['#ff8ad0', 0.26], fog: 0.24, bloom: 0.4, src: { gardenFace: 0.3, clubL: 0.72, clubR: 0.5, clubBack: 0.5, frontC: 0.14 }, tint: { frontC: '#c9bcff' }, rig: { e2: [0.2, '#7a3cff', 'fanA'], e3: [0.22, '#ff3f9a', 'down'] }, spot: { Dot: 0.75 }, ball: 0.75 });
 export const LOOKS = {
   dark: DARK,
   house: L({ house: 0.34, work: 0.04, amb: ['#ffdcb0', 0.02], src: {} }),      // (the house low: the green lights are over it, and whoever is at the desk is a shape in the dark)
@@ -185,9 +185,9 @@ export const LOOKS = {
   roof: L({ src: { moon: 0.5, frontC: 0.06 } }, NIGHT),
   hall: HALL,
   question: L({ sky: 0.7, amb: ['#6a7a80', 0.07], src: { kitchen: 0.2, hallTubes: 0.26, hallFace: 0.22, hallLamp: 1.15 } }, HALL),
-  mambo: L({ sky: 0.7, amb: ['#8a7a68', 0.12], src: { hallTubes: 0.4, hallFace: 0.4, hallLamp: 0.8, hallSide: 0.44, hallBack: 0.26 }, rig: { e1: [0.22, '#ffc04a', 'down'], e2: [0.2, '#ff6a3a', 'fanA'] }, fog: 0.08 }, HALL),
-  mamboBig: L({ amb: ['#a08058', 0.15], src: { hallTubes: 0.46, hallFace: 0.48, hallLamp: 0.8, hallSide: 0.6, hallBack: 0.44 }, tint: { hallBack: '#ff4f7a' }, rig: { e1: [0.3, '#ffc04a', 'cross'], e2: [0.3, '#ff5a2a', 'fanA'], e3: [0.24, '#30c0b0', 'fanB'] }, fog: 0.1 }, HALL),
-  mamboQuiet: L({ sky: 0.4, amb: ['#5a4a60', 0.09], src: { hallTubes: 0.12, hallFace: 0.2, hallLamp: 1.1, hallSide: 0.3 }, rig: { e2: [0.14, '#ff6a3a', 'fanB'] }, fog: 0.1 }, HALL),
+  mambo: L({ sky: 0.7, amb: ['#8a7a68', 0.12], src: { kitchen: 0.24, hallTubes: 0.4, hallFace: 0.4, hallLamp: 0.8, hallSide: 0.44, hallBack: 0.26 }, rig: { e1: [0.22, '#ffc04a', 'down'], e2: [0.2, '#ff6a3a', 'fanA'] }, fog: 0.08 }, HALL),
+  mamboBig: L({ amb: ['#a08058', 0.15], src: { kitchen: 0.24, hallTubes: 0.46, hallFace: 0.48, hallLamp: 0.8, hallSide: 0.6, hallBack: 0.44 }, tint: { hallBack: '#ff4f7a' }, rig: { e1: [0.3, '#ffc04a', 'cross'], e2: [0.3, '#ff5a2a', 'fanA'], e3: [0.24, '#30c0b0', 'fanB'] }, fog: 0.1 }, HALL),
+  mamboQuiet: L({ sky: 0.4, amb: ['#5a4a60', 0.09], src: { kitchen: 0.12, hallTubes: 0.12, hallFace: 0.2, hallLamp: 1.1, hallSide: 0.3 }, rig: { e2: [0.14, '#ff6a3a', 'fanB'] }, fog: 0.1 }, HALL),
   hatch: L({ amb: ['#7a8a92', 0.09], src: { kitchen: 0.62, hallTubes: 0.4, hallFace: 0.26, hallLamp: 0.66 }, spot: { Mabel: 0.6 } }, HALL),
   hush: L({ sky: 0.6, amb: ['#55709a', 0.09], src: { kitchen: 0.4, hallTubes: 0.18, hallFace: 0.2, hallLamp: 0.5, hallBack: 0.2 }, spot: { Mabel: 0.55 } }, HALL),
   ballad: L({ sky: 0.5, amb: ['#46609a', 0.09], src: { hallTubes: 0.1, hallFace: 0.16, hallLamp: 0.36, hallBack: 0.36, hallSide: 0.1 }, tint: { hallSide: '#8fa8ff' }, rig: { e2: [0.08, '#5f86ff', 'down'] }, spot: { Mabel: 0.8 } }, HALL),
@@ -217,7 +217,7 @@ export const LOOKS = {
   // the garden and the club
   garden: L({ amb: ['#c09a80', 0.24], key: ['#ffdca8', 0.05], rim: ['#ffc070', 0.24], fog: 0.08, src: { tops: 0.3, sunLow: 1.05, gardenFace: 0.44, village: 0.34, skyR: 0.16 }, tint: { village: '#ffc27a', tops: '#ffc27a' } }),
   club: CLUB,
-  clubChorus: L({ amb: ['#3a2468', 0.16], src: { clubL: 0.9, clubR: 0.8, clubBack: 0.7, gardenFace: 0.36 }, rig: { e1: [0.22, '#ffd27a', 'cross'], e2: [0.32, '#7a3cff', 'fanA'], e3: [0.34, '#ff3f9a', 'fanB'], e4: [0.24, '#3f8cff', 'down'] }, ball: 1 }, CLUB),
+  clubChorus: L({ amb: ['#3a2468', 0.16], src: { clubL: 0.9, clubR: 0.64, clubBack: 0.7, gardenFace: 0.36, frontC: 0.26 }, rig: { e1: [0.22, '#ffd27a', 'cross'], e2: [0.32, '#7a3cff', 'fanA'], e3: [0.34, '#ff3f9a', 'fanB'], e4: [0.24, '#3f8cff', 'down'] }, ball: 1 }, CLUB),
   clubVerse: L({ src: { clubL: 0.5, clubR: 0.4, clubBack: 0.42, gardenFace: 0.26 }, ball: 0.5, spot: { Dot: 0.85 } }, CLUB),
   clubFile: L({ src: { clubL: 0.3, clubR: 0.26, clubBack: 0.3, gardenFace: 0.42 }, ball: 0.3, spot: { Dot: 0.9 } }, CLUB),
   clubFade: L({ sky: 0.34, amb: ['#5a3c60', 0.15], src: { clubL: 0.5, clubR: 0.45, clubBack: 0.4, sunLow: 0.24, gardenFace: 0.32 }, ball: 0.5, spot: { Dot: 0.45, Mabel: 0.4 } }, CLUB),
