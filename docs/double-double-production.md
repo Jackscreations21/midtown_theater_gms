@@ -68,6 +68,12 @@ is on whoever is singing (from the scores' own lines), when there is a company t
 and the light takes every second or third cut.
 Green lights roam the seats before the show, through the login and the interval; they all turn to the screen for the title; the last one finds the exit sign.
 
+## The crew
+
+`assets/double-double-crew.json`: up to 33 people in blacks for the changes and 16 for the intermission, Wrong Way's `crew.js` plays it. They push what is not driven by a winch in the deck (the curved walls, the stair, the towers, the
+shelves, the flat and the porch go by themselves; the changes after Act One 3 and Act Two 5 are all winches and flies). All of it is behind the closed screen: only somebody on the stage sees them. The Bureau's desks are pushed by the crew
+until the company's staff do it. **After any change to the sets' moves**, with the show on: `(await import('./tools/double-double-crew.js')).plan(MIDTOWN.doubleDouble)`, and save what it returns.
+
 ## The shared parts (`assets/visiting-show/`)
 
 `player.js` the clock, the sound, the panel, his recordings, the loop; `light-kit.js` the rig, the beat, the mixing of looks; `gauze.js` the see-through screen. The Worst-Kept Secret uses them too: its light was compared at 16,000 moments
@@ -80,4 +86,4 @@ recordings. `{ full: true }` adds 24 pictures measured for white, and every pict
 
 ## Not here yet
 
-The company (people, costumes, blocking) and the deck crew. The house is not dressed. Nobody has watched it move or heard it: stills and measurements only.
+The company (people, costumes, blocking). The house is not dressed. Nobody has watched it move or heard it: stills and measurements only.
