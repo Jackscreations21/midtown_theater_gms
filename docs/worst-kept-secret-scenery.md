@@ -139,3 +139,44 @@ Neither changes the whole picture more than three times in a second (the login's
 ### Check
 `check()`: budget (100,000 triangles, 62 draws), walls, grid, stair holes, the village's ground, speeds (2 m/s on the floor), nothing through anything else on stage, every
 mark, line sets, seek = play, both screens. It steps every change at half a second. It does not know the outdoors' pieces: both sets were stepped together through every change by hand (nothing touching on stage, 2026-12-30).
+
+## The house (`house-dressing.js`)
+
+Jack, 2026-12-30: "also decorate the poscnium and rea around the prosnoium in the house". Little Wickering spills out of the frame.
+
+**Over the arch**: a brick front with seven windows (somebody at most of them) behind the hall's lighting pipes; the title on a sign-writer's fascia, 14.3 m, in gold leaf with a red
+shade, 84 bulbs round it and four swan-necked lamps over it; the Ministry's crest at each end (an eye over crossed teaspoons, *Nihil vidimus*); a TOP SECRET label pasted on crooked;
+slates, dormers and a gable with the town clock, which keeps the game's time. **At the arch**: a panelled timber column each side, ivy up it. **Up each side wall**, on a pavement over the doors:
+the Listening Post, N. Parker's and the fete's notice board house left; Peep & Daughter, Twitchett's and the bus stop house right. Bulbs and flags run over the roofs along both walls.
+
+**Watching you**: the camera on the ledge (looks at everything but the duck in dark glasses at the other end of it), the periscope in house right's hanging basket (goes down for six seconds in 41),
+eyes in the post box and the litter bin, binoculars in the windows, a trench coat behind a newspaper that is a shrub, and the hedge in shoes at the stage's right-hand corner.
+
+### The hook (it is not in the page yet)
+
+`D.group` is in world metres; add it to the scene, not to the show's own group. In `wwBuild`, after `scene.add(g)`:
+
+```js
+if (two) { WW.house = (await get('assets/worst-kept-secret/house-dressing.js')).build({ THREE, MIDTOWN: window.MIDTOWN, hall: VW.root }); scene.add(WW.house.group); }
+```
+
+In `wwTick`, beside the other modules' updates: `if (WW.house) { const s = WW.show.state(); if (WW.house.update(clock.elapsedTime, { top: 'preshow', interval: 'interval', after: 'after' }[s.part] || 'playing', s.scene)) requestRender(); }`
+
+In `wwStrike`, before the modules go: `if (WW.house) { WW.house.dispose(); WW.house = null; }`. A row for `wksCheck`: `WW.house.check()` gives `{ pass, rows, summary }`.
+
+It reads the house light's level from `MIDTOWN.worstKeptSecret.raw.look` and goes down with it; without it, from the state alone. It hides the hall's lilac oval
+(`vw: house_tex_31`, which hangs where the fascia is) while it is on, and puts it back in `setOn(false)` and `dispose()`. `update` returns true while a level is moving; the camera, the periscope and the clock only
+move when the page draws.
+
+### Light
+
+No real lights: its own shader lights every surface by the house's level and 16 lamps (`LEVELS`, by state). Up before the show and in the interval; almost out while it plays; in `wks-a2-entracte`, `s1` and `s4`
+the bulbs come up to half. The stage's own light still falls on it.
+
+### Sight
+
+Under y 9.5 nothing stands further off a side wall than 0.30 + 0.05 |z| m; over it no seat looks at the stage through it. Pavements are at least 0.2 m over the exit lights.
+`check()` takes 403 of the hall's own seats, both ends of every row among them, and the follow-spots, and looks from each through every triangle's corners and middle: at the picture (|x| 7.6, 6.9 high, z 0.47), at the first five doors and exit
+lights each side. It fails on one point. Also: over y 9 all within 0.85 m of a wall (the moving lights cross there), nothing low past the first 2.6 m, 40,000 triangles, 30 draws. About 1.2 s; not for every frame.
+
+The hall has no balcony: "the balcony" is the last raised rows.
