@@ -71,12 +71,20 @@ Green lights roam the seats before the show, through the login and the interval;
 ## The crew
 
 `assets/double-double-crew.json`: up to 33 people in blacks for the changes and 16 for the intermission, Wrong Way's `crew.js` plays it. They push what is not driven by a winch in the deck (the curved walls, the stair, the towers, the
-shelves, the flat and the porch go by themselves; the changes after Act One 3 and Act Two 5 are all winches and flies). All of it is behind the closed screen: only somebody on the stage sees them. The Bureau's desks are pushed by the crew
-until the company's staff do it. **After any change to the sets' moves**, with the show on: `(await import('./tools/double-double-crew.js')).plan(MIDTOWN.doubleDouble)`, and save what it returns.
+shelves, the flat and the porch go by themselves; the changes after Act One 3 and Act Two 5 are all winches and flies). All of it is behind the closed screen: only somebody on the stage sees them. The crew push the Bureau's twelve
+desks (they only move behind the screen, after Act One 1); nobody ever has a hand on Robin's, which goes by itself with Robin in the chair. **After any change to the sets' moves**, with the show on: `(await import('./tools/double-double-crew.js')).plan(MIDTOWN.doubleDouble)`, and save what it returns.
+
+## The house (`house-dressing.js`)
+
+Jack: decorate the proscenium and the house round it. The four agencies' front doors up the side walls, in the order of the street's windows (house left the Bureau and the Network, house right the Outfit and the Directorate),
+then a board of notices on the left and a shelf of mugs on the right; at each side of the arch a slim column with four lines of light, one an agency; over the arch eight lit windows with somebody watching in most
+of them, the title in lights on two boards, the coin from the title card turning, the roofs. One of them lowers a newspaper every 23 seconds. While the show plays it all goes down to a glimmer and only the line of
+the agency whose scene it is stays lit. Built with the show and gone with it; the hall's own lilac oval (`vw: house_tex_31`) hangs where the title is and is put away meanwhile.
+Its light is its own (no lamp of the house's rig is spent): `LEVELS` at the top of the file. Two pictures painted in the page; nothing is fetched. `MIDTOWN.doubleDouble.raw.house.check()` proves it hides none of the picture from the seats.
 
 ## The shared parts (`assets/visiting-show/`)
 
-`player.js` the clock, the sound, the panel, his recordings, the loop; `light-kit.js` the rig, the beat, the mixing of looks; `gauze.js` the see-through screen. The Worst-Kept Secret uses them too: its light was compared at 16,000 moments
+`player.js` the clock, the sound, the panel, his recordings, the loop; `light-kit.js` the rig, the beat, the mixing of looks; `gauze.js` the see-through screen; `house-check.js` the proof from the seats that a dressed house hides nothing. The Worst-Kept Secret uses them too: its light was compared at 16,000 moments
 before and after they were taken out of it, and is the same to the last digit. In the page, `PRODUCTIONS[key].visit` says what differs between the shows; everything named `wks…` serves both.
 
 ## Checks
@@ -86,4 +94,4 @@ recordings. `{ full: true }` adds 24 pictures measured for white, and every pict
 
 ## Not here yet
 
-The company (people, costumes, blocking). The house is not dressed. Nobody has watched it move or heard it: stills and measurements only.
+The company (people, costumes, blocking). Nobody has watched it move or heard it: stills and measurements only.
