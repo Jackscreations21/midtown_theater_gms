@@ -35074,18 +35074,26 @@ const OPENINGS = {
 const DARK_DATES = {
   vw: { '2026-12-31': "New Year's Eve" },   // The Understudy: no performance on New Year's Eve
 };
+/* ---- THE LAST DAYS (2026-12-31; Jack: "set the understudys last day to january 10"): a production's final day (the game
+   clock's local date). That day plays as the timetable says; from the next day the house is dark exactly as before an opening
+   (opDark answers 'closed'), his Play and "Preview a show night" still run it. ?openings=0 turns these off with the opening dates. */
+const CLOSINGS = {
+  vw: '2027-01-10',   // The Understudy at the Van Wezel: Sunday 10 January 2027 its last day
+};
+function opClosed(h, t) { const c = CLOSINGS[h]; return !!c && urcDate(hsMs(t)) > c; }   // past house h's last day?
 function opOffDay(h, t) { const m = DARK_DATES[h]; return (m && m[urcDate(hsMs(t))]) || null; }   // the word for a dark date of house h, or null
 const OPN = { off: /[?&]openings=0\b/.test(location.search) || (!SIDES_ON && !/[?&]openings=1\b/.test(location.search)), suspend: 0, manual: {}, key: 'midtown-preview',
   preview: (() => { try { return JSON.parse(sessionStorage.getItem('midtown-preview') || '{}') || {}; } catch (e) { return {}; } })() };
 const OPN_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], OPN_DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 function opOn(h) { return !OPN.off && !OPN.suspend && !OPN.preview[h] && Object.prototype.hasOwnProperty.call(OPENINGS, h); }
 // house h dark on the date of t (game-clock ms, a Date, an ISO time; nothing: now)? → its opening date, 'tba' (not announced), or null (it plays)
-function opDark(h, t) { if (h === 'vw' && loOn()) return 'struck'; if (!opOn(h)) return null;   /* THE LOAD-OUT: a struck stage (or one being struck or loaded in) is a dark house */ const d = OPENINGS[h]; if (!d) return 'tba'; return urcDate(hsMs(t)) < d ? d : opOffDay(h, t) ? 'off' : null; }   /* THE DARK DATES: 'off' */
+function opDark(h, t) { if (h === 'vw' && loOn()) return 'struck'; if (!opOn(h)) return null;   /* THE LOAD-OUT: a struck stage (or one being struck or loaded in) is a dark house */ const d = OPENINGS[h]; if (!d) return 'tba'; return urcDate(hsMs(t)) < d ? d : opClosed(h, t) ? 'closed' : opOffDay(h, t) ? 'off' : null; }   /* THE DARK DATES: 'off' */
 function opFirst(h, t) { return opOn(h) && !!OPENINGS[h] && urcDate(hsMs(t)) === OPENINGS[h]; }   // the opening day: its evening only
 // the words: 'short' "Opens Fri 1 Jan" | 'long' "opens Friday 1 January" (not announced: "Opening to be announced")
 function opWords(h, form = 'short') {
   if (h === 'vw' && loOn()) return loWords(form);                  // THE LOAD-OUT
   const d = OPENINGS[h]; if (!d) return form === 'short' ? 'Opening to be announced' : 'opening to be announced';
+  if (opClosed(h, hsNowMs())) { const c = new Date(CLOSINGS[h] + 'T12:00'); return form === 'short' ? `Closed ${OPN_DAY[c.getDay()].slice(0, 3)} ${c.getDate()} ${OPN_MON[c.getMonth()].slice(0, 3)}` : `closed ${OPN_DAY[c.getDay()]} ${c.getDate()} ${OPN_MON[c.getMonth()]}`; }   // THE LAST DAYS
   { const off = urcDate(hsNowMs()) >= d && opOffDay(h, hsNowMs()); if (off) return form === 'short' ? `No show today (${off})` : `no show today (${off})`; }   // THE DARK DATES
   const x = new Date(d + 'T12:00'), day = OPN_DAY[x.getDay()], mon = OPN_MON[x.getMonth()];
   return form === 'short' ? `Opens ${day.slice(0, 3)} ${x.getDate()} ${mon.slice(0, 3)}` : `opens ${day} ${x.getDate()} ${mon}`;
@@ -35105,7 +35113,7 @@ function opPreview(h, on) {
 function opSkipRows(h, g) {
   if (h === 'vw' && loOn()) return loSkipRows(g);                  // THE LOAD-OUT: its line and its own buttons
   g = g || `${HOUSES[h].short} · ${HOUSES[h].show}`;
-  if (OPN.preview[h] && !OPN.off && OPENINGS.hasOwnProperty(h) && (OPENINGS[h] === null || urcDate(hsNowMs()) < OPENINGS[h] || opOffDay(h, hsNowMs()))) return [{ g, name: `Back to the dark house (${opWords(h)})`, m: NaN, act: () => opPreview(h, false) }];
+  if (OPN.preview[h] && !OPN.off && OPENINGS.hasOwnProperty(h) && (OPENINGS[h] === null || urcDate(hsNowMs()) < OPENINGS[h] || opClosed(h, hsNowMs()) || opOffDay(h, hsNowMs()))) return [{ g, name: `Back to the dark house (${opWords(h)})`, m: NaN, act: () => opPreview(h, false) }];
   if (!opDark(h)) return [];
   return [{ g, name: `Dark tonight · ${opWords(h)}`, m: NaN, note: true }, { g, name: 'Preview a show night', m: NaN, act: () => opPreview(h, true) }];
 }
@@ -48039,7 +48047,7 @@ const monSave = () => monPut(MON.m.STORE_KEY, MON.m.writeStore(MON.store));
 function monLoad() {
   return MON.load ??= (async () => {
     const [m, v, rates] = await Promise.all([import('./assets/money/ledger.js'), import('./assets/money/venue.js'), fetch('assets/money/rates.json').then(r => r.json())]), [sm, cat] = await Promise.all([import('./assets/money/sponsors.js'), fetch('assets/money/sponsors.json').then(r => r.json())]); MON.m = m; MON.sm = sm; MON.cat = cat; MON.rates = rates; monStore(); if (monGet(m.STORE_KEY) === null) monSave();
-    const houses = {}; for (const h of ['h1', 't2', 'vw', 'cm']) houses[h] = { get show() { return HOUSES[h].show || 'no show'; }, curtain: HOUSES[h].curtain, matinee: HOUSES[h].matinee, matineeDays: HOUSES[h].matineeDays, opens: OPENINGS[h], dark: DARK_DATES[h] || {} };
+    const houses = {}; for (const h of ['h1', 't2', 'vw', 'cm']) houses[h] = { get show() { return HOUSES[h].show || 'no show'; }, curtain: HOUSES[h].curtain, matinee: HOUSES[h].matinee, matineeDays: HOUSES[h].matineeDays, opens: OPENINGS[h], closes: CLOSINGS[h] || null, dark: DARK_DATES[h] || {} };
     let V = null; try { V = await v.loadVenue({ building: !!MIDTOWN.trapdoor, opened: k => rates.trapdoor.opened[k] || MON.store.seen[k] || null }); for (const k of V.ready()) if (!rates.trapdoor.opened[k] && !MON.store.seen[k]) { MON.store.seen[k] = monNow().key; monSave(); } } catch (e) { console.error('money: The Trapdoor is not in the books —', e); }
     monDeals(); MON.V = V; MON.L = m.makeLedger({ rates, houses, venue: V, start: MON.store.start, sponsors: () => ({ due: k => MON.sm.dueOn(MON.cat, MON.deals, k) }) }); try { const q = JSON.parse(monGet(MON.dKey) || 'null'); if (q && q.print === MON.L.print && q.days) MON.L.restore(q.days); } catch (e) { /* worked out again */ } return MON.L;
   })().catch(e => { MON.load = null; throw e; });
@@ -48091,7 +48099,7 @@ async function monCheck() {
   const out = [], line = (ok, t) => out.push([!!ok, t]), t0 = performance.now(), L = await monLoad(), m = MON.m, S = L.start, sum = (a, f) => a.reduce((n, x) => n + f(x), 0), $ = m.money, was = MON.panel && MON.panel.isOpen, days = [0, 3, 8, 9, 12, 26].map(i => m.plusDays(S, i)), G = (D, h) => D.groups.find(g => g.id === h);
   line(days.every(k => { const D = L.day(k); return D.groups.every(g => g.lines.every(l => l.amount === sum(l.parts, p => p[1])) && g.net === sum(g.lines, l => l.amount)) && D.net === sum(D.groups, g => g.net) && D.net === D.income - D.cost; }), `the books add up on ${days.length} days (parts, lines, houses and floors, the day)`);
   { const nye = L.day('2026-12-31'), v = G(nye, 'vw'), dk = days.concat('2026-12-31').flatMap(k => ['h1', 't2', 'vw', 'cm'].filter(h => !L.perfs(h, k).at).map(h => G(L.day(k), h))); line(v.income === 0 && v.cost > 0 && dk.length > 5 && dk.every(g => g.income === 0 && g.cost > 0), `a dark day earns nothing and still costs a little (${dk.length} looked at); New Year's Eve at the Van Wezel is dark: ${$(-v.cost)}`); }
-  { const v = await import('./assets/money/venue.js'), V2 = await v.loadVenue({ building: !!MIDTOWN.trapdoor, opened: k => MON.rates.trapdoor.opened[k] || MON.store.seen[k] || null }), H = {}; for (const h of ['h1', 't2', 'vw', 'cm']) H[h] = { show: HOUSES[h].show || 'no show', curtain: HOUSES[h].curtain, matinee: HOUSES[h].matinee, matineeDays: HOUSES[h].matineeDays, opens: OPENINGS[h], dark: DARK_DATES[h] || {} }; const B = m.makeLedger({ rates: MON.rates, houses: H, venue: V2, start: S }); const bad = days.slice().reverse().filter(k => JSON.stringify(B.day(k)) !== JSON.stringify(L.day(k))); line(!bad.length, `worked out again from the files as a reload would: ${days.length} days the same to the dollar${bad.length ? ' — NOT ' + bad.join(', ') : ''}`); if (days.some(k => { const a = L.total(k), b = B.day(k); return a.net !== b.net; })) { L.forget(); try { localStorage.removeItem(MON.dKey); } catch (e) { /* none */ } } }
+  { const v = await import('./assets/money/venue.js'), V2 = await v.loadVenue({ building: !!MIDTOWN.trapdoor, opened: k => MON.rates.trapdoor.opened[k] || MON.store.seen[k] || null }), H = {}; for (const h of ['h1', 't2', 'vw', 'cm']) H[h] = { show: HOUSES[h].show || 'no show', curtain: HOUSES[h].curtain, matinee: HOUSES[h].matinee, matineeDays: HOUSES[h].matineeDays, opens: OPENINGS[h], closes: CLOSINGS[h] || null, dark: DARK_DATES[h] || {} }; const B = m.makeLedger({ rates: MON.rates, houses: H, venue: V2, start: S }); const bad = days.slice().reverse().filter(k => JSON.stringify(B.day(k)) !== JSON.stringify(L.day(k))); line(!bad.length, `worked out again from the files as a reload would: ${days.length} days the same to the dollar${bad.length ? ' — NOT ' + bad.join(', ') : ''}`); if (days.some(k => { const a = L.total(k), b = B.day(k); return a.net !== b.net; })) { L.forget(); try { localStorage.removeItem(MON.dKey); } catch (e) { /* none */ } } }
   // the seats: the game's own houses, where this page has them
   { const bad = [], seen = [], D = ['2026-12-26', '2027-01-06', '2027-01-09', '2027-03-05', '2027-06-13'], S0 = [['h1', MDA.houses.h1], ['t2', MDA.houses.t2], ['cm', MDA.houses.cm]]; for (const [h, H] of S0) { if (!H || typeof H.fill !== 'function') continue; const Q = MON.rates.houses[h]; seen.push(h); for (const k of D) for (const [C, mat] of [[HOUSES[h].curtain, false], [HOUSES[h].matinee, true]]) if (Math.abs(H.fill({ key: `${H.key || h}|${k}|${Math.round(C)}`, matinee: mat }) - m.fillOf(Q.sell, h, k, C, mat)) > 1e-12) bad.push(`${h} ${k}`); if (H.ready && H.seats && (H.seats.length !== Q.seats || H.reach.length !== Q.reach)) bad.push(`${h} has ${H.seats.length} seats, ${H.reach.length} reached`); }
     const n = vwAud && vwAud.seats ? vwAud.seats.length : null; if (VWA.fill !== MON.rates.houses.vw.sell.fixed || (n !== null && n !== MON.rates.houses.vw.seats)) bad.push(`the Van Wezel: ${n} seats, ${VWA.fill} sold`); line(!bad.length, `the tickets are the people in the seats: the houses' own rule for how full they are (${seen.concat('vw').join(', ')})${n ? `, ${n} seats counted` : ''}${bad.length ? ' — NOT ' + bad.slice(0, 5).join('; ') : ''}`); }
