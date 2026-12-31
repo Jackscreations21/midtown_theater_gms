@@ -88,7 +88,7 @@ const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x
 export const noise = (t, seed = 0) => { const i = Math.floor(t), f = sm(t - i); return hash(i + seed * 57.3) * (1 - f) + hash(i + 1 + seed * 57.3) * f; };
 /* THE SOURCES: soft lights placed where the light would come from; the page's air pass lights whatever they reach. They cast no shadow, so
    one that belongs to a room is kept to its box (`in`). pos, aim + cone (half, degrees; none: every way), r the range, col, fall. */
-const BOX = { house: [[-30, -6, -46], [30, 19, 2]], high: [[-16, 4.3, 0.9], [16, 16, 13]], stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-6.2, -0.1, -0.5], [5.2, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, -0.5], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, -0.5], [6.7, 6.2, 4.62]], hallWide: [[-8.6, -0.1, -0.5], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, -0.5], [5.6, 5.4, 4.6]] };
+const BOX = { house: [[-30, -6, -37.4], [30, 19, 2]], high: [[-16, 4.3, 0.9], [16, 16, 13]], stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-6.2, -0.1, -0.5], [5.2, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, -0.5], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, -0.5], [6.7, 6.2, 4.62]], hallWide: [[-8.6, -0.1, -0.5], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, -0.5], [5.6, 5.4, 4.6]] };
 export const SRC = {
   // the open air
   sun: { pos: [-10.5, 9.5, -4.5], aim: [0.6, 0.6, 4.2], cone: 34, r: 26, col: '#fff2da', fall: 0.0025 },          // from the audience's right, high: morning and afternoon

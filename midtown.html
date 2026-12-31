@@ -42913,7 +42913,12 @@ function stAtlas(houses) {
   const draw = () => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); for (const j of jobs) j(); tex.needsUpdate = true; requestRender(); };
   draw();
   if (document.fonts) document.fonts.load('600 64px "IBM Plex Sans"').then(draw, () => {});   // redrawn once the page's face is in (a load wait, not game timing)
-  return { tex, rect: k => rects[k] };
+  return { tex, rect: k => rects[k], draw };
+}
+/* what the Van Wezel's own signs in the street say is playing (THE SIXTH SHOW, while it is on the stage); null: its own again. The timetable's signs further off are not touched. */
+function stShowing(title) {
+  const S = stBuilt, h = S && S.houses[2]; if (!h) return; if (h.own === undefined) h.own = h.show; const w = title ? title.toUpperCase() : h.own; if (h.show === w) return; h.show = w; HOUSES_API.visiting = title ? { vw: title } : null;   /* (the letter boards, posters and foyer read it: assets/front-of-house/kit.js showInfo) */
+  S.atlas.draw(); if (fillBuilt && fillBuilt.redraw) fillBuilt.redraw(); requestRender();
 }
 
 // ---- THE SHADERS. One set of uniforms shared by all four (and the sky's).
@@ -43892,7 +43897,7 @@ function fillLettering(g, houses) {
   const BILLS = [
     { name: 'MIDTOWN', show: houses[0].show, bg: '#2a1410', ink: '#f2d27a', sub: '#e8dcc0' },
     { name: 'THEATRE 2 · MIDTOWN', show: houses[1].show, bg: '#0f2340', ink: '#f6efe0', sub: '#9fc0e8' },
-    { name: 'VAN WEZEL HALL', show: houses[2].show, bg: '#3a1446', ink: '#ffe08a', sub: '#e6c8f0' },
+    { name: 'VAN WEZEL HALL', get show() { return houses[2].show; }, bg: '#3a1446', ink: '#ffe08a', sub: '#e6c8f0' },
     { name: 'STRAZ CENTER', show: houses[3].show, bg: '#0f3a2a', ink: '#f2f2e6', sub: '#a8d8c0' },
   ];
   const poster = b => (w, h) => {
@@ -43911,7 +43916,7 @@ function fillLettering(g, houses) {
   BILLS.forEach((b, i) => alloc('poster:' + i, 256, 384, poster(b)));
   alloc('column', 768, 288, (w, h) => { BILLS.forEach((b, i) => { g.save(); g.translate(i * w / 4, 0); g.beginPath(); g.rect(0, 0, w / 4, h); g.clip(); poster(b)(w / 4, h); g.restore(); }); });
   // the lamp banners: a hall's name and its show, stacked; and the district's own
-  const BAN = [...BILLS.map(b => ({ top: b.name, mid: b.show, bg: b.bg, ink: b.ink, sub: b.sub })), { top: 'THE', mid: 'THEATRE DISTRICT', bg: '#7a1418', ink: '#fff0c8', sub: '#f0c870' }];
+  const BAN = [...BILLS.map(b => ({ top: b.name, get mid() { return b.show; }, bg: b.bg, ink: b.ink, sub: b.sub })), { top: 'THE', mid: 'THEATRE DISTRICT', bg: '#7a1418', ink: '#fff0c8', sub: '#f0c870' }];
   BAN.forEach((b, i) => alloc('banner:' + i, 144, 400, (w, h) => {
     g.fillStyle = b.bg; g.fillRect(0, 0, w, h); g.fillStyle = b.sub; g.fillRect(0, 0, w, 14); g.fillRect(0, h - 14, w, 14);
     say(b.top, w / 2, 50, w - 22, `600 24px ${SANS}`, b.sub);
@@ -44462,7 +44467,7 @@ function buildStreetFill() {
   const faceIn = document.fonts ? document.fonts.load('600 64px "IBM Plex Sans"').catch(() => null) : Promise.resolve();
   Promise.all([fileIn, faceIn]).then(([ok]) => {
     g2.fillStyle = '#9a948a'; g2.fillRect(0, 0, FILL_W, 1024); if (ok) g2.drawImage(img, 0, 0, FILL_W, 1024);
-    letters.draw(); tex.image = canvas; tex.needsUpdate = true; try { renderer.initTexture(tex); } catch (e) { /* sent at its first draw */ } fillBuilt.atlas = ok ? 'in' : 'missing'; requestRender();   // (sent now, behind the loader: not in the frame the street is first seen)
+    fillBuilt.redraw = () => { letters.draw(); tex.needsUpdate = true; }; letters.draw(); tex.image = canvas; tex.needsUpdate = true; try { renderer.initTexture(tex); } catch (e) { /* sent at its first draw */ } fillBuilt.atlas = ok ? 'in' : 'missing'; requestRender();   // (sent now, behind the loader: not in the frame the street is first seen)
   });
   // the header's "Broadway east": from the south pavement across from the infill, looking along the row past it
   { const [ex, ez] = F.P(FILL.view.eye[0], FILL.view.eye[1]), [tx, tz] = F.P(FILL.view.at[0], FILL.view.at[1]); VIEWS['v-street-east'] = [[ex, FILL.view.eye[2], ez], [tx, FILL.view.at[2], tz]];
@@ -46575,7 +46580,7 @@ function wwOffStage(now = WW.atOnce) {
   return wwSay(now ? 'The Understudy back at once' : `The curtain in; then ${wwName()} goes and The Understudy is loaded in`);
 }
 function wwStrike() {                                         // Wrong Way off: everything of it let go, everything it moved put back, The Understudy in
-  const now = WW.now; wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwDock(null); wksLift(false); wksUnd(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
+  const now = WW.now; stShowing(null); wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwDock(null); wksLift(false); wksUnd(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
   if (WW.show) WW.show.dispose();
   if (WW.house) { WW.house.dispose(); WW.house = null; }
   for (const k of Object.keys(WW.api).reverse()) { const m = WW.api[k]; if (m) try { m.dispose(); } catch (e) { console.warn(`${wwName()}: ${k} —`, e); } }
@@ -46787,7 +46792,8 @@ function wwLightTick(dt) {
   if (air !== UAIR.on) { UAIR.on = air; UAIR.light.visible = UAIR.haze.visible = air; UHDR.snap = true; UAIR.key = WW.which; if (!air) undAirOff(); }
   UHDR.dt = dt;
   // the work light's hemisphere, the haze
-  const S = M.sourcesOf(L), sum = S.reduce((a, s) => a + s.w, 0), w = Math.min(1, L.work + (air ? 0 : 0.04 * sum)); if (Math.abs(LX.work.level - w) > 0.002) lxWorkApply(w);
+  const inHall = undPlaceIn() === 1, S = M.sourcesOf(L).filter(s => s.id !== 'sweep' || inHall), sum = S.reduce((a, s) => a + s.w, 0),   // (the green lights over the seats know no walls: from the foyer they lay on its floor)
+     w = Math.min(1, L.work + (air ? 0 : 0.04 * sum)); if (Math.abs(LX.work.level - w) > 0.002) lxWorkApply(w);
   if (Math.abs(LX.hazeBase - L.fog) > 0.004) LX_API.haze(L.fog);
   if (air) {
     const U = UAIR.U, o = UAIR_OFF, B = WW.box, G = WW.gain; U.uBoxA.value.set(B[0][0] + o.x, B[0][1] + o.y, B[0][2]); U.uBoxB.value.set(B[1][0] + o.x, B[1][1] + o.y, B[1][2]); U.uHouseA.value.set(o.x - 24, o.y - 6, -42); U.uHouseB.value.set(o.x + 24, o.y + 18, -3);
@@ -46860,6 +46866,7 @@ function wwTick(dt) {
     const st = WW.S; if (st && (st.id === 'curtain-call' || st.id === 'wks-bows') && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call' && st.id !== 'wks-bows') WW.clapped = false;
     if (st && st.id === 'wks-a2-s6' && on && WW.look && WW.look.name === 'dark') { if (!WW.clap6) { WW.clap6 = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(13); } } else WW.clap6 = false;   // (the finale's blackout is twenty seconds of nothing: the house claps through it)
   }
+  if (WW.which === WKS && WW.phase === 'on') stShowing(wwName());
   if (WW.which === WKS && WW.show && WW.phase === 'on' && seen) { WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get('wks-a1-s1').P || WW.show.mode === 'after'; WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors.opening) WW.api.indoors.opening.update(dt, WW.show.mode === 'after'); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
   wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which === WKS) { wksLift(true); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
   if (on) requestRender();
