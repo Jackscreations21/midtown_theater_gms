@@ -23,6 +23,11 @@ in them is real. Besides what `kit.js` uses, these files the repository already 
 | wood_floor_worn | `assets/understudy/textures-s/` | CC0, Poly Haven (Dimitrios Savva); `assets/understudy/CREDITS.md` |
 | concrete_floor_worn_001 | `assets/wrong-way/textures/` | CC0, Poly Haven; `assets/wrong-way/CREDITS.md` |
 
+## The house
+
+Nothing was downloaded. `house-dressing.js` uses what `kit.js` and `outdoors-town.js` use (above); its title, shop signs, posters, crest, clock face and the rooms behind its windows are painted
+in code. The shops, the paper and the Ministry are made up.
+
 ## The company
 
 | Used | From | Licence |
