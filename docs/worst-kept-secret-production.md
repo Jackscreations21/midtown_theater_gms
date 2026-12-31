@@ -7,7 +7,7 @@ banner **THE SIXTH SHOW**, and `assets/worst-kept-secret/show.js` (the clock, th
 ## Running it
 
 1. **The button in the top bar**: *Put on The Worst-Kept Secret* (*Worst-Kept Secret* under 1500 px). One press: whatever is on the Van Wezel's
-   stage is gone to the stores, the show stands set behind the house curtain, its **Show panel** opens. Then the same button is *Put The
+   stage is gone to the stores, the show stands set behind its own screen, its **Show panel** opens. Then the same button is *Put The
    Understudy back*. It stops The Understudy if it is playing. From the Midtown side (↗) it walks over first and is on when he gets there.
 2. **The panel**: Play, Pause, Stop, Skip the intermission, a scrub bar over the evening, a button per scene and per song (titles only) that plays from there. Show in
    the Show menu opens it again. **Audience** brings people in.
@@ -31,7 +31,7 @@ direction with its time). It holds names and seconds only: no line of the script
 
 ## The evening
 
-House down 7 s · Prologue 49 · **her computer** 26 · Act One's seven scenes and their changes · curtain in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
+House down 7 s · Prologue 49 · **her computer** 26 · Act One's seven scenes and their changes · the screen in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
 scenes · Epilogue 93 · bows 66 · house up. About 1 hour 41 minutes with the intermission.
 
 ### THE OPENING (Jack, 2026-12-30)
@@ -45,13 +45,28 @@ scenes · Epilogue 93 · bows 66 · house up. About 1 hour 41 minutes with the i
    crossed out, and a duck at the keyhole in the silence after it. 6.5 s in all, 4.5 of them in `wks-code`. Meanwhile, in the dark, the desk goes round on a turntable.
 4. **Her computer** (`wks-code`, 25.9 s): the title goes up (4.5 to 7.7 s) on Mabel at her desk, facing the house, and behind her what is on her computer. She types KNOWS? NO against
    five people; behind her back each turns to YES. The band's first note is her last flourish (14.6 s); the duck looks into the camera; ACCESS GRANTED, TO EVERYBODY.
-   Song 1's recording starts 11.9 s in (its own silence first). The house curtain goes out behind it all, unseen.
+   Song 1's recording starts 11.9 s in (its own silence first).
 5. On the band's bar 8 that screen goes up on the town: Scene 1's t = 0, verse 1 4.2 s later, so song 1's `at` there is below zero (-13.95). Mabel waves and goes down with her desk on
    the lift, and is next seen as the hedge. `BAND`, `TITLE`, `TITLE_LEN` and `REVEAL_BAR` in the tool set it.
 
+### THE SCREEN IS THE CURTAIN (Jack, 2026-12-30)
+
+"dont make the van wezel curten come donw during just make the shows screen come down". The hall's own curtain stays out all evening (`curtainAt` is 0). The show's screen, hung at the front
+(z 0.6), is in from house open to Mabel's computer; for **every change of set**; from the end of Act One to the Entr'acte; and from the end of the bows. The crew work behind it.
+
+- **The changes** (`change-screens.js`, nine bits, one a change): in over 0.5 to 3.5 s, before anything moves at 4 s; starts up 2 s before the change ends, clear 1.2 s into the next scene.
+  Counting the hedges · A secret message · Installing Normal · Her file on the Inspector · Tracking one letter · The committee's minutes · A letter that corrects itself · Control, on a very bad
+  line · Watching the duck all night.
+- **The interval** (`interval-screen.js`): nine cards in turn (locked out, the countdown, agents in the bar, a crest that never hits the corner, do not read this, the town log, the duck live, scone
+  levels, a quick question), the login's three tries at 3:30, 7:30 and 11:30, the last 75 seconds a countdown.
+- **The end**: down from 61.0 to 64.6 s of the bows. This performance never happened · the credits, redacted but for the duck · please forget everything · logged out · the idle picture again.
+- **The gauze**: dark behind it the cloth is a closed picture; as the light comes up behind, its threads open and the town shows through in its own colours. No light of the page's is
+  laid on it (`lxSelf`, `lxSkip`): that was what turned the town green.
+
 **The Entr'acte** (`entr()` in show.js). The Circus band from its first note, at about -18 dB, with the house lights up for 8.8 s. They fade for
-43.8 s, through verse 1 and the pre-chorus, and the band grows on the same curve: the darker the house, the louder. Blackout and full strength are the
-first beat of chorus 1 (0:52.7 of the recording). The curtain goes two bars later (0:56.8); the chorus ends at 1:09.3 and gives way to Scene 1.
+43.8 s, through verse 1 and the pre-chorus, and the band grows on the same curve: the darker the house, the louder; the screen listens to it. Blackout and full strength are the
+first beat of chorus 1 (0:52.7 of the recording). Two bars later (0:56.8) the light comes up on the fete behind the screen; two bars after that (1:01.0) it flies; the chorus
+ends at 1:09.3 and gives way to Scene 1.
 
 **The bows** play the last chorus of song 13.
 
@@ -63,6 +78,18 @@ Without them the show runs silent on the same clock and the panel says so.
 **On the live site** there is no folder to look in: the panel's *Choose my recordings…* takes the folder `worst-kept-secret` from his computer once, and the browser keeps the files
 in its own store there (`KEEP` in show.js, IndexedDB); they play after a reload too. Nothing is uploaded, and nobody else hears them. Heard only in the Van Wezel, through the hall's own sound.
 `D.clips` is every recording that sounds: file, where on the evening, which part of it, how loud.
+
+## THE HOUSE MUSIC
+
+Before the show (from when it is put on until the house lights go down) and after the bows (for up to 8 minutes), quiet instrumentals from YouTube, in a small player
+in the corner: `assets/worst-kept-secret-house.json`, shuffled; add or take out a line there. `volume` is YouTube's own 0 to 100 (12), `fade` its seconds
+in and out. A video that will not play is passed over. It is off in the interval, away from the hall, and with *Music off* or the panel's *House music* button.
+None of the songs is one the show uses. Nothing is asked of YouTube before the show is on the stage. `MIDTOWN.worstKeptSecret.music`, `.musicNext()`, `.musicOn(false)`.
+
+## The house dressed
+
+`house-dressing.js` (described in `docs/worst-kept-secret-scenery.md`, *The house*): the brick front over the proscenium and the shops down the side walls. Built with the show, up only
+while it is on, told each frame whether it is before the show, playing, the interval or after; taken away when the show is struck (`WW.house`).
 
 ## The light
 

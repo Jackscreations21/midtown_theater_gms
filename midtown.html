@@ -399,6 +399,11 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 #lights .lp-head b { font-size: 13px; font-weight: 600; }
 #lights.lp-overlay { position: fixed; top: 8px; bottom: 8px; left: 8px; width: min(300px, calc(100% - 16px)); max-height: none; z-index: 5; background: rgb(23,21,27); box-shadow: 0 6px 24px rgba(0,0,0,.5); }
 /* the show player (agent L): #build's look, on the right; beside Build when both are open */
+#wks-yt { position: absolute; left: 12px; bottom: 12px; z-index: 5; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 6px; width: 214px; }
+#wks-yt[hidden] { display: none; }
+#wks-yt iframe { display: block; width: 200px; height: 200px; border: 0; border-radius: 3px; }
+#wks-yt .cap { font-size: 11px; color: var(--muted); padding: 4px 2px 0; }
+#wks-yt button { font-size: 11px; padding: 2px 6px; margin-top: 4px; }
 #sh-yt { position: absolute; left: 12px; bottom: 12px; z-index: 5; background: rgb(23,21,27); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
 #sh-yt[hidden] { display: none; }
 #sh-yt iframe { display: block; width: 320px; height: 180px; border: 0; border-radius: 3px; }
@@ -5951,15 +5956,14 @@ function showYT() {
         onError: e => { if (SHW.A === Y) showAudioFail({ message: `YouTube error ${e.data} on ${Y.vid}` }); },
       } });
   };
-  if (window.YT && window.YT.Player) make();
-  else {
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); make(); };
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
-    s.onerror = () => { Y.failed = true; if (SHW.A === Y) showAudioFail({ message: 'YouTube could not be reached' }); };
-    document.head.append(s);
-  }
+  ytApi(make, () => { Y.failed = true; if (SHW.A === Y) showAudioFail({ message: 'YouTube could not be reached' }); });
   return Y;
+}
+// YouTube's own player script, fetched once and only when something asks for it (the cast album above; THE SIXTH SHOW's house music)
+function ytApi(ok, bad) {
+  if (window.YT && window.YT.Player) return ok();
+  const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (prev) prev(); ok(); };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = bad; document.head.append(s);
 }
 function showAudioFail(e) {
   if (e && e.name === 'AbortError') return;                  // a src change interrupted play(): not a failure
@@ -46562,6 +46566,7 @@ function wwStrikeNow() {
   LO.from = 'a1'; LO.wasDirty = !!USC.dirty; USC.api.setLoadout(true, 0); USC.state = 'loadout'; USC.api.group.userData.noCollide = true; colliderStale(); loSectionsFor(man); loBodies(); loStruck();
 }
 function wwOffStage(now = WW.atOnce) {
+  if (WW.which === WKS) now = true;                           // (no curtain to do it behind)
   if (!WW.on && WW.want !== 'on') return wwSay(`${wwName()} is not on the stage`);
   if (!WW.on) { WW.want = null; wwSave(); wwUI(); return wwSay(`${wwName()} is not going on after all: use Load in for The Understudy`); }
   if (WW.phase === 'loading') return wwSay(`${wwName()} is still coming in: a moment`);
@@ -46572,6 +46577,7 @@ function wwOffStage(now = WW.atOnce) {
 function wwStrike() {                                         // Wrong Way off: everything of it let go, everything it moved put back, The Understudy in
   const now = WW.now; wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwDock(null); wksLift(false); wksUnd(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
   if (WW.show) WW.show.dispose();
+  if (WW.house) { WW.house.dispose(); WW.house = null; }
   for (const k of Object.keys(WW.api).reverse()) { const m = WW.api[k]; if (m) try { m.dispose(); } catch (e) { console.warn(`${wwName()}: ${k} —`, e); } }
   if (WW.cosIds) { for (const k of WW.cosIds[0]) { delete COS.d.costumes[k]; COS.looks.delete(k); } for (const k of WW.cosIds[1]) delete COS.d.bodies[k]; WW.cosIds = null; WW.people = null; WW.seats = null; }
   if (WW.group) { WW.group.removeFromParent(); const shared = new Set(RIG.parts ? RIG.parts.map(d => d.geo) : []); WW.group.traverse(o => { if (o.geometry && !shared.has(o.geometry) && o.name !== 'fingers' && !/rigged|face/.test(o.name)) o.geometry.dispose(); }); }
@@ -46609,8 +46615,9 @@ async function wwBuild() {
       for (let i = 0; i < q.count; i++) q.setZ(i, 0.05 * Math.sin(q.getX(i) * 5.2)); bk.geometry.computeVertexNormals(); bk.position.set(0, 5.25, 12.765); bk.name = 'wrong way: upstage black'; WW.back = bk; bk.userData.noCollide = true; g.add(bk);
       const pd = new THREE.Mesh(new THREE.PlaneGeometry(17.2, 2.4), new THREE.MeshStandardMaterial({ color: 0x0b0a0c, roughness: 1 })); pd.rotation.y = Math.PI; pd.position.set(0, -1.35, -0.2); pd.name = 'wrong way: the pit\'s black, over its door and window'; pd.userData.noCollide = true; g.add(pd);
       if (two) for (const x of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 8.6, 0.16), pd.material); st.position.set(8.485 * x, 4.0, -0.15); st.name = 'the proscenium\'s edge in black'; st.userData.noCollide = true; g.add(st); } }   // (the foyer wall shows a finger's width inside the opening: a white line in a dark scene)
-    scene.add(g); WW.scene = null; WW.note = note; WW.dirty = true;
-    WW.show = new M.Show(D, { stage: document.getElementById('stage') || document.body, level: routed => routed ? bldLevel('vw') : undPlace(), volume: () => THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1), ctx: wwSoundCtx, changed: () => { WW.dirty = true; requestRender(); }, view: () => { if (!walking && VIEWS[WW_SEAT]) go(WW_SEAT); }, hud: () => wwBtnText() });
+    scene.add(g); if (two) { WW.house = (await get('assets/worst-kept-secret/house-dressing.js')).build({ THREE, MIDTOWN: window.MIDTOWN, hall: VW.root }); scene.add(WW.house.group); }   // THE SIXTH SHOW's street round the proscenium and down the walls of the house
+    WW.scene = null; WW.note = note; WW.dirty = true;
+    WW.show = new M.Show(D, { stage: document.getElementById('stage') || document.body, level: routed => routed ? bldLevel('vw') : undPlace(), volume: () => THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1), ctx: wwSoundCtx, changed: () => { WW.dirty = true; requestRender(); }, view: () => { if (!walking && VIEWS[WW_SEAT]) go(WW_SEAT); }, hud: () => wwBtnText(), music: two ? flip => { if (flip) { WKH.off = !WKH.off; WW.dirty = true; } return !WKH.off; } : null });
     if (two && D.raw.login.beats && WW.api.indoors.screen && WW.api.indoors.screen.retime) { WW.api.indoors.screen.retime('prologue', D.raw.login.beats); }   // (the login's moments on the recording's own attacks)
     if (two && WW.api.indoors.events && WW.api.indoors.events.login) WW.show.setNoises(q => WW.api.indoors.events.login(q), WW.api.indoors.events.opening);
     if (WW.coMod && WW.people) await wwDressAll(WW.coMod); if (WW.api.crew && !two) WW.api.crew.setScene('intermission', 120);   // (the crew drawn once with everybody else in the warm-up)
@@ -46619,7 +46626,7 @@ async function wwBuild() {
     await t2Warm(); for (const o of vis) o.visible = false; WW.scene = null;
     for (const k of ['act1', 'act2', 'outdoors', 'indoors']) { const m = WW.api[k]; if (m && m.warm) await m.warm(renderer, camera); }
     WW.phase = 'on'; WW.dirty = true; WW.loadMs = Math.round(performance.now() - t0); g.visible = true; colliderStale();
-    wwSay(`${wwName()} is on the stage, set for Act One, the curtain in (${Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ')}; ${WW.loadMs} ms)`);
+    wwSay(`${wwName()} is on the stage, set for Act One${two ? ', its screen in' : ', the curtain in'} (${Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ')}; ${WW.loadMs} ms)`);
     if (WW.panel) WW.show.panel(true);
   } catch (e) { WW.err = e; console.error(wwName() + ': it did not load —', e); WW.now = true; WW.phase = 'on'; wwStrike(); wwSay(wwName() + ' did not load: ' + (e && e.message || e) + ' — The Understudy is back'); }
   wwUI(); wwBtnText(); requestRender();
@@ -46634,6 +46641,7 @@ function wwSoundCtx() {
 }
 // ---- THE HOUSE CURTAIN: the hall's own (its model's stage_tex_47, flown out VW.curtainFly for The Understudy), 1 in … 0 out
 function wwCurtain(k, force) {
+  if (WW.which === WKS && (WW.on || WW.want === 'on')) k = 0;   // (THE SIXTH SHOW has its own screen for a curtain: the hall's stays out)
   const C = WW.cur || (WW.cur = { mesh: null, y0: 0, k: -1 });
   if (!C.mesh) { if (!VW.root) return; VW.root.traverse(o => { if (o.isMesh && o.name === 'vw: stage_tex_47') C.mesh = o; }); if (!C.mesh) return; C.y0 = C.mesh.position.y - VW.curtainFly; C.base = C.mesh.material.userData.base ? C.mesh.material.userData.base.clone() : C.mesh.material.color.clone(); C.out = C.mesh.position.y; }
   if (!force && Math.abs(k - C.k) < 1e-4) return; C.k = k;
@@ -46828,6 +46836,7 @@ function wwCasters() {
 // ---- EACH FRAME
 function wwTick(dt) {
   if (!VW_NATIVE) return false;
+  if (WKH.asked || wwIs(WKS)) wkhTick(dt);                   // THE SIXTH SHOW's house music
   if (!WW.restored && wwReady() && LO.restored && !BOOT.on) { WW.restored = true; let k = null; try { k = sessionStorage.getItem(WW.key); } catch (e) { /* none */ } if (k || WW.auto) { WW.which = WW.auto || (PRODUCTIONS[k] ? k : 'wrong-way'); WW.auto = null; try { if (sessionStorage.getItem(WW.key + '-panel')) { sessionStorage.removeItem(WW.key + '-panel'); WW.panel = true; } } catch (e) { /* none */ } WW.want = 'on'; WW.now = true; if (!LO.mode && !LO.pend) wwStrikeNow(); } }
   if (!WW.ui && document.getElementById('lo-speed')) wwButtons();
   if (WW.asked && wwReady() && WW.restored) { WW.asked = false; wksPress(); }
@@ -46843,13 +46852,14 @@ function wwTick(dt) {
   if (WW.show && WW.phase === 'on') {
     on = WW.show.tick(dt);
     if (seen) { wwDrive(); for (const k of ['act1', 'act2', 'outdoors', 'indoors', 'company', 'crew']) { const m = WW.api[k]; if (m && m.update && (!m.group || m.group.visible)) m.update(on ? dt : 0, false); } }
+    if (WW.house) { WW.house.group.visible = seen; const s = WW.show.state(); if (seen && WW.house.update(WW.amb || 0, { top: 'preshow', open: 'preshow', interval: 'interval', after: 'after' }[s.part] || 'playing', s.scene)) requestRender(); }
     if (WW.want !== 'off') WW.curtain = WW.M.curtainAt(WW.D, WW.show.P);
     if (WW.api.portal) { const a = WW.M.apertureAt(WW.D, WW.show.P), k0 = WW.portK; WW.portK = THREE.MathUtils.clamp(k0 + (WW.want === 'off' ? -dt : dt) / 4, 0, 1); const u = loSm(WW.portK), W = WW.M.WIDE, q = { r: W[0] + (a.r - W[0]) * u, l: W[1] + (a.l - W[1]) * u, h: W[2] + (a.h - W[2]) * u }, o = WW.api.portal.at; if (!o || Math.abs(o.r - q.r) + Math.abs(o.l - q.l) + Math.abs(o.h - q.h) > 1e-4) { WW.api.portal.set(q); requestRender(); } if (k0 !== WW.portK) requestRender(); }   // THE SHOW PORTAL: in as the show comes on, to each scene's picture
     if (WW.sfx) WW.sfx.tick(WW.show.P, on, dt);
     if (WW.grid && seen && (walking || camera.position.z > -4) && WW.grid.work(2.5)) lxStale();
     const st = WW.S; if (st && (st.id === 'curtain-call' || st.id === 'wks-bows') && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call' && st.id !== 'wks-bows') WW.clapped = false;
   }
-  if (WW.which === WKS && WW.show && WW.phase === 'on' && seen) { WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get('wks-a1-s1').P; WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors.opening) WW.api.indoors.opening.update(dt); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
+  if (WW.which === WKS && WW.show && WW.phase === 'on' && seen) { WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get('wks-a1-s1').P || WW.show.mode === 'after'; WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors.opening) WW.api.indoors.opening.update(dt, WW.show.mode === 'after'); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
   wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which === WKS) { wksLift(true); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
   if (on) requestRender();
   return on || WW.phase === 'loading';
@@ -46988,7 +46998,7 @@ function wksWhere(who) {
   const c = (C.cast || []).find(x => x.name && x.name.toLowerCase().includes(who.toLowerCase())), g = c && (c.group || c.obj); return g && g.visible ? [g.position.x, g.position.y, g.position.z] : null;
 }
 function wksDrive(force) {
-  const S = WW.M.sceneAt(WW.D, WW.show ? WW.show.P : -1), A = WW.api, key = `${S.id}|${S.t.toFixed(3)}`; if (!force && !WW.dirty && WW.scene === key) return S;
+  const S = WW.M.sceneAt(WW.D, WW.show ? WW.show.P : -1), A = WW.api, key = `${S.id}|${S.t.toFixed(3)}|${S.closing ?? S.after ?? S.pre ?? ''}`; if (!force && !WW.dirty && WW.scene === key) return S;
   const idNow = WW.scene ? WW.scene.split('|')[0] : '', part = S.change ? 'c' : S.act; WW.scene = key; WW.S = S;
   if (WW.glow) for (const q of WW.glow.p) if (q.at !== q.base) { q.at = q.base; q.x.setLevel(q.base); }   // (as the scenery left them, before it sets them again)
   if (WW.phase === 'on') { const L = (WW.lines || []).filter(q => q.L.hand).flatMap(q => { const f = q.L.key.slice(3); return f === 'marquee' ? ['marquee'] : [f]; }), H = (WW.props || []).filter(p => p.hand).map(p => p.ww), k = L.concat(H).join(); if (k !== (WW.handK || '')) { WW.handK = k; for (const m of [A.outdoors, A.indoors]) if (m.setHand) m.setHand(L.concat(H).filter(id => m.pieces[id])); } }   // (what somebody has in hand on the fly rail or on the deck is left to him)
@@ -46996,7 +47006,7 @@ function wksDrive(force) {
   if (WW.phase === 'on') { wwLines(WKS); wwPropsOn(true); }
   // (their lamps and the painted sky as the scenery itself has just set them: wksGlow takes them down with the look)
   { const G = WW.glow || (WW.glow = { p: [], m: [], sky: null, k: 1 }); if (!G.p.length) for (const m of [A.outdoors, A.indoors]) { for (const [n, x] of Object.entries(m.practicals || {})) G.p.push({ n, x, base: 0, at: -1 }); m.group.traverse(o => { if (o.material && o.material.userData.lxSelf && o.material.uniforms && o.material.uniforms.k) G.sky = o.material.uniforms.k; else if (o.material && o.material.userData.lxSelf && o.material.color && !G.m.some(q => q.m === o.material)) G.m.push({ m: o.material, base: o.material.color.clone(), set: null }); }); } for (const q of G.p) { q.base = q.x.level ?? 1; q.at = q.base; } if (G.sky) { G.k = G.sky.value; } for (const q of G.m) if (!q.set || !q.set.equals(q.m.color)) { q.base.copy(q.m.color); q.set = null; } }
-  if (A.company) { if (!A.company.ride && !A.company.stub) A.company.ride = wksRide; A.company.setScene(S.id, S.t, S); }
+  if (A.company) { if (!A.company.ride && !A.company.stub) A.company.ride = wksRide; A.company.setScene(S.id, S.t, S); if (A.company.group) A.company.group.visible = !(S.closing > 5 || S.after !== undefined || (S.id === 'wks-bows' && S.t > 64.6)); }   // (once the screen is in at the end of an act, whoever is still on is out of sight: some stand in front of it)
   if (A.crew) { const L = WW.D.scenes, i = L.findIndex(s => s.id === S.id), p = L[i - 1]; if (!S.change && S.t < 4 && p && p.work) A.crew.setScene(p.id, p.seconds + WW.D.segs.find(g => g.k === 'change' && g.scene === p).dur + S.t); else A.crew.setScene(S.id, S.t); }   // (the last of the crew are still walking off as the next scene's light comes up)
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }
   requestRender(); return S;
@@ -47036,6 +47046,30 @@ function wksLift(on) {
   // (down with the desk, then empty up to the stalls' floor again, and down to fetch it in the last song)
   if (q !== null && q < -2.69 && WW.S) { const n = WW.D.scenes.findIndex(s => s.id === WW.S.id), a = WW.D.scenes.findIndex(s => s.id === 'wks-a1-s1'), b = WW.D.scenes.findIndex(s => s.id === 'wks-a2-s6'), e = WW.D.scenes[b].seconds - 60, k = n < a ? 0 : WW.S.id === 'wks-bows' ? loSm(THREE.MathUtils.clamp((WW.S.t - 11) / 8, 0, 1)) : n > b ? 0 : n === a ? loSm(THREE.MathUtils.clamp((WW.S.t - 13) / 9, 0, 1)) : n === b ? 1 - loSm(THREE.MathUtils.clamp((WW.S.t - e) / 9, 0, 1)) : 1; q += (L.liftY('SEATING') - VWS.deck - q) * k; }
   const y = q === null ? L.liftY('SEATING') : Math.max(L.stops.BOTTOM, VWS.deck + q), u = q === null ? 1 : 0; WW.liftOn = q !== null; L.v = 0; if (Math.abs(L.y - y) > 1e-5) { L.y = y; vwLiftAt(L); requestRender(); } if (L.stairU !== u) { L.stairU = u; vwStairAt(L); requestRender(); }
+}
+/* THE HOUSE MUSIC (Jack, 2026-12-30: "befor the show and after have it play a bunch of istrumental versions of songs in the same genras as the ones in the show.
+   just embed it from youtube. make it play quitley"): assets/worst-kept-secret-house.json, shuffled, in YouTube's own small player in the corner. It plays
+   while the house is open before the show and again once the bows are over, fades with the house lights as the show starts, and is quieter
+   the further he is from the hall. A video that will not play is passed over. Nothing is asked of YouTube until this show is on the stage and he is in or near the
+   hall with it. All its timing is off dt. */
+const WKH = { d: null, asked: false, p: null, ready: false, box: null, order: [], i: -1, vol: 0, sent: -1, state: -1, bad: new Set(), off: false, failed: false, t: 0, log: [] };
+function wkhWant() {                                          // 0…1: how much of it is wanted at this moment of the evening
+  const S = WW.show; if (!wwIs(WKS) || WW.phase !== 'on' || WW.want === 'off' || !S || WKH.off || WKH.failed) return 0; if (S.P < 0) { WKH.t = 0; return 1; }
+  const a = WW.M.at(WW.D, S.P); if (a.seg.k === 'after') return WKH.t < ((WKH.d && WKH.d.after) || 480) ? 1 : 0; WKH.t = 0; return 0;   // (after the show: until the house has had time to empty)
+}
+function wkhNext() { const L = WKH.d.videos; if (WKH.bad.size >= L.length) { WKH.failed = true; return; } do { if (++WKH.i >= WKH.order.length) { const last = WKH.order[WKH.order.length - 1]; WKH.order = L.map((_, i) => i); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [WKH.order[i], WKH.order[j]] = [WKH.order[j], WKH.order[i]]; } if (WKH.order[0] === last) WKH.order.push(WKH.order.shift()); WKH.i = 0; } } while (WKH.bad.has(L[WKH.order[WKH.i]].id)); const v = L[WKH.order[WKH.i]]; WKH.log.push(v.id); WKH.p.loadVideoById(v.id); WKH.box.querySelector('.t').textContent = `${v.title} · ${v.by}`; }
+function wkhTick(dt) {
+  const want = wkhWant(), near = want ? THREE.MathUtils.clamp(Math.max(bldLevel('vw'), undPlace()), 0, 1) : 0, fade = (WKH.d && WKH.d.fade) || 4;
+  if (want && near > 0.02 && !WKH.asked) {
+    WKH.asked = true; fetch('assets/worst-kept-secret-house.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { WKH.d = d; ytApi(() => {
+      const b = WKH.box = document.createElement('div'); b.id = 'wks-yt'; b.innerHTML = '<div id="wks-yt-p"></div><div class="cap">House music · YouTube<br><span class="t"></span></div><button type="button">Music off</button>'; b.querySelector('button').addEventListener('click', () => { WKH.off = true; }); (document.getElementById('stage') || document.body).append(b);
+      WKH.p = new YT.Player('wks-yt-p', { width: 200, height: 200, playerVars: { playsinline: 1, controls: 1, rel: 0, origin: location.origin }, events: { onReady: () => { WKH.ready = true; WKH.p.setVolume(0); }, onStateChange: e => { WKH.state = e.data; if (e.data === 0) wkhNext(); }, onError: e => { const v = WKH.d.videos[WKH.order[WKH.i]]; WKH.bad.add(v.id); console.info(`house music: passed over "${v.title}" (YouTube error ${e.data})`); wkhNext(); } } });
+    }, () => { WKH.failed = true; console.info('house music: YouTube could not be reached'); }); }, () => { WKH.failed = true; });
+  }
+  if (!WKH.ready) return; if (want && WW.show.P >= 0) WKH.t += dt;
+  const goal = want * near; WKH.vol += THREE.MathUtils.clamp(goal - WKH.vol, -dt / fade, dt / fade); const v = Math.round(((WKH.d && WKH.d.volume) || 12) * WKH.vol * THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1));
+  const on = WKH.vol > 0.01; if (WKH.box.hidden === on) WKH.box.hidden = !on; if (v !== WKH.sent) { WKH.sent = v; WKH.p.setVolume(v); }
+  if (on && goal > 0 && !WKH.going) { WKH.going = true; if (WKH.i < 0) wkhNext(); else WKH.p.playVideo(); } else if (!on && WKH.going) { WKH.going = false; WKH.p.pauseVideo(); }
 }
 // ---- THE BUTTON AT THE TOP
 function wksPress() {
@@ -47087,6 +47121,7 @@ async function wksCheckHeld(o) {
     if (wwIs(WKS) && WW.show) {
       const S = WW.show, keep = [S.P, S.mode], A = WW.api; S.pause();
       for (const k of ['outdoors', 'indoors', 'company', 'crew']) { if (!A[k]) continue; let r; try { r = k === 'crew' ? wksCrewCheck() : await A[k].check(); } catch (e) { r = { pass: false, summary: String(e && e.message || e) }; } const bad = r && (r.rows || []).filter(x => (x.pass ?? x.ok) === false); line(r && (r.pass ?? r.ok) !== false, `${k}: its own check${A[k].stub ? ' (a stand-in)' : ''}${bad && bad.length ? ' — NOT ' + bad.slice(0, 4).map(x => `${x.name}: ${String(x.note || x.detail || (x.list || []).join('; ')).slice(0, 160)}`).join(' | ') : r && r.summary ? ' — ' + String(r.summary).slice(0, 160) : ''}`); }
+      if (WW.house) { const h = await WW.house.check(); line(h.pass, `the house dressed: ${h.pass ? 'its own check' : 'NOT ' + (h.rows || []).filter(r => (r.pass ?? r.ok) === false).slice(0, 4).map(r => r.name).join('; ')}`); }
       { const q = wksUndSeen(); line(!q.length, `nothing of The Understudy in the house, on the stage or in the wings (${WW.und ? WW.und.size : 0} things of it put out of sight, ${WW.undMs} ms)${q.length ? ' — NOT ' + q.slice(0, 6).map(o => { let n = o; while (n && !n.name) n = n.parent; return n ? n.name : '?'; }).join(', ') : ''}`); }
       await S.probe(); const gone = [...S.files.values()].filter(f => f.state === 'absent'), u = asked(); line(!gone.some(f => u.some(x => x.endsWith('/' + f.file))) && !(/\.github\.io$/i.test(location.hostname) && u.some(x => /audio\/local/.test(x))), `the owner's recordings: ${S.files.size - gone.length} of ${S.files.size} on this computer; no missing one ever asked for`);
       if (o.full) {
@@ -47111,7 +47146,8 @@ async function wksCheckHeld(o) {
 { const need = fn => (...a) => WW.show && wwIs(WKS) ? fn(...a) : 'The Worst-Kept Secret is not on the stage: press "Put on The Worst-Kept Secret" at the top (or MIDTOWN.worstKeptSecret.on())', mine = () => WW.which === WKS;
   WW.API2 = { get state() { return mine() ? Object.assign({ on: WW.on, phase: WW.phase, want: WW.want, info: WW.info, scene: WW.scene, lit: !!WW.lit, sources: WW.lit ? UAIR.n : 0, dropped: WW.lit ? UAIR.dropped : 0, lightMs: +WW.lightMs.toFixed(2), modules: WW.note || null }, WW.show ? WW.show.state() : {}) : { on: false, phase: null, want: null }; },
     on: (now = true) => wwPut(now, WKS), off: (now = true) => mine() ? wwOffStage(now) : 'it is not on', press: wksPress, play: need(() => WW.show.play()), pause: need(() => WW.show.pause()), stop: need(() => WW.show.stop()), seek: need(P => WW.show.seek(P)), item: need((id, t) => WW.show.item(id, t)), skipInterval: need(() => WW.show.skipInterval()), panel: need(v => WW.show.panel(v)),
-    light: P => mine() && WW.M ? WW.M.lightAt(WW.D, P ?? WW.show.P, { where: wksWhere }) : null, get show() { return mine() ? WW.show : null; }, get api() { return mine() ? WW.api : {}; }, raw: WW, check: wksCheck }; }
+    light: P => mine() && WW.M ? WW.M.lightAt(WW.D, P ?? WW.show.P, { where: wksWhere }) : null, get show() { return mine() ? WW.show : null; }, get api() { return mine() ? WW.api : {}; }, raw: WW, check: wksCheck,
+    get music() { return { list: WKH.d ? WKH.d.videos.length : null, on: !!WKH.going, volume: WKH.sent, state: WKH.state, now: WKH.d && WKH.i >= 0 ? WKH.d.videos[WKH.order[WKH.i]].title : null, passedOver: [...WKH.bad], failed: WKH.failed, off: WKH.off }; }, musicOn: v => { WKH.off = v === false; }, musicNext: () => { if (WKH.ready) wkhNext(); } }; }
 CHECK_ALL.push(['worstKeptSecret', 'vw', () => wksCheck()]);
 
 /* ---------------------------------------------------------------- WORKING THE STAGE (2026-12-22; Jack: "i want you to make it so i can actually operate the flys and move around props", every house)

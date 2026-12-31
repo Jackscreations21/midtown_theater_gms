@@ -87,9 +87,9 @@ export function tracks() {
   /* THE LOGIN. gauze~: 0 in, 1 wound up; clear~: 0 a picture, 1 gauze with the light behind it. The desk rides the hall's orchestra
      lift (lift~: metres over the deck), down out of sight as the curtain lifts and up again in the last blackout. */
   { const s = sceneOf('wks-code'), c = s ? s.cues : {}, d = sceneOf('wks-a1-s1').cues; if (s) { const a = c.loginOut ?? 0, b = c.loginGone ?? 3.5; own('gauze~', s.n, a, b, [0], [1]); own('clear~', s.n, b, b + .1, [0], [1]); own('codeRoll~', s1, d.codeOut ?? 0, d.codeGone ?? 4.2, [0], [1]); } else { own('clear~', s1, 0, 2.5, [0], [1]); own('gauze~', s1, 1.5, 5.5, [0], [1]); } } own('lift~', s1, 1, 10, [0], [-2.7]);
-  own('clear~', I, 0, 1, [1], [0]); own('gauze~', I, 9, 14, [1], [0]); { const e = sceneOf('wks-a2-entracte').seconds; own('clear~', N.ent, e - 9, e - 7, [0], [1]); own('gauze~', N.ent, e - 8, e - 3, [0], [1]); }
+  own('clear~', I, 0, 1, [1], [0]); own('gauze~', I, 0, .1, [1], [0]); { const e = sceneOf('wks-a2-entracte').seconds, q = sceneOf('wks-a2-entracte').cues || {}, a = q.lift ?? e - 12.5, b = q.fly ?? e - 8.3; own('clear~', N.ent, a, a + 2.4, [0], [1]); own('gauze~', N.ent, b, b + 3.6, [0], [1]); }
   tr('clear~', t6, 0, .1, [1], [0]); tr('gauze~', t6, 0, 4, [1], [0]); { const e = sceneOf('wks-a2-s6').seconds; own('lift~', t6, e + .5, e + 9.7, [-2.7], [0]); }
-  own('clear~', N.epi + 1, 0, 2, [0], [1]); own('gauze~', N.epi + 1, 1, 5, [0], [1]); own('lift~', N.epi + 1, 1, 10, [0], [-2.7]);
+  own('clear~', N.epi + 1, .4, 1.8, [0], [1]); own('gauze~', N.epi + 1, 1.6, 4.4, [0], [1]); own('lift~', N.epi + 1, 1, 10, [0], [-2.7]);
   return T;
 }
 

@@ -8,8 +8,10 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 - **It is in**: sets (#215, #216), company (#217) and this wiring. The button *Put on The Worst-Kept Secret* in the top bar puts it on at once;
   `docs/worst-kept-secret-production.md` is the manual. His script (`docs/shows/worst-kept-secret-script.md`) and his recordings are never committed.
-- **Nobody has watched it move or heard it**: every cue, the talk's pace (nothing spoken is recorded), the Entr'acte's fade and the code's timing want his eye and ear.
-- **Next**: a pass through the whole show for faults; quiet instrumentals from YouTube before and after it (Jack, 2026-12-30).
+- **The second round** (#218 to #223 and the house hook): the opening and title card, the show's screen as its curtain (every change, the interval, the end), the gauze, the
+  proscenium and house dressed, YouTube house music. Seen by its makers only as stills; the timings want his eye and ear.
+- **Open**: the company's walk to and from the dressing rooms (`wks-bows` cues `off` 57, `screen` 61 are theirs); dances that shake back and forth (his words); no voices for
+  the talk; a pass through the whole show for faults.
 - **Not in the money** and not on the timetable; the main session decides with Jack.
 - After any change to the scenery's moves: the crew's plan again (`tools/worst-kept-secret-crew.js`), and the company's (`node tools/worst-kept-secret-choreo.mjs`).
 

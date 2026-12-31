@@ -229,6 +229,16 @@ compare the *same* production across stages instead.
 
 ---
 
+## DONE 2026-12-30, evening: The Worst-Kept Secret, his notes from watching it (#219 to #223 and the house hook)
+
+- **The opening**: green lights over the seats and an idling screen, the login, a title card, that screen up on Mabel at her desk with her computer behind her.
+- **No house curtain** ("dont make the van wezel curten come donw during just make the shows screen come down"): the show's screen is in before it, for every change of set (nine spy jokes),
+  through the interval (nine cards and the login's tries), under the Entr'acte, and after the bows (goodbyes, credits redacted but for the duck).
+- **The gauze** no longer turns the town green: the page's light was landing on the green picture.
+- **The house dressed** (#222): hooked in here (`WW.house`), up only while this show is on.
+- **House music**: 19 instrumentals from YouTube, quiet, before and after the show (`assets/worst-kept-secret-house.json`).
+- **Sound**: scene and song buttons play from there; on Pages he can choose his own recordings once, and the browser keeps them. They are not committed.
+
 ## DONE 2026-12-30: The Worst-Kept Secret on the Van Wezel's stage (#215, #216, #217 and its wiring)
 
 Jack's spy comedy as a second visiting show, on Wrong Way's machinery (banner THE SIXTH SHOW in `midtown.html`; `WW.which`). One press of the button in the
