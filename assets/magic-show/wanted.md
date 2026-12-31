@@ -55,7 +55,7 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 
 | id | tracks | size (x, z, y) | stands |
 |---|---|---|---|
-| `carousel` | `.up` (0.8 s), `.cover` (0.6 s; 1 = gone), `.turn` (goes on growing, 1 in about 9 s), `.lamps` | 3.8 × 1.6, 2.40 to 3.90; under its cover 4.05 × 1.86, 2.42 | home (-9.7, 8.62) |
+| `carousel` | `.top` (0.8 s), `.cover` (0.6 s; 1 = gone), `.turn`; its bulbs burn from the moment the cover goes (`parts.lamps` to hold them) | 3.8 × 1.6; 2.24 high under its cover, 3.90 with its top up; floor 0.45, seats 0.91 at x ±0.95 | home (-11.6, 10.65) |
 | `houseL`, `houseR` | `.seat`, `.fall` (0.7 s, `fall`) | 1.35 × 1.6, 2.1 each | shut at (-0.675, 6.4) and (0.675, 6.4); home (8.42, 8.62) and (9.88, 8.62) |
 | `boothA`, `boothB` | `.seat`, `.open` (0.4 s), `.lamps` | 1.05 × 1.05 on a step 1.66 × 1.66 × 0.12, 2.2 over all | (-4.5, 6.4) and (4.75, 8.85); home (11.50, 8.62) and (13.25, 8.62) |
 

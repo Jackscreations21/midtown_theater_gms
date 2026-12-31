@@ -79,7 +79,7 @@ export const sceneOf = id => SCENES.find(s => s.id === id) || null;
 
 /* ---- SIZES both the builders and the company use (each piece's own frame: x along contract x, y up from the deck under it, z along contract z) */
 export const DIM = {
-  frame: { w: 4.8, d: 2.2, h: 2.6, plat: .15, panel: [-1.3, 1.3, -.70, .70], band: 1.05, flap: .32, tube: .07 }, table: { w: 2.0, d: .88, y: .60, belly: [-.81, .24, -.30, .81, .58, .30], bed: [1.62, .60], down: .24, inset: .12, foot: .20 },
+  frame: { w: 4.8, d: 2.2, h: 2.6, plat: .15, panel: [-1.3, 1.3, -.70, .70], small: [1.85, .495], band: 1.05, flap: .32, tube: .07 }, table: { w: 2.0, d: .88, y: .60, belly: [-.81, .24, -.30, .81, .58, .30], bed: [1.62, .60], down: .24, inset: .12, foot: .20 },
   cage: { w: 1.2, d: 1.2, h: 2.1, hatch: .80, roof: .14, hang: 4.0 }, cabinet: { w: 1.0, h: 2.2, base: 1.3, slab: [.45, .60], shaft: .66, ball: .40 }, case: { w: 1.5, d: .70, h: .70, t: .02 }, car: { l: 3.7, w: 1.65, h: 1.15 }, pallet: { w: 3.8, d: 1.66 }, lifter: { w: 1.2, d: 1.0 },
   traps: { T1: { x: [-1.3, 1.3], z: [5.70, 7.10] }, T2: { x: [-4.95, -4.05], z: [5.95, 6.85] }, T3: { x: [4.0, 5.5], z: [8.10, 9.60] } }, insert: { c: [0, 6.4], side: .66 },
   deck2: { y: -2.20, x: [-5.6, 6.6], z: [5.2, 10.2], stair: { z: [6.9, 7.9], n: 18, x1: 11.46 } }, littleStand: { w: .9, h: .25 }, littleChest: { w: .35, h: .25, d: .22 }, chest: { w: .6, h: .4, d: .35 }, cardTable: { w: 1.2, d: .7, y: .78 },
@@ -154,7 +154,7 @@ const at2 = (p, y = 0, parts = {}) => ({ x: p[0], y, z: p[1], yaw: p[2] || 0, pa
 export const SLOTS = [[-.60, 'top'], [-.36, 'top'], [-.12, 'top'], [.12, 'top'], [.36, 'top'], [.60, 'top'], [-.48, 'front', .16], [-.16, 'front', .40], [.16, 'front', .16], [.48, 'front', .40]].map(([x, k, h]) => (k === 'top' ? { x, y: .60 + .505, z: x % .2 > 0 ? .08 : -.08, dir: [0, -1, 0] } : { x, y: .60 + h, z: .10, dir: [0, 0, 1] }));
 const PIECE = {
   T1: (g) => ({ x: 0, y: g('T1.y'), z: 6.4, yaw: 0, parts: { lid: g('T1.lid'), insert: g('T1.insert') } }), T1bobbin: g => ({ x: 0, y: g('T1bobbin.y'), z: 6.4, yaw: 45, parts: { lid: g('insert.lid') } }), T2: g => ({ x: -4.5, y: 0, z: 6.4, yaw: 0, parts: { lid: g('T2.lid') } }), T3: g => ({ x: 4.75, y: g('T3.y'), z: 8.85, yaw: 0, parts: { lid: g('T3.lid') } }),
-  frame: g => at2(g('frame'), 0, { edge: g('frame.edge'), panel: g('frame.panel'), rear: g('frame.rear') }), cloths: g => at2(g('frame'), 0, { edge: g('frame.edge') }),
+  frame: g => at2(g('frame'), 0, { edge: g('frame.edge'), panel: g('frame.panel'), rear: g('frame.rear'), small: g('frame.small') }), cloths: g => at2(g('frame'), 0, { edge: g('frame.edge') }),
   table: g => at2(g('table'), 0, { bed: g('table.bed'), leaves: g('table.leaves') }), case: g => { const p = g('table'), k = g('case.on'), q = [-13.05, 5.05]; return { x: q[0] + (p[0] - q[0]) * EASE.move(k * 1.4 - .4), y: .60 * EASE.move(k * 1.6), z: q[1] + (p[1] - q[1]) * EASE.move(k * 1.4 - .4), yaw: 90 * (1 - EASE.move(k * 1.4 - .1)), parts: { lid: g('case.lid'), front: g('case.front') } }; },
   rack: g => at2(g('rack')), cabinet: g => at2(g('cabinet'), 0, { door: g('cabinet.door'), floor: g('cabinet.floor'), smoke: g('cabinet.smoke') }),
   cage: g => ({ x: PLACE.cage[0], y: g('cage.y'), z: PLACE.cage[1], yaw: 0, parts: { roof: g('cage.roof'), walls: g('cage.walls'), curtain: g('cage.curtain'), door: g('cage.door'), hatch: g('cage.hatch'), figure: g('cage.figure') } }),
