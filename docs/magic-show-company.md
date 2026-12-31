@@ -1,6 +1,6 @@
 # The Fifth Ace: the company
 
-Thirty-two people, everything they wear and carry, and where each of them is for every second from the doors opening to the last light out. The entry is `assets/magic-show/company.js`.
+Thirty-three people, everything they wear and carry, and where each of them is for every second from the doors opening to the last light out. The entry is `assets/magic-show/company.js`.
 
 ```js
 const co = await (await import('./assets/magic-show/company.js')).build({ THREE, show, night, seatOf, sets });   // show: assets/magic-show-show.json
@@ -21,9 +21,11 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 ## How it is made
 - `track.js`: a `Line` a person, in the evening's seconds: waits, walks, settlings, rides on a piece (`plan.js` `pieceAt`). A leg begins where the last ended, so nobody can be put anywhere. `way()` finds a path round legs, stair holes and pieces. `off()` is where a wing is out of sight.
 - `act1.js`, `act2.js`, `seven.js` (fa-07): the blocking, against the engine's cues and the sets' marks. `evening.js` joins them, reads the crew's pushing jobs off the sets' own movements, seats the volunteers, and writes it all in about 0.7 s when built, so new timings move everything.
+- `intro.js`, `intro-props.js`: fa-01b, the introductions: the blocking, and what they use (all of it carried on and carried off; no set piece is needed, and none of the four depends on the light). Everything is downstage of z 3.6, so a cloth can hang behind it. `co.strokes()` gives the scene's seconds at which the broom touches the deck: they change with the night, and the sound has to follow them.
 - `lives.js`: every object's one life: hand, pocket, a place on a piece, a place on the floor; carried between them. `deck.js`: 51 cards and the one that is chosen; the rope. In fa-07 the blocking itself takes things up and puts them down (`X.take`, `X.put`, … in `evening.js`), so a thing is where its carrier is. P1 alone is not enough: it passed while 39 objects crossed the stage at a walking pace with nobody near them. Garments that come off are one mesh that runs between the body and wherever it is gathered.
 - One of each: given `sets`, the pad, the big door card, the paper roll and the blue silk are the sets' own, taken up here; the sets' doubles of the rest are taken out once, at build.
 - `augustin` and `bell2` are two people, each with a whole evening. After fa-10 T0 the one in the house is `bell2`: the engine's lines for Augustin go to him from fa-12.
+- `v13` comes up in fa-01b and stays for its last trick: front rows, audience right (`SEAT` in evening.js); keep that seat free.
 - `v7` is the plant. `v12` is the first volunteer of fa-08.
 
 ## The rows
@@ -37,6 +39,12 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | 11.1 | the slip is printed after the last choice, and goes through each hand in order |
 | W | whoever stands in a wing is hidden from all twelve seats |
 | P1 | every object, 30 times a second at every handing over, under 6 m/s |
+| P7 | no hand or head goes faster than 9 m/s, seen from the body, at any moment a gesture or a reach begins or ends |
+| I1 | the tree is one mesh with the same parts all through, and nothing of it below the rim is ever outside the pot |
+| I2 | while the rope changes hands, both pairs of wrists are behind the cloth from every seat; the rope goes no faster than 6 m/s |
+| I3 | Silas's way is worked out from the strokes alone: right for all ten hands, and nowhere if the broom is silent |
+| I4 | the second card is behind the rail from every seat until the cards hit, and moves only while they are on the glass |
+| I5 | each thrown card is held, thrown, falls, lies and is swept, and never moves otherwise |
 | P5 | whatever moves has a hand within 0.75 m of its nearest part, or hangs on its threads, or stands on a piece |
 | P6 | whatever lies waiting in a wing is hidden from all twelve seats |
 | P3 | nothing in the company changes visibility, scale, material or parent after it is built |

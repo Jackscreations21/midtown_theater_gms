@@ -44,7 +44,7 @@ scene('fa-01b', 1, 'The Introductions', 346,
        (182, 'cass', "That's Pip. Don't mind Pip."), (186.5, 'pip', 'Am I on?'), (189, 'cass', 'No.'), (216, 'silas', 'This one.'), (224, 'silas', "You'll want these to get home."),
        (232, 'cass', 'Three rules. Keep your card.'), (236, 'cass', 'Watch closely.'), (239, 'cass', "It won't help."), (244, 'cass', 'Now. Cards. Say stop.'), (250, 'v13', 'Stop.'), (267, 'cass', 'This is a window. This is a terrible idea.'), (296, 'cass', 'Yours?'), (297.5, 'v13', 'Mine.'),
        (308, 'cass', 'See that box up there? It was there when you came in.'), (316, 'cass', "Keep an eye on it. We'll want it later.")],
-      [], [[26, 'lock'], [35, 'wind:26'], [64, 'gasp'], [65, 'clap:3'], [71, 'bell'], [73, 'gasp'], [75, 'clap:8'], [114.5, 'laugh'], [128.5, 'laugh'], [143.5, 'cloth'], [144, 'gasp'], [145, 'clap:2'], [150, 'laugh'], [151, 'clap:4'], [190.5, 'laugh'], [219, 'gasp'], [219.6, 'clap:4'],
+      [], [[26, 'lock'], [64, 'gasp'], [65, 'clap:3'], [71, 'bell'], [73, 'gasp'], [75, 'clap:8'], [114.5, 'laugh'], [128.5, 'laugh'], [143.5, 'cloth'], [144, 'gasp'], [145, 'clap:2'], [150, 'laugh'], [151, 'clap:4'], [190.5, 'laugh'], [219, 'gasp'], [219.6, 'clap:4'],
            [276.4, 'cards'], [278, 'gasp'], [284, 'gasp'], [298.5, 'clap:8']], [(1, 324, 'room'), (35, 28, 'box')],
       [(0, 'out'), (344, 'game')])
 scene('fa-02', 1, 'Everyone Pick a Picture', 370,
