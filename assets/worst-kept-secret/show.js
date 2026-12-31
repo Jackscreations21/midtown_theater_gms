@@ -372,6 +372,13 @@ function noise1(x, what, lv) {
 // ---------------------------------------------------------------- THE SHOW
 const fmt = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const DIR = 'assets/audio/local/worst-kept-secret/';
+/* HIS RECORDINGS KEPT BY THE BROWSER: on the live site there is no folder to look in, so the panel lets him choose the files from his own computer, once; they are put
+   in this browser's own store (IndexedDB) on this computer, and nothing of them is sent anywhere. The local copy finds them there too. */
+const KEEP = (() => {
+  const open = () => new Promise((ok, no) => { const r = indexedDB.open('midtown-worst-kept-secret', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const run = async (mode, f) => { const d = await open(); try { return await new Promise((ok, no) => { const t = d.transaction('files', mode), q = f(t.objectStore('files')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { d.close(); } };
+  return { names: () => run('readonly', s => s.getAllKeys()), get: k => run('readonly', s => s.get(k)), put: (k, b) => run('readwrite', s => s.put(b, k)), clear: () => run('readwrite', s => s.clear()) };
+})();
 /* host: { level(routed) how loud the hall is where the camera stands, volume(), ctx() → { ctx, input, routed } | null, changed(), view(), stage, hud() } */
 export class Show {
   constructor(D, host) {
@@ -387,19 +394,28 @@ export class Show {
       if (!/\.github\.io$/i.test(location.hostname)) try {
         if ((await list('assets/audio/')).includes('local/') && (await list('assets/audio/local/')).includes('worst-kept-secret/')) { const a = await list(DIR); for (const n of a) have.add(DIR + n); if (a.includes('show/')) for (const n of await list(DIR + 'show/')) have.add(DIR + 'show/' + n); }
       } catch (e) { /* none */ }
+      let kept = []; try { kept = await KEEP.names(); } catch (e) { /* no store in this browser */ }
+      for (const f of this.files.values()) { f.kept = !have.has(f.file) && kept.includes(f.file); if (f.kept) have.add(f.file); }
       for (const f of this.files.values()) f.state = !f.file.startsWith(DIR) || have.has(f.file) ? 'here' : 'absent';
       this.probed = true; this.missing = [...this.files.values()].filter(f => f.state === 'absent').length;
       console.info(`worst-kept secret: ${this.files.size - this.missing} of ${this.files.size} of the owner's recordings on this computer${this.missing ? ' — the missing ones run silent on the same clock' : ''}`); this.ui(true);
     })());
   }
+  // the files he has chosen → each to the recording it is, by its name (show/01.mp3 … 13.mp3, 00-login.mp3, 04-ive-got-a-clipboard.mp3), kept; the show uses them at once
+  async choose(list) {
+    let n = 0; this.picking = 'Keeping your recordings…'; this.ui(true);
+    for (const q of list) { const path = (q.webkitRelativePath || q.name).replace(/\\/g, '/'), name = path.split('/').pop().toLowerCase(), f = [...this.files.values()].find(x => x.file.split('/').pop() === name); if (!f || !q.size) continue; n++; this.picking = `Keeping your recordings… ${n}`; this.ui(true); const b = new Blob([await q.arrayBuffer()], { type: 'audio/mpeg' }); try { await KEEP.put(f.file, b); f.kept = true; f.state = 'here'; } catch (e) { this.picking = 'This browser would not keep them (is it a private window, or full?): they play until the page is closed.'; if (f.url) URL.revokeObjectURL(f.url); f.url = URL.createObjectURL(b); f.held = true; f.state = 'here'; } }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* as it is */ }
+    this.missing = [...this.files.values()].filter(f => f.state === 'absent').length; if (/^Keeping/.test(this.picking)) this.picking = n ? '' : 'None of those is one of the show\'s recordings: choose the folder worst-kept-secret (it has 00-login.mp3 and a folder called show in it).'; this.ui(true); this.host.changed(); return n;
+  }
   fetchFile(f) {
-    if (!f || f.url || f.wait || f.state !== 'here') return; this.requests.push(f.file);
-    f.wait = fetch(f.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); }).then(b => { f.wait = null; if (this.dead) return; f.url = URL.createObjectURL(b); this.ui(true); }, e => { f.wait = null; f.state = 'failed'; console.warn(`worst-kept secret: ${f.file} could not be read (${e && e.message || e}): it runs silent`); });
+    if (!f || f.url || f.wait || f.state !== 'here') return; if (!f.kept) this.requests.push(f.file);
+    f.wait = (f.kept ? KEEP.get(f.file).then(b => b || Promise.reject(new Error('no longer kept'))) : fetch(f.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })).then(b => { f.wait = null; if (this.dead) return; f.url = URL.createObjectURL(b); this.ui(true); }, e => { f.wait = null; f.state = 'failed'; console.warn(`worst-kept secret: ${f.file} could not be read (${e && e.message || e}): it runs silent`); });
   }
   // the recordings of the next two minutes are held; the rest are let go (fetched again on a seek back)
   warm() {
     const near = new Set(), D = this.D, P = Math.max(0, this.P), I = D.interval, Q = P >= I.t0 && P < D.act2 ? D.act2 : P; for (const c of D.clips) if (c.P0 < Q + 130 && c.P0 + c.len > P - 5) near.add(c.file);
-    for (const f of this.files.values()) if (near.has(f.file)) this.fetchFile(f); else if (f.url) { for (const c of D.clips) if (c.file === f.file) this.drop(c.id); URL.revokeObjectURL(f.url); f.url = null; }
+    for (const f of this.files.values()) if (near.has(f.file)) this.fetchFile(f); else if (f.url && !f.held) { for (const c of D.clips) if (c.file === f.file) this.drop(c.id); URL.revokeObjectURL(f.url); f.url = null; }
   }
   drop(id) { const e = this.els.get(id); if (!e) return; e.a.pause(); e.a.removeAttribute('src'); e.a.load(); if (e.nodes) for (const n of e.nodes) try { n.disconnect(); } catch (x) { /* gone */ } this.els.delete(id); }
   elOf(c) {
@@ -463,9 +479,10 @@ export class Show {
     const el = this.el = document.createElement('div'); el.id = 'wksp'; el.hidden = true;
     el.innerHTML = `<div class="head"><b>The Worst-Kept Secret · the Van Wezel</b><button class="x" title="Hide the panel (the show runs on)">Hide</button></div><div class="st"></div>
 <div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show, the curtain in, held for Play">■ Stop</button><button class="sk" title="Straight to the Entr'acte: the band under the house lights">Skip the intermission</button><button class="vw" title="The centre stalls">Seats</button></div>
-<input class="sc" type="range" min="0" max="${Math.round(this.D.len)}" step="1" value="0" aria-label="Where the show is (seconds from the start)"><div class="note au"></div><h4>Act One</h4><div class="ro r1"></div><h4>Act Two</h4><div class="ro r2"></div>`;
+<input class="sc" type="range" min="0" max="${Math.round(this.D.len)}" step="1" value="0" aria-label="Where the show is (seconds from the start)"><div class="note au"></div><div class="row pk" hidden><button class="fo">Choose my recordings…</button><input type="file" webkitdirectory multiple hidden></div><h4>Act One</h4><div class="ro r1"></div><h4>Act Two</h4><div class="ro r2"></div>`;
     const q = s => el.querySelector(s);
     q('.x').addEventListener('click', () => { this.panel(false); this.host.hud(false); }); q('.pl').addEventListener('click', () => this.play()); q('.pa').addEventListener('click', () => this.pause()); q('.so').addEventListener('click', () => this.stop());
+    q('.fo').addEventListener('click', () => q('.pk input').click()); q('.fo').title = 'Choose the folder worst-kept-secret on your computer, once: this browser keeps the songs for the show. Nothing is uploaded.'; q('.pk input').addEventListener('change', e => { this.choose([...e.target.files]); e.target.value = ''; });
     q('.sk').addEventListener('click', () => this.skipInterval()); q('.vw').addEventListener('click', () => this.host.view());
     q('.sc').addEventListener('input', () => { this.drag = true; this.seek(+q('.sc').value); }); q('.sc').addEventListener('change', () => { this.drag = false; if (this.fresh) this.play(); this.fresh = false; }); q('.sc').addEventListener('pointerdown', () => { this.fresh = this.mode === 'hold' || this.mode === 'after'; });   // (let go of from the top, it plays from there; paused, it stays paused)
     for (const it of this.D.items) { const b = document.createElement('button'); b.dataset.i = it.i; if (it.kind === 'song') b.className = 'song'; const s = document.createElement('span'); s.textContent = (it.kind === 'song' ? '♪ ' : '') + it.title; const l = document.createElement('span'); l.textContent = fmt(Math.round(it.len)); b.append(s, l); b.title = 'Play from here'; b.addEventListener('click', () => { this.item(it.i); this.play(); });   // (Jack, 2026-12-30: "the music didnt play": a scene or song pressed from the top stood there paused)
@@ -478,7 +495,8 @@ export class Show {
     const where = s.mode === 'hold' ? 'At the top, the curtain in: Play starts the show' : s.part === 'interval' ? `The intermission: Act Two in ${fmt(s.left)}` : s.item ? `${s.item.title} ${fmt(s.item.at)} / ${fmt(s.item.of)}` : `${s.name} (${fmt(s.left)})`;
     set(q('.st'), `${s.mode === 'pause' ? 'Paused (press Play): ' : s.mode === 'after' ? 'After the show: ' : ''}${where}${s.note ? '\n' + cap(s.note) : ''}`);
     q('.pa').disabled = s.mode !== 'play'; q('.pl').disabled = s.mode === 'play'; q('.sk').hidden = s.part !== 'interval'; if (!this.drag) q('.sc').value = String(Math.max(0, Math.round(this.P)));
-    set(q('.au'), !this.probed ? 'Looking for your recordings on this computer…' : this.missing ? `${this.missing} of the ${this.files.size} recordings ${this.missing === 1 ? 'is' : 'are'} not included with the game: ${this.missing === 1 ? 'it runs' : 'those run'} silent, on the same clock.` : 'Playing your own recordings from this computer. The talking has no voices yet.');
+    q('.pk').hidden = !this.probed || !this.missing;
+    set(q('.au'), this.picking ? this.picking : !this.probed ? 'Looking for your recordings on this computer…' : this.missing ? `${this.missing} of the ${this.files.size} recordings ${this.missing === 1 ? 'is' : 'are'} not included with the game, so ${this.missing === 1 ? 'it runs' : 'they run'} silent. If you have them, press Choose my recordings and pick the folder worst-kept-secret: this browser keeps them on this computer, and nothing is uploaded.` : 'Playing your own recordings from this computer. The talking has no voices yet.');
     const cur = s.item ? s.item.i : -1, sc = this.D.byId.get(s.scene), sci = sc ? sc.i : -1; for (const b of el.querySelectorAll('.ro button')) { const v = String(+b.dataset.i === cur || +b.dataset.i === sci); if (b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); }
   }
 }
