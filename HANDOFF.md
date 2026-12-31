@@ -229,6 +229,24 @@ compare the *same* production across stages instead.
 
 ---
 
+## DONE 2026-12-31, the small hours: The Worst-Kept Secret, the full-show pass and the cast off the stage (#224 to #230)
+
+Jack, before going to bed: "after all this finnish i want you to have a helper go through the entire show and look for anything"; "i also dont want all the people to apear on the stage .
+i want it to be like th eunderstudy where they walk up from there drssing romos then go onstage"; "there are also a bunch of times when i think the actors are supposed to be dancing but
+they shake back and forthe really fast"; "the actors walk off stage after bows".
+
+- **#228, the company off the stage**: everybody at a mirror in the Van Wezel's dressing rooms, up the corridor and stairs to the right wing, down again in gaps of three minutes or more,
+  the interval, the walk-off after the bows from the `off` cue (`offstage.js`, `assets/worst-kept-secret-offstage.json`, planner `tools/worst-kept-secret-offstage.js`: run it again after any
+  change to blocking, times, set moves or the crew plan). Nobody nearer the house than 1.0 m while the screen moves (`screen` row).
+- **The dances**: `tools/worst-kept-secret/stage.mjs` read each line's sort number as its playback speed, so 177 dances ran many times too fast. Mended; `dances` row. Measured again in #229.
+- **The pass** (#224 to #227, #229, #230; `docs/worst-kept-secret-pass.md` lists every fault): crew in front of the screen and from nowhere; followspots aimed a metre over every singer;
+  the town hall's window, map and sign; the club's light; the blackout's lit windows; the epilogue's crowd; pose snaps 623 to 119; singers opened to the house; coats creased;
+  the Van Wezel's street signs name this show while it is on. Not this show's, found on the way: the Van Wezel's front promised a show on New Year's Eve, Carol Morsani's marquee
+  had lost its name, and the Trapdoor's check failed before its first session of the day (the check was wrong, not the building).
+- **Ruled**: his recordings are NOT committed (he asked for it "how you did it with beetlejuice"; they are other artists' recordings under his friend's voices, so it was declined, and
+  *Choose my recordings* keeps them in his own browser instead). The show is not in the money or the timetable: his to decide.
+- **Outside the repository**: whole-act Synthesizer V files with talk tracks for his friend, a cue sheet and spoken previews of the talk, song 4's new chorus and tune.
+
 ## DONE 2026-12-30, evening: The Worst-Kept Secret, his notes from watching it (#219 to #223 and the house hook)
 
 - **The opening**: green lights over the seats and an idling screen, the login, a title card, that screen up on Mabel at her desk with her computer behind her.
