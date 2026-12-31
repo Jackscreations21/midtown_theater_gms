@@ -48,7 +48,7 @@ legal move is, and never helps. It can be turned over, or put in the pocket. The
 
 Room is made in the hall's floor and understage for the set (`visit.cuts`, `visit.clear`) and put back afterwards. The walls and the arch are dressed (`house-dressing.js`, `docs/magic-show-scenery.md`); in a blackout its glimmer goes out too.
 
-Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
+The forestage lift stands level with the stage (`visit.forestage`), its stair rolled in. Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
 
 ## The audience and the company's own seats
 

@@ -979,7 +979,7 @@ PRODUCTIONS['worst-kept-secret'].visit = { pre: 'wks', api: 'worstKeptSecret', s
 PRODUCTIONS['double-double'].visit = { pre: 'dd', api: 'doubleDouble', short: 'Double, Double', sets: ['sets', 'screens'], first: 'dd-a1-s1', screenIn: (S, D) => S.closing > 1 || S.after !== undefined || S.id === 'dd-last' || S.id === 'dd-intermission' || (S.id === 'dd-bows' && S.t > D.byId.get('dd-bows').len - 0.5), music: 'assets/double-double-house.json', dress: 'assets/double-double/house-dressing.js', alone: ['desk'], lift: false, ball: [[-8.6, -0.4, 0.9], [8.6, 7.6, 9.6]],
   full: [['dd-prologue', 12], ['dd-prologue', 36], ['dd-desk', 12], ['dd-01', 40], ['dd-02', 60], ['dd-03', 60], ['dd-04', 95], ['dd-05', 100], ['dd-06', 60], ['dd-07', 60], ['dd-08', 60], ['dd-09', 60], ['dd-10', 60], ['dd-10', 180], ['dd-11', 60], ['dd-12', 60], ['dd-13', 40], ['dd-14', 60], ['dd-15', 150], ['dd-16', 40], ['dd-17', 90], ['dd-18', 80], ['dd-19', 120], ['dd-bows', 20]] };
 // (dir: its folder, where that is not its key; flies: the house's own line sets that are out for it; quiet: its check says which rows failed by number only; unlit: what of the house is painted with its own light, by name, and how little of it is left in a blackout: the exit and step lights a little)
-PRODUCTIONS['fifth-ace'].visit = { pre: 'fa', api: 'fifthAce', short: PRODUCTIONS['fifth-ace'].name.replace(/^The /, ''), dir: 'magic-show', sets: ['sets', 'screens'], first: 'fa-01', screenIn: () => false, music: null, dress: 'assets/magic-show/house-dressing.js', lift: false, ball: [[-8.6, -0.4, 0.9], [8.6, 7.6, 9.6]], flies: [2, 14, 26, 38], quiet: true,
+PRODUCTIONS['fifth-ace'].visit = { pre: 'fa', api: 'fifthAce', short: PRODUCTIONS['fifth-ace'].name.replace(/^The /, ''), dir: 'magic-show', sets: ['sets', 'screens'], first: 'fa-01', screenIn: () => false, music: null, dress: 'assets/magic-show/house-dressing.js', lift: false, forestage: 'STAGE', ball: [[-8.6, -0.4, 0.9], [8.6, 7.6, 9.6]], flies: [2, 14, 26, 38], quiet: true,
   cuts: (H => [['vw: stage_tex_45', H.map(b => [...b, -0.4, 0.02])], ['vw flies: floors', H.map(b => [...b, -0.05, 0.05])], ...['vw: exterior_tex_28', 'vw: exterior_tex_29'].map(n => [n, [[71.4, 88.5, 5.2, 10.2, -1.95, -0.32]]]), ...['steel', 'ply'].map(n => ['vw store: under: solid: ' + n, [[71.4, 88.6, 5.1, 10.3, -5.3, -1.9]]])])([[75.7, 78.3, 5.7, 7.1], [72.05, 72.95, 5.95, 6.85], [81, 82.5, 8.1, 9.6]]), clear: [71.4, 88.6, 5.1, 10.3, -5.4, -1.9], unlit: [[/^vw: house_unlit$/, 0.10], [/^vw: (basement_|house_tex_38$)/, 0.02], [/^vw lift stair: /, 0.03], [/^stagecraft: /, 0.02]],
   full: [['fa-01', 12], ['fa-01', 24], ['fa-01', 30], ['fa-01', 46.6], ['fa-01', 70], ['fa-02', 60], ['fa-02', 230], ['fa-03', 60], ['fa-04', 120], ['fa-05', 100], ['fa-splice', 60], ['fa-06', 60], ['fa-06', 240], ['fa-06', 298], ['fa-07', 3], ['fa-07', 40], ['fa-07', 70], ['fa-07', 194], ['fa-08', 70], ['fa-09', 100], ['fa-10', 110], ['fa-11', 150], ['fa-12', 120], ['fa-12', 182], ['fa-12', 210], ['fa-12', 338.2], ['fa-bows', 20]] };
 // its state (declared here: the hooks beside the Understudy's ask it from the first frame)
@@ -46254,7 +46254,7 @@ function loPoseThings(P, t) {
 // the lift, its stair, the dock door, the ghost light at t
 function loPoseHall(P, t) {
   const L = vwLift; if (L) { const y = loLiftY(P, t), su = P.stair.length ? loKeysAt(P.stair, t, 1) : 1;
-    if (Math.abs(L.y - y) > 1e-5) { L.y = y; vwLiftAt(L); } if (Math.abs(L.stairU - su) > 1e-5) { L.stairU = su; vwStairAt(L); } L.v = 0; L.state = L.target = 'SEATING'; }
+    if (!WW.fore && Math.abs(L.y - y) > 1e-5) { L.y = y; vwLiftAt(L); } if (!WW.fore && Math.abs(L.stairU - su) > 1e-5) { L.stairU = su; vwStairAt(L); } L.v = 0; L.state = L.target = 'SEATING'; }
   if (vwStore && vwStore.api) vwStore.api.setDoor(P.door.length ? loKeysAt(P.door, t, 0) : 0);
   const pd = LO.pitDoor || (LO.pitDoor = DOORS.list.find(e => e.name === 'Van Wezel orchestra pit')); if (pd) { const w = !!(P.pitOpen && t >= P.pitOpen[0] && t <= P.pitOpen[1]); if (!!pd.want !== w) pd.want = w; }   // (THE DOORS animate it, off dt)
   const r = GHOST.list[2]; if (r && WW.on) { if (r.want) ghostSet(2, false, wwName() + ' is on the stage', 1.2); }   // (THE FIFTH SHOW)
@@ -46611,7 +46611,7 @@ function wwOffStage(now = WW.atOnce) {
   return wwSay(now ? 'The Understudy back at once' : `The curtain in; then ${wwName()} goes and The Understudy is loaded in`);
 }
 function wwStrike() {                                         // Wrong Way off: everything of it let go, everything it moved put back, The Understudy in
-  const now = WW.now; stShowing(null); wwLightOff(); wwLines(0); wwHouseLines(null); wwFliesOut(null); wwCuts(false); wwLiveOff(); wwKeepOff(); wwChain(false); wwDock(null); wksLift(false); wksUnd(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
+  const now = WW.now; stShowing(null); wwLightOff(); wwLines(0); wwHouseLines(null); wwFliesOut(null); wwCuts(false); wwForestage(false); wwLiveOff(); wwKeepOff(); wwChain(false); wwDock(null); wksLift(false); wksUnd(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
   if (WW.show) WW.show.dispose();
   if (WW.house) { WW.house.dispose(); WW.house = null; }
   for (const k of Object.keys(WW.api).reverse()) { const m = WW.api[k]; if (m) try { m.dispose(); } catch (e) { console.warn(`${wwName()}: ${k} —`, e); } }
@@ -46800,6 +46800,12 @@ function wwHouseLines(s) {
   if (!WW.units) { WW.units = []; for (const [ch, r] of wwRigMap()) { const q = r.r.unit, n = ch >= 21 && ch <= 26 ? 5 : ch >= 31 && ch <= 38 ? 16 : 0; if (n) WW.units.push({ q, y: q.position.y, n }); } }
   for (const u of WW.units) { u.q.position.y = u.y + up(u.n); u.q.updateMatrixWorld(true); } if (s === null) WW.units = null; requestRender();
 }
+/* THE FORESTAGE LIFT held level with the stage for a visiting show (visit.forestage; Jack: "the stage lift shoudl be all the way up"), its stair rolled in; back at the stalls' floor after it.
+   Left alone if somebody has sent it somewhere himself */
+function wwForestage(on) {
+  const L = vwLift, to = (wwVisit() || {}).forestage; if (!L || (!to && !WW.fore) || (!on && !WW.fore)) return; if (L.state !== 'SEATING' || L.target !== 'SEATING') { WW.fore = null; return; }
+  const y = L.liftY(on ? to : 'SEATING'), u = on ? 0 : 1; WW.fore = on ? to : null; L.v = 0; if (Math.abs(L.y - y) > 1e-5) { L.y = y; vwLiftAt(L); colliderStale(); requestRender(); } if (L.stairU !== u) { L.stairU = u; vwStairAt(L); requestRender(); }
+}
 /* SEATS KEPT for a visiting show's own people in the house (company.kept: [x, z] in its frame): nobody of the audience's sits within reach of them, whoever is there already goes, and
    after the show they may be sold again */
 function wwKeep(A) {
@@ -46955,7 +46961,7 @@ function wwTick(dt) {
   }
   if (wwVisit() && WW.phase === 'on') stShowing(wwName());
   if (wwVisit() && WW.show && WW.phase === 'on' && seen) { WW.run = (WW.run || 0) + Math.min(dt, 0.1); WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get(wwVisit().first).P || WW.show.mode === 'after' || (!!WW.api.screens && !!WW.S && WW.S.after !== undefined); WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors && WW.api.indoors.opening) WW.api.indoors.opening.update(dt, WW.show.mode === 'after'); if (WW.api.screens) WW.api.screens.update(dt); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
-  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (wwVisit()) { if (wwVisit().lift) wksLift(true); wwFliesOut(wwVisit().flies || null); wwCuts(true); if (WW.kept && vwAud && WW.keptBy !== vwAud) wwKeep(vwAud); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
+  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (wwVisit()) { if (wwVisit().lift) wksLift(true); wwFliesOut(wwVisit().flies || null); wwCuts(true); wwForestage(true); if (WW.kept && vwAud && WW.keptBy !== vwAud) wwKeep(vwAud); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
   if (on) requestRender();
   return on || WW.phase === 'loading';
 }

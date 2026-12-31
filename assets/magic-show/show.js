@@ -30,7 +30,7 @@ export function compile(show, plan) {
   const I = add('interval', rest - TIMES.close, { act: 0, scene: bare('fa-intermission', rest), name: 'The intermission' }); two.forEach(play); const len = P; add('after', TIMES.after, { act: 2, scene: bare('fa-after', TIMES.after), name: 'After the show' });
   if (plan && plan.SCENES) { for (const s of plan.SCENES) { const q = J.get(s.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, q.cues); s.screen = q.screen; } else if (s.id === 'fa-intermission') s.seconds = rest; } if (plan.retime) plan.retime(); }
   fx.sort((a, b) => a.P - b.P); says.sort((a, b) => a.P - b.P);
-  const D = { title: show.title, line: show.line, segs, items, byId, clips, fx, beds, says, len, end: P, interval: I, act2: I.t0 + I.dur, scenes: segs.filter(s => s.k === 'scene').map(s => s.scene), plan: Object.assign({}, plan), raw: show, idle: 0, placeholder: [], optional: new Set(), files: [...new Set(clips.map(c => c.file))] };
+  const D = { title: show.title, line: show.line, segs, items, byId, clips, fx, beds, says, len, end: P, interval: I, act2: I.t0 + I.dur, scenes: segs.filter(s => s.k === 'scene').map(s => s.scene), plan: Object.assign({}, plan), raw: show, idle: 425, placeholder: [], optional: new Set(), files: [...new Set(clips.map(c => c.file))] };
   D.setNight = seed => { D.night = night(seed); for (const l of says) l.text = fill(D.night, l.raw); }; D.setNight(+SEED || (typeof window === 'undefined' ? 1 : another())); return D;   // (the night is settled as the show is put on: the company's evening is written for it)
 }
 export function at(D, P) {

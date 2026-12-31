@@ -3915,3 +3915,5 @@ include the place a failure would show — the corridor behind the house, not on
 - **A shader that moves its own corners is drawn unmoved by the light pass.** `lxAlbedoOf` swaps every material for a plain one: the magic show's lamp lenses became one black 2 m square at centre front, hiding everybody's
   legs, and looked like a piece of scenery. `userData.lxShape` keeps the shader's own shape. To find such a thing, hide meshes one at a time and compare the pixel; a raycast finds nothing.
 - **`LineSegments` go through the light pass too**, a whole pixel wide and with their own depth: a 0.4 mm thread came out as a lit strip. `depthWrite: false`, and an opacity of as much of the pixel as it fills.
+- **Two owners of one lift.** The load-out's struck pose sets the forestage lift every frame; the visiting show set it back every frame, and each time the whole collision grid was built again: 5 frames a second. Whoever has it says so
+  (`WW.fore`), and the other leaves it. When a page is slow, take a processor profile before blaming what was added to the picture. And time nothing in the first minute: the page is still posing the Trapdoor's people.
