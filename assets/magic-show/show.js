@@ -15,7 +15,9 @@ import { buildStub, stubCompany } from './stub.js';
 export { CHANNELS, seatOf, sourcesOf, applyLamps, stubCompany }; export const stubSet = (ctx, D) => buildStub({ THREE: ctx.THREE, D });
 
 // ---------------------------------------------------------------- THE EVENING
-const PRE = 1800;                                              // seconds of business before the show; pressed before it is over, the rest of it is cut once the house is dark
+/* BEFORE THE SHOW: half an hour of business, of which the house sees a few minutes, round and round (loop). Everybody is where they were at each of the joins (joins: [from, to]), so that nobody
+   changes place in one; the honesty row looks. Play waits while somebody is on the way across (busy), and then the last of it is played out as the house goes down (go) */
+export const PRE = { seconds: 1800, loop: [1300, 1520], busy: [1407, 1470], go: 1679.4, joins: [[1520, 1300], [1470, 1679.4], [1500, 1679.4], [1310, 1679.4], [1400, 1679.4], [1686.4, 1799.9], [1689, 1799.9]] };
 export const TIMES = { open: 7, close: 8, after: 30 };
 const SEED = (/[?&]night=(\d+)/.exec(typeof location === 'undefined' ? '' : location.search) || [])[1];
 const another = () => 1 + Math.floor(Math.random() * 99999);
@@ -30,7 +32,8 @@ export function compile(show, plan) {
   const I = add('interval', rest - TIMES.close, { act: 0, scene: bare('fa-intermission', rest), name: 'The intermission' }); two.forEach(play); const len = P; add('after', TIMES.after, { act: 2, scene: bare('fa-after', TIMES.after), name: 'After the show' });
   if (plan && plan.SCENES) { for (const s of plan.SCENES) { const q = J.get(s.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, q.cues); s.screen = q.screen; } else if (s.id === 'fa-intermission') s.seconds = rest; } if (plan.retime) plan.retime(); }
   fx.sort((a, b) => a.P - b.P); says.sort((a, b) => a.P - b.P);
-  const D = { title: show.title, line: show.line, segs, items, byId, clips, fx, beds, says, len, end: P, interval: I, act2: I.t0 + I.dur, scenes: segs.filter(s => s.k === 'scene').map(s => s.scene), plan: Object.assign({}, plan), raw: show, idle: 425, placeholder: [], optional: new Set(), files: [...new Set(clips.map(c => c.file))] };
+  const D = { title: show.title, line: show.line, segs, items, byId, clips, fx, beds, says, len, end: P, interval: I, act2: I.t0 + I.dur, scenes: segs.filter(s => s.k === 'scene').map(s => s.scene), plan: Object.assign({}, plan), raw: show, idle: 1385, placeholder: [], optional: new Set(), files: [...new Set(clips.map(c => c.file))] };
+  D.refill = rows => { if (rows) D.night.rows = rows; for (const l of says) l.text = fill(D.night, l.raw); };
   D.setNight = seed => { D.night = night(seed); for (const l of says) l.text = fill(D.night, l.raw); }; D.setNight(+SEED || (typeof window === 'undefined' ? 1 : another())); return D;   // (the night is settled as the show is put on: the company's evening is written for it)
 }
 export function at(D, P) {
@@ -40,7 +43,8 @@ export const sayAt = (D, P) => { for (const l of D.says) { if (l.P > P) break; i
 /* what the sets and the company are asked for at P: { act, id, t, cues, say, night }. Before the show the pre-show business runs on its own clock (D.idle), and on through the house going down */
 export function sceneAt(D, P) {
   const { seg, t, top } = at(D, P), s = seg.scene, o = { act: seg.act, id: s.id, t, cues: s.cues, say: null, night: D.night, change: null };
-  if (seg.k === 'open') return Object.assign(o, { id: 'fa-preshow', t: !top && t > 6.5 ? PRE - seg.dur + t : Math.min(PRE - 60, D.idle + (top ? 0 : t)), cues: {}, pre: top ? -seg.dur : t - seg.dur }); if (seg.k === 'close') return Object.assign(o, { id: 'fa-intermission', t, cues: {}, closing: t }); if (seg.k === 'interval') o.t = TIMES.close + t;   // (the interval begins with the last hit: its first seconds are the end of the act) if (seg.k === 'after') return Object.assign(o, { after: t });
+  if (seg.k === 'open') return Object.assign(o, { id: 'fa-preshow', t: D.idle + (top ? 0 : t), cues: {}, pre: top ? -seg.dur : t - seg.dur }); if (seg.k === 'close') return Object.assign(o, { id: 'fa-intermission', t, cues: {}, closing: t }); if (seg.k === 'after') return Object.assign(o, { after: t });
+  if (seg.k === 'interval') o.t = TIMES.close + t;             // (the interval begins with the last hit: its first seconds are the end of the act)
   const l = sayAt(D, P); if (l) o.say = l.who; return o;
 }
 export const curtainAt = () => 0;
@@ -57,21 +61,28 @@ export const lightAt = (D, P, opt) => light(D, P, opt, { at, pictureAt });
 // ---------------------------------------------------------------- THE SHOW
 const SPEC = { key: 'fifth-ace', folder: 'worst-kept-secret', at, curtainAt, after: TIMES.after, full: 'The two recordings are here. The people speak with this browser\'s own voices for now, and their words are over the stage.', hint: 'it has 00-login.mp3 and 04-ive-got-a-clipboard.mp3 in it', skip: 'Straight to Act Two' };
 export class Show extends Player {
-  constructor(D, host) { super(D, host, Object.assign({ title: D.title }, SPEC)); this.speech = new Speech(D.says, () => host.level(false) * host.volume()); this.beds = new Beds(D.beds); this.hits = []; this.card = new Card({ D, stage: host.stage }); }
+  constructor(D, host) { super(D, host, Object.assign({ title: D.title }, SPEC)); this.speech = new Speech(D.says, () => host.level(false) * host.volume()); this.beds = new Beds(D.beds); this.hits = []; const it = D.byId.get('fa-01b'); if (it && host.strokes) { D.fx = D.fx.filter(q => q.what !== 'stroke').concat(host.strokes().map(t => ({ P: it.P + t, what: 'stroke' }))).sort((a, b) => a.P - b.P); } this.card = new Card({ D, stage: host.stage }); }
   noises(P0, P1) {                                             // the made-up sounds between two moments of the clock; the audience's are the audience's own where there is one
     if (P1 <= P0 || P1 - P0 > .6) return; for (const e of this.D.fx) { if (e.P < P0) continue; if (e.P >= P1) break; const k = e.what.split(':'), crowd = HOUSE.has(k[0]); if (crowd && this.host.house && this.host.house(k[0], +k[1] || 1)) continue; const x = this.host.ctx(); if (!x) continue; const h = hit(x, e.what, this.host.level(!!x.routed) * this.host.volume() * (crowd ? (this.host.crowd ? this.host.crowd() : 0) : 1)); if (h) { this.played = (this.played || 0) + 1; this.hits.push(h); } }
   }
   setNoises() {}                                              // (its sounds are in the timing file)
   quiet() { for (const h of this.hits) { const t = h.out.context.currentTime; if (h.till > t) h.out.gain.setTargetAtTime(0, t, .03); } this.hits = []; }
-  tick(dt) { const r = super.tick(dt), on = this.mode === 'play'; this.card.tick(this.P, this.host.uv ? this.host.uv() : 0, this.host.level(false) > .3); this.speech.tick(this.P, on); this.beds.tick(this.P, on, this.host); if (!on && this.hits.length) this.quiet(); if (this.hits.length > 40) { const t = this.hits[0].out.context.currentTime; this.hits = this.hits.filter(h => h.till > t); } return r; }
-  seek(P) { this.quiet(); this.speech.cut(); this.beds.cut(); return super.seek(P); }
+  tick(dt) { if (this.waiting && this.D.idle >= PRE.busy[1]) this.play(); const r = super.tick(dt), on = this.mode === 'play'; if (this.waiting) this.note = 'clearing the stage: the show starts in a moment'; this.card.tick(this.P, this.host.uv ? this.host.uv() : 0, this.host.level(false) > .3); this.speech.tick(this.P, on); this.beds.tick(this.P, on, this.host); if (!on && this.hits.length) this.quiet(); if (this.hits.length > 40) { const t = this.hits[0].out.context.currentTime; this.hits = this.hits.filter(h => h.till > t); } return r; }
+  play() {                                                    // (from the top: once nobody is halfway across the stage)
+    if (this.P <= 0 || this.mode === 'after') { const D = this.D, [a, b] = PRE.busy; if (this.mode === 'after' || this.P === 0) this.stop(); if (D.idle > a && D.idle < b) { this.waiting = true; this.ui(true); return this.state(); } D.idle = PRE.go; } this.waiting = false; return super.play();
+  }
+  stop() { this.waiting = false; if (this.D.idle > PRE.loop[1]) this.D.idle = PRE.busy[1]; return super.stop(); }
+  // THE WORK LIGHT (Jack: "a button that puts it into work mode which turns off all the stage lights and just turns on the work light"): the show's own light out, a plain one on; its clock goes on
+  setWork(on) { this.work = on === undefined ? !this.work : !!on; if (this.work) this.quiet(); const b = this.el && this.el.querySelector('.wl'); if (b) { b.textContent = this.work ? 'Work light: on' : 'Work light: off'; b.setAttribute('aria-pressed', String(this.work)); } this.host.changed(); return this.work; }
+  build() { super.build(); const b = document.createElement('button'); b.className = 'wl'; b.title = 'All the show\'s light out and a plain work light on the stage; press again for the show\'s own'; b.addEventListener('click', () => this.setWork()); this.el.querySelector('.vw').after(b); this.setWork(!!this.work); }
+  seek(P) { this.waiting = false; this.quiet(); this.speech.cut(); this.beds.cut(); return super.seek(P); }
   skipInterval() { this.quiet(); this.beds.cut(); return super.skipInterval(); }
   dispose() { this.quiet(); this.speech.dispose(); this.beds.cut(); this.card.dispose(); super.dispose(); }
 }
 
 // ---------------------------------------------------------------- THE SHOW'S OWN CHECK (pure: no page needed)
 export function check(D) {
-  const fails = [], bad = (ok, s) => { if (!ok) fails.push(s); }; bad(D.items.length === 14, `${D.items.length} numbers (14 expected, the link and the bows among them)`);
+  const fails = [], bad = (ok, s) => { if (!ok) fails.push(s); }; bad(D.items.length === 15, `${D.items.length} numbers (15 expected, the link and the bows among them)`);
   for (const s of D.scenes) for (const [k, v] of Object.entries(s.cues)) bad(v >= 0 && v <= s.seconds, `${s.id}: cue ${k} outside it`);
   for (const c of D.clips) bad(D.clips.every(o => o === c || o.P0 >= c.P0 + c.len - .001 || o.P0 + o.len <= c.P0 + .001), `${c.id}: two recordings at once`); for (let i = 1; i < D.says.length; i++) bad(D.says[i].P >= D.says[i - 1].P + D.says[i - 1].len - .001, `two people speak at once at ${D.says[i].P.toFixed(0)} s`);
   { const q = checkCard(); bad(q.pass, `the audience's card: ${q.bad.join('; ') || 'not everybody comes to the same picture'}`); }

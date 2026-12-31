@@ -13,10 +13,11 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 
 ## The evening
 
-About 82 minutes: Act One 35, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
+About 86 minutes: Act One 38, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
+- **The end**: after the bows the four come to the front, say good night (in the owner's own words, which name another show on purpose; every sign and title stays this one's), sparks from the arch, everything out for nine seconds, and then the stage and the house lights come up.
 - Everything else for now: silence, or sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
 
 ## The seconds: `assets/magic-show-show.json`
@@ -44,6 +45,16 @@ At most three flashes a second (the check counts them; it is one), and nothing f
 Before the show, and until Cass asks for the first moves, *Take a card* stands in the corner of the picture. The player puts a finger on any picture and makes his own moves (click, or the arrow keys); the card only knows what a
 legal move is, and never helps. It can be turned over, or put in the pocket. The check plays 28,800 different ways through it.
 
+## The work light
+
+**Work light** in the Show panel puts out every light of the show, its beams, sparks, screen, ribbon and the dressed house, and leaves a plain white one on the stage; its clock runs on, and off brings back whatever the show is at. Nobody and nothing
+is moved or hidden by it. `MIDTOWN.fifthAce.work(on)`. The set's own half is `sets.setWork`; the people and the hall get the page's work light and three plain sources (`workLook` in `light.js`).
+
+## Before the show
+
+The house sees about four minutes of its business, round and round (`PRE` in `show.js`). Everybody stands where they stood at each join, and the honesty row looks. If Play is pressed while somebody is crossing the stage, it waits until they
+are across, at most about a minute, and says so; then the last of it is played out as the house goes down.
+
 ## The house while it is on
 
 Room is made in the hall's floor and understage for the set (`visit.cuts`, `visit.clear`) and put back afterwards. The walls and the arch are dressed (`house-dressing.js`, `docs/magic-show-scenery.md`); in a blackout its glimmer goes out too.
@@ -52,7 +63,11 @@ The forestage lift stands level with the stage (`visit.forestage`), its stair ro
 
 ## The audience and the company's own seats
 
-Thirteen of the company sit in the house from the doors opening. The seats around them are kept empty of the audience (`wwKeep`, about twenty of 1,600), and sold again after the show.
+Fourteen of the company sit in the house, each in a real seat of the hall's (`wwRealSeats`; the rows they speak of are counted as the hall has them), from the doors opening. The seats around them are kept empty of the audience (`wwKeep`, about twenty of 1,600), and sold again after the show.
+
+## Doors
+
+The hall's own doors open for the company as they come to them and shut behind them (`wwDoors`). `await MIDTOWN.fifthAce.ways()` walks every step they take away from the stage against the hall's walls, doors and floors, and lists what is wrong.
 
 ## Checks
 
