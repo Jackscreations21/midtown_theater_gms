@@ -29,7 +29,7 @@ The screen is 7.0 × 4.1 m, the photographs' proportion from the stalls.
 Truss columns with warm bulbs either side of the arch; six brass lanterns up each side wall with the posters of a magicians' society between them; blue drapes and drifting smoke in light; playing cards pinned out of reach;
 over the arch four aces round an empty card, the title in lamps, and the founders' portraits. While the show plays it all sinks to a glimmer. `check()` proves from 403 seats that nothing crosses the stage picture or covers a door or an exit light.
 
-**In the foyer**, against the street's wall, between two of the security gates: the table where everybody takes a card. Black velour to the carpet, a blue runner with the emblem, two brass bowls of cards, squared stacks and a spread, a lamp, the emblem in bulbs, the sign and a brass plate. It is there only while this show is on. 20,000 triangles and six draws while it is in view.
+**In the foyer**, six tables where everybody takes a card, each with its back to the street's wall: two between the street doors' gates, one each side on the way round, one each side where the way turns to the auditorium's doors. Velour to the carpet, black or blue, brass bowls of cards, stacks, a lamp and the sign; three lengths, no two laid alike. Each table's bowls and stacks show how full it is. The spare boxes are in a cupboard on the back of the box office. All of it is there only while this show is on, and is drawn only outside the auditorium. 10,000 to 24,000 triangles a table, six draws each.
 
 ## Numbers
 
