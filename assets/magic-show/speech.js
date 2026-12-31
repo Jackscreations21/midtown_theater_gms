@@ -9,7 +9,7 @@ export class Speech {
   /* who gets which: English voices in the order of their names; those that say man or woman first to whoever wants one. Only voices that live in this computer, if it has any English one: the others send the words away to be spoken. */
   voices() {
     if (!this.S) return null; const all = this.S.getVoices(), key = all.map(v => v.name).join(); if (this.cast && this.castOf === key) return this.cast; const say = all.filter(v => /^en/i.test(v.lang)), own = say.filter(v => v.localService), en = (own.length ? own : say).sort((a, b) => (b.localService - a.localService) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)), f = en.filter(v => WOMAN.test(v.name)), m = en.filter(v => MAN.test(v.name) && !WOMAN.test(v.name)), out = {};
-    for (const [who, p] of Object.entries(PART)) { const L = p.want === 'f' ? (f.length ? f : en) : (m.length ? m : en); out[who] = L.length ? L[p.n % L.length] : null; } const rest = en.length ? en : all.filter(v => v.localService); for (let i = 1; i < 12; i++) out['v' + i] = rest.length ? rest[(i * 5 + 2) % rest.length] : null; this.castOf = key; return this.cast = out;
+    for (const [who, p] of Object.entries(PART)) { const L = p.want === 'f' ? (f.length ? f : en) : (m.length ? m : en); out[who] = L.length ? L[p.n % L.length] : null; } const rest = en.length ? en : all.filter(v => v.localService); for (let i = 1; i < 14; i++) out['v' + i] = rest.length ? rest[(i * 5 + 2) % rest.length] : null; this.castOf = key; return this.cast = out;
   }
   part(who) { const n = +(/^v(\d+)$/.exec(who) || [])[1] || 0; return PART[who] || { pitch: .8 + .09 * (n * 3 % 7), rate: .98 + .03 * (n % 4) }; }
   tick(P, playing) {

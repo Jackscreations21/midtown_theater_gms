@@ -15,14 +15,15 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
   there: hide what stands inside x 71.4 to 88.6 (world), z 5.1 to 10.3, below y 0.7 (world), while the show is in. The walk needs the platform, both flights and the ladder at (-4.5, z 6.02).
 - **The house's four pairs of legs fly out** (sets 1, 13, 25, 37): ours stand at z 1.25, 4.22, 7.62 and 9.62. Its borders and electrics stay.
 - The shells stay up. **No cyc:** the pale one the load-out leaves on set 29 hangs exactly where our Black does.
-- **The forestage lift:** Jack wants it at STAGE. It can stand there except while somebody crosses it to or from the stalls (their way is at SEATING, by the stair at x -7.8): fa-02 9 to 13 s and 324 to 329; fa-05 29 to 33 and 375 to 379; fa-06 33 to 37 and 322 to 326; fa-08 8 to 12, 95 to 134, 169 to 175 and 278 to 282; fa-10 143 to 148; fa-11 219 to 223 and 318 to 322.
+- **The forestage lift** stands at STAGE from the doors to the last light out: nobody crosses it lower any more. The hall's own stair rolls away with it up, so the company brings its own treads (`treads.js`, in `co.group`): five risers against its house-right end at the foot of the aisle, from (-9.46, z -2.94) to (-10.03, z -3.91). Keep the audience off the 1.3 m of aisle in front of them.
+- **Seats to keep free** (the company's own people sit there; hall frame): v7 (-6.2, z -6.68) and v12 (-5.0, z -7.05), third row; v8 (-7.4, z -5.24) and v13 (-4.4, z -6.18), second row; and the seats `night.js` draws. The first row has only 15 cm before it with the forestage up.
 
 ### Checked against the model and the page's code
 - The understage columns (`stage: tex 46`, 0.31 square) stand at x 0, 3.66, 7.31, 10.97 either side and z 2.13, 5.49, 8.84, 12.19. No hole, lift, ladder or stair meets one; the nearest is 6 cm downstage of the first hole. They
   do come up through the lower deck.
 - The wing stair holes (x 13.7 to 15.5) are clear of everything: nothing of ours goes past x 13.65.
-- Line sets, counted from 0: 14, 16, 17, 19, 23, 29 and 3, 9, 32, 35, 38, 46 are free in `VWS_HANG`. The electric on 15 reaches from z 4.39 to 4.80 at its lamps; the front cloth (4.30 to 4.39) and the screen (4.83 on) pass it with
-  about a centimetre. Out trims are kept under the shells on 18 and 31.
+- Line sets, counted from 0: 11, 14, 17, 19, 23, 29 and 3, 9, 32, 35, 38, 46 are free in `VWS_HANG`. The electric on 15 reaches from z 4.39 to 4.80 at its lamps; the front cloth (4.30 to 4.39) passes it with
+  about a centimetre. The screen (3.68 to 3.84, on 11) passes the pars on 10 with 9 cm and the border on 12 with 3. Out trims are kept under the shells on 18 and 31.
 - **Not checked in the running page:** the prop store's furniture as it stands, and the walk.
 
 ## For the engine
@@ -45,6 +46,17 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 
 - **The foyer's own frames and merchandise** (`foyer-show.js`): nothing to call. The house dressing paints this show's posters, shirts, signs, programmes and prices over the pictures the page made for The Understudy, while the show is on, and puts them back when it goes (`WW.house.named.found` says which it has). If `usdPosters` or `usdLobbyAtlas` in `midtown.html` move a picture's place, move it in `DRESS` there too.
 - **The name** the audience reads is `TITLE.title` in `plan.js`: every letter of ours comes from it, but the runner on the tables, which is set by hand in `foyer.js`.
+- **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
+- The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
+
+## The end of the evening (fa-bows, 116 s): what the engine must do
+
+The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 101.8, `house` 103.3. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
+- **`CUES['fa-bows']`** in light.js still sends the house up at `c.off`: that has to go, or the lights rise before the good night. Instead: `bows` at 0; the four alone at `front`, 3 s; `dark` at `black`, .05 s; the stage (what stands at the middle of the front lit a little brighter: x 0, z .92) at `up`, 3 s; the house (`after`) at `house`, 6 s.
+- **Sparks:** in `sparksAt`, for fa-bows: towers and header (`L1` to `L7`, `R1` to `R7`, `header`) from `sparks` for 4.2 s. A spark burns on for about a second: nothing may be left burning at `black`.
+- **The blackout is whole and 9.4 s long:** stage, house, screen, ribbon, emblem, lanterns, the sets' `blackout`, no work light, no follow spot. Not shorter: what is done in it is over 0.2 s before `up`.
+- **Speech:** Cass, "This is Now You See Me Live."; Augustin (who is `bell2` by then), "Good night." His own words for this one line: they are not to be changed, and are nowhere else in the show.
+- **Then fa-after as it is.** Its chase and its loop start there. The car is driven off from its 14 s, and whoever is still in the wing goes at 48 s.
 - **The card tables in the foyer** (`foyer.js`): six, and nothing to call for them to be there: `house-dressing.js` builds them, puts them in `MIDTOWN.scene` and takes them out with itself. All stand on y 0.875; world [x, z] below; the footprint is width × depth, turned by `yaw` (`rotation.y`). A card is taken from `guest`, facing the table (`guest.dir`), within `take` (2.0 m).
 
   | id | where | middle | footprint | yaw | guest | staff stand | staff looks |

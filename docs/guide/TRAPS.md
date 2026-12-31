@@ -3917,3 +3917,5 @@ include the place a failure would show — the corridor behind the house, not on
 - **`LineSegments` go through the light pass too**, a whole pixel wide and with their own depth: a 0.4 mm thread came out as a lit strip. `depthWrite: false`, and an opacity of as much of the pixel as it fills.
 - **Two owners of one lift.** The load-out's struck pose sets the forestage lift every frame; the visiting show set it back every frame, and each time the whole collision grid was built again: 5 frames a second. Whoever has it says so
   (`WW.fore`), and the other leaves it. When a page is slow, take a processor profile before blaming what was added to the picture. And time nothing in the first minute: the page is still posing the Trapdoor's people.
+- **Clear glass and thin smoke count as solid in the light pass** once they are drawn there in their own shape: the man behind them went dark. Where the shader's own alpha is under a half, discard.
+- **A `//` comment put in the middle of a long line eats the rest of it**, and nothing complains: the after-show state was gone for a whole pull request. Put it on a line of its own.

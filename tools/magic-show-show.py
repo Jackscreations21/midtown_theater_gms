@@ -27,14 +27,26 @@ def scene(id, act, title, seconds, cues, lines=(), clips=(), fx=(), beds=(), scr
 ticks = lambda at, n, step=2.4: [[round(at + i * step, 2), 'tick'] for i in range(n)]
 
 # ---- ACT ONE. screen: [second, picture]: 'out' off and away; the picture is lit 'in' the seconds after it has landed
-scene('fa-01', 1, 'Four of a Kind', 180,
+scene('fa-01', 1, 'Four of a Kind', 52,
       {'lamp1': .28, 'lamp2': 2.57, 'lamp3': 4.85, 'lamp4': 7.14, 'walk': 9.42, 'walkEnd': 13.8, 'silkUp': 13.99, 'silkShut': 16.28, 'swap': 18.57, 'bar2': 20.85, 'bar3': 23.14, 'bar4': 25.42, 'drop': 26.98,
-       'reveal': 27.71, 'sig1': 27.71, 'sig2': 32.28, 'sig3': 36.85, 'sig4': 41.42, 'all': 45.99, 'button': 48.28, 'welcome': 51, 'box': 116, 'pip': 134, 'set': 160},
-      [(53, 'cass', "Good evening. That's the hard part done."), (60, 'cass', "I'm Cass. I do cards."), (66, 'cass', "That's Augustin. He does everything too big for a pocket."),
-       (75, 'cass', 'Ren gets out of things.'), (81, 'cass', "Silas already knows what you're going to say about it."), (91, 'cass', 'Three rules. Keep your card.'), (97, 'cass', 'Watch closely.'), (101, 'cass', "It won't help."),
-       (108, 'cass', 'See that box up there? It was there when you came in.'), (117, 'cass', "Keep an eye on it. We'll want it later."), (137, 'cass', "That's Pip. Don't mind Pip."), (144, 'pip', 'Am I on?'), (147, 'cass', 'No.')],
-      [(0, 'open', 0, 49.38, 1)], [(.28, 'lamp'), (2.57, 'lamp'), (4.85, 'lamp'), (7.14, 'lamp'), (27.71, 'cloth'), (27.71, 'spark:2'), (45.99, 'spark:2.2'), (49.4, 'clap:5'), (148, 'laugh')], [(56, 122, 'room')],
-      [(0, 'emblem'), (2.57, 'out'), (178, 'game')])
+       'reveal': 27.71, 'sig1': 27.71, 'sig2': 32.28, 'sig3': 36.85, 'sig4': 41.42, 'all': 45.99, 'button': 48.28},
+      [], [(0, 'open', 0, 49.38, 1)], [(.28, 'lamp'), (2.57, 'lamp'), (4.85, 'lamp'), (7.14, 'lamp'), (27.71, 'cloth'), (27.71, 'spark:2'), (45.99, 'spark:2.2'), (49.4, 'clap:5')], [],
+      [(0, 'emblem'), (2.57, 'out')])
+# the welcome, and one trick each. The strokes of the broom after 'sweep' are the company's to make (company.strokes()): the sound follows them, not this table
+scene('fa-01b', 1, 'The Introductions', 346,
+      {'welcome': 1, 'tree': 18, 'place': 26, 'grow': 35, 'grown': 63, 'turn': 71, 'turned': 74.5, 'pluck': 78, 'aEnd': 86,
+       'rope': 90, 'tie': 95, 'tied': 105, 'tug': 107, 'cloth1': 112, 'show1': 118, 'cloth2': 126, 'show2': 133, 'cloth3': 139, 'swap': 143.5, 'rEnd': 154,
+       'keys': 162, 'blind': 168, 'give': 176, 'pip': 180, 'given': 192, 'sweep': 195, 'turnRound': 206, 'found': 216, 'open': 218, 'sEnd': 230,
+       'rules': 232, 'cards': 243, 'stop': 250, 'show': 253, 'pane': 256, 'into': 260, 'throw': 276, 'hit': 276.4, 'wipe': 281, 'round': 287, 'peel': 291, 'yours': 296, 'cEnd': 304, 'sweepUp': 305, 'box': 308, 'set': 326},
+      [(1.5, 'cass', "Good evening. That's the hard part done."), (7, 'cass', "I'm Cass. I do cards. Not yet, though."), (13, 'cass', "That's Augustin. He does everything too big for a pocket."), (29, 'augustin', 'A pot. A stick. And a very late spring.'), (66.5, 'augustin', 'White is not my colour.'),
+       (87.5, 'cass', 'Ren gets out of things.'), (99, 'ren', 'Tighter. No. Properly.'), (120, 'ren', "That one didn't count."), (147.5, 'ren', "He's very good at knots."),
+       (156, 'cass', "Silas already knows what you're going to say about it."), (162.5, 'silas', 'Somebody with keys, please.'), (171, 'silas', "Give them to anyone. Either hand. I can't see a thing."),
+       (182, 'cass', "That's Pip. Don't mind Pip."), (186.5, 'pip', 'Am I on?'), (189, 'cass', 'No.'), (216, 'silas', 'This one.'), (224, 'silas', "You'll want these to get home."),
+       (232, 'cass', 'Three rules. Keep your card.'), (236, 'cass', 'Watch closely.'), (239, 'cass', "It won't help."), (244, 'cass', 'Now. Cards. Say stop.'), (250, 'v13', 'Stop.'), (267, 'cass', 'This is a window. This is a terrible idea.'), (296, 'cass', 'Yours?'), (297.5, 'v13', 'Mine.'),
+       (308, 'cass', 'See that box up there? It was there when you came in.'), (316, 'cass', "Keep an eye on it. We'll want it later.")],
+      [], [[26, 'lock'], [64, 'gasp'], [65, 'clap:3'], [71, 'bell'], [73, 'gasp'], [75, 'clap:8'], [114.5, 'laugh'], [128.5, 'laugh'], [143.5, 'cloth'], [144, 'gasp'], [145, 'clap:2'], [150, 'laugh'], [151, 'clap:4'], [190.5, 'laugh'], [219, 'gasp'], [219.6, 'clap:4'],
+           [276.4, 'cards'], [278, 'gasp'], [284, 'gasp'], [298.5, 'clap:8']], [(1, 324, 'room'), (35, 28, 'box')],
+      [(0, 'out'), (344, 'game')])
 scene('fa-02', 1, 'Everyone Pick a Picture', 370,
       {'pick': 6, 'neighbour': 24, 'spell': 38, 'move1': 52, 'off1': 78, 'move2': 100, 'off2': 116, 'move3': 144, 'off3': 164, 'move4': 192, 'hold': 210, 'reveal': 224, 'broom': 250, 'out': 352},
       [(6, 'cass', "Everybody has a card. Nine pictures. Put a finger on one. Any one. I don't mind."), (24, 'cass', "Look at your neighbour's. It's not the same as yours. Good."),
@@ -99,9 +111,10 @@ scene('fa-12', 2, TITLE, 380,
       {'gather': 0, 'step': 74, 'silkUp': 90, 'shadows': 97, 'sink1': 140, 'sink2': 144, 'sink3': 148, 'sink4': 151.5, 'swapBack': 154, 'alone': 156, 'tug': 170, 'collar': 176, 'snap': 178, 'cards': 195, 'gap': 230, 'reprise': 250, 'repriseHit': 337.65, 'bonnet': 344, 'black': 366},
       [(8, 'cass', "We came in like this. It's only polite."), (182, 'cass', 'Get your cards out.'), (188, 'cass', 'Look at the plain side.'), (236, 'pip', 'I am on my break.')],
       [(97, 'open', 18.57, 9.14, .8), (106.14, 'open', 18.57, 9.14, .8), (178, 'open', 27.71, 21.67, 1), (250, 'circus', 98.56, 94.64, 1)], [[170.8, 'cloth'], [172, 'gasp'], [176.4, 'laugh'], [178, 'spark:3'], [179, 'gasp'], [181, 'clap:3'], [197, 'gasp'], [204, 'clap:6'], [240, 'laugh'], [337.65, 'spark:2.4'], [339, 'clap:12'], [358, 'laugh']], [(12, 80, 'low'), (118, 38, 'low'), (200, 48, 'room')], [])
-scene('fa-bows', 2, 'The bows', 90,
-      {'crew': 2, 'under': 10, 'silas': 18, 'ren': 25, 'augustin': 32, 'cass': 39, 'pip': 47, 'all': 56, 'off': 72},
-      [], [(1, 'open', 27.71, 18.286, 1), (19.286, 'open', 27.71, 18.286, 1), (37.572, 'open', 27.71, 21.67, 1)], [[1, 'clap:78']], [], [])
+# the bows, the good night, the sparks, the dark, and the lights again: the one end of the evening. 'black' to 'up' is as long as what is done in it takes (the company's row E1)
+scene('fa-bows', 2, 'Good Night', 116,
+      {'crew': 2, 'under': 10, 'silas': 18, 'ren': 25, 'augustin': 32, 'cass': 39, 'pip': 47, 'all': 56, 'off': 66, 'front': 71, 'bow': 76, 'say': 82, 'night': 86, 'sparks': 88, 'black': 92.4, 'up': 101.8, 'house': 103.3},
+      [(82, 'cass', 'This is Now You See Me Live.'), (86, 'augustin', 'Good night.')], [(1, 'open', 27.71, 18.286, 1), (19.286, 'open', 27.71, 18.286, 1), (37.572, 'open', 27.71, 21.67, 1), (88, 'open', 45.99, 3.39, 1)], [[1, 'clap:74'], [76.5, 'clap:4.5'], [88, 'spark:4.4'], [88.6, 'gasp'], [89.5, 'clap:12'], [103, 'gasp'], [104, 'laugh'], [105.5, 'clap:9']], [], [])
 
 for s in SCENES:                                               # (nobody speaks over somebody else, nothing is outside its number)
     last = 0
