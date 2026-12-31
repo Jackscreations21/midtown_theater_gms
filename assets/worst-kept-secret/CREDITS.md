@@ -12,6 +12,17 @@ this show and name nobody real. `kit.js` and `outdoors-town.js` also use files t
 | brick, plaster, concrete | `assets/city/landmarks-tex/` | see `assets/city/CREDITS.md` |
 | leafy_grass, tarred_gravel, granite_tile, concrete_pavement, herringbone_pavement, asphalt_02 | `assets/city/streets/` | see `assets/city/CREDITS.md` |
 
+## Indoors
+
+Nothing was downloaded. The nine photographs of the login, its letters, the code's marks, every notice, map, picture and label are painted in code for this show; nobody and nothing
+in them is real. Besides what `kit.js` uses, these files the repository already has:
+
+| Used | From | Licence, credited in |
+|---|---|---|
+| red_brick_03 | `assets/city/signs/textures/` | CC0, Poly Haven (Rob Tuytel); `assets/city/CREDITS.md` |
+| wood_floor_worn | `assets/understudy/textures-s/` | CC0, Poly Haven (Dimitrios Savva); `assets/understudy/CREDITS.md` |
+| concrete_floor_worn_001 | `assets/wrong-way/textures/` | CC0, Poly Haven; `assets/wrong-way/CREDITS.md` |
+
 ## The company
 
 | Used | From | Licence |
