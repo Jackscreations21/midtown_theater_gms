@@ -22,7 +22,7 @@ export function build(kit, ctx = {}) {
   const { THREE, mat } = kit, PI = Math.PI;
   mat.lilac = mat.lilac || (() => { const m = mat.paintC.clone(); m.color.set(0x8a6aa8); m.name = 'foh: lilac'; kit.addDim(m); return m; })();
   if (!mat.led) { mat.led = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xeaf2ff, emissiveIntensity: 0.3, roughness: 0.4 }); mat.led.name = 'foh: led'; kit.addGlow(mat.led, 0.3, 1.8); }
-  const B = kit.builder(), A = kit.atlas(2048, 2048, true), foot = [], atl = [];
+  const B = kit.builder(), A = kit.atlas(2048, 2560, true), foot = [], atl = [];
   const M4 = a => new THREE.Matrix4().fromArray(a);
   const aplane = (M, rect, w, h, x, y, z, ry = 0) => atl.push({ M, rect, w, h, x, y, z, ry });
   const fronts = ctx.fronts || [];

@@ -276,6 +276,8 @@ export function showInfo(key) {
     if (date === null) { opens = 'Opening to be announced'; dark = true; }
     else if (date && today < date) { const d = new Date(date + 'T12:00:00'); opens = `Opens ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; dark = true; }
   }
+  // a single date on which an open house does not play (THE DARK DATES: The Understudy on New Year's Eve)
+  if (!off && !dark && M.houses.opening && M.houses.opening.dark && M.houses.opening.dark(key) === 'off') { dark = true; const w = M.houses.opening.words ? String(M.houses.opening.words(key, 'short') || '') : ''; opens = w || 'No show today'; }
   const mat = T.matinee != null && (M.houses.twoShows ? M.houses.twoShows(key, today) : T.matineeDays && T.matineeDays.includes(dow));      // (weekends, and every day of a holiday week)
   const doors = m => H12(m - ((T.calls && T.calls.open) || 30));
   const tonight = dark ? `Dark tonight · ${opens}` : mat ? `Today ${H12(T.matinee)} and ${H12(T.curtain)} · doors ${doors(T.matinee)}` : `Tonight ${H12(T.curtain)} · doors ${doors(T.curtain)}`;

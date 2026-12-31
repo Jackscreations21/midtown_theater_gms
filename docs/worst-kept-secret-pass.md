@@ -36,6 +36,9 @@ A time is the scene's own second; "change" is the change of set after that scene
 | The street | The marquee, posters, letter boards and lamp banners said The Understudy while this show was on | They say The Worst-Kept Secret, ON THE STAGE NOW, and go back when it is taken off (`stShowing`). The timetable's own lists are not touched |
 | Any plant seen from behind (outdoor pieces) | Leaves turned black | Lit from both sides (`kit.js`) |
 
+Found on the way, not this show's: the Van Wezel's front said The Understudy played tonight on New Year's Eve, when it is dark (now NO SHOW TODAY); Carol Morsani Hall's marquee had no name on it (the signs' picture
+was full: `front of house: atlas full` in the console); the Trapdoor's check failed before the day's first session.
+
 ## Looked at and right
 
 - The hall's own curtain is never in. The screen is in before anything moves in every change, with the right picture, also after a jump into the middle of one.
