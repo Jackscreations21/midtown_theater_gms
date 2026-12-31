@@ -111,13 +111,16 @@ has sent the lift somewhere himself it is left alone.
 `assets/worst-kept-secret-crew.json`: up to 33 people in blacks (Wrong Way's `crew.js` plays the file) push, carry and turn everything that travels
 over the floor in the ten changes and the intermission, and walk on and off for it. The last of them may still be walking off in the first four seconds of
 the next scene. **It is worked out from the scenery's own moves**: after any change to them, run it again with the show on:
-`(await import('./tools/worst-kept-secret-crew.js')).plan(MIDTOWN.worstKeptSecret)` and save what it returns. `wksCrewCheck` says if it is out of date.
+`(await import('./tools/worst-kept-secret-crew.js')).plan(MIDTOWN.worstKeptSecret)` and save what it returns. `wksCrewCheck` says if it is out of date,
+if anybody is on before a change begins, or in front of the screen.
 
 ## Nothing of The Understudy in view
 
 The load-out strikes its set to the stores; `wksUnd` also takes out of the picture everything else of it that stands in the house, over the
 forestage, on the stage or in the wings (hanging work lamps and their cables, clip lights, the drum kit, truss chains, the page's prop tables). It is done by layers, so nothing of its
 own state changes, and undone when it is put back. A row of the check fails if any of it can be seen. Its shop in the foyer is left.
+
+The pass through the whole show, fault by fault: `docs/worst-kept-secret-pass.md`.
 
 ## Checks
 

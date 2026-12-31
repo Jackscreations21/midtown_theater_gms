@@ -100,7 +100,7 @@ every place, store, move, trick and mark: change a move there. Look with `tools/
 | The desk | on the hall's orchestra lift, which must stand at STAGE | the lift |
 | The login gauze, the code cloth | on rollers over the opening, z 0.60 and 0.625 | rolled |
 
-The ways on: right, a lane 0.80 m from the proscenium line, between the rollers and the bus shelter, for things under half a metre deep; left, a lane at 1.0 m.
+The ways on: right, a lane 0.86 m from the proscenium line (the show's screen is in at 0.60: nothing comes nearer), between the rollers and the bus shelter, for things under half a metre deep; left, a lane at 1.0 m.
 In the intermission the house curtain is in and hangs across the right-hand lane: somebody holds it back while the hall's chairs go by.
 
 ### The changes (seconds of the moves; 4 before, 4 after)
@@ -152,7 +152,7 @@ the Listening Post, N. Parker's and the fete's notice board house left; Peep & D
 **Watching you**: the camera on the ledge (looks at everything but the duck in dark glasses at the other end of it), the periscope in house right's hanging basket (goes down for six seconds in 41),
 eyes in the post box and the litter bin, binoculars in the windows, a trench coat behind a newspaper that is a shrub, and the hedge in shoes at the stage's right-hand corner.
 
-### The hook (it is not in the page yet)
+### The hook
 
 `D.group` is in world metres; add it to the scene, not to the show's own group. In `wwBuild`, after `scene.add(g)`:
 
