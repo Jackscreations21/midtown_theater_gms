@@ -1,4 +1,4 @@
-# Now You See Me Live: the rig and the set
+# Now You See Me Live (the magic show): the rig and the set
 
 The magic show on the Van Wezel's stage. Look at it with `tools/magic-show-see.html` (a plain box of the stage) or `tools/magic-show-house.html` (the hall itself, dressed), or headless with
 `node tools/magic-show-see.mjs steps.json` (port 9397, server 8397; `--page tools/magic-show-house.html` for the hall).
@@ -30,6 +30,8 @@ Truss columns with warm bulbs either side of the arch; six brass lanterns up eac
 over the arch four aces round an empty card, the title in lamps, and the founders' portraits. While the show plays it all sinks to a glimmer. `check()` proves from 403 seats that nothing crosses the stage picture or covers a door or an exit light.
 
 **In the foyer**, six tables where everybody takes a card, each with its back to the street's wall: two between the street doors' gates, one each side on the way round, one each side where the way turns to the auditorium's doors. Velour to the carpet, black or blue, brass bowls of cards, stacks, a lamp and the sign; three lengths, no two laid alike. Each table's bowls and stacks show how full it is. The spare boxes are in a cupboard on the back of the box office. All of it is there only while this show is on, and is drawn only outside the auditorium. 10,000 to 24,000 triangles a table, six draws each.
+
+The foyer's poster frames, both displays of merchandise, the cabinets by the bars and the price boards are this show's while it is on: six posters of our own, four shirts, programmes, packs of cards, posters in tubes. The Understudy's come back when the show is taken off.
 
 ## Numbers
 

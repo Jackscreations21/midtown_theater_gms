@@ -44,17 +44,8 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The slow chase** is the set's own, in fa-preshow, fa-intermission and fa-after, on top of the level the plot gives `portal lamps`. It runs off `sets.update(dt)`; where the page only calls `update(0)`, as it does while the show is held, off the time between those calls. Nothing to add in the page.
 - `inner lamps` and `column lamps` are gone: all three trusses are `portal lamps`.
 
-- **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
-- The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
-
-## The end of the evening (fa-bows, 116 s): what the engine must do
-
-The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 101.8, `house` 103.3. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
-- **`CUES['fa-bows']`** in light.js still sends the house up at `c.off`: that has to go, or the lights rise before the good night. Instead: `bows` at 0; the four alone at `front`, 3 s; `dark` at `black`, .05 s; the stage (what stands at the middle of the front lit a little brighter: x 0, z .92) at `up`, 3 s; the house (`after`) at `house`, 6 s.
-- **Sparks:** in `sparksAt`, for fa-bows: towers and header (`L1` to `L7`, `R1` to `R7`, `header`) from `sparks` for 4.2 s. A spark burns on for about a second: nothing may be left burning at `black`.
-- **The blackout is whole and 9.4 s long:** stage, house, screen, ribbon, emblem, lanterns, the sets' `blackout`, no work light, no follow spot. Not shorter: what is done in it is over 0.2 s before `up`.
-- **Speech:** Cass, "This is Now You See Me Live."; Augustin (who is `bell2` by then), "Good night." His own words for this one line: they are not to be changed, and are nowhere else in the show.
-- **Then fa-after as it is.** Its chase and its loop start there. The car is driven off from its 14 s, and whoever is still in the wing goes at 48 s.
+- **The foyer's own frames and merchandise** (`foyer-show.js`): nothing to call. The house dressing paints this show's posters, shirts, signs, programmes and prices over the pictures the page made for The Understudy, while the show is on, and puts them back when it goes (`WW.house.named.found` says which it has). If `usdPosters` or `usdLobbyAtlas` in `midtown.html` move a picture's place, move it in `DRESS` there too.
+- **The name** the audience reads is `TITLE.title` in `plan.js`: every letter of ours comes from it, but the runner on the tables, which is set by hand in `foyer.js`.
 - **The card tables in the foyer** (`foyer.js`): six, and nothing to call for them to be there: `house-dressing.js` builds them, puts them in `MIDTOWN.scene` and takes them out with itself. All stand on y 0.875; world [x, z] below; the footprint is width × depth, turned by `yaw` (`rotation.y`). A card is taken from `guest`, facing the table (`guest.dir`), within `take` (2.0 m).
 
   | id | where | middle | footprint | yaw | guest | staff stand | staff looks |
@@ -70,6 +61,29 @@ The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `bl
   - **How full:** `WW.house.foyer.tables[i].setLevel(x)`, 0 to 1, read back at `.level`. It shows at once: time it off `dt`. Every table starts at 1.
   - **Keep people and the walk off them:** `FOYER.on(x, z, pad = .3)` gives the id of what stands there, or null. Of the 1,677 waiting places it takes out 30: `foyer table` 6, `centre hr` 7, `ring hr` 9, `ring hl` 5, the card store 3, the two corner ones none.
   - They are not drawn from inside the auditorium or the stage (`see()`, called by the dressing's own `update`).
+- **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
+- The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
+
+## The ushers and the card tables: what the engine must do
+
+Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
+- **As the show comes on:** `company.setFoyer(house.foyer)` once both are built. The company then sets the tables' levels, the cupboard's doors and the two boxes itself: nobody else may call `setLevel` or `setOpen`.
+- **Each frame:** `company.setFoh(s)`, s = seconds since the doors opened, less than 0 before them, on the day clock. The first round begins at -600 and is over by -290; nobody moves before -600. So from ten minutes before the doors, on every show day and before BOTH shows of a matinee day. Take s from that show's own doors: when it goes back below 0 for the evening show the day begins again, with the tables run down. A jump is played through at once. With no clock to go by, leave it: they stand at their places with every table full.
+- **`company.crowd = () => [[x, z], ...]`**, world metres: everybody in the foyer who is not seated. The ushers walk round them.
+- **A card taken:** `company.foh.take(table, s)`, the table's number or id, at the moment the guest's hand is there. 260 cards empty a table. Below half, somebody goes for a box.
+- **Guests go round the ushers:** draw each at `company.foh.around(x, z)` instead of `(x, z)`. Nothing changes further off than 0.8 m.
+- **Waiting places:** leave out every one for which `keep(x, z)` of `foh.js` is true: the strip along each table, a lane in to it, and the cupboard.
+- **The interval:** `company.foh.look(s)` once, a minute in.
+- **Drawing:** the three and their boxes are in `company.fohGroup`. The company's group is not drawn from the foyer, so take `fohGroup` out of it and put it in the scene at (77, 2.557, 0), shown when the foyer is.
+
+## The end of the evening (fa-bows, 116 s): what the engine must do
+
+The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 101.8, `house` 103.3. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
+- **`CUES['fa-bows']`** in light.js still sends the house up at `c.off`: that has to go, or the lights rise before the good night. Instead: `bows` at 0; the four alone at `front`, 3 s; `dark` at `black`, .05 s; the stage (what stands at the middle of the front lit a little brighter: x 0, z .92) at `up`, 3 s; the house (`after`) at `house`, 6 s.
+- **Sparks:** in `sparksAt`, for fa-bows: towers and header (`L1` to `L7`, `R1` to `R7`, `header`) from `sparks` for 4.2 s. A spark burns on for about a second: nothing may be left burning at `black`.
+- **The blackout is whole and 9.4 s long:** stage, house, screen, ribbon, emblem, lanterns, the sets' `blackout`, no work light, no follow spot. Not shorter: what is done in it is over 0.2 s before `up`.
+- **Speech:** Cass, "This is Now You See Me Live."; Augustin (who is `bell2` by then), "Good night." His own words for this one line: they are not to be changed, and are nowhere else in the show.
+- **Then fa-after as it is.** Its chase and its loop start there. The car is driven off from its 14 s, and whoever is still in the wing goes at 48 s.
 
 ## For the company
 

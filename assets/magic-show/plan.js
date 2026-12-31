@@ -6,7 +6,7 @@
    THE DESIGN FRAME (RIG and SPARKS, and the builders' own code): the same turned half round, as the house sees it: X = picture right, Z toward the house. contract = (-X, y, -Z).
    LINE SETS are counted from 0 here (z = 1.15 + 0.23 i), as VWS_HANG counts them; `flown[].line` is one more, as the earlier shows' fly rail has it. */
 export const D2R = Math.PI / 180;
-export const TITLE = { title: 'THE FIFTH ACE', line: 'TAKE A CARD AT THE DOOR. KEEP IT ALL NIGHT.' };
+export const TITLE = { title: 'NOW YOU SEE ME LIVE', line: 'TAKE A CARD AT THE DOOR. KEEP IT ALL NIGHT.' };
 export const STAGE = {
   opening: { x0: -8.42, x1: 8.42, top: 7.74 }, wall: 0.52, lip: -0.15,
   legs: { x: 7.40, out: 13.6, z: [1.25, 4.22, 7.62, 9.62] }, borderY: 9.69,                      // this show's own legs; the house's (x 9.37 out, z 1.38 4.14 6.90 9.66) fly out for it
