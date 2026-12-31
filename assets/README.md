@@ -119,6 +119,17 @@ What is in them:
   `midtown.html`; `docs/understudy-show-format.md`, `closing.note`).
 - No lyric text is in any data file (the spec, `docs/superpowers/specs/2026-12-19-the-understudy-design.md`).
 
+## The magic show's music (`audio/magic-show/`, 18 files)
+
+**Made for this project with Claude**, and committed (`.gitignore` names each file). Every one is an **original composition**: no
+existing tune, score or recording is used, quoted or arranged. No voices, no words. How they were made and how to use them:
+`docs/magic-show-music.md`; the list, tempos and hit times: `audio/magic-show/underscore.json`.
+
+- **The instruments** were rendered from note lists with the **GeneralUser GS** SoundFont by S. Christian Collins (licence v2.0)
+  (http://www.schristiancollins.com), on the same terms and with the same caveat as The Understudy's instrumental parts above. The
+  SoundFont itself is not in this repository; only the rendered audio is.
+- The sub pulses, booms, ticks and risers are computed in code.
+
 ## Third-party models
 
 `midtown-auditorium.glb` — NOT yet wired into the game. Built from `source/midtown/scene.gltf` by

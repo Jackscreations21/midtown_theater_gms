@@ -21,6 +21,29 @@ assets/audio/*
 # names them. Its nine Sublime songs are the owner's copies in assets/audio/local/wrong-way/, LOCAL ONLY, never committed.
 !assets/audio/wrong-way/
 !assets/audio/wrong-way/**
+# The magic show (2026-12-31): its underscore, original music made for this game (docs/magic-show-music.md). The files are named
+# one by one, so a recording of the owner's put in this folder is still ignored.
+!assets/audio/magic-show/
+assets/audio/magic-show/*
+!assets/audio/magic-show/underscore.json
+!assets/audio/magic-show/hush.mp3
+!assets/audio/magic-show/sly.mp3
+!assets/audio/magic-show/stroll.mp3
+!assets/audio/magic-show/glass.mp3
+!assets/audio/magic-show/glow.mp3
+!assets/audio/magic-show/swagger.mp3
+!assets/audio/magic-show/trance.mp3
+!assets/audio/magic-show/brink.mp3
+!assets/audio/magic-show/soar.mp3
+!assets/audio/magic-show/rush.mp3
+!assets/audio/magic-show/swagger-button.mp3
+!assets/audio/magic-show/trance-button.mp3
+!assets/audio/magic-show/brink-button.mp3
+!assets/audio/magic-show/soar-button.mp3
+!assets/audio/magic-show/rush-button.mp3
+!assets/audio/magic-show/sting-reveal.mp3
+!assets/audio/magic-show/sting-blackout.mp3
+!assets/audio/magic-show/sting-flick.mp3
 # Beetlejuice on Carol Morsani's stage (RULING GW, Jack, 2026-12-21: "just do it how the old game did it for the sound" —
 # as gms-theater's RULING BI, the recording is committed and served with the game). It covers THIS recording only: the
 # three files act1.m4a, act2.m4a, preshow.mp3 in this one folder. Hamilton's soundtrack and the Understudy's closing songs
