@@ -24,6 +24,7 @@ const entr = E => { const at = n => E.sections.find(s => s[1] === n)[0], bar = 2
 export function compile(show) {
   const J = new Map(show.scenes.map(s => [s.id, s])), songs = new Map(show.songs.map(s => [s.id, s])), E = Object.assign({}, show.entracte, entr(show.entracte));
   const bow = (() => { const s = songs.get('wks-13'), a = s.sections.find(q => /at last/.test(q[1])); return { song: s, from: a[0] - 0.1, len: s.seconds - a[0] + 0.1 }; })();
+  if (!SCENES.some(s => s.id === 'wks-code')) { SCENES.splice(1, 0, { id: 'wks-code', act: 1, place: 'login', sky: 'morning', work: 0, cues: {} }); SCENES.forEach((s, i) => { s.n = i; }); }
   for (const s of SCENES) {
     const q = J.get(s.id), g = q && q.song && songs.get(q.song.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, q.cues); s.talk = q.talk; }
     if (g) { s.song = q.song.at; s.songSeconds = g.seconds; s.songId = g.id; }
@@ -39,7 +40,7 @@ export function compile(show) {
   for (const s of SCENES) {
     if (s.id === 'wks-intermission') { add('close', TIMES.close, { act: 1, scene: SCENES[s.n - 1], name: 'The end of Act One' }); add('interval', s.seconds, { act: 0, scene: s, name: 'The intermission' }); continue; }
     const kind = s.id === 'wks-a2-entracte' ? 'entracte' : s.id === 'wks-bows' ? 'bows' : 'scene', q = J.get(s.id);
-    const title = kind === 'entracte' ? "Entr'acte" : kind === 'bows' ? 'The bows' : /prologue/.test(s.id) ? 'Prologue: The login' : /epilogue/.test(s.id) ? 'Epilogue: The login' : `Scene ${++n[s.act]}. ${q.title}`;
+    const title = kind === 'entracte' ? "Entr'acte" : kind === 'bows' ? 'The bows' : /prologue/.test(s.id) ? 'Prologue: The login' : s.id === 'wks-code' ? 'Prologue: The code' : /epilogue/.test(s.id) ? 'Epilogue: The login' : `Scene ${++n[s.act]}. ${q.title}`;
     const it = { i: items.length, id: s.id, kind: 'scene', act: s.act, title, len: s.seconds, at: 0 }; items.push(it); byId.set(it.id, it);
     const g = add(kind, s.seconds, { act: s.act, scene: s, item: it, name: title }); it.P = g.t0;
     if (s.songId) { const o = songs.get(s.songId), u = { i: items.length, id: o.id, kind: 'song', act: s.act, title: `${o.n}. ${o.title}`, len: o.seconds, at: s.song, song: o, scene: s, P: g.t0 + s.song }; items.push(u); byId.set(u.id, u); clip(o.id, o.file, u.P, 0, o.seconds, null, u); }
@@ -73,9 +74,9 @@ const houseEnt = (E, t) => 1 - ramp(t, E.fade, E.black);
 export function curtainAt(D, P) {
   if (P < 0) return 1; const { seg, t } = at(D, P), id = seg.scene && seg.scene.id;
   if (seg.k === 'open' || seg.k === 'interval' || id === 'wks-prologue' || id === 'wks-epilogue') return 1;
+  if (id === 'wks-code') return 1 - ramp(t, seg.scene.cues.loginGone + 1, seg.scene.cues.loginGone + 6);   // (behind the code, which hides it: the town is waiting when that goes up)
   if (seg.k === 'close') return ramp(t, 1, 6.5);
   if (seg.k === 'entracte') return 1 - ramp(t, D.entr.curtain, D.entr.curtain + 4.6);
-  if (seg.k === 'scene' && id === 'wks-a1-s1') return 1 - ramp(t, 0.1, 4.6);
   if (seg.k === 'change' && id === 'wks-a2-s6') return ramp(t, 1, 6);
   if (seg.k === 'bows') return 1 - ramp(t, 0.2, 3.6);
   if (seg.k === 'after') return ramp(t, 3, 11);
@@ -129,6 +130,7 @@ export const SRC = {
   clubBack: { pos: [1.5, 7.0, 6.0], aim: [1.5, 0.8, 2.4], cone: 50, r: 14, col: '#4a7dff', fall: 0.008 },
   // before the curtain: the screen's own glow on whoever is at the desk, and the curtain's warm foot
   screen: { pos: [0, 2.6, 0.45], aim: [0, 0.8, -2.6], cone: 72, r: 8.5, col: '#4dff86', fall: 0.03, in: 'front' },
+  codeL: { pos: [7.5, 5.5, -3.5], aim: [0.5, 0.5, -1.4], cone: 34, r: 14, col: '#3dff7c', fall: 0.006, in: 'front' }, codeR: { pos: [-7.5, 5.5, -3.5], aim: [-0.5, 0.5, -1.4], cone: 34, r: 14, col: '#3dff7c', fall: 0.006, in: 'front' },
   drape: { pos: [0, 0.4, -4.2], aim: [0, 3.2, 0.8], cone: 46, r: 13, col: '#ffb66a', fall: 0.004, in: 'front' },
 };
 // a followspot: its beam falls where the person is (o.where(who) from the company; else the place given)
@@ -138,7 +140,7 @@ const RIG = { foh: [1, 2, 3, 4, 5, 6, 7, 8], fohm: [11, 12, 13, 14, 15, 16], e1:
 const RX = { foh: 2, fohm: 2.5, e1: 2.5, e2: 2, e3: 2.5, e4: 2 }, rx = (g, i) => ((RIG[g].length - 1) / 2 - i) * RX[g];
 export const CHANNELS = Object.values(RIG).flat();
 const DEPTH = { foh: 2.4, fohm: 2.4, e1: 2.4, e2: 3.2, e3: 5.2, e4: 7.6 };
-const FOCUS = { down: (g, i) => [rx(g, i) * 0.9, 0, DEPTH[g]], fanA: (g, i) => [rx(g, i) * 1.35, 0, DEPTH[g] - 0.6], fanB: (g, i) => [rx(g, i) * 0.35, 0, DEPTH[g] + 0.6], cross: (g, i) => [-rx(g, i) * 0.7, 0, DEPTH[g]] };
+const FOCUS = { fore: (g, i) => [rx(g, i) * 0.6, 0, -1.6], down: (g, i) => [rx(g, i) * 0.9, 0, DEPTH[g]], fanA: (g, i) => [rx(g, i) * 1.35, 0, DEPTH[g] - 0.6], fanB: (g, i) => [rx(g, i) * 0.35, 0, DEPTH[g] + 0.6], cross: (g, i) => [-rx(g, i) * 0.7, 0, DEPTH[g]] };
 
 /* ---- THE LOOKS. amb the stage's soft ambient, key / rim the bodies', fog the air, house 0..1, work the page's hemisphere, spot { who: level }, ball the
    mirror ball, sky how bright the painted sky is against its own hour (it is its own light), glow the sets' lamps (they work themselves: windows, bulbs,
@@ -159,6 +161,8 @@ export const LOOKS = {
   after: L({ house: 1, work: 0.2, amb: ['#ffdcb0', 0.1], src: { drape: 0.3 } }),
   login: L({ amb: ['#0c2a16', 0.05], key: ['#9affb8', 0.02], fog: 0.1, src: { screen: 0.85 } }),
   loginRed: L({ amb: ['#2a0c08', 0.05], key: ['#ff9a80', 0.02], fog: 0.1, src: { screen: 0.8 }, tint: { screen: '#ff4a34' } }),
+  code: L({ amb: ['#0b3a1c', 0.06], key: ['#a8ffc4', 0.03], rim: ['#4dff86', 0.2], fog: 0.14, src: { screen: 0.8, codeL: 0.2, codeR: 0.2 }, spot: { Mabel: 0.55 } }),
+  codeBand: L({ amb: ['#0f4a24', 0.08], key: ['#b8ffce', 0.035], rim: ['#4dff86', 0.3], fog: 0.18, src: { screen: 1.0, codeL: 0.5, codeR: 0.5 }, rig: { foh: [0.1, '#2fe06a', 'fore'] }, spot: { Mabel: 0.95 } }),
   loginWin: L({ amb: ['#12401f', 0.07], key: ['#c4ffd4', 0.03], fog: 0.1, src: { screen: 1.15 } }),
   change: L({ amb: ['#5a78c8', 0.2], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.14, village: 0.3 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' } }),
   changeNight: L({ amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.12, moon: 0.2 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' } }),
@@ -246,7 +250,8 @@ const B = (k, every = 1, col = null) => ({ k, every, col });
 const PARTY = ['#ff4a5a', '#ffd24a', '#2fb0ff', '#5fd86a'], WARM = ['#ffb03a', '#ff7a4a', '#ffd27a'], COOL = ['#3f8cff', '#ff4fa8', '#40d8c0'];
 export const CUES = {
   'wks-prologue': [[0, 'login', 0.6], [41, 'loginRed', 0.5], [48.95, 'dark', 0.3]],
-  'wks-a1-s1': [[0, 'morning', 3.2], ['@verse 1', 'morning', 1, B(0.12, 4)], ['@chorus 1', 'chorus', 0.8, B(0.2, 2, WARM)], ['@break', 'day', 1], ['@verse 3', 'morning', 1.5, B(0.12, 4)], ['@chorus 2', 'chorus', 0.8, B(0.2, 2, WARM)], ['@the greeting', 'day', 2, B(0.1, 4)], ['@verse 4', 'mabelAlone', 1.6], ['@chorus 3', 'chorus', 0.8, B(0.22, 2, WARM)], ['@greeting 2', 'day', 1.6, B(0.12, 4)], ['@build', 'chorus', 6, B(0.2, 2, WARM)], ['@big finish', 'finish', 0.7, B(0.2, 2, WARM)], ['$', 'day', 3]],
+  'wks-code': [[0, 'code', 2.5], ['band', 'codeBand', 0.4]],
+  'wks-a1-s1': [[0, 'morning', 2.4], ['@verse 1', 'morning', 1, B(0.12, 4)], ['@chorus 1', 'chorus', 0.8, B(0.2, 2, WARM)], ['@break', 'day', 1], ['@verse 3', 'morning', 1.5, B(0.12, 4)], ['@chorus 2', 'chorus', 0.8, B(0.2, 2, WARM)], ['@the greeting', 'day', 2, B(0.1, 4)], ['@verse 4', 'mabelAlone', 1.6], ['@chorus 3', 'chorus', 0.8, B(0.22, 2, WARM)], ['@greeting 2', 'day', 1.6, B(0.12, 4)], ['@build', 'chorus', 6, B(0.2, 2, WARM)], ['@big finish', 'finish', 0.7, B(0.2, 2, WARM)], ['$', 'day', 3]],
   'wks-a1-s2': [[0, 'shop', 2.5], ['@', 'shopSong', 3, B(0.1, 2)], ['@chorus 1', 'shopChorus', 0.8, B(0.18, 1, WARM)], ['@riff', 'shopSong', 1], ['@verse 2', 'shopMap', 1.6], ['@chorus 2', 'shopChorus', 0.8, B(0.18, 1, WARM)], ['$', 'shop', 3], ['teapot', 'shopCold', 2], ['shutters', 'shop', 1.5]],
   'wks-a1-s3': [[0, 'split', 2.5], ['@intro', 'splitHall', 2, B(0.12, 2)], ['@chorus 1', 'splitBoth', 0.8, B(0.2, 1, COOL)], ['@verse 2', 'splitShop', 1.4, B(0.08, 2)], ['@chorus 2', 'splitBoth', 0.8, B(0.2, 1, COOL)], ['@the middle', 'splitShop', 2], ['@verse 3', 'splitHall', 1.2, B(0.14, 2)], ['@chorus 3', 'splitBoth', 0.8, B(0.22, 1, COOL)], ['@strut 1', 'strut', 1, B(0.24, 1, COOL)], ['@strut 3', 'splitBoth', 2, B(0.2, 1, COOL)], ['@strut 4 and fade', 'strut', 3, B(0.16, 1, COOL)], ['$', 'split', 1.2], ['roof', 'roof', 3]],
   'wks-a1-s4': [[0, 'day', 2.5], ['bus', 'busLight', 3], ['crisp', 'clipFreeze', 1.2], ['@verse 1', 'clipVerse', 0.5, B(0.12, 2)], ['@pre-chorus 1b', 'clipBridge', 3, B(0.14, 2)], ['@chorus 1', 'clipChorus', 0.25, B(0.24, 1, ['#ff3a3a', '#ffd23f', '#ffffff'])], ['@verse 2', 'clipVerse', 0.6, B(0.12, 2)], ['@pre-chorus 2b', 'clipBridge', 3, B(0.14, 2)], ['@chorus 2', 'clipChorus', 0.25, B(0.24, 1, ['#ff3a3a', '#ffd23f', '#ffffff'])], ['@bridge', 'clipBridge', 0.8, B(0.16, 1)], ['@final chorus, pass 1', 'clipChorus', 0.25, B(0.26, 1, ['#ff3a3a', '#ffd23f', '#ffffff'])], ['@last hit', 'clipFreeze', 0.15], ['$+4', 'day', 4]],
@@ -465,7 +470,7 @@ export function check(D) {
   bad(D.songs.size === 13, `${D.songs.size} songs (13 expected)`); bad(D.items.filter(i => i.kind === 'song').length === 13, 'a song has no scene');
   for (const s of D.scenes) {
     if (s.songId) { const g = D.songs.get(s.songId); bad(s.song + g.seconds <= s.seconds + 0.05, `${s.id}: its song runs past its end`); bad(g.fileSeconds >= g.seconds - 0.01, `${g.id}: longer than its file`); for (let i = 1; i < g.bars.length; i++) bad(g.bars[i][0] > g.bars[i - 1][0], `${g.id}: its bars run backwards at ${g.bars[i][0]}`); for (const l of s.talk || []) bad(l[1] <= s.song + 1 || l[0] >= s.song + g.seconds - 1, `${s.id}: talk at ${l[0]} s over the song`); }
-    for (const l of s.talk || []) bad(l[0] >= 0 && l[1] <= s.seconds, `${s.id}: talk at ${l[0]} s outside it`); for (const [k, v] of Object.entries(s.cues || {})) bad(v >= 0 && v <= s.seconds, `${s.id}: cue ${k} at ${v} s outside it`);
+    for (const l of s.talk || []) bad(l[0] >= 0 && l[1] <= s.seconds, `${s.id}: talk at ${l[0]} s outside it`); for (const [k, v] of Object.entries(s.cues || {})) bad(v >= 0 && v <= s.seconds + 0.01, `${s.id}: cue ${k} at ${v} s outside it`);
   }
   for (const seg of D.segs) { const c = cuesOf(D, seg); for (let i = 0; i < c.length; i++) { const w = seg.scene && CUES[seg.scene.id] && CUES[seg.scene.id][i] && CUES[seg.scene.id][i][0]; bad(Number.isFinite(c[i][0]), `${seg.name}: nothing called "${w}"`); bad(!!LOOKS[c[i][1]], `${seg.name}: no look "${c[i][1]}"`); bad(!i || c[i][0] > c[i - 1][0], `${seg.scene && seg.scene.id}: cue ${i} (${c[i][1]}) at ${c[i][0]} s is out of order`); bad(!(c[i][0] > seg.dur + 0.01), `${seg.name}: cue ${i} past its end`); } }
   for (const [k, o] of Object.entries(LOOKS)) { for (const s of Object.keys(o.src)) bad(!!SRC[s], `look ${k}: no source "${s}"`); bad(sourcesOf(lookOf(k)).length <= 26, `look ${k}: more sources than the pass has`); }

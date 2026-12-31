@@ -69,6 +69,16 @@ def song(path, loc):
             'lead': round(L, 3), 'bpm': d['bpm'], 'beats': bpb, 'sections': secs, 'bars': bars, 'sing': sing}
 
 
+# THE CODE (the owner, 2026-12-30: behind the login screen a second one, falling green code, MABEL alone before it being a spy; then it goes up on the
+# town). wks-code: the login screen out, song 1's recording started CODE_SONG s in (its own silence, then the band's opening bars); the code goes up on
+# the first beat of the band's bar REVEAL_BAR, and that moment is the start of Scene 1, so song 1 has begun before it (its `at` is below zero).
+CODE_SONG, REVEAL_BAR = 5.0, 8
+
+
+def reveal(sg):
+    a, b = sg['bars'][0], sg['bars'][1]; return round(a[0] + (REVEAL_BAR - a[1]) * (b[0] - a[0]) / (b[1] - a[1]), 2)
+
+
 def words(s):
     return len(re.findall(r"[A-Za-z0-9'’]+", s))
 
@@ -83,7 +93,7 @@ def scene_talk(body, songs, sid, show_dirs):
         parts = [(body[:m.start()], False), (rest[:k], True), (rest[k:], False)]; sg = songs[int(m.group(1))]
     for text, insong in parts:
         if insong:
-            at = round(t + 1.0, 1); t = at + sg['seconds'] + 1.0; continue
+            at = round(t + 1.0, 1) if sid != 'wks-a1-s1' else -reveal(sg); t = at + sg['seconds'] + 1.0; continue
         for para in re.split(r'\n\s*\n', text):
             p = ' '.join(para.split())
             if not p or p.startswith(('#', '---', '```', '**THE SET', '**ON', '>', '|')) or re.match(r'^\*\*(Thursday|Friday|Saturday|Sunday)', p) or p.startswith('*Rides'):
@@ -109,6 +119,8 @@ def scene_talk(body, songs, sid, show_dirs):
         hit = [d for d in dirs if pat.lower() in d[1].lower()]
         if not hit: sys.exit(f'{sid}: no direction with "{pat}"')
         cues[name] = round(hit[-1][0] + off, 1)
+    if sid == 'wks-a1-s1':                                      # the hedge with shoes moves as verse 1 comes to it; the desk is long down
+        v1 = [q for q in sg['sing'] if q[0] < next(x[0] for x in sg['sections'] if x[1] == 'verse 2')]; cues.update(codeOut=0, codeGone=4.2, hedge=round(at + v1[-1][0], 1))
     for name, off in SONGCUES.get(sid, []): cues[name] = round(at + off, 1)
     o = {'id': sid, 'title': TITLES[sid], 'seconds': round(t, 1)}
     if sg: o['song'] = {'id': sg['id'], 'at': at}
@@ -126,6 +138,8 @@ def main():
     src = open(script, encoding='utf-8').read(); two = src[src.index('# PART TWO'):src.index('# PART THREE')]
     heads = [m for m in re.finditer(r'^## (Scene \d+:|Epilogue:).*$', two, re.M)]; assert len(heads) == len(SCENES), len(heads)
     scenes = [{'id': 'wks-prologue', 'title': TITLES['wks-prologue'], 'seconds': 49.4, 'talk': []}]
+    rv = reveal(songs[1]); scenes.append({'id': 'wks-code', 'title': 'The code', 'seconds': round(CODE_SONG + rv, 2), 'under': {'id': 'wks-01', 'at': CODE_SONG},
+                                          'cues': {'loginOut': 0, 'loginGone': 3.5, 'band': round(CODE_SONG + songs[1]['bars'][0][0], 2), 'codeOut': round(CODE_SONG + rv, 2)}, 'talk': []})
     for i, (h, sid) in enumerate(zip(heads, SCENES)):
         a = h.end(); b = heads[i + 1].start() if i + 1 < len(heads) else len(two); body = two[a:b]; cut = re.search(r'^# (INTERMISSION|ACT TWO)', body, re.M); body = body[:cut.start()] if cut else body
         scenes.append(scene_talk(body, songs, sid, show_dirs))
