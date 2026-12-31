@@ -36,7 +36,7 @@ export function stateAt(q, t) {
 }
 export async function build(ctx) {
   const { THREE } = ctx, J = ctx.crew || await (await fetch(new URL('../wrong-way-crew.json', import.meta.url), { cache: 'no-cache' })).json(), C = compile(J), group = new THREE.Group(), bodies = [], bag = []; group.name = 'wrong way: the crew'; group.userData.noCollide = true;
-  const N = Math.min(CREW.max, Math.max(...Object.values(C.changes).map(c => c.crew.length)));
+  const N = Math.min(ctx.max || CREW.max, Math.max(...Object.values(C.changes).map(c => c.crew.length)));
   for (let i = 0; i < N; i++) { const id = 'crew-' + (i + 1), o = { name: 'Deck crew ' + (i + 1), color: '#1a1b20', body: CREW.body(i) }; let b = null; try { b = ctx.people && ctx.people.make ? ctx.people.make(id, o) : null; } catch (e) { console.warn('wrong way: a crew body —', e); } if (!b) b = makeStandIn(THREE, o, bag); b.rest = b.parts.pelvis.position.clone(); b.dress(b.standIn ? CREW.look(i) : 'ww-' + CREW.look(i)); b.group.visible = false; Object.assign(b.group.userData, { rig: true, actor: 'ww-' + id }); group.add(b.group); bodies.push(b); }
   const api = { group, plan: J, compiled: C, bodies, count: 0, now: [], state: { id: null, t: 0 } };
   // which change this moment is in: [the change, seconds into it] | null

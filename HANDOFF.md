@@ -229,6 +229,18 @@ compare the *same* production across stages instead.
 
 ---
 
+## DONE 2026-12-30: The Worst-Kept Secret on the Van Wezel's stage (#215, #216, #217 and its wiring)
+
+Jack's spy comedy as a second visiting show, on Wrong Way's machinery (banner THE SIXTH SHOW in `midtown.html`; `WW.which`). One press of the button in the
+top bar puts it on at once ("make a button at the top that just puts it on the stage"), the same button puts The Understudy back; from the Midtown side it
+walks over first. The evening is one clock of about 1 hour 41 minutes from `assets/worst-kept-secret-show.json`, made by a tool from his script, scores and
+recordings, which stay out of the repository: the login screen, **the code** (his ask: Mabel alone in falling green code, then it goes up on the town, on the band's
+eighth bar), seven scenes, the interval, the **Entr'acte** (the Circus band quiet under the house lights, growing as they fade, full at blackout on the
+first beat of its chorus), six scenes, the login again, the bows in disguises. Thirteen songs from his own files, found through the folder listing, silent without
+them. A light plot of 80 looks cued to the songs' sections with the beat on top; followspots that follow the people; a deck crew of up to 32 in every change,
+planned in space and time; the orchestra lift carrying the login's desk; The Understudy's house dressing out of sight while it is on. One fault of
+Wrong Way's mended on the way: put on with the camera in a seat of the hall, it failed to load.
+
 ## DONE 2026-12-25: PRs #204 to #213 (main `29c1da6`)
 
 - **#204** the record for #179 to #203. **#205** an office on a floor he owns (or a leased suite), eight online businesses, the

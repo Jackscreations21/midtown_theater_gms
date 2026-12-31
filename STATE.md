@@ -4,6 +4,15 @@
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
 and everything wanted-but-not-built is in FUTURE.md. Do not append finished rounds here; write them to HANDOFF.md.
 
+## 2026-12-30: The Worst-Kept Secret, the Van Wezel's third show: open items
+
+- **It is in**: sets (#215, #216), company (#217) and this wiring. The button *Put on The Worst-Kept Secret* in the top bar puts it on at once;
+  `docs/worst-kept-secret-production.md` is the manual. His script (`docs/shows/worst-kept-secret-script.md`) and his recordings are never committed.
+- **Nobody has watched it move or heard it**: every cue, the talk's pace (nothing spoken is recorded), the Entr'acte's fade and the code's timing want his eye and ear.
+- **Next**: a pass through the whole show for faults; quiet instrumentals from YouTube before and after it (Jack, 2026-12-30).
+- **Not in the money** and not on the timetable; the main session decides with Jack.
+- After any change to the scenery's moves: the crew's plan again (`tools/worst-kept-secret-crew.js`), and the company's (`node tools/worst-kept-secret-choreo.mjs`).
+
 ## 2026-12-25 afternoon: read this first (PRs #204 to #210 merged since the block below, main `8a9bf7a`)
 
 - **Merged today:** the office floor, eight online businesses and the Online tab (#205); the photo-wall check on a first morning

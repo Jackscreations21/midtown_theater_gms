@@ -3860,3 +3860,14 @@ include the place a failure would show — the corridor behind the house, not on
   wall: the height of its way was wrong. Read the place in the check's notes, then ask which of the two tests it was.
 - **A check that looks at eleven moments of ten evenings finds such a thing by luck.** The ways themselves are where to look: a point well
   under both its neighbours on a straight line.
+
+## From a sixth show on the Van Wezel's stage (2026-12-30, `wks-show-engine`)
+
+- **A look with no `exposure` paints everything that lights itself black.** `wwLightTick` puts the look's `exposure` on the renderer: undefined became
+  0, and the painted sky, lit windows and signs were black while everything the air pass lights looked right. Every frame's light must carry it.
+- **A shader's own sky under the air pass**: the albedo pass draws a ShaderMaterial white, so a front light bleached an arc on it. Mark such a
+  material `userData.lxSelf` (nothing is added to it) and glows `lxSkip` (additive ones were drawn as black rectangles).
+- **"What of The Understudy can be seen" is a different answer from every place.** `vwBackGate` and the show dressing's zones hide things until somebody is
+  near, so a sweep made with the camera elsewhere finds nothing to hide. `wksUnd` sweeps again whenever the hall comes into view and at each scene.
+- **Two modules, one name.** Both sets have a `trestle`; the crew's planner lost one of them. It writes the outdoors' as `trestle@out`.
+- **A song may begin before its scene** (`song.at` below zero: the code). Anything that reads `at` must not take "less than nothing" for "no song".
