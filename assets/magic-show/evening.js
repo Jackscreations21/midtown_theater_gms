@@ -7,15 +7,15 @@ const U = -5.34, PI = Math.PI, D2 = PLAN.DIM.deck2.y;
 /* who pushes what: [piece, hands]; the ones the house watches are the assistants' (act1.js, act2.js) */
 const SQUAD = { frame: ['c5', 'c6'], table: ['c7', 'c8'], rack: ['c3'], cabinet: ['c7', 'c8'], lifter: ['c1', 'c3'], mat: ['c7'], cardTable: ['c7'], camera: ['c8'], littleStand: ['c8'], chestStand: ['c5'], chair: ['c6'], palletBase: ['c1', 'c2', 'c3', 'c4'], car: ['c1', 'c2', 'c3', 'c4'] };
 const HOME = { c1: [-8.9, 10.2], c2: [8.9, 10.2], c3: [-9.2, 10.75], c4: [9.2, 10.75], c5: [11.4, 4.75], c6: [12.3, 4.75], c7: [-10.9, 4.75], c8: [-12.2, 2.3] };
-export function write(show, night, seatOf = seatTonight) {
+export function write(show, night, seatOf = seatTonight, opt = {}) {
   const EV = new Evening(show), P = {}, e = (id, t) => EV.E(id, t), c = (id, k, d) => EV.cue(id, k, d), notes = [], G = {}, seats = {};
   // ---- where each begins
   const NS = night && night.seats ? n => seatOf(night, n) : n => { const row = 3 + (n * 7) % 11, X = 8.7 + 16.6 * row / 30, x = (((n * 37) % 76) / 100 - 0.38) * 2 * X * 0.8, v = x / X, k = row / 30; return { x, y: 0.22 + 6.7 * k ** 1.15 - 0.78, z: -(5.8 + 31.4 * k) + (2.1 + 4.7 * k) * v * v, row }; };
-  const SEAT = { v7: { x: -6.2, y: -0.45, z: -6.4, row: 2 }, v8: { x: -7.4, y: -0.5, z: -5.2, row: 1 }, v12: { x: -5.0, y: -0.25, z: -7.8, row: 3 } }; let k = 0;
+  const SEAT = { v7: { x: -6.2, y: -0.45, z: -6.4, row: 2 }, v8: { x: -7.4, y: -0.5, z: -5.2, row: 1 }, v12: { x: -5.0, y: -0.25, z: -7.8, row: 3 }, v13: { x: -4.4, y: -0.5, z: -5.0, row: 1 } }; let k = 0;
   for (const q of CAST) if (q.guest) { const s = seats[q.id] = SEAT[q.id] || NS(k++); P[q.id] = new Line(EV, q.id, [s.x, s.y - 0.44, s.z + 0.02], Math.atan2(-s.x * 0.5, -s.z + 4)); P[q.id].do(0, 'sit'); P[q.id].sit = [[-1, 1e9, 0.45]]; } else P[q.id] = new Line(EV, q.id, [DESK[q.id], U, 19.05], 0);
   for (const q of CAST) if (!q.guest) P[q.id].sit = [[-1, 0, 0.47]];
   const stand = (p, T) => { const l = p.sit[p.sit.length - 1]; l[1] = T; p.do(T, 'idle', null, { k: 1.0 }); }, sitDown = (p, T) => { p.do(T, 'sit', null, { k: 1.2 }); p.sit.push([T, 1e9, 0.45]); };
-  const X = G.X = { EV, P, e, c, notes, rise: (p, T) => stand(p, T), fromLate: () => { const W = seatWay(LATE.seat); return W.slice(1); }, stand: (v, a, b) => { stand(P[v], a); P[v].do(a + 1.2, 'idle', 'silas'); sitDown(P[v], b); },
+  const X = G.X = { night, opt, EV, P, e, c, notes, rise: (p, T) => stand(p, T), fromLate: () => { const W = seatWay(LATE.seat); return W.slice(1); }, stand: (v, a, b) => { stand(P[v], a); P[v].do(a + 1.2, 'idle', 'silas'); sitDown(P[v], b); },
     seat: (v, T, x, z, f, o = {}) => { const p = P[v]; stand(p, T); p.along(T + 0.8, seatWay(seats[v]).slice(1), { v: 1.5 }); p.to(p.T, x, z, { f, skip: ['camera', 'littleStand', 'cardTable'], v: 1.4 }); if (o.by && p.T > o.by) notes.push(`${v}: there ${(p.T - o.by).toFixed(1)} s late`); },
     back: (v, T) => { const p = P[v], s = seats[v]; p.do(T, 'idle'); p.to(T, -7.75, 0.9, { front: 4.3 }); p.along(p.T, [...seatWay(s).reverse().slice(1), [s.x, s.y - 0.44, s.z + 0.02]], { v: 1.4, f: Math.atan2(-s.x * 0.5, -s.z + 4) }); sitDown(p, p.T + 0.2); } };
   // the stage manager is at the desk all night; those below are at their traps from half an hour before

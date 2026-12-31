@@ -1,7 +1,7 @@
 /* THE FIFTH ACE: THE BLOCKING, ACT ONE  (assets/magic-show/act1.js). BUILDERS ONLY. Who goes where, when, by which way, and what their hands do: written as code against the sets' marks and
    the engine's cues, so new timings move it. X: { EV, P (the lines), e(scene, t), c(scene, cue, d), prop(name, …) } from evening.js. */
 import { F, toward, downTo, upFrom, seatWay, DESK, PACE } from './track.js';
-import * as PLAN from './plan.js';
+import * as PLAN from './plan.js'; import { intro } from './intro.js';
 const D2 = PLAN.DIM.deck2.y, U = -5.34, PI = Math.PI;
 export const BELOW = x => [[x, U, 15.0], [11.8, U, 15.0], [11.8, U, 7.4], [11.46, U, 7.4], [6.6, D2, 7.4], [6.1, D2, 7.4]];
 export const ON_T1 = { silas: 0.95, cass: 0.32, augustin: -0.32, ren: -0.95 };
@@ -19,13 +19,10 @@ export function act1(X) {
   augustin.do(c(s, 'sig2'), 'fa-draw-air', null, { k: 0.3, rate: 1.4 }).do(c(s, 'sig2', 2.0), 'fa-silhouette-cane', null, { k: 0.4 }).do(c(s, 'sig2', 2.9), 'fa-show-r', null, { k: 0.4 }).do(c(s, 'sig3', 0.3), 'fa-small', 'ren');
   ren.do(c(s, 'sig3', -0.8), 'fa-wrists', null, { k: 0.5 }).do(c(s, 'sig3', 3.9), 'fa-cuff-high', null, { k: 0.45 }).spin(c(s, 'sig3', 2.0), 1.6, 2 * PI).do(c(s, 'sig4', 0.6), 'fa-small', 'silas'); silas.do(c(s, 'sig4', -0.2), 'fa-listen-far', null, { k: 0.5 }).do(c(s, 'sig4', 1.2), 'fa-point-high', null, { k: 0.5 });
   for (const w of STARS) P[w].do(c(s, 'all', -0.12), 'fa-ta', null, { k: 0.3 }).do(c(s, 'button', 0.1), 'idle', null, { k: 0.6 });
-  const off = { cass: [0, 2.0], augustin: [-2.3, 2.7], ren: [-3.9, 3.0], silas: [2.3, 2.7] }; STARS.forEach((w, i) => { const p = P[w], x = ON_T1[w]; p.along(c(s, 'button', 0.35 + (w === 'cass' ? 0 : 0.35 * i)), [[x, 0.15, 5.35], [x, 0, 5.05], [off[w][0], 0, off[w][1]]], { f: PI, v: PACE.brisk, face: null }); });
-  cass.do(c(s, 'welcome', 1.5), 'talk').do(e(s, 65), 'fa-ask', 'augustin').do(e(s, 72), 'talk').do(e(s, 74.6), 'fa-ask', 'ren').do(e(s, 80), 'fa-ask', 'silas').do(e(s, 87), 'talk-proud').do(e(s, 107), 'fa-point-high').do(e(s, 122), 'talk-easy').do(e(s, 136), 'fa-ask', 'pip').do(e(s, 149), 'idle');
-  augustin.do(e(s, 67), 'fa-bow-big').do(e(s, 72), 'folded', 'cass'); ren.do(e(s, 76), 'fa-ta', null, { k: 0.4 }).do(e(s, 78.5), 'hips', 'cass'); silas.do(e(s, 82), 'nod').do(e(s, 87), 'fa-small', 'cass');
   nell.to(e(s, 1.6), -1.5, 4.5, { f: 0, v: PACE.brisk }); nell.along(c(s, 'walk'), [[-1.5, 0, 5.15], [-1.5, 0.15, 5.4], [-1.5, 0.15, 7.4], [-1.5, 0, 7.65], [-1.5, 0, 8.6]], { f: 0, by: c(s, 'walkEnd') }); nell.to(nell.T + 0.4, -8.6, 10.5, {});
   otis.to(e(s, 20), -3.4, 5.6, { f: F(-60) }); otis.along(c(s, 'sig2', 1.4), [[-2.62, 0, 5.75], [-2.2, 0.15, 5.9], [-1.62, 0.15, 6.12]], { f: toward(-1.62, 6.12, -0.95, 6.4), by: c(s, 'sig3', -0.3) }); otis.do(c(s, 'sig3', -0.3), 'fa-wrists', 'ren', { k: 0.4 }).do(c(s, 'sig3', 1.5), 'idle'); otis.along(c(s, 'sig3', 1.7), [[-2.2, 0.15, 5.9], [-2.62, 0, 5.75], [-3.4, 0, 5.6]], { f: F(-40) }); otis.do(c(s, 'all'), 'clap'); otis.to(c(s, 'button', 0.6), -8.6, 2.2, {});
-  pip.do(c(s, 'pip', -5), 'fa-broom-carry'); pip.to(c(s, 'pip', -3), 1.6, 3.5, { f: F(60), front: 4.4, v: 1.0 }); pip.do(pip.T, 'fa-broom-lean', 'cass'); pip.do(e(s, 149.4), 'fa-broom-carry'); pip.to(e(s, 149.6), -8.5, 3.0, { front: 4.4, v: 1.15 });
-  augustin.to(e(s, 153), -8.6, 2.2, { front: 4.4 }); ren.to(e(s, 152), -8.6, 3.4, { front: 4.4 }); silas.to(e(s, 153), 8.7, 2.7, { front: 4.4 });
+  // ---- 1b: intro.js
+  intro(X, X.night, X.opt);
   // ---- 2
   const s2 = 'fa-02'; cass.to(e(s2, 1), 1.0, 2.0, { f: PI }); cass.do(c(s2, 'pick'), 'talk').do(c(s2, 'neighbour'), 'fa-ask-both').do(c(s2, 'spell'), 'talk-proud'); for (const k of ['move1', 'move2', 'move3', 'move4']) cass.do(c(s2, k), 'fa-ask', 'v1').do(c(s2, k, 7), 'idle2', 'v1'); for (const k of ['off1', 'off2', 'off3']) cass.do(c(s2, k, -1), 'fa-hush').do(c(s2, k, 5), 'talk-easy'); cass.do(c(s2, 'hold', -2), 'fa-point-high').do(c(s2, 'reveal'), 'fa-ask-both').do(c(s2, 'broom', -1), 'talk-proud').do(c(s2, 'broom', 9), 'fa-ask', 'pip').do(c(s2, 'broom', 14), 'laugh').do(e(s2, 300), 'talk');
   seat('v1', e(s2, 4), -1.4, 2.0, F(-15)); P.v1.do(P.v1.T, 'fa-count', 'cass');
