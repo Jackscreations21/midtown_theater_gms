@@ -52,7 +52,7 @@
   }
  },
  "scenes": {
-  "fa-01b": "rush",
+  "fa-01b": null,
   "fa-02": "swagger",
   "fa-03": "trance",
   "fa-04": "soar",
@@ -489,6 +489,111 @@
     "gain": 1,
     "for": "four notes and a pluck, small"
    }
+  },
+  "cues": {
+   "rush-intro": {
+    "for": "the four introductions (fa-01b), from its first second",
+    "key": "D, F, A flat, B minor, then D major",
+    "barSeconds": 2.0,
+    "bigHits": [
+     52,
+     72,
+     100
+    ],
+    "biggest": 100,
+    "sections": [
+     [
+      0,
+      "first"
+     ],
+     [
+      24,
+      "second"
+     ],
+     [
+      56,
+      "third"
+     ],
+     [
+      82,
+      "fourth, from nothing"
+     ],
+     [
+      100,
+      "the largest"
+     ],
+     [
+      114,
+      "held, for the line at 118"
+     ],
+     [
+      122,
+      "hit"
+     ],
+     [
+      124,
+      "quiet bed, for the welcome"
+     ],
+     [
+      146,
+      "button"
+     ]
+    ],
+    "lufs": -17.0
+   },
+   "link": {
+    "for": "the short number before the last of Act One (fa-splice), from its first second",
+    "key": "D major",
+    "barSeconds": 2.0,
+    "accents": [
+     20,
+     44,
+     52,
+     60
+    ],
+    "end": 84,
+    "lufs": -18.9
+   }
+  }
+ },
+ "cues": {
+  "rush-intro": {
+   "file": "assets/audio/magic-show/rush-intro.mp3",
+   "seconds": 150.0,
+   "bpm": 120,
+   "hits": [
+    12,
+    16,
+    28,
+    36,
+    42,
+    46,
+    52,
+    62,
+    63,
+    64,
+    65,
+    67,
+    67.5,
+    68,
+    68.5,
+    72,
+    100,
+    122
+   ]
+  },
+  "link": {
+   "file": "assets/audio/magic-show/link.mp3",
+   "seconds": 90.0,
+   "bpm": 120,
+   "hits": [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80
+   ]
   }
  }
 }
