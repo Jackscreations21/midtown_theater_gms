@@ -16,7 +16,7 @@ co.holds, co.rests, co.now, co.stats(), co.check({ show }), co.dispose()
 ```
 
 **Different from Wrong Way's:** it brings its own bodies, so `ctx.people` is ignored and `costumesJSON()` gives empty tables; `ctx.sets.outdoors.pieces.bus`
-is used if it is there. Everything is a function of `(id, t)`: `update()` does nothing. It fetches 17 MB, and only when built.
+is used if it is there. Whoever is on is a function of `(id, t)`; `update()`, each frame after it, places whoever is not (below). It fetches 17 MB, and only when built.
 
 ## The people
 
@@ -46,6 +46,8 @@ is used if it is there. Everything is a function of `(id, t)`: `update()` does n
 | | |
 |---|---|
 | `company.js` | the player and the check: ways, tracks, looks, faces, what is held |
+| `offstage.js` | where everybody is when they are not on, and its check |
+| `assets/worst-kept-secret-offstage.json` | every way off and on. **Generated** in the page: `tools/worst-kept-secret-offstage.js` |
 | `figures.js` | the bodies: the clips, hands reached to places (two-bone IK), feet, fingers, faces (jaw, lids, brows, eyes, the corners of the mouth) |
 | `moves.js` | what anybody can be asked to do, in a 1.65 m body's metres: no figure's bones or proportions are in it |
 | `wardrobe.js` | trench coats, aprons, the cassock, gowns, hats, wigs, false noses, the bush, the postbox, the cow, and every hand prop: cut to each figure, made in code |
@@ -62,10 +64,36 @@ A scene in the file: `cast[who] = { way, track }` (a way's row: leaves `a`, arri
 **A figure again:** `tools/worst-kept-secret/figure-convert.html` (its `CONVERT(name)` and `CLIP(name)`), then `figure-pack.py` with `GLTFPACK` set (without it nothing is
 thinned and the cast is a third heavier), and `clips-pack.py`. Colours are in `figures.json`. The raw files are in the owner's Downloads, not here.
 
+## Off the stage
+
+The owner: "i also dont want all the people to apear on the stage . i want it to be like th eunderstudy where they walk up from there drssing romos then go onstage".
+
+- **Before the show** everybody sits at their own mirror in the Van Wezel's dressing rooms (`ROOMS`: Mabel and Colin have the two star rooms; Edie is with Dot and Marjorie). Only
+  Mabel is up already, in the wing, because the show finds her at her desk seven seconds after Play. Play is the call: the town leaves its rooms and walks to its places behind the screen.
+- **A gap of three minutes and more** is spent in the dressing room: down the nearer flight of stairs, along the corridor, in at the door (it opens and shuts), and
+  back up in time to stand in the right wing for 20 to 45 s first (up to 85 s where the wagons rolling past leave no other moment). **A shorter one** is spent in a wing they next come on by. Nobody has under 80 s to get from one wing to the other
+  (`changeOf` in company.js picks the wing); the way round is behind the upstage black.
+- **The ends of the acts**: `cues.off` of `wks-bows` (57 s) starts the walk off, waving, still in their disguises, and on down to the rooms; at the end of Act One it is half a
+  second after the scene. Those with furthest to go leave first. After the last second of the show they walk on by the frames' own time.
+- **Any second is a pure function of the show's clock**, so a seek puts everybody where they would be on their way. Clothes change half way through the wait.
+- **They are drawn only for a camera that could see them**: from the house, through the proscenium; the dressing rooms and stairs from backstage.
+- **After the blocking, the times, the sets' moves or the crew's plan change:** with the show on, `(await import('./tools/worst-kept-secret-offstage.js')).plan(MIDTOWN)`
+  and save what it returns as `assets/worst-kept-secret-offstage.json` (two to three minutes; serve the page without a browser cache, or it plans for yesterday's blocking). Its `warnings` name anybody with a long gap it could not get down to a room: at present Len after Act Two, scene 1.
+  Two crossings in the file were set by hand after the last run (Iris in the corridor at the interval, Priya in the wing before scene 6). It searches in space and time round the walls, the scenery as it moves, the crew and
+  each other. A way is timed from its own end of the gap, so a scene that only gets longer needs nothing; `offstage: in step` in the check names any that no longer fit, and those people are not drawn until it is run.
+- **The show's screen is what hides the stage**, 0.6 m upstage: nobody is nearer the house than 1.0 m while it moves or is in (`clearOf`, and the check's `screen` row). In a change everybody goes at once, those furthest from a wing first.
+- **Len** (and Crisp behind him, in Act One) gets into the bus where it waits in the wing three seconds before it moves.
+- **Rough:** what is in somebody's hand is not handed over or put down off stage; it goes with them out of sight and is gone. Down stairs and up them the walk is the level one.
+
+## Dancing at the right speed
+
+Jack: "they shake back and forthe really fast". A line of blocking made by a walk (`go`, `form`) had no speed of its own, and stage.mjs read the line's **number in the list** as
+its speed: the 24th thing somebody did was danced 24 times too fast. 177 dances were over 4.5 turns a second (up to 27). Fixed in stage.mjs; the `dances` row of the check fails if
+anybody's hips, back or head turn round more than 4.5 times a second for longer than a second. Where the bars of song 1 jump, the feet no longer do.
+
 ## Things to know
 
-- **The code** (`wks-code`): alone in front of the falling code she creeps, does finger-guns, thinks better of a forward roll, talks to her watch, hides
-  behind a teapot. The code goes up on the whole town looking at her; she runs into the hedge, and the hedge has shoes.
+- **The opening:** Mabel is at her desk (`wks-code`); the screen goes up on the whole town looking at her; she waves, bolts for the hedge, and the hedge has shoes. The desk goes down without her.
 - **In sight:** Crisp's jacket and hair (Song 11, moment `loose`) and Mabel's apron (Song 7, moment `apron`) come off on stage. Everything else is changed off.
 - **Quick changes:** into the epilogue 7 s (a coat off), into the bows 3 s and up: the coats go over what is under them. The check lists them.
 - **The bows** (his: "make it so for the curtain call everyone is whereing ewhat looks like a desguise"): all in bad disguises, one thing whipped off as each bows and the
@@ -73,4 +101,5 @@ thinned and the cast is a third heavier), and `clips-pack.py`. Colours are in `f
   `dot` 28.2, `colin` 32, `mabel` 35.8, `together` 40.4, `hedge` 48.8.
 - **Weight:** at most 198,000 triangles and 178 draws (the bows); most scenes 130,000 to 150,000. Posing all 22: 2 to 3 ms.
 - **Not in it:** the bicycles of Song 1's finish.
+- **The epilogue:** the town strolls off whistling round the ends of the screen after the last question, so Mabel is alone with it (and they have the time to change for the bows).
 - **Only ever seen as stills.** Nobody has watched it move.
