@@ -93,7 +93,7 @@ for (const [id, d] of Object.entries(DISGUISE)) LOOKS[id + '-disguise'] = { what
 
 /* THE COSTUME PLOT: who changes into what from the start of which scene (a third entry: seconds into it, or a moment the choreography names). */
 export const PLOT = {
-  mabel: [['wks-prologue', 'mabel-coat'], ['wks-a1-s2', 'mabel-coat-apron'], ['wks-a1-s3', 'mabel-apron'], ['wks-a1-s3', 'mabel-coat', 'roof'], ['wks-a1-s4', 'mabel-apron'], ['wks-a2-s2', 'mabel-day'], ['wks-a2-s5', 'mabel-coat'], ['wks-epilogue', 'mabel-apron']],
+  mabel: [['wks-prologue', 'mabel-coat'], ['wks-a1-s2', 'mabel-coat-apron'], ['wks-a1-s3', 'mabel-apron'], ['wks-a1-s3', 'mabel-coat', 'roof'], ['wks-a1-s4', 'mabel-apron'], ['wks-a1-s7', 'mabel-day', 'apron'], ['wks-a2-s2', 'mabel-day'], ['wks-a2-s5', 'mabel-coat'], ['wks-epilogue', 'mabel-apron']],
   colin: [['wks-prologue', 'colin-day'], ['wks-a2-s5', 'colin-coat'], ['wks-epilogue', 'colin-day']], dot: [['wks-prologue', 'dot-day'], ['wks-a2-s3', 'dot-garden'], ['wks-a2-s4', 'dot-day'], ['wks-a2-s5', 'dot-coat'], ['wks-epilogue', 'dot-day']],
   crisp: [['wks-prologue', 'crisp-day'], ['wks-a2-s4', 'crisp-loose', 'loose'], ['wks-a2-s5', 'crisp-day']], marjorie: [['wks-prologue', 'marjorie-day'], ['wks-a2-entracte', 'marjorie-fete'], ['wks-a2-s5', 'marjorie-coat'], ['wks-epilogue', 'marjorie-day']],
   pym: [['wks-prologue', 'pym-day'], ['wks-a2-entracte', 'pym-fete'], ['wks-a2-s5', 'pym-coat'], ['wks-epilogue', 'pym-day']], barry: [['wks-prologue', 'barry-day'], ['wks-a2-s5', 'barry-coat'], ['wks-epilogue', 'barry-day']], plum: [['wks-prologue', 'plum-day'], ['wks-a2-s5', 'plum-coat'], ['wks-epilogue', 'plum-day']],
