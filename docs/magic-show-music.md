@@ -1,7 +1,7 @@
 # The magic show's music
 
 Original music for the magic show (2026-12-31): *"it was never just silent in the show there was always some kind of mysterious music playing"*.
-Ten loops, five endings and three stings in `assets/audio/magic-show/`; which plays where, and every tempo and time, is in `underscore.json` there. It gives nothing away: files are named by mood.
+Ten loops, five endings, three stings and two pieces cut to a fixed map, in `assets/audio/magic-show/`; which plays where, and every tempo and time, is in `underscore.json` there. It gives nothing away: files are named by mood.
 
 ## Two kinds
 
@@ -31,6 +31,16 @@ They are one family, so they cross into each other: all begin and end on D, and 
 - `rush` is four turns of sixteen bars (25.946 s each), one for each introduction, each a minor third higher than the last.
 - **The stings** (`sting-reveal`, `sting-blackout`, `sting-flick`) can go over any of it, best over the beds on D.
 
+## Cut to a map: `cues`
+
+Played once, from the first second of their number, never looped. 120 bpm, a bar is 2.0 s.
+
+- **`rush-intro`** (150 s, for `fa-01b`): the material of `rush`, a section for each of the four, each a minor third higher, and home to D for the largest. Hits at 12, 16, 28, 36, 42, 46, 52, 62, 63, 64, 65, 67, 67.5, 68, 68.5, 72, 100 and 122 s; the biggest 52, 72 and 100, and 100 is the biggest of all.
+  It is held and quiet from 114 for the line at 118, hits at 122, and is a quiet bed under the welcome from 124 until a small button at 146.
+- **`link`** (90 s, for `fa-splice`): gentle, D major. A soft hit every 16 s; also marked at 20, 44, 52 and 60; the last chord is at 84.
+
+The times are those of the show's table. If a time moves there, the piece has to be cut again (`cues.py`).
+
 ## The join
 
 A loop runs from 0 to `seconds` exactly. The file carries a tenth of a second more (the top again), so that the coder is not at its end there: loop on `seconds`, never on the length of the file.
@@ -38,5 +48,5 @@ There is no fade in it: each instrument's tail was folded back onto the start, a
 
 ## How it was made
 
-Written as note lists in Python and rendered with the GeneralUser GS SoundFont (credit and licence: `assets/README.md`); sub pulses, booms, ticks and risers are computed. The scripts and the uncompressed files are the owner's, outside the repository, in `Music/Claude Songs/magic-underscore` (`engine.py`, `beds.py`, `pieces.py`, `deliver.py`).
+Written as note lists in Python and rendered with the GeneralUser GS SoundFont (credit and licence: `assets/README.md`); sub pulses, booms, ticks and risers are computed. The scripts and the uncompressed files are the owner's, outside the repository, in `Music/Claude Songs/magic-underscore` (`engine.py`, `beds.py`, `pieces.py`, `cues.py`, `deliver.py`, `deliver_cues.py`).
 It was balanced and checked by measurement (loudness, peaks, spectrum, the join of each decoded file). **Nobody had listened to it when this was written.**
