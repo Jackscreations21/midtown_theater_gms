@@ -111,9 +111,10 @@ scene('fa-12', 2, TITLE, 380,
       {'gather': 0, 'step': 74, 'silkUp': 90, 'shadows': 97, 'sink1': 140, 'sink2': 144, 'sink3': 148, 'sink4': 151.5, 'swapBack': 154, 'alone': 156, 'tug': 170, 'collar': 176, 'snap': 178, 'cards': 195, 'gap': 230, 'reprise': 250, 'repriseHit': 337.65, 'bonnet': 344, 'black': 366},
       [(8, 'cass', "We came in like this. It's only polite."), (182, 'cass', 'Get your cards out.'), (188, 'cass', 'Look at the plain side.'), (236, 'pip', 'I am on my break.')],
       [(97, 'open', 18.57, 9.14, .8), (106.14, 'open', 18.57, 9.14, .8), (178, 'open', 27.71, 21.67, 1), (250, 'circus', 98.56, 94.64, 1)], [[170.8, 'cloth'], [172, 'gasp'], [176.4, 'laugh'], [178, 'spark:3'], [179, 'gasp'], [181, 'clap:3'], [197, 'gasp'], [204, 'clap:6'], [240, 'laugh'], [337.65, 'spark:2.4'], [339, 'clap:12'], [358, 'laugh']], [(12, 80, 'low'), (118, 38, 'low'), (200, 48, 'room')], [])
-scene('fa-bows', 2, 'The bows', 90,
-      {'crew': 2, 'under': 10, 'silas': 18, 'ren': 25, 'augustin': 32, 'cass': 39, 'pip': 47, 'all': 56, 'off': 72},
-      [], [(1, 'open', 27.71, 18.286, 1), (19.286, 'open', 27.71, 18.286, 1), (37.572, 'open', 27.71, 21.67, 1)], [[1, 'clap:78']], [], [])
+# the bows, the good night, the sparks, the dark, and the lights again: the one end of the evening. 'black' to 'up' is as long as what is done in it takes (the company's row E1)
+scene('fa-bows', 2, 'Good Night', 116,
+      {'crew': 2, 'under': 10, 'silas': 18, 'ren': 25, 'augustin': 32, 'cass': 39, 'pip': 47, 'all': 56, 'off': 66, 'front': 71, 'bow': 76, 'say': 82, 'night': 86, 'sparks': 88, 'black': 92.4, 'up': 101.8, 'house': 103.3},
+      [(82, 'cass', 'This is Now You See Me Live.'), (86, 'augustin', 'Good night.')], [(1, 'open', 27.71, 18.286, 1), (19.286, 'open', 27.71, 18.286, 1), (37.572, 'open', 27.71, 21.67, 1), (88, 'open', 45.99, 3.39, 1)], [[1, 'clap:74'], [76.5, 'clap:4.5'], [88, 'spark:4.4'], [88.6, 'gasp'], [89.5, 'clap:12'], [103, 'gasp'], [104, 'laugh'], [105.5, 'clap:9']], [], [])
 
 for s in SCENES:                                               # (nobody speaks over somebody else, nothing is outside its number)
     last = 0

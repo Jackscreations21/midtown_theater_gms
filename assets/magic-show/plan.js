@@ -70,7 +70,7 @@ export const SCENES = [
   { id: 'fa-10',           act: 2, seconds: 230,  look: 'glass', cues: { on: 0, in: 100, T0: 120, spot: 128 } },
   { id: 'fa-11',           act: 2, seconds: 360,  look: 'front', cues: { ask1: 20, ask2: 80, ask3: 140, last: 200, key: 221, open: 245, read: 260 } },
   { id: 'fa-12',           act: 2, seconds: 420,  look: 'routine', cues: { silk: 90, sink: 140, down: 154, tug: 170, change: 176, reveal: 178, cards: 195, emblem: 230, show: 250, sandwich: 400 } },
-  { id: 'fa-bows',         act: 2, seconds: 180,  look: 'beams' },
+  { id: 'fa-bows',         act: 2, seconds: 116,  look: 'beams' },
   { id: 'fa-after',        act: 2, seconds: 600,  look: 'walkout' },
 ];
 SCENES.forEach((s, i) => { s.n = i; s.cues = s.cues || {}; });
