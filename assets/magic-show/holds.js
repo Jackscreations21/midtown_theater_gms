@@ -8,9 +8,10 @@ export const HOLD = {
   flat:   { p: [0, -0.03, 0.012], r: [PI / 2, 0, 0] },               // lying on an open palm
   pinch:  { p: [0.03, -0.075, 0.03], r: [PI, 0, 0] },                // between finger and thumb, standing out past them
   deal:   { p: [0.012, -0.02, 0.026], r: [PI, 0, 0] },               // a deck along the fingers
-  palm:   { p: [0.004, 0.0, 0.004], r: [PI, 0, 0] },                 // flat against the palm, covered
+  palm:   { p: [-0.006, 0.012, 0.0], r: [PI, 0, 0.12] },                 // flat against the palm, covered
   behind: { p: [0.0, -0.05, -0.036], r: [PI, 0, 0] },                // along the backs of the fingers
   fan:    { p: [0, -0.045, 0.03], r: [0, 0, PI] },
+  fanOut: { p: [0, -0.045, 0.03], r: [PI, 0, 0] },                  // the same, its faces out past the palm
   hang:   { p: [0, -0.02, 0.012], r: [0, PI / 2, 0] },               // a handle in hooked fingers, the thing below
   hook:   { p: [0.02, -0.08, 0.02], r: [PI, 0, 0] },
   board:  { p: [-0.02, -0.1, 0.03], r: [PI, 0, 0] },
