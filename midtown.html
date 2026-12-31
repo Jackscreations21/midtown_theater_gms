@@ -949,7 +949,7 @@ PRODUCTIONS['wrong-way'] = { key: 'wrong-way', title: 'WRONG WAY', name: 'Wrong 
 // second visiting show, put on the same way and by the same machinery (THE SIXTH SHOW; docs/worst-kept-secret-production.md). One visiting
 // show at a time: WW.which is the one asked for or on.
 PRODUCTIONS['worst-kept-secret'] = { key: 'worst-kept-secret', title: 'THE WORST-KEPT SECRET', name: 'The Worst-Kept Secret', house: 'vanWezel', over: 'understudy',
-  playlist: 'assets/worst-kept-secret-show.json', engine: 'assets/worst-kept-secret/show.js', mods: { outdoors: 'assets/worst-kept-secret/outdoors-scenery.js', indoors: 'assets/worst-kept-secret/indoors-scenery.js', company: null, crew: null, sfx: null, grid: 'assets/wrong-way/walk-grid.js' } };
+  playlist: 'assets/worst-kept-secret-show.json', engine: 'assets/worst-kept-secret/show.js', mods: { outdoors: 'assets/worst-kept-secret/outdoors-scenery.js', indoors: 'assets/worst-kept-secret/indoors-scenery.js', company: null, crew: 'assets/wrong-way/crew.js', sfx: null, grid: 'assets/wrong-way/walk-grid.js' }, crewPlan: 'assets/worst-kept-secret-crew.json' };
 // its state (declared here: the hooks beside the Understudy's ask it from the first frame)
 const WW = { which: 'wrong-way', next: null, on: false, want: null, phase: null, now: false, atOnce: false, auto: (/[?&]production=(wrong-way|worst-kept-secret)\b/.exec(location.search) || [])[1] || null, key: 'midtown-vw-wrongway', curtain: 0, api: {}, show: null, group: null, M: null, D: null, S: null, look: null, lookP: NaN, lit: false,
   dirty: true, info: '', lightMs: 0, box: [[-16, -0.5, -1.4], [16, 14, 17]], gain: { src: 3.1, amb: 0.55, body: 5, haze: 0.05, hazeAcc: 0.12, rig: 1 } };
@@ -46594,7 +46594,8 @@ async function wwBuild() {
     else { WW.api.act1 = await mod('act1', () => M.stubSet(ctx, 1, D)); WW.api.act2 = await mod('act2', () => M.stubSet(ctx, 2, D));
       ctx.marks = { act1: WW.api.act1.marks, act2: WW.api.act2.marks }; ctx.sets = { act1: WW.api.act1, act2: WW.api.act2 }; }
     WW.api.company = await mod('company', () => M.stubCompany());
-    if (P.mods.crew) { ctx.seconds = id => (D.byId.get(id) || { len: 0 }).len; WW.api.crew = await mod('crew'); if (P.mods.portal) { WW.api.portal = await mod('portal'); WW.portK = 0; } }
+    if (P.mods.crew) { if (two) { const C = await get('assets/wrong-way/company.js'), JC = C.costumesJSON(), only = (o, re) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => re.test(k))); WW.coMod = { costumesJSON: () => ({ costumes: only(JC.costumes, /^ww-crew/), bodies: only(JC.bodies, /^crew/), plot: only(JC.plot, /^crew/) }), seatSkirt: null }; ctx.people = await wwPeople(WW.coMod); ctx.crew = await J(P.crewPlan); ctx.max = 34; }   // (the deck crew: the page's own people in Wrong Way's blacks)
+      ctx.seconds = id => id === 'wks-intermission' ? 0 : (D.byId.get(id) || { len: 0 }).len; WW.api.crew = await mod('crew'); if (P.mods.portal) { WW.api.portal = await mod('portal'); WW.portK = 0; } }
     if (P.mods.sfx) WW.sfx = (await get(P.mods.sfx)).makeSfx({ D, ctx: wwSoundCtx, level: routed => routed ? bldLevel('vw') : undPlace(), volume: () => THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1) });
     if (P.mods.grid) { g.userData.noCollide = true; WW.grid = (await get(P.mods.grid)).makeGrid(THREE, { box: [[UAIR_OFF.x - 17, UAIR_OFF.y - 0.3, 0.3], [UAIR_OFF.x + 20, UAIR_OFF.y + 4.2, 14.1]], meshes: wwSolid }); }   // (the sets stay out of the page's own grid: walk-grid.js says why)
     for (const k of Object.keys(WW.api)) { const m = WW.api[k]; if (m && m.group && !m.group.parent) g.add(m.group); if (m && m.ready) await m.ready; }
@@ -46655,7 +46656,7 @@ function wwLines(act) {
   const E = WS.E, R = WS.rails.vw; if (!E || !R || (WW.lineAct || 0) === act) return; const had = WW.lines || (WW.lines = []);
   for (const q of had) { const i = E.lines.indexOf(q.L); if (i >= 0) E.lines.splice(i, 1); if (q.old) E.lines.push(q.old); R.lineOf[q.n - 1] = q.old; } had.length = 0; WW.lineAct = act;
   if (!act) E.lines.sort((a, b) => WW.lineOrder.indexOf(a) - WW.lineOrder.indexOf(b)); else if (!WW.lineOrder) WW.lineOrder = E.lines.slice();
-  const A = act === WKS ? { flown: ['outdoors', 'indoors'].flatMap(k => (WW.api[k].flown || []).filter(f => f.put)) } : act ? WW.api['act' + act] : null; if (!A || !A.flown) return; const Y = VWS.deck, o = UAIR_OFF.x;
+  const A = act === WKS ? { flown: ['outdoors', 'indoors'].flatMap(k => { const m = WW.api[k]; return (m.flown || []).filter(f => f.pieces && m.sync && f.id !== 'moon').map(f => Object.assign({}, f, { put: f.put || (y => { for (const id of f.pieces) m.pieces[id].group.position.y = y; m.sync(); }) })); }) } : act ? WW.api['act' + act] : null; if (!A || !A.flown) return; const Y = VWS.deck, o = UAIR_OFF.x;
   for (const f of A.flown) {
     const n = f.line || (f.lines && f.lines[0]); if (!n || had.some(q => q.n === n)) continue;
     const old = R.lineOf[n - 1]; if (old) { if (old.hand) { old.hand = false; old.apply(old.want, 0); } const i = E.lines.indexOf(old); if (i >= 0) E.lines.splice(i, 1); }
@@ -46891,7 +46892,7 @@ async function wwCheckHeld(o = {}) {
   await wait(wwReady); if (!wwReady()) return { pass: false, summary: 'wrong way: the Van Wezel is not ready' };
   if (undShowRunning()) return { pass: true, summary: 'wrong way: not run, The Understudy is playing' };
   if (WW.on && WW.which !== 'wrong-way') return { pass: true, notLoaded: true, summary: `wrong way: not run, ${wwName()} is on the stage` };
-  const before = performance.getEntriesByType('resource').filter(e => /wrong-way(?!\/walk-grid)/.test(e.name)).length, wasOn = WW.on, mats = () => { USC.api.group.updateMatrixWorld(true); return new Map(Object.entries(USC.api.pieces).map(([id, p]) => [id, [p.group.visible, ...p.group.matrixWorld.elements]])); };
+  const before = performance.getEntriesByType('resource').filter(e => /wrong-way(?!\/(walk-grid|crew|company))/.test(e.name)).length, wasOn = WW.on, mats = () => { USC.api.group.updateMatrixWorld(true); return new Map(Object.entries(USC.api.pieces).map(([id, p]) => [id, [p.group.visible, ...p.group.matrixWorld.elements]])); };
   if (!wasOn && !WW.ever) line(before === 0, `nothing of it fetched before the button (${before} requests)`);
   const M = await import(new URL(PRODUCTIONS['wrong-way'].engine, location.href).href), D = M.compile(await (await fetch(PRODUCTIONS['wrong-way'].playlist)).json()), C = M.check(D);
   line(C.pass, `the running order and the light: ${C.items} items, ${C.minutes} min with the intermission, every item with its cues, at most ${C.flashes} flashes in a second${C.fails.length ? ' — ' + C.fails.slice(0, 6).join('; ') : ''}`);
@@ -46984,11 +46985,13 @@ function wksDrive(force) {
   const S = WW.M.sceneAt(WW.D, WW.show ? WW.show.P : -1), A = WW.api, key = `${S.id}|${S.t.toFixed(3)}`; if (!force && !WW.dirty && WW.scene === key) return S;
   const idNow = WW.scene ? WW.scene.split('|')[0] : '', part = S.change ? 'c' : S.act; WW.scene = key; WW.S = S;
   if (WW.glow) for (const q of WW.glow.p) if (q.at !== q.base) { q.at = q.base; q.x.setLevel(q.base); }   // (as the scenery left them, before it sets them again)
+  if (WW.phase === 'on') { const L = (WW.lines || []).filter(q => q.L.hand).flatMap(q => { const f = q.L.key.slice(3); return f === 'marquee' ? ['marquee'] : [f]; }), H = (WW.props || []).filter(p => p.hand).map(p => p.ww), k = L.concat(H).join(); if (k !== (WW.handK || '')) { WW.handK = k; for (const m of [A.outdoors, A.indoors]) if (m.setHand) m.setHand(L.concat(H).filter(id => m.pieces[id])); } }   // (what somebody has in hand on the fly rail or on the deck is left to him)
   A.outdoors.setScene(S.id, S.t, S); A.indoors.setScene(S.id, S.t, S);
   if (WW.phase === 'on') { wwLines(WKS); wwPropsOn(true); }
   // (their lamps and the painted sky as the scenery itself has just set them: wksGlow takes them down with the look)
   { const G = WW.glow || (WW.glow = { p: [], sky: null, k: 1 }); if (!G.p.length) for (const m of [A.outdoors, A.indoors]) { for (const [n, x] of Object.entries(m.practicals || {})) G.p.push({ n, x, base: 0, at: -1 }); m.group.traverse(o => { if (o.material && o.material.userData.lxSelf && o.material.uniforms && o.material.uniforms.k) G.sky = o.material.uniforms.k; }); } for (const q of G.p) { q.base = q.x.level ?? 1; q.at = q.base; } if (G.sky) { G.k = G.sky.value; } }
-  if (A.company) A.company.setScene(S.id, S.t, S); if (A.crew) A.crew.setScene(S.id, S.t, S);
+  if (A.company) A.company.setScene(S.id, S.t, S);
+  if (A.crew) { const L = WW.D.scenes, i = L.findIndex(s => s.id === S.id), p = L[i - 1]; if (!S.change && S.t < 4 && p && p.work) A.crew.setScene(p.id, p.seconds + WW.D.segs.find(g => g.k === 'change' && g.scene === p).dur + S.t); else A.crew.setScene(S.id, S.t); }   // (the last of the crew are still walking off as the next scene's light comes up)
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }
   requestRender(); return S;
 }
@@ -47025,6 +47028,19 @@ function wksTop() {
   b.firstChild.textContent = T[0]; b.lastChild.textContent = T[1]; b.title = T[2]; b.setAttribute('aria-label', T[0]); b.disabled = k === 'busy'; b.dataset.k = k;
 }
 wksTop();
+// THE CREW against the scenery as it moves: hands on everything that travels over the floor, staying within reach of it all the way; no jumps; everybody off
+function wksCrewCheck() {
+  const A = WW.api, C = A.crew.compiled, D = WW.D, H = A.indoors.handling || {}, of = m => { const n = m.replace('@out', ''), q = m === n ? H[n] : null, p = q ? A.indoors.pieces[n] : A.outdoors.pieces[n]; return p ? { g: p.group, r: Math.hypot((p.w || (q && q.w) || 1) / 2, (p.d || (q && q.d) || 1) / 2) } : null; }, none = [], away = [], fast = [], on = [], keep = [A.outdoors.backstage, A.indoors.backstage]; let holds = 0, most = 0; A.outdoors.backstage = A.indoors.backstage = true;
+  const at = (q, t) => { const p = q.p; let i = 1; while (i < p.length - 1 && p[i][0] < t) i++; const a = p[i - 1], b = p[i], u = THREE.MathUtils.clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
+  for (const [id, c] of Object.entries(C.changes)) {
+    const s0 = id === 'wks-intermission' ? 0 : D.byId.get(id).len, end = id === 'wks-intermission' ? 900 : D.segs.find(g => g.k === 'change' && g.scene.id === id).dur; most = Math.max(most, c.crew.length);
+    const moves = A.outdoors.moves ? A.outdoors.moves.filter(m => m.scene === id && !m.flown && A.outdoors.pieces[m.piece] && A.outdoors.pieces[m.piece].hands).map(m => m.piece + (H[m.piece] ? '@out' : '')) : []; for (const n of new Set(moves)) if (!c.crew.some(q => q.h.some(h => h[2] === n))) none.push(`${id} ${n}`);
+    c.crew.forEach((q, k) => { let l = null; for (let t = 0; t <= c.dur; t += 0.5) { const p = at(q, t); if (l && Math.hypot(p[0] - l[0], p[1] - l[1]) > 1.35) fast.push(`${id} ${k + 1} at ${t} s`); l = p; } if (Math.abs(at(q, c.dur)[0]) < 9.2) on.push(`${id} ${k + 1}`);
+      for (const h of q.h) { holds++; const p = of(h[2]); if (!p) { none.push(`${id}: no ${h[2]}`); continue; } for (let k = 1; k < 6; k++) { const t = h[0] + (h[1] - h[0]) * k / 6; if (t >= end) break; A.outdoors.setScene(id, s0 + t); A.indoors.setScene(id, s0 + t); const m = at(q, t), d = Math.hypot(-p.g.position.x - m[0], -p.g.position.z - m[1]); if (d > p.r + 0.95) { away.push(`${id} ${h[2]} at ${t.toFixed(0)} s, ${d.toFixed(1)} m`); break; } } } });
+  }
+  A.outdoors.backstage = keep[0]; A.indoors.backstage = keep[1]; WW.scene = null; WW.dirty = true; const bad = [['no hands on', none], ['let go of', away], ['too fast', fast], ['left on the stage', on]].filter(q => q[1].length);
+  return { pass: !bad.length, summary: `${holds} holds by up to ${most} crew, each within reach of what it moves all the way, everybody off at the end${bad.length ? ' — NOT ' + bad.map(q => q[0] + ': ' + q[1].slice(0, 5).join('; ')).join(' | ') : ''}` };
+}
 // ---- THE CHECK: { swap: false } the show file only; full: twelve pictures measured, the frame timed. Leaves the stage as it found it.
 async function wksCheck(o = {}) { if (!VW_NATIVE) return { pass: true, notLoaded: true, summary: 'The Worst-Kept Secret is the Van Wezel side\'s' }; const release = await wwHold(); try { return await wksCheckHeld(o); } finally { await release(); } }
 async function wksCheckHeld(o) {
@@ -47042,7 +47058,7 @@ async function wksCheckHeld(o) {
     line(wwIs(WKS) && WW.phase === 'on', `put on the stage at once${WW.err ? ' — FAILED: ' + WW.err.message : ` (${WW.loadMs} ms; ${Object.entries(WW.note || {}).map(([k, v]) => k + ' ' + v).join(', ')})`}`);
     if (wwIs(WKS) && WW.show) {
       const S = WW.show, keep = [S.P, S.mode], A = WW.api; S.pause();
-      for (const k of ['outdoors', 'indoors', 'company', 'crew']) { if (!A[k]) continue; let r; try { r = await A[k].check(); } catch (e) { r = { pass: false, summary: String(e && e.message || e) }; } const bad = r && (r.rows || []).filter(x => (x.pass ?? x.ok) === false); line(r && (r.pass ?? r.ok) !== false, `${k}: its own check${A[k].stub ? ' (a stand-in)' : ''}${bad && bad.length ? ' — NOT ' + bad.slice(0, 4).map(x => `${x.name}: ${String(x.note || x.detail || (x.list || []).join('; ')).slice(0, 160)}`).join(' | ') : r && r.summary ? ' — ' + String(r.summary).slice(0, 160) : ''}`); }
+      for (const k of ['outdoors', 'indoors', 'company', 'crew']) { if (!A[k]) continue; let r; try { r = k === 'crew' ? wksCrewCheck() : await A[k].check(); } catch (e) { r = { pass: false, summary: String(e && e.message || e) }; } const bad = r && (r.rows || []).filter(x => (x.pass ?? x.ok) === false); line(r && (r.pass ?? r.ok) !== false, `${k}: its own check${A[k].stub ? ' (a stand-in)' : ''}${bad && bad.length ? ' — NOT ' + bad.slice(0, 4).map(x => `${x.name}: ${String(x.note || x.detail || (x.list || []).join('; ')).slice(0, 160)}`).join(' | ') : r && r.summary ? ' — ' + String(r.summary).slice(0, 160) : ''}`); }
       await S.probe(); const gone = [...S.files.values()].filter(f => f.state === 'absent'), u = asked(); line(!gone.some(f => u.some(x => x.endsWith('/' + f.file))) && !(/\.github\.io$/i.test(location.hostname) && u.some(x => /audio\/local/.test(x))), `the owner's recordings: ${S.files.size - gone.length} of ${S.files.size} on this computer; no missing one ever asked for`);
       if (o.full) {
         camera.position.set(...VIEWS[WW_SEAT][0]); orbit.target.set(...VIEWS[WW_SEAT][1]); camera.lookAt(orbit.target); for (let i = 0; i < 30; i++) await frame();
