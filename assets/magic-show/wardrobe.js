@@ -5,9 +5,10 @@ import { M as Q } from '../worst-kept-secret/figures.js';
 import { Bench, WEAR as OLD, covers } from '../worst-kept-secret/wardrobe.js';
 const { sub, nrm, cl, sm } = Q, TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k;
 export { Bench };
-export function materials(THREE, bag) {
+/* velvet: the sets' own black, the very material that hangs behind (kit.MAT.velvet): blacker than it, a body is a dark shape; paler, a grey one */
+export function materials(THREE, bag, velvet) {
   const m = o => { const q = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, ...o }); bag.push(q); return q; };
-  return { cloth: m({ roughness: 0.88 }), smooth: m({ roughness: 0.4 }), shiny: m({ roughness: 0.25, metalness: 0.7 }), satin: m({ roughness: 0.5, metalness: 0.05 }), leaf: m({ roughness: 0.9 }), velvet: m({ roughness: 1, envMapIntensity: 0 }), gauze: m({ roughness: 1, transparent: true, opacity: 0.93 }) };
+  return { cloth: m({ roughness: 0.88 }), smooth: m({ roughness: 0.4 }), shiny: m({ roughness: 0.25, metalness: 0.7 }), satin: m({ roughness: 0.5, metalness: 0.05 }), leaf: m({ roughness: 0.9 }), velvet: velvet || (() => { const q = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.0032, 0.0032, 0.00368), roughness: 1, side: THREE.DoubleSide }); bag.push(q); return q; })(), gauze: m({ roughness: 1, transparent: true, opacity: 0.93 }) };
 }
 const tape = B => { covers(B, []); return B.F.tape; };
 const onChest = (B, y, th, out = 0) => { const F = B.F, T = tape(B), r = T.at(y, th) + out, c = F.wp[F.ix.Spine2]; return [r * Math.sin(th) - c[0], y - c[1], T.cz + r * Math.cos(th) - c[2]]; };
@@ -51,7 +52,7 @@ export const WEAR = {
     return [[null, shell(THREE, B, 'suit', { color: c, out: 0.011, crease: 0.0016, keep: q => q.hand < 0.6 && (q.arm > 0.5 ? q.t < 2.06 : q.y > T.crotch - 0.01 && q.y < T.neck - 0.005 && !(q.z > T.cz && Math.abs(q.x) < 0.06 * k * cl((q.y - T.waist) / (0.28 * k)))) }, mat.cloth, bag)], ['chest', b.mesh('lapels', mat.cloth)]]; },
   // black over whatever is under it, neck to ankle, one piece: it comes off as one piece
   blacks({ THREE, B, mat, bag }) { const T = tape(B); return [[null, shell(THREE, B, 'blacks', { color: '#17181c', out: 0.013, crease: 0.002, keep: q => FULL(q) && q.y < T.neck + 0.07 }, mat.cloth, bag)]]; },
-  velvet({ THREE, B, mat, bag }) { const h = headOf(B), b = new Bench(THREE, bag), c = '#050506'; b.add(new THREE.SphereGeometry(0.118 * h.k, 24, 18), c, 0, h.cy - 0.022, h.cz + 0.012, 0, 0, 0, [0.98, 1.36, 1.28]); b.cyl(c, 0.075 * h.k, 0.12 * h.k, 0.12, 20, 0, h.mouth - 0.09, h.cz - 0.012); return [[null, shell(THREE, B, 'velvet', { color: c, out: 0.016, keep: () => true }, mat.velvet, bag)], ['head', b.mesh('hood', mat.velvet)]]; },
+  velvet({ THREE, B, mat, bag }) { const h = headOf(B), b = new Bench(THREE, bag), c = '#0a0a0c'; b.add(new THREE.SphereGeometry(0.118 * h.k, 24, 18), c, 0, h.cy - 0.022, h.cz + 0.012, 0, 0, 0, [0.98, 1.36, 1.28]); b.cyl(c, 0.075 * h.k, 0.12 * h.k, 0.12, 20, 0, h.mouth - 0.09, h.cz - 0.012); return [[null, shell(THREE, B, 'velvet', { color: c, out: 0.016, keep: () => true }, mat.velvet, bag)], ['head', b.mesh('hood', mat.velvet)]]; },
   cape({ THREE, B, mat, bag }) { const T = tape(B), k = B.F.k, h = headOf(B), b = new Bench(THREE, bag), c = '#050506'; b.add(new THREE.SphereGeometry(0.122 * h.k, 24, 18), c, 0, h.cy - 0.022, h.cz + 0.012, 0, 0, 0, [0.98, 1.36, 1.28]); return [[null, hang(THREE, B, 'cape', { color: c, top: T.neck + 0.02 * k, hem: 0.05, flare: 0.05, gap: 0.03, fold: 0.05, cape: 1 }, mat.velvet, bag)], ['head', b.mesh('hood', mat.velvet)]]; },
   raincoat({ THREE, B, mat, bag }) { return OLD.trench({ THREE, B, mat, bag }, { color: '#74787c', hem: 0.22, collarUp: true }); },
   cap({ THREE, B, mat, bag }) { return OLD.flatcap({ THREE, B, mat, bag }, { color: '#4c4a46' }); },
