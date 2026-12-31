@@ -3885,6 +3885,8 @@ include the place a failure would show — the corridor behind the house, not on
 - **A seek stops at the end of the bows**: the end screens only run while the show plays on past them.
 - **Test harness: `checkAll()`'s rows are `{ check, result }`.** Filtering on `verdict` or `pass` finds no failure at all.
 - **A source of the air pass knows no walls**: the green lights over the seats lay on the foyer's floor. A box cannot follow a fan-shaped hall; leave such a source out when the camera is not inside (`undPlaceIn() === 1`).
+- **`front of house: atlas full` is a sign gone blank**, not a note: Carol Morsani Hall's name was missing from its marquee. Make the picture taller (`kit.atlas`).
+- **A house has single dark dates as well as an opening** (`MIDTOWN.houses.opening.dark(h) === 'off'`): anything that says TONIGHT must ask.
 - **A sign's text caught in a closure is not drawn again.** The letter boards redrew with the show they were built with. Ask `showInfo()` inside the drawing.
 - **`where()` answers with the chest, not the floor.** The followspots added a chest's height to it and lit the air over every singer all evening. Look at where a followspot lands before trusting it.
 - **`trapdoor` failed before the first session of the day** (1:00 am and 7:50 am; it passed at 10:20 am): `play.free()` says yes and `start()` rightly says the crew are still setting up. The check takes that answer now.
