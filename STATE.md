@@ -8,7 +8,7 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 - **It is in, with its company** (`docs/magic-show-production.md`, the manual; `docs/magic-show-scenery.md`; `docs/magic-show-company.md`): both of his recordings, the browser's voices with captions, the screen, the live camera,
   the light, the audience's card, the dressed house. The button in the top bar puts it on. `The Fifth Ace` is a working name (one line, see the manual). The show must stay a surprise: nothing Jack reads says how anything is done.
-- **Open**: Act Two's first number measured from the front row under its own light, the ways through the hall walked, the foyer's table, the deck crew's places, audience reactions, a work light button; the people who come up from the house still walk through the raised forestage lift.
+- **Open**: the ways of the company through the basement and between the rows brush walls, door posts and chairs (`MIDTOWN.fifthAce.ways()` lists them); the foyer's table and card bowls; the audience's reactions are sounds and clapping only; Jack's new ending.
 
 ## 2026-12-31: Double, Double, the Van Wezel's fourth show: open items
 

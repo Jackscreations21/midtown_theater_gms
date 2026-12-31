@@ -2688,7 +2688,7 @@ function lxAlbedoOf(m, o) {
   const W = o && o.isInstancedMesh ? LXDEP.albI || (LXDEP.albI = new WeakMap()) : o && o.isSkinnedMesh ? LXDEP.albS || (LXDEP.albS = new WeakMap()) : LXDEP.alb;
   let a = W.get(m);
   if (!a && m.isShaderMaterial && m.userData.lxShape) {        // (THE EIGHTH SHOW's lamps and cloths: their own shader puts their corners where they are, so the light pass must too: the same shape, black)
-    a = new THREE.ShaderMaterial({ uniforms: m.uniforms, defines: m.defines, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader.replace(/void\s+main\s*\(\s*\)/, 'void lxShown()') + '\nvoid main() { lxShown(); gl_FragColor = vec4(0., 0., 0., 1.); }', side: m.side, toneMapped: false }); W.set(m, a); return a;
+    a = new THREE.ShaderMaterial({ uniforms: m.uniforms, defines: m.defines, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader.replace(/void\s+main\s*\(\s*\)/, 'void lxShown()') + '\nvoid main() { lxShown(); if (gl_FragColor.a < .5) discard; gl_FragColor = vec4(0., 0., 0., 1.); }', side: m.side, toneMapped: false }); W.set(m, a); return a;
   }
   if (!a) {
     const base = m.userData && m.userData.base ? m.userData.base : m.color;   // the house scan: its colour before the house-light slider
@@ -46611,7 +46611,7 @@ function wwOffStage(now = WW.atOnce) {
   return wwSay(now ? 'The Understudy back at once' : `The curtain in; then ${wwName()} goes and The Understudy is loaded in`);
 }
 function wwStrike() {                                         // Wrong Way off: everything of it let go, everything it moved put back, The Understudy in
-  const now = WW.now; stShowing(null); wwLightOff(); wwLines(0); wwHouseLines(null); wwFliesOut(null); wwCuts(false); wwForestage(false); wwLiveOff(); wwKeepOff(); wwChain(false); wwDock(null); wksLift(false); wksUnd(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
+  const now = WW.now; stShowing(null); wwLightOff(); wwLines(0); wwHouseLines(null); wwFliesOut(null); wwCuts(false); wwForestage(false); wwDoors(false); wwLiveOff(); wwKeepOff(); wwChain(false); wwDock(null); wksLift(false); wksUnd(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
   if (WW.show) WW.show.dispose();
   if (WW.house) { WW.house.dispose(); WW.house = null; }
   for (const k of Object.keys(WW.api).reverse()) { const m = WW.api[k]; if (m) try { m.dispose(); } catch (e) { console.warn(`${wwName()}: ${k} —`, e); } }
@@ -46967,7 +46967,7 @@ function wwTick(dt) {
   }
   if (wwVisit() && WW.phase === 'on') stShowing(wwName());
   if (wwVisit() && WW.show && WW.phase === 'on' && seen) { WW.run = (WW.run || 0) + Math.min(dt, 0.1); WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get(wwVisit().first).P || WW.show.mode === 'after' || (!!WW.api.screens && !!WW.S && WW.S.after !== undefined); WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors && WW.api.indoors.opening) WW.api.indoors.opening.update(dt, WW.show.mode === 'after'); if (WW.api.screens) WW.api.screens.update(dt); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
-  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (wwVisit()) { if (wwVisit().lift) wksLift(true); wwFliesOut(wwVisit().flies || null); wwCuts(true); wwForestage(true); if (WW.kept && vwAud && WW.keptBy !== vwAud) wwKeep(vwAud); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
+  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (wwVisit()) { if (wwVisit().lift) wksLift(true); wwFliesOut(wwVisit().flies || null); wwCuts(true); wwForestage(true); if (wwVisit().quiet && seen) wwDoors(true); if (WW.kept && vwAud && WW.keptBy !== vwAud) wwKeep(vwAud); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
   if (on) requestRender();
   return on || WW.phase === 'loading';
 }
@@ -47245,6 +47245,25 @@ async function wwHonest(hz) {
   for (const [a, b] of (list.length && WW.M.PRE && WW.M.PRE.joins) || []) { const q = [a, b].map(t => { const S = Object.assign(WW.M.sceneAt(D, -1), { t }); A.sets.setScene(S.id, t, S); if (A.company) A.company.setScene(S.id, t, S); return list.map(L => { L.object.updateWorldMatrix(true, false); return new THREE.Vector3().setFromMatrixPosition(L.object.matrixWorld); }); }); q[0].forEach((v, i) => { const d = v.distanceTo(q[1][i]); if (d > 0.05) bad(i, 'join', { id: `fa-preshow ${a} to`, t: b }, d); }); }
   if (A.sets) A.sets.backstage = up; WW.scene = null; WW.dirty = true; return { pass: !fails.length, things: list.length, hz, scenes, fails, ms: Math.round(performance.now() - t0) };
 }
+// the hall's own doors open for a visiting show's people as they come to them, and shut behind the last (a door somebody else has open is left to them)
+function wwDoors(on) {
+  const now = on && WW.api.company && WW.api.company.now, ours = WW.doors || (WW.doors = new Set()); if (!now) { for (const e of ours) e.want = 0; ours.clear(); return; } const L = WW.doorList || (WW.doorList = DOORS.list.filter(e => !e.use && /^Van Wezel /.test(e.name))), need = new Set(), o = UAIR_OFF;
+  for (const q of Object.values(now)) for (const e of L) if (Math.abs(q.y + o.y - e.fy) < 1 && (q.x + o.x - e.cx) ** 2 + (q.z - e.cz) ** 2 < 2.6) need.add(e); for (const e of need) if (!e.want) { e.want = 1; ours.add(e); requestRender(); } for (const e of [...ours]) if (!need.has(e)) { e.want = 0; ours.delete(e); requestRender(); }
+}
+/* THE WAYS THROUGH THE HOUSE: every step the company takes away from the stage (in the hall, the basement, the foyer, out of doors), a quarter of a second at a time, at knee and chest height
+   against the hall's own walls, and the floor under their feet. -> { steps, through: [...], doors: [...], floor: [...] }, for the builders */
+async function wwWays() {
+  const A = WW.api, C = A.company, D = WW.D, o = UAIR_OFF, Y = VWS.deck, seen = new Set(), out = { steps: 0, through: [], doors: [], floor: [] }; if (!C || !C.people || !D) return out; if (col.stale) buildCollider();
+  const meshes = [], cast = Object.entries(C.people), rc = new THREE.Raycaster(), O = new THREE.Vector3(), V = new THREE.Vector3(), was = {}; scene.traverse(m => { if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh) return; for (let q = m; q; q = q.parent) if (q === WW.group || (q.userData && q.userData.body)) return; meshes.push(m); }); rc.layers.enableAll(); let slow = performance.now();
+  for (const seg of [{ pre: true, dur: 1800 }, ...D.segs.filter(g => g.k !== 'open' && g.k !== 'after')]) for (let t = 0; t < seg.dur; t += 0.25) {
+    const S = seg.pre ? { id: 'fa-preshow', t } : WW.M.sceneAt(D, seg.t0 + t), at = `${S.id} ${S.t.toFixed(0)}`; for (const [w, Q] of cast) {
+      const E = C.evening.EV.E(S.id, S.t), p = C.evening.P[w].where(E).p, b = [p[0] + o.x, p[1] + Y, p[2]], a = was[w]; was[w] = b; if (!a) continue; const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz); if (L < 0.05 || L > 2) continue;
+      if (b[2] > 0 && Math.abs(p[0]) < 14 && p[1] > -0.2 && b[2] < 13.5) continue; const key = w + a.concat(b).map(v => v.toFixed(1)).join(); if (seen.has(key)) continue; seen.add(key); out.steps++;
+      for (const h of [0.6, 1.3]) { const y = Math.max(a[1], b[1]) + h, d = rayH(a[0], y, a[2], dx / L, dz / L, L); if (!(d < L - 0.02)) continue; const dd = doorsHit(a[0], y, a[2], dx / L, 0, dz / L, L); rc.set(O.set(a[0], y, a[2]), V.set(dx / L, 0, dz / L)); rc.far = L; const hit = rc.intersectObjects(meshes, false)[0], n = hit ? (hit.object.name || '') + ' / ' + (hit.object.parent ? hit.object.parent.name : '') : '(the grid)', q = `${w} ${at} (${b.map((v, i) => (v - [o.x, Y, 0][i]).toFixed(1)).join(', ')}) ${n}`; (Number.isFinite(dd) || /door|leaf|gate/i.test(n) ? out.doors : out.through).push(q); break; }
+      const g = groundAt(b[0], b[2], b[1] + 0.35); if (g === null || Math.abs(g - b[1]) > 0.3) out.floor.push(`${w} ${at} (${p.map(v => v.toFixed(1)).join(', ')}) floor ${g === null ? 'none' : (g - Y).toFixed(2)}`); }
+    if (performance.now() - slow > 40) { await new Promise(r => requestAnimationFrame(r)); slow = performance.now(); } }
+  return out;
+}
 // ---- THE CHECK: { swap: false } the show file only; full: twelve pictures measured, the frame timed. Leaves the stage as it found it.
 async function wksCheck(o = {}, key = WKS) { if (!VW_NATIVE) return { pass: true, notLoaded: true, summary: `${wwName(key)} is the Van Wezel side's` }; const release = await wwHold(); try { return await wksCheckHeld(o, key); } finally { await release(); } }
 async function wksCheckHeld(o, key) {
@@ -47298,7 +47317,7 @@ async function wksCheckHeld(o, key) {
 // each visiting show's own handle: MIDTOWN.worstKeptSecret, MIDTOWN.doubleDouble, MIDTOWN.fifthAce
 function wwHandle(key) { const V = PRODUCTIONS[key].visit, need = fn => (...a) => WW.show && wwIs(key) ? fn(...a) : `${wwName(key)} is not on the stage: put it on with the button at the top (or MIDTOWN.${V.api}.on())`, mine = () => WW.which === key;
   return { get state() { return mine() ? Object.assign({ on: WW.on, phase: WW.phase, want: WW.want, info: WW.info, scene: WW.scene, lit: !!WW.lit, sources: WW.lit ? UAIR.n : 0, dropped: WW.lit ? UAIR.dropped : 0, lightMs: +WW.lightMs.toFixed(2), modules: WW.note || null }, WW.show ? WW.show.state() : {}) : { on: false, phase: null, want: null }; },
-    on: (now = true) => wwPut(now, key), off: (now = true) => mine() ? wwOffStage(now) : 'it is not on', press: () => wksPress(key), play: need(() => WW.show.play()), pause: need(() => WW.show.pause()), stop: need(() => WW.show.stop()), seek: need(P => WW.show.seek(P)), item: need((id, t) => WW.show.item(id, t)), skipInterval: need(() => WW.show.skipInterval()), work: need(v => (WW.show.setWork ? WW.show.setWork(v) : 'it has no work light')), panel: need(v => WW.show.panel(v)),
+    on: (now = true) => wwPut(now, key), off: (now = true) => mine() ? wwOffStage(now) : 'it is not on', press: () => wksPress(key), play: need(() => WW.show.play()), pause: need(() => WW.show.pause()), stop: need(() => WW.show.stop()), seek: need(P => WW.show.seek(P)), item: need((id, t) => WW.show.item(id, t)), skipInterval: need(() => WW.show.skipInterval()), ways: need(() => wwWays()), work: need(v => (WW.show.setWork ? WW.show.setWork(v) : 'it has no work light')), panel: need(v => WW.show.panel(v)),
     light: P => mine() && WW.M ? WW.M.lightAt(WW.D, P ?? WW.show.P, wwLightOpt()) : null, get show() { return mine() ? WW.show : null; }, get api() { return mine() ? WW.api : {}; }, raw: WW, check: o => wksCheck(o, key),
     get music() { return { list: WKH.d ? WKH.d.videos.length : null, on: !!WKH.going, volume: WKH.sent, state: WKH.state, now: WKH.d && WKH.i >= 0 ? WKH.d.videos[WKH.order[WKH.i]].title : null, passedOver: [...WKH.bad], failed: WKH.failed, off: WKH.off }; }, musicOn: v => { WKH.off = v === false; }, musicNext: () => { if (WKH.ready) wkhNext(); } }; }
 WW.API2 = wwHandle(WKS); WW.API3 = wwHandle(DDS); WW.API4 = wwHandle(FAS);
