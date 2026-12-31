@@ -5,7 +5,7 @@ import { SCENES, STAGE, POSE, STORE, DOCK, FLY, FOOT, FOOT2, DIM, ACT1, ACT2, FR
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)); export const ease = u => { u = clamp(u); return u * u * (3 - 2 * u); };
 /* what travels gets up to speed, keeps to it and slows down: 18 hundredths of the time for each end */
 export const drive = (u, r = .18) => { u = clamp(u); const v = 1 / (1 - r); return u < r ? v * u * u / (2 * r) : u > 1 - r ? 1 - v * (1 - u) * (1 - u) / (2 * r) : v * (u - r / 2); };
-export const FLOOR = Object.keys(STORE), HINGE = 2.05;
+export const FLOOR = Object.keys(STORE), HINGE = 2.01;
 
 export function makeWays() {
   const T = tracks();
@@ -23,7 +23,7 @@ export function makeWays() {
       if (p === 'table') { const u = api.work('table', id, t), f = FOOT.table; return [u > .5 ? R(f[0], f[1], -.17, .17, 1.1) : R(...f)]; }
       if (p === 'post') { const u = api.work('post', id, t); return u > .3 ? [R(-1, 1, -.1, .1, 2.6), R(-.1, .1, -1, 1, 2.6)] : [R(...FOOT.post)]; }
       if (/^dk|^desk/.test(p)) { const f = FOOT[p]; return api.work('tuck', id, t) < .5 && sceneOf(id).n <= N.s1 ? [R(f[0], f[1], -.87, f[3], f[4])] : [R(...f)]; }
-      const out = [R(...FOOT[p])]; if (FOOT2[p]) out.push(R(...FOOT2[p])); if (p === 'porch') { const u = api.work('wings', id, t); if (u > .02) for (const s2 of [-1, 1]) { const a = (1 - u) * 90 * D2R, x0 = s2 * HINGE, z0 = -1.15, x1 = x0 + s2 * DIM.porch.wing * Math.cos(a), z1 = z0 + DIM.porch.wing * Math.sin(a), nx = Math.sin(a) * .1, nz = Math.cos(a) * .1; out.push({ q: [W(x0 - nx, z0 - nz), W(x1 - nx, z1 - nz), W(x1 + nx, z1 + nz), W(x0 + nx, z0 + nz)], y: [0, 3.4] }); } } return out; },
+      const out = [R(...FOOT[p])]; if (FOOT2[p]) out.push(R(...FOOT2[p])); if (p === 'porch') { const u = api.work('wings', id, t); for (const s2 of [-1, 1]) { const a = (1 - u) * 90 * D2R, x0 = s2 * HINGE, z0 = -1.15, x1 = x0 + s2 * DIM.porch.wing * Math.cos(a), z1 = z0 + DIM.porch.wing * Math.sin(a), nx = Math.sin(a) * .07, nz = Math.cos(a) * .07; out.push({ q: [W(x0 - nx, z0 - nz), W(x1 - nx, z1 - nz), W(x1 + nx, z1 + nz), W(x0 + nx, z0 + nz)], y: [0, 3.4] }); } } return out; },
     airs(p, id, t) { const f = FLY[p], y = api.fly(p, id, t); return { q: [[-f.x, f.Z + f.z[0]], [f.x, f.Z + f.z[0]], [f.x, f.Z + f.z[1]], [-f.x, f.Z + f.z[1]]].map(([x, z]) => [x, z]), y: [y, y + f.h] }; },
     live: (p, n, t = 0) => { const a = FLY[p].act; return !a || (a === 1 ? n < N.int || (n === N.int && t < 40) : n > N.int || (n === N.int && t > 300)); } };
   return api;
