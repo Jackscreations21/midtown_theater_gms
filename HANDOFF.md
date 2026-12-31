@@ -240,7 +240,8 @@ to where during long chnages the screen comes down and it does stuff and at inte
   seen from behind). Desk z 1.75, second screen on line set 10.
 - **His loop** before both spy shows and in their intervals ("when its show time have it go over to the original audio smoothley then it starts the act"): the hand-over is on the bar, on the audio clock.
 - **One button** for the visiting shows, with a list beside it.
-- **Not in it**: people, the deck crew, the house dressing. Not in the money or on the timetable.
+- **After it**: the deck crew (#234; `assets/double-double-crew.json`) and the proscenium and house dressed (#235; `house-dressing.js`, with the proof from the seats now shared, `assets/visiting-show/house-check.js`).
+- **Not in it**: people. Not in the money or on the timetable.
 
 ## DONE 2026-12-31, the small hours: The Worst-Kept Secret, the full-show pass and the cast off the stage (#224 to #230)
 

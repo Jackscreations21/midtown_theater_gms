@@ -9,7 +9,7 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 - **It is in, without people**: the sets (#232, `docs/double-double-scenery.md`) and the engine, its two screens and its light (`docs/double-double-production.md`, the manual). Sung through; his script
   (`docs/shows/double-double-script.md`) and recordings are never committed. The button in the top bar puts it on; the arrow beside it lists all three visiting shows.
 - **The timing is the scoring helpers' final one.** If it moves again: `python tools/double-double-show.py`, nothing else. Sung mixes go into `assets/audio/local/double-double/sung/` (the manual says how they are named).
-- **Open**: the company and its blocking; the house is not dressed. Judged from stills and measurements only: nobody has watched or heard it. Not in the money, not on the timetable: Jack decides.
+- **Open**: the company and its blocking. The proscenium and the house are dressed (`assets/double-double/house-dressing.js`). Judged from stills and measurements only: nobody has watched or heard it. Not in the money, not on the timetable: Jack decides.
 - **His loop** (`its-a-seal-long-loop.mp3`, local only) plays before both spy shows and in their intervals, and goes over into the login on the bar.
 
 ## 2026-12-30: The Worst-Kept Secret, the Van Wezel's third show: open items
