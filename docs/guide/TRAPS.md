@@ -3871,3 +3871,7 @@ include the place a failure would show — the corridor behind the house, not on
   near, so a sweep made with the camera elsewhere finds nothing to hide. `wksUnd` sweeps again whenever the hall comes into view and at each scene.
 - **Two modules, one name.** Both sets have a `trestle`; the crew's planner lost one of them. It writes the outdoors' as `trestle@out`.
 - **A song may begin before its scene** (`song.at` below zero: the code). Anything that reads `at` must not take "less than nothing" for "no song".
+- **A cloth in front of a lit set takes the set's light.** The air pass lit the green screen's picture with the town's lamps and laid that over the town. A see-through cloth
+  is `lxSelf`, and `lxSkip` once open, so the light lands on what is behind it.
+- **A key for "has the scene moved" must hold everything the scene is asked for.** `wksDrive`'s was id and seconds; after the bows both stand still, so the screen and the company
+  froze. `closing`, `after` and `pre` are in it now.
