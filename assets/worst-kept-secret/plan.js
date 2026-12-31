@@ -36,6 +36,7 @@ export const OUT = 10.6;                                                       /
 export const LEAD = 4, TAIL = 4;
 export const SCENES = [
   { id: 'wks-prologue',     act: 1, place: 'login',    sky: 'morning', seconds: 49,  song: 0,   songSeconds: 49,  work: 0 },   // the gauze in, the house curtain in behind it; the curtain lifts on scene 1
+  { id: 'wks-code',         act: 1, place: 'login',    sky: 'morning', seconds: 18.95, work: 0 },                              // MABEL in the falling code; its cloth flies out over the first 4.2 s of scene 1
   { id: 'wks-a1-s1',        act: 1, place: 'green',    sky: 'morning', seconds: 352, song: 6,   songSeconds: 302, work: 24 },
   { id: 'wks-a1-s2',        act: 1, place: 'shop',     sky: 'day',     seconds: 318, song: 95,  songSeconds: 163, work: 24 },
   { id: 'wks-a1-s3',        act: 1, place: 'split',    sky: 'evening', seconds: 392, song: 90,  songSeconds: 282, work: 30 },  // hall right, shop left; night and the church roof at its end (cue roof)

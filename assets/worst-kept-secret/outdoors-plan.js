@@ -39,7 +39,7 @@ export const FLOWN = {                         // [the key in plan.js LINES.outd
 export const MOON = { down: -5.0, up: 0 };     // the moon box waits behind the village, below the hills' skyline, and rises on its line
 
 /* THE CHURCH CLOCK: minutes since midnight at the start of each scene (null: whatever it said). In a change its hands run round to the next. */
-export const CLOCK = { 'wks-prologue': 450, 'wks-a1-s1': 450, 'wks-a1-s2': 525, 'wks-a1-s3': 1080, 'wks-a1-s4': 554, 'wks-a1-s5': 960, 'wks-a1-s6': 1170, 'wks-a1-s7': 1200, 'wks-intermission': 1200, 'wks-a2-entracte': 840, 'wks-a2-s1': 840, 'wks-a2-s2': 930, 'wks-a2-s3': 1020, 'wks-a2-s4': 1260, 'wks-a2-s5': 545, 'wks-a2-s6': 560, 'wks-epilogue': 560, 'wks-bows': 570 };
+export const CLOCK = { 'wks-prologue': 450, 'wks-code': 450, 'wks-a1-s1': 450, 'wks-a1-s2': 525, 'wks-a1-s3': 1080, 'wks-a1-s4': 554, 'wks-a1-s5': 960, 'wks-a1-s6': 1170, 'wks-a1-s7': 1200, 'wks-intermission': 1200, 'wks-a2-entracte': 840, 'wks-a2-s1': 840, 'wks-a2-s2': 930, 'wks-a2-s3': 1020, 'wks-a2-s4': 1260, 'wks-a2-s5': 545, 'wks-a2-s6': 560, 'wks-epilogue': 560, 'wks-bows': 570 };
 
 /* CUES inside the scenes: seconds after the scene starts. A scene's own cues (plan.js SCENES[i].cues, which the show file overwrites) win; the rest
    are found from its song. Read when they are needed, never copied. */
