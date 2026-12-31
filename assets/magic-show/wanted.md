@@ -47,6 +47,15 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
 - The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
 
+## The end of the evening (fa-bows, 116 s): what the engine must do
+
+The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 101.8, `house` 103.3. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
+- **`CUES['fa-bows']`** in light.js still sends the house up at `c.off`: that has to go, or the lights rise before the good night. Instead: `bows` at 0; the four alone at `front`, 3 s; `dark` at `black`, .05 s; the stage (what stands at the middle of the front lit a little brighter: x 0, z .92) at `up`, 3 s; the house (`after`) at `house`, 6 s.
+- **Sparks:** in `sparksAt`, for fa-bows: towers and header (`L1` to `L7`, `R1` to `R7`, `header`) from `sparks` for 4.2 s. A spark burns on for about a second: nothing may be left burning at `black`.
+- **The blackout is whole and 9.4 s long:** stage, house, screen, ribbon, emblem, lanterns, the sets' `blackout`, no work light, no follow spot. Not shorter: what is done in it is over 0.2 s before `up`.
+- **Speech:** Cass, "This is Now You See Me Live."; Augustin (who is `bell2` by then), "Good night." His own words for this one line: they are not to be changed, and are nowhere else in the show.
+- **Then fa-after as it is.** Its chase and its loop start there. The car is driven off from its 14 s, and whoever is still in the wing goes at 48 s.
+
 ## For the company
 
 - `plan.js` is pure: `pieceAt`, `VOLUMES`, `ROUTES`, `MARKS`, `SEATS`, `occluders`. Yaw in degrees, 0 faces the house, 90 faces stage left.

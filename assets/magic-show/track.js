@@ -25,8 +25,8 @@ export { toWorld, toPiece };
    leg: at x 11 the first bay hides z under 2.6, the second under 6.0.) Places written as x 8.2 to 9.4 are only `just off`: this says where that is. */
 export const off = (x, z) => { const a = Math.abs(x); return a < 8.2 || a > 9.4 || z > 7.6 || z < 1 ? [x, z] : [Math.sign(x) * (a + 2.5), z < 4.2 ? 1.66 + (z - 1.7) * 0.30 : 4.62 + (z - 4.6) * 0.14]; };
 /* THE DECK'S WAYS: a grid of 0.2 m over the stage and its wings; what stands there (legs, the holes of the stairs, the pieces as they are at that second) is walked round. */
-const GX0 = -16.4, GZ0 = 0.5, GD = 0.2, NX = 181, NZ = 67, HOLES = [[-15.2, -14.0, 5.3, 8.9], [14.0, 15.2, 5.3, 8.9]];
-const rectOf = (n, P) => { const f = PLAN.FOOT[n]; if (!f || !P) return null; const q = (Math.abs(Math.round(P.yaw / 90)) + (n === 'car' ? 1 : 0)) % 2, w = q ? f[1] : f[0], d = q ? f[0] : f[1]; return [P.x - w / 2, P.x + w / 2, P.z - d / 2, P.z + d / 2]; };
+const GX0 = -16.4, GZ0 = 0.5, GD = 0.2, NX = 181, NZ = 67, HOLES = [[-15.2, -14.0, 5.3, 8.9], [14.0, 15.2, 5.3, 8.9], [-10.95, -10.15, 1.3, 1.58]];
+export const rectOf = (n, P) => { const f = PLAN.FOOT[n]; if (!f || !P) return null; const q = (Math.abs(Math.round(P.yaw / 90)) + (n === 'car' ? 1 : 0)) % 2, w = q ? f[1] : f[0], d = q ? f[0] : f[1]; return [P.x - w / 2, P.x + w / 2, P.z - d / 2, P.z + d / 2]; };
 /* THE RIG AS IT STANDS at a second: whatever of it comes low enough to walk into, [name, x0, x1, z0, z1, how high it hangs]. The towers and the eye by their own tracks; the lamps on the deck and the
    booms where they are. What hangs higher than HEAD is walked under. */
 const HEAD = 2.05, STANDING = (R => { const o = [], b = (n, x, z, w, d) => { for (const s of [-1, 1]) o.push([n, s * x - w, s * x + w, z - d, z + d, 0]); }; b('low lamp', R.low.X, -R.low.Z, 0.31, 0.25); for (const q of R.booms) b('boom', q.X, -q.Z + 0.13, 0.10, 0.22); b('floor lamp', 3.24, 1.02, 0.25, 0.20); const S = R.ring.step; o.push(['step', -S.half, S.half, -S.Z1, -S.Z0, 0]); return o; })(PLAN.RIG);
@@ -89,7 +89,7 @@ export class Line {
   spin(T, d, a) { (this.spins = this.spins || []).push([T, d, a]); return this; }   // turned on the spot, whatever carries them
   do(T, move, look = null, o = {}) { this.acts.push([T, move, look, o.rate || 1, o.k ?? 0.45]); return this; }
   hand(T, T1, side, to, o = {}) { this.reach.push({ t0: T, t1: T1, side, to, ...o }); return this; }
-  where(T) { const r = this.at(T); if (r.onDeck && r.p[1] > -0.05) { const y = stepY(r.p[0], r.p[2]); if (y > r.p[1]) r.p = [r.p[0], y, r.p[2]]; } if (this.spins) for (const [t, d, a] of this.spins) if (T > t && T < t + d) r.f += a * sm((T - t) / d); return r; }
+  where(T) { const r = this.at(T); if (this.off) { const L = this.L; let lo = 0, hi = L.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (L[m].t0 <= T + 1e-9) lo = m; else hi = m - 1; } const o = this.aside(this, T, lo); if (o) r.p = [r.p[0] + o[0], r.p[1], r.p[2] + o[1]]; } if (r.onDeck && r.p[1] > -0.05) { const y = stepY(r.p[0], r.p[2]); if (y > r.p[1]) r.p = [r.p[0], y, r.p[2]]; } if (this.spins) for (const [t, d, a] of this.spins) if (T > t && T < t + d) r.f += a * sm((T - t) / d); return r; }
   at(T) { const L = this.L; let lo = 0, hi = L.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (L[m].t0 <= T + 1e-9) lo = m; else hi = m - 1; } const q = L[lo], u = cl((T - q.t0) / Math.max(1e-6, q.t1 - q.t0));
     if (q.k === 'stay') return { p: q.p, f: q.f, v: 0, d: this.dAt(lo), onDeck: 1 }; if (q.k === 'ride') { const P = this.EV.piece(q.piece, Math.min(T, q.t1)); const w = toWorld(P, q.v); if (q.walks) w[1] = 0; return { p: w, f: ang(q.f - (P.yaw - q.yaw) * PLAN.D2R), v: 0, d: this.dAt(lo), on: q.piece, onDeck: q.walks }; } if (q.k === 'shift') { const k = sm(u); return { p: q.a.map((x, i) => lerp(x, q.b[i], k)), f: lerpA(q.f0, q.f, k), v: 0, d: this.dAt(lo) }; }
     // a walk: a quick start and stop, the pace of each leg its own

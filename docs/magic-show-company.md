@@ -20,6 +20,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 
 ## How it is made
 - `track.js`: a `Line` a person, in the evening's seconds: waits, walks, settlings, rides on a piece (`plan.js` `pieceAt`). A leg begins where the last ended, so nobody can be put anywhere. `way()` finds a path round legs, stair holes, pieces and the rig as it hangs at that second (`rigAt()`: the towers of all three trusses and the eye by their own tracks, the lamps on the deck, the booms); what hangs over 2.05 m is walked under. `off()` is where a wing is out of sight.
+- **Room for everybody** (`apart.js`): run once on the finished lines. Whoever would wait where somebody is waits a step away, as hidden; whoever would walk through somebody steps aside. Whoever has hold of something on the stage, or is about to sit, lie or ride, keeps their exact place. It adds about 1.5 s to the build.
 - **The forestage** is level with the stage all evening. The hall has no fixed steps beside it, so the show brings its own (`treads.js`): everybody from the house goes along their row, down the house-right aisle, up five risers and over the forestage (`seatWay()`).
 - `act1.js`, `act2.js`, `seven.js` (fa-07): the blocking, against the engine's cues and the sets' marks. `evening.js` joins them, reads the crew's pushing jobs off the sets' own movements, seats the volunteers, and writes it all in about 0.7 s when built, so new timings move everything.
 - `intro.js`, `intro-props.js`: fa-01b, the introductions: the blocking, and what they use (all of it carried on and carried off; no set piece is needed, and none of the four depends on the light). Everything is downstage of z 3.6, so a cloth can hang behind it. `co.strokes()` gives the scene's seconds at which the broom touches the deck: they change with the night, and the sound has to follow them.
@@ -41,6 +42,8 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | W | whoever stands in a wing is hidden from all twelve seats |
 | R1 | ten times a second: nobody within 12 cm of a tower, a lamp on the deck or the eye while it hangs under their head's height; the step at the back is stepped on to. The crew bent behind the car go under the booms' lamps |
 | R3 | nobody goes through a cloth or the screen while it hangs lower than 2 m, but at the black's split and the last 30 cm of a cloth's side edge |
+| E1 | the end: the four are at the front at the blackout, everybody in it goes at a real run (3.2 m/s at most), what is done is done 2 s before the light, and from the light until 12 s into fa-after nobody is on the stage or to be seen in a wing |
+| R4 | nobody stands or walks in anybody else: in view never nearer than 24 cm middle to middle; out of view never for 1.5 s (a brush in passing in a wing is not counted, and there are some) |
 | R2 | nobody on the forestage is ever lower than the stage |
 | P1 | every object, 30 times a second at every handing over, under 6 m/s |
 | P7 | no hand or head goes faster than 9 m/s, seen from the body, at any moment a gesture or a reach begins or ends |
@@ -53,6 +56,12 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | P6 | whatever lies waiting in a wing is hidden from all twelve seats |
 | P3 | nothing in the company changes visibility, scale, material or parent after it is built |
 | P4 | a seek gives the same poses as playing |
+
+## The end (fa-bows from 66 s)
+- The company goes, single file. Pip takes the broom from where she left it and goes back to work. The four come down to the front, bow, say the two lines, and the sparks go up.
+- Black at 92.4. The four run off through the first bays, the outer ones first (0.3 s and 0.75 s after), and are off by 99.3. Pip has been in the stage-left first bay since 82.3 with the broom in one hand and the last thing under her other arm. She runs on behind them at 2.8 m/s, on a lane 60 cm upstage of theirs, stands both at the middle of the front between 96.7 and 97.6, and is back in the bay at 101.6. The light comes at 101.8.
+- What the house finds: the fifth ace, a metre high, standing alone where the four stood, with her broom beside it. It is what the postscript in fa-11 promised. It is one object (`the last ace` in lives.js) and has stood in that bay since the doors opened, out of sight of all twelve seats.
+- The picture on it is the house's own (`icon(…, 'BROOM')`), and it is lit by whatever lights the stage: nothing about it switches on.
 
 ## Changed from the design
 - The hoop goes over from the head and then from the feet, not twice from the head: with this arm a ring cannot be brought back round.
