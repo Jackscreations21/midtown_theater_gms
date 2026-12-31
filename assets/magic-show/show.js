@@ -10,7 +10,7 @@
 import { ramp, CHANNELS } from '../visiting-show/light-kit.js';
 import { Player } from '../visiting-show/player.js';
 import { night, fill, seatOf } from './night.js'; import { Speech } from './speech.js'; import { hit, HOUSE, Beds } from './sfx.js';
-import { lightAt as light, sourcesOf, applyLamps, checkLight } from './light.js';
+import { Card, checkCard } from './card.js'; import { lightAt as light, sourcesOf, applyLamps, checkLight } from './light.js';
 import { buildStub, stubCompany } from './stub.js';
 export { CHANNELS, seatOf, sourcesOf, applyLamps, stubCompany }; export const stubSet = (ctx, D) => buildStub({ THREE: ctx.THREE, D });
 
@@ -54,17 +54,17 @@ export const lightAt = (D, P, opt) => light(D, P, opt, { at, pictureAt });
 const SPEC = { key: 'fifth-ace', folder: 'worst-kept-secret', at, curtainAt, after: TIMES.after, full: 'The two recordings are here. The people speak with this browser\'s own voices for now, and their words are over the stage.', hint: 'it has 00-login.mp3 and 04-ive-got-a-clipboard.mp3 in it', skip: 'Straight to Act Two' };
 const another = () => 1 + Math.floor(Math.random() * 99999);
 export class Show extends Player {
-  constructor(D, host) { super(D, host, Object.assign({ title: D.title }, SPEC)); if (!SEED) D.setNight(another()); this.speech = new Speech(D.says, () => host.level(false) * host.volume()); this.beds = new Beds(D.beds); this.hits = []; }
+  constructor(D, host) { super(D, host, Object.assign({ title: D.title }, SPEC)); if (!SEED) D.setNight(another()); this.speech = new Speech(D.says, () => host.level(false) * host.volume()); this.beds = new Beds(D.beds); this.hits = []; this.card = new Card({ D, stage: host.stage }); }
   noises(P0, P1) {                                             // the made-up sounds between two moments of the clock; the audience's are the audience's own where there is one
     if (P1 <= P0 || P1 - P0 > .6) return; for (const e of this.D.fx) { if (e.P < P0) continue; if (e.P >= P1) break; const k = e.what.split(':'), crowd = HOUSE.has(k[0]); if (crowd && this.host.house && this.host.house(k[0], +k[1] || 1)) continue; const x = this.host.ctx(); if (!x) continue; const h = hit(x, e.what, this.host.level(!!x.routed) * this.host.volume() * (crowd ? (this.host.crowd ? this.host.crowd() : 0) : 1)); if (h) { this.played = (this.played || 0) + 1; this.hits.push(h); } }
   }
   setNoises() {}                                              // (its sounds are in the timing file)
   quiet() { for (const h of this.hits) { const t = h.out.context.currentTime; if (h.till > t) h.out.gain.setTargetAtTime(0, t, .03); } this.hits = []; }
-  tick(dt) { const r = super.tick(dt), on = this.mode === 'play'; this.speech.tick(this.P, on); this.beds.tick(this.P, on, this.host); if (!on && this.hits.length) this.quiet(); if (this.hits.length > 40) { const t = this.hits[0].out.context.currentTime; this.hits = this.hits.filter(h => h.till > t); } return r; }
+  tick(dt) { const r = super.tick(dt), on = this.mode === 'play'; this.card.tick(this.P, this.host.uv ? this.host.uv() : 0, this.host.level(false) > .3); this.speech.tick(this.P, on); this.beds.tick(this.P, on, this.host); if (!on && this.hits.length) this.quiet(); if (this.hits.length > 40) { const t = this.hits[0].out.context.currentTime; this.hits = this.hits.filter(h => h.till > t); } return r; }
   play() { if ((this.P <= 0 || this.mode === 'after') && !SEED) this.D.setNight(another()); return super.play(); }
   seek(P) { this.quiet(); this.speech.cut(); this.beds.cut(); return super.seek(P); }
   skipInterval() { this.quiet(); this.beds.cut(); return super.skipInterval(); }
-  dispose() { this.quiet(); this.speech.dispose(); this.beds.cut(); super.dispose(); }
+  dispose() { this.quiet(); this.speech.dispose(); this.beds.cut(); this.card.dispose(); super.dispose(); }
 }
 
 // ---------------------------------------------------------------- THE SHOW'S OWN CHECK (pure: no page needed)
@@ -72,6 +72,7 @@ export function check(D) {
   const fails = [], bad = (ok, s) => { if (!ok) fails.push(s); }; bad(D.items.length === 14, `${D.items.length} numbers (14 expected, the link and the bows among them)`);
   for (const s of D.scenes) for (const [k, v] of Object.entries(s.cues)) bad(v >= 0 && v <= s.seconds, `${s.id}: cue ${k} outside it`);
   for (const c of D.clips) bad(D.clips.every(o => o === c || o.P0 >= c.P0 + c.len - .001 || o.P0 + o.len <= c.P0 + .001), `${c.id}: two recordings at once`); for (let i = 1; i < D.says.length; i++) bad(D.says[i].P >= D.says[i - 1].P + D.says[i - 1].len - .001, `two people speak at once at ${D.says[i].P.toFixed(0)} s`);
+  { const q = checkCard(); bad(q.pass, `the audience's card: ${q.bad.join('; ') || 'not everybody comes to the same picture'}`); }
   const L = checkLight(D, { at, pictureAt }); fails.push(...L.fails);
   const it = D.byId.get('fa-07'), c = D.scenes.find(s => s.id === 'fa-07').cues, o = lightAt(D, it.P + (c.dark + c.music) / 2); bad(o.level < 1e-6 && o.house === 0 && pictureAt(D, it.P + c.dark + .1).level === 0, 'Act Two: the dark before the band is not dark'); bad(D.clips.some(q => Math.abs(q.P0 - it.P - c.dark - 1) < .01), 'Act Two: the band does not come in a second after the dark');
   return { pass: !fails.length, fails, flashes: L.flashes, flashesAt: L.flashesAt, sources: L.sources, items: D.items.length, minutes: +(D.len / 60).toFixed(1), placeholder: 0 };

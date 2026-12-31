@@ -39,7 +39,14 @@ The rig is the set: every lamp on it belongs to the light plot. `SRC` soft sourc
 which writes them to the set. His photographs set the look. The hall's own lamps are not used. A look's `out: 0` takes the house all the way down; what the hall paints with its own light goes with it (`wwUnlit`), the step lights to a tenth.
 At most three flashes a second (the check counts them; it is one), and nothing flat white.
 
+## The audience's card (`card.js`)
+
+Before the show, and until Cass asks for the first moves, *Take a card* stands in the corner of the picture. The player puts a finger on any picture and makes his own moves (click, or the arrow keys); the card only knows what a
+legal move is, and never helps. It can be turned over, or put in the pocket. The check plays 28,800 different ways through it.
+
 ## The house while it is on
+
+Room is made in the hall's floor and understage for the set (`visit.cuts`, `visit.clear`) and put back afterwards. The walls and the arch are dressed (`house-dressing.js`, `docs/magic-show-scenery.md`); in a blackout its glimmer goes out too.
 
 Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
 
@@ -55,4 +62,4 @@ The design is a file outside the repository, and stays there. In this repository
 - `honest()` on the sets and the company: `[{ id, object, vmax, falls }]`. What failed by name: `MIDTOWN.fifthAce.raw.honest`.
 - The lamps the plot drives on the set by name: `SET_LAMPS` in `light.js`. `sets.auto` is false while the page runs them.
 - Light is part of how the numbers work. Sources are kept to boxes (`BOX`): do not widen `play`, `lane` or `couch`, and do not add front light to a look that has none, without the design open.
-- `stub.js` stands in for the set until `mods.sets` and `mods.plan` name the real ones; `mods.company` likewise.
+- `stub.js` holds the stand-in company until `mods.company` names the real one, and a stand-in rig for tests with `mods.sets` null.
