@@ -9,7 +9,7 @@ banner **THE SIXTH SHOW**, and `assets/worst-kept-secret/show.js` (the clock, th
 1. **The button in the top bar**: *Put on The Worst-Kept Secret* (*Worst-Kept Secret* under 1500 px). One press: whatever is on the Van Wezel's
    stage is gone to the stores, the show stands set behind the house curtain, its **Show panel** opens. Then the same button is *Put The
    Understudy back*. It stops The Understudy if it is playing. From the Midtown side (↗) it walks over first and is on when he gets there.
-2. **The panel**: Play, Pause, Stop, Skip the intermission, a scrub bar over the evening, a button per scene and per song (titles only). Show in
+2. **The panel**: Play, Pause, Stop, Skip the intermission, a scrub bar over the evening, a button per scene and per song (titles only) that plays from there. Show in
    the Show menu opens it again. **Audience** brings people in.
 3. One visiting show at a time: Wrong Way's own buttons (Stage menu) still work, and either show takes the other's place.
 
@@ -49,7 +49,7 @@ first beat of chorus 1 (0:52.7 of the recording). The curtain goes two bars late
 ## The sound
 
 His recordings, on this computer only: `assets/audio/local/worst-kept-secret/`: `show/01.mp3` to `13.mp3`, `00-login.mp3`, `04-ive-got-a-clipboard.mp3`.
-They are looked for through the folder listing when Play is first pressed (a missing one is never asked for; nothing is asked on `*.github.io`).
+They are looked for through the folder listing as soon as the show is put on (a missing one is never asked for; nothing is asked on `*.github.io`).
 Without them the show runs silent on the same clock and the panel says so. Heard only in the Van Wezel, through the hall's own sound.
 `D.clips` is every recording that sounds: file, where on the evening, which part of it, how loud.
 

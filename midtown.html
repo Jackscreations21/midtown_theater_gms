@@ -26029,7 +26029,7 @@ function undWingSpot(c, X, Z) {   // her place by an offstage mark (world X, Z):
 // (the watch-through: the company waited inside Act Two's riser stored in the stage-right wing, on the blocking's dock-door mark)
 function undFree(x, z) {
   const A = USC.api; if (!A) return [x, z];
-  if (UDAY.freeFor !== USC.state) {
+  if (!UDAY.free || UDAY.freeFor !== USC.state) {             // (none yet, and no state yet either: a visiting show put on as the page landed)
     UDAY.freeFor = USC.state; UDAY.free = []; const b = new THREE.Box3();
     for (const [k, v] of Object.entries(A.pieces || {})) { const o = v && v.isObject3D ? v : v && v.group && v.group.isObject3D ? v.group : null; if (!o || !o.visible || /^(dock|cables|ice|floor|tape|carpet)/i.test(k)) continue;
       b.setFromObject(o); if (b.isEmpty() || b.max.y < VWS.deck + 0.3 || b.min.y > VWS.deck + 1.6 || b.max.x - b.min.x > 9 || b.max.z - b.min.z > 9) continue; UDAY.free.push([b.min.x, b.max.x, b.min.z, b.max.z]); }
