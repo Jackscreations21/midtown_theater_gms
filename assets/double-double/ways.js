@@ -1,0 +1,51 @@
+/* DOUBLE, DOUBLE: THE WAYS  (assets/double-double/ways.js)
+   Where every piece is at any second, worked out from plan.js's tracks, and the check that nothing meets anything. No three.js, so it runs in node too
+   (tools/double-double-ways.mjs). scenery.js poses the stage with the same functions, so what is checked is what is shown. */
+import { SCENES, STAGE, POSE, STORE, DOCK, FLY, FOOT, FOOT2, DIM, ACT1, ACT2, FRONT, LEAD, TAIL, N, D2R, workOf, sceneOf, changeOf, tracks } from './plan.js';
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)); export const ease = u => { u = clamp(u); return u * u * (3 - 2 * u); };
+/* what travels gets up to speed, keeps to it and slows down: 18 hundredths of the time for each end */
+export const drive = (u, r = .18) => { u = clamp(u); const v = 1 / (1 - r); return u < r ? v * u * u / (2 * r) : u > 1 - r ? 1 - v * (1 - u) * (1 - u) / (2 * r) : v * (u - r / 2); };
+export const FLOOR = Object.keys(STORE), HINGE = 2.05;
+
+export function makeWays() {
+  const T = tracks();
+  for (const [name, l] of Object.entries(T)) { if (!Array.isArray(l)) continue; l.sort((a, b) => a.c - b.c || a.t0 - b.t0); for (const k of l) { k.L = [0]; for (let i = 1; i < k.w.length; i++) k.L.push(k.L[i - 1] + Math.max(1e-6, Math.hypot(k.w[i][0] - k.w[i - 1][0], (k.w[i][1] ?? 0) - (k.w[i - 1][1] ?? 0)))); let a = null; k.a = k.w.map(q => q[2]); for (let i = 0; i < k.a.length; i++) { if (k.a[i] === undefined) k.a[i] = a ?? k.a.find(v => v !== undefined) ?? 0; a = k.a[i]; } } }
+  function along(k, u, out) { const D = u * k.L[k.L.length - 1]; let i = 1; while (i < k.L.length - 1 && k.L[i] < D) i++; const f = clamp((D - k.L[i - 1]) / (k.L[i] - k.L[i - 1])), p = k.w[i - 1], q = k.w[i]; out[0] = p[0] + (q[0] - p[0]) * f; out[1] = (p[1] ?? 0) + ((q[1] ?? 0) - (p[1] ?? 0)) * f; let d = k.a[i] - k.a[i - 1]; d = ((d + 540) % 360) - 180; out[2] = k.a[i - 1] + d * ease(f); return out; }
+  // c: the place on the running order (n in a change, n - 0.5 in the scene), s: seconds of that clock
+  function at(name, c, s, first, out = [0, 0, 0, 0]) { const l = T[name]; let last = null, live = null; out[3] = 0; if (l) for (const k of l) { if (k.c < c || (k.c === c && s >= k.t1)) last = k; else if (k.c === c && s > k.t0) { live = k; break; } else break; } if (live) { out[3] = 1; return along(live, drive((s - live.t0) / (live.t1 - live.t0)), out); } if (last) return along(last, 1, out); const q = l && first === undefined ? l[0].w[0] : first || [0, 0, 0]; out[0] = q[0]; out[1] = q[1] ?? 0; out[2] = q[2] ?? 0; return out; }
+  const clock = (id, t) => { const s = sceneOf(id), x = workOf(s, t); return s.work && t > s.seconds ? [s.n, x] : [s.n - .5, t]; };
+  const START = { wallL: POSE.wallL, wallR: POSE.wallR }; for (let i = 1; i <= 12; i++) START['dk' + i] = POSE['dk' + i]; START.desk = POSE.deskFront; for (const p of ACT2) START[p] = DOCK;
+  const W0 = { stackL: 1, stackR: 1, stackF: 1, stackB: 1, wings: 0, post: 0, table: 1, tuck: 0 };
+  const api = { T, START, clock, floor: (p, id, t, out) => { const [c, s] = clock(id, t); return at(p, c, s, START[p] || STORE[p], out); }, fly: (p, id, t) => { const [c, s] = clock(id, t), f = FLY[p]; return at(p + '^', c, s, [p === 'bureauC' ? f.in : f.out])[0]; }, work: (p, id, t) => { const [c, s] = clock(id, t); return at(p + '~', c, s, [W0[p] ?? 0])[0]; },
+    /* a piece's outline on the deck now: [{ q: four corners [X, Z], y: [low, high] }], for walls that fold and wings that open as well */
+    quads(p, id, t) { const q = api.floor(p, id, t), r = q[2] * D2R, c = Math.cos(r), s = Math.sin(r), W = (x, z) => [q[0] + x * c + z * s, q[1] - x * s + z * c], R = (x0, x1, z0, z1, h, y = 0) => ({ q: [W(x0, z0), W(x1, z0), W(x1, z1), W(x0, z1)], y: [y, h] });
+      if (/^stack/.test(p)) { const [n, w] = DIM.panel[{ L: 'L', R: 'L', F: 'F', B: 'B' }[p[5]]], a = foldAngle(api.work(p, id, t)), k = n * w * Math.cos(a), d = w / 2 * Math.sin(a) + .06; return [R(-.05, k + .05, -d, d, DIM.panel.h)]; }
+      if (p === 'table') { const u = api.work('table', id, t), f = FOOT.table; return [u > .5 ? R(f[0], f[1], -.17, .17, 1.1) : R(...f)]; }
+      if (p === 'post') { const u = api.work('post', id, t); return u > .3 ? [R(-1, 1, -.1, .1, 2.6), R(-.1, .1, -1, 1, 2.6)] : [R(...FOOT.post)]; }
+      if (/^dk|^desk/.test(p)) { const f = FOOT[p]; return api.work('tuck', id, t) < .5 && sceneOf(id).n <= N.s1 ? [R(f[0], f[1], -.87, f[3], f[4])] : [R(...f)]; }
+      const out = [R(...FOOT[p])]; if (FOOT2[p]) out.push(R(...FOOT2[p])); if (p === 'porch') { const u = api.work('wings', id, t); if (u > .02) for (const s2 of [-1, 1]) { const a = (1 - u) * 90 * D2R, x0 = s2 * HINGE, z0 = -1.15, x1 = x0 + s2 * DIM.porch.wing * Math.cos(a), z1 = z0 + DIM.porch.wing * Math.sin(a), nx = Math.sin(a) * .1, nz = Math.cos(a) * .1; out.push({ q: [W(x0 - nx, z0 - nz), W(x1 - nx, z1 - nz), W(x1 + nx, z1 + nz), W(x0 + nx, z0 + nz)], y: [0, 3.4] }); } } return out; },
+    airs(p, id, t) { const f = FLY[p], y = api.fly(p, id, t); return { q: [[-f.x, f.Z + f.z[0]], [f.x, f.Z + f.z[0]], [f.x, f.Z + f.z[1]], [-f.x, f.Z + f.z[1]]].map(([x, z]) => [x, z]), y: [y, y + f.h] }; },
+    live: (p, n, t = 0) => { const a = FLY[p].act; return !a || (a === 1 ? n < N.int || (n === N.int && t < 40) : n > N.int || (n === N.int && t > 300)); } };
+  return api;
+}
+export const foldAngle = u => (3 + 81 * u) * D2R;              // the folding walls: nearly flat drawn out, 84 degrees each when they are packed
+
+const hit = (p, q, e = .015) => { for (const [a, b] of [[p, q], [q, p]]) for (let i = 0; i < 2; i++) { const d = [a[i + 1][0] - a[i][0], a[i + 1][1] - a[i][1]], l = Math.hypot(...d) || 1, f = r => r.map(v => (v[0] * d[0] + v[1] * d[1]) / l), A = f(a), B = f(b); if (Math.max(...A) - e <= Math.min(...B) || Math.max(...B) - e <= Math.min(...A)) return false; } return true; };
+/* what may share a place: the revolving doors stand in the facade's openings; the walls meet the post; a bay's furniture beside itself */
+const FINE = [['facade', 'towerL'], ['facade', 'towerR'], ['stackL', 'post'], ['stackR', 'post'], ['stackF', 'post'], ['stackB', 'post'], ['sign', 'flat']].map(a => a.sort().join('+'));
+export function checkWays(step = .25) {
+  const W = makeWays(), rows = [], row = (ok, name, note = '') => rows.push({ ok: !!ok, name, note }), clash = new Map(), fast = new Map(), out = new Map(), H = STAGE.house, add = (m, k, v) => { const r = m.get(k); m.set(k, r ? [Math.min(r[0], v), Math.max(r[1], v)] : [v, v]); };
+  const SOLID = []; for (const z of STAGE.legs.z) for (const s of [-1, 1]) SOLID.push(['leg ' + (s < 0 ? 'R' : 'L') + z, [[s * 9.37, -z - .04], [s * 12.4, -z - .04], [s * 12.4, -z + .04], [s * 9.37, -z + .04]], 12]); for (const s of [-1, 1]) { SOLID.push(['frame 1', [[s * 7.6, -1.28], [s * 9.3, -1.28], [s * 9.3, -1.08], [s * 7.6, -1.08]], 9]); SOLID.push(['frame 2', [[s * 7.9, -4.20], [s * 9.3, -4.20], [s * 9.3, -4.02], [s * 7.9, -4.02]], 9]); }
+  const deskOut = 3.5; let steps = 0; const flown = Object.keys(FLY);
+  for (const s of SCENES) { const T0 = s.work ? s.seconds - 1 : 0, T1 = s.work ? s.seconds + s.work + LEAD + 1 : s.id === 'dd-intermission' ? s.seconds : s.id === 'dd-a2-s4' ? 0 : 1, dt = s.id === 'dd-intermission' ? step * 2 : step; const prev = {}; let ts = []; for (let t = T0; t < T1; t += dt) ts.push(t); if (s.id === 'dd-a2-s4') for (let t = (s.cues.walls ?? 34) - 1; t < (s.cues.wallsOut ?? 48) + 2; t += dt) ts.push(t); if (s.id === 'dd-a1-s1') for (let t = 0; t < 12; t += dt) ts.push(t); ts.sort((a, b) => a - b); let last = null;
+    for (const t of ts) { steps++; const parts = [], cx = +(t - (s.work && t > s.seconds ? s.seconds + LEAD : 0)).toFixed(1), tag = (t > s.seconds ? 'change ' : '') + s.id.slice(3);
+      for (const p of FLOOR) { const q = W.floor(p, s.id, t); if (q[1] < -14.4 && Math.abs(q[0]) < .01) continue; const Q = W.quads(p, s.id, t); Q.forEach(k => parts.push([p, k.q, k.y])); if (last !== null && prev[p] && t - last < dt * 1.5) { const v = Math.hypot(q[0] - prev[p][0], q[1] - prev[p][1]) / (t - last); if (v > 2 && v > (fast.get(p + ' ' + tag) || 0)) fast.set(p + ' ' + tag, +v.toFixed(2)); } prev[p] = [q[0], q[1]];
+        for (const k of Q) for (const [X, Z] of k.q) { const dock = Math.abs(X) < 3.5; if (-X < H.x0 || -X > H.x1 || (-Z > H.z1 && !dock) || -Z < .86) add(out, `${p} at (${X.toFixed(1)}, ${Z.toFixed(1)}) in ${tag}`, cx); for (const h of STAGE.holes) if (-X > h[0] + .03 && -X < h[1] - .03 && -Z > h[2] + .03 && -Z < h[3] - .03) add(out, `${p} over a stair hole in ${tag}`, cx); } }
+      for (const p of flown) if (W.live(p, s.n, t)) { const a = W.airs(p, s.id, t); parts.push([p, a.q, a.y]); if (last !== null && prev[p] && t - last < dt * 1.5) { const v = Math.abs(a.y[0] - prev[p][0]) / (t - last); if (v > 2.25) fast.set(p + ' ' + tag, +v.toFixed(2)); } prev[p] = [a.y[0]]; if (a.y[1] > H.grid) add(out, p + ' at the grid', cx); if (a.y[0] > 1 && a.y[0] < 9 && FLY[p].out < 10 && a.y[1] > 9.66) add(out, p + ' in the electrics', cx); }
+      parts.push(['second screen', [[-8.5, -3.25], [8.5, -3.25], [8.5, -3.19], [-8.5, -3.19]], s.n < N.s1 || (s.n === N.s1 && t < deskOut) ? [0, 7.5] : [8, 15.5]]);
+      for (let i = 0; i < parts.length; i++) { const [a, qa, ya] = parts[i]; if (STORE[a] || ya[0] < 7) for (const [n, q, h] of SOLID) if (STORE[a] && ya[0] < h && hit(qa, q)) add(clash, `${a} + ${n} in ${tag}`, cx); for (let j = i + 1; j < parts.length; j++) { const [b, qb, yb] = parts[j]; if (a === b || ya[0] > yb[1] - .01 || yb[0] > ya[1] - .01) continue; if (FINE.includes([a, b].sort().join('+')) || !hit(qa, qb)) continue; add(clash, `${a} + ${b} in ${tag}`, cx); } }
+      last = t; } }
+  const L = m => [...m].map(([k, v]) => `${k}: ${Array.isArray(v) ? v.map(x => +x.toFixed(1)).join('..') : v}`).join('\n   ');
+  row(!clash.size, 'nothing meets anything, on the stage or in the wings', L(clash) || `${steps} steps`); row(!out.size, 'nothing through a wall, the grid or the screen, or over a stair hole', L(out)); row(!fast.size, 'nothing on the floor over 2 m/s, nothing flown over 2.25', L(fast)); row(W.T.ready < 895, 'the intermission is long enough', `the lobby stands at ${Math.round(W.T.ready)} s`);
+  return { pass: rows.every(r => r.ok), rows, clashes: clash.size };
+}

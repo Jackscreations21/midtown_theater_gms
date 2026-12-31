@@ -1,0 +1,2 @@
+// Double, Double: steps every change of set and the intermission on plan.js's footprints and says what meets what.  node tools/double-double-ways.mjs [step seconds]
+import { checkWays } from '../assets/double-double/ways.js'; const r = checkWays(+(process.argv[2] || .25)); for (const x of r.rows) console.log((x.ok ? 'PASS ' : 'FAIL ') + x.name + (x.note ? '\n   ' + x.note : '')); process.exit(r.pass ? 0 : 1);
