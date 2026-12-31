@@ -43,6 +43,8 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The slow chase** is the set's own, in fa-preshow, fa-intermission and fa-after, on top of the level the plot gives `portal lamps`. It runs off `sets.update(dt)`; where the page only calls `update(0)`, as it does while the show is held, off the time between those calls. Nothing to add in the page.
 - `inner lamps` and `column lamps` are gone: all three trusses are `portal lamps`.
 
+- **The foyer's own frames and merchandise** (`foyer-show.js`): nothing to call. The house dressing paints this show's posters, shirts, signs, programmes and prices over the pictures the page made for The Understudy, while the show is on, and puts them back when it goes (`WW.house.named.found` says which it has). If `usdPosters` or `usdLobbyAtlas` in `midtown.html` move a picture's place, move it in `DRESS` there too.
+- **The name** the audience reads is `TITLE.title` in `plan.js`: every letter of ours comes from it, but the runner on the tables, which is set by hand in `foyer.js`.
 - **The card tables in the foyer** (`foyer.js`): six, and nothing to call for them to be there: `house-dressing.js` builds them, puts them in `MIDTOWN.scene` and takes them out with itself. All stand on y 0.875; world [x, z] below; the footprint is width × depth, turned by `yaw` (`rotation.y`). A card is taken from `guest`, facing the table (`guest.dir`), within `take` (2.0 m).
 
   | id | where | middle | footprint | yaw | guest | staff stand | staff looks |
