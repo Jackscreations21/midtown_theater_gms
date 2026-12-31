@@ -4,7 +4,7 @@
 export const CAST = [
   { id: 'cass',     name: 'Cass Tolliver',  body: 'winston', h: 1.81, sex: 'm', walk: 'walk-proud', star: 1, color: '#d9a441', over: [['trim', {}]] },
   { id: 'augustin', name: 'Augustin Bell',  body: 'gerald',  h: 1.80, sex: 'm', walk: 'walk',       star: 1, color: '#4d66b0', over: [['longcoat', {}], ['scarf', {}]] },
-  { id: 'ren',      name: 'Ren Kestrel',    body: 'tom',     h: 1.75, sex: 'm', walk: 'walk',       star: 1, color: '#c4202a', over: [['racing', {}]] },
+  { id: 'ren',      name: 'Ren Kestrel',    body: 'tom',     h: 1.66, sex: 'm', walk: 'walk',       star: 1, color: '#c4202a', over: [['racing', {}]] },
   { id: 'silas',    name: 'Sibyl Wray',     body: 'flo',     h: 1.70, sex: 'f', walk: 'walk',       star: 1, color: '#8a6fc0', over: [['suit', { color: '#33264a' }]] },
   { id: 'pip',      name: 'Pip Osgood',     body: 'plum',    h: 1.60, sex: 'f', walk: 'walk',       color: '#e9dfc6', head: 1, over: [['blacks', {}], ['headset', {}]] },
   { id: 'nell',     name: 'Nell Abara',     body: 'iris',    h: 1.67, sex: 'f', walk: 'walk',       color: '#33427a', over: [['headset', { small: 1 }]] },

@@ -64,13 +64,13 @@ export const SCENES = [
   { id: 'fa-splice',       act: 1, seconds: 90,   look: 'front' },
   { id: 'fa-06',           act: 1, seconds: 335,  look: 'routine', cues: { volunteer: 50, curtain: 185, T0: 200, bang: 290, horn: 293, reveal: 295 } },
   { id: 'fa-intermission', act: 0, seconds: 900,  look: 'interval' },
-  { id: 'fa-07',           act: 2, seconds: 280,  look: 'blackart', cues: { sparks: 0, sparksOff: 5, dark: 5.2, music: 6.2, chorus1: 58.85, chorus2: 121.46, last: 192.41, cup: 217.4 } },
+  { id: 'fa-07',           act: 2, seconds: 264,  look: 'blackart', cues: { sparks: 0, sparksOff: 5, dark: 5.2, music: 6.2, chorus1: 58.85, chorus2: 121.46, last: 192.41, cup: 217.4 } },
   { id: 'fa-08',           act: 2, seconds: 310,  look: 'front' },
   { id: 'fa-09',           act: 2, seconds: 270,  look: 'routine', cues: { shut: 55, open: 135, shut2: 160, lid: 202, ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['blade' + (i + 1), 63 + 6 * i])), ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['out' + (i + 1), 170 + 2.5 * i])) } },
   { id: 'fa-10',           act: 2, seconds: 230,  look: 'glass', cues: { on: 0, in: 100, T0: 120, spot: 128 } },
   { id: 'fa-11',           act: 2, seconds: 360,  look: 'front', cues: { ask1: 20, ask2: 80, ask3: 140, last: 200, key: 221, open: 245, read: 260 } },
   { id: 'fa-12',           act: 2, seconds: 420,  look: 'routine', cues: { silk: 90, sink: 140, down: 154, tug: 170, change: 176, reveal: 178, cards: 195, emblem: 230, show: 250, sandwich: 400 } },
-  { id: 'fa-bows',         act: 2, seconds: 116,  look: 'beams' },
+  { id: 'fa-bows',         act: 2, seconds: 118,  look: 'beams' },
   { id: 'fa-after',        act: 2, seconds: 600,  look: 'walkout' },
 ];
 SCENES.forEach((s, i) => { s.n = i; s.cues = s.cues || {}; });

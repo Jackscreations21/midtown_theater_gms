@@ -1063,7 +1063,7 @@
 "id":"fa-07",
 "act":2,
 "title":"Nobody's There",
-"seconds":280,
+"seconds":264,
 "change":null,
 "cues":{
 "sparks":0,
@@ -1767,7 +1767,7 @@
 "id":"fa-bows",
 "act":2,
 "title":"Good Night",
-"seconds":116,
+"seconds":118,
 "change":null,
 "cues":{
 "crew":2,
@@ -1785,8 +1785,8 @@
 "night":86,
 "sparks":88,
 "black":92.4,
-"up":101.8,
-"house":103.3
+"up":102.9,
+"house":104.4
 },
 "lines":[
 [
@@ -1854,15 +1854,15 @@
 "clap:12"
 ],
 [
-103,
+104,
 "gasp"
 ],
 [
-104,
+105,
 "laugh"
 ],
 [
-105.5,
+106.5,
 "clap:9"
 ]
 ],
