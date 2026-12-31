@@ -2,8 +2,8 @@
 
 ## Outdoors
 
-Nothing was downloaded. Stone, slate, thatch, cobbles, bark, every leaf and flower, the cloths, signs and posters are painted in code for this show and name nobody
-real. `kit.js` also uses files the repository already has:
+Nothing was downloaded. Every leaf and flower, bark, the cloths, windows, signs and posters (and the first design's stone, slate, thatch and cobbles) are painted in code for
+this show and name nobody real. `kit.js` and `outdoors-town.js` also use files the repository already has:
 
 | Used | From | Licence, credited in |
 |---|---|---|
@@ -20,3 +20,6 @@ in them is real. Besides what `kit.js` uses, these files the repository already 
 | red_brick_03 | `assets/city/signs/textures/` | CC0, Poly Haven (Rob Tuytel); `assets/city/CREDITS.md` |
 | wood_floor_worn | `assets/understudy/textures-s/` | CC0, Poly Haven (Dimitrios Savva); `assets/understudy/CREDITS.md` |
 | concrete_floor_worn_001 | `assets/wrong-way/textures/` | CC0, Poly Haven; `assets/wrong-way/CREDITS.md` |
+| red_brick_03 | `assets/city/signs/textures/` | CC0, Poly Haven; `assets/city/CREDITS.md` |
+| brick, plaster, concrete | `assets/city/landmarks-tex/` | see `assets/city/CREDITS.md` |
+| leafy_grass, tarred_gravel, granite_tile, concrete_pavement, herringbone_pavement, asphalt_02 | `assets/city/streets/` | see `assets/city/CREDITS.md` |

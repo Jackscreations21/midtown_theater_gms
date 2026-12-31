@@ -32,6 +32,9 @@ CUES = [
 EXTRA = [('wks-a1-s4', 'A bus horn', 10), ('wks-a2-s5', 'The bus arrives', 7), ('wks-a1-s7', 'She looks at him', 3), ('wks-a2-s4', 'It goes round the village', 2)]
 SONGCUES = {'wks-a1-s4': [('busGone', 6)]}                    # seconds after the song starts
 
+# the login screen's moments, each on the strongest attack of the recording within a second of where the script put it (measured, not heard)
+LOGIN = {'enter1': 7.7, 'buzz1': 8.3, 'enter2': 14.15, 'buzz2': 14.59, 'noname': 22.87, 'photos': 27.45, 'click': 38.88, 'red': 40.74, 'lockedOut': 42.1, 'inspector': 44.3, 'pleasant': 45.9, 'off': 48.77}
+
 
 def rd(f):
     return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(R), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32)
@@ -146,7 +149,7 @@ def main():
     c = next(s for n, s in songs.items() if n == 4); own = json.load(open(glob.glob(os.path.join(scores, '04-*.json'))[0], encoding='utf-8')); k = 240 / own['bpm']
     ent = {'file': 'assets/audio/local/worst-kept-secret/04-ive-got-a-clipboard.mp3', 'downbeat': own['first_downbeat_s'], 'bpm': own['bpm'], 'sections': [[round(own['first_downbeat_s'] + s['bar'] * k, 2), s['name']] for s in own['sections']]}
     out = {'version': 1, 'title': 'The Worst-Kept Secret', 'note': "Made by tools/worst-kept-secret-show.py from the owner's script, scores and recordings, none of which are in the repository. Seconds throughout: a scene's from its start, a song's from the start of its file. talk and sing: [from, to, who]. bars: [second, bar] points of a piecewise straight line.",
-           'login': {'file': 'assets/audio/local/worst-kept-secret/00-login.mp3', 'seconds': round(len(rd(os.path.join(loc, '00-login.mp3'))) / R, 2)}, 'entracte': ent, 'intermission': {'minutes': 15}, 'scenes': scenes, 'songs': list(songs.values())}
+           'login': {'file': 'assets/audio/local/worst-kept-secret/00-login.mp3', 'seconds': round(len(rd(os.path.join(loc, '00-login.mp3'))) / R, 2), 'beats': LOGIN}, 'entracte': ent, 'intermission': {'minutes': 15}, 'scenes': scenes, 'songs': list(songs.values())}
     s = json.dumps(out, ensure_ascii=False, indent=1); s = re.sub(r'\[\s+([^\[\]{}]*?)\s+\]', lambda m: '[' + re.sub(r'\s*\n\s*', ' ', m.group(1)) + ']', s)
     s = re.sub(r'\],\n\s+\[', '], [', s); open(os.path.join(HERE, 'assets', 'worst-kept-secret-show.json'), 'w', encoding='utf-8', newline='\n').write(s + '\n')
     talk = sum(q[1] - q[0] for x in scenes for q in x['talk']); print(f"{len(scenes)} scenes, {sum(x['seconds'] for x in scenes) / 60:.1f} min without the changes, {talk / 60:.1f} of them talk")
