@@ -9,7 +9,7 @@ Only names, titles, seconds and places in recordings are written out: no line of
 
 THE SHAPE. scenes[]: { id, title, seconds, music: [{ id, at }], cues, change?: { seconds, clip } }. songs[] and links[] are the music:
 { id, n, title, seconds, bpm, beats, sections [[second, name]], bars [[second, bar]] (straight lines between), sing [[from, to, who]],
-clips [[at, file, from, seconds, gain, fade at the end]] }. Everything in seconds of its own item; song 10 is many clips and has `cuts` [[at, seconds, agency]] for the light.
+clips [[at, file, from, seconds, gain, fade at the end, duck? [second of the item, over, dB]]] }. Everything in seconds of its own item; song 10 is many clips and has `cuts` [[at, seconds, agency]] for the light.
 
 acts.json: { "acts": { "1": { seconds, items: [{ id: "dd-01" | "dd-l1" | "change", at, seconds, file, from, gain, fade?, score }] }, "2": ... } }; `at` in seconds
 of the act, whose first second is its Scene 1's (the login, the title card, the desk, the Entr'acte and the bows are outside it)."""
@@ -141,7 +141,7 @@ def main():
                 if q['id'] == 'change': gaps[last] = q; continue
                 k = q['id'].replace('dd-', ''); k = k if k[0] == 'l' else int(k); placed[k] = q; last = k; m = music[k]; frm = q.get('from') or 0; q['seconds'] = m['seconds'] if k == 10 and not q.get('file') else q['seconds']
                 if q.get('file'):
-                    m['clips'] = [[0.0, LOCAL + os.path.basename(q['file']), r2(frm), r2(q['seconds']), q.get('gain', 1), q.get('fade', 0)]]; m['seconds'] = r2(q['seconds']); m['from'] = r2(frm)
+                    m['clips'] = [[0.0, LOCAL + os.path.basename(q['file']), r2(frm), r2(q['seconds']), q.get('gain', 1), q.get('fade', 0)] + ([[r2(q['duck'][0] - frm), q['duck'][1], q['duck'][2]]] if q.get('duck') else [])]; m['seconds'] = r2(q['seconds']); m['from'] = r2(frm)
                     if isinstance(k, int):                     # (the song's own marks, from the second it is begun at)
                         m['sections'] = [[r2(max(0, x[0] - frm)), x[1]] for x in m['sections'] if x[0] - frm < q['seconds']]; m.update({'cuts': [[r2(x[0] - frm), x[1], x[2]] for x in m['cuts']]} if m.get('cuts') else {}); m['bars'] = [[round(x[0] - frm, 3), x[1]] for x in m['bars']]
                     else:

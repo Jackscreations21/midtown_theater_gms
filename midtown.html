@@ -964,7 +964,7 @@ PRODUCTIONS['worst-kept-secret'] = { key: 'worst-kept-secret', title: 'THE WORST
 // DOUBLE, DOUBLE (2026-12-31; the owner: "lets start working on double double. i want it to have the same kind of start with the password fail then the spy stuff then it opens"):
 // the third visiting show, sung through (THE SEVENTH SHOW; docs/double-double-production.md)
 PRODUCTIONS['double-double'] = { key: 'double-double', title: 'DOUBLE, DOUBLE', name: 'Double, Double', house: 'vanWezel', over: 'understudy',
-  playlist: 'assets/double-double-show.json', engine: 'assets/double-double/show.js', mods: { plan: 'assets/double-double/plan.js', sets: null, screens: 'assets/double-double/screens.js', company: null, crew: 'assets/wrong-way/crew.js', sfx: null, grid: 'assets/wrong-way/walk-grid.js' }, crewPlan: null };
+  playlist: 'assets/double-double-show.json', engine: 'assets/double-double/show.js', mods: { plan: 'assets/double-double/plan.js', sets: 'assets/double-double/scenery.js', screens: 'assets/double-double/screens.js', company: null, crew: 'assets/wrong-way/crew.js', sfx: null, grid: 'assets/wrong-way/walk-grid.js' }, crewPlan: null };
 /* A VISITING SHOW WITH ITS OWN SCREEN FOR A CURTAIN (visit): what THE SIXTH SHOW's machinery needs to know of each. pre: its ids; api: its name on MIDTOWN; sets: its set modules, in the
    order they are built; first: the scene the opening leads to; screenIn(S, D): is everybody out of sight behind the screen for good; music, dress: its house music's list and its
    dressing of the house; ball: where a mirror ball's dots may fall; lift: does it use the orchestra lift; full: the moments its full check looks at. */
@@ -46691,7 +46691,7 @@ function wwLines(act) {
   const E = WS.E, R = WS.rails.vw; if (!E || !R || (WW.lineAct || 0) === act) return; const had = WW.lines || (WW.lines = []);
   for (const q of had) { const i = E.lines.indexOf(q.L); if (i >= 0) E.lines.splice(i, 1); if (q.old) E.lines.push(q.old); R.lineOf[q.n - 1] = q.old; } had.length = 0; WW.lineAct = act;
   if (!act) E.lines.sort((a, b) => WW.lineOrder.indexOf(a) - WW.lineOrder.indexOf(b)); else if (!WW.lineOrder) WW.lineOrder = E.lines.slice();
-  const A = act === WKS ? { flown: wwSets().flatMap(m => { return (m.flown || []).filter(f => f.pieces && m.sync && f.id !== 'moon').map(f => Object.assign({}, f, { put: f.put || (y => { for (const id of f.pieces) m.pieces[id].group.position.y = y; m.sync(); }) })); }) } : act ? WW.api['act' + act] : null; if (!A || !A.flown) return; const Y = VWS.deck, o = UAIR_OFF.x;
+  const A = typeof act === 'string' ? { flown: wwSets().flatMap(m => { return (m.flown || []).filter(f => f.pieces && m.sync && f.id !== 'moon' && (!f.act || f.act === +act.slice(-1))).map(f => Object.assign({}, f, { put: f.put || (y => { for (const id of f.pieces) m.pieces[id].group.position.y = y; m.sync(); }) })); }) } : act ? WW.api['act' + act] : null; if (!A || !A.flown) return; const Y = VWS.deck, o = UAIR_OFF.x;
   for (const f of A.flown) {
     const n = f.line || (f.lines && f.lines[0]); if (!n || had.some(q => q.n === n)) continue;
     const old = R.lineOf[n - 1]; if (old) { if (old.hand) { old.hand = false; old.apply(old.want, 0); } const i = E.lines.indexOf(old); if (i >= 0) E.lines.splice(i, 1); }
@@ -46705,7 +46705,7 @@ function wwLines(act) {
 function wwPropsOn(on) {
   const E = WS.P; if (!E || !!WW.props === on) return;
   if (!on) { for (const P of WW.props) { if (WS.held === P) WS.held = null; P.hand = false; const i = E.props.indexOf(P); if (i >= 0) E.props.splice(i, 1); } WW.props = null; return; }
-  WW.props = []; const all = ['act1', ...(wwVisit() ? wwVisit().sets : [])].flatMap(k => { const A = WW.api[k]; return A && Array.isArray(A.props) && A.sync ? A.props.map(q => [A, q]) : []; });
+  WW.props = []; const all = ['act1', ...(wwVisit() ? wwVisit().sets : [])].flatMap(k => { const A = WW.api[k]; return A && Array.isArray(A.props) && A.sync ? A.props.filter(q => q.piece).map(q => [A, q]) : []; });
   for (const [A, q] of all) { const P = wsPropOf('ww:' + q.piece, 'vw', q.name, q.object, q.mode, { ww: q.piece }); if (!P) continue; const ap = P.apply; P.apply = (p, yaw) => { ap(p, yaw); A.sync(); }; E.add(P); WW.props.push(P); }
 }
 // what the company has in its hands is not his to take (THE PROPS ask): the company's prop names against the sets' pieces
@@ -46878,6 +46878,7 @@ function wwTick(dt) {
   let on = false;
   if (WW.show && WW.phase === 'on') {
     on = WW.show.tick(dt);
+    if (WW.api.screens && WW.api.sets) { const c = camera.position, up = c.z > 0.4 && Math.abs(c.x - UAIR_OFF.x) < 22, q = WW.api.screens.front, vis = up || q.roll > 0 || q.clear > 0, m = WW.api.sets; if (m.backstage !== up) { m.backstage = up; WW.dirty = true; } if (m.group.visible !== vis) { m.group.visible = vis; requestRender(); } }   // (what is in the wings is drawn for somebody up there; nothing of the set while its screen is shut in front of the house)
     if (seen) { wwDrive(); for (const k of ['act1', 'act2', 'outdoors', 'indoors', 'sets', 'company', 'crew']) { const m = WW.api[k]; if (m && m.update && (!m.group || m.group.visible)) m.update(on ? dt : 0, false); } }
     if (WW.house) { WW.house.group.visible = seen; const s = WW.show.state(); if (seen && WW.house.update(WW.amb || 0, { top: 'preshow', open: 'preshow', interval: 'interval', after: 'after' }[s.part] || 'playing', s.scene)) requestRender(); }
     if (WW.want !== 'off') WW.curtain = WW.M.curtainAt(WW.D, WW.show.P);
@@ -47037,7 +47038,7 @@ function wksDrive(force) {
   if (WW.glow) for (const q of WW.glow.p) if (q.at !== q.base) { q.at = q.base; q.x.setLevel(q.base); }   // (as the scenery left them, before it sets them again)
   if (WW.phase === 'on') { const L = (WW.lines || []).filter(q => q.L.hand).flatMap(q => { const f = q.L.key.slice(3); return f === 'marquee' ? ['marquee'] : [f]; }), H = (WW.props || []).filter(p => p.hand).map(p => p.ww), k = L.concat(H).join(); if (k !== (WW.handK || '')) { WW.handK = k; for (const m of SETS) if (m.setHand) m.setHand(L.concat(H).filter(id => m.pieces[id])); } }   // (what somebody has in hand on the fly rail or on the deck is left to him)
   for (const m of SETS) m.setScene(S.id, S.t, S);
-  if (WW.phase === 'on') { wwLines(WKS); wwPropsOn(true); }
+  if (WW.phase === 'on') { wwLines(WW.which + ' ' + (S.act === 1 ? 1 : 2)); wwPropsOn(true); }   // (two pieces of Double, Double's may share a line, one an act)
   // (their lamps and the painted sky as the scenery itself has just set them: wksGlow takes them down with the look)
   { const G = WW.glow || (WW.glow = { p: [], m: [], sky: null, k: 1 }); if (!G.p.length) for (const m of SETS) { for (const [n, x] of Object.entries(m.practicals || {})) G.p.push({ n, x, base: 0, at: -1 }); m.group.traverse(o => { if (o.material && o.material.userData.lxSelf && o.material.uniforms && o.material.uniforms.k) G.sky = o.material.uniforms.k; else if (o.material && o.material.userData.lxSelf && o.material.color && !G.m.some(q => q.m === o.material)) G.m.push({ m: o.material, base: o.material.color.clone(), set: null }); }); } for (const q of G.p) { q.base = q.x.level ?? 1; q.at = q.base; } if (G.sky) { G.k = G.sky.value; } for (const q of G.m) if (!q.set || !q.set.equals(q.m.color)) { q.base.copy(q.m.color); q.set = null; } }
   if (A.company) { if (V.lift && !A.company.ride && !A.company.stub) A.company.ride = wksRide; A.company.setScene(S.id, S.t, S); if (A.company.group) A.company.group.visible = !V.screenIn(S, WW.D); }   // (once the screen is in at the end of an act, whoever is still on is out of sight: some stand in front of it)
@@ -47070,7 +47071,7 @@ function wksGlow(L) {
   const G = WW.glow; if (!G) return; if (G.sky) { const v = G.k * L.sky; if (Math.abs(G.sky.value - v) > 1e-3) G.sky.value = v; }
   for (const m of wwSets()) if (m.dim) m.dim(Math.min(1, L.sky) * Math.min(1, L.glow));   // (the day on the window panes: none in a blackout)
   for (const q of G.m) { q.set = (q.set || new THREE.Color()).copy(q.base).multiplyScalar(L.sky); q.m.color.copy(q.set); }
-  for (const q of G.p) { const v = q.base * L.glow * (/lamps|sign/.test(q.n) ? Math.min(1, L.pulse) : 1); if (Math.abs(q.at - v) > 0.004) { q.at = v; q.x.setLevel(v); } }
+  for (const q of G.p) { const v = q.base * L.glow * (L.prac && L.prac[q.n] !== undefined ? L.prac[q.n] : 1) * (/lamps|sign/.test(q.n) ? Math.min(1, L.pulse) : 1); if (Math.abs(q.at - v) > 0.004) { q.at = v; q.x.setLevel(v); } }
 }
 // THE ORCHESTRA LIFT: the login's desk stands on it (indoors.lift: metres over the deck; null: not the show's), level with the stage for the Prologue and
 // the Epilogue, down out of sight between. Its stair is rolled in meanwhile; it is left alone if somebody has sent it somewhere himself.
