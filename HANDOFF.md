@@ -229,6 +229,15 @@ compare the *same* production across stages instead.
 
 ---
 
+## DONE 2026-12-31, evening: the magic show on the Van Wezel's stage, and his files in one press (#236 to #246 and this one)
+
+- **The show** (`docs/magic-show-production.md`): sets, company, engine, light, sound, screen, the audience's card, a dressed house and foyer; the work light; the introductions; his ending ("This is Now You See Me Live. Good night."), exact.
+  RULING: the show must stay a surprise to Jack. Nothing he reads says how anything is done; methods only under BUILDERS ONLY.
+- **The name**: everything read says Now You See Me Live. The key (`fifth-ace`), the API (`MIDTOWN.fifthAce`), files and ids keep theirs.
+- **One press for his files** (`docs/show-files.md`): a card on the live site, the folder remembered, shared by every visiting show.
+- **Out of the menu**, at his word: Double, Double and The Worst-Kept Secret. The shows themselves are untouched.
+- Judged from stills and measurements only: nobody has watched or heard it from beginning to end.
+
 ## DONE 2026-12-31: Double, Double on the Van Wezel's stage, the sets and the engine (#232 and its wiring)
 
 Jack: "lets start working on double double. i want it to have the same kind of start with the password fail then the spy stuff then it opens and the smae act2 opening"; "fully sung through"; "make it like the last show

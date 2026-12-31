@@ -2,6 +2,7 @@
    and the Show panel, for a show put on the Van Wezel's stage by a button. The show's own show.js hands it the evening (D: segs, items, clips, files) and a `spec`.
    No timers: time comes off the frame's dt and the recordings' own clocks. */
 import { cl, hash, ramp } from './light-kit.js';
+import { fileOf, onFiles, pick } from '../show-files.js';     // (his files from the folder he chose for all the shows: show-files.js)
 /* THE BED (Jack, 2026-12-31: "can you make a loop of its a seal that we can use for the intemrisions and preshow music"; "make that loop at intermision quitley and befor the show then when its
    show time have it go over to the original audio smoothley then it starts the act"): his login recording's groove, arranged so that it is not the same thing for half an hour: 36 blocks of four
    bars that loop on themselves in five and a half minutes; or, if only that is there, sixteen bars of it. On this computer only. Quiet while the house is open and all through the interval.
@@ -40,6 +41,7 @@ export class Player {
     Object.assign(this, { D, host, spec, P: -1, mode: 'hold', els: new Map(), files: new Map(), probed: false, note: '', blocked: false, el: null, uiAt: 0, drag: false, wall: 0, requests: [], missing: null });
     for (const f of [...D.files, ...BED.files.map(q => q[0])]) this.files.set(f, { file: f, state: 'unknown', url: null, wait: null });
     this.fin = () => { if (this.blocked) { this.blocked = false; this.host.changed(); } }; addEventListener('pointerdown', this.fin); addEventListener('keydown', this.fin);
+    this.deaf = onFiles(() => { this.probing = null; this.probe().then(() => this.host.changed()); });
     this.probe();                                              // (the show is on because he asked for it: his recordings are looked for at once, not only at Play)
   }
   // which of his recordings are on this computer: the folders' listings only (a missing file is never asked for); on *.github.io nothing at all
@@ -49,7 +51,7 @@ export class Player {
       const lists = new Map(), names = d => { if (!lists.has(d)) lists.set(d, list(d)); return lists.get(d); }, there = async p => { const i = p.replace(/\/$/, '').lastIndexOf('/') + 1, up = p.slice(0, i); return (up === 'assets/audio/' || await there(up)) && (await names(up)).includes(p.slice(i)); };   // (a folder is only listed when the one above it says it is there)
       if (!/\.github\.io$/i.test(location.hostname)) try { for (const f of this.files.keys()) if (f.startsWith(LOCAL) && await there(f)) have.add(f); } catch (e) { /* none */ }
       let kept = []; try { kept = await this.keep.names(); } catch (e) { /* no store in this browser */ }
-      for (const f of this.files.values()) { f.kept = !have.has(f.file) && kept.includes(f.file); if (f.kept) have.add(f.file); }
+      for (const f of this.files.values()) { f.disk = !have.has(f.file) && !!fileOf(f.file); if (f.disk) have.add(f.file); f.kept = !have.has(f.file) && kept.includes(f.file); if (f.kept) have.add(f.file); }
       for (const f of this.files.values()) f.state = !f.file.startsWith(LOCAL) || have.has(f.file) ? 'here' : 'absent';
       this.probed = true; this.missing = [...this.files.values()].filter(f => f.state === 'absent' && !this.extra(f)).length;
       console.info(`${this.log}: ${this.count - this.missing} of ${this.count} of the owner's recordings on this computer${this.missing ? ' — the missing ones run silent on the same clock' : ''}`); this.ui(true);
@@ -64,8 +66,8 @@ export class Player {
     this.missing = [...this.files.values()].filter(f => f.state === 'absent' && !this.extra(f)).length; if (/^Keeping/.test(this.picking)) this.picking = n ? '' : `None of those is one of the show's recordings: choose the folder ${this.spec.folder} (${this.spec.hint}).`; this.ui(true); this.host.changed(); return n;
   }
   fetchFile(f) {
-    if (!f || f.url || f.wait || f.state !== 'here') return; if (!f.kept) this.requests.push(f.file);
-    f.wait = (f.kept ? this.keep.get(f.file).then(b => b || Promise.reject(new Error('no longer kept'))) : fetch(f.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })).then(b => { f.wait = null; if (this.dead) return; f.url = URL.createObjectURL(b); this.ui(true); }, e => { f.wait = null; f.state = 'failed'; console.warn(`${this.log}: ${f.file} could not be read (${e && e.message || e}): it runs silent`); });
+    if (!f || f.url || f.wait || f.state !== 'here') return; if (!f.kept && !f.disk) this.requests.push(f.file);
+    f.wait = (f.disk ? Promise.resolve(fileOf(f.file)) : f.kept ? this.keep.get(f.file).then(b => b || Promise.reject(new Error('no longer kept'))) : fetch(f.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })).then(b => { f.wait = null; if (this.dead) return; f.url = URL.createObjectURL(b); this.ui(true); }, e => { f.wait = null; f.state = 'failed'; console.warn(`${this.log}: ${f.file} could not be read (${e && e.message || e}): it runs silent`); });
   }
   // the recordings of the next two minutes are held; the rest are let go (fetched again on a seek back)
   warm() {
@@ -115,7 +117,7 @@ export class Player {
     const { seg, t, top } = this.spec.at(this.D, this.P), H = this.hand; if (top) return this.mode === 'hold' ? 1 : 0; if (this.mode !== 'play') return 0; if (H) return H.ctx.currentTime < H.at + BED.bar ? 1 : 0;
     return seg.k === 'open' ? 1 - ramp(t, seg.dur - 5.6, seg.dur - 2.6) : seg.k === 'close' ? ramp(t, seg.dur - BED.in, seg.dur) : seg.k === 'interval' ? 1 : seg.k === 'entracte' ? Math.cos(Math.PI / 2 * cl(t / BED.bar)) : 0;
   }
-  decode(file, x) { const f = this.files.get(file); if (!f.kept) this.requests.push(f.file); return (f.kept ? this.keep.get(f.file).then(b => b.arrayBuffer()) : fetch(f.file).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))).then(b => x.ctx.decodeAudioData(b)); }
+  decode(file, x) { const f = this.files.get(file); if (!f.kept && !f.disk) this.requests.push(f.file); return (f.disk ? fileOf(file).arrayBuffer() : f.kept ? this.keep.get(f.file).then(b => b.arrayBuffer()) : fetch(f.file).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))).then(b => x.ctx.decodeAudioData(b)); }
   bedTick(dt) {
     const Q = this.bedHere; if (!Q) return; const B = this.bed || (this.bed = { buf: null, wait: false, src: null, k: 0, level: 0, sent: 0, login: null }), want = this.host.music && !this.host.music() && !this.hand ? 0 : this.bedWant(), S = this.spec.at(this.D, this.P), soon = this.mode === 'play' && S.seg.k === 'close';
     if (!want && !B.src && !soon) { B.k = B.level = 0; if (B.buf || B.login) { B.rest = (B.rest || 0) + dt; if (B.rest > 8 && !this.hand) B.buf = B.login = null; } return; } B.rest = 0; const x = this.host.ctx(); if (!x) return;   // (decoded they are 140 MB: let go when it is over)
@@ -165,7 +167,7 @@ export class Player {
   // the item the clock is in: a song while one is on, else its scene
   itemNow() { const { seg, t } = this.spec.at(this.D, this.P); if (this.P < 0) return null; const c = this.D.items.find(i => i.kind === 'song' && this.P >= i.P && this.P < i.P + i.len); return c ? { it: c, at: this.P - c.P } : seg.item ? { it: seg.item, at: t } : null; }
   state() { const { seg, t, top } = this.spec.at(this.D, this.P), n = this.itemNow(); return { mode: this.mode, P: +this.P.toFixed(2), part: top ? 'top' : seg.k, act: seg.act, scene: seg.scene ? seg.scene.id : null, t: +t.toFixed(2), item: n ? { i: n.it.i, id: n.it.id, title: n.it.title, at: +n.at.toFixed(2), of: n.it.len } : null, name: top ? 'The house is open' : seg.name, left: +(seg.dur - t).toFixed(1), note: this.note, probed: this.probed, missing: this.missing, bed: this.bed && this.bed.src ? +this.bed.level.toFixed(3) : 0, curtain: +this.spec.curtainAt(this.D, this.P).toFixed(2), sounding: [...(this.hand && this.hand.ctx.currentTime > this.hand.at ? [`${this.hand.clip} ${(this.hand.ctx.currentTime - this.hand.at).toFixed(1)}`] : []), ...[...this.els].filter(([, e]) => !e.a.paused).map(([k, e]) => `${k} ${e.a.currentTime.toFixed(1)}`)] }; }
-  dispose() { this.dead = true; this.hush(); this.handOff(); this.bedStop(); for (const id of [...this.els.keys()]) this.drop(id); for (const f of this.files.values()) if (f.url) { URL.revokeObjectURL(f.url); f.url = null; } removeEventListener('pointerdown', this.fin); removeEventListener('keydown', this.fin); if (this.el) this.el.remove(); this.el = null; }
+  dispose() { this.dead = true; this.deaf(); this.hush(); this.handOff(); this.bedStop(); for (const id of [...this.els.keys()]) this.drop(id); for (const f of this.files.values()) if (f.url) { URL.revokeObjectURL(f.url); f.url = null; } removeEventListener('pointerdown', this.fin); removeEventListener('keydown', this.fin); if (this.el) this.el.remove(); this.el = null; }
   // ---- THE PANEL
   panel(on) { if (on === undefined) on = !this.el || this.el.hidden; if (on && !this.el) this.build(); if (this.el) this.el.hidden = !on; if (on) this.ui(true); return on; }
   build() {
@@ -180,7 +182,7 @@ export class Player {
 <input class="sc" type="range" min="0" max="${Math.round(this.D.len)}" step="1" value="0" aria-label="Where the show is (seconds from the start)"><div class="note au"></div><div class="row pk" hidden><button class="fo">Choose my recordings…</button><input type="file" webkitdirectory multiple hidden></div><h4>Act One</h4><div class="ro r1"></div><h4>Act Two</h4><div class="ro r2"></div>`;
     const q = s => el.querySelector(s);
     q('.x').addEventListener('click', () => { this.panel(false); this.host.hud(false); }); q('.pl').addEventListener('click', () => this.play()); q('.pa').addEventListener('click', () => this.pause()); q('.so').addEventListener('click', () => this.stop());
-    q('.fo').addEventListener('click', () => q('.pk input').click()); q('.fo').title = `Choose the folder ${this.spec.folder} on your computer, once: this browser keeps the songs for the show. Nothing is uploaded.`; q('.pk input').addEventListener('change', e => { this.choose([...e.target.files]); e.target.value = ''; });
+    q('.fo').addEventListener('click', () => { if (typeof showDirectoryPicker !== 'function') return q('.pk input').click(); this.picking = 'Choosing the folder…'; this.ui(true); pick().then(n => { this.picking = n === 0 ? 'None of the shows\' recordings are in that folder.' : ''; this.ui(true); }, e => { this.picking = `That folder could not be read (${e && e.message || e}).`; this.ui(true); }); }); q('.fo').title = 'Choose the folder assets › audio › local on your computer, once, for every show. Nothing is uploaded.'; q('.pk input').addEventListener('change', e => { this.choose([...e.target.files]); e.target.value = ''; });
     q('.sk').addEventListener('click', () => this.skipInterval()); q('.vw').addEventListener('click', () => this.host.view()); q('.mu').addEventListener('click', () => { this.host.music(true); this.ui(true); });
     q('.sc').addEventListener('input', () => { this.drag = true; this.seek(+q('.sc').value); }); q('.sc').addEventListener('change', () => { this.drag = false; if (this.fresh) this.play(); this.fresh = false; }); q('.sc').addEventListener('pointerdown', () => { this.fresh = this.mode === 'hold' || this.mode === 'after'; });   // (let go of from the top, it plays from there; paused, it stays paused)
     for (const it of this.D.items) { const b = document.createElement('button'); b.dataset.i = it.i; if (it.kind === 'song') b.className = 'song'; const s = document.createElement('span'); s.textContent = (it.kind === 'song' ? '♪ ' : '') + it.title; const l = document.createElement('span'); l.textContent = fmt(Math.round(it.len)); b.append(s, l); b.title = 'Play from here'; b.addEventListener('click', () => { this.item(it.i); this.play(); });   // (Jack, 2026-12-30: "the music didnt play": a scene or song pressed from the top stood there paused)
@@ -194,7 +196,7 @@ export class Player {
     set(q('.st'), `${s.mode === 'pause' ? 'Paused (press Play): ' : s.mode === 'after' ? 'After the show: ' : ''}${where}${s.note ? '\n' + cap(s.note) : ''}`);
     q('.pa').disabled = s.mode !== 'play'; q('.pl').disabled = s.mode === 'play'; q('.sk').hidden = s.part !== 'interval'; if (this.host.music) { q('.mu').hidden = false; set(q('.mu'), this.host.music() ? 'House music: on' : 'House music: off'); } if (!this.drag) q('.sc').value = String(Math.max(0, Math.round(this.P)));
     q('.pk').hidden = !this.probed || !this.missing;
-    set(q('.au'), this.picking ? this.picking : !this.probed ? 'Looking for your recordings on this computer…' : this.missing ? `${this.missing} of the ${this.count} recordings ${this.missing === 1 ? 'is' : 'are'} not included with the game, so ${this.missing === 1 ? 'it runs' : 'they run'} silent. If you have them, press Choose my recordings and pick the folder ${this.spec.folder}: this browser keeps them on this computer, and nothing is uploaded.` : this.spec.full);
+    set(q('.au'), this.picking ? this.picking : !this.probed ? 'Looking for your recordings on this computer…' : this.missing ? `${this.missing} of the ${this.count} recordings ${this.missing === 1 ? 'is' : 'are'} not included with the game, so ${this.missing === 1 ? 'it runs' : 'they run'} silent. If you have them, press Choose my recordings and pick the folder assets › audio › local: it is remembered for every show, and nothing is uploaded.` : this.spec.full);
     const cur = s.item ? s.item.i : -1, sc = this.D.byId.get(s.scene), sci = sc ? sc.i : -1; for (const b of el.querySelectorAll('.ro button')) { const v = String(+b.dataset.i === cur || +b.dataset.i === sci); if (b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); }
   }
 }

@@ -968,7 +968,7 @@ PRODUCTIONS['double-double'] = { key: 'double-double', title: 'DOUBLE, DOUBLE', 
   playlist: 'assets/double-double-show.json', engine: 'assets/double-double/show.js', mods: { plan: 'assets/double-double/plan.js', sets: 'assets/double-double/scenery.js', screens: 'assets/double-double/screens.js', company: null, crew: 'assets/wrong-way/crew.js', sfx: null, grid: 'assets/wrong-way/walk-grid.js' }, crewPlan: 'assets/double-double-crew.json' };
 // THE MAGIC SHOW (2026-12-31; the owner: "i want to make a magic show theme"; "it is four magicians each with there own speacialty"): the fourth visiting show (THE EIGHTH SHOW;
 // docs/magic-show-production.md). Its name is here and nowhere else: tools/magic-show-show.py reads it from this line, so after changing it run that
-PRODUCTIONS['fifth-ace'] = { key: 'fifth-ace', name: 'The Fifth Ace', house: 'vanWezel', over: 'understudy',
+PRODUCTIONS['fifth-ace'] = { key: 'fifth-ace', name: 'Now You See Me Live', house: 'vanWezel', over: 'understudy',
   playlist: 'assets/magic-show-show.json', engine: 'assets/magic-show/show.js', mods: { plan: 'assets/magic-show/plan.js', sets: 'assets/magic-show/scenery.js', screens: 'assets/magic-show/screens.js', company: 'assets/magic-show/company.js', crew: null, sfx: null, grid: 'assets/wrong-way/walk-grid.js' } };
 PRODUCTIONS['fifth-ace'].title = PRODUCTIONS['fifth-ace'].name.toUpperCase();
 /* A VISITING SHOW WITH ITS OWN SCREEN FOR A CURTAIN (visit): what THE SIXTH SHOW's machinery needs to know of each. pre: its ids; api: its name on MIDTOWN; sets: its set modules, in the
@@ -47195,9 +47195,14 @@ function wkhTick(dt) {
   const on = WKH.vol > 0.01; if (WKH.box.hidden === on) WKH.box.hidden = !on; if (v !== WKH.sent) { WKH.sent = v; WKH.p.setVolume(v); }
   if (on && goal > 0 && !WKH.going) { WKH.going = true; if (WKH.i < 0) wkhNext(); else WKH.p.playVideo(); } else if (!on && WKH.going) { WKH.going = false; WKH.p.pauseVideo(); }
 }
+/* HIS SHOW FILES, ONE PRESS (assets/show-files.js; docs/show-files.md): on the live site, once the loading card is gone, a small card asks for the folder his recordings are in, or, once it knows
+   it, for one press. Never where the files are served (localhost). ?files=1 shows it anywhere, for tests. */
+const SHF = { asked: false, fns: [], m: null };
+function showFilesCard() { if (SHF.asked || (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]files=1\b/.test(location.search))) return; SHF.asked = true; import(new URL('assets/show-files.js', location.href).href).then(m => { SHF.m = m; return m.start({ tick: fn => SHF.fns.push(fn) }); }).catch(e => console.warn('show files:', e && e.message || e)); }
+{ const lxPanelTickSF = lxPanelTick; lxPanelTick = dt => { if (SHF.fns.length) SHF.fns = SHF.fns.filter(f => !f(Math.min(dt, 0.25))); return lxPanelTickSF(dt); }; }
 // ---- THE BUTTON AT THE TOP. #wks-top puts one visiting show on at once (the one last picked in this tab; the newest to begin with), or The Understudy back; the arrow beside it
 // opens the list of all of them (three buttons in a row would not fit the bar). `key`: which show.
-const VIS_KEYS = [FAS, DDS, WKS, 'wrong-way'], visPick = () => { if (WW.pick) return WW.pick; let k = null; try { k = sessionStorage.getItem(WW.key + '-pick'); } catch (e) { /* none */ } return WW.pick = VIS_KEYS.includes(k) ? k : FAS; };
+const VIS_KEYS = [FAS, 'wrong-way'], visPick = () => { if (WW.pick) return WW.pick; let k = null; try { k = sessionStorage.getItem(WW.key + '-pick'); } catch (e) { /* none */ } return WW.pick = VIS_KEYS.includes(k) ? k : FAS; };
 function wksPress(key = visPick()) {
   if (key !== WW.pick) { WW.pick = key; try { sessionStorage.setItem(WW.key + '-pick', key); } catch (e) { /* this visit only */ } }
   if (!VW_NATIVE) {                                           // the Midtown side: walk over, and it is on when he gets there
@@ -48880,7 +48885,7 @@ function bootTick(dt) {
   BOOT.quiet = busy || raw > Math.max(BOOT.calm, 2 * med) ? 0 : BOOT.quiet + raw;
   if ((PERF.acc0 = (PERF.acc0 || 0) + raw) > 0.25) { PERF.acc0 = 0; bootUI(); }
   if (BOOT.quiet >= BOOT.need || BOOT.t > BOOT.max) {
-    BOOT.on = false; BOOT.why = BOOT.t > BOOT.max ? `gave up waiting after ${BOOT.max} s (${JSON.stringify(b)})` : 'settled';
+    showFilesCard(); BOOT.on = false; BOOT.why = BOOT.t > BOOT.max ? `gave up waiting after ${BOOT.max} s (${JSON.stringify(b)})` : 'settled';
     BOOT.shownAt = now; PERF.scan = 10;
     document.getElementById('load').hidden = true; if (resizeHeld) resize(); requestRender();
     console.info(`midtown: ready — the loading screen held ${BOOT.t.toFixed(1)} s after the houses were built (${BOOT.why})`);
