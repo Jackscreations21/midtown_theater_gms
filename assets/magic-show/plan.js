@@ -36,7 +36,7 @@ export const RIG = {
 /* THE LED SCREEN. 7.0 by 4.1 keeps the photographs' proportion to the portal from the stalls at this depth (the design's 10 by 6 would hide the portal). Ordinary place: out. */
 export const SCREEN = { set: 16, Z: -4.83, w: 7.0, h: 4.1, deck: .10, mid: 1.75, high: 3.28, out: 12.5, truss: .30 };
 export const CLOTHS = {   // half width, height, out trim
-  FC: { set: 14, z: 4.37, half: 7.5, h: 8.0, out: 10.8, label: 'FRONT CLOTH' }, MB: { set: 17, z: 5.06, half: 7.5, h: 7.4, out: 11.0, label: 'SCREEN BLACK' }, BD: { set: 29, z: 7.82, half: 8.0, h: 9.0, out: 12.5, open: 2.3, label: 'THE BLACK' },
+  FC: { set: 14, z: 4.34, half: 7.5, h: 8.0, out: 10.8, label: 'FRONT CLOTH' }, MB: { set: 17, z: 5.06, half: 7.5, h: 7.4, out: 10.6, label: 'SCREEN BLACK' }, BD: { set: 29, z: 7.82, half: 8.0, h: 9.0, out: 10.0, open: 2.3, label: 'THE BLACK' },
 };
 /* THE SPARK UNITS (design frame): the twenty-one of the portal, `L1`..`L6`, `R1`..`R6` up the towers, `H1`..`H9` across the header, along the picture plane and never at the house;
    `F1`..`F6` fountains on the deck; `T1`..`T4` falls from over the stage. v: m/s; life: seconds a spark burns. */
@@ -93,7 +93,7 @@ export function retime() {
     'screen.y': [SCREEN.deck, ['01', 2.57, 11, SCREEN.out, 'move'], ['01', 168, 178, SCREEN.deck, 'move'], ['03', 1, 11, SCREEN.out, 'move'], ['04', end('04') - 12, end('04') - 2, SCREEN.deck, 'move'], ['splice', 1, 11, SCREEN.out, 'move'], ['intermission', 4, 14, SCREEN.deck, 'move'], ['07', t7, t7 + 8.3, SCREEN.out, 'move'], ['10', end('10') - 12, end('10') - 2, SCREEN.deck, 'move'], ['12', 1, 11, SCREEN.out, 'move'], ['after', 3, 12, SCREEN.high, 'move']],
     'MB.y': [CLOTHS.MB.out, ['01', 168, 178, 0, 'move'], ['03', 1, 10, CLOTHS.MB.out, 'move'], ['04', end('04') - 12, end('04') - 2, 0, 'move'], ['splice', 1, 10, CLOTHS.MB.out, 'move'], ['intermission', 4, 14, 0, 'move'], ['intermission', 300, 310, CLOTHS.MB.out, 'move'], ['10', end('10') - 12, end('10') - 2, 0, 'move'], ['12', 1, 10, CLOTHS.MB.out, 'move']],
     'FC.y': [CLOTHS.FC.out, ['02', end('02') - 12, end('02') - 3, 0, 'move'], ['04', 2, 11, CLOTHS.FC.out, 'move'], ['05', end('05') - 12, end('05') - 3, 0, 'move'], ['06', 2, 11, CLOTHS.FC.out, 'move'], ['07', end('07') - 14, end('07') - 5, 0, 'move'], ['09', 2, 11, CLOTHS.FC.out, 'move']],
-    'BD.y': [CLOTHS.BD.out, ['02', 60, 70, 0, 'move'], ['11', 84, 88, 2.2, 'move'], ['11', 110, 114, 0, 'move'], ['12', c('12', 'reveal', 178), c('12', 'reveal', 178) + 5.4, CLOTHS.BD.out, 'roll']],
+    'BD.y': [CLOTHS.BD.out, ['02', 60, 70, 0, 'move'], ['11', 84, 88, 2.2, 'move'], ['11', 110, 114, 0, 'move'], ['12', c('12', 'reveal', 178), c('12', 'reveal', 178) + 4.4, CLOTHS.BD.out, 'roll']],
     'BD.open': [0, ['06', t6 + 50, t6 + 53, 1, 'move'], ['06', t6 + 58, t6 + 61, 0, 'move'], ['intermission', 16, 19, 1, 'move'], ['intermission', 25, 28, 0, 'move']],
     'cage.y': [12.5, ['05', 320, 336, 0, 'move'], ['06', t6 + 14, t6 + 30, DIM.cage.hang, 'roll'], ['06', t6 + 90, t6 + 90.87, .30, 'fall'], ['intermission', 62, 66, 0, 'move'], ['intermission', 70, 88, 12.5, 'move']],
     'cage.roof': [12.5, ['05', 320, 336, 0, 'move'], ['06', t6 + 14, t6 + 30, DIM.cage.hang, 'roll'], ['intermission', 40, 52, .30, 'move'], ['intermission', 62, 66, 0, 'move'], ['intermission', 70, 88, 12.5, 'move']],

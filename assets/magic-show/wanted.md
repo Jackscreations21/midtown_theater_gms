@@ -1,0 +1,49 @@
+# What the wiring needs (BUILDERS ONLY: Jack, please don't read on)
+
+World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js unless they say world.
+
+## The hall: what has to open, and only while this show is in
+
+| Mesh of `van-wezel-hall.glb` | What it is | Cut these boxes (world x; z) |
+|---|---|---|
+| `stage: tex 45` | the deck's slab, y -0.30 to 0 | one: 75.70 to 78.30; 5.70 to 7.10. Two: 72.05 to 72.95; 5.95 to 6.85. Three: 81.00 to 82.50; 8.10 to 9.60 |
+| the page's own black dance floor (`VWS.dance`) and anything else lying on the deck | | the same three |
+| `exterior: tex 25` and `exterior: tex 28` | the trap room's ceiling: single big faces at y -1.86 (and -1.68), x 59.3 to 94.7 | over the lower deck and its stair: 71.40 to 88.50; 5.20 to 10.20 |
+
+- Our deck covers the holes flush (1 cm over the slab) from (67.7, 0) to (86.3, 11.75), with the same three holes and their lids in it. In a scene in which no lid stirs, one sheet stands for all of them (`lid sheet`).
+- The lower deck stands on the trap room's floor (y -5.34), top y -2.20, x -5.6 to 6.6, z 5.2 to 10.2; its stair goes down from x 6.6 to 11.46 between z 6.9 and 7.9. It takes the understage prop store's floor areas
+  there: hide what stands inside x 71.4 to 88.6 (world), z 5.1 to 10.3, below y 0.7 (world), while the show is in. The walk needs the platform, both flights and the ladder at (-4.5, z 6.02).
+- **The house's four pairs of legs fly out** (sets 1, 13, 25, 37): ours stand at z 1.45, 4.22, 7.62 and 9.62. Its borders and electrics stay.
+- The cyc and the shells stay up. Keep the forestage lift at SEATING.
+
+### Checked against the model and the page's code
+- The understage columns (`stage: tex 46`, 0.31 square) stand at x 0, 3.66, 7.31, 10.97 either side and z 2.13, 5.49, 8.84, 12.19. No hole, lift, ladder or stair meets one; the nearest is 6 cm downstage of the first hole. They
+  do come up through the lower deck.
+- The wing stair holes (x 13.7 to 15.5) are clear of everything: nothing of ours goes past x 13.65.
+- Line sets, counted from 0: 14, 16, 17, 19, 23, 29 and 3, 9, 32, 35, 38, 46 are free in `VWS_HANG`. The electric on 15 reaches from z 4.39 to 4.80 at its lamps; the front cloth (4.30 to 4.39) and the screen (4.83 on) pass it with
+  about a centimetre. Out trims are kept under the shells on 18 and 31.
+- **Not checked in the running page:** the prop store's furniture as it stands, and the walk.
+
+## For the engine
+
+- Write `SCENES[i].seconds` and `.cues`, then `build()` (it calls `retime()`). `sets.auto = false` hands over every lamp. Each frame: `setScene(id, t, S)`, `update(dt)`, then `sets.reflect(renderer, scene, camera)` before the main picture.
+- `sets.backstage = true` when the camera is on or behind the stage; `sets.below = true` when it is under it. A piece's `visible` changes only from scene to scene.
+- **Screen:** `sets.screen.source(texture | null)`, `.show({ level, title, line, smoke, art })`, `.text(title, line)`, `.y`. The face is 7.0 × 4.1 (1.71 to 1). `sets.hand('screen', 'deck' | 'mid' | 'high' | 'out' | metres | null)`. **Ribbon:** `sets.caption(texture | null)`, 8.0 × 0.46 m, see-through where it is black.
+- **Lamps:** `sets.practicals[name]` has `setLevel`, `colour([r, g, b], [halo])` (linear), `beam(level, length, spread)`, `fixtures`. Names: `portal lamps` (and ` L`, ` R`, ` H`), `inner lamps` (` L`, ` R`), `column lamps` (` L`, ` R`), `blinders` (` outer`, ` inner`, ` centre`, ` overhead`, ` floor`),
+  `ring 0` the spade, `ring 1` ten round lamps, `ring 2` the line of pixels, `ring 3` sixteen movers, `floor movers`, `low movers`, `side lamps`, `truss movers` and `truss washes` (each ` overhead`, ` inner`, ` upstage`), `battens`, `floor battens`, `front cloth`, `frame edge`, `frame back lamps`, `hoop lamps`, `work lights`, `tail lights`, `car lamps`, `chest lamp`, `cage lamp`, `truss <name>` (the steel's own colour), `air near | middle | far`, `gauze` (`setDrop`), `screen`, `ribbon`, `silk front | back | lamps`, `curtain front | back`, `table line`, `cabinet columns`, `cabinet smoke light`.
+- **One lamp:** `f.at`, `f.pan`, `f.tilt`, `f.point(pan, tilt)`, `f.aimAt(x, y, z)`, `f.set({ level, color, halo, haloLevel, beam, len, spread, star, tint })`. `color` is the lamp's, warm or cold; `halo` the LED behind it; `tint` 0..1 how far its beam takes the halo's colour. `star` turns a backlight into a wheel of rays.
+- `sets.sparks(which, t, strength, dur)`: `L1`..`L6`, `R1`..`R6`, `H1`..`H9`, `F1`..`F6`, `T1`..`T4`, or `towers`, `header`, `proscenium`, `floor`, `falls`, `all`. t = seconds since it was lit, null = out.
+- `sets.look(name, t)`: whole pictures to start from (`sets.looks`). `blackout` leaves nothing glowing at all. `sets.pool(i, X, Z, r, colour, level)` lays light on the deck (design frame: X = -x, Z = -z); `sets.sheen(0..1)` is the deck's shine; `sets.haze(v)`.
+- **Light rules that the numbers depend on.** With the Black in, no haze low behind the pieces (`air` does it by itself; the air pass must do the same). In fa-10: `sheen(0)`, the deck lit no further than a metre from the cabinet, the wings dark, nobody beside it; look `glass` is that. In fa-04 and fa-07: nothing from upstage of z 7.2, `sheen` low.
+- `sets.honest()`: every moving thing with its top speed; `sets.secrets()`: what must not be told from its background from `SEATS`, for the id pictures. `PREVIEW.tell(objects, seats, point, fov)` in the preview page measures it.
+- **The house:** `house-dressing.js`, as the earlier shows' (`update(t, state, sceneId)`), plus `D.cue(sceneId, t)` each frame while the show plays, `D.set({ … })` by hand, `D.uv` and `D.uvLamps` (world) for the cards' other lamp. `await D.ready` before the first picture. The door cards: `sets.propSet.doorCards()` → eight fronts, the plain side's material and `uv.value`.
+
+## For the company
+
+- `plan.js` is pure: `pieceAt`, `VOLUMES`, `ROUTES`, `MARKS`, `SEATS`, `occluders`. Yaw in degrees, 0 faces the house, 90 faces stage left.
+- Props: `sets.propSet.by[id]` → `{ object, … }`; `sets.setHand([ids])` takes them from the set, then `propSet.at(id, x, y, z, yaw)` or the object itself. What some of them can do: `deck.card(i, x, y, z, rx, ry, rz)` and `.square()`; `orange.state(0 | 1 | 2, gap)`; `blue silk.drape(0..1, level, t)`; `sheet n.fill(0..1, t)`; `tube n.hang(height)`; `teacup.threads(height)`; `paper roll.write([lines])`, `.unroll(0..1)`; `pad.canvas`, `.changed()`; `clipboard n.lift(0..1)`; `lunchbox.lid(0..1)`.
+- The table's lower volume is 1.55 × 0.60 × 0.34 (y 0.24 to 0.58), checked against the mesh. The table is 0.88 deep, 8 cm more than designed, to keep the 0.12 m set-back.
+
+## Not built
+
+The foyer's table, the door-card bowls and the brass plate, the clock by the front door, the small door in the skirting (it would stand over an aisle), the big sandwich board outside. No shadows are cast by the rig: its lamps are not lights.
