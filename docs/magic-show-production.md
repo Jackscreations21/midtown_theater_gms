@@ -17,6 +17,7 @@ About 86 minutes: Act One 38, the interval 15, Act Two 32. Ids: `fa-preshow`, `f
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
+- **The end**: after the bows the four come to the front, say good night (in the owner's own words, which name another show on purpose; every sign and title stays this one's), sparks from the arch, everything out for nine seconds, and then the stage and the house lights come up.
 - Everything else for now: silence, or sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
 
 ## The seconds: `assets/magic-show-show.json`
