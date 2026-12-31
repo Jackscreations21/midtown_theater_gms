@@ -1,0 +1,66 @@
+# The Worst-Kept Secret on the Van Wezel's stage
+
+The owner's spy comedy (2026-12-30). His script and his recordings are **not in the repository** and never go in it. Code: `midtown.html`,
+banner **THE SIXTH SHOW**, and `assets/worst-kept-secret/show.js` (the clock, the sound, the light, the panel). The sets:
+`docs/worst-kept-secret-scenery.md`; the company: `docs/worst-kept-secret-company.md`.
+
+## Running it
+
+1. **The button in the top bar**: *Put on The Worst-Kept Secret* (*Worst-Kept Secret* under 1500 px). One press: whatever is on the Van Wezel's
+   stage is gone to the stores, the show stands set behind the house curtain, its **Show panel** opens. Then the same button is *Put The
+   Understudy back*. It stops The Understudy if it is playing. From the Midtown side (↗) it walks over first and is on when he gets there.
+2. **The panel**: Play, Pause, Stop, Skip the intermission, a scrub bar over the evening, a button per scene and per song (titles only). Show in
+   the Show menu opens it again. **Audience** brings people in.
+3. One visiting show at a time: Wrong Way's own buttons (Stage menu) still work, and either show takes the other's place.
+
+It is not on the timetable and is not in the money. It is kept for the tab: a reload finds it on, at the top. Nothing of it is fetched before the
+button. `?production=worst-kept-secret` is the Van Wezel's fixed page with it on (for tests).
+
+## The seconds: `assets/worst-kept-secret-show.json`
+
+Made by `tools/worst-kept-secret-show.py <script.md> <scores dir> <recordings dir>` (all three outside the repository; `--dirs` prints every stage
+direction with its time). It holds names and seconds only: no line of the script, no lyric.
+
+- `songs`: the silence at the head of each show mp3 (`lead`, measured against the band's own recording), sections, `bars` (the bar count as points
+  of straight lines, so the bands that drift are followed), `sing` (who, from, to).
+- `scenes`: how long, where the song starts, `talk` (who, from, to), `cues`. **The talk is not recorded**: its times are the script's words at an
+  easy pace (2.6 words a second and a breath) and a pause for each direction. **The hook for speech**: give a scene
+  `"voice": { "file", "at", "seconds" }` and it plays there; then set the scene's `seconds` and `talk` from the recording.
+
+`compile()` writes these into `plan.js`'s SCENES before the sets are built, so the scenery and the show keep one clock.
+
+## The evening
+
+House down 7 s · Prologue 49 · Act One's seven scenes and their changes · curtain in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
+scenes · Epilogue 93 · bows 66 · house up. About 1 hour 41 minutes with the intermission.
+
+**The Entr'acte** (`entr()` in show.js). The Circus band from its first note, at about -18 dB, with the house lights up for 8.8 s. They fade for
+43.8 s, through verse 1 and the pre-chorus, and the band grows on the same curve: the darker the house, the louder. Blackout and full strength are the
+first beat of chorus 1 (0:52.7 of the recording). The curtain goes two bars later (0:56.8); the chorus ends at 1:09.3 and gives way to Scene 1.
+
+**The bows** play the last chorus of song 13.
+
+## The sound
+
+His recordings, on this computer only: `assets/audio/local/worst-kept-secret/`: `show/01.mp3` to `13.mp3`, `00-login.mp3`, `04-ive-got-a-clipboard.mp3`.
+They are looked for through the folder listing when Play is first pressed (a missing one is never asked for; nothing is asked on `*.github.io`).
+Without them the show runs silent on the same clock and the panel says so. Heard only in the Van Wezel, through the hall's own sound.
+`D.clips` is every recording that sounds: file, where on the evening, which part of it, how loud.
+
+## The light
+
+`SRC` (soft sources placed where the light would come from), `LOOKS`, `CUES` in show.js; `lightAt(D, P)` is pure. A cue is
+`[when, look, fade, beat?]`; `when` is a second, a cue's name, or a place in the song (`'@chorus 1'`, `'@verse 2+4'`, `'$'` its end), so a new recording
+moves the cues with it. `beat: B(depth, every, colours)` makes the rig breathe on the band's beats and step through colours, two bars each.
+Followspots (`spot`) follow the people themselves (`wksWhere`). The mirror ball in Dot's club is the page's own. The check counts flashes: at most
+three a second. The frame goes through THE HEADROOM: nothing goes flat white.
+
+## The orchestra lift
+
+The login's desk stands on it (`indoors.lift`): level with the stage for the Prologue and the Epilogue, out of sight between (`wksLift`).
+
+## Checks
+
+`MIDTOWN.worstKeptSecret.check()` is a row of `checkAll()` on the Van Wezel side: the running order and the light, on and back at once with every
+Understudy piece compared, each module's own check, his recordings. `{ full: true }` adds sixteen pictures measured for white.
+`MIDTOWN.worstKeptSecret`: `state`, `on()`, `off()`, `press()`, `play()`, `pause()`, `stop()`, `seek(P)`, `item(id, t)`, `skipInterval()`, `panel()`, `light(P)`.

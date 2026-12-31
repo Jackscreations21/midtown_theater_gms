@@ -34929,7 +34929,7 @@ if (window.MIDTOWN_MENU) Object.assign(window.MIDTOWN_MENU, {
   placeOf: id => { const r = SIDES.remote[id], e = r ? r.at()[0] : VIEWS[id] && VIEWS[id][0]; return e ? bldWhere(e[0], e[1], e[2]) : null; },
   atView: id => { const v = VIEWS[id], p = camera.position; return !!v && Math.hypot(p.x - v[0][0], p.y - v[0][1], p.z - v[0][2]) < 1.2; },
   shHouse: () => VW_NATIVE ? 'vw' : 'h1',
-  houses: () => { const o = {}; for (const k of Object.keys(HOUSES)) { let show = null; try { show = HOUSES[k].show; } catch (e) { /* not loaded */ } o[k] = { name: HOUSES[k].name, show }; } return o; },
+  houses: () => { const o = {}; for (const k of Object.keys(HOUSES)) { let show = null; try { show = k === 'vw' && WW.on ? wwName() : HOUSES[k].show; } catch (e) { /* not loaded */ } o[k] = { name: HOUSES[k].name, show }; } return o; },
 });
 async function checkAll(opts = {}) {
   const M = window.MIDTOWN, side = checkSideLoaded(), rows = [];
@@ -46566,13 +46566,13 @@ function wwOffStage(now = WW.atOnce) {
   return wwSay(now ? 'The Understudy back at once' : `The curtain in; then ${wwName()} goes and The Understudy is loaded in`);
 }
 function wwStrike() {                                         // Wrong Way off: everything of it let go, everything it moved put back, The Understudy in
-  const now = WW.now; wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwDock(null); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
+  const now = WW.now; wwLightOff(); wwLines(0); wwHouseLines(null); wwChain(false); wwDock(null); wksLift(false); wwPropsOn(false); wwClear(false); WW.grid = null; if (WW.sfx) { WW.sfx.dispose(); WW.sfx = null; }
   if (WW.show) WW.show.dispose();
   for (const k of Object.keys(WW.api).reverse()) { const m = WW.api[k]; if (m) try { m.dispose(); } catch (e) { console.warn(`${wwName()}: ${k} —`, e); } }
   if (WW.cosIds) { for (const k of WW.cosIds[0]) { delete COS.d.costumes[k]; COS.looks.delete(k); } for (const k of WW.cosIds[1]) delete COS.d.bodies[k]; WW.cosIds = null; WW.people = null; WW.seats = null; }
   if (WW.group) { WW.group.removeFromParent(); const shared = new Set(RIG.parts ? RIG.parts.map(d => d.geo) : []); WW.group.traverse(o => { if (o.geometry && !shared.has(o.geometry) && o.name !== 'fingers' && !/rigged|face/.test(o.name)) o.geometry.dispose(); }); }
   const next = WW.next; WW.coMod = null; WW.back = null; WW.propIn = null;
-  WW.show = null; WW.api = {}; WW.fire = WW.dawn = undefined; WW.group = null; WW.on = false; WW.phase = null; WW.want = null; WW.scene = null; WW.dirty = true;
+  WW.show = null; WW.api = {}; WW.fire = WW.dawn = undefined; WW.group = null; WW.on = false; WW.phase = null; WW.want = null; WW.scene = null; WW.S = null; WW.dirty = true;
   if (USH.root && USH.root === WW.castRoot) USH.root = null; WW.castRoot = null;
   if (next) { WW.next = null; WW.which = next; WW.want = 'on'; WW.now = now; WW.curtain = 1; wwCurtain(1, true); colliderStale(); wwSave(); wwBtnText(); wwUI(); requestRender(); return; }   // (the other visiting show next: the stage stays struck, the curtain in)
   if (now) WW.curtain = 0; wwCurtain(WW.curtain, true); LO.posed = -1; LO.ghostKey = null; colliderStale(); wwSave(); wwBtnText();
@@ -46688,7 +46688,7 @@ async function wwPeople(mod) {
         const S = WW.S, X = S && WW.which !== WKS && WW.api.company && WW.api.company.compiled.scenes[S.id], ln = X && (X.s ? X.s.lines : X.lines); if (ln) for (const l of ln) if (l[2] === id && t >= l[0] && t < l[1]) { open = lifeSpeech(B.userData.seed || 0, t); break; }
         if (S && WW.which === WKS && s.speaking) open = lifeSpeech(B.userData.seed || 0, t);   // (company.js: the talk's lines and the songs')
         lifeFace(B, R, B.userData.seed || 0, t, open, s.mood || null, false, COS_FILL, c.hair ? LFC.set(c.hair) : null);
-        if (near && LIFE_HAND.on) { const hex = c.gloves || c.skin || '#c99a7c', m = lifeHandMat(hex, COS_FILL), held = h => (WW.api.company.holds || []).some(q => q.who === id && (q.hand === h || q.hand === 'both')); let H = B.userData.hands; if (!H) { H = B.userData.hands = {}; for (const q of ['L', 'R']) { const o = new THREE.Mesh(lifeHandGeo('relaxed', q), m); o.name = 'fingers'; o.userData.rig = true; R['hand_' + q].add(o); H[q] = o; } } for (const q of ['L', 'R']) { H[q].material = m; H[q].geometry = lifeHandGeo(held(q) ? 'thick' : 'relaxed', q); H[q].visible = true; } }
+        if (near && LIFE_HAND.on) { const hex = c.gloves || c.skin || '#c99a7c', m = lifeHandMat(hex, COS_FILL), held = h => ((WW.api.company && WW.api.company.holds) || []).some(q => q.who === id && (q.hand === h || q.hand === 'both')); let H = B.userData.hands; if (!H) { H = B.userData.hands = {}; for (const q of ['L', 'R']) { const o = new THREE.Mesh(lifeHandGeo('relaxed', q), m); o.name = 'fingers'; o.userData.rig = true; R['hand_' + q].add(o); H[q] = o; } } for (const q of ['L', 'R']) { H[q].material = m; H[q].geometry = lifeHandGeo(held(q) ? 'thick' : 'relaxed', q); H[q].visible = true; } }
       },
       dispose() { if (P.skinMesh) P.skinMesh.removeFromParent(); } };
   } };
@@ -46839,7 +46839,7 @@ function wwTick(dt) {
     if (WW.grid && seen && (walking || camera.position.z > -4) && WW.grid.work(2.5)) lxStale();
     const st = WW.S; if (st && (st.id === 'curtain-call' || st.id === 'wks-bows') && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call' && st.id !== 'wks-bows') WW.clapped = false;
   }
-  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which !== WKS) wwDock(WW.S); }
+  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which === WKS) wksLift(true); else wwDock(WW.S); }
   if (on) requestRender();
   return on || WW.phase === 'loading';
 }
@@ -46984,6 +46984,14 @@ function wksDrive(force) {
   if (A.company) A.company.setScene(S.id, S.t, S); if (A.crew) A.crew.setScene(S.id, S.t, S);
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }
   requestRender(); return S;
+}
+// THE ORCHESTRA LIFT: the login's desk stands on it (indoors.lift: metres over the deck; null: not the show's), level with the stage for the Prologue and
+// the Epilogue, down out of sight between. Its stair is rolled in meanwhile; it is left alone if somebody has sent it somewhere himself.
+function wksLift(on) {
+  const L = vwLift, I = WW.api.indoors; if (!L) return; let q = on && I && I.lift !== undefined ? (typeof I.lift === 'function' ? I.lift() : I.lift) : null; if (q !== null && !Number.isFinite(q)) q = null;
+  if (q !== null && !WW.liftOn && (L.state !== 'SEATING' || L.target !== 'SEATING')) return; if (q === null && !WW.liftOn) return;
+  if (q !== null && (L.state !== 'SEATING' || L.target !== 'SEATING')) { WW.liftOn = false; return; }   // (sent somewhere by hand: his)
+  const y = q === null ? L.liftY('SEATING') : Math.max(L.stops.BOTTOM, VWS.deck + q), u = q === null ? 1 : 0; WW.liftOn = q !== null; L.v = 0; if (Math.abs(L.y - y) > 1e-5) { L.y = y; vwLiftAt(L); requestRender(); } if (L.stairU !== u) { L.stairU = u; vwStairAt(L); requestRender(); }
 }
 // ---- THE BUTTON AT THE TOP
 function wksPress() {
