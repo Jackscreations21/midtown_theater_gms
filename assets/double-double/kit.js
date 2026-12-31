@@ -112,12 +112,12 @@ export function makeKit(THREE, opts = {}) {
   /* ---- printed graphics: sheets of 1024 px that share one material each */
   const sheets = [];
   function sheet(name, o = {}) {
-    const c = cnv(1024, 1024), g = c.getContext('2d'); let x = 0, y = 0, row = 0; const t = ctex(c);
+    const Z = 2048, c = cnv(Z, Z), g = c.getContext('2d'); let x = 0, y = 0, row = 0; const t = ctex(c);
     material(name, { map: t, roughness: o.rough ?? .8, alphaTest: .4, side: THREE.DoubleSide }, 1);
     const S = { print(w, h, paint) {                                // → [u0, v0, u1, v1]
-      w = Math.ceil(w); h = Math.ceil(h); if (x + w + 4 > 1024) { x = 0; y += row + 4; row = 0; } if (y + h > 1024) { warnings.push(`sheet ${name} is full`); return [0, 0, .01, .01]; }
+      w = Math.ceil(w); h = Math.ceil(h); if (x + w + 4 > Z) { x = 0; y += row + 4; row = 0; } if (y + h > Z) { warnings.push(`sheet ${name} is full`); return [0, 0, .01, .01]; }
       g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); paint(g, w, h); g.restore();
-      const r = [(x + .5) / 1024, 1 - (y + h - .5) / 1024, (x + w - .5) / 1024, 1 - (y + .5) / 1024]; x += w + 4; row = Math.max(row, h); return r; }, used: () => (y + row) / 1024, name };
+      const r = [(x + .5) / Z, 1 - (y + h - .5) / Z, (x + w - .5) / Z, 1 - (y + .5) / Z]; x += w + 4; row = Math.max(row, h); return r; }, used: () => (y + row) / Z, name };
     sheets.push(S); return S;
   }
   function picture(name, w, h, paint, p = {}, kind = 'Standard') {  // a big painted thing with a material of its own
@@ -257,7 +257,7 @@ export function makeKit(THREE, opts = {}) {
   // veined stone: soft clouds, then long broken veins with a paler side to each
   material('marble', { ...paintPair(1024, .25, (g, h, n) => { g.fillStyle = '#f4efe6'; g.fillRect(0, 0, n, n); h.fillStyle = '#808080'; h.fillRect(0, 0, n, n); for (let i = 0; i < 60; i++) { const x = rnd() * n, y = rnd() * n, r = rr(60, 220), d = rnd() < .5; wrap(n, x, y, r, (X, Y) => { const q = g.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, d ? 'rgba(206,190,164,.20)' : 'rgba(255,255,255,.35)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(X - r, Y - r, 2 * r, 2 * r); }); }
     for (let i = 0; i < 26; i++) { let x = rnd() * n, y = rnd() * n, a = rr(.4, 1.1) + (rnd() < .2 ? 1.6 : 0); const w = rr(.6, 3.4), pts = [[x, y]]; for (let k = 0; k < 26; k++) { a += rr(-.28, .28); x += Math.cos(a) * 22; y += Math.sin(a) * 22; pts.push([x, y]); } for (const dx of [0, -n, n]) for (const dy of [0, -n, n]) for (const [o, c, lw] of [[2, 'rgba(255,253,246,.5)', w * 2], [0, `rgba(${pick(['150,130,104', '128,120,112', '176,146,98'])},${rr(.25, .6)})`, w]]) { g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](p[0] + dx + o, p[1] + dy + o)); g.stroke(); } } }), roughness: .2, envMapIntensity: .65 }, 2.6);
-  material('chrome', { roughness: .12, metalness: 1, envMapIntensity: 1.5 }, 1); material('mirror', { roughness: .05, metalness: 1, envMapIntensity: 1.9 }, 1);
+  material('chrome', { roughness: .12, metalness: 1, envMapIntensity: 1.5 }, 1); material('mirror', { roughness: .05, metalness: 1, envMapIntensity: 1.9 }, 1); material('ballglass', { roughness: .22, metalness: .55, envMapIntensity: 2.2 }, 1);
   material('black', { normalMap: worn.normalMap, normalScale: V2(.06), roughness: .13, envMapIntensity: 1.1 }, 1);                                // black glass
   material('pane', { roughness: .08, transparent: true, opacity: .20, depthWrite: false, envMapIntensity: 1.3, side: THREE.DoubleSide }, 1);
 
@@ -295,5 +295,6 @@ export function makeKit(THREE, opts = {}) {
       L.forEach(o => { o.visible = false; o.userData.batched = b; }); list.push(b); root.add(b); }
     return { list, sync() { for (const b of list) b.userData.sync(); }, dispose() { for (const b of list) b.dispose(); } };
   }
-  return { fonts, words, arcFace, arcCap, arcBand, onArc, cloth, arch, merged, lamp, wrap, V2, THREE, grade, REPO, paintPair, keep, bag, pending, warnings, rnd, rr, pick, cnv, ctex, tex, normalOf, grime, MAT, material, sheet, sheets, picture, box, soft, cyl, ball, ring, lathe, tube, rod, slab, rect, card, wallFace, floorFace, geo, own, chamfer, Piece, glow, practicals, env, LEAF, leaf, quad, bush, tuft, pot, swag, flag, bunting, batch };
+  const col = (r, g2 = r, b = r) => new THREE.Color(r, g2, b);                                      // a tint may go over 1: it lifts a dark photograph
+  return { col, fonts, words, arcFace, arcCap, arcBand, onArc, cloth, arch, merged, lamp, wrap, V2, THREE, grade, REPO, paintPair, keep, bag, pending, warnings, rnd, rr, pick, cnv, ctex, tex, normalOf, grime, MAT, material, sheet, sheets, picture, box, soft, cyl, ball, ring, lathe, tube, rod, slab, rect, card, wallFace, floorFace, geo, own, chamfer, Piece, glow, practicals, env, LEAF, leaf, quad, bush, tuft, pot, swag, flag, bunting, batch };
 }
