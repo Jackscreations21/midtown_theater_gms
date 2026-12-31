@@ -3,7 +3,7 @@
    co.setScene(id, t, S)  everybody and everything they carry, a pure function of the scene and its second · co.update(dt) · co.where(who) → [x, y, z] or null
    co.honest() → [{ id, object, vmax, falls }] · co.check() · co.dispose()
    Everyone is drawn all evening, wherever they are: the camera's own frustum is all that leaves anybody out. Contract frame. */
-import { CAST, BY_ID, EXTRA } from './cast.js'; import { MOVES, moveAt, mixPose } from './moves.js'; import { write } from './evening.js'; import { TAU, cl, sm, ang } from './track.js'; import * as W from './wardrobe.js'; import { propsOf } from './props.js';
+import { CAST, BY_ID, EXTRA } from './cast.js'; import { MOVES, moveAt, mixPose } from './moves.js'; import { write } from './evening.js'; import { TAU, cl, sm, ang } from './track.js'; import * as W from './wardrobe.js'; import { propsOf } from './lives.js';
 export { CAST, BY_ID };
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h / 4294967296; };
 export async function build(ctx) {
