@@ -3904,3 +3904,11 @@ include the place a failure would show — the corridor behind the house, not on
 - **A rule for a light cue by a song's section name must try `pre-chorus` before `chorus`.**
 - **The stalls' steps to the stage hide the bottom right corner of a screen at the front.** Nothing that must be read goes there.
 - **A set shut behind a closed screen is still drawn.** 89,000 triangles stood behind the login; the group is off while the screen is shut, unless the camera is up there.
+
+## From the magic show's engine (2026-12-31, `magic-engine`)
+
+- **A blackout is not black.** The forestage's stair, the pink step lights, the fly rail and the chairs' ends are painted with their own light (or lit by the scene's own lamps) and glowed in the dark. `wwUnlit` takes them down
+  with the show's light while the camera is in the house, and puts them back.
+- **A quad thinner than a pixel is shaded outside itself.** With four samples a pixel the varyings are extrapolated: a falloff like `1 - q*q` came out hugely negative, and in the half-float target "added" sparks were black. Clamp it.
+- **A second view of the stage** needs the whole light pass, not a plain `render`: `wwLiveDraw` does what the booth's monitors do (`lxDrawn` from the other camera, `LXDEP.mon`), then turns the target's sRGB bytes back into light.
+- **The browser's voices are not all in the computer.** Chrome lists Google's beside the system's, and those send the words away. `localService` says which.

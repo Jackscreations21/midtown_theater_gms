@@ -4,10 +4,16 @@
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
 and everything wanted-but-not-built is in FUTURE.md. Do not append finished rounds here; write them to HANDOFF.md.
 
+## 2026-12-31: The magic show, the Van Wezel's fifth show: open items
+
+- **The engine is in** (`docs/magic-show-production.md`, the manual): the running order, both of his recordings, the browser's voices with captions, the screen, the live camera and the light, on a stand-in rig until its set
+  is merged. The button in the top bar puts it on. `The Fifth Ace` is a working name: Jack may change it (one line, see the manual). The show must stay a surprise: how anything is done is in no file here.
+- **Open**: the set, the company, the house dressing, the card for the audience, the deck crew. Recordings for the numbers that have none. Judged from stills and measurements only. Not in the money, not on the timetable: Jack decides.
+
 ## 2026-12-31: Double, Double, the Van Wezel's fourth show: open items
 
 - **It is in, without people**: the sets (#232, `docs/double-double-scenery.md`) and the engine, its two screens and its light (`docs/double-double-production.md`, the manual). Sung through; his script
-  (`docs/shows/double-double-script.md`) and recordings are never committed. The button in the top bar puts it on; the arrow beside it lists all three visiting shows.
+  (`docs/shows/double-double-script.md`) and recordings are never committed. The button in the top bar puts it on; the arrow beside it lists all the visiting shows.
 - **The timing is the scoring helpers' final one.** If it moves again: `python tools/double-double-show.py`, nothing else. Sung mixes go into `assets/audio/local/double-double/sung/` (the manual says how they are named).
 - **Open**: the company and its blocking. The proscenium and the house are dressed (`assets/double-double/house-dressing.js`). Judged from stills and measurements only: nobody has watched or heard it. Not in the money, not on the timetable: Jack decides.
 - **His loop** (`its-a-seal-long-loop.mp3`, local only) plays before both spy shows and in their intervals, and goes over into the login on the bar.

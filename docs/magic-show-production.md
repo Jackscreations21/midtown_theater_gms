@@ -1,0 +1,58 @@
+# The magic show on the Van Wezel's stage
+
+The fourth visiting show (2026-12-31): four magicians, two acts, an interval. *"i want to make a magic show theme"*; *"make it 2 full acts"*; *"lets do computer speach for now befor we finalize it"*.
+Its name is in one line of `midtown.html` (`PRODUCTIONS['fifth-ace'].name`); after changing it run `python tools/magic-show-show.py`.
+Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and `assets/magic-show/`. How anything in it is done is not in this file, nor in any text the game shows.
+
+## Running it
+
+1. **The button in the top bar** puts it on at once; the arrow beside it lists all four visiting shows. The Show panel has Play, Pause, Stop, Skip the intermission, a scrub bar and a button for every number, by its title.
+2. `?production=fifth-ace` is the fixed page with it on (for tests); `&night=7` fixes what the night leaves to chance (otherwise each performance is another).
+3. Not on the timetable, not in the money. Nothing of it is fetched before the button.
+   `MIDTOWN.fifthAce`: `state`, `on()`, `off()`, `press()`, `play()`, `pause()`, `stop()`, `seek(P)`, `item(id, t)`, `skipInterval()`, `panel()`, `light(P)`, `check(o)`.
+
+## The evening
+
+About 82 minutes: Act One 35, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
+
+- **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
+- **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
+- Everything else for now: silence, or sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
+
+## The seconds: `assets/magic-show-show.json`
+
+Made by `tools/magic-show-show.py`: one table of numbers, cues, lines, clips, sounds and screens. **To stretch or move something, change it there and run it**; the light, the screen, the sets and the company follow, because they all read the cues.
+
+## The voices (`speech.js`) and the captions
+
+The browser's own speech: one voice, pitch and rate a person, picked the same way every time. If the computer has an English voice of its own only those are used, so no words leave it. A line starts when the clock crosses it; a pause, a seek
+or a stop cuts it. The words are also on the ribbon over the stage, in pieces, so the show works with no speech at all. To replace a voice with a recording later: give the line a clip and take it out of `D.says`.
+
+## The screen (`screens.js`, `pictures.js`)
+
+Out unless a number uses it, and dark before it moves. Before the show: the emblem, the name, four notices in turn. The numbers' own pictures. The interval: somebody playing patience, and the clock. After: the emblem and good night.
+Over the table there is a real camera: the page draws the stage a second time from it, through the same light (THE LIVE CAMERA, `wwLiveDraw`), 1280 × 720, at most thirty times a second and only while it is on the screen.
+
+## The light (`light.js`)
+
+The rig is the set: every lamp on it belongs to the light plot. `SRC` soft sources for the page's air pass, `LOOKS` with a level, colour and beam for each group of lamps, `CUES` written against each number's own cue names, `applyLamps`
+which writes them to the set. His photographs set the look. The hall's own lamps are not used. A look's `out: 0` takes the house all the way down; what the hall paints with its own light goes with it (`wwUnlit`), the step lights to a tenth.
+At most three flashes a second (the check counts them; it is one), and nothing flat white.
+
+## The house while it is on
+
+Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
+
+## Checks
+
+`MIDTOWN.fifthAce.check()` is a row of `checkAll()` on the Van Wezel side. `{ full: true }` adds 27 pictures measured for white and every picture of the screen. A failed row of the sets or the company is given **by number only**.
+**The honesty row**: every person and thing the sets and the company list is followed through the whole evening; it fails if any goes faster than it really could, or is shown, hidden or resized in sight of the seats.
+
+## BUILDERS ONLY
+
+The design is a file outside the repository, and stays there. In this repository, in commits, pull requests, file and picture names: numbers and titles only.
+- **S** (third argument of `setScene(id, t, S)`): `cues`, `say` (who speaks now), `night`, `pre`, `closing`, `after`. The night's choices are only ever `S.night` (`night.js`).
+- `honest()` on the sets and the company: `[{ id, object, vmax, falls }]`. What failed by name: `MIDTOWN.fifthAce.raw.honest`.
+- The lamps the plot drives on the set by name: `SET_LAMPS` in `light.js`. `sets.auto` is false while the page runs them.
+- Light is part of how the numbers work. Sources are kept to boxes (`BOX`): do not widen `play`, `lane` or `couch`, and do not add front light to a look that has none, without the design open.
+- `stub.js` stands in for the set until `mods.sets` and `mods.plan` name the real ones; `mods.company` likewise.
