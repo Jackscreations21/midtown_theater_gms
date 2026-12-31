@@ -108,7 +108,7 @@ export function tricks() {
   put('teapotRing', 'a1-s2', [tp, tp + .1, 1], [tp + 7.4, tp + 7.5, 0]); put('teapotLid', 'a1-s2', [tp + 7.5, tp + 8.5, 1], [tp + 34, tp + 35, 0]);
   put('letterbox', 'a2-s2', [cards, cards + .3, 1], [cards + 6, cards + 6.4, 0], [33, 33.3, .8], [44.8, 45.2, 0], [46, 46.3, .8], [55, 55.4, 0], [f + 288, f + 288.5, .7], [f + 293, f + 293.2, 0]); put('cards', 'a2-s2', [cards + .2, cards + 6, 1]);
   put('spareDoor', 'a1-s5', [ear - 5.4, ear - 4.6, 1], [ear - 3.2, ear - 2.6, 0]);
-  put('hatch', 'a1-s7', [hatch, hatch + 1.6, 1]); put('hallDoor', 'a1-s7', [r + 336, r + 337, 1], [r + 342, r + 343, 0]);
+  put('hatch', 'a1-s7', [hatch, hatch + 1.6, 1]); put('hallDoor', 'a1-s7', [r + 351, r + 352, 1], [r + 358, r + 359, 0]);
   put('lampDown', 'a1-s6', [1, 3.5, 1]); put('lampSwing', 'a1-s6', [k + 131.4, k + 133, 1], [k + 162, k + 172, 0]); put('lampSwing', 'a1-s7', [r + 187, r + 189, .7], [r + 244, r + 254, 0]);
   put('pins', 'a1-s6', [k + 48.6, k + 70, .35], [k + 109.3, k + 131, .7], [k + 172.7, k + 214, 1]);
   put('buntingTear', 'a1-s7', [r + 278, r + 280.6, 1]);

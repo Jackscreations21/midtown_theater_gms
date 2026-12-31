@@ -58,7 +58,7 @@ export function makeKit(THREE, opts = {}) {
   }
 
   /* ---- materials. tile: metres one repeat of the picture covers */
-  const MAT = {};
+  const MAT = {}, grade = { f: null };                              // grade.f(colour, material): every tint passes through it while it is set
   function material(name, p, tile = 1, kind = 'Standard') {
     const m = keep(new THREE[`Mesh${kind}Material`]({ vertexColors: true, ...(kind === 'Standard' ? { envMap: env, envMapIntensity: .4 } : {}), ...p }));
     m.name = 'worst-kept secret: ' + name; m.userData.tile = tile; MAT[name] = m; return m;
@@ -213,7 +213,7 @@ export function makeKit(THREE, opts = {}) {
       M5.multiplyMatrices(this.at, M4.compose(v.set(o.x || 0, o.y || 0, o.z || 0), QQ.setFromEuler(E.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ')), nn.set(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1, o.sz ?? o.s ?? 1)));
       N3.getNormalMatrix(M5); const flip = M5.determinant() < 0;
       const L = this.parts[mat] || (this.parts[mat] = { p: [], n: [], u: [], c: [], i: [] }), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index, T = MAT[mat].userData.tile;
-      C.set(o.c ?? 0xffffff); const k = 1 + (rnd() - .5) * 2 * (o.v ?? .05), cr = C.r * k, cg = C.g * k, cb = C.b * k, du = o.uv0 ?? rnd() * 3, dv = o.uv0 ?? rnd() * 3, keepUV = g.userData.own, n = I ? I.count : P.count, base = L.p.length / 3;
+      C.set(o.c ?? 0xffffff); if (grade.f) grade.f(C, mat); const k = 1 + (rnd() - .5) * 2 * (o.v ?? .05), cr = C.r * k, cg = C.g * k, cb = C.b * k, du = o.uv0 ?? rnd() * 3, dv = o.uv0 ?? rnd() * 3, keepUV = g.userData.own, n = I ? I.count : P.count, base = L.p.length / 3;
       for (let j = 0; j < n; j++) { const jj = flip ? j - j % 3 + [0, 2, 1][j % 3] : j; L.i.push(base + (I ? I.getX(jj) : jj)); }
       for (let i = 0; i < P.count; i++) {
         v.fromBufferAttribute(P, i); nn.fromBufferAttribute(N, i);
@@ -279,7 +279,7 @@ export function makeKit(THREE, opts = {}) {
       L.forEach(o => { o.visible = false; o.userData.batched = b; }); list.push(b); root.add(b); }
     return { list, sync() { for (const b of list) b.userData.sync(); }, dispose() { for (const b of list) b.dispose(); } };
   }
-  return { THREE, keep, bag, pending, warnings, rnd, rr, pick, cnv, ctex, tex, normalOf, grime, MAT, material, sheet, sheets, picture, box, soft, cyl, ball, ring, lathe, tube, rod, slab, rect, card, wallFace, floorFace, geo, own, chamfer, Piece, glow, practicals, env, LEAF, leaf, quad, bush, boxHedge, climb, tuft, pot, swag, flag, bunting, batch };
+  return { THREE, grade, REPO, paintPair, keep, bag, pending, warnings, rnd, rr, pick, cnv, ctex, tex, normalOf, grime, MAT, material, sheet, sheets, picture, box, soft, cyl, ball, ring, lathe, tube, rod, slab, rect, card, wallFace, floorFace, geo, own, chamfer, Piece, glow, practicals, env, LEAF, leaf, quad, bush, boxHedge, climb, tuft, pot, swag, flag, bunting, batch };
 }
 
 /* THE TRACKS, shared so that both modules move alike: piece -> [{ c: scene n, t0, t1, w: [[X, Z, angle]…] }], in the order they happen; x is
