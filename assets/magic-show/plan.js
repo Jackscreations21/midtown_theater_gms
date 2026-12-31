@@ -1,0 +1,200 @@
+/* THE FIFTH ACE: THE SHARED PLAN  (assets/magic-show/plan.js)
+   Pure data and arithmetic, no three.js: the stage, where every lamp hangs, the running order, where every piece is at every second, the marks, the ways. BUILDERS ONLY.
+
+   THE CONTRACT FRAME (all of this file except RIG and SPARKS): origin the middle of the proscenium line on the deck, +x = STAGE RIGHT = the audience's LEFT, +z = UPSTAGE,
+   +y up, metres; yaw in degrees about y, 0 = facing the house, 90 = facing stage left (-x). The group goes to world (77, 2.557, 0), no turn, no scale.
+   THE DESIGN FRAME (RIG and SPARKS, and the builders' own code): the same turned half round, as the house sees it: X = picture right, Z toward the house. contract = (-X, y, -Z).
+   LINE SETS are counted from 0 here (z = 1.15 + 0.23 i), as VWS_HANG counts them; `flown[].line` is one more, as the earlier shows' fly rail has it. */
+export const D2R = Math.PI / 180;
+export const TITLE = { title: 'THE FIFTH ACE', line: 'TAKE A CARD AT THE DOOR. KEEP IT ALL NIGHT.' };
+export const STAGE = {
+  opening: { x0: -8.42, x1: 8.42, top: 7.74 }, wall: 0.52, lip: -0.15,
+  legs: { x: 7.40, out: 13.6, z: [1.45, 4.22, 7.62, 9.46] }, borderY: 9.69,                      // this show's own legs; the house's (x 9.37 out, z 1.38 4.14 6.90 9.66) fly out for it
+  house: { x0: -16.76, x1: 19.76, z0: 0.46, z1: 13.90, grid: 23.84, dock: [-3.5, 3.5] },
+  under: { ceil: -1.86, floor: -5.34, slab: -0.31, x: [-12.1, 12.1], z: [.7, 13.9], cols: { x: [0, 3.66, 7.31, 10.97], z: [2.13, 5.49, 8.84, 12.19], w: .31 } },
+  sets: { n: 54, z0: 1.15, dz: 0.23, x0: -12.4, x1: 12.4 },
+};
+export const setZ = i => STAGE.sets.z0 + STAGE.sets.dz * i;
+export const HOUSE_LINES = [0, 1, 2, 4, 8, 10, 12, 13, 15, 18, 24, 25, 27, 31, 36, 37, 39, 44, 48];
+/* THE TEST SEATS: S1 to S12, eyes */
+export const SEATS = { S1: [0, .22, -5.8], S2: [8.7, .22, -3.7], S3: [-8.7, .22, -3.7], S4: [12.3, 1.17, -9.3], S5: [-12.3, 1.17, -9.3], S6: [15.3, 2.29, -14.1], S7: [-15.3, 2.29, -14.1], S8: [0, 2.82, -20.5], S9: [25.3, 6.92, -30.4], S10: [-25.3, 6.92, -30.4], S11: [0, 6.92, -37.2], S12: [0, 7.6, -39.5] };
+
+/* ---- THE RIG (design frame), measured off the owner's photographs and scaled to this opening (docs/magic-show-scenery.md) */
+export const PITCH = 1.07;
+export const RIG = {
+  overhead: { set: 3, Z: -1.84, y: 8.36, w: .40, half: 7.4, unit: 1.55, n: 9 },
+  portal:   { set: 9, Z: -3.20, X: 6.90, w: .54, top: 7.84, lamps: 7, y0: .55, header: { y: 7.56, lampY: 7.22, battenY: 6.98, n: 11, pitch: 1.15 }, blind: [2.35, 5.05], ribbon: { w: 6, h: .25, y: 7.63, Z: -2.915 } },
+  inner:    { set: 32, Z: -8.51, X: 4.40, w: .42, y0: 2.12, top: 6.62, lamps: 5, l0: 2.52, pitch: .94, header: { y: 7.16, half: 6.3, w: .40 }, blind: [2.95, 4.75] },   // hung clear of the people who pass under
+  columns:  { set: 35, Z: -9.20, X: 1.02, w: .34, y0: 4.55, top: 7.45, lamps: 4, l0: 4.90, pitch: .76, blind: [4.75, 6.35], bx: .47 },
+  upstage:  { set: 38, Z: -9.89, y: 5.92, X: [1.75, 5.65], w: .30, spots: [2.75, 4.75], washes: [2.10, 3.75] },
+  ring:     { Z: -11.00, y: 2.34, inner: { n: 10, r: .92 }, truss: { r: 1.38, w: .24, dots: 72 }, outer: { n: 16, r: 1.79 }, emblem: .44, step: { half: 2.0, Z0: -10.42, Z1: -9.72, h: .30 } },
+  floor:    { Z: -.22, n: 9, pitch: 1.62, quads: [[-3.24, -1.02], [3.24, -1.02]], wedges: [[-6.0, -.45], [-.95, -.42], [.95, -.42], [6.0, -.45]] },
+  low:      { X: 5.62, Z: -2.72, y: .36 }, booms: [{ X: 7.08, Z: -8.90, y: 1.25 }, { X: 6.75, Z: -10.55, y: 1.55, star: 1 }],
+  floorBattens: { Z: -10.15, list: [[-5.4, 1.2], [-3.4, 1.2], [3.4, 1.2], [5.4, 1.2]] },
+  gauze:    { Z: -3.52, half: 6.56, top: 6.90 }, legs: { X: [7.40, 13.6], h: 10.6 }, back: { set: 46, Z: -11.73, half: 10.2, h: 10.6 },
+};
+/* THE LED SCREEN. 7.0 by 4.1 keeps the photographs' proportion to the portal from the stalls at this depth (the design's 10 by 6 would hide the portal). Ordinary place: out. */
+export const SCREEN = { set: 16, Z: -4.83, w: 7.0, h: 4.1, deck: .10, mid: 1.75, high: 3.28, out: 12.5, truss: .30 };
+export const CLOTHS = {   // half width, height, out trim
+  FC: { set: 14, z: 4.37, half: 7.5, h: 8.0, out: 10.8, label: 'FRONT CLOTH' }, MB: { set: 17, z: 5.06, half: 7.5, h: 7.4, out: 11.0, label: 'SCREEN BLACK' }, BD: { set: 29, z: 7.82, half: 8.0, h: 9.0, out: 12.5, open: 2.3, label: 'THE BLACK' },
+};
+/* THE SPARK UNITS (design frame): the twenty-one of the portal, `L1`..`L6`, `R1`..`R6` up the towers, `H1`..`H9` across the header, along the picture plane and never at the house;
+   `F1`..`F6` fountains on the deck; `T1`..`T4` falls from over the stage. v: m/s; life: seconds a spark burns. */
+export const SPARKS = [];
+for (const [k, s] of [['L', -1], ['R', 1]]) for (let i = 0; i < 6; i++) SPARKS.push({ id: k + (i + 1), set: 'towers', X: s * (i % 2 ? 7.22 : 6.58), y: .85 + i * 1.18, Z: -2.86, dir: i % 2 ? [s * .52, .82, .02] : [-s * .78, .62, .02], v: 5.6, life: .85, cone: .16 });
+for (let i = 0; i < 9; i++) SPARKS.push({ id: 'H' + (i + 1), set: 'header', X: (i - 4) * 1.437, y: 6.90, Z: -2.80, dir: [i % 2 ? .25 : -.25, -1, .02], v: 2.6, life: 1.05, cone: .22 });
+[[-6.15, -2.25], [-4.6, -2.0], [-3.7, -8.05], [3.7, -8.05], [4.6, -2.0], [6.15, -2.25]].forEach(([X, Z], i) => SPARKS.push({ id: 'F' + (i + 1), set: 'floor', X, y: .20, Z, dir: [0, 1, 0], v: 8.2, life: 1.25, cone: .085 }));
+[-3.6, -1.2, 1.2, 3.6].forEach((X, i) => SPARKS.push({ id: 'T' + (i + 1), set: 'falls', X, y: 6.62, Z: -8.30, dir: [0, -1, 0], v: 1.6, life: 1.25, cone: .30 }));
+
+/* ---- THE RUNNING ORDER. One scene a number; every change happens inside a scene, behind the front cloth or the screen. The engine writes `seconds` and `cues` over these, then calls retime(). */
+export const SCENES = [
+  { id: 'fa-preshow',      act: 0, seconds: 1800, look: 'preshow' },
+  { id: 'fa-01',           act: 1, seconds: 180,  look: 'opening', cues: { walk: 9.4, silkUp: 13.99, silkShut: 16.28, swap: 18.57, bar2: 20.85, bar3: 23.14, bar4: 25.42, drop: 26.98, reveal: 27.71, sig1: 27.71, sig2: 32.28, sig3: 36.85, sig4: 41.42, all: 45.99, button: 48.28, welcome: 51 } },
+  { id: 'fa-02',           act: 1, seconds: 370,  look: 'front' },
+  { id: 'fa-03',           act: 1, seconds: 310,  look: 'front' },
+  { id: 'fa-04',           act: 1, seconds: 330,  look: 'curtain', cues: { lie: 60, rise1: 100, hoop: 140, down1: 190, rise2: 230, tableOff: 235, gone: 245, pull: 280, entrance: 286 } },
+  { id: 'fa-05',           act: 1, seconds: 400,  look: 'front', cues: { choose: 40, sign: 70, back: 100, top: 120, bury: 200, spread: 230, tray: 240, count: 245, lunch: 275, cut: 310 } },
+  { id: 'fa-splice',       act: 1, seconds: 160,  look: 'front' },
+  { id: 'fa-06',           act: 1, seconds: 335,  look: 'routine', cues: { volunteer: 50, curtain: 185, T0: 200, bang: 290, horn: 293, reveal: 295 } },
+  { id: 'fa-intermission', act: 0, seconds: 900,  look: 'interval' },
+  { id: 'fa-07',           act: 2, seconds: 280,  look: 'blackart', cues: { sparks: 0, sparksOff: 5, dark: 5.2, music: 6.2, chorus1: 58.85, chorus2: 121.46, last: 192.41, cup: 217.4 } },
+  { id: 'fa-08',           act: 2, seconds: 310,  look: 'front' },
+  { id: 'fa-09',           act: 2, seconds: 270,  look: 'routine', cues: { shut: 55, open: 135, shut2: 160, lid: 202, ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['blade' + (i + 1), 63 + 6 * i])), ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['out' + (i + 1), 170 + 2.5 * i])) } },
+  { id: 'fa-10',           act: 2, seconds: 230,  look: 'routine', cues: { on: 0, in: 100, T0: 120, spot: 128 } },
+  { id: 'fa-11',           act: 2, seconds: 360,  look: 'front', cues: { ask1: 20, ask2: 80, ask3: 140, last: 200, key: 221, open: 245, read: 260 } },
+  { id: 'fa-12',           act: 2, seconds: 420,  look: 'routine', cues: { silk: 90, sink: 140, down: 154, tug: 170, change: 176, reveal: 178, cards: 195, emblem: 230, show: 250, sandwich: 400 } },
+  { id: 'fa-bows',         act: 2, seconds: 180,  look: 'beams' },
+  { id: 'fa-after',        act: 2, seconds: 600,  look: 'walkout' },
+];
+SCENES.forEach((s, i) => { s.n = i; s.cues = s.cues || {}; });
+export const sceneOf = id => SCENES.find(s => s.id === id) || null;
+
+/* ---- SIZES both the builders and the company use (each piece's own frame: x along contract x, y up from the deck under it, z along contract z) */
+export const DIM = {
+  frame: { w: 4.8, d: 2.2, h: 2.6, plat: .15, panel: [-1.3, 1.3, -.70, .70], band: 1.05, flap: .32, tube: .07 }, table: { w: 2.0, d: .80, y: .60, belly: [-.775, .24, -.30, .775, .58, .30], bed: [1.55, .60], down: .24, inset: .12, foot: .20 },
+  cage: { w: 1.2, d: 1.2, h: 2.1, hatch: .80, roof: .14, hang: 4.0 }, cabinet: { w: 1.0, h: 2.2, base: 1.3, slab: [.45, .60], shaft: .66, ball: .40 }, case: { w: 1.5, d: .70, h: .70, t: .02 }, car: { l: 3.7, w: 1.65, h: 1.15 }, pallet: { w: 3.8, d: 1.7 }, lifter: { w: 1.2, d: 1.0 },
+  traps: { T1: { x: [-1.3, 1.3], z: [5.70, 7.10] }, T2: { x: [-4.95, -4.05], z: [5.95, 6.85] }, T3: { x: [4.0, 5.5], z: [8.10, 9.60] } }, insert: { c: [0, 6.4], side: .66 },
+  deck2: { y: -2.20, x: [-5.6, 6.6], z: [5.2, 10.2], stair: { z: [6.9, 7.9], n: 18, x1: 11.46 } }, littleStand: { w: .9, h: .25 }, littleChest: { w: .35, h: .25, d: .22 }, chest: { w: .6, h: .4, d: .35 }, cardTable: { w: 1.2, d: .7, y: .78 },
+};
+
+/* ---- EASES: move = slow at both ends; roll = a quick start, a steady pace; line; fall = under gravity from rest */
+const clamp = u => (u < 0 ? 0 : u > 1 ? 1 : u);
+export const EASE = { move: u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, roll: u => { u = clamp(u); const a = .16, v = 1 / (1 - a); return u < a ? v * u * u / (2 * a) : u > 1 - a ? 1 - v * (1 - u) * (1 - u) / (2 * a) : v * (u - a / 2); }, line: clamp, fall: u => { u = clamp(u); return u * u; } };
+export const smooth = EASE.move;
+
+/* ---- THE TRACKS: name -> [first value, [scene, from, to, value, ease, corners between]…]. A value is a number, or [x, z] or [x, z, yaw]. One line runs through the whole evening, so that what
+   stands somewhere at the end of a scene stands there at the start of the next. */
+export const PLACE = { frameHome: [0, 6.4], frameWing: [10.6, 6.4], tableHome: [0, 6.3], tableWing: [-10.4, 7.0], tableAside: [-2.6, 6.3], cabHome: [0, 6.4], cabWing: [-12.4, 5.1], cage: [-4.5, 6.4], carK: [0, 8.87], carWing: [10.2, 8.54], carBay2: [10.6, 6.4], lifterOn: [0, 8.6], lifterOff: [-8.65, 8.52], palletOff: [-11.45, 8.52], chest: [2.4, 1.32] };
+let TR = null;
+export function retime() {
+  const c = (id, k, d = 0) => (sceneOf('fa-' + id).cues[k] ?? d), P = PLACE, t6 = c('06', 'T0', 200), t10 = c('10', 'T0', 120), d1 = sceneOf('fa-01').cues, last = c('11', 'last', 200), t7 = c('07', 'dark', 5.2), B = SCENES.length, end = id => sceneOf('fa-' + id).seconds;
+  const L = {
+    /* what flies: the height of its bottom edge */
+    'screen.y': [SCREEN.deck, ['01', 2.57, 11, SCREEN.out, 'move'], ['01', 168, 178, SCREEN.deck, 'move'], ['03', 1, 11, SCREEN.out, 'move'], ['04', end('04') - 12, end('04') - 2, SCREEN.deck, 'move'], ['splice', 1, 11, SCREEN.out, 'move'], ['intermission', 4, 14, SCREEN.deck, 'move'], ['07', t7, t7 + 8.3, SCREEN.out, 'move'], ['10', end('10') - 12, end('10') - 2, SCREEN.deck, 'move'], ['12', 1, 11, SCREEN.out, 'move'], ['after', 3, 12, SCREEN.high, 'move']],
+    'MB.y': [CLOTHS.MB.out, ['01', 168, 178, 0, 'move'], ['03', 1, 10, CLOTHS.MB.out, 'move'], ['04', end('04') - 12, end('04') - 2, 0, 'move'], ['splice', 1, 10, CLOTHS.MB.out, 'move'], ['intermission', 4, 14, 0, 'move'], ['intermission', 300, 310, CLOTHS.MB.out, 'move'], ['10', end('10') - 12, end('10') - 2, 0, 'move'], ['12', 1, 10, CLOTHS.MB.out, 'move']],
+    'FC.y': [CLOTHS.FC.out, ['02', end('02') - 12, end('02') - 3, 0, 'move'], ['04', 2, 11, CLOTHS.FC.out, 'move'], ['05', end('05') - 12, end('05') - 3, 0, 'move'], ['06', 2, 11, CLOTHS.FC.out, 'move'], ['07', end('07') - 14, end('07') - 5, 0, 'move'], ['09', 2, 11, CLOTHS.FC.out, 'move']],
+    'BD.y': [CLOTHS.BD.out, ['02', 60, 70, 0, 'move'], ['11', 84, 88, 2.2, 'move'], ['11', 110, 114, 0, 'move'], ['12', c('12', 'reveal', 178), c('12', 'reveal', 178) + 5.4, CLOTHS.BD.out, 'roll']],
+    'BD.open': [0, ['06', t6 + 50, t6 + 53, 1, 'move'], ['06', t6 + 58, t6 + 61, 0, 'move'], ['intermission', 16, 19, 1, 'move'], ['intermission', 25, 28, 0, 'move']],
+    'cage.y': [12.5, ['05', 320, 336, 0, 'move'], ['06', t6 + 14, t6 + 30, DIM.cage.hang, 'roll'], ['06', t6 + 90, t6 + 90.87, .30, 'fall'], ['intermission', 62, 66, 0, 'move'], ['intermission', 70, 88, 12.5, 'move']],
+    'cage.roof': [12.5, ['05', 320, 336, 0, 'move'], ['06', t6 + 14, t6 + 30, DIM.cage.hang, 'roll'], ['intermission', 40, 52, .30, 'move'], ['intermission', 62, 66, 0, 'move'], ['intermission', 70, 88, 12.5, 'move']],
+    'cage.walls': [0, ['06', t6 + 90.80, t6 + 91.40, 1, 'fall'], ['intermission', 53, 60, 0, 'move']],            // 1: fallen open flat
+    'cage.curtain': [0, ['06', c('06', 'curtain', 185), c('06', 'curtain', 185) + 3, 1, 'move'], ['06', t6 + 100, t6 + 103, 0, 'move']], 'cage.door': [0, ['06', 20, 23, 1, 'move'], ['06', 90, 93, 0, 'move']], 'cage.hatch': [0, ['06', t6 + 3.6, t6 + 4.4, 1, 'move'], ['06', t6 + 8.4, t6 + 9.2, 0, 'move']], 'cage.figure': [0, ['06', t6 + 14.6, t6 + 15.3, 1, 'move'], ['06', t6 + 88.4, t6 + 89.0, 0, 'move']],
+    'chest.y': [5.60, ['11', last + 17, last + 34, .86, 'roll'], ['12', 2, 20, 5.60, 'roll']], 'chest.lid': [0, ['11', c('11', 'open', 245), c('11', 'open', 245) + 1.6, 1, 'move'], ['11', end('11') - 20, end('11') - 18, 0, 'move']], 'chestStand': [[8.9, 2.75], ['11', 6, 14, P.chest, 'roll', [[7.0, 2.2]]], ['12', 22, 30, [8.9, 2.75], 'roll', [[7.0, 2.2]]]],
+    'form.y': [-1, ['04', c('04', 'rise2', 230), c('04', 'rise2', 230) + 11, 2.30, 'move'], ['04', c('04', 'pull', 280) + 1, c('04', 'pull', 280) + 7, 11.5, 'move']],   // -1: folded flat in its place on the table; once flown it stays in the loft
+    /* the deck's machines: the top of each platform; lids 1 = open */
+    'T1.y': [-2.2, ['01', 14.80, 18.40, .15, 'roll'], ['02', 100, 103.6, -2.2, 'roll'], ['11', 170, 173.6, .115, 'roll'], ['12', 97, 97.6, .15, 'move'], ['12', c('12', 'down', 154), c('12', 'down', 154) + 3.6, -2.2, 'roll']], 'T1.lid': [1, ['02', 104, 105.1, 0, 'move'], ['11', 168, 169.1, 1, 'move'], ['12', c('12', 'down', 154) + 3.8, c('12', 'down', 154) + 4.8, 0, 'move']],
+    'T1.insert': [0, ['intermission', 200, 230, 1, 'move'], ['11', 120, 150, 0, 'move']], 'insert.lid': [0, ['10', 22, 23, 1, 'move'], ['10', t10 + 6, t10 + 7, 0, 'move']], 'T1bobbin.y': [-2.2, ['10', 24, 26.8, .60, 'roll'], ['10', t10 + 1.8, t10 + 4.6, -2.2, 'roll']],
+    'T2.lid': [0, ['06', t6 + 2.2, t6 + 3.4, 1, 'move'], ['06', t6 + 9.4, t6 + 10.6, 0, 'move']], 'T3.y': [-2.2, ['06', t6 + 22, t6 + 25.2, 0, 'roll'], ['06', t6 + 66, t6 + 69.2, -2.2, 'roll'], ['12', 164, 167.2, 0, 'roll']], 'T3.lid': [0, ['06', t6 + 20.6, t6 + 21.7, 1, 'move'], ['06', t6 + 69.5, t6 + 70.6, 0, 'move'], ['12', 162.6, 163.7, 1, 'move']],
+    /* the frame and its cloth: the height of the cloth's top edge over the deck */
+    frame: [P.frameHome, ['03', 20, 42, P.frameWing, 'roll'], ['splice', 14, 36, P.frameHome, 'roll'], ['intermission', 100, 122, P.frameWing, 'roll'], ['11', 40, 62, P.frameHome, 'roll']],
+    'frame.edge': [.15, ['01', d1.silkUp ?? 13.99, d1.silkShut ?? 16.28, 2.60, 'line'], ['01', d1.drop ?? 26.98, (d1.drop ?? 26.98) + .72, .15, 'fall'], ['06', t6 + 48, t6 + 51, 2.60, 'line'], ['06', t6 + 95, t6 + 95.72, .15, 'fall'], ['12', c('12', 'silk', 90), c('12', 'silk', 90) + 3, 2.60, 'line'], ['12', c('12', 'tug', 170), c('12', 'tug', 170) + .72, .15, 'fall']],
+    'frame.panel': [0, ['01', 14.60, 15.50, 1, 'move'], ['02', 106, 107.5, 0, 'move'], ['12', 95, 96.6, 1, 'move'], ['12', c('12', 'down', 154) + 5, c('12', 'down', 154) + 6.4, 0, 'move']],
+    'frame.rear': [0, ['06', t6 + 52, t6 + 53.4, 1, 'move'], ['06', t6 + 58, t6 + 59.4, 0, 'move']],
+    /* the long table: bed = the height of its top; leaves 1 = shut over it */
+    table: [P.tableWing, ['03', 60, 76, P.tableHome, 'roll', [[-7.4, 6.4]]], ['04', c('04', 'rise1', 100) + 16, c('04', 'rise1', 100) + 21, P.tableAside, 'roll'], ['04', c('04', 'down1', 190) - 9, c('04', 'down1', 190) - 3, P.tableHome, 'roll'], ['04', c('04', 'tableOff', 235), c('04', 'gone', 245), P.tableWing, 'roll', [[-7.4, 6.4]]], ['08', 60, 76, P.tableHome, 'roll', [[-7.4, 6.4]]], ['10', 0, 10, P.tableWing, 'roll', [[-7.4, 6.4]]]],
+    'table.bed': [.60, ['04', c('04', 'rise2', 230) - 20, c('04', 'rise2', 230) - 18.4, .24, 'move'], ['05', 40, 42, .60, 'move'], ['09', c('09', 'shut', 55) + 2.2, c('09', 'shut', 55) + 3.8, .24, 'move'], ['09', c('09', 'out10', 192.5) + 3.4, c('09', 'out10', 192.5) + 5.4, .60, 'move']],
+    'table.leaves': [0, ['04', c('04', 'rise2', 230) - 18.3, c('04', 'rise2', 230) - 17.7, 1, 'move'], ['04', c('04', 'gone', 245) + 1, c('04', 'gone', 245) + 1.8, 0, 'move'], ['09', c('09', 'shut', 55) + 3.9, c('09', 'shut', 55) + 4.5, 1, 'move'], ['09', c('09', 'out10', 192.5) + 2.6, c('09', 'out10', 192.5) + 3.3, 0, 'move']],
+    'case.on': [0, ['05', 100, 114, 1, 'move']], 'case.lid': [0, ['09', 14, 16, 1, 'move'], ['09', c('09', 'shut', 55), c('09', 'shut', 55) + .9, 0, 'move'], ['09', c('09', 'lid', 202), c('09', 'lid', 202) + .45, 1, 'move'], ['10', 14, 16, 0, 'move']], 'case.front': [0, ['09', 16, 18, 1, 'move'], ['09', c('09', 'shut', 55) - 2.5, c('09', 'shut', 55) - 1, 0, 'move'], ['09', c('09', 'open', 135), c('09', 'open', 135) + 1.4, 1, 'move'], ['09', c('09', 'shut2', 160), c('09', 'shut2', 160) + 1.4, 0, 'move']],
+    rack: [[-8.35, 6.0], ['08', 80, 90, [-2.55, 5.65], 'roll'], ['10', 10, 18, [-8.35, 7.05], 'roll'], ['11', 70, 74, [-8.35, 6.0], 'roll']],
+    cabinet: [P.cabWing, ['10', 10.6, 21, P.cabHome, 'roll', [[-8.7, 5.35]]], ['11', 18, 34, P.cabWing, 'roll', [[-8.3, 5.95]]]], 'cabinet.door': [0, ['10', 60, 62, 1, 'move'], ['10', t10 - 1.6, t10, 0, 'move']], 'cabinet.floor': [1, ['10', 23.2, 24, 0, 'move'], ['10', t10 + 4.7, t10 + 5.4, 1, 'move']], 'cabinet.smoke': [0, ['10', t10 + 1.0, t10 + 1.8, 1, 'line'], ['10', t10 + 5.5, t10 + 7.5, 0, 'move']],
+    lifter: [P.lifterOff, ['03', 80, 94, P.lifterOn, 'roll'], ['05', 20, 34, P.lifterOff, 'roll']], 'lifter.y': [.60, ['04', c('04', 'rise1', 100), c('04', 'rise1', 100) + 14, 1.75, 'move'], ['04', c('04', 'down1', 190), c('04', 'down1', 190) + 8, .60, 'move']], 'lifter.arm': [0, ['04', c('04', 'lie', 60) - 5, c('04', 'lie', 60) - 1, 1, 'move'], ['04', c('04', 'rise2', 230) - 17, c('04', 'rise2', 230) - 13, 0, 'move']],
+    pallet: [P.carWing, ['splice', 38, 56, P.carK, 'roll'], ['06', t6 + 54, t6 + 57.5, [0, 6.4], 'move'], ['intermission', 20, 24, P.carK, 'move'], ['intermission', 62, 80, P.palletOff, 'roll']], palletBase: [P.carWing, ['splice', 38, 56, P.carK, 'roll'], ['intermission', 62, 80, P.palletOff, 'roll']],
+    car: [[...P.carWing, 90], ['splice', 38, 56, [...P.carK, 90], 'roll'], ['06', t6 + 54, t6 + 57.5, [0, 6.4, 90], 'move'], ['intermission', 20, 24, [...P.carK, 90], 'move'], ['intermission', 36, 54, [...P.carWing, 90], 'roll'], ['11', 89, 108, [...P.carBay2, 90], 'roll', [[5.2, 8.45], [5.2, 6.4]]], ['12', c('12', 'show', 250), c('12', 'show', 250) + 9, [2.3, 3.05, 68], 'roll', [[7.6, 5.75], [4.6, 4.1]]]], 'car.y': [.17, ['intermission', 36, 40, 0, 'move']],
+    mat: [[-8.9, 2.85], ['06', t6 + 15.6, t6 + 21.6, P.cage, 'roll', [[-6.2, 3.3]]], ['intermission', 89, 97, [-8.9, 2.85], 'roll', [[-6.2, 3.3]]]],
+    chair: [[8.6, 2.0], ['03', 6, 13, [.5, 2.3], 'roll'], ['03', 300, 307, [8.6, 2.0], 'roll']], cardTable: [[9.6, 2.9], ['05', 2, 12, [0, 2.2], 'roll', [[6.9, 2.5]]], ['splice', 0, 10, [9.6, 2.9], 'roll', [[6.9, 2.5]]]], camera: [[11.2, 2.9], ['05', 4, 15, [.95, 2.78], 'roll', [[6.9, 2.75]]], ['splice', 2, 13, [11.2, 2.9], 'roll', [[6.9, 2.75]]]], littleStand: [[-8.3, 2.0], ['08', 2, 9, [0, 2.4], 'roll'], ['08', 298, 306, [-8.3, 2.0], 'roll']],
+  };
+  for (let i = 0; i < 10; i++) L['blade' + (i + 1)] = [0, ['09', c('09', 'blade' + (i + 1), 63 + 6 * i) - 4.2, c('09', 'blade' + (i + 1), 63 + 6 * i) - .8, .5, 'move'], ['09', c('09', 'blade' + (i + 1), 63 + 6 * i) - .8, c('09', 'blade' + (i + 1), 63 + 6 * i), 1, 'move'], ['09', c('09', 'out' + (i + 1), 170 + 2.5 * i) - .8, c('09', 'out' + (i + 1), 170 + 2.5 * i), .5, 'move'], ['09', c('09', 'out' + (i + 1), 170 + 2.5 * i), c('09', 'out' + (i + 1), 170 + 2.5 * i) + 2.4, 0, 'move']];   // 0 in the rack, .5 over its slot, 1 home
+  TR = {}; for (const [k, l] of Object.entries(L)) TR[k] = [l[0], ...l.slice(1).map(q => ({ n: sceneOf('fa-' + q[0]).n, t0: q[1], t1: q[2], v: q[3], e: EASE[q[4] || 'move'], via: q[5] || null, key: q[4] })).sort((a, b) => a.n - b.n || a.t0 - b.t0)]; void B; return TR;
+}
+function alongWay(pts, u) { if (pts.length === 2) return pts[0].map((a, i) => a + ((pts[1][i] ?? a) - a) * u); const q = pts.map(p => [p[0], p[1]]), L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); const d = u * L[L.length - 1]; let i = 1; while (i < q.length - 1 && d > L[i]) i++; const k = (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]), out = [q[i - 1][0] + (q[i][0] - q[i - 1][0]) * k, q[i - 1][1] + (q[i][1] - q[i - 1][1]) * k], a = pts[0][2], b = pts[pts.length - 1][2]; if (a !== undefined) out.push(a + ((b ?? a) - a) * u); return out; }
+/* The value of a track at a scene's second. */
+export function value(name, sceneId, t) {
+  if (!TR) retime(); const l = TR[name], n = sceneOf(sceneId).n; if (!l) return undefined; let v = l[0]; for (let i = 1; i < l.length; i++) { const q = l[i]; if (q.n > n || (q.n === n && q.t0 >= t)) break; if (q.n < n || t >= q.t1) { v = q.v; continue; } const u = q.e((t - q.t0) / (q.t1 - q.t0)); return Array.isArray(v) ? alongWay([v, ...(q.via || []), q.v], u) : v + (q.v - v) * u; } return v;
+}
+export const tracks = () => TR || retime();
+/* Is anything of this name on the move, and how: for the fly rail and the crew */
+export const segments = name => tracks()[name].slice(1).map((q, i, a) => ({ scene: SCENES[q.n].id, t0: q.t0, t1: q.t1, from: i ? a[i - 1].v : tracks()[name][0], to: q.v, via: q.via, ease: q.key }));
+
+/* ---- WHERE A PIECE IS: pieceAt(name, sceneId, t) -> { x, y, z, yaw, parts }. Pure, continuous from one scene to the next. */
+const at2 = (p, y = 0, parts = {}) => ({ x: p[0], y, z: p[1], yaw: p[2] || 0, parts });
+/* the ten slots of the case, in the table's own frame: six from above, four from front to back. [x, y, z] the blade's middle when home; dir: the way it goes in */
+export const SLOTS = [[-.60, 'top'], [-.36, 'top'], [-.12, 'top'], [.12, 'top'], [.36, 'top'], [.60, 'top'], [-.48, 'front', .16], [-.16, 'front', .40], [.16, 'front', .16], [.48, 'front', .40]].map(([x, k, h]) => (k === 'top' ? { x, y: .60 + .505, z: x % .2 > 0 ? .08 : -.08, dir: [0, -1, 0] } : { x, y: .60 + h, z: .10, dir: [0, 0, 1] }));
+const PIECE = {
+  T1: (g) => ({ x: 0, y: g('T1.y'), z: 6.4, yaw: 0, parts: { lid: g('T1.lid'), insert: g('T1.insert') } }), T1bobbin: g => ({ x: 0, y: g('T1bobbin.y'), z: 6.4, yaw: 45, parts: { lid: g('insert.lid') } }), T2: g => ({ x: -4.5, y: 0, z: 6.4, yaw: 0, parts: { lid: g('T2.lid') } }), T3: g => ({ x: 4.75, y: g('T3.y'), z: 8.85, yaw: 0, parts: { lid: g('T3.lid') } }),
+  frame: g => at2(g('frame'), 0, { edge: g('frame.edge'), panel: g('frame.panel'), rear: g('frame.rear') }), cloths: g => at2(g('frame'), 0, { edge: g('frame.edge') }),
+  table: g => at2(g('table'), 0, { bed: g('table.bed'), leaves: g('table.leaves') }), case: g => { const p = g('table'), k = g('case.on'), q = [-13.0, 6.1]; return { x: q[0] + (p[0] - q[0]) * EASE.move(k * 1.4 - .4), y: .60 * EASE.move(k * 1.6), z: q[1] + (p[1] - q[1]) * EASE.move(k * 1.4 - .4), yaw: 0, parts: { lid: g('case.lid'), front: g('case.front') } }; },
+  rack: g => at2(g('rack')), cabinet: g => at2(g('cabinet'), 0, { door: g('cabinet.door'), floor: g('cabinet.floor'), smoke: g('cabinet.smoke') }),
+  cage: g => ({ x: PLACE.cage[0], y: g('cage.y'), z: PLACE.cage[1], yaw: 0, parts: { roof: g('cage.roof'), walls: g('cage.walls'), curtain: g('cage.curtain'), door: g('cage.door'), hatch: g('cage.hatch'), figure: g('cage.figure') } }),
+  lifter: g => at2(g('lifter'), g('lifter.y'), { arm: g('lifter.arm') }), pallet: g => at2(g('pallet'), .15), palletBase: g => at2(g('palletBase')), car: g => { const p = g('car'); return { x: p[0], y: g('car.y'), z: p[1], yaw: p[2], parts: {} }; }, mat: g => at2(g('mat')),
+  form: g => { const y = g('form.y'), t = g('table'); return { x: y < 0 ? t[0] : 0, y: y < 0 ? .615 : y < .615 ? .615 : y, z: y < 0 ? t[1] : 6.3, yaw: 0, parts: { up: y < 0 ? 0 : 1 } }; },
+  chest: g => ({ x: PLACE.chest[0], y: g('chest.y'), z: PLACE.chest[1], yaw: 0, parts: { lid: g('chest.lid') } }), chestStand: g => at2(g('chestStand')), chair: g => at2(g('chair')), cardTable: g => at2(g('cardTable')), camera: g => at2(g('camera')), littleStand: g => at2(g('littleStand')),
+  screen: g => ({ x: 0, y: g('screen.y'), z: -SCREEN.Z, yaw: 0, parts: {} }), FC: g => ({ x: 0, y: g('FC.y'), z: CLOTHS.FC.z, yaw: 0, parts: {} }), MB: g => ({ x: 0, y: g('MB.y'), z: CLOTHS.MB.z, yaw: 0, parts: {} }), BD: g => ({ x: 0, y: g('BD.y'), z: CLOTHS.BD.z, yaw: 0, parts: { open: g('BD.open') } }),
+};
+for (let i = 0; i < 10; i++) PIECE['blade' + (i + 1)] = g => { const u = g('blade' + (i + 1)), T = g('table'), R = g('rack'), s = SLOTS[i], home = [T[0] + s.x, s.y, T[1] + s.z], over = [home[0] - s.dir[0], home[1] - s.dir[1] * 1.05, home[2] - s.dir[2] * 1.05], rest = [R[0], 1.02, R[1] - .36 + i * .08], a = u <= .5 ? EASE.line(u * 2) : 1, b = u > .5 ? (u - .5) * 2 : 0, lift = Math.sin(a * Math.PI) * .35; return { x: rest[0] + (over[0] - rest[0]) * a + (home[0] - over[0]) * b, y: rest[1] + (over[1] - rest[1]) * a + (home[1] - over[1]) * b + lift, z: rest[2] + (over[2] - rest[2]) * a + (home[2] - over[2]) * b, yaw: 0, parts: { turn: s.dir[2] ? a : 0, in: b } }; };
+export const PIECES = Object.keys(PIECE);
+export const pieceAt = (name, sceneId, t) => { const f = PIECE[name]; return f ? f(k => value(k, sceneId, t)) : null; };
+/* the most each may do, m/s (platforms and pushed pieces), and what falls */
+export const VMAX = { T1: .9, T1bobbin: 1.5, T3: .9, frame: .9, table: 1.4, case: 1.4, rack: 1.2, cabinet: 1.5, cage: 1.7, lifter: 1.1, pallet: 1.4, palletBase: 1.0, car: 1.7, mat: 1.6, form: 3.0, chest: .4, chestStand: 1.2, chair: 1.9, cardTable: 1.2, camera: 1.3, littleStand: 1.5, screen: 2.9, FC: 2.4, MB: 2.4, BD: 2.8 }; for (let i = 1; i <= 10; i++) VMAX['blade' + i] = 5.2;
+export const FALLS = ['cage', 'cloths'];
+
+/* ---- WHERE SOMEBODY WAITS: boxes in the piece's own frame (y from the piece's own y) */
+export const VOLUMES = {
+  'T1 platform': { piece: 'T1', box: [-1.28, 0, -.68, 1.28, 2.0, .68] }, bobbin: { piece: 'T1bobbin', box: [-.30, 0, -.30, .30, 1.95, .30] }, 'T3 platform': { piece: 'T3', box: [-.73, 0, -.73, .73, 2.0, .73] }, belly: { piece: 'table', box: DIM.table.belly }, 'case inside': { piece: 'table', box: [-.73, .60, -.33, .73, 1.28, .33] },
+  'cabinet inside': { piece: 'cabinet', box: [-.48, .60, -.48, .48, 2.75, .48] }, 'cage inside': { piece: 'cage', box: [-.56, .04, -.56, .56, 2.05, .56] }, 'car seat': { piece: 'car', box: [-.55, .28, -.62, .35, 1.35, -.02] }, 'inside the frame': { piece: 'frame', box: [-2.3, .15, -1.0, 2.3, 2.6, 1.0] },
+};
+/* ---- THE WAYS: [x, y, z] corners; how each leg is gone (posture) */
+const D2 = DIM.deck2.y;
+export const ROUTES = {
+  A: { pts: [[1.0, D2, 6.4], [3.2, D2, 7.4], [4.75, D2, 8.85]], posture: ['walk', 'walk'] }, B: { pts: [[-4.5, D2, 6.75], [-3.2, D2, 7.3], [3.2, D2, 7.5], [4.75, D2, 8.85]], posture: ['walk', 'walk', 'walk'] },
+  ladder: { pts: [[-4.5, 0, 6.12], [-4.5, D2, 6.12]], posture: ['ladder'] }, 'stair to the trap room': { pts: [[6.3, D2, 7.4], [6.6, D2, 7.4], [11.46, -5.34, 7.4], [11.8, -5.34, 7.4]], posture: ['walk', 'stairs', 'walk'] },
+  'wing stair, stage right': { pts: [[14.6, 0, 5.1], [14.6, -5.34, 13.1], [14.6, -5.34, 14.9]], posture: ['stairs', 'walk'] }, 'wing stair, stage left': { pts: [[-14.6, 0, 5.1], [-14.6, -5.34, 13.1], [-14.6, -5.34, 14.9]], posture: ['stairs', 'walk'] },
+  D: { pts: [[-9.0, 0, 12.6], [9.0, 0, 12.6]], posture: ['walk'] }, 'behind the Black': { pts: [[-6.6, 0, 8.02], [6.6, 0, 8.02]], posture: ['walk'] }, 'T3 to the car': { pts: [[4.75, 0, 8.85], [2.6, 0, 9.2], [.9, 0, 9.85]], posture: ['walk', 'walk'] }, 'T3 to the step': { pts: [[4.75, 0, 8.85], [2.9, 0, 9.45], [1.7, 0, 9.55]], posture: ['walk', 'walk'] },
+};
+/* ---- WHAT CANNOT BE SEEN THROUGH at a scene's second: [{ id, quad: [four corners] }] */
+export function occluders(sceneId, t) {
+  const o = [], q = (id, x0, x1, y0, y1, z) => { if (x1 - x0 > .01 && y1 - y0 > .01) o.push({ id, quad: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]] }); }; for (const [i, z] of STAGE.legs.z.entries()) for (const s of [-1, 1]) q('leg ' + i, Math.min(s * STAGE.legs.x, s * STAGE.legs.out), Math.max(s * STAGE.legs.x, s * STAGE.legs.out), 0, RIG.legs.h, z);
+  for (const k of ['FC', 'MB']) { const c = CLOTHS[k], y = value(k + '.y', sceneId, t); if (y < 9) q(k, -c.half, c.half, y, y + c.h, c.z); } { const c = CLOTHS.BD, y = value('BD.y', sceneId, t), w = value('BD.open', sceneId, t) * c.open; if (y < 9) { if (w < .01) q('BD', -c.half, c.half, y, y + c.h, c.z); else { q('BD', -c.half, -w, y, y + c.h, c.z); q('BD', w, c.half, y, y + c.h, c.z); } } }
+  { const y = value('screen.y', sceneId, t); if (y < 9) q('screen', -SCREEN.w / 2, SCREEN.w / 2, y, y + SCREEN.h, -SCREEN.Z); } q('back', -RIG.back.half, RIG.back.half, 0, RIG.back.h, -RIG.back.Z);
+  { const f = value('frame', sceneId, t), e = value('frame.edge', sceneId, t), D = DIM.frame; if (e > D.plat + .02) { const top = e, b = Math.min(top, D.plat + D.band), x0 = f[0] - D.w / 2, x1 = f[0] + D.w / 2, z0 = f[1] - D.d / 2, z1 = f[1] + D.d / 2; q('cloth foot, front', x0, x1, D.plat, b, z0); q('cloth foot, back', x0, x1, D.plat, b, z1); for (const x of [x0, x1]) o.push({ id: 'cloth foot, side', quad: [[x, D.plat, z0], [x, D.plat, z1], [x, b, z1], [x, b, z0]] }); if (top > b) { q('silk, front', x0, x1, b, top, z0); q('silk, back', x0, x1, b, top, z1); for (const x of [x0, x1]) o.push({ id: 'silk, side', quad: [[x, b, z0], [x, b, z1], [x, top, z1], [x, top, z0]] }); } } }
+  return o;
+}
+
+/* ---- THE MARKS. kind: stand | sit | lie | prop | under. y: what they stand on. */
+const m = (x, z, face = 0, y = 0, kind = 'stand') => ({ x, y, z, face, kind });
+export const MARKS = {
+  'fa-preshow': { 'Pip sweeping': m(4.4, 2.2, 40), 'Pip on the flight case': m(6.1, 1.5, 10, .5, 'sit') },
+  'fa-01': { 'magician 1': m(.95, 6.4, 0, .15), 'magician 2': m(.32, 6.4, 0, .15), 'magician 3': m(-.32, 6.4, 0, .15), 'magician 4': m(-.95, 6.4, 0, .15), 'Nell in': m(-1.5, 4.4, 180), 'Nell out': m(-1.5, 8.6, 180), 'Otis': m(-3.4, 5.6, 30), welcome: m(0, 2.0), 'Pip crossing': m(3.0, 3.4, 90) },
+  'fa-02': { Cass: m(1.0, 2.0), volunteer: m(-1.4, 2.0, 15), 'Pip sweeping': m(-5.2, 3.2, 60) }, 'fa-03': { Silas: m(-.4, 1.8), 'at the chair': m(.5, 2.95) },
+  'fa-04': { Augustin: m(1.7, 5.35, -30), Nell: m(2.9, 5.6, -40), Otis: m(-2.9, 5.6, 40), 'behind the table': m(0, 7.15), 'on the table': m(0, 6.3, 90, .60, 'lie'), 'Pip enters': m(6.6, 4.9, 60), 'at the lifter': m(0, 9.5) },
+  'fa-05': { Cass: m(0, 2.85), volunteer: m(-1.15, 2.25, 80), Pip: m(1.75, 3.05, 50) }, 'fa-splice': { Cass: m(.5, 2.1), Pip: m(-.75, 2.2, 35) },
+  'fa-06': { Ren: m(-2.6, 4.9, 20), volunteer: m(3.0, 3.4, -30), Nell: m(-3.4, 5.6, -50), Augustin: m(1.8, 4.5, 170), 'at the wheel': m(0, 6.4, 90, .45, 'sit') },
+  'fa-07': { 'magician 1': m(3.4, 5.9), 'chair 1': m(1.5, 6.1, 0, .46, 'sit'), 'chair 2': m(0, 6.1, 0, .46, 'sit'), 'chair 3': m(-1.5, 6.1, 0, .46, 'sit'), 'tube left': m(4.6, 5.9), 'tube right': m(-4.6, 5.9), ladder: m(-3.0, 6.3), 'the cup': m(-1.0, 4.6) },
+  'fa-08': { Silas: m(1.5, 2.3, -25), 'volunteer 1': m(-.95, 2.75, 40), 'volunteer 2': m(-1.8, 2.0, 40), Otis: m(2.8, 3.2, -30) },
+  'fa-09': { Ren: m(0, 5.2), Nell: m(1.65, 6.3, -90), Otis: m(-1.65, 6.3, 90) }, 'fa-10': { Augustin: m(0, 5.0), 'in the cabinet': m(0, 6.4, 0, .60), Nell: m(1.7, 7.0, -30), Otis: m(6.7, 2.4, -30), 'beside the glass': m(1.9, 4.6) },
+  'fa-11': { Silas: m(.7, 2.0), 'volunteer 3': m(3.15, 1.95, 40), Pip: m(1.5, 2.2, -60), 'prompt desk': m(9.6, 1.0, 90) },
+  'fa-12': { 'magician 1': m(.95, 6.4, 0, .15), 'magician 2': m(.32, 6.4, 0, .15), 'magician 3': m(-.32, 6.4, 0, .15), 'magician 4': m(-.95, 6.4, 0, .15), Pip: m(-4.3, 2.4, 20), 'Pip at the cloth': m(-1.4, 4.75, 190), 'step 1': m(1.35, 10.07, 0, .30), 'step 2': m(.45, 10.07, 0, .30), 'step 3': m(-.45, 10.07, 0, .30), 'step 4': m(-1.35, 10.07, 0, .30), 'on the bonnet': m(1.0, 2.6, 30, .72, 'sit') },
+  'fa-bows': { Pip: m(0, 1.6), 'magician 1': m(1.1, 1.8), 'magician 2': m(-1.1, 1.8), 'magician 3': m(2.2, 1.9), 'magician 4': m(-2.2, 1.9), Nell: m(3.3, 2.0), Otis: m(-3.3, 2.0) }, 'fa-after': {}, 'fa-intermission': { 'Pip resting': m(6.1, 1.5, 10, .5, 'sit') },
+};
+/* ---- WHAT THE CREW HANDLE: [width, depth, height, hands] */
+export const FOOT = { frame: [4.86, 2.26, 2.75, 2], table: [2.0, .80, .60, 2], case: [1.5, .70, .70, 2], rack: [.5, .95, 1.5, 1], cabinet: [1.3, 1.3, 2.95, 3], car: [3.7, 1.65, 1.15, 4], palletBase: [3.8, 1.7, .15, 4], lifter: [1.2, 1.0, 2.6, 2], mat: [2.4, 2.4, .30, 2], cardTable: [1.2, .7, .80, 1], camera: [.6, .6, 1.9, 1], littleStand: [.9, .9, .25, 1], chestStand: [.7, .5, .86, 1], chair: [.45, .5, .9, 1] };
+retime();
