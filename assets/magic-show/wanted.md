@@ -49,6 +49,22 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
 - The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
 
+## The new pieces for Act One (apparatus.js, apparatus-plan.js)
+
+Built, and in nothing yet. To bring one in: put its name in `IN` and write its moves in `TRACKS`, both in `apparatus-plan.js`; `plan.js` takes them in with its own, so `pieceAt`, `FOOT`, `VMAX`, `VOLUMES` and the checks know it from then on. Every track but the place is 0 to 1. To try one by hand: `sets.trial('boothA', { x, z, yaw, parts: { seat: 1, open: .5 } })`, null to let it go.
+
+| id | tracks | size (x, z, y) | stands |
+|---|---|---|---|
+| `carousel` | `.up` (0.8 s), `.cover` (0.6 s; 1 = gone), `.turn` (goes on growing, 1 in about 9 s), `.lamps` | 3.8 × 1.6, 2.40 to 3.90; under its cover 4.05 × 1.86, 2.42 | home (-9.7, 8.62) |
+| `houseL`, `houseR` | `.seat`, `.fall` (0.7 s, `fall`) | 1.35 × 1.6, 2.1 each | shut at (-0.675, 6.4) and (0.675, 6.4); home (8.42, 8.62) and (9.88, 8.62) |
+| `boothA`, `boothB` | `.seat`, `.open` (0.4 s), `.lamps` | 1.05 × 1.05 on a step 1.66 × 1.66 × 0.12, 2.2 over all | (-4.5, 6.4) and (4.75, 8.85); home (11.50, 8.62) and (13.25, 8.62) |
+
+- **`seat`** lets a piece down off its castors: 1 before anything opens under it. 0.3 s is plenty. Until then there is a gap of about a centimetre at the deck.
+- **The house, fallen,** lies from x -3.45 to 3.45 and z 3.5 to 9.3, 9 cm high, its card backs up: nobody and nothing may stand there.
+- **The step of a booth** is there because the trap at (4.75, 8.85) is 1.5 m square and the cabinet 1.05: the step covers the trap. Whoever comes up stands on the platform at the deck's level, inside, and steps up 12 cm to come out.
+- **The cover against the back black.** Cloth on cloth it cannot be told. What tells is what it hides: with it out on the stage keep the booms, the floor battens and the eye's lowest lamps dark, and the light on the deck upstage of z 7 as low as in the look `curtain`.
+- **The mid stage Black is for fa-07 only**: that is a change to `BD.y` in `plan.js`, not made here.
+
 ## The end of the evening (fa-bows, 116 s): what the engine must do
 
 The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 101.8, `house` 103.3. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.

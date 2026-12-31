@@ -5,6 +5,7 @@
    +y up, metres; yaw in degrees about y, 0 = facing the house, 90 = facing stage left (-x). The group goes to world (77, 2.557, 0), no turn, no scale.
    THE DESIGN FRAME (RIG and SPARKS, and the builders' own code): the same turned half round, as the house sees it: X = picture right, Z toward the house. contract = (-X, y, -Z).
    LINE SETS are counted from 0 here (z = 1.15 + 0.23 i), as VWS_HANG counts them; `flown[].line` is one more, as the earlier shows' fly rail has it. */
+import { TRACKS as NEW_TRACKS, NEW_PIECE, NEW_VMAX, NEW_FOOT, NEW_VOLUMES } from './apparatus-plan.js';   // (the new pieces: where they are is written there)
 export const D2R = Math.PI / 180;
 export const TITLE = { title: 'NOW YOU SEE ME LIVE', line: 'TAKE A CARD AT THE DOOR. KEEP IT ALL NIGHT.' };
 export const STAGE = {
@@ -29,7 +30,7 @@ export const RIG = {
   tower:    { w: .54, y0: .85, top: 7.84, lamps: 7, l0: 1.20, pitch: .97, head: .385, blind: [2.35, 5.05] },
   portal:   { set: 9, Z: -3.20, X: 6.90, w: .54, top: 7.84, header: { y: 7.56, lampY: 7.22, battenY: 6.98, n: 11, pitch: 1.15 }, ribbon: { w: 8, h: .46, y: 7.57, Z: -2.93 } },
   /* THE EYE at the very back: an almond of truss with sixteen lamps along it, and in it our ring, with the spade for a pupil. b: half its height; it rises with the other two */
-  eye:      { set: 45, Z: -11.50, y: 2.62, a: 4.20, b: 1.98, w: .22, lamps: 16, dh: 2.30 },
+  eye:      { set: 45, Z: -11.50, y: 2.62, a: 4.20, b: 1.98, w: .22, lamps: 16, dh: 2.75 },
   ring:     { Z: -11.50, y: 2.62, inner: { n: 10, r: .92 }, truss: { r: 1.38, w: .20, dots: 72 }, emblem: .44, step: { half: 2.0, Z0: -10.42, Z1: -9.72, h: .30 } },
   /* the same eye, smaller, on the face of the black front cloth */
   clothEye: { y: 4.45, a: 3.60, b: 1.50, w: .13, z: .13, lamps: 14, ring: .78 },
@@ -98,6 +99,7 @@ export const RIGIN = [330, 696];
 export function retime() {
   const c = (id, k, d = 0) => (sceneOf('fa-' + id).cues[k] ?? d), P = PLACE, t6 = c('06', 'T0', 200), t10 = c('10', 'T0', 120), d1 = sceneOf('fa-01').cues, last = c('11', 'last', 200), t7 = c('07', 'dark', 5.2), B = SCENES.length, end = id => sceneOf('fa-' + id).seconds;
   const L = {
+    ...NEW_TRACKS,
     /* what flies: the height of its bottom edge */
     'screen.y': [SCREEN.deck, ['01', 2.57, 11, SCREEN.out, 'move'], ['01b', end('01b') - 14, end('01b') - 4, SCREEN.deck, 'move'], ['03', 1, 11, SCREEN.out, 'move'], ['04', end('04') - 12, end('04') - 2, SCREEN.deck, 'move'], ['splice', 1, 11, SCREEN.out, 'move'], ['intermission', 4, 14, SCREEN.deck, 'move'], ['07', t7, t7 + 8.3, SCREEN.out, 'move'], ['10', end('10') - 12, end('10') - 2, SCREEN.deck, 'move'], ['12', 1, 11, SCREEN.out, 'move'], ['after', 3, 12, SCREEN.high, 'move']],
     'MB.y': [CLOTHS.MB.out, ['10', end('10') - 12, end('10') - 2, 0, 'move'], ['11', 45, 54, CLOTHS.MB.out, 'move']],
@@ -163,10 +165,11 @@ const PIECE = {
   screen: g => ({ x: 0, y: g('screen.y'), z: -SCREEN.Z, yaw: 0, parts: {} }), FC: g => ({ x: 0, y: g('FC.y'), z: CLOTHS.FC.z, yaw: 0, parts: {} }), MB: g => ({ x: 0, y: g('MB.y'), z: CLOTHS.MB.z, yaw: 0, parts: {} }), BD: g => ({ x: 0, y: g('BD.y'), z: CLOTHS.BD.z, yaw: 0, parts: { open: g('BD.open') } }),
 };
 for (let i = 0; i < 10; i++) PIECE['blade' + (i + 1)] = g => { const u = g('blade' + (i + 1)), T = g('table'), R = g('rack'), s = SLOTS[i], home = [T[0] + s.x, s.y, T[1] + s.z], over = [home[0] - s.dir[0], home[1] - s.dir[1] * 1.05, home[2] - s.dir[2] * 1.05], rest = [R[0] - .36 + i * .08, 1.02, R[1]], a = u <= .5 ? EASE.line(u * 2) : 1, b = u > .5 ? (u - .5) * 2 : 0, lift = Math.sin(a * Math.PI) * .35; return { x: rest[0] + (over[0] - rest[0]) * a + (home[0] - over[0]) * b, y: rest[1] + (over[1] - rest[1]) * a + (home[1] - over[1]) * b + lift, z: rest[2] + (over[2] - rest[2]) * a + (home[2] - over[2]) * b, yaw: 0, parts: { turn: s.dir[2] ? a : 0, in: b } }; };
-export const PIECES = Object.keys(PIECE);
+Object.assign(PIECE, NEW_PIECE); export const PIECES = Object.keys(PIECE);
 export const pieceAt = (name, sceneId, t) => { const f = PIECE[name]; return f ? f(k => value(k, sceneId, t)) : null; };
 /* the most each may do, m/s (platforms and pushed pieces), and what falls */
-export const VMAX = { T1: .9, T1bobbin: 1.5, T3: .9, frame: .9, table: 1.4, case: 1.4, rack: 1.4, cabinet: 1.5, cage: 1.7, lifter: 1.1, pallet: 1.4, palletBase: 1.0, car: 1.7, mat: 1.8, form: 3.0, chest: .4, chestStand: 1.4, chair: 1.9, cardTable: 1.2, camera: 1.4, littleStand: 1.4, truss2: .65, truss3: .65, eye: .75, screen: 2.9, FC: 2.4, MB: 2.4, BD: 2.8 }; for (let i = 1; i <= 10; i++) VMAX['blade' + i] = 5.2;
+export const VMAX = { T1: .9, T1bobbin: 1.5, T3: .9, frame: .9, table: 1.4, case: 1.4, rack: 1.4, cabinet: 1.5, cage: 1.7, lifter: 1.1, pallet: 1.4, palletBase: 1.0, car: 1.7, mat: 1.8, form: 3.0, chest: .4, chestStand: 1.4, chair: 1.9, cardTable: 1.2, camera: 1.4, littleStand: 1.4, truss2: .65, truss3: .65, eye: .82, screen: 2.9, FC: 2.4, MB: 2.4, BD: 2.8 }; for (let i = 1; i <= 10; i++) VMAX['blade' + i] = 5.2;
+Object.assign(VMAX, NEW_VMAX);
 export const FALLS = ['cage', 'cloths'];
 
 /* ---- WHERE SOMEBODY WAITS: boxes in the piece's own frame (y from the piece's own y) */
@@ -174,6 +177,7 @@ export const VOLUMES = {
   'T1 platform': { piece: 'T1', box: [-1.28, 0, -.68, 1.28, 2.0, .68] }, bobbin: { piece: 'T1bobbin', box: [-.30, 0, -.30, .30, 1.95, .30] }, 'T3 platform': { piece: 'T3', box: [-.73, 0, -.73, .73, 2.0, .73] }, belly: { piece: 'table', box: DIM.table.belly }, 'case inside': { piece: 'table', box: [-.73, .60, -.33, .73, 1.28, .33] },
   'cabinet inside': { piece: 'cabinet', box: [-.48, .60, -.48, .48, 2.75, .48] }, 'cage inside': { piece: 'cage', box: [-.56, .04, -.56, .56, 2.05, .56] }, 'car seat': { piece: 'car', box: [-.55, .28, -.62, .35, 1.35, -.02] }, 'inside the frame': { piece: 'frame', box: [-2.25, .19, -.98, 2.25, 2.6, .98] },
 };
+Object.assign(VOLUMES, NEW_VOLUMES);
 /* ---- THE WAYS: [x, y, z] corners; how each leg is gone (posture) */
 const D2 = DIM.deck2.y;
 export const ROUTES = {
@@ -208,5 +212,5 @@ export const MARKS = {
   'fa-bows': { Pip: m(0, 1.6), 'magician 1': m(1.1, 1.8), 'magician 2': m(-1.1, 1.8), 'magician 3': m(2.2, 1.9), 'magician 4': m(-2.2, 1.9), Nell: m(3.3, 2.0), Otis: m(-3.3, 2.0) }, 'fa-after': {}, 'fa-intermission': { 'Pip resting': m(6.1, 1.5, 10, .5, 'sit') },
 };
 /* ---- WHAT THE CREW HANDLE: [width, depth, height, hands] */
-export const FOOT = { frame: [4.86, 2.26, 2.75, 2], table: [2.0, .88, .60, 2], case: [1.5, .70, .70, 2], rack: [.5, .95, 1.5, 1], cabinet: [1.3, 1.3, 2.95, 3], car: [3.7, 1.65, 1.15, 4], palletBase: [3.8, 1.66, .15, 4], lifter: [1.2, 1.0, 2.1, 2], mat: [2.4, 2.4, .30, 2], cardTable: [1.2, .7, .80, 1], camera: [.6, .6, 1.9, 1], littleStand: [.9, .9, .25, 1], 'chestStand': [.7, .5, .86, 1], chair: [.45, .5, .9, 1] };
+export const FOOT = { frame: [4.86, 2.26, 2.75, 2], table: [2.0, .88, .60, 2], case: [1.5, .70, .70, 2], rack: [.5, .95, 1.5, 1], cabinet: [1.3, 1.3, 2.95, 3], car: [3.7, 1.65, 1.15, 4], palletBase: [3.8, 1.66, .15, 4], lifter: [1.2, 1.0, 2.1, 2], mat: [2.4, 2.4, .30, 2], cardTable: [1.2, .7, .80, 1], camera: [.6, .6, 1.9, 1], littleStand: [.9, .9, .25, 1], 'chestStand': [.7, .5, .86, 1], chair: [.45, .5, .9, 1], ...NEW_FOOT };
 retime();
