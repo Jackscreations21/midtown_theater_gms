@@ -1,11 +1,11 @@
 """THE WORST-KEPT SECRET: a Rocketbox figure's geometry (figure-convert.html) + its pictures, shrunk → assets/worst-kept-secret/people/<id>.glb
 
-  python tools/worst-kept-secret/figure-pack.py <raw avatars dir> <geo dir> [id ...]
+  python tools/worst-kept-secret/figure-pack.py <raw avatars dir> <geo dir> [id ...]      (GLTFPACK=<gltfpack's cli.js>: thinned first, to `keep` of its triangles)
 
 figures.json beside this file: id → { avatar, folder, looks: { look: [rule ...] }, head: [rule ...], hair: [rule ...] }. A rule repaints part of a picture:
 { hue: [lo, hi] | null, sat: [lo, hi], val: [lo, hi], box: [u0, v0, u1, v1] | [box ...], not: [box ...], to: '#rrggbb', gain, gamma, flat } keeps the cloth's own
 light and shade and changes its colour; { erase: [box ...] } takes away printed words and badges. A figure's first look is in the GLB; each further look is <id>-<look>.jpg beside it."""
-import glob, io, json, os, struct, sys
+import glob, io, json, os, struct, subprocess, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -62,7 +62,9 @@ def pack(fid, F, raw, geo):
     if nb is not None: tex['body_n'] = enc(fit(nb.convert('RGB'), S // 2), q=84)
     if nh is not None: tex['head_n'] = enc(fit(nh.convert('RGB'), S // 2), q=84)
     if opa is not None: tex['opacity'] = enc(fit(opa.convert('RGBA'), S // 2), 'WEBP', 84)
-    b = open(os.path.join(geo, F['avatar'] + '.geo.glb'), 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); bn = bytearray(b[20 + n + 8:][:J['buffers'][0]['byteLength']])
+    gf = os.path.join(geo, F['avatar'] + '.geo.glb'); cli = os.environ.get('GLTFPACK')
+    if cli: thin = os.path.join(geo, F['avatar'] + '.thin.glb'); subprocess.run(['node', cli, '-i', gf, '-o', thin, '-si', str(F.get('keep', 0.6)), '-noq', '-kn', '-km', '-kv'], check=True, capture_output=True); gf = thin
+    b = open(gf, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); bn = bytearray(b[20 + n + 8:][:J['buffers'][0]['byteLength']])
     J['images'], J['textures'], J['samplers'] = [], [], [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]; at = {}
     for k, v in tex.items():
         while len(bn) % 4: bn.append(0)
