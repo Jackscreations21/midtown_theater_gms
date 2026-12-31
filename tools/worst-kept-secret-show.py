@@ -75,7 +75,11 @@ def song(path, loc):
 # THE CODE (the owner, 2026-12-30: behind the login screen a second one, falling green code, MABEL alone before it being a spy; then it goes up on the
 # town). wks-code: the login screen out, song 1's recording started CODE_SONG s in (its own silence, then the band's opening bars); the code goes up on
 # the first beat of the band's bar REVEAL_BAR, and that moment is the start of Scene 1, so song 1 has begun before it (its `at` is below zero).
-CODE_SONG, REVEAL_BAR = 5.0, 8
+# Since then ("make it do the loging then ... a titles screen ... then it goes up and show mabke at her desk doing spy stuff on the computer and there is another screen
+# behind her"): the title card cuts in on the login at TITLE (its first bar comes off on the recording's last note, 48.77) and stays TITLE_LEN; then the login's
+# screen goes up on her at her desk, and the band comes in at BAND, on her flourish.
+BAND, REVEAL_BAR = 14.6, 8
+TITLE, TITLE_LEN = 47.4, 6.5
 
 
 def reveal(sg):
@@ -140,9 +144,9 @@ def main():
         s = song(f, loc); songs[s['n']] = s; print(f"{s['id']}: lead {s['lead']:.2f} s, {s['seconds']:.1f} s of {s['fileSeconds']:.1f}, {len(s['sing'])} lines")
     src = open(script, encoding='utf-8').read(); two = src[src.index('# PART TWO'):src.index('# PART THREE')]
     heads = [m for m in re.finditer(r'^## (Scene \d+:|Epilogue:).*$', two, re.M)]; assert len(heads) == len(SCENES), len(heads)
-    scenes = [{'id': 'wks-prologue', 'title': TITLES['wks-prologue'], 'seconds': 49.4, 'talk': []}]
-    rv = reveal(songs[1]); scenes.append({'id': 'wks-code', 'title': 'The code', 'seconds': round(CODE_SONG + rv, 2), 'under': {'id': 'wks-01', 'at': CODE_SONG},
-                                          'cues': {'loginOut': 0, 'loginGone': 3.5, 'band': round(CODE_SONG + songs[1]['bars'][0][0], 2), 'codeOut': round(CODE_SONG + rv, 2)}, 'talk': []})
+    scenes = [{'id': 'wks-prologue', 'title': TITLES['wks-prologue'], 'seconds': 49.4, 'cues': {'title': TITLE}, 'talk': []}]
+    rv = reveal(songs[1]); CODE_SONG = round(BAND - songs[1]['bars'][0][0], 2); up = round(TITLE + TITLE_LEN - 49.4, 2); scenes.append({'id': 'wks-code', 'title': 'Her computer', 'seconds': round(CODE_SONG + rv, 2), 'under': {'id': 'wks-01', 'at': CODE_SONG},
+                                          'cues': {'loginOut': up, 'loginGone': round(up + 3.2, 2), 'band': round(CODE_SONG + songs[1]['bars'][0][0], 2), 'codeOut': round(CODE_SONG + rv, 2)}, 'talk': []})
     for i, (h, sid) in enumerate(zip(heads, SCENES)):
         a = h.end(); b = heads[i + 1].start() if i + 1 < len(heads) else len(two); body = two[a:b]; cut = re.search(r'^(# (INTERMISSION|ACT TWO)|\*Bows to the last chorus)', body, re.M); body = body[:cut.start()] if cut else body
         scenes.append(scene_talk(body, songs, sid, show_dirs))

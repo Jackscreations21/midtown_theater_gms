@@ -77,7 +77,7 @@ export async function build(ctx) {
   api.setScene = (id, t = 0) => {
     api.state = { id, t }; const S = C.scenes[id], all = S ? everyone(C, id, Math.max(0, t)) : {}, ch = !!(S && t > S.len + 1e-6), s0 = S && S.s; api.now = all; api.holds = []; api.rests = []; for (const o of props.values()) if (o) o.visible = false;
     for (const [w, P] of Object.entries(people)) {
-      const s = all[w], g = P.B.group; if (!s || !s.on) { g.visible = false; continue; } g.visible = true; dress(P, lookOf(C, w, id, t)); g.position.set(s.x, s.y, s.z); g.rotation.y = s.yaw;
+      const s = all[w], g = P.B.group; if (!s || !s.on) { g.visible = false; continue; } if (api.ride) api.ride(w, s, id, t); g.visible = true; dress(P, lookOf(C, w, id, t)); g.position.set(s.x, s.y, s.z); g.rotation.y = s.yaw;
       const tt = s.t, A = entry(P, s, s.e, tt), O = s.k < 1 && s.e0 ? entry(P, s, s.e0, tt) : null, pose = O ? mixPose(O.pose, A.pose, s.k) : A.pose; let base = { clip: A.clip, t: A.t }, base2 = null; if (O && (O.clip !== A.clip || (MOVES[s.e[1]] || {}).once)) { base = { clip: O.clip, t: O.t }; base2 = { clip: A.clip, t: A.t, k: s.k }; }
       let walkK = 0; if (s.speed > 0.02) { const wk = clipFor(P.c, s.speed > 2.15 ? 'run' : s.e[5] || (P.c.walk === 'walk-slow' && s.speed > 1.35 ? 'walk' : P.c.walk)), st = P.B.stride(wk), u = (((s.rev * s.dist / st) % 1) + 1) % 1; walkK = sm(s.speed / 0.55); base2 = { clip: wk, t: u * clips.clips[wk].dur, k: walkK }; base = { clip: A.clip, t: A.t }; }
       let lg = pose.legs ? { ...pose.legs, k: (pose.legs.k ?? 1) * (1 - walkK) } : null; if (lg) { lg.hips = lg.hips.map(q => q * (1 - walkK)); if (lg.k < 0.01) lg = null; }

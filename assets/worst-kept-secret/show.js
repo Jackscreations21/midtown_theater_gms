@@ -40,7 +40,7 @@ export function compile(show) {
   for (const s of SCENES) {
     if (s.id === 'wks-intermission') { add('close', TIMES.close, { act: 1, scene: SCENES[s.n - 1], name: 'The end of Act One' }); add('interval', s.seconds, { act: 0, scene: s, name: 'The intermission' }); continue; }
     const kind = s.id === 'wks-a2-entracte' ? 'entracte' : s.id === 'wks-bows' ? 'bows' : 'scene', q = J.get(s.id);
-    const title = kind === 'entracte' ? "Entr'acte" : kind === 'bows' ? 'The bows' : /prologue/.test(s.id) ? 'Prologue: The login' : s.id === 'wks-code' ? 'Prologue: The code' : /epilogue/.test(s.id) ? 'Epilogue: The login' : `Scene ${++n[s.act]}. ${q.title}`;
+    const title = kind === 'entracte' ? "Entr'acte" : kind === 'bows' ? 'The bows' : /prologue/.test(s.id) ? 'Prologue: The login' : s.id === 'wks-code' ? 'Prologue: Her computer' : /epilogue/.test(s.id) ? 'Epilogue: The login' : `Scene ${++n[s.act]}. ${q.title}`;
     const it = { i: items.length, id: s.id, kind: 'scene', act: s.act, title, len: s.seconds, at: 0 }; items.push(it); byId.set(it.id, it);
     const g = add(kind, s.seconds, { act: s.act, scene: s, item: it, name: title }); it.P = g.t0;
     if (s.songId) { const o = songs.get(s.songId), u = { i: items.length, id: o.id, kind: 'song', act: s.act, title: `${o.n}. ${o.title}`, len: o.seconds, at: s.song, song: o, scene: s, P: g.t0 + s.song }; items.push(u); byId.set(u.id, u); clip(o.id, o.file, u.P, 0, o.seconds, null, u); }
@@ -97,7 +97,7 @@ const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x
 export const noise = (t, seed = 0) => { const i = Math.floor(t), f = sm(t - i); return hash(i + seed * 57.3) * (1 - f) + hash(i + 1 + seed * 57.3) * f; };
 /* THE SOURCES: soft lights placed where the light would come from; the page's air pass lights whatever they reach. They cast no shadow, so
    one that belongs to a room is kept to its box (`in`). pos, aim + cone (half, degrees; none: every way), r the range, col, fall. */
-const BOX = { high: [[-16, 4.3, 0.9], [16, 16, 13]], stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-6.2, -0.1, -0.5], [5.2, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, -0.5], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, -0.5], [6.7, 6.2, 4.62]], hallWide: [[-8.6, -0.1, -0.5], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, -0.5], [5.6, 5.4, 4.6]] };
+const BOX = { house: [[-30, -6, -46], [30, 19, 2]], high: [[-16, 4.3, 0.9], [16, 16, 13]], stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-6.2, -0.1, -0.5], [5.2, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, -0.5], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, -0.5], [6.7, 6.2, 4.62]], hallWide: [[-8.6, -0.1, -0.5], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, -0.5], [5.6, 5.4, 4.6]] };
 export const SRC = {
   // the open air
   sun: { pos: [-10.5, 9.5, -4.5], aim: [0.6, 0.6, 4.2], cone: 34, r: 26, col: '#fff2da', fall: 0.0025 },          // from the audience's right, high: morning and afternoon
@@ -133,6 +133,7 @@ export const SRC = {
   // before the curtain: the screen's own glow on whoever is at the desk, and the curtain's warm foot
   screen: { pos: [0, 2.6, 0.45], aim: [0, 0.8, -2.6], cone: 72, r: 8.5, col: '#4dff86', fall: 0.03, in: 'front' },
   codeL: { pos: [7.5, 5.5, -3.5], aim: [0.5, 0.5, -1.4], cone: 34, r: 14, col: '#3dff7c', fall: 0.006, in: 'front' }, codeR: { pos: [-7.5, 5.5, -3.5], aim: [-0.5, 0.5, -1.4], cone: 34, r: 14, col: '#3dff7c', fall: 0.006, in: 'front' },
+  deskGlow: { pos: [0, 0.95, -2.1], aim: [0, 1.35, -1.1], cone: 62, r: 2.6, col: '#9affb8', fall: 0.2, in: 'front' },            // her own little screen, on her face
   drape: { pos: [0, 0.4, -4.2], aim: [0, 3.2, 0.8], cone: 46, r: 13, col: '#ffb66a', fall: 0.004, in: 'front' },
 };
 // a followspot: its beam falls where the person is (o.where(who) from the company; else the place given)
@@ -158,13 +159,14 @@ const FETEN = L({ amb: ['#2a3470', 0.11], key: ['#ffd9a8', 0.045], rim: ['#8aa6f
 const CLUB = L({ sky: 0.1, amb: ['#2a1c58', 0.13], key: ['#ffd6c8', 0.045], rim: ['#ff8ad0', 0.26], fog: 0.24, bloom: 0.4, src: { gardenFace: 0.3, clubL: 0.72, clubR: 0.6, clubBack: 0.5 }, rig: { e2: [0.2, '#7a3cff', 'fanA'], e3: [0.22, '#ff3f9a', 'down'] }, spot: { Dot: 0.75 }, ball: 0.75 });
 export const LOOKS = {
   dark: DARK,
-  house: L({ house: 1, work: 0.1, amb: ['#ffdcb0', 0.05], src: { drape: 0.34 } }),
+  house: L({ house: 0.34, work: 0.04, amb: ['#ffdcb0', 0.02], src: {} }),      // (the house low: the green lights are over it, and whoever is at the desk is a shape in the dark)
   interval: L({ house: 0.92, work: 0.36, amb: ['#ffe8cc', 0.12], src: { drape: 0.3 }}),
   after: L({ house: 1, work: 0.2, amb: ['#ffdcb0', 0.1], src: { drape: 0.3 } }),
   login: L({ amb: ['#0c2a16', 0.05], key: ['#9affb8', 0.02], fog: 0.1, src: { screen: 0.85 } }),
   loginRed: L({ amb: ['#2a0c08', 0.05], key: ['#ff9a80', 0.02], fog: 0.1, src: { screen: 0.8 }, tint: { screen: '#ff4a34' } }),
-  code: L({ amb: ['#0b3a1c', 0.06], key: ['#a8ffc4', 0.03], rim: ['#4dff86', 0.2], fog: 0.14, src: { screen: 0.8, codeL: 0.2, codeR: 0.2 }, spot: { Mabel: 0.55 } }),
-  codeBand: L({ amb: ['#0f4a24', 0.08], key: ['#b8ffce', 0.035], rim: ['#4dff86', 0.3], fog: 0.18, src: { screen: 1.0, codeL: 0.5, codeR: 0.5 }, rig: { foh: [0.1, '#2fe06a', 'fore'] }, spot: { Mabel: 0.95 } }),
+  titleCard: L({ amb: ['#0c2a16', 0.04], key: ['#9affb8', 0.015], rim: ['#4dff86', 0.35], fog: 0.12, src: { screen: 0.6 } }),
+  code: L({ amb: ['#0b3a1c', 0.06], key: ['#c4ffd4', 0.04], rim: ['#4dff86', 0.3], fog: 0.14, src: { screen: 0.5, codeL: 0.3, codeR: 0.3, deskGlow: 0.75 }, spot: { Mabel: 0.8 } }),
+  codeBand: L({ amb: ['#0f4a24', 0.08], key: ['#b8ffce', 0.035], rim: ['#4dff86', 0.3], fog: 0.18, src: { screen: 0.7, codeL: 0.55, codeR: 0.55, deskGlow: 1.0 }, rig: { foh: [0.1, '#2fe06a', 'fore'] }, spot: { Mabel: 1.0 } }),
   loginWin: L({ amb: ['#12401f', 0.07], key: ['#c4ffd4', 0.03], fog: 0.1, src: { screen: 1.15 } }),
   change: L({ sky: 0.5, amb: ['#5a78c8', 0.2], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.14, village: 0.3 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' } }),
   changeNight: L({ sky: 0.6, amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.12, moon: 0.2 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' } }),
@@ -251,8 +253,8 @@ export const LOOKS = {
 const B = (k, every = 1, col = null) => ({ k, every, col });
 const PARTY = ['#ff4a5a', '#ffd24a', '#2fb0ff', '#5fd86a'], WARM = ['#ffb03a', '#ff7a4a', '#ffd27a'], COOL = ['#3f8cff', '#ff4fa8', '#40d8c0'];
 export const CUES = {
-  'wks-prologue': [[0, 'login', 0.6], [41, 'loginRed', 0.5], [48.95, 'dark', 0.3]],
-  'wks-code': [[0, 'code', 2.5], ['band', 'codeBand', 0.4]],
+  'wks-prologue': [[0, 'login', 0.6], [40.8, 'loginRed', 0.5], ['title', 'titleCard', 0.4]],
+  'wks-code': [['loginOut', 'code', 2.8], ['band', 'codeBand', 0.4]],
   'wks-a1-s1': [[0, 'morning', 2.4], ['@verse 1', 'morning', 1, B(0.12, 4)], ['@chorus 1', 'chorus', 0.8, B(0.2, 2, WARM)], ['@break', 'day', 1], ['@verse 3', 'morning', 1.5, B(0.12, 4)], ['@chorus 2', 'chorus', 0.8, B(0.2, 2, WARM)], ['@the greeting', 'day', 2, B(0.1, 4)], ['@verse 4', 'mabelAlone', 1.6], ['@chorus 3', 'chorus', 0.8, B(0.22, 2, WARM)], ['@greeting 2', 'day', 1.6, B(0.12, 4)], ['@build', 'chorus', 6, B(0.2, 2, WARM)], ['@big finish', 'finish', 0.7, B(0.2, 2, WARM)], ['$', 'day', 3]],
   'wks-a1-s2': [[0, 'shop', 2.5], ['@', 'shopSong', 3, B(0.1, 2)], ['@chorus 1', 'shopChorus', 0.8, B(0.18, 1, WARM)], ['@riff', 'shopSong', 1], ['@verse 2', 'shopMap', 1.6], ['@chorus 2', 'shopChorus', 0.8, B(0.18, 1, WARM)], ['$', 'shop', 3], ['teapot', 'shopCold', 2], ['shutters', 'shop', 1.5]],
   'wks-a1-s3': [[0, 'split', 2.5], ['@intro', 'splitHall', 2, B(0.12, 2)], ['@chorus 1', 'splitBoth', 0.8, B(0.2, 1, COOL)], ['@verse 2', 'splitShop', 1.4, B(0.08, 2)], ['@chorus 2', 'splitBoth', 0.8, B(0.2, 1, COOL)], ['@the middle', 'splitShop', 2], ['@verse 3', 'splitHall', 1.2, B(0.14, 2)], ['@chorus 3', 'splitBoth', 0.8, B(0.22, 1, COOL)], ['@strut 1', 'strut', 1, B(0.24, 1, COOL)], ['@strut 3', 'splitBoth', 2, B(0.2, 1, COOL)], ['@strut 4 and fade', 'strut', 3, B(0.16, 1, COOL)], ['$', 'split', 1.2], ['roof', 'roof', 3]],
@@ -317,7 +319,7 @@ export function lightAt(D, P, opt = {}) {
   return finish(cur, seg, t, beat ? { ...beat, k: beat.k * (was ? 1 : bk) } : was ? { ...was, k: was.k * (1 - bk) } : null, D, opt);
 }
 function finish(o, seg, t, beat, D, opt) {
-  o.extra = []; o.pulse = 1; if (!seg) return o; const s = seg.scene, id = s && s.id, song = s && s.songId && D.songs.get(s.songId), x = song ? t - s.song : 0;
+  o.extra = []; o.pulse = 1; if (!seg) { sweep(o, null, 0, D, opt); return o; } const s = seg.scene, id = s && s.id, song = s && s.songId && D.songs.get(s.songId), x = song ? t - s.song : 0;
   const mul = (k, f) => { if (o.src[k]) o.src[k] = o.src[k].map(v => v * f); };
   // THE BEAT: the rig's groups breathe on it and step through the colours, a group behind the next; the soft sources only a third as much
   if (beat && beat.k > 0.001 && (seg.k === 'bows' || (song && x > 0 && x < s.songSeconds))) {
@@ -329,6 +331,7 @@ function finish(o, seg, t, beat, D, opt) {
   }
   // the house lights of the Entr'acte: the curve the band's loudness is on; the light behind the curtain waits for the beat it goes up on
   if (seg.k === 'entracte') { const E = D.entr, h = houseEnt(E, t), up = ramp(t, E.curtain - 0.2, E.curtain + 3), a = blend(flat('dark'), flat('interval'), h), b = blend(a, flat('fete'), up); b.extra = []; b.pulse = 1; b.house = 0.92 * h; return spots(b, s, opt); }
+  sweep(o, seg, t, D, opt);
   if (id === 'wks-prologue' || id === 'wks-epilogue') { mul('screen', 0.93 + 0.07 * noise(t * 5, 3)); }
   if (id === 'wks-a1-s4' || id === 'wks-a2-s5') {              // the bus: its lamps come round the corner from the audience's right, and go
     const b = s.cues.bus, X = -13 + 6 * ramp(t, b, b + 9), g = s.cues.busGone, k = win(t, b - 1, b + 3, b + 9, b + 13) + (g ? win(t, g, g + 2, g + 5, g + 8) * 0.5 : 0);
@@ -337,6 +340,16 @@ function finish(o, seg, t, beat, D, opt) {
   if (id === 'wks-a1-s7' && x > 0) { const Q = song.sections.find(q => q[1] === 'the storm')[0]; if (x > Q) mul('hallBack', 0.86 + 0.14 * noise(t * 1.6, 8)); }
   if (o.ball > 0.01) o.ballAt = { p: [2.0, 4.6, 2.8], c: rgb('#ffe6d8'), w: o.ball * 0.6, turn: t * 0.22 };
   return spots(o, s, opt);
+}
+/* THE GREEN LIGHTS OVER THE AUDIENCE (Jack, 30 December: "at the stat green lightsmove around randomly over the audiance"). Six of the moving heads over the front
+   of the stage turn round and wander over the seats and the walls, each from one place picked by chance to the next: a soft pool where it falls, and
+   its beam. From when the house opens; stronger as the login goes wrong; gone as the town is uncovered. opt.now: the running clock while the show is held. */
+const seat = (i, n) => { const a = hash(i * 13.7 + n * 3.1), b = hash(i * 5.3 + n * 7.9 + 11), z = -7 - 25 * b; return [(a - 0.5) * (18 + 22 * b), a > 0.9 || a < 0.1 ? 4.5 : -0.9 + 0.13 * (-z - 7), z]; };
+export function sweepAt(D, seg, t) { if (!seg) return 0.7; if (seg.k === 'open') return 0.7 + 0.2 * t / seg.dur; const id = seg.scene && seg.scene.id; if (seg.k !== 'scene') return 0; if (id === 'wks-prologue') return 0.9 + 0.15 * ramp(t, 20, 42) + 0.1 * ramp(t, seg.scene.cues.title, seg.scene.cues.title + 2); if (id === 'wks-code') return 1.15 * (1 - 0.6 * ramp(t, 4, 9)) * (1 - ramp(t, seg.dur - 6, seg.dur - 0.5)); return 0; }
+function sweep(o, seg, t, D, opt) {
+  const k = sweepAt(D, seg, t); if (k < 0.01) return; const now = opt.now ?? (seg ? seg.t0 + t : 0);
+  RIG.e1.forEach((ch, i) => { const T = 3.4 + 1.7 * hash(i + 21), q = now / T + hash(i + 5) * 9, n = Math.floor(q), u = sm((q - n) / 0.86), a = seat(i, n), b = seat(i, n + 1), p = mix3(a, b, u), on = k * (0.72 + 0.28 * noise(now * 0.4, i + 30)), col = i % 3 === 1 ? '#8dff5a' : '#2dff78';
+    o.extra.push({ pos: [rx('e1', i), 9.4, 1.2], aim: p, cone: 7.5, r: 48, c: rgb(col).map(v => v * 2.4 * on), fall: 0.0012, in: 'house', id: 'sweep' }); o.rig[ch] = { l: 0.42 * on, c: rgb(col), f: b, g: 'sweep', T: T * 0.86 }; });
 }
 function spots(o, s, opt) {
   for (const [who, k] of Object.entries(o.spot)) { if (k < 0.004) continue; const p = (opt.where && opt.where(who)) || PLACE[(s && s.place) || 'green'], a = [p[0], (p[1] || 0) + 1.05, p[2]]; o.extra.push({ pos: SPOT.house, aim: a, cone: SPOT.cone, r: SPOT.r, c: rgb(SPOT.col).map(v => v * k), fall: SPOT.fall, in: 'stage', id: 'spot ' + who }); }
@@ -362,10 +375,10 @@ export function stubCompany() { return { stub: true, cast: [], setScene() {}, up
 
 /* ---------------------------------------------------------------- THE COMPUTER'S NOISES: the login's keys, buzzes, clicks and beeps, at the times the screen itself
    gives (indoors.events.login), made here out of nothing: no files. Over the login's recording, and small; each is played as the clock runs over it. */
-const NOISE = { key: [1500, 0.035, 'square', 0.05], enter: [900, 0.06, 'square', 0.07], click: [2200, 0.03, 'square', 0.05], buzz: [105, 0.55, 'sawtooth', 0.12], beep: [880, 0.16, 'sine', 0.09], granted: [660, 0.5, 'triangle', 0.12] };
+const NOISE = { key: [1500, 0.035, 'square', 0.05], enter: [900, 0.06, 'square', 0.07], click: [2200, 0.03, 'square', 0.05], buzz: [105, 0.55, 'sawtooth', 0.12], beep: [880, 0.16, 'sine', 0.09], granted: [660, 0.5, 'triangle', 0.12], stamp: [62, 0.42, 'triangle', 0.6], tear: [320, 0.24, 'sawtooth', 0.05], scratch: [240, 0.2, 'sawtooth', 0.06] };
 function noise1(x, what, lv) {
-  if (/off|slide|page/.test(what)) return null; const k = /buzz|alarm/i.test(what) ? 'buzz' : /enter/i.test(what) ? 'enter' : /key|type|letter/i.test(what) ? 'key' : /click|turn/i.test(what) ? 'click' : /grant/i.test(what) ? 'granted' : 'beep', [f, d, w, g] = NOISE[k], c = x.ctx, t = c.currentTime, o = c.createOscillator(), a = c.createGain(), lp = c.createBiquadFilter();
-  o.type = w; o.frequency.setValueAtTime(f * (k === 'key' ? 0.9 + 0.2 * hash(t * 7) : 1), t); if (k === 'granted') { o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(880, t + 0.14); o.frequency.setValueAtTime(1320, t + 0.28); } lp.type = 'lowpass'; lp.frequency.value = k === 'buzz' ? 700 : 5000;
+  if (/off|slide|page/.test(what)) return null; const k = NOISE[what] ? what : /buzz|alarm/i.test(what) ? 'buzz' : /enter/i.test(what) ? 'enter' : /key|type|letter/i.test(what) ? 'key' : /click|turn/i.test(what) ? 'click' : /grant/i.test(what) ? 'granted' : 'beep', [f, d, w, g] = NOISE[k], c = x.ctx, t = c.currentTime, o = c.createOscillator(), a = c.createGain(), lp = c.createBiquadFilter();
+  o.type = w; o.frequency.setValueAtTime(f * (k === 'key' ? 0.9 + 0.2 * hash(t * 7) : 1), t); if (k === 'granted') { o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(880, t + 0.14); o.frequency.setValueAtTime(1320, t + 0.28); } lp.type = 'lowpass'; lp.frequency.value = k === 'buzz' ? 700 : k === 'stamp' ? 400 : 5000; if (k === 'stamp') o.frequency.exponentialRampToValueAtTime(34, t + d); if (k === 'tear') o.frequency.exponentialRampToValueAtTime(1500, t + d); if (k === 'scratch') o.frequency.linearRampToValueAtTime(420, t + d);
   a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g * lv, t + 0.004); a.gain.setValueAtTime(g * lv, t + d * 0.6); a.gain.linearRampToValueAtTime(0, t + d); o.connect(lp); lp.connect(a); a.connect(x.input); o.start(t); o.stop(t + d + 0.02); o.onended = () => { o.disconnect(); lp.disconnect(); a.disconnect(); }; return k;
 }
 
@@ -445,7 +458,8 @@ export class Show {
   noises(P0, P1) {
     if (!this.fx || P1 <= P0 || P1 - P0 > 0.6) return; let x = null; for (const e of this.fx) { if (e.P < P0) continue; if (e.P >= P1) break; x = x || this.host.ctx(); if (!x) return; const lv = this.host.level(!!x.routed) * this.host.volume(); if (lv > 0.01) { noise1(x, e.what, lv); this.played = (this.played || 0) + 1; } }
   }
-  setNoises(of) { const at = { prologue: 'wks-prologue', intermission: 'wks-intermission', epilogue: 'wks-epilogue' }, l = []; for (const [p, id] of Object.entries(at)) { const g = this.D.segs.find(s => (s.k === 'scene' || s.k === 'interval') && s.scene.id === id); for (const e of of(p) || []) if (Number.isFinite(e.t) && g) l.push({ P: g.t0 + e.t, what: String(e.what) }); } this.fx = l.sort((a, b) => a.P - b.P); }
+  setNoises(of, opening) { const at = { prologue: 'wks-prologue', intermission: 'wks-intermission', epilogue: 'wks-epilogue' }, l = []; for (const [p, id] of Object.entries(at)) { const g = this.D.segs.find(s => (s.k === 'scene' || s.k === 'interval') && s.scene.id === id); for (const e of of(p) || []) if (Number.isFinite(e.t) && g) l.push({ P: g.t0 + e.t, what: String(e.what) }); } if (opening) { const S = id => this.D.segs.find(s => s.scene && s.scene.id === id && s.k === 'scene'), a = S('wks-prologue'), c = S('wks-code'); for (let i = l.length - 1; i >= 0; i--) if (l[i].P >= a.t0 + a.scene.cues.title && l[i].P < a.t0 + a.dur) l.splice(i, 1); for (const e of opening.title()) l.push({ P: a.t0 + a.scene.cues.title + e.t, what: e.what }); for (const e of opening.desk(c.scene.cues.band)) l.push({ P: c.t0 + e.t, what: e.what }); }
+    this.fx = l.sort((a, b) => a.P - b.P); }
   hush() { for (const e of this.els.values()) if (!e.a.paused) e.a.pause(); }
   play() { if (this.P < 0 || this.mode === 'after') this.P = 0; this.mode = 'play'; this.wall = 0; this.probe(); this.ui(true); this.host.changed(); return this.state(); }
   pause() { if (this.mode === 'play') this.mode = 'pause'; this.hush(); this.ui(true); this.host.changed(); return this.state(); }
