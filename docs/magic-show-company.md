@@ -28,7 +28,6 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 - `lives.js`: every object's one life: hand, pocket, a place on a piece, a place on the floor; carried between them. `deck.js`: 51 cards and the one that is chosen; the rope. In fa-07 the blocking itself takes things up and puts them down (`X.take`, `X.put`, … in `evening.js`), so a thing is where its carrier is. P1 alone is not enough: it passed while 39 objects crossed the stage at a walking pace with nobody near them. Garments that come off are one mesh that runs between the body and wherever it is gathered.
 - One of each: given `sets`, the pad, the big door card, the paper roll and the blue silk are the sets' own, taken up here; the sets' doubles of the rest are taken out once, at build.
 - `augustin` and `bell2` are two people, each with a whole evening. After fa-10 T0 the one in the house is `bell2`: the engine's lines for Augustin go to him from fa-12.
-- `v13` comes up in fa-01b and stays for its last trick: second row, audience right (`SEAT` in evening.js); keep that seat free.
 - `v7` is the plant. `v12` is the first volunteer of fa-08.
 
 ## The rows
