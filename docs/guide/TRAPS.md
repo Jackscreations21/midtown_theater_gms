@@ -3895,3 +3895,12 @@ include the place a failure would show — the corridor behind the house, not on
 - **`trapdoor` failed before the first session of the day** (1:00 am and 7:50 am; it passed at 10:20 am): `play.free()` says yes and `start()` rightly says the crew are still setting up. The check takes that answer now.
 - **A row's own number read as its speed.** The Worst-Kept Secret's dancers shook: the blocking tool appended each entry's index to it for sorting, and read the sixth field as the rate; a short entry had its index there, so the 24th thing somebody did ran 24 times too fast. Step a dance frame by frame and count how often the hips turn round (the company check's `dances` row).
 - **A browser cache in front of a planner.** `python -m http.server` sends no cache header, so a reload ran yesterday's `company.js` against today's file and 70 ways came out "stale". Serve with `Cache-Control: no-store` when a tool in the page writes a file.
+
+## From Double, Double's engine (2026-12-31, `dd-engine`)
+
+- **YouTube answers differently by address.** Seventeen music videos tried from `127.0.0.1`: sixteen refused (error 150). The same seventeen from `localhost`: sixteen played. Test the house music from `localhost`.
+- **No sound context until a real click.** `sopShared()` waits for a gesture, so a headless test that only calls `play()` hears nothing of what goes through Web Audio, and nothing says so. Send a mouse click first.
+- **Two recordings of one tune cannot be crossed over by two `<audio>` elements**: each starts some tens of milliseconds late, by its own amount. The hand-over schedules both on the audio clock, and the show's clock follows that.
+- **A rule for a light cue by a song's section name must try `pre-chorus` before `chorus`.**
+- **The stalls' steps to the stage hide the bottom right corner of a screen at the front.** Nothing that must be read goes there.
+- **A set shut behind a closed screen is still drawn.** 89,000 triangles stood behind the login; the group is off while the screen is shut, unless the camera is up there.

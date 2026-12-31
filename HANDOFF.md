@@ -229,6 +229,19 @@ compare the *same* production across stages instead.
 
 ---
 
+## DONE 2026-12-31: Double, Double on the Van Wezel's stage, the sets and the engine (#232 and its wiring)
+
+Jack: "lets start working on double double. i want it to have the same kind of start with the password fail then the spy stuff then it opens and the smae act2 opening"; "fully sung through"; "make it like the last show
+to where during long chnages the screen comes down and it does stuff and at intermision and befor and after the show stuff shwos on teh screen". The manual: `docs/double-double-production.md`.
+
+- **The third visiting show**, on the sixth's machinery made general (`PRODUCTIONS[key].visit`): `assets/double-double/show.js`, `screens.js` and its three picture files, `assets/double-double-show.json` from
+  `tools/double-double-show.py`. What the two spy shows share is in `assets/visiting-show/` (player, light kit, gauze); The Worst-Kept Secret's light was compared before and after and is the same.
+- **Ruled**: "i want it to be like the start of the last one where the desk is behinf the curtain then once its passed the loging and that stufff it lifts to show him": nothing in front of the screen (the script had Robin
+  seen from behind). Desk z 1.75, second screen on line set 10.
+- **His loop** before both spy shows and in their intervals ("when its show time have it go over to the original audio smoothley then it starts the act"): the hand-over is on the bar, on the audio clock.
+- **One button** for the visiting shows, with a list beside it.
+- **Not in it**: people, the deck crew, the house dressing. Not in the money or on the timetable.
+
 ## DONE 2026-12-31, the small hours: The Worst-Kept Secret, the full-show pass and the cast off the stage (#224 to #230)
 
 Jack, before going to bed: "after all this finnish i want you to have a helper go through the entire show and look for anything"; "i also dont want all the people to apear on the stage .

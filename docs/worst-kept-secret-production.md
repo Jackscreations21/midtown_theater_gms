@@ -6,7 +6,7 @@ banner **THE SIXTH SHOW**, and `assets/worst-kept-secret/show.js` (the clock, th
 
 ## Running it
 
-1. **The button in the top bar**: *Put on The Worst-Kept Secret* (*Worst-Kept Secret* under 1500 px). One press: whatever is on the Van Wezel's
+1. **The button in the top bar** (since Double, Double it is one button for the visiting shows: the arrow beside it picks this one, and it stays picked for the tab): *Put on The Worst-Kept Secret* (*Worst-Kept Secret* under 1500 px). One press: whatever is on the Van Wezel's
    stage is gone to the stores, the show stands set behind its own screen, its **Show panel** opens. Then the same button is *Put The
    Understudy back*. It stops The Understudy if it is playing. From the Midtown side (↗) it walks over first and is on when he gets there.
 2. **The panel**: Play, Pause, Stop, Skip the intermission, a scrub bar over the evening, a button per scene and per song (titles only) that plays from there. Show in
@@ -81,9 +81,10 @@ in its own store there (`KEEP` in show.js, IndexedDB); they play after a reload 
 
 ## THE HOUSE MUSIC
 
-Before the show (from when it is put on until the house lights go down) and after the bows (for up to 8 minutes), quiet instrumentals from YouTube, in a small player
+**Before the show and in the interval** a loop of his login recording plays instead, if it is on this computer, and goes over into the login on the bar (2026-12-31; `docs/double-double-production.md`, *The sound*).
+Without it, before the show (from when it is put on until the house lights go down), and always after the bows (for up to 8 minutes), quiet instrumentals from YouTube, in a small player
 in the corner: `assets/worst-kept-secret-house.json`, shuffled; add or take out a line there. `volume` is YouTube's own 0 to 100 (12), `fade` its seconds
-in and out. A video that will not play is passed over. It is off in the interval, away from the hall, and with *Music off* or the panel's *House music* button.
+in and out. A video that will not play is passed over. The YouTube music is off in the interval, away from the hall, and with *Music off* or the panel's *House music* button.
 None of the songs is one the show uses. Nothing is asked of YouTube before the show is on the stage. `MIDTOWN.worstKeptSecret.music`, `.musicNext()`, `.musicOn(false)`.
 
 ## The house dressed
