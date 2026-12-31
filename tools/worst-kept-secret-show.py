@@ -144,7 +144,7 @@ def main():
     rv = reveal(songs[1]); scenes.append({'id': 'wks-code', 'title': 'The code', 'seconds': round(CODE_SONG + rv, 2), 'under': {'id': 'wks-01', 'at': CODE_SONG},
                                           'cues': {'loginOut': 0, 'loginGone': 3.5, 'band': round(CODE_SONG + songs[1]['bars'][0][0], 2), 'codeOut': round(CODE_SONG + rv, 2)}, 'talk': []})
     for i, (h, sid) in enumerate(zip(heads, SCENES)):
-        a = h.end(); b = heads[i + 1].start() if i + 1 < len(heads) else len(two); body = two[a:b]; cut = re.search(r'^# (INTERMISSION|ACT TWO)', body, re.M); body = body[:cut.start()] if cut else body
+        a = h.end(); b = heads[i + 1].start() if i + 1 < len(heads) else len(two); body = two[a:b]; cut = re.search(r'^(# (INTERMISSION|ACT TWO)|\*Bows to the last chorus)', body, re.M); body = body[:cut.start()] if cut else body
         scenes.append(scene_talk(body, songs, sid, show_dirs))
     c = next(s for n, s in songs.items() if n == 4); own = json.load(open(glob.glob(os.path.join(scores, '04-*.json'))[0], encoding='utf-8')); k = 240 / own['bpm']
     ent = {'file': 'assets/audio/local/worst-kept-secret/04-ive-got-a-clipboard.mp3', 'downbeat': own['first_downbeat_s'], 'bpm': own['bpm'], 'sections': [[round(own['first_downbeat_s'] + s['bar'] * k, 2), s['name']] for s in own['sections']]}
