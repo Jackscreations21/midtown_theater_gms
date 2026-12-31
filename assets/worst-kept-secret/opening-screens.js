@@ -11,6 +11,7 @@ import { FONT, photographs } from './login-screen.js';
 import { BITS, changeAt, rollOf, checkBits, duck } from './change-screens.js';
 import * as INTERVAL from './interval-screen.js';
 import { SCENES, changeOf } from './plan.js';
+import { gauze } from '../visiting-show/gauze.js';
 const W = 1024, H = 476, G = '#59ff8d', PALE = '#d6ffe2', DIM = '#1c8a45', DARK = '#04200f', RED = '#ff4a3a';
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u => (u = cl(u), u * u * (3 - 2 * u)), hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 /* THE TIMES. title: seconds from its first glitch. desk: seconds of scene wks-code; `band` is the show file's cue. */
@@ -21,9 +22,6 @@ export function makeOpening(THREE, { login, code, z }) {
   /* THE GAUZE (Jack: "make it so when it has the mesh screen and makes the town look green it looks better"). Dark behind it, the cloth is a closed picture. As the light comes
      up behind (clear 0 → 1) its threads open: the picture's own bright marks stay on the mesh, everywhere else the town shows through the weave in its own colours, a little dimmed.
      Nothing green is laid over the town, and the page's light pass lights either the cloth (which takes none) or, once it is open, what is behind it. */
-  const gauze = m => { const u = m.userData.clear = { value: 0 }; m.transparent = true; m.userData.lxSelf = true; m.onBeforeCompile = sh => { sh.uniforms.uClear = u; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uClear;').replace('#include <map_fragment>', `#include <map_fragment>
-      { vec2 th = vMapUv * vec2(620., 290.), fw = fwidth(th); vec2 w = abs(fract(th) - .5) * 2.; float net = max(smoothstep(.55, .95, w.x) * (1. - smoothstep(.35, .9, fw.x)), smoothstep(.55, .95, w.y) * (1. - smoothstep(.35, .9, fw.y))), avg = .34 * max(smoothstep(.35, .9, fw.x), smoothstep(.35, .9, fw.y)); net = max(net * .62, avg);
-        float lum = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), mark = smoothstep(.10, .55, lum); diffuseColor.rgb *= mix(1., mark, uClear); diffuseColor.a = mix(1., clamp(.06 + .34 * net + mark * .95, 0., 1.), uClear); }`); }; m.customProgramCacheKey = () => 'wks gauze'; return m; };
   gauze(login.cloth.material); login.cloth.material.opacity = 1; login.setClear = v => { login.clear = cl(v); login.cloth.material.userData.clear.value = login.clear; login.cloth.material.userData.lxSkip = login.clear > .02; };
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide }); m.userData.lxSelf = true; return { c, g, t, m, key: '' }; };
   const A = mk(), B = mk(); gauze(A.m); A.m.name = 'worst-kept secret: opening front'; B.m.name = 'worst-kept secret: opening back'; const group = new THREE.Group(); group.name = "worst-kept secret: the opening's pictures"; group.userData.noCollide = true;

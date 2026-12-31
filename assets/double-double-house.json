@@ -1,0 +1,21 @@
+{
+ "note": "The quiet music in the house before Double, Double and after it: instrumentals from the four agencies' own worlds (1960s pop, disco, synth, country), embedded from YouTube and played in a shuffled order (docs/double-double-production.md, THE HOUSE MUSIC). Add or take out a line: id is what comes after v= in the video's address. None of these is a song the show itself rides, so nothing is given away. volume is YouTube's own 0 to 100.",
+ "volume": 12,
+ "fade": 4,
+ "after": 480,
+ "videos": [
+  {"id": "VD6izVzuIkU", "title": "Green Onions", "by": "Booker T. & The M.G.'s"},
+  {"id": "WslPSwEgQqE", "title": "Love's Theme", "by": "The Love Unlimited Orchestra"},
+  {"id": "L2cstHtZ4gQ", "title": "Axel F", "by": "Harold Faltermeyer"},
+  {"id": "NXftFvaKeIE", "title": "Mister Sandman", "by": "Chet Atkins"},
+  {"id": "MHQ6R67QG0Q", "title": "Apache", "by": "The Shadows"},
+  {"id": "RNgCiv7uPSE", "title": "The Hustle", "by": "Van McCoy"},
+  {"id": "cEVe0gcfT30", "title": "Crockett's Theme", "by": "Jan Hammer"},
+  {"id": "LpJ_gvfPldE", "title": "Last Date", "by": "Floyd Cramer"},
+  {"id": "8CmVxBmPdfw", "title": "T.S.O.P. (The Sound of Philadelphia)", "by": "MFSB"},
+  {"id": "tekfS0ktl7M", "title": "Foggy Mountain Breakdown", "by": "Lester Flatt and Earl Scruggs"},
+  {"id": "dzL3jvnmqPM", "title": "Walk, Don't Run", "by": "The Ventures"},
+  {"id": "wAoqmMAkgZ8", "title": "Yakety Axe", "by": "Chet Atkins"},
+  {"id": "Bel7WcHeUXY", "title": "Classical Gas", "by": "Mason Williams"}
+ ]
+}
