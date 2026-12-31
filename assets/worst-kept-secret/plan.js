@@ -48,7 +48,7 @@ export const SCENES = [
   { id: 'wks-a2-s1',        act: 2, place: 'fete',     sky: 'day',     seconds: 356, song: 22,  songSeconds: 278, work: 28 },
   { id: 'wks-a2-s2',        act: 2, place: 'shop',     sky: 'day',     seconds: 388, song: 80,  songSeconds: 290, work: 28 },
   { id: 'wks-a2-s3',        act: 2, place: 'garden',   sky: 'golden',  seconds: 362, song: 60,  songSeconds: 232, work: 28 },
-  { id: 'wks-a2-s4',        act: 2, place: 'fetenight', sky: 'dusk',   seconds: 402, song: 92,  songSeconds: 229, work: 48 },
+  { id: 'wks-a2-s4',        act: 2, place: 'fetenight', sky: 'dusk',   seconds: 402, song: 92,  songSeconds: 229, work: 54 },
   { id: 'wks-a2-s5',        act: 2, place: 'busstop',  sky: 'early',   seconds: 222, song: 48,  songSeconds: 121, work: 0, cues: { bus: 30 } },
   { id: 'wks-a2-s6',        act: 2, place: 'busstop',  sky: 'morning', seconds: 290, song: 32,  songSeconds: 253, work: 8 },   // blackout; the gauze in
   { id: 'wks-epilogue',     act: 2, place: 'login',    sky: 'night',   seconds: 95,  work: 0 },
@@ -74,7 +74,7 @@ export const POSE = {
 export const STORE = {
   shop: [11.55, -2.76, 0],                    // SL bay 1, inside to the house: it rolls straight on for Act Two scene 2, and turns on shopTurn for the outside
   garden: [-11.55, -3.08, 0],                 // SR bay 1, its upstage 2.03 m (the bus shelter's end of that bay stays free)
-  bus: [-11.55, -5.52, 90],                   // SR bay 2: OUTDOORS
+  bus: [-11.55, -5.15, 90],                   // SR bay 2: OUTDOORS
 };
 export const FLOORSPACE = {                   // [X0, X1, Z0, Z1]: loose furniture and carts
   indoors: [[-19.6, -15.7, -5.0, -0.7], [15.7, 16.6, -9.0, -0.7], [9.5, 16.5, -13.8, -9.8]],
