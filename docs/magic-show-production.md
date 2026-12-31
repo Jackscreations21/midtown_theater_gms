@@ -7,7 +7,7 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 ## Running it
 
 1. **The button in the top bar** puts it on at once; the arrow beside it lists all four visiting shows. The Show panel has Play, Pause, Stop, Skip the intermission, a scrub bar and a button for every number, by its title.
-2. `?production=fifth-ace` is the fixed page with it on (for tests); `&night=7` fixes what the night leaves to chance (otherwise each performance is another).
+2. `?production=fifth-ace` is the fixed page with it on (for tests); `&night=7` fixes what the night leaves to chance (otherwise it is another night each time the show is put on).
 3. Not on the timetable, not in the money. Nothing of it is fetched before the button.
    `MIDTOWN.fifthAce`: `state`, `on()`, `off()`, `press()`, `play()`, `pause()`, `stop()`, `seek(P)`, `item(id, t)`, `skipInterval()`, `panel()`, `light(P)`, `check(o)`.
 
@@ -48,7 +48,11 @@ legal move is, and never helps. It can be turned over, or put in the pocket. The
 
 Room is made in the hall's floor and understage for the set (`visit.cuts`, `visit.clear`) and put back afterwards. The walls and the arch are dressed (`house-dressing.js`, `docs/magic-show-scenery.md`); in a blackout its glimmer goes out too.
 
-Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
+The forestage lift stands level with the stage (`visit.forestage`), its stair rolled in. Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
+
+## The audience and the company's own seats
+
+Thirteen of the company sit in the house from the doors opening. The seats around them are kept empty of the audience (`wwKeep`, about twenty of 1,600), and sold again after the show.
 
 ## Checks
 
@@ -62,4 +66,6 @@ The design is a file outside the repository, and stays there. In this repository
 - `honest()` on the sets and the company: `[{ id, object, vmax, falls }]`. What failed by name: `MIDTOWN.fifthAce.raw.honest`.
 - The lamps the plot drives on the set by name: `SET_LAMPS` in `light.js`. `sets.auto` is false while the page runs them.
 - Light is part of how the numbers work. Sources are kept to boxes (`BOX`): do not widen `play`, `lane` or `couch`, and do not add front light to a look that has none, without the design open.
-- `stub.js` holds the stand-in company until `mods.company` names the real one, and a stand-in rig for tests with `mods.sets` null.
+- The company (`docs/magic-show-company.md`) is given `sets`, `show` and `night` as it is built, so the night is settled then. From `fa-12` the light follows `bell2` whenever a line is Augustin's.
+- `stub.js` is a stand-in rig and company, for tests with `mods` null.
+- A lamp or cloth whose shader moves its own corners is marked `lxShape`: the page's light pass then draws it where it is.
