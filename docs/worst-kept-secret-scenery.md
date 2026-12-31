@@ -138,4 +138,4 @@ Neither changes the whole picture more than three times in a second (the login's
 
 ### Check
 `check()`: budget (100,000 triangles, 62 draws), walls, grid, stair holes, the village's ground, speeds (2 m/s on the floor), nothing through anything else on stage, every
-mark, line sets, seek = play, both screens. It steps every change at half a second. It does not know the outdoors' pieces.
+mark, line sets, seek = play, both screens. It steps every change at half a second. It does not know the outdoors' pieces: both sets were stepped together through every change by hand (nothing touching on stage, 2026-12-30).
