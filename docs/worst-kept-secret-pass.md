@@ -69,12 +69,14 @@ Fixed since:
   that doubled back turning round in one frame. Everything somebody is doing is now mixed with whatever they have not finished leaving. 119 are left, most of them Mabel's forward roll and people running.
 - **Nobody sings or speaks with their back to the house.** Whoever the blocking has turned upstage opens out to a profile while they have the line (`toHouse` in company.js): Colin for 53 s of song 5, Crisp for 33 s of song 4,
   Mabel for 25 s of song 7, and the rest. Colin on the step in Act Two 2 keeps his back to the door: that is the joke.
+- The trench coats have creases now: drawn in at the belt, round the sleeves, deeper folds below, a darker hem.
 - People waiting in the wings glowed a little and could be seen from the stalls in the shop's scenes. Only a camera backstage gets that light now.
 
 Open:
 
 - Len waits about 14 minutes in the wing after Act Two 1; there was no way down for him. What is in a hand goes with whoever leaves and is gone. The stairs use the level walk. The deck crew in the wings are black shapes.
-- Colin's knitted hat under his cap; trench coats too smooth; no bicycles at the end of song 1; people outside the shop window in song 5 hard to see.
+- Colin's knitted hat shows under his postman's cap: it is part of the figure's head. The people outside the shop window in song 5 are behind its net curtain; more than twice the light on them made no
+  difference, so that was taken out again. No bicycles at the end of song 1.
 
 ## Open: for Jack
 
