@@ -55,7 +55,8 @@ export async function build(ctx) {
   }
   const flush = () => { if (dirty) { K.write(); dirty = false; } };
   api.setScene = (id, t = 0, S2) => { const s = sceneOf(id); if (!s) return false; Object.assign(state, { id, n: s.n, t: Math.max(0, t), S: S2 }); pose(); return true; };
-  api.update = dt => { state.time += dt; K.TIME.value = state.time % 3600; if (dt > 0) { K.chaseT = (K.chaseT + dt) % 1100; const w = CHASE.has(state.id) ? 1 : 0; K.chase += (w - K.chase) * Math.min(1, dt * .8); if (Math.abs(w - K.chase) < .004) K.chase = w; } dirty = true; flush(); };
+  /* dt: the frame's. While a show is held the page asks for a frame with 0; then it is the time since the last one that counts (at most a tenth of a second), so that the chase and the smoke go on */
+  let seenAt = 0; api.update = given => { const now = performance.now(), dt = given > 0 ? given : seenAt ? Math.min(.1, (now - seenAt) / 1000) : 0; seenAt = now; state.time += dt; K.TIME.value = state.time % 3600; if (dt > 0) { K.chaseT = (K.chaseT + dt) % 1100; const w = CHASE.has(state.id) ? 1 : 0; K.chase += (w - K.chase) * Math.min(1, dt * .8); if (Math.abs(w - K.chase) < .004) K.chase = w; } dirty = true; flush(); };
   /* the two reflectors: call before the main picture while the cabinet is on; it answers how many it drew */
   api.reflect = (renderer, scene, camera) => { const on = pieces.cabinet.group.visible && Math.abs(state.at.cabinet.x) < 8.5; mirrors.setOn(on ? 1 : 0); return on ? mirrors.render(renderer, scene, camera) : 0; };
   api.hand = (k, v) => { if (v === null || v === undefined) delete hand[k]; else hand[k] = v; pose(); }; api.setHand = ids => { held.clear(); (ids || []).forEach(i => held.add(i)); }; api.sync = () => { dirty = true; flush(); group.updateMatrixWorld(true); };

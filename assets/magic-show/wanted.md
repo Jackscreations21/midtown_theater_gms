@@ -40,7 +40,7 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The house:** `house-dressing.js`, as the earlier shows' (`update(t, state, sceneId)`), plus `D.cue(sceneId, t)` each frame while the show plays, `D.set({ … })` by hand, `D.uv` and `D.uvLamps` (world) for the cards' other lamp. `await D.ready` before the first picture. The door cards: `sets.propSet.doorCards()` → eight fronts, the plain side's material and `uv.value`.
 
 - **Work mode:** `sets.setWork(true | false)`. Everything of the show's light out, flat white on whatever is solid; off, and it is as it was. `sets.work` says which. It lights only the set: the people and the hall need the page's own `work`. It holds whatever the plot writes meanwhile.
-- **The slow chase** is the set's own, in fa-preshow, fa-intermission and fa-after, on top of the level the plot gives `portal lamps`. It needs `sets.update(dt)` with the frame's real `dt` each frame, also while the show is held.
+- **The slow chase** is the set's own, in fa-preshow, fa-intermission and fa-after, on top of the level the plot gives `portal lamps`. It runs off `sets.update(dt)`; where the page only calls `update(0)`, as it does while the show is held, off the time between those calls. Nothing to add in the page.
 - `inner lamps` and `column lamps` are gone: all three trusses are `portal lamps`.
 
 ## For the company
