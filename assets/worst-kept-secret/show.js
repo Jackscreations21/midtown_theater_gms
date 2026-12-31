@@ -164,8 +164,8 @@ export const LOOKS = {
   code: L({ amb: ['#0b3a1c', 0.06], key: ['#a8ffc4', 0.03], rim: ['#4dff86', 0.2], fog: 0.14, src: { screen: 0.8, codeL: 0.2, codeR: 0.2 }, spot: { Mabel: 0.55 } }),
   codeBand: L({ amb: ['#0f4a24', 0.08], key: ['#b8ffce', 0.035], rim: ['#4dff86', 0.3], fog: 0.18, src: { screen: 1.0, codeL: 0.5, codeR: 0.5 }, rig: { foh: [0.1, '#2fe06a', 'fore'] }, spot: { Mabel: 0.95 } }),
   loginWin: L({ amb: ['#12401f', 0.07], key: ['#c4ffd4', 0.03], fog: 0.1, src: { screen: 1.15 } }),
-  change: L({ amb: ['#5a78c8', 0.2], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.14, village: 0.3 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' } }),
-  changeNight: L({ amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.12, moon: 0.2 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' } }),
+  change: L({ sky: 0.5, amb: ['#5a78c8', 0.2], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.14, village: 0.3 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' } }),
+  changeNight: L({ sky: 0.6, amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.12, moon: 0.2 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' } }),
   // Thursday, half past seven: the sun just over the roofs
   morning: L({ src: { sun: 0.86, frontC: 0.22 }, tint: { sun: '#ffe6bc', village: '#ffe8c0' }, rig: { e2: [0.1, '#ffdca4', 'down'] } }, DAY),
   day: DAY,
