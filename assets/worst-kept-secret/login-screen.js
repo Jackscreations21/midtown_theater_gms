@@ -37,10 +37,11 @@ BEATS.epilogue = epilogueBeats();
 /* ---- the 5 x 7 dot letters: seven rows of five bits */
 const F = {}; `A 0E 11 11 1F 11 11 11|B 1E 11 11 1E 11 11 1E|C 0E 11 10 10 10 11 0E|D 1E 11 11 11 11 11 1E|E 1F 10 10 1E 10 10 1F|F 1F 10 10 1E 10 10 10|G 0E 11 10 17 11 11 0F|H 11 11 11 1F 11 11 11|I 0E 04 04 04 04 04 0E|J 07 02 02 02 02 12 0C|K 11 12 14 18 14 12 11|L 10 10 10 10 10 10 1F|M 11 1B 15 15 11 11 11|N 11 19 15 13 11 11 11|O 0E 11 11 11 11 11 0E|P 1E 11 11 1E 10 10 10|Q 0E 11 11 11 15 12 0D|R 1E 11 11 1E 14 12 11|S 0F 10 10 0E 01 01 1E|T 1F 04 04 04 04 04 04|U 11 11 11 11 11 11 0E|V 11 11 11 11 11 0A 04|W 11 11 11 15 15 1B 11|X 11 11 0A 04 0A 11 11|Y 11 11 0A 04 04 04 04|Z 1F 01 02 04 08 10 1F|0 0E 11 13 15 19 11 0E|1 04 0C 04 04 04 04 0E|2 0E 11 01 06 08 10 1F|3 1F 02 04 02 01 11 0E|4 02 06 0A 12 1F 02 02|5 1F 10 1E 01 01 11 0E|6 06 08 10 1E 11 11 0E|7 1F 01 02 04 08 08 08|8 0E 11 11 0E 11 11 0E|9 0E 11 11 0F 01 02 0C|. 00 00 00 00 00 0C 0C|: 00 0C 0C 00 0C 0C 00|, 00 00 00 00 0C 04 08|" 0A 0A 0A 00 00 00 00|? 0E 11 01 02 04 00 04|! 04 04 04 04 04 00 04|* 00 04 15 0E 15 04 00|_ 00 00 00 00 00 00 1F|- 00 00 00 0E 00 00 00|# 1F 1F 1F 1F 1F 1F 1F`.split('|').forEach(s => { const [c, ...r] = s.split(' '); F[c] = r.map(h => parseInt(h, 16)); });
 
+export { F as FONT };
 const CW = 2048, CH = 952, GREEN = '#59ff8d', PALE = '#d6ffe2', DIM = '#23a553', RED = '#ff4a3a', PINK = '#ffd0c4';
 
 /* ------------------------------------------------------------------ the nine photographs, each painted 360 x 360 */
-function photographs() {
+export function photographs() {
   const N = 360, mk = f => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round'; f(g); const v = g.createRadialGradient(180, 170, 120, 180, 180, 270); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,14,10,.5)'); g.fillStyle = v; g.fillRect(0, 0, N, N); return c; };
   let sd = 77; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
   const lin = (g, y0, y1, ...cs) => { const q = g.createLinearGradient(0, y0, 0, y1); cs.forEach((c, i) => q.addColorStop(i / (cs.length - 1), c)); return q; };

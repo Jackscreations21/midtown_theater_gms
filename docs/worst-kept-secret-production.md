@@ -31,14 +31,23 @@ direction with its time). It holds names and seconds only: no line of the script
 
 ## The evening
 
-House down 7 s · Prologue 49 · **the code** 19 · Act One's seven scenes and their changes · curtain in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
+House down 7 s · Prologue 49 · **her computer** 26 · Act One's seven scenes and their changes · curtain in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
 scenes · Epilogue 93 · bows 66 · house up. About 1 hour 41 minutes with the intermission.
 
-**The code** (`wks-code`; the owner: "i want it to be mable in like a matrix type thing pretending to do spy like stuff then it raises up and shows the
-actual set"). The login screen goes out over 3.5 s; behind it is a second drop of falling green code, MABEL alone in front of it. Song 1's
-recording starts 5.0 s in: its own silence, then the band's first note at 7.7 s. The house curtain goes out behind the code, unseen. The code goes up on the
-first beat of the band's bar 8: that is Scene 1's t = 0, the town already there, and verse 1 starts 4.2 s later. So song 1's `at` in Scene 1 is
-below zero (-13.95). `CODE_SONG` and `REVEAL_BAR` in the tool set it.
+### THE OPENING (Jack, 2026-12-30)
+
+`assets/worst-kept-secret/opening-screens.js` paints it; its `TITLE` and `DESK` hold every time.
+
+1. **The house open**: green moving heads wander over the seats and the walls (`sweep` in show.js: six heads, places picked by chance, until Mabel's screen goes up), and the
+   big screen idles: the Ministry's crest, a radar over a map of the town, status lines. Both run while the show stands at the top.
+2. **The login**, as before, on "It's a Seal".
+3. **The title card** glitches in on LOCKED OUT at 47.4 s: black bars over the title; the first comes off on the recording's last note (48.8 s), the rest and a TOP SECRET stamp,
+   crossed out, and a duck at the keyhole in the silence after it. 6.5 s in all, 4.5 of them in `wks-code`. Meanwhile, in the dark, the desk goes round on a turntable.
+4. **Her computer** (`wks-code`, 25.9 s): the title goes up (4.5 to 7.7 s) on Mabel at her desk, facing the house, and behind her what is on her computer. She types KNOWS? NO against
+   five people; behind her back each turns to YES. The band's first note is her last flourish (14.6 s); the duck looks into the camera; ACCESS GRANTED, TO EVERYBODY.
+   Song 1's recording starts 11.9 s in (its own silence first). The house curtain goes out behind it all, unseen.
+5. On the band's bar 8 that screen goes up on the town: Scene 1's t = 0, verse 1 4.2 s later, so song 1's `at` there is below zero (-13.95). Mabel waves and goes down with her desk on
+   the lift, and is next seen as the hedge. `BAND`, `TITLE`, `TITLE_LEN` and `REVEAL_BAR` in the tool set it.
 
 **The Entr'acte** (`entr()` in show.js). The Circus band from its first note, at about -18 dB, with the house lights up for 8.8 s. They fade for
 43.8 s, through verse 1 and the pre-chorus, and the band grows on the same curve: the darker the house, the louder. Blackout and full strength are the

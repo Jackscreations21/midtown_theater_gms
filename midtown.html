@@ -46612,7 +46612,7 @@ async function wwBuild() {
     scene.add(g); WW.scene = null; WW.note = note; WW.dirty = true;
     WW.show = new M.Show(D, { stage: document.getElementById('stage') || document.body, level: routed => routed ? bldLevel('vw') : undPlace(), volume: () => THREE.MathUtils.clamp(SHW.vol ?? 1, 0, 1), ctx: wwSoundCtx, changed: () => { WW.dirty = true; requestRender(); }, view: () => { if (!walking && VIEWS[WW_SEAT]) go(WW_SEAT); }, hud: () => wwBtnText() });
     if (two && D.raw.login.beats && WW.api.indoors.screen && WW.api.indoors.screen.retime) { WW.api.indoors.screen.retime('prologue', D.raw.login.beats); }   // (the login's moments on the recording's own attacks)
-    if (two && WW.api.indoors.events && WW.api.indoors.events.login) WW.show.setNoises(q => WW.api.indoors.events.login(q));
+    if (two && WW.api.indoors.events && WW.api.indoors.events.login) WW.show.setNoises(q => WW.api.indoors.events.login(q), WW.api.indoors.events.opening);
     if (WW.coMod && WW.people) await wwDressAll(WW.coMod); if (WW.api.crew && !two) WW.api.crew.setScene('intermission', 120);   // (the crew drawn once with everybody else in the warm-up)
     // THE WARM-UP: every program of the show compiled off the frame, hidden, before it is seen (TRAPS: the load clock round)
     wwDrive(true); const vis = []; g.traverse(o => { if (!o.visible) { vis.push(o); } }); for (const o of vis) o.visible = true; g.visible = false;
@@ -46774,7 +46774,7 @@ function wwLightTick(dt) {
   if (!WW.lit) { WW.lit = true; WW.save = { work: LX.work.level, haze: LX.hazeBase, fill: COS_FILL.value }; COS_FILL.value = 0; LX.work.dur = null; if (rig && !rig.visible) setRig(true); WW.lookP = NaN; }
   if (!UAIR.light) { undAirBuild(); UAIR.gate = 1; }
   if (UAIR.gate) { if (UAIR.gate === 1 && !PERF_WARM.busy) { UAIR.gate = 2; perfWarm(); } else if (UAIR.gate === 2 && !PERF_WARM.busy) UAIR.gate = 0; }   // (THE AIR'S GATE, as the Understudy's)
-  const P = WW.show.P, cq = WW.S && WW.S.act === 2 && WW.api.act2 && WW.api.act2.concert && M.concertLight ? WW.api.act2.concert.look() : null, L = WW.lookP === P && !WW.dirty ? WW.look : cq ? M.concertLight(M.lightAt(WW.D, P), cq) : M.lightAt(WW.D, P, { where: wksWhere }), same = L === WW.look; WW.look = L; WW.lookP = P;   // (the band's side and back light in its own rig's colours)
+  const P = WW.show.P, cq = WW.S && WW.S.act === 2 && WW.api.act2 && WW.api.act2.concert && M.concertLight ? WW.api.act2.concert.look() : null, L = WW.lookP === P && !WW.dirty && !WW.anim ? WW.look : cq ? M.concertLight(M.lightAt(WW.D, P), cq) : M.lightAt(WW.D, P, { where: wksWhere, now: WW.amb }), same = L === WW.look; WW.look = L; WW.lookP = P;   // (the band's side and back light in its own rig's colours)
   const air = UAIR.q > 0 && !UAIR.gate;
   if (air !== UAIR.on) { UAIR.on = air; UAIR.light.visible = UAIR.haze.visible = air; UHDR.snap = true; UAIR.key = WW.which; if (!air) undAirOff(); }
   UHDR.dt = dt;
@@ -46799,7 +46799,7 @@ function wwLightTick(dt) {
     for (const [ch, e] of wwRigMap()) {
       const q = L.rig[ch], lv = q ? THREE.MathUtils.clamp(q.l * WW.gain.rig, 0, 1) : 0, was = e.l;
       if (q && lv > 0.002) {
-        const f = q.f ? q.f.join() : ''; if (f && f !== e.f && e.r.mover) { e.f = f; const p = q.f, W = new THREE.Vector3(p[0] + UAIR_OFF.x, p[1] + UAIR_OFF.y, p[2]); showAim(e.r.unit, W, was < 0.03 ? 0 : 1.5, was < 0.03); }
+        const f = q.f ? q.f.join() : ''; if (f && f !== e.f && e.r.mover) { e.f = f; const p = q.f, W = new THREE.Vector3(p[0] + UAIR_OFF.x, p[1] + UAIR_OFF.y, p[2]); showAim(e.r.unit, W, was < 0.03 ? 0 : q.T || 1.5, was < 0.03); }
         if (!e.col || Math.abs(e.col[0] - q.c[0]) + Math.abs(e.col[1] - q.c[1]) + Math.abs(e.col[2] - q.c[2]) > 0.012) { e.col = q.c.slice(); lxSet(e.r.unit, { color: new THREE.Color(q.c[0], q.c[1], q.c[2]) }, 0); }
       }
       if (Math.abs(lv - was) > 0.003 || (lv === 0 && was > 0)) { e.l = lv; lxSet(e.r.unit, { level: lv }, 0); }
@@ -46849,6 +46849,7 @@ function wwTick(dt) {
     if (WW.grid && seen && (walking || camera.position.z > -4) && WW.grid.work(2.5)) lxStale();
     const st = WW.S; if (st && (st.id === 'curtain-call' || st.id === 'wks-bows') && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call' && st.id !== 'wks-bows') WW.clapped = false;
   }
+  if (WW.which === WKS && WW.show && WW.phase === 'on' && seen) { WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get('wks-a1-s1').P; WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors.opening) WW.api.indoors.opening.update(dt); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
   wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which === WKS) { wksLift(true); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
   if (on) requestRender();
   return on || WW.phase === 'loading';
@@ -46995,7 +46996,7 @@ function wksDrive(force) {
   if (WW.phase === 'on') { wwLines(WKS); wwPropsOn(true); }
   // (their lamps and the painted sky as the scenery itself has just set them: wksGlow takes them down with the look)
   { const G = WW.glow || (WW.glow = { p: [], m: [], sky: null, k: 1 }); if (!G.p.length) for (const m of [A.outdoors, A.indoors]) { for (const [n, x] of Object.entries(m.practicals || {})) G.p.push({ n, x, base: 0, at: -1 }); m.group.traverse(o => { if (o.material && o.material.userData.lxSelf && o.material.uniforms && o.material.uniforms.k) G.sky = o.material.uniforms.k; else if (o.material && o.material.userData.lxSelf && o.material.color && !G.m.some(q => q.m === o.material)) G.m.push({ m: o.material, base: o.material.color.clone(), set: null }); }); } for (const q of G.p) { q.base = q.x.level ?? 1; q.at = q.base; } if (G.sky) { G.k = G.sky.value; } for (const q of G.m) if (!q.set || !q.set.equals(q.m.color)) { q.base.copy(q.m.color); q.set = null; } }
-  if (A.company) A.company.setScene(S.id, S.t, S);
+  if (A.company) { if (!A.company.ride && !A.company.stub) A.company.ride = wksRide; A.company.setScene(S.id, S.t, S); }
   if (A.crew) { const L = WW.D.scenes, i = L.findIndex(s => s.id === S.id), p = L[i - 1]; if (!S.change && S.t < 4 && p && p.work) A.crew.setScene(p.id, p.seconds + WW.D.segs.find(g => g.k === 'change' && g.scene === p).dur + S.t); else A.crew.setScene(S.id, S.t); }   // (the last of the crew are still walking off as the next scene's light comes up)
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }
   requestRender(); return S;
@@ -47015,6 +47016,11 @@ function wksUnd(on) {
   if (on) { const t0 = performance.now(); if (!WW.und) WW.und = new Map(); for (const o of wksUndSeen(true)) { if (!WW.und.has(o)) WW.und.set(o, o.layers.mask); o.layers.mask = 0; } WW.undMs = Math.round(performance.now() - t0); }
   else if (WW.und) { for (const [o, m] of WW.und) o.layers.mask = m; WW.und = null; WW.undAt = null; }
   requestRender();
+}
+// Mabel at her desk goes where the desk goes: round on its turntable under the title card, and down on the lift
+function wksRide(who, s, id, t) {
+  const I = WW.api.indoors; if (who !== 'mabel' || s.seat === null || !/^wks-(prologue|code|a1-s1)$/.test(id) || !I.pieces || !I.pieces.desk) return; const d = I.pieces.desk.group.position, a = (I.deskTurn || 0) * Math.PI / 180, x = -d.x, z = -d.z, dx = s.x - x, dz = s.z - z, c = Math.cos(a), v = Math.sin(a);
+  s.x = x + dx * c + dz * v; s.z = z - dx * v + dz * c; s.yaw += a; s.y += I.lift || 0;
 }
 function wksGlow(L) {
   const G = WW.glow; if (!G) return; if (G.sky) { const v = G.k * L.sky; if (Math.abs(G.sky.value - v) > 1e-3) G.sky.value = v; }
