@@ -49,7 +49,16 @@ def song(path, loc):
     # the bars: a piecewise straight line [second, bar], a point a section (the bands that drift keep to it within a tenth or two)
     bars = [[round(T(s['bar']), 3), s.get('music_bar', s.get('form_bar', s['bar']))] for s in d['sections']]
     e = d['sections'][-1]; eb = e.get('music_bars', e['bars']); et = T(e['bar'] + e['bars']); bars.append([round(et, 3), bars[-1][1] + eb])
-    names = [s['name'] for s in d['sections']]; sing = []
+    # song 7 changes speed inside (its notes: the courtroom rises to about 150, the storm is 137.5): its count runs at each part's own speed
+    if d['n'] == 7:
+        own, b = {'the courtroom': 148.0, 'the storm': 137.5}, 0.0
+        for i, s in enumerate(d['sections']): bars[i][1] = round(b, 3); b += (bars[i + 1][0] - bars[i][0]) * own.get(s['name'], d['bpm']) / 60 / bpb
+        bars[-1][1] = round(b, 3)
+    # a section whose music does not run straight on into the next one's count (the tempo changes): its own last bar just before the join
+    for i in range(len(d['sections']) - 1, 0, -1):
+        p, q = d['sections'][i - 1], bars[i]; n0 = bars[i - 1][1] + p.get('music_bars', p['bars'])
+        if d['n'] != 7 and abs(n0 - q[1]) > 0.75: bars.insert(i, [round(q[0] - 0.01, 3), n0])
+    sing = []
     for v in d['voices']:
         for l in v['lines']:
             ns = l['notes'];
