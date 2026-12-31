@@ -23,11 +23,16 @@ export const SEATS = { S1: [0, .22, -5.8], S2: [8.7, .22, -3.7], S3: [-8.7, .22,
 export const PITCH = 1.07;
 export const RIG = {
   overhead: { set: 3, Z: -1.84, y: 8.36, w: .40, half: 7.4, unit: 1.55, n: 9 },
-  portal:   { set: 9, Z: -3.20, X: 6.90, w: .54, top: 7.84, lamps: 7, y0: .55, header: { y: 7.56, lampY: 7.22, battenY: 6.98, n: 11, pitch: 1.15 }, blind: [2.35, 5.05], ribbon: { w: 8, h: .46, y: 7.57, Z: -2.93 } },
-  inner:    { set: 32, Z: -8.51, X: 4.40, w: .42, y0: 2.12, top: 6.62, lamps: 5, l0: 2.52, pitch: .94, header: { y: 7.16, half: 6.3, w: .40 }, blind: [2.95, 4.75] },   // hung clear of the people who pass under
-  columns:  { set: 35, Z: -9.20, X: 1.02, w: .34, y0: 4.55, top: 7.45, lamps: 4, l0: 4.90, pitch: .76, blind: [4.75, 6.35], bx: .47 },
-  upstage:  { set: 38, Z: -9.89, y: 5.92, X: [1.75, 5.65], w: .30, spots: [2.75, 4.75], washes: [2.10, 3.75] },
-  ring:     { Z: -11.00, y: 2.34, inner: { n: 10, r: .92 }, truss: { r: 1.38, w: .24, dots: 72 }, outer: { n: 16, r: 1.79 }, emblem: .44, step: { half: 2.0, Z0: -10.42, Z1: -9.72, h: .30 } },
+  /* THE THREE MAIN TRUSSES, alike: two towers and a header with the same lamps, hung a little off the deck with a moving head under each tower. dh: how much higher they hang while people work
+     where they stand (track `rig.up`, 0 in place to 1 up): the first never moves; nobody sees the other two go, for the Black is in. The first keeps the name the rest of the show knows it by. */
+  main: [{ n: 1, set: 9, Z: -3.20, X: 6.90, header: 11, dh: 0, key: 'outer' }, { n: 2, set: 32, Z: -8.51, X: 5.60, header: 9, dh: 2.05, key: 'inner' }, { n: 3, set: 40, Z: -10.35, X: 4.90, header: 7, dh: 1.85, key: 'centre' }],
+  tower:    { w: .54, y0: .85, top: 7.84, lamps: 7, l0: 1.20, pitch: .97, head: .385, blind: [2.35, 5.05] },
+  portal:   { set: 9, Z: -3.20, X: 6.90, w: .54, top: 7.84, header: { y: 7.56, lampY: 7.22, battenY: 6.98, n: 11, pitch: 1.15 }, ribbon: { w: 8, h: .46, y: 7.57, Z: -2.93 } },
+  /* THE EYE at the very back: an almond of truss with sixteen lamps along it, and in it our ring, with the spade for a pupil. b: half its height; it rises with the other two */
+  eye:      { set: 45, Z: -11.50, y: 2.62, a: 4.20, b: 1.98, w: .22, lamps: 16, dh: 2.30 },
+  ring:     { Z: -11.50, y: 2.62, inner: { n: 10, r: .92 }, truss: { r: 1.38, w: .20, dots: 72 }, emblem: .44, step: { half: 2.0, Z0: -10.42, Z1: -9.72, h: .30 } },
+  /* the same eye, smaller, on the face of the black front cloth */
+  clothEye: { y: 4.45, a: 3.60, b: 1.50, w: .13, z: .13, lamps: 14, ring: .78 },
   floor:    { Z: -.22, n: 9, pitch: 1.62, quads: [[-3.24, -1.02], [3.24, -1.02]], wedges: [[-6.0, -.45], [-.95, -.42], [.95, -.42], [6.0, -.45]] },
   low:      { X: 5.62, Z: -3.05, y: .36 }, booms: [{ X: 7.08, Z: -9.38, y: 1.95 }, { X: 6.75, Z: -10.55, y: 2.10, star: 1 }],
   floorBattens: { Z: -11.63, list: [[-5.4, 1.2], [-3.4, 1.2], [3.4, 1.2], [5.4, 1.2]] },
@@ -36,7 +41,7 @@ export const RIG = {
 /* THE LED SCREEN. 7.0 by 4.1 keeps the photographs' proportion to the portal from the stalls at this depth (the design's 10 by 6 would hide the portal). Ordinary place: out. */
 export const SCREEN = { set: 16, Z: -4.83, w: 7.0, h: 4.1, deck: .10, mid: 1.75, high: 3.28, out: 12.5, truss: .30 };
 export const CLOTHS = {   // half width, height, out trim
-  FC: { set: 14, z: 4.34, half: 7.5, h: 8.0, out: 10.8, label: 'FRONT CLOTH' }, MB: { set: 17, z: 5.06, half: 7.5, h: 7.4, out: 10.6, label: 'SCREEN BLACK' }, BD: { set: 29, z: 7.82, half: 8.0, h: 9.0, out: 10.0, open: 2.3, label: 'THE BLACK' },
+  FC: { set: 14, z: 4.34, half: 7.5, h: 8.0, out: 10.8, label: 'EYE CLOTH' }, MB: { set: 17, z: 5.06, half: 7.5, h: 7.4, out: 10.6, label: 'SCREEN BLACK' }, BD: { set: 29, z: 7.82, half: 8.0, h: 9.0, out: 10.0, open: 2.3, label: 'THE BLACK' },
 };
 /* THE SPARK UNITS (design frame): the twenty-one of the portal, `L1`..`L6`, `R1`..`R6` up the towers, `H1`..`H9` across the header, along the picture plane and never at the house;
    `F1`..`F6` fountains on the deck; `T1`..`T4` falls from over the stage. v: m/s; life: seconds a spark burns. */
@@ -87,6 +92,8 @@ export const smooth = EASE.move;
    stands somewhere at the end of a scene stands there at the start of the next. */
 export const PLACE = { frameHome: [0, 6.4], frameWing: [10.6, 6.4], tableHome: [0, 6.3], tableWing: [-11.3, 5.0], tableAside: [-2.6, 6.3], cabHome: [0, 6.4], cabWing: [-12.88, 2.0], cabAfter: [-10.5, 8.42], cage: [-4.5, 6.4], carK: [0, 8.87], carWing: [11.7, 10.72], lifterOn: [0, 8.6], lifterOff: [-12.65, 8.72], palletOff: [-11.7, 10.72], chest: [2.4, 1.32] };
 let TR = null;
+/* the seconds of the interval in which the stage behind stands open, trusses in place, so that all of it can be seen */
+export const RIGIN = [330, 696];
 export function retime() {
   const c = (id, k, d = 0) => (sceneOf('fa-' + id).cues[k] ?? d), P = PLACE, t6 = c('06', 'T0', 200), t10 = c('10', 'T0', 120), d1 = sceneOf('fa-01').cues, last = c('11', 'last', 200), t7 = c('07', 'dark', 5.2), B = SCENES.length, end = id => sceneOf('fa-' + id).seconds;
   const L = {
@@ -94,7 +101,7 @@ export function retime() {
     'screen.y': [SCREEN.deck, ['01', 2.57, 11, SCREEN.out, 'move'], ['01b', end('01b') - 14, end('01b') - 4, SCREEN.deck, 'move'], ['03', 1, 11, SCREEN.out, 'move'], ['04', end('04') - 12, end('04') - 2, SCREEN.deck, 'move'], ['splice', 1, 11, SCREEN.out, 'move'], ['intermission', 4, 14, SCREEN.deck, 'move'], ['07', t7, t7 + 8.3, SCREEN.out, 'move'], ['10', end('10') - 12, end('10') - 2, SCREEN.deck, 'move'], ['12', 1, 11, SCREEN.out, 'move'], ['after', 3, 12, SCREEN.high, 'move']],
     'MB.y': [CLOTHS.MB.out, ['01b', end('01b') - 14, end('01b') - 4, 0, 'move'], ['03', 1, 10, CLOTHS.MB.out, 'move'], ['04', end('04') - 12, end('04') - 2, 0, 'move'], ['splice', 1, 10, CLOTHS.MB.out, 'move'], ['intermission', 4, 14, 0, 'move'], ['intermission', 300, 310, CLOTHS.MB.out, 'move'], ['10', end('10') - 12, end('10') - 2, 0, 'move'], ['12', 1, 10, CLOTHS.MB.out, 'move']],
     'FC.y': [CLOTHS.FC.out, ['02', end('02') - 12, end('02') - 3, 0, 'move'], ['04', 2, 11, CLOTHS.FC.out, 'move'], ['05', end('05') - 12, end('05') - 3, 0, 'move'], ['06', 2, 11, CLOTHS.FC.out, 'move'], ['07', end('07') - 14, end('07') - 5, 0, 'move'], ['09', 2, 11, CLOTHS.FC.out, 'move']],
-    'BD.y': [CLOTHS.BD.out, ['02', 60, 70, 0, 'move'], ['11', 10, 17, CLOTHS.BD.out, 'move'], ['11', 34, 41, 0, 'move'], ['12', c('12', 'reveal', 178), c('12', 'reveal', 178) + 4.4, CLOTHS.BD.out, 'roll']],
+    'BD.y': [CLOTHS.BD.out, ['02', 60, 70, 0, 'move'], ['intermission', RIGIN[0] - 2, RIGIN[0] + 6, CLOTHS.BD.out, 'move'], ['intermission', RIGIN[1] - 9, RIGIN[1], 0, 'move'], ['11', 10, 17, CLOTHS.BD.out, 'move'], ['11', 34, 41, 0, 'move'], ['12', c('12', 'reveal', 178), c('12', 'reveal', 178) + 4.4, CLOTHS.BD.out, 'roll']],
     'BD.open': [0, ['06', t6 + 50, t6 + 53, 1, 'move'], ['06', t6 + 58, t6 + 61, 0, 'move'], ['intermission', 16, 19, 1, 'move'], ['intermission', 25, 28, 0, 'move']],
     'cage.y': [12.5, ['05', 320, 336, 0, 'move'], ['06', t6 + 14, t6 + 30, DIM.cage.hang, 'roll'], ['06', t6 + 90, t6 + 90.87, .30, 'fall'], ['intermission', 62, 66, 0, 'move'], ['intermission', 70, 88, 12.5, 'move']],
     'cage.roof': [12.5, ['05', 320, 336, 0, 'move'], ['06', t6 + 14, t6 + 30, DIM.cage.hang, 'roll'], ['intermission', 40, 52, .30, 'move'], ['intermission', 62, 66, 0, 'move'], ['intermission', 70, 88, 12.5, 'move']],
@@ -102,6 +109,8 @@ export function retime() {
     'cage.curtain': [0, ['06', c('06', 'curtain', 185), c('06', 'curtain', 185) + 3, 1, 'move'], ['06', t6 + 100, t6 + 103, 0, 'move']], 'cage.door': [0, ['06', 20, 23, 1, 'move'], ['06', 90, 93, 0, 'move']], 'cage.hatch': [0, ['06', t6 + 3.6, t6 + 4.4, 1, 'move'], ['06', t6 + 8.4, t6 + 9.2, 0, 'move']], 'cage.figure': [0, ['06', t6 + 14.6, t6 + 15.3, 1, 'move'], ['06', t6 + 88.4, t6 + 89.0, 0, 'move']],
     'chest.y': [5.60, ['11', last + 17, last + 34, .86, 'roll'], ['12', 2, 20, 5.60, 'roll']], 'chest.lid': [0, ['11', c('11', 'open', 245), c('11', 'open', 245) + 1.6, 1, 'move'], ['11', end('11') - 20, end('11') - 18, 0, 'move']], 'chestStand': [[-9.25, 4.56], ['11', 5, 20, P.chest, 'roll', [[-7.0, 4.56], [-4.7, 4.2], [-3.6, 1.7]]], ['12', 22, 37, [-9.25, 4.56], 'roll', [[-3.6, 1.7], [-4.7, 4.2], [-7.0, 4.56]]]],
     'form.y': [-1, ['04', c('04', 'rise2', 230), c('04', 'rise2', 230) + 11, 2.30, 'move'], ['04', c('04', 'pull', 280) + 1, c('04', 'pull', 280) + 7, 11.5, 'move']],   // -1: folded flat in its place on the table; once flown it stays in the loft
+    /* the second and third trusses and the eye: 1 = up out of the way. In place whenever the Black is out and the ground under them is clear */
+    'rig.up': [0, ['02', 70, 76.5, 1, 'move'], ['intermission', RIGIN[0], RIGIN[0] + 9, 0, 'move'], ['intermission', RIGIN[1] - 11, RIGIN[1] - 1, 1, 'move'], ['after', 37, 47, 0, 'move']], 'rig.more': [0, ['11', 9, 16, 1, 'move'], ['11', 36, 42, 0, 'move']], 'eye.up': [0, ['02', 70, 76.5, 1, 'move'], ['intermission', RIGIN[0], RIGIN[0] + 9, 0, 'move'], ['intermission', RIGIN[1] - 11, RIGIN[1] - 1, 1, 'move'], ['12', 160, 170, 0, 'move']],
     /* the deck's machines: the top of each platform; lids 1 = open */
     'T1.y': [-2.2, ['01', 14.80, 18.40, .15, 'roll'], ['02', 100, 103.6, -2.2, 'roll'], ['11', 170, 173.6, .115, 'roll'], ['12', 97, 97.6, .15, 'move'], ['12', c('12', 'down', 154), c('12', 'down', 154) + 3.6, -2.2, 'roll']], 'T1.lid': [1, ['02', 104, 105.1, 0, 'move'], ['11', 168, 169.1, 1, 'move'], ['12', c('12', 'down', 154) + 3.8, c('12', 'down', 154) + 4.8, 0, 'move']],
     'T1.insert': [0, ['intermission', 200, 230, 1, 'move'], ['11', 120, 150, 0, 'move']], 'insert.lid': [0, ['10', 22, 23, 1, 'move'], ['10', t10 + 6, t10 + 7, 0, 'move']], 'T1bobbin.y': [-2.2, ['10', 24, 26.8, .60, 'roll'], ['10', t10 + 1.8, t10 + 4.6, -2.2, 'roll']],
@@ -149,13 +158,14 @@ const PIECE = {
   lifter: g => at2(g('lifter'), g('lifter.y'), { arm: g('lifter.arm') }), pallet: g => at2(g('pallet'), .15), palletBase: g => at2(g('palletBase')), car: g => { const p = g('car'); return { x: p[0], y: g('car.y'), z: p[1], yaw: p[2], parts: {} }; }, mat: g => at2(g('mat'), 0, { tip: g('mat.tip') }),
   form: g => { const y = g('form.y'), t = g('table'); return { x: y < 0 ? t[0] : 0, y: y < 0 ? .615 : y < .615 ? .615 : y, z: y < 0 ? t[1] : 6.3, yaw: 0, parts: { up: y < 0 ? 0 : 1 } }; },
   chest: g => ({ x: PLACE.chest[0], y: g('chest.y'), z: PLACE.chest[1], yaw: 0, parts: { lid: g('chest.lid') } }), chestStand: g => at2(g('chestStand')), chair: g => at2(g('chair')), cardTable: g => at2(g('cardTable')), camera: g => at2(g('camera')), littleStand: g => at2(g('littleStand')),
+  truss2: g => ({ x: 0, y: RIG.main[1].dh * g('rig.up') + 1.75 * g('rig.more'), z: -RIG.main[1].Z, yaw: 0, parts: {} }), truss3: g => ({ x: 0, y: RIG.main[2].dh * g('rig.up'), z: -RIG.main[2].Z, yaw: 0, parts: {} }), eye: g => ({ x: 0, y: RIG.eye.dh * g('eye.up'), z: -RIG.eye.Z, yaw: 0, parts: {} }),
   screen: g => ({ x: 0, y: g('screen.y'), z: -SCREEN.Z, yaw: 0, parts: {} }), FC: g => ({ x: 0, y: g('FC.y'), z: CLOTHS.FC.z, yaw: 0, parts: {} }), MB: g => ({ x: 0, y: g('MB.y'), z: CLOTHS.MB.z, yaw: 0, parts: {} }), BD: g => ({ x: 0, y: g('BD.y'), z: CLOTHS.BD.z, yaw: 0, parts: { open: g('BD.open') } }),
 };
 for (let i = 0; i < 10; i++) PIECE['blade' + (i + 1)] = g => { const u = g('blade' + (i + 1)), T = g('table'), R = g('rack'), s = SLOTS[i], home = [T[0] + s.x, s.y, T[1] + s.z], over = [home[0] - s.dir[0], home[1] - s.dir[1] * 1.05, home[2] - s.dir[2] * 1.05], rest = [R[0] - .36 + i * .08, 1.02, R[1]], a = u <= .5 ? EASE.line(u * 2) : 1, b = u > .5 ? (u - .5) * 2 : 0, lift = Math.sin(a * Math.PI) * .35; return { x: rest[0] + (over[0] - rest[0]) * a + (home[0] - over[0]) * b, y: rest[1] + (over[1] - rest[1]) * a + (home[1] - over[1]) * b + lift, z: rest[2] + (over[2] - rest[2]) * a + (home[2] - over[2]) * b, yaw: 0, parts: { turn: s.dir[2] ? a : 0, in: b } }; };
 export const PIECES = Object.keys(PIECE);
 export const pieceAt = (name, sceneId, t) => { const f = PIECE[name]; return f ? f(k => value(k, sceneId, t)) : null; };
 /* the most each may do, m/s (platforms and pushed pieces), and what falls */
-export const VMAX = { T1: .9, T1bobbin: 1.5, T3: .9, frame: .9, table: 1.4, case: 1.4, rack: 1.4, cabinet: 1.5, cage: 1.7, lifter: 1.1, pallet: 1.4, palletBase: 1.0, car: 1.7, mat: 1.8, form: 3.0, chest: .4, chestStand: 1.4, chair: 1.9, cardTable: 1.2, camera: 1.4, littleStand: 1.4, screen: 2.9, FC: 2.4, MB: 2.4, BD: 2.8 }; for (let i = 1; i <= 10; i++) VMAX['blade' + i] = 5.2;
+export const VMAX = { T1: .9, T1bobbin: 1.5, T3: .9, frame: .9, table: 1.4, case: 1.4, rack: 1.4, cabinet: 1.5, cage: 1.7, lifter: 1.1, pallet: 1.4, palletBase: 1.0, car: 1.7, mat: 1.8, form: 3.0, chest: .4, chestStand: 1.4, chair: 1.9, cardTable: 1.2, camera: 1.4, littleStand: 1.4, truss2: .65, truss3: .65, eye: .75, screen: 2.9, FC: 2.4, MB: 2.4, BD: 2.8 }; for (let i = 1; i <= 10; i++) VMAX['blade' + i] = 5.2;
 export const FALLS = ['cage', 'cloths'];
 
 /* ---- WHERE SOMEBODY WAITS: boxes in the piece's own frame (y from the piece's own y) */
