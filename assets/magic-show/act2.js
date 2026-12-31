@@ -7,9 +7,9 @@ import { seven, CHAIRS } from './seven.js'; export { CHAIRS };
 export function act2(X) {
   const { EV, P, e, c, seat, back } = X, { cass, augustin, bell2, ren, silas, pip, nell, otis } = P;
   // ---- THE INTERVAL: the stars to their rooms and up again; Pip on the flight case with her lunch
-  const I = 'fa-intermission'; ren.do(e(I, 13), 'idle'); ren.move(e(I, 13), 2.4, [0.9, 0.3, 9.9], 0); ren.to(e(I, 16), 8.4, 10.3, { behind: 8.15 });
+  const I = 'fa-intermission'; ren.do(e(I, 24.4), 'idle'); ren.move(e(I, 24.4), 2.4, [0.9, 0.3, 9.9], 0); ren.to(e(I, 27.4), 8.4, 10.3, { behind: 8.15 });
   for (const [w, s] of [['cass', 1], ['augustin', 1], ['ren', 1], ['silas', 1]]) { const p = P[w]; p.to(Math.max(p.T, e(I, 22)), s * 14.6, 4.9, { behind: 5.45 }); p.along(p.T, downTo(DESK[w], s).slice(1), { f: 0 }); p.do(p.T, 'sit', null, { k: 1.2 }); p.move(p.T, 1.2, [DESK[w], U, 19.05], 0); p.do(e(I, 640), 'idle', null, { k: 1.2 }); p.move(e(I, 640), 1.2, [DESK[w], U, 18.4], PI); p.along(p.T, upFrom(DESK[w], s).slice(1), {}); }
-  pip.do(e(I, 20), 'fa-hang-l'); pip.to(e(I, 20), 6.1, 2.1, { f: F(10), front: 4.5 }); pip.do(pip.T, 'fa-broom-lean', [0, 1.2, -9]); pip.do(e(I, 760), 'fa-hang-l'); pip.to(e(I, 700), 11.2, 9.35, { at: 1, behind: 5.45 }); X.boxIn = pip.T + 0.8; pip.to(pip.T + 3, 8.5, 5.0, {});
+  pip.do(e(I, 20), 'fa-hang-l'); pip.to(e(I, 20), 6.1, 2.1, { f: F(10), front: 4.5 }); pip.do(pip.T, 'fa-broom-lean', [0, 1.2, -9]); pip.do(e(I, 760), 'fa-hang-l'); pip.to(e(I, 700), 11.2, 9.4, { at: 1, behind: 5.45, f: 0 }); pip.do(pip.T, 'fa-stoop', null, { k: 0.8 }).do(pip.T + 2.4, 'idle'); X.boxIn = pip.T + 0.8; pip.to(pip.T + 3, 8.5, 5.0, {});
   // ---- 7: seven.js
   seven(X);
   // ---- 8
@@ -21,7 +21,7 @@ export function act2(X) {
   // ---- Augustin's brother: out by the stage door when nobody is about, round to the foyer, and in late to the end of row 14
   X.late(bell2);
   // ---- 9
-  const s9 = 'fa-09', TB = PLAN.PLACE.tableHome, CX = -0.83; nell.to(e(s9, -14), -8.5, 5.0, { behind: 4.75 }); ren.to(e('fa-08', 60), -8.5, 4.8, { behind: 4.75 }); ren.to(e(s9, 3), 0, 4.95, { f: PI }); ren.do(ren.T, 'talk-excited').do(e(s9, 15), 'fa-ask', [0, 1, 6.3]); nell.to(e(s9, 5), -1.75, 6.1, { f: F(-90), skip: ['table'] }); otis.to(e(s9, 5), 1.75, 6.1, { f: F(90), skip: ['table'] });
+  const s9 = 'fa-09', TB = PLAN.PLACE.tableHome, CX = -0.83; nell.to(e(s9, -22), -8.5, 5.0, { behind: 4.75 }); ren.to(e('fa-08', 60), -8.5, 4.8, { behind: 4.75 }); ren.to(e(s9, 3), 0, 4.95, { f: PI }); ren.do(ren.T, 'talk-excited').do(e(s9, 15), 'fa-ask', [0, 1, 6.3]); nell.to(e(s9, 5), -1.75, 6.1, { f: F(-90), skip: ['table'] }); otis.to(e(s9, 5), 1.75, 6.1, { f: F(90), skip: ['table'] });
   ren.along(c(s9, 'in', -1.5), [[0.1, 0, TB[1] - 0.75]], { f: PI }); ren.do(ren.T, 'sit', null, { k: 1 }); ren.move(ren.T, 1.3, [0.1, 0.0, TB[1] - 0.34], PI); ren.sit.push([ren.T - 1.2, c(s9, 'in', 8), 0.62]); ren.do(ren.T + 1.2, 'fa-fold', null, { k: 2.6 }); ren.move(ren.T + 1.2, 3.0, [CX, 0.62, TB[1]], -PI / 2); ren.hand(c(s9, 'wave'), c(s9, 'wave', 4.5), 'R', [-0.35, 1.22, TB[1] - 0.42], { f: [0, 1, 0.2] }); ren.ride(c(s9, 'shut', 1), c(s9, 'lid', 1.0), 'bed');
   for (let i = 1; i <= 10; i++) { const p = i % 2 ? nell : otis; for (const k of ['blade' + i, 'out' + i]) { const T = c(s9, k), h = E => { const q = EV.piece('blade' + i, E), v = PLAN.SLOTS[i - 1].dir; return [q.x - v[0] * 0.5, q.y - v[1] * 0.5, q.z - v[2] * 0.5]; }; p.hand(T - 2.0, T + (k[0] === 'o' ? 1.2 : 0.2), i % 2 ? 'R' : 'L', h, { ease: 0.5, k: 1 }); } }
   nell.do(c(s9, 'open', -1), 'fa-ask', [0, 0.9, 6.3]).do(c(s9, 'shut2', -1), 'idle'); ren.do(c(s9, 'lid', 0.3), 'fa-stoop', null, { k: 1.4 }); ren.move(c(s9, 'lid', 1.0), 1.8, [0.1, 0.60, TB[1]], PI); ren.do(ren.T - 0.3, 'fa-eat', [0, 1.4, -9], { k: 0.5 }).do(c(s9, 'lid', 9), 'fa-ta'); ren.do(c(s9, 'lid', 11), 'fa-stoop', null, { k: 0.8 }); ren.move(c(s9, 'lid', 12), 1.4, [0.1, 0, TB[1] - 0.8], PI); ren.do(ren.T - 0.4, 'fa-bow-big').do(ren.T + 4, 'fa-eat'); ren.to(c(s9, 'end', 6), 8.5, 5.0, {}); nell.do(c(s9, 'lid', 14), 'fa-bow-big'); otis.do(c(s9, 'lid', 14), 'fa-bow-big');

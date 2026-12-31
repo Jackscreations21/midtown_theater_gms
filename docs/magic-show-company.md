@@ -40,6 +40,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | 11.1 | the slip is printed after the last choice, and goes through each hand in order |
 | W | whoever stands in a wing is hidden from all twelve seats |
 | R1 | ten times a second: nobody within 12 cm of a tower, a lamp on the deck or the eye while it hangs under their head's height; the step at the back is stepped on to. The crew bent behind the car go under the booms' lamps |
+| R3 | nobody goes through a cloth or the screen while it hangs lower than 2 m, but at the black's split and the last 30 cm of a cloth's side edge |
 | R2 | nobody on the forestage is ever lower than the stage |
 | P1 | every object, 30 times a second at every handing over, under 6 m/s |
 | P7 | no hand or head goes faster than 9 m/s, seen from the body, at any moment a gesture or a reach begins or ends |

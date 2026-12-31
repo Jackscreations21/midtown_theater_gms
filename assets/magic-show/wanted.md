@@ -22,8 +22,8 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - The understage columns (`stage: tex 46`, 0.31 square) stand at x 0, 3.66, 7.31, 10.97 either side and z 2.13, 5.49, 8.84, 12.19. No hole, lift, ladder or stair meets one; the nearest is 6 cm downstage of the first hole. They
   do come up through the lower deck.
 - The wing stair holes (x 13.7 to 15.5) are clear of everything: nothing of ours goes past x 13.65.
-- Line sets, counted from 0: 14, 16, 17, 19, 23, 29 and 3, 9, 32, 35, 38, 46 are free in `VWS_HANG`. The electric on 15 reaches from z 4.39 to 4.80 at its lamps; the front cloth (4.30 to 4.39) and the screen (4.83 on) pass it with
-  about a centimetre. Out trims are kept under the shells on 18 and 31.
+- Line sets, counted from 0: 11, 14, 17, 19, 23, 29 and 3, 9, 32, 35, 38, 46 are free in `VWS_HANG`. The electric on 15 reaches from z 4.39 to 4.80 at its lamps; the front cloth (4.30 to 4.39) passes it with
+  about a centimetre. The screen (3.68 to 3.84, on 11) passes the pars on 10 with 9 cm and the border on 12 with 3. Out trims are kept under the shells on 18 and 31.
 - **Not checked in the running page:** the prop store's furniture as it stands, and the walk.
 
 ## For the engine
@@ -43,6 +43,9 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **Work mode:** `sets.setWork(true | false)`. Everything of the show's light out, flat white on whatever is solid; off, and it is as it was. `sets.work` says which. It lights only the set: the people and the hall need the page's own `work`. It holds whatever the plot writes meanwhile.
 - **The slow chase** is the set's own, in fa-preshow, fa-intermission and fa-after, on top of the level the plot gives `portal lamps`. It runs off `sets.update(dt)`; where the page only calls `update(0)`, as it does while the show is held, off the time between those calls. Nothing to add in the page.
 - `inner lamps` and `column lamps` are gone: all three trusses are `portal lamps`.
+
+- **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
+- The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
 
 ## For the company
 

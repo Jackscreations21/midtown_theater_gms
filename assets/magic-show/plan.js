@@ -38,8 +38,9 @@ export const RIG = {
   floorBattens: { Z: -11.63, list: [[-5.4, 1.2], [-3.4, 1.2], [3.4, 1.2], [5.4, 1.2]] },
   gauze:    { set: 19, Z: -5.52, half: 7.30, top: 7.70 }, legs: { X: [7.40, 13.6], h: 10.6 }, back: { set: 46, Z: -11.73, half: 10.2, h: 10.6 },
 };
-/* THE LED SCREEN. 7.0 by 4.1 keeps the photographs' proportion to the portal from the stalls at this depth (the design's 10 by 6 would hide the portal). Ordinary place: out. */
-export const SCREEN = { set: 16, Z: -4.83, w: 7.0, h: 4.1, deck: .10, mid: 1.75, high: 3.28, out: 12.5, truss: .30 };
+/* THE LED SCREEN. 7.0 by 4.1 keeps the photographs' proportion to the portal from the stalls at this depth (the design's 10 by 6 would hide the portal). Ordinary place: out.
+   It hangs downstage of the eye cloth (set 11), so that the card numbers play before both. */
+export const SCREEN = { set: 11, Z: -3.68, w: 7.0, h: 4.1, deck: .10, mid: 1.75, high: 3.28, out: 12.5, truss: .30 };
 export const CLOTHS = {   // half width, height, out trim
   FC: { set: 14, z: 4.34, half: 7.5, h: 8.0, out: 10.8, label: 'EYE CLOTH' }, MB: { set: 17, z: 5.06, half: 7.5, h: 7.4, out: 10.6, label: 'SCREEN BLACK' }, BD: { set: 29, z: 7.82, half: 8.0, h: 9.0, out: 10.0, open: 2.3, label: 'THE BLACK' },
 };
@@ -99,10 +100,10 @@ export function retime() {
   const L = {
     /* what flies: the height of its bottom edge */
     'screen.y': [SCREEN.deck, ['01', 2.57, 11, SCREEN.out, 'move'], ['01b', end('01b') - 14, end('01b') - 4, SCREEN.deck, 'move'], ['03', 1, 11, SCREEN.out, 'move'], ['04', end('04') - 12, end('04') - 2, SCREEN.deck, 'move'], ['splice', 1, 11, SCREEN.out, 'move'], ['intermission', 4, 14, SCREEN.deck, 'move'], ['07', t7, t7 + 8.3, SCREEN.out, 'move'], ['10', end('10') - 12, end('10') - 2, SCREEN.deck, 'move'], ['12', 1, 11, SCREEN.out, 'move'], ['after', 3, 12, SCREEN.high, 'move']],
-    'MB.y': [CLOTHS.MB.out, ['01b', end('01b') - 14, end('01b') - 4, 0, 'move'], ['03', 1, 10, CLOTHS.MB.out, 'move'], ['04', end('04') - 12, end('04') - 2, 0, 'move'], ['splice', 1, 10, CLOTHS.MB.out, 'move'], ['intermission', 4, 14, 0, 'move'], ['intermission', 300, 310, CLOTHS.MB.out, 'move'], ['10', end('10') - 12, end('10') - 2, 0, 'move'], ['12', 1, 10, CLOTHS.MB.out, 'move']],
-    'FC.y': [CLOTHS.FC.out, ['02', end('02') - 12, end('02') - 3, 0, 'move'], ['04', 2, 11, CLOTHS.FC.out, 'move'], ['05', end('05') - 12, end('05') - 3, 0, 'move'], ['06', 2, 11, CLOTHS.FC.out, 'move'], ['07', end('07') - 14, end('07') - 5, 0, 'move'], ['09', 2, 11, CLOTHS.FC.out, 'move']],
+    'MB.y': [CLOTHS.MB.out, ['10', end('10') - 12, end('10') - 2, 0, 'move'], ['11', 45, 54, CLOTHS.MB.out, 'move']],
+    'FC.y': [CLOTHS.FC.out, ['01b', end('01b') - 14, end('01b') - 5, 0, 'move'], ['04', 2, 11, CLOTHS.FC.out, 'move'], ['04', end('04') - 12, end('04') - 3, 0, 'move'], ['06', 2, 11, CLOTHS.FC.out, 'move'], ['intermission', 4, 13, 0, 'move'], ['intermission', 300, 309, CLOTHS.FC.out, 'move'], ['07', end('07') - 14, end('07') - 5, 0, 'move'], ['09', 2, 11, CLOTHS.FC.out, 'move'], ['11', 21, 30, 0, 'move'], ['12', 1, 10, CLOTHS.FC.out, 'move']],
     'BD.y': [CLOTHS.BD.out, ['02', 60, 70, 0, 'move'], ['intermission', RIGIN[0] - 2, RIGIN[0] + 6, CLOTHS.BD.out, 'move'], ['intermission', RIGIN[1] - 9, RIGIN[1], 0, 'move'], ['11', 10, 17, CLOTHS.BD.out, 'move'], ['11', 34, 41, 0, 'move'], ['12', c('12', 'reveal', 178), c('12', 'reveal', 178) + 4.4, CLOTHS.BD.out, 'roll']],
-    'BD.open': [0, ['06', t6 + 50, t6 + 53, 1, 'move'], ['06', t6 + 58, t6 + 61, 0, 'move'], ['intermission', 16, 19, 1, 'move'], ['intermission', 25, 28, 0, 'move']],
+    'BD.open': [0, ['06', t6 + 50, t6 + 53, 1, 'move'], ['06', t6 + 60, t6 + 63, 0, 'move'], ['intermission', 16, 19, 1, 'move'], ['intermission', 28, 31, 0, 'move']],
     'cage.y': [12.5, ['05', 320, 336, 0, 'move'], ['06', t6 + 14, t6 + 30, DIM.cage.hang, 'roll'], ['06', t6 + 90, t6 + 90.87, .30, 'fall'], ['intermission', 62, 66, 0, 'move'], ['intermission', 70, 88, 12.5, 'move']],
     'cage.roof': [12.5, ['05', 320, 336, 0, 'move'], ['06', t6 + 14, t6 + 30, DIM.cage.hang, 'roll'], ['intermission', 40, 52, .30, 'move'], ['intermission', 62, 66, 0, 'move'], ['intermission', 70, 88, 12.5, 'move']],
     'cage.walls': [0, ['06', t6 + 90.80, t6 + 91.40, 1, 'fall'], ['intermission', 53, 60, 0, 'move']],            // 1: fallen open flat
