@@ -97,7 +97,7 @@ const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x
 export const noise = (t, seed = 0) => { const i = Math.floor(t), f = sm(t - i); return hash(i + seed * 57.3) * (1 - f) + hash(i + 1 + seed * 57.3) * f; };
 /* THE SOURCES: soft lights placed where the light would come from; the page's air pass lights whatever they reach. They cast no shadow, so
    one that belongs to a room is kept to its box (`in`). pos, aim + cone (half, degrees; none: every way), r the range, col, fall. */
-const BOX = { stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-2.9, -0.1, 1.2], [3.9, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, 1.2], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, 0.9], [6.7, 6.2, 4.62]], hallWide: [[-8.2, -0.1, 0.9], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, 0.9], [5.6, 5.4, 4.6]] };
+const BOX = { high: [[-16, 4.3, 0.9], [16, 16, 13]], stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-2.9, -0.1, 1.2], [3.9, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, 1.2], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, 0.9], [6.7, 6.2, 4.62]], hallWide: [[-8.2, -0.1, 0.9], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, 0.9], [5.6, 5.4, 4.6]] };
 export const SRC = {
   // the open air
   sun: { pos: [-10.5, 9.5, -4.5], aim: [0.6, 0.6, 4.2], cone: 34, r: 26, col: '#fff2da', fall: 0.0025 },          // from the audience's right, high: morning and afternoon
@@ -106,6 +106,7 @@ export const SRC = {
   frontC: { pos: [0, 8.0, -6.0], aim: [0, 1.1, 3.4], cone: 27, r: 24, col: '#fff0d8', fall: 0.004 },
   frontR: { pos: [-7.0, 7.2, -5.0], aim: [-2.6, 1.1, 3.2], cone: 32, r: 22, col: '#fff0d8', fall: 0.004 },
   village: { pos: [2.5, 9.0, 1.5], aim: [0, 1.6, 8.2], cone: 52, r: 18, col: '#ffecc8', fall: 0.003 },            // on the cottages and the church
+  tops: { pos: [0, 5.5, -6.5], aim: [0, 7.6, 6.5], cone: 44, r: 27, col: '#f2ecdc', fall: 0.002, in: 'high' },          // on the boughs, the roofs and the chimneys, over everybody's heads
   skyL: { pos: [9.5, 8.5, 9.0], aim: [1.5, 1, 4.0], cone: 46, r: 21, col: '#9cc6ff', fall: 0.005 },
   skyR: { pos: [-9.5, 8.5, 9.0], aim: [-1.5, 1, 4.0], cone: 46, r: 21, col: '#9cc6ff', fall: 0.005 },
   moon: { pos: [8.0, 9.5, 9.5], aim: [0, 0.4, 4.4], cone: 44, r: 24, col: '#7f9dff', fall: 0.004 },
@@ -147,12 +148,12 @@ const FOCUS = { fore: (g, i) => [rx(g, i) * 0.6, 0, -1.6], down: (g, i) => [rx(g
    signs; 0 only in a blackout). */
 const DARK = { amb: ['#24305e', 0], key: ['#fff0dc', 0], rim: ['#8fb0ff', 0], fog: 0.06, house: 0, work: 0, bloom: 0.25, gloss: 0.08, src: {}, tint: {}, rig: {}, spot: {}, ball: 0, sky: 1, glow: 1 };
 const L = (o, b = DARK) => { const r = Object.assign({}, b, o); for (const k of ['src', 'tint', 'rig', 'spot']) r[k] = Object.assign({}, b[k], o[k]); return r; };
-const DAY = L({ amb: ['#bcd6ee', 0.42], key: ['#fff0d6', 0.05], rim: ['#cfe2ff', 0.12], fog: 0.03, bloom: 0.2, gloss: 0.1, work: 0.05, src: { sun: 0.95, frontL: 0.2, frontC: 0.24, frontR: 0.2, village: 0.62, skyL: 0.22, skyR: 0.22 }, rig: { e2: [0.1, '#ffe9c8', 'down'], e3: [0.08, '#dbe9ff', 'down'] } });
+const DAY = L({ amb: ['#bcd6ee', 0.42], key: ['#fff0d6', 0.05], rim: ['#cfe2ff', 0.12], fog: 0.03, bloom: 0.2, gloss: 0.1, work: 0.05, src: { tops: 0.42, sun: 0.95, frontL: 0.2, frontC: 0.24, frontR: 0.2, village: 0.62, skyL: 0.22, skyR: 0.22 }, rig: { e2: [0.1, '#ffe9c8', 'down'], e3: [0.08, '#dbe9ff', 'down'] } });
 // indoors by day or night: the village behind goes quiet, the room is what is lit
-const SHOP = L({ amb: ['#8f8a86', 0.12], key: ['#ffe2ba', 0.05], rim: ['#ffd9a0', 0.1], fog: 0.04, work: 0.02, src: { shopFace: 0.62, shopLamp: 0.62, shopWindow: 0.5, frontC: 0.08, village: 0.26, skyL: 0.08, skyR: 0.08 } });
-const HALL = L({ amb: ['#8a9a98', 0.12], key: ['#e8f2e6', 0.05], rim: ['#bcd0ff', 0.08], fog: 0.04, src: { hallTubes: 0.66, hallFace: 0.42, village: 0.05 }, rig: { e1: [0.08, '#e2efe6', 'down'] } });
-const NIGHT = L({ amb: ['#2a3a78', 0.17], key: ['#b8c8ff', 0.035], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { moon: 0.62, frontC: 0.14, village: 0.07 }, tint: { village: '#6f8cff', frontC: '#c4d2ff' } });
-const FETEN = L({ amb: ['#2a3470', 0.11], key: ['#ffd9a8', 0.045], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { bulbsL: 0.62, bulbsC: 0.55, bulbsR: 0.62, moon: 0.34, frontC: 0.13, frontL: 0.05, frontR: 0.05 }, tint: { frontC: '#ffd9b0' } });
+const SHOP = L({ amb: ['#8f8a86', 0.12], key: ['#ffe2ba', 0.05], rim: ['#ffd9a0', 0.1], fog: 0.04, work: 0.02, src: { tops: 0.16, shopFace: 0.62, shopLamp: 0.62, shopWindow: 0.5, frontC: 0.08, village: 0.26, skyL: 0.08, skyR: 0.08 } });
+const HALL = L({ amb: ['#8a9a98', 0.12], key: ['#e8f2e6', 0.05], rim: ['#bcd0ff', 0.08], fog: 0.04, src: { tops: 0.07, hallTubes: 0.66, hallFace: 0.42, village: 0.05 }, tint: { tops: '#a8b8e8' }, rig: { e1: [0.08, '#e2efe6', 'down'] } });
+const NIGHT = L({ amb: ['#2a3a78', 0.17], key: ['#b8c8ff', 0.035], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { tops: 0.1, moon: 0.62, frontC: 0.14, village: 0.07 }, tint: { tops: '#8fa8ff', village: '#6f8cff', frontC: '#c4d2ff' } });
+const FETEN = L({ amb: ['#2a3470', 0.11], key: ['#ffd9a8', 0.045], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { bulbsL: 0.62, bulbsC: 0.55, bulbsR: 0.62, moon: 0.34, frontC: 0.13, frontL: 0.05, frontR: 0.05, tops: 0.12 }, tint: { frontC: '#ffd9b0', tops: '#ffc890' } });
 const CLUB = L({ sky: 0.1, amb: ['#2a1c58', 0.13], key: ['#ffd6c8', 0.045], rim: ['#ff8ad0', 0.26], fog: 0.24, bloom: 0.4, src: { gardenFace: 0.3, clubL: 0.72, clubR: 0.6, clubBack: 0.5 }, rig: { e2: [0.2, '#7a3cff', 'fanA'], e3: [0.22, '#ff3f9a', 'down'] }, spot: { Dot: 0.75 }, ball: 0.75 });
 export const LOOKS = {
   dark: DARK,
@@ -220,7 +221,7 @@ export const LOOKS = {
   foolHush: L({ sky: 0.28, amb: ['#46567e', 0.07], src: { shopFace: 0.12, shopLamp: 0.3, shopWindow: 0.36, village: 0.05 }, spot: { Mabel: 0.6 } }, SHOP),
   foolTwo: L({ sky: 0.7, amb: ['#7a7a98', 0.13], src: { shopFace: 0.36, shopLamp: 0.56, shopWindow: 0.74, village: 0.22, skyL: 0.24, skyR: 0.24 }, tint: { shopWindow: '#ffcf86' }, rig: { e2: [0.22, '#8fa8ff', 'fanB'], e3: [0.18, '#ffbf7a', 'down'] }, spot: { Mabel: 0.72, Colin: 0.45 } }, SHOP),
   // the garden and the club
-  garden: L({ amb: ['#c09a80', 0.24], key: ['#ffdca8', 0.05], rim: ['#ffc070', 0.24], fog: 0.08, src: { sunLow: 1.05, gardenFace: 0.44, village: 0.34, skyR: 0.16 }, tint: { village: '#ffc27a' } }),
+  garden: L({ amb: ['#c09a80', 0.24], key: ['#ffdca8', 0.05], rim: ['#ffc070', 0.24], fog: 0.08, src: { tops: 0.3, sunLow: 1.05, gardenFace: 0.44, village: 0.34, skyR: 0.16 }, tint: { village: '#ffc27a', tops: '#ffc27a' } }),
   club: CLUB,
   clubChorus: L({ amb: ['#3a2468', 0.16], src: { clubL: 0.9, clubR: 0.8, clubBack: 0.7, gardenFace: 0.36 }, rig: { e1: [0.22, '#ffd27a', 'cross'], e2: [0.32, '#7a3cff', 'fanA'], e3: [0.34, '#ff3f9a', 'fanB'], e4: [0.24, '#3f8cff', 'down'] }, ball: 1 }, CLUB),
   clubVerse: L({ src: { clubL: 0.5, clubR: 0.4, clubBack: 0.42, gardenFace: 0.26 }, ball: 0.5, spot: { Dot: 0.85 } }, CLUB),
@@ -333,7 +334,7 @@ function finish(o, seg, t, beat, D, opt) {
     if (k > 0.004) o.extra.push({ pos: [X, 1.3, 2.2], aim: [X + 8, 0.7, 2.6], cone: 22, r: 15, c: rgb('#fff2d0').map(v => v * 0.6 * k), fall: 0.008, in: 'stage', id: 'bus' });
   }
   if (id === 'wks-a1-s7' && x > 0) { const Q = song.sections.find(q => q[1] === 'the storm')[0]; if (x > Q) mul('hallBack', 0.86 + 0.14 * noise(t * 1.6, 8)); }
-  if (o.ball > 0.01) o.ballAt = { p: [2.0, 4.6, 2.8], c: rgb('#ffe6d8'), w: o.ball, turn: t * 0.22 };
+  if (o.ball > 0.01) o.ballAt = { p: [2.0, 4.6, 2.8], c: rgb('#ffe6d8'), w: o.ball * 0.6, turn: t * 0.22 };
   return spots(o, s, opt);
 }
 function spots(o, s, opt) {

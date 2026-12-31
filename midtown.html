@@ -46602,7 +46602,7 @@ async function wwBuild() {
     if (P.mods.grid) { g.userData.noCollide = true; WW.grid = (await get(P.mods.grid)).makeGrid(THREE, { box: [[UAIR_OFF.x - 17, UAIR_OFF.y - 0.3, 0.3], [UAIR_OFF.x + 20, UAIR_OFF.y + 4.2, 14.1]], meshes: wwSolid }); }   // (the sets stay out of the page's own grid: walk-grid.js says why)
     for (const k of Object.keys(WW.api)) { const m = WW.api[k]; if (m && m.group && !m.group.parent) g.add(m.group); if (m && m.ready) await m.ready; }
     g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.transparent && m.map && m.blending !== THREE.AdditiveBlending) m.userData.lxDecal = true; });
-    if (two) g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isShaderMaterial) { m.userData.lxSelf = true; m.toneMapped = false; } else if (m.blending === THREE.AdditiveBlending) m.userData.lxSkip = true; });   // (glows: seen, not lit)
+    if (two) g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isShaderMaterial) { m.userData.lxSelf = true; m.toneMapped = false; } else if (/sky ?border|: hills|: moon$/i.test(m.name)) m.userData.lxSelf = true; else if (m.blending === THREE.AdditiveBlending) m.userData.lxSkip = true; });   // (glows: seen, not lit)
     g.traverse(o => { if (o.isLight) { o.visible = false; console.warn(wwName() + ': a light in the set was put out:', o.name); } });
     { const bk = new THREE.Mesh(new THREE.PlaneGeometry(25, 10.5, 60, 1), new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 1, side: THREE.DoubleSide })), q = bk.geometry.attributes.position;   // the house's upstage black: the dock door and the back wall masked
       for (let i = 0; i < q.count; i++) q.setZ(i, 0.05 * Math.sin(q.getX(i) * 5.2)); bk.geometry.computeVertexNormals(); bk.position.set(0, 5.25, 12.765); bk.name = 'wrong way: upstage black'; WW.back = bk; bk.userData.noCollide = true; g.add(bk);
@@ -46993,7 +46993,7 @@ function wksDrive(force) {
   A.outdoors.setScene(S.id, S.t, S); A.indoors.setScene(S.id, S.t, S);
   if (WW.phase === 'on') { wwLines(WKS); wwPropsOn(true); }
   // (their lamps and the painted sky as the scenery itself has just set them: wksGlow takes them down with the look)
-  { const G = WW.glow || (WW.glow = { p: [], sky: null, k: 1 }); if (!G.p.length) for (const m of [A.outdoors, A.indoors]) { for (const [n, x] of Object.entries(m.practicals || {})) G.p.push({ n, x, base: 0, at: -1 }); m.group.traverse(o => { if (o.material && o.material.userData.lxSelf && o.material.uniforms && o.material.uniforms.k) G.sky = o.material.uniforms.k; }); } for (const q of G.p) { q.base = q.x.level ?? 1; q.at = q.base; } if (G.sky) { G.k = G.sky.value; } }
+  { const G = WW.glow || (WW.glow = { p: [], m: [], sky: null, k: 1 }); if (!G.p.length) for (const m of [A.outdoors, A.indoors]) { for (const [n, x] of Object.entries(m.practicals || {})) G.p.push({ n, x, base: 0, at: -1 }); m.group.traverse(o => { if (o.material && o.material.userData.lxSelf && o.material.uniforms && o.material.uniforms.k) G.sky = o.material.uniforms.k; else if (o.material && o.material.userData.lxSelf && o.material.color && !G.m.some(q => q.m === o.material)) G.m.push({ m: o.material, base: o.material.color.clone(), set: null }); }); } for (const q of G.p) { q.base = q.x.level ?? 1; q.at = q.base; } if (G.sky) { G.k = G.sky.value; } for (const q of G.m) if (!q.set || !q.set.equals(q.m.color)) { q.base.copy(q.m.color); q.set = null; } }
   if (A.company) A.company.setScene(S.id, S.t, S);
   if (A.crew) { const L = WW.D.scenes, i = L.findIndex(s => s.id === S.id), p = L[i - 1]; if (!S.change && S.t < 4 && p && p.work) A.crew.setScene(p.id, p.seconds + WW.D.segs.find(g => g.k === 'change' && g.scene === p).dur + S.t); else A.crew.setScene(S.id, S.t); }   // (the last of the crew are still walking off as the next scene's light comes up)
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }
@@ -47001,6 +47001,7 @@ function wksDrive(force) {
 }
 function wksGlow(L) {
   const G = WW.glow; if (!G) return; if (G.sky) { const v = G.k * L.sky; if (Math.abs(G.sky.value - v) > 1e-3) G.sky.value = v; }
+  for (const q of G.m) { q.set = (q.set || new THREE.Color()).copy(q.base).multiplyScalar(L.sky); q.m.color.copy(q.set); }
   for (const q of G.p) { const v = q.base * L.glow * (/lamps|sign/.test(q.n) ? Math.min(1, L.pulse) : 1); if (Math.abs(q.at - v) > 0.004) { q.at = v; q.x.setLevel(v); } }
 }
 // THE ORCHESTRA LIFT: the login's desk stands on it (indoors.lift: metres over the deck; null: not the show's), level with the stage for the Prologue and
@@ -47010,7 +47011,7 @@ function wksLift(on) {
   if (q !== null && !WW.liftOn && (L.state !== 'SEATING' || L.target !== 'SEATING')) return; if (q === null && !WW.liftOn) return;
   if (q !== null && (L.state !== 'SEATING' || L.target !== 'SEATING')) { WW.liftOn = false; return; }   // (sent somewhere by hand: his)
   // (down with the desk, then empty up to the stalls' floor again, and down to fetch it in the last song)
-  if (q !== null && q < -2.69 && WW.S) { const n = WW.D.scenes.findIndex(s => s.id === WW.S.id), a = WW.D.scenes.findIndex(s => s.id === 'wks-a1-s1'), b = WW.D.scenes.findIndex(s => s.id === 'wks-a2-s6'), e = WW.D.scenes[b].seconds - 60, k = n < a || n > b ? 0 : n === a ? loSm(THREE.MathUtils.clamp((WW.S.t - 13) / 9, 0, 1)) : n === b ? 1 - loSm(THREE.MathUtils.clamp((WW.S.t - e) / 9, 0, 1)) : 1; q += (L.liftY('SEATING') - VWS.deck - q) * k; }
+  if (q !== null && q < -2.69 && WW.S) { const n = WW.D.scenes.findIndex(s => s.id === WW.S.id), a = WW.D.scenes.findIndex(s => s.id === 'wks-a1-s1'), b = WW.D.scenes.findIndex(s => s.id === 'wks-a2-s6'), e = WW.D.scenes[b].seconds - 60, k = n < a ? 0 : WW.S.id === 'wks-bows' ? loSm(THREE.MathUtils.clamp((WW.S.t - 11) / 8, 0, 1)) : n > b ? 0 : n === a ? loSm(THREE.MathUtils.clamp((WW.S.t - 13) / 9, 0, 1)) : n === b ? 1 - loSm(THREE.MathUtils.clamp((WW.S.t - e) / 9, 0, 1)) : 1; q += (L.liftY('SEATING') - VWS.deck - q) * k; }
   const y = q === null ? L.liftY('SEATING') : Math.max(L.stops.BOTTOM, VWS.deck + q), u = q === null ? 1 : 0; WW.liftOn = q !== null; L.v = 0; if (Math.abs(L.y - y) > 1e-5) { L.y = y; vwLiftAt(L); requestRender(); } if (L.stairU !== u) { L.stairU = u; vwStairAt(L); requestRender(); }
 }
 // ---- THE BUTTON AT THE TOP
