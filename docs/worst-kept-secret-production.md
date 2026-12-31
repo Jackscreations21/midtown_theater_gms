@@ -31,8 +31,14 @@ direction with its time). It holds names and seconds only: no line of the script
 
 ## The evening
 
-House down 7 s · Prologue 49 · Act One's seven scenes and their changes · curtain in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
+House down 7 s · Prologue 49 · **the code** 19 · Act One's seven scenes and their changes · curtain in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
 scenes · Epilogue 93 · bows 66 · house up. About 1 hour 41 minutes with the intermission.
+
+**The code** (`wks-code`; the owner: "i want it to be mable in like a matrix type thing pretending to do spy like stuff then it raises up and shows the
+actual set"). The login screen goes out over 3.5 s; behind it is a second drop of falling green code, MABEL alone in front of it. Song 1's
+recording starts 5.0 s in: its own silence, then the band's first note at 7.7 s. The house curtain goes out behind the code, unseen. The code goes up on the
+first beat of the band's bar 8: that is Scene 1's t = 0, the town already there, and verse 1 starts 4.2 s later. So song 1's `at` in Scene 1 is
+below zero (-13.95). `CODE_SONG` and `REVEAL_BAR` in the tool set it.
 
 **The Entr'acte** (`entr()` in show.js). The Circus band from its first note, at about -18 dB, with the house lights up for 8.8 s. They fade for
 43.8 s, through verse 1 and the pre-chorus, and the band grows on the same curve: the darker the house, the louder. Blackout and full strength are the
@@ -58,6 +64,16 @@ three a second. The frame goes through THE HEADROOM: nothing goes flat white.
 ## The orchestra lift
 
 The login's desk stands on it (`indoors.lift`): level with the stage for the Prologue and the Epilogue, out of sight between (`wksLift`).
+
+It comes back empty to the stalls' floor for the rest of the show, and goes down again to fetch the desk in the last minute of Scene 6. If somebody
+has sent the lift somewhere himself it is left alone.
+
+## THE CREW
+
+`assets/worst-kept-secret-crew.json`: up to 33 people in blacks (Wrong Way's `crew.js` plays the file) push, carry and turn everything that travels
+over the floor in the ten changes and the intermission, and walk on and off for it. The last of them may still be walking off in the first four seconds of
+the next scene. **It is worked out from the scenery's own moves**: after any change to them, run it again with the show on:
+`(await import('./tools/worst-kept-secret-crew.js')).plan(MIDTOWN.worstKeptSecret)` and save what it returns. `wksCrewCheck` says if it is out of date.
 
 ## Checks
 
