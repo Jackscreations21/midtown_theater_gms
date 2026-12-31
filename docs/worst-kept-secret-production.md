@@ -31,7 +31,7 @@ direction with its time). It holds names and seconds only: no line of the script
 
 ## The evening
 
-House down 7 s · Prologue 49 · **her computer** 26 · Act One's seven scenes and their changes · curtain in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
+House down 7 s · Prologue 49 · **her computer** 26 · Act One's seven scenes and their changes · the screen in 8 · intermission 15 min · Entr'acte 69 · Act Two's six
 scenes · Epilogue 93 · bows 66 · house up. About 1 hour 41 minutes with the intermission.
 
 ### THE OPENING (Jack, 2026-12-30)
@@ -49,9 +49,24 @@ scenes · Epilogue 93 · bows 66 · house up. About 1 hour 41 minutes with the i
 5. On the band's bar 8 that screen goes up on the town: Scene 1's t = 0, verse 1 4.2 s later, so song 1's `at` there is below zero (-13.95). Mabel waves and goes down with her desk on
    the lift, and is next seen as the hedge. `BAND`, `TITLE`, `TITLE_LEN` and `REVEAL_BAR` in the tool set it.
 
+### THE SCREEN IS THE CURTAIN (Jack, 2026-12-30)
+
+"dont make the van wezel curten come donw during just make the shows screen come down". The hall's own curtain stays out all evening (`curtainAt` is 0). The show's screen, hung at the front
+(z 0.6), is in from house open to Mabel's computer; for **every change of set**; from the end of Act One to the Entr'acte; and from the end of the bows. The crew work behind it.
+
+- **The changes** (`change-screens.js`, nine bits, one a change): in over 0.5 to 3.5 s, before anything moves at 4 s; starts up 2 s before the change ends, clear 1.2 s into the next scene.
+  Counting the hedges · A secret message · Installing Normal · Her file on the Inspector · Tracking one letter · The committee's minutes · A letter that corrects itself · Control, on a very bad
+  line · Watching the duck all night.
+- **The interval** (`interval-screen.js`): nine cards in turn (locked out, the countdown, agents in the bar, a crest that never hits the corner, do not read this, the town log, the duck live, scone
+  levels, a quick question), the login's three tries at 3:30, 7:30 and 11:30, the last 75 seconds a countdown.
+- **The end**: down from 61.0 to 64.6 s of the bows. This performance never happened · the credits, redacted but for the duck · please forget everything · logged out · the idle picture again.
+- **The gauze**: dark behind it the cloth is a closed picture; as the light comes up behind, its threads open and the town shows through in its own colours. No light of the page's is
+  laid on it (`lxSelf`, `lxSkip`): that was what turned the town green.
+
 **The Entr'acte** (`entr()` in show.js). The Circus band from its first note, at about -18 dB, with the house lights up for 8.8 s. They fade for
-43.8 s, through verse 1 and the pre-chorus, and the band grows on the same curve: the darker the house, the louder. Blackout and full strength are the
-first beat of chorus 1 (0:52.7 of the recording). The curtain goes two bars later (0:56.8); the chorus ends at 1:09.3 and gives way to Scene 1.
+43.8 s, through verse 1 and the pre-chorus, and the band grows on the same curve: the darker the house, the louder; the screen listens to it. Blackout and full strength are the
+first beat of chorus 1 (0:52.7 of the recording). Two bars later (0:56.8) the light comes up on the fete behind the screen; two bars after that (1:01.0) it flies; the chorus
+ends at 1:09.3 and gives way to Scene 1.
 
 **The bows** play the last chorus of song 13.
 

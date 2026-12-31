@@ -8,6 +8,9 @@
        KNOWS? NO against everybody in town; behind her back every one of them turns to YES.
    Everything is painted here; nobody and nothing in it is real. Pure functions of time but for the idle picture's own clock. Drawn at 12 to 20 a second. */
 import { FONT, photographs } from './login-screen.js';
+import { BITS, changeAt, rollOf, checkBits, duck } from './change-screens.js';
+import * as INTERVAL from './interval-screen.js';
+import { SCENES, changeOf } from './plan.js';
 const W = 1024, H = 476, G = '#59ff8d', PALE = '#d6ffe2', DIM = '#1c8a45', DARK = '#04200f', RED = '#ff4a3a';
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u => (u = cl(u), u * u * (3 - 2 * u)), hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 /* THE TIMES. title: seconds from its first glitch. desk: seconds of scene wks-code; `band` is the show file's cue. */
@@ -15,8 +18,15 @@ export const TITLE = { glitch: 0.55, note: 1.37, bars: [1.37, 1.9, 2.4, 2.95], s
 export const DESK = { on: 3.6, files: [[8.3, 1, 'REV. PYM', 'CANNOT LIE. SAID NOTHING.'], [9.5, 6, 'GERALD', 'LIVES IN PHONE BOX.'], [10.7, 8, 'DOT PETTIGREW', 'SWEET. HARMLESS. HUMS.'], [11.9, 5, 'THE COW', 'QUIET TYPE.'], [13.0, 0, 'THE DUCK', 'TIRED.']], flip: 0.75, camera: 1.2, bar: 3.6, granted: 6.2, everyone: 7.7, hello: 8.7 };   // (from `camera` on: after the band's first note)
 
 export function makeOpening(THREE, { login, code, z }) {
+  /* THE GAUZE (Jack: "make it so when it has the mesh screen and makes the town look green it looks better"). Dark behind it, the cloth is a closed picture. As the light comes
+     up behind (clear 0 → 1) its threads open: the picture's own bright marks stay on the mesh, everywhere else the town shows through the weave in its own colours, a little dimmed.
+     Nothing green is laid over the town, and the page's light pass lights either the cloth (which takes none) or, once it is open, what is behind it. */
+  const gauze = m => { const u = m.userData.clear = { value: 0 }; m.transparent = true; m.userData.lxSelf = true; m.onBeforeCompile = sh => { sh.uniforms.uClear = u; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uClear;').replace('#include <map_fragment>', `#include <map_fragment>
+      { vec2 th = vMapUv * vec2(620., 290.), fw = fwidth(th); vec2 w = abs(fract(th) - .5) * 2.; float net = max(smoothstep(.55, .95, w.x) * (1. - smoothstep(.35, .9, fw.x)), smoothstep(.55, .95, w.y) * (1. - smoothstep(.35, .9, fw.y))), avg = .34 * max(smoothstep(.35, .9, fw.x), smoothstep(.35, .9, fw.y)); net = max(net * .62, avg);
+        float lum = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), mark = smoothstep(.10, .55, lum); diffuseColor.rgb *= mix(1., mark, uClear); diffuseColor.a = mix(1., clamp(.06 + .34 * net + mark * .95, 0., 1.), uClear); }`); }; m.customProgramCacheKey = () => 'wks gauze'; return m; };
+  gauze(login.cloth.material); login.cloth.material.opacity = 1; login.setClear = v => { login.clear = cl(v); login.cloth.material.userData.clear.value = login.clear; login.cloth.material.userData.lxSkip = login.clear > .02; };
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide }); m.userData.lxSelf = true; return { c, g, t, m, key: '' }; };
-  const A = mk(), B = mk(); A.m.name = 'worst-kept secret: opening front'; B.m.name = 'worst-kept secret: opening back'; const group = new THREE.Group(); group.name = "worst-kept secret: the opening's pictures"; group.userData.noCollide = true;
+  const A = mk(), B = mk(); gauze(A.m); A.m.name = 'worst-kept secret: opening front'; B.m.name = 'worst-kept secret: opening back'; const group = new THREE.Group(); group.name = "worst-kept secret: the opening's pictures"; group.userData.noCollide = true;
   A.mesh = new THREE.Mesh(login.cloth.geometry, A.m); A.mesh.position.z = -0.006; A.mesh.renderOrder = 5; A.mesh.frustumCulled = false; group.add(A.mesh); A.mesh.name = 'the login gauze: the picture before and after it';
   // her desktop: a window in the middle of the code cloth, wound up with it
   const X = 6.05, Y0 = 0.62, Y1 = 6.55, top = 8.2, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([X, Y0, z, -X, Y0, z, -X, Y1, z, X, Y1, z], 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); geo.setIndex([0, 1, 2, 0, 2, 3]);
@@ -79,19 +89,31 @@ export function makeOpening(THREE, { login, code, z }) {
   }
   const api = { group, front: A.mesh, back: B.mesh, clock: 0, part: null, level: 0, gain: 1, draws: 0, TITLE, DESK, off: 1e9 };
   const paint = (S, key, f) => { if (S.key === key) return; S.key = key; S.g.setTransform(1, 0, 0, 1, 0, 0); S.g.globalAlpha = 1; S.g.globalCompositeOperation = 'source-over'; f(S.g); S.t.needsUpdate = true; api.draws++; };
+  const tools = { text, wide, ground, map, hash, crest, duck };
   /* id, t: the scene's; pre: seconds before the login begins (below zero: the house is coming in); times: { title: the second of the prologue it begins, band } */
-  api.set = (id, t, pre, times) => {
+  api.set = (id, t, pre, times, S) => {
+    /* THE SCREEN IS THIS SHOW'S CURTAIN (Jack: "dont make the van wezel curten come donw during just make the shows screen come down"): in as Act One ends and all through the interval,
+       in again once the company has walked off after the bows, and there until the house is empty */
+    const close = S && S.closing !== undefined ? S.closing : null, over = id === 'wks-bows' ? (S && S.after !== undefined ? S.after + times.bows - times.screen : t - times.screen) : -1; if (close !== null) { login.setRoll(1 - sm((close - .8) / 4)); login.setClear(0); } if (id === 'wks-intermission') { login.setRoll(0); login.setClear(0); } if (over >= 0) { login.setRoll(1 - sm(over / 3.6)); login.setClear(0); }
     const u = id === 'wks-prologue' && pre === undefined ? t - times.title : id === 'wks-code' ? times.prologue - times.title + t : -1; api.part = pre !== undefined ? 'idle' : u >= 0 && u < TITLE.len + 4 ? 'title' : null; A.mesh.visible = !!api.part && login.cloth.visible; api.level = api.part ? 1 : 0;
     if (api.part === 'title' && A.mesh.visible) { const v = Math.min(u, TITLE.len); paint(A, 'title' + Math.round(v * 20), g => title(g, v)); } api.pre = pre; api.u = u; if (api.part === 'idle') api.idle();
+    // the interval, but for the login's own tries; the band under the Entr'acte, until the light comes up behind the cloth; the goodbyes
+    const iv = close !== null || (id === 'wks-intermission' && !login.beats.intermission.tries.some(q => t > q[0] - .5 && t < q[0] + 21)), en = id === 'wks-a2-entracte'; api.over = over;
+    if ((iv || en || over >= 0) && login.cloth.visible) { api.part = over >= 0 ? 'end' : 'interval'; api.level = 1; A.mesh.visible = true; if (over >= 0) api.goodbye(S && S.held); else if (iv) { const q = close !== null ? 0 : t; paint(A, 'interval' + Math.round(q * 12), g => { INTERVAL.draw(g, q, times.interval, tools); glass(g); }); } else paint(A, 'entracte' + Math.round(Math.min(t, times.ent.end) * 16), g => { INTERVAL.ent(g, t, times.ent, tools); glass(g); }); }
+    // a change of set: the same screen in at the front, another bit of the Ministry's nonsense on it
+    const c = changeAt(SCENES, changeOf, id, t); api.change = c; if (c) { login.setRoll(rollOf(c)); login.setClear(0); A.mesh.visible = login.cloth.visible; api.part = 'change'; api.level = 1; if (A.mesh.visible) { const u = Math.min(c.u, c.D); paint(A, c.id + Math.round(u * 15), g => { BITS[c.id].draw(g, u, c.D, tools); glass(g); }); } }
+    if (A.mesh.visible) { A.m.userData.clear.value = login.clear || 0; A.m.userData.lxSkip = (login.clear || 0) > .02; login.cloth.visible = false; }   // (one cloth: whichever picture is on it)
     const s1 = id === 'wks-a1-s1' && t < 6, t2 = id === 'wks-code' ? t : s1 ? times.code + t : -1; B.mesh.visible = t2 >= DESK.on && roll(code.roll); if (B.mesh.visible) paint(B, 'desk' + Math.round(t2 * 15), g => desk(g, t2, t2 - times.band));
   };
   api.idle = () => { const p = api.pre; if (api.part !== 'idle' || !A.mesh.visible) return; const off = p > -1.4 ? sm((p + 1.4) / 1.1) : 0; paint(A, 'idle' + Math.round(api.clock * 12) + (off ? Math.round(off * 12) : ''), g => idle(g, api.clock, off)); };
-  api.update = dt => { api.clock += dt; api.idle(); };
+  // the goodbyes run on by themselves once the evening's clock has stopped (`more`), and end in the idle picture
+  api.more = 0; api.goodbye = held => { if (!held) api.more = 0; const u = api.over + api.more; if (u < INTERVAL.END.out) paint(A, 'end' + Math.round(u * 14), g => { INTERVAL.end(g, u, tools); glass(g); }); else paint(A, 'idle' + Math.round(api.clock * 12), g => idle(g, api.clock, 1 - sm((u - INTERVAL.END.out) / 1.2))); };
+  api.update = (dt, held) => { api.clock += dt; if (api.part === 'end') { if (held) api.more += dt; if (A.mesh.visible) api.goodbye(held); } else api.idle(); };
   api.setLevel = v => { api.gain = v; A.m.color.setScalar(v); B.m.color.setScalar(v); };
   // what its keys and stamps sound like, for the computer's noises: [{ t, what }], t in seconds of 'title' and of wks-code
-  api.events = { title: () => [...TITLE.bars.map(t => ({ t, what: 'tear' })), { t: TITLE.stamp, what: 'stamp' }, { t: TITLE.cross, what: 'scratch' }, { t: TITLE.cross + .22, what: 'scratch' }], desk: band => { const D = DESK, E = []; for (const f of D.files) { for (const d of [-.5, -.36, -.22, -.1]) E.push({ t: f[0] + d, what: 'key' }); E.push({ t: f[0], what: 'beep' }, { t: f[0] + .55, what: 'key' }, { t: f[0] + .72, what: 'key' }); } E.push({ t: band + D.camera, what: 'beep' }, { t: band + D.granted, what: 'granted' }); return E.sort((a, b) => a.t - b.t); } };
+  api.events = { changes: Object.fromEntries(Object.entries(BITS).map(([id, b]) => [id, b.events.map(([t, what]) => ({ t, what }))])), title: () => [...TITLE.bars.map(t => ({ t, what: 'tear' })), { t: TITLE.stamp, what: 'stamp' }, { t: TITLE.cross, what: 'scratch' }, { t: TITLE.cross + .22, what: 'scratch' }], desk: band => { const D = DESK, E = []; for (const f of D.files) { for (const d of [-.5, -.36, -.22, -.1]) E.push({ t: f[0] + d, what: 'key' }); E.push({ t: f[0], what: 'beep' }, { t: f[0] + .55, what: 'key' }, { t: f[0] + .72, what: 'key' }); } E.push({ t: band + D.camera, what: 'beep' }, { t: band + D.granted, what: 'granted' }); return E.sort((a, b) => a.t - b.t); } };
   api.warm = r => { photo(0); paint(B, 'warm', g => desk(g, 14, 9)); paint(A, 'warm', g => title(g, 5)); if (r && r.initTexture) { r.initTexture(A.t); r.initTexture(B.t); } };
-  api.check = () => { const miss = new Set(), all = [...STATUS, ...DESK.files.flatMap(f => [f[2], f[3]])].join(''); for (const c of all) if (c !== ' ' && !FONT[c]) miss.add(c); const o = [TITLE.glitch, ...TITLE.bars, TITLE.stamp, TITLE.cross, TITLE.eye, TITLE.len], ok = o.every((v, i) => !i || v > o[i - 1]); return { rows: [{ ok: !miss.size && ok, name: "the opening's pictures: every letter in the font, the title's moments in order", note: [...miss].join(' ') }] }; };
+  api.check = () => { const miss = new Set(), all = [...STATUS, ...DESK.files.flatMap(f => [f[2], f[3]])].join(''); for (const c of all) if (c !== ' ' && !FONT[c]) miss.add(c); const o = [TITLE.glitch, ...TITLE.bars, TITLE.stamp, TITLE.cross, TITLE.eye, TITLE.len], ok = o.every((v, i) => !i || v > o[i - 1]); return { rows: [{ ok: !miss.size && ok, name: "the opening's pictures: every letter in the font, the title's moments in order", note: [...miss].join(' ') }, (b => ({ ok: !b.length, name: 'the screen for every change of set: in before anything moves, every letter in the font', note: b.slice(0, 5).join('; ') }))(checkBits(FONT, SCENES, changeOf)), (b => ({ ok: !b.length, name: "the interval's screen and the goodbyes: every letter in the font", note: b.join(' ') }))([...new Set([...INTERVAL.words().matchAll(/'([A-Z][A-Z0-9 .,:?!-]{2,})'/g)].flatMap(m => [...m[1]]).filter(c => c !== ' ' && !FONT[c]))])] }; };
   api.dispose = () => { group.removeFromParent(); geo.dispose(); for (const S of [A, B]) { S.m.dispose(); S.t.dispose(); } };
   return api;
 }

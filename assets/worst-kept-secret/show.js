@@ -20,7 +20,7 @@ export const TIMES = { open: 7, close: 8, bows: 66, after: 20 };
    then it goes into the second half"). The band's recording from its first note: the house lights full, the band under the talk; they
    start down as verse 1 does and are out on the first beat of chorus 1, where the band is at full strength; the curtain goes two bars later,
    and the end of that chorus gives way to Scene 1. Seconds of the recording (entr() reads them off the song's own sections). */
-const entr = E => { const at = n => E.sections.find(s => s[1] === n)[0], bar = 240 / E.bpm; return { fade: at('verse 1'), black: at('chorus 1'), curtain: at('chorus 1') + 2 * bar, end: at('break 1'), quiet: 0.13 }; };
+const entr = E => { const at = n => E.sections.find(s => s[1] === n)[0], bar = 240 / E.bpm; return { fade: at('verse 1'), black: at('chorus 1'), lift: at('chorus 1') + 2 * bar, fly: at('chorus 1') + 4 * bar, end: at('break 1'), quiet: 0.13 }; };
 export function compile(show) {
   const J = new Map(show.scenes.map(s => [s.id, s])), songs = new Map(show.songs.map(s => [s.id, s])), E = Object.assign({}, show.entracte, entr(show.entracte));
   const bow = (() => { const s = songs.get('wks-13'), a = s.sections.find(q => /at last/.test(q[1])); return { song: s, from: a[0] - 0.1, len: s.seconds - a[0] + 0.1 }; })();
@@ -29,8 +29,8 @@ export function compile(show) {
     const q = J.get(s.id), g = q && q.song && songs.get(q.song.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, q.cues); s.talk = q.talk; }
     if (g) { s.song = q.song.at; s.songSeconds = g.seconds; s.songId = g.id; }
   }
-  Object.assign(SCENES.find(s => s.id === 'wks-a2-entracte'), { seconds: +E.end.toFixed(2), song: 0, songSeconds: +E.end.toFixed(2), cues: { black: E.black, curtain: E.curtain } });
-  Object.assign(SCENES.find(s => s.id === 'wks-bows'), { seconds: TIMES.bows, song: 0.6, songSeconds: bow.len });
+  Object.assign(SCENES.find(s => s.id === 'wks-a2-entracte'), { seconds: +E.end.toFixed(2), song: 0, songSeconds: +E.end.toFixed(2), cues: { fade: E.fade, black: E.black, lift: E.lift, fly: E.fly }, band: { bpm: E.bpm, downbeat: E.downbeat, end: E.end } });
+  Object.assign(SCENES.find(s => s.id === 'wks-bows'), { seconds: TIMES.bows, song: 0.6, songSeconds: bow.len, cues: { off: 57, screen: 61 } });
   SCENES.find(s => s.id === 'wks-intermission').seconds = ((show.intermission || {}).minutes || 15) * 60;
 
   const segs = [], items = [], byId = new Map(), clips = []; let P = 0; const n = { 1: 0, 2: 0 };
@@ -66,22 +66,13 @@ export function sceneAt(D, P) {
   if (seg.k === 'open') return { act: 1, id: 'wks-prologue', t: 0, pre: P < 0 ? -seg.dur : t - seg.dur, change: null };
   if (seg.k === 'change') return { act: seg.act, id: s.id, t: s.seconds + t, change: { t, dur: seg.dur } };
   if (seg.k === 'close') return { act: 1, id: s.id, t: s.seconds, change: null, closing: t };
-  if (seg.k === 'after') return { act: 2, id: s.id, t: s.seconds, change: null };
+  if (seg.k === 'after') return { act: 2, id: s.id, t: s.seconds, change: null, after: t, held: t >= seg.dur - 0.02 };
   return { act: seg.act, id: s.id, t, change: null };
 }
 const houseEnt = (E, t) => 1 - ramp(t, E.fade, E.black);
-// the house curtain, 1 in ... 0 out
-export function curtainAt(D, P) {
-  if (P < 0) return 1; const { seg, t } = at(D, P), id = seg.scene && seg.scene.id;
-  if (seg.k === 'open' || seg.k === 'interval' || id === 'wks-prologue' || id === 'wks-epilogue') return 1;
-  if (id === 'wks-code') return 1 - ramp(t, seg.scene.cues.loginGone + 1, seg.scene.cues.loginGone + 6);   // (behind the code, which hides it: the town is waiting when that goes up)
-  if (seg.k === 'close') return ramp(t, 1, 6.5);
-  if (seg.k === 'entracte') return 1 - ramp(t, D.entr.curtain, D.entr.curtain + 4.6);
-  if (seg.k === 'change' && id === 'wks-a2-s6') return ramp(t, 1, 6);
-  if (seg.k === 'bows') return 1 - ramp(t, 0.2, 3.6);
-  if (seg.k === 'after') return ramp(t, 3, 11);
-  return 0;
-}
+/* the hall's own curtain, 1 in ... 0 out: never in while this show is on (Jack, 2026-12-30: "dont make the van wezel curten come donw during just make the shows screen come
+   down"). The show's own screen does its work: opening-screens.js. */
+export function curtainAt() { return 0; }
 // ---- THE BEAT: a song's bar (with its fraction) at a second of its file: the points of show.json's `bars`, straight between them
 export function barAt(song, x) { const B = song.bars; let i = 1; while (i < B.length - 1 && B[i][0] < x) i++; const a = B[i - 1], b = B[i]; if (a[1] > b[1]) return a[1] + (x - a[0]) * song.bpm / 60 / song.beats; return a[1] + (x - a[0]) / Math.max(1e-6, b[0] - a[0]) * (b[1] - a[1]); }
 // who is speaking or singing at a second of a scene: names as the script has them
@@ -168,8 +159,8 @@ export const LOOKS = {
   code: L({ amb: ['#0b3a1c', 0.06], key: ['#c4ffd4', 0.04], rim: ['#4dff86', 0.3], fog: 0.14, src: { screen: 0.5, codeL: 0.3, codeR: 0.3, deskGlow: 0.75 }, spot: { Mabel: 0.8 } }),
   codeBand: L({ amb: ['#0f4a24', 0.08], key: ['#b8ffce', 0.035], rim: ['#4dff86', 0.3], fog: 0.18, src: { screen: 0.7, codeL: 0.55, codeR: 0.55, deskGlow: 1.0 }, rig: { foh: [0.1, '#2fe06a', 'fore'] }, spot: { Mabel: 1.0 } }),
   loginWin: L({ amb: ['#12401f', 0.07], key: ['#c4ffd4', 0.03], fog: 0.1, src: { screen: 1.15 } }),
-  change: L({ sky: 0.5, amb: ['#5a78c8', 0.2], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.14, village: 0.3 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' } }),
-  changeNight: L({ sky: 0.6, amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.12, moon: 0.2 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' } }),
+  change: L({ sky: 0.5, amb: ['#5a78c8', 0.15], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.1, village: 0.2, screen: 0.4 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' } }),
+  changeNight: L({ sky: 0.6, amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.1, moon: 0.2, screen: 0.4 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' } }),
   // Thursday, half past seven: the sun just over the roofs
   morning: L({ src: { sun: 0.86, frontC: 0.22 }, tint: { sun: '#ffe6bc', village: '#ffe8c0' }, rig: { e2: [0.1, '#ffdca4', 'down'] } }, DAY),
   day: DAY,
@@ -270,7 +261,7 @@ export const CUES = {
   'wks-a2-s5': [[0, 'early', 3], ['@', 'stamps', 1, B(0.2, 2)], ['@chorus 1', 'finchAll', 0.6, B(0.2, 2)], ['@verse 2', 'stamps', 0.8, B(0.2, 2)], ['@chorus 2', 'finchAll', 0.6, B(0.2, 2)], ['@verse 3', 'stamps', 0.8, B(0.2, 2)], ['@last choruses', 'finchAll', 0.6, B(0.24, 1, WARM)], ['@guitar', 'finchAll', 0.4, B(0.28, 1, WARM)], ['$', 'early', 1.5]],
   'wks-a2-s6': [[0, 'faces', 3], ['@', 'secret', 4], ['@band', 'climb', 2, B(0.12, 2)], ['@verse 2', 'secret', 2], ['@the climb 1', 'climb', 4, B(0.14, 2)], ['@verse 3', 'secret', 2.5], ['@the climb 2', 'climb', 4, B(0.16, 2)], ['@guitar: COLIN!', 'kiss', 1.2], ['@chorus, at last', 'atLast', 0.4, B(0.24, 1, ['#ffb03a', '#ff6f9a', '#5fc0ff'])], ['$-0.6', 'dark', 0.12]],
   'wks-epilogue': [[0, 'login', 2], ['granted-1', 'loginWin', 0.5], ['question', 'login', 1.5], ['no+2.2', 'dark', 0.15]],
-  'wks-bows': [[0, 'atLast', 1.6, B(0.2, 1, ['#ffb03a', '#ff6f9a', '#5fc0ff'])], [54.5, 'faces', 3], [60, 'after', 5]],
+  'wks-bows': [[0, 'atLast', 1.6, B(0.2, 1, ['#ffb03a', '#ff6f9a', '#5fc0ff'])], [54.5, 'faces', 3], [64.2, 'after', 1.8]],
 };
 // a cue's `when` in seconds of its scene (NaN: a name nobody knows, which the check reports)
 export function whenOf(D, s, w) {
@@ -292,7 +283,7 @@ function cuesOf(D, seg) {
 const FLAT = new Map();
 function flat(name) {
   let f = FLAT.get(name); if (f) return f; const o = LOOKS[name] || DARK, ck = v => rgb(v[0]).map(c => c * v[1]);
-  f = { name, amb: ck(o.amb), key: ck(o.key), rim: ck(o.rim), fog: o.fog, house: o.house, work: o.work, bloom: o.bloom, gloss: o.gloss, ball: o.ball, sky: o.sky, glow: name === 'dark' ? 0 : o.glow, src: {}, rig: {}, spot: Object.assign({}, o.spot) };
+  f = { name, amb: ck(o.amb), key: ck(o.key), rim: ck(o.rim), fog: o.fog, house: o.house, work: o.work, bloom: o.bloom, gloss: o.gloss, ball: o.ball, sky: name === 'dark' ? 0 : o.sky, glow: name === 'dark' ? 0 : o.glow, src: {}, rig: {}, spot: Object.assign({}, o.spot) };
   for (const [k, v] of Object.entries(o.src)) if (v > 0) f.src[k] = rgb(o.tint[k] || SRC[k].col).map(c => c * v);
   for (const [g, [lv, col, foc]] of Object.entries(o.rig)) if (lv > 0) RIG[g].forEach((ch, i) => { f.rig[ch] = { l: lv, c: rgb(col), f: foc ? FOCUS[foc](g, i) : null, g }; });
   FLAT.set(name, f); return f;
@@ -330,7 +321,7 @@ function finish(o, seg, t, beat, D, opt) {
     o.pulse = fs; o.beat = e * beat.k;
   }
   // the house lights of the Entr'acte: the curve the band's loudness is on; the light behind the curtain waits for the beat it goes up on
-  if (seg.k === 'entracte') { const E = D.entr, h = houseEnt(E, t), up = ramp(t, E.curtain - 0.2, E.curtain + 3), a = blend(flat('dark'), flat('interval'), h), b = blend(a, flat('fete'), up); b.extra = []; b.pulse = 1; b.house = 0.92 * h; return spots(b, s, opt); }
+  if (seg.k === 'entracte') { const E = D.entr, h = houseEnt(E, t), up = ramp(t, E.lift - 0.1, E.lift + 2.2), a = blend(flat('dark'), flat('interval'), h), b = blend(a, flat('fete'), up); b.extra = []; b.pulse = 1; b.house = 0.92 * h; return spots(b, s, opt); }
   sweep(o, seg, t, D, opt);
   if (id === 'wks-prologue' || id === 'wks-epilogue') { mul('screen', 0.93 + 0.07 * noise(t * 5, 3)); }
   if (id === 'wks-a1-s4' || id === 'wks-a2-s5') {              // the bus: its lamps come round the corner from the audience's right, and go
@@ -458,7 +449,7 @@ export class Show {
   noises(P0, P1) {
     if (!this.fx || P1 <= P0 || P1 - P0 > 0.6) return; let x = null; for (const e of this.fx) { if (e.P < P0) continue; if (e.P >= P1) break; x = x || this.host.ctx(); if (!x) return; const lv = this.host.level(!!x.routed) * this.host.volume(); if (lv > 0.01) { noise1(x, e.what, lv); this.played = (this.played || 0) + 1; } }
   }
-  setNoises(of, opening) { const at = { prologue: 'wks-prologue', intermission: 'wks-intermission', epilogue: 'wks-epilogue' }, l = []; for (const [p, id] of Object.entries(at)) { const g = this.D.segs.find(s => (s.k === 'scene' || s.k === 'interval') && s.scene.id === id); for (const e of of(p) || []) if (Number.isFinite(e.t) && g) l.push({ P: g.t0 + e.t, what: String(e.what) }); } if (opening) { const S = id => this.D.segs.find(s => s.scene && s.scene.id === id && s.k === 'scene'), a = S('wks-prologue'), c = S('wks-code'); for (let i = l.length - 1; i >= 0; i--) if (l[i].P >= a.t0 + a.scene.cues.title && l[i].P < a.t0 + a.dur) l.splice(i, 1); for (const e of opening.title()) l.push({ P: a.t0 + a.scene.cues.title + e.t, what: e.what }); for (const e of opening.desk(c.scene.cues.band)) l.push({ P: c.t0 + e.t, what: e.what }); }
+  setNoises(of, opening) { const at = { prologue: 'wks-prologue', intermission: 'wks-intermission', epilogue: 'wks-epilogue' }, l = []; for (const [p, id] of Object.entries(at)) { const g = this.D.segs.find(s => (s.k === 'scene' || s.k === 'interval') && s.scene.id === id); for (const e of of(p) || []) if (Number.isFinite(e.t) && g) l.push({ P: g.t0 + e.t, what: String(e.what) }); } if (opening) { const S = id => this.D.segs.find(s => s.scene && s.scene.id === id && s.k === 'scene'), a = S('wks-prologue'), c = S('wks-code'); for (let i = l.length - 1; i >= 0; i--) if (l[i].P >= a.t0 + a.scene.cues.title && l[i].P < a.t0 + a.dur) l.splice(i, 1); for (const e of opening.title()) l.push({ P: a.t0 + a.scene.cues.title + e.t, what: e.what }); for (const e of opening.desk(c.scene.cues.band)) l.push({ P: c.t0 + e.t, what: e.what }); for (const [id, L] of Object.entries(opening.changes || {})) { const g = this.D.segs.find(s => s.k === 'change' && s.scene.id === id); if (g) for (const e of L) l.push({ P: g.t0 + e.t, what: e.what }); } }
     this.fx = l.sort((a, b) => a.P - b.P); }
   hush() { for (const e of this.els.values()) if (!e.a.paused) e.a.pause(); }
   play() { if (this.P < 0 || this.mode === 'after') this.P = 0; this.mode = 'play'; this.wall = 0; this.probe(); this.ui(true); this.host.changed(); return this.state(); }
@@ -492,7 +483,7 @@ export class Show {
 @media (max-width: 640px) { #wksp { width: calc(100% - 24px); } }`; document.head.append(css); }
     const el = this.el = document.createElement('div'); el.id = 'wksp'; el.hidden = true;
     el.innerHTML = `<div class="head"><b>The Worst-Kept Secret · the Van Wezel</b><button class="x" title="Hide the panel (the show runs on)">Hide</button></div><div class="st"></div>
-<div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show, the curtain in, held for Play">■ Stop</button><button class="sk" title="Straight to the Entr'acte: the band under the house lights">Skip the intermission</button><button class="vw" title="The centre stalls">Seats</button></div>
+<div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show, held for Play">■ Stop</button><button class="sk" title="Straight to the Entr'acte: the band under the house lights">Skip the intermission</button><button class="vw" title="The centre stalls">Seats</button></div>
 <input class="sc" type="range" min="0" max="${Math.round(this.D.len)}" step="1" value="0" aria-label="Where the show is (seconds from the start)"><div class="note au"></div><div class="row pk" hidden><button class="fo">Choose my recordings…</button><input type="file" webkitdirectory multiple hidden></div><h4>Act One</h4><div class="ro r1"></div><h4>Act Two</h4><div class="ro r2"></div>`;
     const q = s => el.querySelector(s);
     q('.x').addEventListener('click', () => { this.panel(false); this.host.hud(false); }); q('.pl').addEventListener('click', () => this.play()); q('.pa').addEventListener('click', () => this.pause()); q('.so').addEventListener('click', () => this.stop());
@@ -506,7 +497,7 @@ export class Show {
   ui(force) {
     const el = this.el; if (!el || el.hidden) return; const now = performance.now(); if (!force && now - this.uiAt < 250) return; this.uiAt = now;
     const s = this.state(), q = x => el.querySelector(x), set = (n, v) => { if (n.textContent !== v) n.textContent = v; };
-    const where = s.mode === 'hold' ? 'At the top, the curtain in: Play starts the show' : s.part === 'interval' ? `The intermission: Act Two in ${fmt(s.left)}` : s.item ? `${s.item.title} ${fmt(s.item.at)} / ${fmt(s.item.of)}` : `${s.name} (${fmt(s.left)})`;
+    const where = s.mode === 'hold' ? 'At the top: Play starts the show' : s.part === 'interval' ? `The intermission: Act Two in ${fmt(s.left)}` : s.item ? `${s.item.title} ${fmt(s.item.at)} / ${fmt(s.item.of)}` : `${s.name} (${fmt(s.left)})`;
     set(q('.st'), `${s.mode === 'pause' ? 'Paused (press Play): ' : s.mode === 'after' ? 'After the show: ' : ''}${where}${s.note ? '\n' + cap(s.note) : ''}`);
     q('.pa').disabled = s.mode !== 'play'; q('.pl').disabled = s.mode === 'play'; q('.sk').hidden = s.part !== 'interval'; if (!this.drag) q('.sc').value = String(Math.max(0, Math.round(this.P)));
     q('.pk').hidden = !this.probed || !this.missing;
@@ -530,7 +521,7 @@ export function check(D) {
   for (const seg of D.segs) { if (seg.k === 'interval') continue; const hits = []; let last = null, dir = 0, ext = null; for (let t = 0; t < seg.dur; t += 1 / 30) { const o = lightAt(D, seg.t0 + t), v = total(o); most = Math.max(most, Object.keys(o.src).filter(k => Math.max(...o.src[k]) >= 0.004).length + o.extra.length); if (last !== null) { const d = Math.sign(v - last); if (d && d !== dir) { if (ext !== null && Math.abs(last - ext) > 0.1 * Math.max(0.5, last, ext)) hits.push(t); ext = last; dir = d; } } last = v; while (hits.length && hits[0] < t - 1) hits.shift(); if (hits.length / 2 > worst) { worst = hits.length / 2; whereW = `${seg.scene ? seg.scene.id : seg.k} ${t.toFixed(1)}`; } } }
   bad(worst <= 3, `the light flashes ${worst} times in a second at ${whereW}`); bad(most <= 28, `${most} sources at once: the pass has 28`);
   // the Entr'acte: the band at full strength as the house goes dark, and both on the same curve
-  { const E = D.entr, S = D.segs.find(s => s.k === 'entracte'), c = D.clips.find(q => q.id === 'entracte'); bad(lightAt(D, S.t0 + E.black).house < 0.002 && c.gain(E.black) > 0.99, "the Entr'acte: blackout and full strength do not meet"); bad(Math.abs(c.gain(2) - E.quiet) < 0.01 && lightAt(D, S.t0 + 2).house > 0.9, "the Entr'acte does not begin quiet under the house lights"); bad(curtainAt(D, S.t0 + E.black) === 1 && curtainAt(D, S.t0 + S.dur - 0.1) < 0.01, "the Entr'acte's curtain"); }
+  { const E = D.entr, S = D.segs.find(s => s.k === 'entracte'), c = D.clips.find(q => q.id === 'entracte'); bad(lightAt(D, S.t0 + E.black).house < 0.002 && c.gain(E.black) > 0.99, "the Entr'acte: blackout and full strength do not meet"); bad(Math.abs(c.gain(2) - E.quiet) < 0.01 && lightAt(D, S.t0 + 2).house > 0.9, "the Entr'acte does not begin quiet under the house lights"); bad(E.black < E.lift && E.lift + 2.4 <= E.fly + 0.2 && E.fly + 3.6 < S.dur, "the Entr'acte: the screen is not gone by its end"); for (let P = -1; P < D.len + TIMES.after; P += 5) bad(curtainAt(D, P) === 0, `the hall's own curtain is in at ${P} s`); }
   return { pass: !fails.length, fails, flashes: worst, flashesAt: whereW, sources: most, items: D.items.length, minutes: +(D.len / 60).toFixed(1) };
 }
 const lookOf = k => { const f = flat(k), o = blend(f, f, 1); o.extra = Object.entries(o.spot).map(([w, v]) => ({ pos: SPOT.house, aim: [0, 1, 2], cone: 5, r: 34, c: [v, v, v], fall: 0, in: 'stage', id: w })); return o; };

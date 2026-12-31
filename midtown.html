@@ -46562,6 +46562,7 @@ function wwStrikeNow() {
   LO.from = 'a1'; LO.wasDirty = !!USC.dirty; USC.api.setLoadout(true, 0); USC.state = 'loadout'; USC.api.group.userData.noCollide = true; colliderStale(); loSectionsFor(man); loBodies(); loStruck();
 }
 function wwOffStage(now = WW.atOnce) {
+  if (WW.which === WKS) now = true;                           // (no curtain to do it behind)
   if (!WW.on && WW.want !== 'on') return wwSay(`${wwName()} is not on the stage`);
   if (!WW.on) { WW.want = null; wwSave(); wwUI(); return wwSay(`${wwName()} is not going on after all: use Load in for The Understudy`); }
   if (WW.phase === 'loading') return wwSay(`${wwName()} is still coming in: a moment`);
@@ -46619,7 +46620,7 @@ async function wwBuild() {
     await t2Warm(); for (const o of vis) o.visible = false; WW.scene = null;
     for (const k of ['act1', 'act2', 'outdoors', 'indoors']) { const m = WW.api[k]; if (m && m.warm) await m.warm(renderer, camera); }
     WW.phase = 'on'; WW.dirty = true; WW.loadMs = Math.round(performance.now() - t0); g.visible = true; colliderStale();
-    wwSay(`${wwName()} is on the stage, set for Act One, the curtain in (${Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ')}; ${WW.loadMs} ms)`);
+    wwSay(`${wwName()} is on the stage, set for Act One${two ? ', its screen in' : ', the curtain in'} (${Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ')}; ${WW.loadMs} ms)`);
     if (WW.panel) WW.show.panel(true);
   } catch (e) { WW.err = e; console.error(wwName() + ': it did not load —', e); WW.now = true; WW.phase = 'on'; wwStrike(); wwSay(wwName() + ' did not load: ' + (e && e.message || e) + ' — The Understudy is back'); }
   wwUI(); wwBtnText(); requestRender();
@@ -46634,6 +46635,7 @@ function wwSoundCtx() {
 }
 // ---- THE HOUSE CURTAIN: the hall's own (its model's stage_tex_47, flown out VW.curtainFly for The Understudy), 1 in … 0 out
 function wwCurtain(k, force) {
+  if (WW.which === WKS && (WW.on || WW.want === 'on')) k = 0;   // (THE SIXTH SHOW has its own screen for a curtain: the hall's stays out)
   const C = WW.cur || (WW.cur = { mesh: null, y0: 0, k: -1 });
   if (!C.mesh) { if (!VW.root) return; VW.root.traverse(o => { if (o.isMesh && o.name === 'vw: stage_tex_47') C.mesh = o; }); if (!C.mesh) return; C.y0 = C.mesh.position.y - VW.curtainFly; C.base = C.mesh.material.userData.base ? C.mesh.material.userData.base.clone() : C.mesh.material.color.clone(); C.out = C.mesh.position.y; }
   if (!force && Math.abs(k - C.k) < 1e-4) return; C.k = k;
@@ -46849,7 +46851,7 @@ function wwTick(dt) {
     if (WW.grid && seen && (walking || camera.position.z > -4) && WW.grid.work(2.5)) lxStale();
     const st = WW.S; if (st && (st.id === 'curtain-call' || st.id === 'wks-bows') && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call' && st.id !== 'wks-bows') WW.clapped = false;
   }
-  if (WW.which === WKS && WW.show && WW.phase === 'on' && seen) { WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get('wks-a1-s1').P; WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors.opening) WW.api.indoors.opening.update(dt); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
+  if (WW.which === WKS && WW.show && WW.phase === 'on' && seen) { WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get('wks-a1-s1').P || WW.show.mode === 'after'; WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors.opening) WW.api.indoors.opening.update(dt, WW.show.mode === 'after'); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
   wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which === WKS) { wksLift(true); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
   if (on) requestRender();
   return on || WW.phase === 'loading';
@@ -46988,7 +46990,7 @@ function wksWhere(who) {
   const c = (C.cast || []).find(x => x.name && x.name.toLowerCase().includes(who.toLowerCase())), g = c && (c.group || c.obj); return g && g.visible ? [g.position.x, g.position.y, g.position.z] : null;
 }
 function wksDrive(force) {
-  const S = WW.M.sceneAt(WW.D, WW.show ? WW.show.P : -1), A = WW.api, key = `${S.id}|${S.t.toFixed(3)}`; if (!force && !WW.dirty && WW.scene === key) return S;
+  const S = WW.M.sceneAt(WW.D, WW.show ? WW.show.P : -1), A = WW.api, key = `${S.id}|${S.t.toFixed(3)}|${S.closing ?? S.after ?? S.pre ?? ''}`; if (!force && !WW.dirty && WW.scene === key) return S;
   const idNow = WW.scene ? WW.scene.split('|')[0] : '', part = S.change ? 'c' : S.act; WW.scene = key; WW.S = S;
   if (WW.glow) for (const q of WW.glow.p) if (q.at !== q.base) { q.at = q.base; q.x.setLevel(q.base); }   // (as the scenery left them, before it sets them again)
   if (WW.phase === 'on') { const L = (WW.lines || []).filter(q => q.L.hand).flatMap(q => { const f = q.L.key.slice(3); return f === 'marquee' ? ['marquee'] : [f]; }), H = (WW.props || []).filter(p => p.hand).map(p => p.ww), k = L.concat(H).join(); if (k !== (WW.handK || '')) { WW.handK = k; for (const m of [A.outdoors, A.indoors]) if (m.setHand) m.setHand(L.concat(H).filter(id => m.pieces[id])); } }   // (what somebody has in hand on the fly rail or on the deck is left to him)
@@ -46996,7 +46998,7 @@ function wksDrive(force) {
   if (WW.phase === 'on') { wwLines(WKS); wwPropsOn(true); }
   // (their lamps and the painted sky as the scenery itself has just set them: wksGlow takes them down with the look)
   { const G = WW.glow || (WW.glow = { p: [], m: [], sky: null, k: 1 }); if (!G.p.length) for (const m of [A.outdoors, A.indoors]) { for (const [n, x] of Object.entries(m.practicals || {})) G.p.push({ n, x, base: 0, at: -1 }); m.group.traverse(o => { if (o.material && o.material.userData.lxSelf && o.material.uniforms && o.material.uniforms.k) G.sky = o.material.uniforms.k; else if (o.material && o.material.userData.lxSelf && o.material.color && !G.m.some(q => q.m === o.material)) G.m.push({ m: o.material, base: o.material.color.clone(), set: null }); }); } for (const q of G.p) { q.base = q.x.level ?? 1; q.at = q.base; } if (G.sky) { G.k = G.sky.value; } for (const q of G.m) if (!q.set || !q.set.equals(q.m.color)) { q.base.copy(q.m.color); q.set = null; } }
-  if (A.company) { if (!A.company.ride && !A.company.stub) A.company.ride = wksRide; A.company.setScene(S.id, S.t, S); }
+  if (A.company) { if (!A.company.ride && !A.company.stub) A.company.ride = wksRide; A.company.setScene(S.id, S.t, S); if (A.company.group) A.company.group.visible = !(S.closing > 5 || (S.after > 0.5 && !A.company.walksOff)); }   // (behind the screen, once it is in; walksOff: the company sees itself off after the bows)
   if (A.crew) { const L = WW.D.scenes, i = L.findIndex(s => s.id === S.id), p = L[i - 1]; if (!S.change && S.t < 4 && p && p.work) A.crew.setScene(p.id, p.seconds + WW.D.segs.find(g => g.k === 'change' && g.scene === p).dur + S.t); else A.crew.setScene(S.id, S.t); }   // (the last of the crew are still walking off as the next scene's light comes up)
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }
   requestRender(); return S;
