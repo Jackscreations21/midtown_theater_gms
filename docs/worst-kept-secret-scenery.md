@@ -56,3 +56,65 @@ The bus takes 8.5 s to come on after its cue and 10 s to back away; its doors ar
 `check()`: the budget (110,000 triangles and 60 draws a scene, this module's part), nothing through a wall, over a stair hole, through anything else on stage, or
 through the places where the indoors' wagons stand; no push faster than 1.7 m/s; every mark on a floor and clear; free line sets; seek = play. It steps every
 change at half a second. It does not know the indoors' wagons WHILE THEY MOVE. Things that brush in the wings are listed and do not fail.
+
+## Indoors (`indoors-scenery.js`)
+
+Finch's tea room, the town hall's function room, Dot's back garden (which turns into the Blue Lamp Club), the login screen and the falling code. Built as a real
+small town (brick, quiet paint, worn boards), at the owner's word of 2026-12-30: `TOWN` in `indoors-kit.js` is the palette. `indoors-plan.js` holds
+every place, store, move, trick and mark: change a move there. Look with `tools/worst-kept-secret-indoors.html` (`?both=1` adds the outdoors).
+
+### Where it lives, and how it gets on
+
+| Piece | Kept | Moved by |
+|---|---|---|
+| The tea room: one wagon, 4.0 x 2.4, 5.2 high. The street front and the inside are two sides of one wall; two side walls hinge out once it stands | plays on stage; stage-left bay 1 when off | four; it turns on `shopTurn` |
+| Three tea tables, their six chairs | against the stage-left wall | two a table, one a chair |
+| The hall's end wall; ceiling beam and lamps; string of flags; hatch; kitchen behind it | lines 15, 6, 4, 7, 10 | the flies |
+| Twelve hall chairs | two to a stack, just off stage right | the townspeople themselves in scene 3; the crew after |
+| Two folding rostra, a step, the trestle table | stage right beyond the stair hole. Rostra and table travel on edge | two each, the step one |
+| What lies on the table; the map on its easel; the chair under the lamp | far right; stage-left wall | one each |
+| Dot's garden: a wagon 3.7 x 1.86 | stage-right bay 1 | four |
+| Washing line; club sign | lines 10 and 7, hung there in the intermission when the kitchen and hatch are let go | the flies |
+| The hedge the Inspector hides in | stage left, in front of the stair hole | two; whoever is in it walks it off |
+| The desk | on the hall's orchestra lift, which must stand at STAGE | the lift |
+| The login gauze, the code cloth | on rollers over the opening, z 0.60 and 0.625 | rolled |
+
+The ways on: right, a lane 0.80 m from the proscenium line, between the rollers and the bus shelter, for things under half a metre deep; left, a lane at 1.0 m.
+In the intermission the house curtain is in and hangs across the right-hand lane: somebody holds it back while the hall's chairs go by.
+
+### The changes (seconds of the moves; 4 before, 4 after)
+
+| After | Indoors' part |
+|---|---|
+| The prologue | the login gauze up 0 to 3.5, the falling code behind it |
+| The code | the code cloth up 0 to 4.2 of scene 1; the desk down on the lift, 1 to 10 |
+| Act One 1 and 4 | the shop to its turn, round, in: 7 to 22; side walls open 21.4 to 24; tables 3.6 to 24 |
+| 2 | tables off, the shop left; the hall's chairs, staging and table on 0 to 24, its wall in 9 to 19.5 |
+| 3 | the hall out 0 to 10, its furniture off by 27, the shop round to the street 7.5 to 26 |
+| 5 | the shop to its store by 14; the hall again, with the kitchen, 0 to 24 |
+| The intermission | the hall struck, 0:04 to 1:12 |
+| Act Two 1 | the shop from its store, half packed, 14 to 27.4 |
+| 2 | the shop off by 13; the garden, washing line, hedge on, 3 to 28 |
+| 3 | the garden off by 11, the line out by 8, the clothes prop off by 23 |
+| 4 | the shop from its store, round, to the street, 26 to 46 |
+| 6 | blackout: the gauze in, 0 to 4, the desk up |
+
+### What works
+Shop: door, bell, OPEN/CLOSED card, letterbox and the cards through it, curtains, the cake stand that is a periscope (1.22 m), the dresser that turns to its map, the
+teapot that rings, the spare-room door. Hall: hatch, street door, the lamp let down and swinging, 90 pins on the map, the flags half hung, up, torn down. Garden: the club
+(`garden.set(u)`: the line lifts, sheets roll into it, satin drops and is drawn, the colander is a mirror ball, lamps in the flower pots), the tub and tin, the gate.
+
+### The two screens
+`login-screen.js`: everything on it is a function of (part, t); every time is in `BEATS`, by name, `retime()` moves them. **None has been checked by ear.** The Epilogue's
+come from its cues. `code-screen.js`: punched tape with a cipher of its own marks, all in the shader; `set(t)`, `beats.lines` are the sentences that can be read.
+Neither changes the whole picture more than three times in a second (the login's check counts it).
+
+### Liberties
+- The script's hall is one flown piece; here the hatch is a second, nearer the house, so that Mabel has somewhere to stand.
+- The flags torn down lie where they fall until the crew gather them, 34 s into the intermission: then they are simply out of sight.
+- The shop is changed from full to half packed in its store, two minutes into the intermission, unseen.
+- Plates, cakes and pots do not slide when the wagons roll.
+
+### Check
+`check()`: budget (100,000 triangles, 62 draws), walls, grid, stair holes, the village's ground, speeds (2 m/s on the floor), nothing through anything else on stage, every
+mark, line sets, seek = play, both screens. It steps every change at half a second. It does not know the outdoors' pieces.
