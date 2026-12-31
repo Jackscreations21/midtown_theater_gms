@@ -3,7 +3,7 @@
    end, let in over the walk before it and out over the walk after it. Whoever has hold of something, or is about to sit, lie or ride, keeps the exact place the blocking gave them. Pure. */
 import * as PLAN from './plan.js'; import { rigAt, hungAt, sm } from './track.js'; import { hidden } from './honest.js';
 export const NEAR = 0.36; const WANT = 0.44, flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
-const HOLES = [[-15.2, -14.0, 5.3, 8.9], [14.0, 15.2, 5.3, 8.9], [11.4, 12.7, 0.6, 1.25], [-12.7, -11.4, 0.6, 1.25], [-10.95, -10.15, 1.3, 1.58]];   // (the stairs, and the two tables of hand props, and what waits in the first bay)
+const HOLES = [[-15.2, -14.0, 5.3, 8.9], [14.0, 15.2, 5.3, 8.9], [11.4, 12.7, 0.6, 1.25], [-12.7, -11.4, 0.6, 1.25], [-10.95, -10.15, 1.66, 1.84]];   // (the stairs, and the two tables of hand props, and what waits in the first bay)
 export function apart({ EV, P, X }) {
   const L = [], busy = {}, puts = { c6: [[0, 1e9]] }; for (const [w, p] of Object.entries(P)) busy[w] = [...p.reach.map(r => [r.t0, r.t1]), ...(p.sit || [])]; for (const l of Object.values(X.lives)) l.forEach(([T, st], i) => { for (const s of [st, i ? l[i - 1][1] : null]) { const w = s && ((s.of && s.of[0]) || s.who); if (w && busy[w]) { busy[w].push([T - 0.6, T + 1.4]); (puts[w] = puts[w] || []).push([T - 0.6, T + 1.4]); } } });
   // ---- the waits: legs one after another in one place are one wait
